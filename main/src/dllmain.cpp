@@ -165,6 +165,17 @@ static const Hook kHooks[] = {
     {0x004C43E0, {0x6A, 0xFF, 0x68, 0xD4, 0x75}, (void *)S4R_CStateEndStatistic_Open, "CStateEndStatistic::Open"},
     {0x004C4680, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateEndStatistic_CreateGui, "CStateEndStatistic::CreateGui"},
     {0x00541980, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_EndStatisticDialogProc, "EndStatisticDialogProc"},
+    /* io/mapfile.cpp: CMapFile (the chunk file of save games) and its sub-object */
+    {0x00403810, {0x6A, 0xFF, 0x68, 0xD2, 0x09}, (void *)S4R_CMapFile_ctor, "CMapFile ctor"},
+    {0x00403CE0, {0x6A, 0xFF, 0x68, 0x8D, 0x0A}, (void *)S4R_CMapFile_dtor, "CMapFile dtor"},
+    {0x00403F90, {0x83, 0xEC, 0x08, 0xA1, 0x58}, (void *)S4R_CMapFile_Open, "CMapFile::Open"},
+    {0x00404220, {0x83, 0xEC, 0x0C, 0x55, 0x8B}, (void *)S4R_CMapFile_Close, "CMapFile::Close"},
+    {0x00404E10, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CMapFile_Crc, "CMapFile::Crc"},
+    {0x00406C50, {0x6A, 0xFF, 0x68, 0x20, 0x0B}, (void *)S4R_MapFileSub_Init, "MapFileSub::Init"},
+    {0x00407500, {0x6A, 0x00, 0x68, 0xD0, 0x65}, (void *)S4R_MapFileSub_Close, "MapFileSub::Close"},
+    {0x00407520, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_MapFileSub_Read, "MapFileSub::Read"},
+    {0x00407560, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_MapFileSub_Write, "MapFileSub::Write"},
+    {0x00407580, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_MapFileSub_Seek, "MapFileSub::Seek"},
     /* loadgame.cpp */
     {0x004CB930, {0x6A, 0xFF, 0x68, 0x4B, 0x7B}, (void *)CStateLoadType::Create, "CStateLoadType factory"},
     {0x004CB990, {0x6A, 0xFF, 0x68, 0x68, 0x7B}, (void *)S4R_CStateLoadType_ctor, "CStateLoadType ctor"},
@@ -444,6 +455,59 @@ static void PreloadSystemDbgHelp()
     S4R_Log("preloading %s: %s", path, LoadLibraryA(path) ? "ok" : "FAILED");
 }
 
+/* A crash logger: the game's own "Fatal error" dialog only names the address, so every access violation
+   (and the other fatal exception codes) is written to the log first, with the registers and the words on top
+   of the stack (return addresses of the callers). The handler only logs: the game's handler still runs. */
+static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
+{
+    static int count;
+    DWORD      code = ep->ExceptionRecord->ExceptionCode;
+    if (code != EXCEPTION_ACCESS_VIOLATION && code != EXCEPTION_ILLEGAL_INSTRUCTION &&
+        code != EXCEPTION_PRIV_INSTRUCTION && code != EXCEPTION_STACK_OVERFLOW && code != EXCEPTION_INT_DIVIDE_BY_ZERO)
+        return EXCEPTION_CONTINUE_SEARCH;
+    if (count++ >= 8)
+        return EXCEPTION_CONTINUE_SEARCH;
+    const CONTEXT *c = ep->ContextRecord;
+    S4R_Log("CRASH exception 0x%08lX at 0x%08lX (access %lu at 0x%08lX)", code, (DWORD)(uintptr_t)ep->ExceptionRecord->ExceptionAddress,
+            ep->ExceptionRecord->NumberParameters > 0 ? (DWORD)ep->ExceptionRecord->ExceptionInformation[0] : 0,
+            ep->ExceptionRecord->NumberParameters > 1 ? (DWORD)ep->ExceptionRecord->ExceptionInformation[1] : 0);
+    S4R_Log("CRASH eax %08lX ebx %08lX ecx %08lX edx %08lX esi %08lX edi %08lX ebp %08lX esp %08lX eip %08lX", c->Eax, c->Ebx, c->Ecx,
+            c->Edx, c->Esi, c->Edi, c->Ebp, c->Esp, c->Eip);
+    {
+        HMODULE mod = NULL;
+        char    name[MAX_PATH] = "?";
+        if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                               (LPCSTR)(uintptr_t)c->Eip, &mod))
+            GetModuleFileNameA(mod, name, MAX_PATH);
+        S4R_Log("CRASH eip in module %s (base %p)", name, (void *)mod);
+    }
+    /* the words on the stack that point into the game (0x401000-0x5C0737) or into this DLL */
+    HMODULE self = NULL;
+    GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)&CrashLogger, &self);
+    const DWORD *sp = (const DWORD *)c->Esp;
+    char         line[256];
+    int          n = 0, found = 0;
+    for (int i = 0; i < 256 && found < 24; i++) {
+        DWORD v;
+        if (!ReadProcessMemory(GetCurrentProcess(), sp + i, &v, 4, NULL))
+            break;
+        bool game = v >= 0x401000 && v < 0x5C0737;
+        bool dll  = self && v >= (DWORD)(uintptr_t)self && v < (DWORD)(uintptr_t)self + 0x74000;
+        if (!game && !dll)
+            continue;
+        n += wsprintfA(line + n, " %s%08lX", dll ? "dll+" : "", dll ? v - (DWORD)(uintptr_t)self : v);
+        found++;
+        if (n > 200) {
+            S4R_Log("CRASH stack:%s", line);
+            n = 0;
+            line[0] = 0;
+        }
+    }
+    if (n)
+        S4R_Log("CRASH stack:%s", line);
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
 extern "C" BOOL WINAPI DllMain(HINSTANCE hDll, DWORD reason, void *reserved)
 {
     (void)reserved;
@@ -460,6 +524,7 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE hDll, DWORD reason, void *reserved)
         lstrcpyA(g_logPath + n, "S4Rebuild.log");
 
     S4R_Log("S4Rebuild.dll loaded into process %lu", GetCurrentProcessId());
+    AddVectoredExceptionHandler(1, CrashLogger);
     PreloadSystemDbgHelp();
     InstallHooks();
     return TRUE;

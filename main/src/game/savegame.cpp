@@ -61,10 +61,10 @@ struct SaveLocals {
 static void WriteChunks(SaveLocals *l, const MsvcString *path)
 {
     void *f = l->file;
-    FUN_00403810_ChunkFile_ctor(f, 0);
+    S4R_CMapFile_ctor(CHUNKFILE(f), 0);
     l->fileAlive = true;
     BBSupportTracePrintF(1, "Opening file...");
-    FUN_00403f90_ChunkFile_Open(f, path, 2, 1);
+    S4R_CMapFile_Open(CHUNKFILE(f), path, 2, 1);
     FUN_004e5c50_WriteSection(f, "GENERAL", 0);
     FUN_004e6e90_SaveGeneral(f);
     FUN_004e5c50_WriteSection(f, "CURRENT", 0);
@@ -105,12 +105,12 @@ static void WriteChunks(SaveLocals *l, const MsvcString *path)
     FUN_004e5cd0_WriteObject(f, 0x88, 0, &l->logo, "LOGO", 0);
     FUN_004e5cd0_WriteObject(f, 0x87, 0, g_pMapVisibility, "FOG", 0);
     BBSupportTracePrintF(1, "Closing file...");
-    FUN_00404220_ChunkFile_Close(f);
+    S4R_CMapFile_Close(CHUNKFILE(f));
     BBSupportTracePrintF(1, "All done.");
     l->tradersAlive = false;
     FUN_004b1180_Traders_dtor(l->traders);
     l->fileAlive = false;
-    FUN_00403ce0_ChunkFile_dtor(f);
+    S4R_CMapFile_dtor(CHUNKFILE(f));
 }
 
 /* what the original unwinds before a catch body: the traders' list, then the chunk file */
@@ -122,7 +122,7 @@ static void UnwindLocals(SaveLocals *l)
     }
     if (l->fileAlive) {
         l->fileAlive = false;
-        FUN_00403ce0_ChunkFile_dtor(l->file);
+        S4R_CMapFile_dtor(CHUNKFILE(l->file));
     }
 }
 

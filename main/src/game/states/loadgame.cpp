@@ -122,15 +122,15 @@ static __attribute__((noinline)) bool ReadSaveHeaderTry(SaveHeaderLocals *l, con
 {
     l->path.Init(path);
     l->pathAlive = true;
-    FUN_00403f90_ChunkFile_Open(l->file, &l->path, 1, 0);
+    S4R_CMapFile_Open(CHUNKFILE(l->file), &l->path, 1, 0);
     l->pathAlive = false;
     l->path.Free();
     l->header.vtable = VTBL_SaveHeader;
     if (!S4R_MapAddOnsAvailable(l->file, &l->header)) {
-        FUN_00404220_ChunkFile_Close(l->file);
+        S4R_CMapFile_Close(CHUNKFILE(l->file));
         return false;
     }
-    FUN_00404220_ChunkFile_Close(l->file);
+    S4R_CMapFile_Close(CHUNKFILE(l->file));
     text->Assign(l->header.text);
 
     const SaveHeader &h = l->header;
@@ -155,7 +155,7 @@ bool CC_CDECL S4R_ReadSaveHeader(const char *path, int saveType, int, MsvcString
     if (!path)
         return false;
     SaveHeaderLocals l;
-    FUN_00403810_ChunkFile_ctor(l.file, 0);
+    S4R_CMapFile_ctor(CHUNKFILE(l.file), 0);
     bool                   ok;
     volatile CatchAllFrame frame;
     if (CATCH_ALL_TRY(frame)) {
@@ -165,10 +165,10 @@ bool CC_CDECL S4R_ReadSaveHeader(const char *path, int saveType, int, MsvcString
         /* catch (...): the original destroys the path while unwinding, then closes the file */
         if (l.pathAlive)
             l.path.Free();
-        FUN_00404220_ChunkFile_Close(l.file);
+        S4R_CMapFile_Close(CHUNKFILE(l.file));
         ok = false;
     }
-    FUN_00403ce0_ChunkFile_dtor(l.file);
+    S4R_CMapFile_dtor(CHUNKFILE(l.file));
     return ok;
 }
 
@@ -413,10 +413,10 @@ struct LoaderLocals {
    read and not used) */
 static void ReadSaveFile(LoaderLocals *l, const MsvcString *path)
 {
-    FUN_00403f90_ChunkFile_Open(l->file, path, 1, 1);
+    S4R_CMapFile_Open(CHUNKFILE(l->file), path, 1, 1);
     S4R_MapAddOnsAvailable(l->file, &l->header); /* 0x4e65f0, the result is not used */
     FUN_00404ea0_Archive_Read(l->file, 0x88, 0, &l->logo, 0);
-    FUN_00404220_ChunkFile_Close(l->file);
+    S4R_CMapFile_Close(CHUNKFILE(l->file));
 }
 
 /* catch (CBBFileException&): 0 = no exception, 1 = caught (the exception goes to *info) */
@@ -463,7 +463,7 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
     name.Assign(tmp);
     tmp.Free();
 
-    FUN_00403810_ChunkFile_ctor(l.file, 0);
+    S4R_CMapFile_ctor(CHUNKFILE(l.file), 0);
     l.logo = VTBL_CUserLogoChunk;
 
     FileExceptionInfo exc;
@@ -476,7 +476,7 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
             /* bug of the original kept: the string object itself is the argument of %s */
             S4R_Trace("Preloadgame: File %s malformed!", name);
         }
-        FUN_00403ce0_ChunkFile_dtor(l.file);
+        S4R_CMapFile_dtor(CHUNKFILE(l.file));
         name.Free();
         return false;
     }
@@ -511,7 +511,7 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
         CGameStateHandler::PushStateInlined(STATE_GAME, 0);
         g_stateListChanged = 1;
     }
-    FUN_00403ce0_ChunkFile_dtor(l.file);
+    S4R_CMapFile_dtor(CHUNKFILE(l.file));
     name.Free();
     return true;
 }

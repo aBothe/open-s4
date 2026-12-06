@@ -85,6 +85,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "io/CFile.hpp"
 #include "io/CFileEx.hpp"
 #include "io/CFileSystem.hpp"
+#include "io/CMapFile.hpp"
 
 #include "config/CConfigManager.hpp"
 #include "config/CConfigVar.hpp"
@@ -278,12 +279,9 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define FUN_00572480_GetScreenManager       ((void *(CC_CDECL *)(void))0x00572480)
 #define FUN_005726b0_ScreenManager_Current  ((int (CC_THISCALL *)(void *))0x005726B0)
 #define FUN_00572550_ScreenManager_Show     ((void (CC_THISCALL *)(void *, int, void *, int, int))0x00572550)
-/* BaseLib's chunk file (save games, maps): 0x480 bytes, used on the stack */
-#define FUN_00403810_ChunkFile_ctor         ((void (CC_THISCALL *)(void *, int))0x00403810)
-#define FUN_00403f90_ChunkFile_Open         ((void (CC_THISCALL *)(void *, const MsvcString *, int, int))0x00403F90)
-#define FUN_00404220_ChunkFile_Close        ((void (CC_THISCALL *)(void *))0x00404220)
-#define FUN_00403ce0_ChunkFile_dtor         ((void (CC_THISCALL *)(void *))0x00403CE0)
-#define CHUNKFILE_SIZE                      0x480
+/* CMapFile (io/CMapFile.hpp, the save and map chunk file): 0x480 bytes, used on the stack of the callers */
+#define CHUNKFILE_SIZE                      sizeof(CMapFile)
+#define CHUNKFILE(p)                        ((CMapFile *)(p))
 #define FUN_00404ea0_Archive_Read           ((bool (CC_THISCALL *)(void *, int, int, void *, int))0x00404EA0)
 #define FUN_004e0660_SaveScreenshot         ((void (CC_CDECL *)(void))0x004E0660)
 #define FUN_004e9060                        ((void (CC_CDECL *)(void))0x004E9060)
