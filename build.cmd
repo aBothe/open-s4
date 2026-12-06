@@ -20,7 +20,7 @@ if "%ZIGLIB%"=="" (
 if not exist "%ZIGLIB%\libc\include\any-windows-any" (
     echo Cannot find zig's lib folder; set ZIGLIB. & exit /b 1
 )
-if not exist build\obj mkdir build\obj
+if not exist build\main\obj mkdir build\main\obj
 
 set CXXFLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -Wall -Wextra -Wno-unused-parameter ^
  -fno-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ ^
@@ -29,8 +29,8 @@ set LDFLAGS=-target x86-windows-gnu
 
 set OBJS=
 for %%F in (dllmain winmain startup gamestate addons mainmenu menustate singleplayer ingame gameinput gamerun logic sound render config runtime) do (
-    %ZIG% clang %CXXFLAGS% -c src\%%F.cpp -o build\obj\%%F.o || exit /b 1
-    call set OBJS=%%OBJS%% build\obj\%%F.o
+    %ZIG% clang %CXXFLAGS% -c main\src\%%F.cpp -o build\main\obj\%%F.o || exit /b 1
+    call set OBJS=%%OBJS%% build\main\obj\%%F.o
 )
 %ZIG% cc %LDFLAGS% -shared -o build\S4Rebuild.dll %OBJS% ^
     -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 || exit /b 1
