@@ -1,0 +1,30 @@
+/* game/states/CStateBriefing.hpp - part of the address map of S4_Main.exe, see s4.h */
+#ifndef S4R_CSTATEBRIEFING_HPP
+#define S4R_CSTATEBRIEFING_HPP
+
+#include "msvc6.h"
+#include "game/states/CGameState.hpp"
+
+/* a single-player state of singleplayer.cpp: created by its factory (the address the state list
+ * stores, hooked), keeps the size of the original and has its own vtable */
+class CStateBriefing : public CGameState {       /* mission briefing (dialog 0xA); 0x10 bytes, vtable 0x5D8A54 */
+public:
+    explicit CStateBriefing(int param);            /* 0x4c1310: param = mission << 16 | campaign */
+    ~CStateBriefing() override;                    /* 0x4c15f0 (deleting: 0x4c15d0) */
+    bool Run() override;                           /* 0x4c1ee0 */
+    bool HandleEvent(const CEvn_Event *ev) override; /* 0x4c1640 */
+    void ShowPreview(bool show);                   /* 0x4c1f70 */
+    void Open();                                   /* 0x4c2030 */
+    bool CreateGui(void *guiSet);                  /* 0x4c22d0 */
+    static CGameState *CC_CDECL Create(int param); /* 0x4c0eb0 */
+    static void CC_CDECL SetTexts(int campaign, int mission); /* 0x4c2420 */
+
+    int     m_campaign;     /* +4: 0 = no campaign (map chosen elsewhere), 1 Romans, 2 Vikings, 3 Mayas, 4 Dark Tribe */
+    int     m_mission;      /* +8: 0-based */
+    uint8_t m_previewShown; /* +0xc: minimap drawn into the preview image */
+};
+S4R_STATE_HOOKS(CStateBriefing)
+void CC_THISCALL S4R_CStateBriefing_ShowPreview(CStateBriefing *self, bool show);
+bool CC_THISCALL S4R_CStateBriefing_CreateGui(CStateBriefing *self, void *guiSet);
+
+#endif

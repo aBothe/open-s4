@@ -144,7 +144,7 @@ struct ConfigVarDef {
 
 static const ConfigVarDef kConfigVars[] = {
 #define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) {var, section, key, def, guard, bit},
-#include "configvars.inc"
+#include "config/configvars.inc"
 #undef CONFIG_VAR
 };
 
@@ -171,7 +171,7 @@ static void ConfigVarInit(const ConfigVarDef *d, void (CC_CDECL *destroy)())
 #define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit)                        \
     static void CC_CDECL ConfigVarDestroy_##n() { ConfigVarDestroy(&kConfigVars[n]); }        \
     void CC_CDECL S4R_ConfigVarInit_##n() { ConfigVarInit(&kConfigVars[n], ConfigVarDestroy_##n); }
-#include "configvars.inc"
+#include "config/configvars.inc"
 #undef CONFIG_VAR
 
 /* ------------------------------------------------------------------------ */

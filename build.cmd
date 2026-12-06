@@ -24,14 +24,17 @@ if not exist build\main\obj mkdir build\main\obj
 if not exist build\obj mkdir build\obj
 
 set CXXFLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -Wall -Wextra -Wno-unused-parameter ^
- -fno-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ ^
+ -fno-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -I main\src ^
  -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
 set LDFLAGS=-target x86-windows-gnu
 
 set OBJS=
-for %%F in (dllmain winmain startup gamestate addons mainmenu menustate singleplayer ingame gameinput gamerun logic sound render gfxmanager gamesettings file savegame config runtime) do (
-    %ZIG% clang %CXXFLAGS% -c main\src\%%F.cpp -o build\main\obj\%%F.o || exit /b 1
-    call set OBJS=%%OBJS%% build\main\obj\%%F.o
+rem sources by their path under main\src; the object of each is named after its file, so file names stay unique
+for %%F in (dllmain winmain startup game\gamestate addons\addons game\states\mainmenu game\states\menustate ^
+            game\states\singleplayer game\states\ingame game\states\gameinput game\gamerun game\logic resources\sound ^
+            engine\render resources\gfxmanager game\gamesettings io\file game\savegame config\config runtime) do (
+    %ZIG% clang %CXXFLAGS% -c main\src\%%F.cpp -o build\main\obj\%%~nF.o || exit /b 1
+    call set OBJS=%%OBJS%% build\main\obj\%%~nF.o
 )
 %ZIG% cc %LDFLAGS% -shared -o build\S4Rebuild.dll %OBJS% ^
     -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 || exit /b 1

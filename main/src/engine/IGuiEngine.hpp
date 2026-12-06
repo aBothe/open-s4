@@ -1,0 +1,57 @@
+/* engine/IGuiEngine.hpp - part of the address map of S4_Main.exe, see s4.h */
+#ifndef S4R_IGUIENGINE_HPP
+#define S4R_IGUIENGINE_HPP
+
+#include "msvc6.h"
+#include "engine/IGfxEngine.hpp"
+
+/* dialog procedure of GuiEngine2: bool cb(int event, int control, int param) */
+typedef bool(CC_CDECL *GuiDialogProc)(int event, int ctrl, int param);
+
+/* events GuiEngine2 sends to a dialog procedure */
+#define GUI_EVENT_OPEN        0
+#define GUI_EVENT_HOVER       1 /* ctrl bit 16: entering */
+#define GUI_EVENT_CLICK       3 /* ctrl low word: control id; ctrl bit 16: new check state */
+#define GUI_EVENT_TOOLTIP     8 /* param: text id or -1 */
+#define GUI_EVENT_TOOLTIP_EXT 9
+#define GUI_EVENT_WHEEL       10 /* ctrl high word: signed wheel delta */
+#define GUI_EVENT_CLOSE       11
+
+class IGuiEngine {
+public:
+    bool Init(IGfxEngine *gfx, void *gfxManager, void *guiSet, int dialog, GuiDialogProc proc, int language)
+    {
+        return ((bool (CC_STDCALL *)(IGuiEngine *, IGfxEngine *, void *, void *, int, GuiDialogProc, int))IAT_PTR(0x005C12A8))(
+            this, gfx, gfxManager, guiSet, dialog, proc, language);
+    }
+    void Resize(int x, int y, int w, int h) { ((void (CC_STDCALL *)(IGuiEngine *, int, int, int, int))IAT_PTR(0x005C12BC))(this, x, y, w, h); }
+    bool RenderGui() { return ((bool (CC_STDCALL *)(IGuiEngine *))IAT_PTR(0x005C12A0))(this); }
+    bool OpenDialog(int dialog, GuiDialogProc proc) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, GuiDialogProc))IAT_PTR(0x005C12AC))(this, dialog, proc); }
+    bool CloseDialog(int dialog) { return ((bool (CC_STDCALL *)(IGuiEngine *, int))IAT_PTR(0x005C12B4))(this, dialog); }
+    bool SetText(int dialog, int ctrl, const char *text) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, const char *))IAT_PTR(0x005C127C))(this, dialog, ctrl, text); }
+    bool SetControlVisibility(int dialog, int ctrl, bool visible) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, bool))IAT_PTR(0x005C124C))(this, dialog, ctrl, visible); }
+    bool SetImages(int dialog, int ctrl, int image, int image2) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, int, int))IAT_PTR(0x005C1294))(this, dialog, ctrl, image, image2); }
+    bool EnableControl(int dialog, int ctrl, bool enable) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, bool))IAT_PTR(0x005C1298))(this, dialog, ctrl, enable); }
+    bool SelectControl(int dialog, int ctrl, bool select) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, bool))IAT_PTR(0x005C12B8))(this, dialog, ctrl, select); }
+    bool ResetRadioGroup(int dialog, int ctrl) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int))IAT_PTR(0x005C1290))(this, dialog, ctrl); }
+    bool SetEditProperties(int dialog, int ctrl, uint8_t a, uint8_t b) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, uint8_t, uint8_t))IAT_PTR(0x005C1278))(this, dialog, ctrl, a, b); }
+    bool SetTooltip(const char *text) { return ((bool (CC_STDCALL *)(IGuiEngine *, const char *))IAT_PTR(0x005C1284))(this, text); }
+    bool SetTooltipExt(const char *text) { return ((bool (CC_STDCALL *)(IGuiEngine *, const char *))IAT_PTR(0x005C1280))(this, text); }
+    void EnableEventInput(bool enable) { ((void (CC_STDCALL *)(IGuiEngine *, bool))IAT_PTR(0x005C12A4))(this, enable); }
+    const char *GetText(int dialog, int ctrl) { return ((const char *(CC_STDCALL *)(IGuiEngine *, int, int))IAT_PTR(0x005C1274))(this, dialog, ctrl); }
+    bool EraseOwnerImage(int dialog, int ctrl) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int))IAT_PTR(0x005C1254))(this, dialog, ctrl); }
+    /* SGuiRect &rect, unsigned short *&pixels, unsigned &pitch */
+    bool LockOwnerImage(int dialog, int ctrl, void *rect, uint16_t **pixels, unsigned *pitch)
+    {
+        return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, void *, uint16_t **, unsigned *))IAT_PTR(0x005C1244))(
+            this, dialog, ctrl, rect, pixels, pitch);
+    }
+    bool UnlockOwnerImage(int dialog, int ctrl) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int))IAT_PTR(0x005C1240))(this, dialog, ctrl); }
+};
+#define GetGuiInterfaceVersion ((unsigned (CC_STDCALL *)(void))IAT_PTR(0x005C129C))
+#define IGuiEngine_ctor        ((IGuiEngine * (CC_THISCALL *)(void *))IAT_PTR(0x005C123C))
+#define IGuiEngine_dtor        ((void (CC_THISCALL *)(IGuiEngine *))IAT_PTR(0x005C1250))
+#define GuiEngine2_EventProc   IAT_PTR(0x005C125C) /* bool __stdcall (SEventStruct&) */
+#define g_emptyText            ((const char *)0x006829C4) /* "" in the game's data */
+
+#endif

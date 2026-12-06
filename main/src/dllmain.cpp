@@ -318,7 +318,7 @@ static const Hook kHooks[] = {
 #define S4R_UNPAREN(...) __VA_ARGS__
 #define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) \
     {thunk, {S4R_UNPAREN bytes}, (void *)S4R_ConfigVarInit_##n, "init " section "." key},
-#include "configvars.inc"
+#include "config/configvars.inc"
 #undef CONFIG_VAR
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])

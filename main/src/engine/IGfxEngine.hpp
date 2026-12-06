@@ -1,0 +1,92 @@
+/* engine/IGfxEngine.hpp - part of the address map of S4_Main.exe, see s4.h */
+#ifndef S4R_IGFXENGINE_HPP
+#define S4R_IGFXENGINE_HPP
+
+#include "msvc6.h"
+
+/* SGfxRenderConfiguration of GfxEngine.dll, passed by value; the game keeps it at 0x7B9398 (render.cpp) */
+struct SGfxRenderConfiguration {
+    uint8_t  f00;        /* always 0 */
+    bool     fullscreen;
+    bool     guiMode;    /* the 800x600 menus (no game running) */
+    bool     isNT4;
+    uint32_t flags;      /* GFX_CFG_* */
+    int      mode;       /* resolution index into g_resolutions */
+    HWND     hwnd;
+    int      width, height;
+    int      x, y;       /* client origin on the screen */
+    int      f20, f24;   /* always 0 */
+};
+static_assert(sizeof(SGfxRenderConfiguration) == 0x28, "SGfxRenderConfiguration");
+#define GFX_CFG_LANDSCAPE_HW 0x01
+#define GFX_CFG_OBJECT_HW    0x02
+#define GFX_CFG_TEXTURE_HQ   0x04
+#define GFX_CFG_FILTERING    0x08
+#define GFX_CFG_PURE_SW      0x10
+#define GFX_CFG_FORCE_BLIT   0x20
+struct SGfxColor;
+struct SGfxObjectInfo;
+typedef SGfxObjectInfo *(CC_FASTCALL *GfxObjectInfoProc)(unsigned id, int unused);
+typedef SGfxColor *(CC_FASTCALL *GfxMiniMapColorProc)(unsigned cell);
+typedef void(CC_FASTCALL *GfxIconSelectProc)(int list);
+typedef uint8_t(CC_FASTCALL *GfxIconGetProc)(unsigned key);
+typedef int(CC_FASTCALL *GfxOwnerIdProc)(int cell);
+typedef void *(CC_STDCALL *GfxReloadProc)(int what, bool a, bool b);
+
+class IGfxEngine {
+public:
+    bool InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &swError, int &hwError, int &hwInfo)
+    {
+        return ((bool (CC_STDCALL *)(IGfxEngine *, SGfxRenderConfiguration, bool, int *, int *, int *))IAT_PTR(0x005C11D4))(
+            this, cfg, mmx, &swError, &hwError, &hwInfo);
+    }
+    bool RebuildRenderEnvironment(SGfxRenderConfiguration cfg)
+    {
+        return ((bool (CC_STDCALL *)(IGfxEngine *, SGfxRenderConfiguration))IAT_PTR(0x005C118C))(this, cfg);
+    }
+    bool CheckRenderConfiguration(SGfxRenderConfiguration cfg)
+    {
+        return ((bool (CC_STDCALL *)(IGfxEngine *, SGfxRenderConfiguration))IAT_PTR(0x005C11C8))(this, cfg);
+    }
+    int  GetGfxMode() { return ((int (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C113C))(this); }
+    void SetTriangleSize(int size) { ((void (CC_STDCALL *)(IGfxEngine *, int))IAT_PTR(0x005C1140))(this, size); }
+    void SetCameraMode(int mode) { ((void (CC_STDCALL *)(IGfxEngine *, int))IAT_PTR(0x005C1138))(this, mode); }
+    void SetScrollOffsets(int x, int y) { ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1144))(this, x, y); }
+    int  GetRenderHeight(int height) { return ((int (CC_STDCALL *)(IGfxEngine *, int))IAT_PTR(0x005C119C))(this, height); }
+    void SetCameraViewPosition(int x, int y) { ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1200))(this, x, y); }
+    bool EnableMiniMap(bool on, int a, int b, HWND wnd) { return ((bool (CC_STDCALL *)(IGfxEngine *, bool, int, int, HWND))IAT_PTR(0x005C1134))(this, on, a, b, wnd); }
+    void SetGfxLayerAccess(int mapSize, void *landscape) { ((void (CC_STDCALL *)(IGfxEngine *, int, void *))IAT_PTR(0x005C1154))(this, mapSize, landscape); }
+    void SetObjectLayerAccess(GfxObjectInfoProc proc, uint16_t *objects, uint16_t *layer2)
+    {
+        ((void (CC_STDCALL *)(IGfxEngine *, GfxObjectInfoProc, uint16_t *, uint16_t *))IAT_PTR(0x005C1158))(this, proc, objects, layer2);
+    }
+    void SetMiniMapColorCallback(GfxMiniMapColorProc proc) { ((void (CC_STDCALL *)(IGfxEngine *, GfxMiniMapColorProc))IAT_PTR(0x005C115C))(this, proc); }
+    void SetIconCallbacks(GfxIconSelectProc select, GfxIconGetProc get)
+    {
+        ((void (CC_STDCALL *)(IGfxEngine *, GfxIconSelectProc, GfxIconGetProc))IAT_PTR(0x005C1160))(this, select, get);
+    }
+    void EnableIconLayer(bool on) { ((void (CC_STDCALL *)(IGfxEngine *, bool))IAT_PTR(0x005C1234))(this, on); }
+    void SetReloadCallback(GfxReloadProc proc) { ((void (CC_STDCALL *)(IGfxEngine *, GfxReloadProc))IAT_PTR(0x005C11CC))(this, proc); }
+    void SetOwnerIDCallback(GfxOwnerIdProc proc) { ((void (CC_STDCALL *)(IGfxEngine *, GfxOwnerIdProc))IAT_PTR(0x005C11D0))(this, proc); }
+    bool IsGuiMode() { return ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11E0))(this); }
+    void SetCursorShape(bool show, int shape) { ((void (CC_STDCALL *)(IGfxEngine *, bool, int))IAT_PTR(0x005C11A4))(this, show, shape); }
+    bool RenderFrame(bool a, bool b) { return ((bool (CC_STDCALL *)(IGfxEngine *, bool, bool))IAT_PTR(0x005C1168))(this, a, b); }
+    bool ShowFrame() { return ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C116C))(this); }
+    bool IsGfxEngineRebuilded() { return ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11EC))(this); }
+    int  GetCursorShape() { return ((int (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11A8))(this); }
+    void FixCursor(bool fix, bool hide) { ((void (CC_STDCALL *)(IGfxEngine *, bool, bool))IAT_PTR(0x005C1148))(this, fix, hide); }
+    void DrawRectangle(RECT *rect, uint16_t color) { ((void (CC_STDCALL *)(IGfxEngine *, RECT *, uint16_t))IAT_PTR(0x005C114C))(this, rect, color); }
+    int  GetOutputWidth() { return ((int (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C1218))(this); }
+    int  GetOutputHeight() { return ((int (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C122C))(this); }
+    int  GetClosestMapPoint(int x, int y, int &mapX, int &mapY)
+    {
+        return ((int (CC_STDCALL *)(IGfxEngine *, int, int, int *, int *))IAT_PTR(0x005C1224))(this, x, y, &mapX, &mapY);
+    }
+    static uint16_t ConvertRgbToHicol(int r, int g, int b) { return ((uint16_t (CC_STDCALL *)(int, int, int))IAT_PTR(0x005C1150))(r, g, b); }
+};
+#define IGfxEngine_dtor ((void (CC_THISCALL *)(IGfxEngine *))IAT_PTR(0x005C11E8))
+#define IGfxEngine_ctor ((IGfxEngine * (CC_THISCALL *)(void *))IAT_PTR(0x005C11DC))
+#define GetGfxInterfaceVersion ((unsigned (CC_STDCALL *)(void))IAT_PTR(0x005C11D8))
+#define GFX_INTERFACE_VERSION 0xE5
+
+#endif
