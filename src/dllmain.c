@@ -103,6 +103,24 @@ static const Hook kHooks[] = {
     {0x00540420, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_MainScreenDialogProc, "MainScreenDialogProc"},
     {0x0053D8F0, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_InitGameSetupDialog, "InitGameSetupDialog"},
     {0x00532E70, {0x6A, 0xFF, 0x68, 0x5B, 0xB6}, (void *)S4R_UpdateLobbyList, "UpdateLobbyList"},
+    {0x005994E0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_GetConfig, "GetConfig"},
+    {0x00599320, {0x6A, 0xFF, 0x68, 0x58, 0x04}, (void *)S4R_ConfigVarBase_ctor, "ConfigVarBase ctor"},
+    {0x004498C0, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_ConfigVar_ctor, "ConfigVar ctor"},
+    {0x004498F0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_ConfigVar_DeletingDtor, "ConfigVar deleting dtor"},
+    {0x00449910, {0xC7, 0x01, 0x40, 0x5A, 0x5C}, (void *)S4R_ConfigVar_dtor, "ConfigVar dtor"},
+    {0x004EBEC0, {0x8B, 0x44, 0x24, 0x04, 0x81}, (void *)S4R_LoadConfigFile, "LoadConfigFile"},
+    {0x004EBF70, {0x6A, 0xFF, 0x68, 0x69, 0x96}, (void *)S4R_LoadConfigFiles, "LoadConfigFiles"},
+    {0x004EC0D0, {0x8B, 0x0D, 0x34, 0x2A, 0xA3}, (void *)S4R_CreateTextManagerFromConfig, "CreateTextManagerFromConfig"},
+    {0x004BF870, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_SaveGameSettings, "SaveGameSettings"},
+    {0x004E8490, {0x6A, 0xFF, 0x68, 0x28, 0x94}, (void *)S4R_ReadSettings, "ReadSettings"},
+    {0x004E90A0, {0x6A, 0xFF, 0x68, 0x55, 0x94}, (void *)S4R_SetPlayerName, "SetPlayerName"},
+    {0x004E9220, {0x6A, 0xFF, 0x68, 0x84, 0x94}, (void *)S4R_LoadAINames, "LoadAINames"},
+    /* static initializers of the 219 configuration variables (config.c, configvars.inc) */
+#define S4R_UNPAREN(...) __VA_ARGS__
+#define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) \
+    {thunk, {S4R_UNPAREN bytes}, (void *)S4R_ConfigVarInit_##n, "init " section "." key},
+#include "configvars.inc"
+#undef CONFIG_VAR
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

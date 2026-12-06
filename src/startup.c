@@ -367,22 +367,22 @@ bool CC_CDECL S4R_RegisterConfigTables(void)
         {0x005E0978, 0x77E}, {0x005E4568, 0x77F}, {0x005DCEB0, 0x011},
     };
 
-    g_pConfig = FUN_005994e0_GetConfig();
+    g_pConfig = S4R_GetConfig();
     for (size_t i = 0; i < sizeof tables / sizeof tables[0]; i++)
         Config_RegisterTable(g_pConfig, (const void *)tables[i].table, tables[i].count);
-    FUN_004ebf70_RegisterMoreConfig();
+    S4R_LoadConfigFiles();
     Config_SetCommandLine(g_pConfig, "COMMANDLINE", g_argc, g_argv);
     return true;
 }
 
-/* 0x4e8ff0 - reset some settings that cannot be used on this system (calls FUN_004bf870 after each) */
+/* 0x4e8ff0 - reset some settings that cannot be used on this system (saves GameSettings.cfg after each) */
 void CC_CDECL S4R_ApplyConfigOverrides(void)
 {
     if (g_sysInfo_osType == 10) {
         if (g_cfg_7B8D28 != 1)
             goto check_others;
         g_cfg_7B8D28 = 0;
-        FUN_004bf870();
+        S4R_SaveGameSettings();
     }
     if (g_cfg_7B8D28 == 1)
         return;
@@ -390,14 +390,14 @@ void CC_CDECL S4R_ApplyConfigOverrides(void)
 check_others:
     if (g_cfg_7B8B80 != 0) {
         g_cfg_7B8B80 = 0;
-        FUN_004bf870();
+        S4R_SaveGameSettings();
     }
     if (g_cfg_7B8E68 == 1) {
         g_cfg_7B8E68 = 0;
-        FUN_004bf870();
+        S4R_SaveGameSettings();
     }
     if (g_cfg_7B8DB8 == 1) {
         g_cfg_7B8DB8 = 0;
-        FUN_004bf870();
+        S4R_SaveGameSettings();
     }
 }

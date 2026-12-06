@@ -47,6 +47,24 @@ typedef struct MsvcString {
 #define MSVCP60_EqCStr  ((bool (CC_CDECL *)(const MsvcString *, const char *))IAT_PTR(0x005C1430))
 #define MSVCP60_EqStr   ((bool (CC_CDECL *)(const MsvcString *, const MsvcString *))IAT_PTR(0x005C14C4))
 
+#define MSVCP60_AssignStr ((MsvcString * (CC_THISCALL *)(MsvcString *, const MsvcString *, unsigned, unsigned))IAT_PTR(0x005C1594))
+#define MSVCP60_CompareCStr ((int (CC_THISCALL *)(const MsvcString *, unsigned, unsigned, const char *, unsigned))IAT_PTR(0x005C142C))
+#define MSVCP60_npos    (*(const unsigned *)IAT_PTR(0x005C1558))
+#define MSVCP60_Lockit_ctor ((void *(CC_THISCALL *)(void *))IAT_PTR(0x005C1538))  /* std::_Lockit */
+#define MSVCP60_Lockit_dtor ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C1534))
+
+/* std::basic_string<unsigned short> (VC6's std::wstring), same layout; the reference count is the byte before the buffer */
+typedef struct MsvcWString {
+    char     allocator;
+    wchar_t *ptr;
+    unsigned len;
+    unsigned res;
+} MsvcWString;
+#define MSVCP60_WTidy      ((void (CC_THISCALL *)(MsvcWString *, bool))IAT_PTR(0x005C14DC))
+#define MSVCP60_WAssign    ((MsvcWString * (CC_THISCALL *)(MsvcWString *, const wchar_t *, unsigned))IAT_PTR(0x005C14A0))
+#define MSVCP60_WAssignStr ((MsvcWString * (CC_THISCALL *)(MsvcWString *, const MsvcWString *, unsigned, unsigned))IAT_PTR(0x005C150C))
+#define MSVCP60_Wnpos      (*(const unsigned *)IAT_PTR(0x005C1508))
+
 /* std::string s(text);  - what VC6 inlines as _Tidy(false) + _Grow + memcpy + _Eos */
 static inline void MsvcString_Construct(MsvcString *s, const char *text)
 {

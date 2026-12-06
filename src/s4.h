@@ -285,6 +285,46 @@ typedef struct MainMenuState {      /* 0x10 bytes, vtable 0x5D9904 */
 #define FUN_0057c6b0_ctor                   ((void *(CC_THISCALL *)(void *, int))0x0057C6B0)
 #define FUN_0057c730                        ((void (CC_THISCALL *)(void *, int, int, int, int))0x0057C730)
 
+/* configuration (config.c) */
+typedef struct ConfigVar {          /* CConfigVar<int>, 0xC bytes; static globals constructed before WinMain */
+    const void *vptr;               /* 0x5C6E78 (int variable), 0x604F5C base, 0x5C5A40 after destruction */
+    uint8_t     valid;              /* +4: set to 1 by the base constructor */
+    uint8_t     flag5, flag6;       /* +5, +6: constructor arguments, both 1 for every variable of the game */
+    uint8_t     flag7;              /* +7: 0 */
+    int         value;              /* +8: what the game reads, e.g. g_cfgPlayIntro is ShowVideos.value */
+} ConfigVar;
+#define VTBL_ConfigVarInt       ((const void *)0x005C6E78)
+#define VTBL_ConfigVarBase      ((const void *)0x00604F5C)
+#define VTBL_ConfigVarDestroyed ((const void *)0x005C5A40)
+#define VTBL_ConfigManagerBase  ((const void *)0x00604EAC)
+#define VTBL_ConfigManager      ((const void *)0x00604EF0)
+#define g_pConfigManager        GAME_VAR(void *, 0x00A32B6C)   /* singleton behind FUN_005994e0 / g_pConfig */
+#define g_configMapNil          GAME_VAR(void *, 0x00779884)   /* shared nil node of std::map<...> (VC6 _Tree) */
+#define g_configMapNilRefs      GAME_VAR(int, 0x00779880)
+#define g_playerNameW           ((MsvcWString *)0x007B8D00)
+#define g_aiNamesW              ((MsvcWString *)0x007B8BA8)    /* [9]: "(AI) " + AINAMES.Player1..9 */
+#define g_aiNamesWEnd           ((MsvcWString *)0x007B8C38)
+#define g_helpUrlEnglish        ((MsvcString *)0x007B8C38)
+#define g_normUrlEnglish        ((MsvcString *)0x007B8B88)
+#define g_helpUrlGerman         ((MsvcString *)0x007B8C98)
+#define g_normUrlGerman         ((MsvcString *)0x007B8CF0)
+#define g_manualUrl             ((MsvcString *)0x007B8E10)
+#define g_tipsUrl               ((MsvcString *)0x007B8E50)
+#define g_cfgGfxMode            GAME_VAR(int, 0x007B8D88)
+#define g_cfgBorderScroll       GAME_VAR(int, 0x007B8E38)
+#define g_cfgScrollStep         GAME_VAR(int, 0x007B8D78)
+#define game_atexit             ((int (CC_CDECL *)(void (CC_CDECL *)(void)))0x005B0204)
+#define game_operator_plus      ((MsvcString * (CC_CDECL *)(MsvcString *, const char *, const MsvcString *))0x005B013C)
+#define crt_mbstowcs            ((size_t (CC_CDECL *)(wchar_t *, const char *, size_t))IAT_PTR(0x005C1730))
+#define crt_wcslen              ((size_t (CC_CDECL *)(const wchar_t *))IAT_PTR(0x005C1794))
+/* config manager virtual functions besides the ones below */
+#define Config_GetEntry(cfg, sec, key) ((void *(CC_THISCALL *)(void *, const char *, const char *))VFUNC(cfg, 6))(cfg, sec, key)
+#define Config_Save(cfg, sec, path)    ((void (CC_THISCALL *)(void *, const char *, const char *))VFUNC(cfg, 9))(cfg, sec, path)
+#define Config_Register(cfg, sec, key, var) \
+    ((void (CC_THISCALL *)(void *, const char *, const char *, void *))VFUNC(cfg, 12))(cfg, sec, key, var)
+#define Config_LoadFile(cfg, path, sec) ((bool (CC_THISCALL *)(void *, const char *, const char *))VFUNC(cfg, 16))(cfg, path, sec)
+#define ConfigEntry_SetString(e, s)    ((void (CC_THISCALL *)(void *, const MsvcString *))VFUNC(e, 5))(e, s)
+
 /* main menu state (menustate.c) */
 #define FUN_004bf960_StateList_PushBack     ((void (CC_THISCALL *)(void *, const GameState *))0x004BF960)
 #define FUN_004c0230_GameState_Copy         ((void (CC_CDECL *)(GameState *, const GameState *))0x004C0230)
@@ -403,6 +443,23 @@ void  CC_THISCALL S4R_RandomizeRaces(void *self);                               
 /* mainmenu.c */
 void  CC_CDECL    S4R_BuildMainScreen(void);                                                  /* 0x53f1d0 */
 bool  CC_CDECL    S4R_CreateGuiEngine(void *guiSet);                                          /* 0x4d6050 */
+
+/* config.c */
+void *CC_CDECL    S4R_GetConfig(void);                                                        /* 0x5994e0 */
+ConfigVar *CC_THISCALL S4R_ConfigVarBase_ctor(ConfigVar *self, const char *section, const char *key, int a, int b); /* 0x599320 */
+ConfigVar *CC_THISCALL S4R_ConfigVar_ctor(ConfigVar *self, const char *section, const char *key, int def); /* 0x4498c0 */
+ConfigVar *CC_THISCALL S4R_ConfigVar_DeletingDtor(ConfigVar *self, int flags);               /* 0x4498f0 */
+void  CC_THISCALL S4R_ConfigVar_dtor(ConfigVar *self);                                        /* 0x449910 */
+void  CC_CDECL    S4R_LoadConfigFile(const char *name, const char *section);                  /* 0x4ebec0 */
+void  CC_CDECL    S4R_LoadConfigFiles(void);                                                  /* 0x4ebf70 */
+bool  CC_CDECL    S4R_CreateTextManagerFromConfig(void);                                      /* 0x4ec0d0 */
+void  CC_CDECL    S4R_SaveGameSettings(void);                                                 /* 0x4bf870 */
+void  CC_CDECL    S4R_ReadSettings(void);                                                     /* 0x4e8490 */
+void  CC_CDECL    S4R_SetPlayerName(MsvcWString name);                                        /* 0x4e90a0 */
+void  CC_CDECL    S4R_LoadAINames(void);                                                      /* 0x4e9220 */
+#define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) void CC_CDECL S4R_ConfigVarInit_##n(void);
+#include "configvars.inc"
+#undef CONFIG_VAR
 
 /* menustate.c */
 MainMenuState *CC_CDECL S4R_MainMenuState_Create(int param);                                 /* 0x4d4a40 */

@@ -38,7 +38,7 @@ bool CC_CDECL S4R_GameStateHandlerInit(void)
     /* g_stateList.clear() */
     FUN_004ed850_StateList_Erase(g_stateList, &it, g_stateListHead->next, g_stateListHead);
     g_stateListChanged = 0;
-    FUN_004ec0d0();
+    S4R_CreateTextManagerFromConfig();
 
     /* Leftovers of network test code: the results are computed but not used in the retail build. */
     (void)CommandLineStringEquals("nettest", "none", "host", false);

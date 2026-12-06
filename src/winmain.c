@@ -218,7 +218,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
     g_displayValue2 = ((int (CC_THISCALL *)(void *))VFUNC(g_pDisplayInfo, 2))(g_pDisplayInfo);
 
     S4R_RegisterConfigTables();
-    FUN_004e8490_ReadSettings();
+    S4R_ReadSettings();
     S4R_ApplyConfigOverrides();
 
     DWORD       style = g_cfgFullscreen ? WS_POPUP : WS_OVERLAPPEDWINDOW;
