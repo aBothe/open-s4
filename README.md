@@ -75,7 +75,8 @@ Differences of the rebuild itself (not bugs of the original): where the original
 | `src/msvc6.h` | MSVC6 ABI helpers: calling conventions, `std::string`, EH structures |
 | `src/dllmain.cpp` | hook table: the original address, its expected first bytes, and the replacement |
 | `launcher/launcher.cpp` | S4Rebuild.exe |
-| `tools/` | analysis helpers, incl. `checkrets.py` (compares the stack cleanup of every hook in the built DLL with the original), (Python with `pefile`, `capstone`; Ghidra headless scripts), see `.claude/skills/s4-rebuild/SKILL.md` in the game folder |
+| `tools/` | analysis helpers, incl. `checkrets.py` (compares the stack cleanup of every hook in the built DLL with the original), (Python with `pefile`, `capstone`; Ghidra headless scripts), see `.claude/skills/s4-rebuild/SKILL.md` |
+| `tools/test/` | PowerShell test scripts: start the game with the built DLL, click into a mission of "The Three Races", screenshots, seed-trace comparison with hooks left out (`mission.ps1`, `seedrun.ps1`, ...); output in `build/test/`; rules in `SKILL.md` |
 
 To rebuild another function:
 1. Write it in C++, noting the original address in a comment.

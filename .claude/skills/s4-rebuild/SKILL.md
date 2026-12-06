@@ -40,6 +40,18 @@ Read `README.md` first: layout, use and the list of bugs found so far.
 6. **Document:** README layout table, and the bug list (below).
 
 ## Testing rules
+Test scripts in `tools\test\` (PowerShell; they find the game from their own location and write screenshots,
+config backups and copied logs to `build\test\`, which git ignores). They follow the rules below:
+- `run.ps1 [-Original] [-KeepRunning] [-Shot n]` - check that the game is not running, back up `Config\*.cfg`,
+  copy the built DLL and launcher next to the game, start it and wait for the main menu.
+- `menu.ps1 -Mission romans1|vikings1|mayans1 [-Original]` - from the main menu into that mission.
+- `mission.ps1 -Mission m [-Original] [-Shots 4] [-Name n]` - a whole run with screenshots `n-<sec>.png`
+  seconds after the game start; closes the game and restores the config even when something fails.
+- `seedrun.ps1 -Mission m -Skip "hook,hook"` - two short seed-trace runs (all hooks / those left out), compared.
+- `click.ps1 -X -Y [-WaitFor text] [-Shot n]`, `input.ps1 -Seq "key:1B;wheel:-120;ldrag:x1,y1,x2,y2"` (key codes
+  in hex) - single inputs to the running game. `common.ps1` holds the paths, button positions, `Stop-Game`,
+  `Restore-Config` and `Save-Screenshot`.
+
 Safety and the user's files:
 - Do not start the game while the user is playing: check `Get-Process S4_Main` first and stop if it runs.
 - Close the game from the test script: `CloseMainWindow`, `WaitForExit(20000)`, kill only as a last resort.
@@ -63,12 +75,14 @@ Comparing with the original:
   deterministic (checked: Romans 1, Vikings 1, Mayans 1).
 
 Pitfalls of the test scripts:
-- Do not take screenshots in the menus before a mission you want to judge: in those runs landscape textures
-  turned pink, in runs without them they did not.
-- `System.Windows.Forms.Screen` keeps the screen size from its first use in a PowerShell process: a first
-  screenshot in the 800x600 menu makes later in-game screenshots 800x600 crops. Take in-game screenshots in a
-  separate tool call (new process) from menu ones, or check the image size.
-- PowerShell variable names ignore case: `$s` overwrites `$S` (the script folder).
+- Pink landscape (flat FF B6 FF) in the first seconds of a mission is normal on this machine, in the original
+  too (Vikings 1 at 4 s: identical in both); it fills in later (clean at 23 s). Judge rendering only against an
+  original run with the same timing. In rebuilt runs with screenshots in the menus it stayed pink for 23 s
+  (not tried with the original), so leave `-MenuShots` out when judging the landscape.
+- `System.Windows.Forms.Screen` keeps the screen size from its first use in a PowerShell process (a first
+  screenshot in the 800x600 menu made later in-game ones 800x600 crops); `Save-Screenshot` reads the size with
+  GetSystemMetrics on every call instead.
+- PowerShell variable names ignore case: `$s` overwrites `$S`.
 - Build from PowerShell (`cmd /c .\build.cmd`); from the Bash tool it silently does nothing. After each run
   check "N of N rebuilt functions installed" in `Exe\S4Rebuild.log`.
 - The pink water with hardware landscape rendering happens in the original too (README, "Known issue").
@@ -114,9 +128,9 @@ Differences introduced by the rebuild itself go in the paragraph below that tabl
 - Single player: CStateLocalType 0x4D4560, CStateCampaign3X3 0x4C2A10, CStateBriefing 0x4C0EB0, CStateGame 0x4C4850
   (Run 0x4C54A0, game end 0x4C5B90, HandleEvent 0x4C75F0 and the tick CGameRun::Run 0x4E5030 rebuilt), CStateEndStatistic 0x4C3ED0; in-game Extras 0x56F1D0,
   quit confirmation 0x564390. Button coordinates (menus 800x600): Single Player 630,254; Three Races 440,170;
-  Romans 1 297,164; Vikings 1 507,124; Mayans 1 257,404; OK 700,548; in game (1280x1024) Extras 20,62. Clicks should not wait a fixed time: `click.ps1 -WaitFor "<log text of the next screen>"` waits for that line (then 300 ms), e.g. "single player state created", "three races campaign state created", "briefing state created", "starting the game"; scratchpad `menu.ps1` does the whole path into Romans 1 in about 5 s.
-- CStateGame::HandleEvent: unhandled events return false (0x4C9EFB); many key cases end at 0x4C92A8 (Tab check, else unhandled). Event types 0x191-0x1E8 and 0x1389-0x13BC go to the GUI controller at this+0xB0. The trace ring is at *0x65D588 (0x41EDD0 returns the next 0x18-byte entry, NULL when off). In-game input tests: scratchpad `input.ps1 -Seq "key:27;wheel:-120;ldrag:x1,y1,x2,y2;rdrag:..."` works (unlike clicks on the Extras icon).
-- Simulation checks: `S4REBUILD_SKIP=<hook names>` + `S4REBUILD_TRACESEED=10` (short runs, see "Testing rules"), a mission without input is deterministic; compare the "tick N: seed ..." log lines (scratchpad `seedrun.ps1 -MX x -MY y -Skip ... -Out x.log`; `mission.ps1 -MX x -MY y -Name n [-Original]` takes screenshots). Build from PowerShell (`$env:PYTHON=...; cmd /c .\build.cmd`): started from the Bash tool, build.cmd silently does nothing, so check the "N of N rebuilt functions installed" count.
+  Romans 1 297,164; Vikings 1 507,124; Mayans 1 257,404; OK 700,548; in game (1280x1024) Extras 20,62. Clicks should not wait a fixed time: `click.ps1 -WaitFor "<log text of the next screen>"` waits for that line (then 300 ms), e.g. "single player state created", "three races campaign state created", "briefing state created", "starting the game"; `tools\test\menu.ps1` does the whole path into a mission in about 5 s.
+- CStateGame::HandleEvent: unhandled events return false (0x4C9EFB); many key cases end at 0x4C92A8 (Tab check, else unhandled). Event types 0x191-0x1E8 and 0x1389-0x13BC go to the GUI controller at this+0xB0. The trace ring is at *0x65D588 (0x41EDD0 returns the next 0x18-byte entry, NULL when off). In-game input tests: `tools\test\input.ps1 -Seq "key:1B;wheel:-120;ldrag:x1,y1,x2,y2;rdrag:..."` works (unlike clicks on the Extras icon).
+- Simulation checks: `S4REBUILD_SKIP=<hook names>` + `S4REBUILD_TRACESEED=10` (short runs, see "Testing rules"), a mission without input is deterministic; compare the "tick N: seed ..." log lines (`tools\test\seedrun.ps1 -Mission m -Skip ...` runs and compares both). Build from PowerShell (`$env:PYTHON=...; cmd /c .\build.cmd`): started from the Bash tool, build.cmd silently does nothing, so check the "N of N rebuilt functions installed" count.
 - WinMain 0x582800; CGameStateHandler::Init 0x4EADF0; main loop tick 0x4EAB90; main menu state 0x4D4A40.
 - Config manager: `GetConfig` 0x5994E0, `g_pConfig` 0xA32A34. Vtable slots: 3 GetInt, 5 GetString, 6 GetEntry,
   9 Save, 12 Register, 16 LoadFile. Config variables: `src\configvars.inc` (generated by
