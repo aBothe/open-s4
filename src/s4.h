@@ -75,6 +75,23 @@ typedef struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; 
 #define CEvn_Event_vftable             IAT_PTR(0x005C10A8)
 #define ISoundEngine_Perform           ((void (CC_STDCALL *)(void *))IAT_PTR(0x005C1864))
 #define crt_rand                       ((int (CC_CDECL *)(void))IAT_PTR(0x005C1784))
+#define crt_strstr                     ((char *(CC_CDECL *)(const char *, const char *))IAT_PTR(0x005C169C))
+#define crt_exit                       ((void (CC_CDECL *)(int))IAT_PTR(0x005C1768))
+#define crt_wcstombs                   ((size_t (CC_CDECL *)(char *, const wchar_t *, size_t))IAT_PTR(0x005C1728))
+#define MsvcString_Nullstr             ((const char *)IAT_PTR(0x005C1478))    /* "" used when a std::string has no buffer */
+#define MsvcWString_Nullstr            ((const wchar_t *)IAT_PTR(0x005C14D8))
+#define MSVCP60_CtorAlloc              ((MsvcString * (CC_THISCALL *)(MsvcString *, const void *))IAT_PTR(0x005C1568))
+#define IGfxEngine_IsGuiMode           ((bool (CC_STDCALL *)(void *))IAT_PTR(0x005C11E0))
+#define IGfxEngine_SetCursorShape      ((void (CC_STDCALL *)(void *, bool, int))IAT_PTR(0x005C11A4))
+#define IGfxEngine_RenderFrame         ((bool (CC_STDCALL *)(void *, bool, bool))IAT_PTR(0x005C1168))
+#define IGfxEngine_ShowFrame           ((bool (CC_STDCALL *)(void *))IAT_PTR(0x005C116C))
+#define IGuiEngine_RenderGui           ((bool (CC_STDCALL *)(void *))IAT_PTR(0x005C12A0))
+#define IGuiEngine_OpenDialog          ((bool (CC_STDCALL *)(void *, int, void *))IAT_PTR(0x005C12AC))
+#define IGuiEngine_CloseDialog         ((bool (CC_STDCALL *)(void *, int))IAT_PTR(0x005C12B4))
+#define IGuiEngine_SetTooltip          ((bool (CC_STDCALL *)(void *, const char *))IAT_PTR(0x005C1284))
+#define IGuiEngine_EnableControl       ((bool (CC_STDCALL *)(void *, int, int, bool))IAT_PTR(0x005C1298))
+#define IGuiEngine_SelectControl       ((bool (CC_STDCALL *)(void *, int, int, bool))IAT_PTR(0x005C12B8))
+#define IGuiEngine_SetEditProperties   ((bool (CC_STDCALL *)(void *, int, int, uint8_t, uint8_t))IAT_PTR(0x005C1278))
 /* text of a language text id (CTextManager vfunc 1) */
 #define TextManager_GetText(tm, id)    ((const char *(CC_THISCALL *)(void *, int))VFUNC(tm, 1))(tm, id)
 
@@ -166,6 +183,42 @@ typedef struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad
 #define g_mainMenuCombo         GAME_VAR(int, 0x00A161A8)     /* 1 MD1 | 2 AddOn | 4 MD2 | 8 MD3 */
 #define g_gameSettings          GAME_VAR(char *, 0x007B65C0)  /* same object as g_pDirectStartGame */
 
+/* main menu state and its dialogs */
+typedef struct EvnEvent {           /* CEvn_Event */
+    void    *vtable;                /* CEvn_Event::`vftable' */
+    unsigned type;                  /* message / menu command */
+    unsigned wParam;
+    unsigned lParam;
+    unsigned extra;
+    uint8_t  handled;
+} EvnEvent;
+typedef struct MainMenuState {      /* 0x10 bytes, vtable 0x5D9904 */
+    const void *vtable;
+    int         param;              /* +4: sub-menu to open right away (0 = main screen) */
+    uint8_t     leave;              /* +8: Run() returns false when set */
+    uint8_t     pad[3];
+    int         keySequence;        /* +0xc: progress of the installation-check key combination */
+} MainMenuState;
+#define VTBL_MainMenuState      ((const void *)0x005D9904)
+#define VTBL_GameState          ((const void *)0x005D816C)
+#define g_pMusic                GAME_VAR(void *, 0x00A32A20)
+#define g_pNetGame              g_pObj_A32A38
+#define g_pFileFinder           g_pStartupCheck              /* vfunc 2: find a file matching a pattern */
+#define g_pObj_65D6D0           GAME_VAR(void *, 0x0065D6D0)
+#define g_cfgMusicOn            GAME_VAR(int, 0x007B8CC8)
+#define g_cfgMusicVolume        GAME_VAR(int, 0x007B8E48)
+#define g_cfgSound2On           GAME_VAR(int, 0x007B8C50)
+#define g_cfgSound2Volume       GAME_VAR(int, 0x007B8CD8)
+#define g_networkErrorText      ((MsvcString *)0x00A15890)   /* std::string shown by the error dialog */
+#define g_currentDialog         GAME_VAR(int, 0x007B774C)
+#define g_setupFlags            GAME_VAR(uint8_t, 0x00A15880) /* bit 0: add-on content available */
+#define g_lobbyScroll           GAME_VAR(int, 0x00A0A538)
+#define g_lobbySessionCount     GAME_VAR(int, 0x007B75DC)
+#define g_lobbySessions         GAME_VAR(char **, 0x007B75E4)
+#define g_lobbyRows             ((const int (*)[5])0x005FD62C)  /* [8][5] control ids per session row */
+#define g_menuRenderInit        GAME_VAR(uint8_t, 0x007B8754)  /* function-static guard of Run() */
+#define g_menuLastRender        GAME_VAR(DWORD, 0x007B8758)
+
 /* main loop state */
 #define g_stateCount            GAME_VAR(int, 0x007B93D0)
 #define g_lastMouseTick         GAME_VAR(DWORD, 0x007B93D8)
@@ -232,6 +285,60 @@ typedef struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad
 #define FUN_0057c6b0_ctor                   ((void *(CC_THISCALL *)(void *, int))0x0057C6B0)
 #define FUN_0057c730                        ((void (CC_THISCALL *)(void *, int, int, int, int))0x0057C730)
 
+/* main menu state (menustate.c) */
+#define FUN_004bf960_StateList_PushBack     ((void (CC_THISCALL *)(void *, const GameState *))0x004BF960)
+#define FUN_004c0230_GameState_Copy         ((void (CC_CDECL *)(GameState *, const GameState *))0x004C0230)
+#define FUN_004ecc90_SetGuiGfxMode          ((void (CC_CDECL *)(int))0x004ECC90)
+#define FUN_004f37d0_Music_SetVolume        ((void (CC_THISCALL *)(void *, int))0x004F37D0)
+#define FUN_004f3840_Music_SetVolume2       ((void (CC_THISCALL *)(void *, int))0x004F3840)
+#define FUN_004f43d0_Music_Play             ((void (CC_THISCALL *)(void *, int, int, const char *))0x004F43D0) /* -> StartPlaylist */
+#define FUN_004f4450_Music_Stop             ((void (CC_THISCALL *)(void *))0x004F4450)
+#define FUN_0057c730_NetGame_Start          ((bool (CC_THISCALL *)(void *, int, int, int, const char *))0x0057C730)
+#define FUN_0057d390                        ((void (CC_CDECL *)(int, int))0x0057D390)
+#define FUN_005723d0_GuiSound               ((void (CC_CDECL *)(int))0x005723D0)
+#define FUN_004d56c0_GetManualPath          ((MsvcString * (CC_CDECL *)(MsvcString *))0x004D56C0)  /* returns std::string */
+#define FUN_004d5800_GetTipsPath            ((MsvcString * (CC_CDECL *)(MsvcString *))0x004D5800)
+#define FUN_004ed430_ShowHtml               ((bool (CC_CDECL *)(MsvcString, MsvcString))0x004ED430) /* strings by value, destroyed by the callee */
+#define MainScreenErrorDialogProc           ((void *)0x0053EF70)
+
+/* BaseLib IFile / CFileEx (classes from ..\BaseLib\Include\File.h and FileEx.h, inlined by the compiler).
+ * Their member functions are called on objects the rebuilt code lays out exactly like VC6 did. */
+typedef struct GameFile {          /* IFile, 0x30 bytes */
+    const void *vptr;              /* +0x00 */
+    MsvcString  name;              /* +0x04 */
+    int         field14;           /* +0x14 */
+    MsvcString  delimiters;        /* +0x18 */
+    int         field28;           /* +0x28 */
+    int         field2c;           /* +0x2c */
+} GameFile;
+typedef struct GameFileEx {        /* CFileEx : IFile, virtual IFileEx, 0x54 bytes */
+    GameFile    file;              /* +0x00 */
+    const int  *vbptr;             /* +0x30 */
+    int         field34;           /* +0x34 */
+    uint8_t     flag38, flag39;    /* +0x38 */
+    uint8_t     pad3a[2];
+    int         field3c;           /* +0x3c */
+    int         field40, field44, field48;
+    int         vtordisp;          /* +0x4c */
+    const void *vbaseVptr;         /* +0x50: the virtual base IFileEx */
+} GameFileEx;
+#define VTBL_IFile_base     ((const void *)0x005C1B48)
+#define VTBL_IFile          ((const void *)0x005C1B68)
+#define VTBL_CFileEx        ((const void *)0x005C1C94)
+#define VTBL_CFileEx_IFileEx ((const void *)0x005C1C68)
+#define VTBL_IFileEx        ((const void *)0x005C1CB4)
+#define VBTBL_CFileEx       ((const int *)0x005C1CDC)
+#define FILE_H              "..\\BaseLib\\Include\\File.h"
+#define FILEEX_H            "..\\BaseLib\\Include\\FileEx.h"
+#define FUN_00588ef0_File_Open      ((void (CC_THISCALL *)(GameFile *, const MsvcString *, int, const char *, int))0x00588EF0)
+#define FUN_00589090_File_GetSize   ((unsigned (CC_THISCALL *)(GameFile *))0x00589090)
+#define FUN_00589000_File_Read      ((void (CC_THISCALL *)(GameFile *, void *, unsigned, int, const char *, int))0x00589000)
+#define FUN_005890e0_File_Close     ((void (CC_THISCALL *)(GameFile *, const char *, int))0x005890E0)
+#define FUN_00589f90_FileEx_Open    ((void (CC_THISCALL *)(void *, const char *, int, int, const char *, int))0x00589F90)
+#define FUN_0058a2b0_FileEx_GetSize ((unsigned (CC_THISCALL *)(GameFileEx *))0x0058A2B0)
+#define FUN_0058a0e0_FileEx_Read    ((void (CC_THISCALL *)(void *, void *, int, unsigned, const char *, int))0x0058A0E0)
+#define FUN_0058a2d0_FileEx_Close   ((void (CC_THISCALL *)(void *, const char *, int))0x0058A2D0)
+
 /* Config database virtual functions (object returned by FUN_005994e0) */
 #define Config_SetCommandLine(cfg, sec, argc, argv) \
     ((void (CC_THISCALL *)(void *, const char *, unsigned, char **))VFUNC(cfg, 2))(cfg, sec, argc, argv)
@@ -296,6 +403,18 @@ void  CC_THISCALL S4R_RandomizeRaces(void *self);                               
 /* mainmenu.c */
 void  CC_CDECL    S4R_BuildMainScreen(void);                                                  /* 0x53f1d0 */
 bool  CC_CDECL    S4R_CreateGuiEngine(void *guiSet);                                          /* 0x4d6050 */
+
+/* menustate.c */
+MainMenuState *CC_CDECL S4R_MainMenuState_Create(int param);                                 /* 0x4d4a40 */
+MainMenuState *CC_THISCALL S4R_MainMenuState_ctor(MainMenuState *self, int param);           /* 0x4d4aa0 */
+MainMenuState *CC_THISCALL S4R_MainMenuState_DeletingDtor(MainMenuState *self, int flags);   /* 0x4d5130 */
+void  CC_THISCALL S4R_MainMenuState_dtor(MainMenuState *self);                                /* 0x4d5150 */
+bool  CC_THISCALL S4R_MainMenuState_HandleEvent(MainMenuState *self, const EvnEvent *ev);     /* 0x4d51a0 */
+bool  CC_THISCALL S4R_MainMenuState_Run(MainMenuState *self);                                 /* 0x4d5940 */
+void  CC_CDECL    S4R_OpenStartScreens(void);                                                 /* 0x4d59c0 */
+bool  CC_CDECL    S4R_MainScreenDialogProc(int event, int ctrl, int param);                   /* 0x540420 */
+void  CC_CDECL    S4R_InitGameSetupDialog(void);                                              /* 0x53d8f0 */
+void  CC_CDECL    S4R_UpdateLobbyList(void);                                                  /* 0x532e70 */
 
 
 /* diagnostics of the rebuild itself */

@@ -203,14 +203,6 @@ void CC_CDECL S4R_Cleanup(void)
 }
 
 /* CEvn_Event as laid out by EventEngine.dll */
-typedef struct EvnEvent {
-    void    *vtable; /* CEvn_Event::`vftable' */
-    unsigned type;
-    unsigned wParam;
-    unsigned lParam;
-    unsigned extra;
-    uint8_t  handled;
-} EvnEvent;
 
 #define EVN_MOUSE_POSITION 0x15
 
