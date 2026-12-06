@@ -21,7 +21,9 @@ The game ships `DbgHelp.dll` 5.0 from Windows 2000. Current AMD drivers import `
 |---|---|
 | `src/winmain.c` | WinMain (0x582800), including its C++ catch handlers emulated with SEH |
 | `src/startup.c` | helpers called during startup: version and data directory, command line, system check, event engine, language, window class, config tables |
-| `src/gamestate.c` | CGameStateHandler::Init (0x4EADF0), plus Shutdown and Cleanup |
+| `src/gamestate.c` | CGameStateHandler::Init (0x4EADF0), Shutdown, Cleanup, main loop tick (0x4EAB90) |
+| `src/addons.c` | add-on detection (CMissionCD, CAddOn, CMissionCD2 = "Die Neue Welt", CMissionCD3), map add-on check, random races |
+| `src/mainmenu.c` | GUI engine creation (0x4D6050) and the main screen builder (0x53F1D0) that decides which menu buttons are shown |
 | `src/s4.h` | addresses of game globals, imports, and the original functions that are still called |
 | `src/msvc6.h` | MSVC6 ABI helpers: calling conventions, `std::string`, EH structures |
 | `src/dllmain.c` | hook table: the original address, its expected first bytes, and the replacement |

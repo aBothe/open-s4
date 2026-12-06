@@ -62,6 +62,21 @@ typedef struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; 
 #define GuiEngine2_EventProc           IAT_PTR(0x005C125C) /* bool __stdcall (SEventStruct&) */
 #define IGuiEngine_dtor                ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C1250))
 #define IGfxEngine_dtor                ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C11E8))
+#define IGfxEngine_IsGfxEngineRebuilded ((bool (CC_STDCALL *)(void *))IAT_PTR(0x005C11EC))
+#define GetGuiInterfaceVersion         ((unsigned (CC_STDCALL *)(void))IAT_PTR(0x005C129C))
+#define IGuiEngine_ctor                ((void *(CC_THISCALL *)(void *))IAT_PTR(0x005C123C))
+#define IGuiEngine_Init                ((bool (CC_STDCALL *)(void *, void *, void *, void *, int, void *, int))IAT_PTR(0x005C12A8))
+#define IGuiEngine_Resize              ((void (CC_STDCALL *)(void *, int, int, int, int))IAT_PTR(0x005C12BC))
+#define IGuiEngine_SetText             ((bool (CC_STDCALL *)(void *, int, int, const char *))IAT_PTR(0x005C127C))
+#define IGuiEngine_SetControlVisibility ((bool (CC_STDCALL *)(void *, int, int, bool))IAT_PTR(0x005C124C))
+#define IGuiEngine_SetImages           ((bool (CC_STDCALL *)(void *, int, int, int, int))IAT_PTR(0x005C1294))
+#define IEventEngine_SendAMessage      ((bool (CC_STDCALL *)(void *, void *))IAT_PTR(0x005C10A4))
+#define IEventEngine_DispatchSystemMessages ((bool (CC_STDCALL *)(void *))IAT_PTR(0x005C10C8))
+#define CEvn_Event_vftable             IAT_PTR(0x005C10A8)
+#define ISoundEngine_Perform           ((void (CC_STDCALL *)(void *))IAT_PTR(0x005C1864))
+#define crt_rand                       ((int (CC_CDECL *)(void))IAT_PTR(0x005C1784))
+/* text of a language text id (CTextManager vfunc 1) */
+#define TextManager_GetText(tm, id)    ((const char *(CC_THISCALL *)(void *, int))VFUNC(tm, 1))(tm, id)
 
 /* ===================================================================== */
 /* Global variables                                                       */
@@ -99,10 +114,20 @@ typedef struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; 
 #define g_sysInfo_osType        GAME_VAR(int, 0x007B8AD8)     /* 10 = Windows NT 4.0 */
 #define g_sysInfo_hasMMX        GAME_VAR(char, 0x007B8AFC)
 #define g_hasWinsock2           GAME_VAR(char, 0x007B8B30)
-#define g_sysValue_7B8B4C       GAME_VAR(int, 0x007B8B4C)
-#define g_sysValue_7B8B50       GAME_VAR(int, 0x007B8B50)
-#define g_sysValue_7B8B54       GAME_VAR(int, 0x007B8B54)
-#define g_sysValue_7B8B58       GAME_VAR(int, 0x007B8B58)
+
+/* Add-on ("extra CD") objects created by CGameStateHandler::Init, see addons.c */
+typedef struct ExtraCD {
+    void **vtable;  /* CMissionCD 0x5DC270, CAddOn 0x5DC28C, CMissionCD2 0x5DC2A8, CMissionCD3 0x5DC2C4 */
+    void  *guiSet;  /* GUI set with the add-on's start screens, loaded on first use */
+    char   checked; /* IsAvailable() result is cached */
+    char   available;
+} ExtraCD;
+#define g_pMissionCD            GAME_VAR(ExtraCD *, 0x007B8B4C) /* Extra1: Mission CD */
+#define g_pAddOn                GAME_VAR(ExtraCD *, 0x007B8B50) /* Extra2: Add-On (Trojans) */
+#define g_pMissionCD2           GAME_VAR(ExtraCD *, 0x007B8B54) /* Extra3: Mission CD 2 */
+#define g_pMissionCD3           GAME_VAR(ExtraCD *, 0x007B8B58) /* Extra4: Mission CD 3 */
+/* virtual ExtraCD::IsAvailable() (vtable slot 2), what the game calls everywhere */
+#define ExtraCD_IsAvailable(cd) ((bool (CC_THISCALL *)(ExtraCD *))VFUNC(cd, 2))(cd)
 
 /* Settings (filled from Config + command line by FUN_004e8490) */
 #define g_cfg_7B8B80            GAME_VAR(int, 0x007B8B80)
@@ -131,7 +156,21 @@ typedef struct StateNode { struct StateNode *next, *prev; GameState value; } Sta
 #define g_pDirectStartGame      GAME_VAR(void *, 0x007B65C0)
 #define g_netValue_7B65F0       GAME_VAR(int, 0x007B65F0)
 #define g_netTable_7B6618       ((int *)0x007B6618)           /* int[1000] */
-#define g_pObj_7B875C           GAME_VAR(void *, 0x007B875C)
+#define g_pObj_7B875C           GAME_VAR(void *, 0x007B875C)  /* GUI set "Menu\\GUISetStartscreens.dat" */
+#define g_pStartScreensGuiSet   g_pObj_7B875C
+#define g_pRegistry             GAME_VAR(void *, 0x0065D728)  /* -> object at 0x7D20A0, vfunc 0 = KeyExists */
+
+/* Main screen menu table built by S4R_BuildMainScreen: [button row][add-on combination] */
+typedef struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; } MenuEntry;
+#define g_mainMenu              ((MenuEntry (*)[16])0x00A158A8) /* [12][16] */
+#define g_mainMenuCombo         GAME_VAR(int, 0x00A161A8)     /* 1 MD1 | 2 AddOn | 4 MD2 | 8 MD3 */
+#define g_gameSettings          GAME_VAR(char *, 0x007B65C0)  /* same object as g_pDirectStartGame */
+
+/* main loop state */
+#define g_stateCount            GAME_VAR(int, 0x007B93D0)
+#define g_lastMouseTick         GAME_VAR(DWORD, 0x007B93D8)
+#define g_quitRequested         GAME_VAR(char, 0x007B93DD)
+#define g_screenshotRequested   GAME_VAR(char, 0x007B93E4)
 #define g_pSystemEventHandler   GAME_VAR(void *, 0x007B8EC8)  /* IEvn_Handle* */
 
 /* State functions pushed onto the state list */
@@ -173,10 +212,14 @@ typedef struct StateNode { struct StateNode *next, *prev; GameState value; } Sta
 #define FUN_004ed850_StateList_Erase        ((StateNode **(CC_THISCALL *)(void *, StateNode **, StateNode *, StateNode *))0x004ED850)
 #define FUN_004be800_StateList_Insert       ((StateNode **(CC_THISCALL *)(void *, StateNode **, StateNode *, const GameState *))0x004BE800)
 #define FUN_004ec0d0                        ((void (CC_CDECL *)(void))0x004EC0D0)
-#define FUN_004e3c70                        ((int (CC_CDECL *)(void))0x004E3C70)
-#define FUN_004e3cf0                        ((int (CC_CDECL *)(void))0x004E3CF0)
-#define FUN_004e3d70                        ((int (CC_CDECL *)(void))0x004E3D70)
-#define FUN_004e3df0                        ((int (CC_CDECL *)(void))0x004E3DF0)
+#define FUN_004e3f60_FileExists            ((bool (CC_CDECL *)(const char *))0x004E3F60)          /* via the game's file system */
+#define FUN_004e4180_ExtraCD_LoadGuiSet     ((void (CC_THISCALL *)(ExtraCD *, const char *))0x004E4180)
+#define FUN_00572480_GetScreenManager       ((void *(CC_CDECL *)(void))0x00572480)
+#define FUN_005726b0_ScreenManager_Current  ((int (CC_THISCALL *)(void *))0x005726B0)
+#define FUN_00572550_ScreenManager_Show     ((void (CC_THISCALL *)(void *, int, void *, int, int))0x00572550)
+#define FUN_00404ea0_Archive_Read           ((bool (CC_THISCALL *)(void *, int, int, void *, int))0x00404EA0)
+#define FUN_004e0660_SaveScreenshot         ((void (CC_CDECL *)(void))0x004E0660)
+#define MainScreenDialogProc                ((void *)0x00540420)    /* bool cb(int event, int ctrl, int param) */
 #define FUN_004ec130_InitGfxEngine          ((bool (CC_CDECL *)(void))0x004EC130)
 #define FUN_004e9060                        ((void (CC_CDECL *)(void))0x004E9060)
 #define FUN_004ec7b0_InitSoundEngine        ((bool (CC_CDECL *)(void))0x004EC7B0)
@@ -228,6 +271,31 @@ void  CC_CDECL    S4R_ApplyConfigOverrides(void);                               
 bool  CC_CDECL    S4R_GameStateHandlerInit(void);                                             /* 0x4eadf0 */
 void  CC_CDECL    S4R_Shutdown(void);                                                         /* 0x4eb4c0 */
 void  CC_CDECL    S4R_Cleanup(void);                                                          /* 0x583250 */
+bool  CC_CDECL    S4R_GameLoopTick(void);                                                     /* 0x4eab90 */
+
+/* addons.c */
+ExtraCD *CC_CDECL S4R_NewMissionCD(void);                                                     /* 0x4e3c70 */
+ExtraCD *CC_CDECL S4R_NewAddOn(void);                                                         /* 0x4e3cf0 */
+ExtraCD *CC_CDECL S4R_NewMissionCD2(void);                                                    /* 0x4e3d70 */
+ExtraCD *CC_CDECL S4R_NewMissionCD3(void);                                                    /* 0x4e3df0 */
+bool  CC_THISCALL S4R_ExtraCD_IsAvailable(ExtraCD *self);                                     /* 0x4e43d0 */
+void  CC_THISCALL S4R_ExtraCD_ShowMainScreen(ExtraCD *self, int a, int b);                    /* 0x4e43f0 */
+bool  CC_CDECL    S4R_AllFilesExist(const char *const *files);                                /* 0x4e4150 */
+bool  CC_THISCALL S4R_MissionCD_Detect(ExtraCD *self);                                        /* 0x4e4430 */
+bool  CC_THISCALL S4R_AddOn_Detect(ExtraCD *self);                                            /* 0x4e44d0 */
+bool  CC_THISCALL S4R_MissionCD2_Detect(ExtraCD *self);                                       /* 0x4e4550 */
+bool  CC_THISCALL S4R_MissionCD3_Detect(ExtraCD *self);                                       /* 0x4e45f0 */
+void  CC_THISCALL S4R_MissionCD_ShowStartScreen(ExtraCD *self, int a, int b);                 /* 0x4e4480 */
+void  CC_THISCALL S4R_AddOn_ShowStartScreen(ExtraCD *self, int a, int b);                     /* 0x4e4520 */
+void  CC_THISCALL S4R_MissionCD2_ShowStartScreen(ExtraCD *self, int a, int b);                /* 0x4e45a0 */
+void  CC_THISCALL S4R_MissionCD3_ShowStartScreen(ExtraCD *self, int a, int b);                /* 0x4e4640 */
+bool  CC_THISCALL S4R_Registry_KeyExists(void *self, const char *key);                        /* 0x4f3020 */
+bool  CC_CDECL    S4R_MapAddOnsAvailable(void *archive, void *header);                        /* 0x4e65f0 */
+void  CC_THISCALL S4R_RandomizeRaces(void *self);                                             /* 0x4ce490 */
+
+/* mainmenu.c */
+void  CC_CDECL    S4R_BuildMainScreen(void);                                                  /* 0x53f1d0 */
+bool  CC_CDECL    S4R_CreateGuiEngine(void *guiSet);                                          /* 0x4d6050 */
 
 
 /* diagnostics of the rebuild itself */

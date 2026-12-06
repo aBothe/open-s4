@@ -247,7 +247,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
 
     MSG msg; /* never filled: the loop pumps messages inside the event engine */
     memset(&msg, 0, sizeof msg);
-    while (FUN_004eab90_GameLoopTick())
+    while (S4R_GameLoopTick())
         ;
 
     if (g_cfgFullscreen)

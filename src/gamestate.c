@@ -45,10 +45,10 @@ bool CC_CDECL S4R_GameStateHandlerInit(void)
     (void)CommandLineStringEquals("nettest", "none", "client", false);
     (void)Config_GetInt(g_pConfig, "COMMANDLINE", "videoplay", 0);
 
-    g_sysValue_7B8B4C = FUN_004e3c70();
-    g_sysValue_7B8B50 = FUN_004e3cf0();
-    g_sysValue_7B8B54 = FUN_004e3d70();
-    g_sysValue_7B8B58 = FUN_004e3df0();
+    g_pMissionCD  = S4R_NewMissionCD();
+    g_pAddOn      = S4R_NewAddOn();
+    g_pMissionCD2 = S4R_NewMissionCD2();
+    g_pMissionCD3 = S4R_NewMissionCD3();
 
     if (!FUN_004ec130_InitGfxEngine()) {
         S4R_Trace("INIT GFX-ENGINE FAILED");
@@ -200,4 +200,90 @@ void CC_CDECL S4R_Cleanup(void)
         g_pEventEngine = NULL;
     }
     DestroyWindow(g_hMainWnd);
+}
+
+/* CEvn_Event as laid out by EventEngine.dll */
+typedef struct EvnEvent {
+    void    *vtable; /* CEvn_Event::`vftable' */
+    unsigned type;
+    unsigned wParam;
+    unsigned lParam;
+    unsigned extra;
+    uint8_t  handled;
+} EvnEvent;
+
+#define EVN_MOUSE_POSITION 0x15
+
+/*
+ * 0x4eab90 - one iteration of the main loop.
+ *  - every 100 ms: send the cursor position to the event engine
+ *  - when the state list changed: destroy the current state and create the next
+ *    one from the front of the list (its factory gets the state's parameter)
+ *  - dispatch window messages, update the sound engine, run the current state
+ * Returns false to end the program.
+ */
+bool CC_CDECL S4R_GameLoopTick(void)
+{
+    if (g_screenshotRequested)
+        FUN_004e0660_SaveScreenshot();
+
+    if (g_lastMouseTick == 0) {
+        g_lastMouseTick = timeGetTime();
+    } else {
+        DWORD now = timeGetTime();
+        if (now - g_lastMouseTick >= 100) {
+            POINT pt;
+            GetCursorPos(&pt);
+            ScreenToClient(g_hMainWnd, &pt);
+
+            EvnEvent ev;
+            ev.vtable  = CEvn_Event_vftable;
+            ev.type    = EVN_MOUSE_POSITION;
+            ev.lParam  = (pt.y << 16) + pt.x;
+            ev.wParam  = 0;
+            ev.handled = 0;
+            void **target = g_pEventEngine ? *(void ***)((char *)g_pEventEngine + 0x18) : NULL;
+            ev.extra = target ? (unsigned)(uintptr_t)*target : 0;
+            IEventEngine_SendAMessage(g_pEventEngine, &ev);
+
+            /* keep a steady 100 ms rhythm unless more than 10 ms behind */
+            if (now - g_lastMouseTick - 100 < 10)
+                g_lastMouseTick += 100;
+            else
+                g_lastMouseTick = now - 10;
+        }
+    }
+
+    if (g_stateListChanged) {
+        g_stateListChanged = 0;
+        *((char *)g_pEventEngine + 0x1C) = 1; /* block input while switching */
+        if (g_pCurrentState) {
+            CppDeleteObject(g_pCurrentState, 0);
+            g_pCurrentState = NULL;
+        }
+        if (g_stateCount == 0)
+            return false;
+
+        StateNode *node = g_stateListHead->next;
+        g_pCurrentState = ((void *(CC_CDECL *)(int))node->value.stateFunc)(node->value.param);
+        node->prev->next = node->next;
+        node->next->prev = node->prev;
+        game_delete(node);
+        g_stateCount--;
+        if (!g_pCurrentState)
+            return false;
+        *((char *)g_pEventEngine + 0x1C) = 0;
+    }
+
+    if (!IEventEngine_DispatchSystemMessages(g_pEventEngine))
+        return false;
+    if (g_quitRequested)
+        return false;
+    if (g_pSoundEngine)
+        ISoundEngine_Perform(g_pSoundEngine);
+    if (!g_pCurrentState)
+        return true;
+    if (g_pGfxEngine && g_pGuiEngine && IGfxEngine_IsGfxEngineRebuilded(g_pGfxEngine))
+        IGuiEngine_Resize(g_pGuiEngine, -1, -1, -1, -1);
+    return ((bool (CC_THISCALL *)(void *))VFUNC(g_pCurrentState, 1))(g_pCurrentState);
 }

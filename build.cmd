@@ -9,7 +9,7 @@ if not exist build mkdir build
 set CFLAGS=-target x86-windows-gnu -O2 -g0 -Wall -Wextra -Wno-unused-parameter
 
 %ZIG% cc %CFLAGS% -shared -o build\S4Rebuild.dll ^
-    src\dllmain.c src\winmain.c src\startup.c src\gamestate.c ^
+    src\dllmain.c src\winmain.c src\startup.c src\gamestate.c src\addons.c src\mainmenu.c ^
     -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 || exit /b 1
 
 %ZIG% cc %CFLAGS% -Wl,--subsystem,windows -o build\S4Rebuild.exe launcher\launcher.c -luser32 -lkernel32 || exit /b 1
