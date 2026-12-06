@@ -402,6 +402,7 @@ bool  CC_CDECL    S4R_WriteSave(const MsvcString *name); /* 0x4e5d10 */
 bool  CC_CDECL    S4R_GameRun_Run();                                                          /* 0x4e5030: one game tick */
 void  CC_CDECL    S4R_UpdateCamera();                     /* 0x4e4bd0 */
 bool  CC_CDECL    S4R_CheckPlayTimeReminder();            /* 0x4caf90 */
+void  CC_THISCALL S4R_EcoSectors_Step(char *self);        /* 0x4a1190 */
 void  CC_THISCALL S4R_EcoSectors_Update(char *self);      /* 0x49fee0 */
 void  CC_CDECL    S4R_UpdatePlayerColors();               /* 0x4f0bc0 */
 void  CC_THISCALL S4R_Statistic_Update(char *self);       /* 0x4ba120 */

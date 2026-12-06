@@ -295,13 +295,131 @@ bool CC_CDECL S4R_CheckPlayTimeReminder()
 /* 0x49FEE0: eco sectors, every 32nd tick                                    */
 /* ------------------------------------------------------------------------ */
 
-#define FUN_004a1190_EcoSector_Step ((void (CC_THISCALL *)(void *))0x004A1190)
+/* 0x4A1190: for each player, bring the vector of settler ids kept at self + 0x1004C + 0x10 * (p - 1)
+   (a std::vector<unsigned short>: allocator, first, last, end) to the size the player's value asks for:
+   target (0x72CEE8 + 0x10C * (p - 1)) minus the vector's size minus 0x4A1620 (the eco value from the
+   building counts, ret 4). Too many: the last ids are sent event 0x1B (wParam 0, lParam 0) and given back
+   to their sector (0x49A730). Too few: the sectors of the player (iterator object 0x7D1BF0 + 0x90 * (p - 1),
+   reset 0x4B8B70, next 0x4B8B80) hand out a settler each (0x49A7C0, 0x49A7E0), which gets event 0x1B with
+   lParam 1 and is appended. */
+#define FUN_004a1620_EcoValue       ((int (CC_THISCALL *)(void *, int))0x004A1620)
+#define FUN_004b8b70_SectorIterReset ((void (CC_THISCALL *)(void *))0x004B8B70)
+#define FUN_004b8b80_SectorIterNext  ((int (CC_THISCALL *)(void *))0x004B8B80)
+#define FUN_0049a7c0_SectorTakeId    ((int (CC_THISCALL *)(void *, int))0x0049A7C0)
+#define FUN_0049a7e0_SectorGiveId    ((void (CC_THISCALL *)(void *, unsigned))0x0049A7E0)
+#define FUN_0049a730_SectorReturn    ((void (CC_THISCALL *)(void *, int, unsigned))0x0049A730)
+#define FUN_00472930_ObjectSlot      ((unsigned (CC_THISCALL *)(void *))0x00472930)
+#define g_ecoSectorObjects ((void **)0x007798A4) /* sector objects by id */
+#define g_slotIndexTable   GAME_VAR(uint16_t *, 0x00681DFC)
+
+struct UShortVec { void *alloc; uint16_t *first, *last, *end; };
+
+static unsigned UShortVec_Size(const UShortVec *v) { return v->first ? (unsigned)(v->last - v->first) : 0; }
+
+static void UShortVec_PushBack(UShortVec *v, uint16_t value)
+{
+    if (v->end - v->last >= 1) {
+        *v->last++ = value;
+        return;
+    }
+    int size   = (int)UShortVec_Size(v);
+    int growth = (v->first && size > 1) ? size : 1;
+    int total  = size + growth;
+    uint16_t *mem = (uint16_t *)operator new((size_t)(total < 0 ? 0 : total) * 2);
+    for (int i = 0; i < size; i++)
+        mem[i] = v->first[i];
+    mem[size] = value;
+    operator delete(v->first);
+    v->end   = mem + total;
+    v->first = mem;
+    v->last  = mem + size + 1;
+}
+
+/* the event as the original builds it: no target handle (extra 0) */
+static void EcoSector_SendEvent(char *obj, unsigned lParam)
+{
+    CEvn_Event ev(0x1B, 0, lParam);
+    ev.extra   = 0;
+    ev.handled = 0;
+    ((void (CC_THISCALL *)(void *, CEvn_Event *))VFUNC(obj, 20))(obj, &ev);
+}
+
+static void EcoSectors_Step(char *self)
+{
+    for (int p = 1; p <= g_numPlayers; p++) {
+        UShortVec *vec    = (UShortVec *)(self + 0x1004C + 0x10 * (p - 1));
+        void      *iter   = (void *)(0x007D1BF0 + 0x90 * (p - 1));
+        int        target = *(int *)(0x0072CEE8 + 0x10C * (p - 1));
+        int        value  = FUN_004a1620_EcoValue(self, p);
+        int        diff   = target - (int)UShortVec_Size(vec) - value;
+
+        if (diff < 0) {
+            int n = -diff;
+            int size = (int)UShortVec_Size(vec);
+            int k = size < n ? size : n;
+            if (k > 0) {
+                int i = 0;
+                do {
+                    if (n == 0)
+                        break;
+                    unsigned id  = vec->last[-1];
+                    char    *obj = g_objects[id];
+                    if (obj && obj[0xA] == 1) {
+                        EcoSector_SendEvent(obj, 0);
+                        unsigned slot  = FUN_00472930_ObjectSlot(obj);
+                        unsigned rec   = *(unsigned *)(0x009040FC + 20 * g_slotIndexTable[slot]);
+                        void *sector   = g_ecoSectorObjects[rec >> 16];
+                        if (sector)
+                            FUN_0049a730_SectorReturn(sector, 1, id);
+                        vec->last--; /* the original also runs trivial copy / destroy helpers on ushorts */
+                        n--;
+                    }
+                } while (++i < k);
+            }
+        } else {
+            while (diff > 0) {
+                bool taken = false;
+                FUN_004b8b70_SectorIterReset(iter);
+                int it = FUN_004b8b80_SectorIterNext(iter);
+                if (!it)
+                    break;
+                for (;;) {
+                    if (diff == 0)
+                        break;
+                    char *sector = (char *)g_ecoSectorObjects[it];
+                    if (sector && (unsigned char)sector[0x12] == (unsigned)p) {
+                        int id = FUN_0049a7c0_SectorTakeId(sector, 1);
+                        if (id) {
+                            char *o = g_objects[id];
+                            /* bug of the original kept: an object that is not valid (type != 1) gives a
+                               null pointer which is used right away */
+                            char *obj = (o && o[0xA] == 1) ? o : NULL;
+                            EcoSector_SendEvent(obj, 1);
+                            uint16_t oid = *(uint16_t *)(obj + 8);
+                            FUN_0049a7e0_SectorGiveId(sector, oid);
+                            UShortVec_PushBack(vec, oid);
+                            taken = true;
+                            diff--;
+                        }
+                    }
+                    it = FUN_004b8b80_SectorIterNext(iter);
+                    if (!it)
+                        break;
+                }
+                if (!taken)
+                    break;
+            }
+        }
+    }
+}
+
+void CC_THISCALL S4R_EcoSectors_Step(char *self) { EcoSectors_Step(self); }
 
 void CC_THISCALL S4R_EcoSectors_Update(char *self)
 {
     int &counter = *(int *)(self + 0x10014);
     if (++counter >= 0x20) {
-        FUN_004a1190_EcoSector_Step(self);
+        EcoSectors_Step(self);
         counter = 0;
     }
 }
