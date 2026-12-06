@@ -523,14 +523,12 @@ static void OnRightUp(CStateGame *self, const CEvn_Event *ev)
     FUN_004c65c0_SendOrder(self, 0x1E0, flags, (unsigned)(mapY & 0xFFFF) << 16 | (mapX & 0xFFFF), g_localPlayer, 0, 0);
 }
 
-#define FUN_004cb080_SaveGame ((void (CC_CDECL *)(int, int, int))0x004CB080)
-
-/* 0x28: save the game (cursor shape 4 while saving), then tell the GUI */
+/* 0x28: rebuild the list of the saves of this kind of game (cursor shape 4 meanwhile), then tell the GUI */
 static void OnSave()
 {
     int shape = g_pGfxEngine->GetCursorShape();
     g_pGfxEngine->SetCursorShape(true, 4);
-    FUN_004cb080_SaveGame(GS_INT(0x290), GS_INT(0x2B4), 0);
+    S4R_BuildSaveList(GS_INT(0x290), GS_INT(0x2B4), 0);
     g_pGfxEngine->SetCursorShape(true, shape);
     S4R_SendCommand(0x26C, 0, 0x007B65F0);
 }
@@ -959,7 +957,6 @@ static void OnPlayerAddress(const CEvn_Event *ev)
 }
 
 #define g_saveTime              GAME_VAR(int, 0x007B75BC)
-#define g_saveName              (*(MsvcString *)0x007B65FC)
 #define g_pFileNames            GAME_VAR(void *, 0x0065D6D0)
 #define crt_Xlen                ((void (CC_CDECL *)(void))IAT_PTR(0x005C1560))
 #define MSVCP60_StrConcat       ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))IAT_PTR(0x005C14C0))
@@ -1047,7 +1044,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
         SG_INT(0xDC) = GT_TICK();
         FUN_004f5bb0_ShowMessage(0x7A5, 0, 1);
     }
-    FUN_004cb080_SaveGame(GS_INT(0x290), GS_INT(0x2B4), 0);
+    S4R_BuildSaveList(GS_INT(0x290), GS_INT(0x2B4), 0);
     S4R_SendCommand(0x26B, 0, 0x007B65F0);
     g_pGfxEngine->SetCursorShape(true, shape);
     SG_INT(0x04) = (int)timeGetTime() + 0x47;

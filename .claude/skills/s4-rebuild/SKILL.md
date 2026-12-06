@@ -56,6 +56,9 @@ config backups and copied logs to `build\test\`, which git ignores). They follow
 - `seedrun.ps1 -Mission m -Skip "hook,hook"` - two short seed-trace runs (all hooks / those left out), compared.
 - `savetest.ps1 -Name n [-Original]` - a mission, ctrl+S after 3 s, the quick save copied to `build\test\n.exe` and removed from `Save\` again (stops if a `QuickSave.exe` exists: that would be the user's). To load a save in the
   original: main menu "Spiel laden" 630,394, then single player saves 555,190, the first entry 360,120, OK 700,548.
+- `loadtest.ps1 [-Save saveR] [-Original] [-FixedWaits]` - copies `build\test\<Save>.exe` (from savetest) into `Save\`
+  as `S4RLoadTest.exe`, loads it through "Spiel laden", screenshots and log copy, removes it again. `-FixedWaits` for
+  runs with `S4REBUILD_SKIP` of the load states (their log lines are missing then).
 - `click.ps1 -X -Y [-WaitFor text] [-Shot n]`, `input.ps1 -Seq "key:1B;wheel:-120;ldrag:x1,y1,x2,y2"`, `"down:11;key:53;up:11"` = ctrl+S (key codes
   in hex) - single inputs to the running game. `common.ps1` holds the paths, button positions, `Stop-Game`,
   `Restore-Config` and `Save-Screenshot`.
@@ -147,8 +150,10 @@ Differences introduced by the rebuild itself go in the paragraph below that tabl
   +0x50) are rebuilt; call `S4R_CFile_*` / `S4R_CFileEx_*` from rebuilt code. The archive (file system object at
   0xA32D10) and BaseLib's tracked fopen (0x59ED00) are original. Errors are thrown as CBBFileException through the
   game's `_CxxThrowException` (0x5B0280, throw info 0x60D930).
-- Save game (`savegame.cpp`, WriteSave 0x4E5D10): the chunks are written by the original parts; the save list
-  (0x4CB080, with 0x4CB520 / 0x4CB600) and the loading side (CStateLoadGame / CStateLoadType) are still original.
+- Save game (`savegame.cpp`, WriteSave 0x4E5D10): the chunks are written by the original parts.
+- Load Game (`loadgame.cpp`): CStateLoadType 0x4CB930 (dialog 5), CStateLoadGame 0x4CAB50 (dialog 6), the save list
+  0x4CB080 (table 0x7B6618, count 0x7B65F8, chosen name 0x7B65FC; also rebuilt after each in-game save) are rebuilt;
+  the loader 0x4D5C50 is original. Log lines "load type state created", "load game state created", "loading save".
 - Tick (`gamerun.cpp`): the seed trace line also has a checksum of the statistics object (0x795938, 0x9A70 bytes)
   and the player colours (0x7D1410). The camera (0x4E4BD0) is x87 code copied instruction by instruction; compare
   the FPU instruction sequences of the built DLL with the original's (capstone) after changing it.

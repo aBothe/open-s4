@@ -13,12 +13,6 @@
  */
 #include "s4.h"
 
-/* the chunk file of the save game */
-#define FUN_00403810_ChunkFile_ctor  ((void (CC_THISCALL *)(void *, int))0x00403810)
-#define FUN_00403f90_ChunkFile_Open  ((void (CC_THISCALL *)(void *, const MsvcString *, int, int))0x00403F90)
-#define FUN_00404220_ChunkFile_Close ((void (CC_THISCALL *)(void *))0x00404220)
-#define FUN_00403ce0_ChunkFile_dtor  ((void (CC_THISCALL *)(void *))0x00403CE0)
-#define CHUNKFILE_SIZE               0x480
 #define FUN_004e5c50_WriteSection    ((void (CC_CDECL *)(void *, const char *, int))0x004E5C50)
 #define FUN_004e5cd0_WriteObject     ((void (CC_CDECL *)(void *, int, int, void *, const char *, int))0x004E5CD0)
 

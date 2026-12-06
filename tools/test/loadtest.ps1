@@ -1,0 +1,35 @@
+# Load test: put a save of build\test (from savetest.ps1) into Save\ as S4RLoadTest.exe, start the game,
+# "Load Game" -> single player saves -> first entry -> OK, screenshots of both lists and of the loaded
+# game (<Name>-type.png, <Name>-list.png, <Name>-game.png) and the log (<Name>.log), then close the game
+# and remove the save again.
+# Stops if Save\S4RLoadTest.exe exists already. With -Original or -FixedWaits (for runs with S4REBUILD_SKIP
+# of these states) the clicks use fixed waits.
+#   -Save saveR   the file build\test\<Save>.exe   -PlaySec  seconds in the loaded game before the screenshot
+param([string]$Save = "saveR", [string]$Name = "", [switch]$Original, [switch]$FixedWaits, [int]$PlaySec = 4)
+. "$PSScriptRoot\common.ps1"
+if (Test-GameRunning) { Write-Output "S4_Main is running - not starting a test"; exit 2 }
+if (-not $Name) { $Name = "load" + $(if ($Original) { "-orig" } else { "" }) }
+$src = Join-Path $OutDir "$Save.exe"
+if (-not (Test-Path $src)) { Write-Output "$src not found (make one with savetest.ps1)"; exit 2 }
+$dst = Join-Path $Game "Save\S4RLoadTest.exe"
+if (Test-Path $dst) { Write-Output "$dst exists - not overwriting it"; exit 2 }
+Copy-Item $src $dst
+function Step($x, $y, $waitFor, $shot) {
+    if ($Original -or $FixedWaits -or -not $waitFor) { & "$PSScriptRoot\click.ps1" -X $x -Y $y -WaitMs 2500 -Shot $shot | Out-Null }
+    else { & "$PSScriptRoot\click.ps1" -X $x -Y $y -WaitFor $waitFor -Shot $shot | Select-String "TIMEOUT" }
+}
+try {
+    & "$PSScriptRoot\run.ps1" -KeepRunning -Original:$Original | Select-String "wait for"
+    Step 630 394 "load type state created" "$Name-type.png"     # "Load Game"
+    Step 555 190 "load game state created" "$Name-list.png"     # single player saves
+    Step 360 120 "" ""                                         # the first entry
+    & "$PSScriptRoot\click.ps1" -X 700 -Y 548 -WaitMs ($PlaySec * 1000) -Shot "$Name-game.png" | Out-Null  # OK
+} finally {
+    Stop-Game
+    Restore-Config
+    Remove-Item $dst -ErrorAction SilentlyContinue
+    if (Test-Path $Log) {
+        Copy-Item $Log (Join-Path $OutDir "$Name.log") -Force   # with S4REBUILD_TRACESEED: the seed lines
+        Get-Content $Log | Select-String "load|loading|save|installed"
+    }
+}

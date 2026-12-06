@@ -791,20 +791,6 @@ bool CC_CDECL S4R_EndStatisticDialogProc(int event, int ctrl, int param)
 /* ------------------------------------------------------------------------ */
 /* hook entry points                                                         */
 /* ------------------------------------------------------------------------ */
-#define S4R_STATE_THUNKS(C)                                                                     \
-    C *CC_THISCALL S4R_##C##_ctor(C *self, int param) { return new (self) C(param); }           \
-    void CC_THISCALL S4R_##C##_dtor(C *self) { self->C::~C(); }                                 \
-    C *CC_THISCALL S4R_##C##_DeletingDtor(C *self, int flags)                                   \
-    {                                                                                           \
-        self->C::~C();                                                                          \
-        if (flags & 1)                                                                          \
-            operator delete(self);                                                              \
-        return self;                                                                            \
-    }                                                                                           \
-    bool CC_THISCALL S4R_##C##_Run(C *self) { return self->C::Run(); }                          \
-    bool CC_THISCALL S4R_##C##_HandleEvent(C *self, const CEvn_Event *ev) { return self->C::HandleEvent(ev); } \
-    void CC_THISCALL S4R_##C##_Open(C *self) { self->C::Open(); }
-
 S4R_STATE_THUNKS(CStateLocalType)
 S4R_STATE_THUNKS(CStateCampaign3X3)
 S4R_STATE_THUNKS(CStateBriefing)

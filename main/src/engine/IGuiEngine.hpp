@@ -30,6 +30,7 @@ public:
     bool CloseDialog(int dialog) { return ((bool (CC_STDCALL *)(IGuiEngine *, int))IAT_PTR(0x005C12B4))(this, dialog); }
     bool SetText(int dialog, int ctrl, const char *text) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, const char *))IAT_PTR(0x005C127C))(this, dialog, ctrl, text); }
     bool SetControlVisibility(int dialog, int ctrl, bool visible) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, bool))IAT_PTR(0x005C124C))(this, dialog, ctrl, visible); }
+    bool SetFontTemplate(int dialog, int ctrl, int font) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, int))IAT_PTR(0x005C1248))(this, dialog, ctrl, font); }
     bool SetImages(int dialog, int ctrl, int image, int image2) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, int, int))IAT_PTR(0x005C1294))(this, dialog, ctrl, image, image2); }
     bool EnableControl(int dialog, int ctrl, bool enable) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, bool))IAT_PTR(0x005C1298))(this, dialog, ctrl, enable); }
     bool SelectControl(int dialog, int ctrl, bool select) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, bool))IAT_PTR(0x005C12B8))(this, dialog, ctrl, select); }

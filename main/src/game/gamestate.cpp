@@ -104,8 +104,8 @@ bool CC_CDECL CGameStateHandler::Init()
     g_pSystemEventHandler = handler;
     g_pEventEngine->RegisterHandle(handler);
 
-    memset(g_netTable_7B6618, 0, 1000 * sizeof(int));
-    g_netValue_7B65F0 = 5;
+    memset(g_saveTable, 0, 1000 * sizeof(SaveEntry *));
+    g_saveListInfo = 5;
 
     /* started as a network game: straight to the main menu */
     if (g_pConfig->GetInt("COMMANDLINE", "netgame", 0)) {
@@ -210,7 +210,7 @@ void CC_CDECL CGameStateHandler::Shutdown()
         game_delete(g_pStartScreensGuiSet);
         g_pStartScreensGuiSet = NULL;
     }
-    FUN_004cb520();
+    S4R_FreeSaveList();
     FUN_0057e9a0();
     timeEndPeriod(1);
 }

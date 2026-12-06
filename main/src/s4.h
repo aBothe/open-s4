@@ -106,6 +106,8 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/states/CStateCampaign3X3.hpp"
 #include "game/states/CStateBriefing.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "game/states/CStateLoadType.hpp"
+#include "game/states/CStateLoadGame.hpp"
 
 /* "scalar deleting destructor" virtual call of an object of the original code: obj->~T(); operator delete(obj) */
 #define CppDeleteObject(obj, slot) ((void (CC_THISCALL *)(void *, int))VFUNC(obj, slot))(obj, 1)
@@ -193,8 +195,13 @@ class CGfxManager;
 #define g_screenshotRequested   GAME_VAR(char, 0x007B93E4)
 #define g_stateModuleAux        GAME_VAR(int, 0x007B93E8)
 #define g_pSystemEventHandler   GAME_VAR(void *, 0x007B8EC8)  /* CGameStateEventHandle (IEvn_Handle) */
-#define g_netValue_7B65F0       GAME_VAR(int, 0x007B65F0)
-#define g_netTable_7B6618       ((int *)0x007B6618)           /* int[1000] */
+/* the save list (loadgame.cpp); 0x7B65F0 is the lParam of the GUI commands 0x26B / 0x26C after saving */
+#define g_saveListInfo          GAME_VAR(int, 0x007B65F0)     /* 5 after CGameStateHandler::Init, meaning unknown */
+#define g_saveList              GAME_VAR(SaveEntry **, 0x007B65F4) /* = g_saveTable once a list was built */
+#define g_saveCount             GAME_VAR(int, 0x007B65F8)
+#define g_saveName              (*(MsvcString *)0x007B65FC)   /* the save chosen in the list (without ".exe") */
+#define g_saveIsNetGame         GAME_VAR(uint8_t, 0x007B660C) /* the current game is a network game (kind 2) */
+#define g_saveTable             ((SaveEntry **)0x007B6618)    /* SaveEntry *[1000] */
 #define g_pStartScreensGuiSet   GAME_VAR(void *, 0x007B875C)  /* "Menu\\GUISetStartscreens.dat" */
 
 /* The settings of the game to be started (CGameSettings? object of 0x4C4 bytes) */
@@ -209,7 +216,6 @@ class CGfxManager;
 #define STATE_GAME              ((GameStateFactory)0x004C4850) /* CStateGame */
 #define STATE_MESSAGE           ((GameStateFactory)0x004DC020) /* CStateMessageBox, param = text id */
 #define STATE_MULTIPLAYER       ((GameStateFactory)0x004D3A10)
-#define STATE_LOAD_GAME         ((GameStateFactory)0x004CB930)
 #define STATE_TUTORIAL          ((GameStateFactory)0x004DD060)
 #define STATE_CREDITS           ((GameStateFactory)0x004C3270)
 #define STATE_MENU_MISSIONCD    ((GameStateFactory)0x004D9DB0)
@@ -225,6 +231,8 @@ class CGfxManager;
 #define STATE_CAMPAIGN_3X3      ((GameStateFactory)0x004C2A10) /* CStateCampaign3X3 */
 #define STATE_BRIEFING          ((GameStateFactory)0x004C0EB0) /* CStateBriefing */
 #define STATE_END_STATISTIC     ((GameStateFactory)0x004C3ED0) /* CStateEndStatistic */
+#define STATE_LOAD_TYPE         ((GameStateFactory)0x004CB930) /* CStateLoadType ("Load Game" in the main menu) */
+#define STATE_LOAD_GAME         ((GameStateFactory)0x004CAB50) /* CStateLoadGame, param = kind of save */
 
 
 /* Main screen menu table built by S4R_BuildMainScreen: [button row][add-on combination] */
@@ -259,7 +267,6 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 /* shutdown */
 #define FUN_0059b3d0                        ((void *(CC_CDECL *)(void))0x0059B3D0)
 #define FUN_0059b4c0                        ((void (CC_THISCALL *)(void *))0x0059B4C0)
-#define FUN_004cb520                        ((void (CC_CDECL *)(void))0x004CB520)
 #define FUN_0057e9a0                        ((void (CC_CDECL *)(void))0x0057E9A0)
 /* CGameStateHandler */
 #define FUN_004ed850_StateList_Erase        ((StateNode **(CC_THISCALL *)(void *, StateNode **, StateNode *, StateNode *))0x004ED850)
@@ -271,6 +278,12 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define FUN_00572480_GetScreenManager       ((void *(CC_CDECL *)(void))0x00572480)
 #define FUN_005726b0_ScreenManager_Current  ((int (CC_THISCALL *)(void *))0x005726B0)
 #define FUN_00572550_ScreenManager_Show     ((void (CC_THISCALL *)(void *, int, void *, int, int))0x00572550)
+/* BaseLib's chunk file (save games, maps): 0x480 bytes, used on the stack */
+#define FUN_00403810_ChunkFile_ctor         ((void (CC_THISCALL *)(void *, int))0x00403810)
+#define FUN_00403f90_ChunkFile_Open         ((void (CC_THISCALL *)(void *, const MsvcString *, int, int))0x00403F90)
+#define FUN_00404220_ChunkFile_Close        ((void (CC_THISCALL *)(void *))0x00404220)
+#define FUN_00403ce0_ChunkFile_dtor         ((void (CC_THISCALL *)(void *))0x00403CE0)
+#define CHUNKFILE_SIZE                      0x480
 #define FUN_00404ea0_Archive_Read           ((bool (CC_THISCALL *)(void *, int, int, void *, int))0x00404EA0)
 #define FUN_004e0660_SaveScreenshot         ((void (CC_CDECL *)(void))0x004E0660)
 #define FUN_004e9060                        ((void (CC_CDECL *)(void))0x004E9060)

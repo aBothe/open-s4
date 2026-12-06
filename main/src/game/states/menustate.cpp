@@ -339,7 +339,7 @@ bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)
         CGameStateHandler::PushState(STATE_STARTUP, 1); /* the same state function, parameter 1 = leave the game */
         g_stateListChanged = 1;
         return false;
-    case CMD_LOAD_GAME:      next = STATE_LOAD_GAME; break;
+    case CMD_LOAD_GAME:      next = STATE_LOAD_TYPE; break;
     case CMD_TUTORIAL:       next = STATE_TUTORIAL; break;
     case CMD_CREDITS:        next = STATE_CREDITS; break;
     case CMD_MANUAL:

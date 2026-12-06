@@ -1,0 +1,507 @@
+/*
+ * loadgame.cpp - "Load Game" from the main menu: the kind of save (CStateLoadType, dialog 5), the list
+ * of the saves of that kind (CStateLoadGame, dialog 6), and the save list itself, which the in-game
+ * save dialog uses as well (gameinput.cpp rebuilds it after saving).
+ *
+ *   CStateLoadType      0x4CB930  the kind of save game (dialog 5)
+ *   CStateLoadGame      0x4CAB50  the list of saves (dialog 6); OK loads the chosen one (0x4D5C50, original)
+ *   0x4CB080            the save list: Save\*.exe whose header matches the kind, in the table at 0x7B6618
+ *   0x4CB520, 0x4CB560  freeing the list and one entry
+ *   0x4CB600            reading a save's header (in try { } catch (...) { })
+ *   0x53C680, 0x53C070  the dialog procedures, with 0x53C650, 0x53C040 (titles) and 0x53BD70 (list rows)
+ *
+ * Loading itself (0x4D5C50: the game settings from the save, the network object, CStateGame) is original.
+ */
+#include "s4.h"
+
+#define DLG_LOAD_TYPE 5
+#define DLG_LOAD_GAME 6
+
+/* commands (CEvn_Event::type) */
+#define EV_KEY_B          0x0B /* keyboard events: wParam = virtual key */
+#define EV_KEY_D          0x0D
+#define VK_ESC            0x1B
+#define CMD_LT_KIND0      0x59 /* CStateLoadGame(0): kind 3; no control of dialog 5 sends it */
+#define CMD_LT_SINGLE     0x5A /* CStateLoadGame(1): kind 3, single player (control 0x95F) */
+#define CMD_LT_KIND1      0x5B /* CStateLoadGame(2): kind 1 (control 0x956) */
+#define CMD_LT_KIND2      0x5C /* CStateLoadGame(3): kind 2 (control 0x957) */
+#define CMD_LT_BACK       0x5D
+#define CMD_LG_BACK       0x5E
+#define CMD_LG_OK         0x5F /* wParam = selected entry (not used: the name is in g_saveName) */
+#define TEXT_LOAD_ERROR   0x960 /* message box when loading fails */
+#define TEXT_LOAD_TITLE   0x4D0
+
+#define g_loadTypeRenderInit GAME_VAR(uint8_t, 0x007B75C8) /* function statics of the Run members */
+#define g_loadTypeLastRender GAME_VAR(DWORD, 0x007B75C4)
+#define g_loadGameRenderInit GAME_VAR(uint8_t, 0x007B75B8)
+#define g_loadGameLastRender GAME_VAR(DWORD, 0x007B6610)
+
+#define g_loadSelected  GAME_VAR(int, 0x00A15864)        /* index of the chosen save */
+#define g_loadScroll    GAME_VAR(int, 0x00A1586C)        /* index of the first row */
+#define g_loadRows      ((const int (*)[2])0x005FE01C)   /* [18]: name and text control of each row */
+#define LOAD_ROWS       18
+
+#define FUN_004d5c50_LoadSave ((bool (CC_CDECL *)(MsvcString))0x004D5C50) /* takes the name by value */
+
+/* MSVCRT, through the game's IAT */
+struct MsvcFindData { unsigned attrib; int32_t timeCreate, timeAccess, timeWrite; uint32_t size; char name[260]; };
+#define crt_findfirst   ((intptr_t (CC_CDECL *)(const char *, MsvcFindData *))IAT_PTR(0x005C1724))
+#define crt_findnext    ((int (CC_CDECL *)(intptr_t, MsvcFindData *))IAT_PTR(0x005C171C))
+#define crt_mbsstr      ((unsigned char *(CC_CDECL *)(const unsigned char *, const unsigned char *))IAT_PTR(0x005C1734))
+#define MSVCP60_AppendN ((MsvcString * (CC_THISCALL *)(MsvcString *, const char *, unsigned))IAT_PTR(0x005C13BC))
+
+static void Append(MsvcString &s, const char *text) { MSVCP60_AppendN(&s, text, (unsigned)strlen(text)); }
+
+static void SetGuiModeIfNeeded()
+{
+    if (!g_pGfxEngine || !g_pGfxEngine->IsGuiMode())
+        S4R_SetGuiGfxMode(-1);
+}
+
+/* Run of the menu states: render the GUI at most every 30 ms (function-static timer) */
+static void RenderMenu(uint8_t &init, DWORD &last)
+{
+    if (!(init & 1)) {
+        init |= 1;
+        last = timeGetTime();
+    }
+    if (last + 30 < timeGetTime()) {
+        last = timeGetTime();
+        g_pGuiEngine->RenderGui();
+        g_pGfxEngine->RenderFrame(false, false);
+        g_pGfxEngine->ShowFrame();
+    }
+}
+
+static void SetTooltip(int param) { g_pGuiEngine->SetTooltip(param == -1 ? g_emptyText : g_pTextManager->GetText(param)); }
+static void SetTooltipExt(int param) { g_pGuiEngine->SetTooltipExt(param == -1 ? g_emptyText : g_pTextManager->GetText(param)); }
+
+/* ------------------------------------------------------------------------ */
+/* the save list                                                             */
+/* ------------------------------------------------------------------------ */
+
+/* the header of a map or save game (chunk 0x82), read by S4R_MapAddOnsAvailable; 0x858 bytes */
+struct SaveHeader {
+    const void *vtable;   /* 0x5D91B0: vfunc 0 reads it from the archive */
+    uint32_t    flags;    /* +4: version and the add-ons needed (addons.cpp) */
+    int         campaign; /* +8: 0 = no campaign; 5..10 need the Mission CD */
+    int         unk0C;
+    int         kind;     /* +0x10: the game kind (CGameSettings +0x290) */
+    uint8_t     unk14[0x164 - 0x14];
+    char        text[0x858 - 0x164]; /* +0x164: the text shown in the list */
+};
+#define VTBL_SaveHeader ((const void *)0x005D91B0)
+
+/* the chunk file of the save (BaseLib, as in savegame.cpp) */
+struct SaveHeaderLocals {
+    alignas(8) uint8_t file[CHUNKFILE_SIZE];
+    MsvcString         path;
+    volatile bool      pathAlive;
+    SaveHeader         header;
+};
+
+/* the body of the try block of 0x4cb600 */
+static __attribute__((noinline)) bool ReadSaveHeaderTry(SaveHeaderLocals *l, const char *path, int saveType,
+                                                        MsvcString *text)
+{
+    l->path.Init(path);
+    l->pathAlive = true;
+    FUN_00403f90_ChunkFile_Open(l->file, &l->path, 1, 0);
+    l->pathAlive = false;
+    l->path.Free();
+    l->header.vtable = VTBL_SaveHeader;
+    if (!S4R_MapAddOnsAvailable(l->file, &l->header)) {
+        FUN_00404220_ChunkFile_Close(l->file);
+        return false;
+    }
+    FUN_00404220_ChunkFile_Close(l->file);
+    text->Assign(l->header.text);
+
+    const SaveHeader &h = l->header;
+    switch (saveType) {
+    case 1:
+    case 2:
+    case 4:
+        return h.kind == saveType && h.campaign == 0;
+    case 3:
+        if (h.campaign < 5 || h.campaign > 10)
+            return h.kind == saveType;
+        return h.kind == saveType && g_pMissionCD->IsAvailable();
+    default:
+        return false;
+    }
+}
+
+/* 0x4cb600 - read the header of a save: its text, and whether it is of the kind asked for. Any
+   exception (a file that cannot be opened or read) makes the result false. */
+bool CC_CDECL S4R_ReadSaveHeader(const char *path, int saveType, int, MsvcString *text)
+{
+    if (!path)
+        return false;
+    SaveHeaderLocals l;
+    FUN_00403810_ChunkFile_ctor(l.file, 0);
+    bool                   ok;
+    volatile CatchAllFrame frame;
+    if (CATCH_ALL_TRY(frame)) {
+        ok = ReadSaveHeaderTry(&l, path, saveType, text);
+        CatchAll_End(frame);
+    } else {
+        /* catch (...): the original destroys the path while unwinding, then closes the file */
+        if (l.pathAlive)
+            l.path.Free();
+        FUN_00404220_ChunkFile_Close(l.file);
+        ok = false;
+    }
+    FUN_00403ce0_ChunkFile_dtor(l.file);
+    return ok;
+}
+
+/* 0x4cb560 - ~SaveEntry */
+void CC_THISCALL S4R_SaveEntry_dtor(SaveEntry *self)
+{
+    self->text.Free();
+    self->name.Free();
+    self->file.Free();
+}
+
+/* 0x4cb520 - free the entries of the list (the count is left as it is) */
+void CC_CDECL S4R_FreeSaveList()
+{
+    for (int i = 0; i < g_saveCount; i++) {
+        SaveEntry *e = g_saveTable[i];
+        if (e) {
+            S4R_SaveEntry_dtor(e);
+            game_delete(e);
+            g_saveTable[i] = NULL;
+        }
+    }
+}
+
+/* 0x4cb080 - build the list of the saves Save\*.exe of the game kind `saveType`. The chosen name
+   starts empty, or as the map of a running network game. */
+void CC_CDECL S4R_BuildSaveList(int saveType, int subType, int)
+{
+    S4R_FreeSaveList();
+    g_saveName.Assign(g_emptyText);
+    if (g_gameSettings) {
+        g_saveIsNetGame = GS_INT(0x290) == 2;
+        if (GS_INT(0x290) == 2) {
+            MsvcString map;
+            map.InitEmpty();
+            map.Assign(*(const MsvcString *)(g_gameSettings + 0x10));
+            g_saveName.Assign(map);
+            map.Free();
+        }
+    }
+
+    int        count = 0;
+    MsvcString pattern;
+    pattern.Init("Save");
+    Append(pattern, "\\*");
+    Append(pattern, ".exe");
+    MsvcFindData fd;
+    intptr_t     search = crt_findfirst(pattern.CStr(), &fd);
+    if (search != -1) {
+        SaveEntry **slot = g_saveTable;
+        do {
+            MsvcString path;
+            path.Init("Save");
+            Append(path, "\\");
+            Append(path, fd.name);
+            MsvcString text;
+            text.InitEmpty();
+            if (S4R_ReadSaveHeader(path.CStr(), saveType, subType, &text)) {
+                SaveEntry *e = (SaveEntry *)game_new(sizeof(SaveEntry));
+                if (e) {
+                    e->file.InitEmpty();
+                    e->name.InitEmpty();
+                    e->text.InitEmpty();
+                }
+                /* bug of the original kept: no test against the 1000 entries of the table, and a
+                   failed new is used as it is */
+                *slot = e;
+                e->file.Assign(fd.name);
+                char name[260];
+                strcpy(name, fd.name);
+                if (unsigned char *ext = crt_mbsstr((unsigned char *)name, (const unsigned char *)".exe"))
+                    *ext = 0;
+                e->name.Assign(name);
+                e->text.Assign(text);
+                slot++;
+                count++;
+            }
+            text.Free();
+            path.Free();
+        } while (crt_findnext(search, &fd) != -1);
+        /* bug of the original kept: the search handle is never closed (_findclose) */
+    }
+    g_saveCount = count;
+    g_saveList  = g_saveTable;
+    pattern.Free();
+}
+
+/* ------------------------------------------------------------------------ */
+/* CStateLoadType - the kind of save (dialog 5)                              */
+/* ------------------------------------------------------------------------ */
+
+CGameState *CC_CDECL CStateLoadType::Create(int param) { return new CStateLoadType(param); }
+
+CStateLoadType::CStateLoadType(int)
+{
+    SetGuiModeIfNeeded();
+    Open();
+    S4R_Log("load type state created");
+}
+
+CStateLoadType::~CStateLoadType() { g_pGuiEngine->CloseDialog(DLG_LOAD_TYPE); }
+
+void CStateLoadType::Open() { g_pGuiEngine->OpenDialog(DLG_LOAD_TYPE, S4R_LoadTypeDialogProc); }
+
+bool CStateLoadType::Run()
+{
+    RenderMenu(g_loadTypeRenderInit, g_loadTypeLastRender);
+    return true;
+}
+
+bool CStateLoadType::HandleEvent(const CEvn_Event *ev)
+{
+    switch (ev->type) {
+    case EV_KEY_B:
+        if ((ev->wParam & 0xFFFF) != VK_ESC)
+            return false;
+        S4R_SendCommand(CMD_LT_BACK);
+        return true;
+    case CMD_LT_KIND0: CGameStateHandler::PushState(STATE_LOAD_GAME, 0); break;
+    case CMD_LT_SINGLE: CGameStateHandler::PushState(STATE_LOAD_GAME, 1); break;
+    case CMD_LT_KIND1: CGameStateHandler::PushStateInlined(STATE_LOAD_GAME, 2); break;
+    case CMD_LT_KIND2: CGameStateHandler::PushStateInlined(STATE_LOAD_GAME, 3); break;
+    case CMD_LT_BACK: CGameStateHandler::PushStateInlined(STATE_MAIN_MENU, 0); break;
+    default:
+        return false;
+    }
+    g_stateListChanged = 1;
+    return true;
+}
+
+/* 0x53c650 */
+void CC_CDECL S4R_InitLoadTypeDialog()
+{
+    if (g_pTextManager)
+        g_pGuiEngine->SetText(DLG_LOAD_TYPE, 0x954, g_pTextManager->GetText(TEXT_LOAD_TITLE));
+}
+
+/* 0x53c680 */
+bool CC_CDECL S4R_LoadTypeDialogProc(int event, int ctrl, int param)
+{
+    if (!g_pEventEngine)
+        return false;
+    switch (event) {
+    case GUI_EVENT_OPEN:        S4R_InitLoadTypeDialog(); break;
+    case GUI_EVENT_HOVER:       S4R_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
+    case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
+    case GUI_EVENT_TOOLTIP_EXT: SetTooltipExt(param); break;
+    case GUI_EVENT_CLICK:
+        switch (ctrl & 0xFFFF) {
+        case 0x955: S4R_GuiSound(2); S4R_SendCommand(CMD_LT_BACK); break;
+        case 0x956: S4R_GuiSound(2); S4R_SendCommand(CMD_LT_KIND1); break;
+        case 0x957: S4R_GuiSound(2); S4R_SendCommand(CMD_LT_KIND2); break;
+        case 0x95F: S4R_GuiSound(2); S4R_SendCommand(CMD_LT_SINGLE); break;
+        }
+        break;
+    }
+    return true;
+}
+
+/* ------------------------------------------------------------------------ */
+/* CStateLoadGame - the list of saves (dialog 6)                             */
+/* ------------------------------------------------------------------------ */
+
+CGameState *CC_CDECL CStateLoadGame::Create(int param) { return new CStateLoadGame(param); }
+
+CStateLoadGame::CStateLoadGame(int param)
+{
+    SetGuiModeIfNeeded();
+    g_pGfxEngine->SetCursorShape(true, 4);
+    /* bug of the original kept: the table is cleared before S4R_BuildSaveList frees it, so the
+       entries of the previous list are never freed */
+    memset(g_saveTable, 0, 1000 * sizeof(SaveEntry *));
+    switch ((uint8_t)param) {
+    case 0: saveType = 3; subType = 4; break;
+    case 1: saveType = 3; subType = 1; break;
+    case 2: saveType = 1; subType = 0; break;
+    case 3: saveType = 2; subType = 0; break;
+    /* other values leave both fields as new returned them, as in the original */
+    }
+    S4R_BuildSaveList(saveType, subType, 0);
+    Open();
+    g_pGfxEngine->SetCursorShape(true, 0);
+    S4R_Log("load game state created, kind %d, %d saves", saveType, g_saveCount);
+}
+
+CStateLoadGame::~CStateLoadGame() { g_pGuiEngine->CloseDialog(DLG_LOAD_GAME); }
+
+void CStateLoadGame::Open() { g_pGuiEngine->OpenDialog(DLG_LOAD_GAME, S4R_LoadGameDialogProc); }
+
+bool CStateLoadGame::Run()
+{
+    RenderMenu(g_loadGameRenderInit, g_loadGameLastRender);
+    return true;
+}
+
+bool CStateLoadGame::HandleEvent(const CEvn_Event *ev)
+{
+    switch (ev->type) {
+    case EV_KEY_D:
+        if (ev->wParam == VK_ESC)
+            S4R_SendCommand(CMD_LG_BACK);
+        return true;
+    case CMD_LG_BACK:
+        CGameStateHandler::PushStateInlined(STATE_LOAD_TYPE, 0);
+        g_stateListChanged = 1;
+        return true;
+    case CMD_LG_OK: {
+        g_pGfxEngine->SetCursorShape(true, 4);
+        S4R_Log("loading save '%s'", g_saveName.CStr());
+        MsvcString name;
+        name.InitEmpty();
+        name.Assign(g_saveName);
+        if (!FUN_004d5c50_LoadSave(name)) { /* destroys `name` */
+            CGameStateHandler::PushStateInlined(STATE_MESSAGE, TEXT_LOAD_ERROR);
+            CGameStateHandler::PushStateInlined(STATE_MAIN_MENU, 0);
+            g_stateListChanged = 1;
+        }
+        return true;
+    }
+    default:
+        return false;
+    }
+}
+
+/* 0x53c040 */
+void CC_CDECL S4R_InitLoadGameDialog()
+{
+    if (g_pTextManager)
+        g_pGuiEngine->SetText(DLG_LOAD_GAME, 0x922, g_pTextManager->GetText(TEXT_LOAD_TITLE));
+}
+
+/* 0x53bd70 - fill the 18 rows from the first shown entry; the chosen one is drawn with font 2 and
+   its name becomes g_saveName */
+void CC_CDECL S4R_UpdateSaveListRows()
+{
+    IGuiEngine *gui = g_pGuiEngine;
+    for (int i = 0; i < LOAD_ROWS; i++) {
+        const int *row = g_loadRows[i];
+        int        idx = g_loadScroll + i;
+        /* bug of the original kept: the row number is tested against the count, not the entry index;
+           with a scroll position left from a longer list, rows past the end read empty table slots */
+        if (i < g_saveCount && g_saveList) {
+            int font;
+            if (idx == g_loadSelected) {
+                g_saveName.Assign(g_saveList[idx]->name);
+                font = 2;
+            } else {
+                font = 1;
+            }
+            gui->SetText(DLG_LOAD_GAME, row[0], g_saveList[idx]->name.CStr());
+            gui->SetText(DLG_LOAD_GAME, row[1], g_saveList[idx]->text.CStr());
+            gui->SetControlVisibility(DLG_LOAD_GAME, row[0], true);
+            gui->SetControlVisibility(DLG_LOAD_GAME, row[1], true);
+            gui->SetFontTemplate(DLG_LOAD_GAME, row[0], font);
+            gui->SetFontTemplate(DLG_LOAD_GAME, row[1], 0xC);
+        } else {
+            gui->SetControlVisibility(DLG_LOAD_GAME, row[0], false);
+            gui->SetControlVisibility(DLG_LOAD_GAME, row[1], false);
+        }
+    }
+}
+
+static void RefreshRows()
+{
+    S4R_GuiSound(2);
+    S4R_UpdateSaveListRows();
+}
+
+/* 0x53c070 */
+bool CC_CDECL S4R_LoadGameDialogProc(int event, int ctrl, int param)
+{
+    if (!g_pEventEngine)
+        return false;
+    switch (event) {
+    case GUI_EVENT_OPEN: {
+        bool more = false;
+        S4R_InitLoadGameDialog();
+        /* bug of the original kept: the scroll position is never reset */
+        g_loadSelected = 0;
+        if (g_saveCount <= 0) {
+            g_pGuiEngine->EnableControl(DLG_LOAD_GAME, 0x926, false);
+        } else {
+            g_pGuiEngine->EnableControl(DLG_LOAD_GAME, 0x926, true);
+            if (g_saveCount > LOAD_ROWS)
+                more = true;
+            S4R_UpdateSaveListRows();
+        }
+        g_pGuiEngine->EnableControl(DLG_LOAD_GAME, 0x924, more);
+        g_pGuiEngine->EnableControl(DLG_LOAD_GAME, 0x925, more);
+        break;
+    }
+    case GUI_EVENT_HOVER:       S4R_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
+    case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
+    case GUI_EVENT_TOOLTIP_EXT: SetTooltipExt(param); break;
+    case GUI_EVENT_WHEEL: {
+        short delta = (short)((unsigned)ctrl >> 16);
+        if (delta > 0) {
+            if (g_loadScroll > 0) {
+                g_loadScroll--;
+                RefreshRows();
+            }
+        } else if (delta < 0) {
+            if (g_loadScroll + LOAD_ROWS < g_saveCount) {
+                g_loadScroll++;
+                RefreshRows();
+            }
+        }
+        break;
+    }
+    case GUI_EVENT_CLICK: {
+        int id = ctrl & 0xFFFF;
+        switch (id) {
+        case 0x923: /* back */
+            S4R_GuiSound(2);
+            S4R_SendCommand(CMD_LG_BACK);
+            break;
+        case 0x924: /* up */
+            if (g_loadScroll > 0) {
+                g_loadScroll--;
+                RefreshRows();
+            }
+            break;
+        case 0x925: /* down */
+            if (g_loadScroll + LOAD_ROWS < g_saveCount) {
+                g_loadScroll++;
+                RefreshRows();
+            }
+            break;
+        case 0x926: /* OK */
+            S4R_GuiSound(2);
+            S4R_SendCommand(CMD_LG_OK, (unsigned)g_loadSelected);
+            break;
+        default:
+            /* a row: name controls 0x927 (row 0), 0x929..0x939 (rows 1..17), text controls 0x928, 0x93A..0x94A */
+            if (id >= 0x927 && id <= 0x94A) {
+                int row = id <= 0x928 ? 0 : id <= 0x939 ? id - 0x928 : id - 0x939;
+                g_loadSelected = g_loadScroll + row;
+                RefreshRows();
+            }
+            break;
+        }
+        break;
+    }
+    }
+    return true;
+}
+
+/* ------------------------------------------------------------------------ */
+/* hook entry points                                                         */
+/* ------------------------------------------------------------------------ */
+S4R_STATE_THUNKS(CStateLoadType)
+S4R_STATE_THUNKS(CStateLoadGame)
