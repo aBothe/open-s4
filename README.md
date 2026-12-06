@@ -11,10 +11,20 @@ The launcher starts the game suspended and loads `S4Rebuild.dll` into it. The DL
 
 Setting the environment variable `S4REBUILD=0` installs nothing, so the original code runs. This is useful for comparing `Log\TraceNNN.txt` between the two.
 
+Two more test switches (not part of the original): `S4REBUILD_SKIP=name,name` leaves out the hooks with these names (as in `kHooks`), so the original code runs for them only. `S4REBUILD_TRACESEED=N` logs the random seed, the random counter and checksums of two map layers every N game ticks. The game is deterministic without input, so two runs of a mission, one with a group of hooks skipped and one without, must give the same lines. This is how `logic.cpp` was checked.
+
 What the DLL does is logged to `S4Rebuild.log` next to it.
 
 ## Compatibility fix
 The game ships `DbgHelp.dll` 5.0 from Windows 2000. Current AMD drivers import `MiniDumpWriteDump` from dbghelp, and when they get the old copy the game stops with an "entry point not found" dialog while the graphics engine starts. To avoid this, `S4Rebuild.dll` loads the system `dbghelp.dll` first. It does so even when `S4REBUILD=0` is set.
+
+## Known issue: pink water (not fixed)
+With hardware landscape rendering (`LandscapeHardware = 1` in `Config\GameSettings.cfg`), water areas turn flat pink (RGB FF B6 FF) about 20 seconds into a mission, for example at the top of the start view of Romans mission 1. At the start of the mission the water is blue. The original code does the same (also with `S4REBUILD=0`), so the rebuild does not cause it. It was seen with the bundled DirectDraw wrapper (`ddraw.dll`, which the game needs; without it the game stops with "not able to initialize 3d rendering") on an AMD Radeon Vega 8.
+
+Findings so far:
+- With `LandscapeHardware = 0` (software landscape) the water is drawn correctly. Use this as a workaround.
+- GfxEngine.dll logs "Available vid mem for cache is -21544584": the free texture memory (about 4 GB on current drivers) minus 0x118C30 is tested as a signed number at 0x18C0E6B4, so the texture cache for the hardware landscape is not created. Making this test unsigned did not remove the pink, so it is not the (only) cause.
+- Probably the animated water texture pages are not uploaded correctly through the D3D7 emulation; not checked further.
 
 ## Bugs and quirks of the original
 Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour so the game behaves exactly as before; the source marks each place with a comment. New findings are added here.
@@ -57,6 +67,7 @@ Differences of the rebuild itself (not bugs of the original): where the original
 | `src/ingame.cpp` | leaving a game: the in-game "Extras" dialog (0x56F1D0), the quit confirmation (0x564390), CStateGame's per-frame loop (Run 0x4C54A0: frame timing, rendering, game ticks, catching up, random-seed sync) and its game end (0x4C5B90) that queues the statistics and the menu to return to |
 | `src/gameinput.cpp` | CStateGame::HandleEvent (0x4C75F0): every event of the running game: mouse (selection frame, orders, drag and centre scrolling, minimap, wheel zoom), keys (scrolling, zoom, speed, groups, graphics mode, quick save, cheats), the panel commands, chat, and the session events (sync checks, network chat, time adjustment, saving, dropped players). The functions it calls are original |
 | `src/gamerun.cpp` | one game tick, CGameRun::Run (0x4E5030): the subsystem updates in their order (logic, AI, tiling, script, animals, sound, eco sectors, minimap, statistics) with the trace entries between them. The subsystems are original |
+| `src/logic.cpp` | CLogic (object at *0xA32A28), the logic step of a tick: Update (0x4B2860), the spreading of the per-cell level over the map (0x4B2DE0, with the neighbour and random-direction helpers 0x4B2980, 0x4B29B0, 0x4B29E0), the cursor shape (0x4B2A20) and the ambient sound (0x4B2D00). The managers it calls (selection 0x4AAA80, eco sectors, statistics, the object lists) are original |
 | `src/runtime.cpp` | what the MSVC C++ ABI needs without a C++ runtime: `new`/`delete` (the game's), `_purecall`, `__chkstk` |
 | `src/config.cpp` | configuration: manager singleton (GetConfig), the `CConfigVar<int>` class, the static initializers of all 219 config variables, loading `Config\*.cfg` (incl. `Video.cfg` -> `[ADVGAMESETTINGS]`, `ShowVideos`), ReadSettings (command-line overrides, player name, AI names, web URLs), saving `GameSettings.cfg` |
 | `src/configvars.inc` | generated table of the 219 config variables (section, key, default, address); `ShowVideos` is entry 178 |

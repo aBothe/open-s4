@@ -819,6 +819,22 @@ bool  CC_CDECL    S4R_BriefingDialogProc(int event, int ctrl, int param);       
 void  CC_CDECL    S4R_InitBriefingDialog();                                                   /* 0x534460 */
 bool  CC_CDECL    S4R_EndStatisticDialogProc(int event, int ctrl, int param);                 /* 0x541980 */
 
+/* logic.cpp: CLogic, the object at *0xA32A28 (its other members are original) */
+class CLogic {
+public:
+    void Update();             /* 0x4b2860: the logic step of a tick */
+    void SpreadLevels();       /* 0x4b2de0 */
+    void UpdateCursor();       /* 0x4b2a20 */
+    void UpdateAmbientSound(); /* 0x4b2d00 */
+};
+void CC_THISCALL S4R_CLogic_Update(CLogic *self);
+void CC_THISCALL S4R_CLogic_SpreadLevels(CLogic *self);
+void CC_THISCALL S4R_CLogic_UpdateCursor(CLogic *self);
+void CC_THISCALL S4R_CLogic_UpdateAmbientSound(CLogic *self);
+int CC_CDECL     S4R_NeighbourX(int x, int dir); /* 0x4b2980 */
+int CC_CDECL     S4R_NeighbourY(int y, int dir); /* 0x4b29b0 */
+int CC_CDECL     S4R_RandomDirection();          /* 0x4b29e0 */
+
 /* gamerun.cpp */
 bool  CC_CDECL    S4R_GameRun_Run();                                                          /* 0x4e5030: one game tick */
 

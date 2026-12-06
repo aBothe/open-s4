@@ -173,6 +173,13 @@ static const Hook kHooks[] = {
     {0x004C54A0, {0x6A, 0xFF, 0x68, 0xE6, 0x76}, (void *)S4R_CStateGame_Run, "CStateGame::Run"},
     {0x004C75F0, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CStateGame_HandleEvent, "CStateGame::HandleEvent"},
     {0x004E5030, {0xA1, 0xC0, 0x26, 0xA3, 0x00}, (void *)S4R_GameRun_Run, "CGameRun::Run"},
+    {0x004B2860, {0xA1, 0x80, 0x20, 0x7D, 0x00}, (void *)S4R_CLogic_Update, "CLogic::Update"},
+    {0x004B2DE0, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CLogic_SpreadLevels, "CLogic::SpreadLevels"},
+    {0x004B2A20, {0x8B, 0x0D, 0x04, 0x2A, 0xA3}, (void *)S4R_CLogic_UpdateCursor, "CLogic::UpdateCursor"},
+    {0x004B2D00, {0x83, 0xEC, 0x08, 0x53, 0x56}, (void *)S4R_CLogic_UpdateAmbientSound, "CLogic::UpdateAmbientSound"},
+    {0x004B2980, {0x8B, 0x4C, 0x24, 0x08, 0x85}, (void *)S4R_NeighbourX, "NeighbourX"},
+    {0x004B29B0, {0x8B, 0x4C, 0x24, 0x08, 0x83}, (void *)S4R_NeighbourY, "NeighbourY"},
+    {0x004B29E0, {0x51, 0xA1, 0xC0, 0x26, 0xA3}, (void *)S4R_RandomDirection, "RandomDirection"},
     /* static initializers of the 219 configuration variables (config.cpp, configvars.inc) */
 #define S4R_UNPAREN(...) __VA_ARGS__
 #define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) \
@@ -213,6 +220,22 @@ static bool Patch(uintptr_t at, const void *target)
     return true;
 }
 
+/* is name one of the comma-separated entries of list? */
+static bool IsListed(const char *list, const char *name)
+{
+    size_t n = strlen(name);
+    for (const char *p = list; *p;) {
+        const char *end = strchr(p, ',');
+        size_t      len = end ? (size_t)(end - p) : strlen(p);
+        if (len == n && memcmp(p, name, n) == 0)
+            return true;
+        if (!end)
+            break;
+        p = end + 1;
+    }
+    return false;
+}
+
 static void InstallHooks()
 {
     char flag[8];
@@ -224,14 +247,24 @@ static void InstallHooks()
         S4R_Log("host is not S4_Main.exe build %08X: nothing installed, the original code runs", S4_MAIN_TIMESTAMP);
         return;
     }
-    unsigned ok = 0;
+    /* test switch (not part of the original): S4REBUILD_SKIP=name,name leaves those hooks out, so the
+       original code runs for them; used to compare rebuilt code with the original */
+    char skip[1024] = "";
+    GetEnvironmentVariableA("S4REBUILD_SKIP", skip, sizeof skip);
+    unsigned ok = 0, skipped = 0;
     for (size_t i = 0; i < HOOK_COUNT; i++) {
+        if (IsListed(skip, kHooks[i].name)) {
+            skipped++;
+            continue;
+        }
         if (Patch(kHooks[i].original, kHooks[i].rebuilt))
             ok++;
         else
             S4R_Log("FAILED to install %s at %08X", kHooks[i].name, (unsigned)kHooks[i].original);
     }
     S4R_Log("%u of %u rebuilt functions installed", ok, (unsigned)HOOK_COUNT);
+    if (skipped)
+        S4R_Log("%u left out by S4REBUILD_SKIP=%s", skipped, skip);
 }
 
 /*
