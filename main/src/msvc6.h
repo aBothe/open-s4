@@ -110,6 +110,8 @@ struct MsvcWString {
 #define MSVCP60_WTidy      ((void (CC_THISCALL *)(MsvcWString *, bool))IAT_PTR(0x005C14DC))
 #define MSVCP60_WAssign    ((MsvcWString * (CC_THISCALL *)(MsvcWString *, const wchar_t *, unsigned))IAT_PTR(0x005C14A0))
 #define MSVCP60_WAssignStr ((MsvcWString * (CC_THISCALL *)(MsvcWString *, const MsvcWString *, unsigned, unsigned))IAT_PTR(0x005C150C))
+#define MSVCP60_WGrow      ((bool (CC_THISCALL *)(MsvcWString *, unsigned, bool))IAT_PTR(0x005C1414))  /* _Grow(n, keep) */
+#define MSVCP60_Grow       ((bool (CC_THISCALL *)(MsvcString *, unsigned, bool))IAT_PTR(0x005C154C))   /* _Grow(n, keep) */
 #define MSVCP60_WErase     ((MsvcWString * (CC_THISCALL *)(MsvcWString *, unsigned, unsigned))IAT_PTR(0x005C14C8))
 #define MSVCP60_Wnpos      (*(const unsigned *)IAT_PTR(0x005C1508))
 #define MsvcWString_Nullstr ((const wchar_t *)IAT_PTR(0x005C14D8))
