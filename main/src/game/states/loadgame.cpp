@@ -802,7 +802,9 @@ bool CC_CDECL S4R_LoadGameDialogProc(int event, int ctrl, int param)
 /* ------------------------------------------------------------------------ */
 /* the in-game save dialog: the row chosen in the save list                  */
 /* ------------------------------------------------------------------------ */
-#define g_saveDialogScroll GAME_VAR(int, 0x00A18258) /* added to the row clicked; the writer is not identified yet */
+#define g_saveDialogScroll GAME_VAR(int, 0x00A18258) /* the first row of the list; added to the row clicked. Written by 0x55E6A0
+                                                         (reset to 0 when the dialog is shown) and by 0x55EB3C (one row up or
+                                                         down, the wheel handlers 0x55E952 and 0x55E979) */
 /* IGuiEngine methods of GuiEngine2.dll: __stdcall, this first */
 #define GUI_SetText        ((bool (CC_STDCALL *)(IGuiEngine *, int, int, const char *))IAT_PTR(0x005C127C))
 #define GUI_EnableControl  ((bool (CC_STDCALL *)(IGuiEngine *, int, int, bool))IAT_PTR(0x005C1298))
