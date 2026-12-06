@@ -1,0 +1,167 @@
+/*
+ * dllmain.c - S4Rebuild.dll: installs the rebuilt functions into S4_Main.exe.
+ *
+ * S4Rebuild.exe starts S4_Main.exe suspended and loads this DLL into it before
+ * the game's entry point runs. DllMain then overwrites the first 5 bytes of
+ * every original function listed in kHooks with "jmp <rebuilt C function>", so
+ * all callers - including code that was not rebuilt - end up in the C code.
+ */
+#include "s4.h"
+
+/* ---------------------------------------------------------------------- */
+/* log file next to this DLL: S4Rebuild.log                               */
+/* ---------------------------------------------------------------------- */
+static char g_logPath[MAX_PATH];
+
+void S4R_Log(const char *fmt, ...)
+{
+    char       line[1100];
+    va_list    ap;
+    SYSTEMTIME t;
+
+    if (!g_logPath[0])
+        return;
+    GetLocalTime(&t);
+    int n = wsprintfA(line, "%02u:%02u:%02u.%03u  ", t.wHour, t.wMinute, t.wSecond, t.wMilliseconds);
+    va_start(ap, fmt);
+    n += wvsprintfA(line + n, fmt, ap); /* wvsprintfA writes at most 1024 chars */
+    va_end(ap);
+    line[n++] = '\r';
+    line[n++] = '\n';
+
+    HANDLE f = CreateFileA(g_logPath, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_ALWAYS,
+                           FILE_ATTRIBUTE_NORMAL, NULL);
+    if (f == INVALID_HANDLE_VALUE)
+        return;
+    DWORD written;
+    WriteFile(f, line, n, &written, NULL);
+    CloseHandle(f);
+}
+
+/* ---------------------------------------------------------------------- */
+/* function replacement                                                   */
+/* ---------------------------------------------------------------------- */
+typedef struct Hook {
+    uintptr_t   original;
+    const BYTE  expected[5]; /* first bytes of the original, to refuse patching a different build */
+    void       *rebuilt;
+    const char *name;
+} Hook;
+
+static const Hook kHooks[] = {
+    {0x00582800, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WinMain, "WinMain"},
+    {0x004F69B0, {0x8B, 0x4C, 0x24, 0x04, 0x81}, (void *)S4R_Trace, "Trace"},
+    {0x00583710, {0x83, 0xEC, 0x10, 0x8D, 0x44}, (void *)S4R_GetFileVersion, "GetFileVersion"},
+    {0x005836E0, {0x8B, 0x4C, 0x24, 0x04, 0x32}, (void *)S4R_IsDirectory, "IsDirectory"},
+    {0x00583500, {0x81, 0xEC, 0x00, 0x04, 0x00}, (void *)S4R_FixupWorkingDirectory, "FixupWorkingDirectory"},
+    {0x00583650, {0x83, 0xEC, 0x24, 0x53, 0x8B}, (void *)S4R_FormatModuleBuildDate, "FormatModuleBuildDate"},
+    {0x00583480, {0x83, 0xEC, 0x0C, 0x68, 0x18}, (void *)S4R_ReadSerialNumber, "ReadSerialNumber"},
+    {0x00583280, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_ParseCommandLine, "ParseCommandLine"},
+    {0x005833C0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CountCommandLineArgs, "CountCommandLineArgs"},
+    {0x00583440, {0xA1, 0x90, 0x26, 0xA3, 0x00}, (void *)S4R_FreeCommandLine, "FreeCommandLine"},
+    {0x004E2A70, {0x56, 0x57, 0xB9, 0x17, 0x00}, (void *)S4R_CheckSystem, "CheckSystem"},
+    {0x00583090, {0x81, 0xEC, 0x48, 0x09, 0x00}, (void *)S4R_ClearReadOnly, "ClearReadOnly"},
+    {0x00583060, {0x68, 0x24, 0x61, 0x66, 0x00}, (void *)S4R_ClearReadOnlyGfxFiles, "ClearReadOnlyGfxFiles"},
+    {0x00583170, {0x6A, 0xFF, 0x68, 0xAB, 0xEC}, (void *)S4R_CreateEventEngine, "CreateEventEngine"},
+    {0x005825A0, {0x81, 0xEC, 0xD0, 0x04, 0x00}, (void *)S4R_GetSystemLanguage, "GetSystemLanguage"},
+    {0x004EC100, {0x6A, 0x00, 0x68, 0x20, 0xCD}, (void *)S4R_RegisterLibraries, "RegisterLibraries"},
+    {0x004F5650, {0x6A, 0xFF, 0x68, 0x4B, 0x9E}, (void *)S4R_CreateTextManager, "CreateTextManager"},
+    {0x00581C00, {0xA1, 0x10, 0x2A, 0xA3, 0x00}, (void *)S4R_RegisterWindowClass, "RegisterWindowClass"},
+    {0x004EBD70, {0xE8, 0x6B, 0xD7, 0x0A, 0x00}, (void *)S4R_RegisterConfigTables, "RegisterConfigTables"},
+    {0x004E8FF0, {0xA1, 0xD8, 0x8A, 0x7B, 0x00}, (void *)S4R_ApplyConfigOverrides, "ApplyConfigOverrides"},
+    {0x004EADF0, {0x6A, 0xFF, 0x68, 0xF0, 0x95}, (void *)S4R_GameStateHandlerInit, "CGameStateHandler::Init"},
+    {0x004EB4C0, {0x8B, 0x0D, 0x14, 0x2A, 0xA3}, (void *)S4R_Shutdown, "Shutdown"},
+    {0x00583250, {0xE8, 0x6B, 0x82, 0xF6, 0xFF}, (void *)S4R_Cleanup, "Cleanup"},
+};
+#define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
+
+static bool IsExpectedGameBuild(void)
+{
+    BYTE             *base = (BYTE *)GetModuleHandleA(NULL);
+    IMAGE_DOS_HEADER *dos  = (IMAGE_DOS_HEADER *)base;
+    IMAGE_NT_HEADERS *nt   = (IMAGE_NT_HEADERS *)(base + dos->e_lfanew);
+    if (base != (BYTE *)0x400000 || nt->FileHeader.TimeDateStamp != S4_MAIN_TIMESTAMP)
+        return false;
+    for (size_t i = 0; i < HOOK_COUNT; i++)
+        if (memcmp((void *)kHooks[i].original, kHooks[i].expected, 5) != 0) {
+            S4R_Log("unexpected code at %08X (%s)", (unsigned)kHooks[i].original, kHooks[i].name);
+            return false;
+        }
+    return true;
+}
+
+static bool Patch(uintptr_t at, const void *target)
+{
+    BYTE    jmp[5];
+    DWORD   old;
+    int32_t rel = (int32_t)((uintptr_t)target - (at + 5));
+
+    jmp[0] = 0xE9;
+    memcpy(jmp + 1, &rel, 4);
+    if (!VirtualProtect((void *)at, 5, PAGE_EXECUTE_READWRITE, &old))
+        return false;
+    memcpy((void *)at, jmp, 5);
+    VirtualProtect((void *)at, 5, old, &old);
+    FlushInstructionCache(GetCurrentProcess(), (void *)at, 5);
+    return true;
+}
+
+static void InstallHooks(void)
+{
+    char flag[8];
+    if (GetEnvironmentVariableA("S4REBUILD", flag, sizeof flag) && flag[0] == '0') {
+        S4R_Log("S4REBUILD=0: nothing installed, the original code runs (DbgHelp fix still applied)");
+        return;
+    }
+    if (!IsExpectedGameBuild()) {
+        S4R_Log("host is not S4_Main.exe build %08X: nothing installed, the original code runs", S4_MAIN_TIMESTAMP);
+        return;
+    }
+    unsigned ok = 0;
+    for (size_t i = 0; i < HOOK_COUNT; i++) {
+        if (Patch(kHooks[i].original, kHooks[i].rebuilt))
+            ok++;
+        else
+            S4R_Log("FAILED to install %s at %08X", kHooks[i].name, (unsigned)kHooks[i].original);
+    }
+    S4R_Log("%u of %u rebuilt functions installed", ok, (unsigned)HOOK_COUNT);
+}
+
+/*
+ * Compatibility fix (not part of the original game):
+ * the game ships DbgHelp.dll 5.00.2195 (Windows 2000), which BB_Support loads with
+ * LoadLibraryA("DbgHelp.dll"). Current graphics drivers (e.g. AMD atiumdag.dll)
+ * import MiniDumpWriteDump from dbghelp.dll, get bound to that old copy and fail
+ * with "entry point not found". Loading the system dbghelp.dll first makes every
+ * LoadLibrary("DbgHelp.dll") by name return the system copy instead.
+ */
+static void PreloadSystemDbgHelp(void)
+{
+    char path[MAX_PATH];
+    UINT n = GetSystemDirectoryA(path, MAX_PATH - 16); /* SysWOW64 for this 32-bit process */
+    if (n == 0 || n >= MAX_PATH - 16)
+        return;
+    lstrcatA(path, "\\dbghelp.dll");
+    S4R_Log("preloading %s: %s", path, LoadLibraryA(path) ? "ok" : "FAILED");
+}
+
+BOOL WINAPI DllMain(HINSTANCE hDll, DWORD reason, void *reserved)
+{
+    (void)reserved;
+    if (reason != DLL_PROCESS_ATTACH)
+        return TRUE;
+    DisableThreadLibraryCalls(hDll);
+
+    DWORD n = GetModuleFileNameA(hDll, g_logPath, MAX_PATH);
+    while (n > 0 && g_logPath[n - 1] != '\\')
+        n--;
+    if (n == 0 || n + 16 > MAX_PATH)
+        g_logPath[0] = '\0';
+    else
+        lstrcpyA(g_logPath + n, "S4Rebuild.log");
+
+    S4R_Log("S4Rebuild.dll loaded into process %lu", GetCurrentProcessId());
+    PreloadSystemDbgHelp();
+    InstallHooks();
+    return TRUE;
+}

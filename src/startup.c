@@ -1,0 +1,403 @@
+/*
+ * startup.c - helper functions used by WinMain during game start-up.
+ * Every function documents the original address it replaces.
+ */
+#include "s4.h"
+
+/* 0x4f69b0 - printf-style trace into the BB_Support log (called from ~270 places) */
+void CC_CDECL S4R_Trace(const char *fmt, ...)
+{
+    char buf[0x800];
+    va_list ap;
+    va_start(ap, fmt);
+    crt_vsnprintf(buf, sizeof buf - 1, fmt, ap);
+    va_end(ap);
+    buf[sizeof buf - 1] = '\0'; /* not in the original: _vsnprintf does not terminate on overflow */
+    BBSupportTracePrint(0, buf);
+}
+
+/* 0x583710 - read FILEVERSION of a module (custom __fastcall: ecx=path, edx=pMS, [esp+4]=pLS) */
+bool CC_FASTCALL S4R_GetFileVersion(const char *path, DWORD *pMS, DWORD *pLS)
+{
+    bool  ok = false;
+    DWORD handle;
+    DWORD size = GetFileVersionInfoSizeA(path, &handle);
+    if (size == 0)
+        return false;
+
+    void *data = crt_malloc(size);
+    VS_FIXEDFILEINFO *ffi;
+    UINT len;
+    if (GetFileVersionInfoA(path, handle, size, data) &&
+        VerQueryValueA(data, "\\", (void **)&ffi, &len)) {
+        if (pMS) *pMS = ffi->dwFileVersionMS;
+        if (pLS) *pLS = ffi->dwFileVersionLS;
+        ok = true;
+    }
+    crt_free(data);
+    return ok;
+}
+
+/* 0x5836e0 */
+bool CC_CDECL S4R_IsDirectory(const char *path)
+{
+    if (path == NULL || *path == '\0')
+        return false;
+    DWORD attr = GetFileAttributesA(path);
+    return attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY);
+}
+
+static bool EndsWithI(const char *s, size_t len, const char *suffix, size_t suffixLen)
+{
+    return crt_stricmp(suffix, s + len - suffixLen) == 0;
+}
+
+/*
+ * 0x583500 - when started from a build-output folder ("\exe", "\_release", ...)
+ * step up to the folder above it, and from "...\s4_main" jump to "..\s4_data".
+ * For the retail layout this moves "<game>\Exe" to "<game>".
+ */
+void CC_CDECL S4R_FixupWorkingDirectory(void)
+{
+    char cwd[0x400];
+
+    if (!crt_getcwd(cwd, 0x3FF))
+        return;
+    cwd[0x3FF] = '\0';
+    size_t len = strlen(cwd);
+    if ((int)len < 11)
+        return;
+
+    if (EndsWithI(cwd, len, "\\exe", 4)) {
+        crt_chdir("..");
+        return;
+    }
+    if (EndsWithI(cwd, len, "\\_debug", 7) || EndsWithI(cwd, len, "\\_debugfast", 11) ||
+        EndsWithI(cwd, len, "\\_demo", 6) || EndsWithI(cwd, len, "\\_openbeta", 10) ||
+        EndsWithI(cwd, len, "\\_release", 9) || EndsWithI(cwd, len, "\\_production", 12))
+        crt_chdir("..");
+
+    if (!crt_getcwd(cwd, 0x3FF))
+        return;
+    cwd[0x3FF] = '\0';
+    len = strlen(cwd);
+    if ((int)len < 11)
+        return;
+    if (EndsWithI(cwd, len, "\\s4_main", 8))
+        crt_chdir("..\\s4_data");
+}
+
+/* 0x583650 - "MMDDhhmm" from the PE link timestamp of `module` */
+void CC_CDECL S4R_FormatModuleBuildDate(char *buf, int size, HMODULE module)
+{
+    if (buf == NULL)
+        return;
+    memset(buf, 0, size);
+    int32_t stamp = BBSupportGetModuleTimeDateStamp(module);
+    if (stamp == 0)
+        return;
+    MsvcTm tm = *crt_gmtime(&stamp);
+    crt_snprintf(buf, size, "%02i%02i%02i%02i", tm.mon + 1, tm.mday, tm.hour, tm.min);
+}
+
+/*
+ * 0x583480 - read the CD key. Note: opens HKLM with KEY_ALL_ACCESS, which fails
+ * without administrator rights; g_serialNumber then simply stays empty.
+ */
+void CC_CDECL S4R_ReadSerialNumber(void)
+{
+    HKEY  hKey;
+    DWORD type, size;
+
+    S4R_Trace("Opening registry key '%s' in %s mode", "SOFTWARE\\BlueByte\\Settlers4\\", "reading");
+    if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, "SOFTWARE\\BlueByte\\Settlers4\\", 0, NULL, 0,
+                        KEY_ALL_ACCESS, NULL, &hKey, NULL) != ERROR_SUCCESS)
+        return;
+    size = 100;
+    RegQueryValueExA(hKey, "SerialNumber", NULL, &type, (BYTE *)g_serialNumber, &size);
+    RegCloseKey(hKey);
+}
+
+/*
+ * 0x5833c0 - number of space-separated arguments (quotes group words).
+ * Reproduces a quirk of the original: after a run of spaces the first
+ * character of the next argument is skipped, so a quote there is not seen.
+ */
+int CC_CDECL S4R_CountCommandLineArgs(const char *cmdLine)
+{
+    bool     inQuote = false;
+    int      separators = 0;
+    unsigned i = 0;
+
+    if (strlen(cmdLine) != 0) {
+        do {
+            char c = cmdLine[i];
+            if (c == '"') {
+                inQuote = !inQuote;
+            } else if (c == ' ' && !inQuote) {
+                separators++;
+                while (i < strlen(cmdLine)) {
+                    char next = cmdLine[i + 1];
+                    i++;
+                    if (next != ' ')
+                        break;
+                }
+            }
+            i++;
+        } while (i < strlen(cmdLine));
+
+        if (inQuote)
+            S4R_Trace("Framework.cpp: Quote error parsing commandline. Continued anyway...!");
+    }
+    return separators + 1;
+}
+
+/*
+ * 0x583280 - split GetCommandLineA() into g_argc/g_argv (allocated with the game's
+ * operator new). Quotes are kept in the arguments. With keepProgramName == false
+ * the first token (the executable path) is dropped.
+ */
+bool CC_CDECL S4R_ParseCommandLine(bool keepProgramName)
+{
+    char *cmd = GetCommandLineA();
+    BBSupportTracePrintF(1, "Commandline: '%s'", cmd);
+
+    int len   = (int)strlen(cmd);
+    int count = S4R_CountCommandLineArgs(cmd) - (keepProgramName ? 0 : 1);
+    g_argc = count;
+    g_argv = game_new(count * sizeof(char *));
+
+    bool skipNext = !keepProgramName;
+    bool inQuote  = false;
+    int  pos = 0;
+
+    for (int i = 0; i < count; i++) {
+        int end = pos;
+        while (end < len) {
+            char c = cmd[end];
+            if (c == '"')
+                inQuote = !inQuote;
+            else if (c == ' ' && !inQuote)
+                break;
+            end++;
+        }
+
+        if (skipNext) {
+            skipNext = false;
+            i--; /* the program name does not occupy a slot */
+        } else {
+            char *arg = game_new(end - pos + 1);
+            g_argv[i] = arg;
+            for (int k = pos; k < end; k++)
+                arg[k - pos] = cmd[k];
+            arg[end - pos > 0 ? end - pos : 0] = '\0';
+        }
+
+        if (cmd[end] == ' ' && !inQuote) {
+            while ((unsigned)end < strlen(cmd)) {
+                char next = cmd[end + 1];
+                end++;
+                if (next != ' ')
+                    break;
+            }
+        }
+        pos = end;
+    }
+    return true;
+}
+
+/* 0x583440 */
+void CC_CDECL S4R_FreeCommandLine(void)
+{
+    for (unsigned i = 0; i < g_argc; i++)
+        game_delete(g_argv[i]);
+    game_delete(g_argv);
+}
+
+/* 0x4e2a70 - fill g_sysInfo and refuse to run on unsupported systems */
+bool CC_CDECL S4R_CheckSystem(bool traceInfo)
+{
+    memset(g_sysInfo, 0, 0x17 * sizeof(int));
+
+    if (!FUN_004e2d70_CheckOS())
+        S4R_Trace("DebugInfo.cpp: Error calling CheckOS(); LastError: %d", GetLastError());
+    if (!FUN_004e2f80_CheckCPU())
+        S4R_Trace("DebugInfo.cpp: Error calling CheckCPU(); LastError: %d", GetLastError());
+    if (!FUN_004e3080_CheckMemory())
+        S4R_Trace("DebugInfo.cpp: Error calling CheckMemory(); LastError: %d", GetLastError());
+    if (traceInfo)
+        FUN_004e2b90_TraceSystemInfo();
+
+    if (g_sysInfo_osType == 10 && g_sysInfo_hasMMX != 1) {
+        MessageBoxA(g_hMainWnd,
+                    "Settlers IV running on Windows NT4.0 requires processor with MMX!\n"
+                    "Siedler IV unter Windows NT4.0 ben\xF6tigt einen Prozessor mit MMX!",
+                    "S4", MB_ICONWARNING);
+        return false;
+    }
+    if (!FUN_004e2b60_IsSupportedOS()) {
+        MessageBoxA(g_hMainWnd,
+                    "Settlers IV needs at least Windows NT4.0 or Windows 95!\n"
+                    "Siedler IV ben\xF6tigt zumindest Windows NT4.0 oder Windows 95!",
+                    "S4", MB_ICONWARNING);
+        return false;
+    }
+
+    g_hasWinsock2 = FUN_0057e5d0_HasWinsock2();
+    if (!g_hasWinsock2)
+        S4R_Trace("DebugInfo.cpp: Winsock2 not found !!!!");
+    FUN_004e30d0();
+    return true;
+}
+
+/* 0x583090 - remove the read-only attribute from dir\pattern matches */
+void CC_CDECL S4R_ClearReadOnly(const char *dir, const char *pattern)
+{
+    char             search[0x404] = {0};
+    char             path[0x404]   = {0};
+    WIN32_FIND_DATAA fd;
+
+    if (dir == NULL || pattern == NULL || *pattern == '\0')
+        return;
+
+    wsprintfA(search, "%s%s", dir, pattern);
+    memset(&fd, 0, sizeof fd);
+    HANDLE hFind = FindFirstFileA(search, &fd);
+    if (hFind == INVALID_HANDLE_VALUE)
+        return;
+    do {
+        wsprintfA(path, "%s%s", dir, fd.cFileName);
+        SetFileAttributesA(path, FILE_ATTRIBUTE_NORMAL);
+    } while (FindNextFileA(hFind, &fd));
+    FindClose(hFind);
+}
+
+/* 0x583060 - graphics files copied from a CD may be read-only */
+void CC_CDECL S4R_ClearReadOnlyGfxFiles(void)
+{
+    S4R_ClearReadOnly("Gfx\\", "1.*");
+    S4R_ClearReadOnly("Gfx\\", "35.*");
+}
+
+/* 0x583170 */
+void CC_CDECL S4R_CreateEventEngine(void)
+{
+    if (g_pEventEngine != NULL)
+        return;
+
+    if (GetEvnInterfaceVersion() != EVENTENGINE_INTERFACE_VERSION) {
+        MessageBoxA(g_hMainWnd, "Wrong version of event engine!", "Error:", MB_ICONWARNING);
+        S4R_Trace("Wrong version of evn engine!");
+        return;
+    }
+
+    /* new CS4EventEngine: IEventEngine base constructor, then the derived vtable */
+    void *engine = game_new(0x28);
+    if (engine) {
+        IEventEngine_ctor(engine);
+        *(void **)engine = VTBL_CS4EventEngine;
+    }
+    g_pEventEngine = engine;
+    IEventEngine_SetGuiEventProc(engine, GuiEngine2_EventProc);
+}
+
+/* 0x5825a0 - map the system language (2-letter abbreviation) to the game's language id */
+int CC_CDECL S4R_GetSystemLanguage(void)
+{
+    static const struct { const char *abbrev; int id; } table[26] = {
+        {"DE", 1},  {"GE", 1},  {"EN", 0},  {"CH", 7},  {"ZH", 7},  {"CZ", 13}, {"CE", 13},
+        {"CS", 13}, {"DA", 9},  {"FI", 14}, {"FR", 2},  {"HE", 12}, {"HU", 11}, {"IT", 4},
+        {"JP", 18}, {"JA", 18}, {"KO", 6},  {"NO", 10}, {"PO", 5},  {"PL", 5},  {"RU", 16},
+        {"SP", 3},  {"ES", 3},  {"SW", 8},  {"SV", 8},  {"TH", 17},
+    };
+    char abbrev[0x400];
+
+    GetLocaleInfoA(LOCALE_SYSTEM_DEFAULT, LOCALE_SABBREVLANGNAME, abbrev, 0x400);
+    abbrev[2] = '\0'; /* "DEU" -> "DE" */
+    for (int i = 0; i < 26; i++)
+        if (strcmp(table[i].abbrev, abbrev) == 0)
+            return table[i].id;
+    return 0;
+}
+
+/* 0x4ec100 */
+bool CC_CDECL S4R_RegisterLibraries(void)
+{
+    FUN_0059cf60_LoadLibrary(g_libraryManager, "game.lib", 0);
+    FUN_0059cf60_LoadLibrary(g_libraryManager, "gfx.lib", 0);
+    return true;
+}
+
+/* 0x4f5650 - new CTextManager(language) */
+void *CC_CDECL S4R_CreateTextManager(int language)
+{
+    void *mgr = game_new(8);
+    return mgr ? FUN_004f4ed0_CTextManager_ctor(mgr, language) : NULL;
+}
+
+/* 0x581c00 - register window class "S4"; its window procedure comes from the event engine */
+ATOM CC_CDECL S4R_RegisterWindowClass(HINSTANCE hInstance)
+{
+    if (g_pEventEngine == NULL)
+        return (ATOM)0xFFFF;
+
+    WNDCLASSEXA wc;
+    wc.cbSize        = sizeof wc;
+    wc.style         = CS_HREDRAW | CS_VREDRAW;
+    wc.lpfnWndProc   = IEventEngine_GetEventFunction(g_pEventEngine);
+    wc.cbClsExtra    = 0;
+    wc.cbWndExtra    = 0;
+    wc.hInstance     = hInstance;
+    wc.hIcon         = LoadIconA(hInstance, MAKEINTRESOURCEA(0x72));
+    wc.hCursor       = LoadCursorA(NULL, IDC_ARROW);
+    wc.hbrBackground = NULL;
+    wc.lpszMenuName  = NULL;
+    wc.lpszClassName = "S4";
+    wc.hIconSm       = NULL;
+    return RegisterClassExA(&wc);
+}
+
+/* 0x4ebd70 - register the static configuration tables, then the command line */
+bool CC_CDECL S4R_RegisterConfigTables(void)
+{
+    static const struct { uintptr_t table; int count; } tables[] = {
+        {0x005DCF20, 0x17B}, {0x005DDAF8, 0x123}, {0x005DC9D0, 0x060}, {0x005DCCD0, 0x012},
+        {0x005DF550, 0x02B}, {0x005DC720, 0x056}, {0x005DF6A8, 0x1B2}, {0x005E0438, 0x006},
+        {0x005F4E90, 0x00E}, {0x005E0610, 0x06D}, {0x005E8588, 0x042}, {0x005E8158, 0x086},
+        {0x005E0978, 0x77E}, {0x005E4568, 0x77F}, {0x005DCEB0, 0x011},
+    };
+
+    g_pConfig = FUN_005994e0_GetConfig();
+    for (size_t i = 0; i < sizeof tables / sizeof tables[0]; i++)
+        Config_RegisterTable(g_pConfig, (const void *)tables[i].table, tables[i].count);
+    FUN_004ebf70_RegisterMoreConfig();
+    Config_SetCommandLine(g_pConfig, "COMMANDLINE", g_argc, g_argv);
+    return true;
+}
+
+/* 0x4e8ff0 - reset some settings that cannot be used on this system (calls FUN_004bf870 after each) */
+void CC_CDECL S4R_ApplyConfigOverrides(void)
+{
+    if (g_sysInfo_osType == 10) {
+        if (g_cfg_7B8D28 != 1)
+            goto check_others;
+        g_cfg_7B8D28 = 0;
+        FUN_004bf870();
+    }
+    if (g_cfg_7B8D28 == 1)
+        return;
+
+check_others:
+    if (g_cfg_7B8B80 != 0) {
+        g_cfg_7B8B80 = 0;
+        FUN_004bf870();
+    }
+    if (g_cfg_7B8E68 == 1) {
+        g_cfg_7B8E68 = 0;
+        FUN_004bf870();
+    }
+    if (g_cfg_7B8DB8 == 1) {
+        g_cfg_7B8DB8 = 0;
+        FUN_004bf870();
+    }
+}

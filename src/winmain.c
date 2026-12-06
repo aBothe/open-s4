@@ -1,0 +1,405 @@
+/*
+ * winmain.c - WinMain of S4_Main.exe (original at 0x582800)
+ *
+ * The second half of the original WinMain is a C++ try block with six catch
+ * clauses (types from its MSVC FuncInfo at 0x61C2A0):
+ *     catch (std::bad_alloc&)            catch (CBBMemoryException&)
+ *     catch (CS4InvalidMapException&)    catch (CS4ErrorException& e)
+ *     catch (CBBException& e)            catch (char* msg)
+ * There is no catch(...), so non-C++ exceptions (access violations) still go to
+ * BB_Support's unhandled-exception filter.
+ * C has no try/catch, so the same behaviour is built from x86 SEH directly: an
+ * exception registration record whose handler recognises MSVC C++ exceptions
+ * (code 0xE06D7363), unwinds the nested C++ frames with RtlUnwind exactly like
+ * __CxxFrameHandler does, and resumes in the catch code with __builtin_longjmp.
+ */
+#include "s4.h"
+
+enum CatchClause {
+    CATCH_BAD_ALLOC,
+    CATCH_BB_MEMORY,
+    CATCH_INVALID_MAP,
+    CATCH_S4_ERROR,
+    CATCH_BB_EXCEPTION,
+    CATCH_C_STRING,
+    CATCH_COUNT
+};
+
+/* decorated type names, in catch-clause order */
+static const char *const kCatchTypes[CATCH_COUNT] = {
+    ".?AVbad_alloc@std@@",
+    ".?AVCBBMemoryException@@",
+    ".?AVCS4InvalidMapException@@",
+    ".?AVCS4ErrorException@@",
+    ".?AVCBBException@@",
+    ".PAD", /* char* (".PBD": const char*) */
+};
+
+typedef struct SehRegistration {
+    struct SehRegistration *next;
+    void                   *handler;
+} SehRegistration;
+
+static void            *g_catchJmpBuf[5];
+static int              g_caughtClause;
+static char             g_caughtText[0x400];
+static bool             g_caughtTextIsNull;
+
+static SehRegistration *SehHead(void)
+{
+    SehRegistration *head;
+    __asm__ volatile("movl %%fs:0, %0" : "=r"(head));
+    return head;
+}
+
+static void SetSehHead(SehRegistration *head)
+{
+    __asm__ volatile("movl %0, %%fs:0" : : "r"(head) : "memory");
+}
+
+/* What __CxxFrameHandler's catch-clause search does: first clause whose type is one of the thrown object's catchable types. */
+static int MatchCatchClause(const EXCEPTION_RECORD *rec, void **pCaught)
+{
+    if (rec->ExceptionCode != MSVC_CPP_EXCEPTION_CODE || rec->NumberParameters < 3 ||
+        rec->ExceptionInformation[0] != MSVC_EH_MAGIC_VC6)
+        return -1;
+    void                *object    = (void *)rec->ExceptionInformation[1];
+    const MsvcThrowInfo *throwInfo = (const MsvcThrowInfo *)rec->ExceptionInformation[2];
+    if (throwInfo == NULL || object == NULL) /* "throw;" rethrow - not handled here */
+        return -1;
+
+    const MsvcCatchableTypeArray *types = throwInfo->pCatchableTypeArray;
+    for (int clause = 0; clause < CATCH_COUNT; clause++) {
+        for (int t = 0; t < types->nCatchableTypes; t++) {
+            const MsvcCatchableType *ct   = types->arrayOfCatchableTypes[t];
+            const char              *name = ct->pType->name;
+            bool match = strcmp(name, kCatchTypes[clause]) == 0 ||
+                         (clause == CATCH_C_STRING && strcmp(name, ".PBD") == 0);
+            if (!match)
+                continue;
+            if (clause == CATCH_C_STRING)
+                *pCaught = *(void **)object; /* the thrown value is the pointer */
+            else
+                *pCaught = Msvc_AdjustThis(object, &ct->thisDisplacement);
+            return clause;
+        }
+    }
+    return -1;
+}
+
+/* RtlUnwind to `frame`, called the same way as the CRT's _global_unwind2 */
+static void UnwindNestedFrames(void *frame, EXCEPTION_RECORD *rec)
+{
+    __asm__ volatile(
+        "pushl %%ebx\n\t"
+        "pushl %%esi\n\t"
+        "pushl %%edi\n\t"
+        "pushl %%ebp\n\t"
+        "pushl $0\n\t"
+        "pushl %1\n\t"
+        "pushl $1f\n\t"
+        "pushl %0\n\t"
+        "call  _RtlUnwind@16\n"
+        "1:\n\t"
+        "popl  %%ebp\n\t"
+        "popl  %%edi\n\t"
+        "popl  %%esi\n\t"
+        "popl  %%ebx\n\t"
+        :
+        : "r"(frame), "r"(rec)
+        : "eax", "ecx", "edx", "memory");
+}
+
+EXCEPTION_DISPOSITION CC_CDECL S4R_WinMainCatchHandler(EXCEPTION_RECORD *rec, void *frame, CONTEXT *ctx, void *dispatcherContext)
+{
+    (void)ctx;
+    (void)dispatcherContext;
+    if (rec->ExceptionFlags & (EXCEPTION_UNWINDING | EXCEPTION_EXIT_UNWIND))
+        return ExceptionContinueSearch;
+
+    void *caught = NULL;
+    int   clause = MatchCatchClause(rec, &caught);
+    if (clause < 0)
+        return ExceptionContinueSearch;
+
+    /* Take what the catch body needs from the exception object while it still exists. */
+    memset(g_caughtText, 0, sizeof g_caughtText);
+    g_caughtTextIsNull = false;
+    if (clause == CATCH_S4_ERROR || clause == CATCH_BB_EXCEPTION) {
+        /* char buf[0x400] = "Unknown error!"; e.GetErrorMessage(buf, sizeof buf); */
+        strcpy(g_caughtText, "Unknown error!");
+        ((bool (CC_THISCALL *)(void *, char *, unsigned))VFUNC(caught, 1))(caught, g_caughtText, sizeof g_caughtText);
+        g_caughtText[sizeof g_caughtText - 1] = '\0';
+    } else if (clause == CATCH_C_STRING) {
+        if (caught)
+            lstrcpynA(g_caughtText, (const char *)caught, sizeof g_caughtText);
+        else
+            g_caughtTextIsNull = true;
+    }
+    g_caughtClause = clause;
+
+    UnwindNestedFrames(frame, rec); /* destructors of everything between throw and WinMain */
+    __builtin_longjmp(g_catchJmpBuf, 1);
+}
+__asm__(".safeseh _S4R_WinMainCatchHandler");
+
+/* bodies of the six catch clauses; all end in "cleanup; return 0" */
+static int RunCatchClause(int clause)
+{
+    static const char kOutOfMemory[] =
+        "Fatal error: Not enough memory!\n\nPlease check your virtual memory settings and disk space!";
+    char message[0x408];
+
+    switch (clause) {
+    case CATCH_BAD_ALLOC:
+        BBSupportTracePrint(3, "EXCEPTION: Out of memory (bad_alloc)!");
+        FUN_005824d0_ShowFatalError(kOutOfMemory);
+        break;
+    case CATCH_BB_MEMORY:
+        BBSupportTracePrint(3, "EXCEPTION: Out of memory!");
+        FUN_005824d0_ShowFatalError(kOutOfMemory);
+        break;
+    case CATCH_INVALID_MAP:
+        BBSupportTracePrint(3, "EXCEPTION: Invalid map or save game!");
+        FUN_005824d0_ShowFatalError("Fatal error: Invalid map or save game!");
+        break;
+    case CATCH_S4_ERROR:
+        BBSupportTracePrintF(3, "ERROR: %s", g_caughtText);
+        FUN_005824d0_ShowFatalError(g_caughtText);
+        break;
+    case CATCH_BB_EXCEPTION:
+        BBSupportTracePrintF(3, "EXCEPTION: %s", g_caughtText);
+        memset(message, 0, sizeof message);
+        wsprintfA(message, "Fatal error: %s", g_caughtText);
+        FUN_005824d0_ShowFatalError(message);
+        break;
+    case CATCH_C_STRING: {
+        const char *text = g_caughtTextIsNull ? "Unknown exception!" : g_caughtText;
+        BBSupportTracePrintF(3, "UNINTENTIONAL EXCEPTION: %s", text);
+        memset(message, 0, sizeof message);
+        wsprintfA(message, "Fatal error: %s", text);
+        FUN_005824d0_ShowFatalError(message);
+        break;
+    }
+    }
+    S4R_Cleanup();
+    return 0;
+}
+
+/* The part of WinMain inside the try block. */
+static int WinMainTryBody(HINSTANCE hInstance)
+{
+    S4R_CreateEventEngine();
+    if (g_pEventEngine == NULL)
+        return 0;
+
+    int language = S4R_GetSystemLanguage();
+    S4R_RegisterLibraries();
+    g_pTextManager = S4R_CreateTextManager(language);
+
+    if (!((bool (CC_THISCALL *)(void *, int))VFUNC(g_pStartupCheck, 1))(g_pStartupCheck, 1)) {
+        /* text 0x7B1 of the language table explains the failure */
+        const char *text = ((const char *(CC_THISCALL *)(void *, int))VFUNC(g_pTextManager, 1))(g_pTextManager, 0x7B1);
+        MessageBoxA(NULL, text, "S4", MB_OK);
+        S4R_Cleanup();
+        return 0;
+    }
+    if (g_pTextManager)
+        CppDeleteObject(g_pTextManager, 0);
+    g_pTextManager = NULL;
+
+    if (!S4R_RegisterWindowClass(hInstance)) {
+        S4R_Cleanup();
+        return 0;
+    }
+
+    g_displayValue0 = ((int (CC_THISCALL *)(void *))VFUNC(g_pDisplayInfo, 0))(g_pDisplayInfo);
+    g_displayValue1 = ((int (CC_THISCALL *)(void *))VFUNC(g_pDisplayInfo, 1))(g_pDisplayInfo);
+    g_displayValue2 = ((int (CC_THISCALL *)(void *))VFUNC(g_pDisplayInfo, 2))(g_pDisplayInfo);
+
+    S4R_RegisterConfigTables();
+    FUN_004e8490_ReadSettings();
+    S4R_ApplyConfigOverrides();
+
+    DWORD       style = g_cfgFullscreen ? WS_POPUP : WS_OVERLAPPEDWINDOW;
+    const char *title = g_cfgLanguage == 1 ? "Die Siedler IV" : "The Settlers IV";
+    HWND hWnd = CreateWindowExA(0, "S4", title, style, 0, 0, g_cfgWindowWidth, g_cfgWindowHeight,
+                                NULL, NULL, hInstance, NULL);
+    if (hWnd == NULL) {
+        S4R_Cleanup();
+        return 0;
+    }
+    g_hMainWnd = hWnd;
+    if (g_cfgFullscreen) {
+        ShowWindow(hWnd, SW_HIDE);
+        EnableWindow(NULL, FALSE);
+    } else {
+        ShowWindow(hWnd, SW_SHOWNORMAL);
+    }
+
+    if (!S4R_GameStateHandlerInit()) {
+        S4R_Trace("*** CGameStateHandler::Init() failed! ***");
+        S4R_Cleanup();
+        return 0;
+    }
+    *(HWND *)((char *)g_pEventEngine + 0x0C) = g_hMainWnd;
+    S4R_Log("initialization complete, entering main loop");
+
+    MSG msg; /* never filled: the loop pumps messages inside the event engine */
+    memset(&msg, 0, sizeof msg);
+    while (FUN_004eab90_GameLoopTick())
+        ;
+
+    if (g_cfgFullscreen)
+        EnableWindow(NULL, TRUE);
+    S4R_Shutdown();
+    S4R_FreeCommandLine();
+    DeleteFileA("Crashinfo.txt");
+    if (g_hInstanceMutex)
+        CloseHandle(g_hInstanceMutex);
+    S4R_Log("main loop left, normal exit");
+    return (int)msg.wParam;
+}
+
+/* try { WinMainTryBody } catch (...six clauses...) */
+static int __attribute__((noinline)) WinMainGuarded(HINSTANCE hInstance)
+{
+    volatile SehRegistration registration;
+
+    if (__builtin_setjmp(g_catchJmpBuf)) {
+        /* back from S4R_WinMainCatchHandler: nested frames are unwound, our record is on top */
+        SetSehHead(registration.next);
+        S4R_Log("caught C++ exception (clause %d): %s", g_caughtClause, g_caughtText);
+        return RunCatchClause(g_caughtClause);
+    }
+
+    registration.handler = (void *)S4R_WinMainCatchHandler;
+    registration.next    = SehHead();
+    SetSehHead((SehRegistration *)&registration);
+
+    int result = WinMainTryBody(hInstance);
+
+    SetSehHead(registration.next);
+    return result;
+}
+
+/* 0x582800 */
+int CC_STDCALL S4R_WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR cmdLine, int nShow)
+{
+    char  modulePath[MAX_PATH];
+    char  drive[0x504], dir[MAX_PATH], fname[MAX_PATH], ext[MAX_PATH];
+    char  startDir[0x400], nowDir[0x400];
+    HKEY  hKey;
+    DWORD valueType, valueSize;
+    (void)hPrev;
+    (void)cmdLine;
+    (void)nShow;
+
+    S4R_Log("rebuilt WinMain entered");
+
+    /* single instance */
+    g_hInstanceMutex = OpenMutexA(MUTEX_ALL_ACCESS, FALSE, "S4.EXE");
+    if (g_hInstanceMutex) {
+        MessageBoxA(NULL, "The Settlers IV is already running!\nDie Siedler IV l\xE4uft bereits!", "S4", MB_ICONWARNING);
+        return 0;
+    }
+    g_hInstanceMutex = CreateMutexA(NULL, TRUE, "S4.EXE");
+
+    crt_controlfp(0xA031F, 0x30F031F); /* 24-bit precision, round to nearest, all FP exceptions masked */
+    crt_srand(timeGetTime());
+
+    g_hInstance = hInstance;
+    GetModuleFileNameA(hInstance, modulePath, MAX_PATH);
+    S4R_GetFileVersion(modulePath, &g_fileVersionMS, &g_fileVersionLS);
+    g_versionMajor = g_fileVersionMS >> 16;
+    g_versionMinor = g_fileVersionMS & 0xFFFF;
+    g_versionBuild = g_fileVersionLS >> 16;
+    memset(startDir, 0, sizeof startDir);
+    memset(nowDir, 0, sizeof nowDir);
+
+    /* find the data directory (the one containing "Gfx") */
+    if (!S4R_IsDirectory("Gfx")) {
+        crt_splitpath(modulePath, drive, dir, fname, ext);
+        crt_sprintf(fname, "%s%s", drive, dir);
+        SetCurrentDirectoryA(fname);
+    }
+    GetCurrentDirectoryA(0x3FF, startDir);
+    S4R_FixupWorkingDirectory();
+    GetCurrentDirectoryA(0x3FF, nowDir);
+
+    if (!S4R_IsDirectory("Gfx") &&
+        RegOpenKeyExA(HKEY_LOCAL_MACHINE, "SOFTWARE\\BlueByte\\Settlers4\\", 0, KEY_READ, &hKey) == ERROR_SUCCESS) {
+        valueSize = 0x104;
+        if (RegQueryValueExA(hKey, "Path", NULL, &valueType, (BYTE *)drive, &valueSize) == ERROR_SUCCESS) {
+            SetCurrentDirectoryA(drive);
+            GetCurrentDirectoryA(0x3FF, startDir);
+            S4R_FixupWorkingDirectory();
+            GetCurrentDirectoryA(0x3FF, nowDir);
+        }
+        /* the original never closes hKey */
+    }
+
+    if (!S4R_IsDirectory("Gfx")) {
+        BBSupportSetErrorHandlingMode(1);
+        BBSupportOpenTraceFile(1, NULL);
+        BBSupportTracePrint(3, "FATAL ERROR: Can't find data directory!");
+        BBSupportTracePrint(3, "");
+        BBSupportTracePrintF(3, "Current directory at start: %s", startDir);
+        BBSupportTracePrintF(3, "Current directory now:      %s", nowDir);
+        MessageBoxA(NULL, "Can't find data directory!    \n", "The Settlers IV - Fatal error", MB_ICONERROR);
+        return 0;
+    }
+    if (!S4R_IsDirectory("Config"))
+        CreateDirectoryA("Config", NULL);
+    if (!S4R_IsDirectory("Save"))
+        CreateDirectoryA("Save", NULL);
+
+    FUN_00582300_ShowVersionTxt();
+
+    /* logging and crash handling */
+    BBSupportSetErrorHandlingMode(0);
+    BBSupportSmartOpenTraceFile(NULL, NULL);
+    int dbgHelpResult = BBSupportLoadDbgHelpDll(1);
+    BBSupportActivateUnhandledExceptionFilter();
+    BBSupportActivateNewHandler();
+    BBSupportActivateDbgReportHook();
+
+    S4R_FormatModuleBuildDate(g_buildDate, 16, hInstance);
+    crt_snprintf(g_versionString, 100, "%s V%u.%02u.%04u (%s build%s%s)", "The Settlers IV",
+                 g_versionMajor, g_versionMinor, g_versionBuild, "Production",
+                 g_buildDate[0] ? " " : "", g_buildDate);
+    BBSupportTracePrint(1, "");
+    BBSupportTracePrint(1, g_versionString);
+    BBSupportTracePrint(1, "");
+    BBSupportTraceDumpModules();
+    const char *buildKind = BBSupportIsDevelopmentMachine() ? "d" : "e";
+    BBSupportTracePrintF(1, "BB_Support version %s%s.", BBSupportDllVersionString(), buildKind);
+    BBSupportTracePrintF(1, "LoadDbgHelpDll() returned %i.", dbgHelpResult);
+    BBSupportTracePrintF(1, "UploadDir: %s", g_serialNumber);
+
+    char  computerName[16] = {'?'};
+    DWORD computerNameSize = sizeof computerName;
+    GetComputerNameA(computerName, &computerNameSize);
+    BBSupportTracePrintF(0, "Current directory is: \"\\\\%s\\%s\".", computerName, nowDir);
+
+    S4R_Log("version: %s, data directory: %s", g_versionString, nowDir);
+
+    /* (the original constructs a stack object with vtable 0x5D6FE0 here; it only matters during unwinding) */
+    S4R_ReadSerialNumber();
+    S4R_ParseCommandLine(false);
+    if (!S4R_CheckSystem(true)) {
+        S4R_Cleanup();
+        return 0;
+    }
+    if (g_sysInfo_hasMMX != 1) {
+        MessageBoxA(NULL,
+                    "The Settlers IV needs a CPU with MMX instruction set!\n"
+                    "Die Siedler IV ben\xF6tigt einen MMX-kompatiblen Hauptprozessor!",
+                    "S4", MB_ICONWARNING);
+        S4R_Cleanup();
+        return 0;
+    }
+    S4R_ClearReadOnlyGfxFiles();
+
+    return WinMainGuarded(hInstance);
+}
