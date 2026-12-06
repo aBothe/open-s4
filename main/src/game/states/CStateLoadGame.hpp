@@ -36,6 +36,7 @@ bool CC_CDECL     S4R_LoadTypeDialogProc(int event, int ctrl, int param);       
 void CC_CDECL     S4R_InitLoadTypeDialog();                                                     /* 0x53c650 */
 bool CC_CDECL     S4R_LoadGameDialogProc(int event, int ctrl, int param);                       /* 0x53c070, dialog 6 */
 void CC_CDECL     S4R_InitLoadGameDialog();                                                     /* 0x53c040 */
+void CC_CDECL     S4R_SelectSaveRow(int row);                                                   /* 0x55e480: in-game save dialog */
 void CC_CDECL     S4R_UpdateSaveListRows();                                                     /* 0x53bd70 */
 
 #endif

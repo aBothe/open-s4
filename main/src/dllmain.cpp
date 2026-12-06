@@ -201,6 +201,7 @@ static const Hook kHooks[] = {
     {0x004CB560, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_SaveEntry_dtor, "SaveEntry dtor"},
     {0x004CB600, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_ReadSaveHeader, "ReadSaveHeader"},
     {0x004E69F0, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_ReadSaveSettings, "ReadSettings (save header)"},
+    {0x0055E480, {0xA0, 0x0C, 0x66, 0x7B, 0x00}, (void *)S4R_SelectSaveRow, "in-game save dialog: row chosen"},
     {0x004D5C50, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_LoadSave, "LoadSave"},
     /* leaving a running game: Extras -> Quit -> Yes (ingame.cpp) */
     {0x0056F1D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_ExtrasDialogProc, "ExtrasDialogProc"},

@@ -800,6 +800,33 @@ bool CC_CDECL S4R_LoadGameDialogProc(int event, int ctrl, int param)
 }
 
 /* ------------------------------------------------------------------------ */
+/* the in-game save dialog: the row chosen in the save list                  */
+/* ------------------------------------------------------------------------ */
+#define g_saveDialogScroll GAME_VAR(int, 0x00A18258) /* added to the row clicked; the writer is not identified yet */
+/* IGuiEngine methods of GuiEngine2.dll: __stdcall, this first */
+#define GUI_SetText        ((bool (CC_STDCALL *)(IGuiEngine *, int, int, const char *))IAT_PTR(0x005C127C))
+#define GUI_EnableControl  ((bool (CC_STDCALL *)(IGuiEngine *, int, int, bool))IAT_PTR(0x005C1298))
+
+/* 0x55e480: the row of the save list at `row` (plus the scroll) was chosen in the in-game save dialog: its name
+   goes to the label (control 0x392 of dialog 0x21), becomes the chosen name g_saveName, and the OK control (0x390)
+   is enabled. Nothing happens in a network game or for a row beyond the list. */
+void CC_CDECL S4R_SelectSaveRow(int row)
+{
+    if (g_saveIsNetGame)
+        return;
+    int i = g_saveDialogScroll + row;
+    if (i >= g_saveCount)
+        return;
+    const char *text = g_saveList[i]->name.ptr;
+    if (!text)
+        text = MsvcString_Nullstr;
+    GUI_SetText(g_pGuiEngine, 0x21, 0x392, text);
+    /* the original's inline std::string assign: the same value (the buffer may differ) */
+    g_saveName.Assign(text);
+    GUI_EnableControl(g_pGuiEngine, 0x21, 0x390, true);
+}
+
+/* ------------------------------------------------------------------------ */
 /* hook entry points                                                         */
 /* ------------------------------------------------------------------------ */
 S4R_STATE_THUNKS(CStateLoadType)
