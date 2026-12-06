@@ -402,6 +402,13 @@ bool  CC_CDECL    S4R_WriteSave(const MsvcString *name); /* 0x4e5d10 */
 bool  CC_CDECL    S4R_GameRun_Run();                                                          /* 0x4e5030: one game tick */
 void  CC_CDECL    S4R_UpdateCamera();                     /* 0x4e4bd0 */
 bool  CC_CDECL    S4R_CheckPlayTimeReminder();            /* 0x4caf90 */
+int  CC_THISCALL S4R_EcoSectors_Value(char *self, int p);
+void  CC_THISCALL S4R_SectorIter_Reset(char *self);
+int   CC_THISCALL S4R_SectorIter_Next(char *self);
+void  CC_THISCALL S4R_Sector_Push(char *self, int n, unsigned id);
+int   CC_THISCALL S4R_Sector_FirstId(char *self, int n);
+void  CC_THISCALL S4R_Sector_Remove(char *self, unsigned id);
+unsigned CC_THISCALL S4R_Object_CellIndex(char *self);
 void  CC_THISCALL S4R_EcoSectors_Step(char *self);        /* 0x4a1190 */
 void  CC_THISCALL S4R_EcoSectors_Update(char *self);      /* 0x49fee0 */
 void  CC_CDECL    S4R_UpdatePlayerColors();               /* 0x4f0bc0 */
