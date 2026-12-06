@@ -1,18 +1,22 @@
 /*
  * msvc6.h - ABI glue for interoperating with code compiled by Visual C++ 6.0
  *
- * S4_Main.exe (2003, VC6 SP5) is C++. The rebuilt functions are plain C, so
- * everything C++-specific the original code relied on is expressed here:
- *   - the calling conventions (__thiscall member functions, __stdcall members)
- *   - std::basic_string<char> from MSVCP60.DLL (driven through the game's IAT)
- *   - the data structures behind MSVC C++ exceptions (throw info, type descriptors)
+ * S4_Main.exe (2003, VC6 SP5) is C++. The rebuild is C++ as well, compiled by
+ * clang for the MSVC ABI (i686-pc-windows-msvc), so classes, virtual function
+ * tables, __thiscall member functions and name decoration follow the same rules
+ * as the original. What still needs glue is listed here:
+ *   - calling conventions of functions at fixed addresses or in the game's IAT
+ *   - std::basic_string<char> / <unsigned short> from MSVCP60.DLL, driven through
+ *     the game's IAT so the very same library code runs on the very same objects
+ *   - the data structures behind MSVC C++ exceptions (throw info, type descriptors);
+ *     the rebuild is compiled without C++ exceptions, see winmain.cpp and config.cpp
+ * No C++ standard library is used (its std::string is not VC6's).
  */
 #ifndef S4R_MSVC6_H
 #define S4R_MSVC6_H
 
 #include <windows.h>
 #include <stdarg.h>
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -28,58 +32,96 @@
 /* Plain global variable of the game at a fixed address (S4_Main has no relocations). */
 #define GAME_VAR(type, addr) (*(type *)(uintptr_t)(addr))
 
-/* i-th virtual function of a C++ object (MSVC: vtable pointer at offset 0). */
+/* i-th virtual function of an object of the original code (MSVC: vtable pointer at offset 0). */
 #define VFUNC(obj, i) ((*(void ***)(obj))[i])
+
+/* placement new (no <new> without the standard library) */
+inline void *operator new(size_t, void *where) noexcept { return where; }
+inline void  operator delete(void *, void *) noexcept {}
 
 /* ---------------------------------------------------------------------------
  * std::basic_string<char> as laid out by MSVCP60.DLL (16 bytes)
+ *
+ * Kept trivially copyable on purpose: the original passes strings by value
+ * (the callee destroys them), and a trivial struct is passed exactly like VC6
+ * passes the object. Construction and destruction are explicit (Init / Free).
  * ------------------------------------------------------------------------- */
-typedef struct MsvcString {
+struct MsvcString {
     char     allocator; /* empty allocator object, padded */
     char    *ptr;
     unsigned len;
     unsigned res;
-} MsvcString;
+
+    void        Init(const char *text); /* std::string s(text);  (VC6 inlines _Tidy(false) + assign) */
+    void        InitEmpty();            /* std::string s;        (_Tidy(false)) */
+    void        Free();                 /* ~std::string()        (_Tidy(true)) */
+    void        Assign(const char *text, unsigned n);
+    void        Assign(const char *text);
+    void        Assign(const MsvcString &other); /* assign(other, 0, npos) */
+    const char *CStr() const;                    /* c_str(): "" when there is no buffer */
+};
 
 /* MSVCP60 imports used by S4_Main, called through S4_Main's IAT so the very same DLL code runs. */
 #define MSVCP60_Tidy    ((void (CC_THISCALL *)(MsvcString *, bool))IAT_PTR(0x005C153C))
 #define MSVCP60_Assign  ((MsvcString * (CC_THISCALL *)(MsvcString *, const char *, unsigned))IAT_PTR(0x005C156C))
 #define MSVCP60_EqCStr  ((bool (CC_CDECL *)(const MsvcString *, const char *))IAT_PTR(0x005C1430))
 #define MSVCP60_EqStr   ((bool (CC_CDECL *)(const MsvcString *, const MsvcString *))IAT_PTR(0x005C14C4))
-
 #define MSVCP60_AssignStr ((MsvcString * (CC_THISCALL *)(MsvcString *, const MsvcString *, unsigned, unsigned))IAT_PTR(0x005C1594))
 #define MSVCP60_CompareCStr ((int (CC_THISCALL *)(const MsvcString *, unsigned, unsigned, const char *, unsigned))IAT_PTR(0x005C142C))
+#define MSVCP60_CopyCtor ((MsvcString * (CC_THISCALL *)(MsvcString *, const MsvcString *))IAT_PTR(0x005C13B0))
+#define MSVCP60_CtorAlloc ((MsvcString * (CC_THISCALL *)(MsvcString *, const void *))IAT_PTR(0x005C1568))
 #define MSVCP60_npos    (*(const unsigned *)IAT_PTR(0x005C1558))
 #define MSVCP60_Lockit_ctor ((void *(CC_THISCALL *)(void *))IAT_PTR(0x005C1538))  /* std::_Lockit */
 #define MSVCP60_Lockit_dtor ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C1534))
+#define MsvcString_Nullstr ((const char *)IAT_PTR(0x005C1478)) /* "" used when a std::string has no buffer */
+
+inline void MsvcString::InitEmpty()
+{
+    allocator = 0;
+    MSVCP60_Tidy(this, false);
+}
+
+inline void MsvcString::Init(const char *text)
+{
+    InitEmpty();
+    Assign(text);
+}
+
+inline void MsvcString::Free() { MSVCP60_Tidy(this, true); }
+inline void MsvcString::Assign(const char *text, unsigned n) { MSVCP60_Assign(this, text, n); }
+inline void MsvcString::Assign(const char *text) { MSVCP60_Assign(this, text, (unsigned)strlen(text)); }
+inline void MsvcString::Assign(const MsvcString &other) { MSVCP60_AssignStr(this, &other, 0, MSVCP60_npos); }
+inline const char *MsvcString::CStr() const { return ptr ? ptr : MsvcString_Nullstr; }
 
 /* std::basic_string<unsigned short> (VC6's std::wstring), same layout; the reference count is the byte before the buffer */
-typedef struct MsvcWString {
+struct MsvcWString {
     char     allocator;
     wchar_t *ptr;
     unsigned len;
     unsigned res;
-} MsvcWString;
+
+    void           InitEmpty();
+    void           Free();
+    void           Assign(const wchar_t *text, unsigned n);
+    void           Assign(const MsvcWString &other);
+    const wchar_t *CStr() const;
+};
 #define MSVCP60_WTidy      ((void (CC_THISCALL *)(MsvcWString *, bool))IAT_PTR(0x005C14DC))
 #define MSVCP60_WAssign    ((MsvcWString * (CC_THISCALL *)(MsvcWString *, const wchar_t *, unsigned))IAT_PTR(0x005C14A0))
 #define MSVCP60_WAssignStr ((MsvcWString * (CC_THISCALL *)(MsvcWString *, const MsvcWString *, unsigned, unsigned))IAT_PTR(0x005C150C))
+#define MSVCP60_WErase     ((MsvcWString * (CC_THISCALL *)(MsvcWString *, unsigned, unsigned))IAT_PTR(0x005C14C8))
 #define MSVCP60_Wnpos      (*(const unsigned *)IAT_PTR(0x005C1508))
+#define MsvcWString_Nullstr ((const wchar_t *)IAT_PTR(0x005C14D8))
 
-/* std::string s(text);  - what VC6 inlines as _Tidy(false) + _Grow + memcpy + _Eos */
-static inline void MsvcString_Construct(MsvcString *s, const char *text)
+inline void MsvcWString::InitEmpty()
 {
-    s->allocator = 0;
-    MSVCP60_Tidy(s, false);
-    unsigned n = 0;
-    while (text[n]) n++;
-    MSVCP60_Assign(s, text, n);
+    allocator = 0;
+    MSVCP60_WTidy(this, false);
 }
-
-/* ~std::string() */
-static inline void MsvcString_Destroy(MsvcString *s)
-{
-    MSVCP60_Tidy(s, true);
-}
+inline void MsvcWString::Free() { MSVCP60_WTidy(this, true); }
+inline void MsvcWString::Assign(const wchar_t *text, unsigned n) { MSVCP60_WAssign(this, text, n); }
+inline void MsvcWString::Assign(const MsvcWString &other) { MSVCP60_WAssignStr(this, &other, 0, MSVCP60_Wnpos); }
+inline const wchar_t *MsvcWString::CStr() const { return ptr ? ptr : MsvcWString_Nullstr; }
 
 /* ---------------------------------------------------------------------------
  * MSVC C++ exception data (x86, absolute pointers)
@@ -87,40 +129,40 @@ static inline void MsvcString_Destroy(MsvcString *s)
 #define MSVC_CPP_EXCEPTION_CODE 0xE06D7363u /* 'msc' | 0xE0000000 */
 #define MSVC_EH_MAGIC_VC6       0x19930520u
 
-typedef struct MsvcTypeDescriptor {
+struct MsvcTypeDescriptor {
     const void *vftable;
     void       *spare;
     char        name[1]; /* decorated name, e.g. ".?AVbad_alloc@std@@" */
-} MsvcTypeDescriptor;
+};
 
-typedef struct MsvcPMD {
+struct MsvcPMD {
     int mdisp; /* member displacement */
     int pdisp; /* vbtable displacement, -1 if no virtual base */
     int vdisp; /* displacement inside vbtable */
-} MsvcPMD;
+};
 
-typedef struct MsvcCatchableType {
+struct MsvcCatchableType {
     unsigned                  properties;
     const MsvcTypeDescriptor *pType;
     MsvcPMD                   thisDisplacement;
     int                       sizeOrOffset;
     void                     *copyFunction;
-} MsvcCatchableType;
+};
 
-typedef struct MsvcCatchableTypeArray {
+struct MsvcCatchableTypeArray {
     int                      nCatchableTypes;
     const MsvcCatchableType *arrayOfCatchableTypes[1];
-} MsvcCatchableTypeArray;
+};
 
-typedef struct MsvcThrowInfo {
+struct MsvcThrowInfo {
     unsigned                      attributes;
     void                         *pmfnUnwind;
     void                         *pForwardCompat;
     const MsvcCatchableTypeArray *pCatchableTypeArray;
-} MsvcThrowInfo;
+};
 
 /* Pointer to the (sub)object of the thrown object that a catch clause sees. */
-static inline void *Msvc_AdjustThis(void *obj, const MsvcPMD *pmd)
+inline void *Msvc_AdjustThis(void *obj, const MsvcPMD *pmd)
 {
     char *p = (char *)obj;
     if (pmd->pdisp >= 0) {
@@ -129,5 +171,63 @@ static inline void *Msvc_AdjustThis(void *obj, const MsvcPMD *pmd)
     }
     return p + pmd->mdisp;
 }
+
+/* ---------------------------------------------------------------------------
+ * catch (...) without C++ exceptions: an x86 SEH registration record whose
+ * handler (S4R_CatchAllHandler, config.cpp) unwinds the nested frames with
+ * RtlUnwind and resumes after __builtin_setjmp. VC6's catch(...) catches
+ * structured exceptions too, and so does this.
+ *
+ *   CatchAllFrame frame;
+ *   if (CATCH_ALL_TRY(frame)) { ...code...; CatchAll_End(frame); }
+ *   else { ...catch body... }
+ * ------------------------------------------------------------------------- */
+struct CatchAllFrame {
+    CatchAllFrame *next;
+    void          *handler;
+    void          *jmpBuf[5];
+};
+
+extern "C" EXCEPTION_DISPOSITION CC_CDECL S4R_CatchAllHandler(EXCEPTION_RECORD *rec, void *frame, CONTEXT *ctx,
+                                                              void *dispatcher);
+
+inline void *Seh_Head()
+{
+    void *head;
+    __asm__ volatile("movl %%fs:0, %0" : "=r"(head));
+    return head;
+}
+
+inline void Seh_SetHead(void *head) { __asm__ volatile("movl %0, %%fs:0" : : "r"(head) : "memory"); }
+
+/* RtlUnwind to `frame` (runs the handlers of all nested frames), called the way the CRT's
+ * _global_unwind2 does: RtlUnwind may clobber every register, so save the callee-saved ones. */
+inline void Seh_UnwindTo(void *frame, EXCEPTION_RECORD *rec)
+{
+    __asm__ volatile("pushl %%ebx\n\t"
+                     "pushl %%esi\n\t"
+                     "pushl %%edi\n\t"
+                     "pushl %%ebp\n\t"
+                     "pushl $0\n\t"
+                     "pushl %1\n\t"
+                     "pushl $1f\n\t"
+                     "pushl %0\n\t"
+                     "call  _RtlUnwind@16\n"
+                     "1:\n\t"
+                     "popl  %%ebp\n\t"
+                     "popl  %%edi\n\t"
+                     "popl  %%esi\n\t"
+                     "popl  %%ebx\n\t"
+                     :
+                     : "r"(frame), "r"(rec)
+                     : "eax", "ecx", "edx", "memory");
+}
+
+/* true on the first pass (frame registered), false when an exception was caught (frame removed) */
+#define CATCH_ALL_TRY(frame)                                                      \
+    (__builtin_setjmp((void **)(frame).jmpBuf) ? (Seh_SetHead((frame).next), false) \
+                                               : ((frame).handler = (void *)S4R_CatchAllHandler, \
+                                                  (frame).next = (CatchAllFrame *)Seh_Head(), Seh_SetHead((void *)&(frame)), true))
+inline void CatchAll_End(volatile CatchAllFrame &frame) { Seh_SetHead(frame.next); }
 
 #endif

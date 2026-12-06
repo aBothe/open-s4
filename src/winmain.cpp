@@ -1,5 +1,5 @@
 /*
- * winmain.c - WinMain of S4_Main.exe (original at 0x582800)
+ * winmain.cpp - WinMain of S4_Main.exe (original at 0x582800)
  *
  * The second half of the original WinMain is a C++ try block with six catch
  * clauses (types from its MSVC FuncInfo at 0x61C2A0):
@@ -8,7 +8,8 @@
  *     catch (CBBException& e)            catch (char* msg)
  * There is no catch(...), so non-C++ exceptions (access violations) still go to
  * BB_Support's unhandled-exception filter.
- * C has no try/catch, so the same behaviour is built from x86 SEH directly: an
+ * The rebuild is compiled without C++ exceptions (clang cannot produce VC6 EH
+ * data), so the same behaviour is built from x86 SEH directly: an
  * exception registration record whose handler recognises MSVC C++ exceptions
  * (code 0xE06D7363), unwinds the nested C++ frames with RtlUnwind exactly like
  * __CxxFrameHandler does, and resumes in the catch code with __builtin_longjmp.
@@ -35,27 +36,15 @@ static const char *const kCatchTypes[CATCH_COUNT] = {
     ".PAD", /* char* (".PBD": const char*) */
 };
 
-typedef struct SehRegistration {
-    struct SehRegistration *next;
-    void                   *handler;
-} SehRegistration;
+struct SehRegistration {
+    SehRegistration *next;
+    void            *handler;
+};
 
 static void            *g_catchJmpBuf[5];
 static int              g_caughtClause;
 static char             g_caughtText[0x400];
 static bool             g_caughtTextIsNull;
-
-static SehRegistration *SehHead(void)
-{
-    SehRegistration *head;
-    __asm__ volatile("movl %%fs:0, %0" : "=r"(head));
-    return head;
-}
-
-static void SetSehHead(SehRegistration *head)
-{
-    __asm__ volatile("movl %0, %%fs:0" : : "r"(head) : "memory");
-}
 
 /* What __CxxFrameHandler's catch-clause search does: first clause whose type is one of the thrown object's catchable types. */
 static int MatchCatchClause(const EXCEPTION_RECORD *rec, void **pCaught)
@@ -87,30 +76,7 @@ static int MatchCatchClause(const EXCEPTION_RECORD *rec, void **pCaught)
     return -1;
 }
 
-/* RtlUnwind to `frame`, called the same way as the CRT's _global_unwind2 */
-static void UnwindNestedFrames(void *frame, EXCEPTION_RECORD *rec)
-{
-    __asm__ volatile(
-        "pushl %%ebx\n\t"
-        "pushl %%esi\n\t"
-        "pushl %%edi\n\t"
-        "pushl %%ebp\n\t"
-        "pushl $0\n\t"
-        "pushl %1\n\t"
-        "pushl $1f\n\t"
-        "pushl %0\n\t"
-        "call  _RtlUnwind@16\n"
-        "1:\n\t"
-        "popl  %%ebp\n\t"
-        "popl  %%edi\n\t"
-        "popl  %%esi\n\t"
-        "popl  %%ebx\n\t"
-        :
-        : "r"(frame), "r"(rec)
-        : "eax", "ecx", "edx", "memory");
-}
-
-EXCEPTION_DISPOSITION CC_CDECL S4R_WinMainCatchHandler(EXCEPTION_RECORD *rec, void *frame, CONTEXT *ctx, void *dispatcherContext)
+extern "C" EXCEPTION_DISPOSITION CC_CDECL S4R_WinMainCatchHandler(EXCEPTION_RECORD *rec, void *frame, CONTEXT *ctx, void *dispatcherContext)
 {
     (void)ctx;
     (void)dispatcherContext;
@@ -138,7 +104,7 @@ EXCEPTION_DISPOSITION CC_CDECL S4R_WinMainCatchHandler(EXCEPTION_RECORD *rec, vo
     }
     g_caughtClause = clause;
 
-    UnwindNestedFrames(frame, rec); /* destructors of everything between throw and WinMain */
+    Seh_UnwindTo(frame, rec); /* destructors of everything between throw and WinMain */
     __builtin_longjmp(g_catchJmpBuf, 1);
 }
 __asm__(".safeseh _S4R_WinMainCatchHandler");
@@ -182,7 +148,7 @@ static int RunCatchClause(int clause)
         break;
     }
     }
-    S4R_Cleanup();
+    CGameStateHandler::Cleanup();
     return 0;
 }
 
@@ -197,11 +163,11 @@ static int WinMainTryBody(HINSTANCE hInstance)
     S4R_RegisterLibraries();
     g_pTextManager = S4R_CreateTextManager(language);
 
-    if (!((bool (CC_THISCALL *)(void *, int))VFUNC(g_pStartupCheck, 1))(g_pStartupCheck, 1)) {
+    if (!g_pFileSystem->StartupCheck(1)) {
         /* text 0x7B1 of the language table explains the failure */
         const char *text = ((const char *(CC_THISCALL *)(void *, int))VFUNC(g_pTextManager, 1))(g_pTextManager, 0x7B1);
         MessageBoxA(NULL, text, "S4", MB_OK);
-        S4R_Cleanup();
+        CGameStateHandler::Cleanup();
         return 0;
     }
     if (g_pTextManager)
@@ -209,7 +175,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
     g_pTextManager = NULL;
 
     if (!S4R_RegisterWindowClass(hInstance)) {
-        S4R_Cleanup();
+        CGameStateHandler::Cleanup();
         return 0;
     }
 
@@ -226,7 +192,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
     HWND hWnd = CreateWindowExA(0, "S4", title, style, 0, 0, g_cfgWindowWidth, g_cfgWindowHeight,
                                 NULL, NULL, hInstance, NULL);
     if (hWnd == NULL) {
-        S4R_Cleanup();
+        CGameStateHandler::Cleanup();
         return 0;
     }
     g_hMainWnd = hWnd;
@@ -237,9 +203,9 @@ static int WinMainTryBody(HINSTANCE hInstance)
         ShowWindow(hWnd, SW_SHOWNORMAL);
     }
 
-    if (!S4R_GameStateHandlerInit()) {
+    if (!CGameStateHandler::Init()) {
         S4R_Trace("*** CGameStateHandler::Init() failed! ***");
-        S4R_Cleanup();
+        CGameStateHandler::Cleanup();
         return 0;
     }
     *(HWND *)((char *)g_pEventEngine + 0x0C) = g_hMainWnd;
@@ -247,12 +213,12 @@ static int WinMainTryBody(HINSTANCE hInstance)
 
     MSG msg; /* never filled: the loop pumps messages inside the event engine */
     memset(&msg, 0, sizeof msg);
-    while (S4R_GameLoopTick())
+    while (CGameStateHandler::Tick())
         ;
 
     if (g_cfgFullscreen)
         EnableWindow(NULL, TRUE);
-    S4R_Shutdown();
+    CGameStateHandler::Shutdown();
     S4R_FreeCommandLine();
     DeleteFileA("Crashinfo.txt");
     if (g_hInstanceMutex)
@@ -268,18 +234,18 @@ static int __attribute__((noinline)) WinMainGuarded(HINSTANCE hInstance)
 
     if (__builtin_setjmp(g_catchJmpBuf)) {
         /* back from S4R_WinMainCatchHandler: nested frames are unwound, our record is on top */
-        SetSehHead(registration.next);
+        Seh_SetHead(registration.next);
         S4R_Log("caught C++ exception (clause %d): %s", g_caughtClause, g_caughtText);
         return RunCatchClause(g_caughtClause);
     }
 
     registration.handler = (void *)S4R_WinMainCatchHandler;
-    registration.next    = SehHead();
-    SetSehHead((SehRegistration *)&registration);
+    registration.next    = (SehRegistration *)Seh_Head();
+    Seh_SetHead((SehRegistration *)&registration);
 
     int result = WinMainTryBody(hInstance);
 
-    SetSehHead(registration.next);
+    Seh_SetHead(registration.next);
     return result;
 }
 
@@ -388,7 +354,7 @@ int CC_STDCALL S4R_WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR cmdLine, 
     S4R_ReadSerialNumber();
     S4R_ParseCommandLine(false);
     if (!S4R_CheckSystem(true)) {
-        S4R_Cleanup();
+        CGameStateHandler::Cleanup();
         return 0;
     }
     if (g_sysInfo_hasMMX != 1) {
@@ -396,7 +362,7 @@ int CC_STDCALL S4R_WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR cmdLine, 
                     "The Settlers IV needs a CPU with MMX instruction set!\n"
                     "Die Siedler IV ben\xF6tigt einen MMX-kompatiblen Hauptprozessor!",
                     "S4", MB_ICONWARNING);
-        S4R_Cleanup();
+        CGameStateHandler::Cleanup();
         return 0;
     }
     S4R_ClearReadOnlyGfxFiles();

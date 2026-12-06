@@ -1,5 +1,5 @@
 /*
- * config.c - configuration: Config\*.cfg, the configuration variables and the game settings
+ * config.cpp - configuration: Config\*.cfg, the configuration variables and the game settings
  *
  * The game keeps its settings in a configuration manager (a singleton from
  * BaseLib holding a std::map of sections and keys). Values reach the game in
@@ -26,12 +26,14 @@
 /* 0x5994E0 - the configuration manager singleton                            */
 /* ------------------------------------------------------------------------ */
 
-void *CC_CDECL S4R_GetConfig(void)
+CConfigManager *CC_CDECL S4R_GetConfig()
 {
     if (g_pConfigManager)
         return g_pConfigManager;
 
-    char *mgr = game_new(0x20);
+    /* The manager is a BaseLib class without RTTI; its members are original code, so the object is
+     * built byte for byte as the inlined constructor does and keeps the original vtables. */
+    char *mgr = (char *)game_new(0x20);
     if (mgr) {
         *(const void **)mgr = VTBL_ConfigManagerBase;
         mgr[4]   = 0; /* empty comparator / allocator objects */
@@ -39,7 +41,7 @@ void *CC_CDECL S4R_GetConfig(void)
         mgr[0xC] = 0;
 
         /* std::map<...> m; - VC6 trees share one nil node per type, reference counted under a lock */
-        char *node     = game_new(0x24);
+        char *node     = (char *)game_new(0x24);
         char *unneeded = node;
         *(void **)(node + 4) = NULL;
         *(int *)(node + 0x20) = 1; /* black */
@@ -56,7 +58,7 @@ void *CC_CDECL S4R_GetConfig(void)
         if (unneeded)
             game_delete(unneeded);
 
-        char *head = game_new(0x24); /* header node: left/right point to itself, parent = nil */
+        char *head = (char *)game_new(0x24); /* header node: left/right point to itself, parent = nil */
         *(void **)(head + 4)    = g_configMapNil;
         *(int *)(head + 0x20)   = 0;
         *(char **)(mgr + 8)     = head;
@@ -65,76 +67,83 @@ void *CC_CDECL S4R_GetConfig(void)
         *(char **)(head + 8)    = head;
         mgr[0x14]               = 0;
 
-        void **list = game_new(0xC); /* std::list<...> */
+        void **list = (void **)game_new(0xC); /* std::list<...> */
         list[0] = list;
         list[1] = list;
         *(void ***)(mgr + 0x18) = list;
         *(int *)(mgr + 0x1C)    = 0;
         *(const void **)mgr     = VTBL_ConfigManager;
     }
-    g_pConfigManager = mgr;
-    return mgr;
+    g_pConfigManager = (CConfigManager *)mgr;
+    return g_pConfigManager;
 }
 
 /* ------------------------------------------------------------------------ */
-/* CConfigVar<int>                                                           */
+/* CConfigVar / CStaticConfigVarInt                                          */
 /* ------------------------------------------------------------------------ */
 
-/* 0x599320 - base class constructor: registers the variable with the manager */
-ConfigVar *CC_THISCALL S4R_ConfigVarBase_ctor(ConfigVar *self, const char *section, const char *key, int a, int b)
+/* 0x599320 */
+CConfigVar::CConfigVar(const char *section, const char *key, int a, int b)
 {
-    self->flag5 = (uint8_t)a;
-    self->valid = 1;
-    self->flag6 = (uint8_t)b;
-    self->flag7 = 0;
-    self->vptr  = VTBL_ConfigVarBase;
-    void *cfg   = S4R_GetConfig();
-    Config_Register(cfg, section, key, self);
-    return self;
+    m_flag5 = (uint8_t)a;
+    m_valid = 1;
+    m_flag6 = (uint8_t)b;
+    m_flag7 = 0;
+    m_vptr  = VTBL_ConfigVarBase;
+    S4R_GetConfig()->Register(section, key, this);
 }
 
 /* 0x4498C0 */
-ConfigVar *CC_THISCALL S4R_ConfigVar_ctor(ConfigVar *self, const char *section, const char *key, int def)
+CStaticConfigVarInt::CStaticConfigVarInt(const char *section, const char *key, int def)
+    : CConfigVar(section, key, 1, 1)
 {
-    S4R_ConfigVarBase_ctor(self, section, key, 1, 1);
-    self->vptr  = VTBL_ConfigVarInt;
-    self->value = def;
-    return self;
+    m_vptr  = VTBL_StaticConfigVarInt;
+    m_value = def;
 }
 
-/* 0x449910 */
-void CC_THISCALL S4R_ConfigVar_dtor(ConfigVar *self)
+/* 0x449910 - the vtable of CConfigVar is set back (by the inlined base destructor) */
+CStaticConfigVarInt::~CStaticConfigVarInt() { m_vptr = VTBL_ConfigVar; }
+
+/* Entry points for the hooks: original code calls the constructors and destructors directly
+ * (CConfigVar's constructor also from other derived classes such as CAIConfigInt). */
+CConfigVar *CC_THISCALL S4R_ConfigVarBase_ctor(CConfigVar *self, const char *section, const char *key, int a, int b)
 {
-    self->vptr = VTBL_ConfigVarDestroyed;
+    return new (self) CConfigVar(section, key, a, b);
 }
 
-/* 0x4498F0 */
-ConfigVar *CC_THISCALL S4R_ConfigVar_DeletingDtor(ConfigVar *self, int flags)
+CStaticConfigVarInt *CC_THISCALL S4R_ConfigVar_ctor(CStaticConfigVarInt *self, const char *section, const char *key, int def)
 {
-    S4R_ConfigVar_dtor(self);
+    return new (self) CStaticConfigVarInt(section, key, def);
+}
+
+void CC_THISCALL S4R_ConfigVar_dtor(CStaticConfigVarInt *self) { self->~CStaticConfigVarInt(); }
+
+/* 0x4498F0 - scalar deleting destructor (slot 0 of the original vtable 0x5C6E78) */
+CStaticConfigVarInt *CC_THISCALL S4R_ConfigVar_DeletingDtor(CStaticConfigVarInt *self, int flags)
+{
+    self->~CStaticConfigVarInt();
     if (flags & 1)
-        game_delete(self);
+        operator delete(self);
     return self;
 }
 
 /* The static initializers. Per variable the original has four little functions:
  *   thunk:  call init; jmp register          (called by the CRT before WinMain)
- *   init:   var.CConfigVar(section, key, default)
+ *   init:   var.CStaticConfigVarInt(section, key, default)
  *   register: atexit(destroy)
- *   destroy:  if (!(guard & bit)) { guard |= bit; var.~CConfigVar(); }
+ *   destroy:  if (!(guard & bit)) { guard |= bit; var.~CStaticConfigVarInt(); }
  * Here one function replaces thunk, init and register, and a second one the destructor stub. */
-typedef struct ConfigVarDef {
-    ConfigVar  *var;
+struct ConfigVarDef {
+    uintptr_t   var; /* CStaticConfigVarInt in the game's data */
     const char *section;
     const char *key;
     int         def;
-    uint8_t    *guard;
+    uintptr_t   guard; /* uint8_t */
     uint8_t     bit;
-} ConfigVarDef;
+};
 
 static const ConfigVarDef kConfigVars[] = {
-#define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) \
-    {(ConfigVar *)(var), section, key, def, (uint8_t *)(guard), bit},
+#define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) {var, section, key, def, guard, bit},
 #include "configvars.inc"
 #undef CONFIG_VAR
 };
@@ -142,25 +151,26 @@ static const ConfigVarDef kConfigVars[] = {
 static void ConfigVarDestroy(const ConfigVarDef *d)
 {
     if (d->guard) {
-        if (*d->guard & d->bit)
+        uint8_t *guard = (uint8_t *)d->guard;
+        if (*guard & d->bit)
             return;
-        *d->guard |= d->bit;
+        *guard |= d->bit;
     }
-    S4R_ConfigVar_dtor(d->var);
+    ((CStaticConfigVarInt *)d->var)->~CStaticConfigVarInt();
 }
 
 static int g_configVarsConstructed; /* diagnostics: how many of the initializers above ran */
 
-static void ConfigVarInit(const ConfigVarDef *d, void (CC_CDECL *destroy)(void))
+static void ConfigVarInit(const ConfigVarDef *d, void (CC_CDECL *destroy)())
 {
     g_configVarsConstructed++;
-    S4R_ConfigVar_ctor(d->var, d->section, d->key, d->def);
+    new ((void *)d->var) CStaticConfigVarInt(d->section, d->key, d->def);
     game_atexit(destroy);
 }
 
 #define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit)                        \
-    static void CC_CDECL ConfigVarDestroy_##n(void) { ConfigVarDestroy(&kConfigVars[n]); }    \
-    void CC_CDECL S4R_ConfigVarInit_##n(void) { ConfigVarInit(&kConfigVars[n], ConfigVarDestroy_##n); }
+    static void CC_CDECL ConfigVarDestroy_##n() { ConfigVarDestroy(&kConfigVars[n]); }        \
+    void CC_CDECL S4R_ConfigVarInit_##n() { ConfigVarInit(&kConfigVars[n], ConfigVarDestroy_##n); }
 #include "configvars.inc"
 #undef CONFIG_VAR
 
@@ -176,11 +186,11 @@ void CC_CDECL S4R_LoadConfigFile(const char *name, const char *section)
         return;
     crt_snprintf(path, sizeof path - 1, "Config\\%s.cfg", name);
     path[sizeof path - 1] = '\0';
-    bool ok = Config_LoadFile(g_pConfig, path, section);
+    bool ok = g_pConfig->LoadFile(path, section);
     S4R_Log("config file %s%s%s: %s", path, section ? " -> " : "", section ? section : "", ok ? "loaded" : "not loaded");
 }
 
-void CC_CDECL S4R_LoadConfigFiles(void)
+void CC_CDECL S4R_LoadConfigFiles()
 {
     /* read-only data */
     S4R_LoadConfigFile("AINames", NULL);
@@ -205,19 +215,18 @@ void CC_CDECL S4R_LoadConfigFiles(void)
     path.ptr       = NULL;
     path.len       = 0;
     path.res       = 0;
-    bool found = ((bool (CC_THISCALL *)(void *, MsvcString *, const char *, int))VFUNC(g_pFileFinder, 2))(
-        g_pFileFinder, &path, "Config\\MiscData1.cfg", 0x100002);
+    bool found = g_pFileSystem->FindFile(&path, "Config\\MiscData1.cfg", 0x100002);
     if (found)
-        Config_LoadFile(g_pConfig, path.ptr ? path.ptr : MsvcString_Nullstr, "MISCDATA1");
-    MsvcString_Destroy(&path);
+        g_pConfig->LoadFile(path.ptr ? path.ptr : MsvcString_Nullstr, "MISCDATA1");
+    path.Free();
     S4R_Log("%d of %u config variables constructed by the rebuilt initializers; ADVGAMESETTINGS.ShowVideos = %d",
             g_configVarsConstructed, (unsigned)(sizeof kConfigVars / sizeof kConfigVars[0]), g_cfgPlayIntro);
 }
 
 /* 0x4EC0D0 */
-bool CC_CDECL S4R_CreateTextManagerFromConfig(void)
+bool CC_CDECL S4R_CreateTextManagerFromConfig()
 {
-    g_pTextManager = S4R_CreateTextManager(Config_GetInt(g_pConfig, "MISCDATA1", "Language", 0));
+    g_pTextManager = S4R_CreateTextManager(g_pConfig->GetInt("MISCDATA1", "Language", 0));
     return true;
 }
 
@@ -225,66 +234,29 @@ bool CC_CDECL S4R_CreateTextManagerFromConfig(void)
 /* 0x4BF870 - save Config\GameSettings.cfg                                    */
 /* ------------------------------------------------------------------------ */
 
-/* VC6's catch(...) also catches structured exceptions (access violations etc.).
- * Built like the catch handlers of winmain.c: an SEH record whose handler unwinds
- * the nested frames and resumes after the call with __builtin_longjmp. */
-typedef struct CatchAllFrame {
-    struct CatchAllFrame *next;
-    void                 *handler;
-    void                 *jmpBuf[5];
-} CatchAllFrame;
-
-static void SetSehHead(void *head) { __asm__ volatile("movl %0, %%fs:0" : : "r"(head) : "memory"); }
-
-static void *SehHead(void)
-{
-    void *head;
-    __asm__ volatile("movl %%fs:0, %0" : "=r"(head));
-    return head;
-}
-
-EXCEPTION_DISPOSITION CC_CDECL S4R_CatchAllHandler(EXCEPTION_RECORD *rec, void *frame, CONTEXT *ctx, void *dispatcher)
+/* catch (...) emulation used by CATCH_ALL_TRY (msvc6.h): unwind the nested frames like
+ * __CxxFrameHandler does and resume after the __builtin_setjmp of the frame. */
+extern "C" EXCEPTION_DISPOSITION CC_CDECL S4R_CatchAllHandler(EXCEPTION_RECORD *rec, void *frame, CONTEXT *ctx, void *dispatcher)
 {
     (void)ctx;
     (void)dispatcher;
     if (rec->ExceptionFlags & (EXCEPTION_UNWINDING | EXCEPTION_EXIT_UNWIND))
         return ExceptionContinueSearch;
-    __asm__ volatile("pushl %%ebx\n\t"
-                     "pushl %%esi\n\t"
-                     "pushl %%edi\n\t"
-                     "pushl %%ebp\n\t"
-                     "pushl $0\n\t"
-                     "pushl %1\n\t"
-                     "pushl $1f\n\t"
-                     "pushl %0\n\t"
-                     "call  _RtlUnwind@16\n"
-                     "1:\n\t"
-                     "popl  %%ebp\n\t"
-                     "popl  %%edi\n\t"
-                     "popl  %%esi\n\t"
-                     "popl  %%ebx\n\t"
-                     :
-                     : "r"(frame), "r"(rec)
-                     : "eax", "ecx", "edx", "memory");
+    Seh_UnwindTo(frame, rec);
     __builtin_longjmp(((CatchAllFrame *)frame)->jmpBuf, 1);
 }
 __asm__(".safeseh _S4R_CatchAllHandler");
 
-void CC_CDECL __attribute__((noinline)) S4R_SaveGameSettings(void)
+/* try { Config.Save("GAMESETTINGS", "Config\\GameSettings.cfg"); } catch (...) {} */
+void CC_CDECL __attribute__((noinline)) S4R_SaveGameSettings()
 {
     volatile CatchAllFrame frame;
-    if (__builtin_setjmp((void **)frame.jmpBuf)) {
-        SetSehHead(frame.next);
+    if (CATCH_ALL_TRY(frame)) {
+        g_pConfig->Save("GAMESETTINGS", "Config\\GameSettings.cfg");
+        CatchAll_End(frame);
+    } else {
         S4R_Log("saving Config\\GameSettings.cfg failed (exception caught)");
-        return;
     }
-    frame.handler = (void *)S4R_CatchAllHandler;
-    frame.next    = SehHead();
-    SetSehHead((void *)&frame);
-
-    Config_Save(g_pConfig, "GAMESETTINGS", "Config\\GameSettings.cfg");
-
-    SetSehHead(frame.next);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -301,18 +273,18 @@ void CC_CDECL S4R_SetPlayerName(MsvcWString name)
     size_t         n = crt_wcstombs(buf, w, crt_wcslen(w));
     buf[n]           = '\0';
 
-    void      *entry = Config_GetEntry(g_pConfig, "GAMESETTINGS", "PlayerName");
+    void      *entry = g_pConfig->GetEntry("GAMESETTINGS", "PlayerName");
     MsvcString value;
-    MsvcString_Construct(&value, buf);
+    value.Init(buf);
     ConfigEntry_SetString(entry, &value);
-    MsvcString_Destroy(&value);
+    value.Free();
 
     S4R_SaveGameSettings();
     MSVCP60_WTidy(&name, true);
 }
 
 /* 0x4E9220 - names of the computer players: "(AI) " + AINAMES.Player1..9 */
-void CC_CDECL S4R_LoadAINames(void)
+void CC_CDECL S4R_LoadAINames()
 {
     int i = 0;
     for (MsvcWString *dst = g_aiNamesW; dst < g_aiNamesWEnd; dst++) {
@@ -320,19 +292,19 @@ void CC_CDECL S4R_LoadAINames(void)
         crt_sprintf(key, "Player%d", ++i);
 
         MsvcString def, name, tmp;
-        MsvcString_Construct(&def, "AI Player");
-        Config_GetString(g_pConfig, &name, "AINAMES", key, &def);
-        MsvcString_Destroy(&def);
+        def.Init("AI Player");
+        g_pConfig->GetString(&name, "AINAMES", key, &def);
+        def.Free();
         game_operator_plus(&tmp, "(AI) ", &name);
         MSVCP60_AssignStr(&name, &tmp, 0, MSVCP60_npos);
-        MsvcString_Destroy(&tmp);
+        tmp.Free();
 
         const char *src = name.ptr ? name.ptr : MsvcString_Nullstr;
         wchar_t     wide[64];
         size_t      n = crt_mbstowcs(wide, src, strlen(src));
         wide[n]       = 0;
         MSVCP60_WAssign(dst, wide, crt_wcslen(wide));
-        MsvcString_Destroy(&name);
+        name.Free();
     }
 }
 
@@ -340,37 +312,37 @@ void CC_CDECL S4R_LoadAINames(void)
 static void ReadUrl(MsvcString *dst, const char *section, const char *key, const MsvcString *checked, const char *missing)
 {
     MsvcString def, value, empty;
-    MsvcString_Construct(&def, "");
-    Config_GetString(g_pConfig, &value, section, key, &def);
+    def.Init("");
+    g_pConfig->GetString(&value, section, key, &def);
     MSVCP60_AssignStr(dst, &value, 0, MSVCP60_npos);
-    MsvcString_Destroy(&value);
-    MsvcString_Destroy(&def);
+    value.Free();
+    def.Free();
 
-    MsvcString_Construct(&empty, "");
+    empty.Init("");
     bool isEmpty = MSVCP60_EqStr(checked, &empty);
-    MsvcString_Destroy(&empty);
+    empty.Free();
     if (isEmpty)
         S4R_Trace(missing);
 }
 
-void CC_CDECL S4R_ReadSettings(void)
+void CC_CDECL S4R_ReadSettings()
 {
     /* command-line overrides of settings registered as config variables */
-    g_cfgFullscreen   = Config_GetInt(g_pConfig, "COMMANDLINE", "gfxfullscreen", g_cfgFullscreen) != 0;
-    g_cfgWindowWidth  = Config_GetInt(g_pConfig, "COMMANDLINE", "gfxwidth", g_cfgWindowWidth);
-    g_cfgWindowHeight = Config_GetInt(g_pConfig, "COMMANDLINE", "gfxheight", g_cfgWindowHeight);
-    g_cfgGfxMode      = Config_GetInt(g_pConfig, "COMMANDLINE", "gfxmode", g_cfgGfxMode);
-    g_cfgBorderScroll = Config_GetInt(g_pConfig, "COMMANDLINE", "borderscroll", g_cfgBorderScroll);
-    g_cfgScrollStep   = Config_GetInt(g_pConfig, "COMMANDLINE", "scrollstepvalue", g_cfgScrollStep);
+    g_cfgFullscreen   = g_pConfig->GetInt("COMMANDLINE", "gfxfullscreen", g_cfgFullscreen) != 0;
+    g_cfgWindowWidth  = g_pConfig->GetInt("COMMANDLINE", "gfxwidth", g_cfgWindowWidth);
+    g_cfgWindowHeight = g_pConfig->GetInt("COMMANDLINE", "gfxheight", g_cfgWindowHeight);
+    g_cfgGfxMode      = g_pConfig->GetInt("COMMANDLINE", "gfxmode", g_cfgGfxMode);
+    g_cfgBorderScroll = g_pConfig->GetInt("COMMANDLINE", "borderscroll", g_cfgBorderScroll);
+    g_cfgScrollStep   = g_pConfig->GetInt("COMMANDLINE", "scrollstepvalue", g_cfgScrollStep);
 
     /* player name: GAMESETTINGS.PlayerName, the Windows user name instead of "Player1", -playername overrides */
     MsvcString name, def, tmp;
-    MsvcString_Construct(&name, "");
-    MsvcString_Construct(&def, "Player1");
-    Config_GetString(g_pConfig, &tmp, "GAMESETTINGS", "PlayerName", &def);
+    name.Init("");
+    def.Init("Player1");
+    g_pConfig->GetString(&tmp, "GAMESETTINGS", "PlayerName", &def);
     MSVCP60_AssignStr(&name, &tmp, 0, MSVCP60_npos);
-    MsvcString_Destroy(&tmp);
-    MsvcString_Destroy(&def);
+    tmp.Free();
+    def.Free();
     if (MSVCP60_CompareCStr(&name, 0, name.len, "Player1", 7) == 0) {
         char  user[256];
         DWORD size = sizeof user;
@@ -379,9 +351,9 @@ void CC_CDECL S4R_ReadSettings(void)
         if (strlen(user) != 0)
             MSVCP60_Assign(&name, user, strlen(user));
     }
-    Config_GetString(g_pConfig, &tmp, "COMMANDLINE", "playername", &name);
+    g_pConfig->GetString(&tmp, "COMMANDLINE", "playername", &name);
     MSVCP60_AssignStr(&name, &tmp, 0, MSVCP60_npos);
-    MsvcString_Destroy(&tmp);
+    tmp.Free();
 
     const char *src = name.ptr ? name.ptr : MsvcString_Nullstr;
     wchar_t     wide[256];
@@ -411,5 +383,5 @@ void CC_CDECL S4R_ReadSettings(void)
     S4R_SaveGameSettings();
     S4R_Log("settings read: player \"%s\", fullscreen %d, %dx%d", name.ptr ? name.ptr : "", g_cfgFullscreen,
             g_cfgWindowWidth, g_cfgWindowHeight);
-    MsvcString_Destroy(&name);
+    name.Free();
 }

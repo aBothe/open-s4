@@ -1,12 +1,21 @@
 /*
- * dllmain.c - S4Rebuild.dll: installs the rebuilt functions into S4_Main.exe.
+ * dllmain.cpp - S4Rebuild.dll: installs the rebuilt functions into S4_Main.exe.
  *
  * S4Rebuild.exe starts S4_Main.exe suspended and loads this DLL into it before
  * the game's entry point runs. DllMain then overwrites the first 5 bytes of
- * every original function listed in kHooks with "jmp <rebuilt C function>", so
- * all callers - including code that was not rebuilt - end up in the C code.
+ * every original function listed in kHooks with "jmp <rebuilt function>", so
+ * all callers - including code that was not rebuilt - end up in the rebuilt code.
+ * kHooks is constant data: it must not need a dynamic initializer, since the
+ * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
 #include "s4.h"
+
+/* The only export. Exporting one symbol explicitly also stops the MinGW linker from exporting
+ * every global symbol of the DLL (it does that when nothing is marked dllexport). */
+extern "C" const char S4RebuildInfo[] = "S4Rebuild.dll - rebuilt functions of S4_Main.exe";
+/* written by hand: __declspec(dllexport) in an MSVC-target object names "_S4RebuildInfo", and the
+ * MinGW-mode linker adds another underscore */
+__asm__(".section .drectve\n\t.ascii \" -export:S4RebuildInfo,data\"\n\t.text");
 
 /* ---------------------------------------------------------------------- */
 /* log file next to this DLL: S4Rebuild.log                               */
@@ -41,12 +50,12 @@ void S4R_Log(const char *fmt, ...)
 /* ---------------------------------------------------------------------- */
 /* function replacement                                                   */
 /* ---------------------------------------------------------------------- */
-typedef struct Hook {
+struct Hook {
     uintptr_t   original;
     const BYTE  expected[5]; /* first bytes of the original, to refuse patching a different build */
     void       *rebuilt;
     const char *name;
-} Hook;
+};
 
 static const Hook kHooks[] = {
     {0x00582800, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WinMain, "WinMain"},
@@ -69,9 +78,9 @@ static const Hook kHooks[] = {
     {0x00581C00, {0xA1, 0x10, 0x2A, 0xA3, 0x00}, (void *)S4R_RegisterWindowClass, "RegisterWindowClass"},
     {0x004EBD70, {0xE8, 0x6B, 0xD7, 0x0A, 0x00}, (void *)S4R_RegisterConfigTables, "RegisterConfigTables"},
     {0x004E8FF0, {0xA1, 0xD8, 0x8A, 0x7B, 0x00}, (void *)S4R_ApplyConfigOverrides, "ApplyConfigOverrides"},
-    {0x004EADF0, {0x6A, 0xFF, 0x68, 0xF0, 0x95}, (void *)S4R_GameStateHandlerInit, "CGameStateHandler::Init"},
-    {0x004EB4C0, {0x8B, 0x0D, 0x14, 0x2A, 0xA3}, (void *)S4R_Shutdown, "Shutdown"},
-    {0x00583250, {0xE8, 0x6B, 0x82, 0xF6, 0xFF}, (void *)S4R_Cleanup, "Cleanup"},
+    {0x004EADF0, {0x6A, 0xFF, 0x68, 0xF0, 0x95}, (void *)CGameStateHandler::Init, "CGameStateHandler::Init"},
+    {0x004EB4C0, {0x8B, 0x0D, 0x14, 0x2A, 0xA3}, (void *)CGameStateHandler::Shutdown, "Shutdown"},
+    {0x00583250, {0xE8, 0x6B, 0x82, 0xF6, 0xFF}, (void *)CGameStateHandler::Cleanup, "Cleanup"},
     {0x004E3C70, {0x6A, 0xFF, 0x68, 0x5B, 0x90}, (void *)S4R_NewMissionCD, "new CMissionCD"},
     {0x004E3CF0, {0x6A, 0xFF, 0x68, 0x7B, 0x90}, (void *)S4R_NewAddOn, "new CAddOn"},
     {0x004E3D70, {0x6A, 0xFF, 0x68, 0x9B, 0x90}, (void *)S4R_NewMissionCD2, "new CMissionCD2"},
@@ -92,8 +101,8 @@ static const Hook kHooks[] = {
     {0x004CE490, {0x8A, 0x81, 0xC4, 0x41, 0x00}, (void *)S4R_RandomizeRaces, "RandomizeRaces"},
     {0x0053F1D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_BuildMainScreen, "BuildMainScreen"},
     {0x004D6050, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CreateGuiEngine, "CreateGuiEngine"},
-    {0x004EAB90, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_GameLoopTick, "GameLoopTick"},
-    {0x004D4A40, {0x6A, 0xFF, 0x68, 0x7B, 0x83}, (void *)S4R_MainMenuState_Create, "MainMenuState factory"},
+    {0x004EAB90, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)CGameStateHandler::Tick, "GameLoopTick"},
+    {0x004D4A40, {0x6A, 0xFF, 0x68, 0x7B, 0x83}, (void *)CStateMainMenu::Create, "MainMenuState factory"},
     {0x004D4AA0, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_MainMenuState_ctor, "MainMenuState ctor"},
     {0x004D5130, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_MainMenuState_DeletingDtor, "MainMenuState deleting dtor"},
     {0x004D5150, {0x6A, 0xFF, 0x68, 0x48, 0x84}, (void *)S4R_MainMenuState_dtor, "MainMenuState dtor"},
@@ -115,7 +124,7 @@ static const Hook kHooks[] = {
     {0x004E8490, {0x6A, 0xFF, 0x68, 0x28, 0x94}, (void *)S4R_ReadSettings, "ReadSettings"},
     {0x004E90A0, {0x6A, 0xFF, 0x68, 0x55, 0x94}, (void *)S4R_SetPlayerName, "SetPlayerName"},
     {0x004E9220, {0x6A, 0xFF, 0x68, 0x84, 0x94}, (void *)S4R_LoadAINames, "LoadAINames"},
-    /* static initializers of the 219 configuration variables (config.c, configvars.inc) */
+    /* static initializers of the 219 configuration variables (config.cpp, configvars.inc) */
 #define S4R_UNPAREN(...) __VA_ARGS__
 #define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) \
     {thunk, {S4R_UNPAREN bytes}, (void *)S4R_ConfigVarInit_##n, "init " section "." key},
@@ -124,7 +133,7 @@ static const Hook kHooks[] = {
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
-static bool IsExpectedGameBuild(void)
+static bool IsExpectedGameBuild()
 {
     BYTE             *base = (BYTE *)GetModuleHandleA(NULL);
     IMAGE_DOS_HEADER *dos  = (IMAGE_DOS_HEADER *)base;
@@ -155,7 +164,7 @@ static bool Patch(uintptr_t at, const void *target)
     return true;
 }
 
-static void InstallHooks(void)
+static void InstallHooks()
 {
     char flag[8];
     if (GetEnvironmentVariableA("S4REBUILD", flag, sizeof flag) && flag[0] == '0') {
@@ -184,7 +193,7 @@ static void InstallHooks(void)
  * with "entry point not found". Loading the system dbghelp.dll first makes every
  * LoadLibrary("DbgHelp.dll") by name return the system copy instead.
  */
-static void PreloadSystemDbgHelp(void)
+static void PreloadSystemDbgHelp()
 {
     char path[MAX_PATH];
     UINT n = GetSystemDirectoryA(path, MAX_PATH - 16); /* SysWOW64 for this 32-bit process */
@@ -194,7 +203,7 @@ static void PreloadSystemDbgHelp(void)
     S4R_Log("preloading %s: %s", path, LoadLibraryA(path) ? "ok" : "FAILED");
 }
 
-BOOL WINAPI DllMain(HINSTANCE hDll, DWORD reason, void *reserved)
+extern "C" BOOL WINAPI DllMain(HINSTANCE hDll, DWORD reason, void *reserved)
 {
     (void)reserved;
     if (reason != DLL_PROCESS_ATTACH)

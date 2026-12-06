@@ -1,5 +1,5 @@
 /*
- * mainmenu.c - building the main screen of the main menu
+ * mainmenu.cpp - building the main screen of the main menu
  *
  * The main screen is dialog 0 of "Menu\GUISetStartscreens.dat". Its dialog
  * procedure (0x540420) calls S4R_BuildMainScreen when the dialog opens.
@@ -14,7 +14,7 @@
  *     0x1B59 Mission CD    0x1F41 Add-On    0x2329 Mission CD 2    0x251D Mission CD 3
  *
  * So whether the "New World" entry (Mission CD 2) appears is decided by
- * ExtraCD_IsAvailable(g_pMissionCD2), see addons.c.
+ * g_pMissionCD2->IsAvailable(), see addons.c.
  */
 #include "s4.h"
 
@@ -97,21 +97,21 @@ static void FillMenuTable(void)
 static int InstalledAddOnCombination(void)
 {
     int combo;
-    if (ExtraCD_IsAvailable(g_pMissionCD) && ExtraCD_IsAvailable(g_pAddOn) && ExtraCD_IsAvailable(g_pMissionCD2))
+    if (g_pMissionCD->IsAvailable() && g_pAddOn->IsAvailable() && g_pMissionCD2->IsAvailable())
         combo = 7;
-    else if (ExtraCD_IsAvailable(g_pMissionCD2))
-        combo = ExtraCD_IsAvailable(g_pMissionCD) ? 5 : (ExtraCD_IsAvailable(g_pAddOn) ? 6 : 4);
-    else if (ExtraCD_IsAvailable(g_pAddOn))
-        combo = ExtraCD_IsAvailable(g_pMissionCD) ? 3 : 2;
+    else if (g_pMissionCD2->IsAvailable())
+        combo = g_pMissionCD->IsAvailable() ? 5 : (g_pAddOn->IsAvailable() ? 6 : 4);
+    else if (g_pAddOn->IsAvailable())
+        combo = g_pMissionCD->IsAvailable() ? 3 : 2;
     else
-        combo = ExtraCD_IsAvailable(g_pMissionCD) ? 1 : 0;
-    if (ExtraCD_IsAvailable(g_pMissionCD3))
+        combo = g_pMissionCD->IsAvailable() ? 1 : 0;
+    if (g_pMissionCD3->IsAvailable())
         combo += 8;
     return combo;
 }
 
 /* 0x53f1d0 - fill the main screen: button table, add-on combination, texts, visibility, version, logo */
-void CC_CDECL S4R_BuildMainScreen(void)
+void CC_CDECL S4R_BuildMainScreen()
 {
     FillMenuTable();
     g_mainMenuCombo = InstalledAddOnCombination();
@@ -120,12 +120,12 @@ void CC_CDECL S4R_BuildMainScreen(void)
 
     for (int i = 0; i < 12; i++) {
         int pos = kTextOrder[i];
-        const char *text = TextManager_GetText(g_pTextManager, g_mainMenu[pos][g_mainMenuCombo].textId);
-        IGuiEngine_SetText(g_pGuiEngine, GUI_DIALOG_MAIN, kPositionControl[pos], text);
+        const char *text = g_pTextManager->GetText(g_mainMenu[pos][g_mainMenuCombo].textId);
+        g_pGuiEngine->SetText(GUI_DIALOG_MAIN, kPositionControl[pos], text);
     }
     for (int i = 0; i < 12; i++) {
         int pos = kVisibilityOrder[i];
-        IGuiEngine_SetControlVisibility(g_pGuiEngine, GUI_DIALOG_MAIN, kPositionControl[pos],
+        g_pGuiEngine->SetControlVisibility(GUI_DIALOG_MAIN, kPositionControl[pos],
                                         g_mainMenu[pos][g_mainMenuCombo].visible);
     }
 
@@ -135,32 +135,36 @@ void CC_CDECL S4R_BuildMainScreen(void)
             (g_mainMenuCombo >> 3) & 1);
     for (int pos = 0; pos < 12; pos++) {
         const MenuEntry *e = &g_mainMenu[pos][g_mainMenuCombo];
-        const char *text = TextManager_GetText(g_pTextManager, e->textId);
+        const char *text = g_pTextManager->GetText(e->textId);
         S4R_Log("  button %2d: command 0x%04X  text 0x%03X  %-7s \"%s\"", pos, e->command, e->textId,
                 e->visible ? "shown" : "hidden", text ? text : "");
     }
-    const char *md2 = TextManager_GetText(g_pTextManager, 0xA15);
-    const char *md3 = TextManager_GetText(g_pTextManager, TEXT_MISSIONCD3);
+    const char *md2 = g_pTextManager->GetText(0xA15);
+    const char *md3 = g_pTextManager->GetText(TEXT_MISSIONCD3);
     S4R_Log("  (button texts of the other add-ons: MissionCD2 0xA15 \"%s\", MissionCD3 0xEAA \"%s\")", md2 ? md2 : "",
             md3 ? md3 : "");
 
     char version[64];
     wsprintfA(version, " V%d.%02d.%d", g_versionMajor, g_versionMinor, g_versionBuild);
-    IGuiEngine_SetText(g_pGuiEngine, GUI_DIALOG_MAIN, CTRL_VERSION, version);
+    g_pGuiEngine->SetText(GUI_DIALOG_MAIN, CTRL_VERSION, version);
 
     /* "(c) " + copyright text; the original builds it in a std::string */
     char copyright[1024] = "\xA9 ";
-    const char *owner = TextManager_GetText(g_pTextManager, 0x466);
+    const char *owner = g_pTextManager->GetText(0x466);
     if (owner)
         lstrcpynA(copyright + 2, owner, sizeof copyright - 2);
-    IGuiEngine_SetText(g_pGuiEngine, GUI_DIALOG_MAIN, CTRL_COPYRIGHT, copyright);
+    g_pGuiEngine->SetText(GUI_DIALOG_MAIN, CTRL_COPYRIGHT, copyright);
 
     /* German logo for language 1, international logo otherwise */
-    IGuiEngine_SetImages(g_pGuiEngine, GUI_DIALOG_MAIN, CTRL_LOGO, g_cfgLanguage == 1 ? 0x82 : 0x83, 0);
+    g_pGuiEngine->SetImages(GUI_DIALOG_MAIN, CTRL_LOGO, g_cfgLanguage == 1 ? 0x82 : 0x83, 0);
 }
 
-/* 0x4d6050 - create the GUI engine with the start screens' GUI set; dialog 0 (main screen) opens */
-bool CC_CDECL S4R_CreateGuiEngine(void *guiSet)
+/*
+ * 0x4d6050 - create the GUI engine with the start screens' GUI set; dialog 0 (main screen) opens.
+ * CStateBriefing (0x4c22d0) and CStateEndStatistic (0x4c4680) have copies of this function that
+ * differ only in the dialog and its procedure; all three use S4R_CreateGuiEngineWith.
+ */
+bool S4R_CreateGuiEngineWith(void *guiSet, int dialog, GuiDialogProc proc)
 {
     if (g_pGuiEngine)
         return false;
@@ -170,11 +174,10 @@ bool CC_CDECL S4R_CreateGuiEngine(void *guiSet)
         return false;
     }
 
-    void *gui = game_new(1);
-    if (gui)
-        gui = IGuiEngine_ctor(gui);
+    void *mem = game_new(1); /* IGuiEngine has no data members */
+    IGuiEngine *gui = mem ? IGuiEngine_ctor(mem) : NULL;
     g_pGuiEngine = gui;
-    IGuiEngine_Init(gui, g_pGfxEngine, g_pObj_A32A1C, guiSet, GUI_DIALOG_MAIN, MainScreenDialogProc, g_cfgLanguage);
+    gui->Init(g_pGfxEngine, g_pGfxManager, guiSet, dialog, proc, g_cfgLanguage);
 
     POINT origin = {0, 0};
     RECT  rc;
@@ -183,6 +186,11 @@ bool CC_CDECL S4R_CreateGuiEngine(void *guiSet)
         GetWindowRect(g_hMainWnd, &rc);
     else
         GetClientRect(g_hMainWnd, &rc);
-    IGuiEngine_Resize(g_pGuiEngine, origin.x, origin.y, rc.right, rc.bottom);
+    g_pGuiEngine->Resize(origin.x, origin.y, rc.right, rc.bottom);
     return true;
+}
+
+bool CC_CDECL S4R_CreateGuiEngine(void *guiSet)
+{
+    return S4R_CreateGuiEngineWith(guiSet, GUI_DIALOG_MAIN, S4R_MainScreenDialogProc);
 }

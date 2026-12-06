@@ -1,18 +1,42 @@
 @echo off
 rem Builds build\S4Rebuild.dll and build\S4Rebuild.exe (32-bit) with zig's clang.
+rem The sources are C++ compiled for the MSVC ABI (i686-pc-windows-msvc), like the game,
+rem then linked with zig's MinGW tools (no Visual Studio or Windows SDK needed).
 rem Needs "zig" on PATH, or the "ziglang" Python package (pip install ziglang).
+rem Overrides: ZIG (command that runs zig), ZIGLIB (zig's lib folder), PYTHON (python with ziglang).
 setlocal
 cd /d "%~dp0"
-set ZIG=zig
-where zig >nul 2>nul || set ZIG=python -m ziglang
-if not exist build mkdir build
-set CFLAGS=-target x86-windows-gnu -O2 -g0 -Wall -Wextra -Wno-unused-parameter
+if "%PYTHON%"=="" set PYTHON=python
+if "%ZIG%"=="" (
+    where zig >nul 2>nul && (set ZIG=zig) || (set ZIG=%PYTHON% -m ziglang)
+)
+if "%ZIGLIB%"=="" (
+    if "%ZIG%"=="zig" (
+        for %%Z in (zig.exe) do set ZIGLIB=%%~dp$PATH:Zlib
+    ) else (
+        for /f "delims=" %%D in ('%PYTHON% -c "import ziglang,os;print(os.path.dirname(ziglang.__file__))"') do set ZIGLIB=%%D\lib
+    )
+)
+if not exist "%ZIGLIB%\libc\include\any-windows-any" (
+    echo Cannot find zig's lib folder; set ZIGLIB. & exit /b 1
+)
+if not exist build\obj mkdir build\obj
 
-%ZIG% cc %CFLAGS% -shared -o build\S4Rebuild.dll ^
-    src\dllmain.c src\winmain.c src\startup.c src\gamestate.c src\addons.c src\mainmenu.c src\menustate.c src\config.c ^
+set CXXFLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -Wall -Wextra -Wno-unused-parameter ^
+ -fno-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ ^
+ -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
+set LDFLAGS=-target x86-windows-gnu
+
+set OBJS=
+for %%F in (dllmain winmain startup gamestate addons mainmenu menustate config runtime) do (
+    %ZIG% clang %CXXFLAGS% -c src\%%F.cpp -o build\obj\%%F.o || exit /b 1
+    call set OBJS=%%OBJS%% build\obj\%%F.o
+)
+%ZIG% cc %LDFLAGS% -shared -o build\S4Rebuild.dll %OBJS% ^
     -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 || exit /b 1
 
-%ZIG% cc %CFLAGS% -Wl,--subsystem,windows -o build\S4Rebuild.exe launcher\launcher.c -luser32 -lkernel32 || exit /b 1
+%ZIG% clang %CXXFLAGS% -c launcher\launcher.cpp -o build\obj\launcher.o || exit /b 1
+%ZIG% cc %LDFLAGS% -Wl,--subsystem,windows -o build\S4Rebuild.exe build\obj\launcher.o -luser32 -lkernel32 || exit /b 1
 
 del /q build\*.pdb build\*.lib 2>nul
 echo Built build\S4Rebuild.dll and build\S4Rebuild.exe

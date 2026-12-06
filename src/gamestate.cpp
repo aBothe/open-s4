@@ -1,15 +1,39 @@
 /*
- * gamestate.c - CGameStateHandler::Init (engine start-up and first game states)
- * and the matching shutdown code.
+ * gamestate.cpp - CGameStateHandler: Init (engine start-up and first game states),
+ * the main-loop tick that switches between game states, and the shutdown code.
+ * The original keeps the handler's data in globals, so its members are static here.
  */
 #include "s4.h"
 
-/* g_stateList.insert(g_stateList.end(), GameState{func, param}) */
-static void PushState(void *stateFunc, int param)
+/* g_stateList.insert(g_stateList.end(), GameState{factory, param}) */
+void CGameStateHandler::PushState(GameStateFactory factory, int param)
 {
-    GameState  state = {stateFunc, param};
+    GameState  state = {factory, param};
     StateNode *where;
     FUN_004be800_StateList_Insert(g_stateList, &where, g_stateListHead, &state);
+}
+
+/* std::list::insert(end(), state) as VC6 inlined it in some event handlers: the node is linked
+ * before the list head and the element is copied in, then the size is incremented */
+void CGameStateHandler::PushStateInlined(GameStateFactory factory, int param)
+{
+    GameState  state = {factory, param};
+    StateNode *head  = g_stateListHead;
+    StateNode *prev  = head->prev;
+    StateNode *node  = (StateNode *)game_new(sizeof(StateNode));
+    node->next       = head ? head : node;
+    node->prev       = prev ? prev : node;
+    head->prev       = node;
+    node->prev->next = node;
+    FUN_004c0230_GameState_Copy(&node->value, &state);
+    g_stateCount++;
+}
+
+/* g_pEventEngine->SendAMessage(CEvn_Event(type, wParam, lParam)) */
+void S4R_SendCommand(unsigned type, unsigned wParam, unsigned lParam)
+{
+    CEvn_Event ev(type, wParam, lParam);
+    g_pEventEngine->SendAMessage(ev);
 }
 
 /* std::string value = config["COMMANDLINE"][key] (default `def`); return value == compareTo */
@@ -19,19 +43,19 @@ static bool CommandLineStringEquals(const char *key, const char *def, const char
     bool       equal;
 
     if (compareAsString)
-        MsvcString_Construct(&cmpStr, compareTo);
-    MsvcString_Construct(&defStr, def);
-    Config_GetString(g_pConfig, &value, "COMMANDLINE", key, &defStr);
+        cmpStr.Init(compareTo);
+    defStr.Init(def);
+    g_pConfig->GetString(&value, "COMMANDLINE", key, &defStr);
     equal = compareAsString ? MSVCP60_EqStr(&value, &cmpStr) : MSVCP60_EqCStr(&value, compareTo);
-    MsvcString_Destroy(&value);
-    MsvcString_Destroy(&defStr);
+    value.Free();
+    defStr.Free();
     if (compareAsString)
-        MsvcString_Destroy(&cmpStr);
+        cmpStr.Free();
     return equal;
 }
 
 /* 0x4eadf0 - CGameStateHandler::Init() */
-bool CC_CDECL S4R_GameStateHandlerInit(void)
+bool CC_CDECL CGameStateHandler::Init()
 {
     StateNode *it;
 
@@ -43,7 +67,7 @@ bool CC_CDECL S4R_GameStateHandlerInit(void)
     /* Leftovers of network test code: the results are computed but not used in the retail build. */
     (void)CommandLineStringEquals("nettest", "none", "host", false);
     (void)CommandLineStringEquals("nettest", "none", "client", false);
-    (void)Config_GetInt(g_pConfig, "COMMANDLINE", "videoplay", 0);
+    (void)g_pConfig->GetInt("COMMANDLINE", "videoplay", 0);
 
     g_pMissionCD  = S4R_NewMissionCD();
     g_pAddOn      = S4R_NewAddOn();
@@ -78,13 +102,13 @@ bool CC_CDECL S4R_GameStateHandlerInit(void)
     if (handler)
         handler = FUN_004e9f00_SystemHandler_ctor(handler);
     g_pSystemEventHandler = handler;
-    IEventEngine_RegisterHandle(g_pEventEngine, handler);
+    g_pEventEngine->RegisterHandle(handler);
 
     memset(g_netTable_7B6618, 0, 1000 * sizeof(int));
     g_netValue_7B65F0 = 5;
 
     /* started as a network game: straight to the main menu */
-    if (Config_GetInt(g_pConfig, "COMMANDLINE", "netgame", 0)) {
+    if (g_pConfig->GetInt("COMMANDLINE", "netgame", 0)) {
         PushState(STATE_MAIN_MENU, 5);
         g_stateListChanged = 1;
         return true;
@@ -106,18 +130,18 @@ bool CC_CDECL S4R_GameStateHandlerInit(void)
     /* any other "gamemode": start a game directly */
     void *game = game_new(0x4C4);
     if (game)
-        game = FUN_004ed920_ctor(game);
-    g_pDirectStartGame = game;
+        game = FUN_004ed920_GameSettings_ctor(game);
+    g_gameSettings = (char *)game;
     if (!FUN_004eb620())
         return false;
 
     void *obj = game_new(0x18);
     if (obj)
-        obj = FUN_0057c6b0_ctor(obj, 0);
-    g_pObj_A32A38 = obj;
-    FUN_0057c730(obj, 1, 1, *(int *)((char *)g_pDirectStartGame + 0x58), 0);
+        obj = FUN_0057c6b0_NetGame_ctor(obj, 0);
+    g_pNetGame = obj;
+    FUN_0057c730_NetGame_Start(obj, 1, 1, *(int *)((char *)g_gameSettings + 0x58), NULL);
 
-    PushState(STATE_DIRECT_GAME, 0);
+    PushState(STATE_GAME, 0);
     g_stateListChanged = 1;
     timeBeginPeriod(1);
     S4R_Trace(" MAIN INIT COMPLETE (CGameStateHandler::Init) ");
@@ -125,54 +149,54 @@ bool CC_CDECL S4R_GameStateHandlerInit(void)
 }
 
 /* 0x4eb4c0 - tear down engines and game objects */
-void CC_CDECL S4R_Shutdown(void)
+void CC_CDECL CGameStateHandler::Shutdown()
 {
     if (g_pSoundEngine) {
         CppDeleteObject(g_pSoundEngine, 0);
         g_pSoundEngine = NULL;
     }
     if (g_pEventEngine)
-        *((char *)g_pEventEngine + 0x1C) = 1; /* quit flag */
+        g_pEventEngine->InputBlocked() = 1; /* quit flag */
     if (g_pSystemEventHandler) {
         CppDeleteObject(g_pSystemEventHandler, 1);
         g_pSystemEventHandler = NULL;
     }
-    if (g_pObj_A32A38) {
-        CppDeleteObject(g_pObj_A32A38, 0);
-        g_pObj_A32A38 = NULL;
+    if (g_pNetGame) {
+        CppDeleteObject(g_pNetGame, 0);
+        g_pNetGame = NULL;
     }
     if (g_pCurrentState) {
-        CppDeleteObject(g_pCurrentState, 0);
+        delete g_pCurrentState; /* virtual: scalar deleting destructor, slot 0 */
         g_pCurrentState = NULL;
     }
     if (g_pGuiEngine) {
-        void *gui = g_pGuiEngine;
+        IGuiEngine *gui = g_pGuiEngine;
         IGuiEngine_dtor(gui);
         game_delete(gui);
         g_pGuiEngine = NULL;
     }
     if (g_pGfxEngine) {
-        void *gfx = g_pGfxEngine;
+        IGfxEngine *gfx = g_pGfxEngine;
         IGfxEngine_dtor(gfx);
         game_delete(gfx);
         g_pGfxEngine = NULL;
     }
-    if (g_pObj_A32A1C) {
-        void *obj = g_pObj_A32A1C;
-        FUN_00583c30_dtor(obj);
+    if (g_pGfxManager) {
+        void *obj = g_pGfxManager;
+        FUN_00583c30_GfxManager_dtor(obj);
         game_delete(obj);
-        g_pObj_A32A1C = NULL;
+        g_pGfxManager = NULL;
     }
     if (g_hStateModule) {
         FreeLibrary(g_hStateModule);
         g_hStateModule   = NULL;
         g_stateModuleAux = 0;
     }
-    if (g_pObj_A32A20) {
-        void *obj = g_pObj_A32A20;
-        FUN_004f3410_dtor(obj);
+    if (g_pMusic) {
+        void *obj = g_pMusic;
+        FUN_004f3410_Music_dtor(obj);
         game_delete(obj);
-        g_pObj_A32A20 = NULL;
+        g_pMusic = NULL;
     }
     if (g_pTextManager) {
         CppDeleteObject(g_pTextManager, 0);
@@ -182,9 +206,9 @@ void CC_CDECL S4R_Shutdown(void)
     void *mgr = FUN_0059b3d0();
     FUN_0059b4c0(*(void **)((char *)mgr + 4));
 
-    if (g_pObj_7B875C) {
-        game_delete(g_pObj_7B875C);
-        g_pObj_7B875C = NULL;
+    if (g_pStartScreensGuiSet) {
+        game_delete(g_pStartScreensGuiSet);
+        g_pStartScreensGuiSet = NULL;
     }
     FUN_004cb520();
     FUN_0057e9a0();
@@ -192,17 +216,15 @@ void CC_CDECL S4R_Shutdown(void)
 }
 
 /* 0x583250 - shutdown, destroy the event engine and the main window */
-void CC_CDECL S4R_Cleanup(void)
+void CC_CDECL CGameStateHandler::Cleanup()
 {
-    S4R_Shutdown();
+    CGameStateHandler::Shutdown();
     if (g_pEventEngine) {
         CppDeleteObject(g_pEventEngine, 0);
         g_pEventEngine = NULL;
     }
     DestroyWindow(g_hMainWnd);
 }
-
-/* CEvn_Event as laid out by EventEngine.dll */
 
 #define EVN_MOUSE_POSITION 0x15
 
@@ -214,7 +236,7 @@ void CC_CDECL S4R_Cleanup(void)
  *  - dispatch window messages, update the sound engine, run the current state
  * Returns false to end the program.
  */
-bool CC_CDECL S4R_GameLoopTick(void)
+bool CC_CDECL CGameStateHandler::Tick()
 {
     if (g_screenshotRequested)
         FUN_004e0660_SaveScreenshot();
@@ -228,15 +250,8 @@ bool CC_CDECL S4R_GameLoopTick(void)
             GetCursorPos(&pt);
             ScreenToClient(g_hMainWnd, &pt);
 
-            EvnEvent ev;
-            ev.vtable  = CEvn_Event_vftable;
-            ev.type    = EVN_MOUSE_POSITION;
-            ev.lParam  = (pt.y << 16) + pt.x;
-            ev.wParam  = 0;
-            ev.handled = 0;
-            void **target = g_pEventEngine ? *(void ***)((char *)g_pEventEngine + 0x18) : NULL;
-            ev.extra = target ? (unsigned)(uintptr_t)*target : 0;
-            IEventEngine_SendAMessage(g_pEventEngine, &ev);
+            CEvn_Event ev(EVN_MOUSE_POSITION, 0, (pt.y << 16) + pt.x);
+            g_pEventEngine->SendAMessage(ev);
 
             /* keep a steady 100 ms rhythm unless more than 10 ms behind */
             if (now - g_lastMouseTick - 100 < 10)
@@ -248,26 +263,26 @@ bool CC_CDECL S4R_GameLoopTick(void)
 
     if (g_stateListChanged) {
         g_stateListChanged = 0;
-        *((char *)g_pEventEngine + 0x1C) = 1; /* block input while switching */
+        g_pEventEngine->InputBlocked() = 1; /* block input while switching */
         if (g_pCurrentState) {
-            CppDeleteObject(g_pCurrentState, 0);
+            delete g_pCurrentState;
             g_pCurrentState = NULL;
         }
         if (g_stateCount == 0)
             return false;
 
         StateNode *node = g_stateListHead->next;
-        g_pCurrentState = ((void *(CC_CDECL *)(int))node->value.stateFunc)(node->value.param);
+        g_pCurrentState = node->value.factory(node->value.param);
         node->prev->next = node->next;
         node->next->prev = node->prev;
         game_delete(node);
         g_stateCount--;
         if (!g_pCurrentState)
             return false;
-        *((char *)g_pEventEngine + 0x1C) = 0;
+        g_pEventEngine->InputBlocked() = 0;
     }
 
-    if (!IEventEngine_DispatchSystemMessages(g_pEventEngine))
+    if (!g_pEventEngine->DispatchSystemMessages())
         return false;
     if (g_quitRequested)
         return false;
@@ -275,7 +290,7 @@ bool CC_CDECL S4R_GameLoopTick(void)
         ISoundEngine_Perform(g_pSoundEngine);
     if (!g_pCurrentState)
         return true;
-    if (g_pGfxEngine && g_pGuiEngine && IGfxEngine_IsGfxEngineRebuilded(g_pGfxEngine))
-        IGuiEngine_Resize(g_pGuiEngine, -1, -1, -1, -1);
-    return ((bool (CC_THISCALL *)(void *))VFUNC(g_pCurrentState, 1))(g_pCurrentState);
+    if (g_pGfxEngine && g_pGuiEngine && g_pGfxEngine->IsGfxEngineRebuilded())
+        g_pGuiEngine->Resize(-1, -1, -1, -1);
+    return g_pCurrentState->Run();
 }

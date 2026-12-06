@@ -15,7 +15,7 @@ static void Fail(const char *what)
     MessageBoxA(NULL, msg, "S4Rebuild", MB_ICONERROR);
 }
 
-int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR args, int nShow)
+extern "C" int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR args, int nShow)
 {
     char dir[MAX_PATH], exe[MAX_PATH], dll[MAX_PATH], cmdLine[2048];
     (void)hInstance;

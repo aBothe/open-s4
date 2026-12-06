@@ -1,5 +1,5 @@
 /*
- * startup.c - helper functions used by WinMain during game start-up.
+ * startup.cpp - helper functions used by WinMain during game start-up.
  * Every function documents the original address it replaces.
  */
 #include "s4.h"
@@ -57,7 +57,7 @@ static bool EndsWithI(const char *s, size_t len, const char *suffix, size_t suff
  * step up to the folder above it, and from "...\s4_main" jump to "..\s4_data".
  * For the retail layout this moves "<game>\Exe" to "<game>".
  */
-void CC_CDECL S4R_FixupWorkingDirectory(void)
+void CC_CDECL S4R_FixupWorkingDirectory()
 {
     char cwd[0x400];
 
@@ -104,7 +104,7 @@ void CC_CDECL S4R_FormatModuleBuildDate(char *buf, int size, HMODULE module)
  * 0x583480 - read the CD key. Note: opens HKLM with KEY_ALL_ACCESS, which fails
  * without administrator rights; g_serialNumber then simply stays empty.
  */
-void CC_CDECL S4R_ReadSerialNumber(void)
+void CC_CDECL S4R_ReadSerialNumber()
 {
     HKEY  hKey;
     DWORD type, size;
@@ -165,7 +165,7 @@ bool CC_CDECL S4R_ParseCommandLine(bool keepProgramName)
     int len   = (int)strlen(cmd);
     int count = S4R_CountCommandLineArgs(cmd) - (keepProgramName ? 0 : 1);
     g_argc = count;
-    g_argv = game_new(count * sizeof(char *));
+    g_argv = (char **)game_new(count * sizeof(char *));
 
     bool skipNext = !keepProgramName;
     bool inQuote  = false;
@@ -186,7 +186,7 @@ bool CC_CDECL S4R_ParseCommandLine(bool keepProgramName)
             skipNext = false;
             i--; /* the program name does not occupy a slot */
         } else {
-            char *arg = game_new(end - pos + 1);
+            char *arg = (char *)game_new(end - pos + 1);
             g_argv[i] = arg;
             for (int k = pos; k < end; k++)
                 arg[k - pos] = cmd[k];
@@ -207,7 +207,7 @@ bool CC_CDECL S4R_ParseCommandLine(bool keepProgramName)
 }
 
 /* 0x583440 */
-void CC_CDECL S4R_FreeCommandLine(void)
+void CC_CDECL S4R_FreeCommandLine()
 {
     for (unsigned i = 0; i < g_argc; i++)
         game_delete(g_argv[i]);
@@ -273,14 +273,14 @@ void CC_CDECL S4R_ClearReadOnly(const char *dir, const char *pattern)
 }
 
 /* 0x583060 - graphics files copied from a CD may be read-only */
-void CC_CDECL S4R_ClearReadOnlyGfxFiles(void)
+void CC_CDECL S4R_ClearReadOnlyGfxFiles()
 {
     S4R_ClearReadOnly("Gfx\\", "1.*");
     S4R_ClearReadOnly("Gfx\\", "35.*");
 }
 
 /* 0x583170 */
-void CC_CDECL S4R_CreateEventEngine(void)
+void CC_CDECL S4R_CreateEventEngine()
 {
     if (g_pEventEngine != NULL)
         return;
@@ -291,18 +291,19 @@ void CC_CDECL S4R_CreateEventEngine(void)
         return;
     }
 
-    /* new CS4EventEngine: IEventEngine base constructor, then the derived vtable */
-    void *engine = game_new(0x28);
+    /* new IEventEngine: the constructor exported by EventEngine.dll, then the vtable of the game's
+     * own copy of the class (RTTI ".?AVIEventEngine@@", vtable 0x604958, destructor 0x583230). */
+    IEventEngine *engine = (IEventEngine *)game_new(0x28);
     if (engine) {
         IEventEngine_ctor(engine);
-        *(void **)engine = VTBL_CS4EventEngine;
+        *(void **)engine = VTBL_IEventEngine;
     }
     g_pEventEngine = engine;
-    IEventEngine_SetGuiEventProc(engine, GuiEngine2_EventProc);
+    engine->SetGuiEventProc(GuiEngine2_EventProc);
 }
 
 /* 0x5825a0 - map the system language (2-letter abbreviation) to the game's language id */
-int CC_CDECL S4R_GetSystemLanguage(void)
+int CC_CDECL S4R_GetSystemLanguage()
 {
     static const struct { const char *abbrev; int id; } table[26] = {
         {"DE", 1},  {"GE", 1},  {"EN", 0},  {"CH", 7},  {"ZH", 7},  {"CZ", 13}, {"CE", 13},
@@ -321,7 +322,7 @@ int CC_CDECL S4R_GetSystemLanguage(void)
 }
 
 /* 0x4ec100 */
-bool CC_CDECL S4R_RegisterLibraries(void)
+bool CC_CDECL S4R_RegisterLibraries()
 {
     FUN_0059cf60_LoadLibrary(g_libraryManager, "game.lib", 0);
     FUN_0059cf60_LoadLibrary(g_libraryManager, "gfx.lib", 0);
@@ -329,7 +330,7 @@ bool CC_CDECL S4R_RegisterLibraries(void)
 }
 
 /* 0x4f5650 - new CTextManager(language) */
-void *CC_CDECL S4R_CreateTextManager(int language)
+CTextManager *CC_CDECL S4R_CreateTextManager(int language)
 {
     void *mgr = game_new(8);
     return mgr ? FUN_004f4ed0_CTextManager_ctor(mgr, language) : NULL;
@@ -344,7 +345,7 @@ ATOM CC_CDECL S4R_RegisterWindowClass(HINSTANCE hInstance)
     WNDCLASSEXA wc;
     wc.cbSize        = sizeof wc;
     wc.style         = CS_HREDRAW | CS_VREDRAW;
-    wc.lpfnWndProc   = IEventEngine_GetEventFunction(g_pEventEngine);
+    wc.lpfnWndProc   = g_pEventEngine->GetEventFunction();
     wc.cbClsExtra    = 0;
     wc.cbWndExtra    = 0;
     wc.hInstance     = hInstance;
@@ -358,7 +359,7 @@ ATOM CC_CDECL S4R_RegisterWindowClass(HINSTANCE hInstance)
 }
 
 /* 0x4ebd70 - register the static configuration tables, then the command line */
-bool CC_CDECL S4R_RegisterConfigTables(void)
+bool CC_CDECL S4R_RegisterConfigTables()
 {
     static const struct { uintptr_t table; int count; } tables[] = {
         {0x005DCF20, 0x17B}, {0x005DDAF8, 0x123}, {0x005DC9D0, 0x060}, {0x005DCCD0, 0x012},
@@ -369,14 +370,14 @@ bool CC_CDECL S4R_RegisterConfigTables(void)
 
     g_pConfig = S4R_GetConfig();
     for (size_t i = 0; i < sizeof tables / sizeof tables[0]; i++)
-        Config_RegisterTable(g_pConfig, (const void *)tables[i].table, tables[i].count);
+        g_pConfig->RegisterTable((const void *)tables[i].table, tables[i].count);
     S4R_LoadConfigFiles();
-    Config_SetCommandLine(g_pConfig, "COMMANDLINE", g_argc, g_argv);
+    g_pConfig->SetCommandLine("COMMANDLINE", g_argc, g_argv);
     return true;
 }
 
 /* 0x4e8ff0 - reset some settings that cannot be used on this system (saves GameSettings.cfg after each) */
-void CC_CDECL S4R_ApplyConfigOverrides(void)
+void CC_CDECL S4R_ApplyConfigOverrides()
 {
     if (g_sysInfo_osType == 10) {
         if (g_cfg_7B8D28 != 1)
