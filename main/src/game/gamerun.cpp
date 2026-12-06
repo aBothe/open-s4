@@ -343,8 +343,6 @@ void CC_CDECL S4R_UpdatePlayerColors()
 
 /* a record of 0x1128 bytes per player p at this + 4 + 0x1128 * p (player 0 unused) */
 #define FUN_004b9ce0_PlayerStat_Update ((void (CC_THISCALL *)(void *, int))0x004B9CE0)
-#define FUN_004b72f0_StatValueA ((int (CC_CDECL *)(int))0x004B72F0)
-#define FUN_004b74d0_StatValueB ((int (CC_CDECL *)(int))0x004B74D0)
 #define g_pGameSettingsObj  GAME_VAR(char *, 0x007B65C0)
 #define g_statSnapshotDone  GAME_VAR(uint8_t, 0x0079F3C4)
 
@@ -363,14 +361,30 @@ void CC_THISCALL S4R_Statistic_UpdateLand(char *self)
     }
 }
 
-/* 0x4BA070: two values per player from 0x4B72F0 / 0x4B74D0 */
+/* 0x4b72f0: the first coded value of player p (no range check, as the original): the word at 0x7D1B6C + 0x90 * p,
+   XOR 0x27356334 */
+int CC_CDECL S4R_StatValueA(int player)
+{
+    return (int)(*(const uint32_t *)((uintptr_t)0x007D1B6C + 0x90u * (unsigned)player) ^ 0x27356334u);
+}
+
+/* 0x4b74d0: the second coded value of player p, 0 when p is not in 1..count: the word at 0x7D1B70 + 0x90 * p,
+   XOR 0x17A65B3C */
+int CC_CDECL S4R_StatValueB(int player)
+{
+    if ((unsigned)(player - 1) >= (unsigned)g_numPlayers)
+        return 0;
+    return (int)(*(const uint32_t *)((uintptr_t)0x007D1B70 + 0x90u * (unsigned)player) ^ 0x17A65B3Cu);
+}
+
+/* 0x4BA070: two values per player from S4R_StatValueA / S4R_StatValueB */
 void CC_THISCALL S4R_Statistic_UpdateValues(char *self)
 {
     int n = g_numPlayers;
     for (int p = 1; p <= n; p++) {
         int *v = (int *)((char *)self + 0x218C + 0x1128 * (p - 1));
-        v[0]   = FUN_004b72f0_StatValueA(p);
-        v[1]   = FUN_004b74d0_StatValueB(p);
+        v[0]   = S4R_StatValueA(p);
+        v[1]   = S4R_StatValueB(p);
     }
 }
 
