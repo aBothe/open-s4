@@ -31,23 +31,17 @@ struct Resolution { int width, height; };
 /* std::string::append(const char *, size_t) of MSVCP60 */
 #define MSVCP60_AppendN  ((MsvcString * (CC_THISCALL *)(MsvcString *, const char *, unsigned))IAT_PTR(0x005C13BC))
 
-/* CGfxManager (original): the GUI graphics sets; set n is loaded when the dword at +0x88C + n * 0x10 is set */
-#define GfxManager_ctor   ((void *(CC_THISCALL *)(void *, bool highColor, bool addOn, bool missionCD))0x00583AA0)
-#define GfxManager_Init   ((bool (CC_THISCALL *)(void *))0x00583D80)
-#define GfxManager_Unload ((void (CC_THISCALL *)(void *, int set))0x00587EA0)  /* -1: all */
-#define GfxManager_Load   ((bool (CC_THISCALL *)(void *, int set, int a, int b, int c))0x00583F40)
-#define GfxManager_Reload ((GfxReloadProc)0x00587BE0)                         /* GfxEngine's reload callback */
-#define GFX_MANAGER_SIZE  0xCA8
-static bool GfxSetLoaded(int set) { return *(int *)((char *)g_pGfxManager + 0x88C + set * 0x10) != 0; }
+/* CGfxManager (gfxmanager.cpp): the graphics files; file n is loaded when its images are */
+static bool GfxSetLoaded(int set) { return g_pGfxManager->gfx[set].data != NULL; }
 static void GfxUnloadIfLoaded(int set)
 {
     if (GfxSetLoaded(set))
-        GfxManager_Unload(g_pGfxManager, set);
+        g_pGfxManager->DisableGfxFile(set);
 }
 static void GfxLoadIfNotLoaded(int set, int a)
 {
     if (!GfxSetLoaded(set))
-        GfxManager_Load(g_pGfxManager, set, a, 1, -1);
+        g_pGfxManager->EnableGfxFile(set, a, true, -1);
 }
 
 /* the map as GfxEngine reads it (logic.cpp has the same globals) */
@@ -274,31 +268,31 @@ bool CC_CDECL S4R_InitGfxManager()
         S4R_Trace("Error getting BIT MODE from Graphic Engine!");
         return false;
     }
-    void *mem = game_new(GFX_MANAGER_SIZE);
-    void *mgr = NULL;
+    void        *mem = game_new(sizeof(CGfxManager));
+    CGfxManager *mgr = NULL;
     if (mem) {
         bool missionCD = g_pMissionCD2->IsAvailable() || g_pMissionCD3->IsAvailable();
         bool addOn     = g_pAddOn->IsAvailable();
-        mgr            = GfxManager_ctor(mem, bits == 2, addOn, missionCD);
+        mgr            = new (mem) CGfxManager(bits == 2, addOn, missionCD);
     }
     g_pGfxManager = mgr;
     /* bug of the original kept: Init is called on a failed allocation (NULL) too */
-    if (!GfxManager_Init(mgr)) {
-        void *obj = g_pGfxManager;
+    if (!mgr->Init()) {
+        CGfxManager *obj = g_pGfxManager;
         if (obj) {
-            FUN_00583c30_GfxManager_dtor(obj);
+            obj->~CGfxManager();
             game_delete(obj);
         }
         g_pGfxManager = NULL;
         return false;
     }
     if (g_pGame == NULL) {
-        GfxManager_Load(g_pGfxManager, 0, 9, 1, -1); /* the menus */
+        g_pGfxManager->EnableGfxFile(0, 9, true, -1); /* the menus */
     } else {
-        GfxManager_Load(g_pGfxManager, 1, 8, 1, -1); /* the game: common set, Roman set */
-        GfxManager_Load(g_pGfxManager, 9, 9, 1, -1);
+        g_pGfxManager->EnableGfxFile(1, 8, true, -1); /* the game: common set, Roman set */
+        g_pGfxManager->EnableGfxFile(9, 9, true, -1);
     }
-    g_pGfxEngine->SetReloadCallback(GfxManager_Reload);
+    g_pGfxEngine->SetReloadCallback(S4R_GfxReload);
     g_pGfxEngine->SetOwnerIDCallback(S4R_GfxOwnerId);
     return true;
 }
@@ -349,8 +343,8 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
         g_pGfxEngine->RebuildRenderEnvironment(g_renderCfg);
     }
     if (((old.flags & GFX_CFG_OBJECT_HW) != 0) != ((g_renderCfg.flags & GFX_CFG_OBJECT_HW) != 0)) {
-        GfxManager_Unload(g_pGfxManager, -1);
-        GfxManager_Init(g_pGfxManager);
+        g_pGfxManager->DisableGfxFile(-1);
+        g_pGfxManager->Init();
     }
 
     /* the GUI sets: 0 menus, 9 Romans, 0x13 Vikings, 0x1D Mayans, 0x27 Trojans, 1 common in-game set;

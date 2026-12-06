@@ -135,7 +135,7 @@ CGameState *CC_CDECL CStateMainMenu::Create(int param) { return new CStateMainMe
 static bool StartNetGame(void)
 {
     void *settings = game_new(0x4C4);
-    g_gameSettings = settings ? FUN_004ed920_GameSettings_ctor(settings) : NULL;
+    g_gameSettings = settings ? (char *)new (settings) CGameSettings : NULL;
     int localPlayerCreator = 0;
 
     /* CFile f; (inlined constructor) */
@@ -298,7 +298,7 @@ static bool ShowHtmlPage(MsvcString *(CC_CDECL *getPath)(MsvcString *))
     MsvcString anchor, path;
     anchor.Init("");
     getPath(&path);
-    return FUN_004ed430_ShowHtml(path, anchor);
+    return S4R_ShowHtml(path, anchor);
 }
 
 bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)

@@ -130,7 +130,7 @@ bool CC_CDECL CGameStateHandler::Init()
     /* any other "gamemode": start a game directly */
     void *game = game_new(0x4C4);
     if (game)
-        game = FUN_004ed920_GameSettings_ctor(game);
+        game = new (game) CGameSettings;
     g_gameSettings = (char *)game;
     if (!FUN_004eb620())
         return false;
@@ -182,8 +182,8 @@ void CC_CDECL CGameStateHandler::Shutdown()
         g_pGfxEngine = NULL;
     }
     if (g_pGfxManager) {
-        void *obj = g_pGfxManager;
-        FUN_00583c30_GfxManager_dtor(obj);
+        CGfxManager *obj = g_pGfxManager;
+        obj->~CGfxManager();
         game_delete(obj);
         g_pGfxManager = NULL;
     }

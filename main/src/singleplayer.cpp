@@ -89,11 +89,7 @@ static const int *const kBriefingTextIds[4][4] = {
 
 #define FUN_004e98c0_Decrypt           ((void (CC_CDECL *)(void *, int))0x004E98C0)
 #define FUN_004e99d0_Crc               ((unsigned (CC_CDECL *)(const void *, int))0x004E99D0)
-#define FUN_00587ea0_GfxManager        ((void (CC_THISCALL *)(void *, int))0x00587EA0)
-#define FUN_00583f40_GfxManager        ((void (CC_THISCALL *)(void *, int, int, int, int))0x00583F40)
 #define FUN_004d0670                   ((bool (CC_CDECL *)(void))0x004D0670)
-#define FUN_004ee590_GameSettings_LoadMap \
-    ((bool (CC_THISCALL *)(void *, MsvcString, int, int, int, int, int, int, int, int, int))0x004EE590)
 #define FUN_0057b320_GetLocalAddress   ((unsigned (CC_THISCALL *)(void *))0x0057B320)
 #define FUN_004bdae0_GetPlayerName     ((MsvcWString * (CC_CDECL *)(MsvcWString *))0x004BDAE0) /* returns std::wstring */
 #define FUN_004cf690_DrawMinimap       ((void (CC_CDECL *)(void *, uint16_t *, unsigned, int, int))0x004CF690)
@@ -107,7 +103,7 @@ static void DeleteGameSettings()
 {
     char *gs = g_gameSettings;
     if (gs) {
-        FUN_004edf10_GameSettings_dtor(gs);
+        ((CGameSettings *)gs)->~CGameSettings();
         game_delete(gs);
         g_gameSettings = NULL;
     }
@@ -514,15 +510,15 @@ static void *NewNetGame()
 /* "OK": load the campaign map into new game settings and start the game */
 static void StartCampaignMission(int campaign, int mission)
 {
-    FUN_00587ea0_GfxManager(g_pGfxManager, 1);
+    g_pGfxManager->DisableGfxFile(1);
     if (!FUN_004d0670()) {
         CGameStateHandler::PushState(STATE_MESSAGE, 0x95E);
         g_stateListChanged = 1;
         return;
     }
-    FUN_00583f40_GfxManager(g_pGfxManager, 1, 8, 1, -1);
+    g_pGfxManager->EnableGfxFile(1, 8, true, -1);
     void *mem      = game_new(0x4C4);
-    g_gameSettings = mem ? FUN_004ed920_GameSettings_ctor(mem) : NULL;
+    g_gameSettings = mem ? (char *)new (mem) CGameSettings : NULL;
 
     char path[256];
     crt_snprintf(path, 0xFF, g_campaignMapFormat[campaign - 1].CStr(), mission + 1);
@@ -532,7 +528,7 @@ static void StartCampaignMission(int campaign, int mission)
     if (g_pFileSystem->FindFile(&file, path, 0x300004)) {
         MsvcString arg; /* by value: the callee destroys it */
         MSVCP60_CopyCtor(&arg, &file);
-        loaded = FUN_004ee590_GameSettings_LoadMap(g_gameSettings, arg, 1, 0, 0, 1, 0, g_localAILevel, -1, 0, 0);
+        loaded = g_pGameSettings->LoadMap(arg, 1, 0, 0, 1, 0, g_localAILevel, -1, 0, 0);
     }
     if (!loaded) {
         ShowError(DLG_BRIEFING, g_pTextManager->GetText(0x95A));
