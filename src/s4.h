@@ -113,6 +113,30 @@ inline CEvn_Event::CEvn_Event(unsigned type_, unsigned wParam_, unsigned lParam_
     void        **target = engine ? engine->CurrentHandle() : NULL;
     extra = target ? (unsigned)(uintptr_t)*target : 0;
 }
+/* CEvn_Logic (vtable import 0x5C10AC): a CEvn_Event with three more fields, used for game commands.
+ * The game builds it either inline (FromInline) or with the imported constructor of CEvn_Event
+ * (FromImport), then switches the vtable; the destructor is inline and trivial. */
+struct CEvn_Logic : CEvn_Event {
+    unsigned logic18; /* +0x18 */
+    uint16_t logic1c; /* +0x1c */
+    uint8_t  player;  /* +0x1e: sender, the local player number for commands sent to the session */
+
+    explicit CEvn_Logic(unsigned type_) : CEvn_Event(type_, 0, 0), logic18(0), logic1c(0), player(0)
+    {
+        vtable = IAT_PTR(0x005C10AC);
+    }
+    static void FromImport(CEvn_Logic *ev, unsigned type_, uint8_t player_);
+};
+/* ??0CEvn_Event@@QAE@IIIE@Z (EventEngine.dll): CEvn_Event(type, wParam, lParam, flag) */
+#define CEvn_Event_ctor ((CEvn_Event * (CC_THISCALL *)(CEvn_Event *, unsigned, unsigned, unsigned, uint8_t))IAT_PTR(0x005C10B0))
+inline void CEvn_Logic::FromImport(CEvn_Logic *ev, unsigned type_, uint8_t player_)
+{
+    CEvn_Event_ctor(ev, type_, 0, 0, 0);
+    ev->vtable  = IAT_PTR(0x005C10AC);
+    ev->player  = player_;
+    ev->logic18 = 0;
+    ev->logic1c = 0;
+}
 #define GetEvnInterfaceVersion        ((int (CC_STDCALL *)(void))IAT_PTR(0x005C1098))
 #define IEventEngine_ctor             ((void *(CC_THISCALL *)(void *))IAT_PTR(0x005C10B8))
 #define CEvn_Event_vftable            IAT_PTR(0x005C10A8)
@@ -149,6 +173,15 @@ public:
     bool SetTooltip(const char *text) { return ((bool (CC_STDCALL *)(IGuiEngine *, const char *))IAT_PTR(0x005C1284))(this, text); }
     bool SetTooltipExt(const char *text) { return ((bool (CC_STDCALL *)(IGuiEngine *, const char *))IAT_PTR(0x005C1280))(this, text); }
     void EnableEventInput(bool enable) { ((void (CC_STDCALL *)(IGuiEngine *, bool))IAT_PTR(0x005C12A4))(this, enable); }
+    const char *GetText(int dialog, int ctrl) { return ((const char *(CC_STDCALL *)(IGuiEngine *, int, int))IAT_PTR(0x005C1274))(this, dialog, ctrl); }
+    bool EraseOwnerImage(int dialog, int ctrl) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int))IAT_PTR(0x005C1254))(this, dialog, ctrl); }
+    /* SGuiRect &rect, unsigned short *&pixels, unsigned &pitch */
+    bool LockOwnerImage(int dialog, int ctrl, void *rect, uint16_t **pixels, unsigned *pitch)
+    {
+        return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, void *, uint16_t **, unsigned *))IAT_PTR(0x005C1244))(
+            this, dialog, ctrl, rect, pixels, pitch);
+    }
+    bool UnlockOwnerImage(int dialog, int ctrl) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int))IAT_PTR(0x005C1240))(this, dialog, ctrl); }
 };
 #define GetGuiInterfaceVersion ((unsigned (CC_STDCALL *)(void))IAT_PTR(0x005C129C))
 #define IGuiEngine_ctor        ((IGuiEngine * (CC_THISCALL *)(void *))IAT_PTR(0x005C123C))
@@ -357,6 +390,18 @@ public:
     virtual bool HandleEvent(const CEvn_Event *ev) { (void)ev; return false; } /* 0x4bca20 */
 };
 
+/* The running game (state factory 0x4C4850, vtable 0x5D8FB0). Still original except the function that
+ * ends the game (ingame.cpp); the members are reached through their offsets. Never constructed here. */
+class CStateGame : public CGameState {
+public:
+    void OnGameEnd(); /* 0x4c5b90, called by Run 0x4c54a0 */
+
+    void    *Session20() { return (char *)this + 0x20; }       /* object tested by 0x5839F0 */
+    int     &ResultTeam() { return *(int *)((char *)this + 0x58); } /* compared with the local player's team */
+    uint8_t &EndRequested() { return *((uint8_t *)this + 0xDB); } /* set by HandleEvent on event 0x17 */
+};
+void CC_THISCALL S4R_CStateGame_OnGameEnd(CStateGame *self);
+
 /* main menu, menustate.cpp; 0x10 bytes, vtable 0x5D9904 in the original */
 class CStateMainMenu : public CGameState {
 public:
@@ -375,6 +420,69 @@ CStateMainMenu *CC_THISCALL S4R_MainMenuState_DeletingDtor(CStateMainMenu *self,
 void CC_THISCALL S4R_MainMenuState_dtor(CStateMainMenu *self);
 bool CC_THISCALL S4R_MainMenuState_HandleEvent(CStateMainMenu *self, const CEvn_Event *ev);
 bool CC_THISCALL S4R_MainMenuState_Run(CStateMainMenu *self);
+
+/* The single-player states of singleplayer.cpp. Each is created by its factory (the address the
+ * state list stores, hooked), keeps the size of the original and has its own vtable. */
+class CStateLocalType : public CGameState {      /* "Single Player" screen (dialog 7); 4 bytes, vtable 0x5D9808 */
+public:
+    explicit CStateLocalType(int param);           /* 0x4d45c0 */
+    ~CStateLocalType() override;                   /* 0x4d4650 (deleting: 0x4d4630) */
+    bool Run() override;                           /* 0x4d4930 */
+    bool HandleEvent(const CEvn_Event *ev) override; /* 0x4d46a0 */
+    void Open();                                   /* 0x4d49a0 */
+    static CGameState *CC_CDECL Create(int param); /* 0x4d4560 */
+};
+class CStateCampaign3X3 : public CGameState {    /* "The Three Races Campaign" (dialog 8); 4 bytes, vtable 0x5D8B38 */
+public:
+    explicit CStateCampaign3X3(int param);         /* 0x4c2a70 */
+    ~CStateCampaign3X3() override;                 /* 0x4c2b10 (deleting: 0x4c2af0) */
+    bool Run() override;                           /* 0x4c2ce0 */
+    bool HandleEvent(const CEvn_Event *ev) override; /* 0x4c2b60 */
+    void Open();                                   /* 0x4c2d50 */
+    static CGameState *CC_CDECL Create(int param); /* 0x4c2a10 */
+};
+class CStateBriefing : public CGameState {       /* mission briefing (dialog 0xA); 0x10 bytes, vtable 0x5D8A54 */
+public:
+    explicit CStateBriefing(int param);            /* 0x4c1310: param = mission << 16 | campaign */
+    ~CStateBriefing() override;                    /* 0x4c15f0 (deleting: 0x4c15d0) */
+    bool Run() override;                           /* 0x4c1ee0 */
+    bool HandleEvent(const CEvn_Event *ev) override; /* 0x4c1640 */
+    void ShowPreview(bool show);                   /* 0x4c1f70 */
+    void Open();                                   /* 0x4c2030 */
+    bool CreateGui(void *guiSet);                  /* 0x4c22d0 */
+    static CGameState *CC_CDECL Create(int param); /* 0x4c0eb0 */
+    static void CC_CDECL SetTexts(int campaign, int mission); /* 0x4c2420 */
+
+    int     m_campaign;     /* +4: 0 = no campaign (map chosen elsewhere), 1 Romans, 2 Vikings, 3 Mayas, 4 Dark Tribe */
+    int     m_mission;      /* +8: 0-based */
+    uint8_t m_previewShown; /* +0xc: minimap drawn into the preview image */
+};
+class CStateEndStatistic : public CGameState {   /* statistics after a game (dialog 0xD); 4 bytes, vtable 0x5D8EC8 */
+public:
+    explicit CStateEndStatistic(int param);        /* 0x4c3f30 */
+    ~CStateEndStatistic() override;                /* 0x4c4050 (deleting: 0x4c4030) */
+    bool Run() override;                           /* 0x4c4370 */
+    bool HandleEvent(const CEvn_Event *ev) override; /* 0x4c40a0 */
+    void Open();                                   /* 0x4c43e0 */
+    bool CreateGui(void *guiSet);                  /* 0x4c4680 */
+    static CGameState *CC_CDECL Create(int param); /* 0x4c3ed0 */
+};
+
+/* hook entry points on the original members of a state class C (qualified calls, no virtual dispatch) */
+#define S4R_STATE_HOOKS(C)                                                     \
+    C   *CC_THISCALL S4R_##C##_ctor(C *self, int param);                       \
+    C   *CC_THISCALL S4R_##C##_DeletingDtor(C *self, int flags);               \
+    void CC_THISCALL S4R_##C##_dtor(C *self);                                  \
+    bool CC_THISCALL S4R_##C##_Run(C *self);                                   \
+    bool CC_THISCALL S4R_##C##_HandleEvent(C *self, const CEvn_Event *ev);     \
+    void CC_THISCALL S4R_##C##_Open(C *self);
+S4R_STATE_HOOKS(CStateLocalType)
+S4R_STATE_HOOKS(CStateCampaign3X3)
+S4R_STATE_HOOKS(CStateBriefing)
+S4R_STATE_HOOKS(CStateEndStatistic)
+void CC_THISCALL S4R_CStateBriefing_ShowPreview(CStateBriefing *self, bool show);
+bool CC_THISCALL S4R_CStateBriefing_CreateGui(CStateBriefing *self, void *guiSet);
+bool CC_THISCALL S4R_CStateEndStatistic_CreateGui(CStateEndStatistic *self, void *guiSet);
 
 /* ===================================================================== */
 /* Global variables                                                       */
@@ -562,7 +670,7 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define FUN_004f43d0_Music_Play             ((void (CC_THISCALL *)(void *, int, int, const char *))0x004F43D0) /* -> StartPlaylist */
 #define FUN_004f4450_Music_Stop             ((void (CC_THISCALL *)(void *))0x004F4450)
 #define FUN_004f4470_Music_StopSpeech       ((void (CC_THISCALL *)(void *))0x004F4470)
-#define FUN_004f37a0_PlaySound              ((void (CC_CDECL *)(const char *, int, int))0x004F37A0)
+#define FUN_004f37a0_Music_PlaySpeech       ((void (CC_THISCALL *)(void *, const char *, int, int))0x004F37A0)
 /* GUI sounds and menu helpers */
 #define FUN_005723d0_GuiSound               ((void (CC_CDECL *)(int))0x005723D0)
 #define FUN_004d56c0_GetManualPath          ((MsvcString * (CC_CDECL *)(MsvcString *))0x004D56C0)  /* returns std::string */
@@ -668,6 +776,21 @@ void  CC_CDECL    S4R_UpdateLobbyList();                                        
 
 /* gamestate.cpp: send a menu command to the current state (CEvn_Event built like the game's inline code) */
 void S4R_SendCommand(unsigned type, unsigned wParam = 0, unsigned lParam = 0);
+
+/* singleplayer.cpp */
+int   CC_CDECL    S4R_GetCampaignProgress(int campaign);                                      /* 0x4e9470 */
+bool  CC_CDECL    S4R_LocalTypeDialogProc(int event, int ctrl, int param);                    /* 0x53cad0 */
+void  CC_CDECL    S4R_InitLocalTypeDialog();                                                  /* 0x53ca30 */
+bool  CC_CDECL    S4R_Campaign3X3DialogProc(int event, int ctrl, int param);                  /* 0x533de0 */
+void  CC_CDECL    S4R_InitCampaign3X3Dialog();                                                /* 0x533bf0 */
+bool  CC_CDECL    S4R_BriefingDialogProc(int event, int ctrl, int param);                     /* 0x534570 */
+void  CC_CDECL    S4R_InitBriefingDialog();                                                   /* 0x534460 */
+bool  CC_CDECL    S4R_EndStatisticDialogProc(int event, int ctrl, int param);                 /* 0x541980 */
+
+/* ingame.cpp */
+bool  CC_CDECL    S4R_ExtrasDialogProc(int event, int ctrl, int param);                       /* 0x56f1d0 */
+bool  CC_CDECL    S4R_QuitDialogProc(int event, int ctrl, int param);                         /* 0x564390 */
+void  CC_CDECL    S4R_InitQuitDialog();                                                       /* 0x564360 */
 
 /* diagnostics of the rebuild itself */
 void S4R_Log(const char *fmt, ...);

@@ -65,6 +65,7 @@ struct MsvcString {
 #define MSVCP60_Tidy    ((void (CC_THISCALL *)(MsvcString *, bool))IAT_PTR(0x005C153C))
 #define MSVCP60_Assign  ((MsvcString * (CC_THISCALL *)(MsvcString *, const char *, unsigned))IAT_PTR(0x005C156C))
 #define MSVCP60_EqCStr  ((bool (CC_CDECL *)(const MsvcString *, const char *))IAT_PTR(0x005C1430))
+#define MSVCP60_NeCStr  ((bool (CC_CDECL *)(const MsvcString *, const char *))IAT_PTR(0x005C1494))
 #define MSVCP60_EqStr   ((bool (CC_CDECL *)(const MsvcString *, const MsvcString *))IAT_PTR(0x005C14C4))
 #define MSVCP60_AssignStr ((MsvcString * (CC_THISCALL *)(MsvcString *, const MsvcString *, unsigned, unsigned))IAT_PTR(0x005C1594))
 #define MSVCP60_CompareCStr ((int (CC_THISCALL *)(const MsvcString *, unsigned, unsigned, const char *, unsigned))IAT_PTR(0x005C142C))

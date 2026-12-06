@@ -1,0 +1,259 @@
+/*
+ * ingame.cpp - leaving a running game through "Extras" -> "Quit" -> "Yes"
+ *
+ *   0x56F1D0  "Extras" dialog of the in-game GUI (dialog 8 of the game's GUI set, not of the start screens)
+ *   0x564390  quit confirmation (dialog 0x22); "Yes" sends event 0x17 to the current state
+ *   0x4C5B90  CStateGame: end of the game, queues the statistics and the menu to return to
+ *
+ * The rest of CStateGame (0x4C4850) stays original: its HandleEvent (0x4C75F0) sets the end flag
+ * (this+0xDB) on event 0x17, and its Run (0x4C54A0) calls the end function in the next game tick.
+ * The "Extras" button of the in-game toolbar (0x563F2D, inside a larger original function) opens 0x56F1D0.
+ */
+#include "s4.h"
+
+#define DLG_EXTRAS 8    /* in the game's GUI set */
+#define DLG_QUIT   0x22
+#define DLG_GOALS  0x23 /* opened by the second Extras button; its procedure 0x554720 is original */
+
+/* commands sent by these dialogs (CEvn_Event::type); 0x17 is handled by CStateGame::HandleEvent */
+#define CMD_EXTRAS_CLOSE   0x192 /* sent first by every Extras button */
+#define CMD_EXTRAS_0x3A0   0x28
+#define CMD_EXTRAS_GOALS   0x1B4 /* the second button in an economy game, instead of dialog 0x23 */
+#define CMD_EXTRAS_0x3A3   0x1E
+#define CMD_QUIT_GAME      0x17
+#define CMD_QUIT_NO_1      0x25B
+#define CMD_QUIT_NO_2      0x269
+#define CMD_GAME_ENDED     0xFA2 /* sent to the game session by OnGameEnd */
+
+/* ------------------------------------------------------------------------ */
+/* game data used here                                                       */
+/* ------------------------------------------------------------------------ */
+/* the in-game GUI object: +0x1c = the open pop-up dialog, -1 for none */
+#define g_pIngameGui            GAME_VAR(char *, 0x00A32A30)
+#define IngamePopup()           (*(int *)(g_pIngameGui + 0x1C))
+/* game type object: +0x50 == 3 for an economy game, which ends with CStateEcoStatistic */
+#define g_pGameType             GAME_VAR(char *, 0x00A326C0)
+#define g_extrasEconomyGame     GAME_VAR(uint8_t, 0x00A30E38) /* set when dialog 8 opens */
+#define g_briefingSubtitleStr   ((const MsvcString *)0x007B43FC) /* see singleplayer.cpp */
+
+#define g_localPlayer           GAME_VAR(int, 0x007D2080)
+#define g_playerTeam(n)         GAME_VAR(int, 0x008076DC + 4 * (n))
+#define g_statHistory           ((void *)0x00789C40)
+#define g_statistic             ((const char *)0x00795938) /* the statistics of the running game, 0x9A70 bytes */
+
+#define STATE_ECO_STATISTIC     ((GameStateFactory)0x004C3780) /* CStateEcoStatistic */
+#define STATE_0x4C06A0          ((GameStateFactory)0x004C06A0) /* param = mission; after campaigns 12 and 15 */
+#define STATE_0x4DD7F0          ((GameStateFactory)0x004DD7F0) /* param = campaign 1..3, after its third mission */
+
+#define GoalsDialogProc         ((GuiDialogProc)0x00554720) /* dialog 0x23 (assumed: mission goals), original */
+
+/* a copy of the statistics object, passed by value (0x9A70 bytes) */
+struct CStatisticCopy {
+    const void *vtable; /* 0x5D7D1C */
+    char        data[0x9A6C];
+};
+#define FUN_004a4290_StatHistory_Mark ((void (CC_THISCALL *)(void *))0x004A4290)
+#define FUN_004a42a0_StatHistory_Add  ((void (CC_THISCALL *)(void *, CStatisticCopy))0x004A42A0) /* ret 0x9A70 */
+#define FUN_005839f0_IsType4          ((bool (CC_THISCALL *)(void *))0x005839F0) /* [this+0x3c] == 4 */
+#define FUN_0057c980_Session_Send     ((void (CC_THISCALL *)(void *, CEvn_Event *))0x0057C980)
+#define FUN_00579de0                  ((void (CC_THISCALL *)(void *))0x00579DE0)
+#define FUN_004e9640_SetCampaignProgress ((void (CC_CDECL *)(int campaign, int missionsWon))0x004E9640)
+
+static void SetTooltip(int param) { g_pGuiEngine->SetTooltip(param == -1 ? g_emptyText : g_pTextManager->GetText(param)); }
+static void SetTooltipExt(int param) { g_pGuiEngine->SetTooltipExt(param == -1 ? g_emptyText : g_pTextManager->GetText(param)); }
+
+static void SendLogic(unsigned type)
+{
+    CEvn_Logic ev(type);
+    g_pEventEngine->SendAMessage(ev);
+}
+
+/* close the open pop-up dialog of the in-game GUI and open `dialog` in its place */
+static void OpenPopup(int dialog, GuiDialogProc proc)
+{
+    if (IngamePopup() != -1) {
+        g_pGuiEngine->CloseDialog(IngamePopup());
+        IngamePopup() = -1;
+    }
+    g_pGuiEngine->OpenDialog(dialog, proc);
+    IngamePopup() = dialog;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 0x56F1D0 - "Extras" (dialog 8)                                            */
+/* ------------------------------------------------------------------------ */
+
+bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
+{
+    if (!g_pEventEngine)
+        return false;
+    switch (event) {
+    case GUI_EVENT_OPEN:
+        g_pGuiEngine->SelectControl(DLG_EXTRAS, 0x3A0, true);
+        g_extrasEconomyGame = *(int *)(g_pGameType + 0x50) == 3;
+        /* the mission goals button: only with a briefing text, or in an economy game */
+        if (!MSVCP60_NeCStr(g_briefingSubtitleStr, g_emptyText) && !g_extrasEconomyGame)
+            g_pGuiEngine->EnableControl(DLG_EXTRAS, 0x3A1, false);
+        else
+            g_pGuiEngine->EnableControl(DLG_EXTRAS, 0x3A1, true);
+        break;
+    case GUI_EVENT_HOVER:       FUN_005723d0_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
+    case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
+    case GUI_EVENT_TOOLTIP_EXT: SetTooltipExt(param); break;
+    case GUI_EVENT_CLICK:
+        switch (ctrl & 0xFFFF) {
+        case 0x3A0: {
+            FUN_005723d0_GuiSound(2);
+            CEvn_Logic close(0); /* built with the imported constructor here, inline everywhere else */
+            CEvn_Logic::FromImport(&close, CMD_EXTRAS_CLOSE, 0);
+            g_pEventEngine->SendAMessage(close);
+            SendLogic(CMD_EXTRAS_0x3A0);
+            break;
+        }
+        case 0x3A1:
+            FUN_005723d0_GuiSound(2);
+            SendLogic(CMD_EXTRAS_CLOSE);
+            if (g_extrasEconomyGame)
+                SendLogic(CMD_EXTRAS_GOALS);
+            else if (g_pIngameGui)
+                OpenPopup(DLG_GOALS, GoalsDialogProc);
+            break;
+        case 0x3A2: /* "Quit" */
+            FUN_005723d0_GuiSound(2);
+            SendLogic(CMD_EXTRAS_CLOSE);
+            if (g_pIngameGui)
+                OpenPopup(DLG_QUIT, S4R_QuitDialogProc);
+            S4R_Log("extras: quit");
+            break;
+        case 0x3A3:
+            FUN_005723d0_GuiSound(2);
+            SendLogic(CMD_EXTRAS_CLOSE);
+            SendLogic(CMD_EXTRAS_0x3A3);
+            break;
+        }
+        break;
+    }
+    return true;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 0x564390 - quit confirmation (dialog 0x22)                                */
+/* ------------------------------------------------------------------------ */
+
+void CC_CDECL S4R_InitQuitDialog()
+{
+    if (g_pTextManager)
+        g_pGuiEngine->SetText(DLG_QUIT, 0x42E, g_pTextManager->GetText(0x7BF));
+}
+
+bool CC_CDECL S4R_QuitDialogProc(int event, int ctrl, int param)
+{
+    if (!g_pEventEngine)
+        return false;
+    switch (event) {
+    case GUI_EVENT_OPEN:        S4R_InitQuitDialog(); break;
+    case GUI_EVENT_HOVER:       FUN_005723d0_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
+    case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
+    case GUI_EVENT_TOOLTIP_EXT: SetTooltipExt(param); break;
+    case GUI_EVENT_CLICK:
+        switch (ctrl & 0xFFFF) {
+        case 0x42F: /* "Yes" */
+            FUN_005723d0_GuiSound(2);
+            S4R_Log("quit confirmed");
+            S4R_SendCommand(CMD_QUIT_GAME);
+            break;
+        case 0x430: /* "No" */
+            FUN_005723d0_GuiSound(2);
+            S4R_SendCommand(CMD_QUIT_NO_1);
+            S4R_SendCommand(CMD_QUIT_NO_2);
+            break;
+        }
+        break;
+    }
+    return true;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 0x4C5B90 - CStateGame: the game has ended                                 */
+/* ------------------------------------------------------------------------ */
+
+/* the main menu sub-menu to return to after a game of campaign `c` (CStateMainMenu parameter);
+   index c - 1 for c = 1..24, from the two tables at 0x4C60C4 / 0x4C608C */
+static const uint8_t kReturnMenu[24] = {
+    2, 2, 2,          /* 1-3: Romans, Vikings, Mayas -> CStateCampaign3X3 */
+    1,                /* 4: Dark Tribe */
+    6, 8, 7, 9, 9,    /* 5-9: Mission CD */
+    0,                /* 10 */
+    11, 13, 12, 15, 14, /* 11-15: Add-On */
+    0,                /* 16 */
+    16, 16, 16, 16,   /* 17-20: Mission CD 2 ("New World") */
+    17, 17, 17, 17,   /* 21-24: Mission CD 3 */
+};
+
+void CStateGame::OnGameEnd()
+{
+    /* keep the statistics of this game */
+    FUN_004a4290_StatHistory_Mark(g_statHistory);
+    {
+        CStatisticCopy copy;
+        copy.vtable = (const void *)0x005D7D1C;
+        memcpy(copy.data, g_statistic + 4, sizeof copy.data);
+        FUN_004a42a0_StatHistory_Add(g_statHistory, copy);
+    }
+    if (!FUN_005839f0_IsType4(g_pGameType))
+        CGameStateHandler::PushState(*(int *)(g_pGameType + 0x50) == 3 ? STATE_ECO_STATISTIC : STATE_END_STATISTIC, 0);
+
+    CEvn_Logic ended(0);
+    CEvn_Logic::FromImport(&ended, CMD_GAME_ENDED, (uint8_t)g_localPlayer);
+    FUN_0057c980_Session_Send(g_pNetGame, &ended);
+    EndRequested() = 0;
+    char *net = (char *)g_pNetGame;
+    FUN_00579de0(*(void **)(net + 8));
+    net[6] = 0;
+
+    bool won = ResultTeam() == g_playerTeam(g_localPlayer);
+    int  menu;
+    if (FUN_005839f0_IsType4(Session20())) {
+        menu = 3;
+    } else if (GS_INT(0x290) != 3) { /* not a campaign game */
+        menu = 0;
+    } else {
+        int mission = GS_INT(0x2B8); /* 0-based */
+        if (won && S4R_GetCampaignProgress(GS_INT(0x2B4)) < mission + 1)
+            FUN_004e9640_SetCampaignProgress(GS_INT(0x2B4), mission + 1);
+
+        int campaign = GS_INT(0x2B4);
+        if (campaign == 4 && won && GS_INT(0x2B8) == 11) {
+            /* the Dark Tribe campaign won: closing video */
+            if (g_cfgPlayIntro == 1)
+                CGameStateHandler::PushState(STATE_VIDEO, 6);
+            menu = 0;
+        } else if (campaign == 15 && won) {
+            if (GS_INT(0x2B8) == 4 && g_cfgPlayIntro == 1)
+                CGameStateHandler::PushState(STATE_VIDEO, 9);
+            if (GS_INT(0x2B8) == 11 && g_cfgPlayIntro == 1)
+                CGameStateHandler::PushStateInlined(STATE_VIDEO, 10);
+            switch (GS_INT(0x2B8)) {
+            case 1: case 3: case 6: case 8: case 9:
+                CGameStateHandler::PushStateInlined(STATE_0x4C06A0, GS_INT(0x2B8));
+                break;
+            }
+            menu = 14;
+        } else if (campaign == 12 && won) {
+            if (GS_INT(0x2B8) == 1)
+                CGameStateHandler::PushStateInlined(STATE_0x4C06A0, -1);
+            menu = 13;
+        } else if (GS_INT(0x2B8) == 2 && won && (campaign == 1 || campaign == 2 || campaign == 3)) {
+            /* the last mission of a race won */
+            CGameStateHandler::PushStateInlined(STATE_0x4DD7F0, campaign);
+            menu = 0;
+        } else {
+            menu = (unsigned)(campaign - 1) < 24 ? kReturnMenu[campaign - 1] : 0;
+        }
+    }
+    S4R_Log("game ended (won %d), back to main menu %d", won, menu);
+    CGameStateHandler::PushStateInlined(STATE_MAIN_MENU, menu);
+    g_stateListChanged = 1;
+}
+
+void CC_THISCALL S4R_CStateGame_OnGameEnd(CStateGame *self) { self->OnGameEnd(); }
