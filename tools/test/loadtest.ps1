@@ -4,8 +4,9 @@
 # and remove the save again.
 # Stops if Save\S4RLoadTest.exe exists already. With -Original or -FixedWaits (for runs with S4REBUILD_SKIP
 # of these states) the clicks use fixed waits.
+#   -DeleteBeforeOk  remove the save after it was chosen, to test the error path of the loader
 #   -Save saveR   the file build\test\<Save>.exe   -PlaySec  seconds in the loaded game before the screenshot
-param([string]$Save = "saveR", [string]$Name = "", [switch]$Original, [switch]$FixedWaits, [int]$PlaySec = 4)
+param([string]$Save = "saveR", [string]$Name = "", [switch]$Original, [switch]$FixedWaits, [switch]$DeleteBeforeOk, [int]$PlaySec = 4)
 . "$PSScriptRoot\common.ps1"
 if (Test-GameRunning) { Write-Output "S4_Main is running - not starting a test"; exit 2 }
 if (-not $Name) { $Name = "load" + $(if ($Original) { "-orig" } else { "" }) }
@@ -23,6 +24,7 @@ try {
     Step 630 394 "load type state created" "$Name-type.png"     # "Load Game"
     Step 555 190 "load game state created" "$Name-list.png"     # single player saves
     Step 360 120 "" ""                                         # the first entry
+    if ($DeleteBeforeOk) { Remove-Item $dst }                  # OK on a save that is gone: "could not be opened"
     & "$PSScriptRoot\click.ps1" -X 700 -Y 548 -WaitMs ($PlaySec * 1000) -Shot "$Name-game.png" | Out-Null  # OK
 } finally {
     Stop-Game

@@ -58,7 +58,8 @@ config backups and copied logs to `build\test\`, which git ignores). They follow
   original: main menu "Spiel laden" 630,394, then single player saves 555,190, the first entry 360,120, OK 700,548.
 - `loadtest.ps1 [-Save saveR] [-Original] [-FixedWaits]` - copies `build\test\<Save>.exe` (from savetest) into `Save\`
   as `S4RLoadTest.exe`, loads it through "Spiel laden", screenshots and log copy, removes it again. `-FixedWaits` for
-  runs with `S4REBUILD_SKIP` of the load states (their log lines are missing then).
+  runs with `S4REBUILD_SKIP` of the load states (their log lines are missing then); `-DeleteBeforeOk` removes the
+  save before OK to test the loader's error path.
 - `click.ps1 -X -Y [-WaitFor text] [-Shot n]`, `input.ps1 -Seq "key:1B;wheel:-120;ldrag:x1,y1,x2,y2"`, `"down:11;key:53;up:11"` = ctrl+S (key codes
   in hex) - single inputs to the running game. `common.ps1` holds the paths, button positions, `Stop-Game`,
   `Restore-Config` and `Save-Screenshot`.
@@ -153,7 +154,8 @@ Differences introduced by the rebuild itself go in the paragraph below that tabl
 - Save game (`savegame.cpp`, WriteSave 0x4E5D10): the chunks are written by the original parts.
 - Load Game (`loadgame.cpp`): CStateLoadType 0x4CB930 (dialog 5), CStateLoadGame 0x4CAB50 (dialog 6), the save list
   0x4CB080 (table 0x7B6618, count 0x7B65F8, chosen name 0x7B65FC; also rebuilt after each in-game save) are rebuilt;
-  the loader 0x4D5C50 is original. Log lines "load type state created", "load game state created", "loading save".
+  the loader 0x4D5C50 too (`S4R_LoadSave`). Log lines "load type state created", "load game state created", "loading save", "loading failed".
+  `catch (T&)` bodies read the caught object from `CatchTypeFrame::thrown` (a copy), not from the thrown object.
 - Tick (`gamerun.cpp`): the seed trace line also has a checksum of the statistics object (0x795938, 0x9A70 bytes)
   and the player colours (0x7D1410). The camera (0x4E4BD0) is x87 code copied instruction by instruction; compare
   the FPU instruction sequences of the built DLL with the original's (capstone) after changing it.

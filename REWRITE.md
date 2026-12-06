@@ -8,8 +8,8 @@ details of each part (addresses, quirks of the original) are in `README.md`.
 | | |
 |---|---|
 | code in S4_Main.exe | 7443 functions, about 1.12 MB (Ghidra) |
-| rebuilt | about 98 KB of original code, **about 9 %** |
-| hooks | 490: 271 functions + 219 static initializers of the config variables |
+| rebuilt | about 99 KB of original code, **about 9 %** |
+| hooks | 491: 272 functions + 219 static initializers of the config variables |
 
 Measured with `tools/ghidra.ps1 Funcs.java <out> 0x401000 0x5A0000` (function sizes), summed over the
 addresses in `kHooks` (`src/dllmain.cpp`). Inlined code that the rebuild replaces together with its caller
@@ -25,7 +25,7 @@ Original bytes replaced, per file:
 | `gameinput.cpp` | 1 | 11.9 K | CStateGame::HandleEvent: all input of a running game |
 | `gamesettings.cpp` | 10 | 10.6 K | CGameSettings (CGameType.cpp): map loading, briefing texts, players |
 | `singleplayer.cpp` | 36 | 8.4 K | single player menus, campaign 3x3, briefing, end statistics |
-| `loadgame.cpp` | 23 | 6.7 K | "Load Game": CStateLoadType, CStateLoadGame, their dialogs, the save list |
+| `loadgame.cpp` | 24 | 7.6 K | "Load Game": CStateLoadType, CStateLoadGame, their dialogs, the save list, the loader |
 | `sound.cpp` | 25 | 5.7 K | CSoundManager and the sound engine setup |
 | `mainmenu.cpp` | 2 | 5.0 K | GUI engine creation, main screen builder |
 | `config.cpp` | 12 (+219) | 4.9 K | configuration manager and variables |
@@ -47,8 +47,7 @@ Original bytes replaced, per file:
 - Single player: "The Three Races" campaign into a mission and back via the statistics.
 - A running game: frame loop, all input, the tick order, logic step, camera, sound, statistics step.
 - Writing a save game. A save of the rebuild loads in the original game (`tools/test/savetest.ps1`).
-- "Load Game" from the main menu up to the loaded game (`tools/test/loadtest.ps1`); the loader itself
-  (0x4D5C50) is original.
+- "Load Game" from the main menu up to the loaded game (`tools/test/loadtest.ps1`), the loader included.
 
 Checks used: `tools/checkrets.py` (stack cleanup of every hook, 0 mismatches), seed traces of a mission with
 groups of hooks left out (`seedrun.ps1`, identical; the trace line also covers the statistics object and the
@@ -69,14 +68,18 @@ player colours), screenshots compared with original runs, and the game's own tra
    and the loaded game compared with the original; seed traces of the loaded save identical with and
    without these hooks; Esc paths, an empty list and a quick save (which rebuilds the list) checked. Five
    new quirks (README 53-57). The `catch (...)` of 0x4CB600 was not triggered in a test.
+5. **The loader** (`loadgame.cpp`, 0x4D5C50): the save's header into new game settings, the network object and
+   the next state. Seed traces identical with and without it; a save that is gone gives the same error
+   screen (`loadtest.ps1 -DeleteBeforeOk`, the `CBBFileException` catch). `catch (T&)` bodies can now read the
+   caught object (`CatchTypeFrame::thrown`). Two new quirks (README 58, 59). A network game and the
+   invalid-map catch were not exercised.
 
 ## Candidates for the next steps
 
 In order of fit with what is done:
 
-1. **Loading a save** (0x4D5C50, about 0.9 KB): the game settings from the save, the network object and
-   CStateGame; `tools/test/loadtest.ps1` and seed traces check it. The in-game save dialog (0x55E480 ...)
-   uses the same save list.
+1. **What the loader calls**: the settings from a save header (0x4E69F0), the network object (CNetGame,
+   0x57C6B0 / 0x57C730) and the in-game save dialog (0x55E480 ...), which uses the same save list.
 2. **The original parts still called every tick**: the per-player statistics 0x4B9CE0 (with 0x4B72F0,
    0x4B74D0), the eco sector work 0x4A1190 (1.1 KB), the play time message 0x4F5F40. All can be checked
    with seed traces.

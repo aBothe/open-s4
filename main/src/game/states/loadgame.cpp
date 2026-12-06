@@ -10,7 +10,8 @@
  *   0x4CB600            reading a save's header (in try { } catch (...) { })
  *   0x53C680, 0x53C070  the dialog procedures, with 0x53C650, 0x53C040 (titles) and 0x53BD70 (list rows)
  *
- * Loading itself (0x4D5C50: the game settings from the save, the network object, CStateGame) is original.
+ *   0x4D5C50            the loader: the header of the chosen save into new game settings, the network
+ *                       object, and the next state (CStateGame, or the network lobby)
  */
 #include "s4.h"
 
@@ -41,7 +42,9 @@
 #define g_loadRows      ((const int (*)[2])0x005FE01C)   /* [18]: name and text control of each row */
 #define LOAD_ROWS       18
 
-#define FUN_004d5c50_LoadSave ((bool (CC_CDECL *)(MsvcString))0x004D5C50) /* takes the name by value */
+#define FUN_004e69f0_ReadSettings ((void (CC_CDECL *)(MsvcString *, void *, void *))0x004E69F0) /* (save path, settings, header) */
+#define game_operator_plus_sc     ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))0x005B0118) /* string + "text" */
+#define g_briefingSubtitle        (*(MsvcString *)0x007B43FC) /* control 0x815 of the briefing, singleplayer.cpp */
 
 /* MSVCRT, through the game's IAT */
 struct MsvcFindData { unsigned attrib; int32_t timeCreate, timeAccess, timeWrite; uint32_t size; char name[260]; };
@@ -51,6 +54,17 @@ struct MsvcFindData { unsigned attrib; int32_t timeCreate, timeAccess, timeWrite
 #define MSVCP60_AppendN ((MsvcString * (CC_THISCALL *)(MsvcString *, const char *, unsigned))IAT_PTR(0x005C13BC))
 
 static void Append(MsvcString &s, const char *text) { MSVCP60_AppendN(&s, text, (unsigned)strlen(text)); }
+
+/* delete g_gameSettings (inlined: ~CGameSettings + operator delete) */
+static void DeleteGameSettings()
+{
+    char *gs = g_gameSettings;
+    if (gs) {
+        ((CGameSettings *)gs)->~CGameSettings();
+        game_delete(gs);
+        g_gameSettings = NULL;
+    }
+}
 
 static void SetGuiModeIfNeeded()
 {
@@ -88,9 +102,11 @@ struct SaveHeader {
     int         unk0C;
     int         kind;     /* +0x10: the game kind (CGameSettings +0x290) */
     uint8_t     unk14[0x164 - 0x14];
-    char        text[0x858 - 0x164]; /* +0x164: the text shown in the list */
+    char        text[0x42C - 0x164]; /* +0x164: the text shown in the list */
+    char        subtitle[0x858 - 0x42C]; /* +0x42C: the text the loader keeps for the screen */
 };
 #define VTBL_SaveHeader ((const void *)0x005D91B0)
+#define VTBL_CUserLogoChunk ((const void *)0x005D9914)
 
 /* the chunk file of the save (BaseLib, as in savegame.cpp) */
 struct SaveHeaderLocals {
@@ -365,7 +381,7 @@ bool CStateLoadGame::HandleEvent(const CEvn_Event *ev)
         MsvcString name;
         name.InitEmpty();
         name.Assign(g_saveName);
-        if (!FUN_004d5c50_LoadSave(name)) { /* destroys `name` */
+        if (!S4R_LoadSave(name)) { /* destroys `name` */
             CGameStateHandler::PushStateInlined(STATE_MESSAGE, TEXT_LOAD_ERROR);
             CGameStateHandler::PushStateInlined(STATE_MAIN_MENU, 0);
             g_stateListChanged = 1;
@@ -375,6 +391,129 @@ bool CStateLoadGame::HandleEvent(const CEvn_Event *ev)
     default:
         return false;
     }
+}
+
+/* ------------------------------------------------------------------------ */
+/* the loader 0x4d5c50                                                       */
+/* ------------------------------------------------------------------------ */
+
+/* what the catch bodies read of a CBBFileException (BB_Support.dll): +4 the cause, +8 the file name */
+struct FileExceptionInfo {
+    unsigned cause;
+    char     file[0x110];
+};
+
+struct LoaderLocals {
+    alignas(8) uint8_t file[CHUNKFILE_SIZE];
+    SaveHeader         header;
+    const void        *logo; /* a CUserLogoChunk: only its vtable */
+};
+
+/* the body of the try block: open the save and read its header and logo chunk (the logo is
+   read and not used) */
+static void ReadSaveFile(LoaderLocals *l, const MsvcString *path)
+{
+    FUN_00403f90_ChunkFile_Open(l->file, path, 1, 1);
+    S4R_MapAddOnsAvailable(l->file, &l->header); /* 0x4e65f0, the result is not used */
+    FUN_00404ea0_Archive_Read(l->file, 0x88, 0, &l->logo, 0);
+    FUN_00404220_ChunkFile_Close(l->file);
+}
+
+/* catch (CBBFileException&): 0 = no exception, 1 = caught (the exception goes to *info) */
+static int __attribute__((noinline)) TryReadFile(LoaderLocals *l, const MsvcString *path, FileExceptionInfo *info)
+{
+    volatile CatchTypeFrame frame;
+    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+        ReadSaveFile(l, path);
+        CatchType_End(frame);
+        return 0;
+    }
+    memcpy(&info->cause, (const void *)(frame.thrown + 4), sizeof info->cause);
+    memcpy(info->file, (const void *)(frame.thrown + 8), sizeof info->file - 1);
+    info->file[sizeof info->file - 1] = 0;
+    return 1;
+}
+
+/* catch (CS4InvalidMapException&) around it: 2 = caught */
+static int __attribute__((noinline)) TryReadInvalidMap(LoaderLocals *l, const MsvcString *path, FileExceptionInfo *info)
+{
+    volatile CatchTypeFrame frame;
+    if (CATCH_TYPE_TRY(frame, ".?AVCS4InvalidMapException@@")) {
+        int r = TryReadFile(l, path, info);
+        CatchType_End(frame);
+        return r;
+    }
+    return 2;
+}
+
+/* 0x4d5c50 - load the save `name` (without "Save\" and ".exe", destroyed here): read its header into
+   new game settings and start the game (or the network lobby for a network game). false when the
+   file cannot be read or is no valid map. */
+bool CC_CDECL S4R_LoadSave(MsvcString name)
+{
+    LoaderLocals l;
+    l.header.vtable = VTBL_SaveHeader;
+    g_pGfxManager->DisableGfxFile(1);
+
+    MsvcString tmp;
+    game_operator_plus(&tmp, "Save\\", &name); /* name = "Save\\" + name + ".exe" */
+    name.Assign(tmp);
+    tmp.Free();
+    game_operator_plus_sc(&tmp, &name, ".exe");
+    name.Assign(tmp);
+    tmp.Free();
+
+    FUN_00403810_ChunkFile_ctor(l.file, 0);
+    l.logo = VTBL_CUserLogoChunk;
+
+    FileExceptionInfo exc;
+    int               r = TryReadInvalidMap(&l, &name, &exc);
+    if (r != 0) {
+        S4R_Log("loading failed: %s", r == 1 ? "file exception" : "invalid map exception");
+        if (r == 1)
+            S4R_Trace("Preloadgame: File %s could not be opened. Cause %u", exc.file, exc.cause);
+        else {
+            /* bug of the original kept: the string object itself is the argument of %s */
+            S4R_Trace("Preloadgame: File %s malformed!", name);
+        }
+        FUN_00403ce0_ChunkFile_dtor(l.file);
+        name.Free();
+        return false;
+    }
+
+    DeleteGameSettings();
+    void *gs = game_new(0x4C4);
+    if (gs)
+        gs = new (gs) CGameSettings;
+    g_gameSettings = (char *)gs;
+    FUN_004e69f0_ReadSettings(&name, gs, &l.header);
+    *(uint8_t *)(g_gameSettings + 0x294) = 1;
+
+    g_briefingSubtitle.Assign(l.header.subtitle);
+
+    if (g_pNetGame) {
+        CppDeleteObject(g_pNetGame, 0);
+        g_pNetGame = NULL;
+    }
+    void *net = game_new(0x18);
+    if (net)
+        net = FUN_0057c6b0_NetGame_ctor(net, GS_INT(0x290) == 2);
+    g_pNetGame = net;
+
+    if (GS_INT(0x290) == 2) {
+        FUN_0057c730_NetGame_Start(net, 1, 0, 0, NULL);
+        *(uint8_t *)(g_gameSettings + 0x4A6) = 1;
+        CGameStateHandler::PushStateInlined(STATE_NETGAME_LOBBY, 1);
+        g_stateListChanged = 1;
+        FUN_0057d390(0x41B, 0);
+    } else {
+        FUN_0057c730_NetGame_Start(net, 1, 1, GS_INT(0x58), NULL);
+        CGameStateHandler::PushStateInlined(STATE_GAME, 0);
+        g_stateListChanged = 1;
+    }
+    FUN_00403ce0_ChunkFile_dtor(l.file);
+    name.Free();
+    return true;
 }
 
 /* 0x53c040 */

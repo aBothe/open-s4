@@ -30,6 +30,7 @@ void CC_CDECL     S4R_BuildSaveList(int saveType, int subType, int unused);     
 void CC_CDECL     S4R_FreeSaveList();                                                           /* 0x4cb520 */
 void CC_THISCALL  S4R_SaveEntry_dtor(SaveEntry *self);                                          /* 0x4cb560 */
 bool CC_CDECL     S4R_ReadSaveHeader(const char *path, int saveType, int unused, MsvcString *text); /* 0x4cb600 */
+bool CC_CDECL     S4R_LoadSave(MsvcString name);                                                /* 0x4d5c50: the loader, destroys name */
 bool CC_CDECL     S4R_LoadTypeDialogProc(int event, int ctrl, int param);                       /* 0x53c680, dialog 5 */
 void CC_CDECL     S4R_InitLoadTypeDialog();                                                     /* 0x53c650 */
 bool CC_CDECL     S4R_LoadGameDialogProc(int event, int ctrl, int param);                       /* 0x53c070, dialog 6 */

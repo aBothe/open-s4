@@ -64,15 +64,20 @@ extern "C" EXCEPTION_DISPOSITION CC_CDECL S4R_CatchTypeHandler(EXCEPTION_RECORD 
         return ExceptionContinueSearch;
     CatchTypeFrame               *f     = (CatchTypeFrame *)frame;
     const MsvcCatchableTypeArray *types = throwInfo->pCatchableTypeArray;
-    bool                          match = false;
+    const MsvcCatchableType      *match = NULL;
     for (int t = 0; t < types->nCatchableTypes && !match; t++)
-        match = strcmp(types->arrayOfCatchableTypes[t]->pType->name, f->typeName) == 0;
+        if (strcmp(types->arrayOfCatchableTypes[t]->pType->name, f->typeName) == 0)
+            match = types->arrayOfCatchableTypes[t];
     if (!match)
         return ExceptionContinueSearch;
+    {   /* what a catch body may read of the object, kept before the object is destroyed */
+        unsigned n = (unsigned)match->sizeOrOffset < sizeof f->thrown ? (unsigned)match->sizeOrOffset : (unsigned)sizeof f->thrown;
+        memcpy(f->thrown, Msvc_AdjustThis(object, &match->thisDisplacement), n);
+    }
 
     Seh_UnwindTo(frame, rec); /* destructors of everything between the throw and this frame */
-    /* the thrown object still lives below this handler's stack: destroy it now, the catch bodies
-       that use this frame never look at it */
+    /* the thrown object still lives below this handler's stack: destroy it now (the catch bodies
+       read f->thrown instead) */
     if (throwInfo->pmfnUnwind)
         ((void (CC_THISCALL *)(void *))throwInfo->pmfnUnwind)(object);
     __builtin_longjmp(f->jmpBuf, 1);
