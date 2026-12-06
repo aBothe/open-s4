@@ -268,7 +268,6 @@ void CStateGame::OnGameEnd()
 #define g_value_62C980          GAME_VAR(unsigned, 0x0062C980) /* sent with event 0xFA6 */
 
 #define FUN_004ca9b0_BorderScroll    ((void (CC_THISCALL *)(CStateGame *))0x004CA9B0)
-#define FUN_004f6530                 ((void (CC_CDECL *)(int, int))0x004F6530)
 #define FUN_0057cb40_Session_Poll    ((void (CC_THISCALL *)(void *))0x0057CB40)
 #define FUN_0057a2e0                 ((unsigned (CC_THISCALL *)(void *))0x0057A2E0)
 #define FUN_00579640_TickReady       ((uint8_t (CC_THISCALL *)(void *, int))0x00579640)
@@ -314,7 +313,7 @@ bool CStateGame::Run()
         S4R_SendCommand(0x27);
         S4R_SendCommand(0x26F, 7);
         S4R_SendCommand(0x6A, 7);
-        FUN_004f6530(0, 1);
+        CTextMsgHandler::Refresh(0, 1);
         if (Field70() == 3) {
             g_pGuiEngine->SelectControl(0, 0x263, true);
             g_pGuiEngine->SelectControl(8, 0x3A1, true);

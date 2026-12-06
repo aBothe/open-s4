@@ -272,7 +272,6 @@ void CC_CDECL S4R_UpdateCamera()
 /* ------------------------------------------------------------------------ */
 
 #define g_lastReminder GAME_VAR(unsigned, 0x007B75BC)
-#define FUN_004f5f40_ShowPlayerMessage ((void (CC_CDECL *)(int, int))0x004F5F40)
 
 bool CC_CDECL S4R_CheckPlayTimeReminder()
 {
@@ -286,7 +285,7 @@ bool CC_CDECL S4R_CheckPlayTimeReminder()
                      : "edx", "ecx", "st", "memory");
     if (g_lastReminder + 1800 < sec) {
         g_lastReminder = sec;
-        FUN_004f5f40_ShowPlayerMessage(0x1BD, g_localPlayer);
+        CTextMsgHandler::ShowPlayerMessage(0x1BD, g_localPlayer);
     }
     return true;
 }
