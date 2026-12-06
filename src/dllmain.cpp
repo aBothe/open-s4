@@ -170,6 +170,9 @@ static const Hook kHooks[] = {
     {0x00564390, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_QuitDialogProc, "QuitDialogProc"},
     {0x00564360, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_InitQuitDialog, "InitQuitDialog"},
     {0x004C5B90, {0x6A, 0xFF, 0x68, 0xF9, 0x76}, (void *)S4R_CStateGame_OnGameEnd, "CStateGame::OnGameEnd"},
+    {0x004C54A0, {0x6A, 0xFF, 0x68, 0xE6, 0x76}, (void *)S4R_CStateGame_Run, "CStateGame::Run"},
+    {0x004C75F0, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CStateGame_HandleEvent, "CStateGame::HandleEvent"},
+    {0x004E5030, {0xA1, 0xC0, 0x26, 0xA3, 0x00}, (void *)S4R_GameRun_Run, "CGameRun::Run"},
     /* static initializers of the 219 configuration variables (config.cpp, configvars.inc) */
 #define S4R_UNPAREN(...) __VA_ARGS__
 #define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) \

@@ -121,17 +121,18 @@ struct CEvn_Logic : CEvn_Event {
     uint16_t logic1c; /* +0x1c */
     uint8_t  player;  /* +0x1e: sender, the local player number for commands sent to the session */
 
-    explicit CEvn_Logic(unsigned type_) : CEvn_Event(type_, 0, 0), logic18(0), logic1c(0), player(0)
+    explicit CEvn_Logic(unsigned type_, unsigned wParam_ = 0, uint8_t player_ = 0)
+        : CEvn_Event(type_, wParam_, 0), logic18(0), logic1c(0), player(player_)
     {
         vtable = IAT_PTR(0x005C10AC);
     }
-    static void FromImport(CEvn_Logic *ev, unsigned type_, uint8_t player_);
+    static void FromImport(CEvn_Logic *ev, unsigned type_, unsigned wParam_, uint8_t player_);
 };
 /* ??0CEvn_Event@@QAE@IIIE@Z (EventEngine.dll): CEvn_Event(type, wParam, lParam, flag) */
 #define CEvn_Event_ctor ((CEvn_Event * (CC_THISCALL *)(CEvn_Event *, unsigned, unsigned, unsigned, uint8_t))IAT_PTR(0x005C10B0))
-inline void CEvn_Logic::FromImport(CEvn_Logic *ev, unsigned type_, uint8_t player_)
+inline void CEvn_Logic::FromImport(CEvn_Logic *ev, unsigned type_, unsigned wParam_, uint8_t player_)
 {
-    CEvn_Event_ctor(ev, type_, 0, 0, 0);
+    CEvn_Event_ctor(ev, type_, wParam_, 0, 0);
     ev->vtable  = IAT_PTR(0x005C10AC);
     ev->player  = player_;
     ev->logic18 = 0;
@@ -149,6 +150,16 @@ public:
     bool RenderFrame(bool a, bool b) { return ((bool (CC_STDCALL *)(IGfxEngine *, bool, bool))IAT_PTR(0x005C1168))(this, a, b); }
     bool ShowFrame() { return ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C116C))(this); }
     bool IsGfxEngineRebuilded() { return ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11EC))(this); }
+    int  GetCursorShape() { return ((int (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11A8))(this); }
+    void FixCursor(bool fix, bool hide) { ((void (CC_STDCALL *)(IGfxEngine *, bool, bool))IAT_PTR(0x005C1148))(this, fix, hide); }
+    void DrawRectangle(RECT *rect, uint16_t color) { ((void (CC_STDCALL *)(IGfxEngine *, RECT *, uint16_t))IAT_PTR(0x005C114C))(this, rect, color); }
+    int  GetOutputWidth() { return ((int (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C1218))(this); }
+    int  GetOutputHeight() { return ((int (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C122C))(this); }
+    int  GetClosestMapPoint(int x, int y, int &mapX, int &mapY)
+    {
+        return ((int (CC_STDCALL *)(IGfxEngine *, int, int, int *, int *))IAT_PTR(0x005C1224))(this, x, y, &mapX, &mapY);
+    }
+    static uint16_t ConvertRgbToHicol(int r, int g, int b) { return ((uint16_t (CC_STDCALL *)(int, int, int))IAT_PTR(0x005C1150))(r, g, b); }
 };
 #define IGfxEngine_dtor ((void (CC_THISCALL *)(IGfxEngine *))IAT_PTR(0x005C11E8))
 
@@ -394,13 +405,34 @@ public:
  * ends the game (ingame.cpp); the members are reached through their offsets. Never constructed here. */
 class CStateGame : public CGameState {
 public:
-    void OnGameEnd(); /* 0x4c5b90, called by Run 0x4c54a0 */
+    bool Run() override; /* 0x4c54a0: one frame (ingame.cpp) */
+    void OnGameEnd();    /* 0x4c5b90, called by Run */
+    bool HandleEvent(const CEvn_Event *ev) override; /* 0x4c75f0: input and session events (gameinput.cpp) */
+
+    /* members used by Run */
+    DWORD    &NextFrameTime() { return *(DWORD *)((char *)this + 0x04); }    /* when the next game tick is due */
+    DWORD    &FrameLead() { return *(DWORD *)((char *)this + 0x08); }        /* how far ahead rendering may wait */
+    unsigned &RenderHistory() { return *(unsigned *)((char *)this + 0x0C); } /* shift register, bit 31 = rendered */
+    int      &Field10() { return *(int *)((char *)this + 0x10); }
+    unsigned &SeedSyncTick() { return *(unsigned *)((char *)this + 0x14); }
+    int      &Field18() { return *(int *)((char *)this + 0x18); }
+    uint8_t  &CatchUp() { return *((uint8_t *)this + 0x1C); }  /* run up to 840 ticks in one frame */
+    uint8_t  &Timed() { return *((uint8_t *)this + 0x1D); }    /* 0: render only, no game ticks */
+    uint8_t  &NoTicks() { return *((uint8_t *)this + 0x1E); }  /* 1: timed rendering, but no game ticks */
+    int      &Field70() { return *(int *)((char *)this + 0x70); }
+    uint8_t  &SendSync() { return *((uint8_t *)this + 0x84); } /* send the random seed and the 0xFA6 value */
+    uint8_t  &Field85() { return *((uint8_t *)this + 0x85); }
+    uint8_t  &Started() { return *((uint8_t *)this + 0xD9); }  /* the first frame has run */
+    unsigned &Tick0xDC() { return *(unsigned *)((char *)this + 0xDC); }
+    uint8_t  &SendFA8() { return *((uint8_t *)this + 0xE0); }
 
     void    *Session20() { return (char *)this + 0x20; }       /* object tested by 0x5839F0 */
     int     &ResultTeam() { return *(int *)((char *)this + 0x58); } /* compared with the local player's team */
     uint8_t &EndRequested() { return *((uint8_t *)this + 0xDB); } /* set by HandleEvent on event 0x17 */
 };
 void CC_THISCALL S4R_CStateGame_OnGameEnd(CStateGame *self);
+bool CC_THISCALL S4R_CStateGame_Run(CStateGame *self);
+bool CC_THISCALL S4R_CStateGame_HandleEvent(CStateGame *self, const CEvn_Event *ev);
 
 /* main menu, menustate.cpp; 0x10 bytes, vtable 0x5D9904 in the original */
 class CStateMainMenu : public CGameState {
@@ -786,6 +818,9 @@ void  CC_CDECL    S4R_InitCampaign3X3Dialog();                                  
 bool  CC_CDECL    S4R_BriefingDialogProc(int event, int ctrl, int param);                     /* 0x534570 */
 void  CC_CDECL    S4R_InitBriefingDialog();                                                   /* 0x534460 */
 bool  CC_CDECL    S4R_EndStatisticDialogProc(int event, int ctrl, int param);                 /* 0x541980 */
+
+/* gamerun.cpp */
+bool  CC_CDECL    S4R_GameRun_Run();                                                          /* 0x4e5030: one game tick */
 
 /* ingame.cpp */
 bool  CC_CDECL    S4R_ExtrasDialogProc(int event, int ctrl, int param);                       /* 0x56f1d0 */

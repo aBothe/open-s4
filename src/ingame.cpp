@@ -105,7 +105,7 @@ bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
         case 0x3A0: {
             FUN_005723d0_GuiSound(2);
             CEvn_Logic close(0); /* built with the imported constructor here, inline everywhere else */
-            CEvn_Logic::FromImport(&close, CMD_EXTRAS_CLOSE, 0);
+            CEvn_Logic::FromImport(&close, CMD_EXTRAS_CLOSE, 0, 0);
             g_pEventEngine->SendAMessage(close);
             SendLogic(CMD_EXTRAS_0x3A0);
             break;
@@ -204,7 +204,7 @@ void CStateGame::OnGameEnd()
         CGameStateHandler::PushState(*(int *)(g_pGameType + 0x50) == 3 ? STATE_ECO_STATISTIC : STATE_END_STATISTIC, 0);
 
     CEvn_Logic ended(0);
-    CEvn_Logic::FromImport(&ended, CMD_GAME_ENDED, (uint8_t)g_localPlayer);
+    CEvn_Logic::FromImport(&ended, CMD_GAME_ENDED, 0, (uint8_t)g_localPlayer);
     FUN_0057c980_Session_Send(g_pNetGame, &ended);
     EndRequested() = 0;
     char *net = (char *)g_pNetGame;
@@ -256,4 +256,194 @@ void CStateGame::OnGameEnd()
     g_stateListChanged = 1;
 }
 
+/* ------------------------------------------------------------------------ */
+/* 0x4C54A0 - CStateGame::Run: one frame of the running game                 */
+/* ------------------------------------------------------------------------ */
+
+#define g_gameSpeed             GAME_VAR(int, 0x00652250)      /* 0 = not running, 1 normal, 2 faster, n: 71/(n-1) ms, 99 = redraw once */
+#define g_renderSkipLimit       GAME_VAR(unsigned, 0x007B65B0) /* render history below this: render although on time */
+#define g_pGameClock            GAME_VAR(char *, 0x00A32A04)   /* +0x20 current tick, +0x24 from 0x57A2E0 */
+#define g_currentTick           GAME_VAR(unsigned, 0x00A329FC)
+#define g_syncPlayerMask        GAME_VAR(unsigned, 0x0066480C) /* tested against the event engine's target handle */
+#define g_value_62C980          GAME_VAR(unsigned, 0x0062C980) /* sent with event 0xFA6 */
+
+#define FUN_004c6110_DrawGame        ((void (CC_THISCALL *)(CStateGame *))0x004C6110)
+#define FUN_004ca9b0_BorderScroll    ((void (CC_THISCALL *)(CStateGame *))0x004CA9B0)
+#define FUN_004f6530                 ((void (CC_CDECL *)(int, int))0x004F6530)
+#define FUN_0057cb40_Session_Poll    ((void (CC_THISCALL *)(void *))0x0057CB40)
+#define FUN_0057a2e0                 ((unsigned (CC_THISCALL *)(void *))0x0057A2E0)
+#define FUN_00579640_TickReady       ((uint8_t (CC_THISCALL *)(void *, int))0x00579640)
+#define FUN_0057a2d0_GetTick         ((unsigned (CC_THISCALL *)(void *))0x0057A2D0)
+#define FUN_0057b090                 ((void (CC_THISCALL *)(void *))0x0057B090)
+
+#define CMD_RANDOM_SEED 0xFA3
+#define CMD_SYNC_FA6    0xFA6
+#define CMD_FA8         0xFA8
+#define MAX_CATCH_UP    0x348 /* game ticks in one frame while catching up */
+
+/* the target handle of the event engine, as the inline CEvn_Event constructor reads it */
+static unsigned EventTarget()
+{
+    void **target = g_pEventEngine->CurrentHandle();
+    return target ? (unsigned)(uintptr_t)*target : 0;
+}
+
+bool CStateGame::Run()
+{
+    Field85()         = 0;
+    bool skippedFrame = false; /* on time: the frame of this tick was not rendered */
+    if (g_gameSpeed == 0)
+        return true;
+
+    DWORD step; /* ms per game tick */
+    if (g_gameSpeed == 99) {
+        step        = 0x47;
+        g_gameSpeed = 0;
+        FUN_004c6110_DrawGame(this);
+        g_pGfxEngine->ShowFrame();
+    } else if (g_gameSpeed == 1) {
+        step = 0x47;
+    } else if (g_gameSpeed == 2) {
+        step = 0x2F;
+    } else {
+        step = 0x47u / (unsigned)(g_gameSpeed - 1);
+    }
+    if (g_cfgBorderScroll && g_cfgFullscreen)
+        FUN_004ca9b0_BorderScroll(this);
+
+    if (!Started()) {
+        S4R_SendCommand(0x27);
+        S4R_SendCommand(0x26F, 7);
+        S4R_SendCommand(0x6A, 7);
+        FUN_004f6530(0, 1);
+        if (Field70() == 3) {
+            g_pGuiEngine->SelectControl(0, 0x263, true);
+            g_pGuiEngine->SelectControl(8, 0x3A1, true);
+        }
+    }
+    if (!g_pEventEngine->DispatchSystemMessages())
+        return false;
+    FUN_0057cb40_Session_Poll(g_pNetGame);
+
+    if (!Timed()) {
+        g_pGuiEngine->RenderGui();
+        FUN_004c6110_DrawGame(this);
+        g_pGfxEngine->ShowFrame();
+    } else {
+        if (NextFrameTime() == 0)
+            NextFrameTime() = timeGetTime();
+        int late = (int)(timeGetTime() - NextFrameTime());
+        if (g_screenshotRequested) {
+            FUN_004c6110_DrawGame(this);
+            g_pGfxEngine->ShowFrame();
+        }
+        g_pGuiEngine->RenderGui();
+        RenderHistory() >>= 1;
+        if (late < 0) {
+            /* ahead of time: draw, and keep drawing until the tick is due */
+            FUN_004c6110_DrawGame(this);
+            RenderHistory() |= 0x80000000;
+            while (timeGetTime() + FrameLead() < NextFrameTime()) {
+                g_pGfxEngine->ShowFrame();
+                if (!g_pEventEngine->DispatchSystemMessages())
+                    return false;
+                g_pGuiEngine->RenderGui();
+                FUN_004c6110_DrawGame(this);
+            }
+            int left = (int)(timeGetTime() - NextFrameTime());
+            if (left < 0)
+                Sleep((DWORD)-left);
+        } else if (RenderHistory() < g_renderSkipLimit) {
+            FUN_004c6110_DrawGame(this);
+            RenderHistory() |= 0x80000000;
+        } else {
+            skippedFrame = true;
+        }
+
+        bool caughtUp = false;
+        if (!NoTicks()) {
+            /* the game ticks: one, or up to MAX_CATCH_UP while catching up */
+            int   ticks = 0;
+            char *net   = (char *)g_pNetGame;
+            *(unsigned *)(g_pGameClock + 0x24) = FUN_0057a2e0(*(void **)(net + 8));
+            if (!g_pEventEngine->DispatchSystemMessages())
+                return false;
+            for (;;) {
+                FUN_0057cb40_Session_Poll(g_pNetGame);
+                net = (char *)g_pNetGame;
+                if (FUN_00579640_TickReady(*(void **)(net + 8), 0)) {
+                    net    = (char *)g_pNetGame;
+                    net[6] = FUN_00579640_TickReady(*(void **)(net + 8), 1);
+                    unsigned tick = FUN_0057a2d0_GetTick(*(void **)((char *)g_pNetGame + 8));
+                    *(unsigned *)(g_pGameClock + 0x20) = tick;
+                    g_currentTick = tick;
+                    if (EndRequested()) {
+                        OnGameEnd();
+                        return true;
+                    }
+                    if (SendFA8()) {
+                        CEvn_Logic ev(0);
+                        CEvn_Logic::FromImport(&ev, CMD_FA8, 1, (uint8_t)g_localPlayer);
+                        FUN_0057c980_Session_Send(g_pNetGame, &ev);
+                        Tick0xDC() = tick;
+                        SendFA8()  = 0;
+                    }
+                    if (SendSync()) {
+                        unsigned low = tick & 0xFF;
+                        if (low == 0x80) {
+                            /* every 256 ticks: advance the shared random seed and send it */
+                            unsigned *seed = (unsigned *)(g_pGameType + 0x2C);
+                            seed[1]++;
+                            seed[0] = seed[0] * 0x6C078965 + 1;
+                            if (!(g_syncPlayerMask & EventTarget())) {
+                                CEvn_Logic ev(CMD_RANDOM_SEED, seed[0] >> 16, (uint8_t)g_localPlayer);
+                                FUN_0057c980_Session_Send(g_pNetGame, &ev);
+                                SeedSyncTick() = *(unsigned *)(g_pGameClock + 0x20);
+                            }
+                        }
+                        if (low == 0 && !(g_syncPlayerMask & EventTarget())) {
+                            CEvn_Logic ev(CMD_SYNC_FA6, g_value_62C980, (uint8_t)g_localPlayer);
+                            FUN_0057c980_Session_Send(g_pNetGame, &ev);
+                        }
+                    }
+                    S4R_GameRun_Run();
+                    net = (char *)g_pNetGame;
+                    FUN_00579de0(*(void **)(net + 8));
+                    net[6] = 0;
+                    ticks++;
+                }
+                if (!CatchUp())
+                    break;
+                if (ticks >= MAX_CATCH_UP || SendSync()) {
+                    /* caught up: show the frame, and time the next tick from now */
+                    if (!skippedFrame)
+                        g_pGfxEngine->ShowFrame();
+                    g_pGfxEngine->RenderFrame(true, false);
+                    CatchUp()       = 0;
+                    NextFrameTime() = timeGetTime() + step;
+                    caughtUp        = true;
+                    break;
+                }
+                net = (char *)g_pNetGame;
+                *(unsigned *)(g_pGameClock + 0x24) = FUN_0057a2e0(*(void **)(net + 8));
+                if (!g_pEventEngine->DispatchSystemMessages())
+                    return false;
+            }
+        }
+        /* quirk of the original kept: after catching up, the frame is shown a second time and
+           the next tick time, already set to now + step, gets another step added */
+        if (caughtUp || !skippedFrame)
+            g_pGfxEngine->ShowFrame();
+        NextFrameTime() += step;
+        Field18() = 0;
+        Field10() = 0;
+    }
+    if (!Started()) {
+        FUN_0057b090(*(void **)((char *)g_pNetGame + 8));
+        Started() = 1;
+    }
+    return true;
+}
+
 void CC_THISCALL S4R_CStateGame_OnGameEnd(CStateGame *self) { self->OnGameEnd(); }
+bool CC_THISCALL S4R_CStateGame_Run(CStateGame *self) { return self->CStateGame::Run(); }
