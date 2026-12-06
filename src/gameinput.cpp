@@ -537,7 +537,6 @@ static void OnSave()
 
 #define FUN_004c6ce0_ClosePanels   ((void (CC_THISCALL *)(CStateGame *))0x004C6CE0)
 #define FUN_004c7230               ((void (CC_THISCALL *)(CStateGame *))0x004C7230)
-#define FUN_004ecbc0               ((bool (CC_CDECL *)(unsigned))0x004ECBC0)
 #define FUN_004f63b0               ((void (CC_CDECL *)(int))0x004F63B0)
 #define FUN_004f6470               ((void (CC_CDECL *)(void))0x004F6470)
 /* the game session sends a CEvn_Logic to the players in the mask (bit n = player n + 1) */
@@ -566,7 +565,7 @@ static void OnPanelSetting(CStateGame *self, const CEvn_Event *ev)
         SG_INT(0x108) = ev->lParam;
         break;
     case 4:
-        if (!FUN_004ecbc0(ev->lParam)) {
+        if (!S4R_CheckGfxMode(ev->lParam)) {
             FUN_004c66f0(self);
             PanelMessage(me, 0x26B, 0xE4);
             return;
@@ -705,7 +704,6 @@ static void SendGoHome() { S4R_SendCommand(0x13, (unsigned)g_players[g_localPlay
 #define FUN_004c6530_TogglePause ((void (CC_THISCALL *)(CStateGame *))0x004C6530)
 #define FUN_004f6240             ((void (CC_CDECL *)(void))0x004F6240)
 #define FUN_004c7520             ((bool (CC_THISCALL *)(void *))0x004C7520)
-#define FUN_004bf870_ApplyGfxMode ((void (CC_CDECL *)(void))0x004BF870)
 #define FUN_0057a2e0_CurrentTick ((int (CC_THISCALL *)(void *))0x0057A2E0)
 #define g_gameSpeed              GAME_VAR(int, 0x00652250)
 #define g_pGameClock             GAME_VAR(void *, 0x00A32A04)
@@ -744,10 +742,10 @@ static bool SetGfxMode(CStateGame *self, int mode)
     char *me = (char *)self;
     if (SG_BYTE(0xA8) || SG_BYTE(0xA9))
         return false;
-    if (!FUN_004ecbc0(mode) || g_cfgGfxMode == mode)
+    if (!S4R_CheckGfxMode(mode) || g_cfgGfxMode == mode)
         return true;
     g_cfgGfxMode = mode;
-    FUN_004bf870_ApplyGfxMode();
+    S4R_SaveGameSettings();
     SendHandled(0x11);
     FUN_004c66f0(self);
     PanelMessage(me, 0x26B, 0xE4);

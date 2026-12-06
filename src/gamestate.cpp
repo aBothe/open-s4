@@ -74,7 +74,7 @@ bool CC_CDECL CGameStateHandler::Init()
     g_pMissionCD2 = S4R_NewMissionCD2();
     g_pMissionCD3 = S4R_NewMissionCD3();
 
-    if (!FUN_004ec130_InitGfxEngine()) {
+    if (!S4R_InitGfxEngine()) {
         S4R_Trace("INIT GFX-ENGINE FAILED");
         return false;
     }
@@ -83,7 +83,7 @@ bool CC_CDECL CGameStateHandler::Init()
     FUN_004e9060();
     S4R_Trace(S4R_InitSoundEngine() ? "INIT SOUND-ENGINE COMPLETE" : "INIT SOUND-ENGINE FAILED");
 
-    if (!FUN_004ec900_InitGfxManager()) {
+    if (!S4R_InitGfxManager()) {
         S4R_Trace("INIT GFX-MANAGER FAILED");
         return false;
     }

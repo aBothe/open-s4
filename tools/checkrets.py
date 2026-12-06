@@ -28,6 +28,8 @@ def original_rets(v):
         if i.mnemonic.startswith('j') and i.op_str.startswith('0x'):
             far = max(far, int(i.op_str, 16))
         if i.mnemonic in ('ret', 'jmp') and i.address >= far:
+            if i.mnemonic == 'jmp' and not i.op_str.startswith('0x') and '*' not in i.op_str:
+                rets.add('jmp')  # ends in a tail call through a pointer (a vfunc): the callee decides
             break
     return rets
 
@@ -73,7 +75,8 @@ while True:
     rebuilt, namep = struct.unpack_from('<II', dimg, pos + 12)
     name = dimg[namep - dbase:dimg.index(b'\0', namep - dbase)].decode()
     o, r = original_rets(orig), rebuilt_rets(rebuilt)
-    ok = o == r or (len(o) == 1 and r == o | {x for x in r if isinstance(x, str)})
+    tail = {x for x in r if isinstance(x, str)}
+    ok = o == r or (len(o) == 1 and r == o | tail) or (o == {'jmp'} and r == tail and tail)
     if not ok or '-v' in sys.argv:
         print('%-8s %06X %-40s original %-10s rebuilt %s' % ('ok' if ok else 'MISMATCH', orig, name, sorted(o), sorted(r, key=str)))
     bad += not ok

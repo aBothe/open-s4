@@ -1,6 +1,6 @@
 # S4Rebuild: rebuilt code for S4_Main.exe
 
-These are C++ rewrites of functions of *The Settlers IV* (S4_Main.exe V2.50.1516, timestamp 0x3F8BE5BB): startup and shutdown, the main menu, the configuration, the sound (sound effects, music playlists, speech, ambient sounds), and the single-player path from "Single Player" through a campaign mission (all three rows of "The Three Races" use the same code) and its statistics back to "Exit". Everything else stays original machine code. The C++ is compiled for the MSVC ABI, so the rebuilt classes use the original class names (from the RTTI) and the same layout and calling conventions as the game.
+These are C++ rewrites of functions of *The Settlers IV* (S4_Main.exe V2.50.1516, timestamp 0x3F8BE5BB): startup and shutdown, the main menu, the configuration, the render setup (creating and configuring the graphics engine, switching between menus and game, the map callbacks of the renderer), the sound (sound effects, music playlists, speech, ambient sounds), and the single-player path from "Single Player" through a campaign mission (all three rows of "The Three Races" use the same code) and its statistics back to "Exit". Everything else stays original machine code. The C++ is compiled for the MSVC ABI, so the rebuilt classes use the original class names (from the RTTI) and the same layout and calling conventions as the game.
 
 ## Use
 1. Run `build.cmd`. It needs `zig` on PATH, or the Python package `ziglang`.
@@ -57,6 +57,10 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 24 | CSoundManager::CalcPosition 0x4F4B20 (`sound.cpp`) | The volume of a sound at a map position multiplies in the sound volume twice (0x4F4C33), and PlaySoundFX applies it once more, so the SoundFX slider acts with its cube on these sounds. | kept |
 | 25 | CSoundManager::LoadDirPlaylist 0x4F38D0, LoadRacePlaylists 0x4F3C80 (`sound.cpp`) | The search pattern is copied into a 260-byte stack buffer and the fallback path ("%s\%s") into a 256-byte one, both without a length check; an empty folder name reads the character before it. LoadDirPlaylist sets the current race to -1 and at once to -2 through StopMusic (dead store). | kept |
 | 26 | 0x4F3660, 0x4F4520, 0x4F45C0, 0x4F4660, 0x4F4AE0 | Dead CSoundManager members (no calls or pointers): a looping GUI sound, a cross-fade, a fade-in, a fade and a pause. | not rebuilt |
+| 27 | InitGfxEngine 0x4EC130 (`render.cpp`) | A wrong GfxEngine.dll interface version shows "Wrong version of gfx engine!" but returns success (0x4EC179) without creating the engine, so startup goes on with `g_pGfxEngine` = NULL and InitGfxManager then calls GetGfxMode on it. | kept |
+| 28 | SetupRenderConfig 0x4EC270 (`render.cpp`) | Sets `GAMESETTINGS.Fullscreen` to 1 and saves it every time before reading it (0x4EC2AB), so a configured 0 is overwritten and the windowed code (window styles and sizes 0x4ED2B0, the fullscreen-to-window rebuild in 0x4ECC90) never runs. | kept |
+| 29 | SetupRenderConfig 0x4EC270 (`render.cpp`) | Outside the menus the render size is taken from the window before the switch: changing the resolution in the game (F2) first asks GfxEngine for mode 1 with the old 1280 x 1024 (seen in the trace, identical in the original), a second request with 800 x 600 follows. | kept |
+| 30 | InitGfxManager 0x4EC900, SetGuiGfxMode 0x4ECC90 (`render.cpp`) | CGfxManager's Init is called on the result of a failed `new` (NULL) as well; SetGuiGfxMode tests `g_pEventEngine` for NULL when it blocks input but not when it unblocks it (0x4ED1DD). | kept |
 
 Differences of the rebuild itself (not bugs of the original): where the original relied on C++ unwinding to destroy locals (menu state constructor, 0x4D59C0), an exception passes through the rebuilt frame and its temporary strings leak. `catch(...)` blocks are emulated with SEH, which catches the same exceptions. `catch (CBBFileException&)` (sound.cpp) is emulated the same way with a test of the thrown type (`CATCH_TYPE_TRY`); it destroys the exception object before the catch body instead of after it, which no catch body can notice because none of them uses the object.
 
@@ -66,6 +70,7 @@ Differences of the rebuild itself (not bugs of the original): where the original
 | `src/winmain.cpp` | WinMain (0x582800), including its C++ catch handlers emulated with SEH |
 | `src/startup.cpp` | helpers called during startup: version and data directory, command line, system check, event engine, language, window class, config tables |
 | `src/gamestate.cpp` | CGameStateHandler::Init (0x4EADF0), Shutdown, Cleanup, main loop tick (0x4EAB90) |
+| `src/render.cpp` | the render part of S4_Main: creating GfxEngine.dll's IGfxEngine (0x4EC130), the render configuration from the settings and the window with its fallbacks and error messages (0x4EC270), window styles and size (0x4ED2B0), the GUI graphics manager (0x4EC900), checking and switching resolutions and between menus and game with the GUI graphics sets of the local player's race (0x4ECBC0, 0x4ECC90), drawing a game frame (CStateGame::DrawGame 0x4C6110) and the map callbacks GfxEngine calls: map arrays (0x4C64B0), object layer (0x476D00), minimap colours (0x402DD0), icon layer (0x402F20 / 0x402F30), owner ids (0x402F90). GfxEngine.dll itself, the CGfxManager class and the objects' own drawing data (vfunc 5) stay original |
 | `src/addons.cpp` | add-on detection (CMissionCD, CAddOn, CMissionCD2 = "Die Neue Welt", CMissionCD3), map add-on check, random races |
 | `src/mainmenu.cpp` | GUI engine creation (0x4D6050) and the main screen builder (0x53F1D0) that decides which menu buttons are shown |
 | `src/menustate.cpp` | main menu state (factory, constructor, destructor, Run, menu command handler), loading the start screens GUI set, the main screen dialog procedure, game setup dialog init, lobby session list |
@@ -82,7 +87,7 @@ Differences of the rebuild itself (not bugs of the original): where the original
 | `src/msvc6.h` | MSVC6 ABI helpers: calling conventions, `std::string`, EH structures |
 | `src/dllmain.cpp` | hook table: the original address, its expected first bytes, and the replacement |
 | `launcher/launcher.cpp` | S4Rebuild.exe |
-| `tools/` | analysis helpers, incl. `checkrets.py` (compares the stack cleanup of every hook in the built DLL with the original), (Python with `pefile`, `capstone`; Ghidra headless scripts), see `.claude/skills/s4-rebuild/SKILL.md` |
+| `tools/` | analysis helpers, incl. `checkrets.py` (compares the stack cleanup of every hook in the built DLL with the original; a function that ends in a tail call through a pointer matches one that does the same), (Python with `pefile`, `capstone`; Ghidra headless scripts), see `.claude/skills/s4-rebuild/SKILL.md` |
 | `tools/test/` | PowerShell test scripts: start the game with the built DLL, click into a mission of "The Three Races", screenshots, seed-trace comparison with hooks left out (`mission.ps1`, `seedrun.ps1`, ...); output in `build/test/`; rules in `SKILL.md` |
 
 To rebuild another function:

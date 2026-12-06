@@ -206,6 +206,20 @@ static const Hook kHooks[] = {
     {0x004F38D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSoundManager_LoadDirPlaylist, "CSoundManager::LoadDirPlaylist"},
     {0x004F3C10, {0xA1, 0x14, 0x2A, 0xA3, 0x00}, (void *)S4R_CSoundManager_LoadPlaylists, "CSoundManager::LoadPlaylists"},
     {0x004F3C80, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CSoundManager_LoadRacePlaylists, "CSoundManager::LoadRacePlaylists"},
+    /* render.cpp */
+    {0x004EC130, {0x6A, 0xFF, 0x68, 0x8B, 0x96}, (void *)S4R_InitGfxEngine, "InitGfxEngine"},
+    {0x004EC270, {0x6A, 0xFF, 0x68, 0xBB, 0x96}, (void *)S4R_SetupRenderConfig, "SetupRenderConfig"},
+    {0x004ED2B0, {0xA1, 0xAC, 0x26, 0xA3, 0x00}, (void *)S4R_SetWindowStyles, "SetWindowStyles"},
+    {0x004EC900, {0x6A, 0xFF, 0x68, 0xFB, 0x96}, (void *)S4R_InitGfxManager, "InitGfxManager"},
+    {0x004ECBC0, {0x83, 0xEC, 0x28, 0x8B, 0x44}, (void *)S4R_CheckGfxMode, "CheckGfxMode"},
+    {0x004ECC90, {0x6A, 0xFF, 0x68, 0x39, 0x97}, (void *)S4R_SetGuiGfxMode, "SetGuiGfxMode"},
+    {0x004C6110, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CStateGame_DrawGame, "CStateGame::DrawGame"},
+    {0x004C64B0, {0xA1, 0xA0, 0x29, 0x68, 0x00}, (void *)S4R_CStateGame_SetupMapLayers, "CStateGame::SetupMapLayers"},
+    {0x00476D00, {0x8B, 0x0C, 0x8D, 0x4C, 0x8A}, (void *)S4R_GfxObjectInfo, "GfxObjectInfo"},
+    {0x00402DD0, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_GfxMiniMapColor, "GfxMiniMapColor"},
+    {0x00402F20, {0xA1, 0xEC, 0x1C, 0x68, 0x00}, (void *)S4R_GfxIconSelect, "GfxIconSelect"},
+    {0x00402F30, {0xA1, 0xEC, 0x1C, 0x68, 0x00}, (void *)S4R_GfxIconGet, "GfxIconGet"},
+    {0x00402F90, {0x8B, 0x15, 0x24, 0x41, 0x9A}, (void *)S4R_GfxOwnerId, "GfxOwnerId"},
     /* static initializers of the 219 configuration variables (config.cpp, configvars.inc) */
 #define S4R_UNPAREN(...) __VA_ARGS__
 #define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) \

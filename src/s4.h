@@ -143,8 +143,68 @@ inline void CEvn_Logic::FromImport(CEvn_Logic *ev, unsigned type_, unsigned wPar
 #define CEvn_Event_vftable            IAT_PTR(0x005C10A8)
 #define EVENTENGINE_INTERFACE_VERSION 5
 
+/* SGfxRenderConfiguration of GfxEngine.dll, passed by value; the game keeps it at 0x7B9398 (render.cpp) */
+struct SGfxRenderConfiguration {
+    uint8_t  f00;        /* always 0 */
+    bool     fullscreen;
+    bool     guiMode;    /* the 800x600 menus (no game running) */
+    bool     isNT4;
+    uint32_t flags;      /* GFX_CFG_* */
+    int      mode;       /* resolution index into g_resolutions */
+    HWND     hwnd;
+    int      width, height;
+    int      x, y;       /* client origin on the screen */
+    int      f20, f24;   /* always 0 */
+};
+static_assert(sizeof(SGfxRenderConfiguration) == 0x28, "SGfxRenderConfiguration");
+#define GFX_CFG_LANDSCAPE_HW 0x01
+#define GFX_CFG_OBJECT_HW    0x02
+#define GFX_CFG_TEXTURE_HQ   0x04
+#define GFX_CFG_FILTERING    0x08
+#define GFX_CFG_PURE_SW      0x10
+#define GFX_CFG_FORCE_BLIT   0x20
+struct SGfxColor;
+struct SGfxObjectInfo;
+typedef SGfxObjectInfo *(CC_FASTCALL *GfxObjectInfoProc)(unsigned id, int unused);
+typedef SGfxColor *(CC_FASTCALL *GfxMiniMapColorProc)(unsigned cell);
+typedef void(CC_FASTCALL *GfxIconSelectProc)(int list);
+typedef uint8_t(CC_FASTCALL *GfxIconGetProc)(unsigned key);
+typedef int(CC_FASTCALL *GfxOwnerIdProc)(int cell);
+typedef void *(CC_STDCALL *GfxReloadProc)(int what, bool a, bool b);
+
 class IGfxEngine {
 public:
+    bool InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &swError, int &hwError, int &hwInfo)
+    {
+        return ((bool (CC_STDCALL *)(IGfxEngine *, SGfxRenderConfiguration, bool, int *, int *, int *))IAT_PTR(0x005C11D4))(
+            this, cfg, mmx, &swError, &hwError, &hwInfo);
+    }
+    bool RebuildRenderEnvironment(SGfxRenderConfiguration cfg)
+    {
+        return ((bool (CC_STDCALL *)(IGfxEngine *, SGfxRenderConfiguration))IAT_PTR(0x005C118C))(this, cfg);
+    }
+    bool CheckRenderConfiguration(SGfxRenderConfiguration cfg)
+    {
+        return ((bool (CC_STDCALL *)(IGfxEngine *, SGfxRenderConfiguration))IAT_PTR(0x005C11C8))(this, cfg);
+    }
+    int  GetGfxMode() { return ((int (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C113C))(this); }
+    void SetTriangleSize(int size) { ((void (CC_STDCALL *)(IGfxEngine *, int))IAT_PTR(0x005C1140))(this, size); }
+    void SetCameraMode(int mode) { ((void (CC_STDCALL *)(IGfxEngine *, int))IAT_PTR(0x005C1138))(this, mode); }
+    void SetScrollOffsets(int x, int y) { ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1144))(this, x, y); }
+    bool EnableMiniMap(bool on, int a, int b, HWND wnd) { return ((bool (CC_STDCALL *)(IGfxEngine *, bool, int, int, HWND))IAT_PTR(0x005C1134))(this, on, a, b, wnd); }
+    void SetGfxLayerAccess(int mapSize, void *landscape) { ((void (CC_STDCALL *)(IGfxEngine *, int, void *))IAT_PTR(0x005C1154))(this, mapSize, landscape); }
+    void SetObjectLayerAccess(GfxObjectInfoProc proc, uint16_t *objects, uint16_t *layer2)
+    {
+        ((void (CC_STDCALL *)(IGfxEngine *, GfxObjectInfoProc, uint16_t *, uint16_t *))IAT_PTR(0x005C1158))(this, proc, objects, layer2);
+    }
+    void SetMiniMapColorCallback(GfxMiniMapColorProc proc) { ((void (CC_STDCALL *)(IGfxEngine *, GfxMiniMapColorProc))IAT_PTR(0x005C115C))(this, proc); }
+    void SetIconCallbacks(GfxIconSelectProc select, GfxIconGetProc get)
+    {
+        ((void (CC_STDCALL *)(IGfxEngine *, GfxIconSelectProc, GfxIconGetProc))IAT_PTR(0x005C1160))(this, select, get);
+    }
+    void EnableIconLayer(bool on) { ((void (CC_STDCALL *)(IGfxEngine *, bool))IAT_PTR(0x005C1234))(this, on); }
+    void SetReloadCallback(GfxReloadProc proc) { ((void (CC_STDCALL *)(IGfxEngine *, GfxReloadProc))IAT_PTR(0x005C11CC))(this, proc); }
+    void SetOwnerIDCallback(GfxOwnerIdProc proc) { ((void (CC_STDCALL *)(IGfxEngine *, GfxOwnerIdProc))IAT_PTR(0x005C11D0))(this, proc); }
     bool IsGuiMode() { return ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11E0))(this); }
     void SetCursorShape(bool show, int shape) { ((void (CC_STDCALL *)(IGfxEngine *, bool, int))IAT_PTR(0x005C11A4))(this, show, shape); }
     bool RenderFrame(bool a, bool b) { return ((bool (CC_STDCALL *)(IGfxEngine *, bool, bool))IAT_PTR(0x005C1168))(this, a, b); }
@@ -162,6 +222,9 @@ public:
     static uint16_t ConvertRgbToHicol(int r, int g, int b) { return ((uint16_t (CC_STDCALL *)(int, int, int))IAT_PTR(0x005C1150))(r, g, b); }
 };
 #define IGfxEngine_dtor ((void (CC_THISCALL *)(IGfxEngine *))IAT_PTR(0x005C11E8))
+#define IGfxEngine_ctor ((IGfxEngine * (CC_THISCALL *)(void *))IAT_PTR(0x005C11DC))
+#define GetGfxInterfaceVersion ((unsigned (CC_STDCALL *)(void))IAT_PTR(0x005C11D8))
+#define GFX_INTERFACE_VERSION 0xE5
 
 class IGuiEngine {
 public:
@@ -459,11 +522,13 @@ class CStateGame : public CGameState {
 public:
     bool Run() override; /* 0x4c54a0: one frame (ingame.cpp) */
     void OnGameEnd();    /* 0x4c5b90, called by Run */
+    bool DrawGame();       /* 0x4c6110: render the frame of the game (render.cpp) */
+    void SetupMapLayers(); /* 0x4c64b0: give GfxEngine the map and the callbacks (render.cpp) */
     bool HandleEvent(const CEvn_Event *ev) override; /* 0x4c75f0: input and session events (gameinput.cpp) */
 
     /* members used by Run */
     DWORD    &NextFrameTime() { return *(DWORD *)((char *)this + 0x04); }    /* when the next game tick is due */
-    DWORD    &FrameLead() { return *(DWORD *)((char *)this + 0x08); }        /* how far ahead rendering may wait */
+    DWORD    &RenderTime() { return *(DWORD *)((char *)this + 0x08); }       /* ms the last DrawGame took (render.cpp) */
     unsigned &RenderHistory() { return *(unsigned *)((char *)this + 0x0C); } /* shift register, bit 31 = rendered */
     int      &Field10() { return *(int *)((char *)this + 0x10); }
     unsigned &SeedSyncTick() { return *(unsigned *)((char *)this + 0x14); }
@@ -473,7 +538,7 @@ public:
     uint8_t  &NoTicks() { return *((uint8_t *)this + 0x1E); }  /* 1: timed rendering, but no game ticks */
     int      &Field70() { return *(int *)((char *)this + 0x70); }
     uint8_t  &SendSync() { return *((uint8_t *)this + 0x84); } /* send the random seed and the 0xFA6 value */
-    uint8_t  &Field85() { return *((uint8_t *)this + 0x85); }
+    uint8_t  &FrameDrawn() { return *((uint8_t *)this + 0x85); } /* set by DrawGame */
     uint8_t  &Started() { return *((uint8_t *)this + 0xD9); }  /* the first frame has run */
     unsigned &Tick0xDC() { return *(unsigned *)((char *)this + 0xDC); }
     uint8_t  &SendFA8() { return *((uint8_t *)this + 0xE0); }
@@ -485,6 +550,8 @@ public:
 void CC_THISCALL S4R_CStateGame_OnGameEnd(CStateGame *self);
 bool CC_THISCALL S4R_CStateGame_Run(CStateGame *self);
 bool CC_THISCALL S4R_CStateGame_HandleEvent(CStateGame *self, const CEvn_Event *ev);
+bool CC_THISCALL S4R_CStateGame_DrawGame(CStateGame *self);
+void CC_THISCALL S4R_CStateGame_SetupMapLayers(CStateGame *self);
 
 /* main menu, menustate.cpp; 0x10 bytes, vtable 0x5D9904 in the original */
 class CStateMainMenu : public CGameState {
@@ -613,21 +680,23 @@ class CSoundManager;
 #define g_pMissionCD3           GAME_VAR(IExtraCD *, 0x007B8B58) /* Extra4: Mission CD 3 */
 
 /* Settings (configuration variables and ReadSettings, config.cpp) */
-#define g_cfg_7B8B80            GAME_VAR(int, 0x007B8B80)
+#define g_cfgTextureQuality     GAME_VAR(int, 0x007B8B80)     /* GAMESETTINGS.TextureQuality */
 #define g_cfgWindowHeight       GAME_VAR(int, 0x007B8CB0)
-#define g_cfg_7B8D28            GAME_VAR(int, 0x007B8D28)
+#define g_cfgLandscapeHw        GAME_VAR(int, 0x007B8D28)     /* GAMESETTINGS.LandscapeHardware */
 #define g_cfgLanguage           GAME_VAR(int, 0x007B8D48)     /* 1 = German */
 #define g_cfgFullscreen         GAME_VAR(int, 0x007B8D98)     /* "gfxfullscreen" */
-#define g_cfg_7B8DB8            GAME_VAR(int, 0x007B8DB8)
+#define g_cfgObjectHw           GAME_VAR(int, 0x007B8DB8)     /* GAMESETTINGS.ObjectHardware */
+#define g_cfgPureSoftware       GAME_VAR(int, 0x007B8E08)     /* ADVGAMESETTINGS.PureSoftwareMode */
+#define g_cfgForceBlit          GAME_VAR(int, 0x007B8D68)     /* ADVGAMESETTINGS.ForceBlit */
 #define g_cfgWindowWidth        GAME_VAR(int, 0x007B8DC8)
 #define g_cfgAILevel            GAME_VAR(int, 0x007B8DF8)     /* GAMESETTINGS.AILevel */
 #define g_cfgPlayIntro          GAME_VAR(int, 0x007B8E28)     /* ADVGAMESETTINGS.ShowVideos */
-#define g_cfg_7B8E68            GAME_VAR(int, 0x007B8E68)
+#define g_cfgFiltering          GAME_VAR(int, 0x007B8E68)     /* GAMESETTINGS.Filtering */
 #define g_cfgMusicOn            GAME_VAR(int, 0x007B8CC8)
 #define g_cfgMusicVolume        GAME_VAR(int, 0x007B8E48)
 #define g_cfgSound2On           GAME_VAR(int, 0x007B8C50)
 #define g_cfgSound2Volume       GAME_VAR(int, 0x007B8CD8)
-#define g_cfgGfxMode            GAME_VAR(int, 0x007B8D88)
+#define g_cfgGfxMode            GAME_VAR(int, 0x007B8D88)     /* GAMESETTINGS.Screenmode: resolution index */
 #define g_cfgBorderScroll       GAME_VAR(int, 0x007B8E38)
 #define g_cfgScrollStep         GAME_VAR(int, 0x007B8D78)
 
@@ -736,16 +805,13 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define FUN_00572550_ScreenManager_Show     ((void (CC_THISCALL *)(void *, int, void *, int, int))0x00572550)
 #define FUN_00404ea0_Archive_Read           ((bool (CC_THISCALL *)(void *, int, int, void *, int))0x00404EA0)
 #define FUN_004e0660_SaveScreenshot         ((void (CC_CDECL *)(void))0x004E0660)
-#define FUN_004ec130_InitGfxEngine          ((bool (CC_CDECL *)(void))0x004EC130)
 #define FUN_004e9060                        ((void (CC_CDECL *)(void))0x004E9060)
-#define FUN_004ec900_InitGfxManager         ((bool (CC_CDECL *)(void))0x004EC900)
 #define FUN_004eca70_InitRTCompiler         ((bool (CC_CDECL *)(void))0x004ECA70)
 #define FUN_004e9f00_SystemHandler_ctor     ((void *(CC_THISCALL *)(void *))0x004E9F00)
 #define FUN_004eb620                        ((bool (CC_CDECL *)(void))0x004EB620)
 #define FUN_0057c6b0_NetGame_ctor           ((void *(CC_THISCALL *)(void *, int))0x0057C6B0)
 #define FUN_0057c730_NetGame_Start          ((bool (CC_THISCALL *)(void *, int, int, int, const char *))0x0057C730)
 #define FUN_0057d390                        ((void (CC_CDECL *)(int, int))0x0057D390)
-#define FUN_004ecc90_SetGuiGfxMode          ((void (CC_CDECL *)(int))0x004ECC90)
 /* menu helpers */
 #define FUN_004d56c0_GetManualPath          ((MsvcString * (CC_CDECL *)(MsvcString *))0x004D56C0)  /* returns std::string */
 #define FUN_004d5800_GetTipsPath            ((MsvcString * (CC_CDECL *)(MsvcString *))0x004D5800)
@@ -934,6 +1000,18 @@ public:
     uint8_t      *m_sndData;        /* +0x1D4: its data */
 };
 static_assert(sizeof(CSoundManager) == 0x1D8, "CSoundManager");
+/* render.cpp */
+bool  CC_CDECL    S4R_InitGfxEngine();                                                        /* 0x4ec130 */
+bool  CC_CDECL    S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode);                     /* 0x4ec270 */
+bool  CC_CDECL    S4R_InitGfxManager();                                                       /* 0x4ec900 */
+bool  CC_CDECL    S4R_CheckGfxMode(int mode);                                                 /* 0x4ecbc0 */
+bool  CC_CDECL    S4R_SetGuiGfxMode(int mode);                                                /* 0x4ecc90 */
+void  CC_CDECL    S4R_SetWindowStyles();                                                      /* 0x4ed2b0 */
+SGfxObjectInfo *CC_FASTCALL S4R_GfxObjectInfo(unsigned id, int unused);                       /* 0x476d00 */
+SGfxColor      *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell);                               /* 0x402dd0 */
+void            CC_FASTCALL S4R_GfxIconSelect(int list);                                      /* 0x402f20 */
+uint8_t         CC_FASTCALL S4R_GfxIconGet(unsigned key);                                     /* 0x402f30 */
+int             CC_FASTCALL S4R_GfxOwnerId(int cell);                                         /* 0x402f90 */
 bool  CC_CDECL    S4R_InitSoundEngine();                                                      /* 0x4ec7b0 */
 bool  CC_CDECL    S4R_InitSoundManager();                                                     /* 0x4ecb50 */
 void  CC_CDECL    S4R_GuiSound(int which);                                                    /* 0x5723d0: 0 hover off, 1 hover on, 2 click, ... */

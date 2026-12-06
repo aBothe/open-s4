@@ -131,7 +131,7 @@ static void RenderMenu(uint8_t &init, DWORD &last)
 static void SetGuiModeIfNeeded()
 {
     if (!g_pGfxEngine || !g_pGfxEngine->IsGuiMode())
-        FUN_004ecc90_SetGuiGfxMode(-1);
+        S4R_SetGuiGfxMode(-1);
 }
 
 static void SetTooltip(int param) { g_pGuiEngine->SetTooltip(param == -1 ? g_emptyText : g_pTextManager->GetText(param)); }

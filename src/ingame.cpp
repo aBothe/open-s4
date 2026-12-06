@@ -267,7 +267,6 @@ void CStateGame::OnGameEnd()
 #define g_syncPlayerMask        GAME_VAR(unsigned, 0x0066480C) /* tested against the event engine's target handle */
 #define g_value_62C980          GAME_VAR(unsigned, 0x0062C980) /* sent with event 0xFA6 */
 
-#define FUN_004c6110_DrawGame        ((void (CC_THISCALL *)(CStateGame *))0x004C6110)
 #define FUN_004ca9b0_BorderScroll    ((void (CC_THISCALL *)(CStateGame *))0x004CA9B0)
 #define FUN_004f6530                 ((void (CC_CDECL *)(int, int))0x004F6530)
 #define FUN_0057cb40_Session_Poll    ((void (CC_THISCALL *)(void *))0x0057CB40)
@@ -290,7 +289,7 @@ static unsigned EventTarget()
 
 bool CStateGame::Run()
 {
-    Field85()         = 0;
+    FrameDrawn()       = 0;
     bool skippedFrame = false; /* on time: the frame of this tick was not rendered */
     if (g_gameSpeed == 0)
         return true;
@@ -299,7 +298,7 @@ bool CStateGame::Run()
     if (g_gameSpeed == 99) {
         step        = 0x47;
         g_gameSpeed = 0;
-        FUN_004c6110_DrawGame(this);
+        DrawGame();
         g_pGfxEngine->ShowFrame();
     } else if (g_gameSpeed == 1) {
         step = 0x47;
@@ -327,34 +326,34 @@ bool CStateGame::Run()
 
     if (!Timed()) {
         g_pGuiEngine->RenderGui();
-        FUN_004c6110_DrawGame(this);
+        DrawGame();
         g_pGfxEngine->ShowFrame();
     } else {
         if (NextFrameTime() == 0)
             NextFrameTime() = timeGetTime();
         int late = (int)(timeGetTime() - NextFrameTime());
         if (g_screenshotRequested) {
-            FUN_004c6110_DrawGame(this);
+            DrawGame();
             g_pGfxEngine->ShowFrame();
         }
         g_pGuiEngine->RenderGui();
         RenderHistory() >>= 1;
         if (late < 0) {
             /* ahead of time: draw, and keep drawing until the tick is due */
-            FUN_004c6110_DrawGame(this);
+            DrawGame();
             RenderHistory() |= 0x80000000;
-            while (timeGetTime() + FrameLead() < NextFrameTime()) {
+            while (timeGetTime() + RenderTime() < NextFrameTime()) {
                 g_pGfxEngine->ShowFrame();
                 if (!g_pEventEngine->DispatchSystemMessages())
                     return false;
                 g_pGuiEngine->RenderGui();
-                FUN_004c6110_DrawGame(this);
+                DrawGame();
             }
             int left = (int)(timeGetTime() - NextFrameTime());
             if (left < 0)
                 Sleep((DWORD)-left);
         } else if (RenderHistory() < g_renderSkipLimit) {
-            FUN_004c6110_DrawGame(this);
+            DrawGame();
             RenderHistory() |= 0x80000000;
         } else {
             skippedFrame = true;
