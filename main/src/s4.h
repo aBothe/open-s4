@@ -409,6 +409,7 @@ void  CC_THISCALL S4R_Statistic_UpdateLand(char *self);   /* 0x4ba0b0 */
 void  CC_THISCALL S4R_Statistic_UpdateValues(char *self); /* 0x4ba070 */
 int   CC_CDECL    S4R_StatValueA(int player);             /* 0x4b72f0 */
 int   CC_CDECL    S4R_StatValueB(int player);             /* 0x4b74d0 */
+void  CC_THISCALL S4R_PlayerStat_Update(char *rec, int player); /* 0x4b9ce0 */
 void  CC_THISCALL S4R_Statistic_UpdatePlayers(char *self); /* 0x4ba040 */
 
 /* ingame.cpp */
