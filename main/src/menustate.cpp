@@ -83,9 +83,9 @@ void FileEx_Destruct(CFileEx *f)
     f->file.vptr = VTBL_CFileEx;
     *(const void **)((char *)&f->vbptr + vb) = VTBL_CFileEx_IFileEx;
     *(int *)((char *)&f->vbptr + vb - 4)     = vb - 0x20;
-    FUN_0058a2d0_FileEx_Close(FileEx_Base(f), FILEEX_H, 0x92);
+    S4R_CFileEx_Close(FileEx_Base(f), FILEEX_H, 0x92);
     f->file.vptr = VTBL_CFile;
-    FUN_005890e0_File_Close(&f->file, FILE_H, 0);
+    S4R_CFile_Close(&f->file, FILE_H, 0);
     f->file.delimiters.Free();
     f->file.name.Free();
     f->file.vptr = VTBL_IFile_base;
@@ -97,11 +97,11 @@ void S4R_LoadStartScreensGuiSet()
     if (!g_pStartScreensGuiSet) {
         CFileEx f;
         FileEx_Construct(&f);
-        FUN_00589f90_FileEx_Open(FileEx_Base(&f), "Menu\\GUISetStartscreens.dat", 6, 0, FILEEX_H, 0x5C);
-        g_pStartScreensGuiSet = game_new(FUN_0058a2b0_FileEx_GetSize(&f));
-        FUN_0058a0e0_FileEx_Read(FileEx_Base(&f), g_pStartScreensGuiSet, 1, FUN_0058a2b0_FileEx_GetSize(&f), FILEEX_H,
+        S4R_CFileEx_OpenC(FileEx_Base(&f), "Menu\\GUISetStartscreens.dat", 6, 0, FILEEX_H, 0x5C);
+        g_pStartScreensGuiSet = game_new(S4R_CFileEx_GetSize(&f));
+        S4R_CFileEx_Read(FileEx_Base(&f), g_pStartScreensGuiSet, 1, S4R_CFileEx_GetSize(&f), FILEEX_H,
                                  0x6E);
-        FUN_0058a2d0_FileEx_Close(FileEx_Base(&f), FILEEX_H, 0x92);
+        S4R_CFileEx_Close(FileEx_Base(&f), FILEEX_H, 0x92);
         FileEx_Destruct(&f);
         S4R_Log("start screens GUI set loaded");
     }
@@ -151,13 +151,13 @@ static bool StartNetGame(void)
 
     MsvcString fileName;
     fileName.Init("netgame.ini");
-    FUN_00588ef0_File_Open(&f, &fileName, 5, FILE_H, 0);
+    S4R_CFile_Open(&f, &fileName, 5, FILE_H, 0);
     fileName.Free();
 
     /* like the original: the buffer is neither terminated nor freed */
-    char *text = (char *)game_new(FUN_00589090_File_GetSize(&f));
-    FUN_00589000_File_Read(&f, text, FUN_00589090_File_GetSize(&f), 1, FILE_H, 0);
-    FUN_005890e0_File_Close(&f, FILE_H, 0);
+    char *text = (char *)game_new(S4R_CFile_GetSize(&f));
+    S4R_CFile_Read(&f, text, S4R_CFile_GetSize(&f), 1, FILE_H, 0);
+    S4R_CFile_Close(&f, FILE_H, 0);
     if (crt_strstr(text, "LocalPlayerCreator=true"))
         localPlayerCreator = 1;
 
@@ -190,7 +190,7 @@ static bool StartNetGame(void)
 
     /* ~CFile() */
     f.vptr = VTBL_CFile;
-    FUN_005890e0_File_Close(&f, FILE_H, 0);
+    S4R_CFile_Close(&f, FILE_H, 0);
     f.delimiters.Free();
     f.name.Free();
     return started;

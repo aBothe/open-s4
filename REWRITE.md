@@ -1,0 +1,84 @@
+# State of the rewrite
+
+As of 2026-12-06. What of S4_Main.exe (V2.50.1516) runs as rebuilt C++, and what could come next. The
+details of each part (addresses, quirks of the original) are in `README.md`.
+
+## Coverage
+
+| | |
+|---|---|
+| code in S4_Main.exe | 7443 functions, about 1.12 MB (Ghidra) |
+| rebuilt | about 91 KB of original code, **about 8 %** |
+| hooks | 467: 248 functions + 219 static initializers of the config variables |
+
+Measured with `tools/ghidra.ps1 Funcs.java <out> 0x401000 0x5A0000` (function sizes), summed over the
+addresses in `kHooks` (`src/dllmain.cpp`). Inlined code that the rebuild replaces together with its caller
+is not counted, so the real share is a little higher.
+
+Original bytes replaced, per file:
+
+| file | hooks | bytes | what |
+|---|---:|---:|---|
+| `gfxmanager.cpp` | 48 | 15.4 K | CGfxManager: graphics files, index lists, images of settlers, buildings, objects |
+| `gameinput.cpp` | 1 | 11.9 K | CStateGame::HandleEvent: all input of a running game |
+| `gamesettings.cpp` | 10 | 10.6 K | CGameSettings (CGameType.cpp): map loading, briefing texts, players |
+| `singleplayer.cpp` | 36 | 8.4 K | single player menus, campaign 3x3, briefing, end statistics |
+| `sound.cpp` | 25 | 5.7 K | CSoundManager and the sound engine setup |
+| `mainmenu.cpp` | 2 | 5.0 K | GUI engine creation, main screen builder |
+| `config.cpp` | 12 (+219) | 4.9 K | configuration manager and variables |
+| `render.cpp` | 13 | 4.6 K | render setup, resolutions, GfxEngine map callbacks |
+| `menustate.cpp` | 14 | 4.1 K | main menu state, start screens |
+| `startup.cpp` | 19 | 3.3 K | startup helpers |
+| `file.cpp` | 23 | 3.1 K | BaseLib CFile / CFileEx |
+| `ingame.cpp` | 5 | 3.0 K | CStateGame::Run, Extras dialog, quit, game end |
+| `gamestate.cpp` | 4 | 2.7 K | game state handler init, main loop tick |
+| `gamerun.cpp` | 9 | 2.3 K | CGameRun::Run, camera, eco sector timer, player colours, statistics step |
+| `logic.cpp` | 7 | 1.8 K | CLogic::Update and helpers |
+| `winmain.cpp` | 1 | 1.6 K | WinMain |
+| `savegame.cpp` | 1 | 1.5 K | writing a save game |
+| `addons.cpp` | 18 | 1.2 K | add-on detection |
+
+## What works end to end
+
+- Start, main menu, configuration, graphics and sound setup, shutdown.
+- Single player: "The Three Races" campaign into a mission and back via the statistics.
+- A running game: frame loop, all input, the tick order, logic step, camera, sound, statistics step.
+- Writing a save game. A save of the rebuild loads in the original game (`tools/test/savetest.ps1`).
+
+Checks used: `tools/checkrets.py` (stack cleanup of every hook, 0 mismatches), seed traces of a mission with
+groups of hooks left out (`seedrun.ps1`, identical; the trace line also covers the statistics object and the
+player colours), screenshots compared with original runs, and the game's own trace log.
+
+## Added in this round
+
+1. **`file.cpp`, CFile / CFileEx** (23 hooks). Everything that loads a file now goes through rebuilt code;
+   checked with seed traces (Romans 1) and identical game trace logs. Four new quirks (README 47-51).
+2. **The rest of the game tick** (`gamerun.cpp`, 8 hooks): camera (x87 code compared instruction by
+   instruction with the original), play time reminder, eco sector timer, player colours, CStatistic::Update
+   and its three loops. Seed traces identical (Vikings 1, Mayans 1); the camera matched an original run in a
+   screenshot. Following an object was not exercised.
+3. **Writing a save game** (`savegame.cpp`, WriteSave 0x4E5D10). The two catch handlers were not triggered
+   in a test.
+
+## Candidates for the next steps
+
+In order of fit with what is done:
+
+1. **The save list and loading**: 0x4CB080 (builds the list of `Save\*.exe` at 0x7B6618, with 0x4CB520
+   and 0x4CB600 that read a save's header) and the states CStateLoadType / CStateLoadGame. The test path
+   is known (README / `SKILL.md`: "Spiel laden" -> single player -> entry -> OK).
+2. **The original parts still called every tick**: the per-player statistics 0x4B9CE0 (with 0x4B72F0,
+   0x4B74D0), the eco sector work 0x4A1190 (1.1 KB), the play time message 0x4F5F40. All can be checked
+   with seed traces.
+3. **Text and message output** (0x4F4E00-0x4F7000, about 6.7 KB): CTextManager, ShowText, ShowMessage,
+   ShowChat, called about 25 times from rebuilt code (Trace 0x4F69B0 is already rebuilt).
+4. **CScreenManager and the scrollers** (0x572000, about 2.9 KB), used by `gameinput.cpp` and `ingame.cpp`.
+5. **The other menu states**: CStateTutorial, CStateMessageBox, CStateCredits, CStateVideo,
+   CStateEcoStatistic, CStateVictoryScreen and the add-on campaign paths (CStateMD*, CStateAO*,
+   CStateXMD3*, CStateMD2*, CStateMDRandomMapParameters). Same pattern as `singleplayer.cpp`; each needs a
+   click route in the test scripts.
+
+Larger blocks for later: script (CScriptManager, about 12 KB), animals (about 17 KB), network (CSimpleNet,
+CGameHost, CClient, about 20 KB; needs multiplayer tests), the in-game GUI dialog procedures (about 130 KB,
+7.5 KB done), and the core simulation: settlers and their roles, buildings, path finding (CWalking*,
+CAStar64*) and the AI (CAI*, about 60 classes).

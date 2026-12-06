@@ -193,7 +193,7 @@ static bool __attribute__((noinline)) TryFileExOpen(void *base, const char *path
             ((void (CC_THISCALL *)(void *, const char *, int, int, const char *, int))VFUNC(base, 0))(base, path, mode,
                                                                                                     a, src, line);
         else
-            FUN_00589f90_FileEx_Open(base, path, mode, a, src, line);
+            S4R_CFileEx_OpenC(base, path, mode, a, src, line);
         CatchType_End(frame);
         return true;
     }
@@ -210,21 +210,21 @@ bool CSoundManager::OpenSoundFiles()
         FileEx_Destruct(&sil);
         return false;
     }
-    unsigned size = FUN_0058a2b0_FileEx_GetSize(&sil);
+    unsigned size = S4R_CFileEx_GetSize(&sil);
     m_sampleCount = (size - 0x14) >> 2;
     if (m_sampleCount != (unsigned)(g_expectedSamples1 + g_expectedSamples2))
         S4R_Trace("CSoundManager::OpenSoundFiles : Number of items differs read %d expected %d", m_sampleCount,
                   g_expectedSamples1 + g_expectedSamples2);
     /* bug of the original kept: `size` bytes are read into a buffer of size & ~3 */
     m_silData = (uint32_t *)game_new(size & ~3u);
-    FUN_0058a0e0_FileEx_Read(FileEx_Base(&sil), m_silData, 1, size, SOUNDMANAGER_CPP, 0x3A9);
+    S4R_CFileEx_Read(FileEx_Base(&sil), m_silData, 1, size, SOUNDMANAGER_CPP, 0x3A9);
 
     /* new CFileEx (inlined constructor; the CFile part is out of line here) */
     CFileEx *snd = (CFileEx *)game_new(sizeof(CFileEx));
     if (snd) {
         snd->vbptr     = VBTBL_CFileEx;
         snd->vbaseVptr = VTBL_IFileEx;
-        FUN_00407280_File_ctor(snd);
+        S4R_CFile_ctor(&snd->file);
         snd->file.vptr = VTBL_CFileEx;
         int vb         = snd->vbptr[1];
         *(const void **)((char *)&snd->vbptr + vb) = VTBL_CFileEx_IFileEx;
@@ -529,8 +529,8 @@ static bool __attribute__((noinline)) TryOpenClose(CFile *f, MsvcString *name)
 {
     volatile CatchTypeFrame frame;
     if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
-        FUN_00588ef0_File_Open(f, name, 6, FILE_H, 0);
-        FUN_005890e0_File_Close(f, FILE_H, 0);
+        S4R_CFile_Open(f, name, 6, FILE_H, 0);
+        S4R_CFile_Close(f, FILE_H, 0);
         CatchType_End(frame);
         return true;
     }
@@ -604,7 +604,7 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
 
             /* ~CFile() */
             f.vptr = VTBL_CFile;
-            FUN_005890e0_File_Close(&f, FILE_H, 0);
+            S4R_CFile_Close(&f, FILE_H, 0);
             f.delimiters.Free();
             f.name.Free();
             f.vptr = VTBL_IFile_base;

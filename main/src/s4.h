@@ -191,6 +191,8 @@ public:
     void SetTriangleSize(int size) { ((void (CC_STDCALL *)(IGfxEngine *, int))IAT_PTR(0x005C1140))(this, size); }
     void SetCameraMode(int mode) { ((void (CC_STDCALL *)(IGfxEngine *, int))IAT_PTR(0x005C1138))(this, mode); }
     void SetScrollOffsets(int x, int y) { ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1144))(this, x, y); }
+    int  GetRenderHeight(int height) { return ((int (CC_STDCALL *)(IGfxEngine *, int))IAT_PTR(0x005C119C))(this, height); }
+    void SetCameraViewPosition(int x, int y) { ((void (CC_STDCALL *)(IGfxEngine *, int, int))IAT_PTR(0x005C1200))(this, x, y); }
     bool EnableMiniMap(bool on, int a, int b, HWND wnd) { return ((bool (CC_STDCALL *)(IGfxEngine *, bool, int, int, HWND))IAT_PTR(0x005C1134))(this, on, a, b, wnd); }
     void SetGfxLayerAccess(int mapSize, void *landscape) { ((void (CC_STDCALL *)(IGfxEngine *, int, void *))IAT_PTR(0x005C1154))(this, mapSize, landscape); }
     void SetObjectLayerAccess(GfxObjectInfoProc proc, uint16_t *objects, uint16_t *layer2)
@@ -375,7 +377,7 @@ public:
 };
 
 /* BaseLib CFile / CFileEx (classes from ..\BaseLib\Include\File.h and FileEx.h, inlined by the compiler).
- * They keep the original vtables; their out-of-line member functions are the original code. */
+ * They keep the original vtables; their out-of-line member functions are rebuilt in file.cpp. */
 struct CFile {                  /* CFile : IFile, 0x30 bytes (RTTI ".?AVCFile@@") */
     const void *vptr;              /* +0x00 */
     MsvcString  name;              /* +0x04 */
@@ -403,15 +405,31 @@ struct CFileEx {                /* CFileEx : CFile, virtual IFileEx, 0x54 bytes 
 #define VBTBL_CFileEx       ((const int *)0x005C1CDC)
 #define FILE_H              "..\\BaseLib\\Include\\File.h"
 #define FILEEX_H            "..\\BaseLib\\Include\\FileEx.h"
-#define FUN_00588ef0_File_Open      ((void (CC_THISCALL *)(CFile *, const MsvcString *, int, const char *, int))0x00588EF0)
-#define FUN_00589090_File_GetSize   ((unsigned (CC_THISCALL *)(CFile *))0x00589090)
-#define FUN_00589000_File_Read      ((void (CC_THISCALL *)(CFile *, void *, unsigned, int, const char *, int))0x00589000)
-#define FUN_005890e0_File_Close     ((void (CC_THISCALL *)(CFile *, const char *, int))0x005890E0)
-#define FUN_00589f90_FileEx_Open    ((void (CC_THISCALL *)(void *, const char *, int, int, const char *, int))0x00589F90)
-#define FUN_0058a2b0_FileEx_GetSize ((unsigned (CC_THISCALL *)(CFileEx *))0x0058A2B0)
-#define FUN_0058a0e0_FileEx_Read    ((void (CC_THISCALL *)(void *, void *, int, unsigned, const char *, int))0x0058A0E0)
-#define FUN_0058a2d0_FileEx_Close   ((void (CC_THISCALL *)(void *, const char *, int))0x0058A2D0)
-#define FUN_00407280_File_ctor      ((void (CC_THISCALL *)(CFileEx *))0x00407280) /* CFile part of a CFileEx built with new */
+/* file.cpp: CFile (this = the CFile) */
+void   CC_THISCALL S4R_CFile_Open(CFile *self, const MsvcString *name, int mode, const char *file, int line);
+void   CC_THISCALL S4R_CFile_OpenC(CFile *self, const char *name, int mode, const char *file, int line);
+size_t CC_THISCALL S4R_CFile_Read(CFile *self, void *buf, size_t size, size_t count, const char *file, int line);
+size_t CC_THISCALL S4R_CFile_Write(CFile *self, const void *buf, size_t size, size_t count, const char *file, int line);
+int    CC_THISCALL S4R_CFile_Seek(CFile *self, long offset, int origin, const char *file, int line);
+long   CC_THISCALL S4R_CFile_Tell(CFile *self, const char *file, int line);
+long   CC_THISCALL S4R_CFile_GetSize(CFile *self);
+int    CC_THISCALL S4R_CFile_IsEof(CFile *self);
+int    CC_THISCALL S4R_CFile_Close(CFile *self, const char *file, int line);
+CFile *CC_THISCALL S4R_CFile_ctor(CFile *self); /* 0x407280: the CFile part of a CFileEx built with new */
+void   CC_THISCALL S4R_CFile_dtor(CFile *self);
+/* file.cpp: CFileEx (base = the IFileEx subobject at +0x50, as FileEx_Base gives it) */
+void     CC_THISCALL S4R_CFileEx_Open(void *base, const MsvcString *name, int mode, bool map, const char *file, int line);
+void     CC_THISCALL S4R_CFileEx_OpenC(void *base, const char *name, int mode, bool map, const char *file, int line);
+int      CC_THISCALL S4R_CFileEx_Read(void *base, void *buf, int size, int count, const char *file, int line);
+size_t   CC_THISCALL S4R_CFileEx_Write(void *base, const void *buf, size_t size, size_t count, const char *file, int line);
+long     CC_THISCALL S4R_CFileEx_GetSize(CFileEx *f);
+int      CC_THISCALL S4R_CFileEx_Close(void *base, const char *file, int line);
+int      CC_THISCALL S4R_CFileEx_Seek(void *base, long offset, int origin, const char *file, int line);
+bool     CC_THISCALL S4R_CFileEx_MapFile(void *base, const char *name, const char *file, int line);
+uint8_t *CC_THISCALL S4R_CFileEx_GetData(void *base);
+void     CC_THISCALL S4R_CFileEx_Delete(void *base);
+void     CC_THISCALL S4R_CFileEx_dtor(CFileEx *f);
+extern "C" void CC_CDECL S4R_FileTrace(const char *format, const char *file, int line, ...);
 /* the inlined constructor and destructor of CFileEx (menustate.cpp), and its virtual base IFileEx */
 void  FileEx_Construct(CFileEx *f);
 void  FileEx_Destruct(CFileEx *f);
@@ -941,8 +959,19 @@ int CC_CDECL     S4R_NeighbourX(int x, int dir); /* 0x4b2980 */
 int CC_CDECL     S4R_NeighbourY(int y, int dir); /* 0x4b29b0 */
 int CC_CDECL     S4R_RandomDirection();          /* 0x4b29e0 */
 
+/* savegame.cpp */
+bool  CC_CDECL    S4R_WriteSave(const MsvcString *name); /* 0x4e5d10 */
+
 /* gamerun.cpp */
 bool  CC_CDECL    S4R_GameRun_Run();                                                          /* 0x4e5030: one game tick */
+void  CC_CDECL    S4R_UpdateCamera();                     /* 0x4e4bd0 */
+bool  CC_CDECL    S4R_CheckPlayTimeReminder();            /* 0x4caf90 */
+void  CC_THISCALL S4R_EcoSectors_Update(char *self);      /* 0x49fee0 */
+void  CC_CDECL    S4R_UpdatePlayerColors();               /* 0x4f0bc0 */
+void  CC_THISCALL S4R_Statistic_Update(char *self);       /* 0x4ba120 */
+void  CC_THISCALL S4R_Statistic_UpdateLand(char *self);   /* 0x4ba0b0 */
+void  CC_THISCALL S4R_Statistic_UpdateValues(char *self); /* 0x4ba070 */
+void  CC_THISCALL S4R_Statistic_UpdatePlayers(char *self); /* 0x4ba040 */
 
 /* ingame.cpp */
 bool  CC_CDECL    S4R_ExtrasDialogProc(int event, int ctrl, int param);                       /* 0x56f1d0 */

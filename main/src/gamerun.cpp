@@ -3,7 +3,11 @@
  *
  * Called by CStateGame::Run (ingame.cpp) for every tick the game session releases. It updates the
  * subsystems in a fixed order; every step first writes an entry to the game's trace ring (the names
- * below are the trace texts of the original). The subsystems themselves are still original code, except the sound (sound.cpp).
+ * below are the trace texts of the original). Rebuilt here as well: the camera that follows an object
+ * (0x4E4BD0), the play time reminder (0x4CAF90), the eco sector timer (0x49FEE0), the player colours of
+ * the minimap step (0x4F0BC0) and the statistics step (CStatistic::Update 0x4BA120 and its three
+ * loops). The logic is in logic.cpp, the sound in sound.cpp; AI, tiling, script, animals, the eco
+ * sector work (0x4A1190) and the per-player statistics (0x4B9CE0) are still original.
  */
 #include "s4.h"
 
@@ -36,13 +40,8 @@ static void Trace(const char *format)
     }
 }
 
-#define FUN_004e4bd0                 ((void (CC_CDECL *)(void))0x004E4BD0)
-#define FUN_004caf90                 ((void (CC_CDECL *)(void))0x004CAF90)
 #define FUN_0047dd10_Script_Update   ((void (CC_THISCALL *)(void *, unsigned))0x0047DD10)
 #define FUN_00415e80_Animal_Update   ((void (CC_THISCALL *)(void *))0x00415E80)
-#define FUN_0049fee0_EcoSector_Update ((void (CC_THISCALL *)(void *))0x0049FEE0)
-#define FUN_004f0bc0_Minimap_Update  ((void (CC_CDECL *)(void))0x004F0BC0)
-#define FUN_004ba120_Statistic_Update ((void (CC_THISCALL *)(void *))0x004BA120)
 
 #define g_pLogic      GAME_VAR(CLogic *, 0x00A32A28)
 #define g_pAI         GAME_VAR(void *, 0x0065F01C) /* virtual Update = slot 6 */
@@ -50,7 +49,352 @@ static void Trace(const char *format)
 #define g_pScript     GAME_VAR(void *, 0x007792A0)
 #define g_animals     ((void *)0x0068CDB8)
 #define g_ecoSectors  ((void *)0x00779890)
-/* g_statistic 0x795938: the object copied by CStateGame::OnGameEnd */
+#define g_statistic   ((void *)0x00795938) /* the object copied by CStateGame::OnGameEnd */
+
+#define g_pGameClock  GAME_VAR(char *, 0x00A32A04) /* +0x20: current tick */
+#define g_localPlayer GAME_VAR(int, 0x007D2080)
+#define g_numPlayers  GAME_VAR(int, 0x007D207C)
+#define g_objects     ((char **)0x00738A4C) /* object table, index = object id */
+#define g_mapSize     GAME_VAR(int, 0x006829A8)
+#define g_mapCells    GAME_VAR(uint32_t *, 0x006829A0) /* a dword per cell, low byte = height */
+#define g_pMapVisibility GAME_VAR(void *, 0x0066063C)
+
+static void *const kFtol = (void *)0x005B043E; /* the game's _ftol: st(0) -> eax, truncated, popped */
+
+/* ------------------------------------------------------------------------ */
+/* 0x4E4BD0: the camera, once per tick                                       */
+/* ------------------------------------------------------------------------ */
+
+/* The view follows an object (id at 0xA18262, its +4 at 0xA18264) while it is valid and on a visible
+   cell, moving with it from cell to cell; otherwise it stays on the cell at 0xA1826C / 0xA18270.
+   A cell (x, y) is at view position X = (x - y/2) * W - 87 - W/24 * 40, Y = y * W/2 - W/24 * 10 - 95
+   (W = 0x66177C) minus the render height of the cell. The x87 code is written out as the original's,
+   instruction by instruction (fsubp st(1) / st(2) as bytes, since assemblers disagree on their AT&T
+   names), so that the rounding is the same. */
+#define g_followId    GAME_VAR(uint16_t, 0x00A18262)
+#define g_followTag   GAME_VAR(int, 0x00A18264)
+#define g_viewCellX   GAME_VAR(int, 0x00A1826C)
+#define g_viewCellY   GAME_VAR(int, 0x00A18270)
+#define RTDynamicCast ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)
+#define TD_IEntity       ((const void *)0x00626AD8)
+#define TD_IMovingEntity ((const void *)0x00626D00)
+
+#define X87_FSUBP_ST1 ".byte 0xDE, 0xE9\n\t" /* fsubp st(1), st: st(1) = st(1) - st(0), pop */
+#define X87_FSUBP_ST2 ".byte 0xDE, 0xEA\n\t" /* fsubp st(2), st */
+#define X87_CLOBBERS  "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory"
+
+/* the view position of a cell without height (0x4E4F9F, 0x4E4F2B, 0x4E4E90) */
+static void CellToView(const int *x, const int *y, int *vx, int *vy)
+{
+    __asm__ volatile("fildl  0x0066177C\n\t"
+                     "fildl  %[y]\n\t"
+                     "fld    %%st(1)\n\t"
+                     "fmull  0x005DC460\n\t"
+                     "fld    %%st(2)\n\t"
+                     "fmull  0x005C5D18\n\t"
+                     "fmul   %%st(2), %%st\n\t"
+                     "fld    %%st(1)\n\t"
+                     "fmull  0x005DC458\n\t" X87_FSUBP_ST1
+                     "fsubl  0x005DC450\n\t"
+                     "calll  *%[ftol]\n\t"
+                     "movl   %%eax, %[vy]\n\t"
+                     "fildl  %[x]\n\t"
+                     "fxch   %%st(2)\n\t"
+                     "fmull  0x005C5D18\n\t" X87_FSUBP_ST2
+                     "fxch   %%st(1)\n\t"
+                     "fmul   %%st(2), %%st\n\t"
+                     "fsubl  0x005DC440\n\t"
+                     "fxch   %%st(1)\n\t"
+                     "fmull  0x005DC448\n\t" X87_FSUBP_ST1
+                     "calll  *%[ftol]\n\t"
+                     "movl   %%eax, %[vx]\n\t"
+                     "fstp   %%st(0)\n\t"
+                     : [vx] "=m"(*vx), [vy] "=m"(*vy)
+                     : [x] "m"(*x), [y] "m"(*y), [ftol] "m"(kFtol)
+                     : X87_CLOBBERS);
+}
+
+/* the followed object's cell minus its render height h (0x4E4CC2) */
+static void ObjectCellToView(const int *x, const int *y, const int *h, int *vx, int *vy)
+{
+    __asm__ volatile("fildl  0x0066177C\n\t"
+                     "fildl  %[y]\n\t"
+                     "fld    %%st(1)\n\t"
+                     "fmull  0x005DC460\n\t"
+                     "fld    %%st(2)\n\t"
+                     "fmull  0x005C5D18\n\t"
+                     "fmul   %%st(2), %%st\n\t"
+                     "fld    %%st(1)\n\t"
+                     "fmull  0x005DC458\n\t" X87_FSUBP_ST1
+                     "fisubl %[h]\n\t"
+                     "fsubl  0x005DC450\n\t"
+                     "calll  *%[ftol]\n\t"
+                     "movl   %%eax, %[vy]\n\t"
+                     "fildl  %[x]\n\t"
+                     "fxch   %%st(2)\n\t"
+                     "fmull  0x005C5D18\n\t" X87_FSUBP_ST2
+                     "fxch   %%st(1)\n\t"
+                     "fmul   %%st(2), %%st\n\t"
+                     "fxch   %%st(1)\n\t"
+                     "fmull  0x005DC448\n\t" X87_FSUBP_ST1
+                     "fsubl  0x005DC440\n\t"
+                     "calll  *%[ftol]\n\t"
+                     "movl   %%eax, %[vx]\n\t"
+                     "fstp   %%st(0)\n\t"
+                     : [vx] "=m"(*vx), [vy] "=m"(*vy)
+                     : [x] "m"(*x), [y] "m"(*y), [h] "m"(*h), [ftol] "m"(kFtol)
+                     : X87_CLOBBERS);
+}
+
+/* the cell the object moves to, minus its render height h (0x4E4DA7); the terms in another order */
+static void TargetCellToView(const int *x, const int *y, const int *h, int *vx, int *vy)
+{
+    __asm__ volatile("fildl  %[y]\n\t"
+                     "fildl  0x0066177C\n\t"
+                     "fld    %%st(0)\n\t"
+                     "fmull  0x005DC460\n\t"
+                     "fildl  %[x]\n\t"
+                     "fld    %%st(3)\n\t"
+                     "fmull  0x005C5D18\n\t" X87_FSUBP_ST1
+                     "fmul   %%st(2), %%st\n\t"
+                     "fsubl  0x005DC440\n\t"
+                     "fld    %%st(1)\n\t"
+                     "fmull  0x005DC448\n\t" X87_FSUBP_ST1
+                     "calll  *%[ftol]\n\t"
+                     "movl   %%eax, %[vx]\n\t"
+                     "fxch   %%st(1)\n\t"
+                     "fmull  0x005C5D18\n\t"
+                     "fmul   %%st(2), %%st\n\t"
+                     "fxch   %%st(1)\n\t"
+                     "fmull  0x005DC458\n\t" X87_FSUBP_ST1
+                     "fsubl  0x005DC450\n\t"
+                     "fisubl %[h]\n\t"
+                     "calll  *%[ftol]\n\t"
+                     "movl   %%eax, %[vy]\n\t"
+                     "fstp   %%st(0)\n\t"
+                     : [vx] "=m"(*vx), [vy] "=m"(*vy)
+                     : [x] "m"(*x), [y] "m"(*y), [h] "m"(*h), [ftol] "m"(kFtol)
+                     : X87_CLOBBERS);
+}
+
+/* (int)(d * (1/255.0) * progress) for both distances (0x4E4E14) */
+static void StepTowards(const int *progress, const int *dx, const int *dy, int *sx, int *sy)
+{
+    __asm__ volatile("fildl  %[p]\n\t"
+                     "fildl  %[dx]\n\t"
+                     "fmull  0x005DC438\n\t"
+                     "fmul   %%st(1), %%st\n\t"
+                     "calll  *%[ftol]\n\t"
+                     "movl   %%eax, %[sx]\n\t"
+                     "fildl  %[dy]\n\t"
+                     "fmull  0x005DC438\n\t"
+                     "fmul   %%st(1), %%st\n\t"
+                     "calll  *%[ftol]\n\t"
+                     "movl   %%eax, %[sy]\n\t"
+                     "fstp   %%st(0)\n\t"
+                     : [sx] "=m"(*sx), [sy] "=m"(*sy)
+                     : [p] "m"(*progress), [dx] "m"(*dx), [dy] "m"(*dy), [ftol] "m"(kFtol)
+                     : X87_CLOBBERS);
+}
+
+static int RenderHeightAt(int x, int y)
+{
+    return g_pGfxEngine->GetRenderHeight((uint8_t)g_mapCells[y * g_mapSize + x]);
+}
+
+static void ViewOnStoredCell()
+{
+    int vx, vy;
+    CellToView(&g_viewCellX, &g_viewCellY, &vx, &vy);
+    g_pGfxEngine->SetCameraViewPosition(vx, vy);
+}
+
+void CC_CDECL S4R_UpdateCamera()
+{
+    char *obj = g_objects[g_followId];
+    int   tag = obj ? *(int *)(obj + 4) : 0;
+    if (tag != g_followTag || !obj || !*(int *)(obj + 4)) {
+        ViewOnStoredCell();
+        return;
+    }
+    int pos = *(int *)(obj + 0x18); /* x in the low word, y in the high word */
+    if ((*(unsigned *)(obj + 0x14) & 0x8000) || !pos) {
+        ViewOnStoredCell();
+        return;
+    }
+    char *moving = (char *)RTDynamicCast(obj, 0, TD_IEntity, TD_IMovingEntity, 0);
+    int   h      = RenderHeightAt(pos & 0xFFFF, pos >> 16);
+    g_viewCellX  = *(int *)(obj + 0x18) & 0xFFFF;
+    g_viewCellY  = *(int *)(obj + 0x18) >> 16;
+    pos          = *(int *)(obj + 0x18);
+    if (!((bool (CC_THISCALL *)(void *, int, int))VFUNC(g_pMapVisibility, 8))(g_pMapVisibility, pos & 0xFFFF, pos >> 16)) {
+        /* the cell is not visible: stop following */
+        g_viewCellX = *(int *)(obj + 0x18) & 0xFFFF;
+        g_viewCellY = *(int *)(obj + 0x18) >> 16;
+        g_followId  = 0;
+        g_followTag = 0;
+        ViewOnStoredCell();
+        return;
+    }
+    int vx = 0, vy = 0;
+    /* quirk of the original kept: an object that is no IMovingEntity puts the view at (0, 0) */
+    if (moving) {
+        pos   = *(int *)(obj + 0x18);
+        int x = pos & 0xFFFF, y = pos >> 16;
+        ObjectCellToView(&x, &y, &h, &vx, &vy);
+        int progress = *(uint8_t *)(moving + 0x45); /* of the step to the next cell, 0-255 */
+        if (progress) {
+            switch (*(int8_t *)(moving + 0x44)) { /* direction */
+            case 0: x--; break;
+            case 1: x--; y--; break;
+            case 2: y--; break;
+            case 3: x++; break;
+            case 4: x++; y++; break;
+            case 5: y++; break;
+            }
+            int h2 = RenderHeightAt(x, y);
+            int tx, ty;
+            TargetCellToView(&x, &y, &h2, &tx, &ty);
+            int dx = vx - tx, dy = vy - ty;
+            dx = dx < 0 ? -dx : dx;
+            dy = dy < 0 ? -dy : dy;
+            int sx, sy;
+            StepTowards(&progress, &dx, &dy, &sx, &sy);
+            vx = vx > tx ? vx - sx : vx + sx;
+            vy = vy > ty ? vy - sy : vy + sy;
+        }
+    }
+    g_pGfxEngine->SetCameraViewPosition(vx, vy);
+}
+
+/* ------------------------------------------------------------------------ */
+/* 0x4CAF90: a reminder message every 1800 s of game time                    */
+/* ------------------------------------------------------------------------ */
+
+#define g_lastReminder GAME_VAR(unsigned, 0x007B75BC)
+#define FUN_004f5f40_ShowPlayerMessage ((void (CC_CDECL *)(int, int))0x004F5F40)
+
+bool CC_CDECL S4R_CheckPlayTimeReminder()
+{
+    long long tick = *(unsigned *)(g_pGameClock + 0x20);
+    unsigned  sec;
+    __asm__ volatile("fildll %[t]\n\t"
+                     "fmuls  0x005D6548\n\t" /* 0.071f: seconds per tick */
+                     "calll  *%[ftol]\n\t"
+                     : "=a"(sec)
+                     : [t] "m"(tick), [ftol] "m"(kFtol)
+                     : "edx", "ecx", "st", "memory");
+    if (g_lastReminder + 1800 < sec) {
+        g_lastReminder = sec;
+        FUN_004f5f40_ShowPlayerMessage(0x1BD, g_localPlayer);
+    }
+    return true;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 0x49FEE0: eco sectors, every 32nd tick                                    */
+/* ------------------------------------------------------------------------ */
+
+#define FUN_004a1190_EcoSector_Step ((void (CC_THISCALL *)(void *))0x004A1190)
+
+void CC_THISCALL S4R_EcoSectors_Update(char *self)
+{
+    int &counter = *(int *)(self + 0x10014);
+    if (++counter >= 0x20) {
+        FUN_004a1190_EcoSector_Step(self);
+        counter = 0;
+    }
+}
+
+/* ------------------------------------------------------------------------ */
+/* 0x4F0BC0: the player colours as seen by the local player                  */
+/* ------------------------------------------------------------------------ */
+
+/* three dwords per player from 0x7D1410 (player 1): own (0x7D1470), allied (0x7D147C) or enemy
+   (0x7D1488) colours; players are allied when their team (0x8076DC + 4 * player) is the same */
+#define g_playerColors(p) ((int *)(0x007D1410 + 0xC * ((p) - 1)))
+#define g_ownColors       ((int *)0x007D1470)
+#define g_allyColors      ((int *)0x007D147C)
+#define g_enemyColors     ((int *)0x007D1488)
+#define g_playerTeam(p)   GAME_VAR(int, 0x008076DC + 4 * (p))
+
+void CC_CDECL S4R_UpdatePlayerColors()
+{
+    int team = g_playerTeam(g_localPlayer);
+    int n    = g_numPlayers;
+    if (n < 1)
+        return;
+    int enemy2 = g_enemyColors[2]; /* read once, before the loop */
+    for (int p = 1; p <= n; p++) {
+        int *c = g_playerColors(p);
+        if (p == g_localPlayer) {
+            c[0] = g_ownColors[0], c[1] = g_ownColors[1], c[2] = g_ownColors[2];
+        } else if (g_playerTeam(p) == team) {
+            c[0] = g_allyColors[0], c[1] = g_allyColors[1], c[2] = g_allyColors[2];
+        } else {
+            c[0] = g_enemyColors[0], c[1] = g_enemyColors[1], c[2] = enemy2;
+        }
+    }
+}
+
+/* ------------------------------------------------------------------------ */
+/* 0x4BA120: CStatistic, per tick                                            */
+/* ------------------------------------------------------------------------ */
+
+/* a record of 0x1128 bytes per player p at this + 4 + 0x1128 * p (player 0 unused) */
+#define FUN_004b9ce0_PlayerStat_Update ((void (CC_THISCALL *)(void *, int))0x004B9CE0)
+#define FUN_004b72f0_StatValueA ((int (CC_CDECL *)(int))0x004B72F0)
+#define FUN_004b74d0_StatValueB ((int (CC_CDECL *)(int))0x004B74D0)
+#define g_pGameSettingsObj  GAME_VAR(char *, 0x007B65C0)
+#define g_statSnapshotDone  GAME_VAR(uint8_t, 0x0079F3C4)
+
+/* 0x4BA0B0: land share in percent (the tiling's area of the player * 100 / all land), and its maximum */
+void CC_THISCALL S4R_Statistic_UpdateLand(char *self)
+{
+    int n = g_numPlayers;
+    for (int p = 1; p <= n; p++) {
+        int *share = (int *)((char *)self + 0x1CC8 + 0x1128 * (p - 1));
+        int *best  = (int *)((char *)self + 0x2198 + 0x1128 * (p - 1));
+        *share     = ((int (CC_THISCALL *)(void *, int))VFUNC(g_pTiling, 15))(g_pTiling, p);
+        int total  = ((int (CC_THISCALL *)(void *))VFUNC(g_pTiling, 13))(g_pTiling);
+        int v      = *share * 100 / total;
+        *share     = v;
+        *best      = *best > v ? *best : v;
+    }
+}
+
+/* 0x4BA070: two values per player from 0x4B72F0 / 0x4B74D0 */
+void CC_THISCALL S4R_Statistic_UpdateValues(char *self)
+{
+    int n = g_numPlayers;
+    for (int p = 1; p <= n; p++) {
+        int *v = (int *)((char *)self + 0x218C + 0x1128 * (p - 1));
+        v[0]   = FUN_004b72f0_StatValueA(p);
+        v[1]   = FUN_004b74d0_StatValueB(p);
+    }
+}
+
+/* 0x4BA040: the per-player statistics */
+void CC_THISCALL S4R_Statistic_UpdatePlayers(char *self)
+{
+    int n = g_numPlayers;
+    for (int p = 1; p <= n; p++)
+        FUN_004b9ce0_PlayerStat_Update((char *)self + 0x112C + 0x1128 * (p - 1), p);
+}
+
+/* 0x4BA120: CStatistic::Update; once in a game, when the settings' +0x2C0 is positive, the 0xAC bytes
+   at +0xA08 of each of the 9 records are copied to +0x107C */
+void CC_THISCALL S4R_Statistic_Update(char *self)
+{
+    S4R_Statistic_UpdateLand(self);
+    S4R_Statistic_UpdateValues(self);
+    S4R_Statistic_UpdatePlayers(self);
+    if (*(int *)(g_pGameSettingsObj + 0x2C0) > 0 && !g_statSnapshotDone) {
+        g_statSnapshotDone = 1;
+        for (int i = 0; i < 9; i++)
+            memcpy((char *)self + 0x107C + 0x1128 * i, (char *)self + 0xA08 + 0x1128 * i, 0x2B * 4);
+    }
+}
 
 /* test switch (not part of the original): S4REBUILD_TRACESEED=N logs the random state and checksums
    of two map layers every N ticks, to compare runs of the rebuilt and the original code */
@@ -72,7 +416,15 @@ static void TraceSeed()
         sumLevel = sumLevel * 31 + level[i];
         sumWord  = sumWord * 31 + word[i];
     }
-    S4R_Log("tick %u: seed %08X counter %u levels %08X words %08X", tick, GT_INT(0x2C), GT_INT(0x30), sumLevel, sumWord);
+    /* the statistics object (0x9A70 bytes) and the player colours */
+    unsigned       sumStat = 0;
+    const uint8_t *stat    = (const uint8_t *)g_statistic;
+    for (unsigned i = 0; i < 0x9A70; i++)
+        sumStat = sumStat * 31 + stat[i];
+    for (unsigned i = 0; i < 8 * 3; i++)
+        sumStat = sumStat * 31 + ((const unsigned *)0x007D1410)[i];
+    S4R_Log("tick %u: seed %08X counter %u levels %08X words %08X stat %08X", tick, GT_INT(0x2C), GT_INT(0x30), sumLevel,
+            sumWord, sumStat);
 }
 
 bool CC_CDECL S4R_GameRun_Run()
@@ -86,10 +438,11 @@ bool CC_CDECL S4R_GameRun_Run()
             e->c      = counter;
         }
     }
-    FUN_004e4bd0();
-    FUN_004caf90();
+    /* the rebuilt steps below are called through their original addresses, so S4REBUILD_SKIP can
+       switch between the rebuilt and the original code */
+    ((void (CC_CDECL *)(void))0x004E4BD0)(); /* S4R_UpdateCamera */
+    ((bool (CC_CDECL *)(void))0x004CAF90)(); /* S4R_CheckPlayTimeReminder */
     Trace((const char *)0x00654BE4); /* "--> Logic::Update()" */
-    /* through the original address, so S4REBUILD_SKIP can switch between the rebuilt and original code */
     ((void (CC_THISCALL *)(CLogic *))0x004B2860)(g_pLogic);
     Trace((const char *)0x00654BB8); /* "--> AI::Update()" */
     ((void (CC_THISCALL *)(void *))VFUNC(g_pAI, 6))(g_pAI);
@@ -102,11 +455,11 @@ bool CC_CDECL S4R_GameRun_Run()
     Trace((const char *)0x00654AF8); /* "--> Sound::Update()" */
     g_pMusic->Update(); /* sound.cpp */
     Trace((const char *)0x00654AC4); /* "--> EcoSector::Update()" */
-    FUN_0049fee0_EcoSector_Update(g_ecoSectors);
+    ((void (CC_THISCALL *)(void *))0x0049FEE0)(g_ecoSectors); /* S4R_EcoSectors_Update */
     Trace((const char *)0x00654A94); /* "--> Minimap::Update()" */
-    FUN_004f0bc0_Minimap_Update();
+    ((void (CC_CDECL *)(void))0x004F0BC0)(); /* S4R_UpdatePlayerColors */
     Trace((const char *)0x00654A60); /* "--> Statistic::Update()" */
-    FUN_004ba120_Statistic_Update((void *)0x00795938);
+    ((void (CC_THISCALL *)(void *))0x004BA120)(g_statistic); /* S4R_Statistic_Update */
     Trace((const char *)0x00654A2C); /* "--> End of CGameRun::Run()" */
     TraceSeed();
     return true;

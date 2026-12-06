@@ -29,7 +29,7 @@ set CXXFLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -Wall -Wextra -Wno
 set LDFLAGS=-target x86-windows-gnu
 
 set OBJS=
-for %%F in (dllmain winmain startup gamestate addons mainmenu menustate singleplayer ingame gameinput gamerun logic sound render gfxmanager gamesettings config runtime) do (
+for %%F in (dllmain winmain startup gamestate addons mainmenu menustate singleplayer ingame gameinput gamerun logic sound render gfxmanager gamesettings file savegame config runtime) do (
     %ZIG% clang %CXXFLAGS% -c main\src\%%F.cpp -o build\main\obj\%%F.o || exit /b 1
     call set OBJS=%%OBJS%% build\main\obj\%%F.o
 )

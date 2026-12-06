@@ -966,7 +966,6 @@ static void OnPlayerAddress(const CEvn_Event *ev)
 #define MSVCP60_Grow            ((bool (CC_THISCALL *)(MsvcString *, unsigned, bool))IAT_PTR(0x005C154C))
 #define MSVCP60_Eos             ((void (CC_THISCALL *)(MsvcString *, unsigned))IAT_PTR(0x005C1548))
 #define GT_TICK()               (*GAME_VAR(int *, 0x00A326C0)) /* the current tick, first field of g_pGameType */
-#define FUN_004e5d10_WriteSave  ((bool (CC_CDECL *)(MsvcString *))0x004E5D10)
 
 /* 0x29 / 0xFA8: save the game; wParam 1 = quick save. Multiplayer quick saves are named after the
    map, single player ones "QuickSave.exe"; other saves use the name in 0x7b65fc */
@@ -1042,7 +1041,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
     g_pGuiEngine->SelectControl(0, 0x263, true);
     g_pGuiEngine->SelectControl(8, 0x3A0, true);
     FUN_004f69b0_Trace((const char *)0x00652280 /* "StateGameII: Saving %s" */, name.CStr());
-    if (!FUN_004e5d10_WriteSave(&name)) {
+    if (!S4R_WriteSave(&name)) {
         FUN_004f5bb0_ShowMessage(0x9E4, 0, 1);
     } else {
         SG_INT(0xDC) = GT_TICK();

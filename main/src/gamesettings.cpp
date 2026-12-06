@@ -583,11 +583,11 @@ bool CGameSettings::LoadMap(MsvcString name, int human, int arg2c, int preview, 
         f.vptr    = VTBL_CFile;
         f.field14 = 1;
         f.delimiters.Assign((const char *)0x00626684); /* " /\n\r\t" */
-        FUN_00588ef0_File_Open(&f, &m_mapFile, 6, FILE_H, 0);
-        m_mapFileSize = (int)FUN_00589090_File_GetSize(&f);
-        FUN_005890e0_File_Close(&f, FILE_H, 0);
+        S4R_CFile_Open(&f, &m_mapFile, 6, FILE_H, 0);
+        m_mapFileSize = (int)S4R_CFile_GetSize(&f);
+        S4R_CFile_Close(&f, FILE_H, 0);
         f.vptr = VTBL_CFile;
-        FUN_005890e0_File_Close(&f, FILE_H, 0);
+        S4R_CFile_Close(&f, FILE_H, 0);
         f.delimiters.Free();
         f.name.Free();
     }

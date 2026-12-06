@@ -46,7 +46,6 @@ typedef void(CC_STDCALL *GfxSetIndexProc)(IGfxEngine *, int first, int count);
 /* std::operator+(const std::string &, const char *) (instantiated in S4_Main) */
 #define MsvcString_Concat ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))0x005B0118)
 
-#define FUN_00403b40_File_dtor ((void (CC_THISCALL *)(CFile *))0x00403B40) /* CFile::~CFile */
 
 /* "... for unloaded gfx file" warnings, once per file (42 bytes; 0x14 on: the settler files) */
 #define g_gfxWarned        ((uint8_t *)0x00A326E0)
@@ -79,7 +78,7 @@ static void FileEx_ConstructOutOfLine(CFileEx *f)
 {
     f->vbptr     = VBTBL_CFileEx;
     f->vbaseVptr = VTBL_IFileEx;
-    FUN_00407280_File_ctor(f);
+    S4R_CFile_ctor(&f->file);
     f->file.vptr = VTBL_CFileEx;
     int vb       = f->vbptr[1];
     *(const void **)((char *)&f->vbptr + vb) = VTBL_CFileEx_IFileEx;
@@ -504,16 +503,16 @@ static bool __attribute__((noinline)) LoadFileTry(CFileEx *f, const char *path, 
     if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
         *stage = 0;
         FileEx_ConstructOutOfLine(f);
-        FUN_00589f90_FileEx_Open(FileEx_Base(f), path, 6, 0, GFXMANAGER_CPP, 0x721);
-        int size = (int)FUN_0058a2b0_FileEx_GetSize(f);
+        S4R_CFileEx_OpenC(FileEx_Base(f), path, 6, 0, GFXMANAGER_CPP, 0x721);
+        int size = (int)S4R_CFileEx_GetSize(f);
         if (size <= 0) {
             BBSupportTracePrintF(2, "CGfxManager::LoadFile : Couldn't get size of : %s", path);
             *bufOut = NULL;
         } else {
             uint8_t *buf = (uint8_t *)game_new(size);
             *bufOut      = buf;
-            FUN_0058a0e0_FileEx_Read(FileEx_Base(f), buf, 1, size, GFXMANAGER_CPP, 0x736);
-            FUN_0058a2d0_FileEx_Close(FileEx_Base(f), FILEEX_H, 0x92);
+            S4R_CFileEx_Read(FileEx_Base(f), buf, 1, size, GFXMANAGER_CPP, 0x736);
+            S4R_CFileEx_Close(FileEx_Base(f), FILEEX_H, 0x92);
             *sizeOut = size;
         }
         /* ~CFileEx */
@@ -521,9 +520,9 @@ static bool __attribute__((noinline)) LoadFileTry(CFileEx *f, const char *path, 
         int vb       = f->vbptr[1];
         *(const void **)((char *)&f->vbptr + vb) = VTBL_CFileEx_IFileEx;
         *(int *)((char *)&f->vbptr + vb - 4)     = vb - 0x20;
-        FUN_0058a2d0_FileEx_Close(FileEx_Base(f), FILEEX_H, 0x92);
+        S4R_CFileEx_Close(FileEx_Base(f), FILEEX_H, 0x92);
         *stage = 1;
-        FUN_00403b40_File_dtor(&f->file);
+        S4R_CFile_dtor(&f->file);
         *stage = 2;
         CatchType_End(frame);
         return true;
@@ -542,7 +541,7 @@ uint8_t *CGfxManager::LoadFile(MsvcString name, unsigned *size, int version)
         if (stage == 0)
             FileEx_Destruct(&f);
         else if (stage == 1)
-            FUN_00403b40_File_dtor(&f.file);
+            S4R_CFile_dtor(&f.file);
         /* bug of the original kept: a block already allocated (the read failed) is not freed */
         BBSupportTracePrintF(2, "File %s could not be opened!", name.CStr());
         EraseAndFree(&name);
