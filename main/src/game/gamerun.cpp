@@ -4,10 +4,10 @@
  * Called by CStateGame::Run (ingame.cpp) for every tick the game session releases. It updates the
  * subsystems in a fixed order; every step first writes an entry to the game's trace ring (the names
  * below are the trace texts of the original). Rebuilt here as well: the camera that follows an object
- * (0x4E4BD0), the play time reminder (0x4CAF90), the eco sector timer (0x49FEE0), the player colours of
+ * (0x4E4BD0), the play time reminder (0x4CAF90), the player colours of
  * the minimap step (0x4F0BC0) and the statistics step (CStatistic::Update 0x4BA120 and its three
- * loops). The logic is in logic.cpp, the sound in sound.cpp; AI, tiling, script, animals, the eco
- * sector work (0x4A1190) and the per-player statistics (0x4B9CE0) are still original.
+ * loops). The logic is in logic.cpp, the sound in sound.cpp; AI, tiling, script and animals are
+ * still original; the eco sectors are in ecosector.cpp.
  */
 #include "s4.h"
 
@@ -48,7 +48,7 @@ static void Trace(const char *format)
 #define g_pTiling     GAME_VAR(void *, 0x005F916C) /* virtual Update = slot 2 */
 #define g_pScript     GAME_VAR(void *, 0x007792A0)
 #define g_animals     ((void *)0x0068CDB8)
-#define g_ecoSectors  ((void *)0x00779890)
+#define g_ecoSectors  ((void *)0x00779890) /* CEcoSectorManager */
 #define g_statistic   ((void *)0x00795938) /* the object copied by CStateGame::OnGameEnd */
 
 #define g_pGameClock  GAME_VAR(char *, 0x00A32A04) /* +0x20: current tick */
@@ -292,222 +292,6 @@ bool CC_CDECL S4R_CheckPlayTimeReminder()
 }
 
 /* ------------------------------------------------------------------------ */
-/* 0x49FEE0: eco sectors, every 32nd tick                                    */
-/* ------------------------------------------------------------------------ */
-
-/* 0x4A1190: for each player, bring the vector of settler ids kept at self + 0x1004C + 0x10 * (p - 1)
-   (a std::vector<unsigned short>: allocator, first, last, end) to the size the player's value asks for:
-   target (0x72CEE8 + 0x10C * (p - 1)) minus the vector's size minus 0x4A1620 (the eco value from the
-   building counts, ret 4). Too many: the last ids are sent event 0x1B (wParam 0, lParam 0) and given back
-   to their sector (0x49A730). Too few: the sectors of the player (iterator object 0x7D1BF0 + 0x90 * (p - 1),
-   reset 0x4B8B70, next 0x4B8B80) hand out a settler each (0x49A7C0, 0x49A7E0), which gets event 0x1B with
-   lParam 1 and is appended. */
-#define FUN_004261d0_BuildingCount  ((int (CC_THISCALL *)(void *, int, int, int))0x004261D0)
-#define g_ecoSectorObjects ((void **)0x007798A4) /* sector objects by id */
-#define g_slotIndexTable   GAME_VAR(uint16_t *, 0x00681DFC)
-
-/* the object of an id if it is a valid one (type byte at +0xA is 1), else NULL */
-static char *ValidObject(unsigned id)
-{
-    char *o = g_objects[id];
-    return (o && o[0xA] == 1) ? o : NULL;
-}
-
-/* 0x4A1620 (ret 4): the eco value of a player: the sector's own count (this + 0x10018 + 4 * p) plus the
-   building counts (0x4261D0 of 0x6E4F80, types 0x2A, 0x29, 0x28) times three factors of the player's
-   race record (0x7D19B4 + 0x30 * p selects a 0x112F0-byte record) */
-int CC_THISCALL S4R_EcoSectors_Value(char *self, int p)
-{
-    if (p < 1 || p > 8)
-        return 0;
-    unsigned rec = *(unsigned *)(0x007D19B4 + 0x30 * p) * 70384u;
-    void *counts = (void *)0x006E4F80;
-    int a = FUN_004261d0_BuildingCount(counts, p, 0x2A, 1) * *(int *)(0x00695CC0 + rec);
-    int b = FUN_004261d0_BuildingCount(counts, p, 0x29, 1) * *(int *)(0x00695970 + rec);
-    int c = FUN_004261d0_BuildingCount(counts, p, 0x28, 1) * *(int *)(0x00695620 + rec);
-    return *(int *)(self + 0x10018 + 4 * p) + a + b + c;
-}
-
-/* The sector object keeps, per slot (this + 0xAA + 2 * n), the first id of a list of objects linked
-   through +0x28 (previous) and +0x2A (next), with the slot at +0xC of each member. */
-
-/* 0x49A7C0 (ret 4): the first id of slot n */
-int CC_THISCALL S4R_Sector_FirstId(char *self, int n) { return *(uint16_t *)(self + 0xAA + 2 * n); }
-
-/* 0x49A730 (ret 8): put object id at the front of slot n.
-   bug of the original kept: an invalid object gives a null pointer which is written through */
-void CC_THISCALL S4R_Sector_Push(char *self, int n, unsigned id)
-{
-    char *obj = ValidObject(id);
-    *(uint16_t *)(obj + 0x28) = 0;
-    unsigned head = *(uint16_t *)(self + 0xAA + 2 * n);
-    if (head)
-        *(uint16_t *)(g_objects[head] + 0x28) = (uint16_t)id;
-    *(uint16_t *)(obj + 0x2A) = (uint16_t)head;
-    *(uint16_t *)(self + 0xAA + 2 * n) = (uint16_t)id;
-    *(unsigned *)(obj + 0x14) |= 0x40;
-}
-
-/* 0x49A7E0 (ret 4): unlink object id from its slot */
-void CC_THISCALL S4R_Sector_Remove(char *self, unsigned id)
-{
-    char    *obj  = g_objects[id];
-    uint16_t prev = *(uint16_t *)(obj + 0x28), next = *(uint16_t *)(obj + 0x2A);
-    if (prev)
-        *(uint16_t *)(g_objects[prev] + 0x2A) = next;
-    else
-        *(uint16_t *)(self + 0xAA + 2 * *(uint16_t *)(obj + 0xC)) = next;
-    if (next)
-        *(uint16_t *)(g_objects[next] + 0x28) = prev;
-    *(uint16_t *)(obj + 0x2A) = 0;
-    *(uint16_t *)(obj + 0x28) = 0;
-    *(unsigned *)(obj + 0x14) &= ~0x40u;
-}
-
-/* The iterator of a player's sectors: a std::list<unsigned short> (head node at +0x84, count +0x88,
-   current node +0x8C; node: next, prev, value at +8) */
-struct ListNode { ListNode *next, *prev; uint16_t value; };
-
-/* 0x4B8B70 */
-void CC_THISCALL S4R_SectorIter_Reset(char *self)
-{
-    ListNode *head = *(ListNode **)(self + 0x84);
-    *(ListNode **)(self + 0x8C) = head->next;
-}
-
-/* 0x4B8B80: the next id, 0 at the end (which also rewinds) */
-int CC_THISCALL S4R_SectorIter_Next(char *self)
-{
-    ListNode *head = *(ListNode **)(self + 0x84);
-    ListNode *cur  = *(ListNode **)(self + 0x8C);
-    if (*(int *)(self + 0x88) != 0 && cur != head) {
-        *(ListNode **)(self + 0x8C) = cur->next;
-        return cur->value;
-    }
-    *(ListNode **)(self + 0x8C) = head->next;
-    return 0;
-}
-
-/* 0x472930: cell index of an object (position at +0x18: x low word, y high word) */
-unsigned CC_THISCALL S4R_Object_CellIndex(char *self)
-{
-    int pos = *(int *)(self + 0x18);
-    return (unsigned)((pos >> 16) * g_mapSize + (pos & 0xFFFF));
-}
-
-struct UShortVec { void *alloc; uint16_t *first, *last, *end; };
-
-static unsigned UShortVec_Size(const UShortVec *v) { return v->first ? (unsigned)(v->last - v->first) : 0; }
-
-static void UShortVec_PushBack(UShortVec *v, uint16_t value)
-{
-    if (v->end - v->last >= 1) {
-        *v->last++ = value;
-        return;
-    }
-    int size   = (int)UShortVec_Size(v);
-    int growth = (v->first && size > 1) ? size : 1;
-    int total  = size + growth;
-    uint16_t *mem = (uint16_t *)operator new((size_t)(total < 0 ? 0 : total) * 2);
-    for (int i = 0; i < size; i++)
-        mem[i] = v->first[i];
-    mem[size] = value;
-    operator delete(v->first);
-    v->end   = mem + total;
-    v->first = mem;
-    v->last  = mem + size + 1;
-}
-
-/* the event as the original builds it: no target handle (extra 0) */
-static void EcoSector_SendEvent(char *obj, unsigned lParam)
-{
-    CEvn_Event ev(0x1B, 0, lParam);
-    ev.extra   = 0;
-    ev.handled = 0;
-    ((void (CC_THISCALL *)(void *, CEvn_Event *))VFUNC(obj, 20))(obj, &ev);
-}
-
-static void EcoSectors_Step(char *self)
-{
-    for (int p = 1; p <= g_numPlayers; p++) {
-        UShortVec *vec    = (UShortVec *)(self + 0x1004C + 0x10 * (p - 1));
-        char      *iter   = (char *)(0x007D1BF0 + 0x90 * (p - 1));
-        int        target = *(int *)(0x0072CEE8 + 0x10C * (p - 1));
-        int        value  = S4R_EcoSectors_Value(self, p);
-        int        diff   = target - (int)UShortVec_Size(vec) - value;
-
-        if (diff < 0) {
-            int n = -diff;
-            int size = (int)UShortVec_Size(vec);
-            int k = size < n ? size : n;
-            if (k > 0) {
-                int i = 0;
-                do {
-                    if (n == 0)
-                        break;
-                    unsigned id  = vec->last[-1];
-                    char    *obj = g_objects[id];
-                    if (obj && obj[0xA] == 1) {
-                        EcoSector_SendEvent(obj, 0);
-                        unsigned slot  = S4R_Object_CellIndex(obj);
-                        unsigned rec   = *(unsigned *)(0x009040FC + 20 * g_slotIndexTable[slot]);
-                        char *sector   = (char *)g_ecoSectorObjects[rec >> 16];
-                        if (sector)
-                            S4R_Sector_Push(sector, 1, id);
-                        vec->last--; /* the original also runs trivial copy / destroy helpers on ushorts */
-                        n--;
-                    }
-                } while (++i < k);
-            }
-        } else {
-            while (diff > 0) {
-                bool taken = false;
-                S4R_SectorIter_Reset(iter);
-                int it = S4R_SectorIter_Next(iter);
-                if (!it)
-                    break;
-                for (;;) {
-                    if (diff == 0)
-                        break;
-                    char *sector = (char *)g_ecoSectorObjects[it];
-                    if (sector && (unsigned char)sector[0x12] == (unsigned)p) {
-                        int id = S4R_Sector_FirstId(sector, 1);
-                        if (id) {
-                            char *o = g_objects[id];
-                            /* bug of the original kept: an object that is not valid (type != 1) gives a
-                               null pointer which is used right away */
-                            char *obj = (o && o[0xA] == 1) ? o : NULL;
-                            EcoSector_SendEvent(obj, 1);
-                            uint16_t oid = *(uint16_t *)(obj + 8);
-                            S4R_Sector_Remove(sector, oid);
-                            UShortVec_PushBack(vec, oid);
-                            taken = true;
-                            diff--;
-                        }
-                    }
-                    it = S4R_SectorIter_Next(iter);
-                    if (!it)
-                        break;
-                }
-                if (!taken)
-                    break;
-            }
-        }
-    }
-}
-
-void CC_THISCALL S4R_EcoSectors_Step(char *self) { EcoSectors_Step(self); }
-
-void CC_THISCALL S4R_EcoSectors_Update(char *self)
-{
-    int &counter = *(int *)(self + 0x10014);
-    if (++counter >= 0x20) {
-        EcoSectors_Step(self);
-        counter = 0;
-    }
-}
-
-/* ------------------------------------------------------------------------ */
 /* 0x4F0BC0: the player colours as seen by the local player                  */
 /* ------------------------------------------------------------------------ */
 
@@ -730,7 +514,7 @@ bool CC_CDECL S4R_GameRun_Run()
     Trace((const char *)0x00654AF8); /* "--> Sound::Update()" */
     g_pMusic->Update(); /* sound.cpp */
     Trace((const char *)0x00654AC4); /* "--> EcoSector::Update()" */
-    ((void (CC_THISCALL *)(void *))0x0049FEE0)(g_ecoSectors); /* S4R_EcoSectors_Update */
+    ((CEcoSectorManager *)g_ecoSectors)->Update();
     Trace((const char *)0x00654A94); /* "--> Minimap::Update()" */
     ((void (CC_CDECL *)(void))0x004F0BC0)(); /* S4R_UpdatePlayerColors */
     Trace((const char *)0x00654A60); /* "--> Statistic::Update()" */

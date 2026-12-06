@@ -37,6 +37,13 @@ Read `README.md` first: layout, use and the list of bugs found so far.
    `resources`, `addons`, `game`, `game\states`; see the top of `s4.h`, a new area gets a new folder): include
    guard, `#include "msvc6.h"` and the headers it needs by their path from `src` (`"io/CFileEx.hpp"`), the class
    and its `S4R_<Class>_*` hook entry points. Add it to the class includes in `s4.h`.
+   **Classes rule:** before writing, search the RTTI (`tools\rtti.py <exe>`, filter by the subsystem's name) for the
+   class the function belongs to. If RTTI has one (the vtable, or the function is one of its vtable slots or is
+   called with `this` of that class), write a class: `src\<folder>\<ClassName>.hpp` with the named members (offsets
+   checked by `static_assert(offsetof ...)`), the member functions, and `S4R_<Class>_*` thunks for the hooks; name the
+   hook after the class (`"CEcoSector::Push"`). Do not leave such functions as free `S4R_Something` on `char *self`.
+   Objects without RTTI of their own (global managers, helper structs) get a class or struct as well, named after
+   their job and marked in the header comment as a guess. Group the functions of one class in one `.cpp`.
 3. **Hook.** Add a `kHooks` line; take the 5 expected bytes from the exe with pefile, never type them by hand.
    Replace calls from already rebuilt code to the original with direct calls to the new function.
 4. **Build:** `build.cmd` (zig cc, `-target x86-windows-gnu`; `ziglang` Python package works).
