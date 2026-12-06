@@ -200,7 +200,51 @@ public:
 #define GuiEngine2_EventProc   IAT_PTR(0x005C125C) /* bool __stdcall (SEventStruct&) */
 #define g_emptyText            ((const char *)0x006829C4) /* "" in the game's data */
 
-#define ISoundEngine_Perform ((void (CC_STDCALL *)(void *))IAT_PTR(0x005C1864))
+/* SoundEngine.dll (Miles based): music streams in playlists, samples from memory, speech files, voice chat */
+class ISoundEngine {
+public:
+    bool Init(const char *path, int rate, bool stereo, int bits, int channels, int a)
+    {
+        return ((bool (CC_STDCALL *)(ISoundEngine *, const char *, int, bool, int, int, int))IAT_PTR(0x005C1820))(
+            this, path, rate, stereo, bits, channels, a);
+    }
+    bool VCStart(IEventEngine *events, int a) { return ((bool (CC_STDCALL *)(ISoundEngine *, IEventEngine *, int))IAT_PTR(0x005C1804))(this, events, a); }
+    void SetTimerInterval(int ms) { ((void (CC_STDCALL *)(ISoundEngine *, int))IAT_PTR(0x005C1800))(this, ms); }
+    void Perform() { ((void (CC_STDCALL *)(ISoundEngine *))IAT_PTR(0x005C1864))(this); }
+    void StopPlayback() { ((void (CC_STDCALL *)(ISoundEngine *))IAT_PTR(0x005C1818))(this); }
+    /* loop is a bool in the DLL; the game passes its callers' dword on unchanged */
+    unsigned PlaySoundFromMemory(const void *data, const char *ext, unsigned size, int volume, int pan, int a, int loop)
+    {
+        return ((unsigned (CC_STDCALL *)(ISoundEngine *, const void *, const char *, unsigned, int, int, int, int))IAT_PTR(0x005C181C))(
+            this, data, ext, size, volume, pan, a, loop);
+    }
+    unsigned PlaySoundFile(const char *file, int volume, int a)
+    {
+        return ((unsigned (CC_STDCALL *)(ISoundEngine *, const char *, int, int))IAT_PTR(0x005C185C))(this, file, volume, a);
+    }
+    void ChangeStreamVolume(int v) { ((void (CC_STDCALL *)(ISoundEngine *, int))IAT_PTR(0x005C1860))(this, v); }
+    void ChangeSoundVolume(int v) { ((void (CC_STDCALL *)(ISoundEngine *, int))IAT_PTR(0x005C1868))(this, v); }
+    void CreatePlaylists(int n) { ((void (CC_STDCALL *)(ISoundEngine *, int))IAT_PTR(0x005C1830))(this, n); }
+    void InitPlaylist(int list, int a) { ((void (CC_STDCALL *)(ISoundEngine *, int, int))IAT_PTR(0x005C182C))(this, list, a); }
+    bool AddTitleToPlaylist(int list, MsvcString *file, int fadeTime)
+    {
+        return ((bool (CC_STDCALL *)(ISoundEngine *, int, MsvcString *, int))IAT_PTR(0x005C1828))(this, list, file, fadeTime);
+    }
+    unsigned StartPlaylist(int list, int volume) { return ((unsigned (CC_STDCALL *)(ISoundEngine *, int, int))IAT_PTR(0x005C1834))(this, list, volume); }
+    unsigned ChangePlaylist(int list, int volume) { return ((unsigned (CC_STDCALL *)(ISoundEngine *, int, int))IAT_PTR(0x005C1844))(this, list, volume); }
+    void StopStreams() { ((void (CC_STDCALL *)(ISoundEngine *))IAT_PTR(0x005C1838))(this); }
+    bool IsRunning(unsigned h) { return ((bool (CC_STDCALL *)(ISoundEngine *, unsigned))IAT_PTR(0x005C183C))(this, h); }
+    void StopSample(unsigned h) { ((void (CC_STDCALL *)(ISoundEngine *, unsigned))IAT_PTR(0x005C1840))(this, h); }
+    bool Fade(unsigned h, int volume, int ms) { return ((bool (CC_STDCALL *)(ISoundEngine *, unsigned, int, int))IAT_PTR(0x005C1848))(this, h, volume, ms); }
+    bool ChangeVolume(unsigned h, int v) { return ((bool (CC_STDCALL *)(ISoundEngine *, unsigned, int))IAT_PTR(0x005C1850))(this, h, v); }
+    bool ChangePan(unsigned h, int pan) { return ((bool (CC_STDCALL *)(ISoundEngine *, unsigned, int))IAT_PTR(0x005C1854))(this, h, pan); }
+    int  GetVolume(unsigned h) { return ((int (CC_STDCALL *)(ISoundEngine *, unsigned))IAT_PTR(0x005C1858))(this, h); }
+};
+#define GetSoundInterfaceVersion  ((unsigned (CC_STDCALL *)(void))IAT_PTR(0x005C1810))
+#define ISoundEngine_ctor         ((ISoundEngine * (CC_THISCALL *)(void *))IAT_PTR(0x005C1824))
+#define VTBL_SoundEngine          ((const void *)0x005E879C) /* S4_Main's vtable of ISoundEngine (deleting destructor 0x4EC8E0) */
+#define SOUND_INTERFACE_VERSION   0x97
+#define ISoundEngine_Perform(e)   ((ISoundEngine *)(e))->Perform()
 
 /* ===================================================================== */
 /* Original classes still used (members call the original code)           */
@@ -230,6 +274,8 @@ public:
         return ((MsvcString * (CC_THISCALL *)(CConfigManager *, MsvcString *, const char *, const char *, const MsvcString *))
                     VFUNC(this, 5))(this, ret, sec, key, def);
     }
+    /* number of keys of a section (the playlist loader, sound.cpp, takes it as the number of entries) */
+    int GetKeyCount(const char *sec) { return ((int (CC_THISCALL *)(CConfigManager *, const char *))VFUNC(this, 10))(this, sec); }
     void *GetEntry(const char *sec, const char *key)
     {
         return ((void *(CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 6))(this, sec, key);
@@ -302,6 +348,12 @@ struct CFileEx {                /* CFileEx : CFile, virtual IFileEx, 0x54 bytes 
 #define FUN_0058a2b0_FileEx_GetSize ((unsigned (CC_THISCALL *)(CFileEx *))0x0058A2B0)
 #define FUN_0058a0e0_FileEx_Read    ((void (CC_THISCALL *)(void *, void *, int, unsigned, const char *, int))0x0058A0E0)
 #define FUN_0058a2d0_FileEx_Close   ((void (CC_THISCALL *)(void *, const char *, int))0x0058A2D0)
+#define FUN_00407280_File_ctor      ((void (CC_THISCALL *)(CFileEx *))0x00407280) /* CFile part of a CFileEx built with new */
+/* the inlined constructor and destructor of CFileEx (menustate.cpp), and its virtual base IFileEx */
+void  FileEx_Construct(CFileEx *f);
+void  FileEx_Destruct(CFileEx *f);
+void *FileEx_Base(CFileEx *f);
+#define CBBFILEEXCEPTION_TYPE ".?AVCBBFileException@@" /* what BaseLib's file functions throw */
 
 /* "scalar deleting destructor" virtual call of an object of the original code: obj->~T(); operator delete(obj) */
 #define CppDeleteObject(obj, slot) ((void (CC_THISCALL *)(void *, int))VFUNC(obj, slot))(obj, 1)
@@ -536,12 +588,13 @@ bool CC_THISCALL S4R_CStateEndStatistic_CreateGui(CStateEndStatistic *self, void
 #define g_fileVersionLS         GAME_VAR(DWORD, 0x00A326B4)
 #define g_hInstanceMutex        GAME_VAR(HANDLE, 0x00A326B8)
 
+class CSoundManager;
 #define g_pGfxEngine            GAME_VAR(IGfxEngine *, 0x00A32A08)
 #define g_pGuiEngine            GAME_VAR(IGuiEngine *, 0x00A32A0C)
 #define g_pEventEngine          GAME_VAR(IEventEngine *, 0x00A32A10) /* IEventEngine (EventEngine.dll) */
-#define g_pSoundEngine          GAME_VAR(void *, 0x00A32A14)  /* ISoundEngine* */
+#define g_pSoundEngine          GAME_VAR(ISoundEngine *, 0x00A32A14)
 #define g_pGfxManager           GAME_VAR(void *, 0x00A32A1C)  /* CGfxManager* */
-#define g_pMusic                GAME_VAR(void *, 0x00A32A20)
+#define g_pMusic                GAME_VAR(CSoundManager *, 0x00A32A20) /* sound.cpp */
 #define g_pConfig               GAME_VAR(CConfigManager *, 0x00A32A34)
 #define g_pNetGame              GAME_VAR(void *, 0x00A32A38)  /* network / local game session object */
 #define g_pTextManager          GAME_VAR(CTextManager *, 0x00A32A3C)
@@ -667,7 +720,6 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define FUN_0059cf60_LoadLibrary            ((void (CC_THISCALL *)(void *, const char *, int))0x0059CF60)
 /* shutdown */
 #define FUN_00583c30_GfxManager_dtor        ((void (CC_THISCALL *)(void *))0x00583C30)
-#define FUN_004f3410_Music_dtor             ((void (CC_THISCALL *)(void *))0x004F3410)
 #define FUN_0059b3d0                        ((void *(CC_CDECL *)(void))0x0059B3D0)
 #define FUN_0059b4c0                        ((void (CC_THISCALL *)(void *))0x0059B4C0)
 #define FUN_004cb520                        ((void (CC_CDECL *)(void))0x004CB520)
@@ -686,25 +738,15 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define FUN_004e0660_SaveScreenshot         ((void (CC_CDECL *)(void))0x004E0660)
 #define FUN_004ec130_InitGfxEngine          ((bool (CC_CDECL *)(void))0x004EC130)
 #define FUN_004e9060                        ((void (CC_CDECL *)(void))0x004E9060)
-#define FUN_004ec7b0_InitSoundEngine        ((bool (CC_CDECL *)(void))0x004EC7B0)
 #define FUN_004ec900_InitGfxManager         ((bool (CC_CDECL *)(void))0x004EC900)
 #define FUN_004eca70_InitRTCompiler         ((bool (CC_CDECL *)(void))0x004ECA70)
-#define FUN_004ecb50_InitSoundManager       ((bool (CC_CDECL *)(void))0x004ECB50)
 #define FUN_004e9f00_SystemHandler_ctor     ((void *(CC_THISCALL *)(void *))0x004E9F00)
 #define FUN_004eb620                        ((bool (CC_CDECL *)(void))0x004EB620)
 #define FUN_0057c6b0_NetGame_ctor           ((void *(CC_THISCALL *)(void *, int))0x0057C6B0)
 #define FUN_0057c730_NetGame_Start          ((bool (CC_THISCALL *)(void *, int, int, int, const char *))0x0057C730)
 #define FUN_0057d390                        ((void (CC_CDECL *)(int, int))0x0057D390)
 #define FUN_004ecc90_SetGuiGfxMode          ((void (CC_CDECL *)(int))0x004ECC90)
-/* music player (object at g_pMusic) */
-#define FUN_004f37d0_Music_SetVolume        ((void (CC_THISCALL *)(void *, int))0x004F37D0)
-#define FUN_004f3840_Music_SetVolume2       ((void (CC_THISCALL *)(void *, int))0x004F3840)
-#define FUN_004f43d0_Music_Play             ((void (CC_THISCALL *)(void *, int, int, const char *))0x004F43D0) /* -> StartPlaylist */
-#define FUN_004f4450_Music_Stop             ((void (CC_THISCALL *)(void *))0x004F4450)
-#define FUN_004f4470_Music_StopSpeech       ((void (CC_THISCALL *)(void *))0x004F4470)
-#define FUN_004f37a0_Music_PlaySpeech       ((void (CC_THISCALL *)(void *, const char *, int, int))0x004F37A0)
-/* GUI sounds and menu helpers */
-#define FUN_005723d0_GuiSound               ((void (CC_CDECL *)(int))0x005723D0)
+/* menu helpers */
 #define FUN_004d56c0_GetManualPath          ((MsvcString * (CC_CDECL *)(MsvcString *))0x004D56C0)  /* returns std::string */
 #define FUN_004d5800_GetTipsPath            ((MsvcString * (CC_CDECL *)(MsvcString *))0x004D5800)
 #define FUN_004ed430_ShowHtml               ((bool (CC_CDECL *)(MsvcString, MsvcString))0x004ED430) /* strings by value, destroyed by the callee */
@@ -842,6 +884,81 @@ bool  CC_CDECL    S4R_GameRun_Run();                                            
 bool  CC_CDECL    S4R_ExtrasDialogProc(int event, int ctrl, int param);                       /* 0x56f1d0 */
 bool  CC_CDECL    S4R_QuitDialogProc(int event, int ctrl, int param);                         /* 0x564390 */
 void  CC_CDECL    S4R_InitQuitDialog();                                                       /* 0x564360 */
+
+/* sound.cpp: CSoundManager (SoundManager.cpp of the original), the object at g_pMusic: music playlists,
+   sound effects from snd\0.snd, speech files and the ambient sounds of the map; all through ISoundEngine */
+struct SoundSample {    /* an entry of snd\0.snd: type 1 = WAV data */
+    int      type;
+    unsigned size;
+    uint8_t  data[1];
+};
+class CSoundManager {   /* 0x1D8 bytes */
+public:
+    CSoundManager();                                               /* 0x4f3380 */
+    ~CSoundManager();                                              /* 0x4f3410 */
+    bool     OpenSoundFiles();                                     /* 0x4f4690 */
+    int      CalcVolume(int a, int b, int c);                      /* 0x4f35b0 */
+    void     CalcPosition(int x, int y, int *volume, int *pan);    /* 0x4f4b20 */
+    unsigned PlaySoundFX(unsigned id, int volume, int pan, int a, int loop); /* 0x4f3680 */
+    unsigned PlaySoundFXAt(unsigned id, int x, int y, int loop);   /* 0x4f35f0 */
+    unsigned PlayGuiSound(unsigned id);                            /* 0x4f3640 */
+    unsigned PlaySpeech(const char *file, int volume, int a);      /* 0x4f37a0 */
+    void     SetMusicVolume(int v);                                /* 0x4f37d0 */
+    void     SetSoundVolume(int v);                                /* 0x4f3840 */
+    unsigned PlayMusic(int race, int start, const char *dir);      /* 0x4f43d0 */
+    unsigned PlayMusicDir(const char *dir);                        /* 0x4f38b0 */
+    void     StopMusic();                                          /* 0x4f4450 */
+    void     StopSounds();                                         /* 0x4f4470 */
+    void     StopSample(unsigned h);                               /* 0x4f44d0 */
+    bool     IsRunning(unsigned h);                                /* 0x4f4b00 */
+    unsigned ChangePlaylist(int list);                             /* 0x4f44f0 */
+    void     Update();                                             /* 0x4f4c60: ambient sounds, once per game tick */
+    bool     LoadDirPlaylist(const char *dir);                     /* 0x4f38d0 */
+    bool     LoadPlaylists(int race, const char *dir);             /* 0x4f3c10 */
+    bool     LoadRacePlaylists(int race, const char *dir);         /* 0x4f3c80 */
+
+    int           m_pan;            /* +0x00: pan of GUI sounds (0x40 = centre) */
+    int           m_musicLevel;     /* +0x04: music volume as given to the engine, 0..127 */
+    int           m_soundLevel;     /* +0x08: sound volume as given to the engine, 0..127 */
+    int           m_race;           /* +0x0C: playlists loaded for: race 0..5, -1 a folder, -2 none */
+    int           m_musicVolume;    /* +0x10: 0..100 */
+    int           m_soundVolume;    /* +0x14: 0..100 */
+    int           m_masterVolume;   /* +0x18: 100 */
+    SoundSample **m_samples;        /* +0x1C: per sample, inside m_sndData */
+    int          *m_sampleVolumes;  /* +0x20: [SOUND_VOLUMES], indexed by sample but read by sound id */
+    unsigned      m_sampleCount;    /* +0x24 */
+    float         m_levels[101];    /* +0x28: i / 100, not read by the sound manager */
+    MsvcString    m_str;            /* +0x1BC: never assigned */
+    uint32_t     *m_silData;        /* +0x1CC: snd\0.sil: 0x14-byte header, then the offset of each sample */
+    CFileEx      *m_sndFile;        /* +0x1D0: snd\0.snd, kept open */
+    uint8_t      *m_sndData;        /* +0x1D4: its data */
+};
+static_assert(sizeof(CSoundManager) == 0x1D8, "CSoundManager");
+bool  CC_CDECL    S4R_InitSoundEngine();                                                      /* 0x4ec7b0 */
+bool  CC_CDECL    S4R_InitSoundManager();                                                     /* 0x4ecb50 */
+void  CC_CDECL    S4R_GuiSound(int which);                                                    /* 0x5723d0: 0 hover off, 1 hover on, 2 click, ... */
+CSoundManager *CC_THISCALL S4R_CSoundManager_ctor(CSoundManager *self);
+void     CC_THISCALL S4R_CSoundManager_dtor(CSoundManager *self);
+bool     CC_THISCALL S4R_CSoundManager_OpenSoundFiles(CSoundManager *self);
+int      CC_THISCALL S4R_CSoundManager_CalcVolume(CSoundManager *self, int a, int b, int c);
+void     CC_THISCALL S4R_CSoundManager_CalcPosition(CSoundManager *self, int x, int y, int *volume, int *pan);
+unsigned CC_THISCALL S4R_CSoundManager_PlaySoundFX(CSoundManager *self, unsigned id, int volume, int pan, int a, int loop);
+unsigned CC_THISCALL S4R_CSoundManager_PlaySoundFXAt(CSoundManager *self, unsigned id, int x, int y, int loop);
+unsigned CC_THISCALL S4R_CSoundManager_PlayGuiSound(CSoundManager *self, unsigned id);
+unsigned CC_THISCALL S4R_CSoundManager_PlaySpeech(CSoundManager *self, const char *file, int volume, int a);
+void     CC_THISCALL S4R_CSoundManager_SetMusicVolume(CSoundManager *self, int v);
+void     CC_THISCALL S4R_CSoundManager_SetSoundVolume(CSoundManager *self, int v);
+unsigned CC_THISCALL S4R_CSoundManager_PlayMusic(CSoundManager *self, int race, int start, const char *dir);
+unsigned CC_THISCALL S4R_CSoundManager_PlayMusicDir(CSoundManager *self, const char *dir);
+void     CC_THISCALL S4R_CSoundManager_StopMusic(CSoundManager *self);
+void     CC_THISCALL S4R_CSoundManager_StopSounds(CSoundManager *self);
+void     CC_THISCALL S4R_CSoundManager_StopSample(CSoundManager *self, unsigned h);
+bool     CC_THISCALL S4R_CSoundManager_IsRunning(CSoundManager *self, unsigned h);
+unsigned CC_THISCALL S4R_CSoundManager_ChangePlaylist(CSoundManager *self, int list);
+void     CC_THISCALL S4R_CSoundManager_Update(CSoundManager *self);
+bool     CC_THISCALL S4R_CSoundManager_LoadDirPlaylist(CSoundManager *self, const char *dir);
+bool     CC_THISCALL S4R_CSoundManager_LoadPlaylists(CSoundManager *self, int race, const char *dir);
+bool     CC_THISCALL S4R_CSoundManager_LoadRacePlaylists(CSoundManager *self, int race, const char *dir);
 
 /* diagnostics of the rebuild itself */
 void S4R_Log(const char *fmt, ...);

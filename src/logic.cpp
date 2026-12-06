@@ -30,7 +30,7 @@
 #define g_mapSize          GAME_VAR(int, 0x006829A8)
 #define g_mapLandscape     GAME_VAR(uint8_t *, 0x006829A0) /* 4 bytes per cell, byte 1 = ground type */
 #define g_mapLevel         GAME_VAR(uint8_t *, 0x00681E0C) /* high nibble set: fixed; low nibble: level */
-#define g_mapFlags         GAME_VAR(uint8_t *, 0x00681CF0) /* bit 2: sound 3 (water) around the view centre */
+#define g_mapFlags         GAME_VAR(uint8_t *, 0x00681CF0) /* bit 2: music playlist 3 (DARK; presumably dark land) */
 #define g_mapWord          GAME_VAR(uint16_t *, 0x006829A4)
 #define g_mapCellObjects   ((void *)0x00682A38)
 
@@ -47,7 +47,6 @@
 #define FUN_004c73d0_ClockRunning    ((bool (CC_THISCALL *)(void *))0x004C73D0)
 #define FUN_004c73f0_KeyFlags        ((uint8_t (CC_THISCALL *)(void *))0x004C73F0) /* 4 shift, 8 ctrl, 0x10 alt? */
 #define FUN_004ca970_ViewCentre      ((void (CC_THISCALL *)(void *, int *x, int *y))0x004CA970)
-#define FUN_004f44f0_AmbientSound    ((void (CC_THISCALL *)(void *, int))0x004F44F0)
 #define FUN_00401ad0                 ((void (CC_CDECL *)(int cell))0x00401AD0)
 #define FUN_0040fc80                 ((bool (CC_THISCALL *)(void *, int cell))0x0040FC80)
 #define FUN_0040fcc0                 ((void (CC_THISCALL *)(void *, int cell, int))0x0040FCC0)
@@ -224,20 +223,21 @@ void CLogic::UpdateCursor()
     CursorShape(shape);
 }
 
-/* 0x4B2D00: the ambient sound. While a sound runs (+0x34 counts its ticks) it is 1 until it is
-   switched off after 32 ticks; otherwise 3 over cells with flag 4 at the view centre, else 0 */
+/* 0x4B2D00: the music playlist (sound.cpp: 0 SETTLE, 1 FIGHT, 3 DARK). While +0x34 counts (set elsewhere,
+   presumably by fighting) it is FIGHT until the counter is reset after 32 ticks; otherwise DARK over cells with
+   flag 4 (presumably dark land) at the view centre, else SETTLE */
 void CLogic::UpdateAmbientSound()
 {
     if (LG_INT(0x34) != 0) {
         if (++LG_INT(0x34) > 0x20) {
-            FUN_004f44f0_AmbientSound(g_pMusic, 0);
+            g_pMusic->ChangePlaylist(0);
             LG_INT(0x38) = 0;
             LG_INT(0x34) = 0;
             return;
         }
         if (LG_INT(0x38) == 1)
             return;
-        FUN_004f44f0_AmbientSound(g_pMusic, 1);
+        g_pMusic->ChangePlaylist(1);
         LG_INT(0x38) = 1;
         return;
     }
@@ -250,7 +250,7 @@ void CLogic::UpdateAmbientSound()
     if (LG_INT(0x38) == sound)
         return;
     LG_INT(0x38) = sound;
-    FUN_004f44f0_AmbientSound(g_pMusic, sound);
+    g_pMusic->ChangePlaylist(sound);
 }
 
 /* 0x4B2860: the logic step of one tick */

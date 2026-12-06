@@ -81,7 +81,7 @@ bool CC_CDECL CGameStateHandler::Init()
     S4R_Trace("INIT GFX-ENGINE COMPLETE");
 
     FUN_004e9060();
-    S4R_Trace(FUN_004ec7b0_InitSoundEngine() ? "INIT SOUND-ENGINE COMPLETE" : "INIT SOUND-ENGINE FAILED");
+    S4R_Trace(S4R_InitSoundEngine() ? "INIT SOUND-ENGINE COMPLETE" : "INIT SOUND-ENGINE FAILED");
 
     if (!FUN_004ec900_InitGfxManager()) {
         S4R_Trace("INIT GFX-MANAGER FAILED");
@@ -95,7 +95,7 @@ bool CC_CDECL CGameStateHandler::Init()
     }
     S4R_Trace("INIT GFX-RTCompiler COMPLETE");
 
-    S4R_Trace(FUN_004ecb50_InitSoundManager() ? "INIT SOUND-MANAGER COMPLETE" : "INIT SOUND-MANAGER FAILED");
+    S4R_Trace(S4R_InitSoundManager() ? "INIT SOUND-MANAGER COMPLETE" : "INIT SOUND-MANAGER FAILED");
 
     /* system event handler (receives window/system events from the event engine) */
     void *handler = game_new(4);
@@ -193,8 +193,8 @@ void CC_CDECL CGameStateHandler::Shutdown()
         g_stateModuleAux = 0;
     }
     if (g_pMusic) {
-        void *obj = g_pMusic;
-        FUN_004f3410_Music_dtor(obj);
+        CSoundManager *obj = g_pMusic;
+        obj->~CSoundManager();
         game_delete(obj);
         g_pMusic = NULL;
     }

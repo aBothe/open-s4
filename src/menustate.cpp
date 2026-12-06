@@ -47,7 +47,7 @@
 /* ------------------------------------------------------------------------ */
 
 /* CFileEx f; (inlined constructor) */
-static void FileEx_Construct(CFileEx *f)
+void FileEx_Construct(CFileEx *f)
 {
     f->vbptr     = VBTBL_CFileEx;
     f->vbaseVptr = VTBL_IFileEx;
@@ -74,10 +74,10 @@ static void FileEx_Construct(CFileEx *f)
     f->field34      = 0;
 }
 
-static void *FileEx_Base(CFileEx *f) { return (char *)&f->vbptr + f->vbptr[1]; }
+void *FileEx_Base(CFileEx *f) { return (char *)&f->vbptr + f->vbptr[1]; }
 
 /* ~CFileEx() (inlined destructor) */
-static void FileEx_Destruct(CFileEx *f)
+void FileEx_Destruct(CFileEx *f)
 {
     int vb = f->vbptr[1];
     f->file.vptr = VTBL_CFileEx;
@@ -222,8 +222,8 @@ CStateMainMenu::CStateMainMenu(int param)
 {
     m_keySequence = 0;
     if (g_pMusic) {
-        FUN_004f37d0_Music_SetVolume(g_pMusic, g_cfgMusicOn ? g_cfgMusicVolume : 0);
-        FUN_004f3840_Music_SetVolume2(g_pMusic, g_cfgSound2On ? g_cfgSound2Volume : 0);
+        g_pMusic->SetMusicVolume(g_cfgMusicOn ? g_cfgMusicVolume : 0);
+        g_pMusic->SetSoundVolume(g_cfgSound2On ? g_cfgSound2Volume : 0);
     }
     m_param = param;
     if (!g_pGfxEngine || !g_pGfxEngine->IsGuiMode())
@@ -248,9 +248,9 @@ CStateMainMenu::CStateMainMenu(int param)
     MsvcString music;
     music.InitEmpty();
     if (g_pFileSystem->FindFile(&music, "Snd\\Romans*.mp3", 0x20001))
-        FUN_004f43d0_Music_Play(g_pMusic, 5, 4, music.CStr());
+        g_pMusic->PlayMusic(5, 4, music.CStr());
     else
-        FUN_004f4450_Music_Stop(g_pMusic);
+        g_pMusic->StopMusic();
     m_leave = 0;
     music.Free();
 }
@@ -406,10 +406,10 @@ bool CC_CDECL S4R_MainScreenDialogProc(int event, int ctrl, int param)
         S4R_BuildMainScreen();
         break;
     case GUI_EVENT_HOVER:
-        FUN_005723d0_GuiSound(((unsigned)ctrl >> 16) & 1 ? 1 : 0);
+        S4R_GuiSound(((unsigned)ctrl >> 16) & 1 ? 1 : 0);
         break;
     case GUI_EVENT_CLICK: {
-        FUN_005723d0_GuiSound(2);
+        S4R_GuiSound(2);
         unsigned i = (unsigned)(ctrl & 0xFFFF) - 0x9E3;
         if (i >= sizeof kControlPosition || kControlPosition[i] < 0)
             break;

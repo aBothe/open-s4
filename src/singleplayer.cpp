@@ -270,17 +270,17 @@ bool CC_CDECL S4R_LocalTypeDialogProc(int event, int ctrl, int param)
         return false;
     switch (event) {
     case GUI_EVENT_OPEN:        S4R_InitLocalTypeDialog(); break;
-    case GUI_EVENT_HOVER:       FUN_005723d0_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
+    case GUI_EVENT_HOVER:       S4R_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
     case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
     case GUI_EVENT_TOOLTIP_EXT: SetTooltipExt(param); break;
     case GUI_EVENT_CLICK:
         switch (ctrl & 0xFFFF) {
-        case 0x960: FUN_005723d0_GuiSound(2); S4R_SendCommand(CMD_LT_CAMPAIGN_DARK); break;
-        case 0x961: FUN_005723d0_GuiSound(2); S4R_SendCommand(CMD_LT_CAMPAIGN_3X3); break;
-        case 0x963: FUN_005723d0_GuiSound(2); S4R_SendCommand(CMD_LT_BACK); break;
-        case 0x964: FUN_005723d0_GuiSound(2); S4R_SendCommand(CMD_LT_FREE_GAME); break;
-        case 0x96D: FUN_005723d0_GuiSound(2); g_localAILevel = 0; break; /* AI level radio buttons */
-        case 0x96E: FUN_005723d0_GuiSound(2); g_localAILevel = 1; break;
+        case 0x960: S4R_GuiSound(2); S4R_SendCommand(CMD_LT_CAMPAIGN_DARK); break;
+        case 0x961: S4R_GuiSound(2); S4R_SendCommand(CMD_LT_CAMPAIGN_3X3); break;
+        case 0x963: S4R_GuiSound(2); S4R_SendCommand(CMD_LT_BACK); break;
+        case 0x964: S4R_GuiSound(2); S4R_SendCommand(CMD_LT_FREE_GAME); break;
+        case 0x96D: S4R_GuiSound(2); g_localAILevel = 0; break; /* AI level radio buttons */
+        case 0x96E: S4R_GuiSound(2); g_localAILevel = 1; break;
         }
         break;
     }
@@ -377,14 +377,14 @@ bool CC_CDECL S4R_Campaign3X3DialogProc(int event, int ctrl, int param)
     switch (event) {
     case GUI_EVENT_OPEN:        S4R_InitCampaign3X3Dialog(); break;
     /* bug of the original kept: bit 16 of `param`, not of `ctrl` as in dialogs 0, 7 and 0xD */
-    case GUI_EVENT_HOVER:       FUN_005723d0_GuiSound(param & 0x10000 ? 1 : 0); break;
+    case GUI_EVENT_HOVER:       S4R_GuiSound(param & 0x10000 ? 1 : 0); break;
     case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
     case GUI_EVENT_TOOLTIP_EXT: SetTooltipExt(param); break;
     case GUI_EVENT_CLICK: {
         unsigned i = (unsigned)(ctrl & 0xFFFF) - 0x7F5;
         if (i > 9)
             break;
-        FUN_005723d0_GuiSound(2);
+        S4R_GuiSound(2);
         if (i == 0)
             S4R_SendCommand(CMD_3X3_BACK);
         else /* 0x7F6.. rows of three missions: lParam 1, 2, 0 */
@@ -417,7 +417,7 @@ void CC_CDECL CStateBriefing::SetTexts(int campaign, int mission)
 
 CStateBriefing::CStateBriefing(int param)
 {
-    FUN_004f4450_Music_Stop(g_pMusic);
+    g_pMusic->StopMusic();
     SetGuiModeIfNeeded();
     m_previewShown = 0;
     m_campaign     = param & 0xFFFF;
@@ -448,7 +448,7 @@ CStateBriefing::CStateBriefing(int param)
     if (!g_pFileSystem->FindFile(&file, path, 0x300004))
         ShowError(DLG_BRIEFING, g_pTextManager->GetText(0x95A));
     else
-        FUN_004f37a0_Music_PlaySpeech(g_pMusic, file.CStr(), 100, 0x40);
+        g_pMusic->PlaySpeech(file.CStr(), 100, 0x40);
     file.Free();
 }
 
@@ -588,8 +588,8 @@ bool CStateBriefing::HandleEvent(const CEvn_Event *ev)
         S4R_SendCommand(CMD_BRIEFING_BACK);
         return true;
     case CMD_BRIEFING_BACK:
-        FUN_004f4450_Music_Stop(g_pMusic);
-        FUN_004f4470_Music_StopSpeech(g_pMusic);
+        g_pMusic->StopMusic();
+        g_pMusic->StopSounds();
         if (!g_briefingIsCampaign) {
             /* back to the network lobby */
             FUN_0057c730_NetGame_Start(NewNetGame(), 1, 0, 0, NULL);
@@ -603,7 +603,7 @@ bool CStateBriefing::HandleEvent(const CEvn_Event *ev)
         g_stateListChanged = 1;
         return true;
     case CMD_BRIEFING_OK:
-        FUN_004f4470_Music_StopSpeech(g_pMusic);
+        g_pMusic->StopSounds();
         g_pGfxEngine->SetCursorShape(true, 4);
         if (!g_briefingIsCampaign) {
             CGameStateHandler::PushState(STATE_GAME, 0);
@@ -646,7 +646,7 @@ bool CC_CDECL S4R_BriefingDialogProc(int event, int ctrl, int param)
     switch (event) {
     case GUI_EVENT_OPEN:        S4R_InitBriefingDialog(); break;
     /* bug of the original kept: bit 16 of `param`, as in dialog 8 */
-    case GUI_EVENT_HOVER:       FUN_005723d0_GuiSound(param & 0x10000 ? 1 : 0); break;
+    case GUI_EVENT_HOVER:       S4R_GuiSound(param & 0x10000 ? 1 : 0); break;
     case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
     case GUI_EVENT_TOOLTIP_EXT: SetTooltipExt(param); break;
     case GUI_EVENT_WHEEL: {
@@ -662,8 +662,8 @@ bool CC_CDECL S4R_BriefingDialogProc(int event, int ctrl, int param)
         break;
     case GUI_EVENT_CLICK:
         switch (ctrl & 0xFFFF) {
-        case 0x807: FUN_005723d0_GuiSound(2); S4R_SendCommand(CMD_BRIEFING_BACK); break;
-        case 0x808: FUN_005723d0_GuiSound(2); S4R_SendCommand(CMD_BRIEFING_OK); break;
+        case 0x807: S4R_GuiSound(2); S4R_SendCommand(CMD_BRIEFING_BACK); break;
+        case 0x808: S4R_GuiSound(2); S4R_SendCommand(CMD_BRIEFING_OK); break;
         case 0x816: FUN_005727a0_Scroller_Up(g_briefingScroller); break; /* scroll buttons: no click sound */
         case 0x817: FUN_005727e0_Scroller_Down(g_briefingScroller); break;
         case 0x819: { /* check box: show the picture (campaign) or the minimap, with its text */
@@ -698,9 +698,9 @@ CStateEndStatistic::CStateEndStatistic(int)
     MsvcString music;
     music.InitEmpty();
     if (g_pFileSystem->FindFile(&music, "Snd\\Romans*.mp3", 0x20001))
-        FUN_004f43d0_Music_Play(g_pMusic, 5, 4, music.CStr());
+        g_pMusic->PlayMusic(5, 4, music.CStr());
     else
-        FUN_004f4450_Music_Stop(g_pMusic);
+        g_pMusic->StopMusic();
     music.Free();
 }
 
@@ -763,22 +763,22 @@ bool CC_CDECL S4R_EndStatisticDialogProc(int event, int ctrl, int param)
         FUN_005413e0_InitStatistic();
         g_pGuiEngine->SelectControl(DLG_END_STATISTIC, 0xA19, true);
         break;
-    case GUI_EVENT_HOVER:       FUN_005723d0_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
+    case GUI_EVENT_HOVER:       S4R_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
     case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
     case GUI_EVENT_TOOLTIP_EXT: SetTooltipExt(param); break;
     case GUI_EVENT_CLICK: {
         int id = ctrl & 0xFFFF;
         if (id == 0xA07) {
-            FUN_005723d0_GuiSound(2);
+            S4R_GuiSound(2);
             S4R_SendCommand(CMD_STAT_CLOSE);
         } else if (id >= 0xA08 && id <= 0xA0F) {
-            FUN_005723d0_GuiSound(2);
+            S4R_GuiSound(2);
             S4R_SendCommand(CMD_STAT_DETAILS, id - 0xA07);
         } else if (id == 0xA18 || id == 0xA19) {
             g_statMode_A161B2 = id == 0xA19;
             FUN_00540cf0_UpdateStatistic();
         } else if (id == 0xA71) {
-            FUN_005723d0_GuiSound(2);
+            S4R_GuiSound(2);
             const char *text = g_pGuiEngine->GetText(DLG_END_STATISTIC, 0xA65);
             MsvcString  s;
             s.InitEmpty();

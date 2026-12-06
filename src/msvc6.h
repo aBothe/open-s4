@@ -231,4 +231,33 @@ inline void Seh_UnwindTo(void *frame, EXCEPTION_RECORD *rec)
                                                   (frame).next = (CatchAllFrame *)Seh_Head(), Seh_SetHead((void *)&(frame)), true))
 inline void CatchAll_End(volatile CatchAllFrame &frame) { Seh_SetHead(frame.next); }
 
+/* ---------------------------------------------------------------------------
+ * catch (T&) for one class type T, by its decorated name (".?AVCBBFileException@@"):
+ * the handler (S4R_CatchTypeHandler, runtime.cpp) only takes MSVC C++ exceptions
+ * whose catchable types include T, unwinds the nested frames, destroys the thrown
+ * object (as the CRT does after the catch body; the bodies here never use it) and
+ * resumes after __builtin_setjmp. Anything else passes on to the outer handlers.
+ *
+ *   CatchTypeFrame frame;
+ *   if (CATCH_TYPE_TRY(frame, ".?AVCBBFileException@@")) { ...; CatchType_End(frame); }
+ *   else { ...catch body... }
+ * ------------------------------------------------------------------------- */
+struct CatchTypeFrame {
+    CatchTypeFrame *next;
+    void           *handler;
+    void           *jmpBuf[5];
+    const char     *typeName;
+};
+
+extern "C" EXCEPTION_DISPOSITION CC_CDECL S4R_CatchTypeHandler(EXCEPTION_RECORD *rec, void *frame, CONTEXT *ctx,
+                                                               void *dispatcher);
+
+#define CATCH_TYPE_TRY(frame, name)                                                            \
+    ((frame).typeName = (name),                                                                \
+     __builtin_setjmp((void **)(frame).jmpBuf) ? (Seh_SetHead((frame).next), false)            \
+                                               : ((frame).handler = (void *)S4R_CatchTypeHandler, \
+                                                  (frame).next = (CatchTypeFrame *)Seh_Head(),  \
+                                                  Seh_SetHead((void *)&(frame)), true))
+inline void CatchType_End(volatile CatchTypeFrame &frame) { Seh_SetHead(frame.next); }
+
 #endif

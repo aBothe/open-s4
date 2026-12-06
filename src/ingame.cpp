@@ -97,13 +97,13 @@ bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
         else
             g_pGuiEngine->EnableControl(DLG_EXTRAS, 0x3A1, true);
         break;
-    case GUI_EVENT_HOVER:       FUN_005723d0_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
+    case GUI_EVENT_HOVER:       S4R_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
     case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
     case GUI_EVENT_TOOLTIP_EXT: SetTooltipExt(param); break;
     case GUI_EVENT_CLICK:
         switch (ctrl & 0xFFFF) {
         case 0x3A0: {
-            FUN_005723d0_GuiSound(2);
+            S4R_GuiSound(2);
             CEvn_Logic close(0); /* built with the imported constructor here, inline everywhere else */
             CEvn_Logic::FromImport(&close, CMD_EXTRAS_CLOSE, 0, 0);
             g_pEventEngine->SendAMessage(close);
@@ -111,7 +111,7 @@ bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
             break;
         }
         case 0x3A1:
-            FUN_005723d0_GuiSound(2);
+            S4R_GuiSound(2);
             SendLogic(CMD_EXTRAS_CLOSE);
             if (g_extrasEconomyGame)
                 SendLogic(CMD_EXTRAS_GOALS);
@@ -119,14 +119,14 @@ bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
                 OpenPopup(DLG_GOALS, GoalsDialogProc);
             break;
         case 0x3A2: /* "Quit" */
-            FUN_005723d0_GuiSound(2);
+            S4R_GuiSound(2);
             SendLogic(CMD_EXTRAS_CLOSE);
             if (g_pIngameGui)
                 OpenPopup(DLG_QUIT, S4R_QuitDialogProc);
             S4R_Log("extras: quit");
             break;
         case 0x3A3:
-            FUN_005723d0_GuiSound(2);
+            S4R_GuiSound(2);
             SendLogic(CMD_EXTRAS_CLOSE);
             SendLogic(CMD_EXTRAS_0x3A3);
             break;
@@ -152,18 +152,18 @@ bool CC_CDECL S4R_QuitDialogProc(int event, int ctrl, int param)
         return false;
     switch (event) {
     case GUI_EVENT_OPEN:        S4R_InitQuitDialog(); break;
-    case GUI_EVENT_HOVER:       FUN_005723d0_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
+    case GUI_EVENT_HOVER:       S4R_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
     case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
     case GUI_EVENT_TOOLTIP_EXT: SetTooltipExt(param); break;
     case GUI_EVENT_CLICK:
         switch (ctrl & 0xFFFF) {
         case 0x42F: /* "Yes" */
-            FUN_005723d0_GuiSound(2);
+            S4R_GuiSound(2);
             S4R_Log("quit confirmed");
             S4R_SendCommand(CMD_QUIT_GAME);
             break;
         case 0x430: /* "No" */
-            FUN_005723d0_GuiSound(2);
+            S4R_GuiSound(2);
             S4R_SendCommand(CMD_QUIT_NO_1);
             S4R_SendCommand(CMD_QUIT_NO_2);
             break;

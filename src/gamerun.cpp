@@ -3,7 +3,7 @@
  *
  * Called by CStateGame::Run (ingame.cpp) for every tick the game session releases. It updates the
  * subsystems in a fixed order; every step first writes an entry to the game's trace ring (the names
- * below are the trace texts of the original). The subsystems themselves are still original code.
+ * below are the trace texts of the original). The subsystems themselves are still original code, except the sound (sound.cpp).
  */
 #include "s4.h"
 
@@ -40,7 +40,6 @@ static void Trace(const char *format)
 #define FUN_004caf90                 ((void (CC_CDECL *)(void))0x004CAF90)
 #define FUN_0047dd10_Script_Update   ((void (CC_THISCALL *)(void *, unsigned))0x0047DD10)
 #define FUN_00415e80_Animal_Update   ((void (CC_THISCALL *)(void *))0x00415E80)
-#define FUN_004f4c60_Sound_Update    ((void (CC_THISCALL *)(void *))0x004F4C60)
 #define FUN_0049fee0_EcoSector_Update ((void (CC_THISCALL *)(void *))0x0049FEE0)
 #define FUN_004f0bc0_Minimap_Update  ((void (CC_CDECL *)(void))0x004F0BC0)
 #define FUN_004ba120_Statistic_Update ((void (CC_THISCALL *)(void *))0x004BA120)
@@ -101,7 +100,7 @@ bool CC_CDECL S4R_GameRun_Run()
     Trace((const char *)0x00654B28); /* "--> Animal::Update()" */
     FUN_00415e80_Animal_Update(g_animals);
     Trace((const char *)0x00654AF8); /* "--> Sound::Update()" */
-    FUN_004f4c60_Sound_Update(g_pMusic);
+    g_pMusic->Update(); /* sound.cpp */
     Trace((const char *)0x00654AC4); /* "--> EcoSector::Update()" */
     FUN_0049fee0_EcoSector_Update(g_ecoSectors);
     Trace((const char *)0x00654A94); /* "--> Minimap::Update()" */

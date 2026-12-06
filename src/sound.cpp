@@ -1,0 +1,724 @@
+/*
+ * sound.cpp - the sound part of the game: CSoundManager (SoundManager.cpp of the original, the object
+ * at g_pMusic) and the creation of the sound engine
+ *
+ *   0x4EC7B0  create SoundEngine.dll's ISoundEngine (22050 Hz, voice chat) -> g_pSoundEngine
+ *   0x4ECB50  create the CSoundManager and open snd\0.sil / snd\0.snd     -> g_pMusic
+ *   0x4F3380  constructor, 0x4F3410 destructor, 0x4F4690 OpenSoundFiles
+ *   0x4F3680  PlaySoundFX: a random sample of a sound id from memory; 0x4F35F0 at a map position,
+ *             0x4F3640 a GUI sound (0x5723D0 picks one of six), 0x4F35B0 the volume formula,
+ *             0x4F4B20 volume and pan of a map position (distance from the screen centre, zoom)
+ *   0x4F43D0  PlayMusic: load the playlists of a race (0x4F3C10, 0x4F3C80, from the SOUNDTRACKS
+ *             config sections) or of the mp3 files of a folder (0x4F38D0, via 0x4F38B0), start one
+ *   0x4F44F0  switch the playlist (settle / fight / dark land, chosen by CLogic, logic.cpp)
+ *   0x4F4C60  Update, once per game tick: the six ambient sounds of the 16x16 map sector at the
+ *             screen centre fade in and out
+ *   0x4F37A0 speech files, 0x4F37D0 / 0x4F3840 volumes, 0x4F4450 / 0x4F4470 / 0x4F44D0 stopping,
+ *   0x4F4B00 IsRunning
+ *
+ * SoundEngine.dll itself is not part of S4_Main and stays as it is. The C++ try/catch blocks of the
+ * original (catch (CBBFileException&) around the file functions) are emulated with CATCH_TYPE_TRY.
+ * Volumes are computed with the original's x87 instructions and its _ftol, so the rounding is the same.
+ *
+ * Not rebuilt: 0x4F3660 (a looping GUI sound), 0x4F4520 (cross-fade), 0x4F45C0 (fade a sound in),
+ * 0x4F4660 (fade), 0x4F4AE0 (pause): nothing calls them.
+ */
+#include "s4.h"
+
+#define SOUNDMANAGER_CPP "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\Main\\SoundManager.cpp"
+
+#define BBSupportDbgReportF ((int (CC_CDECL *)(int, const char *, unsigned, const char *, ...))IAT_PTR(0x005C1050))
+#define GetScreenOffsetsByMapIndices ((int (CC_STDCALL *)(int, int, int *, int *))IAT_PTR(0x005C1230))
+/* std::operator+(const std::string &, const char *) of MSVCP60 (thunk in S4_Main) */
+#define MsvcString_Concat ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))0x005B0118)
+
+/* the sound ids (0x6D of them): samples first .. first + count - 1 of snd\0.snd */
+struct SoundFxEntry { unsigned first, count, unused; };
+#define g_soundFx          ((const SoundFxEntry *)0x005F47A0)
+#define SOUND_FX_COUNT     0x6D
+#define g_soundNames       ((const char *const *)0x005F23B4) /* {name, id} per sound id: "SOUND_NO_SOUND", ... */
+#define g_expectedSamples1 GAME_VAR(int, 0x005F4CB0)          /* 300 + 1 samples expected in snd\0.sil */
+#define g_expectedSamples2 GAME_VAR(int, 0x005F4CB4)
+#define kVolumeScale       ((const float *)0x005F4CC0)        /* 1e-6: the product of four 0..100 factors */
+#define kPercent           ((const float *)0x005F4CBC)        /* 0.01 */
+#define kZoomBase          ((const float *)0x005F4CC4)        /* 20.0 */
+
+/* music: the playlist handle StartPlaylist returned (-1 at start) and the names of the six playlists */
+#define g_musicHandle      GAME_VAR(unsigned, 0x0065D830)
+#define g_playlistNames    ((const char *const *)0x0065D7A0) /* SETTLE, FIGHT, SEA, DARK, STARTMENU, CREDITS */
+
+/* the six ambient sounds of Update: a bit of the map sector's ambient flags (low byte of the dword),
+   the sound id, and the sample playing */
+struct AmbientSlot {
+    int      index;      /* 0..5, not used */
+    unsigned handle;     /* -1: none */
+    uint8_t  fadingOut;  /* fading to silence (the sector lost the flag) */
+    uint8_t  fadingIn;   /* fading up to the position volume; Update leaves the volume alone meanwhile */
+    uint8_t  pad[2];
+};
+#define g_ambientMask      ((const uint32_t *)0x0065D7B8)
+#define g_ambientSound     ((const unsigned *)0x0065D7D0)
+#define g_ambientSlots     ((AmbientSlot *)0x0065D7E8)
+#define AMBIENT_SLOTS      6
+#define g_mapSectors       ((const uint8_t *)0x007DB3A8) /* 64 x 64 sectors of 16 x 16 cells, 0x2A bytes each; +0x27 ambient flags */
+
+/* the six sounds of GUI events, see S4R_GuiSound */
+#define g_guiSounds        ((const unsigned *)0x00661980)
+
+/* object at *0x66063C: vfunc 8 (x, y) is false for map positions the sound manager has to keep silent
+   (presumably the fog of war of the local player) */
+#define g_pMapVisibility   GAME_VAR(void *, 0x0066063C)
+#define g_pGameView        GAME_VAR(void *, 0x00A32A04) /* 0x4C60E0: zoom of the view, returned in st(0) */
+
+static void *const kFtol = (void *)0x005B043E; /* the game's _ftol: st(0) -> eax, truncated */
+
+/* (int)(v * k) as the original computes it: fild, fmul with a float constant, _ftol */
+static int MulFtol(int v, const float *k)
+{
+    int r;
+    __asm__ volatile("fildl  %[v]\n\t"
+                     "fmuls  %[k]\n\t"
+                     "calll  *%[ftol]\n\t"
+                     : "=&a"(r)
+                     : [v] "m"(v), [k] "m"(*k), [ftol] "m"(kFtol)
+                     : "edx", "ecx", "st", "memory");
+    return r;
+}
+
+/* 0x4F31E0: name of a sound id */
+static const char *SoundName(unsigned id) { return id < SOUND_FX_COUNT ? g_soundNames[id * 2] : "<INVALID>"; }
+
+/* s += text, through a temporary (the original appends in place; the result is the same) */
+static void StrAppend(MsvcString *s, const char *text)
+{
+    MsvcString tmp;
+    MsvcString_Concat(&tmp, s, text);
+    s->Assign(tmp);
+    tmp.Free();
+}
+
+/* ------------------------------------------------------------------------ */
+/* creation                                                                  */
+/* ------------------------------------------------------------------------ */
+
+/* 0x4EC7B0 */
+bool CC_CDECL S4R_InitSoundEngine()
+{
+    if (GetSoundInterfaceVersion() != SOUND_INTERFACE_VERSION) {
+        MessageBoxA(g_hMainWnd, "Wrong version of sound engine!", "Error:", MB_ICONWARNING);
+        S4R_Trace("Wrong version of sound engine!");
+    } else {
+        void         *mem    = game_new(4);
+        ISoundEngine *engine = NULL;
+        if (mem) {
+            ISoundEngine_ctor(mem);
+            *(const void **)mem = VTBL_SoundEngine;
+            engine              = (ISoundEngine *)mem;
+        }
+        g_pSoundEngine = engine;
+        if (engine) {
+            if (engine->Init(g_emptyText, 22050, true, 16, 28, 4)) {
+                S4R_Trace(engine->VCStart(g_pEventEngine, 1) ? "INIT VOICE-CHAT COMPLETE" : "INIT VOICE-CHAT FAILED");
+                g_pSoundEngine->SetTimerInterval(0x47);
+            } else {
+                if (g_pSoundEngine)
+                    CppDeleteObject(g_pSoundEngine, 0);
+                g_pSoundEngine = NULL;
+            }
+        }
+    }
+    S4R_Log("sound engine %s", g_pSoundEngine ? "created" : "NOT created");
+    return g_pSoundEngine != NULL;
+}
+
+/* 0x4ECB50 */
+bool CC_CDECL S4R_InitSoundManager()
+{
+    void *mem = game_new(sizeof(CSoundManager));
+    g_pMusic  = mem ? new (mem) CSoundManager : NULL;
+    /* bug of the original kept: no test for NULL (a failed allocation crashes here) */
+    bool ok = g_pMusic->OpenSoundFiles();
+    S4R_Log("sound manager: %u samples, sound files %s", g_pMusic->m_sampleCount, ok ? "open" : "NOT open");
+    return ok;
+}
+
+/* 0x4F3380 */
+CSoundManager::CSoundManager()
+{
+    m_str.allocator = 0;
+    m_str.ptr       = NULL;
+    m_str.len       = 0;
+    m_str.res       = 0;
+    m_soundLevel = m_musicLevel = 100;
+    m_masterVolume = m_soundVolume = m_musicVolume = 100;
+    m_pan     = 0x40;
+    m_race    = -2;
+    m_silData = NULL;
+    m_sndFile = NULL;
+    m_sndData = NULL;
+    m_samples       = NULL;
+    m_sampleVolumes = NULL;
+    /* m_sampleCount is left for OpenSoundFiles, as in the original */
+    for (int i = 0; i < 101; i++) /* fild/fmul/fstp: the product is exact before the rounding to float */
+        m_levels[i] = (float)((double)i * (double)*kPercent);
+}
+
+/* 0x4F3410 */
+CSoundManager::~CSoundManager()
+{
+    if (g_pSoundEngine)
+        g_pSoundEngine->StopPlayback();
+    if (m_sndFile) {
+        void *base = FileEx_Base(m_sndFile); /* IFileEx::Close (virtual, slot 8) */
+        ((void (CC_THISCALL *)(void *, const char *, int))VFUNC(base, 8))(base, FILEEX_H, 0x92);
+        game_delete(m_silData);
+        m_silData = NULL;
+        CppDeleteObject(m_sndFile, 6);
+        m_sndFile = NULL;
+    }
+    if (m_samples)
+        game_delete(m_samples);
+    if (m_sampleVolumes)
+        game_delete(m_sampleVolumes);
+    m_str.Free(); /* the original erases the string first; the result is the same */
+}
+
+/* open(); in catch (CBBFileException&) emulation: false when it threw */
+static bool __attribute__((noinline)) TryFileExOpen(void *base, const char *path, int mode, int a, const char *src,
+                                                    int line, bool isVirtual)
+{
+    volatile CatchTypeFrame frame;
+    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+        if (isVirtual) /* IFileEx::Open, slot 0 */
+            ((void (CC_THISCALL *)(void *, const char *, int, int, const char *, int))VFUNC(base, 0))(base, path, mode,
+                                                                                                    a, src, line);
+        else
+            FUN_00589f90_FileEx_Open(base, path, mode, a, src, line);
+        CatchType_End(frame);
+        return true;
+    }
+    return false;
+}
+
+/* 0x4F4690: snd\0.sil holds the offset of each sample in snd\0.snd, which stays open (its data mapped) */
+bool CSoundManager::OpenSoundFiles()
+{
+    CFileEx sil;
+    FileEx_Construct(&sil);
+    if (!TryFileExOpen(FileEx_Base(&sil), "snd\\0.sil", 6, 0, SOUNDMANAGER_CPP, 0x391, false)) {
+        S4R_Trace("CSoundManager::OpenSoundFiles : Couldn't open file snd\\0.sil");
+        FileEx_Destruct(&sil);
+        return false;
+    }
+    unsigned size = FUN_0058a2b0_FileEx_GetSize(&sil);
+    m_sampleCount = (size - 0x14) >> 2;
+    if (m_sampleCount != (unsigned)(g_expectedSamples1 + g_expectedSamples2))
+        S4R_Trace("CSoundManager::OpenSoundFiles : Number of items differs read %d expected %d", m_sampleCount,
+                  g_expectedSamples1 + g_expectedSamples2);
+    /* bug of the original kept: `size` bytes are read into a buffer of size & ~3 */
+    m_silData = (uint32_t *)game_new(size & ~3u);
+    FUN_0058a0e0_FileEx_Read(FileEx_Base(&sil), m_silData, 1, size, SOUNDMANAGER_CPP, 0x3A9);
+
+    /* new CFileEx (inlined constructor; the CFile part is out of line here) */
+    CFileEx *snd = (CFileEx *)game_new(sizeof(CFileEx));
+    if (snd) {
+        snd->vbptr     = VBTBL_CFileEx;
+        snd->vbaseVptr = VTBL_IFileEx;
+        FUN_00407280_File_ctor(snd);
+        snd->file.vptr = VTBL_CFileEx;
+        int vb         = snd->vbptr[1];
+        *(const void **)((char *)&snd->vbptr + vb) = VTBL_CFileEx_IFileEx;
+        *(int *)((char *)&snd->vbptr + vb - 4)     = vb - 0x20;
+        snd->file.field14 = 1;
+        snd->field44      = 0;
+        snd->field48      = 0;
+        snd->flag38       = 0;
+        snd->flag39       = 0;
+        snd->file.field2c = 0;
+        snd->field40      = 0;
+        snd->field34      = 0;
+    }
+    m_sndFile = snd; /* bug of the original kept: used without a NULL test */
+    if (!TryFileExOpen(FileEx_Base(snd), "snd\\0.snd", 6, 1, SOUNDMANAGER_CPP, 0x3B6, true)) {
+        S4R_Trace("CSoundManager::OpenSoundFiles : Couldn't open file snd\\0.snd");
+        FileEx_Destruct(&sil);
+        return false;
+    }
+    m_samples       = (SoundSample **)game_new(m_sampleCount * 4);
+    m_sampleVolumes = (int *)game_new(m_sampleCount * 4);
+    void *base      = FileEx_Base(snd); /* IFileEx slot 3: the file's data */
+    m_sndData       = ((uint8_t * (CC_THISCALL *)(void *))VFUNC(base, 3))(base);
+    for (unsigned i = 0; i < m_sampleCount; i++) {
+        uint32_t offset = m_silData[5 + i];
+        m_samples[i]    = offset ? (SoundSample *)(m_sndData + (offset & ~3u)) : NULL;
+        /* quirk of the original kept: the volumes are read per sample, with the name of the sound id
+           of the same number ("<INVALID>" from sample 0x6D on), and PlaySoundFX indexes them by sound id */
+        m_sampleVolumes[i] = g_pConfig->GetInt("SOUND_VOLUMES", SoundName(i), 100);
+    }
+    FileEx_Destruct(&sil);
+    return true;
+}
+
+/* ------------------------------------------------------------------------ */
+/* sound effects                                                             */
+/* ------------------------------------------------------------------------ */
+
+/* 0x4F35B0: master * a * b * c / 1e6 (four factors of 0..100), clamped to the engine's 0..127 */
+int CSoundManager::CalcVolume(int a, int b, int c)
+{
+    int v = (int)((unsigned)m_masterVolume * (unsigned)a * (unsigned)b * (unsigned)c);
+    int r = MulFtol(v, kVolumeScale);
+    if (r > 0x7F)
+        return 0x7F;
+    return r < 0 ? 0 : r;
+}
+
+/* 0x4F4B20: volume (0..127) and pan (0 left .. 127 right) of a sound at map position x, y */
+void CSoundManager::CalcPosition(int x, int y, int *volume, int *pan)
+{
+    if (!((bool (CC_THISCALL *)(void *, int, int))VFUNC(g_pMapVisibility, 8))(g_pMapVisibility, x, y)) {
+        *volume = 0;
+        *pan    = 0x7F;
+        return;
+    }
+    int sx, sy;
+    GetScreenOffsetsByMapIndices(x, y, &sx, &sy);
+    if (sx < 0 || sy < 0) {
+        *volume = 0;
+        *pan    = 0x7F;
+        return;
+    }
+    int w  = g_pGfxEngine->GetOutputWidth();
+    int h  = g_pGfxEngine->GetOutputHeight();
+    int dx = (w >> 1) - sx, dy = (h >> 1) - sy;
+    /* 100 at the screen centre, 0 at the corners */
+    *volume = 100 - (dy * dy + dx * dx) * 100 / ((h * h + w * w) >> 2);
+    /* scaled with the zoom: (int)(zoom + 20) */
+    int zoom;
+    __asm__ volatile("movl   %[view], %%ecx\n\t"
+                     "movl   $0x004C60E0, %%eax\n\t"
+                     "calll  *%%eax\n\t"
+                     "fadds  %[k]\n\t"
+                     "calll  *%[ftol]\n\t"
+                     : "=&a"(zoom)
+                     : [view] "m"(g_pGameView), [k] "m"(*kZoomBase), [ftol] "m"(kFtol)
+                     : "edx", "ecx", "st", "memory");
+    *volume = MulFtol(*volume * zoom, kPercent);
+    *pan    = sx * 127 / w;
+    /* quirk of the original kept: the sound volume is applied twice here (and once more in PlaySoundFX) */
+    *volume = CalcVolume(m_soundVolume, *volume, m_soundVolume);
+}
+
+/* 0x4F3680: play a random sample of sound `id`; returns the engine's handle, 0 if none */
+unsigned CSoundManager::PlaySoundFX(unsigned id, int volume, int pan, int a, int loop)
+{
+    if (id == 0)
+        return 0;
+    if (id >= SOUND_FX_COUNT) {
+        if (BBSupportDbgReportF(1, SOUNDMANAGER_CPP, 0x115, "CSoundManager::PlaySoundFX(): Invalid sound id %i!", id) == 1)
+            __builtin_debugtrap();
+        return 0;
+    }
+    if (!g_pSoundEngine)
+        return 0;
+    const SoundFxEntry &fx  = g_soundFx[id];
+    unsigned            idx = (unsigned)crt_rand() % fx.count + fx.first;
+    if (idx > m_sampleCount) /* bug of the original kept: > instead of >=, idx == count reads past the table */
+        return 0;
+    SoundSample *sample = m_samples[idx];
+    if (!sample) {
+        S4R_Trace("CSoundManager::PlaySoundFX : Sound %s isn't mapped.", SoundName(id));
+        return 0;
+    }
+    int level = CalcVolume(m_soundVolume, m_sampleVolumes[id], volume);
+    if (sample->type == 1)
+        return g_pSoundEngine->PlaySoundFromMemory(sample->data, ".wav", sample->size, level, pan, a, loop);
+    S4R_Trace("CSoundManager::PlaySoundFX : Sound %s has unknown Type %d.", SoundName(id), sample->type);
+    return 0;
+}
+
+/* 0x4F35F0: a sound at a map position */
+unsigned CSoundManager::PlaySoundFXAt(unsigned id, int x, int y, int loop)
+{
+    if (id == 0)
+        return 0;
+    int volume, pan;
+    CalcPosition(x, y, &volume, &pan);
+    return PlaySoundFX(id, volume, pan, 100, loop);
+}
+
+/* 0x4F3640: a sound of the user interface, full volume, centred */
+unsigned CSoundManager::PlayGuiSound(unsigned id)
+{
+    if (id == 0)
+        return 0;
+    return PlaySoundFX(id, 100, m_pan, 100, 0);
+}
+
+/* 0x5723D0: GUI event sounds, 0 = pointer leaves a control, 1 = enters, 2 = click, 3..5 others */
+void CC_CDECL S4R_GuiSound(int which)
+{
+    if (which >= 0 && which < 6)
+        g_pMusic->PlayGuiSound(g_guiSounds[which]);
+}
+
+/* 0x4F37A0: a speech file (mission briefings) */
+unsigned CSoundManager::PlaySpeech(const char *file, int volume, int a)
+{
+    if (!g_pSoundEngine)
+        return 0;
+    return g_pSoundEngine->PlaySoundFile(file, volume, a);
+}
+
+/* 0x4F4470: stop the ambient sounds and all playback (speech) */
+void CSoundManager::StopSounds()
+{
+    if (!g_pSoundEngine)
+        return;
+    for (int i = 0; i < AMBIENT_SLOTS; i++)
+        if (g_pSoundEngine->IsRunning(g_ambientSlots[i].handle))
+            g_pSoundEngine->StopSample(g_ambientSlots[i].handle);
+    g_pSoundEngine->StopPlayback();
+}
+
+/* 0x4F44D0 */
+void CSoundManager::StopSample(unsigned h)
+{
+    if (g_pSoundEngine)
+        g_pSoundEngine->StopSample(h);
+}
+
+/* 0x4F4B00: true without a sound engine */
+bool CSoundManager::IsRunning(unsigned h)
+{
+    if (!g_pSoundEngine)
+        return true;
+    return g_pSoundEngine->IsRunning(h);
+}
+
+/* 0x4F37D0 / 0x4F3840: volumes 0..100 */
+void CSoundManager::SetMusicVolume(int v)
+{
+    if (!g_pSoundEngine)
+        return;
+    m_musicVolume = v;
+    m_musicLevel  = m_masterVolume * v / 100;
+    if (m_musicLevel > 0x7F)
+        m_musicLevel = 0x7F;
+    else if (m_musicLevel < 0)
+        m_musicLevel = 0;
+    g_pSoundEngine->ChangeStreamVolume(m_musicLevel);
+}
+
+void CSoundManager::SetSoundVolume(int v)
+{
+    if (!g_pSoundEngine)
+        return;
+    m_soundVolume = v;
+    m_soundLevel  = m_masterVolume * v / 100;
+    if (m_soundLevel > 0x7F)
+        m_soundLevel = 0x7F;
+    else if (m_soundLevel < 0)
+        m_soundLevel = 0;
+    g_pSoundEngine->ChangeSoundVolume(m_soundLevel);
+}
+
+/* ------------------------------------------------------------------------ */
+/* music                                                                     */
+/* ------------------------------------------------------------------------ */
+
+/* 0x4F4450 */
+void CSoundManager::StopMusic()
+{
+    if (g_pSoundEngine)
+        g_pSoundEngine->StopStreams();
+    m_race = -2;
+}
+
+/* 0x4F43D0: the playlists of `race` (0..5; < 0 all) and start playlist `start`; with a negative race
+   and a folder, every mp3 file of the folder in one playlist. Nothing happens while `race` is loaded. */
+unsigned CSoundManager::PlayMusic(int race, int start, const char *dir)
+{
+    if (!g_pSoundEngine)
+        return 0;
+    if (m_race == race)
+        return g_musicHandle;
+    if (dir && race < 0) {
+        if (!LoadDirPlaylist(dir))
+            return 0;
+        start = 0;
+    } else if (!LoadPlaylists(race, dir)) {
+        return 0;
+    }
+    m_race        = race;
+    g_musicHandle = g_pSoundEngine->StartPlaylist(start, m_musicLevel);
+    return g_musicHandle;
+}
+
+/* 0x4F38B0 */
+unsigned CSoundManager::PlayMusicDir(const char *dir) { return PlayMusic(-1, 0, dir); }
+
+/* 0x4F44F0: switch to another of the loaded playlists (CLogic: 0 settle, 1 fight, 3 dark land) */
+unsigned CSoundManager::ChangePlaylist(int list)
+{
+    if (!g_pSoundEngine)
+        return 0;
+    return g_pSoundEngine->ChangePlaylist(list, m_musicLevel);
+}
+
+/* 0x4F38D0: one playlist with every "*.mp3" of a folder, 2.5 s cross-fade */
+bool CSoundManager::LoadDirPlaylist(const char *dir)
+{
+    if (!g_pSoundEngine)
+        return false;
+    m_race = -1;
+    StopMusic(); /* sets it to -2 again; PlayMusic sets it afterwards */
+    g_pSoundEngine->CreatePlaylists(1);
+    g_pSoundEngine->InitPlaylist(0, 0);
+    MsvcString title, folder;
+    title.InitEmpty();
+    folder.InitEmpty();
+    folder.Assign(dir);
+    /* bug of the original kept: a folder name of 254 characters or more overflows the pattern buffer;
+       an empty one reads dir[-1] */
+    char pattern[260];
+    strcpy(pattern, dir);
+    if (dir[strlen(dir) - 1] == '\\') {
+        strcat(pattern, "*.mp3");
+    } else {
+        strcat(pattern, "\\*.mp3");
+        StrAppend(&folder, "\\");
+    }
+    WIN32_FIND_DATAA found;
+    HANDLE           find = FindFirstFileA(pattern, &found);
+    if (find == INVALID_HANDLE_VALUE) {
+        folder.Free();
+        title.Free();
+        return false;
+    }
+    do {
+        title.Assign(folder);
+        StrAppend(&title, found.cFileName);
+        g_pSoundEngine->AddTitleToPlaylist(0, &title, 2500);
+    } while (FindNextFileA(find, &found));
+    FindClose(find);
+    folder.Free();
+    title.Free();
+    return true;
+}
+
+/* 0x4F3C10 */
+bool CSoundManager::LoadPlaylists(int race, const char *dir)
+{
+    if (!g_pSoundEngine)
+        return false;
+    StopMusic();
+    g_pSoundEngine->CreatePlaylists(6);
+    if (race < 0) {
+        for (int i = 0; i < 6; i++)
+            LoadRacePlaylists(i, dir);
+    } else {
+        LoadRacePlaylists(race, dir);
+        LoadRacePlaylists(5, dir); /* the menu's playlists (STARTMENU, CREDITS) */
+    }
+    return true;
+}
+
+/* the file test of 0x4F3C80: try { CFile.Open(name, 6); CFile.Close(); } catch (CBBFileException&) */
+static bool __attribute__((noinline)) TryOpenClose(CFile *f, MsvcString *name)
+{
+    volatile CatchTypeFrame frame;
+    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+        FUN_00588ef0_File_Open(f, name, 6, FILE_H, 0);
+        FUN_005890e0_File_Close(f, FILE_H, 0);
+        CatchType_End(frame);
+        return true;
+    }
+    return false;
+}
+
+/* 0x4F3C80: for each of the six playlists the config section <RACE>SOUNDTRACKS_<LIST> lists the files
+   (keys <RACE>0, <RACE>1, ...) and <RACE>SOUNDTRACKS_<LIST>_FADETIME their fade times. A file that
+   cannot be opened is looked for in `dir` as well. */
+bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
+{
+    static const char *const kRace[6] = {"ROMAN", "VIKING", "MAYA", "DARK", "TROJAN", "MENU"};
+    if ((unsigned)race > 5)
+        return false;
+    MsvcString raceName, empty, key, sectionBase, section, fadeSection, file, tmp, tmp2;
+    raceName.Init(kRace[race]);
+    empty.Init(g_emptyText);
+    key.InitEmpty();
+    sectionBase.InitEmpty();
+    section.InitEmpty();
+    fadeSection.InitEmpty();
+    file.InitEmpty();
+    MsvcString_Concat(&tmp, &raceName, "SOUNDTRACKS");
+    sectionBase.Assign(tmp);
+    tmp.Free();
+    for (int list = 0; list < 6; list++) {
+        MsvcString_Concat(&tmp2, &sectionBase, "_");
+        MsvcString_Concat(&tmp, &tmp2, g_playlistNames[list]);
+        section.Assign(tmp);
+        tmp.Free();
+        tmp2.Free();
+        MsvcString_Concat(&tmp, &section, "_FADETIME");
+        fadeSection.Assign(tmp);
+        tmp.Free();
+        int count = g_pConfig->GetKeyCount(section.CStr());
+        if (count <= 0)
+            continue;
+        g_pSoundEngine->InitPlaylist(list, 0);
+        for (int i = 0; i < count; i++) {
+            char num[12];
+            crt_sprintf(num, "%d", i);
+            MsvcString_Concat(&tmp, &raceName, num);
+            key.Assign(tmp);
+            tmp.Free();
+            g_pConfig->GetString(&tmp, section.CStr(), key.CStr(), &empty);
+            file.Assign(tmp);
+            tmp.Free();
+            if (!MSVCP60_NeCStr(&file, g_emptyText))
+                continue;
+
+            /* CFile f; (inlined constructor) */
+            CFile f;
+            f.vptr = VTBL_IFile_base;
+            f.name.Init("test");
+            f.delimiters.InitEmpty();
+            f.field2c = 0;
+            f.vptr    = VTBL_CFile;
+            f.field14 = 1;
+            f.delimiters.Assign(" /\n\r\t", 5);
+
+            bool ok = TryOpenClose(&f, &file);
+            if (!ok && dir) {
+                /* bug of the original kept: 256-byte buffer, no length check */
+                char path[0x100];
+                crt_sprintf(path, "%s\\%s", dir, file.CStr());
+                file.Assign(path);
+                ok = TryOpenClose(&f, &file);
+            }
+            if (ok)
+                g_pSoundEngine->AddTitleToPlaylist(list, &file, g_pConfig->GetInt(fadeSection.CStr(), key.CStr(), 0));
+
+            /* ~CFile() */
+            f.vptr = VTBL_CFile;
+            FUN_005890e0_File_Close(&f, FILE_H, 0);
+            f.delimiters.Free();
+            f.name.Free();
+            f.vptr = VTBL_IFile_base;
+        }
+    }
+    file.Free();
+    fadeSection.Free();
+    section.Free();
+    sectionBase.Free();
+    key.Free();
+    empty.Free();
+    raceName.Free();
+    return true;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 0x4F4C60 - Update: ambient sounds, once per game tick (CGameRun::Run)      */
+/* ------------------------------------------------------------------------ */
+
+void CSoundManager::Update()
+{
+    if (!g_pSoundEngine)
+        return;
+    int mapX, mapY;
+    int h = g_pGfxEngine->GetOutputHeight();
+    int w = g_pGfxEngine->GetOutputWidth();
+    g_pGfxEngine->GetClosestMapPoint(w >> 1, h >> 1, mapX, mapY);
+    const uint8_t *sector = g_mapSectors + ((mapY >> 4) * 64 + (mapX >> 4)) * 0x2A;
+    int            volume, pan;
+    CalcPosition(mapX, mapY, &volume, &pan);
+    if (volume < 5)
+        volume = 0;
+    for (int i = 0; i < AMBIENT_SLOTS; i++) {
+        AmbientSlot &slot = g_ambientSlots[i];
+        if (sector[0x27] & (uint8_t)g_ambientMask[i]) {
+            if (!g_pSoundEngine->IsRunning(slot.handle)) {
+                /* start silent and fade in over 0.5 s */
+                unsigned handle = PlaySoundFX(g_ambientSound[i], 0, pan, 100, 1);
+                if ((int)handle > 0) {
+                    slot.handle = handle;
+                    g_pSoundEngine->Fade(handle, volume, 500);
+                    slot.fadingIn  = 1;
+                    slot.fadingOut = 0;
+                } else {
+                    slot.handle    = 0xFFFFFFFF;
+                    slot.fadingOut = 0;
+                }
+            } else {
+                if (volume <= g_pSoundEngine->GetVolume(slot.handle))
+                    slot.fadingIn = 0;
+                if (!slot.fadingIn) {
+                    g_pSoundEngine->ChangePan(slot.handle, pan);
+                    g_pSoundEngine->ChangeVolume(slot.handle, volume);
+                }
+                slot.fadingOut = 0;
+            }
+        } else if (g_pSoundEngine->IsRunning(slot.handle) && !slot.fadingOut) {
+            g_pSoundEngine->Fade(slot.handle, 0, 500);
+            slot.fadingOut = 1;
+            slot.fadingIn  = 0;
+        }
+        if (!g_pSoundEngine->IsRunning(slot.handle)) {
+            g_pSoundEngine->StopSample(slot.handle);
+            slot.fadingOut = 0;
+            slot.fadingIn  = 0;
+            slot.handle    = 0xFFFFFFFF;
+        }
+    }
+}
+
+/* ------------------------------------------------------------------------ */
+/* hook entry points on the original members                                 */
+/* ------------------------------------------------------------------------ */
+
+CSoundManager *CC_THISCALL S4R_CSoundManager_ctor(CSoundManager *self) { return new (self) CSoundManager; }
+void CC_THISCALL S4R_CSoundManager_dtor(CSoundManager *self) { self->~CSoundManager(); }
+bool CC_THISCALL S4R_CSoundManager_OpenSoundFiles(CSoundManager *self) { return self->OpenSoundFiles(); }
+int CC_THISCALL S4R_CSoundManager_CalcVolume(CSoundManager *self, int a, int b, int c) { return self->CalcVolume(a, b, c); }
+void CC_THISCALL S4R_CSoundManager_CalcPosition(CSoundManager *self, int x, int y, int *volume, int *pan)
+{
+    self->CalcPosition(x, y, volume, pan);
+}
+unsigned CC_THISCALL S4R_CSoundManager_PlaySoundFX(CSoundManager *self, unsigned id, int volume, int pan, int a, int loop)
+{
+    return self->PlaySoundFX(id, volume, pan, a, loop);
+}
+unsigned CC_THISCALL S4R_CSoundManager_PlaySoundFXAt(CSoundManager *self, unsigned id, int x, int y, int loop)
+{
+    return self->PlaySoundFXAt(id, x, y, loop);
+}
+unsigned CC_THISCALL S4R_CSoundManager_PlayGuiSound(CSoundManager *self, unsigned id) { return self->PlayGuiSound(id); }
+unsigned CC_THISCALL S4R_CSoundManager_PlaySpeech(CSoundManager *self, const char *file, int volume, int a)
+{
+    return self->PlaySpeech(file, volume, a);
+}
+void CC_THISCALL S4R_CSoundManager_SetMusicVolume(CSoundManager *self, int v) { self->SetMusicVolume(v); }
+void CC_THISCALL S4R_CSoundManager_SetSoundVolume(CSoundManager *self, int v) { self->SetSoundVolume(v); }
+unsigned CC_THISCALL S4R_CSoundManager_PlayMusic(CSoundManager *self, int race, int start, const char *dir)
+{
+    return self->PlayMusic(race, start, dir);
+}
+unsigned CC_THISCALL S4R_CSoundManager_PlayMusicDir(CSoundManager *self, const char *dir) { return self->PlayMusicDir(dir); }
+void CC_THISCALL S4R_CSoundManager_StopMusic(CSoundManager *self) { self->StopMusic(); }
+void CC_THISCALL S4R_CSoundManager_StopSounds(CSoundManager *self) { self->StopSounds(); }
+void CC_THISCALL S4R_CSoundManager_StopSample(CSoundManager *self, unsigned h) { self->StopSample(h); }
+bool CC_THISCALL S4R_CSoundManager_IsRunning(CSoundManager *self, unsigned h) { return self->IsRunning(h); }
+unsigned CC_THISCALL S4R_CSoundManager_ChangePlaylist(CSoundManager *self, int list) { return self->ChangePlaylist(list); }
+void CC_THISCALL S4R_CSoundManager_Update(CSoundManager *self) { self->Update(); }
+bool CC_THISCALL S4R_CSoundManager_LoadDirPlaylist(CSoundManager *self, const char *dir) { return self->LoadDirPlaylist(dir); }
+bool CC_THISCALL S4R_CSoundManager_LoadPlaylists(CSoundManager *self, int race, const char *dir)
+{
+    return self->LoadPlaylists(race, dir);
+}
+bool CC_THISCALL S4R_CSoundManager_LoadRacePlaylists(CSoundManager *self, int race, const char *dir)
+{
+    return self->LoadRacePlaylists(race, dir);
+}
