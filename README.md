@@ -1,6 +1,6 @@
 # S4Rebuild: rebuilt code for S4_Main.exe
 
-These are C++ rewrites of functions of *The Settlers IV* (S4_Main.exe V2.50.1516, timestamp 0x3F8BE5BB): startup and shutdown, the main menu, the configuration, and the single-player path from "Single Player" through a campaign mission and its statistics back to "Exit". Everything else stays original machine code. The C++ is compiled for the MSVC ABI, so the rebuilt classes use the original class names (from the RTTI) and the same layout and calling conventions as the game.
+These are C++ rewrites of functions of *The Settlers IV* (S4_Main.exe V2.50.1516, timestamp 0x3F8BE5BB): startup and shutdown, the main menu, the configuration, and the single-player path from "Single Player" through a campaign mission (all three rows of "The Three Races" use the same code) and its statistics back to "Exit". Everything else stays original machine code. The C++ is compiled for the MSVC ABI, so the rebuilt classes use the original class names (from the RTTI) and the same layout and calling conventions as the game.
 
 ## Use
 1. Run `build.cmd`. It needs `zig` on PATH, or the Python package `ziglang`.
@@ -11,7 +11,7 @@ The launcher starts the game suspended and loads `S4Rebuild.dll` into it. The DL
 
 Setting the environment variable `S4REBUILD=0` installs nothing, so the original code runs. This is useful for comparing `Log\TraceNNN.txt` between the two.
 
-Two more test switches (not part of the original): `S4REBUILD_SKIP=name,name` leaves out the hooks with these names (as in `kHooks`), so the original code runs for them only. `S4REBUILD_TRACESEED=N` logs the random seed, the random counter and checksums of two map layers every N game ticks. The game is deterministic without input, so two runs of a mission, one with a group of hooks skipped and one without, must give the same lines. This is how `logic.cpp` was checked.
+Two more test switches (not part of the original): `S4REBUILD_SKIP=name,name` leaves out the hooks with these names (as in `kHooks`), so the original code runs for them only. `S4REBUILD_TRACESEED=N` logs the random seed, the random counter and checksums of two map layers every N game ticks. The game is deterministic without input, so two runs of a mission, one with a group of hooks skipped and one without, must give the same lines. This is how `logic.cpp` and `gameinput.cpp` were checked, with the first mission of each race of "The Three Races" (Romans 1, Vikings 1, Mayans 1).
 
 What the DLL does is logged to `S4Rebuild.log` next to it.
 

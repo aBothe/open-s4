@@ -1,0 +1,124 @@
+---
+name: s4-rebuild
+description: Rebuild (decompile to C++) functions of S4_Main.exe (The Settlers IV Gold, V2.50.1516) into the S4Rebuild hook DLL in Exe\decomp\rebuild. Use when asked to decompile, rewrite, rebuild or hook a function or subsystem of the game, to analyse its disassembly, or to test the rebuilt DLL.
+---
+
+# S4Rebuild: rewriting S4_Main.exe in C++
+
+Project: this repository, `Exe\decomp\rebuild\` in the game folder (the game is two levels up: `..\..\S4_Main.exe`;
+paths below starting with `Exe\`, `Config\` or `Log\` are relative to the game folder, the others to the repository).
+Read `README.md` first: layout, use and the list of bugs found so far.
+
+## How it works
+- `S4Rebuild.exe` starts `S4_Main.exe` suspended and injects `S4Rebuild.dll` (CreateRemoteThread + LoadLibraryA).
+  The DLL loads before the CRT static initializers run, so those can be hooked too.
+- `src\dllmain.cpp` `kHooks[]`: `{original address, {first 5 bytes}, replacement, name}`. The DLL checks the
+  5 bytes, then writes `E9 rel32` at the original entry. `S4REBUILD=0` installs nothing (original runs).
+- S4_Main has no relocations: game globals and functions are fixed addresses, declared in `src\s4.h`
+  (`GAME_VAR`, function pointer macros, `VFUNC(obj, i)` for virtual calls, `IAT_PTR` for imports).
+- Log: `Exe\S4Rebuild.log`; game trace: `Log\TraceNNN.txt`.
+
+## Workflow for a new function
+1. **Analyse.** Tools in `Exe\decomp\rebuild\tools\` (Python needs `pefile`, `capstone`; run with `-I`):
+   - `dis.py <exe> <start> <end>` - disassembly with string and IAT annotations (start and end are separate args)
+   - `rets.py <exe> <addr>...` - `ret N` of each function (stack cleanup = calling convention); `tbl:addr,n` dumps a vtable
+   - `findstr.py <exe> <text>...`, `findptr.py <exe> <hexvalue>...`, `strs.py`, `funcinfo.py`, `pedis.py`
+   - `ghidra.ps1 <Script.java> <log> <args>` - headless, read-only Ghidra on `Exe\decomp\S4.gpr`:
+     `Decomp.java` (decompile with callees), `Listing.java`, `Xrefs.java` / `XrefsAll.java` (callers), `Strs.java`.
+     `JAVA_HOME` / `GHIDRA_HOME` override the install paths.
+   Ghidra's C is a guide only; the instruction listing is authoritative (argument order, `ret` size, inlined
+   `std::string` code, EH state numbers).
+2. **Write C++** (MSVC ABI, original class names from RTTI: `tools\rtti.py`) in the matching `src\*.cpp` (new subsystem = new file, add it to `build.cmd` with the Edit tool:
+   CRLF and `^` continuations, sed fails on it). Comment each function with its original address.
+   Name rebuilt functions `S4R_*`, still-original ones `FUN_xxxxxxxx_Name` in `s4.h`.
+3. **Hook.** Add a `kHooks` line; take the 5 expected bytes from the exe with pefile, never type them by hand.
+   Replace calls from already rebuilt code to the original with direct calls to the new function.
+4. **Build:** `build.cmd` (zig cc, `-target x86-windows-gnu`; `ziglang` Python package works).
+   Then check the stack cleanup of all hooks: `tools\checkrets.py S4_Main.exe build\S4Rebuild.dll` (must report 0 mismatches).
+   If zig is not on PATH, set `PYTHON` to a Python that has `ziglang`, `pefile` and `capstone`.
+5. **Install and test:** copy `build\S4Rebuild.dll` next to `S4_Main.exe` and follow "Testing rules" below.
+6. **Document:** README layout table, and the bug list (below).
+
+## Testing rules
+Safety and the user's files:
+- Do not start the game while the user is playing: check `Get-Process S4_Main` first and stop if it runs.
+- Close the game from the test script: `CloseMainWindow`, `WaitForExit(20000)`, kill only as a last resort.
+- Back up `Config\*.cfg` before a run and restore it afterwards (the game rewrites them), also when the run
+  fails (`try`/`finally`). A test setting such as `LandscapeHardware = 0` is changed only inside that backup window.
+- Never remove or rename `Exe\ddraw.dll` (the DirectDraw wrapper): without it the game stops with
+  "not able to initialize 3d rendering". Do not modify game files; patches go in the DLL.
+- If the user interacts with the game during a test, ask before drawing conclusions about exits or input.
+
+Keep runs short:
+- In a mission, take screenshots or traces a few seconds (about 3-5 s) after "starting the game", not 20 s or
+  more. This applies to runs of the original (`S4REBUILD=0`) as well.
+- Seed traces: `S4REBUILD_TRACESEED=10` and about 5 s of play (a line every 10 ticks) instead of long runs.
+- Menu clicks wait for the next screen's log line (`click.ps1 -WaitFor`), not a fixed time. Only the original
+  writes no such lines; there use fixed waits (start 3 s, then 2.5 s per click).
+
+Comparing with the original:
+- Compare each change with an `S4REBUILD=0` run (or `S4REBUILD_SKIP=<hook names>` for a group of hooks) with
+  the same clicks and the same timing, and look at both screenshots before calling a difference a regression.
+- Simulation: rebuilt vs skipped hooks must give identical "tick N: seed ..." lines; a mission without input is
+  deterministic (checked: Romans 1, Vikings 1, Mayans 1).
+
+Pitfalls of the test scripts:
+- Do not take screenshots in the menus before a mission you want to judge: in those runs landscape textures
+  turned pink, in runs without them they did not.
+- `System.Windows.Forms.Screen` keeps the screen size from its first use in a PowerShell process: a first
+  screenshot in the 800x600 menu makes later in-game screenshots 800x600 crops. Take in-game screenshots in a
+  separate tool call (new process) from menu ones, or check the image size.
+- PowerShell variable names ignore case: `$s` overwrites `$S` (the script folder).
+- Build from PowerShell (`cmd /c .\build.cmd`); from the Bash tool it silently does nothing. After each run
+  check "N of N rebuilt functions installed" in `Exe\S4Rebuild.log`.
+- The pink water with hardware landscape rendering happens in the original too (README, "Known issue").
+
+## MSVC6 ABI in C++ (`src\msvc6.h`, `src\s4.h`)
+- Compiled with `zig clang --target=i686-pc-windows-msvc -fno-exceptions -fno-rtti`, linked with zig's MinGW tools;
+  `src\runtime.cpp` supplies `new`/`delete` (the game's), `_purecall` and `__chkstk`.
+- A rebuilt state is a C++ class derived from `CGameState`; hook thunks (`S4R_STATE_THUNKS`) call its members
+  qualified, so the original factory, constructor and vtable slots can all be redirected.
+- Events: `CEvn_Event` (inline constructor as VC6 expands it) and `CEvn_Logic` (vtable import 0x5C10AC, 0x20 bytes);
+  some places use the imported constructor `??0CEvn_Event@@QAE@IIIE@Z` instead (`CEvn_Logic::FromImport`).
+- Large structs passed by value (e.g. the 0x9A70-byte statistics copy to 0x4A42A0) work as POD structs: clang
+  copies them to the stack and the thiscall callee pops them.
+- `CC_THISCALL` (this in ECX, callee pops), `CC_STDCALL`, `CC_CDECL`. Check every `ret N`.
+- `std::string` = `MsvcString` {allocator byte, ptr, len, res}, 16 bytes; refcount byte at `ptr[-1]`.
+  `std::wstring` = `MsvcWString` (same layout). Drive them only through MSVCP60 imports via the game's IAT
+  (`MsvcString_Construct`, `MsvcString_Destroy`, `MSVCP60_*`).
+- A function returning `std::string` takes a hidden out pointer: declare it explicitly as the first argument.
+- Strings by value: pass the struct; clang copies it to the stack as MSVC does; the callee destroys it.
+- C++ EH of the original is not reproduced. Emulate `catch(...)` with an SEH frame
+  (`winmain.cpp`, `S4R_CatchAllHandler` in `config.cpp`): record {next, handler, jmpbuf}, `fs:0`, RtlUnwind,
+  `__builtin_setjmp/longjmp`, and register the handler with `__asm__(".safeseh _Name")`.
+- Inlined C++ objects (e.g. BaseLib file classes) are laid out byte for byte as structs with the original vtables.
+
+## Bugs of the original: always report them
+Whenever analysis shows a bug, quirk, dead code or misleading message in the original:
+1. Keep the original behaviour in the rebuild (unless the user asks for a fix) and mark it with a comment
+   such as `/* bug of the original kept: ... */`.
+2. Add a row to "Bugs and quirks of the original" in `Exe\decomp\rebuild\README.md`
+   (number, function and address, finding, `kept` / `fixed` / `not rebuilt`). Verify claims against the
+   binary (strings with `findstr.py`, references with `Xrefs.java`) before writing them down.
+3. Mention new findings in the reply to the user.
+Differences introduced by the rebuild itself go in the paragraph below that table, not in the bug list.
+
+## Finding code
+- Linear disassembly with `dis.py` stops at data inside `.text`; disassemble with capstone `skipdata = True` to cover all of it.
+- Ghidra has no functions in parts of 0x52xxxx-0x57xxxx (in-game GUI dialog procedures): find their start by the
+  `mov eax, fs:[0]` prologue at a 16-byte boundary, and jump tables by reading the dwords after `jmp [eax*4 + table]`.
+- An event's type is the dword after the `CEvn_Event` vtable store; a constant stored to `[esp + big offset]` right
+  before `SendAMessage` is usually the EH state, not the type.
+
+## Known landmarks
+- Single player: CStateLocalType 0x4D4560, CStateCampaign3X3 0x4C2A10, CStateBriefing 0x4C0EB0, CStateGame 0x4C4850
+  (Run 0x4C54A0, game end 0x4C5B90, HandleEvent 0x4C75F0 and the tick CGameRun::Run 0x4E5030 rebuilt), CStateEndStatistic 0x4C3ED0; in-game Extras 0x56F1D0,
+  quit confirmation 0x564390. Button coordinates (menus 800x600): Single Player 630,254; Three Races 440,170;
+  Romans 1 297,164; Vikings 1 507,124; Mayans 1 257,404; OK 700,548; in game (1280x1024) Extras 20,62. Clicks should not wait a fixed time: `click.ps1 -WaitFor "<log text of the next screen>"` waits for that line (then 300 ms), e.g. "single player state created", "three races campaign state created", "briefing state created", "starting the game"; scratchpad `menu.ps1` does the whole path into Romans 1 in about 5 s.
+- CStateGame::HandleEvent: unhandled events return false (0x4C9EFB); many key cases end at 0x4C92A8 (Tab check, else unhandled). Event types 0x191-0x1E8 and 0x1389-0x13BC go to the GUI controller at this+0xB0. The trace ring is at *0x65D588 (0x41EDD0 returns the next 0x18-byte entry, NULL when off). In-game input tests: scratchpad `input.ps1 -Seq "key:27;wheel:-120;ldrag:x1,y1,x2,y2;rdrag:..."` works (unlike clicks on the Extras icon).
+- Simulation checks: `S4REBUILD_SKIP=<hook names>` + `S4REBUILD_TRACESEED=10` (short runs, see "Testing rules"), a mission without input is deterministic; compare the "tick N: seed ..." log lines (scratchpad `seedrun.ps1 -MX x -MY y -Skip ... -Out x.log`; `mission.ps1 -MX x -MY y -Name n [-Original]` takes screenshots). Build from PowerShell (`$env:PYTHON=...; cmd /c .\build.cmd`): started from the Bash tool, build.cmd silently does nothing, so check the "N of N rebuilt functions installed" count.
+- WinMain 0x582800; CGameStateHandler::Init 0x4EADF0; main loop tick 0x4EAB90; main menu state 0x4D4A40.
+- Config manager: `GetConfig` 0x5994E0, `g_pConfig` 0xA32A34. Vtable slots: 3 GetInt, 5 GetString, 6 GetEntry,
+  9 Save, 12 Register, 16 LoadFile. Config variables: `src\configvars.inc` (generated by
+  `tools\cfgvars.py` + `cfgvars2.py` + `gen_configvars.py`; do not edit by hand).
+- `Config\Video.cfg` = section `ADVGAMESETTINGS`; `ShowVideos` value at 0x7B8E28 (`g_cfgPlayIntro`).
