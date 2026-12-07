@@ -1,4 +1,4 @@
-/* game/CGameChunkGeneral.hpp - the GENERAL chunk of a save game (RTTI ".?AVCGameChunkGeneral@@", vtable 0x5D91B0).
+/* game/savegame/CGameChunkGeneral.hpp - the GENERAL chunk of a save game (RTTI ".?AVCGameChunkGeneral@@", vtable 0x5D91B0).
  *
  * The writer (0x4E6E90, S4R_SaveGeneral) fills an object of 0x858 bytes on its stack from the game's settings
  * and globals, and passes it with chunk id 0x82 to the chunk writer 0x404F80. The object's vtable slot 1 (the
@@ -20,7 +20,7 @@
 #include "msvc6.h"
 #include "io/CMapFile.hpp"
 
-namespace game {
+namespace game::savegame {
 
 /* one of the eight entries at +0x188 (0x54 bytes each; 3 bytes of padding at the end) */
 struct GeneralEntry {

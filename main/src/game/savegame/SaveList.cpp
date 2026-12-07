@@ -2,11 +2,11 @@
  * SaveList.cpp - the list of the saves (Save\*.exe whose header matches the kind, in the table at 0x7B6618), used by "Load Game" and the in-game save dialog
  */
 #include "s4.h"
-#include "game/states/LoadStateCommon.hpp"
+#include "game/savegame/LoadStateCommon.hpp"
 
 
 /* the chunk file of the save (BaseLib, as in CSavegame.cpp) */
-namespace game::states {
+namespace game::savegame {
 struct SaveHeaderLocals {
     alignas(8) uint8_t file[CHUNKFILE_SIZE];
     MsvcString         path;

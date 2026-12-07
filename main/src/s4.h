@@ -40,6 +40,7 @@ namespace game::net {}
 namespace game::states {}
 namespace game::script {}
 namespace game::states::campaigns {}
+namespace game::savegame {}
 using namespace msvc6;
 using namespace io;
 using namespace io::archive;
@@ -53,6 +54,7 @@ using namespace game::net;
 using namespace game::states;
 using namespace game::script;
 using namespace game::states::campaigns;
+using namespace game::savegame;
 
 #include "msvc6.h"
 
@@ -170,7 +172,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/CEndStatistic.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/CGameSettings.hpp"
-#include "game/CGameChunkGeneral.hpp"
+#include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateGame.hpp"
@@ -189,8 +191,8 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/states/CStateAOSplash.hpp"
 #include "game/states/campaigns/CStateAOCampaigns.hpp"
 #include "game/states/campaigns/CStateCampaignDark.hpp"
-#include "game/states/CStateLoadType.hpp"
-#include "game/states/CStateLoadGame.hpp"
+#include "game/savegame/CStateLoadType.hpp"
+#include "game/savegame/CStateLoadGame.hpp"
 
 /* "scalar deleting destructor" virtual call of an object of the original code: obj->~T(); operator delete(obj) */
 #define CppDeleteObject(obj, slot) ((void (CC_THISCALL *)(void *, int))VFUNC(obj, slot))(obj, 1)
@@ -474,6 +476,7 @@ void  CC_CDECL    S4R_WriteObject(CMapFile *f, unsigned id, unsigned a, void *ob
 bool  CC_CDECL    S4R_SaveCurrent(CMapFile *f); /* 0x4e7270 */
 bool  CC_CDECL    S4R_SaveWorld(CMapFile *f);   /* 0x4025c0 */
 void  CC_THISCALL S4R_Animals_Save(void *self, CMapFile *f); /* 0x414ea0 */
+void  CC_THISCALL S4R_Piles_Save(void *self, CMapFile *f);   /* 0x41ad60 */
 
 /* CGameRun.cpp */
 bool  CC_CDECL    S4R_GameRun_Run();                                                          /* 0x4e5030: one game tick */

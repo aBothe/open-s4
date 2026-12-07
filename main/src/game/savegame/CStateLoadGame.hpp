@@ -1,4 +1,4 @@
-/* game/states/CStateLoadGame.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* game/savegame/CStateLoadGame.hpp - part of the address map of S4_Main.exe, see s4.h */
 #ifndef S4R_CSTATELOADGAME_HPP
 #define S4R_CSTATELOADGAME_HPP
 
@@ -6,7 +6,7 @@
 #include "game/states/CGameState.hpp"
 
 /* the list of the save games of one kind (dialog 6), CStateLoadGame.cpp; 0xC bytes, vtable 0x5D91A0 */
-namespace game::states {
+namespace game::savegame {
 class CStateLoadGame : public CGameState {
 public:
     int saveType; /* +4: game kind (CGameSettings +0x290) the saves must have: 3 single player, 1 / 2 network */
@@ -23,7 +23,7 @@ public:
 S4R_STATE_HOOKS(CStateLoadGame)
 
 /* the save list (globals at 0x7B65F0..0x7B660C and the table at 0x7B6618) */
-namespace game::states {
+namespace game::savegame {
 struct SaveEntry {    /* 0x30 bytes */
     MsvcString file;  /* "<name>.exe" as found in Save\ */
     MsvcString name;  /* the file name up to ".exe": what the list shows and what is loaded */

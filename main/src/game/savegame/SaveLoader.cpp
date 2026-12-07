@@ -2,17 +2,17 @@
  * SaveLoader.cpp - the loader 0x4D5C50: the header of the chosen save into new game settings, the network object and the next state
  */
 #include "s4.h"
-#include "game/states/LoadStateCommon.hpp"
+#include "game/savegame/LoadStateCommon.hpp"
 
 /* what the catch bodies read of a CBBFileException (BB_Support.dll): +4 the cause, +8 the file name */
-namespace game::states {
+namespace game::savegame {
 struct FileExceptionInfo {
     unsigned cause;
     char     file[0x110];
 };
 }
 
-namespace game::states {
+namespace game::savegame {
 struct LoaderLocals {
     alignas(8) uint8_t file[CHUNKFILE_SIZE];
     SaveHeader         header;

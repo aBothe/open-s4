@@ -2,7 +2,7 @@
  * CStateLoadType.cpp - CStateLoadType, the kind of save game (dialog 5)
  */
 #include "s4.h"
-#include "game/states/LoadStateCommon.hpp"
+#include "game/savegame/LoadStateCommon.hpp"
 
 CGameState *CC_CDECL CStateLoadType::Create(int param) { return new CStateLoadType(param); }
 

@@ -1,5 +1,5 @@
 /*
- * CGameChunkGeneral.cpp - the GENERAL chunk of a save game (game/CGameChunkGeneral.hpp): the writer 0x4E6E90,
+ * CGameChunkGeneral.cpp - the GENERAL chunk of a save game (game/savegame/CGameChunkGeneral.hpp): the writer 0x4E6E90,
  * the object's serializer (vtable slot 1, 0x407AC0), its checksum 0x407CE0 with the CRC helpers 0x407F80,
  * 0x407F30, 0x407EF0 (CRC-32 with the table at 0xA34120), and the date string 0x4E2070.
  *
@@ -11,7 +11,7 @@
  *  - the object is cleared before it is filled; the original's padding bytes are not written anyway.
  */
 #include "s4.h"
-#include "game/CGameChunkGeneral.hpp"
+#include "game/savegame/CGameChunkGeneral.hpp"
 
 #define GAME_SETTINGS  GAME_VAR(char *, 0x007B65C0)     /* g_pGameSettingsObj (the settings object) */
 #define CRC_TABLE      ((const uint32_t *)0x00A34120)

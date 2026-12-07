@@ -31,12 +31,22 @@ static int VBaseDisp(void *obj)
     return ((int *)*(void **)obj)[1];
 }
 
-void COStrStream::Construct()
+uint32_t COStrStream::Construct()
 {
     /* the flag 1 is the most-derived construction (the vtables are set) */
     IAT_ostrstream_ctor(raw, 0, 0x40000, 2, 1);
     int disp = VBaseDisp(raw);
+    uint32_t old = *(uint32_t *)(raw + disp + OFF_VBASE_STATE);
     *(uint32_t *)(raw + disp + OFF_VBASE_STATE) = 6; /* exceptions(badbit | failbit) */
+    int state = *(int *)(raw + disp + 4);
+    IAT_ios_clear(raw + disp, state, false);
+    return old;
+}
+
+void COStrStream::RestoreMask(uint32_t old)
+{
+    int disp = VBaseDisp(raw);
+    *(uint32_t *)(raw + disp + OFF_VBASE_STATE) = old & 7;
     int state = *(int *)(raw + disp + 4);
     IAT_ios_clear(raw + disp, state, false);
 }

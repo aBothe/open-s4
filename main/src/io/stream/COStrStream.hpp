@@ -19,7 +19,9 @@ class COStrStream {
 public:
     alignas(8) uint8_t raw[0x98];
 
-    void  Construct();                 /* the ostrstream constructor (buffer 0, count 0x40000, mode 2) */
+    uint32_t Construct();              /* the ostrstream constructor (buffer 0, count 0x40000, mode 2); returns the
+                                        * exception mask it had before the writer set its own (6) */
+    void  RestoreMask(uint32_t old);   /* the exception mask set back to old & 7, then the state checked again */
     void  Destroy();                   /* the destructors of the virtual base and the ios_base */
     void *InsertChar(char c);          /* ostream << char (free operator), returns the stream */
     void *InsertUint(void *stream, unsigned v); /* ostream << unsigned (member), returns the stream */

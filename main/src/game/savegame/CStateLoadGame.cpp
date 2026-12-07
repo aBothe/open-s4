@@ -2,7 +2,7 @@
  * CStateLoadGame.cpp - CStateLoadGame, the list of saves (dialog 6); OK loads the chosen one (SaveLoader.cpp)
  */
 #include "s4.h"
-#include "game/states/LoadStateCommon.hpp"
+#include "game/savegame/LoadStateCommon.hpp"
 
 CGameState *CC_CDECL CStateLoadGame::Create(int param) { return new CStateLoadGame(param); }
 

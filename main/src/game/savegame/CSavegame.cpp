@@ -19,7 +19,6 @@
 #define FUN_004a0140_EcoSectors_Save ((void (CC_THISCALL *)(void *, void *))0x004A0140)
 #define FUN_00475610_MapObjects_Save ((void (CC_THISCALL *)(void *, void *))0x00475610)
 #define FUN_0040e120_DecoObjects_Save ((void (CC_THISCALL *)(void *, void *))0x0040E120)
-#define FUN_0041ad60_Piles_Save      ((void (CC_THISCALL *)(void *, void *))0x0041AD60)
 #define FUN_00423f30_Buildings_Save  ((void (CC_THISCALL *)(void *, void *))0x00423F30)
 #define FUN_00454b30_Settlers_Save   ((void (CC_THISCALL *)(void *, void *))0x00454B30)
 #define FUN_0046b7a0_Vehicles_Save   ((void (CC_THISCALL *)(void *, void *))0x0046B7A0)
@@ -45,7 +44,7 @@
 #define g_7b8b60          GAME_VAR(int, 0x007B8B60)
 #define MSVCP60_AppendStr ((MsvcString * (CC_THISCALL *)(MsvcString *, const MsvcString *, unsigned, unsigned))IAT_PTR(0x005C14AC))
 
-namespace game {
+namespace game::savegame {
 struct SaveLocals {
     alignas(8) uint8_t file[CHUNKFILE_SIZE];
     alignas(8) uint8_t traders[TRADERS_SIZE];
@@ -158,7 +157,7 @@ static void WriteChunks(SaveLocals *l, const MsvcString *path)
     S4R_WriteSection(CHUNKFILE(f), "DECOOBJS", 0);
     FUN_0040e120_DecoObjects_Save((void *)0x00682A38, f);
     S4R_WriteSection(CHUNKFILE(f), "PILES", 0);
-    FUN_0041ad60_Piles_Save((void *)0x0068CF60, f);
+    S4R_Piles_Save((void *)0x0068CF60, CHUNKFILE(f));
     S4R_WriteSection(CHUNKFILE(f), "BUILDINGS", 0);
     FUN_00423f30_Buildings_Save((void *)0x006E4F80, f);
     S4R_WriteSection(CHUNKFILE(f), "SETTLERS", 0);

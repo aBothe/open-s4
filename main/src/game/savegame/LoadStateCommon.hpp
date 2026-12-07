@@ -1,4 +1,4 @@
-/* game/states/LoadStateCommon.hpp - what the "Load Game" states, the save list and the loader share (private to those files) */
+/* game/savegame/LoadStateCommon.hpp - what the "Load Game" states, the save list and the loader share (private to those files) */
 #ifndef S4R_LOADSTATECOMMON_HPP
 #define S4R_LOADSTATECOMMON_HPP
 
@@ -82,7 +82,7 @@ static inline void SetTooltipExt(int param) { g_pGuiEngine->SetTooltipExt(param 
 
 
 /* the header of a map or save game (chunk 0x82), read by S4R_MapAddOnsAvailable; 0x858 bytes */
-namespace game::states {
+namespace game::savegame {
 struct SaveHeader {
     const void *vtable;   /* 0x5D91B0: vfunc 0 reads it from the archive */
     uint32_t    flags;    /* +4: version and the add-ons needed (CExtraCD.cpp) */

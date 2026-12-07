@@ -1,4 +1,4 @@
-/* game/states/CStateLoadType.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* game/savegame/CStateLoadType.hpp - part of the address map of S4_Main.exe, see s4.h */
 #ifndef S4R_CSTATELOADTYPE_HPP
 #define S4R_CSTATELOADTYPE_HPP
 
@@ -6,7 +6,7 @@
 #include "game/states/CGameState.hpp"
 
 /* "Load Game": the choice of the kind of save game (dialog 5), CStateLoadGame.cpp; 4 bytes, vtable 0x5D9290 */
-namespace game::states {
+namespace game::savegame {
 class CStateLoadType : public CGameState {
 public:
     explicit CStateLoadType(int param);            /* 0x4cb990 */
