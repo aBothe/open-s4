@@ -108,4 +108,12 @@ int  CC_THISCALL S4R_MapFileSub_Read(MapFileSub *self, void *buf, unsigned size)
 void CC_THISCALL S4R_MapFileSub_Write(MapFileSub *self, const void *buf, unsigned size); /* 0x407560 */
 void CC_THISCALL S4R_MapFileSub_Seek(MapFileSub *self, long offset, int origin); /* 0x407580 */
 
+/* the chunk record writer of the original, still original (thiscall, 5 stack arguments: id, flag, size, data,
+ * flag). Its compression is the packed format (README "Packed format"). */
+#define ORIG_CMapFile_WriteChunk ((void (CC_THISCALL *)(CMapFile *, unsigned, unsigned, unsigned, const void *, unsigned))0x00404AF0)
+
+/* the save writers (io/CMapFile_Chunks.cpp): the section header record and an object's chunk */
+void CC_THISCALL S4R_CMapFile_WriteSection(CMapFile *self, const char *name);     /* 0x405020 */
+void CC_THISCALL S4R_CMapFile_WriteObject(CMapFile *self, unsigned id, unsigned a, void *obj, unsigned zero); /* 0x404F80 */
+
 #endif

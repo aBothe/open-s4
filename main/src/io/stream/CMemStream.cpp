@@ -143,6 +143,32 @@ uint32_t CC_STDCALL S4R_CMemStream_ReadDword(CMemStream *self)
     return v;
 }
 
+/* slot 1 (0x4082c0): a dword from the cursor that must lie in [minValue, maxValue]; otherwise the original
+ * throws (the cursor is already past the dword then) */
+uint32_t CC_STDCALL S4R_CMemStream_ReadIndex(CMemStream *self, uint32_t minValue, uint32_t maxValue)
+{
+    if ((uint32_t)(self->cursor - self->base) + 4 > self->size)
+        Overflow();
+    uint32_t v = *(uint32_t *)self->cursor;
+    self->cursor += 4;
+    if (v < minValue)
+        Overflow();
+    if (v > maxValue)
+        Overflow();
+    return v;
+}
+
+/* slot 3 (0x408340): a dword from the cursor that must equal expected; otherwise the original throws */
+void CC_STDCALL S4R_CMemStream_ReadDwordExpect(CMemStream *self, uint32_t expected)
+{
+    if ((uint32_t)(self->cursor - self->base) + 4 > self->size)
+        Overflow();
+    uint32_t v = *(uint32_t *)self->cursor;
+    self->cursor += 4;
+    if (v != expected)
+        Overflow();
+}
+
 /* slot 4 (0x4083a0): the bytes go to the callback of the stream (fastcall, the count on the stack) */
 void CC_STDCALL S4R_CMemStream_WriteBytesV(CMemStream *self, const void *src, uint32_t n)
 {

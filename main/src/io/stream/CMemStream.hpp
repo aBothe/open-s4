@@ -1,7 +1,7 @@
 /* io/stream/CMemStream.hpp - the buffered memory stream of the save files (vtable 0x5C1E90). The class name is a guess
  * (no RTTI under this name). Layout: vtable, mode (+4: 1 wraps a buffer, 2 has none, 3 / 4 own a buffer; 4 is freed by
  * the destructor), size (+8), base (+0xC), cursor (+0x10), callbacks (+0x14 for bytes, +0x18 for dwords).
- * Virtual slots 1 and 3 are still original. */
+ * All virtual slots are rebuilt. */
 #ifndef S4R_CMEMSTREAM_HPP
 #define S4R_CMEMSTREAM_HPP
 
@@ -36,7 +36,9 @@ void CC_FASTCALL S4R_CMemStream_WriteDword(CMemStream *self, uint32_t v);
 
 /* virtual slots (stdcall, the object as the first argument) */
 void CC_STDCALL S4R_CMemStream_Read(CMemStream *self, void *dst, uint32_t n);    /* slot 0, 0x408220 */
+uint32_t CC_STDCALL S4R_CMemStream_ReadIndex(CMemStream *self, uint32_t minValue, uint32_t maxValue); /* slot 1, 0x4082C0 */
 uint32_t CC_STDCALL S4R_CMemStream_ReadDword(CMemStream *self);                /* slot 2, 0x408280 */
+void CC_STDCALL S4R_CMemStream_ReadDwordExpect(CMemStream *self, uint32_t expected); /* slot 3, 0x408340 */
 void CC_STDCALL S4R_CMemStream_WriteBytesV(CMemStream *self, const void *src, uint32_t n); /* slot 4 */
 void CC_STDCALL S4R_CMemStream_WriteDwordV(CMemStream *self, uint32_t v);      /* slots 5 and 6 */
 

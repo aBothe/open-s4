@@ -85,6 +85,9 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define crt_wcstombs   ((size_t (CC_CDECL *)(char *, const wchar_t *, size_t))IAT_PTR(0x005C1728))
 #define crt_mbstowcs   ((size_t (CC_CDECL *)(wchar_t *, const char *, size_t))IAT_PTR(0x005C1730))
 #define crt_wcslen     ((size_t (CC_CDECL *)(const wchar_t *))IAT_PTR(0x005C1794))
+#define crt_time       ((int32_t (CC_CDECL *)(int32_t *))IAT_PTR(0x005C1750))
+#define crt_localtime  ((MsvcTm * (CC_CDECL *)(const int32_t *))IAT_PTR(0x005C1754))
+#define crt_wcscpy     ((wchar_t *(CC_CDECL *)(wchar_t *, const wchar_t *))IAT_PTR(0x005C1698))
 /* operator new / operator delete / atexit of the game (thunks into MSVCRT); runtime.cpp routes C++ new/delete here */
 #define game_new       ((void *(CC_CDECL *)(size_t))0x005B0242)
 #define game_delete    ((void (CC_CDECL *)(void *))0x005AFEF6)
@@ -167,6 +170,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/CEndStatistic.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/CGameSettings.hpp"
+#include "game/CGameChunkGeneral.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateGame.hpp"
@@ -465,6 +469,10 @@ int CC_CDECL     S4R_RandomDirection();          /* 0x4b29e0 */
 
 /* CSavegame.cpp */
 bool  CC_CDECL    S4R_WriteSave(const MsvcString *name); /* 0x4e5d10 */
+void  CC_CDECL    S4R_WriteSection(CMapFile *f, const char *name, const char *alt); /* 0x4e5c50 */
+void  CC_CDECL    S4R_WriteObject(CMapFile *f, unsigned id, unsigned a, void *obj, const char *name, const char *alt); /* 0x4e5cd0 */
+bool  CC_CDECL    S4R_SaveCurrent(CMapFile *f); /* 0x4e7270 */
+bool  CC_CDECL    S4R_SaveWorld(CMapFile *f);   /* 0x4025c0 */
 
 /* CGameRun.cpp */
 bool  CC_CDECL    S4R_GameRun_Run();                                                          /* 0x4e5030: one game tick */

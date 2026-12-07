@@ -78,3 +78,7 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 72 | game result 0x57BC80 (`CGameHost.cpp`) | The SQL statement is passed to the trace function as its format string (a `%` in it would be taken for a conversion). | kept |
 | 73 | player drop 0x579AB0 (`CGameHost.cpp`) | The network engine is used without a null check (the local-address test 0x57B360 has one). | kept |
 | 74 | CStateVideo constructor 0x4DDED0 (`CStateVideo.cpp`) | The result of `new` (1 byte, the video engine) is not tested: a null engine gets `Init` called on it. | kept |
+| 75 | date string 0x4E2070 (`CGameChunkGeneral.cpp`) | The 12-hour form labels hour 12 (noon) as "AM": the suffix is "PM" only for hours above 12, so "12:30AM" at noon. | kept |
+| 76 | date string 0x4E2070 (`CGameChunkGeneral.cpp`) | The day always gets the suffix "th" ("1th", "2th", "3th"), the same for every day. | kept |
+| 77 | GENERAL chunk 0x4E6E90 (`CGameChunkGeneral.cpp`) | The directory buffer (1024 bytes) is copied without clearing the rest: the saved bytes after the string are whatever was on the stack. | kept as zeros in the rebuild (a difference: the original's bytes are not reproducible) |
+| 78 | GENERAL chunk 0x4E6E90 (`CGameChunkGeneral.cpp`) | The settings' strings (name, text, the eight wide entry texts, the date) are copied with `strlen` / `wcscpy` and no bound: a longer string overruns its buffer. | kept for the strings that fit; the rebuild stops at the buffer's size |
