@@ -14,6 +14,7 @@
 #define lua_tonumber        ((double (CC_CDECL *)(int))0x005A3A50)
 
 #define BBSupportTracePrintF   ((void (CC_CDECL *)(int, const char *, ...))IAT_PTR(0x005C1064))
+#define FUN_snprintf_MSVCRT    ((int (CC_CDECL *)(char *, size_t, const char *, ...))IAT_PTR(0x005C1770))
 
 namespace game::script {
 
@@ -82,4 +83,43 @@ bool CC_CDECL S4R_CheckFileCore(const char *name, int flags)
         ok = false;
     }
     return ok;
+}
+
+namespace game::script {
+
+/* the number argument `index`: a missing or non-number value gives -1 (the flags argument gives 0 when missing) */
+static int NumberArgument(int index, int missing)
+{
+    int obj = lua_getparam(index);
+    if (!obj)
+        return missing;
+    if (!lua_isnumber(obj))
+        return -1;
+    return (int)lua_tonumber(obj);
+}
+
+/* 0x4e17d0 */
+void CC_CDECL S4R_LuaCheckFiles()
+{
+    int formatObj = lua_getparam(1);
+    const char *format = lua_isstring(formatObj) ? lua_tostring(formatObj) : NULL;
+    int from = NumberArgument(2, -1);
+    int to = NumberArgument(3, -1);
+    int flags = NumberArgument(4, 0);
+
+    if (!format || format[0] == 0 || from < 0 || to < 0 || flags < 0) {
+        BBSupportTracePrintF(1, "LuaCheckFiles(): Invalid parameter!");
+        g_fileCheckResult = 0;
+        return;
+    }
+    for (int i = from; i <= to; i++) {
+        char name[0x200];
+        FUN_snprintf_MSVCRT(name, 0x1FF, format, i);
+        bool ok = S4R_CheckFileCore(name, g_fileCheckMask | flags);
+        g_fileCheckResult &= (uint8_t)ok;
+        if (i == to)
+            break;
+    }
+}
+
 }
