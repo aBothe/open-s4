@@ -37,6 +37,7 @@ namespace resources {}
 namespace game {}
 namespace game::net {}
 namespace game::states {}
+namespace game::states::campaigns {}
 using namespace msvc6;
 using namespace io;
 using namespace engine;
@@ -47,6 +48,7 @@ using namespace resources;
 using namespace game;
 using namespace game::net;
 using namespace game::states;
+using namespace game::states::campaigns;
 
 #include "msvc6.h"
 
@@ -157,14 +159,15 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/states/CStateVictoryScreen.hpp"
 #include "game/states/CStateMessageBox.hpp"
 #include "game/states/CStateTutorial.hpp"
-#include "game/states/CStateCampaign3X3.hpp"
+#include "game/states/campaigns/CStateCampaign3X3.hpp"
 #include "game/states/CStateBriefing.hpp"
 #include "game/states/CStateEndStatistic.hpp"
 #include "game/states/CStateEcoStatistic.hpp"
 #include "game/states/CStateVideo.hpp"
 #include "game/states/CStateSlideshow.hpp"
 #include "game/states/CStateAOSplash.hpp"
-#include "game/states/CStateAOCampaigns.hpp"
+#include "game/states/campaigns/CStateAOCampaigns.hpp"
+#include "game/states/campaigns/CStateCampaignDark.hpp"
 #include "game/states/CStateLoadType.hpp"
 #include "game/states/CStateLoadGame.hpp"
 

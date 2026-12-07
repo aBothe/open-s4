@@ -1,4 +1,4 @@
-/* game/states/CStateAOCampaigns.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* game/states/campaigns/CStateAOCampaigns.hpp - part of the address map of S4_Main.exe, see s4.h */
 #ifndef S4R_CSTATEAOCAMPAIGNS_HPP
 #define S4R_CSTATEAOCAMPAIGNS_HPP
 
@@ -8,7 +8,7 @@
 /* The Add-On campaigns menu (factory 0x4BF450, vtable 0x5D85E0, 4 bytes): the add-on's main screen (dialog 0 of
  * the add-on start screens, procedure 0x530D60 original), opened over the main menu's screens. Its HandleEvent is
  * still the original code (0x4BF5A0): it starts the add-on campaigns and the add-on's briefings. */
-namespace game::states {
+namespace game::states::campaigns {
 class CStateAOCampaigns : public CGameState {
 public:
     explicit CStateAOCampaigns(int unused);           /* 0x4bf4b0 */
@@ -20,11 +20,11 @@ public:
 };
 }
 
-bool CC_THISCALL S4R_CStateAOCampaigns_Run(game::states::CStateAOCampaigns *self);
-game::states::CStateAOCampaigns *CC_THISCALL S4R_CStateAOCampaigns_ctor(game::states::CStateAOCampaigns *self, int unused);
-game::states::CStateAOCampaigns *CC_THISCALL S4R_CStateAOCampaigns_DeletingDtor(game::states::CStateAOCampaigns *self, int flags);
-void CC_THISCALL S4R_CStateAOCampaigns_dtor(game::states::CStateAOCampaigns *self);
-void CC_THISCALL S4R_CStateAOCampaigns_Open(game::states::CStateAOCampaigns *self);
-bool CC_THISCALL S4R_CStateAOCampaigns_HandleEvent(game::states::CStateAOCampaigns *self, const CEvn_Event *ev);
+bool CC_THISCALL S4R_CStateAOCampaigns_Run(game::states::campaigns::CStateAOCampaigns *self);
+game::states::campaigns::CStateAOCampaigns *CC_THISCALL S4R_CStateAOCampaigns_ctor(game::states::campaigns::CStateAOCampaigns *self, int unused);
+game::states::campaigns::CStateAOCampaigns *CC_THISCALL S4R_CStateAOCampaigns_DeletingDtor(game::states::campaigns::CStateAOCampaigns *self, int flags);
+void CC_THISCALL S4R_CStateAOCampaigns_dtor(game::states::campaigns::CStateAOCampaigns *self);
+void CC_THISCALL S4R_CStateAOCampaigns_Open(game::states::campaigns::CStateAOCampaigns *self);
+bool CC_THISCALL S4R_CStateAOCampaigns_HandleEvent(game::states::campaigns::CStateAOCampaigns *self, const CEvn_Event *ev);
 
 #endif

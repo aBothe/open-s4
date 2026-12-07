@@ -1,4 +1,4 @@
-/* game/states/CStateCampaign3X3.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* game/states/campaigns/CStateCampaign3X3.hpp - part of the address map of S4_Main.exe, see s4.h */
 #ifndef S4R_CSTATECAMPAIGN3X3_HPP
 #define S4R_CSTATECAMPAIGN3X3_HPP
 
@@ -7,7 +7,7 @@
 
 /* a single-player state of CStateLocalType.cpp: created by its factory (the address the state list
  * stores, hooked), keeps the size of the original and has its own vtable */
-namespace game::states {
+namespace game::states::campaigns {
 class CStateCampaign3X3 : public CGameState {    /* "The Three Races Campaign" (dialog 8); 4 bytes, vtable 0x5D8B38 */
 public:
     explicit CStateCampaign3X3(int param);         /* 0x4c2a70 */

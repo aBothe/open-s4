@@ -210,7 +210,14 @@ static const hooks::Hook kHooks[] = {
     {0x004DE180, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_CStateVideo_HandleEvent, "CStateVideo::HandleEvent"},
     {0x004DE1C0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateVideo_PlayVideo, "CStateVideo::PlayVideo"},
     {0x004DE2F0, {0x8A, 0x41, 0x08, 0x84, 0xC0}, (void *)S4R_CStateVideo_Stop, "CStateVideo::Stop"},
-    /* Add-On campaigns menu (CStateAOCampaigns.cpp) */
+    /* Dark Tribe campaign menu (CStateCampaignDark.cpp) */
+    {0x004C2DF0, {0x6A, 0xFF, 0x68, 0x1B, 0x73}, (void *)CStateCampaignDark::Create, "CStateCampaignDark factory"},
+    {0x004C2E50, {0x6A, 0xFF, 0x68, 0x38, 0x73}, (void *)S4R_CStateCampaignDark_ctor, "CStateCampaignDark ctor"},
+    {0x004C2EB0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateCampaignDark_DeletingDtor, "CStateCampaignDark deleting dtor"},
+    {0x004C2ED0, {0x6A, 0xFF, 0x68, 0x58, 0x73}, (void *)S4R_CStateCampaignDark_dtor, "CStateCampaignDark dtor"},
+    {0x004C2F20, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateCampaignDark_HandleEvent, "CStateCampaignDark::HandleEvent"},
+    {0x004C3160, {0xA0, 0x60, 0x45, 0x7B, 0x00}, (void *)S4R_CStateCampaignDark_Run, "CStateCampaignDark::Run"},
+    {0x004C31D0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateCampaignDark_Open, "CStateCampaignDark::Open"},    /* Add-On campaigns menu (CStateAOCampaigns.cpp) */
     {0x004BF450, {0x6A, 0xFF, 0x68, 0x7B, 0x6E}, (void *)CStateAOCampaigns::Create, "CStateAOCampaigns factory"},
     {0x004BF4B0, {0x6A, 0xFF, 0x68, 0x98, 0x6E}, (void *)S4R_CStateAOCampaigns_ctor, "CStateAOCampaigns ctor"},
     {0x004BF530, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateAOCampaigns_DeletingDtor, "CStateAOCampaigns deleting dtor"},
