@@ -582,7 +582,7 @@ static void OnChatRecipients(CStateGame *self, const CEvn_Event *ev)
 }
 
 /* the cheat code table (object at *0x629bcc) and its "enabled" override (-1 = ask the table) */
-#define g_pCheats       GAME_VAR(void *, 0x00629BCC)
+#define g_pCheats       GAME_VAR(CHJBMgr *, 0x00629BCC)
 #define g_cheatsAllowed GAME_VAR(int, 0x00629BC0)
 /* takes the std::string by value and destroys it */
 struct MsvcStringPod { char allocator; char *ptr; unsigned len, res; };
@@ -614,12 +614,12 @@ static void OnChatText(CStateGame *self, const CEvn_Event *ev)
         SendChat(str);
         return;
     }
-    if (((bool (CC_THISCALL *)(void *, const char *))VFUNC(g_pCheats, 1))(g_pCheats, text)) {
+    if (g_pCheats->IsCommand(text)) {
         /* a cheat code of the table */
         bool allowed = g_cheatsAllowed >= 0 ? g_cheatsAllowed > 0
-                                            : ((uint8_t (CC_THISCALL *)(void *))VFUNC(g_pCheats, 6))(g_pCheats) != 0;
+                                            : g_pCheats->Validate();
         if (allowed &&
-            ((bool (CC_THISCALL *)(void *, void *))VFUNC(g_pCheats, 2))(g_pCheats, g_gameSettings + (g_localPlayer + 0x37) * 16) &&
+            g_pCheats->IsSecretName((const MsvcWString *)(g_gameSettings + (g_localPlayer + 0x37) * 16)) &&
             !((CGameType *)(me + 0x20))->Flag67()) {
             self->SendOrder(0x1E8, 0, 0, g_localPlayer, 0, 0);
             return;

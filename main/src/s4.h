@@ -99,6 +99,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 
 #include "game/CLogic.hpp"
 #include "game/CEcoSector.hpp"
+#include "game/CHJBMgr.hpp"
 #include "game/CGameHost.hpp"
 #include "game/CTraceRing.hpp"
 #include "game/CObjectLists.hpp"
