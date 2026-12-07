@@ -50,6 +50,10 @@ struct PackedBits {
     int              bits;   /* +0x18: bits in the accumulator */
 };
 
+/* the counts of the 274 symbols as pairs (index, count), sorted by count; the counts are halved (io/PackedSort.cpp,
+ * 0x5A00D0). Used by the encoder's code assignment and by the decoder's table rebuild. */
+int PackedCountsSort(uint16_t *counts, uint16_t *pairs);
+
 }
 
 static_assert(sizeof(io::PackedCode) == 4, "PackedCode");

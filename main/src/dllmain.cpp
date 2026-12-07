@@ -9,6 +9,7 @@
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
 #include "s4.h"
+#include "io/PackedDecoder.hpp"
 
 /* The only export. Exporting one symbol explicitly also stops the MinGW linker from exporting
  * every global symbol of the DLL (it does that when nothing is marked dllexport). */
@@ -225,7 +226,7 @@ static const hooks::Hook kHooks[] = {
     {0x00589290, {0x51, 0x8B, 0xC1, 0x8A, 0x4C}, (void *)io::S4R_CBlockCipher_ctor, "cipher init"},
     {0x00589600, {0x83, 0xEC, 0x08, 0x8B, 0x51}, (void *)io::S4R_CBlockCipher_Byte, "cipher byte"},
     {0x004E98C0, {0x6A, 0xFF, 0x68, 0xA1, 0x94}, (void *)S4R_MapDecrypt, "map decrypt"},
-    {0x0059E930, {0xE8, 0x5B, 0xA9, 0xFE, 0xFF}, (void *)S4R_ArchiveDecrypt, "archive decrypt"},
+    {0x0059E910, {0x6A, 0xFF, 0x68, 0x61, 0x05}, (void *)S4R_ArchiveDecrypt, "archive decrypt"},
     {0x0059D820, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)io::archive::S4R_CLibraryArchive_AddDir, "archive add dir"},
     {0x0059D470, {0x51, 0x55, 0x56, 0x57, 0x8B}, (void *)io::archive::S4R_CLibraryArchive_Finish, "archive finish"},
     {0x0059D940, {0x81, 0xEC, 0x04, 0x01, 0x00}, (void *)io::archive::S4R_CLibraryArchive_InsertFile, "archive insert file"},
@@ -333,6 +334,11 @@ static const hooks::Hook kHooks[] = {
     {0x00404E10, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CMapFile_Crc, "CMapFile::Crc"},
     {0x00404AF0, {0x83, 0xEC, 0x1C, 0x53, 0x55}, (void *)S4R_CMapFile_WriteChunk, "CMapFile::WriteChunk"},
     {0x00404BE0, {0x53, 0x8B, 0x5C, 0x24, 0x10}, (void *)S4R_PackedCompress, "chunk pack"},
+    {0x0059DD00, {0x8A, 0x44, 0x24, 0x14, 0x53}, (void *)S4R_PackedDecodeDriver, "packed decode driver"},
+    {0x00589250, {0x8B, 0x44, 0x24, 0x14, 0x8B}, (void *)S4R_PackedDecoder_Core, "packed decode core"},
+    {0x00589230, {0x68, 0x98, 0x00, 0x00, 0x00}, (void *)S4R_PackedDecoder_New, "packed decoder new"},
+    {0x00589270, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_PackedDecoder_Delete, "packed decoder delete"},
+    {0x0059EA20, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_RecordChecksum, "packed record checksum"},
     {0x00404C90, {0x6A, 0xFF, 0x68, 0xB1, 0x0A}, (void *)S4R_RecordEncrypt, "chunk record encrypt"},
     {0x00404DA0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_RecordChecksum, "chunk record checksum"},
     {0x005891E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_PackedBound, "packed bound"},

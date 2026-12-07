@@ -16,6 +16,7 @@
  */
 #include "s4.h"
 #include "io/PackedEncoder.hpp"
+#include "io/PackedDecoder.hpp"
 
 enum CatchClause {
     CATCH_BAD_ALLOC,
@@ -220,6 +221,9 @@ static int WinMainTryBody(HINSTANCE hInstance)
         char flag[8];
         if (GetEnvironmentVariableA("S4REBUILD_ENCTEST", flag, sizeof flag) && flag[0] == '1')
             S4R_PackedEncoderSelfTest();
+        /* S4REBUILD_DECTEST=1: the packed decoder against the original's (main/test/io/PackedDecoderTest.cpp) */
+        if (GetEnvironmentVariableA("S4REBUILD_DECTEST", flag, sizeof flag) && flag[0] == '1')
+            S4R_PackedDecoderSelfTest();
     }
 #endif
 

@@ -81,7 +81,7 @@ void CC_CDECL S4R_MapDecrypt(void *data, int len)
     io::CBlockCipher::DecryptWithKey("19283746574839201324", data, len);
 }
 
-/* 0x59e930: the archive's key */
+/* 0x59e910: the archive's key (the archive decryption of the packed records, the driver 0x59dd00 calls it) */
 void CC_CDECL S4R_ArchiveDecrypt(void *data, int len)
 {
     io::CBlockCipher::DecryptWithKey("01234567890123456789", data, len);

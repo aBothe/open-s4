@@ -26,7 +26,7 @@ void CC_THISCALL S4R_CBlockCipher_Byte(CBlockCipher *self, uint8_t *p);
 
 /* 0x4e98c0: the map's data decrypted in place with the map key */
 void CC_CDECL S4R_MapDecrypt(void *data, int len);
-/* 0x59e930: the same with the archive's key */
+/* 0x59e910: the same with the archive's key */
 void CC_CDECL S4R_ArchiveDecrypt(void *data, int len);
 
 #endif

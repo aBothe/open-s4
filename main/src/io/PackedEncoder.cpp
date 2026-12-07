@@ -65,64 +65,13 @@ void PutBits(PackedBits &c, int nbits, uint32_t value)
         Flush2(c);
 }
 
-/* 0x5A0010: the shell sort of the dwords a[1..n] (1-based: the dword is index in the low word, count in the high
- * word, both compared as signed words) */
-void ShellSort(uint32_t *a, int n)
-{
-    int i = 0x28, gap = 0x28;
-    for (;;) {
-        i++;
-        while (n < i) {
-            gap = gap / 3;
-            i = gap;
-            if (gap < 1)
-                return;
-            i++;
-        }
-        uint32_t key = a[i];
-        int idx = i;
-        if (gap < idx) {
-            int16_t keyHi = (int16_t)(key >> 16);
-            int16_t keyLo = (int16_t)key;
-            do {
-                uint32_t v = a[idx - gap];
-                int d = (int)(int16_t)(v >> 16) - (int)keyHi;
-                if (d == 0)
-                    d = (int)(int16_t)v - (int)keyLo;
-                if (d >= 0)
-                    break;
-                a[idx] = a[idx - gap];
-                idx -= gap;
-            } while (gap < idx);
-        }
-        a[idx] = key;
-    }
-}
-
-/* 0x5A00D0: the pairs (index, count) of the 274 symbols into out (548 words), the counts halved in the table, the
- * shell sort of the pairs by count; returns the sum of the counts (before halving) */
-int CountsSort(PackedCodeTable *H, uint16_t *out)
-{
-    int sum = 0;
-    for (int i = 0; i < 0x112; i++) {
-        int16_t cnt = (int16_t)H->counts[i];
-        out[2 * i]     = (uint16_t)i;
-        out[2 * i + 1] = (uint16_t)cnt;
-        sum += cnt;
-        H->counts[i] = (uint16_t)(int16_t)(cnt >> 1);
-    }
-    /* the sort works on the pairs as dwords, one based: element i is pair i-1 */
-    ShellSort((uint32_t *)((uint8_t *)out - 4), 0x112);
-    return sum;
-}
-
 /* 0x5A01F0: the code table of H from the counts: the symbols sorted by count are cut into 16 groups of 2^b
  * symbols (b = the group's bit count, chosen to match the average count), the last two groups by the cheapest cost.
  * Each symbol gets the length b + 4 and the code (group << b) | index. lens[0..15] receives the bit counts (sorted). */
 void CodeAssign(PackedCodeTable *H, int *lens)
 {
     uint16_t pairs[0x448 / 2];      /* 274 pairs (index, count) of words: the original's short[548] */
-    int total = CountsSort(H, pairs);
+    int total = PackedCountsSort(H->counts, pairs);
     int placed = 0;                 /* iVar17: symbols placed so far */
     int *lp = lens - 1;             /* local_46c */
     H->blockLeft = 0x1000;          /* the block counter (0x5A01F0 sets it) */
