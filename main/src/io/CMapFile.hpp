@@ -8,8 +8,9 @@
  * The members that are rebuilt (io/CMapFile.cpp): the constructor (0x403810), the destructor (0x403CE0,
  * the deleting one 0x4039D0 is original and calls it), Open (0x403F90), Close (0x404220), the CRC of a
  * file range (0x404E10), the sub-object's constructor (0x406C50) and its wrappers around the CFile
- * (0x407500, 0x407520, 0x407560, 0x407580). Still original: the tree helpers (the VC6 std::map code at
- * 0x4053D0-0x406940, the node factory 0x406920 and the chunk reader/writer 0x4043E0-0x404AF0), the
+ * (0x407500, 0x407520, 0x407560, 0x407580) and the chunk record writer (0x404AF0, WriteChunk). Still original:
+ * the tree helpers (the VC6 std::map code at 0x4053D0-0x406940, the node factory 0x406920 and the chunk reader
+ * 0x4043E0-0x404AF0), the
  * self-test of a file system (0x406DE0) and GetPosition (0x4075A0, a virtual call).
  */
 #ifndef S4R_CMAPFILE_HPP
@@ -84,7 +85,7 @@ public:
     unsigned Crc(unsigned from, unsigned to);                     /* 0x404E10 */
 
     /* the chunk level of a save file (the game's save parts go through game::savegame::SaveGameWriter) */
-    void WriteChunk(unsigned id, unsigned a, unsigned size, const void *data, unsigned zero); /* 0x404AF0 (original) */
+    void WriteChunk(unsigned id, unsigned a, unsigned size, const void *data, unsigned zero); /* 0x404AF0 */
     void WriteHeader(const char *name);                           /* 0x405020: the section header record (chunk 0xFA) */
     void WriteObjectChunk(unsigned id, unsigned a, void *obj, unsigned zero);                /* 0x404F80 */
 };
@@ -113,9 +114,12 @@ int  CC_THISCALL S4R_MapFileSub_Read(MapFileSub *self, void *buf, unsigned size)
 void CC_THISCALL S4R_MapFileSub_Write(MapFileSub *self, const void *buf, unsigned size); /* 0x407560 */
 void CC_THISCALL S4R_MapFileSub_Seek(MapFileSub *self, long offset, int origin); /* 0x407580 */
 
-/* the chunk record writer of the original, still original (thiscall, 5 stack arguments: id, flag, size, data,
- * flag). Its compression is the packed format (README "Packed format"). */
-#define ORIG_CMapFile_WriteChunk ((void (CC_THISCALL *)(CMapFile *, unsigned, unsigned, unsigned, const void *, unsigned))0x00404AF0)
+/* the chunk record and its helpers (io/CMapFile_Chunks.cpp and io/ChunkRecord.cpp) */
+void CC_THISCALL S4R_CMapFile_WriteChunk(CMapFile *self, unsigned id, unsigned a, unsigned size, const void *data, unsigned zero); /* 0x404af0 */
+unsigned CC_CDECL S4R_PackedBound(unsigned n);                                    /* 0x5891e0 */
+unsigned CC_CDECL S4R_PackedCompress(uint8_t *out, const uint8_t *in, unsigned n); /* 0x404be0 */
+void CC_STDCALL S4R_RecordEncrypt(void *data, unsigned len);                      /* 0x404c90 */
+unsigned CC_STDCALL S4R_RecordChecksum(const uint8_t *p, unsigned n);             /* 0x404da0 */
 
 /* the save writers (io/CMapFile_Chunks.cpp): the section header record and an object's chunk */
 void CC_THISCALL S4R_CMapFile_WriteSection(CMapFile *self, const char *name);     /* 0x405020 */

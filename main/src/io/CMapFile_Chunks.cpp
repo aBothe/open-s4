@@ -10,10 +10,51 @@
 
 using namespace io;
 
-/* the chunk record (0x404AF0, still original) */
+/* 0x404AF0: the chunk record. Without a data pointer the record is empty (size 0, the original's empty string).
+ * The data is written as it is when the file's flag (+6) and `zero` are both clear; otherwise it is packed
+ * (S4R_PackedCompress), and the record keeps the original size. The record is 0x18 bytes: the id and the flag
+ * word (two words), the packed size, the original size (-1 when not packed), the checksum of the packed bytes,
+ * and a zero dword. It is encrypted with the archive's key, then the file gets the record and the packed bytes.
+ * Bug of the original (BUGS.md 79): the record's last dword (+0x14) is not written by the original, so it holds
+ * whatever is on the stack; here it is zero. */
 void CMapFile::WriteChunk(unsigned id, unsigned a, unsigned size, const void *data, unsigned zero)
 {
-    ORIG_CMapFile_WriteChunk(this, id, a, size, data, zero);
+    if (!data) {
+        size = 0;
+        data = (const void *)0x006829C4; /* the original's empty string */
+    }
+    uint8_t *buf;
+    unsigned packedLen;
+    unsigned origLen;
+    if (inited == 0 && (uint8_t)zero == 0) {
+        buf = (uint8_t *)game_new(size);
+        for (unsigned i = 0; i < size; i++)
+            buf[i] = ((const uint8_t *)data)[i];
+        packedLen = size;
+        origLen = 0xFFFFFFFF;
+    } else {
+        buf = (uint8_t *)game_new(S4R_PackedBound(size) + 0x20);
+        packedLen = S4R_PackedCompress(buf, (const uint8_t *)data, size);
+        origLen = size;
+    }
+    uint8_t rec[0x18];
+    rec[0] = (uint8_t)id;        rec[1] = (uint8_t)(id >> 8);
+    rec[2] = (uint8_t)a;         rec[3] = (uint8_t)(a >> 8);
+    for (int i = 0; i < 4; i++) {
+        rec[4 + i]  = (uint8_t)(packedLen >> (8 * i));
+        rec[8 + i]  = (uint8_t)(origLen >> (8 * i));
+        rec[12 + i] = 0;
+        rec[16 + i] = 0;
+        rec[20 + i] = 0;
+    }
+    uint32_t checksum = S4R_RecordChecksum(buf, packedLen);
+    for (int i = 0; i < 4; i++)
+        rec[12 + i] = (uint8_t)(checksum >> (8 * i));
+    S4R_RecordEncrypt(rec, sizeof(rec));
+    sub.Seek(0, 2);
+    sub.Write(rec, sizeof(rec));
+    sub.Write(buf, packedLen);
+    game_delete(buf);
 }
 
 /* 0x405020: the section header, a record of 0x20 bytes written as chunk 0xFA: "!!!!", four spaces, then the
@@ -50,6 +91,11 @@ void CMapFile::WriteObjectChunk(unsigned id, unsigned a, void *obj, unsigned zer
 }
 
 /* hook entry points (the original addresses are in the members' comments) */
+void CC_THISCALL S4R_CMapFile_WriteChunk(CMapFile *self, unsigned id, unsigned a, unsigned size, const void *data, unsigned zero)
+{
+    self->WriteChunk(id, a, size, data, zero);
+}
+
 void CC_THISCALL S4R_CMapFile_WriteSection(CMapFile *self, const char *name)
 {
     self->WriteHeader(name);

@@ -15,6 +15,7 @@
  * __CxxFrameHandler does, and resumes in the catch code with __builtin_longjmp.
  */
 #include "s4.h"
+#include "io/PackedEncoder.hpp"
 
 enum CatchClause {
     CATCH_BAD_ALLOC,
@@ -212,6 +213,15 @@ static int WinMainTryBody(HINSTANCE hInstance)
     }
     *(HWND *)((char *)g_pEventEngine + 0x0C) = g_hMainWnd;
     S4R_Log("initialization complete, entering main loop");
+#ifdef S4R_TESTS
+    /* test switch (not part of the original, only in "build.cmd test"): S4REBUILD_ENCTEST=1 runs the packed encoder
+     * comparison */
+    {
+        char flag[8];
+        if (GetEnvironmentVariableA("S4REBUILD_ENCTEST", flag, sizeof flag) && flag[0] == '1')
+            S4R_PackedEncoderSelfTest();
+    }
+#endif
 
     MSG msg; /* never filled: the loop pumps messages inside the event engine */
     memset(&msg, 0, sizeof msg);
