@@ -492,6 +492,18 @@ int CLibraryArchive::OpenFile(const char *name, uint32_t size)
     return (int)key;
 }
 
+/* 0x59e600: the size of the file (the unpacked size when it is packed) */
+int CLibraryArchive::SizeKey(uint32_t key)
+{
+    SArchiveOpen *node = FindOpen(key);
+    if (!node)
+        return -1;
+    SArchiveFile *e = node->entry;
+    if (e->flags & 1)
+        return (int)e->unpacked;
+    return (int)e->stored;
+}
+
 /* hook entry points */int CC_THISCALL S4R_CLibraryArchive_Mount(CLibraryArchive *self, const char *name, uint32_t unused) { return self->Mount(name, unused); }
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_AddDir(CLibraryArchive *self, const char *name) { return self->AddDir(name); }
 void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags)
@@ -501,6 +513,7 @@ void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveD
 void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self) { self->Finish(); }
 int CC_THISCALL S4R_CLibraryArchive_OpenLibrary(CLibraryArchive *self, int32_t index) { return self->OpenLibrary(index); }
 int CC_THISCALL S4R_CLibraryArchive_ReadKey(CLibraryArchive *self, uint32_t key, void *dst, uint32_t size) { return self->ReadKey(key, dst, size); }
+int CC_THISCALL S4R_CLibraryArchive_SizeKey(CLibraryArchive *self, uint32_t key) { return self->SizeKey(key); }
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_FindDir(CLibraryArchive *self, const char *name) { return self->FindDir(name); }
 SArchiveOpen *CC_THISCALL S4R_CLibraryArchive_FindOpen(CLibraryArchive *self, uint32_t key) { return self->FindOpen(key); }
 int CC_THISCALL S4R_CLibraryArchive_OpenFile(CLibraryArchive *self, const char *name, uint32_t size) { return self->OpenFile(name, size); }
