@@ -128,6 +128,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/states/CStateCredits.hpp"
 #include "game/states/CStateVictoryScreen.hpp"
 #include "game/states/CStateMessageBox.hpp"
+#include "game/states/CStateTutorial.hpp"
 #include "game/states/CStateCampaign3X3.hpp"
 #include "game/states/CStateBriefing.hpp"
 #include "game/states/CStateEndStatistic.hpp"

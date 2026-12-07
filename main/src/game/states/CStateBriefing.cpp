@@ -112,18 +112,6 @@ void CStateBriefing::ShowPreview(bool show)
     g_pGuiEngine->UnlockOwnerImage(DLG_BRIEFING, 0x81B);
 }
 
-/* new NetGame object (the local game is a network session with one machine) */
-static void *NewNetGame()
-{
-    if (g_pNetGame) {
-        CppDeleteObject(g_pNetGame, 0);
-        g_pNetGame = NULL;
-    }
-    void *net  = game_new(0x18);
-    g_pNetGame = net ? FUN_0057c6b0_NetGame_ctor(net, 0) : NULL;
-    return g_pNetGame;
-}
-
 /* "OK": load the campaign map into new game settings and start the game */
 static void StartCampaignMission(int campaign, int mission)
 {

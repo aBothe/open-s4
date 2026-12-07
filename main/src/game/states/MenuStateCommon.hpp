@@ -90,6 +90,18 @@ static inline void DeleteGameSettings()
     }
 }
 
+/* new NetGame object (the local game is a network session with one machine) */
+static inline void *NewNetGame()
+{
+    if (g_pNetGame) {
+        CppDeleteObject(g_pNetGame, 0);
+        g_pNetGame = NULL;
+    }
+    void *net  = game_new(0x18);
+    g_pNetGame = net ? FUN_0057c6b0_NetGame_ctor(net, 0) : NULL;
+    return g_pNetGame;
+}
+
 /* Run of the menu states: render the GUI at most every 30 ms (function-static timer) */
 static inline void RenderMenu(uint8_t &init, DWORD &last)
 {

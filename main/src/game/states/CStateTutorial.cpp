@@ -1,0 +1,124 @@
+/*
+ * CStateTutorial.cpp - CStateTutorial, the tutorial menu (dialog 0xB); a chosen tutorial loads its map and
+ * starts the game like a campaign mission
+ */
+#include "s4.h"
+#include "game/states/MenuStateCommon.hpp"
+
+#define crt_sprintf ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780))
+#define DLG_TUTORIAL           0x0B
+#define TutorialDialogProc     ((GuiDialogProc)0x005433B0) /* original */
+#define CMD_TUTORIAL_START     0x68 /* wParam = the tutorial, 0-based */
+#define CMD_TUTORIAL_BACK      0x69
+#define CMD_TUTORIAL_CLOSE_ERR 0x72
+#define g_tutorialMapFormat    ((MsvcString *)0x007B8930) /* printf format of the tutorial maps' names */
+#define g_tutorial7B8940       GAME_VAR(int, 0x007B8940)
+#define g_tutorial7B8944       GAME_VAR(int, 0x007B8944)
+#define g_cfg7B8C60            GAME_VAR(int, 0x007B8C60)
+#define g_tutorialRenderInit   GAME_VAR(uint8_t, 0x007B894A)
+#define g_tutorialLastRender   GAME_VAR(DWORD, 0x007B894C)
+
+/* 0x4DD060 */
+CGameState *CC_CDECL CStateTutorial::Create(int param) { return new CStateTutorial(param); }
+
+/* 0x4DD0C0 */
+CStateTutorial::CStateTutorial(int)
+{
+    SetGuiModeIfNeeded();
+    g_tutorial7B8940 = 9;
+    g_tutorial7B8944 = g_cfg7B8C60;
+    Open();
+}
+
+/* 0x4DD160 */
+CStateTutorial::~CStateTutorial() { g_pGuiEngine->CloseDialog(DLG_TUTORIAL); }
+
+/* 0x4DD750 */
+void CStateTutorial::Open() { g_pGuiEngine->OpenDialog(DLG_TUTORIAL, TutorialDialogProc); }
+
+/* 0x4DD6E0 */
+bool CStateTutorial::Run()
+{
+    RenderMenu(g_tutorialRenderInit, g_tutorialLastRender);
+    return true;
+}
+
+/* the error dialog with the text 0x966 instead of the tutorial list */
+static void ShowTutorialError()
+{
+    const char *text = g_pTextManager->GetText(0x966);
+    MSVCP60_Assign(g_networkErrorText, text, (unsigned)strlen(text));
+    g_pGuiEngine->CloseDialog(DLG_TUTORIAL);
+    g_pGuiEngine->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
+}
+
+/* command 0x68: load "tutorial map index + 1" into new game settings and start the game */
+bool CStateTutorial::StartTutorial(int index)
+{
+    char path[0xF0];
+    crt_sprintf(path, g_tutorialMapFormat->CStr(), index + 1);
+    void *mem      = game_new(0x4C4);
+    g_gameSettings = mem ? (char *)new (mem) CGameSettings : NULL;
+
+    MsvcString name;
+    name.InitEmpty();
+    name.Assign(path);
+    /* the game settings are not deleted again when this fails (a leak of the original) */
+    if (!g_pGameSettings->LoadMap(name, 1, 0, 0, 1, 0, -1, -1, 0, 0)) {
+        ShowTutorialError();
+        BBSupportTracePrintF(3, "Tutorial Map '%s' not found!", path);
+        return true;
+    }
+    char *gs = g_gameSettings;
+    if (gs[0x360] == 1 || gs[0x361] == 1) {
+        ShowTutorialError();
+        BBSupportTracePrintF(3, "Tutorial Map '%s' is not a Release Map!", path);
+        g_pGfxEngine->SetCursorShape(true, 0);
+        return true;
+    }
+    g_pGfxEngine->SetCursorShape(true, 4);
+    g_pGuiEngine->EnableEventInput(false);
+    if (!FUN_004d0670()) {
+        CGameStateHandler::PushStateInlined(STATE_MESSAGE, 0x95E);
+        g_stateListChanged = 1;
+        return true;
+    }
+    char *net = (char *)NewNetGame();
+    gs        = g_gameSettings;
+    *(int *)(gs + 0x58) = *(int *)(gs + 0x300);
+    for (unsigned i = 0; i < *(unsigned *)(gs + 0x58); i++)
+        g_gameSettings[0x1A0 + i] = 0;
+    net = (char *)g_pNetGame;
+    *(unsigned *)(g_gameSettings + 0xA4) = net[0xC] ? FUN_0057b320_GetLocalAddress(*(void **)(net + 8)) : 0x0100007F;
+    *(int *)(g_gameSettings + 0x290) = 4;
+    FUN_0057c730_NetGame_Start(g_pNetGame, 1, 1, *(int *)(g_gameSettings + 0x58), NULL);
+    CGameStateHandler::PushStateInlined(STATE_GAME, 0);
+    g_stateListChanged = 1;
+    return true;
+}
+
+/* 0x4DD1B0 */
+bool CStateTutorial::HandleEvent(const CEvn_Event *ev)
+{
+    switch (ev->type) {
+    case 0x0D:
+        if (ev->wParam == 0x1B) {
+            CEvn_Event back(CMD_TUTORIAL_BACK, 0, 0);
+            g_pEventEngine->SendAMessage(back);
+        }
+        return true;
+    case CMD_TUTORIAL_START:
+        return StartTutorial((int)ev->wParam);
+    case CMD_TUTORIAL_BACK:
+        CGameStateHandler::PushStateInlined(STATE_MAIN_MENU, 0);
+        g_stateListChanged = 1;
+        return true;
+    case CMD_TUTORIAL_CLOSE_ERR:
+        g_pGuiEngine->CloseDialog(DLG_ERROR);
+        Open();
+        return true;
+    }
+    return false;
+}
+
+S4R_STATE_THUNKS(CStateTutorial)
