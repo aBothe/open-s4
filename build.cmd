@@ -31,7 +31,7 @@ set LDFLAGS=-target x86-windows-gnu
 set OBJS=
 rem sources by their path under main\src; the object of each is named after its file, so file names stay unique
 for %%F in (dllmain winmain startup game\gamestate addons\addons game\states\mainmenu game\states\menustate ^
-            game\states\singleplayer game\states\loadgame game\states\ingame game\states\gameinput game\gamerun game\ecosector game\textmsg game\logic resources\sound ^
+            game\states\singleplayer game\states\loadgame game\states\ingame game\states\gameinput game\gamerun game\ecosector game\textmsg game\endstatistic game\logic resources\sound ^
             engine\render resources\gfxmanager game\gamesettings io\file io\mapfile game\savegame config\config runtime) do (
     %ZIG% clang %CXXFLAGS% -c main\src\%%F.cpp -o build\main\obj\%%~nF.o || exit /b 1
     call set OBJS=%%OBJS%% build\main\obj\%%~nF.o

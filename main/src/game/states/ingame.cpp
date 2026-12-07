@@ -38,7 +38,7 @@
 
 #define g_localPlayer           GAME_VAR(int, 0x007D2080)
 #define g_playerTeam(n)         GAME_VAR(int, 0x008076DC + 4 * (n))
-#define g_statHistory           ((void *)0x00789C40)
+#define g_statHistory           ((CEndStatistic *)0x00789C40)
 #define g_statistic             ((const char *)0x00795938) /* the statistics of the running game, 0x9A70 bytes */
 
 #define STATE_ECO_STATISTIC     ((GameStateFactory)0x004C3780) /* CStateEcoStatistic */
@@ -47,13 +47,6 @@
 
 #define GoalsDialogProc         ((GuiDialogProc)0x00554720) /* dialog 0x23 (assumed: mission goals), original */
 
-/* a copy of the statistics object, passed by value (0x9A70 bytes) */
-struct CStatisticCopy {
-    const void *vtable; /* 0x5D7D1C */
-    char        data[0x9A6C];
-};
-#define FUN_004a4290_StatHistory_Mark ((void (CC_THISCALL *)(void *))0x004A4290)
-#define FUN_004a42a0_StatHistory_Add  ((void (CC_THISCALL *)(void *, CStatisticCopy))0x004A42A0) /* ret 0x9A70 */
 #define FUN_005839f0_IsType4          ((bool (CC_THISCALL *)(void *))0x005839F0) /* [this+0x3c] == 4 */
 #define FUN_0057c980_Session_Send     ((void (CC_THISCALL *)(void *, CEvn_Event *))0x0057C980)
 #define FUN_00579de0                  ((void (CC_THISCALL *)(void *))0x00579DE0)
@@ -193,12 +186,12 @@ static const uint8_t kReturnMenu[24] = {
 void CStateGame::OnGameEnd()
 {
     /* keep the statistics of this game */
-    FUN_004a4290_StatHistory_Mark(g_statHistory);
+    g_statHistory->MarkGameEnd();
     {
-        CStatisticCopy copy;
+        CStatistic copy;
         copy.vtable = (const void *)0x005D7D1C;
-        memcpy(copy.data, g_statistic + 4, sizeof copy.data);
-        FUN_004a42a0_StatHistory_Add(g_statHistory, copy);
+        memcpy(copy.data, g_statistic + 4, sizeof copy.data + sizeof copy.tail);
+        g_statHistory->Store(copy);
     }
     if (!FUN_005839f0_IsType4(g_pGameType))
         CGameStateHandler::PushState(*(int *)(g_pGameType + 0x50) == 3 ? STATE_ECO_STATISTIC : STATE_END_STATISTIC, 0);
