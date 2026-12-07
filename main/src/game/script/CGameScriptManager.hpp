@@ -45,7 +45,21 @@ public:
     void FireEvent(int ev, int a, int b, int c);             /* 0x47e050 (ret 0x10) */
     void FireEvent(int ev, int a, int b, int c, int d);      /* 0x47e160 (ret 0x14) */
     void SetGlobalNumber(const char *name, int value);       /* 0x47dcd0 (ret 8): set a script global to a number */
+    /* the commands the scripts call (Lua C functions, registered by the constructor; cdecl, they read the Lua stack
+       and the manager is the object at 0x7792A4). request_event(f, e) / request_events(f, e1, ...) add the script
+       function f to the handlers of the events, unrequest_event(s) remove it again. */
+    static void CC_CDECL RequestEvent();              /* 0x47e2c0 */
+    static void CC_CDECL RequestEvents();             /* 0x47e350 */
+    static void CC_CDECL UnrequestEvent();            /* 0x47e410 */
+    static void CC_CDECL UnrequestEvents();           /* 0x47e4a0 */
     void Update(unsigned tick);                              /* 0x47dd10 (ret 4): the script part of a game tick */
+private:
+    static void ChangeEvent(CGameScriptManager *m, int ev, int fnIndex, bool add);
+    static int  ScriptFunctionIndex(CGameScriptManager *m);
+    static int  EventArgument(SLuaHolder *holder, int arg);
+    static void SingleEvent(bool add);
+    static void ManyEvents(bool add);
+public:
 
     const void      *vtable;                                 /* +0x00 */
     int              pad4;
