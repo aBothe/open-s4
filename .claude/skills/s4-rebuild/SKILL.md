@@ -9,6 +9,16 @@ Project: this repository, `Exe\decomp\rebuild\` in the game folder (the game is 
 paths below starting with `Exe\`, `Config\` or `Log\` are relative to the game folder, the others to the repository).
 Read `README.md` first: layout, use and the list of bugs found so far.
 
+## Shell: always PowerShell for build and test
+- Run every build, test and tool command through the PowerShell tool, never Bash: `build.cmd`, `tools\test\*.ps1`,
+  `tools\checkrets.py`, the Python tools, the screenshot and log checks. Use Bash only for `git`.
+- Write the commands in PowerShell syntax from the start: `cmd /c .\build.cmd`, `Get-Process`, `Get-Content`,
+  `Select-String`, `Copy-Item`, `Set-Content -Encoding ascii` for the config. No `&&`, no `$(...)`, no `/tmp` paths.
+- Build: `$env:PYTHON = '<scratchpad>\venv\Scripts\python.exe'; cmd /c .\build.cmd` in the repository folder.
+  The venv (pefile, capstone, ziglang) lives in the session scratchpad; create it with
+  `python -m venv` and `pip install pefile capstone ziglang` if it is missing.
+- Python tools: `& $env:PYTHON -I tools\dis.py ...` (the `-I` flag stays).
+
 ## How it works
 - `S4Rebuild.exe` starts `S4_Main.exe` suspended and injects `S4Rebuild.dll` (CreateRemoteThread + LoadLibraryA).
   The DLL loads before the CRT static initializers run, so those can be hooked too.

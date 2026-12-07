@@ -2,7 +2,7 @@
 # Reads the hook table (kHooks) out of the built DLL and compares the stack cleanup ("ret N") of
 # every rebuilt function with the original it replaces. A mismatch means a wrong calling convention
 # or argument list, which corrupts the caller's stack. Exit code 1 if any hook does not match.
-import sys, struct, pefile
+import re, sys, struct, pefile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 
 exe = pefile.PE(sys.argv[1], fast_load=True)
@@ -19,18 +19,52 @@ def original_rets(v):
     first = list(md.disasm(eimg[v - ebase:v - ebase + 16], v, 2))
     if len(first) == 2 and first[0].mnemonic == 'call' and first[1].mnemonic == 'jmp' and first[1].op_str.startswith('0x'):
         return original_rets(int(first[1].op_str, 16))
-    rets, far, prev = set(), v, None
-    for i in md.disasm(eimg[v - ebase:v - ebase + 0x3000], v):
-        funclet = prev is not None and prev.mnemonic == 'mov' and prev.op_str.startswith('eax, 0x')
-        prev = i
-        if i.mnemonic == 'ret' and not funclet:
-            rets.add(int(i.op_str, 16) if i.op_str else 0)
-        if i.mnemonic.startswith('j') and i.op_str.startswith('0x'):
-            far = max(far, int(i.op_str, 16))
-        if i.mnemonic in ('ret', 'jmp') and i.address >= far:
-            if i.mnemonic == 'jmp' and not i.op_str.startswith('0x') and '*' not in i.op_str:
-                rets.add('jmp')  # ends in a tail call through a pointer (a vfunc): the callee decides
-            break
+    # worklist over the code of the exe (as rebuilt_rets does for the DLL): follows conditional branches, direct
+    # jumps (also backwards, into a shared epilogue) and the entries of jump tables ("jmp [table + eax*4]")
+    text = next(s for s in exe.sections if s.Name.startswith(b'.text'))
+    lo, hi = ebase + text.VirtualAddress, ebase + text.VirtualAddress + text.Misc_VirtualSize
+    rets, seen, todo = set(), set(), [v]
+    while todo:
+        a = todo.pop()
+        prev = None
+        while lo <= a < hi and a not in seen:
+            seen.add(a)
+            ins = next(md.disasm(eimg[a - ebase:a - ebase + 16], a), None)
+            if ins is None:
+                break
+            a = ins.address + ins.size
+            m = ins.mnemonic
+            # a catch funclet ends in "mov eax, <continuation address>; ret": that ret is not the function's own
+            funclet = prev is not None and prev.mnemonic == 'mov' and prev.op_str.startswith('eax, 0x') \
+                and lo <= int(prev.op_str[4:], 16) < hi
+            prev = ins
+            if m == 'ret':
+                if not funclet:
+                    rets.add(int(ins.op_str, 16) if ins.op_str else 0)
+                break
+            if m.startswith('j'):
+                if ins.op_str.startswith('0x'):
+                    todo.append(int(ins.op_str, 16))
+                elif m == 'jmp' and '*' in ins.op_str:
+                    m2 = re.search(r'0x[0-9a-f]+', ins.op_str)
+                    targets = []
+                    if m2:
+                        tab = int(m2.group(0), 16)
+                        for k in range(256):
+                            p = struct.unpack_from('<I', eimg, tab - ebase + 4 * k)[0]
+                            if not lo <= p < hi:
+                                break
+                            targets.append(p)
+                    if targets:
+                        todo.extend(targets)
+                    else:
+                        rets.add('jmp')  # a jump through a pointer we cannot read: the callee decides
+                    break
+                elif m == 'jmp':
+                    rets.add('jmp')  # tail call through a register or pointer: the callee decides
+                    break
+                if m == 'jmp':
+                    break
     return rets
 
 
