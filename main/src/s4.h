@@ -147,6 +147,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "io/FileLookup.hpp"
 #include "game/InstallationCheck.hpp"
 #include "game/MapCells.hpp"
+#include "game/SectorTables.hpp"
 #include "game/script/ScriptLoader.hpp"
 #include "io/Cipher.hpp"
 #include "io/archive/CLibraryArchive.hpp"
