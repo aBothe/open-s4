@@ -8,10 +8,15 @@
 static_assert(sizeof(io::archive::SArchiveRecord) == 0x18, "record size");
 static_assert(sizeof(io::archive::SArchiveDir) == 0x10, "directory size");
 static_assert(sizeof(io::archive::SArchiveFile) == 0x20, "file size");
+static_assert(sizeof(io::archive::SArchiveLib) == 0x18, "library size");
+static_assert(__builtin_offsetof(io::archive::SArchiveRecord, dirIndex) == 0x0C, "record layout");
+static_assert(__builtin_offsetof(io::archive::SArchiveRecord, flags) == 0x10, "record layout");
 static_assert(__builtin_offsetof(io::archive::SArchiveDir, files) == 0x0C, "directory layout");
 static_assert(__builtin_offsetof(io::archive::SArchiveFile, index) == 0x14, "file layout");
+static_assert(__builtin_offsetof(io::archive::CLibraryArchive, libCount) == 0x14, "archive layout");
 static_assert(__builtin_offsetof(io::archive::CLibraryArchive, dirCap) == 0x1C, "archive layout");
 static_assert(__builtin_offsetof(io::archive::CLibraryArchive, dirCount) == 0x20, "archive layout");
+static_assert(__builtin_offsetof(io::archive::CLibraryArchive, libs) == 0x1BC, "archive layout");
 static_assert(__builtin_offsetof(io::archive::CLibraryArchive, dirs) == 0x1C0, "archive layout");
 static_assert(__builtin_offsetof(io::archive::CLibraryArchive, dirFlags) == 0x1C4, "archive layout");
 
@@ -23,10 +28,12 @@ namespace archive {
 #define FUN_0059DAE0_ArchiveFindFile ((SArchiveFile *(CC_STDCALL *)(const char *, SArchiveDir *))0x0059DAE0)
 
 /* the game's import table entries the original calls (the same functions) */
-#define LIB_qsort      ((void (CC_CDECL *)(void *, size_t, size_t, int (CC_CDECL *)(const void *, const void *)))IAT_PTR(0x005C16B0))
-#define LIB_memmove    ((void *(CC_CDECL *)(void *, const void *, size_t))IAT_PTR(0x005C1718))
+#define LIB_qsort       ((void (CC_CDECL *)(void *, size_t, size_t, int (CC_CDECL *)(const void *, const void *)))IAT_PTR(0x005C16B0))
+#define LIB_memmove     ((void *(CC_CDECL *)(void *, const void *, size_t))IAT_PTR(0x005C1718))
 #define LIB_CreateFileA ((void *(CC_STDCALL *)(const char *, uint32_t, uint32_t, void *, uint32_t, uint32_t, void *))IAT_PTR(0x005C1314))
 #define LIB_CloseHandle ((int (CC_STDCALL *)(void *))IAT_PTR(0x005C1310))
+#define LIB_ReadFile    ((int (CC_STDCALL *)(void *, void *, uint32_t, uint32_t *, void *))IAT_PTR(0x005C12E8))
+#define LIB_SetFilePtr  ((uint32_t (CC_STDCALL *)(void *, int32_t, int32_t *, uint32_t))IAT_PTR(0x005C12E4))
 
 static void *AllocZeroed(size_t n)
 {
@@ -64,6 +71,110 @@ static int CC_CDECL CompareFiles(const void *a, const void *b)
     return crt_stricmp(((const SArchiveFile *)a)->name, ((const SArchiveFile *)b)->name);
 }
 
+/* the header of the file table (0x18 bytes, at the offset the last dword of the library gives) */
+struct STableHeader {
+    uint32_t reserved0;    /* +0x00 */
+    uint32_t block;        /* +0x04: must be 0x1000 */
+    uint32_t dirBytes;     /* +0x08: size of the directory names */
+    uint32_t dirCount;     /* +0x0C */
+    uint32_t fileBytes;    /* +0x10: size of the file names */
+    uint32_t fileCount;    /* +0x14: number of records */
+};
+
+/* 0x59cf60: the library is added to the list, and its table is read: the directories, then the files of the records */
+int CLibraryArchive::Mount(const char *name, uint32_t)
+{
+    void *h = LIB_CreateFileA(name, 0x80000000u, 1, 0, 3, 0x80, 0);
+    if (h == (void *)-1)
+        return 6;
+    if (libCount == libCap) {
+        uint32_t newCap = libCap + 8;
+        SArchiveLib *arr = (SArchiveLib *)AllocZeroed(newCap * sizeof(SArchiveLib));
+        if (libs && arr)
+            LIB_memmove(arr, libs, libCap * sizeof(SArchiveLib));
+        if (libs)
+            ::operator delete(libs);
+        libs = arr;
+        libCap = newCap;
+    }
+    uint32_t libIndex = libCount;
+    libCount++;
+    libs[libIndex].name = DupName(name);
+
+    int ret = 6;
+    bool closed = false;
+    uint8_t *blobA = 0, *blobB = 0;
+    SArchiveRecord *recs = 0;
+    char **dirNames = 0, **fileNames = 0;
+    STableHeader hdr = { 0, 0, 0, 0, 0, 0 };
+    uint32_t tableOff = 0, got = 0;
+
+    /* the offset of the table is the last dword of the library */
+    if (LIB_SetFilePtr(h, -4, 0, 2) == 0xFFFFFFFFu) goto fail;
+    if (!LIB_ReadFile(h, &tableOff, 4, &got, 0)) goto fail;
+    if (LIB_SetFilePtr(h, (int32_t)tableOff, 0, 0) == 0xFFFFFFFFu) goto fail;
+    if (!LIB_ReadFile(h, &hdr, sizeof hdr, &got, 0)) goto fail;
+    if (hdr.block != 0x1000) { ret = 7; goto fail; }
+
+    blobA = (uint8_t *)AllocZeroed(hdr.dirBytes);
+    if (!LIB_ReadFile(h, blobA, hdr.dirBytes, &got, 0) || got != hdr.dirBytes) goto fail;
+    blobB = (uint8_t *)AllocZeroed(hdr.fileBytes);
+    if (!LIB_ReadFile(h, blobB, hdr.fileBytes, &got, 0) || got != hdr.fileBytes) goto fail;
+    recs = (SArchiveRecord *)AllocZeroed(hdr.fileCount * sizeof(SArchiveRecord));
+    if (!LIB_ReadFile(h, recs, hdr.fileCount * sizeof(SArchiveRecord), &got, 0) || got != hdr.fileCount * sizeof(SArchiveRecord)) goto fail;
+
+    /* the names are NUL-terminated strings in their blobs */
+    dirNames = (char **)AllocZeroed(hdr.dirCount * sizeof(char *));
+    {
+        char *p = (char *)blobA;
+        for (uint32_t i = 0; i < hdr.dirCount; i++) {
+            dirNames[i] = p;
+            while (*p) p++;
+            p++;
+        }
+    }
+    fileNames = (char **)AllocZeroed(hdr.fileCount * sizeof(char *));
+    {
+        char *p = (char *)blobB;
+        for (uint32_t i = 0; i < hdr.fileCount; i++) {
+            fileNames[i] = p;
+            while (*p) p++;
+            p++;
+        }
+    }
+
+    /* the library's index (the count after the new library, minus one) is the library of its files */
+    {
+        uint32_t lib = libCount - 1;
+        /* files without a directory go to the root (the directory of the empty name) */
+        SArchiveDir *root = AddDir(0);
+        for (uint32_t i = 0; i < hdr.fileCount; i++)
+            if (recs[i].dirIndex == 0xFFFF)
+                InsertFile(root, fileNames[i], &recs[i], lib, 0);
+        for (uint32_t d = 0; d < hdr.dirCount; d++) {
+            SArchiveDir *node = AddDir(dirNames[d]);
+            for (uint32_t i = 0; i < hdr.fileCount; i++)
+                if (recs[i].dirIndex == d)
+                    InsertFile(node, fileNames[i], &recs[i], lib, 0);
+        }
+    }
+
+    LIB_CloseHandle(h);
+    closed = true;
+    Finish();
+    ret = 1;
+
+fail:
+    if (!closed)
+        LIB_CloseHandle(h);
+    if (dirNames) ::operator delete(dirNames);
+    if (fileNames) ::operator delete(fileNames);
+    if (recs) ::operator delete(recs);
+    if (blobB) ::operator delete(blobB);
+    if (blobA) ::operator delete(blobA);
+    return ret;
+}
+
 /* 0x59d820 */
 SArchiveDir *CLibraryArchive::AddDir(const char *name)
 {
@@ -86,7 +197,7 @@ SArchiveDir *CLibraryArchive::AddDir(const char *name)
     return d;
 }
 
-/* 0x59d940: a found entry is overwritten unless `index` has bit 0 set (then it is kept) */
+/* 0x59d940: a found entry is overwritten unless `flags` has bit 0 set (then it is kept) */
 void CLibraryArchive::InsertFile(SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags)
 {
     SArchiveFile *f = FUN_0059DAE0_ArchiveFindFile(name, dir);
@@ -118,7 +229,7 @@ void CLibraryArchive::InsertFile(SArchiveDir *dir, const char *name, const SArch
     f->offset = rec->offset;
     f->stored = rec->stored;
     f->unpacked = rec->unpacked;
-    f->index = (uint16_t)id;   /* the fourth argument: the library (the original reads it after a push) */
+    f->index = (uint16_t)id;   /* the library (the fourth argument: the original reads it after a push) */
     f->flags = rec->flags;
     f->extra = rec->extra;
 
@@ -165,6 +276,7 @@ void CLibraryArchive::Finish()
 }
 
 /* hook entry points */
+int CC_THISCALL S4R_CLibraryArchive_Mount(CLibraryArchive *self, const char *name, uint32_t unused) { return self->Mount(name, unused); }
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_AddDir(CLibraryArchive *self, const char *name) { return self->AddDir(name); }
 void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags)
 {
@@ -173,5 +285,4 @@ void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveD
 void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self) { self->Finish(); }
 
 }
-
 }
