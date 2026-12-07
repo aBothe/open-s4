@@ -7,6 +7,7 @@
 
 #include "msvc6.h"
 #include "io/CMapFile.hpp"
+#include "game/CObjectView.hpp"
 
 namespace game {
 namespace savegame {
@@ -33,7 +34,7 @@ public:
     void SaveEcoSectors(void *manager);                           /* 0x4A0140: chunk 0xB4 */
 
 private:
-    void WriteObjectText(void *manager, unsigned chunk, bool (*match)(uint8_t flag), bool restoreMask); /* the text chunks of the shared list */
+    void WriteObjectText(void *manager, unsigned chunk, ObjectKind kind, bool restoreMask); /* the text chunks of the shared list */
     void PrepareEcoSectors(void *manager);                        /* 0x4A1E40: the eco sectors' pre-pass */
     io::CMapFile *file_;
 };

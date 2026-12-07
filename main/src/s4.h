@@ -165,6 +165,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/net/CNetGame.hpp"
 #include "util/CTraceRing.hpp"
 #include "game/CObjectLists.hpp"
+#include "game/CObjectView.hpp"
 #include "game/CGameType.hpp"
 #include "game/CScreenManager.hpp"
 #include "game/CTextScroller.hpp"

@@ -12,12 +12,11 @@
 #include "io/CMapFile.hpp"
 #include "io/stream/COStrStream.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
+#include "game/CObjectView.hpp"
 
 namespace game {
 namespace savegame {
 
-#define OBJECT_LIST   ((void **)0x00738A4C)
-#define OBJECT_LAST   GAME_VAR(int, 0x00778A50)
 
 /* ---------- the helpers shared by the parts ---------- */
 
@@ -44,25 +43,17 @@ static void CopyBytes(void *dst, const void *src, unsigned n)
         d[i] = s[i];
 }
 
-static bool MatchAnimal(uint8_t flag)
+/* the object's Save (its vtable slot 1) into the stream that ctx points to (a COStrStream) */
+static void SaveObjectCallback(void *object, void *ctx)
 {
-    return flag == 0x80;
-}
-
-static bool MatchPile(uint8_t flag)
-{
-    return flag == 0x10;
-}
-
-static bool MatchVehicle(uint8_t flag)
-{
-    return flag == 0x02 || flag == 0x04;
+    io::stream::COStrStream *s = (io::stream::COStrStream *)ctx;
+    ((void (CC_THISCALL *)(void *, void *))VFUNC(object, 1))(object, s->Stream());
 }
 
 /* the text of the objects of the shared list whose flag (+0xA) matches: " 1 <count> " then each matching object's Save
  * into the stream, then a zero character; the text goes out as chunk `chunk` with its length. When restoreMask is set,
  * the stream's exception mask goes back to its value before the writer changed it. */
-void SaveGameWriter::WriteObjectText(void *manager, unsigned chunk, bool (*match)(uint8_t flag), bool restoreMask)
+void SaveGameWriter::WriteObjectText(void *manager, unsigned chunk, ObjectKind kind, bool restoreMask)
 {
     (void)manager;
     io::stream::COStrStream s;
@@ -70,21 +61,11 @@ void SaveGameWriter::WriteObjectText(void *manager, unsigned chunk, bool (*match
     void *r = s.InsertChar(' ');
     r = s.InsertUint(r, 1);
     s.InsertChar(' ');
-    unsigned count = 0;
-    int last = OBJECT_LAST;
-    for (int i = 0; i <= last; i++) {
-        void *p = OBJECT_LIST[i];
-        if (p != 0 && match(*(uint8_t *)((char *)p + 0xA)))
-            count++;
-    }
+    unsigned count = CObjectView::Count(kind);
     r = s.InsertChar(' ');
     r = s.InsertUint(r, count);
     s.InsertChar(' ');
-    for (int i = 0; i <= last; i++) {
-        void *p = OBJECT_LIST[i];
-        if (p != 0 && match(*(uint8_t *)((char *)p + 0xA)))
-            ((void (CC_THISCALL *)(void *, void *))VFUNC(p, 1))(p, s.Stream());
-    }
+    CObjectView::ForEach(kind, SaveObjectCallback, &s);
     s.PutChar('\0');
     s.Freeze(true);
     unsigned length = s.PCount();
@@ -101,22 +82,32 @@ void SaveGameWriter::WriteObjectText(void *manager, unsigned chunk, bool (*match
 /* 0x414EA0: chunk 0xA5 */
 void SaveGameWriter::SaveAnimals(void *manager)
 {
-    WriteObjectText(manager, 0xA5, MatchAnimal, false);
+    WriteObjectText(manager, 0xA5, ObjectKind::Animal, false);
 }
 
 /* 0x41AD60: chunk 0xA3 */
 void SaveGameWriter::SavePiles(void *manager)
 {
-    WriteObjectText(manager, 0xA3, MatchPile, true);
+    WriteObjectText(manager, 0xA3, ObjectKind::Pile, true);
 }
 
 /* 0x46B7A0: chunk 0xA6 */
 void SaveGameWriter::SaveVehicles(void *manager)
 {
-    WriteObjectText(manager, 0xA6, MatchVehicle, true);
+    WriteObjectText(manager, 0xA6, ObjectKind::Vehicle, true);
 }
 
 /* ---------- the deco objects (0x40E120, chunk 0xA4): its own header ---------- */
+
+/* one deco object: its flag at +0x44 as a bool, then its Save */
+static void SaveDecoCallback(void *object, void *ctx)
+{
+    io::stream::COStrStream &s = *(io::stream::COStrStream *)ctx;
+    s.InsertChar(' ');
+    s.InsertBool(s.Stream(), *(uint8_t *)((char *)object + 0x44));
+    s.InsertChar(' ');
+    ((void (CC_THISCALL *)(void *, void *))VFUNC(object, 1))(object, s.Stream());
+}
 
 void SaveGameWriter::SaveDecoObjects(void *manager)
 {
@@ -128,25 +119,11 @@ void SaveGameWriter::SaveDecoObjects(void *manager)
     s.InsertChar(' ');
     s.InsertBool(s.Stream(), *(uint8_t *)((char *)manager + 0x1C));
     s.InsertChar(' ');
-    unsigned count = 0;
-    int last = OBJECT_LAST;
-    for (int i = 0; i <= last; i++) {
-        void *p = OBJECT_LIST[i];
-        if (p != 0 && *(uint8_t *)((char *)p + 0xA) == 0x20)
-            count++;
-    }
+    unsigned count = CObjectView::Count(ObjectKind::DecoObject);
     s.InsertChar(' ');
     r = s.InsertUint(r, count);
     s.InsertChar(' ');
-    for (int i = 0; i <= last; i++) {
-        void *p = OBJECT_LIST[i];
-        if (p != 0 && *(uint8_t *)((char *)p + 0xA) == 0x20) {
-            s.InsertChar(' ');
-            s.InsertBool(s.Stream(), *(uint8_t *)((char *)p + 0x44));
-            s.InsertChar(' ');
-            ((void (CC_THISCALL *)(void *, void *))VFUNC(p, 1))(p, s.Stream());
-        }
-    }
+    CObjectView::ForEach(ObjectKind::DecoObject, SaveDecoCallback, &s);
     s.PutChar('\0');
     s.Freeze(true);
     unsigned length = s.PCount();
@@ -166,21 +143,11 @@ void SaveGameWriter::SaveSettlers(void *manager)
     void *r = s.InsertChar(' ');
     r = s.InsertUint(r, 1);
     s.InsertChar(' ');
-    unsigned count = 0;
-    int last = OBJECT_LAST;
-    for (int i = 1; i <= last; i++) {
-        void *p = OBJECT_LIST[i];
-        if (p != 0 && *(uint8_t *)((char *)p + 0xA) == 0x01)
-            count++;
-    }
+    unsigned count = CObjectView::Count(ObjectKind::Settler, 1);
     r = s.InsertChar(' ');
     r = s.InsertUint(r, count);
     s.InsertChar(' ');
-    for (int i = 1; i <= last; i++) {
-        void *p = OBJECT_LIST[i];
-        if (p != 0 && *(uint8_t *)((char *)p + 0xA) == 0x01)
-            ((void (CC_THISCALL *)(void *, void *))VFUNC(p, 1))(p, s.Stream());
-    }
+    CObjectView::ForEach(ObjectKind::Settler, SaveObjectCallback, &s, 1);
     static const uint32_t tableOffsets[3] = {0x1C, 0x988, 0x12F4};
     for (int t = 0; t < 3; t++) {
         for (int k = 0; k < 9 * 0x43; k++) {
@@ -207,21 +174,11 @@ void SaveGameWriter::SaveFlyingEntities(void *manager)
     void *r = s.InsertChar(' ');
     r = s.InsertUint(r, 1);
     s.InsertChar(' ');
-    unsigned count = 0;
-    int last = OBJECT_LAST;
-    for (int i = 1; i <= last; i++) {
-        void *p = OBJECT_LIST[i];
-        if (p != 0 && *(uint8_t *)((char *)p + 0xA) == 0x40)
-            count++;
-    }
+    unsigned count = CObjectView::Count(ObjectKind::FlyingEntity, 1);
     r = s.InsertChar(' ');
     r = s.InsertUint(r, count);
     s.InsertChar(' ');
-    for (int i = 1; i <= last; i++) {
-        void *p = OBJECT_LIST[i];
-        if (p != 0 && *(uint8_t *)((char *)p + 0xA) == 0x40)
-            ((void (CC_THISCALL *)(void *, void *))VFUNC(p, 1))(p, s.Stream());
-    }
+    CObjectView::ForEach(ObjectKind::FlyingEntity, SaveObjectCallback, &s, 1);
     for (int j = 0; j < 18; j++) {
         s.InsertChar(' ');
         s.InsertInt(s.Stream(), *(int *)((char *)manager + 4 + 4 * j));
@@ -289,21 +246,11 @@ void SaveGameWriter::SaveBuildings(void *manager)
             s.InsertChar(' ');
         }
     }
-    unsigned count = 0;
-    int last = OBJECT_LAST;
-    for (int i = 0; i <= last; i++) {
-        void *p = OBJECT_LIST[i];
-        if (p != 0 && (*(uint8_t *)((char *)p + 0xA) == 8 || *(uint8_t *)((char *)p + 0xA) == 0xA))
-            count++;
-    }
+    unsigned count = CObjectView::Count(ObjectKind::Building);
     s.InsertChar(' ');
     r = s.InsertUint(r, count);
     s.InsertChar(' ');
-    for (int i = 0; i <= last; i++) {
-        void *p = OBJECT_LIST[i];
-        if (p != 0 && (*(uint8_t *)((char *)p + 0xA) == 8 || *(uint8_t *)((char *)p + 0xA) == 0xA))
-            ((void (CC_THISCALL *)(void *, void *))VFUNC(p, 1))(p, s.Stream());
-    }
+    CObjectView::ForEach(ObjectKind::Building, SaveObjectCallback, &s);
     s.PutChar('\0');
     s.Freeze(true);
     unsigned length = s.PCount();
