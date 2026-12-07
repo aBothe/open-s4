@@ -149,6 +149,8 @@ Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSec
 | `src/game/net/CNetGame.cpp` | CNetGame | CNetGame (CNetGame.hpp): the front of the session at g_pNetGame |
 | `src/game/states/CStateBriefing.cpp` | CGameStateHandler, CStateBriefing | CStateBriefing, the mission briefing (dialog 0xA); OK loads the map and starts the game |
 | `src/game/states/CStateCampaign3X3.cpp` | CGameStateHandler, CStateCampaign3X3 | CStateCampaign3X3, "The Three Races Campaign" (dialog 8), and the campaign progress stored in Config\MiscData2 |
+| `src/game/states/CStateCredits.cpp` | CStateCredits | CStateCredits, the credits: four dialogs scrolling over the music of the menus |
+| `src/game/states/CStateVictoryScreen.cpp` | CStateVictoryScreen | CStateVictoryScreen, the screen after a won mission (dialog 0xC) |
 | `src/game/states/CStateEndStatistic.cpp` | CStateEndStatistic | CStateEndStatistic, the statistics after a game (dialog 0xD, details dialog 0x15) |
 | `src/game/states/CStateGame_Input.cpp` | CStateGame, CTextMsgHandler | CStateGame::HandleEvent (0x4C75F0): every event the running game receives |
 | `src/game/states/CStateGame_Options.cpp` | CStateGame | CStateGame: the in-game options (graphics, sound, messages, scrolling) |
@@ -170,6 +172,8 @@ Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSec
 | `src/startup.cpp` | - | helper functions used by WinMain during game start-up. |
 | `src/util/CTraceRing.cpp` | CTraceRing | the sync trace rings (CTraceRing) |
 | `src/util/SUShortVector.cpp` | SUShortVector | SUShortVector (SUShortVector.hpp): the std::vector<unsigned short> of the eco sectors |
+| `src/game/states/CStateCredits.cpp` | `CStateCredits` (0x4C3270-0x4C3690): the credits (four scrolling dialogs, Esc / mouse ends it, back to the main menu). Their dialog procedures (0x534A70-0x534DE0) and the scroll step (0x534CB0) are original. The credits screen and the way back to the main menu are pixel-identical to the original's. |
+| `src/game/states/CStateVictoryScreen.cpp` | `CStateVictoryScreen` (0x4DD7F0-0x4DDCA0): the victory picture after the third mission of a campaign (dialog 0xC; any key or click ends it; its dialog procedure 0x540B80 is original). Reached by winning Romans 1, 2 and 3 with the chat cheats `!incubation2` then `!win`: the victory picture and the screen after it are pixel-identical to the original's. |
 | `src/winmain.cpp` | CGameStateHandler | WinMain of S4_Main.exe (original at 0x582800) |
 
 

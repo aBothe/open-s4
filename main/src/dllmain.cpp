@@ -124,6 +124,23 @@ static const Hook kHooks[] = {
     {0x004E8490, {0x6A, 0xFF, 0x68, 0x28, 0x94}, (void *)S4R_ReadSettings, "ReadSettings"},
     {0x004E90A0, {0x6A, 0xFF, 0x68, 0x55, 0x94}, (void *)S4R_SetPlayerName, "SetPlayerName"},
     {0x004E9220, {0x6A, 0xFF, 0x68, 0x84, 0x94}, (void *)S4R_LoadAINames, "LoadAINames"},
+    /* victory screen (CStateVictoryScreen.cpp) */
+    {0x004DD7F0, {0x6A, 0xFF, 0x68, 0xEB, 0x8C}, (void *)CStateVictoryScreen::Create, "CStateVictoryScreen factory"},
+    {0x004DD850, {0x6A, 0xFF, 0x68, 0x08, 0x8D}, (void *)S4R_CStateVictoryScreen_ctor, "CStateVictoryScreen ctor"},
+    {0x004DD8E0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateVictoryScreen_DeletingDtor, "CStateVictoryScreen deleting dtor"},
+    {0x004DD900, {0x6A, 0xFF, 0x68, 0x28, 0x8D}, (void *)S4R_CStateVictoryScreen_dtor, "CStateVictoryScreen dtor"},
+    {0x004DD960, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CStateVictoryScreen_HandleEvent, "CStateVictoryScreen::HandleEvent"},
+    {0x004DD990, {0xA0, 0x56, 0x89, 0x7B, 0x00}, (void *)S4R_CStateVictoryScreen_Run, "CStateVictoryScreen::Run"},
+    {0x004DDA00, {0x6A, 0xFF, 0x68, 0x84, 0x8D}, (void *)S4R_CStateVictoryScreen_Open, "CStateVictoryScreen::Open"},
+    {0x004DDCA0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateVictoryScreen_CreateGui, "CStateVictoryScreen::CreateGui"},
+    /* credits (CStateCredits.cpp) */
+    {0x004C3270, {0x6A, 0xFF, 0x68, 0x9B, 0x73}, (void *)CStateCredits::Create, "CStateCredits factory"},
+    {0x004C32D0, {0x6A, 0xFF, 0x68, 0xB8, 0x73}, (void *)S4R_CStateCredits_ctor, "CStateCredits ctor"},
+    {0x004C3350, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateCredits_DeletingDtor, "CStateCredits deleting dtor"},
+    {0x004C3370, {0x6A, 0xFF, 0x68, 0xD8, 0x73}, (void *)S4R_CStateCredits_dtor, "CStateCredits dtor"},
+    {0x004C3410, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateCredits_HandleEvent, "CStateCredits::HandleEvent"},
+    {0x004C3620, {0xA0, 0x70, 0x45, 0x7B, 0x00}, (void *)S4R_CStateCredits_Run, "CStateCredits::Run"},
+    {0x004C3690, {0x8B, 0x0D, 0x20, 0x2A, 0xA3}, (void *)S4R_CStateCredits_Open, "CStateCredits::Open"},
     /* single player (CStateLocalType.cpp) */
     {0x004D4560, {0x6A, 0xFF, 0x68, 0xFB, 0x82}, (void *)CStateLocalType::Create, "CStateLocalType factory"},
     {0x004D45C0, {0x6A, 0xFF, 0x68, 0x18, 0x83}, (void *)S4R_CStateLocalType_ctor, "CStateLocalType ctor"},

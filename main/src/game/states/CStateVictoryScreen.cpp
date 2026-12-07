@@ -1,0 +1,57 @@
+/*
+ * CStateVictoryScreen.cpp - CStateVictoryScreen, the screen after a won mission (dialog 0xC)
+ */
+#include "s4.h"
+#include "game/states/MenuStateCommon.hpp"
+
+#define DLG_VICTORY            0x0C
+#define VictoryDialogProc      ((GuiDialogProc)0x00540B80) /* original */
+#define g_victoryParam         GAME_VAR(int, 0x007B8950)   /* the parameter the state was created with */
+#define g_victoryRenderInit    GAME_VAR(uint8_t, 0x007B8956)
+#define g_victoryLastRender    GAME_VAR(DWORD, 0x007B8958)
+
+/* 0x4DD7F0 */
+CGameState *CC_CDECL CStateVictoryScreen::Create(int param) { return new CStateVictoryScreen(param); }
+
+/* 0x4DD850 */
+CStateVictoryScreen::CStateVictoryScreen(int param)
+{
+    g_victoryParam = param;
+    SetGuiModeIfNeeded();
+    Open();
+    g_pGfxEngine->SetCursorShape(true, 0);
+    g_pGuiEngine->EnableEventInput(false);
+}
+
+/* 0x4DD900 */
+CStateVictoryScreen::~CStateVictoryScreen()
+{
+    g_pGuiEngine->EnableEventInput(true);
+    g_pGuiEngine->CloseDialog(DLG_VICTORY);
+}
+
+/* 0x4DDA00 */
+void CStateVictoryScreen::Open() { S4R_OpenStartScreensWith(DLG_VICTORY, VictoryDialogProc); }
+
+/* 0x4DDCA0, a copy of 0x4D6050 for dialog 0xC */
+bool CStateVictoryScreen::CreateGui(void *guiSet) { return S4R_CreateGuiEngineWith(guiSet, DLG_VICTORY, VictoryDialogProc); }
+
+/* 0x4DD990 */
+bool CStateVictoryScreen::Run()
+{
+    RenderMenu(g_victoryRenderInit, g_victoryLastRender);
+    return true;
+}
+
+/* 0x4DD960: a mouse click (events 8, 0xA) or a key (0xB) ends the screen */
+bool CStateVictoryScreen::HandleEvent(const CEvn_Event *ev)
+{
+    if (ev->type == 8 || ev->type == 0x0A || ev->type == 0x0B) {
+        g_stateListChanged = 1;
+        return true;
+    }
+    return false;
+}
+
+S4R_STATE_THUNKS(CStateVictoryScreen)
+bool CC_THISCALL S4R_CStateVictoryScreen_CreateGui(CStateVictoryScreen *self, void *guiSet) { return self->CreateGui(guiSet); }
