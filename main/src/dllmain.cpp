@@ -211,6 +211,9 @@ static const hooks::Hook kHooks[] = {
     {0x004DE1C0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateVideo_PlayVideo, "CStateVideo::PlayVideo"},
     {0x004DE2F0, {0x8A, 0x41, 0x08, 0x84, 0xC0}, (void *)S4R_CStateVideo_Stop, "CStateVideo::Stop"},
     /* script manager and script files (CScriptManager.cpp, CStdScriptFile.cpp) */
+    {0x0047F3C0, {0x8B, 0x01, 0x8B, 0x4C, 0x24}, (void *)game::script::S4R_RegisterCFunction, "Lua RegisterCFunction"},
+    {0x0047F800, {0x8B, 0x01, 0x8B, 0x4C, 0x24}, (void *)game::script::S4R_LuaEqualValues, "Lua LuaEqualValues"},
+    {0x0047F840, {0x8B, 0x01, 0x8B, 0x4C, 0x24}, (void *)game::script::S4R_LuaCheckArg, "Lua LuaCheckArg"},
     {0x00487C60, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CScriptManager_ctor, "CScriptManager ctor"},
     {0x00487CB0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CScriptManager_DeletingDtor, "CScriptManager deleting dtor"},
     {0x00487CD0, {0xC7, 0x01, 0x24, 0x67, 0x5D}, (void *)S4R_CScriptManager_dtor, "CScriptManager dtor"},

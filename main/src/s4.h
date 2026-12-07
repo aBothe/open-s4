@@ -140,6 +140,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/script/IScriptFile.hpp"
 #include "game/script/CStdScriptFile.hpp"
 #include "game/script/CScriptManager.hpp"
+#include "game/script/ScriptHelpers.hpp"
 #include "game/CEcoSector.hpp"
 #include "game/CEcoSectorIterator.hpp"
 #include "game/CEcoSectorManager.hpp"

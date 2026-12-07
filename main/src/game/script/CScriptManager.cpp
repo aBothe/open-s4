@@ -3,12 +3,13 @@
  */
 #include "s4.h"
 #include "game/script/CScriptManager.hpp"
+#include "game/script/ScriptHelpers.hpp"
 
 #define g_luaState          GAME_VAR(void *, 0x00A340E4)      /* the current Lua state (CGameScriptManager.cpp) */
 #define g_pScriptManager    GAME_VAR(game::script::CScriptManager *, 0x007792EC)
-#define FUN_0047f3c0_RegisterCFunction ((void (CC_THISCALL *)(game::script::SLuaHolder *, void *, const char *))0x0047F3C0)
-#define FUN_0047f800_SameValue         ((bool (CC_THISCALL *)(SLuaHolder *, int, int))0x0047F800)
-#define FUN_0047f840_CheckArg          ((void (CC_THISCALL *)(SLuaHolder *, int))0x0047F840)
+
+
+
 #define lua_getparam                   ((int (CC_CDECL *)(int))0x005A35A0)
 #define lua_isfunction                 ((int (CC_CDECL *)(int))0x005A3A30)
 #define lua_pushvalue                  ((void (CC_CDECL *)(int))0x005A3E10)
@@ -28,7 +29,7 @@ CScriptManager::CScriptManager(SLuaHolder *h)
         refs[i] = 0;
     g_pScriptManager = this;
     enabled = 0;
-    FUN_0047f3c0_RegisterCFunction(holder, (void *)S4R_ScriptRegFunc, g_scriptRegName);
+    S4R_RegisterCFunction(holder, (void *)S4R_ScriptRegFunc, g_scriptRegName);
 }
 
 /* 0x487cd0: the current manager is forgotten */
@@ -40,7 +41,7 @@ int CScriptManager::FindRef(int value)
     for (int i = 0; i < count; i++) {
         g_luaState = holder->L;
         int stored = lua_getref(refs[i]);
-        if (FUN_0047f800_SameValue(holder, value, stored))
+        if (S4R_LuaEqualValues(holder, value, stored))
             return i;
     }
     return -1;
@@ -51,7 +52,7 @@ int CScriptManager::FindRef(int value)
 void CScriptManager::Register()
 {
     g_luaState = holder->L;
-    FUN_0047f840_CheckArg(holder, 1);
+    S4R_LuaCheckArg(holder, 1);
     int value = lua_getparam(1);
     if (!enabled)
         return;
