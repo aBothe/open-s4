@@ -24,7 +24,6 @@
 #define FUN_00454b30_Settlers_Save   ((void (CC_THISCALL *)(void *, void *))0x00454B30)
 #define FUN_0046b7a0_Vehicles_Save   ((void (CC_THISCALL *)(void *, void *))0x0046B7A0)
 #define FUN_0046ee00_Flying_Save     ((void (CC_THISCALL *)(void *, void *))0x0046EE00)
-#define FUN_00414ea0_Animals_Save    ((void (CC_THISCALL *)(void *, void *))0x00414EA0)
 /* the traders' list, built for the save only (0x14 bytes) */
 #define FUN_004b1340_Traders_ctor    ((void (CC_THISCALL *)(void *))0x004B1340)
 #define FUN_004b1180_Traders_dtor    ((void (CC_THISCALL *)(void *))0x004B1180)
@@ -169,7 +168,7 @@ static void WriteChunks(SaveLocals *l, const MsvcString *path)
     S4R_WriteSection(CHUNKFILE(f), "FLYINGENTITIES", 0);
     FUN_0046ee00_Flying_Save((void *)0x00732BC0, f);
     S4R_WriteSection(CHUNKFILE(f), "ANIMALS", 0);
-    FUN_00414ea0_Animals_Save((void *)0x0068CDB8, f);
+    S4R_Animals_Save((void *)0x0068CDB8, CHUNKFILE(f));
     S4R_WriteObject(CHUNKFILE(f), 0x83, 0, g_pScript, "SCRIPT", 0);
     S4R_WriteObject(CHUNKFILE(f), 0x8C, 0, (void *)0x007D19AC, "PLAYERS", 0);
     S4R_WriteObject(CHUNKFILE(f), 0x85, 0, (void *)0x00795938, "STATISTIC1", 0);

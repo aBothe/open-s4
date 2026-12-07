@@ -473,6 +473,7 @@ void  CC_CDECL    S4R_WriteSection(CMapFile *f, const char *name, const char *al
 void  CC_CDECL    S4R_WriteObject(CMapFile *f, unsigned id, unsigned a, void *obj, const char *name, const char *alt); /* 0x4e5cd0 */
 bool  CC_CDECL    S4R_SaveCurrent(CMapFile *f); /* 0x4e7270 */
 bool  CC_CDECL    S4R_SaveWorld(CMapFile *f);   /* 0x4025c0 */
+void  CC_THISCALL S4R_Animals_Save(void *self, CMapFile *f); /* 0x414ea0 */
 
 /* CGameRun.cpp */
 bool  CC_CDECL    S4R_GameRun_Run();                                                          /* 0x4e5030: one game tick */

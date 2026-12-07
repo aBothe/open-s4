@@ -1,0 +1,36 @@
+/* io/stream/COStrStream.hpp - a std::ostrstream as the game's code uses it (MSVCP60, the imports of S4_Main).
+ *
+ * The object is 0x98 bytes on the caller's stack, laid out as the original's (checked in MSVCP60.DLL, the
+ * game's own copy): the ostream part at +0, the strstreambuf at +4, the virtual base ios_base at +0x54 (the
+ * vtable of the object holds that displacement at +4). Every call goes through the game's IAT, with the same
+ * arguments as the original's code: the constructor takes four stack arguments (buffer, count, mode and the flag
+ * 1 for the most-derived construction). The text is read back through the streambuf's put pointers (the
+ * pointers stored at +0x14 and +0x24, and the buffer pointer at +0x20), as the original's pcount does.
+ */
+#ifndef S4R_COSTRSTREAM_HPP
+#define S4R_COSTRSTREAM_HPP
+
+#include "msvc6.h"
+
+namespace io {
+namespace stream {
+
+class COStrStream {
+public:
+    alignas(8) uint8_t raw[0x98];
+
+    void  Construct();                 /* the ostrstream constructor (buffer 0, count 0x40000, mode 2) */
+    void  Destroy();                   /* the destructors of the virtual base and the ios_base */
+    void *InsertChar(char c);          /* ostream << char (free operator), returns the stream */
+    void *InsertUint(void *stream, unsigned v); /* ostream << unsigned (member), returns the stream */
+    void  PutChar(char c);             /* ostream::put */
+    void  Freeze(bool on);             /* strstreambuf::freeze, on the streambuf at +4 */
+    unsigned PCount();                 /* pcount(): the written length (0 when nothing was written) */
+    const char *Str();                 /* str(): the buffer (not frozen: call before Freeze(false)) */
+    void *Stream() { return raw; }     /* the object as ostream& */
+};
+
+}
+}
+
+#endif
