@@ -6,6 +6,7 @@
  * controller at this+0xB0. The game logic the cases call (selection, orders, view) is still original.
  */
 #include "s4.h"
+#include "util/Ftol.hpp"
 
 /* ------------------------------------------------------------------------ */
 /* game data used here                                                       */
@@ -157,7 +158,6 @@ static void OnAITakesOver(CStateGame *self, const CEvn_Event *ev)
 
 /* 0x12: zoom; lParam = new zoom step. The view position is scaled with the zoom. Written with the
    original's x87 instructions and its _ftol (0x5B043E), so the rounding is the same */
-static void *const kFtol = (void *)0x005B043E;
 static void OnZoom(CStateGame *self, const CEvn_Event *ev)
 {
     char     *me = (char *)self;

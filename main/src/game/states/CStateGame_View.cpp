@@ -5,8 +5,8 @@
  * pause and the in-game GUI's commands.
  */
 #include "s4.h"
+#include "util/Ftol.hpp"
 
-static void *const kFtol = (void *)0x005B043E; /* the game's _ftol: st(0) -> eax, truncated, popped */
 
 #define g_playerActive(p) (*(uint8_t *)(0x007D19DC + 0x30 * (p))) /* the player's record: +0x24 */
 #define g_savedCursor     GAME_VAR(int, 0x007B4590)

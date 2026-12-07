@@ -24,6 +24,7 @@
  * 0x4F4660 (fade), 0x4F4AE0 (pause): nothing calls them.
  */
 #include "s4.h"
+#include "util/Ftol.hpp"
 
 #define SOUNDMANAGER_CPP "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\Main\\SoundManager.cpp"
 
@@ -70,7 +71,6 @@ struct AmbientSlot {
 #define g_pMapVisibility   GAME_VAR(void *, 0x0066063C)
 #define g_pGameView        GAME_VAR(void *, 0x00A32A04) /* 0x4C60E0: zoom of the view, returned in st(0) */
 
-static void *const kFtol = (void *)0x005B043E; /* the game's _ftol: st(0) -> eax, truncated */
 
 /* (int)(v * k) as the original computes it: fild, fmul with a float constant, _ftol */
 static int MulFtol(int v, const float *k)

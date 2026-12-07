@@ -10,6 +10,7 @@
  * still original; the eco sectors are in CEcoSectorManager.cpp.
  */
 #include "s4.h"
+#include "util/Ftol.hpp"
 
 /* trace ring at *0x65D588: int next (negative = off), then 0x800 entries of 0x18 bytes */
 typedef STraceEntry TraceEntry; /* CTraceRing.hpp */
@@ -59,7 +60,6 @@ static void Trace(const char *format)
 #define g_mapCells    GAME_VAR(uint32_t *, 0x006829A0) /* a dword per cell, low byte = height */
 #define g_pMapVisibility GAME_VAR(void *, 0x0066063C)
 
-static void *const kFtol = (void *)0x005B043E; /* the game's _ftol: st(0) -> eax, truncated, popped */
 
 /* ------------------------------------------------------------------------ */
 /* 0x4E4BD0: the camera, once per tick                                       */
