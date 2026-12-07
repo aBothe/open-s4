@@ -157,6 +157,8 @@ void CGameSettings::Reset()
         m_0ec[i]      = 0;
         m_110[i]      = 0;
         m_race[i]     = 5;
+        /* fix of bug 80: the original leaves m_158 (the figure index) uninitialised */
+        m_158[i]      = 0;
         m_slot[i]     = i;
         m_258[i]      = 0;
         m_1a0[i]      = 1;
