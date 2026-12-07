@@ -26,6 +26,7 @@ public:
     void *InsertChar(char c);          /* ostream << char (free operator), returns the stream */
     void *InsertUint(void *stream, unsigned v); /* ostream << unsigned (member), returns the stream */
     void *InsertBool(void *stream, uint32_t v); /* ostream << bool (member; the value's low byte is the bool) */
+    void *InsertInt(void *stream, int v);       /* ostream << int (member) */
     void  PutChar(char c);             /* ostream::put */
     void  Freeze(bool on);             /* strstreambuf::freeze, on the streambuf at +4 */
     unsigned PCount();                 /* pcount(): the written length (0 when nothing was written) */

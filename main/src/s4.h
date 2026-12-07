@@ -479,6 +479,9 @@ void  CC_THISCALL S4R_Animals_Save(void *self, CMapFile *f); /* 0x414ea0 */
 void  CC_THISCALL S4R_Piles_Save(void *self, CMapFile *f);   /* 0x41ad60 */
 void  CC_THISCALL S4R_Vehicles_Save(void *self, CMapFile *f); /* 0x46b7a0 */
 void  CC_THISCALL S4R_DecoObjects_Save(void *self, CMapFile *f); /* 0x40e120 */
+void  CC_THISCALL S4R_FlyingEntities_Save(void *self, CMapFile *f); /* 0x46ee00 */
+void  CC_THISCALL S4R_Settlers_Save(void *self, CMapFile *f); /* 0x454b30 */
+void  CC_THISCALL S4R_Buildings_Save(void *self, CMapFile *f); /* 0x423f30 */
 
 /* CGameRun.cpp */
 bool  CC_CDECL    S4R_GameRun_Run();                                                          /* 0x4e5030: one game tick */
