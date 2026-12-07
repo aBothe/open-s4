@@ -76,6 +76,8 @@ public:
     int  GetCursorShape() { return ((int (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11A8))(this); }
     void FixCursor(bool fix, bool hide) { ((void (CC_STDCALL *)(IGfxEngine *, bool, bool))IAT_PTR(0x005C1148))(this, fix, hide); }
     void DrawRectangle(RECT *rect, uint16_t color) { ((void (CC_STDCALL *)(IGfxEngine *, RECT *, uint16_t))IAT_PTR(0x005C114C))(this, rect, color); }
+    /* static: the screen offset of a map position (0x5C1230: GetScreenOffsetsByMapIndices, the output coordinates by reference) */
+    static int GetScreenOffsetsByMapIndices(int x, int y, int &offX, int &offY) { return ((int (CC_STDCALL *)(int, int, int *, int *))IAT_PTR(0x005C1230))(x, y, &offX, &offY); }
     int  GetOutputWidth() { return ((int (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C1218))(this); }
     int  GetOutputHeight() { return ((int (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C122C))(this); }
     int  GetClosestMapPoint(int x, int y, int &mapX, int &mapY)

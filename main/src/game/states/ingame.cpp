@@ -47,7 +47,6 @@
 
 #define GoalsDialogProc         ((GuiDialogProc)0x00554720) /* dialog 0x23 (assumed: mission goals), original */
 
-#define FUN_005839f0_IsType4          ((bool (CC_THISCALL *)(void *))0x005839F0) /* [this+0x3c] == 4 */
 #define FUN_0057c980_Session_Send     ((void (CC_THISCALL *)(void *, CEvn_Event *))0x0057C980)
 #define FUN_00579de0                  ((void (CC_THISCALL *)(void *))0x00579DE0)
 #define FUN_004e9640_SetCampaignProgress ((void (CC_CDECL *)(int campaign, int missionsWon))0x004E9640)
@@ -193,7 +192,7 @@ void CStateGame::OnGameEnd()
         memcpy(copy.data, g_statistic + 4, sizeof copy.data + sizeof copy.tail);
         g_statHistory->Store(copy);
     }
-    if (!FUN_005839f0_IsType4(g_pGameType))
+    if (!((CGameType *)g_pGameType)->IsType4())
         CGameStateHandler::PushState(*(int *)(g_pGameType + 0x50) == 3 ? STATE_ECO_STATISTIC : STATE_END_STATISTIC, 0);
 
     CEvn_Logic ended(0);
@@ -206,7 +205,7 @@ void CStateGame::OnGameEnd()
 
     bool won = ResultTeam() == g_playerTeam(g_localPlayer);
     int  menu;
-    if (FUN_005839f0_IsType4(Session20())) {
+    if (((CGameType *)Session20())->IsType4()) {
         menu = 3;
     } else if (GS_INT(0x290) != 3) { /* not a campaign game */
         menu = 0;
@@ -260,9 +259,7 @@ void CStateGame::OnGameEnd()
 #define g_syncPlayerMask        GAME_VAR(unsigned, 0x0066480C) /* tested against the event engine's target handle */
 #define g_value_62C980          GAME_VAR(unsigned, 0x0062C980) /* sent with event 0xFA6 */
 
-#define FUN_004ca9b0_BorderScroll    ((void (CC_THISCALL *)(CStateGame *))0x004CA9B0)
 #define FUN_0057cb40_Session_Poll    ((void (CC_THISCALL *)(void *))0x0057CB40)
-#define FUN_0057a2e0                 ((unsigned (CC_THISCALL *)(void *))0x0057A2E0)
 #define FUN_00579640_TickReady       ((uint8_t (CC_THISCALL *)(void *, int))0x00579640)
 #define FUN_0057a2d0_GetTick         ((unsigned (CC_THISCALL *)(void *))0x0057A2D0)
 #define FUN_0057b090                 ((void (CC_THISCALL *)(void *))0x0057B090)
@@ -300,7 +297,7 @@ bool CStateGame::Run()
         step = 0x47u / (unsigned)(g_gameSpeed - 1);
     }
     if (g_cfgBorderScroll && g_cfgFullscreen)
-        FUN_004ca9b0_BorderScroll(this);
+        BorderScroll();
 
     if (!Started()) {
         S4R_SendCommand(0x27);
@@ -356,7 +353,7 @@ bool CStateGame::Run()
             /* the game ticks: one, or up to MAX_CATCH_UP while catching up */
             int   ticks = 0;
             char *net   = (char *)g_pNetGame;
-            *(unsigned *)(g_pGameClock + 0x24) = FUN_0057a2e0(*(void **)(net + 8));
+            *(unsigned *)(g_pGameClock + 0x24) = ((CGameHost *)*(void **)(net + 8))->Tick();
             if (!g_pEventEngine->DispatchSystemMessages())
                 return false;
             for (;;) {
@@ -416,7 +413,7 @@ bool CStateGame::Run()
                     break;
                 }
                 net = (char *)g_pNetGame;
-                *(unsigned *)(g_pGameClock + 0x24) = FUN_0057a2e0(*(void **)(net + 8));
+                *(unsigned *)(g_pGameClock + 0x24) = ((CGameHost *)*(void **)(net + 8))->Tick();
                 if (!g_pEventEngine->DispatchSystemMessages())
                     return false;
             }

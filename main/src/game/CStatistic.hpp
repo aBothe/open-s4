@@ -17,6 +17,7 @@ struct CStatistic {
     CStatistic *Construct(); /* 0x4b8d00 */
     void        Reset();     /* 0x4b8d20: all values 0 */
     void        Assign(CStatistic *src); /* 0x4ba180: updates src first, then copies it */
+    void        CopyStartValues();       /* 0x4ba860: once per run: the block at +0xA08 of each of the 9 player records (stride 0x1128) to +0x107C */
 };
 
 /* CEndStatistic (RTTI, vtable 0x5D70BC): a CStatistic with the data the end statistic needs, kept after the
@@ -55,6 +56,7 @@ MsvcWString *CC_CDECL S4R_PlayerRecordName(MsvcWString *out, int player);
 void CC_CDECL S4R_WMove(uint16_t *dst, const uint16_t *src, unsigned n);
 
 CStatistic *CC_THISCALL S4R_CStatistic_Construct(CStatistic *self);
+void CC_THISCALL S4R_CStatistic_CopyStartValues(CStatistic *self);
 void CC_THISCALL S4R_CStatistic_Reset(CStatistic *self);
 void CC_THISCALL S4R_CStatistic_Assign(CStatistic *self, CStatistic *src);
 CEndStatistic *CC_THISCALL S4R_CEndStatistic_Construct(CEndStatistic *self);

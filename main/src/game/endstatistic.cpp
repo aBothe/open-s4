@@ -53,6 +53,20 @@ void CStatistic::Assign(CStatistic *src)
     tail = src->tail;
 }
 
+/* 0x4BA860 */
+#define g_startValuesCopied GAME_VAR(uint8_t, 0x0079F3C4)
+void CStatistic::CopyStartValues()
+{
+    if (g_startValuesCopied)
+        return;
+    g_startValuesCopied = 1;
+    for (int p = 0; p < 9; p++) {
+        char *dst = (char *)this + 0x107C + p * 0x1128;
+        __builtin_memcpy(dst, dst - 0x674, 0x2B * 4);
+    }
+}
+void CC_THISCALL S4R_CStatistic_CopyStartValues(CStatistic *self) { self->CopyStartValues(); }
+
 CStatistic *CC_THISCALL S4R_CStatistic_Construct(CStatistic *self) { return self->Construct(); }
 void CC_THISCALL S4R_CStatistic_Reset(CStatistic *self) { self->Reset(); }
 void CC_THISCALL S4R_CStatistic_Assign(CStatistic *self, CStatistic *src) { self->Assign(src); }

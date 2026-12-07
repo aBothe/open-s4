@@ -12,8 +12,8 @@
 #include "s4.h"
 
 /* trace ring at *0x65D588: int next (negative = off), then 0x800 entries of 0x18 bytes */
-struct TraceEntry { const char *format; unsigned a, b, c; unsigned pad[2]; };
-struct TraceRing  { int next; unsigned pad; TraceEntry entries[0x800]; };
+typedef STraceEntry TraceEntry; /* CTraceRing.hpp */
+typedef CTraceRing  TraceRing;
 #define g_pTraceRing   GAME_VAR(TraceRing *, 0x0065D588)
 
 /* 0x41EDD0: the next entry, or NULL when tracing is off */
@@ -522,3 +522,23 @@ bool CC_CDECL S4R_GameRun_Run()
     TraceSeed();
     return true;
 }
+
+/* ------------------------------------------------------------------------ */
+/* small helpers of the game screen                                          */
+/* ------------------------------------------------------------------------ */
+
+/* 0x4F0B70: switch the 11 message classes (the table at 0x5E8AFC: indices into the class arrays) on or off by
+   a bit mask: the class' flag is 1 when its bits at 0x7D1580 meet the mask. Entries mapped to 5 are left. */
+void CC_CDECL S4R_ApplyClassMask(unsigned mask)
+{
+    for (const int *p = (const int *)0x005E8AFC; (uintptr_t)p < 0x005E8B28; p++) {
+        int idx = *p;
+        int to  = ((int *)0x007D1790)[idx];
+        if (to == 5)
+            continue;
+        ((int *)0x007D1508)[to] = (((unsigned *)0x007D1580)[idx] & mask) ? 1 : 0;
+    }
+}
+
+/* 0x476CF0: an empty method of the object at *0xA32A2C (one argument) */
+void CC_THISCALL S4R_Stub_00476CF0(void *self, unsigned arg) { (void)self; (void)arg; }

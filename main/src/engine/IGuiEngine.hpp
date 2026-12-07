@@ -28,6 +28,7 @@ public:
     bool RenderGui() { return ((bool (CC_STDCALL *)(IGuiEngine *))IAT_PTR(0x005C12A0))(this); }
     bool OpenDialog(int dialog, GuiDialogProc proc) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, GuiDialogProc))IAT_PTR(0x005C12AC))(this, dialog, proc); }
     bool CloseDialog(int dialog) { return ((bool (CC_STDCALL *)(IGuiEngine *, int))IAT_PTR(0x005C12B4))(this, dialog); }
+    void EnableTooltipsExt(bool enable) { ((void (CC_STDCALL *)(IGuiEngine *, bool))IAT_PTR(0x005C1258))(this, enable); }
     int  GetWrapPosition(int dialog, int ctrl) { return ((int (CC_STDCALL *)(IGuiEngine *, int, int))IAT_PTR(0x005C126C))(this, dialog, ctrl); } /* chars of the control's text that fit, 0: all */
     bool SetText(int dialog, int ctrl, const char *text) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, const char *))IAT_PTR(0x005C127C))(this, dialog, ctrl, text); }
     bool SetControlVisibility(int dialog, int ctrl, bool visible) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int, bool))IAT_PTR(0x005C124C))(this, dialog, ctrl, visible); }

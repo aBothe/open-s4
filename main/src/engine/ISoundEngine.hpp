@@ -8,6 +8,8 @@
 /* SoundEngine.dll (Miles based): music streams in playlists, samples from memory, speech files, voice chat */
 class ISoundEngine {
 public:
+    void VCSetMicVolume(int v) { ((void (CC_STDCALL *)(ISoundEngine *, int))IAT_PTR(0x005C17FC))(this, v); }
+    void VCSetVolume(int v) { ((void (CC_STDCALL *)(ISoundEngine *, int))IAT_PTR(0x005C1808))(this, v); }
     bool Init(const char *path, int rate, bool stereo, int bits, int channels, int a)
     {
         return ((bool (CC_STDCALL *)(ISoundEngine *, const char *, int, bool, int, int, int))IAT_PTR(0x005C1820))(

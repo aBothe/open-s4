@@ -7,6 +7,59 @@
 
 /* The running game (state factory 0x4C4850, vtable 0x5D8FB0). Still original except the function that
  * ends the game (ingame.cpp); the members are reached through their offsets. Never constructed here. */
+/* The in-game options as the options panels show them (CStateGame + 0xE4): FillOptions copies the settings
+   (GAMESETTINGS.cfg, the globals at 0x7B8xxx) in, ApplyOptions writes the panel's values back. */
+struct SPlayerOption {
+    MsvcString name;      /* +0x00: the player's name (multibyte) */
+    int        color;     /* +0x10 */
+    int        kind;      /* +0x14: 2 human, 3 / 4 computer */
+    uint8_t    chatOn;    /* +0x18: the player's chat lines are shown (humans) */
+    uint8_t    otherTeam; /* +0x19: not in the local player's team */
+    uint8_t    pad[2];
+};
+struct SGameOptions {
+    int     f00;              /* +0xE4: 0 */
+    int     screenMode;       /* +0xE8: Screenmode */
+    int     f08;              /* +0xEC: the value of 0x7B8E74 */
+    int     textureQuality;   /* +0xF0 */
+    uint8_t c0f4, c0f5;       /* +0xF4: control enable flags */
+    uint8_t padF6[2];
+    int     landscapeHardware; /* +0xF8 */
+    uint8_t c0fc, c0fd;       /* +0xFC */
+    uint8_t padFE[2];
+    int     objectHardware;   /* +0x100 */
+    uint8_t c104, c105;       /* +0x104 */
+    uint8_t pad106[2];
+    int     filtering;        /* +0x108 */
+    uint8_t objectHardwareOn; /* +0x10C */
+    uint8_t c10d;             /* +0x10D */
+    uint8_t pad10E[2];
+    int     f110;             /* +0x110: 1 */
+    int     soundFXVolume;    /* +0x114 */
+    int     musicVolume;      /* +0x118 */
+    int     voiceChatVolume;  /* +0x11C */
+    int     voiceChatMicro;   /* +0x120 */
+    uint8_t musicEnabled;     /* +0x124 */
+    uint8_t soundFXEnabled;   /* +0x125 */
+    uint8_t voiceChatEnabled; /* +0x126 */
+    uint8_t mp3UserFolder;    /* +0x127 */
+    int     f128;             /* +0x128: 2 */
+    int     extendedTooltip;  /* +0x12C */
+    uint8_t borderScroll;     /* +0x130 */
+    uint8_t pad131[3];
+    int     scrollStep;       /* +0x134 */
+    uint8_t popupAllMsgs;     /* +0x138 */
+    uint8_t pad139[3];
+    int     f13c;             /* +0x13C: 3 */
+    int     msgLevelMask;     /* +0x140 */
+    int     msgHistory;       /* +0x144 */
+    int     f148;             /* +0x148: 4 */
+    int     pad14C;
+    int     f150;             /* +0x150: the game settings' +0x58 (the number of players) */
+    int     localPlayer0;     /* +0x154: the local player, 0-based */
+    SPlayerOption players[8]; /* +0x158: index = player number - 1 */
+};
+
 class CStateGame : public CGameState {
 public:
     bool Run() override; /* 0x4c54a0: one frame (ingame.cpp) */
@@ -32,6 +85,29 @@ public:
     unsigned &Tick0xDC() { return *(unsigned *)((char *)this + 0xDC); }
     uint8_t  &SendFA8() { return *((uint8_t *)this + 0xE0); }
 
+    /* the view: the map's size in cells (0x2C, 0x30), the scroll offsets (0x34, 0x38) and the zoom, 16.16
+       fixed point between 0xE0000 and 0x480000 (0x3C); the game's rectangle on the screen (0xBC..0xC8) */
+    int     &MapW() { return *(int *)((char *)this + 0x2C); }
+    int     &MapH() { return *(int *)((char *)this + 0x30); }
+    int     &ViewX() { return *(int *)((char *)this + 0x34); }
+    int     &ViewY() { return *(int *)((char *)this + 0x38); }
+    int     &Zoom() { return *(int *)((char *)this + 0x3C); }
+    int     *ViewRect() { return (int *)((char *)this + 0xBC); } /* left, top, right, bottom */
+    void    UpdateView();                   /* 0x4ca8c0: keep the view on the map, hand it to GfxEngine */
+    void    CenterOn(int mapX, int mapY);   /* 0x4caa30 (ret 8) */
+    void    ZoomUp(int steps);              /* 0x4ca6c0: zoom value up (ret 4), sends event 0x25D */
+    void    ZoomDown(int steps);            /* 0x4ca7c0: zoom value down (ret 4), sends event 0x25D */
+    void    BorderScroll();                 /* 0x4ca9b0: scroll by the speed while the mouse is at a screen border */
+    void    ResetViewRect();                /* 0x4ca9f0: the game's rectangle = the screen right of the 210 pixel panel */
+    uint8_t TogglePause();                  /* 0x4c6530: no game ticks and no input; returns the new NoTicks */
+    SGameOptions *Options() { return (SGameOptions *)((char *)this + 0xE4); }
+    void    FillOptions();                  /* 0x4c66f0: the options panels' values from the settings */
+    void    ApplyOptions();                 /* 0x4c6ce0: write the panels' values to the settings and save them */
+    void    ApplySoundOptions();            /* 0x4c7230: set the sound volumes and the music from the panels' values */
+    void    CheatCommand(MsvcString text);  /* 0x4c70d0 (ret 0x10): the chat line "!win" ends the game for the team */
+    bool    TicksAllowed();                 /* 0x4c7520 (this = *0xA32A04) */
+    void    SendOrder(int type, unsigned a, unsigned b, int player, int c18, int c1c); /* 0x4c65c0 (ret 0x18) */
+    static bool ScreenToMinimap(const int *pt, int *out); /* 0x4c6690 (ret 8) */
     void    *Session20() { return (char *)this + 0x20; }       /* object tested by 0x5839F0 */
     int     &ResultTeam() { return *(int *)((char *)this + 0x58); } /* compared with the local player's team */
     uint8_t &EndRequested() { return *((uint8_t *)this + 0xDB); } /* set by HandleEvent on event 0x17 */
@@ -41,5 +117,19 @@ bool CC_THISCALL S4R_CStateGame_Run(CStateGame *self);
 bool CC_THISCALL S4R_CStateGame_HandleEvent(CStateGame *self, const CEvn_Event *ev);
 bool CC_THISCALL S4R_CStateGame_DrawGame(CStateGame *self);
 void CC_THISCALL S4R_CStateGame_SetupMapLayers(CStateGame *self);
+void CC_THISCALL S4R_CStateGame_UpdateView(CStateGame *self);
+void CC_THISCALL S4R_CStateGame_CenterOn(CStateGame *self, int mapX, int mapY);
+void CC_THISCALL S4R_CStateGame_ZoomUp(CStateGame *self, int steps);
+void CC_THISCALL S4R_CStateGame_ZoomDown(CStateGame *self, int steps);
+void CC_THISCALL S4R_CStateGame_ResetViewRect(CStateGame *self);
+void CC_THISCALL S4R_CStateGame_BorderScroll(CStateGame *self);
+uint8_t CC_THISCALL S4R_CStateGame_TogglePause(CStateGame *self);
+bool CC_THISCALL S4R_CStateGame_TicksAllowed(CStateGame *self);
+void CC_THISCALL S4R_CStateGame_FillOptions(CStateGame *self);
+void CC_THISCALL S4R_CStateGame_ApplyOptions(CStateGame *self);
+void CC_THISCALL S4R_CStateGame_ApplySoundOptions(CStateGame *self);
+void CC_THISCALL S4R_CStateGame_CheatCommand(CStateGame *self, MsvcString text);
+void CC_THISCALL S4R_CStateGame_SendOrder(CStateGame *self, int type, unsigned a, unsigned b, int player, int c18, int c1c);
+bool CC_STDCALL S4R_CStateGame_ScreenToMinimap(const int *pt, int *out);
 
 #endif

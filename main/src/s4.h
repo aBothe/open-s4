@@ -99,6 +99,10 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 
 #include "game/CLogic.hpp"
 #include "game/CEcoSector.hpp"
+#include "game/CGameHost.hpp"
+#include "game/CTraceRing.hpp"
+#include "game/CObjectLists.hpp"
+#include "game/CGameType.hpp"
 #include "game/CScreenManager.hpp"
 #include "game/CStatistic.hpp"
 #include "game/CTextMsgHandler.hpp"
@@ -404,6 +408,8 @@ bool  CC_CDECL    S4R_GameRun_Run();                                            
 void  CC_CDECL    S4R_UpdateCamera();                     /* 0x4e4bd0 */
 bool  CC_CDECL    S4R_CheckPlayTimeReminder();            /* 0x4caf90 */
 void  CC_CDECL    S4R_UpdatePlayerColors();               /* 0x4f0bc0 */
+void  CC_CDECL    S4R_ApplyClassMask(unsigned mask);     /* 0x4f0b70 */
+void  CC_THISCALL S4R_Stub_00476CF0(void *self, unsigned arg); /* 0x476cf0 */
 void  CC_THISCALL S4R_Statistic_Update(char *self);       /* 0x4ba120 */
 void  CC_THISCALL S4R_Statistic_UpdateLand(char *self);   /* 0x4ba0b0 */
 void  CC_THISCALL S4R_Statistic_UpdateValues(char *self); /* 0x4ba070 */

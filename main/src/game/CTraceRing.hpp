@@ -1,0 +1,29 @@
+/* game/CTraceRing.hpp - part of the address map of S4_Main.exe, see s4.h */
+#ifndef S4R_CTRACERING_HPP
+#define S4R_CTRACERING_HPP
+
+#include "msvc6.h"
+
+/* tracering.cpp */
+
+/* One entry of a trace ring: a printf format and five values (0x18 bytes). The game writes the sync trace
+   lines into it (gamerun.cpp) and prints them when the game gets out of sync. */
+struct STraceEntry {
+    const char *format;
+    unsigned    a, b, c, d, e;
+};
+
+/* The sync trace rings (RTTI none; one at *0x65D588 and one at *0x65D58C): 0x800 entries in a ring. */
+struct CTraceRing {
+    int         next;    /* the next entry to write; negative: off */
+    int         stopped; /* where it was when it was stopped, negative: it was not */
+    STraceEntry entries[0x800];
+
+    void Stop();                        /* 0x4f0710: stop writing and remember the position */
+    void Dump(unsigned level, int unused); /* 0x4f0720: print the entries in order to the trace (ret 8) */
+};
+
+void CC_THISCALL S4R_CTraceRing_Stop(CTraceRing *self);
+void CC_THISCALL S4R_CTraceRing_Dump(CTraceRing *self, unsigned level, int unused);
+
+#endif

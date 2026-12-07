@@ -39,14 +39,6 @@ static_assert(sizeof(PlayerInfo) == 0x30, "PlayerInfo");
 #define MSVCP60_WConcat    ((MsvcWString * (CC_CDECL *)(MsvcWString *, const wchar_t *, const MsvcWString *))IAT_PTR(0x005C14BC))
 
 /* original functions still called */
-#define FUN_004a4410_GetPlayerName   ((MsvcWString * (CC_CDECL *)(MsvcWString *, int))0x004A4410)
-#define FUN_004f0b70                 ((void (CC_CDECL *)(unsigned))0x004F0B70)
-#define FUN_0057bc80                 ((void (CC_THISCALL *)(void *, int))0x0057BC80)
-#define FUN_004ba860_Statistic       ((void (CC_THISCALL *)(void *))0x004BA860)
-#define FUN_00426020_FirstObject     ((int (CC_THISCALL *)(void *, int player, int kind))0x00426020)
-#define FUN_004ca8c0_UpdateView      ((void (CC_THISCALL *)(CStateGame *))0x004CA8C0)
-#define FUN_004c66f0                 ((void (CC_THISCALL *)(CStateGame *))0x004C66F0)
-#define FUN_005839f0_IsType4         ((bool (CC_THISCALL *)(void *))0x005839F0)
 
 #define g_statistic ((void *)0x00795938)
 
@@ -57,9 +49,9 @@ static void *NetSession() { return *(void **)((char *)g_pNetGame + 8); }
 static size_t PlayerNameAnsi(char *buf, int player)
 {
     MsvcWString a, b;
-    FUN_004a4410_GetPlayerName(&a, player);
+    S4R_PlayerRecordName(&a, player);
     const wchar_t *forLength = a.CStr();
-    FUN_004a4410_GetPlayerName(&b, player);
+    S4R_PlayerRecordName(&b, player);
     size_t n = crt_wcstombs(buf, b.CStr(), crt_wcslen(forLength));
     b.Free();
     a.Free();
@@ -86,7 +78,7 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
         return;
     *(unsigned *)(me + 0x58) = ev->wParam;
     me[0x54]                  = 1;
-    if (FUN_005839f0_IsType4(me + 0x20))
+    if (((CGameType *)(me + 0x20))->IsType4())
         return;
     g_pGuiEngine->SelectControl(0, 0x263, true);
     g_pGuiEngine->SelectControl(8, 0x3A2, true);
@@ -111,8 +103,8 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
             break;
         }
     }
-    FUN_0057bc80(NetSession(), value);
-    FUN_004ba860_Statistic(g_statistic);
+    ((CGameHost *)NetSession())->SendGameResult(value);
+    ((CStatistic *)g_statistic)->CopyStartValues();
 }
 
 /* 0x38: a player has left; wParam = player */
@@ -130,12 +122,12 @@ static void OnPlayerLeft(const CEvn_Event *ev)
     int type = g_players[ev->wParam].type;
     if (type == 2 || type == 3)
         ((void (CC_THISCALL *)(void *, int))VFUNC(g_pAI, 8))(g_pAI, (int)ev->wParam);
-    FUN_004ba860_Statistic(g_statistic);
+    ((CStatistic *)g_statistic)->CopyStartValues();
     /* stop the settlers of kinds 1..0x52 (not 0x2e-0x30) of that player */
     for (int kind = 1; kind < 0x53; kind++) {
         if (kind == 0x2E || kind == 0x2F || kind == 0x30)
             continue;
-        for (char *o = ObjectOfKind8(FUN_00426020_FirstObject((void *)0x006E4F80, (int)ev->wParam, kind)); o;
+        for (char *o = ObjectOfKind8(((CObjectLists *)0x006E4F80)->FirstObject((int)ev->wParam, kind)); o;
              o = ObjectOfKind8(*(uint16_t *)(o + 0x2A))) {
             if (*(unsigned *)(o + 0x14) & 0x1000) {
                 void *job = *(void **)(o + 0x58);
@@ -157,7 +149,7 @@ static void OnAITakesOver(CStateGame *self, const CEvn_Event *ev)
     pl.name.Assign(prefixed);
     prefixed.Free();
     CTextMsgHandler::ShowMessageFmt(0x8D2, g_players[ev->wParam].color, 0, 1, name);
-    FUN_004c66f0(self);
+    self->FillOptions();
     int p = (int)ev->wParam;
     if (g_players[p].active)
         ((void (CC_THISCALL *)(void *, int))VFUNC(g_pAI, 7))(g_pAI, p);
@@ -195,14 +187,12 @@ static void OnZoom(CStateGame *self, const CEvn_Event *ev)
                      : [z] "m"(z), [me] "r"(me), [ftol] "m"(kFtol)
                      : "eax", "edx", "ecx", "st", "st(1)", "memory");
     *(int *)(me + 0x3C) = zoom;
-    FUN_004ca8c0_UpdateView(self);
+    self->UpdateView();
 }
 
 /* the selection frame being dragged (screen coordinates), all zero when there is none */
 #define g_selRect GAME_VAR(RECT, 0x007B65D0)
 
-#define FUN_004c6690_ScreenToMinimap ((bool (CC_THISCALL *)(CStateGame *, int *pt, int *out))0x004C6690)
-#define FUN_004c65c0_SendOrder ((void (CC_THISCALL *)(CStateGame *, int type, unsigned a, unsigned b, int player, int, int))0x004C65C0)
 
 #define SG_INT(off)  (*(int *)(me + (off)))
 #define SG_BYTE(off) (*(uint8_t *)(me + (off)))
@@ -240,7 +230,7 @@ static void OnLeftDown(CStateGame *self, CEvn_Event *ev)
         return;
     }
     int pt[2] = {(int)(ev->lParam & 0xFFFF), (int)(ev->lParam >> 16)}, map[2];
-    if (FUN_004c6690_ScreenToMinimap(self, pt, map)) {
+    if (CStateGame::ScreenToMinimap(pt, map)) {
         /* click on the minimap: centre the view there */
         if (SG_BYTE(0x1F))
             GuiInput(me, false);
@@ -250,7 +240,7 @@ static void OnLeftDown(CStateGame *self, CEvn_Event *ev)
         SG_INT(0x38)  = (int)((unsigned)(scale * map[1] * SG_INT(0x28)) / 160);
         SG_INT(0x34) -= SG_INT(0x38) / 2;
         SG_INT(0x38) /= 2;
-        FUN_004ca8c0_UpdateView(self);
+        self->UpdateView();
         SG_BYTE(0xA8) = 0;
         return;
     }
@@ -314,12 +304,10 @@ static void OnLeftUp(CStateGame *self, const CEvn_Event *ev)
     }
     if (g_selRect.top + g_selRect.right + g_selRect.bottom + g_selRect.left == 0 && type == 0x1DE)
         return;
-    FUN_004c65c0_SendOrder(self, type, a, b, g_localPlayer, 0, 0);
+    self->SendOrder(type, a, b, g_localPlayer, 0, 0);
     g_selRect.top = g_selRect.right = g_selRect.bottom = g_selRect.left = 0;
 }
 
-#define FUN_004ca7c0_Zoom  ((void (CC_THISCALL *)(CStateGame *, int))0x004CA7C0)
-#define FUN_004ca6c0_Zoom ((void (CC_THISCALL *)(CStateGame *, int))0x004CA6C0)
 
 static bool Within4(int a, int b) { return (unsigned)abs(a - b) <= 4; }
 
@@ -344,7 +332,7 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
     if (SG_BYTE(0xAC)) {
         /* dragging on the minimap */
         int pt[2] = {x, y}, map[2];
-        FUN_004c6690_ScreenToMinimap(self, pt, map);
+        CStateGame::ScreenToMinimap(pt, map);
         return;
     }
     if (SG_BYTE(0xAB)) {
@@ -353,11 +341,11 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
         ClientToScreen(g_hMainWnd, &p);
         int d = p.y - SG_INT(0xA4);
         if (d > 0) {
-            FUN_004ca7c0_Zoom(self, d / 4);
+            self->ZoomDown(d / 4);
             SetCursorPos(SG_INT(0xA0), SG_INT(0xA4));
         }
         if (d < 0) {
-            FUN_004ca6c0_Zoom(self, -(d / 4));
+            self->ZoomUp(-(d / 4));
             SetCursorPos(SG_INT(0xA0), SG_INT(0xA4));
         }
         return;
@@ -378,7 +366,7 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
         int      mapX, mapY;
         unsigned from = MapPointAt(SG_INT(0x90), SG_INT(0x94), mapX, mapY);
         unsigned to   = MapPointAt(x, y, mapX, mapY);
-        FUN_004c65c0_SendOrder(self, 0x1DF, to, from, g_localPlayer, 0, 0);
+        self->SendOrder(0x1DF, to, from, g_localPlayer, 0, 0);
         return;
     }
     if (SG_BYTE(0xA9)) {
@@ -413,7 +401,7 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
         }
         SG_INT(0x34) += dx;
         SG_INT(0x38) += dy;
-        FUN_004ca8c0_UpdateView(self);
+        self->UpdateView();
         if (x != SG_INT(0xA0) || y != SG_INT(0xA4)) {
             POINT p = {SG_INT(0xA0), SG_INT(0xA4)};
             ClientToScreen(g_hMainWnd, &p);
@@ -441,14 +429,14 @@ static bool OnRightDown(CStateGame *self, const CEvn_Event *ev)
     if (SG_BYTE(0x1E))
         return true;
     int pt[2] = {(int)(ev->lParam & 0xFFFF), (int)(ev->lParam >> 16)}, map[2];
-    if (FUN_004c6690_ScreenToMinimap(self, pt, map)) {
+    if (CStateGame::ScreenToMinimap(pt, map)) {
         /* order to the minimap position */
         int scale = SG_INT(0x3C) >> 16, k = SG_INT(0x28) * scale;
         int mx = (int)((unsigned)(map[0] * k) / 160) / scale;
         int my = (int)((unsigned)(map[1] * k) / 160) / scale;
         if (!(mx > 0 && my > 0))
             mx = my = 0;
-        FUN_004c65c0_SendOrder(self, 0x1E0, ev->wParam, (unsigned)(my & 0xFFFF) << 16 | (mx & 0xFFFF), g_localPlayer, 0, 0);
+        self->SendOrder(0x1E0, ev->wParam, (unsigned)(my & 0xFFFF) << 16 | (mx & 0xFFFF), g_localPlayer, 0, 0);
         /* bug of the original kept: handled, but reported as not handled */
         return false;
     }
@@ -483,9 +471,9 @@ static void OnWheel(CStateGame *self, const CEvn_Event *ev)
     int16_t delta = (int16_t)(ev->wParam >> 16);
     /* bug of the original kept: the shift flag (4) is tested, but both branches do the same */
     if (delta > 0)
-        FUN_004ca6c0_Zoom(self, delta / 120 * 5);
+        self->ZoomUp(delta / 120 * 5);
     else
-        FUN_004ca7c0_Zoom(self, -delta / 120 * 5);
+        self->ZoomDown(-delta / 120 * 5);
 }
 
 /* 0x0A: right button up: an order to the map point where the button was pressed */
@@ -517,7 +505,7 @@ static void OnRightUp(CStateGame *self, const CEvn_Event *ev)
     unsigned flags = ev->wParam;
     if (flags == 0x18)
         flags = 0x10;
-    FUN_004c65c0_SendOrder(self, 0x1E0, flags, (unsigned)(mapY & 0xFFFF) << 16 | (mapX & 0xFFFF), g_localPlayer, 0, 0);
+    self->SendOrder(0x1E0, flags, (unsigned)(mapY & 0xFFFF) << 16 | (mapX & 0xFFFF), g_localPlayer, 0, 0);
 }
 
 /* 0x28: rebuild the list of the saves of this kind of game (cursor shape 4 meanwhile), then tell the GUI */
@@ -530,10 +518,7 @@ static void OnSave()
     S4R_SendCommand(0x26C, 0, 0x007B65F0);
 }
 
-#define FUN_004c6ce0_ClosePanels   ((void (CC_THISCALL *)(CStateGame *))0x004C6CE0)
-#define FUN_004c7230               ((void (CC_THISCALL *)(CStateGame *))0x004C7230)
 /* the game session sends a CEvn_Logic to the players in the mask (bit n = player n + 1) */
-#define FUN_0057ca90_SessionSendTo ((bool (CC_THISCALL *)(void *, CEvn_Event *, uint8_t mask))0x0057CA90)
 
 /* panel commands 0x26b (open) / 0x26c (refresh) with a pointer to the panel's data in this object */
 static void PanelMessage(char *me, unsigned type, int dataOffset) { S4R_SendCommand(type, 0, (unsigned)(uintptr_t)(me + dataOffset)); }
@@ -559,16 +544,16 @@ static void OnPanelSetting(CStateGame *self, const CEvn_Event *ev)
         break;
     case 4:
         if (!S4R_CheckGfxMode(ev->lParam)) {
-            FUN_004c66f0(self);
+            self->FillOptions();
             PanelMessage(me, 0x26B, 0xE4);
             return;
         }
         SG_INT(0xE8) = ev->lParam;
         break;
     }
-    FUN_004c6ce0_ClosePanels(self);
+    self->ApplyOptions();
     S4R_SendCommand(0x11);
-    FUN_004c66f0(self);
+    self->FillOptions();
     PanelMessage(me, 0x26B, 0xE4);
 }
 
@@ -592,17 +577,15 @@ static void OnChatRecipients(CStateGame *self, const CEvn_Event *ev)
         mask |= to ? 1 << (p - 1) : 0;
     }
     g_chatMask = mask;
-    FUN_004c66f0(self);
+    self->FillOptions();
     PanelMessage(me, 0x26B, 0x148);
 }
 
 /* the cheat code table (object at *0x629bcc) and its "enabled" override (-1 = ask the table) */
 #define g_pCheats       GAME_VAR(void *, 0x00629BCC)
 #define g_cheatsAllowed GAME_VAR(int, 0x00629BC0)
-#define FUN_00583a10    ((bool (CC_THISCALL *)(void *))0x00583A10)
 /* takes the std::string by value and destroys it */
 struct MsvcStringPod { char allocator; char *ptr; unsigned len, res; };
-#define FUN_004c70d0_CheatCommand ((void (CC_THISCALL *)(CStateGame *, MsvcStringPod))0x004C70D0)
 
 static void SendChat(const MsvcString *text)
 {
@@ -613,7 +596,7 @@ static void SendChat(const MsvcString *text)
     CEvn_Logic ev(0xFA5, 0, (uint8_t)g_localPlayer);
     ev.logic18 = (unsigned)(uintptr_t)buf;
     ev.logic1c = (uint16_t)len;
-    FUN_0057ca90_SessionSendTo(g_pNetGame, &ev, (uint8_t)(1 << (g_localPlayer - 1) | g_chatMask));
+    ((CNetGame *)g_pNetGame)->SendTo(&ev, (uint8_t)(1 << (g_localPlayer - 1) | g_chatMask));
 }
 
 /* 0x26: a line typed into the chat; wParam = std::string *. Lines starting with '!' are cheats */
@@ -637,8 +620,8 @@ static void OnChatText(CStateGame *self, const CEvn_Event *ev)
                                             : ((uint8_t (CC_THISCALL *)(void *))VFUNC(g_pCheats, 6))(g_pCheats) != 0;
         if (allowed &&
             ((bool (CC_THISCALL *)(void *, void *))VFUNC(g_pCheats, 2))(g_pCheats, g_gameSettings + (g_localPlayer + 0x37) * 16) &&
-            !FUN_00583a10(me + 0x20)) {
-            FUN_004c65c0_SendOrder(self, 0x1E8, 0, 0, g_localPlayer, 0, 0);
+            !((CGameType *)(me + 0x20))->Flag67()) {
+            self->SendOrder(0x1E8, 0, 0, g_localPlayer, 0, 0);
             return;
         }
         SG_BYTE(0xDA) = 0;
@@ -663,7 +646,7 @@ static void OnChatText(CStateGame *self, const CEvn_Event *ev)
         return;
     MsvcStringPod copy = {str->allocator, NULL, 0, 0};
     MSVCP60_AssignStr((MsvcString *)&copy, str, 0, MSVCP60_npos);
-    FUN_004c70d0_CheatCommand(self, copy);
+    self->CheatCommand(*(MsvcString *)&copy);
 }
 
 /* 0x25: leave the chat: the event itself goes to all other players as 0xfa4 */
@@ -672,7 +655,7 @@ static void OnChatLeave(CEvn_Event *ev)
     CEvn_Logic *lev = (CEvn_Logic *)ev;
     lev->type       = 0xFA4;
     lev->player     = (uint8_t)g_localPlayer;
-    FUN_0057ca90_SessionSendTo(g_pNetGame, lev, (uint8_t)~(1 << (g_localPlayer - 1)));
+    ((CNetGame *)g_pNetGame)->SendTo(lev, (uint8_t)~(1 << (g_localPlayer - 1)));
 }
 
 /* an event with the "handled" flag set, as some cases send it */
@@ -694,9 +677,6 @@ static void SendLogic(unsigned type, unsigned wParam, unsigned lParam = 0)
 /* the start position of the local player */
 static void SendGoHome() { S4R_SendCommand(0x13, (unsigned)g_players[g_localPlayer].f04, (unsigned)g_players[g_localPlayer].f00); }
 
-#define FUN_004c6530_TogglePause ((void (CC_THISCALL *)(CStateGame *))0x004C6530)
-#define FUN_004c7520             ((bool (CC_THISCALL *)(void *))0x004C7520)
-#define FUN_0057a2e0_CurrentTick ((int (CC_THISCALL *)(void *))0x0057A2E0)
 #define g_gameSpeed              GAME_VAR(int, 0x00652250)
 #define g_pGameClock             GAME_VAR(void *, 0x00A32A04)
 
@@ -710,7 +690,7 @@ static bool OnChar(CStateGame *self, const CEvn_Event *ev)
         return true;
     case 'P':
     case 'p':
-        FUN_004c6530_TogglePause(self);
+        self->TogglePause();
         return true;
     case ' ':
         CTextMsgHandler::ActivateLast();
@@ -739,7 +719,7 @@ static bool SetGfxMode(CStateGame *self, int mode)
     g_cfgGfxMode = mode;
     S4R_SaveGameSettings();
     SendHandled(0x11);
-    FUN_004c66f0(self);
+    self->FillOptions();
     PanelMessage(me, 0x26B, 0xE4);
     return true;
 }
@@ -752,7 +732,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
     int      step = g_cfgScrollStep;
     switch (key) {
     case VK_PAUSE:
-        FUN_004c6530_TogglePause(self);
+        self->TogglePause();
         return true;
     case VK_F12:
         SG_BYTE(0x1C) = 1; /* catch up with the session */
@@ -773,10 +753,10 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
             else
                 SG_INT(0x38) += step;
         }
-        FUN_004ca8c0_UpdateView(self);
+        self->UpdateView();
         return TabOrUnhandled(ev);
     case VK_BACK:
-        FUN_004c65c0_SendOrder(self, 0x19F, (ev->lParam >> 2 & 1) != 0, 0, g_localPlayer, 0, 0);
+        self->SendOrder(0x19F, (ev->lParam >> 2 & 1) != 0, 0, g_localPlayer, 0, 0);
         return TabOrUnhandled(ev);
     case VK_DELETE:
         /* with cheats on: ctrl+Delete ends the game */
@@ -800,11 +780,11 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
         return true;
     case VK_PRIOR:
     case VK_SUBTRACT:
-        FUN_004ca6c0_Zoom(self, 5);
+        self->ZoomUp(5);
         return TabOrUnhandled(ev);
     case VK_NEXT:
     case VK_ADD:
-        FUN_004ca7c0_Zoom(self, 5);
+        self->ZoomDown(5);
         return TabOrUnhandled(ev);
     case VK_TAB:
         if (ev->lParam != 0)
@@ -813,7 +793,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
         return true;
     case 'S':
         /* ctrl+S: quick save */
-        if (!g_pGameClock || !FUN_004c7520(g_pGameClock) || !(ev->lParam & 8))
+        if (!g_pGameClock || !((CStateGame *)g_pGameClock)->TicksAllowed() || !(ev->lParam & 8))
             return TabOrUnhandled(ev);
         if (SG_BYTE(0x84))
             SG_BYTE(0xE0) = 1; /* sent by CStateGame::Run with the next tick */
@@ -837,13 +817,13 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
             return true;
         }
         if ((ev->lParam & 0x1C) == 0 && (unsigned)SG_INT(0xCC) == group &&
-            SG_INT(0xD0) > FUN_0057a2e0_CurrentTick(NetSession()) - 6) {
+            SG_INT(0xD0) > ((CGameHost *)NetSession())->Tick() - 6) {
             SendLogic(0x1D9, group);
             return true;
         }
         SendLogic(0x1D8, group, ev->lParam >> 2 & 1);
         SG_INT(0xCC) = (int)group;
-        SG_INT(0xD0) = FUN_0057a2e0_CurrentTick(NetSession());
+        SG_INT(0xD0) = ((CGameHost *)NetSession())->Tick();
         return true;
     }
     }
@@ -857,12 +837,6 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
 #define BBSupportTracePrintF          ((void (CC_CDECL *)(unsigned, const char *, ...))IAT_PTR(0x005C1064))
 #define BBSupportIsDevelopmentMachine ((bool (CC_STDCALL *)(void))IAT_PTR(0x005C1048))
 #define FUN_004f69b0_Trace            ((void (CC_CDECL *)(const char *, ...))0x004F69B0)
-#define FUN_004f0720                  ((void (CC_THISCALL *)(void *, unsigned, int))0x004F0720)
-#define FUN_004f0710                  ((void (CC_THISCALL *)(void *))0x004F0710)
-#define FUN_00476cf0                  ((void (CC_THISCALL *)(void *, unsigned))0x00476CF0)
-#define FUN_00579ab0_DropPlayer       ((void (CC_THISCALL *)(void *, int))0x00579AB0)
-#define FUN_0057b360_IsLocalAddress   ((uint8_t (CC_THISCALL *)(void *, unsigned))0x0057B360)
-#define FUN_004ca690_AddressText      ((MsvcString * (CC_THISCALL *)(void *, MsvcString *, unsigned))0x004CA690)
 #define g_desyncTimeRandom            GAME_VAR(DWORD, 0x007B65E8)
 #define g_desyncTimeUpdate            GAME_VAR(DWORD, 0x007B65EC)
 
@@ -886,12 +860,12 @@ static void CheckSync(unsigned *kept, const CEvn_Event *ev, DWORD *time, const c
     CTextMsgHandler::ShowText((const char *)0x00652350 /* "DESYNC: Game not synchronized anymore!" */, 0, 0, 0, 1);
     BBSupportTracePrintF(3, trace);
     if (BBSupportIsDevelopmentMachine()) {
-        FUN_004f0720(GAME_VAR(void *, 0x0065D588), 0x80000001, 0);
-        FUN_004f0720(GAME_VAR(void *, 0x0065D58C), 0x80000001, 0);
+        GAME_VAR(CTraceRing *, 0x0065D588)->Dump(0x80000001, 0);
+        GAME_VAR(CTraceRing *, 0x0065D58C)->Dump(0x80000001, 0);
     }
-    FUN_004f0710(GAME_VAR(void *, 0x0065D588));
-    FUN_004f0710(GAME_VAR(void *, 0x0065D58C));
-    FUN_00476cf0(GAME_VAR(void *, 0x00A32A2C), 0x80000003);
+    GAME_VAR(CTraceRing *, 0x0065D588)->Stop();
+    GAME_VAR(CTraceRing *, 0x0065D58C)->Stop();
+    S4R_Stub_00476CF0(GAME_VAR(void *, 0x00A32A2C), 0x80000003);
 }
 
 /* 0xFA5: a chat line of another player: "[team] name: text" */
@@ -906,7 +880,7 @@ static void OnChatReceived(const CEvn_Event *ev)
     buf[2] = ']';
     buf[3] = ' ';
     MsvcWString name;
-    FUN_004a4410_GetPlayerName(&name, lev->player);
+    S4R_PlayerRecordName(&name, lev->player);
     size_t n = crt_wcstombs(buf + 4, name.CStr(), 0xA0) + 4;
     name.Free();
     if (n == (size_t)-1) /* bug of the original kept: checked after adding 4, so it never matches */
@@ -937,14 +911,14 @@ static void OnPlayerAddress(const CEvn_Event *ev)
             continue;
         unsigned ip  = (unsigned)GS_INT(0xA4 + 4 * i);
         char    *net = (char *)g_pNetGame;
-        bool     local = net[0x0C] ? FUN_0057b360_IsLocalAddress(*(void **)(net + 8), ip) != 0 : ip == 0x0100007F;
+        bool     local = net[0x0C] ? ((CGameHost *)*(void **)(net + 8))->IsLocalAddress(ip) != 0 : ip == 0x0100007F;
         if (local)
             continue;
         MsvcString text;
-        FUN_004ca690_AddressText(g_pNetGame, &text, (unsigned)GS_INT(0xA4 + 4 * i));
+        ((CNetGame *)g_pNetGame)->AddressText(&text, (unsigned)GS_INT(0xA4 + 4 * i));
         FUN_004f69b0_Trace((const char *)0x0065229C /* "Connectionloss: Removing Player index%i, with ip %s" */, i, text.CStr());
         text.Free();
-        FUN_00579ab0_DropPlayer(NetSession(), GS_INT(0xA4 + 4 * i));
+        ((CGameHost *)NetSession())->DropPlayer(GS_INT(0xA4 + 4 * i));
     }
 }
 
@@ -1047,8 +1021,6 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
 /* CStateGame::HandleEvent                                                   */
 /* ------------------------------------------------------------------------ */
 
-#define FUN_004caa30         ((void (CC_THISCALL *)(CStateGame *, unsigned, unsigned))0x004CAA30)
-#define FUN_004ca9f0_OnClose ((void (CC_THISCALL *)(CStateGame *))0x004CA9F0)
 
 /* the GUI controller at +0xb0 handles the event types of its range; vfunc 1 = HandleEvent */
 static void ToGuiController(CStateGame *self, const CEvn_Event *ev, unsigned line, const char *msg)
@@ -1076,7 +1048,7 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
     }
     switch (type) {
     case 0x03:
-        FUN_004ca9f0_OnClose(this);
+        ResetViewRect();
         return false;
     case 0x05: OnMouseMove(this, ev); return true;
     case 0x07: OnLeftDown(this, ev); return true;
@@ -1088,14 +1060,14 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
     case 0x0E: OnWheel(this, ev); return true;
     case 0x12: OnZoom(this, ev); return true;
     case 0x13:
-        FUN_004caa30(this, ev->lParam, ev->wParam);
+        CenterOn((int)ev->lParam, (int)ev->wParam);
         return true;
     case 0x14: return TabOrUnhandled(ev);
     case 0x17:
         EndRequested() = 1; /* CStateGame::Run ends the game with the next tick */
         return true;
     case 0x1A:
-        FUN_004c66f0(this);
+        FillOptions();
         PanelMessage(me, 0x26C, 0xE4);
         return true;
     case 0x1B: PanelMessage(me, 0x26C, 0x110); return true;
@@ -1104,18 +1076,18 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
     case 0x1E: PanelMessage(me, 0x26C, 0x148); return true;
     case 0x1F: OnPanelSetting(this, ev); return true;
     case 0x20:
-        FUN_004c6ce0_ClosePanels(this);
-        FUN_004c7230(this);
+        ApplyOptions();
+        ApplySoundOptions();
         return true;
-    case 0x21: FUN_004c6ce0_ClosePanels(this); return true;
+    case 0x21: ApplyOptions(); return true;
     case 0x22:
-        FUN_004c6ce0_ClosePanels(this);
+        ApplyOptions();
         CTextMsgHandler::SetMaxMessages(SG_INT(0x144));
         CTextMsgHandler::PurgeUnclassified();
         return true;
     case 0x23:
-        FUN_004c6ce0_ClosePanels(this);
-        FUN_004c66f0(this);
+        ApplyOptions();
+        FillOptions();
         PanelMessage(me, 0x26B, 0x148);
         return true;
     case 0x24: OnChatRecipients(this, ev); return true;
@@ -1128,14 +1100,14 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
     case 0x38: OnPlayerLeft(ev); return true;
     case 0x39: OnAITakesOver(this, ev); return true;
     case 0x6A:
-        FUN_004f0b70(ev->wParam);
+        S4R_ApplyClassMask(ev->wParam);
         return true;
     case 0x6E:
         if (ev->wParam == 0)
             CTextMsgHandler::ShowMessageFmt(0x8CC, 0, 1, 1);
         return true;
     case 0xFA2:
-        FUN_00579ab0_DropPlayer(NetSession(), g_players[((CEvn_Logic *)ev)->player].f08);
+        ((CGameHost *)NetSession())->DropPlayer(g_players[((CEvn_Logic *)ev)->player].f08);
         return true;
     case 0xFA3:
         if (BothActive(ev))
