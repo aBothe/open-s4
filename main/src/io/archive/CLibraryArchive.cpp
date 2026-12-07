@@ -37,6 +37,7 @@ namespace archive {
 #define LIB_CloseHandle ((int (CC_STDCALL *)(void *))IAT_PTR(0x005C1310))
 #define LIB_ReadFile    ((int (CC_STDCALL *)(void *, void *, uint32_t, uint32_t *, void *))IAT_PTR(0x005C12E8))
 #define LIB_bsearch    ((void *(CC_CDECL *)(const void *, const void *, size_t, size_t, int (CC_CDECL *)(const void *, const void *)))IAT_PTR(0x005C16AC))
+#define FUN_0059DB70_ArchiveDecode ((int (CC_THISCALL *)(CLibraryArchive *, uint32_t, void *, uint32_t, uint32_t))0x0059DB70)
 #define LIB_SetFilePtr  ((uint32_t (CC_STDCALL *)(void *, int32_t, int32_t *, uint32_t))IAT_PTR(0x005C12E4))
 
 static void *AllocZeroed(size_t n)
@@ -392,7 +393,54 @@ int CLibraryArchive::OpenLibrary(int32_t index)
     return (int)(uint32_t)fh;
 }
 
-/* 0x59e010: the file's entry is found by its directory and name; the key is the next one not used in its bucket */
+/* 0x59e180: a packed file is decoded once into its entry's buffer (the original's decoder, still original), then copied;
+ * a plain file is read from its library at its offset. A node with a block size (the open's flag, never set by the
+ * callers seen) is not rebuilt: it returns -1. */
+int CLibraryArchive::ReadKey(uint32_t key, void *dst, uint32_t size)
+{
+    SArchiveOpen *node = FindOpen(key);
+    if (!node)
+        return -1;
+    SArchiveFile *e = node->entry;
+    int lib = OpenLibrary((int32_t)e->index);
+    if (lib == -1)
+        return -1;
+    if (e->flags & 1) {
+        uint32_t remaining = e->unpacked - node->position;
+        if (remaining == 0)
+            return -2;
+        if (remaining < size)
+            return -1;
+        if (!e->reserved) {
+            e->reserved = (uint32_t)::operator new(e->unpacked);
+            if (FUN_0059DB70_ArchiveDecode(this, key, (void *)e->reserved, e->extra, 0) == -1)
+                return -1;
+        }
+        uint8_t *src = (uint8_t *)e->reserved + node->position;
+        uint8_t *out = (uint8_t *)dst;
+        for (uint32_t i = 0; i < size; i++)
+            out[i] = src[i];
+        node->position += size;
+        return (int)size;
+    }
+    if (node->flags != 0)
+        return -1;
+    uint32_t remaining = e->stored - node->position;
+    if (remaining > size)
+        remaining = size;
+    if (remaining == 0)
+        return -2;
+    if (LIB_SetFilePtr((void *)lib, (int32_t)(e->offset + node->position), 0, 0) == 0xFFFFFFFFu)
+        return -1;
+    uint32_t got = 0;
+    LIB_ReadFile((void *)lib, dst, remaining, &got, 0);
+    if (got != remaining)
+        return -1;
+    node->position += got;
+    return (int)got;
+}
+
+/* 0x59e010: the file''s entry is found by its directory and name; the key is the next one not used in its bucket */
 int CLibraryArchive::OpenFile(const char *name, uint32_t size)
 {
     char dirName[0x100], fileName[0x100];
@@ -452,6 +500,7 @@ void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveD
 }
 void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self) { self->Finish(); }
 int CC_THISCALL S4R_CLibraryArchive_OpenLibrary(CLibraryArchive *self, int32_t index) { return self->OpenLibrary(index); }
+int CC_THISCALL S4R_CLibraryArchive_ReadKey(CLibraryArchive *self, uint32_t key, void *dst, uint32_t size) { return self->ReadKey(key, dst, size); }
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_FindDir(CLibraryArchive *self, const char *name) { return self->FindDir(name); }
 SArchiveOpen *CC_THISCALL S4R_CLibraryArchive_FindOpen(CLibraryArchive *self, uint32_t key) { return self->FindOpen(key); }
 int CC_THISCALL S4R_CLibraryArchive_OpenFile(CLibraryArchive *self, const char *name, uint32_t size) { return self->OpenFile(name, size); }

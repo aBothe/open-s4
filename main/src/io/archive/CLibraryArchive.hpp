@@ -49,7 +49,7 @@ struct SArchiveFile {
 
 /* an open file: the key the game's file reads use (0x1C bytes) */
 struct SArchiveOpen {
-    void *buffer;          /* +0x00 */
+    uint32_t position;     /* +0x00: the read position (the bytes read so far) */
     uint16_t flags;        /* +0x04: the size of the buffer (the open's second argument) */
     uint16_t pad;          /* +0x06 */
     uint32_t link;         /* +0x08: -1 */
@@ -88,6 +88,8 @@ public:
     void Finish();
     /* 0x59d780: the directory of that name (NULL: the root); the sorted directories are searched by bsearch */
     SArchiveDir *FindDir(const char *name);
+    /* 0x59e180: reads up to size bytes of the file with that key into dst; returns the count, -1 on error, -2 at the end */
+    int ReadKey(uint32_t key, void *dst, uint32_t size);
     /* 0x59dd60: the handle of a library (opened when needed, through the cache of slots); -1 on failure */
     int OpenLibrary(int32_t index);
     /* 0x59dec0: moves a slot to the newest end of the cache list */
@@ -119,6 +121,7 @@ void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveD
 void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self);
 int CC_THISCALL S4R_CLibraryArchive_OpenFile(CLibraryArchive *self, const char *name, uint32_t size);
 int CC_THISCALL S4R_CLibraryArchive_OpenLibrary(CLibraryArchive *self, int32_t index);
+int CC_THISCALL S4R_CLibraryArchive_ReadKey(CLibraryArchive *self, uint32_t key, void *dst, uint32_t size);
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_FindDir(CLibraryArchive *self, const char *name);
 SArchiveOpen *CC_THISCALL S4R_CLibraryArchive_FindOpen(CLibraryArchive *self, uint32_t key);
 /* 0x59dae0: the file of that name in the directory (stdcall, the hook entry point too) */

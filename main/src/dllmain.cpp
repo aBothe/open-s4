@@ -235,6 +235,7 @@ static const hooks::Hook kHooks[] = {
     {0x0059DAE0, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)io::archive::S4R_ArchiveFindFile, "archive find file"},
     {0x0059DFE0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)io::archive::S4R_CLibraryArchive_FindOpen, "archive find open"},
     {0x0059DD60, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)io::archive::S4R_CLibraryArchive_OpenLibrary, "archive open library"},
+    {0x0059E180, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)io::archive::S4R_CLibraryArchive_ReadKey, "archive read"},
     {0x004E13E0, {0x83, 0xEC, 0x08, 0x8D, 0x44}, (void *)S4R_CheckFileCore, "script file check core"},
     {0x004E17D0, {0x81, 0xEC, 0x04, 0x02, 0x00}, (void *)game::script::S4R_LuaCheckFiles, "script LuaCheckFiles"},
     {0x004E1720, {0x56, 0x57, 0x6A, 0x01, 0xE8}, (void *)game::script::S4R_LuaCheckFile, "script LuaCheckFile"},
