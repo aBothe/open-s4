@@ -151,6 +151,7 @@ Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSec
 | `src/game/states/CStateCampaign3X3.cpp` | CGameStateHandler, CStateCampaign3X3 | CStateCampaign3X3, "The Three Races Campaign" (dialog 8), and the campaign progress stored in Config\MiscData2 |
 | `src/game/states/CStateCredits.cpp` | CStateCredits | CStateCredits, the credits: four dialogs scrolling over the music of the menus |
 | `src/game/states/CStateMessageBox.cpp` | CStateMessageBox | CStateMessageBox, a text in the error dialog (dialog 0x14) |
+| `src/game/CGameScriptManager.cpp` | CGameScriptManager | CGameScriptManager, the event handlers of the game's Lua scripts |
 | `src/game/states/CStateTutorial.cpp` | CStateTutorial | CStateTutorial, the tutorial menu (dialog 0xB) and the start of a tutorial |
 | `src/game/states/CStateVictoryScreen.cpp` | CStateVictoryScreen | CStateVictoryScreen, the screen after a won mission (dialog 0xC) |
 | `src/game/states/CStateEndStatistic.cpp` | CStateEndStatistic | CStateEndStatistic, the statistics after a game (dialog 0xD, details dialog 0x15) |
@@ -178,6 +179,7 @@ Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSec
 | `src/game/states/CStateVictoryScreen.cpp` | `CStateVictoryScreen` (0x4DD7F0-0x4DDCA0): the victory picture after the third mission of a campaign (dialog 0xC; any key or click ends it; its dialog procedure 0x540B80 is original). Reached by winning Romans 1, 2 and 3 with the chat cheats `!incubation2` then `!win`: the victory picture and the screen after it are pixel-identical to the original's. |
 | `src/game/states/CStateMessageBox.cpp` | `CStateMessageBox` (0x4DC020-0x4DC690): a text in the error dialog (dialog 0x14, procedure 0x53EF70 original; the parameter is a text id or, from 0xEFC, a pointer to the text); Esc / Space / OK close it. Seen with the failed load (`loadtest.ps1 -DeleteBeforeOk`): the message box screenshot is pixel-identical to the original's. |
 | `src/game/states/CStateTutorial.cpp` | `CStateTutorial` (0x4DD060-0x4DD750): the tutorial menu of the main menu's "Einführung" button (dialog 0xB, procedure 0x5433B0 original): Esc back to the main menu, a chosen tutorial loads its map (`CGameSettings::LoadMap`, error dialog 0x14 on failure) and starts the game. The menu and Tutorial 1's start look the same as in the original (screenshots). |
+| `src/game/CGameScriptManager.cpp` | `CGameScriptManager` (0x7792A0, vtable 0x5CC810): the event handlers of the game's Lua scripts (Lua is linked into S4_Main.exe with the old global-state API; its functions 0x5A3xxx-0x5A4xxx stay original): `Update` (0x47DD10: start, every-tick, every-5th-tick and every-8th-tick events), `FireEvent` with 0-4 number arguments (0x47DDF0-0x47E160), `SetGlobalNumber` (0x47DCD0). Not rebuilt: loading the script files (`CStdScriptFile`, `CScriptManager`), registering the functions, the commands the scripts call. Checked with tutorial 1 (its script texts advance like the original's) and a seed trace of Romans 1. |
 | `src/winmain.cpp` | CGameStateHandler | WinMain of S4_Main.exe (original at 0x582800) |
 
 

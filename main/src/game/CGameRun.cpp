@@ -41,7 +41,6 @@ static void Trace(const char *format)
     }
 }
 
-#define FUN_0047dd10_Script_Update   ((void (CC_THISCALL *)(void *, unsigned))0x0047DD10)
 #define FUN_00415e80_Animal_Update   ((void (CC_THISCALL *)(void *))0x00415E80)
 
 #define g_pLogic      GAME_VAR(CLogic *, 0x00A32A28)
@@ -374,7 +373,7 @@ bool CC_CDECL S4R_GameRun_Run()
     Trace((const char *)0x00654B88); /* "--> Tiling::Update()" */
     ((void (CC_THISCALL *)(void *))VFUNC(g_pTiling, 2))(g_pTiling);
     Trace((const char *)0x00654B58); /* "--> Script::Update()" */
-    FUN_0047dd10_Script_Update(g_pScript, GT_INT(0));
+    ((CGameScriptManager *)g_pScript)->Update(GT_INT(0));
     Trace((const char *)0x00654B28); /* "--> Animal::Update()" */
     FUN_00415e80_Animal_Update(g_animals);
     Trace((const char *)0x00654AF8); /* "--> Sound::Update()" */
