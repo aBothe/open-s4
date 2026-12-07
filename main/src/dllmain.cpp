@@ -124,6 +124,15 @@ static const Hook kHooks[] = {
     {0x004E8490, {0x6A, 0xFF, 0x68, 0x28, 0x94}, (void *)S4R_ReadSettings, "ReadSettings"},
     {0x004E90A0, {0x6A, 0xFF, 0x68, 0x55, 0x94}, (void *)S4R_SetPlayerName, "SetPlayerName"},
     {0x004E9220, {0x6A, 0xFF, 0x68, 0x84, 0x94}, (void *)S4R_LoadAINames, "LoadAINames"},
+    /* message box (CStateMessageBox.cpp) */
+    {0x004DC020, {0x6A, 0xFF, 0x68, 0xAB, 0x8A}, (void *)CStateMessageBox::Create, "CStateMessageBox factory"},
+    {0x004DC080, {0x6A, 0xFF, 0x68, 0xC8, 0x8A}, (void *)S4R_CStateMessageBox_ctor, "CStateMessageBox ctor"},
+    {0x004DC240, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateMessageBox_DeletingDtor, "CStateMessageBox deleting dtor"},
+    {0x004DC260, {0x6A, 0xFF, 0x68, 0xE8, 0x8A}, (void *)S4R_CStateMessageBox_dtor, "CStateMessageBox dtor"},
+    {0x004DC2B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateMessageBox_HandleEvent, "CStateMessageBox::HandleEvent"},
+    {0x004DC380, {0xA0, 0x20, 0x89, 0x7B, 0x00}, (void *)S4R_CStateMessageBox_Run, "CStateMessageBox::Run"},
+    {0x004DC3F0, {0x6A, 0xFF, 0x68, 0x64, 0x8B}, (void *)S4R_CStateMessageBox_Open, "CStateMessageBox::Open"},
+    {0x004DC690, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateMessageBox_CreateGui, "CStateMessageBox::CreateGui"},
     /* victory screen (CStateVictoryScreen.cpp) */
     {0x004DD7F0, {0x6A, 0xFF, 0x68, 0xEB, 0x8C}, (void *)CStateVictoryScreen::Create, "CStateVictoryScreen factory"},
     {0x004DD850, {0x6A, 0xFF, 0x68, 0x08, 0x8D}, (void *)S4R_CStateVictoryScreen_ctor, "CStateVictoryScreen ctor"},
