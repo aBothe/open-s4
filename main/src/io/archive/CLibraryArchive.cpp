@@ -21,7 +21,7 @@ static_assert(__builtin_offsetof(io::archive::CLibraryArchive, dirs) == 0x1C0, "
 static_assert(__builtin_offsetof(io::archive::CLibraryArchive, dirFlags) == 0x1C4, "archive layout");
 static_assert(__builtin_offsetof(io::archive::CLibraryArchive, nextKey) == 0x0C, "archive layout");
 static_assert(__builtin_offsetof(io::archive::CLibraryArchive, buckets) == 0x24, "archive layout");
-static_assert(__builtin_offsetof(io::archive::CLibraryArchive, lruHead) == 0x1B4, "archive layout");
+static_assert(__builtin_offsetof(io::archive::CLibraryArchive, slotOldest) == 0x1B4, "archive layout");
 static_assert(sizeof(io::archive::SArchiveOpen) == 0x1C, "open node size");
 
 namespace io {
@@ -332,6 +332,66 @@ void CLibraryArchive::Finish()
     }
 }
 
+/* 0x59dec0: the slot moves to the newest end; the links are those of the original (newer at +4, older at +8) */
+void CLibraryArchive::MoveSlotToNewest(SArchiveSlot *slot)
+{
+    if (!slot || slot == slotNewest)
+        return;
+    if (slot == slotOldest) {
+        SArchiveSlot *nw = slot->newer;
+        slotOldest = nw;
+        nw->older = 0;
+    } else {
+        SArchiveSlot *ol = slot->older;
+        ol->newer = slot->newer;
+    }
+    slot->newer->older = slot->older;
+    slot->older = slotNewest;
+    slot->newer = 0;
+    slotNewest->newer = slot;
+    slotNewest = slot;
+}
+
+/* 0x59dd60: a library that is open gives its handle (its slot moves to the newest end); otherwise the oldest slot is
+ * reused: its library is closed, and the library is opened with the file name of the library */
+int CLibraryArchive::OpenLibrary(int32_t index)
+{
+    if (index < 0 || (uint32_t)index >= libCount)
+        return -1;
+    SArchiveLib *lib = &libs[index];
+    uint32_t h = lib->handle;
+    if (h && h != 0xFFFFFFFFu) {
+        SArchiveSlot *s = slotNewest;
+        while (s && s->index != (uint32_t)index)
+            s = s->older;
+        MoveSlotToNewest(s);
+        return (int)h;
+    }
+    if (openLimit != 0) {
+        /* with a limit, a free slot must exist (the original faults when none does) */
+        SArchiveSlot *s = slotNewest;
+        while (s && s->index != 0xFFFFFFFFu)
+            s = s->older;
+        if (!s)
+            return -1;
+    }
+    void *fh = LIB_CreateFileA(lib->name, 0x80000000u, 1, 0, 3, 0x80, 0);
+    if (fh == (void *)-1)
+        return -1;
+    SArchiveSlot *slot = slotOldest;
+    if (!slot) {
+        LIB_CloseHandle(fh);
+        return -1;
+    }
+    /* the handle of the slot's old library is closed (not reset in the library, as the original) */
+    if (slot->index < libCount)
+        LIB_CloseHandle((void *)libs[slot->index].handle);
+    slot->index = (uint32_t)index;
+    lib->handle = (uint32_t)fh;
+    MoveSlotToNewest(slot);
+    return (int)(uint32_t)fh;
+}
+
 /* 0x59e010: the file's entry is found by its directory and name; the key is the next one not used in its bucket */
 int CLibraryArchive::OpenFile(const char *name, uint32_t size)
 {
@@ -391,6 +451,7 @@ void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveD
     self->InsertFile(dir, name, rec, id, flags);
 }
 void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self) { self->Finish(); }
+int CC_THISCALL S4R_CLibraryArchive_OpenLibrary(CLibraryArchive *self, int32_t index) { return self->OpenLibrary(index); }
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_FindDir(CLibraryArchive *self, const char *name) { return self->FindDir(name); }
 SArchiveOpen *CC_THISCALL S4R_CLibraryArchive_FindOpen(CLibraryArchive *self, uint32_t key) { return self->FindOpen(key); }
 int CC_THISCALL S4R_CLibraryArchive_OpenFile(CLibraryArchive *self, const char *name, uint32_t size) { return self->OpenFile(name, size); }

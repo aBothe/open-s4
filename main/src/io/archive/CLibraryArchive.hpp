@@ -59,6 +59,13 @@ struct SArchiveOpen {
     SArchiveOpen *next;    /* +0x18: the next node of the bucket */
 };
 
+/* a slot of the library cache: one per open library (the list is ordered from the oldest to the newest) */
+struct SArchiveSlot {
+    uint32_t index;        /* +0x00: the library, -1 when free */
+    SArchiveSlot *newer;   /* +0x04 */
+    SArchiveSlot *older;   /* +0x08 */
+};
+
 /* one library (0x18 bytes) */
 struct SArchiveLib {
     char *name;            /* +0x00 */
@@ -81,6 +88,10 @@ public:
     void Finish();
     /* 0x59d780: the directory of that name (NULL: the root); the sorted directories are searched by bsearch */
     SArchiveDir *FindDir(const char *name);
+    /* 0x59dd60: the handle of a library (opened when needed, through the cache of slots); -1 on failure */
+    int OpenLibrary(int32_t index);
+    /* 0x59dec0: moves a slot to the newest end of the cache list */
+    void MoveSlotToNewest(SArchiveSlot *slot);
     /* 0x59dfe0: the open file with that key (NULL when none) */
     SArchiveOpen *FindOpen(uint32_t key);
     /* 0x59e010: opens a file of the archive by its path; returns the key of the open file, or -1 */
@@ -94,8 +105,8 @@ public:
     uint32_t dirCap;       /* +0x1C */
     uint32_t dirCount;     /* +0x20 */
     SArchiveOpen *buckets[100]; /* +0x24: the open files by key % 100 */
-    SArchiveOpen *lruHead; /* +0x1B4 */
-    SArchiveOpen *lruTail; /* +0x1B8 */
+    SArchiveSlot *slotOldest;  /* +0x1B4: the slot reused by the next open */
+    SArchiveSlot *slotNewest;  /* +0x1B8 */
     SArchiveLib *libs;     /* +0x1BC */
     SArchiveDir *dirs;     /* +0x1C0 */
     uint32_t dirFlags;     /* +0x1C4: bit 0 = directories sorted */
@@ -107,6 +118,7 @@ SArchiveDir *CC_THISCALL S4R_CLibraryArchive_AddDir(CLibraryArchive *self, const
 void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags);
 void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self);
 int CC_THISCALL S4R_CLibraryArchive_OpenFile(CLibraryArchive *self, const char *name, uint32_t size);
+int CC_THISCALL S4R_CLibraryArchive_OpenLibrary(CLibraryArchive *self, int32_t index);
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_FindDir(CLibraryArchive *self, const char *name);
 SArchiveOpen *CC_THISCALL S4R_CLibraryArchive_FindOpen(CLibraryArchive *self, uint32_t key);
 /* 0x59dae0: the file of that name in the directory (stdcall, the hook entry point too) */
