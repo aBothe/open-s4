@@ -13,6 +13,7 @@ namespace stream {
 #define IAT_ios_clear         ((void (CC_THISCALL *)(void *, int, bool))IAT_PTR(0x005C15A0))
 #define IAT_insert_char       ((void *(CC_CDECL *)(void *, char))IAT_PTR(0x005C14E0))   /* operator<<(ostream&, char) */
 #define IAT_insert_uint       ((void *(CC_THISCALL *)(void *, unsigned))IAT_PTR(0x005C157C))
+#define IAT_insert_bool       ((void *(CC_THISCALL *)(void *, uint32_t))IAT_PTR(0x005C1574)) /* operator<<(bool) */
 #define IAT_put_char          ((void *(CC_THISCALL *)(void *, char))IAT_PTR(0x005C15B4))
 #define IAT_freeze            ((void (CC_THISCALL *)(void *, bool))IAT_PTR(0x005C15AC))
 #define IAT_ostrstream_dtor   ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C15A8))
@@ -68,6 +69,11 @@ void *COStrStream::InsertChar(char c)
 void *COStrStream::InsertUint(void *stream, unsigned v)
 {
     return IAT_insert_uint(stream, v);
+}
+
+void *COStrStream::InsertBool(void *stream, uint32_t v)
+{
+    return IAT_insert_bool(stream, v);
 }
 
 void COStrStream::PutChar(char c)
