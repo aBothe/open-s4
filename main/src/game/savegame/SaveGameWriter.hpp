@@ -30,6 +30,7 @@ public:
     void SaveFlyingEntities(void *manager);                       /* 0x46EE00: chunk 0xA8 */
     void SaveBuildings(void *manager);                            /* 0x423F30: chunks 0xA2 and 0xB6 */
     void SaveMapObjects(void *manager);                           /* 0x475610: chunk 0xAA */
+    void SaveEcoSectors(void *manager);                           /* 0x4A0140: chunk 0xB4 */
 
 private:
     io::CMapFile *file_;

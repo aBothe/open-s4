@@ -136,6 +136,11 @@ void SaveGameWriter::SaveMapObjects(void *manager)
     S4R_MapObjects_Save(manager, file_);
 }
 
+void SaveGameWriter::SaveEcoSectors(void *manager)
+{
+    S4R_EcoSectors_Save(manager, file_);
+}
+
 }
 }
 

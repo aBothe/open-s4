@@ -483,6 +483,7 @@ void  CC_THISCALL S4R_FlyingEntities_Save(void *self, CMapFile *f); /* 0x46ee00 
 void  CC_THISCALL S4R_Settlers_Save(void *self, CMapFile *f); /* 0x454b30 */
 void  CC_THISCALL S4R_Buildings_Save(void *self, CMapFile *f); /* 0x423f30 */
 void  CC_THISCALL S4R_MapObjects_Save(void *self, CMapFile *f); /* 0x475610 */
+void  CC_THISCALL S4R_EcoSectors_Save(void *self, CMapFile *f); /* 0x4a0140 */
 
 /* CGameRun.cpp */
 bool  CC_CDECL    S4R_GameRun_Run();                                                          /* 0x4e5030: one game tick */

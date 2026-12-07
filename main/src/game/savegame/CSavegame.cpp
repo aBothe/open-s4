@@ -17,7 +17,6 @@
 #include "game/savegame/SaveGameWriter.hpp"
 
 /* the parts that write themselves */
-#define FUN_004a0140_EcoSectors_Save ((void (CC_THISCALL *)(void *, void *))0x004A0140)
 /* the traders' list, built for the save only (0x14 bytes) */
 #define FUN_004b1340_Traders_ctor    ((void (CC_THISCALL *)(void *))0x004B1340)
 #define FUN_004b1180_Traders_dtor    ((void (CC_THISCALL *)(void *))0x004B1180)
@@ -68,7 +67,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.WriteObject(0x8F, 0, effects ? effects + 4 : NULL, "EFFECTS", 0);
     w.WriteObject(0x96, 0, g_pAI, "AI", 0);
     w.WriteSection("ES", 0);
-    FUN_004a0140_EcoSectors_Save((void *)0x00779890, f);
+    w.SaveEcoSectors((void *)0x00779890);
     w.WriteSection("MAPOBJS", 0);
     w.SaveMapObjects(g_pMapObjects);
     w.WriteSection("DECOOBJS", 0);
