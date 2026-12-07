@@ -52,8 +52,8 @@ class CLibraryArchive {
 public:
     /* 0x59d820: the directory of that name (added when it is new) */
     SArchiveDir *AddDir(const char *name);
-    /* 0x59d940: inserts a file of a library record into a directory, or overwrites an existing entry. NOT hooked yet: with this hook the game crashes at start-up in BB_Support.dll (the archive read of a file); the cause is not found. */
-    void InsertFile(SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t unused, uint16_t index);
+    /* 0x59d940: inserts a file of a library record into a directory, or overwrites an existing entry. The entry gets the low word of `id` (the library index, the fourth argument); bit 0 of `flags` (the fifth argument) keeps an existing entry. */
+    void InsertFile(SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags);
     /* 0x59d470: shrinks the lists and sorts them (bit 0 of the flags) */
     void Finish();
 
@@ -67,7 +67,7 @@ public:
 
 /* hook entry points (thiscall, the object in ECX) */
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_AddDir(CLibraryArchive *self, const char *name);
-void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t unused, uint16_t index);
+void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags);
 void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self);
 
 }

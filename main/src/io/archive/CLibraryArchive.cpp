@@ -87,11 +87,11 @@ SArchiveDir *CLibraryArchive::AddDir(const char *name)
 }
 
 /* 0x59d940: a found entry is overwritten unless `index` has bit 0 set (then it is kept) */
-void CLibraryArchive::InsertFile(SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t, uint16_t index)
+void CLibraryArchive::InsertFile(SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags)
 {
     SArchiveFile *f = FUN_0059DAE0_ArchiveFindFile(name, dir);
     if (f) {
-        if (index & 1)
+        if (flags & 1)
             return;
     } else {
         dir->flags &= (uint16_t)~1u;
@@ -118,7 +118,7 @@ void CLibraryArchive::InsertFile(SArchiveDir *dir, const char *name, const SArch
     f->offset = rec->offset;
     f->stored = rec->stored;
     f->unpacked = rec->unpacked;
-    f->index = index;
+    f->index = (uint16_t)id;   /* the fourth argument: the library (the original reads it after a push) */
     f->flags = rec->flags;
     f->extra = rec->extra;
 
@@ -166,9 +166,9 @@ void CLibraryArchive::Finish()
 
 /* hook entry points */
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_AddDir(CLibraryArchive *self, const char *name) { return self->AddDir(name); }
-void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t unused, uint16_t index)
+void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags)
 {
-    self->InsertFile(dir, name, rec, unused, index);
+    self->InsertFile(dir, name, rec, id, flags);
 }
 void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self) { self->Finish(); }
 
