@@ -36,12 +36,23 @@ public:
     /* 0x526010 (cdecl): unregister if listed, then register at its own position (+0x18) */
     void Reregister();
 
+    /* 0x523840 (fastcall): take the walker out of its job list; returns the list's new head (0 for none) */
+    CWalking *Detach();
+    /* 0x5238E0 (thiscall, one argument): make this walker a member of the job list of target, after target.
+       Detaches it first (virtual slot 12) and takes the kind of the target (virtual slot 15) */
+    void AttachTo(CWalking *target);
+    /* 0x5237A0 (fastcall): the base destructor; sets the vtable to CWalkingBase while it detaches */
+    void DestroyBase();
+    /* 0x523820 (thiscall, one argument): the deleting destructor; frees the object when bit 0 of flags is set */
+    void *DeletingDestructor(int flags);
+
     void     *vtbl;          /* +0x00 */
     int       kind;          /* +0x04 */
     uint16_t  id;            /* +0x08 (the walker's index in the object table) */
     uint8_t   flag;          /* +0x0A (the kind byte of the object table) */
     uint16_t  word0C;        /* +0x0C: an index into the tables 0x9A4174 (flag 2 or 4 set) or 0x9B8B90 (flag 1 set) */
-    uint8_t   pad0E[0x14 - 0x0E];
+    uint8_t   pad0E[0x10 - 0x0E];
+    int       savedPos;      /* +0x10: set to the position (+0x18) by Detach; its use is not known */
     uint8_t   byte14;        /* +0x14: its low nibble decides whether the cell's influence is changed */
     uint8_t   pad15[0x18 - 0x15];
     int       pos;           /* +0x18 */
@@ -50,10 +61,19 @@ public:
     uint8_t   byte20;        /* +0x20: its high nibble is the group of the influence */
     uint8_t   pad21[0x34 - 0x21];
     int       arg;           /* +0x34 */
-    uint8_t   rest[0xC0 - 0x38];
+    uint8_t   pad38[0xB4 - 0x38];
+    /* the job list (names are guesses): the walkers of one job are linked in a ring-less list; linkHead is the
+       first one and is 0 in the first one itself (0x523840 / 0x5238E0) */
+    CWalking *linkPrev;      /* +0xB4 */
+    CWalking *linkNext;      /* +0xB8 */
+    CWalking *linkHead;      /* +0xBC */
 };
 
 static_assert(sizeof(CWalking) == 0xC0, "walker size");
+static_assert(offsetof(CWalking, savedPos) == 0x10, "savedPos");
+static_assert(offsetof(CWalking, linkPrev) == 0xB4, "linkPrev");
+static_assert(offsetof(CWalking, linkNext) == 0xB8, "linkNext");
+static_assert(offsetof(CWalking, linkHead) == 0xBC, "linkHead");
 static_assert(offsetof(CWalking, kind) == 0x04, "kind");
 static_assert(offsetof(CWalking, id) == 0x08, "id");
 static_assert(offsetof(CWalking, flag) == 0x0A, "flag");
@@ -73,5 +93,9 @@ void CC_CDECL S4R_CWalking_Register(game::movement::CWalking *self, int pos);
 void CC_CDECL S4R_CWalking_Unregister(game::movement::CWalking *self, int pos);
 void CC_CDECL S4R_CWalking_UnregisterIfListed(game::movement::CWalking *self);
 void CC_CDECL S4R_CWalking_Reregister(game::movement::CWalking *self);
+game::movement::CWalking *CC_FASTCALL S4R_CWalkingBase_Detach(game::movement::CWalking *self);
+void CC_THISCALL S4R_CWalkingBase_AttachTo(game::movement::CWalking *self, game::movement::CWalking *target);
+void CC_FASTCALL S4R_CWalkingBase_DestroyBase(game::movement::CWalking *self);
+void *CC_THISCALL S4R_CWalkingBase_DeletingDestructor(game::movement::CWalking *self, int flags);
 
 #endif

@@ -168,8 +168,90 @@ void CWalking::Reregister()
     Register(pos);
 }
 
+/* the vtables: the base class (set while the base destructor detaches) and CWalking itself */
+#define WALK_VTBL_BASE ((void *)0x005F937C)
+#define WALK_VTBL      ((void *)0x005F933C)
+
+/* 0x523840 (fastcall): the walker leaves its job list. The list's head is the first member; a member after the
+   head takes the head's place. Returns the new head (0 when the list is empty). The original also keeps the
+   position in +0x10 (savedPos). */
+CWalking *CWalking::Detach()
+{
+    savedPos = pos;
+    CWalking *prev = linkPrev;
+    if (prev != 0) {
+        if (linkNext == 0) {
+            prev->linkNext = 0;
+        } else {
+            prev->linkNext = linkNext;
+            linkNext->linkPrev = prev;
+        }
+        linkPrev = 0;
+        linkNext = 0;
+        linkHead = 0;
+        return 0;
+    }
+    CWalking *next = linkNext;
+    linkPrev = 0;
+    linkNext = 0;
+    linkHead = 0;
+    if (next != 0) {
+        /* next becomes the head: the others of the list point to it */
+        CWalking *after = next->linkNext;
+        next->linkPrev = 0;
+        next->linkHead = 0;
+        for (; after != 0; after = after->linkNext)
+            after->linkHead = next;
+    }
+    return next;
+}
+
+/* 0x5238E0 (thiscall, one argument): the walker joins the job list of target, right after it. Its kind is then
+   the value of target's virtual slot 15. The original writes 8 into target's dword at +0x08 when target's +0x10
+   is not negative (kept as it is; the reason is not known). */
+void CWalking::AttachTo(CWalking *target)
+{
+    if (linkHead == target)
+        return;
+    ((void (CC_THISCALL *)(void *))VFUNC(this, 12))(this); /* Detach, through the vtable */
+    linkPrev = target;
+    linkNext = target->linkNext;
+    linkHead = target;
+    if (target->linkNext != 0)
+        target->linkNext->linkPrev = this;
+    target->linkNext = this;
+    if (target->savedPos >= 0)
+        *(uint32_t *)&target->id = 8; /* bug of the original kept: writes the id and flag of target */
+    kind = ((int (CC_THISCALL *)(void *))VFUNC(target, 15))(target);
+}
+
+/* 0x5237A0 (fastcall): the base destructor. The vtable is CWalkingBase while the walker detaches (the original
+   runs this with an SEH frame, which only restores the exception list; nothing in here throws). */
+void CWalking::DestroyBase()
+{
+    vtbl = WALK_VTBL_BASE;
+    Detach();
+    vtbl = WALK_VTBL;
+}
+
+/* 0x523820 (thiscall, one argument): the deleting destructor of CWalkingBase; the subclasses' ones (0x524DD0 and
+   the others) reach the base destructor the same way */
+void *CWalking::DeletingDestructor(int flags)
+{
+    DestroyBase();
+    if ((flags & 1) != 0)
+        game_delete(this);
+    return this;
+}
+
 }
 }
+
+/* the hooks of the base methods (CWalking.hpp) */
+game::movement::CWalking *CC_FASTCALL S4R_CWalkingBase_Detach(game::movement::CWalking *self) { return self->Detach(); }
+void CC_THISCALL S4R_CWalkingBase_AttachTo(game::movement::CWalking *self, game::movement::CWalking *target) { self->AttachTo(target); }
+void CC_FASTCALL S4R_CWalkingBase_DestroyBase(game::movement::CWalking *self) { self->DestroyBase(); }
+void *CC_THISCALL S4R_CWalkingBase_DeletingDestructor(game::movement::CWalking *self, int flags) { return self->DeletingDestructor(flags); }
 
 /* cdecl thunks for the hooks */
 game::movement::CWalking *CC_CDECL S4R_CWalking_Create(int kind, int arg) { return game::movement::CWalking::Create(kind, arg); }
