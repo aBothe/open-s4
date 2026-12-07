@@ -6,6 +6,7 @@
 
 /* BaseLib CFile / CFileEx (classes from ..\BaseLib\Include\File.h and FileEx.h, inlined by the compiler).
  * They keep the original vtables; their out-of-line member functions are rebuilt in CFile.cpp. */
+namespace io {
 struct CFile {                  /* CFile : IFile, 0x30 bytes (RTTI ".?AVCFile@@") */
     const void *vptr;              /* +0x00 */
     MsvcString  name;              /* +0x04 */
@@ -14,6 +15,7 @@ struct CFile {                  /* CFile : IFile, 0x30 bytes (RTTI ".?AVCFile@@"
     int         field28;           /* +0x28 */
     int         field2c;           /* +0x2c */
 };
+}
 #define VTBL_IFile_base     ((const void *)0x005C1B48)
 #define VTBL_CFile          ((const void *)0x005C1B68)
 #define FILE_H              "..\\BaseLib\\Include\\File.h"

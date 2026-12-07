@@ -7,6 +7,7 @@
 
 /* The victory screen (state factory 0x4DD7F0, vtable 0x5DA578; 4 bytes) after winning a mission (dialog 0xC of
    the start screens, its dialog procedure 0x540B80 is original). Any key or mouse click ends it. */
+namespace game::states {
 class CStateVictoryScreen : public CGameState {
 public:
     explicit CStateVictoryScreen(int param);          /* 0x4dd850 */
@@ -17,6 +18,7 @@ public:
     bool CreateGui(void *guiSet);                     /* 0x4ddca0, a copy of 0x4d6050 for dialog 0xC */
     static CGameState *CC_CDECL Create(int param);    /* 0x4dd7f0 */
 };
+}
 S4R_STATE_HOOKS(CStateVictoryScreen)
 bool CC_THISCALL S4R_CStateVictoryScreen_CreateGui(CStateVictoryScreen *self, void *guiSet);
 

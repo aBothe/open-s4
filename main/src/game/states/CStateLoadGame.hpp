@@ -6,6 +6,7 @@
 #include "game/states/CGameState.hpp"
 
 /* the list of the save games of one kind (dialog 6), CStateLoadGame.cpp; 0xC bytes, vtable 0x5D91A0 */
+namespace game::states {
 class CStateLoadGame : public CGameState {
 public:
     int saveType; /* +4: game kind (CGameSettings +0x290) the saves must have: 3 single player, 1 / 2 network */
@@ -18,14 +19,17 @@ public:
     void Open();                                   /* 0x4cb060 */
     static CGameState *CC_CDECL Create(int param); /* 0x4cab50 */
 };
+}
 S4R_STATE_HOOKS(CStateLoadGame)
 
 /* the save list (globals at 0x7B65F0..0x7B660C and the table at 0x7B6618) */
+namespace game::states {
 struct SaveEntry {    /* 0x30 bytes */
     MsvcString file;  /* "<name>.exe" as found in Save\ */
     MsvcString name;  /* the file name up to ".exe": what the list shows and what is loaded */
     MsvcString text;  /* the text stored in the save's header */
 };
+}
 void CC_CDECL     S4R_BuildSaveList(int saveType, int subType, int unused);                     /* 0x4cb080 */
 void CC_CDECL     S4R_FreeSaveList();                                                           /* 0x4cb520 */
 void CC_THISCALL  S4R_SaveEntry_dtor(SaveEntry *self);                                          /* 0x4cb560 */

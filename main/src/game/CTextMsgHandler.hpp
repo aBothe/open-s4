@@ -8,6 +8,7 @@
 /* CTextMsgHandler.cpp */
 
 /* One message on the screen (0x24 bytes, allocated with the game's new, zeroed). */
+namespace game {
 struct SGameMessage {
     int      textId;      /* +0x00: text id (0x2A7: a chat line, 0xEFC: a given text; both carry their own text) */
     int      param;       /* +0x04: the sender / player; messages with equal id, param and position are duplicates */
@@ -22,16 +23,20 @@ struct SGameMessage {
     uint8_t  pad1f;
     char    *text;        /* +0x20: formatted text, or NULL (then the text manager's text of textId) */
 };
+}
 
 /* A std::vector<SGameMessage *> (VC6: allocator byte, first, last, end) */
+namespace game {
 struct SMessageVector {
     void          *alloc;
     SGameMessage **first, **last, **end;
 };
+}
 
 /* The message line of the game screen (RTTI CTextMsgHandler, vtable 0x5F4F04, the event handler is its
    slot 0). The queue is a global (vector at 0x7D20D0, at most *0x65DCA0 messages); the functions around
    it are free functions of the original, kept here as static members. Their names are guesses. */
+namespace game {
 class CTextMsgHandler {
 public:
     static const char *GetKey(unsigned textId);                       /* 0x4f3200: the config key name of a text id */
@@ -56,5 +61,6 @@ public:
     static void Refresh(int force, int byte2);                        /* 0x4f6530: send the list to the GUI */
     static bool CC_STDCALL HandleEvent(void *unused, CEvn_Event *ev); /* 0x4f61c0 (vtable slot 0) */
 };
+}
 
 #endif

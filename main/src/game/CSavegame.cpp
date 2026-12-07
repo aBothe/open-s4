@@ -50,12 +50,14 @@
 #define g_7b8b60          GAME_VAR(int, 0x007B8B60)
 #define MSVCP60_AppendStr ((MsvcString * (CC_THISCALL *)(MsvcString *, const MsvcString *, unsigned, unsigned))IAT_PTR(0x005C14AC))
 
+namespace game {
 struct SaveLocals {
     alignas(8) uint8_t file[CHUNKFILE_SIZE];
     alignas(8) uint8_t traders[TRADERS_SIZE];
     const void        *logo; /* a CUserLogoChunk: only its vtable */
     volatile bool      fileAlive, tradersAlive;
 };
+}
 
 /* the body of the try block */
 static void WriteChunks(SaveLocals *l, const MsvcString *path)

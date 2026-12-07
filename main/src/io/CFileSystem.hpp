@@ -5,6 +5,7 @@
 #include "msvc6.h"
 
 /* object at 0x7B89B0 (pointer at 0x65380C): vfunc 1 = start-up check, vfunc 2 = find a file through the game's file system */
+namespace io {
 class CFileSystem {
 public:
     bool StartupCheck(int a) { return ((bool (CC_THISCALL *)(CFileSystem *, int))VFUNC(this, 1))(this, a); }
@@ -14,5 +15,6 @@ public:
         return ((bool (CC_THISCALL *)(CFileSystem *, MsvcString *, const char *, int))VFUNC(this, 2))(this, out, pattern, flags);
     }
 };
+}
 
 #endif

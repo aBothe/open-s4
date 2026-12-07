@@ -7,6 +7,7 @@
 /* Configuration variables (BaseLib). Static objects of the game; they keep the original vtables
  * because the configuration manager (original code) calls their virtual functions, so these
  * classes declare no virtual functions of their own. CConfigManager.cpp */
+namespace config {
 class CConfigVar {               /* 8 bytes; RTTI ".?AVCConfigVar@@" (vtable 0x5C5A40) */
 public:
     CConfigVar(const char *section, const char *key, int a, int b); /* 0x599320: registers itself */
@@ -15,12 +16,15 @@ public:
     uint8_t     m_flag5, m_flag6; /* +5, +6: constructor arguments, both 1 for every variable of the game */
     uint8_t     m_flag7;         /* +7: 0 */
 };
+}
+namespace config {
 class CStaticConfigVarInt : public CConfigVar { /* 0xC bytes; vtable 0x5C6E78 */
 public:
     CStaticConfigVarInt(const char *section, const char *key, int def); /* 0x4498c0 */
     ~CStaticConfigVarInt();                                             /* 0x449910 */
     int m_value;                 /* +8: what the game reads, e.g. g_cfgPlayIntro is ShowVideos.m_value */
 };
+}
 CConfigVar *CC_THISCALL S4R_ConfigVarBase_ctor(CConfigVar *self, const char *section, const char *key, int a, int b);
 CStaticConfigVarInt *CC_THISCALL S4R_ConfigVar_ctor(CStaticConfigVarInt *self, const char *section, const char *key, int def);
 CStaticConfigVarInt *CC_THISCALL S4R_ConfigVar_DeletingDtor(CStaticConfigVarInt *self, int flags);

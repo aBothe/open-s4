@@ -12,6 +12,7 @@
  * of each image (.pil/.pi2). An index list is a 0x14-byte header and one dword per entry; on loading the
  * entries are turned from file offsets into pointers into the next level. */
 #define GFX_FILES 42
+namespace resources {
 struct GfxMapped {              /* a memory-mapped file */
     uint8_t  *data;             /* +0 */
     uint8_t   mapped;           /* +4: data is the CFileEx's mapping (else a heap block) */
@@ -19,10 +20,14 @@ struct GfxMapped {              /* a memory-mapped file */
     CFileEx  *file;             /* +8 */
     unsigned  size;             /* +0xC */
 };
+}
+namespace resources {
 struct GfxIndexList {           /* an index list read into memory */
     uintptr_t *data;            /* data[5 + i]: entry i */
     unsigned   count;
 };
+}
+namespace resources {
 class CGfxManager {             /* 0xCA8 bytes, vtable 0x604B0C (two GUI image getters) */
 public:
     const void  *vptr;                      /* +0x000 */
@@ -66,11 +71,14 @@ public:
     CFileEx *MapFile(MsvcString name, int version);
     void     ShowError(MsvcString text);
 };
+}
 static_assert(sizeof(CGfxManager) == 0xCA8, "CGfxManager");
 
 /* hook targets */
-extern "C" {
+namespace resources {
 struct GfxImage;
+}
+extern "C" {
 CGfxManager *CC_THISCALL S4R_CGfxManager_ctor(CGfxManager *self, bool highColor, bool addOn, bool missionCD);
 void     CC_THISCALL S4R_CGfxManager_dtor(CGfxManager *self);
 bool     CC_THISCALL S4R_CGfxManager_Init(CGfxManager *self);

@@ -5,6 +5,7 @@
 #include "msvc6.h"
 
 /* CEvn_Event of EventEngine.dll; its constructor is inline, so VC6 expanded it at every use */
+namespace engine {
 struct CEvn_Event {
     const void *vtable;  /* CEvn_Event::`vftable' (EventEngine.dll) */
     unsigned    type;    /* message / menu command */
@@ -15,9 +16,13 @@ struct CEvn_Event {
 
     CEvn_Event(unsigned type, unsigned wParam, unsigned lParam);
 };
+}
+namespace engine {
 class IEventEngine;
+}
 
 
+namespace engine {
 class IEventEngine {
 public:
     bool    SendAMessage(CEvn_Event &ev) { return ((bool (CC_STDCALL *)(IEventEngine *, CEvn_Event *))IAT_PTR(0x005C10A4))(this, &ev); }
@@ -30,6 +35,7 @@ public:
     void  **&CurrentHandle() { return *(void ***)((char *)this + 0x18); }
     char   &InputBlocked() { return *((char *)this + 0x1C); } /* also the quit flag at shutdown */
 };
+}
 /* the inline constructor as the game expands it: the target handle is the event engine's current one */
 inline CEvn_Event::CEvn_Event(unsigned type_, unsigned wParam_, unsigned lParam_)
     : vtable(IAT_PTR(0x005C10A8)), type(type_), wParam(wParam_), lParam(lParam_), extra(0), handled(0)
@@ -41,6 +47,7 @@ inline CEvn_Event::CEvn_Event(unsigned type_, unsigned wParam_, unsigned lParam_
 /* CEvn_Logic (vtable import 0x5C10AC): a CEvn_Event with three more fields, used for game commands.
  * The game builds it either inline (FromInline) or with the imported constructor of CEvn_Event
  * (FromImport), then switches the vtable; the destructor is inline and trivial. */
+namespace engine {
 struct CEvn_Logic : CEvn_Event {
     unsigned logic18; /* +0x18 */
     uint16_t logic1c; /* +0x1c */
@@ -53,6 +60,7 @@ struct CEvn_Logic : CEvn_Event {
     }
     static void FromImport(CEvn_Logic *ev, unsigned type_, unsigned wParam_, uint8_t player_);
 };
+}
 /* ??0CEvn_Event@@QAE@IIIE@Z (EventEngine.dll): CEvn_Event(type, wParam, lParam, flag) */
 #define CEvn_Event_ctor ((CEvn_Event * (CC_THISCALL *)(CEvn_Event *, unsigned, unsigned, unsigned, uint8_t))IAT_PTR(0x005C10B0))
 inline void CEvn_Logic::FromImport(CEvn_Logic *ev, unsigned type_, unsigned wParam_, uint8_t player_)

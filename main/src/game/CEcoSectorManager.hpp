@@ -10,6 +10,7 @@
 /* The manager of all eco sectors at 0x779890 (the class name is not known: it has no RTTI of its own
    under an Eco / Sector name; named after its job). Per player p (1..8) it keeps the settlers taken from
    the sectors for building work in ids[p]. */
+namespace game {
 class CEcoSectorManager {
 public:
     void Update();                       /* 0x49fee0: every 32nd tick */
@@ -21,6 +22,7 @@ public:
     int           base[9];               /* +0x10018: a value per player (index 0 unused) */
     SUShortVector ids[9];                /* +0x1003C: index 0 unused */
 };
+}
 
 void CC_THISCALL S4R_CEcoSectorManager_Update(CEcoSectorManager *self);
 void CC_THISCALL S4R_CEcoSectorManager_Step(CEcoSectorManager *self);

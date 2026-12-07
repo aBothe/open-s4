@@ -7,12 +7,14 @@
 
 /* Game states (CGameState, vtable 0x5D816C in the original): created by a factory
  * function stored in the state list, run once per main-loop tick, receive the menu commands. */
+namespace game::states {
 class CGameState {
 public:
     virtual ~CGameState() {}
     virtual bool Run() { return false; }                                   /* 0x4bca10 */
     virtual bool HandleEvent(const CEvn_Event *ev) { (void)ev; return false; } /* 0x4bca20 */
 };
+}
 
 /* hook entry points on the original members of a state class C (qualified calls, no virtual dispatch) */
 #define S4R_STATE_HOOKS(C)                                                     \

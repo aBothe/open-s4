@@ -7,6 +7,7 @@
 /* CClient.cpp */
 
 /* a connected client of the session (RTTI CClient, vtable 0x603B98; 0x20 bytes) */
+namespace game::net {
 struct CClient {
     void   **vtable;  /* +0x00: slot 0 the destructor */
     uint8_t  b04;     /* +0x04 */
@@ -16,6 +17,7 @@ struct CClient {
 
     bool MatchesAddress(unsigned addr) { return address == addr; } /* 0x572d80 (ret 4) */
 };
+}
 
 bool CC_THISCALL S4R_CClient_MatchesAddress(CClient *self, unsigned addr);
 

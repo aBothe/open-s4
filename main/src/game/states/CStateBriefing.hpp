@@ -7,6 +7,7 @@
 
 /* a single-player state of CStateLocalType.cpp: created by its factory (the address the state list
  * stores, hooked), keeps the size of the original and has its own vtable */
+namespace game::states {
 class CStateBriefing : public CGameState {       /* mission briefing (dialog 0xA); 0x10 bytes, vtable 0x5D8A54 */
 public:
     explicit CStateBriefing(int param);            /* 0x4c1310: param = mission << 16 | campaign */
@@ -23,6 +24,7 @@ public:
     int     m_mission;      /* +8: 0-based */
     uint8_t m_previewShown; /* +0xc: minimap drawn into the preview image */
 };
+}
 S4R_STATE_HOOKS(CStateBriefing)
 void CC_THISCALL S4R_CStateBriefing_ShowPreview(CStateBriefing *self, bool show);
 bool CC_THISCALL S4R_CStateBriefing_CreateGui(CStateBriefing *self, void *guiSet);

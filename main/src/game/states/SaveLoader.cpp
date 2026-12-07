@@ -5,16 +5,20 @@
 #include "game/states/LoadStateCommon.hpp"
 
 /* what the catch bodies read of a CBBFileException (BB_Support.dll): +4 the cause, +8 the file name */
+namespace game::states {
 struct FileExceptionInfo {
     unsigned cause;
     char     file[0x110];
 };
+}
 
+namespace game::states {
 struct LoaderLocals {
     alignas(8) uint8_t file[CHUNKFILE_SIZE];
     SaveHeader         header;
     const void        *logo; /* a CUserLogoChunk: only its vtable */
 };
+}
 
 /* ---------------------------------------------------------------------------
  * 0x4e69f0: the settings of a save or a map from the loader's header. Arguments: the path of the save, the

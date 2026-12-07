@@ -7,12 +7,14 @@
 
 
 /* the MSVCRT FILE (its _flag at +0x0C) */
+namespace io {
 struct MsvcFile {
     char *ptr;
     int   cnt;
     char *base;
     int   flag;
 };
+}
 
 #define SEEK_SET 0
 #define SEEK_CUR 1

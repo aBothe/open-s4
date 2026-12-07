@@ -10,6 +10,7 @@
    members the rebuilt code uses are named. Settlers that belong to a sector hang in a doubly linked
    list per slot (slotHead[n] = first id), linked through the objects' +0x28 (previous id) and +0x2A (next id);
    the object's +0xC is its slot and bit 0x40 of its +0x14 marks it as listed. */
+namespace game {
 class CEcoSector {
 public:
     int  FirstId(int slot);              /* 0x49a7c0 */
@@ -21,6 +22,7 @@ public:
     char     pad13[0xAA - 0x13];
     uint16_t slotHead[1];                /* +0xAA: first id per slot (more than the slots 0 and 1 exist) */
 };
+}
 
 int  CC_THISCALL S4R_CEcoSector_FirstId(CEcoSector *self, int slot);
 void CC_THISCALL S4R_CEcoSector_Push(CEcoSector *self, int slot, unsigned id);

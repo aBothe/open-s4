@@ -6,6 +6,7 @@
 
 /* The settings of the game to start or being played (CGameSettings.cpp, CGameType.cpp of the original; the
  * object at g_gameSettings). Offsets in the comments; most other code still reads it through GS_INT. */
+namespace game {
 class CGameSettings {           /* 0x4C4 bytes */
 public:
     MsvcWString m_name;                 /* +0x000 */
@@ -94,6 +95,7 @@ public:
     MsvcString *GetMapTitle(MsvcString *out) const;
     void        SetPlayerName2(int player, const MsvcWString &name);
 };
+}
 static_assert(sizeof(CGameSettings) == 0x4C4, "CGameSettings");
 static_assert(__builtin_offsetof(CGameSettings, m_playerCount) == 0x300, "CGameSettings");
 static_assert(__builtin_offsetof(CGameSettings, m_briefingText) == 0x320, "CGameSettings");

@@ -5,6 +5,7 @@
 #include "msvc6.h"
 
 /* SGfxRenderConfiguration of GfxEngine.dll, passed by value; the game keeps it at 0x7B9398 (CGameStateHandler_Render.cpp) */
+namespace engine {
 struct SGfxRenderConfiguration {
     uint8_t  f00;        /* always 0 */
     bool     fullscreen;
@@ -17,6 +18,7 @@ struct SGfxRenderConfiguration {
     int      x, y;       /* client origin on the screen */
     int      f20, f24;   /* always 0 */
 };
+}
 static_assert(sizeof(SGfxRenderConfiguration) == 0x28, "SGfxRenderConfiguration");
 #define GFX_CFG_LANDSCAPE_HW 0x01
 #define GFX_CFG_OBJECT_HW    0x02
@@ -33,6 +35,7 @@ typedef uint8_t(CC_FASTCALL *GfxIconGetProc)(unsigned key);
 typedef int(CC_FASTCALL *GfxOwnerIdProc)(int cell);
 typedef void *(CC_STDCALL *GfxReloadProc)(int what, bool a, bool b);
 
+namespace engine {
 class IGfxEngine {
 public:
     bool InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &swError, int &hwError, int &hwInfo)
@@ -86,6 +89,7 @@ public:
     }
     static uint16_t ConvertRgbToHicol(int r, int g, int b) { return ((uint16_t (CC_STDCALL *)(int, int, int))IAT_PTR(0x005C1150))(r, g, b); }
 };
+}
 #define IGfxEngine_dtor ((void (CC_THISCALL *)(IGfxEngine *))IAT_PTR(0x005C11E8))
 #define IGfxEngine_ctor ((IGfxEngine * (CC_THISCALL *)(void *))IAT_PTR(0x005C11DC))
 #define GetGfxInterfaceVersion ((unsigned (CC_STDCALL *)(void))IAT_PTR(0x005C11D8))

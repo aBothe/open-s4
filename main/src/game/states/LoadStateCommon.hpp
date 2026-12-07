@@ -35,7 +35,9 @@
 #define g_briefingSubtitle        (*(MsvcString *)0x007B43FC) /* control 0x815 of the briefing, CStateLocalType.cpp */
 
 /* MSVCRT, through the game's IAT */
+namespace msvc6 {
 struct MsvcFindData { unsigned attrib; int32_t timeCreate, timeAccess, timeWrite; uint32_t size; char name[260]; };
+}
 #define crt_findfirst   ((intptr_t (CC_CDECL *)(const char *, MsvcFindData *))IAT_PTR(0x005C1724))
 #define crt_findnext    ((int (CC_CDECL *)(intptr_t, MsvcFindData *))IAT_PTR(0x005C171C))
 #define crt_mbsstr      ((unsigned char *(CC_CDECL *)(const unsigned char *, const unsigned char *))IAT_PTR(0x005C1734))
@@ -80,6 +82,7 @@ static inline void SetTooltipExt(int param) { g_pGuiEngine->SetTooltipExt(param 
 
 
 /* the header of a map or save game (chunk 0x82), read by S4R_MapAddOnsAvailable; 0x858 bytes */
+namespace game::states {
 struct SaveHeader {
     const void *vtable;   /* 0x5D91B0: vfunc 0 reads it from the archive */
     uint32_t    flags;    /* +4: version and the add-ons needed (CExtraCD.cpp) */
@@ -90,6 +93,7 @@ struct SaveHeader {
     char        text[0x42C - 0x164]; /* +0x164: the text shown in the list */
     char        subtitle[0x858 - 0x42C]; /* +0x42C: the text the loader keeps for the screen */
 };
+}
 #define VTBL_SaveHeader ((const void *)0x005D91B0)
 #define VTBL_CUserLogoChunk ((const void *)0x005D9914)
 

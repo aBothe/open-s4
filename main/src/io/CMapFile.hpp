@@ -19,6 +19,7 @@
 #include "io/CFile.hpp"
 
 /* a node of the chunk trees (VC6 std::map<key, value>): 0x18 bytes */
+namespace io {
 struct MapNode {
     MapNode  *left;   /* +0x00 */
     MapNode  *parent; /* +0x04 */
@@ -27,8 +28,10 @@ struct MapNode {
     void     *value;  /* +0x10: the chunk's data, freed when the file is closed */
     int       color;  /* +0x14: 1 black, 0 red */
 };
+}
 
 /* a tree object inside CMapFile (0x10 bytes): its header node and count */
+namespace io {
 struct MapTree {
     uint8_t   flagA;  /* +0x00 (the file's flag from the constructor argument) */
     uint8_t   flagB;  /* +0x01 */
@@ -37,9 +40,11 @@ struct MapTree {
     uint32_t  extra;  /* +0x08 */
     int       size;   /* +0x0C */
 };
+}
 
 /* the sub-object at CMapFile+0x08 (0x38 bytes): a flag byte, then the CFile (its name is "test",
  * its delimiters " /\n\r\t"), then an error word that the CFile wrappers test */
+namespace io {
 struct MapFileSub {
     uint8_t flag;   /* +0x00 */
     CFile   file;   /* +0x04: the file, at CMapFile+0x0C */
@@ -51,7 +56,9 @@ struct MapFileSub {
     void Write(const void *buf, unsigned size); /* 0x407560 */
     void Seek(long offset, int origin);         /* 0x407580 */
 };
+}
 
+namespace io {
 class CMapFile {
 public:
     const void *vptr;          /* +0x00 */
@@ -76,6 +83,7 @@ public:
     void     Close();                                             /* 0x404220 */
     unsigned Crc(unsigned from, unsigned to);                     /* 0x404E10 */
 };
+}
 
 static_assert(sizeof(MapNode) == 0x18, "MapNode");
 static_assert(sizeof(MapTree) == 0x10, "MapTree");

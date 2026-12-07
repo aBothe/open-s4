@@ -24,6 +24,30 @@
 #ifndef S4R_S4_H
 #define S4R_S4_H
 
+/* Namespaces of the classes. Every class is declared in one of them (in its header). They are declared
+ * here, and brought into scope with using-directives, before any header is included: the headers name
+ * their classes without the prefix too. */
+namespace msvc6 {}              /* MSVC runtime and ABI mirrors (msvc6.h, MSVCRT structs) */
+namespace io {}
+namespace engine {}
+namespace util {}
+namespace config {}
+namespace addons {}
+namespace resources {}
+namespace game {}
+namespace game::net {}
+namespace game::states {}
+using namespace msvc6;
+using namespace io;
+using namespace engine;
+using namespace util;
+using namespace config;
+using namespace addons;
+using namespace resources;
+using namespace game;
+using namespace game::net;
+using namespace game::states;
+
 #include "msvc6.h"
 
 
@@ -34,7 +58,9 @@
 /* ===================================================================== */
 
 /* MSVCRT.DLL - called through the game's IAT so the game's CRT state is used */
+namespace msvc6 {
 struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
+}
 #define crt_sprintf    ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780))
 #define crt_snprintf   ((int (CC_CDECL *)(char *, size_t, const char *, ...))IAT_PTR(0x005C1770))
 #define crt_vsnprintf  ((int (CC_CDECL *)(char *, size_t, const char *, va_list))IAT_PTR(0x005C1774))
@@ -159,12 +185,10 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_fileVersionLS         GAME_VAR(DWORD, 0x00A326B4)
 #define g_hInstanceMutex        GAME_VAR(HANDLE, 0x00A326B8)
 
-class CSoundManager;
 #define g_pGfxEngine            GAME_VAR(IGfxEngine *, 0x00A32A08)
 #define g_pGuiEngine            GAME_VAR(IGuiEngine *, 0x00A32A0C)
 #define g_pEventEngine          GAME_VAR(IEventEngine *, 0x00A32A10) /* IEventEngine (EventEngine.dll) */
 #define g_pSoundEngine          GAME_VAR(ISoundEngine *, 0x00A32A14)
-class CGfxManager;
 #define g_pGfxManager           GAME_VAR(CGfxManager *, 0x00A32A1C) /* CGfxManager.cpp */
 #define g_pMusic                GAME_VAR(CSoundManager *, 0x00A32A20) /* CSoundManager.cpp */
 #define g_pConfig               GAME_VAR(CConfigManager *, 0x00A32A34)
@@ -263,7 +287,9 @@ class CGfxManager;
 
 
 /* Main screen menu table built by S4R_BuildMainScreen: [button row][add-on combination] */
+namespace game::states {
 struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
+}
 #define g_mainMenu              ((MenuEntry (*)[16])0x00A158A8) /* [12][16] */
 #define g_mainMenuCombo         GAME_VAR(int, 0x00A161A8)     /* 1 MD1 | 2 AddOn | 4 MD2 | 8 MD3 */
 

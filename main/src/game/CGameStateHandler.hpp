@@ -11,6 +11,7 @@ struct GameState { GameStateFactory factory; int param; };
 struct StateNode { StateNode *next, *prev; GameState value; };
 
 /* CGameStateHandler.cpp: CGameStateHandler (static members; the original keeps its data in globals) */
+namespace game {
 class CGameStateHandler {
 public:
     static bool CC_CDECL Init();                                         /* 0x4eadf0 */
@@ -20,5 +21,6 @@ public:
     static void PushState(GameStateFactory factory, int param);          /* g_stateList.insert(end(), {factory, param}) */
     static void PushStateInlined(GameStateFactory factory, int param);   /* the same, as the compiler inlined it */
 };
+}
 
 #endif

@@ -46,6 +46,7 @@ inline void  operator delete(void *, void *) noexcept {}
  * (the callee destroys them), and a trivial struct is passed exactly like VC6
  * passes the object. Construction and destruction are explicit (Init / Free).
  * ------------------------------------------------------------------------- */
+namespace msvc6 {
 struct MsvcString {
     char     allocator; /* empty allocator object, padded */
     char    *ptr;
@@ -125,6 +126,7 @@ inline void MsvcWString::Free() { MSVCP60_WTidy(this, true); }
 inline void MsvcWString::Assign(const wchar_t *text, unsigned n) { MSVCP60_WAssign(this, text, n); }
 inline void MsvcWString::Assign(const MsvcWString &other) { MSVCP60_WAssignStr(this, &other, 0, MSVCP60_Wnpos); }
 inline const wchar_t *MsvcWString::CStr() const { return ptr ? ptr : MsvcWString_Nullstr; }
+}
 
 /* ---------------------------------------------------------------------------
  * MSVC C++ exception data (x86, absolute pointers)
@@ -132,6 +134,7 @@ inline const wchar_t *MsvcWString::CStr() const { return ptr ? ptr : MsvcWString
 #define MSVC_CPP_EXCEPTION_CODE 0xE06D7363u /* 'msc' | 0xE0000000 */
 #define MSVC_EH_MAGIC_VC6       0x19930520u
 
+namespace msvc6 {
 struct MsvcTypeDescriptor {
     const void *vftable;
     void       *spare;
@@ -174,6 +177,7 @@ inline void *Msvc_AdjustThis(void *obj, const MsvcPMD *pmd)
     }
     return p + pmd->mdisp;
 }
+}
 
 /* ---------------------------------------------------------------------------
  * catch (...) without C++ exceptions: an x86 SEH registration record whose
@@ -185,11 +189,13 @@ inline void *Msvc_AdjustThis(void *obj, const MsvcPMD *pmd)
  *   if (CATCH_ALL_TRY(frame)) { ...code...; CatchAll_End(frame); }
  *   else { ...catch body... }
  * ------------------------------------------------------------------------- */
+namespace msvc6 {
 struct CatchAllFrame {
     CatchAllFrame *next;
     void          *handler;
     void          *jmpBuf[5];
 };
+}
 
 extern "C" EXCEPTION_DISPOSITION CC_CDECL S4R_CatchAllHandler(EXCEPTION_RECORD *rec, void *frame, CONTEXT *ctx,
                                                               void *dispatcher);
@@ -231,7 +237,7 @@ inline void Seh_UnwindTo(void *frame, EXCEPTION_RECORD *rec)
     (__builtin_setjmp((void **)(frame).jmpBuf) ? (Seh_SetHead((frame).next), false) \
                                                : ((frame).handler = (void *)S4R_CatchAllHandler, \
                                                   (frame).next = (CatchAllFrame *)Seh_Head(), Seh_SetHead((void *)&(frame)), true))
-inline void CatchAll_End(volatile CatchAllFrame &frame) { Seh_SetHead(frame.next); }
+inline void CatchAll_End(volatile msvc6::CatchAllFrame &frame) { Seh_SetHead(frame.next); }
 
 /* ---------------------------------------------------------------------------
  * catch (T&) for one class type T, by its decorated name (".?AVCBBFileException@@"):
@@ -246,6 +252,7 @@ inline void CatchAll_End(volatile CatchAllFrame &frame) { Seh_SetHead(frame.next
  *   if (CATCH_TYPE_TRY(frame, ".?AVCBBFileException@@")) { ...; CatchType_End(frame); }
  *   else { ...catch body... }
  * ------------------------------------------------------------------------- */
+namespace msvc6 {
 struct CatchTypeFrame {
     CatchTypeFrame *next;
     void           *handler;
@@ -253,6 +260,7 @@ struct CatchTypeFrame {
     const char     *typeName;
     unsigned char   thrown[0x120]; /* the first bytes of the caught object (set by the handler) */
 };
+}
 
 extern "C" EXCEPTION_DISPOSITION CC_CDECL S4R_CatchTypeHandler(EXCEPTION_RECORD *rec, void *frame, CONTEXT *ctx,
                                                                void *dispatcher);
@@ -263,6 +271,6 @@ extern "C" EXCEPTION_DISPOSITION CC_CDECL S4R_CatchTypeHandler(EXCEPTION_RECORD 
                                                : ((frame).handler = (void *)S4R_CatchTypeHandler, \
                                                   (frame).next = (CatchTypeFrame *)Seh_Head(),  \
                                                   Seh_SetHead((void *)&(frame)), true))
-inline void CatchType_End(volatile CatchTypeFrame &frame) { Seh_SetHead(frame.next); }
+inline void CatchType_End(volatile msvc6::CatchTypeFrame &frame) { Seh_SetHead(frame.next); }
 
 #endif

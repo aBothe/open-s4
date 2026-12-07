@@ -6,6 +6,7 @@
 #include "game/states/CGameState.hpp"
 
 /* main menu, CStateMainMenu.cpp; 0x10 bytes, vtable 0x5D9904 in the original */
+namespace game::states {
 class CStateMainMenu : public CGameState {
 public:
     explicit CStateMainMenu(int param);                /* 0x4d4aa0 */
@@ -18,6 +19,7 @@ public:
     uint8_t m_leave;       /* +8: Run() returns false when set */
     int     m_keySequence; /* +0xc: progress of the installation-check key combination */
 };
+}
 CStateMainMenu *CC_THISCALL S4R_MainMenuState_ctor(CStateMainMenu *self, int param);
 CStateMainMenu *CC_THISCALL S4R_MainMenuState_DeletingDtor(CStateMainMenu *self, int flags);
 void CC_THISCALL S4R_MainMenuState_dtor(CStateMainMenu *self);

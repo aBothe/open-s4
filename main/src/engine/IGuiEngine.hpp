@@ -17,6 +17,7 @@ typedef bool(CC_CDECL *GuiDialogProc)(int event, int ctrl, int param);
 #define GUI_EVENT_WHEEL       10 /* ctrl high word: signed wheel delta */
 #define GUI_EVENT_CLOSE       11
 
+namespace engine {
 class IGuiEngine {
 public:
     bool Init(IGfxEngine *gfx, void *gfxManager, void *guiSet, int dialog, GuiDialogProc proc, int language)
@@ -51,6 +52,7 @@ public:
     }
     bool UnlockOwnerImage(int dialog, int ctrl) { return ((bool (CC_STDCALL *)(IGuiEngine *, int, int))IAT_PTR(0x005C1240))(this, dialog, ctrl); }
 };
+}
 #define GetGuiInterfaceVersion ((unsigned (CC_STDCALL *)(void))IAT_PTR(0x005C129C))
 #define IGuiEngine_ctor        ((IGuiEngine * (CC_THISCALL *)(void *))IAT_PTR(0x005C123C))
 #define IGuiEngine_dtor        ((void (CC_THISCALL *)(IGuiEngine *))IAT_PTR(0x005C1250))

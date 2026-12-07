@@ -11,6 +11,7 @@ struct SEcoListNode { SEcoListNode *next, *prev; uint16_t value; };
 
 /* the iterator over a player's sectors, 0x90 bytes each from 0x7D1BF0: a std::list<unsigned short> of
    sector ids with a cursor */
+namespace game {
 class CEcoSectorIterator {
 public:
     void Reset(); /* 0x4b8b70 */
@@ -21,6 +22,7 @@ public:
     int           count;                 /* +0x88 */
     SEcoListNode *cursor;                /* +0x8C */
 };
+}
 
 void CC_THISCALL S4R_CEcoSectorIterator_Reset(CEcoSectorIterator *self);
 int  CC_THISCALL S4R_CEcoSectorIterator_Next(CEcoSectorIterator *self);

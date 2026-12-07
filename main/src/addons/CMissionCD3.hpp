@@ -7,11 +7,13 @@
 
 /* CMissionCD3.cpp */
 
+namespace addons {
 class CMissionCD3 : public CExtraCD {   /* Extra4: Mission CD 3 */
 public:
     void ShowStartScreen(int a, int b) override; /* 0x4e4640 */
     bool Detect() override;                      /* 0x4e45f0 */
 };
+}
 
 IExtraCD *CC_CDECL S4R_NewMissionCD3(); /* 0x4e3df0 */
 bool CC_THISCALL S4R_MissionCD3_Detect(CMissionCD3 *self);

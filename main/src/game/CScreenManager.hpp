@@ -9,6 +9,7 @@
 
 /* The screen manager (a singleton behind 0xA30E54; the class names here are guesses, none has RTTI):
    it knows which GUI graphics file (screen) is loaded for the current GuiEngine and swaps it. */
+namespace game {
 struct CScreenManager {
     int current; /* the screen's graphics file, -1: none */
 
@@ -21,6 +22,7 @@ struct CScreenManager {
     bool Show(int screen, void *guiSet, int dialog, GuiDialogProc proc);
     int  Current();                   /* 0x5726b0 */
 };
+}
 
 CScreenManager *CC_CDECL S4R_CScreenManager_Get();
 void CC_CDECL S4R_CScreenManager_Reset();

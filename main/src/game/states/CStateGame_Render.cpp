@@ -24,7 +24,9 @@
 #define PLAYER_INT(i, off) GAME_VAR(int, 0x007D19B4 + (i) * 0x30 + (off))
 
 /* minimap colours (12 bytes each) and switches */
+namespace game::states {
 struct MiniMapColor { uint32_t c[3]; };
+}
 #define g_miniMapColor   GAME_VAR(MiniMapColor, 0x00681E10)        /* the callback's result */
 #define g_playerColors   ((const MiniMapColor *)0x007D1404)       /* by player; [12] = other objects */
 #define g_groundColors   ((const MiniMapColor *)0x007D1520)       /* by player slot of the territory */

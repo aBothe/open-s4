@@ -7,11 +7,14 @@
 
 /* CSoundManager.cpp: CSoundManager (SoundManager.cpp of the original), the object at g_pMusic: music playlists,
    sound effects from snd\0.snd, speech files and the ambient sounds of the map; all through ISoundEngine */
+namespace resources {
 struct SoundSample {    /* an entry of snd\0.snd: type 1 = WAV data */
     int      type;
     unsigned size;
     uint8_t  data[1];
 };
+}
+namespace resources {
 class CSoundManager {   /* 0x1D8 bytes */
 public:
     CSoundManager();                                               /* 0x4f3380 */
@@ -53,6 +56,7 @@ public:
     CFileEx      *m_sndFile;        /* +0x1D0: snd\0.snd, kept open */
     uint8_t      *m_sndData;        /* +0x1D4: its data */
 };
+}
 static_assert(sizeof(CSoundManager) == 0x1D8, "CSoundManager");
 CSoundManager *CC_THISCALL S4R_CSoundManager_ctor(CSoundManager *self);
 void     CC_THISCALL S4R_CSoundManager_dtor(CSoundManager *self);

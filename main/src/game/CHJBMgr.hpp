@@ -11,6 +11,7 @@
    (the player in 0x72C41C). Which players may use cheats at all is decided by Validate: the game's data
    file HJB2001.dat must be present and have the right checksum. Slots 0..6 of its vtable are the functions
    below, in this order. */
+namespace game {
 class CHJBMgr {
 public:
     const void *vtable;    /* +0x00 */
@@ -28,6 +29,7 @@ public:
     bool CheckDataFile();                    /* 0x44e160: HJB2001.dat present with the right checksum */
     CHJBMgr *Construct();                    /* 0x44e0d0 */
 };
+}
 
 bool CC_THISCALL S4R_CHJBMgr_Enabled(CHJBMgr *self);
 bool CC_THISCALL S4R_CHJBMgr_IsCommand(CHJBMgr *self, const char *text);

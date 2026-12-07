@@ -10,6 +10,7 @@
 /* CGameHost.cpp */
 
 /* The session object (RTTI CGameHost, vtable 0x603F64; at *(g_pNetGame + 8)) */
+namespace game::net {
 class CGameHost {
 public:
     char            pad0[8];
@@ -30,6 +31,7 @@ public:
     bool  SendGameResult(int value);                       /* 0x57bc80 (ret 4): to the game database (BBGC) */
     MsvcString *AddressText(MsvcString *out, unsigned addr); /* 0x5746c0 (ret 8) */
 };
+}
 
 bool CC_THISCALL S4R_CGameHost_DropPlayer(CGameHost *self, unsigned addr);
 void CC_THISCALL S4R_CGameHost_SendAsyncMessage(CGameHost *self, CEvn_Logic *ev, uint8_t mask);

@@ -9,6 +9,7 @@
  * ends the game (CStateGame_Run.cpp); the members are reached through their offsets. Never constructed here. */
 /* The in-game options as the options panels show them (CStateGame + 0xE4): FillOptions copies the settings
    (GAMESETTINGS.cfg, the globals at 0x7B8xxx) in, ApplyOptions writes the panel's values back. */
+namespace game::states {
 struct SPlayerOption {
     MsvcString name;      /* +0x00: the player's name (multibyte) */
     int        color;     /* +0x10 */
@@ -17,6 +18,8 @@ struct SPlayerOption {
     uint8_t    otherTeam; /* +0x19: not in the local player's team */
     uint8_t    pad[2];
 };
+}
+namespace game::states {
 struct SGameOptions {
     int     f00;              /* +0xE4: 0 */
     int     screenMode;       /* +0xE8: Screenmode */
@@ -59,7 +62,9 @@ struct SGameOptions {
     int     localPlayer0;     /* +0x154: the local player, 0-based */
     SPlayerOption players[8]; /* +0x158: index = player number - 1 */
 };
+}
 
+namespace game::states {
 class CStateGame : public CGameState {
 public:
     bool Run() override; /* 0x4c54a0: one frame (CStateGame_Run.cpp) */
@@ -112,6 +117,7 @@ public:
     int     &ResultTeam() { return *(int *)((char *)this + 0x58); } /* compared with the local player's team */
     uint8_t &EndRequested() { return *((uint8_t *)this + 0xDB); } /* set by HandleEvent on event 0x17 */
 };
+}
 void CC_THISCALL S4R_CStateGame_OnGameEnd(CStateGame *self);
 bool CC_THISCALL S4R_CStateGame_Run(CStateGame *self);
 bool CC_THISCALL S4R_CStateGame_HandleEvent(CStateGame *self, const CEvn_Event *ev);

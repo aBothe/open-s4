@@ -9,6 +9,7 @@
 
 /* The message stacks of all players of the session (host + 0x14; the name is a guess): per channel (+0xC
    channels) one stack per player; also the tick counters of the session. */
+namespace game::net {
 struct CMessageStacks {
     char           pad0[0xC];
     int            channels;       /* +0x0C */
@@ -20,6 +21,7 @@ struct CMessageStacks {
     int  Tick() const { return *(const int *)((const char *)this + 0x654); }  /* used by CGameHost::Tick */
     int  Tick2() const { return *(const int *)((const char *)this + 0x658); }
 };
+}
 
 void CC_THISCALL S4R_CMessageStacks_ResetPlayer(CMessageStacks *self, int player);
 void CC_THISCALL S4R_CMessageStacks_SetPlayerFlag(CMessageStacks *self, int player, uint8_t flag);

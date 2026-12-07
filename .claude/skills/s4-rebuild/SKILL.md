@@ -18,6 +18,21 @@ Read `README.md` first: layout, use and the list of bugs found so far.
   (classes in their own `src\<folder>\<ClassName>.hpp`, included by `s4.h`; `GAME_VAR`, function pointer macros, `VFUNC(obj, i)` for virtual calls, `IAT_PTR` for imports).
 - Log: `Exe\S4Rebuild.log`; game trace: `Log\TraceNNN.txt`.
 
+## Namespaces: every class and struct has one
+Always assign a namespace to every class and struct you add or touch in `src`. No exceptions, including small
+helper structs in a `.cpp` file.
+- Use the namespace of the folder the class lives in: `engine/` -> `engine`, `io/` -> `io`, `config/` -> `config`,
+  `addons/` -> `addons`, `util/` -> `util`, `resources/` -> `resources`, `game/` -> `game`, `game/net/` -> `game::net`,
+  `game/states/` -> `game::states`.
+- MSVC runtime and ABI mirrors (MSVCRT and MSVCP60 layouts, EH records) go in `msvc6`.
+- Anything else gets a namespace that names its purpose (e.g. `hooks` for the DLL's hook table). Ask before
+  inventing a new top-level namespace for a whole folder.
+- A new namespace must be declared and brought in by the umbrella block at the top of `src\s4.h` (the
+  `namespace x {}` and `using namespace x;` lines). Otherwise the headers and `.cpp` files cannot see the class.
+- Put the whole class and its out-of-line definitions inside the namespace block. Do not forward-declare a class
+  at file scope (`class X;`) when it lives in a namespace: the global one is a different type and shadows the real one.
+- Verify with `build.cmd` (see step 4). A namespace error shows up as "undeclared identifier" or "reference is ambiguous".
+
 ## Workflow for a new function
 1. **Analyse.** Tools in `Exe\decomp\rebuild\tools\` (Python needs `pefile`, `capstone`; run with `-I`):
    - `dis.py <exe> <start> <end>` - disassembly with string and IAT annotations (start and end are separate args)
@@ -32,7 +47,7 @@ Read `README.md` first: layout, use and the list of bugs found so far.
    `std::string` code, EH state numbers).
 2. **Write C++** (MSVC ABI, original class names from RTTI: `tools\rtti.py`) in the matching `src\<folder>\*.cpp`, the same folders as the class headers (new subsystem = new file; `build.cmd` finds every `.cpp` below `main\src`). Comment each function with its original address.
    Name rebuilt functions `S4R_*`, still-original ones `FUN_xxxxxxxx_Name` in `s4.h`.
-   A new class gets its own `src\<folder>\<ClassName>.hpp` in the folder of its area (`engine`, `io`, `config`,
+   A new class gets its own `src\<folder>\<ClassName>.hpp`, in a namespace (see "Namespaces" above), in the folder of its area (`engine`, `io`, `config`,
    `resources`, `addons`, `game`, `game\states`; see the top of `s4.h`, a new area gets a new folder): include
    guard, `#include "msvc6.h"` and the headers it needs by their path from `src` (`"io/CFileEx.hpp"`), the class
    and its `S4R_<Class>_*` hook entry points. Add it to the class includes in `s4.h`.

@@ -7,6 +7,7 @@
 
 /* a single-player state of CStateLocalType.cpp: created by its factory (the address the state list
  * stores, hooked), keeps the size of the original and has its own vtable */
+namespace game::states {
 class CStateLocalType : public CGameState {      /* "Single Player" screen (dialog 7); 4 bytes, vtable 0x5D9808 */
 public:
     explicit CStateLocalType(int param);           /* 0x4d45c0 */
@@ -16,6 +17,7 @@ public:
     void Open();                                   /* 0x4d49a0 */
     static CGameState *CC_CDECL Create(int param); /* 0x4d4560 */
 };
+}
 S4R_STATE_HOOKS(CStateLocalType)
 
 #endif

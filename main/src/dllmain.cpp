@@ -50,14 +50,16 @@ void S4R_Log(const char *fmt, ...)
 /* ---------------------------------------------------------------------- */
 /* function replacement                                                   */
 /* ---------------------------------------------------------------------- */
+namespace hooks {
 struct Hook {
     uintptr_t   original;
     const BYTE  expected[5]; /* first bytes of the original, to refuse patching a different build */
     void       *rebuilt;
     const char *name;
 };
+}
 
-static const Hook kHooks[] = {
+static const hooks::Hook kHooks[] = {
     {0x00582800, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_WinMain, "WinMain"},
     {0x004F69B0, {0x8B, 0x4C, 0x24, 0x04, 0x81}, (void *)S4R_Trace, "Trace"},
     {0x00583710, {0x83, 0xEC, 0x10, 0x8D, 0x44}, (void *)S4R_GetFileVersion, "GetFileVersion"},

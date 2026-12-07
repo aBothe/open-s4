@@ -13,6 +13,7 @@
 /* ------------------------------------------------------------------------ */
 
 /* the players of the running game, 0x30 bytes each, index = player number */
+namespace game::states {
 struct PlayerInfo {
     int         f00, f04, f08;
     unsigned    color;  /* +0x0c: message colour */
@@ -21,6 +22,7 @@ struct PlayerInfo {
     uint8_t     active; /* +0x24 */
     uint8_t     pad[0x0B];
 };
+}
 static_assert(sizeof(PlayerInfo) == 0x30, "PlayerInfo");
 #define g_players          ((PlayerInfo *)0x007D19B8)
 #define g_playerCount      GAME_VAR(int, 0x007D207C)
@@ -585,7 +587,9 @@ static void OnChatRecipients(CStateGame *self, const CEvn_Event *ev)
 #define g_pCheats       GAME_VAR(CHJBMgr *, 0x00629BCC)
 #define g_cheatsAllowed GAME_VAR(int, 0x00629BC0)
 /* takes the std::string by value and destroys it */
+namespace msvc6 {
 struct MsvcStringPod { char allocator; char *ptr; unsigned len, res; };
+}
 
 static void SendChat(const MsvcString *text)
 {

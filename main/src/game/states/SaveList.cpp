@@ -6,12 +6,14 @@
 
 
 /* the chunk file of the save (BaseLib, as in CSavegame.cpp) */
+namespace game::states {
 struct SaveHeaderLocals {
     alignas(8) uint8_t file[CHUNKFILE_SIZE];
     MsvcString         path;
     volatile bool      pathAlive;
     SaveHeader         header;
 };
+}
 
 /* the body of the try block of 0x4cb600 */
 static __attribute__((noinline)) bool ReadSaveHeaderTry(SaveHeaderLocals *l, const char *path, int saveType,

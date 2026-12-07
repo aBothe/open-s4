@@ -625,9 +625,11 @@ bool CGfxManager::PutAccessoryIcons()
 }
 
 /* image and palette of a landscape object (0x5864E0) */
+namespace resources {
 struct GfxImage {
     uintptr_t image, palette;
 };
+}
 
 /* 0x587400: the image index ranges of the animated water and the landscape objects from index 0x1000 */
 bool CGfxManager::PutLandscapeObjects()

@@ -7,11 +7,13 @@
 
 /* CAddOn.cpp */
 
+namespace addons {
 class CAddOn : public CExtraCD {   /* Extra2: Add-On (Trojans) */
 public:
     void ShowStartScreen(int a, int b) override; /* 0x4e4520 */
     bool Detect() override;                      /* 0x4e44d0 */
 };
+}
 
 IExtraCD *CC_CDECL S4R_NewAddOn(); /* 0x4e3cf0 */
 bool CC_THISCALL S4R_AddOn_Detect(CAddOn *self);

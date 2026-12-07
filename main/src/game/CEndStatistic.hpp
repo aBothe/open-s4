@@ -10,6 +10,7 @@
 /* CEndStatistic (RTTI, vtable 0x5D70BC): a CStatistic with the data the end statistic needs, kept after the
    game: the copy of the statistics, the map's name, the player names and their race / colour / team.
    One at 0x789C40 (g_statHistory). Index 0 of the player arrays is unused (players are 1..8). */
+namespace game {
 struct CEndStatistic : CStatistic {
     uint8_t     hasGameInfo;   /* +0x9A70: from the game type's +0x34 */
     int         gameInfo;      /* +0x9A74: the game type's +0x38 when hasGameInfo */
@@ -36,6 +37,7 @@ struct CEndStatistic : CStatistic {
     int            GameInfo() { return gameInfo; }           /* 0x4a4750 */
     int            GameTime() { return gameTime; }           /* 0x4a4760 */
 };
+}
 
 /* 0x4a4410: a copy of the name in the player record (0x7D19B4 + 0x30 * player + 0x14) */
 MsvcWString *CC_CDECL S4R_PlayerRecordName(MsvcWString *out, int player);

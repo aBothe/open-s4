@@ -7,6 +7,7 @@
 
 /* a single-player state of CStateLocalType.cpp: created by its factory (the address the state list
  * stores, hooked), keeps the size of the original and has its own vtable */
+namespace game::states {
 class CStateEndStatistic : public CGameState {   /* statistics after a game (dialog 0xD); 4 bytes, vtable 0x5D8EC8 */
 public:
     explicit CStateEndStatistic(int param);        /* 0x4c3f30 */
@@ -17,6 +18,7 @@ public:
     bool CreateGui(void *guiSet);                  /* 0x4c4680 */
     static CGameState *CC_CDECL Create(int param); /* 0x4c3ed0 */
 };
+}
 S4R_STATE_HOOKS(CStateEndStatistic)
 bool CC_THISCALL S4R_CStateEndStatistic_CreateGui(CStateEndStatistic *self, void *guiSet);
 

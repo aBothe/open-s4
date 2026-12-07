@@ -8,12 +8,15 @@
 
 /* One entry of a trace ring: a printf format and five values (0x18 bytes). The game writes the sync trace
    lines into it (CGameRun.cpp) and prints them when the game gets out of sync. */
+namespace util {
 struct STraceEntry {
     const char *format;
     unsigned    a, b, c, d, e;
 };
+}
 
 /* The sync trace rings (RTTI none; one at *0x65D588 and one at *0x65D58C): 0x800 entries in a ring. */
+namespace util {
 struct CTraceRing {
     int         next;    /* the next entry to write; negative: off */
     int         stopped; /* where it was when it was stopped, negative: it was not */
@@ -22,6 +25,7 @@ struct CTraceRing {
     void Stop();                        /* 0x4f0710: stop writing and remember the position */
     void Dump(unsigned level, int unused); /* 0x4f0720: print the entries in order to the trace (ret 8) */
 };
+}
 
 void CC_THISCALL S4R_CTraceRing_Stop(CTraceRing *self);
 void CC_THISCALL S4R_CTraceRing_Dump(CTraceRing *self, unsigned level, int unused);

@@ -5,6 +5,7 @@
 #include "msvc6.h"
 
 /* BaseLib configuration manager (singleton behind GetConfig 0x5994E0, vtable 0x604EF0) */
+namespace config {
 class CConfigManager {
 public:
     void SetCommandLine(const char *sec, unsigned argc, char **argv)
@@ -44,6 +45,7 @@ public:
         return ((bool (CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 16))(this, path, sec);
     }
 };
+}
 /* config entry: vfunc 5 = set from a std::string */
 #define ConfigEntry_SetString(e, s) ((void (CC_THISCALL *)(void *, const MsvcString *))VFUNC(e, 5))(e, s)
 

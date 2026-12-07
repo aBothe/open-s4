@@ -6,6 +6,7 @@
 #include "engine/IEventEngine.hpp"
 
 /* SoundEngine.dll (Miles based): music streams in playlists, samples from memory, speech files, voice chat */
+namespace engine {
 class ISoundEngine {
 public:
     void VCSetMicVolume(int v) { ((void (CC_STDCALL *)(ISoundEngine *, int))IAT_PTR(0x005C17FC))(this, v); }
@@ -47,6 +48,7 @@ public:
     bool ChangePan(unsigned h, int pan) { return ((bool (CC_STDCALL *)(ISoundEngine *, unsigned, int))IAT_PTR(0x005C1854))(this, h, pan); }
     int  GetVolume(unsigned h) { return ((int (CC_STDCALL *)(ISoundEngine *, unsigned))IAT_PTR(0x005C1858))(this, h); }
 };
+}
 #define GetSoundInterfaceVersion  ((unsigned (CC_STDCALL *)(void))IAT_PTR(0x005C1810))
 #define ISoundEngine_ctor         ((ISoundEngine * (CC_THISCALL *)(void *))IAT_PTR(0x005C1824))
 #define VTBL_SoundEngine          ((const void *)0x005E879C) /* S4_Main's vtable of ISoundEngine (deleting destructor 0x4EC8E0) */

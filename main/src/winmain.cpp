@@ -36,10 +36,12 @@ static const char *const kCatchTypes[CATCH_COUNT] = {
     ".PAD", /* char* (".PBD": const char*) */
 };
 
+namespace msvc6 {
 struct SehRegistration {
     SehRegistration *next;
     void            *handler;
 };
+}
 
 static void            *g_catchJmpBuf[5];
 static int              g_caughtClause;

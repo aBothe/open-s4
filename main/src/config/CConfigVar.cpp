@@ -59,6 +59,7 @@ CStaticConfigVarInt *CC_THISCALL S4R_ConfigVar_DeletingDtor(CStaticConfigVarInt 
  *   register: atexit(destroy)
  *   destroy:  if (!(guard & bit)) { guard |= bit; var.~CStaticConfigVarInt(); }
  * Here one function replaces thunk, init and register, and a second one the destructor stub. */
+namespace config {
 struct ConfigVarDef {
     uintptr_t   var; /* CStaticConfigVarInt in the game's data */
     const char *section;
@@ -67,6 +68,7 @@ struct ConfigVarDef {
     uintptr_t   guard; /* uint8_t */
     uint8_t     bit;
 };
+}
 
 static const ConfigVarDef kConfigVars[] = {
 #define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) {var, section, key, def, guard, bit},

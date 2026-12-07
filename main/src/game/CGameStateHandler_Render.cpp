@@ -16,7 +16,9 @@
 #include "s4.h"
 
 #define g_renderCfg      GAME_VAR(SGfxRenderConfiguration, 0x007B9398)
+namespace game {
 struct Resolution { int width, height; };
+}
 #define g_resolutions    ((const Resolution *)0x00665B40) /* by mode; 1 = 800x600, the menus */
 #define g_hwObjectsOff   GAME_VAR(int, 0x007B8E70)        /* GfxEngine reported hardware objects as not usable */
 #define g_hwOff          GAME_VAR(int, 0x007B8E6C)        /* ... hardware rendering as not usable at all */

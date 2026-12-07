@@ -9,6 +9,7 @@
 /* A text of up to 500 lines for a GUI text control with scroll buttons (briefing texts): the text is wrapped
    by the GuiEngine (a hidden measuring control), line starts are kept, the visible control gets the text
    from the current line on. */
+namespace game {
 struct CTextScroller {
     const char *lines[500]; /* +0x000: start of each line */
     int         count;      /* +0x7D0 */
@@ -28,6 +29,7 @@ struct CTextScroller {
     void           SetText(const char *text);    /* 0x572b30 */
     static const char *SkipLineEnd(const char *from, const char *end); /* 0x572a70 */
 };
+}
 
 CTextScroller *CC_THISCALL S4R_CTextScroller_Init(CTextScroller *self, int wrapDlg, int wrapCtrl, int dlg, int ctrl, int visible);
 void CC_THISCALL S4R_CTextScroller_Up(CTextScroller *self);

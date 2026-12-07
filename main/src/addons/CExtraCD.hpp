@@ -6,6 +6,7 @@
 #include "addons/IExtraCD.hpp"
 
 /* CExtraCD.cpp: the base of the add-ons; each add-on has its own header */
+namespace addons {
 class CExtraCD : public IExtraCD {
 public:
     CExtraCD() : m_guiSet(NULL), m_checked(false), m_available(false) {}
@@ -22,6 +23,7 @@ protected:
     static bool DetectExtra(const char *const *files, const char *keyName, const char *name); /* shared body of the Detect() functions */
     void ShowStartScreenOf(const char *guiSetFile, int screen, bool onlyIfNotShown, bool alwaysLoad, int a, int b);
 };
+}
 
 /* 0x4e4150: true if every file of the NULL-terminated list exists (through the game's file system) */
 bool CC_CDECL S4R_AllFilesExist(const char *const *files);

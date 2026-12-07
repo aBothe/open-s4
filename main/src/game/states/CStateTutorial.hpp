@@ -8,6 +8,7 @@
 /* The tutorial menu (state factory 0x4DD060, vtable 0x5DA494; 4 bytes) of the main menu's "Introduction"
    button: dialog 0xB (its dialog procedure 0x5433B0 is original) lists the tutorial missions; command 0x68
    loads the chosen tutorial map and starts the game. */
+namespace game::states {
 class CStateTutorial : public CGameState {
 public:
     explicit CStateTutorial(int param);              /* 0x4dd0c0 */
@@ -20,6 +21,7 @@ public:
 private:
     bool StartTutorial(int index);                   /* the case of command 0x68 of HandleEvent */
 };
+}
 S4R_STATE_HOOKS(CStateTutorial)
 
 #endif

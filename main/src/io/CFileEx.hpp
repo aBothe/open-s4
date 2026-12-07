@@ -6,6 +6,7 @@
 #include "io/CFile.hpp"
 
 /* BaseLib CFileEx (FileEx.h), see CFile.hpp */
+namespace io {
 struct CFileEx {                /* CFileEx : CFile, virtual IFileEx, 0x54 bytes */
     CFile    file;              /* +0x00 */
     const int  *vbptr;             /* +0x30 */
@@ -17,6 +18,7 @@ struct CFileEx {                /* CFileEx : CFile, virtual IFileEx, 0x54 bytes 
     int         vtordisp;          /* +0x4c */
     const void *vbaseVptr;         /* +0x50: the virtual base IFileEx */
 };
+}
 #define VTBL_CFileEx        ((const void *)0x005C1C94)
 #define VTBL_CFileEx_IFileEx ((const void *)0x005C1C68)
 #define VTBL_IFileEx        ((const void *)0x005C1CB4)

@@ -8,6 +8,7 @@
 
 /* CStatistic (RTTI, vtable 0x5D7D1C): the statistics of the running game, one at 0x795938. 0x9A70 bytes:
    the vtable, 0x269A dwords of values and one more dword. Its per-tick update (S4R_Statistic_*) is in CStatistic.cpp. */
+namespace game {
 struct CStatistic {
     const void *vtable;
     char        data[0x9A68]; /* +0x04 */
@@ -18,6 +19,7 @@ struct CStatistic {
     void        Assign(CStatistic *src); /* 0x4ba180: updates src first, then copies it */
     void        CopyStartValues();       /* 0x4ba860: once per run: the block at +0xA08 of each of the 9 player records (stride 0x1128) to +0x107C */
 };
+}
 
 CStatistic *CC_THISCALL S4R_CStatistic_Construct(CStatistic *self);
 void CC_THISCALL S4R_CStatistic_CopyStartValues(CStatistic *self);

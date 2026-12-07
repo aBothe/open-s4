@@ -34,7 +34,9 @@
 #define MsvcString_Concat ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))0x005B0118)
 
 /* the sound ids (0x6D of them): samples first .. first + count - 1 of snd\0.snd */
+namespace resources {
 struct SoundFxEntry { unsigned first, count, unused; };
+}
 #define g_soundFx          ((const SoundFxEntry *)0x005F47A0)
 #define SOUND_FX_COUNT     0x6D
 #define g_soundNames       ((const char *const *)0x005F23B4) /* {name, id} per sound id: "SOUND_NO_SOUND", ... */
@@ -50,6 +52,7 @@ struct SoundFxEntry { unsigned first, count, unused; };
 
 /* the six ambient sounds of Update: a bit of the map sector's ambient flags (low byte of the dword),
    the sound id, and the sample playing */
+namespace resources {
 struct AmbientSlot {
     int      index;      /* 0..5, not used */
     unsigned handle;     /* -1: none */
@@ -57,6 +60,7 @@ struct AmbientSlot {
     uint8_t  fadingIn;   /* fading up to the position volume; Update leaves the volume alone meanwhile */
     uint8_t  pad[2];
 };
+}
 #define g_ambientMask      ((const uint32_t *)0x0065D7B8)
 #define g_ambientSound     ((const unsigned *)0x0065D7D0)
 #define g_ambientSlots     ((AmbientSlot *)0x0065D7E8)
