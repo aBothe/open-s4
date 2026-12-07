@@ -34,20 +34,9 @@ set CXXFLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -Wall -Wextra -Wno
 if "%TESTS%"=="1" set CXXFLAGS=%CXXFLAGS% -DS4R_TESTS
 set LDFLAGS=-target x86-windows-gnu
 
-set OBJS=
-rem every .cpp under main\src (any subfolder); the object of each is named after its file, so file names stay unique
-for /r main\src %%F in (*.cpp) do (
-    %ZIG% clang %CXXFLAGS% -c "%%F" -o build\main\obj\%%~nF.o || exit /b 1
-    call set OBJS=%%OBJS%% build\main\obj\%%~nF.o
-)
-rem the test switches: main\test mirrors main\src (only with "build.cmd test")
-if "%TESTS%"=="1" (
-    for /r main\test %%F in (*.cpp) do (
-        %ZIG% clang %CXXFLAGS% -c "%%F" -o build\main\obj\%%~nF.o || exit /b 1
-        call set OBJS=%%OBJS%% build\main\obj\%%~nF.o
-    )
-)
-%ZIG% cc %LDFLAGS% -shared -o build\S4Rebuild.dll %OBJS% ^
+rem every .cpp under main\src (and main\test with "build.cmd test"), several at a time: tools\compile.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\compile.ps1" -Zig "%ZIG%" -Tests %TESTS% || exit /b 1
+%ZIG% cc %LDFLAGS% -shared -o build\S4Rebuild.dll @build\objs.rsp ^
     -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 || exit /b 1
 
 %ZIG% clang %CXXFLAGS% -c launcher\launcher.cpp -o build\obj\launcher.o || exit /b 1
