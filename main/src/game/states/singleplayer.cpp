@@ -82,10 +82,7 @@ static const int *const kBriefingTextIds[4][4] = {
 #define g_pObj_653FA8           GAME_VAR(void *, 0x00653FA8)
 
 /* the scrolling text box of the briefing (object at 0xA0A548) */
-#define g_briefingScroller      ((void *)0x00A0A548)
-#define FUN_00572b30_Scroller_SetText  ((void (CC_THISCALL *)(void *, const char *))0x00572B30)
-#define FUN_005727a0_Scroller_Up       ((void (CC_THISCALL *)(void *))0x005727A0)
-#define FUN_005727e0_Scroller_Down     ((void (CC_THISCALL *)(void *))0x005727E0)
+#define g_briefingScroller      ((CTextScroller *)0x00A0A548)
 
 #define FUN_004e98c0_Decrypt           ((void (CC_CDECL *)(void *, int))0x004E98C0)
 #define FUN_004e99d0_Crc               ((unsigned (CC_CDECL *)(const void *, int))0x004E99D0)
@@ -623,7 +620,7 @@ bool CStateBriefing::HandleEvent(const CEvn_Event *ev)
 void CC_CDECL S4R_InitBriefingDialog()
 {
     g_pGuiEngine->SetControlVisibility(DLG_BRIEFING, 0x818, false);
-    FUN_00572b30_Scroller_SetText(g_briefingScroller, g_briefingText.CStr());
+    g_briefingScroller->SetText(g_briefingText.CStr());
     if (!g_pTextManager)
         return;
     g_pGuiEngine->SetText(DLG_BRIEFING, 0x806, g_pTextManager->GetText(0x370));
@@ -648,9 +645,9 @@ bool CC_CDECL S4R_BriefingDialogProc(int event, int ctrl, int param)
     case GUI_EVENT_WHEEL: {
         short delta = (short)((unsigned)ctrl >> 16);
         if (delta > 0)
-            FUN_005727a0_Scroller_Up(g_briefingScroller);
+            g_briefingScroller->Up();
         else if (delta < 0)
-            FUN_005727e0_Scroller_Down(g_briefingScroller);
+            g_briefingScroller->Down();
         break;
     }
     case GUI_EVENT_CLOSE:
@@ -660,8 +657,8 @@ bool CC_CDECL S4R_BriefingDialogProc(int event, int ctrl, int param)
         switch (ctrl & 0xFFFF) {
         case 0x807: S4R_GuiSound(2); S4R_SendCommand(CMD_BRIEFING_BACK); break;
         case 0x808: S4R_GuiSound(2); S4R_SendCommand(CMD_BRIEFING_OK); break;
-        case 0x816: FUN_005727a0_Scroller_Up(g_briefingScroller); break; /* scroll buttons: no click sound */
-        case 0x817: FUN_005727e0_Scroller_Down(g_briefingScroller); break;
+        case 0x816: g_briefingScroller->Up(); break; /* scroll buttons: no click sound */
+        case 0x817: g_briefingScroller->Down(); break;
         case 0x819: { /* check box: show the picture (campaign) or the minimap, with its text */
             bool on = (ctrl >> 16) & 1;
             g_pGuiEngine->SetText(DLG_BRIEFING, 0x80A, on ? g_briefingPictureText.CStr() : g_emptyText);

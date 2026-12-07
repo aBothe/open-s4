@@ -99,6 +99,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 
 #include "game/CLogic.hpp"
 #include "game/CEcoSector.hpp"
+#include "game/CScreenManager.hpp"
 #include "game/CStatistic.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/CGameSettings.hpp"
@@ -279,9 +280,6 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define FUN_004c0230_GameState_Copy         ((void (CC_CDECL *)(GameState *, const GameState *))0x004C0230)
 #define FUN_004e3f60_FileExists             ((bool (CC_CDECL *)(const char *))0x004E3F60)          /* via the game's file system */
 #define FUN_004e4180_ExtraCD_LoadGuiSet     ((void (CC_THISCALL *)(IExtraCD *, const char *))0x004E4180)
-#define FUN_00572480_GetScreenManager       ((void *(CC_CDECL *)(void))0x00572480)
-#define FUN_005726b0_ScreenManager_Current  ((int (CC_THISCALL *)(void *))0x005726B0)
-#define FUN_00572550_ScreenManager_Show     ((void (CC_THISCALL *)(void *, int, void *, int, int))0x00572550)
 /* CMapFile (io/CMapFile.hpp, the save and map chunk file): 0x480 bytes, used on the stack of the callers */
 #define CHUNKFILE_SIZE                      sizeof(CMapFile)
 #define CHUNKFILE(p)                        ((CMapFile *)(p))

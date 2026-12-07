@@ -130,9 +130,9 @@ bool CMissionCD3::Detect() { return DetectExtra(FILES_MISSIONCD3, "Extra4", "Mis
 /* 0x4e43f0 - back to the main menu's screen set */
 void CExtraCD::ShowMainScreen(int a, int b)
 {
-    void *mgr = FUN_00572480_GetScreenManager();
-    if (FUN_005726b0_ScreenManager_Current(mgr) != 0)
-        FUN_00572550_ScreenManager_Show(mgr, 0, g_pStartScreensGuiSet, a, b);
+    CScreenManager *mgr = CScreenManager::Get();
+    if (mgr->Current() != 0)
+        mgr->Show(0, g_pStartScreensGuiSet, a, (GuiDialogProc)(uintptr_t)b);
 }
 
 /* load the add-on's GUI set on first use, then show its start screen unless it is already shown */
@@ -140,10 +140,10 @@ void CExtraCD::ShowStartScreenOf(const char *guiSetFile, int screen, bool onlyIf
 {
     if (alwaysLoad || !m_guiSet)
         FUN_004e4180_ExtraCD_LoadGuiSet(this, guiSetFile);
-    void *mgr = FUN_00572480_GetScreenManager();
-    if (onlyIfNotShown && FUN_005726b0_ScreenManager_Current(mgr) == screen)
+    CScreenManager *mgr = CScreenManager::Get();
+    if (onlyIfNotShown && mgr->Current() == screen)
         return;
-    FUN_00572550_ScreenManager_Show(mgr, screen, m_guiSet, a, b);
+    mgr->Show(screen, m_guiSet, a, (GuiDialogProc)(uintptr_t)b);
 }
 
 /* 0x4e4480 */
