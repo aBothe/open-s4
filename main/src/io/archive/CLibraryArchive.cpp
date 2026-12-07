@@ -27,8 +27,6 @@ static_assert(sizeof(io::archive::SArchiveOpen) == 0x1C, "open node size");
 namespace io {
 namespace archive {
 
-/* still original: the split of a path into directory and file name (thiscall, ret 0xc; returns al) */
-#define FUN_0059DF30_ArchiveSplitName ((bool (CC_THISCALL *)(CLibraryArchive *, const char *, char *, char *))0x0059DF30) /* returns al */
 
 /* the game's import table entries the original calls (the same functions) */
 #define LIB_qsort       ((void (CC_CDECL *)(void *, size_t, size_t, int (CC_CDECL *)(const void *, const void *)))IAT_PTR(0x005C16B0))
@@ -444,7 +442,7 @@ int CLibraryArchive::ReadKey(uint32_t key, void *dst, uint32_t size)
 int CLibraryArchive::OpenFile(const char *name, uint32_t size)
 {
     char dirName[0x100], fileName[0x100];
-    if (!FUN_0059DF30_ArchiveSplitName(this, name, dirName, fileName))
+    if (!SplitName(name, dirName, fileName))
         return -1;
     SArchiveDir *dir = FindDir(dirName);
     if (!dir)
@@ -504,6 +502,36 @@ int CLibraryArchive::SizeKey(uint32_t key)
     return (int)e->stored;
 }
 
+/* 0x59df30: the path without a leading backslash is split at its last backslash. A directory part of one character or
+ * less (a backslash at the start) gives the whole path as the file name and the empty directory (as the original). */
+bool CLibraryArchive::SplitName(const char *name, char *dirBuf, char *fileBuf)
+{
+    const char *s = name;
+    if (*s == '\\')
+        s++;
+    size_t len = strlen(s);
+    memcpy(dirBuf, s, len + 1);
+    int i = (int)len - 1;
+    uint32_t after = 0;
+    for (; i >= 0; i--) {
+        if (dirBuf[i] == '\\')
+            break;
+        after++;
+    }
+    if (i < 0)
+        return false;
+    if (after == 0)
+        return false;
+    if ((int)len - (int)after > 1) {
+        memcpy(fileBuf, dirBuf + i + 1, after + 1);
+        dirBuf[i] = 0;
+    } else {
+        memcpy(fileBuf, dirBuf, len + 1);
+        dirBuf[0] = 0;
+    }
+    return true;
+}
+
 /* hook entry points */int CC_THISCALL S4R_CLibraryArchive_Mount(CLibraryArchive *self, const char *name, uint32_t unused) { return self->Mount(name, unused); }
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_AddDir(CLibraryArchive *self, const char *name) { return self->AddDir(name); }
 void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags)
@@ -514,6 +542,7 @@ void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self) { self->Finis
 int CC_THISCALL S4R_CLibraryArchive_OpenLibrary(CLibraryArchive *self, int32_t index) { return self->OpenLibrary(index); }
 int CC_THISCALL S4R_CLibraryArchive_ReadKey(CLibraryArchive *self, uint32_t key, void *dst, uint32_t size) { return self->ReadKey(key, dst, size); }
 int CC_THISCALL S4R_CLibraryArchive_SizeKey(CLibraryArchive *self, uint32_t key) { return self->SizeKey(key); }
+bool CC_THISCALL S4R_CLibraryArchive_SplitName(CLibraryArchive *self, const char *name, char *dirBuf, char *fileBuf) { return self->SplitName(name, dirBuf, fileBuf); }
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_FindDir(CLibraryArchive *self, const char *name) { return self->FindDir(name); }
 SArchiveOpen *CC_THISCALL S4R_CLibraryArchive_FindOpen(CLibraryArchive *self, uint32_t key) { return self->FindOpen(key); }
 int CC_THISCALL S4R_CLibraryArchive_OpenFile(CLibraryArchive *self, const char *name, uint32_t size) { return self->OpenFile(name, size); }

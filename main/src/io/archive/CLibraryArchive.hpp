@@ -88,6 +88,8 @@ public:
     void Finish();
     /* 0x59d780: the directory of that name (NULL: the root); the sorted directories are searched by bsearch */
     SArchiveDir *FindDir(const char *name);
+    /* 0x59df30: splits a path into the directory and the file name (the last backslash); false when there is no file name */
+    bool SplitName(const char *name, char *dirBuf, char *fileBuf);
     /* 0x59e600: the size of the file with that key (the unpacked size of a packed file, else the stored size); -1 when none */
     int SizeKey(uint32_t key);
     /* 0x59e180: reads up to size bytes of the file with that key into dst; returns the count, -1 on error, -2 at the end */
@@ -125,6 +127,7 @@ int CC_THISCALL S4R_CLibraryArchive_OpenFile(CLibraryArchive *self, const char *
 int CC_THISCALL S4R_CLibraryArchive_OpenLibrary(CLibraryArchive *self, int32_t index);
 int CC_THISCALL S4R_CLibraryArchive_ReadKey(CLibraryArchive *self, uint32_t key, void *dst, uint32_t size);
 int CC_THISCALL S4R_CLibraryArchive_SizeKey(CLibraryArchive *self, uint32_t key);
+bool CC_THISCALL S4R_CLibraryArchive_SplitName(CLibraryArchive *self, const char *name, char *dirBuf, char *fileBuf);
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_FindDir(CLibraryArchive *self, const char *name);
 SArchiveOpen *CC_THISCALL S4R_CLibraryArchive_FindOpen(CLibraryArchive *self, uint32_t key);
 /* 0x59dae0: the file of that name in the directory (stdcall, the hook entry point too) */
