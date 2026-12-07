@@ -82,6 +82,11 @@ public:
     void     Open(const MsvcString *name, unsigned mode, bool check); /* 0x403F90 */
     void     Close();                                             /* 0x404220 */
     unsigned Crc(unsigned from, unsigned to);                     /* 0x404E10 */
+
+    /* the chunk level of a save file (the game's save parts go through game::savegame::SaveGameWriter) */
+    void WriteChunk(unsigned id, unsigned a, unsigned size, const void *data, unsigned zero); /* 0x404AF0 (original) */
+    void WriteHeader(const char *name);                           /* 0x405020: the section header record (chunk 0xFA) */
+    void WriteObjectChunk(unsigned id, unsigned a, void *obj, unsigned zero);                /* 0x404F80 */
 };
 }
 

@@ -1,0 +1,41 @@
+/* game/savegame/SaveGameWriter.hpp - the bridge between the game and a save's chunk file (io::CMapFile): the
+ * game's save parts write their data into it through this class. The chunk level (the chunk records, the section
+ * headers, the object chunks) stays in io::CMapFile; the progress bar, the trace messages and the choice of
+ * the parts' ids and their order are here. See SaveGameWriter.cpp. */
+#ifndef S4R_SAVEGAMEWRITER_HPP
+#define S4R_SAVEGAMEWRITER_HPP
+
+#include "msvc6.h"
+#include "io/CMapFile.hpp"
+
+namespace game {
+namespace savegame {
+
+class SaveGameWriter {
+public:
+    explicit SaveGameWriter(io::CMapFile *file) : file_(file) {}
+
+    io::CMapFile *File() const { return file_; }
+
+    void WriteSection(const char *name, const char *alt);         /* 0x4E5C50: a section, with the progress step */
+    void WriteObject(unsigned id, unsigned a, void *obj, const char *name, const char *alt); /* 0x4E5CD0 */
+    bool SaveCurrent();                                           /* 0x4E7270: CURRENT (chunk 0x84) */
+    bool SaveWorld();                                             /* 0x4025C0: WORLD (chunks 0xD2 ... 0xD1, 0xCC) */
+    void SaveGeneral();                                           /* 0x4E6E90: GENERAL (chunk 0x82) */
+    void SaveAnimals(void *manager);                              /* 0x414EA0: chunk 0xA5 */
+    void SavePiles(void *manager);                                /* 0x41AD60: chunk 0xA3 */
+    void SaveVehicles(void *manager);                             /* 0x46B7A0: chunk 0xA6 */
+    void SaveDecoObjects(void *manager);                          /* 0x40E120: chunk 0xA4 */
+    void SaveSettlers(void *manager);                             /* 0x454B30: chunk 0xA1 */
+    void SaveFlyingEntities(void *manager);                       /* 0x46EE00: chunk 0xA8 */
+    void SaveBuildings(void *manager);                            /* 0x423F30: chunks 0xA2 and 0xB6 */
+    void SaveMapObjects(void *manager);                           /* 0x475610: chunk 0xAA */
+
+private:
+    io::CMapFile *file_;
+};
+
+}
+}
+
+#endif
