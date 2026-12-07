@@ -70,9 +70,9 @@ struct SArchiveSlot {
 struct SArchiveLib {
     char *name;            /* +0x00 */
     uint32_t handle;       /* +0x04: 0 when closed; the open handle (cache) */
-    uint32_t reserved8;    /* +0x08 */
-    uint32_t reserved0c;   /* +0x0C */
-    uint32_t reserved10;   /* +0x10 */
+    uint8_t *view;         /* +0x08: the mapped view of the library (MapKey) */
+    void *mapping;         /* +0x0C: the file mapping */
+    uint32_t refcount;     /* +0x10: the views in use */
     uint32_t size;         /* +0x14: file size */
 };
 
@@ -90,6 +90,16 @@ public:
     SArchiveDir *FindDir(const char *name);
     /* 0x59df30: splits a path into the directory and the file name (the last backslash); false when there is no file name */
     bool SplitName(const char *name, char *dirBuf, char *fileBuf);
+    /* 0x59e510: closes an open file (removes its node from the bucket and frees it) */
+    void CloseKey(uint32_t key);
+    /* 0x59e580: moves the read position (whence 0 start, 1 current, 2 end); returns the new position */
+    int SeekKey(uint32_t key, int32_t offset, int32_t whence);
+    /* 0x59e6b0: maps the library of the file (once, with a count) and returns the file's address; NULL on failure */
+    uint8_t *MapKey(uint32_t key);
+    /* 0x59e7f0: releases a view from MapKey; the library is unmapped when its count drops to zero */
+    void UnmapView(uint8_t *p);
+    /* 0x59e8a0: whether the file exists in the archive (and not on disk) */
+    bool HasFile(const char *name);
     /* 0x59e600: the size of the file with that key (the unpacked size of a packed file, else the stored size); -1 when none */
     int SizeKey(uint32_t key);
     /* 0x59e180: reads up to size bytes of the file with that key into dst; returns the count, -1 on error, -2 at the end */
@@ -127,6 +137,11 @@ int CC_THISCALL S4R_CLibraryArchive_OpenFile(CLibraryArchive *self, const char *
 int CC_THISCALL S4R_CLibraryArchive_OpenLibrary(CLibraryArchive *self, int32_t index);
 int CC_THISCALL S4R_CLibraryArchive_ReadKey(CLibraryArchive *self, uint32_t key, void *dst, uint32_t size);
 int CC_THISCALL S4R_CLibraryArchive_SizeKey(CLibraryArchive *self, uint32_t key);
+void CC_THISCALL S4R_CLibraryArchive_CloseKey(CLibraryArchive *self, uint32_t key);
+int CC_THISCALL S4R_CLibraryArchive_SeekKey(CLibraryArchive *self, uint32_t key, int32_t offset, int32_t whence);
+uint8_t *CC_THISCALL S4R_CLibraryArchive_MapKey(CLibraryArchive *self, uint32_t key);
+void CC_THISCALL S4R_CLibraryArchive_UnmapView(CLibraryArchive *self, uint8_t *p);
+bool CC_THISCALL S4R_CLibraryArchive_HasFile(CLibraryArchive *self, const char *name);
 bool CC_THISCALL S4R_CLibraryArchive_SplitName(CLibraryArchive *self, const char *name, char *dirBuf, char *fileBuf);
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_FindDir(CLibraryArchive *self, const char *name);
 SArchiveOpen *CC_THISCALL S4R_CLibraryArchive_FindOpen(CLibraryArchive *self, uint32_t key);

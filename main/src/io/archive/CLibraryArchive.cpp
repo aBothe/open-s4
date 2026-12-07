@@ -36,6 +36,12 @@ namespace archive {
 #define LIB_ReadFile    ((int (CC_STDCALL *)(void *, void *, uint32_t, uint32_t *, void *))IAT_PTR(0x005C12E8))
 #define LIB_bsearch    ((void *(CC_CDECL *)(const void *, const void *, size_t, size_t, int (CC_CDECL *)(const void *, const void *)))IAT_PTR(0x005C16AC))
 #define FUN_0059DB70_ArchiveDecode ((int (CC_THISCALL *)(CLibraryArchive *, uint32_t, void *, uint32_t, uint32_t))0x0059DB70)
+#define LIB_GetFileSize ((uint32_t (CC_STDCALL *)(void *, uint32_t *))IAT_PTR(0x005C12EC))
+#define LIB_GetLastError ((uint32_t (CC_STDCALL *)(void))IAT_PTR(0x005C12E0))
+#define LIB_CreateMapping ((void *(CC_STDCALL *)(void *, void *, uint32_t, uint32_t, uint32_t, const char *))IAT_PTR(0x005C1334))
+#define LIB_MapView ((void *(CC_STDCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t))IAT_PTR(0x005C1330))
+#define LIB_UnmapView ((int (CC_STDCALL *)(void *))IAT_PTR(0x005C132C))
+#define LIB_printf ((int (CC_CDECL *)(const char *, ...))IAT_PTR(0x005C16A8))
 #define LIB_SetFilePtr  ((uint32_t (CC_STDCALL *)(void *, int32_t, int32_t *, uint32_t))IAT_PTR(0x005C12E4))
 
 static void *AllocZeroed(size_t n)
@@ -377,6 +383,7 @@ int CLibraryArchive::OpenLibrary(int32_t index)
     void *fh = LIB_CreateFileA(lib->name, 0x80000000u, 1, 0, 3, 0x80, 0);
     if (fh == (void *)-1)
         return -1;
+    lib->size = LIB_GetFileSize(fh, 0);
     SArchiveSlot *slot = slotOldest;
     if (!slot) {
         LIB_CloseHandle(fh);
@@ -532,6 +539,116 @@ bool CLibraryArchive::SplitName(const char *name, char *dirBuf, char *fileBuf)
     return true;
 }
 
+/* 0x59e510: the open file is removed from its bucket and freed */
+void CLibraryArchive::CloseKey(uint32_t key)
+{
+    SArchiveOpen *prev = 0;
+    uint32_t b = key % 100;
+    SArchiveOpen *n = buckets[b];
+    while (n && n->key != key) {
+        prev = n;
+        n = n->next;
+    }
+    if (!n)
+        return;
+    if (!prev)
+        buckets[b] = n->next;
+    else
+        prev->next = n->next;
+    if (n->data)
+        ::operator delete(n->data);
+    ::operator delete(n);
+}
+
+/* 0x59e580: the read position of the file; whence 0 is the start, 1 the current position, 2 the end */
+int CLibraryArchive::SeekKey(uint32_t key, int32_t offset, int32_t whence)
+{
+    SArchiveOpen *node = FindOpen(key);
+    if (!node)
+        return -1;
+    SArchiveFile *e = node->entry;
+    int32_t size = (int32_t)((e->flags & 1) ? e->unpacked : e->stored);
+    int32_t pos = (int32_t)node->position;
+    if (whence == 0)
+        pos = offset;
+    else if (whence == 1)
+        pos = (int32_t)node->position + offset;
+    else if (whence == 2)
+        pos = offset + size;
+    if (pos < 0)
+        pos = 0;
+    if (pos > size)
+        pos = size;
+    node->position = (uint32_t)pos;
+    return pos;
+}
+
+/* 0x59e6b0: the library is mapped as a whole on the first use; the views are counted */
+uint8_t *CLibraryArchive::MapKey(uint32_t key)
+{
+    SArchiveOpen *node = FindOpen(key);
+    if (!node)
+        return 0;
+    SArchiveFile *e = node->entry;
+    SArchiveLib *lib = &libs[e->index];
+    if (lib->mapping) {
+        lib->refcount++;
+        return lib->view + e->offset;
+    }
+    int h = OpenLibrary((int32_t)e->index);
+    void *map = LIB_CreateMapping((void *)h, 0, 2, 0, 0, 0);
+    if (map == (void *)-1) {
+        LIB_printf("Unable map file . LastError was: %d", (int)LIB_GetLastError());
+        CloseKey(key);
+        return 0;
+    }
+    void *view = LIB_MapView(map, 4, 0, 0, 0);
+    if (!view) {
+        LIB_printf("Unable map view of file . LastError was: %d", (int)LIB_GetLastError());
+        LIB_CloseHandle(map);
+        CloseKey(key);
+        return 0;
+    }
+    lib->view = (uint8_t *)view;
+    lib->mapping = map;
+    lib->refcount = 1;
+    return lib->view + e->offset;
+}
+
+/* 0x59e7f0: the view containing the address is released; the library is unmapped at a count of zero */
+void CLibraryArchive::UnmapView(uint8_t *p)
+{
+    for (uint32_t i = 0; i < libCount; i++) {
+        SArchiveLib *lib = &libs[i];
+        uint32_t base = (uint32_t)lib->view;
+        if ((uint32_t)p < base || (uint32_t)p >= base + lib->size)
+            continue;
+        lib->refcount--;
+        if (lib->refcount == 0) {
+            LIB_UnmapView(lib->view);
+            lib->view = 0;
+            LIB_CloseHandle(lib->mapping);
+            lib->mapping = 0;
+            return;
+        }
+    }
+}
+
+/* 0x59e8a0: a file of the archive that is not on disk (index 0xFFFC is the disk copy) */
+bool CLibraryArchive::HasFile(const char *name)
+{
+    char dirName[0x100], fileName[0x100];
+    if (!SplitName(name, dirName, fileName))
+        return false;
+    SArchiveDir *dir = FindDir(dirName);
+    if (!dir)
+        return false;
+    SArchiveFile *f = S4R_ArchiveFindFile(fileName, dir);
+    if (!f || f->index == 0xFFFC)
+        return false;
+    return true;
+}
+
 /* hook entry points */int CC_THISCALL S4R_CLibraryArchive_Mount(CLibraryArchive *self, const char *name, uint32_t unused) { return self->Mount(name, unused); }
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_AddDir(CLibraryArchive *self, const char *name) { return self->AddDir(name); }
 void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags)
@@ -542,6 +659,11 @@ void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self) { self->Finis
 int CC_THISCALL S4R_CLibraryArchive_OpenLibrary(CLibraryArchive *self, int32_t index) { return self->OpenLibrary(index); }
 int CC_THISCALL S4R_CLibraryArchive_ReadKey(CLibraryArchive *self, uint32_t key, void *dst, uint32_t size) { return self->ReadKey(key, dst, size); }
 int CC_THISCALL S4R_CLibraryArchive_SizeKey(CLibraryArchive *self, uint32_t key) { return self->SizeKey(key); }
+void CC_THISCALL S4R_CLibraryArchive_CloseKey(CLibraryArchive *self, uint32_t key) { self->CloseKey(key); }
+int CC_THISCALL S4R_CLibraryArchive_SeekKey(CLibraryArchive *self, uint32_t key, int32_t offset, int32_t whence) { return self->SeekKey(key, offset, whence); }
+uint8_t *CC_THISCALL S4R_CLibraryArchive_MapKey(CLibraryArchive *self, uint32_t key) { return self->MapKey(key); }
+void CC_THISCALL S4R_CLibraryArchive_UnmapView(CLibraryArchive *self, uint8_t *p) { self->UnmapView(p); }
+bool CC_THISCALL S4R_CLibraryArchive_HasFile(CLibraryArchive *self, const char *name) { return self->HasFile(name); }
 bool CC_THISCALL S4R_CLibraryArchive_SplitName(CLibraryArchive *self, const char *name, char *dirBuf, char *fileBuf) { return self->SplitName(name, dirBuf, fileBuf); }
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_FindDir(CLibraryArchive *self, const char *name) { return self->FindDir(name); }
 SArchiveOpen *CC_THISCALL S4R_CLibraryArchive_FindOpen(CLibraryArchive *self, uint32_t key) { return self->FindOpen(key); }
