@@ -11,6 +11,7 @@
 #define g_luaState          GAME_VAR(void *, 0x00A340E4)                             /* the current Lua state */
 #define lua_getparam        ((int (CC_CDECL *)(int))0x005A35A0)
 #define lua_tonumber        ((double (CC_CDECL *)(int))0x005A3A50)
+#define lua_tostring        ((const char *(CC_CDECL *)(int))0x005A3AA0)
 /* the handler list of an event (SScriptHandlers, thiscall with the function's index): the game's own functions */
 #define FUN_0047d620_AddHandler    ((void (CC_THISCALL *)(void *, int))0x0047D620)
 #define FUN_0047d690_RemoveHandler ((void (CC_THISCALL *)(void *, int))0x0047D690)
@@ -90,4 +91,18 @@ void CC_CDECL CGameScriptManager::UnrequestEvent() { SingleEvent(false); }
 /* 0x47e4a0 */
 void CC_CDECL CGameScriptManager::UnrequestEvents() { ManyEvents(false); }
 
+}
+
+/* 0x47e560: _ERRORMESSAGE(msg): the game's error hook of the Lua core. The argument must be a string (CheckArg
+ * raises the Lua error for a missing one, as the original does).
+ * bug of the original kept: the original then builds a traceback (the function and line of every level of the Lua
+ * stack, read through 0x5A4190 / 0x5A4210 / 0x5A4350 / 0x5A43D0) into a std::string, and frees it without showing
+ * it anywhere. The rebuild does not build that text: the traceback has no visible effect and only reads the stack. */
+void CC_CDECL CGameScriptManager::ErrorMessage()
+{
+    CGameScriptManager *m = g_scriptObject;
+    SLuaHolder *holder = m->lua;
+    S4R_LuaCheckArg(holder, 1);
+    g_luaState = holder->L;
+    (void)lua_tostring(lua_getparam(1));
 }

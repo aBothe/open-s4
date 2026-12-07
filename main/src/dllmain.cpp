@@ -215,6 +215,7 @@ static const hooks::Hook kHooks[] = {
     {0x004E13E0, {0x83, 0xEC, 0x08, 0x8D, 0x44}, (void *)S4R_CheckFileCore, "script file check core"},
     {0x004E17D0, {0x81, 0xEC, 0x04, 0x02, 0x00}, (void *)game::script::S4R_LuaCheckFiles, "script LuaCheckFiles"},
     {0x004E1720, {0x56, 0x57, 0x6A, 0x01, 0xE8}, (void *)game::script::S4R_LuaCheckFile, "script LuaCheckFile"},
+    {0x0047E560, {0x6A, 0xFF, 0x68, 0x9C, 0x49}, (void *)CGameScriptManager::ErrorMessage, "script _ERRORMESSAGE"},
     {0x0047E2C0, {0xA1, 0xA4, 0x92, 0x77, 0x00}, (void *)CGameScriptManager::RequestEvent, "script request_event"},
     {0x0047E350, {0xA1, 0xA4, 0x92, 0x77, 0x00}, (void *)CGameScriptManager::RequestEvents, "script request_events"},
     {0x0047E410, {0xA1, 0xA4, 0x92, 0x77, 0x00}, (void *)CGameScriptManager::UnrequestEvent, "script unrequest_event"},

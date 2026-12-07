@@ -52,6 +52,7 @@ public:
     static void CC_CDECL RequestEvents();             /* 0x47e350 */
     static void CC_CDECL UnrequestEvent();            /* 0x47e410 */
     static void CC_CDECL UnrequestEvents();           /* 0x47e4a0 */
+    static void CC_CDECL ErrorMessage();              /* 0x47e560: _ERRORMESSAGE(msg), see the .cpp */
     void Update(unsigned tick);                              /* 0x47dd10 (ret 4): the script part of a game tick */
 private:
     static void ChangeEvent(CGameScriptManager *m, int ev, int fnIndex, bool add);
