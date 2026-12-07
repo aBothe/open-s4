@@ -42,3 +42,14 @@ void CC_THISCALL S4R_LuaCheckArg(SLuaHolder *holder, int index)
 }
 
 }
+
+namespace game::script {
+
+/* 0x47f460 */
+void CC_THISCALL S4R_RegisterFunctionTable(SLuaHolder *holder, const SScriptRegEntry *table)
+{
+    for (const SScriptRegEntry *e = table; e->fn && e->name; e++)
+        S4R_RegisterCFunction(holder, e->fn, e->name);
+}
+
+}
