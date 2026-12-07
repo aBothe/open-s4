@@ -3,6 +3,7 @@
  */
 #include "s4.h"
 #include "io/Cipher.hpp"
+#include "s4.h"
 
 namespace io {
 
@@ -53,6 +54,22 @@ void CC_THISCALL S4R_CipherByte(CBlockCipher *c, uint8_t *p)
         out = (uint8_t)((out << 1) | (dl ^ prevBit));
     }
     *p ^= out;
+}
+/* the key setup of the cipher (0x589340, the key of a string): kept original, see the README */
+#define FUN_00589340_CipherSetKey ((void (CC_THISCALL *)(CBlockCipher *, const MsvcString *))0x00589340)
+
+/* 0x4e98c0 */
+void CC_CDECL S4R_MapDecrypt(void *data, int len)
+{
+    static const char kMapKey[] = "19283746574839201324";
+    CBlockCipher cipher;
+    S4R_CipherInit(&cipher);
+    MsvcString key;
+    key.Init(kMapKey);
+    FUN_00589340_CipherSetKey(&cipher, &key);
+    for (int i = 0; i < len; i++)
+        S4R_CipherByte(&cipher, (uint8_t *)data + i);
+    key.Free();
 }
 
 }

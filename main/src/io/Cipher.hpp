@@ -18,6 +18,8 @@ struct CBlockCipher {
 void CC_THISCALL S4R_CipherInit(CBlockCipher *c);
 /* 0x589600: XORs the next keystream byte into *p */
 void CC_THISCALL S4R_CipherByte(CBlockCipher *c, uint8_t *p);
+/* 0x4e98c0: decrypts a map's or script's data in place with the map key; the key setup (0x589340) stays original */
+void CC_CDECL S4R_MapDecrypt(void *data, int len);
 }
 
 #endif
