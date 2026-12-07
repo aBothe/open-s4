@@ -212,6 +212,10 @@ static const hooks::Hook kHooks[] = {
     {0x004DE2F0, {0x8A, 0x41, 0x08, 0x84, 0xC0}, (void *)S4R_CStateVideo_Stop, "CStateVideo::Stop"},
     /* script manager and script files (CScriptManager.cpp, CStdScriptFile.cpp) */
     {0x004E0D30, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)io::S4R_FindFile, "file lookup FindFile"},
+    {0x004E14E0, {0x81, 0xEC, 0x00, 0x02, 0x00}, (void *)S4R_CheckConfigFile, "install check Config file"},
+    {0x004E1530, {0x81, 0xEC, 0x00, 0x02, 0x00}, (void *)S4R_CheckGfxFile, "install check Gfx file"},
+    {0x004E1580, {0xA1, 0x80, 0xB9, 0x5D, 0x00}, (void *)S4R_CheckConfigFiles, "install check config table"},
+    {0x004E15C0, {0xA1, 0x40, 0xBA, 0x5D, 0x00}, (void *)S4R_CheckGfxFiles, "install check gfx table"},
     {0x004E13E0, {0x83, 0xEC, 0x08, 0x8D, 0x44}, (void *)S4R_CheckFileCore, "script file check core"},
     {0x004E17D0, {0x81, 0xEC, 0x04, 0x02, 0x00}, (void *)game::script::S4R_LuaCheckFiles, "script LuaCheckFiles"},
     {0x004E1720, {0x56, 0x57, 0x6A, 0x01, 0xE8}, (void *)game::script::S4R_LuaCheckFile, "script LuaCheckFile"},
