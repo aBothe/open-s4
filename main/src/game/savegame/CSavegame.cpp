@@ -17,7 +17,6 @@
 
 /* the parts that write themselves */
 #define FUN_004a0140_EcoSectors_Save ((void (CC_THISCALL *)(void *, void *))0x004A0140)
-#define FUN_00475610_MapObjects_Save ((void (CC_THISCALL *)(void *, void *))0x00475610)
 /* the traders' list, built for the save only (0x14 bytes) */
 #define FUN_004b1340_Traders_ctor    ((void (CC_THISCALL *)(void *))0x004B1340)
 #define FUN_004b1180_Traders_dtor    ((void (CC_THISCALL *)(void *))0x004B1180)
@@ -148,7 +147,7 @@ static void WriteChunks(SaveLocals *l, const MsvcString *path)
     S4R_WriteSection(CHUNKFILE(f), "ES", 0);
     FUN_004a0140_EcoSectors_Save((void *)0x00779890, f);
     S4R_WriteSection(CHUNKFILE(f), "MAPOBJS", 0);
-    FUN_00475610_MapObjects_Save(g_pMapObjects, f);
+    S4R_MapObjects_Save(g_pMapObjects, CHUNKFILE(f));
     S4R_WriteSection(CHUNKFILE(f), "DECOOBJS", 0);
     S4R_DecoObjects_Save((void *)0x00682A38, CHUNKFILE(f));
     S4R_WriteSection(CHUNKFILE(f), "PILES", 0);

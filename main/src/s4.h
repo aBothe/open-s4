@@ -482,6 +482,7 @@ void  CC_THISCALL S4R_DecoObjects_Save(void *self, CMapFile *f); /* 0x40e120 */
 void  CC_THISCALL S4R_FlyingEntities_Save(void *self, CMapFile *f); /* 0x46ee00 */
 void  CC_THISCALL S4R_Settlers_Save(void *self, CMapFile *f); /* 0x454b30 */
 void  CC_THISCALL S4R_Buildings_Save(void *self, CMapFile *f); /* 0x423f30 */
+void  CC_THISCALL S4R_MapObjects_Save(void *self, CMapFile *f); /* 0x475610 */
 
 /* CGameRun.cpp */
 bool  CC_CDECL    S4R_GameRun_Run();                                                          /* 0x4e5030: one game tick */

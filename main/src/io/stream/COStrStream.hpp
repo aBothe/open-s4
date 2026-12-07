@@ -19,7 +19,7 @@ class COStrStream {
 public:
     alignas(8) uint8_t raw[0x98];
 
-    uint32_t Construct();              /* the ostrstream constructor (buffer 0, count 0x40000, mode 2); returns the
+    uint32_t Construct(int count = 0x40000); /* the ostrstream constructor (buffer 0, the count, mode 2); returns the
                                         * exception mask it had before the writer set its own (6) */
     void  RestoreMask(uint32_t old);   /* the exception mask set back to old & 7, then the state checked again */
     void  Destroy();                   /* the destructors of the virtual base and the ios_base */
@@ -27,6 +27,7 @@ public:
     void *InsertUint(void *stream, unsigned v); /* ostream << unsigned (member), returns the stream */
     void *InsertBool(void *stream, uint32_t v); /* ostream << bool (member; the value's low byte is the bool) */
     void *InsertInt(void *stream, int v);       /* ostream << int (member) */
+    void *InsertUshort(void *stream, uint16_t v); /* ostream << unsigned short (member) */
     void  PutChar(char c);             /* ostream::put */
     void  Freeze(bool on);             /* strstreambuf::freeze, on the streambuf at +4 */
     unsigned PCount();                 /* pcount(): the written length (0 when nothing was written) */
