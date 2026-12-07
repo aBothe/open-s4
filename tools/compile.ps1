@@ -29,6 +29,7 @@ foreach ($f in $files) {
     $psi.Arguments = "/d /c " + $cmd
     $psi.UseShellExecute = $false
     $p = [System.Diagnostics.Process]::Start($psi)
+    $p.PriorityClass = [System.Diagnostics.ProcessPriorityClass]::Idle
     [void]$running.Add([pscustomobject]@{ Process = $p; File = $f })
 }
 foreach ($r in $running) {
