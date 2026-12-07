@@ -25,5 +25,8 @@ bool CC_CDECL S4R_CheckGfxFile(int index, int flags);
 bool CC_CDECL S4R_CheckConfigFiles(int flags);
 /* 0x4e15c0: every entry of the graphics table, with the flags */
 bool CC_CDECL S4R_CheckGfxFiles(int flags);
+/* 0x4e1600: CheckInstallationScript(flags): the check file, then the flag constants and the functions CheckFile and
+   CheckFiles are registered and the script Script\Internal\CheckInstallation.txt is run; the result is the check flag */
+bool CC_CDECL S4R_CheckInstallationScript(int flags);
 
 #endif
