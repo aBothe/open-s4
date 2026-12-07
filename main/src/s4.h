@@ -477,6 +477,7 @@ bool  CC_CDECL    S4R_SaveCurrent(CMapFile *f); /* 0x4e7270 */
 bool  CC_CDECL    S4R_SaveWorld(CMapFile *f);   /* 0x4025c0 */
 void  CC_THISCALL S4R_Animals_Save(void *self, CMapFile *f); /* 0x414ea0 */
 void  CC_THISCALL S4R_Piles_Save(void *self, CMapFile *f);   /* 0x41ad60 */
+void  CC_THISCALL S4R_Vehicles_Save(void *self, CMapFile *f); /* 0x46b7a0 */
 
 /* CGameRun.cpp */
 bool  CC_CDECL    S4R_GameRun_Run();                                                          /* 0x4e5030: one game tick */

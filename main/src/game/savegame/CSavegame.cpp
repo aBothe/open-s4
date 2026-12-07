@@ -21,7 +21,6 @@
 #define FUN_0040e120_DecoObjects_Save ((void (CC_THISCALL *)(void *, void *))0x0040E120)
 #define FUN_00423f30_Buildings_Save  ((void (CC_THISCALL *)(void *, void *))0x00423F30)
 #define FUN_00454b30_Settlers_Save   ((void (CC_THISCALL *)(void *, void *))0x00454B30)
-#define FUN_0046b7a0_Vehicles_Save   ((void (CC_THISCALL *)(void *, void *))0x0046B7A0)
 #define FUN_0046ee00_Flying_Save     ((void (CC_THISCALL *)(void *, void *))0x0046EE00)
 /* the traders' list, built for the save only (0x14 bytes) */
 #define FUN_004b1340_Traders_ctor    ((void (CC_THISCALL *)(void *))0x004B1340)
@@ -163,7 +162,7 @@ static void WriteChunks(SaveLocals *l, const MsvcString *path)
     S4R_WriteSection(CHUNKFILE(f), "SETTLERS", 0);
     FUN_00454b30_Settlers_Save((void *)0x0072C450, f);
     S4R_WriteSection(CHUNKFILE(f), "VEHICLES", 0);
-    FUN_0046b7a0_Vehicles_Save((void *)0x00731EF8, f);
+    S4R_Vehicles_Save((void *)0x00731EF8, CHUNKFILE(f));
     S4R_WriteSection(CHUNKFILE(f), "FLYINGENTITIES", 0);
     FUN_0046ee00_Flying_Save((void *)0x00732BC0, f);
     S4R_WriteSection(CHUNKFILE(f), "ANIMALS", 0);
