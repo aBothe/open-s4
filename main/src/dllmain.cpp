@@ -667,6 +667,18 @@ static const hooks::Hook kHooks[] = {
     {thunk, {S4R_UNPAREN bytes}, (void *)S4R_ConfigVarInit_##n, "init " section "." key},
 #include "config/configvars.inc"
 #undef CONFIG_VAR
+    /* walking objects (game/movement): the constructors of the four kinds, the factory, the cell registry and
+       the influence of the walkers on the cells */
+    {0x00524D90, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CWalkingNormal_Construct, "CWalkingNormal::ctor"},
+    {0x00524E00, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CWalkingWorker_Construct, "CWalkingWorker::ctor"},
+    {0x00524F00, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CWalkingCatapult_Construct, "CWalkingCatapult::ctor"},
+    {0x005253C0, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CWalkingShip_Construct, "CWalkingShip::ctor"},
+    {0x005257F0, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CWalking_Create, "CWalking::Create"},
+    {0x00525DA0, {0x57, 0x8B, 0x7C, 0x24, 0x08}, (void *)S4R_CWalking_Register, "CWalking::Register"},
+    {0x00525ED0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CWalking_Unregister, "CWalking::Unregister"},
+    {0x00526040, {0x8B, 0x44, 0x24, 0x04, 0x81}, (void *)S4R_CWalking_UnregisterIfListed, "CWalking::UnregisterIfListed"},
+    {0x00526010, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CWalking_Reregister, "CWalking::Reregister"},
+    {0x0051BE00, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_CWalkingCells_Add, "CWalkingCells::Add"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

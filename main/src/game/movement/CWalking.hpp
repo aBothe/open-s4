@@ -1,0 +1,77 @@
+/* game/movement/CWalking.hpp - the walking objects of the game (base of the CWalking* classes), see s4.h */
+#ifndef S4R_CWALKING_HPP
+#define S4R_CWALKING_HPP
+
+#include "msvc6.h"
+
+/* CWalking.cpp */
+
+/* CWalking (RTTI, vtable 0x5F933C; its base CWalkingBase 0x5F937C). A walker is one 0xC0-byte object of the
+   game's heap; the constructors zero everything after the vtable (the base has no constructor of its own).
+   Only the members the rebuilt code uses are named. The fields +0x0C, +0x14 (high bits), +0x20 (low nibble)
+   and +0x34 belong to the walker's job; their meaning is not known yet.
+   Cells: a registered walker has its position at +0x18 (x in bits 4..15, y in bits 20..31). It is linked into
+   the list of its cell and group (the table at 0x9A4690) through the walkers' ids: +0x1C is the previous one
+   (0 = head of the list), +0x1E the next one (0 = none). Not listed: the int at +0x1C is 0xFFFF. */
+namespace game {
+namespace movement {
+
+class CWalking {
+public:
+    /* 0x5257F0 (cdecl, two arguments): a walker of the kind, NULL for an unknown kind or when the allocation fails;
+       kinds 0 and 1 take the argument, kinds 3 and 4 do not */
+    static CWalking *Create(int kind, int arg);
+
+    /* the common part of the constructors: zero the bytes after the vtable, store kind, id 1, the argument (the
+       int at +0x34) and the vtable */
+    static CWalking *Init(CWalking *self, void *vtbl, int kind, int arg);
+
+    /* 0x525DA0 (cdecl): register at position pos (x in bits 4..15, y in bits 20..31); a walker already listed is
+       unregistered first */
+    void Register(int pos);
+    /* 0x525ED0 (cdecl): unregister from the position it was registered at */
+    void Unregister(int pos);
+    /* 0x526040 (cdecl): unregister if the walker is listed */
+    void UnregisterIfListed();
+    /* 0x526010 (cdecl): unregister if listed, then register at its own position (+0x18) */
+    void Reregister();
+
+    void     *vtbl;          /* +0x00 */
+    int       kind;          /* +0x04 */
+    uint16_t  id;            /* +0x08 (the walker's index in the object table) */
+    uint8_t   flag;          /* +0x0A (the kind byte of the object table) */
+    uint16_t  word0C;        /* +0x0C: an index into the tables 0x9A4174 (flag 2 or 4 set) or 0x9B8B90 (flag 1 set) */
+    uint8_t   pad0E[0x14 - 0x0E];
+    uint8_t   byte14;        /* +0x14: its low nibble decides whether the cell's influence is changed */
+    uint8_t   pad15[0x18 - 0x15];
+    int       pos;           /* +0x18 */
+    uint16_t  prevId;        /* +0x1C */
+    uint16_t  nextId;        /* +0x1E */
+    uint8_t   byte20;        /* +0x20: its high nibble is the group of the influence */
+    uint8_t   pad21[0x34 - 0x21];
+    int       arg;           /* +0x34 */
+    uint8_t   rest[0xC0 - 0x38];
+};
+
+static_assert(sizeof(CWalking) == 0xC0, "walker size");
+static_assert(offsetof(CWalking, kind) == 0x04, "kind");
+static_assert(offsetof(CWalking, id) == 0x08, "id");
+static_assert(offsetof(CWalking, flag) == 0x0A, "flag");
+static_assert(offsetof(CWalking, word0C) == 0x0C, "word0C");
+static_assert(offsetof(CWalking, byte14) == 0x14, "byte14");
+static_assert(offsetof(CWalking, pos) == 0x18, "pos");
+static_assert(offsetof(CWalking, prevId) == 0x1C, "prevId");
+static_assert(offsetof(CWalking, nextId) == 0x1E, "nextId");
+static_assert(offsetof(CWalking, byte20) == 0x20, "byte20");
+static_assert(offsetof(CWalking, arg) == 0x34, "arg");
+
+}
+}
+
+game::movement::CWalking *CC_CDECL S4R_CWalking_Create(int kind, int arg);
+void CC_CDECL S4R_CWalking_Register(game::movement::CWalking *self, int pos);
+void CC_CDECL S4R_CWalking_Unregister(game::movement::CWalking *self, int pos);
+void CC_CDECL S4R_CWalking_UnregisterIfListed(game::movement::CWalking *self);
+void CC_CDECL S4R_CWalking_Reregister(game::movement::CWalking *self);
+
+#endif

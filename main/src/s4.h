@@ -41,6 +41,8 @@ namespace game::states {}
 namespace game::script {}
 namespace game::states::campaigns {}
 namespace game::savegame {}
+namespace game::animals {}
+namespace game::movement {}
 using namespace msvc6;
 using namespace io;
 using namespace io::archive;
@@ -55,6 +57,8 @@ using namespace game::states;
 using namespace game::script;
 using namespace game::states::campaigns;
 using namespace game::savegame;
+using namespace game::animals;
+using namespace game::movement;
 
 #include "msvc6.h"
 
@@ -166,6 +170,12 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "util/CTraceRing.hpp"
 #include "game/CObjectLists.hpp"
 #include "game/CObjectView.hpp"
+#include "game/movement/CWalking.hpp"
+#include "game/movement/CWalkingCells.hpp"
+#include "game/movement/CWalkingNormal.hpp"
+#include "game/movement/CWalkingWorker.hpp"
+#include "game/movement/CWalkingCatapult.hpp"
+#include "game/movement/CWalkingShip.hpp"
 #include "game/CGameType.hpp"
 #include "game/CScreenManager.hpp"
 #include "game/CTextScroller.hpp"

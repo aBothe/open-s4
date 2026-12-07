@@ -1,0 +1,179 @@
+/*
+ * CWalking.cpp - CWalking (CWalking.hpp): the factory 0x5257F0, the cell registry 0x525DA0 / 0x525ED0 with
+ * 0x526040 and 0x526010, and the common constructor part (the subclasses' constructors are in their own files).
+ *
+ * The tables: the object table 0x738A4C (ids to walkers), the id -> position table 0x9B8CAC (ints, -1 = not
+ * registered), the cell lists 0x9A4690 (per cell and group: a head id and a count, 5 groups per cell, 64 cells
+ * per row), and the groups' influence through CWalkingCells (0x51BE00).
+ */
+#include "s4.h"
+#include "game/movement/CWalking.hpp"
+#include "game/movement/CWalkingCells.hpp"
+#include "game/movement/CWalkingNormal.hpp"
+#include "game/movement/CWalkingWorker.hpp"
+#include "game/movement/CWalkingCatapult.hpp"
+#include "game/movement/CWalkingShip.hpp"
+
+namespace game {
+namespace movement {
+
+#define WALK_OBJECTS   ((CWalking **)0x00738A4C)
+#define WALK_ID_POS    ((int *)0x009B8CAC)  /* by id: the position, -1 when not registered */
+#define WALK_TABLE_A   ((int *)0x009A4174)  /* by word at +0x0C, for flags with bit 2 or 6 */
+#define WALK_TABLE_B   ((int *)0x009B8B90)  /* by word at +0x0C, for flags with bit 0 */
+
+/* the cell list entry: a head id and a count (the count is a short) */
+struct WalkCellList {
+    uint16_t head;
+    int16_t  count;
+};
+#define WALK_CELL_LISTS ((WalkCellList *)0x009A4690)
+
+/* the group of a registered walker's list entry (the three flag tests of 0x525DA0) */
+static int ListGroup(uint8_t flag)
+{
+    return ((((flag & 0x50) != 0) << 1 | ((flag & 0x88) != 0)) << 1) | ((flag & 0x86) != 0);
+}
+
+/* the influence of a walker: 0 when it adds none, else the value for CWalkingCells::Add. The walker's own
+   influence is its group's (+0x0C table) and the table of its kind (flag bit 0) or 1 for the bit-6 kind */
+static bool InfluenceValue(const CWalking *w, int *value)
+{
+    if ((w->flag & 1) == 0) {
+        if ((w->flag & 6) != 0) {
+            *value = WALK_TABLE_A[w->word0C];
+        } else if ((w->flag & 0x40) == 0) {
+            return false;
+        } else {
+            *value = 1;
+        }
+    } else {
+        *value = WALK_TABLE_B[w->word0C];
+    }
+    return *value != 0;
+}
+
+/* 0x5257F0 (cdecl, two arguments) */
+CWalking *CWalking::Create(int kind, int arg)
+{
+    switch (kind) {
+    case 0: {
+        void *mem = game_new(0xC0);
+        if (mem != 0)
+            return CWalkingNormal::Construct((CWalking *)mem, arg);
+        break;
+    }
+    case 1: {
+        void *mem = game_new(0xC0);
+        if (mem != 0)
+            return CWalkingWorker::Construct((CWalking *)mem, arg);
+        break;
+    }
+    case 3: {
+        void *mem = game_new(0xC0);
+        if (mem != 0)
+            return CWalkingCatapult::Construct((CWalking *)mem);
+        break;
+    }
+    case 4: {
+        void *mem = game_new(0xC0);
+        if (mem != 0)
+            return CWalkingShip::Construct((CWalking *)mem);
+        break;
+    }
+    }
+    return 0;
+}
+
+CWalking *CWalking::Init(CWalking *self, void *vtbl, int kind, int arg)
+{
+    uint32_t *w = (uint32_t *)self;
+    for (int i = 1; i < 0x30; i++) /* the dwords after the vtable: 0x2F of them */
+        w[i] = 0;
+    w[1]  = (uint32_t)kind;
+    w[2]  = 1;
+    w[13] = (uint32_t)arg; /* +0x34 */
+    self->vtbl = vtbl;
+    return self;
+}
+
+/* 0x525DA0 (cdecl) */
+void CWalking::Register(int pos)
+{
+    if ((flag & 0xDF) == 0)
+        return;
+    if (WALK_ID_POS[id] >= 0)
+        UnregisterIfListed(); /* 0x526040 */
+    WALK_ID_POS[id] = pos;
+
+    if ((byte14 & 0xF) != 0) {
+        int value;
+        if (InfluenceValue(this, &value))
+            CWalkingCells::Add((pos >> 4) & 0xFFF, pos >> 20, byte20 >> 4, value);
+    }
+
+    int idx = ListGroup(flag) + ((((pos >> 4) & 0xFFF) + (pos >> 20) * 0x40) * 5);
+    uint16_t old = WALK_CELL_LISTS[idx].head;
+    /* the new head: previous 0, next the old head */
+    prevId = 0;
+    nextId = old;
+    WALK_CELL_LISTS[idx].head = id;
+    if (old != 0)
+        WALK_OBJECTS[old]->prevId = id;
+    WALK_CELL_LISTS[idx].count = (int16_t)(WALK_CELL_LISTS[idx].count + 1);
+}
+
+/* 0x525ED0 (cdecl) */
+void CWalking::Unregister(int pos)
+{
+    if ((flag & 0xDF) == 0)
+        return;
+    int stored = WALK_ID_POS[id];
+    if (stored < 0)
+        return;
+    pos = stored;
+    WALK_ID_POS[id] = -1;
+    int x = (pos >> 4) & 0xFFF;
+
+    if ((byte14 & 0xF) != 0) {
+        int value;
+        if (InfluenceValue(this, &value))
+            CWalkingCells::Add(x, pos >> 20, byte20 >> 4, -value);
+    }
+
+    int idx = ListGroup(flag) + ((pos >> 20) * 0x40 + x) * 5;
+    WALK_CELL_LISTS[idx].count = (int16_t)(WALK_CELL_LISTS[idx].count - 1);
+    if (prevId == 0)
+        WALK_CELL_LISTS[idx].head = nextId;
+    else
+        WALK_OBJECTS[prevId]->nextId = nextId;
+    if (nextId != 0)
+        WALK_OBJECTS[nextId]->prevId = prevId;
+    prevId = 0xFFFF; /* not listed (the int at +0x1C is 0xFFFF) */
+    nextId = 0;
+}
+
+/* 0x526040 (cdecl): listed when the int at +0x1C is not 0xFFFF */
+void CWalking::UnregisterIfListed()
+{
+    if (((uint32_t)prevId | ((uint32_t)nextId << 16)) != 0xFFFF)
+        Unregister(pos);
+}
+
+/* 0x526010 (cdecl) */
+void CWalking::Reregister()
+{
+    if (((uint32_t)prevId | ((uint32_t)nextId << 16)) != 0xFFFF)
+        Unregister(pos);
+    Register(pos);
+}
+
+}
+}
+
+/* cdecl thunks for the hooks */
+game::movement::CWalking *CC_CDECL S4R_CWalking_Create(int kind, int arg) { return game::movement::CWalking::Create(kind, arg); }
+void CC_CDECL S4R_CWalking_Register(game::movement::CWalking *self, int pos) { self->Register(pos); }
+void CC_CDECL S4R_CWalking_Unregister(game::movement::CWalking *self, int pos) { self->Unregister(pos); }
+void CC_CDECL S4R_CWalking_UnregisterIfListed(game::movement::CWalking *self) { self->UnregisterIfListed(); }
+void CC_CDECL S4R_CWalking_Reregister(game::movement::CWalking *self) { self->Reregister(); }
