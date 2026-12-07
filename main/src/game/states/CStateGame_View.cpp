@@ -244,6 +244,13 @@ void CC_THISCALL S4R_CStateGame_ResetViewRect(CStateGame *self) { self->ResetVie
 void CC_THISCALL S4R_CStateGame_BorderScroll(CStateGame *self) { self->BorderScroll(); }
 uint8_t CC_THISCALL S4R_CStateGame_TogglePause(CStateGame *self) { return self->TogglePause(); }
 bool CC_THISCALL S4R_CStateGame_TicksAllowed(CStateGame *self) { return self->TicksAllowed(); }
+
+/* 0x4c73d0 */
+bool CStateGame::ClockRunning()
+{
+    return !ClockHeld() && !NoTicks();
+}
+bool CC_THISCALL S4R_CStateGame_ClockRunning(CStateGame *self) { return self->ClockRunning(); }
 void CC_THISCALL S4R_CStateGame_SendOrder(CStateGame *self, int type, unsigned a, unsigned b, int player, int c18, int c1c)
 {
     self->SendOrder(type, a, b, player, c18, c1c);

@@ -82,7 +82,8 @@ public:
     int      &Field18() { return *(int *)((char *)this + 0x18); }
     uint8_t  &CatchUp() { return *((uint8_t *)this + 0x1C); }  /* run up to 840 ticks in one frame */
     uint8_t  &Timed() { return *((uint8_t *)this + 0x1D); }    /* 0: render only, no game ticks */
-    uint8_t  &NoTicks() { return *((uint8_t *)this + 0x1E); }  /* 1: timed rendering, but no game ticks */
+    uint8_t  &NoTicks() { return *((uint8_t *)this + 0x1E); }
+    uint8_t  &ClockHeld() { return *((uint8_t *)this + 0xAA); }  /* nonzero: the game clock is held (guessed name) */  /* 1: timed rendering, but no game ticks */
     int      &Field70() { return *(int *)((char *)this + 0x70); }
     uint8_t  &SendSync() { return *((uint8_t *)this + 0x84); } /* send the random seed and the 0xFA6 value */
     uint8_t  &FrameDrawn() { return *((uint8_t *)this + 0x85); } /* set by DrawGame */
@@ -110,6 +111,7 @@ public:
     void    ApplyOptions();                 /* 0x4c6ce0: write the panels' values to the settings and save them */
     void    ApplySoundOptions();            /* 0x4c7230: set the sound volumes and the music from the panels' values */
     void    CheatCommand(MsvcString text);  /* 0x4c70d0 (ret 0x10): the chat line "!win" ends the game for the team */
+    bool    ClockRunning();                 /* 0x4c73d0: neither ClockHeld nor NoTicks */
     bool    TicksAllowed();                 /* 0x4c7520 (this = *0xA32A04) */
     void    SendOrder(int type, unsigned a, unsigned b, int player, int c18, int c1c); /* 0x4c65c0 (ret 0x18) */
     static bool ScreenToMinimap(const int *pt, int *out); /* 0x4c6690 (ret 8) */
@@ -131,6 +133,7 @@ void CC_THISCALL S4R_CStateGame_ResetViewRect(CStateGame *self);
 void CC_THISCALL S4R_CStateGame_BorderScroll(CStateGame *self);
 uint8_t CC_THISCALL S4R_CStateGame_TogglePause(CStateGame *self);
 bool CC_THISCALL S4R_CStateGame_TicksAllowed(CStateGame *self);
+bool CC_THISCALL S4R_CStateGame_ClockRunning(CStateGame *self);
 void CC_THISCALL S4R_CStateGame_FillOptions(CStateGame *self);
 void CC_THISCALL S4R_CStateGame_ApplyOptions(CStateGame *self);
 void CC_THISCALL S4R_CStateGame_ApplySoundOptions(CStateGame *self);
