@@ -44,6 +44,13 @@ helper structs in a `.cpp` file.
 - Verify with `build.cmd` (see step 4). A namespace error shows up as "undeclared identifier" or "reference is ambiguous".
 
 ## Workflow for a new function
+**Nested functions:** always rewrite the nested functions too. When a function calls original helpers of its own
+subsystem (the functions it calls that are part of the same work: a file lookup's helpers, a Lua command's
+handler lists, a check's sub-check), rewrite those in the same change, one after the other, each with its hook.
+Stop only at a function that is outside the subsystem or that is part of the external API (the Lua C API, BaseLib's
+imports, the GUI and graphics engines), and list those as the boundary in the README row. Do not leave a rewritten
+function calling a nested original that could be rewritten.
+
 1. **Analyse.** Tools in `Exe\decomp\rebuild\tools\` (Python needs `pefile`, `capstone`; run with `-I`):
    - `dis.py <exe> <start> <end>` - disassembly with string and IAT annotations (start and end are separate args)
    - `rets.py <exe> <addr>...` - `ret N` of each function (stack cleanup = calling convention); `tbl:addr,n` dumps a vtable

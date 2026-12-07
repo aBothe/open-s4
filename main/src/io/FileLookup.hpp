@@ -1,0 +1,20 @@
+/* io/FileLookup.hpp - part of the address map of S4_Main.exe, see s4.h */
+#ifndef S4R_FILELOOKUP_HPP
+#define S4R_FILELOOKUP_HPP
+
+#include "msvc6.h"
+
+/* the result of the lookup: the file's size, and the library bits (the low byte: the file is inside the file library,
+ * the next byte: it is also outside it) */
+namespace io {
+struct SFileLookup {
+    uint32_t size;
+    uint32_t library;
+};
+
+/* 0x4e0d30: FindFile(name, out): true if the file exists (in the archive, or on disk); out receives its size and the
+ * library bits. An empty name, or a file that cannot be opened, gives false with out cleared. */
+bool CC_CDECL S4R_FindFile(const char *name, SFileLookup *out);
+}
+
+#endif

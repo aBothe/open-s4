@@ -211,6 +211,8 @@ static const hooks::Hook kHooks[] = {
     {0x004DE1C0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateVideo_PlayVideo, "CStateVideo::PlayVideo"},
     {0x004DE2F0, {0x8A, 0x41, 0x08, 0x84, 0xC0}, (void *)S4R_CStateVideo_Stop, "CStateVideo::Stop"},
     /* script manager and script files (CScriptManager.cpp, CStdScriptFile.cpp) */
+    {0x004E0D30, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)io::S4R_FindFile, "file lookup FindFile"},
+    {0x004E13E0, {0x83, 0xEC, 0x08, 0x8D, 0x44}, (void *)S4R_CheckFileCore, "script file check core"},
     {0x004E1720, {0x56, 0x57, 0x6A, 0x01, 0xE8}, (void *)game::script::S4R_LuaCheckFile, "script LuaCheckFile"},
     {0x0047E2C0, {0xA1, 0xA4, 0x92, 0x77, 0x00}, (void *)CGameScriptManager::RequestEvent, "script request_event"},
     {0x0047E350, {0xA1, 0xA4, 0x92, 0x77, 0x00}, (void *)CGameScriptManager::RequestEvents, "script request_events"},

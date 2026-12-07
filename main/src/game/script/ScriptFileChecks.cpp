@@ -3,6 +3,7 @@
  */
 #include "s4.h"
 #include "game/script/ScriptFileChecks.hpp"
+#include "io/FileLookup.hpp"
 
 #define g_fileCheckResult   GAME_VAR(uint8_t, 0x007B89E6)  /* AND of all checks; cleared by an invalid call */
 #define g_fileCheckMask     GAME_VAR(int, 0x007B89E8)      /* flags every check starts with */
@@ -11,7 +12,7 @@
 #define lua_tostring        ((const char *(CC_CDECL *)(int))0x005A3AA0)
 #define lua_isnumber        ((int (CC_CDECL *)(int))0x005A39D0)
 #define lua_tonumber        ((double (CC_CDECL *)(int))0x005A3A50)
-#define FUN_004e13e0_CheckFile ((bool (CC_CDECL *)(const char *, int))0x004E13E0) /* original: the file check itself */
+
 #define BBSupportTracePrintF   ((void (CC_CDECL *)(int, const char *, ...))IAT_PTR(0x005C1064))
 
 namespace game::script {
@@ -29,7 +30,7 @@ void CC_CDECL S4R_LuaCheckFile()
         flags = lua_isnumber(flagObj) ? (int)lua_tonumber(flagObj) : -1;
 
     if (name && name[0] && flags >= 0) {
-        bool ok = FUN_004e13e0_CheckFile(name, g_fileCheckMask | flags);
+        bool ok = S4R_CheckFileCore(name, g_fileCheckMask | flags);
         g_fileCheckResult &= (uint8_t)ok;
         return;
     }
@@ -37,4 +38,48 @@ void CC_CDECL S4R_LuaCheckFile()
     g_fileCheckResult = 0;
 }
 
+}
+
+
+/* 0x4e13e0: the rules of the flags as the original applies them, in the same order. The lookup's third argument
+ * (a byte the caller does not pass) is read by the original from its out pointer; the rebuild passes the same
+ * two arguments, so it reads the same byte. */
+bool CC_CDECL S4R_CheckFileCore(const char *name, int flags)
+{
+    io::SFileLookup info = {0, 0};
+    bool exists = io::S4R_FindFile(name, &info);
+
+    if (flags & 0x10000) {
+        if (exists)
+            BBSupportTracePrintF(1, "File should not exist: %s!", name);
+        return !exists;
+    }
+    if (!exists) {
+        if (flags & 0x40000)
+            return true;
+        BBSupportTracePrintF(1, "File not found: %s!", name);
+        return false;
+    }
+
+    bool ok = true;
+    if (info.size == 0) {
+        BBSupportTracePrintF(1, "File is empty: %s!", name);
+        ok = false;
+    }
+    uint32_t inside = info.library & 0xFF;
+    uint32_t outside = (info.library >> 8) & 0xFF;
+    /* bug of the original kept: the two bytes are combined with a bitwise AND (test al, ah), not as two tests */
+    if (inside & outside) {
+        BBSupportTracePrintF(1, "File exists inside and outside of file library: %s!", name);
+        ok = false;
+    }
+    if ((flags & 0x20000) && outside) {
+        BBSupportTracePrintF(1, "File exists inside file library: %s!", name);
+        ok = false;
+    }
+    if ((flags & 0x80000) && inside) {
+        BBSupportTracePrintF(1, "File should not be outside of file library in production builds: %s!", name);
+        ok = false;
+    }
+    return ok;
 }
