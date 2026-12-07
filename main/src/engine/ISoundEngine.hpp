@@ -19,6 +19,7 @@ public:
     bool VCStart(IEventEngine *events, int a) { return ((bool (CC_STDCALL *)(ISoundEngine *, IEventEngine *, int))IAT_PTR(0x005C1804))(this, events, a); }
     void SetTimerInterval(int ms) { ((void (CC_STDCALL *)(ISoundEngine *, int))IAT_PTR(0x005C1800))(this, ms); }
     void Perform() { ((void (CC_STDCALL *)(ISoundEngine *))IAT_PTR(0x005C1864))(this); }
+    unsigned GetDigitalDriver() { return ((unsigned (CC_STDCALL *)(ISoundEngine *))IAT_PTR(0x005C180C))(this); }
     void StopPlayback() { ((void (CC_STDCALL *)(ISoundEngine *))IAT_PTR(0x005C1818))(this); }
     /* loop is a bool in the DLL; the game passes its callers' dword on unchanged */
     unsigned PlaySoundFromMemory(const void *data, const char *ext, unsigned size, int volume, int pan, int a, int loop)

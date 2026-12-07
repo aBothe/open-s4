@@ -201,6 +201,15 @@ static const hooks::Hook kHooks[] = {
     {0x004C43E0, {0x6A, 0xFF, 0x68, 0xD4, 0x75}, (void *)S4R_CStateEndStatistic_Open, "CStateEndStatistic::Open"},
     {0x004C4680, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateEndStatistic_CreateGui, "CStateEndStatistic::CreateGui"},
     {0x00541980, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_EndStatisticDialogProc, "EndStatisticDialogProc"},
+    /* video state (CStateVideo.cpp) */
+    {0x004DDE70, {0x6A, 0xFF, 0x68, 0xBB, 0x8D}, (void *)CStateVideo::Create, "CStateVideo factory"},
+    {0x004DDED0, {0x6A, 0xFF, 0x68, 0xE3, 0x8D}, (void *)S4R_CStateVideo_ctor, "CStateVideo ctor"},
+    {0x004DE050, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateVideo_DeletingDtor, "CStateVideo deleting dtor"},
+    {0x004DE070, {0x6A, 0xFF, 0x68, 0xF8, 0x8D}, (void *)S4R_CStateVideo_dtor, "CStateVideo dtor"},
+    {0x004DE0E0, {0x51, 0xA1, 0x18, 0x2A, 0xA3}, (void *)S4R_CStateVideo_Run, "CStateVideo::Run"},
+    {0x004DE180, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_CStateVideo_HandleEvent, "CStateVideo::HandleEvent"},
+    {0x004DE1C0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateVideo_PlayVideo, "CStateVideo::PlayVideo"},
+    {0x004DE2F0, {0x8A, 0x41, 0x08, 0x84, 0xC0}, (void *)S4R_CStateVideo_Stop, "CStateVideo::Stop"},
     /* economy statistic (CStateEcoStatistic.cpp) */
     {0x004C3780, {0x6A, 0xFF, 0x68, 0x1B, 0x74}, (void *)CStateEcoStatistic::Create, "CStateEcoStatistic factory"},
     {0x004C37E0, {0x6A, 0xFF, 0x68, 0x38, 0x74}, (void *)S4R_CStateEcoStatistic_ctor, "CStateEcoStatistic ctor"},

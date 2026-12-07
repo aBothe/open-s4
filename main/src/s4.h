@@ -105,6 +105,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 /* ===================================================================== */
 #include "engine/IEventEngine.hpp"
 #include "engine/IGfxEngine.hpp"
+#include "engine/IVideoEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/ISoundEngine.hpp"
 
@@ -160,6 +161,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/states/CStateBriefing.hpp"
 #include "game/states/CStateEndStatistic.hpp"
 #include "game/states/CStateEcoStatistic.hpp"
+#include "game/states/CStateVideo.hpp"
 #include "game/states/CStateLoadType.hpp"
 #include "game/states/CStateLoadGame.hpp"
 

@@ -75,6 +75,13 @@ public:
     void SetCursorShape(bool show, int shape) { ((void (CC_STDCALL *)(IGfxEngine *, bool, int))IAT_PTR(0x005C11A4))(this, show, shape); }
     bool RenderFrame(bool a, bool b) { return ((bool (CC_STDCALL *)(IGfxEngine *, bool, bool))IAT_PTR(0x005C1168))(this, a, b); }
     bool ShowFrame() { return ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C116C))(this); }
+    bool EnableVideoMode(bool on) { return ((bool (CC_STDCALL *)(IGfxEngine *, bool))IAT_PTR(0x005C1130))(this, on); }
+    /* the surface of the next frame (16 bit) and its pitch; EndWriteToVideoSurface closes it (CStateVideo.cpp) */
+    uint16_t *BeginWriteToVideoSurface(unsigned &pitch)
+    {
+        return ((uint16_t * (CC_STDCALL *)(IGfxEngine *, unsigned *))IAT_PTR(0x005C11F4))(this, &pitch);
+    }
+    bool EndWriteToVideoSurface() { return ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C1194))(this); }
     bool IsGfxEngineRebuilded() { return ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11EC))(this); }
     int  GetCursorShape() { return ((int (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11A8))(this); }
     void FixCursor(bool fix, bool hide) { ((void (CC_STDCALL *)(IGfxEngine *, bool, bool))IAT_PTR(0x005C1148))(this, fix, hide); }

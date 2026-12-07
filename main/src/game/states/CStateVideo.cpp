@@ -1,0 +1,160 @@
+/*
+ * CStateVideo.cpp - CStateVideo, a video (Video\*.bik) played as a game state (the intro and the cut scenes)
+ *
+ * Trigger: ShowVideos = 1 in Config\Video.cfg (ADVGAMESETTINGS) plays the intro at the start.
+ */
+#include "s4.h"
+#include "game/states/MenuStateCommon.hpp"
+
+#define g_pVideoEngine        GAME_VAR(IVideoEngine *, 0x00A32A18)
+#define g_videoFileNames      ((const char *const *)0x006534DC) /* "Video\\S4.bik", BB_Logo, Intro, Cut1..3 */
+#define VIDEO_WIDTH           0x280                            /* 640 x 480 */
+#define VIDEO_HEIGHT          0x1E0
+#define VIDEO_EV_8            8    /* events that stop a playing video (the type numbers of the original) */
+#define VIDEO_EV_3            3
+
+/* 0x4DDE70 */
+CGameState *CC_CDECL CStateVideo::Create(int index) { return new CStateVideo(index); }
+
+/* 0x4DDED0: the GUI engine and its set are closed, the sound stops, the video engine is created and initialised
+ * (the digital driver of the sound engine); with a video mode 1 or 2 the 555 / 565 mode is set and the video of
+ * `index` plays. Without that (no video mode, mode 0, a failed init) the video engine is dropped. */
+CStateVideo::CStateVideo(int index)
+{
+    if (g_pGuiEngine) {
+        IGuiEngine *gui = g_pGuiEngine;
+        IGuiEngine_dtor(gui);
+        game_delete(gui);
+        g_pGuiEngine = NULL;
+    }
+    if (g_pStartScreensGuiSet) {
+        game_delete(g_pStartScreensGuiSet);
+        g_pStartScreensGuiSet = NULL;
+    }
+    m_index = index;
+    g_pMusic->StopMusic();
+    unsigned digitalDriver = 0;
+    if (g_pSoundEngine)
+        digitalDriver = g_pSoundEngine->GetDigitalDriver();
+    m_playing = false;
+
+    /* bug of the original kept: the result of new is not tested; a null object would be initialised */
+    IVideoEngine *engine = (IVideoEngine *)game_new(1);
+    if (engine)
+        engine = engine->Construct();
+    g_pVideoEngine = engine;
+
+    if (engine->Init(digitalDriver) && g_pGfxEngine->EnableVideoMode(true)) {
+        int mode = g_pGfxEngine->GetGfxMode();
+        if (mode != 0) {
+            if (mode == 1)
+                engine->Set_555_GfxMode();
+            else if (mode == 2)
+                engine->Set_565_GfxMode();
+            S4R_Log("video state created: %s", g_videoFileNames[m_index]);
+            PlayVideo(g_videoFileNames[m_index]);
+            return;
+        }
+    }
+    if (g_pVideoEngine) {
+        g_pVideoEngine->Destruct();
+        game_delete(g_pVideoEngine);
+    }
+    g_pVideoEngine = NULL;
+}
+
+/* 0x4DE070 */
+CStateVideo::~CStateVideo()
+{
+    if (g_pVideoEngine) {
+        g_pVideoEngine->Destruct();
+        game_delete(g_pVideoEngine);
+    }
+    g_pVideoEngine = NULL;
+}
+
+/* 0x4DE0E0: one frame of the video (when the engine is ready); the state ends when the video engine is gone, the
+ * video stopped, or after the last frame with a stop. Returns true in every case. */
+bool CStateVideo::Run()
+{
+    IVideoEngine *engine = g_pVideoEngine;
+    if (!engine) {
+        g_stateListChanged = 1;
+        return true;
+    }
+    if (!m_playing) {
+        Stop();
+        g_stateListChanged = 1;
+        return true;
+    }
+    if (!engine->IsReadyForNextFrame())
+        return true;
+
+    unsigned pitch = 0;
+    uint16_t *surface = g_pGfxEngine->BeginWriteToVideoSurface(pitch);
+    bool drawn = engine->RenderToSurface(surface, pitch);
+    g_pGfxEngine->EndWriteToVideoSurface();
+    g_pGfxEngine->RenderFrame(false, false);
+    g_pGfxEngine->ShowFrame();
+    if (!drawn)
+        Stop();
+    return true;
+}
+
+/* 0x4DE180: events 3 and 8, or Esc (key 0xD, wParam 0x1B), stop a playing video; every event is taken */
+bool CStateVideo::HandleEvent(const CEvn_Event *ev)
+{
+    bool skip = ev->type == VIDEO_EV_3 || ev->type == VIDEO_EV_8 || (ev->type == EV_KEY_D && ev->wParam == VK_ESC);
+    if (skip && m_playing)
+        Stop();
+    return true;
+}
+
+/* 0x4DE1C0: the file is looked up in the game's file system (archive or disk); the video engine plays it at
+ * 640x480. The name string is released again in both cases. */
+bool CStateVideo::PlayVideo(const char *file)
+{
+    IVideoEngine *engine = g_pVideoEngine;
+    if (!engine)
+        return false;
+    g_pGfxEngine->SetCursorShape(false, g_pGfxEngine->GetCursorShape());
+
+    MsvcString name;
+    name.InitEmpty();
+    bool played = false;
+    if (g_pFileSystem->FindFile(&name, file, 0x400001)) {
+        if (engine->StartVideo(name.CStr(), VIDEO_WIDTH, VIDEO_HEIGHT)) {
+            m_playing = true;
+            played = true;
+        }
+    }
+    name.Free();
+    return played;
+}
+
+/* 0x4DE2F0: the video stops, and the video mode of the graphics engine is left */
+bool CStateVideo::Stop()
+{
+    if (m_playing) {
+        m_playing = false;
+        g_pVideoEngine->StopVideo();
+        S4R_Log("video stopped");
+    }
+    g_pGfxEngine->EnableVideoMode(false);
+    return true;
+}
+
+/* hook entry points: qualified calls with `this` in ECX (no virtual dispatch), see CGameState.hpp */
+CStateVideo *CC_THISCALL S4R_CStateVideo_ctor(CStateVideo *self, int index) { return new (self) CStateVideo(index); }
+void CC_THISCALL S4R_CStateVideo_dtor(CStateVideo *self) { self->CStateVideo::~CStateVideo(); }
+CStateVideo *CC_THISCALL S4R_CStateVideo_DeletingDtor(CStateVideo *self, int flags)
+{
+    self->CStateVideo::~CStateVideo();
+    if (flags & 1)
+        operator delete(self);
+    return self;
+}
+bool CC_THISCALL S4R_CStateVideo_Run(CStateVideo *self) { return self->CStateVideo::Run(); }
+bool CC_THISCALL S4R_CStateVideo_HandleEvent(CStateVideo *self, const CEvn_Event *ev) { return self->CStateVideo::HandleEvent(ev); }
+bool CC_THISCALL S4R_CStateVideo_PlayVideo(CStateVideo *self, const char *file) { return self->CStateVideo::PlayVideo(file); }
+bool CC_THISCALL S4R_CStateVideo_Stop(CStateVideo *self) { return self->CStateVideo::Stop(); }
