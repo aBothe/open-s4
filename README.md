@@ -178,3 +178,21 @@ To rebuild another function:
 2. Add a line to `kHooks` in `dllmain.cpp`.
 3. Run `tools/checkrets.py S4_Main.exe build/S4Rebuild.dll`, then compare the game's trace log with and without `S4REBUILD=0`.
 4. If the original has a bug or quirk, keep it, mark it with a comment and add it to `BUGS.md` (linked from "Bugs and quirks of the original").
+
+## Packed format (open work)
+The packed records of game.lib and gfx.lib (flag bit 0 of the library record) and the save-file chunks use one custom
+compressor. It is not DEFLATE (raw and zlib both fail on the records), and the archive key does not apply to the
+records (the decrypted bytes look random). Still original:
+- Decoder: 0x59DB70 (entry, per file), 0x59DD00 (driver; with the archive cipher 0x59E910 when its flag is set),
+  0x5A0CE0 (core: literals, length and distance codes, 64 KB window at [ebx], table header at symbol 0x110).
+  Its helpers: 0x5A00D0 (counts), 0x5A0010 (Shell sort of 274 entries), the code assignment at the end of 0x5A01F0,
+  the object 0x5A0C10 (table 0x448 bytes at +8, window position 0x1000 at +4), 0x59FFD0 / 0x5A0000 (count table).
+  Data: 0x667260 (default 274 entries), 0x667E48 (extra bits and bases), 0x6675C8 / 0x6675CC (9-bit tables).
+- Encoder: 0x59F410 (per block: a rotate-and-xor hash of the first five bytes, then the match and Huffman encoder,
+  not read), 0x5A04F0 (block header writer), 0x5A0620 (flush path).
+- Save writers depend on it: 0x5891E0 (worst-case size n + n/2 + 32), the block loop in 0x404C40 (blocks of 0x3D0900),
+  0x5891F0 -> 0x59F410. The chunk header is 0x405020 (32 bytes: "!!!!" and the name padded to 20 characters, chunk 0xFA).
+- Not confirmed: the bit order of the header (16 unary-coded first codes at 0x5A0E84), the length and distance ranges,
+  and the encoder's header format.
+Test plan: a Python round trip on the Config records of game.lib (plain text when decoded) before any C++ port;
+then the archive read, the save writers and the load test.
