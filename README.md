@@ -41,7 +41,7 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 8 | CStateBriefing, OK handler 0x4C1640 (`CStateLocalType.cpp`) | A campaign map that is not a campaign or release map is reported with a hard-coded English text, "Error reading Campaign Map File!", instead of one of the text table. | kept |
 | 9 | CStateBriefing, OK handler 0x4C1640 (`CStateLocalType.cpp`) | When the campaign map is found but fails to load, the trace says "Campaign map '%s' not found!". | kept |
 | 10 | dialog procedures 0x533DE0 (dialog 8) and 0x534570 (dialog 0xA) (`CStateLocalType.cpp`) | The hover sound is chosen by bit 16 of the third argument (`param`); dialogs 0, 7 and 0xD test the second (`ctrl`), as GuiEngine2 sets it. | kept |
-| 11 | CStateEndStatistic::HandleEvent 0x4C40A0 (`CStateLocalType.cpp`) | Esc as event 0x0B sends command 0x5D, which no case of this state handles, so it does nothing (Esc as event 0x0D closes the screen). | kept |
+| 11 | CStateEndStatistic::HandleEvent 0x4C40A0 (`CStateLocalType.cpp`), CStateEcoStatistic::HandleEvent 0x4C38D0 (`CStateEcoStatistic.cpp`) | Esc as event 0x0B sends command 0x5D, which no case of this state handles, so it does nothing (Esc as event 0x0D closes the screen). The economy statistic has the same code. | kept |
 | 12 | GetCampaignProgress 0x4E9470 (`CStateLocalType.cpp`) | Campaign 0 reads before the decrypted data, and 25 or higher reads past it. | kept |
 | 13 | CStateBriefing constructor 0x4C1310 (`CStateLocalType.cpp`) | Tests campaign 4 separately before "campaign != 0", which already includes it (dead code). | kept |
 | 14 | CStateGame::Run 0x4C54A0 (`CStateGame_Run.cpp`) | When catching up ends, the frame is shown twice, and the next tick time is set to now + one tick and then gets another tick added, so the next tick comes one tick length late. Whether intended is unclear. | kept |
@@ -155,6 +155,7 @@ Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSec
 | `src/game/states/CStateTutorial.cpp` | CStateTutorial | CStateTutorial, the tutorial menu (dialog 0xB) and the start of a tutorial |
 | `src/game/states/CStateVictoryScreen.cpp` | CStateVictoryScreen | CStateVictoryScreen, the screen after a won mission (dialog 0xC) |
 | `src/game/states/CStateEndStatistic.cpp` | CStateEndStatistic | CStateEndStatistic, the statistics after a game (dialog 0xD, details dialog 0x15) |
+| `src/game/states/CStateEcoStatistic.cpp` | CStateEcoStatistic | CStateEcoStatistic, the statistics of an economy game after the end (dialog 0x16, procedure 0x542C60 original; state factory 0x4C3780, vtable 0x5D8DE4): the GUI and the Esc keys (bug 11), a frame at most every 30 ms. Checked: the build, the main menu start (659 of 659 hooks installed); the screen itself was not reached (needs an economy game to end). |
 | `src/game/states/CStateGame_Input.cpp` | CStateGame, CTextMsgHandler | CStateGame::HandleEvent (0x4C75F0): every event the running game receives |
 | `src/game/states/CStateGame_Options.cpp` | CStateGame | CStateGame: the in-game options (graphics, sound, messages, scrolling) |
 | `src/game/states/CStateGame_Render.cpp` | CStateGame | CStateGame: drawing a frame of the game and the callbacks through which GfxEngine reads the map |

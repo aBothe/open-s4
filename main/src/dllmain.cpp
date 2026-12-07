@@ -201,6 +201,15 @@ static const hooks::Hook kHooks[] = {
     {0x004C43E0, {0x6A, 0xFF, 0x68, 0xD4, 0x75}, (void *)S4R_CStateEndStatistic_Open, "CStateEndStatistic::Open"},
     {0x004C4680, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateEndStatistic_CreateGui, "CStateEndStatistic::CreateGui"},
     {0x00541980, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_EndStatisticDialogProc, "EndStatisticDialogProc"},
+    /* economy statistic (CStateEcoStatistic.cpp) */
+    {0x004C3780, {0x6A, 0xFF, 0x68, 0x1B, 0x74}, (void *)CStateEcoStatistic::Create, "CStateEcoStatistic factory"},
+    {0x004C37E0, {0x6A, 0xFF, 0x68, 0x38, 0x74}, (void *)S4R_CStateEcoStatistic_ctor, "CStateEcoStatistic ctor"},
+    {0x004C3860, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateEcoStatistic_DeletingDtor, "CStateEcoStatistic deleting dtor"},
+    {0x004C3880, {0x6A, 0xFF, 0x68, 0x58, 0x74}, (void *)S4R_CStateEcoStatistic_dtor, "CStateEcoStatistic dtor"},
+    {0x004C38D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateEcoStatistic_HandleEvent, "CStateEcoStatistic::HandleEvent"},
+    {0x004C39F0, {0xA0, 0x7C, 0x45, 0x7B, 0x00}, (void *)S4R_CStateEcoStatistic_Run, "CStateEcoStatistic::Run"},
+    {0x004C3A60, {0x6A, 0xFF, 0x68, 0xD4, 0x74}, (void *)S4R_CStateEcoStatistic_Open, "CStateEcoStatistic::Open"},
+    {0x004C3D00, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateEcoStatistic_CreateGui, "CStateEcoStatistic::CreateGui"},
     /* io/CMapFile.cpp: CMapFile (the chunk file of save games) and its sub-object */
     {0x00403810, {0x6A, 0xFF, 0x68, 0xD2, 0x09}, (void *)S4R_CMapFile_ctor, "CMapFile ctor"},
     {0x00403CE0, {0x6A, 0xFF, 0x68, 0x8D, 0x0A}, (void *)S4R_CMapFile_dtor, "CMapFile dtor"},
