@@ -6,7 +6,7 @@
 
 /* Configuration variables (BaseLib). Static objects of the game; they keep the original vtables
  * because the configuration manager (original code) calls their virtual functions, so these
- * classes declare no virtual functions of their own. config.cpp */
+ * classes declare no virtual functions of their own. CConfigManager.cpp */
 class CConfigVar {               /* 8 bytes; RTTI ".?AVCConfigVar@@" (vtable 0x5C5A40) */
 public:
     CConfigVar(const char *section, const char *key, int a, int b); /* 0x599320: registers itself */

@@ -124,7 +124,7 @@ static const Hook kHooks[] = {
     {0x004E8490, {0x6A, 0xFF, 0x68, 0x28, 0x94}, (void *)S4R_ReadSettings, "ReadSettings"},
     {0x004E90A0, {0x6A, 0xFF, 0x68, 0x55, 0x94}, (void *)S4R_SetPlayerName, "SetPlayerName"},
     {0x004E9220, {0x6A, 0xFF, 0x68, 0x84, 0x94}, (void *)S4R_LoadAINames, "LoadAINames"},
-    /* single player (singleplayer.cpp) */
+    /* single player (CStateLocalType.cpp) */
     {0x004D4560, {0x6A, 0xFF, 0x68, 0xFB, 0x82}, (void *)CStateLocalType::Create, "CStateLocalType factory"},
     {0x004D45C0, {0x6A, 0xFF, 0x68, 0x18, 0x83}, (void *)S4R_CStateLocalType_ctor, "CStateLocalType ctor"},
     {0x004D4630, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateLocalType_DeletingDtor, "CStateLocalType deleting dtor"},
@@ -165,7 +165,7 @@ static const Hook kHooks[] = {
     {0x004C43E0, {0x6A, 0xFF, 0x68, 0xD4, 0x75}, (void *)S4R_CStateEndStatistic_Open, "CStateEndStatistic::Open"},
     {0x004C4680, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateEndStatistic_CreateGui, "CStateEndStatistic::CreateGui"},
     {0x00541980, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_EndStatisticDialogProc, "EndStatisticDialogProc"},
-    /* io/mapfile.cpp: CMapFile (the chunk file of save games) and its sub-object */
+    /* io/CMapFile.cpp: CMapFile (the chunk file of save games) and its sub-object */
     {0x00403810, {0x6A, 0xFF, 0x68, 0xD2, 0x09}, (void *)S4R_CMapFile_ctor, "CMapFile ctor"},
     {0x00403CE0, {0x6A, 0xFF, 0x68, 0x8D, 0x0A}, (void *)S4R_CMapFile_dtor, "CMapFile dtor"},
     {0x00403F90, {0x83, 0xEC, 0x08, 0xA1, 0x58}, (void *)S4R_CMapFile_Open, "CMapFile::Open"},
@@ -176,7 +176,7 @@ static const Hook kHooks[] = {
     {0x00407520, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_MapFileSub_Read, "MapFileSub::Read"},
     {0x00407560, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_MapFileSub_Write, "MapFileSub::Write"},
     {0x00407580, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_MapFileSub_Seek, "MapFileSub::Seek"},
-    /* loadgame.cpp */
+    /* CStateLoadGame.cpp */
     {0x004CB930, {0x6A, 0xFF, 0x68, 0x4B, 0x7B}, (void *)CStateLoadType::Create, "CStateLoadType factory"},
     {0x004CB990, {0x6A, 0xFF, 0x68, 0x68, 0x7B}, (void *)S4R_CStateLoadType_ctor, "CStateLoadType ctor"},
     {0x004CBA00, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateLoadType_DeletingDtor, "CStateLoadType deleting dtor"},
@@ -203,7 +203,7 @@ static const Hook kHooks[] = {
     {0x004E69F0, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_ReadSaveSettings, "ReadSettings (save header)"},
     {0x0055E480, {0xA0, 0x0C, 0x66, 0x7B, 0x00}, (void *)S4R_SelectSaveRow, "in-game save dialog: row chosen"},
     {0x004D5C50, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_LoadSave, "LoadSave"},
-    /* leaving a running game: Extras -> Quit -> Yes (ingame.cpp) */
+    /* leaving a running game: Extras -> Quit -> Yes (CStateGame_Run.cpp) */
     {0x0056F1D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_ExtrasDialogProc, "ExtrasDialogProc"},
     {0x00564390, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_QuitDialogProc, "QuitDialogProc"},
     {0x00564360, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_InitQuitDialog, "InitQuitDialog"},
@@ -241,7 +241,7 @@ static const Hook kHooks[] = {
     {0x0049A730, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CEcoSector_Push, "CEcoSector::Push"},
     {0x0049A7C0, {0x8B, 0x54, 0x24, 0x04, 0x33}, (void *)S4R_CEcoSector_FirstId, "CEcoSector::FirstId"},
     {0x0049A7E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoSector_Remove, "CEcoSector::Remove"},
-    {0x00472930, {0x8B, 0x49, 0x18, 0x8B, 0xC1}, (void *)S4R_Object_CellIndex, "Object::CellIndex"},
+    {0x00472930, {0x8B, 0x49, 0x18, 0x8B, 0xC1}, (void *)S4R_CMapObject_CellIndex, "CMapObject::CellIndex"},
     {0x004A1190, {0x6A, 0xFF, 0x68, 0x20, 0x61}, (void *)S4R_CEcoSectorManager_Step, "CEcoSectorManager::Step"},
     {0x0049FEE0, {0x56, 0x8B, 0xF1, 0x8B, 0x8E}, (void *)S4R_CEcoSectorManager_Update, "CEcoSectorManager::Update"},
     {0x004F0BC0, {0x51, 0xA1, 0x80, 0x20, 0x7D}, (void *)S4R_UpdatePlayerColors, "UpdatePlayerColors"},
@@ -338,7 +338,7 @@ static const Hook kHooks[] = {
     {0x004B2980, {0x8B, 0x4C, 0x24, 0x08, 0x85}, (void *)S4R_NeighbourX, "NeighbourX"},
     {0x004B29B0, {0x8B, 0x4C, 0x24, 0x08, 0x83}, (void *)S4R_NeighbourY, "NeighbourY"},
     {0x004B29E0, {0x51, 0xA1, 0xC0, 0x26, 0xA3}, (void *)S4R_RandomDirection, "RandomDirection"},
-    /* sound (sound.cpp) */
+    /* sound (CSoundManager.cpp) */
     {0x004EC7B0, {0x6A, 0xFF, 0x68, 0xDB, 0x96}, (void *)S4R_InitSoundEngine, "InitSoundEngine"},
     {0x004ECB50, {0x6A, 0xFF, 0x68, 0x1B, 0x97}, (void *)S4R_InitSoundManager, "InitSoundManager"},
     {0x004F3380, {0x83, 0xEC, 0x08, 0x8B, 0xC1}, (void *)S4R_CSoundManager_ctor, "CSoundManager ctor"},
@@ -364,12 +364,12 @@ static const Hook kHooks[] = {
     {0x004F38D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSoundManager_LoadDirPlaylist, "CSoundManager::LoadDirPlaylist"},
     {0x004F3C10, {0xA1, 0x14, 0x2A, 0xA3, 0x00}, (void *)S4R_CSoundManager_LoadPlaylists, "CSoundManager::LoadPlaylists"},
     {0x004F3C80, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CSoundManager_LoadRacePlaylists, "CSoundManager::LoadRacePlaylists"},
-    /* render.cpp */
+    /* CGameStateHandler_Render.cpp */
     {0x004EC130, {0x6A, 0xFF, 0x68, 0x8B, 0x96}, (void *)S4R_InitGfxEngine, "InitGfxEngine"},
     {0x004EC270, {0x6A, 0xFF, 0x68, 0xBB, 0x96}, (void *)S4R_SetupRenderConfig, "SetupRenderConfig"},
     {0x004ED2B0, {0xA1, 0xAC, 0x26, 0xA3, 0x00}, (void *)S4R_SetWindowStyles, "SetWindowStyles"},
     {0x004EC900, {0x6A, 0xFF, 0x68, 0xFB, 0x96}, (void *)S4R_InitGfxManager, "InitGfxManager"},
-    /* gfxmanager.cpp: CGfxManager */
+    /* CGfxManager.cpp: CGfxManager */
 {0x00583AA0, {0x6A, 0xFF, 0x68, 0x16, 0xED}, (void *)S4R_CGfxManager_ctor, "CGfxManager ctor"},
     {0x00583C30, {0x6A, 0xFF, 0x68, 0x46, 0xED}, (void *)S4R_CGfxManager_dtor, "CGfxManager dtor"},
     {0x00583D80, {0x56, 0x6A, 0x3A, 0x6A, 0x01}, (void *)S4R_CGfxManager_Init, "CGfxManager::Init"},
@@ -418,7 +418,7 @@ static const Hook kHooks[] = {
     {0x00587400, {0x81, 0xEC, 0xD4, 0x02, 0x00}, (void *)S4R_CGfxManager_PutLandscapeObjects, "CGfxManager::PutLandscapeObjects"},
     {0x00587BE0, {0x55, 0x8B, 0xEC, 0xA1, 0x1C}, (void *)S4R_GfxReload, "GfxReload"},
     {0x00587D60, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CGfxManager_GetJobRange, "CGfxManager::GetJobRange"},
-    /* gamesettings.cpp: CGameSettings (CGameType.cpp) */
+    /* CGameSettings.cpp: CGameSettings (CGameType.cpp) */
 {0x004ED430, {0x6A, 0xFF, 0x68, 0x74, 0x97}, (void *)S4R_ShowHtml, "ShowHtml"},
     {0x004ED920, {0x6A, 0xFF, 0x68, 0x50, 0x98}, (void *)S4R_CGameSettings_ctor, "CGameSettings ctor"},
     {0x004EDAB0, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)S4R_CGameSettings_Reset, "CGameSettings::Reset"},
@@ -438,7 +438,7 @@ static const Hook kHooks[] = {
     {0x00402F20, {0xA1, 0xEC, 0x1C, 0x68, 0x00}, (void *)S4R_GfxIconSelect, "GfxIconSelect"},
     {0x00402F30, {0xA1, 0xEC, 0x1C, 0x68, 0x00}, (void *)S4R_GfxIconGet, "GfxIconGet"},
     {0x00402F90, {0x8B, 0x15, 0x24, 0x41, 0x9A}, (void *)S4R_GfxOwnerId, "GfxOwnerId"},
-    /* file.cpp: BaseLib CFile / CFileEx */
+    /* CFile.cpp: BaseLib CFile / CFileEx */
     {0x00588EF0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CFile_Open, "CFile::Open"},
     {0x00588F20, {0x6A, 0xFF, 0x68, 0xDC, 0xF1}, (void *)S4R_CFile_OpenC, "CFile::Open(char)"},
     {0x00589000, {0x8B, 0x41, 0x2C, 0x8B, 0x4C}, (void *)S4R_CFile_Read, "CFile::Read"},
@@ -463,7 +463,7 @@ static const Hook kHooks[] = {
     {0x0058A6B0, {0x83, 0xC1, 0xB0, 0x85, 0xC9}, (void *)S4R_CFileEx_Delete, "CFileEx::Delete"},
     {0x004073F0, {0x6A, 0xFF, 0x68, 0x18, 0x0C}, (void *)S4R_CFileEx_dtor, "CFileEx dtor"},
 
-    /* static initializers of the 219 configuration variables (config.cpp, configvars.inc) */
+    /* static initializers of the 219 configuration variables (CConfigManager.cpp, configvars.inc) */
 #define S4R_UNPAREN(...) __VA_ARGS__
 #define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) \
     {thunk, {S4R_UNPAREN bytes}, (void *)S4R_ConfigVarInit_##n, "init " section "." key},

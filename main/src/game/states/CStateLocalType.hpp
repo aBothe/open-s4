@@ -5,7 +5,7 @@
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
 
-/* a single-player state of singleplayer.cpp: created by its factory (the address the state list
+/* a single-player state of CStateLocalType.cpp: created by its factory (the address the state list
  * stores, hooked), keeps the size of the original and has its own vtable */
 class CStateLocalType : public CGameState {      /* "Single Player" screen (dialog 7); 4 bytes, vtable 0x5D9808 */
 public:

@@ -4,7 +4,7 @@
 
 #include "msvc6.h"
 
-/* SGfxRenderConfiguration of GfxEngine.dll, passed by value; the game keeps it at 0x7B9398 (render.cpp) */
+/* SGfxRenderConfiguration of GfxEngine.dll, passed by value; the game keeps it at 0x7B9398 (CGameStateHandler_Render.cpp) */
 struct SGfxRenderConfiguration {
     uint8_t  f00;        /* always 0 */
     bool     fullscreen;

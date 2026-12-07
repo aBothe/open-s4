@@ -5,7 +5,7 @@
  * of the callers. It holds the file (a CFile at +0x0C, inside MapFileSub), the name and mode of the
  * open file, the header word, and two VC6 trees of chunks (MapTree) with their nodes' values.
  *
- * The members that are rebuilt (io/mapfile.cpp): the constructor (0x403810), the destructor (0x403CE0,
+ * The members that are rebuilt (io/CMapFile.cpp): the constructor (0x403810), the destructor (0x403CE0,
  * the deleting one 0x4039D0 is original and calls it), Open (0x403F90), Close (0x404220), the CRC of a
  * file range (0x404E10), the sub-object's constructor (0x406C50) and its wrappers around the CFile
  * (0x407500, 0x407520, 0x407560, 0x407580). Still original: the tree helpers (the VC6 std::map code at

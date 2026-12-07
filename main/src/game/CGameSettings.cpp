@@ -1,0 +1,720 @@
+/*
+ * CGameSettings.cpp - the settings of the game to start or being played (CGameType.cpp of the original; the
+ * object at g_gameSettings, 0x4C4 bytes): the map file, its description and briefing texts, the players
+ * with their types, teams and races, and a preview image
+ *
+ *   0x4ED920  constructor, 0x4EDAB0 Reset, 0x4EDF10 destructor
+ *   0x4EE590  LoadMap: read a map (MapAccess.dll) or a savegame header into the settings
+ *   0x4EE140  CheckMap: whether a map file has the expected checksum (always true for a savegame)
+ *   0x4EFDD0  number of human players, 0x4EFDF0 the file name of a path, 0x4EFF30 that of the map,
+ *   0x4EFF60  set the second name of a player
+ *   0x4ED430  ShowHtml: open a file or URL with the shell (in the same source file)
+ * Not rebuilt (no caller): 0x4EE380, LoadMap's map part without the settings.
+ */
+#include "s4.h"
+
+#define GAMETYPE_EMPTY_W ((const wchar_t *)0x007B76D0) /* L"" */
+
+/* MapAccess.dll (__stdcall) */
+#define MA_OpenMapFile          ((void (CC_STDCALL *)(const wchar_t *, int *, int *, int))IAT_PTR(0x005C179C))
+#define MA_CloseMapFile         ((void (CC_STDCALL *)(void))IAT_PTR(0x005C17A4))
+#define MA_GetDataChecksums     ((void (CC_STDCALL *)(int *, int *))IAT_PTR(0x005C17BC))
+#define MA_IsCampaignMap        ((void (CC_STDCALL *)(int *))IAT_PTR(0x005C17B8))
+#define MA_IsEditorMap          ((void (CC_STDCALL *)(int *))IAT_PTR(0x005C17AC))
+#define MA_GetMapProperty       ((void (CC_STDCALL *)(int, int *))IAT_PTR(0x005C17B4))
+#define MA_GetMapData           ((void (CC_STDCALL *)(int *, int *, int *, int *, int *))IAT_PTR(0x005C17C8))
+#define MA_GetDescriptionText   ((void (CC_STDCALL *)(int, wchar_t **))IAT_PTR(0x005C17B0))
+#define MA_GetNumberOfSetups    ((void (CC_STDCALL *)(int *))IAT_PTR(0x005C17C0))
+#define MA_GetNumberOfPlayers   ((void (CC_STDCALL *)(int *))IAT_PTR(0x005C17A0))
+#define MA_GetPlayerData        ((void (CC_STDCALL *)(int, int, int *, int *, int *, wchar_t **, wchar_t **, int *, int *, int *))IAT_PTR(0x005C17A8))
+#define MA_GetPreviewMapRawData ((void (CC_STDCALL *)(int *, int *, VARIANT *))IAT_PTR(0x005C17C4))
+#define ole_SysStringLen        ((UINT (WINAPI *)(BSTR))IAT_PTR(0x005C17E0))
+#define ole_SysFreeString       ((void (WINAPI *)(BSTR))IAT_PTR(0x005C17E4))
+#define crt_wcstombs            ((size_t (CC_CDECL *)(char *, const wchar_t *, size_t))IAT_PTR(0x005C1728))
+#define crt_wcscmp              ((int (CC_CDECL *)(const wchar_t *, const wchar_t *))IAT_PTR(0x005C1778))
+#define crt_wcslen              ((size_t (CC_CDECL *)(const wchar_t *))IAT_PTR(0x005C1794))
+#define crt_mbsstr              ((unsigned char *(CC_CDECL *)(const unsigned char *, const unsigned char *))IAT_PTR(0x005C1734))
+#define crt_strncpy             ((char *(CC_CDECL *)(char *, const char *, size_t))IAT_PTR(0x005C1744))
+#define crt_strstr              ((char *(CC_CDECL *)(const char *, const char *))IAT_PTR(0x005C169C))
+#define shell_ShellExecuteA     ((HINSTANCE (WINAPI *)(HWND, const char *, const char *, const char *, const char *, int))IAT_PTR(0x005C17F4))
+#define MSVCP60_Append          ((MsvcString * (CC_THISCALL *)(MsvcString *, const MsvcString *, unsigned, unsigned))IAT_PTR(0x005C14AC))
+#define MSVCP60_CStrFn          ((const void *)IAT_PTR(0x005C1424)) /* the address of std::string::c_str */
+#define MSVCP60_WEq             ((bool (CC_CDECL *)(const MsvcWString *, const wchar_t *))IAT_PTR(0x005C149C))
+
+/* savegames (g_pObj_65D6D0): slot 8 tells a savegame name from a map; the others read its header */
+typedef bool(CC_THISCALL *SaveIsSaveProc)(void *, const MsvcString *, MsvcString *);
+typedef bool(CC_THISCALL *SaveFindProc)(void *, char *, MsvcString *);
+typedef void(CC_THISCALL *SaveOpenProc)(void *, char *);
+typedef bool(CC_THISCALL *SaveOkProc)(void *);
+typedef void *(CC_THISCALL *SaveDataProc)(void *);
+#define FUN_00404750_SaveChunk  ((uint8_t * (CC_THISCALL *)(void *, int, int))0x00404750) /* the chunk of a type */
+/* the map checksum (an object of the original, slot 0) */
+#define g_pMapChecksum          GAME_VAR(void *, 0x0065D550)
+#define MapChecksum(a, b, c, d, e) \
+    ((int (CC_THISCALL *)(void *, int, int, int, int, int))VFUNC(g_pMapChecksum, 0))(g_pMapChecksum, a, b, c, d, e)
+#define FUN_004ceda0_AIPlayerName ((MsvcWString * (CC_CDECL *)(MsvcWString *, int))0x004CEDA0) /* returns std::wstring */
+#define FUN_004f3230_TextIdByName ((int (CC_CDECL *)(const char *))0x004F3230)               /* -1: none */
+#define FUN_004f02c0_GameType     ((void (CC_THISCALL *)(CGameSettings *, int))0x004F02C0)
+#define g_gameTypeDefault         GAME_VAR(int, 0x00A31B30)
+/* texts of the briefing of a loaded savegame (cleared) */
+#define g_saveText0 (*(MsvcString *)0x007B43DC)
+#define g_saveText1 (*(MsvcString *)0x007B43EC)
+#define g_saveText2 (*(MsvcString *)0x007B43FC)
+#define g_saveText3 (*(MsvcString *)0x007B440C)
+
+/* ------------------------------------------------------------------------ */
+/* construction                                                             */
+/* ------------------------------------------------------------------------ */
+
+/* 0x4ED920 */
+CGameSettings::CGameSettings()
+{
+    m_name.InitEmpty();
+    m_mapFile.InitEmpty();
+    m_280.InitEmpty();
+    m_29c.InitEmpty();
+    m_playerText.InitEmpty();
+    m_2dc.InitEmpty();
+    m_2ec.InitEmpty();
+    m_briefingText.InitEmpty();
+    m_tipsText.InitEmpty();
+    m_title.InitEmpty();
+    m_subtitle.InitEmpty();
+    for (int i = 0; i < 9; i++)
+        m_playerName[i].InitEmpty();
+    for (int i = 0; i < 9; i++)
+        m_playerName2[i].InitEmpty();
+    Reset();
+}
+
+/* 0x4EDF10 */
+CGameSettings::~CGameSettings()
+{
+    if (m_preview) {
+        game_delete(m_preview);
+        m_preview = NULL;
+    }
+    for (int i = 8; i >= 0; i--)
+        m_playerName2[i].Free();
+    for (int i = 8; i >= 0; i--)
+        m_playerName[i].Free();
+    m_subtitle.Free();
+    m_title.Free();
+    m_tipsText.Free();
+    m_briefingText.Free();
+    m_2ec.Free();
+    m_2dc.Free();
+    m_playerText.Free();
+    m_29c.Free();
+    m_280.Free();
+    m_mapFile.Free();
+    m_name.Free();
+}
+
+/* 0x4EDAB0 */
+void CGameSettings::Reset()
+{
+    m_4a4 = 0;
+    m_name.Assign(GAMETYPE_EMPTY_W, (unsigned)crt_wcslen(GAMETYPE_EMPTY_W));
+    m_mapFile.Assign("");
+    m_mapSize     = 0;
+    m_2ac         = 1;
+    m_arg2c       = 0;
+    m_teamCount   = 0;
+    m_058         = 0;
+    m_218         = 0;
+    m_preview     = NULL; /* bug of the original kept: a preview image is not freed (LoadMap leaks it) */
+    m_previewW    = 0;
+    m_previewH    = 0;
+    m_playerCount = 0;
+    m_30c         = 0;
+    m_310 = m_311 = 0;
+    m_315 = m_316 = m_317 = m_318 = 0;
+    m_editorMap = m_campaignMap = 0;
+    m_setupCount = 0;
+    m_308 = m_309 = 0;
+    m_campaign    = 0;
+    m_249         = 1;
+    m_254         = 0;
+    m_27c         = 0;
+    m_4a0         = -1;
+    m_280.Assign("");
+    m_gameMode = 1;
+    m_294      = 0;
+    m_29c.Assign("");
+    m_2b0 = 0;
+    m_2bc = 0;
+    m_2c0 = -1;
+    m_312 = m_313 = m_314 = 0;
+    m_mapSize = 0;
+    memset(m_teamSize, 0, sizeof(m_teamSize));
+    for (int i = 0; i < 9; i++) {
+        m_playerType[i] = 0;
+        m_playerName[i].Assign(GAMETYPE_EMPTY_W, (unsigned)crt_wcslen(GAMETYPE_EMPTY_W));
+        m_team[i]     = 0;
+        m_address[i]  = 0;
+        m_0c8[i]      = 0;
+        m_0ec[i]      = 0;
+        m_110[i]      = 0;
+        m_race[i]     = 5;
+        m_slot[i]     = i;
+        m_258[i]      = 0;
+        m_1a0[i]      = 1;
+        m_1ac[i]      = 0;
+        m_1d0[i]      = 0;
+        m_1f4[i]      = -1;
+        m_playerName2[i].Assign(GAMETYPE_EMPTY_W, (unsigned)crt_wcslen(GAMETYPE_EMPTY_W));
+        m_21c[i]      = -1;
+    }
+    m_27c = g_gameTypeDefault;
+    m_298 = 0;
+    m_2fc = 0;
+    m_2d4 = 0;
+    m_2d8 = 0;
+    m_2da = 0;
+    m_4a5 = 0xFF;
+    m_4a6 = m_4a7 = 0;
+    m_4a8 = 0;
+    m_4ac = m_4ad = m_4ae = m_4af = m_4b0 = m_4b1 = 0;
+    m_checksum1 = m_checksum2 = m_4bc = m_4c0 = 0;
+}
+
+/* ------------------------------------------------------------------------ */
+/* small members                                                            */
+/* ------------------------------------------------------------------------ */
+
+/* 0x4EFDD0 */
+int CGameSettings::CountHumans() const
+{
+    int n = 0;
+    for (int i = 0; i < m_playerCount; i++)
+        if (m_playerType[i] == 1)
+            n++;
+    return n;
+}
+
+/* 0x4EFDF0: the file name of a path, without directory and extension */
+extern "C" MsvcString *CC_CDECL S4R_FileTitle(MsvcString *out, const MsvcString *path)
+{
+    char drive[4], fname[0x104], copy[0x104], dir[0x100], ext[0x100];
+    /* bug of the original kept: a path of more than 259 characters overflows the copy */
+    strcpy(copy, path->CStr());
+    crt_splitpath(copy, drive, dir, fname, ext);
+    out->Init(fname);
+    return out;
+}
+
+/* 0x4EFF30 */
+MsvcString *CGameSettings::GetMapTitle(MsvcString *out) const
+{
+    S4R_FileTitle(out, &m_mapFile);
+    return out;
+}
+
+/* 0x4EFF60: only while m_4ac is set */
+void CGameSettings::SetPlayerName2(int player, const MsvcWString &name)
+{
+    if (m_4ac)
+        m_playerName2[player].Assign(name);
+}
+
+/* ------------------------------------------------------------------------ */
+/* maps                                                                     */
+/* ------------------------------------------------------------------------ */
+
+/* 0x4EE140: true when `name` is a savegame or a map whose checksum is `checksum` */
+bool CGameSettings::CheckMap(const MsvcString &name, int checksum)
+{
+    if (((SaveIsSaveProc)VFUNC(g_pObj_65D6D0, 8))(g_pObj_65D6D0, &name, NULL))
+        return true;
+    m_mapFile.Assign(name);
+    MsvcString path;
+    path.InitEmpty();
+    const char *s = name.CStr();
+    if (crt_strstr(s, "Map\\") != s)
+        path.Assign("Map\\");
+    /* bug of the original kept: the "Map\" just put in front is overwritten by the name */
+    path.Assign(m_mapFile);
+    wchar_t wpath[0x400];
+    MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, path.CStr(), -1, wpath, 0x200);
+    int id = 0, err = 0;
+    MA_OpenMapFile(wpath, &id, &err, 1);
+    if (err) {
+        S4R_Trace("CGameType.cpp: Unable to open Map via Mapreader. Reported error %d", err);
+        path.Free();
+        return false;
+    }
+    int players = 0, size = 0, a = 0, b = 0, c = 0, d = 0;
+    MA_GetNumberOfPlayers(&players);
+    MA_GetMapData(&size, &a, &b, &c, &d);
+    int sum = MapChecksum(id, players, size, a, b);
+    MA_CloseMapFile();
+    bool ok = checksum == sum;
+    path.Free();
+    return ok;
+}
+
+/* the description of a map in the current language: $NAME$ stands for the texts NAME_DESC and NAME_TIPS of the
+   game's text table (a trailing _DESC of NAME is dropped) */
+static void ReadDescription(char *desc, char *tips)
+{
+    memset(desc, 0, 0x4000);
+    memset(tips, 0, 0x4000);
+    wchar_t *text  = NULL;
+    bool     token = false;
+    MA_GetDescriptionText(0, &text);
+    if (text) {
+        char name[0x80];
+        memset(name, 0, sizeof(name));
+        const wchar_t *p = text;
+        int            n = (int)ole_SysStringLen(text);
+        while (n > 0 && *p <= 0x20) {
+            p++;
+            n--;
+        }
+        while (n > 0 && p[n - 1] <= 0x20)
+            n--;
+        if (n >= 2 && n < 0x80 && p[0] == L'$' && p[n - 1] == L'$') {
+            token = true;
+            for (int i = 1; i < n - 1; i++) {
+                wchar_t c = p[i];
+                if (!((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_')) {
+                    token = false;
+                    break;
+                }
+                name[i - 1] = (char)c;
+            }
+        }
+        if (token) {
+            int len = (int)strlen(name);
+            if (len > 5 && strcmp(name + len - 5, "_DESC") == 0 && FUN_004f3230_TextIdByName(name) >= 0)
+                name[len - 5] = 0;
+            char descName[0x90], tipsName[0x90];
+            crt_snprintf(descName, 0x90, "%s_DESC", name);
+            crt_snprintf(tipsName, 0x90, "%s_TIPS", name);
+            int descId = FUN_004f3230_TextIdByName(descName);
+            int tipsId = FUN_004f3230_TextIdByName(tipsName);
+            if (descId >= 0) {
+                const char *t = g_pTextManager->GetText(descId);
+                if (t && *t)
+                    crt_strncpy(desc, t, 0x3FFF);
+            }
+            if (tipsId >= 0) {
+                const char *t = g_pTextManager->GetText(tipsId);
+                if (t && *t)
+                    crt_strncpy(tips, t, 0x3FFF);
+            }
+        }
+        ole_SysFreeString(text);
+    }
+    if (token)
+        return;
+    /* the description and the tips are texts 0 and 1 (German) or 2 and 3 */
+    int base = g_cfgLanguage != 1 ? 2 : 0;
+    text     = NULL;
+    MA_GetDescriptionText(base, &text);
+    if ((int)crt_wcstombs(desc, text, 0x3FFE) <= 0)
+        memset(desc, 0, 0x4000);
+    ole_SysFreeString(text);
+    MA_GetDescriptionText(base + 1, &text);
+    if ((int)crt_wcstombs(tips, text, 0x3FFE) <= 0)
+        memset(tips, 0, 0x4000);
+    ole_SysFreeString(text);
+}
+
+/* 0x4EE590: fill the settings from a map or a savegame.
+ *   human:      the game has a human player (m_2ac); with it the other players of a savegame / free slots
+ *               of a map are computers of `aiType`
+ *   arg2c:      stored in m_arg2c
+ *   preview:    open the map with its preview, and copy the preview image
+ *   checksums:  keep the data checksums of the map
+ *   setup:      the player setup of the map; 0 also frees an old preview
+ *   aiType:     -1, or 0 / other for computer type 2 / 3
+ *   mode:       8 (or map flag 0x80): no game type 5
+ *   twoPlayers, notTwo: twoPlayers && !notTwo makes it a game of players 0 and 1 in teams 0 and 1 */
+bool CGameSettings::LoadMap(MsvcString name, int human, int arg2c, int preview, int checksums, int setup, int aiType,
+                            int mode, int twoPlayers, int notTwo)
+{
+    Reset();
+    m_2ac   = (uint8_t)human;
+    m_arg2c = arg2c;
+    if (aiType != -1)
+        aiType = (aiType != 0) + 2;
+    int mapType = 0, flags = 0; /* MA_GetMapData's second and third value */
+    MsvcString save;
+    save.InitEmpty();
+    m_mapId       = 0;
+    m_mapChecksum = 0;
+    char buf[0x190]; /* the savegame name; later a player's text */
+
+    if (((SaveIsSaveProc)VFUNC(g_pObj_65D6D0, 8))(g_pObj_65D6D0, &name, &save)) {
+        /* a savegame: the players from its header */
+        g_saveText1.Assign("");
+        g_saveText3.Assign("");
+        g_saveText0.Assign("");
+        g_saveText2.Assign("");
+        m_mapFile.Assign(name);
+        void *files = g_pObj_65D6D0;
+        uint8_t *hdr = NULL;
+        if (((SaveFindProc)VFUNC(files, 4))(files, buf, &save)) {
+            ((SaveOpenProc)VFUNC(files, 0))(files, buf);
+            if (((SaveOkProc)VFUNC(files, 2))(files)) {
+                void *data = ((SaveDataProc)VFUNC(files, 3))(files);
+                if (!data) {
+                    save.Free();
+                    name.Free();
+                    return false;
+                }
+                hdr = FUN_00404750_SaveChunk(data, 0xDC, 0);
+            }
+        }
+        if (!hdr) {
+            save.Free();
+            name.Free();
+            return false;
+        }
+        m_campaignMap = 0;
+        m_editorMap   = 0;
+        m_mapSize     = *(int *)(hdr + 0xC);
+        m_mapData28   = 1;
+        m_mapData24   = 1;
+        m_30c         = 1;
+        m_314         = 1;
+        m_313         = 1;
+        m_subtitle.Assign("");
+        m_briefingText.Assign("");
+        m_tipsText.Assign("");
+        m_title.Assign("");
+        m_setupCount  = 1;
+        m_playerCount = *(int *)(hdr + 0x10);
+        m_316 = m_317 = m_318 = m_315 = 1;
+        for (int i = 0; i < m_playerCount; i++) {
+            m_isComputerSlot[i] = 0;
+            m_race[i]           = 5;
+            m_0ec[i]            = *(int *)(hdr + 0x18 + 4 * i);
+            m_110[i]            = *(int *)(hdr + 0x3C + 4 * i);
+            m_team[i]           = i;
+            m_362[i]            = 1;
+            m_36b[i]            = 1;
+            if (i == 0 || !(uint8_t)human)
+                m_playerType[i] = 1;
+            else
+                m_playerType[i] = aiType == -1 ? 2 : aiType;
+            if (m_playerType[i] != 1) {
+                MsvcWString ai;
+                FUN_004ceda0_AIPlayerName(&ai, i);
+                m_playerName[i].Assign(ai);
+                ai.Free();
+            }
+        }
+        m_309       = 1;
+        m_teamCount = m_playerCount;
+        m_308       = 1;
+        m_mapFileSize = 0;
+    } else {
+        /* a map */
+        m_mapFile.Assign(name);
+        wchar_t wpath[0x400];
+        MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, m_mapFile.CStr(), -1, wpath, 0x200);
+        int err = 0;
+        MA_OpenMapFile(wpath, &m_mapId, &err, preview & 0xFF);
+        if (err) {
+            S4R_Trace("CGameType.cpp: Unable to open Map via Mapreader. Reported error %d", err);
+            save.Free();
+            name.Free();
+            return false;
+        }
+        int sum1 = 0, sum2 = 0, v = 0;
+        MA_GetDataChecksums(&sum1, &sum2);
+        if ((uint8_t)checksums) {
+            m_checksum2 = sum1;
+            m_checksum1 = sum2;
+        } else {
+            m_checksum2 = 0;
+            m_checksum1 = 0;
+        }
+        MA_IsCampaignMap(&v);
+        m_campaignMap = v != 0;
+        MA_IsEditorMap(&v);
+        m_editorMap = v != 0;
+        MA_GetMapProperty(1, &v);
+        m_4ae = v != 0;
+        MA_GetMapProperty(2, &v);
+        m_4af = v != 0;
+        MA_GetMapData(&m_mapSize, &mapType, &flags, &m_mapData28, &m_mapData24);
+        m_30c = (mapType & 2) ? 2 : 1;
+        if (m_30c == 2)
+            m_314 = 1;
+        else
+            m_313 = 1;
+        m_subtitle.Assign("");
+        m_briefingText.Assign("");
+        m_tipsText.Assign("");
+        m_title.Assign("");
+
+        /* the description: "title@subtitle@text" */
+        char desc[0x4000], tips[0x4000];
+        ReadDescription(desc, tips);
+        if (desc[0]) {
+            char *text = desc;
+            char *at   = (char *)crt_mbsstr((unsigned char *)desc, (const unsigned char *)"@");
+            if (at) {
+                *at = 0;
+                m_title.Assign(desc);
+                text = at + 1;
+                char *at2 = (char *)crt_mbsstr((unsigned char *)text, (const unsigned char *)"@");
+                if (at2) {
+                    *at2 = 0;
+                    m_subtitle.Assign(text);
+                    text = at2 + 1;
+                }
+            }
+            m_briefingText.Assign(text);
+        }
+        if (tips[0])
+            m_tipsText.Assign(tips);
+
+        MA_GetNumberOfSetups(&m_setupCount);
+        MA_GetNumberOfPlayers(&m_playerCount);
+        m_316 = (flags & 1) && m_mapData24 == 1;
+        m_317 = (flags & 2) != 0;
+        m_318 = !(flags & 4) && m_mapData24 == 1;
+        m_315 = !(flags & 8);
+        m_4af = (flags >> 6) & 1; /* quirk of the original kept: overwrites map property 2 read above */
+        m_4b0 = (flags & 0x100) != 0;
+        m_4b1 = (flags & 0x200) != 0;
+
+        bool openSlots = false; /* a player other than the first is neither free nor a computer */
+        int  humans    = 0;
+        int  maxTeam   = 0;
+        for (int i = 0; i < m_playerCount; i++) {
+            wchar_t *pname = NULL, *ptext = NULL;
+            int      type = 0, unused = 0, team = 0;
+            MA_GetPlayerData(i + 1, setup, &m_race[i], &m_0ec[i], &m_110[i], &pname, &ptext, &type, &unused, &team);
+            if (team < 0 || team > 8)
+                team = 0;
+            m_team[i] = team;
+            /* buf[0] stays a guard byte: wcstombs returns -1 for a text it cannot convert */
+            int n = (int)crt_wcstombs(buf + 1, ptext, 0x100);
+            buf[1 + n] = 0;
+            /* quirk of the original kept: one string for all players, the last one's text stays */
+            m_playerText.Assign(buf + 1);
+            if (crt_wcscmp(pname, GAMETYPE_EMPTY_W) != 0)
+                m_playerName[i].Assign(pname, (unsigned)crt_wcslen(pname));
+            m_isComputerSlot[i] = type == 2;
+            if (type == 0) { /* free */
+                humans++;
+                m_362[i]        = 1;
+                m_playerType[i] = 1;
+                if ((uint8_t)human)
+                    m_playerType[i] = aiType == -1 ? 2 : aiType;
+            } else {
+                if (type != 2) {
+                    if (i != 0)
+                        openSlots = true;
+                    humans++;
+                }
+                m_362[i] = 0;
+                if (type == 2)
+                    m_playerType[i] = aiType == -1 ? 2 : aiType;
+                else
+                    m_playerType[i] = 1;
+            }
+            if ((m_playerType[i] == 2 || m_playerType[i] == 3) && MSVCP60_WEq(&m_playerName[i], GAMETYPE_EMPTY_W)) {
+                MsvcWString ai;
+                FUN_004ceda0_AIPlayerName(&ai, i);
+                m_playerName[i].Assign(ai);
+                ai.Free();
+            }
+            if (m_team[i] > maxTeam)
+                maxTeam = m_team[i];
+            if (m_race[i] == 0xFF) {
+                m_36b[i]  = 1;
+                m_race[i] = 5;
+            } else {
+                m_36b[i] = 0;
+            }
+            if (m_campaignMap)
+                m_1a0[i] = 0;
+            ole_SysFreeString(ptext);
+            ole_SysFreeString(pname);
+        }
+        if (m_playerCount == 1 || (m_317 && m_318) || !openSlots)
+            m_309 = 1;
+        if (humans >= 2)
+            m_308 = 1;
+        m_teamCount = maxTeam + 1;
+        for (int i = 0; i < m_playerCount; i++)
+            if (m_team[i] < 9)
+                m_teamSize[m_team[i]]++;
+        if (m_teamCount != 1) {
+            m_310 = (flags & 0x10) != 0;
+            m_311 = (flags & 0x20) != 0;
+        } else {
+            m_313 = 0;
+        }
+        if (!setup && m_preview) {
+            game_delete(m_preview);
+            m_preview = NULL;
+        }
+        if (m_315 && (uint8_t)preview) {
+            if (!setup && m_preview) {
+                game_delete(m_preview);
+                m_preview = NULL;
+            }
+            VARIANT image;
+            MA_GetPreviewMapRawData(&m_previewW, &m_previewH, &image);
+            void *pixels = *(void **)((char *)&image + 8);
+            if (pixels) {
+                /* quirk of the original kept: the VARIANT is not cleared */
+                unsigned bytes = (unsigned)(m_previewW * m_previewH * 2);
+                m_preview      = (uint16_t *)game_new(bytes);
+                memcpy(m_preview, pixels, bytes);
+            }
+        }
+        MA_CloseMapFile();
+
+        /* the size of the map file */
+        CFile f;
+        f.vptr = VTBL_IFile_base;
+        f.name.Init("test");
+        f.delimiters.InitEmpty();
+        f.field2c = 0;
+        f.vptr    = VTBL_CFile;
+        f.field14 = 1;
+        f.delimiters.Assign((const char *)0x00626684); /* " /\n\r\t" */
+        S4R_CFile_Open(&f, &m_mapFile, 6, FILE_H, 0);
+        m_mapFileSize = (int)S4R_CFile_GetSize(&f);
+        S4R_CFile_Close(&f, FILE_H, 0);
+        f.vptr = VTBL_CFile;
+        S4R_CFile_Close(&f, FILE_H, 0);
+        f.delimiters.Free();
+        f.name.Free();
+    }
+
+    for (int i = 0; i < m_playerCount; i++)
+        m_slot[i] = i;
+    if (m_teamCount == 1 || (m_318 && m_317 && !m_campaignMap && m_2ac))
+        m_312 = 1;
+    if (!m_313 && m_312 && !m_314) {
+        if (mode == 8 || (flags & 0x80)) {
+            m_30c = 1;
+            m_313 = 1;
+            m_312 = 0;
+        } else {
+            m_30c = 5;
+            m_312 = 1;
+        }
+    }
+    m_311         = 0;
+    m_4a4         = 1;
+    m_mapChecksum = MapChecksum(m_mapId, m_playerCount, m_mapSize, mapType, flags);
+    FUN_004f02c0_GameType(this, human);
+    if ((uint8_t)twoPlayers && !(uint8_t)notTwo) {
+        m_318 = 0;
+        m_317 = 0;
+        m_playerCount = 2;
+        m_teamCount   = 2;
+        m_team[0]     = 0;
+        m_team[1]     = 1;
+    }
+    save.Free();
+    name.Free();
+    return true;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 0x4ED430: open a document (file / URL) with the shell; on failure the text of the error dialog is set   */
+/* ------------------------------------------------------------------------ */
+extern "C" bool CC_CDECL S4R_ShowHtml(MsvcString file, MsvcString params)
+{
+    MsvcString target;
+    target.InitEmpty();
+    target.Assign("");
+    MSVCP60_Append(&target, &file, 0, MSVCP60_npos);
+    HINSTANCE r;
+    if (params.len) {
+        r = shell_ShellExecuteA(g_hMainWnd, "open", target.CStr(), params.CStr(), NULL, SW_SHOW);
+        /* bug of the original kept: the address of std::string::c_str is printed instead of the parameters */
+        BBSupportTracePrintF(1, "ShowHtml: <%s, %u>, <%s, %u> : Shellexecute returned %u!", target.CStr(), target.len,
+                             MSVCP60_CStrFn, params.len, r);
+    } else {
+        r = shell_ShellExecuteA(g_hMainWnd, "open", target.CStr(), NULL, NULL, SW_SHOW);
+        BBSupportTracePrintF(1, "ShowHtml: <%s, %u> : Shellexecute returned %u!", target.CStr(), target.len, r);
+    }
+    if ((int)(intptr_t)r > 32) {
+        target.Free();
+        file.Free();
+        params.Free();
+        return true;
+    }
+    /* the English text in `error` is not used; the error dialog shows the text of the table */
+    MsvcString error;
+    error.InitEmpty();
+    int code = (int)(intptr_t)r;
+    int text;
+    if (code == 2 || code == 3) {
+        error.Assign("File not found!");
+        text = 0x958;
+    } else if (code == 0x1F) {
+        error.Assign("No assocation with given filetype!");
+        text = 0x952;
+    } else { /* misleading message of the original kept: every other error is "No Memory!" */
+        error.Assign("No Memory!");
+        text = 0x956;
+    }
+    g_networkErrorText->Assign(g_pTextManager->GetText(text));
+    error.Free();
+    target.Free();
+    file.Free();
+    params.Free();
+    return false;
+}
+
+/* ------------------------------------------------------------------------ */
+/* hooks                                                                    */
+/* ------------------------------------------------------------------------ */
+extern "C" {
+CGameSettings *CC_THISCALL S4R_CGameSettings_ctor(CGameSettings *self) { return new (self) CGameSettings; }
+void CC_THISCALL S4R_CGameSettings_dtor(CGameSettings *self) { self->~CGameSettings(); }
+void CC_THISCALL S4R_CGameSettings_Reset(CGameSettings *self) { self->Reset(); }
+bool CC_THISCALL S4R_CGameSettings_CheckMap(CGameSettings *self, const MsvcString *name, int checksum)
+{
+    return self->CheckMap(*name, checksum);
+}
+bool CC_THISCALL S4R_CGameSettings_LoadMap(CGameSettings *self, MsvcString name, int human, int arg2c, int preview,
+                                           int checksums, int setup, int aiType, int mode, int twoPlayers, int notTwo)
+{
+    return self->LoadMap(name, human, arg2c, preview, checksums, setup, aiType, mode, twoPlayers, notTwo);
+}
+int CC_THISCALL S4R_CGameSettings_CountHumans(CGameSettings *self) { return self->CountHumans(); }
+MsvcString *CC_THISCALL S4R_CGameSettings_GetMapTitle(CGameSettings *self, MsvcString *out) { return self->GetMapTitle(out); }
+void CC_THISCALL S4R_CGameSettings_SetPlayerName2(CGameSettings *self, int player, const MsvcWString *name)
+{
+    self->SetPlayerName2(player, *name);
+}
+}
+
+/*
+ * 0x4ce490 - replace "random" races (5) of the game setup with a real race.
+ * Races 0-2 always; with an add-on installed and setup flag 1 set, also race 4
+ * (rand() & 3 picks 0..3, and 3 is turned into 4).
+ */
+void CC_THISCALL S4R_RandomizeRaces(void *self)
+{
+    if (!*((char *)self + 0x41C4))
+        return;
+    for (int i = 0; i < *(int *)(g_gameSettings + 0x300); i++) {
+        int *race = (int *)(g_gameSettings + 0x17C) + i;
+        if (*race != 5)
+            continue;
+        if ((*(uint8_t *)(g_gameSettings + 0x218) & 1) &&
+            (g_pAddOn->IsAvailable() || g_pMissionCD2->IsAvailable() || g_pMissionCD3->IsAvailable())) {
+            *race = crt_rand() & 3;
+            if (*race == 3)
+                *race = 4;
+        } else {
+            *race = crt_rand() % 3;
+        }
+    }
+}

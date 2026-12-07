@@ -96,16 +96,28 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 
 #include "addons/IExtraCD.hpp"
 #include "addons/CExtraCD.hpp"
+#include "addons/CMissionCD.hpp"
+#include "addons/CAddOn.hpp"
+#include "addons/CMissionCD2.hpp"
+#include "addons/CMissionCD3.hpp"
+#include "addons/CRegistry.hpp"
+#include "game/CMapHeader.hpp"
 
 #include "game/CLogic.hpp"
+#include "game/CMapObject.hpp"
 #include "game/CEcoSector.hpp"
+#include "game/CEcoSectorIterator.hpp"
+#include "game/CEcoSectorManager.hpp"
 #include "game/CHJBMgr.hpp"
-#include "game/CGameHost.hpp"
-#include "game/CTraceRing.hpp"
+#include "game/net/CGameHost.hpp"
+#include "game/net/CNetGame.hpp"
+#include "util/CTraceRing.hpp"
 #include "game/CObjectLists.hpp"
 #include "game/CGameType.hpp"
 #include "game/CScreenManager.hpp"
+#include "game/CTextScroller.hpp"
 #include "game/CStatistic.hpp"
+#include "game/CEndStatistic.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CGameStateHandler.hpp"
@@ -148,8 +160,8 @@ class CSoundManager;
 #define g_pEventEngine          GAME_VAR(IEventEngine *, 0x00A32A10) /* IEventEngine (EventEngine.dll) */
 #define g_pSoundEngine          GAME_VAR(ISoundEngine *, 0x00A32A14)
 class CGfxManager;
-#define g_pGfxManager           GAME_VAR(CGfxManager *, 0x00A32A1C) /* gfxmanager.cpp */
-#define g_pMusic                GAME_VAR(CSoundManager *, 0x00A32A20) /* sound.cpp */
+#define g_pGfxManager           GAME_VAR(CGfxManager *, 0x00A32A1C) /* CGfxManager.cpp */
+#define g_pMusic                GAME_VAR(CSoundManager *, 0x00A32A20) /* CSoundManager.cpp */
 #define g_pConfig               GAME_VAR(CConfigManager *, 0x00A32A34)
 #define g_pNetGame              GAME_VAR(void *, 0x00A32A38)  /* network / local game session object */
 #define g_pTextManager          GAME_VAR(CTextManager *, 0x00A32A3C)
@@ -167,7 +179,7 @@ class CGfxManager;
 #define g_pMissionCD2           GAME_VAR(IExtraCD *, 0x007B8B54) /* Extra3: Mission CD 2 */
 #define g_pMissionCD3           GAME_VAR(IExtraCD *, 0x007B8B58) /* Extra4: Mission CD 3 */
 
-/* Settings (configuration variables and ReadSettings, config.cpp) */
+/* Settings (configuration variables and ReadSettings, CConfigManager.cpp) */
 #define g_cfgTextureQuality     GAME_VAR(int, 0x007B8B80)     /* GAMESETTINGS.TextureQuality */
 #define g_cfgWindowHeight       GAME_VAR(int, 0x007B8CB0)
 #define g_cfgLandscapeHw        GAME_VAR(int, 0x007B8D28)     /* GAMESETTINGS.LandscapeHardware */
@@ -205,7 +217,7 @@ class CGfxManager;
 #define g_screenshotRequested   GAME_VAR(char, 0x007B93E4)
 #define g_stateModuleAux        GAME_VAR(int, 0x007B93E8)
 #define g_pSystemEventHandler   GAME_VAR(void *, 0x007B8EC8)  /* CGameStateEventHandle (IEvn_Handle) */
-/* the save list (loadgame.cpp); 0x7B65F0 is the lParam of the GUI commands 0x26B / 0x26C after saving */
+/* the save list (CStateLoadGame.cpp); 0x7B65F0 is the lParam of the GUI commands 0x26B / 0x26C after saving */
 #define g_saveListInfo          GAME_VAR(int, 0x007B65F0)     /* 5 after CGameStateHandler::Init, meaning unknown */
 #define g_saveList              GAME_VAR(SaveEntry **, 0x007B65F4) /* = g_saveTable once a list was built */
 #define g_saveCount             GAME_VAR(int, 0x007B65F8)
@@ -217,7 +229,7 @@ class CGfxManager;
 /* The settings of the game to be started (CGameSettings? object of 0x4C4 bytes) */
 #define g_gameSettings          GAME_VAR(char *, 0x007B65C0)
 #define GS_INT(off)             (*(int *)(g_gameSettings + (off)))
-#define g_pGameSettings         ((CGameSettings *)g_gameSettings) /* gamesettings.cpp */
+#define g_pGameSettings         ((CGameSettings *)g_gameSettings) /* CGameSettings.cpp */
 
 /* State factories of states that are still original (the state list stores these functions) */
 #define STATE_MAIN_MENU         ((GameStateFactory)0x004D4A40) /* CStateMainMenu (rebuilt, the address is hooked) */
@@ -302,7 +314,7 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define FUN_004d5800_GetTipsPath            ((MsvcString * (CC_CDECL *)(MsvcString *))0x004D5800)
 #define MainScreenErrorDialogProc           ((GuiDialogProc)0x0053EF70) /* dialog 0x14 */
 
-/* configuration manager internals (config.cpp) */
+/* configuration manager internals (CConfigManager.cpp) */
 #define g_pConfigManager        GAME_VAR(CConfigManager *, 0x00A32B6C)   /* singleton behind GetConfig / g_pConfig */
 #define g_configMapNil          GAME_VAR(void *, 0x00779884)   /* shared nil node of std::map<...> (VC6 _Tree) */
 #define g_configMapNilRefs      GAME_VAR(int, 0x00779880)
@@ -347,23 +359,16 @@ void  CC_CDECL    S4R_ApplyConfigOverrides();                                   
 int   CC_STDCALL  S4R_WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR cmdLine, int nShow); /* 0x582800 */
 
 
-/* addons.cpp */
-IExtraCD *CC_CDECL S4R_NewMissionCD();                                                        /* 0x4e3c70 */
-IExtraCD *CC_CDECL S4R_NewAddOn();                                                            /* 0x4e3cf0 */
-IExtraCD *CC_CDECL S4R_NewMissionCD2();                                                       /* 0x4e3d70 */
-IExtraCD *CC_CDECL S4R_NewMissionCD3();                                                       /* 0x4e3df0 */
-bool  CC_CDECL    S4R_AllFilesExist(const char *const *files);                                /* 0x4e4150 */
-bool  CC_THISCALL S4R_Registry_KeyExists(void *self, const char *key);                        /* 0x4f3020 */
-bool  CC_CDECL    S4R_MapAddOnsAvailable(void *archive, void *header);                        /* 0x4e65f0 */
+/* CExtraCD.cpp */
 void  CC_THISCALL S4R_RandomizeRaces(void *self);                                             /* 0x4ce490 */
 
-/* mainmenu.cpp */
+/* CStateMainMenu.cpp */
 void  CC_CDECL    S4R_BuildMainScreen();                                                      /* 0x53f1d0 */
 bool  CC_CDECL    S4R_CreateGuiEngine(void *guiSet);                                          /* 0x4d6050 */
 bool  S4R_CreateGuiEngineWith(void *guiSet, int dialog, GuiDialogProc proc);                  /* shared body */
 void  S4R_LoadStartScreensGuiSet();                                                           /* shared by 0x4d59c0, 0x4c2030, 0x4c43e0 */
 
-/* config.cpp */
+/* CConfigManager.cpp */
 CConfigManager *CC_CDECL S4R_GetConfig();                                                     /* 0x5994e0 */
 void  CC_CDECL    S4R_LoadConfigFile(const char *name, const char *section);                  /* 0x4ebec0 */
 void  CC_CDECL    S4R_LoadConfigFiles();                                                      /* 0x4ebf70 */
@@ -376,17 +381,17 @@ void  CC_CDECL    S4R_LoadAINames();                                            
 #include "config/configvars.inc"
 #undef CONFIG_VAR
 
-/* menustate.cpp */
+/* CStateMainMenu.cpp */
 void  CC_CDECL    S4R_OpenStartScreens();                                                     /* 0x4d59c0 */
 void  S4R_OpenStartScreensWith(int dialog, GuiDialogProc proc);                               /* 0x4d59c0 and its copies */
 bool  CC_CDECL    S4R_MainScreenDialogProc(int event, int ctrl, int param);                   /* 0x540420 */
 void  CC_CDECL    S4R_InitGameSetupDialog();                                                  /* 0x53d8f0 */
 void  CC_CDECL    S4R_UpdateLobbyList();                                                      /* 0x532e70 */
 
-/* gamestate.cpp: send a menu command to the current state (CEvn_Event built like the game's inline code) */
+/* CGameStateHandler.cpp: send a menu command to the current state (CEvn_Event built like the game's inline code) */
 void S4R_SendCommand(unsigned type, unsigned wParam = 0, unsigned lParam = 0);
 
-/* singleplayer.cpp */
+/* CStateLocalType.cpp */
 int   CC_CDECL    S4R_GetCampaignProgress(int campaign);                                      /* 0x4e9470 */
 bool  CC_CDECL    S4R_LocalTypeDialogProc(int event, int ctrl, int param);                    /* 0x53cad0 */
 void  CC_CDECL    S4R_InitLocalTypeDialog();                                                  /* 0x53ca30 */
@@ -396,35 +401,28 @@ bool  CC_CDECL    S4R_BriefingDialogProc(int event, int ctrl, int param);       
 void  CC_CDECL    S4R_InitBriefingDialog();                                                   /* 0x534460 */
 bool  CC_CDECL    S4R_EndStatisticDialogProc(int event, int ctrl, int param);                 /* 0x541980 */
 
-/* logic.cpp (CLogic: CLogic.hpp) */
+/* CLogic.cpp (CLogic: CLogic.hpp) */
 int CC_CDECL     S4R_NeighbourX(int x, int dir); /* 0x4b2980 */
 int CC_CDECL     S4R_NeighbourY(int y, int dir); /* 0x4b29b0 */
 int CC_CDECL     S4R_RandomDirection();          /* 0x4b29e0 */
 
-/* savegame.cpp */
+/* CSavegame.cpp */
 bool  CC_CDECL    S4R_WriteSave(const MsvcString *name); /* 0x4e5d10 */
 
-/* gamerun.cpp */
+/* CGameRun.cpp */
 bool  CC_CDECL    S4R_GameRun_Run();                                                          /* 0x4e5030: one game tick */
 void  CC_CDECL    S4R_UpdateCamera();                     /* 0x4e4bd0 */
 bool  CC_CDECL    S4R_CheckPlayTimeReminder();            /* 0x4caf90 */
 void  CC_CDECL    S4R_UpdatePlayerColors();               /* 0x4f0bc0 */
 void  CC_CDECL    S4R_ApplyClassMask(unsigned mask);     /* 0x4f0b70 */
 void  CC_THISCALL S4R_Stub_00476CF0(void *self, unsigned arg); /* 0x476cf0 */
-void  CC_THISCALL S4R_Statistic_Update(char *self);       /* 0x4ba120 */
-void  CC_THISCALL S4R_Statistic_UpdateLand(char *self);   /* 0x4ba0b0 */
-void  CC_THISCALL S4R_Statistic_UpdateValues(char *self); /* 0x4ba070 */
-int   CC_CDECL    S4R_StatValueA(int player);             /* 0x4b72f0 */
-int   CC_CDECL    S4R_StatValueB(int player);             /* 0x4b74d0 */
-void  CC_THISCALL S4R_PlayerStat_Update(char *rec, int player); /* 0x4b9ce0 */
-void  CC_THISCALL S4R_Statistic_UpdatePlayers(char *self); /* 0x4ba040 */
 
-/* ingame.cpp */
+/* CStateGame_Run.cpp */
 bool  CC_CDECL    S4R_ExtrasDialogProc(int event, int ctrl, int param);                       /* 0x56f1d0 */
 bool  CC_CDECL    S4R_QuitDialogProc(int event, int ctrl, int param);                         /* 0x564390 */
 void  CC_CDECL    S4R_InitQuitDialog();                                                       /* 0x564360 */
 
-/* render.cpp */
+/* CGameStateHandler_Render.cpp */
 bool  CC_CDECL    S4R_InitGfxEngine();                                                        /* 0x4ec130 */
 bool  CC_CDECL    S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode);                     /* 0x4ec270 */
 bool  CC_CDECL    S4R_InitGfxManager();                                                       /* 0x4ec900 */
@@ -437,18 +435,18 @@ void            CC_FASTCALL S4R_GfxIconSelect(int list);                        
 uint8_t         CC_FASTCALL S4R_GfxIconGet(unsigned key);                                     /* 0x402f30 */
 int             CC_FASTCALL S4R_GfxOwnerId(int cell);                                         /* 0x402f90 */
 
-/* sound.cpp (CSoundManager and its hook targets: CSoundManager.hpp) */
+/* CSoundManager.cpp (CSoundManager and its hook targets: CSoundManager.hpp) */
 bool  CC_CDECL    S4R_InitSoundEngine();                                                     /* 0x4ec7b0 */
 bool  CC_CDECL    S4R_InitSoundManager();                                                     /* 0x4ecb50 */
 void  CC_CDECL    S4R_GuiSound(int which);                                                    /* 0x5723d0: 0 hover off, 1 hover on, 2 click, ... */
 
-/* gamesettings.cpp (CGameSettings and its hook targets: CGameSettings.hpp) */
+/* CGameSettings.cpp (CGameSettings and its hook targets: CGameSettings.hpp) */
 extern "C" {
 bool        CC_CDECL S4R_ShowHtml(MsvcString file, MsvcString params);                        /* 0x4ed430 */
 MsvcString *CC_CDECL S4R_FileTitle(MsvcString *out, const MsvcString *path);                  /* 0x4efdf0 */
 }
 
-/* gfxmanager.cpp (CGfxManager and its hook targets: CGfxManager.hpp) */
+/* CGfxManager.cpp (CGfxManager and its hook targets: CGfxManager.hpp) */
 void *CC_STDCALL S4R_GfxReload(int what, bool high, bool software);                           /* 0x587be0 */
 
 /* diagnostics of the rebuild itself */

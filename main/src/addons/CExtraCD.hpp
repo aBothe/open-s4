@@ -5,7 +5,7 @@
 #include "msvc6.h"
 #include "addons/IExtraCD.hpp"
 
-/* the add-ons: CExtraCD and the class of each add-on (addons.cpp) */
+/* CExtraCD.cpp: the base of the add-ons; each add-on has its own header */
 class CExtraCD : public IExtraCD {
 public:
     CExtraCD() : m_guiSet(NULL), m_checked(false), m_available(false) {}
@@ -19,40 +19,15 @@ public:
     bool  m_available; /* +9 */
 
 protected:
+    static bool DetectExtra(const char *const *files, const char *keyName, const char *name); /* shared body of the Detect() functions */
     void ShowStartScreenOf(const char *guiSetFile, int screen, bool onlyIfNotShown, bool alwaysLoad, int a, int b);
 };
 
-class CMissionCD : public CExtraCD {   /* Extra1: Mission CD */
-public:
-    void ShowStartScreen(int a, int b) override; /* 0x4e4480 */
-    bool Detect() override;                      /* 0x4e4430 */
-};
-class CAddOn : public CExtraCD {       /* Extra2: Add-On (Trojans) */
-public:
-    void ShowStartScreen(int a, int b) override; /* 0x4e4520 */
-    bool Detect() override;                      /* 0x4e44d0 */
-};
-class CMissionCD2 : public CExtraCD {  /* Extra3: Mission CD 2 ("Die Neue Welt") */
-public:
-    void ShowStartScreen(int a, int b) override; /* 0x4e45a0 */
-    bool Detect() override;                      /* 0x4e4550 */
-};
-class CMissionCD3 : public CExtraCD {  /* Extra4: Mission CD 3 */
-public:
-    void ShowStartScreen(int a, int b) override; /* 0x4e4640 */
-    bool Detect() override;                      /* 0x4e45f0 */
-};
+/* 0x4e4150: true if every file of the NULL-terminated list exists (through the game's file system) */
+bool CC_CDECL S4R_AllFilesExist(const char *const *files);
 
-/* hook entry points on the original members (addons.cpp) */
+/* hook entry points on the original members (CExtraCD.cpp) */
 bool CC_THISCALL S4R_ExtraCD_IsAvailable(CExtraCD *self);                      /* 0x4e43d0 */
 void CC_THISCALL S4R_ExtraCD_ShowMainScreen(CExtraCD *self, int a, int b);      /* 0x4e43f0 */
-bool CC_THISCALL S4R_MissionCD_Detect(CMissionCD *self);                        /* 0x4e4430 */
-bool CC_THISCALL S4R_AddOn_Detect(CAddOn *self);                                /* 0x4e44d0 */
-bool CC_THISCALL S4R_MissionCD2_Detect(CMissionCD2 *self);                      /* 0x4e4550 */
-bool CC_THISCALL S4R_MissionCD3_Detect(CMissionCD3 *self);                      /* 0x4e45f0 */
-void CC_THISCALL S4R_MissionCD_ShowStartScreen(CMissionCD *self, int a, int b);   /* 0x4e4480 */
-void CC_THISCALL S4R_AddOn_ShowStartScreen(CAddOn *self, int a, int b);           /* 0x4e4520 */
-void CC_THISCALL S4R_MissionCD2_ShowStartScreen(CMissionCD2 *self, int a, int b); /* 0x4e45a0 */
-void CC_THISCALL S4R_MissionCD3_ShowStartScreen(CMissionCD3 *self, int a, int b); /* 0x4e4640 */
 
 #endif

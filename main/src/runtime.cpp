@@ -20,7 +20,7 @@ void  operator delete[](void *p, size_t) noexcept { game_delete(p); }
 
 extern "C" int CC_CDECL _purecall() { return game_purecall(); }
 
-/* the MSVC ABI marks objects that use floating point with a reference to _fltused (sound.cpp) */
+/* the MSVC ABI marks objects that use floating point with a reference to _fltused (CSoundManager.cpp) */
 extern "C" int _fltused = 0;
 
 /* __chkstk: eax = frame size. Probe every page from the current stack pointer down, then move

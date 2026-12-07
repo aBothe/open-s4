@@ -5,7 +5,7 @@
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
 
-/* "Load Game": the choice of the kind of save game (dialog 5), loadgame.cpp; 4 bytes, vtable 0x5D9290 */
+/* "Load Game": the choice of the kind of save game (dialog 5), CStateLoadGame.cpp; 4 bytes, vtable 0x5D9290 */
 class CStateLoadType : public CGameState {
 public:
     explicit CStateLoadType(int param);            /* 0x4cb990 */

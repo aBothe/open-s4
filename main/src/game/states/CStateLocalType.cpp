@@ -1,0 +1,89 @@
+/*
+ * CStateLocalType.cpp - CStateLocalType, the "Single Player" screen (dialog 7): campaign / free game, AI level
+ */
+#include "s4.h"
+#include "game/states/MenuStateCommon.hpp"
+
+CGameState *CC_CDECL CStateLocalType::Create(int param) { return new CStateLocalType(param); }
+
+CStateLocalType::CStateLocalType(int)
+{
+    SetGuiModeIfNeeded();
+    g_localAILevel = g_cfgAILevel;
+    Open();
+    S4R_Log("single player state created");
+}
+
+CStateLocalType::~CStateLocalType() { g_pGuiEngine->CloseDialog(DLG_LOCAL_TYPE); }
+
+void CStateLocalType::Open() { g_pGuiEngine->OpenDialog(DLG_LOCAL_TYPE, S4R_LocalTypeDialogProc); }
+
+bool CStateLocalType::Run()
+{
+    RenderMenu(g_localTypeRenderInit, g_localTypeLastRender);
+    return true;
+}
+
+bool CStateLocalType::HandleEvent(const CEvn_Event *ev)
+{
+    GameStateFactory next;
+    switch (ev->type) {
+    case EV_KEY_D:
+        if (ev->wParam == VK_ESC)
+            S4R_SendCommand(CMD_LT_BACK);
+        return true;
+    case CMD_LT_CAMPAIGN_DARK: next = STATE_CAMPAIGN_DARK; break;
+    case CMD_LT_CAMPAIGN_3X3:  next = STATE_CAMPAIGN_3X3; break;
+    case CMD_LT_FREE_GAME:     next = STATE_LOBBY_MAP_SETTINGS; break;
+    case CMD_LT_BACK:          next = STATE_MAIN_MENU; break;
+    default:
+        return false;
+    }
+    /* leaving: save a changed AI level */
+    if (g_localAILevel != g_cfgAILevel) {
+        g_cfgAILevel = g_localAILevel;
+        S4R_SaveGameSettings();
+    }
+    S4R_Log("single player command 0x%X", ev->type);
+    if (ev->type == CMD_LT_BACK)
+        CGameStateHandler::PushStateInlined(next, 0);
+    else
+        CGameStateHandler::PushState(next, 0);
+    g_stateListChanged = 1;
+    return true;
+}
+
+void CC_CDECL S4R_InitLocalTypeDialog()
+{
+    if (!g_pTextManager)
+        return;
+    g_pGuiEngine->SetText(DLG_LOCAL_TYPE, 0x965, g_pTextManager->GetText(0x378));
+    g_pGuiEngine->SetText(DLG_LOCAL_TYPE, 0x962, g_pTextManager->GetText(0x817));
+    g_pGuiEngine->ResetRadioGroup(DLG_LOCAL_TYPE, 0x96E);
+    g_pGuiEngine->SelectControl(DLG_LOCAL_TYPE, g_localAILevel ? 0x96E : 0x96D, true);
+}
+
+bool CC_CDECL S4R_LocalTypeDialogProc(int event, int ctrl, int param)
+{
+    if (!g_pEventEngine)
+        return false;
+    switch (event) {
+    case GUI_EVENT_OPEN:        S4R_InitLocalTypeDialog(); break;
+    case GUI_EVENT_HOVER:       S4R_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
+    case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
+    case GUI_EVENT_TOOLTIP_EXT: SetTooltipExt(param); break;
+    case GUI_EVENT_CLICK:
+        switch (ctrl & 0xFFFF) {
+        case 0x960: S4R_GuiSound(2); S4R_SendCommand(CMD_LT_CAMPAIGN_DARK); break;
+        case 0x961: S4R_GuiSound(2); S4R_SendCommand(CMD_LT_CAMPAIGN_3X3); break;
+        case 0x963: S4R_GuiSound(2); S4R_SendCommand(CMD_LT_BACK); break;
+        case 0x964: S4R_GuiSound(2); S4R_SendCommand(CMD_LT_FREE_GAME); break;
+        case 0x96D: S4R_GuiSound(2); g_localAILevel = 0; break; /* AI level radio buttons */
+        case 0x96E: S4R_GuiSound(2); g_localAILevel = 1; break;
+        }
+        break;
+    }
+    return true;
+}
+
+S4R_STATE_THUNKS(CStateLocalType)

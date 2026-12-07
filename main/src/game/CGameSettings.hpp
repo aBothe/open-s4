@@ -4,7 +4,7 @@
 
 #include "msvc6.h"
 
-/* The settings of the game to start or being played (gamesettings.cpp, CGameType.cpp of the original; the
+/* The settings of the game to start or being played (CGameSettings.cpp, CGameType.cpp of the original; the
  * object at g_gameSettings). Offsets in the comments; most other code still reads it through GS_INT. */
 class CGameSettings {           /* 0x4C4 bytes */
 public:

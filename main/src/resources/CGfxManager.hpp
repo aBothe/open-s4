@@ -5,7 +5,7 @@
 #include "msvc6.h"
 #include "io/CFileEx.hpp"
 
-/* CGfxManager (gfxmanager.cpp, GfxManager.cpp of the original; the object at g_pGfxManager): the graphics
+/* CGfxManager (CGfxManager.cpp, GfxManager.cpp of the original; the object at g_pGfxManager): the graphics
  * files Gfx\<n>.* of the game and the GUI. File n consists of the images (.gfx, memory-mapped), four index
  * lists read into memory - .gil (image offsets), .dil (direction -> first image), .jil (job -> first
  * direction), .sil (settler/sequence -> first job) - a palette (.p2x/.pax, mapped) and the palette offset

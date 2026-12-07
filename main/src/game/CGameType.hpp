@@ -4,7 +4,7 @@
 
 #include "msvc6.h"
 
-/* gametype.cpp */
+/* CGameType.cpp */
 
 /* The game's clock and type object (CGameType.cpp of the original; one at *0xA326C0, and CStateGame embeds
    a copy at +0x20). Only what the rebuilt code asks for is named. */

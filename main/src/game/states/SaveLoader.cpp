@@ -1,0 +1,285 @@
+/*
+ * SaveLoader.cpp - the loader 0x4D5C50: the header of the chosen save into new game settings, the network object and the next state
+ */
+#include "s4.h"
+#include "game/states/LoadStateCommon.hpp"
+
+/* what the catch bodies read of a CBBFileException (BB_Support.dll): +4 the cause, +8 the file name */
+struct FileExceptionInfo {
+    unsigned cause;
+    char     file[0x110];
+};
+
+struct LoaderLocals {
+    alignas(8) uint8_t file[CHUNKFILE_SIZE];
+    SaveHeader         header;
+    const void        *logo; /* a CUserLogoChunk: only its vtable */
+};
+
+/* ---------------------------------------------------------------------------
+ * 0x4e69f0: the settings of a save or a map from the loader's header. Arguments: the path of the save, the
+ * CGameSettings to fill, the SaveHeader. The header is read by its byte offsets: +0x4 flags (bits 20 and 21),
+ * +0x8 campaign, +0xC mission, +0x10 game kind, +0x20 map size, +0x24 the wide name, +0x64 the map file name,
+ * +0x180 the player count, +0x184 the team count, +0x188 the players (0x54 bytes each: +0x0 type, +0x4 the wide
+ * name, +0x44 slot, +0x48 and +0x4C two ints, +0x50 team), +0x428, +0x82D..+0x84C.
+ * The save's data chunk is read by CMapFile (player race table, 0x8C bytes at 0x7D19AC).
+ * ------------------------------------------------------------------------- */
+struct __attribute__((packed)) PackedInt { int v; };
+struct __attribute__((packed)) PackedUnsigned { unsigned v; };
+struct __attribute__((packed)) PackedU16 { uint16_t v; };
+#define HDR_INT(s, off) (((const PackedInt *)((s) + (off)))->v)
+#define HDR_UNS(s, off) (((const PackedUnsigned *)((s) + (off)))->v)
+#define HDR_U16(s, off) (((const PackedU16 *)((s) + (off)))->v)
+#define HDR_U8(s, off)  (*(const uint8_t *)((s) + (off)))
+
+#define FUN_004f11c0_ResetPlayers ((void (CC_CDECL *)(void))0x004F11C0) /* original: resets the player globals */
+#define FUN_004f13f0_Query        ((bool (CC_CDECL *)(void))0x004F13F0) /* original: its result is not used here */
+#define FUN_004f1420_ResetFlags   ((void (CC_CDECL *)(void))0x004F1420) /* original: clears two flags */
+#define G_SAVE_DATA               ((void *)0x007D19AC)                  /* the 0x8C bytes read from the save */
+#define G_RACE_TABLE              ((const char *)0x007D19E4)            /* 0x30 bytes per player, the race at +0 */
+
+/* 0x4c1eb0: copy n wide characters (no terminator) */
+static void CopyWide(wchar_t *dst, const wchar_t *src, unsigned n)
+{
+    for (unsigned i = 0; i < n; i++)
+        dst[i] = src[i];
+}
+
+/* the try block of 0x4e69f0: open the save, read its player data chunk, close it (the trace lines of the original) */
+static __attribute__((noinline)) void ReadSettingsTry(CMapFile *f, const MsvcString *path)
+{
+    S4R_CMapFile_Open(f, path, 1, 0);
+    BBSupportTracePrintF(1, "\tOpen map file\t\tok");
+    FUN_004f11c0_ResetPlayers();
+    FUN_00404ea0_Archive_Read(f, 0x8C, 0, G_SAVE_DATA, 0);
+    BBSupportTracePrintF(1, "\tLoad GAME_CHUNK_PLAYER_GAMEDATA\t\tok");
+    FUN_004f13f0_Query();
+    S4R_CMapFile_Close(f);
+    BBSupportTracePrintF(1, "\tDone\t\tok");
+}
+
+void CC_CDECL S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *hdr)
+{
+    const char *s = (const char *)hdr;
+
+    gs->m_4bc = HDR_INT(s, 0x850);
+    gs->m_4c0 = HDR_INT(s, 0x854);
+    gs->m_29c.Assign(*path);
+
+    /* the wide name of the save into m_name (kept when it cannot be grown) */
+    unsigned nameLen = crt_wcslen((const wchar_t *)(s + 0x24));
+    if (MSVCP60_WGrow(&gs->m_name, nameLen, true)) {
+        CopyWide(gs->m_name.ptr, (const wchar_t *)(s + 0x24), nameLen);
+        gs->m_name.len        = nameLen;
+        gs->m_name.ptr[nameLen] = 0;
+    }
+
+    /* the players: type, address, team, slot, two ints and the name of each */
+    unsigned players = HDR_UNS(s, 0x184);
+    for (unsigned i = 0; i < players; i++) {
+        const char *pl   = s + 0x188 + 0x54 * i;
+        int         type = HDR_INT(pl, 0);
+        gs->m_playerType[i] = type;
+        gs->m_address[i]    = (type == 1) ? 0x0100007F : 0;
+        gs->m_1a0[i]        = (type == 0);
+        gs->m_0ec[i]        = HDR_INT(pl, 0x48);
+        gs->m_110[i]        = HDR_INT(pl, 0x4C);
+        gs->m_slot[i]       = HDR_INT(pl, 0x44);
+        gs->m_team[i]       = HDR_U8(pl, 0x50);
+
+        /* a temporary string from the wide name at +4 (empty when it cannot be grown), assigned to the player */
+        MsvcWString tmp;
+        tmp.InitEmpty();
+        const wchar_t *pname = (const wchar_t *)(pl + 4);
+        unsigned       len   = crt_wcslen(pname);
+        if (MSVCP60_WGrow(&tmp, len, true)) {
+            CopyWide(tmp.ptr, pname, len);
+            tmp.len      = len;
+            tmp.ptr[len] = 0;
+        }
+        gs->m_playerName[i].Assign(tmp);
+        tmp.Free();
+    }
+
+    if (HDR_INT(s, 0x838) != -1) {
+        gs->m_2bc = 1;
+        gs->m_2c0 = HDR_INT(s, 0x838);
+    }
+    gs->m_30c = HDR_U8(s, 0x834);
+    gs->m_2d4 = HDR_INT(s, 0x82D);
+    gs->m_2d8 = HDR_U16(s, 0x831);
+    gs->m_2da = HDR_U8(s, 0x833);
+
+    gs->m_gameMode = HDR_INT(s, 0x10);
+    gs->m_campaign = HDR_INT(s, 0x8);
+    gs->m_mission  = HDR_INT(s, 0xC);
+
+    /* the map file name: a temporary from the C string at +0x64 (empty when it cannot be grown) */
+    MsvcString map;
+    map.InitEmpty();
+    const char *mapName = s + 0x64;
+    unsigned    mapLen  = strlen(mapName);
+    if (MSVCP60_Grow(&map, mapLen, true)) {
+        for (unsigned i = 0; i < mapLen; i++)
+            map.ptr[i] = mapName[i];
+        map.len      = mapLen;
+        map.ptr[mapLen] = 0;
+    }
+    gs->m_mapFile.Assign(map);
+    map.Free();
+
+    gs->m_2ac        = (HDR_INT(s, 0x10) != 2);
+    gs->m_298        = HDR_INT(s, 0x848);
+    gs->m_27c        = HDR_INT(s, 0x84C);
+    gs->m_mapSize    = HDR_INT(s, 0x20);
+    gs->m_4a0        = HDR_INT(s, 0x428);
+    gs->m_arg2c      = 0x0100007F;
+    gs->m_058        = HDR_INT(s, 0x184);
+    gs->m_playerCount = HDR_INT(s, 0x180);
+    gs->m_4b1        = (HDR_UNS(s, 4) >> 21) & 1;
+    gs->m_4b0        = (HDR_UNS(s, 4) >> 20) & 1;
+
+    /* the team count is the highest team number + 1; the default of m_30c is 5 or 1 */
+    int maxTeam = 0;
+    for (int i = 0; i < gs->m_058; i++)
+        if (gs->m_team[i] > maxTeam)
+            maxTeam = gs->m_team[i];
+    gs->m_teamCount = maxTeam + 1;
+    if (gs->m_30c == 0)
+        gs->m_30c = (maxTeam == 0) ? 5 : 1;
+
+    if (HDR_U8(s, 0x83C) == 0xFF)
+        *(uint8_t *)(s + 0x83C) = 0; /* bug of the original kept: the header is written here */
+    gs->m_4ac = HDR_U8(s, 0x844);
+    if (gs->m_4a5 == 0xFF)
+        gs->m_4a5 = HDR_U8(s, 0x83C);
+    gs->m_4a6 = HDR_U8(s, 0x83D);
+    gs->m_4a8 = HDR_INT(s, 0x840);
+
+    /* the save's data chunk: catch (...) of the original; the file is destroyed in both cases */
+    alignas(8) uint8_t       file[CHUNKFILE_SIZE];
+    volatile bool            ok = true;
+    volatile CatchAllFrame   frame;
+    S4R_CMapFile_ctor(CHUNKFILE(file), 0);
+    if (CATCH_ALL_TRY(frame)) {
+        ReadSettingsTry(CHUNKFILE(file), path);
+        CatchAll_End(frame);
+    } else {
+        ok = false;
+    }
+    S4R_CMapFile_dtor(CHUNKFILE(file));
+
+    if (ok) {
+        /* the race of each player from the save's data (only when the read worked) */
+        for (int i = 0; i < gs->m_058; i++)
+            gs->m_race[i] = *(const int *)(G_RACE_TABLE + 0x30 * i);
+    }
+    FUN_004f1420_ResetFlags();
+}
+
+/* the body of the try block: open the save and read its header and logo chunk (the logo is
+   read and not used) */
+static void ReadSaveFile(LoaderLocals *l, const MsvcString *path)
+{
+    S4R_CMapFile_Open(CHUNKFILE(l->file), path, 1, 1);
+    S4R_MapAddOnsAvailable(l->file, &l->header); /* 0x4e65f0, the result is not used */
+    FUN_00404ea0_Archive_Read(l->file, 0x88, 0, &l->logo, 0);
+    S4R_CMapFile_Close(CHUNKFILE(l->file));
+}
+
+/* catch (CBBFileException&): 0 = no exception, 1 = caught (the exception goes to *info) */
+static int __attribute__((noinline)) TryReadFile(LoaderLocals *l, const MsvcString *path, FileExceptionInfo *info)
+{
+    volatile CatchTypeFrame frame;
+    if (CATCH_TYPE_TRY(frame, CBBFILEEXCEPTION_TYPE)) {
+        ReadSaveFile(l, path);
+        CatchType_End(frame);
+        return 0;
+    }
+    memcpy(&info->cause, (const void *)(frame.thrown + 4), sizeof info->cause);
+    memcpy(info->file, (const void *)(frame.thrown + 8), sizeof info->file - 1);
+    info->file[sizeof info->file - 1] = 0;
+    return 1;
+}
+
+/* catch (CS4InvalidMapException&) around it: 2 = caught */
+static int __attribute__((noinline)) TryReadInvalidMap(LoaderLocals *l, const MsvcString *path, FileExceptionInfo *info)
+{
+    volatile CatchTypeFrame frame;
+    if (CATCH_TYPE_TRY(frame, ".?AVCS4InvalidMapException@@")) {
+        int r = TryReadFile(l, path, info);
+        CatchType_End(frame);
+        return r;
+    }
+    return 2;
+}
+
+/* 0x4d5c50 - load the save `name` (without "Save\" and ".exe", destroyed here): read its header into
+   new game settings and start the game (or the network lobby for a network game). false when the
+   file cannot be read or is no valid map. */
+bool CC_CDECL S4R_LoadSave(MsvcString name)
+{
+    LoaderLocals l;
+    l.header.vtable = VTBL_SaveHeader;
+    g_pGfxManager->DisableGfxFile(1);
+
+    MsvcString tmp;
+    game_operator_plus(&tmp, "Save\\", &name); /* name = "Save\\" + name + ".exe" */
+    name.Assign(tmp);
+    tmp.Free();
+    game_operator_plus_sc(&tmp, &name, ".exe");
+    name.Assign(tmp);
+    tmp.Free();
+
+    S4R_CMapFile_ctor(CHUNKFILE(l.file), 0);
+    l.logo = VTBL_CUserLogoChunk;
+
+    FileExceptionInfo exc;
+    int               r = TryReadInvalidMap(&l, &name, &exc);
+    if (r != 0) {
+        S4R_Log("loading failed: %s", r == 1 ? "file exception" : "invalid map exception");
+        if (r == 1)
+            S4R_Trace("Preloadgame: File %s could not be opened. Cause %u", exc.file, exc.cause);
+        else {
+            /* bug of the original kept: the string object itself is the argument of %s */
+            S4R_Trace("Preloadgame: File %s malformed!", name);
+        }
+        S4R_CMapFile_dtor(CHUNKFILE(l.file));
+        name.Free();
+        return false;
+    }
+
+    DeleteGameSettings();
+    void *gs = game_new(0x4C4);
+    if (gs)
+        gs = new (gs) CGameSettings;
+    g_gameSettings = (char *)gs;
+    S4R_ReadSaveSettings(&name, (CGameSettings *)gs, &l.header);
+    *(uint8_t *)(g_gameSettings + 0x294) = 1;
+
+    g_briefingSubtitle.Assign(l.header.subtitle);
+
+    if (g_pNetGame) {
+        CppDeleteObject(g_pNetGame, 0);
+        g_pNetGame = NULL;
+    }
+    void *net = game_new(0x18);
+    if (net)
+        net = FUN_0057c6b0_NetGame_ctor(net, GS_INT(0x290) == 2);
+    g_pNetGame = net;
+
+    if (GS_INT(0x290) == 2) {
+        FUN_0057c730_NetGame_Start(net, 1, 0, 0, NULL);
+        *(uint8_t *)(g_gameSettings + 0x4A6) = 1;
+        CGameStateHandler::PushStateInlined(STATE_NETGAME_LOBBY, 1);
+        g_stateListChanged = 1;
+        FUN_0057d390(0x41B, 0);
+    } else {
+        FUN_0057c730_NetGame_Start(net, 1, 1, GS_INT(0x58), NULL);
+        CGameStateHandler::PushStateInlined(STATE_GAME, 0);
+        g_stateListChanged = 1;
+    }
+    S4R_CMapFile_dtor(CHUNKFILE(l.file));
+    name.Free();
+    return true;
+}

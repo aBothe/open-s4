@@ -9,7 +9,7 @@
  *   - std::basic_string<char> / <unsigned short> from MSVCP60.DLL, driven through
  *     the game's IAT so the very same library code runs on the very same objects
  *   - the data structures behind MSVC C++ exceptions (throw info, type descriptors);
- *     the rebuild is compiled without C++ exceptions, see winmain.cpp and config.cpp
+ *     the rebuild is compiled without C++ exceptions, see winmain.cpp and CConfigManager.cpp
  * No C++ standard library is used (its std::string is not VC6's).
  */
 #ifndef S4R_MSVC6_H
@@ -177,7 +177,7 @@ inline void *Msvc_AdjustThis(void *obj, const MsvcPMD *pmd)
 
 /* ---------------------------------------------------------------------------
  * catch (...) without C++ exceptions: an x86 SEH registration record whose
- * handler (S4R_CatchAllHandler, config.cpp) unwinds the nested frames with
+ * handler (S4R_CatchAllHandler, CConfigManager.cpp) unwinds the nested frames with
  * RtlUnwind and resumes after __builtin_setjmp. VC6's catch(...) catches
  * structured exceptions too, and so does this.
  *

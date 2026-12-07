@@ -1,0 +1,297 @@
+/*
+ * CLogic.cpp - CLogic (object at *0xA32A28): the logic step of a game tick
+ *
+ * CLogic::Update (0x4B2860) is called by CGameRun::Run (CGameRun.cpp) once per tick. It drives the
+ * selection, the map objects, the periodic statistics and eco-sector work, the spreading of the
+ * per-cell level over the map, the mouse cursor shape and the ambient sound. The managers it calls
+ * (selection 0x4AAA80, eco sectors, statistics, the object lists behind the virtual calls) are still
+ * original. Everything here is part of the synchronised simulation, so the random numbers are drawn
+ * exactly as the original draws them.
+ */
+#include "s4.h"
+
+/* ------------------------------------------------------------------------ */
+/* game data                                                                 */
+/* ------------------------------------------------------------------------ */
+
+#define g_localPlayer      GAME_VAR(int, 0x007D2080)
+#define g_playerActive(n)  GAME_VAR(uint8_t, 0x007D19DC + 0x30 * (n))
+#define g_objects          ((char **)0x00738A4C) /* object table, index = object id */
+#define g_pGameClock       GAME_VAR(char *, 0x00A32A04) /* +0x20: current tick */
+#define g_pGameType        GAME_VAR(char *, 0x00A326C0) /* +0x2c random seed, +0x30 random counter */
+
+/* the selection (object at 0x794B98): +0x50 mode, +0x74/+0x78 std::vector<uint16_t> of object ids */
+#define g_selection        ((void *)0x00794B98)
+#define g_selectionMode    GAME_VAR(int, 0x00794BE8)
+#define g_selectionBegin   GAME_VAR(uint16_t *, 0x00794C0C)
+#define g_selectionEnd     GAME_VAR(uint16_t *, 0x00794C10)
+
+/* the map: size x size cells */
+#define g_mapSize          GAME_VAR(int, 0x006829A8)
+#define g_mapLandscape     GAME_VAR(uint8_t *, 0x006829A0) /* 4 bytes per cell, byte 1 = ground type */
+#define g_mapLevel         GAME_VAR(uint8_t *, 0x00681E0C) /* high nibble set: fixed; low nibble: level */
+#define g_mapFlags         GAME_VAR(uint8_t *, 0x00681CF0) /* bit 2: music playlist 3 (DARK; presumably dark land) */
+#define g_mapWord          GAME_VAR(uint16_t *, 0x006829A4)
+#define g_mapCellObjects   ((void *)0x00682A38)
+
+#define g_noAmbientSound   GAME_VAR(int, 0x007B8BA0)
+
+#define FUN_004b02f0                 ((void (CC_THISCALL *)(void *))0x004B02F0)
+#define FUN_004aaa80_Selection_Update ((void (CC_THISCALL *)(void *))0x004AAA80)
+#define FUN_00476470                 ((void (CC_THISCALL *)(void *))0x00476470)
+#define FUN_004ba360_Statistic       ((void (CC_THISCALL *)(void *))0x004BA360)
+#define FUN_004a0920_EcoSector       ((void (CC_THISCALL *)(void *))0x004A0920)
+#define FUN_004a0940_EcoSector       ((void (CC_THISCALL *)(void *))0x004A0940)
+#define FUN_004a0960_EcoSector       ((void (CC_THISCALL *)(void *))0x004A0960)
+#define FUN_004babc0                 ((void (CC_THISCALL *)(void *))0x004BABC0)
+#define FUN_004c73d0_ClockRunning    ((bool (CC_THISCALL *)(void *))0x004C73D0)
+#define FUN_004c73f0_KeyFlags        ((uint8_t (CC_THISCALL *)(void *))0x004C73F0) /* 4 shift, 8 ctrl, 0x10 alt? */
+#define FUN_004ca970_ViewCentre      ((void (CC_THISCALL *)(void *, int *x, int *y))0x004CA970)
+#define FUN_00401ad0                 ((void (CC_CDECL *)(int cell))0x00401AD0)
+#define FUN_0040fc80                 ((bool (CC_THISCALL *)(void *, int cell))0x0040FC80)
+#define FUN_0040fcc0                 ((void (CC_THISCALL *)(void *, int cell, int))0x0040FCC0)
+
+#define LG_INT(off)  (*(int *)((char *)this + (off)))
+#define LG_BYTE(off) (*(uint8_t *)((char *)this + (off)))
+
+/* the game's random generator: seed = seed * 0x6C078965 + 1, counter + 1 */
+static unsigned NextRandom()
+{
+    unsigned *seed = (unsigned *)(g_pGameType + 0x2C), *counter = (unsigned *)(g_pGameType + 0x30);
+    ++*counter;
+    *seed = *seed * 0x6C078965u + 1;
+    return *seed;
+}
+
+/* ------------------------------------------------------------------------ */
+/* the neighbour cells (hexagonal: directions 0..5)                          */
+/* ------------------------------------------------------------------------ */
+
+/* 0x4B2980 */
+int CC_CDECL S4R_NeighbourX(int x, int dir)
+{
+    if (dir == 0 || dir == 1)
+        x++;
+    if (dir == 3 || dir == 4)
+        x--;
+    return x;
+}
+
+/* 0x4B29B0 */
+int CC_CDECL S4R_NeighbourY(int y, int dir)
+{
+    if (dir == 1 || dir == 2)
+        y++;
+    if (dir == 4 || dir == 5)
+        y--;
+    return y;
+}
+
+/* 0x4B29E0: a random direction 0..5 (bits 16-23 of the new seed) */
+int CC_CDECL S4R_RandomDirection() { return (int)((NextRandom() >> 16 & 0xFF) % 6); }
+
+/* ------------------------------------------------------------------------ */
+/* CLogic                                                                    */
+/* ------------------------------------------------------------------------ */
+
+/* 0x4B2DE0: every tick size*size/2000 cells are visited, 13 cells apart, line by line. A cell with a
+   level passes one level to a random neighbour that also has a level and is of ground type 0..8;
+   then the cell may lose its word value and gets the call 0x40FCC0, both by chance */
+void CLogic::SpreadLevels()
+{
+    int size = g_mapSize;
+    int n    = size * size / 2000;
+    for (; n > 0; n--) {
+        LG_INT(0x28) += 13;
+        if (LG_INT(0x28) >= size) {
+            LG_INT(0x28) -= size;
+            LG_INT(0x2C)++;
+            if (LG_INT(0x2C) >= size)
+                LG_INT(0x2C) -= size;
+        }
+        int cell = LG_INT(0x2C) * g_mapSize + LG_INT(0x28);
+        FUN_00401ad0(cell);
+        uint8_t level = g_mapLevel[cell];
+        if (!(level & 0xF0) && (level & 0x0F) > 0) {
+            int dir = S4R_RandomDirection();
+            int nx  = S4R_NeighbourX(LG_INT(0x28), dir);
+            int ny  = S4R_NeighbourY(LG_INT(0x2C), dir);
+            int w   = g_mapSize;
+            int nb  = ny * w + nx;
+            if ((unsigned)ny < (unsigned)w && (unsigned)nx < (unsigned)w && g_mapLandscape[nb * 4 + 1] <= 8) {
+                uint8_t other = g_mapLevel[nb];
+                if (!(other & 0xF0) && (other & 0x0F) > 0) {
+                    g_mapLevel[nb]   = (uint8_t)((other & 0x0F) + 1);
+                    uint8_t own      = g_mapLevel[cell];
+                    g_mapLevel[cell] = (uint8_t)(((own & 0xF0) ? 0 : (own & 0x0F)) - 1);
+                }
+            }
+        }
+        unsigned r = NextRandom() >> 16;
+        if (r < 0x11EB && FUN_0040fc80(g_mapCellObjects, cell))
+            g_mapWord[cell] = 0;
+        if (r < 0x1EB8)
+            FUN_0040fcc0(g_mapCellObjects, cell, 0);
+    }
+}
+
+/* set the cursor shape unless it already is */
+static void CursorShape(int shape)
+{
+    if (g_pGfxEngine->GetCursorShape() != shape)
+        g_pGfxEngine->SetCursorShape(true, shape);
+}
+
+/* 0x4B2A20: the cursor shape for the selection mode and the first selected object */
+void CLogic::UpdateCursor()
+{
+    if (!FUN_004c73d0_ClockRunning(g_pGameClock))
+        return;
+    int mode = g_selectionMode;
+    if (mode == 4 || mode == 5 || mode == 6)
+        return;
+    if (mode == 3) {
+        CursorShape(9);
+        return;
+    }
+    if (mode == 9) {
+        CursorShape(0x13);
+        return;
+    }
+    if (mode == 10) {
+        CursorShape(0x22);
+        return;
+    }
+    uint16_t *first = g_selectionBegin;
+    if (!first || ((char *)g_selectionEnd - (char *)first) / 2 == 0) {
+        /* nothing selected: the normal cursor, unless shapes 6 or 7 are shown */
+        int shape = g_pGfxEngine->GetCursorShape();
+        if (shape == 6 || shape == 7)
+            return;
+        if (g_pGfxEngine->GetCursorShape() != 0)
+            g_pGfxEngine->SetCursorShape(true, 0);
+        return;
+    }
+    char *obj = g_objects[*first];
+    if (!obj) {
+        if (g_pGfxEngine->GetCursorShape() != 0)
+            g_pGfxEngine->SetCursorShape(true, 0);
+        return;
+    }
+    uint8_t keys  = FUN_004c73f0_KeyFlags(g_pGameClock);
+    bool    alt   = (keys & 0x10) != 0;
+    int     shape = 0;
+    if (obj[0x0A] == 1) {
+        /* a settler: the cursor of its job; with flag 0x10 always shape 10 */
+        switch (*(uint16_t *)(obj + 0x0C)) {
+        case 0x2F: shape = alt ? 10 : 0x15; break;
+        case 0x31: shape = alt ? 10 : 0x0D; break;
+        case 0x30: shape = alt ? 10 : 0x1B; break;
+        case 0x2D: shape = alt ? 10 : 0x0F; break;
+        case 0x2E: shape = alt ? 10 : 0x18; break;
+        case 0x32: shape = alt ? 10 : 0x0B; break;
+        case 0x3C:
+        case 0x01: shape = 0; break;
+        default:
+            if (alt)
+                shape = 10;
+            else if (keys & 4)
+                shape = 7;
+            else
+                shape = (keys & 8) ? 0x13 : 0x11;
+            break;
+        }
+        CursorShape(shape);
+        return;
+    }
+    /* another object: the cursor of the object it refers to (+8) if that is of kind 2 or 4 */
+    if (char *target = g_objects[*(uint16_t *)(obj + 8)]) {
+        if (target[0x0A] == 4 || target[0x0A] == 2) {
+            unsigned flags = *(unsigned *)(target + 0x14);
+            if (flags & 0x4000)
+                return;
+            flags &= 0x0F;
+            if (flags == 8 || flags == 10 || flags == 11)
+                shape = alt ? 10 : 0x11;
+            else
+                shape = alt ? 10 : 0x20;
+        }
+    }
+    int now = g_pGfxEngine->GetCursorShape();
+    if (now == 6 || now == 7)
+        return;
+    CursorShape(shape);
+}
+
+/* 0x4B2D00: the music playlist (CSoundManager.cpp: 0 SETTLE, 1 FIGHT, 3 DARK). While +0x34 counts (set elsewhere,
+   presumably by fighting) it is FIGHT until the counter is reset after 32 ticks; otherwise DARK over cells with
+   flag 4 (presumably dark land) at the view centre, else SETTLE */
+void CLogic::UpdateAmbientSound()
+{
+    if (LG_INT(0x34) != 0) {
+        if (++LG_INT(0x34) > 0x20) {
+            g_pMusic->ChangePlaylist(0);
+            LG_INT(0x38) = 0;
+            LG_INT(0x34) = 0;
+            return;
+        }
+        if (LG_INT(0x38) == 1)
+            return;
+        g_pMusic->ChangePlaylist(1);
+        LG_INT(0x38) = 1;
+        return;
+    }
+    int x, y;
+    FUN_004ca970_ViewCentre(g_pGameClock, &x, &y);
+    unsigned size = (unsigned)g_mapSize;
+    if (!((unsigned)x < size && (unsigned)y < size))
+        return;
+    int sound = (g_mapFlags[size * y + x] & 4) ? 3 : 0;
+    if (LG_INT(0x38) == sound)
+        return;
+    LG_INT(0x38) = sound;
+    g_pMusic->ChangePlaylist(sound);
+}
+
+/* 0x4B2860: the logic step of one tick */
+void CLogic::Update()
+{
+    /* a player who has left the game loses the selection */
+    if (!g_playerActive(g_localPlayer) && g_selectionBegin && (g_selectionEnd - g_selectionBegin) != 0)
+        FUN_004b02f0(g_selection);
+    FUN_004aaa80_Selection_Update(g_selection);
+    FUN_00476470(GAME_VAR(void *, 0x00A32A2C));
+
+    /* two callbacks and the statistics every 16 ticks (phase 14), the eco sectors in phase 15 */
+    unsigned phase = *(unsigned *)(g_pGameClock + 0x20) & 0x0F;
+    if (phase == 0x0E) {
+        typedef void(CC_CDECL * Callback1)(unsigned, int, uint8_t);
+        typedef void(CC_CDECL * Callback2)(unsigned, int, unsigned);
+        if (Callback1 cb = *(Callback1 *)((char *)this + 0x04))
+            cb((unsigned)LG_INT(0x08), 1, LG_BYTE(0x0C));
+        if (Callback2 cb = *(Callback2 *)((char *)this + 0x10))
+            cb((unsigned)LG_INT(0x14), 1, (unsigned)LG_INT(0x18));
+        if (LG_BYTE(0x1C) == 1)
+            FUN_004ba360_Statistic((void *)0x00795938);
+    } else if (phase == 0x0F) {
+        FUN_004a0920_EcoSector((void *)0x00779890);
+        FUN_004a0940_EcoSector((void *)0x00779890);
+        FUN_004a0960_EcoSector((void *)0x00779890);
+    }
+    unsigned tick = *(unsigned *)(g_pGameClock + 0x20);
+    if (tick % 0x348 == 0 || tick == 1) /* at the start and every 840 ticks */
+        FUN_004babc0((void *)0x0079F3C8);
+
+    SpreadLevels();
+    void *a = *(void **)((char *)this + 0x20), *b = *(void **)((char *)this + 0x24);
+    ((void (CC_THISCALL *)(void *))VFUNC(a, 4))(a);
+    ((void (CC_THISCALL *)(void *))VFUNC(b, 24))(b);
+    UpdateCursor();
+    if (!g_noAmbientSound)
+        UpdateAmbientSound();
+}
+
+void CC_THISCALL S4R_CLogic_Update(CLogic *self) { self->CLogic::Update(); }
+void CC_THISCALL S4R_CLogic_SpreadLevels(CLogic *self) { self->SpreadLevels(); }
+void CC_THISCALL S4R_CLogic_UpdateCursor(CLogic *self) { self->UpdateCursor(); }
+void CC_THISCALL S4R_CLogic_UpdateAmbientSound(CLogic *self) { self->UpdateAmbientSound(); }

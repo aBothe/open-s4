@@ -4,7 +4,7 @@
 
 #include "msvc6.h"
 
-/* Add-ons ("extra CDs"), addons.cpp. Layout as in the original (12 bytes). */
+/* Add-ons ("extra CDs"), CExtraCD.cpp. Layout as in the original (12 bytes). */
 class IExtraCD {
 public:
     virtual ~IExtraCD() {}

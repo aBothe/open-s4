@@ -4,7 +4,7 @@
 
 #include "msvc6.h"
 
-/* objectlists.cpp */
+/* CObjectLists.cpp */
 
 /* The per player lists of the game's objects by kind (the object at 0x6E4F80; the name is a guess: the
    class has no RTTI). Entries are object ids; the first one of a player and kind is at

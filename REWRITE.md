@@ -21,25 +21,25 @@ Original bytes replaced, per file:
 
 | file | hooks | bytes | what |
 |---|---:|---:|---|
-| `gfxmanager.cpp` | 48 | 15.4 K | CGfxManager: graphics files, index lists, images of settlers, buildings, objects |
-| `gameinput.cpp` | 1 | 11.9 K | CStateGame::HandleEvent: all input of a running game |
-| `gamesettings.cpp` | 10 | 10.6 K | CGameSettings (CGameType.cpp): map loading, briefing texts, players |
-| `singleplayer.cpp` | 36 | 8.4 K | single player menus, campaign 3x3, briefing, end statistics |
-| `loadgame.cpp` | 24 | 7.6 K | "Load Game": CStateLoadType, CStateLoadGame, their dialogs, the save list, the loader |
-| `sound.cpp` | 25 | 5.7 K | CSoundManager and the sound engine setup |
-| `mainmenu.cpp` | 2 | 5.0 K | GUI engine creation, main screen builder |
-| `config.cpp` | 12 (+219) | 4.9 K | configuration manager and variables |
-| `render.cpp` | 13 | 4.6 K | render setup, resolutions, GfxEngine map callbacks |
-| `menustate.cpp` | 14 | 4.1 K | main menu state, start screens |
+| `CGfxManager.cpp` | 48 | 15.4 K | CGfxManager: graphics files, index lists, images of settlers, buildings, objects |
+| `CStateGame_Input.cpp` | 1 | 11.9 K | CStateGame::HandleEvent: all input of a running game |
+| `CGameSettings.cpp` | 10 | 10.6 K | CGameSettings (CGameType.cpp): map loading, briefing texts, players |
+| `CStateLocalType.cpp` | 36 | 8.4 K | single player menus, campaign 3x3, briefing, end statistics |
+| `CStateLoadGame.cpp` | 24 | 7.6 K | "Load Game": CStateLoadType, CStateLoadGame, their dialogs, the save list, the loader |
+| `CSoundManager.cpp` | 25 | 5.7 K | CSoundManager and the sound engine setup |
+| `CStateMainMenu.cpp` | 2 | 5.0 K | GUI engine creation, main screen builder |
+| `CConfigManager.cpp` | 12 (+219) | 4.9 K | configuration manager and variables |
+| `CGameStateHandler_Render.cpp` | 13 | 4.6 K | render setup, resolutions, GfxEngine map callbacks |
+| `CStateMainMenu.cpp` | 14 | 4.1 K | main menu state, start screens |
 | `startup.cpp` | 19 | 3.3 K | startup helpers |
-| `file.cpp` | 23 | 3.1 K | BaseLib CFile / CFileEx |
-| `ingame.cpp` | 5 | 3.0 K | CStateGame::Run, Extras dialog, quit, game end |
-| `gamestate.cpp` | 4 | 2.7 K | game state handler init, main loop tick |
-| `gamerun.cpp` | 9 | 2.3 K | CGameRun::Run, camera, eco sector timer, player colours, statistics step |
-| `logic.cpp` | 7 | 1.8 K | CLogic::Update and helpers |
+| `CFile.cpp` | 23 | 3.1 K | BaseLib CFile / CFileEx |
+| `CStateGame_Run.cpp` | 5 | 3.0 K | CStateGame::Run, Extras dialog, quit, game end |
+| `CGameStateHandler.cpp` | 4 | 2.7 K | game state handler init, main loop tick |
+| `CGameRun.cpp` | 9 | 2.3 K | CGameRun::Run, camera, eco sector timer, player colours, statistics step |
+| `CLogic.cpp` | 7 | 1.8 K | CLogic::Update and helpers |
 | `winmain.cpp` | 1 | 1.6 K | WinMain |
-| `savegame.cpp` | 1 | 1.5 K | writing a save game |
-| `addons.cpp` | 18 | 1.2 K | add-on detection |
+| `CSavegame.cpp` | 1 | 1.5 K | writing a save game |
+| `CExtraCD.cpp` | 18 | 1.2 K | add-on detection |
 
 ## What works end to end
 
@@ -55,20 +55,20 @@ player colours), screenshots compared with original runs, and the game's own tra
 
 ## Added in this round
 
-1. **`file.cpp`, CFile / CFileEx** (23 hooks). Everything that loads a file now goes through rebuilt code;
+1. **`CFile.cpp`, CFile / CFileEx** (23 hooks). Everything that loads a file now goes through rebuilt code;
    checked with seed traces (Romans 1) and identical game trace logs. Four new quirks (README 47-51).
-2. **The rest of the game tick** (`gamerun.cpp`, 8 hooks): camera (x87 code compared instruction by
+2. **The rest of the game tick** (`CGameRun.cpp`, 8 hooks): camera (x87 code compared instruction by
    instruction with the original), play time reminder, eco sector timer, player colours, CStatistic::Update
    and its three loops. Seed traces identical (Vikings 1, Mayans 1); the camera matched an original run in a
    screenshot. Following an object was not exercised.
-3. **Writing a save game** (`savegame.cpp`, WriteSave 0x4E5D10). The two catch handlers were not triggered
+3. **Writing a save game** (`CSavegame.cpp`, WriteSave 0x4E5D10). The two catch handlers were not triggered
    in a test.
-4. **"Load Game"** (`loadgame.cpp`, 23 hooks): CStateLoadType and CStateLoadGame, their dialog procedures,
+4. **"Load Game"** (`CStateLoadGame.cpp`, 23 hooks): CStateLoadType and CStateLoadGame, their dialog procedures,
    the list rows, and the save list (0x4CB080, 0x4CB520, 0x4CB560, 0x4CB600 with its `catch (...)`). Lists
    and the loaded game compared with the original; seed traces of the loaded save identical with and
    without these hooks; Esc paths, an empty list and a quick save (which rebuilds the list) checked. Five
    new quirks (README 53-57). The `catch (...)` of 0x4CB600 was not triggered in a test.
-5. **The loader** (`loadgame.cpp`, 0x4D5C50): the save's header into new game settings, the network object and
+5. **The loader** (`CStateLoadGame.cpp`, 0x4D5C50): the save's header into new game settings, the network object and
    the next state. Seed traces identical with and without it; a save that is gone gives the same error
    screen (`loadtest.ps1 -DeleteBeforeOk`, the `CBBFileException` catch). `catch (T&)` bodies can now read the
    caught object (`CatchTypeFrame::thrown`). Two new quirks (README 58, 59). A network game and the
@@ -85,10 +85,10 @@ In order of fit with what is done:
    with seed traces.
 3. **Text and message output** (0x4F4E00-0x4F7000, about 6.7 KB): CTextManager, ShowText, ShowMessage,
    ShowChat, called about 25 times from rebuilt code (Trace 0x4F69B0 is already rebuilt).
-4. **CScreenManager and the scrollers** (0x572000, about 2.9 KB), used by `gameinput.cpp` and `ingame.cpp`.
+4. **CScreenManager and the scrollers** (0x572000, about 2.9 KB), used by `CStateGame_Input.cpp` and `CStateGame_Run.cpp`.
 5. **The other menu states**: CStateTutorial, CStateMessageBox, CStateCredits, CStateVideo,
    CStateEcoStatistic, CStateVictoryScreen and the add-on campaign paths (CStateMD*, CStateAO*,
-   CStateXMD3*, CStateMD2*, CStateMDRandomMapParameters). Same pattern as `singleplayer.cpp`; each needs a
+   CStateXMD3*, CStateMD2*, CStateMDRandomMapParameters). Same pattern as `CStateLocalType.cpp`; each needs a
    click route in the test scripts.
 
 Larger blocks for later: script (CScriptManager, about 12 KB), animals (about 17 KB), network (CSimpleNet,

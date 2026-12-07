@@ -21,7 +21,7 @@ public:
         return ((MsvcString * (CC_THISCALL *)(CConfigManager *, MsvcString *, const char *, const char *, const MsvcString *))
                     VFUNC(this, 5))(this, ret, sec, key, def);
     }
-    /* number of keys of a section (the playlist loader, sound.cpp, takes it as the number of entries) */
+    /* number of keys of a section (the playlist loader, CSoundManager.cpp, takes it as the number of entries) */
     int GetKeyCount(const char *sec) { return ((int (CC_THISCALL *)(CConfigManager *, const char *))VFUNC(this, 10))(this, sec); }
     void *GetEntry(const char *sec, const char *key)
     {
@@ -47,7 +47,7 @@ public:
 /* config entry: vfunc 5 = set from a std::string */
 #define ConfigEntry_SetString(e, s) ((void (CC_THISCALL *)(void *, const MsvcString *))VFUNC(e, 5))(e, s)
 
-/* its vtables (config.cpp) */
+/* its vtables (CConfigManager.cpp) */
 #define VTBL_ConfigManagerBase  ((const void *)0x00604EAC)
 #define VTBL_ConfigManager      ((const void *)0x00604EF0)
 

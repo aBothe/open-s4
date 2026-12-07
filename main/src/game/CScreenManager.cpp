@@ -1,0 +1,87 @@
+/* CScreenManager.cpp - CScreenManager (CScreenManager.hpp): which GUI graphics file is shown */
+#include "s4.h"
+
+#define g_pScreenManager GAME_VAR(CScreenManager *, 0x00A30E54)
+
+/* 0x572530 */
+CScreenManager *CScreenManager::Construct()
+{
+    current = -1;
+    return this;
+}
+
+/* 0x572480. bug of the original kept: when the allocation fails the null pointer is written through */
+CScreenManager *CScreenManager::Get()
+{
+    if (!g_pScreenManager) {
+        CScreenManager *m = (CScreenManager *)operator new(sizeof(CScreenManager));
+        g_pScreenManager  = m ? m->Construct() : NULL;
+        g_pScreenManager->current = -1;
+    }
+    return g_pScreenManager;
+}
+
+/* 0x5724F0 */
+void CScreenManager::Reset()
+{
+    if (g_pScreenManager)
+        g_pScreenManager->current = -1;
+}
+
+/* 0x572500 */
+void CScreenManager::Destroy()
+{
+    if (g_pScreenManager) {
+        operator delete(g_pScreenManager);
+        g_pScreenManager = NULL;
+    }
+}
+
+/* 0x572550 (ret 0x10) */
+bool CScreenManager::Show(int screen, void *guiSet, int dialog, GuiDialogProc proc)
+{
+    if (!g_pGfxManager)
+        return false;
+    if (!g_pGfxEngine)
+        return false;
+    if (IGuiEngine *old = g_pGuiEngine) {
+        IGuiEngine_dtor(old);
+        operator delete(old);
+        /* the old screen's graphics file is released if it is loaded; bug of the original kept: at -1 (no
+           screen) the slot before the first one is read */
+        if (*(void **)((char *)g_pGfxManager + 0x88C + current * 16))
+            g_pGfxManager->DisableGfxFile(current);
+    }
+    g_pGfxManager->EnableGfxFile(screen, 9, true, -1);
+    IGuiEngine *gui = (IGuiEngine *)operator new(1);
+    if (gui)
+        IGuiEngine_ctor(gui);
+    g_pGuiEngine = gui;
+    if (!gui)
+        return false;
+    if (!gui->Init(g_pGfxEngine, g_pGfxManager, guiSet, dialog, proc, g_cfgLanguage))
+        return false;
+    g_pGuiEngine->CloseDialog(dialog);
+    current = screen;
+    return true;
+}
+
+/* 0x5726B0 */
+int CScreenManager::Current()
+{
+    if (!g_pGfxManager) {
+        current = -1;
+        return -1;
+    }
+    return current;
+}
+
+CScreenManager *CC_CDECL S4R_CScreenManager_Get() { return CScreenManager::Get(); }
+void CC_CDECL S4R_CScreenManager_Reset() { CScreenManager::Reset(); }
+void CC_CDECL S4R_CScreenManager_Destroy() { CScreenManager::Destroy(); }
+CScreenManager *CC_THISCALL S4R_CScreenManager_Construct(CScreenManager *self) { return self->Construct(); }
+bool CC_THISCALL S4R_CScreenManager_Show(CScreenManager *self, int screen, void *guiSet, int dialog, GuiDialogProc proc)
+{
+    return self->Show(screen, guiSet, dialog, proc);
+}
+int CC_THISCALL S4R_CScreenManager_Current(CScreenManager *self) { return self->Current(); }

@@ -5,7 +5,7 @@
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
 
-/* main menu, menustate.cpp; 0x10 bytes, vtable 0x5D9904 in the original */
+/* main menu, CStateMainMenu.cpp; 0x10 bytes, vtable 0x5D9904 in the original */
 class CStateMainMenu : public CGameState {
 public:
     explicit CStateMainMenu(int param);                /* 0x4d4aa0 */

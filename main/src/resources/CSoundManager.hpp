@@ -5,7 +5,7 @@
 #include "msvc6.h"
 #include "io/CFileEx.hpp"
 
-/* sound.cpp: CSoundManager (SoundManager.cpp of the original), the object at g_pMusic: music playlists,
+/* CSoundManager.cpp: CSoundManager (SoundManager.cpp of the original), the object at g_pMusic: music playlists,
    sound effects from snd\0.snd, speech files and the ambient sounds of the map; all through ISoundEngine */
 struct SoundSample {    /* an entry of snd\0.snd: type 1 = WAV data */
     int      type;

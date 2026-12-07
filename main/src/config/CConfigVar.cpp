@@ -1,0 +1,103 @@
+/*
+ * CConfigVar.cpp - CConfigVar / CStaticConfigVarInt: the 219 global configuration variables of the game (table:
+ * configvars.inc): construction, destruction and the static initializers that register them
+ */
+#include "s4.h"
+
+/* ------------------------------------------------------------------------ */
+/* CConfigVar / CStaticConfigVarInt                                          */
+/* ------------------------------------------------------------------------ */
+
+/* 0x599320 */
+CConfigVar::CConfigVar(const char *section, const char *key, int a, int b)
+{
+    m_flag5 = (uint8_t)a;
+    m_valid = 1;
+    m_flag6 = (uint8_t)b;
+    m_flag7 = 0;
+    m_vptr  = VTBL_ConfigVarBase;
+    S4R_GetConfig()->Register(section, key, this);
+}
+
+/* 0x4498C0 */
+CStaticConfigVarInt::CStaticConfigVarInt(const char *section, const char *key, int def)
+    : CConfigVar(section, key, 1, 1)
+{
+    m_vptr  = VTBL_StaticConfigVarInt;
+    m_value = def;
+}
+
+/* 0x449910 - the vtable of CConfigVar is set back (by the inlined base destructor) */
+CStaticConfigVarInt::~CStaticConfigVarInt() { m_vptr = VTBL_ConfigVar; }
+
+/* Entry points for the hooks: original code calls the constructors and destructors directly
+ * (CConfigVar's constructor also from other derived classes such as CAIConfigInt). */
+CConfigVar *CC_THISCALL S4R_ConfigVarBase_ctor(CConfigVar *self, const char *section, const char *key, int a, int b)
+{
+    return new (self) CConfigVar(section, key, a, b);
+}
+
+CStaticConfigVarInt *CC_THISCALL S4R_ConfigVar_ctor(CStaticConfigVarInt *self, const char *section, const char *key, int def)
+{
+    return new (self) CStaticConfigVarInt(section, key, def);
+}
+
+void CC_THISCALL S4R_ConfigVar_dtor(CStaticConfigVarInt *self) { self->~CStaticConfigVarInt(); }
+
+/* 0x4498F0 - scalar deleting destructor (slot 0 of the original vtable 0x5C6E78) */
+CStaticConfigVarInt *CC_THISCALL S4R_ConfigVar_DeletingDtor(CStaticConfigVarInt *self, int flags)
+{
+    self->~CStaticConfigVarInt();
+    if (flags & 1)
+        operator delete(self);
+    return self;
+}
+
+/* The static initializers. Per variable the original has four little functions:
+ *   thunk:  call init; jmp register          (called by the CRT before WinMain)
+ *   init:   var.CStaticConfigVarInt(section, key, default)
+ *   register: atexit(destroy)
+ *   destroy:  if (!(guard & bit)) { guard |= bit; var.~CStaticConfigVarInt(); }
+ * Here one function replaces thunk, init and register, and a second one the destructor stub. */
+struct ConfigVarDef {
+    uintptr_t   var; /* CStaticConfigVarInt in the game's data */
+    const char *section;
+    const char *key;
+    int         def;
+    uintptr_t   guard; /* uint8_t */
+    uint8_t     bit;
+};
+
+static const ConfigVarDef kConfigVars[] = {
+#define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) {var, section, key, def, guard, bit},
+#include "config/configvars.inc"
+#undef CONFIG_VAR
+};
+extern const unsigned g_configVarCount;
+const unsigned g_configVarCount = (unsigned)(sizeof kConfigVars / sizeof kConfigVars[0]);
+
+static void ConfigVarDestroy(const ConfigVarDef *d)
+{
+    if (d->guard) {
+        uint8_t *guard = (uint8_t *)d->guard;
+        if (*guard & d->bit)
+            return;
+        *guard |= d->bit;
+    }
+    ((CStaticConfigVarInt *)d->var)->~CStaticConfigVarInt();
+}
+
+int g_configVarsConstructed; /* diagnostics: how many of the initializers above ran */
+
+static void ConfigVarInit(const ConfigVarDef *d, void (CC_CDECL *destroy)())
+{
+    g_configVarsConstructed++;
+    new ((void *)d->var) CStaticConfigVarInt(d->section, d->key, d->def);
+    game_atexit(destroy);
+}
+
+#define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit)                        \
+    static void CC_CDECL ConfigVarDestroy_##n() { ConfigVarDestroy(&kConfigVars[n]); }        \
+    void CC_CDECL S4R_ConfigVarInit_##n() { ConfigVarInit(&kConfigVars[n], ConfigVarDestroy_##n); }
+#include "config/configvars.inc"
+#undef CONFIG_VAR

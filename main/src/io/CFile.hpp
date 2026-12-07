@@ -5,7 +5,7 @@
 #include "msvc6.h"
 
 /* BaseLib CFile / CFileEx (classes from ..\BaseLib\Include\File.h and FileEx.h, inlined by the compiler).
- * They keep the original vtables; their out-of-line member functions are rebuilt in file.cpp. */
+ * They keep the original vtables; their out-of-line member functions are rebuilt in CFile.cpp. */
 struct CFile {                  /* CFile : IFile, 0x30 bytes (RTTI ".?AVCFile@@") */
     const void *vptr;              /* +0x00 */
     MsvcString  name;              /* +0x04 */
@@ -17,7 +17,7 @@ struct CFile {                  /* CFile : IFile, 0x30 bytes (RTTI ".?AVCFile@@"
 #define VTBL_IFile_base     ((const void *)0x005C1B48)
 #define VTBL_CFile          ((const void *)0x005C1B68)
 #define FILE_H              "..\\BaseLib\\Include\\File.h"
-/* file.cpp: CFile (this = the CFile) */
+/* CFile.cpp: CFile (this = the CFile) */
 void   CC_THISCALL S4R_CFile_Open(CFile *self, const MsvcString *name, int mode, const char *file, int line);
 void   CC_THISCALL S4R_CFile_OpenC(CFile *self, const char *name, int mode, const char *file, int line);
 size_t CC_THISCALL S4R_CFile_Read(CFile *self, void *buf, size_t size, size_t count, const char *file, int line);

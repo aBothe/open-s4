@@ -5,7 +5,7 @@
 #include "msvc6.h"
 #include "engine/IEventEngine.hpp"
 
-/* textmsg.cpp */
+/* CTextMsgHandler.cpp */
 
 /* One message on the screen (0x24 bytes, allocated with the game's new, zeroed). */
 struct SGameMessage {

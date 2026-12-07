@@ -1,0 +1,497 @@
+/*
+ * CTextMsgHandler.cpp - the message line of the game screen (CTextMsgHandler, 0x4F5850-0x4F6730)
+ *
+ * Messages (SGameMessage) are queued in a global vector; every change sends the visible ones to the GUI
+ * (Refresh, event 0x267 / 0x268 / 0x279 / 0x27A with the texts and classifications in an array at
+ * 0x7D20E8). Their timers run down every 20th tick (HandleEvent, event 0x15).
+ */
+#include "s4.h"
+
+#define g_msgs         GAME_VAR(SMessageVector, 0x007D20D0)
+#define g_maxMessages  GAME_VAR(unsigned, 0x0065DCA0)
+#define g_msgDuration  GAME_VAR(int, 0x007D20C8)  /* the shown time, halved into the message's timer */
+#define g_msgTickCount GAME_VAR(int, 0x007D2728)
+#define g_msgBigFlag   GAME_VAR(int, 0x007B8DE8)
+#define g_classMask    GAME_VAR(unsigned, 0x007B8C90)
+#define g_msgArray     ((int *)0x007D20E8)        /* {text pointer, classification} per visible message */
+#define g_pEngine      GAME_VAR(IEventEngine *, 0x00A32A10)
+#define g_cfgSection   ((const char *)0x0065DE70) /* "WARNINGMSG_CLASSIFICATION" */
+#define g_keyTable     ((const char *const *)0x005EABD4) /* {key name, ?} per text id */
+
+static_assert(sizeof(SGameMessage) == 0x24, "SGameMessage layout");
+
+static unsigned VecSize() { return g_msgs.first ? (unsigned)(g_msgs.last - g_msgs.first) : 0; }
+
+static void FreeText(SGameMessage *m)
+{
+    if (m->text) {
+        operator delete(m->text);
+        m->text = NULL;
+    }
+}
+
+/* free a message with its text */
+static void FreeMessage(SGameMessage *m)
+{
+    FreeText(m);
+    operator delete(m);
+}
+
+static void EraseAt(SGameMessage **it)
+{
+    for (SGameMessage **p = it + 1; p != g_msgs.last; p++)
+        p[-1] = *p;
+    g_msgs.last--;
+}
+
+/* a new zeroed message with the timer of a message line message */
+static SGameMessage *NewMessage(int textId, int param)
+{
+    SGameMessage *m = (SGameMessage *)operator new(sizeof(SGameMessage));
+    __builtin_memset(m, 0, sizeof *m);
+    m->textId = textId;
+    m->param  = param;
+    return m;
+}
+
+static int HalfDuration()
+{
+    int d = g_msgDuration;
+    return (d - (d >> 31)) >> 1;
+}
+
+static char *CopyString(const char *s)
+{
+    size_t n = 0;
+    while (s[n])
+        n++;
+    char *copy = (char *)operator new(n + 1);
+    for (size_t i = 0; i <= n; i++)
+        copy[i] = s[i];
+    return copy;
+}
+
+/* the formatted text of a message (the buffer is 0x200 bytes, terminated when it overflowed) */
+static char *FormatText(const char *fmt, va_list ap)
+{
+    char *buf = (char *)operator new(0x200);
+    if (crt_vsnprintf(buf, 0x200, fmt, ap) < 0)
+        buf[0x1FF] = 0;
+    return buf;
+}
+
+/* 0x4F3200 */
+const char *CTextMsgHandler::GetKey(unsigned textId)
+{
+    if (textId >= 0xEFC)
+        return (const char *)0x005F4350; /* "<INVALID>" */
+    return *(const char *const *)((const char *)g_keyTable + textId * 8);
+}
+
+/* 0x4F6730: the lowest byte of v that is set, as a flag */
+unsigned CTextMsgHandler::LowestFlag(unsigned v)
+{
+    if (v & 0xFF)
+        return 1;
+    if (v & 0xFF00)
+        return 0x100;
+    if (v & 0xFF0000)
+        return 0x10000;
+    return (v & 0xFF000000) ? 0x1000000 : 0;
+}
+
+/* 0x4F6110: the config section WARNINGMSG_CLASSIFICATION has a value per message key; its lowest set
+   class selects the classification (out) and the message is shown when the class is in the switched-on mask.
+   A value without one of the four class bits leaves *out as it was (the original callers pass an
+   uninitialised / reused slot). */
+bool CTextMsgHandler::Classify(const char *key, int *cls)
+{
+    CConfigManager *cfg = g_pConfig;
+    if (!((bool (CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(cfg, 11))(cfg, g_cfgSection, key))
+        return false;
+    int v = cfg->GetInt(g_cfgSection, key, 0);
+    if (cls) {
+        if ((v & 0x1000000) == 0x1000000)
+            *cls = 0xA8;
+        else if ((v & 0x10000) == 0x10000)
+            *cls = 0xA6;
+        else if ((v & 0x100) == 0x100)
+            *cls = 0xA7;
+        else if ((v & 1) == 1)
+            *cls = 0xA5;
+    }
+    unsigned mask = g_classMask;
+    if ((unsigned)v & mask) {
+        if (mask & LowestFlag((unsigned)v))
+            return true;
+    }
+    return false;
+}
+
+/* 0x4F6660: the classification of messages of a player (0x1F9 + player, 0xA5 above 7) */
+int CTextMsgHandler::PlayerClass(int player)
+{
+    return (unsigned)player <= 7 ? 0x1F9 + player : 0xA5;
+}
+
+/* 0x4F66D0: an equal message (id, param, position) is queued already */
+bool CTextMsgHandler::IsDuplicate(const SGameMessage *m)
+{
+    for (SGameMessage **it = g_msgs.first; it != g_msgs.last; it++) {
+        const SGameMessage *q = *it;
+        if (m->textId == q->textId && m->param == q->param && m->posX == q->posX && m->posY == q->posY)
+            return true;
+    }
+    return false;
+}
+
+/* 0x4F5850 */
+void CTextMsgHandler::Add(SGameMessage *m)
+{
+    if (VecSize() >= g_maxMessages) {
+        FreeMessage(*g_msgs.first);
+        EraseAt(g_msgs.first);
+    }
+    if (g_msgs.end - g_msgs.last >= 1) {
+        *g_msgs.last++ = m;
+    } else {
+        int size   = (int)VecSize();
+        int growth = (g_msgs.first && size > 1) ? size : 1;
+        int total  = size + growth;
+        SGameMessage **mem = (SGameMessage **)operator new((size_t)(total < 0 ? 0 : total) * 4);
+        for (int i = 0; i < size; i++)
+            mem[i] = g_msgs.first[i];
+        mem[size] = m;
+        operator delete(g_msgs.first);
+        g_msgs.end   = mem + total;
+        g_msgs.first = mem;
+        g_msgs.last  = mem + size + 1;
+    }
+    Refresh(0, 1);
+}
+
+/* 0x4F5A80 */
+bool CTextMsgHandler::ShowChat(const char *text, int player)
+{
+    SGameMessage *m = NewMessage(0x2A7, player);
+    m->cls   = PlayerClass(player);
+    m->timer = -1;
+    m->text  = CopyString(text);
+    Add(m);
+    Refresh(0, 1);
+    return true;
+}
+
+/* 0x4F5B10 */
+bool CTextMsgHandler::ShowText(const char *text, int player, int x, int y, int force)
+{
+    SGameMessage *m = NewMessage(0xEFC, player);
+    m->cls   = PlayerClass(player);
+    m->timer = -1;
+    m->posX  = x;
+    m->posY  = y;
+    m->text  = CopyString(text);
+    Add(m);
+    Refresh(force, 1);
+    return true;
+}
+
+/* 0x4F5BB0 */
+bool CTextMsgHandler::ShowMessage(int textId, int param, int force)
+{
+    GetKey(textId);
+    if (!g_pTextManager->GetText(textId))
+        return false;
+    SGameMessage *m = NewMessage(textId, param);
+    m->timer = HalfDuration();
+    m->cls   = 0xA5;
+    if (IsDuplicate(m) && (char)force == 0) {
+        operator delete(m);
+        return true;
+    }
+    Add(m);
+    Refresh(force, 1);
+    return true;
+}
+
+/* 0x4F5C40: textId's text is a printf format for the arguments that follow */
+bool CTextMsgHandler::ShowMessageFmt(int textId, int param, char reclassify, char force, ...)
+{
+    int cls = 0xA5;
+    if (force && !Classify(GetKey(textId), &cls))
+        return false;
+    const char *fmt = g_pTextManager->GetText(textId);
+    if (!fmt)
+        return false;
+    SGameMessage *m = NewMessage(textId, param);
+    m->reclassify = reclassify;
+    m->timer      = HalfDuration();
+    m->cls        = cls;
+    va_list ap;
+    va_start(ap, force);
+    m->text = FormatText(fmt, ap);
+    va_end(ap);
+    if (IsDuplicate(m) && force == 0) {
+        operator delete(m); /* bug of the original kept: the text is not freed */
+        return true;
+    }
+    Add(m);
+    Refresh(force, 1);
+    return true;
+}
+
+/* 0x4F5D40: flags bit 0x10000000: the message has no timer (stays until read) */
+bool CTextMsgHandler::ShowMessageAtFmt(int textId, unsigned flags, int x, int y, char reclassify, char force, ...)
+{
+    bool stays = (flags & 0x10000000) != 0;
+    flags &= ~0x10000000u;
+    int cls = 0xA5;
+    if (force && !Classify(GetKey(textId), &cls))
+        return false;
+    const char *fmt = g_pTextManager->GetText(textId);
+    if (!fmt)
+        return false;
+    SGameMessage *m = NewMessage(textId, (int)flags);
+    m->timer      = stays ? -1 : HalfDuration();
+    m->posX       = x;
+    m->posY       = y;
+    m->hasPos     = 1;
+    m->reclassify = reclassify;
+    m->cls        = cls;
+    va_list ap;
+    va_start(ap, force);
+    m->text = FormatText(fmt, ap);
+    va_end(ap);
+    if (IsDuplicate(m) && force == 0) {
+        operator delete(m); /* bug of the original kept: the text is not freed */
+        return true;
+    }
+    Add(m);
+    Refresh(force, 1);
+    return true;
+}
+
+/* 0x4F5E80 */
+bool CTextMsgHandler::ShowMessageAt(int textId, int param, int x, int y)
+{
+    /* the classification variable of the original is the (reused) slot of the first argument: it is the
+       text id when Classify leaves it alone */
+    int cls = textId;
+    if (!Classify(GetKey(textId), &cls))
+        return false;
+    if (!g_pTextManager->GetText(textId))
+        return false;
+    SGameMessage *m = NewMessage(textId, param);
+    m->timer      = HalfDuration();
+    m->posX       = x;
+    m->posY       = y;
+    m->hasPos     = 1;
+    m->reclassify = 1;
+    m->cls        = cls;
+    if (IsDuplicate(m)) {
+        operator delete(m);
+        return true;
+    }
+    Add(m);
+    Refresh(0, 1);
+    return true;
+}
+
+/* 0x4F5F40 */
+bool CTextMsgHandler::ShowPlayerMessage(int textId, int param)
+{
+    int cls = textId; /* see ShowMessageAt */
+    if (!Classify(GetKey(textId), &cls))
+        return false;
+    if (!g_pTextManager->GetText(textId))
+        return false;
+    SGameMessage *m = NewMessage(textId, param);
+    m->timer      = HalfDuration();
+    m->reclassify = 1;
+    m->cls        = cls;
+    if (IsDuplicate(m)) {
+        operator delete(m);
+        return true;
+    }
+    Add(m);
+    Refresh(0, 1);
+    return true;
+}
+
+/* 0x4F5FE0: count the timers down; the expired messages are removed */
+void CTextMsgHandler::Age()
+{
+    bool visibleGone = false;
+    SGameMessage **it = g_msgs.first;
+    while (it != g_msgs.last) {
+        SGameMessage *m = *it;
+        if (m->timer > 0)
+            m->timer--;
+        if (m->timer == 0) {
+            if (!m->hidden)
+                visibleGone = true;
+            FreeMessage(m);
+            EraseAt(it);
+        } else {
+            it++;
+        }
+    }
+    if (visibleGone)
+        Refresh(0, 0);
+}
+
+/* 0x4F60A0 */
+void CTextMsgHandler::Clear()
+{
+    while (g_msgs.first && (VecSize() != 0)) {
+        FreeMessage(*g_msgs.first);
+        EraseAt(g_msgs.first);
+    }
+}
+
+/* 0x4F6240: read the newest unread message */
+void CTextMsgHandler::ActivateLast()
+{
+    if (!g_msgs.first || VecSize() == 0)
+        return;
+    int n = (int)VecSize();
+    int index = -1;
+    for (SGameMessage **it = g_msgs.first; n > 0; it++, n--)
+        if (!(*it)->hidden)
+            index++;
+    if (index >= 0)
+        Activate(index);
+}
+
+/* 0x4F6290: the index-th unread message: jump to its position and mark it read (unless it stays) */
+void CTextMsgHandler::Activate(int index)
+{
+    int size = (int)VecSize();
+    if (index >= size || index < 0 || size == 0)
+        return;
+    int seen = -1;
+    for (int i = 0; i < size; i++) {
+        SGameMessage *m = g_msgs.first[i];
+        if (!m->hidden)
+            seen++;
+        if (seen != index)
+            continue;
+        if (m->hasPos) {
+            CEvn_Event ev(0x13, (unsigned)m->posY, (unsigned)m->posX);
+            g_pEngine->SendAMessage(ev);
+        }
+        if (m->timer != -1) {
+            m->hidden = 1;
+            Refresh(0, 0);
+        }
+        return;
+    }
+}
+
+/* 0x4F63B0 */
+void CTextMsgHandler::SetMaxMessages(unsigned n)
+{
+    if (g_maxMessages == n)
+        return;
+    g_maxMessages = n;
+    if (VecSize() < n)
+        return;
+    SGameMessage **it = g_msgs.first;
+    if (it == g_msgs.last)
+        return;
+    for (;;) {
+        if (!g_msgs.first)
+            return;
+        if (VecSize() <= g_maxMessages)
+            return;
+        FreeMessage(*it);
+        EraseAt(it);
+        if (it == g_msgs.last)
+            return;
+    }
+}
+
+/* 0x4F6470: drop the reclassifiable messages whose classification is no longer shown */
+void CTextMsgHandler::PurgeUnclassified()
+{
+    bool removed = false;
+    SGameMessage **it = g_msgs.first;
+    while (it != g_msgs.last) {
+        SGameMessage *m = *it;
+        if (m->reclassify && !Classify(GetKey(m->textId), NULL)) {
+            FreeMessage(m);
+            EraseAt(it);
+            removed = true;
+        } else {
+            it++;
+        }
+    }
+    if (removed)
+        Refresh(0, 0);
+}
+
+/* 0x4F6530: send the unread messages' texts and classifications to the GUI. The event type depends on the
+   big-message setting / force, and on the newest message (0x8D5 and 0x2A7 have their own types). */
+void CTextMsgHandler::Refresh(int force, int byte2)
+{
+    int count = 0;
+    SGameMessage **last = g_msgs.last;
+    SGameMessage **cur  = last;
+    for (SGameMessage **it = g_msgs.first; it != g_msgs.last; it++) {
+        SGameMessage *m = *it;
+        cur = it;
+        if (!m->hidden) {
+            const char *t = m->text ? m->text : g_pTextManager->GetText(m->textId);
+            g_msgArray[count * 2]     = (int)(intptr_t)t;
+            g_msgArray[count * 2 + 1] = m->cls;
+            count++;
+        }
+    }
+    last = g_msgs.last;
+    unsigned type = (g_msgBigFlag != 0 || (char)force != 0) ? 0x268 : 0x267;
+    if (cur != last) {
+        int id = (*cur)->textId;
+        if (id == 0x8D5)
+            type = 0x279;
+        if (id == 0x2A7)
+            type = 0x27A;
+    }
+    CEvn_Event ev(type, 0x007D20E8, (((unsigned)byte2 & 0xFF) << 16) | (unsigned)count);
+    g_pEngine->SendAMessage(ev);
+}
+
+/* 0x4F61C0 */
+bool CC_STDCALL CTextMsgHandler::HandleEvent(void *, CEvn_Event *ev)
+{
+    switch (ev->type) {
+    case 0x1771:
+        Activate((int)ev->wParam);
+        return true;
+    case 0x15:
+        if (++g_msgTickCount >= 0x14) {
+            g_msgTickCount = 0;
+            Age();
+        }
+        return false;
+    case 0x1773:
+        Refresh(0, 0);
+        return true;
+    case 0x1774:
+        PurgeUnclassified();
+        return true;
+    }
+    return false;
+}
+
+/* 0x4F0B70: switch the 11 message classes (the table at 0x5E8AFC: indices into the class arrays) on or off by
+   a bit mask: the class' flag is 1 when its bits at 0x7D1580 meet the mask. Entries mapped to 5 are left. */
+void CC_CDECL S4R_ApplyClassMask(unsigned mask)
+{
+    for (const int *p = (const int *)0x005E8AFC; (uintptr_t)p < 0x005E8B28; p++) {
+        int idx = *p;
+        int to  = ((int *)0x007D1790)[idx];
+        if (to == 5)
+            continue;
+        ((int *)0x007D1508)[to] = (((unsigned *)0x007D1580)[idx] & mask) ? 1 : 0;
+    }
+}

@@ -10,7 +10,7 @@ typedef CGameState *(CC_CDECL *GameStateFactory)(int param);
 struct GameState { GameStateFactory factory; int param; };
 struct StateNode { StateNode *next, *prev; GameState value; };
 
-/* gamestate.cpp: CGameStateHandler (static members; the original keeps its data in globals) */
+/* CGameStateHandler.cpp: CGameStateHandler (static members; the original keeps its data in globals) */
 class CGameStateHandler {
 public:
     static bool CC_CDECL Init();                                         /* 0x4eadf0 */

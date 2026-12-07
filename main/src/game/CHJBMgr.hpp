@@ -4,7 +4,7 @@
 
 #include "msvc6.h"
 
-/* hjbmgr.cpp */
+/* CHJBMgr.cpp */
 
 /* CHJBMgr (RTTI, vtable 0x5C7580; the object at 0x72C408, *0x629BCC): the "HJB" cheat of the game. One
    player may ask the others for it with the chat command "!hjb"; when everyone agrees it is switched on

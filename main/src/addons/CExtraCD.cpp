@@ -1,0 +1,104 @@
+/*
+ * CExtraCD.cpp - CExtraCD, the base of the add-ons ("extra CDs"): the cached detection and the screen switching
+ *
+ * The game knows four add-ons. Each is an object of a class derived from
+ * CExtraCD (itself derived from the interface IExtraCD):
+ *
+ *   object      class        registry key    required files          start screens
+ *   ----------  -----------  --------------  ----------------------  ------------------------------
+ *   0x7B8B4C    CMissionCD   ...\Extra1      Gfx\18.*                Menu\GuiSetMDStartscreens.dat
+ *   0x7B8B50    CAddOn       ...\Extra2      Gfx\18.*, 28.*, ...     Menu\GuiSetAOStartscreens.dat
+ *   0x7B8B54    CMissionCD2  ...\Extra3      Gfx\40.*, 41.*          Menu\GuiSetMD2Startscreens.dat
+ *   0x7B8B58    CMissionCD3  ...\Extra4      Gfx\40.*, 41.*          Menu\GuiSetXMD3Startscreens.dat
+ *
+ * An add-on counts as installed when all its files exist AND the registry key
+ * HKLM\SOFTWARE\BlueByte\Settlers4\ExtraN exists (WOW6432Node on 64-bit Windows).
+ * The answer is computed once and cached in the object.
+ *
+ * Class hierarchy (from the game's RTTI): IExtraCD <- CExtraCD <- CMissionCD, CAddOn,
+ * CMissionCD2, CMissionCD3. The rebuilt classes have their own vtables with the
+ * original layout:
+ *   0 scalar deleting destructor     3 ShowStartScreen(a, b)
+ *   1 Reset (frees the GUI set)      4 ShowMainScreen(a, b)    (CExtraCD, 0x4e43f0)
+ *   2 IsAvailable() (CExtraCD)       5 Detect()
+ * The objects are only created here, but original code calls the shared members
+ * directly as well, so those keep hooks (S4R_ExtraCD_* below).
+ */
+#include "s4.h"
+
+#define REGISTRY_ROOT "SOFTWARE\\BlueByte\\Settlers4\\"
+
+/* 0x4e3eb0 */
+CExtraCD::~CExtraCD() { CExtraCD::Reset(); }
+
+/* 0x4e3f30 - forget the GUI set and the cached detection result */
+void CExtraCD::Reset()
+{
+    if (m_guiSet) {
+        operator delete(m_guiSet);
+        m_guiSet = NULL;
+    }
+    m_checked   = false;
+    m_available = false;
+}
+
+/* 0x4e43d0 - Detect() once, then the cached answer */
+bool CExtraCD::IsAvailable()
+{
+    if (!m_checked) {
+        m_checked   = true;
+        m_available = Detect();
+    }
+    return m_available;
+}
+
+/* 0x4e4150 - true if every file of the NULL-terminated list exists (checked through the game's file system) */
+bool CC_CDECL S4R_AllFilesExist(const char *const *files)
+{
+    if (!files)
+        return false;
+    for (; *files; files++)
+        if (!FUN_004e3f60_FileExists(*files))
+            return false;
+    return true;
+}
+
+/* shared body of the four Detect() functions */
+bool CExtraCD::DetectExtra(const char *const *files, const char *keyName, const char *name)
+{
+    char key[0x400];
+    bool ok = false;
+
+    bool filesOk = S4R_AllFilesExist(files);
+    if (filesOk) {
+        crt_snprintf(key, sizeof key, "%s%s", REGISTRY_ROOT, keyName);
+        ok = ((bool (CC_THISCALL *)(void *, const char *))VFUNC(g_pRegistry, 0))(g_pRegistry, key);
+    }
+    /* not in the original: report the answer, it decides which menu entries are shown */
+    S4R_Log("add-on %-11s files %s, registry key %s%s -> %s", name, filesOk ? "present" : "MISSING",
+            REGISTRY_ROOT, keyName, filesOk ? (ok ? "found: available" : "MISSING: not available") : "not checked: not available");
+    return ok;
+}
+
+/* 0x4e43f0 - back to the main menu's screen set */
+void CExtraCD::ShowMainScreen(int a, int b)
+{
+    CScreenManager *mgr = CScreenManager::Get();
+    if (mgr->Current() != 0)
+        mgr->Show(0, g_pStartScreensGuiSet, a, (GuiDialogProc)(uintptr_t)b);
+}
+
+/* load the add-on's GUI set on first use, then show its start screen unless it is already shown */
+void CExtraCD::ShowStartScreenOf(const char *guiSetFile, int screen, bool onlyIfNotShown, bool alwaysLoad, int a, int b)
+{
+    if (alwaysLoad || !m_guiSet)
+        FUN_004e4180_ExtraCD_LoadGuiSet(this, guiSetFile);
+    CScreenManager *mgr = CScreenManager::Get();
+    if (onlyIfNotShown && mgr->Current() == screen)
+        return;
+    mgr->Show(screen, m_guiSet, a, (GuiDialogProc)(uintptr_t)b);
+}
+
+/* Entry points for the hooks on the original member functions (qualified calls, no virtual dispatch) */
+bool CC_THISCALL S4R_ExtraCD_IsAvailable(CExtraCD *self) { return self->CExtraCD::IsAvailable(); }
+void CC_THISCALL S4R_ExtraCD_ShowMainScreen(CExtraCD *self, int a, int b) { self->CExtraCD::ShowMainScreen(a, b); }

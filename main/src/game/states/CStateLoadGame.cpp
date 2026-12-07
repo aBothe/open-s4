@@ -1,0 +1,191 @@
+/*
+ * CStateLoadGame.cpp - CStateLoadGame, the list of saves (dialog 6); OK loads the chosen one (SaveLoader.cpp)
+ */
+#include "s4.h"
+#include "game/states/LoadStateCommon.hpp"
+
+CGameState *CC_CDECL CStateLoadGame::Create(int param) { return new CStateLoadGame(param); }
+
+CStateLoadGame::CStateLoadGame(int param)
+{
+    SetGuiModeIfNeeded();
+    g_pGfxEngine->SetCursorShape(true, 4);
+    /* bug of the original kept: the table is cleared before S4R_BuildSaveList frees it, so the
+       entries of the previous list are never freed */
+    memset(g_saveTable, 0, 1000 * sizeof(SaveEntry *));
+    switch ((uint8_t)param) {
+    case 0: saveType = 3; subType = 4; break;
+    case 1: saveType = 3; subType = 1; break;
+    case 2: saveType = 1; subType = 0; break;
+    case 3: saveType = 2; subType = 0; break;
+    /* other values leave both fields as new returned them, as in the original */
+    }
+    S4R_BuildSaveList(saveType, subType, 0);
+    Open();
+    g_pGfxEngine->SetCursorShape(true, 0);
+    S4R_Log("load game state created, kind %d, %d saves", saveType, g_saveCount);
+}
+
+CStateLoadGame::~CStateLoadGame() { g_pGuiEngine->CloseDialog(DLG_LOAD_GAME); }
+
+void CStateLoadGame::Open() { g_pGuiEngine->OpenDialog(DLG_LOAD_GAME, S4R_LoadGameDialogProc); }
+
+bool CStateLoadGame::Run()
+{
+    RenderMenu(g_loadGameRenderInit, g_loadGameLastRender);
+    return true;
+}
+
+bool CStateLoadGame::HandleEvent(const CEvn_Event *ev)
+{
+    switch (ev->type) {
+    case EV_KEY_D:
+        if (ev->wParam == VK_ESC)
+            S4R_SendCommand(CMD_LG_BACK);
+        return true;
+    case CMD_LG_BACK:
+        CGameStateHandler::PushStateInlined(STATE_LOAD_TYPE, 0);
+        g_stateListChanged = 1;
+        return true;
+    case CMD_LG_OK: {
+        g_pGfxEngine->SetCursorShape(true, 4);
+        S4R_Log("loading save '%s'", g_saveName.CStr());
+        MsvcString name;
+        name.InitEmpty();
+        name.Assign(g_saveName);
+        if (!S4R_LoadSave(name)) { /* destroys `name` */
+            CGameStateHandler::PushStateInlined(STATE_MESSAGE, TEXT_LOAD_ERROR);
+            CGameStateHandler::PushStateInlined(STATE_MAIN_MENU, 0);
+            g_stateListChanged = 1;
+        }
+        return true;
+    }
+    default:
+        return false;
+    }
+}
+
+/* 0x53c040 */
+void CC_CDECL S4R_InitLoadGameDialog()
+{
+    if (g_pTextManager)
+        g_pGuiEngine->SetText(DLG_LOAD_GAME, 0x922, g_pTextManager->GetText(TEXT_LOAD_TITLE));
+}
+
+/* 0x53bd70 - fill the 18 rows from the first shown entry; the chosen one is drawn with font 2 and
+   its name becomes g_saveName */
+void CC_CDECL S4R_UpdateSaveListRows()
+{
+    IGuiEngine *gui = g_pGuiEngine;
+    for (int i = 0; i < LOAD_ROWS; i++) {
+        const int *row = g_loadRows[i];
+        int        idx = g_loadScroll + i;
+        /* bug of the original kept: the row number is tested against the count, not the entry index;
+           with a scroll position left from a longer list, rows past the end read empty table slots */
+        if (i < g_saveCount && g_saveList) {
+            int font;
+            if (idx == g_loadSelected) {
+                g_saveName.Assign(g_saveList[idx]->name);
+                font = 2;
+            } else {
+                font = 1;
+            }
+            gui->SetText(DLG_LOAD_GAME, row[0], g_saveList[idx]->name.CStr());
+            gui->SetText(DLG_LOAD_GAME, row[1], g_saveList[idx]->text.CStr());
+            gui->SetControlVisibility(DLG_LOAD_GAME, row[0], true);
+            gui->SetControlVisibility(DLG_LOAD_GAME, row[1], true);
+            gui->SetFontTemplate(DLG_LOAD_GAME, row[0], font);
+            gui->SetFontTemplate(DLG_LOAD_GAME, row[1], 0xC);
+        } else {
+            gui->SetControlVisibility(DLG_LOAD_GAME, row[0], false);
+            gui->SetControlVisibility(DLG_LOAD_GAME, row[1], false);
+        }
+    }
+}
+
+static void RefreshRows()
+{
+    S4R_GuiSound(2);
+    S4R_UpdateSaveListRows();
+}
+
+/* 0x53c070 */
+bool CC_CDECL S4R_LoadGameDialogProc(int event, int ctrl, int param)
+{
+    if (!g_pEventEngine)
+        return false;
+    switch (event) {
+    case GUI_EVENT_OPEN: {
+        bool more = false;
+        S4R_InitLoadGameDialog();
+        /* bug of the original kept: the scroll position is never reset */
+        g_loadSelected = 0;
+        if (g_saveCount <= 0) {
+            g_pGuiEngine->EnableControl(DLG_LOAD_GAME, 0x926, false);
+        } else {
+            g_pGuiEngine->EnableControl(DLG_LOAD_GAME, 0x926, true);
+            if (g_saveCount > LOAD_ROWS)
+                more = true;
+            S4R_UpdateSaveListRows();
+        }
+        g_pGuiEngine->EnableControl(DLG_LOAD_GAME, 0x924, more);
+        g_pGuiEngine->EnableControl(DLG_LOAD_GAME, 0x925, more);
+        break;
+    }
+    case GUI_EVENT_HOVER:       S4R_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
+    case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
+    case GUI_EVENT_TOOLTIP_EXT: SetTooltipExt(param); break;
+    case GUI_EVENT_WHEEL: {
+        short delta = (short)((unsigned)ctrl >> 16);
+        if (delta > 0) {
+            if (g_loadScroll > 0) {
+                g_loadScroll--;
+                RefreshRows();
+            }
+        } else if (delta < 0) {
+            if (g_loadScroll + LOAD_ROWS < g_saveCount) {
+                g_loadScroll++;
+                RefreshRows();
+            }
+        }
+        break;
+    }
+    case GUI_EVENT_CLICK: {
+        int id = ctrl & 0xFFFF;
+        switch (id) {
+        case 0x923: /* back */
+            S4R_GuiSound(2);
+            S4R_SendCommand(CMD_LG_BACK);
+            break;
+        case 0x924: /* up */
+            if (g_loadScroll > 0) {
+                g_loadScroll--;
+                RefreshRows();
+            }
+            break;
+        case 0x925: /* down */
+            if (g_loadScroll + LOAD_ROWS < g_saveCount) {
+                g_loadScroll++;
+                RefreshRows();
+            }
+            break;
+        case 0x926: /* OK */
+            S4R_GuiSound(2);
+            S4R_SendCommand(CMD_LG_OK, (unsigned)g_loadSelected);
+            break;
+        default:
+            /* a row: name controls 0x927 (row 0), 0x929..0x939 (rows 1..17), text controls 0x928, 0x93A..0x94A */
+            if (id >= 0x927 && id <= 0x94A) {
+                int row = id <= 0x928 ? 0 : id <= 0x939 ? id - 0x928 : id - 0x939;
+                g_loadSelected = g_loadScroll + row;
+                RefreshRows();
+            }
+            break;
+        }
+        break;
+    }
+    }
+    return true;
+}
+
+S4R_STATE_THUNKS(CStateLoadGame)

@@ -6,7 +6,7 @@
 #include "game/states/CGameState.hpp"
 
 /* The running game (state factory 0x4C4850, vtable 0x5D8FB0). Still original except the function that
- * ends the game (ingame.cpp); the members are reached through their offsets. Never constructed here. */
+ * ends the game (CStateGame_Run.cpp); the members are reached through their offsets. Never constructed here. */
 /* The in-game options as the options panels show them (CStateGame + 0xE4): FillOptions copies the settings
    (GAMESETTINGS.cfg, the globals at 0x7B8xxx) in, ApplyOptions writes the panel's values back. */
 struct SPlayerOption {
@@ -62,15 +62,15 @@ struct SGameOptions {
 
 class CStateGame : public CGameState {
 public:
-    bool Run() override; /* 0x4c54a0: one frame (ingame.cpp) */
+    bool Run() override; /* 0x4c54a0: one frame (CStateGame_Run.cpp) */
     void OnGameEnd();    /* 0x4c5b90, called by Run */
-    bool DrawGame();       /* 0x4c6110: render the frame of the game (render.cpp) */
-    void SetupMapLayers(); /* 0x4c64b0: give GfxEngine the map and the callbacks (render.cpp) */
-    bool HandleEvent(const CEvn_Event *ev) override; /* 0x4c75f0: input and session events (gameinput.cpp) */
+    bool DrawGame();       /* 0x4c6110: render the frame of the game (CGameStateHandler_Render.cpp) */
+    void SetupMapLayers(); /* 0x4c64b0: give GfxEngine the map and the callbacks (CGameStateHandler_Render.cpp) */
+    bool HandleEvent(const CEvn_Event *ev) override; /* 0x4c75f0: input and session events (CStateGame_Input.cpp) */
 
     /* members used by Run */
     DWORD    &NextFrameTime() { return *(DWORD *)((char *)this + 0x04); }    /* when the next game tick is due */
-    DWORD    &RenderTime() { return *(DWORD *)((char *)this + 0x08); }       /* ms the last DrawGame took (render.cpp) */
+    DWORD    &RenderTime() { return *(DWORD *)((char *)this + 0x08); }       /* ms the last DrawGame took (CGameStateHandler_Render.cpp) */
     unsigned &RenderHistory() { return *(unsigned *)((char *)this + 0x0C); } /* shift register, bit 31 = rendered */
     int      &Field10() { return *(int *)((char *)this + 0x10); }
     unsigned &SeedSyncTick() { return *(unsigned *)((char *)this + 0x14); }

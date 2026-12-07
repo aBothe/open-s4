@@ -1,0 +1,295 @@
+/*
+ * CConfigManager.cpp - the configuration manager (Config\*.cfg), saving and reading the game settings (the configuration variables
+ * are in CConfigVar.cpp)
+ *
+ * The game keeps its settings in a configuration manager (a singleton from
+ * BaseLib holding a std::map of sections and keys). Values reach the game in
+ * two ways:
+ *
+ *  - 219 global integer variables (CConfigVar<int>, e.g. ADVGAMESETTINGS /
+ *    ShowVideos at 0x7B8E20, whose value field 0x7B8E28 decides whether the
+ *    intro videos play). Each is a static C++ object: before WinMain the CRT
+ *    calls a small initializer that constructs it with its section, key and
+ *    default, which registers it with the manager, and registers its
+ *    destructor with atexit. Loading a .cfg file later overwrites the values of
+ *    the registered variables. The table of all 219 is configvars.inc.
+ *  - ReadSettings (0x4E8490), called by WinMain, which copies command-line
+ *    overrides, the player name and URLs into further globals.
+ *
+ * Config\Video.cfg holds section [ADVGAMESETTINGS]; LoadConfigFiles loads it with
+ * that section name, which also makes it the file written back for that
+ * section. The tokenizer, the map and the file writer are BaseLib library code
+ * and are still the original (manager vtable 0x604EF0).
+ */
+#include "s4.h"
+
+extern int g_configVarsConstructed;    /* CConfigVar.cpp: how many of the variables' initializers ran */
+extern const unsigned g_configVarCount; /* CConfigVar.cpp: the size of the table */
+
+/* ------------------------------------------------------------------------ */
+/* 0x5994E0 - the configuration manager singleton                            */
+/* ------------------------------------------------------------------------ */
+
+CConfigManager *CC_CDECL S4R_GetConfig()
+{
+    if (g_pConfigManager)
+        return g_pConfigManager;
+
+    /* The manager is a BaseLib class without RTTI; its members are original code, so the object is
+     * built byte for byte as the inlined constructor does and keeps the original vtables. */
+    char *mgr = (char *)game_new(0x20);
+    if (mgr) {
+        *(const void **)mgr = VTBL_ConfigManagerBase;
+        mgr[4]   = 0; /* empty comparator / allocator objects */
+        mgr[5]   = 0;
+        mgr[0xC] = 0;
+
+        /* std::map<...> m; - VC6 trees share one nil node per type, reference counted under a lock */
+        char *node     = (char *)game_new(0x24);
+        char *unneeded = node;
+        *(void **)(node + 4) = NULL;
+        *(int *)(node + 0x20) = 1; /* black */
+        char lock[4];
+        MSVCP60_Lockit_ctor(lock);
+        if (!g_configMapNil) {
+            g_configMapNil         = node;
+            *(void **)node         = NULL;
+            *(void **)((char *)g_configMapNil + 8) = NULL;
+            unneeded               = NULL;
+        }
+        g_configMapNilRefs++;
+        MSVCP60_Lockit_dtor(lock);
+        if (unneeded)
+            game_delete(unneeded);
+
+        char *head = (char *)game_new(0x24); /* header node: left/right point to itself, parent = nil */
+        *(void **)(head + 4)    = g_configMapNil;
+        *(int *)(head + 0x20)   = 0;
+        *(char **)(mgr + 8)     = head;
+        *(int *)(mgr + 0x10)    = 0; /* size */
+        *(char **)head          = head;
+        *(char **)(head + 8)    = head;
+        mgr[0x14]               = 0;
+
+        void **list = (void **)game_new(0xC); /* std::list<...> */
+        list[0] = list;
+        list[1] = list;
+        *(void ***)(mgr + 0x18) = list;
+        *(int *)(mgr + 0x1C)    = 0;
+        *(const void **)mgr     = VTBL_ConfigManager;
+    }
+    g_pConfigManager = (CConfigManager *)mgr;
+    return g_pConfigManager;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 0x4EBEC0 / 0x4EBF70 - loading Config\*.cfg                                 */
+/* ------------------------------------------------------------------------ */
+
+/* section != NULL: the file belongs to that section (it is where the section gets saved to) */
+void CC_CDECL S4R_LoadConfigFile(const char *name, const char *section)
+{
+    char path[0x400];
+    if (!name)
+        return;
+    crt_snprintf(path, sizeof path - 1, "Config\\%s.cfg", name);
+    path[sizeof path - 1] = '\0';
+    bool ok = g_pConfig->LoadFile(path, section);
+    S4R_Log("config file %s%s%s: %s", path, section ? " -> " : "", section ? section : "", ok ? "loaded" : "not loaded");
+}
+
+void CC_CDECL S4R_LoadConfigFiles()
+{
+    /* read-only data */
+    S4R_LoadConfigFile("AINames", NULL);
+    S4R_LoadConfigFile("Animals", NULL);
+    S4R_LoadConfigFile("Balancing", NULL);
+    S4R_LoadConfigFile("Magic", NULL);
+    S4R_LoadConfigFile("MainConfig", NULL);
+    S4R_LoadConfigFile("Network", NULL);
+    S4R_LoadConfigFile("SoundFX", NULL);
+    S4R_LoadConfigFile("Soundtracks", NULL);
+    S4R_LoadConfigFile("Transport", NULL);
+    S4R_LoadConfigFile("WarningTypes", NULL);
+    S4R_LoadConfigFile("Web", NULL);
+    /* settings the game writes back */
+    S4R_LoadConfigFile("GameSettings", "GAMESETTINGS");
+    S4R_LoadConfigFile("MiscData2", "MISCDATA2");
+    S4R_LoadConfigFile("Video", "ADVGAMESETTINGS");
+
+    /* MiscData1 (language, manual and tips) is looked up through the game's file system */
+    MsvcString path;
+    path.allocator = 0;
+    path.ptr       = NULL;
+    path.len       = 0;
+    path.res       = 0;
+    bool found = g_pFileSystem->FindFile(&path, "Config\\MiscData1.cfg", 0x100002);
+    if (found)
+        g_pConfig->LoadFile(path.ptr ? path.ptr : MsvcString_Nullstr, "MISCDATA1");
+    path.Free();
+    S4R_Log("%d of %u config variables constructed by the rebuilt initializers; ADVGAMESETTINGS.ShowVideos = %d",
+            g_configVarsConstructed, g_configVarCount, g_cfgPlayIntro);
+}
+
+/* 0x4EC0D0 */
+bool CC_CDECL S4R_CreateTextManagerFromConfig()
+{
+    g_pTextManager = S4R_CreateTextManager(g_pConfig->GetInt("MISCDATA1", "Language", 0));
+    return true;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 0x4BF870 - save Config\GameSettings.cfg                                    */
+/* ------------------------------------------------------------------------ */
+
+/* catch (...) emulation used by CATCH_ALL_TRY (msvc6.h): unwind the nested frames like
+ * __CxxFrameHandler does and resume after the __builtin_setjmp of the frame. */
+extern "C" EXCEPTION_DISPOSITION CC_CDECL S4R_CatchAllHandler(EXCEPTION_RECORD *rec, void *frame, CONTEXT *ctx, void *dispatcher)
+{
+    (void)ctx;
+    (void)dispatcher;
+    if (rec->ExceptionFlags & (EXCEPTION_UNWINDING | EXCEPTION_EXIT_UNWIND))
+        return ExceptionContinueSearch;
+    Seh_UnwindTo(frame, rec);
+    __builtin_longjmp(((CatchAllFrame *)frame)->jmpBuf, 1);
+}
+__asm__(".safeseh _S4R_CatchAllHandler");
+
+/* try { Config.Save("GAMESETTINGS", "Config\\GameSettings.cfg"); } catch (...) {} */
+void CC_CDECL __attribute__((noinline)) S4R_SaveGameSettings()
+{
+    volatile CatchAllFrame frame;
+    if (CATCH_ALL_TRY(frame)) {
+        g_pConfig->Save("GAMESETTINGS", "Config\\GameSettings.cfg");
+        CatchAll_End(frame);
+    } else {
+        S4R_Log("saving Config\\GameSettings.cfg failed (exception caught)");
+    }
+}
+
+/* ------------------------------------------------------------------------ */
+/* 0x4E8490 - ReadSettings                                                   */
+/* ------------------------------------------------------------------------ */
+
+/* 0x4E90A0 - the player name (by value; destroyed here, as the callee does in VC6) */
+void CC_CDECL S4R_SetPlayerName(MsvcWString name)
+{
+    MSVCP60_WAssignStr(g_playerNameW, &name, 0, MSVCP60_Wnpos);
+
+    const wchar_t *w = name.ptr ? name.ptr : MsvcWString_Nullstr;
+    char           buf[256];
+    size_t         n = crt_wcstombs(buf, w, crt_wcslen(w));
+    buf[n]           = '\0';
+
+    void      *entry = g_pConfig->GetEntry("GAMESETTINGS", "PlayerName");
+    MsvcString value;
+    value.Init(buf);
+    ConfigEntry_SetString(entry, &value);
+    value.Free();
+
+    S4R_SaveGameSettings();
+    MSVCP60_WTidy(&name, true);
+}
+
+/* 0x4E9220 - names of the computer players: "(AI) " + AINAMES.Player1..9 */
+void CC_CDECL S4R_LoadAINames()
+{
+    int i = 0;
+    for (MsvcWString *dst = g_aiNamesW; dst < g_aiNamesWEnd; dst++) {
+        char key[64];
+        crt_sprintf(key, "Player%d", ++i);
+
+        MsvcString def, name, tmp;
+        def.Init("AI Player");
+        g_pConfig->GetString(&name, "AINAMES", key, &def);
+        def.Free();
+        game_operator_plus(&tmp, "(AI) ", &name);
+        MSVCP60_AssignStr(&name, &tmp, 0, MSVCP60_npos);
+        tmp.Free();
+
+        const char *src = name.ptr ? name.ptr : MsvcString_Nullstr;
+        wchar_t     wide[64];
+        size_t      n = crt_mbstowcs(wide, src, strlen(src));
+        wide[n]       = 0;
+        MSVCP60_WAssign(dst, wide, crt_wcslen(wide));
+        name.Free();
+    }
+}
+
+/* dst = config string (default ""); trace `missing` when `checked` is empty */
+static void ReadUrl(MsvcString *dst, const char *section, const char *key, const MsvcString *checked, const char *missing)
+{
+    MsvcString def, value, empty;
+    def.Init("");
+    g_pConfig->GetString(&value, section, key, &def);
+    MSVCP60_AssignStr(dst, &value, 0, MSVCP60_npos);
+    value.Free();
+    def.Free();
+
+    empty.Init("");
+    bool isEmpty = MSVCP60_EqStr(checked, &empty);
+    empty.Free();
+    if (isEmpty)
+        S4R_Trace(missing);
+}
+
+void CC_CDECL S4R_ReadSettings()
+{
+    /* command-line overrides of settings registered as config variables */
+    g_cfgFullscreen   = g_pConfig->GetInt("COMMANDLINE", "gfxfullscreen", g_cfgFullscreen) != 0;
+    g_cfgWindowWidth  = g_pConfig->GetInt("COMMANDLINE", "gfxwidth", g_cfgWindowWidth);
+    g_cfgWindowHeight = g_pConfig->GetInt("COMMANDLINE", "gfxheight", g_cfgWindowHeight);
+    g_cfgGfxMode      = g_pConfig->GetInt("COMMANDLINE", "gfxmode", g_cfgGfxMode);
+    g_cfgBorderScroll = g_pConfig->GetInt("COMMANDLINE", "borderscroll", g_cfgBorderScroll);
+    g_cfgScrollStep   = g_pConfig->GetInt("COMMANDLINE", "scrollstepvalue", g_cfgScrollStep);
+
+    /* player name: GAMESETTINGS.PlayerName, the Windows user name instead of "Player1", -playername overrides */
+    MsvcString name, def, tmp;
+    name.Init("");
+    def.Init("Player1");
+    g_pConfig->GetString(&tmp, "GAMESETTINGS", "PlayerName", &def);
+    MSVCP60_AssignStr(&name, &tmp, 0, MSVCP60_npos);
+    tmp.Free();
+    def.Free();
+    if (MSVCP60_CompareCStr(&name, 0, name.len, "Player1", 7) == 0) {
+        char  user[256];
+        DWORD size = sizeof user;
+        memset(user, 0, sizeof user);
+        GetUserNameA(user, &size);
+        if (strlen(user) != 0)
+            MSVCP60_Assign(&name, user, strlen(user));
+    }
+    g_pConfig->GetString(&tmp, "COMMANDLINE", "playername", &name);
+    MSVCP60_AssignStr(&name, &tmp, 0, MSVCP60_npos);
+    tmp.Free();
+
+    const char *src = name.ptr ? name.ptr : MsvcString_Nullstr;
+    wchar_t     wide[256];
+    size_t      n = crt_mbstowcs(wide, src, strlen(src));
+    wide[n]       = 0;
+    MsvcWString wname;
+    wname.allocator = 0;
+    MSVCP60_WTidy(&wname, false);
+    MSVCP60_WAssign(&wname, wide, crt_wcslen(wide));
+    S4R_SetPlayerName(wname); /* takes ownership */
+
+    S4R_LoadAINames();
+
+    ReadUrl(g_helpUrlEnglish, "WEB", "HelpURLenglish", g_helpUrlEnglish,
+            "GameSettings.cpp: No 'HelpURLenglish' given! Check 'Web.cfg'!");
+    ReadUrl(g_normUrlEnglish, "WEB", "NormURLenglish", g_normUrlEnglish,
+            "GameSettings.cpp: No 'm_strNormURLenglish' given! Check 'Web.cfg'!");
+    ReadUrl(g_helpUrlGerman, "WEB", "HelpURLgerman", g_helpUrlGerman,
+            "GameSettings.cpp: No 'm_strHelpURLgerman' given! Check 'Web.cfg'!");
+    ReadUrl(g_normUrlGerman, "WEB", "NormURLgerman", g_normUrlGerman,
+            "GameSettings.cpp: No 'm_strNormURLgerman' given! Check 'Web.cfg'!");
+    ReadUrl(g_manualUrl, "MISCDATA1", "ManualURL", g_manualUrl,
+            "GameSettings.cpp: No 'm_strManualURL' given! Check 'Web.cfg'!");
+    /* bug of the original kept: the TipsURL check tests the manual URL */
+    ReadUrl(g_tipsUrl, "MISCDATA1", "TipsURL", g_manualUrl, "GameSettings.cpp: No 'TipsURL' given! Check 'Web.cfg'!");
+
+    S4R_SaveGameSettings();
+    S4R_Log("settings read: player \"%s\", fullscreen %d, %dx%d", name.ptr ? name.ptr : "", g_cfgFullscreen,
+            g_cfgWindowWidth, g_cfgWindowHeight);
+    name.Free();
+}

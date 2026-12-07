@@ -4,7 +4,7 @@
 
 #include "msvc6.h"
 
-/* logic.cpp: CLogic, the object at *0xA32A28 (its other members are original) */
+/* CLogic.cpp: CLogic, the object at *0xA32A28 (its other members are original) */
 class CLogic {
 public:
     void Update();             /* 0x4b2860: the logic step of a tick */

@@ -30,8 +30,7 @@ Read `README.md` first: layout, use and the list of bugs found so far.
      `JAVA_HOME` / `GHIDRA_HOME` override the install paths.
    Ghidra's C is a guide only; the instruction listing is authoritative (argument order, `ret` size, inlined
    `std::string` code, EH state numbers).
-2. **Write C++** (MSVC ABI, original class names from RTTI: `tools\rtti.py`) in the matching `src\<folder>\*.cpp`, the same folders as the class headers (new subsystem = new file, add it with its path to `build.cmd` with the Edit tool:
-   CRLF and `^` continuations, sed fails on it). Comment each function with its original address.
+2. **Write C++** (MSVC ABI, original class names from RTTI: `tools\rtti.py`) in the matching `src\<folder>\*.cpp`, the same folders as the class headers (new subsystem = new file; `build.cmd` finds every `.cpp` below `main\src`). Comment each function with its original address.
    Name rebuilt functions `S4R_*`, still-original ones `FUN_xxxxxxxx_Name` in `s4.h`.
    A new class gets its own `src\<folder>\<ClassName>.hpp` in the folder of its area (`engine`, `io`, `config`,
    `resources`, `addons`, `game`, `game\states`; see the top of `s4.h`, a new area gets a new folder): include
@@ -44,6 +43,13 @@ Read `README.md` first: layout, use and the list of bugs found so far.
    hook after the class (`"CEcoSector::Push"`). Do not leave such functions as free `S4R_Something` on `char *self`.
    Objects without RTTI of their own (global managers, helper structs) get a class or struct as well, named after
    their job and marked in the header comment as a guess. Group the functions of one class in one `.cpp`.
+   **File naming rule:** a `.cpp` is named after the class it contains (`CEcoSector.cpp`, next to `CEcoSector.hpp`), one class
+   per `.cpp` and per `.hpp`; never put several classes in one file, and extract the class of a new function into its own
+   file when its file holds another class. A large class may be split as `<Class>_<Part>.cpp` (`CStateGame_Input.cpp`).
+   Free functions that belong to no class (the startup code, the save list) go into a descriptively named file; helper
+   classes without a game counterpart (`SUShortVector`, `CTraceRing`) into `util\`, the network session into `game
+et\`.
+   `build.cmd` compiles every `.cpp` below `main\src`, so a new file needs no entry anywhere.
 3. **Hook.** Add a `kHooks` line; take the 5 expected bytes from the exe with pefile, never type them by hand.
    Replace calls from already rebuilt code to the original with direct calls to the new function.
 4. **Build:** `build.cmd` (zig cc, `-target x86-windows-gnu`; `ziglang` Python package works).
@@ -122,7 +128,7 @@ Pitfalls of the test scripts:
 - A function returning `std::string` takes a hidden out pointer: declare it explicitly as the first argument.
 - Strings by value: pass the struct; clang copies it to the stack as MSVC does; the callee destroys it.
 - C++ EH of the original is not reproduced. Emulate `catch(...)` with an SEH frame
-  (`winmain.cpp`, `S4R_CatchAllHandler` in `config.cpp`): record {next, handler, jmpbuf}, `fs:0`, RtlUnwind,
+  (`winmain.cpp`, `S4R_CatchAllHandler` in `CConfigManager.cpp`): record {next, handler, jmpbuf}, `fs:0`, RtlUnwind,
   `__builtin_setjmp/longjmp`, and register the handler with `__asm__(".safeseh _Name")`.
 - Inlined C++ objects (e.g. BaseLib file classes) are laid out byte for byte as structs with the original vtables.
 
@@ -150,20 +156,20 @@ Differences introduced by the rebuild itself go in the paragraph below that tabl
   Romans 1 297,164; Vikings 1 507,124; Mayans 1 257,404; OK 700,548; in game (1280x1024) Extras 20,62. Clicks should not wait a fixed time: `click.ps1 -WaitFor "<log text of the next screen>"` waits for that line (then 300 ms), e.g. "single player state created", "three races campaign state created", "briefing state created", "starting the game"; `tools\test\menu.ps1` does the whole path into a mission in about 5 s.
 - CStateGame::HandleEvent: unhandled events return false (0x4C9EFB); many key cases end at 0x4C92A8 (Tab check, else unhandled). Event types 0x191-0x1E8 and 0x1389-0x13BC go to the GUI controller at this+0xB0. The trace ring is at *0x65D588 (0x41EDD0 returns the next 0x18-byte entry, NULL when off). In-game input tests: `tools\test\input.ps1 -Seq "key:1B;wheel:-120;ldrag:x1,y1,x2,y2;rdrag:..."` works (unlike clicks on the Extras icon).
 - Simulation checks: `S4REBUILD_SKIP=<hook names>` + `S4REBUILD_TRACESEED=10` (short runs, see "Testing rules"), a mission without input is deterministic; compare the "tick N: seed ..." log lines (`tools\test\seedrun.ps1 -Mission m -Skip ...` runs and compares both). Build from PowerShell (`$env:PYTHON=...; cmd /c .\build.cmd`): started from the Bash tool, build.cmd silently does nothing, so check the "N of N rebuilt functions installed" count.
-- Render (`render.cpp`): render configuration at 0x7B9398 (`SGfxRenderConfiguration`, 0x28 bytes, by value to GfxEngine), resolution table 0x665B40; GfxEngine traces "Requested render configuration" for each InitEngine / RebuildRenderEnvironment, so compare `Log\TraceNNN.txt` of a rebuilt and an original run. GfxEngine map callbacks are `__fastcall` (`CC_FASTCALL`).
-- Sound (`sound.cpp`): CSoundManager at `g_pMusic` (0x4F3380-0x4F4E50), ISoundEngine of SoundEngine.dll at `g_pSoundEngine`; GUI sounds 0x5723D0; Update 0x4F4C60 per tick. Audio cannot be heard in tests: check the engine handles with a temporary `S4R_Log` instead.
-- Graphics files (`gfxmanager.cpp`): CGfxManager at `g_pGfxManager` (0x583AA0-0x587EA0); its trace lines "GfxManager.cpp: Enabling / Disabling GfxFile n" in `Log\TraceNNN.txt` give the load order to compare with an original run.
-- Game settings (`gamesettings.cpp`, CGameType.cpp): `CGameSettings` at `g_gameSettings` (0x4ED920-0x4EFF60); LoadMap 0x4EE590 fills the briefing texts (+0x320..+0x350), so compare briefing screenshots (`mission.ps1 -MenuShots`) with the original.
-- Files (`file.cpp`): CFile (0x588EF0-0x5890E0) and CFileEx (0x589F50-0x58A6B0; `this` = the IFileEx subobject at
+- Render (`CGameStateHandler_Render.cpp`): render configuration at 0x7B9398 (`SGfxRenderConfiguration`, 0x28 bytes, by value to GfxEngine), resolution table 0x665B40; GfxEngine traces "Requested render configuration" for each InitEngine / RebuildRenderEnvironment, so compare `Log\TraceNNN.txt` of a rebuilt and an original run. GfxEngine map callbacks are `__fastcall` (`CC_FASTCALL`).
+- Sound (`CSoundManager.cpp`): CSoundManager at `g_pMusic` (0x4F3380-0x4F4E50), ISoundEngine of SoundEngine.dll at `g_pSoundEngine`; GUI sounds 0x5723D0; Update 0x4F4C60 per tick. Audio cannot be heard in tests: check the engine handles with a temporary `S4R_Log` instead.
+- Graphics files (`CGfxManager.cpp`): CGfxManager at `g_pGfxManager` (0x583AA0-0x587EA0); its trace lines "GfxManager.cpp: Enabling / Disabling GfxFile n" in `Log\TraceNNN.txt` give the load order to compare with an original run.
+- Game settings (`CGameSettings.cpp`, CGameType.cpp): `CGameSettings` at `g_gameSettings` (0x4ED920-0x4EFF60); LoadMap 0x4EE590 fills the briefing texts (+0x320..+0x350), so compare briefing screenshots (`mission.ps1 -MenuShots`) with the original.
+- Files (`CFile.cpp`): CFile (0x588EF0-0x5890E0) and CFileEx (0x589F50-0x58A6B0; `this` = the IFileEx subobject at
   +0x50) are rebuilt; call `S4R_CFile_*` / `S4R_CFileEx_*` from rebuilt code. The archive (file system object at
   0xA32D10) and BaseLib's tracked fopen (0x59ED00) are original. Errors are thrown as CBBFileException through the
   game's `_CxxThrowException` (0x5B0280, throw info 0x60D930).
-- Save game (`savegame.cpp`, WriteSave 0x4E5D10): the chunks are written by the original parts.
-- Load Game (`loadgame.cpp`): CStateLoadType 0x4CB930 (dialog 5), CStateLoadGame 0x4CAB50 (dialog 6), the save list
+- Save game (`CSavegame.cpp`, WriteSave 0x4E5D10): the chunks are written by the original parts.
+- Load Game (`CStateLoadGame.cpp`): CStateLoadType 0x4CB930 (dialog 5), CStateLoadGame 0x4CAB50 (dialog 6), the save list
   0x4CB080 (table 0x7B6618, count 0x7B65F8, chosen name 0x7B65FC; also rebuilt after each in-game save) are rebuilt;
   the loader 0x4D5C50 too (`S4R_LoadSave`). Log lines "load type state created", "load game state created", "loading save", "loading failed".
   `catch (T&)` bodies read the caught object from `CatchTypeFrame::thrown` (a copy), not from the thrown object.
-- Tick (`gamerun.cpp`): the seed trace line also has a checksum of the statistics object (0x795938, 0x9A70 bytes)
+- Tick (`CGameRun.cpp`): the seed trace line also has a checksum of the statistics object (0x795938, 0x9A70 bytes)
   and the player colours (0x7D1410). The camera (0x4E4BD0) is x87 code copied instruction by instruction; compare
   the FPU instruction sequences of the built DLL with the original's (capstone) after changing it.
 - WinMain 0x582800; CGameStateHandler::Init 0x4EADF0; main loop tick 0x4EAB90; main menu state 0x4D4A40.

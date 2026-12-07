@@ -29,11 +29,9 @@ set CXXFLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -Wall -Wextra -Wno
 set LDFLAGS=-target x86-windows-gnu
 
 set OBJS=
-rem sources by their path under main\src; the object of each is named after its file, so file names stay unique
-for %%F in (dllmain winmain startup game\gamestate addons\addons game\states\mainmenu game\states\menustate ^
-            game\states\singleplayer game\states\loadgame game\states\ingame game\states\gameinput game\gamerun game\ecosector game\textmsg game\endstatistic game\guiscreens game\gametype game\hjbmgr game\gamehost game\tracering game\objectlists game\states\gameview game\states\gameoptions game\logic resources\sound ^
-            engine\render resources\gfxmanager game\gamesettings io\file io\mapfile game\savegame config\config runtime) do (
-    %ZIG% clang %CXXFLAGS% -c main\src\%%F.cpp -o build\main\obj\%%~nF.o || exit /b 1
+rem every .cpp under main\src (any subfolder); the object of each is named after its file, so file names stay unique
+for /r main\src %%F in (*.cpp) do (
+    %ZIG% clang %CXXFLAGS% -c "%%F" -o build\main\obj\%%~nF.o || exit /b 1
     call set OBJS=%%OBJS%% build\main\obj\%%~nF.o
 )
 %ZIG% cc %LDFLAGS% -shared -o build\S4Rebuild.dll %OBJS% ^

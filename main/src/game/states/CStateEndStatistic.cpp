@@ -1,0 +1,113 @@
+/*
+ * CStateEndStatistic.cpp - CStateEndStatistic, the statistics after a game (dialog 0xD, details dialog 0x15)
+ */
+#include "s4.h"
+#include "game/states/MenuStateCommon.hpp"
+
+CGameState *CC_CDECL CStateEndStatistic::Create(int param) { return new CStateEndStatistic(param); }
+
+CStateEndStatistic::CStateEndStatistic(int)
+{
+    SetGuiModeIfNeeded();
+    Open();
+    g_pGfxEngine->SetCursorShape(true, 0);
+    S4R_Log("end statistic state created");
+    MsvcString music;
+    music.InitEmpty();
+    if (g_pFileSystem->FindFile(&music, "Snd\\Romans*.mp3", 0x20001))
+        g_pMusic->PlayMusic(5, 4, music.CStr());
+    else
+        g_pMusic->StopMusic();
+    music.Free();
+}
+
+CStateEndStatistic::~CStateEndStatistic() { g_pGuiEngine->CloseDialog(DLG_END_STATISTIC); }
+
+void CStateEndStatistic::Open() { S4R_OpenStartScreensWith(DLG_END_STATISTIC, S4R_EndStatisticDialogProc); }
+
+/* 0x4C4680, a copy of 0x4D6050 for dialog 0xD */
+bool CStateEndStatistic::CreateGui(void *guiSet)
+{
+    return S4R_CreateGuiEngineWith(guiSet, DLG_END_STATISTIC, S4R_EndStatisticDialogProc);
+}
+
+bool CStateEndStatistic::Run()
+{
+    RenderMenu(g_statRenderInit, g_statLastRender);
+    return true;
+}
+
+bool CStateEndStatistic::HandleEvent(const CEvn_Event *ev)
+{
+    switch (ev->type) {
+    case EV_KEY_B:
+        if ((ev->wParam & 0xFFFF) != VK_ESC)
+            return false;
+        /* bug of the original kept: this state does not handle 0x5D, so Esc does nothing here */
+        S4R_SendCommand(CMD_STAT_ESC);
+        return true;
+    case EV_KEY_D:
+        if (ev->wParam == VK_ESC)
+            S4R_SendCommand(g_statDetailsOpen == 1 ? CMD_STAT_DETAILS_CLOSE : CMD_STAT_CLOSE);
+        return true;
+    case CMD_STAT_DETAILS:
+        g_pGuiEngine->CloseDialog(DLG_END_STATISTIC);
+        g_pGuiEngine->OpenDialog(DLG_STAT_DETAILS, StatDetailsDialogProc);
+        FUN_00535c60_InitStatDetails(ev->wParam);
+        g_statDetailsOpen = 1;
+        return true;
+    case CMD_STAT_CLOSE: /* on to the next state in the list */
+        S4R_Log("end statistic closed");
+        g_stateListChanged = 1;
+        return true;
+    case CMD_STAT_DETAILS_CLOSE:
+        g_pGuiEngine->CloseDialog(DLG_STAT_DETAILS);
+        g_pGuiEngine->OpenDialog(DLG_END_STATISTIC, S4R_EndStatisticDialogProc);
+        g_statDetailsOpen = 0;
+        return true;
+    default:
+        return false;
+    }
+}
+
+bool CC_CDECL S4R_EndStatisticDialogProc(int event, int ctrl, int param)
+{
+    if (!g_pEventEngine)
+        return false;
+    switch (event) {
+    case GUI_EVENT_OPEN:
+        g_statMode_A161B2 = 1;
+        FUN_005413e0_InitStatistic();
+        g_pGuiEngine->SelectControl(DLG_END_STATISTIC, 0xA19, true);
+        break;
+    case GUI_EVENT_HOVER:       S4R_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
+    case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
+    case GUI_EVENT_TOOLTIP_EXT: SetTooltipExt(param); break;
+    case GUI_EVENT_CLICK: {
+        int id = ctrl & 0xFFFF;
+        if (id == 0xA07) {
+            S4R_GuiSound(2);
+            S4R_SendCommand(CMD_STAT_CLOSE);
+        } else if (id >= 0xA08 && id <= 0xA0F) {
+            S4R_GuiSound(2);
+            S4R_SendCommand(CMD_STAT_DETAILS, id - 0xA07);
+        } else if (id == 0xA18 || id == 0xA19) {
+            g_statMode_A161B2 = id == 0xA19;
+            FUN_00540cf0_UpdateStatistic();
+        } else if (id == 0xA71) {
+            S4R_GuiSound(2);
+            const char *text = g_pGuiEngine->GetText(DLG_END_STATISTIC, 0xA65);
+            MsvcString  s;
+            s.InitEmpty();
+            ((void (CC_THISCALL *)(void *, const char *, MsvcString *))VFUNC(g_pObj_65D6D0, 9))(g_pObj_65D6D0, text, &s);
+            ((void (CC_THISCALL *)(void *, MsvcString *))VFUNC(g_pObj_653FA8, 0))(g_pObj_653FA8, &s);
+            s.Free();
+        }
+        break;
+    }
+    }
+    return true;
+}
+
+S4R_STATE_THUNKS(CStateEndStatistic)
+bool CC_THISCALL S4R_CStateEndStatistic_CreateGui(CStateEndStatistic *self, void *guiSet) { return self->CreateGui(guiSet); }

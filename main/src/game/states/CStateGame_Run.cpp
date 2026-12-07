@@ -1,0 +1,437 @@
+/*
+ * CStateGame_Run.cpp - leaving a running game through "Extras" -> "Quit" -> "Yes"
+ *
+ *   0x56F1D0  "Extras" dialog of the in-game GUI (dialog 8 of the game's GUI set, not of the start screens)
+ *   0x564390  quit confirmation (dialog 0x22); "Yes" sends event 0x17 to the current state
+ *   0x4C5B90  CStateGame: end of the game, queues the statistics and the menu to return to
+ *
+ * The rest of CStateGame (0x4C4850) stays original: its HandleEvent (0x4C75F0) sets the end flag
+ * (this+0xDB) on event 0x17, and its Run (0x4C54A0) calls the end function in the next game tick.
+ * The "Extras" button of the in-game toolbar (0x563F2D, inside a larger original function) opens 0x56F1D0.
+ */
+#include "s4.h"
+
+#define DLG_EXTRAS 8    /* in the game's GUI set */
+#define DLG_QUIT   0x22
+#define DLG_GOALS  0x23 /* opened by the second Extras button; its procedure 0x554720 is original */
+
+/* commands sent by these dialogs (CEvn_Event::type); 0x17 is handled by CStateGame::HandleEvent */
+#define CMD_EXTRAS_CLOSE   0x192 /* sent first by every Extras button */
+#define CMD_EXTRAS_0x3A0   0x28
+#define CMD_EXTRAS_GOALS   0x1B4 /* the second button in an economy game, instead of dialog 0x23 */
+#define CMD_EXTRAS_0x3A3   0x1E
+#define CMD_QUIT_GAME      0x17
+#define CMD_QUIT_NO_1      0x25B
+#define CMD_QUIT_NO_2      0x269
+#define CMD_GAME_ENDED     0xFA2 /* sent to the game session by OnGameEnd */
+
+/* ------------------------------------------------------------------------ */
+/* game data used here                                                       */
+/* ------------------------------------------------------------------------ */
+/* the in-game GUI object: +0x1c = the open pop-up dialog, -1 for none */
+#define g_pIngameGui            GAME_VAR(char *, 0x00A32A30)
+#define IngamePopup()           (*(int *)(g_pIngameGui + 0x1C))
+/* game type object: +0x50 == 3 for an economy game, which ends with CStateEcoStatistic */
+#define g_pGameType             GAME_VAR(char *, 0x00A326C0)
+#define g_extrasEconomyGame     GAME_VAR(uint8_t, 0x00A30E38) /* set when dialog 8 opens */
+#define g_briefingSubtitleStr   ((const MsvcString *)0x007B43FC) /* see CStateLocalType.cpp */
+
+#define g_localPlayer           GAME_VAR(int, 0x007D2080)
+#define g_playerTeam(n)         GAME_VAR(int, 0x008076DC + 4 * (n))
+#define g_statHistory           ((CEndStatistic *)0x00789C40)
+#define g_statistic             ((const char *)0x00795938) /* the statistics of the running game, 0x9A70 bytes */
+
+#define STATE_ECO_STATISTIC     ((GameStateFactory)0x004C3780) /* CStateEcoStatistic */
+#define STATE_0x4C06A0          ((GameStateFactory)0x004C06A0) /* param = mission; after campaigns 12 and 15 */
+#define STATE_0x4DD7F0          ((GameStateFactory)0x004DD7F0) /* param = campaign 1..3, after its third mission */
+
+#define GoalsDialogProc         ((GuiDialogProc)0x00554720) /* dialog 0x23 (assumed: mission goals), original */
+
+#define FUN_0057c980_Session_Send     ((void (CC_THISCALL *)(void *, CEvn_Event *))0x0057C980)
+#define FUN_00579de0                  ((void (CC_THISCALL *)(void *))0x00579DE0)
+#define FUN_004e9640_SetCampaignProgress ((void (CC_CDECL *)(int campaign, int missionsWon))0x004E9640)
+
+static void SetTooltip(int param) { g_pGuiEngine->SetTooltip(param == -1 ? g_emptyText : g_pTextManager->GetText(param)); }
+static void SetTooltipExt(int param) { g_pGuiEngine->SetTooltipExt(param == -1 ? g_emptyText : g_pTextManager->GetText(param)); }
+
+static void SendLogic(unsigned type)
+{
+    CEvn_Logic ev(type);
+    g_pEventEngine->SendAMessage(ev);
+}
+
+/* close the open pop-up dialog of the in-game GUI and open `dialog` in its place */
+static void OpenPopup(int dialog, GuiDialogProc proc)
+{
+    if (IngamePopup() != -1) {
+        g_pGuiEngine->CloseDialog(IngamePopup());
+        IngamePopup() = -1;
+    }
+    g_pGuiEngine->OpenDialog(dialog, proc);
+    IngamePopup() = dialog;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 0x56F1D0 - "Extras" (dialog 8)                                            */
+/* ------------------------------------------------------------------------ */
+
+bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
+{
+    if (!g_pEventEngine)
+        return false;
+    switch (event) {
+    case GUI_EVENT_OPEN:
+        g_pGuiEngine->SelectControl(DLG_EXTRAS, 0x3A0, true);
+        g_extrasEconomyGame = *(int *)(g_pGameType + 0x50) == 3;
+        /* the mission goals button: only with a briefing text, or in an economy game */
+        if (!MSVCP60_NeCStr(g_briefingSubtitleStr, g_emptyText) && !g_extrasEconomyGame)
+            g_pGuiEngine->EnableControl(DLG_EXTRAS, 0x3A1, false);
+        else
+            g_pGuiEngine->EnableControl(DLG_EXTRAS, 0x3A1, true);
+        break;
+    case GUI_EVENT_HOVER:       S4R_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
+    case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
+    case GUI_EVENT_TOOLTIP_EXT: SetTooltipExt(param); break;
+    case GUI_EVENT_CLICK:
+        switch (ctrl & 0xFFFF) {
+        case 0x3A0: {
+            S4R_GuiSound(2);
+            CEvn_Logic close(0); /* built with the imported constructor here, inline everywhere else */
+            CEvn_Logic::FromImport(&close, CMD_EXTRAS_CLOSE, 0, 0);
+            g_pEventEngine->SendAMessage(close);
+            SendLogic(CMD_EXTRAS_0x3A0);
+            break;
+        }
+        case 0x3A1:
+            S4R_GuiSound(2);
+            SendLogic(CMD_EXTRAS_CLOSE);
+            if (g_extrasEconomyGame)
+                SendLogic(CMD_EXTRAS_GOALS);
+            else if (g_pIngameGui)
+                OpenPopup(DLG_GOALS, GoalsDialogProc);
+            break;
+        case 0x3A2: /* "Quit" */
+            S4R_GuiSound(2);
+            SendLogic(CMD_EXTRAS_CLOSE);
+            if (g_pIngameGui)
+                OpenPopup(DLG_QUIT, S4R_QuitDialogProc);
+            S4R_Log("extras: quit");
+            break;
+        case 0x3A3:
+            S4R_GuiSound(2);
+            SendLogic(CMD_EXTRAS_CLOSE);
+            SendLogic(CMD_EXTRAS_0x3A3);
+            break;
+        }
+        break;
+    }
+    return true;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 0x564390 - quit confirmation (dialog 0x22)                                */
+/* ------------------------------------------------------------------------ */
+
+void CC_CDECL S4R_InitQuitDialog()
+{
+    if (g_pTextManager)
+        g_pGuiEngine->SetText(DLG_QUIT, 0x42E, g_pTextManager->GetText(0x7BF));
+}
+
+bool CC_CDECL S4R_QuitDialogProc(int event, int ctrl, int param)
+{
+    if (!g_pEventEngine)
+        return false;
+    switch (event) {
+    case GUI_EVENT_OPEN:        S4R_InitQuitDialog(); break;
+    case GUI_EVENT_HOVER:       S4R_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
+    case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
+    case GUI_EVENT_TOOLTIP_EXT: SetTooltipExt(param); break;
+    case GUI_EVENT_CLICK:
+        switch (ctrl & 0xFFFF) {
+        case 0x42F: /* "Yes" */
+            S4R_GuiSound(2);
+            S4R_Log("quit confirmed");
+            S4R_SendCommand(CMD_QUIT_GAME);
+            break;
+        case 0x430: /* "No" */
+            S4R_GuiSound(2);
+            S4R_SendCommand(CMD_QUIT_NO_1);
+            S4R_SendCommand(CMD_QUIT_NO_2);
+            break;
+        }
+        break;
+    }
+    return true;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 0x4C5B90 - CStateGame: the game has ended                                 */
+/* ------------------------------------------------------------------------ */
+
+/* the main menu sub-menu to return to after a game of campaign `c` (CStateMainMenu parameter);
+   index c - 1 for c = 1..24, from the two tables at 0x4C60C4 / 0x4C608C */
+static const uint8_t kReturnMenu[24] = {
+    2, 2, 2,          /* 1-3: Romans, Vikings, Mayas -> CStateCampaign3X3 */
+    1,                /* 4: Dark Tribe */
+    6, 8, 7, 9, 9,    /* 5-9: Mission CD */
+    0,                /* 10 */
+    11, 13, 12, 15, 14, /* 11-15: Add-On */
+    0,                /* 16 */
+    16, 16, 16, 16,   /* 17-20: Mission CD 2 ("New World") */
+    17, 17, 17, 17,   /* 21-24: Mission CD 3 */
+};
+
+void CStateGame::OnGameEnd()
+{
+    /* keep the statistics of this game */
+    g_statHistory->MarkGameEnd();
+    {
+        CStatistic copy;
+        copy.vtable = (const void *)0x005D7D1C;
+        memcpy(copy.data, g_statistic + 4, sizeof copy.data + sizeof copy.tail);
+        g_statHistory->Store(copy);
+    }
+    if (!((CGameType *)g_pGameType)->IsType4())
+        CGameStateHandler::PushState(*(int *)(g_pGameType + 0x50) == 3 ? STATE_ECO_STATISTIC : STATE_END_STATISTIC, 0);
+
+    CEvn_Logic ended(0);
+    CEvn_Logic::FromImport(&ended, CMD_GAME_ENDED, 0, (uint8_t)g_localPlayer);
+    FUN_0057c980_Session_Send(g_pNetGame, &ended);
+    EndRequested() = 0;
+    char *net = (char *)g_pNetGame;
+    FUN_00579de0(*(void **)(net + 8));
+    net[6] = 0;
+
+    bool won = ResultTeam() == g_playerTeam(g_localPlayer);
+    int  menu;
+    if (((CGameType *)Session20())->IsType4()) {
+        menu = 3;
+    } else if (GS_INT(0x290) != 3) { /* not a campaign game */
+        menu = 0;
+    } else {
+        int mission = GS_INT(0x2B8); /* 0-based */
+        if (won && S4R_GetCampaignProgress(GS_INT(0x2B4)) < mission + 1)
+            FUN_004e9640_SetCampaignProgress(GS_INT(0x2B4), mission + 1);
+
+        int campaign = GS_INT(0x2B4);
+        if (campaign == 4 && won && GS_INT(0x2B8) == 11) {
+            /* the Dark Tribe campaign won: closing video */
+            if (g_cfgPlayIntro == 1)
+                CGameStateHandler::PushState(STATE_VIDEO, 6);
+            menu = 0;
+        } else if (campaign == 15 && won) {
+            if (GS_INT(0x2B8) == 4 && g_cfgPlayIntro == 1)
+                CGameStateHandler::PushState(STATE_VIDEO, 9);
+            if (GS_INT(0x2B8) == 11 && g_cfgPlayIntro == 1)
+                CGameStateHandler::PushStateInlined(STATE_VIDEO, 10);
+            switch (GS_INT(0x2B8)) {
+            case 1: case 3: case 6: case 8: case 9:
+                CGameStateHandler::PushStateInlined(STATE_0x4C06A0, GS_INT(0x2B8));
+                break;
+            }
+            menu = 14;
+        } else if (campaign == 12 && won) {
+            if (GS_INT(0x2B8) == 1)
+                CGameStateHandler::PushStateInlined(STATE_0x4C06A0, -1);
+            menu = 13;
+        } else if (GS_INT(0x2B8) == 2 && won && (campaign == 1 || campaign == 2 || campaign == 3)) {
+            /* the last mission of a race won */
+            CGameStateHandler::PushStateInlined(STATE_0x4DD7F0, campaign);
+            menu = 0;
+        } else {
+            menu = (unsigned)(campaign - 1) < 24 ? kReturnMenu[campaign - 1] : 0;
+        }
+    }
+    S4R_Log("game ended (won %d), back to main menu %d", won, menu);
+    CGameStateHandler::PushStateInlined(STATE_MAIN_MENU, menu);
+    g_stateListChanged = 1;
+}
+
+/* ------------------------------------------------------------------------ */
+/* 0x4C54A0 - CStateGame::Run: one frame of the running game                 */
+/* ------------------------------------------------------------------------ */
+
+#define g_gameSpeed             GAME_VAR(int, 0x00652250)      /* 0 = not running, 1 normal, 2 faster, n: 71/(n-1) ms, 99 = redraw once */
+#define g_renderSkipLimit       GAME_VAR(unsigned, 0x007B65B0) /* render history below this: render although on time */
+#define g_pGameClock            GAME_VAR(char *, 0x00A32A04)   /* +0x20 current tick, +0x24 from 0x57A2E0 */
+#define g_currentTick           GAME_VAR(unsigned, 0x00A329FC)
+#define g_syncPlayerMask        GAME_VAR(unsigned, 0x0066480C) /* tested against the event engine's target handle */
+#define g_value_62C980          GAME_VAR(unsigned, 0x0062C980) /* sent with event 0xFA6 */
+
+#define FUN_0057cb40_Session_Poll    ((void (CC_THISCALL *)(void *))0x0057CB40)
+#define FUN_00579640_TickReady       ((uint8_t (CC_THISCALL *)(void *, int))0x00579640)
+#define FUN_0057a2d0_GetTick         ((unsigned (CC_THISCALL *)(void *))0x0057A2D0)
+#define FUN_0057b090                 ((void (CC_THISCALL *)(void *))0x0057B090)
+
+#define CMD_RANDOM_SEED 0xFA3
+#define CMD_SYNC_FA6    0xFA6
+#define CMD_FA8         0xFA8
+#define MAX_CATCH_UP    0x348 /* game ticks in one frame while catching up */
+
+/* the target handle of the event engine, as the inline CEvn_Event constructor reads it */
+static unsigned EventTarget()
+{
+    void **target = g_pEventEngine->CurrentHandle();
+    return target ? (unsigned)(uintptr_t)*target : 0;
+}
+
+bool CStateGame::Run()
+{
+    FrameDrawn()       = 0;
+    bool skippedFrame = false; /* on time: the frame of this tick was not rendered */
+    if (g_gameSpeed == 0)
+        return true;
+
+    DWORD step; /* ms per game tick */
+    if (g_gameSpeed == 99) {
+        step        = 0x47;
+        g_gameSpeed = 0;
+        DrawGame();
+        g_pGfxEngine->ShowFrame();
+    } else if (g_gameSpeed == 1) {
+        step = 0x47;
+    } else if (g_gameSpeed == 2) {
+        step = 0x2F;
+    } else {
+        step = 0x47u / (unsigned)(g_gameSpeed - 1);
+    }
+    if (g_cfgBorderScroll && g_cfgFullscreen)
+        BorderScroll();
+
+    if (!Started()) {
+        S4R_SendCommand(0x27);
+        S4R_SendCommand(0x26F, 7);
+        S4R_SendCommand(0x6A, 7);
+        CTextMsgHandler::Refresh(0, 1);
+        if (Field70() == 3) {
+            g_pGuiEngine->SelectControl(0, 0x263, true);
+            g_pGuiEngine->SelectControl(8, 0x3A1, true);
+        }
+    }
+    if (!g_pEventEngine->DispatchSystemMessages())
+        return false;
+    FUN_0057cb40_Session_Poll(g_pNetGame);
+
+    if (!Timed()) {
+        g_pGuiEngine->RenderGui();
+        DrawGame();
+        g_pGfxEngine->ShowFrame();
+    } else {
+        if (NextFrameTime() == 0)
+            NextFrameTime() = timeGetTime();
+        int late = (int)(timeGetTime() - NextFrameTime());
+        if (g_screenshotRequested) {
+            DrawGame();
+            g_pGfxEngine->ShowFrame();
+        }
+        g_pGuiEngine->RenderGui();
+        RenderHistory() >>= 1;
+        if (late < 0) {
+            /* ahead of time: draw, and keep drawing until the tick is due */
+            DrawGame();
+            RenderHistory() |= 0x80000000;
+            while (timeGetTime() + RenderTime() < NextFrameTime()) {
+                g_pGfxEngine->ShowFrame();
+                if (!g_pEventEngine->DispatchSystemMessages())
+                    return false;
+                g_pGuiEngine->RenderGui();
+                DrawGame();
+            }
+            int left = (int)(timeGetTime() - NextFrameTime());
+            if (left < 0)
+                Sleep((DWORD)-left);
+        } else if (RenderHistory() < g_renderSkipLimit) {
+            DrawGame();
+            RenderHistory() |= 0x80000000;
+        } else {
+            skippedFrame = true;
+        }
+
+        bool caughtUp = false;
+        if (!NoTicks()) {
+            /* the game ticks: one, or up to MAX_CATCH_UP while catching up */
+            int   ticks = 0;
+            char *net   = (char *)g_pNetGame;
+            *(unsigned *)(g_pGameClock + 0x24) = ((CGameHost *)*(void **)(net + 8))->Tick();
+            if (!g_pEventEngine->DispatchSystemMessages())
+                return false;
+            for (;;) {
+                FUN_0057cb40_Session_Poll(g_pNetGame);
+                net = (char *)g_pNetGame;
+                if (FUN_00579640_TickReady(*(void **)(net + 8), 0)) {
+                    net    = (char *)g_pNetGame;
+                    net[6] = FUN_00579640_TickReady(*(void **)(net + 8), 1);
+                    unsigned tick = FUN_0057a2d0_GetTick(*(void **)((char *)g_pNetGame + 8));
+                    *(unsigned *)(g_pGameClock + 0x20) = tick;
+                    g_currentTick = tick;
+                    if (EndRequested()) {
+                        OnGameEnd();
+                        return true;
+                    }
+                    if (SendFA8()) {
+                        CEvn_Logic ev(0);
+                        CEvn_Logic::FromImport(&ev, CMD_FA8, 1, (uint8_t)g_localPlayer);
+                        FUN_0057c980_Session_Send(g_pNetGame, &ev);
+                        Tick0xDC() = tick;
+                        SendFA8()  = 0;
+                    }
+                    if (SendSync()) {
+                        unsigned low = tick & 0xFF;
+                        if (low == 0x80) {
+                            /* every 256 ticks: advance the shared random seed and send it */
+                            unsigned *seed = (unsigned *)(g_pGameType + 0x2C);
+                            seed[1]++;
+                            seed[0] = seed[0] * 0x6C078965 + 1;
+                            if (!(g_syncPlayerMask & EventTarget())) {
+                                CEvn_Logic ev(CMD_RANDOM_SEED, seed[0] >> 16, (uint8_t)g_localPlayer);
+                                FUN_0057c980_Session_Send(g_pNetGame, &ev);
+                                SeedSyncTick() = *(unsigned *)(g_pGameClock + 0x20);
+                            }
+                        }
+                        if (low == 0 && !(g_syncPlayerMask & EventTarget())) {
+                            CEvn_Logic ev(CMD_SYNC_FA6, g_value_62C980, (uint8_t)g_localPlayer);
+                            FUN_0057c980_Session_Send(g_pNetGame, &ev);
+                        }
+                    }
+                    S4R_GameRun_Run();
+                    net = (char *)g_pNetGame;
+                    FUN_00579de0(*(void **)(net + 8));
+                    net[6] = 0;
+                    ticks++;
+                }
+                if (!CatchUp())
+                    break;
+                if (ticks >= MAX_CATCH_UP || SendSync()) {
+                    /* caught up: show the frame, and time the next tick from now */
+                    if (!skippedFrame)
+                        g_pGfxEngine->ShowFrame();
+                    g_pGfxEngine->RenderFrame(true, false);
+                    CatchUp()       = 0;
+                    NextFrameTime() = timeGetTime() + step;
+                    caughtUp        = true;
+                    break;
+                }
+                net = (char *)g_pNetGame;
+                *(unsigned *)(g_pGameClock + 0x24) = ((CGameHost *)*(void **)(net + 8))->Tick();
+                if (!g_pEventEngine->DispatchSystemMessages())
+                    return false;
+            }
+        }
+        /* quirk of the original kept: after catching up, the frame is shown a second time and
+           the next tick time, already set to now + step, gets another step added */
+        if (caughtUp || !skippedFrame)
+            g_pGfxEngine->ShowFrame();
+        NextFrameTime() += step;
+        Field18() = 0;
+        Field10() = 0;
+    }
+    if (!Started()) {
+        FUN_0057b090(*(void **)((char *)g_pNetGame + 8));
+        Started() = 1;
+    }
+    return true;
+}
+
+void CC_THISCALL S4R_CStateGame_OnGameEnd(CStateGame *self) { self->OnGameEnd(); }
+bool CC_THISCALL S4R_CStateGame_Run(CStateGame *self) { return self->CStateGame::Run(); }

@@ -5,7 +5,7 @@
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
 
-/* the list of the save games of one kind (dialog 6), loadgame.cpp; 0xC bytes, vtable 0x5D91A0 */
+/* the list of the save games of one kind (dialog 6), CStateLoadGame.cpp; 0xC bytes, vtable 0x5D91A0 */
 class CStateLoadGame : public CGameState {
 public:
     int saveType; /* +4: game kind (CGameSettings +0x290) the saves must have: 3 single player, 1 / 2 network */

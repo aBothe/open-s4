@@ -22,7 +22,7 @@ struct CFileEx {                /* CFileEx : CFile, virtual IFileEx, 0x54 bytes 
 #define VTBL_IFileEx        ((const void *)0x005C1CB4)
 #define VBTBL_CFileEx       ((const int *)0x005C1CDC)
 #define FILEEX_H            "..\\BaseLib\\Include\\FileEx.h"
-/* file.cpp: CFileEx (base = the IFileEx subobject at +0x50, as FileEx_Base gives it) */
+/* CFile.cpp: CFileEx (base = the IFileEx subobject at +0x50, as FileEx_Base gives it) */
 void     CC_THISCALL S4R_CFileEx_Open(void *base, const MsvcString *name, int mode, bool map, const char *file, int line);
 void     CC_THISCALL S4R_CFileEx_OpenC(void *base, const char *name, int mode, bool map, const char *file, int line);
 int      CC_THISCALL S4R_CFileEx_Read(void *base, void *buf, int size, int count, const char *file, int line);
@@ -34,7 +34,7 @@ bool     CC_THISCALL S4R_CFileEx_MapFile(void *base, const char *name, const cha
 uint8_t *CC_THISCALL S4R_CFileEx_GetData(void *base);
 void     CC_THISCALL S4R_CFileEx_Delete(void *base);
 void     CC_THISCALL S4R_CFileEx_dtor(CFileEx *f);
-/* the inlined constructor and destructor of CFileEx (menustate.cpp), and its virtual base IFileEx */
+/* the inlined constructor and destructor of CFileEx (CStateMainMenu.cpp), and its virtual base IFileEx */
 void  FileEx_Construct(CFileEx *f);
 void  FileEx_Destruct(CFileEx *f);
 void *FileEx_Base(CFileEx *f);

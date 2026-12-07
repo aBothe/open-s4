@@ -1,0 +1,149 @@
+/*
+ * CFile.cpp - BaseLib's file classes CFile and CFileEx (..\BaseLib\Include\File.h, FileEx.h)
+ *
+ * CFile (0x30 bytes) wraps a C stdio FILE*: open with a mode bit set, read, write, seek, tell, size and
+ * close (0x588EF0-0x589130). The FILE* comes from BaseLib's tracked fopen (0x59ED00) and is removed from
+ * that list again on close (0x59F210 / 0x59F0F0); those stay original.
+ *
+ * CFileEx (0x54 bytes) = CFile + virtual base IFileEx. Its members (0x589F50-0x58A6B0) take `this` as
+ * the IFileEx subobject at +0x50 and reach the CFile part at -0x50. A CFileEx reads a file from
+ * disk through CFile, or, when fopen fails, from the game's archive (the file system at 0xA32D10),
+ * and it can memory-map a file (MapFile) from disk or from the archive. The archive functions are
+ * original.
+ *
+ * Errors are thrown as CBBFileException (BB_Support.dll) with the game's own _CxxThrowException, so
+ * the original catch handlers see the same exceptions. The rebuilt frames have no C++ EH state: a
+ * temporary that the original would destroy while unwinding is freed before the throw instead.
+ */
+#include "s4.h"
+#include "io/FileCommon.hpp"
+
+/* ------------------------------------------------------------------------ */
+/* CFile                                                                     */
+/* ------------------------------------------------------------------------ */
+
+/* 0x588970: the fopen mode text of a set of mode bits; 't' / 'b' set the text flag (+0x14).
+ * The original appends to a std::string; the text is only passed on to fopen. */
+void ModeString(CFile *self, unsigned mode, char *out)
+{
+    out[0] = 0;
+    if (mode & 0x20)
+        strcat(out, "a");
+    if (mode & 0x04)
+        strcat(out, "r");
+    if (mode & 0x08)
+        strcat(out, "w");
+    if (mode & 0x10)
+        strcat(out, "+");
+    if (mode & 0x01) {
+        strcat(out, "t");
+        self->field14 = 1;
+    }
+    if (mode & 0x02) {
+        strcat(out, "b");
+        self->field14 = 0;
+    }
+}
+
+/* 0x588F20: CFile::Open(const char *name, int mode, const char *file, int line) */
+void CC_THISCALL S4R_CFile_OpenC(CFile *self, const char *name, int mode, const char *file, int line)
+{
+    char modeText[8];
+    ModeString(self, (unsigned)mode, modeText);
+    MsvcFile *fp       = FUN_0059ed00_TrackedFopen(name, modeText, file, line);
+    FileFp(self)   = fp;
+    if (!fp)
+        ThrowFileException(2, name);
+}
+
+/* 0x588EF0: CFile::Open(const std::string &name, int mode, const char *file, int line) */
+void CC_THISCALL S4R_CFile_Open(CFile *self, const MsvcString *name, int mode, const char *file, int line)
+{
+    S4R_CFile_OpenC(self, name->CStr(), mode, file, line);
+}
+
+/* 0x589000: fread(buf, size, count) */
+size_t CC_THISCALL S4R_CFile_Read(CFile *self, void *buf, size_t size, size_t count, const char *file, int line)
+{
+    return crt_fread(buf, size, count, FileFp(self));
+}
+
+/* 0x589020: fwrite(buf, size, count) */
+size_t CC_THISCALL S4R_CFile_Write(CFile *self, const void *buf, size_t size, size_t count, const char *file, int line)
+{
+    return crt_fwrite(buf, size, count, FileFp(self));
+}
+
+/* 0x589040: fseek; for SEEK_CUR also an ftell whose result is not used */
+int CC_THISCALL S4R_CFile_Seek(CFile *self, long offset, int origin, const char *file, int line)
+{
+    int r = crt_fseek(FileFp(self), offset, origin);
+    if (origin == SEEK_CUR)
+        crt_ftell(FileFp(self));
+    return r;
+}
+
+/* 0x589080: ftell */
+long CC_THISCALL S4R_CFile_Tell(CFile *self, const char *file, int line)
+{
+    return crt_ftell(FileFp(self));
+}
+
+/* 0x589090: the file size, by seeking to the end and back */
+long CC_THISCALL S4R_CFile_GetSize(CFile *self)
+{
+    long pos = crt_ftell(FileFp(self));
+    crt_fseek(FileFp(self), 0, SEEK_END);
+    long size = crt_ftell(FileFp(self));
+    crt_fseek(FileFp(self), pos, SEEK_SET);
+    return size;
+}
+
+/* 0x5890D0: end of file (_IOEOF) */
+int CC_THISCALL S4R_CFile_IsEof(CFile *self)
+{
+    return FileFp(self)->flag & 0x10;
+}
+
+/* 0x5890E0: close; removes the file from BaseLib's list of open files first */
+int CC_THISCALL S4R_CFile_Close(CFile *self, const char *file, int line)
+{
+    MsvcFile *fp = FileFp(self);
+    if (!fp)
+        return 0;
+    if (void *entry = FUN_0059f210_FindOpenFile(fp, "CFile::Close", file, line))
+        FUN_0059f0f0_RemoveOpenFile(entry);
+    int r        = crt_fclose(FileFp(self));
+    FileFp(self) = NULL;
+    return r;
+}
+
+/* 0x407280: the CFile constructor as used by CFileEx: name "test", delimiters " /\n\r\t" */
+CFile *CC_THISCALL S4R_CFile_ctor(CFile *self)
+{
+    self->vptr = VTBL_IFile_base;
+    self->name.InitEmpty();
+    self->name.Assign("test");
+    self->delimiters.InitEmpty();
+    self->field2c = 0;
+    self->vptr    = VTBL_CFile;
+    self->field14 = 1;
+    self->delimiters.Assign(" /\n\r\t");
+    return self;
+}
+
+/* the members of CFile's destructor after the vptr store (0x403B40, 0x4073F0) */
+void CFile_Destroy(CFile *self)
+{
+    self->vptr = VTBL_CFile;
+    S4R_CFile_Close(self, FILE_H, 0);
+    self->delimiters.Free();
+    self->name.Free();
+    self->vptr = VTBL_IFile_base;
+}
+
+/* 0x403B40: CFile destructor */
+void CC_THISCALL S4R_CFile_dtor(CFile *self)
+{
+    CFile_Destroy(self);
+}
