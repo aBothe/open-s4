@@ -1,30 +1,31 @@
 /*
- * Cipher.cpp - the keystream cipher of the game's map and script files (BaseLib)
+ * Cipher.cpp - the keystream cipher of the game's map and script files (BaseLib), and the decryptions that use it
  */
 #include "s4.h"
 #include "io/Cipher.hpp"
-#include "s4.h"
 
 namespace io {
 
+/* 0x589340: the key setup of the cipher from a string (kept original, see the README) */
+#define FUN_00589340_CipherSetKey ((void (CC_THISCALL *)(CBlockCipher *, const MsvcString *))0x00589340)
+
 /* 0x589290 */
-void CC_THISCALL S4R_CipherInit(CBlockCipher *c)
+CBlockCipher::CBlockCipher()
 {
-    c->flag = 0;
-    c->zero[0] = c->zero[1] = c->zero[2] = 0;
+    flag = 0;
+    zero[0] = zero[1] = zero[2] = 0;
     static const uint32_t init[12] = {
         0x13579BDF, 0x2468ACE0, 0xFDB97531, 0x80000062, 0x40000020, 0x10000002,
         0x7FFFFFFF, 0x3FFFFFFF, 0x0FFFFFFF, 0x80000000, 0xC0000000, 0xF0000000,
     };
     for (int i = 0; i < 12; i++)
-        c->w[i] = init[i];
+        w[i] = init[i];
 }
 
 /* 0x589600: eight bit steps; bit i of the keystream is dl ^ prevBit, the byte is xored into *p.
  * w[0], w[1], w[2] are the three registers; the taps are the other words. */
-void CC_THISCALL S4R_CipherByte(CBlockCipher *c, uint8_t *p)
+void CBlockCipher::Byte(uint8_t *p)
 {
-    uint32_t *w = c->w;
     uint32_t prevBit = w[1] & 1;
     uint32_t dl      = w[2] & 1;
     uint8_t  out     = 0;
@@ -55,21 +56,33 @@ void CC_THISCALL S4R_CipherByte(CBlockCipher *c, uint8_t *p)
     }
     *p ^= out;
 }
-/* the key setup of the cipher (0x589340, the key of a string): kept original, see the README */
-#define FUN_00589340_CipherSetKey ((void (CC_THISCALL *)(CBlockCipher *, const MsvcString *))0x00589340)
 
-/* 0x4e98c0 */
-void CC_CDECL S4R_MapDecrypt(void *data, int len)
+/* the data decrypted in place with a key string: the cipher is set up, keyed, and runs over every byte */
+void CBlockCipher::DecryptWithKey(const char *keyText, void *data, int len)
 {
-    static const char kMapKey[] = "19283746574839201324";
     CBlockCipher cipher;
-    S4R_CipherInit(&cipher);
     MsvcString key;
-    key.Init(kMapKey);
+    key.Init(keyText);
     FUN_00589340_CipherSetKey(&cipher, &key);
     for (int i = 0; i < len; i++)
-        S4R_CipherByte(&cipher, (uint8_t *)data + i);
+        cipher.Byte((uint8_t *)data + i);
     key.Free();
 }
 
+/* hook entry points: qualified calls with `this` in ECX (see CGameState.hpp) */
+CBlockCipher *CC_THISCALL S4R_CBlockCipher_ctor(CBlockCipher *self) { return new (self) CBlockCipher(); }
+void CC_THISCALL S4R_CBlockCipher_Byte(CBlockCipher *self, uint8_t *p) { self->Byte(p); }
+
+}
+
+/* 0x4e98c0: the map's key */
+void CC_CDECL S4R_MapDecrypt(void *data, int len)
+{
+    io::CBlockCipher::DecryptWithKey("19283746574839201324", data, len);
+}
+
+/* 0x59e930: the archive's key */
+void CC_CDECL S4R_ArchiveDecrypt(void *data, int len)
+{
+    io::CBlockCipher::DecryptWithKey("01234567890123456789", data, len);
 }
