@@ -19,6 +19,10 @@ static_assert(__builtin_offsetof(io::archive::CLibraryArchive, dirCount) == 0x20
 static_assert(__builtin_offsetof(io::archive::CLibraryArchive, libs) == 0x1BC, "archive layout");
 static_assert(__builtin_offsetof(io::archive::CLibraryArchive, dirs) == 0x1C0, "archive layout");
 static_assert(__builtin_offsetof(io::archive::CLibraryArchive, dirFlags) == 0x1C4, "archive layout");
+static_assert(__builtin_offsetof(io::archive::CLibraryArchive, nextKey) == 0x0C, "archive layout");
+static_assert(__builtin_offsetof(io::archive::CLibraryArchive, buckets) == 0x24, "archive layout");
+static_assert(__builtin_offsetof(io::archive::CLibraryArchive, lruHead) == 0x1B4, "archive layout");
+static_assert(sizeof(io::archive::SArchiveOpen) == 0x1C, "open node size");
 
 namespace io {
 namespace archive {
@@ -26,6 +30,7 @@ namespace archive {
 /* still original: find a directory (thiscall, ret 4) and a file (stdcall, ret 8: name, directory) */
 #define FUN_0059D780_ArchiveFindDir ((SArchiveDir *(CC_THISCALL *)(CLibraryArchive *, const char *))0x0059D780)
 #define FUN_0059DAE0_ArchiveFindFile ((SArchiveFile *(CC_STDCALL *)(const char *, SArchiveDir *))0x0059DAE0)
+#define FUN_0059DF30_ArchiveSplitName ((bool (CC_THISCALL *)(CLibraryArchive *, const char *, char *, char *))0x0059DF30) /* returns al */
 
 /* the game's import table entries the original calls (the same functions) */
 #define LIB_qsort       ((void (CC_CDECL *)(void *, size_t, size_t, int (CC_CDECL *)(const void *, const void *)))IAT_PTR(0x005C16B0))
@@ -275,14 +280,66 @@ void CLibraryArchive::Finish()
     }
 }
 
-/* hook entry points */
-int CC_THISCALL S4R_CLibraryArchive_Mount(CLibraryArchive *self, const char *name, uint32_t unused) { return self->Mount(name, unused); }
+/* 0x59e010: the file's entry is found by its directory and name; the key is the next one not used in its bucket */
+int CLibraryArchive::OpenFile(const char *name, uint32_t size)
+{
+    char dirName[0x100], fileName[0x100];
+    if (!FUN_0059DF30_ArchiveSplitName(this, name, dirName, fileName))
+        return -1;
+    SArchiveDir *dir = FUN_0059D780_ArchiveFindDir(this, dirName);
+    if (!dir)
+        return -1;
+    SArchiveFile *f = FUN_0059DAE0_ArchiveFindFile(fileName, dir);
+    if (!f || f->index == 0xFFFC)   /* 0xFFFC: the file is on disk (the game opens the disk copy) */
+        return -1;
+
+    uint32_t key;
+    for (;;) {
+        key = nextKey;
+        if (key == 0xFFFFFFFFu) {
+            key = 0;
+            nextKey = 1;
+        } else {
+            nextKey = key + 1;
+        }
+        bool used = false;
+        for (SArchiveOpen *n = buckets[key % 100]; n; n = n->next)
+            if (n->key == key) {
+                used = true;
+                break;
+            }
+        if (!used)
+            break;
+    }
+
+    SArchiveOpen *node = (SArchiveOpen *)AllocZeroed(sizeof(SArchiveOpen));
+    node->link = 0xFFFFFFFFu;
+    node->key = key;
+    node->entry = f;
+    if ((int32_t)size > 0) {
+        node->data = AllocZeroed(size);
+        node->flags = (uint16_t)size;
+    }
+    SArchiveOpen **head = &buckets[key % 100];
+    if (!*head) {
+        *head = node;
+    } else {
+        SArchiveOpen *last = *head;
+        while (last->next)
+            last = last->next;
+        last->next = node;
+    }
+    return (int)key;
+}
+
+/* hook entry points */int CC_THISCALL S4R_CLibraryArchive_Mount(CLibraryArchive *self, const char *name, uint32_t unused) { return self->Mount(name, unused); }
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_AddDir(CLibraryArchive *self, const char *name) { return self->AddDir(name); }
 void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags)
 {
     self->InsertFile(dir, name, rec, id, flags);
 }
 void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self) { self->Finish(); }
+int CC_THISCALL S4R_CLibraryArchive_OpenFile(CLibraryArchive *self, const char *name, uint32_t size) { return self->OpenFile(name, size); }
 
 }
 }

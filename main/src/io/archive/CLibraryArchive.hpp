@@ -47,6 +47,18 @@ struct SArchiveFile {
     uint32_t reserved;     /* +0x1C */
 };
 
+/* an open file: the key the game's file reads use (0x1C bytes) */
+struct SArchiveOpen {
+    void *buffer;          /* +0x00 */
+    uint16_t flags;        /* +0x04: the size of the buffer (the open's second argument) */
+    uint16_t pad;          /* +0x06 */
+    uint32_t link;         /* +0x08: -1 */
+    void *data;            /* +0x0C */
+    uint32_t key;          /* +0x10 */
+    SArchiveFile *entry;   /* +0x14 */
+    SArchiveOpen *next;    /* +0x18: the next node of the bucket */
+};
+
 /* one library (0x18 bytes) */
 struct SArchiveLib {
     char *name;            /* +0x00 */
@@ -67,13 +79,19 @@ public:
     void InsertFile(SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags);
     /* 0x59d470: shrinks the lists and sorts them (bit 0 of the flags) */
     void Finish();
+    /* 0x59e010: opens a file of the archive by its path; returns the key of the open file, or -1 */
+    int OpenFile(const char *name, uint32_t size);
 
-    uint8_t head[0x14];
+    uint8_t head[0x0C];
+    uint32_t nextKey;      /* +0x0C: the next key (-1: none yet) */
+    uint32_t openLimit;    /* +0x10 */
     uint32_t libCount;     /* +0x14 */
     uint32_t libCap;       /* +0x18 */
     uint32_t dirCap;       /* +0x1C */
     uint32_t dirCount;     /* +0x20 */
-    uint8_t middle[0x1BC - 0x24];
+    SArchiveOpen *buckets[100]; /* +0x24: the open files by key % 100 */
+    SArchiveOpen *lruHead; /* +0x1B4 */
+    SArchiveOpen *lruTail; /* +0x1B8 */
     SArchiveLib *libs;     /* +0x1BC */
     SArchiveDir *dirs;     /* +0x1C0 */
     uint32_t dirFlags;     /* +0x1C4: bit 0 = directories sorted */
@@ -84,6 +102,7 @@ int CC_THISCALL S4R_CLibraryArchive_Mount(CLibraryArchive *self, const char *nam
 SArchiveDir *CC_THISCALL S4R_CLibraryArchive_AddDir(CLibraryArchive *self, const char *name);
 void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags);
 void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self);
+int CC_THISCALL S4R_CLibraryArchive_OpenFile(CLibraryArchive *self, const char *name, uint32_t size);
 
 }
 }
