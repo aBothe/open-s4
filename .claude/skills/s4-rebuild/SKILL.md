@@ -7,7 +7,7 @@ description: Rebuild (decompile to C++) functions of S4_Main.exe (The Settlers I
 
 Project: this repository, `Exe\decomp\rebuild\` in the game folder (the game is two levels up: `..\..\S4_Main.exe`;
 paths below starting with `Exe\`, `Config\` or `Log\` are relative to the game folder, the others to the repository).
-Read `README.md` first: layout, use and the list of bugs found so far.
+Read `README.md` first: layout and use. The bugs found so far are in `BUGS.md`.
 
 ## Shell: always PowerShell for build and test
 - Run every build, test and tool command through the PowerShell tool, never Bash: `build.cmd`, `tools\test\*.ps1`,
@@ -168,7 +168,7 @@ Pitfalls of the test scripts:
 Whenever analysis shows a bug, quirk, dead code or misleading message in the original:
 1. Keep the original behaviour in the rebuild (unless the user asks for a fix) and mark it with a comment
    such as `/* bug of the original kept: ... */`.
-2. Add a row to "Bugs and quirks of the original" in `Exe\decomp\rebuild\README.md`
+2. Add a row to the table in `Exe\decomp\rebuild\BUGS.md`
    (number, function and address, finding, `kept` / `fixed` / `not rebuilt`). Verify claims against the
    binary (strings with `findstr.py`, references with `Xrefs.java`) before writing them down.
 3. Mention new findings in the reply to the user.
