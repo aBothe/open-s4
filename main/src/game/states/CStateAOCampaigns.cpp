@@ -1,0 +1,131 @@
+/*
+ * CStateAOCampaigns.cpp - CStateAOCampaigns, the add-on campaigns menu (dialog 0 of the add-on start screens)
+ */
+#include "s4.h"
+#include "game/states/MenuStateCommon.hpp"
+
+#define AOCampaignsDialogProc   ((GuiDialogProc)0x00530D60) /* original: the add-on's main screen */
+#define g_aoCampRenderInit      GAME_VAR(uint8_t, 0x007B439C) /* bit 0: the last render time is set */
+#define g_aoCampLastRender      GAME_VAR(DWORD, 0x007B43A0)
+#define AO_MAIN_SCREEN_PROC     ((GuiDialogProc)0x00540420) /* original: the main menu's screens (ShowMainScreen) */
+#define g_aiLevelSaved          GAME_VAR(int, 0x007B8DF8)   /* the AI level as last written to the config */
+#define CMD_AO_LEAVE            0x1F42
+#define CMD_AO_MAIN_MENU        0x1F37
+#define CMD_AO_STATE_38         0x1F38
+#define CMD_AO_STATE_44         0x1F44
+#define CMD_AO_STATE_45         0x1F45
+#define CMD_AO_STATE_46         0x1F46
+#define CMD_AO_STATE_51         0x1F51
+#define AO_FACTORY_4BF080       ((GameStateFactory)0x004BF080)
+#define AO_FACTORY_4BECB0       ((GameStateFactory)0x004BECB0)
+#define AO_FACTORY_4C02D0       ((GameStateFactory)0x004C02D0)
+#define AO_FACTORY_4BFE10       ((GameStateFactory)0x004BFE10)
+#define AO_FACTORY_4BFA40       ((GameStateFactory)0x004BFA40)
+
+/* 0x4BF450 */
+CGameState *CC_CDECL CStateAOCampaigns::Create(int unused) { return new CStateAOCampaigns(unused); }
+
+/* 0x4BF4B0: the add-on's start screen 0 is shown (through the add-on object), then its dialog is opened */
+CStateAOCampaigns::CStateAOCampaigns(int)
+{
+    SetGuiModeIfNeeded();
+    g_pAddOn->ShowStartScreen(0, (int)(uintptr_t)AOCampaignsDialogProc);
+    Open();
+}
+
+/* 0x4BF550 */
+CStateAOCampaigns::~CStateAOCampaigns() { g_pGuiEngine->CloseDialog(0); }
+
+/* 0x4BF940 */
+void CStateAOCampaigns::Open() { g_pGuiEngine->OpenDialog(0, AOCampaignsDialogProc); }
+
+/* 0x4BF8D0: a frame at most every 30 ms (the first call starts the clock) */
+bool CStateAOCampaigns::Run()
+{
+    if (!(g_aoCampRenderInit & 1)) {
+        g_aoCampRenderInit |= 1;
+        g_aoCampLastRender = timeGetTime();
+    }
+    DWORD now = timeGetTime();
+    if (g_aoCampLastRender + 30 < now) {
+        g_aoCampLastRender = timeGetTime();
+        g_pGuiEngine->RenderGui();
+        g_pGfxEngine->RenderFrame(false, false);
+        g_pGfxEngine->ShowFrame();
+    }
+    return true;
+}
+
+/* the AI level (dialog 7) is written to Config\GameSettings.cfg when it changed since the last save */
+static void SaveAILevelIfChanged()
+{
+    if (g_localAILevel != g_aiLevelSaved) {
+        g_aiLevelSaved = g_localAILevel;
+        S4R_SaveGameSettings();
+    }
+}
+
+/* the states are pushed at the end of the list (StateList_PushBack) or after the current one (PushState) */
+static void PushBackState(GameStateFactory factory, int param)
+{
+    GameState state = {factory, param};
+    FUN_004bf960_StateList_PushBack(g_stateList, &state);
+}
+
+/* 0x4BF5A0 */
+bool CStateAOCampaigns::HandleEvent(const CEvn_Event *ev)
+{
+    switch (ev->type) {
+    case EV_KEY_B: /* Esc: the add-on menu is left by command 0x1F42 */
+        if ((ev->wParam & 0xFFFF) != VK_ESC)
+            return false;
+        S4R_SendCommand(CMD_AO_LEAVE);
+        return true;
+    case CMD_AO_MAIN_MENU: /* 0x1F37: back to the main menu's screens */
+        SaveAILevelIfChanged();
+        g_pGuiEngine->CloseDialog(0);
+        g_pAddOn->ShowMainScreen(0, (int)(uintptr_t)AO_MAIN_SCREEN_PROC);
+        PushBackState(STATE_MAIN_MENU, 0);
+        break;
+    case CMD_AO_STATE_38: /* 0x1F38 */
+        SaveAILevelIfChanged();
+        PushBackState(AO_FACTORY_4BF080, 0);
+        break;
+    case CMD_AO_STATE_44: /* 0x1F44 */
+        SaveAILevelIfChanged();
+        CGameStateHandler::PushState(AO_FACTORY_4BECB0, 0);
+        break;
+    case CMD_AO_STATE_45: /* 0x1F45 */
+        SaveAILevelIfChanged();
+        PushBackState(AO_FACTORY_4C02D0, 0);
+        break;
+    case CMD_AO_STATE_46: /* 0x1F46 */
+        SaveAILevelIfChanged();
+        CGameStateHandler::PushState(AO_FACTORY_4BFE10, 0);
+        break;
+    case CMD_AO_STATE_51: /* 0x1F51 */
+        SaveAILevelIfChanged();
+        CGameStateHandler::PushStateInlined(AO_FACTORY_4BFA40, 0);
+        break;
+    default:
+        return false;
+    }
+    g_stateListChanged = 1;
+    return true;
+}
+
+/* hook entry point: qualified call with `this` in ECX, see CGameState.hpp */
+bool CC_THISCALL S4R_CStateAOCampaigns_HandleEvent(CStateAOCampaigns *self, const CEvn_Event *ev) { return self->CStateAOCampaigns::HandleEvent(ev); }
+
+/* hook entry points: qualified calls with `this` in ECX, see CGameState.hpp */
+CStateAOCampaigns *CC_THISCALL S4R_CStateAOCampaigns_ctor(CStateAOCampaigns *self, int unused) { return new (self) CStateAOCampaigns(unused); }
+void CC_THISCALL S4R_CStateAOCampaigns_dtor(CStateAOCampaigns *self) { self->CStateAOCampaigns::~CStateAOCampaigns(); }
+CStateAOCampaigns *CC_THISCALL S4R_CStateAOCampaigns_DeletingDtor(CStateAOCampaigns *self, int flags)
+{
+    self->CStateAOCampaigns::~CStateAOCampaigns();
+    if (flags & 1)
+        operator delete(self);
+    return self;
+}
+bool CC_THISCALL S4R_CStateAOCampaigns_Run(CStateAOCampaigns *self) { return self->CStateAOCampaigns::Run(); }
+void CC_THISCALL S4R_CStateAOCampaigns_Open(CStateAOCampaigns *self) { self->CStateAOCampaigns::Open(); }

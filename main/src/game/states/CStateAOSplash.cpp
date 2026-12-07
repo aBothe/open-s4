@@ -1,0 +1,104 @@
+/*
+ * CStateAOSplash.cpp - CStateAOSplash, the Add-On start screen shown before the add-on's menus (dialog 8)
+ */
+#include "s4.h"
+#include "game/states/MenuStateCommon.hpp"
+
+#define DLG_AO_SPLASH              8
+#define AOSplashDialogProc         ((GuiDialogProc)0x00532AD0) /* original */
+#define g_aoSplashParam            GAME_VAR(int, 0x007B43CC)
+#define g_aoSplashRenderInit       GAME_VAR(uint8_t, 0x007B43C4) /* bit 0: the last render time is set */
+#define g_aoSplashLastRender       GAME_VAR(DWORD, 0x007B43C8)
+#define g_aoSplashEscFlag          GAME_VAR(uint8_t, 0x00A0A530) /* cleared by Esc (its use is not known) */
+#define EV_AO_SPLASH_END           0x1F57  /* ends the splash without the music being stopped */
+
+/* 0x4C06A0 */
+CGameState *CC_CDECL CStateAOSplash::Create(int param) { return new CStateAOSplash(param); }
+
+/* 0x4C0700 */
+CStateAOSplash::CStateAOSplash(int param)
+{
+    SetGuiModeIfNeeded();
+    g_aoSplashParam = param;
+    Open();
+    g_pGfxEngine->SetCursorShape(true, 0);
+}
+
+/* 0x4C07A0 */
+CStateAOSplash::~CStateAOSplash()
+{
+    g_pGuiEngine->EnableEventInput(true);
+    g_pGuiEngine->CloseDialog(DLG_AO_SPLASH);
+}
+
+/* 0x4C08D0: the start screens' GUI set once; then the GUI engine is created, or the add-on shows its start screen
+ * and the dialog is opened on the running engine */
+void CStateAOSplash::Open()
+{
+    S4R_LoadStartScreensGuiSet();
+    if (!g_pGuiEngine) {
+        if (!CreateGui(g_pStartScreensGuiSet)) {
+            MessageBoxA(g_hMainWnd, "Error initializing User Interface!\nFehler beim Erstellen des User Interfaces!",
+                        "S4", MB_ICONWARNING);
+            crt_exit(0);
+        }
+    } else {
+        g_pAddOn->ShowStartScreen(DLG_AO_SPLASH, (int)(uintptr_t)AOSplashDialogProc);
+        g_pGuiEngine->OpenDialog(DLG_AO_SPLASH, AOSplashDialogProc);
+    }
+}
+
+/* 0x4C0B80, a copy of 0x4D6050 for dialog 8 */
+bool CStateAOSplash::CreateGui(void *guiSet) { return S4R_CreateGuiEngineWith(guiSet, DLG_AO_SPLASH, AOSplashDialogProc); }
+
+/* 0x4C0860: a frame at most every 30 ms (the first call starts the clock) */
+bool CStateAOSplash::Run()
+{
+    if (!(g_aoSplashRenderInit & 1)) {
+        g_aoSplashRenderInit |= 1;
+        g_aoSplashLastRender = timeGetTime();
+    }
+    DWORD now = timeGetTime();
+    if (g_aoSplashLastRender + 30 < now) {
+        g_aoSplashLastRender = timeGetTime();
+        g_pGuiEngine->RenderGui();
+        g_pGfxEngine->RenderFrame(false, false);
+        g_pGfxEngine->ShowFrame();
+    }
+    return true;
+}
+
+/* 0x4C0800: Esc (key 0xB) stops the music and the sounds and ends the splash; event 0x1F57 ends it */
+bool CStateAOSplash::HandleEvent(const CEvn_Event *ev)
+{
+    if (ev->type == EV_KEY_B) {
+        if ((ev->wParam & 0xFFFF) != VK_ESC)
+            return false;
+        g_aoSplashEscFlag = 0;
+        g_pMusic->StopMusic();
+        g_pMusic->StopSounds();
+        g_stateListChanged = 1;
+        return true;
+    }
+    if (ev->type == EV_AO_SPLASH_END) {
+        g_stateListChanged = 1;
+        return true;
+    }
+    return false;
+}
+
+/* hook entry points: qualified calls with `this` in ECX, see CGameState.hpp */
+CStateAOSplash *CC_THISCALL S4R_CStateAOSplash_ctor(CStateAOSplash *self, int param) { return new (self) CStateAOSplash(param); }
+void CC_THISCALL S4R_CStateAOSplash_dtor(CStateAOSplash *self) { self->CStateAOSplash::~CStateAOSplash(); }
+CStateAOSplash *CC_THISCALL S4R_CStateAOSplash_DeletingDtor(CStateAOSplash *self, int flags)
+{
+    self->CStateAOSplash::~CStateAOSplash();
+    if (flags & 1)
+        operator delete(self);
+    return self;
+}
+bool CC_THISCALL S4R_CStateAOSplash_Run(CStateAOSplash *self) { return self->CStateAOSplash::Run(); }
+bool CC_THISCALL S4R_CStateAOSplash_HandleEvent(CStateAOSplash *self, const CEvn_Event *ev) { return self->CStateAOSplash::HandleEvent(ev); }
+void CC_THISCALL S4R_CStateAOSplash_Open(CStateAOSplash *self) { self->CStateAOSplash::Open(); }
+bool CC_THISCALL S4R_CStateAOSplash_CreateGui(CStateAOSplash *self, void *guiSet) { return self->CreateGui(guiSet); }
+

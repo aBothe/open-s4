@@ -163,6 +163,8 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/states/CStateEcoStatistic.hpp"
 #include "game/states/CStateVideo.hpp"
 #include "game/states/CStateSlideshow.hpp"
+#include "game/states/CStateAOSplash.hpp"
+#include "game/states/CStateAOCampaigns.hpp"
 #include "game/states/CStateLoadType.hpp"
 #include "game/states/CStateLoadGame.hpp"
 
