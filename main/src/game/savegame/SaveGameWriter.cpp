@@ -10,6 +10,7 @@
 namespace game {
 namespace savegame {
 
+
 #define FUN_0055e400_SetProgress     ((void (CC_CDECL *)(int))0x0055E400)
 
 /* 0x4E5C50: a section of the save: the name is traced, the section header is written when there is a name
@@ -91,54 +92,133 @@ bool SaveGameWriter::SaveWorld()
     return true;
 }
 
+
+#define GAME_SETTINGS  GAME_VAR(char *, 0x007B65C0)     /* g_pGameSettingsObj (the settings object) */
+#define GF(T, off) (*(T *)(G + (off)))
+
+static void CopyNarrow(char *dst, unsigned cap, const char *src)
+{
+    if (!src)
+        src = "";
+    unsigned n = 0;
+    while (src[n] != 0)
+        n++;
+    if (n > cap)
+        n = cap;
+    for (unsigned i = 0; i < n; i++)
+        dst[i] = src[i];
+}
+
+static void CopyWide(wchar_t *dst, unsigned cap, const wchar_t *src)
+{
+    if (!src)
+        src = L"";
+    unsigned n = 0;
+    while (src[n] != 0)
+        n++;
+    if (n > cap - 1)
+        n = cap - 1;
+    for (unsigned i = 0; i < n; i++)
+        dst[i] = src[i];
+    dst[n] = 0;
+}
+
+/* 0x4E6E90: the GENERAL chunk: the object is filled from the settings and the globals, its checksum is computed, and the chunk 0x82 is written */
 void SaveGameWriter::SaveGeneral()
 {
-    S4R_SaveGeneral(file_);
-}
+    CGameChunkGeneral obj;
+    memset(&obj, 0, sizeof obj);
+    obj.vptr = (const void *)0x005D91B0;
+    char *G = GAME_SETTINGS;
+    const char *A = GAME_VAR(const char *, 0x00A326C0);
 
-void SaveGameWriter::SaveAnimals(void *manager)
-{
-    S4R_Animals_Save(manager, file_);
-}
+    /* the date, taken into the object's date field (26 bytes) */
+    MsvcString date;
+    S4R_DateString(&date, GAME_VAR(int32_t, 0x007B8D48) == 1);
+    CopyNarrow(obj.date, sizeof obj.date, date.CStr());
+    date.Free();
 
-void SaveGameWriter::SavePiles(void *manager)
-{
-    S4R_Piles_Save(manager, file_);
-}
+    /* the flags: the game kind, the players and the add-ons */
+    uint32_t flags = 8;
+    if (GF(uint8_t, 0x361)) {
+        int32_t v = GF(int32_t, 0x2B4);
+        if (v >= 5) {
+            if (v < 0x0B)
+                flags = 0x10008;
+            else if (v < 0x11)
+                flags = 0x20008;
+            else if (v < 0x15)
+                flags = 0x400008;
+            else if (v < 0x19)
+                flags = 0x800008;
+        }
+    }
+    int32_t n = GAME_VAR(int32_t, 0x007D207C);
+    if (1 < n) {
+        const char *p = (const char *)0x007D19E4; /* records of 0x30 bytes (add ecx, 0x30), the first dword a kind */
+        int i = 1;
+        do {
+            if (*(const uint32_t *)p == 4) {
+                flags |= 0x40000;
+                break;
+            }
+            i++;
+            p += 0x30;
+        } while (i < n);
+    }
+    if (GF(uint8_t, 0x4AF))
+        flags |= 0x80000;
+    if (GF(uint8_t, 0x4B0))
+        flags |= 0x100000;
+    if (GF(uint8_t, 0x4B1))
+        flags |= 0x200000;
+    obj.flags = flags;
 
-void SaveGameWriter::SaveVehicles(void *manager)
-{
-    S4R_Vehicles_Save(manager, file_);
-}
+    obj.f08 = GF(uint32_t, 0x2B4);
+    obj.f0c = GF(uint32_t, 0x2B8);
+    obj.f10 = GF(uint32_t, 0x290);
+    obj.f14 = GAME_VAR(uint32_t, 0x00A32694);
+    obj.f18 = GAME_VAR(uint32_t, 0x00A32698);
+    obj.f1c = GAME_VAR(uint32_t, 0x00A3269C);
+    obj.f20 = *(const uint32_t *)(A + 8);
 
-void SaveGameWriter::SaveDecoObjects(void *manager)
-{
-    S4R_DecoObjects_Save(manager, file_);
-}
+    CopyWide(obj.name, 32, GF(const wchar_t *, 0x04));
+    CopyNarrow(obj.text, sizeof obj.text, GF(const char *, 0x14));
+    obj.f180 = GF(uint32_t, 0x58);
+    obj.count = (uint32_t)n;
 
-void SaveGameWriter::SaveSettlers(void *manager)
-{
-    S4R_Settlers_Save(manager, file_);
-}
+    for (int k = 0; k < 8; k++) {
+        GeneralEntry *e = &obj.entries[k];
+        e->tag = *(const uint32_t *)(G + 0x5C + 4 * k);
+        CopyWide(e->text, 32, *(const wchar_t *const *)(G + 0x384 + 0x10 * k));
+        e->d44 = *(const uint32_t *)(G + 0x134 + 4 * k);
+        e->d48 = *(const uint32_t *)(G + 0xEC + 4 * k);
+        e->d4c = *(const uint32_t *)(G + 0x110 + 4 * k);
+        e->b50 = *(const uint8_t *)(G + 0x80 + 4 * k);
+    }
 
-void SaveGameWriter::SaveFlyingEntities(void *manager)
-{
-    S4R_FlyingEntities_Save(manager, file_);
-}
+    obj.f428 = GF(uint32_t, 0x4A0);
+    obj.f84c = GF(uint32_t, 0x27C);
+    /* 0x4E6FD8-0x4E6FF9: the getter 0x57A2E0 (mov eax,[ecx+0x14]; mov eax,[eax+0x654]) is called with ECX =
+     * [g_pNetGame+8] (the CGameHost), not with the game type object */
+    const char *netGame = GAME_VAR(const char *, 0x00A32A38);
+    const char *host = *(const char *const *)(netGame + 8);
+    obj.f848 = *(const uint32_t *)(*(const char *const *)(host + 0x14) + 0x654);
+    obj.f838 = A[0x34] == 0 ? 0xFFFFFFFFu : *(const uint32_t *)(A + 0x38);
+    obj.b83c = GF(uint8_t, 0x4A5);
+    obj.b83d = GF(uint8_t, 0x4A6);
+    obj.b844 = GF(uint8_t, 0x4AC);
+    *(uint32_t *)&obj.misc82d[0] = GF(uint32_t, 0x2D4);
+    *(uint16_t *)&obj.misc82d[4] = GF(uint16_t, 0x2D8);
+    obj.misc82d[6] = GF(uint8_t, 0x2DA);
+    obj.b834 = GF(uint8_t, 0x30C);
+    obj.b82c = 7;
+    obj.f850 = *(const uint32_t *)(A + 0x2C);
+    obj.f854 = *(const uint32_t *)(A + 0x30);
+    CopyNarrow(obj.dir, sizeof obj.dir, GAME_VAR(const char *, 0x007B4400));
 
-void SaveGameWriter::SaveBuildings(void *manager)
-{
-    S4R_Buildings_Save(manager, file_);
-}
-
-void SaveGameWriter::SaveMapObjects(void *manager)
-{
-    S4R_MapObjects_Save(manager, file_);
-}
-
-void SaveGameWriter::SaveEcoSectors(void *manager)
-{
-    S4R_EcoSectors_Save(manager, file_);
+    S4R_CGameChunkGeneral_Crc(&obj);
+    file_->WriteObjectChunk(0x82, 0, &obj, 0);
 }
 
 }
@@ -163,4 +243,9 @@ bool CC_CDECL S4R_SaveCurrent(io::CMapFile *f)
 bool CC_CDECL S4R_SaveWorld(io::CMapFile *f)
 {
     return game::savegame::SaveGameWriter(f).SaveWorld();
+}
+
+void CC_CDECL S4R_SaveGeneral(io::CMapFile *f)
+{
+    game::savegame::SaveGameWriter(f).SaveGeneral();
 }
