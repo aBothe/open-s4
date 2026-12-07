@@ -3,19 +3,20 @@
  * The helpers keep the original's behaviour, including the order of the allocations and the disk check.
  */
 #include "s4.h"
-#include "io/CLibraryArchive.hpp"
+#include "io/archive/CLibraryArchive.hpp"
 
-static_assert(sizeof(io::SArchiveRecord) == 0x18, "record size");
-static_assert(sizeof(io::SArchiveDir) == 0x10, "directory size");
-static_assert(sizeof(io::SArchiveFile) == 0x20, "file size");
-static_assert(__builtin_offsetof(io::SArchiveDir, files) == 0x0C, "directory layout");
-static_assert(__builtin_offsetof(io::SArchiveFile, index) == 0x14, "file layout");
-static_assert(__builtin_offsetof(io::CLibraryArchive, dirCap) == 0x1C, "archive layout");
-static_assert(__builtin_offsetof(io::CLibraryArchive, dirCount) == 0x20, "archive layout");
-static_assert(__builtin_offsetof(io::CLibraryArchive, dirs) == 0x1C0, "archive layout");
-static_assert(__builtin_offsetof(io::CLibraryArchive, dirFlags) == 0x1C4, "archive layout");
+static_assert(sizeof(io::archive::SArchiveRecord) == 0x18, "record size");
+static_assert(sizeof(io::archive::SArchiveDir) == 0x10, "directory size");
+static_assert(sizeof(io::archive::SArchiveFile) == 0x20, "file size");
+static_assert(__builtin_offsetof(io::archive::SArchiveDir, files) == 0x0C, "directory layout");
+static_assert(__builtin_offsetof(io::archive::SArchiveFile, index) == 0x14, "file layout");
+static_assert(__builtin_offsetof(io::archive::CLibraryArchive, dirCap) == 0x1C, "archive layout");
+static_assert(__builtin_offsetof(io::archive::CLibraryArchive, dirCount) == 0x20, "archive layout");
+static_assert(__builtin_offsetof(io::archive::CLibraryArchive, dirs) == 0x1C0, "archive layout");
+static_assert(__builtin_offsetof(io::archive::CLibraryArchive, dirFlags) == 0x1C4, "archive layout");
 
 namespace io {
+namespace archive {
 
 /* still original: find a directory (thiscall, ret 4) and a file (stdcall, ret 8: name, directory) */
 #define FUN_0059D780_ArchiveFindDir ((SArchiveDir *(CC_THISCALL *)(CLibraryArchive *, const char *))0x0059D780)
@@ -170,5 +171,7 @@ void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveD
     self->InsertFile(dir, name, rec, unused, index);
 }
 void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self) { self->Finish(); }
+
+}
 
 }

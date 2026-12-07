@@ -29,6 +29,7 @@
  * their classes without the prefix too. */
 namespace msvc6 {}              /* MSVC runtime and ABI mirrors (msvc6.h, MSVCRT structs) */
 namespace io {}
+namespace io::archive {}
 namespace engine {}
 namespace util {}
 namespace config {}
@@ -41,6 +42,7 @@ namespace game::script {}
 namespace game::states::campaigns {}
 using namespace msvc6;
 using namespace io;
+using namespace io::archive;
 using namespace engine;
 using namespace util;
 using namespace config;
@@ -146,7 +148,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/InstallationCheck.hpp"
 #include "game/script/ScriptLoader.hpp"
 #include "io/Cipher.hpp"
-#include "io/CLibraryArchive.hpp"
+#include "io/archive/CLibraryArchive.hpp"
 #include "game/CEcoSector.hpp"
 #include "game/CEcoSectorIterator.hpp"
 #include "game/CEcoSectorManager.hpp"

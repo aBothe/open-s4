@@ -8,6 +8,7 @@
 #include "msvc6.h"
 
 namespace io {
+namespace archive {
 
 /* one entry of a library's file table (the 0x18-byte record of the table at the end of the library) */
 struct SArchiveRecord {
@@ -69,6 +70,7 @@ SArchiveDir *CC_THISCALL S4R_CLibraryArchive_AddDir(CLibraryArchive *self, const
 void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t unused, uint16_t index);
 void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self);
 
+}
 }
 
 #endif
