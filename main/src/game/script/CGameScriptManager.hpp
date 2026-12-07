@@ -7,7 +7,7 @@
 /* CGameScriptManager.cpp */
 
 /* the Lua state the script manager works with (a pointer to a holder of the lua_State, as the original keeps it) */
-namespace game {
+namespace game::script {
 struct SLuaHolder {
     void *L;
 };
@@ -15,7 +15,7 @@ struct SLuaHolder {
 
 /* the references of the script's functions in the Lua registry (this + 0x10): the state and one reference per
    function the game's scripts defined */
-namespace game {
+namespace game::script {
 struct SScriptRefs {
     int         pad0;
     SLuaHolder *state; /* +0x04 */
@@ -25,7 +25,7 @@ struct SScriptRefs {
 }
 
 /* the functions of the script that handle one game event: up to 0x40 function ids (0xFF: unused) */
-namespace game {
+namespace game::script {
 struct SScriptHandlers {
     int     count;
     uint8_t ids[0x40];
@@ -36,7 +36,7 @@ struct SScriptHandlers {
    linked Lua (the functions at 0x5A3xxx-0x5A4xxx stay original). The game calls the scripts' event handlers
    through it. Handler lists by event: 1 start, 2 start (after the first tick), 3 every 8th tick after tick
    0x8C, 4 every tick, 5 every 5th tick. */
-namespace game {
+namespace game::script {
 class CGameScriptManager {
 public:
     void FireEvent(int ev);                                  /* 0x47ddf0 (ret 4): call every handler of the event */

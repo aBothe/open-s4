@@ -210,7 +210,16 @@ static const hooks::Hook kHooks[] = {
     {0x004DE180, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_CStateVideo_HandleEvent, "CStateVideo::HandleEvent"},
     {0x004DE1C0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateVideo_PlayVideo, "CStateVideo::PlayVideo"},
     {0x004DE2F0, {0x8A, 0x41, 0x08, 0x84, 0xC0}, (void *)S4R_CStateVideo_Stop, "CStateVideo::Stop"},
-    /* Dark Tribe campaign menu (CStateCampaignDark.cpp) */
+    /* script manager and script files (CScriptManager.cpp, CStdScriptFile.cpp) */
+    {0x00487C60, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CScriptManager_ctor, "CScriptManager ctor"},
+    {0x00487CB0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CScriptManager_DeletingDtor, "CScriptManager deleting dtor"},
+    {0x00487CD0, {0xC7, 0x01, 0x24, 0x67, 0x5D}, (void *)S4R_CScriptManager_dtor, "CScriptManager dtor"},
+    {0x00487CF0, {0x53, 0x55, 0x56, 0x8B, 0xF1}, (void *)S4R_CScriptManager_FindRef, "CScriptManager::FindRef"},
+    {0x00487D50, {0x56, 0x8B, 0xF1, 0x57, 0x6A}, (void *)S4R_CScriptManager_Register, "CScriptManager::Register"},
+    {0x00487B70, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStdScriptFile_DeletingDtor, "CStdScriptFile deleting dtor"},
+    {0x00487B90, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CStdScriptFile_dtor, "CStdScriptFile dtor"},
+    {0x00487BC0, {0x8B, 0x41, 0x04, 0xC3, 0x90}, (void *)S4R_CStdScriptFile_Data, "CStdScriptFile::Data"},
+    {0x00487BD0, {0x8B, 0x41, 0x08, 0xC3, 0x90}, (void *)S4R_CStdScriptFile_Size, "CStdScriptFile::Size"},    /* Dark Tribe campaign menu (CStateCampaignDark.cpp) */
     {0x004C2DF0, {0x6A, 0xFF, 0x68, 0x1B, 0x73}, (void *)CStateCampaignDark::Create, "CStateCampaignDark factory"},
     {0x004C2E50, {0x6A, 0xFF, 0x68, 0x38, 0x73}, (void *)S4R_CStateCampaignDark_ctor, "CStateCampaignDark ctor"},
     {0x004C2EB0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateCampaignDark_DeletingDtor, "CStateCampaignDark deleting dtor"},

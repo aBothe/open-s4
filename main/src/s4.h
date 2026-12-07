@@ -37,6 +37,7 @@ namespace resources {}
 namespace game {}
 namespace game::net {}
 namespace game::states {}
+namespace game::script {}
 namespace game::states::campaigns {}
 using namespace msvc6;
 using namespace io;
@@ -48,6 +49,7 @@ using namespace resources;
 using namespace game;
 using namespace game::net;
 using namespace game::states;
+using namespace game::script;
 using namespace game::states::campaigns;
 
 #include "msvc6.h"
@@ -134,7 +136,10 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 
 #include "game/CLogic.hpp"
 #include "game/CMapObject.hpp"
-#include "game/CGameScriptManager.hpp"
+#include "game/script/CGameScriptManager.hpp"
+#include "game/script/IScriptFile.hpp"
+#include "game/script/CStdScriptFile.hpp"
+#include "game/script/CScriptManager.hpp"
 #include "game/CEcoSector.hpp"
 #include "game/CEcoSectorIterator.hpp"
 #include "game/CEcoSectorManager.hpp"
