@@ -27,9 +27,7 @@ static_assert(sizeof(io::archive::SArchiveOpen) == 0x1C, "open node size");
 namespace io {
 namespace archive {
 
-/* still original: find a directory (thiscall, ret 4) and a file (stdcall, ret 8: name, directory) */
-#define FUN_0059D780_ArchiveFindDir ((SArchiveDir *(CC_THISCALL *)(CLibraryArchive *, const char *))0x0059D780)
-#define FUN_0059DAE0_ArchiveFindFile ((SArchiveFile *(CC_STDCALL *)(const char *, SArchiveDir *))0x0059DAE0)
+/* still original: the split of a path into directory and file name (thiscall, ret 0xc; returns al) */
 #define FUN_0059DF30_ArchiveSplitName ((bool (CC_THISCALL *)(CLibraryArchive *, const char *, char *, char *))0x0059DF30) /* returns al */
 
 /* the game's import table entries the original calls (the same functions) */
@@ -38,6 +36,7 @@ namespace archive {
 #define LIB_CreateFileA ((void *(CC_STDCALL *)(const char *, uint32_t, uint32_t, void *, uint32_t, uint32_t, void *))IAT_PTR(0x005C1314))
 #define LIB_CloseHandle ((int (CC_STDCALL *)(void *))IAT_PTR(0x005C1310))
 #define LIB_ReadFile    ((int (CC_STDCALL *)(void *, void *, uint32_t, uint32_t *, void *))IAT_PTR(0x005C12E8))
+#define LIB_bsearch    ((void *(CC_CDECL *)(const void *, const void *, size_t, size_t, int (CC_CDECL *)(const void *, const void *)))IAT_PTR(0x005C16AC))
 #define LIB_SetFilePtr  ((uint32_t (CC_STDCALL *)(void *, int32_t, int32_t *, uint32_t))IAT_PTR(0x005C12E4))
 
 static void *AllocZeroed(size_t n)
@@ -180,10 +179,63 @@ fail:
     return ret;
 }
 
-/* 0x59d820 */
-SArchiveDir *CLibraryArchive::AddDir(const char *name)
+static int CC_CDECL CompareDirKey(const void *key, const void *elem)
 {
-    if (SArchiveDir *found = FUN_0059D780_ArchiveFindDir(this, name))
+    return crt_stricmp((const char *)key, ((const SArchiveDir *)elem)->name);
+}
+
+static int CC_CDECL CompareFileKey(const void *key, const void *elem)
+{
+    return crt_stricmp((const char *)key, ((const SArchiveFile *)elem)->name);
+}
+
+/* 0x59d780: the directory of that name; NULL finds the root (the directory with an empty name) */
+SArchiveDir *CLibraryArchive::FindDir(const char *name)
+{
+    if (!dirs)
+        return 0;
+    uint32_t n = dirCount;
+    if (!name) {
+        for (uint32_t i = 0; i < n; i++)
+            if (dirs[i].name[0] == 0)
+                return &dirs[i];
+        return 0;
+    }
+    if (dirFlags & 1)
+        return (SArchiveDir *)LIB_bsearch(name, dirs, n, sizeof(SArchiveDir), CompareDirKey);
+    for (uint32_t i = 0; i < n; i++)
+        if (crt_stricmp(name, dirs[i].name) == 0)
+            return &dirs[i];
+    return 0;
+}
+
+/* 0x59dae0: the file of that name in the directory (sorted: bsearch; else a linear search) */
+SArchiveFile *CC_STDCALL S4R_ArchiveFindFile(const char *name, SArchiveDir *dir)
+{
+    SArchiveFile *files = dir->files;
+    if (!files)
+        return 0;
+    uint32_t n = (uint16_t)dir->count;
+    if (dir->flags & 1)
+        return (SArchiveFile *)LIB_bsearch(name, files, n, sizeof(SArchiveFile), CompareFileKey);
+    for (uint32_t i = 0; i < n; i++)
+        if (crt_stricmp(name, files[i].name) == 0)
+            return &files[i];
+    return 0;
+}
+
+/* 0x59dfe0: the bucket of key % 100 is searched */
+SArchiveOpen *CLibraryArchive::FindOpen(uint32_t key)
+{
+    for (SArchiveOpen *n = buckets[key % 100]; n; n = n->next)
+        if (n->key == key)
+            return n;
+    return 0;
+}
+
+/* 0x59d820 */SArchiveDir *CLibraryArchive::AddDir(const char *name)
+{
+    if (SArchiveDir *found = FindDir(name))
         return found;
     dirFlags &= ~1u;
     if (dirCount == dirCap) {
@@ -205,7 +257,7 @@ SArchiveDir *CLibraryArchive::AddDir(const char *name)
 /* 0x59d940: a found entry is overwritten unless `flags` has bit 0 set (then it is kept) */
 void CLibraryArchive::InsertFile(SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags)
 {
-    SArchiveFile *f = FUN_0059DAE0_ArchiveFindFile(name, dir);
+    SArchiveFile *f = S4R_ArchiveFindFile(name, dir);
     if (f) {
         if (flags & 1)
             return;
@@ -286,10 +338,10 @@ int CLibraryArchive::OpenFile(const char *name, uint32_t size)
     char dirName[0x100], fileName[0x100];
     if (!FUN_0059DF30_ArchiveSplitName(this, name, dirName, fileName))
         return -1;
-    SArchiveDir *dir = FUN_0059D780_ArchiveFindDir(this, dirName);
+    SArchiveDir *dir = FindDir(dirName);
     if (!dir)
         return -1;
-    SArchiveFile *f = FUN_0059DAE0_ArchiveFindFile(fileName, dir);
+    SArchiveFile *f = S4R_ArchiveFindFile(fileName, dir);
     if (!f || f->index == 0xFFFC)   /* 0xFFFC: the file is on disk (the game opens the disk copy) */
         return -1;
 
@@ -339,6 +391,8 @@ void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveD
     self->InsertFile(dir, name, rec, id, flags);
 }
 void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self) { self->Finish(); }
+SArchiveDir *CC_THISCALL S4R_CLibraryArchive_FindDir(CLibraryArchive *self, const char *name) { return self->FindDir(name); }
+SArchiveOpen *CC_THISCALL S4R_CLibraryArchive_FindOpen(CLibraryArchive *self, uint32_t key) { return self->FindOpen(key); }
 int CC_THISCALL S4R_CLibraryArchive_OpenFile(CLibraryArchive *self, const char *name, uint32_t size) { return self->OpenFile(name, size); }
 
 }

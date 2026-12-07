@@ -79,6 +79,10 @@ public:
     void InsertFile(SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags);
     /* 0x59d470: shrinks the lists and sorts them (bit 0 of the flags) */
     void Finish();
+    /* 0x59d780: the directory of that name (NULL: the root); the sorted directories are searched by bsearch */
+    SArchiveDir *FindDir(const char *name);
+    /* 0x59dfe0: the open file with that key (NULL when none) */
+    SArchiveOpen *FindOpen(uint32_t key);
     /* 0x59e010: opens a file of the archive by its path; returns the key of the open file, or -1 */
     int OpenFile(const char *name, uint32_t size);
 
@@ -103,6 +107,10 @@ SArchiveDir *CC_THISCALL S4R_CLibraryArchive_AddDir(CLibraryArchive *self, const
 void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags);
 void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self);
 int CC_THISCALL S4R_CLibraryArchive_OpenFile(CLibraryArchive *self, const char *name, uint32_t size);
+SArchiveDir *CC_THISCALL S4R_CLibraryArchive_FindDir(CLibraryArchive *self, const char *name);
+SArchiveOpen *CC_THISCALL S4R_CLibraryArchive_FindOpen(CLibraryArchive *self, uint32_t key);
+/* 0x59dae0: the file of that name in the directory (stdcall, the hook entry point too) */
+SArchiveFile *CC_STDCALL S4R_ArchiveFindFile(const char *name, SArchiveDir *dir);
 
 }
 }
