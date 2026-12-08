@@ -1,0 +1,38 @@
+/*
+ * MovingEntity.cpp - MovingEntity (MovingEntity.hpp): the constructor 0x479C50.
+ */
+#include "s4.h"
+#include "game/MovingEntity.hpp"
+
+namespace game {
+
+#define MOVING_ENTITY_VTBL ((void *)0x005CC494)
+
+/* 0x479C50 (thiscall, one argument): the base constructor first, then the fields of the moving entity */
+MovingEntity *MovingEntity::Construct(int id)
+{
+    ObjectBase::Construct(id);
+    byte24 = 0;
+    byte25 = 0;
+    word26 = 0;
+    word28 = 0;
+    word2A = 0;
+    dword2C = 0;
+    dword30 = -1;
+    byte34 = (uint8_t)id;
+    dword38 = 0;
+    dword3C = 0;
+    dword40 = 0;
+    byte50 = 0;
+    dword54 = 0;
+    byte44 = 0;
+    byte45 = 0;
+    byte46 = 0;
+    vtbl = MOVING_ENTITY_VTBL;
+    return this;
+}
+
+}
+
+/* the hook entry */
+game::MovingEntity *CC_THISCALL S4R_MovingEntity_Construct(game::MovingEntity *self, int id) { return self->Construct(id); }

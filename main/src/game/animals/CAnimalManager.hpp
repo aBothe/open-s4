@@ -1,0 +1,81 @@
+/* game/animals/CAnimalManager.hpp - the animal manager (global at 0x68CDB8; no RTTI: a guess from the code),
+   see s4.h. Only the members the rebuilt code uses are named; the rest of its fields are not rebuilt yet. */
+#ifndef S4R_CANIMALMANAGER_HPP
+#define S4R_CANIMALMANAGER_HPP
+
+#include "msvc6.h"
+#include "util/DwordVector.hpp"
+#include "game/animals/CAnimalQuotas.hpp"
+#include "game/animals/AnimalPool.hpp"
+
+namespace game {
+namespace animals {
+
+class CAnimalManager {
+public:
+    /* 0x4157E0 (fastcall): frees the quota object and the two lists (17 entries each, +0x60 and +0xA4) */
+    void Clear();
+    /* 0x416390 (fastcall): the animal settings of the config (the sections of the kinds and the effects), the
+       kind and effect tables, the lists by land type */
+    void LoadAnimalData();
+    /* 0x415340 (fastcall): the initialiser of the animals of a map (the settings, the cell lists, the quota object,
+       the counts); the cell tests are in CAnimalManager_Init.cpp */
+    void Initialise();
+    /* 0x4177F0 (thiscall, three arguments): the cell (x, y) or one of its six neighbours (the offsets at 0x5F7F68)
+       is of the kind test (MatchesCell). The bounds are checked against +0x11C for y and +0x120 for x (kept as in
+       the original: the two are the map's cell width and height, so they only match on square maps). */
+    bool HasNearCell(int test, int x, int y);
+
+    AnimalPool      pool;               /* +0x00: the block pool of the animal objects (AnimalPool.hpp) */
+    /* the lists of the kinds (+0x60) and of the effects (+0xA4) by land type; 17 entries each (vectors of dwords) */
+    util::DwordVector *tableA[17];      /* +0x60 */
+    util::DwordVector *tableB[17];      /* +0xA4 */
+    int             plainTrees;         /* +0xE8 */
+    int             lightTrees;         /* +0xEC */
+    int             deepTrees;          /* +0xF0 */
+    int             landPop;            /* +0xF4 */
+    int             animalCount;        /* +0xF8: the animal objects (counted by the initialiser) */
+    int             nonHuntCount;       /* +0xFC: the animals whose kind is not huntable */
+    int             maxAnimals;         /* +0x100 */
+    int             huntMax;            /* +0x104: the animals allowed when the hunt percent is taken off */
+    int             maxMystic;          /* +0x108 */
+    int             amountButterfly;    /* +0x10C (scaled by the map size) */
+    int             amountBirds;        /* +0x110 (scaled) */
+    int             amountSeagull;      /* +0x114 (scaled) */
+    int             amountDuck;         /* +0x118 */
+    int             cellsX;             /* +0x11C: the map width in 16x16 blocks (set by the initialiser) */
+    int             cellsY;             /* +0x120: the map height in blocks */
+    util::DwordVector cells124;         /* +0x124: packed cells (x, y) of the block cells with an animal object */
+    util::DwordVector cells134;         /* +0x134: packed blocks (x, y) with test 12 */
+    util::DwordVector cells144;         /* +0x144: packed cells with test 2 */
+    util::DwordVector cells154;         /* +0x154: packed cells with tests 7 (and 0xD) or 0xD */
+    util::DwordVector cells164;         /* +0x164: not filled by the initialiser */
+    int             counter174;         /* +0x174: the animal update's counter (set to 0 here) */
+    int             fishMin;            /* +0x178 */
+    uint8_t         pad_17C[0x184 - 0x17C];
+    CAnimalQuotas  *quotas;             /* +0x184 */
+};
+
+static_assert(offsetof(CAnimalManager, tableA) == 0x60, "tableA");
+static_assert(offsetof(CAnimalManager, tableB) == 0xA4, "tableB");
+static_assert(offsetof(CAnimalManager, plainTrees) == 0xE8, "plainTrees");
+static_assert(offsetof(CAnimalManager, maxAnimals) == 0x100, "maxAnimals");
+static_assert(offsetof(CAnimalManager, amountDuck) == 0x118, "amountDuck");
+static_assert(offsetof(CAnimalManager, fishMin) == 0x178, "fishMin");
+static_assert(offsetof(CAnimalManager, cellsX) == 0x11C, "cellsX");
+static_assert(offsetof(CAnimalManager, animalCount) == 0xF8, "animalCount");
+static_assert(offsetof(CAnimalManager, huntMax) == 0x104, "huntMax");
+static_assert(offsetof(CAnimalManager, cells124) == 0x124, "cells124");
+static_assert(offsetof(CAnimalManager, counter174) == 0x174, "counter174");
+static_assert(offsetof(CAnimalManager, quotas) == 0x184, "quotas");
+
+}
+}
+
+/* the hook entries (fastcall, the manager in ECX) */
+void CC_FASTCALL S4R_CAnimalManager_Clear(game::animals::CAnimalManager *self);
+void CC_FASTCALL S4R_CAnimalManager_LoadAnimalData(game::animals::CAnimalManager *self);
+void CC_FASTCALL S4R_CAnimalManager_Initialise(game::animals::CAnimalManager *self);
+bool CC_THISCALL S4R_CAnimalManager_HasNearCell(game::animals::CAnimalManager *self, int test, int x, int y);
+
+#endif

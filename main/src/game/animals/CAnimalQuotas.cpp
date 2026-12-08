@@ -1,0 +1,110 @@
+/*
+ * CAnimalQuotas.cpp - CAnimalQuotas (CAnimalQuotas.hpp): the constructor 0x413F40, the release of the random block
+ * 0x413F90 and the limits 0x4141E0, 0x414260, 0x4142C0.
+ */
+#include "s4.h"
+#include "game/animals/CAnimalQuotas.hpp"
+
+namespace game {
+namespace animals {
+
+/* 0x413F40 (fastcall): the random block gets the seed 0x12CC2A5 and the draw count 0; the dwords +4 .. +0x28 are
+   zeroed (the original does not touch +0x2C .. +0x37) */
+CAnimalQuotas *CAnimalQuotas::Construct()
+{
+    uint32_t *block = (uint32_t *)game_new(8);
+    if (block == 0) {
+        random = 0;
+    } else {
+        block[0] = 0x12CC2A5;
+        block[1] = 0;
+        random = block;
+    }
+    uint32_t *w = (uint32_t *)this;
+    for (int i = 1; i <= 10; i++)
+        w[i] = 0;
+    return this;
+}
+
+/* 0x413F90 (fastcall): if the random block is set, free it and clear the pointer */
+void CAnimalQuotas::ReleaseRandom()
+{
+    if (random != 0) {
+        game_delete(random);
+        random = 0;
+    }
+}
+
+/* 0x4141E0 (thiscall): the limit of the first triple; 0x414260 and 0x4142C0 take the second and third */
+void CAnimalQuotas::SetLimit(int slot, int value)
+{
+    switch (slot) {
+    case 1: limit1 = value; break;
+    case 2: limit2 = value; break;
+    case 3: limit3 = value; break;
+    }
+}
+
+}
+}
+
+/* the rule object of the animals (the object at 0xA32A28, its +0x24 member; no RTTI, a guess): vtable slot 0x28 is
+   the rule test (rule, x, y) */
+static bool AnimalRuleAllows(int rule, int x, int y)
+{
+    void *hub = *(void **)0x00A32A28;
+    void *rules = *(void **)((char *)hub + 0x24);
+    return ((int (CC_THISCALL *)(void *, int, int, int))VFUNC(rules, 10))(rules, rule, x, y) != 0;
+}
+
+/* a quota triple (limit, count, overflow): a counted position adds one to the count, and when the count reaches the
+   limit the overflow goes up */
+static void CountInTriple(int *triple, bool allowed)
+{
+    if (!allowed)
+        return;
+    int count = triple[1] + 1;
+    triple[1] = count;
+    if (triple[0] <= count)
+        triple[2]++;
+}
+
+/* 0x4141F0 (thiscall, two arguments): the draw of the random block (state, then count) picks the rule */
+void CAnimalQuotas::CountRandomKind(int x, int y)
+{
+    uint32_t *block = (uint32_t *)random;
+    uint32_t state = block[0] * 0x6C078965 + 1;
+    block[1]++;
+    block[0] = state;
+    int rule = (int)(((state >> 16) % 3) + 0xB);
+    CountInTriple(&limit1, AnimalRuleAllows(rule, x, y));
+}
+
+/* 0x414270 (thiscall, two arguments) */
+void CAnimalQuotas::CountKind14(int x, int y)
+{
+    CountInTriple(&limit2, AnimalRuleAllows(0xE, x, y));
+}
+
+/* 0x4142D0 (thiscall, two arguments) */
+void CAnimalQuotas::CountKind15(int x, int y)
+{
+    CountInTriple(&limit3, AnimalRuleAllows(0xF, x, y));
+}
+
+/* 0x414330 (thiscall, two arguments): the fourth quota (+0x2C .. +0x34), not set by the initialiser */
+void CAnimalQuotas::CountKind17(int x, int y)
+{
+    CountInTriple((int *)((char *)this + 0x2C), AnimalRuleAllows(0x11, x, y));
+}
+
+/* the hook entries */
+game::animals::CAnimalQuotas *CC_FASTCALL S4R_CAnimalQuotas_Construct(game::animals::CAnimalQuotas *self) { return self->Construct(); }
+void CC_FASTCALL S4R_CAnimalQuotas_ReleaseRandom(game::animals::CAnimalQuotas *self) { self->ReleaseRandom(); }
+void CC_THISCALL S4R_CAnimalQuotas_SetLimit1(game::animals::CAnimalQuotas *self, int value) { self->SetLimit(1, value); }
+void CC_THISCALL S4R_CAnimalQuotas_SetLimit2(game::animals::CAnimalQuotas *self, int value) { self->SetLimit(2, value); }
+void CC_THISCALL S4R_CAnimalQuotas_SetLimit3(game::animals::CAnimalQuotas *self, int value) { self->SetLimit(3, value); }
+void CC_THISCALL S4R_CAnimalQuotas_CountRandomKind(game::animals::CAnimalQuotas *self, int x, int y) { self->CountRandomKind(x, y); }
+void CC_THISCALL S4R_CAnimalQuotas_CountKind14(game::animals::CAnimalQuotas *self, int x, int y) { self->CountKind14(x, y); }
+void CC_THISCALL S4R_CAnimalQuotas_CountKind15(game::animals::CAnimalQuotas *self, int x, int y) { self->CountKind15(x, y); }
+void CC_THISCALL S4R_CAnimalQuotas_CountKind17(game::animals::CAnimalQuotas *self, int x, int y) { self->CountKind17(x, y); }

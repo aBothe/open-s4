@@ -1,0 +1,153 @@
+/*
+ * AnimalSpots.cpp - the map tests of the animal manager (AnimalSpots.hpp): 0x416110, 0x4160A0 and 0x40EA80.
+ * The map: the cells at 0x6829A0 (a pointer, four bytes per cell; the flag byte at +1), the width at 0x6829A8.
+ */
+#include "s4.h"
+#include "game/animals/AnimalSpots.hpp"
+
+namespace game {
+namespace animals {
+
+#define MAP_CELLS  GAME_VAR(uint8_t *, 0x006829A0)
+#define MAP_WIDTH  GAME_VAR(int, 0x006829A8)
+#define NEIGHBOUR_OFFSETS ((const int8_t *)0x0066E708) /* twelve (dx, dy) pairs, four bytes each */
+
+/* the flag byte of a cell (+1 of its four bytes) */
+static uint8_t CellFlags(int x, int y)
+{
+    return MAP_CELLS[(MAP_WIDTH * y + x) * 4 + 1];
+}
+
+/* 0x416110 (stdcall, two arguments) */
+bool IsCell10(int x, int y)
+{
+    return (CellFlags(x, y) & 0xF0) == 0x10;
+}
+
+/* 0x4160A0 (stdcall, two arguments) */
+bool HasNeighbourCell10(int x, int y)
+{
+    if (!IsCell10(x, y))
+        return false;
+    for (const int8_t *p = NEIGHBOUR_OFFSETS; p < NEIGHBOUR_OFFSETS + 12 * 4; p += 4) {
+        int idx = (int)p[0] + x + ((int)p[1] + y) * MAP_WIDTH;
+        if ((MAP_CELLS[idx * 4 + 1] & 0xF0) == 0x10)
+            return true;
+    }
+    return false;
+}
+
+/* 0x40EA80 (stdcall, one argument) */
+bool IsAnimalTypeId(int id)
+{
+    return id == 0xB8 || id == 0xB9 || id == 0xBA || id == 0xBB || id == 0xBC;
+}
+
+
+/* 0x50E010 (cdecl, three arguments): the cell (x, y) is of the kind test (1..16; 0 and the others are false).
+   The cell records are 0x2A bytes each at 0x7DB3A8 (the value at +0x0E, the flags at +0x27, bytes at +0x20 and +0x21);
+   tests 1..4 compare the value with three thresholds (0x805E38, 0x805E48, 0x805E70), 9 is a map object at 0x9A4698,
+   12 looks at the 16x16 block of the cell for an animal object (type 0xB8..0xBC). Cells outside 0..63 are false. */
+#define CELL_RECORDS   ((uint8_t *)0x007DB3A8)
+#define CELL_FLAG_BYTES ((uint8_t *)0x00681CF0)
+#define CELL_SHORT_681E08 ((int16_t *)0x00681E08)
+#define CELL_OBJECTS   (*(uint16_t **)0x006829A4) /* the object id of a map cell (a pointer variable) */
+#define OBJECT_TABLE   ((uint8_t **)0x00738A4C)  /* object pointers by id */
+#define THRESH_A       (*(int *)0x00805E38)
+#define THRESH_B       (*(int *)0x00805E48)
+#define THRESH_C       (*(int *)0x00805E70)
+#define MAP_WIDTH_CELLS (*(int *)0x006829A8)
+
+static uint16_t CellValue(int idx) { return *(uint16_t *)(CELL_RECORDS + idx * 0x2A + 0x0E); }
+static uint8_t CellFlags(int idx)  { return CELL_RECORDS[idx * 0x2A + 0x27]; }
+
+bool MatchesCell(int test, int x, int y)
+{
+    if ((unsigned)x > 0x3F || (unsigned)y > 0x3F)
+        return false;
+    int idx = y * 0x40 + x;
+    switch (test) {
+    case 1:
+        return CellValue(idx) < THRESH_B;
+    case 2:
+        return CellValue(idx) < THRESH_C && THRESH_B <= (int)CellValue(idx);
+    case 3:
+        return CellValue(idx) < THRESH_A && THRESH_C <= (int)CellValue(idx);
+    case 4:
+        return THRESH_A <= (int)CellValue(idx);
+    case 5:
+        return (CellFlags(idx) & 0x40) != 0;
+    case 6:
+        return (CellFlags(idx) & 0x20) != 0;
+    case 7:
+        return (CellFlags(idx) & 0x02) != 0;
+    case 8:
+        return CELL_RECORDS[idx * 0x2A + 0x20] > 100;
+    case 9:
+        return *(int16_t *)(0x009A4698 + idx * 0x14) != 0;
+    case 0xC: {
+        /* any cell of the 16x16 block of (x, y) with an animal object on it */
+        for (int col = 0; col < 0x10; col++) {
+            for (int row = 0; row < 0x10; row++) {
+                int mapIdx = (row + y * 0x10) * MAP_WIDTH_CELLS + col + x * 0x10;
+                unsigned id = CELL_OBJECTS[mapIdx];
+                if (id != 0 && OBJECT_TABLE[id] != 0) {
+                    uint16_t type = *(uint16_t *)(OBJECT_TABLE[id] + 0x0C);
+                    if (IsAnimalTypeId(type))
+                        return true;
+                }
+            }
+        }
+        return false;
+    }
+    case 0xD:
+        return (CellFlags(idx) & 0x02) != 0 && CELL_RECORDS[idx * 0x2A + 0x21] != 0;
+    case 0xE:
+        return (CellFlags(idx) & 0x04) != 0;
+    case 0xF:
+        return (CellFlags(idx) & 0x08) != 0;
+    case 0x10:
+        return (CellFlags(idx) & 0x10) != 0;
+    default:
+        return false;
+    }
+}
+
+
+
+/* 0x4177B0 (stdcall, one argument: the cell index): the cell is free for an animal: flag bit 0 clear, no object
+   on it (the id table at 0x6829A4) and the short at 0x681E08 is zero */
+bool CellIsFree(int idx)
+{
+    return (CELL_FLAG_BYTES[idx] & 1) == 0 && CELL_OBJECTS[idx] == 0 && CELL_SHORT_681E08[idx] == 0;
+}
+
+/* 0x417760 (stdcall, two arguments): the cell (x, y) and the two cells after it (the records of 0x14 bytes at
+   0x9A4684) count the non-zero shorts of their three entries: the entry one row up (-0x280 shorts), the cell
+   itself and the entry one row down (+0x280 shorts). Their meaning is not known. */
+int CountCellGroups(int x, int y)
+{
+    int count = 0;
+    const int16_t *rec = (const int16_t *)(0x009A4684 + (y * 0x40 + x) * 0x14);
+    for (int k = 0; k < 3; k++) {
+        if (rec[-0x280] != 0)
+            count++;
+        if (rec[0] != 0)
+            count++;
+        if (rec[0x280] != 0)
+            count++;
+        rec += 10;
+    }
+    return count;
+}
+
+}
+}
+
+/* the hook entries */
+bool CC_STDCALL S4R_IsCell10(int x, int y) { return game::animals::IsCell10(x, y); }
+bool CC_STDCALL S4R_HasNeighbourCell10(int x, int y) { return game::animals::HasNeighbourCell10(x, y); }
+bool CC_STDCALL S4R_IsAnimalTypeId(int id) { return game::animals::IsAnimalTypeId(id); }
+uint8_t CC_CDECL S4R_MatchesCell(int test, int x, int y) { return game::animals::MatchesCell(test, x, y) ? 1 : 0; }
+bool CC_STDCALL S4R_CellIsFree(int idx) { return game::animals::CellIsFree(idx); }
+int CC_STDCALL S4R_CountCellGroups(int x, int y) { return game::animals::CountCellGroups(x, y); }

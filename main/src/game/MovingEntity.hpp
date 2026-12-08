@@ -1,0 +1,48 @@
+/* game/MovingEntity.hpp - the moving-entity base of the animals (vtable 0x5CC494, the interface IMovingEntity in
+   the RTTI); the constructor 0x479C50 (thiscall, one argument: the id). See s4.h. */
+#ifndef S4R_MOVINGENTITY_HPP
+#define S4R_MOVINGENTITY_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+
+namespace game {
+
+class MovingEntity : public ObjectBase {
+public:
+    /* 0x479C50 (thiscall, one argument: the id; the low byte goes to +0x34) */
+    MovingEntity *Construct(int id);
+
+    uint8_t   byte24;     /* +0x24 */
+    uint8_t   byte25;     /* +0x25 */
+    uint16_t  word26;     /* +0x26 (the kind's count, set by the animal constructor) */
+    uint16_t  word28;     /* +0x28 */
+    uint16_t  word2A;     /* +0x2A */
+    uint32_t  dword2C;    /* +0x2C */
+    int       dword30;    /* +0x30: -1 */
+    uint8_t   byte34;     /* +0x34: the id's low byte */
+    uint8_t   pad35[0x38 - 0x35];
+    uint32_t  dword38;    /* +0x38 */
+    uint32_t  dword3C;    /* +0x3C */
+    uint32_t  dword40;    /* +0x40 */
+    uint8_t   byte44;     /* +0x44 */
+    uint8_t   byte45;     /* +0x45 */
+    uint8_t   byte46;     /* +0x46 */
+    uint8_t   pad47[0x50 - 0x47];
+    uint8_t   byte50;     /* +0x50 */
+    uint8_t   pad51[0x54 - 0x51];
+    uint32_t  dword54;    /* +0x54: the walker of the entity (CWalking*) */
+};
+
+static_assert(offsetof(MovingEntity, byte24) == 0x24, "byte24");
+static_assert(offsetof(MovingEntity, byte34) == 0x34, "byte34");
+static_assert(offsetof(MovingEntity, byte44) == 0x44, "byte44");
+static_assert(offsetof(MovingEntity, byte50) == 0x50, "byte50");
+static_assert(offsetof(MovingEntity, dword54) == 0x54, "dword54");
+
+}
+
+/* the hook entry (thiscall, one argument) */
+game::MovingEntity *CC_THISCALL S4R_MovingEntity_Construct(game::MovingEntity *self, int id);
+
+#endif

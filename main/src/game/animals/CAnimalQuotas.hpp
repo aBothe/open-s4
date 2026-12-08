@@ -1,0 +1,66 @@
+/* game/animals/CAnimalQuotas.hpp - the spawn quota object of the animal manager (no RTTI: a guess from the code),
+   see s4.h. It lives at CAnimalManager+0x184 and is 0x38 bytes. +0x00 is the pointer to the random block (8 bytes:
+   a seed, 0x12CC2A5 at creation, and the draw count). Four quota triples follow, each (limit, count, overflow):
+   +0x08/+0x0C/+0x10, +0x14/+0x18/+0x1C, +0x20/+0x24/+0x28, +0x2C/+0x30/+0x34. The constructor (0x413F40) does not
+   set the last four bytes of the object. */
+#ifndef S4R_CANIMALQUOTAS_HPP
+#define S4R_CANIMALQUOTAS_HPP
+
+#include "msvc6.h"
+
+namespace game {
+namespace animals {
+
+class CAnimalQuotas {
+public:
+    /* 0x413F40 (fastcall): the constructor; a new random block, the first 0x28 bytes after it zeroed */
+    CAnimalQuotas *Construct();
+    /* 0x413F90 (fastcall): frees the random block and clears the pointer */
+    void ReleaseRandom();
+    /* 0x4141E0 / 0x414260 / 0x4142C0 (thiscall): the limit of quota slot 1, 2 or 3 (the first triple, the second
+       at +0x14, the third at +0x20). The fourth one (+0x2C) is set by 0x414330, not rebuilt yet. */
+    void SetLimit(int slot, int value);
+    /* 0x4141F0 (thiscall, two arguments): the random block draws the rule 0xB + (draw % 3); when the rule allows
+       the position (x, y), quota 1 counts it */
+    void CountRandomKind(int x, int y);
+    /* 0x414270 / 0x4142D0 / 0x414330 (thiscall, two arguments): the rule 0xE / 0xF / 0x11 for (x, y) counts in
+       quota 2 / 3 / 4 */
+    void CountKind14(int x, int y);
+    void CountKind15(int x, int y);
+    void CountKind17(int x, int y);
+
+    void    *random;         /* +0x00 */
+    int      pad04;          /* +0x04: not used */
+    int      limit1;         /* +0x08 */
+    int      count1;         /* +0x0C */
+    int      overflow1;      /* +0x10 */
+    int      limit2;         /* +0x14 */
+    int      count2;         /* +0x18 */
+    int      overflow2;      /* +0x1C */
+    int      limit3;         /* +0x20 */
+    int      count3;         /* +0x24 */
+    int      overflow3;      /* +0x28 */
+    uint8_t  rest2C[0x38 - 0x2C]; /* +0x2C: not rebuilt yet */
+};
+
+static_assert(sizeof(CAnimalQuotas) == 0x38, "quota object size");
+static_assert(offsetof(CAnimalQuotas, random) == 0x00, "random");
+static_assert(offsetof(CAnimalQuotas, limit1) == 0x08, "limit1");
+static_assert(offsetof(CAnimalQuotas, limit2) == 0x14, "limit2");
+static_assert(offsetof(CAnimalQuotas, limit3) == 0x20, "limit3");
+
+}
+}
+
+/* the hook entries (thiscall with one argument, fastcall without) */
+game::animals::CAnimalQuotas *CC_FASTCALL S4R_CAnimalQuotas_Construct(game::animals::CAnimalQuotas *self);
+void CC_FASTCALL S4R_CAnimalQuotas_ReleaseRandom(game::animals::CAnimalQuotas *self);
+void CC_THISCALL S4R_CAnimalQuotas_SetLimit1(game::animals::CAnimalQuotas *self, int value);
+void CC_THISCALL S4R_CAnimalQuotas_SetLimit2(game::animals::CAnimalQuotas *self, int value);
+void CC_THISCALL S4R_CAnimalQuotas_SetLimit3(game::animals::CAnimalQuotas *self, int value);
+void CC_THISCALL S4R_CAnimalQuotas_CountRandomKind(game::animals::CAnimalQuotas *self, int x, int y);
+void CC_THISCALL S4R_CAnimalQuotas_CountKind14(game::animals::CAnimalQuotas *self, int x, int y);
+void CC_THISCALL S4R_CAnimalQuotas_CountKind15(game::animals::CAnimalQuotas *self, int x, int y);
+void CC_THISCALL S4R_CAnimalQuotas_CountKind17(game::animals::CAnimalQuotas *self, int x, int y);
+
+#endif

@@ -1,0 +1,71 @@
+/*
+ * ObjectIds.cpp - the shared object table (ObjectIds.hpp): the registration 0x475FE0 and the id allocator 0x475F50.
+ */
+#include "s4.h"
+#include "game/ObjectIds.hpp"
+#include "util/CTraceRing.hpp"
+
+namespace game {
+
+#define OBJ_SERIAL      (*(int *)0x0062C97C)
+#define OBJ_SEARCH      (*(int *)0x0062C978)
+#define OBJ_MAX_ID      (*(int *)0x00778A50)
+#define OBJ_MAX_ID2     (*(int *)0x00778A54)
+#define OBJ_TABLE       ((void **)0x00738A4C)
+#define TRACE_RING_PTR  (*(util::CTraceRing **)0x0065D588)
+
+/* the next trace entry, NULL when tracing is off (the same as CGameRun's helper) */
+static util::STraceEntry *TraceNextEntry()
+{
+    util::CTraceRing *ring = TRACE_RING_PTR;
+    int i = ring->next;
+    if (i < 0)
+        return 0;
+    ring->next = (i + 1) & 0x7FF;
+    return &ring->entries[i];
+}
+
+/* 0x475FE0 (cdecl, three arguments) */
+void RegisterObject(int id, void *obj, bool serial)
+{
+    if (serial) {
+        ((int *)obj)[1] = OBJ_SERIAL; /* +4 */
+        OBJ_SERIAL = OBJ_SERIAL + 1;
+    }
+    if (OBJ_MAX_ID < id) {
+        OBJ_MAX_ID = id;
+        if (OBJ_MAX_ID2 < id)
+            OBJ_MAX_ID2 = id;
+    }
+    OBJ_TABLE[id] = obj;
+}
+
+/* 0x475F50 (cdecl, no arguments) */
+int AllocObjectId()
+{
+    if (OBJ_SEARCH < 0xFFFF) {
+        int i = OBJ_SEARCH;
+        for (void **slot = &OBJ_TABLE[OBJ_SEARCH]; (int)slot < 0x00778A48; slot++, i++) {
+            if (*slot == 0) {
+                OBJ_SEARCH = i;
+                util::STraceEntry *e = TraceNextEntry();
+                if (e != 0) {
+                    e->format = (const char *)0x0062C998; /* "CMapObjectMgr::GetFreeSlot() : Next free slot %d" */
+                    e->a = (unsigned)i;
+                }
+                return i;
+            }
+        }
+    }
+    OBJ_SEARCH = 0xFFFF;
+    util::STraceEntry *e = TraceNextEntry();
+    if (e != 0)
+        e->format = (const char *)0x0062C9C8; /* "CMapObjectMgr::GetFreeSlot() : No free slot" */
+    return -1;
+}
+
+}
+
+/* the hook entries */
+void CC_CDECL S4R_RegisterObject(int id, void *obj, int serial) { game::RegisterObject(id, obj, serial != 0); }
+int CC_CDECL S4R_AllocObjectId() { return game::AllocObjectId(); }
