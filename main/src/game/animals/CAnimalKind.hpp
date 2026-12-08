@@ -18,7 +18,7 @@ struct AnimalKind {
     int      speedDivider;   /* +0x10 SPEED_DIVIDER */
     int      race;           /* +0x14 RACE (-1 when not set) */
     int      searchRad;      /* +0x18 SEARCH_RAD (the same for all) */
-    int      pad1C;
+    int      placed;         /* +0x1C: the animals placed of the kind with a race (0x415890) */
     int      sound;          /* +0x20 SOUND (-1 becomes 0) */
     uint8_t  soundInterval;  /* +0x24 SOUND_INTERVAL (a byte) */
     uint8_t  pad25[3];

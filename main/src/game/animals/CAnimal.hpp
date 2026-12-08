@@ -8,6 +8,12 @@
 
 namespace game {
 namespace animals {
+struct AnimalKind;
+}
+}
+
+namespace game {
+namespace animals {
 
 /* a node of the animal's ring list (0x20 bytes from the pool-less allocator; the first two dwords link it) */
 struct RingNode {
@@ -20,6 +26,9 @@ class CAnimal : public MovingEntity {
 public:
     /* 0x413310 (thiscall, four arguments: x, y, the kind's index, the object id) */
     CAnimal *Construct(int x, int y, int kind, int id);
+    /* 0x418910 (thiscall, one argument: the AnimalKind entry): the kind's flags, a walker (CWalkingNormal) for the
+       animal, its cell entry, a random direction (0..5) and the virtual method of slot 32 */
+    void SetKind(AnimalKind *kind);
 
     void     *field58;    /* +0x58: this + 0x64 (set by the land animal constructor) */
     int       field5C;    /* +0x5C */
@@ -27,7 +36,8 @@ public:
     uint8_t   pad64[4];
     RingNode *ring;       /* +0x68: the sentinel of the ring list (the nodes are freed by the land animal) */
     int       ringCount;  /* +0x6C */
-    uint8_t   pad70[5];
+    void     *kindEntry;  /* +0x70: the AnimalKind of the animal (set by SetKind) */
+    uint8_t   pad74;
     uint8_t   byte75;     /* +0x75: 10 */
     uint8_t   pad76[6];
     int       field7C;    /* +0x7C: 0 */
@@ -39,7 +49,7 @@ public:
     int       field94;    /* +0x94 */
     int       field98;    /* +0x98 */
     int       field9C;    /* +0x9C */
-    uint8_t   padA0[4];
+    int       posCopy;    /* +0xA0: the position (set by SetKind) */
     int       fieldA4;    /* +0xA4: -1 (set by the land animal constructor) */
     int       fieldA8;    /* +0xA8: 0 (set by the land animal constructor) */
 };
@@ -49,6 +59,35 @@ static_assert(offsetof(CAnimal, ring) == 0x68, "ring");
 static_assert(offsetof(CAnimal, byte75) == 0x75, "byte75");
 static_assert(offsetof(CAnimal, field80) == 0x80, "field80");
 static_assert(offsetof(CAnimal, fieldA4) == 0xA4, "fieldA4");
+
+/* a task of the animal (RTTI CEntityTask, vtable 0x5C3018): the payload of a ring node, from node+8. Its fields are
+   those of the record the registration builds (0x416D10). */
+struct EntityTask {
+    void     *vtbl;     /* +0x00 */
+    uint8_t   type;     /* +0x04: 0x11, 0x10, 6 or 0x1B */
+    uint8_t   a5;       /* +0x05: 0 */
+    uint8_t   a6;       /* +0x06: 0xFF */
+    uint8_t   a7;       /* +0x07: 0xFF */
+    uint8_t   value;    /* +0x08: the graphics job count of the id (0x586120), 1 for the first task */
+    uint8_t   a9;       /* +0x09: 0 */
+    uint16_t  w0A;      /* +0x0A: 0 */
+    uint16_t  w0C;      /* +0x0C: 0 */
+    uint16_t  id;       /* +0x0E: the kind or the job id */
+    uint16_t  w10;      /* +0x10: 0 */
+    uint16_t  w12;      /* +0x12: 0 */
+    uint8_t   b14;      /* +0x14: 1 */
+    uint8_t   b15;      /* +0x15: 1 */
+};
+
+static_assert(offsetof(EntityTask, type) == 0x04, "type");
+static_assert(offsetof(EntityTask, value) == 0x08, "value");
+static_assert(offsetof(EntityTask, id) == 0x0E, "id");
+static_assert(sizeof(EntityTask) == 0x18, "task size");
+
+/* 0x416D10 (cdecl, two arguments: the animal, the kind): the tasks of the kind are appended to the animal's ring
+   (the list object at field58). The kinds 1..0x11 have their own job ids; the default case uses the animal's pointer
+   as the job id (kept as in the original). */
+void AddKindTasks(CAnimal *animal, int kind);
 
 /* 0x586050 (thiscall, one argument: the index): the count of entries of the kind's table, read from the object
    at +0x77C of obj (the global object at 0xA32A1C is passed by the caller) */
@@ -60,5 +99,7 @@ uint32_t KindTableCount(void *obj, int index);
 /* the hook entries */
 game::animals::CAnimal *CC_THISCALL S4R_CAnimal_Construct(game::animals::CAnimal *self, int x, int y, int kind, int id);
 uint32_t CC_THISCALL S4R_KindTableCount(void *obj, int index);
+void CC_CDECL S4R_AddKindTasks(game::animals::CAnimal *animal, int kind);
+void CC_THISCALL S4R_CAnimal_SetKind(game::animals::CAnimal *self, game::animals::AnimalKind *kind);
 
 #endif

@@ -25,6 +25,20 @@ public:
        is of the kind test (MatchesCell). The bounds are checked against +0x11C for y and +0x120 for x (kept as in
        the original: the two are the map's cell width and height, so they only match on square maps). */
     bool HasNearCell(int test, int x, int y);
+    /* 0x415890 (thiscall, three arguments: x, y, the kind): when the cell is free, the animal is created by the
+       original creation (0x417240), the counts go up; returns the creation's result */
+    int PlaceAnimal(int x, int y, int kind);
+    /* 0x415C70 (thiscall, three arguments: the kind, the block x, the block y): the first free cell of the block
+       (the inner cells 1..14 of the 16x16 block) gets an animal of the kind */
+    void PlaceInBlock(int kind, int blockX, int blockY);
+    /* 0x4159E0 (thiscall, three arguments: the kind, the block x, the block y): two random draws give a start cell
+       in the block; the cells are scanned with wraparound and the first one that passes the terrain and the
+       neighbour tests takes the animal */
+    void PlaceRandomInBlock(int kind, int blockX, int blockY);
+    /* 0x415D50 (thiscall, three arguments: the kind, x, y): when the cell has more than two cell groups around it,
+       the midpoint between the building of the cell's record and the next one of its chain (or of a neighbour)
+       takes an animal if the cell is free and of the right terrain */
+    void PlaceNearObjects(int kind, int x, int y);
 
     AnimalPool      pool;               /* +0x00: the block pool of the animal objects (AnimalPool.hpp) */
     /* the lists of the kinds (+0x60) and of the effects (+0xA4) by land type; 17 entries each (vectors of dwords) */
@@ -76,6 +90,10 @@ static_assert(offsetof(CAnimalManager, quotas) == 0x184, "quotas");
 void CC_FASTCALL S4R_CAnimalManager_Clear(game::animals::CAnimalManager *self);
 void CC_FASTCALL S4R_CAnimalManager_LoadAnimalData(game::animals::CAnimalManager *self);
 void CC_FASTCALL S4R_CAnimalManager_Initialise(game::animals::CAnimalManager *self);
+int CC_THISCALL S4R_CAnimalManager_PlaceAnimal(game::animals::CAnimalManager *self, int x, int y, int kind);
+void CC_THISCALL S4R_CAnimalManager_PlaceInBlock(game::animals::CAnimalManager *self, int kind, int blockX, int blockY);
+void CC_THISCALL S4R_CAnimalManager_PlaceRandomInBlock(game::animals::CAnimalManager *self, int kind, int blockX, int blockY);
+void CC_THISCALL S4R_CAnimalManager_PlaceNearObjects(game::animals::CAnimalManager *self, int kind, int x, int y);
 bool CC_THISCALL S4R_CAnimalManager_HasNearCell(game::animals::CAnimalManager *self, int test, int x, int y);
 
 #endif

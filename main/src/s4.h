@@ -187,6 +187,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/MovingEntity.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "game/animals/CLandAnimal.hpp"
+#include "game/animals/AnimalCreate.hpp"
 #include "game/CGameType.hpp"
 #include "game/CScreenManager.hpp"
 #include "game/CTextScroller.hpp"

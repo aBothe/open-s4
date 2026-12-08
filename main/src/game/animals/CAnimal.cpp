@@ -3,6 +3,8 @@
  */
 #include "s4.h"
 #include "game/animals/CAnimal.hpp"
+#include "game/animals/CAnimalKind.hpp"
+#include "game/movement/CWalking.hpp"
 
 namespace game {
 namespace animals {
@@ -43,6 +45,151 @@ CAnimal *CAnimal::Construct(int x, int y, int kind, int id)
     return this;
 }
 
+/* 0x418910 (thiscall, one argument) */
+void CAnimal::SetKind(AnimalKind *kind)
+{
+    kindEntry = kind;
+    uint32_t f = (uint32_t)field14;
+    f |= kind->huntable == 0 ? 0x2000100u : 0x2020100u;
+    field14 = (int)f;
+    byte46 = 0;
+
+    /* the walker: a new CWalkingNormal (kind 0); the one held before is deleted when it is not the same */
+    game::movement::CWalking *walker = game::movement::CWalking::Create(0, 0);
+    bool created = walker != 0;
+    game::movement::CWalking *old = (game::movement::CWalking *)(uintptr_t)dword54;
+    if ((void *)old == (void *)walker) {
+        if (created)
+            byte50 = 1;
+    } else {
+        if (byte50 != 0 && old != 0)
+            ((void (CC_THISCALL *)(void *, int))VFUNC(old, 14))(old, 1); /* the deleting destructor */
+        byte50 = created ? 1 : 0;
+    }
+    dword54 = (uint32_t)(uintptr_t)walker;
+    /* the walker's own method of slot 2 (-1, 0), then the registry of the walker (the same layout as CWalking) */
+    ((void (CC_THISCALL *)(void *, int, int))VFUNC(walker, 2))(walker, -1, 0);
+
+    /* the cell entry: the animal's id at the position's cell (the id table at 0x681E08, MAP_WIDTH cells per row) */
+    int W = *(int *)0x006829A8;
+    int cell = W * (pos >> 16) + (pos & 0xFFFF);
+    ((int16_t *)0x00681E08)[cell] = (int16_t)id;
+
+    ((game::movement::CWalking *)this)->Reregister();
+    posCopy = pos;
+    uint8_t *ringList = (uint8_t *)field58;
+    RingNode *sentinel = *(RingNode **)(ringList + 4);
+    field5C = (int)(intptr_t)sentinel->next;
+    field60 = 0;
+
+    /* a random direction 0..5 from the game's generator (state at +0x4C, draws at +0x50 of the object at 0xA32A04) */
+    uint8_t *gen = *(uint8_t **)0x00A32A04;
+    *(int *)(gen + 0x50) = *(int *)(gen + 0x50) + 1;
+    uint32_t state = *(uint32_t *)(gen + 0x4C) * 0x6C078965u + 1;
+    *(uint32_t *)(gen + 0x4C) = state;
+    byte44 = (uint8_t)((state >> 16) % 6);
+
+    ((void (CC_THISCALL *)(void *, int))VFUNC(this, 32))(this, 1);
+}
+
+/* the job count of an id (the graphics system, 0x586120: a thiscall of the game-data object, kept original) */
+static uint8_t JobCount(int index)
+{
+    return ((uint8_t (CC_THISCALL *)(void *, int))0x00586120)(GAME_OBJECT, index);
+}
+
+/* 0x413D40 (thiscall, with the record): the new node at the tail of the ring (the list object at field58: the
+   sentinel at +4, the count at +8); the payload is the task */
+static void AppendTask(CAnimal *animal, const EntityTask *task)
+{
+    uint8_t *list = (uint8_t *)animal->field58;
+    RingNode *sentinel = *(RingNode **)(list + 4);
+    RingNode *tail = sentinel->prev;
+    RingNode *node = (RingNode *)game_new(0x20);
+    if (node == 0)
+        return;
+    node->next = sentinel;
+    node->prev = tail;
+    sentinel->prev = node;
+    node->prev->next = node;
+    EntityTask *payload = (EntityTask *)((uint8_t *)node + 8);
+    *payload = *task;
+    payload->vtbl = (void *)0x005C3018;
+    *(int *)(list + 8) = *(int *)(list + 8) + 1;
+}
+
+/* the task of a kind: every field at its default, then the given type, value and id */
+static EntityTask MakeTask(uint8_t type, uint8_t value, uint16_t id)
+{
+    EntityTask t;
+    t.vtbl = (void *)0x005C3018;
+    t.type = type;
+    t.a5 = 0;
+    t.a6 = 0xFF;
+    t.a7 = 0xFF;
+    t.value = value;
+    t.a9 = 0;
+    t.w0A = 0;
+    t.w0C = 0;
+    t.id = id;
+    t.w10 = 0;
+    t.w12 = 0;
+    t.b14 = 1;
+    t.b15 = 1;
+    return t;
+}
+
+/* 0x416D10 (cdecl, two arguments) */
+void AddKindTasks(CAnimal *animal, int kind)
+{
+    uint16_t uVar1;
+    uint16_t p1;
+    uint16_t p2;
+    int iVar2 = -1;
+    switch (kind) {
+    case 1:  uVar1 = 2;    p1 = 1;    p2 = 2;    iVar2 = 3;    break;
+    case 2:  uVar1 = 5;    p1 = 4;    p2 = 5;    break;
+    case 3:  uVar1 = 7;    p1 = 6;    p2 = 7;    break;
+    case 4:  uVar1 = 9;    p1 = 8;    p2 = 9;    iVar2 = 0xB;  break;
+    case 5:  uVar1 = 0xD;  p1 = 0xC;  p2 = 0xD;  iVar2 = 0xF;  break;
+    case 6:  uVar1 = 0x11; p1 = 0x10; p2 = 0x11; break;
+    case 7:  uVar1 = 0x13; p1 = 0x12; p2 = 0x13; break;
+    case 8:  uVar1 = 0x15; p1 = 0x14; p2 = 0x15; break;
+    case 9:  uVar1 = 0x17; p1 = 0x16; p2 = 0x17; iVar2 = 0x18; break;
+    case 0xD: uVar1 = 0x1D; p1 = 0x1E; p2 = 0x1D; break;
+    case 0xE: uVar1 = 0x22; p1 = 0x23; p2 = 0x22; break;
+    case 0x10: uVar1 = 0x26; p1 = 0x25; p2 = 0x26; iVar2 = 0x27; break;
+    case 0x11: uVar1 = 0x28; p1 = 0x29; p2 = 0x28; break;
+    default:
+        /* bug of the original kept: the animal's pointer is used as the job id of the first two tasks */
+        uVar1 = (uint16_t)(uintptr_t)animal;
+        p1 = (uint16_t)(uintptr_t)animal;
+        p2 = (uint16_t)kind;
+        break;
+    }
+
+    EntityTask t = MakeTask(0x11, 1, uVar1);
+    AppendTask(animal, &t);
+
+    uint8_t v = JobCount(p1);
+    t = MakeTask(0x10, v, p1);
+    AppendTask(animal, &t);
+
+    v = JobCount(uVar1);
+    t = MakeTask(6, v, uVar1);
+    AppendTask(animal, &t);
+
+    v = JobCount(p2);
+    t = MakeTask(6, v, p2);
+    AppendTask(animal, &t);
+
+    if (iVar2 != -1) {
+        v = JobCount(iVar2);
+        t = MakeTask(0x1B, v, (uint16_t)iVar2);
+        AppendTask(animal, &t);
+    }
+}
+
 }
 }
 
@@ -56,3 +203,7 @@ uint32_t CC_THISCALL S4R_KindTableCount(void *obj, int index)
 {
     return game::animals::KindTableCount(obj, index);
 }
+
+void CC_CDECL S4R_AddKindTasks(game::animals::CAnimal *animal, int kind) { game::animals::AddKindTasks(animal, kind); }
+
+void CC_THISCALL S4R_CAnimal_SetKind(game::animals::CAnimal *self, game::animals::AnimalKind *kind) { self->SetKind(kind); }
