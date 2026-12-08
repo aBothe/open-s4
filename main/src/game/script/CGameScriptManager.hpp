@@ -29,6 +29,9 @@ namespace game::script {
 struct SScriptHandlers {
     int     count;
     uint8_t ids[0x40];
+    int  Find(int fn);     /* 0x47d5e0 (ret 4): the index of fn in ids, -1 */
+    void Add(int fn);      /* 0x47d620 (ret 4): fn goes into the first free slot, or to the end; a present fn is not added twice */
+    void Remove(int fn);   /* 0x47d690 (ret 4): fn's slot is freed, the count is trimmed past the free slots at its end */
 };
 }
 
@@ -39,7 +42,12 @@ struct SScriptHandlers {
 namespace game::script {
 class CGameScriptManager {
 public:
-    void FireEvent(int ev);                                  /* 0x47ddf0 (ret 4): call every handler of the event */
+    CGameScriptManager();                                    /* 0x47d740 (ret 0): empty handler lists, the object is the
+                                                                current one (0x7792A4), then Init */
+    ~CGameScriptManager();                                   /* 0x47d7d0 (ret 0): Release */
+    void Load(const void *data, unsigned size);              /* 0x47db10 (ret 8): the script text is kept, the handlers are cleared */
+    void Start();                                            /* 0x47db40 (ret 0): runs the text, register_functions, new_game */
+    void FireEvent(int ev);                               /* 0x47ddf0 (ret 4): call every handler of the event */
     void FireEvent(int ev, int a);                           /* 0x47de90 (ret 8) */
     void FireEvent(int ev, int a, int b);                    /* 0x47df60 (ret 0xC) */
     void FireEvent(int ev, int a, int b, int c);             /* 0x47e050 (ret 0x10) */
@@ -60,19 +68,32 @@ private:
     static int  EventArgument(SLuaHolder *holder, int arg);
     static void SingleEvent(bool add);
     static void ManyEvents(bool add);
+    void Init();                                             /* 0x47d7f0 (ret 0): the Lua state, the CScriptManager, the
+                                                                command functions, the table Vars and the library tables */
+    bool SetBuffer(const void *data, unsigned size);         /* 0x47d9a0 (ret 8): copies the text and runs it */
+    void RunBuffer();                                        /* 0x47da20: runs the text again, when there is one */
+    void RegisterFunctions();                                /* 0x47da40: the global register_functions, while the registry is enabled */
+    void CallNewGame();                                      /* 0x47dab0: the global new_game */
+    void ClearHandlers();                                    /* 0x47d910: every handler list empty */
+    void Release();                                          /* 0x47d940: the registry, the Lua state and the text are freed */
 public:
 
     const void      *vtable;                                 /* +0x00 */
-    int              pad4;
+    int              loadState;                              /* +0x04: 1 after Load (the script text is there), 3 after Start */
     int              state;                                  /* +0x08: 1 / 2 before the first tick, then 3 */
     SLuaHolder      *lua;                                    /* +0x0C */
     SScriptRefs     *refs;                                   /* +0x10 */
-    char             pad14[8];
-    SScriptHandlers  handlers[6];                            /* +0x1C: by event (0 unused here), 0x44 bytes each */
-    char             pad_[0x638 - (0x1C + 6 * 0x44)];
+    void            *buffer;                                 /* +0x14: the script text (a copy), 0 when none */
+    unsigned         bufferSize;                             /* +0x18 */
+    SScriptHandlers  handlers[0x17];                         /* +0x1C: by event (0 unused), 0x44 bytes each, 23 events */
+    char             pad_[0x638 - (0x1C + 0x17 * 0x44)];
     void           (*callback)();                            /* +0x638: replaces the 8-tick events when set */
 };
 }
+
+int  CC_THISCALL S4R_SScriptHandlers_Find(game::script::SScriptHandlers *self, int fn);
+void CC_THISCALL S4R_SScriptHandlers_Add(game::script::SScriptHandlers *self, int fn);
+void CC_THISCALL S4R_SScriptHandlers_Remove(game::script::SScriptHandlers *self, int fn);
 
 void CC_THISCALL S4R_CGameScriptManager_FireEvent0(CGameScriptManager *self, int ev);
 void CC_THISCALL S4R_CGameScriptManager_FireEvent1(CGameScriptManager *self, int ev, int a);
@@ -81,5 +102,9 @@ void CC_THISCALL S4R_CGameScriptManager_FireEvent3(CGameScriptManager *self, int
 void CC_THISCALL S4R_CGameScriptManager_FireEvent4(CGameScriptManager *self, int ev, int a, int b, int c, int d);
 void CC_THISCALL S4R_CGameScriptManager_SetGlobalNumber(CGameScriptManager *self, const char *name, int value);
 void CC_THISCALL S4R_CGameScriptManager_Update(CGameScriptManager *self, unsigned tick);
+CGameScriptManager *CC_THISCALL S4R_CGameScriptManager_ctor(CGameScriptManager *self);
+void CC_THISCALL S4R_CGameScriptManager_Start(CGameScriptManager *self);
+void CC_THISCALL S4R_CGameScriptManager_Load(CGameScriptManager *self, const void *data, unsigned size);
+void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(CGameScriptManager *self, int flags);
 
 #endif

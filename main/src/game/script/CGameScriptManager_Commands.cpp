@@ -12,15 +12,7 @@
 #define lua_getparam        ((int (CC_CDECL *)(int))0x005A35A0)
 #define lua_tonumber        ((double (CC_CDECL *)(int))0x005A3A50)
 #define lua_tostring        ((const char *(CC_CDECL *)(int))0x005A3AA0)
-/* the handler list of an event (SScriptHandlers, thiscall with the function's index): the game's own functions */
-#define FUN_0047d620_AddHandler    ((void (CC_THISCALL *)(void *, int))0x0047D620)
-#define FUN_0047d690_RemoveHandler ((void (CC_THISCALL *)(void *, int))0x0047D690)
-
 namespace game::script {
-
-/* the handler list of event ev: the handlers of CGameScriptManager start at +0x1C, 0x44 bytes per event (only
- * events 1..0x16 are used; the header's array of 6 covers the first events only) */
-static void *HandlerList(CGameScriptManager *m, int ev) { return (char *)m + 0x1C + ev * 0x44; }
 
 /* events 1..0x16 have handlers; 0 and above 0x16 are refused (no list is touched) */
 void CGameScriptManager::ChangeEvent(CGameScriptManager *m, int ev, int fnIndex, bool add)
@@ -28,9 +20,9 @@ void CGameScriptManager::ChangeEvent(CGameScriptManager *m, int ev, int fnIndex,
     if (ev <= 0 || ev >= 0x17)
         return;
     if (add)
-        FUN_0047d620_AddHandler(HandlerList(m, ev), fnIndex);
+        m->handlers[ev].Add(fnIndex);
     else
-        FUN_0047d690_RemoveHandler(HandlerList(m, ev), fnIndex);
+        m->handlers[ev].Remove(fnIndex);
 }
 
 /* the function (argument 1) must be known to the script manager: its index is the handler id */

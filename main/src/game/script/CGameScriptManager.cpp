@@ -6,8 +6,20 @@
  * loading of the scripts, the registration of the script functions and the commands the scripts call are original.
  */
 #include "s4.h"
+#include "game/script/CGameScriptManager.hpp"
+#include "game/script/CScriptManager.hpp"
+#include "game/script/ScriptHelpers.hpp"
+#include "game/script/ScriptLoader.hpp"
 
 #define g_luaState        GAME_VAR(void *, 0x00A340E4) /* the current Lua state */
+#define g_scriptObject    GAME_VAR(game::script::CGameScriptManager *, 0x007792A4) /* the object the commands use */
+#define lua_newtable      ((int (CC_CDECL *)(void))0x005A3840)   /* an empty table on the stack, its index (inferred from its callees) */
+#define lua_pushvalue     ((void (CC_CDECL *)(int))0x005A3E10)
+#define LUA_SCRIPT_VARS   "Vars"                                 /* the global table the library fills (the data cell 0x62CB38 points to it) */
+#define lua_getglobal     ((int (CC_CDECL *)(const char *))0x005A3870) /* the value of a global, as a stack object */
+#define lua_isnil         ((int (CC_CDECL *)(int))0x005A3920)          /* 1 for nil */
+#define lua_isfunction    ((int (CC_CDECL *)(int))0x005A3A30)
+#define lua_doBuffer      ((int (CC_CDECL *)(const void *, unsigned, const char *))0x005A75A0) /* runs a text, 0 when it ran */
 #define lua_beginblock    ((void (CC_CDECL *)(void))0x005A4460)
 #define lua_endblock      ((void (CC_CDECL *)(void))0x005A44C0)
 #define lua_getref        ((int (CC_CDECL *)(int))0x005A4540)
@@ -24,6 +36,56 @@ static_assert(offsetof(SScriptRefs, ref) == 0x0C, "SScriptRefs layout");
 static_assert(sizeof(SScriptHandlers) == 0x44, "SScriptHandlers layout");
 
 #define SELECT_STATE(holder) (g_luaState = (holder)->L)
+
+namespace game::script {
+
+/* 0x47d5e0: the first index whose id equals fn, -1 when none */
+int SScriptHandlers::Find(int fn)
+{
+    for (int i = 0; i < count; i++) {
+        if ((int)ids[i] == fn)
+            return i;
+    }
+    return -1;
+}
+
+/* 0x47d620: fn is added unless it is there already. It goes into the first free slot (0xFF), else to the end of the
+   list; the list has no maximum (bug of the original kept: 0x40 ids per event are not checked, so a 65th handler
+   writes past the array into the next event's list). */
+void SScriptHandlers::Add(int fn)
+{
+    int freeSlot = -1;
+    for (int i = 0; i < count; i++) {
+        if ((int)ids[i] == fn)
+            return;
+        if (ids[i] == 0xFF && freeSlot < 0)
+            freeSlot = i;
+    }
+    if (freeSlot < 0)
+        freeSlot = count++;
+    ids[freeSlot] = (uint8_t)fn;
+}
+
+/* 0x47d690: fn's slot becomes free; the count is trimmed past the free slots at the end of the list (the last
+   slot is kept even when it is free, so a list with only free slots has count 1) */
+void SScriptHandlers::Remove(int fn)
+{
+    int slot = Find(fn);
+    if (slot < 0)
+        return;
+    ids[slot] = 0xFF;
+    int n = count - 1;
+    while (n > 0 && ids[n] == 0xFF)
+        n--;
+    count = n + 1;
+}
+
+}
+
+/* hook entry points: qualified calls with `this` in ECX */
+int CC_THISCALL S4R_SScriptHandlers_Find(game::script::SScriptHandlers *self, int fn) { return self->Find(fn); }
+void CC_THISCALL S4R_SScriptHandlers_Add(game::script::SScriptHandlers *self, int fn) { self->Add(fn); }
+void CC_THISCALL S4R_SScriptHandlers_Remove(game::script::SScriptHandlers *self, int fn) { self->Remove(fn); }
 
 /* the handlers of an event: each one's function reference is pushed with the arguments and called */
 static void CallHandlers(CGameScriptManager *m, int ev, const int *args, int argc)
@@ -70,6 +132,176 @@ void CGameScriptManager::FireEvent(int ev, int a, int b, int c, int d)
 {
     int args[4] = {a, b, c, d};
     CallHandlers(this, ev, args, 4);
+}
+
+static_assert(sizeof(CGameScriptManager) == 0x63C, "CGameScriptManager size");
+
+/* 0x47d740 (ret 0): the handler lists start empty (every id 0xFF), no Lua state yet; the object becomes the current
+   one (0x7792A4) and Init sets up the scripts */
+CGameScriptManager::CGameScriptManager()
+{
+    for (int i = 0; i < 0x17; i++) {
+        handlers[i].count = 0;
+        for (int k = 0; k < 0x40; k++)
+            handlers[i].ids[k] = 0xFF;
+    }
+    vtable = (const void *)0x005CC810;
+    loadState = 0;
+    state = 0;
+    lua = NULL;
+    refs = NULL;
+    buffer = NULL;
+    bufferSize = 0;
+    callback = NULL;
+    g_scriptObject = this;
+    Init();
+}
+
+/* 0x47d7f0 (ret 0): the holder of the Lua state (4 bytes, opened by 0x47f060) and the CScriptManager (0x110 bytes)
+   that registers the script functions; the five command functions are registered as globals; the global table
+   Vars is created; the two library tables are registered (the walkers 0x4875f0 and 0x487750 are not rebuilt yet,
+   they are the next step of the command library). */
+void CGameScriptManager::Init()
+{
+    void *holderMem = operator new(sizeof(SLuaHolder));
+    lua = holderMem ? S4R_LuaHolderCreate((SLuaHolder *)holderMem) : NULL;
+
+    void *managerMem = operator new(0x110);
+    refs = managerMem ? (SScriptRefs *)new (managerMem) game::script::CScriptManager(lua) : NULL;
+
+    S4R_RegisterCFunction(lua, (void *)CGameScriptManager::RequestEvent, "request_event");
+    S4R_RegisterCFunction(lua, (void *)CGameScriptManager::RequestEvents, "request_events");
+    S4R_RegisterCFunction(lua, (void *)CGameScriptManager::UnrequestEvent, "unrequest_event");
+    S4R_RegisterCFunction(lua, (void *)CGameScriptManager::UnrequestEvents, "unrequest_events");
+    S4R_RegisterCFunction(lua, (void *)CGameScriptManager::ErrorMessage, "_ERRORMESSAGE");
+
+    g_luaState = lua->L;
+    int table = lua_newtable();
+    lua_pushvalue(table);
+    lua_setglobal(LUA_SCRIPT_VARS);
+
+    /* the library tables of the commands (0x4875F0: Buildings, Effects, Goods ...; 0x487750: AddBuilding, ...): the
+       original functions, called with the holder as their argument (cdecl) */
+    ((void (CC_CDECL *)(SLuaHolder *))0x004875F0)(lua);
+    ((void (CC_CDECL *)(SLuaHolder *))0x00487750)(lua);
+}
+
+static_assert(offsetof(CGameScriptManager, loadState) == 0x04, "CGameScriptManager layout");
+static_assert(offsetof(CGameScriptManager, buffer) == 0x14, "CGameScriptManager layout");
+static_assert(offsetof(CGameScriptManager, bufferSize) == 0x18, "CGameScriptManager layout");
+
+/* 0x47d910: every handler list empty (the constructor's loop) */
+void CGameScriptManager::ClearHandlers()
+{
+    for (int i = 0; i < 0x17; i++) {
+        handlers[i].count = 0;
+        for (int k = 0; k < 0x40; k++)
+            handlers[i].ids[k] = 0xFF;
+    }
+}
+
+/* 0x47d9a0 (ret 8): the text is copied into a new buffer and run once. Without text the buffer is cleared and the
+   result is false. The result of the run is not checked (as the original). */
+bool CGameScriptManager::SetBuffer(const void *data, unsigned size)
+{
+    if (data == NULL || size == 0) {
+        buffer = NULL;
+        bufferSize = 0;
+        return false;
+    }
+    unsigned char *copy = (unsigned char *)operator new(size);
+    bufferSize = size;
+    buffer = copy;
+    const unsigned char *src = (const unsigned char *)data;
+    for (unsigned i = 0; i < size; i++)
+        copy[i] = src[i];
+    lua_doBuffer(buffer, size, NULL);
+    return buffer != NULL;
+}
+
+/* 0x47da20: the text runs again, when there is one */
+void CGameScriptManager::RunBuffer()
+{
+    if (buffer && bufferSize)
+        lua_doBuffer(buffer, bufferSize, NULL);
+}
+
+/* 0x47da40: the global register_functions, when it is a value: the registry is enabled while it runs (so the
+   functions it registers are kept), then disabled again */
+void CGameScriptManager::RegisterFunctions()
+{
+    g_luaState = lua->L;
+    if (lua_isnil(lua_getglobal("register_functions")))
+        return;
+    game::script::CScriptManager *registry = (game::script::CScriptManager *)refs;
+    registry->enabled = 1;
+    g_luaState = lua->L;
+    int fn = lua_getglobal("register_functions");
+    if (lua_isfunction(fn))
+        lua_callfunction(fn);
+    registry->enabled = 0;
+}
+
+/* 0x47dab0: the global new_game, when it is a function */
+void CGameScriptManager::CallNewGame()
+{
+    g_luaState = lua->L;
+    if (lua_isnil(lua_getglobal("new_game")))
+        return;
+    g_luaState = lua->L;
+    int fn = lua_getglobal("new_game");
+    if (lua_isfunction(fn))
+        lua_callfunction(fn);
+}
+
+/* 0x47db10 (ret 8): the text is kept (and run), the handler lists are cleared, the load state is 1 */
+void CGameScriptManager::Load(const void *data, unsigned size)
+{
+    SetBuffer(data, size);
+    ClearHandlers();
+    loadState = 1;
+}
+
+/* 0x47db40 (ret 0): with text, it runs again, register_functions runs and, for the load state 1, new_game. Then the
+   start state takes the load state, which becomes 3. */
+void CGameScriptManager::Start()
+{
+    if (buffer) {
+        RunBuffer();
+        RegisterFunctions();
+        if (loadState == 1)
+            CallNewGame();
+    }
+    state = loadState;
+    loadState = 3;
+}
+
+/* 0x47d940 (ret 0): the registry is deleted through its vtable (flag 1), the Lua state is closed and freed, the text
+   is freed; the load state and the callback are cleared (the start state is left as it is, as in the original) */
+void CGameScriptManager::Release()
+{
+    if (refs) {
+        ((void (CC_THISCALL *)(void *, int))VFUNC(refs, 0))(refs, 1);
+        refs = NULL;
+    }
+    if (lua) {
+        S4R_LuaHolderDestroy(lua);
+        operator delete(lua);
+        lua = NULL;
+    }
+    if (buffer) {
+        operator delete(buffer);
+        buffer = NULL;
+    }
+    bufferSize = 0;
+    loadState = 0;
+    callback = NULL;
+}
+
+/* 0x47d7d0 (ret 0): the destructor */
+CGameScriptManager::~CGameScriptManager()
+{
+    Release();
 }
 
 /* 0x47DCD0 */
@@ -129,3 +361,15 @@ void CC_THISCALL S4R_CGameScriptManager_SetGlobalNumber(CGameScriptManager *self
     self->SetGlobalNumber(name, value);
 }
 void CC_THISCALL S4R_CGameScriptManager_Update(CGameScriptManager *self, unsigned tick) { self->Update(tick); }
+game::script::CGameScriptManager *CC_THISCALL S4R_CGameScriptManager_ctor(game::script::CGameScriptManager *self)
+{
+    return new (self) game::script::CGameScriptManager();
+}
+void CC_THISCALL S4R_CGameScriptManager_Start(game::script::CGameScriptManager *self) { self->Start(); }
+void CC_THISCALL S4R_CGameScriptManager_Load(game::script::CGameScriptManager *self, const void *data, unsigned size) { self->Load(data, size); }
+void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(game::script::CGameScriptManager *self, int flags)
+{
+    self->game::script::CGameScriptManager::~CGameScriptManager();
+    if (flags & 1)
+        operator delete(self);
+}
