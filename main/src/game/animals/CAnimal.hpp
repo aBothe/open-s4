@@ -45,6 +45,35 @@ public:
     void SetState4();
     /* 0x413D10 (thiscall, no arguments): the state 5 (the speed byte +0x78 minus 1, or 0), the object manager (0x470C70) with 1 */
     void SetState5();
+    /* 0x413C10 (thiscall, one argument: the flag): the state 1; the record chain is one step deeper than SetPending's */
+    void SetState1(int flag);
+    /* 0x413A50 (thiscall, one argument: the direction in the low four bits, a flag byte above; ret 4): the move of the animal
+       one cell in that direction when the walker (+0x54) accepts the new cell; otherwise the flag byte gets 0x88 */
+    void Move(unsigned arg);
+    /* 0x413B20 (thiscall, one argument; ret 4): Move, then the object manager gets the byte +0x75 (or 1 for a flag >= 6) */
+    void MoveTo(unsigned arg);
+    /* 0x413B60 (thiscall, one argument; ret 4): SetState2(0), then MoveTo */
+    void SetState2AndMoveTo(unsigned arg);
+    /* 0x413B80 (thiscall, one argument; ret 4): SetPending(0), then the object manager with the argument */
+    void SetPendingAndTask(int arg);
+    /* 0x47A030 (MovingEntity): the byte +0x45 becomes 0xFF (used by Move) */
+    void ClearByte45();
+    /* 0x413D90 (thiscall, no arguments; ret 0): virtual slot 4. The object system's update (0x526040), then the flags (+0x14) */
+    uint32_t CallObjectUpdateAndGetFlags();
+    /* 0x413BB0 (thiscall, one argument, unused; ret 4): virtual slot 27. Bit 31 of the flags is set */
+    void SetFlagBit31(int unused);
+    /* 0x413710 (thiscall, no arguments): virtual slot 5. Runs UpdateByState, fills the record table (0x732C98), returns it */
+    uint32_t FillRecord();
+    /* 0x4138E0 (thiscall, no arguments; ret 0): virtual slot 25. The counter of state 5, or the move of the walker's answer */
+    void UpdateCounterOrMove();
+    /* 0x413780 (thiscall, no arguments; ret 0): virtual slot 30. The sound and sub-state update (CAnimal_Update.cpp) */
+    void UpdateByState();
+    /* the handlers of UpdateByState's jump table (guessed names): A (0x4137D3), B (0x41380A), and the sound at the end of B */
+    void StepMoveByRemainder();
+    void StepSoundRoll();
+    void PlaySoundAtPosition(int sound);
+    /* 0x4133C0 (thiscall, no arguments; ret 0): virtual slot 29. Always false */
+    bool ReturnFalse();
 
     void     *field58;    /* +0x58: this + 0x64 (set by the land animal constructor) */
     int       field5C;    /* +0x5C */
@@ -58,7 +87,8 @@ public:
     uint8_t   byte76;     /* +0x76: the record's byte 4 (the sub-state for the animation table) */
     uint8_t   byte77;     /* +0x77: the record's byte 7 */
     uint8_t   byte78;     /* +0x78: the record's byte 8 */
-    uint8_t   pad79[3];
+    uint8_t   byte79;     /* +0x79: the generator's byte +0x20 minus byte2C (UpdateByState) */
+    uint8_t   pad7A[2];
     int       field7C;    /* +0x7C: 0 */
     int       field80;    /* +0x80: -1 */
     uint8_t   pad84[4];
@@ -128,5 +158,24 @@ void CC_THISCALL S4R_CAnimal_SetState2(game::animals::CAnimal *self, int flag);
 void CC_THISCALL S4R_CAnimal_SetState3(game::animals::CAnimal *self, int flag);
 void CC_THISCALL S4R_CAnimal_SetState4(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_SetState5(game::animals::CAnimal *self);
+void CC_THISCALL S4R_CAnimal_SetState1(game::animals::CAnimal *self, int flag);
+void CC_THISCALL S4R_CAnimal_Move(game::animals::CAnimal *self, unsigned arg);
+void CC_THISCALL S4R_CAnimal_MoveTo(game::animals::CAnimal *self, unsigned arg);
+void CC_THISCALL S4R_CAnimal_SetState2AndMoveTo(game::animals::CAnimal *self, unsigned arg);
+void CC_THISCALL S4R_CAnimal_SetPendingAndTask(game::animals::CAnimal *self, int arg);
+void CC_THISCALL S4R_MovingEntity_ClearByte45(game::MovingEntity *self);
+uint32_t CC_THISCALL S4R_CAnimal_CallObjectUpdateAndGetFlags(game::animals::CAnimal *self);
+void CC_THISCALL S4R_CAnimal_SetFlagBit31(game::animals::CAnimal *self, int unused);
+uint8_t CC_THISCALL S4R_CAnimal_ReturnFalse(game::animals::CAnimal *self);
+uint32_t CC_THISCALL S4R_CAnimal_FillRecord(game::animals::CAnimal *self);
+void CC_THISCALL S4R_CAnimal_UpdateCounterOrMove(game::animals::CAnimal *self);
+void CC_THISCALL S4R_CAnimal_UpdateByState(game::animals::CAnimal *self);
+
+namespace game {
+namespace animals {
+/* the target search's direction generator (CLandAnimal_Search.cpp): the animal generator's LCG step, returns the seed >> 16 */
+uint32_t AnimalNextRandom();
+}
+}
 
 #endif

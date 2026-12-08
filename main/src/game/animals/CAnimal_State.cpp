@@ -82,6 +82,23 @@ void CAnimal::SetPending(int flag)
     field60 = 0;
 }
 
+/* 0x413C10 (thiscall, one argument: the flag). The record of the chain (A, B = [A+4], C = [B], value = [C]) is stored when
+   it differs and slot 32 gets the flag; otherwise slot 32 gets 1 when the flag's low byte is set. The state is 1. */
+void CAnimal::SetState1(int flag)
+{
+    void *a = field58;
+    void *b = *(void **)((uint8_t *)a + 4);
+    void *c = *(void **)b;
+    uint32_t value = *(uint32_t *)c;
+    if ((uint32_t)field5C != value) {
+        field5C = (int)value;
+        SLOT_SET_RECORD(this, flag);
+    } else if ((uint8_t)flag != 0) {
+        SLOT_SET_RECORD(this, 1);
+    }
+    field60 = 1;
+}
+
 /* 0x413C60 (thiscall, one argument: the flag). The record of the chain (A, B = [A+4], C = [B], D = [C], value = [D]),
    stored when it differs; slot 32 gets the flag; the state is 2. */
 void CAnimal::SetState2(int flag)
@@ -151,3 +168,4 @@ void CC_THISCALL S4R_CAnimal_SetState2(game::animals::CAnimal *self, int flag) {
 void CC_THISCALL S4R_CAnimal_SetState3(game::animals::CAnimal *self, int flag) { self->SetState3(flag); }
 void CC_THISCALL S4R_CAnimal_SetState4(game::animals::CAnimal *self) { self->SetState4(); }
 void CC_THISCALL S4R_CAnimal_SetState5(game::animals::CAnimal *self) { self->SetState5(); }
+void CC_THISCALL S4R_CAnimal_SetState1(game::animals::CAnimal *self, int flag) { self->SetState1(flag); }
