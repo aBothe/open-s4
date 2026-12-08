@@ -295,11 +295,11 @@ void CCarrierRole::LogicUpdate(ObjectBase *settler)
         ObjectBase *obj = CARRIER_OBJECT_TABLE[word20];
         if (obj == NULL)
             return;
-        if (obj->flag == 8) {
+        if (obj->kind == ObjectKind::Building) {
             void *mgr = *(void **)((char *)obj + 0x58);
             ((void (CC_THISCALL *)(void *, void *, int))VFUNC(mgr, 19))(mgr, obj, (int)settler->id);
         }
-        if (obj->flag == 4)
+        if (obj->kind == ObjectKind::VehicleAlt)
             ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 32))(obj, (int)settler->id);
         return;
     }

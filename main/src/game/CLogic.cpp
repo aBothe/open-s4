@@ -16,7 +16,6 @@
 
 #define g_localPlayer      GAME_VAR(int, 0x007D2080)
 #define g_playerActive(n)  GAME_VAR(uint8_t, 0x007D19DC + 0x30 * (n))
-#define g_objects          ((char **)0x00738A4C) /* object table, index = object id */
 #define g_pGameClock       GAME_VAR(char *, 0x00A32A04) /* +0x20: current tick */
 #define g_pGameType        GAME_VAR(char *, 0x00A326C0) /* +0x2c random seed, +0x30 random counter */
 
@@ -172,7 +171,7 @@ void CLogic::UpdateCursor()
             g_pGfxEngine->SetCursorShape(true, 0);
         return;
     }
-    char *obj = g_objects[*first];
+    ObjectBase *obj = g_objects[*first];
     if (!obj) {
         if (g_pGfxEngine->GetCursorShape() != 0)
             g_pGfxEngine->SetCursorShape(true, 0);
@@ -181,9 +180,9 @@ void CLogic::UpdateCursor()
     uint8_t keys  = FUN_004c73f0_KeyFlags(g_pGameClock);
     bool    alt   = (keys & 0x10) != 0;
     int     shape = 0;
-    if (obj[0x0A] == 1) {
+    if (obj->kind == ObjectKind::Settler) {
         /* a settler: the cursor of its job; with flag 0x10 always shape 10 */
-        switch (*(uint16_t *)(obj + 0x0C)) {
+        switch (obj->word0C) {
         case 0x2F: shape = alt ? 10 : 0x15; break;
         case 0x31: shape = alt ? 10 : 0x0D; break;
         case 0x30: shape = alt ? 10 : 0x1B; break;
@@ -205,9 +204,9 @@ void CLogic::UpdateCursor()
         return;
     }
     /* another object: the cursor of the object it refers to (+8) if that is of kind 2 or 4 */
-    if (char *target = g_objects[*(uint16_t *)(obj + 8)]) {
-        if (target[0x0A] == 4 || target[0x0A] == 2) {
-            unsigned flags = *(unsigned *)(target + 0x14);
+    if (ObjectBase *target = g_objects[obj->id]) {
+        if (target->kind == ObjectKind::VehicleAlt || target->kind == ObjectKind::Vehicle) {
+            unsigned flags = (unsigned)target->field14;
             if (flags & 0x4000)
                 return;
             flags &= 0x0F;

@@ -28,7 +28,6 @@ static_assert(sizeof(PlayerInfo) == 0x30, "PlayerInfo");
 #define g_playerCount      GAME_VAR(int, 0x007D207C)
 #define g_localPlayer      GAME_VAR(int, 0x007D2080)
 #define g_playerTeam(n)    GAME_VAR(int, 0x008076DC + 4 * (n))
-#define g_objects          ((char **)0x00738A4C)  /* object table, index = object id */
 #define g_pAI              GAME_VAR(void *, 0x0065F01C)
 #define g_pResultSound     GAME_VAR(void *, 0x0066063C)
 
@@ -65,7 +64,7 @@ static size_t PlayerNameAnsi(char *buf, int player)
 /* an object of the table if it is a settler-type entry (+0x0a == 8), else NULL */
 static char *ObjectOfKind8(int id)
 {
-    char *o = g_objects[id];
+    char *o = (char *)g_objects[id];
     return o && o[0x0A] == 8 ? o : NULL;
 }
 

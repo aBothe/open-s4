@@ -7,6 +7,23 @@
 
 namespace game {
 
+/* The kind of a shared object: the byte at +0x0A (ObjectBase::kind). Each enumerator is the exact byte value, not a bit:
+   0x0A is a building and 0x02 a vehicle. Some kinds have two values (vehicle, building), as the code compares them. */
+enum class ObjectKind : uint8_t {
+    None         = 0x00,
+    Settler      = 0x01,
+    Vehicle      = 0x02,
+    VehicleAlt   = 0x04,
+    Building     = 0x08,
+    BuildingAlt  = 0x0A,
+    Pile         = 0x10,
+    DecoObject   = 0x20,
+    FlyingEntity = 0x40,
+    Animal       = 0x80,
+};
+
+static_assert(sizeof(ObjectKind) == 1, "the kind is one byte");
+
 class ObjectBase {
 public:
     /* 0x4724C0 (thiscall, one argument: the id): the fields, the vtable, and the registration in the object table
@@ -45,7 +62,7 @@ public:
     void     *vtbl;       /* +0x00 */
     int       serial;     /* +0x04: set by the registration */
     uint16_t  id;         /* +0x08 */
-    uint8_t   flag;       /* +0x0A: the object kind byte */
+    ObjectKind kind;      /* +0x0A: the object's kind (see ObjectKind) */
     uint16_t  word0C;     /* +0x0C */
     int       field10;    /* +0x10 */
     int       field14;    /* +0x14 */

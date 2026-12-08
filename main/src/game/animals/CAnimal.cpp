@@ -34,7 +34,7 @@ CAnimal *CAnimal::Construct(int x, int y, int kind, int id)
     ringCount = 0;
     vtbl = ANIMAL_VTBL;
     pos = y * 0x10000 + x; /* overwrites the byte stored above (kept as in the original) */
-    flag = 0x80;
+    this->ObjectBase::kind = ObjectKind::Animal;   /* the parameter `kind` is the animal's kind index, not this byte */
     word0C = (uint16_t)kind;
     field60 = 0;
     byte45 = 0;

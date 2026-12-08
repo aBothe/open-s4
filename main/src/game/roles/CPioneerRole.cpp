@@ -192,7 +192,7 @@ void CPioneerRole::HandleEvent(ObjectBase *settler, RoleEvent *ev)
     case PIONEER_EVENT_GOAL: {
         ObjectBase *target = ROLE_OBJECT_TABLE[ev->objectId];
         uint8_t *entry = GoalTable::Entry(kind, word0C);
-        int r = ((int (CC_THISCALL *)(void *, int, int))VFUNC(target, OBJECT_VT_CHECK))(target, (int)settler->flag, (int)settler->id);
+        int r = ((int (CC_THISCALL *)(void *, int, int))VFUNC(target, OBJECT_VT_CHECK))(target, (int)settler->kind, (int)settler->id);
         if (r != 0 && (target->field14 & 0x3000000)) {
             SetTarget(settler, r);
             settler->field14 |= SETTLER_FLAG_TASK;

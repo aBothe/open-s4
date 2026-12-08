@@ -47,7 +47,7 @@ uint32_t CAnimal::FillRecord()
     UPD_RECORD_UPDATE(UPD_RECORD_OBJ, UPD_RECORD_TABLE, (int)word26, (int)(int8_t)byte44, (int)byte24);
     UPD_RECORD_BYTE44 = byte44;
     UPD_RECORD_BYTE45 = byte45;
-    UPD_RECORD_BYTE0A = flag;
+    UPD_RECORD_BYTE0A = (uint8_t)kind;
     UPD_RECORD_FLAG = ((uint32_t)field14 & 0x80100u) == 0x100u ? 1 : 0;
     return UPD_RECORD_TABLE;
 }

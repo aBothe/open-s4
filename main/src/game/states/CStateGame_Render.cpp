@@ -17,7 +17,6 @@
 #define g_mapObjectIds   GAME_VAR(uint16_t *, 0x00681E08)  /* object id per cell */
 #define g_mapTerritory   GAME_VAR(uint16_t *, 0x009A4124)  /* per cell: index into g_territories */
 #define g_territories    ((const uint8_t *)0x009040F8)     /* 0x14 bytes each; low nibble of the first dword: player slot */
-#define g_objects        ((uint8_t *const *)0x00738A4C)    /* by object id */
 #define g_pIconLayer     GAME_VAR(uint8_t *, 0x00681CEC)
 #define g_pMapVisibility GAME_VAR(void *, 0x0066063C)
 #define g_localPlayerIdx GAME_VAR(int, 0x007D2080)
@@ -76,7 +75,7 @@ SGfxColor *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell)
 {
     unsigned id = g_mapObjectIds[cell];
     const uint8_t *obj;
-    if (id != 0 && (obj = g_objects[id]) != NULL && (obj[0x20] & 0xF0) != 0) {
+    if (id != 0 && (obj = (const uint8_t *)g_objects[id]) != NULL && (obj[0x20] & 0xF0) != 0) {
         uint32_t flags = *(const uint32_t *)(obj + 0x14);
         if (flags & 0x10000000) {
             int category = g_miniMapCategory[obj[0x0A]];

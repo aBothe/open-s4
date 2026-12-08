@@ -373,7 +373,7 @@ void CHouseWorkerRole::TickStep(ObjectBase *settler)
         if (st == 1) {
             if (settler->word0C == 0x14) {
                 ObjectBase *obj = ROLE_OBJECT_TABLE[word22];
-                if (obj != NULL && obj->flag == 1)
+                if (obj != NULL && obj->kind == ObjectKind::Settler)
                     ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 6))(obj, -1);
             }
             ReleaseStep(settler);
@@ -387,8 +387,8 @@ void CHouseWorkerRole::TickStep(ObjectBase *settler)
         }
         ObjectBase *obj = ROLE_OBJECT_TABLE[word22];
         if (obj != NULL) {
-            uint8_t kind = obj->flag;
-            if (kind == 4 || kind == 2)
+            ObjectKind kind = obj->kind;
+            if (kind == ObjectKind::VehicleAlt || kind == ObjectKind::Vehicle)
                 ORIG_469AC0(obj, (int)byteB);
         }
         byteB = 0;

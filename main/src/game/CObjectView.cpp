@@ -8,18 +8,19 @@
 
 namespace game {
 
-bool CObjectView::Matches(uint8_t flag, ObjectKind kind)
+/* the byte of an object's kind is in the category of `kind`; the vehicle and building categories take both of their values */
+bool CObjectView::Matches(uint8_t kindByte, ObjectKind kind)
 {
     switch (kind) {
-    case ObjectKind::Settler:      return flag == 0x01;
-    case ObjectKind::Vehicle:      return flag == 0x02 || flag == 0x04;
-    case ObjectKind::Building:     return flag == 0x08 || flag == 0x0A;
-    case ObjectKind::Pile:         return flag == 0x10;
-    case ObjectKind::DecoObject:   return flag == 0x20;
-    case ObjectKind::FlyingEntity: return flag == 0x40;
-    case ObjectKind::Animal:       return flag == 0x80;
+    case ObjectKind::Vehicle:
+    case ObjectKind::VehicleAlt:
+        return kindByte == (uint8_t)ObjectKind::Vehicle || kindByte == (uint8_t)ObjectKind::VehicleAlt;
+    case ObjectKind::Building:
+    case ObjectKind::BuildingAlt:
+        return kindByte == (uint8_t)ObjectKind::Building || kindByte == (uint8_t)ObjectKind::BuildingAlt;
+    default:
+        return kindByte == (uint8_t)kind;
     }
-    return false;
 }
 
 unsigned CObjectView::Count(ObjectKind kind, int first)

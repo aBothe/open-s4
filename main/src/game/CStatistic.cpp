@@ -7,7 +7,6 @@
 #define g_localPlayer GAME_VAR(int, 0x007D2080)
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
 #define g_playerTeam(p) GAME_VAR(int, 0x008076DC + 4 * (p))
-#define g_objects     ((char **)0x00738A4C) /* object table, index = object id */
 #define g_pAI         GAME_VAR(void *, 0x0065F01C) /* virtual Update = slot 6 */
 #define g_pTiling     GAME_VAR(void *, 0x005F916C) /* virtual Update = slot 2 */
 #define g_ecoSectors  ((void *)0x00779890) /* CEcoSectorManager */

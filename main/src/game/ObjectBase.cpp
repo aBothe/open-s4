@@ -15,7 +15,7 @@ ObjectBase *ObjectBase::Construct(int id)
 {
     serial = -1;
     this->id = (uint16_t)id;
-    flag = 0;
+    kind = ObjectKind::None;
     word0C = 0;
     field10 = 0;
     field14 = 0;

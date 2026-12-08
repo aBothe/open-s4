@@ -54,7 +54,6 @@ static void Trace(const char *format)
 #define g_pGameClock  GAME_VAR(char *, 0x00A32A04) /* +0x20: current tick */
 #define g_localPlayer GAME_VAR(int, 0x007D2080)
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
-#define g_objects     ((char **)0x00738A4C) /* object table, index = object id */
 #define g_mapSize     GAME_VAR(int, 0x006829A8)
 #define g_mapCells    GAME_VAR(uint32_t *, 0x006829A0) /* a dword per cell, low byte = height */
 #define g_pMapVisibility GAME_VAR(void *, 0x0066063C)
@@ -210,26 +209,26 @@ static void ViewOnStoredCell()
 
 void CC_CDECL S4R_UpdateCamera()
 {
-    char *obj = g_objects[g_followId];
-    int   tag = obj ? *(int *)(obj + 4) : 0;
-    if (tag != g_followTag || !obj || !*(int *)(obj + 4)) {
+    ObjectBase *obj = g_objects[g_followId];
+    int   tag = obj ? obj->serial : 0;
+    if (tag != g_followTag || !obj || !obj->serial) {
         ViewOnStoredCell();
         return;
     }
-    int pos = *(int *)(obj + 0x18); /* x in the low word, y in the high word */
-    if ((*(unsigned *)(obj + 0x14) & 0x8000) || !pos) {
+    int pos = obj->pos; /* x in the low word, y in the high word */
+    if (((unsigned)obj->field14 & 0x8000) || !pos) {
         ViewOnStoredCell();
         return;
     }
     char *moving = (char *)RTDynamicCast(obj, 0, TD_IEntity, TD_IMovingEntity, 0);
     int   h      = RenderHeightAt(pos & 0xFFFF, pos >> 16);
-    g_viewCellX  = *(int *)(obj + 0x18) & 0xFFFF;
-    g_viewCellY  = *(int *)(obj + 0x18) >> 16;
-    pos          = *(int *)(obj + 0x18);
+    g_viewCellX  = obj->pos & 0xFFFF;
+    g_viewCellY  = obj->pos >> 16;
+    pos          = obj->pos;
     if (!((bool (CC_THISCALL *)(void *, int, int))VFUNC(g_pMapVisibility, 8))(g_pMapVisibility, pos & 0xFFFF, pos >> 16)) {
         /* the cell is not visible: stop following */
-        g_viewCellX = *(int *)(obj + 0x18) & 0xFFFF;
-        g_viewCellY = *(int *)(obj + 0x18) >> 16;
+        g_viewCellX = obj->pos & 0xFFFF;
+        g_viewCellY = obj->pos >> 16;
         g_followId  = 0;
         g_followTag = 0;
         ViewOnStoredCell();
@@ -238,7 +237,7 @@ void CC_CDECL S4R_UpdateCamera()
     int vx = 0, vy = 0;
     /* quirk of the original kept: an object that is no IMovingEntity puts the view at (0, 0) */
     if (moving) {
-        pos   = *(int *)(obj + 0x18);
+        pos   = obj->pos;
         int x = pos & 0xFFFF, y = pos >> 16;
         ObjectCellToView(&x, &y, &h, &vx, &vy);
         int progress = *(uint8_t *)(moving + 0x45); /* of the step to the next cell, 0-255 */
