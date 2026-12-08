@@ -9,8 +9,8 @@
 
 namespace game {
 namespace animals {
-#define CELL_FLAGS(i)      (((uint8_t *)0x00681CF0)[i])
-#define CELL_IDS_681E08(i) (((int16_t *)0x00681E08)[i])
+#define CELL_FLAGS(i)      (GAME_VAR(uint8_t *, 0x00681CF0)[i])   /* 0x681CF0 and 0x681E08 are pointer variables */
+#define CELL_IDS_681E08(i) (GAME_VAR(int16_t *, 0x00681E08)[i])
 }
 }
 
@@ -88,7 +88,7 @@ void CAnimalManager::PlaceRandomInBlock(int kind, int blockX, int blockY)
     *(uint32_t *)(gen + 0x4C) = s2;
     int ur = (int)((s2 >> 16) & 0xF);
 
-    uint8_t *terrain = (uint8_t *)0x00681E0C;
+    uint8_t *terrain = GAME_VAR(uint8_t *, 0x00681E0C); /* a pointer variable (the map's level bytes, see CLogic g_mapLevel) */
     for (int r = 0; r < 14; r++) {
         if (ur < 16) {
             if (ur < 2)

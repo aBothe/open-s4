@@ -49,8 +49,8 @@ bool IsAnimalTypeId(int id)
    tests 1..4 compare the value with three thresholds (0x805E38, 0x805E48, 0x805E70), 9 is a map object at 0x9A4698,
    12 looks at the 16x16 block of the cell for an animal object (type 0xB8..0xBC). Cells outside 0..63 are false. */
 #define CELL_RECORDS   ((uint8_t *)0x007DB3A8)
-#define CELL_FLAG_BYTES ((uint8_t *)0x00681CF0)
-#define CELL_SHORT_681E08 ((int16_t *)0x00681E08)
+#define CELL_FLAG_BYTES (GAME_VAR(uint8_t *, 0x00681CF0))    /* pointer variables: the tables are where they point */
+#define CELL_SHORT_681E08 (GAME_VAR(int16_t *, 0x00681E08))
 #define CELL_OBJECTS   (*(uint16_t **)0x006829A4) /* the object id of a map cell (a pointer variable) */
 #define OBJECT_TABLE   ((uint8_t **)0x00738A4C)  /* object pointers by id */
 #define THRESH_A       (*(int *)0x00805E38)

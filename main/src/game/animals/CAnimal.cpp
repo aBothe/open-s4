@@ -73,7 +73,7 @@ void CAnimal::SetKind(AnimalKind *kind)
     /* the cell entry: the animal's id at the position's cell (the id table at 0x681E08, MAP_WIDTH cells per row) */
     int W = *(int *)0x006829A8;
     int cell = W * (pos >> 16) + (pos & 0xFFFF);
-    ((int16_t *)0x00681E08)[cell] = (int16_t)id;
+    GAME_VAR(int16_t *, 0x00681E08)[cell] = (int16_t)id;  /* a pointer variable: the table is at the address it holds */
 
     ((game::movement::CWalking *)this)->Reregister();
     posCopy = pos;
