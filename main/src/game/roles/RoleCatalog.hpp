@@ -6,7 +6,11 @@
    Status: REBUILT = in this tree; PARTIAL = analysed, not rebuilt; ID ONLY = id known, class unknown; OPEN = not looked at.
 
    Settler roles (ISettlerRole interface, vtable 0x5C67A8):
-     CARRIER        id 1    CCarrierRole          0x5C6904   OPEN (carries piles between places)
+     CARRIER        id 1    CCarrierRole          0x5C6904   PARTIAL: rebuilt: queue step (slot 9), logic step (slot 10, states
+                                                              10 to 39, incl. the pile search of state 39), release (slot 16).
+                                                              Original: handler (slot 14; cases 24, 25, 27 not read), constructor,
+                                                              destructor, dump, slots 3, 5, 6, 7, 8, 11, 18, 20, 21, 28, 29.
+                                                              Verified: hunt map trace identical; states 6, 16, 17, 18, 19, 21, 22 ran
      HOUSE_WORKER   id 4    CHouseWorkerRole      0x5C7890   REBUILT (all vtable functions except slot 1, the debug dump
                                                               through the stream library, which stays original). Shared role
                                                               of the stone cutter, woodworker, sawmill worker and others, per

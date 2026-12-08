@@ -1,0 +1,46 @@
+/* game/roles/CCarrierRole.hpp - the carrier settler role (RTTI CCarrierRole, vtable 0x5C6904, role id 1 = CARRIER), see s4.h.
+   Carriers take the piles between places. Rebuilt: the queue step (virtual slot 9, 0x445DC0) and the logic step
+   (virtual slot 10, 0x445880: the states 10 to 39, the walk, the object goals, the release and the pile search).
+   Still the original code: the handler (slot 14), the release (slot 16) and the other slots (see carrier_notes.md). */
+#ifndef S4R_CCARRIERROLE_HPP
+#define S4R_CCARRIERROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/ISettlerRole.hpp"
+
+/* CCarrierRole.cpp */
+
+namespace game {
+namespace roles {
+
+class CCarrierRole : public ISettlerRole {
+public:
+    /* 0x445DC0 (thiscall, one argument: the settler; ret 4): takes the next entry of the settler's queue (+0x5C); while
+       the queue has entries the logic step (slot 10) runs, else the release (slot 16 with -1). Virtual slot 9. */
+    void QueueStep(ObjectBase *settler);
+
+    /* 0x445E80 (thiscall, two arguments: the settler, the value; ret 8): the release (virtual slot 16): statistics, cell
+       marks, the work place and the eco sector, then the base release. */
+    void Release16(ObjectBase *settler, int value);
+
+    /* 0x445880 (thiscall, one argument: the settler; ret 4): the logic step, the switch on the role's state byte +4
+       (states 10 to 39; the others return). Virtual slot 10. */
+    void LogicUpdate(ObjectBase *settler);
+
+private:
+    void WalkStep(ObjectBase *settler);      /* states 10 and 37 */
+    void PileSearch(ObjectBase *settler);    /* state 39 */
+    void Release(ObjectBase *settler);       /* the release (slot 16 with -1) */
+};
+
+}
+}
+
+/* the hook entries (thiscall, one argument) */
+/* QueueStep and LogicUpdate: */
+void CC_THISCALL S4R_CCarrierRole_QueueStep(game::roles::CCarrierRole *self, game::ObjectBase *settler);
+void CC_THISCALL S4R_CCarrierRole_LogicUpdate(game::roles::CCarrierRole *self, game::ObjectBase *settler);
+void CC_THISCALL S4R_CCarrierRole_Release16(game::roles::CCarrierRole *self, game::ObjectBase *settler, int value);
+
+#endif
