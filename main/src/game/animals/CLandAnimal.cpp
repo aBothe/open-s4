@@ -3,6 +3,7 @@
  */
 #include "s4.h"
 #include "game/animals/CLandAnimal.hpp"
+#include "game/animals/CAnimalManager.hpp"
 
 namespace game {
 namespace animals {
@@ -37,11 +38,25 @@ CLandAnimal *CLandAnimal::Construct(int x, int y, int kind, int id)
     return this;
 }
 
+/* 0x419240 (thiscall, one argument, unused): virtual slot 9, removes the animal from the manager at 0x68CDB8 by its id
+   (the word at +8) */
+void CLandAnimal::RemoveFromManager(int unused)
+{
+    (void)unused;
+    CAnimalManager *manager = (CAnimalManager *)0x0068CDB8;
+    manager->Remove(*(uint16_t *)((uint8_t *)this + 8));
+}
+
 }
 }
 
-/* the hook entry */
+/* the hook entries */
 game::animals::CLandAnimal *CC_THISCALL S4R_CLandAnimal_Construct(game::animals::CLandAnimal *self, int x, int y, int kind, int id)
 {
     return self->Construct(x, y, kind, id);
+}
+
+void CC_THISCALL S4R_CLandAnimal_RemoveFromManager(game::animals::CLandAnimal *self, int unused)
+{
+    self->RemoveFromManager(unused);
 }

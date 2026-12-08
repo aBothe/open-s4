@@ -704,6 +704,8 @@ static const hooks::Hook kHooks[] = {
     {0x00417590, {0x83, 0xEC, 0x18, 0x8B, 0x15}, (void *)S4R_CAnimalManager_ViewSpawnBlock, "CAnimalManager::ViewSpawnBlock"},
     {0x004173C0, {0x83, 0xEC, 0x14, 0x8B, 0x44}, (void *)S4R_CAnimalManager_SpawnKindAt, "CAnimalManager::SpawnKindAt"},
     {0x00415910, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_CAnimalManager_PlaceKind, "CAnimalManager::PlaceKind"},
+    {0x00415970, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CAnimalManager_Remove, "CAnimalManager::Remove"},
+    {0x00419240, {0x33, 0xC0, 0x66, 0x8B, 0x41}, (void *)S4R_CLandAnimal_RemoveFromManager, "CLandAnimal::RemoveFromManager"},
     {0x00415340, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CAnimalManager_Initialise, "CAnimalManager::Initialise"},
     {0x00475FE0, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_RegisterObject, "game::RegisterObject"},
     {0x00475F50, {0xA1, 0x78, 0xC9, 0x62, 0x00}, (void *)S4R_AllocObjectId, "game::AllocObjectId"},

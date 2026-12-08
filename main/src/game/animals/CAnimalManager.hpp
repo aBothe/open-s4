@@ -31,6 +31,8 @@ public:
     /* 0x415C70 (thiscall, three arguments: the kind, the block x, the block y): the first free cell of the block
        (the inner cells 1..14 of the 16x16 block) gets an animal of the kind */
     void PlaceInBlock(int kind, int blockX, int blockY);
+    /* 0x415970 (thiscall, one argument: the object id): the animal leaves the manager (CAnimalManager_Remove.cpp) */
+    void Remove(int id);
     /* 0x4159E0 (thiscall, three arguments: the kind, the block x, the block y): two random draws give a start cell
        in the block; the cells are scanned with wraparound and the first one that passes the terrain and the
        neighbour tests takes the animal */
@@ -115,6 +117,7 @@ void CC_THISCALL S4R_CAnimalManager_PlaceRandomInBlock(game::animals::CAnimalMan
 void CC_THISCALL S4R_CAnimalManager_PlaceNearObjects(game::animals::CAnimalManager *self, int kind, int x, int y);
 bool CC_THISCALL S4R_CAnimalManager_HasNearCell(game::animals::CAnimalManager *self, int test, int x, int y);
 void CC_THISCALL S4R_CAnimalManager_Update(game::animals::CAnimalManager *self);
+void CC_THISCALL S4R_CAnimalManager_Remove(game::animals::CAnimalManager *self, int id);
 void CC_THISCALL S4R_CAnimalManager_Spawn(game::animals::CAnimalManager *self, int x, int y);
 void CC_THISCALL S4R_CAnimalManager_ViewSpawnCells(game::animals::CAnimalManager *self);
 void CC_THISCALL S4R_CAnimalManager_ViewSpawnBlock(game::animals::CAnimalManager *self);
