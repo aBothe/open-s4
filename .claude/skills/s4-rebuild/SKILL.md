@@ -57,6 +57,23 @@ helper structs in a `.cpp` file.
   file that uses it alone; keep per-class event types and states in that class's `.cpp`. When adding a constant
   to a file, first check the folder's constants header and the other files in the folder for the same value.
 
+## Typed pointers: names, not offsets, for every type (now and later)
+- When a pointer's type is known (a class or struct from `src`, such as `ObjectBase *`, `MovingEntity *`,
+  `CGameSettings *`, `game::movement::CWalking *`), read and write its fields by name, not by `*(T *)(p + 0xNN)`.
+  A new type counts as soon as its header exists, even if it is still a guess.
+- Pin every named offset with a `static_assert(offsetof(...) == 0xNN)` in the header, so a wrong name fails to compile.
+- Arithmetic on a typed pointer scales by `sizeof`. `typed + 0x1E` compiles and silently reads the wrong address
+  (this broke the hunt map once). Offsets past the type's size stay bytes: cast to `uint8_t *` or `char *` first,
+  and comment which owner the field belongs to (for example `+0x2A: the next object of the list (not in Building)`).
+- Check every `+ N` on a pointer that you convert from a raw address: a raw `void *` or `char *` that gets a type
+  changes what `+ N` means.
+- When a type is introduced or extended, sweep its folder and the callers for raw offsets on pointers of that type,
+  and convert the ones the type covers. Leave the rest as bytes and list them in the commit message.
+- When the meaning of a field is not known, name it after its use (`job`, `walker`, `previousSectorListId`) and
+  say in the comment where the name comes from; rename it when the meaning is known.
+- Verify each conversion with the build (no new errors), `checkrets.py`, and a short seed-trace comparison of the
+  hunt map with the affected hooks skipped and on.
+
 ## Workflow for a new function
 **Nested functions:** always rewrite the nested functions too. When a function calls original helpers of its own
 subsystem (the functions it calls that are part of the same work: a file lookup's helpers, a Lua command's
