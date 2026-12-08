@@ -15,8 +15,8 @@ MovingEntity *MovingEntity::Construct(int id)
     byte24 = 0;
     byte25 = 0;
     word26 = 0;
-    word28 = 0;
-    word2A = 0;
+    previousSectorListId = 0;
+    nextSectorListId = 0;
     dword2C = 0;
     dword30 = -1;
     byte34 = (uint8_t)id;
@@ -24,7 +24,7 @@ MovingEntity *MovingEntity::Construct(int id)
     dword3C = 0;
     dword40 = 0;
     byte50 = 0;
-    dword54 = 0;
+    walker = 0;
     byte44 = 0;
     byte45 = 0;
     byte46 = 0;

@@ -57,7 +57,7 @@ void CAnimal::SetKind(AnimalKind *kind)
     /* the walker: a new CWalkingNormal (kind 0); the one held before is deleted when it is not the same */
     game::movement::CWalking *walker = game::movement::CWalking::Create(0, 0);
     bool created = walker != 0;
-    game::movement::CWalking *old = (game::movement::CWalking *)(uintptr_t)dword54;
+    game::movement::CWalking *old = this->walker;
     if ((void *)old == (void *)walker) {
         if (created)
             byte50 = 1;
@@ -66,7 +66,7 @@ void CAnimal::SetKind(AnimalKind *kind)
             ((void (CC_THISCALL *)(void *, int))VFUNC(old, 14))(old, 1); /* the deleting destructor */
         byte50 = created ? 1 : 0;
     }
-    dword54 = (uint32_t)(uintptr_t)walker;
+    this->walker = walker;
     /* the walker's own method of slot 2 (-1, 0), then the registry of the walker (the same layout as CWalking) */
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(walker, 2))(walker, -1, 0);
 

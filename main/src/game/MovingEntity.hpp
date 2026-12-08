@@ -5,6 +5,7 @@
 
 #include "msvc6.h"
 #include "game/ObjectBase.hpp"
+#include "game/movement/CWalking.hpp"
 
 namespace game {
 
@@ -22,8 +23,8 @@ public:
     uint8_t   byte24;     /* +0x24 */
     uint8_t   byte25;     /* +0x25 */
     uint16_t  word26;     /* +0x26 (the kind's count, set by the animal constructor) */
-    uint16_t  word28;     /* +0x28 */
-    uint16_t  word2A;     /* +0x2A */
+    uint16_t  previousSectorListId;     /* +0x28 */
+    uint16_t  nextSectorListId;     /* +0x2A */
     uint32_t  dword2C;    /* +0x2C */
     int       dword30;    /* +0x30: -1 */
     uint8_t   byte34;     /* +0x34: the id's low byte */
@@ -37,14 +38,16 @@ public:
     uint8_t   pad47[0x50 - 0x47];
     uint8_t   byte50;     /* +0x50 */
     uint8_t   pad51[0x54 - 0x51];
-    uint32_t  dword54;    /* +0x54: the walker of the entity (CWalking*) */
+    movement::CWalking *walker; /* +0x54: the walker of the entity */
 };
 
 static_assert(offsetof(MovingEntity, byte24) == 0x24, "byte24");
+static_assert(offsetof(MovingEntity, previousSectorListId) == 0x28, "previousSectorListId: the sector list's previous id");
+static_assert(offsetof(MovingEntity, nextSectorListId) == 0x2A, "nextSectorListId: the sector list's next id");
 static_assert(offsetof(MovingEntity, byte34) == 0x34, "byte34");
 static_assert(offsetof(MovingEntity, byte44) == 0x44, "byte44");
 static_assert(offsetof(MovingEntity, byte50) == 0x50, "byte50");
-static_assert(offsetof(MovingEntity, dword54) == 0x54, "dword54");
+static_assert(offsetof(MovingEntity, walker) == 0x54, "walker");
 
 }
 

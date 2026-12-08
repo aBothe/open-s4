@@ -21,9 +21,9 @@ namespace game {
 void MovingEntity::Destruct()
 {
     vtbl = MOV_VTBL;
-    if (byte50 != 0 && dword54 != 0) {
-        void *walker = (void *)(uintptr_t)dword54;
-        ((void (CC_THISCALL *)(void *, int))VFUNC(walker, 14))(walker, 1);
+    if (byte50 != 0 && walker != 0) {
+        void *w = walker;
+        ((void (CC_THISCALL *)(void *, int))VFUNC(w, 14))(w, 1);
     }
     vtbl = MOV_INNER_VTBL;
     uint8_t *element = (uint8_t *)(uintptr_t)dword38;

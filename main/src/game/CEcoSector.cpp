@@ -15,30 +15,30 @@ int CEcoSector::FirstId(int slot) { return slotHead[slot]; }
    bug of the original kept: an invalid object gives a null pointer which is written through */
 void CEcoSector::Push(int slot, unsigned id)
 {
-    char *obj = (char *)CMapObject::Valid(id);
-    *(uint16_t *)(obj + 0x28) = 0;
+    MovingEntity *obj = (MovingEntity *)CMapObject::Valid(id);
+    obj->previousSectorListId = 0;
     unsigned head = slotHead[slot];
     if (head)
-        *(uint16_t *)((char *)g_objects[head] + 0x28) = (uint16_t)id;
-    *(uint16_t *)(obj + 0x2A) = (uint16_t)head;
+        ((MovingEntity *)g_objects[head])->previousSectorListId = (uint16_t)id;
+    obj->nextSectorListId = (uint16_t)head;
     slotHead[slot] = (uint16_t)id;
-    *(unsigned *)(obj + 0x14) |= 0x40;
+    obj->field14 = (int)((uint32_t)obj->field14 | 0x40u);
 }
 
 /* 0x49A7E0 (ret 4) */
 void CEcoSector::Remove(unsigned id)
 {
-    char    *obj  = (char *)g_objects[id];
-    uint16_t prev = *(uint16_t *)(obj + 0x28), next = *(uint16_t *)(obj + 0x2A);
+    MovingEntity *obj = (MovingEntity *)g_objects[id];
+    uint16_t prev = obj->previousSectorListId, next = obj->nextSectorListId;
     if (prev)
-        *(uint16_t *)((char *)g_objects[prev] + 0x2A) = next;
+        ((MovingEntity *)g_objects[prev])->nextSectorListId = next;
     else
-        slotHead[*(uint16_t *)(obj + 0xC)] = next;
+        slotHead[obj->word0C] = next;
     if (next)
-        *(uint16_t *)((char *)g_objects[next] + 0x28) = prev;
-    *(uint16_t *)(obj + 0x2A) = 0;
-    *(uint16_t *)(obj + 0x28) = 0;
-    *(unsigned *)(obj + 0x14) &= ~0x40u;
+        ((MovingEntity *)g_objects[next])->previousSectorListId = prev;
+    obj->nextSectorListId = 0;
+    obj->previousSectorListId = 0;
+    obj->field14 = (int)((uint32_t)obj->field14 & ~0x40u);
 }
 
 int CC_THISCALL S4R_CEcoSector_FirstId(CEcoSector *self, int slot) { return self->FirstId(slot); }

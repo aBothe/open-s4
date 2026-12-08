@@ -42,7 +42,7 @@ void CAnimal::Move(unsigned arg)
     unsigned newPos = oldPos + MOVE_DIR_DELTA[dir];
     unsigned newCell = MoveCellOf(newPos);
 
-    void *walker = (void *)(uintptr_t)dword54;
+    void *walker = this->walker;
     bool free = ((uint8_t (CC_THISCALL *)(void *, int))VFUNC(walker, 5))(walker, (int)newCell) != 0;
     if (!free || ((uint8_t (CC_THISCALL *)(void *, int))VFUNC(walker, 6))(walker, (int)newCell) == 0) {
         byte74 = (uint8_t)(arg | 0x88);
