@@ -144,7 +144,7 @@ void CStateBriefing::ShowPreview(bool show)
 /* "OK": load the campaign map into new game settings and start the game */
 /* the start of a map file: LoadMap, the network game and the game state. The campaign and mission numbers go
    into the settings (0, 0 for a map that is not a campaign mission); `path` is the map's file name */
-static void StartMapFile(const char *path, int campaign, int mission)
+static void StartMapFile(const char *path, int campaign, int mission, bool testMap = false)
 {
     g_pGfxManager->DisableGfxFile(1);
     if (!FUN_004d0670()) {
@@ -175,7 +175,10 @@ static void StartMapFile(const char *path, int campaign, int mission)
     }
 
     char *gs = g_gameSettings;
-    if (!gs[0x361] || gs[0x360] == 1) {
+    /* test switch (S4REBUILD_MAP with a map file): an editor map without the campaign or release flags is started anyway */
+    if (testMap && (!gs[0x361] || gs[0x360] == 1))
+        S4R_Log("S4REBUILD_MAP: the campaign and release flags of %s are not set, started anyway", path);
+    else if (!gs[0x361] || gs[0x360] == 1) {
         /* bug of the original kept: an English text in the dialog, not one of the text table */
         ShowError(DLG_BRIEFING, "Error reading Campaign Map File!");
         BBSupportTracePrintF(3, "Campaign Map '%s' not Campaign and/or Release Map!", path);
@@ -235,7 +238,7 @@ bool S4R_StartMapFromEnv()
     char path[300];
     crt_snprintf(path, sizeof path, hasSep ? "%s%s" : "Map\\Campaign\\%s%s", v, hasExt ? "" : ".map");
     S4R_Log("S4REBUILD_MAP: starting the map %s", path);
-    StartMapFile(path, 0, 0);
+    StartMapFile(path, 0, 0, true);
     return true;
 }
 

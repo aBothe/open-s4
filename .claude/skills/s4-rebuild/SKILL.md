@@ -43,6 +43,15 @@ helper structs in a `.cpp` file.
   at file scope (`class X;`) when it lives in a namespace: the global one is a different type and shadows the real one.
 - Verify with `build.cmd` (see step 4). A namespace error shows up as "undeclared identifier" or "reference is ambiguous".
 
+## Constants: name the game values, keep the arithmetic
+- Give a name (a `#define` or `constexpr` at the top of the file) to a value that means something in the game or in the
+  control flow: a probability or threshold, a kind or object id, a flag, a mode or state number, a tick period, a
+  special-case value, a game address (`GAME_VAR`), a vtable slot.
+- Keep the arithmetic as literal numbers: shifts (`>> 4`), offsets into structs and records (`+0x20`), sizes of records
+  and entries (`* 42`), bit masks used only for bit operations (`& 0xF`), and small bias or loop terms (`- 2`, `+ 2`,
+  `% 6`, `< 5`). Name a mask only when it is a game flag (`CELL_FLAG_BLOCKED`).
+- When the original code uses a number as an address or a constant, keep its comment with the original address.
+
 ## Workflow for a new function
 **Nested functions:** always rewrite the nested functions too. When a function calls original helpers of its own
 subsystem (the functions it calls that are part of the same work: a file lookup's helpers, a Lua command's

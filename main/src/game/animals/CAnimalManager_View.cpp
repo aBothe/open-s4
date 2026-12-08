@@ -12,16 +12,35 @@
 namespace game {
 namespace animals {
 
-#define LCG_MUL          0x6C078965u                       /* the generator's multiplier (seed * LCG_MUL + 1) */
-#define MAP_WIDTH_VAR    (*(int *)0x006829A8)              /* the map width in cells (64 per row in the tables) */
-#define MAP_LEVEL        ((uint8_t *)0x0086ADBC)           /* a byte per cell: above 100 takes a view spawn */
-#define BLOCK_WORDS      GAME_VAR(uint16_t *, 0x00A094C8)  /* a word per cell: 0xC000 bits and a low nibble */
-#define CELL_FLAGS_VAR   GAME_VAR(uint8_t *, 0x00681CF0)   /* the cell flag bytes (bit 4: not free for these spawns) */
-#define TERRAIN_VAR      GAME_VAR(uint8_t *, 0x00681E0C)   /* the terrain byte per cell (low nibble: the level) */
-#define CELL_RECORD_WORD0(idx) (*(uint16_t *)((uint8_t *)0x007DB3A8 + (idx) * 42))
+/* the game's values (the others are the original's arithmetic, kept as numbers) */
+#define LCG_MUL             0x6C078965u   /* the generator's multiplier: seed * LCG_MUL + 1 */
+#define SPECIAL_CHANCE      0x028F0000u   /* a high word of a seed below this: the rare kind (about 1 in 100) */
+#define SPECIAL_KIND        11            /* the rare kind of SpawnKindAt (also the low nibble a block word may have) */
+#define SPECIAL_KIND_N      2             /* its count argument */
+#define BLOCK_KIND          15            /* the kind ViewSpawnBlock places */
+#define VIEW_LIST           7             /* tableA index of the view kinds' list */
+#define MAP_LEVEL_LIMIT     100           /* a map level above this takes a view spawn */
+#define CELL_FLAG_BLOCKED   4             /* the cell flag (0x681CF0) that keeps a view spawn away */
+#define WORD_FLAG_MASK      0xC300        /* a block word: bits 15, 14 set and bits 9, 8 clear */
+#define WORD_FLAG_SET       0xC000
+#define EFFECTS_SLOT        8             /* the virtual method of the effects object that places the kind */
 
-/* 0x4172D0 (thiscall, no arguments): the cell at the screen's middle (x, y in blocks of 16 around the closest map point,
-   each offset by three draws of 0..7) gets SpawnKindAt when its map level is above 100. The counter goes up by two. */
+/* the map */
+#define MAP_WIDTH_VAR       (*(int *)0x006829A8)           /* the map width in cells */
+#define MAP_LEVEL           ((uint8_t *)0x0086ADBC)        /* a byte per cell: above MAP_LEVEL_LIMIT takes a view spawn */
+#define BLOCK_WORDS         GAME_VAR(uint16_t *, 0x00A094C8) /* a word per cell */
+#define CELL_FLAGS_VAR      GAME_VAR(uint8_t *, 0x00681CF0)  /* the cell flag bytes */
+#define TERRAIN_VAR         GAME_VAR(uint8_t *, 0x00681E0C)  /* the terrain byte per cell */
+#define CELL_RECORDS        ((uint8_t *)0x007DB3A8)         /* the cell records */
+#define CELL_RECORD_WORD0(idx) (*(uint16_t *)(CELL_RECORDS + (idx) * 42))
+
+/* the effects object (CEffects, the object at +0x24 of the logic object) */
+#define LOGIC_VAR           GAME_VAR(void *, 0x00A32A28)
+#define OBJECT_MANAGER_VAR  GAME_VAR(void *, 0x00A32A1C)     /* the object KindTableCount reads */
+
+/* 0x4172D0 (thiscall, no arguments): the cell at the screen's middle (x, y in blocks of 16 around the closest map
+   point, each offset by a draw of 0..7) gets SpawnKindAt when its map level is above MAP_LEVEL_LIMIT. The counter
+   goes up by two. */
 void CAnimalManager::ViewSpawnCells()
 {
     int halfH = g_pGfxEngine->GetOutputHeight() / 2;
@@ -42,13 +61,13 @@ void CAnimalManager::ViewSpawnCells()
 
     if (x < 0 || x >= cellsX || y < 0 || y >= cellsY)
         return;
-    if (MAP_LEVEL[y * 64 + x] * 2 > 200)
+    if (MAP_LEVEL[y * 64 + x] * 2 > 2 * MAP_LEVEL_LIMIT)
         SpawnKindAt(x, y);
 }
 
 /* 0x417590 (thiscall, no arguments): the block at the screen's middle (bx, by from the closest map point and two draws
    of 0..3) is scanned cell by cell (16 rows of 16, each cell with one draw of 0..5). The first cell whose terrain
-   nibble is above the fish minimum and that has no flag 4 gets PlaceKind (kind 15, n = its draw). */
+   nibble is above the fish minimum and that has no CELL_FLAG_BLOCKED gets PlaceKind (BLOCK_KIND, n = its draw). */
 void CAnimalManager::ViewSpawnBlock()
 {
     int W = MAP_WIDTH_VAR;
@@ -83,8 +102,8 @@ void CAnimalManager::ViewSpawnBlock()
             int r6 = (int)((s >> 16) % 6);
             uint8_t al = TERRAIN_VAR[idx];
             int t = (al & 0xF0) ? 0 : (al & 0xF);
-            if (t > fishMin && (CELL_FLAGS_VAR[idx] & 4) == 0) {
-                PlaceKind(bx * 16 + j, by * 16 + k, r6, 15);
+            if (t > fishMin && (CELL_FLAGS_VAR[idx] & CELL_FLAG_BLOCKED) == 0) {
+                PlaceKind(bx * 16 + j, by * 16 + k, r6, BLOCK_KIND);
                 return;
             }
         }
@@ -92,10 +111,10 @@ void CAnimalManager::ViewSpawnBlock()
 }
 
 /* 0x4173C0 (thiscall, two arguments: x, y of a block). The seed step decides: when the high word of the seed is below
-   0x28F (about 1 in 100), the kind is 11 with n = 2; otherwise the kind is drawn from the view list tableA[7] and n is
-   a draw of 0..5. Then a draw gives the offset dx (0..15) and dy (0..15) of a 5x5 area of the block: every word of the
-   area must have its bits 15,14 set and 9,8 clear, and a low nibble of 0 or 11. Then PlaceKind (16 cells of the
-   block per coordinate, the offsets + 2). */
+   SPECIAL_CHANCE (about 1 in 100), the kind is SPECIAL_KIND with n = SPECIAL_KIND_N; otherwise the kind is drawn from
+   the view list tableA[VIEW_LIST] and n is a draw of 0..5. Then a draw gives the offset dx and dy (0..15) of a 5x5
+   area of the block: every word of the area must have the WORD_FLAG bits and a low nibble of 0 or SPECIAL_KIND. Then
+   PlaceKind (the block's cell times 16 plus the offset plus 2). */
 void CAnimalManager::SpawnKindAt(int x, int y)
 {
     int W = MAP_WIDTH_VAR;
@@ -105,12 +124,12 @@ void CAnimalManager::SpawnKindAt(int x, int y)
     viewSeed    = s1;
 
     int kind, n;
-    if ((s1 & 0xFFFF0000u) < 0x028F0000u) {
-        kind = 11;
-        n = 2;
+    if ((s1 & 0xFFFF0000u) < SPECIAL_CHANCE) {
+        kind = SPECIAL_KIND;
+        n = SPECIAL_KIND_N;
     } else {
         int c = viewCounter;   /* cnt, one more than the start of the spawn */
-        util::DwordVector *list = tableA[7];
+        util::DwordVector *list = tableA[VIEW_LIST];
         if (list->begin == 0)
             return;
         int size = (int)(list->end - list->begin);
@@ -142,12 +161,12 @@ void CAnimalManager::SpawnKindAt(int x, int y)
     for (int r = 0; r < 5; r++) {
         for (int c2 = 0; c2 < 5; c2++) {
             uint16_t w = p[r * W + c2];
-            if (w < 0xC000)
+            if (w < WORD_FLAG_SET)
                 return;
-            if ((w & 0xC300) != 0xC000)
+            if ((w & WORD_FLAG_MASK) != WORD_FLAG_SET)
                 return;
             int t = w & 0xF;
-            if (t != 0 && t != 11)
+            if (t != 0 && t != SPECIAL_KIND)
                 return;
         }
     }
@@ -155,18 +174,19 @@ void CAnimalManager::SpawnKindAt(int x, int y)
 }
 
 /* 0x415910 (thiscall, four arguments: x, y, n, kind): the cell (x, y) must be on the map (both below the map width).
-   The kind's table count (KindTableCount) is the first argument of the virtual method at slot 8 of the effects object
-   (CEffects, vtable 0x5D6F74, method 0x4A38F0; the object at +0x24 of the logic object at 0xA32A28), called with
-   (count, 0, x, y, n, 0). That is a separate subsystem (the effects), not rebuilt. Returns the method's result. */
+   The kind's table count (KindTableCount) is the first argument of the virtual method at slot EFFECTS_SLOT of the
+   effects object (CEffects, vtable 0x5D6F74, method 0x4A38F0; the object at +0x24 of the logic object at 0xA32A28),
+   called with (count, 0, x, y, n, 0). That is a separate subsystem (the effects), not rebuilt. Returns the method's
+   result. */
 int CAnimalManager::PlaceKind(int x, int y, int n, int kind)
 {
     int W = MAP_WIDTH_VAR;
     if (!((unsigned)x < (unsigned)W && (unsigned)y < (unsigned)W))
         return 0;
-    uint32_t count = KindTableCount(GAME_VAR(void *, 0x00A32A1C), kind);
-    void *logic = GAME_VAR(void *, 0x00A32A28);
+    uint32_t count = KindTableCount(OBJECT_MANAGER_VAR, kind);
+    void *logic = LOGIC_VAR;
     void *obj = *(void **)((char *)logic + 0x24);
-    return ((int (CC_THISCALL *)(void *, int, int, int, int, int, int))VFUNC(obj, 8))(obj, (int)count, 0, x, y, n, 0);
+    return ((int (CC_THISCALL *)(void *, int, int, int, int, int, int))VFUNC(obj, EFFECTS_SLOT))(obj, (int)count, 0, x, y, n, 0);
 }
 
 }
