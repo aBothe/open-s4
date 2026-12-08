@@ -542,6 +542,9 @@ int             CC_FASTCALL S4R_GfxOwnerId(int cell);                           
 /* CSoundManager.cpp (CSoundManager and its hook targets: CSoundManager.hpp) */
 bool  CC_CDECL    S4R_InitSoundEngine();                                                     /* 0x4ec7b0 */
 bool  CC_CDECL    S4R_InitSoundManager();                                                     /* 0x4ecb50 */
+/* the in-game info dialog (game/states/CStateGame_InfoDialog.cpp): the message procedure 0x53EF70 and its texts 0x53EF00 */
+bool  CC_CDECL    S4R_InGameInfoDialog(int msg, int wParam, int lParam);
+void  CC_CDECL    S4R_InGameInfoDialog_UpdateTexts();
 void  CC_CDECL    S4R_GuiSound(int which);                                                    /* 0x5723d0: 0 hover off, 1 hover on, 2 click, ... */
 
 /* CGameSettings.cpp (CGameSettings and its hook targets: CGameSettings.hpp) */
