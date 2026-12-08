@@ -183,6 +183,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/CHunterRole.hpp"
 #include "game/roles/CPioneerRole.hpp"
+#include "game/roles/CHouseWorkerRole.hpp"
 #include "game/animals/CAnimalQuotas.hpp"
 #include "game/animals/AnimalPool.hpp"
 #include "game/animals/CAnimalManager.hpp"

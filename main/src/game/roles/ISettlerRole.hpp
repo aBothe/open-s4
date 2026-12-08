@@ -31,7 +31,10 @@ public:
     int8_t   byte5;      /* +0x05: set by the base step 0x458F20 */
     int8_t   byte6;      /* +0x06: the kind of the role's action (used as the argument of the job step) */
     int8_t   byte7;      /* +0x07 */
-    char     pad8[0x0E - 0x08];
+    uint16_t word8;     /* +0x08: a count of the walk (CHouseWorkerRole's slot 8 integrates the walk this many times) */
+    char     pad0A[0x0B - 0x0A];
+    uint8_t  byteB;     /* +0x0B: the house worker's work place mark (CHouseWorkerRole); not used by the other roles */
+    char     padC[0x0E - 0x0C];
     int16_t  short0E;    /* +0x0E: a target x (the walk of CPioneerRole) */
     int16_t  short10;    /* +0x10: a target y (the walk of CPioneerRole) */
     char     pad12[0x18 - 0x12];
