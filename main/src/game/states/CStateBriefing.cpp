@@ -142,7 +142,9 @@ void CStateBriefing::ShowPreview(bool show)
 }
 
 /* "OK": load the campaign map into new game settings and start the game */
-static void StartCampaignMission(int campaign, int mission)
+/* the start of a map file: LoadMap, the network game and the game state. The campaign and mission numbers go
+   into the settings (0, 0 for a map that is not a campaign mission); `path` is the map's file name */
+static void StartMapFile(const char *path, int campaign, int mission)
 {
     g_pGfxManager->DisableGfxFile(1);
     if (!FUN_004d0670()) {
@@ -154,8 +156,6 @@ static void StartCampaignMission(int campaign, int mission)
     void *mem      = game_new(0x4C4);
     g_gameSettings = mem ? (char *)new (mem) CGameSettings : NULL;
 
-    char path[256];
-    crt_snprintf(path, 0xFF, g_campaignMapFormat[campaign - 1].CStr(), mission + 1);
     MsvcString file;
     file.InitEmpty();
     bool loaded = false;
@@ -207,6 +207,36 @@ static void StartCampaignMission(int campaign, int mission)
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);
     g_stateListChanged = 1;
     file.Free();
+}
+
+static void StartCampaignMission(int campaign, int mission)
+{
+    char path[256];
+    crt_snprintf(path, 0xFF, g_campaignMapFormat[campaign - 1].CStr(), mission + 1);
+    StartMapFile(path, campaign, mission);
+}
+
+/* test switch (not part of the original): S4REBUILD_MAP=<map> starts that map at once, without the menus. <map> is a
+   file name in Map\Campaign (AO_maya1, or AO_maya1.map) or a path with a backslash. Returns false when the variable
+   is not set or holds "campaign,mission" (S4R_AutoStartBriefingParam). */
+bool S4R_StartMapFromEnv()
+{
+    char v[256];
+    if (!GetEnvironmentVariableA("S4REBUILD_MAP", v, sizeof v) || v[0] == 0 || (v[0] >= '0' && v[0] <= '9'))
+        return false;
+    bool hasSep = false, hasExt = false;
+    int  n = 0;
+    while (v[n]) {
+        if (v[n] == '\\') hasSep = true;
+        n++;
+    }
+    if (n >= 4 && v[n - 4] == '.' && v[n - 3] == 'm' && v[n - 2] == 'a' && v[n - 1] == 'p')
+        hasExt = true;
+    char path[300];
+    crt_snprintf(path, sizeof path, hasSep ? "%s%s" : "Map\\Campaign\\%s%s", v, hasExt ? "" : ".map");
+    S4R_Log("S4REBUILD_MAP: starting the map %s", path);
+    StartMapFile(path, 0, 0);
+    return true;
 }
 
 bool CStateBriefing::HandleEvent(const CEvn_Event *ev)

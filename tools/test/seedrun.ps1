@@ -10,7 +10,9 @@
 param([string]$Mission = "romans1", [string]$Skip = "", [int]$PlaySec = 5, [int]$Every = 10, [switch]$Fast)
 . "$PSScriptRoot\common.ps1"
 if (Test-GameRunning) { Write-Output "S4_Main is running - not starting a test"; exit 2 }
-$MissionMap = @{ romans1 = "1,1"; vikings1 = "2,1"; mayans1 = "3,1" }  # campaign,mission of the menu buttons
+# S4REBUILD_MAP values: "campaign,mission" of the Three Races menu buttons, or a map file in Map\Campaign (ao_maya1 is
+# the add-on's "1. Mayamission"; there is no menu route for it in menu.ps1, so use -Fast for it)
+$MissionMap = @{ romans1 = "1,1"; vikings1 = "2,1"; mayans1 = "3,1"; ao_maya1 = "AO_maya1" }
 
 function Invoke-SeedRun([string]$SkipList, [string]$Out) {
     $env:S4REBUILD_TRACESEED = "$Every"
