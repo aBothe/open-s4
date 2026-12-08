@@ -39,6 +39,11 @@ public:
        the midpoint between the building of the cell's record and the next one of its chain (or of a neighbour)
        takes an animal if the cell is free and of the right terrain */
     void PlaceNearObjects(int kind, int x, int y);
+    /* 0x415E80 (thiscall, no arguments): the animal step of a tick (CAnimalManager_Update.cpp) */
+    void Update();
+    /* 0x417070 (thiscall, two arguments: x, y): the placement step for one cell of the 64-wide grid: the mode from
+       the cell's record, a kind from the mode's list, then one of the placement functions (guessed name) */
+    void Spawn(int x, int y);
 
     AnimalPool      pool;               /* +0x00: the block pool of the animal objects (AnimalPool.hpp) */
     /* the lists of the kinds (+0x60) and of the effects (+0xA4) by land type; 17 entries each (vectors of dwords) */
@@ -95,5 +100,7 @@ void CC_THISCALL S4R_CAnimalManager_PlaceInBlock(game::animals::CAnimalManager *
 void CC_THISCALL S4R_CAnimalManager_PlaceRandomInBlock(game::animals::CAnimalManager *self, int kind, int blockX, int blockY);
 void CC_THISCALL S4R_CAnimalManager_PlaceNearObjects(game::animals::CAnimalManager *self, int kind, int x, int y);
 bool CC_THISCALL S4R_CAnimalManager_HasNearCell(game::animals::CAnimalManager *self, int test, int x, int y);
+void CC_THISCALL S4R_CAnimalManager_Update(game::animals::CAnimalManager *self);
+void CC_THISCALL S4R_CAnimalManager_Spawn(game::animals::CAnimalManager *self, int x, int y);
 
 #endif
