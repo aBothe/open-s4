@@ -61,11 +61,11 @@ static size_t PlayerNameAnsi(char *buf, int player)
     return n;
 }
 
-/* an object of the table if it is a settler-type entry (+0x0a == 8), else NULL */
-static char *ObjectOfKind8(int id)
+/* the object of the table if it is a building (ObjectKind::Building), else NULL */
+static Building *ObjectIfBuilding(int id)
 {
-    char *o = (char *)g_objects[id];
-    return o && o[0x0A] == 8 ? o : NULL;
+    ObjectBase *o = g_objects[id];
+    return o && o->kind == ObjectKind::Building ? (Building *)o : NULL;
 }
 
 /* ------------------------------------------------------------------------ */
@@ -129,10 +129,10 @@ static void OnPlayerLeft(const CEvn_Event *ev)
     for (int kind = 1; kind < 0x53; kind++) {
         if (kind == 0x2E || kind == 0x2F || kind == 0x30)
             continue;
-        for (char *o = ObjectOfKind8(((CObjectLists *)0x006E4F80)->FirstObject((int)ev->wParam, kind)); o;
-             o = ObjectOfKind8(*(uint16_t *)(o + 0x2A))) {
-            if (*(unsigned *)(o + 0x14) & 0x1000) {
-                void *job = *(void **)(o + 0x58);
+        for (Building *o = ObjectIfBuilding(((CObjectLists *)0x006E4F80)->FirstObject((int)ev->wParam, kind)); o;
+             o = ObjectIfBuilding(*(uint16_t *)((char *)o + 0x2A))) {   /* +0x2A: the next object of the list (not in Building) */
+            if (o->field14 & 0x1000) {
+                void *job = o->job;
                 ((void (CC_THISCALL *)(void *))VFUNC(job, 8))(job);
             }
         }

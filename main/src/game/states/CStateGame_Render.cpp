@@ -30,7 +30,14 @@ struct MiniMapColor { uint32_t c[3]; };
 #define g_playerColors   ((const MiniMapColor *)0x007D1404)       /* by player; [12] = other objects */
 #define g_groundColors   ((const MiniMapColor *)0x007D1520)       /* by player slot of the territory */
 #define g_miniMapLayerOn ((const int *)0x007D1508)                /* by category; [3] = territories */
-#define g_miniMapCategory ((const int *)0x007D1790)               /* object kind (+0x0A) -> category, 1 = player colour */
+/* object kind (+0x0A) -> category, 1 = player colour; keyed by ObjectKind (any byte value is a valid key) */
+struct MiniMapCategories {
+    int byKind[256];
+    int operator[](ObjectKind kind) const { return byKind[(uint8_t)kind]; }
+};
+#define g_miniMapCategory (*(const MiniMapCategories *)0x007D1790)
+/* the kind used for a settler with flags & 0xF (not an object kind of the table, but a key of g_miniMapCategory) */
+constexpr ObjectKind kMiniMapSettlerKind = static_cast<ObjectKind>(0x16);
 
 /* ------------------------------------------------------------------------ */
 /* the game's frame and map layers                                           */
@@ -74,21 +81,21 @@ static SGfxColor *SetMiniMapColor(const MiniMapColor &c)
 SGfxColor *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell)
 {
     unsigned id = g_mapObjectIds[cell];
-    const uint8_t *obj;
-    if (id != 0 && (obj = (const uint8_t *)g_objects[id]) != NULL && (obj[0x20] & 0xF0) != 0) {
-        uint32_t flags = *(const uint32_t *)(obj + 0x14);
+    const ObjectBase *obj;
+    if (id != 0 && (obj = g_objects[id]) != NULL && (obj->byte20 & 0xF0) != 0) {
+        uint32_t flags = (uint32_t)obj->field14;
         if (flags & 0x10000000) {
-            int category = g_miniMapCategory[obj[0x0A]];
+            int category = g_miniMapCategory[obj->kind];
             if (g_miniMapLayerOn[category] != 0) {
                 if (category != 1)
                     return SetMiniMapColor(g_playerColors[12]);
                 return SetMiniMapColor(g_playerColors[g_localPlayerIdx]);
             }
         } else {
-            unsigned owner = obj[0x20] >> 4;
-            unsigned kind  = obj[0x0A];
-            if ((flags & 0xF) != 0 && kind == 1)
-                kind = 0x16;
+            unsigned owner = obj->byte20 >> 4;
+            ObjectKind kind = obj->kind;
+            if ((flags & 0xF) != 0 && kind == ObjectKind::Settler)
+                kind = kMiniMapSettlerKind;
             int category = g_miniMapCategory[kind];
             if (g_miniMapLayerOn[category] != 0) {
                 if (category != 1)
