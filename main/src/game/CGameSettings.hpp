@@ -101,6 +101,28 @@ static_assert(__builtin_offsetof(CGameSettings, m_playerCount) == 0x300, "CGameS
 static_assert(__builtin_offsetof(CGameSettings, m_briefingText) == 0x320, "CGameSettings");
 static_assert(__builtin_offsetof(CGameSettings, m_playerName) == 0x380, "CGameSettings");
 static_assert(__builtin_offsetof(CGameSettings, m_4a0) == 0x4A0, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_mapFile) == 0x10, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_arg2c) == 0x2C, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_058) == 0x58, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_playerType) == 0x5C, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_team) == 0x80, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_address) == 0xA4, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_0c8) == 0xC8, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_race) == 0x17C, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_1a0) == 0x1A0, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_1f4) == 0x1F4, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_218) == 0x218, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_gameMode) == 0x290, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_294) == 0x294, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_campaign) == 0x2B4, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_mission) == 0x2B8, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_tipsText) == 0x330, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_title) == 0x340, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_subtitle) == 0x350, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_4a5) == 0x4A5, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_4a6) == 0x4A6, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_editorMap) == 0x360, "CGameSettings");
+static_assert(__builtin_offsetof(CGameSettings, m_campaignMap) == 0x361, "CGameSettings");
 
 /* hook targets */
 extern "C" {

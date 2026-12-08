@@ -82,7 +82,7 @@
 /* delete g_gameSettings (inlined: ~CGameSettings + operator delete) */
 static inline void DeleteGameSettings()
 {
-    char *gs = g_gameSettings;
+    game::CGameSettings *gs = g_gameSettings;
     if (gs) {
         ((CGameSettings *)gs)->~CGameSettings();
         game_delete(gs);

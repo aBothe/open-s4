@@ -99,11 +99,11 @@ void CC_CDECL S4R_BuildSaveList(int saveType, int subType, int)
     S4R_FreeSaveList();
     g_saveName.Assign(g_emptyText);
     if (g_gameSettings) {
-        g_saveIsNetGame = GS_INT(0x290) == 2;
-        if (GS_INT(0x290) == 2) {
+        g_saveIsNetGame = g_gameSettings->m_gameMode == 2;
+        if (g_gameSettings->m_gameMode == 2) {
             MsvcString map;
             map.InitEmpty();
-            map.Assign(*(const MsvcString *)(g_gameSettings + 0x10));
+            map.Assign(g_gameSettings->m_mapFile);
             g_saveName.Assign(map);
             map.Free();
         }

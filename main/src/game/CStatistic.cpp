@@ -66,7 +66,7 @@ void CC_THISCALL S4R_CStatistic_Assign(CStatistic *self, CStatistic *src) { self
 /* ------------------------------------------------------------------------ */
 
 /* a record of 0x1128 bytes per player p at this + 4 + 0x1128 * p (player 0 unused) */
-#define g_pGameSettingsObj  GAME_VAR(char *, 0x007B65C0)
+
 #define g_statSnapshotDone  GAME_VAR(uint8_t, 0x0079F3C4)
 
 /* 0x4BA0B0: land share in percent (the tiling's area of the player * 100 / all land), and its maximum */
@@ -187,7 +187,7 @@ void CC_THISCALL S4R_Statistic_Update(char *self)
     S4R_Statistic_UpdateLand(self);
     S4R_Statistic_UpdateValues(self);
     S4R_Statistic_UpdatePlayers(self);
-    if (*(int *)(g_pGameSettingsObj + 0x2C0) > 0 && !g_statSnapshotDone) {
+    if (g_gameSettings->m_2c0 > 0 && !g_statSnapshotDone) {
         g_statSnapshotDone = 1;
         for (int i = 0; i < 9; i++)
             memcpy((char *)self + 0x107C + 0x1128 * i, (char *)self + 0xA08 + 0x1128 * i, 0x2B * 4);

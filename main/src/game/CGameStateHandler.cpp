@@ -140,7 +140,7 @@ bool CC_CDECL CGameStateHandler::Init()
     void *game = game_new(0x4C4);
     if (game)
         game = new (game) CGameSettings;
-    g_gameSettings = (char *)game;
+    g_gameSettings = (game::CGameSettings *)game;
     if (!FUN_004eb620())
         return false;
 
@@ -148,7 +148,7 @@ bool CC_CDECL CGameStateHandler::Init()
     if (obj)
         obj = FUN_0057c6b0_NetGame_ctor(obj, 0);
     g_pNetGame = obj;
-    FUN_0057c730_NetGame_Start(obj, 1, 1, *(int *)((char *)g_gameSettings + 0x58), NULL);
+    FUN_0057c730_NetGame_Start(obj, 1, 1, g_gameSettings->m_058, NULL);
 
     PushState(STATE_GAME, 0);
     g_stateListChanged = 1;

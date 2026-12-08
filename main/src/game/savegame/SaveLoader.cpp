@@ -257,9 +257,9 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
     void *gs = game_new(0x4C4);
     if (gs)
         gs = new (gs) CGameSettings;
-    g_gameSettings = (char *)gs;
+    g_gameSettings = (game::CGameSettings *)gs;
     S4R_ReadSaveSettings(&name, (CGameSettings *)gs, &l.header);
-    *(uint8_t *)(g_gameSettings + 0x294) = 1;
+    g_gameSettings->m_294 = 1;
 
     g_briefingSubtitle.Assign(l.header.subtitle);
 
@@ -269,17 +269,17 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
     }
     void *net = game_new(0x18);
     if (net)
-        net = FUN_0057c6b0_NetGame_ctor(net, GS_INT(0x290) == 2);
+        net = FUN_0057c6b0_NetGame_ctor(net, g_gameSettings->m_gameMode == 2);
     g_pNetGame = net;
 
-    if (GS_INT(0x290) == 2) {
+    if (g_gameSettings->m_gameMode == 2) {
         FUN_0057c730_NetGame_Start(net, 1, 0, 0, NULL);
-        *(uint8_t *)(g_gameSettings + 0x4A6) = 1;
+        g_gameSettings->m_4a6 = 1;
         CGameStateHandler::PushStateInlined(STATE_NETGAME_LOBBY, 1);
         g_stateListChanged = 1;
         FUN_0057d390(0x41B, 0);
     } else {
-        FUN_0057c730_NetGame_Start(net, 1, 1, GS_INT(0x58), NULL);
+        FUN_0057c730_NetGame_Start(net, 1, 1, g_gameSettings->m_058, NULL);
         CGameStateHandler::PushStateInlined(STATE_GAME, 0);
         g_stateListChanged = 1;
     }

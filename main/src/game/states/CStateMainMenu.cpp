@@ -135,7 +135,7 @@ CGameState *CC_CDECL CStateMainMenu::Create(int param) { return new CStateMainMe
 static bool StartNetGame(void)
 {
     void *settings = game_new(0x4C4);
-    g_gameSettings = settings ? (char *)new (settings) CGameSettings : NULL;
+    g_gameSettings = settings ? new (settings) CGameSettings : NULL;
     int localPlayerCreator = 0;
 
     /* CFile f; (inlined constructor) */
@@ -175,7 +175,7 @@ static bool StartNetGame(void)
         g_stateListChanged = 1;
     } else {
         uint8_t isHost = *((uint8_t *)net + 4);
-        if (g_gameSettings[0x294]) {
+        if (g_gameSettings->m_294) {
             ((void (CC_THISCALL *)(void *))VFUNC(g_pObj_65D6D0, 1))(g_pObj_65D6D0);
             CGameStateHandler::PushState(STATE_NETGAME_LOBBY, isHost);
         } else {
