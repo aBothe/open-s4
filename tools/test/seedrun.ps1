@@ -5,21 +5,29 @@
 #   -Every  ticks between trace lines (default 10), -PlaySec seconds in the mission (keep it short)
 # The logs are copied to build\test\seed-<Mission>-all.log and seed-<Mission>-skip.log.
 # Example: seedrun.ps1 -Mission vikings1 -Skip "CLogic::Update,CLogic::SpreadLevels"
-param([string]$Mission = "romans1", [string]$Skip = "", [int]$PlaySec = 5, [int]$Every = 10)
+#   -Fast  start the mission with S4REBUILD_MAP (campaign,mission) instead of the menu clicks; the traces must be
+#          the same as without it (check once with a menu run and a fast run before relying on it)
+param([string]$Mission = "romans1", [string]$Skip = "", [int]$PlaySec = 5, [int]$Every = 10, [switch]$Fast)
 . "$PSScriptRoot\common.ps1"
 if (Test-GameRunning) { Write-Output "S4_Main is running - not starting a test"; exit 2 }
+$MissionMap = @{ romans1 = "1,1"; vikings1 = "2,1"; mayans1 = "3,1" }  # campaign,mission of the menu buttons
 
 function Invoke-SeedRun([string]$SkipList, [string]$Out) {
     $env:S4REBUILD_TRACESEED = "$Every"
     if ($SkipList) { $env:S4REBUILD_SKIP = $SkipList } else { Remove-Item Env:S4REBUILD_SKIP -ErrorAction SilentlyContinue }
     try {
-        & "$PSScriptRoot\run.ps1" -KeepRunning | Out-Null
-        & "$PSScriptRoot\menu.ps1" -Mission $Mission
+        if ($Fast) {
+            $env:S4REBUILD_MAP = $MissionMap[$Mission]
+            & "$PSScriptRoot\run.ps1" -KeepRunning -WaitFor "starting the game" | Out-Null
+        } else {
+            & "$PSScriptRoot\run.ps1" -KeepRunning | Out-Null
+            & "$PSScriptRoot\menu.ps1" -Mission $Mission
+        }
         Start-Sleep -Seconds $PlaySec
     } finally {
         Stop-Game | Out-Null
         Restore-Config | Out-Null
-        Remove-Item Env:S4REBUILD_TRACESEED, Env:S4REBUILD_SKIP -ErrorAction SilentlyContinue
+        Remove-Item Env:S4REBUILD_TRACESEED, Env:S4REBUILD_SKIP, Env:S4REBUILD_MAP -ErrorAction SilentlyContinue
     }
     Copy-Item $Log (Join-Path $OutDir $Out)
     Select-String -Path (Join-Path $OutDir $Out) -Pattern "installed|left out|main loop left" | ForEach-Object { $_.Line }
@@ -27,10 +35,11 @@ function Invoke-SeedRun([string]$SkipList, [string]$Out) {
     @(Select-String -Path (Join-Path $OutDir $Out) -Pattern "tick \d+:" | ForEach-Object { $_.Line.Substring(14) })
 }
 
-$all = Invoke-SeedRun "" "seed-$Mission-all.log"
+$tag = if ($Fast) { "-fast" } else { "" }
+$all = Invoke-SeedRun "" "seed-$Mission$tag-all.log"
 $all | Where-Object { $_ -notlike "tick *" }
 if (-not $Skip) { $all | Where-Object { $_ -like "tick *" }; return }
-$skipped = Invoke-SeedRun $Skip "seed-$Mission-skip.log"
+$skipped = Invoke-SeedRun $Skip "seed-$Mission$tag-skip.log"
 $skipped | Where-Object { $_ -notlike "tick *" }
 $a = @($all | Where-Object { $_ -like "tick *" }); $b = @($skipped | Where-Object { $_ -like "tick *" })
 $n = [Math]::Min($a.Count, $b.Count); $diff = 0

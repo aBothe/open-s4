@@ -14,6 +14,28 @@ static const int *const kBriefingTextIds[4][4] = {
 
 CGameState *CC_CDECL CStateBriefing::Create(int param) { return new CStateBriefing(param); }
 
+/* test switch (not part of the original): S4REBUILD_MAP=campaign,mission (1-based, e.g. 1,1 for Romans 1) starts
+   that campaign mission from the main menu. The first briefing built after the start sends its OK once, so the
+   single player menus and the clicks are skipped; the mission then starts as with the button. Unset: no effect. */
+static bool s_autoStartPending = false;
+
+bool S4R_AutoStartBriefingParam(int *param)
+{
+    char v[32];
+    if (!GetEnvironmentVariableA("S4REBUILD_MAP", v, sizeof v))
+        return false;
+    int campaign = 0, mission = 0, i = 0;
+    while (v[i] >= '0' && v[i] <= '9') campaign = campaign * 10 + (v[i++] - '0');
+    if (v[i++] != ',')
+        return false;
+    while (v[i] >= '0' && v[i] <= '9') mission = mission * 10 + (v[i++] - '0');
+    if (campaign < 1 || campaign > 4 || mission < 1)
+        return false;
+    *param = campaign | ((mission - 1) << 16);
+    s_autoStartPending = true;
+    return true;
+}
+
 /* 0x4C2420: the four briefing texts of a campaign mission */
 void CC_CDECL CStateBriefing::SetTexts(int campaign, int mission)
 {
@@ -74,6 +96,13 @@ bool CStateBriefing::CreateGui(void *guiSet) { return S4R_CreateGuiEngineWith(gu
 
 bool CStateBriefing::Run()
 {
+    /* S4REBUILD_MAP: the OK is sent from the first Run, not from the constructor: events sent while the state
+       switch blocks the input (InputBlocked) are dropped, and the briefing would wait for a click */
+    if (s_autoStartPending) {
+        s_autoStartPending = false;
+        S4R_Log("S4REBUILD_MAP: briefing OK sent");
+        S4R_SendCommand(CMD_BRIEFING_OK);
+    }
     if (!(g_briefingRenderInit & 1)) {
         g_briefingRenderInit |= 1;
         g_briefingLastRender = timeGetTime();

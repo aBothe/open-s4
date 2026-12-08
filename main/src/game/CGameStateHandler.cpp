@@ -123,7 +123,13 @@ bool CC_CDECL CGameStateHandler::Init()
             PushState(STATE_VIDEO, 1);
             PushState(STATE_VIDEO, 0);
         }
-        PushState(STATE_MAIN_MENU, 0);
+        /* test switch: S4REBUILD_MAP puts the mission's briefing in place of the main menu (CStateBriefing.cpp):
+           the state list creates one state per change, so a state pushed behind the menu would never be created */
+        int briefing;
+        if (S4R_AutoStartBriefingParam(&briefing))
+            PushState(STATE_BRIEFING, briefing);
+        else
+            PushState(STATE_MAIN_MENU, 0);
         return true;
     }
 

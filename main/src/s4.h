@@ -476,6 +476,9 @@ void  CC_CDECL    S4R_UpdateLobbyList();                                        
 
 /* CGameStateHandler.cpp: send a menu command to the current state (CEvn_Event built like the game's inline code) */
 void S4R_SendCommand(unsigned type, unsigned wParam = 0, unsigned lParam = 0);
+/* test switch (not part of the original): S4REBUILD_MAP=campaign,mission (1-based) reads the env var and returns
+   the briefing parameter of that mission; the briefing then sends its OK once (CStateBriefing.cpp) */
+bool S4R_AutoStartBriefingParam(int *param);
 
 /* CStateLocalType.cpp */
 int   CC_CDECL    S4R_GetCampaignProgress(int campaign);                                      /* 0x4e9470 */
