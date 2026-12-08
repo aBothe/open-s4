@@ -55,7 +55,7 @@ public:
        in about 1 of 100 cases) placed in a 5x5 area of the block, when every word of that area passes the test */
     void SpawnKindAt(int x, int y);
     /* 0x415910 (thiscall, four arguments: x, y, n, kind): the cell (x, y) of the map (both below the map width), the
-       kind's table count and the logic's virtual method (slot 8) that creates the animals. Returns that method's result */
+       kind's table count and the virtual method at slot 8 of CEffects (0x4A38F0, not rebuilt). Returns its result */
     int PlaceKind(int x, int y, int n, int kind);
 
     AnimalPool      pool;               /* +0x00: the block pool of the animal objects (AnimalPool.hpp) */

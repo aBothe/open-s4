@@ -155,9 +155,9 @@ void CAnimalManager::SpawnKindAt(int x, int y)
 }
 
 /* 0x415910 (thiscall, four arguments: x, y, n, kind): the cell (x, y) must be on the map (both below the map width).
-   The kind's table count (KindTableCount) is the first argument of the logic object's virtual method at slot 8 (on
-   the object at +0x24 of the logic object at 0xA32A28), called with (count, 0, x, y, n, 0): the creation of the animals
-   is in that method (not rebuilt; the logic object's class is not known yet). Returns the method's result. */
+   The kind's table count (KindTableCount) is the first argument of the virtual method at slot 8 of the effects object
+   (CEffects, vtable 0x5D6F74, method 0x4A38F0; the object at +0x24 of the logic object at 0xA32A28), called with
+   (count, 0, x, y, n, 0). That is a separate subsystem (the effects), not rebuilt. Returns the method's result. */
 int CAnimalManager::PlaceKind(int x, int y, int n, int kind)
 {
     int W = MAP_WIDTH_VAR;
