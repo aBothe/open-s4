@@ -13,6 +13,12 @@ public:
     /* 0x479C50 (thiscall, one argument: the id; the low byte goes to +0x34) */
     MovingEntity *Construct(int id);
 
+    /* the virtual slots and the destructor (MovingEntity_Slots.cpp); slot 1 is a debug dump kept original */
+    void Destruct();                                    /* 0x479CD0, the destructor body */
+    MovingEntity *ScalarDeleting(unsigned flags);       /* 0x479CB0, slot 2 */
+    void SetWalkerChain(void *head, int unused);        /* 0x479FB0, slot 28 */
+    void NoOp4d(int unused);                            /* 0x40D740, slot 27 */
+
     uint8_t   byte24;     /* +0x24 */
     uint8_t   byte25;     /* +0x25 */
     uint16_t  word26;     /* +0x26 (the kind's count, set by the animal constructor) */
@@ -44,5 +50,9 @@ static_assert(offsetof(MovingEntity, dword54) == 0x54, "dword54");
 
 /* the hook entry (thiscall, one argument) */
 game::MovingEntity *CC_THISCALL S4R_MovingEntity_Construct(game::MovingEntity *self, int id);
+void CC_THISCALL S4R_MovingEntity_Destruct(game::MovingEntity *self);
+game::MovingEntity *CC_THISCALL S4R_MovingEntity_ScalarDeleting(game::MovingEntity *self, unsigned flags);
+void CC_THISCALL S4R_MovingEntity_SetWalkerChain(game::MovingEntity *self, void *head, int unused);
+void CC_THISCALL S4R_MovingEntity_NoOp4d(game::MovingEntity *self, int unused);
 
 #endif
