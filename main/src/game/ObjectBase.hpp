@@ -16,6 +16,32 @@ public:
     /* 0x470C70 (thiscall, one argument; ret 4): the dword at +0x30 gets the object manager's answer for (arg, id) */
     void SetTaskByManager(int arg);
 
+    /* the virtual slots (ObjectBase_Slots.cpp); slot 1 is a debug dump kept original, slot 5 a CRT thunk */
+    int StampValue();                                   /* 0x40C510, slot 0 */
+    ObjectBase *ScalarDeleting(unsigned flags);         /* 0x472550, slot 2 */
+    void Destruct();                                    /* 0x472570, the destructor body */
+    void ClearFlagBits9And10();                         /* 0x472840, slot 3 */
+    void NoOp();                                        /* 0x40D6D0, slot 4 */
+    unsigned AddByte21(int amount);                     /* 0x472890, slot 6 */
+    void NotifyWithValue(int first, int value);         /* 0x472910, slot 7 */
+    void SubByte21(int amount);                         /* 0x4728D0, slot 8 */
+    void NoOp4(int unused);                             /* 0x40D6E0, slot 9 */
+    unsigned GetByte21();                               /* 0x472A60, slot 10 */
+    unsigned ReturnZero();                              /* 0x472A50, slot 11 */
+    void NoOp8(int a, int b);                           /* 0x472950, slot 12 */
+    void SetPosAndRegister(int p);                      /* 0x472960, slot 13 */
+    void UnregisterAndHold();                           /* 0x4729B0, slot 14 */
+    unsigned ReturnZero15();                            /* 0x40D6F0, slot 15 */
+    void NoOp4b(int unused);                            /* 0x472A00, slot 16 */
+    void NoOp8b(int a, int b);                          /* 0x472A10, slot 17 */
+    unsigned ReturnZero4(int unused);                   /* 0x472A20, slot 18 */
+    void RegisterIfFlag25();                            /* 0x472A70, slot 19 */
+    void NoOp4c(int unused);                            /* 0x472540, slot 20 */
+    unsigned ReturnZero21();                            /* 0x40D700, slot 21 */
+    unsigned ReturnZero22(int unused);                  /* 0x40D710, slot 22 */
+    unsigned ReturnZero23(int unused);                  /* 0x40D720, slot 23 */
+    unsigned ReturnZero24(int unused);                  /* 0x40D730, slot 24 */
+
     void     *vtbl;       /* +0x00 */
     int       serial;     /* +0x04: set by the registration */
     uint16_t  id;         /* +0x08 */
@@ -39,5 +65,29 @@ static_assert(offsetof(ObjectBase, pos) == 0x18, "pos");
 /* the hook entry (thiscall, one argument) */
 game::ObjectBase *CC_THISCALL S4R_ObjectBase_Construct(game::ObjectBase *self, int id);
 void CC_THISCALL S4R_ObjectBase_SetTaskByManager(game::ObjectBase *self, int arg);
+int CC_THISCALL S4R_ObjectBase_StampValue(game::ObjectBase *self);
+game::ObjectBase *CC_THISCALL S4R_ObjectBase_ScalarDeleting(game::ObjectBase *self, unsigned flags);
+void CC_THISCALL S4R_ObjectBase_Destruct(game::ObjectBase *self);
+void CC_THISCALL S4R_ObjectBase_ClearFlagBits9And10(game::ObjectBase *self);
+void CC_THISCALL S4R_ObjectBase_NoOp(game::ObjectBase *self);
+unsigned CC_THISCALL S4R_ObjectBase_AddByte21(game::ObjectBase *self, int amount);
+void CC_THISCALL S4R_ObjectBase_NotifyWithValue(game::ObjectBase *self, int first, int value);
+void CC_THISCALL S4R_ObjectBase_SubByte21(game::ObjectBase *self, int amount);
+void CC_THISCALL S4R_ObjectBase_NoOp4(game::ObjectBase *self, int unused);
+unsigned CC_THISCALL S4R_ObjectBase_GetByte21(game::ObjectBase *self);
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero(game::ObjectBase *self);
+void CC_THISCALL S4R_ObjectBase_NoOp8(game::ObjectBase *self, int a, int b);
+void CC_THISCALL S4R_ObjectBase_SetPosAndRegister(game::ObjectBase *self, int p);
+void CC_THISCALL S4R_ObjectBase_UnregisterAndHold(game::ObjectBase *self);
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero15(game::ObjectBase *self);
+void CC_THISCALL S4R_ObjectBase_NoOp4b(game::ObjectBase *self, int unused);
+void CC_THISCALL S4R_ObjectBase_NoOp8b(game::ObjectBase *self, int a, int b);
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero4(game::ObjectBase *self, int unused);
+void CC_THISCALL S4R_ObjectBase_RegisterIfFlag25(game::ObjectBase *self);
+void CC_THISCALL S4R_ObjectBase_NoOp4c(game::ObjectBase *self, int unused);
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero21(game::ObjectBase *self);
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero22(game::ObjectBase *self, int unused);
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero23(game::ObjectBase *self, int unused);
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero24(game::ObjectBase *self, int unused);
 
 #endif
