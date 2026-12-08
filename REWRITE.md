@@ -93,7 +93,7 @@ In order of fit with what is done:
 
 Larger blocks for later: script (the script registry CScriptManager and most of the script code are rebuilt; still
 original: the handler-list save and load (0x47D6C0, 0x47D700), the library walkers the init calls (0x4875F0, 0x487750),
-the script loader (0x47EC40, 0x47DB80 StartResources) and the save/load slots (0x47EB70, 0x47EBE0), plus the Lua command
+StartResources (0x47DB80; the script loader 0x47EC40 is rebuilt) and the save/load slots (0x47EB70, 0x47EBE0), plus the Lua command
 library at 0x47F900-0x487440), animals (about 17 KB), network (CSimpleNet,
 CGameHost, CClient, about 20 KB; needs multiplayer tests), the in-game GUI dialog procedures (about 130 KB,
 7.5 KB done), and the core simulation: settlers and their roles, buildings, path finding (CWalking*,

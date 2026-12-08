@@ -67,6 +67,24 @@ static bool __attribute__((noinline)) ReadScriptFile(io::CFileEx *f, const char 
     return false;
 }
 
+/* the whole file `name` as script text: *buf (game_new, the caller frees it with game_delete) and *size. False when the
+ * file cannot be opened or read: the original's CStdScriptFile (0x4878D0) and its CBBFileException are caught here */
+bool S4R_ReadScriptText(const char *name, char **buf, unsigned *size)
+{
+    *buf = NULL;
+    *size = 0;
+    io::CFileEx f;
+    FileEx_Construct(&f);
+    bool ok = ReadScriptFile(&f, name, buf, size);
+    S4R_CFileEx_Close(FileEx_Base(&f), FILEEX_H, 0x92);
+    FileEx_Destruct(&f);
+    if (!ok && *buf) {
+        game_delete(*buf);
+        *buf = NULL;
+    }
+    return ok;
+}
+
 /* 0x47f120 */
 bool CC_THISCALL S4R_LoadScriptFile(SLuaHolder *holder, const char *name)
 {

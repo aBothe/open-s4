@@ -16,6 +16,8 @@ void CC_THISCALL S4R_LuaHolderDestroy(SLuaHolder *holder);
 bool CC_THISCALL S4R_RunScriptFile(SLuaHolder *holder, IScriptFile *file);
 /* 0x47f120: reads the file name and runs its text in the holder's state; false if it cannot be read or run */
 bool CC_THISCALL S4R_LoadScriptFile(SLuaHolder *holder, const char *name);
+/* the whole file `name` as script text (*buf, game_new'd, freed with game_delete; *size); false when it cannot be read */
+bool S4R_ReadScriptText(const char *name, char **buf, unsigned *size);
 /* 0x47f600: the global `name` becomes the number (lo, hi as the two halves of a double); nothing if name is null */
 void CC_THISCALL S4R_SetGlobalValue(SLuaHolder *holder, const char *name, unsigned lo, unsigned hi);
 }

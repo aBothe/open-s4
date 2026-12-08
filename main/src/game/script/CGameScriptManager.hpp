@@ -32,6 +32,8 @@ struct SScriptHandlers {
     int  Find(int fn);     /* 0x47d5e0 (ret 4): the index of fn in ids, -1 */
     void Add(int fn);      /* 0x47d620 (ret 4): fn goes into the first free slot, or to the end; a present fn is not added twice */
     void Remove(int fn);   /* 0x47d690 (ret 4): fn's slot is freed, the count is trimmed past the free slots at its end */
+    void Load(void *s);    /* 0x47d6c0 (ret 4): the list from the save stream */
+    void Save(void *s);    /* 0x47d700 (ret 4): the list to the save stream */
 };
 }
 
@@ -47,6 +49,8 @@ public:
     ~CGameScriptManager();                                   /* 0x47d7d0 (ret 0): Release */
     void Load(const void *data, unsigned size);              /* 0x47db10 (ret 8): the script text is kept, the handlers are cleared */
     void Start();                                            /* 0x47db40 (ret 0): runs the text, register_functions, new_game */
+    void LoadScript(const char *text, unsigned len, const char *file, bool flag); /* 0x47ec40 (ret 0x10): see CGameScriptManager_Loader.cpp */
+    void StartResources(int level, int a, int b, int c, int d); /* 0x47db80 (ret 0x14): see CGameScriptManager_Resources.cpp */
     void FireEvent(int ev);                               /* 0x47ddf0 (ret 4): call every handler of the event */
     void FireEvent(int ev, int a);                           /* 0x47de90 (ret 8) */
     void FireEvent(int ev, int a, int b);                    /* 0x47df60 (ret 0xC) */
@@ -77,6 +81,13 @@ private:
     void ClearHandlers();                                    /* 0x47d910: every handler list empty */
     void Release();                                          /* 0x47d940: the registry, the Lua state and the text are freed */
 public:
+    void LoadChunk(void *s);                                 /* 0x47eb70 (vtable slot 0, ret 4): the script chunk, read */
+    void SaveChunk(void *s);                                 /* 0x47ebe0 (vtable slot 1, ret 4): the script chunk, written */
+    void LoadBody(void *s);                                  /* 0x47ea20 (ret 4): the state, read (see CGameScriptManager_SaveLoad.cpp) */
+    void SaveBody(void *s);                                  /* 0x47eaf0 (ret 4): the state, written */
+    void GetVars(double *out, int n);                        /* 0x47e8f0 (ret 8): Vars.Save1 .. Save<n> as numbers */
+    void SetVars(const double *in, int n);                   /* 0x47e980 (ret 8): the same keys set to numbers */
+public:
 
     const void      *vtable;                                 /* +0x00 */
     int              loadState;                              /* +0x04: 1 after Load (the script text is there), 3 after Start */
@@ -105,6 +116,10 @@ void CC_THISCALL S4R_CGameScriptManager_Update(CGameScriptManager *self, unsigne
 CGameScriptManager *CC_THISCALL S4R_CGameScriptManager_ctor(CGameScriptManager *self);
 void CC_THISCALL S4R_CGameScriptManager_Start(CGameScriptManager *self);
 void CC_THISCALL S4R_CGameScriptManager_Load(CGameScriptManager *self, const void *data, unsigned size);
+void CC_THISCALL S4R_CGameScriptManager_LoadScript(CGameScriptManager *self, const char *text, unsigned len, const char *file, int flag);
+void CC_THISCALL S4R_CGameScriptManager_LoadChunk(CGameScriptManager *self, void *s);
+void CC_THISCALL S4R_CGameScriptManager_SaveChunk(CGameScriptManager *self, void *s);
+void CC_THISCALL S4R_CGameScriptManager_StartResources(CGameScriptManager *self, int level, int a, int b, int c, int d);
 void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(CGameScriptManager *self, int flags);
 
 #endif

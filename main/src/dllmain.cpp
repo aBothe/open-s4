@@ -526,6 +526,8 @@ static const hooks::Hook kHooks[] = {
     {0x0047DB40, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CGameScriptManager_Start, "CGameScriptManager Start"},
     {0x0047D7B0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CGameScriptManager_DeletingDtor, "CGameScriptManager deleting dtor"},
     {0x0047DB10, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CGameScriptManager_Load, "CGameScriptManager Load"},
+    {0x0047EC40, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_CGameScriptManager_LoadScript, "CGameScriptManager LoadScript"},
+    {0x0047DB80, {0x6A, 0xFF, 0x68, 0x7B, 0x49}, (void *)S4R_CGameScriptManager_StartResources, "CGameScriptManager StartResources"},
     {0x0047D5E0, {0x55, 0x56, 0x8B, 0x31, 0x83}, (void *)S4R_SScriptHandlers_Find, "script handler list Find"},
     {0x0047D620, {0x53, 0x55, 0x56, 0x8B, 0xF1}, (void *)S4R_SScriptHandlers_Add, "script handler list Add"},
     {0x0047D690, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_SScriptHandlers_Remove, "script handler list Remove"},
