@@ -276,6 +276,20 @@ static unsigned EventTarget()
     return target ? (unsigned)(uintptr_t)*target : 0;
 }
 
+/* test switch: the milliseconds per tick from S4REBUILD_TICKMS (0 when unset: the game's own steps) */
+static DWORD TestTickMs()
+{
+    static bool read  = false;
+    static DWORD value = 0;
+    if (!read) {
+        char v[16];
+        read = true;
+        if (GetEnvironmentVariableA("S4REBUILD_TICKMS", v, sizeof v))
+            value = (DWORD)atoi(v);
+    }
+    return value;
+}
+
 bool CStateGame::Run()
 {
     FrameDrawn()       = 0;
@@ -296,6 +310,10 @@ bool CStateGame::Run()
     } else {
         step = 0x47u / (unsigned)(g_gameSpeed - 1);
     }
+    /* test switch (not part of the original): S4REBUILD_TICKMS=N sets the milliseconds per game tick (the simulation
+       counts ticks, so a mission without input gives the same tick trace; see README) */
+    if (DWORD test = TestTickMs())
+        step = test;
     if (g_cfgBorderScroll && g_cfgFullscreen)
         BorderScroll();
 

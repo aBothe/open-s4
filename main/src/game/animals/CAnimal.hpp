@@ -29,6 +29,22 @@ public:
     /* 0x418910 (thiscall, one argument: the AnimalKind entry): the kind's flags, a walker (CWalkingNormal) for the
        animal, its cell entry, a random direction (0..5) and the virtual method of slot 32 */
     void SetKind(AnimalKind *kind);
+    /* 0x413950 (thiscall, one argument: a flag; virtual slot 32 of the animal classes): loads the animation record of
+       the object's current record pointer (+0x5C, its byte 8) into the fields, sets the state 0x48, and calls the
+       object manager (0x470C70) for the flag */
+    void SetRecord(int flag);
+    /* 0x413BC0 (thiscall, one argument: a flag): the record pointer of the walker chain (+0x58 -> +4 -> *) changed:
+       store it, call virtual slot 32 with the flag; the state goes to 0. Without a change: slot 32 with 1 when the flag is set */
+    void SetPending(int flag);
+    /* 0x413C60 (thiscall, one argument: a flag): the state 2 with the record pointer of the walker chain */
+    void SetState2(int flag);
+    /* 0x413CA0 (thiscall, one argument: a flag): the state 3 with the record pointer of the walker chain */
+    void SetState3(int flag);
+    /* 0x413CE0 (thiscall, no arguments): the state 4 with the record pointer of the walker chain, slot 32 with 1, and
+       +0x46 = 10 */
+    void SetState4();
+    /* 0x413D10 (thiscall, no arguments): the state 5 (the speed byte +0x78 minus 1, or 0), the object manager (0x470C70) with 1 */
+    void SetState5();
 
     void     *field58;    /* +0x58: this + 0x64 (set by the land animal constructor) */
     int       field5C;    /* +0x5C */
@@ -37,9 +53,12 @@ public:
     RingNode *ring;       /* +0x68: the sentinel of the ring list (the nodes are freed by the land animal) */
     int       ringCount;  /* +0x6C */
     void     *kindEntry;  /* +0x70: the AnimalKind of the animal (set by SetKind) */
-    uint8_t   pad74;
+    uint8_t   byte74;     /* +0x74: 0x48 (set by SetRecord) */
     uint8_t   byte75;     /* +0x75: 10 */
-    uint8_t   pad76[6];
+    uint8_t   byte76;     /* +0x76: the record's byte 4 (the sub-state for the animation table) */
+    uint8_t   byte77;     /* +0x77: the record's byte 7 */
+    uint8_t   byte78;     /* +0x78: the record's byte 8 */
+    uint8_t   pad79[3];
     int       field7C;    /* +0x7C: 0 */
     int       field80;    /* +0x80: -1 */
     uint8_t   pad84[4];
@@ -59,6 +78,8 @@ static_assert(offsetof(CAnimal, ring) == 0x68, "ring");
 static_assert(offsetof(CAnimal, byte75) == 0x75, "byte75");
 static_assert(offsetof(CAnimal, field80) == 0x80, "field80");
 static_assert(offsetof(CAnimal, fieldA4) == 0xA4, "fieldA4");
+static_assert(offsetof(CAnimal, byte74) == 0x74, "byte74");
+static_assert(offsetof(CAnimal, byte78) == 0x78, "byte78");
 
 /* a task of the animal (RTTI CEntityTask, vtable 0x5C3018): the payload of a ring node, from node+8. Its fields are
    those of the record the registration builds (0x416D10). */
@@ -101,5 +122,11 @@ game::animals::CAnimal *CC_THISCALL S4R_CAnimal_Construct(game::animals::CAnimal
 uint32_t CC_THISCALL S4R_KindTableCount(void *obj, int index);
 void CC_CDECL S4R_AddKindTasks(game::animals::CAnimal *animal, int kind);
 void CC_THISCALL S4R_CAnimal_SetKind(game::animals::CAnimal *self, game::animals::AnimalKind *kind);
+void CC_THISCALL S4R_CAnimal_SetRecord(game::animals::CAnimal *self, int flag);
+void CC_THISCALL S4R_CAnimal_SetPending(game::animals::CAnimal *self, int flag);
+void CC_THISCALL S4R_CAnimal_SetState2(game::animals::CAnimal *self, int flag);
+void CC_THISCALL S4R_CAnimal_SetState3(game::animals::CAnimal *self, int flag);
+void CC_THISCALL S4R_CAnimal_SetState4(game::animals::CAnimal *self);
+void CC_THISCALL S4R_CAnimal_SetState5(game::animals::CAnimal *self);
 
 #endif
