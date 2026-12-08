@@ -117,8 +117,8 @@ CGameScriptManager *CC_THISCALL S4R_CGameScriptManager_ctor(CGameScriptManager *
 void CC_THISCALL S4R_CGameScriptManager_Start(CGameScriptManager *self);
 void CC_THISCALL S4R_CGameScriptManager_Load(CGameScriptManager *self, const void *data, unsigned size);
 void CC_THISCALL S4R_CGameScriptManager_LoadScript(CGameScriptManager *self, const char *text, unsigned len, const char *file, int flag);
-void CC_THISCALL S4R_CGameScriptManager_LoadChunk(CGameScriptManager *self, void *s);
-void CC_THISCALL S4R_CGameScriptManager_SaveChunk(CGameScriptManager *self, void *s);
+void CC_STDCALL S4R_CGameScriptManager_LoadChunk(CGameScriptManager *self, void *s);
+void CC_STDCALL S4R_CGameScriptManager_SaveChunk(CGameScriptManager *self, void *s);
 void CC_THISCALL S4R_CGameScriptManager_StartResources(CGameScriptManager *self, int level, int a, int b, int c, int d);
 void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(CGameScriptManager *self, int flags);
 
