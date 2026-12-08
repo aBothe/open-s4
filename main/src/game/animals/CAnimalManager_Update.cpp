@@ -17,10 +17,6 @@ namespace animals {
 #define CELL_IDS_9A4    ((uint16_t *)0x009A4698)   /* 0x14-byte entries per cell: the object id is the first short */
 #define KIND_RECORDS    ((uint8_t *)0x0068C9A4)    /* the animal kinds: 0x28-byte records (flag byte at +0, count at +0x10, limit at +0x18) */
 
-/* the original's functions called by Update (thiscall, no arguments): the view-centred spawns, not rebuilt yet */
-#define FUN_004172D0_ViewSpawn ((void (CC_THISCALL *)(CAnimalManager *))0x004172D0)
-#define FUN_00417590_ViewSpawn ((void (CC_THISCALL *)(CAnimalManager *))0x00417590)
-
 /* one step of the game's random generator: the draw counter goes up, the seed moves on; returns the new seed */
 static uint32_t DrawSeed(uint8_t *gen)
 {
@@ -44,10 +40,10 @@ void CAnimalManager::Update()
     }
     if (counter174 > 10) {
         counter174 = 0;
-        FUN_004172D0_ViewSpawn(this);
+        ViewSpawnCells();
     }
     if (counter174 % 3 == 0)
-        FUN_00417590_ViewSpawn(this);
+        ViewSpawnBlock();
 }
 
 /* 0x417070 (thiscall, two arguments: x, y): the cell (x, y) of the 64-wide grid. Its record gives the placement mode:

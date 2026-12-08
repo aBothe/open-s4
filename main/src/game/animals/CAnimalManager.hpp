@@ -44,6 +44,19 @@ public:
     /* 0x417070 (thiscall, two arguments: x, y): the placement step for one cell of the 64-wide grid: the mode from
        the cell's record, a kind from the mode's list, then one of the placement functions (guessed name) */
     void Spawn(int x, int y);
+    /* 0x4172D0 (thiscall, no arguments): a view spawn: a cell near the middle of the screen (GetClosestMapPoint) with
+       two draws of the view generator; the cell's map level above 100 gives SpawnKindAt there */
+    void ViewSpawnCells();
+    /* 0x417590 (thiscall, no arguments): the other view spawn: the 16x16 block near the middle of the screen; the first
+       cell of the block (in row order, after the draws) that is not flagged and has a terrain above the fish minimum
+       gets a kind 15 animal (PlaceKind) */
+    void ViewSpawnBlock();
+    /* 0x4173C0 (thiscall, two arguments: x, y of a block): a kind from the list of the view kinds (tableA[7], or kind 11
+       in about 1 of 100 cases) placed in a 5x5 area of the block, when every word of that area passes the test */
+    void SpawnKindAt(int x, int y);
+    /* 0x415910 (thiscall, four arguments: x, y, n, kind): the cell (x, y) of the map (both below the map width), the
+       kind's table count and the logic's virtual method (slot 8) that creates the animals. Returns that method's result */
+    int PlaceKind(int x, int y, int n, int kind);
 
     AnimalPool      pool;               /* +0x00: the block pool of the animal objects (AnimalPool.hpp) */
     /* the lists of the kinds (+0x60) and of the effects (+0xA4) by land type; 17 entries each (vectors of dwords) */
@@ -71,7 +84,8 @@ public:
     util::DwordVector cells164;         /* +0x164: not filled by the initialiser */
     int             counter174;         /* +0x174: the animal update's counter (set to 0 here) */
     int             fishMin;            /* +0x178 */
-    uint8_t         pad_17C[0x184 - 0x17C];
+    uint32_t        viewSeed;           /* +0x17C: the generator of the view spawns (its own seed, not the game's) */
+    int             viewCounter;        /* +0x180: its draw counter */
     CAnimalQuotas  *quotas;             /* +0x184 */
 };
 
@@ -102,5 +116,9 @@ void CC_THISCALL S4R_CAnimalManager_PlaceNearObjects(game::animals::CAnimalManag
 bool CC_THISCALL S4R_CAnimalManager_HasNearCell(game::animals::CAnimalManager *self, int test, int x, int y);
 void CC_THISCALL S4R_CAnimalManager_Update(game::animals::CAnimalManager *self);
 void CC_THISCALL S4R_CAnimalManager_Spawn(game::animals::CAnimalManager *self, int x, int y);
+void CC_THISCALL S4R_CAnimalManager_ViewSpawnCells(game::animals::CAnimalManager *self);
+void CC_THISCALL S4R_CAnimalManager_ViewSpawnBlock(game::animals::CAnimalManager *self);
+void CC_THISCALL S4R_CAnimalManager_SpawnKindAt(game::animals::CAnimalManager *self, int x, int y);
+int CC_THISCALL S4R_CAnimalManager_PlaceKind(game::animals::CAnimalManager *self, int x, int y, int n, int kind);
 
 #endif
