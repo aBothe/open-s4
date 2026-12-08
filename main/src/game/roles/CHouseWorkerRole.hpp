@@ -42,7 +42,7 @@ public:
     void ClearWalk(ObjectBase *settler);
 
     /* 0x44F040 (thiscall, one argument: the settler; ret 4): makes the walker of the settler's player (0x5257F0 with the
-       player and 1), calls the walker's slot 2 with (-1, 0) and returns the walker. Virtual slot 5. */
+       type 1 and the player), calls the walker's slot 2 with (-1, 0) and returns the walker. Virtual slot 5. */
     void *MakeWalker(ObjectBase *settler);
 
     /* 0x44EEB0 (thiscall, no arguments): the constant 4 (the role's kind size). Virtual slot 18. */

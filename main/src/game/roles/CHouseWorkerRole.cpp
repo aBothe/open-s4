@@ -45,7 +45,7 @@
 #define ORIG_41A560(o, a)  ((void (CC_THISCALL *)(void *, int))0x0041A560)(o, a)            /* ret 4 */
 #define ORIG_469AC0(o, a)  ((void (CC_THISCALL *)(void *, int))0x00469AC0)(o, a)            /* ret 4: the object's work count */
 #define ORIG_526010(s)     ((void (CC_CDECL *)(ObjectBase *))0x00526010)(s)            /* cdecl, the walk's cleanup (ret 0) */
-#define ORIG_5257F0(p, a)  ((void *(CC_CDECL *)(int, int))0x005257F0)(p, a)            /* cdecl, the walker factory (ret 0) */
+#define ORIG_5257F0(type, player)  ((void *(CC_CDECL *)(int, int))0x005257F0)(type, player)   /* cdecl, the walker factory (ret 0): (type, player) */
 
 #define TEXT_UNKNOWN_EVENT  ((const char *)0x00629D10)   /* "ConvertEventIntoGoal HouseWorker - unknown event %u" */
 
@@ -271,7 +271,7 @@ void CHouseWorkerRole::ClearWalk(ObjectBase *settler)
 void *CHouseWorkerRole::MakeWalker(ObjectBase *settler)
 {
     int player = (int)(*((uint8_t *)settler + 0x20) >> 4);
-    void *walker = ORIG_5257F0(player, 1);
+    void *walker = ORIG_5257F0(1, player);
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(walker, 2))(walker, -1, 0);
     return walker;
 }

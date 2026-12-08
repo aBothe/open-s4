@@ -140,7 +140,7 @@ void CCarrierRole::WalkStep(ObjectBase *settler)
     ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, ROLE_VT_BASE_STEP))(this, settler);
 }
 
-/* state 39 (0x445B61): the pile search. The settler's cell gives a kind; a spiral around the target object's position
+/* state 38 (0x445B61): the pile search. The settler's cell gives a kind; a spiral around the target object's position
    (its +0x50) looks for a neighbour cell of the same kind; the carry task (type 0x11, sub-type 0xD, at that cell) goes to
    the settler's slot 20. */
 void CCarrierRole::PileSearch(ObjectBase *settler)
@@ -219,8 +219,8 @@ enum class CarrierState : int {
     Byte6Task = 23,             /* the task is byte +6 */
     CarryToObject = 24,         /* the object of word +0x20 gets the settler (kinds 8 and 4) */
     CarryOrRelease = 26,        /* byte +0x2D: carry (0x4466C0) or release */
-    CarryTaskSubType0 = 38,     /* the object's carry task, sub-type 0 */
-    PileSearch = 39,            /* pile search (PileSearch) */
+    CarryTaskSubType0 = 39,     /* the object's carry task, sub-type 0 (0x445A30) */
+    PileSearch = 38,            /* pile search (PileSearch, 0x445B61) */
     WalkAlt = 37,               /* walk step (WalkStep), the second state of it */
 };
 /* 0x445880 (thiscall, one argument: the settler; ret 4) */
