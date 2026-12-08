@@ -47,6 +47,7 @@ using namespace msvc6;
 using namespace io;
 using namespace io::archive;
 using namespace engine;
+namespace engine { void S4R_GfxInstallSurfacePatch(); }
 using namespace util;
 using namespace config;
 using namespace addons;

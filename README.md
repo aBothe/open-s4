@@ -31,6 +31,19 @@ Findings so far:
 - GfxEngine.dll logs "Available vid mem for cache is -21544584": the free texture memory (about 4 GB on current drivers) minus 0x118C30 is tested as a signed number at 0x18C0E6B4, so the texture cache for the hardware landscape is not created. Making this test unsigned did not remove the pink, so it is not the (only) cause.
 - Probably the animated water texture pages are not uploaded correctly through the D3D7 emulation; not checked further.
 
+## Known issue: slow frames in a mission (not fixed)
+A frame of a Romans 1 mission takes about 410 ms in `CStateGame::DrawGame` (`RenderTime`). Measured (average of 30 frames each):
+- the GfxEngine's own code is about 1% of the samples; about 75% of the time is in the system `ddraw.dll` and about 20% in `win32u.dll` (GDI), so the cost is in the DirectDraw path, not in the object drawing (the object draw calls take about 0.1 ms per frame);
+- the GDI `BitBlt` is not called in `RenderFrame` (0 calls per frame);
+- `LandscapeHardware = 0`: about 340 ms per frame (about 20% faster);
+- `ForceBlit = 1`: about 391 ms per frame (no clear change);
+- the game's `GfxEngine.dll` in the Exe folder differs from `GfxEngine orig.dll` only in one resolution entry at 0x18C1068E (1920x1080 instead of 1024x768). With the original DLL, a frame takes about 262 ms (49 frames). Measured at three resolutions (Romans 1, about 40 frames each): 1024x768 about 262 ms, 1280x1024 about 332 ms, 1920x1080 about 415 ms per frame. So the frame time is not proportional to the pixels: a straight line fits it with about 170 ms fixed per frame and about 119 ms per megapixel.
+- the surfaces created with system memory (the surface creation at 0x18C04450 in GfxEngine.dll, which the rebuild now implements in `engine/GfxSurfaceCreate.cpp` with the same behaviour): asking for video memory for them instead made the frame about 970 ms.
+The wrapper `Exe\ddraw.dll` loads the system `ddraw.dll` (its `ddraw.log`), so the frame goes through DirectDraw's own emulation. Not yet known: which surface Lock, Unlock, Blt or Flip calls take the time per frame.
+
+## Known issue: slow menu after a mission (not fixed, not yet checked against the original)
+After a mission has been left through Extras, Beenden and the end statistic, each frame of the main menu takes about 320 ms (19 frames, average 323 ms; at launch 3.3 ms per frame, 194 frames). The menu frames are drawn by the same GfxEngine call (`RenderFrame`) that draws the mission map, which takes about 410 ms per frame during a mission. Hypothesis: the map layers set in `CStateGame::SetupMapLayers` (`SetGfxLayerAccess`, `SetObjectLayerAccess`, the minimap and icon callbacks) are still active after the mission, so the menu draws the map each frame. The original code calls `SetGfxLayerAccess` only in `SetupMapLayers` and nowhere clears it. Not tested: the correct arguments to clear the layers on game end, and whether the original build is slow in the same way.
+
 ## Bugs and quirks of the original
 
 The bugs and quirks found in the original, with the rebuild's handling of each, are listed in [BUGS.md](BUGS.md).

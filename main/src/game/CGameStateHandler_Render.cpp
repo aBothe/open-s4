@@ -143,10 +143,12 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
 
     int  swError = 0, hwError = 0, hwInfo = 0;
     bool ok;
+    engine::S4R_GfxInstallSurfacePatch();
     if (rebuild) {
         ok = g_pGfxEngine->RebuildRenderEnvironment(cfg);
     } else {
         ok = g_pGfxEngine->InitEngine(cfg, g_sysInfo_hasMMX == 1, swError, hwError, hwInfo);
+        engine::S4R_GfxInstallSurfacePatch();
         if (hwInfo == 0x1B) {
             S4R_Trace("GameStateHandler: HARDWARE OBJECTS IS DISABLED!");
             g_hwObjectsOff = 1;
