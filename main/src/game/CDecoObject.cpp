@@ -39,6 +39,53 @@ void CDecoObject::NoOpSlot25()
 {
 }
 
+#define DECO_VTBL              ((void *)0x005C25A4)   /* CDecoObject */
+#define DECO_INTERFACE_VTBL    ((void *)0x005C24AC)   /* IDecoObject */
+#define DECO_ELEMENT_INNER_VTBL ((void *)0x005C2530)  /* the vtable the destructor leaves while it frees the array */
+#define DECO_ELEMENT_VTBL      ((void *)0x005C2524)   /* the vtable of each 0x18-byte element */
+#define DECO_CELL_WORDS        GAME_VAR(uint16_t *, 0x006829A4)   /* one word per cell (the object id) */
+#define DECO_POOL_FREE(p)      (((void (CC_CDECL *)(void *))0x0040DD40)((p)))   /* the deco pool's free (not rebuilt) */
+#define DECO_CELL_INDEX(p)     (((int (CC_THISCALL *)(void *))0x00472930)((p)))  /* CMapObject::CellIndex (ret 0) */
+
+/* 0x40DB40 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor */
+CDecoObject *CDecoObject::ScalarDeleting(unsigned flags)
+{
+    Destruct();
+    if ((flags & 1) != 0)
+        DECO_POOL_FREE(this);
+    return this;
+}
+
+/* 0x40DB60 (thiscall, no arguments; ret 0): sets the vtable, then the interface's destructor */
+void CDecoObject::Destruct()
+{
+    vtbl = DECO_VTBL;
+    DestructInterface();
+}
+
+/* 0x40D800 (thiscall, no arguments; ret 0): see CDecoObject.hpp */
+void CDecoObject::DestructInterface()
+{
+    vtbl = DECO_INTERFACE_VTBL;
+    if (buildOver == BuildOverRule::TooBig) {
+        int cell = DECO_CELL_INDEX(this);
+        DECO_CELL_WORDS[cell] = 0;
+    }
+    vtbl = DECO_ELEMENT_INNER_VTBL;
+    uint8_t *element = (uint8_t *)(uintptr_t)elementsBegin;
+    uint8_t *end = (uint8_t *)(uintptr_t)elementsEnd;
+    while (element != end) {
+        *(void **)element = DECO_ELEMENT_VTBL;
+        element += 0x18;
+    }
+    game_delete((void *)(uintptr_t)elementsBegin);
+    elementsBegin = 0;
+    elementsEnd = 0;
+    elementsLimit = 0;
+    ObjectBase::Destruct();
+    __asm__ __volatile__("" ::: "memory");   /* keeps the base destructor's ret 0 in this function (no tail jump) */
+}
+
 }
 
 /* the hook entries (thiscall) */
@@ -47,3 +94,6 @@ int CC_THISCALL S4R_CDecoObject_ReturnOneArg(game::CDecoObject *self, int unused
 void CC_THISCALL S4R_CDecoObject_NoOpArg(game::CDecoObject *self, int unused) { self->NoOpArg(unused); }
 int CC_THISCALL S4R_CDecoObject_ReturnOne(game::CDecoObject *self) { return self->ReturnOne(); }
 void CC_THISCALL S4R_CDecoObject_NoOpSlot25(game::CDecoObject *self) { self->NoOpSlot25(); }
+game::CDecoObject *CC_THISCALL S4R_CDecoObject_ScalarDeleting(game::CDecoObject *self, unsigned flags) { return self->ScalarDeleting(flags); }
+void CC_THISCALL S4R_CDecoObject_Destruct(game::CDecoObject *self) { self->Destruct(); }
+void CC_THISCALL S4R_CDecoObject_DestructInterface(game::CDecoObject *self) { self->DestructInterface(); }
