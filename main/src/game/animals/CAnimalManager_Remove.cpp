@@ -10,7 +10,7 @@
 namespace game {
 namespace animals {
 
-#define REMOVE_OBJECT_TABLE ((uint8_t **)0x00738A4C)    /* the object pointers by id (the shared object table) */
+
 #define REMOVE_KIND_RECORDS ((uint8_t *)0x0068C9A4)     /* the kinds: 0x28-byte records (count at +0x10, limit at +0x18) */
 #define OBJECT_MANAGER      GAME_VAR(void *, 0x00A32A2C) /* CMapObjectMgr (its Kill is 0x476070) */
 
@@ -22,8 +22,8 @@ void CAnimalManager::Remove(int id)
     if (id == 0)
         return;
     animalCount = animalCount - 1;
-    uint8_t *obj = REMOVE_OBJECT_TABLE[id];
-    int kind = *(uint16_t *)(obj + 0x0C);
+    ObjectBase *obj = g_objects[id];
+    int kind = obj->word0C;
     if (KindFlag(kind) == 0) {
         nonHuntCount = nonHuntCount - 1;
         uint8_t *k = REMOVE_KIND_RECORDS + kind * 40;

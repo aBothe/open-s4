@@ -127,14 +127,13 @@ void CAnimalManager::PlaceNearObjects(int kind, int x, int y)
     int W = *(int *)0x006829A8;
     if (CountCellGroups(x, y) <= 2)
         return;
-    uint8_t **objects = (uint8_t **)0x00738A4C;
     uint16_t *records = (uint16_t *)0x009A4698; /* 0x14 bytes per cell; the id is the first short */
     int recIdx = y * 0x40 + x;
     uint16_t id = records[recIdx * 0x14 / 2];
-    uint8_t *first = objects[id];
-    if (first == 0 || first[0x0A] != 8)
+    ObjectBase *first = g_objects[id];
+    if (first == 0 || first->kind != ObjectKind::Building)
         return;
-    uint16_t nextId = *(uint16_t *)(first + 0x1E);
+    uint16_t nextId = (uint16_t)(first->field1C >> 16);   /* the high half of field1C: the next object's id */
     if (nextId == 0) {
         const int *offsets = (const int *)0x005F7F68;
         for (int p = 0; p < 6; p++) {
@@ -147,13 +146,13 @@ void CAnimalManager::PlaceNearObjects(int kind, int x, int y)
         if (nextId == 0)
             return;
     }
-    uint8_t *second = objects[nextId];
-    if (second == 0 || second[0x0A] != 8)
+    ObjectBase *second = g_objects[nextId];
+    if (second == 0 || second->kind != ObjectKind::Building)
         second = 0;
-    int x1 = *(uint32_t *)(first + 0x18) & 0xFFFF;
-    int y1 = *(int *)(first + 0x18) >> 16;
-    int x2 = *(uint32_t *)(second + 0x18) & 0xFFFF;
-    int y2 = *(int *)(second + 0x18) >> 16;
+    int x1 = (uint32_t)first->pos & 0xFFFF;
+    int y1 = first->pos >> 16;
+    int x2 = (uint32_t)second->pos & 0xFFFF;
+    int y2 = second->pos >> 16;
     int mx = x1 + (x2 - x1) / 2;
     int my = y1 + (y2 - y1) / 2;
     int cell = W * my + mx;

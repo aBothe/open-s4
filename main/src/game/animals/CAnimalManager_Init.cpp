@@ -18,9 +18,9 @@ namespace animals {
 
 #define MAP_WIDTH        (*(int *)0x006829A8)
 #define MAP_OBJECT_IDS   (*(uint16_t **)0x006829A4)  /* the object id of each map cell, MAP_WIDTH cells per row */
-#define OBJECT_TABLE_TAB ((uint8_t **)0x00738A4C)    /* object pointers by id */
+
 #define OBJECT_LAST      (*(int *)0x00778A50)
-#define OBJECT_LIST      ((uint8_t **)0x00738A50)    /* the objects from index 1 */
+
 #define TILING_OBJECT_I  (*(void **)0x005F916C)
 #define CONFIG_OBJECT_I  (*(void **)0x00A32A34)
 
@@ -82,10 +82,10 @@ void CAnimalManager::Initialise()
                         uint16_t id = MAP_OBJECT_IDS[cy * width + cx];
                         if (id == 0)
                             continue;
-                        uint8_t *obj = OBJECT_TABLE_TAB[id];
+                        ObjectBase *obj = g_objects[id];
                         if (obj == 0)
                             continue;
-                        uint16_t type = *(uint16_t *)(obj + 0x0C);
+                        uint16_t type = obj->word0C;
                         if (!IsAnimalTypeId(type))
                             continue;
                         if (!HasNeighbourCell10(cx, cy))
@@ -116,15 +116,15 @@ void CAnimalManager::Initialise()
 
     /* the animal objects: those of the animal flag (0x80) and not of the flag 0x4000000 */
     for (int k = 0; k < OBJECT_LAST; k++) {
-        uint8_t *obj = OBJECT_LIST[k];
+        ObjectBase *obj = g_objects[k + 1];   /* the table from index 1 */
         if (obj == 0)
             continue;
-        if (obj[0x0A] != 0x80)
+        if (obj->kind != ObjectKind::Animal)
             continue;
-        if ((*(uint32_t *)(obj + 0x14) & 0x4000000) != 0)
+        if (((uint32_t)obj->field14 & 0x4000000u) != 0)
             continue;
         animalCount++;
-        uint16_t type = *(uint16_t *)(obj + 0x0C);
+        uint16_t type = obj->word0C;
         if (!KindFlag(type))
             nonHuntCount++;
     }

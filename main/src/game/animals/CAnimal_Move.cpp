@@ -50,7 +50,7 @@ void CAnimal::Move(unsigned arg)
     }
 
     MOVE_CELL_OBJ[oldCell] = 0;
-    MOVE_CELL_OBJ[newCell] = *(uint16_t *)((uint8_t *)this + 8);
+    MOVE_CELL_OBJ[newCell] = id;
     pos = newPos;
     byte44 = (uint8_t)dir;
     byte45 = 0xFF;                       /* 0x47A030 */

@@ -49,7 +49,7 @@ void CLandAnimal::RemoveFromManager(int unused)
 {
     (void)unused;
     CAnimalManager *manager = (CAnimalManager *)0x0068CDB8;
-    manager->Remove(*(uint16_t *)((uint8_t *)this + 8));
+    manager->Remove(id);
 }
 
 #define ANIMAL_PLAYER_RECORDS  ((uint8_t *)0x007D19B4)   /* the player records, 0x30 bytes each, index 1..count */

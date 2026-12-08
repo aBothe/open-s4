@@ -44,7 +44,7 @@ void CLandAnimal::Lifecycle()
 
     unsigned cell = EncodedToCell(pos);
     bool marked = (LIFE_CELL_FLAGS[cell] & 4) != 0;
-    uint16_t kindWord = *(uint16_t *)((uint8_t *)this + 0x0C);
+    uint16_t kindWord = word0C;
     bool typeB = (kindWord == 2 || kindWord == 3);
 
     /* the counter of the time (+0x94): the marked cell resets it for the type-A animals, the unmarked for the type B */
@@ -68,7 +68,7 @@ void CLandAnimal::Lifecycle()
     }
 
     if (removed) {
-        LIFE_MANAGER->Remove(*(uint16_t *)((uint8_t *)this + 8));
+        LIFE_MANAGER->Remove(id);
         LifeSendRemoved(pos);
         return;
     }
@@ -124,7 +124,7 @@ void CLandAnimal::Lifecycle()
     if (fieldA8 == (int)pos) {
         field98++;
         if (field98 > LIFE_MAX_SAME) {
-            LIFE_MANAGER->Remove(*(uint16_t *)((uint8_t *)this + 8));
+            LIFE_MANAGER->Remove(id);
             fieldA8 = (int)pos;
             return;
         }

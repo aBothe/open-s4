@@ -52,7 +52,7 @@ bool IsAnimalTypeId(int id)
 #define CELL_FLAG_BYTES (GAME_VAR(uint8_t *, 0x00681CF0))    /* pointer variables: the tables are where they point */
 #define CELL_SHORT_681E08 (GAME_VAR(int16_t *, 0x00681E08))
 #define CELL_OBJECTS   (*(uint16_t **)0x006829A4) /* the object id of a map cell (a pointer variable) */
-#define OBJECT_TABLE   ((uint8_t **)0x00738A4C)  /* object pointers by id */
+
 #define THRESH_A       (*(int *)0x00805E38)
 #define THRESH_B       (*(int *)0x00805E48)
 #define THRESH_C       (*(int *)0x00805E70)
@@ -91,8 +91,8 @@ bool MatchesCell(int test, int x, int y)
             for (int row = 0; row < 0x10; row++) {
                 int mapIdx = (row + y * 0x10) * MAP_WIDTH_CELLS + col + x * 0x10;
                 unsigned id = CELL_OBJECTS[mapIdx];
-                if (id != 0 && OBJECT_TABLE[id] != 0) {
-                    uint16_t type = *(uint16_t *)(OBJECT_TABLE[id] + 0x0C);
+                if (id != 0 && g_objects[id] != 0) {
+                    uint16_t type = g_objects[id]->word0C;
                     if (IsAnimalTypeId(type))
                         return true;
                 }
