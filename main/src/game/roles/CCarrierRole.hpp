@@ -28,6 +28,9 @@ public:
        (states 10 to 39; the others return). Virtual slot 10. */
     void LogicUpdate(ObjectBase *settler);
 
+    uint16_t word30;    /* +0x30: a target of the carrier (its id, tested against 0) */
+    uint16_t word32;    /* +0x32: a second target of the carrier (tested against 0) */
+
 private:
     void WalkStep(ObjectBase *settler);      /* states 10 and 37 */
     void PileSearch(ObjectBase *settler);    /* state 39 */

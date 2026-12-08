@@ -37,13 +37,18 @@ public:
     char     padC[0x0E - 0x0C];
     int16_t  short0E;    /* +0x0E: a target x (the walk of CPioneerRole) */
     int16_t  short10;    /* +0x10: a target y (the walk of CPioneerRole) */
-    char     pad12[0x18 - 0x12];
+    uint16_t word12;    /* +0x12: the carrier's settler id (CCarrierRole) */
+    uint16_t word14;    /* +0x14: the carrier's flag word, tested with the settler's 0x20 bit (CCarrierRole) */
     int      pos;        /* +0x18: the target position (x low word, y high word) */
     int      prevPos;    /* +0x1C: the settler's position when the target was set */
     uint16_t word20;     /* +0x20: the id of the target object (0 = none) */
     uint16_t word22;     /* +0x22: see SetWord22 */
-    char     pad24[0x2C - 0x24];
-    uint8_t  byte2C;     /* +0x2C: the mark passed to the cell release (0x41B6F0) when non-zero */
+    float    walkX;     /* +0x24: the house worker's walk target, x (CHouseWorkerRole) */
+    float    walkY;     /* +0x28: the house worker's walk target, y (CHouseWorkerRole) */
+    union {
+        uint8_t byte2C; /* +0x2C: the mark passed to the cell release (0x41B6F0) when non-zero */
+        float   walkStepX; /* +0x2C: the house worker's walk step, x (CHouseWorkerRole); the same bytes as byte2C */
+    };
 };
 
 static_assert(offsetof(ISettlerRole, state) == 0x04, "state");
@@ -55,6 +60,12 @@ static_assert(offsetof(ISettlerRole, prevPos) == 0x1C, "prevPos");
 static_assert(offsetof(ISettlerRole, word20) == 0x20, "word20");
 static_assert(offsetof(ISettlerRole, word22) == 0x22, "word22");
 static_assert(offsetof(ISettlerRole, byte2C) == 0x2C, "byte2C");
+static_assert(offsetof(ISettlerRole, word12) == 0x12, "word12");
+static_assert(offsetof(ISettlerRole, word14) == 0x14, "word14");
+static_assert(offsetof(ISettlerRole, walkX) == 0x24, "walkX");
+static_assert(offsetof(ISettlerRole, walkY) == 0x28, "walkY");
+static_assert(offsetof(ISettlerRole, walkStepX) == 0x2C, "walkStepX");
+static_assert(sizeof(ISettlerRole) == 0x30, "the derived roles start at 0x30");
 
 }
 }

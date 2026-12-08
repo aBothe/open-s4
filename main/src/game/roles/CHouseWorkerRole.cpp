@@ -30,10 +30,6 @@
 #define HOUSE_WALK_ROUND      0.5
 
 /* the walk step's floats (role offsets, raw: the base interface names the byte at +0x2C) and the settler's raw fields */
-#define HOUSE_ROLE_FLOAT_24   0x24
-#define HOUSE_ROLE_FLOAT_28   0x28
-#define HOUSE_ROLE_FLOAT_2C   0x2C
-#define HOUSE_ROLE_FLOAT_30   0x30
 #define SETTLER_OFF_24        0x24   /* byte: the settler's flag for the walk */
 #define SETTLER_OFF_2C        0x2C   /* int: the generator's +0x20 at the start of the logic step */
 #define SETTLER_OFF_46        0x46   /* byte: the settler's state */
@@ -136,8 +132,8 @@ void CHouseWorkerRole::LogicUpdate(ObjectBase *settler)
             return;
         *(uint32_t *)((char *)settler + 0x14) &= ~0x100u;   /* and bh, 0xfe: bit 0x100 of the settler's flags */
         *((uint8_t *)settler + SETTLER_OFF_46) = 0x0A;
-        *(float *)((char *)this + HOUSE_ROLE_FLOAT_24) = 0.0f;
-        *(float *)((char *)this + HOUSE_ROLE_FLOAT_28) = 0.0f;
+        walkX = 0.0f;
+        walkY = 0.0f;
         ObjectBase *obj = ROLE_OBJECT_TABLE[word20];
         void *manager = *(void **)((char *)obj + 0x58);
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(manager, 19))(manager, obj, (int)settler->id);
@@ -160,8 +156,8 @@ void CHouseWorkerRole::WalkTarget(ObjectBase *settler)
 
     double y = (double)(int)short10;
     double x = (double)(int)short0E;
-    float f24 = *(float *)((char *)this + HOUSE_ROLE_FLOAT_24);
-    float f28 = *(float *)((char *)this + HOUSE_ROLE_FLOAT_28);
+    float f24 = walkX;
+    float f28 = walkY;
 
     /* x87: y*12 and x*24 - y*12, the first distance is stored as a float (X1) */
     double yScaled = y * HOUSE_WALK_Y_SCALE;
@@ -182,18 +178,18 @@ void CHouseWorkerRole::WalkTarget(ObjectBase *settler)
 
     int V = (R2 < R1) ? R1 : R2;
     int n = 9 * V;
-    *((uint8_t *)this + 6) = (uint8_t)n;
+    byte6 = (uint8_t)n;
 
     if (n <= 0) {
-        *(float *)((char *)this + HOUSE_ROLE_FLOAT_2C) = 0.0f;
-        *(float *)((char *)this + HOUSE_ROLE_FLOAT_30) = 0.0f;
+        walkStepX = 0.0f;
+        walkStepY = 0.0f;
         settler->SetTaskByManager(1);
         return;
     }
 
     double T = 1.0 / (double)n;
-    *(float *)((char *)this + HOUSE_ROLE_FLOAT_2C) = (float)(T * (double)X1);
-    *(float *)((char *)this + HOUSE_ROLE_FLOAT_30) = (float)(T * Y1);
+    walkStepX = (float)(T * (double)X1);
+    walkStepY = (float)(T * Y1);
     settler->SetTaskByManager(9);
 }
 
@@ -267,8 +263,8 @@ void CHouseWorkerRole::UnregisterWalk(ObjectBase *settler)
 void CHouseWorkerRole::ClearWalk(ObjectBase *settler)
 {
     ORIG_526010(settler);
-    *(float *)((char *)this + HOUSE_ROLE_FLOAT_24) = 0.0f;
-    *(float *)((char *)this + HOUSE_ROLE_FLOAT_28) = 0.0f;
+    walkX = 0.0f;
+    walkY = 0.0f;
 }
 
 /* 0x44F040 (thiscall, one argument: the settler; ret 4): the walker of the settler's player; the walker's slot 2 gets (-1, 0) */
@@ -293,16 +289,16 @@ void CHouseWorkerRole::WalkAdvance(ObjectBase *settler)
         *s24 = (uint8_t)rem;
         if (rem == 0 && b7 > 1)
             *s24 = 1;
-        float f24 = *(float *)((char *)this + HOUSE_ROLE_FLOAT_24);
-        float f28 = *(float *)((char *)this + HOUSE_ROLE_FLOAT_28);
-        float f2C = *(float *)((char *)this + HOUSE_ROLE_FLOAT_2C);
-        float f30 = *(float *)((char *)this + HOUSE_ROLE_FLOAT_30);
+        float f24 = walkX;
+        float f28 = walkY;
+        float f2C = walkStepX;
+        float f30 = walkStepY;
         for (unsigned i = 0; i < count; ++i) {
             f24 = (float)((double)f24 + (double)f2C);
             f28 = (float)((double)f28 + (double)f30);
         }
-        *(float *)((char *)this + HOUSE_ROLE_FLOAT_24) = f24;
-        *(float *)((char *)this + HOUSE_ROLE_FLOAT_28) = f28;
+        walkX = f24;
+        walkY = f28;
         return;
     }
 

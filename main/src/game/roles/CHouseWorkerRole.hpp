@@ -66,9 +66,12 @@ public:
        base interface (0x5C67A8, as 0x44ED70 does) and frees the object when the flag's bit 0 is set (0x5AFEF6).
        Virtual slot 2. */
     void Destroy(unsigned flags);
+
+    float walkStepY;   /* +0x30: the house worker's walk step, y (the base has the walk target and the step x) */
 };
 
 static_assert(offsetof(CHouseWorkerRole, state) == 0x04, "state");
+static_assert(offsetof(CHouseWorkerRole, walkStepY) == 0x30, "walkStepY");
 
 }
 }

@@ -145,14 +145,14 @@ void CCarrierRole::WalkStep(ObjectBase *settler)
    the settler's slot 20. */
 void CCarrierRole::PileSearch(ObjectBase *settler)
 {
-    if (*((uint8_t *)this + 0x2D) == 0 || word20 == 0 || *(uint16_t *)((char *)this + 0x14) == 0 ||
-        *(uint16_t *)((char *)this + 0x30) == 0 || *(uint16_t *)((char *)this + 0x32) == 0) {
+    if (*((uint8_t *)this + 0x2D) == 0 || word20 == 0 || word14 == 0 ||
+        word30 == 0 || word32 == 0) {
         Release(settler);
         return;
     }
     ObjectBase *obj = CARRIER_OBJECT_TABLE[word20];
     ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)settler->id);
-    *(uint16_t *)((char *)this + 0x12) = settler->id;
+    word12 = settler->id;
     ORIG_459790(this, settler, 2, 1);
     ORIG_459790(this, settler, 3, 1);
     ORIG_459790(this, settler, 4, 1);
@@ -206,6 +206,23 @@ void CCarrierRole::PileSearch(ObjectBase *settler)
     }
 }
 
+/* the states of the carrier's logic step (the role's state byte); the names are from what each case does */
+enum class CarrierState : int {
+    Walk = 10,                  /* walk step (WalkStep) */
+    TaskFromByte6 = 16,         /* the task from byte +6 */
+    RandomTask = 17,            /* a random task of 1 to 4 */
+    WalkToWord14 = 18,          /* walk to the object of word +0x14, or release */
+    WalkToWord2E = 19,          /* walk to the object of word +0x2E */
+    HalfByte6Minus1 = 20,       /* half of byte +6, minus 1 */
+    Byte7MinusOneTask = 21,     /* task half of byte +6; +0x24 is byte +7 minus 1 */
+    HalfByte6MinusOne = 22,     /* the same as 20 */
+    Byte6Task = 23,             /* the task is byte +6 */
+    CarryToObject = 24,         /* the object of word +0x20 gets the settler (kinds 8 and 4) */
+    CarryOrRelease = 26,        /* byte +0x2D: carry (0x4466C0) or release */
+    CarryTaskSubType0 = 38,     /* the object's carry task, sub-type 0 */
+    PileSearch = 39,            /* pile search (PileSearch) */
+    WalkAlt = 37,               /* walk step (WalkStep), the second state of it */
+};
 /* 0x445880 (thiscall, one argument: the settler; ret 4) */
 void CCarrierRole::LogicUpdate(ObjectBase *settler)
 {
@@ -216,19 +233,19 @@ void CCarrierRole::LogicUpdate(ObjectBase *settler)
     if ((unsigned)(st - 10) > 0x1D)
         return;
 
-    switch (st) {
-    case 10:
-    case 37:
+    switch (static_cast<CarrierState>(st)) {
+    case CarrierState::Walk:
+    case CarrierState::WalkAlt:
         WalkStep(settler);
         return;
 
-    case 16:                             /* 0x445906: the task from the role's byte +6, the settler's +0x24 zeroed */
+    case CarrierState::TaskFromByte6:                             /* 0x445906: the task from the role's byte +6, the settler's +0x24 zeroed */
         *((uint8_t *)settler + 0x46) = 0x0A;
         *((uint8_t *)settler + 0x24) = 0;
         settler->SetTaskByManager((int)(int8_t)byte6);
         return;
 
-    case 17: {                           /* 0x4458D9: a random task of 1 to 4 */
+    case CarrierState::RandomTask: {                           /* 0x4458D9: a random task of 1 to 4 */
         *((uint8_t *)settler + 0x46) = 0;
         uint32_t counter = *(uint32_t *)(CARRIER_RANDOM + 0x50) + 1;
         *(uint32_t *)(CARRIER_RANDOM + 0x50) = counter;
@@ -238,8 +255,8 @@ void CCarrierRole::LogicUpdate(ObjectBase *settler)
         return;
     }
 
-    case 18: {                           /* 0x445971: walk to the object of the role's word +0x14, or release */
-        uint16_t w14 = *(uint16_t *)((char *)this + 0x14);
+    case CarrierState::WalkToWord14: {                           /* 0x445971: walk to the object of the role's word +0x14, or release */
+        uint16_t w14 = word14;
         if (w14 == 0) {
             Release(settler);
             return;
@@ -253,7 +270,7 @@ void CCarrierRole::LogicUpdate(ObjectBase *settler)
         return;
     }
 
-    case 19: {                           /* 0x4459C0: walk to the object of the role's word +0x2E, the counter +0x2C is added */
+    case CarrierState::WalkToWord2E: {                           /* 0x4459C0: walk to the object of the role's word +0x2E, the counter +0x2C is added */
         uint16_t w2e = *(uint16_t *)((char *)this + 0x2E);
         if (w2e == 0 || CARRIER_OBJECT_TABLE[w2e] == NULL) {
             Release(settler);
@@ -268,13 +285,13 @@ void CCarrierRole::LogicUpdate(ObjectBase *settler)
         return;
     }
 
-    case 20:
-    case 22:                             /* 0x44595D: half of the byte +6, minus 1 */
+    case CarrierState::HalfByte6Minus1:
+    case CarrierState::HalfByte6MinusOne:                             /* 0x44595D: half of the byte +6, minus 1 */
         *((uint8_t *)settler + 0x46) = 0x0A;
         settler->SetTaskByManager(HalfOfByte6((int)(int8_t)byte6) - 1);
         return;
 
-    case 21: {                           /* 0x445918: the settler's +0x24 is byte +7 minus 1 (0 when byte +7 is 0) */
+    case CarrierState::Byte7MinusOneTask: {                           /* 0x445918: the settler's +0x24 is byte +7 minus 1 (0 when byte +7 is 0) */
         *((uint8_t *)settler + 0x46) = 0x0A;
         uint8_t b7 = (uint8_t)byte7;
         *((uint8_t *)settler + 0x24) = (b7 != 0) ? (uint8_t)(b7 - 1) : 0;
@@ -282,12 +299,12 @@ void CCarrierRole::LogicUpdate(ObjectBase *settler)
         return;
     }
 
-    case 23:                             /* 0x44594F: the task is byte +6 */
+    case CarrierState::Byte6Task:                             /* 0x44594F: the task is byte +6 */
         *((uint8_t *)settler + 0x46) = 0x0A;
         settler->SetTaskByManager((int)(int8_t)byte6);
         return;
 
-    case 24: {                           /* 0x445AFE: the object of the role's word +0x20 gets the settler (kinds 8 and 4) */
+    case CarrierState::CarryToObject: {                           /* 0x445AFE: the object of the role's word +0x20 gets the settler (kinds 8 and 4) */
         if (word20 == 0)
             return;
         *(uint32_t *)((char *)settler + 0x14) &= ~0x100u;
@@ -304,14 +321,14 @@ void CCarrierRole::LogicUpdate(ObjectBase *settler)
         return;
     }
 
-    case 26:                             /* 0x445A14: when byte +0x2D is set, 0x4466C0(settler, 1, 1), else the release */
+    case CarrierState::CarryOrRelease:                             /* 0x445A14: when byte +0x2D is set, 0x4466C0(settler, 1, 1), else the release */
         if (*((uint8_t *)this + 0x2D) != 0)
             ORIG_4466C0(this, settler, 1, 1);
         else
             Release(settler);
         return;
 
-    case 38: {                           /* 0x445A30: the object's carry task (sub-type 0), by the manager of the settler */
+    case CarrierState::CarryTaskSubType0: {                           /* 0x445A30: the object's carry task (sub-type 0), by the manager of the settler */
         if (*((uint8_t *)this + 0x2D) == 0 || word20 == 0) {
             Release(settler);
             return;
@@ -331,7 +348,7 @@ void CCarrierRole::LogicUpdate(ObjectBase *settler)
         return;
     }
 
-    case 39:
+    case CarrierState::PileSearch:
         PileSearch(settler);
         return;
 
