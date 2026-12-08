@@ -1,0 +1,64 @@
+/* game/roles/ISettlerRole.hpp - the settler role interface (RTTI ISettlerRole, vtable 0x5C67A8) and the part of it the
+   rebuilt roles use: the target of a goal (0x458FE0), the word at +0x22 (0x444AA0) and the goal check (0x459750).
+   The role object: the vtable at +0x00, the target position at +0x18 (x low word, y high word), the position the
+   settler had before at +0x1C, the target object's id at +0x20, a word at +0x22 and a byte at +0x2C. See s4.h. */
+#ifndef S4R_ISETTLERROLE_HPP
+#define S4R_ISETTLERROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+
+/* ISettlerRole.cpp */
+
+namespace game {
+namespace roles {
+
+class ISettlerRole {
+public:
+    /* 0x458FE0 (thiscall, two arguments: the settler, the value; ret 0xC; a third argument is pushed but unused):
+       the role remembers the settler's position (+0x1C) and takes the value as its target position (+0x18) */
+    void SetTarget(ObjectBase *settler, int value);
+
+    /* 0x444AA0 (thiscall, one argument; ret 4): sets the word at +0x22 */
+    void SetWord22(uint16_t value);
+
+    /* 0x459750 (thiscall, one argument: the settler; ret 4): true when the role has a target object (+0x20 non-zero);
+       otherwise the release of the settler through the role's virtual slot 16 (the -1 event) and false */
+    bool CheckGoal(ObjectBase *settler);
+
+    char     pad0[4];
+    int8_t   state;      /* +0x04: the role's state (the switch of the logic step, CPioneerRole::LogicUpdate) */
+    int8_t   byte5;      /* +0x05: set by the base step 0x458F20 */
+    int8_t   byte6;      /* +0x06: the kind of the role's action (used as the argument of the job step) */
+    int8_t   byte7;      /* +0x07 */
+    char     pad8[0x0E - 0x08];
+    int16_t  short0E;    /* +0x0E: a target x (the walk of CPioneerRole) */
+    int16_t  short10;    /* +0x10: a target y (the walk of CPioneerRole) */
+    char     pad12[0x18 - 0x12];
+    int      pos;        /* +0x18: the target position (x low word, y high word) */
+    int      prevPos;    /* +0x1C: the settler's position when the target was set */
+    uint16_t word20;     /* +0x20: the id of the target object (0 = none) */
+    uint16_t word22;     /* +0x22: see SetWord22 */
+    char     pad24[0x2C - 0x24];
+    uint8_t  byte2C;     /* +0x2C: the mark passed to the cell release (0x41B6F0) when non-zero */
+};
+
+static_assert(offsetof(ISettlerRole, state) == 0x04, "state");
+static_assert(offsetof(ISettlerRole, byte6) == 0x06, "byte6");
+static_assert(offsetof(ISettlerRole, short0E) == 0x0E, "short0E");
+static_assert(offsetof(ISettlerRole, short10) == 0x10, "short10");
+static_assert(offsetof(ISettlerRole, pos) == 0x18, "pos");
+static_assert(offsetof(ISettlerRole, prevPos) == 0x1C, "prevPos");
+static_assert(offsetof(ISettlerRole, word20) == 0x20, "word20");
+static_assert(offsetof(ISettlerRole, word22) == 0x22, "word22");
+static_assert(offsetof(ISettlerRole, byte2C) == 0x2C, "byte2C");
+
+}
+}
+
+/* the hook entries (thiscall) */
+void CC_THISCALL S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::ObjectBase *settler, int value, int unused);
+void CC_THISCALL S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int value);
+uint8_t CC_THISCALL S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::ObjectBase *settler);
+
+#endif

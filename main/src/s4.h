@@ -43,6 +43,7 @@ namespace game::states::campaigns {}
 namespace game::savegame {}
 namespace game::animals {}
 namespace game::movement {}
+namespace game::roles {}
 using namespace msvc6;
 using namespace io;
 using namespace io::archive;
@@ -60,6 +61,7 @@ using namespace game::states::campaigns;
 using namespace game::savegame;
 using namespace game::animals;
 using namespace game::movement;
+using namespace game::roles;
 
 #include "msvc6.h"
 
@@ -177,6 +179,10 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/movement/CWalkingWorker.hpp"
 #include "game/movement/CWalkingCatapult.hpp"
 #include "game/movement/CWalkingShip.hpp"
+#include "game/roles/GoalTable.hpp"
+#include "game/roles/ISettlerRole.hpp"
+#include "game/roles/CHunterRole.hpp"
+#include "game/roles/CPioneerRole.hpp"
 #include "game/animals/CAnimalQuotas.hpp"
 #include "game/animals/AnimalPool.hpp"
 #include "game/animals/CAnimalManager.hpp"

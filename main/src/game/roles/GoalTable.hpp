@@ -1,0 +1,37 @@
+/* game/roles/GoalTable.hpp - the goal table object at *0xA32A24 (guess: no RTTI class) and the goal table at 0x72E148,
+   shared by the settler roles. See CHunterRole.cpp and CPioneerRole.cpp for their use. */
+#ifndef S4R_GOALTABLE_HPP
+#define S4R_GOALTABLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+
+/* GoalTable.cpp */
+
+namespace game {
+namespace roles {
+
+class GoalTable {
+public:
+    /* 0x4742F0 (thiscall, two arguments: the kind, the word; ret 8): the dword at 267 * kind + word of the table */
+    static int Lookup(GoalTable *self, unsigned kind, unsigned word);
+
+    /* the goal table at 0x72E148 (guess: no RTTI): the 44-byte entry of a settler kind and its word at +0x0C */
+    static uint8_t *Entry(unsigned kind, unsigned word0C);
+
+    /* the word at the given byte offset (0 or 2) of the words the entry points to (its pointer at +0x1C) */
+    static uint16_t Word(uint8_t *entry, int offset);
+
+    /* the goal of a settler: the lookup (kind, word) goes to the settler's slot 0x70 as (result, word) */
+    static void Send(ObjectBase *settler, unsigned kind, uint16_t word);
+
+    int entries[1];     /* the table starts at the object (index = 267 * kind + word) */
+};
+
+}
+}
+
+/* the hook entry (thiscall, two arguments) */
+int CC_THISCALL S4R_GoalTable_Lookup(game::roles::GoalTable *self, unsigned kind, unsigned word);
+
+#endif

@@ -13,6 +13,9 @@ public:
        (serial number set) */
     ObjectBase *Construct(int id);
 
+    /* 0x470C70 (thiscall, one argument; ret 4): the dword at +0x30 gets the object manager's answer for (arg, id) */
+    void SetTaskByManager(int arg);
+
     void     *vtbl;       /* +0x00 */
     int       serial;     /* +0x04: set by the registration */
     uint16_t  id;         /* +0x08 */
@@ -35,5 +38,6 @@ static_assert(offsetof(ObjectBase, pos) == 0x18, "pos");
 
 /* the hook entry (thiscall, one argument) */
 game::ObjectBase *CC_THISCALL S4R_ObjectBase_Construct(game::ObjectBase *self, int id);
+void CC_THISCALL S4R_ObjectBase_SetTaskByManager(game::ObjectBase *self, int arg);
 
 #endif

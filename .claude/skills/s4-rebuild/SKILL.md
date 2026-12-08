@@ -51,6 +51,11 @@ helper structs in a `.cpp` file.
   and entries (`* 42`), bit masks used only for bit operations (`& 0xF`), and small bias or loop terms (`- 2`, `+ 2`,
   `% 6`, `< 5`). Name a mask only when it is a game flag (`CELL_FLAG_BLOCKED`).
 - When the original code uses a number as an address or a constant, keep its comment with the original address.
+- Extract shared constants per folder or scope: when two or more files of one folder (or one class family, e.g.
+  the settler roles in `game\roles\`) use the same game address, vtable slot, flag or table layout, move it into one
+  `<folder>\<Scope>Constants.hpp` (e.g. `game\roles\RoleConstants.hpp`) that they include. Keep a name in the
+  file that uses it alone; keep per-class event types and states in that class's `.cpp`. When adding a constant
+  to a file, first check the folder's constants header and the other files in the folder for the same value.
 
 ## Workflow for a new function
 **Nested functions:** always rewrite the nested functions too. When a function calls original helpers of its own
