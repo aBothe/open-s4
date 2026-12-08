@@ -12,9 +12,6 @@ namespace game {
 class CMapObject {
 public:
     static CMapObject *Valid(unsigned id); /* the object of an id if it is a valid one (type byte at +0xA is 1), else NULL */
-    unsigned           CellIndex();         /* 0x472930: the cell index (position at +0x18: x low word, y high word) */
 };
 }
-
-unsigned CC_THISCALL S4R_CMapObject_CellIndex(CMapObject *self);
 #endif

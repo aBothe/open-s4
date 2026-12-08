@@ -32,6 +32,12 @@ static int ObjCellOf(int p)
     return (p >> 16) * OBJ_GRID_W + (p & 0xFFFF);
 }
 
+/* 0x472930 (thiscall, no arguments; ret 0): the cell index of the position (+0x18) */
+unsigned ObjectBase::CellIndex()
+{
+    return (unsigned)ObjCellOf(pos);
+}
+
 /* 0x40C510 (thiscall, no arguments; ret 0): virtual slot 0. The global dword at 0x6829F0 */
 int ObjectBase::StampValue()
 {
@@ -235,6 +241,7 @@ unsigned ObjectBase::ReturnZero24(int unused)
 
 /* the hook entries (thiscall) */
 int CC_THISCALL S4R_ObjectBase_StampValue(game::ObjectBase *self) { return self->StampValue(); }
+unsigned CC_THISCALL S4R_ObjectBase_CellIndex(game::ObjectBase *self) { return self->CellIndex(); }
 game::ObjectBase *CC_THISCALL S4R_ObjectBase_ScalarDeleting(game::ObjectBase *self, unsigned flags) { return self->ScalarDeleting(flags); }
 void CC_THISCALL S4R_ObjectBase_Destruct(game::ObjectBase *self) { self->Destruct(); }
 void CC_THISCALL S4R_ObjectBase_ClearFlagBits9And10(game::ObjectBase *self) { self->ClearFlagBits9And10(); }

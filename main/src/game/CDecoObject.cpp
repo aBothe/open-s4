@@ -45,7 +45,6 @@ void CDecoObject::NoOpSlot25()
 #define DECO_ELEMENT_VTBL      ((void *)0x005C2524)   /* the vtable of each 0x18-byte element */
 #define DECO_CELL_WORDS        GAME_VAR(uint16_t *, 0x006829A4)   /* one word per cell (the object id) */
 #define DECO_POOL_FREE(p)      (((void (CC_CDECL *)(void *))0x0040DD40)((p)))   /* the deco pool's free (not rebuilt) */
-#define DECO_CELL_INDEX(p)     (((int (CC_THISCALL *)(void *))0x00472930)((p)))  /* CMapObject::CellIndex (ret 0) */
 
 /* 0x40DB40 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor */
 CDecoObject *CDecoObject::ScalarDeleting(unsigned flags)
@@ -68,7 +67,7 @@ void CDecoObject::DestructInterface()
 {
     vtbl = DECO_INTERFACE_VTBL;
     if (buildOver == BuildOverRule::TooBig) {
-        int cell = DECO_CELL_INDEX(this);
+        int cell = (int)CellIndex();
         DECO_CELL_WORDS[cell] = 0;
     }
     vtbl = DECO_ELEMENT_INNER_VTBL;

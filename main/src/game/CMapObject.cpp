@@ -10,11 +10,3 @@ CMapObject *CMapObject::Valid(unsigned id)
     return (CMapObject *)((o && o->kind == ObjectKind::Settler) ? o : NULL);
 }
 
-/* 0x472930 */
-unsigned CMapObject::CellIndex()
-{
-    int pos = *(int *)((char *)this + 0x18);
-    return (unsigned)((pos >> 16) * g_mapSize + (pos & 0xFFFF));
-}
-
-unsigned CC_THISCALL S4R_CMapObject_CellIndex(CMapObject *self) { return self->CellIndex(); }

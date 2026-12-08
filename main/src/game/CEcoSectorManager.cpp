@@ -64,7 +64,7 @@ void CEcoSectorManager::Step()
                     char    *obj = (char *)CMapObject::Valid(id);
                     if (obj) {
                         SendEvent(obj, 0);
-                        unsigned cell   = ((CMapObject *)obj)->CellIndex();
+                        unsigned cell   = ((ObjectBase *)obj)->CellIndex();
                         unsigned rec    = *(unsigned *)(0x009040FC + 20 * g_slotIndexTable[cell]);
                         CEcoSector *sec = g_ecoSectorObjects[rec >> 16];
                         if (sec)

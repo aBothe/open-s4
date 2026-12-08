@@ -33,6 +33,9 @@ public:
     /* 0x470C70 (thiscall, one argument; ret 4): the dword at +0x30 gets the object manager's answer for (arg, id) */
     void SetTaskByManager(int arg);
 
+    /* 0x472930 (thiscall, no arguments; ret 0): the cell index of the position (+0x18: x low word, y high word) */
+    unsigned CellIndex();
+
     /* the virtual slots (ObjectBase_Slots.cpp); slot 1 is a debug dump kept original, slot 5 a CRT thunk */
     int StampValue();                                   /* 0x40C510, slot 0 */
     ObjectBase *ScalarDeleting(unsigned flags);         /* 0x472550, slot 2 */
@@ -82,6 +85,7 @@ static_assert(offsetof(ObjectBase, pos) == 0x18, "pos");
 /* the hook entry (thiscall, one argument) */
 game::ObjectBase *CC_THISCALL S4R_ObjectBase_Construct(game::ObjectBase *self, int id);
 void CC_THISCALL S4R_ObjectBase_SetTaskByManager(game::ObjectBase *self, int arg);
+unsigned CC_THISCALL S4R_ObjectBase_CellIndex(game::ObjectBase *self);
 int CC_THISCALL S4R_ObjectBase_StampValue(game::ObjectBase *self);
 game::ObjectBase *CC_THISCALL S4R_ObjectBase_ScalarDeleting(game::ObjectBase *self, unsigned flags);
 void CC_THISCALL S4R_ObjectBase_Destruct(game::ObjectBase *self);
