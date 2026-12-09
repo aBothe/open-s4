@@ -2,7 +2,8 @@
  * game/CDecoObject_Pool.cpp - the free of the deco pool (0x40DD40, cdecl, one argument: the block; ret 0). The pool at 0x682A38
  * has the layout of the block pool AnimalPool (block size +0, free head +0x10, debug flag +0x14; the same allocator, not a
  * deco class of its own). The debug check of a block being freed (0x588910, thiscall) is kept original: it throws
- * "Block tail / header has been overrun." when the marks are wrong.
+ * "Block tail / header has been overrun." when the marks are wrong. The alloc (0x40DCD0) uses the animals' RefillPool
+ * and MarkBlock (AnimalPool.cpp, rebuilt).
  */
 #include "s4.h"
 #include "game/CDecoObject.hpp"
@@ -28,7 +29,36 @@ void DecoPoolFree(void *block)
     DECO_POOL->freeHead = local;
 }
 
+/* the exception of a size larger than the block: a const char * ("Sizes mismatch.", throw info 0x60C4C8, as the original) */
+static void __attribute__((noinline)) ThrowSizesMismatch()
+{
+    const char *message = (const char *)0x00626550;
+    ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&message, (const void *)0x0060C4C8);
+    for (;;) {
+    } /* not reached: _CxxThrowException does not return */
 }
 
-/* the hook entry (cdecl, one argument) */
+/* 0x40DCD0 (cdecl, one argument: the size; ret 0): a block of the deco pool. A nonzero size larger than the block size throws
+   "Sizes mismatch."; an empty free list is refilled (the animals' RefillPool, 0x5888A0, the same pool code); the block is
+   taken from the head; with the debug flag it is marked (the animals' MarkBlock, 0x5888E0) and the marked pointer is returned. */
+void *DecoPoolAlloc(int size)
+{
+    animals::AnimalPool *pool = DECO_POOL;
+    if (size != 0 && (uint32_t)pool->blockSize < (uint32_t)size)
+        ThrowSizesMismatch();
+    if (pool->freeHead == 0)
+        animals::RefillPool(pool);
+    void *block = pool->freeHead;
+    pool->freeHead = *(void **)block;
+    if (pool->debug != 0) {
+        void *local = block;
+        return (void *)(intptr_t)animals::MarkBlock(pool, &local);
+    }
+    return block;
+}
+
+}
+
+/* the hook entries (cdecl, one argument) */
 void CC_CDECL S4R_DecoPool_Free(void *block) { game::DecoPoolFree(block); }
+void *CC_CDECL S4R_DecoPool_Alloc(int size) { return game::DecoPoolAlloc(size); }

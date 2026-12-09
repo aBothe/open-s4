@@ -803,6 +803,7 @@ static const hooks::Hook kHooks[] = {
     {0x0040DB40, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CDecoObject_ScalarDeleting, "CDecoObject::ScalarDeleting"},
     {0x0040DB60, {0xC7, 0x01, 0xA4, 0x25, 0x5C}, (void *)S4R_CDecoObject_Destruct, "CDecoObject::Destruct"},
     {0x0040D800, {0x6A, 0xFF, 0x68, 0x58, 0x17}, (void *)S4R_CDecoObject_DestructInterface, "CDecoObject::DestructInterface"},
+    {0x0040DCD0, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_DecoPool_Alloc, "CDecoObject::DecoPoolAlloc"},
     {0x0040DD40, {0x8A, 0x0D, 0x4C, 0x2A, 0x68}, (void *)S4R_DecoPool_Free, "CDecoObject::DecoPoolFree"},
     {0x0040DB70, {0x6A, 0xFF, 0x68, 0xB8, 0x17}, (void *)S4R_CDecoObject_Load, "CDecoObject::Load"},
     {0x0040D910, {0x6A, 0xFF, 0x68, 0x78, 0x17}, (void *)S4R_CDecoObject_InterfaceLoad, "CDecoObject::InterfaceLoad"},

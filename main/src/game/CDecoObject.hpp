@@ -2,10 +2,9 @@
    RTTI CDecoObject (vtable 0x5C25A4), derived from ObjectBase; its vtable slots 3 to 24 are the base's (slot 5 is CDecoObject's
    own, 0x40DD80, see below). Rebuilt and hooked: the interface (vtable 0x5C24AC) save (0x40D9A0) and its scalar deleting
    destructor (0x40D750), the object's save (slot 1, 0x40DC20), the object's load (0x40DB70) and the interface's load (0x40D910),
-   the interface's constructor (0x40D770, InterfaceConstruct), the deco pool's free (0x40DD40, CDecoObject_Pool.cpp). Still
-   original: the constructor 0x40DA30 (the one that stores 0x5C25A4), the slot 5 function 0x40DD80,
-   0x40DA00 (and its helpers 0x40D540 and 0x40D580), and the pool's alloc 0x40DCD0 (its sibling). The class name and the slot
-   names are guesses from what the functions do. */
+   the interface's constructor (0x40D770, InterfaceConstruct), the deco pool's alloc and free (0x40DCD0 and 0x40DD40,
+   CDecoObject_Pool.cpp). Still original: the constructor 0x40DA30 (the one that stores 0x5C25A4), the slot 5 function 0x40DD80,
+   0x40DA00 (and its helpers 0x40D540 and 0x40D580). The class name and the slot names are guesses from what the functions do. */
 #ifndef S4R_CDECOOBJECT_HPP
 #define S4R_CDECOOBJECT_HPP
 
@@ -17,6 +16,8 @@ namespace game {
 
 /* 0x40DD40 (cdecl, one argument: the block; ret 0): the deco pool's free (CDecoObject_Pool.cpp) */
 void DecoPoolFree(void *block);
+/* 0x40DCD0 (cdecl, one argument: the size; ret 0): the deco pool's alloc (CDecoObject_Pool.cpp) */
+void *DecoPoolAlloc(int size);
 
 /* whether a building can be placed over a deco object (the byte at +0x44; the deco chunk writes it as a bool) */
 enum class BuildOverRule : uint8_t {
@@ -117,6 +118,7 @@ game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceScalarDeleting(game::CDe
 void CC_THISCALL S4R_CDecoObject_SaveInterface(game::CDecoObject *self, void *stream);
 void CC_THISCALL S4R_CDecoObject_Save(game::CDecoObject *self, void *stream);
 void CC_CDECL S4R_DecoPool_Free(void *block);
+void *CC_CDECL S4R_DecoPool_Alloc(int size);
 game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(game::CDecoObject *self, const uint8_t *record, int id, int x, int y);
 void CC_THISCALL S4R_CDecoObject_Load(game::CDecoObject *self, void *stream);
 game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceLoad(game::CDecoObject *self, void *stream);
