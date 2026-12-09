@@ -1,4 +1,4 @@
-/*
+﻿/*
  * dllmain.cpp - S4Rebuild.dll: installs the rebuilt functions into S4_Main.exe.
  *
  * S4Rebuild.exe starts S4_Main.exe suspended and loads this DLL into it before
@@ -874,10 +874,10 @@ static const hooks::Hook kHooks[] = {
     {0x00526010, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CWalking_Reregister, "CWalking::Reregister"},
     {0x0051BE00, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_CWalkingCells_Add, "CWalkingCells::Add"},
     /* CBuildingSupplyPriority kind initializers (CBuildingSupplyPriority.cpp) */
-    {0x004892A0, {0x6A, 0xFF, 0x68, 0x90, 0x4E}, (void *)S4R_CBuildingSupplyPriority_InitKind0, "CBuildingSupplyPriority kind 0 init"},
-    {0x00489970, {0x6A, 0xFF, 0x68, 0x88, 0x4F}, (void *)S4R_CBuildingSupplyPriority_InitKind1, "CBuildingSupplyPriority kind 1 init"},
-    {0x0048A290, {0x6A, 0xFF, 0x68, 0x70, 0x50}, (void *)S4R_CBuildingSupplyPriority_InitKind2, "CBuildingSupplyPriority kind 2 init"},
-    {0x0048AAF0, {0x6A, 0xFF, 0x68, 0x50, 0x51}, (void *)S4R_CBuildingSupplyPriority_InitKind4, "CBuildingSupplyPriority kind 4 init"},
+    {0x004892A0, {0x6A, 0xFF, 0x68, 0x90, 0x4E}, (void *)S4R_CBuildingSupplyPriority_InitRomans, "CBuildingSupplyPriority Romans init"},
+    {0x00489970, {0x6A, 0xFF, 0x68, 0x88, 0x4F}, (void *)S4R_CBuildingSupplyPriority_InitMayans, "CBuildingSupplyPriority Mayans init"},
+    {0x0048A290, {0x6A, 0xFF, 0x68, 0x70, 0x50}, (void *)S4R_CBuildingSupplyPriority_InitVikings, "CBuildingSupplyPriority Vikings init"},
+    {0x0048AAF0, {0x6A, 0xFF, 0x68, 0x50, 0x51}, (void *)S4R_CBuildingSupplyPriority_InitTrojans, "CBuildingSupplyPriority Trojans init"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

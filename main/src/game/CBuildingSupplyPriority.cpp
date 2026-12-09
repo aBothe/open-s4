@@ -1,4 +1,4 @@
-/*
+﻿/*
  * CBuildingSupplyPriority.cpp - the constructor of CBuildingSupplyPriority (0x488090, vtable 0x5D68D4).
  *
  * The constructor's single argument is the kind (a dword at [esp+4] of the entry). The original reads its low byte twice
@@ -9,10 +9,10 @@
 namespace game {
 
 /* the kind initializers: original code, thiscall, no arguments, ret 0 (0x488090's jump table at 0x4881A4) */
-#define ORIG_4892A0_Kind0 ((void (CC_THISCALL *)(void *))0x004892A0)
-#define ORIG_489970_Kind1 ((void (CC_THISCALL *)(void *))0x00489970)
-#define ORIG_48A290_Kind2 ((void (CC_THISCALL *)(void *))0x0048A290)
-#define ORIG_48AAF0_Kind4 ((void (CC_THISCALL *)(void *))0x0048AAF0)
+#define ORIG_4892A0_Romans ((void (CC_THISCALL *)(void *))0x004892A0)
+#define ORIG_489970_Mayans ((void (CC_THISCALL *)(void *))0x00489970)
+#define ORIG_48A290_Vikings ((void (CC_THISCALL *)(void *))0x0048A290)
+#define ORIG_48AAF0_Trojans ((void (CC_THISCALL *)(void *))0x0048AAF0)
 
 /* 0x488090 (the body, after the hook's prologue): the base part, the vtable, then the kind's initializer.
  * kind 3 has no initializer, and a kind above 4 is ignored (cmp eax, 4 / ja 0x48818C). */
@@ -21,12 +21,12 @@ void CBuildingSupplyPriority::Construct(unsigned kind)
     ConstructBase((uint8_t)kind, (uint8_t)kind);          /* 0x4880A8..0x488147: the base part */
     vtable = VTBL_CBuildingSupplyPriority;                 /* 0x48815B: mov [esi], 0x5D68D4 */
 
-    switch (kind) {                                        /* 0x488150..0x488163: cmp eax, 4; ja; jmp [eax*4 + 0x4881A4] */
-    case 0: ORIG_4892A0_Kind0(this); break;                /* 0x48816A: mov ecx, esi; call 0x4892A0 */
-    case 1: ORIG_489970_Kind1(this); break;                /* 0x488173: call 0x489970 */
-    case 2: ORIG_48A290_Kind2(this); break;                /* 0x48817C: call 0x48A290 */
-    case 3: break;                                         /* 0x48818C: no initializer */
-    case 4: ORIG_48AAF0_Kind4(this); break;                /* 0x488185: call 0x48AAF0 */
+    switch ((TribeKind)kind) {                                        /* 0x488150..0x488163: cmp eax, 4; ja; jmp [eax*4 + 0x4881A4] */
+    case TribeKind::Romans: ORIG_4892A0_Romans(this); break;                /* 0x48816A: mov ecx, esi; call 0x4892A0 */
+    case TribeKind::Mayans: ORIG_489970_Mayans(this); break;                /* 0x488173: call 0x489970 */
+    case TribeKind::Vikings: ORIG_48A290_Vikings(this); break;                /* 0x48817C: call 0x48A290 */
+    case TribeKind::DarkTribe: break;                                         /* 0x48818C: no initializer */
+    case TribeKind::Trojans: ORIG_48AAF0_Trojans(this); break;                /* 0x488185: call 0x48AAF0 */
     default: break;                                        /* above 4: 0x48818C */
     }
 }
@@ -40,8 +40,8 @@ game::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct
     self->Construct(kind);
     return self;
 }
-/* 0x4892A0 kind 0 (the constructor 0x488090 with kind 0): the original 0x4892A0 from the constructor; no rebuild of the helpers it calls */
-void CC_FASTCALL S4R_CBuildingSupplyPriority_InitKind0(void *self)
+/* 0x4892A0 Romans (TribeKind 0; the constructor 0x488090 with Romans): the original 0x4892A0 from the constructor; no rebuild of the helpers it calls */
+void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(void *self)
 {
     alignas(4) uint8_t frame[0x400];
     uint32_t eax = 0, ebx = 0, ecx = (uint32_t)(uintptr_t)self, edx = 0, esi = 0, edi = 0, ebp = 0;
@@ -522,8 +522,8 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitKind0(void *self)
     eax = FUN_0048c6f0(ecx);                                               /* 0x00489955 call */
 }
 
-/* 0x489970 kind 1: the original 0x489970 from the constructor; no rebuild of the helpers it calls */
-void CC_FASTCALL S4R_CBuildingSupplyPriority_InitKind1(void *self)
+/* 0x489970 Mayans (TribeKind 1): the original 0x489970 from the constructor; no rebuild of the helpers it calls */
+void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(void *self)
 {
     alignas(4) uint8_t frame[0x400];
     uint32_t eax = 0, ebx = 0, ecx = (uint32_t)(uintptr_t)self, edx = 0, esi = 0, edi = 0, ebp = 0;
@@ -1166,8 +1166,8 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitKind1(void *self)
     eax = FUN_0048c6f0(ecx);                                               /* 0x0048A270 call */
 }
 
-/* 0x48A290 kind 2: the original 0x48A290 from the constructor; no rebuild of the helpers it calls */
-void CC_FASTCALL S4R_CBuildingSupplyPriority_InitKind2(void *self)
+/* 0x48A290 Vikings (TribeKind 2): the original 0x48A290 from the constructor; no rebuild of the helpers it calls */
+void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(void *self)
 {
     alignas(4) uint8_t frame[0x400];
     uint32_t eax = 0, ebx = 0, ecx = (uint32_t)(uintptr_t)self, edx = 0, esi = 0, edi = 0, ebp = 0;
@@ -1754,8 +1754,8 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitKind2(void *self)
     eax = FUN_0048c6f0(ecx);                                               /* 0x0048AAC9 call */
 }
 
-/* 0x48AAF0 kind 4 (kind 3 has no initializer): the original 0x48AAF0 from the constructor; no rebuild of the helpers it calls */
-void CC_FASTCALL S4R_CBuildingSupplyPriority_InitKind4(void *self)
+/* 0x48AAF0 Trojans (TribeKind 4; DarkTribe, TribeKind 3, has no initializer): the original 0x48AAF0 from the constructor; no rebuild of the helpers it calls */
+void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
 {
     alignas(4) uint8_t frame[0x400];
     uint32_t eax = 0, ebx = 0, ecx = (uint32_t)(uintptr_t)self, edx = 0, esi = 0, edi = 0, ebp = 0;
