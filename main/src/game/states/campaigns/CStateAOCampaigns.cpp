@@ -69,7 +69,7 @@ static void SaveAILevelIfChanged()
 static void PushBackState(GameStateFactory factory, int param)
 {
     GameState state = {factory, param};
-    FUN_004bf960_StateList_PushBack(g_stateList, &state);
+    g_stateList->PushBack(&state);
 }
 
 /* 0x4BF5A0 */

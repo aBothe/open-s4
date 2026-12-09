@@ -18,7 +18,7 @@ bool CMapHeader::ReadAndCheckAddOns(void *archive, CMapHeader *h)
 {
     if (!h)
         return false;
-    FUN_00404ea0_Archive_Read(archive, 0x82, 0, h, 0);
+    S4R_CMapFile_ReadChunk(CHUNKFILE(archive), 0x82, 0, h, 0);
 
     uint32_t flags = h->flags;
     if ((flags & 0xFFFF) != 8)

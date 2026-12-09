@@ -171,7 +171,7 @@ static bool StartNetGame(void)
         S4R_Trace("GameHost: Unrecoverable network error while starting network for multiplayer webgame!");
         CGameStateHandler::PushState(STATE_MESSAGE, 0x962);
         GameState back = {STATE_MAIN_MENU, 0};
-        FUN_004bf960_StateList_PushBack(g_stateList, &back);
+        g_stateList->PushBack(&back);
         g_stateListChanged = 1;
     } else {
         uint8_t isHost = *((uint8_t *)net + 4);
@@ -240,7 +240,7 @@ CStateMainMenu::CStateMainMenu(int param)
         S4R_Trace("MainMenu: Unknown Command!!");
     } else if (p != 0) {
         GameState next = {kSubMenu[p], 0};
-        FUN_004bf960_StateList_PushBack(g_stateList, &next);
+        g_stateList->PushBack(&next);
         g_stateListChanged = 1;
     }
 

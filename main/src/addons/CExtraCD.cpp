@@ -58,7 +58,7 @@ bool CC_CDECL S4R_AllFilesExist(const char *const *files)
     if (!files)
         return false;
     for (; *files; files++)
-        if (!FUN_004e3f60_FileExists(*files))
+        if (!S4R_FileExists(*files))
             return false;
     return true;
 }

@@ -97,3 +97,12 @@ bool CC_CDECL S4R_HasWinsock2()
 
     return true;
 }
+
+/* 0x57e9a0 - FreeLibrary of the Winsock handle, then the handle is cleared (called by CGameStateHandler::Shutdown) */
+void CC_CDECL S4R_UnloadWinsock()
+{
+    if (g_hWinsock) {
+        FreeLibrary(g_hWinsock);
+        g_hWinsock = NULL;
+    }
+}

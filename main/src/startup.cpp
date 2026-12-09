@@ -324,8 +324,8 @@ int CC_CDECL S4R_GetSystemLanguage()
 /* 0x4ec100 */
 bool CC_CDECL S4R_RegisterLibraries()
 {
-    FUN_0059cf60_LoadLibrary(g_libraryManager, "game.lib", 0);
-    FUN_0059cf60_LoadLibrary(g_libraryManager, "gfx.lib", 0);
+    g_libraryManager->Mount("game.lib", 0);
+    g_libraryManager->Mount("gfx.lib", 0);
     return true;
 }
 

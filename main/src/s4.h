@@ -192,6 +192,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/animals/CAnimalKind.hpp"
 #include "game/animals/AnimalSpots.hpp"
 #include "util/DwordVector.hpp"
+#include "util/StaticRegistry.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/ObjectBase.hpp"
 #include "game/CPersistence.hpp"
@@ -211,6 +212,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/CGameSettings.hpp"
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/CGameStateHandler.hpp"
+#include "game/StateList.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/states/CStateMainMenu.hpp"
@@ -263,7 +265,9 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_pConfig               GAME_VAR(CConfigManager *, 0x00A32A34)
 #define g_pNetGame              GAME_VAR(void *, 0x00A32A38)  /* network / local game session object */
 #define g_pTextManager          GAME_VAR(CTextManager *, 0x00A32A3C)
-#define g_libraryManager        ((void *)0x00A32D10)
+#define g_libraryManager        GAME_VAR(io::archive::CLibraryArchive *, 0x00A32D10) /* the game.lib / gfx.lib archive */
+/* the Winsock library (WS2_32.DLL, or wsock32.DLL): loaded by HasWinsock2 (0x57E5D0, original), freed by S4R_UnloadWinsock */
+#define g_hWinsock              GAME_VAR(HMODULE, 0x00A32598)
 
 /* System information filled in by CheckSystem (struct of 0x17 dwords at 0x7B8AD8) */
 #define g_sysInfo               ((void *)0x007B8AD8)
@@ -305,7 +309,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_pRegistry             GAME_VAR(void *, 0x0065D728)  /* CRegistry, -> object at 0x7D20A0, vfunc 0 = KeyExists */
 #define g_pObj_65D6D0           GAME_VAR(void *, 0x0065D6D0)
 
-#define g_stateList             ((void *)0x007B93C8)          /* std::list<GameState> */
+#define g_stateList             ((game::StateList *)0x007B93C8) /* std::list<GameState>, game/StateList.hpp */
 #define g_stateListHead         GAME_VAR(StateNode *, 0x007B93CC)
 #define g_stateCount            GAME_VAR(int, 0x007B93D0)
 #define g_pCurrentState         GAME_VAR(CGameState *, 0x007B93D4)
@@ -379,11 +383,10 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 /* ===================================================================== */
 #define FUN_00582300_ShowVersionTxt         ((void (CC_CDECL *)(void))0x00582300)   /* uses C++ try/catch */
 #define FUN_004e30e0_CpuSpeed               ((uint32_t *(CC_CDECL *)(uint32_t *, int))0x004E30E0)  /* CPU speed (timing loops), boundary */
-#define FUN_0059cf60_LoadLibrary            ((void (CC_THISCALL *)(void *, const char *, int))0x0059CF60)
-/* shutdown */
-#define FUN_0059b3d0                        ((void *(CC_CDECL *)(void))0x0059B3D0)
+/* shutdown: the sort of the object registry's vector of pointers (0x59B4C0 with 0x59B700 insertion sort for short
+   ranges, 0x59B770 partition, 0x59B7C0; a std::sort-style routine, read only in part: the comparison was not checked).
+   Kept as a direct call: the sort only orders the pointers, which the exit routine (0x59B430) frees one by one. */
 #define FUN_0059b4c0                        ((void (CC_THISCALL *)(void *))0x0059B4C0)
-#define FUN_0057e9a0                        ((void (CC_CDECL *)(void))0x0057E9A0)
 /* CBuildingSupplyPriority kind initializers (CBuildingSupplyPriority.cpp): still original, the helpers the
    initializers call (the arguments are the words of the generated code; the helper's ret N gives the count) */
 #define FUN_00488b30 ((uint32_t (CC_THISCALL *)(uint32_t))0x00488B30)
@@ -397,16 +400,14 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define FUN_0048c5d0 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t))0x0048C5D0)
 #define FUN_0048cc80 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t))0x0048CC80)
 /* CGameStateHandler */
-#define FUN_004ed850_StateList_Erase        ((StateNode **(CC_THISCALL *)(void *, StateNode **, StateNode *, StateNode *))0x004ED850)
-#define FUN_004be800_StateList_Insert       ((StateNode **(CC_THISCALL *)(void *, StateNode **, StateNode *, const GameState *))0x004BE800)
-#define FUN_004bf960_StateList_PushBack     ((void (CC_THISCALL *)(void *, const GameState *))0x004BF960)
-#define FUN_004c0230_GameState_Copy         ((void (CC_CDECL *)(GameState *, const GameState *))0x004C0230)
-#define FUN_004e3f60_FileExists             ((bool (CC_CDECL *)(const char *))0x004E3F60)          /* via the game's file system */
 #define FUN_004e4180_ExtraCD_LoadGuiSet     ((void (CC_THISCALL *)(IExtraCD *, const char *))0x004E4180)
 /* CMapFile (io/CMapFile.hpp, the save and map chunk file): 0x480 bytes, used on the stack of the callers */
 #define CHUNKFILE_SIZE                      sizeof(CMapFile)
 #define CHUNKFILE(p)                        ((CMapFile *)(p))
-#define FUN_00404ea0_Archive_Read           ((bool (CC_THISCALL *)(void *, int, int, void *, int))0x00404EA0)
+/* the chunk finder of CMapFile (io/CMapFile_Read.cpp calls it): (this, id, a, &extra, &size) -> data, still original.
+   Scope cut, not rebuilt: 874 bytes with the cache of decoded chunks; its tree iterators (0x405500, 0x405190) and the
+   reference count it bumps in the cache-hit path are not understood yet */
+#define FUN_004043e0_CMapFile_FindChunk     ((uint8_t *(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t *, uint32_t *))0x004043E0)
 #define FUN_004e9f00_SystemHandler_ctor     ((void *(CC_THISCALL *)(void *))0x004E9F00)
 #define FUN_004eb620                        ((bool (CC_CDECL *)(void))0x004EB620)
 #define FUN_0057c6b0_NetGame_ctor           ((void *(CC_THISCALL *)(void *, int))0x0057C6B0)
@@ -506,6 +507,8 @@ bool  CC_CDECL    S4R_MainScreenDialogProc(int event, int ctrl, int param);     
 void  CC_CDECL    S4R_InitGameSetupDialog();                                                  /* 0x53d8f0 */
 void  CC_CDECL    S4R_UpdateLobbyList();                                                      /* 0x532e70 */
 
+/* game/net/Winsock.cpp: FreeLibrary of the Winsock handle (0x57e9a0), called by CGameStateHandler::Shutdown */
+void  CC_CDECL    S4R_UnloadWinsock();
 /* CGameStateHandler.cpp: send a menu command to the current state (CEvn_Event built like the game's inline code) */
 void S4R_SendCommand(unsigned type, unsigned wParam = 0, unsigned lParam = 0);
 /* test switch (not part of the original): S4REBUILD_MAP=campaign,mission (1-based) reads the env var and returns

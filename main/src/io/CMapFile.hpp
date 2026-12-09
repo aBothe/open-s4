@@ -84,6 +84,10 @@ public:
     void     Close();                                             /* 0x404220 */
     unsigned Crc(unsigned from, unsigned to);                     /* 0x404E10 */
 
+    /* the chunk reader (io/CMapFile_Read.cpp): the chunk (id, a) is handed to dst's vfunc 0 as a memory stream;
+       without the chunk, optional == 0 throws CBBException, else false (0x404ea0) */
+    bool     ReadChunk(unsigned id, unsigned a, void *dst, unsigned optional);
+
     /* the chunk level of a save file (the game's save parts go through game::savegame::SaveGameWriter) */
     void WriteChunk(unsigned id, unsigned a, unsigned size, const void *data, unsigned zero); /* 0x404AF0 */
     void WriteHeader(const char *name);                           /* 0x405020: the section header record (chunk 0xFA) */
@@ -113,6 +117,11 @@ bool CC_THISCALL S4R_MapFileSub_Close(MapFileSub *self);                       /
 int  CC_THISCALL S4R_MapFileSub_Read(MapFileSub *self, void *buf, unsigned size); /* 0x407520 */
 void CC_THISCALL S4R_MapFileSub_Write(MapFileSub *self, const void *buf, unsigned size); /* 0x407560 */
 void CC_THISCALL S4R_MapFileSub_Seek(MapFileSub *self, long offset, int origin); /* 0x407580 */
+
+/* the chunk reader (io/CMapFile_Read.cpp); the hook entry point (thiscall, the file in ECX) */
+bool CC_THISCALL S4R_CMapFile_ReadChunk(CMapFile *self, unsigned id, unsigned a, void *dst, unsigned optional); /* 0x404ea0 */
+/* the CBBException of the chunk errors (io/CMapFile.cpp): the object is its vtable only, thrown as the original does */
+void S4R_ThrowCBBException();
 
 /* the chunk record and its helpers (io/CMapFile_Chunks.cpp and io/ChunkRecord.cpp) */
 void CC_THISCALL S4R_CMapFile_WriteChunk(CMapFile *self, unsigned id, unsigned a, unsigned size, const void *data, unsigned zero); /* 0x404af0 */

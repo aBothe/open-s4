@@ -44,7 +44,7 @@
 #define CFile_GetPosition(cf) (((long (CC_THISCALL *)(void *))VFUNC(cf, 4))(cf))
 
 /* the exception of Open and Close: the object is its vtable only (0x404200 writes it) */
-static void __attribute__((noinline)) ThrowCBBException()
+void __attribute__((noinline)) S4R_ThrowCBBException()
 {
     struct {
         const void *vptr;
@@ -280,14 +280,14 @@ void CMapFile::Open(const MsvcString *n, unsigned m, bool check)
         sub.Read(&magic, 4);
         if (magic != 0x1F && magic != 0x28) {
             sub.Close();
-            ThrowCBBException();
+            S4R_ThrowCBBException();
         }
         long end = CFile_GetPosition(&sub.file);
         sub.Seek((long)position + 8, 0);
         if (check) {
             if (Crc((unsigned)position + 8, (unsigned)end) != header) {
                 sub.Close();
-                ThrowCBBException();
+                S4R_ThrowCBBException();
             }
         }
     } else if (m & 2) {

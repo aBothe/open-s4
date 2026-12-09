@@ -8,25 +8,16 @@
 /* g_stateList.insert(g_stateList.end(), GameState{factory, param}) */
 void CGameStateHandler::PushState(GameStateFactory factory, int param)
 {
-    GameState  state = {factory, param};
-    StateNode *where;
-    FUN_004be800_StateList_Insert(g_stateList, &where, g_stateListHead, &state);
+    GameState state = {factory, param};
+    g_stateList->Insert(g_stateListHead, &state);
 }
 
 /* std::list::insert(end(), state) as VC6 inlined it in some event handlers: the node is linked
- * before the list head and the element is copied in, then the size is incremented */
+ * before the list head and the element is copied in, then the size is incremented (the same as StateList::PushBack) */
 void CGameStateHandler::PushStateInlined(GameStateFactory factory, int param)
 {
-    GameState  state = {factory, param};
-    StateNode *head  = g_stateListHead;
-    StateNode *prev  = head->prev;
-    StateNode *node  = (StateNode *)game_new(sizeof(StateNode));
-    node->next       = head ? head : node;
-    node->prev       = prev ? prev : node;
-    head->prev       = node;
-    node->prev->next = node;
-    FUN_004c0230_GameState_Copy(&node->value, &state);
-    g_stateCount++;
+    GameState state = {factory, param};
+    g_stateList->PushBack(&state);
 }
 
 /* g_pEventEngine->SendAMessage(CEvn_Event(type, wParam, lParam)) */
@@ -57,10 +48,8 @@ static bool CommandLineStringEquals(const char *key, const char *def, const char
 /* 0x4eadf0 - CGameStateHandler::Init() */
 bool CC_CDECL CGameStateHandler::Init()
 {
-    StateNode *it;
-
     /* g_stateList.clear() */
-    FUN_004ed850_StateList_Erase(g_stateList, &it, g_stateListHead->next, g_stateListHead);
+    g_stateList->Erase(g_stateListHead->next, g_stateListHead);
     g_stateListChanged = 0;
     S4R_CreateTextManagerFromConfig();
 
@@ -212,15 +201,16 @@ void CC_CDECL CGameStateHandler::Shutdown()
         g_pTextManager = NULL;
     }
 
-    void *mgr = FUN_0059b3d0();
-    FUN_0059b4c0(*(void **)((char *)mgr + 4));
+    /* the object registry: its vector is sorted (original) before the registry is released at exit */
+    RegistryHolder *registry = (RegistryHolder *)S4R_RegistryHolder_Get();
+    FUN_0059b4c0(registry->vec);
 
     if (g_pStartScreensGuiSet) {
         game_delete(g_pStartScreensGuiSet);
         g_pStartScreensGuiSet = NULL;
     }
     S4R_FreeSaveList();
-    FUN_0057e9a0();
+    S4R_UnloadWinsock();
     timeEndPeriod(1);
 }
 
