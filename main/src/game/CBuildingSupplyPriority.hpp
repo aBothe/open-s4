@@ -23,4 +23,10 @@ struct CBuildingSupplyPriority : CPersistence {
 game::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(game::CBuildingSupplyPriority *self,
                                                                                 unsigned kind);
 
+/* the kind initializers (fastcall: the object in ECX, no other arguments; the original is thiscall with ret 0) */
+void CC_FASTCALL S4R_CBuildingSupplyPriority_InitKind0(void *self);  /* 0x4892A0 */
+void CC_FASTCALL S4R_CBuildingSupplyPriority_InitKind1(void *self);  /* 0x489970 */
+void CC_FASTCALL S4R_CBuildingSupplyPriority_InitKind2(void *self);  /* 0x48A290 */
+void CC_FASTCALL S4R_CBuildingSupplyPriority_InitKind4(void *self);  /* 0x48AAF0 */
+
 #endif

@@ -66,6 +66,7 @@ Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSec
 | `src/config/CConfigManager.cpp` | - | the configuration manager (Config\*.cfg), saving and reading the game settings (the configuration variables |
 | `src/config/CConfigVar.cpp` | CConfigVar, CStaticConfigVarInt | CConfigVar / CStaticConfigVarInt: the 219 global configuration variables of the game (table: |
 | `src/dllmain.cpp` | CAddOn, CClient, CClientList, CEcoSector, CEcoSectorIterator, CEcoSectorManager | S4Rebuild.dll: installs the rebuilt functions into S4_Main.exe. |
+| `src/game/CBuildingSupplyPriority.cpp` | CBuildingSupplyPriority | CBuildingSupplyPriority (CBuildingSupplyPriority.hpp): the kind initializers 0x4892A0, 0x489970, 0x48A290, 0x48AAF0 (machine translation, not yet run in the game). Still original, called by them: 0x488B30, 0x48CC50, 0x48CEE0, 0x48CB60, 0x48C520, 0x48C9C0, 0x48C8C0, 0x48C370, 0x48C5D0, 0x48C6F0, 0x48CC80 |
 | `src/game/CEcoSector.cpp` | CEcoSector, CMapObject | CEcoSector (CEcoSector.hpp): the settlers of a sector, in lists per slot |
 | `src/game/CEcoSectorIterator.cpp` | CEcoSectorIterator | CEcoSectorIterator (CEcoSectorIterator.hpp) |
 | `src/game/CEcoSector_Dtor.cpp` (with `CEcoSector_Dtor.hpp`) | CEcoSector | `~CEcoSector` (0x497EA0): the vtable, the sector's arrays freed in the original's order, and the calls of the parts' destructors (0x49E120, 0x49E780, 0x49E770, 0x49E760, 0x49E210, 0x476D10 stay original) |

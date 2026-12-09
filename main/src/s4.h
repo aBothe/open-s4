@@ -165,6 +165,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "io/archive/CLibraryArchive.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/CEcoSector.hpp"
+#include "game/CBuildingSupplyPriority.hpp"
 #include "game/CEcoSectorIterator.hpp"
 #include "game/CEcoSectorManager.hpp"
 #include "game/CHJBMgr.hpp"
@@ -389,6 +390,19 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define FUN_0059b3d0                        ((void *(CC_CDECL *)(void))0x0059B3D0)
 #define FUN_0059b4c0                        ((void (CC_THISCALL *)(void *))0x0059B4C0)
 #define FUN_0057e9a0                        ((void (CC_CDECL *)(void))0x0057E9A0)
+/* CBuildingSupplyPriority kind initializers (CBuildingSupplyPriority.cpp): still original, the helpers the
+   initializers call (the arguments are the words of the generated code; the helper's ret N gives the count) */
+#define FUN_00488b30 ((uint32_t (CC_THISCALL *)(uint32_t))0x00488B30)
+#define FUN_0048cc50 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t, uint32_t))0x0048CC50)
+#define FUN_0048cee0 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0048CEE0)
+#define FUN_0048cb60 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0048CB60)
+#define FUN_0048c520 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0048C520)
+#define FUN_0048c9c0 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0048C9C0)
+#define FUN_0048c8c0 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0048C8C0)
+#define FUN_0048c370 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t))0x0048C370)
+#define FUN_0048c5d0 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t))0x0048C5D0)
+#define FUN_0048c6f0 ((uint32_t (CC_THISCALL *)(uint32_t))0x0048C6F0)
+#define FUN_0048cc80 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t))0x0048CC80)
 /* CGameStateHandler */
 #define FUN_004ed850_StateList_Erase        ((StateNode **(CC_THISCALL *)(void *, StateNode **, StateNode *, StateNode *))0x004ED850)
 #define FUN_004be800_StateList_Insert       ((StateNode **(CC_THISCALL *)(void *, StateNode **, StateNode *, const GameState *))0x004BE800)
