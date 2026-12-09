@@ -4,8 +4,9 @@
    destructor (0x40D750), the object's save (slot 1, 0x40DC20), the object's load (0x40DB70) and the interface's load (0x40D910),
    the interface's constructor (0x40D770, InterfaceConstruct), the deco pool's alloc and free (0x40DCD0 and 0x40DD40,
    CDecoObject_Pool.cpp), the word lookup 0x40DA00 (LookupWord0C; its table helpers 0x40D540 and 0x40D580 are kept original).
-   Still original: the constructor 0x40DA30 (the one that stores 0x5C25A4) and the slot 5 function 0x40DD80. The class name and the
-   slot names are guesses from what the functions do. */
+   The constructor 0x40DA30 (ConstructDeco) is written but not hooked (its frame and the helpers 0x586030 and 0x5860C0 are not
+   verified). Still original: the slot 5 function 0x40DD80. The class name and the slot names are guesses from what the
+   functions do. */
 #ifndef S4R_CDECOOBJECT_HPP
 #define S4R_CDECOOBJECT_HPP
 
@@ -65,6 +66,10 @@ public:
     /* 0x40DA00 (thiscall, one argument: a bool; ret 4): the word at +0x0C looked up in the table at 0x6268F0 (0x40D540 for a
        nonzero argument, else 0x40D580, both kept original); the word itself when the lookup finds nothing. */
     int LookupWord0C(bool first);
+    /* 0x40DA30 (thiscall, six arguments; ret 0x18): the constructor of a deco object (vtable 0x5C25A4). Written, not hooked: the
+       original's frame unwinds DestructInterface (0x40D800) when a call after the base constructor (0x40D640) throws, and the
+       two helpers it calls (0x586030, 0x5860C0) are not read. The rebuild does not install the frame. Returns the object. */
+    CDecoObject *ConstructDeco(int a1, int a2, int a3, int a4, int a5, int a6);
 
     /* 0x40D770 (thiscall, four arguments: the record, the id, x, y; ret 0x10): the interface's constructor (vtable 0x5C24AC):
        Construct(id), the deco fields, the position (y in the high word, x in the low word) and the cell word of (x, y). Returns the object. */

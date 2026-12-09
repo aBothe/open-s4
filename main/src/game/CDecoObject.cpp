@@ -104,6 +104,31 @@ void CDecoObject::SaveInterface(void *stream)
     SaveSpace(stream); SAVE_BOOL(stream, (uint8_t)buildOver); SaveSpace(stream);   /* +0x44 (buildOver) */
 }
 
+/* 0x40DA30 (thiscall, six arguments; ret 0x18): the deco object's constructor (the vtable 0x5C25A4). The base constructor
+   0x40D640 (kept original, called by address) gets a1 to a4 and 1; then the vtable, the random values 0x586030 (of a3, the word
+   at +0x26) and 0x5860C0 (of that word; the byte at +0x4A and the divisor of the next step), the flags at +0x48 (1) and +0x49
+   (a5 is zero), the byte at +0x24 (a4 modulo the divisor's low byte) and the word at +0x4C (the low word of the dword at
+   +0x20 of the time object, the global at 0xA32A04). a6 is not read. The original's frame unwinds DestructInterface when a
+   call after the base constructor throws; the rebuild does not reproduce that (see the note in CDecoObject.hpp). */
+CDecoObject *CDecoObject::ConstructDeco(int a1, int a2, int a3, int a4, int a5, int a6)
+{
+    (void)a6;
+    ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x0040D640)(this, a1, a2, a3, a4, 1);
+    vtbl = DECO_VTBL;
+
+    int word = ((int (CC_THISCALL *)(void *, int))0x00586030)(GAME_VAR(void *, 0x00A32A1C), a3);
+    word26 = (uint16_t)word;
+    flag48 = 1;
+    flag49 = (a5 == 0) ? 1 : 0;
+    int random = ((int (CC_THISCALL *)(void *, int))0x005860C0)(GAME_VAR(void *, 0x00A32A1C), (int)(uint16_t)word);
+    byte4A = (uint8_t)random;
+    int divisor = random & 0xFF;
+    byte24 = (uint8_t)(a4 % divisor);
+    uint8_t *timeObject = GAME_VAR(uint8_t *, 0x00A32A04);
+    word4C = (uint16_t)*(uint32_t *)(timeObject + 0x20);
+    return this;
+}
+
 /* 0x40DA00 (thiscall, one argument: a bool; ret 4): the word at +0x0C looked up in a table (0x40D540 for a nonzero argument,
    0x40D580 otherwise; both are the table's lookups of another subsystem, called by address). When the lookup finds nothing (0),
    the word itself is the result. */
