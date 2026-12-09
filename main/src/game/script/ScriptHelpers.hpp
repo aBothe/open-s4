@@ -21,6 +21,25 @@ struct SScriptRegEntry {
     void       *fn;
 };
 void CC_THISCALL S4R_RegisterFunctionTable(SLuaHolder *holder, const SScriptRegEntry *table);
+
+/* the command libraries (ScriptLibraries.cpp): the entry layouts are those of the original tables */
+struct LuaLibraryFunction;
+struct LuaLibraryNumber;
+struct LuaConstant;
+/* 0x47f3f0: library[name] = fn */
+void CC_THISCALL S4R_LuaSetLibraryFunction(SLuaHolder *holder, const char *lib, const char *name, void *fn);
+/* 0x47f4d0: library[name] = value */
+void CC_THISCALL S4R_LuaSetLibraryNumber(SLuaHolder *holder, const char *lib, const char *name, double value);
+/* 0x47f490: a table of {fn, name} entries as library functions */
+void CC_THISCALL S4R_LuaRegisterFunctionLibrary(SLuaHolder *holder, const char *lib, const LuaLibraryFunction *table);
+/* 0x47f540: a table of {name, _, value} entries as library numbers */
+void CC_THISCALL S4R_LuaSetLibraryNumbers(SLuaHolder *holder, const char *lib, const LuaLibraryNumber *table);
+/* 0x47f580: a table of {value, name} constants, the names without their prefix */
+void CC_THISCALL S4R_LuaRegisterConstants(SLuaHolder *holder, const char *lib, const char *prefix,
+                                          const LuaConstant *table, unsigned count);
+/* 0x4875f0 and 0x487750 (cdecl, the holder as the argument): the constant tables and the function tables */
+void CC_CDECL S4R_LuaConstantLibraries(SLuaHolder *holder);
+void CC_CDECL S4R_LuaFunctionLibraries(SLuaHolder *holder);
 }
 
 #endif

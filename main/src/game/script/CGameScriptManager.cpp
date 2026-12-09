@@ -159,8 +159,7 @@ CGameScriptManager::CGameScriptManager()
 
 /* 0x47d7f0 (ret 0): the holder of the Lua state (4 bytes, opened by 0x47f060) and the CScriptManager (0x110 bytes)
    that registers the script functions; the five command functions are registered as globals; the global table
-   Vars is created; the two library tables are registered (the walkers 0x4875f0 and 0x487750 are not rebuilt yet,
-   they are the next step of the command library). */
+   Vars is created; the two command libraries are registered (ScriptLibraries.cpp). */
 void CGameScriptManager::Init()
 {
     void *holderMem = operator new(sizeof(SLuaHolder));
@@ -180,10 +179,9 @@ void CGameScriptManager::Init()
     lua_pushvalue(table);
     lua_setglobal(LUA_SCRIPT_VARS);
 
-    /* the library tables of the commands (0x4875F0: Buildings, Effects, Goods ...; 0x487750: AddBuilding, ...): the
-       original functions, called with the holder as their argument (cdecl) */
-    ((void (CC_CDECL *)(SLuaHolder *))0x004875F0)(lua);
-    ((void (CC_CDECL *)(SLuaHolder *))0x00487750)(lua);
+    /* the library tables of the commands: the constants and numbers (0x4875f0), then the function tables (0x487750) */
+    game::script::S4R_LuaConstantLibraries(lua);
+    game::script::S4R_LuaFunctionLibraries(lua);
 }
 
 static_assert(offsetof(CGameScriptManager, loadState) == 0x04, "CGameScriptManager layout");
