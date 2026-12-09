@@ -95,10 +95,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(void *self)
     edi = (*(uint32_t *)((uintptr_t)eax + 0x0u));                          /* 0x0048935A mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048935C lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x1u);                /* 0x00489360 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489365 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489365 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048936A lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(((uint8_t)ebx));      /* 0x0048936E mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489372 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489372 call */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489377 lea */
     ecx = (uint32_t)((uintptr_t)edi + 0x10u);                              /* 0x0048937B lea */
     uint32_t p14 = edx;                                                    /* 0x0048937E push */
@@ -106,7 +106,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(void *self)
     edi |= 0xFFFFFFFFu;                                                    /* 0x00489384 or */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489387 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048938B mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048938F call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048938F call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x00489394 lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x00489398 lea */
     uint32_t p15 = eax;                                                    /* 0x0048939C push */
@@ -155,10 +155,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(void *self)
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x4u);                /* 0x0048942D mov */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(ecx);               /* 0x00489432 mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x00489436 lea */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048943A call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048943A call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048943F lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x3u);                /* 0x00489443 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489448 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489448 call */
     edx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x0048944D mov */
     eax = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489451 lea */
     uint32_t p28 = eax;                                                    /* 0x00489455 push */
@@ -166,7 +166,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(void *self)
     eax = FUN_0048cc80(ecx, p28);                                          /* 0x00489459 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048945E lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x00489462 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489466 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489466 call */
     ecx = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048946B lea */
     edx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048946F lea */
     uint32_t p29 = ecx;                                                    /* 0x00489473 push */
@@ -214,10 +214,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(void *self)
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x004894FF lea */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(eax);               /* 0x00489503 mov */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x7u);                /* 0x00489507 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048950C call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048950C call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x00489511 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x6u);                /* 0x00489515 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048951A call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048951A call */
     ecx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x0048951F mov */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489523 lea */
     ecx += 0x10u;                                                          /* 0x00489527 add */
@@ -225,7 +225,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(void *self)
     eax = FUN_0048cc80(ecx, p42);                                          /* 0x0048952B call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489530 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x00489534 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489538 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489538 call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048953D lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x00489541 lea */
     uint32_t p43 = eax;                                                    /* 0x00489545 push */
@@ -289,10 +289,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(void *self)
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048960A lea */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(eax);               /* 0x0048960E mov */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0xAu);                /* 0x00489612 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489617 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489617 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048961C lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x9u);                /* 0x00489620 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489625 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489625 call */
     ecx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x0048962A mov */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048962E lea */
     ecx += 0x10u;                                                          /* 0x00489632 add */
@@ -300,7 +300,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(void *self)
     eax = FUN_0048cc80(ecx, p60);                                          /* 0x00489636 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048963B lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048963F mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489643 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489643 call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x00489648 lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048964C lea */
     uint32_t p61 = eax;                                                    /* 0x00489650 push */
@@ -364,10 +364,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(void *self)
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x00489715 lea */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(eax);               /* 0x00489719 mov */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0xDu);                /* 0x0048971D mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489722 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489722 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x00489727 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0xCu);                /* 0x0048972B mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489730 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489730 call */
     ecx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x00489735 mov */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489739 lea */
     ecx += 0x10u;                                                          /* 0x0048973D add */
@@ -375,7 +375,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(void *self)
     eax = FUN_0048cc80(ecx, p78);                                          /* 0x00489741 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489746 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048974A mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048974E call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048974E call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x00489753 lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x00489757 lea */
     uint32_t p79 = eax;                                                    /* 0x0048975B push */
@@ -422,17 +422,17 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(void *self)
     ebp = (*(uint32_t *)((uintptr_t)eax + 0x0u));                          /* 0x004897E5 mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x004897E7 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x10u);               /* 0x004897EB mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x004897F0 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x004897F0 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x004897F5 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0xFu);                /* 0x004897F9 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x004897FE call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x004897FE call */
     ecx = (uint32_t)((uintptr_t)ebp + 0x10u);                              /* 0x00489803 lea */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489806 lea */
     uint32_t p92 = edx;                                                    /* 0x0048980A push */
     eax = FUN_0048cc80(ecx, p92);                                          /* 0x0048980B call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489810 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x00489814 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489818 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489818 call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048981D lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x00489821 lea */
     uint32_t p93 = eax;                                                    /* 0x00489825 push */
@@ -485,7 +485,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(void *self)
     eax = FUN_0048cc80(ecx, p105);                                         /* 0x004898C7 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x004898CC lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x004898D0 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x004898D4 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x004898D4 call */
     edx = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x004898D9 lea */
     eax = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x004898DD lea */
     uint32_t p106 = edx;                                                   /* 0x004898E1 push */
@@ -519,7 +519,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(void *self)
     eax = FUN_0048cc80(ecx, p112);                                         /* 0x00489948 call */
     ecx = (uint32_t)(uintptr_t)(frame + 464);                              /* 0x0048994D lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x00489951 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489955 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489955 call */
 }
 
 /* 0x489970 Mayans (TribeKind 1): the original 0x489970 from the constructor; no rebuild of the helpers it calls */
@@ -577,10 +577,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(void *self)
     edi = (*(uint32_t *)((uintptr_t)eax + 0x0u));                          /* 0x00489A2A mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x00489A2C lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x1u);                /* 0x00489A30 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489A35 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489A35 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x00489A3A lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(((uint8_t)ebx));      /* 0x00489A3E mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489A42 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489A42 call */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489A47 lea */
     ecx = (uint32_t)((uintptr_t)edi + 0x10u);                              /* 0x00489A4B lea */
     uint32_t p14 = edx;                                                    /* 0x00489A4E push */
@@ -588,7 +588,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(void *self)
     edi |= 0xFFFFFFFFu;                                                    /* 0x00489A54 or */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489A57 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x00489A5B mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489A5F call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489A5F call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x00489A64 lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x00489A68 lea */
     uint32_t p15 = eax;                                                    /* 0x00489A6C push */
@@ -635,17 +635,17 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(void *self)
     ebp = (*(uint32_t *)((uintptr_t)eax + 0x0u));                          /* 0x00489AFA mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x00489AFC lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x4u);                /* 0x00489B00 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489B05 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489B05 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x00489B0A lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x3u);                /* 0x00489B0E mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489B13 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489B13 call */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489B18 lea */
     ecx = (uint32_t)((uintptr_t)ebp + 0x10u);                              /* 0x00489B1C lea */
     uint32_t p28 = edx;                                                    /* 0x00489B1F push */
     eax = FUN_0048cc80(ecx, p28);                                          /* 0x00489B20 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489B25 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x00489B29 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489B2D call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489B2D call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x00489B32 lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x00489B36 lea */
     uint32_t p29 = eax;                                                    /* 0x00489B3A push */
@@ -692,17 +692,17 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(void *self)
     ebp = (*(uint32_t *)((uintptr_t)eax + 0x0u));                          /* 0x00489BC8 mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x00489BCA lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x7u);                /* 0x00489BCE mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489BD3 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489BD3 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x00489BD8 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x6u);                /* 0x00489BDC mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489BE1 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489BE1 call */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489BE6 lea */
     ecx = (uint32_t)((uintptr_t)ebp + 0x10u);                              /* 0x00489BEA lea */
     uint32_t p42 = edx;                                                    /* 0x00489BED push */
     eax = FUN_0048cc80(ecx, p42);                                          /* 0x00489BEE call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489BF3 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x00489BF7 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489BFB call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489BFB call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x00489C00 lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x00489C04 lea */
     uint32_t p43 = eax;                                                    /* 0x00489C08 push */
@@ -749,17 +749,17 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(void *self)
     ebp = (*(uint32_t *)((uintptr_t)eax + 0x0u));                          /* 0x00489C96 mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x00489C98 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0xAu);                /* 0x00489C9C mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489CA1 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489CA1 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x00489CA6 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x9u);                /* 0x00489CAA mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489CAF call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489CAF call */
     ecx = (uint32_t)((uintptr_t)ebp + 0x10u);                              /* 0x00489CB4 lea */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489CB7 lea */
     uint32_t p56 = edx;                                                    /* 0x00489CBB push */
     eax = FUN_0048cc80(ecx, p56);                                          /* 0x00489CBC call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489CC1 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x00489CC5 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489CC9 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489CC9 call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x00489CCE lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x00489CD2 lea */
     uint32_t p57 = eax;                                                    /* 0x00489CD6 push */
@@ -808,10 +808,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(void *self)
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0xDu);                /* 0x00489D67 mov */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(ecx);               /* 0x00489D6C mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x00489D70 lea */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489D74 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489D74 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x00489D79 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0xCu);                /* 0x00489D7D mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489D82 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489D82 call */
     edx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x00489D87 mov */
     eax = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489D8B lea */
     uint32_t p70 = eax;                                                    /* 0x00489D8F push */
@@ -819,7 +819,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(void *self)
     eax = FUN_0048cc80(ecx, p70);                                          /* 0x00489D93 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489D98 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x00489D9C mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489DA0 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489DA0 call */
     ecx = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x00489DA5 lea */
     edx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x00489DA9 lea */
     uint32_t p71 = ecx;                                                    /* 0x00489DAD push */
@@ -867,10 +867,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(void *self)
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x00489E39 lea */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(eax);               /* 0x00489E3D mov */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x10u);               /* 0x00489E41 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489E46 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489E46 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x00489E4B lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0xFu);                /* 0x00489E4F mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489E54 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489E54 call */
     ecx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x00489E59 mov */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489E5D lea */
     ecx += 0x10u;                                                          /* 0x00489E61 add */
@@ -878,7 +878,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(void *self)
     eax = FUN_0048cc80(ecx, p84);                                          /* 0x00489E65 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489E6A lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x00489E6E mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489E72 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489E72 call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x00489E77 lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x00489E7B lea */
     uint32_t p85 = eax;                                                    /* 0x00489E7F push */
@@ -942,10 +942,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(void *self)
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x00489F44 lea */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(eax);               /* 0x00489F48 mov */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x13u);               /* 0x00489F4C mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489F51 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489F51 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x00489F56 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x12u);               /* 0x00489F5A mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489F5F call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489F5F call */
     ecx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x00489F64 mov */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489F68 lea */
     ecx += 0x10u;                                                          /* 0x00489F6C add */
@@ -953,7 +953,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(void *self)
     eax = FUN_0048cc80(ecx, p102);                                         /* 0x00489F70 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x00489F75 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x00489F79 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x00489F7D call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x00489F7D call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x00489F82 lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x00489F86 lea */
     uint32_t p103 = eax;                                                   /* 0x00489F8A push */
@@ -1017,10 +1017,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(void *self)
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048A04F lea */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(eax);               /* 0x0048A053 mov */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x16u);               /* 0x0048A057 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A05C call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A05C call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048A061 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x15u);               /* 0x0048A065 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A06A call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A06A call */
     ecx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x0048A06F mov */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A073 lea */
     ecx += 0x10u;                                                          /* 0x0048A077 add */
@@ -1028,7 +1028,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(void *self)
     eax = FUN_0048cc80(ecx, p120);                                         /* 0x0048A07B call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A080 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048A084 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A088 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A088 call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048A08D lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048A091 lea */
     uint32_t p121 = eax;                                                   /* 0x0048A095 push */
@@ -1075,17 +1075,17 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(void *self)
     ebp = (*(uint32_t *)((uintptr_t)eax + 0x0u));                          /* 0x0048A11F mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048A121 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x19u);               /* 0x0048A125 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A12A call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A12A call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048A12F lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x18u);               /* 0x0048A133 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A138 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A138 call */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A13D lea */
     ecx = (uint32_t)((uintptr_t)ebp + 0x10u);                              /* 0x0048A141 lea */
     uint32_t p134 = edx;                                                   /* 0x0048A144 push */
     eax = FUN_0048cc80(ecx, p134);                                         /* 0x0048A145 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A14A lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048A14E mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A152 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A152 call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048A157 lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048A15B lea */
     uint32_t p135 = eax;                                                   /* 0x0048A15F push */
@@ -1130,7 +1130,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(void *self)
     eax = FUN_0048cc80(ecx, p144);                                         /* 0x0048A1E7 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A1EC lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048A1F0 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A1F4 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A1F4 call */
     edx = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048A1F9 lea */
     eax = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048A1FD lea */
     uint32_t p145 = edx;                                                   /* 0x0048A201 push */
@@ -1163,7 +1163,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(void *self)
     eax = FUN_0048cc80(ecx, p150);                                         /* 0x0048A263 call */
     ecx = (uint32_t)(uintptr_t)(frame + 464);                              /* 0x0048A268 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048A26C mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A270 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A270 call */
 }
 
 /* 0x48A290 Vikings (TribeKind 2): the original 0x48A290 from the constructor; no rebuild of the helpers it calls */
@@ -1222,10 +1222,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(void *self)
     edi = (*(uint32_t *)((uintptr_t)eax + 0x0u));                          /* 0x0048A34B mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048A34D lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x1u);                /* 0x0048A351 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A356 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A356 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048A35B lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(((uint8_t)ebx));      /* 0x0048A35F mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A363 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A363 call */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A368 lea */
     ecx = (uint32_t)((uintptr_t)edi + 0x10u);                              /* 0x0048A36C lea */
     uint32_t p14 = edx;                                                    /* 0x0048A36F push */
@@ -1233,7 +1233,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(void *self)
     edi |= 0xFFFFFFFFu;                                                    /* 0x0048A375 or */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A378 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048A37C mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A380 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A380 call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048A385 lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048A389 lea */
     uint32_t p15 = eax;                                                    /* 0x0048A38D push */
@@ -1281,10 +1281,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(void *self)
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x4u);                /* 0x0048A41D mov */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(ecx);               /* 0x0048A422 mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048A426 lea */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A42A call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A42A call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048A42F lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x3u);                /* 0x0048A433 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A438 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A438 call */
     edx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x0048A43D mov */
     eax = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A441 lea */
     uint32_t p28 = eax;                                                    /* 0x0048A445 push */
@@ -1292,7 +1292,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(void *self)
     eax = FUN_0048cc80(ecx, p28);                                          /* 0x0048A449 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A44E lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048A452 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A456 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A456 call */
     ecx = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048A45B lea */
     edx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048A45F lea */
     uint32_t p29 = ecx;                                                    /* 0x0048A463 push */
@@ -1340,10 +1340,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(void *self)
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048A4EF lea */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(eax);               /* 0x0048A4F3 mov */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x7u);                /* 0x0048A4F7 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A4FC call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A4FC call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048A501 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x6u);                /* 0x0048A505 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A50A call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A50A call */
     ecx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x0048A50F mov */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A513 lea */
     ecx += 0x10u;                                                          /* 0x0048A517 add */
@@ -1351,7 +1351,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(void *self)
     eax = FUN_0048cc80(ecx, p42);                                          /* 0x0048A51B call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A520 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048A524 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A528 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A528 call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048A52D lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048A531 lea */
     uint32_t p43 = eax;                                                    /* 0x0048A535 push */
@@ -1399,10 +1399,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(void *self)
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0xAu);                /* 0x0048A5C1 mov */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(ecx);               /* 0x0048A5C6 mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048A5CA lea */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A5CE call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A5CE call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048A5D3 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x9u);                /* 0x0048A5D7 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A5DC call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A5DC call */
     edx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x0048A5E1 mov */
     eax = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A5E5 lea */
     uint32_t p56 = eax;                                                    /* 0x0048A5E9 push */
@@ -1410,7 +1410,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(void *self)
     eax = FUN_0048cc80(ecx, p56);                                          /* 0x0048A5ED call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A5F2 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048A5F6 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A5FA call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A5FA call */
     ecx = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048A5FF lea */
     edx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048A603 lea */
     uint32_t p57 = ecx;                                                    /* 0x0048A607 push */
@@ -1474,10 +1474,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(void *self)
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0xDu);                /* 0x0048A6CC mov */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(ecx);               /* 0x0048A6D1 mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048A6D5 lea */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A6D9 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A6D9 call */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0xCu);                /* 0x0048A6DE mov */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048A6E3 lea */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A6E7 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A6E7 call */
     edx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x0048A6EC mov */
     eax = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A6F0 lea */
     uint32_t p74 = eax;                                                    /* 0x0048A6F4 push */
@@ -1485,7 +1485,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(void *self)
     eax = FUN_0048cc80(ecx, p74);                                          /* 0x0048A6F8 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A6FD lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048A701 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A705 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A705 call */
     ecx = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048A70A lea */
     edx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048A70E lea */
     uint32_t p75 = ecx;                                                    /* 0x0048A712 push */
@@ -1549,10 +1549,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(void *self)
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x10u);               /* 0x0048A7D7 mov */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(ecx);               /* 0x0048A7DC mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048A7E0 lea */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A7E4 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A7E4 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048A7E9 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0xFu);                /* 0x0048A7ED mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A7F2 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A7F2 call */
     edx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x0048A7F7 mov */
     eax = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A7FB lea */
     ecx = (uint32_t)((uintptr_t)edx + 0x10u);                              /* 0x0048A7FF lea */
@@ -1560,7 +1560,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(void *self)
     eax = FUN_0048cc80(ecx, p92);                                          /* 0x0048A803 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A808 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048A80C mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A810 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A810 call */
     ecx = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048A815 lea */
     edx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048A819 lea */
     uint32_t p93 = ecx;                                                    /* 0x0048A81D push */
@@ -1607,17 +1607,17 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(void *self)
     ebp = (*(uint32_t *)((uintptr_t)eax + 0x0u));                          /* 0x0048A8A7 mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048A8A9 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x13u);               /* 0x0048A8AD mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A8B2 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A8B2 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048A8B7 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x12u);               /* 0x0048A8BB mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A8C0 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A8C0 call */
     eax = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A8C5 lea */
     ecx = (uint32_t)((uintptr_t)ebp + 0x10u);                              /* 0x0048A8C9 lea */
     uint32_t p106 = eax;                                                   /* 0x0048A8CC push */
     eax = FUN_0048cc80(ecx, p106);                                         /* 0x0048A8CD call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A8D2 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048A8D6 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A8DA call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A8DA call */
     ecx = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048A8DF lea */
     edx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048A8E3 lea */
     uint32_t p107 = ecx;                                                   /* 0x0048A8E7 push */
@@ -1680,17 +1680,17 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(void *self)
     ebp = (*(uint32_t *)((uintptr_t)eax + 0x0u));                          /* 0x0048A9AE mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048A9B0 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x16u);               /* 0x0048A9B4 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A9B9 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A9B9 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048A9BE lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x15u);               /* 0x0048A9C2 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A9C7 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A9C7 call */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A9CC lea */
     ecx = (uint32_t)((uintptr_t)ebp + 0x10u);                              /* 0x0048A9D0 lea */
     uint32_t p124 = edx;                                                   /* 0x0048A9D3 push */
     eax = FUN_0048cc80(ecx, p124);                                         /* 0x0048A9D4 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048A9D9 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048A9DD mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048A9E1 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048A9E1 call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048A9E6 lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048A9EA lea */
     uint32_t p125 = eax;                                                   /* 0x0048A9EE push */
@@ -1725,7 +1725,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(void *self)
     eax = FUN_0048cc80(ecx, p131);                                         /* 0x0048AA5A call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048AA5F lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048AA63 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048AA67 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048AA67 call */
     edx = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048AA6C lea */
     eax = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048AA70 lea */
     uint32_t p132 = edx;                                                   /* 0x0048AA74 push */
@@ -1751,7 +1751,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(void *self)
     eax = FUN_0048cc80(ecx, p136);                                         /* 0x0048AABC call */
     ecx = (uint32_t)(uintptr_t)(frame + 464);                              /* 0x0048AAC1 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048AAC5 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048AAC9 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048AAC9 call */
 }
 
 /* 0x48AAF0 Trojans (TribeKind 4; DarkTribe, TribeKind 3, has no initializer): the original 0x48AAF0 from the constructor; no rebuild of the helpers it calls */
@@ -1826,10 +1826,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
     edi = (*(uint32_t *)((uintptr_t)eax + 0x0u));                          /* 0x0048ABE4 mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048ABE6 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x1u);                /* 0x0048ABEA mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048ABEF call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048ABEF call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048ABF4 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(((uint8_t)ebx));      /* 0x0048ABF8 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048ABFC call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048ABFC call */
     eax = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048AC01 lea */
     ecx = (uint32_t)((uintptr_t)edi + 0x10u);                              /* 0x0048AC05 lea */
     uint32_t p18 = eax;                                                    /* 0x0048AC08 push */
@@ -1837,7 +1837,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
     edi |= 0xFFFFFFFFu;                                                    /* 0x0048AC0E or */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048AC11 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048AC15 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048AC19 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048AC19 call */
     ecx = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048AC1E lea */
     edx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048AC22 lea */
     uint32_t p19 = ecx;                                                    /* 0x0048AC26 push */
@@ -1885,10 +1885,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048ACB6 lea */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(eax);               /* 0x0048ACBA mov */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x4u);                /* 0x0048ACBE mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048ACC3 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048ACC3 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048ACC8 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x3u);                /* 0x0048ACCC mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048ACD1 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048ACD1 call */
     ecx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x0048ACD6 mov */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048ACDA lea */
     ecx += 0x10u;                                                          /* 0x0048ACDE add */
@@ -1896,7 +1896,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
     eax = FUN_0048cc80(ecx, p32);                                          /* 0x0048ACE2 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048ACE7 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048ACEB mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048ACEF call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048ACEF call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048ACF4 lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048ACF8 lea */
     uint32_t p33 = eax;                                                    /* 0x0048ACFC push */
@@ -1944,10 +1944,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x7u);                /* 0x0048AD8C mov */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(ecx);               /* 0x0048AD91 mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048AD95 lea */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048AD99 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048AD99 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048AD9E lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x6u);                /* 0x0048ADA2 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048ADA7 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048ADA7 call */
     edx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x0048ADAC mov */
     eax = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048ADB0 lea */
     uint32_t p46 = eax;                                                    /* 0x0048ADB4 push */
@@ -1955,7 +1955,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
     eax = FUN_0048cc80(ecx, p46);                                          /* 0x0048ADB8 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048ADBD lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048ADC1 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048ADC5 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048ADC5 call */
     ecx = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048ADCA lea */
     edx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048ADCE lea */
     uint32_t p47 = ecx;                                                    /* 0x0048ADD2 push */
@@ -2003,10 +2003,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048AE5E lea */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(eax);               /* 0x0048AE62 mov */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0xAu);                /* 0x0048AE66 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048AE6B call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048AE6B call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048AE70 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x9u);                /* 0x0048AE74 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048AE79 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048AE79 call */
     ecx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x0048AE7E mov */
     edx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048AE82 lea */
     ecx += 0x10u;                                                          /* 0x0048AE86 add */
@@ -2014,7 +2014,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
     eax = FUN_0048cc80(ecx, p60);                                          /* 0x0048AE8A call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048AE8F lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048AE93 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048AE97 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048AE97 call */
     eax = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048AE9C lea */
     ecx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048AEA0 lea */
     uint32_t p61 = eax;                                                    /* 0x0048AEA4 push */
@@ -2062,10 +2062,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0xDu);                /* 0x0048AF30 mov */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(ecx);               /* 0x0048AF35 mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048AF39 lea */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048AF3D call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048AF3D call */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0xCu);                /* 0x0048AF42 mov */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048AF47 lea */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048AF4B call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048AF4B call */
     edx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x0048AF50 mov */
     eax = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048AF54 lea */
     uint32_t p74 = eax;                                                    /* 0x0048AF58 push */
@@ -2073,7 +2073,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
     eax = FUN_0048cc80(ecx, p74);                                          /* 0x0048AF5C call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048AF61 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048AF65 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048AF69 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048AF69 call */
     ecx = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048AF6E lea */
     edx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048AF72 lea */
     uint32_t p75 = ecx;                                                    /* 0x0048AF76 push */
@@ -2137,10 +2137,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x10u);               /* 0x0048B03B mov */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(ecx);               /* 0x0048B040 mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048B044 lea */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048B048 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048B048 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048B04D lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0xFu);                /* 0x0048B051 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048B056 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048B056 call */
     edx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x0048B05B mov */
     eax = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048B05F lea */
     ecx = (uint32_t)((uintptr_t)edx + 0x10u);                              /* 0x0048B063 lea */
@@ -2148,7 +2148,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
     eax = FUN_0048cc80(ecx, p92);                                          /* 0x0048B067 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048B06C lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048B070 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048B074 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048B074 call */
     ecx = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048B079 lea */
     edx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048B07D lea */
     uint32_t p93 = ecx;                                                    /* 0x0048B081 push */
@@ -2212,10 +2212,10 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x13u);               /* 0x0048B146 mov */
     *(uint32_t *)(uintptr_t)(frame + 412) = (uint32_t)(ecx);               /* 0x0048B14B mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048B14F lea */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048B153 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048B153 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048B158 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x12u);               /* 0x0048B15C mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048B161 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048B161 call */
     edx = (*(uint32_t *)(uintptr_t)(frame + 412));                         /* 0x0048B166 mov */
     eax = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048B16A lea */
     uint32_t p110 = eax;                                                   /* 0x0048B16E push */
@@ -2223,7 +2223,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
     eax = FUN_0048cc80(ecx, p110);                                         /* 0x0048B172 call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048B177 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048B17B mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048B17F call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048B17F call */
     ecx = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048B184 lea */
     edx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048B188 lea */
     uint32_t p111 = ecx;                                                   /* 0x0048B18C push */
@@ -2270,17 +2270,17 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
     ebp = (*(uint32_t *)((uintptr_t)eax + 0x0u));                          /* 0x0048B216 mov */
     ecx = (uint32_t)(uintptr_t)(frame + 484);                              /* 0x0048B218 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x16u);               /* 0x0048B21C mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048B221 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048B221 call */
     ecx = (uint32_t)(uintptr_t)(frame + 424);                              /* 0x0048B226 lea */
     *(uint8_t *)(uintptr_t)(frame + 508) = (uint8_t)(0x15u);               /* 0x0048B22A mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048B22F call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048B22F call */
     eax = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048B234 lea */
     ecx = (uint32_t)((uintptr_t)ebp + 0x10u);                              /* 0x0048B238 lea */
     uint32_t p124 = eax;                                                   /* 0x0048B23B push */
     eax = FUN_0048cc80(ecx, p124);                                         /* 0x0048B23C call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048B241 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048B245 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048B249 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048B249 call */
     ecx = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048B24E lea */
     edx = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048B252 lea */
     uint32_t p125 = ecx;                                                   /* 0x0048B256 push */
@@ -2325,7 +2325,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
     eax = FUN_0048cc80(ecx, p134);                                         /* 0x0048B2DE call */
     ecx = (uint32_t)(uintptr_t)(frame + 448);                              /* 0x0048B2E3 lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048B2E7 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048B2EB call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048B2EB call */
     edx = (uint32_t)(uintptr_t)(frame + 411);                              /* 0x0048B2F0 lea */
     eax = (uint32_t)(uintptr_t)(frame + 410);                              /* 0x0048B2F4 lea */
     uint32_t p135 = edx;                                                   /* 0x0048B2F8 push */
@@ -2358,7 +2358,7 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(void *self)
     eax = FUN_0048cc80(ecx, p140);                                         /* 0x0048B35A call */
     ecx = (uint32_t)(uintptr_t)(frame + 464);                              /* 0x0048B35F lea */
     *(uint32_t *)(uintptr_t)(frame + 508) = (uint32_t)(edi);               /* 0x0048B363 mov */
-    eax = FUN_0048c6f0(ecx);                                               /* 0x0048B367 call */
+    S4R_CSupplyKindMap_Destroy((void *)(uintptr_t)ecx);                                               /* 0x0048B367 call */
 }
 
 

@@ -165,7 +165,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "io/archive/CLibraryArchive.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/ecosector/CEcoSector.hpp"
-#include "game/ecosector/CBuildingSupplyPriority.hpp"
+#include "game/ecosector/CSupplyKindMap.hpp"
 #include "game/ecosector/CEcoSectorIterator.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/CHJBMgr.hpp"
@@ -395,7 +395,6 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define FUN_0048c8c0 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0048C8C0)
 #define FUN_0048c370 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t))0x0048C370)
 #define FUN_0048c5d0 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t))0x0048C5D0)
-#define FUN_0048c6f0 ((uint32_t (CC_THISCALL *)(uint32_t))0x0048C6F0)
 #define FUN_0048cc80 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t))0x0048CC80)
 /* CGameStateHandler */
 #define FUN_004ed850_StateList_Erase        ((StateNode **(CC_THISCALL *)(void *, StateNode **, StateNode *, StateNode *))0x004ED850)

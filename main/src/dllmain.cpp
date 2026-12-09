@@ -906,6 +906,7 @@ static const hooks::Hook kHooks[] = {
     {0x00489970, {0x6A, 0xFF, 0x68, 0x88, 0x4F}, (void *)S4R_CBuildingSupplyPriority_InitMayans, "CBuildingSupplyPriority Mayans init"},
     {0x0048A290, {0x6A, 0xFF, 0x68, 0x70, 0x50}, (void *)S4R_CBuildingSupplyPriority_InitVikings, "CBuildingSupplyPriority Vikings init"},
     {0x0048AAF0, {0x6A, 0xFF, 0x68, 0x50, 0x51}, (void *)S4R_CBuildingSupplyPriority_InitTrojans, "CBuildingSupplyPriority Trojans init"},
+    {0x0048C6F0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CSupplyKindMap_Destroy, "CSupplyKindMap::Destroy"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
