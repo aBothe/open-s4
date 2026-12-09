@@ -13,6 +13,7 @@
 namespace game {
 class CEcoSector {
 public:
+    uint32_t ClassWord();                /* 0x497d90 (ret 0): the class word of the registration (global 0x64fff8) */
     int  FirstId(int slot);              /* 0x49a7c0 */
     void Push(int slot, unsigned id);    /* 0x49a730: put object id at the front of the slot */
     void Remove(unsigned id);            /* 0x49a7e0: unlink object id from its slot */
@@ -24,6 +25,7 @@ public:
 };
 }
 
+uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(CEcoSector *self);
 int  CC_THISCALL S4R_CEcoSector_FirstId(CEcoSector *self, int slot);
 void CC_THISCALL S4R_CEcoSector_Push(CEcoSector *self, int slot, unsigned id);
 void CC_THISCALL S4R_CEcoSector_Remove(CEcoSector *self, unsigned id);
