@@ -273,4 +273,27 @@ extern "C" EXCEPTION_DISPOSITION CC_CDECL S4R_CatchTypeHandler(EXCEPTION_RECORD 
                                                   Seh_SetHead((void *)&(frame)), true))
 inline void CatchType_End(volatile msvc6::CatchTypeFrame &frame) { Seh_SetHead(frame.next); }
 
+/* ------------------------------------------------------------------------- *
+ * A node of VC6's std::_Tree (std::map / std::set): 0x24 bytes. The nil node
+ * of a tree is shared per element type and reference counted under _Lockit
+ * (CConfigManager.cpp does the same for its map). The value at +0x10 is the
+ * pair of the element; the colour at +0x20 is 1 (black) for the nil node.
+ * ------------------------------------------------------------------------- */
+namespace msvc6 {
+struct TreeNode {
+    TreeNode *left;        /* +0x00 */
+    TreeNode *parent;      /* +0x04 */
+    TreeNode *right;       /* +0x08 */
+    unsigned char pad0C[4];    /* +0x0C */
+    unsigned char value[0x10]; /* +0x10: the element (not used by the constructors) */
+    int       color;       /* +0x20: 1 black, 0 red */
+};
+static_assert(offsetof(TreeNode, left) == 0x00, "TreeNode::left");
+static_assert(offsetof(TreeNode, parent) == 0x04, "TreeNode::parent");
+static_assert(offsetof(TreeNode, right) == 0x08, "TreeNode::right");
+static_assert(offsetof(TreeNode, value) == 0x10, "TreeNode::value");
+static_assert(offsetof(TreeNode, color) == 0x20, "TreeNode::color");
+static_assert(sizeof(TreeNode) == 0x24, "TreeNode is 0x24 bytes");
+}
+
 #endif

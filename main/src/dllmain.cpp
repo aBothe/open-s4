@@ -738,6 +738,7 @@ static const hooks::Hook kHooks[] = {
     {0x004138E0, {0x56, 0x8B, 0xF1, 0xE8, 0xE8}, (void *)S4R_CAnimal_UpdateCounterOrMove, "CAnimal::UpdateCounterOrMove"},
     {0x0040C510, {0xA1, 0xF0, 0x29, 0x68, 0x00}, (void *)S4R_ObjectBase_StampValue, "ObjectBase::StampValue"},
     {0x00472550, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_ObjectBase_ScalarDeleting, "ObjectBase::ScalarDeleting"},
+    {0x00488090, {0x6A, 0xFF, 0x68, 0x0B, 0x4D}, (void *)S4R_CBuildingSupplyPriority_Construct, "CBuildingSupplyPriority::Construct"},
     {0x00472570, {0x6A, 0xFF, 0x68, 0xFB, 0x45}, (void *)S4R_ObjectBase_Destruct, "ObjectBase::Destruct"},
     {0x00472720, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_ObjectBase_Save, "ObjectBase::Save"},
     {0x00472840, {0x8B, 0x41, 0x14, 0x80, 0xE4}, (void *)S4R_ObjectBase_ClearFlagBits9And10, "ObjectBase::ClearFlagBits9And10"},

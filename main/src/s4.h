@@ -193,6 +193,8 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "util/DwordVector.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/CPersistence.hpp"
+#include "game/CBuildingSupplyPriority.hpp"
 #include "game/Building.hpp"
 #include "game/CDecoObject.hpp"
 #include "game/MovingEntity.hpp"
