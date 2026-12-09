@@ -1,4 +1,4 @@
-/*
+﻿/*
  * ScriptLibraries.cpp - the command libraries of the game's Lua scripts: the Lua tables Buildings, Settlers, Vehicles,
  * Dialog ... that the scripts call (their functions are the rebuilt commands; their constants are the game's numbers).
  * Helpers: 0x47f3f0 (a library function), 0x47f4d0 (a library number), 0x47f490 (a table of library functions),
@@ -118,7 +118,102 @@ void CC_THISCALL S4R_LuaRegisterConstants(SLuaHolder *holder, const char *lib, c
 
 }
 
+#define lua_gettable        ((int (CC_CDECL *)(void))0x005A3780)                          /* key on the stack, the value replaces it */
+#define lua_tonumber        ((double (CC_CDECL *)(int))0x005A3A50)
+#define lua_isfunction      ((int (CC_CDECL *)(int))0x005A3A30)
+
 namespace game::script {
+
+/* test switch (not part of the original): reads every library entry back through the Lua API and logs how many match
+   (the constants and numbers: the value; the functions: a function value). Called when S4REBUILD_LUACHECK is set. */
+static unsigned LuaReadNumber(const char *lib, const char *name, double *out)
+{
+    /* the sequence of the save code (CGameScriptManager_SaveLoad.cpp): the table, the key, the value */
+    int table = lua_getglobal(lib);
+    lua_pushvalue(table);   /* the registration's pattern: the table is a copy on top, the key above it */
+    lua_pushstring(name);
+    int value = lua_gettable();
+    *out = lua_tonumber(value);
+    (void)table;
+    return 1;
+}
+
+void CC_CDECL S4R_LuaCheckLibraries(SLuaHolder *holder)
+{
+    g_luaState = holder->L;
+    static const char *const kLibs[] = {"Buildings", "Settlers", "Vehicles", "Dialog", "Game", "dbg"};
+    bool allPresent = true;
+    for (const char *lib : kLibs) {
+        lua_beginblock();
+        int value = lua_getglobal(lib);
+        int isNil = lua_isnil(value);
+        lua_endblock();
+        S4R_Log("lua check: global %s is %s", lib, isNil ? "nil" : "a value");
+        if (isNil)
+            allPresent = false;
+    }
+    if (!allPresent) {
+        S4R_Log("lua check: a library is missing, the entries are not read");
+        return;
+    }
+    unsigned okNumbers = 0, badNumbers = 0, skipped = 0, okFunctions = 0, badFunctions = 0;
+    struct Group { const char *lib; const char *prefix; const LuaConstant *table; unsigned count; };
+    const Group groups[] = {
+        {"Buildings", "BUILDING_", (const LuaConstant *)0x005D41B8, 0x17B}, {"Effects", "EFFECT_", (const LuaConstant *)0x005D4D90, 0x56},
+        {"Goods", "GOOD_", (const LuaConstant *)0x005D5040, 0x2B},          {"Settlers", "SETTLER_", (const LuaConstant *)0x005D5198, 0x1B2},
+        {"Sounds", "SOUND_", (const LuaConstant *)0x005D5F28, 0x6D},        {"Vehicles", "VEHICLE_", (const LuaConstant *)0x005D6290, 0x3B},
+    };
+    for (const Group &g : groups) {
+        unsigned prefixLen = (unsigned)strlen(g.prefix);
+        for (unsigned i = 0; i < g.count; i++) {
+            const char *name = g.table[i].name;
+            if (strlen(name) <= prefixLen) {
+                skipped++;
+                continue;
+            }
+            double got = 0;
+            LuaReadNumber(g.lib, name + prefixLen, &got);
+            if (got == (double)g.table[i].value) okNumbers++; else { badNumbers++; if (badNumbers <= 8) S4R_Log("lua check bad: %s.%s got %d expected %d", g.lib, name + prefixLen, (int)got, g.table[i].value); }
+        }
+    }
+    struct NumberTable { const char *lib; const LuaLibraryNumber *table; };
+    const NumberTable numberTables[] = {
+        {"Buildings", (const LuaLibraryNumber *)0x0062F708}, {"Game", (const LuaLibraryNumber *)0x0062F9C0},
+        {"Goods", (const LuaLibraryNumber *)0x0062FB18},     {"Control", (const LuaLibraryNumber *)0x0062CC48},
+        {"Dialog", (const LuaLibraryNumber *)0x0062F248},    {"Menu", (const LuaLibraryNumber *)0x0062FB90},
+        {"Magic", (const LuaLibraryNumber *)0x0062FD00},     {"Events", (const LuaLibraryNumber *)0x0062FE08},
+        {"Settlers", (const LuaLibraryNumber *)0x0062FF78},  {"Vehicles", (const LuaLibraryNumber *)0x006300C0},
+    };
+    for (const NumberTable &t : numberTables)
+        for (const LuaLibraryNumber *e = t.table; e->name; e++) {
+            double got = 0;
+            LuaReadNumber(t.lib, e->name, &got);
+            if (got == e->value) okNumbers++; else { badNumbers++; if (badNumbers <= 8) S4R_Log("lua check bad: %s.%s got %d expected %d", t.lib, e->name, (int)got, (int)e->value); }
+        }
+    struct FunctionTable { const char *lib; const LuaLibraryFunction *table; };
+    const FunctionTable functionTables[] = {
+        {"Buildings", (const LuaLibraryFunction *)0x0062F748}, {"dbg", (const LuaLibraryFunction *)0x0062F7C0},
+        {"Debug", (const LuaLibraryFunction *)0x0062F920},     {"Effects", (const LuaLibraryFunction *)0x0062F9B0},
+        {"Game", (const LuaLibraryFunction *)0x0062FA20},      {"Goods", (const LuaLibraryFunction *)0x0062FB68},
+        {"Magic", (const LuaLibraryFunction *)0x0062FD90},     {"Map", (const LuaLibraryFunction *)0x0062FDC0},
+        {"Sounds", (const LuaLibraryFunction *)0x0062FF68},    {"Statistic", (const LuaLibraryFunction *)0x0062FFF0},
+        {"Tutorial", (const LuaLibraryFunction *)0x00630038},  {"Vehicles", (const LuaLibraryFunction *)0x00630100},
+        {"Settlers", (const LuaLibraryFunction *)0x0062FF98},  {"DarkTribe", (const LuaLibraryFunction *)0x00630150},
+    };
+    for (const FunctionTable &t : functionTables)
+        for (const LuaLibraryFunction *e = t.table; e->name; e++) {
+            lua_beginblock();
+            int table = lua_getglobal(t.lib);
+            lua_pushvalue(table);
+            lua_pushstring(e->name);
+            int value = lua_gettable();
+            int isFn = lua_isfunction(value);
+            lua_endblock();
+            if (isFn) okFunctions++; else badFunctions++;
+        }
+    S4R_Log("lua check: constants and numbers ok %u bad %u (constants without a prefix skipped %u); functions ok %u bad %u",
+            okNumbers, badNumbers, skipped, okFunctions, badFunctions);
+}
 
 /* the constant tables (0x4875f0, cdecl, the holder as the argument): the buildings, effects, goods, settlers, sounds and
    vehicles, then one number and the number tables of the library names */

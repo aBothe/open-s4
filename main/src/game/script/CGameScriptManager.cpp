@@ -182,6 +182,11 @@ void CGameScriptManager::Init()
     /* the library tables of the commands: the constants and numbers (0x4875f0), then the function tables (0x487750) */
     game::script::S4R_LuaConstantLibraries(lua);
     game::script::S4R_LuaFunctionLibraries(lua);
+    char checkFlag[4] = "";
+    GetEnvironmentVariableA("S4REBUILD_LUACHECK", checkFlag, sizeof checkFlag);
+    S4R_Log("script manager initialised, S4REBUILD_LUACHECK '%s'", checkFlag);
+    if (checkFlag[0] == '1')
+        game::script::S4R_LuaCheckLibraries(lua);
 }
 
 static_assert(offsetof(CGameScriptManager, loadState) == 0x04, "CGameScriptManager layout");

@@ -40,6 +40,8 @@ void CC_THISCALL S4R_LuaRegisterConstants(SLuaHolder *holder, const char *lib, c
 /* 0x4875f0 and 0x487750 (cdecl, the holder as the argument): the constant tables and the function tables */
 void CC_CDECL S4R_LuaConstantLibraries(SLuaHolder *holder);
 void CC_CDECL S4R_LuaFunctionLibraries(SLuaHolder *holder);
+/* test switch: reads the library entries back through the Lua API and logs the counts (S4REBUILD_LUACHECK) */
+void CC_CDECL S4R_LuaCheckLibraries(SLuaHolder *holder);
 }
 
 #endif
