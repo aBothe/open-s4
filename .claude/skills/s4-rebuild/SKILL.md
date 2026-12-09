@@ -37,11 +37,20 @@ helper structs in a `.cpp` file.
 - MSVC runtime and ABI mirrors (MSVCRT and MSVCP60 layouts, EH records) go in `msvc6`.
 - Anything else gets a namespace that names its purpose (e.g. `hooks` for the DLL's hook table). Ask before
   inventing a new top-level namespace for a whole folder.
-- A new namespace must be declared and brought in by the umbrella block at the top of `src\s4.h` (the
-  `namespace x {}` and `using namespace x;` lines). Otherwise the headers and `.cpp` files cannot see the class.
 - Put the whole class and its out-of-line definitions inside the namespace block. Do not forward-declare a class
   at file scope (`class X;`) when it lives in a namespace: the global one is a different type and shadows the real one.
 - Verify with `build.cmd` (see step 4). A namespace error shows up as "undeclared identifier" or "reference is ambiguous".
+
+## Using-directives and includes: include what you use
+- No `using namespace` in any header. Headers spell names with their namespace (`game::CBuildingSupplyPriority`).
+  A `using` declaration (`using game::CBuildingSupplyPriority;`) is allowed only inside a `.cpp`, at file scope or in
+  a function.
+- `src\s4.h` is not an umbrella: no `using namespace` lines and no list of every class. It keeps only what almost every
+  file needs (the MSVC ABI basics, the common game globals). Trimming it is planned; do not add to it.
+- A `.cpp` includes the headers of the classes it uses, by path (`"game/CEcoSector.hpp"`). Do not rely on an include
+  from another header to bring a class in.
+- A per-folder header (e.g. `game/roles/RoleTypes.hpp`) is allowed only when most files of that folder need most of
+  what it declares. It is not the default; do not add one for a folder just to save includes.
 
 ## Constants: name the game values, keep the arithmetic
 - Give a name (a `#define` or `constexpr` at the top of the file) to a value that means something in the game or in the
