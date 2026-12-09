@@ -9,10 +9,10 @@
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
 #include "s4.h"
-#include "game/CGoodTransportPriority.hpp"
+#include "game/ecosector/CGoodTransportPriority.hpp"
 #include "io/PackedDecoder.hpp"
-#include "game/CEcoSector_Dtor.hpp"
-#include "game/CEcoSector_Ctor.hpp"
+#include "game/ecosector/CEcoSector_Dtor.hpp"
+#include "game/ecosector/CEcoSector_Ctor.hpp"
 
 /* The only export. Exporting one symbol explicitly also stops the MinGW linker from exporting
  * every global symbol of the DLL (it does that when nothing is marked dllexport). */

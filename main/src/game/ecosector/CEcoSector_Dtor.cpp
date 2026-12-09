@@ -11,7 +11,7 @@
  * releases of the arrays at +0x198 and +0x188 (0x49E210, 0x476D10). Their semantics are not verified.
  */
 #include "s4.h"
-#include "game/CEcoSector_Dtor.hpp"
+#include "game/ecosector/CEcoSector_Dtor.hpp"
 
 namespace game {
 

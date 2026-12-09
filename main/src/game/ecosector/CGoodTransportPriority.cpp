@@ -1,7 +1,7 @@
 /* CGoodTransportPriority.cpp - CGoodTransportPriority (CGoodTransportPriority.hpp): the sub-object of CEcoSector
    at +0x240, built by the constructor 0x4A5A60 */
 #include "msvc6.h"
-#include "game/CGoodTransportPriority.hpp"
+#include "game/ecosector/CGoodTransportPriority.hpp"
 
 namespace game {
 

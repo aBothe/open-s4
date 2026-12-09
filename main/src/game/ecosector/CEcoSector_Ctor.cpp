@@ -20,7 +20,7 @@
  *    calls 0x49E120 with this+0x230, which is the sub-object's own member +4 (see CEcoSector_Dtor.cpp).
  */
 #include "s4.h"
-#include "game/CEcoSector_Ctor.hpp"
+#include "game/ecosector/CEcoSector_Ctor.hpp"
 
 namespace game {
 namespace {
