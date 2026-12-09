@@ -7,7 +7,7 @@
  * not reproduce it, since nothing in the destructor throws (and the rebuilt code is compiled without exceptions).
  *
  * Not rebuilt (called at their original addresses, see the boundary below): the element destruction of the arrays
- * at +0x1C8, +0x1B8 and +0x1A8 (0x49E780, 0x49E770, 0x49E760), the sub-object at +0x230 (0x49E120), and the
+ * at +0x1C8, +0x1B8 and +0x1A8 (0x49E780, 0x49E770, 0x49E760), the member at +0x230 = sub+4 (0x49E120), and the
  * releases of the arrays at +0x198 and +0x188 (0x49E210, 0x476D10). Their semantics are not verified.
  */
 #include "s4.h"
@@ -40,7 +40,10 @@ struct S4R_EcoSectorDtorLayout {
     S4R_EcoVector v1A8;                    /* +0x1A8: elements by 0x49E760, then freed */
     S4R_EcoVector v1B8;                    /* +0x1B8: elements by 0x49E770, then freed */
     S4R_EcoVector v1C8;                    /* +0x1C8: elements by 0x49E780, then freed */
-    uint8_t       pad1D8[0x364 - 0x1D8];   /* +0x230: the sub-object destroyed by 0x49E120 (its size not verified) */
+    /* +0x22C: the CBuildingSupplyPriority sub-object (0x488090, 0x14 bytes). +0x230 is its member at sub+4: the
+     * destructor passes this+0x230 in ecx (0x497F73, lea ecx,[esi+0x230]) to 0x49E120, so there is no separate
+     * sub-object at +0x230 (see CEcoSector_Ctor.cpp). */
+    uint8_t       pad1D8[0x364 - 0x1D8];
     S4R_EcoVector v364;                    /* +0x364 */
     S4R_EcoVector v374;                    /* +0x374 */
     uint8_t       pad384[0x388 - 0x384];

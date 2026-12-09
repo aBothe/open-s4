@@ -12,6 +12,7 @@
 #include "game/CGoodTransportPriority.hpp"
 #include "io/PackedDecoder.hpp"
 #include "game/CEcoSector_Dtor.hpp"
+#include "game/CEcoSector_Ctor.hpp"
 
 /* The only export. Exporting one symbol explicitly also stops the MinGW linker from exporting
  * every global symbol of the DLL (it does that when nothing is marked dllexport). */
@@ -443,6 +444,7 @@ static const hooks::Hook kHooks[] = {
     {0x0049A7C0, {0x8B, 0x54, 0x24, 0x04, 0x33}, (void *)S4R_CEcoSector_FirstId, "CEcoSector::FirstId"},
     {0x0049A7E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoSector_Remove, "CEcoSector::Remove"},
     {0x00497EA0, {0x6A, 0xFF, 0x68, 0x56, 0x5E}, (void *)S4R_CEcoSector_Destruct, "CEcoSector::~CEcoSector"},
+    {0x004975A0, {0x6A, 0xFF, 0x68, 0x02, 0x5E}, (void *)S4R_CEcoSector_Ctor, "CEcoSector::CEcoSector"},
     {0x004A5A60, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CGoodTransportPriority_Ctor, "CGoodTransportPriority::Construct"},
     {0x004A5AE0, {0x8B, 0xD1, 0x57, 0xB9, 0x15}, (void *)S4R_CGoodTransportPriority_Kind0, "CGoodTransportPriority::FillKind0"},
     {0x004A5C20, {0x8B, 0xD1, 0x57, 0xB9, 0x15}, (void *)S4R_CGoodTransportPriority_Kind1, "CGoodTransportPriority::FillKind1"},
