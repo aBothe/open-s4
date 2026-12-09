@@ -6,17 +6,9 @@
  */
 #include "s4.h"
 #include "game/ObjectBase.hpp"
+#include "game/SaveStream.hpp"
 
 namespace game {
-
-/* the stream operators of MSVCP60 (thiscall members take the stream in ecx, cdecl char insert takes the stream first) */
-#define SAVE_CHAR(stream, c)    ((void *(CC_CDECL *)(void *, char))IAT_PTR(0x005C14E0))((stream), (c))
-#define SAVE_UINT(stream, v)    ((void *(CC_THISCALL *)(void *, unsigned))IAT_PTR(0x005C157C))((stream), (unsigned)(v))
-#define SAVE_USHORT(stream, v)  ((void *(CC_THISCALL *)(void *, unsigned))IAT_PTR(0x005C15B0))((stream), (unsigned)(v))
-#define SAVE_INT(stream, v)     ((void *(CC_THISCALL *)(void *, int))IAT_PTR(0x005C158C))((stream), (int)(v))
-
-/* one field: a space, the value, a space */
-static void SaveSpace(void *stream) { SAVE_CHAR(stream, ' '); }
 
 /* 0x472720 (thiscall, one argument: the stream; ret 4): virtual slot 1 */
 void ObjectBase::Save(void *stream)

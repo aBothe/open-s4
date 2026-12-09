@@ -1,12 +1,16 @@
 /* game/CDecoObject.hpp - a deco object of the shared object table (kind ObjectKind::DecoObject, the byte at +0x0A is 0x20).
-   RTTI CDecoObject (vtable 0x5C25A4), derived from ObjectBase; its vtable slots 3 to 24 are the base's. Still original:
-   the save (slot 1, 0x40DC20, the chunk's entry), the destructor (slot 2 and 0x40DB60), the load from a stream (0x40DB70)
-   and the interface (0x5C24AC). The class name and the slot names are guesses from what the functions do. */
+   RTTI CDecoObject (vtable 0x5C25A4), derived from ObjectBase; its vtable slots 3 to 24 are the base's (slot 5 is CDecoObject's
+   own, 0x40DD80, see below). Rebuilt and hooked: the interface (vtable 0x5C24AC) save (0x40D9A0) and its scalar deleting
+   destructor (0x40D750), the object's save (slot 1, 0x40DC20). Still original: the load from a stream (0x40DB70; the
+   interface's load 0x40D910 has the same frame), the constructor 0x40DA30, the interface's constructor 0x40D770, the slot 5
+   function 0x40DD80, 0x40DA00 (and its helpers 0x40D540 and 0x40D580), and the deco pool's free 0x40DD40 (the alloc 0x40DCD0 is
+   its sibling). The class name and the slot names are guesses from what the functions do. */
 #ifndef S4R_CDECOOBJECT_HPP
 #define S4R_CDECOOBJECT_HPP
 
 #include "msvc6.h"
 #include "game/ObjectBase.hpp"
+#include "game/SaveStream.hpp"
 
 namespace game {
 
@@ -36,6 +40,15 @@ public:
     /* 0x40D800 (thiscall, no arguments): the interface's destructor body. The vtable is the interface's, then (when buildOver is TooBig) the cell word of this object's cell in the table at 0x6829A4 is cleared; the element array at +0x38
        to +0x40 is freed, and the object base's destructor runs last. */
     void DestructInterface();
+    /* 0x40D750 (thiscall, one argument: the flags; ret 4): the interface's virtual slot 2 (0x5C24AC), its scalar deleting
+       destructor: DestructInterface, then with bit 0 the object is freed with game_delete (not to the deco pool). Returns the object. */
+    CDecoObject *InterfaceScalarDeleting(unsigned flags);
+    /* 0x40D9A0 (thiscall, one argument: the stream; ret 4): the interface's virtual slot 1 (0x5C24AC), the interface part of the
+       save: the record of 0x470B10 (the object's base part), then the version 1 and the buildOver bool. */
+    void SaveInterface(void *stream);
+    /* 0x40DC20 (thiscall, one argument: the stream; ret 4): virtual slot 1, the save of a deco object: SaveInterface, then the
+       version 1, flag48, flag49 (bools), byte4A (an int) and word4C (an unsigned short). Each field is a space, the value, a space. */
+    void Save(void *stream);
 
     uint8_t  pad24[0x38 - 0x24];
     uint32_t elementsBegin;   /* +0x38: the element array (0x18 bytes each, vtable 0x5C2524), freed by DestructInterface */
@@ -70,5 +83,8 @@ void CC_THISCALL S4R_CDecoObject_NoOpSlot25(game::CDecoObject *self);
 game::CDecoObject *CC_THISCALL S4R_CDecoObject_ScalarDeleting(game::CDecoObject *self, unsigned flags);
 void CC_THISCALL S4R_CDecoObject_Destruct(game::CDecoObject *self);
 void CC_THISCALL S4R_CDecoObject_DestructInterface(game::CDecoObject *self);
+game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceScalarDeleting(game::CDecoObject *self, unsigned flags);
+void CC_THISCALL S4R_CDecoObject_SaveInterface(game::CDecoObject *self, void *stream);
+void CC_THISCALL S4R_CDecoObject_Save(game::CDecoObject *self, void *stream);
 
 #endif

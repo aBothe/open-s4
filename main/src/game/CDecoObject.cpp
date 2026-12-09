@@ -85,6 +85,37 @@ void CDecoObject::DestructInterface()
     __asm__ __volatile__("" ::: "memory");   /* keeps the base destructor's ret 0 in this function (no tail jump) */
 }
 
+/* 0x40D750 (thiscall, one argument: the flags; ret 4): the interface's scalar deleting destructor (slot 2 of 0x5C24AC) */
+CDecoObject *CDecoObject::InterfaceScalarDeleting(unsigned flags)
+{
+    DestructInterface();
+    if ((flags & 1) != 0)
+        game_delete(this);
+    return this;
+}
+
+/* 0x40D9A0 (thiscall, one argument: the stream; ret 4): the interface's save (slot 1 of 0x5C24AC). The base record is written
+   by 0x470B10 (the shared save of the object's base part, not rebuilt: its own fields are not known here). */
+void CDecoObject::SaveInterface(void *stream)
+{
+    ((void (CC_THISCALL *)(void *, void *))0x00470B10)(this, stream);
+
+    SaveSpace(stream); SAVE_UINT(stream, 1); SaveSpace(stream);        /* the interface's version (1) */
+    SaveSpace(stream); SAVE_BOOL(stream, (uint8_t)buildOver); SaveSpace(stream);   /* +0x44 (buildOver) */
+}
+
+/* 0x40DC20 (thiscall, one argument: the stream; ret 4): virtual slot 1, the save of a deco object (see CDecoObject.hpp) */
+void CDecoObject::Save(void *stream)
+{
+    SaveInterface(stream);
+
+    SaveSpace(stream); SAVE_UINT(stream, 1); SaveSpace(stream);        /* the object's version (1) */
+    SaveSpace(stream); SAVE_BOOL(stream, flag48); SaveSpace(stream);   /* +0x48 */
+    SaveSpace(stream); SAVE_BOOL(stream, flag49); SaveSpace(stream);   /* +0x49 */
+    SaveSpace(stream); SAVE_INT(stream, byte4A); SaveSpace(stream);    /* +0x4A: a byte, written as an int (zero extended) */
+    SaveSpace(stream); SAVE_USHORT(stream, word4C); SaveSpace(stream); /* +0x4C */
+}
+
 }
 
 /* the hook entries (thiscall) */
@@ -96,3 +127,6 @@ void CC_THISCALL S4R_CDecoObject_NoOpSlot25(game::CDecoObject *self) { self->NoO
 game::CDecoObject *CC_THISCALL S4R_CDecoObject_ScalarDeleting(game::CDecoObject *self, unsigned flags) { return self->ScalarDeleting(flags); }
 void CC_THISCALL S4R_CDecoObject_Destruct(game::CDecoObject *self) { self->Destruct(); }
 void CC_THISCALL S4R_CDecoObject_DestructInterface(game::CDecoObject *self) { self->DestructInterface(); }
+game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceScalarDeleting(game::CDecoObject *self, unsigned flags) { return self->InterfaceScalarDeleting(flags); }
+void CC_THISCALL S4R_CDecoObject_SaveInterface(game::CDecoObject *self, void *stream) { self->SaveInterface(stream); }
+void CC_THISCALL S4R_CDecoObject_Save(game::CDecoObject *self, void *stream) { self->Save(stream); }
