@@ -72,6 +72,7 @@ public:
     void SetReloadCallback(GfxReloadProc proc) { ((void (CC_STDCALL *)(IGfxEngine *, GfxReloadProc))IAT_PTR(0x005C11CC))(this, proc); }
     void SetOwnerIDCallback(GfxOwnerIdProc proc) { ((void (CC_STDCALL *)(IGfxEngine *, GfxOwnerIdProc))IAT_PTR(0x005C11D0))(this, proc); }
     bool IsGuiMode() { return ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C11E0))(this); }
+    bool IsResolutionPossible(int mode) { return ((bool (CC_STDCALL *)(IGfxEngine *, int))IAT_PTR(0x005C1198))(this, mode); }
     void SetCursorShape(bool show, int shape) { ((void (CC_STDCALL *)(IGfxEngine *, bool, int))IAT_PTR(0x005C11A4))(this, show, shape); }
     bool RenderFrame(bool a, bool b) { return ((bool (CC_STDCALL *)(IGfxEngine *, bool, bool))IAT_PTR(0x005C1168))(this, a, b); }
     bool ShowFrame() { return ((bool (CC_STDCALL *)(IGfxEngine *))IAT_PTR(0x005C116C))(this); }

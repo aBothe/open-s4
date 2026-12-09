@@ -76,6 +76,8 @@ Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSec
 | `src/game/CGameSettings.cpp` | CGameSettings | the settings of the game to start or being played (CGameType.cpp of the original; the |
 | `src/game/CGameStateHandler.cpp` | CGameStateHandler | CGameStateHandler: Init (engine start-up and first game states), |
 | `src/game/CGameStateHandler_Render.cpp` | - | CGameStateHandler, the render part: creating and configuring GfxEngine.dll's |
+| `src/game/RTComp.cpp` | - | the loader of RTComp.dll (0x4ECA70) |
+| `src/game/Screenshot.cpp` | - | the screenshot (0x4E0660) and the grab of the window into a 16 bit buffer (0x4E0A90) |
 | `src/game/CGameType.cpp` | - | the hook entry points of CGameType (CGameType.hpp) |
 | `src/game/ecosector/CGoodTransportPriority.cpp` | CGoodTransportPriority | CGoodTransportPriority (vtable 0x5D7298), the sub-object of CEcoSector at +0x240: constructor 0x4A5A60 and its four table helpers 0x4A5AE0, 0x4A5C20, 0x4A5D70, 0x4A5ED0 (rebuilt). Still original: Save (vtable slot 1, 0x4A5700, calls 0x408740), the vtable slot 0 0x4A5900, the stream reader 0x4A57D0 and the search 0x4A5910 |
 | `src/game/CHJBMgr.cpp` | CHJBMgr, CTextMsgHandler | CHJBMgr (0x72C408): the "!hjb" cheat of a game and the check of its data file |
@@ -106,6 +108,7 @@ Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSec
 | `src/game/net/CClientList.cpp` | CClientList | CClientList (CClientList.hpp) |
 | `src/game/net/CGameHost.cpp` | CGameHost | the network session of a game: CGameHost (at *(g_pNetGame + 8)), with the database report |
 | `src/game/net/CNetGame.cpp` | CNetGame | CNetGame (CNetGame.hpp): the front of the session at g_pNetGame |
+| `src/game/net/Winsock.cpp` | - | the Winsock loader (0x57E5D0): WS2_32.DLL or wsock32.DLL and the 20 procedures the network code calls through their globals |
 | `src/game/states/CStateBriefing.cpp` | CGameStateHandler, CStateBriefing | CStateBriefing, the mission briefing (dialog 0xA); OK loads the map and starts the game |
 | `src/game/states/campaigns/CStateCampaign3X3.cpp` | CGameStateHandler, CStateCampaign3X3 | CStateCampaign3X3, "The Three Races Campaign" (dialog 8), and the campaign progress stored in Config\MiscData2 |
 | `src/game/states/CStateCredits.cpp` | CStateCredits | CStateCredits, the credits: four dialogs scrolling over the music of the menus |
@@ -199,8 +202,10 @@ Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSec
 | `src/io/CMapFile.cpp` | CFile, CMapFile | S4::CMapFile (io/CMapFile.hpp): the constructor (0x403810), the destructor (0x403CE0), |
 | `src/resources/CGfxManager.cpp` | CGfxManager | CGfxManager (GfxManager.cpp of the original): the graphics files Gfx\<n>.* of the |
 | `src/resources/CSoundManager.cpp` | CGameRun, CSoundManager | the sound part of the game: CSoundManager (SoundManager.cpp of the original, the object |
+| `src/resources/GuiSound.cpp` | - | the GUI sound of the menus (0x57D390), which asks the sound object at 0xA31BF8 for a sound; its player (0x59BAB0) stays original |
 | `src/runtime.cpp` | - | the few run-time pieces the MSVC C++ ABI expects from a C++ runtime |
 | `src/startup.cpp` | - | helper functions used by WinMain during game start-up. |
+| `src/SystemInfo.cpp` | - | the system checks of the start-up: GetVersionEx and the OS type (0x4E2D70), IsSupportedOS (0x4E2B60), the processor (CheckCPU 0x4E2F80 with the CPUID vendor and features 0x4E3520, 0x4E36F0), the memory (0x4E3080), the trace of all of it (0x4E2B90), and the stub 0x4E30D0. Still original: the CPU speed measurement 0x4E30E0 with its timing and CPU type helpers (0x4E31B0, 0x4E3290, 0x4E3590, 0x4E34C0, 0x4E3720, 0x4E3770, 0x4E37C0, 0x4E3810, 0x4E38D0, 0x4E3910, 0x4E3930, 0x4E3960) |
 | `src/util/CTraceRing.cpp` | CTraceRing | the sync trace rings (CTraceRing) |
 | `src/util/SUShortVector.cpp` | SUShortVector | SUShortVector (SUShortVector.hpp): the std::vector<unsigned short> of the eco sectors |
 | `src/game/states/CStateCredits.cpp` | `CStateCredits` (0x4C3270-0x4C3690): the credits (four scrolling dialogs, Esc / mouse ends it, back to the main menu). Their dialog procedures (0x534A70-0x534DE0) and the scroll step (0x534CB0) are original. The credits screen and the way back to the main menu are pixel-identical to the original's. |

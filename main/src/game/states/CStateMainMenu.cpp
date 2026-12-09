@@ -180,7 +180,7 @@ static bool StartNetGame(void)
             CGameStateHandler::PushState(STATE_NETGAME_LOBBY, isHost);
         } else {
             if (isHost)
-                FUN_0057d390(0x41B, 1);
+                S4R_PlayGuiSound(0x41B, 1);
             else
                 g_pGfxEngine->SetCursorShape(true, 4);
             CGameStateHandler::PushState(STATE_NETGAME, *((uint8_t *)g_pNetGame + 4));

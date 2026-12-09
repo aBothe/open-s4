@@ -80,7 +80,7 @@ bool CC_CDECL CGameStateHandler::Init()
     }
     S4R_Trace("INIT GFX-ENGINE COMPLETE");
 
-    FUN_004e9060();
+    S4R_CountResolutions();
     S4R_Trace(S4R_InitSoundEngine() ? "INIT SOUND-ENGINE COMPLETE" : "INIT SOUND-ENGINE FAILED");
 
     if (!S4R_InitGfxManager()) {
@@ -89,7 +89,7 @@ bool CC_CDECL CGameStateHandler::Init()
     }
     S4R_Trace("INIT GFX-MANAGER COMPLETE");
 
-    if (!FUN_004eca70_InitRTCompiler()) {
+    if (!S4R_InitRTCompiler()) {
         S4R_Trace("INIT GFX-RTCompiler FAILED");
         return false;
     }
@@ -248,7 +248,7 @@ void CC_CDECL CGameStateHandler::Cleanup()
 bool CC_CDECL CGameStateHandler::Tick()
 {
     if (g_screenshotRequested)
-        FUN_004e0660_SaveScreenshot();
+        S4R_SaveScreenshot();
 
     if (g_lastMouseTick == 0) {
         g_lastMouseTick = timeGetTime();

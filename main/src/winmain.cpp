@@ -123,32 +123,32 @@ static int RunCatchClause(int clause)
     switch (clause) {
     case CATCH_BAD_ALLOC:
         BBSupportTracePrint(3, "EXCEPTION: Out of memory (bad_alloc)!");
-        FUN_005824d0_ShowFatalError(kOutOfMemory);
+        S4R_ShowFatalError(kOutOfMemory);
         break;
     case CATCH_BB_MEMORY:
         BBSupportTracePrint(3, "EXCEPTION: Out of memory!");
-        FUN_005824d0_ShowFatalError(kOutOfMemory);
+        S4R_ShowFatalError(kOutOfMemory);
         break;
     case CATCH_INVALID_MAP:
         BBSupportTracePrint(3, "EXCEPTION: Invalid map or save game!");
-        FUN_005824d0_ShowFatalError("Fatal error: Invalid map or save game!");
+        S4R_ShowFatalError("Fatal error: Invalid map or save game!");
         break;
     case CATCH_S4_ERROR:
         BBSupportTracePrintF(3, "ERROR: %s", g_caughtText);
-        FUN_005824d0_ShowFatalError(g_caughtText);
+        S4R_ShowFatalError(g_caughtText);
         break;
     case CATCH_BB_EXCEPTION:
         BBSupportTracePrintF(3, "EXCEPTION: %s", g_caughtText);
         memset(message, 0, sizeof message);
         wsprintfA(message, "Fatal error: %s", g_caughtText);
-        FUN_005824d0_ShowFatalError(message);
+        S4R_ShowFatalError(message);
         break;
     case CATCH_C_STRING: {
         const char *text = g_caughtTextIsNull ? "Unknown exception!" : g_caughtText;
         BBSupportTracePrintF(3, "UNINTENTIONAL EXCEPTION: %s", text);
         memset(message, 0, sizeof message);
         wsprintfA(message, "Fatal error: %s", text);
-        FUN_005824d0_ShowFatalError(message);
+        S4R_ShowFatalError(message);
         break;
     }
     }

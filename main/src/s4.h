@@ -270,6 +270,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_sysInfo_osType        GAME_VAR(int, 0x007B8AD8)     /* 10 = Windows NT 4.0 */
 #define g_sysInfo_hasMMX        GAME_VAR(char, 0x007B8AFC)
 #define g_hasWinsock2           GAME_VAR(char, 0x007B8B30)
+#define g_possibleResolutions   GAME_VAR(int, 0x007B8E74)   /* resolution modes the GfxEngine accepts (1..3) */
 
 /* Add-on objects created by CGameStateHandler::Init */
 #define g_pMissionCD            GAME_VAR(IExtraCD *, 0x007B8B4C) /* Extra1: Mission CD */
@@ -377,14 +378,7 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 /* Original functions that are still called (not rebuilt)                 */
 /* ===================================================================== */
 #define FUN_00582300_ShowVersionTxt         ((void (CC_CDECL *)(void))0x00582300)   /* uses C++ try/catch */
-#define FUN_005824d0_ShowFatalError         ((void (CC_CDECL *)(const char *))0x005824D0)
-#define FUN_004e2d70_CheckOS                ((bool (CC_CDECL *)(void))0x004E2D70)
-#define FUN_004e2f80_CheckCPU               ((bool (CC_CDECL *)(void))0x004E2F80)
-#define FUN_004e3080_CheckMemory            ((bool (CC_CDECL *)(void))0x004E3080)
-#define FUN_004e2b90_TraceSystemInfo        ((void (CC_CDECL *)(void))0x004E2B90)
-#define FUN_004e2b60_IsSupportedOS          ((bool (CC_CDECL *)(void))0x004E2B60)
-#define FUN_0057e5d0_HasWinsock2            ((bool (CC_CDECL *)(void))0x0057E5D0)
-#define FUN_004e30d0                        ((void (CC_CDECL *)(void))0x004E30D0)
+#define FUN_004e30e0_CpuSpeed               ((uint32_t *(CC_CDECL *)(uint32_t *, int))0x004E30E0)  /* CPU speed (timing loops), boundary */
 #define FUN_0059cf60_LoadLibrary            ((void (CC_THISCALL *)(void *, const char *, int))0x0059CF60)
 /* shutdown */
 #define FUN_0059b3d0                        ((void *(CC_CDECL *)(void))0x0059B3D0)
@@ -414,14 +408,10 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define CHUNKFILE_SIZE                      sizeof(CMapFile)
 #define CHUNKFILE(p)                        ((CMapFile *)(p))
 #define FUN_00404ea0_Archive_Read           ((bool (CC_THISCALL *)(void *, int, int, void *, int))0x00404EA0)
-#define FUN_004e0660_SaveScreenshot         ((void (CC_CDECL *)(void))0x004E0660)
-#define FUN_004e9060                        ((void (CC_CDECL *)(void))0x004E9060)
-#define FUN_004eca70_InitRTCompiler         ((bool (CC_CDECL *)(void))0x004ECA70)
 #define FUN_004e9f00_SystemHandler_ctor     ((void *(CC_THISCALL *)(void *))0x004E9F00)
 #define FUN_004eb620                        ((bool (CC_CDECL *)(void))0x004EB620)
 #define FUN_0057c6b0_NetGame_ctor           ((void *(CC_THISCALL *)(void *, int))0x0057C6B0)
 #define FUN_0057c730_NetGame_Start          ((bool (CC_THISCALL *)(void *, int, int, int, const char *))0x0057C730)
-#define FUN_0057d390                        ((void (CC_CDECL *)(int, int))0x0057D390)
 /* menu helpers */
 #define FUN_004d56c0_GetManualPath          ((MsvcString * (CC_CDECL *)(MsvcString *))0x004D56C0)  /* returns std::string */
 #define FUN_004d5800_GetTipsPath            ((MsvcString * (CC_CDECL *)(MsvcString *))0x004D5800)
@@ -458,6 +448,22 @@ bool  CC_CDECL    S4R_ParseCommandLine(bool keepProgramName);                   
 int   CC_CDECL    S4R_CountCommandLineArgs(const char *cmdLine);                              /* 0x5833c0 */
 void  CC_CDECL    S4R_FreeCommandLine();                                                      /* 0x583440 */
 bool  CC_CDECL    S4R_CheckSystem(bool traceInfo);                                            /* 0x4e2a70 */
+bool  CC_CDECL    S4R_HasWinsock2();                                                          /* 0x57e5d0 (game/net/Winsock.cpp) */
+void *CC_CDECL    S4R_GrabScreen(void *buffer, BITMAPINFO *info, int *width, UINT *height, int bpp, char flipped); /* 0x4e0a90 (game/Screenshot.cpp) */
+void  CC_CDECL    S4R_SaveScreenshot();                                                       /* 0x4e0660 (game/Screenshot.cpp) */
+/* SystemInfo.cpp: the system checks CheckSystem calls, the CPU detection (CPUID) and the trace of it */
+bool     CC_CDECL S4R_CheckOS();                    /* 0x4e2d70 */
+bool     CC_CDECL S4R_IsSupportedOS();              /* 0x4e2b60 */
+bool     CC_CDECL S4R_CheckCPU();                   /* 0x4e2f80 */
+bool     CC_CDECL S4R_CheckMemory();                /* 0x4e3080 */
+bool     CC_CDECL S4R_CheckSystemStub();            /* 0x4e30d0 */
+void     CC_CDECL S4R_TraceSystemInfo();            /* 0x4e2b90 */
+bool     CC_CDECL S4R_CpuidSupported();             /* 0x4e36f0 */
+uint32_t CC_CDECL S4R_CpuFeatures();                /* 0x4e3520 */
+void     CC_CDECL S4R_ShowFatalError(const char *text); /* 0x5824d0 */
+void     CC_CDECL S4R_CountResolutions();           /* 0x4e9060 (CGameStateHandler_Render.cpp) */
+bool     CC_CDECL S4R_InitRTCompiler();             /* 0x4eca70 (game/RTComp.cpp) */
+void     CC_CDECL S4R_PlayGuiSound(int sound, int flag); /* 0x57d390 (resources/GuiSound.cpp) */
 void  CC_CDECL    S4R_ClearReadOnly(const char *dir, const char *pattern);                    /* 0x583090 */
 void  CC_CDECL    S4R_ClearReadOnlyGfxFiles();                                                /* 0x583060 */
 void  CC_CDECL    S4R_CreateEventEngine();                                                    /* 0x583170 */

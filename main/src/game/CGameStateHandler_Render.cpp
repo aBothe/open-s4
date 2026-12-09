@@ -378,3 +378,17 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
     }
     return true;
 }
+
+/* 0x4e9060 - the number of resolution modes the GfxEngine can set (1..3), in g_possibleResolutions */
+void CC_CDECL S4R_CountResolutions()
+{
+    g_possibleResolutions = 1;
+    for (;;) {
+        if (!g_pGfxEngine->IsResolutionPossible(g_possibleResolutions))
+            break;
+        g_possibleResolutions++;
+        if (g_possibleResolutions > 3)
+            break;
+    }
+    g_possibleResolutions--;
+}

@@ -1,0 +1,127 @@
+/*
+ * Screenshot.cpp - the screenshot key: the client area of the main window is copied (GDI) into a 16 bit
+ * buffer and written as Grab\frameNNNNNN.bmp, the first number that does not exist yet.
+ */
+#include "s4.h"
+
+/* the number of the next screenshot file (the original's counter) */
+#define g_screenshotNumber      GAME_VAR(int, 0x007B89E0)
+
+/* 0x4e0a90 - copies the client area of the main window into a buffer of bpp bits per pixel (allocated when
+ * buffer is NULL), fills the BITMAPINFO header in info (44 bytes) and returns the buffer, or NULL on a failure.
+ * The width and height are returned through width and height; flipped gives a top-down bitmap. */
+void *CC_CDECL S4R_GrabScreen(void *buffer, BITMAPINFO *info, int *width, UINT *height, int bpp, char flipped)
+{
+    HDC hdc = GetDC(g_hMainWnd);
+    if (hdc == NULL)
+        return NULL;
+
+    RECT rc;
+    GetClientRect(g_hMainWnd, &rc);
+    int  w = rc.right - rc.left;
+    UINT h = rc.bottom - rc.top;
+    if (width != NULL)
+        *width = w;
+    if (height != NULL)
+        *height = h;
+
+    /* the original gives up without releasing the DC when these fail (BUGS.md) */
+    HDC memDC = CreateCompatibleDC(hdc);
+    if (memDC == NULL)
+        return NULL;
+    HBITMAP bitmap = CreateCompatibleBitmap(hdc, w, (int)h);
+    if (bitmap == NULL) {
+        DeleteDC(memDC);
+        return NULL;
+    }
+    HGDIOBJ oldBitmap = SelectObject(memDC, bitmap);
+    if (!BitBlt(memDC, 0, 0, w, (int)h, hdc, 0, 0, SRCCOPY)) {
+        SelectObject(memDC, oldBitmap);
+        ReleaseDC(g_hMainWnd, hdc);
+        DeleteDC(memDC);
+        DeleteObject(bitmap);
+        return NULL;
+    }
+
+    /* bytes per pixel times the pixels; the rows are not padded to 4 bytes (the sizes used are for these widths) */
+    UINT size = (UINT)((bpp + ((bpp >> 31) & 7)) >> 3) * h * (UINT)w;
+    if (buffer == NULL)
+        buffer = game_new(size);
+
+    BITMAPINFO localInfo;
+    if (info == NULL)
+        info = &localInfo;
+    memset(info, 0, 11 * sizeof(DWORD));   /* 44 bytes, as the original */
+    info->bmiHeader.biSize          = 0x28;
+    info->bmiHeader.biWidth         = w;
+    info->bmiHeader.biHeight        = flipped ? -(LONG)h : (LONG)h;
+    info->bmiHeader.biBitCount      = (WORD)bpp;
+    info->bmiHeader.biSizeImage     = size;
+    info->bmiHeader.biPlanes        = 1;
+    info->bmiHeader.biCompression   = BI_RGB;
+    info->bmiHeader.biXPelsPerMeter = 0x60;
+    info->bmiHeader.biYPelsPerMeter = 0x60;
+    info->bmiHeader.biClrUsed       = 0;
+    info->bmiHeader.biClrImportant  = 0;
+
+    bool ok = (buffer == NULL) || GetDIBits(hdc, bitmap, 0, h, buffer, info, DIB_RGB_COLORS) != 0;
+
+    SelectObject(memDC, oldBitmap);
+    ReleaseDC(g_hMainWnd, hdc);
+    DeleteDC(memDC);
+    DeleteObject(bitmap);
+    return ok ? buffer : NULL;
+}
+
+/* 0x4e0660 - writes the screenshot (16 bit BMP) to Grab\frameNNNNNN.bmp, with the first free number */
+void CC_CDECL S4R_SaveScreenshot()
+{
+    if (!S4R_IsDirectory("Grab"))
+        CreateDirectoryA("Grab", NULL);
+    MessageBeep(0xFFFFFFFF);
+
+    /* BITMAPFILEHEADER (14 bytes): 'BM', file size, 0, 0, offset of the pixels (0x36) */
+    unsigned char fileHeader[14];
+    memset(fileHeader, 0, sizeof fileHeader);
+
+    BITMAPINFO info;
+    memset(&info, 0, sizeof info);
+    int  width  = 0;
+    UINT height = 0;
+    void *pixels = S4R_GrabScreen(NULL, &info, &width, &height, 16, 0);
+
+    /* the file size counts the headers, but the write below takes this many bytes from the pixel buffer,
+       which holds only width * height * 2 (BUGS.md) */
+    DWORD bmpSize = (DWORD)(width * (int)height * 2 + 0x36);
+    fileHeader[0] = 0x42;                 /* 'B' */
+    fileHeader[1] = 0x4D;                 /* 'M' */
+    fileHeader[2] = (unsigned char)(bmpSize);
+    fileHeader[3] = (unsigned char)(bmpSize >> 8);
+    fileHeader[4] = (unsigned char)(bmpSize >> 16);
+    fileHeader[5] = (unsigned char)(bmpSize >> 24);
+    fileHeader[10] = 0x36;                /* bfOffBits */
+
+    for (;;) {
+        int number = g_screenshotNumber++;
+        char name[128];
+        crt_sprintf(name, "Grab\\frame%6d.bmp", number);
+        for (size_t i = 0; name[i] != '\0'; i++) {
+            if (name[i] == ' ')
+                name[i] = '0';
+        }
+
+        /* CREATE_NEW: a name that exists is skipped. Without any file that can be created this loops for
+           ever, as in the original (BUGS.md). */
+        HANDLE file = CreateFileA(name, GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
+        if (file != INVALID_HANDLE_VALUE) {
+            DWORD written;
+            WriteFile(file, fileHeader, sizeof fileHeader, &written, NULL);
+            WriteFile(file, &info, 0x28, &written, NULL);
+            WriteFile(file, pixels, bmpSize, &written, NULL);
+            if (pixels != NULL)
+                game_delete(pixels);
+            CloseHandle(file);
+            return;
+        }
+    }
+}

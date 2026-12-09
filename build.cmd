@@ -37,7 +37,7 @@ set LDFLAGS=-target x86-windows-gnu
 rem every .cpp under main\src (and main\test with "build.cmd test"), several at a time: tools\compile.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\compile.ps1" -Zig "%ZIG%" -Tests %TESTS% || exit /b 1
 %ZIG% cc %LDFLAGS% -shared -o build\S4Rebuild.dll @build\objs.rsp ^
-    -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 || exit /b 1
+    -lversion -lwinmm -ladvapi32 -luser32 -lkernel32 -lgdi32 || exit /b 1
 
 %ZIG% clang %CXXFLAGS% -c launcher\launcher.cpp -o build\obj\launcher.o || exit /b 1
 %ZIG% cc %LDFLAGS% -Wl,--subsystem,windows -o build\S4Rebuild.exe build\obj\launcher.o -luser32 -lkernel32 || exit /b 1

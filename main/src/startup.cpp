@@ -219,14 +219,14 @@ bool CC_CDECL S4R_CheckSystem(bool traceInfo)
 {
     memset(g_sysInfo, 0, 0x17 * sizeof(int));
 
-    if (!FUN_004e2d70_CheckOS())
+    if (!S4R_CheckOS())
         S4R_Trace("DebugInfo.cpp: Error calling CheckOS(); LastError: %d", GetLastError());
-    if (!FUN_004e2f80_CheckCPU())
+    if (!S4R_CheckCPU())
         S4R_Trace("DebugInfo.cpp: Error calling CheckCPU(); LastError: %d", GetLastError());
-    if (!FUN_004e3080_CheckMemory())
+    if (!S4R_CheckMemory())
         S4R_Trace("DebugInfo.cpp: Error calling CheckMemory(); LastError: %d", GetLastError());
     if (traceInfo)
-        FUN_004e2b90_TraceSystemInfo();
+        S4R_TraceSystemInfo();
 
     if (g_sysInfo_osType == 10 && g_sysInfo_hasMMX != 1) {
         MessageBoxA(g_hMainWnd,
@@ -235,7 +235,7 @@ bool CC_CDECL S4R_CheckSystem(bool traceInfo)
                     "S4", MB_ICONWARNING);
         return false;
     }
-    if (!FUN_004e2b60_IsSupportedOS()) {
+    if (!S4R_IsSupportedOS()) {
         MessageBoxA(g_hMainWnd,
                     "Settlers IV needs at least Windows NT4.0 or Windows 95!\n"
                     "Siedler IV ben\xF6tigt zumindest Windows NT4.0 oder Windows 95!",
@@ -243,10 +243,10 @@ bool CC_CDECL S4R_CheckSystem(bool traceInfo)
         return false;
     }
 
-    g_hasWinsock2 = FUN_0057e5d0_HasWinsock2();
+    g_hasWinsock2 = S4R_HasWinsock2();
     if (!g_hasWinsock2)
         S4R_Trace("DebugInfo.cpp: Winsock2 not found !!!!");
-    FUN_004e30d0();
+    S4R_CheckSystemStub();
     return true;
 }
 

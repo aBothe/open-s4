@@ -258,7 +258,7 @@ bool CStateBriefing::HandleEvent(const CEvn_Event *ev)
             FUN_0057c730_NetGame_Start(NewNetGame(), 1, 0, 0, NULL);
             CGameStateHandler::PushState(STATE_NETGAME, 1);
             g_stateListChanged = 1;
-            FUN_0057d390(0x41B, 0);
+            S4R_PlayGuiSound(0x41B, 0);
             return true;
         }
         DeleteGameSettings();

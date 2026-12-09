@@ -277,7 +277,7 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
         *(uint8_t *)(g_gameSettings + 0x4A6) = 1;
         CGameStateHandler::PushStateInlined(STATE_NETGAME_LOBBY, 1);
         g_stateListChanged = 1;
-        FUN_0057d390(0x41B, 0);
+        S4R_PlayGuiSound(0x41B, 0);
     } else {
         FUN_0057c730_NetGame_Start(net, 1, 1, GS_INT(0x58), NULL);
         CGameStateHandler::PushStateInlined(STATE_GAME, 0);
