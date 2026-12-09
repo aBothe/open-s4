@@ -3,8 +3,9 @@
    own, 0x40DD80, see below). Rebuilt and hooked: the interface (vtable 0x5C24AC) save (0x40D9A0) and its scalar deleting
    destructor (0x40D750), the object's save (slot 1, 0x40DC20), the object's load (0x40DB70) and the interface's load (0x40D910),
    the interface's constructor (0x40D770, InterfaceConstruct), the deco pool's alloc and free (0x40DCD0 and 0x40DD40,
-   CDecoObject_Pool.cpp). Still original: the constructor 0x40DA30 (the one that stores 0x5C25A4), the slot 5 function 0x40DD80,
-   0x40DA00 (and its helpers 0x40D540 and 0x40D580). The class name and the slot names are guesses from what the functions do. */
+   CDecoObject_Pool.cpp), the word lookup 0x40DA00 (LookupWord0C; its table helpers 0x40D540 and 0x40D580 are kept original).
+   Still original: the constructor 0x40DA30 (the one that stores 0x5C25A4) and the slot 5 function 0x40DD80. The class name and the
+   slot names are guesses from what the functions do. */
 #ifndef S4R_CDECOOBJECT_HPP
 #define S4R_CDECOOBJECT_HPP
 
@@ -61,6 +62,9 @@ public:
     /* 0x40D910 (thiscall, one argument: the stream; ret 4): the interface's load (vtable 0x5C24AC): the base part (0x4709C0,
        original), the version 1 and the buildOver bool. Returns the object. */
     CDecoObject *InterfaceLoad(void *stream);
+    /* 0x40DA00 (thiscall, one argument: a bool; ret 4): the word at +0x0C looked up in the table at 0x6268F0 (0x40D540 for a
+       nonzero argument, else 0x40D580, both kept original); the word itself when the lookup finds nothing. */
+    int LookupWord0C(bool first);
 
     /* 0x40D770 (thiscall, four arguments: the record, the id, x, y; ret 0x10): the interface's constructor (vtable 0x5C24AC):
        Construct(id), the deco fields, the position (y in the high word, x in the low word) and the cell word of (x, y). Returns the object. */
@@ -122,5 +126,6 @@ void *CC_CDECL S4R_DecoPool_Alloc(int size);
 game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(game::CDecoObject *self, const uint8_t *record, int id, int x, int y);
 void CC_THISCALL S4R_CDecoObject_Load(game::CDecoObject *self, void *stream);
 game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceLoad(game::CDecoObject *self, void *stream);
+int CC_THISCALL S4R_CDecoObject_LookupWord0C(game::CDecoObject *self, int first);
 
 #endif

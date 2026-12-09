@@ -104,6 +104,16 @@ void CDecoObject::SaveInterface(void *stream)
     SaveSpace(stream); SAVE_BOOL(stream, (uint8_t)buildOver); SaveSpace(stream);   /* +0x44 (buildOver) */
 }
 
+/* 0x40DA00 (thiscall, one argument: a bool; ret 4): the word at +0x0C looked up in a table (0x40D540 for a nonzero argument,
+   0x40D580 otherwise; both are the table's lookups of another subsystem, called by address). When the lookup finds nothing (0),
+   the word itself is the result. */
+int CDecoObject::LookupWord0C(bool first)
+{
+    int key = word0C;
+    int found = first ? ((int (CC_CDECL *)(int))0x0040D540)(key) : ((int (CC_CDECL *)(int))0x0040D580)(key);
+    return found != 0 ? found : key;
+}
+
 /* 0x40D770 (thiscall, four arguments: the record, the id, x, y; ret 0x10): the interface's constructor. The record's word at
    +0x0C becomes the object's word0C; the position is y << 16 plus x (+0x18); the cell word at x + y * width (0x6829A8) gets
    the id's low word; the id's low byte goes to +0x34. The flag at +0x14 gets bit 8. */
@@ -219,3 +229,4 @@ game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(game::CDecoObj
 }
 void CC_THISCALL S4R_CDecoObject_Load(game::CDecoObject *self, void *stream) { self->Load(stream); }
 game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceLoad(game::CDecoObject *self, void *stream) { return self->InterfaceLoad(stream); }
+int CC_THISCALL S4R_CDecoObject_LookupWord0C(game::CDecoObject *self, int first) { return self->LookupWord0C((uint8_t)first != 0); }
