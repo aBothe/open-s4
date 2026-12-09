@@ -41,7 +41,12 @@ void CEcoSector::Remove(unsigned id)
     obj->field14 = (int)((uint32_t)obj->field14 & ~0x40u);
 }
 
+/* 0x497D90 (ret 0): the class word of CEcoSector, the value that start-up stores in the global 0x64FFF8 */
+#define g_ecoSectorClassWord GAME_VAR(uint32_t, 0x0064FFF8)
+uint32_t CEcoSector::ClassWord() { return g_ecoSectorClassWord; }
+
 int CC_THISCALL S4R_CEcoSector_FirstId(CEcoSector *self, int slot) { return self->FirstId(slot); }
+uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(CEcoSector *self) { return self->ClassWord(); }
 void CC_THISCALL S4R_CEcoSector_Push(CEcoSector *self, int slot, unsigned id) { self->Push(slot, id); }
 void CC_THISCALL S4R_CEcoSector_Remove(CEcoSector *self, unsigned id) { self->Remove(id); }
 
