@@ -10,6 +10,7 @@
  */
 #include "s4.h"
 #include "io/PackedDecoder.hpp"
+#include "game/CEcoSector_Dtor.hpp"
 
 /* The only export. Exporting one symbol explicitly also stops the MinGW linker from exporting
  * every global symbol of the DLL (it does that when nothing is marked dllexport). */
@@ -440,6 +441,7 @@ static const hooks::Hook kHooks[] = {
     {0x00497D90, {0xA1, 0xF8, 0xFF, 0x64, 0x00}, (void *)S4R_CEcoSector_ClassWord, "CEcoSector::ClassWord"},
     {0x0049A7C0, {0x8B, 0x54, 0x24, 0x04, 0x33}, (void *)S4R_CEcoSector_FirstId, "CEcoSector::FirstId"},
     {0x0049A7E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoSector_Remove, "CEcoSector::Remove"},
+    {0x00497EA0, {0x6A, 0xFF, 0x68, 0x56, 0x5E}, (void *)S4R_CEcoSector_Destruct, "CEcoSector::~CEcoSector"},
     {0x00472930, {0x8B, 0x49, 0x18, 0x8B, 0xC1}, (void *)S4R_ObjectBase_CellIndex, "ObjectBase::CellIndex"},
     {0x004A1190, {0x6A, 0xFF, 0x68, 0x20, 0x61}, (void *)S4R_CEcoSectorManager_Step, "CEcoSectorManager::Step"},
     {0x0049FEE0, {0x56, 0x8B, 0xF1, 0x8B, 0x8E}, (void *)S4R_CEcoSectorManager_Update, "CEcoSectorManager::Update"},
