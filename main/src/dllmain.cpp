@@ -9,6 +9,7 @@
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
 #include "s4.h"
+#include "game/CGoodTransportPriority.hpp"
 #include "io/PackedDecoder.hpp"
 
 /* The only export. Exporting one symbol explicitly also stops the MinGW linker from exporting
@@ -439,6 +440,11 @@ static const hooks::Hook kHooks[] = {
     {0x0049A730, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CEcoSector_Push, "CEcoSector::Push"},
     {0x0049A7C0, {0x8B, 0x54, 0x24, 0x04, 0x33}, (void *)S4R_CEcoSector_FirstId, "CEcoSector::FirstId"},
     {0x0049A7E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoSector_Remove, "CEcoSector::Remove"},
+    {0x004A5A60, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CGoodTransportPriority_Ctor, "CGoodTransportPriority::Construct"},
+    {0x004A5AE0, {0x8B, 0xD1, 0x57, 0xB9, 0x15}, (void *)S4R_CGoodTransportPriority_Kind0, "CGoodTransportPriority::FillKind0"},
+    {0x004A5C20, {0x8B, 0xD1, 0x57, 0xB9, 0x15}, (void *)S4R_CGoodTransportPriority_Kind1, "CGoodTransportPriority::FillKind1"},
+    {0x004A5D70, {0x8B, 0xD1, 0x57, 0xB9, 0x15}, (void *)S4R_CGoodTransportPriority_Kind2, "CGoodTransportPriority::FillKind2"},
+    {0x004A5ED0, {0x8B, 0xD1, 0x57, 0xB9, 0x15}, (void *)S4R_CGoodTransportPriority_Kind4, "CGoodTransportPriority::FillKind4"},
     {0x00472930, {0x8B, 0x49, 0x18, 0x8B, 0xC1}, (void *)S4R_ObjectBase_CellIndex, "ObjectBase::CellIndex"},
     {0x004A1190, {0x6A, 0xFF, 0x68, 0x20, 0x61}, (void *)S4R_CEcoSectorManager_Step, "CEcoSectorManager::Step"},
     {0x0049FEE0, {0x56, 0x8B, 0xF1, 0x8B, 0x8E}, (void *)S4R_CEcoSectorManager_Update, "CEcoSectorManager::Update"},
