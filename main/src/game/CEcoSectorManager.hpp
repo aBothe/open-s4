@@ -8,23 +8,70 @@
 /* CEcoSectorManager.cpp */
 
 /* The manager of all eco sectors at 0x779890 (the class name is not known: it has no RTTI of its own
-   under an Eco / Sector name; named after its job). Per player p (1..8) it keeps the settlers taken from
-   the sectors for building work in ids[p]. */
+   under an Eco / Sector name; named after its job). It is a registry of the CEcoSector objects by index
+   (slots 1..count, set and cleared by 0x4A0080 / 0x4A00C0), with a value and a settler id vector per
+   player: per player p (1..8) it keeps the settlers taken from the sectors for building work in ids[p]. */
 namespace game {
+class CEcoSector;
 class CEcoSectorManager {
 public:
     void Update();                       /* 0x49fee0: every 32nd tick */
     void Step();                         /* 0x4a1190: trim or fill each player's ids to the wanted size */
     int  Value(int player);              /* 0x4a1620: the player's eco value */
 
-    char          pad0[0x10014];
+    int           Count(int owner);                        /* 0x49ff70: ids[owner].Size() */
+    int           Base(int player);                        /* 0x4a1600: base[player] (0 outside 1..8) */
+    void          UpdateBases();                           /* 0x49ff10: base[p] from the target of p */
+    int           FindSlotOfOwner(int owner);              /* 0x4a1f60: first slot with this owner, else 0 */
+    int           FindSlotOfOwnerAfter(int owner, int after); /* 0x4a1fa0 */
+    void          SetSlot(int index, CEcoSector *sector, int flag);   /* 0x4a0080 */
+    void          ClearSlot(int index);                    /* 0x4a00c0: destroys the slot's sector */
+    void          SetFlag0(int a, int b);                  /* 0x4a09d0: flag0 = 1 (both args unused) */
+    void          CallEachSlot();                          /* 0x4a1f30: 0x49dae0 on every slot 1..count */
+    void          RemoveSector(int index);                 /* 0x4a0d10 */
+    void          Reset();                                 /* 0x49fe50: destroys all slots, empties ids */
+    int           CountTakenIn(int sector);                /* 0x49ffa0 */
+    void          RemoveId(int owner, unsigned id);        /* 0x4a16c0: swap with last, end -= 1 */
+
+    int           flag0;                 /* +0x00: set to 1 by SetFlag0 (0x4A09D0), zeroed by Reset */
+    int           minCleared;            /* +0x04: lowest index cleared by ClearSlot; 1 after Reset */
+    int           count;                 /* +0x08: highest slot index in use */
+    int           maxIndex;              /* +0x0C: highest index ever in use */
+    unsigned      serial;                /* +0x10: next serial for a sector (0x10000000 after Reset) */
+    CEcoSector   *slots[0x4000];         /* +0x14: sectors by index; index 0 is unused */
     int           tickCounter;           /* +0x10014 */
     int           base[9];               /* +0x10018: a value per player (index 0 unused) */
     SUShortVector ids[9];                /* +0x1003C: index 0 unused */
 };
 }
 
-void CC_THISCALL S4R_CEcoSectorManager_Update(CEcoSectorManager *self);
-void CC_THISCALL S4R_CEcoSectorManager_Step(CEcoSectorManager *self);
-int  CC_THISCALL S4R_CEcoSectorManager_Value(CEcoSectorManager *self, int player);
+static_assert(sizeof(SUShortVector) == 0x10, "ids are 16-byte vectors");
+static_assert(offsetof(game::CEcoSectorManager, flag0) == 0x00, "manager layout");
+static_assert(offsetof(game::CEcoSectorManager, minCleared) == 0x04, "manager layout");
+static_assert(offsetof(game::CEcoSectorManager, count) == 0x08, "manager layout");
+static_assert(offsetof(game::CEcoSectorManager, maxIndex) == 0x0C, "manager layout");
+static_assert(offsetof(game::CEcoSectorManager, serial) == 0x10, "manager layout");
+static_assert(offsetof(game::CEcoSectorManager, slots) == 0x14, "manager layout");
+static_assert(offsetof(game::CEcoSectorManager, tickCounter) == 0x10014, "manager layout");
+static_assert(offsetof(game::CEcoSectorManager, base) == 0x10018, "manager layout");
+static_assert(offsetof(game::CEcoSectorManager, ids) == 0x1003C, "manager layout");
+
+void CC_THISCALL S4R_CEcoSectorManager_Update(game::CEcoSectorManager *self);
+void CC_THISCALL S4R_CEcoSectorManager_Step(game::CEcoSectorManager *self);
+int  CC_THISCALL S4R_CEcoSectorManager_Value(game::CEcoSectorManager *self, int player);
+int  CC_THISCALL S4R_CEcoSectorManager_Count(game::CEcoSectorManager *self, int owner);
+int  CC_THISCALL S4R_CEcoSectorManager_Base(game::CEcoSectorManager *self, int player);
+void CC_THISCALL S4R_CEcoSectorManager_UpdateBases(game::CEcoSectorManager *self);
+int  CC_THISCALL S4R_CEcoSectorManager_FindSlotOfOwner(game::CEcoSectorManager *self, int owner);
+int  CC_THISCALL S4R_CEcoSectorManager_FindSlotOfOwnerAfter(game::CEcoSectorManager *self, int owner, int after);
+void CC_THISCALL S4R_CEcoSectorManager_SetSlot(game::CEcoSectorManager *self, int index, game::CEcoSector *sector, int flag);
+void CC_THISCALL S4R_CEcoSectorManager_ClearSlot(game::CEcoSectorManager *self, int index);
+void CC_THISCALL S4R_CEcoSectorManager_SetFlag0(game::CEcoSectorManager *self, int a, int b);
+void CC_THISCALL S4R_CEcoSectorManager_CallEachSlot(game::CEcoSectorManager *self);
+void CC_THISCALL S4R_CEcoSectorManager_RemoveSector(game::CEcoSectorManager *self, int index);
+void CC_THISCALL S4R_CEcoSectorManager_RemoveSectorWrap(game::CEcoSectorManager *self, int index);
+int  CC_THISCALL S4R_CEcoSectorManager_AddSectorWrap(game::CEcoSectorManager *self, int owner);
+void CC_THISCALL S4R_CEcoSectorManager_Reset(game::CEcoSectorManager *self);
+int  CC_THISCALL S4R_CEcoSectorManager_CountTakenIn(game::CEcoSectorManager *self, int sector);
+void CC_THISCALL S4R_CEcoSectorManager_RemoveId(game::CEcoSectorManager *self, int owner, unsigned id);
 #endif
