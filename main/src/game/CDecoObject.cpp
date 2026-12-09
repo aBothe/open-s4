@@ -131,6 +131,43 @@ CDecoObject *CDecoObject::InterfaceConstruct(const uint8_t *record, int id, int 
     return this;
 }
 
+/* the exception of a bad version: an object with only its vtable (0x5C1B88), thrown with the game's _CxxThrowException
+   (the same type and throw info as CMapFile's ThrowCBBException, 0x60C650) */
+#define DECO_CBB_EXC_VTBL ((const void *)0x005C1B88)
+#define DECO_CBB_EXC_TI   ((const void *)0x0060C650)
+static void __attribute__((noinline)) ThrowDecoException()
+{
+    struct {
+        const void *vptr;
+    } exc = {DECO_CBB_EXC_VTBL};
+    ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&exc, DECO_CBB_EXC_TI);
+    for (;;) {
+    } /* not reached: _CxxThrowException does not return */
+}
+
+/* 0x40DB70 (thiscall, one argument: the stream; ret 4): the load (see CDecoObject.hpp). The original's frame has one unwind
+   action: after the interface's load, the state is 0, and an exception unwinds through DestructInterface (0x40D800). The
+   version check throws in that state, so the rebuild runs DestructInterface before the throw. The frame itself is not
+   reproduced (the same as the destructor's). */
+void CDecoObject::Load(void *stream)
+{
+    ((void (CC_THISCALL *)(void *, void *))0x0040D910)(this, stream);
+    vtbl = DECO_VTBL;
+
+    unsigned version = 0;
+    LOAD_UINT(stream, &version);
+    if (version != 1) {
+        DestructInterface();
+        ThrowDecoException();
+    }
+    LOAD_BOOL(stream, &flag48);
+    LOAD_BOOL(stream, &flag49);
+    int byte4AValue = 0;
+    LOAD_INT(stream, &byte4AValue);
+    byte4A = (uint8_t)byte4AValue;
+    LOAD_USHORT(stream, &word4C);
+}
+
 /* 0x40DC20 (thiscall, one argument: the stream; ret 4): virtual slot 1, the save of a deco object (see CDecoObject.hpp) */
 void CDecoObject::Save(void *stream)
 {
@@ -161,3 +198,4 @@ game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(game::CDecoObj
 {
     return self->InterfaceConstruct(record, id, x, y);
 }
+void CC_THISCALL S4R_CDecoObject_Load(game::CDecoObject *self, void *stream) { self->Load(stream); }

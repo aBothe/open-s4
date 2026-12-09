@@ -1,9 +1,10 @@
 /* game/CDecoObject.hpp - a deco object of the shared object table (kind ObjectKind::DecoObject, the byte at +0x0A is 0x20).
    RTTI CDecoObject (vtable 0x5C25A4), derived from ObjectBase; its vtable slots 3 to 24 are the base's (slot 5 is CDecoObject's
    own, 0x40DD80, see below). Rebuilt and hooked: the interface (vtable 0x5C24AC) save (0x40D9A0) and its scalar deleting
-   destructor (0x40D750), the object's save (slot 1, 0x40DC20), the interface's constructor (0x40D770, InterfaceConstruct), the
-   deco pool's free (0x40DD40, CDecoObject_Pool.cpp). Still original: the load from a stream (0x40DB70; the interface's load
-   0x40D910 has the same frame), the constructor 0x40DA30 (the one that stores 0x5C25A4), the slot 5 function 0x40DD80,
+   destructor (0x40D750), the object's save (slot 1, 0x40DC20), the object's load (0x40DB70, slot not known yet), the interface's
+   constructor (0x40D770, InterfaceConstruct), the deco pool's free (0x40DD40, CDecoObject_Pool.cpp). Still original: the
+   interface's load 0x40D910 (called by Load; its unwind action 0x40D8B0 is not read), the constructor 0x40DA30 (the one that
+   stores 0x5C25A4), the slot 5 function 0x40DD80,
    0x40DA00 (and its helpers 0x40D540 and 0x40D580), and the pool's alloc 0x40DCD0 (its sibling). The class name and the slot
    names are guesses from what the functions do. */
 #ifndef S4R_CDECOOBJECT_HPP
@@ -53,6 +54,10 @@ public:
     /* 0x40DC20 (thiscall, one argument: the stream; ret 4): virtual slot 1, the save of a deco object: SaveInterface, then the
        version 1, flag48, flag49 (bools), byte4A (an int) and word4C (an unsigned short). Each field is a space, the value, a space. */
     void Save(void *stream);
+    /* 0x40DB70 (thiscall, one argument: the stream; ret 4): the load of a deco object (the reverse of Save). The interface's
+       load 0x40D910 (not rebuilt, called by address) reads the base part; then the version (must be 1; else the object is
+       destructed and the CBBException thrown) and flag48, flag49, byte4A and word4C. */
+    void Load(void *stream);
 
     /* 0x40D770 (thiscall, four arguments: the record, the id, x, y; ret 0x10): the interface's constructor (vtable 0x5C24AC):
        Construct(id), the deco fields, the position (y in the high word, x in the low word) and the cell word of (x, y). Returns the object. */
@@ -111,5 +116,6 @@ void CC_THISCALL S4R_CDecoObject_SaveInterface(game::CDecoObject *self, void *st
 void CC_THISCALL S4R_CDecoObject_Save(game::CDecoObject *self, void *stream);
 void CC_CDECL S4R_DecoPool_Free(void *block);
 game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(game::CDecoObject *self, const uint8_t *record, int id, int x, int y);
+void CC_THISCALL S4R_CDecoObject_Load(game::CDecoObject *self, void *stream);
 
 #endif
