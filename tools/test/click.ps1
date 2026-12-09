@@ -6,7 +6,7 @@ param(
     [int]$X = -1,
     [int]$Y = -1,
     [string]$Shot = "",
-    [int]$WaitMs = 2500,
+    [int]$WaitMs = 500,
     [string]$Key = "",      # "esc" sends the Escape key instead of a click
     [int]$HoldMs = 80,
     [string]$WaitFor = "",

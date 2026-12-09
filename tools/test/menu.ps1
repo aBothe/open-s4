@@ -15,7 +15,7 @@ $steps = @(
 )
 foreach ($s in $steps) {
     if ($Original) {
-        & "$PSScriptRoot\click.ps1" -X $s.At[0] -Y $s.At[1] -WaitMs 2500 -Shot $s.Shot | Out-Null
+        & "$PSScriptRoot\click.ps1" -X $s.At[0] -Y $s.At[1] -WaitMs 500 -Shot $s.Shot | Out-Null
     } else {
         $settle = if ($s.WaitFor -eq "starting the game") { 1500 } elseif ($s.Shot) { 800 } else { 300 }
         & "$PSScriptRoot\click.ps1" -X $s.At[0] -Y $s.At[1] -WaitFor $s.WaitFor -SettleMs $settle -Shot $s.Shot |

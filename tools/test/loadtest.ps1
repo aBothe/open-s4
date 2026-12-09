@@ -16,7 +16,7 @@ $dst = Join-Path $Game "Save\S4RLoadTest.exe"
 if (Test-Path $dst) { Write-Output "$dst exists - not overwriting it"; exit 2 }
 Copy-Item $src $dst
 function Step($x, $y, $waitFor, $shot) {
-    if ($Original -or $FixedWaits -or -not $waitFor) { & "$PSScriptRoot\click.ps1" -X $x -Y $y -WaitMs 2500 -Shot $shot | Out-Null }
+    if ($Original -or $FixedWaits -or -not $waitFor) { & "$PSScriptRoot\click.ps1" -X $x -Y $y -WaitMs 500 -Shot $shot | Out-Null }
     else { & "$PSScriptRoot\click.ps1" -X $x -Y $y -WaitFor $waitFor -Shot $shot | Select-String "TIMEOUT" }
 }
 try {
