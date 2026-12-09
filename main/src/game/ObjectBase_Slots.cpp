@@ -1,6 +1,6 @@
 /*
  * game/ObjectBase_Slots.cpp - the virtual slots of ObjectBase (vtable 0x5CBEE0) and its destructor body (0x472570).
- * Slot 1 (0x472720) is a debug dump and stays original; slot 5 (0x5B037A) is a CRT thunk (_purecall / memmove), not ours.
+ * Slot 1 (0x472720) is the object's Save and stays original; slot 5 (0x5B037A) is a CRT thunk (_purecall / memmove), not ours.
  * Slots 0, 4, 9, 15, 16, 17, 20, 21 to 24 are stubs at 0x40C510, 0x40D6xx and 0x40D7xx; the stubs are shared with other
  * vtables, so the same function serves them too. Names of the slots are guesses from what they do.
  * Not rebuilt (other subsystems): 0x507EE0 (the destructor of the object at +0x10), 0x525CD0 (the destructor of the link at

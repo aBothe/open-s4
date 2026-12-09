@@ -14,7 +14,7 @@ public:
     /* 0x479C50 (thiscall, one argument: the id; the low byte goes to +0x34) */
     MovingEntity *Construct(int id);
 
-    /* the virtual slots and the destructor (MovingEntity_Slots.cpp); slot 1 is a debug dump kept original */
+    /* the virtual slots and the destructor (MovingEntity_Slots.cpp); slot 1 is the object's Save, kept original */
     void Destruct();                                    /* 0x479CD0, the destructor body */
     MovingEntity *ScalarDeleting(unsigned flags);       /* 0x479CB0, slot 2 */
     void SetWalkerChain(void *head, int unused);        /* 0x479FB0, slot 28 */

@@ -36,7 +36,10 @@ public:
     /* 0x472930 (thiscall, no arguments; ret 0): the cell index of the position (+0x18: x low word, y high word) */
     unsigned CellIndex();
 
-    /* the virtual slots (ObjectBase_Slots.cpp); slot 1 is a debug dump kept original, slot 5 a CRT thunk */
+    /* 0x472720 (thiscall, one argument: the stream; ret 4): virtual slot 1, the object's record in a save (ObjectBase_Save.cpp) */
+    void Save(void *stream);
+
+    /* the virtual slots (ObjectBase_Slots.cpp); slot 1 is the object's Save, kept original, slot 5 a CRT thunk */
     int StampValue();                                   /* 0x40C510, slot 0 */
     ObjectBase *ScalarDeleting(unsigned flags);         /* 0x472550, slot 2 */
     void Destruct();                                    /* 0x472570, the destructor body */
@@ -86,6 +89,7 @@ static_assert(offsetof(ObjectBase, pos) == 0x18, "pos");
 game::ObjectBase *CC_THISCALL S4R_ObjectBase_Construct(game::ObjectBase *self, int id);
 void CC_THISCALL S4R_ObjectBase_SetTaskByManager(game::ObjectBase *self, int arg);
 unsigned CC_THISCALL S4R_ObjectBase_CellIndex(game::ObjectBase *self);
+void CC_THISCALL S4R_ObjectBase_Save(game::ObjectBase *self, void *stream);
 int CC_THISCALL S4R_ObjectBase_StampValue(game::ObjectBase *self);
 game::ObjectBase *CC_THISCALL S4R_ObjectBase_ScalarDeleting(game::ObjectBase *self, unsigned flags);
 void CC_THISCALL S4R_ObjectBase_Destruct(game::ObjectBase *self);

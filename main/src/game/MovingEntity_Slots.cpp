@@ -1,7 +1,7 @@
 /*
  * game/MovingEntity_Slots.cpp - the destructor of MovingEntity (0x479CD0, body; 0x479CB0, scalar deleting, slot 2), the
  * walker chain setter (0x479FB0, slot 28) and a stub (0x40D740, slot 27) of the IMovingEntity vtable (0x5CC494).
- * Slot 1 (0x479EC0) is a debug dump and stays original; slot 20 (0x471130, the trace ring) and slot 26 (0x471340, the node
+ * Slot 1 (0x479EC0) is the object's Save and stays original; slot 20 (0x471130, the trace ring) and slot 26 (0x471340, the node
  * list) stay original for now. The walker's slot 14 (0x479CD0 calls it with 1 when byte +0x50 is set) and the element
  * vtable of the array at +0x38 belong to other classes; their vtables are kept as the original sets them.
  */
