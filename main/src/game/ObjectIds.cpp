@@ -34,8 +34,7 @@ void RegisterObject(int id, void *obj, bool serial)
     }
     if (OBJ_MAX_ID < id) {
         OBJ_MAX_ID = id;
-        if (OBJ_MAX_ID2 < id)
-            OBJ_MAX_ID2 = id;
+        OBJ_MAX_ID2 = id;   /* 0x475FFA-0x476021: stored unconditionally (the original compares with the old max) */
     }
     OBJ_TABLE[id] = obj;
 }

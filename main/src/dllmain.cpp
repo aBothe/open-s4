@@ -807,6 +807,9 @@ static const hooks::Hook kHooks[] = {
     {0x0040DD40, {0x8A, 0x0D, 0x4C, 0x2A, 0x68}, (void *)S4R_DecoPool_Free, "CDecoObject::DecoPoolFree"},
     {0x0040DD80, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_CDecoObject_Tick, "CDecoObject::Tick"},
     {0x0040DA00, {0x8A, 0x44, 0x24, 0x04, 0x56},(void *)S4R_CDecoObject_LookupWord0C, "CDecoObject::LookupWord0C"},
+    /* the EH unwinding frame of the original (handler 0x5B1798, calls DestructInterface 0x40D800 if a call after the base
+       constructor throws) is not reproduced; the helpers are 0x586030 and 0x5860C0 (rebuilt, verified) and 0x40D640 (original) */
+    {0x0040DA30, {0x6A, 0xFF, 0x68, 0x98, 0x17}, (void *)S4R_CDecoObject_ConstructDeco, "CDecoObject::CDecoObject (ConstructDeco)"},
     {0x0040DB70, {0x6A, 0xFF, 0x68, 0xB8, 0x17},(void *)S4R_CDecoObject_Load, "CDecoObject::Load"},
     {0x0040D910, {0x6A, 0xFF, 0x68, 0x78, 0x17}, (void *)S4R_CDecoObject_InterfaceLoad, "CDecoObject::InterfaceLoad"},
     {0x0040D770, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CDecoObject_InterfaceConstruct, "CDecoObject::InterfaceConstruct"},

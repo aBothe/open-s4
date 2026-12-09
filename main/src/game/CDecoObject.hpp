@@ -4,9 +4,10 @@
    destructor (0x40D750), the object's save (slot 1, 0x40DC20), the object's load (0x40DB70) and the interface's load (0x40D910),
    the interface's constructor (0x40D770, InterfaceConstruct), the deco pool's alloc and free (0x40DCD0 and 0x40DD40,
    CDecoObject_Pool.cpp), the word lookup 0x40DA00 (LookupWord0C; its table helpers 0x40D540 and 0x40D580 are kept original),
-   the tick of slot 5 (0x40DD80, Tick; it calls the event 0x5864E0 and the object 0xA32A1C by address). The constructor 0x40DA30
-   (ConstructDeco) is written but not hooked (its frame and the helpers 0x586030 and 0x5860C0 are not verified). Nothing else of
-   the class is original. The class name and the slot names are guesses from what the functions do. */
+   the tick of slot 5 (0x40DD80, Tick; it calls the event 0x5864E0 and the object 0xA32A1C by address), the constructor 0x40DA30
+   (ConstructDeco; the EH unwinding frame of the original is not reproduced; its helpers 0x586030 and 0x5860C0 are rebuilt and
+   verified, the base constructor 0x40D640 is called by address). Nothing else of the class is original. The class name and the
+   slot names are guesses from what the functions do. */
 #ifndef S4R_CDECOOBJECT_HPP
 #define S4R_CDECOOBJECT_HPP
 
@@ -71,9 +72,9 @@ public:
        at +0x48 and +0x49, then the event 0x5864E0 and the globals 0x732F60, 0x732CAE and 0x732F62 are set. Returns 0x732C98 in
        eax (0x40DE68), so the result is a pointer. Names are guesses. */
     void *Tick();
-    /* 0x40DA30 (thiscall, six arguments; ret 0x18): the constructor of a deco object (vtable 0x5C25A4). Written, not hooked: the
-       original's frame unwinds DestructInterface (0x40D800) when a call after the base constructor (0x40D640) throws, and the
-       two helpers it calls (0x586030, 0x5860C0) are not read. The rebuild does not install the frame. Returns the object. */
+    /* 0x40DA30 (thiscall, six arguments; ret 0x18): the constructor of a deco object (vtable 0x5C25A4). The base constructor
+       0x40D640 is called by address. The rebuild does not reproduce the original's EH unwinding frame (it would call
+       DestructInterface, 0x40D800, when a call after the base constructor throws). Returns the object. */
     CDecoObject *ConstructDeco(int a1, int a2, int a3, int a4, int a5, int a6);
 
     /* 0x40D770 (thiscall, four arguments: the record, the id, x, y; ret 0x10): the interface's constructor (vtable 0x5C24AC):
@@ -138,5 +139,6 @@ void CC_THISCALL S4R_CDecoObject_Load(game::CDecoObject *self, void *stream);
 game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceLoad(game::CDecoObject *self, void *stream);
 int CC_THISCALL S4R_CDecoObject_LookupWord0C(game::CDecoObject *self, int first);
 void *CC_THISCALL S4R_CDecoObject_Tick(game::CDecoObject *self);
+game::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructDeco(game::CDecoObject *self, int a1, int a2, int a3, int a4, int a5, int a6);
 
 #endif
