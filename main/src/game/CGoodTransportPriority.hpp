@@ -1,0 +1,47 @@
+/* game/CGoodTransportPriority.hpp - part of the address map of S4_Main.exe, see s4.h */
+#ifndef S4R_CGOODTRANSPORTPRIORITY_HPP
+#define S4R_CGOODTRANSPORTPRIORITY_HPP
+
+#include "msvc6.h"
+
+/* CGoodTransportPriority.cpp
+
+   CGoodTransportPriority (RTTI name, vtable 0x5D7298; the vtable has the two slots 0x4A5900 and 0x4A5700 (Save)).
+   The sub-object at +0x240 of CEcoSector, built by CEcoSector's constructor through 0x4A5A60 with a selector
+   (the low byte of the argument, 0..4; 3 and above 4 skip the table). Layout (checked by the offsets below):
+   a table of 43 unsigned shorts from +4 whose values are copied from the globals 0x7939xx..0x793Fxx by the
+   selector, the count +0x5C (0x1C..0x1E, from the selector), and a flag +0x60 set by the constructor. The
+   meaning of the table and of the count is not known yet; the names come from their use. The size is at least
+   0x61 (the enclosing class decides the rest). */
+namespace game {
+
+class CGoodTransportPriority {
+public:
+    CGoodTransportPriority *Construct(unsigned selector); /* 0x4A5A60 */
+    void FillKind0();                  /* 0x4A5AE0 */
+    void FillKind1();                  /* 0x4A5C20 */
+    void FillKind2();                  /* 0x4A5D70 */
+    void FillKind4();                  /* 0x4A5ED0 */
+
+    void    *vtable;                   /* +0x00: 0x5D7298 (no C++ virtuals: the vtable is the original's) */
+    uint16_t priority[0x2B];           /* +0x04: 43 words, zeroed by the selector helpers (guess: per good) */
+    int32_t  count;                    /* +0x5C: the number of entries used by the selector (guess) */
+    uint8_t  ready;                    /* +0x60: 1 after the constructor */
+};
+
+static_assert(offsetof(CGoodTransportPriority, vtable) == 0x00, "CGoodTransportPriority layout");
+static_assert(offsetof(CGoodTransportPriority, priority) == 0x04, "CGoodTransportPriority layout");
+static_assert(offsetof(CGoodTransportPriority, count) == 0x5C, "CGoodTransportPriority layout");
+static_assert(offsetof(CGoodTransportPriority, ready) == 0x60, "CGoodTransportPriority layout");
+
+}
+
+/* 0x4A5A60 (thiscall, ret 4): the constructor; returns this */
+game::CGoodTransportPriority * CC_THISCALL S4R_CGoodTransportPriority_Ctor(game::CGoodTransportPriority *self, unsigned selector);
+/* 0x4A5AE0, 0x4A5C20, 0x4A5D70, 0x4A5ED0 (thiscall, ret 0): the table for selector 0, 1, 2 and 4 */
+void CC_THISCALL S4R_CGoodTransportPriority_Kind0(game::CGoodTransportPriority *self);
+void CC_THISCALL S4R_CGoodTransportPriority_Kind1(game::CGoodTransportPriority *self);
+void CC_THISCALL S4R_CGoodTransportPriority_Kind2(game::CGoodTransportPriority *self);
+void CC_THISCALL S4R_CGoodTransportPriority_Kind4(game::CGoodTransportPriority *self);
+
+#endif

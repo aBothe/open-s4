@@ -77,6 +77,7 @@ Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSec
 | `src/game/CGameStateHandler.cpp` | CGameStateHandler | CGameStateHandler: Init (engine start-up and first game states), |
 | `src/game/CGameStateHandler_Render.cpp` | - | CGameStateHandler, the render part: creating and configuring GfxEngine.dll's |
 | `src/game/CGameType.cpp` | - | the hook entry points of CGameType (CGameType.hpp) |
+| `src/game/CGoodTransportPriority.cpp` | CGoodTransportPriority | CGoodTransportPriority (vtable 0x5D7298), the sub-object of CEcoSector at +0x240: constructor 0x4A5A60 and its four table helpers 0x4A5AE0, 0x4A5C20, 0x4A5D70, 0x4A5ED0 (rebuilt). Still original: Save (vtable slot 1, 0x4A5700, calls 0x408740), the vtable slot 0 0x4A5900, the stream reader 0x4A57D0 and the search 0x4A5910 |
 | `src/game/CHJBMgr.cpp` | CHJBMgr, CTextMsgHandler | CHJBMgr (0x72C408): the "!hjb" cheat of a game and the check of its data file |
 | `src/game/CLogic.cpp` | CGameRun, CLogic | CLogic (object at *0xA32A28): the logic step of a game tick |
 | `src/game/CMapHeader.cpp` | CMapHeader | CMapHeader (CMapHeader.hpp) |
