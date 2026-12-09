@@ -27,10 +27,10 @@ struct LuaLibraryFunction;
 struct LuaLibraryNumber;
 struct LuaConstant;
 /* 0x47f3f0: library[name] = fn */
-void CC_THISCALL S4R_LuaSetLibraryFunction(SLuaHolder *holder, const char *lib, const char *name, void *fn);
+void CC_THISCALL S4R_LuaSetLibraryFunction(SLuaHolder *holder, const char *lib, void *fn, const char *name);
 /* 0x47f4d0: library[name] = value */
 void CC_THISCALL S4R_LuaSetLibraryNumber(SLuaHolder *holder, const char *lib, const char *name, double value);
-/* 0x47f490: a table of {fn, name} entries as library functions */
+/* 0x47f490: a table of {name, fn} entries as library functions */
 void CC_THISCALL S4R_LuaRegisterFunctionLibrary(SLuaHolder *holder, const char *lib, const LuaLibraryFunction *table);
 /* 0x47f540: a table of {name, _, value} entries as library numbers */
 void CC_THISCALL S4R_LuaSetLibraryNumbers(SLuaHolder *holder, const char *lib, const LuaLibraryNumber *table);

@@ -23,9 +23,9 @@
 
 namespace game::script {
 
-/* 0x47f3f0 (thiscall, three arguments: the library, the name, the function; ret 0xc): library[name] = fn, the library
+/* 0x47f3f0 (thiscall, three arguments: the library, the function, the name; ret 0xc): library[name] = fn, the library
    table is made (as a global) when it does not exist yet */
-void CC_THISCALL S4R_LuaSetLibraryFunction(SLuaHolder *holder, const char *lib, const char *name, void *fn)
+void CC_THISCALL S4R_LuaSetLibraryFunction(SLuaHolder *holder, const char *lib, void *fn, const char *name)
 {
     g_luaState = holder->L;
     lua_beginblock();
@@ -60,10 +60,11 @@ void CC_THISCALL S4R_LuaSetLibraryNumber(SLuaHolder *holder, const char *lib, co
     lua_endblock();
 }
 
-/* a function entry of a library table: the function first, then its name (0x47f490 reads it this way) */
+/* a function entry of a library table: the name first, then the function (0x47f490 reads it this way: the name at +0,
+   the function at +4) */
 struct LuaLibraryFunction {
-    void       *fn;
     const char *name;
+    void       *fn;
 };
 static_assert(sizeof(LuaLibraryFunction) == 8, "LuaLibraryFunction");
 
@@ -71,11 +72,12 @@ static_assert(sizeof(LuaLibraryFunction) == 8, "LuaLibraryFunction");
    entry's name is 0 are registered; the first entry needs both fn and name, the others only a name (kept as in the original) */
 void CC_THISCALL S4R_LuaRegisterFunctionLibrary(SLuaHolder *holder, const char *lib, const LuaLibraryFunction *table)
 {
-    if (!table->fn || !table->name)
+    if (!table->name || !table->fn)
         return;
-    S4R_LuaSetLibraryFunction(holder, lib, table->name, table->fn);
-    for (const LuaLibraryFunction *e = table + 1; e->name; e++)
-        S4R_LuaSetLibraryFunction(holder, lib, e->name, e->fn);
+    S4R_LuaSetLibraryFunction(holder, lib, table->fn, table->name);
+    /* the walk stops at an entry whose name or function is null (the original's two tests per entry) */
+    for (const LuaLibraryFunction *e = table + 1; e->name && e->fn; e++)
+        S4R_LuaSetLibraryFunction(holder, lib, e->fn, e->name);
 }
 
 /* a number entry of a library table: the name, then the value as a double at +8 (0x47f540 pushes its two dwords) */
