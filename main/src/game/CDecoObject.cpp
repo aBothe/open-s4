@@ -104,6 +104,49 @@ void CDecoObject::SaveInterface(void *stream)
     SaveSpace(stream); SAVE_BOOL(stream, (uint8_t)buildOver); SaveSpace(stream);   /* +0x44 (buildOver) */
 }
 
+/* 0x40DD80 (thiscall; ret 0): virtual slot 5 of CDecoObject (the base's slot 5 is a CRT thunk). A tick of the object: the word at
+   +0x4C follows the low word of the time (the dword at +0x20 of the time object, the global at 0xA32A04); the difference (delta,
+   unsigned) moves the counter byte at +0x24 when the period (the byte at +0x4A, above 1) allows it: with flag49 == 1 and flag48
+   set, the counter takes (counter + delta) modulo the period and flag48 is cleared when it reaches period - 1; with flag48 clear
+   the counter is reduced by delta (0 when delta is larger) and flag48 is set at 0; with flag49 != 1 the counter takes
+   (counter + delta) modulo the period. Then the event 0x5864E0 (of the object 0xA32A1C, with the word26, the counter and 1; the
+   first argument is 0x732C98) and the globals 0x732F60 (0x10 for the word at +0x0C 0x7B, else the kind), 0x732CAE (0) and
+   0x732F62 (flag: field14 & 0x80100 == 0x100). */
+void CDecoObject::Tick()
+{
+    uint8_t *timeObject = GAME_VAR(uint8_t *, 0x00A32A04);
+    uint32_t now = *(uint32_t *)(timeObject + 0x20);
+    uint32_t old = word4C;
+    word4C = (uint16_t)now;
+    uint32_t delta = (uint32_t)(uint16_t)now - old;
+    if (delta != 0) {
+        uint32_t period = byte4A;
+        if (period > 1) {
+            if (flag49 == 1) {
+                if (flag48 != 0) {
+                    uint32_t remainder = ((uint32_t)byte24 + delta) % period;
+                    byte24 = (uint8_t)remainder;
+                    if ((remainder & 0xFF) == period - 1)
+                        flag48 = 0;
+                } else {
+                    if (delta <= byte24)
+                        byte24 = (uint8_t)(byte24 - (uint8_t)delta);
+                    else
+                        byte24 = 0;
+                    if (byte24 == 0)
+                        flag48 = 1;
+                }
+            } else {
+                byte24 = (uint8_t)(((uint32_t)byte24 + delta) % period);
+            }
+        }
+    }
+    ((void (CC_THISCALL *)(void *, int, int, int, int))0x005864E0)(GAME_VAR(void *, 0x00A32A1C), 0x00732C98, word26, byte24, 1);
+    GAME_VAR(uint8_t, 0x00732F60) = (word0C == 0x7B) ? 0x10 : (uint8_t)kind;
+    GAME_VAR(uint8_t, 0x00732CAE) = 0;
+    GAME_VAR(uint8_t, 0x00732F62) = ((field14 & 0x80100) == 0x100) ? 1 : 0;
+}
+
 /* 0x40DA30 (thiscall, six arguments; ret 0x18): the deco object's constructor (the vtable 0x5C25A4). The base constructor
    0x40D640 (kept original, called by address) gets a1 to a4 and 1; then the vtable, the random values 0x586030 (of a3, the word
    at +0x26) and 0x5860C0 (of that word; the byte at +0x4A and the divisor of the next step), the flags at +0x48 (1) and +0x49
@@ -255,3 +298,4 @@ game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(game::CDecoObj
 void CC_THISCALL S4R_CDecoObject_Load(game::CDecoObject *self, void *stream) { self->Load(stream); }
 game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceLoad(game::CDecoObject *self, void *stream) { return self->InterfaceLoad(stream); }
 int CC_THISCALL S4R_CDecoObject_LookupWord0C(game::CDecoObject *self, int first) { return self->LookupWord0C((uint8_t)first != 0); }
+void CC_THISCALL S4R_CDecoObject_Tick(game::CDecoObject *self) { self->Tick(); }
