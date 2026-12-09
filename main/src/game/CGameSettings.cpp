@@ -706,11 +706,11 @@ void CC_THISCALL S4R_RandomizeRaces(void *self)
 {
     if (!*((char *)self + 0x41C4))
         return;
-    for (int i = 0; i < g_gameSettings->m_playerCount; i++) {
-        int *race = g_gameSettings->m_race + i;
+    for (int i = 0; i < *(int *)(g_gameSettings + 0x300); i++) {
+        int *race = (int *)(g_gameSettings + 0x17C) + i;
         if (*race != 5)
             continue;
-        if ((g_gameSettings->m_218 & 1) &&
+        if ((*(uint8_t *)(g_gameSettings + 0x218) & 1) &&
             (g_pAddOn->IsAvailable() || g_pMissionCD2->IsAvailable() || g_pMissionCD3->IsAvailable())) {
             *race = crt_rand() & 3;
             if (*race == 3)

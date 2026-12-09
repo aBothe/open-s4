@@ -93,6 +93,7 @@ bool SaveGameWriter::SaveWorld()
 }
 
 
+#define GAME_SETTINGS  GAME_VAR(char *, 0x007B65C0)     /* g_pGameSettingsObj (the settings object) */
 #define GF(T, off) (*(T *)(G + (off)))
 
 static void CopyNarrow(char *dst, unsigned cap, const char *src)
@@ -128,7 +129,7 @@ void SaveGameWriter::SaveGeneral()
     CGameChunkGeneral obj;
     memset(&obj, 0, sizeof obj);
     obj.vptr = (const void *)0x005D91B0;
-    char *G = (char *)g_gameSettings;
+    char *G = GAME_SETTINGS;
     const char *A = GAME_VAR(const char *, 0x00A326C0);
 
     /* the date, taken into the object's date field (26 bytes) */

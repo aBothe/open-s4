@@ -64,10 +64,10 @@ CStateBriefing::CStateBriefing(int param)
         SetTexts(m_campaign, m_mission);
     } else {
         /* a map chosen elsewhere: the texts come from the game settings */
-        g_briefingText.Assign(g_gameSettings->m_briefingText);
-        g_briefingPictureText.Assign(g_gameSettings->m_tipsText);
-        g_briefingTitle.Assign(g_gameSettings->m_title);
-        g_briefingSubtitle.Assign(g_gameSettings->m_subtitle);
+        g_briefingText.Assign(*(MsvcString *)(g_gameSettings + 0x320));
+        g_briefingPictureText.Assign(*(MsvcString *)(g_gameSettings + 0x330));
+        g_briefingTitle.Assign(*(MsvcString *)(g_gameSettings + 0x340));
+        g_briefingSubtitle.Assign(*(MsvcString *)(g_gameSettings + 0x350));
     }
     Open();
     g_pGfxEngine->SetCursorShape(true, 0);
@@ -127,7 +127,7 @@ void CStateBriefing::ShowPreview(bool show)
         g_pGuiEngine->EraseOwnerImage(DLG_BRIEFING, 0x81B);
         return;
     }
-    game::CGameSettings *gs = g_gameSettings;
+    char *gs = g_gameSettings;
     if (!gs || !*(void **)(gs + 0x374))
         return;
     char      rect[16]; /* SGuiRect, not used */
@@ -154,7 +154,7 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
     }
     g_pGfxManager->EnableGfxFile(1, 8, true, -1);
     void *mem      = game_new(0x4C4);
-    g_gameSettings = mem ? new (mem) CGameSettings : NULL;
+    g_gameSettings = mem ? (char *)new (mem) CGameSettings : NULL;
 
     MsvcString file;
     file.InitEmpty();
@@ -162,7 +162,7 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
     if (g_pFileSystem->FindFile(&file, path, 0x300004)) {
         MsvcString arg; /* by value: the callee destroys it */
         MSVCP60_CopyCtor(&arg, &file);
-        loaded = g_gameSettings->LoadMap(arg, 1, 0, 0, 1, 0, g_localAILevel, -1, 0, 0);
+        loaded = g_pGameSettings->LoadMap(arg, 1, 0, 0, 1, 0, g_localAILevel, -1, 0, 0);
     }
     if (!loaded) {
         ShowError(DLG_BRIEFING, g_pTextManager->GetText(0x95A));
@@ -174,11 +174,11 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
         return;
     }
 
-    game::CGameSettings *gs = g_gameSettings;
+    char *gs = g_gameSettings;
     /* test switch (S4REBUILD_MAP with a map file): an editor map without the campaign or release flags is started anyway */
-    if (testMap && (!gs->m_campaignMap || gs->m_editorMap == 1))
+    if (testMap && (!gs[0x361] || gs[0x360] == 1))
         S4R_Log("S4REBUILD_MAP: the campaign and release flags of %s are not set, started anyway", path);
-    else if (!gs->m_campaignMap || gs->m_editorMap == 1) {
+    else if (!gs[0x361] || gs[0x360] == 1) {
         /* bug of the original kept: an English text in the dialog, not one of the text table */
         ShowError(DLG_BRIEFING, "Error reading Campaign Map File!");
         BBSupportTracePrintF(3, "Campaign Map '%s' not Campaign and/or Release Map!", path);
@@ -193,19 +193,19 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
     gs        = g_gameSettings;
     *(int *)(gs + 0x58) = *(int *)(gs + 0x300);
     net = (char *)g_pNetGame;
-    g_gameSettings->m_address[0] = net[0xC] ? FUN_0057b320_GetLocalAddress(*(void **)(net + 8)) : 0x0100007F;
+    *(unsigned *)(g_gameSettings + 0xA4) = net[0xC] ? FUN_0057b320_GetLocalAddress(*(void **)(net + 8)) : 0x0100007F;
 
     MsvcWString name;
     FUN_004bdae0_GetPlayerName(&name);
-    g_gameSettings->m_playerName[0].Assign(name);
+    ((MsvcWString *)(g_gameSettings + 0x380))->Assign(name);
     name.Free();
 
-    g_gameSettings->m_campaign = campaign;
-    g_gameSettings->m_mission = mission;
-    g_gameSettings->m_gameMode = 3;
-    for (int i = 0; i < g_gameSettings->m_playerCount; i++)
-        g_gameSettings->m_1a0[i] = 0;
-    FUN_0057c730_NetGame_Start(g_pNetGame, 1, 1, g_gameSettings->m_playerCount, NULL);
+    *(int *)(g_gameSettings + 0x2B4) = campaign;
+    *(int *)(g_gameSettings + 0x2B8) = mission;
+    *(int *)(g_gameSettings + 0x290) = 3;
+    for (int i = 0; i < *(int *)(g_gameSettings + 0x300); i++)
+        g_gameSettings[0x1A0 + i] = 0;
+    FUN_0057c730_NetGame_Start(g_pNetGame, 1, 1, *(int *)(g_gameSettings + 0x300), NULL);
     S4R_Log("campaign map %s loaded, starting the game", path);
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);
     g_stateListChanged = 1;

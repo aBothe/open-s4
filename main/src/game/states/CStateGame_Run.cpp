@@ -207,35 +207,35 @@ void CStateGame::OnGameEnd()
     int  menu;
     if (((CGameType *)Session20())->IsType4()) {
         menu = 3;
-    } else if (g_gameSettings->m_gameMode != 3) { /* not a campaign game */
+    } else if (GS_INT(0x290) != 3) { /* not a campaign game */
         menu = 0;
     } else {
-        int mission = g_gameSettings->m_mission; /* 0-based */
-        if (won && S4R_GetCampaignProgress(g_gameSettings->m_campaign) < mission + 1)
-            FUN_004e9640_SetCampaignProgress(g_gameSettings->m_campaign, mission + 1);
+        int mission = GS_INT(0x2B8); /* 0-based */
+        if (won && S4R_GetCampaignProgress(GS_INT(0x2B4)) < mission + 1)
+            FUN_004e9640_SetCampaignProgress(GS_INT(0x2B4), mission + 1);
 
-        int campaign = g_gameSettings->m_campaign;
-        if (campaign == 4 && won && g_gameSettings->m_mission == 11) {
+        int campaign = GS_INT(0x2B4);
+        if (campaign == 4 && won && GS_INT(0x2B8) == 11) {
             /* the Dark Tribe campaign won: closing video */
             if (g_cfgPlayIntro == 1)
                 CGameStateHandler::PushState(STATE_VIDEO, 6);
             menu = 0;
         } else if (campaign == 15 && won) {
-            if (g_gameSettings->m_mission == 4 && g_cfgPlayIntro == 1)
+            if (GS_INT(0x2B8) == 4 && g_cfgPlayIntro == 1)
                 CGameStateHandler::PushState(STATE_VIDEO, 9);
-            if (g_gameSettings->m_mission == 11 && g_cfgPlayIntro == 1)
+            if (GS_INT(0x2B8) == 11 && g_cfgPlayIntro == 1)
                 CGameStateHandler::PushStateInlined(STATE_VIDEO, 10);
-            switch (g_gameSettings->m_mission) {
+            switch (GS_INT(0x2B8)) {
             case 1: case 3: case 6: case 8: case 9:
-                CGameStateHandler::PushStateInlined(STATE_0x4C06A0, g_gameSettings->m_mission);
+                CGameStateHandler::PushStateInlined(STATE_0x4C06A0, GS_INT(0x2B8));
                 break;
             }
             menu = 14;
         } else if (campaign == 12 && won) {
-            if (g_gameSettings->m_mission == 1)
+            if (GS_INT(0x2B8) == 1)
                 CGameStateHandler::PushStateInlined(STATE_0x4C06A0, -1);
             menu = 13;
-        } else if (g_gameSettings->m_mission == 2 && won && (campaign == 1 || campaign == 2 || campaign == 3)) {
+        } else if (GS_INT(0x2B8) == 2 && won && (campaign == 1 || campaign == 2 || campaign == 3)) {
             /* the last mission of a race won */
             CGameStateHandler::PushStateInlined(STATE_0x4DD7F0, campaign);
             menu = 0;

@@ -58,19 +58,19 @@ bool CStateTutorial::StartTutorial(int index)
     char path[0xF0];
     crt_sprintf(path, g_tutorialMapFormat->CStr(), index + 1);
     void *mem      = game_new(0x4C4);
-    g_gameSettings = mem ? new (mem) CGameSettings : NULL;
+    g_gameSettings = mem ? (char *)new (mem) CGameSettings : NULL;
 
     MsvcString name;
     name.InitEmpty();
     name.Assign(path);
     /* the game settings are not deleted again when this fails (a leak of the original) */
-    if (!g_gameSettings->LoadMap(name, 1, 0, 0, 1, 0, -1, -1, 0, 0)) {
+    if (!g_pGameSettings->LoadMap(name, 1, 0, 0, 1, 0, -1, -1, 0, 0)) {
         ShowTutorialError();
         BBSupportTracePrintF(3, "Tutorial Map '%s' not found!", path);
         return true;
     }
-    game::CGameSettings *gs = g_gameSettings;
-    if (gs->m_editorMap == 1 || gs->m_campaignMap == 1) {
+    char *gs = g_gameSettings;
+    if (gs[0x360] == 1 || gs[0x361] == 1) {
         ShowTutorialError();
         BBSupportTracePrintF(3, "Tutorial Map '%s' is not a Release Map!", path);
         g_pGfxEngine->SetCursorShape(true, 0);
@@ -87,11 +87,11 @@ bool CStateTutorial::StartTutorial(int index)
     gs        = g_gameSettings;
     *(int *)(gs + 0x58) = *(int *)(gs + 0x300);
     for (unsigned i = 0; i < *(unsigned *)(gs + 0x58); i++)
-        g_gameSettings->m_1a0[i] = 0;
+        g_gameSettings[0x1A0 + i] = 0;
     net = (char *)g_pNetGame;
-    g_gameSettings->m_address[0] = net[0xC] ? FUN_0057b320_GetLocalAddress(*(void **)(net + 8)) : 0x0100007F;
-    g_gameSettings->m_gameMode = 4;
-    FUN_0057c730_NetGame_Start(g_pNetGame, 1, 1, g_gameSettings->m_058, NULL);
+    *(unsigned *)(g_gameSettings + 0xA4) = net[0xC] ? FUN_0057b320_GetLocalAddress(*(void **)(net + 8)) : 0x0100007F;
+    *(int *)(g_gameSettings + 0x290) = 4;
+    FUN_0057c730_NetGame_Start(g_pNetGame, 1, 1, *(int *)(g_gameSettings + 0x58), NULL);
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);
     g_stateListChanged = 1;
     return true;

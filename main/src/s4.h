@@ -322,7 +322,9 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_pStartScreensGuiSet   GAME_VAR(void *, 0x007B875C)  /* "Menu\\GUISetStartscreens.dat" */
 
 /* The settings of the game to be started (CGameSettings? object of 0x4C4 bytes) */
-#define g_gameSettings          GAME_VAR(game::CGameSettings *, 0x007B65C0) /* CGameSettings.hpp */
+#define g_gameSettings          GAME_VAR(char *, 0x007B65C0)
+#define GS_INT(off)             (*(int *)(g_gameSettings + (off)))
+#define g_pGameSettings         ((CGameSettings *)g_gameSettings) /* CGameSettings.cpp */
 
 /* State factories of states that are still original (the state list stores these functions) */
 #define STATE_MAIN_MENU         ((GameStateFactory)0x004D4A40) /* CStateMainMenu (rebuilt, the address is hooked) */

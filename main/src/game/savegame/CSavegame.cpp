@@ -32,7 +32,7 @@
 #define g_pScript         GAME_VAR(void *, 0x007792A0)
 #define g_pGroups         GAME_VAR(void *, 0x0062C8DC)
 #define g_pMapVisibility  GAME_VAR(void *, 0x0066063C)
-/* the game kind (m_gameMode, 2 = network) is read from g_gameSettings */
+#define g_pGameSettingsObj GAME_VAR(char *, 0x007B65C0) /* +0x290: game kind, 2 = network */
 #define g_pNetGame        GAME_VAR(void *, 0x00A32A38)
 #define g_saveProgress    GAME_VAR(int, 0x006548CC)
 #define g_7b8b60          GAME_VAR(int, 0x007B8B60)
@@ -168,7 +168,7 @@ bool CC_CDECL S4R_WriteSave(const MsvcString *name)
         BBSupportTracePrintF(1, r == 1 ? "File exception!" : "Invalid map exception!");
         ok = false;
     }
-    if (g_gameSettings->m_gameMode == 2)
+    if (*(int *)(g_pGameSettingsObj + 0x290) == 2)
         FUN_0057cc60_NetSaveDone(g_pNetGame);
     FUN_0055e400_SetProgress(0);
     path.Free();

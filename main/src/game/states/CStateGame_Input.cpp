@@ -100,8 +100,8 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
     /* the session value of the first player in the winning team */
     int value = 0, team = *(int *)(me + 0x58) - 1;
     for (int i = 0; i < g_playerCount; i++) {
-        if (g_gameSettings->m_team[i] == team) {
-            value = g_gameSettings->m_0c8[i];
+        if (GS_INT(0x80 + 4 * i) == team) {
+            value = GS_INT(0xC8 + 4 * i);
             break;
         }
     }
@@ -514,7 +514,7 @@ static void OnSave()
 {
     int shape = g_pGfxEngine->GetCursorShape();
     g_pGfxEngine->SetCursorShape(true, 4);
-    S4R_BuildSaveList(g_gameSettings->m_gameMode, g_gameSettings->m_campaign, 0);
+    S4R_BuildSaveList(GS_INT(0x290), GS_INT(0x2B4), 0);
     g_pGfxEngine->SetCursorShape(true, shape);
     S4R_SendCommand(0x26C, 0, 0x007B65F0);
 }
@@ -775,7 +775,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
     case VK_NUMPAD5:
     case VK_NUMPAD6:
         /* game speed; above 3 only with cheats, never in game type 2 */
-        if (g_gameSettings && g_gameSettings->m_gameMode != 2 && (SG_BYTE(0xDA) || key <= VK_NUMPAD3))
+        if (g_gameSettings && GS_INT(0x290) != 2 && (SG_BYTE(0xDA) || key <= VK_NUMPAD3))
             g_gameSpeed = (int)key - 0x60;
         return TabOrUnhandled(ev);
     case VK_HOME:
@@ -902,7 +902,7 @@ static void OnChatReceived(const CEvn_Event *ev)
    address is not local is dropped */
 static void OnPlayerAddress(const CEvn_Event *ev)
 {
-    int *known = g_gameSettings->m_1f4 + ev->wParam;
+    int *known = (int *)(g_gameSettings + 0x1F4) + ev->wParam;
     if (*known == -1) {
         *known = (int)ev->lParam;
         return;
@@ -910,18 +910,18 @@ static void OnPlayerAddress(const CEvn_Event *ev)
     if ((unsigned)*known == ev->lParam)
         return;
     for (int i = 0; i < 8; i++) {
-        if (g_gameSettings->m_playerType[i] != 1)
+        if (GS_INT(0x5C + 4 * i) != 1)
             continue;
-        unsigned ip  = (unsigned)g_gameSettings->m_address[i];
+        unsigned ip  = (unsigned)GS_INT(0xA4 + 4 * i);
         char    *net = (char *)g_pNetGame;
         bool     local = net[0x0C] ? ((CGameHost *)*(void **)(net + 8))->IsLocalAddress(ip) != 0 : ip == 0x0100007F;
         if (local)
             continue;
         MsvcString text;
-        ((CNetGame *)g_pNetGame)->AddressText(&text, (unsigned)g_gameSettings->m_address[i]);
+        ((CNetGame *)g_pNetGame)->AddressText(&text, (unsigned)GS_INT(0xA4 + 4 * i));
         FUN_004f69b0_Trace((const char *)0x0065229C /* "Connectionloss: Removing Player index%i, with ip %s" */, i, text.CStr());
         text.Free();
-        ((CGameHost *)NetSession())->DropPlayer(g_gameSettings->m_address[i]);
+        ((CGameHost *)NetSession())->DropPlayer(GS_INT(0xA4 + 4 * i));
     }
 }
 
@@ -956,7 +956,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
     if (ev->wParam == 1) {
         if (SG_BYTE(0x84)) {
             char buf[0x400];
-            strcpy(buf, g_gameSettings->m_mapFile.CStr());
+            strcpy(buf, ((const MsvcString *)(g_gameSettings + 0x10))->CStr());
             /* bug of the original kept: for a map name shorter than ".MAP" this points before buf */
             crt_mbsupr((unsigned char *)buf + strlen(buf) - strlen(".MAP"));
             if (unsigned char *ext = crt_mbsstr((unsigned char *)buf, (const unsigned char *)0x00652828 /* ".MAP" */))
@@ -1013,7 +1013,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
         SG_INT(0xDC) = GT_TICK();
         CTextMsgHandler::ShowMessage(0x7A5, 0, 1);
     }
-    S4R_BuildSaveList(g_gameSettings->m_gameMode, g_gameSettings->m_campaign, 0);
+    S4R_BuildSaveList(GS_INT(0x290), GS_INT(0x2B4), 0);
     S4R_SendCommand(0x26B, 0, 0x007B65F0);
     g_pGfxEngine->SetCursorShape(true, shape);
     SG_INT(0x04) = (int)timeGetTime() + 0x47;
