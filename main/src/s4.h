@@ -266,7 +266,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_pConfig               GAME_VAR(CConfigManager *, 0x00A32A34)
 #define g_pNetGame              GAME_VAR(void *, 0x00A32A38)  /* network / local game session object */
 #define g_pTextManager          GAME_VAR(CTextManager *, 0x00A32A3C)
-#define g_libraryManager        GAME_VAR(io::archive::CLibraryArchive *, 0x00A32D10) /* the game.lib / gfx.lib archive */
+#define g_libraryManager        ((io::archive::CLibraryArchive *)0x00A32D10) /* the game.lib / gfx.lib archive: the object lives at this address (the original passes the address as this: mov ecx, 0xA32D10) */
 /* the Winsock library (WS2_32.DLL, or wsock32.DLL): loaded by HasWinsock2 (0x57E5D0, original), freed by S4R_UnloadWinsock */
 #define g_hWinsock              GAME_VAR(HMODULE, 0x00A32598)
 
