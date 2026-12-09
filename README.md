@@ -68,6 +68,7 @@ Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSec
 | `src/dllmain.cpp` | CAddOn, CClient, CClientList, CEcoSector, CEcoSectorIterator, CEcoSectorManager | S4Rebuild.dll: installs the rebuilt functions into S4_Main.exe. |
 | `src/game/CEcoSector.cpp` | CEcoSector, CMapObject | CEcoSector (CEcoSector.hpp): the settlers of a sector, in lists per slot |
 | `src/game/CEcoSectorIterator.cpp` | CEcoSectorIterator | CEcoSectorIterator (CEcoSectorIterator.hpp) |
+| `src/game/CEcoSector_Dtor.cpp` (with `CEcoSector_Dtor.hpp`) | CEcoSector | `~CEcoSector` (0x497EA0): the vtable, the sector's arrays freed in the original's order, and the calls of the parts' destructors (0x49E120, 0x49E780, 0x49E770, 0x49E760, 0x49E210, 0x476D10 stay original) |
 | `src/game/CEcoSectorManager.cpp` | CEcoSectorManager, CMapObject | CEcoSectorManager (CEcoSectorManager.hpp): every 32nd tick it brings, per player, the vector of |
 | `src/game/CEndStatistic.cpp` | CEndStatistic, CStateGame, CStatistic | CEndStatistic (0x789C40, "g_statHistory") |
 | `src/game/CGameRun.cpp` | CGameRun, CStateGame, CStatistic, CTextMsgHandler | one game tick: CGameRun::Run (0x4E5030) |
