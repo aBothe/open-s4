@@ -44,14 +44,13 @@ void CDecoObject::NoOpSlot25()
 #define DECO_ELEMENT_INNER_VTBL ((void *)0x005C2530)  /* the vtable the destructor leaves while it frees the array */
 #define DECO_ELEMENT_VTBL      ((void *)0x005C2524)   /* the vtable of each 0x18-byte element */
 #define DECO_CELL_WORDS        GAME_VAR(uint16_t *, 0x006829A4)   /* one word per cell (the object id) */
-#define DECO_POOL_FREE(p)      (((void (CC_CDECL *)(void *))0x0040DD40)((p)))   /* the deco pool's free (not rebuilt) */
 
 /* 0x40DB40 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor */
 CDecoObject *CDecoObject::ScalarDeleting(unsigned flags)
 {
     Destruct();
     if ((flags & 1) != 0)
-        DECO_POOL_FREE(this);
+        DecoPoolFree(this);
     return this;
 }
 

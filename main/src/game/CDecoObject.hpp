@@ -1,10 +1,10 @@
 /* game/CDecoObject.hpp - a deco object of the shared object table (kind ObjectKind::DecoObject, the byte at +0x0A is 0x20).
    RTTI CDecoObject (vtable 0x5C25A4), derived from ObjectBase; its vtable slots 3 to 24 are the base's (slot 5 is CDecoObject's
    own, 0x40DD80, see below). Rebuilt and hooked: the interface (vtable 0x5C24AC) save (0x40D9A0) and its scalar deleting
-   destructor (0x40D750), the object's save (slot 1, 0x40DC20). Still original: the load from a stream (0x40DB70; the
-   interface's load 0x40D910 has the same frame), the constructor 0x40DA30, the interface's constructor 0x40D770, the slot 5
-   function 0x40DD80, 0x40DA00 (and its helpers 0x40D540 and 0x40D580), and the deco pool's free 0x40DD40 (the alloc 0x40DCD0 is
-   its sibling). The class name and the slot names are guesses from what the functions do. */
+   destructor (0x40D750), the object's save (slot 1, 0x40DC20), the deco pool's free (0x40DD40, CDecoObject_Pool.cpp). Still
+   original: the load from a stream (0x40DB70; the interface's load 0x40D910 has the same frame), the constructor 0x40DA30,
+   the interface's constructor 0x40D770, the slot 5 function 0x40DD80, 0x40DA00 (and its helpers 0x40D540 and 0x40D580), and the
+   pool's alloc 0x40DCD0 (its sibling). The class name and the slot names are guesses from what the functions do. */
 #ifndef S4R_CDECOOBJECT_HPP
 #define S4R_CDECOOBJECT_HPP
 
@@ -13,6 +13,9 @@
 #include "game/SaveStream.hpp"
 
 namespace game {
+
+/* 0x40DD40 (cdecl, one argument: the block; ret 0): the deco pool's free (CDecoObject_Pool.cpp) */
+void DecoPoolFree(void *block);
 
 /* whether a building can be placed over a deco object (the byte at +0x44; the deco chunk writes it as a bool) */
 enum class BuildOverRule : uint8_t {
@@ -32,8 +35,8 @@ public:
     /* 0x40DAF0 (thiscall, no arguments; ret 0): virtual slot 25. Nothing */
     void NoOpSlot25();
 
-    /* 0x40DB40 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
-       of the flags the object goes back to the deco pool (0x40DD40). Returns the object. */
+        /* 0x40DB40 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
+       of the flags the object goes back to the deco pool (DecoPoolFree). Returns the object. */
     CDecoObject *ScalarDeleting(unsigned flags);
     /* 0x40DB60 (thiscall, no arguments): sets the vtable to CDecoObject's and runs DestructInterface */
     void Destruct();
@@ -86,5 +89,6 @@ void CC_THISCALL S4R_CDecoObject_DestructInterface(game::CDecoObject *self);
 game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceScalarDeleting(game::CDecoObject *self, unsigned flags);
 void CC_THISCALL S4R_CDecoObject_SaveInterface(game::CDecoObject *self, void *stream);
 void CC_THISCALL S4R_CDecoObject_Save(game::CDecoObject *self, void *stream);
+void CC_CDECL S4R_DecoPool_Free(void *block);
 
 #endif
