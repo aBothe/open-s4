@@ -145,13 +145,32 @@ static void __attribute__((noinline)) ThrowDecoException()
     } /* not reached: _CxxThrowException does not return */
 }
 
+/* 0x40D910 (thiscall, one argument: the stream; ret 4): the interface's load (vtable 0x5C24AC). The base part is read by 0x4709C0
+   (kept original, called by address); then the vtable, the version (must be 1) and the bool at +0x44 (buildOver). The
+   original's frame has the unwind action 0x40D8B0 (the partial destructor: the element array and the base), run for a
+   bad version before the throw; the rebuild calls it the same way. Returns the object. */
+CDecoObject *CDecoObject::InterfaceLoad(void *stream)
+{
+    ((void (CC_THISCALL *)(void *, void *))0x004709C0)(this, stream);
+    vtbl = DECO_INTERFACE_VTBL;
+
+    unsigned version = 0;
+    LOAD_UINT(stream, &version);
+    if (version != 1) {
+        ((void (CC_THISCALL *)(void *))0x0040D8B0)(this);
+        ThrowDecoException();
+    }
+    LOAD_BOOL(stream, &buildOver);
+    return this;
+}
+
 /* 0x40DB70 (thiscall, one argument: the stream; ret 4): the load (see CDecoObject.hpp). The original's frame has one unwind
    action: after the interface's load, the state is 0, and an exception unwinds through DestructInterface (0x40D800). The
    version check throws in that state, so the rebuild runs DestructInterface before the throw. The frame itself is not
    reproduced (the same as the destructor's). */
 void CDecoObject::Load(void *stream)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x0040D910)(this, stream);
+    InterfaceLoad(stream);
     vtbl = DECO_VTBL;
 
     unsigned version = 0;
@@ -199,3 +218,4 @@ game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(game::CDecoObj
     return self->InterfaceConstruct(record, id, x, y);
 }
 void CC_THISCALL S4R_CDecoObject_Load(game::CDecoObject *self, void *stream) { self->Load(stream); }
+game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceLoad(game::CDecoObject *self, void *stream) { return self->InterfaceLoad(stream); }
