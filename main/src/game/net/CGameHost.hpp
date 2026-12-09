@@ -22,6 +22,8 @@ public:
     CMessageStacks *stacks;        /* +0x14 */
     char            pad18[0xC4 - 0x18];
     void           *engine;        /* +0xC4: the network engine (INetworkEngine) */
+    char            padC8[0x108 - 0xC8];
+    uint8_t         refusesStart;  /* +0x108: NetGame::Start returns false while set (the name is a guess) */
 
     bool  DropPlayer(unsigned addr);                       /* 0x579ab0 (ret 4): a player left the session */
     void  SendAsyncMessage(CEvn_Logic *ev, uint8_t mask);  /* 0x57a0e0 (ret 8): to the players of the mask */
@@ -40,5 +42,6 @@ int  CC_THISCALL S4R_CGameHost_Tick(CGameHost *self);
 bool CC_THISCALL S4R_CGameHost_IsLocalAddress(CGameHost *self, unsigned addr);
 bool CC_THISCALL S4R_CGameHost_SendGameResult(CGameHost *self, int value);
 MsvcString *CC_THISCALL S4R_CGameHost_AddressText(CGameHost *self, MsvcString *out, unsigned addr);
+bool CC_THISCALL S4R_CGameHost_SetStacksOnce(CGameHost *self, CMessageStacks *stacks); /* 0x579620 (ret 4) */
 
 #endif

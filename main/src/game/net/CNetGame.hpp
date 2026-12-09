@@ -8,18 +8,39 @@
 
 /* CNetGame.cpp */
 
-/* the object at g_pNetGame (the name is a guess): the session's front, its host at +8 */
+/* The object at g_pNetGame (the name is a guess): the session's front, its host at +8. The vtable 0x604058 has
+ * the RTTI name INetworkEngine, so the class is the network engine of the session. 0x18 bytes (game_new(0x18)
+ * in the callers). */
+#define VTBL_CNetGame ((const void *)0x00604058)
+
 namespace game::net {
 class CNetGame {
 public:
-    char       pad0[8];
-    CGameHost *host; /* +0x08 */
+    const void *vptr;       /* +0x00: vtable 0x604058 (INetworkEngine) */
+    uint8_t     flag04;     /* +0x04: first argument of Start (the local player creator flag; name is a guess) */
+    uint8_t     pad05[2];   /* +0x05, +0x06: zeroed by the constructor */
+    CGameHost  *host;       /* +0x08: the session's host (CGameHost), made by Start */
+    uint8_t     flag0C;     /* +0x0C: argument of the constructor (name is a guess) */
+    uint8_t     pad0D[3];
+    uint32_t    setup10;    /* +0x10: copied from the global 0xA31B80 by the constructor (its use is not known) */
+    uint32_t    setup14;    /* +0x14: copied from the global 0xA31B50 by the constructor (its use is not known) */
+
     MsvcString *AddressText(MsvcString *out, unsigned addr); /* 0x4ca690 (ret 8) */
     void        SendTo(CEvn_Event *ev, uint8_t mask);        /* 0x57ca90 (ret 8): to the players of the mask */
 };
+static_assert(sizeof(CNetGame) == 0x18, "CNetGame: game_new(0x18) in the callers");
+static_assert(offsetof(CNetGame, host) == 0x08, "CNetGame::host");
+static_assert(offsetof(CNetGame, flag0C) == 0x0C, "CNetGame::flag0C");
+static_assert(offsetof(CNetGame, setup10) == 0x10, "CNetGame::setup10");
+static_assert(offsetof(CNetGame, setup14) == 0x14, "CNetGame::setup14");
 }
 
 MsvcString *CC_THISCALL S4R_CNetGame_AddressText(CNetGame *self, MsvcString *out, unsigned addr);
 void CC_THISCALL S4R_CNetGame_SendTo(CNetGame *self, CEvn_Event *ev, uint8_t mask);
+/* 0x57C6B0: constructor (ret 4), returns this; the bool is stored at +0x0C */
+void *CC_THISCALL S4R_CNetGame_ctor(CNetGame *self, bool flag);
+
+/* 0x57C730 NetGame::Start (ret 0x10), rebuilt in CNetGame.cpp; the helpers it still calls are original, see there */
+bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int a2, int a3, const char *iniName);
 
 #endif

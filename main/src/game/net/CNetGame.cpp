@@ -17,5 +17,70 @@ void CNetGame::SendTo(CEvn_Event *ev, uint8_t mask)
     host->SendAsyncMessage(&net, mask);
 }
 
+/* two dwords the constructor copies into the object (+0x10, +0x14); the original uses them nowhere else in the code
+ * that is rebuilt, and their meaning is not known */
+#define g_netSetupA GAME_VAR(uint32_t, 0x00A31B80)
+#define g_netSetupB GAME_VAR(uint32_t, 0x00A31B50)
+
+/* 0x57C6B0 - constructor: fields as in the original (the host is made later by Start), returns this */
+void *CC_THISCALL S4R_CNetGame_ctor(CNetGame *self, bool flag)
+{
+    self->flag04   = 0;
+    self->pad05[0] = 0;
+    self->pad05[1] = 0;
+    self->host     = NULL;
+    self->flag0C   = flag;
+    self->setup10  = g_netSetupA;
+    self->setup14  = g_netSetupB;
+    self->vptr     = VTBL_CNetGame;
+    return self;
+}
+
+/* Original helpers that Start calls (direct calls to their addresses; each is kept for the reason given):
+ *   0x573B00  CGameHost constructor (THISCALL, bool, returns the object): 0x765 bytes, the session's host
+ *   0x57DCF0  THISCALL (3 args, ret 0xC), returns the object: x87 arithmetic with the CRT's _ftol (0x5B043E)
+ *   0x5754C0  THISCALL (1 arg): the netgame.ini reader, 0x1A2C-byte frame with the module file name
+ *   0x574680  THISCALL (1 arg, ret 4): sends the messages 0x3EF / 0x3F4 through 0x59BAB0 on the object at +0xC
+ *   0x5795E0  THISCALL (1 arg, ret 4): the same with 0x3F0 / 0x3F8; the object at +0xC has no class of its own yet */
+#define CGameHost_ctor_Original      ((void *(CC_THISCALL *)(void *, bool))0x00573B00)
+#define NetSession_57DCF0_Original   ((void *(CC_THISCALL *)(void *, int, int, int))0x0057DCF0)
+#define CGameHost_LoadIni_Original   ((void (CC_THISCALL *)(void *, const char *))0x005754C0)
+#define CGameHost_574680_Original    ((void (CC_THISCALL *)(void *, int))0x00574680)
+#define CGameHost_5795E0_Original    ((void (CC_THISCALL *)(void *, int))0x005795E0)
+
+/* 0x57C730 - NetGame::Start: the host is made on first use, then the session is set up from the arguments.
+ * Its C++ exception frame (the original's cleanup) is not reproduced: the helpers do not throw in these paths. */
+bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int a2, int a3, const char *iniName)
+{
+    self->flag04 = localCreator;
+    if (self->host == NULL) {
+        void *p = game_new(0x4F0);
+        self->host = p ? (CGameHost *)CGameHost_ctor_Original(p, self->flag0C) : NULL;
+    }
+    CGameHost *host = self->host;
+    if (host->refusesStart)
+        return false;
+
+    if (iniName) {
+        CGameHost_LoadIni_Original(host, iniName);
+        self->flag04 = *(uint8_t *)(g_gameSettings + 0x4A6); /* the settings' flag, set by the INI reader */
+        return true;
+    }
+    if (!self->flag0C && a3) {
+        /* the object of 0x65C bytes (game_new) is made and set up by 0x57DCF0 */
+        void *obj = game_new(0x65C);
+        void *made = NULL;
+        if (obj)
+            made = NetSession_57DCF0_Original(obj, a3, 0, GS_INT(0x298));
+        S4R_CGameHost_SetStacksOnce(host, (CMessageStacks *)made);
+        return true;
+    }
+    if (self->flag04)
+        CGameHost_574680_Original(host, a2);
+    else
+        CGameHost_5795E0_Original(host, a2);
+    return true;
+}
+
 MsvcString *CC_THISCALL S4R_CNetGame_AddressText(CNetGame *self, MsvcString *out, unsigned addr) { return self->AddressText(out, addr); }
 void CC_THISCALL S4R_CNetGame_SendTo(CNetGame *self, CEvn_Event *ev, uint8_t mask) { self->SendTo(ev, mask); }

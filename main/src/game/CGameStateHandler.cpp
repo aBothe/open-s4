@@ -89,7 +89,7 @@ bool CC_CDECL CGameStateHandler::Init()
     /* system event handler (receives window/system events from the event engine) */
     void *handler = game_new(4);
     if (handler)
-        handler = FUN_004e9f00_SystemHandler_ctor(handler);
+        handler = S4R_CSystemEventHandler_ctor((game::CSystemEventHandler *)handler);
     g_pSystemEventHandler = handler;
     g_pEventEngine->RegisterHandle(handler);
 
@@ -135,9 +135,9 @@ bool CC_CDECL CGameStateHandler::Init()
 
     void *obj = game_new(0x18);
     if (obj)
-        obj = FUN_0057c6b0_NetGame_ctor(obj, 0);
+        obj = S4R_CNetGame_ctor((game::net::CNetGame *)obj, false);
     g_pNetGame = obj;
-    FUN_0057c730_NetGame_Start(obj, 1, 1, *(int *)((char *)g_gameSettings + 0x58), NULL);
+    S4R_CNetGame_Start((game::net::CNetGame *)obj, 1, 1, *(int *)((char *)g_gameSettings + 0x58), NULL);
 
     PushState(STATE_GAME, 0);
     g_stateListChanged = 1;

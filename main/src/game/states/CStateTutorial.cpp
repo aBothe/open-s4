@@ -91,7 +91,7 @@ bool CStateTutorial::StartTutorial(int index)
     net = (char *)g_pNetGame;
     *(unsigned *)(g_gameSettings + 0xA4) = net[0xC] ? FUN_0057b320_GetLocalAddress(*(void **)(net + 8)) : 0x0100007F;
     *(int *)(g_gameSettings + 0x290) = 4;
-    FUN_0057c730_NetGame_Start(g_pNetGame, 1, 1, *(int *)(g_gameSettings + 0x58), NULL);
+    S4R_CNetGame_Start((game::net::CNetGame *)g_pNetGame, 1, 1, *(int *)(g_gameSettings + 0x58), NULL);
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);
     g_stateListChanged = 1;
     return true;

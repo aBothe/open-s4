@@ -88,11 +88,31 @@ void CExtraCD::ShowMainScreen(int a, int b)
         mgr->Show(0, g_pStartScreensGuiSet, a, (GuiDialogProc)(uintptr_t)b);
 }
 
+/* 0x4e4180 - free the old GUI set, then read the file into a new block (game_new) that becomes m_guiSet.
+ * The file calls are the same as in the start screen loader S4R_LoadStartScreensGuiSet (CStateMainMenu.cpp).
+ * The original's C++ exception frame around these calls is not reproduced (as in that loader). */
+void CExtraCD::LoadGuiSet(const char *guiSetFile)
+{
+    if (m_guiSet) {
+        game_delete(m_guiSet);
+        m_guiSet = NULL;
+    }
+    CFileEx f;
+    FileEx_Construct(&f);
+    S4R_CFileEx_OpenC(FileEx_Base(&f), guiSetFile, 6, 0, FILEEX_H, 0x5C);
+    m_guiSet = game_new(S4R_CFileEx_GetSize(&f));
+    S4R_CFileEx_Read(FileEx_Base(&f), m_guiSet, 1, S4R_CFileEx_GetSize(&f), FILEEX_H, 0x6E);
+    S4R_CFileEx_Close(FileEx_Base(&f), FILEEX_H, 0x92);
+    FileEx_Destruct(&f);
+}
+
+void CC_THISCALL S4R_ExtraCD_LoadGuiSet(CExtraCD *self, const char *guiSetFile) { self->LoadGuiSet(guiSetFile); }
+
 /* load the add-on's GUI set on first use, then show its start screen unless it is already shown */
 void CExtraCD::ShowStartScreenOf(const char *guiSetFile, int screen, bool onlyIfNotShown, bool alwaysLoad, int a, int b)
 {
     if (alwaysLoad || !m_guiSet)
-        FUN_004e4180_ExtraCD_LoadGuiSet(this, guiSetFile);
+        LoadGuiSet(guiSetFile);
     CScreenManager *mgr = CScreenManager::Get();
     if (onlyIfNotShown && mgr->Current() == screen)
         return;

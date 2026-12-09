@@ -14,6 +14,7 @@ public:
     void Reset() override;                         /* 0x4e3f30 */
     bool IsAvailable() override;                   /* 0x4e43d0 */
     void ShowMainScreen(int a, int b) override;    /* 0x4e43f0 */
+    void LoadGuiSet(const char *guiSetFile);       /* 0x4e4180: replaces m_guiSet with the file's contents */
 
     void *m_guiSet;    /* +4: GUI set with the add-on's start screens, loaded on first use */
     bool  m_checked;   /* +8: IsAvailable() result is cached */
@@ -31,5 +32,6 @@ bool CC_CDECL S4R_AllFilesExist(const char *const *files);
 /* hook entry points on the original members (CExtraCD.cpp) */
 bool CC_THISCALL S4R_ExtraCD_IsAvailable(CExtraCD *self);                      /* 0x4e43d0 */
 void CC_THISCALL S4R_ExtraCD_ShowMainScreen(CExtraCD *self, int a, int b);      /* 0x4e43f0 */
+void CC_THISCALL S4R_ExtraCD_LoadGuiSet(CExtraCD *self, const char *guiSetFile); /* 0x4e4180, ret 4 */
 
 #endif

@@ -209,6 +209,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #include "game/CStatistic.hpp"
 #include "game/CEndStatistic.hpp"
 #include "game/CTextMsgHandler.hpp"
+#include "game/CSystemEventHandler.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/CGameStateHandler.hpp"
@@ -400,7 +401,6 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define FUN_0048c5d0 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t))0x0048C5D0)
 #define FUN_0048cc80 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t))0x0048CC80)
 /* CGameStateHandler */
-#define FUN_004e4180_ExtraCD_LoadGuiSet     ((void (CC_THISCALL *)(IExtraCD *, const char *))0x004E4180)
 /* CMapFile (io/CMapFile.hpp, the save and map chunk file): 0x480 bytes, used on the stack of the callers */
 #define CHUNKFILE_SIZE                      sizeof(CMapFile)
 #define CHUNKFILE(p)                        ((CMapFile *)(p))
@@ -408,13 +408,8 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
    Scope cut, not rebuilt: 874 bytes with the cache of decoded chunks; its tree iterators (0x405500, 0x405190) and the
    reference count it bumps in the cache-hit path are not understood yet */
 #define FUN_004043e0_CMapFile_FindChunk     ((uint8_t *(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t *, uint32_t *))0x004043E0)
-#define FUN_004e9f00_SystemHandler_ctor     ((void *(CC_THISCALL *)(void *))0x004E9F00)
 #define FUN_004eb620                        ((bool (CC_CDECL *)(void))0x004EB620)
-#define FUN_0057c6b0_NetGame_ctor           ((void *(CC_THISCALL *)(void *, int))0x0057C6B0)
-#define FUN_0057c730_NetGame_Start          ((bool (CC_THISCALL *)(void *, int, int, int, const char *))0x0057C730)
 /* menu helpers */
-#define FUN_004d56c0_GetManualPath          ((MsvcString * (CC_CDECL *)(MsvcString *))0x004D56C0)  /* returns std::string */
-#define FUN_004d5800_GetTipsPath            ((MsvcString * (CC_CDECL *)(MsvcString *))0x004D5800)
 #define MainScreenErrorDialogProc           ((GuiDialogProc)0x0053EF70) /* dialog 0x14 */
 
 /* configuration manager internals (CConfigManager.cpp) */

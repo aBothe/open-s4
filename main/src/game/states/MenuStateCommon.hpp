@@ -98,7 +98,7 @@ static inline void *NewNetGame()
         g_pNetGame = NULL;
     }
     void *net  = game_new(0x18);
-    g_pNetGame = net ? FUN_0057c6b0_NetGame_ctor(net, 0) : NULL;
+    g_pNetGame = net ? S4R_CNetGame_ctor((game::net::CNetGame *)net, false) : NULL;
     return g_pNetGame;
 }
 

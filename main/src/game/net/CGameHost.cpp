@@ -174,3 +174,12 @@ MsvcString *CC_THISCALL S4R_CGameHost_AddressText(CGameHost *self, MsvcString *o
 {
     return self->AddressText(out, addr);
 }
+
+/* 0x579620 - stores the stacks object at +0x14 the first time only: false when it is already set (the name follows the use) */
+bool CC_THISCALL S4R_CGameHost_SetStacksOnce(CGameHost *self, CMessageStacks *stacks)
+{
+    if (self->stacks != NULL)
+        return false;
+    self->stacks = stacks;
+    return true;
+}

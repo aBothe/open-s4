@@ -205,7 +205,7 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
     *(int *)(g_gameSettings + 0x290) = 3;
     for (int i = 0; i < *(int *)(g_gameSettings + 0x300); i++)
         g_gameSettings[0x1A0 + i] = 0;
-    FUN_0057c730_NetGame_Start(g_pNetGame, 1, 1, *(int *)(g_gameSettings + 0x300), NULL);
+    S4R_CNetGame_Start((game::net::CNetGame *)g_pNetGame, 1, 1, *(int *)(g_gameSettings + 0x300), NULL);
     S4R_Log("campaign map %s loaded, starting the game", path);
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);
     g_stateListChanged = 1;
@@ -255,7 +255,7 @@ bool CStateBriefing::HandleEvent(const CEvn_Event *ev)
         g_pMusic->StopSounds();
         if (!g_briefingIsCampaign) {
             /* back to the network lobby */
-            FUN_0057c730_NetGame_Start(NewNetGame(), 1, 0, 0, NULL);
+            S4R_CNetGame_Start((game::net::CNetGame *)NewNetGame(), 1, 0, 0, NULL);
             CGameStateHandler::PushState(STATE_NETGAME, 1);
             g_stateListChanged = 1;
             S4R_PlayGuiSound(0x41B, 0);

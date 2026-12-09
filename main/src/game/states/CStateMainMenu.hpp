@@ -26,4 +26,8 @@ void CC_THISCALL S4R_MainMenuState_dtor(CStateMainMenu *self);
 bool CC_THISCALL S4R_MainMenuState_HandleEvent(CStateMainMenu *self, const CEvn_Event *ev);
 bool CC_THISCALL S4R_MainMenuState_Run(CStateMainMenu *self);
 
+/* the URLs of the manual and the tips (0x4D56C0, 0x4D5800): the hidden out pointer is the first argument, CDECL */
+MsvcString *CC_CDECL S4R_GetManualPath(MsvcString *out);
+MsvcString *CC_CDECL S4R_GetTipsPath(MsvcString *out);
+
 #endif

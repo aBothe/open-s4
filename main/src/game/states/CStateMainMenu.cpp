@@ -162,9 +162,9 @@ static bool StartNetGame(void)
         localPlayerCreator = 1;
 
     void *net = game_new(0x18);
-    net        = net ? FUN_0057c6b0_NetGame_ctor(net, 1) : NULL;
+    net        = net ? S4R_CNetGame_ctor((game::net::CNetGame *)net, true) : NULL;
     g_pNetGame = net;
-    bool started = FUN_0057c730_NetGame_Start(net, localPlayerCreator, 0, 0, "netgame.ini");
+    bool started = S4R_CNetGame_Start((game::net::CNetGame *)net, localPlayerCreator, 0, 0, "netgame.ini");
     S4R_Log("netgame.ini: local player creator %d, network start %s", localPlayerCreator, started ? "ok" : "FAILED");
 
     if (!started) {
@@ -293,6 +293,21 @@ static void ShowErrorDialog()
 }
 
 /* manual / tips: the original passes both strings by value, ShowHtml destroys them */
+/* 0x4D56C0 - the manual's URL: a copy of the global string g_manualUrl (the original inlines the std::string copy
+ * constructor; here the import does it). The result is the hidden out pointer, the function is CDECL with ret 0. */
+MsvcString *CC_CDECL S4R_GetManualPath(MsvcString *out)
+{
+    MSVCP60_CopyCtor(out, g_manualUrl);
+    return out;
+}
+
+/* 0x4D5800 - the tips' URL: a copy of the global string g_tipsUrl, as S4R_GetManualPath */
+MsvcString *CC_CDECL S4R_GetTipsPath(MsvcString *out)
+{
+    MSVCP60_CopyCtor(out, g_tipsUrl);
+    return out;
+}
+
 static bool ShowHtmlPage(MsvcString *(CC_CDECL *getPath)(MsvcString *))
 {
     MsvcString anchor, path;
@@ -343,11 +358,11 @@ bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)
     case CMD_TUTORIAL:       next = STATE_TUTORIAL; break;
     case CMD_CREDITS:        next = STATE_CREDITS; break;
     case CMD_MANUAL:
-        if (!ShowHtmlPage(FUN_004d56c0_GetManualPath))
+        if (!ShowHtmlPage(S4R_GetManualPath))
             ShowErrorDialog();
         return true;
     case CMD_TIPS:
-        ShowHtmlPage(FUN_004d5800_GetTipsPath);
+        ShowHtmlPage(S4R_GetTipsPath);
         return true;
     case CMD_CLOSE_ERROR:
         g_pGuiEngine->CloseDialog(DLG_ERROR);
