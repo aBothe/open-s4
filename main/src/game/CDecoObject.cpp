@@ -44,6 +44,7 @@ void CDecoObject::NoOpSlot25()
 #define DECO_ELEMENT_INNER_VTBL ((void *)0x005C2530)  /* the vtable the destructor leaves while it frees the array */
 #define DECO_ELEMENT_VTBL      ((void *)0x005C2524)   /* the vtable of each 0x18-byte element */
 #define DECO_CELL_WORDS        GAME_VAR(uint16_t *, 0x006829A4)   /* one word per cell (the object id) */
+#define DECO_CELL_WIDTH        GAME_VAR(int, 0x006829A8)          /* the cells per row (the cell index is x + y * width) */
 
 /* 0x40DB40 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor */
 CDecoObject *CDecoObject::ScalarDeleting(unsigned flags)
@@ -103,6 +104,33 @@ void CDecoObject::SaveInterface(void *stream)
     SaveSpace(stream); SAVE_BOOL(stream, (uint8_t)buildOver); SaveSpace(stream);   /* +0x44 (buildOver) */
 }
 
+/* 0x40D770 (thiscall, four arguments: the record, the id, x, y; ret 0x10): the interface's constructor. The record's word at
+   +0x0C becomes the object's word0C; the position is y << 16 plus x (+0x18); the cell word at x + y * width (0x6829A8) gets
+   the id's low word; the id's low byte goes to +0x34. The flag at +0x14 gets bit 8. */
+CDecoObject *CDecoObject::InterfaceConstruct(const uint8_t *record, int id, int x, int y)
+{
+    Construct(id);
+    dword30 = -1;
+    byte24 = 0;
+    byte25 = 0;
+    word26 = 0;
+    word28 = 0;
+    word2A = 0;
+    dword2C = 0;
+    byte34 = (uint8_t)id;
+    elementsBegin = 0;
+    elementsEnd = 0;
+    elementsLimit = 0;
+    buildOver = BuildOverRule::TooBig;
+    vtbl = DECO_INTERFACE_VTBL;
+    kind = ObjectKind::DecoObject;
+    word0C = *(const uint16_t *)(record + 0x0C);
+    field14 |= 0x100;
+    pos = (int)((uint32_t)y << 16) + x;
+    DECO_CELL_WORDS[x + y * DECO_CELL_WIDTH] = (uint16_t)id;
+    return this;
+}
+
 /* 0x40DC20 (thiscall, one argument: the stream; ret 4): virtual slot 1, the save of a deco object (see CDecoObject.hpp) */
 void CDecoObject::Save(void *stream)
 {
@@ -129,3 +157,7 @@ void CC_THISCALL S4R_CDecoObject_DestructInterface(game::CDecoObject *self) { se
 game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceScalarDeleting(game::CDecoObject *self, unsigned flags) { return self->InterfaceScalarDeleting(flags); }
 void CC_THISCALL S4R_CDecoObject_SaveInterface(game::CDecoObject *self, void *stream) { self->SaveInterface(stream); }
 void CC_THISCALL S4R_CDecoObject_Save(game::CDecoObject *self, void *stream) { self->Save(stream); }
+game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(game::CDecoObject *self, const uint8_t *record, int id, int x, int y)
+{
+    return self->InterfaceConstruct(record, id, x, y);
+}

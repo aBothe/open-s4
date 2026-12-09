@@ -1,10 +1,11 @@
 /* game/CDecoObject.hpp - a deco object of the shared object table (kind ObjectKind::DecoObject, the byte at +0x0A is 0x20).
    RTTI CDecoObject (vtable 0x5C25A4), derived from ObjectBase; its vtable slots 3 to 24 are the base's (slot 5 is CDecoObject's
    own, 0x40DD80, see below). Rebuilt and hooked: the interface (vtable 0x5C24AC) save (0x40D9A0) and its scalar deleting
-   destructor (0x40D750), the object's save (slot 1, 0x40DC20), the deco pool's free (0x40DD40, CDecoObject_Pool.cpp). Still
-   original: the load from a stream (0x40DB70; the interface's load 0x40D910 has the same frame), the constructor 0x40DA30,
-   the interface's constructor 0x40D770, the slot 5 function 0x40DD80, 0x40DA00 (and its helpers 0x40D540 and 0x40D580), and the
-   pool's alloc 0x40DCD0 (its sibling). The class name and the slot names are guesses from what the functions do. */
+   destructor (0x40D750), the object's save (slot 1, 0x40DC20), the interface's constructor (0x40D770, InterfaceConstruct), the
+   deco pool's free (0x40DD40, CDecoObject_Pool.cpp). Still original: the load from a stream (0x40DB70; the interface's load
+   0x40D910 has the same frame), the constructor 0x40DA30 (the one that stores 0x5C25A4), the slot 5 function 0x40DD80,
+   0x40DA00 (and its helpers 0x40D540 and 0x40D580), and the pool's alloc 0x40DCD0 (its sibling). The class name and the slot
+   names are guesses from what the functions do. */
 #ifndef S4R_CDECOOBJECT_HPP
 #define S4R_CDECOOBJECT_HPP
 
@@ -53,7 +54,19 @@ public:
        version 1, flag48, flag49 (bools), byte4A (an int) and word4C (an unsigned short). Each field is a space, the value, a space. */
     void Save(void *stream);
 
-    uint8_t  pad24[0x38 - 0x24];
+    /* 0x40D770 (thiscall, four arguments: the record, the id, x, y; ret 0x10): the interface's constructor (vtable 0x5C24AC):
+       Construct(id), the deco fields, the position (y in the high word, x in the low word) and the cell word of (x, y). Returns the object. */
+    CDecoObject *InterfaceConstruct(const uint8_t *record, int id, int x, int y);
+
+    uint8_t  byte24;     /* +0x24: zeroed by the interface's constructor (the meaning is not known) */
+    uint8_t  byte25;     /* +0x25: zeroed by the interface's constructor */
+    uint16_t word26;     /* +0x26: zeroed by the interface's constructor */
+    uint16_t word28;     /* +0x28: zeroed by the interface's constructor */
+    uint16_t word2A;     /* +0x2A: zeroed by the interface's constructor */
+    uint32_t dword2C;    /* +0x2C: zeroed by the interface's constructor */
+    int      dword30;    /* +0x30: -1 when constructed (the object manager's answer, see ObjectBase::SetTaskByManager) */
+    uint8_t  byte34;     /* +0x34: the low byte of the id given to the constructor */
+    uint8_t  pad35[0x38 - 0x35];
     uint32_t elementsBegin;   /* +0x38: the element array (0x18 bytes each, vtable 0x5C2524), freed by DestructInterface */
     uint32_t elementsEnd;     /* +0x3C */
     uint32_t elementsLimit;   /* +0x40 */
@@ -67,6 +80,13 @@ public:
     uint16_t word4C;     /* +0x4C: a word the load (0x40DB70) reads */
 };
 
+static_assert(offsetof(CDecoObject, byte24) == 0x24, "byte24");
+static_assert(offsetof(CDecoObject, word26) == 0x26, "word26");
+static_assert(offsetof(CDecoObject, word28) == 0x28, "word28");
+static_assert(offsetof(CDecoObject, word2A) == 0x2A, "word2A");
+static_assert(offsetof(CDecoObject, dword2C) == 0x2C, "dword2C");
+static_assert(offsetof(CDecoObject, dword30) == 0x30, "dword30");
+static_assert(offsetof(CDecoObject, byte34) == 0x34, "byte34");
 static_assert(offsetof(CDecoObject, elementsBegin) == 0x38, "elementsBegin");
 static_assert(offsetof(CDecoObject, elementsEnd) == 0x3C, "elementsEnd");
 static_assert(offsetof(CDecoObject, elementsLimit) == 0x40, "elementsLimit");
@@ -90,5 +110,6 @@ game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceScalarDeleting(game::CDe
 void CC_THISCALL S4R_CDecoObject_SaveInterface(game::CDecoObject *self, void *stream);
 void CC_THISCALL S4R_CDecoObject_Save(game::CDecoObject *self, void *stream);
 void CC_CDECL S4R_DecoPool_Free(void *block);
+game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(game::CDecoObject *self, const uint8_t *record, int id, int x, int y);
 
 #endif
