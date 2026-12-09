@@ -16,7 +16,7 @@ struct PriorityCopy {
 };
 
 /* the copies of the helpers, from the disassembly of 0x4A5AE0, 0x4A5C20, 0x4A5D70 and 0x4A5ED0 */
-static const PriorityCopy kKind0[] = {
+static const PriorityCopy kRomans[] = {
     { 0x08, 0x793EA8 },
     { 0x0A, 0x793968 },
     { 0x0C, 0x793988 },
@@ -46,7 +46,7 @@ static const PriorityCopy kKind0[] = {
     { 0x4C, 0x793B48 },
     { 0x4E, 0x793DD8 },
 };
-static const PriorityCopy kKind1[] = {
+static const PriorityCopy kMayans[] = {
     { 0x0A, 0x793DA8 },
     { 0x0C, 0x793DC8 },
     { 0x0E, 0x793B88 },
@@ -77,7 +77,7 @@ static const PriorityCopy kKind1[] = {
     { 0x48, 0x793898 },
     { 0x4C, 0x793D58 },
 };
-static const PriorityCopy kKind2[] = {
+static const PriorityCopy kVikings[] = {
     { 0x06, 0x7938B8 },
     { 0x0A, 0x793828 },
     { 0x0C, 0x7937E8 },
@@ -109,7 +109,7 @@ static const PriorityCopy kKind2[] = {
     { 0x4A, 0x793C18 },
     { 0x4C, 0x7937D8 },
 };
-static const PriorityCopy kKind4[] = {
+static const PriorityCopy kTrojans[] = {
     { 0x58, 0x793B18 },
     { 0x0A, 0x793AE8 },
     { 0x0C, 0x793848 },
@@ -143,10 +143,10 @@ static const PriorityCopy kKind4[] = {
 };
 
 /* the count each helper stores (+0x5C) */
-static const int kKind0Count = 0x1C; /* 0x4A5AE0 */
-static const int kKind1Count = 0x1D; /* 0x4A5C20 */
-static const int kKind2Count = 0x1E; /* 0x4A5D70 */
-static const int kKind4Count = 0x1E; /* 0x4A5ED0 */
+static const int kRomansCount = 0x1C; /* 0x4A5AE0 */
+static const int kMayansCount = 0x1D; /* 0x4A5C20 */
+static const int kVikingsCount = 0x1E; /* 0x4A5D70 */
+static const int kTrojansCount = 0x1E; /* 0x4A5ED0 */
 
 /* the common part of the four helpers: the table zeroed (+4..+0x59: rep stosd of 0x15 dwords and a stosw), the
    copies, then the count */
@@ -162,25 +162,25 @@ static void FillPriority(CGoodTransportPriority *self, const PriorityCopy *copie
 #define ARRAY_COUNT(a) ((unsigned)(sizeof(a) / sizeof((a)[0])))
 
 /* 0x4A5AE0 (thiscall, ret 0) */
-void CGoodTransportPriority::FillKind0() { FillPriority(this, kKind0, ARRAY_COUNT(kKind0), kKind0Count); }
+void CGoodTransportPriority::FillRomans() { FillPriority(this, kRomans, ARRAY_COUNT(kRomans), kRomansCount); }
 /* 0x4A5C20 (thiscall, ret 0) */
-void CGoodTransportPriority::FillKind1() { FillPriority(this, kKind1, ARRAY_COUNT(kKind1), kKind1Count); }
+void CGoodTransportPriority::FillMayans() { FillPriority(this, kMayans, ARRAY_COUNT(kMayans), kMayansCount); }
 /* 0x4A5D70 (thiscall, ret 0) */
-void CGoodTransportPriority::FillKind2() { FillPriority(this, kKind2, ARRAY_COUNT(kKind2), kKind2Count); }
+void CGoodTransportPriority::FillVikings() { FillPriority(this, kVikings, ARRAY_COUNT(kVikings), kVikingsCount); }
 /* 0x4A5ED0 (thiscall, ret 0) */
-void CGoodTransportPriority::FillKind4() { FillPriority(this, kKind4, ARRAY_COUNT(kKind4), kKind4Count); }
+void CGoodTransportPriority::FillTrojans() { FillPriority(this, kTrojans, ARRAY_COUNT(kTrojans), kTrojansCount); }
 
-/* 0x4A5A60 (thiscall, ret 4): the vtable, then the table of the selector (the low byte; 3 and above 4 have none),
-   then the flag. Returns this, as the original's eax. */
-CGoodTransportPriority *CGoodTransportPriority::Construct(unsigned selector)
+/* 0x4A5A60 (thiscall, ret 4): the vtable, then the table of the tribe (the low byte of the argument; DarkTribe (3)
+   and values above 4 have none), then the flag. Returns this, as the original's eax. */
+CGoodTransportPriority *CGoodTransportPriority::Construct(TribeKind tribe)
 {
     vtable = CGOODTRANSPORT_VTABLE;
-    switch (selector & 0xFF) {
-    case 0: FillKind0(); break;
-    case 1: FillKind1(); break;
-    case 2: FillKind2(); break;
-    case 4: FillKind4(); break;
-    default: break;   /* 3 and above 4: no table */
+    switch (tribe) {
+    case TribeKind::Romans: FillRomans(); break;
+    case TribeKind::Mayans: FillMayans(); break;
+    case TribeKind::Vikings: FillVikings(); break;
+    case TribeKind::Trojans: FillTrojans(); break;
+    default: break;   /* DarkTribe and values above 4: no table */
     }
     ready = 1;
     return this;
@@ -188,12 +188,12 @@ CGoodTransportPriority *CGoodTransportPriority::Construct(unsigned selector)
 
 }
 
-game::CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Ctor(game::CGoodTransportPriority *self, unsigned selector)
+game::CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Ctor(game::CGoodTransportPriority *self, game::TribeKind tribe)
 {
-    return self->Construct(selector);
+    return self->Construct(tribe);
 }
 
-void CC_THISCALL S4R_CGoodTransportPriority_Kind0(game::CGoodTransportPriority *self) { self->FillKind0(); }
-void CC_THISCALL S4R_CGoodTransportPriority_Kind1(game::CGoodTransportPriority *self) { self->FillKind1(); }
-void CC_THISCALL S4R_CGoodTransportPriority_Kind2(game::CGoodTransportPriority *self) { self->FillKind2(); }
-void CC_THISCALL S4R_CGoodTransportPriority_Kind4(game::CGoodTransportPriority *self) { self->FillKind4(); }
+void CC_THISCALL S4R_CGoodTransportPriority_Romans(game::CGoodTransportPriority *self) { self->FillRomans(); }
+void CC_THISCALL S4R_CGoodTransportPriority_Mayans(game::CGoodTransportPriority *self) { self->FillMayans(); }
+void CC_THISCALL S4R_CGoodTransportPriority_Vikings(game::CGoodTransportPriority *self) { self->FillVikings(); }
+void CC_THISCALL S4R_CGoodTransportPriority_Trojans(game::CGoodTransportPriority *self) { self->FillTrojans(); }

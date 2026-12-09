@@ -1,7 +1,7 @@
 ﻿/*
  * CBuildingSupplyPriority.cpp - the constructor of CBuildingSupplyPriority (0x488090, vtable 0x5D68D4).
  *
- * The constructor's single argument is the kind (a dword at [esp+4] of the entry). The original reads its low byte twice
+ * The constructor's single argument is the tribe (a dword at [esp+4] of the entry; TribeKind). The original reads its low byte twice
  * (al and cl both come from that one dword) for the base's +4 and +5 bytes: kept (see BUGS.md).
  */
 #include "s4.h"
@@ -14,14 +14,14 @@ namespace game {
 #define ORIG_48A290_Vikings ((void (CC_THISCALL *)(void *))0x0048A290)
 #define ORIG_48AAF0_Trojans ((void (CC_THISCALL *)(void *))0x0048AAF0)
 
-/* 0x488090 (the body, after the hook's prologue): the base part, the vtable, then the kind's initializer.
- * kind 3 has no initializer, and a kind above 4 is ignored (cmp eax, 4 / ja 0x48818C). */
-void CBuildingSupplyPriority::Construct(unsigned kind)
+/* 0x488090 (the body, after the hook's prologue): the base part, the vtable, then the tribe's initializer.
+ * DarkTribe (3) has no initializer, and a value above 4 is ignored (cmp eax, 4 / ja 0x48818C). */
+void CBuildingSupplyPriority::Construct(TribeKind tribe)
 {
-    ConstructBase((uint8_t)kind, (uint8_t)kind);          /* 0x4880A8..0x488147: the base part */
+    ConstructBase((uint8_t)tribe, (uint8_t)tribe);        /* 0x4880A8..0x488147: the base part */
     vtable = VTBL_CBuildingSupplyPriority;                 /* 0x48815B: mov [esi], 0x5D68D4 */
 
-    switch ((TribeKind)kind) {                                        /* 0x488150..0x488163: cmp eax, 4; ja; jmp [eax*4 + 0x4881A4] */
+    switch (tribe) {                                       /* 0x488150..0x488163: cmp eax, 4; ja; jmp [eax*4 + 0x4881A4] */
     case TribeKind::Romans: ORIG_4892A0_Romans(this); break;                /* 0x48816A: mov ecx, esi; call 0x4892A0 */
     case TribeKind::Mayans: ORIG_489970_Mayans(this); break;                /* 0x488173: call 0x489970 */
     case TribeKind::Vikings: ORIG_48A290_Vikings(this); break;                /* 0x48817C: call 0x48A290 */
@@ -35,9 +35,9 @@ void CBuildingSupplyPriority::Construct(unsigned kind)
 
 /* hook entry (0x488090): the constructor is thiscall with one stack argument, so the callee pops 4 (ret 4) */
 game::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(game::CBuildingSupplyPriority *self,
-                                                                                unsigned kind)
+                                                                                TribeKind tribe)
 {
-    self->Construct(kind);
+    self->Construct(tribe);
     return self;
 }
 /* 0x4892A0 Romans (TribeKind 0; the constructor 0x488090 with Romans): the original 0x4892A0 from the constructor; no rebuild of the helpers it calls */
