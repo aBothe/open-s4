@@ -68,8 +68,9 @@ public:
     int LookupWord0C(bool first);
     /* 0x40DD80 (thiscall; ret 0): virtual slot 5 of CDecoObject (CDecoObject's own; the base's slot 5 is a CRT thunk). The tick
        of the object: the time difference of the word at +0x4C moves the counter at +0x24 by the period at +0x4A and the flags
-       at +0x48 and +0x49, then the event 0x5864E0 and the globals 0x732F60, 0x732CAE and 0x732F62 are set. Names are guesses. */
-    void Tick();
+       at +0x48 and +0x49, then the event 0x5864E0 and the globals 0x732F60, 0x732CAE and 0x732F62 are set. Returns 0x732C98 in
+       eax (0x40DE68), so the result is a pointer. Names are guesses. */
+    void *Tick();
     /* 0x40DA30 (thiscall, six arguments; ret 0x18): the constructor of a deco object (vtable 0x5C25A4). Written, not hooked: the
        original's frame unwinds DestructInterface (0x40D800) when a call after the base constructor (0x40D640) throws, and the
        two helpers it calls (0x586030, 0x5860C0) are not read. The rebuild does not install the frame. Returns the object. */
@@ -136,6 +137,6 @@ game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(game::CDecoObj
 void CC_THISCALL S4R_CDecoObject_Load(game::CDecoObject *self, void *stream);
 game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceLoad(game::CDecoObject *self, void *stream);
 int CC_THISCALL S4R_CDecoObject_LookupWord0C(game::CDecoObject *self, int first);
-void CC_THISCALL S4R_CDecoObject_Tick(game::CDecoObject *self);
+void *CC_THISCALL S4R_CDecoObject_Tick(game::CDecoObject *self);
 
 #endif

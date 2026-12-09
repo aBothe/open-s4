@@ -111,8 +111,9 @@ void CDecoObject::SaveInterface(void *stream)
    the counter is reduced by delta (0 when delta is larger) and flag48 is set at 0; with flag49 != 1 the counter takes
    (counter + delta) modulo the period. Then the event 0x5864E0 (of the object 0xA32A1C, with the word26, the counter and 1; the
    first argument is 0x732C98) and the globals 0x732F60 (0x10 for the word at +0x0C 0x7B, else the kind), 0x732CAE (0) and
-   0x732F62 (flag: field14 & 0x80100 == 0x100). */
-void CDecoObject::Tick()
+   0x732F62 (flag: field14 & 0x80100 == 0x100). The original returns the address 0x732C98 in eax (0x40DE68, mov eax, 0x732c98,
+   after the event; the last write to eax before the ret), so the rebuild returns it too: a caller may use the result. */
+void *CDecoObject::Tick()
 {
     uint8_t *timeObject = GAME_VAR(uint8_t *, 0x00A32A04);
     uint32_t now = *(uint32_t *)(timeObject + 0x20);
@@ -145,6 +146,7 @@ void CDecoObject::Tick()
     GAME_VAR(uint8_t, 0x00732F60) = (word0C == 0x7B) ? 0x10 : (uint8_t)kind;
     GAME_VAR(uint8_t, 0x00732CAE) = 0;
     GAME_VAR(uint8_t, 0x00732F62) = ((field14 & 0x80100) == 0x100) ? 1 : 0;
+    return (void *)(uintptr_t)0x00732C98;   /* 0x40DE68: mov eax, 0x732c98 (the result of the tick) */
 }
 
 /* 0x40DA30 (thiscall, six arguments; ret 0x18): the deco object's constructor (the vtable 0x5C25A4). The base constructor
@@ -298,4 +300,4 @@ game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(game::CDecoObj
 void CC_THISCALL S4R_CDecoObject_Load(game::CDecoObject *self, void *stream) { self->Load(stream); }
 game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceLoad(game::CDecoObject *self, void *stream) { return self->InterfaceLoad(stream); }
 int CC_THISCALL S4R_CDecoObject_LookupWord0C(game::CDecoObject *self, int first) { return self->LookupWord0C((uint8_t)first != 0); }
-void CC_THISCALL S4R_CDecoObject_Tick(game::CDecoObject *self) { self->Tick(); }
+void *CC_THISCALL S4R_CDecoObject_Tick(game::CDecoObject *self) { return self->Tick(); }
