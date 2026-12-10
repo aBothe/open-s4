@@ -2,8 +2,8 @@
  * CAIMain.cpp - CAIMain (CAIMain.hpp), the AI manager at 0x7D8FE0. Rebuilt: the constructor (0x50AE30), the
  * destructor body (0x50ADE0), Start (slot 3, 0x50AED0), Stop (slot 5, 0x50AF40), IsActive (slot 4, 0x50AF30), the
  * tick (slot 6, 0x50AFC0), the player slots 7 to 10 (0x50B020, 0x50B050, 0x50B0A0, 0x50B0C0) and the player creator
- * (0x50AF80), the event (slot 11, 0x50B0F0). Still original: the save and load (slots 0 and 1), the scheduler
- * (CAIScheduler) and the player objects' slots.
+ * (0x50AF80), the event (slot 11, 0x50B0F0). The save and load (slots 0 and 1) are in CAIMain_Save.cpp. Still original:
+ * the scheduler (CAIScheduler) and the player objects' slots.
  */
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"

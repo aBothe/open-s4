@@ -67,5 +67,7 @@ void CC_THISCALL S4R_CAIMain_RemoveAllPlayers(game::ai::CAIMain *self);       /*
 bool CC_THISCALL S4R_CAIMain_HasPlayer(game::ai::CAIMain *self, int player);  /* 0x50B0C0 (slot 10) */
 void CC_THISCALL S4R_CAIMain_CreatePlayer(game::ai::CAIMain *self, int player, void *arg); /* 0x50AF80 */
 void CC_THISCALL S4R_CAIMain_Event(game::ai::CAIMain *self, int type, int a, int b, int c); /* 0x50B0F0 (slot 11) */
+void CC_STDCALL S4R_CAIMain_Load(game::ai::CAIMain *self, void *stream);                  /* 0x50B240 (slot 0, ret 8; CAIMain_Save.cpp) */
+void CC_STDCALL S4R_CAIMain_Save(game::ai::CAIMain *self, void *stream);                  /* 0x50B320 (slot 1, ret 8; CAIMain_Save.cpp) */
 
 #endif
