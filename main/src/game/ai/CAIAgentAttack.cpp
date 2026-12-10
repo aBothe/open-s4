@@ -182,7 +182,7 @@ uint32_t CC_THISCALL S4R_CAIAgentAttack_Tick(CAIAgentAttack *self, uint32_t now,
             uint32_t threshold = (rec[AI_PLAYER_REC_CHANCE] << 16) / 100u;
             uint32_t kind = ((gen[0] >> 16) < threshold) ? 1u : 2u;
             if ((kind == 1 || count > 1) && S4R_CAIAgentAttack_FindTarget(self, 0, kind) &&
-                S4R_CAIAgentAttack_AssignAttackers(self, kind == 1)) {
+                FUN_00503B00_AssignAttackers(self, kind == 1)) {
                 self->state = 1;
                 return 0;
             }

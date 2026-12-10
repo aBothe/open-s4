@@ -1,20 +1,14 @@
 /*
- * CAIAgentAttack_Nodes.cpp - the node list helpers of CAIAgentAttack (CAIAgentAttack.hpp): AssignAttackers (0x503B00),
- * CountMode3Nodes (0x503CF0), RemoveNodesOfMode (0x503D50), NotifyMode3Nodes (0x503DB0), FindNodeNear (0x503E60,
- * stdcall) and ProcessNodes (0x503EE0).
+ * CAIAgentAttack_Nodes.cpp - the node list helpers of CAIAgentAttack (CAIAgentAttack.hpp): CountMode3Nodes (0x503CF0),
+ * RemoveNodesOfMode (0x503D50), NotifyMode3Nodes (0x503DB0), FindNodeNear (0x503E60, stdcall) and ProcessNodes (0x503EE0).
+ * AssignAttackers (0x503B00) is not rebuilt: its unbounded heap insert in a fixed frame cannot be reproduced safely
+ * (BUGS.md 111); the callers use the original through FUN_00503B00_AssignAttackers (AIConstants.hpp).
  *
  * The owner's lists: the owner (agent+0x24) has its node lists at owner+0x5C (the base of the iterators: bucket 2, the
  * list head at owner+0xCC, chained by +0x24; SAIOwnerIterator.hpp). The nodes are SAIOwnerNode (SAIOwnerNode.hpp).
  * The original functions that stay original: 0x514FC0 and 0x514FE0 (the iterator, in SAIOwnerIterator.hpp), 0x513E90
- * (remove a node from the owner's list: the owner is this, the node the argument), 0x514760 (set the node's kind, with
- * the owner's counts), 0x514A30 (the packed position of a node by its id word), 0x51DA40 (the search of objects near a
- * position with a mask).
- *
- * Frame of 0x503B00 (AssignAttackers, a 0x1A8-byte frame; the layout the rebuild keeps as local arrays): the limit (+0),
- * the popped count (+4), the count of the agent (+8: countHi * 0x10000 + countLo), the heap size (+0xC), the heap slots
- * from +0x10 (8 bytes each: the node, then its key; slot 0 is a sentinel with the key 0x7FFFFFFF), the argument (+0x1AC).
- * The heap is a max heap by the key (slot 4 of the node, called with 2); the processing takes the top, then the last
- * slot replaces the top and sifts down. The original has no bound on the inserts (see BUGS.md).
+ * (remove a node from the owner's list: the owner is this, the node the argument), 0x514A30 (the packed position of a
+ * node by its id word), 0x51DA40 (the search of objects near a position with a mask).
  */
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
@@ -28,12 +22,10 @@ using game::ai::SAIOwnerNode;
 
 /* the original's functions called here (see the header comment) */
 #define FUN_00513E90_RemoveNode  ((void (CC_THISCALL *)(void *owner, void *node))0x00513E90)
-#define FUN_00514760_SetKind     ((void (CC_THISCALL *)(void *node, uint32_t kind))0x00514760)
 #define FUN_00514A30_Position    ((uint8_t (CC_THISCALL *)(void *node, int32_t *x, int32_t *y))0x00514A30)
 #define FUN_0051DA40_Search      ((uint8_t (CC_CDECL *)(int32_t *out, int32_t x, int32_t y, int32_t range, uint32_t mask))0x0051DA40)
 
 /* the node kinds and flags of the lists (the original's values) */
-#define AI_NODE_TYPE_CANDIDATE   5        /* +0x08 of the candidates of AssignAttackers */
 #define AI_NODE_MODE_MASK        0xFF0    /* the mode bits of the flags (the mode is the value >> 4) */
 #define AI_NODE_MODE_MODE3       0x30     /* the mode 3 nodes */
 #define AI_NODE_MODE_MODE4       0x40     /* the mode 4 nodes (the processed ones) */
@@ -42,11 +34,8 @@ using game::ai::SAIOwnerNode;
 #define AI_NODE_DRAW_BASE        0xB9     /* the draw's base (plus the random value below 0x80 and the last time) */
 #define AI_NODE_KIND_DRAWN       2        /* +0x37: the nodes that are drawn against the time */
 #define AI_NODE_ORDER_NOTIFY     4        /* the mode of the notify order (slot 8) */
-#define AI_NODE_ORDER_ASSIGN     3        /* the mode of the assign order (slot 8) */
-#define AI_NODE_KIND_SET         6        /* the kind set on each assigned node (0x514760) */
 #define AI_NODE_KEY_ARG          2        /* the argument of the key (slot 4) */
 #define AI_FIND_RANGE            0x20     /* the search range of FindNodeNear */
-#define AI_HEAP_TOP_KEY          0x7FFFFFFF /* the sentinel key of heap slot 0 */
 
 /* a field of an object at a byte offset (the owner is not a rebuilt type) */
 template <typename T>
@@ -65,93 +54,6 @@ static void BeginOwnerList(SAIOwnerIterator *it, void *owner)
 static void RemoveOwnerNode(void *owner, SAIOwnerNode *node)
 {
     FUN_00513E90_RemoveNode(owner, node);
-}
-
-/* 0x503B00 (ret 4, thiscall, one argument: arg): AssignAttackers. The count of the agent (countHi * 0x10000 + countLo, the
-   target position) must be above 0. The limit is the owner's base (+0xA0) minus its fifth, minus 1; an argument other
-   than 0 replaces it (a positive argument is the limit when smaller; a negative one is added to the base first). The
-   limit is at most 50 and must be above 0. Every node of the owner's list 2 (+0xCC) with type 5 and a key (slot 4 with 2)
-   that is not 0 goes into a max heap by the key. Then the top is processed while the popped count is below the limit:
-   FUN_00514760(node, 6) sets its kind and the order (slot 8, 3, count, 0) is given. The result is 1 when a node was
-   processed. */
-uint8_t CC_THISCALL S4R_CAIAgentAttack_AssignAttackers(CAIAgentAttack *self, uint32_t arg)
-{
-    int32_t total = static_cast<int32_t>(self->countHi) * 0x10000 + static_cast<int32_t>(self->countLo);
-    if (total < 1)
-        return 0;
-
-    uint8_t *owner = static_cast<uint8_t *>(self->owner);
-    int32_t base = NodesField<int32_t>(owner, AI_OWNER_LIMIT_BASE);
-    int32_t limit = (base - base / 5) - 1;
-    int32_t p = static_cast<int32_t>(arg);
-    if (p != 0) {
-        if (p < 0)
-            p += base;
-        if (p < limit)
-            limit = p;
-    }
-    if (limit <= 0)
-        return 0;
-    if (limit > AI_ASSIGN_MAX)
-        limit = AI_ASSIGN_MAX;
-
-    /* the heap: slot 0 is the sentinel; the slots 1 to 50 are the nodes (the frame of the original holds 50) */
-    SAIOwnerNode *heapNode[AI_ASSIGN_HEAP_SLOTS];
-    uint32_t heapKey[AI_ASSIGN_HEAP_SLOTS];
-    heapNode[0] = nullptr;
-    heapKey[0] = AI_HEAP_TOP_KEY;
-    int32_t size = 0;
-
-    for (SAIOwnerNode *node = NodesField<SAIOwnerNode *>(owner, AI_OWNER_LIST_BASE + 0x68 + AI_OWNER_LIST_INDEX * 4);
-         node != nullptr;) {
-        SAIOwnerNode *following = node->next;
-        if (node->type == AI_NODE_TYPE_CANDIDATE) {
-            uint32_t key = AI_NODE_KEY(node, AI_NODE_KEY_ARG);
-            if (key != 0 && size + 1 < AI_ASSIGN_HEAP_SLOTS) {
-                /* sift up: the parents with a smaller key move down */
-                ++size;
-                int32_t i = size;
-                while (i > 1 && heapKey[i >> 1] < key) {
-                    heapNode[i] = heapNode[i >> 1];
-                    heapKey[i] = heapKey[i >> 1];
-                    i >>= 1;
-                }
-                heapNode[i] = node;
-                heapKey[i] = key;
-            }
-        }
-        node = following;
-    }
-
-    int32_t popped = 0;
-    while (size > 0) {
-        if (popped >= limit)
-            break;
-        SAIOwnerNode *top = heapNode[1];
-        if (top != nullptr) {
-            FUN_00514760_SetKind(top, AI_NODE_KIND_SET);
-            AI_NODE_ORDER(top, AI_NODE_ORDER_ASSIGN, static_cast<uint32_t>(total), 0);
-            ++popped;
-        }
-        /* pop: the last slot replaces the top and sifts down from slot 1 */
-        SAIOwnerNode *last = heapNode[size];
-        uint32_t lastKey = heapKey[size];
-        --size;
-        int32_t hole = 1;
-        while (hole <= (size >> 1)) {
-            int32_t child = hole * 2;
-            if (child < size && heapKey[child] < heapKey[child + 1])
-                child++;
-            if (lastKey >= heapKey[child])
-                break;
-            heapNode[hole] = heapNode[child];
-            heapKey[hole] = heapKey[child];
-            hole = child;
-        }
-        heapNode[hole] = last;
-        heapKey[hole] = lastKey;
-    }
-    return popped > 0 ? 1 : 0;
 }
 
 /* 0x503CF0 (ret 0, thiscall): CountMode3Nodes. Counts the nodes of the owner's list with the mode 3 (flags & 0xFF0 == 0x30).

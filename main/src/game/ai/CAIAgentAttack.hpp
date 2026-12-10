@@ -63,7 +63,6 @@ uint8_t CC_THISCALL S4R_CAIAgentAttack_FindTarget(game::ai::CAIAgentAttack *self
 uint8_t CC_THISCALL S4R_CAIAgentAttack_CheckTarget(game::ai::CAIAgentAttack *self, uint8_t flag);                 /* 0x503A90 (ret 4) */
 
 /* CAIAgentAttack_Nodes.cpp */
-uint8_t CC_THISCALL S4R_CAIAgentAttack_AssignAttackers(game::ai::CAIAgentAttack *self, uint32_t arg);             /* 0x503B00 (ret 4) */
 int32_t CC_THISCALL S4R_CAIAgentAttack_CountMode3Nodes(game::ai::CAIAgentAttack *self);                           /* 0x503CF0 (ret 0) */
 void CC_THISCALL S4R_CAIAgentAttack_RemoveNodesOfMode(game::ai::CAIAgentAttack *self, uint32_t mode);             /* 0x503D50 (ret 4) */
 int32_t CC_THISCALL S4R_CAIAgentAttack_NotifyMode3Nodes(game::ai::CAIAgentAttack *self);                          /* 0x503DB0 (ret 0) */

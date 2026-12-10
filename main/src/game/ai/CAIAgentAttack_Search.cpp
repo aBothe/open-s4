@@ -7,7 +7,8 @@
  * that are not rebuilt here (the boundary of the target lookups): 0x508230 (the value of an id, 0 when none), 0x508AB0
  * (the packed position of an id: x in the low word, y in the high, -1 when none), 0x5083A0 (the nibble of the id's kind),
  * 0x508330 (the id's flag check), 0x51DA40 (the search for objects near a position, see AIAgentGlobalSuicideMission),
- * the trace ring's next entry (0x41EDD0) and the scheduler's SetKey (0x503370, rebuilt in CAIScheduler.cpp).
+ * the trace ring's next entry (0x41EDD0), AssignAttackers (0x503B00, kept original: BUGS.md 111, called through
+ * FUN_00503B00_AssignAttackers in AIConstants.hpp) and the scheduler's SetKey (0x503370, rebuilt in CAIScheduler.cpp).
  *
  * The trace lines are written into the sync ring at 0x65D588 (CTraceRing). They are the original's texts.
  */
@@ -92,7 +93,7 @@ uint8_t CC_THISCALL S4R_CAIAgentAttack_StartAttack(CAIAgentAttack *self, uint32_
             gate = true;
     }
     if (gate && self->state == 0) {
-        if (S4R_CAIAgentAttack_FindTarget(self, kind, 0) && S4R_CAIAgentAttack_AssignAttackers(self, arg)) {
+        if (S4R_CAIAgentAttack_FindTarget(self, kind, 0) && FUN_00503B00_AssignAttackers(self, arg)) {
             self->state = 1;
             if (self->parent != nullptr)
                 S4R_CAIScheduler_SetKey(self->parent, self, 0);

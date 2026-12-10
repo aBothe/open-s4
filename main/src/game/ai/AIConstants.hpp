@@ -59,9 +59,8 @@
 #define AI_OWNER_ENTRY_SIZE      12
 #define AI_OWNER_PLAYER_INDEX    0x0C     /* the index in the player object */
 
-/* the limits of the candidate list of 0x503B00: at most 50 candidates are processed (0x32), and the heap holds 50 nodes
-   in the original's frame (the 51st insert is not stored by the rebuild, see BUGS.md) */
-#define AI_ASSIGN_MAX            0x32
-#define AI_ASSIGN_HEAP_SLOTS     51
+/* AssignAttackers (0x503B00) stays original (BUGS.md 111: its heap insert has no bound in the original's 0x1A8-byte frame).
+   The rebuilt callers call it through this address; thiscall, one stack argument (ret 4), returns 1 when a node was assigned. */
+#define FUN_00503B00_AssignAttackers ((uint8_t (CC_THISCALL *)(void *self, uint32_t arg))0x00503B00)
 
 #endif

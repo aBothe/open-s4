@@ -1200,7 +1200,6 @@ static const hooks::Hook kHooks[] = {
     {0x00503840, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CAIAgentAttack_SetTarget, "CAIAgentAttack::SetTarget"},
     {0x005038E0, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_CAIAgentAttack_FindTarget, "CAIAgentAttack::FindTarget"},
     {0x00503A90, {0x53, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_CAIAgentAttack_CheckTarget, "CAIAgentAttack::CheckTarget"},
-    {0x00503B00, {0x81, 0xEC, 0xA8, 0x01, 0x00}, (void *)S4R_CAIAgentAttack_AssignAttackers, "CAIAgentAttack::AssignAttackers"},
     {0x00503CF0, {0x8B, 0x41, 0x24, 0x83, 0xEC}, (void *)S4R_CAIAgentAttack_CountMode3Nodes, "CAIAgentAttack::CountMode3Nodes"},
     {0x00503D50, {0x83, 0xEC, 0x08, 0x56, 0x57}, (void *)S4R_CAIAgentAttack_RemoveNodesOfMode, "CAIAgentAttack::RemoveNodesOfMode"},
     {0x00503DB0, {0x83, 0xEC, 0x08, 0x56, 0x8B}, (void *)S4R_CAIAgentAttack_NotifyMode3Nodes, "CAIAgentAttack::NotifyMode3Nodes"},
