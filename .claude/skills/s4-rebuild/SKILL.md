@@ -33,7 +33,8 @@ Read `README.md` first: layout and use. The bugs found so far are in `BUGS.md`.
 Always assign a namespace to every class and struct you add or touch in `src`. No exceptions, including small
 helper structs in a `.cpp` file.
 - Use the namespace of the folder the class lives in: `engine/` -> `engine`, `io/` -> `io`, `config/` -> `config`,
-  `addons/` -> `addons`, `util/` -> `util`, `resources/` -> `resources`, `game/` -> `game`, `game/net/` -> `game::net`,
+  `addons/` -> `addons`, `util/` -> `util`, `resources/` -> `resources`, `game/` -> `game`, `game/ecosector/` -> `game` (the eco-sector classes keep the
+  `game` namespace the rest of the code uses), `game/net/` -> `game::net`,
   `game/states/` -> `game::states`.
 - MSVC runtime and ABI mirrors (MSVCRT and MSVCP60 layouts, EH records) go in `msvc6`.
 - Anything else gets a namespace that names its purpose (e.g. `hooks` for the DLL's hook table). Ask before
