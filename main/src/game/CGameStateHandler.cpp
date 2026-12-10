@@ -18,6 +18,9 @@
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
 #include "util/StaticRegistry.hpp"
+#include "game/CSystemEventHandler.hpp"
+#include "game/StateList.hpp"
+#include "game/net/CNetGame.hpp"
 using game::states::CGameState;
 using game::savegame::SaveEntry;
 using engine::IGuiEngine;

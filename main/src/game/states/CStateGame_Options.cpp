@@ -12,6 +12,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/CGameType.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/CEndStatistic.hpp"
 
 using engine::CEvn_Event;
 using game::CGameType;

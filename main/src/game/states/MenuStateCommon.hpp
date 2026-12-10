@@ -7,6 +7,8 @@
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/CGameSettings.hpp"
+#include "game/net/CNetGame.hpp"
 
 #define DLG_LOCAL_TYPE    7
 #define DLG_CAMPAIGN_3X3  8

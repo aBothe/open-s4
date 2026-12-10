@@ -6,6 +6,7 @@
 #include "game/script/ScriptFileChecks.hpp"
 #include "game/script/ScriptLoader.hpp"
 #include "game/script/CGameScriptManager.hpp"
+#include "game/script/ScriptHelpers.hpp"
 
 #define g_fileCheckResult   GAME_VAR(uint8_t, 0x007B89E6)  /* AND of all file checks (see ScriptFileChecks.cpp) */
 #define g_fileCheckMask     GAME_VAR(int, 0x007B89E8)      /* flags every check starts with */

@@ -20,6 +20,7 @@
 #include "io/PackedEncoder.hpp"
 #include "io/PackedDecoder.hpp"
 #include "game/CGameStateHandler.hpp"
+#include "io/CFileSystem.hpp"
 
 enum CatchClause {
     CATCH_BAD_ALLOC,

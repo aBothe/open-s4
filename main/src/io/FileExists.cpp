@@ -4,6 +4,8 @@
  */
 #include "s4.h"
 #include "io/FileLookup.hpp"
+#include "io/CFile.hpp"
+#include "io/CFileEx.hpp"
 
 using io::CFileEx;
 using msvc6::CatchTypeFrame;

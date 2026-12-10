@@ -10,6 +10,8 @@
  * self-test of a file (0x406DE0) and the chunk reader / writer of the save file are still original.
  */
 #include "s4.h"
+#include "io/CFile.hpp"
+#include "io/CMapFile.hpp"
 
 using io::CFile;
 using io::MapNode;

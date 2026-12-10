@@ -9,6 +9,8 @@
 
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/savegame/CStateLoadType.hpp"
+#include "game/savegame/CStateLoadGame.hpp"
 
 using engine::CEvn_Event;
 using game::CGameStateHandler;

@@ -4,6 +4,7 @@
 #define S4R_FILECOMMON_HPP
 
 #include "s4.h"
+#include "io/CFile.hpp"
 
 
 /* the MSVCRT FILE (its _flag at +0x0C) */

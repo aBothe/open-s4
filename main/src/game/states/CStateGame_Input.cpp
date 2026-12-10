@@ -21,6 +21,8 @@
 #include "util/CTraceRing.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/CEndStatistic.hpp"
+#include "game/savegame/CStateLoadGame.hpp"
 
 using game::Building;
 using engine::CEvn_Event;

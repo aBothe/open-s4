@@ -32,6 +32,9 @@
 #include "engine/ISoundEngine.hpp"
 
 #include "io/CFileEx.hpp"
+#include "config/CConfigManager.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "engine/IGuiEngine.hpp"
 
 using io::CFileEx;
 

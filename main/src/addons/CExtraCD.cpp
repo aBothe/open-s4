@@ -29,6 +29,7 @@
 #include "game/CScreenManager.hpp"
 #include "io/CFileEx.hpp"
 #include "io/FileLookup.hpp"
+#include "addons/CExtraCD.hpp"
 
 using game::CScreenManager;
 using io::CFileEx;

@@ -37,6 +37,9 @@
 #include "game/states/CStateMainMenu.hpp"
 #include "addons/IExtraCD.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "game/StateList.hpp"
+#include "game/net/CNetGame.hpp"
+#include "io/CFileSystem.hpp"
 
 using engine::CEvn_Event;
 using io::CFile;

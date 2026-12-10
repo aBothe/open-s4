@@ -12,6 +12,7 @@
 #include "game/states/CGameState.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/states/CStateTutorial.hpp"
+#include "game/net/CNetGame.hpp"
 
 using engine::CEvn_Event;
 using game::CGameSettings;

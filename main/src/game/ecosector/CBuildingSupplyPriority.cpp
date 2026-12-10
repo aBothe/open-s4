@@ -6,6 +6,7 @@
  */
 #include "s4.h"
 #include "game/ecosector/CBuildingSupplyPriority.hpp"
+#include "game/ecosector/CSupplyKindMap.hpp"
 
 namespace game {
 

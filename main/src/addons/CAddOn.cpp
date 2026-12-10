@@ -1,5 +1,7 @@
 /* CAddOn.cpp - CAddOn (CAddOn.hpp): Add-On (Trojans), detected by the files FILES_ADDON and the registry key Extra2 */
 #include "s4.h"
+#include "addons/CAddOn.hpp"
+#include "addons/IExtraCD.hpp"
 
 using addons::CAddOn;
 using addons::IExtraCD;

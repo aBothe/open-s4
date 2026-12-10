@@ -3,6 +3,8 @@
  * configvars.inc): construction, destruction and the static initializers that register them
  */
 #include "s4.h"
+#include "config/CConfigVar.hpp"
+#include "config/CConfigManager.hpp"
 
 using config::CConfigVar;
 using config::CStaticConfigVarInt;
@@ -107,6 +109,5 @@ static void ConfigVarInit(const ConfigVarDef *d, void (CC_CDECL *destroy)())
     void CC_CDECL S4R_ConfigVarInit_##n() { ConfigVarInit(&kConfigVars[n], ConfigVarDestroy_##n); }
 #include "config/configvars.inc"
 
-#include "config/CConfigVar.hpp"
 
 #undef CONFIG_VAR

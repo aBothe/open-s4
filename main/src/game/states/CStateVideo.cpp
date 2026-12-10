@@ -13,6 +13,7 @@
 #include "game/states/CStateVideo.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IVideoEngine.hpp"
+#include "io/CFileSystem.hpp"
 
 using engine::CEvn_Event;
 using game::states::CGameState;

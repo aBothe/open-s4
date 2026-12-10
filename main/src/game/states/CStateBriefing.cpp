@@ -14,6 +14,8 @@
 #include "game/states/CGameState.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/states/CStateBriefing.hpp"
+#include "game/net/CNetGame.hpp"
+#include "io/CFileSystem.hpp"
 
 using engine::CEvn_Event;
 using game::CGameSettings;

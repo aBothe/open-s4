@@ -5,6 +5,7 @@
  * original does it inline; the steps are the same and in the same order as the original's instructions.
  */
 #include "s4.h"
+#include "game/CPersistence.hpp"
 
 namespace game {
 

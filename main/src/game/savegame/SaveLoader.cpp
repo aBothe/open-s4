@@ -8,6 +8,7 @@
 #include "game/net/CNetGame.hpp"
 #include "io/CMapFile.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/CMapHeader.hpp"
 
 using game::CGameSettings;
 using game::CGameStateHandler;

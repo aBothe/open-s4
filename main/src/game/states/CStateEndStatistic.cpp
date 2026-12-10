@@ -9,6 +9,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/states/CStateEndStatistic.hpp"
+#include "io/CFileSystem.hpp"
 
 using engine::CEvn_Event;
 using game::states::CGameState;

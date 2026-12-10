@@ -6,6 +6,7 @@
 #include "addons/CMissionCD3.hpp"
 #include "addons/IExtraCD.hpp"
 #include "game/CMapHeader.hpp"
+#include "io/CMapFile.hpp"
 using addons::IExtraCD;
 using game::CMapHeader;
 

@@ -17,6 +17,8 @@
  */
 #include "s4.h"
 #include "io/FileCommon.hpp"
+#include "io/CFile.hpp"
+#include "io/CFileEx.hpp"
 
 using io::CFile;
 using io::CFileEx;

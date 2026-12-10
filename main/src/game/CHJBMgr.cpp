@@ -4,6 +4,7 @@
 #include "s4.h"
 #include "resources/CGfxManager.hpp"
 #include "io/CFile.hpp"
+#include "game/CTextMsgHandler.hpp"
 using io::CFile;
 using msvc6::CatchAllFrame;
 #include "game/CHJBMgr.hpp"

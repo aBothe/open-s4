@@ -6,8 +6,9 @@
  * their Ghidra-style names, FUN_xxxxxxxx, where their purpose is unknown).
  * The rebuilt free functions are declared at the bottom.
  *
- * Every class has its own header, <folder>/<ClassName>.hpp, included below: interfaces
- * of the engine DLLs and of original classes, whose inline members call the original
+ * Every class has its own header, <folder>/<ClassName>.hpp. s4.h does not include the class
+ * headers: each .cpp (and header) includes the ones it uses, by path. The headers hold the
+ * interfaces of the engine DLLs and of original classes, whose inline members call the original
  * code, and the rebuilt classes with the hook entry points of their members.
  *   engine/       interfaces of the engine DLLs (EventEngine, GfxEngine, GuiEngine2, SoundEngine)
  *   io/           BaseLib files and the game's file system
@@ -48,6 +49,14 @@ namespace engine { void S4R_GfxInstallSurfacePatch(); }
 
 #include "msvc6.h"
 
+/* Forward declarations of the types the declarations below use by pointer or reference (their headers are
+ * included by the .cpp files that use them). GuiDialogProc is the typedef of engine/IGuiEngine.hpp. */
+namespace io { class CMapFile; }
+namespace resources { class CTextManager; }
+namespace config { class CConfigManager; }
+struct SGfxColor;
+struct SGfxObjectInfo;
+typedef bool(CC_CDECL *GuiDialogProc)(int event, int ctrl, int param);
 
 #define S4_MAIN_TIMESTAMP 0x3F8BE5BBu
 
@@ -104,118 +113,18 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 /* ===================================================================== */
 /* Classes                                                                */
 /* ===================================================================== */
-#include "engine/IEventEngine.hpp"
-#include "engine/IGfxEngine.hpp"
-#include "engine/IVideoEngine.hpp"
-#include "engine/IGuiEngine.hpp"
-#include "engine/ISoundEngine.hpp"
 
-#include "io/CFile.hpp"
-#include "io/CFileEx.hpp"
-#include "io/CFileSystem.hpp"
-#include "io/CMapFile.hpp"
 
-#include "config/CConfigManager.hpp"
-#include "config/CConfigVar.hpp"
 
-#include "resources/CTextManager.hpp"
-#include "resources/CGfxManager.hpp"
-#include "resources/CSoundManager.hpp"
 
-#include "addons/IExtraCD.hpp"
-#include "addons/CExtraCD.hpp"
-#include "addons/CMissionCD.hpp"
-#include "addons/CAddOn.hpp"
-#include "addons/CMissionCD2.hpp"
-#include "addons/CMissionCD3.hpp"
-#include "addons/CRegistry.hpp"
-#include "game/CMapHeader.hpp"
 
-#include "game/CLogic.hpp"
-#include "game/CMapObject.hpp"
-#include "game/script/CGameScriptManager.hpp"
-#include "game/script/IScriptFile.hpp"
-#include "game/script/CStdScriptFile.hpp"
-#include "game/script/CScriptManager.hpp"
-#include "game/script/ScriptHelpers.hpp"
 #include "game/script/ScriptFileChecks.hpp"
-#include "io/FileLookup.hpp"
-#include "game/InstallationCheck.hpp"
 #include "game/MapCells.hpp"
 #include "game/ecosector/SectorTables.hpp"
 #include "game/script/ScriptLoader.hpp"
-#include "io/Cipher.hpp"
-#include "io/archive/CLibraryArchive.hpp"
-#include "io/stream/CMemStream.hpp"
-#include "game/ecosector/CEcoSector.hpp"
-#include "game/ecosector/CSupplyKindMap.hpp"
-#include "game/ecosector/CEcoSectorIterator.hpp"
-#include "game/ecosector/CEcoSectorManager.hpp"
-#include "game/CHJBMgr.hpp"
-#include "game/net/CGameHost.hpp"
-#include "game/net/CNetGame.hpp"
-#include "util/CTraceRing.hpp"
-#include "game/CObjectLists.hpp"
-#include "game/CObjectView.hpp"
-#include "game/movement/CWalking.hpp"
-#include "game/movement/CWalkingCells.hpp"
-#include "game/movement/CWalkingNormal.hpp"
-#include "game/movement/CWalkingWorker.hpp"
-#include "game/movement/CWalkingCatapult.hpp"
-#include "game/movement/CWalkingShip.hpp"
-#include "game/roles/GoalTable.hpp"
-#include "game/roles/ISettlerRole.hpp"
-#include "game/roles/CHunterRole.hpp"
-#include "game/roles/CPioneerRole.hpp"
-#include "game/roles/CHouseWorkerRole.hpp"
-#include "game/roles/CCarrierRole.hpp"
-#include "game/animals/CAnimalQuotas.hpp"
-#include "game/animals/AnimalPool.hpp"
-#include "game/animals/CAnimalManager.hpp"
-#include "game/animals/CAnimalKind.hpp"
 #include "game/animals/AnimalSpots.hpp"
-#include "util/DwordVector.hpp"
-#include "util/StaticRegistry.hpp"
 #include "game/ObjectIds.hpp"
-#include "game/ObjectBase.hpp"
-#include "game/CPersistence.hpp"
-#include "game/ecosector/CBuildingSupplyPriority.hpp"
-#include "game/Building.hpp"
-#include "game/CDecoObject.hpp"
-#include "game/MovingEntity.hpp"
-#include "game/animals/CAnimal.hpp"
-#include "game/animals/CLandAnimal.hpp"
 #include "game/animals/AnimalCreate.hpp"
-#include "game/CGameType.hpp"
-#include "game/CScreenManager.hpp"
-#include "game/CTextScroller.hpp"
-#include "game/CStatistic.hpp"
-#include "game/CEndStatistic.hpp"
-#include "game/CTextMsgHandler.hpp"
-#include "game/CSystemEventHandler.hpp"
-#include "game/CGameSettings.hpp"
-#include "game/savegame/CGameChunkGeneral.hpp"
-#include "game/CGameStateHandler.hpp"
-#include "game/StateList.hpp"
-#include "game/states/CGameState.hpp"
-#include "game/states/CStateGame.hpp"
-#include "game/states/CStateMainMenu.hpp"
-#include "game/states/CStateLocalType.hpp"
-#include "game/states/CStateCredits.hpp"
-#include "game/states/CStateVictoryScreen.hpp"
-#include "game/states/CStateMessageBox.hpp"
-#include "game/states/CStateTutorial.hpp"
-#include "game/states/campaigns/CStateCampaign3X3.hpp"
-#include "game/states/CStateBriefing.hpp"
-#include "game/states/CStateEndStatistic.hpp"
-#include "game/states/CStateEcoStatistic.hpp"
-#include "game/states/CStateVideo.hpp"
-#include "game/states/CStateSlideshow.hpp"
-#include "game/states/CStateAOSplash.hpp"
-#include "game/states/campaigns/CStateAOCampaigns.hpp"
-#include "game/states/campaigns/CStateCampaignDark.hpp"
-#include "game/savegame/CStateLoadType.hpp"
-#include "game/savegame/CStateLoadGame.hpp"
 
 /* "scalar deleting destructor" virtual call of an object of the original code: obj->~T(); operator delete(obj) */
 #define CppDeleteObject(obj, slot) ((void (CC_THISCALL *)(void *, int))VFUNC(obj, slot))(obj, 1)

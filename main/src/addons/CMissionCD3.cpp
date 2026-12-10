@@ -1,5 +1,7 @@
 /* CMissionCD3.cpp - CMissionCD3 (CMissionCD3.hpp): Mission CD 3, detected by the files FILES_MISSIONCD3 and the registry key Extra4 */
 #include "s4.h"
+#include "addons/CMissionCD3.hpp"
+#include "addons/IExtraCD.hpp"
 
 using addons::CMissionCD3;
 using addons::IExtraCD;

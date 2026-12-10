@@ -5,6 +5,8 @@
  * allocated node) are kept.
  */
 #include "s4.h"
+#include "game/CGameStateHandler.hpp"
+#include "game/StateList.hpp"
 
 namespace game {
 

@@ -6,6 +6,7 @@
 #include "config/CConfigManager.hpp"
 #include "engine/IEventEngine.hpp"
 #include "resources/CTextManager.hpp"
+#include "engine/IGuiEngine.hpp"
 
 using engine::IEventEngine;
 using msvc6::MsvcTm;

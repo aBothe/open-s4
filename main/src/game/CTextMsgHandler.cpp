@@ -9,11 +9,11 @@
 #include "resources/CTextManager.hpp"
 #include "config/CConfigManager.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/CTextMsgHandler.hpp"
 using config::CConfigManager;
 using engine::CEvn_Event;
 using engine::IEventEngine;
 using game::SMessageVector;
-#include "game/CTextMsgHandler.hpp"
 using game::CTextMsgHandler;
 using game::SGameMessage;
 

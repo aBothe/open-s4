@@ -7,6 +7,9 @@
 
 #include "addons/IExtraCD.hpp"
 #include "engine/IGuiEngine.hpp"
+#include "game/savegame/CStateLoadGame.hpp"
+#include "io/CMapFile.hpp"
+#include "game/CMapHeader.hpp"
 
 using addons::IExtraCD;
 using engine::IGuiEngine;

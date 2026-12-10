@@ -5,6 +5,7 @@
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/ecosector/CEcoSectorIterator.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/CMapObject.hpp"
 using engine::CEvn_Event;
 using game::CEcoSector;
 using game::CEcoSectorIterator;
