@@ -14,11 +14,15 @@ class CWalkingShip {
 public:
     /* 0x5253C0 (fastcall, no argument): the walker of the ship kind (RTTI CWalkingShip, vtable 0x5F94AC); kind 4, the int at +0x34 is 0x100 */
     static CWalking *Construct(CWalking *self);
+    /* 0x525410 (thiscall, one argument): the deleting destructor of CWalkingShip (vtable 0x5F94AC): the base
+       destructor, then free when bit 0 of flags is set */
+    static void *DeletingDestructor(CWalking *self, int flags);
 };
 
 }
 }
 
 CC_FASTCALL game::movement::CWalking *S4R_CWalkingShip_Construct(game::movement::CWalking *self);
+CC_THISCALL void *S4R_CWalkingShip_DeletingDestructor(game::movement::CWalking *self, int flags);
 
 #endif

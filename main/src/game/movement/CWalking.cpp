@@ -244,10 +244,19 @@ void CWalking::DestroyBase()
 }
 
 /* 0x523820 (thiscall, one argument): the deleting destructor of CWalkingBase; the subclasses' ones (0x524DD0 and
-   the others) reach the base destructor the same way */
+   the others) run the same code */
 void *CWalking::DeletingDestructor(int flags)
 {
     DestroyBase();
+    if ((flags & 1) != 0)
+        game_delete(this);
+    return this;
+}
+
+/* 0x523800 (thiscall, one argument): the abstract CWalking's deleting destructor (vtable 0x5F933C); no detach */
+void *CWalking::AbstractDeletingDestructor(int flags)
+{
+    vtbl = WALK_VTBL;
     if ((flags & 1) != 0)
         game_delete(this);
     return this;
@@ -312,6 +321,7 @@ game::movement::CWalking *CC_FASTCALL S4R_CWalkingBase_Detach(game::movement::CW
 void CC_THISCALL S4R_CWalkingBase_AttachTo(game::movement::CWalking *self, game::movement::CWalking *target) { self->AttachTo(target); }
 void CC_FASTCALL S4R_CWalkingBase_DestroyBase(game::movement::CWalking *self) { self->DestroyBase(); }
 void *CC_THISCALL S4R_CWalkingBase_DeletingDestructor(game::movement::CWalking *self, int flags) { return self->DeletingDestructor(flags); }
+void *CC_THISCALL S4R_CWalking_AbstractDeletingDestructor(game::movement::CWalking *self, int flags) { return self->AbstractDeletingDestructor(flags); }
 void CC_THISCALL S4R_CWalkingBase_SetFlagsAndAttach(game::movement::CWalking *self, game::movement::CWalking *target, int flags) { self->SetFlagsAndAttach(target, flags); }
 void CC_THISCALL S4R_CWalkingBase_SetCurrent(game::movement::CWalking *self, int pos, int flags) { self->SetCurrent(pos, flags); }
 int CC_THISCALL S4R_CWalkingBase_CellFlagClear(game::movement::CWalking *self, int cell) { return self->CellFlagClear(cell); }

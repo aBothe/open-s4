@@ -62,6 +62,9 @@ public:
     void DestroyBase();
     /* 0x523820 (thiscall, one argument): the deleting destructor; frees the object when bit 0 of flags is set */
     void *DeletingDestructor(int flags);
+    /* 0x523800 (thiscall, one argument): the deleting destructor of the abstract CWalking (vtable 0x5F933C): sets
+       that vtable and frees when bit 0 of flags is set; it does not detach (no walker of this type exists) */
+    void *AbstractDeletingDestructor(int flags);
 
     void     *vtbl;          /* +0x00 */
     int       kind;          /* +0x04 */
@@ -114,6 +117,7 @@ game::movement::CWalking *CC_FASTCALL S4R_CWalkingBase_Detach(game::movement::CW
 void CC_THISCALL S4R_CWalkingBase_AttachTo(game::movement::CWalking *self, game::movement::CWalking *target);
 void CC_FASTCALL S4R_CWalkingBase_DestroyBase(game::movement::CWalking *self);
 void *CC_THISCALL S4R_CWalkingBase_DeletingDestructor(game::movement::CWalking *self, int flags);
+void *CC_THISCALL S4R_CWalking_AbstractDeletingDestructor(game::movement::CWalking *self, int flags);
 void CC_THISCALL S4R_CWalkingBase_SetFlagsAndAttach(game::movement::CWalking *self, game::movement::CWalking *target, int flags);
 void CC_THISCALL S4R_CWalkingBase_SetCurrent(game::movement::CWalking *self, int pos, int flags);
 int CC_THISCALL S4R_CWalkingBase_CellFlagClear(game::movement::CWalking *self, int cell);

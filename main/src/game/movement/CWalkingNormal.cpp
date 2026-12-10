@@ -11,10 +11,22 @@ CWalking *CWalkingNormal::Construct(CWalking *self, int arg)
     return CWalking::Init(self, (void *)0x005F93C8, 0, arg);
 }
 
+/* 0x524DD0 (thiscall, one argument): the deleting destructor of CWalkingNormal (vtable 0x5F93C8). It runs the base
+   destructor (DestroyBase, through the thunk 0x524DF0) and frees the object when bit 0 of flags is set */
+void *CWalkingNormal::DeletingDestructor(CWalking *self, int flags)
+{
+    return self->DeletingDestructor(flags);
+}
+
 }
 }
 
 CC_THISCALL game::movement::CWalking *S4R_CWalkingNormal_Construct(game::movement::CWalking *self, int arg)
 {
     return game::movement::CWalkingNormal::Construct(self, arg);
+}
+
+CC_THISCALL void *S4R_CWalkingNormal_DeletingDestructor(game::movement::CWalking *self, int flags)
+{
+    return game::movement::CWalkingNormal::DeletingDestructor(self, flags);
 }
