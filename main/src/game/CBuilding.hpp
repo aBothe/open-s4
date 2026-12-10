@@ -1,4 +1,4 @@
-/* game/CBuilding.hpp - the building object of the shared object table (RTTI CBuilding, vtable 0x5C464C), a subtype of ObjectBase
+﻿/* game/CBuilding.hpp - the building object of the shared object table (RTTI CBuilding, vtable 0x5C464C), a subtype of ObjectBase
    with the kind ObjectKind::Building (the byte at +0x0A is 8). It replaces the older guess game::simulation::Building (Building.hpp):
    the RTTI name is CBuilding, and the size is 0x68 (the object allocator is called with 0x68 by the load caller 0x409D40).
    The base ObjectBase is constructed first (ObjectBase::Construct, rebuilt); the intermediate vtable 0x5C2530 (the interface
@@ -10,8 +10,8 @@
    4 (0x41EDB0 calls slot 0x17 with this), 6 (the constructor passes this) and 0x17. The role is owned when the byte at +0x54 is set
    (then the destructor frees it through slot 2). See BUGS.md and REWRITE.md for the open part.
 
-   The list at +0x5C is a std::list-like object (a flag byte, the head at +0x60, the size at +0x64); the vector at +0x34 holds
-   0x18-byte CEntityEvent records (vtable 0x5C2524). Both are built from the low byte of the id (see CBuilding.cpp).
+   The list at +0x5C is an MSVC6 std::list (its allocator object is the byte at +0x5C, the head node at +0x60, the size at +0x64); the vector at +0x34 is an MSVC6 std::vector (its allocator byte at +0x34) holding
+   0x18-byte CEntityEvent records (vtable 0x5C2524). The allocator bytes hold the byte the original's caller left at the id's address (the id's low byte, see CBuilding.cpp); they are not flags.
 
    Rebuilt here: the creation constructor 0x41EBB0, the load constructor 0x41EFF0, the destructor body 0x41EE60 and the scalar
    deleting destructor 0x41EDF0 (slot 2). Kept original: the save (slot 1, 0x41F160), the slots 0, 3, 4 and 5 (0x41EDA0, 0x41F270,
@@ -63,7 +63,7 @@ public:
     uint16_t nextInList;             /* +0x2A: the next object of the per player list (CStateGame_Input walks it) */
     uint32_t dword2C;                /* +0x2C: zeroed by the constructor */
     int      managerAnswer;          /* +0x30: the object manager's answer (ObjectBase::SetTaskByManager); -1 at construction */
-    uint8_t  eventsFlag;             /* +0x34: the flag byte of the event vector (the low byte of the id, see CBuilding.cpp) */
+    uint8_t  eventsAllocator;             /* +0x34: the vector's allocator object (1 byte, not read by the rebuilt code) */
     void    *eventsBegin;            /* +0x38: the CEntityEvent records (0x18 bytes each, vtable 0x5C2524) */
     void    *eventsEnd;              /* +0x3C */
     void    *eventsCap;              /* +0x40 */
@@ -75,7 +75,7 @@ public:
     int      point50;                /* +0x50 */
     uint8_t  roleOwned;              /* +0x54: nonzero when the role object belongs to the building (freed with it) */
     game::roles::IBuildingRole *role; /* +0x58: the building role object (IBuildingRole, see above) */
-    uint8_t  listFlag;               /* +0x5C: the flag byte of the list (the low byte of the id, see CBuilding.cpp) */
+    uint8_t  listAllocator;               /* +0x5C: the list's allocator object (1 byte, not read by the rebuilt code) */
     void    *listHead;               /* +0x60: the head node of the list (its next pointer is the first node) */
     uint32_t listSize;               /* +0x64: the number of nodes */
 };
@@ -83,7 +83,7 @@ public:
 static_assert(sizeof(CBuilding) == 0x68, "CBuilding size");
 static_assert(offsetof(CBuilding, nextInList) == 0x2A, "nextInList");
 static_assert(offsetof(CBuilding, managerAnswer) == 0x30, "managerAnswer");
-static_assert(offsetof(CBuilding, eventsFlag) == 0x34, "eventsFlag");
+static_assert(offsetof(CBuilding, eventsAllocator) == 0x34, "eventsAllocator");
 static_assert(offsetof(CBuilding, eventsBegin) == 0x38, "eventsBegin");
 static_assert(offsetof(CBuilding, eventsCap) == 0x40, "eventsCap");
 static_assert(offsetof(CBuilding, buildingType) == 0x44, "buildingType");
@@ -92,7 +92,7 @@ static_assert(offsetof(CBuilding, point48) == 0x48, "point48");
 static_assert(offsetof(CBuilding, point50) == 0x50, "point50");
 static_assert(offsetof(CBuilding, roleOwned) == 0x54, "roleOwned");
 static_assert(offsetof(CBuilding, role) == 0x58, "role");
-static_assert(offsetof(CBuilding, listFlag) == 0x5C, "listFlag");
+static_assert(offsetof(CBuilding, listAllocator) == 0x5C, "listAllocator");
 static_assert(offsetof(CBuilding, listHead) == 0x60, "listHead");
 static_assert(offsetof(CBuilding, listSize) == 0x64, "listSize");
 

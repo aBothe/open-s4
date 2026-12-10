@@ -25,9 +25,9 @@ namespace game::simulation {
 #define CALL_BASE_LOAD(self, stream)      ((void (CC_THISCALL *)(void *, void *))0x004709C0)((self), (stream))
 /* 0x47A340 (thiscall, one argument: the stream; ret 4): the load of the list at +0x5C */
 #define CALL_LIST_LOAD(list, stream)      ((void (CC_THISCALL *)(void *, void *))0x0047A340)((list), (stream))
-/* 0x420490 (thiscall, one argument: a reference to a byte; ret 4): the event vector at +0x34: the flag byte, then three zeros */
+/* 0x420490 (thiscall, one argument: a reference to a byte; ret 4): the event vector (std::vector) at +0x34: the allocator byte, then three zeroed pointers */
 #define CALL_EVENT_VECTOR_INIT(self, ref) ((void (CC_THISCALL *)(void *, const void *))0x00420490)((self), (ref))
-/* 0x4204B0 (thiscall, one argument: a reference to a byte; ret 4): the list at +0x5C: the flag byte, a head node, size 0 */
+/* 0x4204B0 (thiscall, one argument: a reference to a byte; ret 4): the list (std::list) at +0x5C: the allocator byte, a self-linked head node, size 0 */
 #define CALL_LIST_INIT(list, ref)         ((void (CC_THISCALL *)(void *, const void *))0x004204B0)((list), (ref))
 /* 0x420500 (thiscall, two arguments: the out pointer, the node; ret 8): erases one node of the list (the next pointer goes to out) */
 #define CALL_LIST_ERASE(list, out, node)  ((void (CC_THISCALL *)(void *, void **, void *))0x00420500)((list), (out), (node))
@@ -65,7 +65,7 @@ static util::STraceEntry *TraceNextEntry()
 
 /* 0x41EBB0 (thiscall, seven arguments; ret 0x1C): the creation constructor (see CBuilding.hpp). The original's order is kept
    except for the vtable, which is stored right after the base construct (no virtual call runs in between). The id is passed by
-   address, as the original does: the two flag bytes are its low byte. */
+   address, as the original does: the allocator bytes are its low byte (the value the original passes; not a flag). */
 CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t roleOwnedArg, game::roles::IBuildingRole *roleArg, int id)
 {
     ObjectBase::Construct(id);
@@ -77,10 +77,10 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
     dword2C = 0;
     managerAnswer = -1;
     vtbl = CBUILDING_VTBL;
-    CALL_EVENT_VECTOR_INIT(&eventsFlag, &id);
+    CALL_EVENT_VECTOR_INIT(&eventsAllocator, &id);
     roleOwned = roleOwnedArg;
     role = roleArg;
-    CALL_LIST_INIT(&listFlag, &id);
+    CALL_LIST_INIT(&listAllocator, &id);
     buildingType = (uint8_t)type;
     byte45 = 0;
     word46 = 0;
@@ -139,7 +139,7 @@ CBuilding *CBuilding::ConstructForLoad(void *stream)
     CALL_BASE_LOAD(this, stream);
     roleOwned = 0;
     role = 0;
-    CALL_LIST_LOAD(&listFlag, stream);
+    CALL_LIST_LOAD(&listAllocator, stream);
     vtbl = CBUILDING_VTBL;
 
     unsigned version = 0;
@@ -185,7 +185,7 @@ void CBuilding::Destruct()
     while (node != head) {
         void *next = *(void **)node;
         void *out = 0;
-        CALL_LIST_ERASE(&listFlag, &out, node);
+        CALL_LIST_ERASE(&listAllocator, &out, node);
         node = next;
     }
     CALL_DELETE(head);
