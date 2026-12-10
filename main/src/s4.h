@@ -44,24 +44,7 @@ namespace game::savegame {}
 namespace game::animals {}
 namespace game::movement {}
 namespace game::roles {}
-using namespace msvc6;
-using namespace io;
-using namespace io::archive;
-using namespace engine;
 namespace engine { void S4R_GfxInstallSurfacePatch(); }
-using namespace util;
-using namespace config;
-using namespace addons;
-using namespace resources;
-using namespace game;
-using namespace game::net;
-using namespace game::states;
-using namespace game::script;
-using namespace game::states::campaigns;
-using namespace game::savegame;
-using namespace game::animals;
-using namespace game::movement;
-using namespace game::roles;
 
 #include "msvc6.h"
 
