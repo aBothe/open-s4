@@ -13,7 +13,7 @@
 using engine::CEvn_Event;
 using game::states::CGameState;
 using game::CGameStateHandler;
-using game::states::CStateLocalType;
+using game::states::campaigns::CStateLocalType;
 
 CGameState *CC_CDECL CStateLocalType::Create(int param) { return new CStateLocalType(param); }
 

@@ -7,7 +7,7 @@
 
 /* a single-player state of CStateLocalType.cpp: created by its factory (the address the state list
  * stores, hooked), keeps the size of the original and has its own vtable */
-namespace game::states {
+namespace game::states::campaigns {
 class CStateLocalType : public CGameState {      /* "Single Player" screen (dialog 7); 4 bytes, vtable 0x5D9808 */
 public:
     explicit CStateLocalType(int param);           /* 0x4d45c0 */
@@ -18,11 +18,11 @@ public:
     static CGameState *CC_CDECL Create(int param); /* 0x4d4560 */
 };
 }
-game::states::CStateLocalType *CC_THISCALL S4R_CStateLocalType_ctor(game::states::CStateLocalType *self, int param);
-game::states::CStateLocalType *CC_THISCALL S4R_CStateLocalType_DeletingDtor(game::states::CStateLocalType *self, int flags);
-void CC_THISCALL S4R_CStateLocalType_dtor(game::states::CStateLocalType *self);
-bool CC_THISCALL S4R_CStateLocalType_Run(game::states::CStateLocalType *self);
-bool CC_THISCALL S4R_CStateLocalType_HandleEvent(game::states::CStateLocalType *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateLocalType_Open(game::states::CStateLocalType *self);
+game::states::campaigns::CStateLocalType *CC_THISCALL S4R_CStateLocalType_ctor(game::states::campaigns::CStateLocalType *self, int param);
+game::states::campaigns::CStateLocalType *CC_THISCALL S4R_CStateLocalType_DeletingDtor(game::states::campaigns::CStateLocalType *self, int flags);
+void CC_THISCALL S4R_CStateLocalType_dtor(game::states::campaigns::CStateLocalType *self);
+bool CC_THISCALL S4R_CStateLocalType_Run(game::states::campaigns::CStateLocalType *self);
+bool CC_THISCALL S4R_CStateLocalType_HandleEvent(game::states::campaigns::CStateLocalType *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateLocalType_Open(game::states::campaigns::CStateLocalType *self);
 
 #endif

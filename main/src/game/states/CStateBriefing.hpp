@@ -7,7 +7,7 @@
 
 /* a single-player state of CStateLocalType.cpp: created by its factory (the address the state list
  * stores, hooked), keeps the size of the original and has its own vtable */
-namespace game::states {
+namespace game::states::campaigns {
 class CStateBriefing : public CGameState {       /* mission briefing (dialog 0xA); 0x10 bytes, vtable 0x5D8A54 */
 public:
     explicit CStateBriefing(int param);            /* 0x4c1310: param = mission << 16 | campaign */
@@ -25,13 +25,13 @@ public:
     uint8_t m_previewShown; /* +0xc: minimap drawn into the preview image */
 };
 }
-game::states::CStateBriefing *CC_THISCALL S4R_CStateBriefing_ctor(game::states::CStateBriefing *self, int param);
-game::states::CStateBriefing *CC_THISCALL S4R_CStateBriefing_DeletingDtor(game::states::CStateBriefing *self, int flags);
-void CC_THISCALL S4R_CStateBriefing_dtor(game::states::CStateBriefing *self);
-bool CC_THISCALL S4R_CStateBriefing_Run(game::states::CStateBriefing *self);
-bool CC_THISCALL S4R_CStateBriefing_HandleEvent(game::states::CStateBriefing *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateBriefing_Open(game::states::CStateBriefing *self);
-void CC_THISCALL S4R_CStateBriefing_ShowPreview(game::states::CStateBriefing *self, bool show);
-bool CC_THISCALL S4R_CStateBriefing_CreateGui(game::states::CStateBriefing *self, void *guiSet);
+game::states::campaigns::CStateBriefing *CC_THISCALL S4R_CStateBriefing_ctor(game::states::campaigns::CStateBriefing *self, int param);
+game::states::campaigns::CStateBriefing *CC_THISCALL S4R_CStateBriefing_DeletingDtor(game::states::campaigns::CStateBriefing *self, int flags);
+void CC_THISCALL S4R_CStateBriefing_dtor(game::states::campaigns::CStateBriefing *self);
+bool CC_THISCALL S4R_CStateBriefing_Run(game::states::campaigns::CStateBriefing *self);
+bool CC_THISCALL S4R_CStateBriefing_HandleEvent(game::states::campaigns::CStateBriefing *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateBriefing_Open(game::states::campaigns::CStateBriefing *self);
+void CC_THISCALL S4R_CStateBriefing_ShowPreview(game::states::campaigns::CStateBriefing *self, bool show);
+bool CC_THISCALL S4R_CStateBriefing_CreateGui(game::states::campaigns::CStateBriefing *self, void *guiSet);
 
 #endif

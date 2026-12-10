@@ -107,11 +107,11 @@ using game::CGameStateHandler;
 using game::CTextMsgHandler;
 using game::script::CGameScriptManager;
 using game::states::CStateAOSplash;
-using game::states::CStateBriefing;
+using game::states::campaigns::CStateBriefing;
 using game::states::menus::CStateCredits;
 using game::states::menus::CStateEcoStatistic;
 using game::states::menus::CStateEndStatistic;
-using game::states::CStateLocalType;
+using game::states::campaigns::CStateLocalType;
 using game::states::menus::CStateMainMenu;
 using game::states::menus::CStateMessageBox;
 using game::states::menus::CStateSlideshow;
@@ -297,7 +297,7 @@ static const hooks::Hook kHooks[] = {
     {0x004C3620, {0xA0, 0x70, 0x45, 0x7B, 0x00}, (void *)S4R_CStateCredits_Run, "CStateCredits::Run"},
     {0x004C3690, {0x8B, 0x0D, 0x20, 0x2A, 0xA3}, (void *)S4R_CStateCredits_Open, "CStateCredits::Open"},
     /* single player (CStateLocalType.cpp) */
-    {0x004D4560, {0x6A, 0xFF, 0x68, 0xFB, 0x82}, (void *)CStateLocalType::Create, "CStateLocalType factory"},
+    {0x004D4560, {0x6A, 0xFF, 0x68, 0xFB, 0x82}, (void *)game::states::campaigns::CStateLocalType::Create, "CStateLocalType factory"},
     {0x004D45C0, {0x6A, 0xFF, 0x68, 0x18, 0x83}, (void *)S4R_CStateLocalType_ctor, "CStateLocalType ctor"},
     {0x004D4630, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateLocalType_DeletingDtor, "CStateLocalType deleting dtor"},
     {0x004D4650, {0x6A, 0xFF, 0x68, 0x38, 0x83}, (void *)S4R_CStateLocalType_dtor, "CStateLocalType dtor"},
@@ -316,7 +316,7 @@ static const hooks::Hook kHooks[] = {
     {0x00533DE0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_Campaign3X3DialogProc, "Campaign3X3DialogProc"},
     {0x00533BF0, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_InitCampaign3X3Dialog, "InitCampaign3X3Dialog"},
     {0x004E9470, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_GetCampaignProgress, "GetCampaignProgress"},
-    {0x004C0EB0, {0x6A, 0xFF, 0x68, 0x5B, 0x71}, (void *)CStateBriefing::Create, "CStateBriefing factory"},
+    {0x004C0EB0, {0x6A, 0xFF, 0x68, 0x5B, 0x71}, (void *)game::states::campaigns::CStateBriefing::Create, "CStateBriefing factory"},
     {0x004C1310, {0x6A, 0xFF, 0x68, 0x87, 0x71}, (void *)S4R_CStateBriefing_ctor, "CStateBriefing ctor"},
     {0x004C15D0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateBriefing_DeletingDtor, "CStateBriefing deleting dtor"},
     {0x004C15F0, {0x6A, 0xFF, 0x68, 0xA8, 0x71}, (void *)S4R_CStateBriefing_dtor, "CStateBriefing dtor"},
@@ -325,7 +325,7 @@ static const hooks::Hook kHooks[] = {
     {0x004C1F70, {0x8A, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CStateBriefing_ShowPreview, "CStateBriefing::ShowPreview"},
     {0x004C2030, {0x6A, 0xFF, 0x68, 0x64, 0x72}, (void *)S4R_CStateBriefing_Open, "CStateBriefing::Open"},
     {0x004C22D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateBriefing_CreateGui, "CStateBriefing::CreateGui"},
-    {0x004C2420, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)CStateBriefing::SetTexts, "CStateBriefing::SetTexts"},
+    {0x004C2420, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)game::states::campaigns::CStateBriefing::SetTexts, "CStateBriefing::SetTexts"},
     {0x00534570, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_BriefingDialogProc, "BriefingDialogProc"},
     {0x00534460, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_InitBriefingDialog, "InitBriefingDialog"},
     {0x004C3ED0, {0x6A, 0xFF, 0x68, 0x0B, 0x75}, (void *)game::states::menus::CStateEndStatistic::Create, "CStateEndStatistic factory"},

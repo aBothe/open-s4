@@ -22,7 +22,7 @@ using game::CGameSettings;
 using game::CTextScroller;
 using game::states::CGameState;
 using game::CGameStateHandler;
-using game::states::CStateBriefing;
+using game::states::campaigns::CStateBriefing;
 using msvc6::MsvcString;
 using msvc6::MsvcWString;
 
