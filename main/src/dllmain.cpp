@@ -74,6 +74,7 @@
 #include "game/InstallationCheck.hpp"
 #include "game/CSettler.hpp"
 #include "game/CBuilding.hpp"
+#include "game/CPile.hpp"
 #include "game/CObjectLists.hpp"
 #include "game/MovingEntity.hpp"
 #include "game/StateList.hpp"
@@ -875,7 +876,6 @@ static const hooks::Hook kHooks[] = {
     {0x00585FA0, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_GfxSettlerFrames, "GfxSettlerFrames"},
     {0x00585FC0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_GfxSettlerFirstJob, "GfxSettlerFirstJob"},
     {0x00586030, {0x8B, 0x81, 0x64, 0x07, 0x00}, (void *)S4R_GfxSeqJob5, "GfxSeqJob5"},
-    {0x00586050, {0x8B, 0x81, 0x7C, 0x07, 0x00}, (void *)S4R_GfxSeqJob8, "GfxSeqJob8"},
     {0x00586070, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_GfxSeqJob30, "GfxSeqJob30"},
     {0x00586090, {0x8D, 0x44, 0x24, 0x04, 0x8D}, (void *)S4R_GfxBuildingJobFirst, "GfxBuildingJobFirst"},
     {0x005860C0, {0x8B, 0x44, 0x24, 0x04, 0x6A}, (void *)S4R_GfxObjectFrames, "GfxObjectFrames"},
@@ -1230,6 +1230,12 @@ static const hooks::Hook kHooks[] = {
     {0x0041EDF0, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CBuilding_ScalarDeleting, "game::simulation::CBuilding::ScalarDeleting"},
     {0x0041EF40, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CObjectLists_AllocBlock, "game::simulation::CObjectLists::AllocBlock"},
     {0x0041EFB0, {0x8A, 0x0D, 0x94, 0x4F, 0x6E}, (void *)S4R_CObjectLists_FreeBlock, "game::simulation::CObjectLists::FreeBlock"},
+    /* CPile (CPile.cpp): the creation, the load, the destructor body, the scalar deleting destructor and the pile pool's free */
+    {0x00419AD0, {0x6A, 0xFF, 0x68, 0xFB, 0x1E}, (void *)S4R_CPile_Construct, "game::simulation::CPile::Construct"},
+    {0x00419D30, {0x6A, 0xFF, 0x68, 0x4B, 0x1F}, (void *)S4R_CPile_ConstructForLoad, "game::simulation::CPile::ConstructForLoad"},
+    {0x00419C70, {0x6A, 0xFF, 0x68, 0x18, 0x1F}, (void *)S4R_CPile_Destruct, "game::simulation::CPile::Destruct"},
+    {0x00419C50, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CPile_ScalarDeleting, "game::simulation::CPile::ScalarDeleting"},
+    {0x0041A0F0, {0x8A, 0x0D, 0x74, 0xCF, 0x68}, (void *)S4R_CPile_FreeBlock, "game::simulation::CPile::FreeBlock"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

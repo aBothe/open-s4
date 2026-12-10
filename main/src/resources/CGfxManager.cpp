@@ -957,7 +957,6 @@ unsigned CC_THISCALL S4R_GfxSettlerFirstJob(CGfxManager *self, int race, int seq
 
 /* 0x586030, 0x586050, 0x586070: first job of sequence n of file 5, of file 8, of file 30 + a */
 unsigned CC_THISCALL S4R_GfxSeqJob5(CGfxManager *self, int n) { return (self->sil[5].data[5 + n] - 0x14) >> 2; }
-unsigned CC_THISCALL S4R_GfxSeqJob8(CGfxManager *self, int n) { return (self->sil[8].data[5 + n] - 0x14) >> 2; }
 unsigned CC_THISCALL S4R_GfxSeqJob30(CGfxManager *self, int a, int n) { return (self->sil[a + 30].data[5 + n] - 0x14) >> 2; }
 
 /* 0x586090: first image entry of job n of building file 10 + a */

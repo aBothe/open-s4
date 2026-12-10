@@ -7,22 +7,19 @@
 #include "game/CBuilding.hpp"
 #include "game/CObjectLists.hpp"
 #include "game/SaveStream.hpp"
+#include "game/EntityConstants.hpp"
+#include "game/EntityLoad.hpp"
 #include "util/CTraceRing.hpp"
 
 namespace game::simulation {
 
 #define CBUILDING_VTBL        ((void *)0x005C464C)     /* CBuilding */
-#define CENTITYEVENT_VTBL     ((void *)0x005C2524)     /* CEntityEvent: the element vtable of the event vector (+0x38) */
 #define BUILDING_TRACE_FORMAT ((const char *)0x006281A0) /* "CBuilding::CBuilding(): entity id %u, player %u, building type %u, position (%i, %i)" */
 #define BUILDING_TABLE_BASE   0x0068CFB0               /* the footprint table: 0x350-byte records by (type, low nibble of byte20) */
 #define BUILDING_PLAYER_TABLE 0x007D19B4               /* a dword per player (stride 0x30): its low byte goes into byte20 */
 #define TRACE_RING            GAME_VAR(util::CTraceRing *, 0x0065D588)   /* the sync trace ring (CTraceRing.hpp) */
-#define BUILDING_EXCEPTION_VTBL ((void *)0x005C1B88)   /* the vtable of the exception object of a bad building version */
-#define BUILDING_EXCEPTION_INFO ((const void *)0x0060C650)
 
-/* The calls to the original helpers, each with its original address and convention. */
-/* 0x4709C0 (thiscall, one argument: the stream; ret 4): the base load of the object (the IAnimatedEntity part) */
-#define CALL_BASE_LOAD(self, stream)      ((void (CC_THISCALL *)(void *, void *))0x004709C0)((self), (stream))
+/* The calls to the original helpers, each with its original address and convention (the base load is in EntityConstants.hpp). */
 /* 0x47A340 (thiscall, one argument: the stream; ret 4): the load of the list at +0x5C */
 #define CALL_LIST_LOAD(list, stream)      ((void (CC_THISCALL *)(void *, void *))0x0047A340)((list), (stream))
 /* 0x420490 (thiscall, one argument: a reference to a byte; ret 4): the event vector (std::vector) at +0x34: the allocator byte, then three zeroed pointers */
@@ -44,18 +41,6 @@ namespace game::simulation {
 #define CALL_AFTER_LOAD(self)             ((void (CC_THISCALL *)(void *))0x0041F880)((self))
 /* 0x425A40 (cdecl, two arguments: the stream, the building type; ret 0): the building role factory (type -> role object, or NULL) */
 #define CALL_ROLE_FACTORY(stream, type)   ((game::roles::IBuildingRole *(CC_CDECL *)(void *, unsigned))0x00425A40)((stream), (type))
-/* 0x5AFEF6 (cdecl, one argument: the block; ret 0): operator delete */
-#define CALL_DELETE(block)                ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
-
-/* the building version check: _CxxThrowException (0x5B0280, stdcall) with the exception object and the throw info of the original.
-   The EH frame of the original is not reproduced, as in the other constructors. */
-static void __attribute__((noinline)) ThrowBuildingVersion()
-{
-    void *exception = BUILDING_EXCEPTION_VTBL;
-    ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&exception, BUILDING_EXCEPTION_INFO);
-    for (;;) {
-    } /* not reached: _CxxThrowException does not return */
-}
 
 /* 0x41EDD0 through the ring: the next entry, or NULL when tracing is off */
 static util::STraceEntry *TraceNextEntry()
@@ -145,7 +130,7 @@ CBuilding *CBuilding::ConstructForLoad(void *stream)
     unsigned version = 0;
     LOAD_UINT(stream, &version);
     if (version != 1)
-        ThrowBuildingVersion();
+        ThrowInvalidEntityVersion();
     LOAD_INT(stream, &point48);
     LOAD_INT(stream, &point4C);
     LOAD_INT(stream, &point50);
@@ -188,7 +173,7 @@ void CBuilding::Destruct()
         CALL_LIST_ERASE(&listAllocator, &out, node);
         node = next;
     }
-    CALL_DELETE(head);
+    CALL_OPERATOR_DELETE(head);
     listHead = 0;
     listSize = 0;
 
@@ -198,8 +183,8 @@ void CBuilding::Destruct()
     uint8_t *record = (uint8_t *)eventsBegin;
     uint8_t *end = (uint8_t *)eventsEnd;
     for (; record != end; record += 0x18)
-        *(void **)record = CENTITYEVENT_VTBL;
-    CALL_DELETE(eventsBegin);
+        *(void **)record = ENTITY_EVENT_VTBL;
+    CALL_OPERATOR_DELETE(eventsBegin);
     eventsBegin = 0;
     eventsEnd = 0;
     eventsCap = 0;
