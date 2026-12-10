@@ -107,6 +107,21 @@ static uint32_t AttackGateDivisor(void)
     return divisor;
 }
 
+/* test switch (not part of the original): S4REBUILD_ATTACK_GATE_OFF=1 passes the two time gates of IDLE at once (the next time
+   and the record's time); the other IDLE checks stay. Read once; unset or any other value is the original gate. */
+static bool AttackGateOff(void)
+{
+    static bool off = false;
+    static bool readDone = false;
+    if (!readDone) {
+        readDone = true;
+        char v[16];
+        if (GetEnvironmentVariableA("S4REBUILD_ATTACK_GATE_OFF", v, sizeof v))
+            off = (v[0] == '1' && v[1] == '\0');
+    }
+    return off;
+}
+
 /* 0x502BC0 (slot 1, ret 8, thiscall): the attack tick. The arguments are not read. See the file header for the states. */
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Tick(CAIAgentDarkTribeAttack *self, uint32_t arg1, uint32_t arg2)
 {
@@ -130,6 +145,10 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Tick(CAIAgentDarkTribeAttack *s
             /* test switch only (S4REBUILD_ATTACK_GATE_DIV): both gates, the next time and the record's time, are divided */
             nextGate /= divisor;
             limit /= static_cast<int32_t>(divisor);
+        }
+        if (AttackGateOff()) { /* test switch: both time gates pass */
+            nextGate = 0;
+            limit = -1;
         }
         if (now <= nextGate)
             return 0;
