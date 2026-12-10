@@ -8,6 +8,7 @@
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CSoundManager.hpp"
+#include "io/CFileSystem.hpp"
 #include "engine/ISoundEngine.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/CGameType.hpp"
@@ -253,8 +254,7 @@ void CStateGame::ApplySoundOptions()
     found.ptr       = NULL;
     found.len       = 0;
     found.res       = 0;
-    void *files     = GAME_VAR(void *, 0x0065380C);
-    if (((bool (CC_THISCALL *)(void *, MsvcString *, const char *, unsigned))VFUNC(files, 2))(files, &found, "Snd\\Romans*.mp3", 0x30003))
+    if (g_pFileSystem->FindFile(&found, "Snd\\Romans*.mp3", 0x30003))
         resources::CSoundManager::Current()->PlayMusic(race, 0, found.CStr());
     found.Free();
 }

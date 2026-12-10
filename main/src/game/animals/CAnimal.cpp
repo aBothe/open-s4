@@ -92,7 +92,7 @@ void CAnimal::SetKind(AnimalKind *kind)
     *(uint32_t *)(gen + 0x4C) = state;
     byte44 = (uint8_t)((state >> 16) % 6);
 
-    ((void (CC_THISCALL *)(void *, int))VFUNC(this, 32))(this, 1);
+    SetRecord(1); /* virtual slot 32 (0x413950) */
 }
 
 /* the job count of an id (the graphics system, 0x586120: S4R_GfxAnimalFrames of the game-data object) */

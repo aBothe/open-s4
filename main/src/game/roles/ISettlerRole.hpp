@@ -26,6 +26,44 @@ public:
        otherwise the release of the settler through the role's virtual slot 16 (the -1 event) and false */
     bool CheckGoal(ObjectBase *settler);
 
+    /* The role's virtual slots: each call dispatches through the object's vtable (the role classes have their own
+       functions behind the slots). The slots are the same in the vtables of the five role classes (ISettlerRole
+       0x5C67A8, CCarrierRole 0x5C6904, CHouseWorkerRole 0x5C7890, CHunterRole 0x5C79F8, CPioneerRole 0x5C7CB0),
+       except where the comment says otherwise. Not C++ virtuals: the object has no vptr of its own (layout kept). */
+
+    /* virtual slot 4 (0x458F20 in every role class): the base step, one argument (the settler) */
+    void BaseStep(ObjectBase *settler)
+    {
+        ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, 4))(this, settler);
+    }
+
+    /* virtual slot 9: the step after a release (ROLE_VT_RELEASE_STEP). Carrier: QueueStep 0x445DC0; House worker
+       0x44F6F0; hunter 0x450280; pioneer 0x451600; ISettlerRole itself has the pure stub 0x5B037A */
+    void ReleaseStep(ObjectBase *settler)
+    {
+        ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, 9))(this, settler);
+    }
+
+    /* virtual slot 10: the logic step. Carrier 0x445880; house worker 0x44F3D0; hunter 0x450000; pioneer 0x4513E0 */
+    void LogicStep(ObjectBase *settler)
+    {
+        ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, 10))(this, settler);
+    }
+
+    /* virtual slot 13 (0x444AA0 in every role class, ISettlerRole::SetWord22): one argument, the entity or the flags
+       of the event that gives the role its task (ROLE_VT_SETTASK) */
+    void SetTask(int entity)
+    {
+        ((void (CC_THISCALL *)(void *, int))VFUNC(this, 13))(this, entity);
+    }
+
+    /* virtual slot 16: the release, two arguments (the settler, the value; ROLE_VT_RELEASE). Base release 0x459470;
+       carrier 0x445E80 (Release16); hunter 0x450460 */
+    void ReleaseVirtual(ObjectBase *settler, int value)
+    {
+        ((void (CC_THISCALL *)(void *, ObjectBase *, int))VFUNC(this, 16))(this, settler, value);
+    }
+
     char     pad0[4];
     int8_t   state;      /* +0x04: the role's state (the switch of the logic step, CPioneerRole::LogicUpdate) */
     int8_t   byte5;      /* +0x05: set by the base step 0x458F20 */

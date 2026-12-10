@@ -213,7 +213,7 @@ void CWalking::AttachTo(CWalking *target)
 {
     if (linkHead == target)
         return;
-    ((void (CC_THISCALL *)(void *))VFUNC(this, 12))(this); /* Detach, through the vtable */
+    Detach(); /* virtual slot 12 (0x523840): the same function in all five walker vtables, so a direct call */
     linkPrev = target;
     linkNext = target->linkNext;
     linkHead = target;

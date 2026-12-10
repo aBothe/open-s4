@@ -45,7 +45,7 @@ static const uint8_t kUpdateCase[22] = {0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 3, 3
    record's bytes copied from the animal (+0x44, +0x45, +0x0A, and the flag for +0x14 bit 8 with bit 16 clear); returns the table */
 uint32_t CAnimal::FillRecord()
 {
-    ((void (CC_THISCALL *)(void *))VFUNC(this, 30))(this);
+    UpdateByState(); /* virtual slot 30 (0x413780) */
     UPD_RECORD_UPDATE(UPD_RECORD_OBJ, UPD_RECORD_TABLE, (int)word26, (int)(int8_t)byte44, (int)byte24);
     UPD_RECORD_BYTE44 = byte44;
     UPD_RECORD_BYTE45 = byte45;

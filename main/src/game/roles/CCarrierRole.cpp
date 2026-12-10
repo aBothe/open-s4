@@ -59,7 +59,7 @@ void CCarrierRole::QueueStep(ObjectBase *settler)
     uint32_t *head = *(uint32_t **)((char *)settler + 0x58);
     uint32_t cur = *(uint32_t *)((char *)settler + 0x5C);
     if (cur != head[1]) {
-        ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, 10))(this, settler);
+        LogicStep(settler);
     } else {
         Release(settler);
     }
@@ -68,7 +68,7 @@ void CCarrierRole::QueueStep(ObjectBase *settler)
 /* the release: the role's slot 16 with -1 (0x445D3B / 0x44597A) */
 void CCarrierRole::Release(ObjectBase *settler)
 {
-    ((void (CC_THISCALL *)(void *, ObjectBase *, int))VFUNC(this, ROLE_VT_RELEASE))(this, settler, -1);
+    ReleaseVirtual(settler, -1);
 }
 
 /* 0x445E80 (thiscall, two arguments: the settler, the value; ret 8): the carrier's release. Records the settler in the
@@ -140,7 +140,7 @@ void CCarrierRole::WalkStep(ObjectBase *settler)
     ORIG_479FD0(settler, newp, flag);
     state = 6;
     *((uint8_t *)settler + 0x46) = 5;
-    ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, ROLE_VT_BASE_STEP))(this, settler);
+    BaseStep(settler);
 }
 
 /* state 38 (0x445B61): the pile search. The settler's cell gives a kind; a spiral around the target object's position
@@ -269,7 +269,7 @@ void CCarrierRole::LogicUpdate(ObjectBase *settler)
         ORIG_479FD0(settler, target->pos, 0x1000);
         state = 6;
         *((uint8_t *)settler + 0x46) = 5;
-        ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, ROLE_VT_BASE_STEP))(this, settler);
+        BaseStep(settler);
         return;
     }
 
@@ -284,7 +284,7 @@ void CCarrierRole::LogicUpdate(ObjectBase *settler)
         ORIG_479FD0(settler, target->pos, 0x1000);
         state = 6;
         *((uint8_t *)settler + 0x46) = 5;
-        ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, ROLE_VT_BASE_STEP))(this, settler);
+        BaseStep(settler);
         return;
     }
 

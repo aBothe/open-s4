@@ -4,6 +4,7 @@
 #include "s4.h"
 #include "resources/CGfxManager.hpp"
 #include "io/CFile.hpp"
+#include "io/CFileSystem.hpp"
 #include "game/CTextMsgHandler.hpp"
 using io::CFile;
 using msvc6::CatchAllFrame;
@@ -147,8 +148,8 @@ bool CHJBMgr::CheckDataFile()
     found.ptr       = NULL;
     found.len       = 0;
     found.res       = 0;
-    void *fs        = g_pFileSystem;
-    ((void (CC_THISCALL *)(void *, msvc6::MsvcString *, const char *, unsigned))VFUNC(fs, 2))(fs, &found, name, 0x100010);
+    io::CFileSystem *fs = reinterpret_cast<io::CFileSystem *>(g_pFileSystem);
+    fs->FindFile(&found, name, 0x100010);
     if (found.len == 0) {
         found.Free();
         return false;

@@ -86,7 +86,7 @@ void CPioneerRole::LogicUpdate(ObjectBase *settler)
         ORIG_479FD0(settler, pos, 0);
         state = 6;
         *(uint8_t *)((char *)settler + 0x46) = 5;
-        ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, ROLE_VT_BASE_STEP))(this, settler);
+        BaseStep(settler);
         return;
 
     case PIONEER_STATE_MOVE:
@@ -96,12 +96,12 @@ void CPioneerRole::LogicUpdate(ObjectBase *settler)
         ORIG_479FD0(settler, pos, bl ? SETTLER_FLAG_GOAL : 0);
         state = 6;
         *(uint8_t *)((char *)settler + 0x46) = 5;
-        ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, ROLE_VT_BASE_STEP))(this, settler);
+        BaseStep(settler);
         return;
 
     case PIONEER_STATE_CHECK:
         if (ORIG_451990(this, settler)) {
-            ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, ROLE_VT_RELEASE_STEP))(this, settler);
+            ReleaseStep(settler);
             return;
         }
         dword3C += 0x20;
@@ -141,7 +141,7 @@ void CPioneerRole::LogicUpdate(ObjectBase *settler)
         /* the settler's list entry at +0x5C is popped */
         uint32_t *node = *(uint32_t **)((char *)settler + 0x5C);
         *(uint32_t *)((char *)settler + 0x5C) = *(uint32_t *)node;
-        ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, ROLE_VT_RELEASE_STEP))(this, settler);
+        ReleaseStep(settler);
         return;
     }
 
@@ -165,7 +165,7 @@ void CPioneerRole::HandleEvent(ObjectBase *settler, RoleEvent *ev)
 
     case PIONEER_EVENT_STOP:
         settler->field14 |= SETTLER_FLAG_GOAL;
-        ((void (CC_THISCALL *)(void *, ObjectBase *, int))VFUNC(this, ROLE_VT_RELEASE))(this, settler, (int)ev->entity);
+        ReleaseVirtual(settler, (int)ev->entity);
         return;
 
     case PIONEER_EVENT_WORK: {

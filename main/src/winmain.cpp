@@ -179,7 +179,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
 
     if (!g_pFileSystem->StartupCheck(1)) {
         /* text 0x7B1 of the language table explains the failure */
-        const char *text = ((const char *(CC_THISCALL *)(void *, int))VFUNC(resources::CTextManager::Current(), 1))(resources::CTextManager::Current(), 0x7B1);
+        const char *text = resources::CTextManager::Current()->GetText(0x7B1);
         MessageBoxA(NULL, text, "S4", MB_OK);
         CGameStateHandler::Cleanup();
         return 0;

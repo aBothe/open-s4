@@ -15,8 +15,8 @@ namespace animals {
 /* the object manager's sub-state function (thiscall, one argument; the object system's, not rebuilt) */
 #define OBJECT_SUBSTATE(self, value) S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::ObjectBase *>(self), (value)) /* 0x470C70 */
 
-/* the virtual slot 32 of the animal (the record loader, 0x413950) */
-#define SLOT_SET_RECORD(self, flag) (((void (CC_THISCALL *)(void *, int))VFUNC((self), 32))((self), (flag)))
+/* CAnimal::SetRecord (0x413950) is virtual slot 32 of the animal vtables (0x5C2F90 and CLandAnimal 0x5C3558 agree),
+   so the calls below are direct calls of the member */
 
 /* the case of SetRecord by the sub-state byte (byte76 - 6, 0..21) */
 static const uint8_t kSubStateCase[22] = {0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2};
@@ -76,9 +76,9 @@ void CAnimal::SetPending(int flag)
     uint32_t value = *(uint32_t *)b;
     if ((uint32_t)field5C != value) {
         field5C = (int)value;
-        SLOT_SET_RECORD(this, flag);
+        SetRecord(flag);
     } else if ((uint8_t)flag != 0) {
-        SLOT_SET_RECORD(this, 1);
+        SetRecord(1);
     }
     field60 = 0;
 }
@@ -93,9 +93,9 @@ void CAnimal::SetState1(int flag)
     uint32_t value = *(uint32_t *)c;
     if ((uint32_t)field5C != value) {
         field5C = (int)value;
-        SLOT_SET_RECORD(this, flag);
+        SetRecord(flag);
     } else if ((uint8_t)flag != 0) {
-        SLOT_SET_RECORD(this, 1);
+        SetRecord(1);
     }
     field60 = 1;
 }
@@ -111,7 +111,7 @@ void CAnimal::SetState2(int flag)
     uint32_t value = *(uint32_t *)d;
     if ((uint32_t)field5C != value)
         field5C = (int)value;
-    SLOT_SET_RECORD(this, flag);
+    SetRecord(flag);
     field60 = 2;
 }
 
@@ -127,7 +127,7 @@ void CAnimal::SetState3(int flag)
     uint32_t value = *(uint32_t *)e;
     if ((uint32_t)field5C != value)
         field5C = (int)value;
-    SLOT_SET_RECORD(this, flag);
+    SetRecord(flag);
     field60 = 3;
 }
 
@@ -144,7 +144,7 @@ void CAnimal::SetState4()
     uint32_t value = *(uint32_t *)f;
     field5C = (int)value;
     field60 = 4;
-    SLOT_SET_RECORD(this, 1);
+    SetRecord(1);
     byte46 = 10;
 }
 

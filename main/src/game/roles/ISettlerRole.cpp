@@ -25,7 +25,7 @@ bool ISettlerRole::CheckGoal(ObjectBase *settler)
 {
     if (word20 != 0)
         return true;
-    ((void (CC_THISCALL *)(void *, ObjectBase *, int))VFUNC(this, 16))(this, settler, -1);
+    ReleaseVirtual(settler, -1);
     return false;
 }
 

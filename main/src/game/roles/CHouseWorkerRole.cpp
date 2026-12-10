@@ -116,7 +116,7 @@ void CHouseWorkerRole::LogicUpdate(ObjectBase *settler)
         ORIG_479FD0(settler, newp, 0);
         state = 6;
         *((uint8_t *)settler + SETTLER_OFF_46) = 5;
-        ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, ROLE_VT_BASE_STEP))(this, settler);
+        BaseStep(settler);
         return;
     }
 
@@ -218,18 +218,18 @@ void CHouseWorkerRole::HandleEvent(ObjectBase *settler, RoleEvent *ev)
         if (!CheckGoal(settler))
             return;
         SendGoal(settler, kind, (uint16_t)ev->entity);
-        ((void (CC_THISCALL *)(void *, int))VFUNC(this, ROLE_VT_SETTASK))(this, (int)ev->flags);
+        SetTask((int)ev->flags);
         return;
 
     case HOUSE_EVENT_WORK2:
         if (!CheckGoal(settler))
             return;
-        ((void (CC_THISCALL *)(void *, int))VFUNC(this, ROLE_VT_SETTASK))(this, (int)ev->flags);
+        SetTask((int)ev->flags);
         SendGoal(settler, kind, (uint16_t)ev->entity);
         return;
 
     case HOUSE_EVENT_RELEASE:
-        ((void (CC_THISCALL *)(void *, ObjectBase *, int))VFUNC(this, ROLE_VT_RELEASE))(this, settler, (int)ev->flags);
+        ReleaseVirtual(settler, (int)ev->flags);
         return;
 
     default:
@@ -250,7 +250,7 @@ void CHouseWorkerRole::PopAndUpdate(ObjectBase *settler)
     uint32_t *head = *(uint32_t **)((char *)settler + SETTLER_OFF_58);
     uint32_t cur = *(uint32_t *)((char *)settler + SETTLER_OFF_5C);
     if (cur != head[1]) {
-        ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, 10))(this, settler);   /* the logic step (slot 10) */
+        LogicStep(settler);   /* the logic step (slot 10) */
     } else {
         state = 0x11;
     }
@@ -329,7 +329,7 @@ void CHouseWorkerRole::WalkAdvance(ObjectBase *settler)
 /* the release step: virtual slot 9 (0x24) with the settler */
 void CHouseWorkerRole::ReleaseStep(ObjectBase *settler)
 {
-    ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, 9))(this, settler);
+    ReleaseStep(settler);
 }
 
 /* 0x44F070 (thiscall, one argument: the settler; ret 4) */
@@ -438,7 +438,7 @@ void CHouseWorkerRole::TickStep(ObjectBase *settler)
 
     case 6:                            /* 0x44F0DA: clears the settler's byte +0x45 and runs the base step */
         *((uint8_t *)settler + 0x45) = 0;
-        ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, ROLE_VT_BASE_STEP))(this, settler);
+        BaseStep(settler);
         return;
 
     default:

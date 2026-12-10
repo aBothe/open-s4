@@ -55,7 +55,7 @@ void CHunterRole::HandleEvent(ObjectBase *settler, RoleEvent *ev)
 
         if (!CheckGoal(settler))
             return;
-        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, ROLE_VT_SETTASK))(this, ev->entity);
+        SetTask((int)ev->entity);
         ORIG_4F69B0(TEXT_GATHER_SENT, (int)settler->id, (int)ev->entity);
         GoalTable::Send(settler, kind, GoalTable::Word(entry, 2));
         return;
