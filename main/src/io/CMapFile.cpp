@@ -11,6 +11,12 @@
  */
 #include "s4.h"
 
+using io::CFile;
+using io::MapNode;
+using io::MapFileSub;
+using io::CMapFile;
+using msvc6::MsvcString;
+
 
 /* the shared nil nodes of the two trees and their reference counts (VC6 _Tree) */
 #define g_nil1      GAME_VAR(MapNode *, 0x006829C0)

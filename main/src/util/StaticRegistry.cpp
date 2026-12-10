@@ -5,6 +5,9 @@
 #include "s4.h"
 #include "util/StaticRegistry.hpp"
 
+using util::PtrVector;
+using util::RegistryHolder;
+
 namespace util {
 
 #define REGISTRY_HOLDER    ((RegistryHolder *)0x00A32CF8)

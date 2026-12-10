@@ -5,6 +5,8 @@
 #include "s4.h"
 #include "util/DwordVector.hpp"
 
+using util::DwordVector;
+
 namespace util {
 
 /* 0x410860 (thiscall, three arguments) */

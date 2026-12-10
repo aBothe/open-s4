@@ -8,6 +8,9 @@
 #include "io/CMapFile.hpp"
 #include "io/stream/CMemStream.hpp"
 
+using io::CMapFile;
+using io::stream::CMemStream;
+
 using namespace io;
 
 /* 0x404AF0: the chunk record. Without a data pointer the record is empty (size 0, the original's empty string).

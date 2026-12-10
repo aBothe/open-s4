@@ -22,25 +22,25 @@ public:
 };
 
 /* constructors and destructor (thiscall) */
-void CC_THISCALL S4R_CMemStream_InitDefault(CMemStream *self);                 /* 0x408100 */
-void CC_THISCALL S4R_CMemStream_InitWrap(CMemStream *self, uint8_t *buf, uint32_t size); /* 0x408140 */
-void CC_THISCALL S4R_CMemStream_InitEmpty(CMemStream *self);                   /* 0x408170 */
-void CC_THISCALL S4R_CMemStream_InitOwned(CMemStream *self, bool wide);        /* 0x4081A0 */
-void CC_THISCALL S4R_CMemStream_Dtor(CMemStream *self);                        /* 0x408130 */
+void CC_THISCALL S4R_CMemStream_InitDefault(io::stream::CMemStream *self);                 /* 0x408100 */
+void CC_THISCALL S4R_CMemStream_InitWrap(io::stream::CMemStream *self, uint8_t *buf, uint32_t size); /* 0x408140 */
+void CC_THISCALL S4R_CMemStream_InitEmpty(io::stream::CMemStream *self);                   /* 0x408170 */
+void CC_THISCALL S4R_CMemStream_InitOwned(io::stream::CMemStream *self, bool wide);        /* 0x4081A0 */
+void CC_THISCALL S4R_CMemStream_Dtor(io::stream::CMemStream *self);                        /* 0x408130 */
 
 /* helpers (0x408410, 0x408420, 0x408460, 0x408470) */
-void CC_THISCALL S4R_CMemStream_AddSize(CMemStream *self, uint32_t n);
-void CC_FASTCALL S4R_CMemStream_WriteBytes(CMemStream *self, const void *src, uint32_t n);
-void CC_THISCALL S4R_CMemStream_AddFour(CMemStream *self);
-void CC_FASTCALL S4R_CMemStream_WriteDword(CMemStream *self, uint32_t v);
+void CC_THISCALL S4R_CMemStream_AddSize(io::stream::CMemStream *self, uint32_t n);
+void CC_FASTCALL S4R_CMemStream_WriteBytes(io::stream::CMemStream *self, const void *src, uint32_t n);
+void CC_THISCALL S4R_CMemStream_AddFour(io::stream::CMemStream *self);
+void CC_FASTCALL S4R_CMemStream_WriteDword(io::stream::CMemStream *self, uint32_t v);
 
 /* virtual slots (stdcall, the object as the first argument) */
-void CC_STDCALL S4R_CMemStream_Read(CMemStream *self, void *dst, uint32_t n);    /* slot 0, 0x408220 */
-uint32_t CC_STDCALL S4R_CMemStream_ReadIndex(CMemStream *self, uint32_t minValue, uint32_t maxValue); /* slot 1, 0x4082C0 */
-uint32_t CC_STDCALL S4R_CMemStream_ReadDword(CMemStream *self);                /* slot 2, 0x408280 */
-void CC_STDCALL S4R_CMemStream_ReadDwordExpect(CMemStream *self, uint32_t expected); /* slot 3, 0x408340 */
-void CC_STDCALL S4R_CMemStream_WriteBytesV(CMemStream *self, const void *src, uint32_t n); /* slot 4 */
-void CC_STDCALL S4R_CMemStream_WriteDwordV(CMemStream *self, uint32_t v);      /* slots 5 and 6 */
+void CC_STDCALL S4R_CMemStream_Read(io::stream::CMemStream *self, void *dst, uint32_t n);    /* slot 0, 0x408220 */
+uint32_t CC_STDCALL S4R_CMemStream_ReadIndex(io::stream::CMemStream *self, uint32_t minValue, uint32_t maxValue); /* slot 1, 0x4082C0 */
+uint32_t CC_STDCALL S4R_CMemStream_ReadDword(io::stream::CMemStream *self);                /* slot 2, 0x408280 */
+void CC_STDCALL S4R_CMemStream_ReadDwordExpect(io::stream::CMemStream *self, uint32_t expected); /* slot 3, 0x408340 */
+void CC_STDCALL S4R_CMemStream_WriteBytesV(io::stream::CMemStream *self, const void *src, uint32_t n); /* slot 4 */
+void CC_STDCALL S4R_CMemStream_WriteDwordV(io::stream::CMemStream *self, uint32_t v);      /* slots 5 and 6 */
 
 }
 }

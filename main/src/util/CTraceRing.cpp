@@ -1,5 +1,9 @@
 /* CTraceRing.cpp - the sync trace rings (CTraceRing) */
 #include "s4.h"
+#include "util/CTraceRing.hpp"
+
+using util::CTraceRing;
+using util::STraceEntry;
 
 #define snprintf_ ((int (CC_CDECL *)(char *, size_t, const char *, ...))IAT_PTR(0x005C1770))
 
@@ -53,5 +57,5 @@ void CTraceRing::Dump(unsigned level, int)
     }
 }
 
-void CC_THISCALL S4R_CTraceRing_Stop(CTraceRing *self) { self->Stop(); }
-void CC_THISCALL S4R_CTraceRing_Dump(CTraceRing *self, unsigned level, int unused) { self->Dump(level, unused); }
+void CC_THISCALL S4R_CTraceRing_Stop(util::CTraceRing *self) { self->Stop(); }
+void CC_THISCALL S4R_CTraceRing_Dump(util::CTraceRing *self, unsigned level, int unused) { self->Dump(level, unused); }

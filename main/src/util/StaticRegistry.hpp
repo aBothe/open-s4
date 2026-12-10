@@ -22,11 +22,11 @@ struct PtrVector {
 struct RegistryHolder {
     uint8_t    built;     /* +0x00: 1 when the vector was allocated */
     uint8_t    pad[3];
-    PtrVector *vec;       /* +0x04 */
+    util::PtrVector *vec;       /* +0x04 */
 };
 
-static_assert(sizeof(PtrVector) == 0x10, "PtrVector");
-static_assert(__builtin_offsetof(RegistryHolder, vec) == 0x04, "RegistryHolder::vec");
+static_assert(sizeof(util::PtrVector) == 0x10, "util::PtrVector");
+static_assert(__builtin_offsetof(util::RegistryHolder, vec) == 0x04, "util::RegistryHolder::vec");
 
 }
 

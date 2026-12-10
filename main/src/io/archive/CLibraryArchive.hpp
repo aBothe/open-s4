@@ -30,7 +30,7 @@ struct SArchiveDir {
     uint16_t count;        /* +0x06 */
     uint16_t cap;          /* +0x08 */
     uint16_t pad;          /* +0x0A */
-    SArchiveFile *files;   /* +0x0C */
+    io::archive::SArchiveFile *files;   /* +0x0C */
 };
 
 /* a file of a directory (0x20 bytes) */
@@ -55,15 +55,15 @@ struct SArchiveOpen {
     uint32_t link;         /* +0x08: -1 */
     void *data;            /* +0x0C */
     uint32_t key;          /* +0x10 */
-    SArchiveFile *entry;   /* +0x14 */
-    SArchiveOpen *next;    /* +0x18: the next node of the bucket */
+    io::archive::SArchiveFile *entry;   /* +0x14 */
+    io::archive::SArchiveOpen *next;    /* +0x18: the next node of the bucket */
 };
 
 /* a slot of the library cache: one per open library (the list is ordered from the oldest to the newest) */
 struct SArchiveSlot {
     uint32_t index;        /* +0x00: the library, -1 when free */
-    SArchiveSlot *newer;   /* +0x04 */
-    SArchiveSlot *older;   /* +0x08 */
+    io::archive::SArchiveSlot *newer;   /* +0x04 */
+    io::archive::SArchiveSlot *older;   /* +0x08 */
 };
 
 /* one library (0x18 bytes) */
@@ -81,13 +81,13 @@ public:
     /* 0x59cf60: mounts a library (its file table: directories and files); returns 1, or 6 / 7 on failure */
     int Mount(const char *name, uint32_t unused);
     /* 0x59d820: the directory of that name (added when it is new) */
-    SArchiveDir *AddDir(const char *name);
+    io::archive::SArchiveDir *AddDir(const char *name);
     /* 0x59d940: inserts a file of a library record into a directory, or overwrites an existing entry */
-    void InsertFile(SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags);
+    void InsertFile(io::archive::SArchiveDir *dir, const char *name, const io::archive::SArchiveRecord *rec, uint32_t id, uint16_t flags);
     /* 0x59d470: shrinks the lists and sorts them (bit 0 of the flags) */
     void Finish();
     /* 0x59d780: the directory of that name (NULL: the root); the sorted directories are searched by bsearch */
-    SArchiveDir *FindDir(const char *name);
+    io::archive::SArchiveDir *FindDir(const char *name);
     /* 0x59df30: splits a path into the directory and the file name (the last backslash); false when there is no file name */
     bool SplitName(const char *name, char *dirBuf, char *fileBuf);
     /* 0x59e510: closes an open file (removes its node from the bucket and frees it) */
@@ -107,9 +107,9 @@ public:
     /* 0x59dd60: the handle of a library (opened when needed, through the cache of slots); -1 on failure */
     int OpenLibrary(int32_t index);
     /* 0x59dec0: moves a slot to the newest end of the cache list */
-    void MoveSlotToNewest(SArchiveSlot *slot);
+    void MoveSlotToNewest(io::archive::SArchiveSlot *slot);
     /* 0x59dfe0: the open file with that key (NULL when none) */
-    SArchiveOpen *FindOpen(uint32_t key);
+    io::archive::SArchiveOpen *FindOpen(uint32_t key);
     /* 0x59e010: opens a file of the archive by its path; returns the key of the open file, or -1 */
     int OpenFile(const char *name, uint32_t size);
 
@@ -120,33 +120,33 @@ public:
     uint32_t libCap;       /* +0x18 */
     uint32_t dirCap;       /* +0x1C */
     uint32_t dirCount;     /* +0x20 */
-    SArchiveOpen *buckets[100]; /* +0x24: the open files by key % 100 */
-    SArchiveSlot *slotOldest;  /* +0x1B4: the slot reused by the next open */
-    SArchiveSlot *slotNewest;  /* +0x1B8 */
-    SArchiveLib *libs;     /* +0x1BC */
-    SArchiveDir *dirs;     /* +0x1C0 */
+    io::archive::SArchiveOpen *buckets[100]; /* +0x24: the open files by key % 100 */
+    io::archive::SArchiveSlot *slotOldest;  /* +0x1B4: the slot reused by the next open */
+    io::archive::SArchiveSlot *slotNewest;  /* +0x1B8 */
+    io::archive::SArchiveLib *libs;     /* +0x1BC */
+    io::archive::SArchiveDir *dirs;     /* +0x1C0 */
     uint32_t dirFlags;     /* +0x1C4: bit 0 = directories sorted */
 };
 
 /* hook entry points (thiscall, the object in ECX) */
-int CC_THISCALL S4R_CLibraryArchive_Mount(CLibraryArchive *self, const char *name, uint32_t unused);
-SArchiveDir *CC_THISCALL S4R_CLibraryArchive_AddDir(CLibraryArchive *self, const char *name);
-void CC_THISCALL S4R_CLibraryArchive_InsertFile(CLibraryArchive *self, SArchiveDir *dir, const char *name, const SArchiveRecord *rec, uint32_t id, uint16_t flags);
-void CC_THISCALL S4R_CLibraryArchive_Finish(CLibraryArchive *self);
-int CC_THISCALL S4R_CLibraryArchive_OpenFile(CLibraryArchive *self, const char *name, uint32_t size);
-int CC_THISCALL S4R_CLibraryArchive_OpenLibrary(CLibraryArchive *self, int32_t index);
-int CC_THISCALL S4R_CLibraryArchive_ReadKey(CLibraryArchive *self, uint32_t key, void *dst, uint32_t size);
-int CC_THISCALL S4R_CLibraryArchive_SizeKey(CLibraryArchive *self, uint32_t key);
-void CC_THISCALL S4R_CLibraryArchive_CloseKey(CLibraryArchive *self, uint32_t key);
-int CC_THISCALL S4R_CLibraryArchive_SeekKey(CLibraryArchive *self, uint32_t key, int32_t offset, int32_t whence);
-uint8_t *CC_THISCALL S4R_CLibraryArchive_MapKey(CLibraryArchive *self, uint32_t key);
-void CC_THISCALL S4R_CLibraryArchive_UnmapView(CLibraryArchive *self, uint8_t *p);
-bool CC_THISCALL S4R_CLibraryArchive_HasFile(CLibraryArchive *self, const char *name);
-bool CC_THISCALL S4R_CLibraryArchive_SplitName(CLibraryArchive *self, const char *name, char *dirBuf, char *fileBuf);
-SArchiveDir *CC_THISCALL S4R_CLibraryArchive_FindDir(CLibraryArchive *self, const char *name);
-SArchiveOpen *CC_THISCALL S4R_CLibraryArchive_FindOpen(CLibraryArchive *self, uint32_t key);
+int CC_THISCALL S4R_CLibraryArchive_Mount(io::archive::CLibraryArchive *self, const char *name, uint32_t unused);
+io::archive::SArchiveDir *CC_THISCALL S4R_CLibraryArchive_AddDir(io::archive::CLibraryArchive *self, const char *name);
+void CC_THISCALL S4R_CLibraryArchive_InsertFile(io::archive::CLibraryArchive *self, io::archive::SArchiveDir *dir, const char *name, const io::archive::SArchiveRecord *rec, uint32_t id, uint16_t flags);
+void CC_THISCALL S4R_CLibraryArchive_Finish(io::archive::CLibraryArchive *self);
+int CC_THISCALL S4R_CLibraryArchive_OpenFile(io::archive::CLibraryArchive *self, const char *name, uint32_t size);
+int CC_THISCALL S4R_CLibraryArchive_OpenLibrary(io::archive::CLibraryArchive *self, int32_t index);
+int CC_THISCALL S4R_CLibraryArchive_ReadKey(io::archive::CLibraryArchive *self, uint32_t key, void *dst, uint32_t size);
+int CC_THISCALL S4R_CLibraryArchive_SizeKey(io::archive::CLibraryArchive *self, uint32_t key);
+void CC_THISCALL S4R_CLibraryArchive_CloseKey(io::archive::CLibraryArchive *self, uint32_t key);
+int CC_THISCALL S4R_CLibraryArchive_SeekKey(io::archive::CLibraryArchive *self, uint32_t key, int32_t offset, int32_t whence);
+uint8_t *CC_THISCALL S4R_CLibraryArchive_MapKey(io::archive::CLibraryArchive *self, uint32_t key);
+void CC_THISCALL S4R_CLibraryArchive_UnmapView(io::archive::CLibraryArchive *self, uint8_t *p);
+bool CC_THISCALL S4R_CLibraryArchive_HasFile(io::archive::CLibraryArchive *self, const char *name);
+bool CC_THISCALL S4R_CLibraryArchive_SplitName(io::archive::CLibraryArchive *self, const char *name, char *dirBuf, char *fileBuf);
+io::archive::SArchiveDir *CC_THISCALL S4R_CLibraryArchive_FindDir(io::archive::CLibraryArchive *self, const char *name);
+io::archive::SArchiveOpen *CC_THISCALL S4R_CLibraryArchive_FindOpen(io::archive::CLibraryArchive *self, uint32_t key);
 /* 0x59dae0: the file of that name in the directory (stdcall, the hook entry point too) */
-SArchiveFile *CC_STDCALL S4R_ArchiveFindFile(const char *name, SArchiveDir *dir);
+io::archive::SArchiveFile *CC_STDCALL S4R_ArchiveFindFile(const char *name, io::archive::SArchiveDir *dir);
 
 }
 }

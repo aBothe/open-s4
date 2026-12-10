@@ -5,6 +5,11 @@
 #include "s4.h"
 #include "io/FileCommon.hpp"
 
+using io::CFile;
+using io::CFileEx;
+using io::MsvcFile;
+using msvc6::MsvcString;
+
 /* ------------------------------------------------------------------------ */
 /* CFileEx (this = the IFileEx subobject at +0x50)                          */
 /* ------------------------------------------------------------------------ */

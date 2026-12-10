@@ -13,6 +13,9 @@
 #include "io/Cipher.hpp"
 #include "io/PackedEncoder.hpp"
 
+using io::CMapFile;
+using io::PackedEncoder;
+
 #define CRC_TABLE  ((const uint32_t *)0x00A34120)                                        /* the CRC-32 table */
 
 /* the block size of the original's loop (0x3D0900) */

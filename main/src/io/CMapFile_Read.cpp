@@ -8,6 +8,9 @@
 #include "io/CMapFile.hpp"
 #include "io/stream/CMemStream.hpp"
 
+using io::CMapFile;
+using io::stream::CMemStream;
+
 namespace io {
 
 /* 0x404ea0 - reads the chunk (id, a) into dst: a CMemStream over the chunk's data is given to dst's vfunc 0, which

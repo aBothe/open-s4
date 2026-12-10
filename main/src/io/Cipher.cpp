@@ -4,6 +4,9 @@
 #include "s4.h"
 #include "io/Cipher.hpp"
 
+using io::CBlockCipher;
+using msvc6::MsvcString;
+
 namespace io {
 
 /* 0x589340: the key setup of the cipher from a string (kept original, see the README) */

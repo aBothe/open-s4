@@ -20,8 +20,8 @@ public:
 };
 
 /* the hook entry points of the members (qualified, with `this` in ECX) */
-CBlockCipher *CC_THISCALL S4R_CBlockCipher_ctor(CBlockCipher *self);
-void CC_THISCALL S4R_CBlockCipher_Byte(CBlockCipher *self, uint8_t *p);
+io::CBlockCipher *CC_THISCALL S4R_CBlockCipher_ctor(io::CBlockCipher *self);
+void CC_THISCALL S4R_CBlockCipher_Byte(io::CBlockCipher *self, uint8_t *p);
 }
 
 /* 0x4e98c0: the map's data decrypted in place with the map key */

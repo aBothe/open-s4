@@ -6,6 +6,10 @@
 #include "io/CFileEx.hpp"
 #include "io/FileCommon.hpp"
 
+using io::CFileEx;
+using msvc6::CatchTypeFrame;
+using io::SFileLookup;
+
 #define FUN_0059e8a0_ArchiveHasFile ((bool (CC_THISCALL *)(void *, const char *))0x0059E8A0)
 
 namespace io {

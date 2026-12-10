@@ -20,14 +20,14 @@ namespace util {
 struct CTraceRing {
     int         next;    /* the next entry to write; negative: off */
     int         stopped; /* where it was when it was stopped, negative: it was not */
-    STraceEntry entries[0x800];
+    util::STraceEntry entries[0x800];
 
     void Stop();                        /* 0x4f0710: stop writing and remember the position */
     void Dump(unsigned level, int unused); /* 0x4f0720: print the entries in order to the trace (ret 8) */
 };
 }
 
-void CC_THISCALL S4R_CTraceRing_Stop(CTraceRing *self);
-void CC_THISCALL S4R_CTraceRing_Dump(CTraceRing *self, unsigned level, int unused);
+void CC_THISCALL S4R_CTraceRing_Stop(util::CTraceRing *self);
+void CC_THISCALL S4R_CTraceRing_Dump(util::CTraceRing *self, unsigned level, int unused);
 
 #endif

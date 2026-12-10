@@ -2,12 +2,12 @@
  *
  * S4::CMapFile (RTTI ".?AVCMapFile@S4@@", vtable 0x5C1B40): the chunk file of the save games and the
  * maps (BaseLib's chunk file, called "ChunkFile" in the older notes). 0x480 bytes, built on the stack
- * of the callers. It holds the file (a CFile at +0x0C, inside MapFileSub), the name and mode of the
- * open file, the header word, and two VC6 trees of chunks (MapTree) with their nodes' values.
+ * of the callers. It holds the file (a io::CFile at +0x0C, inside io::MapFileSub), the name and mode of the
+ * open file, the header word, and two VC6 trees of chunks (io::MapTree) with their nodes' values.
  *
  * The members that are rebuilt (io/CMapFile.cpp): the constructor (0x403810), the destructor (0x403CE0,
  * the deleting one 0x4039D0 is original and calls it), Open (0x403F90), Close (0x404220), the CRC of a
- * file range (0x404E10), the sub-object's constructor (0x406C50) and its wrappers around the CFile
+ * file range (0x404E10), the sub-object's constructor (0x406C50) and its wrappers around the io::CFile
  * (0x407500, 0x407520, 0x407560, 0x407580) and the chunk record writer (0x404AF0, WriteChunk). Still original:
  * the tree helpers (the VC6 std::map code at 0x4053D0-0x406940, the node factory 0x406920 and the chunk reader
  * 0x4043E0-0x404AF0), the
@@ -22,33 +22,33 @@
 /* a node of the chunk trees (VC6 std::map<key, value>): 0x18 bytes */
 namespace io {
 struct MapNode {
-    MapNode  *left;   /* +0x00 */
-    MapNode  *parent; /* +0x04 */
-    MapNode  *right;  /* +0x08 */
+    io::MapNode  *left;   /* +0x00 */
+    io::MapNode  *parent; /* +0x04 */
+    io::MapNode  *right;  /* +0x08 */
     uint32_t  key;    /* +0x0C */
     void     *value;  /* +0x10: the chunk's data, freed when the file is closed */
     int       color;  /* +0x14: 1 black, 0 red */
 };
 }
 
-/* a tree object inside CMapFile (0x10 bytes): its header node and count */
+/* a tree object inside io::CMapFile (0x10 bytes): its header node and count */
 namespace io {
 struct MapTree {
     uint8_t   flagA;  /* +0x00 (the file's flag from the constructor argument) */
     uint8_t   flagB;  /* +0x01 */
     uint8_t   pad[2];
-    MapNode  *head;   /* +0x04: the header node (left = first, right = last, parent = root) */
+    io::MapNode  *head;   /* +0x04: the header node (left = first, right = last, parent = root) */
     uint32_t  extra;  /* +0x08 */
     int       size;   /* +0x0C */
 };
 }
 
-/* the sub-object at CMapFile+0x08 (0x38 bytes): a flag byte, then the CFile (its name is "test",
- * its delimiters " /\n\r\t"), then an error word that the CFile wrappers test */
+/* the sub-object at io::CMapFile+0x08 (0x38 bytes): a flag byte, then the io::CFile (its name is "test",
+ * its delimiters " /\n\r\t"), then an error word that the io::CFile wrappers test */
 namespace io {
 struct MapFileSub {
     uint8_t flag;   /* +0x00 */
-    CFile   file;   /* +0x04: the file, at CMapFile+0x0C */
+    io::CFile   file;   /* +0x04: the file, at io::CMapFile+0x0C */
     int     error;  /* +0x34 */
 
     void Init(uint8_t f);                       /* 0x406c50 */
@@ -67,20 +67,20 @@ public:
     uint8_t     isOpen;        /* +0x05: set by Open, cleared by Close */
     uint8_t     inited;        /* +0x06: set by the constructor */
     uint8_t     pad07;
-    MapFileSub  sub;           /* +0x08 */
-    MsvcString  name;          /* +0x40: the name of the open file */
+    io::MapFileSub  sub;           /* +0x08 */
+    msvc6::MsvcString  name;          /* +0x40: the name of the open file */
     int         position;      /* +0x50: the tell position of the file (after the header word) */
     unsigned    mode;          /* +0x54: the open mode */
     unsigned    header;        /* +0x58: the header word read or written */
-    MapTree     trees1;        /* +0x5C: chunk tree 1 (its head at +0x60, count at +0x68) */
-    MapTree     trees2;        /* +0x6C: chunk tree 2 (its head at +0x70, count at +0x78) */
+    io::MapTree     trees1;        /* +0x5C: chunk tree 1 (its head at +0x60, count at +0x68) */
+    io::MapTree     trees2;        /* +0x6C: chunk tree 2 (its head at +0x70, count at +0x78) */
     unsigned    table[256];    /* +0x7C: the chunk table, cleared by Close */
     unsigned    pad47c;        /* +0x47C */
 
     /* the members (the object is built in place by the callers) */
     void     Construct(uint8_t flag);                             /* 0x403810 */
     void     Destruct();                                          /* 0x403CE0 */
-    void     Open(const MsvcString *name, unsigned mode, bool check); /* 0x403F90 */
+    void     Open(const msvc6::MsvcString *name, unsigned mode, bool check); /* 0x403F90 */
     void     Close();                                             /* 0x404220 */
     unsigned Crc(unsigned from, unsigned to);                     /* 0x404E10 */
 
@@ -95,43 +95,43 @@ public:
 };
 }
 
-static_assert(sizeof(MapNode) == 0x18, "MapNode");
-static_assert(sizeof(MapTree) == 0x10, "MapTree");
-static_assert(sizeof(MapFileSub) == 0x38, "MapFileSub");
-static_assert(sizeof(CMapFile) == 0x480, "CMapFile");
-static_assert(__builtin_offsetof(CMapFile, sub) == 0x08, "sub");
-static_assert(__builtin_offsetof(CMapFile, name) == 0x40, "name");
-static_assert(__builtin_offsetof(CMapFile, position) == 0x50, "position");
-static_assert(__builtin_offsetof(CMapFile, trees1) == 0x5C, "trees1");
-static_assert(__builtin_offsetof(CMapFile, trees2) == 0x6C, "trees2");
-static_assert(__builtin_offsetof(CMapFile, table) == 0x7C, "table");
+static_assert(sizeof(io::MapNode) == 0x18, "io::MapNode");
+static_assert(sizeof(io::MapTree) == 0x10, "io::MapTree");
+static_assert(sizeof(io::MapFileSub) == 0x38, "io::MapFileSub");
+static_assert(sizeof(io::CMapFile) == 0x480, "io::CMapFile");
+static_assert(__builtin_offsetof(io::CMapFile, sub) == 0x08, "sub");
+static_assert(__builtin_offsetof(io::CMapFile, name) == 0x40, "name");
+static_assert(__builtin_offsetof(io::CMapFile, position) == 0x50, "position");
+static_assert(__builtin_offsetof(io::CMapFile, trees1) == 0x5C, "trees1");
+static_assert(__builtin_offsetof(io::CMapFile, trees2) == 0x6C, "trees2");
+static_assert(__builtin_offsetof(io::CMapFile, table) == 0x7C, "table");
 
 /* hook entry points (original addresses in the comments) */
-CMapFile *CC_THISCALL S4R_CMapFile_ctor(CMapFile *self, int flag);                  /* 0x403810 */
-void CC_FASTCALL S4R_CMapFile_dtor(CMapFile *self);                            /* 0x403ce0 */
-void CC_THISCALL S4R_CMapFile_Open(CMapFile *self, const MsvcString *name, unsigned mode, int check); /* 0x403f90 */
-void CC_FASTCALL S4R_CMapFile_Close(CMapFile *self);                           /* 0x404220 */
-unsigned CC_THISCALL S4R_CMapFile_Crc(CMapFile *self, unsigned from, unsigned to); /* 0x404e10 */
-void CC_THISCALL S4R_MapFileSub_Init(MapFileSub *self, int flag);              /* 0x406c50 */
-bool CC_THISCALL S4R_MapFileSub_Close(MapFileSub *self);                       /* 0x407500 */
-int  CC_THISCALL S4R_MapFileSub_Read(MapFileSub *self, void *buf, unsigned size); /* 0x407520 */
-void CC_THISCALL S4R_MapFileSub_Write(MapFileSub *self, const void *buf, unsigned size); /* 0x407560 */
-void CC_THISCALL S4R_MapFileSub_Seek(MapFileSub *self, long offset, int origin); /* 0x407580 */
+io::CMapFile *CC_THISCALL S4R_CMapFile_ctor(io::CMapFile *self, int flag);                  /* 0x403810 */
+void CC_FASTCALL S4R_CMapFile_dtor(io::CMapFile *self);                            /* 0x403ce0 */
+void CC_THISCALL S4R_CMapFile_Open(io::CMapFile *self, const msvc6::MsvcString *name, unsigned mode, int check); /* 0x403f90 */
+void CC_FASTCALL S4R_CMapFile_Close(io::CMapFile *self);                           /* 0x404220 */
+unsigned CC_THISCALL S4R_CMapFile_Crc(io::CMapFile *self, unsigned from, unsigned to); /* 0x404e10 */
+void CC_THISCALL S4R_MapFileSub_Init(io::MapFileSub *self, int flag);              /* 0x406c50 */
+bool CC_THISCALL S4R_MapFileSub_Close(io::MapFileSub *self);                       /* 0x407500 */
+int  CC_THISCALL S4R_MapFileSub_Read(io::MapFileSub *self, void *buf, unsigned size); /* 0x407520 */
+void CC_THISCALL S4R_MapFileSub_Write(io::MapFileSub *self, const void *buf, unsigned size); /* 0x407560 */
+void CC_THISCALL S4R_MapFileSub_Seek(io::MapFileSub *self, long offset, int origin); /* 0x407580 */
 
 /* the chunk reader (io/CMapFile_Read.cpp); the hook entry point (thiscall, the file in ECX) */
-bool CC_THISCALL S4R_CMapFile_ReadChunk(CMapFile *self, unsigned id, unsigned a, void *dst, unsigned optional); /* 0x404ea0 */
+bool CC_THISCALL S4R_CMapFile_ReadChunk(io::CMapFile *self, unsigned id, unsigned a, void *dst, unsigned optional); /* 0x404ea0 */
 /* the CBBException of the chunk errors (io/CMapFile.cpp): the object is its vtable only, thrown as the original does */
 void S4R_ThrowCBBException();
 
 /* the chunk record and its helpers (io/CMapFile_Chunks.cpp and io/ChunkRecord.cpp) */
-void CC_THISCALL S4R_CMapFile_WriteChunk(CMapFile *self, unsigned id, unsigned a, unsigned size, const void *data, unsigned zero); /* 0x404af0 */
+void CC_THISCALL S4R_CMapFile_WriteChunk(io::CMapFile *self, unsigned id, unsigned a, unsigned size, const void *data, unsigned zero); /* 0x404af0 */
 unsigned CC_CDECL S4R_PackedBound(unsigned n);                                    /* 0x5891e0 */
 unsigned CC_CDECL S4R_PackedCompress(uint8_t *out, const uint8_t *in, unsigned n); /* 0x404be0 */
 void CC_STDCALL S4R_RecordEncrypt(void *data, unsigned len);                      /* 0x404c90 */
 unsigned CC_STDCALL S4R_RecordChecksum(const uint8_t *p, unsigned n);             /* 0x404da0 */
 
 /* the save writers (io/CMapFile_Chunks.cpp): the section header record and an object's chunk */
-void CC_THISCALL S4R_CMapFile_WriteSection(CMapFile *self, const char *name);     /* 0x405020 */
-void CC_THISCALL S4R_CMapFile_WriteObject(CMapFile *self, unsigned id, unsigned a, void *obj, unsigned zero); /* 0x404F80 */
+void CC_THISCALL S4R_CMapFile_WriteSection(io::CMapFile *self, const char *name);     /* 0x405020 */
+void CC_THISCALL S4R_CMapFile_WriteObject(io::CMapFile *self, unsigned id, unsigned a, void *obj, unsigned zero); /* 0x404F80 */
 
 #endif

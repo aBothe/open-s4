@@ -8,11 +8,11 @@
 namespace io {
 class CFileSystem {
 public:
-    bool StartupCheck(int a) { return ((bool (CC_THISCALL *)(CFileSystem *, int))VFUNC(this, 1))(this, a); }
+    bool StartupCheck(int a) { return ((bool (CC_THISCALL *)(io::CFileSystem *, int))VFUNC(this, 1))(this, a); }
     /* std::string out; returns whether a file matching `pattern` was found */
-    bool FindFile(MsvcString *out, const char *pattern, int flags)
+    bool FindFile(msvc6::MsvcString *out, const char *pattern, int flags)
     {
-        return ((bool (CC_THISCALL *)(CFileSystem *, MsvcString *, const char *, int))VFUNC(this, 2))(this, out, pattern, flags);
+        return ((bool (CC_THISCALL *)(io::CFileSystem *, msvc6::MsvcString *, const char *, int))VFUNC(this, 2))(this, out, pattern, flags);
     }
 };
 }

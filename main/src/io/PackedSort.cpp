@@ -5,7 +5,11 @@
  * in the table after the pairs are taken.
  */
 #include "s4.h"
+#include "io/PackedDecoder.hpp"
 #include "io/PackedEncoder.hpp"
+
+using io::PackedDecoder;
+using io::PackedEncoder;
 
 namespace io {
 

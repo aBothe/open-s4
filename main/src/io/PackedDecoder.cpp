@@ -14,6 +14,9 @@
 #include "io/PackedEncoder.hpp"
 #include "io/Cipher.hpp"
 
+using io::PackedDecoder;
+using io::PackedEncoder;
+
 namespace io {
 
 namespace {

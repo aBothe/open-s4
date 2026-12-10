@@ -5,6 +5,8 @@
 #include "s4.h"
 #include "io/stream/COStrStream.hpp"
 
+using io::stream::COStrStream;
+
 namespace io {
 namespace stream {
 

@@ -1,4 +1,4 @@
-/* io/FileCommon.hpp - what CFile and CFileEx share: the C runtime's FILE, the tracked fopen, the archive, the
+/* io/FileCommon.hpp - what io::CFile and io::CFileEx share: the C runtime's FILE, the tracked fopen, the archive, the
  * exception a failed file operation throws (private to CFile.cpp and CFileEx.cpp) */
 #ifndef S4R_FILECOMMON_HPP
 #define S4R_FILECOMMON_HPP
@@ -25,8 +25,8 @@ struct MsvcFile {
 /* ------------------------------------------------------------------------ */
 
 /* BaseLib's tracked fopen and its list of open files (debug bookkeeping) */
-#define FUN_0059ed00_TrackedFopen  ((MsvcFile * (CC_CDECL *)(const char *, const char *, const char *, int))0x0059ED00)
-#define FUN_0059f210_FindOpenFile  ((void *(CC_CDECL *)(MsvcFile *, const char *, const char *, int))0x0059F210)
+#define FUN_0059ed00_TrackedFopen  ((io::MsvcFile * (CC_CDECL *)(const char *, const char *, const char *, int))0x0059ED00)
+#define FUN_0059f210_FindOpenFile  ((void *(CC_CDECL *)(io::MsvcFile *, const char *, const char *, int))0x0059F210)
 #define FUN_0059f0f0_RemoveOpenFile ((void (CC_CDECL *)(void *))0x0059F0F0)
 
 /* the game's archive file system (object at 0xA32D10): handle based */
@@ -45,14 +45,14 @@ struct MsvcFile {
 #define TI_CBBFileException        ((const void *)0x0060D930)
 #define CBBFILEEXCEPTION_SIZE      0x118
 
-#define crt_fread    ((size_t (CC_CDECL *)(void *, size_t, size_t, MsvcFile *))IAT_PTR(0x005C16C4))
-#define crt_fwrite   ((size_t (CC_CDECL *)(const void *, size_t, size_t, MsvcFile *))IAT_PTR(0x005C16C0))
-#define crt_fseek    ((int (CC_CDECL *)(MsvcFile *, long, int))IAT_PTR(0x005C16B8))
-#define crt_ftell    ((long (CC_CDECL *)(MsvcFile *))IAT_PTR(0x005C16BC))
-#define crt_fclose   ((int (CC_CDECL *)(MsvcFile *))IAT_PTR(0x005C16C8))
+#define crt_fread    ((size_t (CC_CDECL *)(void *, size_t, size_t, io::MsvcFile *))IAT_PTR(0x005C16C4))
+#define crt_fwrite   ((size_t (CC_CDECL *)(const void *, size_t, size_t, io::MsvcFile *))IAT_PTR(0x005C16C0))
+#define crt_fseek    ((int (CC_CDECL *)(io::MsvcFile *, long, int))IAT_PTR(0x005C16B8))
+#define crt_ftell    ((long (CC_CDECL *)(io::MsvcFile *))IAT_PTR(0x005C16BC))
+#define crt_fclose   ((int (CC_CDECL *)(io::MsvcFile *))IAT_PTR(0x005C16C8))
 #define crt_vsprintf ((int (CC_CDECL *)(char *, const char *, va_list))IAT_PTR(0x005C16B4))
 
-static inline MsvcFile *&FileFp(CFile *f) { return *(MsvcFile **)&f->field2c; }
+static inline io::MsvcFile *&FileFp(io::CFile *f) { return *(io::MsvcFile **)&f->field2c; }
 
 static inline void __attribute__((noinline)) ThrowFileException(int code, const char *name)
 {
@@ -64,7 +64,7 @@ static inline void __attribute__((noinline)) ThrowFileException(int code, const 
 
 
 /* CFile.cpp: shared with CFileEx.cpp */
-void ModeString(CFile *self, unsigned mode, char *out); /* the fopen mode text of a BaseLib mode */
-void CFile_Destroy(CFile *self);                         /* the members of CFile's destructor after the vptr store */
+void ModeString(io::CFile *self, unsigned mode, char *out); /* the fopen mode text of a BaseLib mode */
+void CFile_Destroy(io::CFile *self);                         /* the members of io::CFile's destructor after the vptr store */
 
 #endif

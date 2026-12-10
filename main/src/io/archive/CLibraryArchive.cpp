@@ -5,6 +5,8 @@
 #include "s4.h"
 #include "io/archive/CLibraryArchive.hpp"
 
+using io::archive::CLibraryArchive;
+
 static_assert(sizeof(io::archive::SArchiveRecord) == 0x18, "record size");
 static_assert(sizeof(io::archive::SArchiveDir) == 0x10, "directory size");
 static_assert(sizeof(io::archive::SArchiveFile) == 0x20, "file size");

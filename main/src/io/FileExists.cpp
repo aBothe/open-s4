@@ -5,6 +5,9 @@
 #include "s4.h"
 #include "io/FileLookup.hpp"
 
+using io::CFileEx;
+using msvc6::CatchTypeFrame;
+
 namespace io {
 
 /* the open of the file in read mode (CFileEx::Open, mode 6, call site FileEx.h line 0x5C) and its Close (line 0x92),

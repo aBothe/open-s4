@@ -24,8 +24,8 @@ struct PackedDecoder {
     uint32_t  bits;       /* +0x90: the bit buffer, the next bit is the most significant */
     int       nbits;      /* +0x94: bits in the buffer */
 
-    static PackedDecoder *New();                                /* 0x589230: operator new and the constructor */
-    static void Delete(PackedDecoder *self);                    /* 0x589270: destructor and operator delete */
+    static io::PackedDecoder *New();                                /* 0x589230: operator new and the constructor */
+    static void Delete(io::PackedDecoder *self);                    /* 0x589270: destructor and operator delete */
     void Construct();                                           /* 0x5a0c10 (with 0x5a0b40 for the tables) */
     void Destruct();                                            /* 0x5a0c80 (with 0x5a0bb0) */
 
@@ -37,7 +37,7 @@ struct PackedDecoder {
 
 }
 
-static_assert(sizeof(io::PackedDecoder) == 0x98, "PackedDecoder");
+static_assert(sizeof(io::PackedDecoder) == 0x98, "io::PackedDecoder");
 
 /* hook entry points (original addresses in the comments) */
 unsigned CC_STDCALL S4R_PackedDecodeDriver(uint8_t *dst, unsigned size, const uint8_t *src, unsigned srcLen, unsigned archive); /* 0x59dd00 */

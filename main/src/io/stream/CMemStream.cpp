@@ -4,6 +4,8 @@
 #include "s4.h"
 #include "io/stream/CMemStream.hpp"
 
+using io::stream::CMemStream;
+
 static_assert(__builtin_offsetof(io::stream::CMemStream, mode) == 0x04, "stream layout");
 static_assert(__builtin_offsetof(io::stream::CMemStream, size) == 0x08, "stream layout");
 static_assert(__builtin_offsetof(io::stream::CMemStream, base) == 0x0C, "stream layout");

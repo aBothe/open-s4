@@ -14,6 +14,11 @@
 #include "io/PackedEncoder.hpp"
 #include <string.h>
 
+using io::PackedEncoder;
+using io::PackedCode;
+using io::PackedCodeTable;
+using io::PackedBits;
+
 namespace io {
 
 namespace {

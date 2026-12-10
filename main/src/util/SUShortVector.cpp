@@ -1,5 +1,8 @@
 /* SUShortVector.cpp - SUShortVector (SUShortVector.hpp): the std::vector<unsigned short> of the eco sectors */
 #include "s4.h"
+#include "util/SUShortVector.hpp"
+
+using util::SUShortVector;
 
 void SUShortVector::PushBack(uint16_t value)
 {

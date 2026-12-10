@@ -21,10 +21,10 @@ struct DwordVector {
     void InsertN(uint32_t *pos, uint32_t count, const uint32_t *value);
 };
 
-static_assert(offsetof(DwordVector, begin) == 0x04, "begin");
-static_assert(offsetof(DwordVector, end) == 0x08, "end");
-static_assert(offsetof(DwordVector, cap) == 0x0C, "cap");
-static_assert(sizeof(DwordVector) == 0x10, "DwordVector size");
+static_assert(offsetof(util::DwordVector, begin) == 0x04, "begin");
+static_assert(offsetof(util::DwordVector, end) == 0x08, "end");
+static_assert(offsetof(util::DwordVector, cap) == 0x0C, "cap");
+static_assert(sizeof(util::DwordVector) == 0x10, "util::DwordVector size");
 
 /* 0x417E80 (cdecl, three arguments): copies the dwords of [first, last) to dest and returns the end of the copy */
 uint32_t *CopyDwords(const uint32_t *first, const uint32_t *last, uint32_t *dest);
