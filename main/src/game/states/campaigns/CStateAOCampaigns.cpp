@@ -15,7 +15,7 @@
 using engine::CEvn_Event;
 using game::states::CGameState;
 using game::CGameStateHandler;
-using game::states::campaigns::CStateAOCampaigns;
+using game::states::addons::CStateAOCampaigns;
 
 #define AOCampaignsDialogProc   ((GuiDialogProc)0x00530D60) /* original: the add-on's main screen */
 #define g_aoCampRenderInit      GAME_VAR(uint8_t, 0x007B439C) /* bit 0: the last render time is set */
@@ -42,7 +42,7 @@ CGameState *CC_CDECL CStateAOCampaigns::Create(int unused) { return new CStateAO
 CStateAOCampaigns::CStateAOCampaigns(int)
 {
     SetGuiModeIfNeeded();
-    addons::CAddOn::Current()->ShowStartScreen(0, (int)(uintptr_t)AOCampaignsDialogProc);
+    ::addons::CAddOn::Current()->ShowStartScreen(0, (int)(uintptr_t)AOCampaignsDialogProc);
     Open();
 }
 
@@ -97,7 +97,7 @@ bool CStateAOCampaigns::HandleEvent(const CEvn_Event *ev)
     case CMD_AO_MAIN_MENU: /* 0x1F37: back to the main menu's screens */
         SaveAILevelIfChanged();
         engine::IGuiEngine::Current()->CloseDialog(0);
-        addons::CAddOn::Current()->ShowMainScreen(0, (int)(uintptr_t)AO_MAIN_SCREEN_PROC);
+        ::addons::CAddOn::Current()->ShowMainScreen(0, (int)(uintptr_t)AO_MAIN_SCREEN_PROC);
         PushBackState(STATE_MAIN_MENU, 0);
         break;
     case CMD_AO_STATE_38: /* 0x1F38 */

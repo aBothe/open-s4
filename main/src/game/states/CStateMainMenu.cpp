@@ -48,7 +48,7 @@ using game::CGameSettings;
 using game::states::CGameState;
 using game::CGameStateHandler;
 using game::states::menus::CStateMainMenu;
-using addons::IExtraCD;
+using ::addons::IExtraCD;
 using engine::IGuiEngine;
 using game::states::MenuEntry;
 using msvc6::MsvcString;
@@ -495,12 +495,12 @@ void CC_CDECL S4R_InitGameSetupDialog()
         return;
 
     /* bit 0: the races of the Add-On or of Mission CD 2/3 can be used */
-    if (addons::CAddOn::Current())
-        UpdateAddOnFlag(addons::CAddOn::Current());
+    if (::addons::CAddOn::Current())
+        UpdateAddOnFlag(::addons::CAddOn::Current());
     if (!(g_setupFlags & 1)) {
-        if (addons::CMissionCD2::Current())
-            UpdateAddOnFlag(addons::CMissionCD2::Current());
-        if (!(g_setupFlags & 1) && addons::CMissionCD3::Current() && addons::CMissionCD3::Current()->IsAvailable())
+        if (::addons::CMissionCD2::Current())
+            UpdateAddOnFlag(::addons::CMissionCD2::Current());
+        if (!(g_setupFlags & 1) && ::addons::CMissionCD3::Current() && ::addons::CMissionCD3::Current()->IsAvailable())
             g_setupFlags |= 1;
     }
 
@@ -517,14 +517,14 @@ void CC_CDECL S4R_InitGameSetupDialog()
     SetDialogText(0x9CA, 0x804);
     SetDialogText(0x9CD, 0x129);
 
-    bool newRaces = addons::CAddOn::Current()->IsAvailable() || addons::CMissionCD2::Current()->IsAvailable();
+    bool newRaces = ::addons::CAddOn::Current()->IsAvailable() || ::addons::CMissionCD2::Current()->IsAvailable();
     engine::IGuiEngine::Current()->SetControlVisibility(g_currentDialog, 0x9CD, newRaces);
-    newRaces = addons::CAddOn::Current()->IsAvailable() || addons::CMissionCD2::Current()->IsAvailable();
+    newRaces = ::addons::CAddOn::Current()->IsAvailable() || ::addons::CMissionCD2::Current()->IsAvailable();
     engine::IGuiEngine::Current()->SetControlVisibility(g_currentDialog, 0x9CC, newRaces);
     engine::IGuiEngine::Current()->SelectControl(g_currentDialog, 0x9CC, g_setupFlags & 1);
 
-    bool anyAddOn = addons::CMissionCD::Current()->IsAvailable() || addons::CAddOn::Current()->IsAvailable() ||
-                    addons::CMissionCD2::Current()->IsAvailable() || addons::CMissionCD3::Current()->IsAvailable();
+    bool anyAddOn = ::addons::CMissionCD::Current()->IsAvailable() || ::addons::CAddOn::Current()->IsAvailable() ||
+                    ::addons::CMissionCD2::Current()->IsAvailable() || ::addons::CMissionCD3::Current()->IsAvailable();
     engine::IGuiEngine::Current()->EnableControl(g_currentDialog, 0x9CB, anyAddOn);
     engine::IGuiEngine::Current()->EnableControl(g_currentDialog, 0x991, g_currentDialog == DLG_SETUP_SINGLE);
     S4R_Log("game setup dialog 0x%X: new races checkbox %s, %s, add-on settings %s", g_currentDialog,
@@ -563,7 +563,7 @@ void CC_CDECL S4R_UpdateLobbyList()
             engine::IGuiEngine::Current()->SetControlVisibility(DLG_LOBBY, row[0], true);
             engine::IGuiEngine::Current()->EnableControl(DLG_LOBBY, row[0],
                                      SESSION_PLAYERS(SESSION(idx)) < SESSION_MAX_PLAYERS(SESSION(idx)));
-            if (!addons::CAddOn::Current()->IsAvailable() && !addons::CMissionCD2::Current()->IsAvailable())
+            if (!::addons::CAddOn::Current()->IsAvailable() && !::addons::CMissionCD2::Current()->IsAvailable())
                 engine::IGuiEngine::Current()->EnableControl(DLG_LOBBY, row[0], !(SESSION_NEEDS_ADDON(SESSION(idx)) & 1));
 
             const char *map = SESSION_MAP(SESSION(idx));
@@ -692,15 +692,15 @@ static void FillMenuTable(void)
 static int InstalledAddOnCombination(void)
 {
     int combo;
-    if (addons::CMissionCD::Current()->IsAvailable() && addons::CAddOn::Current()->IsAvailable() && addons::CMissionCD2::Current()->IsAvailable())
+    if (::addons::CMissionCD::Current()->IsAvailable() && ::addons::CAddOn::Current()->IsAvailable() && ::addons::CMissionCD2::Current()->IsAvailable())
         combo = 7;
-    else if (addons::CMissionCD2::Current()->IsAvailable())
-        combo = addons::CMissionCD::Current()->IsAvailable() ? 5 : (addons::CAddOn::Current()->IsAvailable() ? 6 : 4);
-    else if (addons::CAddOn::Current()->IsAvailable())
-        combo = addons::CMissionCD::Current()->IsAvailable() ? 3 : 2;
+    else if (::addons::CMissionCD2::Current()->IsAvailable())
+        combo = ::addons::CMissionCD::Current()->IsAvailable() ? 5 : (::addons::CAddOn::Current()->IsAvailable() ? 6 : 4);
+    else if (::addons::CAddOn::Current()->IsAvailable())
+        combo = ::addons::CMissionCD::Current()->IsAvailable() ? 3 : 2;
     else
-        combo = addons::CMissionCD::Current()->IsAvailable() ? 1 : 0;
-    if (addons::CMissionCD3::Current()->IsAvailable())
+        combo = ::addons::CMissionCD::Current()->IsAvailable() ? 1 : 0;
+    if (::addons::CMissionCD3::Current()->IsAvailable())
         combo += 8;
     return combo;
 }

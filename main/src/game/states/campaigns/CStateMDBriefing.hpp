@@ -10,7 +10,7 @@
  * Factory 0x4D7D30 (state factory, param = mission << 16 | campaign), 0x10 bytes, vtable 0x5D9BBC. The screens are the
  * Mission CD's dialog 5 (procedure 0x5452D0). Its states come from CStateMDCampaigns (the campaign states push it) and
  * the mission OK starts the map through the Mission CD's map files. */
-namespace game::states::campaigns {
+namespace game::states::addons {
 class CStateMDBriefing : public CGameState {
 public:
     explicit CStateMDBriefing(int param);                    /* 0x4d7ff0: param = mission << 16 | campaign */
@@ -42,12 +42,12 @@ static_assert(offsetof(CStateMDBriefing, m_previewShown) == 0xC, "CStateMDBriefi
 static_assert(sizeof(CStateMDBriefing) == 0x10, "CStateMDBriefing is the 0x10-byte object of the factory");
 }
 
-game::states::campaigns::CStateMDBriefing *CC_THISCALL S4R_CStateMDBriefing_ctor(game::states::campaigns::CStateMDBriefing *self, int param);
-game::states::campaigns::CStateMDBriefing *CC_THISCALL S4R_CStateMDBriefing_DeletingDtor(game::states::campaigns::CStateMDBriefing *self, int flags);
-void CC_THISCALL S4R_CStateMDBriefing_dtor(game::states::campaigns::CStateMDBriefing *self);
-bool CC_THISCALL S4R_CStateMDBriefing_Run(game::states::campaigns::CStateMDBriefing *self);
-bool CC_THISCALL S4R_CStateMDBriefing_HandleEvent(game::states::campaigns::CStateMDBriefing *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateMDBriefing_Open(game::states::campaigns::CStateMDBriefing *self);
-bool CC_THISCALL S4R_CStateMDBriefing_CreateGui(game::states::campaigns::CStateMDBriefing *self, void *guiSet);
+game::states::addons::CStateMDBriefing *CC_THISCALL S4R_CStateMDBriefing_ctor(game::states::addons::CStateMDBriefing *self, int param);
+game::states::addons::CStateMDBriefing *CC_THISCALL S4R_CStateMDBriefing_DeletingDtor(game::states::addons::CStateMDBriefing *self, int flags);
+void CC_THISCALL S4R_CStateMDBriefing_dtor(game::states::addons::CStateMDBriefing *self);
+bool CC_THISCALL S4R_CStateMDBriefing_Run(game::states::addons::CStateMDBriefing *self);
+bool CC_THISCALL S4R_CStateMDBriefing_HandleEvent(game::states::addons::CStateMDBriefing *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateMDBriefing_Open(game::states::addons::CStateMDBriefing *self);
+bool CC_THISCALL S4R_CStateMDBriefing_CreateGui(game::states::addons::CStateMDBriefing *self, void *guiSet);
 
 #endif

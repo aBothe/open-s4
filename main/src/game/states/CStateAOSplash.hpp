@@ -8,7 +8,7 @@
 /* The Add-On splash (factory 0x4C06A0, vtable 0x5D8970, 4 bytes): the start screen of the add-on (dialog 8 of
  * "Menu\GuiSetAOStartscreens.dat", procedure 0x532AD0 original) shown before the add-on's menus. Esc ends it and
  * stops the music and the sounds; event 0x1F57 ends it without that. */
-namespace game::states {
+namespace game::states::addons {
 class CStateAOSplash : public CGameState {
 public:
     explicit CStateAOSplash(int param);               /* 0x4c0700 */
@@ -21,12 +21,12 @@ public:
 };
 }
 
-bool CC_THISCALL S4R_CStateAOSplash_Run(game::states::CStateAOSplash *self);
-bool CC_THISCALL S4R_CStateAOSplash_HandleEvent(game::states::CStateAOSplash *self, const engine::CEvn_Event *ev);
-game::states::CStateAOSplash *CC_THISCALL S4R_CStateAOSplash_ctor(game::states::CStateAOSplash *self, int param);
-game::states::CStateAOSplash *CC_THISCALL S4R_CStateAOSplash_DeletingDtor(game::states::CStateAOSplash *self, int flags);
-void CC_THISCALL S4R_CStateAOSplash_dtor(game::states::CStateAOSplash *self);
-void CC_THISCALL S4R_CStateAOSplash_Open(game::states::CStateAOSplash *self);
-bool CC_THISCALL S4R_CStateAOSplash_CreateGui(game::states::CStateAOSplash *self, void *guiSet);
+bool CC_THISCALL S4R_CStateAOSplash_Run(game::states::addons::CStateAOSplash *self);
+bool CC_THISCALL S4R_CStateAOSplash_HandleEvent(game::states::addons::CStateAOSplash *self, const engine::CEvn_Event *ev);
+game::states::addons::CStateAOSplash *CC_THISCALL S4R_CStateAOSplash_ctor(game::states::addons::CStateAOSplash *self, int param);
+game::states::addons::CStateAOSplash *CC_THISCALL S4R_CStateAOSplash_DeletingDtor(game::states::addons::CStateAOSplash *self, int flags);
+void CC_THISCALL S4R_CStateAOSplash_dtor(game::states::addons::CStateAOSplash *self);
+void CC_THISCALL S4R_CStateAOSplash_Open(game::states::addons::CStateAOSplash *self);
+bool CC_THISCALL S4R_CStateAOSplash_CreateGui(game::states::addons::CStateAOSplash *self, void *guiSet);
 
 #endif

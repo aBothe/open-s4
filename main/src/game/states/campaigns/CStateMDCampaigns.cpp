@@ -16,7 +16,7 @@
 using engine::CEvn_Event;
 using game::states::CGameState;
 using game::CGameStateHandler;
-using game::states::campaigns::CStateMDCampaigns;
+using game::states::addons::CStateMDCampaigns;
 
 #define MDCampaignsDialogProc   ((GuiDialogProc)0x005462B0) /* original: the Mission CD's campaigns screen */
 #define MAIN_SCREEN_PROC        S4R_MainScreenDialogProc /* 0x540420: the main menu's screens (ShowMainScreen) */
@@ -33,7 +33,7 @@ using game::states::campaigns::CStateMDCampaigns;
 #define MD_FACTORY_4D99E0       ((GameStateFactory)0x004D99E0)
 #define MD_FACTORY_4D9610       ((GameStateFactory)0x004D9610)
 #define MD_FACTORY_4DA750       ((GameStateFactory)0x004DA750)
-#define MD_FACTORY_4D7D30       (&game::states::campaigns::CStateMDBriefing::Create) /* 0x4D7D30 */
+#define MD_FACTORY_4D7D30       (&game::states::addons::CStateMDBriefing::Create) /* 0x4D7D30 */
 #define MD_FACTORY_4DA2F0       ((GameStateFactory)0x004DA2F0)
 
 /* 0x4D9DC0 */
@@ -47,7 +47,7 @@ CStateMDCampaigns::CStateMDCampaigns(int)
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(-1);
-    addons::CMissionCD::Current()->ShowStartScreen(0, (int)(uintptr_t)MDCampaignsDialogProc);
+    ::addons::CMissionCD::Current()->ShowStartScreen(0, (int)(uintptr_t)MDCampaignsDialogProc);
     Open();
 }
 
@@ -103,7 +103,7 @@ bool CStateMDCampaigns::HandleEvent(const CEvn_Event *ev)
     case CMD_MD_MAIN_MENU: /* 0x1B5A: back to the main menu's screens */
         SaveAILevelIfChanged();
         engine::IGuiEngine::Current()->CloseDialog(0);
-        addons::CMissionCD::Current()->ShowMainScreen(0, (int)(uintptr_t)MAIN_SCREEN_PROC);
+        ::addons::CMissionCD::Current()->ShowMainScreen(0, (int)(uintptr_t)MAIN_SCREEN_PROC);
         PushBackState(STATE_MAIN_MENU, 0);
         break;
     case CMD_MD_STATE_5B: /* 0x1B5B */

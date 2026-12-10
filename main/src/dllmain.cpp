@@ -106,7 +106,7 @@
 using game::CGameStateHandler;
 using game::CTextMsgHandler;
 using game::script::CGameScriptManager;
-using game::states::CStateAOSplash;
+using game::states::addons::CStateAOSplash;
 using game::states::campaigns::CStateBriefing;
 using game::states::menus::CStateCredits;
 using game::states::menus::CStateEcoStatistic;
@@ -118,7 +118,7 @@ using game::states::menus::CStateSlideshow;
 using game::states::menus::CStateTutorial;
 using game::states::menus::CStateVictoryScreen;
 using game::states::menus::CStateVideo;
-using game::states::campaigns::CStateAOCampaigns;
+using game::states::addons::CStateAOCampaigns;
 using game::states::campaigns::CStateCampaign3X3;
 using game::states::campaigns::CStateCampaignDark;
 using game::states::menus::CStateLoadGame;
@@ -436,7 +436,7 @@ static const hooks::Hook kHooks[] = {
     {0x004C3160, {0xA0, 0x60, 0x45, 0x7B, 0x00}, (void *)S4R_CStateCampaignDark_Run, "CStateCampaignDark::Run"},
     {0x004C31D0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateCampaignDark_Open, "CStateCampaignDark::Open"},    /* Add-On campaigns menu (CStateAOCampaigns.cpp) */
     /* Mission CD campaigns menu (CStateMDCampaigns.cpp) */
-    {0x004D9DB0, {0x6A, 0xFF, 0x68, 0x6B, 0x88}, (void *)game::states::campaigns::CStateMDCampaigns::Create, "CStateMDCampaigns factory"},
+    {0x004D9DB0, {0x6A, 0xFF, 0x68, 0x6B, 0x88}, (void *)game::states::addons::CStateMDCampaigns::Create, "CStateMDCampaigns factory"},
     {0x004D9E10, {0x6A, 0xFF, 0x68, 0x88, 0x88}, (void *)S4R_CStateMDCampaigns_ctor, "CStateMDCampaigns ctor"},
     {0x004D9EA0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateMDCampaigns_DeletingDtor, "CStateMDCampaigns deleting dtor"},
     {0x004D9EC0, {0x6A, 0xFF, 0x68, 0xA8, 0x88}, (void *)S4R_CStateMDCampaigns_dtor, "CStateMDCampaigns dtor"},
@@ -444,15 +444,15 @@ static const hooks::Hook kHooks[] = {
     {0x004DA1E0, {0xA0, 0x3E, 0x88, 0x7B, 0x00}, (void *)S4R_CStateMDCampaigns_Run, "CStateMDCampaigns::Run"},
     {0x004DA250, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateMDCampaigns_Open, "CStateMDCampaigns::Open"},
     /* Mission CD campaign briefing (CStateMDBriefing.cpp): the factory, the map formats (CRT static initializer and its atexit) */
-    {0x004D7D30, {0x6A, 0xFF, 0x68, 0x9B, 0x86}, (void *)game::states::campaigns::CStateMDBriefing::Create, "CStateMDBriefing factory"},
-    {0x004D7D90, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)game::states::campaigns::CStateMDBriefing::StaticInit, "CStateMDBriefing map formats static init"},
-    {0x004D7DA0, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)game::states::campaigns::CStateMDBriefing::InitMapFormats, "CStateMDBriefing::InitMapFormats"},
-    {0x004D7FC0, {0x68, 0xD0, 0x7F, 0x4D, 0x00}, (void *)game::states::campaigns::CStateMDBriefing::RegisterDestroyMapFormats, "CStateMDBriefing::RegisterDestroyMapFormats"},
-    {0x004D7FD0, {0xA1, 0x30, 0x15, 0x5C, 0x00}, (void *)game::states::campaigns::CStateMDBriefing::DestroyMapFormats, "CStateMDBriefing::DestroyMapFormats"},
-    {0x00545170, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)game::states::campaigns::CStateMDBriefing::StaticInitScroller, "CStateMDBriefing scroller static init"},
-    {0x00545180, {0x6A, 0x07, 0x68, 0x4D, 0x07}, (void *)game::states::campaigns::CStateMDBriefing::InitScroller, "CStateMDBriefing::InitScroller"},
-    {0x005451A0, {0x68, 0xB0, 0x51, 0x54, 0x00}, (void *)game::states::campaigns::CStateMDBriefing::RegisterDestroyScroller, "CStateMDBriefing::RegisterDestroyScroller"},
-    {0x005451B0, {0xC3, 0x90, 0x90, 0x90, 0x90}, (void *)game::states::campaigns::CStateMDBriefing::DestroyScroller, "CStateMDBriefing::DestroyScroller"},
+    {0x004D7D30, {0x6A, 0xFF, 0x68, 0x9B, 0x86}, (void *)game::states::addons::CStateMDBriefing::Create, "CStateMDBriefing factory"},
+    {0x004D7D90, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateMDBriefing::StaticInit, "CStateMDBriefing map formats static init"},
+    {0x004D7DA0, {0x51, 0x8A, 0x44, 0x24, 0x03}, (void *)game::states::addons::CStateMDBriefing::InitMapFormats, "CStateMDBriefing::InitMapFormats"},
+    {0x004D7FC0, {0x68, 0xD0, 0x7F, 0x4D, 0x00}, (void *)game::states::addons::CStateMDBriefing::RegisterDestroyMapFormats, "CStateMDBriefing::RegisterDestroyMapFormats"},
+    {0x004D7FD0, {0xA1, 0x30, 0x15, 0x5C, 0x00}, (void *)game::states::addons::CStateMDBriefing::DestroyMapFormats, "CStateMDBriefing::DestroyMapFormats"},
+    {0x00545170, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateMDBriefing::StaticInitScroller, "CStateMDBriefing scroller static init"},
+    {0x00545180, {0x6A, 0x07, 0x68, 0x4D, 0x07}, (void *)game::states::addons::CStateMDBriefing::InitScroller, "CStateMDBriefing::InitScroller"},
+    {0x005451A0, {0x68, 0xB0, 0x51, 0x54, 0x00}, (void *)game::states::addons::CStateMDBriefing::RegisterDestroyScroller, "CStateMDBriefing::RegisterDestroyScroller"},
+    {0x005451B0, {0xC3, 0x90, 0x90, 0x90, 0x90}, (void *)game::states::addons::CStateMDBriefing::DestroyScroller, "CStateMDBriefing::DestroyScroller"},
     {0x004D7FF0, {0x6A, 0xFF, 0x68, 0xB8, 0x86}, (void *)S4R_CStateMDBriefing_ctor, "CStateMDBriefing ctor"},
     {0x004D83C0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateMDBriefing_DeletingDtor, "CStateMDBriefing deleting dtor"},
     {0x004D83E0, {0x6A, 0xFF, 0x68, 0xD8, 0x86}, (void *)S4R_CStateMDBriefing_dtor, "CStateMDBriefing dtor"},
@@ -460,17 +460,17 @@ static const hooks::Hook kHooks[] = {
     {0x004D8B90, {0xA0, 0xC4, 0x87, 0x7B, 0x00}, (void *)S4R_CStateMDBriefing_Run, "CStateMDBriefing::Run"},
     {0x004D8C00, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateMDBriefing_Open, "CStateMDBriefing::Open"},
     {0x004D8C20, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateMDBriefing_CreateGui, "CStateMDBriefing::CreateGui"},
-    {0x004D8D70, {0x8B, 0x4C, 0x24, 0x04, 0x8D}, (void *)game::states::campaigns::CStateMDBriefing::SetTexts, "CStateMDBriefing::SetTexts"},
-    {0x005451C0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)game::states::campaigns::CStateMDBriefing::InitDialog, "CStateMDBriefing::InitDialog"},
-    {0x005452D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::campaigns::CStateMDBriefing::DialogProc, "CStateMDBriefing::DialogProc"},
-    {0x004BF450, {0x6A, 0xFF, 0x68, 0x7B, 0x6E}, (void *)CStateAOCampaigns::Create, "CStateAOCampaigns factory"},
+    {0x004D8D70, {0x8B, 0x4C, 0x24, 0x04, 0x8D}, (void *)game::states::addons::CStateMDBriefing::SetTexts, "CStateMDBriefing::SetTexts"},
+    {0x005451C0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)game::states::addons::CStateMDBriefing::InitDialog, "CStateMDBriefing::InitDialog"},
+    {0x005452D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateMDBriefing::DialogProc, "CStateMDBriefing::DialogProc"},
+    {0x004BF450, {0x6A, 0xFF, 0x68, 0x7B, 0x6E}, (void *)game::states::addons::CStateAOCampaigns::Create, "CStateAOCampaigns factory"},
     {0x004BF4B0, {0x6A, 0xFF, 0x68, 0x98, 0x6E}, (void *)S4R_CStateAOCampaigns_ctor, "CStateAOCampaigns ctor"},
     {0x004BF530, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateAOCampaigns_DeletingDtor, "CStateAOCampaigns deleting dtor"},
     {0x004BF550, {0x6A, 0xFF, 0x68, 0xB8, 0x6E}, (void *)S4R_CStateAOCampaigns_dtor, "CStateAOCampaigns dtor"},
     {0x004BF5A0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateAOCampaigns_HandleEvent, "CStateAOCampaigns::HandleEvent"},
     {0x004BF8D0, {0xA0, 0x9C, 0x43, 0x7B, 0x00}, (void *)S4R_CStateAOCampaigns_Run, "CStateAOCampaigns::Run"},
     {0x004BF940, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateAOCampaigns_Open, "CStateAOCampaigns::Open"},
-    /* Add-On splash (CStateAOSplash.cpp) */    {0x004C06A0, {0x6A, 0xFF, 0x68, 0x8B, 0x70}, (void *)CStateAOSplash::Create, "CStateAOSplash factory"},
+    /* Add-On splash (CStateAOSplash.cpp) */    {0x004C06A0, {0x6A, 0xFF, 0x68, 0x8B, 0x70}, (void *)game::states::addons::CStateAOSplash::Create, "CStateAOSplash factory"},
     {0x004C0700, {0x6A, 0xFF, 0x68, 0xA8, 0x70}, (void *)S4R_CStateAOSplash_ctor, "CStateAOSplash ctor"},
     {0x004C0780, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateAOSplash_DeletingDtor, "CStateAOSplash deleting dtor"},
     {0x004C07A0, {0x6A, 0xFF, 0x68, 0xC8, 0x70}, (void *)S4R_CStateAOSplash_dtor, "CStateAOSplash dtor"},

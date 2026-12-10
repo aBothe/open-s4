@@ -28,7 +28,7 @@ using game::CGameSettings;
 using game::CGameStateHandler;
 using game::CTextScroller;
 using game::states::CGameState;
-using game::states::campaigns::CStateMDBriefing;
+using game::states::addons::CStateMDBriefing;
 using msvc6::MsvcString;
 using msvc6::MsvcWString;
 
@@ -81,7 +81,7 @@ static const int kMdMissions[MD_MAP_FORMAT_COUNT] = {5, 5, 5, 3, 3, 1};
 /* the factories of the campaign screens that the back command pushes (index campaign - 5) */
 static const GameStateFactory kMdBackFactory[MD_MAP_FORMAT_COUNT] = {
     (GameStateFactory)0x004D99E0, (GameStateFactory)0x004DA750, (GameStateFactory)0x004D9610,
-    (GameStateFactory)0x004DA2F0, (GameStateFactory)0x004DA2F0, &game::states::campaigns::CStateMDCampaigns::Create, /* 0x4D9DB0 */
+    (GameStateFactory)0x004DA2F0, (GameStateFactory)0x004DA2F0, &game::states::addons::CStateMDCampaigns::Create, /* 0x4D9DB0 */
 };
 
 /* 0x4D7D30: the state factory of the briefing (cdecl, one parameter) */
@@ -93,7 +93,7 @@ CStateMDBriefing::CStateMDBriefing(int param)
 {
     resources::CSoundManager::Current()->StopMusic();
     SetGuiModeIfNeeded();
-    addons::CMissionCD::Current()->ShowStartScreen(MD_BRIEFING_DLG, (int)(uintptr_t)DialogProc);
+    ::addons::CMissionCD::Current()->ShowStartScreen(MD_BRIEFING_DLG, (int)(uintptr_t)DialogProc);
     m_previewShown = 0;
     m_campaign     = param & 0xFFFF;
     m_mission      = (param >> 16) & 0xFFFF;
@@ -234,7 +234,7 @@ bool CStateMDBriefing::HandleEvent(const CEvn_Event *ev)
     }
     case CMD_CLOSE_ERROR: /* 0x72: the error dialog closes, the briefing is shown again */
         engine::IGuiEngine::Current()->CloseDialog(DLG_ERROR);
-        addons::CMissionCD::Current()->ShowStartScreen(MD_BRIEFING_DLG, (int)(uintptr_t)DialogProc);
+        ::addons::CMissionCD::Current()->ShowStartScreen(MD_BRIEFING_DLG, (int)(uintptr_t)DialogProc);
         Open();
         return true;
     case CMD_BRIEFING_GUI_CLOSED: /* 0x78 */
@@ -251,7 +251,7 @@ static void ShowMissionCdError(const char *text)
 {
     MSVCP60_Assign(g_networkErrorText, text, (unsigned)strlen(text));
     engine::IGuiEngine::Current()->CloseDialog(MD_BRIEFING_DLG);
-    addons::CMissionCD::Current()->ShowMainScreen(0, (int)(uintptr_t)MD_MAIN_SCREEN_PROC);
+    ::addons::CMissionCD::Current()->ShowMainScreen(0, (int)(uintptr_t)MD_MAIN_SCREEN_PROC);
     engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
 }
 
@@ -263,7 +263,7 @@ static void StartMissionMap(int campaign, int mission)
     resources::CGfxManager::Current()->DisableGfxFile(1);
     if (!FUN_004d0670()) {
         engine::IGuiEngine::Current()->CloseDialog(MD_BRIEFING_DLG);
-        addons::CMissionCD::Current()->ShowMainScreen(DLG_ERROR, (int)(uintptr_t)MainScreenErrorDialogProc);
+        ::addons::CMissionCD::Current()->ShowMainScreen(DLG_ERROR, (int)(uintptr_t)MainScreenErrorDialogProc);
         CGameStateHandler::PushState(STATE_MESSAGE, 0x95E);
         g_stateListChanged = 1;
         return;

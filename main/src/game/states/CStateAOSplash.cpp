@@ -13,7 +13,7 @@
 
 using engine::CEvn_Event;
 using game::states::CGameState;
-using game::states::CStateAOSplash;
+using game::states::addons::CStateAOSplash;
 
 #define DLG_AO_SPLASH              8
 #define AOSplashDialogProc         ((GuiDialogProc)0x00532AD0) /* original */
@@ -54,7 +54,7 @@ void CStateAOSplash::Open()
             crt_exit(0);
         }
     } else {
-        addons::CAddOn::Current()->ShowStartScreen(DLG_AO_SPLASH, (int)(uintptr_t)AOSplashDialogProc);
+        ::addons::CAddOn::Current()->ShowStartScreen(DLG_AO_SPLASH, (int)(uintptr_t)AOSplashDialogProc);
         engine::IGuiEngine::Current()->OpenDialog(DLG_AO_SPLASH, AOSplashDialogProc);
     }
 }

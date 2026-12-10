@@ -66,7 +66,7 @@ using msvc6::MsvcString;
 #define g_statistic             ((const char *)0x00795938) /* the statistics of the running game, 0x9A70 bytes */
 
 #define STATE_ECO_STATISTIC     (&game::states::menus::CStateEcoStatistic::Create) /* CStateEcoStatistic (0x4C3780) */
-#define STATE_0x4C06A0          (&game::states::CStateAOSplash::Create) /* 0x4C06A0: param = mission; after campaigns 12 and 15 */
+#define STATE_0x4C06A0          (&game::states::addons::CStateAOSplash::Create) /* 0x4C06A0: param = mission; after campaigns 12 and 15 */
 #define STATE_0x4DD7F0          (&game::states::menus::CStateVictoryScreen::Create) /* 0x4DD7F0: param = campaign 1..3, after its third mission */
 
 #define GoalsDialogProc         ((GuiDialogProc)0x00554720) /* dialog 0x23 (assumed: mission goals), original */
