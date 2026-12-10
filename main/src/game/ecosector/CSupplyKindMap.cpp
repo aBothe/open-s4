@@ -9,9 +9,9 @@
  */
 #include "s4.h"
 #include "game/ecosector/CSupplyKindMap.hpp"
-using game::CSupplyKindMap;
+using game::ecosector::CSupplyKindMap;
 
-namespace game {
+namespace game::ecosector {
 
 /* the tree internals of the map (outside this group) */
 #define ORIG_48E0F0_EraseSubtree ((void (CC_THISCALL *)(void *, msvc6::TreeNode *))0x0048E0F0)   /* ret 4 */
@@ -70,5 +70,5 @@ void CSupplyKindMap::Destroy()
 /* 0x48C6F0 hook entry: the object is in ECX, the function takes no stack arguments and pops none (ret 0) */
 void CC_FASTCALL S4R_CSupplyKindMap_Destroy(void *self)
 {
-    ((game::CSupplyKindMap *)self)->Destroy();
+    ((game::ecosector::CSupplyKindMap *)self)->Destroy();
 }

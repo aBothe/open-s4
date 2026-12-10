@@ -14,7 +14,7 @@
    selector, the count +0x5C (0x1C..0x1E, from the selector), and a flag +0x60 set by the constructor. The
    meaning of the table and of the count is not known yet; the names come from their use. The size is at least
    0x61 (the enclosing class decides the rest). */
-namespace game {
+namespace game::ecosector {
 
 class CGoodTransportPriority {
 public:
@@ -38,11 +38,11 @@ static_assert(offsetof(CGoodTransportPriority, ready) == 0x60, "CGoodTransportPr
 }
 
 /* 0x4A5A60 (thiscall, ret 4): the constructor; returns this */
-game::CGoodTransportPriority * CC_THISCALL S4R_CGoodTransportPriority_Ctor(game::CGoodTransportPriority *self, game::TribeKind tribe);
+game::ecosector::CGoodTransportPriority * CC_THISCALL S4R_CGoodTransportPriority_Ctor(game::ecosector::CGoodTransportPriority *self, game::TribeKind tribe);
 /* 0x4A5AE0, 0x4A5C20, 0x4A5D70, 0x4A5ED0 (thiscall, ret 0): the table of Romans, Mayans, Vikings and Trojans */
-void CC_THISCALL S4R_CGoodTransportPriority_Romans(game::CGoodTransportPriority *self);
-void CC_THISCALL S4R_CGoodTransportPriority_Mayans(game::CGoodTransportPriority *self);
-void CC_THISCALL S4R_CGoodTransportPriority_Vikings(game::CGoodTransportPriority *self);
-void CC_THISCALL S4R_CGoodTransportPriority_Trojans(game::CGoodTransportPriority *self);
+void CC_THISCALL S4R_CGoodTransportPriority_Romans(game::ecosector::CGoodTransportPriority *self);
+void CC_THISCALL S4R_CGoodTransportPriority_Mayans(game::ecosector::CGoodTransportPriority *self);
+void CC_THISCALL S4R_CGoodTransportPriority_Vikings(game::ecosector::CGoodTransportPriority *self);
+void CC_THISCALL S4R_CGoodTransportPriority_Trojans(game::ecosector::CGoodTransportPriority *self);
 
 #endif

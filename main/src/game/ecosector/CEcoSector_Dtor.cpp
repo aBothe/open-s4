@@ -13,7 +13,7 @@
 #include "s4.h"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 
-namespace game {
+namespace game::ecosector {
 
 /* One of the sector's arrays: a tag byte, then begin, end and capacity. The element size and the tag's meaning
    are not verified; the destructor only reads and clears begin, end and capacity. */
@@ -89,8 +89,8 @@ static void S4R_EcoVectorFree(S4R_EcoVector *v)
 /* 0x497EA0 (thiscall, no arguments; ret 0): ~CEcoSector */
 void CC_THISCALL S4R_CEcoSector_Destruct(void *self)
 {
-    using game::S4R_EcoSectorDtorLayout;
-    using game::S4R_EcoVectorFree;
+    using game::ecosector::S4R_EcoSectorDtorLayout;
+    using game::ecosector::S4R_EcoVectorFree;
     S4R_EcoSectorDtorLayout *s = (S4R_EcoSectorDtorLayout *)self;
 
     s->vtbl       = S4R_CEcoSector_VTBL;

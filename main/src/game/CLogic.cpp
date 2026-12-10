@@ -47,9 +47,9 @@ using game::CLogic;
 #define FUN_004aaa80_Selection_Update ((void (CC_THISCALL *)(void *))0x004AAA80)
 #define FUN_00476470                 ((void (CC_THISCALL *)(void *))0x00476470)
 #define FUN_004ba360_Statistic       ((void (CC_THISCALL *)(void *))0x004BA360)
-#define FUN_004a0920_EcoSector       game::S4R_SectorTable_0x4a0920 /* 0x4A0920 */
-#define FUN_004a0940_EcoSector       game::S4R_SectorTable_0x4a0940 /* 0x4A0940 */
-#define FUN_004a0960_EcoSector       game::S4R_SectorTable_0x4a0960 /* 0x4A0960 */
+#define FUN_004a0920_EcoSector       game::ecosector::S4R_SectorTable_0x4a0920 /* 0x4A0920 */
+#define FUN_004a0940_EcoSector       game::ecosector::S4R_SectorTable_0x4a0940 /* 0x4A0940 */
+#define FUN_004a0960_EcoSector       game::ecosector::S4R_SectorTable_0x4a0960 /* 0x4A0960 */
 #define FUN_004babc0                 ((void (CC_THISCALL *)(void *))0x004BABC0)
 #define FUN_004c73d0_ClockRunning(self) S4R_CStateGame_ClockRunning(reinterpret_cast<game::states::CStateGame *>(self)) /* 0x4C73D0 */
 #define FUN_004c73f0_KeyFlags        ((uint8_t (CC_THISCALL *)(void *))0x004C73F0) /* 4 shift, 8 ctrl, 0x10 alt? */

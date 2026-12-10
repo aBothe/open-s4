@@ -36,8 +36,7 @@ helper structs in a `.cpp` file.
   base (`msvc6`, `util`, `io`, `config`) -> engine (`engine` interfaces, `resources` managers) -> add-ons (`addons`)
   -> simulation (`game::ecosector`, `game::movement`, `game::animals`, `game::roles`, `game::savegame`) -> scripting
   (`game::script`) -> networking (`game::net`) -> UI and flow (`game::states`).
-- One namespace per folder, named after it. Target state: the eco-sector classes move to `game::ecosector` (until then
-  they stay in `game`, see below).
+- One namespace per folder, named after it. The eco-sector classes are in `game::ecosector` (see below).
 - Target subgroups, by responsibility (one class per file; a group never depends on a more specific one):
   - `io::file`: opening, reading and seeking files through the game's file system: `CFile`, `CFileEx`, `CFileSystem`,
     `FileLookup`, `FileExists`.
@@ -50,8 +49,7 @@ helper structs in a `.cpp` file.
     in-game HUD, `game::script` for the Lua bindings and the command tables).
 - The subgroup moves are separate batches, after the `game` batches are merged, one move per commit.
 - Use the namespace of the folder the class lives in: `engine/` -> `engine`, `io/` -> `io`, `config/` -> `config`,
-  `addons/` -> `addons`, `util/` -> `util`, `resources/` -> `resources`, `game/` -> `game`, `game/ecosector/` -> `game` (the eco-sector classes keep the
-  `game` namespace the rest of the code uses), `game/net/` -> `game::net`,
+  `addons/` -> `addons`, `util/` -> `util`, `resources/` -> `resources`, `game/` -> `game`, `game/ecosector/` -> `game::ecosector`, `game/net/` -> `game::net`,
   `game/states/` -> `game::states`.
 - MSVC runtime and ABI mirrors (MSVCRT and MSVCP60 layouts, EH records) go in `msvc6`.
 - Anything else gets a namespace that names its purpose (e.g. `hooks` for the DLL's hook table). Ask before
@@ -81,8 +79,8 @@ helper structs in a `.cpp` file.
 - Batch trims apply this rule to the globals of the folder they work on.
 
 ## Using-directives and includes: include what you use
-- No `using namespace` in any header. Headers spell names with their namespace (`game::CBuildingSupplyPriority`).
-  A `using` declaration (`using game::CBuildingSupplyPriority;`) is allowed only inside a `.cpp`, at file scope or in
+- No `using namespace` in any header. Headers spell names with their namespace (`game::ecosector::CBuildingSupplyPriority`).
+  A `using` declaration (`using game::ecosector::CBuildingSupplyPriority;`) is allowed only inside a `.cpp`, at file scope or in
   a function.
 - `src\s4.h` is not an umbrella: no `using namespace` lines and no list of every class. It keeps only what almost every
   file needs (the MSVC ABI basics, the common game globals). Trimming it is planned; do not add to it.

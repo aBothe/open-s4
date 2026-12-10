@@ -5,7 +5,7 @@
 #include "s4.h"
 #include "game/ecosector/SectorTables.hpp"
 
-namespace game {
+namespace game::ecosector {
 
 /* the loop shared by the three functions below */
 static void EachEntry(void *self, void (CC_THISCALL *fn)(void *))

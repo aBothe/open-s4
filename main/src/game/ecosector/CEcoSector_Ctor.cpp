@@ -26,7 +26,7 @@
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/TribeKind.hpp"
 
-namespace game {
+namespace game::ecosector {
 namespace {
 
 /* One of the sector's arrays: a tag byte, then begin, end and capacity (see CEcoSector_Dtor.cpp). */
@@ -158,8 +158,8 @@ static_assert(offsetof(S4R_EcoSectorCtorLayout, v3A8) == 0x3A8, "CEcoSector layo
 static_assert(offsetof(S4R_EcoSectorCtorLayout, zero3B8) == 0x3B8, "CEcoSector layout");
 
 /* the helpers at their original addresses (see the boundary in the header comment) */
-#define ORIG_488090_SupplyPriorityCtor(self, tribe) S4R_CBuildingSupplyPriority_Construct(reinterpret_cast<game::CBuildingSupplyPriority *>(self), static_cast<game::TribeKind>(tribe)) /* 0x488090 */
-#define ORIG_4A5A60_GoodTransportCtor(self, tribe)  S4R_CGoodTransportPriority_Ctor(reinterpret_cast<game::CGoodTransportPriority *>(self), static_cast<game::TribeKind>(tribe)) /* 0x4A5A60 */
+#define ORIG_488090_SupplyPriorityCtor(self, tribe) S4R_CBuildingSupplyPriority_Construct(reinterpret_cast<game::ecosector::CBuildingSupplyPriority *>(self), static_cast<game::TribeKind>(tribe)) /* 0x488090 */
+#define ORIG_4A5A60_GoodTransportCtor(self, tribe)  S4R_CGoodTransportPriority_Ctor(reinterpret_cast<game::ecosector::CGoodTransportPriority *>(self), static_cast<game::TribeKind>(tribe)) /* 0x4A5A60 */
 #define ORIG_476FA0_VecSize    ((uint32_t (CC_THISCALL *)(void *))0x00476FA0)
 #define ORIG_476FD0_VecInsert  ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, const void *))0x00476FD0)
 #define ORIG_4775A0_VecErase   ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004775A0)
@@ -168,7 +168,7 @@ static_assert(offsetof(S4R_EcoSectorCtorLayout, zero3B8) == 0x3B8, "CEcoSector l
 #define ORIG_423B50_RangeDestroy ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00423B50)
 #define ORIG_49E800_ByteCopy   ((uint32_t (CC_STDCALL *)(uint32_t, uint32_t, uint32_t))0x0049E800)
 #define ORIG_49E830_ByteFill   ((uint32_t (CC_STDCALL *)(uint32_t, uint32_t, uint32_t))0x0049E830)
-#define ORIG_4A0080_RegistrySet(self, index, sector, flag) S4R_CEcoSectorManager_SetSlot(reinterpret_cast<game::CEcoSectorManager *>(self), (int)(index), reinterpret_cast<game::CEcoSector *>(sector), (int)(flag)) /* 0x4A0080 */
+#define ORIG_4A0080_RegistrySet(self, index, sector, flag) S4R_CEcoSectorManager_SetSlot(reinterpret_cast<game::ecosector::CEcoSectorManager *>(self), (int)(index), reinterpret_cast<game::ecosector::CEcoSector *>(sector), (int)(flag)) /* 0x4A0080 */
 
 /* the registry object (ecx of 0x4A0080) and the global byte table at 0x79483C (stride 12) */
 #define S4R_ECO_GLOBAL_TBL 0x0079483Cu
@@ -229,15 +229,15 @@ void ByteAppend1(S4R_EcoCtorVector *v, uint8_t value)
 }  // namespace
 }  // namespace game
 
-using game::ByteAppend1;
-using game::KindOf;
-using game::TableRow;
-using game::ZeroFill;
+using game::ecosector::ByteAppend1;
+using game::ecosector::KindOf;
+using game::ecosector::TableRow;
+using game::ecosector::ZeroFill;
 
 /* 0x4975A0 (thiscall, a byte and a dword; ret 8): the constructor of CEcoSector. Returns this (eax at 0x497D87). */
 void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t flagWord)
 {
-    game::S4R_EcoSectorCtorLayout *s = (game::S4R_EcoSectorCtorLayout *)self;
+    game::ecosector::S4R_EcoSectorCtorLayout *s = (game::ecosector::S4R_EcoSectorCtorLayout *)self;
     const uint32_t zero = 0;
 
     s->vtbl = 0x005C2224;                                    /* 0x4975C8: CPersistence vtable */
@@ -295,19 +295,19 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
     s->f384 = 0x64;                                          /* 0x497786 */
 
     /* 0x49778D..0x497822: the zero fills (rep stosd, then stosw where the original has one) */
-    game::ZeroFill(s->a024, 0x21, true);                     /* 0x497793..0x497795 */
-    game::ZeroFill(s->a0AA, 0x21, true);                     /* 0x4977A8..0x4977AA */
-    game::ZeroFill(s->a130, 0x15, true);                     /* 0x4977BD..0x4977BF */
-    game::ZeroFill(s->a1D8, 0x15, false);                    /* 0x4977D2 */
+    game::ecosector::ZeroFill(s->a024, 0x21, true);                     /* 0x497793..0x497795 */
+    game::ecosector::ZeroFill(s->a0AA, 0x21, true);                     /* 0x4977A8..0x4977AA */
+    game::ecosector::ZeroFill(s->a130, 0x15, true);                     /* 0x4977BD..0x4977BF */
+    game::ecosector::ZeroFill(s->a1D8, 0x15, false);                    /* 0x4977D2 */
     s->f2A4 = zero;                                          /* 0x4977DC */
     s->f2A8 = 0;                                             /* 0x4977EC: byte at [edx+4] */
     s->f2A9[0] = 0;                                          /* 0x4977EF: word at +0x2A9 */
     s->f2A9[1] = 0;
-    game::ZeroFill(s->a2AC, 0x15, true);                     /* 0x4977F9..0x4977FB */
-    game::ZeroFill(s->a302, 0x15, true);                     /* 0x497809..0x497818 */
+    game::ecosector::ZeroFill(s->a2AC, 0x15, true);                     /* 0x4977F9..0x4977FB */
+    game::ecosector::ZeroFill(s->a302, 0x15, true);                     /* 0x497809..0x497818 */
 
     /* the 48-byte local at [esp+0x30]: the kind byte, then zeros (0x49781A..0x49782A) */
-    game::S4R_EcoCtorElem48 elem;
+    game::ecosector::S4R_EcoCtorElem48 elem;
     for (uint32_t *d = &elem.d04, *e = &elem.d2C + 1; d != e; ++d)
         *d = zero;
     elem.kind = kindByte;                                    /* 0x49781A: mov byte [esp+0x30], cl */
@@ -342,7 +342,7 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
 
     /* row of the table at 0x691890 for the owner's kind: its entries go to the vectors at +0x398, +0x388, +0x3A8 */
     {
-        uint8_t *row = game::TableRow(0x00691890u, KindOf(s->owner));
+        uint8_t *row = game::ecosector::TableRow(0x00691890u, KindOf(s->owner));
         const int32_t n = (int8_t)row[0x39];                 /* 0x497932: signed count */
         for (int32_t i = 0; i < n; ++i) {
             const uint8_t *entry = row + 0x3E + 16 * i;     /* 0x49793B: [esp+0x10] */
@@ -386,19 +386,19 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
     /* 0x497A27..0x497D5B: the row of the table at 0x691540 for the owner's kind. An entry with flag 0 appends its
      * value to the vector at +0x374 and a zero byte to the vector at +0x364 (ebp) */
     {
-        uint8_t *row = game::TableRow(0x00691540u, KindOf(s->owner));
+        uint8_t *row = game::ecosector::TableRow(0x00691540u, KindOf(s->owner));
         const int32_t n = (int8_t)row[0x39];                 /* 0x497A5A: signed count */
         for (int32_t i = 0; i < n; ++i) {
             const uint8_t *entry = row + 0x3E + 16 * i;     /* 0x497A63: [esp+0x1C] */
             if (entry[1] == 0) {                             /* 0x497A6A */
-                game::ByteAppend1(&s->v374, entry[0]);       /* 0x497A73..0x497BE5 */
-                game::ByteAppend1(&s->v364, 0);              /* 0x497BEB..0x497D3A (ebp = +0x364) */
+                game::ecosector::ByteAppend1(&s->v374, entry[0]);       /* 0x497A73..0x497BE5 */
+                game::ecosector::ByteAppend1(&s->v364, 0);              /* 0x497BEB..0x497D3A (ebp = +0x364) */
             }
         }
     }
 
     /* 0x497D61..0x497D8F: the registry set (ecx = 0x779890), pushed in the order 1, this, the dword flag; the
      * callee's first argument is the last pushed (the flag dword, not truncated). Epilogue: eax = this. */
-    ORIG_4A0080_RegistrySet(&game::CEcoSectorManager::Instance(), flagWord, self, 1);
+    ORIG_4A0080_RegistrySet(&game::ecosector::CEcoSectorManager::Instance(), flagWord, self, 1);
     return self;
 }

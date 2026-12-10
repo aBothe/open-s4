@@ -7,7 +7,7 @@
 
 #include "msvc6.h"
 
-namespace game {
+namespace game::ecosector {
 
 struct CSupplyKindMap {
     /* the shared nil node of this map's element type (0x779864) and its reference count (0x779860) */

@@ -8,9 +8,9 @@
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/CMapObject.hpp"
 using engine::CEvn_Event;
-using game::CEcoSector;
-using game::CEcoSectorIterator;
-using game::CEcoSectorManager;
+using game::ecosector::CEcoSector;
+using game::ecosector::CEcoSectorIterator;
+using game::ecosector::CEcoSectorManager;
 using util::SUShortVector;
 
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)

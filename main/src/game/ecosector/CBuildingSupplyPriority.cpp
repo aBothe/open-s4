@@ -8,7 +8,7 @@
 #include "game/ecosector/CBuildingSupplyPriority.hpp"
 #include "game/ecosector/CSupplyKindMap.hpp"
 
-namespace game {
+namespace game::ecosector {
 
 /* the kind initializers: original code, thiscall, no arguments, ret 0 (0x488090's jump table at 0x4881A4) */
 #define ORIG_4892A0_Romans S4R_CBuildingSupplyPriority_InitRomans /* 0x4892A0 */
@@ -36,7 +36,7 @@ void CBuildingSupplyPriority::Construct(TribeKind tribe)
 }
 
 /* hook entry (0x488090): the constructor is thiscall with one stack argument, so the callee pops 4 (ret 4) */
-game::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(game::CBuildingSupplyPriority *self,
+game::ecosector::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(game::ecosector::CBuildingSupplyPriority *self,
                                                                                 game::TribeKind tribe)
 {
     self->Construct(tribe);

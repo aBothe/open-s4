@@ -10,7 +10,7 @@
 #include "game/CPersistence.hpp"
 #include "game/TribeKind.hpp"
 
-namespace game {
+namespace game::ecosector {
 
 #define VTBL_CBuildingSupplyPriority ((const void *)0x005D68D4)
 
@@ -22,7 +22,7 @@ struct CBuildingSupplyPriority : CPersistence {
 }
 
 /* 0x488090 hook entry: the constructor (thiscall, ret 4); returns this, as the original does in eax */
-game::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(game::CBuildingSupplyPriority *self,
+game::ecosector::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(game::ecosector::CBuildingSupplyPriority *self,
                                                                                 game::TribeKind tribe);
 
 /* the tribe initializers (fastcall: the object in ECX, no other arguments; the original is thiscall with ret 0) */

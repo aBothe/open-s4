@@ -3,7 +3,7 @@
 #include "msvc6.h"
 #include "game/ecosector/CGoodTransportPriority.hpp"
 
-namespace game {
+namespace game::ecosector {
 
 /* the vtable of the class (RTTI CGoodTransportPriority, 0x5D7298) */
 #define CGOODTRANSPORT_VTABLE  ((void *)0x005D7298)
@@ -188,12 +188,12 @@ CGoodTransportPriority *CGoodTransportPriority::Construct(TribeKind tribe)
 
 }
 
-game::CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Ctor(game::CGoodTransportPriority *self, game::TribeKind tribe)
+game::ecosector::CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Ctor(game::ecosector::CGoodTransportPriority *self, game::TribeKind tribe)
 {
     return self->Construct(tribe);
 }
 
-void CC_THISCALL S4R_CGoodTransportPriority_Romans(game::CGoodTransportPriority *self) { self->FillRomans(); }
-void CC_THISCALL S4R_CGoodTransportPriority_Mayans(game::CGoodTransportPriority *self) { self->FillMayans(); }
-void CC_THISCALL S4R_CGoodTransportPriority_Vikings(game::CGoodTransportPriority *self) { self->FillVikings(); }
-void CC_THISCALL S4R_CGoodTransportPriority_Trojans(game::CGoodTransportPriority *self) { self->FillTrojans(); }
+void CC_THISCALL S4R_CGoodTransportPriority_Romans(game::ecosector::CGoodTransportPriority *self) { self->FillRomans(); }
+void CC_THISCALL S4R_CGoodTransportPriority_Mayans(game::ecosector::CGoodTransportPriority *self) { self->FillMayans(); }
+void CC_THISCALL S4R_CGoodTransportPriority_Vikings(game::ecosector::CGoodTransportPriority *self) { self->FillVikings(); }
+void CC_THISCALL S4R_CGoodTransportPriority_Trojans(game::ecosector::CGoodTransportPriority *self) { self->FillTrojans(); }

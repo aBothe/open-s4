@@ -5,7 +5,7 @@
  */
 #include "s4.h"
 #include "game/ecosector/CEcoSector.hpp"
-using game::CEcoSector;
+using game::ecosector::CEcoSector;
 
 /* the stream operators of MSVCP60 (see ObjectBase_Save.cpp) */
 #define SAVE_CHAR(stream, c)    ((void *(CC_CDECL *)(void *, char))IAT_PTR(0x005C14E0))((stream), (c))

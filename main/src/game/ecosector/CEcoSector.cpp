@@ -4,7 +4,7 @@
 #include "game/CMapObject.hpp"
 #include "game/MovingEntity.hpp"
 #include "game/ObjectIds.hpp"
-using game::CEcoSector;
+using game::ecosector::CEcoSector;
 using game::CMapObject;
 using game::MovingEntity;
 

@@ -15,7 +15,7 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 using game::script::CGameScriptManager;
-using game::CEcoSectorManager;
+using game::ecosector::CEcoSectorManager;
 #include "util/CTraceRing.hpp"
 #include "game/CLogic.hpp"
 #include "game/CGameType.hpp"
@@ -396,7 +396,7 @@ bool CC_CDECL S4R_GameRun_Run()
     Trace((const char *)0x00654AF8); /* "--> Sound::Update()" */
     resources::CSoundManager::Current()->Update(); /* CSoundManager.cpp */
     Trace((const char *)0x00654AC4); /* "--> EcoSector::Update()" */
-    CEcoSectorManager::Instance().Update();
+    game::ecosector::CEcoSectorManager::Instance().Update();
     Trace((const char *)0x00654A94); /* "--> Minimap::Update()" */
     S4R_UpdatePlayerColors(); /* 0x4F0BC0 */
     Trace((const char *)0x00654A60); /* "--> Statistic::Update()" */

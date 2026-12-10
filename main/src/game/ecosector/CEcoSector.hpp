@@ -10,7 +10,7 @@
    members the rebuilt code uses are named. Settlers that belong to a sector hang in a doubly linked
    list per slot (slotHead[n] = first id), linked through the objects' +0x28 (previous id) and +0x2A (next id);
    the object's +0xC is its slot and bit 0x40 of its +0x14 marks it as listed. */
-namespace game {
+namespace game::ecosector {
 class CEcoSector {
 public:
     uint32_t ClassWord();                /* 0x497d90 (ret 0): the class word of the registration (global 0x64fff8) */
@@ -25,9 +25,9 @@ public:
 };
 }
 
-uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(game::CEcoSector *self);
-int  CC_THISCALL S4R_CEcoSector_FirstId(game::CEcoSector *self, int slot);
-void CC_THISCALL S4R_CEcoSector_Push(game::CEcoSector *self, int slot, unsigned id);
-void CC_THISCALL S4R_CEcoSector_Remove(game::CEcoSector *self, unsigned id);
-void CC_THISCALL S4R_CEcoSector_Save(game::CEcoSector *self, void *stream);    /* 0x499C30 (CEcoSector_Save.cpp) */
+uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(game::ecosector::CEcoSector *self);
+int  CC_THISCALL S4R_CEcoSector_FirstId(game::ecosector::CEcoSector *self, int slot);
+void CC_THISCALL S4R_CEcoSector_Push(game::ecosector::CEcoSector *self, int slot, unsigned id);
+void CC_THISCALL S4R_CEcoSector_Remove(game::ecosector::CEcoSector *self, unsigned id);
+void CC_THISCALL S4R_CEcoSector_Save(game::ecosector::CEcoSector *self, void *stream);    /* 0x499C30 (CEcoSector_Save.cpp) */
 #endif
