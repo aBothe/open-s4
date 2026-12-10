@@ -42,7 +42,8 @@ public:
        (0x523A20, the same function in all five tables), then the walker is attached to target (AttachTo) */
     void SetFlagsAndAttach(CWalking *target, int flags);
     /* 0x523AD0 (thiscall, two arguments: pos, flags): the current position becomes pos; a walker in no job list
-       (+0xBC is 0) also sets its goal through the virtual slot 2 */
+       (+0xBC is 0) sets its goal through the virtual slot 2; in a job list a state 1 to 5 walker gets goal -1 with
+       flag 0x40000 (0x523AF1) */
     void SetCurrent(int pos, int flags);
     /* 0x523940 (thiscall, one argument): 1 when the cell's blocked bit (bit 0 of the byte at 0x681CF0) is clear */
     int CellFlagClear(int cell);

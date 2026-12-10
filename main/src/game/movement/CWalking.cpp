@@ -270,13 +270,20 @@ void CWalking::SetFlagsAndAttach(CWalking *target, int flags)
     AttachTo(target);
 }
 
-/* 0x523AD0 (thiscall, two arguments: pos, flags): the current position is pos; a walker in no job list (+0xBC is 0)
-   also sets its goal through the virtual slot 2 */
+/* 0x523AD0 (thiscall, two arguments: pos, flags): the current position is pos. A walker in no job list (+0xBC
+   is 0) sets its goal through the virtual slot 2 (pos, flags). A walker in a job list (0x523AF1): when its dword at
+   +0x08 is 1 to 5, its goal is cleared through slot 2 with flags | 0x40000; otherwise nothing more. The dword at
+   +0x08 is read as one dword, as the original does (the id word and the flag byte together). */
 void CWalking::SetCurrent(int pos, int flags)
 {
     this->pos = pos;
-    if (linkHead == 0)
+    if (linkHead == 0) {
         ((void (CC_THISCALL *)(void *, int, int))VFUNC(this, 2))(this, pos, flags);
+        return;
+    }
+    int dword08 = *(int *)&id; /* +0x08: the original's dword (see the comment above) */
+    if (dword08 >= 1 && dword08 <= 5)
+        ((void (CC_THISCALL *)(void *, int, int))VFUNC(this, 2))(this, -1, flags | 0x40000);
 }
 
 /* 0x523940 (thiscall, one argument): 1 when the cell's blocked bit (bit 0 of the byte at 0x681CF0) is clear */
