@@ -1,8 +1,10 @@
 /* game/ai/CAIAgentGlobalSuicideMission.hpp - CAIAgentGlobalSuicideMission (RTTI name, vtable 0x5F6940): the global suicide
    mission agent of a player's AI. It is a sub-object of the owner (the player's AI object at +0x214 of the owner, built
    inline by the owner's constructor at 0x50CA5D, original, with the name "global suicide"), so its size is not asserted.
-   Its owner (+0x24) is the player's AI object. Its tick (slot 1, 0x506A00) is not rebuilt yet. Its Load (slot 3) and Save
-   (slot 4) write only the base's part and the tags (no fields of its own). Namespace game::ai. */
+   Its owner (+0x24) is the player's AI object. Its tick (slot 1, 0x506A00, rebuilt) reads the owner's target record at
+   +0x23C (SAIGlobalSuicideTarget in CAIAgentGlobalSuicideMission.cpp) and calls its slot 8; the nested search FindTarget
+   (0x506930) is rebuilt too. Its Load (slot 3) and Save (slot 4) write only the base's part and the tags (no fields of its
+   own). Namespace game::ai. */
 #ifndef S4R_CAIAGENTGLOBALSUICIDEMISSION_HPP
 #define S4R_CAIAGENTGLOBALSUICIDEMISSION_HPP
 
@@ -26,5 +28,7 @@ game::ai::CAIAgentGlobalSuicideMission *CC_THISCALL S4R_CAIAgentGlobalSuicideMis
 void CC_THISCALL S4R_CAIAgentGlobalSuicideMission_DtorBody(game::ai::CAIAgentGlobalSuicideMission *self);                                                /* 0x50CAE0 (ret 0) */
 void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Load(game::ai::CAIAgentGlobalSuicideMission *self, void *stream);                                       /* 0x506BE0 (slot 3, ret 8) */
 void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Save(game::ai::CAIAgentGlobalSuicideMission *self, void *stream);                                       /* 0x506C20 (slot 4, ret 8) */
+uint32_t CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Tick(game::ai::CAIAgentGlobalSuicideMission *self, uint32_t now, uint32_t arg2); /* 0x506A00 (slot 1, ret 8) */
+uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uint32_t kind, int32_t x, int32_t y);                  /* 0x506930 (cdecl, ret 0) */
 
 #endif

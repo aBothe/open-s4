@@ -1207,6 +1207,8 @@ static const hooks::Hook kHooks[] = {
     {0x0050CAE0, {0xE9, 0x0B, 0x66, 0xFF, 0xFF}, (void *)S4R_CAIAgentGlobalSuicideMission_DtorBody, "CAIAgentGlobalSuicideMission destructor body"},
     {0x00506BE0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentGlobalSuicideMission_Load, "CAIAgentGlobalSuicideMission::Load (slot 3)"},
     {0x00506C20, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentGlobalSuicideMission_Save, "CAIAgentGlobalSuicideMission::Save (slot 4)"},
+    {0x00506A00, {0x83, 0xEC, 0x18, 0x53, 0x8B}, (void *)S4R_CAIAgentGlobalSuicideMission_Tick, "CAIAgentGlobalSuicideMission::Tick (slot 1)"},
+    {0x00506930, {0x83, 0xEC, 0x0C, 0xA1, 0x48}, (void *)S4R_CAIAgentGlobalSuicideMission_FindTarget, "CAIAgentGlobalSuicideMission::FindTarget"},
     {0x00512BA0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentSuicideMissions_DeletingDtor, "CAIAgentSuicideMissions deleting destructor"},
     {0x00512BC0, {0xE9, 0x2B, 0x05, 0xFF, 0xFF}, (void *)S4R_CAIAgentSuicideMissions_DtorBody, "CAIAgentSuicideMissions destructor body"},
     {0x00512C90, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentThieves_DeletingDtor, "CAIAgentThieves deleting destructor"},
