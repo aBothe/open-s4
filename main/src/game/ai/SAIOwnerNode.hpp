@@ -28,6 +28,7 @@ struct SAIOwnerNode {
 static_assert(offsetof(game::ai::SAIOwnerNode, vtable) == 0x00, "SAIOwnerNode layout");
 static_assert(offsetof(game::ai::SAIOwnerNode, type) == 0x08, "SAIOwnerNode layout");
 static_assert(offsetof(game::ai::SAIOwnerNode, active) == 0x0C, "SAIOwnerNode layout");
+static_assert(offsetof(game::ai::SAIOwnerNode, idPointer) == 0x10, "SAIOwnerNode layout");
 static_assert(offsetof(game::ai::SAIOwnerNode, next) == 0x24, "SAIOwnerNode layout");
 static_assert(offsetof(game::ai::SAIOwnerNode, kind37) == 0x37, "SAIOwnerNode layout");
 static_assert(offsetof(game::ai::SAIOwnerNode, flags) == 0x38, "SAIOwnerNode layout");

@@ -9,6 +9,7 @@
  * sub-object at owner+0x23C (a target record, SAIGlobalSuicideTarget) has its own vtable, and its slot 8 is called.
  */
 #include "s4.h"
+#include "game/ai/AIConstants.hpp"
 #include "game/ai/AIStreamCalls.hpp"
 #include "game/ai/CAIAgent.hpp"
 #include "game/ai/CAIAgentGlobalSuicideMission.hpp"
@@ -26,10 +27,10 @@ using game::ai::stream::StreamWriteTag;
 #define AI_GSUICIDE_TAG_END    0xA59F8001u   /* the end of the part */
 
 /* the owner's fields (the player's AI object; read by offset here) */
-#define AI_OWNER_PLAYER_INDEX    0x0C    /* the player index: the table index of 0x807724 */
+/* AI_OWNER_PLAYER_INDEX (0x0C, the player index: the table index of AI_SEARCH_MASK_TABLE) and AI_SEARCH_MASK_TABLE
+   (0x807724, a dword per player: the search's mask, the second argument of 0x51DA40) are in AIConstants.hpp */
 #define AI_OWNER_TARGET_COUNT    0x248   /* the count of the mission (the tick does nothing when it is not positive) */
 #define AI_OWNER_TARGET          0x23C   /* the target record (SAIGlobalSuicideTarget) */
-#define AI_PLAYER_TABLE          ((const uint32_t *)0x00807724)  /* a dword per player, the search's mask (second argument of 0x51DA40) */
 
 /* the cell index of the map: index = y * stride + x (the stride is the dword at 0x7D8948) */
 #define g_cellStride GAME_VAR(uint32_t, 0x007D8948)
@@ -203,7 +204,7 @@ uint32_t CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Tick(CAIAgentGlobalSuicide
     }
     if (!skipSearch) {
         int32_t out[3] = {0, 0, 0};
-        uint32_t mask = AI_PLAYER_TABLE[AIField<uint32_t>(owner, AI_OWNER_PLAYER_INDEX)];
+        uint32_t mask = AI_SEARCH_MASK_TABLE[AIField<uint32_t>(owner, AI_OWNER_PLAYER_INDEX)];
         if (FUN_0051DA40_Search(out, x, y, 0x20, mask) && out[1] < limit - 10)
             found = static_cast<uint32_t>(out[0]);
     }

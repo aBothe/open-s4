@@ -210,9 +210,11 @@ int32_t CC_THISCALL S4R_CAIAgentAttack_NotifyMode3Nodes(CAIAgentAttack *self)
 /* 0x503E60 (stdcall, three arguments: the node, the range and the out pointer; ret 0xC): FindNodeNear. The out value is
    0 first. The node's packed position (0x514A30) must be valid; then the search 0x51DA40 looks for an object near it with
    the mask of the node's flags nibble (0x807724 + (flags & 0xF) * 4). When it finds one, the out value is its id. Returns
-   whether the out value is above 0. */
+   whether the out value is above 0. The original never reads the range argument (the caller pushes 0x20): the search
+   always runs with AI_FIND_RANGE, and the argument is ignored. */
 uint8_t CC_STDCALL S4R_CAIAgentAttack_FindNodeNear(void *node, uint32_t range, int32_t *out)
 {
+    (void)range;
     *out = 0;
     int32_t x = 0;
     int32_t y = 0;
@@ -220,7 +222,7 @@ uint8_t CC_STDCALL S4R_CAIAgentAttack_FindNodeNear(void *node, uint32_t range, i
         return 0;
     uint32_t mask = AI_SEARCH_MASK_TABLE[NodesField<uint32_t>(node, 0x38) & 0xF];
     int32_t found[2] = {0, 0};
-    if (FUN_0051DA40_Search(found, x, y, static_cast<int32_t>(range), mask))
+    if (FUN_0051DA40_Search(found, x, y, AI_FIND_RANGE, mask))
         *out = found[0];
     return *out > 0 ? 1 : 0;
 }

@@ -11,12 +11,13 @@
 #include "game/ai/CAIAgent.hpp"
 #include "game/ai/CAIAgentEvaluation.hpp"
 #include "util/CTraceRing.hpp"
+#include "game/ai/AIConstants.hpp"
 using game::ai::CAIAgent;
 using game::ai::CAIMain;
 
 #define g_playerCount  GAME_VAR(int, 0x007D207C)       /* number of players (the AI loop runs over them) */
-#define g_pTraceRing   GAME_VAR(util::CTraceRing *, 0x0065D588)  /* the sync trace ring (CTraceRing.hpp) */
-#define g_aiTickValue  GAME_VAR(int, 0x007D8950)       /* written by 0x5085E0 from the object at [0xA32A04] + 0x20 */
+/* the sync trace ring (AI_TRACE_RING) and the AI's game tick (AI_GAME_TICK, written by 0x5085E0 from the object at
+   [0xA32A04] + 0x20) are in AIConstants.hpp */
 
 /* vtables: the interface IAIMain is stored first by the constructor, the class's own vtable last */
 #define AI_VTABLE_IAIMAIN ((const void *)0x005F6668)
@@ -129,7 +130,7 @@ void CC_THISCALL S4R_CAIMain_Update(CAIMain *self)
     FUN_0050E890_Step();
     if (self->flags == 0)
         return;
-    int tick = g_aiTickValue;
+    int tick = static_cast<int>(AI_GAME_TICK);
     FUN_005153F0_Step();
     /* the scheduler's slot 1 (0x5033A0, ret 8) with the tick and 0x1FF */
     void *sched = self->Scheduler();
@@ -227,7 +228,7 @@ static void AIEventBroadcast(CAIMain *self, int type, int a, int b, int c)
 
 void CC_THISCALL S4R_CAIMain_Event(CAIMain *self, int type, int a, int b, int c)
 {
-    util::CTraceRing *ring = g_pTraceRing;
+    util::CTraceRing *ring = AI_TRACE_RING;
     if (ring->next >= 0) {
         int i = ring->next;
         ring->next = (i + 1) & 0x7FF;
