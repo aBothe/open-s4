@@ -87,6 +87,16 @@
 #define FUN_0050BBC0_IterInit   ((void (CC_THISCALL *)(void *iter, uint32_t p, uint32_t kind))0x0050BBC0) /* ret 8 */
 #define FUN_0050BBE0_IterFirst  ((void *(CC_THISCALL *)(void *iter))0x0050BBE0)                         /* ret 0 */
 #define FUN_0050BC00_IterNext   ((void *(CC_THISCALL *)(void *iter))0x0050BC00)                         /* ret 0 */
+#define FUN_00508C90_Locate     ((uint8_t (CC_CDECL *)(uint32_t *x, uint32_t *y, uint32_t value, uint32_t range))0x00508C90) /* ret 0 */
+#define FUN_00514760_Set        ((void (CC_THISCALL *)(void *node, uint32_t arg))0x00514760)           /* ret 4 */
+#define FUN_005023F0_Original   ((uint32_t (CC_THISCALL *)(void *self, uint32_t a, uint32_t b))0x005023F0) /* ret 8: the attack's start (not rebuilt; (self, mode, flag)) */
+
+/* the owner's node lists (the owner is the player's AI object; each is a head pointer, chained by +0x24): the shamans'
+   list (0x504E10, and the attack's first check 0x501D50), the gardeners' list (0x504F40), and the list of the attack's kind
+   checks (0x501D80) */
+#define AI_OWNER_LIST_GARDENERS  0xDC
+#define AI_OWNER_LIST_SHAMANS    0xE0
+#define AI_OWNER_LIST_ATTACK_KIND 0xE4
 
 /* the player's slot record (0x805F48 + p * 0x17C): dword +0 the count (read by 0x509690 in the Dark Tribe code), +4 the flags
    (bit 26: a node's wait is cleared, bit 28 and 29: the recruitment's two counts are skipped, bit 30: the squad manager does

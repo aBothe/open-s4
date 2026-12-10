@@ -79,10 +79,10 @@ CAIAgentDarkTribeAttack *CC_THISCALL S4R_CAIAgentDarkTribeAttack_DeletingDtor(CA
    tick + factor * 840 (the tick is AI_GAME_TICK). The valueC and valueD fields are not set here. */
 void CC_THISCALL S4R_CAIAgentDarkTribeAttack_Init(CAIAgentDarkTribeAttack *self)
 {
-    self->kind = 0;
+    self->state = 0;
     self->valueA = 0;
     self->valueB = 0xFFFFFFFFu;
-    self->valueE = 0;
+    self->targets = 0;
     void *owner = self->owner;
     if (owner == nullptr) {
         self->nextTime = 0;
@@ -109,12 +109,12 @@ void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Load(CAIAgentDarkTribeAttack *self, 
     uint32_t version = StreamReadIndex(stream, 1, 2);
     S4R_CAIAgent_Load(self, stream);
     StreamReadDwordExpect(stream, AI_DT_ATTACK_TAG_FIELDS);
-    self->kind = StreamReadIndex(stream, 0, 7);
+    self->state = StreamReadIndex(stream, 0, 7);
     self->valueA = StreamReadDword(stream);
     self->valueB = StreamReadDword(stream);
-    self->valueC = StreamReadDword(stream);
-    self->valueD = StreamReadDword(stream);
-    self->valueE = StreamReadDword(stream);
+    self->posX = StreamReadDword(stream);
+    self->posY = StreamReadDword(stream);
+    self->targets = StreamReadDword(stream);
     if (version > 1)
         self->nextTime = StreamReadDword(stream);
     else
@@ -130,12 +130,12 @@ void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Save(CAIAgentDarkTribeAttack *self, 
     StreamWriteDword(stream, 2);
     S4R_CAIAgent_Save(self, stream);
     StreamWriteTag(stream, AI_DT_ATTACK_TAG_FIELDS);
-    StreamWriteDword(stream, self->kind);
+    StreamWriteDword(stream, self->state);
     StreamWriteDword(stream, self->valueA);
     StreamWriteDword(stream, self->valueB);
-    StreamWriteDword(stream, self->valueC);
-    StreamWriteDword(stream, self->valueD);
-    StreamWriteDword(stream, self->valueE);
+    StreamWriteDword(stream, self->posX);
+    StreamWriteDword(stream, self->posY);
+    StreamWriteDword(stream, self->targets);
     StreamWriteDword(stream, self->nextTime);
     StreamWriteTag(stream, AI_DT_ATTACK_TAG_END);
 }

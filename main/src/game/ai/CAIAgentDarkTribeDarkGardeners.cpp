@@ -24,7 +24,6 @@ using game::ai::CAIAgent;
 using game::ai::CAIAgentDarkTribeDarkGardeners;
 using game::ai::SAIOwnerNode;
 
-#define AI_DT_GARDENERS_LIST        0xDC        /* owner+0xDC: the list of the gardeners' nodes */
 #define AI_DT_GARDENERS_OBJECT      0x414       /* owner+0x414: the object asked for the values (stdcall virtuals: slot 2 with the id, slot 3) */
 #define AI_DT_GARDENERS_FLAG_WAIT   0x4000000   /* the node's flag 0x4000000 (cleared by the reset path) */
 #define AI_DT_GARDENERS_KIND        0x50        /* the flags' 0xFF0 part an eligible node has */
@@ -85,7 +84,7 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_Tick(CAIAgentDarkTribeDa
 {
     (void)arg2;
     void *owner = self->owner;
-    SAIOwnerNode *node = *reinterpret_cast<SAIOwnerNode **>(static_cast<uint8_t *>(owner) + AI_DT_GARDENERS_LIST);
+    SAIOwnerNode *node = *reinterpret_cast<SAIOwnerNode **>(static_cast<uint8_t *>(owner) + AI_OWNER_LIST_GARDENERS);
     while (node != nullptr) {
         SAIOwnerNode *next = node->next;
         if (node->active <= 0) {

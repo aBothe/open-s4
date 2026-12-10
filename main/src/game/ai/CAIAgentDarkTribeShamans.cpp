@@ -20,7 +20,6 @@ using game::ai::CAIAgent;
 using game::ai::CAIAgentDarkTribeShamans;
 using game::ai::SAIOwnerNode;
 
-#define AI_DT_SHAMANS_LIST       0xE0          /* owner+0xE0: the list of the shamans' nodes */
 #define AI_DT_SHAMANS_MODE_SHIFT 4             /* the mode is (flags >> 4) & 0xFF */
 #define AI_DT_SHAMANS_FLAG_BUSY  0x20000000    /* the node is not used (flag at +0x38) */
 #define AI_DT_SHAMANS_FLAG_WAIT  0x4000000     /* the node waits: its draw is not taken and the flag is cleared */
@@ -49,7 +48,7 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeShamans_Tick(CAIAgentDarkTribeShamans 
 {
     (void)arg2;
     void *owner = self->owner;
-    SAIOwnerNode *node = *reinterpret_cast<SAIOwnerNode **>(static_cast<uint8_t *>(owner) + AI_DT_SHAMANS_LIST);
+    SAIOwnerNode *node = *reinterpret_cast<SAIOwnerNode **>(static_cast<uint8_t *>(owner) + AI_OWNER_LIST_SHAMANS);
     while (node != nullptr) {
         SAIOwnerNode *next = node->next;
         if (node->active <= 0) {

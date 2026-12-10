@@ -1,10 +1,13 @@
 /* game/ai/CAIAgentDarkTribeAttack.hpp - CAIAgentDarkTribeAttack (RTTI name, vtable 0x5F58A4): the attack agent of the Dark
-   Tribe's AI. Its constructor (0x501B00, rebuilt) is called by the function 0x511040 (original, its only caller)
-   with the name "dark attack"; its owner (+0x24) is the player's AI object. Its vtable: slot 0 the deleting destructor
-   (0x501B70), slot 1 the tick (0x502BC0, not rebuilt yet), slot 2 the base's no-op, slots 3 and 4 its own Load (0x501BA0)
-   and Save (0x501C50), which use the tags 0xA59F1000 to 0xA59F1002. Init (0x501CE0) is rebuilt. Namespace game::ai.
+   Tribe's AI. Its constructor (0x501B00, rebuilt) is called by the function 0x511040 (original, its only caller) with the name
+   "dark attack"; its owner (+0x24) is the player's AI object. Its vtable: slot 0 the deleting destructor (0x501B70), slot 1
+   the tick (0x502BC0, rebuilt: the state machine of the trace strings "DarkAttack %i: ..."), slot 2 the base's no-op, slots 3
+   and 4 its own Load (0x501BA0) and Save (0x501C50), which use the tags 0xA59F1000 to 0xA59F1002. Init (0x501CE0) is rebuilt.
+   The helpers of the tick are rebuilt in CAIAgentDarkTribeAttack_Helpers.cpp; three of them (0x5020F0, 0x5023F0 and 0x502840,
+   all of them with the world map's tables) stay original (not rebuilt, by size). Namespace game::ai.
 
-   The field names come from Init, Load and Save (the tick is not rebuilt yet, so the meanings are guesses from the stores). */
+   The state (+0x28) takes the values of the trace strings: 0 IDLE, 1 CHECK, 2 WAIT, 3 INIT_ATTACK, 4 ATTACK,
+   5 WAIT_FOR_RETURN, 6 RETURN, 7 Finished (the reset to IDLE happens in Init). */
 #ifndef S4R_CAIAGENTDARKTRIBEATTACK_HPP
 #define S4R_CAIAGENTDARKTRIBEATTACK_HPP
 
@@ -15,13 +18,13 @@ namespace game::ai {
 class CAIAgentDarkTribeAttack : public CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object (its player index at owner->+4->+0xC); zeroed by the constructor */
-    uint32_t        kind;            /* +0x28: 0 at Init; Load and Save write it as an index from 0 to 7 */
-    uint32_t        valueA;          /* +0x2C: 0 at Init; saved (a count or a strength; not named by the lifecycle) */
-    uint32_t        valueB;          /* +0x30: -1 at Init; saved */
-    uint32_t        valueC;          /* +0x34: not set by Init; saved */
-    uint32_t        valueD;          /* +0x38: not set by Init; saved */
+    uint32_t        state;           /* +0x28: the state of the tick (0 to 7, see above); 0 at Init; Load and Save write it as an index from 0 to 7 */
+    uint32_t        valueA;          /* +0x2C: the candidate's kind (0x17 set by 0x5027A0 when the state is IDLE; the target's id at the checks); saved */
+    uint32_t        valueB;          /* +0x30: the candidate's rank (-1 at Init; 0x5027A0 keeps the smaller rank); saved */
+    uint32_t        posX;            /* +0x34: the owner's x position for the attack checks (set by the tick; 0 at the finish); saved */
+    uint32_t        posY;            /* +0x38: the owner's y position for the attack checks (set by the tick; 0 at the finish); saved */
     uint32_t        nextTime;        /* +0x3C: the game tick of the next check: at Init the tick + the record's +0x58 * 840 + a draw (0 without an owner); saved from version 2 on */
-    uint32_t        valueE;          /* +0x40: 0 at Init; saved */
+    uint32_t        targets;         /* +0x40: the count of the targets found by 0x5020F0 (set by the CHECK and WAIT_FOR_RETURN states); 0 at Init; saved */
 };
 }
 
@@ -29,13 +32,13 @@ public:
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(game::ai::CAIAgentDarkTribeAttack, owner) == 0x24, "CAIAgentDarkTribeAttack layout");
-static_assert(offsetof(game::ai::CAIAgentDarkTribeAttack, kind) == 0x28, "CAIAgentDarkTribeAttack layout");
+static_assert(offsetof(game::ai::CAIAgentDarkTribeAttack, state) == 0x28, "CAIAgentDarkTribeAttack layout");
 static_assert(offsetof(game::ai::CAIAgentDarkTribeAttack, valueA) == 0x2C, "CAIAgentDarkTribeAttack layout");
 static_assert(offsetof(game::ai::CAIAgentDarkTribeAttack, valueB) == 0x30, "CAIAgentDarkTribeAttack layout");
-static_assert(offsetof(game::ai::CAIAgentDarkTribeAttack, valueC) == 0x34, "CAIAgentDarkTribeAttack layout");
-static_assert(offsetof(game::ai::CAIAgentDarkTribeAttack, valueD) == 0x38, "CAIAgentDarkTribeAttack layout");
+static_assert(offsetof(game::ai::CAIAgentDarkTribeAttack, posX) == 0x34, "CAIAgentDarkTribeAttack layout");
+static_assert(offsetof(game::ai::CAIAgentDarkTribeAttack, posY) == 0x38, "CAIAgentDarkTribeAttack layout");
 static_assert(offsetof(game::ai::CAIAgentDarkTribeAttack, nextTime) == 0x3C, "CAIAgentDarkTribeAttack layout");
-static_assert(offsetof(game::ai::CAIAgentDarkTribeAttack, valueE) == 0x40, "CAIAgentDarkTribeAttack layout");
+static_assert(offsetof(game::ai::CAIAgentDarkTribeAttack, targets) == 0x40, "CAIAgentDarkTribeAttack layout");
 #pragma clang diagnostic pop
 
 /* hook entry points (CAIAgentDarkTribeAttack.cpp; thiscall unless noted) */
@@ -45,5 +48,23 @@ void CC_THISCALL S4R_CAIAgentDarkTribeAttack_DtorBody(game::ai::CAIAgentDarkTrib
 void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Load(game::ai::CAIAgentDarkTribeAttack *self, void *stream);                         /* 0x501BA0 (slot 3, ret 8) */
 void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Save(game::ai::CAIAgentDarkTribeAttack *self, void *stream);                         /* 0x501C50 (slot 4, ret 8) */
 void CC_THISCALL S4R_CAIAgentDarkTribeAttack_Init(game::ai::CAIAgentDarkTribeAttack *self);                                      /* 0x501CE0 (ret 0) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Tick(game::ai::CAIAgentDarkTribeAttack *self, uint32_t arg1, uint32_t arg2);   /* 0x502BC0 (slot 1, ret 8) */
+
+/* the helpers of the tick (CAIAgentDarkTribeAttack_Helpers.cpp; thiscall unless noted) */
+uint8_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_HasCountedNode(game::ai::CAIAgentDarkTribeAttack *self);                              /* 0x501D50 (ret 0) */
+uint8_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_HasKindNode(game::ai::CAIAgentDarkTribeAttack *self, uint32_t wanted);               /* 0x501D80 (ret 4) */
+uint8_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Locate(game::ai::CAIAgentDarkTribeAttack *self);                                     /* 0x501DC0 (ret 0) */
+uint8_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_NodesReady(game::ai::CAIAgentDarkTribeAttack *self);                                 /* 0x501DE0 (ret 0) */
+uint8_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_BucketsReady(game::ai::CAIAgentDarkTribeAttack *self);                              /* 0x501E40 (ret 0) */
+void CC_THISCALL S4R_CAIAgentDarkTribeAttack_OrderMode(game::ai::CAIAgentDarkTribeAttack *self, uint32_t mode);                  /* 0x501EF0 (ret 4) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_OrderLinked(game::ai::CAIAgentDarkTribeAttack *self);                              /* 0x501F60 (ret 0) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_OrderNine(game::ai::CAIAgentDarkTribeAttack *self);                                /* 0x501FE0 (ret 0) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_OrderFlagged(game::ai::CAIAgentDarkTribeAttack *self);                             /* 0x502070 (ret 0) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_CountMode8(game::ai::CAIAgentDarkTribeAttack *self, uint32_t flag);                /* 0x5025A0 (ret 4) */
+int32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_CountFlagged(game::ai::CAIAgentDarkTribeAttack *self);                              /* 0x502620 (ret 0) */
+uint8_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_FlaggedAreTen(game::ai::CAIAgentDarkTribeAttack *self);                             /* 0x502680 (ret 0) */
+void CC_THISCALL S4R_CAIAgentDarkTribeAttack_SetFlagByMode(game::ai::CAIAgentDarkTribeAttack *self, uint32_t mode);                 /* 0x5026D0 (ret 4) */
+void CC_THISCALL S4R_CAIAgentDarkTribeAttack_ClearFlags(game::ai::CAIAgentDarkTribeAttack *self);                                   /* 0x502740 (ret 0) */
+void CC_THISCALL S4R_CAIAgentDarkTribeAttack_SetCandidate(game::ai::CAIAgentDarkTribeAttack *self, uint32_t kind, uint32_t rank, uint32_t urgent); /* 0x5027A0 (ret 0xC) */
 
 #endif
