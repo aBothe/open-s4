@@ -41,6 +41,24 @@ Original bytes replaced, per file (measured 2026-12-06, not measured again; the 
 | `CSavegame.cpp` | 1 | 1.5 K | writing a save game |
 | `CExtraCD.cpp` | 18 | 1.2 K | add-on detection |
 
+## Class coverage (2026-12-10)
+
+Measured from the binary's RTTI (`tools\rtti.py ..\..\S4_Main.exe`, 338 distinct class names) and the source tree
+(`class` or `struct` declarations under `main\src`). Approximate: the RTTI also lists library and template classes
+(MSVC runtime, BaseLib and the CRT helpers, for example `CRingBuffer`, `TSparseMap`, `BadClassID`), which are not game
+classes and are counted in the 240 below.
+
+| | classes |
+|---|---:|
+| distinct class names in the binary (RTTI) | 338 |
+| declared in the source (rebuilt, or declared for a rebuilt function) | 98 |
+| named in a hook (`kHooks`) | 93 |
+| not declared in the source (the rest: library classes, and game classes not rebuilt yet) | 240 |
+
+By family (the RTTI counts of game classes): menu states 41, of which 25 have hooks; AI classes 59, of which the
+manager, the base, the evaluation, attack, Squads and Dark Tribe families are declared (see the AI item above); entities
+about 55 (CSettler, CBuilding and CPile are declared; the vehicles, their info classes and about 40 role classes are not yet).
+
 ## What works end to end
 
 - Start, main menu, configuration, graphics and sound setup, shutdown.
