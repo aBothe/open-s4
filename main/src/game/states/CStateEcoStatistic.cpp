@@ -26,6 +26,8 @@ CGameState *CC_CDECL CStateEcoStatistic::Create(int param) { return new CStateEc
 /* 0x4C37E0: the parameter is not used */
 CStateEcoStatistic::CStateEcoStatistic(int)
 {
+    /* the game's vtable 0x005D8DE4 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
+    *(void **)this = (void *)0x005D8DE4;
     SetGuiModeIfNeeded();
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, 0);

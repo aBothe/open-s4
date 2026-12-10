@@ -54,6 +54,8 @@ CGameState *CC_CDECL CStateMDCampaignMayan::Create(int unused) { return new CSta
  * dialog is opened */
 CStateMDCampaignMayan::CStateMDCampaignMayan(int)
 {
+    /* the game's vtable 0x005D9CA0 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
+    *(void **)this = (void *)0x005D9CA0;
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(-1);

@@ -58,6 +58,8 @@ CGameState *CC_CDECL CStateMDCampaigns::Create(int unused) { return new CStateMD
 /* 0x4D9E10: the Mission CD's start screen 0 is shown (through the add-on object), then its dialog is opened */
 CStateMDCampaigns::CStateMDCampaigns(int)
 {
+    /* the game's vtable 0x005D9E68 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
+    *(void **)this = (void *)0x005D9E68;
     g_mdProgress = S4R_GetCampaignProgress(10);
     S4R_Log("mission cd campaigns state created, progress %d", g_mdProgress);
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();

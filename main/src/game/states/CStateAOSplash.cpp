@@ -30,6 +30,8 @@ CGameState *CC_CDECL CStateAOSplash::Create(int param) { return new CStateAOSpla
 /* 0x4C0700 */
 CStateAOSplash::CStateAOSplash(int param)
 {
+    /* the game's vtable 0x005D8970 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
+    *(void **)this = (void *)0x005D8970;
     SetGuiModeIfNeeded();
     g_aoSplashParam = param;
     Open();

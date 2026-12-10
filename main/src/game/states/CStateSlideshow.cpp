@@ -31,6 +31,8 @@ CGameState *CC_CDECL CStateSlideshow::Create(int mode) { return new CStateSlides
 /* 0x4DC940 */
 CStateSlideshow::CStateSlideshow(int mode)
 {
+    /* the game's vtable 0x005DA3B0 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
+    *(void **)this = (void *)0x005DA3B0;
     SetGuiModeIfNeeded();
     m_failed = false;
     m_mode   = mode;

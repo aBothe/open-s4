@@ -32,6 +32,8 @@ CGameState *CC_CDECL CStateCampaignDark::Create(int unused) { return new CStateC
 /* 0x4C2E50 */
 CStateCampaignDark::CStateCampaignDark(int)
 {
+    /* the game's vtable 0x005D8C1C replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
+    *(void **)this = (void *)0x005D8C1C;
     g_darkMenuId   = 7;
     g_darkProgress = S4R_GetCampaignProgress(4);
     Open();

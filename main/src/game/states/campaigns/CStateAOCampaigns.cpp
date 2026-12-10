@@ -41,6 +41,8 @@ CGameState *CC_CDECL CStateAOCampaigns::Create(int unused) { return new CStateAO
 /* 0x4BF4B0: the add-on's start screen 0 is shown (through the add-on object), then its dialog is opened */
 CStateAOCampaigns::CStateAOCampaigns(int)
 {
+    /* the game's vtable 0x005D85E0 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
+    *(void **)this = (void *)0x005D85E0;
     SetGuiModeIfNeeded();
     ::addons::CAddOn::Current()->ShowStartScreen(0, (int)(uintptr_t)AOCampaignsDialogProc);
     Open();

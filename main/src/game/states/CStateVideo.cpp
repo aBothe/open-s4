@@ -36,6 +36,8 @@ CGameState *CC_CDECL CStateVideo::Create(int index) { return new CStateVideo(ind
  * `index` plays. Without that (no video mode, mode 0, a failed init) the video engine is dropped. */
 CStateVideo::CStateVideo(int index)
 {
+    /* the game's vtable 0x005DA65C replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
+    *(void **)this = (void *)0x005DA65C;
     if (engine::IGuiEngine::Current()) {
         IGuiEngine *gui = engine::IGuiEngine::Current();
         IGuiEngine_dtor(gui);

@@ -253,6 +253,8 @@ static const GameStateFactory kSubMenu[0x12] = {
 
 CStateMainMenu::CStateMainMenu(int param)
 {
+    /* the game's vtable 0x005D9904 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
+    *(void **)this = (void *)0x005D9904;
     m_keySequence = 0;
     if (resources::CSoundManager::Current()) {
         resources::CSoundManager::Current()->SetMusicVolume(g_cfgMusicOn ? g_cfgMusicVolume : 0);

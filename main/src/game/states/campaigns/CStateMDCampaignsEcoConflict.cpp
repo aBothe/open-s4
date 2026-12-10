@@ -51,6 +51,8 @@ CGameState *CC_CDECL CStateMDCampaignsEcoConflict::Create(int unused) { return n
  * the dialog is opened */
 CStateMDCampaignsEcoConflict::CStateMDCampaignsEcoConflict(int)
 {
+    /* the game's vtable 0x005D9F4C replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
+    *(void **)this = (void *)0x005D9F4C;
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(-1);

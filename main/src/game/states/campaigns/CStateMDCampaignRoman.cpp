@@ -59,6 +59,8 @@ CGameState *CC_CDECL CStateMDCampaignRoman::Create(int unused) { return new CSta
  * dialog is opened */
 CStateMDCampaignRoman::CStateMDCampaignRoman(int)
 {
+    /* the game's vtable 0x005D9D84 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
+    *(void **)this = (void *)0x005D9D84;
     engine::IGfxEngine *gfx = engine::IGfxEngine::Current();
     if (gfx == nullptr || !gfx->IsGuiMode())
         S4R_SetGuiGfxMode(-1);

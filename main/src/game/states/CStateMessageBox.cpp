@@ -24,6 +24,8 @@ CGameState *CC_CDECL CStateMessageBox::Create(int param) { return new CStateMess
 /* 0x4DC080: the text (a text id, or from 0xEFC up a pointer to the text) goes into the error dialog's string */
 CStateMessageBox::CStateMessageBox(int param)
 {
+    /* the game's vtable 0x005DA1F8 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
+    *(void **)this = (void *)0x005DA1F8;
     SetGuiModeIfNeeded();
     const char *text = param >= 0xEFC ? (const char *)(uintptr_t)param : resources::CTextManager::Current()->GetText(param);
     MSVCP60_Assign(g_networkErrorText, text, (unsigned)strlen(text));

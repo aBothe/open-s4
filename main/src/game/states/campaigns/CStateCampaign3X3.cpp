@@ -78,6 +78,8 @@ CGameState *CC_CDECL CStateCampaign3X3::Create(int param) { return new CStateCam
 
 CStateCampaign3X3::CStateCampaign3X3(int)
 {
+    /* the game's vtable 0x005D8B38 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
+    *(void **)this = (void *)0x005D8B38;
     g_campaignMenu_7B44F0 = 8;
     g_campaignProgress(1) = S4R_GetCampaignProgress(1);
     g_campaignProgress(2) = S4R_GetCampaignProgress(2);

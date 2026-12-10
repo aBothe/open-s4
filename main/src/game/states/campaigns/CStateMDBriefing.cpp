@@ -91,6 +91,8 @@ CGameState *CC_CDECL CStateMDBriefing::Create(int param) { return new CStateMDBr
    mission are set: the Mission CD campaigns use the map texts, other values the texts of the game settings */
 CStateMDBriefing::CStateMDBriefing(int param)
 {
+    /* the game's vtable 0x005D9BBC replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
+    *(void **)this = (void *)0x005D9BBC;
     resources::CSoundManager::Current()->StopMusic();
     SetGuiModeIfNeeded();
     ::addons::CMissionCD::Current()->ShowStartScreen(MD_BRIEFING_DLG, (int)(uintptr_t)DialogProc);

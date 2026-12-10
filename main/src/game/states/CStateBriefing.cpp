@@ -74,6 +74,8 @@ void CC_CDECL CStateBriefing::SetTexts(int campaign, int mission)
 
 CStateBriefing::CStateBriefing(int param)
 {
+    /* the game's vtable 0x005D8A54 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
+    *(void **)this = (void *)0x005D8A54;
     resources::CSoundManager::Current()->StopMusic();
     SetGuiModeIfNeeded();
     m_previewShown = 0;

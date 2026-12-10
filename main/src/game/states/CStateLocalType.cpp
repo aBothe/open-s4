@@ -19,6 +19,8 @@ CGameState *CC_CDECL CStateLocalType::Create(int param) { return new CStateLocal
 
 CStateLocalType::CStateLocalType(int)
 {
+    /* the game's vtable 0x005D9808 replaces the compiled one: the game's dynamic_cast reads the RTTI locator at vptr[-1] (see CStateMDRandomMapParameters) */
+    *(void **)this = (void *)0x005D9808;
     SetGuiModeIfNeeded();
     g_localAILevel = g_cfgAILevel;
     Open();
