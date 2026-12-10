@@ -28,6 +28,6 @@ struct CMessageStack {
 };
 }
 
-void CC_THISCALL S4R_CMessageStack_Clear(CMessageStack *self);
+void CC_THISCALL S4R_CMessageStack_Clear(game::net::CMessageStack *self);
 
 #endif

@@ -25,9 +25,9 @@ public:
 };
 }
 
-uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(CEcoSector *self);
-int  CC_THISCALL S4R_CEcoSector_FirstId(CEcoSector *self, int slot);
-void CC_THISCALL S4R_CEcoSector_Push(CEcoSector *self, int slot, unsigned id);
-void CC_THISCALL S4R_CEcoSector_Remove(CEcoSector *self, unsigned id);
-void CC_THISCALL S4R_CEcoSector_Save(CEcoSector *self, void *stream);    /* 0x499C30 (CEcoSector_Save.cpp) */
+uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(game::CEcoSector *self);
+int  CC_THISCALL S4R_CEcoSector_FirstId(game::CEcoSector *self, int slot);
+void CC_THISCALL S4R_CEcoSector_Push(game::CEcoSector *self, int slot, unsigned id);
+void CC_THISCALL S4R_CEcoSector_Remove(game::CEcoSector *self, unsigned id);
+void CC_THISCALL S4R_CEcoSector_Save(game::CEcoSector *self, void *stream);    /* 0x499C30 (CEcoSector_Save.cpp) */
 #endif

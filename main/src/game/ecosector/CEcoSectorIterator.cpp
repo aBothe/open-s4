@@ -1,5 +1,8 @@
 /* CEcoSectorIterator.cpp - CEcoSectorIterator (CEcoSectorIterator.hpp) */
 #include "s4.h"
+#include "game/ecosector/CEcoSectorIterator.hpp"
+using game::CEcoSectorIterator;
+using game::SEcoListNode;
 
 static_assert(sizeof(CEcoSectorIterator) == 0x90, "iterator layout");
 

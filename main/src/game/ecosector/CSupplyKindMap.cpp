@@ -8,6 +8,8 @@
  * so its jump to the empty-tree branch is never taken (see BUGS.md).
  */
 #include "s4.h"
+#include "game/ecosector/CSupplyKindMap.hpp"
+using game::CSupplyKindMap;
 
 namespace game {
 
@@ -21,15 +23,15 @@ void CSupplyKindMap::Destroy()
 {
     if (size != 0) {                                          /* 0x48C6FB..0x48C70B: cmp ecx, ebp; je 0x48C756 */
         msvc6::TreeNode *node = head->parent;                 /* 0x48C711: mov ebx, [edi+4]: the root */
-        if (node != g_kindMapNil) {                           /* 0x48C719..0x48C71D */
+        if (node != Nil()) {                           /* 0x48C719..0x48C71D */
             do {
                 ORIG_48E0F0_EraseSubtree(this, node->right);  /* 0x48C71F..0x48C72D: erase the right subtree */
                 msvc6::TreeNode *left = node->left;           /* 0x48C72A: mov edi, [edi] */
                 game_delete(node);                            /* 0x48C72C: push ebx; call 0x5AFEF6 */
                 node = left;
-            } while (node != g_kindMapNil);                   /* 0x48C732..0x48C73E */
+            } while (node != Nil());                   /* 0x48C732..0x48C73E */
         }
-        head->parent = g_kindMapNil;                          /* 0x48C740..0x48C743 */
+        head->parent = Nil();                          /* 0x48C740..0x48C743 */
         head->left = head;                                    /* 0x48C746..0x48C74C */
         head->right = head;                                   /* 0x48C74E..0x48C751 */
         size = 0;                                             /* 0x48C749: mov [esi+0xc], ebp */
@@ -53,10 +55,10 @@ void CSupplyKindMap::Destroy()
     char lock[4];
     MSVCP60_Lockit_ctor(lock);                                /* 0x48C792: call [0x5C1538] */
     msvc6::TreeNode *nilToFree = NULL;                        /* 0x48C790: xor esi, esi */
-    g_kindMapNilRefs--;                                       /* 0x48C798..0x48C79E: dec [0x779860] */
-    if (g_kindMapNilRefs == 0) {                              /* 0x48C7A3: jne 0x48C7B1 */
-        nilToFree = g_kindMapNil;                             /* 0x48C7A5: mov esi, [0x779864] */
-        g_kindMapNil = NULL;                                  /* 0x48C7AB: mov [0x779864], ebp */
+    NilRefs()--;                                       /* 0x48C798..0x48C79E: dec [0x779860] */
+    if (NilRefs() == 0) {                              /* 0x48C7A3: jne 0x48C7B1 */
+        nilToFree = Nil();                             /* 0x48C7A5: mov esi, [0x779864] */
+        Nil() = NULL;                                  /* 0x48C7AB: mov [0x779864], ebp */
     }
     MSVCP60_Lockit_dtor(lock);                                /* 0x48C7B5: call [0x5C1534] */
     if (nilToFree != NULL)                                    /* 0x48C7BB: cmp esi, ebp */

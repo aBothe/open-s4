@@ -5,6 +5,7 @@
  * (al and cl both come from that one dword) for the base's +4 and +5 bytes: kept (see BUGS.md).
  */
 #include "s4.h"
+#include "game/ecosector/CBuildingSupplyPriority.hpp"
 
 namespace game {
 
@@ -35,7 +36,7 @@ void CBuildingSupplyPriority::Construct(TribeKind tribe)
 
 /* hook entry (0x488090): the constructor is thiscall with one stack argument, so the callee pops 4 (ret 4) */
 game::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(game::CBuildingSupplyPriority *self,
-                                                                                TribeKind tribe)
+                                                                                game::TribeKind tribe)
 {
     self->Construct(tribe);
     return self;

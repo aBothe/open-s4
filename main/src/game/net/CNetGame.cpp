@@ -1,5 +1,15 @@
 /* CNetGame.cpp - CNetGame (CNetGame.hpp): the front of the session at g_pNetGame */
 #include "s4.h"
+#include "engine/IEventEngine.hpp"
+#include "game/net/CNetGame.hpp"
+#include "game/net/CGameHost.hpp"
+#include "game/net/CMessageStacks.hpp"
+using engine::CEvn_Event;
+using engine::CEvn_Logic;
+using game::net::CGameHost;
+using game::net::CMessageStacks;
+using game::net::CNetGame;
+using msvc6::MsvcString;
 
 /* 0x4CA690 (ret 8) */
 MsvcString *CNetGame::AddressText(MsvcString *out, unsigned addr) { return host->AddressText(out, addr); }

@@ -26,22 +26,22 @@ public:
     uint8_t         refusesStart;  /* +0x108: NetGame::Start returns false while set (the name is a guess) */
 
     bool  DropPlayer(unsigned addr);                       /* 0x579ab0 (ret 4): a player left the session */
-    void  SendAsyncMessage(CEvn_Logic *ev, uint8_t mask);  /* 0x57a0e0 (ret 8): to the players of the mask */
+    void  SendAsyncMessage(engine::CEvn_Logic *ev, uint8_t mask);  /* 0x57a0e0 (ret 8): to the players of the mask */
     int   Tick2();                                         /* 0x57a2d0 */
     int   Tick();                                          /* 0x57a2e0 */
     bool  IsLocalAddress(unsigned addr);                   /* 0x57b360 (ret 4) */
     bool  SendGameResult(int value);                       /* 0x57bc80 (ret 4): to the game database (BBGC) */
-    MsvcString *AddressText(MsvcString *out, unsigned addr); /* 0x5746c0 (ret 8) */
+    msvc6::MsvcString *AddressText(msvc6::MsvcString *out, unsigned addr); /* 0x5746c0 (ret 8) */
 };
 }
 
-bool CC_THISCALL S4R_CGameHost_DropPlayer(CGameHost *self, unsigned addr);
-void CC_THISCALL S4R_CGameHost_SendAsyncMessage(CGameHost *self, CEvn_Logic *ev, uint8_t mask);
-int  CC_THISCALL S4R_CGameHost_Tick2(CGameHost *self);
-int  CC_THISCALL S4R_CGameHost_Tick(CGameHost *self);
-bool CC_THISCALL S4R_CGameHost_IsLocalAddress(CGameHost *self, unsigned addr);
-bool CC_THISCALL S4R_CGameHost_SendGameResult(CGameHost *self, int value);
-MsvcString *CC_THISCALL S4R_CGameHost_AddressText(CGameHost *self, MsvcString *out, unsigned addr);
-bool CC_THISCALL S4R_CGameHost_SetStacksOnce(CGameHost *self, CMessageStacks *stacks); /* 0x579620 (ret 4) */
+bool CC_THISCALL S4R_CGameHost_DropPlayer(game::net::CGameHost *self, unsigned addr);
+void CC_THISCALL S4R_CGameHost_SendAsyncMessage(game::net::CGameHost *self, engine::CEvn_Logic *ev, uint8_t mask);
+int  CC_THISCALL S4R_CGameHost_Tick2(game::net::CGameHost *self);
+int  CC_THISCALL S4R_CGameHost_Tick(game::net::CGameHost *self);
+bool CC_THISCALL S4R_CGameHost_IsLocalAddress(game::net::CGameHost *self, unsigned addr);
+bool CC_THISCALL S4R_CGameHost_SendGameResult(game::net::CGameHost *self, int value);
+msvc6::MsvcString *CC_THISCALL S4R_CGameHost_AddressText(game::net::CGameHost *self, msvc6::MsvcString *out, unsigned addr);
+bool CC_THISCALL S4R_CGameHost_SetStacksOnce(game::net::CGameHost *self, game::net::CMessageStacks *stacks); /* 0x579620 (ret 4) */
 
 #endif

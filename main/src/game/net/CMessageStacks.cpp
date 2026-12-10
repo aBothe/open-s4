@@ -1,5 +1,8 @@
 /* CMessageStacks.cpp - CMessageStacks (CMessageStacks.hpp) */
 #include "s4.h"
+#include "game/net/CMessageStacks.hpp"
+using game::net::CMessageStack;
+using game::net::CMessageStacks;
 
 /* 0x57E440 (ret 4) */
 void CMessageStacks::ResetPlayer(int player)

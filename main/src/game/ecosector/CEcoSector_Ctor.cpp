@@ -21,6 +21,7 @@
  */
 #include "s4.h"
 #include "game/ecosector/CEcoSector_Ctor.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 
 namespace game {
 namespace {
@@ -167,7 +168,6 @@ static_assert(offsetof(S4R_EcoSectorCtorLayout, zero3B8) == 0x3B8, "CEcoSector l
 #define ORIG_4A0080_RegistrySet ((void (CC_THISCALL *)(void *, uint32_t, void *, uint32_t))0x004A0080)
 
 /* the registry object (ecx of 0x4A0080) and the global byte table at 0x79483C (stride 12) */
-#define S4R_ECO_REGISTRY   0x00779890u
 #define S4R_ECO_GLOBAL_TBL 0x0079483Cu
 
 /* the kind table at 0x7D19B4 (stride 48): the first dword of the entry selected by the byte argument */
@@ -225,6 +225,11 @@ void ByteAppend1(S4R_EcoCtorVector *v, uint8_t value)
 
 }  // namespace
 }  // namespace game
+
+using game::ByteAppend1;
+using game::KindOf;
+using game::TableRow;
+using game::ZeroFill;
 
 /* 0x4975A0 (thiscall, a byte and a dword; ret 8): the constructor of CEcoSector. Returns this (eax at 0x497D87). */
 void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t flagWord)
@@ -391,6 +396,6 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
 
     /* 0x497D61..0x497D8F: the registry set (ecx = 0x779890), pushed in the order 1, this, the dword flag; the
      * callee's first argument is the last pushed (the flag dword, not truncated). Epilogue: eax = this. */
-    ORIG_4A0080_RegistrySet((void *)(uintptr_t)S4R_ECO_REGISTRY, flagWord, self, 1);
+    ORIG_4A0080_RegistrySet(&game::CEcoSectorManager::Instance(), flagWord, self, 1);
     return self;
 }

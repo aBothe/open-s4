@@ -1,6 +1,15 @@
 /* CEcoSectorManager.cpp - CEcoSectorManager (CEcoSectorManager.hpp): every 32nd tick it brings, per player, the vector of
    settler ids it holds to the size the player's value asks for */
 #include "s4.h"
+#include "engine/IEventEngine.hpp"
+#include "game/ecosector/CEcoSector.hpp"
+#include "game/ecosector/CEcoSectorIterator.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+using engine::CEvn_Event;
+using game::CEcoSector;
+using game::CEcoSectorIterator;
+using game::CEcoSectorManager;
+using util::SUShortVector;
 
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
 #define FUN_004261d0_BuildingCount ((int (CC_THISCALL *)(void *, int, int, int))0x004261D0)

@@ -16,6 +16,6 @@ struct CClientList {
 };
 }
 
-bool CC_THISCALL S4R_CClientList_Remove(CClientList *self, unsigned addr);
+bool CC_THISCALL S4R_CClientList_Remove(game::net::CClientList *self, unsigned addr);
 
 #endif

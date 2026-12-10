@@ -23,7 +23,7 @@ struct CMessageStacks {
 };
 }
 
-void CC_THISCALL S4R_CMessageStacks_ResetPlayer(CMessageStacks *self, int player);
-void CC_THISCALL S4R_CMessageStacks_SetPlayerFlag(CMessageStacks *self, int player, uint8_t flag);
+void CC_THISCALL S4R_CMessageStacks_ResetPlayer(game::net::CMessageStacks *self, int player);
+void CC_THISCALL S4R_CMessageStacks_SetPlayerFlag(game::net::CMessageStacks *self, int player, uint8_t flag);
 
 #endif

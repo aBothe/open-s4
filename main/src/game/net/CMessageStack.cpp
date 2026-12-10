@@ -1,5 +1,8 @@
 /* CMessageStack.cpp - CMessageStack (CMessageStack.hpp) */
 #include "s4.h"
+#include "game/net/CMessageStack.hpp"
+using game::net::CMessageStack;
+using game::net::SMsgNode;
 
 /* 0x57D720: take every node out of the list, release its object (slot 2) and delete the node */
 void CMessageStack::Clear()

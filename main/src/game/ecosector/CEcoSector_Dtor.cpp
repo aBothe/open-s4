@@ -89,7 +89,8 @@ static void S4R_EcoVectorFree(S4R_EcoVector *v)
 /* 0x497EA0 (thiscall, no arguments; ret 0): ~CEcoSector */
 void CC_THISCALL S4R_CEcoSector_Destruct(void *self)
 {
-    using namespace game;
+    using game::S4R_EcoSectorDtorLayout;
+    using game::S4R_EcoVectorFree;
     S4R_EcoSectorDtorLayout *s = (S4R_EcoSectorDtorLayout *)self;
 
     s->vtbl       = S4R_CEcoSector_VTBL;

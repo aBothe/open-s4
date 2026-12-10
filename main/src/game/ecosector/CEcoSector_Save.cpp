@@ -4,6 +4,8 @@
  * The offsets are those of the original's reads from the sector (CEcoSector.hpp names the owner and the slot heads).
  */
 #include "s4.h"
+#include "game/ecosector/CEcoSector.hpp"
+using game::CEcoSector;
 
 /* the stream operators of MSVCP60 (see ObjectBase_Save.cpp) */
 #define SAVE_CHAR(stream, c)    ((void *(CC_CDECL *)(void *, char))IAT_PTR(0x005C14E0))((stream), (c))

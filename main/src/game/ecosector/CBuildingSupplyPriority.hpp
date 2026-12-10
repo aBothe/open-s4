@@ -23,7 +23,7 @@ struct CBuildingSupplyPriority : CPersistence {
 
 /* 0x488090 hook entry: the constructor (thiscall, ret 4); returns this, as the original does in eax */
 game::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(game::CBuildingSupplyPriority *self,
-                                                                                TribeKind tribe);
+                                                                                game::TribeKind tribe);
 
 /* the tribe initializers (fastcall: the object in ECX, no other arguments; the original is thiscall with ret 0) */
 void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(void *self);  /* 0x4892A0 */

@@ -19,6 +19,6 @@ struct CClient {
 };
 }
 
-bool CC_THISCALL S4R_CClient_MatchesAddress(CClient *self, unsigned addr);
+bool CC_THISCALL S4R_CClient_MatchesAddress(game::net::CClient *self, unsigned addr);
 
 #endif

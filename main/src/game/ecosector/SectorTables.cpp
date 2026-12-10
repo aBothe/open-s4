@@ -3,6 +3,7 @@
  * yet): every entry that is not NULL is passed (as this) to one helper. The helpers are still original.
  */
 #include "s4.h"
+#include "game/ecosector/SectorTables.hpp"
 
 namespace game {
 

@@ -3,10 +3,21 @@
  * ("GameHost.cpp" of the original). Not exercised in a test: it needs a multiplayer game.
  */
 #include "s4.h"
+#include "engine/IEventEngine.hpp"
+#include "game/net/CGameHost.hpp"
+#include "game/net/CClientList.hpp"
+#include "game/net/CMessageStacks.hpp"
+#include "game/CGameSettings.hpp"
+using engine::CEvn_Event;
+using engine::CEvn_Logic;
+using game::net::CClientList;
+using game::net::CGameHost;
+using game::net::CMessageStacks;
+using msvc6::MsvcString;
 
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
 #define g_localPlayer GAME_VAR(int, 0x007D2080)
-#define g_pSettings   GAME_VAR(char *, 0x007B65C0) /* the CGameSettings of the game */
+#define g_pSettings   ((char *)game::CGameSettings::Current()) /* the CGameSettings of the game (byte offsets, see GS_I) */
 #define g_pBBGC       GAME_VAR(void *, 0x00A31AF0) /* the game database connection, or NULL */
 #define g_aiLevel     GAME_VAR(int, 0x007B8DF8)
 /* the players of the running game (CStateGame_Input.cpp: PlayerInfo, 0x30 bytes from 0x7D19B8) */

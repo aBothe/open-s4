@@ -1,5 +1,8 @@
 /* CClientList.cpp - CClientList (CClientList.hpp) */
 #include "s4.h"
+#include "game/net/CClientList.hpp"
+using game::net::CClientList;
+using game::net::CClient;
 
 /* 0x5732F0 (ret 4): remove the client with this address: the following ones move down (all but the vtable
    and the padding after +4), the last one is destroyed (virtual destructor without delete) */

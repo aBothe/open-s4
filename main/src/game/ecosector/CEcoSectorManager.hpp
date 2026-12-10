@@ -15,6 +15,7 @@ namespace game {
 class CEcoSector;
 class CEcoSectorManager {
 public:
+    static CEcoSectorManager &Instance() { return GAME_VAR(CEcoSectorManager, 0x00779890); } /* the object at 0x779890 (the registry of the sectors) */
     void Update();                       /* 0x49fee0: every 32nd tick */
     void Step();                         /* 0x4a1190: trim or fill each player's ids to the wanted size */
     int  Value(int player);              /* 0x4a1620: the player's eco value */
@@ -41,11 +42,11 @@ public:
     CEcoSector   *slots[0x4000];         /* +0x14: sectors by index; index 0 is unused */
     int           tickCounter;           /* +0x10014 */
     int           base[9];               /* +0x10018: a value per player (index 0 unused) */
-    SUShortVector ids[9];                /* +0x1003C: index 0 unused */
+    util::SUShortVector ids[9];                /* +0x1003C: index 0 unused */
 };
 }
 
-static_assert(sizeof(SUShortVector) == 0x10, "ids are 16-byte vectors");
+static_assert(sizeof(util::SUShortVector) == 0x10, "ids are 16-byte vectors");
 static_assert(offsetof(game::CEcoSectorManager, flag0) == 0x00, "manager layout");
 static_assert(offsetof(game::CEcoSectorManager, minCleared) == 0x04, "manager layout");
 static_assert(offsetof(game::CEcoSectorManager, count) == 0x08, "manager layout");

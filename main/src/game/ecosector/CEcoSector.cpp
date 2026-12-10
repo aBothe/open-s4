@@ -1,5 +1,12 @@
 /* CEcoSector.cpp - CEcoSector (CEcoSector.hpp): the settlers of a sector, in lists per slot */
 #include "s4.h"
+#include "game/ecosector/CEcoSector.hpp"
+#include "game/CMapObject.hpp"
+#include "game/MovingEntity.hpp"
+#include "game/ObjectIds.hpp"
+using game::CEcoSector;
+using game::CMapObject;
+using game::MovingEntity;
 
 static_assert(offsetof(CEcoSector, owner) == 0x12, "CEcoSector layout");
 static_assert(offsetof(CEcoSector, slotHead) == 0xAA, "CEcoSector layout");
