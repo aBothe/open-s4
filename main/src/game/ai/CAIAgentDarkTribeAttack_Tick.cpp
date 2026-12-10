@@ -89,6 +89,24 @@ static uint32_t ResetAttack(CAIAgentDarkTribeAttack *self)
     return 0;
 }
 
+/* test switch (not part of the original): S4REBUILD_ATTACK_GATE_DIV=N divides the IDLE gate (the record time times 840) by N,
+   so an attack starts early in a test run. Read once; unset, zero or not a number means the original gate (divisor 0). */
+static uint32_t AttackGateDivisor(void)
+{
+    static uint32_t divisor = 0;
+    static bool readDone = false;
+    if (!readDone) {
+        readDone = true;
+        char v[16];
+        if (GetEnvironmentVariableA("S4REBUILD_ATTACK_GATE_DIV", v, sizeof v)) {
+            int n = atoi(v);
+            if (n > 0)
+                divisor = static_cast<uint32_t>(n);
+        }
+    }
+    return divisor;
+}
+
 /* 0x502BC0 (slot 1, ret 8, thiscall): the attack tick. The arguments are not read. See the file header for the states. */
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Tick(CAIAgentDarkTribeAttack *self, uint32_t arg1, uint32_t arg2)
 {
@@ -106,9 +124,15 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Tick(CAIAgentDarkTribeAttack *s
         if (*reinterpret_cast<int32_t *>(record + AI_DT_ATTACK_RECORD_ATTACKS * 4) <= 0)
             return 0;
         uint32_t now = AI_GAME_TICK;
-        if (now <= self->nextTime)
-            return 0;
+        uint32_t nextGate = self->nextTime;
         int32_t limit = *reinterpret_cast<int32_t *>(record + AI_DT_ATTACK_RECORD_TIME * 4) * AI_PLAYER_TIME_FACTOR;
+        if (uint32_t divisor = AttackGateDivisor()) {
+            /* test switch only (S4REBUILD_ATTACK_GATE_DIV): both gates, the next time and the record's time, are divided */
+            nextGate /= divisor;
+            limit /= static_cast<int32_t>(divisor);
+        }
+        if (now <= nextGate)
+            return 0;
         if (static_cast<int32_t>(now) <= limit)
             return 0;
         if (!S4R_CAIAgentDarkTribeAttack_HasCountedNode(self))
