@@ -1,15 +1,15 @@
 # State of the rewrite
 
-As of 2026-12-06. What of S4_Main.exe (V2.50.1516) runs as rebuilt C++, and what could come next. The
+As of 2026-12-10. What of S4_Main.exe (V2.50.1516) runs as rebuilt C++, and what is still to rewrite. The
 details of each part (addresses, quirks of the original) are in `README.md`.
 
 ## Coverage
 
 | | |
 |---|---|
-| code in S4_Main.exe | 7443 functions, about 1.12 MB (Ghidra) |
-| rebuilt | about 99 KB of original code, **about 9 %** |
-| hooks | 491: 272 functions + 219 static initializers of the config variables |
+| code in S4_Main.exe | 7443 functions, 1,123,435 bytes (Ghidra) |
+| rebuilt | 199,992 bytes of original code, **17.8 %** (747 functions by entry; the 219 config thunks add no bytes here) |
+| hooks | 1120 entries in `kHooks` (`src/dllmain.cpp`) and the config table: 901 functions and 219 static initializers of the config variables |
 
 Measured with `tools/ghidra.ps1 Funcs.java <out> 0x401000 0x5A0000` (function sizes), summed over the
 addresses in `kHooks` (`src/dllmain.cpp`). Inlined code that the rebuild replaces together with its caller
@@ -17,7 +17,7 @@ is not counted, so the real share is a little higher. Ghidra has no functions fo
 states and for the dialog procedures at 0x53xxxx; their sizes were taken from the listing (up to the next
 function, jump tables included).
 
-Original bytes replaced, per file:
+Original bytes replaced, per file (measured 2026-12-06, not measured again; the menu files added since are in the README rows):
 
 | file | hooks | bytes | what |
 |---|---:|---:|---|
@@ -89,38 +89,36 @@ The earlier list of next steps (from 2026-12-06) is mostly done:
   CStateVictoryScreen, CStateAOSplash, CStateSlideshow, CStateAOCampaigns and CStateCampaignDark: source files
   exist under `main\src\game\states`.
 
-## What is still original (candidates for the next steps)
+## What is still to rewrite (2026-12-10)
 
-1. **The Mission CD and Mission CD 2/3 menus**: rebuilt (2026-12-10, checked in game against the original): the hub
-   CStateMDCampaigns (factory 0x4D9DB0, its dialog 0x5462B0 and InitButtons 0x5461F0), the briefing CStateMDBriefing, and
-   the four campaign screens CStateMDCampaignRoman (0x4D99E0, dialog 1), CStateMDCampaignMayan (0x4D9610, dialog 2),
-   CStateMDCampaignViking (0x4DA750, dialog 3) and CStateMDCampaignsEcoConflict (0x4DA2F0, dialog 4), each with its
-   factory, ctor, dtors, Run, HandleEvent, Open, InitButtons and dialog procedure. Checked in game: the first and second
-   missions of each campaign reached through the win cheats (campaign 5, 6, 7, 8 and 9 briefings), the mission gating by
-   progress, Esc through each level, and the screens and briefings identical to the original. Still original:
-   CStateMDRandomMapParameters (steps 1-3a rebuilt 2026-12-10, the map preview 0x4DBC90 and 0x4DBD20 included: factory 0x4DAB20, constructor 0x4DAB80 with the state block
-   0x7B8860, deleting dtor 0x4DAEF0 and body 0x4DAF10, Run 0x4DBC00, Open 0x4DBC70, checked in game against the original;
-   still original: HandleEvent 0x4DAF60 (3 KB, step 3b, not rebuilt yet), the dialog procedure
-   0x548070 (4.8 KB) and the helpers 0x5472F0 and neighbours, which read the state block), CStateMD2Briefing/Campaigns (0x4D67B0, 0x4D7910) and
-   CStateXMD3Briefing/Campaigns (0x4DE9B0, 0x4DF980). The back buttons of the campaign screens (controls 0x77B, 0x76D,
-   0x79D, 0x794) are rebuilt but their clicks were not tested (Esc was); the Mission CD's own ShowStartScreen /
-   ShowMainScreen, the GUI, sound and graphics engines and the error dialog 0x53EF70 stay original.
-2. **What the loader calls**: the settings from a save header (0x4E69F0), the network object (CNetGame,
-   0x57C6B0 / 0x57C730 are rebuilt; the helpers it calls are not) and the in-game save dialog (0x55E480 ...),
-   which uses the same save list. Seed traces can check these.
-3. **The script library**: the library walkers the script init calls (0x4875F0, 0x487750) and the Lua command
-   library at 0x47F900-0x487440 (see `game/script`).
-4. **Larger blocks** (unchanged): animals (about 17 KB, `game/animals` has the first parts), network (CSimpleNet,
-   CGameHost, CClient; needs multiplayer tests), the in-game GUI dialog procedures (about 130 KB, 7.5 KB done),
-   and the core simulation: settlers and their roles, buildings, path finding (CWalking*, CAStar64*) and the AI
-   (CAI*, about 60 classes).
+Menu states: the binary has 41 state classes (`tools\rtti.py`); 25 have hooks, 16 do not, and the random map
+parameters menu is partly rebuilt.
 
-The coverage numbers in the table above are from 2026-12-06 and have not been measured again; more hooks were
-added since then (the items above), so the real share is higher.
+- **Add-On (AO) menus, 7, not started**: CStateAOBriefing, CStateAOCampaignBonus, CStateAOCampaignMayan,
+  CStateAOCampaignRoman, CStateAOCampaignTrojan, CStateAOCampaignViking, CStateAOCampaignsSettle. The hub
+  CStateAOCampaigns and the Mission CD screens are the pattern.
+- **Lobby (multiplayer), 5, not started**: CStateLobbyConnect, CStateLobbyGameSettings, CStateLobbyLoadMP,
+  CStateLobbyMapSettings, CStateLobbyMultiplayerType. Needs network tests (two sessions).
+- **MD2 and XMD3 menus, 4, not started**: CStateMD2Briefing, CStateMD2Campaigns, CStateXMD3Briefing,
+  CStateXMD3Campaigns.
+- **Random map parameters** (CStateMDRandomMapParameters): steps 1 to 3a rebuilt (factory, constructor, dtors,
+  Run, Open, the map preview 0x4DBC90 and 0x4DBD20). Still original: HandleEvent 0x4DAF60 (3 KB, step 3b in
+  progress), the dialog procedure 0x548070 (4.8 KB) with its helpers around 0x5472F0, and the calls into other
+  subsystems (map generator 0x4D3160 and 0x4D3170, LoadMap 0x4EE590, net game 0x57C6B0 and 0x57C730, callbacks
+  0x4CD040 and 0x4D18F0, and 0x5478F0, 0x4C0200, 0x4C0230, 0x4C1EB0, 0x4F1530, 0x57D390).
+- **Mission CD campaign screens**: rebuilt and checked against the original, back buttons included (2026-12-10).
+- **Not run in the latest tests**: the Dark Tribe, load menus, credits, tutorial, slideshow, statistics and victory
+  states (see their README rows for what was checked when).
 
-Larger blocks for later: script (the script registry CScriptManager and most of the script code are rebuilt; still
-original: the library walkers the init calls (0x4875F0, 0x487750), plus the Lua command
-library at 0x47F900-0x487440), animals (about 17 KB), network (CSimpleNet,
-CGameHost, CClient, about 20 KB; needs multiplayer tests), the in-game GUI dialog procedures (about 130 KB,
-7.5 KB done), and the core simulation: settlers and their roles, buildings, path finding (CWalking*,
-CAStar64*) and the AI (CAI*, about 60 classes).
+Outside the menus (the larger blocks, unchanged):
+
+1. **What the loader calls**: the settings from a save header (0x4E69F0) and the in-game save dialog (0x55E480 ...).
+   Seed traces can check these.
+2. **The script library**: the walkers 0x4875F0 and 0x487750, and the Lua command library at 0x47F900-0x487440.
+3. **Animals, roles and buildings**: animals about 17 KB (`game/animals` has the first parts); path finding (CWalking*,
+   CAStar64*) and the AI (CAI*, about 60 classes).
+4. **Network**: CSimpleNet, CGameHost, CClient, about 20 KB; needs multiplayer tests.
+5. **In-game GUI dialog procedures**: about 130 KB, 7.5 KB done.
+
+Estimate: 6696 of the 7443 functions (7443 - 747 by entry) and 923,443 of the 1,123,435 bytes are still original, by
+the same measurement as the coverage table.
