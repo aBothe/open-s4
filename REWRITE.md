@@ -89,43 +89,49 @@ The earlier list of next steps (from 2026-12-06) is mostly done:
   CStateVictoryScreen, CStateAOSplash, CStateSlideshow, CStateAOCampaigns and CStateCampaignDark: source files
   exist under `main\src\game\states`.
 
-## What is still to rewrite (2026-12-10)
+## What is still to rewrite (2026-12-10, on main at 695fce7)
 
-Menu states: the binary has 41 state classes (`tools\rtti.py`); 25 have hooks, 16 do not, and the random map
-parameters menu is partly rebuilt.
+Merged into main: the AI manager (CAIMain: constructor, Start, Stop, IsActive, the creator, the player slots, the event,
+save and load), the base CAIAgent and CAIScheduler, the evaluation agents, the attack family (lifecycle, ticks and helpers;
+CAIAgentAssignAttackers 0x503B00 stays original, BUGS 111), the Squads tick and its helpers, the Dark Tribe lifecycle, the
+small Dark Tribe ticks, and the Dark Tribe attack tick with 15 helpers; the entities CSettler (destructors and the pool),
+CBuilding (constructors, destructor, pool) and CPile (constructors, destructor, pool). Test switches (off by default):
+S4REBUILD_ATTACK_GATE_DIV and S4REBUILD_ATTACK_GATE_OFF (the Dark Tribe attack gate).
 
-- **Add-On (AO) menus, 7, not started**: CStateAOBriefing, CStateAOCampaignBonus, CStateAOCampaignMayan,
-  CStateAOCampaignRoman, CStateAOCampaignTrojan, CStateAOCampaignViking, CStateAOCampaignsSettle. The hub
-  CStateAOCampaigns and the Mission CD screens are the pattern.
-- **Lobby (multiplayer), 5, not started**: CStateLobbyConnect, CStateLobbyGameSettings, CStateLobbyLoadMP,
-  CStateLobbyMapSettings, CStateLobbyMultiplayerType. Needs network tests (two sessions).
-- **MD2 and XMD3 menus, 4, not started**: CStateMD2Briefing, CStateMD2Campaigns, CStateXMD3Briefing,
-  CStateXMD3Campaigns.
-- **Random map parameters** (CStateMDRandomMapParameters): steps 1 to 3b rebuilt (factory, constructor, dtors,
-  Run, Open, the map preview 0x4DBC90 and 0x4DBD20, and the message handler HandleEvent 0x4DAF60 with all its
-  cases). Still original: the dialog procedure 0x548070 (4.8 KB) with its helpers around 0x5472F0, and the calls
-  into other subsystems that HandleEvent makes (map generator 0x4D3160 and 0x4D3170, LoadMap 0x4EE590, net game
-  0x57C6B0 and 0x57C730, the refresh 0x5478F0, the callbacks 0x4CD040 and 0x4D18F0, the queue helpers 0x4C0200 and
-  0x4C0230, 0x4C1EB0, 0x4F1530, 0x57D390).
-- **Mission CD campaign screens**: rebuilt and checked against the original, back buttons included (2026-12-10).
-- **Not run in the latest tests**: the Dark Tribe, load menus, credits, tutorial, slideshow, statistics and victory
-  states (see their README rows for what was checked when).
+**Menu states**: the binary has 41 state classes; 25 have hooks, 16 do not, and the random map parameters menu is
+partly rebuilt (HandleEvent is rebuilt; the dialog procedure 0x548070 and its helpers around 0x5472F0 stay original,
+as do the calls into other subsystems that HandleEvent makes). Not started: the Add-On menus (7: CStateAOBriefing,
+CStateAOCampaignBonus, CStateAOCampaignMayan, CStateAOCampaignRoman, CStateAOCampaignTrojan, CStateAOCampaignViking,
+CStateAOCampaignsSettle), the lobby (5: CStateLobbyConnect, CStateLobbyGameSettings, CStateLobbyLoadMP,
+CStateLobbyMapSettings, CStateLobbyMultiplayerType; these need network tests), and the MD2 and XMD3 menus (4). The
+Mission CD campaign screens and their back buttons are rebuilt and checked against the original (2026-12-10).
+Not run in the latest tests: the Dark Tribe, load menus, credits, tutorial, slideshow, statistics and victory states
+(see their README rows for what was checked when).
 
-Outside the menus (the larger blocks, unchanged):
+**AI** (game::ai; 59 classes in the binary): not started: the economy agents (Gardeners, Geologists, MovingHome,
+Pioneers, Recruitment), the 13 task forces (CAITaskForce*), the player AIs (CAIPlayerAI, CAINormalPlayerAI,
+CAIDarkTribePlayerAI), the sector AIs (CAISectorAI, CAINormalSectorAI, CAIDarkTribeSectorAI, CAIEcoSectorAIEx), the
+config classes (CAIConfigInt, CAIConfigIntEx), the entity info classes (CAIEntityInfoEx, CAIEntityInfoTower), and the
+singletons (CAIDarkTribe, CAIEventQueue, CAIGoalCache, CAIScripting, CAIWatchTowers, CAIShaman). The IAI interfaces
+are pure virtual and need only their boundary. Still original in the rebuilt families: the Dark Tribe attack helpers
+0x5020F0 (targets search), 0x5023F0 (attack start) and 0x502840 (attack check), called as calls. In game, the attack
+on 1-dark-test starts only with the gate switch: it reaches CHECK and stays there, because the targets search returns 0
+on every tick (cause not found). Bug 115 (the finder flag stored as a byte) is open. Also still original: the other
+ticks of the other agent families, and the owner-side calls of the rebuilt ticks.
 
-1. **What the loader calls**: the settings from a save header (0x4E69F0) and the in-game save dialog (0x55E480 ...).
-   Seed traces can check these.
-2. **The script library**: the walkers 0x4875F0 and 0x487750, and the Lua command library at 0x47F900-0x487440.
-3. **Animals, roles and buildings**: animals about 17 KB (`game/animals` has the first parts); path finding (CWalking*: still original are the state machine 0x523EA0, the neighbour scan 0x524700, the SetPosition setter 0x523A20, the switches 0x524CC0 and 0x524BD0, 0x524D00, and the subclass overrides; the base methods and the destructors are rebuilt, see the README CWalking rows; CAStar64*) and the AI (CAI*, about 60 classes). The AI manager CAIMain (the object at 0x7D8FE0) has its constructor,
- destructor body, Start, Stop, IsActive, tick, the player slots 7 to 10, the creator, the event (slot 11), the load and the save rebuilt (`game/ai/`, README).
- The base of the agent family, CAIAgent (vtable 0x5F5990: constructor, destructor, Load and Save, the no-op slot 2) and the
- scheduler's list helpers (CAIScheduler: Detach, Unlink, InsertSorted, SetKey) are rebuilt too. Still original: the subclasses of
- the agents (the DarkTribe agents: the lifecycle of all eight rebuilt (CAIAgentDarkTribeAttack's constructor, destructor, Init, Load and Save; the seven others' destructors and bodies, ManakopterHalls' Load and Save; their constructors are inline in the original 0x511040), and their ticks rebuilt in milestone 2 (Recruitment with its scale helper 0x5048E0; SquadManager with AttachMembers 0x5049A0, LinkNodes 0x504A80 and MarkObjects 0x504B00; Shamans, DarkGardeners, MushroomFarms, ManakopterHalls and the Manakopters' stub), the Attack tick (0x502BC0) and 15 of its helpers (0x501D50 to 0x5027A0) rebuilt in milestone 3, with the targets search 0x5020F0, the attack's start 0x5023F0 and the attack's check 0x502840 still original (called as calls; the Dark Tribe family is not complete until those three are rebuilt); and the other agent classes; the evaluation agents CAIAgentEvaluation, CAIAgentEvalDefence and CAIAgentEvalOffence are rebuilt; the attack agents CAIAgentAttack, CAIAgentIntruderCombat, CAIAgentSquads, CAIAgentGlobalSuicideMission, CAIAgentSuicideMissions, CAIAgentThieves and CAIAgentTowerOccupation have their constructors, destructors, bodies, and the save and load of Attack and GlobalSuicideMission rebuilt, with the ticks of Thieves, TowerOccupation and SuicideMissions rebuilt too, and the intruder tick with its three helpers, the global suicide tick with its search FindTarget, and the attack tick with its helpers 0x503730 to 0x503EE0 (the list helpers and the target helpers), except AssignAttackers 0x503B00, which stays original (BUGS 111); the squad tick (0x506F80) is rebuilt with its helpers 0x506E20 and 0x506F00 and the list and table helpers 0x50B560 to 0x50BA50 (2026-12-10; the owner-side calls stay original); the other ticks still original), the scheduler's constructor, Init and tick, the
- task forces (the 13 CAITaskForce classes), the player and sector AIs (CAIPlayerAI, CAINormalPlayerAI, CAIDarkTribePlayerAI,
- CAISectorAI and its subclasses) and the other AI classes. Entities (branch `entities`): CSettler's destructors and the settler pool's free are rebuilt (`game/CSettler.cpp`); its creation constructor and Save stay original; CBuilding's constructors, destructor and the object pool's alloc and free are rebuilt (`game/CBuilding.cpp`, `game/CObjectLists.cpp`; its save, its slots 0 and 3 to 5 and the creator stay original; the role at +0x58 is an IBuildingRole, see CBuilding.hpp), the about 40 role classes,
-   CPile is rebuilt (`game/CPile.cpp`: the creation and load constructors, the destructor body, the scalar deleting destructor, the pile pool's free; its save, getter and sub-object at +0x5C stay original; the role at +0x58 is an IPileRole whose slot 19 frees it, the same owned-pointer shape as CBuilding and CSettler; the shared addresses are in `game/EntityConstants.hpp`); CVehicle and their info classes are still original.
-4. **Network**: CSimpleNet, CGameHost, CClient, about 20 KB; needs multiplayer tests.
-5. **In-game GUI dialog procedures**: about 130 KB, 7.5 KB done.
+**Entities** (game::simulation and game::roles): not started: CVehicle and its info classes (CVehicleInfo,
+CVehicleInfoMgr, CVehicleLoadInfo, CVehicleProductionInfo, CSettlerProductionInfo, CSettlerStatisticInfo,
+CBuildingSiteInfo, CBuildingInfoEx), and the about 40 role classes. Still original in the rebuilt classes: the creation
+constructor and Save of CSettler, the save, the creator and slots 0 and 3 to 5 of CBuilding, and the getter and save of
+CPile. The role pointer question (CBuilding +0x58, CPile +0x58 and CSettler +0x64 hold an owned ISettlerRole-like
+pointer) is open: the barrack role constructor has not been traced.
 
-Estimate: 6696 of the 7443 functions (7443 - 747 by entry) and 923,443 of the 1,123,435 bytes are still original, by
-the same measurement as the coverage table.
+**Outside the menus, AI and entities** (unchanged): the save-header loader calls (0x4E69F0, the in-game save dialog
+0x55E480 ...); the script library (0x4875F0, 0x487750, and the Lua command library at 0x47F900-0x487440); animals
+(about 17 KB); path finding (CWalking: the state machine 0x523EA0, the neighbour scan 0x524700, the position setter
+0x523A20, the switches 0x524CC0 and 0x524BD0, 0x524D00, and the subclass overrides; the base methods and the destructors
+are rebuilt, see the README CWalking rows; CAStar64*); network (CSimpleNet, CGameHost, CClient, about 20 KB, needs
+multiplayer tests); the in-game GUI dialog procedures (about 130 KB, 7.5 KB done).
+
+Coverage numbers above were measured on 2026-12-10 before the AI and entity milestones of the later part of the day;
+they are not measured again. The per-file table is the 2026-12-06 measure.
