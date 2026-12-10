@@ -6,6 +6,7 @@
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/roles/RoleEvent.hpp"
+#include "game/ai/CAIMain.hpp"
 
 /* states of the role (its byte at +0x04). The numbers are the case labels of the original; the names are guesses. */
 #define PIONEER_STATE_START  7      /* start of a work walk: walk to the stored position */
@@ -55,10 +56,10 @@ void ReleaseRolePos(CPioneerRole *self)
     }
 }
 
-/* the GUI event: (code, player, id, value) */
+/* the event (code, player, id, value) to the AI manager's slot 11 (0x50B0F0; the object at 0x65F01C) */
 void NotifyGui(int code, int player, int id, int value)
 {
-    ((void (CC_THISCALL *)(void *, int, int, int, int))VFUNC(ROLE_GUI, GUI_VT_EVENT))(ROLE_GUI, code, player, id, value);
+    game::ai::CAIMain::Current()->Event(code, player, id, value);
 }
 
 }

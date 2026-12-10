@@ -10,6 +10,7 @@
  */
 #include "s4.h"
 #include "game/ecosector/CGoodTransportPriority.hpp"
+#include "game/ai/CAIMain.hpp"
 #include "io/PackedDecoder.hpp"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/ecosector/CEcoSector_Ctor.hpp"
@@ -1117,6 +1118,9 @@ static const hooks::Hook kHooks[] = {
     {0x0048A290, {0x6A, 0xFF, 0x68, 0x70, 0x50}, (void *)S4R_CBuildingSupplyPriority_InitVikings, "CBuildingSupplyPriority Vikings init"},
     {0x0048AAF0, {0x6A, 0xFF, 0x68, 0x50, 0x51}, (void *)S4R_CBuildingSupplyPriority_InitTrojans, "CBuildingSupplyPriority Trojans init"},
     {0x0048C6F0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CSupplyKindMap_Destroy, "CSupplyKindMap::Destroy"},
+    {0x0050AFC0, {0x56, 0x57, 0x8B, 0xF1, 0xE8}, (void *)S4R_CAIMain_Update, "CAIMain::Update"},
+    {0x0050B020, {0x8A, 0x41, 0x04, 0x84, 0xC0}, (void *)S4R_CAIMain_PlayerAdded, "CAIMain::PlayerAdded"},
+    {0x0050B050, {0x56, 0x8B, 0xF1, 0x57, 0x8A}, (void *)S4R_CAIMain_PlayerRemoved, "CAIMain::PlayerRemoved"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

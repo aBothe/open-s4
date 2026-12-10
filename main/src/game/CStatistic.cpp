@@ -4,6 +4,7 @@
  */
 #include "s4.h"
 #include "game/CStatistic.hpp"
+#include "game/ai/CAIMain.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CGameType.hpp"
 #include "game/CObjectLists.hpp"
@@ -15,7 +16,6 @@ using game::simulation::CStatistic;
 #define g_localPlayer GAME_VAR(int, 0x007D2080)
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
 #define g_playerTeam(p) GAME_VAR(int, 0x008076DC + 4 * (p))
-#define g_pAI         GAME_VAR(void *, 0x0065F01C) /* virtual Update = slot 6 */
 #define g_pTiling     GAME_VAR(void *, 0x005F916C) /* virtual Update = slot 2 */
 #define g_ecoSectors  ((void *)0x00779890) /* CEcoSectorManager */
 #define g_mapSize     GAME_VAR(int, 0x006829A8)
@@ -140,7 +140,7 @@ void CC_THISCALL S4R_PlayerStat_Update(char *rec, int player)
         int  s1   = STAT_I(rec, 0xBA8) + STAT_I(rec, 0xBAC) * 2 + STAT_I(rec, 0xBA4);
         int  kind = *(int *)(0x007D19D8 + 0x30 * player);
         bool isAi = CGameSettings::Current() && (kind == 2 || kind == 3) &&
-                    ((char (CC_THISCALL *)(void *))VFUNC(g_pAI, 4))(g_pAI) && FUN_00507950_AiPlayerValue(player) >= 2;
+                    game::ai::CAIMain::Current()->IsActive() && FUN_00507950_AiPlayerValue(player) >= 2;
         int c = isAi ? s1 : (STAT_I(rec, 0xBB4) + STAT_I(rec, 0xBB8) * 2 + STAT_I(rec, 0xBB0)) * 2;
 
         int div  = g_statDivisor > 0 ? g_statDivisor : 1000;

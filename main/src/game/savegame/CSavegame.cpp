@@ -15,6 +15,7 @@
 #include "s4.h"
 #include "io/CMapFile.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
+#include "game/ai/CAIMain.hpp"
 
 using msvc6::CatchTypeFrame;
 using msvc6::MsvcString;
@@ -30,7 +31,6 @@ using msvc6::MsvcString;
 #define FUN_0057cc60_NetSaveDone     ((void (CC_THISCALL *)(void *))0x0057CC60)
 
 #define g_pLogic          GAME_VAR(char *, 0x00A32A28) /* +0x20 future events, +0x24 effects */
-#define g_pAI             GAME_VAR(void *, 0x0065F01C)
 #define g_pMapObjects     GAME_VAR(void *, 0x00A32A2C)
 #define g_pScript         GAME_VAR(void *, 0x007792A0)
 #define g_pGroups         GAME_VAR(void *, 0x0062C8DC)
@@ -68,7 +68,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.WriteObject(0x8E, 0, *(void **)(g_pLogic + 0x20), "FUTUREEVENTS", 0);
     char *effects = *(char **)(g_pLogic + 0x24);
     w.WriteObject(0x8F, 0, effects ? effects + 4 : NULL, "EFFECTS", 0);
-    w.WriteObject(0x96, 0, g_pAI, "AI", 0);
+    w.WriteObject(0x96, 0, game::ai::CAIMain::Current(), "AI", 0);
     w.WriteSection("ES", 0);
     w.SaveEcoSectors((void *)0x00779890);
     w.WriteSection("MAPOBJS", 0);

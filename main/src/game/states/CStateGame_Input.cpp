@@ -10,6 +10,7 @@
 #include "util/Ftol.hpp"
 #include "game/Building.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/ai/CAIMain.hpp"
 #include "game/net/CGameHost.hpp"
 #include "game/CGameType.hpp"
 #include "game/CHJBMgr.hpp"
@@ -63,7 +64,6 @@ static_assert(sizeof(PlayerInfo) == 0x30, "PlayerInfo");
 #define g_playerCount      GAME_VAR(int, 0x007D207C)
 #define g_localPlayer      GAME_VAR(int, 0x007D2080)
 #define g_playerTeam(n)    GAME_VAR(int, 0x008076DC + 4 * (n))
-#define g_pAI              GAME_VAR(void *, 0x0065F01C)
 #define g_pResultSound     GAME_VAR(void *, 0x0066063C)
 
 /* imports of the C runtime and of BB_Support, through the game's IAT */
@@ -158,7 +158,7 @@ static void OnPlayerLeft(const CEvn_Event *ev)
     g_players[ev->wParam].active = 0;
     int type = g_players[ev->wParam].type;
     if (type == 2 || type == 3)
-        ((void (CC_THISCALL *)(void *, int))VFUNC(g_pAI, 8))(g_pAI, (int)ev->wParam);
+        game::ai::CAIMain::Current()->PlayerRemoved((int)ev->wParam); /* slot 8 */
     ::game::simulation::CStatistic::Instance().CopyStartValues();
     /* stop the settlers of kinds 1..0x52 (not 0x2e-0x30) of that player */
     for (int kind = 1; kind < 0x53; kind++) {
@@ -189,7 +189,7 @@ static void OnAITakesOver(CStateGame *self, const CEvn_Event *ev)
     self->FillOptions();
     int p = (int)ev->wParam;
     if (g_players[p].active)
-        ((void (CC_THISCALL *)(void *, int))VFUNC(g_pAI, 7))(g_pAI, p);
+        game::ai::CAIMain::Current()->PlayerAdded(p); /* slot 7 */
 }
 
 /* 0x12: zoom; lParam = new zoom step. The view position is scaled with the zoom. Written with the

@@ -7,6 +7,7 @@
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/CMapObject.hpp"
+#include "game/ai/CAIMain.hpp"
 using engine::CEvn_Event;
 using game::ecosector::CEcoSector;
 using game::ecosector::CEcoSectorIterator;
@@ -19,7 +20,6 @@ using util::SUShortVector;
 #define g_ecoIterators     ((CEcoSectorIterator *)0x007D1BF0) /* per player, from player 1 */
 #define g_slotIndexTable   GAME_VAR(uint16_t *, 0x00681DFC)
 #define g_objectTable      ((void **)0x00738A4C)           /* objects by id (type byte at +0xA) */
-#define g_eventObject      GAME_VAR(void *, 0x0065F01C)     /* the GUI / event object, slot 11 is the event call */
 
 /* original helpers called through their addresses (boundary of the rebuilt manager code) */
 #define FUN_00497EA0_CEcoSectorDtor S4R_CEcoSector_Destruct  /* ~CEcoSector, ret 0 (0x497EA0) */
@@ -269,8 +269,7 @@ void CEcoSectorManager::RemoveSector(int index)
     unsigned serial = ((SectorSerialView *)sec)->serial;
     ClearSlot(index);
     FUN_004B8B10_ListRemove((void *)(0x007D1B60 + 0x90 * owner), index);
-    void *ev = g_eventObject;
-    ((void (CC_THISCALL *)(void *, int, unsigned, int, unsigned))VFUNC(ev, 11))(ev, 0xE, owner, index, serial);
+    game::ai::CAIMain::Current()->Event(0xE, owner, index, (int)serial); /* the AI manager's slot 11 (0x50B0F0) */
 }
 
 /* 0x49FE50 (ret 0): destroys the sectors of slots 1..0x3FFF (0x497EA0, then operator delete), zeroes the manager

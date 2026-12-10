@@ -12,7 +12,6 @@
 #define ROLE_MAP_SIZE      GAME_VAR(int, 0x006829A8)           /* the map is square: size x size cells */
 #define ROLE_MAP_FLAGS     GAME_VAR(uint8_t *, 0x00681CF0)     /* one byte per cell, index = y * size + x */
 #define ROLE_GOAL_OBJECT   GAME_VAR(void *, 0x00A32A24)        /* the GoalTable object (0x4742F0's ecx) */
-#define ROLE_GUI           GAME_VAR(void *, 0x0065F01C)        /* the GUI / event object (its slot 11 is the event call) */
 #define ROLE_MANAGER_OBJ   GAME_VAR(void *, 0x0062C8DC)        /* the manager whose slot 7 is called on a pioneer's goal */
 #define ROLE_PLAYER        GAME_VAR(int, 0x007D2080)           /* the human player's number */
 #define ROLE_STAT_OBJECT   ((void *)0x0072C450)                /* the object of 0x455660 (report of the call event) */
@@ -35,7 +34,6 @@
 /* vtable slots of the other objects */
 #define SETTLER_VT_GOAL          28   /* 0x70: two arguments (the result of the goal lookup, the word) */
 #define GUI_VT_OBJECT            7    /* 0x1C: one argument (the manager's call with the settler's id) */
-#define GUI_VT_EVENT             11   /* 0x2C: four arguments (the event code, the player, the id, the value) */
 #define OBJECT_VT_STATE          32   /* 0x80: one argument (the settler's id) */
 #define OBJECT_VT_CHECK          35   /* 0x8C: two arguments (the settler's type byte, its id); returns the goal position */
 #define OBJECT_VT_GOAL           41   /* 0xA4: one argument (the settler's id) */
