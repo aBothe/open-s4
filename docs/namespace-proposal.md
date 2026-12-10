@@ -1,6 +1,12 @@
 # Namespace structure: proposal
 
-Status: proposal (2026-12-10). It does not depend on how the classes are split into files today; it says where each
+Status: implemented on main (2026-12-10): game::ecosector a97c4b7, game::simulation f2ccec2, states subgroups
+f57a780 / 38c8c8a / df4181f / a005af2, bare sub-namespace names aebde6a. Defaults used for the open questions:
+game::simulation, game::states::game, add-on menus in game::states::addons. Deviations: CStateLoadGame and
+CStateLoadType stay in game/savegame/ but are in game::states::menus; CStateAOCampaigns, CStateMDCampaigns and
+CStateMDBriefing stay in game/states/campaigns/ but are in game::states::addons; `::game::` and `::addons::` are
+written inside game::states to avoid shadowing. No lobby or MD2/XMD3 classes exist yet in the source, so no
+game::states::lobby group. It does not depend on how the classes are split into files today; it says where each
 kind of code should live, so that a namespace names what the code does. The rules it builds on are in
 `.claude/skills/s4-rebuild/SKILL.md` ("Namespaces"): one namespace per folder, dependencies point down the layers
 only, a `.cpp` includes what it uses, no `using namespace` in headers.
