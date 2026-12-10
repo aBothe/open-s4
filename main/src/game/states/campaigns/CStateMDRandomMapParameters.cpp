@@ -2,8 +2,8 @@
  * CStateMDRandomMapParameters.cpp - CStateMDRandomMapParameters, the random map parameters screen (opened from the
  * Single Player map settings). Step 2 of the rebuild: the constructor 0x4DAB80 with the state block (0x7B8860), the
  * game name string (0x7B772C) and the settings object. Step 1: the factory 0x4DAB20, the deleting dtor 0x4DAEF0 and its
- * body 0x4DAF10, Run 0x4DBC00 and the dialog open helper 0x4DBC70. Still original: HandleEvent 0x4DAF60 (step 3, called
- * through its address), the helpers 0x4DBC90 and 0x4DBD20 (step 3), the dialog procedure 0x548070 and the helpers it
+ * body 0x4DAF10, Run 0x4DBC00 and the dialog open helper 0x4DBC70. Step 3a: the map preview (DrawPreview 0x4DBC90, RenderPreview 0x4DBD20). Still original: HandleEvent 0x4DAF60 (step 3b, called
+ * through its address), the dialog procedure 0x548070 and the helpers it
  * calls (0x5472F0 and its neighbours), which read the state block.
  */
 #include "s4.h"
@@ -15,6 +15,8 @@
 #include "game/states/MenuStateCommon.hpp"
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
 #include "resources/CTextManager.hpp"
+#include "resources/CGfxManager.hpp"
+#include "util/Ftol.hpp"
 #include "msvc6.h"
 
 using ::game::states::CGameState;
@@ -159,6 +161,136 @@ bool CStateMDRandomMapParameters::Run()
 void CStateMDRandomMapParameters::Open()
 {
     engine::IGuiEngine::Current()->OpenDialog(g_currentDialog, (GuiDialogProc)(uintptr_t)RANDOM_MAP_DIALOG_PROC);
+}
+
+/* 0x4DBC90 and 0x4DBD20: the map preview. The x87 operations are the original's, in the same order: fild, fmul and fdivr
+ * with the game's constants (1/160 at 0x5D9478, 160.0 at 0x5D9474), the truncation through the game's _ftol (0x5B043E,
+ * kFtol). A product of an integer and a float is exact in the x87 extended precision, so each scaled index is computed
+ * from the integer product (n * f) with the same fild / fmul / ftol sequence. */
+#define PREVIEW_SIZE         0xA0       /* 0x4DBC90 / 0x4DBD20: the preview is 160 x 160 (the scale's base and the size of the image) */
+#define PREVIEW_CTRL         0x7E6      /* 0x4DBC90: the control of the owner image (LockOwnerImage / UnlockOwnerImage) */
+#define PREVIEW_ICON_BASE    0x34       /* 0x4DBD20: the player icons are the accessory icons 0x34 + player (GetIconImage n) */
+#define PREVIEW_STEP_CONST   (*(const float *)0x005D9478) /* 1/160: the step of a source index (0x4DBD6D, 0x4DBDAF) */
+#define PREVIEW_SCALE_CONST  (*(const float *)0x005D9474) /* 160.0: the numerator of the map scale (0x4DBE23) */
+#define PREVIEW_X87_CLOBBERS "eax", "ecx", "edx", "st", "st(1)", "st(2)", "st(3)", "st(4)", "st(5)", "st(6)", "st(7)", "memory"
+
+/* int(n * f): fild n, fmul f, call _ftol (the original's sequence for each scaled index) */
+static int PreviewScaledIndex(int n, float f)
+{
+    int r;
+    __asm__ volatile("fildl  %[n]\n\t"
+                     "fmuls  %[f]\n\t"
+                     "calll  *%[ftol]\n\t"
+                     "movl   %%eax, %[r]\n\t"
+                     : [r] "=m"(r)
+                     : [n] "m"(n), [f] "m"(f), [ftol] "m"(kFtol)
+                     : PREVIEW_X87_CLOBBERS);
+    return r;
+}
+
+/* 160 / size rounded to a float: fild size, fdivr 160.0 (the scale of the map at 0x4DBE11), fst */
+static float PreviewScaleFor(int size)
+{
+    float s;
+    __asm__ volatile("fildl  %[size]\n\t"
+                     "fdivrs %[c]\n\t"
+                     "fstps  %[s]\n\t"
+                     : [s] "=m"(s)
+                     : [size] "m"(size), [c] "m"(PREVIEW_SCALE_CONST)
+                     : PREVIEW_X87_CLOBBERS);
+    return s;
+}
+
+/* 0x4DBD20: the map (w x h cells of the 16 bit source image, scaled to 160 x 160) into dst, then the player icons. The
+ * image of each cell is src[(y*h/160) * w + x*w/160] for x, y in 3..156; in the output the pixel is written in the
+ * 4444 layout of the mode (raw when GetGfxMode is 1). The icons are drawn with their RLE data: a code 0 or 1 skips
+ * the next count pixels (a count of 0 ends the row), any other code is a pixel of the palette (out[1]). */
+void CStateMDRandomMapParameters::RenderPreview(const uint16_t *src, uint16_t *dst, unsigned pitch, int w, int h)
+{
+    bool raw = (engine::IGfxEngine::Current()->GetGfxMode() == 1);
+
+    int counter = 0x9D;                      /* ebx: the rows of the map, counted down from 157 (160 - y) */
+    int y = 3;
+    unsigned rowBytes = 3 * pitch;           /* y * pitch */
+    do {
+        int rowSource = PreviewScaledIndex(y * h, PREVIEW_STEP_CONST) * w;
+        int dstIndex = (int)(rowBytes >> 1) + counter / 2;
+        uint8_t *out = (uint8_t *)dst + 2 * dstIndex + 6;
+        for (int x = 3; x < 0x9D; x++) {
+            int index = PreviewScaledIndex(x * w, PREVIEW_STEP_CONST) + rowSource;
+            uint16_t p = src[index];
+            uint16_t px = p;
+            if (!raw)
+                px = (uint16_t)(((p & 0x3DE0) << 1) | (p & 0x0F));
+            *(uint16_t *)out = px;
+            out += 2;
+        }
+        y++;
+        rowBytes += pitch;
+        counter--;
+    } while (counter > 3);
+
+    /* the players' icons: the scale of the map (160 / map size), then each player (0x4DBE11) */
+    float s = PreviewScaleFor(::game::CGameSettings::Current()->m_mapSize);
+    int players = ::game::CGameSettings::Current()->m_058;
+    if (players == 0)
+        players = ::game::CGameSettings::Current()->m_playerCount;
+    for (int player = 0; player < players; player++) {
+        ::game::CGameSettings *set = ::game::CGameSettings::Current();
+        int X = PreviewScaledIndex(set->m_110[player], s);
+        int Y = PreviewScaledIndex(set->m_0ec[player], s) + (PREVIEW_SIZE - X) / 2;
+
+        uintptr_t icon[2] = {0, 0};          /* out[0]: the icon record, out[1]: its palette */
+        S4R_GfxGetIconImage(::resources::CGfxManager::Current(), icon, PREVIEW_ICON_BASE + player);
+        uint8_t *record = (uint8_t *)icon[0];
+        const uint16_t *palette = (const uint16_t *)icon[1];
+        uint16_t height = *(uint16_t *)(record + 2);
+        const uint8_t *data = record + 0x0C;  /* one stream for all rows (the original sets it once, 0x4DBEB6) */
+        for (int row = 0; row < height; row++) {
+            int width = *(uint16_t *)record;
+            if (width <= 0)
+                continue;
+            int col = 0;
+            while (col < width) {
+                uint8_t code = *data++;
+                if (code == 0 || code == 1) {
+                    unsigned count = *data++;
+                    if (count == 0)
+                        break;               /* the row ends */
+                    unsigned skip = count - 1;
+                    row += (int)(skip / (unsigned)width);
+                    col += (int)(skip % (unsigned)width);
+                    if (col >= width) {
+                        row++;
+                        col -= width;
+                    }
+                } else {
+                    int oy = (int16_t)*(uint16_t *)(record + 6);
+                    int ox = (int16_t)*(uint16_t *)(record + 4);
+                    uint32_t t = (uint32_t)(row - oy + X) * pitch;
+                    t >>= 1;
+                    int index = (int)t - ox + col + Y;
+                    dst[index] = palette[code];
+                }
+                col++;
+            }
+        }
+    }
+}
+
+/* 0x4DBC90: the map preview of the screen. The map image of the map file list object (vtable slot 14) is rendered into the
+ * owner image of the dialog (control 0x7E6), which is locked during the render and unlocked after it. */
+void CStateMDRandomMapParameters::DrawPreview()
+{
+    uint16_t *src = (uint16_t *)((void *(CC_THISCALL *)(void *))VFUNC(g_pObj_65D6D0, 14))(g_pObj_65D6D0);
+    uint16_t *pixels = nullptr;
+    unsigned pitch = 0;
+    int32_t rect[4];                         /* the SGuiRect of the lock (16 bytes: the original's frame has them, 0x4DBC90) */
+    engine::IGuiEngine::Current()->LockOwnerImage(g_currentDialog, PREVIEW_CTRL, rect, &pixels, &pitch);
+    if (pixels != nullptr) {
+        RenderPreview(src, pixels, pitch, PREVIEW_SIZE, PREVIEW_SIZE);
+        engine::IGuiEngine::Current()->UnlockOwnerImage(g_currentDialog, PREVIEW_CTRL);
+    }
 }
 
 /* 0x4DAF60: still original. Called through its address (the vtable of this class points here). */

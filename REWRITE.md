@@ -98,9 +98,9 @@ The earlier list of next steps (from 2026-12-06) is mostly done:
    factory, ctor, dtors, Run, HandleEvent, Open, InitButtons and dialog procedure. Checked in game: the first and second
    missions of each campaign reached through the win cheats (campaign 5, 6, 7, 8 and 9 briefings), the mission gating by
    progress, Esc through each level, and the screens and briefings identical to the original. Still original:
-   CStateMDRandomMapParameters (steps 1-2 rebuilt 2026-12-10: factory 0x4DAB20, constructor 0x4DAB80 with the state block
+   CStateMDRandomMapParameters (steps 1-3a rebuilt 2026-12-10, the map preview 0x4DBC90 and 0x4DBD20 included: factory 0x4DAB20, constructor 0x4DAB80 with the state block
    0x7B8860, deleting dtor 0x4DAEF0 and body 0x4DAF10, Run 0x4DBC00, Open 0x4DBC70, checked in game against the original;
-   still original: HandleEvent 0x4DAF60 (3 KB, step 3), the helpers 0x4DBC90 and 0x4DBD20 (step 3), the dialog procedure
+   still original: HandleEvent 0x4DAF60 (3 KB, step 3b, not rebuilt yet), the dialog procedure
    0x548070 (4.8 KB) and the helpers 0x5472F0 and neighbours, which read the state block), CStateMD2Briefing/Campaigns (0x4D67B0, 0x4D7910) and
    CStateXMD3Briefing/Campaigns (0x4DE9B0, 0x4DF980). The back buttons of the campaign screens (controls 0x77B, 0x76D,
    0x79D, 0x794) are rebuilt but their clicks were not tested (Esc was); the Mission CD's own ShowStartScreen /

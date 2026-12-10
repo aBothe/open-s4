@@ -42,6 +42,11 @@ public:
     bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4daf60: still original, called by its address */
     void Open();                                             /* 0x4dbc70: OpenDialog(g_currentDialog, 0x548070) */
     static CGameState *CC_CDECL Create(int param);           /* 0x4dab20 */
+    /* the map preview: DrawPreview locks the owner image of the screen (control 0x7E6), renders the map image into it and
+       unlocks it; RenderPreview draws the map (w x h, the source image is 16 bit) and the players' icons into dst (pitch in
+       bytes). Both are cdecl without arguments (DrawPreview) and five arguments (RenderPreview, ret 0). */
+    static void CC_CDECL DrawPreview();                      /* 0x4dbc90 */
+    static void CC_CDECL RenderPreview(const uint16_t *src, uint16_t *dst, unsigned pitch, int w, int h); /* 0x4dbd20 */
 
     /* the state block (see State) and the game name string of the screen (0x7B772C, a std::wstring of the Map Settings:
        "Player's game" by default, written by the constructor) */

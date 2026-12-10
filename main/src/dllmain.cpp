@@ -467,6 +467,8 @@ static const hooks::Hook kHooks[] = {
     {0x004DAF10, {0x6A, 0xFF, 0x68, 0x38, 0x8A}, (void *)S4R_CStateMDRandomMapParameters_dtor, "CStateMDRandomMapParameters dtor"},
     {0x004DBC00, {0xA0, 0x59, 0x88, 0x7B, 0x00}, (void *)S4R_CStateMDRandomMapParameters_Run, "CStateMDRandomMapParameters::Run"},
     {0x004DBC70, {0xA1, 0x4C, 0x77, 0x7B, 0x00}, (void *)S4R_CStateMDRandomMapParameters_Open, "CStateMDRandomMapParameters::Open"},
+    {0x004DBC90, {0x83, 0xEC, 0x18, 0x8B, 0x0D}, (void *)game::states::addons::CStateMDRandomMapParameters::DrawPreview, "CStateMDRandomMapParameters::DrawPreview"},
+    {0x004DBD20, {0x81, 0xEC, 0xFC, 0x02, 0x00}, (void *)game::states::addons::CStateMDRandomMapParameters::RenderPreview, "CStateMDRandomMapParameters::RenderPreview"},
     /* Mission CD Mayan campaign screen (CStateMDCampaignMayan.cpp) */
     {0x004D9610, {0x6A, 0xFF, 0x68, 0x6B, 0x87}, (void *)game::states::addons::CStateMDCampaignMayan::Create, "CStateMDCampaignMayan factory"},
     {0x004D9670, {0x6A, 0xFF, 0x68, 0x88, 0x87}, (void *)S4R_CStateMDCampaignMayan_ctor, "CStateMDCampaignMayan ctor"},
