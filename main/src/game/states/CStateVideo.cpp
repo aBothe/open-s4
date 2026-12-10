@@ -5,8 +5,19 @@
  */
 #include "s4.h"
 #include "game/states/MenuStateCommon.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/states/CGameState.hpp"
+#include "game/states/CStateVideo.hpp"
+#include "engine/IGuiEngine.hpp"
+#include "engine/IVideoEngine.hpp"
 
-#define g_pVideoEngine        GAME_VAR(IVideoEngine *, 0x00A32A18)
+using engine::CEvn_Event;
+using game::states::CGameState;
+using game::states::CStateVideo;
+using engine::IGuiEngine;
+using engine::IVideoEngine;
+using msvc6::MsvcString;
+
 #define g_videoFileNames      ((const char *const *)0x006534DC) /* "Video\\S4.bik", BB_Logo, Intro, Cut1..3 */
 #define VIDEO_WIDTH           0x280                            /* 640 x 480 */
 #define VIDEO_HEIGHT          0x1E0
@@ -42,7 +53,7 @@ CStateVideo::CStateVideo(int index)
     IVideoEngine *engine = (IVideoEngine *)game_new(1);
     if (engine)
         engine = engine->Construct();
-    g_pVideoEngine = engine;
+    IVideoEngine::Current() = engine;
 
     if (engine->Init(digitalDriver) && g_pGfxEngine->EnableVideoMode(true)) {
         int mode = g_pGfxEngine->GetGfxMode();
@@ -56,28 +67,28 @@ CStateVideo::CStateVideo(int index)
             return;
         }
     }
-    if (g_pVideoEngine) {
-        g_pVideoEngine->Destruct();
-        game_delete(g_pVideoEngine);
+    if (IVideoEngine::Current()) {
+        IVideoEngine::Current()->Destruct();
+        game_delete(IVideoEngine::Current());
     }
-    g_pVideoEngine = NULL;
+    IVideoEngine::Current() = NULL;
 }
 
 /* 0x4DE070 */
 CStateVideo::~CStateVideo()
 {
-    if (g_pVideoEngine) {
-        g_pVideoEngine->Destruct();
-        game_delete(g_pVideoEngine);
+    if (IVideoEngine::Current()) {
+        IVideoEngine::Current()->Destruct();
+        game_delete(IVideoEngine::Current());
     }
-    g_pVideoEngine = NULL;
+    IVideoEngine::Current() = NULL;
 }
 
 /* 0x4DE0E0: one frame of the video (when the engine is ready); the state ends when the video engine is gone, the
  * video stopped, or after the last frame with a stop. Returns true in every case. */
 bool CStateVideo::Run()
 {
-    IVideoEngine *engine = g_pVideoEngine;
+    IVideoEngine *engine = IVideoEngine::Current();
     if (!engine) {
         g_stateListChanged = 1;
         return true;
@@ -114,7 +125,7 @@ bool CStateVideo::HandleEvent(const CEvn_Event *ev)
  * 640x480. The name string is released again in both cases. */
 bool CStateVideo::PlayVideo(const char *file)
 {
-    IVideoEngine *engine = g_pVideoEngine;
+    IVideoEngine *engine = IVideoEngine::Current();
     if (!engine)
         return false;
     g_pGfxEngine->SetCursorShape(false, g_pGfxEngine->GetCursorShape());
@@ -137,7 +148,7 @@ bool CStateVideo::Stop()
 {
     if (m_playing) {
         m_playing = false;
-        g_pVideoEngine->StopVideo();
+        IVideoEngine::Current()->StopVideo();
         S4R_Log("video stopped");
     }
     g_pGfxEngine->EnableVideoMode(false);

@@ -3,6 +3,14 @@
  */
 #include "s4.h"
 #include "game/states/MenuStateCommon.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/states/CGameState.hpp"
+#include "game/states/CStateEndStatistic.hpp"
+
+using engine::CEvn_Event;
+using game::states::CGameState;
+using game::states::CStateEndStatistic;
+using msvc6::MsvcString;
 
 CGameState *CC_CDECL CStateEndStatistic::Create(int param) { return new CStateEndStatistic(param); }
 

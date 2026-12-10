@@ -11,6 +11,11 @@
  */
 #include "s4.h"
 
+using msvc6::CatchTypeFrame;
+using msvc6::MsvcCatchableType;
+using msvc6::MsvcCatchableTypeArray;
+using msvc6::MsvcThrowInfo;
+
 void *operator new(size_t size) { return game_new(size); }
 void *operator new[](size_t size) { return game_new(size); }
 void  operator delete(void *p) noexcept { game_delete(p); }

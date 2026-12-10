@@ -20,6 +20,27 @@
  * frames to the caller's handler, and only the temporary strings leak.
  */
 #include "s4.h"
+#include "engine/IEventEngine.hpp"
+#include "io/CFile.hpp"
+#include "io/CFileEx.hpp"
+#include "game/CGameSettings.hpp"
+#include "game/states/CGameState.hpp"
+#include "game/CGameStateHandler.hpp"
+#include "game/states/CStateMainMenu.hpp"
+#include "addons/IExtraCD.hpp"
+#include "engine/IGuiEngine.hpp"
+
+using engine::CEvn_Event;
+using io::CFile;
+using io::CFileEx;
+using game::CGameSettings;
+using game::states::CGameState;
+using game::CGameStateHandler;
+using game::states::CStateMainMenu;
+using addons::IExtraCD;
+using engine::IGuiEngine;
+using game::states::MenuEntry;
+using msvc6::MsvcString;
 
 #define DLG_MAIN         0
 #define DLG_LOBBY        2

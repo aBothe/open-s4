@@ -9,6 +9,7 @@
 namespace engine {
 class IVideoEngine {
 public:
+    static IVideoEngine *&Current() { return GAME_VAR(IVideoEngine *, 0x00A32A18); } /* the pointer at 0xA32A18 (g_pVideoEngine) */
     IVideoEngine *Construct()                       /* ??0IVideoEngine@@QAE@XZ */
     {
         ((void (CC_THISCALL *)(IVideoEngine *))IAT_PTR(0x005C1930))(this);

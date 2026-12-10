@@ -14,13 +14,18 @@ public:
     explicit CStateMessageBox(int param);             /* 0x4dc080 */
     ~CStateMessageBox() override;                     /* 0x4dc260 (deleting: 0x4dc240) */
     bool Run() override;                              /* 0x4dc380 */
-    bool HandleEvent(const CEvn_Event *ev) override;  /* 0x4dc2b0 */
+    bool HandleEvent(const engine::CEvn_Event *ev) override;  /* 0x4dc2b0 */
     void Open();                                      /* 0x4dc3f0 */
     bool CreateGui(void *guiSet);                     /* 0x4dc690, a copy of 0x4d6050 for dialog 0x14 */
     static CGameState *CC_CDECL Create(int param);    /* 0x4dc020 */
 };
 }
-S4R_STATE_HOOKS(CStateMessageBox)
-bool CC_THISCALL S4R_CStateMessageBox_CreateGui(CStateMessageBox *self, void *guiSet);
+game::states::CStateMessageBox *CC_THISCALL S4R_CStateMessageBox_ctor(game::states::CStateMessageBox *self, int param);
+game::states::CStateMessageBox *CC_THISCALL S4R_CStateMessageBox_DeletingDtor(game::states::CStateMessageBox *self, int flags);
+void CC_THISCALL S4R_CStateMessageBox_dtor(game::states::CStateMessageBox *self);
+bool CC_THISCALL S4R_CStateMessageBox_Run(game::states::CStateMessageBox *self);
+bool CC_THISCALL S4R_CStateMessageBox_HandleEvent(game::states::CStateMessageBox *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateMessageBox_Open(game::states::CStateMessageBox *self);
+bool CC_THISCALL S4R_CStateMessageBox_CreateGui(game::states::CStateMessageBox *self, void *guiSet);
 
 #endif

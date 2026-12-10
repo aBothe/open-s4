@@ -13,13 +13,18 @@ public:
     explicit CStateVictoryScreen(int param);          /* 0x4dd850 */
     ~CStateVictoryScreen() override;                  /* 0x4dd900 (deleting: 0x4dd8e0) */
     bool Run() override;                              /* 0x4dd990 */
-    bool HandleEvent(const CEvn_Event *ev) override;  /* 0x4dd960 */
+    bool HandleEvent(const engine::CEvn_Event *ev) override;  /* 0x4dd960 */
     void Open();                                      /* 0x4dda00 */
     bool CreateGui(void *guiSet);                     /* 0x4ddca0, a copy of 0x4d6050 for dialog 0xC */
     static CGameState *CC_CDECL Create(int param);    /* 0x4dd7f0 */
 };
 }
-S4R_STATE_HOOKS(CStateVictoryScreen)
-bool CC_THISCALL S4R_CStateVictoryScreen_CreateGui(CStateVictoryScreen *self, void *guiSet);
+game::states::CStateVictoryScreen *CC_THISCALL S4R_CStateVictoryScreen_ctor(game::states::CStateVictoryScreen *self, int param);
+game::states::CStateVictoryScreen *CC_THISCALL S4R_CStateVictoryScreen_DeletingDtor(game::states::CStateVictoryScreen *self, int flags);
+void CC_THISCALL S4R_CStateVictoryScreen_dtor(game::states::CStateVictoryScreen *self);
+bool CC_THISCALL S4R_CStateVictoryScreen_Run(game::states::CStateVictoryScreen *self);
+bool CC_THISCALL S4R_CStateVictoryScreen_HandleEvent(game::states::CStateVictoryScreen *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateVictoryScreen_Open(game::states::CStateVictoryScreen *self);
+bool CC_THISCALL S4R_CStateVictoryScreen_CreateGui(game::states::CStateVictoryScreen *self, void *guiSet);
 
 #endif

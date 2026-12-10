@@ -11,7 +11,7 @@
    (GAMESETTINGS.cfg, the globals at 0x7B8xxx) in, ApplyOptions writes the panel's values back. */
 namespace game::states {
 struct SPlayerOption {
-    MsvcString name;      /* +0x00: the player's name (multibyte) */
+    msvc6::MsvcString name;      /* +0x00: the player's name (multibyte) */
     int        color;     /* +0x10 */
     int        kind;      /* +0x14: 2 human, 3 / 4 computer */
     uint8_t    chatOn;    /* +0x18: the player's chat lines are shown (humans) */
@@ -71,7 +71,7 @@ public:
     void OnGameEnd();    /* 0x4c5b90, called by Run */
     bool DrawGame();       /* 0x4c6110: render the frame of the game (CGameStateHandler_Render.cpp) */
     void SetupMapLayers(); /* 0x4c64b0: give GfxEngine the map and the callbacks (CGameStateHandler_Render.cpp) */
-    bool HandleEvent(const CEvn_Event *ev) override; /* 0x4c75f0: input and session events (CStateGame_Input.cpp) */
+    bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4c75f0: input and session events (CStateGame_Input.cpp) */
 
     /* members used by Run */
     DWORD    &NextFrameTime() { return *(DWORD *)((char *)this + 0x04); }    /* when the next game tick is due */
@@ -110,7 +110,7 @@ public:
     void    FillOptions();                  /* 0x4c66f0: the options panels' values from the settings */
     void    ApplyOptions();                 /* 0x4c6ce0: write the panels' values to the settings and save them */
     void    ApplySoundOptions();            /* 0x4c7230: set the sound volumes and the music from the panels' values */
-    void    CheatCommand(MsvcString text);  /* 0x4c70d0 (ret 0x10): the chat line "!win" ends the game for the team */
+    void    CheatCommand(msvc6::MsvcString text);  /* 0x4c70d0 (ret 0x10): the chat line "!win" ends the game for the team */
     bool    ClockRunning();                 /* 0x4c73d0: neither ClockHeld nor NoTicks */
     bool    TicksAllowed();                 /* 0x4c7520 (this = *0xA32A04) */
     void    SendOrder(int type, unsigned a, unsigned b, int player, int c18, int c1c); /* 0x4c65c0 (ret 0x18) */
@@ -120,25 +120,25 @@ public:
     uint8_t &EndRequested() { return *((uint8_t *)this + 0xDB); } /* set by HandleEvent on event 0x17 */
 };
 }
-void CC_THISCALL S4R_CStateGame_OnGameEnd(CStateGame *self);
-bool CC_THISCALL S4R_CStateGame_Run(CStateGame *self);
-bool CC_THISCALL S4R_CStateGame_HandleEvent(CStateGame *self, const CEvn_Event *ev);
-bool CC_THISCALL S4R_CStateGame_DrawGame(CStateGame *self);
-void CC_THISCALL S4R_CStateGame_SetupMapLayers(CStateGame *self);
-void CC_THISCALL S4R_CStateGame_UpdateView(CStateGame *self);
-void CC_THISCALL S4R_CStateGame_CenterOn(CStateGame *self, int mapX, int mapY);
-void CC_THISCALL S4R_CStateGame_ZoomUp(CStateGame *self, int steps);
-void CC_THISCALL S4R_CStateGame_ZoomDown(CStateGame *self, int steps);
-void CC_THISCALL S4R_CStateGame_ResetViewRect(CStateGame *self);
-void CC_THISCALL S4R_CStateGame_BorderScroll(CStateGame *self);
-uint8_t CC_THISCALL S4R_CStateGame_TogglePause(CStateGame *self);
-bool CC_THISCALL S4R_CStateGame_TicksAllowed(CStateGame *self);
-bool CC_THISCALL S4R_CStateGame_ClockRunning(CStateGame *self);
-void CC_THISCALL S4R_CStateGame_FillOptions(CStateGame *self);
-void CC_THISCALL S4R_CStateGame_ApplyOptions(CStateGame *self);
-void CC_THISCALL S4R_CStateGame_ApplySoundOptions(CStateGame *self);
-void CC_THISCALL S4R_CStateGame_CheatCommand(CStateGame *self, MsvcString text);
-void CC_THISCALL S4R_CStateGame_SendOrder(CStateGame *self, int type, unsigned a, unsigned b, int player, int c18, int c1c);
+void CC_THISCALL S4R_CStateGame_OnGameEnd(game::states::CStateGame *self);
+bool CC_THISCALL S4R_CStateGame_Run(game::states::CStateGame *self);
+bool CC_THISCALL S4R_CStateGame_HandleEvent(game::states::CStateGame *self, const engine::CEvn_Event *ev);
+bool CC_THISCALL S4R_CStateGame_DrawGame(game::states::CStateGame *self);
+void CC_THISCALL S4R_CStateGame_SetupMapLayers(game::states::CStateGame *self);
+void CC_THISCALL S4R_CStateGame_UpdateView(game::states::CStateGame *self);
+void CC_THISCALL S4R_CStateGame_CenterOn(game::states::CStateGame *self, int mapX, int mapY);
+void CC_THISCALL S4R_CStateGame_ZoomUp(game::states::CStateGame *self, int steps);
+void CC_THISCALL S4R_CStateGame_ZoomDown(game::states::CStateGame *self, int steps);
+void CC_THISCALL S4R_CStateGame_ResetViewRect(game::states::CStateGame *self);
+void CC_THISCALL S4R_CStateGame_BorderScroll(game::states::CStateGame *self);
+uint8_t CC_THISCALL S4R_CStateGame_TogglePause(game::states::CStateGame *self);
+bool CC_THISCALL S4R_CStateGame_TicksAllowed(game::states::CStateGame *self);
+bool CC_THISCALL S4R_CStateGame_ClockRunning(game::states::CStateGame *self);
+void CC_THISCALL S4R_CStateGame_FillOptions(game::states::CStateGame *self);
+void CC_THISCALL S4R_CStateGame_ApplyOptions(game::states::CStateGame *self);
+void CC_THISCALL S4R_CStateGame_ApplySoundOptions(game::states::CStateGame *self);
+void CC_THISCALL S4R_CStateGame_CheatCommand(game::states::CStateGame *self, msvc6::MsvcString text);
+void CC_THISCALL S4R_CStateGame_SendOrder(game::states::CStateGame *self, int type, unsigned a, unsigned b, int player, int c18, int c1c);
 bool CC_STDCALL S4R_CStateGame_ScreenToMinimap(const int *pt, int *out);
 
 #endif

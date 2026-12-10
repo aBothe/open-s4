@@ -14,7 +14,7 @@ public:
     explicit CStateAOCampaigns(int unused);           /* 0x4bf4b0 */
     ~CStateAOCampaigns() override;                    /* 0x4bf550 (deleting: 0x4bf530) */
     bool Run() override;                              /* 0x4bf8d0 */
-    bool HandleEvent(const CEvn_Event *ev) override;  /* 0x4bf5a0 */
+    bool HandleEvent(const engine::CEvn_Event *ev) override;  /* 0x4bf5a0 */
     void Open();                                      /* 0x4bf940 */
     static CGameState *CC_CDECL Create(int unused);   /* 0x4bf450 */
 };
@@ -25,6 +25,6 @@ game::states::campaigns::CStateAOCampaigns *CC_THISCALL S4R_CStateAOCampaigns_ct
 game::states::campaigns::CStateAOCampaigns *CC_THISCALL S4R_CStateAOCampaigns_DeletingDtor(game::states::campaigns::CStateAOCampaigns *self, int flags);
 void CC_THISCALL S4R_CStateAOCampaigns_dtor(game::states::campaigns::CStateAOCampaigns *self);
 void CC_THISCALL S4R_CStateAOCampaigns_Open(game::states::campaigns::CStateAOCampaigns *self);
-bool CC_THISCALL S4R_CStateAOCampaigns_HandleEvent(game::states::campaigns::CStateAOCampaigns *self, const CEvn_Event *ev);
+bool CC_THISCALL S4R_CStateAOCampaigns_HandleEvent(game::states::campaigns::CStateAOCampaigns *self, const engine::CEvn_Event *ev);
 
 #endif

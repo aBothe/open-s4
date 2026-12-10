@@ -3,6 +3,15 @@
  */
 #include "s4.h"
 #include "game/states/MenuStateCommon.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/states/CGameState.hpp"
+#include "game/CGameStateHandler.hpp"
+#include "game/states/campaigns/CStateCampaignDark.hpp"
+
+using engine::CEvn_Event;
+using game::states::CGameState;
+using game::CGameStateHandler;
+using game::states::campaigns::CStateCampaignDark;
 
 #define DLG_CAMPAIGN_DARK         9
 #define CampaignDarkDialogProc    ((GuiDialogProc)0x00535270) /* original */

@@ -13,13 +13,18 @@ public:
     explicit CStateEndStatistic(int param);        /* 0x4c3f30 */
     ~CStateEndStatistic() override;                /* 0x4c4050 (deleting: 0x4c4030) */
     bool Run() override;                           /* 0x4c4370 */
-    bool HandleEvent(const CEvn_Event *ev) override; /* 0x4c40a0 */
+    bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4c40a0 */
     void Open();                                   /* 0x4c43e0 */
     bool CreateGui(void *guiSet);                  /* 0x4c4680 */
     static CGameState *CC_CDECL Create(int param); /* 0x4c3ed0 */
 };
 }
-S4R_STATE_HOOKS(CStateEndStatistic)
-bool CC_THISCALL S4R_CStateEndStatistic_CreateGui(CStateEndStatistic *self, void *guiSet);
+game::states::CStateEndStatistic *CC_THISCALL S4R_CStateEndStatistic_ctor(game::states::CStateEndStatistic *self, int param);
+game::states::CStateEndStatistic *CC_THISCALL S4R_CStateEndStatistic_DeletingDtor(game::states::CStateEndStatistic *self, int flags);
+void CC_THISCALL S4R_CStateEndStatistic_dtor(game::states::CStateEndStatistic *self);
+bool CC_THISCALL S4R_CStateEndStatistic_Run(game::states::CStateEndStatistic *self);
+bool CC_THISCALL S4R_CStateEndStatistic_HandleEvent(game::states::CStateEndStatistic *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateEndStatistic_Open(game::states::CStateEndStatistic *self);
+bool CC_THISCALL S4R_CStateEndStatistic_CreateGui(game::states::CStateEndStatistic *self, void *guiSet);
 
 #endif

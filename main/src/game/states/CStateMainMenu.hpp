@@ -12,7 +12,7 @@ public:
     explicit CStateMainMenu(int param);                /* 0x4d4aa0 */
     ~CStateMainMenu() override;                        /* 0x4d5150 (deleting: 0x4d5130) */
     bool Run() override;                               /* 0x4d5940 */
-    bool HandleEvent(const CEvn_Event *ev) override;   /* 0x4d51a0 */
+    bool HandleEvent(const engine::CEvn_Event *ev) override;   /* 0x4d51a0 */
     static CGameState *CC_CDECL Create(int param);     /* 0x4d4a40: the state factory */
 
     int     m_param;       /* +4: sub-menu to open right away (0 = main screen) */
@@ -20,14 +20,14 @@ public:
     int     m_keySequence; /* +0xc: progress of the installation-check key combination */
 };
 }
-CStateMainMenu *CC_THISCALL S4R_MainMenuState_ctor(CStateMainMenu *self, int param);
-CStateMainMenu *CC_THISCALL S4R_MainMenuState_DeletingDtor(CStateMainMenu *self, int flags);
-void CC_THISCALL S4R_MainMenuState_dtor(CStateMainMenu *self);
-bool CC_THISCALL S4R_MainMenuState_HandleEvent(CStateMainMenu *self, const CEvn_Event *ev);
-bool CC_THISCALL S4R_MainMenuState_Run(CStateMainMenu *self);
+game::states::CStateMainMenu *CC_THISCALL S4R_MainMenuState_ctor(game::states::CStateMainMenu *self, int param);
+game::states::CStateMainMenu *CC_THISCALL S4R_MainMenuState_DeletingDtor(game::states::CStateMainMenu *self, int flags);
+void CC_THISCALL S4R_MainMenuState_dtor(game::states::CStateMainMenu *self);
+bool CC_THISCALL S4R_MainMenuState_HandleEvent(game::states::CStateMainMenu *self, const engine::CEvn_Event *ev);
+bool CC_THISCALL S4R_MainMenuState_Run(game::states::CStateMainMenu *self);
 
 /* the URLs of the manual and the tips (0x4D56C0, 0x4D5800): the hidden out pointer is the first argument, CDECL */
-MsvcString *CC_CDECL S4R_GetManualPath(MsvcString *out);
-MsvcString *CC_CDECL S4R_GetTipsPath(MsvcString *out);
+msvc6::MsvcString *CC_CDECL S4R_GetManualPath(msvc6::MsvcString *out);
+msvc6::MsvcString *CC_CDECL S4R_GetTipsPath(msvc6::MsvcString *out);
 
 #endif

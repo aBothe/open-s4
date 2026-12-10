@@ -14,7 +14,7 @@ public:
     explicit CStateTutorial(int param);              /* 0x4dd0c0 */
     ~CStateTutorial() override;                      /* 0x4dd160 (deleting: 0x4dd140) */
     bool Run() override;                             /* 0x4dd6e0 */
-    bool HandleEvent(const CEvn_Event *ev) override; /* 0x4dd1b0 */
+    bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4dd1b0 */
     void Open();                                     /* 0x4dd750 */
     static CGameState *CC_CDECL Create(int param);   /* 0x4dd060 */
 
@@ -22,6 +22,11 @@ private:
     bool StartTutorial(int index);                   /* the case of command 0x68 of HandleEvent */
 };
 }
-S4R_STATE_HOOKS(CStateTutorial)
+game::states::CStateTutorial *CC_THISCALL S4R_CStateTutorial_ctor(game::states::CStateTutorial *self, int param);
+game::states::CStateTutorial *CC_THISCALL S4R_CStateTutorial_DeletingDtor(game::states::CStateTutorial *self, int flags);
+void CC_THISCALL S4R_CStateTutorial_dtor(game::states::CStateTutorial *self);
+bool CC_THISCALL S4R_CStateTutorial_Run(game::states::CStateTutorial *self);
+bool CC_THISCALL S4R_CStateTutorial_HandleEvent(game::states::CStateTutorial *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateTutorial_Open(game::states::CStateTutorial *self);
 
 #endif

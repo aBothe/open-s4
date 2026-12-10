@@ -3,6 +3,14 @@
  */
 #include "s4.h"
 #include "game/states/MenuStateCommon.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/states/CGameState.hpp"
+#include "game/states/CStateSlideshow.hpp"
+
+using engine::CEvn_Event;
+using game::states::CGameState;
+using game::states::CStateSlideshow;
+using msvc6::MsvcString;
 
 #define SLIDE_KEY_SPACE                 0x20 /* the slideshow ends with this key (CEvn_Event type 0xD) */
 #define SLIDE_CLICK_EVENT               7

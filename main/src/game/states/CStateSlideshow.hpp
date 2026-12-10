@@ -15,7 +15,7 @@ public:
     explicit CStateSlideshow(int mode);               /* 0x4dc940 */
     ~CStateSlideshow() override;                      /* 0x4dc9e0 (deleting: 0x4dc9c0) */
     bool Run() override;                              /* 0x4dcd70 */
-    bool HandleEvent(const CEvn_Event *ev) override;  /* 0x4dcca0 */
+    bool HandleEvent(const engine::CEvn_Event *ev) override;  /* 0x4dcca0 */
     static CGameState *CC_CDECL Create(int mode);     /* 0x4dc8e0 */
 
     bool m_failed;    /* +4: the GUI surface of the slides could not be created: the state ends at once */
@@ -24,7 +24,7 @@ public:
 }
 
 bool CC_THISCALL S4R_CStateSlideshow_Run(game::states::CStateSlideshow *self);
-bool CC_THISCALL S4R_CStateSlideshow_HandleEvent(game::states::CStateSlideshow *self, const CEvn_Event *ev);
+bool CC_THISCALL S4R_CStateSlideshow_HandleEvent(game::states::CStateSlideshow *self, const engine::CEvn_Event *ev);
 game::states::CStateSlideshow *CC_THISCALL S4R_CStateSlideshow_ctor(game::states::CStateSlideshow *self, int mode);
 game::states::CStateSlideshow *CC_THISCALL S4R_CStateSlideshow_DeletingDtor(game::states::CStateSlideshow *self, int flags);
 void CC_THISCALL S4R_CStateSlideshow_dtor(game::states::CStateSlideshow *self);

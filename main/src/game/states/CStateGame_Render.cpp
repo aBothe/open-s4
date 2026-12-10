@@ -9,6 +9,14 @@
  * The per-object vfunc 5 that build an SGfxObjectInfo stay original.
  */
 #include "s4.h"
+#include "game/states/CStateGame.hpp"
+#include "game/ObjectBase.hpp"
+#include "engine/IGfxEngine.hpp"
+
+using game::states::CStateGame;
+using game::ObjectBase;
+using game::ObjectKind;
+using engine::SGfxRenderConfiguration;
 
 #define g_renderCfg      GAME_VAR(SGfxRenderConfiguration, 0x007B9398)
 #define g_mapSize        GAME_VAR(int, 0x006829A8)
@@ -26,6 +34,7 @@
 namespace game::states {
 struct MiniMapColor { uint32_t c[3]; };
 }
+using game::states::MiniMapColor;
 #define g_miniMapColor   GAME_VAR(MiniMapColor, 0x00681E10)        /* the callback's result */
 #define g_playerColors   ((const MiniMapColor *)0x007D1404)       /* by player; [12] = other objects */
 #define g_groundColors   ((const MiniMapColor *)0x007D1520)       /* by player slot of the territory */

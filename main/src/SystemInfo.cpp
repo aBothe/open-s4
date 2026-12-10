@@ -6,6 +6,8 @@
  */
 #include "s4.h"
 
+using msvc6::MsvcString;
+
 /* the system information, see s4.h (g_sysInfo_*) */
 #define g_sysInfo_platformId    GAME_VAR(DWORD, 0x007B8ADC)     /* dwPlatformId of GetVersionEx */
 #define g_sysInfo_major         GAME_VAR(DWORD, 0x007B8AE0)     /* dwMajorVersion */

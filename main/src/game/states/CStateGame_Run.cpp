@@ -10,6 +10,25 @@
  * The "Extras" button of the in-game toolbar (0x563F2D, inside a larger original function) opens 0x56F1D0.
  */
 #include "s4.h"
+#include "game/CEndStatistic.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/net/CGameHost.hpp"
+#include "game/CGameStateHandler.hpp"
+#include "game/CGameType.hpp"
+#include "game/states/CStateGame.hpp"
+#include "game/CStatistic.hpp"
+#include "game/CTextMsgHandler.hpp"
+
+using game::CEndStatistic;
+using engine::CEvn_Event;
+using engine::CEvn_Logic;
+using game::net::CGameHost;
+using game::CGameStateHandler;
+using game::CGameType;
+using game::states::CStateGame;
+using game::CStatistic;
+using game::CTextMsgHandler;
+using msvc6::MsvcString;
 
 #define DLG_EXTRAS 8    /* in the game's GUI set */
 #define DLG_QUIT   0x22
@@ -38,7 +57,6 @@
 
 #define g_localPlayer           GAME_VAR(int, 0x007D2080)
 #define g_playerTeam(n)         GAME_VAR(int, 0x008076DC + 4 * (n))
-#define g_statHistory           ((CEndStatistic *)0x00789C40)
 #define g_statistic             ((const char *)0x00795938) /* the statistics of the running game, 0x9A70 bytes */
 
 #define STATE_ECO_STATISTIC     ((GameStateFactory)0x004C3780) /* CStateEcoStatistic */
@@ -185,12 +203,12 @@ static const uint8_t kReturnMenu[24] = {
 void CStateGame::OnGameEnd()
 {
     /* keep the statistics of this game */
-    g_statHistory->MarkGameEnd();
+    CEndStatistic::Instance().MarkGameEnd();
     {
         CStatistic copy;
         copy.vtable = (const void *)0x005D7D1C;
         memcpy(copy.data, g_statistic + 4, sizeof copy.data + sizeof copy.tail);
-        g_statHistory->Store(copy);
+        CEndStatistic::Instance().Store(copy);
     }
     if (!((CGameType *)g_pGameType)->IsType4())
         CGameStateHandler::PushState(*(int *)(g_pGameType + 0x50) == 3 ? STATE_ECO_STATISTIC : STATE_END_STATISTIC, 0);

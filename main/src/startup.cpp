@@ -3,6 +3,12 @@
  * Every function documents the original address it replaces.
  */
 #include "s4.h"
+#include "engine/IEventEngine.hpp"
+#include "resources/CTextManager.hpp"
+
+using engine::IEventEngine;
+using msvc6::MsvcTm;
+using resources::CTextManager;
 #include "io/archive/CLibraryArchive.hpp"
 
 /* 0x4f69b0 - printf-style trace into the BB_Support log (called from ~270 places) */

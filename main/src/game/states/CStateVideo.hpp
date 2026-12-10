@@ -14,7 +14,7 @@ public:
     explicit CStateVideo(int index);                  /* 0x4dded0 */
     ~CStateVideo() override;                          /* 0x4de070 (deleting: 0x4de050) */
     bool Run() override;                              /* 0x4de0e0 */
-    bool HandleEvent(const CEvn_Event *ev) override;  /* 0x4de180 */
+    bool HandleEvent(const engine::CEvn_Event *ev) override;  /* 0x4de180 */
     bool PlayVideo(const char *file);                 /* 0x4de1c0: the file must exist in the file system */
     bool Stop();                                      /* 0x4de2f0: stops the video and the video mode */
     static CGameState *CC_CDECL Create(int index);    /* 0x4dde70 */
@@ -31,6 +31,6 @@ game::states::CStateVideo *CC_THISCALL S4R_CStateVideo_ctor(game::states::CState
 game::states::CStateVideo *CC_THISCALL S4R_CStateVideo_DeletingDtor(game::states::CStateVideo *self, int flags);
 void CC_THISCALL S4R_CStateVideo_dtor(game::states::CStateVideo *self);
 bool CC_THISCALL S4R_CStateVideo_Run(game::states::CStateVideo *self);
-bool CC_THISCALL S4R_CStateVideo_HandleEvent(game::states::CStateVideo *self, const CEvn_Event *ev);
+bool CC_THISCALL S4R_CStateVideo_HandleEvent(game::states::CStateVideo *self, const engine::CEvn_Event *ev);
 
 #endif

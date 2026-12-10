@@ -14,6 +14,7 @@
 namespace game {
 class CHJBMgr {
 public:
+    static CHJBMgr *&Current() { return GAME_VAR(CHJBMgr *, 0x00629BCC); } /* the pointer at 0x629BCC (g_pCheats) */
     static CHJBMgr &Instance() { return GAME_VAR(CHJBMgr, 0x0072C408); } /* the object at 0x72C408 */
     const void *vtable;    /* +0x00 */
     int         asker;     /* +0x04: the player who asked, 0 none */

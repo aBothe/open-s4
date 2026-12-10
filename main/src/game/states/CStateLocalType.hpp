@@ -13,11 +13,16 @@ public:
     explicit CStateLocalType(int param);           /* 0x4d45c0 */
     ~CStateLocalType() override;                   /* 0x4d4650 (deleting: 0x4d4630) */
     bool Run() override;                           /* 0x4d4930 */
-    bool HandleEvent(const CEvn_Event *ev) override; /* 0x4d46a0 */
+    bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4d46a0 */
     void Open();                                   /* 0x4d49a0 */
     static CGameState *CC_CDECL Create(int param); /* 0x4d4560 */
 };
 }
-S4R_STATE_HOOKS(CStateLocalType)
+game::states::CStateLocalType *CC_THISCALL S4R_CStateLocalType_ctor(game::states::CStateLocalType *self, int param);
+game::states::CStateLocalType *CC_THISCALL S4R_CStateLocalType_DeletingDtor(game::states::CStateLocalType *self, int flags);
+void CC_THISCALL S4R_CStateLocalType_dtor(game::states::CStateLocalType *self);
+bool CC_THISCALL S4R_CStateLocalType_Run(game::states::CStateLocalType *self);
+bool CC_THISCALL S4R_CStateLocalType_HandleEvent(game::states::CStateLocalType *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateLocalType_Open(game::states::CStateLocalType *self);
 
 #endif

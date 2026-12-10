@@ -12,7 +12,7 @@
 #define DLG_ERROR         0x14
 #define DLG_STAT_DETAILS  0x15
 
-/* commands (CEvn_Event::type) */
+/* commands (engine::CEvn_Event::type) */
 #define EV_KEY_B                 0x0B /* keyboard events: wParam = virtual key */
 #define EV_KEY_D                 0x0D
 #define VK_ESC                   0x1B
@@ -47,16 +47,16 @@
 #define g_briefingPictureShown  GAME_VAR(uint8_t, 0x007B4425)
 #define g_briefingRenderInit    GAME_VAR(uint8_t, 0x007B442A)
 #define g_briefingLastRender    GAME_VAR(DWORD, 0x007B43D0)
-#define g_briefingTitle         (*(MsvcString *)0x007B43DC) /* control 0x814 */
-#define g_briefingText          (*(MsvcString *)0x007B43EC) /* scrolling text */
-#define g_briefingSubtitle      (*(MsvcString *)0x007B43FC) /* control 0x815 */
-#define g_briefingPictureText   (*(MsvcString *)0x007B440C) /* control 0x80A, shown with the picture */
+#define g_briefingTitle         (*(msvc6::MsvcString *)0x007B43DC) /* control 0x814 */
+#define g_briefingText          (*(msvc6::MsvcString *)0x007B43EC) /* scrolling text */
+#define g_briefingSubtitle      (*(msvc6::MsvcString *)0x007B43FC) /* control 0x815 */
+#define g_briefingPictureText   (*(msvc6::MsvcString *)0x007B440C) /* control 0x80A, shown with the picture */
 #define g_briefingCampaign      GAME_VAR(int, 0x007B441C)
 #define g_briefingMission       GAME_VAR(int, 0x007B4420)
 /* std::string formats built by static initializers (0x4C0F20, 0x4C1120), index campaign - 1:
    "Map\Campaign\roman%02i.map"..., "Snd\Campaign\roman%02i.mp3"... */
-#define g_campaignMapFormat     ((MsvcString *)0x007B4430)
-#define g_campaignSpeechFormat  ((MsvcString *)0x007B4490)
+#define g_campaignMapFormat     ((msvc6::MsvcString *)0x007B4430)
+#define g_campaignSpeechFormat  ((msvc6::MsvcString *)0x007B4490)
 #define g_briefingImages        ((const int *)0x005FD844)  /* [campaign * 12 + mission] */
 /* text ids per campaign (1..4), [mission]: subtitle, text, picture text, title */
 #define g_statRenderInit        GAME_VAR(uint8_t, 0x007B4580)
@@ -66,13 +66,12 @@
 #define g_pObj_653FA8           GAME_VAR(void *, 0x00653FA8)
 
 /* the scrolling text box of the briefing (object at 0xA0A548) */
-#define g_briefingScroller      ((CTextScroller *)0x00A0A548)
 
 #define FUN_004e98c0_Decrypt           ((void (CC_CDECL *)(void *, int))0x004E98C0)
 #define FUN_004e99d0_Crc               ((unsigned (CC_CDECL *)(const void *, int))0x004E99D0)
 #define FUN_004d0670                   ((bool (CC_CDECL *)(void))0x004D0670)
 #define FUN_0057b320_GetLocalAddress   ((unsigned (CC_THISCALL *)(void *))0x0057B320)
-#define FUN_004bdae0_GetPlayerName     ((MsvcWString * (CC_CDECL *)(MsvcWString *))0x004BDAE0) /* returns std::wstring */
+#define FUN_004bdae0_GetPlayerName     ((msvc6::MsvcWString * (CC_CDECL *)(msvc6::MsvcWString *))0x004BDAE0) /* returns std::wstring */
 #define FUN_004cf690_DrawMinimap       ((void (CC_CDECL *)(void *, uint16_t *, unsigned, int, int))0x004CF690)
 #define FUN_005413e0_InitStatistic     ((void (CC_CDECL *)(void))0x005413E0)
 #define FUN_00540cf0_UpdateStatistic   ((void (CC_CDECL *)(void))0x00540CF0)
@@ -84,7 +83,7 @@ static inline void DeleteGameSettings()
 {
     char *gs = g_gameSettings;
     if (gs) {
-        ((CGameSettings *)gs)->~CGameSettings();
+        ((game::CGameSettings *)gs)->~CGameSettings();
         game_delete(gs);
         g_gameSettings = NULL;
     }

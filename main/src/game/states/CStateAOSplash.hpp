@@ -14,7 +14,7 @@ public:
     explicit CStateAOSplash(int param);               /* 0x4c0700 */
     ~CStateAOSplash() override;                       /* 0x4c07a0 (deleting: 0x4c0780) */
     bool Run() override;                              /* 0x4c0860 */
-    bool HandleEvent(const CEvn_Event *ev) override;  /* 0x4c0800 */
+    bool HandleEvent(const engine::CEvn_Event *ev) override;  /* 0x4c0800 */
     void Open();                                      /* 0x4c08d0 */
     bool CreateGui(void *guiSet);                     /* 0x4c0b80, a copy of 0x4d6050 for dialog 8 */
     static CGameState *CC_CDECL Create(int param);    /* 0x4c06a0 */
@@ -22,7 +22,7 @@ public:
 }
 
 bool CC_THISCALL S4R_CStateAOSplash_Run(game::states::CStateAOSplash *self);
-bool CC_THISCALL S4R_CStateAOSplash_HandleEvent(game::states::CStateAOSplash *self, const CEvn_Event *ev);
+bool CC_THISCALL S4R_CStateAOSplash_HandleEvent(game::states::CStateAOSplash *self, const engine::CEvn_Event *ev);
 game::states::CStateAOSplash *CC_THISCALL S4R_CStateAOSplash_ctor(game::states::CStateAOSplash *self, int param);
 game::states::CStateAOSplash *CC_THISCALL S4R_CStateAOSplash_DeletingDtor(game::states::CStateAOSplash *self, int flags);
 void CC_THISCALL S4R_CStateAOSplash_dtor(game::states::CStateAOSplash *self);

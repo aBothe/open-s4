@@ -3,6 +3,13 @@
  */
 #include "s4.h"
 #include "game/states/MenuStateCommon.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/states/CGameState.hpp"
+#include "game/states/CStateVictoryScreen.hpp"
+
+using engine::CEvn_Event;
+using game::states::CGameState;
+using game::states::CStateVictoryScreen;
 
 #define DLG_VICTORY            0x0C
 #define VictoryDialogProc      ((GuiDialogProc)0x00540B80) /* original */

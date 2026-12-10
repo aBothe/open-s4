@@ -17,6 +17,7 @@
 #include "s4.h"
 #include "io/PackedEncoder.hpp"
 #include "io/PackedDecoder.hpp"
+#include "game/CGameStateHandler.hpp"
 
 enum CatchClause {
     CATCH_BAD_ALLOC,
@@ -44,6 +45,12 @@ struct SehRegistration {
     void            *handler;
 };
 }
+
+using game::CGameStateHandler;
+using msvc6::MsvcCatchableType;
+using msvc6::MsvcCatchableTypeArray;
+using msvc6::MsvcThrowInfo;
+using msvc6::SehRegistration;
 
 static void            *g_catchJmpBuf[5];
 static int              g_caughtClause;

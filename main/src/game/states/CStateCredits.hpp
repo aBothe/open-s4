@@ -14,11 +14,16 @@ public:
     explicit CStateCredits(int param);              /* 0x4c32d0 */
     ~CStateCredits() override;                      /* 0x4c3370 (deleting: 0x4c3350) */
     bool Run() override;                            /* 0x4c3620 */
-    bool HandleEvent(const CEvn_Event *ev) override; /* 0x4c3410 */
+    bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4c3410 */
     void Open();                                    /* 0x4c3690 */
     static CGameState *CC_CDECL Create(int param);  /* 0x4c3270 */
 };
 }
-S4R_STATE_HOOKS(CStateCredits)
+game::states::CStateCredits *CC_THISCALL S4R_CStateCredits_ctor(game::states::CStateCredits *self, int param);
+game::states::CStateCredits *CC_THISCALL S4R_CStateCredits_DeletingDtor(game::states::CStateCredits *self, int flags);
+void CC_THISCALL S4R_CStateCredits_dtor(game::states::CStateCredits *self);
+bool CC_THISCALL S4R_CStateCredits_Run(game::states::CStateCredits *self);
+bool CC_THISCALL S4R_CStateCredits_HandleEvent(game::states::CStateCredits *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateCredits_Open(game::states::CStateCredits *self);
 
 #endif

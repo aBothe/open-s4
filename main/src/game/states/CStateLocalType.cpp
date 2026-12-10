@@ -3,6 +3,15 @@
  */
 #include "s4.h"
 #include "game/states/MenuStateCommon.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/states/CGameState.hpp"
+#include "game/CGameStateHandler.hpp"
+#include "game/states/CStateLocalType.hpp"
+
+using engine::CEvn_Event;
+using game::states::CGameState;
+using game::CGameStateHandler;
+using game::states::CStateLocalType;
 
 CGameState *CC_CDECL CStateLocalType::Create(int param) { return new CStateLocalType(param); }
 

@@ -7,6 +7,37 @@
  */
 #include "s4.h"
 #include "util/Ftol.hpp"
+#include "game/Building.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/net/CGameHost.hpp"
+#include "game/CGameType.hpp"
+#include "game/CHJBMgr.hpp"
+#include "game/net/CNetGame.hpp"
+#include "game/CObjectLists.hpp"
+#include "game/states/CStateGame.hpp"
+#include "game/CStatistic.hpp"
+#include "game/CTextMsgHandler.hpp"
+#include "util/CTraceRing.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "game/ObjectBase.hpp"
+
+using game::Building;
+using engine::CEvn_Event;
+using engine::CEvn_Logic;
+using game::net::CGameHost;
+using game::CGameType;
+using game::CHJBMgr;
+using game::net::CNetGame;
+using game::CObjectLists;
+using game::states::CStateGame;
+using game::CStatistic;
+using game::CTextMsgHandler;
+using util::CTraceRing;
+using engine::IGfxEngine;
+using msvc6::MsvcString;
+using msvc6::MsvcWString;
+using game::ObjectBase;
+using game::ObjectKind;
 
 /* ------------------------------------------------------------------------ */
 /* game data used here                                                       */
@@ -23,6 +54,7 @@ struct PlayerInfo {
     uint8_t     pad[0x0B];
 };
 }
+using game::states::PlayerInfo;
 static_assert(sizeof(PlayerInfo) == 0x30, "PlayerInfo");
 #define g_players          ((PlayerInfo *)0x007D19B8)
 #define g_playerCount      GAME_VAR(int, 0x007D207C)
@@ -583,12 +615,12 @@ static void OnChatRecipients(CStateGame *self, const CEvn_Event *ev)
 }
 
 /* the cheat code table (object at *0x629bcc) and its "enabled" override (-1 = ask the table) */
-#define g_pCheats       GAME_VAR(CHJBMgr *, 0x00629BCC)
 #define g_cheatsAllowed GAME_VAR(int, 0x00629BC0)
 /* takes the std::string by value and destroys it */
 namespace msvc6 {
 struct MsvcStringPod { char allocator; char *ptr; unsigned len, res; };
 }
+using msvc6::MsvcStringPod;
 
 static void SendChat(const MsvcString *text)
 {
@@ -617,12 +649,12 @@ static void OnChatText(CStateGame *self, const CEvn_Event *ev)
         SendChat(str);
         return;
     }
-    if (g_pCheats->IsCommand(text)) {
+    if (CHJBMgr::Current()->IsCommand(text)) {
         /* a cheat code of the table */
         bool allowed = g_cheatsAllowed >= 0 ? g_cheatsAllowed > 0
-                                            : g_pCheats->Validate();
+                                            : CHJBMgr::Current()->Validate();
         if (allowed &&
-            g_pCheats->IsSecretName((const MsvcWString *)(g_gameSettings + (g_localPlayer + 0x37) * 16)) &&
+            CHJBMgr::Current()->IsSecretName((const MsvcWString *)(g_gameSettings + (g_localPlayer + 0x37) * 16)) &&
             !((CGameType *)(me + 0x20))->Flag67()) {
             self->SendOrder(0x1E8, 0, 0, g_localPlayer, 0, 0);
             return;

@@ -3,6 +3,13 @@
  */
 #include "s4.h"
 #include "game/states/MenuStateCommon.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/states/CGameState.hpp"
+#include "game/states/CStateAOSplash.hpp"
+
+using engine::CEvn_Event;
+using game::states::CGameState;
+using game::states::CStateAOSplash;
 
 #define DLG_AO_SPLASH              8
 #define AOSplashDialogProc         ((GuiDialogProc)0x00532AD0) /* original */

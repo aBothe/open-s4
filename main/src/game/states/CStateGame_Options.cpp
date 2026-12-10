@@ -6,6 +6,17 @@
  * and saves the file after nearly every one; ApplySoundOptions puts the sound settings into effect.
  */
 #include "s4.h"
+#include "engine/IEventEngine.hpp"
+#include "game/CGameType.hpp"
+#include "game/states/CStateGame.hpp"
+
+using engine::CEvn_Event;
+using game::CGameType;
+using game::states::CStateGame;
+using msvc6::MsvcString;
+using msvc6::MsvcWString;
+using game::states::SGameOptions;
+using game::states::SPlayerOption;
 
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
 #define g_localPlayer GAME_VAR(int, 0x007D2080)

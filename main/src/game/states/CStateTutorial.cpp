@@ -4,6 +4,18 @@
  */
 #include "s4.h"
 #include "game/states/MenuStateCommon.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/CGameSettings.hpp"
+#include "game/states/CGameState.hpp"
+#include "game/CGameStateHandler.hpp"
+#include "game/states/CStateTutorial.hpp"
+
+using engine::CEvn_Event;
+using game::CGameSettings;
+using game::states::CGameState;
+using game::CGameStateHandler;
+using game::states::CStateTutorial;
+using msvc6::MsvcString;
 
 #define crt_sprintf ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780))
 #define DLG_TUTORIAL           0x0B

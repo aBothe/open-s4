@@ -4,6 +4,9 @@
  * labels (0x9CE, 0x9CF) and the bottom line (0x9D7), the tooltips, the GUI sound, and the event 0x72 to the event engine.
  */
 #include "s4.h"
+#include "resources/CTextManager.hpp"
+
+using resources::CTextManager;
 
 /* the dialog's id and controls (the texts of the messages) */
 #define INFO_DIALOG         0x14

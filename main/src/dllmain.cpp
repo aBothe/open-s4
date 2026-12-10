@@ -13,6 +13,47 @@
 #include "io/PackedDecoder.hpp"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/ecosector/CEcoSector_Ctor.hpp"
+#include "game/CGameStateHandler.hpp"
+#include "game/CTextMsgHandler.hpp"
+#include "game/script/CGameScriptManager.hpp"
+#include "game/states/CStateAOSplash.hpp"
+#include "game/states/CStateBriefing.hpp"
+#include "game/states/CStateCredits.hpp"
+#include "game/states/CStateEcoStatistic.hpp"
+#include "game/states/CStateEndStatistic.hpp"
+#include "game/states/CStateLocalType.hpp"
+#include "game/states/CStateMainMenu.hpp"
+#include "game/states/CStateMessageBox.hpp"
+#include "game/states/CStateSlideshow.hpp"
+#include "game/states/CStateTutorial.hpp"
+#include "game/states/CStateVictoryScreen.hpp"
+#include "game/states/CStateVideo.hpp"
+#include "game/states/campaigns/CStateAOCampaigns.hpp"
+#include "game/states/campaigns/CStateCampaign3X3.hpp"
+#include "game/states/campaigns/CStateCampaignDark.hpp"
+#include "game/savegame/CStateLoadGame.hpp"
+#include "game/savegame/CStateLoadType.hpp"
+
+using game::CGameStateHandler;
+using game::CTextMsgHandler;
+using game::script::CGameScriptManager;
+using game::states::CStateAOSplash;
+using game::states::CStateBriefing;
+using game::states::CStateCredits;
+using game::states::CStateEcoStatistic;
+using game::states::CStateEndStatistic;
+using game::states::CStateLocalType;
+using game::states::CStateMainMenu;
+using game::states::CStateMessageBox;
+using game::states::CStateSlideshow;
+using game::states::CStateTutorial;
+using game::states::CStateVictoryScreen;
+using game::states::CStateVideo;
+using game::states::campaigns::CStateAOCampaigns;
+using game::states::campaigns::CStateCampaign3X3;
+using game::states::campaigns::CStateCampaignDark;
+using game::savegame::CStateLoadGame;
+using game::savegame::CStateLoadType;
 
 /* The only export. Exporting one symbol explicitly also stops the MinGW linker from exporting
  * every global symbol of the DLL (it does that when nothing is marked dllexport). */

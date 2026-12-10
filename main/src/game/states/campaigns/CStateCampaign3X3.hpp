@@ -13,11 +13,16 @@ public:
     explicit CStateCampaign3X3(int param);         /* 0x4c2a70 */
     ~CStateCampaign3X3() override;                 /* 0x4c2b10 (deleting: 0x4c2af0) */
     bool Run() override;                           /* 0x4c2ce0 */
-    bool HandleEvent(const CEvn_Event *ev) override; /* 0x4c2b60 */
+    bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4c2b60 */
     void Open();                                   /* 0x4c2d50 */
     static CGameState *CC_CDECL Create(int param); /* 0x4c2a10 */
 };
 }
-S4R_STATE_HOOKS(CStateCampaign3X3)
+game::states::campaigns::CStateCampaign3X3 *CC_THISCALL S4R_CStateCampaign3X3_ctor(game::states::campaigns::CStateCampaign3X3 *self, int param);
+game::states::campaigns::CStateCampaign3X3 *CC_THISCALL S4R_CStateCampaign3X3_DeletingDtor(game::states::campaigns::CStateCampaign3X3 *self, int flags);
+void CC_THISCALL S4R_CStateCampaign3X3_dtor(game::states::campaigns::CStateCampaign3X3 *self);
+bool CC_THISCALL S4R_CStateCampaign3X3_Run(game::states::campaigns::CStateCampaign3X3 *self);
+bool CC_THISCALL S4R_CStateCampaign3X3_HandleEvent(game::states::campaigns::CStateCampaign3X3 *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateCampaign3X3_Open(game::states::campaigns::CStateCampaign3X3 *self);
 
 #endif

@@ -3,6 +3,15 @@
  */
 #include "s4.h"
 #include "game/states/MenuStateCommon.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/states/CGameState.hpp"
+#include "game/CGameStateHandler.hpp"
+#include "game/states/campaigns/CStateAOCampaigns.hpp"
+
+using engine::CEvn_Event;
+using game::states::CGameState;
+using game::CGameStateHandler;
+using game::states::campaigns::CStateAOCampaigns;
 
 #define AOCampaignsDialogProc   ((GuiDialogProc)0x00530D60) /* original: the add-on's main screen */
 #define g_aoCampRenderInit      GAME_VAR(uint8_t, 0x007B439C) /* bit 0: the last render time is set */

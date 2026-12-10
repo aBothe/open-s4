@@ -2,6 +2,15 @@
  * CStateCredits.cpp - CStateCredits, the credits: four dialogs scrolling over the music of the menus
  */
 #include "s4.h"
+#include "engine/IEventEngine.hpp"
+#include "game/states/CGameState.hpp"
+#include "game/CGameStateHandler.hpp"
+#include "game/states/CStateCredits.hpp"
+
+using engine::CEvn_Event;
+using game::states::CGameState;
+using game::CGameStateHandler;
+using game::states::CStateCredits;
 
 #define DLG_CREDITS_1 0x0E /* dialog procedures: original (the scrolling credits) */
 #define DLG_CREDITS_2 0x0F

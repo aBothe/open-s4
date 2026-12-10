@@ -13,7 +13,7 @@ public:
     explicit CStateBriefing(int param);            /* 0x4c1310: param = mission << 16 | campaign */
     ~CStateBriefing() override;                    /* 0x4c15f0 (deleting: 0x4c15d0) */
     bool Run() override;                           /* 0x4c1ee0 */
-    bool HandleEvent(const CEvn_Event *ev) override; /* 0x4c1640 */
+    bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4c1640 */
     void ShowPreview(bool show);                   /* 0x4c1f70 */
     void Open();                                   /* 0x4c2030 */
     bool CreateGui(void *guiSet);                  /* 0x4c22d0 */
@@ -25,8 +25,13 @@ public:
     uint8_t m_previewShown; /* +0xc: minimap drawn into the preview image */
 };
 }
-S4R_STATE_HOOKS(CStateBriefing)
-void CC_THISCALL S4R_CStateBriefing_ShowPreview(CStateBriefing *self, bool show);
-bool CC_THISCALL S4R_CStateBriefing_CreateGui(CStateBriefing *self, void *guiSet);
+game::states::CStateBriefing *CC_THISCALL S4R_CStateBriefing_ctor(game::states::CStateBriefing *self, int param);
+game::states::CStateBriefing *CC_THISCALL S4R_CStateBriefing_DeletingDtor(game::states::CStateBriefing *self, int flags);
+void CC_THISCALL S4R_CStateBriefing_dtor(game::states::CStateBriefing *self);
+bool CC_THISCALL S4R_CStateBriefing_Run(game::states::CStateBriefing *self);
+bool CC_THISCALL S4R_CStateBriefing_HandleEvent(game::states::CStateBriefing *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateBriefing_Open(game::states::CStateBriefing *self);
+void CC_THISCALL S4R_CStateBriefing_ShowPreview(game::states::CStateBriefing *self, bool show);
+bool CC_THISCALL S4R_CStateBriefing_CreateGui(game::states::CStateBriefing *self, void *guiSet);
 
 #endif

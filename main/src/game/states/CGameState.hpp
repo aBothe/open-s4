@@ -12,7 +12,7 @@ class CGameState {
 public:
     virtual ~CGameState() {}
     virtual bool Run() { return false; }                                   /* 0x4bca10 */
-    virtual bool HandleEvent(const CEvn_Event *ev) { (void)ev; return false; } /* 0x4bca20 */
+    virtual bool HandleEvent(const engine::CEvn_Event *ev) { (void)ev; return false; } /* 0x4bca20 */
 };
 }
 
@@ -22,7 +22,7 @@ public:
     C   *CC_THISCALL S4R_##C##_DeletingDtor(C *self, int flags);               \
     void CC_THISCALL S4R_##C##_dtor(C *self);                                  \
     bool CC_THISCALL S4R_##C##_Run(C *self);                                   \
-    bool CC_THISCALL S4R_##C##_HandleEvent(C *self, const CEvn_Event *ev);     \
+    bool CC_THISCALL S4R_##C##_HandleEvent(C *self, const engine::CEvn_Event *ev);     \
     void CC_THISCALL S4R_##C##_Open(C *self);
 
 /* their definitions, in the .cpp file of the state */
@@ -37,7 +37,7 @@ public:
         return self;                                                                            \
     }                                                                                           \
     bool CC_THISCALL S4R_##C##_Run(C *self) { return self->C::Run(); }                          \
-    bool CC_THISCALL S4R_##C##_HandleEvent(C *self, const CEvn_Event *ev) { return self->C::HandleEvent(ev); } \
+    bool CC_THISCALL S4R_##C##_HandleEvent(C *self, const engine::CEvn_Event *ev) { return self->C::HandleEvent(ev); } \
     void CC_THISCALL S4R_##C##_Open(C *self) { self->C::Open(); }
 
 #endif

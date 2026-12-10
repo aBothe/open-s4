@@ -6,6 +6,16 @@
  */
 #include "s4.h"
 #include "util/Ftol.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/CGameType.hpp"
+#include "game/states/CStateGame.hpp"
+#include "engine/IGfxEngine.hpp"
+
+using engine::CEvn_Event;
+using engine::CEvn_Logic;
+using game::CGameType;
+using game::states::CStateGame;
+using engine::IGfxEngine;
 
 
 #define g_playerActive(p) (*(uint8_t *)(0x007D19DC + 0x30 * (p))) /* the player's record: +0x24 */

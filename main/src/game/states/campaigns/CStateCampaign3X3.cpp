@@ -3,6 +3,17 @@
  */
 #include "s4.h"
 #include "game/states/MenuStateCommon.hpp"
+#include "config/CConfigManager.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/states/CGameState.hpp"
+#include "game/CGameStateHandler.hpp"
+#include "game/states/campaigns/CStateCampaign3X3.hpp"
+
+using config::CConfigManager;
+using engine::CEvn_Event;
+using game::states::CGameState;
+using game::CGameStateHandler;
+using game::states::campaigns::CStateCampaign3X3;
 
 /* ------------------------------------------------------------------------ */
 /* 0x4E9470 - campaign progress                                              */
