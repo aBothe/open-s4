@@ -1,7 +1,10 @@
 /* game/ai/CAIAgentAttack.hpp - CAIAgentAttack (RTTI name, vtable 0x5F5A94): the attack agent of a player's AI. It is
    built by the player's AI constructor (0x512650, original) with the name "attack"; its owner (+0x24) is that player's AI
-   object. Its tick (slot 1) is a state machine over the states 0 to 3 (the attack checks, original tick 0x504020, not yet
-   rebuilt); the save and load (slots 4 and 3) write its own fields after the base's part. Namespace game::ai. */
+   object. Its tick (slot 1, 0x504020, rebuilt) is a state machine over the states 0 to 3: 0 waits for a target (the
+   draws of the chance and the kind, then the target search and the assignment of the candidates), 1 starts the attack
+   (StartAttack), 2 processes the attack's nodes (ProcessNodes) and 3 notifies them (NotifyMode3Nodes). The helpers of the
+   tick are rebuilt too (0x503730 to 0x503EE0). The save and load (slots 4 and 3) write its own fields after the base's
+   part. Namespace game::ai. */
 #ifndef S4R_CAIAGENTATTACK_HPP
 #define S4R_CAIAGENTATTACK_HPP
 
@@ -11,15 +14,15 @@
 namespace game::ai {
 class CAIAgentAttack : public CAIAgent {
 public:
-    void           *owner;           /* +0x24: the player's AI object (its player index at owner->+4->+0xC, its list at owner+0x5C); zeroed by the constructor */
+    void           *owner;           /* +0x24: the player's AI object (its player index at owner->+4->+0xC, its lists at owner+0x5C); zeroed by the constructor */
     uint32_t        state;           /* +0x28: the state of the tick's switch (0 to 3); the save and load write it as the index (0 to 3) */
-    uint32_t        step;            /* +0x2C: a step counter of the strength check (compared with 14 in the check); saved */
+    uint32_t        step;            /* +0x2C: a step counter of the strength check (compared with 15 in the check); saved */
     uint32_t        strengthNeeded;  /* +0x30: the strength the attack needs (scaled by the owner's table in the check); saved */
     uint32_t        nextTime;        /* +0x34: the game tick (g_aiTickValue) from which the next check runs; set by Init */
     uint32_t        chance;          /* +0x38: the chance threshold of the random draw (0x51E at Init, grows by 0x51E up to 0x28F5); saved */
     uint32_t        targetPlayer;    /* +0x3C: the player the attack is aimed at (0 when none); cleared by Reset; saved */
-    uint32_t        targetB;         /* +0x40: a second target value (the other argument of the target lookup); cleared by Reset; saved */
-    uint32_t        field44;         /* +0x44: a value cleared by Reset and saved; its use is not yet known */
+    uint32_t        targetB;         /* +0x40: the count of the target (0x508230 of it, the second value of the target); cleared by Reset; saved */
+    uint32_t        field44;         /* +0x44: the team or kind of the target (0x5083A0 of it); cleared by Reset and saved */
     uint32_t        countLo;         /* +0x48: the low word of the count (countLo + countHi * 0x10000); cleared by Reset; saved */
     uint32_t        countHi;         /* +0x4C: the high word of the count; cleared by Reset; saved */
 };
@@ -41,7 +44,8 @@ static_assert(offsetof(game::ai::CAIAgentAttack, countLo) == 0x48, "CAIAgentAtta
 static_assert(offsetof(game::ai::CAIAgentAttack, countHi) == 0x4C, "CAIAgentAttack layout");
 #pragma clang diagnostic pop
 
-/* hook entry points (the rebuilt code of CAIAgentAttack.cpp; thiscall unless noted) */
+/* hook entry points: CAIAgentAttack.cpp (lifecycle and the tick), CAIAgentAttack_Search.cpp (the target helpers) and
+   CAIAgentAttack_Nodes.cpp (the node list helpers). Thiscall unless noted. */
 game::ai::CAIAgentAttack *CC_THISCALL S4R_CAIAgentAttack_Ctor(game::ai::CAIAgentAttack *self);       /* 0x503540 (ret 0) */
 game::ai::CAIAgentAttack *CC_THISCALL S4R_CAIAgentAttack_DeletingDtor(game::ai::CAIAgentAttack *self, uint32_t flags); /* 0x5035A0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentAttack_DtorBody(game::ai::CAIAgentAttack *self);                        /* 0x5035C0 (ret 0) */
@@ -49,5 +53,21 @@ void CC_THISCALL S4R_CAIAgentAttack_Init(game::ai::CAIAgentAttack *self);       
 void CC_THISCALL S4R_CAIAgentAttack_Reset(game::ai::CAIAgentAttack *self);                           /* 0x503820 (ret 0) */
 void CC_STDCALL S4R_CAIAgentAttack_Load(game::ai::CAIAgentAttack *self, void *stream);               /* 0x5035D0 (slot 3, ret 8) */
 void CC_STDCALL S4R_CAIAgentAttack_Save(game::ai::CAIAgentAttack *self, void *stream);               /* 0x503680 (slot 4, ret 8) */
+uint32_t CC_THISCALL S4R_CAIAgentAttack_Tick(game::ai::CAIAgentAttack *self, uint32_t now, uint32_t arg2); /* 0x504020 (slot 1, ret 8) */
+
+/* CAIAgentAttack_Search.cpp */
+void CC_THISCALL S4R_CAIAgentAttack_SetCounters(game::ai::CAIAgentAttack *self, uint32_t step, uint32_t strength); /* 0x503730 (ret 8) */
+uint8_t CC_THISCALL S4R_CAIAgentAttack_StartAttack(game::ai::CAIAgentAttack *self, uint32_t kind, uint32_t arg);  /* 0x503750 (ret 8) */
+uint8_t CC_THISCALL S4R_CAIAgentAttack_SetTarget(game::ai::CAIAgentAttack *self, uint32_t id);                    /* 0x503840 (ret 4) */
+uint8_t CC_THISCALL S4R_CAIAgentAttack_FindTarget(game::ai::CAIAgentAttack *self, uint32_t targetPlayerId, uint32_t mode); /* 0x5038E0 (ret 8) */
+uint8_t CC_THISCALL S4R_CAIAgentAttack_CheckTarget(game::ai::CAIAgentAttack *self, uint8_t flag);                 /* 0x503A90 (ret 4) */
+
+/* CAIAgentAttack_Nodes.cpp */
+uint8_t CC_THISCALL S4R_CAIAgentAttack_AssignAttackers(game::ai::CAIAgentAttack *self, uint32_t arg);             /* 0x503B00 (ret 4) */
+int32_t CC_THISCALL S4R_CAIAgentAttack_CountMode3Nodes(game::ai::CAIAgentAttack *self);                           /* 0x503CF0 (ret 0) */
+void CC_THISCALL S4R_CAIAgentAttack_RemoveNodesOfMode(game::ai::CAIAgentAttack *self, uint32_t mode);             /* 0x503D50 (ret 4) */
+int32_t CC_THISCALL S4R_CAIAgentAttack_NotifyMode3Nodes(game::ai::CAIAgentAttack *self);                          /* 0x503DB0 (ret 0) */
+uint8_t CC_STDCALL S4R_CAIAgentAttack_FindNodeNear(void *node, uint32_t range, int32_t *out);                     /* 0x503E60 (stdcall, ret 0xC) */
+int32_t CC_THISCALL S4R_CAIAgentAttack_ProcessNodes(game::ai::CAIAgentAttack *self);                              /* 0x503EE0 (ret 0) */
 
 #endif

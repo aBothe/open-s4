@@ -1,14 +1,17 @@
 /*
  * CAIAgentAttack.cpp - CAIAgentAttack (CAIAgentAttack.hpp), the attack agent of a player's AI (vtable 0x5F5A94).
- * Rebuilt in this milestone: the constructor (0x503540), the deleting destructor (0x5035A0), the body (0x5035C0, a jump
- * to the base body), Init (0x5037D0: the random start time and chance), Reset (0x503820: the target and the count), Load
- * (slot 3, 0x5035D0) and Save (slot 4, 0x503680). The tick (slot 1, 0x504020) and its helpers are not rebuilt yet.
- * The base's Load and Save are called inside (CAIAgent.cpp).
+ * Rebuilt: the constructor (0x503540), the deleting destructor (0x5035A0), the body (0x5035C0, a jump to the base body),
+ * Init (0x5037D0: the random start time and chance), Reset (0x503820: the target and the count), Load (slot 3,
+ * 0x5035D0), Save (slot 4, 0x503680) and the tick (slot 1, 0x504020, at the end of this file). The helpers are in
+ * CAIAgentAttack_Search.cpp (targets) and CAIAgentAttack_Nodes.cpp (the owner's node lists). The base's Load and Save
+ * are called inside (CAIAgent.cpp).
  */
 #include "s4.h"
+#include "game/ai/AIConstants.hpp"
 #include "game/ai/AIStreamCalls.hpp"
 #include "game/ai/CAIAgent.hpp"
 #include "game/ai/CAIAgentAttack.hpp"
+#include "game/ai/SAIOwnerNode.hpp"
 
 using game::ai::CAIAgent;
 using game::ai::CAIAgentAttack;
@@ -20,12 +23,6 @@ using game::ai::stream::StreamWriteTag;
 
 #define AI_VTABLE_CAIAGENTATTACK ((const void *)0x005F5A94)
 #define AI_ATTACK_NAME           ((const char *)0x0065E560)   /* 'attack' */
-
-/* the AI's random generator: a pointer (at 0x7D894C) to a block of two dwords, the seed (+0) and the counter (+4).
-   The seed steps as seed = seed * 0x6C078965 + 1 after the counter is counted up (Init, 0x5037D0). */
-#define g_aiRandom    GAME_VAR(uint32_t *, 0x007D894C)
-/* the game tick of the AI (0x7D8950, written by 0x5085E0; CAIMain.cpp uses the same address) */
-#define g_aiTickValue GAME_VAR(int, 0x007D8950)
 
 /* the tags of the attack part, after the base's part (the original's values) */
 #define AI_ATTACK_TAG_BEGIN  0xA59F4000u   /* before the one-value index (the state) */
@@ -68,11 +65,11 @@ void CC_THISCALL S4R_CAIAgentAttack_Init(CAIAgentAttack *self)
     self->state = 0;
     self->step = 0;
     self->strengthNeeded = 0;
-    uint32_t *gen = g_aiRandom;
+    uint32_t *gen = AI_RANDOM_BLOCK;
     gen[1] += 1;                          /* the counter */
     gen[0] = gen[0] * 0x6C078965u + 1;    /* the seed */
     self->chance = 0x51E;
-    self->nextTime = ((gen[0] >> 16) & 0x7F) + 0x200 + g_aiTickValue;
+    self->nextTime = ((gen[0] >> 16) & 0x7F) + 0x200 + AI_GAME_TICK;
     S4R_CAIAgentAttack_Reset(self);
 }
 
@@ -128,4 +125,105 @@ void CC_STDCALL S4R_CAIAgentAttack_Save(CAIAgentAttack *self, void *stream)
     StreamWriteDword(stream, self->countLo);
     StreamWriteDword(stream, self->countHi);
     StreamWriteTag(stream, AI_ATTACK_TAG_END);
+}
+
+/* a field of an object at a byte offset (the owner and the player object are not rebuilt types) */
+template <typename T>
+static T &AttackField(void *base, uint32_t offset)
+{
+    return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
+}
+
+/* the player index of an agent: owner+4 is the player object, its +0xC the index (the record table is indexed by it) */
+static uint32_t OwnerPlayerIndex(void *owner)
+{
+    void *player = AttackField<void *>(owner, AI_OWNER_PLAYER);
+    return AttackField<uint32_t>(player, AI_OWNER_PLAYER_INDEX);
+}
+
+/* the player record of an index (0x805F50 + p * 0x17C): a dword pointer to the record P (see AIConstants.hpp) */
+static uint32_t *PlayerRecordOf(uint32_t p)
+{
+    return *reinterpret_cast<uint32_t **>(static_cast<uintptr_t>(AI_PLAYER_RECORD_TABLE) + p * AI_PLAYER_RECORD_STRIDE);
+}
+
+/* 0x504020 (slot 1, ret 8, thiscall; the two stack arguments are not read: the tick reads the game tick itself). The
+   state machine of the attack, by the state of the agent:
+   - 0 (wait): the record P of the player must have a count above 0; the game tick must be above nextTime and above
+     P[1] * 840. Then one draw against the chance: when it is below, the kind is 1 when a second draw is below
+     (P[2] << 16) / 100, otherwise 2; the target search (FindTarget with the target player 0 and the kind as the mode) and the
+     assignment of the candidates (AssignAttackers, argument kind == 1) start the attack when the kind is 1 or P[0] > 1.
+     The chance grows by 0x51E while it is below 0x28F5. The result is 0x200000 or 0x300000 by one more draw.
+   - 1: CheckTarget(1) and CountMode3Nodes: above 0 goes to state 3; below 0 stays; 0 removes the mode 3 nodes and inits.
+   - 2: CheckTarget(1), ProcessNodes: above 0 stays; otherwise the mode 4 nodes are removed and the agent inits.
+   - 3: CheckTarget(1) and NotifyMode3Nodes above 0 goes to state 2; otherwise the mode 3 nodes are removed and it inits.
+   - other states: Init. */
+uint32_t CC_THISCALL S4R_CAIAgentAttack_Tick(CAIAgentAttack *self, uint32_t now, uint32_t arg2)
+{
+    (void)now;
+    (void)arg2;
+    uint32_t p = OwnerPlayerIndex(self->owner);
+    uint32_t *rec = PlayerRecordOf(p);
+    switch (self->state) {
+    case 0: {
+        int32_t count = static_cast<int32_t>(rec[AI_PLAYER_REC_COUNT]);
+        if (count < 1)
+            return 0;
+        if (AI_GAME_TICK <= self->nextTime)
+            return 0;
+        if (AI_GAME_TICK <= rec[AI_PLAYER_REC_TIME] * AI_PLAYER_TIME_FACTOR)
+            return 0;
+        uint32_t *gen = AI_RANDOM_BLOCK;
+        gen[1] += 1;
+        gen[0] = gen[0] * 0x6C078965u + 1;
+        if ((gen[0] >> 16) < self->chance) {
+            gen[1] += 1;
+            gen[0] = gen[0] * 0x6C078965u + 1;
+            uint32_t threshold = (rec[AI_PLAYER_REC_CHANCE] << 16) / 100u;
+            uint32_t kind = ((gen[0] >> 16) < threshold) ? 1u : 2u;
+            if ((kind == 1 || count > 1) && S4R_CAIAgentAttack_FindTarget(self, 0, kind) &&
+                S4R_CAIAgentAttack_AssignAttackers(self, kind == 1)) {
+                self->state = 1;
+                return 0;
+            }
+        }
+        if (self->chance < 0x28F5)
+            self->chance += 0x51E;
+        gen = AI_RANDOM_BLOCK;
+        gen[1] += 1;
+        gen[0] = gen[0] * 0x6C078965u + 1;
+        return ((gen[0] >> 4) & 0x100000u) + 0x200000u;
+    }
+    case 1:
+        if (S4R_CAIAgentAttack_CheckTarget(self, 1)) {
+            int32_t r = S4R_CAIAgentAttack_CountMode3Nodes(self);
+            if (r != 0) {
+                if (r < 0)
+                    return 0;
+                self->state = 3;
+                return 0;
+            }
+        }
+        break;
+    case 2:
+        S4R_CAIAgentAttack_CheckTarget(self, 1);
+        if (S4R_CAIAgentAttack_ProcessNodes(self) > 0)
+            return 0;
+        S4R_CAIAgentAttack_RemoveNodesOfMode(self, 4);
+        S4R_CAIAgentAttack_Init(self);
+        return 0;
+    case 3:
+        if (S4R_CAIAgentAttack_CheckTarget(self, 1) && S4R_CAIAgentAttack_NotifyMode3Nodes(self) > 0) {
+            self->state = 2;
+            return 0;
+        }
+        break;
+    default:
+        S4R_CAIAgentAttack_Init(self);
+        return 0;
+    }
+    /* the break of states 1 and 3: the mode 3 nodes are removed, then the agent inits */
+    S4R_CAIAgentAttack_RemoveNodesOfMode(self, 3);
+    S4R_CAIAgentAttack_Init(self);
+    return 0;
 }
