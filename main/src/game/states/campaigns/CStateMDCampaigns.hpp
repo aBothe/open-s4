@@ -6,7 +6,7 @@
 #include "game/states/CGameState.hpp"
 
 /* The Mission CD campaigns menu (factory 0x4D9DC0 = the menu's state, vtable 0x5D9E68, 4 bytes): the start screens
- * of the Mission CD (::addons::CMissionCD, dialog 0 of its screens, procedure 0x5462B0 original). Its buttons send the
+ * of the Mission CD (::addons::CMissionCD, dialog 0 of its screens, procedure 0x5462B0 rebuilt here). Its buttons send the
  * commands 0x1B5A-0x1B5F: back to the main menu (Esc too), and the states of the Mission CD's campaigns. */
 namespace game::states::addons {
 class CStateMDCampaigns : public CGameState {
@@ -16,9 +16,13 @@ public:
     bool Run() override;                               /* 0x4da1e0 */
     bool HandleEvent(const engine::CEvn_Event *ev) override;  /* 0x4d9f10 */
     void Open();                                       /* 0x4da250 */
-    static CGameState *CC_CDECL Create(int unused);    /* 0x4d9dc0 */
+    static CGameState *CC_CDECL Create(int unused);    /* 0x4d9db0 (the factory with the SEH frame) */
+    static void InitButtons();                         /* 0x5461f0: the titles, the briefing button, the difficulty radio */
+    static bool CC_CDECL DialogProc(int event, int ctrl, int param); /* 0x5462b0: dialog 0 */
 };
 }
+
+void CC_CDECL S4R_CStateMDCampaigns_InitButtons();
 
 bool CC_THISCALL S4R_CStateMDCampaigns_Run(::game::states::addons::CStateMDCampaigns *self);
 bool CC_THISCALL S4R_CStateMDCampaigns_HandleEvent(::game::states::addons::CStateMDCampaigns *self, const engine::CEvn_Event *ev);

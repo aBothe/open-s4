@@ -33,6 +33,10 @@
 #include "game/states/campaigns/CStateCampaignDark.hpp"
 #include "game/states/campaigns/CStateMDCampaigns.hpp"
 #include "game/states/campaigns/CStateMDBriefing.hpp"
+#include "game/states/campaigns/CStateMDCampaignRoman.hpp"
+#include "game/states/campaigns/CStateMDCampaignMayan.hpp"
+#include "game/states/campaigns/CStateMDCampaignViking.hpp"
+#include "game/states/campaigns/CStateMDCampaignsEcoConflict.hpp"
 #include "game/savegame/CStateLoadGame.hpp"
 #include "game/savegame/CStateLoadType.hpp"
 #include "addons/CAddOn.hpp"
@@ -443,6 +447,48 @@ static const hooks::Hook kHooks[] = {
     {0x004D9F10, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateMDCampaigns_HandleEvent, "CStateMDCampaigns::HandleEvent"},
     {0x004DA1E0, {0xA0, 0x3E, 0x88, 0x7B, 0x00}, (void *)S4R_CStateMDCampaigns_Run, "CStateMDCampaigns::Run"},
     {0x004DA250, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateMDCampaigns_Open, "CStateMDCampaigns::Open"},
+    {0x005461F0, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_CStateMDCampaigns_InitButtons, "CStateMDCampaigns::InitButtons"},
+    {0x005462B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateMDCampaigns::DialogProc, "CStateMDCampaigns dialog proc"},
+    /* Mission CD Roman campaign screen (CStateMDCampaignRoman.cpp): the factory, ctor, dtors, Run, HandleEvent, Open, the dialog */
+    {0x004D99E0, {0x6A, 0xFF, 0x68, 0xEB, 0x87}, (void *)game::states::addons::CStateMDCampaignRoman::Create, "CStateMDCampaignRoman factory"},
+    {0x004D9A40, {0x6A, 0xFF, 0x68, 0x08, 0x88}, (void *)S4R_CStateMDCampaignRoman_ctor, "CStateMDCampaignRoman ctor"},
+    {0x004D9AD0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateMDCampaignRoman_DeletingDtor, "CStateMDCampaignRoman deleting dtor"},
+    {0x004D9AF0, {0x6A, 0xFF, 0x68, 0x28, 0x88}, (void *)S4R_CStateMDCampaignRoman_dtor, "CStateMDCampaignRoman dtor"},
+    {0x004D9B40, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateMDCampaignRoman_HandleEvent, "CStateMDCampaignRoman::HandleEvent"},
+    {0x004D9CA0, {0xA0, 0x36, 0x88, 0x7B, 0x00}, (void *)S4R_CStateMDCampaignRoman_Run, "CStateMDCampaignRoman::Run"},
+    {0x004D9D10, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateMDCampaignRoman_Open, "CStateMDCampaignRoman::Open"},
+    {0x00545C50, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_CStateMDCampaignRoman_InitButtons, "CStateMDCampaignRoman::InitButtons"},
+    {0x00545D90, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateMDCampaignRoman::DialogProc, "CStateMDCampaignRoman dialog proc"},
+    /* Mission CD Mayan campaign screen (CStateMDCampaignMayan.cpp) */
+    {0x004D9610, {0x6A, 0xFF, 0x68, 0x6B, 0x87}, (void *)game::states::addons::CStateMDCampaignMayan::Create, "CStateMDCampaignMayan factory"},
+    {0x004D9670, {0x6A, 0xFF, 0x68, 0x88, 0x87}, (void *)S4R_CStateMDCampaignMayan_ctor, "CStateMDCampaignMayan ctor"},
+    {0x004D9700, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateMDCampaignMayan_DeletingDtor, "CStateMDCampaignMayan deleting dtor"},
+    {0x004D9720, {0x6A, 0xFF, 0x68, 0xA8, 0x87}, (void *)S4R_CStateMDCampaignMayan_dtor, "CStateMDCampaignMayan dtor"},
+    {0x004D9770, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateMDCampaignMayan_HandleEvent, "CStateMDCampaignMayan::HandleEvent"},
+    {0x004D98D0, {0xA0, 0x32, 0x88, 0x7B, 0x00}, (void *)S4R_CStateMDCampaignMayan_Run, "CStateMDCampaignMayan::Run"},
+    {0x004D9940, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateMDCampaignMayan_Open, "CStateMDCampaignMayan::Open"},
+    {0x005456B0, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_CStateMDCampaignMayan_InitButtons, "CStateMDCampaignMayan::InitButtons"},
+    {0x005457F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateMDCampaignMayan::DialogProc, "CStateMDCampaignMayan dialog proc"},
+    /* Mission CD Viking campaign screen (CStateMDCampaignViking.cpp) */
+    {0x004DA750, {0x6A, 0xFF, 0x68, 0x6B, 0x89}, (void *)game::states::addons::CStateMDCampaignViking::Create, "CStateMDCampaignViking factory"},
+    {0x004DA7B0, {0x6A, 0xFF, 0x68, 0x88, 0x89}, (void *)S4R_CStateMDCampaignViking_ctor, "CStateMDCampaignViking ctor"},
+    {0x004DA840, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateMDCampaignViking_DeletingDtor, "CStateMDCampaignViking deleting dtor"},
+    {0x004DA860, {0x6A, 0xFF, 0x68, 0xA8, 0x89}, (void *)S4R_CStateMDCampaignViking_dtor, "CStateMDCampaignViking dtor"},
+    {0x004DA8B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateMDCampaignViking_HandleEvent, "CStateMDCampaignViking::HandleEvent"},
+    {0x004DAA10, {0xA0, 0x4C, 0x88, 0x7B, 0x00}, (void *)S4R_CStateMDCampaignViking_Run, "CStateMDCampaignViking::Run"},
+    {0x004DAA80, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateMDCampaignViking_Open, "CStateMDCampaignViking::Open"},
+    {0x00546D70, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_CStateMDCampaignViking_InitButtons, "CStateMDCampaignViking::InitButtons"},
+    {0x00546EB0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateMDCampaignViking::DialogProc, "CStateMDCampaignViking dialog proc"},
+    /* Mission CD Eco and Conflict campaigns screen (CStateMDCampaignsEcoConflict.cpp) */
+    {0x004DA2F0, {0x6A, 0xFF, 0x68, 0xEB, 0x88}, (void *)game::states::addons::CStateMDCampaignsEcoConflict::Create, "CStateMDCampaignsEcoConflict factory"},
+    {0x004DA350, {0x6A, 0xFF, 0x68, 0x08, 0x89}, (void *)S4R_CStateMDCampaignsEcoConflict_ctor, "CStateMDCampaignsEcoConflict ctor"},
+    {0x004DA3F0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateMDCampaignsEcoConflict_DeletingDtor, "CStateMDCampaignsEcoConflict deleting dtor"},
+    {0x004DA410, {0x6A, 0xFF, 0x68, 0x28, 0x89}, (void *)S4R_CStateMDCampaignsEcoConflict_dtor, "CStateMDCampaignsEcoConflict dtor"},
+    {0x004DA460, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateMDCampaignsEcoConflict_HandleEvent, "CStateMDCampaignsEcoConflict::HandleEvent"},
+    {0x004DA640, {0xA0, 0x4A, 0x88, 0x7B, 0x00}, (void *)S4R_CStateMDCampaignsEcoConflict_Run, "CStateMDCampaignsEcoConflict::Run"},
+    {0x004DA6B0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateMDCampaignsEcoConflict_Open, "CStateMDCampaignsEcoConflict::Open"},
+    {0x00546740, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_CStateMDCampaignsEcoConflict_InitButtons, "CStateMDCampaignsEcoConflict::InitButtons"},
+    {0x005468B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateMDCampaignsEcoConflict::DialogProc, "CStateMDCampaignsEcoConflict dialog proc"},
     /* Mission CD campaign briefing (CStateMDBriefing.cpp): the factory, the map formats (CRT static initializer and its atexit) */
     {0x004D7D30, {0x6A, 0xFF, 0x68, 0x9B, 0x86}, (void *)game::states::addons::CStateMDBriefing::Create, "CStateMDBriefing factory"},
     {0x004D7D90, {0xE8, 0x0B, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateMDBriefing::StaticInit, "CStateMDBriefing map formats static init"},

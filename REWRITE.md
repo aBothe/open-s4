@@ -91,15 +91,18 @@ The earlier list of next steps (from 2026-12-06) is mostly done:
 
 ## What is still original (candidates for the next steps)
 
-1. **The Mission CD and Mission CD 2/3 menus**: CStateMDCampaigns (the hub, rebuilt 2026-12-10, checked in game:
-   opens from "Mission CD", Esc returns, the Roman campaign screen opens) and CStateMDBriefing (the briefing of the
-   Mission CD campaign missions, checked in game: the Roman mission 1 briefing matches the original, OK starts the map,
-   Esc returns to the Roman screen) are done. Still original: the states of the Mission CD campaigns,
-   factories 0x4D99E0, 0x4D9610, 0x4DA750 and 0x4DA2F0; the campaign menus
-   CStateMDCampaignRoman/Viking/Mayan/EcoConflict (0x4D9AD0, 0x4DA840, 0x4D9700, 0x4DA3F0), CStateMDRandomMapParameters
-   (0x4DAEF0), CStateMD2Briefing/Campaigns (0x4D67B0, 0x4D7910) and CStateXMD3Briefing/Campaigns (0x4DE9B0, 0x4DF980).
-   Same pattern as `CStateCampaignDark.cpp`; each needs a click route in the test scripts (the Mission CD button
-   is at 630,218 on the main menu, see `click.ps1`).
+1. **The Mission CD and Mission CD 2/3 menus**: rebuilt (2026-12-10, checked in game against the original): the hub
+   CStateMDCampaigns (factory 0x4D9DB0, its dialog 0x5462B0 and InitButtons 0x5461F0), the briefing CStateMDBriefing, and
+   the four campaign screens CStateMDCampaignRoman (0x4D99E0, dialog 1), CStateMDCampaignMayan (0x4D9610, dialog 2),
+   CStateMDCampaignViking (0x4DA750, dialog 3) and CStateMDCampaignsEcoConflict (0x4DA2F0, dialog 4), each with its
+   factory, ctor, dtors, Run, HandleEvent, Open, InitButtons and dialog procedure. Checked in game: the first and second
+   missions of each campaign reached through the win cheats (campaign 5, 6, 7, 8 and 9 briefings), the mission gating by
+   progress, Esc through each level, and the screens and briefings identical to the original. Still original:
+   CStateMDRandomMapParameters (factory 0x4DAB20, ctor 0x4DAB80, HandleEvent 0x4DAF60 with 0x4DBC70, 0x4DBC90, 0x4DBD20
+   helpers, dtor 0x4DAEF0; 3 KB of HandleEvent, not started), CStateMD2Briefing/Campaigns (0x4D67B0, 0x4D7910) and
+   CStateXMD3Briefing/Campaigns (0x4DE9B0, 0x4DF980). The back buttons of the campaign screens (controls 0x77B, 0x76D,
+   0x79D, 0x794) are rebuilt but their clicks were not tested (Esc was); the Mission CD's own ShowStartScreen /
+   ShowMainScreen, the GUI, sound and graphics engines and the error dialog 0x53EF70 stay original.
 2. **What the loader calls**: the settings from a save header (0x4E69F0), the network object (CNetGame,
    0x57C6B0 / 0x57C730 are rebuilt; the helpers it calls are not) and the in-game save dialog (0x55E480 ...),
    which uses the same save list. Seed traces can check these.
