@@ -6,6 +6,7 @@
  * 0x7D20E8). Their timers run down every 20th tick (HandleEvent, event 0x15).
  */
 #include "s4.h"
+#include "resources/CTextManager.hpp"
 #include "config/CConfigManager.hpp"
 #include "engine/IEventEngine.hpp"
 using config::CConfigManager;
@@ -114,7 +115,7 @@ unsigned CTextMsgHandler::LowestFlag(unsigned v)
    uninitialised / reused slot). */
 bool CTextMsgHandler::Classify(const char *key, int *cls)
 {
-    CConfigManager *cfg = g_pConfig;
+    CConfigManager *cfg = config::CConfigManager::Current();
     if (!((bool (CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(cfg, 11))(cfg, g_cfgSection, key))
         return false;
     int v = cfg->GetInt(g_cfgSection, key, 0);
@@ -208,7 +209,7 @@ bool CTextMsgHandler::ShowText(const char *text, int player, int x, int y, int f
 bool CTextMsgHandler::ShowMessage(int textId, int param, int force)
 {
     GetKey(textId);
-    if (!g_pTextManager->GetText(textId))
+    if (!resources::CTextManager::Current()->GetText(textId))
         return false;
     SGameMessage *m = NewMessage(textId, param);
     m->timer = HalfDuration();
@@ -228,7 +229,7 @@ bool CTextMsgHandler::ShowMessageFmt(int textId, int param, char reclassify, cha
     int cls = 0xA5;
     if (force && !Classify(GetKey(textId), &cls))
         return false;
-    const char *fmt = g_pTextManager->GetText(textId);
+    const char *fmt = resources::CTextManager::Current()->GetText(textId);
     if (!fmt)
         return false;
     SGameMessage *m = NewMessage(textId, param);
@@ -256,7 +257,7 @@ bool CTextMsgHandler::ShowMessageAtFmt(int textId, unsigned flags, int x, int y,
     int cls = 0xA5;
     if (force && !Classify(GetKey(textId), &cls))
         return false;
-    const char *fmt = g_pTextManager->GetText(textId);
+    const char *fmt = resources::CTextManager::Current()->GetText(textId);
     if (!fmt)
         return false;
     SGameMessage *m = NewMessage(textId, (int)flags);
@@ -287,7 +288,7 @@ bool CTextMsgHandler::ShowMessageAt(int textId, int param, int x, int y)
     int cls = textId;
     if (!Classify(GetKey(textId), &cls))
         return false;
-    if (!g_pTextManager->GetText(textId))
+    if (!resources::CTextManager::Current()->GetText(textId))
         return false;
     SGameMessage *m = NewMessage(textId, param);
     m->timer      = HalfDuration();
@@ -311,7 +312,7 @@ bool CTextMsgHandler::ShowPlayerMessage(int textId, int param)
     int cls = textId; /* see ShowMessageAt */
     if (!Classify(GetKey(textId), &cls))
         return false;
-    if (!g_pTextManager->GetText(textId))
+    if (!resources::CTextManager::Current()->GetText(textId))
         return false;
     SGameMessage *m = NewMessage(textId, param);
     m->timer      = HalfDuration();
@@ -449,7 +450,7 @@ void CTextMsgHandler::Refresh(int force, int byte2)
         SGameMessage *m = *it;
         cur = it;
         if (!m->hidden) {
-            const char *t = m->text ? m->text : g_pTextManager->GetText(m->textId);
+            const char *t = m->text ? m->text : resources::CTextManager::Current()->GetText(m->textId);
             g_msgArray[count * 2]     = (int)(intptr_t)t;
             g_msgArray[count * 2 + 1] = m->cls;
             count++;

@@ -3,6 +3,7 @@
  * Every function documents the original address it replaces.
  */
 #include "s4.h"
+#include "config/CConfigManager.hpp"
 #include "engine/IEventEngine.hpp"
 #include "resources/CTextManager.hpp"
 
@@ -289,7 +290,7 @@ void CC_CDECL S4R_ClearReadOnlyGfxFiles()
 /* 0x583170 */
 void CC_CDECL S4R_CreateEventEngine()
 {
-    if (g_pEventEngine != NULL)
+    if (engine::IEventEngine::Current() != NULL)
         return;
 
     if (GetEvnInterfaceVersion() != EVENTENGINE_INTERFACE_VERSION) {
@@ -305,7 +306,7 @@ void CC_CDECL S4R_CreateEventEngine()
         IEventEngine_ctor(engine);
         *(void **)engine = VTBL_IEventEngine;
     }
-    g_pEventEngine = engine;
+    engine::IEventEngine::Current() = engine;
     engine->SetGuiEventProc(GuiEngine2_EventProc);
 }
 
@@ -346,13 +347,13 @@ CTextManager *CC_CDECL S4R_CreateTextManager(int language)
 /* 0x581c00 - register window class "S4"; its window procedure comes from the event engine */
 ATOM CC_CDECL S4R_RegisterWindowClass(HINSTANCE hInstance)
 {
-    if (g_pEventEngine == NULL)
+    if (engine::IEventEngine::Current() == NULL)
         return (ATOM)0xFFFF;
 
     WNDCLASSEXA wc;
     wc.cbSize        = sizeof wc;
     wc.style         = CS_HREDRAW | CS_VREDRAW;
-    wc.lpfnWndProc   = g_pEventEngine->GetEventFunction();
+    wc.lpfnWndProc   = engine::IEventEngine::Current()->GetEventFunction();
     wc.cbClsExtra    = 0;
     wc.cbWndExtra    = 0;
     wc.hInstance     = hInstance;
@@ -375,11 +376,11 @@ bool CC_CDECL S4R_RegisterConfigTables()
         {0x005E0978, 0x77E}, {0x005E4568, 0x77F}, {0x005DCEB0, 0x011},
     };
 
-    g_pConfig = S4R_GetConfig();
+    config::CConfigManager::Current() = S4R_GetConfig();
     for (size_t i = 0; i < sizeof tables / sizeof tables[0]; i++)
-        g_pConfig->RegisterTable((const void *)tables[i].table, tables[i].count);
+        config::CConfigManager::Current()->RegisterTable((const void *)tables[i].table, tables[i].count);
     S4R_LoadConfigFiles();
-    g_pConfig->SetCommandLine("COMMANDLINE", g_argc, g_argv);
+    config::CConfigManager::Current()->SetCommandLine("COMMANDLINE", g_argc, g_argv);
     return true;
 }
 

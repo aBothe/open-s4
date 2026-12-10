@@ -242,7 +242,7 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
 {
     LoaderLocals l;
     l.header.vtable = VTBL_SaveHeader;
-    g_pGfxManager->DisableGfxFile(1);
+    resources::CGfxManager::Current()->DisableGfxFile(1);
 
     MsvcString tmp;
     game_operator_plus(&tmp, "Save\\", &name); /* name = "Save\\" + name + ".exe" */

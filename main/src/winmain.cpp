@@ -15,6 +15,8 @@
  * __CxxFrameHandler does, and resumes in the catch code with __builtin_longjmp.
  */
 #include "s4.h"
+#include "engine/IEventEngine.hpp"
+#include "resources/CTextManager.hpp"
 #include "io/PackedEncoder.hpp"
 #include "io/PackedDecoder.hpp"
 #include "game/CGameStateHandler.hpp"
@@ -167,23 +169,23 @@ static int RunCatchClause(int clause)
 static int WinMainTryBody(HINSTANCE hInstance)
 {
     S4R_CreateEventEngine();
-    if (g_pEventEngine == NULL)
+    if (engine::IEventEngine::Current() == NULL)
         return 0;
 
     int language = S4R_GetSystemLanguage();
     S4R_RegisterLibraries();
-    g_pTextManager = S4R_CreateTextManager(language);
+    resources::CTextManager::Current() = S4R_CreateTextManager(language);
 
     if (!g_pFileSystem->StartupCheck(1)) {
         /* text 0x7B1 of the language table explains the failure */
-        const char *text = ((const char *(CC_THISCALL *)(void *, int))VFUNC(g_pTextManager, 1))(g_pTextManager, 0x7B1);
+        const char *text = ((const char *(CC_THISCALL *)(void *, int))VFUNC(resources::CTextManager::Current(), 1))(resources::CTextManager::Current(), 0x7B1);
         MessageBoxA(NULL, text, "S4", MB_OK);
         CGameStateHandler::Cleanup();
         return 0;
     }
-    if (g_pTextManager)
-        CppDeleteObject(g_pTextManager, 0);
-    g_pTextManager = NULL;
+    if (resources::CTextManager::Current())
+        CppDeleteObject(resources::CTextManager::Current(), 0);
+    resources::CTextManager::Current() = NULL;
 
     if (!S4R_RegisterWindowClass(hInstance)) {
         CGameStateHandler::Cleanup();
@@ -219,7 +221,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
         CGameStateHandler::Cleanup();
         return 0;
     }
-    *(HWND *)((char *)g_pEventEngine + 0x0C) = g_hMainWnd;
+    *(HWND *)((char *)engine::IEventEngine::Current() + 0x0C) = g_hMainWnd;
     S4R_Log("initialization complete, entering main loop");
 #ifdef S4R_TESTS
     /* test switch (not part of the original, only in "build.cmd test"): S4REBUILD_ENCTEST=1 runs the packed encoder

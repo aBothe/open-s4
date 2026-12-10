@@ -64,7 +64,7 @@ static inline void DeleteGameSettings()
 
 static inline void SetGuiModeIfNeeded()
 {
-    if (!g_pGfxEngine || !g_pGfxEngine->IsGuiMode())
+    if (!engine::IGfxEngine::Current() || !engine::IGfxEngine::Current()->IsGuiMode())
         S4R_SetGuiGfxMode(-1);
 }
 
@@ -77,14 +77,14 @@ static inline void RenderMenu(uint8_t &init, DWORD &last)
     }
     if (last + 30 < timeGetTime()) {
         last = timeGetTime();
-        g_pGuiEngine->RenderGui();
-        g_pGfxEngine->RenderFrame(false, false);
-        g_pGfxEngine->ShowFrame();
+        engine::IGuiEngine::Current()->RenderGui();
+        engine::IGfxEngine::Current()->RenderFrame(false, false);
+        engine::IGfxEngine::Current()->ShowFrame();
     }
 }
 
-static inline void SetTooltip(int param) { g_pGuiEngine->SetTooltip(param == -1 ? g_emptyText : g_pTextManager->GetText(param)); }
-static inline void SetTooltipExt(int param) { g_pGuiEngine->SetTooltipExt(param == -1 ? g_emptyText : g_pTextManager->GetText(param)); }
+static inline void SetTooltip(int param) { engine::IGuiEngine::Current()->SetTooltip(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
+static inline void SetTooltipExt(int param) { engine::IGuiEngine::Current()->SetTooltipExt(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
 
 
 /* the header of a map or save game (chunk 0x82), read by S4R_MapAddOnsAvailable; 0x858 bytes */

@@ -10,6 +10,9 @@
  * The "Extras" button of the in-game toolbar (0x563F2D, inside a larger original function) opens 0x56F1D0.
  */
 #include "s4.h"
+#include "engine/IGuiEngine.hpp"
+#include "resources/CTextManager.hpp"
+#include "engine/IGfxEngine.hpp"
 #include "game/CEndStatistic.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CGameHost.hpp"
@@ -69,23 +72,23 @@ using msvc6::MsvcString;
 #define FUN_00579de0                  ((void (CC_THISCALL *)(void *))0x00579DE0)
 #define FUN_004e9640_SetCampaignProgress ((void (CC_CDECL *)(int campaign, int missionsWon))0x004E9640)
 
-static void SetTooltip(int param) { g_pGuiEngine->SetTooltip(param == -1 ? g_emptyText : g_pTextManager->GetText(param)); }
-static void SetTooltipExt(int param) { g_pGuiEngine->SetTooltipExt(param == -1 ? g_emptyText : g_pTextManager->GetText(param)); }
+static void SetTooltip(int param) { engine::IGuiEngine::Current()->SetTooltip(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
+static void SetTooltipExt(int param) { engine::IGuiEngine::Current()->SetTooltipExt(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
 
 static void SendLogic(unsigned type)
 {
     CEvn_Logic ev(type);
-    g_pEventEngine->SendAMessage(ev);
+    engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
 /* close the open pop-up dialog of the in-game GUI and open `dialog` in its place */
 static void OpenPopup(int dialog, GuiDialogProc proc)
 {
     if (IngamePopup() != -1) {
-        g_pGuiEngine->CloseDialog(IngamePopup());
+        engine::IGuiEngine::Current()->CloseDialog(IngamePopup());
         IngamePopup() = -1;
     }
-    g_pGuiEngine->OpenDialog(dialog, proc);
+    engine::IGuiEngine::Current()->OpenDialog(dialog, proc);
     IngamePopup() = dialog;
 }
 
@@ -95,17 +98,17 @@ static void OpenPopup(int dialog, GuiDialogProc proc)
 
 bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
 {
-    if (!g_pEventEngine)
+    if (!engine::IEventEngine::Current())
         return false;
     switch (event) {
     case GUI_EVENT_OPEN:
-        g_pGuiEngine->SelectControl(DLG_EXTRAS, 0x3A0, true);
+        engine::IGuiEngine::Current()->SelectControl(DLG_EXTRAS, 0x3A0, true);
         g_extrasEconomyGame = *(int *)(g_pGameType + 0x50) == 3;
         /* the mission goals button: only with a briefing text, or in an economy game */
         if (!MSVCP60_NeCStr(g_briefingSubtitleStr, g_emptyText) && !g_extrasEconomyGame)
-            g_pGuiEngine->EnableControl(DLG_EXTRAS, 0x3A1, false);
+            engine::IGuiEngine::Current()->EnableControl(DLG_EXTRAS, 0x3A1, false);
         else
-            g_pGuiEngine->EnableControl(DLG_EXTRAS, 0x3A1, true);
+            engine::IGuiEngine::Current()->EnableControl(DLG_EXTRAS, 0x3A1, true);
         break;
     case GUI_EVENT_HOVER:       S4R_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
     case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
@@ -116,7 +119,7 @@ bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
             S4R_GuiSound(2);
             CEvn_Logic close(0); /* built with the imported constructor here, inline everywhere else */
             CEvn_Logic::FromImport(&close, CMD_EXTRAS_CLOSE, 0, 0);
-            g_pEventEngine->SendAMessage(close);
+            engine::IEventEngine::Current()->SendAMessage(close);
             SendLogic(CMD_EXTRAS_0x3A0);
             break;
         }
@@ -152,13 +155,13 @@ bool CC_CDECL S4R_ExtrasDialogProc(int event, int ctrl, int param)
 
 void CC_CDECL S4R_InitQuitDialog()
 {
-    if (g_pTextManager)
-        g_pGuiEngine->SetText(DLG_QUIT, 0x42E, g_pTextManager->GetText(0x7BF));
+    if (resources::CTextManager::Current())
+        engine::IGuiEngine::Current()->SetText(DLG_QUIT, 0x42E, resources::CTextManager::Current()->GetText(0x7BF));
 }
 
 bool CC_CDECL S4R_QuitDialogProc(int event, int ctrl, int param)
 {
-    if (!g_pEventEngine)
+    if (!engine::IEventEngine::Current())
         return false;
     switch (event) {
     case GUI_EVENT_OPEN:        S4R_InitQuitDialog(); break;
@@ -290,7 +293,7 @@ void CStateGame::OnGameEnd()
 /* the target handle of the event engine, as the inline CEvn_Event constructor reads it */
 static unsigned EventTarget()
 {
-    void **target = g_pEventEngine->CurrentHandle();
+    void **target = engine::IEventEngine::Current()->CurrentHandle();
     return target ? (unsigned)(uintptr_t)*target : 0;
 }
 
@@ -320,7 +323,7 @@ bool CStateGame::Run()
         step        = 0x47;
         g_gameSpeed = 0;
         DrawGame();
-        g_pGfxEngine->ShowFrame();
+        engine::IGfxEngine::Current()->ShowFrame();
     } else if (g_gameSpeed == 1) {
         step = 0x47;
     } else if (g_gameSpeed == 2) {
@@ -341,37 +344,37 @@ bool CStateGame::Run()
         S4R_SendCommand(0x6A, 7);
         CTextMsgHandler::Refresh(0, 1);
         if (Field70() == 3) {
-            g_pGuiEngine->SelectControl(0, 0x263, true);
-            g_pGuiEngine->SelectControl(8, 0x3A1, true);
+            engine::IGuiEngine::Current()->SelectControl(0, 0x263, true);
+            engine::IGuiEngine::Current()->SelectControl(8, 0x3A1, true);
         }
     }
-    if (!g_pEventEngine->DispatchSystemMessages())
+    if (!engine::IEventEngine::Current()->DispatchSystemMessages())
         return false;
     FUN_0057cb40_Session_Poll(g_pNetGame);
 
     if (!Timed()) {
-        g_pGuiEngine->RenderGui();
+        engine::IGuiEngine::Current()->RenderGui();
         DrawGame();
-        g_pGfxEngine->ShowFrame();
+        engine::IGfxEngine::Current()->ShowFrame();
     } else {
         if (NextFrameTime() == 0)
             NextFrameTime() = timeGetTime();
         int late = (int)(timeGetTime() - NextFrameTime());
         if (g_screenshotRequested) {
             DrawGame();
-            g_pGfxEngine->ShowFrame();
+            engine::IGfxEngine::Current()->ShowFrame();
         }
-        g_pGuiEngine->RenderGui();
+        engine::IGuiEngine::Current()->RenderGui();
         RenderHistory() >>= 1;
         if (late < 0) {
             /* ahead of time: draw, and keep drawing until the tick is due */
             DrawGame();
             RenderHistory() |= 0x80000000;
             while (timeGetTime() + RenderTime() < NextFrameTime()) {
-                g_pGfxEngine->ShowFrame();
-                if (!g_pEventEngine->DispatchSystemMessages())
+                engine::IGfxEngine::Current()->ShowFrame();
+                if (!engine::IEventEngine::Current()->DispatchSystemMessages())
                     return false;
-                g_pGuiEngine->RenderGui();
+                engine::IGuiEngine::Current()->RenderGui();
                 DrawGame();
             }
             int left = (int)(timeGetTime() - NextFrameTime());
@@ -390,7 +393,7 @@ bool CStateGame::Run()
             int   ticks = 0;
             char *net   = (char *)g_pNetGame;
             *(unsigned *)(g_pGameClock + 0x24) = ((CGameHost *)*(void **)(net + 8))->Tick();
-            if (!g_pEventEngine->DispatchSystemMessages())
+            if (!engine::IEventEngine::Current()->DispatchSystemMessages())
                 return false;
             for (;;) {
                 FUN_0057cb40_Session_Poll(g_pNetGame);
@@ -441,8 +444,8 @@ bool CStateGame::Run()
                 if (ticks >= MAX_CATCH_UP || SendSync()) {
                     /* caught up: show the frame, and time the next tick from now */
                     if (!skippedFrame)
-                        g_pGfxEngine->ShowFrame();
-                    g_pGfxEngine->RenderFrame(true, false);
+                        engine::IGfxEngine::Current()->ShowFrame();
+                    engine::IGfxEngine::Current()->RenderFrame(true, false);
                     CatchUp()       = 0;
                     NextFrameTime() = timeGetTime() + step;
                     caughtUp        = true;
@@ -450,14 +453,14 @@ bool CStateGame::Run()
                 }
                 net = (char *)g_pNetGame;
                 *(unsigned *)(g_pGameClock + 0x24) = ((CGameHost *)*(void **)(net + 8))->Tick();
-                if (!g_pEventEngine->DispatchSystemMessages())
+                if (!engine::IEventEngine::Current()->DispatchSystemMessages())
                     return false;
             }
         }
         /* quirk of the original kept: after catching up, the frame is shown a second time and
            the next tick time, already set to now + step, gets another step added */
         if (caughtUp || !skippedFrame)
-            g_pGfxEngine->ShowFrame();
+            engine::IGfxEngine::Current()->ShowFrame();
         NextFrameTime() += step;
         Field18() = 0;
         Field10() = 0;

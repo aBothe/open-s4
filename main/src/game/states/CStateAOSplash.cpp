@@ -2,6 +2,10 @@
  * CStateAOSplash.cpp - CStateAOSplash, the Add-On start screen shown before the add-on's menus (dialog 8)
  */
 #include "s4.h"
+#include "engine/IGfxEngine.hpp"
+#include "engine/IGuiEngine.hpp"
+#include "addons/CAddOn.hpp"
+#include "resources/CSoundManager.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
@@ -28,14 +32,14 @@ CStateAOSplash::CStateAOSplash(int param)
     SetGuiModeIfNeeded();
     g_aoSplashParam = param;
     Open();
-    g_pGfxEngine->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
 }
 
 /* 0x4C07A0 */
 CStateAOSplash::~CStateAOSplash()
 {
-    g_pGuiEngine->EnableEventInput(true);
-    g_pGuiEngine->CloseDialog(DLG_AO_SPLASH);
+    engine::IGuiEngine::Current()->EnableEventInput(true);
+    engine::IGuiEngine::Current()->CloseDialog(DLG_AO_SPLASH);
 }
 
 /* 0x4C08D0: the start screens' GUI set once; then the GUI engine is created, or the add-on shows its start screen
@@ -43,15 +47,15 @@ CStateAOSplash::~CStateAOSplash()
 void CStateAOSplash::Open()
 {
     S4R_LoadStartScreensGuiSet();
-    if (!g_pGuiEngine) {
+    if (!engine::IGuiEngine::Current()) {
         if (!CreateGui(g_pStartScreensGuiSet)) {
             MessageBoxA(g_hMainWnd, "Error initializing User Interface!\nFehler beim Erstellen des User Interfaces!",
                         "S4", MB_ICONWARNING);
             crt_exit(0);
         }
     } else {
-        g_pAddOn->ShowStartScreen(DLG_AO_SPLASH, (int)(uintptr_t)AOSplashDialogProc);
-        g_pGuiEngine->OpenDialog(DLG_AO_SPLASH, AOSplashDialogProc);
+        addons::CAddOn::Current()->ShowStartScreen(DLG_AO_SPLASH, (int)(uintptr_t)AOSplashDialogProc);
+        engine::IGuiEngine::Current()->OpenDialog(DLG_AO_SPLASH, AOSplashDialogProc);
     }
 }
 
@@ -68,9 +72,9 @@ bool CStateAOSplash::Run()
     DWORD now = timeGetTime();
     if (g_aoSplashLastRender + 30 < now) {
         g_aoSplashLastRender = timeGetTime();
-        g_pGuiEngine->RenderGui();
-        g_pGfxEngine->RenderFrame(false, false);
-        g_pGfxEngine->ShowFrame();
+        engine::IGuiEngine::Current()->RenderGui();
+        engine::IGfxEngine::Current()->RenderFrame(false, false);
+        engine::IGfxEngine::Current()->ShowFrame();
     }
     return true;
 }
@@ -82,8 +86,8 @@ bool CStateAOSplash::HandleEvent(const CEvn_Event *ev)
         if ((ev->wParam & 0xFFFF) != VK_ESC)
             return false;
         g_aoSplashEscFlag = 0;
-        g_pMusic->StopMusic();
-        g_pMusic->StopSounds();
+        resources::CSoundManager::Current()->StopMusic();
+        resources::CSoundManager::Current()->StopSounds();
         g_stateListChanged = 1;
         return true;
     }

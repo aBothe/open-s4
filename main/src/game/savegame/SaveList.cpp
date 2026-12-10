@@ -2,6 +2,7 @@
  * SaveList.cpp - the list of the saves (Save\*.exe whose header matches the kind, in the table at 0x7B6618), used by "Load Game" and the in-game save dialog
  */
 #include "s4.h"
+#include "addons/CMissionCD.hpp"
 #include "game/savegame/LoadStateCommon.hpp"
 
 #include "addons/IExtraCD.hpp"
@@ -54,7 +55,7 @@ static __attribute__((noinline)) bool ReadSaveHeaderTry(SaveHeaderLocals *l, con
     case 3:
         if (h.campaign < 5 || h.campaign > 10)
             return h.kind == saveType;
-        return h.kind == saveType && g_pMissionCD->IsAvailable();
+        return h.kind == saveType && addons::CMissionCD::Current()->IsAvailable();
     default:
         return false;
     }
@@ -188,8 +189,8 @@ void CC_CDECL S4R_SelectSaveRow(int row)
     const char *text = g_saveList[i]->name.ptr;
     if (!text)
         text = MsvcString_Nullstr;
-    GUI_SetText(g_pGuiEngine, 0x21, 0x392, text);
+    GUI_SetText(engine::IGuiEngine::Current(), 0x21, 0x392, text);
     /* the original's inline std::string assign: the same value (the buffer may differ) */
     g_saveName.Assign(text);
-    GUI_EnableControl(g_pGuiEngine, 0x21, 0x390, true);
+    GUI_EnableControl(engine::IGuiEngine::Current(), 0x21, 0x390, true);
 }

@@ -1,5 +1,7 @@
 /* CScreenManager.cpp - CScreenManager (CScreenManager.hpp): which GUI graphics file is shown */
 #include "s4.h"
+#include "resources/CGfxManager.hpp"
+#include "engine/IGfxEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 using engine::IGuiEngine;
 #include "game/CScreenManager.hpp"
@@ -43,28 +45,28 @@ void CScreenManager::Destroy()
 /* 0x572550 (ret 0x10) */
 bool CScreenManager::Show(int screen, void *guiSet, int dialog, GuiDialogProc proc)
 {
-    if (!g_pGfxManager)
+    if (!resources::CGfxManager::Current())
         return false;
-    if (!g_pGfxEngine)
+    if (!engine::IGfxEngine::Current())
         return false;
-    if (IGuiEngine *old = g_pGuiEngine) {
+    if (IGuiEngine *old = engine::IGuiEngine::Current()) {
         IGuiEngine_dtor(old);
         operator delete(old);
         /* the old screen's graphics file is released if it is loaded; bug of the original kept: at -1 (no
            screen) the slot before the first one is read */
-        if (*(void **)((char *)g_pGfxManager + 0x88C + current * 16))
-            g_pGfxManager->DisableGfxFile(current);
+        if (*(void **)((char *)resources::CGfxManager::Current() + 0x88C + current * 16))
+            resources::CGfxManager::Current()->DisableGfxFile(current);
     }
-    g_pGfxManager->EnableGfxFile(screen, 9, true, -1);
+    resources::CGfxManager::Current()->EnableGfxFile(screen, 9, true, -1);
     IGuiEngine *gui = (IGuiEngine *)operator new(1);
     if (gui)
         IGuiEngine_ctor(gui);
-    g_pGuiEngine = gui;
+    engine::IGuiEngine::Current() = gui;
     if (!gui)
         return false;
-    if (!gui->Init(g_pGfxEngine, g_pGfxManager, guiSet, dialog, proc, g_cfgLanguage))
+    if (!gui->Init(engine::IGfxEngine::Current(), resources::CGfxManager::Current(), guiSet, dialog, proc, g_cfgLanguage))
         return false;
-    g_pGuiEngine->CloseDialog(dialog);
+    engine::IGuiEngine::Current()->CloseDialog(dialog);
     current = screen;
     return true;
 }
@@ -72,7 +74,7 @@ bool CScreenManager::Show(int screen, void *guiSet, int dialog, GuiDialogProc pr
 /* 0x5726B0 */
 int CScreenManager::CurrentScreen()
 {
-    if (!g_pGfxManager) {
+    if (!resources::CGfxManager::Current()) {
         current = -1;
         return -1;
     }

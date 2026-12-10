@@ -12,6 +12,10 @@
  * Not rebuilt (no caller): 0x4EE380, LoadMap's map part without the settings.
  */
 #include "s4.h"
+#include "resources/CTextManager.hpp"
+#include "addons/CAddOn.hpp"
+#include "addons/CMissionCD2.hpp"
+#include "addons/CMissionCD3.hpp"
 #include "io/CFile.hpp"
 using io::CFile;
 #include "game/CGameSettings.hpp"
@@ -301,12 +305,12 @@ static void ReadDescription(char *desc, char *tips)
             int descId = FUN_004f3230_TextIdByName(descName);
             int tipsId = FUN_004f3230_TextIdByName(tipsName);
             if (descId >= 0) {
-                const char *t = g_pTextManager->GetText(descId);
+                const char *t = resources::CTextManager::Current()->GetText(descId);
                 if (t && *t)
                     crt_strncpy(desc, t, 0x3FFF);
             }
             if (tipsId >= 0) {
-                const char *t = g_pTextManager->GetText(tipsId);
+                const char *t = resources::CTextManager::Current()->GetText(tipsId);
                 if (t && *t)
                     crt_strncpy(tips, t, 0x3FFF);
             }
@@ -669,7 +673,7 @@ extern "C" bool CC_CDECL S4R_ShowHtml(msvc6::MsvcString file, msvc6::MsvcString 
         error.Assign("No Memory!");
         text = 0x956;
     }
-    g_networkErrorText->Assign(g_pTextManager->GetText(text));
+    g_networkErrorText->Assign(resources::CTextManager::Current()->GetText(text));
     error.Free();
     target.Free();
     file.Free();
@@ -715,7 +719,7 @@ void CC_THISCALL S4R_RandomizeRaces(void *self)
         if (*race != 5)
             continue;
         if ((CGameSettings::Current()->m_218 & 1) &&
-            (g_pAddOn->IsAvailable() || g_pMissionCD2->IsAvailable() || g_pMissionCD3->IsAvailable())) {
+            (addons::CAddOn::Current()->IsAvailable() || addons::CMissionCD2::Current()->IsAvailable() || addons::CMissionCD3::Current()->IsAvailable())) {
             *race = crt_rand() & 3;
             if (*race == 3)
                 *race = 4;

@@ -3,6 +3,9 @@
  * starts the game like a campaign mission
  */
 #include "s4.h"
+#include "engine/IGuiEngine.hpp"
+#include "resources/CTextManager.hpp"
+#include "engine/IGfxEngine.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/CGameSettings.hpp"
@@ -43,10 +46,10 @@ CStateTutorial::CStateTutorial(int)
 }
 
 /* 0x4DD160 */
-CStateTutorial::~CStateTutorial() { g_pGuiEngine->CloseDialog(DLG_TUTORIAL); }
+CStateTutorial::~CStateTutorial() { engine::IGuiEngine::Current()->CloseDialog(DLG_TUTORIAL); }
 
 /* 0x4DD750 */
-void CStateTutorial::Open() { g_pGuiEngine->OpenDialog(DLG_TUTORIAL, TutorialDialogProc); }
+void CStateTutorial::Open() { engine::IGuiEngine::Current()->OpenDialog(DLG_TUTORIAL, TutorialDialogProc); }
 
 /* 0x4DD6E0 */
 bool CStateTutorial::Run()
@@ -58,10 +61,10 @@ bool CStateTutorial::Run()
 /* the error dialog with the text 0x966 instead of the tutorial list */
 static void ShowTutorialError()
 {
-    const char *text = g_pTextManager->GetText(0x966);
+    const char *text = resources::CTextManager::Current()->GetText(0x966);
     MSVCP60_Assign(g_networkErrorText, text, (unsigned)strlen(text));
-    g_pGuiEngine->CloseDialog(DLG_TUTORIAL);
-    g_pGuiEngine->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
+    engine::IGuiEngine::Current()->CloseDialog(DLG_TUTORIAL);
+    engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
 }
 
 /* command 0x68: load "tutorial map index + 1" into new game settings and start the game */
@@ -76,7 +79,7 @@ bool CStateTutorial::StartTutorial(int index)
     name.InitEmpty();
     name.Assign(path);
     /* the game settings are not deleted again when this fails (a leak of the original) */
-    if (!g_pGameSettings->LoadMap(name, 1, 0, 0, 1, 0, -1, -1, 0, 0)) {
+    if (!game::CGameSettings::Current()->LoadMap(name, 1, 0, 0, 1, 0, -1, -1, 0, 0)) {
         ShowTutorialError();
         BBSupportTracePrintF(3, "Tutorial Map '%s' not found!", path);
         return true;
@@ -85,11 +88,11 @@ bool CStateTutorial::StartTutorial(int index)
     if (gs[0x360] == 1 || gs[0x361] == 1) {
         ShowTutorialError();
         BBSupportTracePrintF(3, "Tutorial Map '%s' is not a Release Map!", path);
-        g_pGfxEngine->SetCursorShape(true, 0);
+        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
         return true;
     }
-    g_pGfxEngine->SetCursorShape(true, 4);
-    g_pGuiEngine->EnableEventInput(false);
+    engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+    engine::IGuiEngine::Current()->EnableEventInput(false);
     if (!FUN_004d0670()) {
         CGameStateHandler::PushStateInlined(STATE_MESSAGE, 0x95E);
         g_stateListChanged = 1;
@@ -116,7 +119,7 @@ bool CStateTutorial::HandleEvent(const CEvn_Event *ev)
     case 0x0D:
         if (ev->wParam == 0x1B) {
             CEvn_Event back(CMD_TUTORIAL_BACK, 0, 0);
-            g_pEventEngine->SendAMessage(back);
+            engine::IEventEngine::Current()->SendAMessage(back);
         }
         return true;
     case CMD_TUTORIAL_START:
@@ -126,7 +129,7 @@ bool CStateTutorial::HandleEvent(const CEvn_Event *ev)
         g_stateListChanged = 1;
         return true;
     case CMD_TUTORIAL_CLOSE_ERR:
-        g_pGuiEngine->CloseDialog(DLG_ERROR);
+        engine::IGuiEngine::Current()->CloseDialog(DLG_ERROR);
         Open();
         return true;
     }

@@ -2,6 +2,8 @@
  * CStateLocalType.cpp - CStateLocalType, the "Single Player" screen (dialog 7): campaign / free game, AI level
  */
 #include "s4.h"
+#include "engine/IGuiEngine.hpp"
+#include "resources/CTextManager.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
@@ -23,9 +25,9 @@ CStateLocalType::CStateLocalType(int)
     S4R_Log("single player state created");
 }
 
-CStateLocalType::~CStateLocalType() { g_pGuiEngine->CloseDialog(DLG_LOCAL_TYPE); }
+CStateLocalType::~CStateLocalType() { engine::IGuiEngine::Current()->CloseDialog(DLG_LOCAL_TYPE); }
 
-void CStateLocalType::Open() { g_pGuiEngine->OpenDialog(DLG_LOCAL_TYPE, S4R_LocalTypeDialogProc); }
+void CStateLocalType::Open() { engine::IGuiEngine::Current()->OpenDialog(DLG_LOCAL_TYPE, S4R_LocalTypeDialogProc); }
 
 bool CStateLocalType::Run()
 {
@@ -64,17 +66,17 @@ bool CStateLocalType::HandleEvent(const CEvn_Event *ev)
 
 void CC_CDECL S4R_InitLocalTypeDialog()
 {
-    if (!g_pTextManager)
+    if (!resources::CTextManager::Current())
         return;
-    g_pGuiEngine->SetText(DLG_LOCAL_TYPE, 0x965, g_pTextManager->GetText(0x378));
-    g_pGuiEngine->SetText(DLG_LOCAL_TYPE, 0x962, g_pTextManager->GetText(0x817));
-    g_pGuiEngine->ResetRadioGroup(DLG_LOCAL_TYPE, 0x96E);
-    g_pGuiEngine->SelectControl(DLG_LOCAL_TYPE, g_localAILevel ? 0x96E : 0x96D, true);
+    engine::IGuiEngine::Current()->SetText(DLG_LOCAL_TYPE, 0x965, resources::CTextManager::Current()->GetText(0x378));
+    engine::IGuiEngine::Current()->SetText(DLG_LOCAL_TYPE, 0x962, resources::CTextManager::Current()->GetText(0x817));
+    engine::IGuiEngine::Current()->ResetRadioGroup(DLG_LOCAL_TYPE, 0x96E);
+    engine::IGuiEngine::Current()->SelectControl(DLG_LOCAL_TYPE, g_localAILevel ? 0x96E : 0x96D, true);
 }
 
 bool CC_CDECL S4R_LocalTypeDialogProc(int event, int ctrl, int param)
 {
-    if (!g_pEventEngine)
+    if (!engine::IEventEngine::Current())
         return false;
     switch (event) {
     case GUI_EVENT_OPEN:        S4R_InitLocalTypeDialog(); break;

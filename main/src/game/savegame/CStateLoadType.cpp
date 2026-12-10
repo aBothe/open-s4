@@ -24,9 +24,9 @@ CStateLoadType::CStateLoadType(int)
     S4R_Log("load type state created");
 }
 
-CStateLoadType::~CStateLoadType() { g_pGuiEngine->CloseDialog(DLG_LOAD_TYPE); }
+CStateLoadType::~CStateLoadType() { engine::IGuiEngine::Current()->CloseDialog(DLG_LOAD_TYPE); }
 
-void CStateLoadType::Open() { g_pGuiEngine->OpenDialog(DLG_LOAD_TYPE, S4R_LoadTypeDialogProc); }
+void CStateLoadType::Open() { engine::IGuiEngine::Current()->OpenDialog(DLG_LOAD_TYPE, S4R_LoadTypeDialogProc); }
 
 bool CStateLoadType::Run()
 {
@@ -57,14 +57,14 @@ bool CStateLoadType::HandleEvent(const CEvn_Event *ev)
 /* 0x53c650 */
 void CC_CDECL S4R_InitLoadTypeDialog()
 {
-    if (g_pTextManager)
-        g_pGuiEngine->SetText(DLG_LOAD_TYPE, 0x954, g_pTextManager->GetText(TEXT_LOAD_TITLE));
+    if (resources::CTextManager::Current())
+        engine::IGuiEngine::Current()->SetText(DLG_LOAD_TYPE, 0x954, resources::CTextManager::Current()->GetText(TEXT_LOAD_TITLE));
 }
 
 /* 0x53c680 */
 bool CC_CDECL S4R_LoadTypeDialogProc(int event, int ctrl, int param)
 {
-    if (!g_pEventEngine)
+    if (!engine::IEventEngine::Current())
         return false;
     switch (event) {
     case GUI_EVENT_OPEN:        S4R_InitLoadTypeDialog(); break;

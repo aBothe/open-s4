@@ -4,6 +4,14 @@
  * The original keeps the handler's data in globals, so its members are static here.
  */
 #include "s4.h"
+#include "config/CConfigManager.hpp"
+#include "addons/CMissionCD.hpp"
+#include "addons/CAddOn.hpp"
+#include "addons/CMissionCD2.hpp"
+#include "addons/CMissionCD3.hpp"
+#include "engine/ISoundEngine.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "resources/CTextManager.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/savegame/CStateLoadGame.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -45,7 +53,7 @@ void CGameStateHandler::PushStateInlined(GameStateFactory factory, int param)
 void S4R_SendCommand(unsigned type, unsigned wParam, unsigned lParam)
 {
     CEvn_Event ev(type, wParam, lParam);
-    g_pEventEngine->SendAMessage(ev);
+    engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
 /* std::string value = config["COMMANDLINE"][key] (default `def`); return value == compareTo */
@@ -57,7 +65,7 @@ static bool CommandLineStringEquals(const char *key, const char *def, const char
     if (compareAsString)
         cmpStr.Init(compareTo);
     defStr.Init(def);
-    g_pConfig->GetString(&value, "COMMANDLINE", key, &defStr);
+    config::CConfigManager::Current()->GetString(&value, "COMMANDLINE", key, &defStr);
     equal = compareAsString ? MSVCP60_EqStr(&value, &cmpStr) : MSVCP60_EqCStr(&value, compareTo);
     value.Free();
     defStr.Free();
@@ -77,12 +85,12 @@ bool CC_CDECL CGameStateHandler::Init()
     /* Leftovers of network test code: the results are computed but not used in the retail build. */
     (void)CommandLineStringEquals("nettest", "none", "host", false);
     (void)CommandLineStringEquals("nettest", "none", "client", false);
-    (void)g_pConfig->GetInt("COMMANDLINE", "videoplay", 0);
+    (void)config::CConfigManager::Current()->GetInt("COMMANDLINE", "videoplay", 0);
 
-    g_pMissionCD  = S4R_NewMissionCD();
-    g_pAddOn      = S4R_NewAddOn();
-    g_pMissionCD2 = S4R_NewMissionCD2();
-    g_pMissionCD3 = S4R_NewMissionCD3();
+    addons::CMissionCD::Current()  = S4R_NewMissionCD();
+    addons::CAddOn::Current()      = S4R_NewAddOn();
+    addons::CMissionCD2::Current() = S4R_NewMissionCD2();
+    addons::CMissionCD3::Current() = S4R_NewMissionCD3();
 
     if (!S4R_InitGfxEngine()) {
         S4R_Trace("INIT GFX-ENGINE FAILED");
@@ -112,13 +120,13 @@ bool CC_CDECL CGameStateHandler::Init()
     if (handler)
         handler = S4R_CSystemEventHandler_ctor((game::CSystemEventHandler *)handler);
     g_pSystemEventHandler = handler;
-    g_pEventEngine->RegisterHandle(handler);
+    engine::IEventEngine::Current()->RegisterHandle(handler);
 
     memset(g_saveTable, 0, 1000 * sizeof(SaveEntry *));
     g_saveListInfo = 5;
 
     /* started as a network game: straight to the main menu */
-    if (g_pConfig->GetInt("COMMANDLINE", "netgame", 0)) {
+    if (config::CConfigManager::Current()->GetInt("COMMANDLINE", "netgame", 0)) {
         PushState(STATE_MAIN_MENU, 5);
         g_stateListChanged = 1;
         return true;
@@ -170,12 +178,12 @@ bool CC_CDECL CGameStateHandler::Init()
 /* 0x4eb4c0 - tear down engines and game objects */
 void CC_CDECL CGameStateHandler::Shutdown()
 {
-    if (g_pSoundEngine) {
-        CppDeleteObject(g_pSoundEngine, 0);
-        g_pSoundEngine = NULL;
+    if (engine::ISoundEngine::Current()) {
+        CppDeleteObject(engine::ISoundEngine::Current(), 0);
+        engine::ISoundEngine::Current() = NULL;
     }
-    if (g_pEventEngine)
-        g_pEventEngine->InputBlocked() = 1; /* quit flag */
+    if (engine::IEventEngine::Current())
+        engine::IEventEngine::Current()->InputBlocked() = 1; /* quit flag */
     if (g_pSystemEventHandler) {
         CppDeleteObject(g_pSystemEventHandler, 1);
         g_pSystemEventHandler = NULL;
@@ -188,38 +196,38 @@ void CC_CDECL CGameStateHandler::Shutdown()
         delete g_pCurrentState; /* virtual: scalar deleting destructor, slot 0 */
         g_pCurrentState = NULL;
     }
-    if (g_pGuiEngine) {
-        IGuiEngine *gui = g_pGuiEngine;
+    if (engine::IGuiEngine::Current()) {
+        IGuiEngine *gui = engine::IGuiEngine::Current();
         IGuiEngine_dtor(gui);
         game_delete(gui);
-        g_pGuiEngine = NULL;
+        engine::IGuiEngine::Current() = NULL;
     }
-    if (g_pGfxEngine) {
-        IGfxEngine *gfx = g_pGfxEngine;
+    if (engine::IGfxEngine::Current()) {
+        IGfxEngine *gfx = engine::IGfxEngine::Current();
         IGfxEngine_dtor(gfx);
         game_delete(gfx);
-        g_pGfxEngine = NULL;
+        engine::IGfxEngine::Current() = NULL;
     }
-    if (g_pGfxManager) {
-        CGfxManager *obj = g_pGfxManager;
+    if (resources::CGfxManager::Current()) {
+        CGfxManager *obj = resources::CGfxManager::Current();
         obj->~CGfxManager();
         game_delete(obj);
-        g_pGfxManager = NULL;
+        resources::CGfxManager::Current() = NULL;
     }
     if (g_hStateModule) {
         FreeLibrary(g_hStateModule);
         g_hStateModule   = NULL;
         g_stateModuleAux = 0;
     }
-    if (g_pMusic) {
-        CSoundManager *obj = g_pMusic;
+    if (resources::CSoundManager::Current()) {
+        CSoundManager *obj = resources::CSoundManager::Current();
         obj->~CSoundManager();
         game_delete(obj);
-        g_pMusic = NULL;
+        resources::CSoundManager::Current() = NULL;
     }
-    if (g_pTextManager) {
-        CppDeleteObject(g_pTextManager, 0);
-        g_pTextManager = NULL;
+    if (resources::CTextManager::Current()) {
+        CppDeleteObject(resources::CTextManager::Current(), 0);
+        resources::CTextManager::Current() = NULL;
     }
 
     /* the object registry: its vector is sorted (original) before the registry is released at exit */
@@ -239,9 +247,9 @@ void CC_CDECL CGameStateHandler::Shutdown()
 void CC_CDECL CGameStateHandler::Cleanup()
 {
     CGameStateHandler::Shutdown();
-    if (g_pEventEngine) {
-        CppDeleteObject(g_pEventEngine, 0);
-        g_pEventEngine = NULL;
+    if (engine::IEventEngine::Current()) {
+        CppDeleteObject(engine::IEventEngine::Current(), 0);
+        engine::IEventEngine::Current() = NULL;
     }
     DestroyWindow(g_hMainWnd);
 }
@@ -271,7 +279,7 @@ bool CC_CDECL CGameStateHandler::Tick()
             ScreenToClient(g_hMainWnd, &pt);
 
             CEvn_Event ev(EVN_MOUSE_POSITION, 0, (pt.y << 16) + pt.x);
-            g_pEventEngine->SendAMessage(ev);
+            engine::IEventEngine::Current()->SendAMessage(ev);
 
             /* keep a steady 100 ms rhythm unless more than 10 ms behind */
             if (now - g_lastMouseTick - 100 < 10)
@@ -283,7 +291,7 @@ bool CC_CDECL CGameStateHandler::Tick()
 
     if (g_stateListChanged) {
         g_stateListChanged = 0;
-        g_pEventEngine->InputBlocked() = 1; /* block input while switching */
+        engine::IEventEngine::Current()->InputBlocked() = 1; /* block input while switching */
         if (g_pCurrentState) {
             delete g_pCurrentState;
             g_pCurrentState = NULL;
@@ -299,18 +307,18 @@ bool CC_CDECL CGameStateHandler::Tick()
         g_stateCount--;
         if (!g_pCurrentState)
             return false;
-        g_pEventEngine->InputBlocked() = 0;
+        engine::IEventEngine::Current()->InputBlocked() = 0;
     }
 
-    if (!g_pEventEngine->DispatchSystemMessages())
+    if (!engine::IEventEngine::Current()->DispatchSystemMessages())
         return false;
     if (g_quitRequested)
         return false;
-    if (g_pSoundEngine)
-        ISoundEngine_Perform(g_pSoundEngine);
+    if (engine::ISoundEngine::Current())
+        ISoundEngine_Perform(engine::ISoundEngine::Current());
     if (!g_pCurrentState)
         return true;
-    if (g_pGfxEngine && g_pGuiEngine && g_pGfxEngine->IsGfxEngineRebuilded())
-        g_pGuiEngine->Resize(-1, -1, -1, -1);
+    if (engine::IGfxEngine::Current() && engine::IGuiEngine::Current() && engine::IGfxEngine::Current()->IsGfxEngineRebuilded())
+        engine::IGuiEngine::Current()->Resize(-1, -1, -1, -1);
     return g_pCurrentState->Run();
 }

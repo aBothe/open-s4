@@ -2,6 +2,9 @@
  * CStateMessageBox.cpp - CStateMessageBox, a text in the error dialog (dialog 0x14)
  */
 #include "s4.h"
+#include "resources/CTextManager.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "engine/IGuiEngine.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
@@ -22,14 +25,14 @@ CGameState *CC_CDECL CStateMessageBox::Create(int param) { return new CStateMess
 CStateMessageBox::CStateMessageBox(int param)
 {
     SetGuiModeIfNeeded();
-    const char *text = param >= 0xEFC ? (const char *)(uintptr_t)param : g_pTextManager->GetText(param);
+    const char *text = param >= 0xEFC ? (const char *)(uintptr_t)param : resources::CTextManager::Current()->GetText(param);
     MSVCP60_Assign(g_networkErrorText, text, (unsigned)strlen(text));
     Open();
-    g_pGfxEngine->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
 }
 
 /* 0x4DC260 */
-CStateMessageBox::~CStateMessageBox() { g_pGuiEngine->CloseDialog(DLG_ERROR); }
+CStateMessageBox::~CStateMessageBox() { engine::IGuiEngine::Current()->CloseDialog(DLG_ERROR); }
 
 /* 0x4DC3F0 */
 void CStateMessageBox::Open() { S4R_OpenStartScreensWith(DLG_ERROR, MainScreenErrorDialogProc); }
@@ -53,7 +56,7 @@ bool CStateMessageBox::HandleEvent(const CEvn_Event *ev)
     }
     if (ev->type == 0x0B && ((ev->wParam & 0xFFFF) == 0x1B || (ev->wParam & 0xFFFF) == 0x20)) {
         CEvn_Event close(CMD_MSGBOX_CLOSE, 0, 0);
-        g_pEventEngine->SendAMessage(close);
+        engine::IEventEngine::Current()->SendAMessage(close);
         return true;
     }
     return false;

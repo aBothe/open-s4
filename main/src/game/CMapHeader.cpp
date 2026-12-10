@@ -1,5 +1,9 @@
 /* CMapHeader.cpp - CMapHeader (CMapHeader.hpp) */
 #include "s4.h"
+#include "addons/CMissionCD.hpp"
+#include "addons/CAddOn.hpp"
+#include "addons/CMissionCD2.hpp"
+#include "addons/CMissionCD3.hpp"
 #include "addons/IExtraCD.hpp"
 #include "game/CMapHeader.hpp"
 using addons::IExtraCD;
@@ -31,10 +35,10 @@ bool CMapHeader::ReadAndCheckAddOns(void *archive, CMapHeader *h)
     if (!needs)
         return true;
 
-    bool md1   = Available(g_pMissionCD);
-    bool addon = Available(g_pAddOn);
-    bool md2   = Available(g_pMissionCD2);
-    bool md3   = Available(g_pMissionCD3);
+    bool md1   = Available(addons::CMissionCD::Current());
+    bool addon = Available(addons::CAddOn::Current());
+    bool md2   = Available(addons::CMissionCD2::Current());
+    bool md3   = Available(addons::CMissionCD3::Current());
 
     bool ok = true;
     if (needs & MAP_NEEDS_MISSIONCD)

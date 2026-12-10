@@ -2,6 +2,7 @@
  * CStateSlideshow.cpp - CStateSlideshow, the startup slides (parameter 0) and the demo page state (parameter 1)
  */
 #include "s4.h"
+#include "engine/IGfxEngine.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
@@ -71,8 +72,8 @@ bool CStateSlideshow::Run()
     DWORD now = timeGetTime();
     if (g_slideLastRender + 30 < now) {
         g_slideLastRender = timeGetTime();
-        g_pGfxEngine->RenderFrame(false, false);
-        g_pGfxEngine->ShowFrame();
+        engine::IGfxEngine::Current()->RenderFrame(false, false);
+        engine::IGfxEngine::Current()->ShowFrame();
     }
     return true;
 }

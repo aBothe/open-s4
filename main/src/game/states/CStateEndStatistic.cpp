@@ -2,6 +2,9 @@
  * CStateEndStatistic.cpp - CStateEndStatistic, the statistics after a game (dialog 0xD, details dialog 0x15)
  */
 #include "s4.h"
+#include "engine/IGfxEngine.hpp"
+#include "resources/CSoundManager.hpp"
+#include "engine/IGuiEngine.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
@@ -18,18 +21,18 @@ CStateEndStatistic::CStateEndStatistic(int)
 {
     SetGuiModeIfNeeded();
     Open();
-    g_pGfxEngine->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
     S4R_Log("end statistic state created");
     MsvcString music;
     music.InitEmpty();
     if (g_pFileSystem->FindFile(&music, "Snd\\Romans*.mp3", 0x20001))
-        g_pMusic->PlayMusic(5, 4, music.CStr());
+        resources::CSoundManager::Current()->PlayMusic(5, 4, music.CStr());
     else
-        g_pMusic->StopMusic();
+        resources::CSoundManager::Current()->StopMusic();
     music.Free();
 }
 
-CStateEndStatistic::~CStateEndStatistic() { g_pGuiEngine->CloseDialog(DLG_END_STATISTIC); }
+CStateEndStatistic::~CStateEndStatistic() { engine::IGuiEngine::Current()->CloseDialog(DLG_END_STATISTIC); }
 
 void CStateEndStatistic::Open() { S4R_OpenStartScreensWith(DLG_END_STATISTIC, S4R_EndStatisticDialogProc); }
 
@@ -59,8 +62,8 @@ bool CStateEndStatistic::HandleEvent(const CEvn_Event *ev)
             S4R_SendCommand(g_statDetailsOpen == 1 ? CMD_STAT_DETAILS_CLOSE : CMD_STAT_CLOSE);
         return true;
     case CMD_STAT_DETAILS:
-        g_pGuiEngine->CloseDialog(DLG_END_STATISTIC);
-        g_pGuiEngine->OpenDialog(DLG_STAT_DETAILS, StatDetailsDialogProc);
+        engine::IGuiEngine::Current()->CloseDialog(DLG_END_STATISTIC);
+        engine::IGuiEngine::Current()->OpenDialog(DLG_STAT_DETAILS, StatDetailsDialogProc);
         FUN_00535c60_InitStatDetails(ev->wParam);
         g_statDetailsOpen = 1;
         return true;
@@ -69,8 +72,8 @@ bool CStateEndStatistic::HandleEvent(const CEvn_Event *ev)
         g_stateListChanged = 1;
         return true;
     case CMD_STAT_DETAILS_CLOSE:
-        g_pGuiEngine->CloseDialog(DLG_STAT_DETAILS);
-        g_pGuiEngine->OpenDialog(DLG_END_STATISTIC, S4R_EndStatisticDialogProc);
+        engine::IGuiEngine::Current()->CloseDialog(DLG_STAT_DETAILS);
+        engine::IGuiEngine::Current()->OpenDialog(DLG_END_STATISTIC, S4R_EndStatisticDialogProc);
         g_statDetailsOpen = 0;
         return true;
     default:
@@ -80,13 +83,13 @@ bool CStateEndStatistic::HandleEvent(const CEvn_Event *ev)
 
 bool CC_CDECL S4R_EndStatisticDialogProc(int event, int ctrl, int param)
 {
-    if (!g_pEventEngine)
+    if (!engine::IEventEngine::Current())
         return false;
     switch (event) {
     case GUI_EVENT_OPEN:
         g_statMode_A161B2 = 1;
         FUN_005413e0_InitStatistic();
-        g_pGuiEngine->SelectControl(DLG_END_STATISTIC, 0xA19, true);
+        engine::IGuiEngine::Current()->SelectControl(DLG_END_STATISTIC, 0xA19, true);
         break;
     case GUI_EVENT_HOVER:       S4R_GuiSound(ctrl & 0x10000 ? 1 : 0); break;
     case GUI_EVENT_TOOLTIP:     SetTooltip(param); break;
@@ -104,7 +107,7 @@ bool CC_CDECL S4R_EndStatisticDialogProc(int event, int ctrl, int param)
             FUN_00540cf0_UpdateStatistic();
         } else if (id == 0xA71) {
             S4R_GuiSound(2);
-            const char *text = g_pGuiEngine->GetText(DLG_END_STATISTIC, 0xA65);
+            const char *text = engine::IGuiEngine::Current()->GetText(DLG_END_STATISTIC, 0xA65);
             MsvcString  s;
             s.InitEmpty();
             ((void (CC_THISCALL *)(void *, const char *, MsvcString *))VFUNC(g_pObj_65D6D0, 9))(g_pObj_65D6D0, text, &s);

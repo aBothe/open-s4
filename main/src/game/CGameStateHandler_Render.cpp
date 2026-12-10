@@ -14,6 +14,10 @@
  * GfxEngine.dll (the renderer itself) and the CGfxManager class stay original.
  */
 #include "s4.h"
+#include "engine/IGuiEngine.hpp"
+#include "addons/CMissionCD2.hpp"
+#include "addons/CMissionCD3.hpp"
+#include "addons/CAddOn.hpp"
 #include "resources/CGfxManager.hpp"
 #include "engine/IGfxEngine.hpp"
 using resources::CGfxManager;
@@ -37,16 +41,16 @@ using game::Resolution;
 #define MSVCP60_AppendN  ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const char *, unsigned))IAT_PTR(0x005C13BC))
 
 /* CGfxManager (CGfxManager.cpp): the graphics files; file n is loaded when its images are */
-static bool GfxSetLoaded(int set) { return g_pGfxManager->gfx[set].data != NULL; }
+static bool GfxSetLoaded(int set) { return resources::CGfxManager::Current()->gfx[set].data != NULL; }
 static void GfxUnloadIfLoaded(int set)
 {
     if (GfxSetLoaded(set))
-        g_pGfxManager->DisableGfxFile(set);
+        resources::CGfxManager::Current()->DisableGfxFile(set);
 }
 static void GfxLoadIfNotLoaded(int set, int a)
 {
     if (!GfxSetLoaded(set))
-        g_pGfxManager->EnableGfxFile(set, a, true, -1);
+        resources::CGfxManager::Current()->EnableGfxFile(set, a, true, -1);
 }
 
 /* the map as GfxEngine reads it (CLogic.cpp has the same globals) */
@@ -74,23 +78,23 @@ bool CC_CDECL S4R_InitGfxEngine()
     }
     memset(&g_renderCfg, 0, sizeof(SGfxRenderConfiguration));
     void *mem      = game_new(0x28);
-    g_pGfxEngine   = mem ? IGfxEngine_ctor(mem) : NULL;
+    engine::IGfxEngine::Current()   = mem ? IGfxEngine_ctor(mem) : NULL;
     crt_controlfp(0xA031F, 0x30F031F); /* 53-bit precision, round to nearest, exceptions masked */
-    g_pGfxEngine->SetTriangleSize(0x180000);
-    g_pGfxEngine->SetCameraMode(1);
-    g_pGfxEngine->SetScrollOffsets(0, 0);
-    g_pGfxEngine->EnableMiniMap(true, 0xF, 8, NULL);
+    engine::IGfxEngine::Current()->SetTriangleSize(0x180000);
+    engine::IGfxEngine::Current()->SetCameraMode(1);
+    engine::IGfxEngine::Current()->SetScrollOffsets(0, 0);
+    engine::IGfxEngine::Current()->EnableMiniMap(true, 0xF, 8, NULL);
     if (S4R_SetupRenderConfig(false, true)) {
         S4R_Log("gfx engine created, %dx%d, mode %d, flags %02X", g_renderCfg.width, g_renderCfg.height,
                 g_renderCfg.mode, g_renderCfg.flags);
         return true;
     }
-    IGfxEngine *engine = g_pGfxEngine;
+    IGfxEngine *engine = engine::IGfxEngine::Current();
     if (engine) {
         IGfxEngine_dtor(engine);
         game_delete(engine);
     }
-    g_pGfxEngine = NULL;
+    engine::IGfxEngine::Current() = NULL;
     return false;
 }
 
@@ -154,9 +158,9 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
     bool ok;
     engine::S4R_GfxInstallSurfacePatch();
     if (rebuild) {
-        ok = g_pGfxEngine->RebuildRenderEnvironment(cfg);
+        ok = engine::IGfxEngine::Current()->RebuildRenderEnvironment(cfg);
     } else {
-        ok = g_pGfxEngine->InitEngine(cfg, g_sysInfo_hasMMX == 1, swError, hwError, hwInfo);
+        ok = engine::IGfxEngine::Current()->InitEngine(cfg, g_sysInfo_hasMMX == 1, swError, hwError, hwInfo);
         engine::S4R_GfxInstallSurfacePatch();
         if (hwInfo == 0x1B) {
             S4R_Trace("GameStateHandler: HARDWARE OBJECTS IS DISABLED!");
@@ -173,14 +177,14 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
         /* tell the menus (event 0x6E, wParam 1: hardware error 0x1A), then fall back to software
            rendering in 800x600 with high texture quality */
         CEvn_Event ev(0x6E, hwError == 0x1A ? 1 : 0, 0);
-        g_pEventEngine->SendAMessage(ev);
+        engine::IEventEngine::Current()->SendAMessage(ev);
         S4R_Trace("CGameStateHandler.cpp: Gamesettings reduced to default. Stored gfx settings won't work !!");
         cfg.flags  = (cfg.flags & ~(GFX_CFG_FILTERING | GFX_CFG_LANDSCAPE_HW | GFX_CFG_OBJECT_HW)) | GFX_CFG_TEXTURE_HQ;
         cfg.mode   = 1;
         cfg.width  = g_resolutions[1].width;
         cfg.height = g_resolutions[1].height;
         mode       = 1;
-        if (!g_pGfxEngine->RebuildRenderEnvironment(cfg)) {
+        if (!engine::IGfxEngine::Current()->RebuildRenderEnvironment(cfg)) {
             msvc6::MsvcString text;
             text.InitEmpty();
             S4R_Trace("ERROR: GfxEngine could not be initialized: SWError %d, HWError %d!", swError, hwError);
@@ -196,8 +200,8 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
 
     /* the engine runs the menus in 800x600, but the configuration keeps the game's resolution */
     cfg.mode = mode;
-    if (g_pGuiEngine)
-        g_pGuiEngine->Resize(-1, -1, -1, -1);
+    if (engine::IGuiEngine::Current())
+        engine::IGuiEngine::Current()->Resize(-1, -1, -1, -1);
     g_cfgGfxMode = cfg.mode;
     S4R_SaveGameSettings();
     g_cfgFiltering = (cfg.flags & GFX_CFG_FILTERING) != 0;
@@ -255,7 +259,7 @@ void CC_CDECL S4R_SetWindowStyles()
 /* 0x4EC900 */
 bool CC_CDECL S4R_InitGfxManager()
 {
-    int bits = g_pGfxEngine->GetGfxMode();
+    int bits = engine::IGfxEngine::Current()->GetGfxMode();
     if (bits == 0) {
         S4R_Trace("Error getting BIT MODE from Graphic Engine!");
         return false;
@@ -263,29 +267,29 @@ bool CC_CDECL S4R_InitGfxManager()
     void        *mem = game_new(sizeof(CGfxManager));
     CGfxManager *mgr = NULL;
     if (mem) {
-        bool missionCD = g_pMissionCD2->IsAvailable() || g_pMissionCD3->IsAvailable();
-        bool addOn     = g_pAddOn->IsAvailable();
+        bool missionCD = addons::CMissionCD2::Current()->IsAvailable() || addons::CMissionCD3::Current()->IsAvailable();
+        bool addOn     = addons::CAddOn::Current()->IsAvailable();
         mgr            = new (mem) CGfxManager(bits == 2, addOn, missionCD);
     }
-    g_pGfxManager = mgr;
+    resources::CGfxManager::Current() = mgr;
     /* bug of the original kept: Init is called on a failed allocation (NULL) too */
     if (!mgr->Init()) {
-        CGfxManager *obj = g_pGfxManager;
+        CGfxManager *obj = resources::CGfxManager::Current();
         if (obj) {
             obj->~CGfxManager();
             game_delete(obj);
         }
-        g_pGfxManager = NULL;
+        resources::CGfxManager::Current() = NULL;
         return false;
     }
     if (g_pGame == NULL) {
-        g_pGfxManager->EnableGfxFile(0, 9, true, -1); /* the menus */
+        resources::CGfxManager::Current()->EnableGfxFile(0, 9, true, -1); /* the menus */
     } else {
-        g_pGfxManager->EnableGfxFile(1, 8, true, -1); /* the game: common set, Roman set */
-        g_pGfxManager->EnableGfxFile(9, 9, true, -1);
+        resources::CGfxManager::Current()->EnableGfxFile(1, 8, true, -1); /* the game: common set, Roman set */
+        resources::CGfxManager::Current()->EnableGfxFile(9, 9, true, -1);
     }
-    g_pGfxEngine->SetReloadCallback(S4R_GfxReload);
-    g_pGfxEngine->SetOwnerIDCallback(S4R_GfxOwnerId);
+    engine::IGfxEngine::Current()->SetReloadCallback(S4R_GfxReload);
+    engine::IGfxEngine::Current()->SetOwnerIDCallback(S4R_GfxOwnerId);
     return true;
 }
 
@@ -294,7 +298,7 @@ bool CC_CDECL S4R_CheckGfxMode(int mode)
 {
     SGfxRenderConfiguration cfg = g_renderCfg;
     cfg.mode                    = mode;
-    return g_pGfxEngine->CheckRenderConfiguration(cfg);
+    return engine::IGfxEngine::Current()->CheckRenderConfiguration(cfg);
 }
 
 /* 0x4ECC90: after a state change between the menus and the game (or mode = new resolution):
@@ -303,16 +307,16 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
 {
     bool                    noGame = g_pGame == NULL;
     SGfxRenderConfiguration old    = g_renderCfg;
-    if (g_pEventEngine)
-        g_pEventEngine->InputBlocked() = 1;
+    if (engine::IEventEngine::Current())
+        engine::IEventEngine::Current()->InputBlocked() = 1;
     if (mode != -1)
         g_renderCfg.mode = mode;
     bool ok = S4R_SetupRenderConfig(true, true);
     if (mode != -1)
         g_renderCfg.mode = old.mode;
     if (!ok) {
-        if (g_pEventEngine)
-            g_pEventEngine->InputBlocked() = 0;
+        if (engine::IEventEngine::Current())
+            engine::IEventEngine::Current()->InputBlocked() = 0;
         S4R_Trace("GameStateHandler: Error rebuilding Gfx Engine!");
         return false;
     }
@@ -332,11 +336,11 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
         g_renderCfg.width  = rc.right - rc.left;
         g_renderCfg.y      = origin.y;
         g_renderCfg.x      = origin.x;
-        g_pGfxEngine->RebuildRenderEnvironment(g_renderCfg);
+        engine::IGfxEngine::Current()->RebuildRenderEnvironment(g_renderCfg);
     }
     if (((old.flags & GFX_CFG_OBJECT_HW) != 0) != ((g_renderCfg.flags & GFX_CFG_OBJECT_HW) != 0)) {
-        g_pGfxManager->DisableGfxFile(-1);
-        g_pGfxManager->Init();
+        resources::CGfxManager::Current()->DisableGfxFile(-1);
+        resources::CGfxManager::Current()->Init();
     }
 
     /* the GUI sets: 0 menus, 9 Romans, 0x13 Vikings, 0x1D Mayans, 0x27 Trojans, 1 common in-game set;
@@ -373,12 +377,12 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
     }
 
     /* bug of the original kept: no test for NULL here, unlike above */
-    g_pEventEngine->InputBlocked() = 0;
-    if (g_pGuiEngine) {
-        g_pGuiEngine->Resize(rc.left, rc.top, rc.right, rc.bottom);
-        if (g_pGuiEngine) {
+    engine::IEventEngine::Current()->InputBlocked() = 0;
+    if (engine::IGuiEngine::Current()) {
+        engine::IGuiEngine::Current()->Resize(rc.left, rc.top, rc.right, rc.bottom);
+        if (engine::IGuiEngine::Current()) {
             CEvn_Event ev(0x272, (unsigned)(uintptr_t)&rc, 0);
-            g_pEventEngine->SendAMessage(ev);
+            engine::IEventEngine::Current()->SendAMessage(ev);
         }
     }
     if (g_pGame) {
@@ -393,7 +397,7 @@ void CC_CDECL S4R_CountResolutions()
 {
     g_possibleResolutions = 1;
     for (;;) {
-        if (!g_pGfxEngine->IsResolutionPossible(g_possibleResolutions))
+        if (!engine::IGfxEngine::Current()->IsResolutionPossible(g_possibleResolutions))
             break;
         g_possibleResolutions++;
         if (g_possibleResolutions > 3)

@@ -4,6 +4,8 @@
  * labels (0x9CE, 0x9CF) and the bottom line (0x9D7), the tooltips, the GUI sound, and the event 0x72 to the event engine.
  */
 #include "s4.h"
+#include "engine/IGuiEngine.hpp"
+#include "engine/IEventEngine.hpp"
 #include "resources/CTextManager.hpp"
 
 using resources::CTextManager;
@@ -23,15 +25,15 @@ using resources::CTextManager;
    string at 0xA15894, or the empty string of the C library when that is not set) */
 void S4R_InGameInfoDialog_UpdateTexts()
 {
-    CTextManager *texts = g_pTextManager;
+    CTextManager *texts = resources::CTextManager::Current();
     if (!texts)
         return;
-    g_pGuiEngine->SetText(INFO_DIALOG, INFO_TEXT_LABEL, texts->GetText(TEXT_ID_FIRST));
-    g_pGuiEngine->SetText(INFO_DIALOG, INFO_TEXT_SECOND, texts->GetText(TEXT_ID_SECOND));
+    engine::IGuiEngine::Current()->SetText(INFO_DIALOG, INFO_TEXT_LABEL, texts->GetText(TEXT_ID_FIRST));
+    engine::IGuiEngine::Current()->SetText(INFO_DIALOG, INFO_TEXT_SECOND, texts->GetText(TEXT_ID_SECOND));
     const char *bottom = GAME_VAR(const char *, 0x00A15894);
     if (!bottom)
         bottom = GAME_VAR(const char *, 0x005C1478);   /* the C library's empty string (its import slot) */
-    g_pGuiEngine->SetText(INFO_DIALOG, INFO_TEXT_BOTTOM, bottom);
+    engine::IGuiEngine::Current()->SetText(INFO_DIALOG, INFO_TEXT_BOTTOM, bottom);
 }
 
 /* 0x53EF70 (cdecl, three arguments: msg, wParam, lParam). Without an event engine it returns false. Otherwise:
@@ -40,7 +42,7 @@ void S4R_InGameInfoDialog_UpdateTexts()
    9: the extended tooltip (the same). All other messages are handled with true. */
 bool CC_CDECL S4R_InGameInfoDialog(int msg, int wParam, int lParam)
 {
-    if (!g_pEventEngine)
+    if (!engine::IEventEngine::Current())
         return false;
     switch (msg) {
     case 0:
@@ -52,20 +54,20 @@ bool CC_CDECL S4R_InGameInfoDialog(int msg, int wParam, int lParam)
     case 3:
         if ((wParam & CONTROL_MASK) == INFO_TEXT_LABEL) {
             engine::CEvn_Event ev(EVENT_INFO_CLICK, 0, 0);
-            g_pEventEngine->SendAMessage(ev);
+            engine::IEventEngine::Current()->SendAMessage(ev);
         }
         return true;
     case 8:
         if (lParam == -1)
-            g_pGuiEngine->SetTooltip((const char *)0x006829C4);   /* the empty tooltip string itself */
+            engine::IGuiEngine::Current()->SetTooltip((const char *)0x006829C4);   /* the empty tooltip string itself */
         else
-            g_pGuiEngine->SetTooltip(g_pTextManager->GetText(lParam));
+            engine::IGuiEngine::Current()->SetTooltip(resources::CTextManager::Current()->GetText(lParam));
         return true;
     case 9:
         if (lParam == -1)
-            g_pGuiEngine->SetTooltipExt((const char *)0x006829C4);   /* the empty tooltip string itself */
+            engine::IGuiEngine::Current()->SetTooltipExt((const char *)0x006829C4);   /* the empty tooltip string itself */
         else
-            g_pGuiEngine->SetTooltipExt(g_pTextManager->GetText(lParam));
+            engine::IGuiEngine::Current()->SetTooltipExt(resources::CTextManager::Current()->GetText(lParam));
         return true;
     default:
         return true;

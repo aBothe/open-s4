@@ -5,6 +5,7 @@
  * pause and the in-game GUI's commands.
  */
 #include "s4.h"
+#include "engine/IGuiEngine.hpp"
 #include "util/Ftol.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/CGameType.hpp"
@@ -49,14 +50,14 @@ void CStateGame::UpdateView()
         if (ViewX() > maxX)
             ViewX() = maxX;
     }
-    int w = g_pGfxEngine->GetOutputWidth();
-    int h = g_pGfxEngine->GetOutputHeight();
+    int w = engine::IGfxEngine::Current()->GetOutputWidth();
+    int h = engine::IGfxEngine::Current()->GetOutputHeight();
     int third = (int)(((long long)w * 0x55555556LL) >> 32);
     third += (unsigned)third >> 31;
     int offX = ViewX() - third;
     int offY = ViewY() - ((h - (h >> 31)) >> 1);
-    g_pGfxEngine->SetTriangleSize(Zoom());
-    g_pGfxEngine->SetScrollOffsets(offX, offY);
+    engine::IGfxEngine::Current()->SetTriangleSize(Zoom());
+    engine::IGfxEngine::Current()->SetScrollOffsets(offX, offY);
 }
 
 /* 0x4CAA30 (ret 8): put a map position in the middle of the screen */
@@ -64,9 +65,9 @@ void CStateGame::CenterOn(int mapX, int mapY)
 {
     int offX, offY;
     IGfxEngine::GetScreenOffsetsByMapIndices(mapX, mapY, offX, offY);
-    int w = g_pGfxEngine->GetOutputWidth();
+    int w = engine::IGfxEngine::Current()->GetOutputWidth();
     ViewX() += offX - ((w - (w >> 31)) >> 1);
-    int h = g_pGfxEngine->GetOutputHeight();
+    int h = engine::IGfxEngine::Current()->GetOutputHeight();
     ViewY() += offY - ((h - (h >> 31)) >> 1);
     UpdateView();
 }
@@ -125,7 +126,7 @@ static void SendZoomEvent(CStateGame *g, bool signedDword)
                      : "edx", "ecx", "st", "memory", "cc");
     (void)signedDword;
     CEvn_Event ev(0x25D, 0, param);
-    g_pEventEngine->SendAMessage(ev);
+    engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
 /* 0x4CA6C0 (ret 4) */
@@ -174,8 +175,8 @@ void CStateGame::ResetViewRect()
     int *r = ViewRect();
     r[0]   = 0xD2;
     r[1]   = 0;
-    r[2]   = g_pGfxEngine->GetOutputWidth();
-    r[3]   = g_pGfxEngine->GetOutputHeight();
+    r[2]   = engine::IGfxEngine::Current()->GetOutputWidth();
+    r[3]   = engine::IGfxEngine::Current()->GetOutputHeight();
 }
 
 /* 0x4C6530: not allowed in a network game that sends its sync data. Pausing shows the arrow cursor (shape
@@ -189,12 +190,12 @@ uint8_t CStateGame::TogglePause()
     NoTicks()     = pause;
     *((uint8_t *)this + 0x48) = !flag2;
     if (pause) {
-        g_savedCursor = g_pGfxEngine->GetCursorShape();
-        g_pGfxEngine->SetCursorShape(true, 0x1F);
-        g_pGuiEngine->EnableEventInput(false);
+        g_savedCursor = engine::IGfxEngine::Current()->GetCursorShape();
+        engine::IGfxEngine::Current()->SetCursorShape(true, 0x1F);
+        engine::IGuiEngine::Current()->EnableEventInput(false);
     } else {
-        g_pGuiEngine->EnableEventInput(true);
-        g_pGfxEngine->SetCursorShape(true, g_savedCursor);
+        engine::IGuiEngine::Current()->EnableEventInput(true);
+        engine::IGfxEngine::Current()->SetCursorShape(true, g_savedCursor);
     }
     return NoTicks();
 }

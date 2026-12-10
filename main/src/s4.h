@@ -241,22 +241,6 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_hInstanceMutex        GAME_VAR(HANDLE, 0x00A326B8)
 
 #define g_pNetGame              GAME_VAR(void *, 0x00A32A38)  /* network / local game session object */
-/* interim aliases (batch trim 2): the globals below moved to their owner's accessor. The users in the game folder
-   still use the old names; batch 4 converts them and removes these lines. */
-#define g_pAddOn                 (addons::CAddOn::Current())
-#define g_pConfig                (config::CConfigManager::Current())
-#define g_pConfigManager         (config::CConfigManager::Manager())
-#define g_pEventEngine           (engine::IEventEngine::Current())
-#define g_pGfxEngine             (engine::IGfxEngine::Current())
-#define g_pGfxManager            (resources::CGfxManager::Current())
-#define g_pGuiEngine             (engine::IGuiEngine::Current())
-#define g_pMissionCD             (addons::CMissionCD::Current())
-#define g_pMissionCD2            (addons::CMissionCD2::Current())
-#define g_pMissionCD3            (addons::CMissionCD3::Current())
-#define g_pMusic                 (resources::CSoundManager::Current())
-#define g_pRegistry              (addons::CRegistry::Current())
-#define g_pSoundEngine           (engine::ISoundEngine::Current())
-#define g_pTextManager           (resources::CTextManager::Current())
 /* the Winsock library (WS2_32.DLL, or wsock32.DLL): loaded by HasWinsock2 (0x57E5D0, original), freed by S4R_UnloadWinsock */
 #define g_hWinsock              GAME_VAR(HMODULE, 0x00A32598)
 
@@ -318,7 +302,6 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 /* The settings of the game to be started (CGameSettings? object of 0x4C4 bytes) */
 #define g_gameSettings          GAME_VAR(char *, 0x007B65C0)
 #define GS_INT(off)             (*(int *)(g_gameSettings + (off)))
-#define g_pGameSettings         (game::CGameSettings::Current()) /* CGameSettings.cpp */
 
 /* State factories of states that are still original (the state list stores these functions) */
 #define STATE_MAIN_MENU         ((GameStateFactory)0x004D4A40) /* CStateMainMenu (rebuilt, the address is hooked) */

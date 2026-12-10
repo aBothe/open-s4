@@ -56,7 +56,7 @@ constexpr ObjectKind kMiniMapSettlerKind = static_cast<ObjectKind>(0x16);
 bool CStateGame::DrawGame()
 {
     DWORD start  = timeGetTime();
-    bool  ok     = g_pGfxEngine->RenderFrame(false, false);
+    bool  ok     = engine::IGfxEngine::Current()->RenderFrame(false, false);
     FrameDrawn() = 1;
     RenderTime() = timeGetTime() - start;
     return ok;
@@ -65,11 +65,11 @@ bool CStateGame::DrawGame()
 /* 0x4C64B0 */
 void CStateGame::SetupMapLayers()
 {
-    g_pGfxEngine->SetGfxLayerAccess(g_mapSize, g_mapLandscape);
-    g_pGfxEngine->SetObjectLayerAccess(S4R_GfxObjectInfo, g_mapObjectIds, g_mapLayer2);
-    g_pGfxEngine->SetMiniMapColorCallback(S4R_GfxMiniMapColor);
-    g_pGfxEngine->SetIconCallbacks(S4R_GfxIconSelect, S4R_GfxIconGet);
-    g_pGfxEngine->EnableIconLayer(false);
+    engine::IGfxEngine::Current()->SetGfxLayerAccess(g_mapSize, g_mapLandscape);
+    engine::IGfxEngine::Current()->SetObjectLayerAccess(S4R_GfxObjectInfo, g_mapObjectIds, g_mapLayer2);
+    engine::IGfxEngine::Current()->SetMiniMapColorCallback(S4R_GfxMiniMapColor);
+    engine::IGfxEngine::Current()->SetIconCallbacks(S4R_GfxIconSelect, S4R_GfxIconGet);
+    engine::IGfxEngine::Current()->EnableIconLayer(false);
     ((void (CC_THISCALL *)(void *))VFUNC(g_pMapVisibility, 4))(g_pMapVisibility);
 }
 

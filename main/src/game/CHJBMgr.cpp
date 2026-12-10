@@ -2,6 +2,7 @@
  * CHJBMgr.cpp - CHJBMgr (0x72C408): the "!hjb" cheat of a game and the check of its data file
  */
 #include "s4.h"
+#include "resources/CGfxManager.hpp"
 #include "io/CFile.hpp"
 using io::CFile;
 using msvc6::CatchAllFrame;
@@ -39,8 +40,8 @@ bool CHJBMgr::Enabled()
     int c = g_hjbEnabled;
     if (c < 0) {
         bool ok = false;
-        if (g_pGfxManager)
-            ok = g_pGfxManager->EnableGfxFile(0x19, 0, true, 0x3A);
+        if (resources::CGfxManager::Current())
+            ok = resources::CGfxManager::Current()->EnableGfxFile(0x19, 0, true, 0x3A);
         c            = ok ? 1 : 0;
         g_hjbEnabled = c;
         if (ok)

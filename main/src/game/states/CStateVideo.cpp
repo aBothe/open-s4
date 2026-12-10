@@ -4,6 +4,9 @@
  * Trigger: ShowVideos = 1 in Config\Video.cfg (ADVGAMESETTINGS) plays the intro at the start.
  */
 #include "s4.h"
+#include "resources/CSoundManager.hpp"
+#include "engine/ISoundEngine.hpp"
+#include "engine/IGfxEngine.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
@@ -32,21 +35,21 @@ CGameState *CC_CDECL CStateVideo::Create(int index) { return new CStateVideo(ind
  * `index` plays. Without that (no video mode, mode 0, a failed init) the video engine is dropped. */
 CStateVideo::CStateVideo(int index)
 {
-    if (g_pGuiEngine) {
-        IGuiEngine *gui = g_pGuiEngine;
+    if (engine::IGuiEngine::Current()) {
+        IGuiEngine *gui = engine::IGuiEngine::Current();
         IGuiEngine_dtor(gui);
         game_delete(gui);
-        g_pGuiEngine = NULL;
+        engine::IGuiEngine::Current() = NULL;
     }
     if (g_pStartScreensGuiSet) {
         game_delete(g_pStartScreensGuiSet);
         g_pStartScreensGuiSet = NULL;
     }
     m_index = index;
-    g_pMusic->StopMusic();
+    resources::CSoundManager::Current()->StopMusic();
     unsigned digitalDriver = 0;
-    if (g_pSoundEngine)
-        digitalDriver = g_pSoundEngine->GetDigitalDriver();
+    if (engine::ISoundEngine::Current())
+        digitalDriver = engine::ISoundEngine::Current()->GetDigitalDriver();
     m_playing = false;
 
     /* bug of the original kept: the result of new is not tested; a null object would be initialised */
@@ -55,8 +58,8 @@ CStateVideo::CStateVideo(int index)
         engine = engine->Construct();
     IVideoEngine::Current() = engine;
 
-    if (engine->Init(digitalDriver) && g_pGfxEngine->EnableVideoMode(true)) {
-        int mode = g_pGfxEngine->GetGfxMode();
+    if (engine->Init(digitalDriver) && engine::IGfxEngine::Current()->EnableVideoMode(true)) {
+        int mode = engine::IGfxEngine::Current()->GetGfxMode();
         if (mode != 0) {
             if (mode == 1)
                 engine->Set_555_GfxMode();
@@ -102,11 +105,11 @@ bool CStateVideo::Run()
         return true;
 
     unsigned pitch = 0;
-    uint16_t *surface = g_pGfxEngine->BeginWriteToVideoSurface(pitch);
+    uint16_t *surface = engine::IGfxEngine::Current()->BeginWriteToVideoSurface(pitch);
     bool drawn = engine->RenderToSurface(surface, pitch);
-    g_pGfxEngine->EndWriteToVideoSurface();
-    g_pGfxEngine->RenderFrame(false, false);
-    g_pGfxEngine->ShowFrame();
+    engine::IGfxEngine::Current()->EndWriteToVideoSurface();
+    engine::IGfxEngine::Current()->RenderFrame(false, false);
+    engine::IGfxEngine::Current()->ShowFrame();
     if (!drawn)
         Stop();
     return true;
@@ -128,7 +131,7 @@ bool CStateVideo::PlayVideo(const char *file)
     IVideoEngine *engine = IVideoEngine::Current();
     if (!engine)
         return false;
-    g_pGfxEngine->SetCursorShape(false, g_pGfxEngine->GetCursorShape());
+    engine::IGfxEngine::Current()->SetCursorShape(false, engine::IGfxEngine::Current()->GetCursorShape());
 
     MsvcString name;
     name.InitEmpty();
@@ -151,7 +154,7 @@ bool CStateVideo::Stop()
         IVideoEngine::Current()->StopVideo();
         S4R_Log("video stopped");
     }
-    g_pGfxEngine->EnableVideoMode(false);
+    engine::IGfxEngine::Current()->EnableVideoMode(false);
     return true;
 }
 

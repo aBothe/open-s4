@@ -9,6 +9,8 @@
  * exactly as the original draws them.
  */
 #include "s4.h"
+#include "engine/IGfxEngine.hpp"
+#include "resources/CSoundManager.hpp"
 #include "game/CLogic.hpp"
 #include "game/CGameType.hpp"
 #include "game/CStatistic.hpp"
@@ -142,8 +144,8 @@ void CLogic::SpreadLevels()
 /* set the cursor shape unless it already is */
 static void CursorShape(int shape)
 {
-    if (g_pGfxEngine->GetCursorShape() != shape)
-        g_pGfxEngine->SetCursorShape(true, shape);
+    if (engine::IGfxEngine::Current()->GetCursorShape() != shape)
+        engine::IGfxEngine::Current()->SetCursorShape(true, shape);
 }
 
 /* 0x4B2A20: the cursor shape for the selection mode and the first selected object */
@@ -169,17 +171,17 @@ void CLogic::UpdateCursor()
     uint16_t *first = g_selectionBegin;
     if (!first || ((char *)g_selectionEnd - (char *)first) / 2 == 0) {
         /* nothing selected: the normal cursor, unless shapes 6 or 7 are shown */
-        int shape = g_pGfxEngine->GetCursorShape();
+        int shape = engine::IGfxEngine::Current()->GetCursorShape();
         if (shape == 6 || shape == 7)
             return;
-        if (g_pGfxEngine->GetCursorShape() != 0)
-            g_pGfxEngine->SetCursorShape(true, 0);
+        if (engine::IGfxEngine::Current()->GetCursorShape() != 0)
+            engine::IGfxEngine::Current()->SetCursorShape(true, 0);
         return;
     }
     ObjectBase *obj = g_objects[*first];
     if (!obj) {
-        if (g_pGfxEngine->GetCursorShape() != 0)
-            g_pGfxEngine->SetCursorShape(true, 0);
+        if (engine::IGfxEngine::Current()->GetCursorShape() != 0)
+            engine::IGfxEngine::Current()->SetCursorShape(true, 0);
         return;
     }
     uint8_t keys  = FUN_004c73f0_KeyFlags(g_pGameClock);
@@ -221,7 +223,7 @@ void CLogic::UpdateCursor()
                 shape = alt ? 10 : 0x20;
         }
     }
-    int now = g_pGfxEngine->GetCursorShape();
+    int now = engine::IGfxEngine::Current()->GetCursorShape();
     if (now == 6 || now == 7)
         return;
     CursorShape(shape);
@@ -234,14 +236,14 @@ void CLogic::UpdateAmbientSound()
 {
     if (LG_INT(0x34) != 0) {
         if (++LG_INT(0x34) > 0x20) {
-            g_pMusic->ChangePlaylist(0);
+            resources::CSoundManager::Current()->ChangePlaylist(0);
             LG_INT(0x38) = 0;
             LG_INT(0x34) = 0;
             return;
         }
         if (LG_INT(0x38) == 1)
             return;
-        g_pMusic->ChangePlaylist(1);
+        resources::CSoundManager::Current()->ChangePlaylist(1);
         LG_INT(0x38) = 1;
         return;
     }
@@ -254,7 +256,7 @@ void CLogic::UpdateAmbientSound()
     if (LG_INT(0x38) == sound)
         return;
     LG_INT(0x38) = sound;
-    g_pMusic->ChangePlaylist(sound);
+    resources::CSoundManager::Current()->ChangePlaylist(sound);
 }
 
 /* 0x4B2860: the logic step of one tick */

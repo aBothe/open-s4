@@ -2,6 +2,8 @@
  * CStateCampaign3X3.cpp - CStateCampaign3X3, "The Three Races Campaign" (dialog 8), and the campaign progress stored in Config\MiscData2.cfg (0x4E9470)
  */
 #include "s4.h"
+#include "engine/IGuiEngine.hpp"
+#include "resources/CTextManager.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "config/CConfigManager.hpp"
 #include "engine/IEventEngine.hpp"
@@ -30,7 +32,7 @@ using game::states::campaigns::CStateCampaign3X3;
    21-24: always 15. */
 int CC_CDECL S4R_GetCampaignProgress(int n)
 {
-    CConfigManager *cfg = g_pConfig;
+    CConfigManager *cfg = config::CConfigManager::Current();
     if (n >= 5 && n < 11) {
         g_miscData05 = cfg->GetInt(MISCDATA2, (const char *)0x00655520, 0);
         if (n == 10)
@@ -49,10 +51,10 @@ int CC_CDECL S4R_GetCampaignProgress(int n)
         return 0xF;
 
     int *data = (int *)g_miscData01;
-    data[0] = g_pConfig->GetInt(MISCDATA2, (const char *)0x006554FC, 0);
-    data[1] = g_pConfig->GetInt(MISCDATA2, (const char *)0x006554F4, 0);
-    data[2] = g_pConfig->GetInt(MISCDATA2, (const char *)0x006554EC, 0);
-    data[3] = g_pConfig->GetInt(MISCDATA2, (const char *)0x006554E4, 0);
+    data[0] = config::CConfigManager::Current()->GetInt(MISCDATA2, (const char *)0x006554FC, 0);
+    data[1] = config::CConfigManager::Current()->GetInt(MISCDATA2, (const char *)0x006554F4, 0);
+    data[2] = config::CConfigManager::Current()->GetInt(MISCDATA2, (const char *)0x006554EC, 0);
+    data[3] = config::CConfigManager::Current()->GetInt(MISCDATA2, (const char *)0x006554E4, 0);
     uint8_t any = 0;
     for (unsigned i = 0; i < 16; i++)
         any |= g_miscData01[i];
@@ -84,9 +86,9 @@ CStateCampaign3X3::CStateCampaign3X3(int)
             g_campaignProgress(3));
 }
 
-CStateCampaign3X3::~CStateCampaign3X3() { g_pGuiEngine->CloseDialog(DLG_CAMPAIGN_3X3); }
+CStateCampaign3X3::~CStateCampaign3X3() { engine::IGuiEngine::Current()->CloseDialog(DLG_CAMPAIGN_3X3); }
 
-void CStateCampaign3X3::Open() { g_pGuiEngine->OpenDialog(DLG_CAMPAIGN_3X3, S4R_Campaign3X3DialogProc); }
+void CStateCampaign3X3::Open() { engine::IGuiEngine::Current()->OpenDialog(DLG_CAMPAIGN_3X3, S4R_Campaign3X3DialogProc); }
 
 bool CStateCampaign3X3::Run()
 {
@@ -118,22 +120,22 @@ bool CStateCampaign3X3::HandleEvent(const CEvn_Event *ev)
     return true;
 }
 
-static void SetDialog8Text(int ctrl, int textId) { g_pGuiEngine->SetText(DLG_CAMPAIGN_3X3, ctrl, g_pTextManager->GetText(textId)); }
+static void SetDialog8Text(int ctrl, int textId) { engine::IGuiEngine::Current()->SetText(DLG_CAMPAIGN_3X3, ctrl, resources::CTextManager::Current()->GetText(textId)); }
 
 /* missions 2 and 3 of a row are disabled until the ones before are won */
 static void EnableMissions(int progress, int second, int third)
 {
     if (progress == 0) {
-        g_pGuiEngine->EnableControl(DLG_CAMPAIGN_3X3, second, false);
-        g_pGuiEngine->EnableControl(DLG_CAMPAIGN_3X3, third, false);
+        engine::IGuiEngine::Current()->EnableControl(DLG_CAMPAIGN_3X3, second, false);
+        engine::IGuiEngine::Current()->EnableControl(DLG_CAMPAIGN_3X3, third, false);
     } else if (progress == 1) {
-        g_pGuiEngine->EnableControl(DLG_CAMPAIGN_3X3, third, false);
+        engine::IGuiEngine::Current()->EnableControl(DLG_CAMPAIGN_3X3, third, false);
     }
 }
 
 void CC_CDECL S4R_InitCampaign3X3Dialog()
 {
-    if (!g_pTextManager)
+    if (!resources::CTextManager::Current())
         return;
     SetDialog8Text(0x7F4, 0x914);
     SetDialog8Text(0x7F6, 0x837); /* row 1: Vikings */
@@ -152,7 +154,7 @@ void CC_CDECL S4R_InitCampaign3X3Dialog()
 
 bool CC_CDECL S4R_Campaign3X3DialogProc(int event, int ctrl, int param)
 {
-    if (!g_pEventEngine)
+    if (!engine::IEventEngine::Current())
         return false;
     switch (event) {
     case GUI_EVENT_OPEN:        S4R_InitCampaign3X3Dialog(); break;

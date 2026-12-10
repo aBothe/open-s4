@@ -113,7 +113,7 @@ void CGameHost::SendAsyncMessage(CEvn_Logic *ev, uint8_t mask_)
         local.lParam  = ev->lParam;
         local.logic18 = ev->logic18;
         local.logic1c = ev->logic1c;
-        g_pEventEngine->SendAMessage(local);
+        engine::IEventEngine::Current()->SendAMessage(local);
     }
 }
 
@@ -171,7 +171,7 @@ bool CGameHost::DropPlayer(unsigned addr)
             break;
     S4R_Trace("GameHost.cpp: Dropping player index#%d", p - 1);
     CEvn_Event ev(0x39, (unsigned)p, 0);
-    g_pEventEngine->SendAMessage(ev);
+    engine::IEventEngine::Current()->SendAMessage(ev);
     return true;
 }
 

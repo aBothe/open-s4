@@ -2,6 +2,8 @@
  * CStateVictoryScreen.cpp - CStateVictoryScreen, the screen after a won mission (dialog 0xC)
  */
 #include "s4.h"
+#include "engine/IGfxEngine.hpp"
+#include "engine/IGuiEngine.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
@@ -26,15 +28,15 @@ CStateVictoryScreen::CStateVictoryScreen(int param)
     g_victoryParam = param;
     SetGuiModeIfNeeded();
     Open();
-    g_pGfxEngine->SetCursorShape(true, 0);
-    g_pGuiEngine->EnableEventInput(false);
+    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    engine::IGuiEngine::Current()->EnableEventInput(false);
 }
 
 /* 0x4DD900 */
 CStateVictoryScreen::~CStateVictoryScreen()
 {
-    g_pGuiEngine->EnableEventInput(true);
-    g_pGuiEngine->CloseDialog(DLG_VICTORY);
+    engine::IGuiEngine::Current()->EnableEventInput(true);
+    engine::IGuiEngine::Current()->CloseDialog(DLG_VICTORY);
 }
 
 /* 0x4DDA00 */

@@ -2,6 +2,9 @@
  * CStateCredits.cpp - CStateCredits, the credits: four dialogs scrolling over the music of the menus
  */
 #include "s4.h"
+#include "engine/IGfxEngine.hpp"
+#include "engine/IGuiEngine.hpp"
+#include "resources/CSoundManager.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/CGameStateHandler.hpp"
@@ -33,35 +36,35 @@ CGameState *CC_CDECL CStateCredits::Create(int param) { return new CStateCredits
 /* 0x4C32D0 */
 CStateCredits::CStateCredits(int)
 {
-    if (!g_pGfxEngine || !g_pGfxEngine->IsGuiMode())
+    if (!engine::IGfxEngine::Current() || !engine::IGfxEngine::Current()->IsGuiMode())
         S4R_SetGuiGfxMode(-1);
     Open();
-    g_pGuiEngine->EnableEventInput(false);
+    engine::IGuiEngine::Current()->EnableEventInput(false);
 }
 
 /* 0x4C3370: the GUI takes input again, the music stops and the four dialogs close */
 CStateCredits::~CStateCredits()
 {
-    g_pGuiEngine->EnableEventInput(true);
-    if (g_pMusic)
-        g_pMusic->StopMusic();
-    g_pGuiEngine->CloseDialog(DLG_CREDITS_2);
-    g_pGuiEngine->CloseDialog(DLG_CREDITS_3);
-    g_pGuiEngine->CloseDialog(DLG_CREDITS_4);
-    g_pGuiEngine->CloseDialog(DLG_CREDITS_1);
+    engine::IGuiEngine::Current()->EnableEventInput(true);
+    if (resources::CSoundManager::Current())
+        resources::CSoundManager::Current()->StopMusic();
+    engine::IGuiEngine::Current()->CloseDialog(DLG_CREDITS_2);
+    engine::IGuiEngine::Current()->CloseDialog(DLG_CREDITS_3);
+    engine::IGuiEngine::Current()->CloseDialog(DLG_CREDITS_4);
+    engine::IGuiEngine::Current()->CloseDialog(DLG_CREDITS_1);
 }
 
 /* 0x4C3690: the credits' music and the dialogs */
 void CStateCredits::Open()
 {
-    if (g_pMusic) {
-        g_pMusic->StopMusic();
-        g_pMusic->PlayMusic(5, 5, NULL);
+    if (resources::CSoundManager::Current()) {
+        resources::CSoundManager::Current()->StopMusic();
+        resources::CSoundManager::Current()->PlayMusic(5, 5, NULL);
     }
-    g_pGuiEngine->OpenDialog(DLG_CREDITS_1, CreditsDialogProc1);
-    g_pGuiEngine->OpenDialog(DLG_CREDITS_4, CreditsDialogProc4);
-    g_pGuiEngine->OpenDialog(DLG_CREDITS_3, CreditsDialogProc3);
-    g_pGuiEngine->OpenDialog(DLG_CREDITS_2, CreditsDialogProc2);
+    engine::IGuiEngine::Current()->OpenDialog(DLG_CREDITS_1, CreditsDialogProc1);
+    engine::IGuiEngine::Current()->OpenDialog(DLG_CREDITS_4, CreditsDialogProc4);
+    engine::IGuiEngine::Current()->OpenDialog(DLG_CREDITS_3, CreditsDialogProc3);
+    engine::IGuiEngine::Current()->OpenDialog(DLG_CREDITS_2, CreditsDialogProc2);
 }
 
 /* 0x4C3620: render a frame (after the scroll step) and show it at most every 15 ms */
@@ -69,14 +72,14 @@ bool CStateCredits::Run()
 {
     if (!g_creditsFrameDrawn) {
         FUN_00534cb0_Credits_Scroll();
-        g_pGuiEngine->RenderGui();
-        g_pGfxEngine->RenderFrame(false, false);
+        engine::IGuiEngine::Current()->RenderGui();
+        engine::IGfxEngine::Current()->RenderFrame(false, false);
         g_creditsFrameDrawn = 1;
     }
     DWORD now = timeGetTime();
     if (g_creditsFrameDrawn && (int)g_creditsLastShow < (int)now) {
         g_creditsLastShow = now + 15;
-        g_pGfxEngine->ShowFrame();
+        engine::IGfxEngine::Current()->ShowFrame();
         g_creditsFrameDrawn = 0;
     }
     return true;
@@ -90,7 +93,7 @@ bool CStateCredits::HandleEvent(const CEvn_Event *ev)
     case 8:
     case 0x0A: {
         CEvn_Event end(CMD_CREDITS_END, 0, 0);
-        g_pEventEngine->SendAMessage(end);
+        engine::IEventEngine::Current()->SendAMessage(end);
         return true;
     }
     case EV_KEY_B:
@@ -98,7 +101,7 @@ bool CStateCredits::HandleEvent(const CEvn_Event *ev)
             return false;
         {
             CEvn_Event end(CMD_CREDITS_END, 0, 0);
-            g_pEventEngine->SendAMessage(end);
+            engine::IEventEngine::Current()->SendAMessage(end);
         }
         return true;
     case CMD_CREDITS_END:

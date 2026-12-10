@@ -4,6 +4,9 @@
 #define S4R_MENUSTATECOMMON_HPP
 
 #include "s4.h"
+#include "engine/IGuiEngine.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "resources/CTextManager.hpp"
 
 #define DLG_LOCAL_TYPE    7
 #define DLG_CAMPAIGN_3X3  8
@@ -110,27 +113,27 @@ static inline void RenderMenu(uint8_t &init, DWORD &last)
     }
     if (last + 30 < timeGetTime()) {
         last = timeGetTime();
-        g_pGuiEngine->RenderGui();
-        g_pGfxEngine->RenderFrame(false, false);
-        g_pGfxEngine->ShowFrame();
+        engine::IGuiEngine::Current()->RenderGui();
+        engine::IGfxEngine::Current()->RenderFrame(false, false);
+        engine::IGfxEngine::Current()->ShowFrame();
     }
 }
 
 static inline void SetGuiModeIfNeeded()
 {
-    if (!g_pGfxEngine || !g_pGfxEngine->IsGuiMode())
+    if (!engine::IGfxEngine::Current() || !engine::IGfxEngine::Current()->IsGuiMode())
         S4R_SetGuiGfxMode(-1);
 }
 
-static inline void SetTooltip(int param) { g_pGuiEngine->SetTooltip(param == -1 ? g_emptyText : g_pTextManager->GetText(param)); }
-static inline void SetTooltipExt(int param) { g_pGuiEngine->SetTooltipExt(param == -1 ? g_emptyText : g_pTextManager->GetText(param)); }
+static inline void SetTooltip(int param) { engine::IGuiEngine::Current()->SetTooltip(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
+static inline void SetTooltipExt(int param) { engine::IGuiEngine::Current()->SetTooltipExt(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
 
 /* the error dialog of the start screens (0x14) in place of `dialog`, with `text` */
 static inline void ShowError(int dialog, const char *text)
 {
     MSVCP60_Assign(g_networkErrorText, text, (unsigned)strlen(text));
-    g_pGuiEngine->CloseDialog(dialog);
-    g_pGuiEngine->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
+    engine::IGuiEngine::Current()->CloseDialog(dialog);
+    engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
 }
 
 

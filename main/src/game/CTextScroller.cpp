@@ -1,5 +1,6 @@
 /* CTextScroller.cpp - CTextScroller (CTextScroller.hpp): the text scroller of the briefing and other dialogs */
 #include "s4.h"
+#include "engine/IGuiEngine.hpp"
 #include "game/CTextScroller.hpp"
 using game::CTextScroller;
 
@@ -32,7 +33,7 @@ void CTextScroller::Up()
 {
     if (current > 0) {
         current--;
-        g_pGuiEngine->SetText(dlg, ctrl, lines[current]);
+        engine::IGuiEngine::Current()->SetText(dlg, ctrl, lines[current]);
     }
 }
 
@@ -41,7 +42,7 @@ void CTextScroller::Down()
 {
     if (current <= count - visible) {
         current++;
-        g_pGuiEngine->SetText(dlg, ctrl, lines[current]);
+        engine::IGuiEngine::Current()->SetText(dlg, ctrl, lines[current]);
     }
 }
 
@@ -61,8 +62,8 @@ const char *CTextScroller::SkipLineEnd(const char *from, const char *end)
    characters fit, 0 when all do) and breaks the line at a line feed or space near that position, else at it */
 const char *CTextScroller::WrapLine(const char *text_)
 {
-    g_pGuiEngine->SetText(wrapDlg, wrapCtrl, text_);
-    int n = g_pGuiEngine->GetWrapPosition(wrapDlg, wrapCtrl);
+    engine::IGuiEngine::Current()->SetText(wrapDlg, wrapCtrl, text_);
+    int n = engine::IGuiEngine::Current()->GetWrapPosition(wrapDlg, wrapCtrl);
 
     if (g_cfgLanguage == 6 || g_cfgLanguage == 7) {
         if (n == 0)
@@ -125,7 +126,7 @@ void CTextScroller::SetText(const char *text_)
     text = text_;
     Layout();
     current = 0;
-    g_pGuiEngine->SetText(dlg, ctrl, lines[0]);
+    engine::IGuiEngine::Current()->SetText(dlg, ctrl, lines[0]);
 }
 
 CTextScroller *CC_THISCALL S4R_CTextScroller_Init(CTextScroller *self, int wrapDlg, int wrapCtrl, int dlg, int ctrl, int visible)

@@ -24,7 +24,7 @@ CGameState *CC_CDECL CStateLoadGame::Create(int param) { return new CStateLoadGa
 CStateLoadGame::CStateLoadGame(int param)
 {
     SetGuiModeIfNeeded();
-    g_pGfxEngine->SetCursorShape(true, 4);
+    engine::IGfxEngine::Current()->SetCursorShape(true, 4);
     /* bug of the original kept: the table is cleared before S4R_BuildSaveList frees it, so the
        entries of the previous list are never freed */
     memset(g_saveTable, 0, 1000 * sizeof(SaveEntry *));
@@ -37,13 +37,13 @@ CStateLoadGame::CStateLoadGame(int param)
     }
     S4R_BuildSaveList(saveType, subType, 0);
     Open();
-    g_pGfxEngine->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
     S4R_Log("load game state created, kind %d, %d saves", saveType, g_saveCount);
 }
 
-CStateLoadGame::~CStateLoadGame() { g_pGuiEngine->CloseDialog(DLG_LOAD_GAME); }
+CStateLoadGame::~CStateLoadGame() { engine::IGuiEngine::Current()->CloseDialog(DLG_LOAD_GAME); }
 
-void CStateLoadGame::Open() { g_pGuiEngine->OpenDialog(DLG_LOAD_GAME, S4R_LoadGameDialogProc); }
+void CStateLoadGame::Open() { engine::IGuiEngine::Current()->OpenDialog(DLG_LOAD_GAME, S4R_LoadGameDialogProc); }
 
 bool CStateLoadGame::Run()
 {
@@ -63,7 +63,7 @@ bool CStateLoadGame::HandleEvent(const CEvn_Event *ev)
         g_stateListChanged = 1;
         return true;
     case CMD_LG_OK: {
-        g_pGfxEngine->SetCursorShape(true, 4);
+        engine::IGfxEngine::Current()->SetCursorShape(true, 4);
         S4R_Log("loading save '%s'", g_saveName.CStr());
         MsvcString name;
         name.InitEmpty();
@@ -83,15 +83,15 @@ bool CStateLoadGame::HandleEvent(const CEvn_Event *ev)
 /* 0x53c040 */
 void CC_CDECL S4R_InitLoadGameDialog()
 {
-    if (g_pTextManager)
-        g_pGuiEngine->SetText(DLG_LOAD_GAME, 0x922, g_pTextManager->GetText(TEXT_LOAD_TITLE));
+    if (resources::CTextManager::Current())
+        engine::IGuiEngine::Current()->SetText(DLG_LOAD_GAME, 0x922, resources::CTextManager::Current()->GetText(TEXT_LOAD_TITLE));
 }
 
 /* 0x53bd70 - fill the 18 rows from the first shown entry; the chosen one is drawn with font 2 and
    its name becomes g_saveName */
 void CC_CDECL S4R_UpdateSaveListRows()
 {
-    IGuiEngine *gui = g_pGuiEngine;
+    IGuiEngine *gui = engine::IGuiEngine::Current();
     for (int i = 0; i < LOAD_ROWS; i++) {
         const int *row = g_loadRows[i];
         int        idx = g_loadScroll + i;
@@ -127,7 +127,7 @@ static void RefreshRows()
 /* 0x53c070 */
 bool CC_CDECL S4R_LoadGameDialogProc(int event, int ctrl, int param)
 {
-    if (!g_pEventEngine)
+    if (!engine::IEventEngine::Current())
         return false;
     switch (event) {
     case GUI_EVENT_OPEN: {
@@ -136,15 +136,15 @@ bool CC_CDECL S4R_LoadGameDialogProc(int event, int ctrl, int param)
         /* bug of the original kept: the scroll position is never reset */
         g_loadSelected = 0;
         if (g_saveCount <= 0) {
-            g_pGuiEngine->EnableControl(DLG_LOAD_GAME, 0x926, false);
+            engine::IGuiEngine::Current()->EnableControl(DLG_LOAD_GAME, 0x926, false);
         } else {
-            g_pGuiEngine->EnableControl(DLG_LOAD_GAME, 0x926, true);
+            engine::IGuiEngine::Current()->EnableControl(DLG_LOAD_GAME, 0x926, true);
             if (g_saveCount > LOAD_ROWS)
                 more = true;
             S4R_UpdateSaveListRows();
         }
-        g_pGuiEngine->EnableControl(DLG_LOAD_GAME, 0x924, more);
-        g_pGuiEngine->EnableControl(DLG_LOAD_GAME, 0x925, more);
+        engine::IGuiEngine::Current()->EnableControl(DLG_LOAD_GAME, 0x924, more);
+        engine::IGuiEngine::Current()->EnableControl(DLG_LOAD_GAME, 0x925, more);
         break;
     }
     case GUI_EVENT_HOVER:       S4R_GuiSound(ctrl & 0x10000 ? 1 : 0); break;

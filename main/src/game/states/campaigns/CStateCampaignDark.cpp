@@ -2,6 +2,8 @@
  * CStateCampaignDark.cpp - CStateCampaignDark, the Dark Tribe campaign menu (dialog 9)
  */
 #include "s4.h"
+#include "engine/IGuiEngine.hpp"
+#include "engine/IGfxEngine.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
@@ -35,10 +37,10 @@ CStateCampaignDark::CStateCampaignDark(int)
 }
 
 /* 0x4C2ED0 */
-CStateCampaignDark::~CStateCampaignDark() { g_pGuiEngine->CloseDialog(DLG_CAMPAIGN_DARK); }
+CStateCampaignDark::~CStateCampaignDark() { engine::IGuiEngine::Current()->CloseDialog(DLG_CAMPAIGN_DARK); }
 
 /* 0x4C31D0 */
-void CStateCampaignDark::Open() { g_pGuiEngine->OpenDialog(DLG_CAMPAIGN_DARK, CampaignDarkDialogProc); }
+void CStateCampaignDark::Open() { engine::IGuiEngine::Current()->OpenDialog(DLG_CAMPAIGN_DARK, CampaignDarkDialogProc); }
 
 /* 0x4C3160: a frame at most every 30 ms (the first call starts the clock) */
 bool CStateCampaignDark::Run()
@@ -50,9 +52,9 @@ bool CStateCampaignDark::Run()
     DWORD now = timeGetTime();
     if (g_darkLastRender + 30 < now) {
         g_darkLastRender = timeGetTime();
-        g_pGuiEngine->RenderGui();
-        g_pGfxEngine->RenderFrame(false, false);
-        g_pGfxEngine->ShowFrame();
+        engine::IGuiEngine::Current()->RenderGui();
+        engine::IGfxEngine::Current()->RenderFrame(false, false);
+        engine::IGfxEngine::Current()->ShowFrame();
     }
     return true;
 }

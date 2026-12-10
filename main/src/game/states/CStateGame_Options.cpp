@@ -6,6 +6,9 @@
  * and saves the file after nearly every one; ApplySoundOptions puts the sound settings into effect.
  */
 #include "s4.h"
+#include "engine/IGuiEngine.hpp"
+#include "resources/CSoundManager.hpp"
+#include "engine/ISoundEngine.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/CGameType.hpp"
 #include "game/states/CStateGame.hpp"
@@ -213,7 +216,7 @@ void CStateGame::ApplyOptions()
     cfg_ScrollStepValue = o->scrollStep;
     S4R_SaveGameSettings();
     cfg_PopupAllMsgs = o->popupAllMsgs;
-    g_pGuiEngine->EnableTooltipsExt(o->extendedTooltip != 0);
+    engine::IGuiEngine::Current()->EnableTooltipsExt(o->extendedTooltip != 0);
     FUN_00561430_GuiController_Refresh(g_guiController, false);
     unsigned bits = 0;
     for (int p = 1; p <= g_numPlayers; p++) {
@@ -235,12 +238,12 @@ void CStateGame::ApplySoundOptions()
     S4R_Trace("StateGame: Applying new sound settings: Music %u, Sound %u, MicVol %u, PlbkVol %u",
               (unsigned)o->musicVolume, (unsigned)o->soundFXVolume, (unsigned)o->voiceChatVolume,
               (unsigned)o->voiceChatMicro);
-    g_pMusic->SetMusicVolume(o->musicEnabled ? o->musicVolume : 0);
-    g_pMusic->SetSoundVolume(o->soundFXEnabled ? o->soundFXVolume : 0);
-    g_pSoundEngine->VCSetMicVolume(o->voiceChatEnabled ? o->voiceChatVolume : 0);
-    g_pSoundEngine->VCSetVolume(o->voiceChatEnabled ? o->voiceChatMicro : 0);
+    resources::CSoundManager::Current()->SetMusicVolume(o->musicEnabled ? o->musicVolume : 0);
+    resources::CSoundManager::Current()->SetSoundVolume(o->soundFXEnabled ? o->soundFXVolume : 0);
+    engine::ISoundEngine::Current()->VCSetMicVolume(o->voiceChatEnabled ? o->voiceChatVolume : 0);
+    engine::ISoundEngine::Current()->VCSetVolume(o->voiceChatEnabled ? o->voiceChatMicro : 0);
     if (o->mp3UserFolder) {
-        g_pMusic->PlayMusicDir("Snd\\User");
+        resources::CSoundManager::Current()->PlayMusicDir("Snd\\User");
         return;
     }
     int        race = *(int *)(0x007D19B4 + 0x30 * g_localPlayer);
@@ -251,7 +254,7 @@ void CStateGame::ApplySoundOptions()
     found.res       = 0;
     void *files     = GAME_VAR(void *, 0x0065380C);
     if (((bool (CC_THISCALL *)(void *, MsvcString *, const char *, unsigned))VFUNC(files, 2))(files, &found, "Snd\\Romans*.mp3", 0x30003))
-        g_pMusic->PlayMusic(race, 0, found.CStr());
+        resources::CSoundManager::Current()->PlayMusic(race, 0, found.CStr());
     found.Free();
 }
 
@@ -262,7 +265,7 @@ void CStateGame::CheatCommand(MsvcString text)
     bool win = MSVCP60_EqCStr(&text, "!win");
     if (win) {
         CEvn_Event ev(0x37, (unsigned)g_playerTeam(g_localPlayer), 0);
-        g_pEventEngine->SendAMessage(ev);
+        engine::IEventEngine::Current()->SendAMessage(ev);
     }
     text.Free();
 }

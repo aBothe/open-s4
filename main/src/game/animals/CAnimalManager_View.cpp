@@ -6,6 +6,7 @@
  * guesses (no RTTI). The order of the draws is the original's: the seed trace of a mission depends on it.
  */
 #include "s4.h"
+#include "engine/IGfxEngine.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "util/DwordVector.hpp"
@@ -44,10 +45,10 @@ namespace animals {
    goes up by two. */
 void CAnimalManager::ViewSpawnCells()
 {
-    int halfH = g_pGfxEngine->GetOutputHeight() / 2;
-    int halfW = g_pGfxEngine->GetOutputWidth() / 2;
+    int halfH = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
+    int halfW = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
     int mapX = 0, mapY = 0;
-    g_pGfxEngine->GetClosestMapPoint(halfW, halfH, mapX, mapY);
+    engine::IGfxEngine::Current()->GetClosestMapPoint(halfW, halfH, mapX, mapY);
 
     int      cnt   = viewCounter + 1;
     uint32_t seed1 = viewSeed * LCG_MUL + 1;
@@ -72,10 +73,10 @@ void CAnimalManager::ViewSpawnCells()
 void CAnimalManager::ViewSpawnBlock()
 {
     int W = MAP_WIDTH_VAR;
-    int halfH = g_pGfxEngine->GetOutputHeight() / 2;
-    int halfW = g_pGfxEngine->GetOutputWidth() / 2;
+    int halfH = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
+    int halfW = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
     int mapX = 0, mapY = 0;
-    g_pGfxEngine->GetClosestMapPoint(halfW, halfH, mapX, mapY);
+    engine::IGfxEngine::Current()->GetClosestMapPoint(halfW, halfH, mapX, mapY);
 
     int      cnt0  = viewCounter;
     uint32_t seed1 = viewSeed * LCG_MUL + 1;

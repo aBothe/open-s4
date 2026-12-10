@@ -6,6 +6,7 @@
  * controller at this+0xB0. The game logic the cases call (selection, orders, view) is still original.
  */
 #include "s4.h"
+#include "engine/IGuiEngine.hpp"
 #include "util/Ftol.hpp"
 #include "game/Building.hpp"
 #include "engine/IEventEngine.hpp"
@@ -114,8 +115,8 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
     me[0x54]                  = 1;
     if (((CGameType *)(me + 0x20))->IsType4())
         return;
-    g_pGuiEngine->SelectControl(0, 0x263, true);
-    g_pGuiEngine->SelectControl(8, 0x3A2, true);
+    engine::IGuiEngine::Current()->SelectControl(0, 0x263, true);
+    engine::IGuiEngine::Current()->SelectControl(8, 0x3A2, true);
     unsigned color = g_players[g_localPlayer].color;
     if ((unsigned)g_playerTeam(g_localPlayer) == ev->wParam) {
         ((void (CC_THISCALL *)(void *, int))VFUNC(g_pResultSound, 10))(g_pResultSound, 1);
@@ -232,7 +233,7 @@ static void OnZoom(CStateGame *self, const CEvn_Event *ev)
 
 static void GuiInput(char *me, bool on)
 {
-    g_pGuiEngine->EnableEventInput(on);
+    engine::IGuiEngine::Current()->EnableEventInput(on);
     SG_BYTE(0x1F) = on;
 }
 
@@ -246,17 +247,17 @@ static void OnLeftDown(CStateGame *self, CEvn_Event *ev)
     if (SG_BYTE(0xA9)) {
         /* right button held too: scroll mode with a fixed cursor in the screen centre */
         if (SG_BYTE(0xAA)) {
-            g_pGfxEngine->FixCursor(false, false);
+            engine::IGfxEngine::Current()->FixCursor(false, false);
             ev->lParam = SG_INT(0x9C) << 16 | SG_INT(0x98);
             ClientToScreen(g_hMainWnd, (POINT *)(me + 0x98));
             SetCursorPos(SG_INT(0x98), SG_INT(0x9C));
             SG_BYTE(0xAA) = 0;
         }
-        g_pGfxEngine->FixCursor(true, true);
+        engine::IGfxEngine::Current()->FixCursor(true, true);
         SG_INT(0x90) = ev->lParam & 0xFFFF;
         SG_INT(0x94) = ev->lParam >> 16;
-        SG_INT(0xA0) = g_pGfxEngine->GetOutputWidth() / 2;
-        SG_INT(0xA4) = g_pGfxEngine->GetOutputHeight() / 2;
+        SG_INT(0xA0) = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
+        SG_INT(0xA4) = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
         ClientToScreen(g_hMainWnd, (POINT *)(me + 0xA0));
         SetCursorPos(SG_INT(0xA0), SG_INT(0xA4));
         SG_BYTE(0xAB) = 1;
@@ -283,14 +284,14 @@ static void OnLeftDown(CStateGame *self, CEvn_Event *ev)
     if (SG_BYTE(0x1F))
         GuiInput(me, false);
     SG_INT(0x94) = pt[1];
-    g_pGfxEngine->DrawRectangle(NULL, 0);
+    engine::IGfxEngine::Current()->DrawRectangle(NULL, 0);
 }
 
 /* the end of the scroll mode with both buttons (shared by 0x08 and 0x0A) */
 static void EndCentreScroll(char *me)
 {
     SG_BYTE(0xAB) = 0;
-    g_pGfxEngine->FixCursor(false, false);
+    engine::IGfxEngine::Current()->FixCursor(false, false);
     ClientToScreen(g_hMainWnd, (POINT *)(me + 0x90));
     SetCursorPos(SG_INT(0x90), SG_INT(0x94));
     ReleaseCapture();
@@ -322,13 +323,13 @@ static void OnLeftUp(CStateGame *self, const CEvn_Event *ev)
     if ((unsigned)abs(x - SG_INT(0x90)) <= 4 && (unsigned)abs(y - SG_INT(0x94)) <= 4) {
         /* a click: the map point under the press position */
         int mapX = y, mapY = 0;
-        g_pGfxEngine->GetClosestMapPoint(SG_INT(0x90), SG_INT(0x94), mapX, mapY);
+        engine::IGfxEngine::Current()->GetClosestMapPoint(SG_INT(0x90), SG_INT(0x94), mapX, mapY);
         type = 0x1DD;
         a    = ev->wParam;
         b    = (mapY & 0xFFFF) << 16 | (mapX & 0xFFFF);
     } else {
         /* a selection frame from the press position to here */
-        g_pGfxEngine->DrawRectangle(NULL, 0);
+        engine::IGfxEngine::Current()->DrawRectangle(NULL, 0);
         b    = (unsigned)(uint16_t)SG_INT(0x94) << 16 | (uint16_t)SG_INT(0x90);
         a    = (unsigned)((y < 0 ? 0 : y) & 0xFFFF) << 16 | ((x < 0 ? 0 : x) & 0xFFFF);
         if (ev->wParam & 8)
@@ -347,7 +348,7 @@ static bool Within4(int a, int b) { return (unsigned)abs(a - b) <= 4; }
 /* the map point under a screen position, packed y << 16 | x */
 static unsigned MapPointAt(int x, int y, int &mapX, int &mapY)
 {
-    g_pGfxEngine->GetClosestMapPoint(x, y, mapX, mapY);
+    engine::IGfxEngine::Current()->GetClosestMapPoint(x, y, mapX, mapY);
     return (mapY & 0xFFFF) << 16 | (mapX & 0xFFFF);
 }
 
@@ -393,9 +394,9 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
         g_selRect.bottom = y;
         g_selRect.top    = SG_INT(0x94);
         g_selRect.right  = x;
-        if (g_pGfxEngine->GetCursorShape() != 3 && g_pGfxEngine->GetCursorShape() != 6 &&
-            g_pGfxEngine->GetCursorShape() != 7 && g_pGfxEngine->GetCursorShape() != 4)
-            g_pGfxEngine->DrawRectangle(&g_selRect, IGfxEngine::ConvertRgbToHicol(0xFF, 0xFF, 0xFF));
+        if (engine::IGfxEngine::Current()->GetCursorShape() != 3 && engine::IGfxEngine::Current()->GetCursorShape() != 6 &&
+            engine::IGfxEngine::Current()->GetCursorShape() != 7 && engine::IGfxEngine::Current()->GetCursorShape() != 4)
+            engine::IGfxEngine::Current()->DrawRectangle(&g_selRect, IGfxEngine::ConvertRgbToHicol(0xFF, 0xFF, 0xFF));
         int      mapX, mapY;
         unsigned from = MapPointAt(SG_INT(0x90), SG_INT(0x94), mapX, mapY);
         unsigned to   = MapPointAt(x, y, mapX, mapY);
@@ -410,14 +411,14 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
             if (Within4(x, SG_INT(0x98)) && Within4(y, SG_INT(0x9C)))
                 return;
             SG_BYTE(0xAA) = 1;
-            g_pGfxEngine->FixCursor(true, false);
+            engine::IGfxEngine::Current()->FixCursor(true, false);
             POINT p;
             GetCursorPos(&p);
             ScreenToClient(g_hMainWnd, &p);
             SG_INT(0x98) = p.x;
             SG_INT(0x9C) = p.y;
-            SG_INT(0xA0) = g_pGfxEngine->GetOutputWidth() / 2;
-            SG_INT(0xA4) = g_pGfxEngine->GetOutputHeight() / 2;
+            SG_INT(0xA0) = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
+            SG_INT(0xA4) = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
             p.x          = SG_INT(0xA0);
             p.y          = SG_INT(0xA4);
             ClientToScreen(g_hMainWnd, &p);
@@ -425,7 +426,7 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
             return;
         }
         int dx = x - SG_INT(0xA0), dy = y - SG_INT(0xA4);
-        int w = g_pGfxEngine->GetOutputWidth(), h = g_pGfxEngine->GetOutputHeight();
+        int w = engine::IGfxEngine::Current()->GetOutputWidth(), h = engine::IGfxEngine::Current()->GetOutputHeight();
         if (x > w || y > h) {
             /* bug of the original kept: the centre is given in client coordinates without
                ClientToScreen, so in a window the cursor lands off the window centre */
@@ -477,11 +478,11 @@ static bool OnRightDown(CStateGame *self, const CEvn_Event *ev)
     if (SG_BYTE(0xA8)) {
         /* left button held too: scroll mode with a fixed cursor in the screen centre */
         g_selRect.top = g_selRect.right = g_selRect.bottom = g_selRect.left = 0;
-        g_pGfxEngine->FixCursor(true, true);
+        engine::IGfxEngine::Current()->FixCursor(true, true);
         SG_INT(0x90) = pt[0];
         SG_INT(0x94) = pt[1];
-        SG_INT(0xA0) = g_pGfxEngine->GetOutputWidth() / 2;
-        SG_INT(0xA4) = g_pGfxEngine->GetOutputHeight() / 2;
+        SG_INT(0xA0) = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
+        SG_INT(0xA4) = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
         ClientToScreen(g_hMainWnd, (POINT *)(me + 0xA0));
         SetCursorPos(SG_INT(0xA0), SG_INT(0xA4));
         SG_BYTE(0xAB) = 1;
@@ -527,13 +528,13 @@ static void OnRightUp(CStateGame *self, const CEvn_Event *ev)
     if (SG_BYTE(0xAA)) {
         /* end of drag scrolling: the cursor goes back to where it was */
         SG_BYTE(0xAA) = 0;
-        g_pGfxEngine->FixCursor(false, false);
+        engine::IGfxEngine::Current()->FixCursor(false, false);
         ClientToScreen(g_hMainWnd, (POINT *)(me + 0x98));
         SetCursorPos(SG_INT(0x98), SG_INT(0x9C));
         return;
     }
     int mapX, mapY;
-    if (g_pGfxEngine->GetClosestMapPoint(SG_INT(0x98), SG_INT(0x9C), mapX, mapY) < 0 || mapX <= 0 || mapY <= 0)
+    if (engine::IGfxEngine::Current()->GetClosestMapPoint(SG_INT(0x98), SG_INT(0x9C), mapX, mapY) < 0 || mapX <= 0 || mapY <= 0)
         mapX = mapY = 0;
     unsigned flags = ev->wParam;
     if (flags == 0x18)
@@ -544,10 +545,10 @@ static void OnRightUp(CStateGame *self, const CEvn_Event *ev)
 /* 0x28: rebuild the list of the saves of this kind of game (cursor shape 4 meanwhile), then tell the GUI */
 static void OnSave()
 {
-    int shape = g_pGfxEngine->GetCursorShape();
-    g_pGfxEngine->SetCursorShape(true, 4);
+    int shape = engine::IGfxEngine::Current()->GetCursorShape();
+    engine::IGfxEngine::Current()->SetCursorShape(true, 4);
     S4R_BuildSaveList(GS_INT(0x290), GS_INT(0x2B4), 0);
-    g_pGfxEngine->SetCursorShape(true, shape);
+    engine::IGfxEngine::Current()->SetCursorShape(true, shape);
     S4R_SendCommand(0x26C, 0, 0x007B65F0);
 }
 
@@ -698,7 +699,7 @@ static void SendHandled(unsigned type)
 {
     CEvn_Event ev(type, 0, 0);
     ev.handled = 1;
-    g_pEventEngine->SendAMessage(ev);
+    engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
 /* a CEvn_Logic of the local player through the event engine */
@@ -706,7 +707,7 @@ static void SendLogic(unsigned type, unsigned wParam, unsigned lParam = 0)
 {
     CEvn_Logic ev(type, wParam, (uint8_t)g_localPlayer);
     ev.lParam = lParam;
-    g_pEventEngine->SendAMessage(ev);
+    engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
 /* the start position of the local player */
@@ -981,8 +982,8 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
                          : "edx", "ecx", "st", "memory");
         g_saveTime = v;
     }
-    int shape = g_pGfxEngine->GetCursorShape();
-    g_pGfxEngine->SetCursorShape(true, 4);
+    int shape = engine::IGfxEngine::Current()->GetCursorShape();
+    engine::IGfxEngine::Current()->SetCursorShape(true, 4);
     MsvcString name;
     name.InitEmpty();
     if (ev->wParam == 1) {
@@ -1036,8 +1037,8 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
         name.Assign(full);
         full.Free();
     }
-    g_pGuiEngine->SelectControl(0, 0x263, true);
-    g_pGuiEngine->SelectControl(8, 0x3A0, true);
+    engine::IGuiEngine::Current()->SelectControl(0, 0x263, true);
+    engine::IGuiEngine::Current()->SelectControl(8, 0x3A0, true);
     FUN_004f69b0_Trace((const char *)0x00652280 /* "StateGameII: Saving %s" */, name.CStr());
     if (!S4R_WriteSave(&name)) {
         CTextMsgHandler::ShowMessage(0x9E4, 0, 1);
@@ -1047,7 +1048,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
     }
     S4R_BuildSaveList(GS_INT(0x290), GS_INT(0x2B4), 0);
     S4R_SendCommand(0x26B, 0, 0x007B65F0);
-    g_pGfxEngine->SetCursorShape(true, shape);
+    engine::IGfxEngine::Current()->SetCursorShape(true, shape);
     SG_INT(0x04) = (int)timeGetTime() + 0x47;
     name.Free();
 }

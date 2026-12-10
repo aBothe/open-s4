@@ -2,6 +2,8 @@
  * CStateEcoStatistic.cpp - CStateEcoStatistic, the statistics of an economy game (dialog 0x16)
  */
 #include "s4.h"
+#include "engine/IGfxEngine.hpp"
+#include "engine/IGuiEngine.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
@@ -26,11 +28,11 @@ CStateEcoStatistic::CStateEcoStatistic(int)
 {
     SetGuiModeIfNeeded();
     Open();
-    g_pGfxEngine->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
 }
 
 /* 0x4C3880 */
-CStateEcoStatistic::~CStateEcoStatistic() { g_pGuiEngine->CloseDialog(DLG_ECO_STATISTIC); }
+CStateEcoStatistic::~CStateEcoStatistic() { engine::IGuiEngine::Current()->CloseDialog(DLG_ECO_STATISTIC); }
 
 /* 0x4C3A60: the GUI set is loaded once, then the GUI engine is created or the dialog opened */
 void CStateEcoStatistic::Open() { S4R_OpenStartScreensWith(DLG_ECO_STATISTIC, EcoStatisticDialogProc); }
@@ -51,9 +53,9 @@ bool CStateEcoStatistic::Run()
     DWORD now = timeGetTime();
     if (g_ecoLastRender + 30 < now) {
         g_ecoLastRender = timeGetTime();
-        g_pGuiEngine->RenderGui();
-        g_pGfxEngine->RenderFrame(false, false);
-        g_pGfxEngine->ShowFrame();
+        engine::IGuiEngine::Current()->RenderGui();
+        engine::IGfxEngine::Current()->RenderFrame(false, false);
+        engine::IGfxEngine::Current()->ShowFrame();
     }
     return true;
 }

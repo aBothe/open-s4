@@ -10,6 +10,8 @@
  * still original; the eco sectors are in CEcoSectorManager.cpp.
  */
 #include "s4.h"
+#include "engine/IGfxEngine.hpp"
+#include "resources/CSoundManager.hpp"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 using game::script::CGameScriptManager;
@@ -212,14 +214,14 @@ static void StepTowards(const int *progress, const int *dx, const int *dy, int *
 
 static int RenderHeightAt(int x, int y)
 {
-    return g_pGfxEngine->GetRenderHeight((uint8_t)g_mapCells[y * g_mapSize + x]);
+    return engine::IGfxEngine::Current()->GetRenderHeight((uint8_t)g_mapCells[y * g_mapSize + x]);
 }
 
 static void ViewOnStoredCell()
 {
     int vx, vy;
     CellToView(&g_viewCellX, &g_viewCellY, &vx, &vy);
-    g_pGfxEngine->SetCameraViewPosition(vx, vy);
+    engine::IGfxEngine::Current()->SetCameraViewPosition(vx, vy);
 }
 
 void CC_CDECL S4R_UpdateCamera()
@@ -277,7 +279,7 @@ void CC_CDECL S4R_UpdateCamera()
             vy = vy > ty ? vy - sy : vy + sy;
         }
     }
-    g_pGfxEngine->SetCameraViewPosition(vx, vy);
+    engine::IGfxEngine::Current()->SetCameraViewPosition(vx, vy);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -391,7 +393,7 @@ bool CC_CDECL S4R_GameRun_Run()
     Trace((const char *)0x00654B28); /* "--> Animal::Update()" */
     FUN_00415e80_Animal_Update(g_animals);
     Trace((const char *)0x00654AF8); /* "--> Sound::Update()" */
-    g_pMusic->Update(); /* CSoundManager.cpp */
+    resources::CSoundManager::Current()->Update(); /* CSoundManager.cpp */
     Trace((const char *)0x00654AC4); /* "--> EcoSector::Update()" */
     ((CEcoSectorManager *)g_ecoSectors)->Update();
     Trace((const char *)0x00654A94); /* "--> Minimap::Update()" */

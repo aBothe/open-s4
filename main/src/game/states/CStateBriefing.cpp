@@ -2,6 +2,11 @@
  * CStateBriefing.cpp - CStateBriefing, the mission briefing (dialog 0xA); OK loads the map and starts the game
  */
 #include "s4.h"
+#include "resources/CTextManager.hpp"
+#include "resources/CSoundManager.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "engine/IGuiEngine.hpp"
+#include "resources/CGfxManager.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "game/CTextScroller.hpp"
 #include "engine/IEventEngine.hpp"
@@ -59,15 +64,15 @@ void CC_CDECL CStateBriefing::SetTexts(int campaign, int mission)
     if ((unsigned)(campaign - 1) > 3)
         return;
     const int *const *ids = kBriefingTextIds[campaign - 1];
-    g_briefingSubtitle.Assign(g_pTextManager->GetText(ids[0][mission]));
-    g_briefingText.Assign(g_pTextManager->GetText(ids[1][mission]));
-    g_briefingPictureText.Assign(g_pTextManager->GetText(ids[2][mission]));
-    g_briefingTitle.Assign(g_pTextManager->GetText(ids[3][mission]));
+    g_briefingSubtitle.Assign(resources::CTextManager::Current()->GetText(ids[0][mission]));
+    g_briefingText.Assign(resources::CTextManager::Current()->GetText(ids[1][mission]));
+    g_briefingPictureText.Assign(resources::CTextManager::Current()->GetText(ids[2][mission]));
+    g_briefingTitle.Assign(resources::CTextManager::Current()->GetText(ids[3][mission]));
 }
 
 CStateBriefing::CStateBriefing(int param)
 {
-    g_pMusic->StopMusic();
+    resources::CSoundManager::Current()->StopMusic();
     SetGuiModeIfNeeded();
     m_previewShown = 0;
     m_campaign     = param & 0xFFFF;
@@ -85,7 +90,7 @@ CStateBriefing::CStateBriefing(int param)
         g_briefingSubtitle.Assign(*(MsvcString *)(g_gameSettings + 0x350));
     }
     Open();
-    g_pGfxEngine->SetCursorShape(true, 0);
+    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
     S4R_Log("briefing state created, campaign %d mission %d", m_campaign, m_mission + 1);
 
     if (m_campaign == 0)
@@ -96,13 +101,13 @@ CStateBriefing::CStateBriefing(int param)
     MsvcString file;
     file.InitEmpty();
     if (!g_pFileSystem->FindFile(&file, path, 0x300004))
-        ShowError(DLG_BRIEFING, g_pTextManager->GetText(0x95A));
+        ShowError(DLG_BRIEFING, resources::CTextManager::Current()->GetText(0x95A));
     else
-        g_pMusic->PlaySpeech(file.CStr(), 100, 0x40);
+        resources::CSoundManager::Current()->PlaySpeech(file.CStr(), 100, 0x40);
     file.Free();
 }
 
-CStateBriefing::~CStateBriefing() { g_pGuiEngine->CloseDialog(DLG_BRIEFING); }
+CStateBriefing::~CStateBriefing() { engine::IGuiEngine::Current()->CloseDialog(DLG_BRIEFING); }
 
 void CStateBriefing::Open() { S4R_OpenStartScreensWith(DLG_BRIEFING, S4R_BriefingDialogProc); }
 
@@ -128,9 +133,9 @@ bool CStateBriefing::Run()
     }
     if (g_briefingLastRender + 30 < timeGetTime()) {
         g_briefingLastRender = timeGetTime();
-        g_pGuiEngine->RenderGui();
-        g_pGfxEngine->RenderFrame(false, false);
-        g_pGfxEngine->ShowFrame();
+        engine::IGuiEngine::Current()->RenderGui();
+        engine::IGfxEngine::Current()->RenderFrame(false, false);
+        engine::IGfxEngine::Current()->ShowFrame();
     }
     return true;
 }
@@ -139,7 +144,7 @@ bool CStateBriefing::Run()
 void CStateBriefing::ShowPreview(bool show)
 {
     if (!show) {
-        g_pGuiEngine->EraseOwnerImage(DLG_BRIEFING, 0x81B);
+        engine::IGuiEngine::Current()->EraseOwnerImage(DLG_BRIEFING, 0x81B);
         return;
     }
     char *gs = g_gameSettings;
@@ -148,12 +153,12 @@ void CStateBriefing::ShowPreview(bool show)
     char      rect[16]; /* SGuiRect, not used */
     uint16_t *pixels = NULL;
     unsigned  pitch  = 0;
-    g_pGuiEngine->LockOwnerImage(DLG_BRIEFING, 0x81B, rect, &pixels, &pitch);
+    engine::IGuiEngine::Current()->LockOwnerImage(DLG_BRIEFING, 0x81B, rect, &pixels, &pitch);
     if (!pixels)
         return;
     gs = g_gameSettings;
     FUN_004cf690_DrawMinimap(*(void **)(gs + 0x374), pixels, pitch, *(int *)(gs + 0x378), *(int *)(gs + 0x37C));
-    g_pGuiEngine->UnlockOwnerImage(DLG_BRIEFING, 0x81B);
+    engine::IGuiEngine::Current()->UnlockOwnerImage(DLG_BRIEFING, 0x81B);
 }
 
 /* "OK": load the campaign map into new game settings and start the game */
@@ -161,13 +166,13 @@ void CStateBriefing::ShowPreview(bool show)
    into the settings (0, 0 for a map that is not a campaign mission); `path` is the map's file name */
 static void StartMapFile(const char *path, int campaign, int mission, bool testMap = false)
 {
-    g_pGfxManager->DisableGfxFile(1);
+    resources::CGfxManager::Current()->DisableGfxFile(1);
     if (!FUN_004d0670()) {
         CGameStateHandler::PushState(STATE_MESSAGE, 0x95E);
         g_stateListChanged = 1;
         return;
     }
-    g_pGfxManager->EnableGfxFile(1, 8, true, -1);
+    resources::CGfxManager::Current()->EnableGfxFile(1, 8, true, -1);
     void *mem      = game_new(0x4C4);
     g_gameSettings = mem ? (char *)new (mem) CGameSettings : NULL;
 
@@ -177,13 +182,13 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
     if (g_pFileSystem->FindFile(&file, path, 0x300004)) {
         MsvcString arg; /* by value: the callee destroys it */
         MSVCP60_CopyCtor(&arg, &file);
-        loaded = g_pGameSettings->LoadMap(arg, 1, 0, 0, 1, 0, g_localAILevel, -1, 0, 0);
+        loaded = game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, g_localAILevel, -1, 0, 0);
     }
     if (!loaded) {
-        ShowError(DLG_BRIEFING, g_pTextManager->GetText(0x95A));
+        ShowError(DLG_BRIEFING, resources::CTextManager::Current()->GetText(0x95A));
         /* misleading message of the original kept: also when the map was found but not loaded */
         BBSupportTracePrintF(3, "Campaign map '%s' not found!", path);
-        g_pGfxEngine->SetCursorShape(true, 0);
+        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
         DeleteGameSettings();
         file.Free();
         return;
@@ -197,13 +202,13 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
         /* bug of the original kept: an English text in the dialog, not one of the text table */
         ShowError(DLG_BRIEFING, "Error reading Campaign Map File!");
         BBSupportTracePrintF(3, "Campaign Map '%s' not Campaign and/or Release Map!", path);
-        g_pGfxEngine->SetCursorShape(true, 0);
+        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
         DeleteGameSettings();
         file.Free();
         return;
     }
 
-    g_pGuiEngine->EnableEventInput(false);
+    engine::IGuiEngine::Current()->EnableEventInput(false);
     char *net = (char *)NewNetGame();
     gs        = g_gameSettings;
     *(int *)(gs + 0x58) = *(int *)(gs + 0x300);
@@ -266,8 +271,8 @@ bool CStateBriefing::HandleEvent(const CEvn_Event *ev)
         S4R_SendCommand(CMD_BRIEFING_BACK);
         return true;
     case CMD_BRIEFING_BACK:
-        g_pMusic->StopMusic();
-        g_pMusic->StopSounds();
+        resources::CSoundManager::Current()->StopMusic();
+        resources::CSoundManager::Current()->StopSounds();
         if (!g_briefingIsCampaign) {
             /* back to the network lobby */
             S4R_CNetGame_Start((game::net::CNetGame *)NewNetGame(), 1, 0, 0, NULL);
@@ -281,8 +286,8 @@ bool CStateBriefing::HandleEvent(const CEvn_Event *ev)
         g_stateListChanged = 1;
         return true;
     case CMD_BRIEFING_OK:
-        g_pMusic->StopSounds();
-        g_pGfxEngine->SetCursorShape(true, 4);
+        resources::CSoundManager::Current()->StopSounds();
+        engine::IGfxEngine::Current()->SetCursorShape(true, 4);
         if (!g_briefingIsCampaign) {
             CGameStateHandler::PushState(STATE_GAME, 0);
             g_stateListChanged = 1;
@@ -291,7 +296,7 @@ bool CStateBriefing::HandleEvent(const CEvn_Event *ev)
         StartCampaignMission(m_campaign, m_mission);
         return true;
     case CMD_CLOSE_ERROR:
-        g_pGuiEngine->CloseDialog(DLG_ERROR);
+        engine::IGuiEngine::Current()->CloseDialog(DLG_ERROR);
         Open();
         return true;
     case CMD_BRIEFING_GUI_CLOSED:
@@ -304,22 +309,22 @@ bool CStateBriefing::HandleEvent(const CEvn_Event *ev)
 
 void CC_CDECL S4R_InitBriefingDialog()
 {
-    g_pGuiEngine->SetControlVisibility(DLG_BRIEFING, 0x818, false);
+    engine::IGuiEngine::Current()->SetControlVisibility(DLG_BRIEFING, 0x818, false);
     CTextScroller::Instance().SetText(g_briefingText.CStr());
-    if (!g_pTextManager)
+    if (!resources::CTextManager::Current())
         return;
-    g_pGuiEngine->SetText(DLG_BRIEFING, 0x806, g_pTextManager->GetText(0x370));
-    g_pGuiEngine->SetText(DLG_BRIEFING, 0x814, g_briefingTitle.CStr());
-    g_pGuiEngine->SetText(DLG_BRIEFING, 0x815, g_briefingSubtitle.CStr());
-    g_pGuiEngine->SetControlVisibility(DLG_BRIEFING, 0x81A, false);
-    g_pGuiEngine->SetControlVisibility(DLG_BRIEFING, 0x81B, false);
-    g_pGuiEngine->SetImages(DLG_BRIEFING, 0x81A, g_briefingImages[g_briefingCampaign * 12 + g_briefingMission], 0);
-    g_pGuiEngine->SetText(DLG_BRIEFING, 0x80A, g_emptyText);
+    engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x806, resources::CTextManager::Current()->GetText(0x370));
+    engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x814, g_briefingTitle.CStr());
+    engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x815, g_briefingSubtitle.CStr());
+    engine::IGuiEngine::Current()->SetControlVisibility(DLG_BRIEFING, 0x81A, false);
+    engine::IGuiEngine::Current()->SetControlVisibility(DLG_BRIEFING, 0x81B, false);
+    engine::IGuiEngine::Current()->SetImages(DLG_BRIEFING, 0x81A, g_briefingImages[g_briefingCampaign * 12 + g_briefingMission], 0);
+    engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x80A, g_emptyText);
 }
 
 bool CC_CDECL S4R_BriefingDialogProc(int event, int ctrl, int param)
 {
-    if (!g_pEventEngine)
+    if (!engine::IEventEngine::Current())
         return false;
     switch (event) {
     case GUI_EVENT_OPEN:        S4R_InitBriefingDialog(); break;
@@ -346,12 +351,12 @@ bool CC_CDECL S4R_BriefingDialogProc(int event, int ctrl, int param)
         case 0x817: CTextScroller::Instance().Down(); break;
         case 0x819: { /* check box: show the picture (campaign) or the minimap, with its text */
             bool on = (ctrl >> 16) & 1;
-            g_pGuiEngine->SetText(DLG_BRIEFING, 0x80A, on ? g_briefingPictureText.CStr() : g_emptyText);
+            engine::IGuiEngine::Current()->SetText(DLG_BRIEFING, 0x80A, on ? g_briefingPictureText.CStr() : g_emptyText);
             if (!g_briefingIsCampaign) {
-                g_pGuiEngine->SetControlVisibility(DLG_BRIEFING, 0x81B, on);
+                engine::IGuiEngine::Current()->SetControlVisibility(DLG_BRIEFING, 0x81B, on);
                 g_briefingPictureShown = on;
             } else {
-                g_pGuiEngine->SetControlVisibility(DLG_BRIEFING, 0x81A, on);
+                engine::IGuiEngine::Current()->SetControlVisibility(DLG_BRIEFING, 0x81A, on);
             }
             break;
         }

@@ -2,6 +2,9 @@
  * CStateAOCampaigns.cpp - CStateAOCampaigns, the add-on campaigns menu (dialog 0 of the add-on start screens)
  */
 #include "s4.h"
+#include "addons/CAddOn.hpp"
+#include "engine/IGuiEngine.hpp"
+#include "engine/IGfxEngine.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
@@ -38,15 +41,15 @@ CGameState *CC_CDECL CStateAOCampaigns::Create(int unused) { return new CStateAO
 CStateAOCampaigns::CStateAOCampaigns(int)
 {
     SetGuiModeIfNeeded();
-    g_pAddOn->ShowStartScreen(0, (int)(uintptr_t)AOCampaignsDialogProc);
+    addons::CAddOn::Current()->ShowStartScreen(0, (int)(uintptr_t)AOCampaignsDialogProc);
     Open();
 }
 
 /* 0x4BF550 */
-CStateAOCampaigns::~CStateAOCampaigns() { g_pGuiEngine->CloseDialog(0); }
+CStateAOCampaigns::~CStateAOCampaigns() { engine::IGuiEngine::Current()->CloseDialog(0); }
 
 /* 0x4BF940 */
-void CStateAOCampaigns::Open() { g_pGuiEngine->OpenDialog(0, AOCampaignsDialogProc); }
+void CStateAOCampaigns::Open() { engine::IGuiEngine::Current()->OpenDialog(0, AOCampaignsDialogProc); }
 
 /* 0x4BF8D0: a frame at most every 30 ms (the first call starts the clock) */
 bool CStateAOCampaigns::Run()
@@ -58,9 +61,9 @@ bool CStateAOCampaigns::Run()
     DWORD now = timeGetTime();
     if (g_aoCampLastRender + 30 < now) {
         g_aoCampLastRender = timeGetTime();
-        g_pGuiEngine->RenderGui();
-        g_pGfxEngine->RenderFrame(false, false);
-        g_pGfxEngine->ShowFrame();
+        engine::IGuiEngine::Current()->RenderGui();
+        engine::IGfxEngine::Current()->RenderFrame(false, false);
+        engine::IGfxEngine::Current()->ShowFrame();
     }
     return true;
 }
@@ -92,8 +95,8 @@ bool CStateAOCampaigns::HandleEvent(const CEvn_Event *ev)
         return true;
     case CMD_AO_MAIN_MENU: /* 0x1F37: back to the main menu's screens */
         SaveAILevelIfChanged();
-        g_pGuiEngine->CloseDialog(0);
-        g_pAddOn->ShowMainScreen(0, (int)(uintptr_t)AO_MAIN_SCREEN_PROC);
+        engine::IGuiEngine::Current()->CloseDialog(0);
+        addons::CAddOn::Current()->ShowMainScreen(0, (int)(uintptr_t)AO_MAIN_SCREEN_PROC);
         PushBackState(STATE_MAIN_MENU, 0);
         break;
     case CMD_AO_STATE_38: /* 0x1F38 */
