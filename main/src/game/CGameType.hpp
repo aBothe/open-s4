@@ -10,6 +10,7 @@
    a copy at +0x20). Only what the rebuilt code asks for is named. */
 namespace game {
 struct CGameType {
+    static CGameType *&Current() { return GAME_VAR(CGameType *, 0x00A326C0); } /* the pointer at 0xA326C0 */
     int     tick;            /* +0x00: the current tick */
     char    pad4[0x3C - 4];
     int     type;            /* +0x3C: 3 = economy game (eco statistic), 4 = ... (no end statistic) */
@@ -21,8 +22,8 @@ struct CGameType {
     bool Flag67() { return flag67 != 0; } /* 0x583a10 */
 };
 }
-bool CC_THISCALL S4R_CGameType_IsType4(CGameType *self);
-bool CC_THISCALL S4R_CGameType_IsType3(CGameType *self);
-bool CC_THISCALL S4R_CGameType_Flag67(CGameType *self);
+bool CC_THISCALL S4R_CGameType_IsType4(game::CGameType *self);
+bool CC_THISCALL S4R_CGameType_IsType3(game::CGameType *self);
+bool CC_THISCALL S4R_CGameType_Flag67(game::CGameType *self);
 
 #endif

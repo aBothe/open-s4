@@ -14,18 +14,27 @@
  * GfxEngine.dll (the renderer itself) and the CGfxManager class stay original.
  */
 #include "s4.h"
+#include "resources/CGfxManager.hpp"
+#include "engine/IGfxEngine.hpp"
+using resources::CGfxManager;
+using engine::IGfxEngine;
+#include "engine/IGfxEngine.hpp"
+#include "engine/IEventEngine.hpp"
+using engine::SGfxRenderConfiguration;
+using engine::CEvn_Event;
 
 #define g_renderCfg      GAME_VAR(SGfxRenderConfiguration, 0x007B9398)
 namespace game {
 struct Resolution { int width, height; };
 }
+using game::Resolution;
 #define g_resolutions    ((const Resolution *)0x00665B40) /* by mode; 1 = 800x600, the menus */
 #define g_hwObjectsOff   GAME_VAR(int, 0x007B8E70)        /* GfxEngine reported hardware objects as not usable */
 #define g_hwOff          GAME_VAR(int, 0x007B8E6C)        /* ... hardware rendering as not usable at all */
 #define g_pGame          GAME_VAR(void *, 0x00A32A04)     /* the running game (NULL in the menus) */
 
 /* std::string::append(const char *, size_t) of MSVCP60 */
-#define MSVCP60_AppendN  ((MsvcString * (CC_THISCALL *)(MsvcString *, const char *, unsigned))IAT_PTR(0x005C13BC))
+#define MSVCP60_AppendN  ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const char *, unsigned))IAT_PTR(0x005C13BC))
 
 /* CGfxManager (CGfxManager.cpp): the graphics files; file n is loaded when its images are */
 static bool GfxSetLoaded(int set) { return g_pGfxManager->gfx[set].data != NULL; }
@@ -172,7 +181,7 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
         cfg.height = g_resolutions[1].height;
         mode       = 1;
         if (!g_pGfxEngine->RebuildRenderEnvironment(cfg)) {
-            MsvcString text;
+            msvc6::MsvcString text;
             text.InitEmpty();
             S4R_Trace("ERROR: GfxEngine could not be initialized: SWError %d, HWError %d!", swError, hwError);
             const char *sw = IsDirectXError(swError) ? kSwDirectX : kSwError;

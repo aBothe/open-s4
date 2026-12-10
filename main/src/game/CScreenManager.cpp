@@ -1,7 +1,10 @@
 /* CScreenManager.cpp - CScreenManager (CScreenManager.hpp): which GUI graphics file is shown */
 #include "s4.h"
+#include "engine/IGuiEngine.hpp"
+using engine::IGuiEngine;
+#include "game/CScreenManager.hpp"
+using game::CScreenManager;
 
-#define g_pScreenManager GAME_VAR(CScreenManager *, 0x00A30E54)
 
 /* 0x572530 */
 CScreenManager *CScreenManager::Construct()
@@ -13,27 +16,27 @@ CScreenManager *CScreenManager::Construct()
 /* 0x572480. bug of the original kept: when the allocation fails the null pointer is written through */
 CScreenManager *CScreenManager::Get()
 {
-    if (!g_pScreenManager) {
+    if (!CScreenManager::Current()) {
         CScreenManager *m = (CScreenManager *)operator new(sizeof(CScreenManager));
-        g_pScreenManager  = m ? m->Construct() : NULL;
-        g_pScreenManager->current = -1;
+        CScreenManager::Current()  = m ? m->Construct() : NULL;
+        CScreenManager::Current()->current = -1;
     }
-    return g_pScreenManager;
+    return CScreenManager::Current();
 }
 
 /* 0x5724F0 */
 void CScreenManager::Reset()
 {
-    if (g_pScreenManager)
-        g_pScreenManager->current = -1;
+    if (CScreenManager::Current())
+        CScreenManager::Current()->current = -1;
 }
 
 /* 0x572500 */
 void CScreenManager::Destroy()
 {
-    if (g_pScreenManager) {
-        operator delete(g_pScreenManager);
-        g_pScreenManager = NULL;
+    if (CScreenManager::Current()) {
+        operator delete(CScreenManager::Current());
+        CScreenManager::Current() = NULL;
     }
 }
 
@@ -67,7 +70,7 @@ bool CScreenManager::Show(int screen, void *guiSet, int dialog, GuiDialogProc pr
 }
 
 /* 0x5726B0 */
-int CScreenManager::Current()
+int CScreenManager::CurrentScreen()
 {
     if (!g_pGfxManager) {
         current = -1;
@@ -84,4 +87,4 @@ bool CC_THISCALL S4R_CScreenManager_Show(CScreenManager *self, int screen, void 
 {
     return self->Show(screen, guiSet, dialog, proc);
 }
-int CC_THISCALL S4R_CScreenManager_Current(CScreenManager *self) { return self->Current(); }
+int CC_THISCALL S4R_CScreenManager_Current(CScreenManager *self) { return self->CurrentScreen(); }

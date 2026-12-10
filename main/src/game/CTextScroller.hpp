@@ -31,12 +31,12 @@ struct CTextScroller {
 };
 }
 
-CTextScroller *CC_THISCALL S4R_CTextScroller_Init(CTextScroller *self, int wrapDlg, int wrapCtrl, int dlg, int ctrl, int visible);
-void CC_THISCALL S4R_CTextScroller_Up(CTextScroller *self);
-void CC_THISCALL S4R_CTextScroller_Down(CTextScroller *self);
-const char *CC_THISCALL S4R_CTextScroller_WrapLine(CTextScroller *self, const char *text);
-void CC_THISCALL S4R_CTextScroller_Layout(CTextScroller *self);
-void CC_THISCALL S4R_CTextScroller_SetText(CTextScroller *self, const char *text);
+game::CTextScroller *CC_THISCALL S4R_CTextScroller_Init(game::CTextScroller *self, int wrapDlg, int wrapCtrl, int dlg, int ctrl, int visible);
+void CC_THISCALL S4R_CTextScroller_Up(game::CTextScroller *self);
+void CC_THISCALL S4R_CTextScroller_Down(game::CTextScroller *self);
+const char *CC_THISCALL S4R_CTextScroller_WrapLine(game::CTextScroller *self, const char *text);
+void CC_THISCALL S4R_CTextScroller_Layout(game::CTextScroller *self);
+void CC_THISCALL S4R_CTextScroller_SetText(game::CTextScroller *self, const char *text);
 const char *CC_STDCALL S4R_CTextScroller_SkipLineEnd(const char *from, const char *end);
 
 #endif

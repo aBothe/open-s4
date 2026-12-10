@@ -1,5 +1,7 @@
 /* CMapObject.cpp - CMapObject (CMapObject.hpp) */
 #include "s4.h"
+#include "game/CMapObject.hpp"
+using game::CMapObject;
 
 #define g_mapSize GAME_VAR(int, 0x006829A8)
 

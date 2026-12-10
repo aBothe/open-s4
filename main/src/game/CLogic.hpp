@@ -8,15 +8,16 @@
 namespace game {
 class CLogic {
 public:
+    static CLogic *&Current() { return GAME_VAR(CLogic *, 0x00A32A28); } /* the pointer at 0xA32A28 */
     void Update();             /* 0x4b2860: the logic step of a tick */
     void SpreadLevels();       /* 0x4b2de0 */
     void UpdateCursor();       /* 0x4b2a20 */
     void UpdateAmbientSound(); /* 0x4b2d00 */
 };
 }
-void CC_THISCALL S4R_CLogic_Update(CLogic *self);
-void CC_THISCALL S4R_CLogic_SpreadLevels(CLogic *self);
-void CC_THISCALL S4R_CLogic_UpdateCursor(CLogic *self);
-void CC_THISCALL S4R_CLogic_UpdateAmbientSound(CLogic *self);
+void CC_THISCALL S4R_CLogic_Update(game::CLogic *self);
+void CC_THISCALL S4R_CLogic_SpreadLevels(game::CLogic *self);
+void CC_THISCALL S4R_CLogic_UpdateCursor(game::CLogic *self);
+void CC_THISCALL S4R_CLogic_UpdateAmbientSound(game::CLogic *self);
 
 #endif

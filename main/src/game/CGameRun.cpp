@@ -10,6 +10,23 @@
  * still original; the eco sectors are in CEcoSectorManager.cpp.
  */
 #include "s4.h"
+#include "game/script/CGameScriptManager.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
+using game::script::CGameScriptManager;
+using game::CEcoSectorManager;
+#include "util/CTraceRing.hpp"
+#include "game/CLogic.hpp"
+#include "game/CGameType.hpp"
+#include "game/CStatistic.hpp"
+#include "game/CTextMsgHandler.hpp"
+#include "game/ObjectBase.hpp"
+using util::CTraceRing;
+using util::STraceEntry;
+using game::CLogic;
+using game::CTextMsgHandler;
+using game::CGameType;
+using game::CStatistic;
+using game::ObjectBase;
 #include "util/Ftol.hpp"
 
 /* trace ring at *0x65D588: int next (negative = off), then 0x800 entries of 0x18 bytes */
@@ -29,7 +46,7 @@ static TraceEntry *TraceNext()
 }
 
 /* g_pGameType (0xA326C0): +0 current tick, +0x2c random seed, +0x30 random counter */
-#define GT_INT(off) (*(unsigned *)(GAME_VAR(char *, 0x00A326C0) + (off)))
+#define GT_INT(off) (*(unsigned *)((uint8_t *)CGameType::Current() + (off)))
 
 static void Trace(const char *format)
 {
@@ -43,13 +60,11 @@ static void Trace(const char *format)
 
 #define FUN_00415e80_Animal_Update   ((void (CC_THISCALL *)(void *))0x00415E80)
 
-#define g_pLogic      GAME_VAR(CLogic *, 0x00A32A28)
 #define g_pAI         GAME_VAR(void *, 0x0065F01C) /* virtual Update = slot 6 */
 #define g_pTiling     GAME_VAR(void *, 0x005F916C) /* virtual Update = slot 2 */
 #define g_pScript     GAME_VAR(void *, 0x007792A0)
 #define g_animals     ((void *)0x0068CDB8)
 #define g_ecoSectors  ((void *)0x00779890) /* CEcoSectorManager */
-#define g_statistic   ((void *)0x00795938) /* the object copied by CStateGame::OnGameEnd */
 
 #define g_pGameClock  GAME_VAR(char *, 0x00A32A04) /* +0x20: current tick */
 #define g_localPlayer GAME_VAR(int, 0x007D2080)
@@ -341,7 +356,7 @@ static void TraceSeed()
     }
     /* the statistics object (0x9A70 bytes) and the player colours */
     unsigned       sumStat = 0;
-    const uint8_t *stat    = (const uint8_t *)g_statistic;
+    const uint8_t *stat    = (const uint8_t *)&CStatistic::Instance();
     for (unsigned i = 0; i < 0x9A70; i++)
         sumStat = sumStat * 31 + stat[i];
     for (unsigned i = 0; i < 8 * 3; i++)
@@ -366,7 +381,7 @@ bool CC_CDECL S4R_GameRun_Run()
     ((void (CC_CDECL *)(void))0x004E4BD0)(); /* S4R_UpdateCamera */
     ((bool (CC_CDECL *)(void))0x004CAF90)(); /* S4R_CheckPlayTimeReminder */
     Trace((const char *)0x00654BE4); /* "--> Logic::Update()" */
-    ((void (CC_THISCALL *)(CLogic *))0x004B2860)(g_pLogic);
+    ((void (CC_THISCALL *)(CLogic *))0x004B2860)(CLogic::Current());
     Trace((const char *)0x00654BB8); /* "--> AI::Update()" */
     ((void (CC_THISCALL *)(void *))VFUNC(g_pAI, 6))(g_pAI);
     Trace((const char *)0x00654B88); /* "--> Tiling::Update()" */
@@ -382,7 +397,7 @@ bool CC_CDECL S4R_GameRun_Run()
     Trace((const char *)0x00654A94); /* "--> Minimap::Update()" */
     ((void (CC_CDECL *)(void))0x004F0BC0)(); /* S4R_UpdatePlayerColors */
     Trace((const char *)0x00654A60); /* "--> Statistic::Update()" */
-    S4R_Statistic_Update((char *)g_statistic);
+    S4R_Statistic_Update((char *)&CStatistic::Instance());
     Trace((const char *)0x00654A2C); /* "--> End of CGameRun::Run()" */
     TraceSeed();
     return true;

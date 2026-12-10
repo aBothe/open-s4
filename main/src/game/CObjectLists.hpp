@@ -11,9 +11,10 @@
    +0x1C + 4 * (kind + 83 * player). 0x4261D0 (original) counts them. */
 namespace game {
 struct CObjectLists {
+    static CObjectLists &Instance() { return GAME_VAR(CObjectLists, 0x006E4F80); } /* the object at 0x6E4F80 */
     int FirstObject(int player, int kind); /* 0x426020 (ret 8) */
 };
 }
-int CC_THISCALL S4R_CObjectLists_FirstObject(CObjectLists *self, int player, int kind);
+int CC_THISCALL S4R_CObjectLists_FirstObject(game::CObjectLists *self, int player, int kind);
 
 #endif

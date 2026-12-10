@@ -41,6 +41,6 @@ void CC_THISCALL S4R_CNetGame_SendTo(CNetGame *self, CEvn_Event *ev, uint8_t mas
 void *CC_THISCALL S4R_CNetGame_ctor(CNetGame *self, bool flag);
 
 /* 0x57C730 NetGame::Start (ret 0x10), rebuilt in CNetGame.cpp; the helpers it still calls are original, see there */
-bool CC_THISCALL S4R_CNetGame_Start(CNetGame *self, bool localCreator, int a2, int a3, const char *iniName);
+bool CC_THISCALL S4R_CNetGame_Start(game::net::CNetGame *self, bool localCreator, int a2, int a3, const char *iniName);
 
 #endif

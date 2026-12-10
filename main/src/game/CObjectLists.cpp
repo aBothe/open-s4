@@ -1,5 +1,7 @@
 /* CObjectLists.cpp - CObjectLists (CObjectLists.hpp) */
 #include "s4.h"
+#include "game/CObjectLists.hpp"
+using game::CObjectLists;
 
 /* 0x426020 */
 int CObjectLists::FirstObject(int player, int kind)

@@ -291,7 +291,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_cfgScrollStep         GAME_VAR(int, 0x007B8D78)
 
 /* Objects reached through global pointers */
-#define g_pFileSystem           GAME_VAR(CFileSystem *, 0x0065380C) /* -> object at 0x7B89B0 */
+#define g_pFileSystem           GAME_VAR(io::CFileSystem *, 0x0065380C) /* -> object at 0x7B89B0 */
 #define g_pDisplayInfo          GAME_VAR(void *, 0x00653B1C)  /* -> object at 0x7B89EC */
 #define g_pObj_65D6D0           GAME_VAR(void *, 0x0065D6D0)
 
@@ -318,7 +318,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 /* The settings of the game to be started (CGameSettings? object of 0x4C4 bytes) */
 #define g_gameSettings          GAME_VAR(char *, 0x007B65C0)
 #define GS_INT(off)             (*(int *)(g_gameSettings + (off)))
-#define g_pGameSettings         ((CGameSettings *)g_gameSettings) /* CGameSettings.cpp */
+#define g_pGameSettings         (game::CGameSettings::Current()) /* CGameSettings.cpp */
 
 /* State factories of states that are still original (the state list stores these functions) */
 #define STATE_MAIN_MENU         ((GameStateFactory)0x004D4A40) /* CStateMainMenu (rebuilt, the address is hooked) */
@@ -387,8 +387,8 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define FUN_0048cc80 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t))0x0048CC80)
 /* CGameStateHandler */
 /* CMapFile (io/CMapFile.hpp, the save and map chunk file): 0x480 bytes, used on the stack of the callers */
-#define CHUNKFILE_SIZE                      sizeof(CMapFile)
-#define CHUNKFILE(p)                        ((CMapFile *)(p))
+#define CHUNKFILE_SIZE                      sizeof(io::CMapFile)
+#define CHUNKFILE(p)                        ((io::CMapFile *)(p))
 /* the chunk finder of CMapFile (io/CMapFile_Read.cpp calls it): (this, id, a, &extra, &size) -> data, still original.
    Scope cut, not rebuilt: 874 bytes with the cache of decoded chunks; its tree iterators (0x405500, 0x405190) and the
    reference count it bumps in the cache-hit path are not understood yet */
@@ -511,19 +511,19 @@ int CC_CDECL     S4R_RandomDirection();          /* 0x4b29e0 */
 
 /* CSavegame.cpp */
 bool  CC_CDECL    S4R_WriteSave(const msvc6::MsvcString *name); /* 0x4e5d10 */
-void  CC_CDECL    S4R_WriteSection(CMapFile *f, const char *name, const char *alt); /* 0x4e5c50 */
-void  CC_CDECL    S4R_WriteObject(CMapFile *f, unsigned id, unsigned a, void *obj, const char *name, const char *alt); /* 0x4e5cd0 */
-bool  CC_CDECL    S4R_SaveCurrent(CMapFile *f); /* 0x4e7270 */
-bool  CC_CDECL    S4R_SaveWorld(CMapFile *f);   /* 0x4025c0 */
-void  CC_THISCALL S4R_Animals_Save(void *self, CMapFile *f); /* 0x414ea0 */
-void  CC_THISCALL S4R_Piles_Save(void *self, CMapFile *f);   /* 0x41ad60 */
-void  CC_THISCALL S4R_Vehicles_Save(void *self, CMapFile *f); /* 0x46b7a0 */
-void  CC_THISCALL S4R_DecoObjects_Save(void *self, CMapFile *f); /* 0x40e120 */
-void  CC_THISCALL S4R_FlyingEntities_Save(void *self, CMapFile *f); /* 0x46ee00 */
-void  CC_THISCALL S4R_Settlers_Save(void *self, CMapFile *f); /* 0x454b30 */
-void  CC_THISCALL S4R_Buildings_Save(void *self, CMapFile *f); /* 0x423f30 */
-void  CC_THISCALL S4R_MapObjects_Save(void *self, CMapFile *f); /* 0x475610 */
-void  CC_THISCALL S4R_EcoSectors_Save(void *self, CMapFile *f); /* 0x4a0140 */
+void  CC_CDECL    S4R_WriteSection(io::CMapFile *f, const char *name, const char *alt); /* 0x4e5c50 */
+void  CC_CDECL    S4R_WriteObject(io::CMapFile *f, unsigned id, unsigned a, void *obj, const char *name, const char *alt); /* 0x4e5cd0 */
+bool  CC_CDECL    S4R_SaveCurrent(io::CMapFile *f); /* 0x4e7270 */
+bool  CC_CDECL    S4R_SaveWorld(io::CMapFile *f);   /* 0x4025c0 */
+void  CC_THISCALL S4R_Animals_Save(void *self, io::CMapFile *f); /* 0x414ea0 */
+void  CC_THISCALL S4R_Piles_Save(void *self, io::CMapFile *f);   /* 0x41ad60 */
+void  CC_THISCALL S4R_Vehicles_Save(void *self, io::CMapFile *f); /* 0x46b7a0 */
+void  CC_THISCALL S4R_DecoObjects_Save(void *self, io::CMapFile *f); /* 0x40e120 */
+void  CC_THISCALL S4R_FlyingEntities_Save(void *self, io::CMapFile *f); /* 0x46ee00 */
+void  CC_THISCALL S4R_Settlers_Save(void *self, io::CMapFile *f); /* 0x454b30 */
+void  CC_THISCALL S4R_Buildings_Save(void *self, io::CMapFile *f); /* 0x423f30 */
+void  CC_THISCALL S4R_MapObjects_Save(void *self, io::CMapFile *f); /* 0x475610 */
+void  CC_THISCALL S4R_EcoSectors_Save(void *self, io::CMapFile *f); /* 0x4a0140 */
 
 /* CGameRun.cpp */
 bool  CC_CDECL    S4R_GameRun_Run();                                                          /* 0x4e5030: one game tick */

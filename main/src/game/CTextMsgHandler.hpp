@@ -28,6 +28,7 @@ struct SGameMessage {
 /* A std::vector<SGameMessage *> (VC6: allocator byte, first, last, end) */
 namespace game {
 struct SMessageVector {
+    static SMessageVector &Instance() { return GAME_VAR(SMessageVector, 0x007D20D0); } /* the queue at 0x7D20D0 */
     void          *alloc;
     SGameMessage **first, **last, **end;
 };
@@ -59,7 +60,7 @@ public:
     static void SetMaxMessages(unsigned n);                           /* 0x4f63b0 */
     static void PurgeUnclassified();                                  /* 0x4f6470 */
     static void Refresh(int force, int byte2);                        /* 0x4f6530: send the list to the GUI */
-    static bool CC_STDCALL HandleEvent(void *unused, CEvn_Event *ev); /* 0x4f61c0 (vtable slot 0) */
+    static bool CC_STDCALL HandleEvent(void *unused, engine::CEvn_Event *ev); /* 0x4f61c0 (vtable slot 0) */
 };
 }
 

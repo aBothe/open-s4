@@ -1,5 +1,7 @@
 /* CTextScroller.cpp - CTextScroller (CTextScroller.hpp): the text scroller of the briefing and other dialogs */
 #include "s4.h"
+#include "game/CTextScroller.hpp"
+using game::CTextScroller;
 
 #define mbs_ninc ((char *(CC_CDECL *)(const char *, size_t))IAT_PTR(0x005C16FC))
 #define mbs_ncmp ((int (CC_CDECL *)(const char *, const char *, size_t))IAT_PTR(0x005C1700))

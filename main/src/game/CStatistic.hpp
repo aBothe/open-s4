@@ -7,9 +7,10 @@
 /* CStatistic.cpp */
 
 /* CStatistic (RTTI, vtable 0x5D7D1C): the statistics of the running game, one at 0x795938. 0x9A70 bytes:
-   the vtable, 0x269A dwords of values and one more dword. Its per-tick update (S4R_Statistic_*) is in CStatistic.cpp. */
+   the vtable, 0x269A dwords of values and one more dword. Its per-tick update (S4R_Statistic_*) is in game::CStatistic.cpp. */
 namespace game {
 struct CStatistic {
+    static CStatistic &Instance() { return GAME_VAR(CStatistic, 0x00795938); } /* the object at 0x795938 */
     const void *vtable;
     char        data[0x9A68]; /* +0x04 */
     int         tail;         /* +0x9A6C: kept apart from the values */
@@ -21,10 +22,10 @@ struct CStatistic {
 };
 }
 
-CStatistic *CC_THISCALL S4R_CStatistic_Construct(CStatistic *self);
-void CC_THISCALL S4R_CStatistic_CopyStartValues(CStatistic *self);
-void CC_THISCALL S4R_CStatistic_Reset(CStatistic *self);
-void CC_THISCALL S4R_CStatistic_Assign(CStatistic *self, CStatistic *src);
+game::CStatistic *CC_THISCALL S4R_CStatistic_Construct(game::CStatistic *self);
+void CC_THISCALL S4R_CStatistic_CopyStartValues(game::CStatistic *self);
+void CC_THISCALL S4R_CStatistic_Reset(game::CStatistic *self);
+void CC_THISCALL S4R_CStatistic_Assign(game::CStatistic *self, game::CStatistic *src);
 
 /* the per-tick update, 0x4ba120 and its parts (CStatistic.cpp) */
 void CC_THISCALL S4R_Statistic_Update(char *self);

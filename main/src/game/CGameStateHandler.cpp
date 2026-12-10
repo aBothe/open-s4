@@ -4,6 +4,27 @@
  * The original keeps the handler's data in globals, so its members are static here.
  */
 #include "s4.h"
+#include "game/states/CGameState.hpp"
+#include "game/savegame/CStateLoadGame.hpp"
+#include "engine/IGuiEngine.hpp"
+#include "resources/CGfxManager.hpp"
+#include "resources/CSoundManager.hpp"
+#include "util/StaticRegistry.hpp"
+using game::states::CGameState;
+using game::savegame::SaveEntry;
+using engine::IGuiEngine;
+using engine::IGfxEngine;
+using resources::CGfxManager;
+using resources::CSoundManager;
+using util::RegistryHolder;
+using util::S4R_RegistryHolder_Get;
+using msvc6::CatchAllFrame;
+#include "game/CGameStateHandler.hpp"
+#include "game/CGameSettings.hpp"
+#include "engine/IEventEngine.hpp"
+using game::CGameStateHandler;
+using game::CGameSettings;
+using engine::CEvn_Event;
 
 /* g_stateList.insert(g_stateList.end(), GameState{factory, param}) */
 void CGameStateHandler::PushState(GameStateFactory factory, int param)
@@ -30,7 +51,7 @@ void S4R_SendCommand(unsigned type, unsigned wParam, unsigned lParam)
 /* std::string value = config["COMMANDLINE"][key] (default `def`); return value == compareTo */
 static bool CommandLineStringEquals(const char *key, const char *def, const char *compareTo, bool compareAsString)
 {
-    MsvcString defStr, cmpStr, value;
+    msvc6::MsvcString defStr, cmpStr, value;
     bool       equal;
 
     if (compareAsString)
@@ -129,7 +150,7 @@ bool CC_CDECL CGameStateHandler::Init()
     void *game = game_new(0x4C4);
     if (game)
         game = new (game) CGameSettings;
-    g_gameSettings = (char *)game;
+    CGameSettings::Current() = (CGameSettings *)game;
     if (!FUN_004eb620())
         return false;
 
@@ -137,7 +158,7 @@ bool CC_CDECL CGameStateHandler::Init()
     if (obj)
         obj = S4R_CNetGame_ctor((game::net::CNetGame *)obj, false);
     g_pNetGame = obj;
-    S4R_CNetGame_Start((game::net::CNetGame *)obj, 1, 1, *(int *)((char *)g_gameSettings + 0x58), NULL);
+    S4R_CNetGame_Start((game::net::CNetGame *)obj, 1, 1, CGameSettings::Current()->m_058, NULL);
 
     PushState(STATE_GAME, 0);
     g_stateListChanged = 1;

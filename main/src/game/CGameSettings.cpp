@@ -12,6 +12,10 @@
  * Not rebuilt (no caller): 0x4EE380, LoadMap's map part without the settings.
  */
 #include "s4.h"
+#include "io/CFile.hpp"
+using io::CFile;
+#include "game/CGameSettings.hpp"
+using game::CGameSettings;
 
 #define GAMETYPE_EMPTY_W ((const wchar_t *)0x007B76D0) /* L"" */
 
@@ -37,13 +41,13 @@
 #define crt_strncpy             ((char *(CC_CDECL *)(char *, const char *, size_t))IAT_PTR(0x005C1744))
 #define crt_strstr              ((char *(CC_CDECL *)(const char *, const char *))IAT_PTR(0x005C169C))
 #define shell_ShellExecuteA     ((HINSTANCE (WINAPI *)(HWND, const char *, const char *, const char *, const char *, int))IAT_PTR(0x005C17F4))
-#define MSVCP60_Append          ((MsvcString * (CC_THISCALL *)(MsvcString *, const MsvcString *, unsigned, unsigned))IAT_PTR(0x005C14AC))
+#define MSVCP60_Append          ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const msvc6::MsvcString *, unsigned, unsigned))IAT_PTR(0x005C14AC))
 #define MSVCP60_CStrFn          ((const void *)IAT_PTR(0x005C1424)) /* the address of std::string::c_str */
-#define MSVCP60_WEq             ((bool (CC_CDECL *)(const MsvcWString *, const wchar_t *))IAT_PTR(0x005C149C))
+#define MSVCP60_WEq             ((bool (CC_CDECL *)(const msvc6::MsvcWString *, const wchar_t *))IAT_PTR(0x005C149C))
 
 /* savegames (g_pObj_65D6D0): slot 8 tells a savegame name from a map; the others read its header */
-typedef bool(CC_THISCALL *SaveIsSaveProc)(void *, const MsvcString *, MsvcString *);
-typedef bool(CC_THISCALL *SaveFindProc)(void *, char *, MsvcString *);
+typedef bool(CC_THISCALL *SaveIsSaveProc)(void *, const msvc6::MsvcString *, msvc6::MsvcString *);
+typedef bool(CC_THISCALL *SaveFindProc)(void *, char *, msvc6::MsvcString *);
 typedef void(CC_THISCALL *SaveOpenProc)(void *, char *);
 typedef bool(CC_THISCALL *SaveOkProc)(void *);
 typedef void *(CC_THISCALL *SaveDataProc)(void *);
@@ -52,15 +56,15 @@ typedef void *(CC_THISCALL *SaveDataProc)(void *);
 #define g_pMapChecksum          GAME_VAR(void *, 0x0065D550)
 #define MapChecksum(a, b, c, d, e) \
     ((int (CC_THISCALL *)(void *, int, int, int, int, int))VFUNC(g_pMapChecksum, 0))(g_pMapChecksum, a, b, c, d, e)
-#define FUN_004ceda0_AIPlayerName ((MsvcWString * (CC_CDECL *)(MsvcWString *, int))0x004CEDA0) /* returns std::wstring */
+#define FUN_004ceda0_AIPlayerName ((msvc6::MsvcWString * (CC_CDECL *)(msvc6::MsvcWString *, int))0x004CEDA0) /* returns std::wstring */
 #define FUN_004f3230_TextIdByName ((int (CC_CDECL *)(const char *))0x004F3230)               /* -1: none */
 #define FUN_004f02c0_GameType     ((void (CC_THISCALL *)(CGameSettings *, int))0x004F02C0)
 #define g_gameTypeDefault         GAME_VAR(int, 0x00A31B30)
 /* texts of the briefing of a loaded savegame (cleared) */
-#define g_saveText0 (*(MsvcString *)0x007B43DC)
-#define g_saveText1 (*(MsvcString *)0x007B43EC)
-#define g_saveText2 (*(MsvcString *)0x007B43FC)
-#define g_saveText3 (*(MsvcString *)0x007B440C)
+#define g_saveText0 (*(msvc6::MsvcString *)0x007B43DC)
+#define g_saveText1 (*(msvc6::MsvcString *)0x007B43EC)
+#define g_saveText2 (*(msvc6::MsvcString *)0x007B43FC)
+#define g_saveText3 (*(msvc6::MsvcString *)0x007B440C)
 
 /* ------------------------------------------------------------------------ */
 /* construction                                                             */
@@ -196,7 +200,7 @@ int CGameSettings::CountHumans() const
 }
 
 /* 0x4EFDF0: the file name of a path, without directory and extension */
-extern "C" MsvcString *CC_CDECL S4R_FileTitle(MsvcString *out, const MsvcString *path)
+extern "C" msvc6::MsvcString *CC_CDECL S4R_FileTitle(msvc6::MsvcString *out, const msvc6::MsvcString *path)
 {
     char drive[4], fname[0x104], copy[0x104], dir[0x100], ext[0x100];
     /* bug of the original kept: a path of more than 259 characters overflows the copy */
@@ -207,14 +211,14 @@ extern "C" MsvcString *CC_CDECL S4R_FileTitle(MsvcString *out, const MsvcString 
 }
 
 /* 0x4EFF30 */
-MsvcString *CGameSettings::GetMapTitle(MsvcString *out) const
+msvc6::MsvcString *CGameSettings::GetMapTitle(msvc6::MsvcString *out) const
 {
     S4R_FileTitle(out, &m_mapFile);
     return out;
 }
 
 /* 0x4EFF60: only while m_4ac is set */
-void CGameSettings::SetPlayerName2(int player, const MsvcWString &name)
+void CGameSettings::SetPlayerName2(int player, const msvc6::MsvcWString &name)
 {
     if (m_4ac)
         m_playerName2[player].Assign(name);
@@ -225,12 +229,12 @@ void CGameSettings::SetPlayerName2(int player, const MsvcWString &name)
 /* ------------------------------------------------------------------------ */
 
 /* 0x4EE140: true when `name` is a savegame or a map whose checksum is `checksum` */
-bool CGameSettings::CheckMap(const MsvcString &name, int checksum)
+bool CGameSettings::CheckMap(const msvc6::MsvcString &name, int checksum)
 {
     if (((SaveIsSaveProc)VFUNC(g_pObj_65D6D0, 8))(g_pObj_65D6D0, &name, NULL))
         return true;
     m_mapFile.Assign(name);
-    MsvcString path;
+    msvc6::MsvcString path;
     path.InitEmpty();
     const char *s = name.CStr();
     if (crt_strstr(s, "Map\\") != s)
@@ -334,7 +338,7 @@ static void ReadDescription(char *desc, char *tips)
  *   aiType:     -1, or 0 / other for computer type 2 / 3
  *   mode:       8 (or map flag 0x80): no game type 5
  *   twoPlayers, notTwo: twoPlayers && !notTwo makes it a game of players 0 and 1 in teams 0 and 1 */
-bool CGameSettings::LoadMap(MsvcString name, int human, int arg2c, int preview, int checksums, int setup, int aiType,
+bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int arg2c, int preview, int checksums, int setup, int aiType,
                             int mode, int twoPlayers, int notTwo)
 {
     Reset();
@@ -343,7 +347,7 @@ bool CGameSettings::LoadMap(MsvcString name, int human, int arg2c, int preview, 
     if (aiType != -1)
         aiType = (aiType != 0) + 2;
     int mapType = 0, flags = 0; /* MA_GetMapData's second and third value */
-    MsvcString save;
+    msvc6::MsvcString save;
     save.InitEmpty();
     m_mapId       = 0;
     m_mapChecksum = 0;
@@ -403,7 +407,7 @@ bool CGameSettings::LoadMap(MsvcString name, int human, int arg2c, int preview, 
             else
                 m_playerType[i] = aiType == -1 ? 2 : aiType;
             if (m_playerType[i] != 1) {
-                MsvcWString ai;
+                msvc6::MsvcWString ai;
                 FUN_004ceda0_AIPlayerName(&ai, i);
                 m_playerName[i].Assign(ai);
                 ai.Free();
@@ -523,7 +527,7 @@ bool CGameSettings::LoadMap(MsvcString name, int human, int arg2c, int preview, 
                     m_playerType[i] = 1;
             }
             if ((m_playerType[i] == 2 || m_playerType[i] == 3) && MSVCP60_WEq(&m_playerName[i], GAMETYPE_EMPTY_W)) {
-                MsvcWString ai;
+                msvc6::MsvcWString ai;
                 FUN_004ceda0_AIPlayerName(&ai, i);
                 m_playerName[i].Assign(ai);
                 ai.Free();
@@ -628,9 +632,9 @@ bool CGameSettings::LoadMap(MsvcString name, int human, int arg2c, int preview, 
 /* ------------------------------------------------------------------------ */
 /* 0x4ED430: open a document (file / URL) with the shell; on failure the text of the error dialog is set   */
 /* ------------------------------------------------------------------------ */
-extern "C" bool CC_CDECL S4R_ShowHtml(MsvcString file, MsvcString params)
+extern "C" bool CC_CDECL S4R_ShowHtml(msvc6::MsvcString file, msvc6::MsvcString params)
 {
-    MsvcString target;
+    msvc6::MsvcString target;
     target.InitEmpty();
     target.Assign("");
     MSVCP60_Append(&target, &file, 0, MSVCP60_npos);
@@ -651,7 +655,7 @@ extern "C" bool CC_CDECL S4R_ShowHtml(MsvcString file, MsvcString params)
         return true;
     }
     /* the English text in `error` is not used; the error dialog shows the text of the table */
-    MsvcString error;
+    msvc6::MsvcString error;
     error.InitEmpty();
     int code = (int)(intptr_t)r;
     int text;
@@ -680,18 +684,18 @@ extern "C" {
 CGameSettings *CC_THISCALL S4R_CGameSettings_ctor(CGameSettings *self) { return new (self) CGameSettings; }
 void CC_THISCALL S4R_CGameSettings_dtor(CGameSettings *self) { self->~CGameSettings(); }
 void CC_THISCALL S4R_CGameSettings_Reset(CGameSettings *self) { self->Reset(); }
-bool CC_THISCALL S4R_CGameSettings_CheckMap(CGameSettings *self, const MsvcString *name, int checksum)
+bool CC_THISCALL S4R_CGameSettings_CheckMap(CGameSettings *self, const msvc6::MsvcString *name, int checksum)
 {
     return self->CheckMap(*name, checksum);
 }
-bool CC_THISCALL S4R_CGameSettings_LoadMap(CGameSettings *self, MsvcString name, int human, int arg2c, int preview,
+bool CC_THISCALL S4R_CGameSettings_LoadMap(CGameSettings *self, msvc6::MsvcString name, int human, int arg2c, int preview,
                                            int checksums, int setup, int aiType, int mode, int twoPlayers, int notTwo)
 {
     return self->LoadMap(name, human, arg2c, preview, checksums, setup, aiType, mode, twoPlayers, notTwo);
 }
 int CC_THISCALL S4R_CGameSettings_CountHumans(CGameSettings *self) { return self->CountHumans(); }
-MsvcString *CC_THISCALL S4R_CGameSettings_GetMapTitle(CGameSettings *self, MsvcString *out) { return self->GetMapTitle(out); }
-void CC_THISCALL S4R_CGameSettings_SetPlayerName2(CGameSettings *self, int player, const MsvcWString *name)
+msvc6::MsvcString *CC_THISCALL S4R_CGameSettings_GetMapTitle(CGameSettings *self, msvc6::MsvcString *out) { return self->GetMapTitle(out); }
+void CC_THISCALL S4R_CGameSettings_SetPlayerName2(CGameSettings *self, int player, const msvc6::MsvcWString *name)
 {
     self->SetPlayerName2(player, *name);
 }
@@ -706,11 +710,11 @@ void CC_THISCALL S4R_RandomizeRaces(void *self)
 {
     if (!*((char *)self + 0x41C4))
         return;
-    for (int i = 0; i < *(int *)(g_gameSettings + 0x300); i++) {
-        int *race = (int *)(g_gameSettings + 0x17C) + i;
+    for (int i = 0; i < CGameSettings::Current()->m_playerCount; i++) {
+        int *race = CGameSettings::Current()->m_race + i;
         if (*race != 5)
             continue;
-        if ((*(uint8_t *)(g_gameSettings + 0x218) & 1) &&
+        if ((CGameSettings::Current()->m_218 & 1) &&
             (g_pAddOn->IsAvailable() || g_pMissionCD2->IsAvailable() || g_pMissionCD3->IsAvailable())) {
             *race = crt_rand() & 3;
             if (*race == 3)

@@ -9,6 +9,12 @@
  * exactly as the original draws them.
  */
 #include "s4.h"
+#include "game/CLogic.hpp"
+#include "game/CGameType.hpp"
+#include "game/CStatistic.hpp"
+using game::CGameType;
+using game::CStatistic;
+using game::CLogic;
 
 /* ------------------------------------------------------------------------ */
 /* game data                                                                 */
@@ -17,7 +23,6 @@
 #define g_localPlayer      GAME_VAR(int, 0x007D2080)
 #define g_playerActive(n)  GAME_VAR(uint8_t, 0x007D19DC + 0x30 * (n))
 #define g_pGameClock       GAME_VAR(char *, 0x00A32A04) /* +0x20: current tick */
-#define g_pGameType        GAME_VAR(char *, 0x00A326C0) /* +0x2c random seed, +0x30 random counter */
 
 /* the selection (object at 0x794B98): +0x50 mode, +0x74/+0x78 std::vector<uint16_t> of object ids */
 #define g_selection        ((void *)0x00794B98)
@@ -56,7 +61,7 @@
 /* the game's random generator: seed = seed * 0x6C078965 + 1, counter + 1 */
 static unsigned NextRandom()
 {
-    unsigned *seed = (unsigned *)(g_pGameType + 0x2C), *counter = (unsigned *)(g_pGameType + 0x30);
+    unsigned *seed = (unsigned *)((uint8_t *)CGameType::Current() + 0x2C), *counter = (unsigned *)((uint8_t *)CGameType::Current() + 0x30);
     ++*counter;
     *seed = *seed * 0x6C078965u + 1;
     return *seed;
@@ -271,7 +276,7 @@ void CLogic::Update()
         if (Callback2 cb = *(Callback2 *)((char *)this + 0x10))
             cb((unsigned)LG_INT(0x14), 1, (unsigned)LG_INT(0x18));
         if (LG_BYTE(0x1C) == 1)
-            FUN_004ba360_Statistic((void *)0x00795938);
+            FUN_004ba360_Statistic(&CStatistic::Instance());
     } else if (phase == 0x0F) {
         FUN_004a0920_EcoSector((void *)0x00779890);
         FUN_004a0940_EcoSector((void *)0x00779890);

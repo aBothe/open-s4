@@ -9,8 +9,9 @@
 namespace game {
 class CGameSettings {           /* 0x4C4 bytes */
 public:
-    MsvcWString m_name;                 /* +0x000 */
-    MsvcString  m_mapFile;              /* +0x010: the map or savegame file */
+    static CGameSettings *&Current() { return GAME_VAR(CGameSettings *, 0x007B65C0); } /* the pointer at 0x7B65C0 (g_gameSettings) */
+    msvc6::MsvcWString m_name;                 /* +0x000 */
+    msvc6::MsvcString  m_mapFile;              /* +0x010: the map or savegame file */
     int         m_mapSize;              /* +0x020 */
     int         m_mapData24;            /* +0x024: MA_GetMapData, 1 for a savegame */
     int         m_mapData28;            /* +0x028 */
@@ -41,23 +42,23 @@ public:
     int         m_254;                  /* +0x254 */
     int         m_258[9];               /* +0x258 */
     int         m_27c;                  /* +0x27c */
-    MsvcString  m_280;                  /* +0x280 */
+    msvc6::MsvcString  m_280;                  /* +0x280 */
     int         m_gameMode;             /* +0x290: 3 campaign */
     uint8_t     m_294, pad295[3];       /* +0x294 */
     int         m_298;                  /* +0x298 */
-    MsvcString  m_29c;                  /* +0x29c */
+    msvc6::MsvcString  m_29c;                  /* +0x29c */
     uint8_t     m_2ac, pad2ad[3];       /* +0x2ac: with a human player */
     int         m_2b0;                  /* +0x2b0 */
     int         m_campaign;             /* +0x2b4 */
     int         m_mission;              /* +0x2b8: 0-based */
     uint8_t     m_2bc, pad2bd[3];       /* +0x2bc */
     int         m_2c0;                  /* +0x2c0 */
-    MsvcString  m_playerText;           /* +0x2c4: the second text of the last player of the map */
+    msvc6::MsvcString  m_playerText;           /* +0x2c4: the second text of the last player of the map */
     int         m_2d4;                  /* +0x2d4 */
     uint16_t    m_2d8;                  /* +0x2d8 */
     uint8_t     m_2da, pad2db;          /* +0x2da */
-    MsvcString  m_2dc;                  /* +0x2dc */
-    MsvcString  m_2ec;                  /* +0x2ec */
+    msvc6::MsvcString  m_2dc;                  /* +0x2dc */
+    msvc6::MsvcString  m_2ec;                  /* +0x2ec */
     uint16_t    m_2fc, pad2fe;          /* +0x2fc */
     int         m_playerCount;          /* +0x300 */
     int         m_mapFileSize;          /* +0x304 */
@@ -65,18 +66,18 @@ public:
     int         m_30c;                  /* +0x30c */
     uint8_t     m_310, m_311, m_312, m_313, m_314, m_315, m_316, m_317, m_318, pad319[3]; /* +0x310 */
     int         m_setupCount;           /* +0x31c */
-    MsvcString  m_briefingText;         /* +0x320 */
-    MsvcString  m_tipsText;             /* +0x330 */
-    MsvcString  m_title;                /* +0x340 */
-    MsvcString  m_subtitle;             /* +0x350 */
+    msvc6::MsvcString  m_briefingText;         /* +0x320 */
+    msvc6::MsvcString  m_tipsText;             /* +0x330 */
+    msvc6::MsvcString  m_title;                /* +0x340 */
+    msvc6::MsvcString  m_subtitle;             /* +0x350 */
     uint8_t     m_editorMap;            /* +0x360 */
     uint8_t     m_campaignMap;          /* +0x361 */
     uint8_t     m_362[9];               /* +0x362: a free slot of the map */
     uint8_t     m_36b[9];               /* +0x36b: random race */
     uint16_t   *m_preview;              /* +0x374: preview image (16 bit) */
     int         m_previewW, m_previewH; /* +0x378 */
-    MsvcWString m_playerName[9];        /* +0x380 */
-    MsvcWString m_playerName2[9];       /* +0x410 */
+    msvc6::MsvcWString m_playerName[9];        /* +0x380 */
+    msvc6::MsvcWString m_playerName2[9];       /* +0x410 */
     int         m_4a0;                  /* +0x4a0 */
     uint8_t     m_4a4, m_4a5, m_4a6, m_4a7; /* +0x4a4 */
     int         m_4a8;                  /* +0x4a8 */
@@ -88,31 +89,31 @@ public:
     CGameSettings();
     ~CGameSettings();
     void        Reset();
-    bool        LoadMap(MsvcString name, int human, int arg2c, int preview, int checksums, int setup, int aiType,
+    bool        LoadMap(msvc6::MsvcString name, int human, int arg2c, int preview, int checksums, int setup, int aiType,
                         int mode, int twoPlayers, int notTwo);
-    bool        CheckMap(const MsvcString &name, int checksum);
+    bool        CheckMap(const msvc6::MsvcString &name, int checksum);
     int         CountHumans() const;
-    MsvcString *GetMapTitle(MsvcString *out) const;
-    void        SetPlayerName2(int player, const MsvcWString &name);
+    msvc6::MsvcString *GetMapTitle(msvc6::MsvcString *out) const;
+    void        SetPlayerName2(int player, const msvc6::MsvcWString &name);
 };
 }
-static_assert(sizeof(CGameSettings) == 0x4C4, "CGameSettings");
-static_assert(__builtin_offsetof(CGameSettings, m_playerCount) == 0x300, "CGameSettings");
-static_assert(__builtin_offsetof(CGameSettings, m_briefingText) == 0x320, "CGameSettings");
-static_assert(__builtin_offsetof(CGameSettings, m_playerName) == 0x380, "CGameSettings");
-static_assert(__builtin_offsetof(CGameSettings, m_4a0) == 0x4A0, "CGameSettings");
+static_assert(sizeof(game::CGameSettings) == 0x4C4, "game::CGameSettings");
+static_assert(__builtin_offsetof(game::CGameSettings, m_playerCount) == 0x300, "game::CGameSettings");
+static_assert(__builtin_offsetof(game::CGameSettings, m_briefingText) == 0x320, "game::CGameSettings");
+static_assert(__builtin_offsetof(game::CGameSettings, m_playerName) == 0x380, "game::CGameSettings");
+static_assert(__builtin_offsetof(game::CGameSettings, m_4a0) == 0x4A0, "game::CGameSettings");
 
 /* hook targets */
 extern "C" {
-CGameSettings *CC_THISCALL S4R_CGameSettings_ctor(CGameSettings *self);
-void        CC_THISCALL S4R_CGameSettings_dtor(CGameSettings *self);
-void        CC_THISCALL S4R_CGameSettings_Reset(CGameSettings *self);
-bool        CC_THISCALL S4R_CGameSettings_CheckMap(CGameSettings *self, const MsvcString *name, int checksum);
-bool        CC_THISCALL S4R_CGameSettings_LoadMap(CGameSettings *self, MsvcString name, int human, int arg2c, int preview,
+game::CGameSettings *CC_THISCALL S4R_CGameSettings_ctor(game::CGameSettings *self);
+void        CC_THISCALL S4R_CGameSettings_dtor(game::CGameSettings *self);
+void        CC_THISCALL S4R_CGameSettings_Reset(game::CGameSettings *self);
+bool        CC_THISCALL S4R_CGameSettings_CheckMap(game::CGameSettings *self, const msvc6::MsvcString *name, int checksum);
+bool        CC_THISCALL S4R_CGameSettings_LoadMap(game::CGameSettings *self, msvc6::MsvcString name, int human, int arg2c, int preview,
                                                   int checksums, int setup, int aiType, int mode, int twoPlayers, int notTwo);
-int         CC_THISCALL S4R_CGameSettings_CountHumans(CGameSettings *self);
-MsvcString *CC_THISCALL S4R_CGameSettings_GetMapTitle(CGameSettings *self, MsvcString *out);
-void        CC_THISCALL S4R_CGameSettings_SetPlayerName2(CGameSettings *self, int player, const MsvcWString *name);
+int         CC_THISCALL S4R_CGameSettings_CountHumans(game::CGameSettings *self);
+msvc6::MsvcString *CC_THISCALL S4R_CGameSettings_GetMapTitle(game::CGameSettings *self, msvc6::MsvcString *out);
+void        CC_THISCALL S4R_CGameSettings_SetPlayerName2(game::CGameSettings *self, int player, const msvc6::MsvcWString *name);
 }
 
 #endif

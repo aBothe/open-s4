@@ -7,6 +7,14 @@
  * original; they call the constructor and destructor rebuilt here.
  */
 #include "s4.h"
+#include "game/CEndStatistic.hpp"
+#include "game/CStatistic.hpp"
+#include "game/CGameSettings.hpp"
+#include "game/CGameType.hpp"
+using game::CEndStatistic;
+using game::CStatistic;
+using game::CGameSettings;
+using game::CGameType;
 
 #define g_numPlayers GAME_VAR(int, 0x007D207C)
 #define g_playerTeam(p) GAME_VAR(int, 0x008076DC + 4 * (p))
@@ -45,7 +53,7 @@ void CC_CDECL S4R_WMove(uint16_t *dst, const uint16_t *src, unsigned n)
 }
 
 /* a copy of src as the original builds it inline: the allocator byte, then assign(src, 0, npos) */
-static MsvcWString *CopyWString(MsvcWString *out, const MsvcWString *src)
+static msvc6::MsvcWString *CopyWString(msvc6::MsvcWString *out, const msvc6::MsvcWString *src)
 {
     out->allocator = src->allocator;
     out->ptr       = NULL;
@@ -56,9 +64,9 @@ static MsvcWString *CopyWString(MsvcWString *out, const MsvcWString *src)
 }
 
 /* 0x4A4410 */
-MsvcWString *CC_CDECL S4R_PlayerRecordName(MsvcWString *out, int player)
+msvc6::MsvcWString *CC_CDECL S4R_PlayerRecordName(msvc6::MsvcWString *out, int player)
 {
-    return CopyWString(out, (const MsvcWString *)(g_playerRecord(player) + 0x14));
+    return CopyWString(out, (const msvc6::MsvcWString *)(g_playerRecord(player) + 0x14));
 }
 
 /* ------------------------------------------------------------------------ */
@@ -74,7 +82,7 @@ CEndStatistic *CEndStatistic::Construct()
     mapName.ptr       = NULL;
     mapName.len       = 0;
     mapName.res       = 0;
-    game_vec_ctor(names, sizeof(MsvcWString), 9, IAT_WString_ctor, IAT_WString_dtor);
+    game_vec_ctor(names, sizeof(msvc6::MsvcWString), 9, IAT_WString_ctor, IAT_WString_dtor);
     vtable = (const void *)0x005D70BC;
     Clear();
     return this;
@@ -83,7 +91,7 @@ CEndStatistic *CEndStatistic::Construct()
 /* 0x4A4080 */
 void CEndStatistic::Destruct()
 {
-    game_vec_dtor(names, sizeof(MsvcWString), 9, IAT_WString_dtor);
+    game_vec_dtor(names, sizeof(msvc6::MsvcWString), 9, IAT_WString_dtor);
     MSVCP60_Tidy(&mapName, true);
     mapName.ptr = NULL;
     mapName.len = 0;
@@ -115,14 +123,14 @@ void CEndStatistic::Store(CStatistic stats)
 {
     CStatistic::Assign(&stats);
     numPlayers = g_numPlayers;
-    char *gameType = GAME_VAR(char *, 0x00A326C0);
+    char *gameType = (char *)CGameType::Current();
     gameTime = *(int *)gameType;
-    MSVCP60_AssignStr(&mapName, (const MsvcString *)(GAME_VAR(char *, 0x007B65C0) + 0x10), 0, MSVCP60_npos);
-    hasGameInfo = (uint8_t)GAME_VAR(char *, 0x00A326C0)[0x34];
+    MSVCP60_AssignStr(&mapName, &CGameSettings::Current()->m_mapFile, 0, MSVCP60_npos);
+    hasGameInfo = (uint8_t)((char *)CGameType::Current())[0x34];
     if (hasGameInfo)
-        gameInfo = *(int *)(GAME_VAR(char *, 0x00A326C0) + 0x38);
+        gameInfo = *(int *)((char *)CGameType::Current() + 0x38);
     for (int p = 1; p <= numPlayers; p++) {
-        MsvcWString tmp;
+        msvc6::MsvcWString tmp;
         S4R_PlayerRecordName(&tmp, p);
         MSVCP60_WAssignStr(&names[p], &tmp, 0, MSVCP60_Wnpos);
         tmp.Free();
@@ -136,7 +144,7 @@ void CEndStatistic::Store(CStatistic stats)
 const char *CEndStatistic::MapName() { return mapName.ptr ? mapName.ptr : MsvcString_Nullstr; }
 
 /* 0x4A45B0 (ret 8) */
-MsvcWString *CEndStatistic::PlayerName(MsvcWString *out, int player) { return CopyWString(out, &names[player]); }
+msvc6::MsvcWString *CEndStatistic::PlayerName(msvc6::MsvcWString *out, int player) { return CopyWString(out, &names[player]); }
 
 CEndStatistic *CC_THISCALL S4R_CEndStatistic_Construct(CEndStatistic *self) { return self->Construct(); }
 void CC_THISCALL S4R_CEndStatistic_Destruct(CEndStatistic *self) { self->Destruct(); }
@@ -144,7 +152,7 @@ void CC_THISCALL S4R_CEndStatistic_Clear(CEndStatistic *self) { self->Clear(); }
 void CC_THISCALL S4R_CEndStatistic_MarkGameEnd(CEndStatistic *self) { self->MarkGameEnd(); }
 void CC_THISCALL S4R_CEndStatistic_Store(CEndStatistic *self, CStatistic stats) { self->Store(stats); }
 const char *CC_THISCALL S4R_CEndStatistic_MapName(CEndStatistic *self) { return self->MapName(); }
-MsvcWString *CC_THISCALL S4R_CEndStatistic_PlayerName(CEndStatistic *self, MsvcWString *out, int player)
+msvc6::MsvcWString *CC_THISCALL S4R_CEndStatistic_PlayerName(CEndStatistic *self, msvc6::MsvcWString *out, int player)
 {
     return self->PlayerName(out, player);
 }

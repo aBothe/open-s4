@@ -14,13 +14,14 @@
 namespace game {
 class CHJBMgr {
 public:
+    static CHJBMgr &Instance() { return GAME_VAR(CHJBMgr, 0x0072C408); } /* the object at 0x72C408 */
     const void *vtable;    /* +0x00 */
     int         asker;     /* +0x04: the player who asked, 0 none */
     uint8_t     votes[9];  /* +0x08: the answers of players 1..8 (index 0 unused) */
 
     bool Enabled();                          /* slot 0, 0x44de10: the GUI graphics of the cheat load (cached) */
     bool IsCommand(const char *text);        /* slot 1, 0x44de60 (ret 4): the text is "!hjb" */
-    bool IsSecretName(const MsvcWString *n); /* slot 2, 0x44de90 (ret 4): the player's name is the cheat's name */
+    bool IsSecretName(const msvc6::MsvcWString *n); /* slot 2, 0x44de90 (ret 4): the player's name is the cheat's name */
     void Ask(int player);                    /* slot 3, 0x44df70 (ret 4): the player asks the others */
     void Answer(int player, bool yes);       /* slot 4, 0x44dfd0 (ret 8): a player's answer */
     void Reset();                            /* slot 5, 0x44e0b0 */
@@ -31,15 +32,15 @@ public:
 };
 }
 
-bool CC_THISCALL S4R_CHJBMgr_Enabled(CHJBMgr *self);
-bool CC_THISCALL S4R_CHJBMgr_IsCommand(CHJBMgr *self, const char *text);
-bool CC_THISCALL S4R_CHJBMgr_IsSecretName(CHJBMgr *self, const MsvcWString *name);
-void CC_THISCALL S4R_CHJBMgr_Ask(CHJBMgr *self, int player);
-void CC_THISCALL S4R_CHJBMgr_Answer(CHJBMgr *self, int player, int yes);
-void CC_THISCALL S4R_CHJBMgr_Reset(CHJBMgr *self);
-bool CC_THISCALL S4R_CHJBMgr_Validate(CHJBMgr *self);
-void CC_THISCALL S4R_CHJBMgr_Activate(CHJBMgr *self, int player);
-bool CC_THISCALL S4R_CHJBMgr_CheckDataFile(CHJBMgr *self);
-CHJBMgr *CC_THISCALL S4R_CHJBMgr_Construct(CHJBMgr *self);
+bool CC_THISCALL S4R_CHJBMgr_Enabled(game::CHJBMgr *self);
+bool CC_THISCALL S4R_CHJBMgr_IsCommand(game::CHJBMgr *self, const char *text);
+bool CC_THISCALL S4R_CHJBMgr_IsSecretName(game::CHJBMgr *self, const msvc6::MsvcWString *name);
+void CC_THISCALL S4R_CHJBMgr_Ask(game::CHJBMgr *self, int player);
+void CC_THISCALL S4R_CHJBMgr_Answer(game::CHJBMgr *self, int player, int yes);
+void CC_THISCALL S4R_CHJBMgr_Reset(game::CHJBMgr *self);
+bool CC_THISCALL S4R_CHJBMgr_Validate(game::CHJBMgr *self);
+void CC_THISCALL S4R_CHJBMgr_Activate(game::CHJBMgr *self, int player);
+bool CC_THISCALL S4R_CHJBMgr_CheckDataFile(game::CHJBMgr *self);
+game::CHJBMgr *CC_THISCALL S4R_CHJBMgr_Construct(game::CHJBMgr *self);
 
 #endif

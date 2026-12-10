@@ -1,5 +1,7 @@
 /* CGameType.cpp - the hook entry points of CGameType (CGameType.hpp) */
 #include "s4.h"
+#include "game/CGameType.hpp"
+using game::CGameType;
 
 static_assert(offsetof(CGameType, type) == 0x3C, "CGameType layout");
 static_assert(offsetof(CGameType, flag67) == 0x67, "CGameType layout");

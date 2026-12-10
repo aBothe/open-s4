@@ -63,15 +63,15 @@ struct MsvcString {
 };
 
 /* MSVCP60 imports used by S4_Main, called through S4_Main's IAT so the very same DLL code runs. */
-#define MSVCP60_Tidy    ((void (CC_THISCALL *)(MsvcString *, bool))IAT_PTR(0x005C153C))
-#define MSVCP60_Assign  ((MsvcString * (CC_THISCALL *)(MsvcString *, const char *, unsigned))IAT_PTR(0x005C156C))
-#define MSVCP60_EqCStr  ((bool (CC_CDECL *)(const MsvcString *, const char *))IAT_PTR(0x005C1430))
-#define MSVCP60_NeCStr  ((bool (CC_CDECL *)(const MsvcString *, const char *))IAT_PTR(0x005C1494))
-#define MSVCP60_EqStr   ((bool (CC_CDECL *)(const MsvcString *, const MsvcString *))IAT_PTR(0x005C14C4))
-#define MSVCP60_AssignStr ((MsvcString * (CC_THISCALL *)(MsvcString *, const MsvcString *, unsigned, unsigned))IAT_PTR(0x005C1594))
-#define MSVCP60_CompareCStr ((int (CC_THISCALL *)(const MsvcString *, unsigned, unsigned, const char *, unsigned))IAT_PTR(0x005C142C))
-#define MSVCP60_CopyCtor ((MsvcString * (CC_THISCALL *)(MsvcString *, const MsvcString *))IAT_PTR(0x005C13B0))
-#define MSVCP60_CtorAlloc ((MsvcString * (CC_THISCALL *)(MsvcString *, const void *))IAT_PTR(0x005C1568))
+#define MSVCP60_Tidy    ((void (CC_THISCALL *)(msvc6::MsvcString *, bool))IAT_PTR(0x005C153C))
+#define MSVCP60_Assign  ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const char *, unsigned))IAT_PTR(0x005C156C))
+#define MSVCP60_EqCStr  ((bool (CC_CDECL *)(const msvc6::MsvcString *, const char *))IAT_PTR(0x005C1430))
+#define MSVCP60_NeCStr  ((bool (CC_CDECL *)(const msvc6::MsvcString *, const char *))IAT_PTR(0x005C1494))
+#define MSVCP60_EqStr   ((bool (CC_CDECL *)(const msvc6::MsvcString *, const msvc6::MsvcString *))IAT_PTR(0x005C14C4))
+#define MSVCP60_AssignStr ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const msvc6::MsvcString *, unsigned, unsigned))IAT_PTR(0x005C1594))
+#define MSVCP60_CompareCStr ((int (CC_THISCALL *)(const msvc6::MsvcString *, unsigned, unsigned, const char *, unsigned))IAT_PTR(0x005C142C))
+#define MSVCP60_CopyCtor ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const msvc6::MsvcString *))IAT_PTR(0x005C13B0))
+#define MSVCP60_CtorAlloc ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const void *))IAT_PTR(0x005C1568))
 #define MSVCP60_npos    (*(const unsigned *)IAT_PTR(0x005C1558))
 #define MSVCP60_Lockit_ctor ((void *(CC_THISCALL *)(void *))IAT_PTR(0x005C1538))  /* std::_Lockit */
 #define MSVCP60_Lockit_dtor ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C1534))
@@ -108,12 +108,12 @@ struct MsvcWString {
     void           Assign(const MsvcWString &other);
     const wchar_t *CStr() const;
 };
-#define MSVCP60_WTidy      ((void (CC_THISCALL *)(MsvcWString *, bool))IAT_PTR(0x005C14DC))
-#define MSVCP60_WAssign    ((MsvcWString * (CC_THISCALL *)(MsvcWString *, const wchar_t *, unsigned))IAT_PTR(0x005C14A0))
-#define MSVCP60_WAssignStr ((MsvcWString * (CC_THISCALL *)(MsvcWString *, const MsvcWString *, unsigned, unsigned))IAT_PTR(0x005C150C))
-#define MSVCP60_WGrow      ((bool (CC_THISCALL *)(MsvcWString *, unsigned, bool))IAT_PTR(0x005C1414))  /* _Grow(n, keep) */
-#define MSVCP60_Grow       ((bool (CC_THISCALL *)(MsvcString *, unsigned, bool))IAT_PTR(0x005C154C))   /* _Grow(n, keep) */
-#define MSVCP60_WErase     ((MsvcWString * (CC_THISCALL *)(MsvcWString *, unsigned, unsigned))IAT_PTR(0x005C14C8))
+#define MSVCP60_WTidy      ((void (CC_THISCALL *)(msvc6::MsvcWString *, bool))IAT_PTR(0x005C14DC))
+#define MSVCP60_WAssign    ((msvc6::MsvcWString * (CC_THISCALL *)(msvc6::MsvcWString *, const wchar_t *, unsigned))IAT_PTR(0x005C14A0))
+#define MSVCP60_WAssignStr ((msvc6::MsvcWString * (CC_THISCALL *)(msvc6::MsvcWString *, const msvc6::MsvcWString *, unsigned, unsigned))IAT_PTR(0x005C150C))
+#define MSVCP60_WGrow      ((bool (CC_THISCALL *)(msvc6::MsvcWString *, unsigned, bool))IAT_PTR(0x005C1414))  /* _Grow(n, keep) */
+#define MSVCP60_Grow       ((bool (CC_THISCALL *)(msvc6::MsvcString *, unsigned, bool))IAT_PTR(0x005C154C))   /* _Grow(n, keep) */
+#define MSVCP60_WErase     ((msvc6::MsvcWString * (CC_THISCALL *)(msvc6::MsvcWString *, unsigned, unsigned))IAT_PTR(0x005C14C8))
 #define MSVCP60_Wnpos      (*(const unsigned *)IAT_PTR(0x005C1508))
 #define MsvcWString_Nullstr ((const wchar_t *)IAT_PTR(0x005C14D8))
 

@@ -2,6 +2,11 @@
  * CHJBMgr.cpp - CHJBMgr (0x72C408): the "!hjb" cheat of a game and the check of its data file
  */
 #include "s4.h"
+#include "io/CFile.hpp"
+using io::CFile;
+using msvc6::CatchAllFrame;
+#include "game/CHJBMgr.hpp"
+using game::CHJBMgr;
 
 #define g_numPlayers   GAME_VAR(int, 0x007D207C)
 #define g_localPlayer  GAME_VAR(int, 0x007D2080)
@@ -51,7 +56,7 @@ bool CHJBMgr::IsCommand(const char *text)
 }
 
 /* 0x44DE90 (ret 4): the name L"Jodwein" */
-bool CHJBMgr::IsSecretName(const MsvcWString *name)
+bool CHJBMgr::IsSecretName(const msvc6::MsvcWString *name)
 {
     const wchar_t *secret = (const wchar_t *)0x00629BD0;
     unsigned       n      = 0;
@@ -135,13 +140,13 @@ bool CHJBMgr::CheckDataFile()
 {
     char name[12];
     __builtin_memcpy(name, (const void *)0x00629C60, 12); /* "HJB2001.dat" */
-    MsvcString found;
+    msvc6::MsvcString found;
     found.allocator = 0;
     found.ptr       = NULL;
     found.len       = 0;
     found.res       = 0;
     void *fs        = g_pFileSystem;
-    ((void (CC_THISCALL *)(void *, MsvcString *, const char *, unsigned))VFUNC(fs, 2))(fs, &found, name, 0x100010);
+    ((void (CC_THISCALL *)(void *, msvc6::MsvcString *, const char *, unsigned))VFUNC(fs, 2))(fs, &found, name, 0x100010);
     if (found.len == 0) {
         found.Free();
         return false;
@@ -181,7 +186,7 @@ bool CHJBMgr::CheckDataFile()
 
 bool CC_THISCALL S4R_CHJBMgr_Enabled(CHJBMgr *self) { return self->Enabled(); }
 bool CC_THISCALL S4R_CHJBMgr_IsCommand(CHJBMgr *self, const char *text) { return self->IsCommand(text); }
-bool CC_THISCALL S4R_CHJBMgr_IsSecretName(CHJBMgr *self, const MsvcWString *name) { return self->IsSecretName(name); }
+bool CC_THISCALL S4R_CHJBMgr_IsSecretName(CHJBMgr *self, const msvc6::MsvcWString *name) { return self->IsSecretName(name); }
 void CC_THISCALL S4R_CHJBMgr_Ask(CHJBMgr *self, int player) { self->Ask(player); }
 void CC_THISCALL S4R_CHJBMgr_Answer(CHJBMgr *self, int player, int yes) { self->Answer(player, yes != 0); }
 void CC_THISCALL S4R_CHJBMgr_Reset(CHJBMgr *self) { self->Reset(); }

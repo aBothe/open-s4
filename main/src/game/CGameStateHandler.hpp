@@ -6,7 +6,7 @@
 #include "game/states/CGameState.hpp"
 
 /* Game state machine (CGameStateHandler): std::list<GameState> of states still to come */
-typedef CGameState *(CC_CDECL *GameStateFactory)(int param);
+typedef game::states::CGameState *(CC_CDECL *GameStateFactory)(int param);
 struct GameState { GameStateFactory factory; int param; };
 struct StateNode { StateNode *next, *prev; GameState value; };
 

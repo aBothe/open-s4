@@ -124,7 +124,7 @@ void CExtraCD::ShowStartScreenOf(const char *guiSetFile, int screen, bool onlyIf
     if (alwaysLoad || !m_guiSet)
         LoadGuiSet(guiSetFile);
     CScreenManager *mgr = CScreenManager::Get();
-    if (onlyIfNotShown && mgr->Current() == screen)
+    if (onlyIfNotShown && mgr->CurrentScreen() == screen)
         return;
     mgr->Show(screen, m_guiSet, a, (GuiDialogProc)(uintptr_t)b);
 }

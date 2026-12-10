@@ -3,6 +3,14 @@
  * update every game tick (0x4BA120 and its parts), with the per-player statistic (0x4B9CE0)
  */
 #include "s4.h"
+#include "game/CStatistic.hpp"
+#include "game/CGameSettings.hpp"
+#include "game/CGameType.hpp"
+#include "game/CObjectLists.hpp"
+using game::CGameSettings;
+using game::CGameType;
+using game::CObjectLists;
+using game::CStatistic;
 
 #define g_localPlayer GAME_VAR(int, 0x007D2080)
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
@@ -66,7 +74,6 @@ void CC_THISCALL S4R_CStatistic_Assign(CStatistic *self, CStatistic *src) { self
 /* ------------------------------------------------------------------------ */
 
 /* a record of 0x1128 bytes per player p at this + 4 + 0x1128 * p (player 0 unused) */
-#define g_pGameSettingsObj  GAME_VAR(char *, 0x007B65C0)
 #define g_statSnapshotDone  GAME_VAR(uint8_t, 0x0079F3C4)
 
 /* 0x4BA0B0: land share in percent (the tiling's area of the player * 100 / all land), and its maximum */
@@ -115,7 +122,7 @@ void CC_THISCALL S4R_Statistic_UpdateValues(char *self)
 #define STAT_I(rec, off)  (*(int *)((rec) + (off)))
 #define FUN_00507950_AiPlayerValue ((int (CC_CDECL *)(int))0x00507950)  /* the first value of an AI player (0 if none) */
 #define FUN_004261d0_BuildingsPair ((int (CC_THISCALL *)(void *, int, int, int))0x004261D0) /* a = player, b = index, c = 0 first dword, 1 second, 2 sum */
-#define BUILDINGS_OBJ     ((void *)0x006E4F80)
+#define BUILDINGS_OBJ     (&CObjectLists::Instance())
 #define g_statDivisor     GAME_VAR(int, 0x0079F3B0) /* the divisor of the statistic (1000 when not positive) */
 
 /* 0x4b9ce0: the statistic of player p (1-based) in the record at `rec` (this = the record of p, at base + 4 + 0x1128 * p).
@@ -132,7 +139,7 @@ void CC_THISCALL S4R_PlayerStat_Update(char *rec, int player)
     } else {
         int  s1   = STAT_I(rec, 0xBA8) + STAT_I(rec, 0xBAC) * 2 + STAT_I(rec, 0xBA4);
         int  kind = *(int *)(0x007D19D8 + 0x30 * player);
-        bool isAi = g_gameSettings && (kind == 2 || kind == 3) &&
+        bool isAi = CGameSettings::Current() && (kind == 2 || kind == 3) &&
                     ((char (CC_THISCALL *)(void *))VFUNC(g_pAI, 4))(g_pAI) && FUN_00507950_AiPlayerValue(player) >= 2;
         int c = isAi ? s1 : (STAT_I(rec, 0xBB4) + STAT_I(rec, 0xBB8) * 2 + STAT_I(rec, 0xBB0)) * 2;
 
@@ -160,7 +167,7 @@ void CC_THISCALL S4R_PlayerStat_Update(char *rec, int player)
         }
     }
 
-    char *gt = GAME_VAR(char *, 0x00A326C0);
+    char *gt = (char *)CGameType::Current();
     if (gt && *(int *)(gt + 0x50) == 3)
         v = (v < 4) ? 1 : (v + ((v >> 31) & 3)) >> 2;
 
@@ -187,7 +194,7 @@ void CC_THISCALL S4R_Statistic_Update(char *self)
     S4R_Statistic_UpdateLand(self);
     S4R_Statistic_UpdateValues(self);
     S4R_Statistic_UpdatePlayers(self);
-    if (*(int *)(g_pGameSettingsObj + 0x2C0) > 0 && !g_statSnapshotDone) {
+    if (CGameSettings::Current()->m_2c0 > 0 && !g_statSnapshotDone) {
         g_statSnapshotDone = 1;
         for (int i = 0; i < 9; i++)
             memcpy((char *)self + 0x107C + 0x1128 * i, (char *)self + 0xA08 + 0x1128 * i, 0x2B * 4);

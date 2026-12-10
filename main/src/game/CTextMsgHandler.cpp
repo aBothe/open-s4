@@ -6,8 +6,16 @@
  * 0x7D20E8). Their timers run down every 20th tick (HandleEvent, event 0x15).
  */
 #include "s4.h"
+#include "config/CConfigManager.hpp"
+#include "engine/IEventEngine.hpp"
+using config::CConfigManager;
+using engine::CEvn_Event;
+using engine::IEventEngine;
+using game::SMessageVector;
+#include "game/CTextMsgHandler.hpp"
+using game::CTextMsgHandler;
+using game::SGameMessage;
 
-#define g_msgs         GAME_VAR(SMessageVector, 0x007D20D0)
 #define g_maxMessages  GAME_VAR(unsigned, 0x0065DCA0)
 #define g_msgDuration  GAME_VAR(int, 0x007D20C8)  /* the shown time, halved into the message's timer */
 #define g_msgTickCount GAME_VAR(int, 0x007D2728)
@@ -20,7 +28,7 @@
 
 static_assert(sizeof(SGameMessage) == 0x24, "SGameMessage layout");
 
-static unsigned VecSize() { return g_msgs.first ? (unsigned)(g_msgs.last - g_msgs.first) : 0; }
+static unsigned VecSize() { return SMessageVector::Instance().first ? (unsigned)(SMessageVector::Instance().last - SMessageVector::Instance().first) : 0; }
 
 static void FreeText(SGameMessage *m)
 {
@@ -39,9 +47,9 @@ static void FreeMessage(SGameMessage *m)
 
 static void EraseAt(SGameMessage **it)
 {
-    for (SGameMessage **p = it + 1; p != g_msgs.last; p++)
+    for (SGameMessage **p = it + 1; p != SMessageVector::Instance().last; p++)
         p[-1] = *p;
-    g_msgs.last--;
+    SMessageVector::Instance().last--;
 }
 
 /* a new zeroed message with the timer of a message line message */
@@ -137,7 +145,7 @@ int CTextMsgHandler::PlayerClass(int player)
 /* 0x4F66D0: an equal message (id, param, position) is queued already */
 bool CTextMsgHandler::IsDuplicate(const SGameMessage *m)
 {
-    for (SGameMessage **it = g_msgs.first; it != g_msgs.last; it++) {
+    for (SGameMessage **it = SMessageVector::Instance().first; it != SMessageVector::Instance().last; it++) {
         const SGameMessage *q = *it;
         if (m->textId == q->textId && m->param == q->param && m->posX == q->posX && m->posY == q->posY)
             return true;
@@ -149,23 +157,23 @@ bool CTextMsgHandler::IsDuplicate(const SGameMessage *m)
 void CTextMsgHandler::Add(SGameMessage *m)
 {
     if (VecSize() >= g_maxMessages) {
-        FreeMessage(*g_msgs.first);
-        EraseAt(g_msgs.first);
+        FreeMessage(*SMessageVector::Instance().first);
+        EraseAt(SMessageVector::Instance().first);
     }
-    if (g_msgs.end - g_msgs.last >= 1) {
-        *g_msgs.last++ = m;
+    if (SMessageVector::Instance().end - SMessageVector::Instance().last >= 1) {
+        *SMessageVector::Instance().last++ = m;
     } else {
         int size   = (int)VecSize();
-        int growth = (g_msgs.first && size > 1) ? size : 1;
+        int growth = (SMessageVector::Instance().first && size > 1) ? size : 1;
         int total  = size + growth;
         SGameMessage **mem = (SGameMessage **)operator new((size_t)(total < 0 ? 0 : total) * 4);
         for (int i = 0; i < size; i++)
-            mem[i] = g_msgs.first[i];
+            mem[i] = SMessageVector::Instance().first[i];
         mem[size] = m;
-        operator delete(g_msgs.first);
-        g_msgs.end   = mem + total;
-        g_msgs.first = mem;
-        g_msgs.last  = mem + size + 1;
+        operator delete(SMessageVector::Instance().first);
+        SMessageVector::Instance().end   = mem + total;
+        SMessageVector::Instance().first = mem;
+        SMessageVector::Instance().last  = mem + size + 1;
     }
     Refresh(0, 1);
 }
@@ -322,8 +330,8 @@ bool CTextMsgHandler::ShowPlayerMessage(int textId, int param)
 void CTextMsgHandler::Age()
 {
     bool visibleGone = false;
-    SGameMessage **it = g_msgs.first;
-    while (it != g_msgs.last) {
+    SGameMessage **it = SMessageVector::Instance().first;
+    while (it != SMessageVector::Instance().last) {
         SGameMessage *m = *it;
         if (m->timer > 0)
             m->timer--;
@@ -343,20 +351,20 @@ void CTextMsgHandler::Age()
 /* 0x4F60A0 */
 void CTextMsgHandler::Clear()
 {
-    while (g_msgs.first && (VecSize() != 0)) {
-        FreeMessage(*g_msgs.first);
-        EraseAt(g_msgs.first);
+    while (SMessageVector::Instance().first && (VecSize() != 0)) {
+        FreeMessage(*SMessageVector::Instance().first);
+        EraseAt(SMessageVector::Instance().first);
     }
 }
 
 /* 0x4F6240: read the newest unread message */
 void CTextMsgHandler::ActivateLast()
 {
-    if (!g_msgs.first || VecSize() == 0)
+    if (!SMessageVector::Instance().first || VecSize() == 0)
         return;
     int n = (int)VecSize();
     int index = -1;
-    for (SGameMessage **it = g_msgs.first; n > 0; it++, n--)
+    for (SGameMessage **it = SMessageVector::Instance().first; n > 0; it++, n--)
         if (!(*it)->hidden)
             index++;
     if (index >= 0)
@@ -371,7 +379,7 @@ void CTextMsgHandler::Activate(int index)
         return;
     int seen = -1;
     for (int i = 0; i < size; i++) {
-        SGameMessage *m = g_msgs.first[i];
+        SGameMessage *m = SMessageVector::Instance().first[i];
         if (!m->hidden)
             seen++;
         if (seen != index)
@@ -396,17 +404,17 @@ void CTextMsgHandler::SetMaxMessages(unsigned n)
     g_maxMessages = n;
     if (VecSize() < n)
         return;
-    SGameMessage **it = g_msgs.first;
-    if (it == g_msgs.last)
+    SGameMessage **it = SMessageVector::Instance().first;
+    if (it == SMessageVector::Instance().last)
         return;
     for (;;) {
-        if (!g_msgs.first)
+        if (!SMessageVector::Instance().first)
             return;
         if (VecSize() <= g_maxMessages)
             return;
         FreeMessage(*it);
         EraseAt(it);
-        if (it == g_msgs.last)
+        if (it == SMessageVector::Instance().last)
             return;
     }
 }
@@ -415,8 +423,8 @@ void CTextMsgHandler::SetMaxMessages(unsigned n)
 void CTextMsgHandler::PurgeUnclassified()
 {
     bool removed = false;
-    SGameMessage **it = g_msgs.first;
-    while (it != g_msgs.last) {
+    SGameMessage **it = SMessageVector::Instance().first;
+    while (it != SMessageVector::Instance().last) {
         SGameMessage *m = *it;
         if (m->reclassify && !Classify(GetKey(m->textId), NULL)) {
             FreeMessage(m);
@@ -435,9 +443,9 @@ void CTextMsgHandler::PurgeUnclassified()
 void CTextMsgHandler::Refresh(int force, int byte2)
 {
     int count = 0;
-    SGameMessage **last = g_msgs.last;
+    SGameMessage **last = SMessageVector::Instance().last;
     SGameMessage **cur  = last;
-    for (SGameMessage **it = g_msgs.first; it != g_msgs.last; it++) {
+    for (SGameMessage **it = SMessageVector::Instance().first; it != SMessageVector::Instance().last; it++) {
         SGameMessage *m = *it;
         cur = it;
         if (!m->hidden) {
@@ -447,7 +455,7 @@ void CTextMsgHandler::Refresh(int force, int byte2)
             count++;
         }
     }
-    last = g_msgs.last;
+    last = SMessageVector::Instance().last;
     unsigned type = (g_msgBigFlag != 0 || (char)force != 0) ? 0x268 : 0x267;
     if (cur != last) {
         int id = (*cur)->textId;

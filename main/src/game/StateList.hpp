@@ -30,9 +30,9 @@ static_assert(sizeof(StateNode) == 0x10, "StateNode");
 
 /* hook entry points (original addresses in the comments); the thiscall ones take the list in ECX */
 namespace game {
-StateNode **CC_THISCALL S4R_StateList_Erase(StateList *self, StateNode **out, StateNode *first, StateNode *last); /* 0x4ed850 */
-StateNode **CC_THISCALL S4R_StateList_Insert(StateList *self, StateNode **out, StateNode *where, const GameState *value); /* 0x4be800 */
-void CC_THISCALL S4R_StateList_PushBack(StateList *self, const GameState *value);                                 /* 0x4bf960 */
+StateNode **CC_THISCALL S4R_StateList_Erase(game::StateList *self, StateNode **out, StateNode *first, StateNode *last); /* 0x4ed850 */
+StateNode **CC_THISCALL S4R_StateList_Insert(game::StateList *self, StateNode **out, StateNode *where, const GameState *value); /* 0x4be800 */
+void CC_THISCALL S4R_StateList_PushBack(game::StateList *self, const GameState *value);                                 /* 0x4bf960 */
 void CC_CDECL    S4R_GameState_Copy(GameState *dst, const GameState *src);                                       /* 0x4c0230 */
 }
 

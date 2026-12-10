@@ -1,5 +1,9 @@
 /* CMapHeader.cpp - CMapHeader (CMapHeader.hpp) */
 #include "s4.h"
+#include "addons/IExtraCD.hpp"
+#include "game/CMapHeader.hpp"
+using addons::IExtraCD;
+using game::CMapHeader;
 
 #define MAP_NEEDS_MISSIONCD       0x010000
 #define MAP_NEEDS_MD1_AND_ADDON   0x0A0000 /* 0x020000 | 0x080000 */
