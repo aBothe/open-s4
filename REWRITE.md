@@ -116,8 +116,10 @@ Outside the menus (the larger blocks, unchanged):
 1. **What the loader calls**: the settings from a save header (0x4E69F0) and the in-game save dialog (0x55E480 ...).
    Seed traces can check these.
 2. **The script library**: the walkers 0x4875F0 and 0x487750, and the Lua command library at 0x47F900-0x487440.
-3. **Animals, roles and buildings**: animals about 17 KB (`game/animals` has the first parts); path finding (CWalking*,
-   CAStar64*) and the AI (CAI*, about 60 classes). The AI manager CAIMain (the object at 0x7D8FE0) has its constructor,
+3. **Animals, roles and buildings**: animals about 17 KB (`game/animals` has the first parts); path finding (CWalking*:
+   still original are the state machine 0x523EA0, the neighbour scan 0x524700, the SetPosition setter 0x523A20, the
+   switches 0x524CC0 and 0x524BD0, 0x524D00, and the subclass overrides; the base methods are
+   rebuilt, see the README CWalking rows; CAStar64*) and the AI (CAI*, about 60 classes). The AI manager CAIMain (the object at 0x7D8FE0) has its constructor,
    destructor body, Start, Stop, IsActive, tick, the player slots 7 to 10 and the creator rebuilt (`game/ai/`, README); its
    event, load and save, the scheduler and the other 58 AI classes are still original.
 4. **Network**: CSimpleNet, CGameHost, CClient, about 20 KB; needs multiplayer tests.

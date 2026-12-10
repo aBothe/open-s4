@@ -1,4 +1,4 @@
-﻿/*
+/*
  * dllmain.cpp - S4Rebuild.dll: installs the rebuilt functions into S4_Main.exe.
  *
  * S4Rebuild.exe starts S4_Main.exe suspended and loads this DLL into it before
@@ -1051,6 +1051,13 @@ static const hooks::Hook kHooks[] = {
     {0x00523820, {0x56, 0x8B, 0xF1, 0xE8, 0x78}, (void *)S4R_CWalkingBase_DeletingDestructor, "CWalkingBase::DeletingDestructor"},
     {0x00523840, {0x8B, 0x41, 0x18, 0x33, 0xD2}, (void *)S4R_CWalkingBase_Detach, "CWalkingBase::Detach"},
     {0x005238E0, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CWalkingBase_AttachTo, "CWalkingBase::AttachTo"},
+{0x00523AA0, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_CWalkingBase_SetFlagsAndAttach, "CWalkingBase::SetFlagsAndAttach"},
+{0x00523AD0, {0x8B, 0x91, 0xBC, 0x00, 0x00}, (void *)S4R_CWalkingBase_SetCurrent, "CWalkingBase::SetCurrent"},
+{0x00523940, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingBase_CellFlagClear, "CWalkingBase::CellFlagClear"},
+{0x00523960, {0x8B, 0x4C, 0x24, 0x04, 0xA1}, (void *)S4R_CWalkingBase_CellClosed, "CWalkingBase::CellClosed"},
+{0x005239A0, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingBase_RecordValue, "CWalkingBase::RecordValue"},
+{0x005239D0, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingBase_RecordIndex, "CWalkingBase::RecordIndex"},
+{0x00524BC0, {0x8B, 0x41, 0x10, 0xC3, 0x90}, (void *)S4R_CWalkingBase_Goal, "CWalkingBase::Goal"},
     {0x004157E0, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CAnimalManager_Clear, "CAnimalManager::Clear"},
     {0x00413F90, {0x56, 0x8B, 0xF1, 0x8B, 0x06}, (void *)S4R_CAnimalQuotas_ReleaseRandom, "CAnimalQuotas::ReleaseRandom"},
     {0x00413F40, {0x56, 0x8B, 0xF1, 0x6A, 0x08}, (void *)S4R_CAnimalQuotas_Construct, "CAnimalQuotas::Construct"},
