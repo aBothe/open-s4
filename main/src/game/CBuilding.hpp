@@ -1,0 +1,108 @@
+﻿/* game/CBuilding.hpp - the building object of the shared object table (RTTI CBuilding, vtable 0x5C464C), a subtype of ObjectBase
+   with the kind ObjectKind::Building (the byte at +0x0A is 8). It replaces the older guess game::simulation::Building (Building.hpp):
+   the RTTI name is CBuilding, and the size is 0x68 (the object allocator is called with 0x68 by the load caller 0x409D40).
+   The base ObjectBase is constructed first (ObjectBase::Construct, rebuilt); the intermediate vtable 0x5C2530 (the interface
+   IAnimatedEntity) is stored by the base load 0x4709C0 and by the destructor, and no virtual call runs between those stores and
+   the class's own, so only CBuilding's vtable is named here.
+
+   The role at +0x58 is an IBuildingRole (the building role interface, RTTI vtable 0x5C4244), not an ISettlerRole: the role factory
+   0x425A40 (building type -> role class, kept original) returns it, and the code calls only its slots 2 (scalar deleting, flag 1),
+   4 (0x41EDB0 calls slot 0x17 with this), 6 (the constructor passes this) and 0x17. The role is owned when the byte at +0x54 is set
+   (then the destructor frees it through slot 2). See BUGS.md and REWRITE.md for the open part.
+
+   The list at +0x5C is an MSVC6 std::list (its allocator object is the byte at +0x5C, the head node at +0x60, the size at +0x64); the vector at +0x34 is an MSVC6 std::vector (its allocator byte at +0x34) holding
+   0x18-byte CEntityEvent records (vtable 0x5C2524). The allocator bytes hold the byte the original's caller left at the id's address (the id's low byte, see CBuilding.cpp); they are not flags.
+
+   Rebuilt here: the creation constructor 0x41EBB0, the load constructor 0x41EFF0, the destructor body 0x41EE60 and the scalar
+   deleting destructor 0x41EDF0 (slot 2). Kept original: the save (slot 1, 0x41F160), the slots 0, 3, 4 and 5 (0x41EDA0, 0x41F270,
+   0x41F2B0, 0x41F8E0), the after-load step 0x41F880, the sub-object helpers 0x420490, 0x4204B0, 0x420500, 0x4709C0, 0x47A340 and the
+   role factory 0x425A40. The object pool alloc and free (0x41EF40 and 0x41EFB0) are CObjectLists::AllocBlock / FreeBlock. */
+#ifndef S4R_CBUILDING_HPP
+#define S4R_CBUILDING_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+
+namespace game {
+namespace roles {
+class IBuildingRole;
+}
+}
+
+namespace game::simulation {
+
+class CBuilding : public ObjectBase {
+public:
+    /* 0x41EBB0 (thiscall, seven arguments; ret 0x1C): the creation constructor. The base ObjectBase::Construct(id) runs first,
+       then the object's own fields, the vtable, the footprint from the table at 0x68CFB0, the trace line (0x41EDD0 for the
+       entry), and the role's slot 6 with this. x and y are the position, type the building type, player the owner, roleOwned
+       the byte at +0x54, role the building role (+0x58), id the entity id. Returns the object. */
+    CBuilding *Construct(int x, int y, int type, int player, uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
+
+    /* 0x41EFF0 (thiscall, one argument: the stream; ret 4): the load constructor of a building from a save. The base load 0x4709C0
+       and the list load 0x47A340 are called by address; then the vtable, the version (must be 1, else the "CBuilding" exception
+       of the original is thrown), three ints (+0x48, +0x4C, +0x50), the ushort (+0x46), the type (a short), and the role from the
+       factory 0x425A40 (the owned flag and the old role are handled as in the original). */
+    CBuilding *ConstructForLoad(void *stream);
+
+    /* 0x41EE60 (thiscall, no arguments; ret 0): the destructor body. The vtable becomes CBuilding's; the list at +0x5C is emptied
+       (EraseNode per node, then the head is freed); the owned role gets its slot 2 with 1; the vtable becomes 0x5C2530's and the
+       CEntityEvent records are cleared and freed; then ObjectBase::Destruct (0x472570). The original's EH frame (0x5B2263) is not
+       reproduced, as in the other destructors. */
+    void Destruct();
+
+    /* 0x41EDF0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0 of
+       the flags the block goes back to the object pool (CObjectLists::FreeBlock). Returns the object. */
+    CBuilding *ScalarDeleting(unsigned flags);
+
+    /* the fields, by the original's offsets. The names come from the code that reads or writes them. */
+    uint8_t  byte24;                 /* +0x24: zeroed by the constructor (not read elsewhere in the rebuilt code) */
+    uint8_t  byte25;                 /* +0x25: zeroed by the constructor */
+    uint16_t word26;                 /* +0x26: zeroed by the constructor */
+    uint16_t word28;                 /* +0x28: zeroed by the constructor */
+    uint16_t nextInList;             /* +0x2A: the next object of the per player list (CStateGame_Input walks it) */
+    uint32_t dword2C;                /* +0x2C: zeroed by the constructor */
+    int      managerAnswer;          /* +0x30: the object manager's answer (ObjectBase::SetTaskByManager); -1 at construction */
+    uint8_t  eventsAllocator;             /* +0x34: the vector's allocator object (1 byte, not read by the rebuilt code) */
+    void    *eventsBegin;            /* +0x38: the CEntityEvent records (0x18 bytes each, vtable 0x5C2524) */
+    void    *eventsEnd;              /* +0x3C */
+    void    *eventsCap;              /* +0x40 */
+    uint8_t  buildingType;           /* +0x44: the building type (the byte of the type argument; the save writes it) */
+    uint8_t  byte45;                 /* +0x45: zeroed by the constructor */
+    uint16_t word46;                 /* +0x46: zeroed by the constructor, read by the load */
+    int      point48;                /* +0x48: the first point of the footprint (x in the low word, y in the high word) */
+    int      point4C;                /* +0x4C: the second point (the same value as +0x50 at construction) */
+    int      point50;                /* +0x50 */
+    uint8_t  roleOwned;              /* +0x54: nonzero when the role object belongs to the building (freed with it) */
+    game::roles::IBuildingRole *role; /* +0x58: the building role object (IBuildingRole, see above) */
+    uint8_t  listAllocator;               /* +0x5C: the list's allocator object (1 byte, not read by the rebuilt code) */
+    void    *listHead;               /* +0x60: the head node of the list (its next pointer is the first node) */
+    uint32_t listSize;               /* +0x64: the number of nodes */
+};
+
+static_assert(sizeof(CBuilding) == 0x68, "CBuilding size");
+static_assert(offsetof(CBuilding, nextInList) == 0x2A, "nextInList");
+static_assert(offsetof(CBuilding, managerAnswer) == 0x30, "managerAnswer");
+static_assert(offsetof(CBuilding, eventsAllocator) == 0x34, "eventsAllocator");
+static_assert(offsetof(CBuilding, eventsBegin) == 0x38, "eventsBegin");
+static_assert(offsetof(CBuilding, eventsCap) == 0x40, "eventsCap");
+static_assert(offsetof(CBuilding, buildingType) == 0x44, "buildingType");
+static_assert(offsetof(CBuilding, word46) == 0x46, "word46");
+static_assert(offsetof(CBuilding, point48) == 0x48, "point48");
+static_assert(offsetof(CBuilding, point50) == 0x50, "point50");
+static_assert(offsetof(CBuilding, roleOwned) == 0x54, "roleOwned");
+static_assert(offsetof(CBuilding, role) == 0x58, "role");
+static_assert(offsetof(CBuilding, listAllocator) == 0x5C, "listAllocator");
+static_assert(offsetof(CBuilding, listHead) == 0x60, "listHead");
+static_assert(offsetof(CBuilding, listSize) == 0x64, "listSize");
+
+}
+
+/* the hook entries (thiscall unless noted) */
+game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_Construct(game::simulation::CBuilding *self, int x, int y, int type, int player,
+                                                                 uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
+game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ConstructForLoad(game::simulation::CBuilding *self, void *stream);
+void CC_THISCALL S4R_CBuilding_Destruct(game::simulation::CBuilding *self);
+game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ScalarDeleting(game::simulation::CBuilding *self, unsigned flags);
+
+#endif

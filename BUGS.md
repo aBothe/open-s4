@@ -1,4 +1,4 @@
-# Bugs and quirks of the original
+﻿# Bugs and quirks of the original
 
 Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour so the game behaves exactly as before; the source marks each place with a comment. New findings are added here.
 
@@ -111,3 +111,5 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 106 | CStateMDRandomMapParameters::HandleEvent 0x4DAF60, start (type 0x1B6B, 0x4DB4FF) and the team remainder loop 0x4DB700 (`game/states/campaigns/CStateMDRandomMapParameters_Event.cpp`) | For each player the team is the remainder of the team number by the number of teams (`div [settings+0x30]`) with no check of the divisor. With 0 teams (bug 105) the division raises #DE and the game stops. Read from the disassembly; not run in game. | kept (not run) |
 
 Differences introduced by the rebuild itself (not bugs of the original): the compiled vtable of CStateMDRandomMapParameters (built with -fno-rtti) has no MSVC RTTI locator, so the game's dynamic_cast on the state crashed the Random Maps OK path (random-map.ps1 failed from b061d4f). The constructor sets the game's vptr 0x5DA114 first (commit 325977d). CHouseWorkerRole does the same; the other rebuilt state classes built from C++ constructors were not checked for it.
+
+The EH frames of the creation constructor 0x41EBB0, the load constructor 0x41EFF0 and the destructor body 0x41EE60 are not reproduced: a bad building version throws out of the load constructor without the cleanup of the list (the list head allocated by 0x47A340 leaks), where the original's frame would have destructed the members built so far. The helper `LOAD_INT` of `game/SaveStream.hpp` called the `operator>>(short&)` of the game's IAT (0x5C151C), not the int reader (0x5C1588). It is now `LOAD_SHORT` (0x5C151C) and `LOAD_INT` (0x5C1588); the deco loader keeps the original's short read (its local is now a short). Not a bug of the original: the stored value is a byte, which the short read gets right.

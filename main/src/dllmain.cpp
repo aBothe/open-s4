@@ -61,6 +61,8 @@
 #include "game/CTextScroller.hpp"
 #include "game/InstallationCheck.hpp"
 #include "game/CSettler.hpp"
+#include "game/CBuilding.hpp"
+#include "game/CObjectLists.hpp"
 #include "game/MovingEntity.hpp"
 #include "game/StateList.hpp"
 #include "game/animals/AnimalPool.hpp"
@@ -1147,6 +1149,13 @@ static const hooks::Hook kHooks[] = {
     {0x004535E0, {0x6A, 0xFF, 0x68, 0xE8, 0x36}, (void *)S4R_CSettler_Destruct, "game::simulation::CSettler::Destruct"},
     {0x00453470, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CSettler_ScalarDeleting, "game::simulation::CSettler::ScalarDeleting"},
     {0x004536B0, {0x8A, 0x0D, 0x64, 0xC4, 0x72}, (void *)S4R_CSettler_FreeBlock, "game::simulation::CSettler::FreeBlock"},
+    /* CBuilding (CBuilding.cpp) and the object pool of CObjectLists (CObjectLists.cpp) */
+    {0x0041EBB0, {0x6A, 0xFF, 0x68, 0x3E, 0x22}, (void *)S4R_CBuilding_Construct, "game::simulation::CBuilding::Construct"},
+    {0x0041EFF0, {0x6A, 0xFF, 0x68, 0x96, 0x22}, (void *)S4R_CBuilding_ConstructForLoad, "game::simulation::CBuilding::ConstructForLoad"},
+    {0x0041EE60, {0x6A, 0xFF, 0x68, 0x63, 0x22}, (void *)S4R_CBuilding_Destruct, "game::simulation::CBuilding::Destruct"},
+    {0x0041EDF0, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CBuilding_ScalarDeleting, "game::simulation::CBuilding::ScalarDeleting"},
+    {0x0041EF40, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CObjectLists_AllocBlock, "game::simulation::CObjectLists::AllocBlock"},
+    {0x0041EFB0, {0x8A, 0x0D, 0x94, 0x4F, 0x6E}, (void *)S4R_CObjectLists_FreeBlock, "game::simulation::CObjectLists::FreeBlock"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
