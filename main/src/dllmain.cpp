@@ -31,6 +31,7 @@
 #include "game/states/campaigns/CStateAOCampaigns.hpp"
 #include "game/states/campaigns/CStateCampaign3X3.hpp"
 #include "game/states/campaigns/CStateCampaignDark.hpp"
+#include "game/states/campaigns/CStateMDCampaigns.hpp"
 #include "game/savegame/CStateLoadGame.hpp"
 #include "game/savegame/CStateLoadType.hpp"
 #include "addons/CAddOn.hpp"
@@ -433,6 +434,14 @@ static const hooks::Hook kHooks[] = {
     {0x004C2F20, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateCampaignDark_HandleEvent, "CStateCampaignDark::HandleEvent"},
     {0x004C3160, {0xA0, 0x60, 0x45, 0x7B, 0x00}, (void *)S4R_CStateCampaignDark_Run, "CStateCampaignDark::Run"},
     {0x004C31D0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateCampaignDark_Open, "CStateCampaignDark::Open"},    /* Add-On campaigns menu (CStateAOCampaigns.cpp) */
+    /* Mission CD campaigns menu (CStateMDCampaigns.cpp) */
+    {0x004D9DB0, {0x6A, 0xFF, 0x68, 0x6B, 0x88}, (void *)game::states::campaigns::CStateMDCampaigns::Create, "CStateMDCampaigns factory"},
+    {0x004D9E10, {0x6A, 0xFF, 0x68, 0x88, 0x88}, (void *)S4R_CStateMDCampaigns_ctor, "CStateMDCampaigns ctor"},
+    {0x004D9EA0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateMDCampaigns_DeletingDtor, "CStateMDCampaigns deleting dtor"},
+    {0x004D9EC0, {0x6A, 0xFF, 0x68, 0xA8, 0x88}, (void *)S4R_CStateMDCampaigns_dtor, "CStateMDCampaigns dtor"},
+    {0x004D9F10, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateMDCampaigns_HandleEvent, "CStateMDCampaigns::HandleEvent"},
+    {0x004DA1E0, {0xA0, 0x3E, 0x88, 0x7B, 0x00}, (void *)S4R_CStateMDCampaigns_Run, "CStateMDCampaigns::Run"},
+    {0x004DA250, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateMDCampaigns_Open, "CStateMDCampaigns::Open"},
     {0x004BF450, {0x6A, 0xFF, 0x68, 0x7B, 0x6E}, (void *)CStateAOCampaigns::Create, "CStateAOCampaigns factory"},
     {0x004BF4B0, {0x6A, 0xFF, 0x68, 0x98, 0x6E}, (void *)S4R_CStateAOCampaigns_ctor, "CStateAOCampaigns ctor"},
     {0x004BF530, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateAOCampaigns_DeletingDtor, "CStateAOCampaigns deleting dtor"},

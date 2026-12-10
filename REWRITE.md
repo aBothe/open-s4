@@ -74,22 +74,42 @@ player colours), screenshots compared with original runs, and the game's own tra
    caught object (`CatchTypeFrame::thrown`). Two new quirks (README 58, 59). A network game and the
    invalid-map catch were not exercised.
 
-## Candidates for the next steps
+## Status of the earlier candidates (checked 2026-12-10 against `kHooks` in `main\src\dllmain.cpp`)
 
-In order of fit with what is done:
+The earlier list of next steps (from 2026-12-06) is mostly done:
 
-1. **What the loader calls**: the settings from a save header (0x4E69F0), the network object (CNetGame,
-   0x57C6B0 / 0x57C730) and the in-game save dialog (0x55E480 ...), which uses the same save list.
-2. **The original parts still called every tick**: the per-player statistics 0x4B9CE0 (with 0x4B72F0,
-   0x4B74D0), the eco sector work 0x4A1190 (1.1 KB), the play time message 0x4F5F40. All can be checked
-   with seed traces.
-3. **Text and message output** (0x4F4E00-0x4F7000, about 6.7 KB): CTextManager, ShowText, ShowMessage,
-   ShowChat, called about 25 times from rebuilt code (Trace 0x4F69B0 is already rebuilt).
-4. **CScreenManager and the scrollers** (0x572000, about 2.9 KB), used by `CStateGame_Input.cpp` and `CStateGame_Run.cpp`.
-5. **The other menu states**: CStateTutorial, CStateMessageBox, CStateCredits, CStateVideo,
-   CStateEcoStatistic, CStateVictoryScreen and the add-on campaign paths (CStateMD*, CStateAO*,
-   CStateXMD3*, CStateMD2*, CStateMDRandomMapParameters). Same pattern as `CStateLocalType.cpp`; each needs a
-   click route in the test scripts.
+- **Per-tick statistics** (0x4B9CE0 `CStatistic::PlayerStat`, 0x4B72F0 and 0x4B74D0 stat values, 0x4BA040
+  `UpdatePlayers`, 0x4BA070 / 0x4BA0B0 `UpdateValues` / `UpdateLand`, 0x4BA120 `Update`): hooked.
+- **Play time message** (0x4F5F40 `CTextMsgHandler::ShowPlayerMessage`): hooked.
+- **Text and message output** (the whole CTextMsgHandler range 0x4F5650-0x4F6730: Add, ShowChat, ShowText,
+  ShowMessage and its variants, Age, Clear, Activate, Refresh, HandleEvent; Trace 0x4F69B0): hooked.
+- **CScreenManager and the scrollers** (0x572480-0x5727A0 and beyond: Get, Reset, Destroy, Construct, Show,
+  Current, CTextScroller::Init and Up): hooked.
+- **Menu states** CStateTutorial, CStateMessageBox, CStateCredits, CStateVideo, CStateEcoStatistic,
+  CStateVictoryScreen, CStateAOSplash, CStateSlideshow, CStateAOCampaigns and CStateCampaignDark: source files
+  exist under `main\src\game\states`.
+
+## What is still original (candidates for the next steps)
+
+1. **The Mission CD and Mission CD 2/3 menus**: CStateMDCampaigns (the hub, rebuilt 2026-12-10, checked in game:
+   opens from "Mission CD", Esc returns, the Roman campaign screen opens) is done. Still original: its states,
+   factories 0x4D99E0, 0x4D9610, 0x4DA750, 0x4D7D30 and 0x4DA2F0; CStateMDBriefing (0x4D83C0), the campaign menus
+   CStateMDCampaignRoman/Viking/Mayan/EcoConflict (0x4D9AD0, 0x4DA840, 0x4D9700, 0x4DA3F0), CStateMDRandomMapParameters
+   (0x4DAEF0), CStateMD2Briefing/Campaigns (0x4D67B0, 0x4D7910) and CStateXMD3Briefing/Campaigns (0x4DE9B0, 0x4DF980).
+   Same pattern as `CStateCampaignDark.cpp`; each needs a click route in the test scripts (the Mission CD button
+   is at 630,218 on the main menu, see `click.ps1`).
+2. **What the loader calls**: the settings from a save header (0x4E69F0), the network object (CNetGame,
+   0x57C6B0 / 0x57C730 are rebuilt; the helpers it calls are not) and the in-game save dialog (0x55E480 ...),
+   which uses the same save list. Seed traces can check these.
+3. **The script library**: the library walkers the script init calls (0x4875F0, 0x487750) and the Lua command
+   library at 0x47F900-0x487440 (see `game/script`).
+4. **Larger blocks** (unchanged): animals (about 17 KB, `game/animals` has the first parts), network (CSimpleNet,
+   CGameHost, CClient; needs multiplayer tests), the in-game GUI dialog procedures (about 130 KB, 7.5 KB done),
+   and the core simulation: settlers and their roles, buildings, path finding (CWalking*, CAStar64*) and the AI
+   (CAI*, about 60 classes).
+
+The coverage numbers in the table above are from 2026-12-06 and have not been measured again; more hooks were
+added since then (the items above), so the real share is higher.
 
 Larger blocks for later: script (the script registry CScriptManager and most of the script code are rebuilt; still
 original: the library walkers the init calls (0x4875F0, 0x487750), plus the Lua command
