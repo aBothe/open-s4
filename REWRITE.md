@@ -126,7 +126,7 @@ Outside the menus (the larger blocks, unchanged):
    CAStar64*) and the AI (CAI*, about 60 classes). The AI manager CAIMain (the object at 0x7D8FE0) has its tick and the
    player slots 7 and 8 rebuilt (`game/ai/`, README); its constructor, IsActive, Stop, the event, the save and the
    other 58 AI classes are still original. Entities (branch `entities`): CSettler's destructors and the settler pool's
-   free are rebuilt (`game/CSettler.cpp`); its creation constructor and Save, CBuilding, the about 40 role classes,
+   free are rebuilt (`game/CSettler.cpp`); its creation constructor and Save stay original; CBuilding's constructors, destructor and the object pool's alloc and free are rebuilt (`game/CBuilding.cpp`, `game/CObjectLists.cpp`; its save, its slots 0 and 3 to 5 and the creator stay original; the role at +0x58 is an IBuildingRole, see CBuilding.hpp), the about 40 role classes,
    CVehicle, CPile and their info classes are still original.
 4. **Network**: CSimpleNet, CGameHost, CClient, about 20 KB; needs multiplayer tests.
 5. **In-game GUI dialog procedures**: about 130 KB, 7.5 KB done.

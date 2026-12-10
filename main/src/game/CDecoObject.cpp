@@ -263,8 +263,8 @@ void CDecoObject::Load(void *stream)
     }
     LOAD_BOOL(stream, &flag48);
     LOAD_BOOL(stream, &flag49);
-    int byte4AValue = 0;
-    LOAD_INT(stream, &byte4AValue);
+    short byte4AValue = 0;
+    LOAD_SHORT(stream, &byte4AValue);   /* the original reads a short here (operator>>(short&), 0x5C151C) */
     byte4A = (uint8_t)byte4AValue;
     LOAD_USHORT(stream, &word4C);
 }
