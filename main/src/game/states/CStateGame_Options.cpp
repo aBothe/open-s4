@@ -133,7 +133,7 @@ void CStateGame::FillOptions()
     o->voiceChatMicro    = cfg_VoiceChatMicro;
     o->f128              = 2;
     o->mp3UserFolder     = cfg_MP3UserFolder != 0;
-    o->extendedTooltip   = ((CGameType *)g_pGameType)->IsType4() ? 1 : cfg_ExtendedTooltip;
+    o->extendedTooltip   = CGameType::Current()->IsType4() ? 1 : cfg_ExtendedTooltip;
     o->borderScroll      = cfg_BorderScroll != 0;
     o->scrollStep        = cfg_ScrollStepValue;
     o->popupAllMsgs      = cfg_PopupAllMsgs != 0;

@@ -387,8 +387,8 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
         }
     }
     if (g_pGame) {
-        S4R_CStateGame_UpdateView(static_cast<game::states::CStateGame *>(g_pGame)); /* 0x4CA8C0 */
-        S4R_CStateGame_ResetViewRect(static_cast<game::states::CStateGame *>(g_pGame)); /* 0x4CA9F0 */
+        game::states::CStateGame::Current()->UpdateView(); /* 0x4CA8C0 */
+        game::states::CStateGame::Current()->ResetViewRect(); /* 0x4CA9F0 */
     }
     return true;
 }

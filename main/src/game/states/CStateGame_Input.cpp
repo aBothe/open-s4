@@ -141,7 +141,7 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
         }
     }
     ((CGameHost *)NetSession())->SendGameResult(value);
-    ((CStatistic *)g_statistic)->CopyStartValues();
+    CStatistic::Instance().CopyStartValues();
 }
 
 /* 0x38: a player has left; wParam = player */
@@ -159,7 +159,7 @@ static void OnPlayerLeft(const CEvn_Event *ev)
     int type = g_players[ev->wParam].type;
     if (type == 2 || type == 3)
         ((void (CC_THISCALL *)(void *, int))VFUNC(g_pAI, 8))(g_pAI, (int)ev->wParam);
-    ((CStatistic *)g_statistic)->CopyStartValues();
+    CStatistic::Instance().CopyStartValues();
     /* stop the settlers of kinds 1..0x52 (not 0x2e-0x30) of that player */
     for (int kind = 1; kind < 0x53; kind++) {
         if (kind == 0x2E || kind == 0x2F || kind == 0x30)
@@ -634,7 +634,7 @@ static void SendChat(const MsvcString *text)
     CEvn_Logic ev(0xFA5, 0, (uint8_t)g_localPlayer);
     ev.logic18 = (unsigned)(uintptr_t)buf;
     ev.logic1c = (uint16_t)len;
-    ((CNetGame *)g_pNetGame)->SendTo(&ev, (uint8_t)(1 << (g_localPlayer - 1) | g_chatMask));
+    CNetGame::Current()->SendTo(&ev, (uint8_t)(1 << (g_localPlayer - 1) | g_chatMask));
 }
 
 /* 0x26: a line typed into the chat; wParam = std::string *. Lines starting with '!' are cheats */
@@ -693,7 +693,7 @@ static void OnChatLeave(CEvn_Event *ev)
     CEvn_Logic *lev = (CEvn_Logic *)ev;
     lev->type       = 0xFA4;
     lev->player     = (uint8_t)g_localPlayer;
-    ((CNetGame *)g_pNetGame)->SendTo(lev, (uint8_t)~(1 << (g_localPlayer - 1)));
+    CNetGame::Current()->SendTo(lev, (uint8_t)~(1 << (g_localPlayer - 1)));
 }
 
 /* an event with the "handled" flag set, as some cases send it */
@@ -831,7 +831,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
         return true;
     case 'S':
         /* ctrl+S: quick save */
-        if (!g_pGameClock || !((CStateGame *)g_pGameClock)->TicksAllowed() || !(ev->lParam & 8))
+        if (!CStateGame::Current() || !CStateGame::Current()->TicksAllowed() || !(ev->lParam & 8))
             return TabOrUnhandled(ev);
         if (SG_BYTE(0x84))
             SG_BYTE(0xE0) = 1; /* sent by CStateGame::Run with the next tick */

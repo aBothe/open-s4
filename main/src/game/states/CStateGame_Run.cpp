@@ -216,7 +216,7 @@ void CStateGame::OnGameEnd()
         memcpy(copy.data, g_statistic + 4, sizeof copy.data + sizeof copy.tail);
         CEndStatistic::Instance().Store(copy);
     }
-    if (!((CGameType *)g_pGameType)->IsType4())
+    if (!CGameType::Current()->IsType4())
         CGameStateHandler::PushState(*(int *)(g_pGameType + 0x50) == 3 ? STATE_ECO_STATISTIC : STATE_END_STATISTIC, 0);
 
     CEvn_Logic ended(0);
