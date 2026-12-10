@@ -110,7 +110,6 @@ void     CC_THISCALL S4R_GfxGetSettlerImage(resources::CGfxManager *self, uintpt
 void     CC_THISCALL S4R_GfxGetSettlerImage2(resources::CGfxManager *self, uintptr_t *out, int race, unsigned job, int frame, int dir);
 unsigned CC_THISCALL S4R_GfxSettlerFirstJob(resources::CGfxManager *self, int race, int seq);
 unsigned CC_THISCALL S4R_GfxSeqJob5(resources::CGfxManager *self, int n);
-unsigned CC_THISCALL S4R_GfxSeqJob8(resources::CGfxManager *self, int n);
 unsigned CC_THISCALL S4R_GfxSeqJob30(resources::CGfxManager *self, int a, int n);
 int      CC_THISCALL S4R_GfxBuildingJobFirst(resources::CGfxManager *self, int a, int n);
 unsigned CC_THISCALL S4R_GfxObjectFrames(resources::CGfxManager *self, unsigned job);
