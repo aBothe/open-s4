@@ -92,8 +92,10 @@ The earlier list of next steps (from 2026-12-06) is mostly done:
 ## What is still original (candidates for the next steps)
 
 1. **The Mission CD and Mission CD 2/3 menus**: CStateMDCampaigns (the hub, rebuilt 2026-12-10, checked in game:
-   opens from "Mission CD", Esc returns, the Roman campaign screen opens) is done. Still original: its states,
-   factories 0x4D99E0, 0x4D9610, 0x4DA750, 0x4D7D30 and 0x4DA2F0; CStateMDBriefing (0x4D83C0), the campaign menus
+   opens from "Mission CD", Esc returns, the Roman campaign screen opens) and CStateMDBriefing (the briefing of the
+   Mission CD campaign missions, checked in game: the Roman mission 1 briefing matches the original, OK starts the map,
+   Esc returns to the Roman screen) are done. Still original: the states of the Mission CD campaigns,
+   factories 0x4D99E0, 0x4D9610, 0x4DA750 and 0x4DA2F0; the campaign menus
    CStateMDCampaignRoman/Viking/Mayan/EcoConflict (0x4D9AD0, 0x4DA840, 0x4D9700, 0x4DA3F0), CStateMDRandomMapParameters
    (0x4DAEF0), CStateMD2Briefing/Campaigns (0x4D67B0, 0x4D7910) and CStateXMD3Briefing/Campaigns (0x4DE9B0, 0x4DF980).
    Same pattern as `CStateCampaignDark.cpp`; each needs a click route in the test scripts (the Mission CD button

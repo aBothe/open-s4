@@ -1,0 +1,417 @@
+/*
+ * CStateMDBriefing.cpp - CStateMDBriefing, the briefing of a Mission CD campaign mission (dialog 5 of the Mission CD's
+ * screens, procedure 0x5452D0). OK loads the mission map and starts the game; Esc and the back button return to the
+ * campaign screen that pushed the briefing (CStateMDCampaigns / the Mission CD campaign states).
+ */
+#include "s4.h"
+#include "resources/CTextManager.hpp"
+#include "resources/CSoundManager.hpp"
+#include "resources/CGfxManager.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "engine/IGuiEngine.hpp"
+#include "engine/IEventEngine.hpp"
+#include "addons/CMissionCD.hpp"
+#include "game/states/MenuStateCommon.hpp"
+#include "game/CTextScroller.hpp"
+#include "game/CGameSettings.hpp"
+#include "game/CScreenManager.hpp"
+#include "game/CGameStateHandler.hpp"
+#include "game/states/CGameState.hpp"
+#include "game/StateList.hpp"
+#include "game/net/CNetGame.hpp"
+#include "game/states/campaigns/CStateMDBriefing.hpp"
+#include "io/CFileSystem.hpp"
+
+using engine::CEvn_Event;
+using game::CGameSettings;
+using game::CGameStateHandler;
+using game::CTextScroller;
+using game::states::CGameState;
+using game::states::campaigns::CStateMDBriefing;
+using msvc6::MsvcString;
+using msvc6::MsvcWString;
+
+#define MD_BRIEFING_DLG          5        /* the Mission CD's screen of the briefing */
+#define MD_MAIN_SCREEN_PROC      ((GuiDialogProc)0x00540420) /* original: the main menu's screens (ShowMainScreen) */
+#define CMD_MD_BRIEFING_BACK     0x1B75   /* back to the campaign screen (Esc sends it too) */
+#define CMD_MD_BRIEFING_OK       0x1B76   /* start the mission map */
+#define MD_LABEL_TEXT_ID         0x370    /* the text of the label 0x74A */
+#define MD_TEXT_CTRL_LABEL       0x74A
+#define MD_TEXT_CTRL_SUBTITLE    0x750
+#define MD_TEXT_CTRL_TITLE       0x74F
+#define MD_TEXT_CTRL_PICTURE     0x74E    /* the picture text, shown with the check box */
+#define MD_CTRL_HIDDEN           0x753
+#define MD_CTRL_IMAGE            0x755    /* the mission picture (0 = hidden) */
+#define MD_CTRL_IMAGE_HIDDEN     0x756
+#define MD_CTRL_BACK             0x74B    /* button ids of dialog 5 */
+#define MD_CTRL_OK               0x74C
+#define MD_CTRL_SCROLL_UP        0x751
+#define MD_CTRL_SCROLL_DOWN      0x752
+#define MD_CTRL_PICTURE_CHECK    0x754
+#define MD_CTRL_BODY             0x74D    /* the scrolling body text (the scroller's control) */
+#define MD_MAP_FORMAT_COUNT      6
+/* the scrolling text of dialog 5 is a second CTextScroller (not the single player's at 0xA0A548): the static initializer
+   0x545170 sets it up with the body control 0x74D and the wrap control 0x753 */
+#define g_mdBriefingScroller     (*(CTextScroller *)0x00A169C8)
+#define g_mdBriefRenderInit      GAME_VAR(uint8_t, 0x007B87C4)  /* bit 0: the last render time is set */
+#define g_mdBriefLastRender      GAME_VAR(DWORD, 0x007B87C0)
+#define g_mdMapFormat            ((MsvcString *)0x007B87C8)      /* six strings of 0x10 bytes: the map file formats */
+#define g_mdBriefingImages       ((const int *)0x005FF294)       /* [5 * (campaign - 5) + mission] */
+
+/* the map file format of each campaign (index campaign - 5), built by the static initializer */
+static const char *const kMdMapFormats[MD_MAP_FORMAT_COUNT] = {
+    "Map\\Campaign\\md_roman%01i.map",
+    "Map\\Campaign\\md_viking%01i.map",
+    "Map\\Campaign\\md_maya%01i.map",
+    "Map\\Campaign\\md_settle%01i.map",
+    "Map\\Campaign\\md_conflict%01i.map",
+    "Map\\Campaign\\md_bonus.map",
+};
+
+/* the text ids of the Mission CD campaigns (index campaign - 5). Each campaign has four fields in this order:
+   subtitle, text, picture text, title; field f of mission m is base[f * missions + m] (the missions per campaign:
+   5, 5, 5, 3, 3, 1). The bonus campaign has one mission. */
+static const int *const kMdTextBase[MD_MAP_FORMAT_COUNT] = {
+    (const int *)0x00653084, (const int *)0x006530D4, (const int *)0x00653124,
+    (const int *)0x00653174, (const int *)0x006531A4, (const int *)0x006531D4,
+};
+static const int kMdMissions[MD_MAP_FORMAT_COUNT] = {5, 5, 5, 3, 3, 1};
+
+/* the factories of the campaign screens that the back command pushes (index campaign - 5) */
+static const GameStateFactory kMdBackFactory[MD_MAP_FORMAT_COUNT] = {
+    (GameStateFactory)0x004D99E0, (GameStateFactory)0x004DA750, (GameStateFactory)0x004D9610,
+    (GameStateFactory)0x004DA2F0, (GameStateFactory)0x004DA2F0, (GameStateFactory)0x004D9DB0,
+};
+
+/* 0x4D7D30: the state factory of the briefing (cdecl, one parameter) */
+CGameState *CC_CDECL CStateMDBriefing::Create(int param) { return new CStateMDBriefing(param); }
+
+/* 0x4D7FF0: the Mission CD's briefing screen (ShowStartScreen 5 with the procedure) is opened, then the texts of the
+   mission are set: the Mission CD campaigns use the map texts, other values the texts of the game settings */
+CStateMDBriefing::CStateMDBriefing(int param)
+{
+    resources::CSoundManager::Current()->StopMusic();
+    SetGuiModeIfNeeded();
+    addons::CMissionCD::Current()->ShowStartScreen(MD_BRIEFING_DLG, (int)(uintptr_t)DialogProc);
+    m_previewShown = 0;
+    m_campaign     = param & 0xFFFF;
+    m_mission      = (param >> 16) & 0xFFFF;
+    bool inRange   = (unsigned)(m_campaign - 5) <= 5;
+    g_briefingIsCampaign   = inRange ? 1 : 0;
+    g_briefingPictureShown = 0;
+    if (inRange) {
+        SetTexts(m_campaign, m_mission);
+    } else {
+        /* a briefing without a Mission CD campaign: the texts come from the game settings */
+        g_briefingText.Assign(*(MsvcString *)(g_gameSettings + 0x320));
+        g_briefingPictureText.Assign(*(MsvcString *)(g_gameSettings + 0x330));
+        g_briefingTitle.Assign(*(MsvcString *)(g_gameSettings + 0x340));
+        g_briefingSubtitle.Assign(*(MsvcString *)(g_gameSettings + 0x350));
+    }
+    Open();
+    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    S4R_Log("mission cd briefing state created, campaign %d mission %d", m_campaign, m_mission + 1);
+}
+
+/* 0x4D83E0: the Mission CD's dialog 5 is closed */
+CStateMDBriefing::~CStateMDBriefing() { engine::IGuiEngine::Current()->CloseDialog(MD_BRIEFING_DLG); }
+
+/* 0x4D8C00: the dialog 5 with the briefing procedure */
+void CStateMDBriefing::Open() { engine::IGuiEngine::Current()->OpenDialog(MD_BRIEFING_DLG, DialogProc); }
+
+/* 0x4D8C20: a copy of CStateBriefing::CreateGui for the dialog 0xA; the original never calls it */
+bool CStateMDBriefing::CreateGui(void *guiSet) { return S4R_CreateGuiEngineWith(guiSet, DLG_BRIEFING, DialogProc); }
+
+/* 0x4D8B90: the menu frame (at most every 30 ms) */
+bool CStateMDBriefing::Run()
+{
+    RenderMenu(g_mdBriefRenderInit, g_mdBriefLastRender);
+    return true;
+}
+
+/* 0x4D8D70: the texts of a Mission CD campaign mission. The campaign and mission are stored; the campaigns 5..10 set
+   the flag that the picture and the campaign of the briefing use. Out of range values store only the numbers. */
+void CC_CDECL CStateMDBriefing::SetTexts(int campaign, int mission)
+{
+    if ((unsigned)(campaign - 5) <= 5)
+        g_briefingIsCampaign = 1;
+    g_briefingMission  = mission;
+    g_briefingCampaign = campaign;
+    if ((unsigned)(campaign - 5) > 5)
+        return;
+    int k = campaign - 5;
+    const int *base = kMdTextBase[k];
+    int missions    = kMdMissions[k];
+    /* the four fields: subtitle (0x7B43FC), text (0x7B43EC), picture text (0x7B440C), title (0x7B43DC) */
+    g_briefingSubtitle.Assign(resources::CTextManager::Current()->GetText(base[0 * missions + mission]));
+    g_briefingText.Assign(resources::CTextManager::Current()->GetText(base[1 * missions + mission]));
+    g_briefingPictureText.Assign(resources::CTextManager::Current()->GetText(base[2 * missions + mission]));
+    g_briefingTitle.Assign(resources::CTextManager::Current()->GetText(base[3 * missions + mission]));
+}
+
+/* the back command pushes the campaign screen of the campaign (the table of the original) */
+static GameStateFactory BackFactory(int campaign)
+{
+    if ((unsigned)(campaign - 5) > 5)
+        return NULL;
+    return kMdBackFactory[campaign - 5];
+}
+
+/* 0x4D7DA0: the six map file formats of the Mission CD campaigns (called by the static initializer 0x4D7D90) */
+void CC_CDECL CStateMDBriefing::InitMapFormats()
+{
+    for (int i = 0; i < MD_MAP_FORMAT_COUNT; i++) {
+        /* the allocator byte of each string is the high byte of ECX on entry in the original: a CRT register, unused */
+        g_mdMapFormat[i].InitEmpty();
+        g_mdMapFormat[i].Assign(kMdMapFormats[i]);
+    }
+}
+
+/* 0x4D7FC0: the destructor of the map formats runs at exit */
+void CC_CDECL CStateMDBriefing::RegisterDestroyMapFormats() { game_atexit(&CStateMDBriefing::DestroyMapFormats); }
+
+/* 0x4D7FD0 */
+void CC_CDECL CStateMDBriefing::DestroyMapFormats()
+{
+    for (int i = 0; i < MD_MAP_FORMAT_COUNT; i++)
+        g_mdMapFormat[i].Free();
+}
+
+/* 0x4D7D90: the CRT static initializer: the map formats, then their destructor is registered */
+void CC_CDECL CStateMDBriefing::StaticInit()
+{
+    InitMapFormats();
+    RegisterDestroyMapFormats();
+}
+
+/* 0x545180: the scrolling text of dialog 5 (body control 0x74D, wrap control 0x753, seven lines visible) */
+void CC_CDECL CStateMDBriefing::InitScroller() { g_mdBriefingScroller.Init(MD_BRIEFING_DLG, MD_CTRL_HIDDEN, MD_BRIEFING_DLG, MD_CTRL_BODY, 7); }
+
+/* 0x5451B0: the destructor of the scroller (the original is an empty function) */
+void CC_CDECL CStateMDBriefing::DestroyScroller() {}
+
+/* 0x5451A0: the destructor of the scroller runs at exit */
+void CC_CDECL CStateMDBriefing::RegisterDestroyScroller() { game_atexit(&CStateMDBriefing::DestroyScroller); }
+
+/* 0x545170: the CRT static initializer of the scroller (its registration is 0x5451A0) */
+void CC_CDECL CStateMDBriefing::StaticInitScroller()
+{
+    InitScroller();
+    RegisterDestroyScroller();
+}
+
+static void StartMissionMap(int campaign, int mission);
+
+/* 0x4D8430: Esc sends the back command; the back command and OK are sent by the dialog's buttons. The close event
+   0x78 clears m_previewShown and the close of the error (0x72) reopens the briefing. */
+bool CStateMDBriefing::HandleEvent(const CEvn_Event *ev)
+{
+    switch (ev->type) {
+    case EV_KEY_B: /* Esc */
+        if ((ev->wParam & 0xFFFF) != VK_ESC)
+            return false;
+        S4R_SendCommand(CMD_MD_BRIEFING_BACK);
+        return true;
+    case CMD_MD_BRIEFING_BACK: /* 0x1B75 */
+        resources::CSoundManager::Current()->StopMusic();
+        resources::CSoundManager::Current()->StopSounds();
+        DeleteGameSettings();
+        {
+            GameStateFactory factory = BackFactory(m_campaign);
+            if (factory) {
+                CGameStateHandler::PushState(factory, 0);
+                g_stateListChanged = 1;
+            }
+        }
+        return true;
+    case CMD_MD_BRIEFING_OK: { /* 0x1B76 */
+        game::CScreenManager::Reset();
+        resources::CSoundManager::Current()->StopSounds();
+        engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+        StartMissionMap(m_campaign, m_mission);
+        return true;
+    }
+    case CMD_CLOSE_ERROR: /* 0x72: the error dialog closes, the briefing is shown again */
+        engine::IGuiEngine::Current()->CloseDialog(DLG_ERROR);
+        addons::CMissionCD::Current()->ShowStartScreen(MD_BRIEFING_DLG, (int)(uintptr_t)DialogProc);
+        Open();
+        return true;
+    case CMD_BRIEFING_GUI_CLOSED: /* 0x78 */
+        m_previewShown = 0;
+        return true;
+    default:
+        return false;
+    }
+}
+
+/* the error of the Mission CD: the text goes to the error text (g_networkErrorText), the dialog 5 closes, the Mission
+   CD's main screen opens, then the error dialog (0x14) over it */
+static void ShowMissionCdError(const char *text)
+{
+    MSVCP60_Assign(g_networkErrorText, text, (unsigned)strlen(text));
+    engine::IGuiEngine::Current()->CloseDialog(MD_BRIEFING_DLG);
+    addons::CMissionCD::Current()->ShowMainScreen(0, (int)(uintptr_t)MD_MAIN_SCREEN_PROC);
+    engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
+}
+
+/* 0x1B76 (OK) after the screen manager reset and the sound stop: the mission map is loaded and the game starts. This is
+   the single player's StartMapFile with the Mission CD's file flags, its error screens and the campaign number as the
+   8th LoadMap argument (the single player passes -1). */
+static void StartMissionMap(int campaign, int mission)
+{
+    resources::CGfxManager::Current()->DisableGfxFile(1);
+    if (!FUN_004d0670()) {
+        engine::IGuiEngine::Current()->CloseDialog(MD_BRIEFING_DLG);
+        addons::CMissionCD::Current()->ShowMainScreen(DLG_ERROR, (int)(uintptr_t)MainScreenErrorDialogProc);
+        CGameStateHandler::PushState(STATE_MESSAGE, 0x95E);
+        g_stateListChanged = 1;
+        return;
+    }
+    resources::CGfxManager::Current()->EnableGfxFile(1, 8, true, -1);
+    void *mem      = game_new(0x4C4);
+    g_gameSettings = mem ? (char *)new (mem) CGameSettings : NULL;
+
+    char path[256];
+    crt_snprintf(path, 0xFF, g_mdMapFormat[campaign - 5].CStr(), mission + 1);
+    MsvcString file;
+    file.InitEmpty();
+    bool loaded = false;
+    if (g_pFileSystem->FindFile(&file, path, 0x300008)) {
+        MsvcString arg; /* by value: the callee destroys it */
+        MSVCP60_CopyCtor(&arg, &file);
+        loaded = game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, g_localAILevel, campaign, 0, 0);
+    }
+    if (!loaded) {
+        /* bug of the original kept: the trace says "not found" also when the map was found but did not load */
+        ShowMissionCdError(resources::CTextManager::Current()->GetText(0xCDB));
+        BBSupportTracePrintF(3, "MissionCD Map '%s' not found!", path);
+        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        DeleteGameSettings();
+        file.Free();
+        return;
+    }
+
+    char *gs = g_gameSettings;
+    if (!gs[0x361] || gs[0x360] == 1) {
+        /* bug of the original kept: the English text of the error, not one of the text table */
+        ShowMissionCdError("Error reading Campaign Map File!");
+        BBSupportTracePrintF(3, "Campaign Map '%s' not Campaign and/or Release Map!", path);
+        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        DeleteGameSettings();
+        file.Free();
+        return;
+    }
+
+    engine::IGuiEngine::Current()->EnableEventInput(false);
+    NewNetGame();
+    gs = g_gameSettings;
+    *(int *)(gs + 0x58) = *(int *)(gs + 0x300);
+    char *net           = (char *)g_pNetGame;
+    *(unsigned *)(g_gameSettings + 0xA4) = net[0xC] ? FUN_0057b320_GetLocalAddress(*(void **)(net + 8)) : 0x0100007F;
+
+    MsvcWString name;
+    FUN_004bdae0_GetPlayerName(&name);
+    ((MsvcWString *)(g_gameSettings + 0x380))->Assign(name);
+    name.Free();
+
+    *(int *)(g_gameSettings + 0x2B4) = campaign;
+    *(int *)(g_gameSettings + 0x2B8) = mission;
+    *(int *)(g_gameSettings + 0x290) = 3;
+    for (int i = 0; i < *(int *)(g_gameSettings + 0x300); i++)
+        g_gameSettings[0x1A0 + i] = 0;
+    S4R_CNetGame_Start((game::net::CNetGame *)g_pNetGame, 1, 1, *(int *)(g_gameSettings + 0x300), NULL);
+    CGameStateHandler::PushStateInlined(STATE_GAME, 0);
+    g_stateListChanged = 1;
+    file.Free();
+}
+
+/* 0x5451C0: the dialog's open handler: the title, the subtitle, the mission picture and the texts of the briefing */
+void CC_CDECL CStateMDBriefing::InitDialog()
+{
+    engine::IGuiEngine::Current()->SetControlVisibility(MD_BRIEFING_DLG, MD_CTRL_HIDDEN, false);
+    g_mdBriefingScroller.SetText(g_briefingText.CStr());
+    if (!resources::CTextManager::Current())
+        return;
+    engine::IGuiEngine::Current()->SetText(MD_BRIEFING_DLG, MD_TEXT_CTRL_LABEL, resources::CTextManager::Current()->GetText(MD_LABEL_TEXT_ID));
+    engine::IGuiEngine::Current()->SetText(MD_BRIEFING_DLG, MD_TEXT_CTRL_TITLE, g_briefingTitle.CStr());
+    engine::IGuiEngine::Current()->SetText(MD_BRIEFING_DLG, MD_TEXT_CTRL_SUBTITLE, g_briefingSubtitle.CStr());
+    engine::IGuiEngine::Current()->SetControlVisibility(MD_BRIEFING_DLG, MD_CTRL_IMAGE, false);
+    engine::IGuiEngine::Current()->SetControlVisibility(MD_BRIEFING_DLG, MD_CTRL_IMAGE_HIDDEN, false);
+    int image = g_mdBriefingImages[5 * (g_briefingCampaign - 5) + g_briefingMission];
+    engine::IGuiEngine::Current()->SetImages(MD_BRIEFING_DLG, MD_CTRL_IMAGE, image, 0);
+    engine::IGuiEngine::Current()->SetText(MD_BRIEFING_DLG, MD_TEXT_CTRL_PICTURE, g_emptyText);
+}
+
+/* 0x5452D0: the dialog 5 procedure of the Mission CD briefing */
+bool CC_CDECL CStateMDBriefing::DialogProc(int event, int ctrl, int param)
+{
+    if (!engine::IEventEngine::Current())
+        return false;
+    switch (event) {
+    case GUI_EVENT_OPEN:
+        InitDialog();
+        break;
+    case GUI_EVENT_HOVER:
+        S4R_GuiSound(param & 0x10000 ? 1 : 0);
+        break;
+    case GUI_EVENT_TOOLTIP:
+        SetTooltip(param);
+        break;
+    case GUI_EVENT_TOOLTIP_EXT:
+        SetTooltipExt(param);
+        break;
+    case GUI_EVENT_WHEEL: {
+        short delta = (short)((unsigned)ctrl >> 16);
+        if (delta > 0)
+            g_mdBriefingScroller.Up();
+        else if (delta < 0)
+            g_mdBriefingScroller.Down();
+        break;
+    }
+    case GUI_EVENT_CLICK:
+        switch (ctrl & 0xFFFF) {
+        case MD_CTRL_BACK:
+            S4R_GuiSound(2);
+            S4R_SendCommand(CMD_MD_BRIEFING_BACK);
+            break;
+        case MD_CTRL_OK:
+            S4R_GuiSound(2);
+            S4R_SendCommand(CMD_MD_BRIEFING_OK);
+            break;
+        case MD_CTRL_SCROLL_UP: /* no click sound */
+            g_mdBriefingScroller.Up();
+            break;
+        case MD_CTRL_SCROLL_DOWN:
+            g_mdBriefingScroller.Down();
+            break;
+        case MD_CTRL_PICTURE_CHECK: { /* the picture text and the picture of the check box */
+            bool on = (ctrl >> 16) & 1;
+            if (on) {
+                engine::IGuiEngine::Current()->SetText(MD_BRIEFING_DLG, MD_TEXT_CTRL_PICTURE, g_briefingPictureText.CStr());
+                engine::IGuiEngine::Current()->SetControlVisibility(MD_BRIEFING_DLG, MD_CTRL_IMAGE, true);
+            } else {
+                engine::IGuiEngine::Current()->SetText(MD_BRIEFING_DLG, MD_TEXT_CTRL_PICTURE, g_emptyText);
+                engine::IGuiEngine::Current()->SetControlVisibility(MD_BRIEFING_DLG, MD_CTRL_IMAGE, false);
+            }
+            break;
+        }
+        }
+        break;
+    }
+    return true;
+}
+
+/* hook entry points: qualified calls with `this` in ECX, see CStateMDCampaigns.cpp */
+CStateMDBriefing *CC_THISCALL S4R_CStateMDBriefing_ctor(CStateMDBriefing *self, int param) { return new (self) CStateMDBriefing(param); }
+CStateMDBriefing *CC_THISCALL S4R_CStateMDBriefing_DeletingDtor(CStateMDBriefing *self, int flags)
+{
+    self->CStateMDBriefing::~CStateMDBriefing();
+    if (flags & 1)
+        operator delete(self);
+    return self;
+}
+void CC_THISCALL S4R_CStateMDBriefing_dtor(CStateMDBriefing *self) { self->CStateMDBriefing::~CStateMDBriefing(); }
+bool CC_THISCALL S4R_CStateMDBriefing_Run(CStateMDBriefing *self) { return self->CStateMDBriefing::Run(); }
+bool CC_THISCALL S4R_CStateMDBriefing_HandleEvent(CStateMDBriefing *self, const CEvn_Event *ev) { return self->CStateMDBriefing::HandleEvent(ev); }
+void CC_THISCALL S4R_CStateMDBriefing_Open(CStateMDBriefing *self) { self->CStateMDBriefing::Open(); }
+bool CC_THISCALL S4R_CStateMDBriefing_CreateGui(CStateMDBriefing *self, void *guiSet) { return self->CStateMDBriefing::CreateGui(guiSet); }
