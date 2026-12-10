@@ -2,13 +2,14 @@
    The object is the static one at 0x7D8FE0 (the .data initializer of g_pAI, 0x65F01C, holds its address, and the
    static constructor 0x50ADB0 -> 0x50AE30 sets its vtable). It keeps one AI player object per player (players 1..8, a
    pointer each; the object's class is CAIPlayerAI or a subclass, not rebuilt yet), a bit per player in `flags`, the
-   scheduler sub-object at +0x30 (CAIScheduler, vtable 0x5F59A8, not rebuilt yet), a second sub-object at +0x5C (built
-   with the object 0x7D8978, class not traced) and the active flag at +4. The same pointer is also used by the event
+   scheduler at +0x30 (CAIScheduler, an agent with the child list; the list helpers are rebuilt, the ctor and tick are not),
+   a sub-object at +0x5C (CAIAgentEvaluation, see SubObject) and the active flag at +4. The same pointer is also used by the event
    code of the eco sector manager and the roles (vtable slot 11). */
 #ifndef S4R_CAIMAIN_HPP
 #define S4R_CAIMAIN_HPP
 
 #include "msvc6.h"
+#include "game/ai/CAIScheduler.hpp"
 
 namespace game::ai {
 class CAIMain {
@@ -36,14 +37,18 @@ public:
     uint8_t     pad[3];
     uint32_t    flags;                               /* +0x08: bit p set = player p has an AI object (cleared by PlayerRemoved) */
     void       *players[9];                          /* +0x0C: the AI object of player p at index p (index 0 unused, 1..8) */
-    uint8_t     scheduler[0x2C];                     /* +0x30: the scheduler sub-object (CAIScheduler, not rebuilt; see Scheduler) */
+    uint8_t     scheduler[0x2C];                     /* +0x30: the scheduler (CAIScheduler.hpp, 0x2C bytes; typed by Scheduler()) */
 
-    void *Scheduler() { return scheduler; }
-    /* +0x5C: the second sub-object (built by the constructor with 0x7D8978; not traced) */
+    /* the scheduler object: a CAIScheduler (its list helpers are rebuilt; the byte array keeps CAIMain standard-layout) */
+    CAIScheduler *Scheduler() { return reinterpret_cast<CAIScheduler *>(scheduler); }
+    /* +0x5C: the sub-object, an agent of the family built by the constructor (0x505440, CAIAgentEvaluation, vtable 0x5F5C54):
+       its CAIAgent part is 0x24 bytes (+0x5C..+0x7F); its own fields follow: +0x24 (= CAIMain +0x80, the field `started`
+       below) is set to 1 by the constructor, and +0x28 (= CAIMain +0x84) holds the constructor's argument 0x7D8978.
+       The class's own fields are not named here; the bytes are the sub-object's. */
     void *SubObject() { return reinterpret_cast<char *>(this) + 0x5C; }
 
-    uint8_t     subObject[0x24];                     /* +0x5C: the bytes of the sub-object (see SubObject) */
-    uint32_t    started;                             /* +0x80: set to 1 by Start (its readers are not traced) */
+    uint8_t     subObject[0x24];                     /* +0x5C: the CAIAgent part of the sub-object (see SubObject) */
+    uint32_t    started;                             /* +0x80: set to 1 by Start; the same bytes as the sub-object's +0x24 (see SubObject) */
 };
 }
 
@@ -51,6 +56,7 @@ static_assert(offsetof(game::ai::CAIMain, vtable) == 0x00, "CAIMain layout");
 static_assert(offsetof(game::ai::CAIMain, active) == 0x04, "CAIMain layout");
 static_assert(offsetof(game::ai::CAIMain, flags) == 0x08, "CAIMain layout");
 static_assert(offsetof(game::ai::CAIMain, players) == 0x0C, "CAIMain layout");
+static_assert(offsetof(game::ai::CAIMain, scheduler) == 0x30, "CAIMain layout");
 static_assert(offsetof(game::ai::CAIMain, subObject) == 0x5C, "CAIMain layout");
 static_assert(offsetof(game::ai::CAIMain, started) == 0x80, "CAIMain layout");
 

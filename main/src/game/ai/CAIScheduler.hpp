@@ -1,0 +1,36 @@
+/* game/ai/CAIScheduler.hpp - CAIScheduler (RTTI name, vtable 0x5F59A8): a CAIAgent that owns the list of its child agents
+   (the scheduler sub-object of CAIMain at +0x30). Its layout: the agent's fields, then the child count (+0x24) and the
+   head of the list (+0x28), 0x2C bytes in all. The list is ordered by key1, then key2 (InsertSorted).
+   Rebuilt here: the list helpers only (Detach 0x5032E0, Unlink 0x503300, InsertSorted 0x503280, SetKey 0x503370).
+   Still original, the boundary of this step: the constructor 0x5031B0 (calls the agent constructor, then stores 0x5F59A8),
+   the Init 0x503240 (ret 0x10; it calls Detach 0x5032E0 on the node), the deleting destructor 0x5031D0 and the body
+   0x5031F0 (which calls ClearChildren 0x503350 and then the agent body), the tick (slot 1) 0x5033A0, and ClearChildren 0x503350. */
+#ifndef S4R_CAISCHEDULER_HPP
+#define S4R_CAISCHEDULER_HPP
+
+#include "msvc6.h"
+#include "game/ai/CAIAgent.hpp"
+
+namespace game::ai {
+class CAIScheduler : public CAIAgent {
+public:
+    uint32_t        count;           /* +0x24: the number of agents on the list (Unlink decrements, InsertSorted increments) */
+    CAIAgent       *head;            /* +0x28: the first agent of the list (its prev is null) */
+};
+}
+
+/* CAIScheduler derives from CAIAgent (data in both), so it is not standard-layout: offsetof is used on purpose here */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(game::ai::CAIScheduler, count) == 0x24, "CAIScheduler layout");
+static_assert(offsetof(game::ai::CAIScheduler, head) == 0x28, "CAIScheduler layout");
+#pragma clang diagnostic pop
+static_assert(sizeof(game::ai::CAIScheduler) == 0x2C, "CAIScheduler layout");
+
+/* hook entry points (the rebuilt code of CAIScheduler.cpp; thiscall, this = the scheduler) */
+void CC_THISCALL S4R_CAIScheduler_Detach(game::ai::CAIScheduler *self, game::ai::CAIAgent *node);            /* 0x5032E0 (ret 4) */
+void CC_THISCALL S4R_CAIScheduler_Unlink(game::ai::CAIScheduler *self, game::ai::CAIAgent *node);            /* 0x503300 (ret 4) */
+void CC_THISCALL S4R_CAIScheduler_InsertSorted(game::ai::CAIScheduler *self, game::ai::CAIAgent *node);      /* 0x503280 (ret 4) */
+void CC_THISCALL S4R_CAIScheduler_SetKey(game::ai::CAIScheduler *self, game::ai::CAIAgent *node, uint32_t key); /* 0x503370 (ret 8) */
+
+#endif

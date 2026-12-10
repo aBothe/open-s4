@@ -2,12 +2,15 @@
  * CAIMain.cpp - CAIMain (CAIMain.hpp), the AI manager at 0x7D8FE0. Rebuilt: the constructor (0x50AE30), the
  * destructor body (0x50ADE0), Start (slot 3, 0x50AED0), Stop (slot 5, 0x50AF40), IsActive (slot 4, 0x50AF30), the
  * tick (slot 6, 0x50AFC0), the player slots 7 to 10 (0x50B020, 0x50B050, 0x50B0A0, 0x50B0C0) and the player creator
- * (0x50AF80), the event (slot 11, 0x50B0F0). The save and load (slots 0 and 1) are in CAIMain_Save.cpp. Still original:
- * the scheduler (CAIScheduler) and the player objects' slots.
+ * (0x50AF80), the event (slot 11, 0x50B0F0). The save and load (slots 0 and 1) are in CAIMain_Save.cpp. The scheduler's
+ * list helpers are in CAIScheduler.cpp and the agent base (the sub-object's dtor body) in CAIAgent.cpp. Still original:
+ * the scheduler's constructor, Init and tick, and the player objects' slots.
  */
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
+#include "game/ai/CAIAgent.hpp"
 #include "util/CTraceRing.hpp"
+using game::ai::CAIAgent;
 using game::ai::CAIMain;
 
 #define g_playerCount  GAME_VAR(int, 0x007D207C)       /* number of players (the AI loop runs over them) */
@@ -27,7 +30,6 @@ using game::ai::CAIMain;
 #define FUN_005031B0_SchedulerCtor ((void (CC_THISCALL *)(void *))0x005031B0)                 /* ret 0 */
 #define FUN_00505440_SubObjectCtor ((void (CC_THISCALL *)(void *, void *))0x00505440)       /* ret 4: (sub, 0x7D8978) */
 #define FUN_00503240_SchedulerInit ((void (CC_THISCALL *)(void *, void *, int, int, int))0x00503240) /* ret 0x10 */
-#define FUN_005030F0_SubObjectDtor ((void (CC_THISCALL *)(void *))0x005030F0)                 /* ret 0 */
 #define FUN_005031F0_SchedulerDtor ((void (CC_THISCALL *)(void *))0x005031F0)                 /* ret 0 */
 #define FUN_0050AA80_Start7D8978    ((void (CC_THISCALL *)(void *))0x0050AA80)                 /* ret 0: Start's part on 0x7D8978 */
 #define FUN_0050AAA0_Init7D8978    ((void (CC_THISCALL *)(void *))0x0050AAA0)                 /* ret 0: the creator's part (via 0x50AF70) */
@@ -63,7 +65,7 @@ CAIMain *CC_THISCALL S4R_CAIMain_Ctor(CAIMain *self)
    scheduler are destroyed; the vtable is not changed. */
 void CC_THISCALL S4R_CAIMain_DtorBody(CAIMain *self)
 {
-    FUN_005030F0_SubObjectDtor(self->SubObject());
+    S4R_CAIAgent_DtorBody(reinterpret_cast<CAIAgent *>(self->SubObject()));   /* the sub-object is a CAIAgent (0x5030F0) */
     FUN_005031F0_SchedulerDtor(self->Scheduler());
     __asm__ __volatile__("" ::: "memory");   /* keeps the ret 0 here (no tail jump to the scheduler's destructor) */
 }

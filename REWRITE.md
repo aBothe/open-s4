@@ -118,8 +118,12 @@ Outside the menus (the larger blocks, unchanged):
 2. **The script library**: the walkers 0x4875F0 and 0x487750, and the Lua command library at 0x47F900-0x487440.
 3. **Animals, roles and buildings**: animals about 17 KB (`game/animals` has the first parts); path finding (CWalking*,
    CAStar64*) and the AI (CAI*, about 60 classes). The AI manager CAIMain (the object at 0x7D8FE0) has its constructor,
-   destructor body, Start, Stop, IsActive, tick, the player slots 7 to 10, the creator, the event (slot 11), the load and the save rebuilt (`game/ai/`, README); the
-   scheduler and the other 58 AI classes are still original.
+   destructor body, Start, Stop, IsActive, tick, the player slots 7 to 10, the creator, the event (slot 11), the load and the save rebuilt (`game/ai/`, README).
+   The base of the agent family, CAIAgent (vtable 0x5F5990: constructor, destructor, Load and Save, the no-op slot 2) and the
+   scheduler's list helpers (CAIScheduler: Detach, Unlink, InsertSorted, SetKey) are rebuilt too. Still original: the subclasses of
+   the agents (CAIAgentAttack, the DarkTribe agents and the other 22 agent classes), the scheduler's constructor, Init and tick, the
+   task forces (the 13 CAITaskForce classes), the player and sector AIs (CAIPlayerAI, CAINormalPlayerAI, CAIDarkTribePlayerAI,
+   CAISectorAI and its subclasses) and the other AI classes.
 4. **Network**: CSimpleNet, CGameHost, CClient, about 20 KB; needs multiplayer tests.
 5. **In-game GUI dialog procedures**: about 130 KB, 7.5 KB done.
 

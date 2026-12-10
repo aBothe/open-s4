@@ -14,9 +14,15 @@
  * Both sides use the same call order as the original, so the bytes of the save do not change.
  */
 #include "s4.h"
+#include "game/ai/AIStreamCalls.hpp"
 #include "game/ai/CAIMain.hpp"
 
 using game::ai::CAIMain;
+using game::ai::stream::StreamReadDword;
+using game::ai::stream::StreamReadIndex;
+using game::ai::stream::StreamReadDwordExpect;
+using game::ai::stream::StreamWriteDword;
+using game::ai::stream::StreamWriteTag;
 
 #define g_aiSaveValue  GAME_VAR(uint32_t, 0x007D8940)  /* the value written by the save after the version (read by the load, not traced) */
 #define g_aiSaveCount  GAME_VAR(int, 0x008076D0)       /* the number of players the save writes (the loop runs 1..count) */
@@ -40,32 +46,6 @@ using game::ai::CAIMain;
 #define FUN_0050F5B0_Load805F48  ((void (CC_THISCALL *)(void *, void *))0x0050F5B0)      /* ret 4: (object, stream) */
 #define ORIG_EXC_CONSTRUCT       ((void (CC_THISCALL *)(void *))0x00404200)               /* ret 0: builds the exception object */
 #define ORIG_EXC_THROW           ((void (CC_CDECL *)(void *, const void *))0x005B0280)     /* _CxxThrowException */
-
-/* the stream's virtual slots (CMemStream: io/stream/CMemStream.hpp) */
-static inline uint32_t StreamReadDword(void *s)
-{
-    return ((uint32_t (CC_STDCALL *)(void *))VFUNC(s, 2))(s);
-}
-
-static inline uint32_t StreamReadIndex(void *s, uint32_t minValue, uint32_t maxValue)
-{
-    return ((uint32_t (CC_STDCALL *)(void *, uint32_t, uint32_t))VFUNC(s, 1))(s, minValue, maxValue);
-}
-
-static inline void StreamReadDwordExpect(void *s, uint32_t expected)
-{
-    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(s, 3))(s, expected);
-}
-
-static inline void StreamWriteDword(void *s, uint32_t v)
-{
-    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(s, 5))(s, v);
-}
-
-static inline void StreamWriteTag(void *s, uint32_t v)
-{
-    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(s, 6))(s, v);
-}
 
 /* the overflow-style error of the original: the exception object is built by 0x404200 and thrown with CBBException's
    throw info (0x60C650); the same pattern as io/stream/CMemStream.cpp */
