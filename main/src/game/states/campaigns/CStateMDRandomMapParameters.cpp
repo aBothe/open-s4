@@ -63,6 +63,10 @@ CGameState *CC_CDECL CStateMDRandomMapParameters::Create(int param)
  * object is made, the state block is set (the seed is a random number), the dialog opens and the game name is written. */
 CStateMDRandomMapParameters::CStateMDRandomMapParameters(int flag)
 {
+    /* the game's vtable 0x5DA114 replaces the compiled one: the game's dynamic_cast (__RTDynamicCast) reads the MSVC RTTI
+       locator at vptr[-1], which the compiled vtable (-fno-rtti) does not have. The three slots of 0x5DA114 are the hooks
+       of this class (dtor 0x4DAEF0, Run 0x4DBC00) and HandleEvent 0x4DAF60 (original, called by its address). */
+    *(void **)this = (void *)0x005DA114;
     m_flag = (uint8_t)flag;
     g_currentDialog = (m_flag != 0) ? 6 : 7;
     SetGuiModeIfNeeded();
