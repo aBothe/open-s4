@@ -1,0 +1,603 @@
+/*
+ * CStateMDRandomMapParameters_Event.cpp - the message handler of the random map parameters screen: HandleEvent 0x4DAF60
+ * (step 3b of the rebuild). The switch is ported from the disassembly: type 0x0B (Esc, key 0x1B in the low word), the
+ * arrows 0x43 (teams), 0x44 (players), 0x45 (map cycle), 0x46 (minerals), the flags 0x4B and 0x4C, 0x72 (network error
+ * back), 0x1B6A (leave), 0x1B6B (start), 0x1B6C (back), 0x1B6D-0x1B70 (map size, unk14, land mass, unk10 arrows),
+ * 0x1B71 (new random number), 0x1B74 (generate, the preview). Types 0x1B72 and 0x1B73 and all others return false.
+ * The case bodies keep the original's order of stores and calls. Calls into other subsystems stay as calls through
+ * their original addresses (the boundary is listed in README.md).
+ */
+#include "s4.h"
+#include "engine/IEventEngine.hpp"
+#include "engine/IGuiEngine.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "addons/CMissionCD.hpp"
+#include "game/CGameSettings.hpp"
+#include "game/CGameStateHandler.hpp"
+#include "game/StateList.hpp"
+#include "game/net/CNetGame.hpp"
+#include "game/states/MenuStateCommon.hpp"
+#include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
+#include "resources/CTextManager.hpp"
+#include "msvc6.h"
+
+using ::game::StateList;
+using ::game::states::addons::CStateMDRandomMapParameters;
+using msvc6::MsvcString;
+using msvc6::MsvcWString;
+
+/* event types (the dword after the vtable of the CEvn_Event, the switch of HandleEvent) */
+#define EVT_KEY              0x0B     /* 0x4DAFB7: a key; the low word of the parameter is the key code (0x1B = Esc) */
+#define EVT_KEY_ESC          0x1B
+#define EVT_TEAMS            0x43     /* 0x4DB115: the teams arrows (the parameter 0 is the left arrow) */
+#define EVT_PLAYERS          0x44     /* 0x4DB182: the players arrows */
+#define EVT_MAP_CYCLE        0x45     /* 0x4DB06D: the cycle button (values 1 to 5) */
+#define EVT_MINERALS         0x46     /* 0x4DB1CC: the minerals arrows (values 1 to 3) */
+#define EVT_FLAG_4B          0x4B     /* 0x4DB299: sets bit 0 of the flags byte (0x7B7750) from the parameter */
+#define EVT_FLAG_4C          0x4C     /* 0x4DB2C3: sets the bool 0x7B7751 from the parameter */
+#define EVT_NET_ERROR_BACK   0x72     /* 0x4DB214: after the network error box: reopen the screen */
+#define EVT_LEAVE            0x1B6A   /* 0x4DB2D7: close the screen, push the state that follows it */
+#define EVT_START            0x1B6B   /* 0x4DB3D2: the start button (network start, then the settings and the map) */
+#define EVT_BACK             0x1B6C   /* 0x4DB845: close the screen, push the state 0x4D18F0 */
+#define EVT_MAP_SIZE         0x1B6D   /* 0x4DB8C7: the Map Size arrows (0x100 to 0x400 in steps of 0x40) */
+#define EVT_UNK14            0x1B6E   /* 0x4DB908: the value at 0x7B8874 (state +0x14), steps of 1 in 0..3 */
+#define EVT_LAND_MASS        0x1B6F   /* 0x4DB94A: the Land Mass arrows (0 to 90 in steps of 10) */
+#define EVT_UNK10            0x1B70   /* 0x4DB992: the value at 0x7B8870 (state +0x10), steps of 5 in 5..15 */
+#define EVT_SEED             0x1B71   /* 0x4DB9CF: a new Random Number (the seed) */
+#define EVT_GENERATE         0x1B74   /* 0x4DBA09: the preview of the map (the oval button) */
+
+/* the globals of the screen's settings (named by their use; the constructor sets the defaults) */
+#define g_rmPlayers        GAME_VAR(int, 0x007B76FC)      /* the players (2 .. 8): settings +0x58 and +0x300 */
+#define g_rmTeams          GAME_VAR(int, 0x007B7700)      /* the teams (2 .. 8, not more than the players): settings +0x30 */
+#define g_rmMinerals       GAME_VAR(int, 0x007B7708)      /* the minerals choice (1 .. 3): settings +0x28 */
+#define g_rmCycle          GAME_VAR(int, 0x007B770C)      /* the cycle value (1 .. 5): settings +0x30C */
+#define g_rmCycleA         GAME_VAR(uint8_t, 0x007B7726)  /* set by the cycle (1 with values 1 and 3, 0 with value 5 and flag 0) */
+#define g_rmCycleB         GAME_VAR(uint8_t, 0x007B7727)  /* set by the cycle (1 with value 1, 0 with value 3) */
+#define g_rmFlags          GAME_VAR(uint8_t, 0x007B7750)  /* bit 0: the 0x4B button; settings +0x218 */
+#define g_rmFlagB          GAME_VAR(uint8_t, 0x007B7751)  /* the 0x4C button; settings +0x4B1 */
+#define g_rmNetErrorShown  GAME_VAR(uint8_t, 0x007B8858)  /* 1 while the network error box is shown (set by 0x1B6B) */
+
+/* addresses of the original code that this handler calls or uses as factories (the boundary of README.md) */
+#define ADDR_MAP_GEN_AI          0x004D3160   /* cdecl, no arguments: the AI level (0x7B8DF8) */
+#define ADDR_MAP_GEN_ADDRESS     0x004D3170   /* thiscall (the net game), no arguments: the host address */
+#define ADDR_LOAD_MAP            0x004EE590   /* CGameSettings::LoadMap (thiscall, the name by value, nine ints) */
+#define ADDR_NET_NEW             0x0057C6B0   /* CNetGame constructor (thiscall, one byte, ret 4) */
+#define ADDR_NET_START           0x0057C730   /* CNetGame::Start (thiscall, four ints, ret 0x10) */
+#define ADDR_REFRESH             0x005478F0   /* the dialog refresh after an arrow (cdecl) */
+#define ADDR_CALLBACK_CD         0x004CD040   /* the state queued after the start (flag 1) */
+#define ADDR_CALLBACK_BACK       0x004D18F0   /* the state queued by Back (flag = the screen's flag) */
+#define ADDR_STATE_LOCAL_TYPE    0x004D4560   /* CStateLocalType factory */
+#define ADDR_STATE_LOAD_TYPE     0x004CBEF0   /* the factory for flag != 0 */
+#define ADDR_STATE_INSERT        0x004C0200   /* list node creation of the queue (thiscall, the list in ECX, ret 8) */
+#define ADDR_STATE_COPY          0x004C0230   /* GameState copy (cdecl) */
+#define ADDR_STRING_CHARS        0x004C1EB0   /* the wide string copy used by the settings name (cdecl) */
+#define ADDR_NET_ERROR_STATE     0x004F1530   /* the settings flag (thiscall, the settings in ECX) */
+#define ADDR_NET_DIALOG_OPEN     0x0057D390   /* the start's last call (cdecl, two arguments: 0x41B, 0) */
+#define ADDR_DIALOG_PROC         0x00548070   /* the screen's dialog procedure (original, not rebuilt yet) */
+#define ADDR_MAIN_SCREEN_PROC    0x00540420   /* the main menu's screens (ShowMainScreen) */
+#define ADDR_ERROR_DIALOG_PROC   0x0053EF70   /* the dialog of the network error (dialog 20) */
+#define ADDR_TRACE_NET_ERROR     0x006528A4   /* "GameHost: Unrecoverable network error ..." */
+#define TEXT_NET_ERROR           0x962        /* the text of the network error (CTextManager, slot 1) */
+#define ERROR_DIALOG             0x14         /* dialog 20 */
+#define GUI_CTRL_PREVIEW_SET     0x7D6        /* SetImages control of the preview (0x4DBB0E) */
+
+/* the typed cast helpers */
+#define ORIG_ADDR(type, addr)    ((type)(uintptr_t)(addr))
+
+static game::CGameSettings *Settings() { return game::CGameSettings::Current(); }
+static CStateMDRandomMapParameters::State &Block() { return CStateMDRandomMapParameters::Block(); }
+static StateNode *&StateHead() { return g_stateListHead; }
+
+static void RefreshGui()
+{
+    ((void (CC_CDECL *)(void))ADDR_REFRESH)();
+}
+
+static void CloseScreenDialog()
+{
+    engine::IGuiEngine::Current()->CloseDialog(g_currentDialog);
+}
+
+static void ShowMainScreenNone()
+{
+    ::addons::CMissionCD::Current()->ShowMainScreen(0, (int)(uintptr_t)ADDR_MAIN_SCREEN_PROC);
+}
+
+/* the event of the original: the event engine's SendAMessage of CEvn_Event(type, 0, 0), handled 0 */
+static void SendEventOf(unsigned type)
+{
+    engine::CEvn_Event ev(type, 0, 0);
+    engine::IEventEngine::Current()->SendAMessage(ev);
+}
+
+/* queue a state (the inlined std::list::insert at the end of the original: the node, the value and the count) */
+static void QueueState(GameStateFactory factory, int param)
+{
+    ::game::CGameStateHandler::PushStateInlined(factory, param);
+    g_stateListChanged = 1;
+}
+
+/* the queue insert through the list's own helpers at 0x4C0200 and 0x4C0230, as the original's 0x4DB30E / 0x4DB342 */
+static void QueueStateBoundary(GameStateFactory factory, int param)
+{
+    StateNode *head = StateHead();
+    GameState state = {factory, param};
+    StateNode *node = ORIG_ADDR(StateNode *(CC_THISCALL *)(StateList *, StateNode *, StateNode *), ADDR_STATE_INSERT)(
+        g_stateList, head, head->prev);
+    head->prev = node;
+    node->prev->next = node;
+    ORIG_ADDR(void (CC_CDECL *)(GameState *, const GameState *), ADDR_STATE_COPY)(&node->value, &state);
+    g_stateCount = g_stateCount + 1;
+    g_stateListChanged = 1;
+}
+
+/* 0x4DAF60 cases: the arrows and flags change the settings globals; the refresh is 0x5478F0 */
+
+/* 0x4DB115 (type 0x43): the teams. A parameter of 0 is the left arrow. */
+static bool HandleTeams(const engine::CEvn_Event *ev)
+{
+    if (ev->wParam == 0) {                         /* 0x4DB172 */
+        if (g_rmTeams == 2)
+            return true;
+        g_rmTeams--;                               /* 0x4DB1BA: dec [0x7B7700] (not "> 2": a value of 1 becomes 0, kept) */
+        RefreshGui();
+        return true;
+    }
+    if (g_rmTeams == g_rmPlayers)                  /* 0x4DB127: teams == players: nothing changes, no refresh */
+        return true;
+    int cycle = g_rmCycle;
+    if (cycle - 1 == 0) {                          /* 0x4DB15A (cycle 1): up to 8 */
+        if (g_rmTeams < 8)
+            g_rmTeams++;
+    } else if (cycle - 3 == 0) {                   /* 0x4DB143 (cycle 3): up to 2 */
+        if (g_rmTeams < 2)
+            g_rmTeams++;
+    }
+    RefreshGui();                                  /* 0x4DB1C0 */
+    return true;
+}
+
+/* 0x4DB182 (type 0x44): the players. */
+static bool HandlePlayers(const engine::CEvn_Event *ev)
+{
+    if (ev->wParam != 0) {                         /* 0x4DB18C */
+        if (g_rmPlayers < 8)
+            g_rmPlayers++;
+        RefreshGui();
+        return true;
+    }
+    if (g_rmPlayers > 2) {                         /* 0x4DB1A5: the left arrow above 2 */
+        int players = g_rmPlayers - 1;
+        g_rmPlayers = players;
+        if (g_rmTeams > players)                   /* 0x4DB1B1: the teams follow the players */
+            g_rmTeams--;                           /* 0x4DB1BA */
+    }
+    RefreshGui();
+    return true;
+}
+
+/* 0x4DB06D (type 0x45): the cycle. The loop of the original (0x4DB077 is its top): a parameter of 0 steps down, anything
+ * else steps up over the values 1..6; the values 2, 4, 6 and 0 step again; 1 and 3 set the flags, 5 sets them with the
+ * flag of the screen (0) or steps again (not 0). */
+static bool HandleMapCycle(CStateMDRandomMapParameters *self, const engine::CEvn_Event *ev)
+{
+    int value = g_rmCycle;
+    for (;;) {
+        if (ev->wParam == 0) {                     /* 0x4DB08D: dec */
+            value--;
+            g_rmCycle = value;
+            if (value == 0) {                      /* 0x4DB093: jne skips this */
+                value = 5;
+                g_rmCycle = value;
+            }
+        } else {                                   /* 0x4DB07E: inc */
+            value++;
+            g_rmCycle = value;
+            if (value > 6) {                       /* 0x4DB089 */
+                value = 1;
+                g_rmCycle = value;
+            }
+        }
+        switch (value) {                           /* 0x4DB09F: ecx = value - 1, values 1..5 in the table */
+        case 1:                                    /* 0x4DB0B7 */
+            g_rmCycleA = 1;
+            g_rmCycleB = 1;
+            goto tailTeams2;
+        case 3:                                    /* 0x4DB0C5 */
+            g_rmCycleA = 1;
+            g_rmCycleB = 0;
+            goto tailTeams2;
+        case 5:                                    /* 0x4DB0AE */
+            if (self->m_flag == 0)                 /* 0x4DB0EF */
+                goto tailTeams1;
+            continue;                              /* 0x4DB077 */
+        default:                                   /* 2, 4 and 6: 0x4DB077 */
+            continue;
+        }
+    }
+tailTeams2:                                        /* 0x4DB0D2 */
+    g_rmTeams = 2;
+    g_rmPlayers = 2;
+    RefreshGui();
+    return true;
+tailTeams1:                                        /* 0x4DB0EF */
+    g_rmCycleA = 0;
+    g_rmCycleB = 0;
+    g_rmTeams = 1;
+    g_rmPlayers = 1;
+    RefreshGui();
+    return true;
+}
+
+/* 0x4DB1CC (type 0x46): the minerals, 1 to 3 */
+static bool HandleMinerals(const engine::CEvn_Event *ev)
+{
+    if (ev->wParam != 0) {
+        if (g_rmMinerals == 3)                     /* 0x4DB1D7: no refresh at the limit */
+            return true;
+        g_rmMinerals++;
+    } else {
+        if (g_rmMinerals == 1)                     /* 0x4DB1F6: no refresh at the limit */
+            return true;
+        g_rmMinerals--;
+    }
+    RefreshGui();
+    return true;
+}
+
+/* 0x4DB299 (type 0x4B): bit 0 of the flags byte follows the parameter (no refresh) */
+static bool HandleFlag4B(const engine::CEvn_Event *ev)
+{
+    uint8_t flags = g_rmFlags;
+    if (ev->wParam != 0)
+        flags |= 1;
+    else
+        flags &= 0xFE;
+    g_rmFlags = flags;
+    return true;
+}
+
+/* 0x4DB2C3 (type 0x4C): the bool follows the parameter (no refresh) */
+static bool HandleFlag4C(const engine::CEvn_Event *ev)
+{
+    g_rmFlagB = (ev->wParam != 0) ? 1 : 0;
+    return true;
+}
+
+/* 0x4DB214 (type 0x72): after the network error box, the screen is shown again and the leave event follows */
+static bool HandleNetErrorBack(CStateMDRandomMapParameters *self)
+{
+    g_rmNetErrorShown = 0;
+    engine::IGuiEngine::Current()->CloseDialog(ERROR_DIALOG);
+    ::addons::CMissionCD::Current()->ShowStartScreen(g_currentDialog, (int)(uintptr_t)ADDR_DIALOG_PROC);
+    self->Open();
+    SendEventOf(EVT_LEAVE);
+    return true;
+}
+
+/* 0x4DB2D7 (type 0x1B6A): the screen closes. The state that follows is queued (flag 0: the local type, else 0x4CBEF0)
+ * and the settings are freed. */
+static bool HandleLeave(CStateMDRandomMapParameters *self)
+{
+    ((void (CC_THISCALL *)(void *))VFUNC(g_pObj_65D6D0, 1))(g_pObj_65D6D0);
+    CloseScreenDialog();
+    ShowMainScreenNone();                          /* 0x4DB300: push 0, push 0x540420 on the dialog object */
+    if (self->m_flag == 0)                         /* 0x4DB307 */
+        QueueStateBoundary((GameStateFactory)ADDR_STATE_LOCAL_TYPE, 1);   /* 0x4DB30E */
+    else
+        QueueStateBoundary((GameStateFactory)ADDR_STATE_LOAD_TYPE, 1);    /* 0x4DB342 */
+    DeleteGameSettings();                          /* 0x4DB39C: the settings object and its pointer (0x7B65C0) */
+    return true;
+}
+
+/* the network start (0x4DB3D2): the cursor, the old net game, the new one, and the start of the session. */
+static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte);
+
+/* 0x4DB3D2 (type 0x1B6B): the start button */
+static bool HandleStart(CStateMDRandomMapParameters *self)
+{
+    engine::IGfxEngine::Current()->SetCursorShape(true, 4);   /* 0x4DB3D2 */
+    game::net::CNetGame *old = game::net::CNetGame::Current();
+    if (old != nullptr) {                          /* 0x4DB3E2 */
+        CppDeleteObject(old, 0);                   /* vtable slot 0 with flag 1 */
+        game::net::CNetGame::Current() = nullptr;
+    }
+    void *mem = game_new(0x18);                    /* 0x4DB3FA: the net game object (0x18 bytes) */
+    game::net::CNetGame *net = nullptr;
+    if (mem != nullptr)                            /* 0x4DB404 */
+        net = ORIG_ADDR(game::net::CNetGame *(CC_THISCALL *)(void *, int), ADDR_NET_NEW)(mem, self->m_flag);
+    game::net::CNetGame::Current() = net;          /* 0x4DB438 */
+    uint8_t netByte = (uint8_t)(uintptr_t)mem;     /* the byte the original stores at [esp+0x84] (the pointer's low byte) */
+    bool ok = ORIG_ADDR(bool (CC_THISCALL *)(void *, int, int, int, int), ADDR_NET_START)(net, 1, 0, 0, 0);
+    if (ok)                                        /* 0x4DB442 */
+        return StartGame(self, netByte);
+    if (self->m_flag == 0)                         /* 0x4DB44D: single player goes on */
+        return StartGame(self, netByte);
+
+    /* 0x4DB455: the network start failed for a creating game: the error box (dialog 20) with the text of the error */
+    g_rmNetErrorShown = 1;                         /* 0x4DB45A */
+    S4R_Trace((const char *)ADDR_TRACE_NET_ERROR); /* 0x4DB461: the trace line (0x4F69B0) */
+    const char *text = ::resources::CTextManager::Current()->GetText(TEXT_NET_ERROR);   /* 0x4DB466: slot 1 of the text table */
+    g_networkErrorText->Assign(text, (unsigned)strlen(text));   /* 0x4DB49B-0x4DB4BD: the string of the error box */
+    CloseScreenDialog();                           /* 0x4DB4CE */
+    ShowMainScreenNone();                          /* 0x4DB4DA */
+    engine::IGuiEngine::Current()->OpenDialog(ERROR_DIALOG, (GuiDialogProc)(uintptr_t)ADDR_ERROR_DIALOG_PROC);   /* 0x4DB4F2 */
+    return true;
+}
+
+/* 0x4DB4FF: the settings are filled from the screen and the map is made (flag 0 or the network started) */
+static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
+{
+    /* the local string of the map name: {netByte, 0, 0, 0} for the slot 10 to fill (0x4DB506-0x4DB516) */
+    MsvcString name;
+    name.allocator = (char)netByte;
+    name.ptr = nullptr;
+    name.len = 0;
+    name.res = 0;
+    /* g_pObj_65D6D0 slot 10 (0x4DB520): the name and the block */
+    ((void (CC_THISCALL *)(void *, MsvcString *, void *))VFUNC(g_pObj_65D6D0, 10))(g_pObj_65D6D0, &name, &CStateMDRandomMapParameters::Block());
+    int aiLevel = ((int (CC_CDECL *)(void))ADDR_MAP_GEN_AI)();   /* 0x4DB53A */
+    int address = ((int (CC_THISCALL *)(void *))ADDR_MAP_GEN_ADDRESS)(game::net::CNetGame::Current());   /* 0x4DB549 */
+    int human = (self->m_flag == 0) ? 1 : 0;       /* 0x4DB54E: sete on the flag */
+    MsvcString copy;
+    MSVCP60_CopyCtor(&copy, &name);                /* 0x4DB56B: the name is copied by value for LoadMap */
+    /* 0x4DB577: LoadMap(name, human, address, 1, 1, 1, aiLevel, -1, 1, 1) on the settings */
+    ((bool (CC_THISCALL *)(game::CGameSettings *, MsvcString, int, int, int, int, int, int, int, int, int))ADDR_LOAD_MAP)(
+        Settings(), copy, human, address, 1, 1, 1, aiLevel, -1, 1, 1);
+
+    game::CGameSettings *set = Settings();
+    set->m_teamCount = g_rmTeams;                  /* 0x4DB57C: +0x30 */
+    set->m_058 = g_rmPlayers;                      /* 0x4DB58A: +0x58 */
+    set->m_playerCount = g_rmPlayers;              /* 0x4DB598: +0x300 */
+    set->m_mapData28 = g_rmMinerals;               /* 0x4DB5AA: +0x28 */
+    set->m_30c = g_rmCycle;                        /* 0x4DB5B8: +0x30C */
+    set->m_058 = g_rmPlayers;                      /* 0x4DB5C9 */
+
+    /* 0x4DB5DD: the name of the screen (GameName) is assigned to the settings' name (std::wstring assign) */
+    {
+        MsvcWString *dst = &set->m_name;
+        const MsvcWString &src = CStateMDRandomMapParameters::GameName();
+        unsigned count = src.len;
+        if (MSVCP60_Wnpos < count)
+            count = MSVCP60_Wnpos;
+        bool done = false;
+        if (dst == (MsvcWString *)&CStateMDRandomMapParameters::GameName()) {
+            /* the original's self-assignment branch (0x4DB5F9): never taken, the settings are on the heap */
+            done = true;
+        } else if (count > 0 && count == src.len) {   /* 0x4DB614-0x4DB61A */
+            const wchar_t *p = (src.ptr != nullptr) ? src.ptr : MsvcWString_Nullstr;   /* 0x4DB61C */
+            if (((const uint8_t *)p)[-1] < 0xFE) {  /* 0x4DB62A: the shared buffer of the source is taken */
+                MSVCP60_WTidy(dst, true);          /* 0x4DB630 */
+                p = (src.ptr != nullptr) ? src.ptr : MsvcWString_Nullstr;
+                dst->ptr = (wchar_t *)p;
+                dst->len = src.len;
+                dst->res = src.res;
+                ((uint8_t *)p)[-1]++;              /* 0x4DB65D: the reference count (the byte before the buffer) */
+                done = true;
+            }
+        }
+        if (!done) {                               /* 0x4DB667: grow and copy */
+            if (MSVCP60_WGrow(dst, count, true)) {
+                const wchar_t *p = (src.ptr != nullptr) ? src.ptr : MsvcWString_Nullstr;
+                ORIG_ADDR(void (CC_CDECL *)(wchar_t *, const wchar_t *, unsigned), ADDR_STRING_CHARS)(dst->ptr, p, count);
+                dst->len = count;
+                dst->ptr[count] = 0;               /* 0x4DB698: the terminator (bx = 0) */
+            }
+        }
+    }
+
+    set = Settings();
+    set->m_gameMode = (self->m_flag != 0) ? 2 : 1; /* 0x4DB69C: edx = (flag != 0) + 1 */
+    set->m_campaign = 1;                           /* 0x4DB6B8 */
+    uint8_t settingsFlag = ((uint8_t (CC_THISCALL *)(game::CGameSettings *))ADDR_NET_ERROR_STATE)(set);   /* 0x4DB6BE */
+    if (Settings()->m_4a5 == 0xFF)                 /* 0x4DB6C9 */
+        Settings()->m_4a5 = settingsFlag;
+    Settings()->m_218 = g_rmFlags;                 /* 0x4DB6E6 */
+    Settings()->m_4b1 = g_rmFlagB;                 /* 0x4DB6F7 */
+
+    /* 0x4DB700: the team of each player is the remainder by the teams (the division by the teams, kept) */
+    if (Settings()->m_058 > 0) {
+        int players = Settings()->m_058;
+        for (int i = 0; i < players; i++) {
+            unsigned team = (unsigned)Settings()->m_team[i];
+            Settings()->m_team[i] = (int)(team % (unsigned)Settings()->m_teamCount);
+        }
+    }
+    if (g_rmCycle == 5) {                          /* 0x4DB728 */
+        Settings()->m_2bc = 1;
+        Settings()->m_2c0 = 1;
+    }
+    if (g_rmCycle == 3) {                          /* 0x4DB74E */
+        int players = Settings()->m_058;
+        unsigned half = ((unsigned)players >> 1) + ((unsigned)players & 1);
+        int teams = Settings()->m_teamCount;
+        if (teams > 0) {
+            for (int t = 0; t < teams; t++)
+                Settings()->m_teamSize[t] = (int)half;
+        }
+    }
+    Settings()->m_4a6 = 1;                         /* 0x4DB783 */
+
+    CloseScreenDialog();                           /* 0x4DB78A */
+    ShowMainScreenNone();                          /* 0x4DB79D */
+    QueueState((GameStateFactory)ADDR_CALLBACK_CD, 1);   /* 0x4DB7AE: the queue */
+    g_stateListChanged = 1;                        /* 0x4DB806 */
+    ORIG_ADDR(void (CC_CDECL *)(int, int), ADDR_NET_DIALOG_OPEN)(0x41B, 0);   /* 0x4DB80D */
+    name.Free();                                   /* 0x4DB812: the local name is released */
+    return true;
+}
+
+/* 0x4DB845 (type 0x1B6C): Back: the dialog closes and the state 0x4D18F0 with the flag is queued */
+static bool HandleBack(CStateMDRandomMapParameters *self)
+{
+    CloseScreenDialog();
+    ShowMainScreenNone();
+    QueueState((GameStateFactory)ADDR_CALLBACK_BACK, self->m_flag);
+    return true;
+}
+
+/* 0x4DB8C7 (type 0x1B6D): the Map Size arrows (0x100 .. 0x400) */
+static bool HandleMapSize(const engine::CEvn_Event *ev)
+{
+    int size = Block().mapSize;
+    if (ev->wParam != 0) {
+        if (size < 0x400) {
+            Block().mapSize = size + 0x40;
+            RefreshGui();
+            return true;
+        }
+        RefreshGui();
+        return true;
+    }
+    if (size > 0x100)
+        Block().mapSize = size - 0x40;
+    RefreshGui();
+    return true;
+}
+
+/* 0x4DB908 (type 0x1B6E): the value at state +0x14 (its low two bits are the step of the original) */
+static bool HandleUnk14(const engine::CEvn_Event *ev)
+{
+    if (ev->wParam != 0) {
+        if ((Block().unk14 & 3) < 3)
+            Block().unk14++;                       /* the whole dword is incremented, as the original does */
+        RefreshGui();
+        return true;
+    }
+    if ((Block().unk14 & 3) != 0)
+        Block().unk14--;
+    RefreshGui();
+    return true;
+}
+
+/* 0x4DB94A (type 0x1B6F): the Land Mass arrows, 0 to 90 */
+static bool HandleLandMass(const engine::CEvn_Event *ev)
+{
+    if (ev->wParam != 0) {
+        if (Block().landMass < 0x5A)
+            Block().landMass += 10;
+        RefreshGui();
+        return true;
+    }
+    if (Block().landMass > 10)
+        Block().landMass -= 10;
+    RefreshGui();
+    return true;
+}
+
+/* 0x4DB992 (type 0x1B70): the value at state +0x10, 5 to 15 */
+static bool HandleUnk10(const engine::CEvn_Event *ev)
+{
+    if (ev->wParam != 0) {
+        if (Block().unk10 < 0xF)
+            Block().unk10 += 5;
+        RefreshGui();
+        return true;
+    }
+    if (Block().unk10 > 5)
+        Block().unk10 -= 5;
+    RefreshGui();
+    return true;
+}
+
+/* 0x4DB9CF (type 0x1B71): a new Random Number (rand() * 32767 + rand(), modulo 1000000 as the constructor) */
+static bool HandleSeed()
+{
+    uint32_t r1 = (uint32_t)crt_rand();
+    uint32_t part = r1 * 32767u;
+    uint32_t r2 = (uint32_t)crt_rand();
+    Block().seed = (part + r2) % 1000000u;         /* 0x4DB9F3: the 64-bit remainder by 0xF4240 */
+    RefreshGui();
+    return true;
+}
+
+/* 0x4DBA09 (type 0x1B74): the preview. A temporary settings object is filled from the map of slot 15, the preview is drawn
+ * with it, and the settings are restored (the old pointer is put back before the image is set). */
+static bool HandleGenerate(CStateMDRandomMapParameters *self)
+{
+    uint8_t *info = (uint8_t *)((void *(CC_THISCALL *)(void *))VFUNC(g_pObj_65D6D0, 15))(g_pObj_65D6D0);   /* 0x4DBA11 */
+    if (info == nullptr)
+        return true;
+    game::CGameSettings *old = Settings();         /* 0x4DBA21: [esp+0x18] keeps it */
+    void *mem = game_new(0x4C4);
+    game::CGameSettings *temp = nullptr;
+    if (mem != nullptr) {
+        temp = new (mem) game::CGameSettings;      /* 0x4DBA4D: the constructor 0x4ED920 */
+    }
+    game::CGameSettings::Current() = temp;         /* 0x4DBA56 */
+
+    int players = *(int *)(info + 0x10);           /* the map's player count (record +0x10) */
+    for (int i = 0; i < players; i++) {            /* 0x4DBA84 */
+        int *src18 = (int *)(info + 0x18);
+        int *src3c = (int *)(info + 0x3c);
+        int *dst0ec = (int *)((uint8_t *)Settings() + 0xEC);   /* m_0ec: copied from the record's +0x18 array */
+        int *dst110 = (int *)((uint8_t *)Settings() + 0x110);  /* m_110: copied from the record's +0x3c array */
+        dst0ec[i] = src18[i];
+        dst110[i] = src3c[i];
+    }
+    Settings()->m_mapSize = *(int *)(info + 0xC);  /* 0x4DBAB6: +0x20 */
+    Settings()->m_058 = players;                   /* 0x4DBABB: +0x58 */
+
+    self->DrawPreview();                            /* 0x4DBACD: the preview (0x4DBC90) */
+
+    game::CGameSettings *tmp = Settings();         /* 0x4DBAD4: the temporary one is freed */
+    if (tmp != nullptr) {
+        tmp->~CGameSettings();
+        game_delete(tmp);
+    }
+    game::CGameSettings::Current() = old;          /* 0x4DBB09: the old pointer is put back */
+    engine::IGuiEngine::Current()->SetImages(g_currentDialog, GUI_CTRL_PREVIEW_SET, 0x1E, 0x1E);   /* 0x4DBB0E */
+    return true;
+}
+
+/* the message-handler entry: the case of the event type, as the original's index table */
+static bool HandleRandomMapEvent(CStateMDRandomMapParameters *self, const engine::CEvn_Event *ev)
+{
+    unsigned type = ev->type;
+    if (type > EVT_LEAVE) {                        /* 0x4DAF90 */
+        switch (type) {
+        case EVT_START:      return HandleStart(self);
+        case EVT_BACK:       return HandleBack(self);
+        case EVT_MAP_SIZE:   return HandleMapSize(ev);
+        case EVT_UNK14:      return HandleUnk14(ev);
+        case EVT_LAND_MASS:  return HandleLandMass(ev);
+        case EVT_UNK10:      return HandleUnk10(ev);
+        case EVT_SEED:       return HandleSeed();
+        case EVT_GENERATE:   return HandleGenerate(self);
+        default:             return false;         /* 0x4DBB18: the types 0x1B72 and 0x1B73, and all others */
+        }
+    }
+    if (type == EVT_LEAVE)                         /* 0x4DAF96: je 0x4DB2D7 */
+        return HandleLeave(self);
+    switch (type) {
+    case EVT_KEY:
+        if ((ev->wParam & 0xFFFF) != EVT_KEY_ESC)
+            return false;
+        if (g_rmNetErrorShown == 0) {              /* 0x4DB027 */
+            SendEventOf(EVT_LEAVE);
+            return true;
+        }
+        SendEventOf(EVT_NET_ERROR_BACK);           /* 0x4DB010: the error box is shown */
+        return true;
+    case EVT_TEAMS:      return HandleTeams(ev);
+    case EVT_PLAYERS:    return HandlePlayers(ev);
+    case EVT_MAP_CYCLE:  return HandleMapCycle(self, ev);
+    case EVT_MINERALS:   return HandleMinerals(ev);
+    case EVT_FLAG_4B:    return HandleFlag4B(ev);
+    case EVT_FLAG_4C:    return HandleFlag4C(ev);
+    case EVT_NET_ERROR_BACK: return HandleNetErrorBack(self);
+    default:             return false;
+    }
+}
+
+/* 0x4DAF60: the handler of CStateMDRandomMapParameters (the vtable slot points here; the hook replaces the entry) */
+bool CStateMDRandomMapParameters::HandleEvent(const engine::CEvn_Event *ev)
+{
+    return HandleRandomMapEvent(this, ev);
+}
+
+/* hook entry point (thiscall, ret 4) */
+bool CC_THISCALL S4R_CStateMDRandomMapParameters_HandleEvent(CStateMDRandomMapParameters *self, const engine::CEvn_Event *ev)
+{
+    return self->CStateMDRandomMapParameters::HandleEvent(ev);
+}

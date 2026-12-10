@@ -39,7 +39,7 @@ public:
     explicit CStateMDRandomMapParameters(int flag);          /* 0x4dab80 */
     ~CStateMDRandomMapParameters() override;                 /* 0x4daf10 (the deleting dtor 0x4daef0 is the thunk below) */
     bool Run() override;                                     /* 0x4dbc00: a frame at most every 30 ms */
-    bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4daf60: still original, called by its address */
+    bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4daf60: the message handler (CStateMDRandomMapParameters_Event.cpp) */
     void Open();                                             /* 0x4dbc70: OpenDialog(g_currentDialog, 0x548070) */
     static CGameState *CC_CDECL Create(int param);           /* 0x4dab20 */
     /* the map preview: DrawPreview locks the owner image of the screen (control 0x7E6), renders the map image into it and
@@ -73,5 +73,7 @@ bool CC_THISCALL S4R_CStateMDRandomMapParameters_Run(::game::states::addons::CSt
     ::game::states::addons::CStateMDRandomMapParameters *self, int flags);
 void CC_THISCALL S4R_CStateMDRandomMapParameters_dtor(::game::states::addons::CStateMDRandomMapParameters *self);
 void CC_THISCALL S4R_CStateMDRandomMapParameters_Open(::game::states::addons::CStateMDRandomMapParameters *self);
+bool CC_THISCALL S4R_CStateMDRandomMapParameters_HandleEvent(::game::states::addons::CStateMDRandomMapParameters *self,
+                                                              const engine::CEvn_Event *ev); /* 0x4daf60 */
 
 #endif

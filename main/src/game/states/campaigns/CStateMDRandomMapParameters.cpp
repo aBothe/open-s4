@@ -293,13 +293,7 @@ void CStateMDRandomMapParameters::DrawPreview()
     }
 }
 
-/* 0x4DAF60: still original. Called through its address (the vtable of this class points here). */
-bool CStateMDRandomMapParameters::HandleEvent(const engine::CEvn_Event *ev)
-{
-    return ((bool (CC_THISCALL *)(CStateMDRandomMapParameters *, const engine::CEvn_Event *))0x004DAF60)(this, ev);
-}
-
-/* hook entry points */
+/* hook entry points (HandleEvent 0x4DAF60 is in CStateMDRandomMapParameters_Event.cpp) */
 CStateMDRandomMapParameters *CC_THISCALL S4R_CStateMDRandomMapParameters_ctor(CStateMDRandomMapParameters *self, int flag)
 {
     return new (self) CStateMDRandomMapParameters(flag);

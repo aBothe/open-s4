@@ -101,11 +101,12 @@ parameters menu is partly rebuilt.
   CStateLobbyMapSettings, CStateLobbyMultiplayerType. Needs network tests (two sessions).
 - **MD2 and XMD3 menus, 4, not started**: CStateMD2Briefing, CStateMD2Campaigns, CStateXMD3Briefing,
   CStateXMD3Campaigns.
-- **Random map parameters** (CStateMDRandomMapParameters): steps 1 to 3a rebuilt (factory, constructor, dtors,
-  Run, Open, the map preview 0x4DBC90 and 0x4DBD20). Still original: HandleEvent 0x4DAF60 (3 KB, step 3b in
-  progress), the dialog procedure 0x548070 (4.8 KB) with its helpers around 0x5472F0, and the calls into other
-  subsystems (map generator 0x4D3160 and 0x4D3170, LoadMap 0x4EE590, net game 0x57C6B0 and 0x57C730, callbacks
-  0x4CD040 and 0x4D18F0, and 0x5478F0, 0x4C0200, 0x4C0230, 0x4C1EB0, 0x4F1530, 0x57D390).
+- **Random map parameters** (CStateMDRandomMapParameters): steps 1 to 3b rebuilt (factory, constructor, dtors,
+  Run, Open, the map preview 0x4DBC90 and 0x4DBD20, and the message handler HandleEvent 0x4DAF60 with all its
+  cases). Still original: the dialog procedure 0x548070 (4.8 KB) with its helpers around 0x5472F0, and the calls
+  into other subsystems that HandleEvent makes (map generator 0x4D3160 and 0x4D3170, LoadMap 0x4EE590, net game
+  0x57C6B0 and 0x57C730, the refresh 0x5478F0, the callbacks 0x4CD040 and 0x4D18F0, the queue helpers 0x4C0200 and
+  0x4C0230, 0x4C1EB0, 0x4F1530, 0x57D390).
 - **Mission CD campaign screens**: rebuilt and checked against the original, back buttons included (2026-12-10).
 - **Not run in the latest tests**: the Dark Tribe, load menus, credits, tutorial, slideshow, statistics and victory
   states (see their README rows for what was checked when).

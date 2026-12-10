@@ -465,6 +465,7 @@ static const hooks::Hook kHooks[] = {
     {0x004DAB80, {0x6A, 0xFF, 0x68, 0x19, 0x8A}, (void *)S4R_CStateMDRandomMapParameters_ctor, "CStateMDRandomMapParameters ctor"},
     {0x004DAEF0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateMDRandomMapParameters_DeletingDtor, "CStateMDRandomMapParameters deleting dtor"},
     {0x004DAF10, {0x6A, 0xFF, 0x68, 0x38, 0x8A}, (void *)S4R_CStateMDRandomMapParameters_dtor, "CStateMDRandomMapParameters dtor"},
+    {0x004DAF60, {0x6A, 0xFF, 0x68, 0x8A, 0x8A}, (void *)S4R_CStateMDRandomMapParameters_HandleEvent, "CStateMDRandomMapParameters::HandleEvent"},
     {0x004DBC00, {0xA0, 0x59, 0x88, 0x7B, 0x00}, (void *)S4R_CStateMDRandomMapParameters_Run, "CStateMDRandomMapParameters::Run"},
     {0x004DBC70, {0xA1, 0x4C, 0x77, 0x7B, 0x00}, (void *)S4R_CStateMDRandomMapParameters_Open, "CStateMDRandomMapParameters::Open"},
     {0x004DBC90, {0x83, 0xEC, 0x18, 0x8B, 0x0D}, (void *)game::states::addons::CStateMDRandomMapParameters::DrawPreview, "CStateMDRandomMapParameters::DrawPreview"},
