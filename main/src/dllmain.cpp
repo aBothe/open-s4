@@ -25,6 +25,14 @@
 #include "game/ai/CAIAgentSuicideMissions.hpp"
 #include "game/ai/CAIAgentThieves.hpp"
 #include "game/ai/CAIAgentTowerOccupation.hpp"
+#include "game/ai/CAIAgentDarkTribeAttack.hpp"
+#include "game/ai/CAIAgentDarkTribeDarkGardeners.hpp"
+#include "game/ai/CAIAgentDarkTribeManakopterHalls.hpp"
+#include "game/ai/CAIAgentDarkTribeManakopters.hpp"
+#include "game/ai/CAIAgentDarkTribeMushroomFarms.hpp"
+#include "game/ai/CAIAgentDarkTribeRecruitment.hpp"
+#include "game/ai/CAIAgentDarkTribeShamans.hpp"
+#include "game/ai/CAIAgentDarkTribeSquadManager.hpp"
 #include "io/PackedDecoder.hpp"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/ecosector/CEcoSector_Ctor.hpp"
@@ -1241,6 +1249,30 @@ static const hooks::Hook kHooks[] = {
     {0x00506460, {0x53, 0x55, 0x8B, 0xE9, 0x33}, (void *)S4R_CAIAgentTowerOccupation_Tick, "CAIAgentTowerOccupation::Tick (slot 1)"},
     {0x005064D0, {0x53, 0x8B, 0xD9, 0x8B, 0x43}, (void *)S4R_CAIAgentSuicideMissions_Tick, "CAIAgentSuicideMissions::Tick (slot 1)"},
     {0x00506440, {0x33, 0xC0, 0xC2, 0x08, 0x00}, (void *)S4R_CAIAgentThieves_Tick, "CAIAgentThieves::Tick (slot 1)"},
+    /* the Dark Tribe's agents (CAIAgentDarkTribe*.cpp), milestone 1: the lifecycle of the eight classes; the constructors of
+       the seven small ones are inline in 0x511040 (original), so only the destructors and bodies are hooked there */
+    {0x00501B00, {0x6A, 0xFF, 0x68, 0x58, 0xA4}, (void *)S4R_CAIAgentDarkTribeAttack_Ctor, "CAIAgentDarkTribeAttack constructor"},
+    {0x00501B70, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentDarkTribeAttack_DeletingDtor, "CAIAgentDarkTribeAttack deleting destructor"},
+    {0x00501B90, {0xE9, 0x5B, 0x15, 0x00, 0x00}, (void *)S4R_CAIAgentDarkTribeAttack_DtorBody, "CAIAgentDarkTribeAttack destructor body"},
+    {0x00501BA0, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CAIAgentDarkTribeAttack_Load, "CAIAgentDarkTribeAttack::Load (slot 3)"},
+    {0x00501C50, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentDarkTribeAttack_Save, "CAIAgentDarkTribeAttack::Save (slot 4)"},
+    {0x00501CE0, {0x51, 0x8B, 0x41, 0x24, 0x33}, (void *)S4R_CAIAgentDarkTribeAttack_Init, "CAIAgentDarkTribeAttack::Init"},
+    {0x005113C0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentDarkTribeDarkGardeners_DeletingDtor, "CAIAgentDarkTribeDarkGardeners deleting destructor"},
+    {0x005113E0, {0xE9, 0x0B, 0x1D, 0xFF, 0xFF}, (void *)S4R_CAIAgentDarkTribeDarkGardeners_DtorBody, "CAIAgentDarkTribeDarkGardeners destructor body"},
+    {0x005113F0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentDarkTribeMushroomFarms_DeletingDtor, "CAIAgentDarkTribeMushroomFarms deleting destructor"},
+    {0x00511410, {0xE9, 0xDB, 0x1C, 0xFF, 0xFF}, (void *)S4R_CAIAgentDarkTribeMushroomFarms_DtorBody, "CAIAgentDarkTribeMushroomFarms destructor body"},
+    {0x00511420, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentDarkTribeRecruitment_DeletingDtor, "CAIAgentDarkTribeRecruitment deleting destructor"},
+    {0x00511440, {0xE9, 0xAB, 0x1C, 0xFF, 0xFF}, (void *)S4R_CAIAgentDarkTribeRecruitment_DtorBody, "CAIAgentDarkTribeRecruitment destructor body"},
+    {0x00511450, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentDarkTribeShamans_DeletingDtor, "CAIAgentDarkTribeShamans deleting destructor"},
+    {0x00511470, {0xE9, 0x7B, 0x1C, 0xFF, 0xFF}, (void *)S4R_CAIAgentDarkTribeShamans_DtorBody, "CAIAgentDarkTribeShamans destructor body"},
+    {0x00511490, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentDarkTribeManakopters_DeletingDtor, "CAIAgentDarkTribeManakopters deleting destructor"},
+    {0x005114B0, {0xE9, 0x3B, 0x1C, 0xFF, 0xFF}, (void *)S4R_CAIAgentDarkTribeManakopters_DtorBody, "CAIAgentDarkTribeManakopters destructor body"},
+    {0x005114C0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentDarkTribeSquadManager_DeletingDtor, "CAIAgentDarkTribeSquadManager deleting destructor"},
+    {0x005114E0, {0xE9, 0x0B, 0x1C, 0xFF, 0xFF}, (void *)S4R_CAIAgentDarkTribeSquadManager_DtorBody, "CAIAgentDarkTribeSquadManager destructor body"},
+    {0x005114F0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentDarkTribeManakopterHalls_DeletingDtor, "CAIAgentDarkTribeManakopterHalls deleting destructor"},
+    {0x00511510, {0xE9, 0xDB, 0x1B, 0xFF, 0xFF}, (void *)S4R_CAIAgentDarkTribeManakopterHalls_DtorBody, "CAIAgentDarkTribeManakopterHalls destructor body"},
+    {0x00505320, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentDarkTribeManakopterHalls_Load, "CAIAgentDarkTribeManakopterHalls::Load (slot 3)"},
+    {0x00505370, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentDarkTribeManakopterHalls_Save, "CAIAgentDarkTribeManakopterHalls::Save (slot 4)"},
     /* CSettler (CSettler.cpp) */
     {0x00453490, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CSettler_ConstructForLoad, "game::simulation::CSettler::ConstructForLoad"},
     {0x004535E0, {0x6A, 0xFF, 0x68, 0xE8, 0x36}, (void *)S4R_CSettler_Destruct, "game::simulation::CSettler::Destruct"},

@@ -1,0 +1,21 @@
+/* game/ai/CAIAgentDarkTribeDarkGardeners.hpp - CAIAgentDarkTribeDarkGardeners (RTTI name, vtable 0x5F7238): the dark gardeners
+   agent of the Dark Tribe's AI. Its constructor is stored inline in the original function 0x511040 (the vtable store at
+   0x511099), so it is not rebuilt (no entry to hook). Its deleting destructor (slot 0, 0x5113C0) and body (0x5113E0, a jump
+   to the base body) are rebuilt. Its tick (slot 1, 0x504F40) is not rebuilt yet; Load and Save (slots 3 and 4) are the base's.
+   Namespace game::ai. */
+#ifndef S4R_CAIAGENTDARKTRIBEDARKGARDENERS_HPP
+#define S4R_CAIAGENTDARKTRIBEDARKGARDENERS_HPP
+
+#include "msvc6.h"
+#include "game/ai/CAIAgent.hpp"
+
+namespace game::ai {
+class CAIAgentDarkTribeDarkGardeners : public CAIAgent {
+};
+}
+
+/* hook entry points (CAIAgentDarkTribeDarkGardeners.cpp; thiscall) */
+game::ai::CAIAgentDarkTribeDarkGardeners *CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_DeletingDtor(game::ai::CAIAgentDarkTribeDarkGardeners *self, uint32_t flags); /* 0x5113C0 (slot 0, ret 4) */
+void CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_DtorBody(game::ai::CAIAgentDarkTribeDarkGardeners *self);                  /* 0x5113E0 (ret 0) */
+
+#endif

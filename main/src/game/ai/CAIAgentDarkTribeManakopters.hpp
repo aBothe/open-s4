@@ -1,0 +1,20 @@
+/* game/ai/CAIAgentDarkTribeManakopters.hpp - CAIAgentDarkTribeManakopters (RTTI name, vtable 0x5F71D8): the manakopters agent of
+   the Dark Tribe's AI. Its constructor is stored inline in the original function 0x511040 (the vtable store at 0x511119), so
+   it is not rebuilt. Its deleting destructor (slot 0, 0x511490) and body (0x5114B0, a jump to the base body) are rebuilt.
+   Its tick (slot 1, 0x511480) is not rebuilt yet; Load and Save (slots 3 and 4) are the base's. Namespace game::ai. */
+#ifndef S4R_CAIAGENTDARKTRIBEMANAKOPTERS_HPP
+#define S4R_CAIAGENTDARKTRIBEMANAKOPTERS_HPP
+
+#include "msvc6.h"
+#include "game/ai/CAIAgent.hpp"
+
+namespace game::ai {
+class CAIAgentDarkTribeManakopters : public CAIAgent {
+};
+}
+
+/* hook entry points (CAIAgentDarkTribeManakopters.cpp; thiscall) */
+game::ai::CAIAgentDarkTribeManakopters *CC_THISCALL S4R_CAIAgentDarkTribeManakopters_DeletingDtor(game::ai::CAIAgentDarkTribeManakopters *self, uint32_t flags); /* 0x511490 (slot 0, ret 4) */
+void CC_THISCALL S4R_CAIAgentDarkTribeManakopters_DtorBody(game::ai::CAIAgentDarkTribeManakopters *self);                                              /* 0x5114B0 (ret 0) */
+
+#endif
