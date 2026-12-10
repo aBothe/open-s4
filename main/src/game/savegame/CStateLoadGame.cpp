@@ -15,8 +15,8 @@
 using engine::CEvn_Event;
 using engine::IGuiEngine;
 using game::CGameStateHandler;
-using game::savegame::CStateLoadGame;
-using game::savegame::SaveEntry;
+using game::states::menus::CStateLoadGame;
+using game::states::menus::SaveEntry;
 using game::states::CGameState;
 using msvc6::MsvcString;
 

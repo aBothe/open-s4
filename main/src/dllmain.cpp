@@ -108,21 +108,21 @@ using game::CTextMsgHandler;
 using game::script::CGameScriptManager;
 using game::states::CStateAOSplash;
 using game::states::CStateBriefing;
-using game::states::CStateCredits;
-using game::states::CStateEcoStatistic;
-using game::states::CStateEndStatistic;
+using game::states::menus::CStateCredits;
+using game::states::menus::CStateEcoStatistic;
+using game::states::menus::CStateEndStatistic;
 using game::states::CStateLocalType;
-using game::states::CStateMainMenu;
-using game::states::CStateMessageBox;
-using game::states::CStateSlideshow;
-using game::states::CStateTutorial;
-using game::states::CStateVictoryScreen;
-using game::states::CStateVideo;
+using game::states::menus::CStateMainMenu;
+using game::states::menus::CStateMessageBox;
+using game::states::menus::CStateSlideshow;
+using game::states::menus::CStateTutorial;
+using game::states::menus::CStateVictoryScreen;
+using game::states::menus::CStateVideo;
 using game::states::campaigns::CStateAOCampaigns;
 using game::states::campaigns::CStateCampaign3X3;
 using game::states::campaigns::CStateCampaignDark;
-using game::savegame::CStateLoadGame;
-using game::savegame::CStateLoadType;
+using game::states::menus::CStateLoadGame;
+using game::states::menus::CStateLoadType;
 
 /* The only export. Exporting one symbol explicitly also stops the MinGW linker from exporting
  * every global symbol of the DLL (it does that when nothing is marked dllexport). */
@@ -240,7 +240,7 @@ static const hooks::Hook kHooks[] = {
     {0x0053F1D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_BuildMainScreen, "BuildMainScreen"},
     {0x004D6050, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CreateGuiEngine, "CreateGuiEngine"},
     {0x004EAB90, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)CGameStateHandler::Tick, "GameLoopTick"},
-    {0x004D4A40, {0x6A, 0xFF, 0x68, 0x7B, 0x83}, (void *)CStateMainMenu::Create, "CStateMainMenu factory"},
+    {0x004D4A40, {0x6A, 0xFF, 0x68, 0x7B, 0x83}, (void *)game::states::menus::CStateMainMenu::Create, "CStateMainMenu factory"},
     {0x004D4AA0, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_MainMenuState_ctor, "CStateMainMenu ctor"},
     {0x004D5130, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_MainMenuState_DeletingDtor, "CStateMainMenu deleting dtor"},
     {0x004D5150, {0x6A, 0xFF, 0x68, 0x48, 0x84}, (void *)S4R_MainMenuState_dtor, "CStateMainMenu dtor"},
@@ -263,7 +263,7 @@ static const hooks::Hook kHooks[] = {
     {0x004E90A0, {0x6A, 0xFF, 0x68, 0x55, 0x94}, (void *)S4R_SetPlayerName, "SetPlayerName"},
     {0x004E9220, {0x6A, 0xFF, 0x68, 0x84, 0x94}, (void *)S4R_LoadAINames, "LoadAINames"},
     /* tutorial (CStateTutorial.cpp) */
-    {0x004DD060, {0x6A, 0xFF, 0x68, 0x4B, 0x8C}, (void *)CStateTutorial::Create, "CStateTutorial factory"},
+    {0x004DD060, {0x6A, 0xFF, 0x68, 0x4B, 0x8C}, (void *)game::states::menus::CStateTutorial::Create, "CStateTutorial factory"},
     {0x004DD0C0, {0x6A, 0xFF, 0x68, 0x68, 0x8C}, (void *)S4R_CStateTutorial_ctor, "CStateTutorial ctor"},
     {0x004DD140, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateTutorial_DeletingDtor, "CStateTutorial deleting dtor"},
     {0x004DD160, {0x6A, 0xFF, 0x68, 0x88, 0x8C}, (void *)S4R_CStateTutorial_dtor, "CStateTutorial dtor"},
@@ -271,7 +271,7 @@ static const hooks::Hook kHooks[] = {
     {0x004DD6E0, {0xA0, 0x4A, 0x89, 0x7B, 0x00}, (void *)S4R_CStateTutorial_Run, "CStateTutorial::Run"},
     {0x004DD750, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateTutorial_Open, "CStateTutorial::Open"},
     /* message box (CStateMessageBox.cpp) */
-    {0x004DC020, {0x6A, 0xFF, 0x68, 0xAB, 0x8A}, (void *)CStateMessageBox::Create, "CStateMessageBox factory"},
+    {0x004DC020, {0x6A, 0xFF, 0x68, 0xAB, 0x8A}, (void *)game::states::menus::CStateMessageBox::Create, "CStateMessageBox factory"},
     {0x004DC080, {0x6A, 0xFF, 0x68, 0xC8, 0x8A}, (void *)S4R_CStateMessageBox_ctor, "CStateMessageBox ctor"},
     {0x004DC240, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateMessageBox_DeletingDtor, "CStateMessageBox deleting dtor"},
     {0x004DC260, {0x6A, 0xFF, 0x68, 0xE8, 0x8A}, (void *)S4R_CStateMessageBox_dtor, "CStateMessageBox dtor"},
@@ -280,7 +280,7 @@ static const hooks::Hook kHooks[] = {
     {0x004DC3F0, {0x6A, 0xFF, 0x68, 0x64, 0x8B}, (void *)S4R_CStateMessageBox_Open, "CStateMessageBox::Open"},
     {0x004DC690, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateMessageBox_CreateGui, "CStateMessageBox::CreateGui"},
     /* victory screen (CStateVictoryScreen.cpp) */
-    {0x004DD7F0, {0x6A, 0xFF, 0x68, 0xEB, 0x8C}, (void *)CStateVictoryScreen::Create, "CStateVictoryScreen factory"},
+    {0x004DD7F0, {0x6A, 0xFF, 0x68, 0xEB, 0x8C}, (void *)game::states::menus::CStateVictoryScreen::Create, "CStateVictoryScreen factory"},
     {0x004DD850, {0x6A, 0xFF, 0x68, 0x08, 0x8D}, (void *)S4R_CStateVictoryScreen_ctor, "CStateVictoryScreen ctor"},
     {0x004DD8E0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateVictoryScreen_DeletingDtor, "CStateVictoryScreen deleting dtor"},
     {0x004DD900, {0x6A, 0xFF, 0x68, 0x28, 0x8D}, (void *)S4R_CStateVictoryScreen_dtor, "CStateVictoryScreen dtor"},
@@ -289,7 +289,7 @@ static const hooks::Hook kHooks[] = {
     {0x004DDA00, {0x6A, 0xFF, 0x68, 0x84, 0x8D}, (void *)S4R_CStateVictoryScreen_Open, "CStateVictoryScreen::Open"},
     {0x004DDCA0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateVictoryScreen_CreateGui, "CStateVictoryScreen::CreateGui"},
     /* credits (CStateCredits.cpp) */
-    {0x004C3270, {0x6A, 0xFF, 0x68, 0x9B, 0x73}, (void *)CStateCredits::Create, "CStateCredits factory"},
+    {0x004C3270, {0x6A, 0xFF, 0x68, 0x9B, 0x73}, (void *)game::states::menus::CStateCredits::Create, "CStateCredits factory"},
     {0x004C32D0, {0x6A, 0xFF, 0x68, 0xB8, 0x73}, (void *)S4R_CStateCredits_ctor, "CStateCredits ctor"},
     {0x004C3350, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateCredits_DeletingDtor, "CStateCredits deleting dtor"},
     {0x004C3370, {0x6A, 0xFF, 0x68, 0xD8, 0x73}, (void *)S4R_CStateCredits_dtor, "CStateCredits dtor"},
@@ -328,7 +328,7 @@ static const hooks::Hook kHooks[] = {
     {0x004C2420, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)CStateBriefing::SetTexts, "CStateBriefing::SetTexts"},
     {0x00534570, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_BriefingDialogProc, "BriefingDialogProc"},
     {0x00534460, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_InitBriefingDialog, "InitBriefingDialog"},
-    {0x004C3ED0, {0x6A, 0xFF, 0x68, 0x0B, 0x75}, (void *)CStateEndStatistic::Create, "CStateEndStatistic factory"},
+    {0x004C3ED0, {0x6A, 0xFF, 0x68, 0x0B, 0x75}, (void *)game::states::menus::CStateEndStatistic::Create, "CStateEndStatistic factory"},
     {0x004C3F30, {0x6A, 0xFF, 0x68, 0x31, 0x75}, (void *)S4R_CStateEndStatistic_ctor, "CStateEndStatistic ctor"},
     {0x004C4030, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateEndStatistic_DeletingDtor, "CStateEndStatistic deleting dtor"},
     {0x004C4050, {0x6A, 0xFF, 0x68, 0x48, 0x75}, (void *)S4R_CStateEndStatistic_dtor, "CStateEndStatistic dtor"},
@@ -338,7 +338,7 @@ static const hooks::Hook kHooks[] = {
     {0x004C4680, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateEndStatistic_CreateGui, "CStateEndStatistic::CreateGui"},
     {0x00541980, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_EndStatisticDialogProc, "EndStatisticDialogProc"},
     /* video state (CStateVideo.cpp) */
-    {0x004DDE70, {0x6A, 0xFF, 0x68, 0xBB, 0x8D}, (void *)CStateVideo::Create, "CStateVideo factory"},
+    {0x004DDE70, {0x6A, 0xFF, 0x68, 0xBB, 0x8D}, (void *)game::states::menus::CStateVideo::Create, "CStateVideo factory"},
     {0x004DDED0, {0x6A, 0xFF, 0x68, 0xE3, 0x8D}, (void *)S4R_CStateVideo_ctor, "CStateVideo ctor"},
     {0x004DE050, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateVideo_DeletingDtor, "CStateVideo deleting dtor"},
     {0x004DE070, {0x6A, 0xFF, 0x68, 0xF8, 0x8D}, (void *)S4R_CStateVideo_dtor, "CStateVideo dtor"},
@@ -479,14 +479,14 @@ static const hooks::Hook kHooks[] = {
     {0x004C08D0, {0x6A, 0xFF, 0x68, 0x24, 0x71}, (void *)S4R_CStateAOSplash_Open, "CStateAOSplash::Open"},
     {0x004C0B80, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateAOSplash_CreateGui, "CStateAOSplash::CreateGui"},
     /* slideshow (CStateSlideshow.cpp) */
-    {0x004DC8E0, {0x6A, 0xFF, 0x68, 0x9B, 0x8B}, (void *)CStateSlideshow::Create, "CStateSlideshow factory"},
+    {0x004DC8E0, {0x6A, 0xFF, 0x68, 0x9B, 0x8B}, (void *)game::states::menus::CStateSlideshow::Create, "CStateSlideshow factory"},
     {0x004DC940, {0x6A, 0xFF, 0x68, 0xB8, 0x8B}, (void *)S4R_CStateSlideshow_ctor, "CStateSlideshow ctor"},
     {0x004DC9C0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateSlideshow_DeletingDtor, "CStateSlideshow deleting dtor"},
     {0x004DC9E0, {0x6A, 0xFF, 0x68, 0xF3, 0x8B}, (void *)S4R_CStateSlideshow_dtor, "CStateSlideshow dtor"},
     {0x004DCCA0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateSlideshow_HandleEvent, "CStateSlideshow::HandleEvent"},
     {0x004DCD70, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateSlideshow_Run, "CStateSlideshow::Run"},
     /* economy statistic (CStateEcoStatistic.cpp) */
-    {0x004C3780, {0x6A, 0xFF, 0x68, 0x1B, 0x74}, (void *)CStateEcoStatistic::Create, "CStateEcoStatistic factory"},
+    {0x004C3780, {0x6A, 0xFF, 0x68, 0x1B, 0x74}, (void *)game::states::menus::CStateEcoStatistic::Create, "CStateEcoStatistic factory"},
     {0x004C37E0, {0x6A, 0xFF, 0x68, 0x38, 0x74}, (void *)S4R_CStateEcoStatistic_ctor, "CStateEcoStatistic ctor"},
     {0x004C3860, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateEcoStatistic_DeletingDtor, "CStateEcoStatistic deleting dtor"},
     {0x004C3880, {0x6A, 0xFF, 0x68, 0x58, 0x74}, (void *)S4R_CStateEcoStatistic_dtor, "CStateEcoStatistic dtor"},
@@ -526,7 +526,7 @@ static const hooks::Hook kHooks[] = {
     {0x00407560, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_MapFileSub_Write, "MapFileSub::Write"},
     {0x00407580, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_MapFileSub_Seek, "MapFileSub::Seek"},
     /* CStateLoadGame.cpp */
-    {0x004CB930, {0x6A, 0xFF, 0x68, 0x4B, 0x7B}, (void *)CStateLoadType::Create, "CStateLoadType factory"},
+    {0x004CB930, {0x6A, 0xFF, 0x68, 0x4B, 0x7B}, (void *)game::states::menus::CStateLoadType::Create, "CStateLoadType factory"},
     {0x004CB990, {0x6A, 0xFF, 0x68, 0x68, 0x7B}, (void *)S4R_CStateLoadType_ctor, "CStateLoadType ctor"},
     {0x004CBA00, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateLoadType_DeletingDtor, "CStateLoadType deleting dtor"},
     {0x004CBA20, {0x6A, 0xFF, 0x68, 0x88, 0x7B}, (void *)S4R_CStateLoadType_dtor, "CStateLoadType dtor"},
@@ -535,7 +535,7 @@ static const hooks::Hook kHooks[] = {
     {0x004CBD70, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateLoadType_Open, "CStateLoadType::Open"},
     {0x0053C680, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_LoadTypeDialogProc, "LoadTypeDialogProc"},
     {0x0053C650, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_InitLoadTypeDialog, "InitLoadTypeDialog"},
-    {0x004CAB50, {0x6A, 0xFF, 0x68, 0x3B, 0x7A}, (void *)CStateLoadGame::Create, "CStateLoadGame factory"},
+    {0x004CAB50, {0x6A, 0xFF, 0x68, 0x3B, 0x7A}, (void *)game::states::menus::CStateLoadGame::Create, "CStateLoadGame factory"},
     {0x004CAC50, {0x6A, 0xFF, 0x68, 0x58, 0x7A}, (void *)S4R_CStateLoadGame_ctor, "CStateLoadGame ctor"},
     {0x004CAD50, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateLoadGame_DeletingDtor, "CStateLoadGame deleting dtor"},
     {0x004CAD70, {0x6A, 0xFF, 0x68, 0x78, 0x7A}, (void *)S4R_CStateLoadGame_dtor, "CStateLoadGame dtor"},

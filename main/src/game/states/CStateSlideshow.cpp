@@ -10,7 +10,7 @@
 
 using engine::CEvn_Event;
 using game::states::CGameState;
-using game::states::CStateSlideshow;
+using game::states::menus::CStateSlideshow;
 using msvc6::MsvcString;
 
 #define SLIDE_KEY_SPACE                 0x20 /* the slideshow ends with this key (CEvn_Event type 0xD) */

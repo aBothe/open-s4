@@ -7,7 +7,7 @@
 
 /* a single-player state of CStateLocalType.cpp: created by its factory (the address the state list
  * stores, hooked), keeps the size of the original and has its own vtable */
-namespace game::states {
+namespace game::states::menus {
 class CStateEndStatistic : public CGameState {   /* statistics after a game (dialog 0xD); 4 bytes, vtable 0x5D8EC8 */
 public:
     explicit CStateEndStatistic(int param);        /* 0x4c3f30 */
@@ -19,12 +19,12 @@ public:
     static CGameState *CC_CDECL Create(int param); /* 0x4c3ed0 */
 };
 }
-game::states::CStateEndStatistic *CC_THISCALL S4R_CStateEndStatistic_ctor(game::states::CStateEndStatistic *self, int param);
-game::states::CStateEndStatistic *CC_THISCALL S4R_CStateEndStatistic_DeletingDtor(game::states::CStateEndStatistic *self, int flags);
-void CC_THISCALL S4R_CStateEndStatistic_dtor(game::states::CStateEndStatistic *self);
-bool CC_THISCALL S4R_CStateEndStatistic_Run(game::states::CStateEndStatistic *self);
-bool CC_THISCALL S4R_CStateEndStatistic_HandleEvent(game::states::CStateEndStatistic *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateEndStatistic_Open(game::states::CStateEndStatistic *self);
-bool CC_THISCALL S4R_CStateEndStatistic_CreateGui(game::states::CStateEndStatistic *self, void *guiSet);
+game::states::menus::CStateEndStatistic *CC_THISCALL S4R_CStateEndStatistic_ctor(game::states::menus::CStateEndStatistic *self, int param);
+game::states::menus::CStateEndStatistic *CC_THISCALL S4R_CStateEndStatistic_DeletingDtor(game::states::menus::CStateEndStatistic *self, int flags);
+void CC_THISCALL S4R_CStateEndStatistic_dtor(game::states::menus::CStateEndStatistic *self);
+bool CC_THISCALL S4R_CStateEndStatistic_Run(game::states::menus::CStateEndStatistic *self);
+bool CC_THISCALL S4R_CStateEndStatistic_HandleEvent(game::states::menus::CStateEndStatistic *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateEndStatistic_Open(game::states::menus::CStateEndStatistic *self);
+bool CC_THISCALL S4R_CStateEndStatistic_CreateGui(game::states::menus::CStateEndStatistic *self, void *guiSet);
 
 #endif

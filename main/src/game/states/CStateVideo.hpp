@@ -8,7 +8,7 @@
 /* A video (.bik) played as a game state: the intro and the cut scenes (Video\*.bik, the names are the table at
  * 0x6534DC, index = the parameter). It replaces the GUI, plays the video in 640x480 and ends when the video
  * stops or a key / mouse event comes in (see HandleEvent). Created by its factory (0x4DDE70, vtable 0x5DA65C). */
-namespace game::states {
+namespace game::states::menus {
 class CStateVideo : public CGameState {
 public:
     explicit CStateVideo(int index);                  /* 0x4dded0 */
@@ -25,12 +25,12 @@ public:
 }
 
 /* hook entry points (the original members, qualified calls, see CGameState.hpp) */
-bool CC_THISCALL S4R_CStateVideo_Stop(game::states::CStateVideo *self);
-bool CC_THISCALL S4R_CStateVideo_PlayVideo(game::states::CStateVideo *self, const char *file);
-game::states::CStateVideo *CC_THISCALL S4R_CStateVideo_ctor(game::states::CStateVideo *self, int index);
-game::states::CStateVideo *CC_THISCALL S4R_CStateVideo_DeletingDtor(game::states::CStateVideo *self, int flags);
-void CC_THISCALL S4R_CStateVideo_dtor(game::states::CStateVideo *self);
-bool CC_THISCALL S4R_CStateVideo_Run(game::states::CStateVideo *self);
-bool CC_THISCALL S4R_CStateVideo_HandleEvent(game::states::CStateVideo *self, const engine::CEvn_Event *ev);
+bool CC_THISCALL S4R_CStateVideo_Stop(game::states::menus::CStateVideo *self);
+bool CC_THISCALL S4R_CStateVideo_PlayVideo(game::states::menus::CStateVideo *self, const char *file);
+game::states::menus::CStateVideo *CC_THISCALL S4R_CStateVideo_ctor(game::states::menus::CStateVideo *self, int index);
+game::states::menus::CStateVideo *CC_THISCALL S4R_CStateVideo_DeletingDtor(game::states::menus::CStateVideo *self, int flags);
+void CC_THISCALL S4R_CStateVideo_dtor(game::states::menus::CStateVideo *self);
+bool CC_THISCALL S4R_CStateVideo_Run(game::states::menus::CStateVideo *self);
+bool CC_THISCALL S4R_CStateVideo_HandleEvent(game::states::menus::CStateVideo *self, const engine::CEvn_Event *ev);
 
 #endif

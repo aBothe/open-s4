@@ -6,7 +6,7 @@
 #include "game/states/CGameState.hpp"
 
 /* main menu, CStateMainMenu.cpp; 0x10 bytes, vtable 0x5D9904 in the original */
-namespace game::states {
+namespace game::states::menus {
 class CStateMainMenu : public CGameState {
 public:
     explicit CStateMainMenu(int param);                /* 0x4d4aa0 */
@@ -20,11 +20,11 @@ public:
     int     m_keySequence; /* +0xc: progress of the installation-check key combination */
 };
 }
-game::states::CStateMainMenu *CC_THISCALL S4R_MainMenuState_ctor(game::states::CStateMainMenu *self, int param);
-game::states::CStateMainMenu *CC_THISCALL S4R_MainMenuState_DeletingDtor(game::states::CStateMainMenu *self, int flags);
-void CC_THISCALL S4R_MainMenuState_dtor(game::states::CStateMainMenu *self);
-bool CC_THISCALL S4R_MainMenuState_HandleEvent(game::states::CStateMainMenu *self, const engine::CEvn_Event *ev);
-bool CC_THISCALL S4R_MainMenuState_Run(game::states::CStateMainMenu *self);
+game::states::menus::CStateMainMenu *CC_THISCALL S4R_MainMenuState_ctor(game::states::menus::CStateMainMenu *self, int param);
+game::states::menus::CStateMainMenu *CC_THISCALL S4R_MainMenuState_DeletingDtor(game::states::menus::CStateMainMenu *self, int flags);
+void CC_THISCALL S4R_MainMenuState_dtor(game::states::menus::CStateMainMenu *self);
+bool CC_THISCALL S4R_MainMenuState_HandleEvent(game::states::menus::CStateMainMenu *self, const engine::CEvn_Event *ev);
+bool CC_THISCALL S4R_MainMenuState_Run(game::states::menus::CStateMainMenu *self);
 
 /* the URLs of the manual and the tips (0x4D56C0, 0x4D5800): the hidden out pointer is the first argument, CDECL */
 msvc6::MsvcString *CC_CDECL S4R_GetManualPath(msvc6::MsvcString *out);

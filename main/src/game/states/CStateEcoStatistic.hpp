@@ -9,7 +9,7 @@
    ends instead of CStateEndStatistic when the game type is an economy game (CStateGame::Run). Dialog 0x16 with
    the procedure 0x542C60 (original). Esc (key 0x0D) closes it; Esc (key 0x0B) sends command 0x5D, which this state
    does not handle. */
-namespace game::states {
+namespace game::states::menus {
 class CStateEcoStatistic : public CGameState {
 public:
     explicit CStateEcoStatistic(int param);           /* 0x4c37e0 */
@@ -21,12 +21,12 @@ public:
     static CGameState *CC_CDECL Create(int param);    /* 0x4c3780 */
 };
 }
-game::states::CStateEcoStatistic *CC_THISCALL S4R_CStateEcoStatistic_ctor(game::states::CStateEcoStatistic *self, int param);
-game::states::CStateEcoStatistic *CC_THISCALL S4R_CStateEcoStatistic_DeletingDtor(game::states::CStateEcoStatistic *self, int flags);
-void CC_THISCALL S4R_CStateEcoStatistic_dtor(game::states::CStateEcoStatistic *self);
-bool CC_THISCALL S4R_CStateEcoStatistic_Run(game::states::CStateEcoStatistic *self);
-bool CC_THISCALL S4R_CStateEcoStatistic_HandleEvent(game::states::CStateEcoStatistic *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateEcoStatistic_Open(game::states::CStateEcoStatistic *self);
-bool CC_THISCALL S4R_CStateEcoStatistic_CreateGui(game::states::CStateEcoStatistic *self, void *guiSet);
+game::states::menus::CStateEcoStatistic *CC_THISCALL S4R_CStateEcoStatistic_ctor(game::states::menus::CStateEcoStatistic *self, int param);
+game::states::menus::CStateEcoStatistic *CC_THISCALL S4R_CStateEcoStatistic_DeletingDtor(game::states::menus::CStateEcoStatistic *self, int flags);
+void CC_THISCALL S4R_CStateEcoStatistic_dtor(game::states::menus::CStateEcoStatistic *self);
+bool CC_THISCALL S4R_CStateEcoStatistic_Run(game::states::menus::CStateEcoStatistic *self);
+bool CC_THISCALL S4R_CStateEcoStatistic_HandleEvent(game::states::menus::CStateEcoStatistic *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateEcoStatistic_Open(game::states::menus::CStateEcoStatistic *self);
+bool CC_THISCALL S4R_CStateEcoStatistic_CreateGui(game::states::menus::CStateEcoStatistic *self, void *guiSet);
 
 #endif

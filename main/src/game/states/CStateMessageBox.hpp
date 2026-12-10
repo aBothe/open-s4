@@ -8,7 +8,7 @@
 /* The message box state (state factory 0x4DC020, vtable 0x5DA1F8; 4 bytes): shows a text in the error dialog
    (dialog 0x14, its dialog procedure 0x53EF70 is original) until Esc, Space or the dialog's button. The parameter
    is a text id, or (from 0xEFC up) a pointer to the text. */
-namespace game::states {
+namespace game::states::menus {
 class CStateMessageBox : public CGameState {
 public:
     explicit CStateMessageBox(int param);             /* 0x4dc080 */
@@ -20,12 +20,12 @@ public:
     static CGameState *CC_CDECL Create(int param);    /* 0x4dc020 */
 };
 }
-game::states::CStateMessageBox *CC_THISCALL S4R_CStateMessageBox_ctor(game::states::CStateMessageBox *self, int param);
-game::states::CStateMessageBox *CC_THISCALL S4R_CStateMessageBox_DeletingDtor(game::states::CStateMessageBox *self, int flags);
-void CC_THISCALL S4R_CStateMessageBox_dtor(game::states::CStateMessageBox *self);
-bool CC_THISCALL S4R_CStateMessageBox_Run(game::states::CStateMessageBox *self);
-bool CC_THISCALL S4R_CStateMessageBox_HandleEvent(game::states::CStateMessageBox *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateMessageBox_Open(game::states::CStateMessageBox *self);
-bool CC_THISCALL S4R_CStateMessageBox_CreateGui(game::states::CStateMessageBox *self, void *guiSet);
+game::states::menus::CStateMessageBox *CC_THISCALL S4R_CStateMessageBox_ctor(game::states::menus::CStateMessageBox *self, int param);
+game::states::menus::CStateMessageBox *CC_THISCALL S4R_CStateMessageBox_DeletingDtor(game::states::menus::CStateMessageBox *self, int flags);
+void CC_THISCALL S4R_CStateMessageBox_dtor(game::states::menus::CStateMessageBox *self);
+bool CC_THISCALL S4R_CStateMessageBox_Run(game::states::menus::CStateMessageBox *self);
+bool CC_THISCALL S4R_CStateMessageBox_HandleEvent(game::states::menus::CStateMessageBox *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateMessageBox_Open(game::states::menus::CStateMessageBox *self);
+bool CC_THISCALL S4R_CStateMessageBox_CreateGui(game::states::menus::CStateMessageBox *self, void *guiSet);
 
 #endif

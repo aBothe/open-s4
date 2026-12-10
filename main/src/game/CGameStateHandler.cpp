@@ -22,7 +22,7 @@
 #include "game/StateList.hpp"
 #include "game/net/CNetGame.hpp"
 using game::states::CGameState;
-using game::savegame::SaveEntry;
+using game::states::menus::SaveEntry;
 using engine::IGuiEngine;
 using engine::IGfxEngine;
 using resources::CGfxManager;
@@ -125,7 +125,7 @@ bool CC_CDECL CGameStateHandler::Init()
     g_pSystemEventHandler = handler;
     engine::IEventEngine::Current()->RegisterHandle(handler);
 
-    memset(g_saveTable, 0, 1000 * sizeof(SaveEntry *));
+    memset(g_saveTable, 0, 1000 * sizeof(game::states::menus::SaveEntry *));
     g_saveListInfo = 5;
 
     /* started as a network game: straight to the main menu */

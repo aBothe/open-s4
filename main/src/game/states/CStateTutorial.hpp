@@ -8,7 +8,7 @@
 /* The tutorial menu (state factory 0x4DD060, vtable 0x5DA494; 4 bytes) of the main menu's "Introduction"
    button: dialog 0xB (its dialog procedure 0x5433B0 is original) lists the tutorial missions; command 0x68
    loads the chosen tutorial map and starts the game. */
-namespace game::states {
+namespace game::states::menus {
 class CStateTutorial : public CGameState {
 public:
     explicit CStateTutorial(int param);              /* 0x4dd0c0 */
@@ -22,11 +22,11 @@ private:
     bool StartTutorial(int index);                   /* the case of command 0x68 of HandleEvent */
 };
 }
-game::states::CStateTutorial *CC_THISCALL S4R_CStateTutorial_ctor(game::states::CStateTutorial *self, int param);
-game::states::CStateTutorial *CC_THISCALL S4R_CStateTutorial_DeletingDtor(game::states::CStateTutorial *self, int flags);
-void CC_THISCALL S4R_CStateTutorial_dtor(game::states::CStateTutorial *self);
-bool CC_THISCALL S4R_CStateTutorial_Run(game::states::CStateTutorial *self);
-bool CC_THISCALL S4R_CStateTutorial_HandleEvent(game::states::CStateTutorial *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateTutorial_Open(game::states::CStateTutorial *self);
+game::states::menus::CStateTutorial *CC_THISCALL S4R_CStateTutorial_ctor(game::states::menus::CStateTutorial *self, int param);
+game::states::menus::CStateTutorial *CC_THISCALL S4R_CStateTutorial_DeletingDtor(game::states::menus::CStateTutorial *self, int flags);
+void CC_THISCALL S4R_CStateTutorial_dtor(game::states::menus::CStateTutorial *self);
+bool CC_THISCALL S4R_CStateTutorial_Run(game::states::menus::CStateTutorial *self);
+bool CC_THISCALL S4R_CStateTutorial_HandleEvent(game::states::menus::CStateTutorial *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateTutorial_Open(game::states::menus::CStateTutorial *self);
 
 #endif

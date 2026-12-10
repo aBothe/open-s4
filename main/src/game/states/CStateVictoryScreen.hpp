@@ -7,7 +7,7 @@
 
 /* The victory screen (state factory 0x4DD7F0, vtable 0x5DA578; 4 bytes) after winning a mission (dialog 0xC of
    the start screens, its dialog procedure 0x540B80 is original). Any key or mouse click ends it. */
-namespace game::states {
+namespace game::states::menus {
 class CStateVictoryScreen : public CGameState {
 public:
     explicit CStateVictoryScreen(int param);          /* 0x4dd850 */
@@ -19,12 +19,12 @@ public:
     static CGameState *CC_CDECL Create(int param);    /* 0x4dd7f0 */
 };
 }
-game::states::CStateVictoryScreen *CC_THISCALL S4R_CStateVictoryScreen_ctor(game::states::CStateVictoryScreen *self, int param);
-game::states::CStateVictoryScreen *CC_THISCALL S4R_CStateVictoryScreen_DeletingDtor(game::states::CStateVictoryScreen *self, int flags);
-void CC_THISCALL S4R_CStateVictoryScreen_dtor(game::states::CStateVictoryScreen *self);
-bool CC_THISCALL S4R_CStateVictoryScreen_Run(game::states::CStateVictoryScreen *self);
-bool CC_THISCALL S4R_CStateVictoryScreen_HandleEvent(game::states::CStateVictoryScreen *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateVictoryScreen_Open(game::states::CStateVictoryScreen *self);
-bool CC_THISCALL S4R_CStateVictoryScreen_CreateGui(game::states::CStateVictoryScreen *self, void *guiSet);
+game::states::menus::CStateVictoryScreen *CC_THISCALL S4R_CStateVictoryScreen_ctor(game::states::menus::CStateVictoryScreen *self, int param);
+game::states::menus::CStateVictoryScreen *CC_THISCALL S4R_CStateVictoryScreen_DeletingDtor(game::states::menus::CStateVictoryScreen *self, int flags);
+void CC_THISCALL S4R_CStateVictoryScreen_dtor(game::states::menus::CStateVictoryScreen *self);
+bool CC_THISCALL S4R_CStateVictoryScreen_Run(game::states::menus::CStateVictoryScreen *self);
+bool CC_THISCALL S4R_CStateVictoryScreen_HandleEvent(game::states::menus::CStateVictoryScreen *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateVictoryScreen_Open(game::states::menus::CStateVictoryScreen *self);
+bool CC_THISCALL S4R_CStateVictoryScreen_CreateGui(game::states::menus::CStateVictoryScreen *self, void *guiSet);
 
 #endif

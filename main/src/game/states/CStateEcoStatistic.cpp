@@ -11,7 +11,7 @@
 
 using engine::CEvn_Event;
 using game::states::CGameState;
-using game::states::CStateEcoStatistic;
+using game::states::menus::CStateEcoStatistic;
 
 #define DLG_ECO_STATISTIC      0x16
 #define EcoStatisticDialogProc ((GuiDialogProc)0x00542C60) /* original */

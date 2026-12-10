@@ -13,7 +13,7 @@
 
 using engine::CEvn_Event;
 using game::states::CGameState;
-using game::states::CStateEndStatistic;
+using game::states::menus::CStateEndStatistic;
 using msvc6::MsvcString;
 
 CGameState *CC_CDECL CStateEndStatistic::Create(int param) { return new CStateEndStatistic(param); }

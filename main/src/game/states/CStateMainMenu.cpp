@@ -47,7 +47,7 @@ using io::CFileEx;
 using game::CGameSettings;
 using game::states::CGameState;
 using game::CGameStateHandler;
-using game::states::CStateMainMenu;
+using game::states::menus::CStateMainMenu;
 using addons::IExtraCD;
 using engine::IGuiEngine;
 using game::states::MenuEntry;

@@ -8,7 +8,7 @@
 /* The credits (state factory 0x4C3270, vtable 0x5D8D00; 4 bytes): four scrolling dialogs (0xE-0x11) whose
    dialog procedures (0x534DE0, 0x534A90, 0x534A80, 0x534A70) and scroll step (0x534CB0) are original. Any key
    or mouse click ends it with command 0x6D, which returns to the main menu. */
-namespace game::states {
+namespace game::states::menus {
 class CStateCredits : public CGameState {
 public:
     explicit CStateCredits(int param);              /* 0x4c32d0 */
@@ -19,11 +19,11 @@ public:
     static CGameState *CC_CDECL Create(int param);  /* 0x4c3270 */
 };
 }
-game::states::CStateCredits *CC_THISCALL S4R_CStateCredits_ctor(game::states::CStateCredits *self, int param);
-game::states::CStateCredits *CC_THISCALL S4R_CStateCredits_DeletingDtor(game::states::CStateCredits *self, int flags);
-void CC_THISCALL S4R_CStateCredits_dtor(game::states::CStateCredits *self);
-bool CC_THISCALL S4R_CStateCredits_Run(game::states::CStateCredits *self);
-bool CC_THISCALL S4R_CStateCredits_HandleEvent(game::states::CStateCredits *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateCredits_Open(game::states::CStateCredits *self);
+game::states::menus::CStateCredits *CC_THISCALL S4R_CStateCredits_ctor(game::states::menus::CStateCredits *self, int param);
+game::states::menus::CStateCredits *CC_THISCALL S4R_CStateCredits_DeletingDtor(game::states::menus::CStateCredits *self, int flags);
+void CC_THISCALL S4R_CStateCredits_dtor(game::states::menus::CStateCredits *self);
+bool CC_THISCALL S4R_CStateCredits_Run(game::states::menus::CStateCredits *self);
+bool CC_THISCALL S4R_CStateCredits_HandleEvent(game::states::menus::CStateCredits *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateCredits_Open(game::states::menus::CStateCredits *self);
 
 #endif

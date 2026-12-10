@@ -9,7 +9,7 @@
  * slides before the intro videos and the main menu (CGameStateHandler::Init). Parameter 1 (pushed by the main
  * menu): when it ends, the file DEMO.HTM of the game folder is opened with the shell. A key (0x20) or a click
  * (event 7) ends it. */
-namespace game::states {
+namespace game::states::menus {
 class CStateSlideshow : public CGameState {
 public:
     explicit CStateSlideshow(int mode);               /* 0x4dc940 */
@@ -23,10 +23,10 @@ public:
 };
 }
 
-bool CC_THISCALL S4R_CStateSlideshow_Run(game::states::CStateSlideshow *self);
-bool CC_THISCALL S4R_CStateSlideshow_HandleEvent(game::states::CStateSlideshow *self, const engine::CEvn_Event *ev);
-game::states::CStateSlideshow *CC_THISCALL S4R_CStateSlideshow_ctor(game::states::CStateSlideshow *self, int mode);
-game::states::CStateSlideshow *CC_THISCALL S4R_CStateSlideshow_DeletingDtor(game::states::CStateSlideshow *self, int flags);
-void CC_THISCALL S4R_CStateSlideshow_dtor(game::states::CStateSlideshow *self);
+bool CC_THISCALL S4R_CStateSlideshow_Run(game::states::menus::CStateSlideshow *self);
+bool CC_THISCALL S4R_CStateSlideshow_HandleEvent(game::states::menus::CStateSlideshow *self, const engine::CEvn_Event *ev);
+game::states::menus::CStateSlideshow *CC_THISCALL S4R_CStateSlideshow_ctor(game::states::menus::CStateSlideshow *self, int mode);
+game::states::menus::CStateSlideshow *CC_THISCALL S4R_CStateSlideshow_DeletingDtor(game::states::menus::CStateSlideshow *self, int flags);
+void CC_THISCALL S4R_CStateSlideshow_dtor(game::states::menus::CStateSlideshow *self);
 
 #endif

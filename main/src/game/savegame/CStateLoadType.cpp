@@ -14,7 +14,7 @@
 
 using engine::CEvn_Event;
 using game::CGameStateHandler;
-using game::savegame::CStateLoadType;
+using game::states::menus::CStateLoadType;
 using game::states::CGameState;
 
 CGameState *CC_CDECL CStateLoadType::Create(int param) { return new CStateLoadType(param); }

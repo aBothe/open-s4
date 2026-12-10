@@ -8,7 +8,7 @@
 #include "game/states/CGameState.hpp"
 
 /* the list of the save games of one kind (dialog 6), CStateLoadGame.cpp; 0xC bytes, vtable 0x5D91A0 */
-namespace game::savegame {
+namespace game::states::menus {
 class CStateLoadGame : public game::states::CGameState {
 public:
     int saveType; /* +4: game kind (CGameSettings +0x290) the saves must have: 3 single player, 1 / 2 network */
@@ -25,15 +25,15 @@ public:
 
 /* the hook entry points of S4R_STATE_HOOKS (game/states/CGameState.hpp), written out here: the macro takes the
    class name unqualified, and this class lives in game::savegame */
-game::savegame::CStateLoadGame *CC_THISCALL S4R_CStateLoadGame_ctor(game::savegame::CStateLoadGame *self, int param);
-game::savegame::CStateLoadGame *CC_THISCALL S4R_CStateLoadGame_DeletingDtor(game::savegame::CStateLoadGame *self, int flags);
-void CC_THISCALL S4R_CStateLoadGame_dtor(game::savegame::CStateLoadGame *self);
-bool CC_THISCALL S4R_CStateLoadGame_Run(game::savegame::CStateLoadGame *self);
-bool CC_THISCALL S4R_CStateLoadGame_HandleEvent(game::savegame::CStateLoadGame *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateLoadGame_Open(game::savegame::CStateLoadGame *self);
+game::states::menus::CStateLoadGame *CC_THISCALL S4R_CStateLoadGame_ctor(game::states::menus::CStateLoadGame *self, int param);
+game::states::menus::CStateLoadGame *CC_THISCALL S4R_CStateLoadGame_DeletingDtor(game::states::menus::CStateLoadGame *self, int flags);
+void CC_THISCALL S4R_CStateLoadGame_dtor(game::states::menus::CStateLoadGame *self);
+bool CC_THISCALL S4R_CStateLoadGame_Run(game::states::menus::CStateLoadGame *self);
+bool CC_THISCALL S4R_CStateLoadGame_HandleEvent(game::states::menus::CStateLoadGame *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateLoadGame_Open(game::states::menus::CStateLoadGame *self);
 
 /* the save list (globals at 0x7B65F0..0x7B660C and the table at 0x7B6618) */
-namespace game::savegame {
+namespace game::states::menus {
 struct SaveEntry {    /* 0x30 bytes */
     msvc6::MsvcString file;  /* "<name>.exe" as found in Save\ */
     msvc6::MsvcString name;  /* the file name up to ".exe": what the list shows and what is loaded */
@@ -42,7 +42,7 @@ struct SaveEntry {    /* 0x30 bytes */
 }
 void CC_CDECL     S4R_BuildSaveList(int saveType, int subType, int unused);                     /* 0x4cb080 */
 void CC_CDECL     S4R_FreeSaveList();                                                           /* 0x4cb520 */
-void CC_THISCALL  S4R_SaveEntry_dtor(game::savegame::SaveEntry *self);                          /* 0x4cb560 */
+void CC_THISCALL  S4R_SaveEntry_dtor(game::states::menus::SaveEntry *self);                          /* 0x4cb560 */
 bool CC_CDECL     S4R_ReadSaveHeader(const char *path, int saveType, int unused, msvc6::MsvcString *text); /* 0x4cb600 */
 void CC_CDECL     S4R_ReadSaveSettings(msvc6::MsvcString *path, game::CGameSettings *gs, void *header);   /* 0x4e69f0: settings from a save header */
 bool CC_CDECL     S4R_LoadSave(msvc6::MsvcString name);                                         /* 0x4d5c50: the loader, destroys name */

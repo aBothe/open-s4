@@ -13,7 +13,7 @@
 
 using addons::IExtraCD;
 using engine::IGuiEngine;
-using game::savegame::SaveEntry;
+using game::states::menus::SaveEntry;
 using game::savegame::SaveHeader;
 using msvc6::CatchAllFrame;
 using msvc6::MsvcFindData;
@@ -89,7 +89,7 @@ bool CC_CDECL S4R_ReadSaveHeader(const char *path, int saveType, int, MsvcString
 }
 
 /* 0x4cb560 - ~SaveEntry */
-void CC_THISCALL S4R_SaveEntry_dtor(SaveEntry *self)
+void CC_THISCALL S4R_SaveEntry_dtor(game::states::menus::SaveEntry *self)
 {
     self->text.Free();
     self->name.Free();
@@ -100,7 +100,7 @@ void CC_THISCALL S4R_SaveEntry_dtor(SaveEntry *self)
 void CC_CDECL S4R_FreeSaveList()
 {
     for (int i = 0; i < g_saveCount; i++) {
-        SaveEntry *e = g_saveTable[i];
+        game::states::menus::SaveEntry *e = g_saveTable[i];
         if (e) {
             S4R_SaveEntry_dtor(e);
             game_delete(e);
@@ -134,7 +134,7 @@ void CC_CDECL S4R_BuildSaveList(int saveType, int subType, int)
     MsvcFindData fd;
     intptr_t     search = crt_findfirst(pattern.CStr(), &fd);
     if (search != -1) {
-        SaveEntry **slot = g_saveTable;
+        game::states::menus::SaveEntry **slot = g_saveTable;
         do {
             MsvcString path;
             path.Init("Save");
@@ -143,7 +143,7 @@ void CC_CDECL S4R_BuildSaveList(int saveType, int subType, int)
             MsvcString text;
             text.InitEmpty();
             if (S4R_ReadSaveHeader(path.CStr(), saveType, subType, &text)) {
-                SaveEntry *e = (SaveEntry *)game_new(sizeof(SaveEntry));
+                game::states::menus::SaveEntry *e = (game::states::menus::SaveEntry *)game_new(sizeof(game::states::menus::SaveEntry));
                 if (e) {
                     e->file.InitEmpty();
                     e->name.InitEmpty();

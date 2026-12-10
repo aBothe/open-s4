@@ -13,7 +13,7 @@
 using engine::CEvn_Event;
 using game::states::CGameState;
 using game::CGameStateHandler;
-using game::states::CStateCredits;
+using game::states::menus::CStateCredits;
 
 #define DLG_CREDITS_1 0x0E /* dialog procedures: original (the scrolling credits) */
 #define DLG_CREDITS_2 0x0F

@@ -18,7 +18,7 @@ using engine::CEvn_Event;
 using game::CGameSettings;
 using game::states::CGameState;
 using game::CGameStateHandler;
-using game::states::CStateTutorial;
+using game::states::menus::CStateTutorial;
 using msvc6::MsvcString;
 
 #define crt_sprintf ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780))
