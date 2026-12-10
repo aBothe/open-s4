@@ -14,6 +14,7 @@
  * GfxEngine.dll (the renderer itself) and the CGfxManager class stay original.
  */
 #include "s4.h"
+#include "util/MessageBox.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "addons/CMissionCD2.hpp"
 #include "addons/CMissionCD3.hpp"
@@ -62,7 +63,7 @@ static void GfxLoadIfNotLoaded(int set, int a)
 
 /* minimap colours (12 bytes each) and switches */
 
-static void Fatal(const char *text) { MessageBoxA(g_hMainWnd, text, "S4", MB_ICONWARNING); }
+static void Fatal(const char *text) { util::ShowMessage(g_hMainWnd, text, "S4", MB_ICONWARNING); }
 
 /* ------------------------------------------------------------------------ */
 /* creation and configuration                                                */
@@ -72,7 +73,7 @@ static void Fatal(const char *text) { MessageBoxA(g_hMainWnd, text, "S4", MB_ICO
 bool CC_CDECL S4R_InitGfxEngine()
 {
     if (GetGfxInterfaceVersion() != GFX_INTERFACE_VERSION) {
-        MessageBoxA(g_hMainWnd, "Wrong version of gfx engine!", "Error:", MB_ICONWARNING);
+        util::ShowMessage(g_hMainWnd, "Wrong version of gfx engine!", "Error:", MB_ICONWARNING);
         S4R_Trace("Wrong version of gfx engine!");
         /* bug of the original kept: success is returned without an engine */
         return true;

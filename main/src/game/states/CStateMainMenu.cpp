@@ -20,6 +20,7 @@
  * frames to the caller's handler, and only the temporary strings leak.
  */
 #include "s4.h"
+#include "util/MessageBox.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CSoundManager.hpp"
 #include "resources/CTextManager.hpp"
@@ -145,7 +146,7 @@ void S4R_OpenStartScreensWith(int dialog, GuiDialogProc proc)
     S4R_LoadStartScreensGuiSet();
     if (!engine::IGuiEngine::Current()) {
         if (!S4R_CreateGuiEngineWith(g_pStartScreensGuiSet, dialog, proc)) {
-            MessageBoxA(g_hMainWnd, "Error initializing User Interface!\nFehler beim Erstellen des User Interfaces!",
+            util::ShowMessage(g_hMainWnd, "Error initializing User Interface!\nFehler beim Erstellen des User Interfaces!",
                         "S4", MB_ICONWARNING);
             crt_exit(0);
         }
@@ -364,7 +365,7 @@ bool CStateMainMenu::HandleEvent(const CEvn_Event *ev)
         }
         if (ev->wParam == 3 && m_keySequence == 2 && modifiers) {
             bool ok = ((bool (CC_THISCALL *)(void *, int))VFUNC(g_pDisplayInfo, 3))(g_pDisplayInfo, 0);
-            MessageBoxA(g_hMainWnd, ok ? "Check successful." : "Check failed!", "Installation check",
+            util::ShowMessage(g_hMainWnd, ok ? "Check successful." : "Check failed!", "Installation check",
                         ok ? MB_ICONINFORMATION : MB_ICONWARNING);
         }
         return true;
@@ -764,7 +765,7 @@ bool S4R_CreateGuiEngineWith(void *guiSet, int dialog, GuiDialogProc proc)
     if (engine::IGuiEngine::Current())
         return false;
     if (GetGuiInterfaceVersion() != 0x78) {
-        MessageBoxA(g_hMainWnd, "Wrong version of GUI engine!", "Error:", MB_ICONWARNING);
+        util::ShowMessage(g_hMainWnd, "Wrong version of GUI engine!", "Error:", MB_ICONWARNING);
         S4R_Trace("Wrong version of GUI engine!");
         return false;
     }

@@ -15,6 +15,7 @@
  * __CxxFrameHandler does, and resumes in the catch code with __builtin_longjmp.
  */
 #include "s4.h"
+#include "util/MessageBox.hpp"
 #include "engine/IEventEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "io/PackedEncoder.hpp"
@@ -180,7 +181,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
     if (!g_pFileSystem->StartupCheck(1)) {
         /* text 0x7B1 of the language table explains the failure */
         const char *text = resources::CTextManager::Current()->GetText(0x7B1);
-        MessageBoxA(NULL, text, "S4", MB_OK);
+        util::ShowMessage(NULL, text, "S4", MB_OK);
         CGameStateHandler::Cleanup();
         return 0;
     }
@@ -292,7 +293,7 @@ int CC_STDCALL S4R_WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR cmdLine, 
     /* single instance */
     g_hInstanceMutex = OpenMutexA(MUTEX_ALL_ACCESS, FALSE, "S4.EXE");
     if (g_hInstanceMutex) {
-        MessageBoxA(NULL, "The Settlers IV is already running!\nDie Siedler IV l\xE4uft bereits!", "S4", MB_ICONWARNING);
+        util::ShowMessage(NULL, "The Settlers IV is already running!\nDie Siedler IV l\xE4uft bereits!", "S4", MB_ICONWARNING);
         return 0;
     }
     g_hInstanceMutex = CreateMutexA(NULL, TRUE, "S4.EXE");
@@ -338,7 +339,7 @@ int CC_STDCALL S4R_WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR cmdLine, 
         BBSupportTracePrint(3, "");
         BBSupportTracePrintF(3, "Current directory at start: %s", startDir);
         BBSupportTracePrintF(3, "Current directory now:      %s", nowDir);
-        MessageBoxA(NULL, "Can't find data directory!    \n", "The Settlers IV - Fatal error", MB_ICONERROR);
+        util::ShowMessage(NULL, "Can't find data directory!    \n", "The Settlers IV - Fatal error", MB_ICONERROR);
         return 0;
     }
     if (!S4R_IsDirectory("Config"))
@@ -384,7 +385,7 @@ int CC_STDCALL S4R_WinMain(HINSTANCE hInstance, HINSTANCE hPrev, LPSTR cmdLine, 
         return 0;
     }
     if (g_sysInfo_hasMMX != 1) {
-        MessageBoxA(NULL,
+        util::ShowMessage(NULL,
                     "The Settlers IV needs a CPU with MMX instruction set!\n"
                     "Die Siedler IV ben\xF6tigt einen MMX-kompatiblen Hauptprozessor!",
                     "S4", MB_ICONWARNING);

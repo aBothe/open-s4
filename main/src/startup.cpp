@@ -3,6 +3,7 @@
  * Every function documents the original address it replaces.
  */
 #include "s4.h"
+#include "util/MessageBox.hpp"
 #include "config/CConfigManager.hpp"
 #include "engine/IEventEngine.hpp"
 #include "resources/CTextManager.hpp"
@@ -238,14 +239,14 @@ bool CC_CDECL S4R_CheckSystem(bool traceInfo)
         S4R_TraceSystemInfo();
 
     if (g_sysInfo_osType == 10 && g_sysInfo_hasMMX != 1) {
-        MessageBoxA(g_hMainWnd,
+        util::ShowMessage(g_hMainWnd,
                     "Settlers IV running on Windows NT4.0 requires processor with MMX!\n"
                     "Siedler IV unter Windows NT4.0 ben\xF6tigt einen Prozessor mit MMX!",
                     "S4", MB_ICONWARNING);
         return false;
     }
     if (!S4R_IsSupportedOS()) {
-        MessageBoxA(g_hMainWnd,
+        util::ShowMessage(g_hMainWnd,
                     "Settlers IV needs at least Windows NT4.0 or Windows 95!\n"
                     "Siedler IV ben\xF6tigt zumindest Windows NT4.0 oder Windows 95!",
                     "S4", MB_ICONWARNING);
@@ -295,7 +296,7 @@ void CC_CDECL S4R_CreateEventEngine()
         return;
 
     if (GetEvnInterfaceVersion() != EVENTENGINE_INTERFACE_VERSION) {
-        MessageBoxA(g_hMainWnd, "Wrong version of event engine!", "Error:", MB_ICONWARNING);
+        util::ShowMessage(g_hMainWnd, "Wrong version of event engine!", "Error:", MB_ICONWARNING);
         S4R_Trace("Wrong version of evn engine!");
         return;
     }

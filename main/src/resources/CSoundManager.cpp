@@ -24,6 +24,7 @@
  * 0x4F4660 (fade), 0x4F4AE0 (pause): nothing calls them.
  */
 #include "s4.h"
+#include "util/MessageBox.hpp"
 #include "util/Ftol.hpp"
 
 #include "io/CFile.hpp"
@@ -127,7 +128,7 @@ static void StrAppend(MsvcString *s, const char *text)
 bool CC_CDECL S4R_InitSoundEngine()
 {
     if (GetSoundInterfaceVersion() != SOUND_INTERFACE_VERSION) {
-        MessageBoxA(g_hMainWnd, "Wrong version of sound engine!", "Error:", MB_ICONWARNING);
+        util::ShowMessage(g_hMainWnd, "Wrong version of sound engine!", "Error:", MB_ICONWARNING);
         S4R_Trace("Wrong version of sound engine!");
     } else {
         void         *mem    = game_new(4);

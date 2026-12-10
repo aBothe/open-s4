@@ -25,6 +25,7 @@
  * files), 0x587EB0, 0x587F90, 0x587FF0, 0x588080 and 0x5880B0 which only they call.
  */
 #include "s4.h"
+#include "util/MessageBox.hpp"
 
 #include "io/CFileEx.hpp"
 #include "resources/CGfxManager.hpp"
@@ -503,7 +504,7 @@ bool CGfxManager::DisableGfxFile(int file)
 /* 0x5869E0 */
 void CGfxManager::ShowError(MsvcString text)
 {
-    MessageBoxA(GetActiveWindow(), text.CStr(), "Error!", MB_ICONWARNING);
+    util::ShowMessage(GetActiveWindow(), text.CStr(), "Error!", MB_ICONWARNING);
     EraseAndFree(&text);
 }
 
