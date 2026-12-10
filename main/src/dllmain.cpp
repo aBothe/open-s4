@@ -16,6 +16,13 @@
 #include "game/ai/CAIAgentEvaluation.hpp"
 #include "game/ai/CAIAgentEvalDefence.hpp"
 #include "game/ai/CAIAgentEvalOffence.hpp"
+#include "game/ai/CAIAgentAttack.hpp"
+#include "game/ai/CAIAgentIntruderCombat.hpp"
+#include "game/ai/CAIAgentSquads.hpp"
+#include "game/ai/CAIAgentGlobalSuicideMission.hpp"
+#include "game/ai/CAIAgentSuicideMissions.hpp"
+#include "game/ai/CAIAgentThieves.hpp"
+#include "game/ai/CAIAgentTowerOccupation.hpp"
 #include "io/PackedDecoder.hpp"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/ecosector/CEcoSector_Ctor.hpp"
@@ -1161,6 +1168,32 @@ static const hooks::Hook kHooks[] = {
     {0x00512C60, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentEvalOffence_DeletingDtor, "CAIAgentEvalOffence deleting destructor"},
     {0x00512C80, {0xE9, 0x6B, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentEvalOffence_DtorBody, "CAIAgentEvalOffence destructor body"},
     {0x005057C0, {0x8B, 0x49, 0x24, 0xE8, 0x68}, (void *)S4R_CAIAgentEvalOffence_Tick, "CAIAgentEvalOffence::Tick (slot 1)"},
+    /* the attack agents (CAIAgentAttack, CAIAgentIntruderCombat, CAIAgentSquads, CAIAgentGlobalSuicideMission,
+       CAIAgentSuicideMissions, CAIAgentThieves, CAIAgentTowerOccupation): the lifecycle, and the save and load of
+       Attack and GlobalSuicideMission. The three constructors inline in the owner's (0x512650) are not hooked */
+    {0x00503540, {0x6A, 0xFF, 0x68, 0x98, 0xA4}, (void *)S4R_CAIAgentAttack_Ctor, "CAIAgentAttack constructor"},
+    {0x005035A0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentAttack_DeletingDtor, "CAIAgentAttack deleting destructor"},
+    {0x005035C0, {0xE9, 0x2B, 0xFB, 0xFF, 0xFF}, (void *)S4R_CAIAgentAttack_DtorBody, "CAIAgentAttack destructor body"},
+    {0x005035D0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CAIAgentAttack_Load, "CAIAgentAttack::Load (slot 3)"},
+    {0x00503680, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentAttack_Save, "CAIAgentAttack::Save (slot 4)"},
+    {0x005037D0, {0x33, 0xC0, 0x89, 0x41, 0x28}, (void *)S4R_CAIAgentAttack_Init, "CAIAgentAttack::Init"},
+    {0x00503820, {0x33, 0xC0, 0x89, 0x41, 0x3C}, (void *)S4R_CAIAgentAttack_Reset, "CAIAgentAttack::Reset"},
+    {0x00505A60, {0x56, 0x8B, 0xF1, 0x68, 0x78}, (void *)S4R_CAIAgentIntruderCombat_Ctor, "CAIAgentIntruderCombat constructor"},
+    {0x00505A80, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentIntruderCombat_DeletingDtor, "CAIAgentIntruderCombat deleting destructor"},
+    {0x00505AA0, {0xE9, 0x4B, 0xD6, 0xFF, 0xFF}, (void *)S4R_CAIAgentIntruderCombat_DtorBody, "CAIAgentIntruderCombat destructor body"},
+    {0x00506DD0, {0x56, 0x8B, 0xF1, 0x68, 0x50}, (void *)S4R_CAIAgentSquads_Ctor, "CAIAgentSquads constructor"},
+    {0x00506DF0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentSquads_DeletingDtor, "CAIAgentSquads deleting destructor"},
+    {0x00506E10, {0xE9, 0xDB, 0xC2, 0xFF, 0xFF}, (void *)S4R_CAIAgentSquads_DtorBody, "CAIAgentSquads destructor body"},
+    {0x0050CAC0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentGlobalSuicideMission_DeletingDtor, "CAIAgentGlobalSuicideMission deleting destructor"},
+    {0x0050CAE0, {0xE9, 0x0B, 0x66, 0xFF, 0xFF}, (void *)S4R_CAIAgentGlobalSuicideMission_DtorBody, "CAIAgentGlobalSuicideMission destructor body"},
+    {0x00506BE0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentGlobalSuicideMission_Load, "CAIAgentGlobalSuicideMission::Load (slot 3)"},
+    {0x00506C20, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentGlobalSuicideMission_Save, "CAIAgentGlobalSuicideMission::Save (slot 4)"},
+    {0x00512BA0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentSuicideMissions_DeletingDtor, "CAIAgentSuicideMissions deleting destructor"},
+    {0x00512BC0, {0xE9, 0x2B, 0x05, 0xFF, 0xFF}, (void *)S4R_CAIAgentSuicideMissions_DtorBody, "CAIAgentSuicideMissions destructor body"},
+    {0x00512C90, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentThieves_DeletingDtor, "CAIAgentThieves deleting destructor"},
+    {0x00512CB0, {0xE9, 0x3B, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentThieves_DtorBody, "CAIAgentThieves destructor body"},
+    {0x00512B70, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentTowerOccupation_DeletingDtor, "CAIAgentTowerOccupation deleting destructor"},
+    {0x00512B90, {0xE9, 0x5B, 0x05, 0xFF, 0xFF}, (void *)S4R_CAIAgentTowerOccupation_DtorBody, "CAIAgentTowerOccupation destructor body"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

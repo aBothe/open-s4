@@ -1,0 +1,27 @@
+/* game/ai/CAIAgentTowerOccupation.hpp - CAIAgentTowerOccupation (RTTI name, vtable 0x5F7354): the tower occupation agent of a
+   player's AI. Its constructor is inline in the owner's constructor (0x512935, original), so it is not rebuilt and its size
+   is not asserted. Its owner (+0x24) is the player's AI object. Its tick (slot 1, 0x506460) is not rebuilt yet. Load and
+   Save are the base's (slots 3 and 4). Namespace game::ai. */
+#ifndef S4R_CAIAGENTTOWEROCCUPATION_HPP
+#define S4R_CAIAGENTTOWEROCCUPATION_HPP
+
+#include "msvc6.h"
+#include "game/ai/CAIAgent.hpp"
+
+namespace game::ai {
+class CAIAgentTowerOccupation : public CAIAgent {
+public:
+    void           *owner;           /* +0x24: the player's AI object (set by the owner's constructor) */
+};
+}
+
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(game::ai::CAIAgentTowerOccupation, owner) == 0x24, "CAIAgentTowerOccupation layout");
+#pragma clang diagnostic pop
+
+/* hook entry points (the rebuilt code of CAIAgentTowerOccupation.cpp; thiscall) */
+game::ai::CAIAgentTowerOccupation *CC_THISCALL S4R_CAIAgentTowerOccupation_DeletingDtor(game::ai::CAIAgentTowerOccupation *self, uint32_t flags); /* 0x512B70 (slot 0, ret 4) */
+void CC_THISCALL S4R_CAIAgentTowerOccupation_DtorBody(game::ai::CAIAgentTowerOccupation *self);                                                  /* 0x512B90 (ret 0) */
+
+#endif

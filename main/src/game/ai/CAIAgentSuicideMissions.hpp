@@ -1,0 +1,27 @@
+/* game/ai/CAIAgentSuicideMissions.hpp - CAIAgentSuicideMissions (RTTI name, vtable 0x5F7384): the suicide missions agent of
+   a player's AI. Its constructor is inline in the owner's constructor (0x5128DB, original), so it is not rebuilt and its
+   size is not asserted. Its owner (+0x24) is the player's AI object. Its tick (slot 1, 0x5064D0) is not rebuilt yet.
+   Load and Save are the base's (slots 3 and 4). Namespace game::ai. */
+#ifndef S4R_CAIAGENTSUICIDEMISSIONS_HPP
+#define S4R_CAIAGENTSUICIDEMISSIONS_HPP
+
+#include "msvc6.h"
+#include "game/ai/CAIAgent.hpp"
+
+namespace game::ai {
+class CAIAgentSuicideMissions : public CAIAgent {
+public:
+    void           *owner;           /* +0x24: the player's AI object (set by the owner's constructor) */
+};
+}
+
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(game::ai::CAIAgentSuicideMissions, owner) == 0x24, "CAIAgentSuicideMissions layout");
+#pragma clang diagnostic pop
+
+/* hook entry points (the rebuilt code of CAIAgentSuicideMissions.cpp; thiscall) */
+game::ai::CAIAgentSuicideMissions *CC_THISCALL S4R_CAIAgentSuicideMissions_DeletingDtor(game::ai::CAIAgentSuicideMissions *self, uint32_t flags); /* 0x512BA0 (slot 0, ret 4) */
+void CC_THISCALL S4R_CAIAgentSuicideMissions_DtorBody(game::ai::CAIAgentSuicideMissions *self);                                                  /* 0x512BC0 (ret 0) */
+
+#endif
