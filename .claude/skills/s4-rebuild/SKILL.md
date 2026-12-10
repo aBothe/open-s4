@@ -32,6 +32,12 @@ Read `README.md` first: layout and use. The bugs found so far are in `BUGS.md`.
 ## Namespaces: every class and struct has one
 Always assign a namespace to every class and struct you add or touch in `src`. No exceptions, including small
 helper structs in a `.cpp` file.
+- Layers (dependencies point down only: a lower layer never includes a higher one):
+  base (`msvc6`, `util`, `io`, `config`) -> engine (`engine` interfaces, `resources` managers) -> add-ons (`addons`)
+  -> simulation (`game::ecosector`, `game::movement`, `game::animals`, `game::roles`, `game::savegame`) -> scripting
+  (`game::script`) -> networking (`game::net`) -> UI and flow (`game::states`).
+- One namespace per folder, named after it. Target state: the eco-sector classes move to `game::ecosector` (until then
+  they stay in `game`, see below).
 - Use the namespace of the folder the class lives in: `engine/` -> `engine`, `io/` -> `io`, `config/` -> `config`,
   `addons/` -> `addons`, `util/` -> `util`, `resources/` -> `resources`, `game/` -> `game`, `game/ecosector/` -> `game` (the eco-sector classes keep the
   `game` namespace the rest of the code uses), `game/net/` -> `game::net`,
