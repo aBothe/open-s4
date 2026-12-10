@@ -1,12 +1,16 @@
 /*
  * CAIAgentDarkTribeManakopters.cpp - CAIAgentDarkTribeManakopters (CAIAgentDarkTribeManakopters.hpp), the manakopters agent
- * of the Dark Tribe's AI (vtable 0x5F71D8). Rebuilt: the deleting destructor (0x511490) and the body (0x5114B0). The
- * constructor is inline in 0x511040 (original), so it is not rebuilt.
+ * of the Dark Tribe's AI (vtable 0x5F71D8). Rebuilt: the deleting destructor (0x511490), the body (0x5114B0) and the tick
+ * (slot 1, 0x511480). The constructor is inline in 0x511040 (original), so it is not rebuilt.
+ *
+ * The original tick at 0x511480 is a stub: "mov eax, 1; ret 8" (the bytes after it are padding). The rebuilt stub returns 1 as
+ * well, so the agent does nothing and returns 1 (unlike the thieves' tick, which returns 0; see BUGS.md).
  */
 #include "s4.h"
 #include "game/ai/CAIAgent.hpp"
 #include "game/ai/CAIAgentDarkTribeManakopters.hpp"
 
+using game::ai::CAIAgent;
 using game::ai::CAIAgentDarkTribeManakopters;
 
 /* 0x5114B0 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
@@ -22,4 +26,13 @@ CAIAgentDarkTribeManakopters *CC_THISCALL S4R_CAIAgentDarkTribeManakopters_Delet
     if (flags & 1)
         game_delete(self);
     return self;
+}
+
+/* 0x511480 (slot 1, ret 8, thiscall): the original stub, mov eax, 1; ret 8. The arguments are not read. */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopters_Tick(CAIAgentDarkTribeManakopters *self, uint32_t arg1, uint32_t arg2)
+{
+    (void)self;
+    (void)arg1;
+    (void)arg2;
+    return 1;
 }

@@ -63,4 +63,61 @@
    The rebuilt callers call it through this address; thiscall, one stack argument (ret 4), returns 1 when a node was assigned. */
 #define FUN_00503B00_AssignAttackers ((uint8_t (CC_THISCALL *)(void *self, uint32_t arg))0x00503B00)
 
+/* the owner-side calls of the squad and the Dark Tribe agents (the original's functions, kept as calls; the arguments and
+   results are the original's). The owner is the player's AI object; p is the player index (owner+4 -> +0xC). */
+#define FUN_00510710_Set        ((void (CC_THISCALL *)(void *owner, uint32_t arg))0x00510710)           /* ret 4 */
+#define FUN_00514870_Set        ((void (CC_THISCALL *)(void *obj, uint32_t id, uint32_t zero))0x00514870) /* ret 8 */
+#define FUN_00514970_Link       ((void (CC_THISCALL *)(void *node, void *head))0x00514970)               /* ret 4 */
+#define FUN_00514CD0_Bucket     ((void *(CC_THISCALL *)(void *base, uint32_t bucket))0x00514CD0)         /* ret 4 */
+#define FUN_005082E0_Position   ((uint32_t (CC_CDECL *)(uint32_t id))0x005082E0)                        /* ret 0 */
+#define FUN_005080A0_Distance   ((int32_t (CC_CDECL *)(int32_t x, int32_t y))0x005080A0)                /* ret 0 */
+#define FUN_00509690_Count      ((uint32_t (CC_CDECL *)(uint32_t p))0x00509690)                          /* ret 0 */
+#define FUN_00508EE0_Count      ((uint32_t (CC_CDECL *)(uint32_t p, uint32_t kind))0x00508EE0)           /* ret 0 */
+#define FUN_00508AD0_Count      ((uint32_t (CC_CDECL *)(uint32_t p, uint32_t kind, uint32_t arg))0x00508AD0) /* ret 0 */
+#define FUN_00509730_Set4       ((void (CC_CDECL *)(uint32_t p, uint32_t key, uint32_t kind, uint32_t value))0x00509730) /* ret 0 */
+#define FUN_005093F0_Unpack     ((uint32_t (CC_CDECL *)(uint32_t *x, uint32_t *y, uint32_t range))0x005093F0) /* ret 0 */
+#define FUN_005082F0_Valid      ((uint8_t (CC_CDECL *)(uint32_t x))0x005082F0)                           /* ret 0 */
+#define FUN_00514A30_Position   ((uint8_t (CC_THISCALL *)(void *node, uint32_t *a, uint32_t *b))0x00514A30) /* ret 8 */
+#define FUN_00511B50_Assign     ((uint8_t (CC_THISCALL *)(void *owner, uint32_t *a, uint32_t *b, uint32_t a3, uint32_t a4))0x00511B50) /* ret 0x10 */
+#define FUN_00510D90_Assign     ((void (CC_THISCALL *)(void *owner, void *node, uint32_t pos, uint32_t kind, uint32_t value))0x00510D90) /* ret 0x10 */
+#define FUN_00426040_Find       ((void *(CC_THISCALL *)(void *table, uint32_t p, uint32_t kind))0x00426040) /* ret 8 (table 0x6E4F80) */
+#define FUN_00431B90_Check      ((uint8_t (CC_THISCALL *)(void *role, void *building))0x00431B90)        /* ret 4 */
+#define FUN_00431C00_Other      ((void (CC_THISCALL *)(void *role, void *building))0x00431C00)           /* ret 4 */
+#define FUN_00508400_Lookup     ((void *(CC_CDECL *)(void *obj, uint32_t flag))0x00508400)               /* ret 0 */
+#define FUN_0050BBC0_IterInit   ((void (CC_THISCALL *)(void *iter, uint32_t p, uint32_t kind))0x0050BBC0) /* ret 8 */
+#define FUN_0050BBE0_IterFirst  ((void *(CC_THISCALL *)(void *iter))0x0050BBE0)                         /* ret 0 */
+#define FUN_0050BC00_IterNext   ((void *(CC_THISCALL *)(void *iter))0x0050BC00)                         /* ret 0 */
+
+/* the player's slot record (0x805F48 + p * 0x17C): dword +0 the count (read by 0x509690 in the Dark Tribe code), +4 the flags
+   (bit 26: a node's wait is cleared, bit 28 and 29: the recruitment's two counts are skipped, bit 30: the squad manager does
+   nothing), +8 a pointer to the player record P (0x805F50 + p * 0x17C, read at P+0x14, P+0x30, P+0x34, P+0x50) */
+#define AI_PLAYER_SLOT_TABLE    0x00805F48
+#define AI_PLAYER_SLOT_STRIDE   0x17C
+static inline uint32_t AIPlayerSlotFlags(uint32_t p)
+{
+    return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(AI_PLAYER_SLOT_TABLE + 4 + p * AI_PLAYER_SLOT_STRIDE));
+}
+static inline uint8_t *AIPlayerRecord(uint32_t p)
+{
+    return *reinterpret_cast<uint8_t **>(static_cast<uintptr_t>(AI_PLAYER_SLOT_TABLE + 8 + p * AI_PLAYER_SLOT_STRIDE));
+}
+
+/* the player index of an owner (the player's AI object): owner+4 is the player object, its +0xC the index */
+static inline uint32_t AIOwnerPlayerIndex(void *owner)
+{
+    uint8_t *player = *reinterpret_cast<uint8_t **>(static_cast<uint8_t *>(owner) + AI_OWNER_PLAYER);
+    return *reinterpret_cast<uint32_t *>(player + AI_OWNER_PLAYER_INDEX);
+}
+
+
+/* the AI generator's draw of the Dark Tribe ticks: the counter goes up, the seed steps (seed * 0x6C078965 + 1), and the
+   result is bits 16 and up of the new seed under the mask */
+static inline uint32_t AIDrawBits(uint32_t mask)
+{
+    uint32_t *gen = AI_RANDOM_BLOCK;
+    gen[1] += 1;
+    gen[0] = gen[0] * 0x6C078965u + 1;
+    return (gen[0] >> 16) & mask;
+}
+
 #endif

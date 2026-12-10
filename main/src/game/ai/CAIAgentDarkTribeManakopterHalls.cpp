@@ -1,9 +1,17 @@
 /*
  * CAIAgentDarkTribeManakopterHalls.cpp - CAIAgentDarkTribeManakopterHalls (CAIAgentDarkTribeManakopterHalls.hpp), the
  * manakopter halls agent of the Dark Tribe's AI (vtable 0x5F71A8). Rebuilt: the deleting destructor (0x5114F0), the body
- * (0x511510), Load (slot 3, 0x505320) and Save (slot 4, 0x505370). The constructor is inline in 0x511040 (original).
+ * (0x511510), the tick (slot 1, 0x505250), Load (slot 3, 0x505320) and Save (slot 4, 0x505370). The constructor is inline in
+ * 0x511040 (original).
+ *
+ * The tick (0x505250, ret 8, thiscall; arg1 is the game time T) draws nothing. It counts the halls of the player with 0x426040
+ * (the original's building lookup at the table 0x6E4F80, kind 0x50); the building's flag 0x2000000 and the table entry of the
+ * player at 0x732C10 + p * 8 must be clear; the time quotient q = (the game time object's +0x20) / 14 must be above the stamp
+ * (+0x28) by more than the record's P+0x50; then the building's role (+0x58) is checked (0x431B90; when it fails, 0x431C00 runs
+ * and the tick returns 0). On success the stamp is q and the tick returns 7 * P+0x50 << 13.
  */
 #include "s4.h"
+#include "game/ai/AIConstants.hpp"
 #include "game/ai/AIStreamCalls.hpp"
 #include "game/ai/CAIAgent.hpp"
 #include "game/ai/CAIAgentDarkTribeManakopterHalls.hpp"
@@ -21,6 +29,13 @@ using game::ai::stream::StreamWriteTag;
 #define AI_DT_HALLS_TAG_VALUE  0xA59F1005u   /* before the one dword */
 #define AI_DT_HALLS_TAG_END    0xA59F1004u   /* the end of the part */
 
+#define AI_DT_HALLS_BUILDINGS   ((void *)0x006E4F80)          /* the table object of the halls lookup (0x426040 is thiscall on it) */
+#define AI_DT_HALLS_KIND        0x50                          /* the building kind the lookup asks for */
+#define AI_DT_HALLS_FLAG        0x2000000                     /* the building's flag at +0x14 (must be set) */
+#define AI_DT_HALLS_PLAYER_TABLE ((const uint32_t *)0x00732C10) /* per player (stride 8): the dword at p * 8 (must be zero) */
+#define AI_DT_HALLS_TIME_OBJECT  GAME_VAR(uint8_t *, 0x00A32A04) /* the game time object: its dword at +0x20 */
+#define AI_DT_HALLS_TIME_DIVISOR 14u                          /* the time quotient: (+0x20) / 14 */
+
 /* 0x511510 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
 void CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DtorBody(CAIAgentDarkTribeManakopterHalls *self)
 {
@@ -36,6 +51,38 @@ CAIAgentDarkTribeManakopterHalls *CC_THISCALL S4R_CAIAgentDarkTribeManakopterHal
     return self;
 }
 
+/* 0x505250 (slot 1, ret 8, thiscall; arg1 is the game time T, arg2 is not read). Returns 0, or 7 * P+0x50 << 13 when a hall
+   was counted (see the header of this file). A zero time returns 0 at once. */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_Tick(CAIAgentDarkTribeManakopterHalls *self, uint32_t time, uint32_t arg2)
+{
+    (void)arg2;
+    if (time == 0)
+        return 0;
+    void *owner = self->owner;
+    uint32_t p = AIOwnerPlayerIndex(owner);
+    void *building = FUN_00426040_Find(AI_DT_HALLS_BUILDINGS, p, AI_DT_HALLS_KIND);
+    if (building == nullptr)
+        return 0;
+    if (!(*reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(building) + 0x14) & AI_DT_HALLS_FLAG))
+        return 0;
+    if (AI_DT_HALLS_PLAYER_TABLE[p * 2] != 0)
+        return 0;
+    uint32_t timeValue = *reinterpret_cast<uint32_t *>(AI_DT_HALLS_TIME_OBJECT + 0x20);
+    uint32_t q = timeValue / AI_DT_HALLS_TIME_DIVISOR;
+    uint8_t *record = AIPlayerRecord(p);
+    int32_t diff = static_cast<int32_t>(q) - static_cast<int32_t>(self->stamp);
+    if (diff <= *reinterpret_cast<int32_t *>(record + 0x50))
+        return 0;
+    void *role = *reinterpret_cast<void **>(static_cast<uint8_t *>(building) + 0x58);
+    if (!FUN_00431B90_Check(role, building)) {
+        FUN_00431C00_Other(role, building);
+        return 0;
+    }
+    self->stamp = q;
+    uint32_t p50 = *reinterpret_cast<uint32_t *>(record + 0x50);
+    return (p50 * 7u) << 13;
+}
+
 /* 0x505320 (ret 8): slot 3, the load (stdcall: the agent, the stream). The original reads the tag 0xA59F1003, the version
    (1, min 1, max 1), the base's part (0x503110), the tag 0xA59F1005, one dword into +0x28 and the tag 0xA59F1004. */
 void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Load(CAIAgentDarkTribeManakopterHalls *self, void *stream)
@@ -44,7 +91,7 @@ void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Load(CAIAgentDarkTribeManak
     StreamReadIndex(stream, 1, 1);
     S4R_CAIAgent_Load(self, stream);
     StreamReadDwordExpect(stream, AI_DT_HALLS_TAG_VALUE);
-    self->value = StreamReadDword(stream);
+    self->stamp = StreamReadDword(stream);
     StreamReadDwordExpect(stream, AI_DT_HALLS_TAG_END);
 }
 
@@ -56,6 +103,6 @@ void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Save(CAIAgentDarkTribeManak
     StreamWriteDword(stream, 1);
     S4R_CAIAgent_Save(self, stream);
     StreamWriteTag(stream, AI_DT_HALLS_TAG_VALUE);
-    StreamWriteDword(stream, self->value);
+    StreamWriteDword(stream, self->stamp);
     StreamWriteTag(stream, AI_DT_HALLS_TAG_END);
 }

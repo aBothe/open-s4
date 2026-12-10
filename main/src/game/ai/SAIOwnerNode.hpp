@@ -25,8 +25,10 @@ struct SAIOwnerNode {
     uint32_t        reserved40;      /* +0x40: not read by the attack family */
     uint32_t        lastTime;        /* +0x44: the game tick of the last change (the call waits 1000 ticks after it) */
     uint32_t        squadTime;       /* +0x48: the game tick the squad tick compares with (kind 4 nodes; not read by the attack family) */
+    uint32_t        waitTime;        /* +0x4C: the game tick the Dark Tribe's gardeners (0x504F40) wait for (the time, or the time + 12 * distance) */
 };
 }
+static_assert(offsetof(game::ai::SAIOwnerNode, waitTime) == 0x4C, "SAIOwnerNode layout");
 
 static_assert(offsetof(game::ai::SAIOwnerNode, vtable) == 0x00, "SAIOwnerNode layout");
 static_assert(offsetof(game::ai::SAIOwnerNode, type) == 0x08, "SAIOwnerNode layout");

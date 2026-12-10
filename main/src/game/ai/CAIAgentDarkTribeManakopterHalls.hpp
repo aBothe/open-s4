@@ -1,8 +1,8 @@
 /* game/ai/CAIAgentDarkTribeManakopterHalls.hpp - CAIAgentDarkTribeManakopterHalls (RTTI name, vtable 0x5F71A8): the manakopter
    halls agent of the Dark Tribe's AI. Its constructor is stored inline in the original function 0x511040 (the vtable store at
    0x51115C), so it is not rebuilt. Its deleting destructor (slot 0, 0x5114F0) and body (0x511510, a jump to the base body) are
-   rebuilt. Its own Load (slot 3, 0x505320) and Save (slot 4, 0x505370) are rebuilt: they write one dword after the base's part
-   (the tags 0xA59F1003 to 0xA59F1005). Its tick (slot 1, 0x505250) is not rebuilt yet. Namespace game::ai. */
+   rebuilt. Its tick (slot 1, 0x505250) is rebuilt too. Its own Load (slot 3, 0x505320) and Save (slot 4, 0x505370) are rebuilt:
+   they write one dword after the base's part (the tags 0xA59F1003 to 0xA59F1005). Namespace game::ai. */
 #ifndef S4R_CAIAGENTDARKTRIBEMANAKOPTERHALLS_HPP
 #define S4R_CAIAGENTDARKTRIBEMANAKOPTERHALLS_HPP
 
@@ -12,20 +12,21 @@
 namespace game::ai {
 class CAIAgentDarkTribeManakopterHalls : public CAIAgent {
 public:
-    uint32_t        reserved24;      /* +0x24: not read by Load or Save (the base's part ends at +0x24); its use is in the tick, not rebuilt */
-    uint32_t        value;           /* +0x28: the one dword saved after the base's part (Load and Save; the name is a guess: its use is in the tick, not rebuilt) */
+    void           *owner;           /* +0x24: the player's AI object; set by 0x511040 */
+    uint32_t        stamp;           /* +0x28: the game's time stamp of the last hall count (0x505250 writes it when it counts a hall; saved by Save) */
 };
 }
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
-static_assert(offsetof(game::ai::CAIAgentDarkTribeManakopterHalls, reserved24) == 0x24, "CAIAgentDarkTribeManakopterHalls layout");
-static_assert(offsetof(game::ai::CAIAgentDarkTribeManakopterHalls, value) == 0x28, "CAIAgentDarkTribeManakopterHalls layout");
+static_assert(offsetof(game::ai::CAIAgentDarkTribeManakopterHalls, owner) == 0x24, "CAIAgentDarkTribeManakopterHalls layout");
+static_assert(offsetof(game::ai::CAIAgentDarkTribeManakopterHalls, stamp) == 0x28, "CAIAgentDarkTribeManakopterHalls layout");
 #pragma clang diagnostic pop
 
 /* hook entry points (CAIAgentDarkTribeManakopterHalls.cpp) */
 game::ai::CAIAgentDarkTribeManakopterHalls *CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DeletingDtor(game::ai::CAIAgentDarkTribeManakopterHalls *self, uint32_t flags); /* 0x5114F0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DtorBody(game::ai::CAIAgentDarkTribeManakopterHalls *self);                  /* 0x511510 (ret 0) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_Tick(game::ai::CAIAgentDarkTribeManakopterHalls *self, uint32_t time, uint32_t arg2); /* 0x505250 (slot 1, ret 8) */
 void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Load(game::ai::CAIAgentDarkTribeManakopterHalls *self, void *stream);       /* 0x505320 (slot 3, ret 8) */
 void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Save(game::ai::CAIAgentDarkTribeManakopterHalls *self, void *stream);       /* 0x505370 (slot 4, ret 8) */
 

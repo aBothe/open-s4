@@ -1,13 +1,31 @@
 /*
- * CAIAgentDarkTribeMushroomFarms.cpp - CAIAgentDarkTribeMushroomFarms (CAIAgentDarkTribeMushroomFarms.hpp), the mushroom
- * farms agent of the Dark Tribe's AI (vtable 0x5F7220). Rebuilt: the deleting destructor (0x5113F0) and the body (0x511410).
- * The constructor is inline in 0x511040 (original), so it is not rebuilt.
+ * CAIAgentDarkTribeMushroomFarms.cpp - CAIAgentDarkTribeMushroomFarms (CAIAgentDarkTribeMushroomFarms.hpp), the mushroom farms
+ * agent of the Dark Tribe's AI (vtable 0x5F7220). Rebuilt: the deleting destructor (0x5113F0), the body (0x511410) and the tick
+ * (slot 1, 0x505130). The constructor is inline in 0x511040 (original), so it is not rebuilt.
+ *
+ * The tick (0x505130, ret 8, thiscall; arg1 is the game time T, arg2 is not read) returns a time: 0 when T is zero, when the
+ * owner's value (+0xF4) is not valid (0x5082F0), or when the player's pending count is not positive. The count of kind 0x31
+ * (0x508AD0 with 2) is used here, unlike the recruitment. The player's record P gives the limit: with P+0x34 above zero the
+ * limit is P+0x30 + (P+0x34 * T) / 50400 (unsigned), and a count not below a non-zero limit returns 0. Then the owner's object
+ * (+0x414) must accept kind 0x31 (slot 4, then slot 5). The result is (draw + 14 * G) << 12, where G is the time setting
+ * 0x7D8960 clamped to 1..3600 and the draw is the generator's bits 16..22 (one draw). The early exit returns 0x3E8000 when the
+ * count is not above zero.
  */
 #include "s4.h"
+#include "game/ai/AIConstants.hpp"
 #include "game/ai/CAIAgent.hpp"
 #include "game/ai/CAIAgentDarkTribeMushroomFarms.hpp"
 
+using game::ai::CAIAgent;
 using game::ai::CAIAgentDarkTribeMushroomFarms;
+
+#define AI_DT_MUSHROOM_OWNER_VALUE  0xF4        /* owner+0xF4: the value the validity test reads (0x5082F0) */
+#define AI_DT_MUSHROOM_OBJECT       0x414       /* owner+0x414: the object with the kind tests (stdcall virtuals, slots 4 and 5) */
+#define AI_DT_MUSHROOM_KIND         0x31        /* the kind of the count and of the object tests */
+#define AI_DT_MUSHROOM_DIVISOR      50400u      /* the record's time quotient: (P+0x34 * T) / 50400 */
+#define AI_DT_MUSHROOM_EMPTY_RESULT 0x3E8000    /* the result when the count is not above zero (1000 << 12) */
+#define AI_DT_MUSHROOM_TIME_SETTING GAME_VAR(int32_t, 0x007D8960)   /* the time setting G, clamped to 1..0xE10 */
+#define AI_DT_MUSHROOM_DRAW_MASK    0x7F        /* the draw: bits 16 to 22 of the seed */
 
 /* 0x511410 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
 void CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_DtorBody(CAIAgentDarkTribeMushroomFarms *self)
@@ -22,4 +40,54 @@ CAIAgentDarkTribeMushroomFarms *CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_D
     if (flags & 1)
         game_delete(self);
     return self;
+}
+
+/* the object's kind tests (stdcall: the object first, then the kind; slots 4 and 5) */
+static uint8_t MushroomTestSlot4(void *obj, uint32_t kind)
+{
+    return reinterpret_cast<uint8_t (CC_STDCALL *)(void *, uint32_t)>(VFUNC(obj, 4))(obj, kind);
+}
+static uint8_t MushroomTestSlot5(void *obj, uint32_t kind)
+{
+    return reinterpret_cast<uint8_t (CC_STDCALL *)(void *, uint32_t)>(VFUNC(obj, 5))(obj, kind);
+}
+
+/* 0x505130 (slot 1, ret 8, thiscall; arg1 is the game time T, arg2 is not read). Returns a time (see the header). */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_Tick(CAIAgentDarkTribeMushroomFarms *self, uint32_t time, uint32_t arg2)
+{
+    (void)arg2;
+    if (time == 0)
+        return 0;
+    void *owner = self->owner;
+    uint32_t value = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + AI_DT_MUSHROOM_OWNER_VALUE);
+    if (!FUN_005082F0_Valid(value))
+        return 0;
+    uint32_t p = AIOwnerPlayerIndex(owner);
+    uint32_t count = FUN_00508AD0_Count(p, AI_DT_MUSHROOM_KIND, 2);
+    if (static_cast<int32_t>(count) <= 0)
+        return AI_DT_MUSHROOM_EMPTY_RESULT;
+
+    uint8_t *record = AIPlayerRecord(p);
+    int32_t p34 = *reinterpret_cast<int32_t *>(record + 0x34);
+    if (p34 > 0) {
+        uint32_t product = static_cast<uint32_t>(p34) * time;
+        uint32_t quotient = product / AI_DT_MUSHROOM_DIVISOR;
+        uint32_t limit = *reinterpret_cast<uint32_t *>(record + 0x30) + quotient;
+        if (limit != 0 && static_cast<int32_t>(count) >= static_cast<int32_t>(limit))
+            return 0;
+    }
+
+    void *obj = *reinterpret_cast<void **>(static_cast<uint8_t *>(owner) + AI_DT_MUSHROOM_OBJECT);
+    if (!MushroomTestSlot4(obj, AI_DT_MUSHROOM_KIND))
+        return 0;
+    if (!MushroomTestSlot5(obj, AI_DT_MUSHROOM_KIND))
+        return 0;
+
+    int32_t G = AI_DT_MUSHROOM_TIME_SETTING;
+    if (G < 1)
+        G = 1;
+    else if (G > 0xE10)
+        G = 0xE10;
+    uint32_t draw = AIDrawBits(AI_DT_MUSHROOM_DRAW_MASK);
+    return (draw + static_cast<uint32_t>(G) * 14u) << 12;
 }

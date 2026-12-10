@@ -1,13 +1,33 @@
 /*
  * CAIAgentDarkTribeShamans.cpp - CAIAgentDarkTribeShamans (CAIAgentDarkTribeShamans.hpp), the shamans agent of the Dark
- * Tribe's AI (vtable 0x5F71F0). Rebuilt: the deleting destructor (0x511450) and the body (0x511470). The constructor is
- * inline in 0x511040 (original), so it is not rebuilt.
+ * Tribe's AI (vtable 0x5F71F0). Rebuilt: the deleting destructor (0x511450), the body (0x511470) and the tick (slot 1, 0x504E10).
+ * The constructor is inline in 0x511040 (original), so it is not rebuilt.
+ *
+ * The tick (0x504E10, ret 8; arg1 is the game time T) walks the owner's list at +0xE0. A node with no count (+0xC, not above
+ * 0) gets slot 2 with 1. Otherwise the node is skipped when its mode (flags >> 4 & 0xFF) is 3 or 9, or its flag 0x20000000 is
+ * set. Unless the flag 0x4000000 is set or the flags' 0xFF0 part is not 0x10, the node draws (the generator's bits 16..24
+ * masked with 0x1FF) and is skipped when lastTime + draw + 0xC8 is above T. A node that is not skipped clears its flag
+ * 0x4000000, gets its position (0x514A30), is assigned the position pair (0x511B50 with 15 and 120) and is ordered (slot 8)
+ * with (1, packed pair, 0).
  */
 #include "s4.h"
+#include "game/ai/AIConstants.hpp"
 #include "game/ai/CAIAgent.hpp"
 #include "game/ai/CAIAgentDarkTribeShamans.hpp"
+#include "game/ai/SAIOwnerNode.hpp"
 
+using game::ai::CAIAgent;
 using game::ai::CAIAgentDarkTribeShamans;
+using game::ai::SAIOwnerNode;
+
+#define AI_DT_SHAMANS_LIST       0xE0          /* owner+0xE0: the list of the shamans' nodes */
+#define AI_DT_SHAMANS_MODE_SHIFT 4             /* the mode is (flags >> 4) & 0xFF */
+#define AI_DT_SHAMANS_FLAG_BUSY  0x20000000    /* the node is not used (flag at +0x38) */
+#define AI_DT_SHAMANS_FLAG_WAIT  0x4000000     /* the node waits: its draw is not taken and the flag is cleared */
+#define AI_DT_SHAMANS_MASK_FLAGS 0xFF0         /* the kind bits of the flags (0x10 draws) */
+#define AI_DT_SHAMANS_KIND       0x10
+#define AI_DT_SHAMANS_DRAW_MASK  0x1FF         /* the draw: bits 16 to 24 of the seed */
+#define AI_DT_SHAMANS_DRAW_BASE  0xC8          /* 200: added to lastTime with the draw */
 
 /* 0x511470 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
 void CC_THISCALL S4R_CAIAgentDarkTribeShamans_DtorBody(CAIAgentDarkTribeShamans *self)
@@ -22,4 +42,42 @@ CAIAgentDarkTribeShamans *CC_THISCALL S4R_CAIAgentDarkTribeShamans_DeletingDtor(
     if (flags & 1)
         game_delete(self);
     return self;
+}
+
+/* 0x504E10 (slot 1, ret 8, thiscall; arg1 is the game time T, arg2 is not read). Returns 0 (see the header). */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeShamans_Tick(CAIAgentDarkTribeShamans *self, uint32_t time, uint32_t arg2)
+{
+    (void)arg2;
+    void *owner = self->owner;
+    SAIOwnerNode *node = *reinterpret_cast<SAIOwnerNode **>(static_cast<uint8_t *>(owner) + AI_DT_SHAMANS_LIST);
+    while (node != nullptr) {
+        SAIOwnerNode *next = node->next;
+        if (node->active <= 0) {
+            AI_NODE_SLOT2(node, 1);
+        } else {
+            uint32_t flags = node->flags;
+            uint32_t mode = (flags >> AI_DT_SHAMANS_MODE_SHIFT) & 0xFF;
+            bool skip = (mode == 3 || mode == 9 || (flags & AI_DT_SHAMANS_FLAG_BUSY) != 0);
+            if (!skip && !(flags & AI_DT_SHAMANS_FLAG_WAIT) && (flags & AI_DT_SHAMANS_MASK_FLAGS) == AI_DT_SHAMANS_KIND) {
+                uint32_t d = AIDrawBits(AI_DT_SHAMANS_DRAW_MASK);
+                if (static_cast<uint32_t>(node->lastTime + d + AI_DT_SHAMANS_DRAW_BASE) > time)
+                    skip = true;
+            }
+            if (!skip) {
+                node->flags = node->flags & ~AI_DT_SHAMANS_FLAG_WAIT;
+                uint32_t a = 0;
+                uint32_t b = 0;
+                if (FUN_00514A30_Position(node, &a, &b)) {
+                    uint32_t pa = a;
+                    uint32_t pb = b;
+                    if (FUN_00511B50_Assign(owner, &pa, &pb, 15, 120)) {
+                        uint32_t packed = (pb << 16) + pa;
+                        AI_NODE_ORDER(node, 1, packed, 0);
+                    }
+                }
+            }
+        }
+        node = next;
+    }
+    return 0;
 }

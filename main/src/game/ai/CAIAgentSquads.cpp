@@ -75,16 +75,10 @@ using game::ai::SAISquadTableEntry;
 #define AI_SQUADS_PLAYER_STRIDE  0x58
 
 /* the owner-side calls (the original's functions, kept as calls; the arguments are the original's) */
-#define FUN_00510710_Set         ((void (CC_THISCALL *)(void *owner, uint32_t arg))0x00510710)
 #define FUN_00510C90_RemoveNode  ((void (CC_THISCALL *)(void *owner, void *node))0x00510C90)
 #define FUN_00510E90_Assign      ((void (CC_THISCALL *)(void *owner, void *node, uint32_t value, uint32_t count))0x00510E90)
 #define FUN_00513290_Counts      ((void (CC_THISCALL *)(void *owner, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4))0x00513290)
-#define FUN_00514CD0_Bucket      ((void *(CC_THISCALL *)(void *base, uint32_t bucket))0x00514CD0)
-#define FUN_00514870_Set         ((void (CC_THISCALL *)(void *obj, uint32_t id, uint32_t zero))0x00514870)
-#define FUN_00514970_Link        ((void (CC_THISCALL *)(void *node, void *head))0x00514970)
 #define FUN_00508560_Object      ((void *(CC_CDECL *)(uint32_t id))0x00508560)
-#define FUN_005082E0_Position    ((uint32_t (CC_CDECL *)(uint32_t id))0x005082E0)
-#define FUN_005080A0_Distance    ((int32_t (CC_CDECL *)(int32_t x, int32_t y))0x005080A0)
 
 /* a field of an object at a byte offset (the owner and the other AI objects are not rebuilt types here) */
 template <typename T>
