@@ -10,6 +10,7 @@
 
 #include "msvc6.h"
 #include "game/ai/CAIScheduler.hpp"
+#include "game/ai/CAIAgentEvaluation.hpp"
 
 namespace game::ai {
 class CAIMain {
@@ -41,24 +42,26 @@ public:
 
     /* the scheduler object: a CAIScheduler (its list helpers are rebuilt; the byte array keeps CAIMain standard-layout) */
     CAIScheduler *Scheduler() { return reinterpret_cast<CAIScheduler *>(scheduler); }
-    /* +0x5C: the sub-object, an agent of the family built by the constructor (0x505440, CAIAgentEvaluation, vtable 0x5F5C54):
-       its CAIAgent part is 0x24 bytes (+0x5C..+0x7F); its own fields follow: +0x24 (= CAIMain +0x80, the field `started`
-       below) is set to 1 by the constructor, and +0x28 (= CAIMain +0x84) holds the constructor's argument 0x7D8978.
-       The class's own fields are not named here; the bytes are the sub-object's. */
-    void *SubObject() { return reinterpret_cast<char *>(this) + 0x5C; }
+    /* +0x5C: the evaluation sub-object, a CAIAgentEvaluation (CAIAgentEvaluation.hpp, 0x2C bytes: its CAIAgent part,
+       then its index at +0x80 and its entries pointer at +0x84). Its index is the dword that Start sets to 1 (the
+       original's "started" is this field; see BUGS.md row 108). */
+    CAIAgentEvaluation evaluation;
 
-    uint8_t     subObject[0x24];                     /* +0x5C: the CAIAgent part of the sub-object (see SubObject) */
-    uint32_t    started;                             /* +0x80: set to 1 by Start; the same bytes as the sub-object's +0x24 (see SubObject) */
+    /* the sub-object as its CAIAgent base (the scheduler's Init and the base's body take an agent) */
+    CAIAgent *SubObject() { return &evaluation; }
 };
 }
 
+/* the evaluation member derives from CAIAgent, so CAIMain is not standard-layout: offsetof is used on purpose here */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(game::ai::CAIMain, vtable) == 0x00, "CAIMain layout");
 static_assert(offsetof(game::ai::CAIMain, active) == 0x04, "CAIMain layout");
 static_assert(offsetof(game::ai::CAIMain, flags) == 0x08, "CAIMain layout");
 static_assert(offsetof(game::ai::CAIMain, players) == 0x0C, "CAIMain layout");
 static_assert(offsetof(game::ai::CAIMain, scheduler) == 0x30, "CAIMain layout");
-static_assert(offsetof(game::ai::CAIMain, subObject) == 0x5C, "CAIMain layout");
-static_assert(offsetof(game::ai::CAIMain, started) == 0x80, "CAIMain layout");
+static_assert(offsetof(game::ai::CAIMain, evaluation) == 0x5C, "CAIMain layout");
+#pragma clang diagnostic pop
 
 /* hook entry points (thiscall unless noted; the rebuilt code of CAIMain.cpp and CAIMain_Ctor.cpp) */
 game::ai::CAIMain *CC_THISCALL S4R_CAIMain_Ctor(game::ai::CAIMain *self);     /* 0x50AE30 */

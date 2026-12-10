@@ -1,0 +1,89 @@
+/*
+ * CAIAgentEvalDefence.cpp - CAIAgentEvalDefence (CAIAgentEvalDefence.hpp), the defence evaluation agent (vtable 0x5F5D40).
+ * Rebuilt: the constructor (0x5056C0), the deleting destructor (0x5056E0), the body (0x505700, a jump to the base body),
+ * the tick (slot 1, 0x505710: calls the owner's defence evaluation 0x5123B0, original), Load (slot 3, 0x505720) and
+ * Save (slot 4, 0x505770). The base's Load and Save are called inside them (CAIAgent.cpp).
+ */
+#include "s4.h"
+#include "game/ai/AIStreamCalls.hpp"
+#include "game/ai/CAIAgent.hpp"
+#include "game/ai/CAIAgentEvalDefence.hpp"
+
+using game::ai::CAIAgent;
+using game::ai::CAIAgentEvalDefence;
+using game::ai::stream::StreamReadDword;
+using game::ai::stream::StreamReadIndex;
+using game::ai::stream::StreamReadDwordExpect;
+using game::ai::stream::StreamWriteDword;
+using game::ai::stream::StreamWriteTag;
+
+#define AI_VTABLE_CAIAGENTEVALDEFENCE ((const void *)0x005F5D40)
+#define AI_EVALDEF_NAME               ((const char *)0x0065E93C)   /* 'defence evaluation' */
+
+/* the tags of the defence part, after the base's part (the original's values) */
+#define AI_EVALDEF_TAG_BEGIN   0xA59F5000u   /* before the one-value index */
+#define AI_EVALDEF_TAG_VALUE   0xA59F5002u   /* before the value */
+#define AI_EVALDEF_TAG_END     0xA59F5001u   /* the end of the part */
+
+/* 0x5123B0 (ret 0, thiscall: this = the owner, the player's AI object): the defence evaluation, not rebuilt */
+#define FUN_005123B0_DefenceEvaluation ((void (CC_THISCALL *)(void *))0x005123B0)
+
+/* 0x5056C0 (ret 0): the constructor (thiscall, no arguments). The base constructor stores the base vtable first, so this
+   one stores its own vtable after it (the original's order). The owner and the value start at zero. */
+CAIAgentEvalDefence *CC_THISCALL S4R_CAIAgentEvalDefence_Ctor(CAIAgentEvalDefence *self)
+{
+    S4R_CAIAgent_Ctor(self, AI_EVALDEF_NAME);
+    self->vtable = AI_VTABLE_CAIAGENTEVALDEFENCE;
+    self->owner = nullptr;
+    self->value = 0;
+    return self;
+}
+
+/* 0x505700 (ret 0): the body. The original jumps to the base body (0x5030F0). */
+void CC_THISCALL S4R_CAIAgentEvalDefence_DtorBody(CAIAgentEvalDefence *self)
+{
+    S4R_CAIAgent_DtorBody(self);
+}
+
+/* 0x5056E0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
+CAIAgentEvalDefence *CC_THISCALL S4R_CAIAgentEvalDefence_DeletingDtor(CAIAgentEvalDefence *self, uint32_t flags)
+{
+    S4R_CAIAgentEvalDefence_DtorBody(self);
+    if (flags & 1)
+        game_delete(self);
+    return self;
+}
+
+/* 0x505710 (ret 8): slot 1, the tick. Runs the defence evaluation of the owner (0x5123B0) and returns 0. The two
+   stack arguments are not read by the original. */
+uint32_t CC_THISCALL S4R_CAIAgentEvalDefence_Tick(CAIAgentEvalDefence *self, uint32_t arg1, uint32_t arg2)
+{
+    (void)arg1;
+    (void)arg2;
+    FUN_005123B0_DefenceEvaluation(self->owner);
+    return 0;
+}
+
+/* 0x505720 (ret 8): slot 3, the load (stdcall: the agent, the stream). The tag 0xA59F5000, the index (1, min 1, max 1),
+   the base's part (0x503110), the tag 0xA59F5002, the value (into +0x28), the tag 0xA59F5001. */
+void CC_STDCALL S4R_CAIAgentEvalDefence_Load(CAIAgentEvalDefence *self, void *stream)
+{
+    StreamReadDwordExpect(stream, AI_EVALDEF_TAG_BEGIN);
+    StreamReadIndex(stream, 1, 1);
+    S4R_CAIAgent_Load(self, stream);
+    StreamReadDwordExpect(stream, AI_EVALDEF_TAG_VALUE);
+    self->value = StreamReadDword(stream);
+    StreamReadDwordExpect(stream, AI_EVALDEF_TAG_END);
+}
+
+/* 0x505770 (ret 8): slot 4, the save (stdcall: the agent, the stream). The tag 0xA59F5000, the index 1, the base's part
+   (0x503160), the tag 0xA59F5002, the value, the tag 0xA59F5001. */
+void CC_STDCALL S4R_CAIAgentEvalDefence_Save(CAIAgentEvalDefence *self, void *stream)
+{
+    StreamWriteTag(stream, AI_EVALDEF_TAG_BEGIN);
+    StreamWriteDword(stream, 1);
+    S4R_CAIAgent_Save(self, stream);
+    StreamWriteTag(stream, AI_EVALDEF_TAG_VALUE);
+    StreamWriteDword(stream, self->value);
+    StreamWriteTag(stream, AI_EVALDEF_TAG_END);
+}

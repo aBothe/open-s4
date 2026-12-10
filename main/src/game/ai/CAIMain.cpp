@@ -9,6 +9,7 @@
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/CAIAgent.hpp"
+#include "game/ai/CAIAgentEvaluation.hpp"
 #include "util/CTraceRing.hpp"
 using game::ai::CAIAgent;
 using game::ai::CAIMain;
@@ -28,7 +29,6 @@ using game::ai::CAIMain;
 
 /* original helpers called by the rebuilt code (addresses; the stack cleanup is from tools\rets.py) */
 #define FUN_005031B0_SchedulerCtor ((void (CC_THISCALL *)(void *))0x005031B0)                 /* ret 0 */
-#define FUN_00505440_SubObjectCtor ((void (CC_THISCALL *)(void *, void *))0x00505440)       /* ret 4: (sub, 0x7D8978) */
 #define FUN_00503240_SchedulerInit ((void (CC_THISCALL *)(void *, void *, int, int, int))0x00503240) /* ret 0x10 */
 #define FUN_005031F0_SchedulerDtor ((void (CC_THISCALL *)(void *))0x005031F0)                 /* ret 0 */
 #define FUN_0050AA80_Start7D8978    ((void (CC_THISCALL *)(void *))0x0050AA80)                 /* ret 0: Start's part on 0x7D8978 */
@@ -53,7 +53,7 @@ CAIMain *CC_THISCALL S4R_CAIMain_Ctor(CAIMain *self)
 {
     self->vtable = AI_VTABLE_IAIMAIN;
     FUN_005031B0_SchedulerCtor(self->Scheduler());
-    FUN_00505440_SubObjectCtor(self->SubObject(), AI_OBJ_7D8978);
+    S4R_CAIAgentEvaluation_Ctor(&self->evaluation, AI_OBJ_7D8978);   /* the evaluation sub-object (0x505440, rebuilt) */
     FUN_00503240_SchedulerInit(self->Scheduler(), self->SubObject(), 0x0F, 0x100, 8);
     self->vtable = AI_VTABLE_CAIMAIN;
     self->active = 0;
@@ -65,13 +65,14 @@ CAIMain *CC_THISCALL S4R_CAIMain_Ctor(CAIMain *self)
    scheduler are destroyed; the vtable is not changed. */
 void CC_THISCALL S4R_CAIMain_DtorBody(CAIMain *self)
 {
-    S4R_CAIAgent_DtorBody(reinterpret_cast<CAIAgent *>(self->SubObject()));   /* the sub-object is a CAIAgent (0x5030F0) */
+    S4R_CAIAgent_DtorBody(self->SubObject());   /* the sub-object's base body (0x5030F0), as the original's chain does */
     FUN_005031F0_SchedulerDtor(self->Scheduler());
     __asm__ __volatile__("" ::: "memory");   /* keeps the ret 0 here (no tail jump to the scheduler's destructor) */
 }
 
 /* 0x50AED0 (ret 0): slot 3, Start. Stops a running manager, clears the players, starts the parts and sets the
-   active flag (+4) and the started flag (+0x80). The flags (+8) are not cleared here (Stop removes the players). */
+   active flag (+4) and the evaluation sub-object's index (+0x80, set to 1). The flags (+8) are not cleared here (Stop
+   removes the players). */
 void CC_THISCALL S4R_CAIMain_Start(CAIMain *self)
 {
     S4R_CAIMain_Stop(self);
@@ -83,7 +84,7 @@ void CC_THISCALL S4R_CAIMain_Start(CAIMain *self)
     FUN_00508590_Start();
     FUN_0050E280_Start();
     FUN_00515010_Start();
-    self->started = 1;
+    self->evaluation.index = 1;   /* the evaluation sub-object's index (the byte the original reads as "started" is this one) */
     self->active = 1;
     FUN_00508FF0_Start();
     __asm__ __volatile__("" ::: "memory");   /* keeps the ret 0 here (no tail jump) */

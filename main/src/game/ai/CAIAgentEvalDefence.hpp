@@ -1,0 +1,35 @@
+/* game/ai/CAIAgentEvalDefence.hpp - CAIAgentEvalDefence (RTTI name, vtable 0x5F5D40): the defence evaluation agent of a
+   player's AI object (embedded in it, built by the player's constructor at 0x5127xx, not rebuilt). Its layout: the CAIAgent
+   part, then the owner (+0x24) and the value (+0x28). Its tick (slot 1) runs the defence evaluation of the owner (0x5123B0,
+   original); Load and Save add two tags and the value to the base's. Namespace game::ai. */
+#ifndef S4R_CAIAGENTEVALDEFENCE_HPP
+#define S4R_CAIAGENTEVALDEFENCE_HPP
+
+#include "msvc6.h"
+#include "game/ai/CAIAgent.hpp"
+
+namespace game::ai {
+class CAIAgentEvalDefence : public CAIAgent {
+public:
+    void           *owner;           /* +0x24: the object the defence evaluation runs on: the tick passes it as the this of 0x5123B0 (the player's AI object, CAIPlayerAI, not rebuilt). Zero when built; set by the original code (the setter 0x5057D0 is not traced) */
+    uint32_t        value;           /* +0x28: a value of the evaluation, zero when built; Load reads it after the tag 0xA59F5002 and Save writes it. Its meaning is not known, named after its use */
+};
+}
+
+/* the base is public data, so the offsets are checked with offsetof on purpose (as CAIScheduler does) */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(game::ai::CAIAgentEvalDefence, owner) == 0x24, "CAIAgentEvalDefence layout");
+static_assert(offsetof(game::ai::CAIAgentEvalDefence, value) == 0x28, "CAIAgentEvalDefence layout");
+#pragma clang diagnostic pop
+static_assert(sizeof(game::ai::CAIAgentEvalDefence) == 0x2C, "CAIAgentEvalDefence layout");
+
+/* hook entry points (the rebuilt code of CAIAgentEvalDefence.cpp; thiscall unless noted) */
+game::ai::CAIAgentEvalDefence *CC_THISCALL S4R_CAIAgentEvalDefence_Ctor(game::ai::CAIAgentEvalDefence *self);              /* 0x5056C0 (ret 0) */
+game::ai::CAIAgentEvalDefence *CC_THISCALL S4R_CAIAgentEvalDefence_DeletingDtor(game::ai::CAIAgentEvalDefence *self, uint32_t flags); /* 0x5056E0 (slot 0, ret 4) */
+void CC_THISCALL S4R_CAIAgentEvalDefence_DtorBody(game::ai::CAIAgentEvalDefence *self);                                  /* 0x505700 (ret 0) */
+uint32_t CC_THISCALL S4R_CAIAgentEvalDefence_Tick(game::ai::CAIAgentEvalDefence *self, uint32_t arg1, uint32_t arg2);  /* 0x505710 (slot 1, ret 8) */
+void CC_STDCALL S4R_CAIAgentEvalDefence_Load(game::ai::CAIAgentEvalDefence *self, void *stream);                         /* 0x505720 (slot 3, ret 8) */
+void CC_STDCALL S4R_CAIAgentEvalDefence_Save(game::ai::CAIAgentEvalDefence *self, void *stream);                         /* 0x505770 (slot 4, ret 8) */
+
+#endif

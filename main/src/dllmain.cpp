@@ -13,6 +13,9 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/CAIAgent.hpp"
 #include "game/ai/CAIScheduler.hpp"
+#include "game/ai/CAIAgentEvaluation.hpp"
+#include "game/ai/CAIAgentEvalDefence.hpp"
+#include "game/ai/CAIAgentEvalOffence.hpp"
 #include "io/PackedDecoder.hpp"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/ecosector/CEcoSector_Ctor.hpp"
@@ -1144,6 +1147,20 @@ static const hooks::Hook kHooks[] = {
     {0x00503300, {0x8B, 0x44, 0x24, 0x04, 0x57}, (void *)S4R_CAIScheduler_Unlink, "CAIScheduler::Unlink"},
     {0x00503280, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_CAIScheduler_InsertSorted, "CAIScheduler::InsertSorted"},
     {0x00503370, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIScheduler_SetKey, "CAIScheduler::SetKey"},
+    /* the evaluation agents (CAIAgentEvaluation, CAIAgentEvalDefence, CAIAgentEvalOffence) */
+    {0x00505440, {0x56, 0x8B, 0xF1, 0x68, 0x34}, (void *)S4R_CAIAgentEvaluation_Ctor, "CAIAgentEvaluation constructor"},
+    {0x00505470, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentEvaluation_DeletingDtor, "CAIAgentEvaluation deleting destructor"},
+    {0x00505490, {0xE9, 0x5B, 0xDC, 0xFF, 0xFF}, (void *)S4R_CAIAgentEvaluation_DtorBody, "CAIAgentEvaluation destructor body"},
+    {0x005054A0, {0x56, 0x8B, 0xF1, 0x8B, 0x56}, (void *)S4R_CAIAgentEvaluation_Tick, "CAIAgentEvaluation::Tick (slot 1)"},
+    {0x005056C0, {0x56, 0x8B, 0xF1, 0x68, 0x3C}, (void *)S4R_CAIAgentEvalDefence_Ctor, "CAIAgentEvalDefence constructor"},
+    {0x005056E0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentEvalDefence_DeletingDtor, "CAIAgentEvalDefence deleting destructor"},
+    {0x00505700, {0xE9, 0xEB, 0xD9, 0xFF, 0xFF}, (void *)S4R_CAIAgentEvalDefence_DtorBody, "CAIAgentEvalDefence destructor body"},
+    {0x00505710, {0x8B, 0x49, 0x24, 0xE8, 0x98}, (void *)S4R_CAIAgentEvalDefence_Tick, "CAIAgentEvalDefence::Tick (slot 1)"},
+    {0x00505720, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentEvalDefence_Load, "CAIAgentEvalDefence::Load (slot 3)"},
+    {0x00505770, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentEvalDefence_Save, "CAIAgentEvalDefence::Save (slot 4)"},
+    {0x00512C60, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentEvalOffence_DeletingDtor, "CAIAgentEvalOffence deleting destructor"},
+    {0x00512C80, {0xE9, 0x6B, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentEvalOffence_DtorBody, "CAIAgentEvalOffence destructor body"},
+    {0x005057C0, {0x8B, 0x49, 0x24, 0xE8, 0x68}, (void *)S4R_CAIAgentEvalOffence_Tick, "CAIAgentEvalOffence::Tick (slot 1)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
