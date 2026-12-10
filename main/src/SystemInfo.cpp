@@ -219,6 +219,11 @@ void CC_CDECL S4R_TraceSystemInfo()
 /* 0x5824d0 - a message box with the error text, owned by the topmost popup of the active window */
 void CC_CDECL S4R_ShowFatalError(const char *text)
 {
+    S4R_Log("fatal error: %s", text);
+    /* tests set S4REBUILD_QUIET (tools\test\run.ps1): the error is in the log only, no dialog to confirm */
+    char quiet[4];
+    if (GetEnvironmentVariableA("S4REBUILD_QUIET", quiet, sizeof quiet) > 0)
+        return;
     HWND owner = NULL;
     HWND active = GetActiveWindow();
     if (active != NULL)

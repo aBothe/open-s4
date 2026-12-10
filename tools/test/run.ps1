@@ -22,6 +22,7 @@ Copy-Item "$Repo\build\S4Rebuild.exe" $Exe -Force
 if (Test-Path $Log) { Remove-Item $Log }
 if ($Original) { $env:S4REBUILD = "0" } else { Remove-Item Env:S4REBUILD -ErrorAction SilentlyContinue }
 
+$env:S4REBUILD_QUIET = "1"   # fatal errors go to the log only (no message box to confirm)
 Start-Process "$Exe\S4Rebuild.exe" -WorkingDirectory $Exe
 $start = Get-Date
 $found = $false
