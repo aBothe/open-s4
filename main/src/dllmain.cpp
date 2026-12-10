@@ -1129,6 +1129,7 @@ static const hooks::Hook kHooks[] = {
     {0x0050AF80, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CAIMain_CreatePlayer, "CAIMain::CreatePlayer"},
     {0x0050B0A0, {0x56, 0x57, 0x8B, 0xF9, 0xBE}, (void *)S4R_CAIMain_RemoveAllPlayers, "CAIMain::RemoveAllPlayers"},
     {0x0050B0C0, {0x8A, 0x41, 0x04, 0x84, 0xC0}, (void *)S4R_CAIMain_HasPlayer, "CAIMain::HasPlayer"},
+    {0x0050B0F0, {0x8B, 0x15, 0x88, 0xD5, 0x65}, (void *)S4R_CAIMain_Event, "CAIMain::Event"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

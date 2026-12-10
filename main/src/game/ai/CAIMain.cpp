@@ -2,14 +2,16 @@
  * CAIMain.cpp - CAIMain (CAIMain.hpp), the AI manager at 0x7D8FE0. Rebuilt: the constructor (0x50AE30), the
  * destructor body (0x50ADE0), Start (slot 3, 0x50AED0), Stop (slot 5, 0x50AF40), IsActive (slot 4, 0x50AF30), the
  * tick (slot 6, 0x50AFC0), the player slots 7 to 10 (0x50B020, 0x50B050, 0x50B0A0, 0x50B0C0) and the player creator
- * (0x50AF80). Still original: the event (slot 11, 0x50B0F0), the save and load (slots 0 and 1), the scheduler
+ * (0x50AF80), the event (slot 11, 0x50B0F0). Still original: the save and load (slots 0 and 1), the scheduler
  * (CAIScheduler) and the player objects' slots.
  */
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
+#include "util/CTraceRing.hpp"
 using game::ai::CAIMain;
 
 #define g_playerCount  GAME_VAR(int, 0x007D207C)       /* number of players (the AI loop runs over them) */
+#define g_pTraceRing   GAME_VAR(util::CTraceRing *, 0x0065D588)  /* the sync trace ring (CTraceRing.hpp) */
 #define g_aiTickValue  GAME_VAR(int, 0x007D8950)       /* written by 0x5085E0 from the object at [0xA32A04] + 0x20 */
 
 /* vtables: the interface IAIMain is stored first by the constructor, the class's own vtable last */
@@ -182,6 +184,91 @@ bool CC_THISCALL S4R_CAIMain_HasPlayer(CAIMain *self, int player)
     return self->players[player] != nullptr;
 }
 
+/* Event (slot 11, 0x50B0F0, ret 0x10): the event call of the GUI, the eco sectors and the roles. Arguments: the type, and
+   a, b, c (the original's names). The event is first written to the trace ring (the trace of AI events, on while the ring's
+   next index is not negative). Then the type selects a group (the byte table at 0x50B220 and the jump table at 0x50B208 of
+   the original; the groups are written here as cases):
+     - types 0, 1, 12: nothing more;
+     - type 2: 0x50E9A0(a & 0xFFFF, a >> 16 (signed), b, c), nothing more;
+     - types 3, 19: 0x515490(b), then the broadcast;
+     - types 4, 5, 6, 17, 18, 22, 23, 24: 0x515490(b), then the broadcast when a == 9, else the player a;
+     - types 7-11, 13-16, 20, 21, 25-28: the broadcast when a == 9, else the player a;
+     - type 29: 0x50EAC0(a, b, c != 0), then the broadcast;
+     - any other type (also above 29): the broadcast.
+   The player a (a call on players[a] when a is 1..8 and the object exists) and the broadcast (every player 1..count with
+   count = 0x7D207C, its object's call) call the AI player's event 0x50C520 (thiscall, ret 0x10: type, a, b, c). Bug of the
+   original kept: types 0, 1 and 12 are only traced, they never reach a player (see BUGS.md). */
+#define FUN_0050E9A0_Event  ((void (CC_CDECL *)(int, int, int, int))0x0050E9A0)  /* ret 0: (lo, hi of a, b, c) */
+#define FUN_00515490_Event  ((void (CC_CDECL *)(int))0x00515490)                   /* ret 0: (b) */
+#define FUN_0050EAC0_Event  ((void (CC_CDECL *)(int, int, int))0x0050EAC0)        /* ret 0: (a, b, flag) */
+#define FUN_0050C520_PlayerEvent ((void (CC_THISCALL *)(void *, int, int, int, int))0x0050C520) /* ret 0x10: the player's object */
+
+static void AIEventToPlayer(CAIMain *self, int type, int a, int b, int c)
+{
+    if ((unsigned)(a - 1) > 7)
+        return;
+    void *obj = self->players[a];
+    if (obj)
+        FUN_0050C520_PlayerEvent(obj, type, a, b, c);
+}
+
+static void AIEventBroadcast(CAIMain *self, int type, int a, int b, int c)
+{
+    int count = g_playerCount;
+    for (int i = 1; i <= count; i++) {
+        void *obj = self->players[i];
+        if (obj)
+            FUN_0050C520_PlayerEvent(obj, type, a, b, c);
+    }
+}
+
+void CC_THISCALL S4R_CAIMain_Event(CAIMain *self, int type, int a, int b, int c)
+{
+    util::CTraceRing *ring = g_pTraceRing;
+    if (ring->next >= 0) {
+        int i = ring->next;
+        ring->next = (i + 1) & 0x7FF;
+        util::STraceEntry *e = &ring->entries[i];
+        e->format = (const char *)0x0065F050;   /* 'CAIMain::PostAIEvent(): type %i, data %i, %i, %i' */
+        e->a = (unsigned)type;
+        e->b = (unsigned)a;
+        e->c = (unsigned)b;
+        e->d = (unsigned)c;
+    }
+    switch (type) {
+    case 0: case 1: case 12:
+        return;
+    case 2:
+        FUN_0050E9A0_Event(a & 0xFFFF, a >> 16, b, c);
+        return;
+    case 3: case 19:
+        FUN_00515490_Event(b);
+        AIEventBroadcast(self, type, a, b, c);
+        return;
+    case 4: case 5: case 6: case 17: case 18: case 22: case 23: case 24:
+        FUN_00515490_Event(b);
+        if (a == 9)
+            AIEventBroadcast(self, type, a, b, c);
+        else
+            AIEventToPlayer(self, type, a, b, c);
+        return;
+    case 7: case 8: case 9: case 10: case 11: case 13: case 14: case 15: case 16:
+    case 20: case 21: case 25: case 26: case 27: case 28:
+        if (a == 9)
+            AIEventBroadcast(self, type, a, b, c);
+        else
+            AIEventToPlayer(self, type, a, b, c);
+        return;
+    case 29:
+        FUN_0050EAC0_Event(a, b, c != 0);
+        AIEventBroadcast(self, type, a, b, c);
+        return;
+    default:
+        AIEventBroadcast(self, type, a, b, c);
+        return;
+    }
+}
+
 /* the named methods call the original entries: the DLL patches each entry to the rebuilt function (or leaves it
    original with S4REBUILD_SKIP), so the callers behave as they did through the vtable */
 void CAIMain::Start()
@@ -229,7 +316,8 @@ void CAIMain::CreatePlayer(int player, void *arg)
     ((void (CC_THISCALL *)(void *, int, void *))0x0050AF80)(this, player, arg);
 }
 
-/* slot 11 (0x50B0F0, ret 0x10): the event call; the eco sector manager and the roles send their GUI events here */
+/* slot 11 (0x50B0F0, ret 0x10, rebuilt as S4R_CAIMain_Event): the event call; the eco sector manager and the roles send
+   their events here */
 void CAIMain::Event(int code, int a, int b, int c)
 {
     ((void (CC_THISCALL *)(void *, int, int, int, int))VFUNC(this, 11))(this, code, a, b, c);

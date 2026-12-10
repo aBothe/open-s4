@@ -29,7 +29,7 @@ public:
     bool HasPlayer(int player);                      /* 0x50B0C0 (slot 10): active and the player has an AI object */
     bool IsActive();                                 /* 0x50AF30 (slot 4): the active flag at +4 */
     void CreatePlayer(int player, void *arg);        /* 0x50AF80 (creator, not a slot): makes the object of a player (arg: the load stream or 0) */
-    void Event(int code, int a, int b, int c);       /* slot 11 (0x50B0F0, original): the event call of the GUI and the eco sectors */
+    void Event(int code, int a, int b, int c);       /* slot 11 (0x50B0F0, rebuilt): the event call of the GUI and the eco sectors */
 
     const void *vtable;                              /* +0x00: 0x5F6628 (set by the constructor) */
     uint8_t     active;                              /* +0x04: the manager is running (set by Start, cleared by Stop) */
@@ -66,5 +66,6 @@ void CC_THISCALL S4R_CAIMain_PlayerRemoved(game::ai::CAIMain *self, int player);
 void CC_THISCALL S4R_CAIMain_RemoveAllPlayers(game::ai::CAIMain *self);       /* 0x50B0A0 (slot 9) */
 bool CC_THISCALL S4R_CAIMain_HasPlayer(game::ai::CAIMain *self, int player);  /* 0x50B0C0 (slot 10) */
 void CC_THISCALL S4R_CAIMain_CreatePlayer(game::ai::CAIMain *self, int player, void *arg); /* 0x50AF80 */
+void CC_THISCALL S4R_CAIMain_Event(game::ai::CAIMain *self, int type, int a, int b, int c); /* 0x50B0F0 (slot 11) */
 
 #endif
