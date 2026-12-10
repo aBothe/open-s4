@@ -38,7 +38,7 @@ public:
     uint8_t   pad47[0x50 - 0x47];
     uint8_t   byte50;     /* +0x50 */
     uint8_t   pad51[0x54 - 0x51];
-    movement::CWalking *walker; /* +0x54: the walker of the entity */
+    game::movement::CWalking *walker; /* +0x54: the walker of the entity */
 };
 
 static_assert(offsetof(MovingEntity, byte24) == 0x24, "byte24");

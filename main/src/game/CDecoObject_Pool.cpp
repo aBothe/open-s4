@@ -11,7 +11,7 @@
 
 namespace game::simulation {
 
-#define DECO_POOL ((animals::AnimalPool *)(uintptr_t)0x00682A38)   /* the deco pool (AnimalPool's layout) */
+#define DECO_POOL ((game::animals::AnimalPool *)(uintptr_t)0x00682A38)   /* the deco pool (AnimalPool's layout) */
 
 /* 0x588910 (thiscall, one argument: the block pointer's address; ret 4): the debug check and unmark of a block being freed;
    it moves the pointer back to the block's header (not rebuilt) */
@@ -43,16 +43,16 @@ static void __attribute__((noinline)) ThrowSizesMismatch()
    taken from the head; with the debug flag it is marked (the animals' MarkBlock, 0x5888E0) and the marked pointer is returned. */
 void *DecoPoolAlloc(int size)
 {
-    animals::AnimalPool *pool = DECO_POOL;
+    game::animals::AnimalPool *pool = DECO_POOL;
     if (size != 0 && (uint32_t)pool->blockSize < (uint32_t)size)
         ThrowSizesMismatch();
     if (pool->freeHead == 0)
-        animals::RefillPool(pool);
+        game::animals::RefillPool(pool);
     void *block = pool->freeHead;
     pool->freeHead = *(void **)block;
     if (pool->debug != 0) {
         void *local = block;
-        return (void *)(intptr_t)animals::MarkBlock(pool, &local);
+        return (void *)(intptr_t)game::animals::MarkBlock(pool, &local);
     }
     return block;
 }
