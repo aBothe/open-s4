@@ -18,11 +18,11 @@ class CPioneerRole : public ISettlerRole {
 public:
     /* 0x4513E0 (thiscall, one argument: the settler; ret 4): the logic step of the settler (the state switch on the
        role's state byte at +0x04). Virtual slot 10. */
-    void LogicUpdate(ObjectBase *settler);
+    void LogicUpdate(game::simulation::ObjectBase *settler);
 
     /* 0x451650 (thiscall, two arguments: the settler, the event; ret 8): the goal events of the pioneer (types 7, 9, 0x11,
        0x18, 0x19; other events are passed on through the settler's flags 0x20000000 and 0x470C70). Virtual slot 14. */
-    void HandleEvent(ObjectBase *settler, RoleEvent *ev);
+    void HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev);
 
     /* the base class ends at 0x30 (its size is padded to the int alignment) */
     int      dword30;    /* +0x30: the x of the work place (0x11 event) */
@@ -38,7 +38,7 @@ static_assert(offsetof(CPioneerRole, dword3C) == 0x3C, "dword3C");
 }
 
 /* the hook entries (thiscall) */
-void CC_THISCALL S4R_CPioneerRole_LogicUpdate(game::roles::CPioneerRole *self, game::ObjectBase *settler);
-void CC_THISCALL S4R_CPioneerRole_HandleEvent(game::roles::CPioneerRole *self, game::ObjectBase *settler, game::roles::RoleEvent *ev);
+void CC_THISCALL S4R_CPioneerRole_LogicUpdate(game::roles::CPioneerRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CPioneerRole_HandleEvent(game::roles::CPioneerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 
 #endif

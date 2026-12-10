@@ -8,7 +8,7 @@
 #include "game/CMapHeader.hpp"
 #include "io/CMapFile.hpp"
 using addons::IExtraCD;
-using game::CMapHeader;
+using game::simulation::CMapHeader;
 
 #define MAP_NEEDS_MISSIONCD       0x010000
 #define MAP_NEEDS_MD1_AND_ADDON   0x0A0000 /* 0x020000 | 0x080000 */

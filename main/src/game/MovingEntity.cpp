@@ -4,7 +4,7 @@
 #include "s4.h"
 #include "game/MovingEntity.hpp"
 
-namespace game {
+namespace game::simulation {
 
 #define MOVING_ENTITY_VTBL ((void *)0x005CC494)
 
@@ -35,4 +35,4 @@ MovingEntity *MovingEntity::Construct(int id)
 }
 
 /* the hook entry */
-game::MovingEntity *CC_THISCALL S4R_MovingEntity_Construct(game::MovingEntity *self, int id) { return self->Construct(id); }
+game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_Construct(game::simulation::MovingEntity *self, int id) { return self->Construct(id); }

@@ -11,7 +11,7 @@
    +0xA of each object; the save writers select by the same values (SaveGameWriter_Objects.cpp). The class is a guess: the
    game has no such class. The walk goes from index 0 up to the last index (0x778A50), as the writers do; a callback must
    not add or remove objects. */
-namespace game {
+namespace game::simulation {
 
 class CObjectView {
 public:

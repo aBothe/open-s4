@@ -17,18 +17,18 @@ class CHunterRole : public ISettlerRole {
 public:
     /* 0x4502B0 (thiscall, two arguments: the settler, the event; ret 8): the goal events of the hunter (types 1, 5, 9,
        other events are logged and passed on to the settler's flags) */
-    void HandleEvent(ObjectBase *settler, RoleEvent *ev);
+    void HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev);
 
     /* 0x450460 (thiscall, two arguments: the settler, the value; ret 8): the release of the settler's cell, then the
        role's base release (0x459470). Called for event type 9 with the value -1. */
-    void Release(ObjectBase *settler, int value);
+    void Release(game::simulation::ObjectBase *settler, int value);
 };
 
 }
 }
 
 /* the hook entries (thiscall) */
-void CC_THISCALL S4R_CHunterRole_HandleEvent(game::roles::CHunterRole *self, game::ObjectBase *settler, game::roles::RoleEvent *ev);
-void CC_THISCALL S4R_CHunterRole_Release(game::roles::CHunterRole *self, game::ObjectBase *settler, int value);
+void CC_THISCALL S4R_CHunterRole_HandleEvent(game::roles::CHunterRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
+void CC_THISCALL S4R_CHunterRole_Release(game::roles::CHunterRole *self, game::simulation::ObjectBase *settler, int value);
 
 #endif

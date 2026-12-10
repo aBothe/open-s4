@@ -8,7 +8,7 @@
 #include "game/ObjectBase.hpp"
 
 /* game globals */
-#define ROLE_OBJECT_TABLE  ((game::ObjectBase **)0x00738A4C)  /* object table, index = object id */
+#define ROLE_OBJECT_TABLE  ((game::simulation::ObjectBase **)0x00738A4C)  /* object table, index = object id */
 #define ROLE_MAP_SIZE      GAME_VAR(int, 0x006829A8)           /* the map is square: size x size cells */
 #define ROLE_MAP_FLAGS     GAME_VAR(uint8_t *, 0x00681CF0)     /* one byte per cell, index = y * size + x */
 #define ROLE_GOAL_OBJECT   GAME_VAR(void *, 0x00A32A24)        /* the GoalTable object (0x4742F0's ecx) */

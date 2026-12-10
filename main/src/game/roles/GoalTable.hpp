@@ -23,7 +23,7 @@ public:
     static uint16_t Word(uint8_t *entry, int offset);
 
     /* the goal of a settler: the lookup (kind, word) goes to the settler's slot 0x70 as (result, word) */
-    static void Send(ObjectBase *settler, unsigned kind, uint16_t word);
+    static void Send(game::simulation::ObjectBase *settler, unsigned kind, uint16_t word);
 
     int entries[1];     /* the table starts at the object (index = 267 * kind + word) */
 };

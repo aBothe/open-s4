@@ -7,7 +7,7 @@
 /* CMapHeader.cpp */
 
 /* the header of a map / save game (chunk 0x82) as far as it is used here; the class name is a guess */
-namespace game {
+namespace game::simulation {
 struct CMapHeader {
     void   **vtable; /* vfunc 0 deserializes the header from an archive */
     uint32_t flags;  /* low word: header version (8); bits 16-23: required add-ons */

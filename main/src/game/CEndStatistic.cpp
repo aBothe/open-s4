@@ -12,7 +12,7 @@
 #include "game/CGameSettings.hpp"
 #include "game/CGameType.hpp"
 using game::CEndStatistic;
-using game::CStatistic;
+using game::simulation::CStatistic;
 using game::CGameSettings;
 using game::CGameType;
 
@@ -77,7 +77,7 @@ msvc6::MsvcWString *CC_CDECL S4R_PlayerRecordName(msvc6::MsvcWString *out, int p
    slot (the value never matters; here it is 0) */
 CEndStatistic *CEndStatistic::Construct()
 {
-    CStatistic::Construct();
+    game::simulation::CStatistic::Construct();
     mapName.allocator = 0;
     mapName.ptr       = NULL;
     mapName.len       = 0;
@@ -101,7 +101,7 @@ void CEndStatistic::Destruct()
 /* 0x4A41A0 */
 void CEndStatistic::Clear()
 {
-    CStatistic::Reset();
+    game::simulation::CStatistic::Reset();
     gameTime   = 0;
     numPlayers = 0;
     const char *empty = (const char *)0x006829C4;
@@ -119,9 +119,9 @@ void CEndStatistic::Clear()
 void CEndStatistic::MarkGameEnd() { numPlayers = g_numPlayers; }
 
 /* 0x4A42A0 */
-void CEndStatistic::Store(CStatistic stats)
+void CEndStatistic::Store(game::simulation::CStatistic stats)
 {
-    CStatistic::Assign(&stats);
+    game::simulation::CStatistic::Assign(&stats);
     numPlayers = g_numPlayers;
     char *gameType = (char *)CGameType::Current();
     gameTime = *(int *)gameType;
@@ -150,7 +150,7 @@ CEndStatistic *CC_THISCALL S4R_CEndStatistic_Construct(CEndStatistic *self) { re
 void CC_THISCALL S4R_CEndStatistic_Destruct(CEndStatistic *self) { self->Destruct(); }
 void CC_THISCALL S4R_CEndStatistic_Clear(CEndStatistic *self) { self->Clear(); }
 void CC_THISCALL S4R_CEndStatistic_MarkGameEnd(CEndStatistic *self) { self->MarkGameEnd(); }
-void CC_THISCALL S4R_CEndStatistic_Store(CEndStatistic *self, CStatistic stats) { self->Store(stats); }
+void CC_THISCALL S4R_CEndStatistic_Store(CEndStatistic *self, game::simulation::CStatistic stats) { self->Store(stats); }
 const char *CC_THISCALL S4R_CEndStatistic_MapName(CEndStatistic *self) { return self->MapName(); }
 msvc6::MsvcWString *CC_THISCALL S4R_CEndStatistic_PlayerName(CEndStatistic *self, msvc6::MsvcWString *out, int player)
 {

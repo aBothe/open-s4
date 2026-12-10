@@ -32,7 +32,7 @@ using game::net::CGameHost;
 using game::CGameStateHandler;
 using game::CGameType;
 using game::states::CStateGame;
-using game::CStatistic;
+using game::simulation::CStatistic;
 using game::CTextMsgHandler;
 using msvc6::MsvcString;
 
@@ -211,7 +211,7 @@ void CStateGame::OnGameEnd()
     /* keep the statistics of this game */
     CEndStatistic::Instance().MarkGameEnd();
     {
-        CStatistic copy;
+        game::simulation::CStatistic copy;
         copy.vtable = (const void *)0x005D7D1C;
         memcpy(copy.data, g_statistic + 4, sizeof copy.data + sizeof copy.tail);
         CEndStatistic::Instance().Store(copy);

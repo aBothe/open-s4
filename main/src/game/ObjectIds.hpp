@@ -5,7 +5,7 @@
 #include "msvc6.h"
 #include "game/ObjectBase.hpp"
 
-namespace game {
+namespace game::simulation {
 
 /* the shared object table: one ObjectBase pointer per object id (ids are 16-bit), 0 = no object. It is at 0x738A4C; the
    highest ids are kept after it, at 0x778A50 and 0x778A54 (RegisterObject). Code that reads a kind's fields by offset casts
@@ -14,9 +14,9 @@ typedef ObjectBase *ObjectTable[0x10000];
 
 }
 
-#define g_objects (*(game::ObjectTable *)0x00738A4C)
+#define g_objects (*(game::simulation::ObjectTable *)0x00738A4C)
 
-namespace game {
+namespace game::simulation {
 
 /* 0x475FE0 (cdecl, three arguments): puts obj at the id; when serial is set, the object gets the next serial number
    (+4); the highest ids are kept (0x778A50 and 0x778A54) */

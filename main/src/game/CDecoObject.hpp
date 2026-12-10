@@ -15,7 +15,7 @@
 #include "game/ObjectBase.hpp"
 #include "game/SaveStream.hpp"
 
-namespace game {
+namespace game::simulation {
 
 /* 0x40DD40 (cdecl, one argument: the block; ret 0): the deco pool's free (CDecoObject_Pool.cpp) */
 void DecoPoolFree(void *block);
@@ -121,24 +121,24 @@ static_assert(offsetof(CDecoObject, word4C) == 0x4C, "word4C");
 }
 
 /* the hook entries (thiscall) */
-uint32_t CC_THISCALL S4R_CDecoObject_ClassWord(game::CDecoObject *self);
-int CC_THISCALL S4R_CDecoObject_ReturnOneArg(game::CDecoObject *self, int unused);
-void CC_THISCALL S4R_CDecoObject_NoOpArg(game::CDecoObject *self, int unused);
-int CC_THISCALL S4R_CDecoObject_ReturnOne(game::CDecoObject *self);
-void CC_THISCALL S4R_CDecoObject_NoOpSlot25(game::CDecoObject *self);
-game::CDecoObject *CC_THISCALL S4R_CDecoObject_ScalarDeleting(game::CDecoObject *self, unsigned flags);
-void CC_THISCALL S4R_CDecoObject_Destruct(game::CDecoObject *self);
-void CC_THISCALL S4R_CDecoObject_DestructInterface(game::CDecoObject *self);
-game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceScalarDeleting(game::CDecoObject *self, unsigned flags);
-void CC_THISCALL S4R_CDecoObject_SaveInterface(game::CDecoObject *self, void *stream);
-void CC_THISCALL S4R_CDecoObject_Save(game::CDecoObject *self, void *stream);
+uint32_t CC_THISCALL S4R_CDecoObject_ClassWord(game::simulation::CDecoObject *self);
+int CC_THISCALL S4R_CDecoObject_ReturnOneArg(game::simulation::CDecoObject *self, int unused);
+void CC_THISCALL S4R_CDecoObject_NoOpArg(game::simulation::CDecoObject *self, int unused);
+int CC_THISCALL S4R_CDecoObject_ReturnOne(game::simulation::CDecoObject *self);
+void CC_THISCALL S4R_CDecoObject_NoOpSlot25(game::simulation::CDecoObject *self);
+game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ScalarDeleting(game::simulation::CDecoObject *self, unsigned flags);
+void CC_THISCALL S4R_CDecoObject_Destruct(game::simulation::CDecoObject *self);
+void CC_THISCALL S4R_CDecoObject_DestructInterface(game::simulation::CDecoObject *self);
+game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceScalarDeleting(game::simulation::CDecoObject *self, unsigned flags);
+void CC_THISCALL S4R_CDecoObject_SaveInterface(game::simulation::CDecoObject *self, void *stream);
+void CC_THISCALL S4R_CDecoObject_Save(game::simulation::CDecoObject *self, void *stream);
 void CC_CDECL S4R_DecoPool_Free(void *block);
 void *CC_CDECL S4R_DecoPool_Alloc(int size);
-game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(game::CDecoObject *self, const uint8_t *record, int id, int x, int y);
-void CC_THISCALL S4R_CDecoObject_Load(game::CDecoObject *self, void *stream);
-game::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceLoad(game::CDecoObject *self, void *stream);
-int CC_THISCALL S4R_CDecoObject_LookupWord0C(game::CDecoObject *self, int first);
-void *CC_THISCALL S4R_CDecoObject_Tick(game::CDecoObject *self);
-game::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructDeco(game::CDecoObject *self, int a1, int a2, int a3, int a4, int a5, int a6);
+game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(game::simulation::CDecoObject *self, const uint8_t *record, int id, int x, int y);
+void CC_THISCALL S4R_CDecoObject_Load(game::simulation::CDecoObject *self, void *stream);
+game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceLoad(game::simulation::CDecoObject *self, void *stream);
+int CC_THISCALL S4R_CDecoObject_LookupWord0C(game::simulation::CDecoObject *self, int first);
+void *CC_THISCALL S4R_CDecoObject_Tick(game::simulation::CDecoObject *self);
+game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructDeco(game::simulation::CDecoObject *self, int a1, int a2, int a3, int a4, int a5, int a6);
 
 #endif

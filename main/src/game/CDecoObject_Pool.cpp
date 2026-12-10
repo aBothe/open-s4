@@ -9,7 +9,7 @@
 #include "game/CDecoObject.hpp"
 #include "game/animals/AnimalPool.hpp"
 
-namespace game {
+namespace game::simulation {
 
 #define DECO_POOL ((animals::AnimalPool *)(uintptr_t)0x00682A38)   /* the deco pool (AnimalPool's layout) */
 
@@ -60,5 +60,5 @@ void *DecoPoolAlloc(int size)
 }
 
 /* the hook entries (cdecl, one argument) */
-void CC_CDECL S4R_DecoPool_Free(void *block) { game::DecoPoolFree(block); }
-void *CC_CDECL S4R_DecoPool_Alloc(int size) { return game::DecoPoolAlloc(size); }
+void CC_CDECL S4R_DecoPool_Free(void *block) { game::simulation::DecoPoolFree(block); }
+void *CC_CDECL S4R_DecoPool_Alloc(int size) { return game::simulation::DecoPoolAlloc(size); }

@@ -7,7 +7,7 @@ namespace game {
 namespace roles {
 
 /* 0x458FE0 (thiscall, two arguments: the settler, the value; ret 0xC) */
-void ISettlerRole::SetTarget(ObjectBase *settler, int value)
+void ISettlerRole::SetTarget(game::simulation::ObjectBase *settler, int value)
 {
     prevPos = settler->pos;
     pos = value;
@@ -21,7 +21,7 @@ void ISettlerRole::SetWord22(uint16_t value)
 
 /* 0x459750 (thiscall, one argument: the settler; ret 4). The release goes through the virtual slot 16 of the role
    (0x450460 for the hunter), so the derived class's release runs. */
-bool ISettlerRole::CheckGoal(ObjectBase *settler)
+bool ISettlerRole::CheckGoal(game::simulation::ObjectBase *settler)
 {
     if (word20 != 0)
         return true;
@@ -32,7 +32,7 @@ bool ISettlerRole::CheckGoal(ObjectBase *settler)
 }
 }
 
-CC_THISCALL void S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::ObjectBase *settler, int value, int unused)
+CC_THISCALL void S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused)
 {
     (void)unused; /* the third argument is pushed by the callers but the original never reads it */
     self->SetTarget(settler, value);
@@ -43,7 +43,7 @@ CC_THISCALL void S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int
     self->SetWord22((uint16_t)value);
 }
 
-CC_THISCALL uint8_t S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::ObjectBase *settler)
+CC_THISCALL uint8_t S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler)
 {
     return self->CheckGoal(settler) ? 1 : 0;
 }

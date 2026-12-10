@@ -5,7 +5,7 @@
 
 #include "msvc6.h"
 
-namespace game {
+namespace game::simulation {
 
 /* The kind of a shared object: the byte at +0x0A (ObjectBase::kind). Each enumerator is the exact byte value, not a bit:
    0x0A is a building and 0x02 a vehicle. Some kinds have two values (vehicle, building), as the code compares them. */
@@ -86,33 +86,33 @@ static_assert(offsetof(ObjectBase, pos) == 0x18, "pos");
 }
 
 /* the hook entry (thiscall, one argument) */
-game::ObjectBase *CC_THISCALL S4R_ObjectBase_Construct(game::ObjectBase *self, int id);
-void CC_THISCALL S4R_ObjectBase_SetTaskByManager(game::ObjectBase *self, int arg);
-unsigned CC_THISCALL S4R_ObjectBase_CellIndex(game::ObjectBase *self);
-void CC_THISCALL S4R_ObjectBase_Save(game::ObjectBase *self, void *stream);
-int CC_THISCALL S4R_ObjectBase_StampValue(game::ObjectBase *self);
-game::ObjectBase *CC_THISCALL S4R_ObjectBase_ScalarDeleting(game::ObjectBase *self, unsigned flags);
-void CC_THISCALL S4R_ObjectBase_Destruct(game::ObjectBase *self);
-void CC_THISCALL S4R_ObjectBase_ClearFlagBits9And10(game::ObjectBase *self);
-void CC_THISCALL S4R_ObjectBase_NoOp(game::ObjectBase *self);
-unsigned CC_THISCALL S4R_ObjectBase_AddByte21(game::ObjectBase *self, int amount);
-void CC_THISCALL S4R_ObjectBase_NotifyWithValue(game::ObjectBase *self, int first, int value);
-void CC_THISCALL S4R_ObjectBase_SubByte21(game::ObjectBase *self, int amount);
-void CC_THISCALL S4R_ObjectBase_NoOp4(game::ObjectBase *self, int unused);
-unsigned CC_THISCALL S4R_ObjectBase_GetByte21(game::ObjectBase *self);
-unsigned CC_THISCALL S4R_ObjectBase_ReturnZero(game::ObjectBase *self);
-void CC_THISCALL S4R_ObjectBase_NoOp8(game::ObjectBase *self, int a, int b);
-void CC_THISCALL S4R_ObjectBase_SetPosAndRegister(game::ObjectBase *self, int p);
-void CC_THISCALL S4R_ObjectBase_UnregisterAndHold(game::ObjectBase *self);
-unsigned CC_THISCALL S4R_ObjectBase_ReturnZero15(game::ObjectBase *self);
-void CC_THISCALL S4R_ObjectBase_NoOp4b(game::ObjectBase *self, int unused);
-void CC_THISCALL S4R_ObjectBase_NoOp8b(game::ObjectBase *self, int a, int b);
-unsigned CC_THISCALL S4R_ObjectBase_ReturnZero4(game::ObjectBase *self, int unused);
-void CC_THISCALL S4R_ObjectBase_RegisterIfFlag25(game::ObjectBase *self);
-void CC_THISCALL S4R_ObjectBase_NoOp4c(game::ObjectBase *self, int unused);
-unsigned CC_THISCALL S4R_ObjectBase_ReturnZero21(game::ObjectBase *self);
-unsigned CC_THISCALL S4R_ObjectBase_ReturnZero22(game::ObjectBase *self, int unused);
-unsigned CC_THISCALL S4R_ObjectBase_ReturnZero23(game::ObjectBase *self, int unused);
-unsigned CC_THISCALL S4R_ObjectBase_ReturnZero24(game::ObjectBase *self, int unused);
+game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_Construct(game::simulation::ObjectBase *self, int id);
+void CC_THISCALL S4R_ObjectBase_SetTaskByManager(game::simulation::ObjectBase *self, int arg);
+unsigned CC_THISCALL S4R_ObjectBase_CellIndex(game::simulation::ObjectBase *self);
+void CC_THISCALL S4R_ObjectBase_Save(game::simulation::ObjectBase *self, void *stream);
+int CC_THISCALL S4R_ObjectBase_StampValue(game::simulation::ObjectBase *self);
+game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_ScalarDeleting(game::simulation::ObjectBase *self, unsigned flags);
+void CC_THISCALL S4R_ObjectBase_Destruct(game::simulation::ObjectBase *self);
+void CC_THISCALL S4R_ObjectBase_ClearFlagBits9And10(game::simulation::ObjectBase *self);
+void CC_THISCALL S4R_ObjectBase_NoOp(game::simulation::ObjectBase *self);
+unsigned CC_THISCALL S4R_ObjectBase_AddByte21(game::simulation::ObjectBase *self, int amount);
+void CC_THISCALL S4R_ObjectBase_NotifyWithValue(game::simulation::ObjectBase *self, int first, int value);
+void CC_THISCALL S4R_ObjectBase_SubByte21(game::simulation::ObjectBase *self, int amount);
+void CC_THISCALL S4R_ObjectBase_NoOp4(game::simulation::ObjectBase *self, int unused);
+unsigned CC_THISCALL S4R_ObjectBase_GetByte21(game::simulation::ObjectBase *self);
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero(game::simulation::ObjectBase *self);
+void CC_THISCALL S4R_ObjectBase_NoOp8(game::simulation::ObjectBase *self, int a, int b);
+void CC_THISCALL S4R_ObjectBase_SetPosAndRegister(game::simulation::ObjectBase *self, int p);
+void CC_THISCALL S4R_ObjectBase_UnregisterAndHold(game::simulation::ObjectBase *self);
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero15(game::simulation::ObjectBase *self);
+void CC_THISCALL S4R_ObjectBase_NoOp4b(game::simulation::ObjectBase *self, int unused);
+void CC_THISCALL S4R_ObjectBase_NoOp8b(game::simulation::ObjectBase *self, int a, int b);
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero4(game::simulation::ObjectBase *self, int unused);
+void CC_THISCALL S4R_ObjectBase_RegisterIfFlag25(game::simulation::ObjectBase *self);
+void CC_THISCALL S4R_ObjectBase_NoOp4c(game::simulation::ObjectBase *self, int unused);
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero21(game::simulation::ObjectBase *self);
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero22(game::simulation::ObjectBase *self, int unused);
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero23(game::simulation::ObjectBase *self, int unused);
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero24(game::simulation::ObjectBase *self, int unused);
 
 #endif

@@ -11,7 +11,7 @@
    game: the copy of the statistics, the map's name, the player names and their race / colour / team.
    One at 0x789C40 (g_statHistory). Index 0 of the player arrays is unused (players are 1..8). */
 namespace game {
-struct CEndStatistic : CStatistic {
+struct CEndStatistic : game::simulation::CStatistic {
     static CEndStatistic &Instance() { return GAME_VAR(CEndStatistic, 0x00789C40); } /* the object at 0x789C40 (g_statHistory) */
     uint8_t     hasGameInfo;   /* +0x9A70: from the game type's +0x34 */
     int         gameInfo;      /* +0x9A74: the game type's +0x38 when hasGameInfo */
@@ -27,7 +27,7 @@ struct CEndStatistic : CStatistic {
     void           Destruct();               /* 0x4a4080 */
     void           Clear();                  /* 0x4a41a0 */
     void           MarkGameEnd();            /* 0x4a4290: remember the number of players (before Store) */
-    void           Store(CStatistic stats);  /* 0x4a42a0: keep a game's statistics, by value (0x9A70 bytes) */
+    void           Store(game::simulation::CStatistic stats);  /* 0x4a42a0: keep a game's statistics, by value (0x9A70 bytes) */
     const char    *MapName();                /* 0x4a45a0 */
     msvc6::MsvcWString   *PlayerName(msvc6::MsvcWString *out, int player); /* 0x4a45b0: a copy of names[player] */
     int            NumPlayers() { return numPlayers; }       /* 0x4a4700 */
@@ -49,7 +49,7 @@ game::CEndStatistic *CC_THISCALL S4R_CEndStatistic_Construct(game::CEndStatistic
 void CC_THISCALL S4R_CEndStatistic_Destruct(game::CEndStatistic *self);
 void CC_THISCALL S4R_CEndStatistic_Clear(game::CEndStatistic *self);
 void CC_THISCALL S4R_CEndStatistic_MarkGameEnd(game::CEndStatistic *self);
-void CC_THISCALL S4R_CEndStatistic_Store(game::CEndStatistic *self, game::CStatistic stats); /* ret 0x9A70 */
+void CC_THISCALL S4R_CEndStatistic_Store(game::CEndStatistic *self, game::simulation::CStatistic stats); /* ret 0x9A70 */
 const char *CC_THISCALL S4R_CEndStatistic_MapName(game::CEndStatistic *self);
 msvc6::MsvcWString *CC_THISCALL S4R_CEndStatistic_PlayerName(game::CEndStatistic *self, msvc6::MsvcWString *out, int player); /* ret 8 */
 int CC_THISCALL S4R_CEndStatistic_NumPlayers(game::CEndStatistic *self);

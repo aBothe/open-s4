@@ -25,11 +25,11 @@ using game::ecosector::CEcoSectorManager;
 #include "game/animals/CAnimalManager.hpp"
 using util::CTraceRing;
 using util::STraceEntry;
-using game::CLogic;
+using game::simulation::CLogic;
 using game::CTextMsgHandler;
 using game::CGameType;
-using game::CStatistic;
-using game::ObjectBase;
+using game::simulation::CStatistic;
+using game::simulation::ObjectBase;
 #include "util/Ftol.hpp"
 
 /* trace ring at *0x65D588: int next (negative = off), then 0x800 entries of 0x18 bytes */

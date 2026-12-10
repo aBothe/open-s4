@@ -98,4 +98,4 @@ void CC_THISCALL S4R_CAnimal_Move(game::animals::CAnimal *self, unsigned arg) { 
 void CC_THISCALL S4R_CAnimal_MoveTo(game::animals::CAnimal *self, unsigned arg) { self->MoveTo(arg); }
 void CC_THISCALL S4R_CAnimal_SetState2AndMoveTo(game::animals::CAnimal *self, unsigned arg) { self->SetState2AndMoveTo(arg); }
 void CC_THISCALL S4R_CAnimal_SetPendingAndTask(game::animals::CAnimal *self, int arg) { self->SetPendingAndTask(arg); }
-void CC_THISCALL S4R_MovingEntity_ClearByte45(game::MovingEntity *self) { self->byte45 = 0xFF; }
+void CC_THISCALL S4R_MovingEntity_ClearByte45(game::simulation::MovingEntity *self) { self->byte45 = 0xFF; }

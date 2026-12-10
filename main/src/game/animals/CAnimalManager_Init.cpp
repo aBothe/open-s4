@@ -84,7 +84,7 @@ void CAnimalManager::Initialise()
                         uint16_t id = MAP_OBJECT_IDS[cy * width + cx];
                         if (id == 0)
                             continue;
-                        ObjectBase *obj = g_objects[id];
+                        game::simulation::ObjectBase *obj = g_objects[id];
                         if (obj == 0)
                             continue;
                         uint16_t type = obj->word0C;
@@ -118,10 +118,10 @@ void CAnimalManager::Initialise()
 
     /* the animal objects: those of the animal flag (0x80) and not of the flag 0x4000000 */
     for (int k = 0; k < OBJECT_LAST; k++) {
-        ObjectBase *obj = g_objects[k + 1];   /* the table from index 1 */
+        game::simulation::ObjectBase *obj = g_objects[k + 1];   /* the table from index 1 */
         if (obj == 0)
             continue;
-        if (obj->kind != ObjectKind::Animal)
+        if (obj->kind != game::simulation::ObjectKind::Animal)
             continue;
         if (((uint32_t)obj->field14 & 0x4000000u) != 0)
             continue;

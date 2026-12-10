@@ -121,7 +121,7 @@ bool CC_CDECL CGameStateHandler::Init()
     /* system event handler (receives window/system events from the event engine) */
     void *handler = game_new(4);
     if (handler)
-        handler = S4R_CSystemEventHandler_ctor((game::CSystemEventHandler *)handler);
+        handler = S4R_CSystemEventHandler_ctor((game::simulation::CSystemEventHandler *)handler);
     g_pSystemEventHandler = handler;
     engine::IEventEngine::Current()->RegisterHandle(handler);
 

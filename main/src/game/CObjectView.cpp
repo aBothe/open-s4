@@ -6,7 +6,7 @@
 #define OBJECT_LAST  GAME_VAR(int, 0x00778A50)
 #define OBJECT_FLAG  0x0A /* the kind byte of an object */
 
-namespace game {
+namespace game::simulation {
 
 /* the byte of an object's kind is in the category of `kind`; the vehicle and building categories take both of their values */
 bool CObjectView::Matches(uint8_t kindByte, ObjectKind kind)

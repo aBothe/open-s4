@@ -9,8 +9,8 @@
 #include "game/CObjectLists.hpp"
 using game::CGameSettings;
 using game::CGameType;
-using game::CObjectLists;
-using game::CStatistic;
+using game::simulation::CObjectLists;
+using game::simulation::CStatistic;
 
 #define g_localPlayer GAME_VAR(int, 0x007D2080)
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)

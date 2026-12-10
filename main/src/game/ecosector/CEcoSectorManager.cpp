@@ -24,7 +24,7 @@ using util::SUShortVector;
 /* original helpers called through their addresses (boundary of the rebuilt manager code) */
 #define FUN_00497EA0_CEcoSectorDtor S4R_CEcoSector_Destruct  /* ~CEcoSector, ret 0 (0x497EA0) */
 #define FUN_005AFEF6_Delete         ((void (CC_CDECL *)(void *))0x005AFEF6)     /* operator delete (game_delete) */
-#define FUN_00472930_CellIndex(self) S4R_ObjectBase_CellIndex(reinterpret_cast<game::ObjectBase *>(self)) /* ObjectBase::CellIndex, ret 0 (0x472930) */
+#define FUN_00472930_CellIndex(self) S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(self)) /* ObjectBase::CellIndex, ret 0 (0x472930) */
 #define FUN_0049DAE0_SlotEach       ((void (CC_THISCALL *)(void *))0x0049DAE0)  /* called on each slot sector, ret 0 */
 #define FUN_004A0C80_AddSector      ((int (CC_THISCALL *)(void *, int))0x004A0C80)  /* creates a sector, ret 4 */
 #define FUN_004B8B10_ListRemove     ((void (CC_THISCALL *)(void *, int))0x004B8B10) /* removes an index from an owner's list, ret 4 */
@@ -89,10 +89,10 @@ void CEcoSectorManager::Step()
                     if (n == 0)
                         break;
                     unsigned id  = vec->last[-1];
-                    char    *obj = (char *)CMapObject::Valid(id);
+                    char    *obj = (char *)game::simulation::CMapObject::Valid(id);
                     if (obj) {
                         SendEvent(obj, 0);
-                        unsigned cell   = ((ObjectBase *)obj)->CellIndex();
+                        unsigned cell   = ((game::simulation::ObjectBase *)obj)->CellIndex();
                         unsigned rec    = *(unsigned *)(0x009040FC + 20 * g_slotIndexTable[cell]);
                         CEcoSector *sec = g_ecoSectorObjects[rec >> 16];
                         if (sec)
@@ -119,7 +119,7 @@ void CEcoSectorManager::Step()
                         if (id) {
                             /* bug of the original kept: an object that is not valid (type != 1) gives a
                                null pointer which is used right away */
-                            char *obj = (char *)CMapObject::Valid(id);
+                            char *obj = (char *)game::simulation::CMapObject::Valid(id);
                             SendEvent(obj, 1);
                             uint16_t oid = *(uint16_t *)(obj + 8);
                             sec->Remove(oid);

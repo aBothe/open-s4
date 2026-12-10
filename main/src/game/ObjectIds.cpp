@@ -5,7 +5,7 @@
 #include "game/ObjectIds.hpp"
 #include "util/CTraceRing.hpp"
 
-namespace game {
+namespace game::simulation {
 
 #define OBJ_SERIAL      (*(int *)0x0062C97C)
 #define OBJ_SEARCH      (*(int *)0x0062C978)
@@ -66,5 +66,5 @@ int AllocObjectId()
 }
 
 /* the hook entries */
-void CC_CDECL S4R_RegisterObject(int id, void *obj, int serial) { game::RegisterObject(id, obj, serial != 0); }
-int CC_CDECL S4R_AllocObjectId() { return game::AllocObjectId(); }
+void CC_CDECL S4R_RegisterObject(int id, void *obj, int serial) { game::simulation::RegisterObject(id, obj, serial != 0); }
+int CC_CDECL S4R_AllocObjectId() { return game::simulation::AllocObjectId(); }

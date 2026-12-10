@@ -8,7 +8,7 @@
 #include "msvc6.h"
 #include "game/ObjectBase.hpp"
 
-namespace game {
+namespace game::simulation {
 
 class Building : public ObjectBase {
 public:

@@ -5,7 +5,7 @@
 #include "msvc6.h"
 
 /* CLogic.cpp: CLogic, the object at *0xA32A28 (its other members are original) */
-namespace game {
+namespace game::simulation {
 class CLogic {
 public:
     static CLogic *&Current() { return GAME_VAR(CLogic *, 0x00A32A28); } /* the pointer at 0xA32A28 */
@@ -15,9 +15,9 @@ public:
     void UpdateAmbientSound(); /* 0x4b2d00 */
 };
 }
-void CC_THISCALL S4R_CLogic_Update(game::CLogic *self);
-void CC_THISCALL S4R_CLogic_SpreadLevels(game::CLogic *self);
-void CC_THISCALL S4R_CLogic_UpdateCursor(game::CLogic *self);
-void CC_THISCALL S4R_CLogic_UpdateAmbientSound(game::CLogic *self);
+void CC_THISCALL S4R_CLogic_Update(game::simulation::CLogic *self);
+void CC_THISCALL S4R_CLogic_SpreadLevels(game::simulation::CLogic *self);
+void CC_THISCALL S4R_CLogic_UpdateCursor(game::simulation::CLogic *self);
+void CC_THISCALL S4R_CLogic_UpdateAmbientSound(game::simulation::CLogic *self);
 
 #endif

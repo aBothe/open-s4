@@ -9,7 +9,7 @@
 using io::CFile;
 using msvc6::CatchAllFrame;
 #include "game/CHJBMgr.hpp"
-using game::CHJBMgr;
+using game::simulation::CHJBMgr;
 
 #define g_numPlayers   GAME_VAR(int, 0x007D207C)
 #define g_localPlayer  GAME_VAR(int, 0x007D2080)

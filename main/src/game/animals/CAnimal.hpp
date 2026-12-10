@@ -22,7 +22,7 @@ struct RingNode {
     uint8_t   pad[0x20 - 8];
 };
 
-class CAnimal : public MovingEntity {
+class CAnimal : public game::simulation::MovingEntity {
 public:
     /* 0x413310 (thiscall, four arguments: x, y, the kind's index, the object id) */
     CAnimal *Construct(int x, int y, int kind, int id);
@@ -163,7 +163,7 @@ void CC_THISCALL S4R_CAnimal_Move(game::animals::CAnimal *self, unsigned arg);
 void CC_THISCALL S4R_CAnimal_MoveTo(game::animals::CAnimal *self, unsigned arg);
 void CC_THISCALL S4R_CAnimal_SetState2AndMoveTo(game::animals::CAnimal *self, unsigned arg);
 void CC_THISCALL S4R_CAnimal_SetPendingAndTask(game::animals::CAnimal *self, int arg);
-void CC_THISCALL S4R_MovingEntity_ClearByte45(game::MovingEntity *self);
+void CC_THISCALL S4R_MovingEntity_ClearByte45(game::simulation::MovingEntity *self);
 uint32_t CC_THISCALL S4R_CAnimal_CallObjectUpdateAndGetFlags(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_SetFlagBit31(game::animals::CAnimal *self, int unused);
 uint8_t CC_THISCALL S4R_CAnimal_ReturnFalse(game::animals::CAnimal *self);

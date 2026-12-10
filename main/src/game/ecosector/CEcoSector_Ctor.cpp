@@ -158,8 +158,8 @@ static_assert(offsetof(S4R_EcoSectorCtorLayout, v3A8) == 0x3A8, "CEcoSector layo
 static_assert(offsetof(S4R_EcoSectorCtorLayout, zero3B8) == 0x3B8, "CEcoSector layout");
 
 /* the helpers at their original addresses (see the boundary in the header comment) */
-#define ORIG_488090_SupplyPriorityCtor(self, tribe) S4R_CBuildingSupplyPriority_Construct(reinterpret_cast<game::ecosector::CBuildingSupplyPriority *>(self), static_cast<game::TribeKind>(tribe)) /* 0x488090 */
-#define ORIG_4A5A60_GoodTransportCtor(self, tribe)  S4R_CGoodTransportPriority_Ctor(reinterpret_cast<game::ecosector::CGoodTransportPriority *>(self), static_cast<game::TribeKind>(tribe)) /* 0x4A5A60 */
+#define ORIG_488090_SupplyPriorityCtor(self, tribe) S4R_CBuildingSupplyPriority_Construct(reinterpret_cast<game::ecosector::CBuildingSupplyPriority *>(self), static_cast<game::simulation::TribeKind>(tribe)) /* 0x488090 */
+#define ORIG_4A5A60_GoodTransportCtor(self, tribe)  S4R_CGoodTransportPriority_Ctor(reinterpret_cast<game::ecosector::CGoodTransportPriority *>(self), static_cast<game::simulation::TribeKind>(tribe)) /* 0x4A5A60 */
 #define ORIG_476FA0_VecSize    ((uint32_t (CC_THISCALL *)(void *))0x00476FA0)
 #define ORIG_476FD0_VecInsert  ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, const void *))0x00476FD0)
 #define ORIG_4775A0_VecErase   ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004775A0)

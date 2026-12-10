@@ -18,17 +18,17 @@ namespace game::ecosector {
 
 /* 0x488090 (the body, after the hook's prologue): the base part, the vtable, then the tribe's initializer.
  * DarkTribe (3) has no initializer, and a value above 4 is ignored (cmp eax, 4 / ja 0x48818C). */
-void CBuildingSupplyPriority::Construct(TribeKind tribe)
+void CBuildingSupplyPriority::Construct(game::simulation::TribeKind tribe)
 {
     ConstructBase((uint8_t)tribe, (uint8_t)tribe);        /* 0x4880A8..0x488147: the base part */
     vtable = VTBL_CBuildingSupplyPriority;                 /* 0x48815B: mov [esi], 0x5D68D4 */
 
     switch (tribe) {                                       /* 0x488150..0x488163: cmp eax, 4; ja; jmp [eax*4 + 0x4881A4] */
-    case TribeKind::Romans: ORIG_4892A0_Romans(this); break;                /* 0x48816A: mov ecx, esi; call 0x4892A0 */
-    case TribeKind::Mayans: ORIG_489970_Mayans(this); break;                /* 0x488173: call 0x489970 */
-    case TribeKind::Vikings: ORIG_48A290_Vikings(this); break;                /* 0x48817C: call 0x48A290 */
-    case TribeKind::DarkTribe: break;                                         /* 0x48818C: no initializer */
-    case TribeKind::Trojans: ORIG_48AAF0_Trojans(this); break;                /* 0x488185: call 0x48AAF0 */
+    case game::simulation::TribeKind::Romans: ORIG_4892A0_Romans(this); break;                /* 0x48816A: mov ecx, esi; call 0x4892A0 */
+    case game::simulation::TribeKind::Mayans: ORIG_489970_Mayans(this); break;                /* 0x488173: call 0x489970 */
+    case game::simulation::TribeKind::Vikings: ORIG_48A290_Vikings(this); break;                /* 0x48817C: call 0x48A290 */
+    case game::simulation::TribeKind::DarkTribe: break;                                         /* 0x48818C: no initializer */
+    case game::simulation::TribeKind::Trojans: ORIG_48AAF0_Trojans(this); break;                /* 0x488185: call 0x48AAF0 */
     default: break;                                        /* above 4: 0x48818C */
     }
 }
@@ -37,7 +37,7 @@ void CBuildingSupplyPriority::Construct(TribeKind tribe)
 
 /* hook entry (0x488090): the constructor is thiscall with one stack argument, so the callee pops 4 (ret 4) */
 game::ecosector::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(game::ecosector::CBuildingSupplyPriority *self,
-                                                                                game::TribeKind tribe)
+                                                                                game::simulation::TribeKind tribe)
 {
     self->Construct(tribe);
     return self;

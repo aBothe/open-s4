@@ -16,8 +16,8 @@
 #include "game/CStatistic.hpp"
 #include "game/states/CStateGame.hpp"
 using game::CGameType;
-using game::CStatistic;
-using game::CLogic;
+using game::simulation::CStatistic;
+using game::simulation::CLogic;
 
 /* ------------------------------------------------------------------------ */
 /* game data                                                                 */

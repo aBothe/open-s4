@@ -11,7 +11,7 @@
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 
-namespace game {
+namespace game::simulation {
 
 #define OBJ_VTBL          ((void *)0x005CBEE0)
 #define OBJ_MANAGER       GAME_VAR(void *, 0x00A32A2C)       /* the object manager (0x476070) */
@@ -241,28 +241,28 @@ unsigned ObjectBase::ReturnZero24(int unused)
 }
 
 /* the hook entries (thiscall) */
-int CC_THISCALL S4R_ObjectBase_StampValue(game::ObjectBase *self) { return self->StampValue(); }
-unsigned CC_THISCALL S4R_ObjectBase_CellIndex(game::ObjectBase *self) { return self->CellIndex(); }
-game::ObjectBase *CC_THISCALL S4R_ObjectBase_ScalarDeleting(game::ObjectBase *self, unsigned flags) { return self->ScalarDeleting(flags); }
-void CC_THISCALL S4R_ObjectBase_Destruct(game::ObjectBase *self) { self->Destruct(); }
-void CC_THISCALL S4R_ObjectBase_ClearFlagBits9And10(game::ObjectBase *self) { self->ClearFlagBits9And10(); }
-void CC_THISCALL S4R_ObjectBase_NoOp(game::ObjectBase *self) { self->NoOp(); }
-unsigned CC_THISCALL S4R_ObjectBase_AddByte21(game::ObjectBase *self, int amount) { return self->AddByte21(amount); }
-void CC_THISCALL S4R_ObjectBase_NotifyWithValue(game::ObjectBase *self, int first, int value) { self->NotifyWithValue(first, value); }
-void CC_THISCALL S4R_ObjectBase_SubByte21(game::ObjectBase *self, int amount) { self->SubByte21(amount); }
-void CC_THISCALL S4R_ObjectBase_NoOp4(game::ObjectBase *self, int unused) { self->NoOp4(unused); }
-unsigned CC_THISCALL S4R_ObjectBase_GetByte21(game::ObjectBase *self) { return self->GetByte21(); }
-unsigned CC_THISCALL S4R_ObjectBase_ReturnZero(game::ObjectBase *self) { return self->ReturnZero(); }
-void CC_THISCALL S4R_ObjectBase_NoOp8(game::ObjectBase *self, int a, int b) { self->NoOp8(a, b); }
-void CC_THISCALL S4R_ObjectBase_SetPosAndRegister(game::ObjectBase *self, int p) { self->SetPosAndRegister(p); }
-void CC_THISCALL S4R_ObjectBase_UnregisterAndHold(game::ObjectBase *self) { self->UnregisterAndHold(); }
-unsigned CC_THISCALL S4R_ObjectBase_ReturnZero15(game::ObjectBase *self) { return self->ReturnZero15(); }
-void CC_THISCALL S4R_ObjectBase_NoOp4b(game::ObjectBase *self, int unused) { self->NoOp4b(unused); }
-void CC_THISCALL S4R_ObjectBase_NoOp8b(game::ObjectBase *self, int a, int b) { self->NoOp8b(a, b); }
-unsigned CC_THISCALL S4R_ObjectBase_ReturnZero4(game::ObjectBase *self, int unused) { return self->ReturnZero4(unused); }
-void CC_THISCALL S4R_ObjectBase_RegisterIfFlag25(game::ObjectBase *self) { self->RegisterIfFlag25(); }
-void CC_THISCALL S4R_ObjectBase_NoOp4c(game::ObjectBase *self, int unused) { self->NoOp4c(unused); }
-unsigned CC_THISCALL S4R_ObjectBase_ReturnZero21(game::ObjectBase *self) { return self->ReturnZero21(); }
-unsigned CC_THISCALL S4R_ObjectBase_ReturnZero22(game::ObjectBase *self, int unused) { return self->ReturnZero22(unused); }
-unsigned CC_THISCALL S4R_ObjectBase_ReturnZero23(game::ObjectBase *self, int unused) { return self->ReturnZero23(unused); }
-unsigned CC_THISCALL S4R_ObjectBase_ReturnZero24(game::ObjectBase *self, int unused) { return self->ReturnZero24(unused); }
+int CC_THISCALL S4R_ObjectBase_StampValue(game::simulation::ObjectBase *self) { return self->StampValue(); }
+unsigned CC_THISCALL S4R_ObjectBase_CellIndex(game::simulation::ObjectBase *self) { return self->CellIndex(); }
+game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_ScalarDeleting(game::simulation::ObjectBase *self, unsigned flags) { return self->ScalarDeleting(flags); }
+void CC_THISCALL S4R_ObjectBase_Destruct(game::simulation::ObjectBase *self) { self->Destruct(); }
+void CC_THISCALL S4R_ObjectBase_ClearFlagBits9And10(game::simulation::ObjectBase *self) { self->ClearFlagBits9And10(); }
+void CC_THISCALL S4R_ObjectBase_NoOp(game::simulation::ObjectBase *self) { self->NoOp(); }
+unsigned CC_THISCALL S4R_ObjectBase_AddByte21(game::simulation::ObjectBase *self, int amount) { return self->AddByte21(amount); }
+void CC_THISCALL S4R_ObjectBase_NotifyWithValue(game::simulation::ObjectBase *self, int first, int value) { self->NotifyWithValue(first, value); }
+void CC_THISCALL S4R_ObjectBase_SubByte21(game::simulation::ObjectBase *self, int amount) { self->SubByte21(amount); }
+void CC_THISCALL S4R_ObjectBase_NoOp4(game::simulation::ObjectBase *self, int unused) { self->NoOp4(unused); }
+unsigned CC_THISCALL S4R_ObjectBase_GetByte21(game::simulation::ObjectBase *self) { return self->GetByte21(); }
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero(game::simulation::ObjectBase *self) { return self->ReturnZero(); }
+void CC_THISCALL S4R_ObjectBase_NoOp8(game::simulation::ObjectBase *self, int a, int b) { self->NoOp8(a, b); }
+void CC_THISCALL S4R_ObjectBase_SetPosAndRegister(game::simulation::ObjectBase *self, int p) { self->SetPosAndRegister(p); }
+void CC_THISCALL S4R_ObjectBase_UnregisterAndHold(game::simulation::ObjectBase *self) { self->UnregisterAndHold(); }
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero15(game::simulation::ObjectBase *self) { return self->ReturnZero15(); }
+void CC_THISCALL S4R_ObjectBase_NoOp4b(game::simulation::ObjectBase *self, int unused) { self->NoOp4b(unused); }
+void CC_THISCALL S4R_ObjectBase_NoOp8b(game::simulation::ObjectBase *self, int a, int b) { self->NoOp8b(a, b); }
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero4(game::simulation::ObjectBase *self, int unused) { return self->ReturnZero4(unused); }
+void CC_THISCALL S4R_ObjectBase_RegisterIfFlag25(game::simulation::ObjectBase *self) { self->RegisterIfFlag25(); }
+void CC_THISCALL S4R_ObjectBase_NoOp4c(game::simulation::ObjectBase *self, int unused) { self->NoOp4c(unused); }
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero21(game::simulation::ObjectBase *self) { return self->ReturnZero21(); }
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero22(game::simulation::ObjectBase *self, int unused) { return self->ReturnZero22(unused); }
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero23(game::simulation::ObjectBase *self, int unused) { return self->ReturnZero23(unused); }
+unsigned CC_THISCALL S4R_ObjectBase_ReturnZero24(game::simulation::ObjectBase *self, int unused) { return self->ReturnZero24(unused); }

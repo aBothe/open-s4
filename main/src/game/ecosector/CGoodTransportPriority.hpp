@@ -18,7 +18,7 @@ namespace game::ecosector {
 
 class CGoodTransportPriority {
 public:
-    CGoodTransportPriority *Construct(TribeKind tribe); /* 0x4A5A60 */
+    CGoodTransportPriority *Construct(game::simulation::TribeKind tribe); /* 0x4A5A60 */
     void FillRomans();                 /* 0x4A5AE0 */
     void FillMayans();                 /* 0x4A5C20 */
     void FillVikings();                /* 0x4A5D70 */
@@ -38,7 +38,7 @@ static_assert(offsetof(CGoodTransportPriority, ready) == 0x60, "CGoodTransportPr
 }
 
 /* 0x4A5A60 (thiscall, ret 4): the constructor; returns this */
-game::ecosector::CGoodTransportPriority * CC_THISCALL S4R_CGoodTransportPriority_Ctor(game::ecosector::CGoodTransportPriority *self, game::TribeKind tribe);
+game::ecosector::CGoodTransportPriority * CC_THISCALL S4R_CGoodTransportPriority_Ctor(game::ecosector::CGoodTransportPriority *self, game::simulation::TribeKind tribe);
 /* 0x4A5AE0, 0x4A5C20, 0x4A5D70, 0x4A5ED0 (thiscall, ret 0): the table of Romans, Mayans, Vikings and Trojans */
 void CC_THISCALL S4R_CGoodTransportPriority_Romans(game::ecosector::CGoodTransportPriority *self);
 void CC_THISCALL S4R_CGoodTransportPriority_Mayans(game::ecosector::CGoodTransportPriority *self);

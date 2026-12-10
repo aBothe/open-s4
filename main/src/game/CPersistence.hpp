@@ -8,7 +8,7 @@
 
 #include "msvc6.h"
 
-namespace game {
+namespace game::simulation {
 
 /* The shared nil node of the maps of this base (0x77985C): the first constructed object allocates it; the
    original names it as the list head. Reference count of the nil node (0x779858), incremented under _Lockit. */

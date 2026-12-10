@@ -7,7 +7,7 @@
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 
-namespace game {
+namespace game::simulation {
 
 class MovingEntity : public ObjectBase {
 public:
@@ -52,10 +52,10 @@ static_assert(offsetof(MovingEntity, walker) == 0x54, "walker");
 }
 
 /* the hook entry (thiscall, one argument) */
-game::MovingEntity *CC_THISCALL S4R_MovingEntity_Construct(game::MovingEntity *self, int id);
-void CC_THISCALL S4R_MovingEntity_Destruct(game::MovingEntity *self);
-game::MovingEntity *CC_THISCALL S4R_MovingEntity_ScalarDeleting(game::MovingEntity *self, unsigned flags);
-void CC_THISCALL S4R_MovingEntity_SetWalkerChain(game::MovingEntity *self, void *head, int unused);
-void CC_THISCALL S4R_MovingEntity_NoOp4d(game::MovingEntity *self, int unused);
+game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_Construct(game::simulation::MovingEntity *self, int id);
+void CC_THISCALL S4R_MovingEntity_Destruct(game::simulation::MovingEntity *self);
+game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_ScalarDeleting(game::simulation::MovingEntity *self, unsigned flags);
+void CC_THISCALL S4R_MovingEntity_SetWalkerChain(game::simulation::MovingEntity *self, void *head, int unused);
+void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, int unused);
 
 #endif

@@ -172,14 +172,14 @@ void CGoodTransportPriority::FillTrojans() { FillPriority(this, kTrojans, ARRAY_
 
 /* 0x4A5A60 (thiscall, ret 4): the vtable, then the table of the tribe (the low byte of the argument; DarkTribe (3)
    and values above 4 have none), then the flag. Returns this, as the original's eax. */
-CGoodTransportPriority *CGoodTransportPriority::Construct(TribeKind tribe)
+CGoodTransportPriority *CGoodTransportPriority::Construct(game::simulation::TribeKind tribe)
 {
     vtable = CGOODTRANSPORT_VTABLE;
     switch (tribe) {
-    case TribeKind::Romans: FillRomans(); break;
-    case TribeKind::Mayans: FillMayans(); break;
-    case TribeKind::Vikings: FillVikings(); break;
-    case TribeKind::Trojans: FillTrojans(); break;
+    case game::simulation::TribeKind::Romans: FillRomans(); break;
+    case game::simulation::TribeKind::Mayans: FillMayans(); break;
+    case game::simulation::TribeKind::Vikings: FillVikings(); break;
+    case game::simulation::TribeKind::Trojans: FillTrojans(); break;
     default: break;   /* DarkTribe and values above 4: no table */
     }
     ready = 1;
@@ -188,7 +188,7 @@ CGoodTransportPriority *CGoodTransportPriority::Construct(TribeKind tribe)
 
 }
 
-game::ecosector::CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Ctor(game::ecosector::CGoodTransportPriority *self, game::TribeKind tribe)
+game::ecosector::CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Ctor(game::ecosector::CGoodTransportPriority *self, game::simulation::TribeKind tribe)
 {
     return self->Construct(tribe);
 }

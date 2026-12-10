@@ -40,10 +40,10 @@
 #define SETTLER_OFF_58        0x58   /* pointer: the queue head */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_459020  ((void (CC_THISCALL *)(void *, ObjectBase *, int))0x00459020)     /* ret 8 */
+#define ORIG_459020  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459020)     /* ret 8 */
 #define ORIG_479FD0  ((void (CC_THISCALL *)(void *, int, int))0x00479FD0)              /* ret 8: the settler; pos, flag */
 #define ORIG_4F69B0  S4R_Trace                /* the trace printf (0x4F69B0) */
-#define ORIG_458CE0(s, t)  ((void (CC_THISCALL *)(void *, ObjectBase *))0x00458CE0)(s, t)   /* ret 4: the base step of the walk */
+#define ORIG_458CE0(s, t)  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00458CE0)(s, t)   /* ret 4: the base step of the walk */
 #define ORIG_41A500(o, a)  ((void (CC_THISCALL *)(void *, int))0x0041A500)(o, a)            /* ret 4: the object's walk call */
 #define ORIG_41A560(o, a)  ((void (CC_THISCALL *)(void *, int))0x0041A560)(o, a)            /* ret 4 */
 #define ORIG_469AC0(o, a)  ((void (CC_THISCALL *)(void *, int))0x00469AC0)(o, a)            /* ret 4: the object's work count */
@@ -58,7 +58,7 @@ namespace roles {
 namespace {
 
 /* the goal of a settler: the lookup (kind, word) goes to the settler's slot 0x70 */
-void SendGoal(ObjectBase *settler, unsigned kind, uint16_t word)
+void SendGoal(game::simulation::ObjectBase *settler, unsigned kind, uint16_t word)
 {
     GoalTable::Send(settler, kind, word);
 }
@@ -66,7 +66,7 @@ void SendGoal(ObjectBase *settler, unsigned kind, uint16_t word)
 }
 
 /* 0x44F3D0 (thiscall, one argument: the settler; ret 4) */
-void CHouseWorkerRole::LogicUpdate(ObjectBase *settler)
+void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
     *(int *)((char *)settler + SETTLER_OFF_2C) = *(int *)(HOUSE_GLOBAL + 0x20);
     ORIG_459020(this, settler, *(int *)((char *)settler + SETTLER_OFF_5C) + 8);
@@ -137,7 +137,7 @@ void CHouseWorkerRole::LogicUpdate(ObjectBase *settler)
         *((uint8_t *)settler + SETTLER_OFF_46) = 0x0A;
         walkX = 0.0f;
         walkY = 0.0f;
-        ObjectBase *obj = ROLE_OBJECT_TABLE[word20];
+        game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[word20];
         void *manager = *(void **)((char *)obj + 0x58);
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(manager, 19))(manager, obj, (int)settler->id);
         return;
@@ -151,7 +151,7 @@ void CHouseWorkerRole::LogicUpdate(ObjectBase *settler)
 /* the walk target of the state 7 (0x44F449, the x87 code in the original): the x and y offsets of the role (+0x0E, +0x10)
    and the stored floats (+0x24, +0x28) give two distances; the larger step count n = 9 * max(R1, R2) divides the walk
    vector, which is stored as the floats +0x2C and +0x30. */
-void CHouseWorkerRole::WalkTarget(ObjectBase *settler)
+void CHouseWorkerRole::WalkTarget(game::simulation::ObjectBase *settler)
 {
     if (!CheckGoal(settler))
         return;
@@ -197,7 +197,7 @@ void CHouseWorkerRole::WalkTarget(ObjectBase *settler)
 }
 
 /* 0x44F720 (thiscall, two arguments: the settler, the event; ret 8) */
-void CHouseWorkerRole::HandleEvent(ObjectBase *settler, RoleEvent *ev)
+void CHouseWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
     unsigned kind = settler->byte20 & 0xF;
     unsigned word0C = settler->word0C;
@@ -207,7 +207,7 @@ void CHouseWorkerRole::HandleEvent(ObjectBase *settler, RoleEvent *ev)
         if (!CheckGoal(settler))
             return;
         uint8_t *entry = GoalTable::Entry(kind, word0C);
-        ObjectBase *target = ROLE_OBJECT_TABLE[ev->objectId];
+        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[ev->objectId];
         word20 = target->id;
         SetTarget(settler, *(int *)((uint8_t *)target + 0x48));
         SendGoal(settler, kind, GoalTable::Word(entry, 0));
@@ -243,7 +243,7 @@ void CHouseWorkerRole::HandleEvent(ObjectBase *settler, RoleEvent *ev)
 }
 
 /* 0x44F6F0 (thiscall, one argument: the settler; ret 4) */
-void CHouseWorkerRole::PopAndUpdate(ObjectBase *settler)
+void CHouseWorkerRole::PopAndUpdate(game::simulation::ObjectBase *settler)
 {
     uint32_t *node = *(uint32_t **)((char *)settler + SETTLER_OFF_5C);
     *(uint32_t *)((char *)settler + SETTLER_OFF_5C) = *node;
@@ -257,13 +257,13 @@ void CHouseWorkerRole::PopAndUpdate(ObjectBase *settler)
 }
 
 /* 0x44F010 (thiscall, one argument: the settler; ret 4) */
-void CHouseWorkerRole::UnregisterWalk(ObjectBase *settler)
+void CHouseWorkerRole::UnregisterWalk(game::simulation::ObjectBase *settler)
 {
     ORIG_526010(settler);
 }
 
 /* 0x44F020 (thiscall, one argument: the settler; ret 4) */
-void CHouseWorkerRole::ClearWalk(ObjectBase *settler)
+void CHouseWorkerRole::ClearWalk(game::simulation::ObjectBase *settler)
 {
     ORIG_526010(settler);
     walkX = 0.0f;
@@ -271,7 +271,7 @@ void CHouseWorkerRole::ClearWalk(ObjectBase *settler)
 }
 
 /* 0x44F040 (thiscall, one argument: the settler; ret 4): the walker of the settler's player; the walker's slot 2 gets (-1, 0) */
-void *CHouseWorkerRole::MakeWalker(ObjectBase *settler)
+void *CHouseWorkerRole::MakeWalker(game::simulation::ObjectBase *settler)
 {
     int player = (int)(*((uint8_t *)settler + 0x20) >> 4);
     void *walker = ORIG_5257F0(1, player);
@@ -280,7 +280,7 @@ void *CHouseWorkerRole::MakeWalker(ObjectBase *settler)
 }
 
 /* 0x44F300 (thiscall, one argument: the settler; ret 4) */
-void CHouseWorkerRole::WalkAdvance(ObjectBase *settler)
+void CHouseWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
 {
     int st = (int8_t)state;
     uint8_t *s24 = (uint8_t *)settler + 0x24;
@@ -327,13 +327,13 @@ void CHouseWorkerRole::WalkAdvance(ObjectBase *settler)
 }
 
 /* the release step: virtual slot 9 (0x24) with the settler */
-void CHouseWorkerRole::ReleaseStep(ObjectBase *settler)
+void CHouseWorkerRole::ReleaseStep(game::simulation::ObjectBase *settler)
 {
     ReleaseStep(settler);
 }
 
 /* 0x44F070 (thiscall, one argument: the settler; ret 4) */
-void CHouseWorkerRole::TickStep(ObjectBase *settler)
+void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
 {
     if (!CheckGoal(settler))
         return;
@@ -371,8 +371,8 @@ void CHouseWorkerRole::TickStep(ObjectBase *settler)
         }
         if (st == 1) {
             if (settler->word0C == 0x14) {
-                ObjectBase *obj = ROLE_OBJECT_TABLE[word22];
-                if (obj != NULL && obj->kind == ObjectKind::Settler)
+                game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[word22];
+                if (obj != NULL && obj->kind == game::simulation::ObjectKind::Settler)
                     ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 6))(obj, -1);
             }
             ReleaseStep(settler);
@@ -384,10 +384,10 @@ void CHouseWorkerRole::TickStep(ObjectBase *settler)
             ReleaseStep(settler);
             return;
         }
-        ObjectBase *obj = ROLE_OBJECT_TABLE[word22];
+        game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[word22];
         if (obj != NULL) {
-            ObjectKind kind = obj->kind;
-            if (kind == ObjectKind::VehicleAlt || kind == ObjectKind::Vehicle)
+            game::simulation::ObjectKind kind = obj->kind;
+            if (kind == game::simulation::ObjectKind::VehicleAlt || kind == game::simulation::ObjectKind::Vehicle)
                 ORIG_469AC0(obj, (int)byteB);
         }
         byteB = 0;
@@ -416,14 +416,14 @@ void CHouseWorkerRole::TickStep(ObjectBase *settler)
             return;
         }
         if (st == 4 && settler->word0C == 0xF) {
-            ObjectBase *obj = ROLE_OBJECT_TABLE[word20];
+            game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[word20];
             void *mgr = *(void **)((char *)obj + 0x58);
             byteB = *((uint8_t *)mgr + 0x17C);
         }
-        ObjectBase *obj = ROLE_OBJECT_TABLE[word20];
+        game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[word20];
         void *mgr = *(void **)((char *)obj + 0x58);
         int id = ((int (CC_THISCALL *)(void *, int))VFUNC(mgr, 14))(mgr, (int)byteB);
-        ObjectBase *target = ROLE_OBJECT_TABLE[id];
+        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[id];
         if (st == 4) {
             ORIG_41A500(target, 1);
             int v = (int)half - 1;
@@ -464,17 +464,17 @@ void CHouseWorkerRole::Destroy(unsigned flags)
 }
 }
 
-CC_THISCALL void S4R_CHouseWorkerRole_UnregisterWalk(game::roles::CHouseWorkerRole *self, game::ObjectBase *settler)
+CC_THISCALL void S4R_CHouseWorkerRole_UnregisterWalk(game::roles::CHouseWorkerRole *self, game::simulation::ObjectBase *settler)
 {
     self->UnregisterWalk(settler);
 }
 
-CC_THISCALL void S4R_CHouseWorkerRole_ClearWalk(game::roles::CHouseWorkerRole *self, game::ObjectBase *settler)
+CC_THISCALL void S4R_CHouseWorkerRole_ClearWalk(game::roles::CHouseWorkerRole *self, game::simulation::ObjectBase *settler)
 {
     self->ClearWalk(settler);
 }
 
-CC_THISCALL void *S4R_CHouseWorkerRole_MakeWalker(game::roles::CHouseWorkerRole *self, game::ObjectBase *settler)
+CC_THISCALL void *S4R_CHouseWorkerRole_MakeWalker(game::roles::CHouseWorkerRole *self, game::simulation::ObjectBase *settler)
 {
     return self->MakeWalker(settler);
 }
@@ -484,12 +484,12 @@ CC_THISCALL int S4R_CHouseWorkerRole_Kind(game::roles::CHouseWorkerRole *self)
     return self->Kind();
 }
 
-CC_THISCALL void S4R_CHouseWorkerRole_TickStep(game::roles::CHouseWorkerRole *self, game::ObjectBase *settler)
+CC_THISCALL void S4R_CHouseWorkerRole_TickStep(game::roles::CHouseWorkerRole *self, game::simulation::ObjectBase *settler)
 {
     self->TickStep(settler);
 }
 
-CC_THISCALL void S4R_CHouseWorkerRole_WalkAdvance(game::roles::CHouseWorkerRole *self, game::ObjectBase *settler)
+CC_THISCALL void S4R_CHouseWorkerRole_WalkAdvance(game::roles::CHouseWorkerRole *self, game::simulation::ObjectBase *settler)
 {
     self->WalkAdvance(settler);
 }
@@ -500,17 +500,17 @@ CC_THISCALL game::roles::CHouseWorkerRole *S4R_CHouseWorkerRole_ScalarDeleting(g
     return self;
 }
 
-CC_THISCALL void S4R_CHouseWorkerRole_LogicUpdate(game::roles::CHouseWorkerRole *self, game::ObjectBase *settler)
+CC_THISCALL void S4R_CHouseWorkerRole_LogicUpdate(game::roles::CHouseWorkerRole *self, game::simulation::ObjectBase *settler)
 {
     self->LogicUpdate(settler);
 }
 
-CC_THISCALL void S4R_CHouseWorkerRole_HandleEvent(game::roles::CHouseWorkerRole *self, game::ObjectBase *settler, game::roles::RoleEvent *ev)
+CC_THISCALL void S4R_CHouseWorkerRole_HandleEvent(game::roles::CHouseWorkerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
 {
     self->HandleEvent(settler, ev);
 }
 
-CC_THISCALL void S4R_CHouseWorkerRole_PopAndUpdate(game::roles::CHouseWorkerRole *self, game::ObjectBase *settler)
+CC_THISCALL void S4R_CHouseWorkerRole_PopAndUpdate(game::roles::CHouseWorkerRole *self, game::simulation::ObjectBase *settler)
 {
     self->PopAndUpdate(settler);
 }

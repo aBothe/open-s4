@@ -53,7 +53,7 @@ static void SaveObjectCallback(void *object, void *ctx)
 /* the text of the objects of the shared list whose flag (+0xA) matches: " 1 <count> " then each matching object's Save
  * into the stream, then a zero character; the text goes out as chunk `chunk` with its length. When restoreMask is set,
  * the stream's exception mask goes back to its value before the writer changed it. */
-void SaveGameWriter::WriteObjectText(void *manager, unsigned chunk, ObjectKind kind, bool restoreMask)
+void SaveGameWriter::WriteObjectText(void *manager, unsigned chunk, game::simulation::ObjectKind kind, bool restoreMask)
 {
     (void)manager;
     io::stream::COStrStream s;
@@ -61,11 +61,11 @@ void SaveGameWriter::WriteObjectText(void *manager, unsigned chunk, ObjectKind k
     void *r = s.InsertChar(' ');
     r = s.InsertUint(r, 1);
     s.InsertChar(' ');
-    unsigned count = CObjectView::Count(kind);
+    unsigned count = game::simulation::CObjectView::Count(kind);
     r = s.InsertChar(' ');
     r = s.InsertUint(r, count);
     s.InsertChar(' ');
-    CObjectView::ForEach(kind, SaveObjectCallback, &s);
+    game::simulation::CObjectView::ForEach(kind, SaveObjectCallback, &s);
     s.PutChar('\0');
     s.Freeze(true);
     unsigned length = s.PCount();
@@ -82,19 +82,19 @@ void SaveGameWriter::WriteObjectText(void *manager, unsigned chunk, ObjectKind k
 /* 0x414EA0: chunk 0xA5 */
 void SaveGameWriter::SaveAnimals(void *manager)
 {
-    WriteObjectText(manager, 0xA5, ObjectKind::Animal, false);
+    WriteObjectText(manager, 0xA5, game::simulation::ObjectKind::Animal, false);
 }
 
 /* 0x41AD60: chunk 0xA3 */
 void SaveGameWriter::SavePiles(void *manager)
 {
-    WriteObjectText(manager, 0xA3, ObjectKind::Pile, true);
+    WriteObjectText(manager, 0xA3, game::simulation::ObjectKind::Pile, true);
 }
 
 /* 0x46B7A0: chunk 0xA6 */
 void SaveGameWriter::SaveVehicles(void *manager)
 {
-    WriteObjectText(manager, 0xA6, ObjectKind::Vehicle, true);
+    WriteObjectText(manager, 0xA6, game::simulation::ObjectKind::Vehicle, true);
 }
 
 /* ---------- the deco objects (0x40E120, chunk 0xA4): its own header ---------- */
@@ -119,11 +119,11 @@ void SaveGameWriter::SaveDecoObjects(void *manager)
     s.InsertChar(' ');
     s.InsertBool(s.Stream(), *(uint8_t *)((char *)manager + 0x1C));
     s.InsertChar(' ');
-    unsigned count = CObjectView::Count(ObjectKind::DecoObject);
+    unsigned count = game::simulation::CObjectView::Count(game::simulation::ObjectKind::DecoObject);
     s.InsertChar(' ');
     r = s.InsertUint(r, count);
     s.InsertChar(' ');
-    CObjectView::ForEach(ObjectKind::DecoObject, SaveDecoCallback, &s);
+    game::simulation::CObjectView::ForEach(game::simulation::ObjectKind::DecoObject, SaveDecoCallback, &s);
     s.PutChar('\0');
     s.Freeze(true);
     unsigned length = s.PCount();
@@ -143,11 +143,11 @@ void SaveGameWriter::SaveSettlers(void *manager)
     void *r = s.InsertChar(' ');
     r = s.InsertUint(r, 1);
     s.InsertChar(' ');
-    unsigned count = CObjectView::Count(ObjectKind::Settler, 1);
+    unsigned count = game::simulation::CObjectView::Count(game::simulation::ObjectKind::Settler, 1);
     r = s.InsertChar(' ');
     r = s.InsertUint(r, count);
     s.InsertChar(' ');
-    CObjectView::ForEach(ObjectKind::Settler, SaveObjectCallback, &s, 1);
+    game::simulation::CObjectView::ForEach(game::simulation::ObjectKind::Settler, SaveObjectCallback, &s, 1);
     static const uint32_t tableOffsets[3] = {0x1C, 0x988, 0x12F4};
     for (int t = 0; t < 3; t++) {
         for (int k = 0; k < 9 * 0x43; k++) {
@@ -174,11 +174,11 @@ void SaveGameWriter::SaveFlyingEntities(void *manager)
     void *r = s.InsertChar(' ');
     r = s.InsertUint(r, 1);
     s.InsertChar(' ');
-    unsigned count = CObjectView::Count(ObjectKind::FlyingEntity, 1);
+    unsigned count = game::simulation::CObjectView::Count(game::simulation::ObjectKind::FlyingEntity, 1);
     r = s.InsertChar(' ');
     r = s.InsertUint(r, count);
     s.InsertChar(' ');
-    CObjectView::ForEach(ObjectKind::FlyingEntity, SaveObjectCallback, &s, 1);
+    game::simulation::CObjectView::ForEach(game::simulation::ObjectKind::FlyingEntity, SaveObjectCallback, &s, 1);
     for (int j = 0; j < 18; j++) {
         s.InsertChar(' ');
         s.InsertInt(s.Stream(), *(int *)((char *)manager + 4 + 4 * j));
@@ -246,11 +246,11 @@ void SaveGameWriter::SaveBuildings(void *manager)
             s.InsertChar(' ');
         }
     }
-    unsigned count = CObjectView::Count(ObjectKind::Building);
+    unsigned count = game::simulation::CObjectView::Count(game::simulation::ObjectKind::Building);
     s.InsertChar(' ');
     r = s.InsertUint(r, count);
     s.InsertChar(' ');
-    CObjectView::ForEach(ObjectKind::Building, SaveObjectCallback, &s);
+    game::simulation::CObjectView::ForEach(game::simulation::ObjectKind::Building, SaveObjectCallback, &s);
     s.PutChar('\0');
     s.Freeze(true);
     unsigned length = s.PCount();

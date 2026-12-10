@@ -8,7 +8,7 @@
 #include "s4.h"
 #include "game/MovingEntity.hpp"
 
-namespace game {
+namespace game::simulation {
 
 #define MOV_VTBL          ((void *)0x005CC494)   /* IMovingEntity */
 #define MOV_INNER_VTBL    ((void *)0x005C2530)   /* the vtable the destructor leaves while it frees the array */
@@ -69,16 +69,16 @@ void MovingEntity::NoOp4d(int unused)
 }
 
 /* the hook entries (thiscall) */
-game::MovingEntity *CC_THISCALL S4R_MovingEntity_ScalarDeleting(game::MovingEntity *self, unsigned flags)
+game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_ScalarDeleting(game::simulation::MovingEntity *self, unsigned flags)
 {
     return self->ScalarDeleting(flags);
 }
 
-void CC_THISCALL S4R_MovingEntity_Destruct(game::MovingEntity *self) { self->Destruct(); }
+void CC_THISCALL S4R_MovingEntity_Destruct(game::simulation::MovingEntity *self) { self->Destruct(); }
 
-void CC_THISCALL S4R_MovingEntity_SetWalkerChain(game::MovingEntity *self, void *head, int unused)
+void CC_THISCALL S4R_MovingEntity_SetWalkerChain(game::simulation::MovingEntity *self, void *head, int unused)
 {
     self->SetWalkerChain(head, unused);
 }
 
-void CC_THISCALL S4R_MovingEntity_NoOp4d(game::MovingEntity *self, int unused) { self->NoOp4d(unused); }
+void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, int unused) { self->NoOp4d(unused); }

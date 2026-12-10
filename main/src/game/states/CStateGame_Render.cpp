@@ -14,8 +14,8 @@
 #include "engine/IGfxEngine.hpp"
 
 using game::states::CStateGame;
-using game::ObjectBase;
-using game::ObjectKind;
+using game::simulation::ObjectBase;
+using game::simulation::ObjectKind;
 using engine::SGfxRenderConfiguration;
 
 #define g_renderCfg      GAME_VAR(SGfxRenderConfiguration, 0x007B9398)
@@ -42,11 +42,11 @@ using game::states::MiniMapColor;
 /* object kind (+0x0A) -> category, 1 = player colour; keyed by ObjectKind (any byte value is a valid key) */
 struct MiniMapCategories {
     int byKind[256];
-    int operator[](ObjectKind kind) const { return byKind[(uint8_t)kind]; }
+    int operator[](game::simulation::ObjectKind kind) const { return byKind[(uint8_t)kind]; }
 };
 #define g_miniMapCategory (*(const MiniMapCategories *)0x007D1790)
 /* the kind used for a settler with flags & 0xF (not an object kind of the table, but a key of g_miniMapCategory) */
-constexpr ObjectKind kMiniMapSettlerKind = static_cast<ObjectKind>(0x16);
+constexpr game::simulation::ObjectKind kMiniMapSettlerKind = static_cast<game::simulation::ObjectKind>(0x16);
 
 /* ------------------------------------------------------------------------ */
 /* the game's frame and map layers                                           */
@@ -90,7 +90,7 @@ static SGfxColor *SetMiniMapColor(const MiniMapColor &c)
 SGfxColor *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell)
 {
     unsigned id = g_mapObjectIds[cell];
-    const ObjectBase *obj;
+    const game::simulation::ObjectBase *obj;
     if (id != 0 && (obj = g_objects[id]) != NULL && (obj->byte20 & 0xF0) != 0) {
         uint32_t flags = (uint32_t)obj->field14;
         if (flags & 0x10000000) {
@@ -102,8 +102,8 @@ SGfxColor *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell)
             }
         } else {
             unsigned owner = obj->byte20 >> 4;
-            ObjectKind kind = obj->kind;
-            if ((flags & 0xF) != 0 && kind == ObjectKind::Settler)
+            game::simulation::ObjectKind kind = obj->kind;
+            if ((flags & 0xF) != 0 && kind == game::simulation::ObjectKind::Settler)
                 kind = kMiniMapSettlerKind;
             int category = g_miniMapCategory[kind];
             if (g_miniMapLayerOn[category] != 0) {

@@ -26,7 +26,7 @@ uint32_t KindTableCount(void *obj, int index)
 /* 0x413310 (thiscall, four arguments) */
 CAnimal *CAnimal::Construct(int x, int y, int kind, int id)
 {
-    MovingEntity::Construct(id);
+    game::simulation::MovingEntity::Construct(id);
     ((uint8_t *)this)[0x19] = (uint8_t)id;
     RingNode *node = (RingNode *)game_new(0x20);
     if (node != 0) {
@@ -37,7 +37,7 @@ CAnimal *CAnimal::Construct(int x, int y, int kind, int id)
     ringCount = 0;
     vtbl = ANIMAL_VTBL;
     pos = y * 0x10000 + x; /* overwrites the byte stored above (kept as in the original) */
-    this->ObjectBase::kind = ObjectKind::Animal;   /* the parameter `kind` is the animal's kind index, not this byte */
+    this->game::simulation::ObjectBase::kind = game::simulation::ObjectKind::Animal;   /* the parameter `kind` is the animal's kind index, not this byte */
     word0C = (uint16_t)kind;
     field60 = 0;
     byte45 = 0;

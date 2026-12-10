@@ -4,7 +4,7 @@
 #include "s4.h"
 #include "game/MapCells.hpp"
 
-namespace game {
+namespace game::simulation {
 
 /* 0x40fc80 */
 bool CC_STDCALL S4R_CellObjectInRange(int cell)

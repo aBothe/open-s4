@@ -17,14 +17,14 @@ class ISettlerRole {
 public:
     /* 0x458FE0 (thiscall, two arguments: the settler, the value; ret 0xC; a third argument is pushed but unused):
        the role remembers the settler's position (+0x1C) and takes the value as its target position (+0x18) */
-    void SetTarget(ObjectBase *settler, int value);
+    void SetTarget(game::simulation::ObjectBase *settler, int value);
 
     /* 0x444AA0 (thiscall, one argument; ret 4): sets the word at +0x22 */
     void SetWord22(uint16_t value);
 
     /* 0x459750 (thiscall, one argument: the settler; ret 4): true when the role has a target object (+0x20 non-zero);
        otherwise the release of the settler through the role's virtual slot 16 (the -1 event) and false */
-    bool CheckGoal(ObjectBase *settler);
+    bool CheckGoal(game::simulation::ObjectBase *settler);
 
     /* The role's virtual slots: each call dispatches through the object's vtable (the role classes have their own
        functions behind the slots). The slots are the same in the vtables of the five role classes (ISettlerRole
@@ -32,22 +32,22 @@ public:
        except where the comment says otherwise. Not C++ virtuals: the object has no vptr of its own (layout kept). */
 
     /* virtual slot 4 (0x458F20 in every role class): the base step, one argument (the settler) */
-    void BaseStep(ObjectBase *settler)
+    void BaseStep(game::simulation::ObjectBase *settler)
     {
-        ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, 4))(this, settler);
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
     }
 
     /* virtual slot 9: the step after a release (ROLE_VT_RELEASE_STEP). Carrier: QueueStep 0x445DC0; House worker
        0x44F6F0; hunter 0x450280; pioneer 0x451600; ISettlerRole itself has the pure stub 0x5B037A */
-    void ReleaseStep(ObjectBase *settler)
+    void ReleaseStep(game::simulation::ObjectBase *settler)
     {
-        ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, 9))(this, settler);
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 9))(this, settler);
     }
 
     /* virtual slot 10: the logic step. Carrier 0x445880; house worker 0x44F3D0; hunter 0x450000; pioneer 0x4513E0 */
-    void LogicStep(ObjectBase *settler)
+    void LogicStep(game::simulation::ObjectBase *settler)
     {
-        ((void (CC_THISCALL *)(void *, ObjectBase *))VFUNC(this, 10))(this, settler);
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 10))(this, settler);
     }
 
     /* virtual slot 13 (0x444AA0 in every role class, ISettlerRole::SetWord22): one argument, the entity or the flags
@@ -59,9 +59,9 @@ public:
 
     /* virtual slot 16: the release, two arguments (the settler, the value; ROLE_VT_RELEASE). Base release 0x459470;
        carrier 0x445E80 (Release16); hunter 0x450460 */
-    void ReleaseVirtual(ObjectBase *settler, int value)
+    void ReleaseVirtual(game::simulation::ObjectBase *settler, int value)
     {
-        ((void (CC_THISCALL *)(void *, ObjectBase *, int))VFUNC(this, 16))(this, settler, value);
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 16))(this, settler, value);
     }
 
     char     pad0[4];
@@ -109,8 +109,8 @@ static_assert(sizeof(ISettlerRole) == 0x30, "the derived roles start at 0x30");
 }
 
 /* the hook entries (thiscall) */
-void CC_THISCALL S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::ObjectBase *settler, int value, int unused);
+void CC_THISCALL S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused);
 void CC_THISCALL S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int value);
-uint8_t CC_THISCALL S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::ObjectBase *settler);
+uint8_t CC_THISCALL S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
 
 #endif

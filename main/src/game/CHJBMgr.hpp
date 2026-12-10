@@ -11,7 +11,7 @@
    (the player in 0x72C41C). Which players may use cheats at all is decided by Validate: the game's data
    file HJB2001.dat must be present and have the right checksum. Slots 0..6 of its vtable are the functions
    below, in this order. */
-namespace game {
+namespace game::simulation {
 class CHJBMgr {
 public:
     static CHJBMgr *&Current() { return GAME_VAR(CHJBMgr *, 0x00629BCC); } /* the pointer at 0x629BCC (g_pCheats) */
@@ -33,15 +33,15 @@ public:
 };
 }
 
-bool CC_THISCALL S4R_CHJBMgr_Enabled(game::CHJBMgr *self);
-bool CC_THISCALL S4R_CHJBMgr_IsCommand(game::CHJBMgr *self, const char *text);
-bool CC_THISCALL S4R_CHJBMgr_IsSecretName(game::CHJBMgr *self, const msvc6::MsvcWString *name);
-void CC_THISCALL S4R_CHJBMgr_Ask(game::CHJBMgr *self, int player);
-void CC_THISCALL S4R_CHJBMgr_Answer(game::CHJBMgr *self, int player, int yes);
-void CC_THISCALL S4R_CHJBMgr_Reset(game::CHJBMgr *self);
-bool CC_THISCALL S4R_CHJBMgr_Validate(game::CHJBMgr *self);
-void CC_THISCALL S4R_CHJBMgr_Activate(game::CHJBMgr *self, int player);
-bool CC_THISCALL S4R_CHJBMgr_CheckDataFile(game::CHJBMgr *self);
-game::CHJBMgr *CC_THISCALL S4R_CHJBMgr_Construct(game::CHJBMgr *self);
+bool CC_THISCALL S4R_CHJBMgr_Enabled(game::simulation::CHJBMgr *self);
+bool CC_THISCALL S4R_CHJBMgr_IsCommand(game::simulation::CHJBMgr *self, const char *text);
+bool CC_THISCALL S4R_CHJBMgr_IsSecretName(game::simulation::CHJBMgr *self, const msvc6::MsvcWString *name);
+void CC_THISCALL S4R_CHJBMgr_Ask(game::simulation::CHJBMgr *self, int player);
+void CC_THISCALL S4R_CHJBMgr_Answer(game::simulation::CHJBMgr *self, int player, int yes);
+void CC_THISCALL S4R_CHJBMgr_Reset(game::simulation::CHJBMgr *self);
+bool CC_THISCALL S4R_CHJBMgr_Validate(game::simulation::CHJBMgr *self);
+void CC_THISCALL S4R_CHJBMgr_Activate(game::simulation::CHJBMgr *self, int player);
+bool CC_THISCALL S4R_CHJBMgr_CheckDataFile(game::simulation::CHJBMgr *self);
+game::simulation::CHJBMgr *CC_THISCALL S4R_CHJBMgr_Construct(game::simulation::CHJBMgr *self);
 
 #endif

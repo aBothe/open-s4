@@ -7,7 +7,7 @@
 #include "s4.h"
 #include "game/CPersistence.hpp"
 
-namespace game {
+namespace game::simulation {
 
 /* 0x488090, the base part: vtable, the bytes, the map header; thiscall, two arguments (the caller's single argument
  * is the kind, its low byte is passed twice: see CBuildingSupplyPriority.cpp) */

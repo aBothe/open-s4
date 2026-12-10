@@ -14,7 +14,7 @@ namespace animals {
 /* 0x417240 (cdecl, three arguments) */
 int CreateAnimal(int x, int y, int kind)
 {
-    int id = AllocObjectId();
+    int id = game::simulation::AllocObjectId();
     void *block = AllocBlock(0xAC);
     CLandAnimal *animal = 0;
     if (block != 0)

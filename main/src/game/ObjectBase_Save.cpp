@@ -8,7 +8,7 @@
 #include "game/ObjectBase.hpp"
 #include "game/SaveStream.hpp"
 
-namespace game {
+namespace game::simulation {
 
 /* 0x472720 (thiscall, one argument: the stream; ret 4): virtual slot 1 */
 void ObjectBase::Save(void *stream)
@@ -29,4 +29,4 @@ void ObjectBase::Save(void *stream)
 }
 
 /* the hook entry (thiscall, one argument) */
-void CC_THISCALL S4R_ObjectBase_Save(game::ObjectBase *self, void *stream) { self->Save(stream); }
+void CC_THISCALL S4R_ObjectBase_Save(game::simulation::ObjectBase *self, void *stream) { self->Save(stream); }

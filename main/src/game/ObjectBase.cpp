@@ -5,7 +5,7 @@
 #include "game/ObjectBase.hpp"
 #include "game/ObjectIds.hpp"
 
-namespace game {
+namespace game::simulation {
 
 #define OBJECT_BASE_VTBL ((void *)0x005CBEE0)
 #define OBJECT_MANAGER   GAME_VAR(void *, 0x00A32A2C)   /* CMapObjectMgr (the object system, 0x4767E0 is its method) */
@@ -39,6 +39,6 @@ void ObjectBase::SetTaskByManager(int arg)
 }
 
 /* the hook entries */
-game::ObjectBase *CC_THISCALL S4R_ObjectBase_Construct(game::ObjectBase *self, int id) { return self->Construct(id); }
+game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_Construct(game::simulation::ObjectBase *self, int id) { return self->Construct(id); }
 
-void CC_THISCALL S4R_ObjectBase_SetTaskByManager(game::ObjectBase *self, int arg) { self->SetTaskByManager(arg); }
+void CC_THISCALL S4R_ObjectBase_SetTaskByManager(game::simulation::ObjectBase *self, int arg) { self->SetTaskByManager(arg); }

@@ -8,7 +8,7 @@
 
 /* An object of the game's object table (settlers, buildings, animals; the table is at 0x738A4C, index =
    object id). Only the members the rebuilt code uses are named; the class name is a guess. */
-namespace game {
+namespace game::simulation {
 class CMapObject {
 public:
     static CMapObject *Valid(unsigned id); /* the object of an id if it is a valid one (type byte at +0xA is 1), else NULL */

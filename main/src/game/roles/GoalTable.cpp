@@ -24,7 +24,7 @@ uint16_t GoalTable::Word(uint8_t *entry, int offset)
     return *(uint16_t *)(*(uint8_t **)(entry + ROLE_GOAL_PTR_OFFSET) + offset);
 }
 
-void GoalTable::Send(ObjectBase *settler, unsigned kind, uint16_t word)
+void GoalTable::Send(game::simulation::ObjectBase *settler, unsigned kind, uint16_t word)
 {
     int result = Lookup((GoalTable *)ROLE_GOAL_OBJECT, kind, word);
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(settler, SETTLER_VT_GOAL))(settler, result, (int)word);

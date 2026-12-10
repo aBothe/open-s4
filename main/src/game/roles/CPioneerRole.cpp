@@ -26,13 +26,13 @@
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_454010(s)   ((void (CC_THISCALL *)(void *))0x00454010)(s)                                    /* ret 0 */
-#define ORIG_459000      ((void (CC_THISCALL *)(void *, ObjectBase *, int, int, int))0x00459000)          /* ret 0x10: this; settler, x, y, flag */
-#define ORIG_452E80      ((uint8_t (CC_THISCALL *)(void *, ObjectBase *, RoleEvent *))0x00452E80)       /* ret 8 */
-#define ORIG_452F40      ((uint8_t (CC_THISCALL *)(void *, ObjectBase *))0x00452F40)                     /* ret 4 */
-#define ORIG_459020      ((void (CC_THISCALL *)(void *, ObjectBase *, int))0x00459020)                  /* ret 8 */
-#define ORIG_451990      ((uint8_t (CC_THISCALL *)(void *, ObjectBase *))0x00451990)                     /* ret 4 */
-#define ORIG_451960      ((void (CC_THISCALL *)(void *, ObjectBase *))0x00451960)                        /* ret 4 */
-#define ORIG_451BA0      ((uint8_t (CC_THISCALL *)(void *, int, int, ObjectBase *, int))0x00451BA0)     /* ret 0x10 */
+#define ORIG_459000      ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int, int))0x00459000)          /* ret 0x10: this; settler, x, y, flag */
+#define ORIG_452E80      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, RoleEvent *))0x00452E80)       /* ret 8 */
+#define ORIG_452F40      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00452F40)                     /* ret 4 */
+#define ORIG_459020      ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459020)                  /* ret 8 */
+#define ORIG_451990      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00451990)                     /* ret 4 */
+#define ORIG_451960      ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00451960)                        /* ret 4 */
+#define ORIG_451BA0      ((uint8_t (CC_THISCALL *)(void *, int, int, game::simulation::ObjectBase *, int))0x00451BA0)     /* ret 0x10 */
 #define ORIG_479FD0      ((void (CC_THISCALL *)(void *, int, int))0x00479FD0)                            /* ret 8: settler; pos, flag */
 #define ORIG_455660(id, x, y) ((void (CC_THISCALL *)(void *, int, int, int))0x00455660)(ROLE_STAT_OBJECT, id, x, y) /* ret 0xC */
 #define ORIG_526010(s)   S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(s)) /* cdecl, one argument (0x526010) */
@@ -64,7 +64,7 @@ void NotifyGui(int code, int player, int id, int value)
 }
 
 /* 0x4513E0 (thiscall, one argument: the settler; ret 4) */
-void CPioneerRole::LogicUpdate(ObjectBase *settler)
+void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
     uint32_t flags = (uint32_t)settler->field14;
     bool bl = ((flags >> 0x14) & 1) != 0;   /* bit 0x100000: a goal of the event 0x18 */
@@ -125,7 +125,7 @@ void CPioneerRole::LogicUpdate(ObjectBase *settler)
     case PIONEER_STATE_OBJECT: {
         if (word20 == 0)
             return;
-        ObjectBase *obj = ROLE_OBJECT_TABLE[word20];
+        game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[word20];
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj, OBJECT_VT_STATE))(obj, (int)settler->id);
         return;
     }
@@ -151,7 +151,7 @@ void CPioneerRole::LogicUpdate(ObjectBase *settler)
 }
 
 /* 0x451650 (thiscall, two arguments: the settler, the event; ret 8) */
-void CPioneerRole::HandleEvent(ObjectBase *settler, RoleEvent *ev)
+void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
     unsigned kind = settler->byte20 & 0xF;
     unsigned word0C = settler->word0C;
@@ -193,7 +193,7 @@ void CPioneerRole::HandleEvent(ObjectBase *settler, RoleEvent *ev)
     }
 
     case PIONEER_EVENT_GOAL: {
-        ObjectBase *target = ROLE_OBJECT_TABLE[ev->objectId];
+        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[ev->objectId];
         uint8_t *entry = GoalTable::Entry(kind, word0C);
         int r = ((int (CC_THISCALL *)(void *, int, int))VFUNC(target, OBJECT_VT_CHECK))(target, (int)settler->kind, (int)settler->id);
         if (r != 0 && (target->field14 & 0x3000000)) {
@@ -234,12 +234,12 @@ void CPioneerRole::HandleEvent(ObjectBase *settler, RoleEvent *ev)
 }
 }
 
-CC_THISCALL void S4R_CPioneerRole_LogicUpdate(game::roles::CPioneerRole *self, game::ObjectBase *settler)
+CC_THISCALL void S4R_CPioneerRole_LogicUpdate(game::roles::CPioneerRole *self, game::simulation::ObjectBase *settler)
 {
     self->LogicUpdate(settler);
 }
 
-CC_THISCALL void S4R_CPioneerRole_HandleEvent(game::roles::CPioneerRole *self, game::ObjectBase *settler, game::roles::RoleEvent *ev)
+CC_THISCALL void S4R_CPioneerRole_HandleEvent(game::roles::CPioneerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
 {
     self->HandleEvent(settler, ev);
 }

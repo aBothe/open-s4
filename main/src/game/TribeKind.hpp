@@ -6,7 +6,7 @@
 
 #include "msvc6.h"
 
-namespace game {
+namespace game::simulation {
 
 enum class TribeKind : uint8_t {
     Romans = 0,

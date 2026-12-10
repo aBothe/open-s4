@@ -133,8 +133,8 @@ void CAnimalManager::PlaceNearObjects(int kind, int x, int y)
     uint16_t *records = (uint16_t *)0x009A4698; /* 0x14 bytes per cell; the id is the first short */
     int recIdx = y * 0x40 + x;
     uint16_t id = records[recIdx * 0x14 / 2];
-    ObjectBase *first = g_objects[id];
-    if (first == 0 || first->kind != ObjectKind::Building)
+    game::simulation::ObjectBase *first = g_objects[id];
+    if (first == 0 || first->kind != game::simulation::ObjectKind::Building)
         return;
     uint16_t nextId = (uint16_t)(first->field1C >> 16);   /* the high half of field1C: the next object's id */
     if (nextId == 0) {
@@ -149,8 +149,8 @@ void CAnimalManager::PlaceNearObjects(int kind, int x, int y)
         if (nextId == 0)
             return;
     }
-    ObjectBase *second = g_objects[nextId];
-    if (second == 0 || second->kind != ObjectKind::Building)
+    game::simulation::ObjectBase *second = g_objects[nextId];
+    if (second == 0 || second->kind != game::simulation::ObjectKind::Building)
         second = 0;
     int x1 = (uint32_t)first->pos & 0xFFFF;
     int y1 = first->pos >> 16;

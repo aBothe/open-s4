@@ -16,7 +16,7 @@
 #define SETTLER_FLAG_RELEASE 0x100        /* set by the release event */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_459470  ((void (CC_THISCALL *)(void *, ObjectBase *, int))0x00459470)  /* ret 8: the role's base release */
+#define ORIG_459470  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459470)  /* ret 8: the role's base release */
 #define ORIG_41B6F0  ((void (CC_THISCALL *)(void *, int, int, int, int))0x0041B6F0) /* ret 0x10: ecx = g_hunterObj; x, y, mark, 1 */
 #define ORIG_4F69B0  S4R_Trace             /* the trace printf (0x4F69B0) */
 
@@ -27,14 +27,14 @@ namespace game {
 namespace roles {
 
 /* 0x4502B0 (thiscall, two arguments: the settler, the event; ret 8) */
-void CHunterRole::HandleEvent(ObjectBase *settler, RoleEvent *ev)
+void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
     unsigned kind = settler->byte20 & 0xF;
     unsigned word0C = settler->word0C;
 
     if (ev->type == ROLE_EVENT_OBJECT) {
         uint8_t *entry = GoalTable::Entry(kind, word0C);
-        ObjectBase *target = ROLE_OBJECT_TABLE[ev->objectId];
+        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[ev->objectId];
         word20 = target->id;
         if (!CheckGoal(settler))
             return;
@@ -78,7 +78,7 @@ void CHunterRole::HandleEvent(ObjectBase *settler, RoleEvent *ev)
 
 /* 0x450460 (thiscall, two arguments: the settler, the value; ret 8). Forced inline: the hook thunk must end in its own
    ret 8, not in a tail jump through a register (tools\checkrets.py cannot follow that). */
-__attribute__((always_inline)) void CHunterRole::Release(ObjectBase *settler, int value)
+__attribute__((always_inline)) void CHunterRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     if (byte2C != 0) {
         int x = settler->pos & 0xFFFF;
@@ -93,12 +93,12 @@ __attribute__((always_inline)) void CHunterRole::Release(ObjectBase *settler, in
 }
 }
 
-CC_THISCALL void S4R_CHunterRole_HandleEvent(game::roles::CHunterRole *self, game::ObjectBase *settler, game::roles::RoleEvent *ev)
+CC_THISCALL void S4R_CHunterRole_HandleEvent(game::roles::CHunterRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
 {
     self->HandleEvent(settler, ev);
 }
 
-CC_THISCALL void S4R_CHunterRole_Release(game::roles::CHunterRole *self, game::ObjectBase *settler, int value)
+CC_THISCALL void S4R_CHunterRole_Release(game::roles::CHunterRole *self, game::simulation::ObjectBase *settler, int value)
 {
     self->Release(settler, value);
 }

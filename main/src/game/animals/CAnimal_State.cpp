@@ -13,7 +13,7 @@ namespace game {
 namespace animals {
 
 /* the object manager's sub-state function (thiscall, one argument; the object system's, not rebuilt) */
-#define OBJECT_SUBSTATE(self, value) S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::ObjectBase *>(self), (value)) /* 0x470C70 */
+#define OBJECT_SUBSTATE(self, value) S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(self), (value)) /* 0x470C70 */
 
 /* CAnimal::SetRecord (0x413950) is virtual slot 32 of the animal vtables (0x5C2F90 and CLandAnimal 0x5C3558 agree),
    so the calls below are direct calls of the member */
