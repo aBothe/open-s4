@@ -2,6 +2,7 @@
 #include "s4.h"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/ObjectBase.hpp"
 
 namespace game {
 namespace roles {

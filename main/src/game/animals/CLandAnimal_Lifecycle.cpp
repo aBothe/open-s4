@@ -14,7 +14,6 @@ namespace game {
 namespace animals {
 
 #define LIFE_CELL_FLAGS  GAME_VAR(uint8_t *, 0x00681CF0)   /* the cell flags: bit 0x04 = marked */
-#define LIFE_MANAGER     ((CAnimalManager *)0x0068CDB8)     /* the animal manager object (CAnimalManager::Remove) */
 #define LIFE_LOGIC       GAME_VAR(void *, 0x00A32A28)       /* the logic object; its +0x24 sub-object gets the message */
 
 /* the lifecycle's random roll: the lower bound of the move-by-state branch (0x4CCC of 0x10000) and the upper one (0xB333) */
@@ -68,7 +67,7 @@ void CLandAnimal::Lifecycle()
     }
 
     if (removed) {
-        LIFE_MANAGER->Remove(id);
+        CAnimalManager::Instance().Remove(id);
         LifeSendRemoved(pos);
         return;
     }
@@ -124,7 +123,7 @@ void CLandAnimal::Lifecycle()
     if (fieldA8 == (int)pos) {
         field98++;
         if (field98 > LIFE_MAX_SAME) {
-            LIFE_MANAGER->Remove(id);
+            CAnimalManager::Instance().Remove(id);
             fieldA8 = (int)pos;
             return;
         }

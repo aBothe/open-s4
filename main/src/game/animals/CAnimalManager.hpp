@@ -13,6 +13,7 @@ namespace animals {
 
 class CAnimalManager {
 public:
+    static CAnimalManager &Instance() { return GAME_VAR(CAnimalManager, 0x0068CDB8); } /* the object at 0x68CDB8 (g_animals; its first member is the pool) */
     /* 0x4157E0 (fastcall): frees the quota object and the two lists (17 entries each, +0x60 and +0xA4) */
     void Clear();
     /* 0x416390 (fastcall): the animal settings of the config (the sections of the kinds and the effects), the

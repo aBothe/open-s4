@@ -45,9 +45,6 @@ void CAnimalQuotas::SetLimit(int slot, int value)
     }
 }
 
-}
-}
-
 /* the rule object of the animals (the object at 0xA32A28, its +0x24 member; no RTTI, a guess): vtable slot 0x28 is
    the rule test (rule, x, y) */
 static bool AnimalRuleAllows(int rule, int x, int y)
@@ -99,6 +96,9 @@ void CAnimalQuotas::CountKind17(int x, int y)
 }
 
 /* the hook entries */
+}
+}
+
 game::animals::CAnimalQuotas *CC_FASTCALL S4R_CAnimalQuotas_Construct(game::animals::CAnimalQuotas *self) { return self->Construct(); }
 void CC_FASTCALL S4R_CAnimalQuotas_ReleaseRandom(game::animals::CAnimalQuotas *self) { self->ReleaseRandom(); }
 void CC_THISCALL S4R_CAnimalQuotas_SetLimit1(game::animals::CAnimalQuotas *self, int value) { self->SetLimit(1, value); }

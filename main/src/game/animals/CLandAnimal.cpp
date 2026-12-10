@@ -5,6 +5,7 @@
 #include "game/animals/CLandAnimal.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimalKind.hpp"
+#include "game/animals/CAnimal.hpp"
 
 namespace game {
 namespace animals {
@@ -48,8 +49,7 @@ CLandAnimal *CLandAnimal::Construct(int x, int y, int kind, int id)
 void CLandAnimal::RemoveFromManager(int unused)
 {
     (void)unused;
-    CAnimalManager *manager = (CAnimalManager *)0x0068CDB8;
-    manager->Remove(id);
+    CAnimalManager::Instance().Remove(id);
 }
 
 #define ANIMAL_PLAYER_RECORDS  ((uint8_t *)0x007D19B4)   /* the player records, 0x30 bytes each, index 1..count */

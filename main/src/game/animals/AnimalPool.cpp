@@ -3,16 +3,15 @@
  */
 #include "s4.h"
 #include "game/animals/AnimalPool.hpp"
+#include "game/animals/CAnimalManager.hpp"
 
 namespace game {
 namespace animals {
 
-#define ANIMAL_POOL ((AnimalPool *)0x0068CDB8)
-
 /* 0x4184C0 (cdecl, one argument) */
 void *AllocBlock(int size)
 {
-    AnimalPool *pool = ANIMAL_POOL;
+    AnimalPool *pool = &CAnimalManager::Instance().pool;
     /* bug of the original kept: nothing checks the size against the block size here; the original throws */
     if (pool->freeHead == 0)
         RefillPool(pool);

@@ -5,6 +5,8 @@
 #include "game/animals/CAnimal.hpp"
 #include "game/animals/CAnimalKind.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/ObjectBase.hpp"
+#include "game/MovingEntity.hpp"
 
 namespace game {
 namespace animals {

@@ -1,6 +1,7 @@
 /* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x458FE0, 0x444AA0, 0x459750 */
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/ObjectBase.hpp"
 
 namespace game {
 namespace roles {

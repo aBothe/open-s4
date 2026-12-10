@@ -65,7 +65,7 @@ void CAnimal::UpdateCounterOrMove()
             return;
         field7C += 0xF;
         if (field7C >= 0x1C2) {
-            ((CAnimalManager *)0x0068CDB8)->Remove(id);
+            CAnimalManager::Instance().Remove(id);
             return;
         }
         SetTaskByManager(0xF);

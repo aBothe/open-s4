@@ -3,6 +3,8 @@
 #include "game/roles/CHunterRole.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/ObjectBase.hpp"
+#include "game/roles/RoleEvent.hpp"
 
 #define g_hunterObj ((void *)0x0068CF60)                  /* the object 0x41B6F0 is a method of (cell marks) */
 

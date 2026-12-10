@@ -3,6 +3,8 @@
 #include "game/roles/CPioneerRole.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/ObjectBase.hpp"
+#include "game/roles/RoleEvent.hpp"
 
 /* states of the role (its byte at +0x04). The numbers are the case labels of the original; the names are guesses. */
 #define PIONEER_STATE_START  7      /* start of a work walk: walk to the stored position */

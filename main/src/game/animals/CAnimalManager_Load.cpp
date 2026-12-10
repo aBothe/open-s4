@@ -11,6 +11,7 @@
 #include "s4.h"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimalKind.hpp"
+#include "util/DwordVector.hpp"
 
 namespace game {
 namespace animals {

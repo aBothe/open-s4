@@ -2,6 +2,8 @@
 #include "s4.h"
 #include "game/roles/CCarrierRole.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/ObjectBase.hpp"
+#include "game/ObjectIds.hpp"
 
 #define CARRIER_OBJECT_TABLE ((game::ObjectBase **)0x00738A4C)   /* object table, index = object id */
 #define CARRIER_MAP_SIZE     GAME_VAR(int, 0x006829A8)

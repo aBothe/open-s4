@@ -6,6 +6,7 @@
  */
 #include "s4.h"
 #include "game/animals/CAnimal.hpp"
+#include "game/MovingEntity.hpp"
 
 namespace game {
 namespace animals {
