@@ -24,8 +24,9 @@ Read `README.md` first: layout and use. The bugs found so far are in `BUGS.md`.
   The DLL loads before the CRT static initializers run, so those can be hooked too.
 - `src\dllmain.cpp` `kHooks[]`: `{original address, {first 5 bytes}, replacement, name}`. The DLL checks the
   5 bytes, then writes `E9 rel32` at the original entry. `S4REBUILD=0` installs nothing (original runs).
-- S4_Main has no relocations: game globals and functions are fixed addresses, declared in `src\s4.h`
-  (classes in their own `src\<folder>\<ClassName>.hpp`, included by `s4.h`; `GAME_VAR`, function pointer macros, `VFUNC(obj, i)` for virtual calls, `IAT_PTR` for imports).
+- S4_Main has no relocations: game globals and functions are fixed addresses. Globals are declared with their owner,
+  not in `src\s4.h` (see "Globals: owned by their class" below); functions and imports stay in `src\s4.h`
+  (`GAME_VAR`, function pointer macros, `VFUNC(obj, i)` for virtual calls, `IAT_PTR` for imports).
 - Log: `Exe\S4Rebuild.log`; game trace: `Log\TraceNNN.txt`.
 
 ## Namespaces: every class and struct has one
@@ -40,6 +41,26 @@ helper structs in a `.cpp` file.
 - Put the whole class and its out-of-line definitions inside the namespace block. Do not forward-declare a class
   at file scope (`class X;`) when it lives in a namespace: the global one is a different type and shadows the real one.
 - Verify with `build.cmd` (see step 4). A namespace error shows up as "undeclared identifier" or "reference is ambiguous".
+
+## Globals: owned by their class
+- A game global whose type is a class is a singleton object at a fixed address. Declare it in the class's own header
+  as an accessor, and nothing else:
+  ```cpp
+  class CLibraryArchive {
+  public:
+      static CLibraryArchive &Instance() { return *reinterpret_cast<CLibraryArchive *>(0x00A32D10); }
+  };
+  ```
+  Use `Instance()` for the object. Never use a function-local `static` (the game constructs the object at its fixed
+  address and the rebuild must not create a second one), and never a free `g_` variable of the class type.
+- The address is written once, in that accessor. A global that is a pointer stored at an address gets a separate
+  accessor that returns the pointer (`static T *Current()`), so the object and the pointer are not confused (the
+  `g_libraryManager` crash came from exactly that).
+- A global that is not a class (a flag, a counter, a table) is declared with its owner: a `static` member of the
+  class that uses it, or a named constant in the owner's header (`GAME_VAR` in that header, not in `s4.h`).
+- A file uses a global by including its owner's header. `s4.h` declares a global only while it is used by several
+  folders and has no owner yet; move it out when the owner is known.
+- Batch trims apply this rule to the globals of the folder they work on.
 
 ## Using-directives and includes: include what you use
 - No `using namespace` in any header. Headers spell names with their namespace (`game::CBuildingSupplyPriority`).

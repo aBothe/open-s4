@@ -224,6 +224,12 @@ Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSec
 
 
 ## Layout
+
+Conventions (the full rules are in `.claude/skills/s4-rebuild/SKILL.md`):
+- Globals are owned by their class: a class that is a game global has an `Instance()` accessor at its fixed
+  address in its own header. Non-class globals are declared with their owner. `s4.h` keeps only what no owner exists for yet.
+- Headers never contain `using namespace`. Each `.cpp` includes the headers of the classes it uses; `s4.h` is being trimmed to what almost every file needs.
+
 | file | content |
 |---|---|
 | `src/winmain.cpp` | WinMain (0x582800), including its C++ catch handlers emulated with SEH |
@@ -255,7 +261,7 @@ Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSec
 | `src/runtime.cpp` | what the MSVC C++ ABI needs without a C++ runtime: `new`/`delete` (the game's), `_purecall`, `__chkstk`, `_fltused`, and the `catch (T&)` emulation (`S4R_CatchTypeHandler`) |
 | `src/config/CConfigManager.cpp` | configuration: manager singleton (GetConfig), the `CConfigVar<int>` class, the static initializers of all 219 config variables, loading `Config\*.cfg` (incl. `Video.cfg` -> `[ADVGAMESETTINGS]`, `ShowVideos`), ReadSettings (command-line overrides, player name, AI names, web URLs), saving `GameSettings.cfg` |
 | `src/config/configvars.inc` | generated table of the 219 config variables (section, key, default, address); `ShowVideos` is entry 178 |
-| `src/s4.h` | addresses of game globals, imports, the original functions that are still called and the rebuilt free functions; includes the class headers |
+| `src/s4.h` | imports, the original functions that are still called and the rebuilt free functions; globals only while they have no owner (see the globals rule in the skill); the class headers it still includes |
 | `src/<folder>/<Class>.hpp` | one header per class, with the hook entry points of its members: `engine/` the engine DLL interfaces (`IEventEngine`, `IGfxEngine`, `IGuiEngine`, `ISoundEngine`), `io/` files (`CFile`, `CFileEx`, `CFileSystem`), `config/` (`CConfigManager`, `CConfigVar`), `resources/` (`CTextManager`, `CGfxManager`, `CSoundManager`), `addons/` (`IExtraCD`, `CExtraCD`), `game/` (`CLogic`, `CGameSettings`, `CGameStateHandler`) and `game/states/` (`CGameState`, `CStateGame` and the menu states). Headers include each other by their path from `src` |
 | `src/msvc6.h` | MSVC6 ABI helpers: calling conventions, `std::string`, EH structures |
 | `src/dllmain.cpp` | hook table: the original address, its expected first bytes, and the replacement |
