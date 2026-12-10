@@ -9,7 +9,7 @@
 
 /* the list of the save games of one kind (dialog 6), CStateLoadGame.cpp; 0xC bytes, vtable 0x5D91A0 */
 namespace game::states::menus {
-class CStateLoadGame : public game::states::CGameState {
+class CStateLoadGame : public ::game::states::CGameState {
 public:
     int saveType; /* +4: game kind (CGameSettings +0x290) the saves must have: 3 single player, 1 / 2 network */
     int subType;  /* +8: passed to the save list, which does not use it */
@@ -19,18 +19,18 @@ public:
     bool Run() override;                           /* 0x4caff0 */
     bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4cadc0 */
     void Open();                                   /* 0x4cb060 */
-    static game::states::CGameState *CC_CDECL Create(int param); /* 0x4cab50 */
+    static ::game::states::CGameState *CC_CDECL Create(int param); /* 0x4cab50 */
 };
 }
 
 /* the hook entry points of S4R_STATE_HOOKS (game/states/CGameState.hpp), written out here: the macro takes the
-   class name unqualified, and this class lives in game::savegame */
-game::states::menus::CStateLoadGame *CC_THISCALL S4R_CStateLoadGame_ctor(game::states::menus::CStateLoadGame *self, int param);
-game::states::menus::CStateLoadGame *CC_THISCALL S4R_CStateLoadGame_DeletingDtor(game::states::menus::CStateLoadGame *self, int flags);
-void CC_THISCALL S4R_CStateLoadGame_dtor(game::states::menus::CStateLoadGame *self);
-bool CC_THISCALL S4R_CStateLoadGame_Run(game::states::menus::CStateLoadGame *self);
-bool CC_THISCALL S4R_CStateLoadGame_HandleEvent(game::states::menus::CStateLoadGame *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateLoadGame_Open(game::states::menus::CStateLoadGame *self);
+   class name unqualified, and this class lives in ::game::savegame */
+::game::states::menus::CStateLoadGame *CC_THISCALL S4R_CStateLoadGame_ctor(::game::states::menus::CStateLoadGame *self, int param);
+::game::states::menus::CStateLoadGame *CC_THISCALL S4R_CStateLoadGame_DeletingDtor(::game::states::menus::CStateLoadGame *self, int flags);
+void CC_THISCALL S4R_CStateLoadGame_dtor(::game::states::menus::CStateLoadGame *self);
+bool CC_THISCALL S4R_CStateLoadGame_Run(::game::states::menus::CStateLoadGame *self);
+bool CC_THISCALL S4R_CStateLoadGame_HandleEvent(::game::states::menus::CStateLoadGame *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateLoadGame_Open(::game::states::menus::CStateLoadGame *self);
 
 /* the save list (globals at 0x7B65F0..0x7B660C and the table at 0x7B6618) */
 namespace game::states::menus {
@@ -42,9 +42,9 @@ struct SaveEntry {    /* 0x30 bytes */
 }
 void CC_CDECL     S4R_BuildSaveList(int saveType, int subType, int unused);                     /* 0x4cb080 */
 void CC_CDECL     S4R_FreeSaveList();                                                           /* 0x4cb520 */
-void CC_THISCALL  S4R_SaveEntry_dtor(game::states::menus::SaveEntry *self);                          /* 0x4cb560 */
+void CC_THISCALL  S4R_SaveEntry_dtor(::game::states::menus::SaveEntry *self);                          /* 0x4cb560 */
 bool CC_CDECL     S4R_ReadSaveHeader(const char *path, int saveType, int unused, msvc6::MsvcString *text); /* 0x4cb600 */
-void CC_CDECL     S4R_ReadSaveSettings(msvc6::MsvcString *path, game::CGameSettings *gs, void *header);   /* 0x4e69f0: settings from a save header */
+void CC_CDECL     S4R_ReadSaveSettings(msvc6::MsvcString *path, ::game::CGameSettings *gs, void *header);   /* 0x4e69f0: settings from a save header */
 bool CC_CDECL     S4R_LoadSave(msvc6::MsvcString name);                                         /* 0x4d5c50: the loader, destroys name */
 bool CC_CDECL     S4R_LoadTypeDialogProc(int event, int ctrl, int param);                       /* 0x53c680, dialog 5 */
 void CC_CDECL     S4R_InitLoadTypeDialog();                                                     /* 0x53c650 */

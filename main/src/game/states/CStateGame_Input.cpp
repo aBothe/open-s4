@@ -24,30 +24,30 @@
 #include "game/CEndStatistic.hpp"
 #include "game/savegame/CStateLoadGame.hpp"
 
-using game::simulation::Building;
+using ::game::simulation::Building;
 using engine::CEvn_Event;
 using engine::CEvn_Logic;
-using game::net::CGameHost;
-using game::CGameType;
-using game::simulation::CHJBMgr;
-using game::net::CNetGame;
-using game::simulation::CObjectLists;
-using game::states::CStateGame;
-using game::simulation::CStatistic;
-using game::CTextMsgHandler;
+using ::game::net::CGameHost;
+using ::game::CGameType;
+using ::game::simulation::CHJBMgr;
+using ::game::net::CNetGame;
+using ::game::simulation::CObjectLists;
+using ::game::states::game::CStateGame;
+using ::game::simulation::CStatistic;
+using ::game::CTextMsgHandler;
 using util::CTraceRing;
 using engine::IGfxEngine;
 using msvc6::MsvcString;
 using msvc6::MsvcWString;
-using game::simulation::ObjectBase;
-using game::simulation::ObjectKind;
+using ::game::simulation::ObjectBase;
+using ::game::simulation::ObjectKind;
 
 /* ------------------------------------------------------------------------ */
 /* game data used here                                                       */
 /* ------------------------------------------------------------------------ */
 
 /* the players of the running game, 0x30 bytes each, index = player number */
-namespace game::states {
+namespace game::states::game {
 struct PlayerInfo {
     int         f00, f04, f08;
     unsigned    color;  /* +0x0c: message colour */
@@ -57,7 +57,7 @@ struct PlayerInfo {
     uint8_t     pad[0x0B];
 };
 }
-using game::states::PlayerInfo;
+using ::game::states::game::PlayerInfo;
 static_assert(sizeof(PlayerInfo) == 0x30, "PlayerInfo");
 #define g_players          ((PlayerInfo *)0x007D19B8)
 #define g_playerCount      GAME_VAR(int, 0x007D207C)
@@ -97,10 +97,10 @@ static size_t PlayerNameAnsi(char *buf, int player)
 }
 
 /* the object of the table if it is a building (ObjectKind::Building), else NULL */
-static game::simulation::Building *ObjectIfBuilding(int id)
+static ::game::simulation::Building *ObjectIfBuilding(int id)
 {
-    game::simulation::ObjectBase *o = g_objects[id];
-    return o && o->kind == game::simulation::ObjectKind::Building ? (game::simulation::Building *)o : NULL;
+    ::game::simulation::ObjectBase *o = g_objects[id];
+    return o && o->kind == ::game::simulation::ObjectKind::Building ? (::game::simulation::Building *)o : NULL;
 }
 
 /* ------------------------------------------------------------------------ */
@@ -141,7 +141,7 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
         }
     }
     ((CGameHost *)NetSession())->SendGameResult(value);
-    game::simulation::CStatistic::Instance().CopyStartValues();
+    ::game::simulation::CStatistic::Instance().CopyStartValues();
 }
 
 /* 0x38: a player has left; wParam = player */
@@ -159,12 +159,12 @@ static void OnPlayerLeft(const CEvn_Event *ev)
     int type = g_players[ev->wParam].type;
     if (type == 2 || type == 3)
         ((void (CC_THISCALL *)(void *, int))VFUNC(g_pAI, 8))(g_pAI, (int)ev->wParam);
-    game::simulation::CStatistic::Instance().CopyStartValues();
+    ::game::simulation::CStatistic::Instance().CopyStartValues();
     /* stop the settlers of kinds 1..0x52 (not 0x2e-0x30) of that player */
     for (int kind = 1; kind < 0x53; kind++) {
         if (kind == 0x2E || kind == 0x2F || kind == 0x30)
             continue;
-        for (game::simulation::Building *o = ObjectIfBuilding(((game::simulation::CObjectLists *)0x006E4F80)->FirstObject((int)ev->wParam, kind)); o;
+        for (::game::simulation::Building *o = ObjectIfBuilding(((::game::simulation::CObjectLists *)0x006E4F80)->FirstObject((int)ev->wParam, kind)); o;
              o = ObjectIfBuilding(*(uint16_t *)((char *)o + 0x2A))) {   /* +0x2A: the next object of the list (not in Building) */
             if (o->field14 & 0x1000) {
                 void *job = o->job;
@@ -652,12 +652,12 @@ static void OnChatText(CStateGame *self, const CEvn_Event *ev)
         SendChat(str);
         return;
     }
-    if (game::simulation::CHJBMgr::Current()->IsCommand(text)) {
+    if (::game::simulation::CHJBMgr::Current()->IsCommand(text)) {
         /* a cheat code of the table */
         bool allowed = g_cheatsAllowed >= 0 ? g_cheatsAllowed > 0
-                                            : game::simulation::CHJBMgr::Current()->Validate();
+                                            : ::game::simulation::CHJBMgr::Current()->Validate();
         if (allowed &&
-            game::simulation::CHJBMgr::Current()->IsSecretName((const MsvcWString *)(g_gameSettings + (g_localPlayer + 0x37) * 16)) &&
+            ::game::simulation::CHJBMgr::Current()->IsSecretName((const MsvcWString *)(g_gameSettings + (g_localPlayer + 0x37) * 16)) &&
             !((CGameType *)(me + 0x20))->Flag67()) {
             self->SendOrder(0x1E8, 0, 0, g_localPlayer, 0, 0);
             return;

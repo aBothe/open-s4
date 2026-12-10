@@ -11,8 +11,8 @@
 #include "game/states/CStateMessageBox.hpp"
 
 using engine::CEvn_Event;
-using game::states::CGameState;
-using game::states::menus::CStateMessageBox;
+using ::game::states::CGameState;
+using ::game::states::menus::CStateMessageBox;
 
 #define CMD_MSGBOX_CLOSE       0x72
 #define g_msgBoxRenderInit     GAME_VAR(uint8_t, 0x007B8920)

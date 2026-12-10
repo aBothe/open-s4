@@ -20,12 +20,12 @@ public:
     static CGameState *CC_CDECL Create(int param);    /* 0x4dc020 */
 };
 }
-game::states::menus::CStateMessageBox *CC_THISCALL S4R_CStateMessageBox_ctor(game::states::menus::CStateMessageBox *self, int param);
-game::states::menus::CStateMessageBox *CC_THISCALL S4R_CStateMessageBox_DeletingDtor(game::states::menus::CStateMessageBox *self, int flags);
-void CC_THISCALL S4R_CStateMessageBox_dtor(game::states::menus::CStateMessageBox *self);
-bool CC_THISCALL S4R_CStateMessageBox_Run(game::states::menus::CStateMessageBox *self);
-bool CC_THISCALL S4R_CStateMessageBox_HandleEvent(game::states::menus::CStateMessageBox *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateMessageBox_Open(game::states::menus::CStateMessageBox *self);
-bool CC_THISCALL S4R_CStateMessageBox_CreateGui(game::states::menus::CStateMessageBox *self, void *guiSet);
+::game::states::menus::CStateMessageBox *CC_THISCALL S4R_CStateMessageBox_ctor(::game::states::menus::CStateMessageBox *self, int param);
+::game::states::menus::CStateMessageBox *CC_THISCALL S4R_CStateMessageBox_DeletingDtor(::game::states::menus::CStateMessageBox *self, int flags);
+void CC_THISCALL S4R_CStateMessageBox_dtor(::game::states::menus::CStateMessageBox *self);
+bool CC_THISCALL S4R_CStateMessageBox_Run(::game::states::menus::CStateMessageBox *self);
+bool CC_THISCALL S4R_CStateMessageBox_HandleEvent(::game::states::menus::CStateMessageBox *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateMessageBox_Open(::game::states::menus::CStateMessageBox *self);
+bool CC_THISCALL S4R_CStateMessageBox_CreateGui(::game::states::menus::CStateMessageBox *self, void *guiSet);
 
 #endif

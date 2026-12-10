@@ -44,13 +44,13 @@
 using engine::CEvn_Event;
 using io::CFile;
 using io::CFileEx;
-using game::CGameSettings;
-using game::states::CGameState;
-using game::CGameStateHandler;
-using game::states::menus::CStateMainMenu;
+using ::game::CGameSettings;
+using ::game::states::CGameState;
+using ::game::CGameStateHandler;
+using ::game::states::menus::CStateMainMenu;
 using ::addons::IExtraCD;
 using engine::IGuiEngine;
-using game::states::MenuEntry;
+using ::game::states::MenuEntry;
 using msvc6::MsvcString;
 
 #define DLG_MAIN         0
@@ -194,9 +194,9 @@ static bool StartNetGame(void)
         localPlayerCreator = 1;
 
     void *net = game_new(0x18);
-    net        = net ? S4R_CNetGame_ctor((game::net::CNetGame *)net, true) : NULL;
+    net        = net ? S4R_CNetGame_ctor((::game::net::CNetGame *)net, true) : NULL;
     g_pNetGame = net;
-    bool started = S4R_CNetGame_Start((game::net::CNetGame *)net, localPlayerCreator, 0, 0, "netgame.ini");
+    bool started = S4R_CNetGame_Start((::game::net::CNetGame *)net, localPlayerCreator, 0, 0, "netgame.ini");
     S4R_Log("netgame.ini: local player creator %d, network start %s", localPlayerCreator, started ? "ok" : "FAILED");
 
     if (!started) {

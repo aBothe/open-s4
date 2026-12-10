@@ -20,11 +20,11 @@ public:
 };
 }
 
-bool CC_THISCALL S4R_CStateAOCampaigns_Run(game::states::addons::CStateAOCampaigns *self);
-game::states::addons::CStateAOCampaigns *CC_THISCALL S4R_CStateAOCampaigns_ctor(game::states::addons::CStateAOCampaigns *self, int unused);
-game::states::addons::CStateAOCampaigns *CC_THISCALL S4R_CStateAOCampaigns_DeletingDtor(game::states::addons::CStateAOCampaigns *self, int flags);
-void CC_THISCALL S4R_CStateAOCampaigns_dtor(game::states::addons::CStateAOCampaigns *self);
-void CC_THISCALL S4R_CStateAOCampaigns_Open(game::states::addons::CStateAOCampaigns *self);
-bool CC_THISCALL S4R_CStateAOCampaigns_HandleEvent(game::states::addons::CStateAOCampaigns *self, const engine::CEvn_Event *ev);
+bool CC_THISCALL S4R_CStateAOCampaigns_Run(::game::states::addons::CStateAOCampaigns *self);
+::game::states::addons::CStateAOCampaigns *CC_THISCALL S4R_CStateAOCampaigns_ctor(::game::states::addons::CStateAOCampaigns *self, int unused);
+::game::states::addons::CStateAOCampaigns *CC_THISCALL S4R_CStateAOCampaigns_DeletingDtor(::game::states::addons::CStateAOCampaigns *self, int flags);
+void CC_THISCALL S4R_CStateAOCampaigns_dtor(::game::states::addons::CStateAOCampaigns *self);
+void CC_THISCALL S4R_CStateAOCampaigns_Open(::game::states::addons::CStateAOCampaigns *self);
+bool CC_THISCALL S4R_CStateAOCampaigns_HandleEvent(::game::states::addons::CStateAOCampaigns *self, const engine::CEvn_Event *ev);
 
 #endif

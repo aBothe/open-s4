@@ -23,10 +23,10 @@ public:
 };
 }
 
-bool CC_THISCALL S4R_CStateSlideshow_Run(game::states::menus::CStateSlideshow *self);
-bool CC_THISCALL S4R_CStateSlideshow_HandleEvent(game::states::menus::CStateSlideshow *self, const engine::CEvn_Event *ev);
-game::states::menus::CStateSlideshow *CC_THISCALL S4R_CStateSlideshow_ctor(game::states::menus::CStateSlideshow *self, int mode);
-game::states::menus::CStateSlideshow *CC_THISCALL S4R_CStateSlideshow_DeletingDtor(game::states::menus::CStateSlideshow *self, int flags);
-void CC_THISCALL S4R_CStateSlideshow_dtor(game::states::menus::CStateSlideshow *self);
+bool CC_THISCALL S4R_CStateSlideshow_Run(::game::states::menus::CStateSlideshow *self);
+bool CC_THISCALL S4R_CStateSlideshow_HandleEvent(::game::states::menus::CStateSlideshow *self, const engine::CEvn_Event *ev);
+::game::states::menus::CStateSlideshow *CC_THISCALL S4R_CStateSlideshow_ctor(::game::states::menus::CStateSlideshow *self, int mode);
+::game::states::menus::CStateSlideshow *CC_THISCALL S4R_CStateSlideshow_DeletingDtor(::game::states::menus::CStateSlideshow *self, int flags);
+void CC_THISCALL S4R_CStateSlideshow_dtor(::game::states::menus::CStateSlideshow *self);
 
 #endif

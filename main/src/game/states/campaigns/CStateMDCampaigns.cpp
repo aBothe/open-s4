@@ -14,9 +14,9 @@
 #include "game/StateList.hpp"
 
 using engine::CEvn_Event;
-using game::states::CGameState;
-using game::CGameStateHandler;
-using game::states::addons::CStateMDCampaigns;
+using ::game::states::CGameState;
+using ::game::CGameStateHandler;
+using ::game::states::addons::CStateMDCampaigns;
 
 #define MDCampaignsDialogProc   ((GuiDialogProc)0x005462B0) /* original: the Mission CD's campaigns screen */
 #define MAIN_SCREEN_PROC        S4R_MainScreenDialogProc /* 0x540420: the main menu's screens (ShowMainScreen) */
@@ -33,7 +33,7 @@ using game::states::addons::CStateMDCampaigns;
 #define MD_FACTORY_4D99E0       ((GameStateFactory)0x004D99E0)
 #define MD_FACTORY_4D9610       ((GameStateFactory)0x004D9610)
 #define MD_FACTORY_4DA750       ((GameStateFactory)0x004DA750)
-#define MD_FACTORY_4D7D30       (&game::states::addons::CStateMDBriefing::Create) /* 0x4D7D30 */
+#define MD_FACTORY_4D7D30       (&::game::states::addons::CStateMDBriefing::Create) /* 0x4D7D30 */
 #define MD_FACTORY_4DA2F0       ((GameStateFactory)0x004DA2F0)
 
 /* 0x4D9DC0 */

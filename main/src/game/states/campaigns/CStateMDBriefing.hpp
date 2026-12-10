@@ -42,12 +42,12 @@ static_assert(offsetof(CStateMDBriefing, m_previewShown) == 0xC, "CStateMDBriefi
 static_assert(sizeof(CStateMDBriefing) == 0x10, "CStateMDBriefing is the 0x10-byte object of the factory");
 }
 
-game::states::addons::CStateMDBriefing *CC_THISCALL S4R_CStateMDBriefing_ctor(game::states::addons::CStateMDBriefing *self, int param);
-game::states::addons::CStateMDBriefing *CC_THISCALL S4R_CStateMDBriefing_DeletingDtor(game::states::addons::CStateMDBriefing *self, int flags);
-void CC_THISCALL S4R_CStateMDBriefing_dtor(game::states::addons::CStateMDBriefing *self);
-bool CC_THISCALL S4R_CStateMDBriefing_Run(game::states::addons::CStateMDBriefing *self);
-bool CC_THISCALL S4R_CStateMDBriefing_HandleEvent(game::states::addons::CStateMDBriefing *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateMDBriefing_Open(game::states::addons::CStateMDBriefing *self);
-bool CC_THISCALL S4R_CStateMDBriefing_CreateGui(game::states::addons::CStateMDBriefing *self, void *guiSet);
+::game::states::addons::CStateMDBriefing *CC_THISCALL S4R_CStateMDBriefing_ctor(::game::states::addons::CStateMDBriefing *self, int param);
+::game::states::addons::CStateMDBriefing *CC_THISCALL S4R_CStateMDBriefing_DeletingDtor(::game::states::addons::CStateMDBriefing *self, int flags);
+void CC_THISCALL S4R_CStateMDBriefing_dtor(::game::states::addons::CStateMDBriefing *self);
+bool CC_THISCALL S4R_CStateMDBriefing_Run(::game::states::addons::CStateMDBriefing *self);
+bool CC_THISCALL S4R_CStateMDBriefing_HandleEvent(::game::states::addons::CStateMDBriefing *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateMDBriefing_Open(::game::states::addons::CStateMDBriefing *self);
+bool CC_THISCALL S4R_CStateMDBriefing_CreateGui(::game::states::addons::CStateMDBriefing *self, void *guiSet);
 
 #endif

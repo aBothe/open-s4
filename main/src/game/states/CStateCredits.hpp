@@ -19,11 +19,11 @@ public:
     static CGameState *CC_CDECL Create(int param);  /* 0x4c3270 */
 };
 }
-game::states::menus::CStateCredits *CC_THISCALL S4R_CStateCredits_ctor(game::states::menus::CStateCredits *self, int param);
-game::states::menus::CStateCredits *CC_THISCALL S4R_CStateCredits_DeletingDtor(game::states::menus::CStateCredits *self, int flags);
-void CC_THISCALL S4R_CStateCredits_dtor(game::states::menus::CStateCredits *self);
-bool CC_THISCALL S4R_CStateCredits_Run(game::states::menus::CStateCredits *self);
-bool CC_THISCALL S4R_CStateCredits_HandleEvent(game::states::menus::CStateCredits *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateCredits_Open(game::states::menus::CStateCredits *self);
+::game::states::menus::CStateCredits *CC_THISCALL S4R_CStateCredits_ctor(::game::states::menus::CStateCredits *self, int param);
+::game::states::menus::CStateCredits *CC_THISCALL S4R_CStateCredits_DeletingDtor(::game::states::menus::CStateCredits *self, int flags);
+void CC_THISCALL S4R_CStateCredits_dtor(::game::states::menus::CStateCredits *self);
+bool CC_THISCALL S4R_CStateCredits_Run(::game::states::menus::CStateCredits *self);
+bool CC_THISCALL S4R_CStateCredits_HandleEvent(::game::states::menus::CStateCredits *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateCredits_Open(::game::states::menus::CStateCredits *self);
 
 #endif

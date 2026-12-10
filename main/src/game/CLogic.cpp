@@ -51,7 +51,7 @@ using game::simulation::CLogic;
 #define FUN_004a0940_EcoSector       game::ecosector::S4R_SectorTable_0x4a0940 /* 0x4A0940 */
 #define FUN_004a0960_EcoSector       game::ecosector::S4R_SectorTable_0x4a0960 /* 0x4A0960 */
 #define FUN_004babc0                 ((void (CC_THISCALL *)(void *))0x004BABC0)
-#define FUN_004c73d0_ClockRunning(self) S4R_CStateGame_ClockRunning(reinterpret_cast<game::states::CStateGame *>(self)) /* 0x4C73D0 */
+#define FUN_004c73d0_ClockRunning(self) S4R_CStateGame_ClockRunning(reinterpret_cast<game::states::game::CStateGame *>(self)) /* 0x4C73D0 */
 #define FUN_004c73f0_KeyFlags        ((uint8_t (CC_THISCALL *)(void *))0x004C73F0) /* 4 shift, 8 ctrl, 0x10 alt? */
 #define FUN_004ca970_ViewCentre      ((void (CC_THISCALL *)(void *, int *x, int *y))0x004CA970)
 #define FUN_00401ad0                 ((void (CC_CDECL *)(int cell))0x00401AD0)

@@ -22,11 +22,11 @@ private:
     bool StartTutorial(int index);                   /* the case of command 0x68 of HandleEvent */
 };
 }
-game::states::menus::CStateTutorial *CC_THISCALL S4R_CStateTutorial_ctor(game::states::menus::CStateTutorial *self, int param);
-game::states::menus::CStateTutorial *CC_THISCALL S4R_CStateTutorial_DeletingDtor(game::states::menus::CStateTutorial *self, int flags);
-void CC_THISCALL S4R_CStateTutorial_dtor(game::states::menus::CStateTutorial *self);
-bool CC_THISCALL S4R_CStateTutorial_Run(game::states::menus::CStateTutorial *self);
-bool CC_THISCALL S4R_CStateTutorial_HandleEvent(game::states::menus::CStateTutorial *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateTutorial_Open(game::states::menus::CStateTutorial *self);
+::game::states::menus::CStateTutorial *CC_THISCALL S4R_CStateTutorial_ctor(::game::states::menus::CStateTutorial *self, int param);
+::game::states::menus::CStateTutorial *CC_THISCALL S4R_CStateTutorial_DeletingDtor(::game::states::menus::CStateTutorial *self, int flags);
+void CC_THISCALL S4R_CStateTutorial_dtor(::game::states::menus::CStateTutorial *self);
+bool CC_THISCALL S4R_CStateTutorial_Run(::game::states::menus::CStateTutorial *self);
+bool CC_THISCALL S4R_CStateTutorial_HandleEvent(::game::states::menus::CStateTutorial *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateTutorial_Open(::game::states::menus::CStateTutorial *self);
 
 #endif

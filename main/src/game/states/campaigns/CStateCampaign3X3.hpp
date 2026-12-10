@@ -18,11 +18,11 @@ public:
     static CGameState *CC_CDECL Create(int param); /* 0x4c2a10 */
 };
 }
-game::states::campaigns::CStateCampaign3X3 *CC_THISCALL S4R_CStateCampaign3X3_ctor(game::states::campaigns::CStateCampaign3X3 *self, int param);
-game::states::campaigns::CStateCampaign3X3 *CC_THISCALL S4R_CStateCampaign3X3_DeletingDtor(game::states::campaigns::CStateCampaign3X3 *self, int flags);
-void CC_THISCALL S4R_CStateCampaign3X3_dtor(game::states::campaigns::CStateCampaign3X3 *self);
-bool CC_THISCALL S4R_CStateCampaign3X3_Run(game::states::campaigns::CStateCampaign3X3 *self);
-bool CC_THISCALL S4R_CStateCampaign3X3_HandleEvent(game::states::campaigns::CStateCampaign3X3 *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateCampaign3X3_Open(game::states::campaigns::CStateCampaign3X3 *self);
+::game::states::campaigns::CStateCampaign3X3 *CC_THISCALL S4R_CStateCampaign3X3_ctor(::game::states::campaigns::CStateCampaign3X3 *self, int param);
+::game::states::campaigns::CStateCampaign3X3 *CC_THISCALL S4R_CStateCampaign3X3_DeletingDtor(::game::states::campaigns::CStateCampaign3X3 *self, int flags);
+void CC_THISCALL S4R_CStateCampaign3X3_dtor(::game::states::campaigns::CStateCampaign3X3 *self);
+bool CC_THISCALL S4R_CStateCampaign3X3_Run(::game::states::campaigns::CStateCampaign3X3 *self);
+bool CC_THISCALL S4R_CStateCampaign3X3_HandleEvent(::game::states::campaigns::CStateCampaign3X3 *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateCampaign3X3_Open(::game::states::campaigns::CStateCampaign3X3 *self);
 
 #endif

@@ -14,9 +14,9 @@
 
 using config::CConfigManager;
 using engine::CEvn_Event;
-using game::states::CGameState;
-using game::CGameStateHandler;
-using game::states::campaigns::CStateCampaign3X3;
+using ::game::states::CGameState;
+using ::game::CGameStateHandler;
+using ::game::states::campaigns::CStateCampaign3X3;
 
 /* ------------------------------------------------------------------------ */
 /* 0x4E9470 - campaign progress                                              */

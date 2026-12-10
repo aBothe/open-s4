@@ -25,12 +25,12 @@ public:
 }
 
 /* hook entry points (the original members, qualified calls, see CGameState.hpp) */
-bool CC_THISCALL S4R_CStateVideo_Stop(game::states::menus::CStateVideo *self);
-bool CC_THISCALL S4R_CStateVideo_PlayVideo(game::states::menus::CStateVideo *self, const char *file);
-game::states::menus::CStateVideo *CC_THISCALL S4R_CStateVideo_ctor(game::states::menus::CStateVideo *self, int index);
-game::states::menus::CStateVideo *CC_THISCALL S4R_CStateVideo_DeletingDtor(game::states::menus::CStateVideo *self, int flags);
-void CC_THISCALL S4R_CStateVideo_dtor(game::states::menus::CStateVideo *self);
-bool CC_THISCALL S4R_CStateVideo_Run(game::states::menus::CStateVideo *self);
-bool CC_THISCALL S4R_CStateVideo_HandleEvent(game::states::menus::CStateVideo *self, const engine::CEvn_Event *ev);
+bool CC_THISCALL S4R_CStateVideo_Stop(::game::states::menus::CStateVideo *self);
+bool CC_THISCALL S4R_CStateVideo_PlayVideo(::game::states::menus::CStateVideo *self, const char *file);
+::game::states::menus::CStateVideo *CC_THISCALL S4R_CStateVideo_ctor(::game::states::menus::CStateVideo *self, int index);
+::game::states::menus::CStateVideo *CC_THISCALL S4R_CStateVideo_DeletingDtor(::game::states::menus::CStateVideo *self, int flags);
+void CC_THISCALL S4R_CStateVideo_dtor(::game::states::menus::CStateVideo *self);
+bool CC_THISCALL S4R_CStateVideo_Run(::game::states::menus::CStateVideo *self);
+bool CC_THISCALL S4R_CStateVideo_HandleEvent(::game::states::menus::CStateVideo *self, const engine::CEvn_Event *ev);
 
 #endif

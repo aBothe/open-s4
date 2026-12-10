@@ -20,11 +20,11 @@ public:
 };
 }
 
-bool CC_THISCALL S4R_CStateCampaignDark_Run(game::states::campaigns::CStateCampaignDark *self);
-bool CC_THISCALL S4R_CStateCampaignDark_HandleEvent(game::states::campaigns::CStateCampaignDark *self, const engine::CEvn_Event *ev);
-game::states::campaigns::CStateCampaignDark *CC_THISCALL S4R_CStateCampaignDark_ctor(game::states::campaigns::CStateCampaignDark *self, int unused);
-game::states::campaigns::CStateCampaignDark *CC_THISCALL S4R_CStateCampaignDark_DeletingDtor(game::states::campaigns::CStateCampaignDark *self, int flags);
-void CC_THISCALL S4R_CStateCampaignDark_dtor(game::states::campaigns::CStateCampaignDark *self);
-void CC_THISCALL S4R_CStateCampaignDark_Open(game::states::campaigns::CStateCampaignDark *self);
+bool CC_THISCALL S4R_CStateCampaignDark_Run(::game::states::campaigns::CStateCampaignDark *self);
+bool CC_THISCALL S4R_CStateCampaignDark_HandleEvent(::game::states::campaigns::CStateCampaignDark *self, const engine::CEvn_Event *ev);
+::game::states::campaigns::CStateCampaignDark *CC_THISCALL S4R_CStateCampaignDark_ctor(::game::states::campaigns::CStateCampaignDark *self, int unused);
+::game::states::campaigns::CStateCampaignDark *CC_THISCALL S4R_CStateCampaignDark_DeletingDtor(::game::states::campaigns::CStateCampaignDark *self, int flags);
+void CC_THISCALL S4R_CStateCampaignDark_dtor(::game::states::campaigns::CStateCampaignDark *self);
+void CC_THISCALL S4R_CStateCampaignDark_Open(::game::states::campaigns::CStateCampaignDark *self);
 
 #endif

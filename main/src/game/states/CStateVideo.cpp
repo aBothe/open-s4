@@ -16,8 +16,8 @@
 #include "io/CFileSystem.hpp"
 
 using engine::CEvn_Event;
-using game::states::CGameState;
-using game::states::menus::CStateVideo;
+using ::game::states::CGameState;
+using ::game::states::menus::CStateVideo;
 using engine::IGuiEngine;
 using engine::IVideoEngine;
 using msvc6::MsvcString;

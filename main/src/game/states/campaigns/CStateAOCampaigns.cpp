@@ -13,9 +13,9 @@
 #include "game/StateList.hpp"
 
 using engine::CEvn_Event;
-using game::states::CGameState;
-using game::CGameStateHandler;
-using game::states::addons::CStateAOCampaigns;
+using ::game::states::CGameState;
+using ::game::CGameStateHandler;
+using ::game::states::addons::CStateAOCampaigns;
 
 #define AOCampaignsDialogProc   ((GuiDialogProc)0x00530D60) /* original: the add-on's main screen */
 #define g_aoCampRenderInit      GAME_VAR(uint8_t, 0x007B439C) /* bit 0: the last render time is set */

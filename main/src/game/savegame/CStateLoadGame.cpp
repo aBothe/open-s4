@@ -14,10 +14,10 @@
 
 using engine::CEvn_Event;
 using engine::IGuiEngine;
-using game::CGameStateHandler;
-using game::states::menus::CStateLoadGame;
-using game::states::menus::SaveEntry;
-using game::states::CGameState;
+using ::game::CGameStateHandler;
+using ::game::states::menus::CStateLoadGame;
+using ::game::states::menus::SaveEntry;
+using ::game::states::CGameState;
 using msvc6::MsvcString;
 
 CGameState *CC_CDECL CStateLoadGame::Create(int param) { return new CStateLoadGame(param); }

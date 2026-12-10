@@ -11,9 +11,9 @@
 #include "game/states/CStateLocalType.hpp"
 
 using engine::CEvn_Event;
-using game::states::CGameState;
-using game::CGameStateHandler;
-using game::states::campaigns::CStateLocalType;
+using ::game::states::CGameState;
+using ::game::CGameStateHandler;
+using ::game::states::campaigns::CStateLocalType;
 
 CGameState *CC_CDECL CStateLocalType::Create(int param) { return new CStateLocalType(param); }
 

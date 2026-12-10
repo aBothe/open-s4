@@ -19,12 +19,12 @@ public:
     static CGameState *CC_CDECL Create(int param);    /* 0x4dd7f0 */
 };
 }
-game::states::menus::CStateVictoryScreen *CC_THISCALL S4R_CStateVictoryScreen_ctor(game::states::menus::CStateVictoryScreen *self, int param);
-game::states::menus::CStateVictoryScreen *CC_THISCALL S4R_CStateVictoryScreen_DeletingDtor(game::states::menus::CStateVictoryScreen *self, int flags);
-void CC_THISCALL S4R_CStateVictoryScreen_dtor(game::states::menus::CStateVictoryScreen *self);
-bool CC_THISCALL S4R_CStateVictoryScreen_Run(game::states::menus::CStateVictoryScreen *self);
-bool CC_THISCALL S4R_CStateVictoryScreen_HandleEvent(game::states::menus::CStateVictoryScreen *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateVictoryScreen_Open(game::states::menus::CStateVictoryScreen *self);
-bool CC_THISCALL S4R_CStateVictoryScreen_CreateGui(game::states::menus::CStateVictoryScreen *self, void *guiSet);
+::game::states::menus::CStateVictoryScreen *CC_THISCALL S4R_CStateVictoryScreen_ctor(::game::states::menus::CStateVictoryScreen *self, int param);
+::game::states::menus::CStateVictoryScreen *CC_THISCALL S4R_CStateVictoryScreen_DeletingDtor(::game::states::menus::CStateVictoryScreen *self, int flags);
+void CC_THISCALL S4R_CStateVictoryScreen_dtor(::game::states::menus::CStateVictoryScreen *self);
+bool CC_THISCALL S4R_CStateVictoryScreen_Run(::game::states::menus::CStateVictoryScreen *self);
+bool CC_THISCALL S4R_CStateVictoryScreen_HandleEvent(::game::states::menus::CStateVictoryScreen *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateVictoryScreen_Open(::game::states::menus::CStateVictoryScreen *self);
+bool CC_THISCALL S4R_CStateVictoryScreen_CreateGui(::game::states::menus::CStateVictoryScreen *self, void *guiSet);
 
 #endif

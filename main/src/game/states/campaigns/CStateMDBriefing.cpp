@@ -24,11 +24,11 @@
 #include "io/CFileSystem.hpp"
 
 using engine::CEvn_Event;
-using game::CGameSettings;
-using game::CGameStateHandler;
-using game::CTextScroller;
-using game::states::CGameState;
-using game::states::addons::CStateMDBriefing;
+using ::game::CGameSettings;
+using ::game::CGameStateHandler;
+using ::game::CTextScroller;
+using ::game::states::CGameState;
+using ::game::states::addons::CStateMDBriefing;
 using msvc6::MsvcString;
 using msvc6::MsvcWString;
 
@@ -81,7 +81,7 @@ static const int kMdMissions[MD_MAP_FORMAT_COUNT] = {5, 5, 5, 3, 3, 1};
 /* the factories of the campaign screens that the back command pushes (index campaign - 5) */
 static const GameStateFactory kMdBackFactory[MD_MAP_FORMAT_COUNT] = {
     (GameStateFactory)0x004D99E0, (GameStateFactory)0x004DA750, (GameStateFactory)0x004D9610,
-    (GameStateFactory)0x004DA2F0, (GameStateFactory)0x004DA2F0, &game::states::addons::CStateMDCampaigns::Create, /* 0x4D9DB0 */
+    (GameStateFactory)0x004DA2F0, (GameStateFactory)0x004DA2F0, &::game::states::addons::CStateMDCampaigns::Create, /* 0x4D9DB0 */
 };
 
 /* 0x4D7D30: the state factory of the briefing (cdecl, one parameter) */
@@ -226,7 +226,7 @@ bool CStateMDBriefing::HandleEvent(const CEvn_Event *ev)
         }
         return true;
     case CMD_MD_BRIEFING_OK: { /* 0x1B76 */
-        game::CScreenManager::Reset();
+        ::game::CScreenManager::Reset();
         resources::CSoundManager::Current()->StopSounds();
         engine::IGfxEngine::Current()->SetCursorShape(true, 4);
         StartMissionMap(m_campaign, m_mission);
@@ -280,7 +280,7 @@ static void StartMissionMap(int campaign, int mission)
     if (g_pFileSystem->FindFile(&file, path, 0x300008)) {
         MsvcString arg; /* by value: the callee destroys it */
         MSVCP60_CopyCtor(&arg, &file);
-        loaded = game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, g_localAILevel, campaign, 0, 0);
+        loaded = ::game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, g_localAILevel, campaign, 0, 0);
     }
     if (!loaded) {
         /* bug of the original kept: the trace says "not found" also when the map was found but did not load */
@@ -320,7 +320,7 @@ static void StartMissionMap(int campaign, int mission)
     *(int *)(g_gameSettings + 0x290) = 3;
     for (int i = 0; i < *(int *)(g_gameSettings + 0x300); i++)
         g_gameSettings[0x1A0 + i] = 0;
-    S4R_CNetGame_Start((game::net::CNetGame *)g_pNetGame, 1, 1, *(int *)(g_gameSettings + 0x300), NULL);
+    S4R_CNetGame_Start((::game::net::CNetGame *)g_pNetGame, 1, 1, *(int *)(g_gameSettings + 0x300), NULL);
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);
     g_stateListChanged = 1;
     file.Free();

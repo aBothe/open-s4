@@ -16,12 +16,12 @@
 #include "game/CEndStatistic.hpp"
 
 using engine::CEvn_Event;
-using game::CGameType;
-using game::states::CStateGame;
+using ::game::CGameType;
+using ::game::states::game::CStateGame;
 using msvc6::MsvcString;
 using msvc6::MsvcWString;
-using game::states::SGameOptions;
-using game::states::SPlayerOption;
+using ::game::states::game::SGameOptions;
+using ::game::states::game::SPlayerOption;
 
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
 #define g_localPlayer GAME_VAR(int, 0x007D2080)

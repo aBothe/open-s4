@@ -15,10 +15,10 @@
 #include "game/net/CNetGame.hpp"
 
 using engine::CEvn_Event;
-using game::CGameSettings;
-using game::states::CGameState;
-using game::CGameStateHandler;
-using game::states::menus::CStateTutorial;
+using ::game::CGameSettings;
+using ::game::states::CGameState;
+using ::game::CGameStateHandler;
+using ::game::states::menus::CStateTutorial;
 using msvc6::MsvcString;
 
 #define crt_sprintf ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780))
@@ -80,7 +80,7 @@ bool CStateTutorial::StartTutorial(int index)
     name.InitEmpty();
     name.Assign(path);
     /* the game settings are not deleted again when this fails (a leak of the original) */
-    if (!game::CGameSettings::Current()->LoadMap(name, 1, 0, 0, 1, 0, -1, -1, 0, 0)) {
+    if (!::game::CGameSettings::Current()->LoadMap(name, 1, 0, 0, 1, 0, -1, -1, 0, 0)) {
         ShowTutorialError();
         BBSupportTracePrintF(3, "Tutorial Map '%s' not found!", path);
         return true;
@@ -107,7 +107,7 @@ bool CStateTutorial::StartTutorial(int index)
     net = (char *)g_pNetGame;
     *(unsigned *)(g_gameSettings + 0xA4) = net[0xC] ? FUN_0057b320_GetLocalAddress(*(void **)(net + 8)) : 0x0100007F;
     *(int *)(g_gameSettings + 0x290) = 4;
-    S4R_CNetGame_Start((game::net::CNetGame *)g_pNetGame, 1, 1, *(int *)(g_gameSettings + 0x58), NULL);
+    S4R_CNetGame_Start((::game::net::CNetGame *)g_pNetGame, 1, 1, *(int *)(g_gameSettings + 0x58), NULL);
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);
     g_stateListChanged = 1;
     return true;

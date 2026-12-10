@@ -21,12 +21,12 @@ public:
     static CGameState *CC_CDECL Create(int param);    /* 0x4c3780 */
 };
 }
-game::states::menus::CStateEcoStatistic *CC_THISCALL S4R_CStateEcoStatistic_ctor(game::states::menus::CStateEcoStatistic *self, int param);
-game::states::menus::CStateEcoStatistic *CC_THISCALL S4R_CStateEcoStatistic_DeletingDtor(game::states::menus::CStateEcoStatistic *self, int flags);
-void CC_THISCALL S4R_CStateEcoStatistic_dtor(game::states::menus::CStateEcoStatistic *self);
-bool CC_THISCALL S4R_CStateEcoStatistic_Run(game::states::menus::CStateEcoStatistic *self);
-bool CC_THISCALL S4R_CStateEcoStatistic_HandleEvent(game::states::menus::CStateEcoStatistic *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateEcoStatistic_Open(game::states::menus::CStateEcoStatistic *self);
-bool CC_THISCALL S4R_CStateEcoStatistic_CreateGui(game::states::menus::CStateEcoStatistic *self, void *guiSet);
+::game::states::menus::CStateEcoStatistic *CC_THISCALL S4R_CStateEcoStatistic_ctor(::game::states::menus::CStateEcoStatistic *self, int param);
+::game::states::menus::CStateEcoStatistic *CC_THISCALL S4R_CStateEcoStatistic_DeletingDtor(::game::states::menus::CStateEcoStatistic *self, int flags);
+void CC_THISCALL S4R_CStateEcoStatistic_dtor(::game::states::menus::CStateEcoStatistic *self);
+bool CC_THISCALL S4R_CStateEcoStatistic_Run(::game::states::menus::CStateEcoStatistic *self);
+bool CC_THISCALL S4R_CStateEcoStatistic_HandleEvent(::game::states::menus::CStateEcoStatistic *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateEcoStatistic_Open(::game::states::menus::CStateEcoStatistic *self);
+bool CC_THISCALL S4R_CStateEcoStatistic_CreateGui(::game::states::menus::CStateEcoStatistic *self, void *guiSet);
 
 #endif

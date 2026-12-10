@@ -88,7 +88,7 @@ static inline void DeleteGameSettings()
 {
     char *gs = g_gameSettings;
     if (gs) {
-        ((game::CGameSettings *)gs)->~CGameSettings();
+        ((::game::CGameSettings *)gs)->~CGameSettings();
         game_delete(gs);
         g_gameSettings = NULL;
     }
@@ -102,7 +102,7 @@ static inline void *NewNetGame()
         g_pNetGame = NULL;
     }
     void *net  = game_new(0x18);
-    g_pNetGame = net ? S4R_CNetGame_ctor((game::net::CNetGame *)net, false) : NULL;
+    g_pNetGame = net ? S4R_CNetGame_ctor((::game::net::CNetGame *)net, false) : NULL;
     return g_pNetGame;
 }
 

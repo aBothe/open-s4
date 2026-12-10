@@ -25,13 +25,13 @@ public:
     uint8_t m_previewShown; /* +0xc: minimap drawn into the preview image */
 };
 }
-game::states::campaigns::CStateBriefing *CC_THISCALL S4R_CStateBriefing_ctor(game::states::campaigns::CStateBriefing *self, int param);
-game::states::campaigns::CStateBriefing *CC_THISCALL S4R_CStateBriefing_DeletingDtor(game::states::campaigns::CStateBriefing *self, int flags);
-void CC_THISCALL S4R_CStateBriefing_dtor(game::states::campaigns::CStateBriefing *self);
-bool CC_THISCALL S4R_CStateBriefing_Run(game::states::campaigns::CStateBriefing *self);
-bool CC_THISCALL S4R_CStateBriefing_HandleEvent(game::states::campaigns::CStateBriefing *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateBriefing_Open(game::states::campaigns::CStateBriefing *self);
-void CC_THISCALL S4R_CStateBriefing_ShowPreview(game::states::campaigns::CStateBriefing *self, bool show);
-bool CC_THISCALL S4R_CStateBriefing_CreateGui(game::states::campaigns::CStateBriefing *self, void *guiSet);
+::game::states::campaigns::CStateBriefing *CC_THISCALL S4R_CStateBriefing_ctor(::game::states::campaigns::CStateBriefing *self, int param);
+::game::states::campaigns::CStateBriefing *CC_THISCALL S4R_CStateBriefing_DeletingDtor(::game::states::campaigns::CStateBriefing *self, int flags);
+void CC_THISCALL S4R_CStateBriefing_dtor(::game::states::campaigns::CStateBriefing *self);
+bool CC_THISCALL S4R_CStateBriefing_Run(::game::states::campaigns::CStateBriefing *self);
+bool CC_THISCALL S4R_CStateBriefing_HandleEvent(::game::states::campaigns::CStateBriefing *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateBriefing_Open(::game::states::campaigns::CStateBriefing *self);
+void CC_THISCALL S4R_CStateBriefing_ShowPreview(::game::states::campaigns::CStateBriefing *self, bool show);
+bool CC_THISCALL S4R_CStateBriefing_CreateGui(::game::states::campaigns::CStateBriefing *self, void *guiSet);
 
 #endif

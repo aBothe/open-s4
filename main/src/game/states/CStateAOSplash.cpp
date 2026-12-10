@@ -12,8 +12,8 @@
 #include "game/states/CStateAOSplash.hpp"
 
 using engine::CEvn_Event;
-using game::states::CGameState;
-using game::states::addons::CStateAOSplash;
+using ::game::states::CGameState;
+using ::game::states::addons::CStateAOSplash;
 
 #define DLG_AO_SPLASH              8
 #define AOSplashDialogProc         ((GuiDialogProc)0x00532AD0) /* original */

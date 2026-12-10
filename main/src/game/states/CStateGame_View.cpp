@@ -14,8 +14,8 @@
 
 using engine::CEvn_Event;
 using engine::CEvn_Logic;
-using game::CGameType;
-using game::states::CStateGame;
+using ::game::CGameType;
+using ::game::states::game::CStateGame;
 using engine::IGfxEngine;
 
 

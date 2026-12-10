@@ -18,11 +18,11 @@ public:
     static CGameState *CC_CDECL Create(int param); /* 0x4d4560 */
 };
 }
-game::states::campaigns::CStateLocalType *CC_THISCALL S4R_CStateLocalType_ctor(game::states::campaigns::CStateLocalType *self, int param);
-game::states::campaigns::CStateLocalType *CC_THISCALL S4R_CStateLocalType_DeletingDtor(game::states::campaigns::CStateLocalType *self, int flags);
-void CC_THISCALL S4R_CStateLocalType_dtor(game::states::campaigns::CStateLocalType *self);
-bool CC_THISCALL S4R_CStateLocalType_Run(game::states::campaigns::CStateLocalType *self);
-bool CC_THISCALL S4R_CStateLocalType_HandleEvent(game::states::campaigns::CStateLocalType *self, const engine::CEvn_Event *ev);
-void CC_THISCALL S4R_CStateLocalType_Open(game::states::campaigns::CStateLocalType *self);
+::game::states::campaigns::CStateLocalType *CC_THISCALL S4R_CStateLocalType_ctor(::game::states::campaigns::CStateLocalType *self, int param);
+::game::states::campaigns::CStateLocalType *CC_THISCALL S4R_CStateLocalType_DeletingDtor(::game::states::campaigns::CStateLocalType *self, int flags);
+void CC_THISCALL S4R_CStateLocalType_dtor(::game::states::campaigns::CStateLocalType *self);
+bool CC_THISCALL S4R_CStateLocalType_Run(::game::states::campaigns::CStateLocalType *self);
+bool CC_THISCALL S4R_CStateLocalType_HandleEvent(::game::states::campaigns::CStateLocalType *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateLocalType_Open(::game::states::campaigns::CStateLocalType *self);
 
 #endif

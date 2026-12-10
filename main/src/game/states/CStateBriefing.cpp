@@ -18,11 +18,11 @@
 #include "io/CFileSystem.hpp"
 
 using engine::CEvn_Event;
-using game::CGameSettings;
-using game::CTextScroller;
-using game::states::CGameState;
-using game::CGameStateHandler;
-using game::states::campaigns::CStateBriefing;
+using ::game::CGameSettings;
+using ::game::CTextScroller;
+using ::game::states::CGameState;
+using ::game::CGameStateHandler;
+using ::game::states::campaigns::CStateBriefing;
 using msvc6::MsvcString;
 using msvc6::MsvcWString;
 
@@ -184,7 +184,7 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
     if (g_pFileSystem->FindFile(&file, path, 0x300004)) {
         MsvcString arg; /* by value: the callee destroys it */
         MSVCP60_CopyCtor(&arg, &file);
-        loaded = game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, g_localAILevel, -1, 0, 0);
+        loaded = ::game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, g_localAILevel, -1, 0, 0);
     }
     if (!loaded) {
         ShowError(DLG_BRIEFING, resources::CTextManager::Current()->GetText(0x95A));
@@ -227,7 +227,7 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
     *(int *)(g_gameSettings + 0x290) = 3;
     for (int i = 0; i < *(int *)(g_gameSettings + 0x300); i++)
         g_gameSettings[0x1A0 + i] = 0;
-    S4R_CNetGame_Start((game::net::CNetGame *)g_pNetGame, 1, 1, *(int *)(g_gameSettings + 0x300), NULL);
+    S4R_CNetGame_Start((::game::net::CNetGame *)g_pNetGame, 1, 1, *(int *)(g_gameSettings + 0x300), NULL);
     S4R_Log("campaign map %s loaded, starting the game", path);
     CGameStateHandler::PushStateInlined(STATE_GAME, 0);
     g_stateListChanged = 1;
@@ -277,7 +277,7 @@ bool CStateBriefing::HandleEvent(const CEvn_Event *ev)
         resources::CSoundManager::Current()->StopSounds();
         if (!g_briefingIsCampaign) {
             /* back to the network lobby */
-            S4R_CNetGame_Start((game::net::CNetGame *)NewNetGame(), 1, 0, 0, NULL);
+            S4R_CNetGame_Start((::game::net::CNetGame *)NewNetGame(), 1, 0, 0, NULL);
             CGameStateHandler::PushState(STATE_NETGAME, 1);
             g_stateListChanged = 1;
             S4R_PlayGuiSound(0x41B, 0);
