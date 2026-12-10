@@ -60,6 +60,7 @@
 #include "game/CSystemEventHandler.hpp"
 #include "game/CTextScroller.hpp"
 #include "game/InstallationCheck.hpp"
+#include "game/CSettler.hpp"
 #include "game/MovingEntity.hpp"
 #include "game/StateList.hpp"
 #include "game/animals/AnimalPool.hpp"
@@ -1141,6 +1142,11 @@ static const hooks::Hook kHooks[] = {
     {0x0050AF80, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CAIMain_CreatePlayer, "CAIMain::CreatePlayer"},
     {0x0050B0A0, {0x56, 0x57, 0x8B, 0xF9, 0xBE}, (void *)S4R_CAIMain_RemoveAllPlayers, "CAIMain::RemoveAllPlayers"},
     {0x0050B0C0, {0x8A, 0x41, 0x04, 0x84, 0xC0}, (void *)S4R_CAIMain_HasPlayer, "CAIMain::HasPlayer"},
+    /* CSettler (CSettler.cpp) */
+    {0x00453490, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CSettler_ConstructForLoad, "game::simulation::CSettler::ConstructForLoad"},
+    {0x004535E0, {0x6A, 0xFF, 0x68, 0xE8, 0x36}, (void *)S4R_CSettler_Destruct, "game::simulation::CSettler::Destruct"},
+    {0x00453470, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CSettler_ScalarDeleting, "game::simulation::CSettler::ScalarDeleting"},
+    {0x004536B0, {0x8A, 0x0D, 0x64, 0xC4, 0x72}, (void *)S4R_CSettler_FreeBlock, "game::simulation::CSettler::FreeBlock"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

@@ -5,7 +5,7 @@
 #              screenshots in the menus the landscape textures turned pink; leave them out when judging the game.
 param([string]$Mission = "romans1", [switch]$Original, [string]$Brief = "", [string]$Shot = "")
 . "$PSScriptRoot\common.ps1"
-if (Test-GameRunning) { Write-Output "S4_Main is already running (another session or a player): not sending clicks"; exit 3 }
+if ((Test-GameRunning) -and -not (Test-Path "$Repo\build\test\session.txt")) { Write-Output "S4_Main is already running and not started by run.ps1 (another session or a player): not sending clicks"; exit 3 }
 $m = $Buttons[$Mission]
 if (-not $m) { Write-Output "unknown mission '$Mission' (known: romans1, vikings1, mayans1)"; exit 2 }
 $steps = @(

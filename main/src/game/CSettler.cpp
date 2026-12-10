@@ -1,0 +1,84 @@
+﻿/*
+ * CSettler.cpp - CSettler (CSettler.hpp): the load constructor 0x453490, the destructor body 0x4535E0, the scalar deleting
+ * destructor 0x453470 (slot 2) and the settler pool's free 0x4536B0. The creation constructor 0x453180, the Save (slot 1,
+ * 0x4538D0) and the getter (slot 0, 0x453440) stay original.
+ */
+#include "s4.h"
+#include "game/CSettler.hpp"
+#include "game/roles/ISettlerRole.hpp"
+#include "game/animals/AnimalPool.hpp"
+
+namespace game::simulation {
+
+#define CSETTLER_VTBL     ((void *)0x005C8238)   /* CSettler */
+#define SETTLER_POOL      ((game::animals::AnimalPool *)(uintptr_t)0x0072C450)   /* the settler block pool */
+
+/* 0x588910 (thiscall, one argument: the address of the block pointer; ret 4): the debug check and unmark of a block being
+   freed (not rebuilt; it may change the pointer, so the caller reads it back from its argument slot) */
+#define SETTLER_POOL_UNMARK(pool, local) (((void (CC_THISCALL *)(void *, void **))0x00588910)((pool), (local)))
+
+/* 0x453490 (thiscall, two arguments: the word, the id; ret 8): the load constructor. MovingEntity::Construct, then the
+   settler's own fields, then the vtable. The word goes to +0x0C (ObjectBase::word0C). */
+CSettler *CSettler::ConstructForLoad(uint16_t word0C, int id)
+{
+    MovingEntity::Construct(id);
+    roleOwned = 0;
+    role = 0;
+    byte45 = 0;
+    kind = ObjectKind::None;
+    field14 &= 0xFFFCD6FF;
+    this->word0C = word0C;
+    byte46 = 5;
+    vtbl = CSETTLER_VTBL;
+    return this;
+}
+
+/* 0x4535E0 (thiscall, no arguments; ret 0): the destructor body (see CSettler.hpp). The role's slot 2 is called with 1 (the
+   scalar deleting destructor of the role class frees the role); then MovingEntity::Destruct runs (0x479CD0, with the
+   walker and the element array of the base). */
+void CSettler::Destruct()
+{
+    vtbl = CSETTLER_VTBL;
+    if (roleOwned != 0 && role != 0)
+        ((void (CC_THISCALL *)(void *, unsigned))VFUNC(role, 2))(role, 1);
+    MovingEntity::Destruct();
+}
+
+/* 0x453470 (thiscall, one argument: the flags; ret 4): virtual slot 2 of CSettler's vtable. Destruct, and with bit 0 of the
+   flags the block goes back to the settler pool. Returns the object (eax). */
+CSettler *CSettler::ScalarDeleting(unsigned flags)
+{
+    Destruct();
+    if ((flags & 1) != 0)
+        FreeBlock(this);
+    return this;
+}
+
+/* 0x4536B0 (cdecl, one argument: the block; ret 0): the settler pool's free. It is the same pool discipline as the deco
+   pool (CDecoObject_Pool.cpp): the debug check of the block when the pool's debug flag is set, then the block is put at the
+   head of the free list (the next pointer is the block's first dword). */
+void CSettler::FreeBlock(void *block)
+{
+    void *local = block;
+    if (SETTLER_POOL->debug != 0)
+        SETTLER_POOL_UNMARK(SETTLER_POOL, &local);
+    *(void **)local = SETTLER_POOL->freeHead;
+    SETTLER_POOL->freeHead = local;
+}
+
+}
+
+/* the hook entries */
+game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructForLoad(game::simulation::CSettler *self, unsigned word0C, int id)
+{
+    return self->ConstructForLoad((uint16_t)word0C, id);
+}
+
+void CC_THISCALL S4R_CSettler_Destruct(game::simulation::CSettler *self) { self->Destruct(); }
+
+game::simulation::CSettler *CC_THISCALL S4R_CSettler_ScalarDeleting(game::simulation::CSettler *self, unsigned flags)
+{
+    return self->ScalarDeleting(flags);
+}
+
+void CC_CDECL S4R_CSettler_FreeBlock(void *block) { game::simulation::CSettler::FreeBlock(block); }

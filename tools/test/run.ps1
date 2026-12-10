@@ -24,6 +24,7 @@ if ($Original) { $env:S4REBUILD = "0" } else { Remove-Item Env:S4REBUILD -ErrorA
 
 $env:S4REBUILD_QUIET = "1"   # fatal errors go to the log only (no message box to confirm)
 Start-Process "$Exe\S4Rebuild.exe" -WorkingDirectory $Exe
+New-Item -ItemType Directory -Force "$Repo\build\test" | Out-Null; Set-Content -Path "$Repo\build\test\session.txt" -Value (Get-Date)
 $start = Get-Date
 $found = $false
 while (((Get-Date) - $start).TotalSeconds -lt $TimeoutSec) {
