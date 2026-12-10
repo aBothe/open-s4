@@ -1,7 +1,9 @@
-/*
- * CAIMain.cpp - CAIMain (CAIMain.hpp), the AI manager at 0x7D8FE0: its tick (Update, 0x50AFC0) and the two player
- * slots (PlayerAdded 0x50B020, PlayerRemoved 0x50B050). The other slots (IsActive 0x50AF30, Stop 0x50AF40, the event
- * 0x50B0F0) and the constructor (0x50AE30) stay original.
+﻿/*
+ * CAIMain.cpp - CAIMain (CAIMain.hpp), the AI manager at 0x7D8FE0. Rebuilt: the constructor (0x50AE30), the
+ * destructor body (0x50ADE0), Start (slot 3, 0x50AED0), Stop (slot 5, 0x50AF40), IsActive (slot 4, 0x50AF30), the
+ * tick (slot 6, 0x50AFC0), the player slots 7 to 10 (0x50B020, 0x50B050, 0x50B0A0, 0x50B0C0) and the player creator
+ * (0x50AF80). Still original: the event (slot 11, 0x50B0F0), the save and load (slots 0 and 1), the scheduler
+ * (CAIScheduler) and the player objects' slots.
  */
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
@@ -10,11 +12,110 @@ using game::ai::CAIMain;
 #define g_playerCount  GAME_VAR(int, 0x007D207C)       /* number of players (the AI loop runs over them) */
 #define g_aiTickValue  GAME_VAR(int, 0x007D8950)       /* written by 0x5085E0 from the object at [0xA32A04] + 0x20 */
 
-/* original helpers called by the rebuilt code (their addresses; the stack cleanup is from tools\rets.py) */
+/* vtables: the interface IAIMain is stored first by the constructor, the class's own vtable last */
+#define AI_VTABLE_IAIMAIN ((const void *)0x005F6668)
+#define AI_VTABLE_CAIMAIN ((const void *)0x005F6628)
+
+/* the static objects the manager's parts are built on (their classes are not rebuilt) */
+#define AI_OBJ_7D8978 ((void *)0x007D8978)             /* the constructor's sub-object argument; Start, Stop helpers */
+#define AI_OBJ_7D8C90 ((void *)0x007D8C90)
+#define AI_OBJ_805F48 ((void *)0x00805F48)
+
+/* original helpers called by the rebuilt code (addresses; the stack cleanup is from tools\rets.py) */
+#define FUN_005031B0_SchedulerCtor ((void (CC_THISCALL *)(void *))0x005031B0)                 /* ret 0 */
+#define FUN_00505440_SubObjectCtor ((void (CC_THISCALL *)(void *, void *))0x00505440)       /* ret 4: (sub, 0x7D8978) */
+#define FUN_00503240_SchedulerInit ((void (CC_THISCALL *)(void *, void *, int, int, int))0x00503240) /* ret 0x10 */
+#define FUN_005030F0_SubObjectDtor ((void (CC_THISCALL *)(void *))0x005030F0)                 /* ret 0 */
+#define FUN_005031F0_SchedulerDtor ((void (CC_THISCALL *)(void *))0x005031F0)                 /* ret 0 */
+#define FUN_0050AA80_Start7D8978    ((void (CC_THISCALL *)(void *))0x0050AA80)                 /* ret 0: Start's part on 0x7D8978 */
+#define FUN_0050AAA0_Init7D8978    ((void (CC_THISCALL *)(void *))0x0050AAA0)                 /* ret 0: the creator's part (via 0x50AF70) */
+#define FUN_0050AC10_Init7D8C90    ((void (CC_THISCALL *)(void *))0x0050AC10)                 /* ret 0 */
+#define FUN_0050F590_Init805F48    ((void (CC_THISCALL *)(void *))0x0050F590)                 /* ret 0 */
+#define FUN_00508590_Start         ((void (CC_CDECL *)(void))0x00508590)                      /* ret 0 */
+#define FUN_0050E280_Start         ((void (CC_CDECL *)(void))0x0050E280)                      /* ret 0 */
+#define FUN_00515010_Start         ((void (CC_CDECL *)(void))0x00515010)                      /* ret 0 */
+#define FUN_00508FF0_Start         ((void (CC_CDECL *)(void))0x00508FF0)                      /* ret 0 (a machine id check) */
+#define FUN_00515030_Stop          ((void (CC_CDECL *)(void))0x00515030)                      /* ret 0 */
+#define FUN_0050E880_Stop          ((void (CC_CDECL *)(void))0x0050E880)                      /* ret 0 */
+#define FUN_005085C0_Stop          ((void (CC_CDECL *)(void))0x005085C0)                      /* ret 0 */
+#define FUN_0050C740_CreatePlayer  ((void *(CC_CDECL *)(int, void *))0x0050C740)              /* ret 0: (player, arg) */
 #define FUN_005085E0_SetTickValue ((void (CC_CDECL *)(void))0x005085E0)  /* ret 0: g_aiTickValue = [[0xA32A04] + 0x20] */
 #define FUN_0050E890_Step         ((void (CC_CDECL *)(void))0x0050E890)  /* ret 0 */
 #define FUN_005153F0_Step         ((void (CC_CDECL *)(void))0x005153F0)  /* ret 0 */
-#define FUN_0050AF80_CreatePlayer ((void (CC_THISCALL *)(void *, int, int))0x0050AF80)  /* ret 8: this, player, flag 0 */
+
+/* 0x50AE30 (ret 0): the constructor (thiscall, returns this in eax). The interface vtable is stored first, then the
+   scheduler and the sub-object are built, then the class vtable, the active flag and the flags are cleared. */
+CAIMain *CC_THISCALL S4R_CAIMain_Ctor(CAIMain *self)
+{
+    self->vtable = AI_VTABLE_IAIMAIN;
+    FUN_005031B0_SchedulerCtor(self->Scheduler());
+    FUN_00505440_SubObjectCtor(self->SubObject(), AI_OBJ_7D8978);
+    FUN_00503240_SchedulerInit(self->Scheduler(), self->SubObject(), 0x0F, 0x100, 8);
+    self->vtable = AI_VTABLE_CAIMAIN;
+    self->active = 0;
+    self->flags = 0;
+    return self;
+}
+
+/* 0x50ADE0 (ret 0): the destructor body, run at exit (the static's atexit entry 0x50ADD0). The sub-object and the
+   scheduler are destroyed; the vtable is not changed. */
+void CC_THISCALL S4R_CAIMain_DtorBody(CAIMain *self)
+{
+    FUN_005030F0_SubObjectDtor(self->SubObject());
+    FUN_005031F0_SchedulerDtor(self->Scheduler());
+    __asm__ __volatile__("" ::: "memory");   /* keeps the ret 0 here (no tail jump to the scheduler's destructor) */
+}
+
+/* 0x50AED0 (ret 0): slot 3, Start. Stops a running manager, clears the players, starts the parts and sets the
+   active flag (+4) and the started flag (+0x80). The flags (+8) are not cleared here (Stop removes the players). */
+void CC_THISCALL S4R_CAIMain_Start(CAIMain *self)
+{
+    S4R_CAIMain_Stop(self);
+    for (int i = 0; i < 9; i++)
+        self->players[i] = nullptr;
+    FUN_0050AA80_Start7D8978(AI_OBJ_7D8978);
+    FUN_0050AC10_Init7D8C90(AI_OBJ_7D8C90);
+    FUN_0050F590_Init805F48(AI_OBJ_805F48);
+    FUN_00508590_Start();
+    FUN_0050E280_Start();
+    FUN_00515010_Start();
+    self->started = 1;
+    self->active = 1;
+    FUN_00508FF0_Start();
+    __asm__ __volatile__("" ::: "memory");   /* keeps the ret 0 here (no tail jump) */
+}
+
+/* 0x50AF40 (ret 0): slot 5, Stop. When the manager is active: all players are removed (slot 9), the parts stop,
+   and the active flag is cleared. */
+void CC_THISCALL S4R_CAIMain_Stop(CAIMain *self)
+{
+    if (!self->active)
+        return;
+    S4R_CAIMain_RemoveAllPlayers(self);
+    FUN_00515030_Stop();
+    FUN_0050E880_Stop();
+    FUN_005085C0_Stop();
+    self->active = 0;
+}
+
+/* 0x50AF30 (ret 0): slot 4, the active flag (0 or 1) */
+bool CC_THISCALL S4R_CAIMain_IsActive(CAIMain *self)
+{
+    return self->active != 0;
+}
+
+/* 0x50AF80 (ret 8): the player's object (creator, thiscall with the player and the arg). The arg is the load
+   stream, or 0 when a player is added at run time. The first player of the manager also starts the 0x7D8978 part
+   (0x50AF70, a thunk that sets ecx and jumps to 0x50AAA0). The object (0x50C740, cdecl (player, arg), not
+   rebuilt) is stored in players[player] and the player's bit is set in flags. */
+void CC_THISCALL S4R_CAIMain_CreatePlayer(CAIMain *self, int player, void *arg)
+{
+    if (self->flags == 0)
+        FUN_0050AAA0_Init7D8978(AI_OBJ_7D8978);
+    void *obj = FUN_0050C740_CreatePlayer(player, arg);
+    self->players[player] = obj;
+    self->flags |= 1u << player;
+}
 
 /* 0x50AFC0 (ret 0): the AI tick. The eco and scheduler steps run only when a player has an AI object (flags != 0). */
 void CC_THISCALL S4R_CAIMain_Update(CAIMain *self)
@@ -45,7 +146,7 @@ void CC_THISCALL S4R_CAIMain_PlayerAdded(CAIMain *self, int player)
     if ((unsigned)(player - 1) > 7)
         return;
     if (self->players[player] == nullptr)
-        FUN_0050AF80_CreatePlayer(self, player, 0);
+        S4R_CAIMain_CreatePlayer(self, player, nullptr);
 }
 
 /* 0x50B050 (ret 4): slot 8, a player leaves (player 1..8). Deletes its object through slot 0 (the deleting
@@ -64,8 +165,35 @@ void CC_THISCALL S4R_CAIMain_PlayerRemoved(CAIMain *self, int player)
     self->flags &= ~(1u << player);
 }
 
+/* 0x50B0A0 (ret 0): slot 9, PlayerRemoved for the players 1..8 (through slot 8, as the original) */
+void CC_THISCALL S4R_CAIMain_RemoveAllPlayers(CAIMain *self)
+{
+    for (int player = 1; player <= 8; player++)
+        ((void (CC_THISCALL *)(void *, int))VFUNC(self, 8))(self, player);
+}
+
+/* 0x50B0C0 (ret 4): slot 10, the manager is active and the player (1..8) has an AI object */
+bool CC_THISCALL S4R_CAIMain_HasPlayer(CAIMain *self, int player)
+{
+    if (!self->active)
+        return false;
+    if ((unsigned)(player - 1) > 7)
+        return false;
+    return self->players[player] != nullptr;
+}
+
 /* the named methods call the original entries: the DLL patches each entry to the rebuilt function (or leaves it
    original with S4REBUILD_SKIP), so the callers behave as they did through the vtable */
+void CAIMain::Start()
+{
+    ((void (CC_THISCALL *)(void *))0x0050AED0)(this);
+}
+
+void CAIMain::Stop()
+{
+    ((void (CC_THISCALL *)(void *))0x0050AF40)(this);
+}
+
 void CAIMain::Update()
 {
     ((void (CC_THISCALL *)(void *))0x0050AFC0)(this);
@@ -81,10 +209,24 @@ void CAIMain::PlayerRemoved(int player)
     ((void (CC_THISCALL *)(void *, int))0x0050B050)(this, player);
 }
 
-/* slot 4 (0x50AF30, ret 0): the active flag */
+void CAIMain::RemoveAllPlayers()
+{
+    ((void (CC_THISCALL *)(void *))0x0050B0A0)(this);
+}
+
+bool CAIMain::HasPlayer(int player)
+{
+    return ((char (CC_THISCALL *)(void *, int))0x0050B0C0)(this, player) != 0;
+}
+
 bool CAIMain::IsActive()
 {
-    return ((char (CC_THISCALL *)(void *))VFUNC(this, 4))(this) != 0;
+    return ((char (CC_THISCALL *)(void *))0x0050AF30)(this) != 0;
+}
+
+void CAIMain::CreatePlayer(int player, void *arg)
+{
+    ((void (CC_THISCALL *)(void *, int, void *))0x0050AF80)(this, player, arg);
 }
 
 /* slot 11 (0x50B0F0, ret 0x10): the event call; the eco sector manager and the roles send their GUI events here */

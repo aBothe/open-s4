@@ -1,9 +1,10 @@
 /* game/ai/CAIMain.hpp - CAIMain (RTTI name, vtable 0x5F6628, interface IAIMain at 0x5F6668): the AI manager of the game.
    The object is the static one at 0x7D8FE0 (the .data initializer of g_pAI, 0x65F01C, holds its address, and the
-   static constructor 0x50AE30 sets its vtable). It keeps one AI player object per player (players 1..8, a pointer
-   each; the object's class is CAIPlayerAI or a subclass, not rebuilt yet), a bit per player in `flags`, the
-   scheduler sub-object at +0x30 (CAIScheduler, vtable 0x5F59A8, not rebuilt yet) and the active flag at +4.
-   The same pointer is also used by the event code of the eco sector manager and the roles (vtable slot 11). */
+   static constructor 0x50ADB0 -> 0x50AE30 sets its vtable). It keeps one AI player object per player (players 1..8, a
+   pointer each; the object's class is CAIPlayerAI or a subclass, not rebuilt yet), a bit per player in `flags`, the
+   scheduler sub-object at +0x30 (CAIScheduler, vtable 0x5F59A8, not rebuilt yet), a second sub-object at +0x5C (built
+   with the object 0x7D8978, class not traced) and the active flag at +4. The same pointer is also used by the event
+   code of the eco sector manager and the roles (vtable slot 11). */
 #ifndef S4R_CAIMAIN_HPP
 #define S4R_CAIMAIN_HPP
 
@@ -17,21 +18,32 @@ public:
     /* g_pAI at 0x65F01C: the pointer to the AI manager (equal to &Instance() at start-up) */
     static CAIMain *&Current() { return GAME_VAR(CAIMain *, 0x0065F01C); }
 
-    /* the AI manager's own methods, rebuilt or original */
+    /* the AI manager's own methods, rebuilt or original. The named methods call the original entries, so a skipped
+       hook keeps the original behaviour. */
+    void Start();                                    /* 0x50AED0 (slot 3): stops, clears the players, starts the parts, sets +4 and +0x80 */
+    void Stop();                                     /* 0x50AF40 (slot 5): when active: removes the players, stops the parts, clears +4 */
     void Update();                                   /* 0x50AFC0 (vtable slot 6): the tick of the AI. Calls the entry, so the hook applies */
     void PlayerAdded(int player);                    /* 0x50B020 (slot 7): an AI player takes over; creates its object if the player has none */
     void PlayerRemoved(int player);                  /* 0x50B050 (slot 8): a player leaves; deletes its object and clears its bit */
-    bool IsActive();                                 /* 0x50AF30 (slot 4, original): the active flag at +4 */
+    void RemoveAllPlayers();                         /* 0x50B0A0 (slot 9): PlayerRemoved for players 1..8 (through slot 8) */
+    bool HasPlayer(int player);                      /* 0x50B0C0 (slot 10): active and the player has an AI object */
+    bool IsActive();                                 /* 0x50AF30 (slot 4): the active flag at +4 */
+    void CreatePlayer(int player, void *arg);        /* 0x50AF80 (creator, not a slot): makes the object of a player (arg: the load stream or 0) */
     void Event(int code, int a, int b, int c);       /* slot 11 (0x50B0F0, original): the event call of the GUI and the eco sectors */
 
-    const void *vtable;                              /* +0x00: 0x5F6628 (set by the original constructor 0x50AE30) */
-    uint8_t     active;                              /* +0x04: the manager is running (read by IsActive and the player slots; who sets it is not traced yet) */
+    const void *vtable;                              /* +0x00: 0x5F6628 (set by the constructor) */
+    uint8_t     active;                              /* +0x04: the manager is running (set by Start, cleared by Stop) */
     uint8_t     pad[3];
     uint32_t    flags;                               /* +0x08: bit p set = player p has an AI object (cleared by PlayerRemoved) */
     void       *players[9];                          /* +0x0C: the AI object of player p at index p (index 0 unused, 1..8) */
+    uint8_t     scheduler[0x2C];                     /* +0x30: the scheduler sub-object (CAIScheduler, not rebuilt; see Scheduler) */
 
-    /* +0x30: the scheduler sub-object (CAIScheduler) */
-    void *Scheduler() { return reinterpret_cast<char *>(this) + 0x30; }
+    void *Scheduler() { return scheduler; }
+    /* +0x5C: the second sub-object (built by the constructor with 0x7D8978; not traced) */
+    void *SubObject() { return reinterpret_cast<char *>(this) + 0x5C; }
+
+    uint8_t     subObject[0x24];                     /* +0x5C: the bytes of the sub-object (see SubObject) */
+    uint32_t    started;                             /* +0x80: set to 1 by Start (its readers are not traced) */
 };
 }
 
@@ -39,9 +51,20 @@ static_assert(offsetof(game::ai::CAIMain, vtable) == 0x00, "CAIMain layout");
 static_assert(offsetof(game::ai::CAIMain, active) == 0x04, "CAIMain layout");
 static_assert(offsetof(game::ai::CAIMain, flags) == 0x08, "CAIMain layout");
 static_assert(offsetof(game::ai::CAIMain, players) == 0x0C, "CAIMain layout");
+static_assert(offsetof(game::ai::CAIMain, subObject) == 0x5C, "CAIMain layout");
+static_assert(offsetof(game::ai::CAIMain, started) == 0x80, "CAIMain layout");
 
-void CC_THISCALL S4R_CAIMain_Update(game::ai::CAIMain *self);
-void CC_THISCALL S4R_CAIMain_PlayerAdded(game::ai::CAIMain *self, int player);
-void CC_THISCALL S4R_CAIMain_PlayerRemoved(game::ai::CAIMain *self, int player);
+/* hook entry points (thiscall unless noted; the rebuilt code of CAIMain.cpp and CAIMain_Ctor.cpp) */
+game::ai::CAIMain *CC_THISCALL S4R_CAIMain_Ctor(game::ai::CAIMain *self);     /* 0x50AE30 */
+void CC_THISCALL S4R_CAIMain_DtorBody(game::ai::CAIMain *self);               /* 0x50ADE0 */
+void CC_THISCALL S4R_CAIMain_Start(game::ai::CAIMain *self);                  /* 0x50AED0 (slot 3) */
+void CC_THISCALL S4R_CAIMain_Stop(game::ai::CAIMain *self);                   /* 0x50AF40 (slot 5) */
+bool CC_THISCALL S4R_CAIMain_IsActive(game::ai::CAIMain *self);               /* 0x50AF30 (slot 4) */
+void CC_THISCALL S4R_CAIMain_Update(game::ai::CAIMain *self);                 /* 0x50AFC0 (slot 6) */
+void CC_THISCALL S4R_CAIMain_PlayerAdded(game::ai::CAIMain *self, int player);   /* 0x50B020 (slot 7) */
+void CC_THISCALL S4R_CAIMain_PlayerRemoved(game::ai::CAIMain *self, int player); /* 0x50B050 (slot 8) */
+void CC_THISCALL S4R_CAIMain_RemoveAllPlayers(game::ai::CAIMain *self);       /* 0x50B0A0 (slot 9) */
+bool CC_THISCALL S4R_CAIMain_HasPlayer(game::ai::CAIMain *self, int player);  /* 0x50B0C0 (slot 10) */
+void CC_THISCALL S4R_CAIMain_CreatePlayer(game::ai::CAIMain *self, int player, void *arg); /* 0x50AF80 */
 
 #endif
