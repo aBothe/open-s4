@@ -1,6 +1,9 @@
 /* CMissionCD3.cpp - CMissionCD3 (CMissionCD3.hpp): Mission CD 3, detected by the files FILES_MISSIONCD3 and the registry key Extra4 */
 #include "s4.h"
 
+using addons::CMissionCD3;
+using addons::IExtraCD;
+
 /* NULL-terminated file list in the game's data section */
 #define FILES_MISSIONCD3 ((const char *const *)0x006546D4)
 #define SCREEN_MISSIONCD2 0x28 /* MD2 and MD3 use the same id */

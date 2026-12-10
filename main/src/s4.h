@@ -240,15 +240,23 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_fileVersionLS         GAME_VAR(DWORD, 0x00A326B4)
 #define g_hInstanceMutex        GAME_VAR(HANDLE, 0x00A326B8)
 
-#define g_pGfxEngine            GAME_VAR(IGfxEngine *, 0x00A32A08)
-#define g_pGuiEngine            GAME_VAR(IGuiEngine *, 0x00A32A0C)
-#define g_pEventEngine          GAME_VAR(IEventEngine *, 0x00A32A10) /* IEventEngine (EventEngine.dll) */
-#define g_pSoundEngine          GAME_VAR(ISoundEngine *, 0x00A32A14)
-#define g_pGfxManager           GAME_VAR(CGfxManager *, 0x00A32A1C) /* CGfxManager.cpp */
-#define g_pMusic                GAME_VAR(CSoundManager *, 0x00A32A20) /* CSoundManager.cpp */
-#define g_pConfig               GAME_VAR(CConfigManager *, 0x00A32A34)
 #define g_pNetGame              GAME_VAR(void *, 0x00A32A38)  /* network / local game session object */
-#define g_pTextManager          GAME_VAR(CTextManager *, 0x00A32A3C)
+/* interim aliases (batch trim 2): the globals below moved to their owner's accessor. The users in the game folder
+   still use the old names; batch 4 converts them and removes these lines. */
+#define g_pAddOn                 (addons::CAddOn::Current())
+#define g_pConfig                (config::CConfigManager::Current())
+#define g_pConfigManager         (config::CConfigManager::Manager())
+#define g_pEventEngine           (engine::IEventEngine::Current())
+#define g_pGfxEngine             (engine::IGfxEngine::Current())
+#define g_pGfxManager            (resources::CGfxManager::Current())
+#define g_pGuiEngine             (engine::IGuiEngine::Current())
+#define g_pMissionCD             (addons::CMissionCD::Current())
+#define g_pMissionCD2            (addons::CMissionCD2::Current())
+#define g_pMissionCD3            (addons::CMissionCD3::Current())
+#define g_pMusic                 (resources::CSoundManager::Current())
+#define g_pRegistry              (addons::CRegistry::Current())
+#define g_pSoundEngine           (engine::ISoundEngine::Current())
+#define g_pTextManager           (resources::CTextManager::Current())
 /* the Winsock library (WS2_32.DLL, or wsock32.DLL): loaded by HasWinsock2 (0x57E5D0, original), freed by S4R_UnloadWinsock */
 #define g_hWinsock              GAME_VAR(HMODULE, 0x00A32598)
 
@@ -260,10 +268,6 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_possibleResolutions   GAME_VAR(int, 0x007B8E74)   /* resolution modes the GfxEngine accepts (1..3) */
 
 /* Add-on objects created by CGameStateHandler::Init */
-#define g_pMissionCD            GAME_VAR(IExtraCD *, 0x007B8B4C) /* Extra1: Mission CD */
-#define g_pAddOn                GAME_VAR(IExtraCD *, 0x007B8B50) /* Extra2: Add-On (Trojans) */
-#define g_pMissionCD2           GAME_VAR(IExtraCD *, 0x007B8B54) /* Extra3: Mission CD 2 */
-#define g_pMissionCD3           GAME_VAR(IExtraCD *, 0x007B8B58) /* Extra4: Mission CD 3 */
 
 /* Settings (configuration variables and ReadSettings, CConfigManager.cpp) */
 #define g_cfgTextureQuality     GAME_VAR(int, 0x007B8B80)     /* GAMESETTINGS.TextureQuality */
@@ -289,7 +293,6 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 /* Objects reached through global pointers */
 #define g_pFileSystem           GAME_VAR(CFileSystem *, 0x0065380C) /* -> object at 0x7B89B0 */
 #define g_pDisplayInfo          GAME_VAR(void *, 0x00653B1C)  /* -> object at 0x7B89EC */
-#define g_pRegistry             GAME_VAR(void *, 0x0065D728)  /* CRegistry, -> object at 0x7D20A0, vfunc 0 = KeyExists */
 #define g_pObj_65D6D0           GAME_VAR(void *, 0x0065D6D0)
 
 #define g_stateList             ((game::StateList *)0x007B93C8) /* std::list<GameState>, game/StateList.hpp */
@@ -307,7 +310,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_saveListInfo          GAME_VAR(int, 0x007B65F0)     /* 5 after CGameStateHandler::Init, meaning unknown */
 #define g_saveList              GAME_VAR(SaveEntry **, 0x007B65F4) /* = g_saveTable once a list was built */
 #define g_saveCount             GAME_VAR(int, 0x007B65F8)
-#define g_saveName              (*(MsvcString *)0x007B65FC)   /* the save chosen in the list (without ".exe") */
+#define g_saveName              (*(msvc6::MsvcString *)0x007B65FC)   /* the save chosen in the list (without ".exe") */
 #define g_saveIsNetGame         GAME_VAR(uint8_t, 0x007B660C) /* the current game is a network game (kind 2) */
 #define g_saveTable             ((SaveEntry **)0x007B6618)    /* SaveEntry *[1000] */
 #define g_pStartScreensGuiSet   GAME_VAR(void *, 0x007B875C)  /* "Menu\\GUISetStartscreens.dat" */
@@ -351,7 +354,7 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define g_mainMenuCombo         GAME_VAR(int, 0x00A161A8)     /* 1 MD1 | 2 AddOn | 4 MD2 | 8 MD3 */
 
 /* main menu dialogs */
-#define g_networkErrorText      ((MsvcString *)0x00A15890)   /* std::string shown by the error dialog (0x14) */
+#define g_networkErrorText      ((msvc6::MsvcString *)0x00A15890)   /* std::string shown by the error dialog (0x14) */
 #define g_currentDialog         GAME_VAR(int, 0x007B774C)
 #define g_setupFlags            GAME_VAR(uint8_t, 0x00A15880) /* bit 0: add-on content available */
 #define g_lobbyScroll           GAME_VAR(int, 0x00A0A538)
@@ -395,19 +398,16 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
 #define MainScreenErrorDialogProc           ((GuiDialogProc)0x0053EF70) /* dialog 0x14 */
 
 /* configuration manager internals (CConfigManager.cpp) */
-#define g_pConfigManager        GAME_VAR(CConfigManager *, 0x00A32B6C)   /* singleton behind GetConfig / g_pConfig */
-#define g_configMapNil          GAME_VAR(void *, 0x00779884)   /* shared nil node of std::map<...> (VC6 _Tree) */
-#define g_configMapNilRefs      GAME_VAR(int, 0x00779880)
-#define g_playerNameW           ((MsvcWString *)0x007B8D00)
-#define g_aiNamesW              ((MsvcWString *)0x007B8BA8)    /* [9]: "(AI) " + AINAMES.Player1..9 */
-#define g_aiNamesWEnd           ((MsvcWString *)0x007B8C38)
-#define g_helpUrlEnglish        ((MsvcString *)0x007B8C38)
-#define g_normUrlEnglish        ((MsvcString *)0x007B8B88)
-#define g_helpUrlGerman         ((MsvcString *)0x007B8C98)
-#define g_normUrlGerman         ((MsvcString *)0x007B8CF0)
-#define g_manualUrl             ((MsvcString *)0x007B8E10)
-#define g_tipsUrl               ((MsvcString *)0x007B8E50)
-#define game_operator_plus      ((MsvcString * (CC_CDECL *)(MsvcString *, const char *, const MsvcString *))0x005B013C)
+#define g_playerNameW           ((msvc6::MsvcWString *)0x007B8D00)
+#define g_aiNamesW              ((msvc6::MsvcWString *)0x007B8BA8)    /* [9]: "(AI) " + AINAMES.Player1..9 */
+#define g_aiNamesWEnd           ((msvc6::MsvcWString *)0x007B8C38)
+#define g_helpUrlEnglish        ((msvc6::MsvcString *)0x007B8C38)
+#define g_normUrlEnglish        ((msvc6::MsvcString *)0x007B8B88)
+#define g_helpUrlGerman         ((msvc6::MsvcString *)0x007B8C98)
+#define g_normUrlGerman         ((msvc6::MsvcString *)0x007B8CF0)
+#define g_manualUrl             ((msvc6::MsvcString *)0x007B8E10)
+#define g_tipsUrl               ((msvc6::MsvcString *)0x007B8E50)
+#define game_operator_plus      ((msvc6::MsvcString * (CC_CDECL *)(msvc6::MsvcString *, const char *, const msvc6::MsvcString *))0x005B013C)
 
 /* ===================================================================== */
 /* Rebuilt functions                                                      */
@@ -446,7 +446,7 @@ void  CC_CDECL    S4R_ClearReadOnlyGfxFiles();                                  
 void  CC_CDECL    S4R_CreateEventEngine();                                                    /* 0x583170 */
 int   CC_CDECL    S4R_GetSystemLanguage();                                                    /* 0x5825a0 */
 bool  CC_CDECL    S4R_RegisterLibraries();                                                    /* 0x4ec100 */
-CTextManager *CC_CDECL S4R_CreateTextManager(int language);                                   /* 0x4f5650 */
+resources::CTextManager *CC_CDECL S4R_CreateTextManager(int language);                                   /* 0x4f5650 */
 ATOM  CC_CDECL    S4R_RegisterWindowClass(HINSTANCE hInstance);                               /* 0x581c00 */
 bool  CC_CDECL    S4R_RegisterConfigTables();                                                 /* 0x4ebd70 */
 void  CC_CDECL    S4R_ApplyConfigOverrides();                                                 /* 0x4e8ff0 */
@@ -465,13 +465,13 @@ bool  S4R_CreateGuiEngineWith(void *guiSet, int dialog, GuiDialogProc proc);    
 void  S4R_LoadStartScreensGuiSet();                                                           /* shared by 0x4d59c0, 0x4c2030, 0x4c43e0 */
 
 /* CConfigManager.cpp */
-CConfigManager *CC_CDECL S4R_GetConfig();                                                     /* 0x5994e0 */
+config::CConfigManager *CC_CDECL S4R_GetConfig();                                                     /* 0x5994e0 */
 void  CC_CDECL    S4R_LoadConfigFile(const char *name, const char *section);                  /* 0x4ebec0 */
 void  CC_CDECL    S4R_LoadConfigFiles();                                                      /* 0x4ebf70 */
 bool  CC_CDECL    S4R_CreateTextManagerFromConfig();                                          /* 0x4ec0d0 */
 void  CC_CDECL    S4R_SaveGameSettings();                                                     /* 0x4bf870 */
 void  CC_CDECL    S4R_ReadSettings();                                                         /* 0x4e8490 */
-void  CC_CDECL    S4R_SetPlayerName(MsvcWString name);                                        /* 0x4e90a0 */
+void  CC_CDECL    S4R_SetPlayerName(msvc6::MsvcWString name);                                        /* 0x4e90a0 */
 void  CC_CDECL    S4R_LoadAINames();                                                          /* 0x4e9220 */
 #define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) void CC_CDECL S4R_ConfigVarInit_##n();
 #include "config/configvars.inc"
@@ -510,7 +510,7 @@ int CC_CDECL     S4R_NeighbourY(int y, int dir); /* 0x4b29b0 */
 int CC_CDECL     S4R_RandomDirection();          /* 0x4b29e0 */
 
 /* CSavegame.cpp */
-bool  CC_CDECL    S4R_WriteSave(const MsvcString *name); /* 0x4e5d10 */
+bool  CC_CDECL    S4R_WriteSave(const msvc6::MsvcString *name); /* 0x4e5d10 */
 void  CC_CDECL    S4R_WriteSection(CMapFile *f, const char *name, const char *alt); /* 0x4e5c50 */
 void  CC_CDECL    S4R_WriteObject(CMapFile *f, unsigned id, unsigned a, void *obj, const char *name, const char *alt); /* 0x4e5cd0 */
 bool  CC_CDECL    S4R_SaveCurrent(CMapFile *f); /* 0x4e7270 */
@@ -561,8 +561,8 @@ void  CC_CDECL    S4R_GuiSound(int which);                                      
 
 /* CGameSettings.cpp (CGameSettings and its hook targets: CGameSettings.hpp) */
 extern "C" {
-bool        CC_CDECL S4R_ShowHtml(MsvcString file, MsvcString params);                        /* 0x4ed430 */
-MsvcString *CC_CDECL S4R_FileTitle(MsvcString *out, const MsvcString *path);                  /* 0x4efdf0 */
+bool        CC_CDECL S4R_ShowHtml(msvc6::MsvcString file, msvc6::MsvcString params);                        /* 0x4ed430 */
+msvc6::MsvcString *CC_CDECL S4R_FileTitle(msvc6::MsvcString *out, const msvc6::MsvcString *path);                  /* 0x4efdf0 */
 }
 
 /* CGfxManager.cpp (CGfxManager and its hook targets: CGfxManager.hpp) */

@@ -5,7 +5,7 @@
 #include "msvc6.h"
 #include "io/CFileEx.hpp"
 
-/* CGfxManager (CGfxManager.cpp, GfxManager.cpp of the original; the object at g_pGfxManager): the graphics
+/* CGfxManager (CGfxManager.cpp, GfxManager.cpp of the original; the object at resources::CGfxManager::Current()): the graphics
  * files Gfx\<n>.* of the game and the GUI. File n consists of the images (.gfx, memory-mapped), four index
  * lists read into memory - .gil (image offsets), .dil (direction -> first image), .jil (job -> first
  * direction), .sil (settler/sequence -> first job) - a palette (.p2x/.pax, mapped) and the palette offset
@@ -15,9 +15,9 @@
 namespace resources {
 struct GfxMapped {              /* a memory-mapped file */
     uint8_t  *data;             /* +0 */
-    uint8_t   mapped;           /* +4: data is the CFileEx's mapping (else a heap block) */
+    uint8_t   mapped;           /* +4: data is the io::CFileEx's mapping (else a heap block) */
     uint8_t   pad[3];
-    CFileEx  *file;             /* +8 */
+    io::CFileEx  *file;             /* +8 */
     unsigned  size;             /* +0xC */
 };
 }
@@ -31,25 +31,28 @@ namespace resources {
 class CGfxManager {             /* 0xCA8 bytes, vtable 0x604B0C (two GUI image getters) */
 public:
     const void  *vptr;                      /* +0x000 */
-    GfxMapped    palette[GFX_FILES];        /* +0x004 */
+    resources::GfxMapped    palette[GFX_FILES];        /* +0x004 */
     uintptr_t   *paletteIndex[GFX_FILES];   /* +0x2A4: .pil / .pi2, entries relative to the palette */
-    GfxIndexList gil[GFX_FILES];            /* +0x34C: -> pointers into gfx[n].data */
-    GfxIndexList dil[GFX_FILES];            /* +0x49C: -> pointers into gil[n].data */
-    GfxIndexList jil[GFX_FILES];            /* +0x5EC: -> pointers into dil[n].data */
-    GfxIndexList sil[GFX_FILES];            /* +0x73C: offsets into jil[n].data */
-    GfxMapped    gfx[GFX_FILES];            /* +0x88C */
+    resources::GfxIndexList gil[GFX_FILES];            /* +0x34C: -> pointers into gfx[n].data */
+    resources::GfxIndexList dil[GFX_FILES];            /* +0x49C: -> pointers into gil[n].data */
+    resources::GfxIndexList jil[GFX_FILES];            /* +0x5EC: -> pointers into dil[n].data */
+    resources::GfxIndexList sil[GFX_FILES];            /* +0x73C: offsets into jil[n].data */
+    resources::GfxMapped    gfx[GFX_FILES];            /* +0x88C */
     uint32_t     unusedB2C[GFX_FILES];      /* +0xB2C: cleared by the constructor, not used */
     uint32_t     unusedBD4[GFX_FILES];      /* +0xBD4: not used */
-    MsvcString   m_path;                    /* +0xC7C: "Gfx" */
+    msvc6::MsvcString   m_path;                    /* +0xC7C: "Gfx" */
     uint8_t      m_highColor;               /* +0xC8C: 6xx files (else 5xx) */
     uint8_t      m_landscapeHigh;           /* +0xC8D: .gh5/.gh6 landscape textures (else .gl5/.gl6) */
     uint8_t      pad8e[2];
     int          m_guiFile;                 /* +0xC90: the file loaded as GUI images (type 9), -1: none */
-    MsvcString   m_error;                   /* +0xC94: text of the last error message box */
+    msvc6::MsvcString   m_error;                   /* +0xC94: text of the last error message box */
     uint8_t      m_addOn;                   /* +0xCA4 */
     uint8_t      m_missionCD;               /* +0xCA5 */
     uint8_t      m_altLandscape;            /* +0xCA6: landscape file 0x29 instead of 2 */
     uint8_t      padca7;
+
+    /* g_pGfxManager (0xA32A1C): the pointer variable of the object (reference: the game assigns it) */
+    static CGfxManager *&Current() { return GAME_VAR(CGfxManager *, 0x00A32A1C); }
 
     CGfxManager(bool highColor, bool addOn, bool missionCD);
     ~CGfxManager();
@@ -67,64 +70,64 @@ public:
     bool     LoadSil(int file, int version);
     bool     LoadPalette(int file, int version, bool gui);
     bool     LoadPaletteIndex(int file, int version, bool gui);
-    uint8_t *LoadFile(MsvcString name, unsigned *size, int version);
-    CFileEx *MapFile(MsvcString name, int version);
-    void     ShowError(MsvcString text);
+    uint8_t *LoadFile(msvc6::MsvcString name, unsigned *size, int version);
+    io::CFileEx *MapFile(msvc6::MsvcString name, int version);
+    void     ShowError(msvc6::MsvcString text);
 };
 }
-static_assert(sizeof(CGfxManager) == 0xCA8, "CGfxManager");
+static_assert(sizeof(resources::CGfxManager) == 0xCA8, "resources::CGfxManager");
 
 /* hook targets */
 namespace resources {
 struct GfxImage;
 }
 extern "C" {
-CGfxManager *CC_THISCALL S4R_CGfxManager_ctor(CGfxManager *self, bool highColor, bool addOn, bool missionCD);
-void     CC_THISCALL S4R_CGfxManager_dtor(CGfxManager *self);
-bool     CC_THISCALL S4R_CGfxManager_Init(CGfxManager *self);
-void     CC_THISCALL S4R_CGfxManager_SetAltLandscape(CGfxManager *self, bool on);
-bool     CC_THISCALL S4R_CGfxManager_EnableGfxFile(CGfxManager *self, int file, int type, bool mapped, int version);
-bool     CC_THISCALL S4R_CGfxManager_DisableGfxFile(CGfxManager *self, int file);
-bool     CC_THISCALL S4R_CGfxManager_LoadGfx(CGfxManager *self, int file, bool mapped, int version);
-bool     CC_THISCALL S4R_CGfxManager_LoadGil(CGfxManager *self, int file, int version);
-bool     CC_THISCALL S4R_CGfxManager_LoadDil(CGfxManager *self, int file, int version);
-bool     CC_THISCALL S4R_CGfxManager_LoadJil(CGfxManager *self, int file, int version);
-bool     CC_THISCALL S4R_CGfxManager_LoadSil(CGfxManager *self, int file, int version);
-bool     CC_THISCALL S4R_CGfxManager_LoadPalette(CGfxManager *self, int file, int version, bool gui);
-bool     CC_THISCALL S4R_CGfxManager_LoadPaletteIndex(CGfxManager *self, int file, int version, bool gui);
-uint8_t *CC_THISCALL S4R_CGfxManager_LoadFile(CGfxManager *self, MsvcString name, unsigned *size, int version);
-CFileEx *CC_THISCALL S4R_CGfxManager_MapFile(CGfxManager *self, MsvcString name, int version);
-void     CC_THISCALL S4R_CGfxManager_ShowError(CGfxManager *self, MsvcString text);
-bool     CC_THISCALL S4R_CGfxManager_PutAccessoryIcons(CGfxManager *self);
-bool     CC_THISCALL S4R_CGfxManager_PutLandscapeObjects(CGfxManager *self);
-unsigned CC_THISCALL S4R_CGfxManager_GetJobFrameCount(CGfxManager *self, unsigned file, unsigned job, int dir);
-bool     CC_THISCALL S4R_CGfxManager_GetJobRange(CGfxManager *self, unsigned file, int job, int *first, int *last);
-MsvcString *CC_CDECL S4R_GfxConcat(MsvcString *out, const MsvcString *a, const char *b);
-void     CC_THISCALL S4R_GfxGetGuiImage(CGfxManager *self, uintptr_t *out, unsigned idx);
-void     CC_THISCALL S4R_GfxGetGuiImage2(CGfxManager *self, uintptr_t *out, int idx, int unused);
-unsigned CC_THISCALL S4R_GfxSettlerFrames(CGfxManager *self, int race, unsigned job, int dir);
-void     CC_THISCALL S4R_GfxGetSettlerImage(CGfxManager *self, uintptr_t *out, int race, unsigned job, unsigned frame, int dir);
-void     CC_THISCALL S4R_GfxGetSettlerImage2(CGfxManager *self, uintptr_t *out, int race, unsigned job, int frame, int dir);
-unsigned CC_THISCALL S4R_GfxSettlerFirstJob(CGfxManager *self, int race, int seq);
-unsigned CC_THISCALL S4R_GfxSeqJob5(CGfxManager *self, int n);
-unsigned CC_THISCALL S4R_GfxSeqJob8(CGfxManager *self, int n);
-unsigned CC_THISCALL S4R_GfxSeqJob30(CGfxManager *self, int a, int n);
-int      CC_THISCALL S4R_GfxBuildingJobFirst(CGfxManager *self, int a, int n);
-unsigned CC_THISCALL S4R_GfxObjectFrames(CGfxManager *self, unsigned job);
-unsigned CC_THISCALL S4R_GfxFrames3(CGfxManager *self, unsigned job);
-unsigned CC_THISCALL S4R_GfxFrames30(CGfxManager *self, int a, unsigned job);
-unsigned CC_THISCALL S4R_GfxAnimalFrames(CGfxManager *self, unsigned job);
-unsigned CC_THISCALL S4R_GfxBuildingFrames(CGfxManager *self, int a, unsigned job);
-void     CC_THISCALL S4R_GfxGetBuildingImage(CGfxManager *self, uintptr_t *out, int b, unsigned job, unsigned flags, unsigned *pairs);
-void     CC_THISCALL S4R_GfxGetObjectImage(CGfxManager *self, GfxImage *out, unsigned job, unsigned frame, int dir);
-void     CC_THISCALL S4R_GfxGetObjectImage3(CGfxManager *self, uintptr_t *out, unsigned job, int dir, unsigned frame);
-void     CC_THISCALL S4R_GfxGetObjectImage3b(CGfxManager *self, uintptr_t *out, unsigned job, int dir, unsigned frame);
-void     CC_THISCALL S4R_GfxGetImage30(CGfxManager *self, uintptr_t *out, int a, unsigned job, int dir, unsigned frame, unsigned job2, int frame2);
-void     CC_THISCALL S4R_GfxGetAnimalImage(CGfxManager *self, uintptr_t *out, unsigned job, int dir, unsigned frame);
-void     CC_THISCALL S4R_GfxGetIconImage(CGfxManager *self, uintptr_t *out, unsigned n);
-unsigned CC_THISCALL S4R_GfxResourceFrames(CGfxManager *self, unsigned id);
-void     CC_THISCALL S4R_GfxGetResourceImage(CGfxManager *self, uintptr_t *out, unsigned id, int dir, unsigned frame);
-void     CC_THISCALL S4R_GfxGetImageRect(CGfxManager *self, int *out, int kind, int a, unsigned b);
+resources::CGfxManager *CC_THISCALL S4R_CGfxManager_ctor(resources::CGfxManager *self, bool highColor, bool addOn, bool missionCD);
+void     CC_THISCALL S4R_CGfxManager_dtor(resources::CGfxManager *self);
+bool     CC_THISCALL S4R_CGfxManager_Init(resources::CGfxManager *self);
+void     CC_THISCALL S4R_CGfxManager_SetAltLandscape(resources::CGfxManager *self, bool on);
+bool     CC_THISCALL S4R_CGfxManager_EnableGfxFile(resources::CGfxManager *self, int file, int type, bool mapped, int version);
+bool     CC_THISCALL S4R_CGfxManager_DisableGfxFile(resources::CGfxManager *self, int file);
+bool     CC_THISCALL S4R_CGfxManager_LoadGfx(resources::CGfxManager *self, int file, bool mapped, int version);
+bool     CC_THISCALL S4R_CGfxManager_LoadGil(resources::CGfxManager *self, int file, int version);
+bool     CC_THISCALL S4R_CGfxManager_LoadDil(resources::CGfxManager *self, int file, int version);
+bool     CC_THISCALL S4R_CGfxManager_LoadJil(resources::CGfxManager *self, int file, int version);
+bool     CC_THISCALL S4R_CGfxManager_LoadSil(resources::CGfxManager *self, int file, int version);
+bool     CC_THISCALL S4R_CGfxManager_LoadPalette(resources::CGfxManager *self, int file, int version, bool gui);
+bool     CC_THISCALL S4R_CGfxManager_LoadPaletteIndex(resources::CGfxManager *self, int file, int version, bool gui);
+uint8_t *CC_THISCALL S4R_CGfxManager_LoadFile(resources::CGfxManager *self, msvc6::MsvcString name, unsigned *size, int version);
+io::CFileEx *CC_THISCALL S4R_CGfxManager_MapFile(resources::CGfxManager *self, msvc6::MsvcString name, int version);
+void     CC_THISCALL S4R_CGfxManager_ShowError(resources::CGfxManager *self, msvc6::MsvcString text);
+bool     CC_THISCALL S4R_CGfxManager_PutAccessoryIcons(resources::CGfxManager *self);
+bool     CC_THISCALL S4R_CGfxManager_PutLandscapeObjects(resources::CGfxManager *self);
+unsigned CC_THISCALL S4R_CGfxManager_GetJobFrameCount(resources::CGfxManager *self, unsigned file, unsigned job, int dir);
+bool     CC_THISCALL S4R_CGfxManager_GetJobRange(resources::CGfxManager *self, unsigned file, int job, int *first, int *last);
+msvc6::MsvcString *CC_CDECL S4R_GfxConcat(msvc6::MsvcString *out, const msvc6::MsvcString *a, const char *b);
+void     CC_THISCALL S4R_GfxGetGuiImage(resources::CGfxManager *self, uintptr_t *out, unsigned idx);
+void     CC_THISCALL S4R_GfxGetGuiImage2(resources::CGfxManager *self, uintptr_t *out, int idx, int unused);
+unsigned CC_THISCALL S4R_GfxSettlerFrames(resources::CGfxManager *self, int race, unsigned job, int dir);
+void     CC_THISCALL S4R_GfxGetSettlerImage(resources::CGfxManager *self, uintptr_t *out, int race, unsigned job, unsigned frame, int dir);
+void     CC_THISCALL S4R_GfxGetSettlerImage2(resources::CGfxManager *self, uintptr_t *out, int race, unsigned job, int frame, int dir);
+unsigned CC_THISCALL S4R_GfxSettlerFirstJob(resources::CGfxManager *self, int race, int seq);
+unsigned CC_THISCALL S4R_GfxSeqJob5(resources::CGfxManager *self, int n);
+unsigned CC_THISCALL S4R_GfxSeqJob8(resources::CGfxManager *self, int n);
+unsigned CC_THISCALL S4R_GfxSeqJob30(resources::CGfxManager *self, int a, int n);
+int      CC_THISCALL S4R_GfxBuildingJobFirst(resources::CGfxManager *self, int a, int n);
+unsigned CC_THISCALL S4R_GfxObjectFrames(resources::CGfxManager *self, unsigned job);
+unsigned CC_THISCALL S4R_GfxFrames3(resources::CGfxManager *self, unsigned job);
+unsigned CC_THISCALL S4R_GfxFrames30(resources::CGfxManager *self, int a, unsigned job);
+unsigned CC_THISCALL S4R_GfxAnimalFrames(resources::CGfxManager *self, unsigned job);
+unsigned CC_THISCALL S4R_GfxBuildingFrames(resources::CGfxManager *self, int a, unsigned job);
+void     CC_THISCALL S4R_GfxGetBuildingImage(resources::CGfxManager *self, uintptr_t *out, int b, unsigned job, unsigned flags, unsigned *pairs);
+void     CC_THISCALL S4R_GfxGetObjectImage(resources::CGfxManager *self, resources::GfxImage *out, unsigned job, unsigned frame, int dir);
+void     CC_THISCALL S4R_GfxGetObjectImage3(resources::CGfxManager *self, uintptr_t *out, unsigned job, int dir, unsigned frame);
+void     CC_THISCALL S4R_GfxGetObjectImage3b(resources::CGfxManager *self, uintptr_t *out, unsigned job, int dir, unsigned frame);
+void     CC_THISCALL S4R_GfxGetImage30(resources::CGfxManager *self, uintptr_t *out, int a, unsigned job, int dir, unsigned frame, unsigned job2, int frame2);
+void     CC_THISCALL S4R_GfxGetAnimalImage(resources::CGfxManager *self, uintptr_t *out, unsigned job, int dir, unsigned frame);
+void     CC_THISCALL S4R_GfxGetIconImage(resources::CGfxManager *self, uintptr_t *out, unsigned n);
+unsigned CC_THISCALL S4R_GfxResourceFrames(resources::CGfxManager *self, unsigned id);
+void     CC_THISCALL S4R_GfxGetResourceImage(resources::CGfxManager *self, uintptr_t *out, unsigned id, int dir, unsigned frame);
+void     CC_THISCALL S4R_GfxGetImageRect(resources::CGfxManager *self, int *out, int kind, int a, unsigned b);
 }
 
 #endif

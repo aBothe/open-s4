@@ -1,6 +1,10 @@
 /* CRegistry.cpp - CRegistry (CRegistry.hpp) */
 #include "s4.h"
 
+#include "addons/CRegistry.hpp"
+
+using addons::CRegistry;
+
 /* 0x4f3020 - CRegistry::KeyExists(key): can HKLM\key be opened for reading? */
 bool CRegistry::KeyExists(const char *key)
 {

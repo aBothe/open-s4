@@ -20,6 +20,8 @@ typedef bool(CC_CDECL *GuiDialogProc)(int event, int ctrl, int param);
 namespace engine {
 class IGuiEngine {
 public:
+    /* g_pGuiEngine (0xA32A0C): the pointer variable of the GUI engine object (reference: the game assigns it) */
+    static IGuiEngine *&Current() { return GAME_VAR(IGuiEngine *, 0x00A32A0C); }
     bool Init(IGfxEngine *gfx, void *gfxManager, void *guiSet, int dialog, GuiDialogProc proc, int language)
     {
         return ((bool (CC_STDCALL *)(IGuiEngine *, IGfxEngine *, void *, void *, int, GuiDialogProc, int))IAT_PTR(0x005C12A8))(
@@ -54,8 +56,8 @@ public:
 };
 }
 #define GetGuiInterfaceVersion ((unsigned (CC_STDCALL *)(void))IAT_PTR(0x005C129C))
-#define IGuiEngine_ctor        ((IGuiEngine * (CC_THISCALL *)(void *))IAT_PTR(0x005C123C))
-#define IGuiEngine_dtor        ((void (CC_THISCALL *)(IGuiEngine *))IAT_PTR(0x005C1250))
+#define IGuiEngine_ctor        ((engine::IGuiEngine * (CC_THISCALL *)(void *))IAT_PTR(0x005C123C))
+#define IGuiEngine_dtor        ((void (CC_THISCALL *)(engine::IGuiEngine *))IAT_PTR(0x005C1250))
 #define GuiEngine2_EventProc   IAT_PTR(0x005C125C) /* bool __stdcall (SEventStruct&) */
 #define g_emptyText            ((const char *)0x006829C4) /* "" in the game's data */
 

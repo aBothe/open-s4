@@ -1,6 +1,9 @@
 /* CAddOn.cpp - CAddOn (CAddOn.hpp): Add-On (Trojans), detected by the files FILES_ADDON and the registry key Extra2 */
 #include "s4.h"
 
+using addons::CAddOn;
+using addons::IExtraCD;
+
 /* NULL-terminated file list in the game's data section */
 #define FILES_ADDON ((const char *const *)0x00654668)
 #define SCREEN_ADDON      0x1C

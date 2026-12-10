@@ -1,6 +1,9 @@
 /* CMissionCD2.cpp - CMissionCD2 (CMissionCD2.hpp): Mission CD 2 ("Die Neue Welt"), detected by the files FILES_MISSIONCD2 and the registry key Extra3 */
 #include "s4.h"
 
+using addons::CMissionCD2;
+using addons::IExtraCD;
+
 /* NULL-terminated file list in the game's data section */
 #define FILES_MISSIONCD2 ((const char *const *)0x006546AC)
 #define SCREEN_MISSIONCD2 0x28 /* MD2 and MD3 use the same id */

@@ -8,6 +8,10 @@
 namespace config {
 class CConfigManager {
 public:
+    /* g_pConfig (0xA32A34): the pointer variable the game reads its configuration through (reference: assigned at start-up) */
+    static CConfigManager *&Current() { return GAME_VAR(CConfigManager *, 0x00A32A34); }
+    /* g_pConfigManager (0xA32B6C): the singleton behind GetConfig (0x5994E0), created on first use */
+    static CConfigManager *&Manager() { return GAME_VAR(CConfigManager *, 0x00A32B6C); }
     void SetCommandLine(const char *sec, unsigned argc, char **argv)
     {
         ((void (CC_THISCALL *)(CConfigManager *, const char *, unsigned, char **))VFUNC(this, 2))(this, sec, argc, argv);
@@ -17,9 +21,9 @@ public:
         return ((int (CC_THISCALL *)(CConfigManager *, const char *, const char *, int))VFUNC(this, 3))(this, sec, key, def);
     }
     /* returns std::string: hidden out pointer first */
-    MsvcString *GetString(MsvcString *ret, const char *sec, const char *key, const MsvcString *def)
+    msvc6::MsvcString *GetString(msvc6::MsvcString *ret, const char *sec, const char *key, const msvc6::MsvcString *def)
     {
-        return ((MsvcString * (CC_THISCALL *)(CConfigManager *, MsvcString *, const char *, const char *, const MsvcString *))
+        return ((msvc6::MsvcString * (CC_THISCALL *)(CConfigManager *, msvc6::MsvcString *, const char *, const char *, const msvc6::MsvcString *))
                     VFUNC(this, 5))(this, ret, sec, key, def);
     }
     /* number of keys of a section (the playlist loader, CSoundManager.cpp, takes it as the number of entries) */
@@ -47,7 +51,11 @@ public:
 };
 }
 /* config entry: vfunc 5 = set from a std::string */
-#define ConfigEntry_SetString(e, s) ((void (CC_THISCALL *)(void *, const MsvcString *))VFUNC(e, 5))(e, s)
+#define ConfigEntry_SetString(e, s) ((void (CC_THISCALL *)(void *, const msvc6::MsvcString *))VFUNC(e, 5))(e, s)
+
+/* the nil node of the configuration's std::map (VC6 _Tree) shared by all maps of its type, and its reference count (CConfigManager.cpp) */
+#define g_configMapNil          GAME_VAR(void *, 0x00779884)
+#define g_configMapNilRefs      GAME_VAR(int, 0x00779880)
 
 /* its vtables (CConfigManager.cpp) */
 #define VTBL_ConfigManagerBase  ((const void *)0x00604EAC)

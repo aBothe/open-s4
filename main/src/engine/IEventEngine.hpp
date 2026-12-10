@@ -34,14 +34,16 @@ public:
     HWND   &Window() { return *(HWND *)((char *)this + 0x0C); }
     void  **&CurrentHandle() { return *(void ***)((char *)this + 0x18); }
     char   &InputBlocked() { return *((char *)this + 0x1C); } /* also the quit flag at shutdown */
+    /* g_pEventEngine (0xA32A10): the pointer variable of the event engine object (reference: the game assigns it) */
+    static IEventEngine *&Current() { return GAME_VAR(IEventEngine *, 0x00A32A10); }
 };
 }
 /* the inline constructor as the game expands it: the target handle is the event engine's current one */
-inline CEvn_Event::CEvn_Event(unsigned type_, unsigned wParam_, unsigned lParam_)
+inline engine::CEvn_Event::CEvn_Event(unsigned type_, unsigned wParam_, unsigned lParam_)
     : vtable(IAT_PTR(0x005C10A8)), type(type_), wParam(wParam_), lParam(lParam_), extra(0), handled(0)
 {
-    IEventEngine *engine = GAME_VAR(IEventEngine *, 0x00A32A10);
-    void        **target = engine ? engine->CurrentHandle() : NULL;
+    engine::IEventEngine *events = engine::IEventEngine::Current();
+    void        **target = events ? events->CurrentHandle() : NULL;
     extra = target ? (unsigned)(uintptr_t)*target : 0;
 }
 /* CEvn_Logic (vtable import 0x5C10AC): a CEvn_Event with three more fields, used for game commands.
@@ -62,8 +64,8 @@ struct CEvn_Logic : CEvn_Event {
 };
 }
 /* ??0CEvn_Event@@QAE@IIIE@Z (EventEngine.dll): CEvn_Event(type, wParam, lParam, flag) */
-#define CEvn_Event_ctor ((CEvn_Event * (CC_THISCALL *)(CEvn_Event *, unsigned, unsigned, unsigned, uint8_t))IAT_PTR(0x005C10B0))
-inline void CEvn_Logic::FromImport(CEvn_Logic *ev, unsigned type_, unsigned wParam_, uint8_t player_)
+#define CEvn_Event_ctor ((engine::CEvn_Event * (CC_THISCALL *)(engine::CEvn_Event *, unsigned, unsigned, unsigned, uint8_t))IAT_PTR(0x005C10B0))
+inline void engine::CEvn_Logic::FromImport(CEvn_Logic *ev, unsigned type_, unsigned wParam_, uint8_t player_)
 {
     CEvn_Event_ctor(ev, type_, wParam_, 0, 0);
     ev->vtable  = IAT_PTR(0x005C10AC);

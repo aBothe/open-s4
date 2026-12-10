@@ -1,6 +1,9 @@
 /* CMissionCD.cpp - CMissionCD (CMissionCD.hpp): Mission CD, detected by the files FILES_MISSIONCD and the registry key Extra1 */
 #include "s4.h"
 
+using addons::CMissionCD;
+using addons::IExtraCD;
+
 /* NULL-terminated file list in the game's data section */
 #define FILES_MISSIONCD ((const char *const *)0x00654650)
 #define SCREEN_MISSIONCD  0x12

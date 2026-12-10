@@ -19,7 +19,7 @@ struct SGfxRenderConfiguration {
     int      f20, f24;   /* always 0 */
 };
 }
-static_assert(sizeof(SGfxRenderConfiguration) == 0x28, "SGfxRenderConfiguration");
+static_assert(sizeof(engine::SGfxRenderConfiguration) == 0x28, "SGfxRenderConfiguration");
 #define GFX_CFG_LANDSCAPE_HW 0x01
 #define GFX_CFG_OBJECT_HW    0x02
 #define GFX_CFG_TEXTURE_HQ   0x04
@@ -38,6 +38,8 @@ typedef void *(CC_STDCALL *GfxReloadProc)(int what, bool a, bool b);
 namespace engine {
 class IGfxEngine {
 public:
+    /* g_pGfxEngine (0xA32A08): the pointer variable of the graphics engine object (reference: the game assigns it) */
+    static IGfxEngine *&Current() { return GAME_VAR(IGfxEngine *, 0x00A32A08); }
     bool InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &swError, int &hwError, int &hwInfo)
     {
         return ((bool (CC_STDCALL *)(IGfxEngine *, SGfxRenderConfiguration, bool, int *, int *, int *))IAT_PTR(0x005C11D4))(
@@ -98,8 +100,8 @@ public:
     static uint16_t ConvertRgbToHicol(int r, int g, int b) { return ((uint16_t (CC_STDCALL *)(int, int, int))IAT_PTR(0x005C1150))(r, g, b); }
 };
 }
-#define IGfxEngine_dtor ((void (CC_THISCALL *)(IGfxEngine *))IAT_PTR(0x005C11E8))
-#define IGfxEngine_ctor ((IGfxEngine * (CC_THISCALL *)(void *))IAT_PTR(0x005C11DC))
+#define IGfxEngine_dtor ((void (CC_THISCALL *)(engine::IGfxEngine *))IAT_PTR(0x005C11E8))
+#define IGfxEngine_ctor ((engine::IGfxEngine * (CC_THISCALL *)(void *))IAT_PTR(0x005C11DC))
 #define GetGfxInterfaceVersion ((unsigned (CC_STDCALL *)(void))IAT_PTR(0x005C11D8))
 #define GFX_INTERFACE_VERSION 0xE5
 

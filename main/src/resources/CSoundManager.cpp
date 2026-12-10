@@ -1,9 +1,9 @@
 /*
  * CSoundManager.cpp - the sound part of the game: CSoundManager (SoundManager.cpp of the original, the object
- * at g_pMusic) and the creation of the sound engine
+ * at resources::CSoundManager::Current()) and the creation of the sound engine
  *
- *   0x4EC7B0  create SoundEngine.dll's ISoundEngine (22050 Hz, voice chat) -> g_pSoundEngine
- *   0x4ECB50  create the CSoundManager and open snd\0.sil / snd\0.snd     -> g_pMusic
+ *   0x4EC7B0  create SoundEngine.dll's ISoundEngine (22050 Hz, voice chat) -> engine::ISoundEngine::Current()
+ *   0x4ECB50  create the CSoundManager and open snd\0.sil / snd\0.snd     -> resources::CSoundManager::Current()
  *   0x4F3380  constructor, 0x4F3410 destructor, 0x4F4690 OpenSoundFiles
  *   0x4F3680  PlaySoundFX: a random sample of a sound id from memory; 0x4F35F0 at a map position,
  *             0x4F3640 a GUI sound (0x5723D0 picks one of six), 0x4F35B0 the volume formula,
@@ -25,6 +25,21 @@
  */
 #include "s4.h"
 #include "util/Ftol.hpp"
+
+#include "io/CFile.hpp"
+#include "resources/CSoundManager.hpp"
+#include "msvc6.h"
+#include "engine/ISoundEngine.hpp"
+
+#include "io/CFileEx.hpp"
+
+using io::CFileEx;
+
+using io::CFile;
+using resources::CSoundManager;
+using msvc6::CatchTypeFrame;
+using engine::ISoundEngine;
+using msvc6::MsvcString;
 
 #define SOUNDMANAGER_CPP "D:\\Src\\SOURCESAFE\\SETTLERS4PROJECT\\S4_MAIN\\Main\\SoundManager.cpp"
 
@@ -119,30 +134,30 @@ bool CC_CDECL S4R_InitSoundEngine()
             *(const void **)mem = VTBL_SoundEngine;
             engine              = (ISoundEngine *)mem;
         }
-        g_pSoundEngine = engine;
+        engine::ISoundEngine::Current() = engine;
         if (engine) {
             if (engine->Init(g_emptyText, 22050, true, 16, 28, 4)) {
-                S4R_Trace(engine->VCStart(g_pEventEngine, 1) ? "INIT VOICE-CHAT COMPLETE" : "INIT VOICE-CHAT FAILED");
-                g_pSoundEngine->SetTimerInterval(0x47);
+                S4R_Trace(engine->VCStart(engine::IEventEngine::Current(), 1) ? "INIT VOICE-CHAT COMPLETE" : "INIT VOICE-CHAT FAILED");
+                engine::ISoundEngine::Current()->SetTimerInterval(0x47);
             } else {
-                if (g_pSoundEngine)
-                    CppDeleteObject(g_pSoundEngine, 0);
-                g_pSoundEngine = NULL;
+                if (engine::ISoundEngine::Current())
+                    CppDeleteObject(engine::ISoundEngine::Current(), 0);
+                engine::ISoundEngine::Current() = NULL;
             }
         }
     }
-    S4R_Log("sound engine %s", g_pSoundEngine ? "created" : "NOT created");
-    return g_pSoundEngine != NULL;
+    S4R_Log("sound engine %s", engine::ISoundEngine::Current() ? "created" : "NOT created");
+    return engine::ISoundEngine::Current() != NULL;
 }
 
 /* 0x4ECB50 */
 bool CC_CDECL S4R_InitSoundManager()
 {
     void *mem = game_new(sizeof(CSoundManager));
-    g_pMusic  = mem ? new (mem) CSoundManager : NULL;
+    resources::CSoundManager::Current()  = mem ? new (mem) CSoundManager : NULL;
     /* bug of the original kept: no test for NULL (a failed allocation crashes here) */
-    bool ok = g_pMusic->OpenSoundFiles();
-    S4R_Log("sound manager: %u samples, sound files %s", g_pMusic->m_sampleCount, ok ? "open" : "NOT open");
+    bool ok = resources::CSoundManager::Current()->OpenSoundFiles();
+    S4R_Log("sound manager: %u samples, sound files %s", resources::CSoundManager::Current()->m_sampleCount, ok ? "open" : "NOT open");
     return ok;
 }
 
@@ -170,8 +185,8 @@ CSoundManager::CSoundManager()
 /* 0x4F3410 */
 CSoundManager::~CSoundManager()
 {
-    if (g_pSoundEngine)
-        g_pSoundEngine->StopPlayback();
+    if (engine::ISoundEngine::Current())
+        engine::ISoundEngine::Current()->StopPlayback();
     if (m_sndFile) {
         void *base = FileEx_Base(m_sndFile); /* IFileEx::Close (virtual, slot 8) */
         ((void (CC_THISCALL *)(void *, const char *, int))VFUNC(base, 8))(base, FILEEX_H, 0x92);
@@ -257,7 +272,7 @@ bool CSoundManager::OpenSoundFiles()
         m_samples[i]    = offset ? (SoundSample *)(m_sndData + (offset & ~3u)) : NULL;
         /* quirk of the original kept: the volumes are read per sample, with the name of the sound id
            of the same number ("<INVALID>" from sample 0x6D on), and PlaySoundFX indexes them by sound id */
-        m_sampleVolumes[i] = g_pConfig->GetInt("SOUND_VOLUMES", SoundName(i), 100);
+        m_sampleVolumes[i] = config::CConfigManager::Current()->GetInt("SOUND_VOLUMES", SoundName(i), 100);
     }
     FileEx_Destruct(&sil);
     return true;
@@ -292,8 +307,8 @@ void CSoundManager::CalcPosition(int x, int y, int *volume, int *pan)
         *pan    = 0x7F;
         return;
     }
-    int w  = g_pGfxEngine->GetOutputWidth();
-    int h  = g_pGfxEngine->GetOutputHeight();
+    int w  = engine::IGfxEngine::Current()->GetOutputWidth();
+    int h  = engine::IGfxEngine::Current()->GetOutputHeight();
     int dx = (w >> 1) - sx, dy = (h >> 1) - sy;
     /* 100 at the screen centre, 0 at the corners */
     *volume = 100 - (dy * dy + dx * dx) * 100 / ((h * h + w * w) >> 2);
@@ -323,7 +338,7 @@ unsigned CSoundManager::PlaySoundFX(unsigned id, int volume, int pan, int a, int
             __builtin_debugtrap();
         return 0;
     }
-    if (!g_pSoundEngine)
+    if (!engine::ISoundEngine::Current())
         return 0;
     const SoundFxEntry &fx  = g_soundFx[id];
     unsigned            idx = (unsigned)crt_rand() % fx.count + fx.first;
@@ -336,7 +351,7 @@ unsigned CSoundManager::PlaySoundFX(unsigned id, int volume, int pan, int a, int
     }
     int level = CalcVolume(m_soundVolume, m_sampleVolumes[id], volume);
     if (sample->type == 1)
-        return g_pSoundEngine->PlaySoundFromMemory(sample->data, ".wav", sample->size, level, pan, a, loop);
+        return engine::ISoundEngine::Current()->PlaySoundFromMemory(sample->data, ".wav", sample->size, level, pan, a, loop);
     S4R_Trace("CSoundManager::PlaySoundFX : Sound %s has unknown Type %d.", SoundName(id), sample->type);
     return 0;
 }
@@ -363,47 +378,47 @@ unsigned CSoundManager::PlayGuiSound(unsigned id)
 void CC_CDECL S4R_GuiSound(int which)
 {
     if (which >= 0 && which < 6)
-        g_pMusic->PlayGuiSound(g_guiSounds[which]);
+        resources::CSoundManager::Current()->PlayGuiSound(g_guiSounds[which]);
 }
 
 /* 0x4F37A0: a speech file (mission briefings) */
 unsigned CSoundManager::PlaySpeech(const char *file, int volume, int a)
 {
-    if (!g_pSoundEngine)
+    if (!engine::ISoundEngine::Current())
         return 0;
-    return g_pSoundEngine->PlaySoundFile(file, volume, a);
+    return engine::ISoundEngine::Current()->PlaySoundFile(file, volume, a);
 }
 
 /* 0x4F4470: stop the ambient sounds and all playback (speech) */
 void CSoundManager::StopSounds()
 {
-    if (!g_pSoundEngine)
+    if (!engine::ISoundEngine::Current())
         return;
     for (int i = 0; i < AMBIENT_SLOTS; i++)
-        if (g_pSoundEngine->IsRunning(g_ambientSlots[i].handle))
-            g_pSoundEngine->StopSample(g_ambientSlots[i].handle);
-    g_pSoundEngine->StopPlayback();
+        if (engine::ISoundEngine::Current()->IsRunning(g_ambientSlots[i].handle))
+            engine::ISoundEngine::Current()->StopSample(g_ambientSlots[i].handle);
+    engine::ISoundEngine::Current()->StopPlayback();
 }
 
 /* 0x4F44D0 */
 void CSoundManager::StopSample(unsigned h)
 {
-    if (g_pSoundEngine)
-        g_pSoundEngine->StopSample(h);
+    if (engine::ISoundEngine::Current())
+        engine::ISoundEngine::Current()->StopSample(h);
 }
 
 /* 0x4F4B00: true without a sound engine */
 bool CSoundManager::IsRunning(unsigned h)
 {
-    if (!g_pSoundEngine)
+    if (!engine::ISoundEngine::Current())
         return true;
-    return g_pSoundEngine->IsRunning(h);
+    return engine::ISoundEngine::Current()->IsRunning(h);
 }
 
 /* 0x4F37D0 / 0x4F3840: volumes 0..100 */
 void CSoundManager::SetMusicVolume(int v)
 {
-    if (!g_pSoundEngine)
+    if (!engine::ISoundEngine::Current())
         return;
     m_musicVolume = v;
     m_musicLevel  = m_masterVolume * v / 100;
@@ -411,12 +426,12 @@ void CSoundManager::SetMusicVolume(int v)
         m_musicLevel = 0x7F;
     else if (m_musicLevel < 0)
         m_musicLevel = 0;
-    g_pSoundEngine->ChangeStreamVolume(m_musicLevel);
+    engine::ISoundEngine::Current()->ChangeStreamVolume(m_musicLevel);
 }
 
 void CSoundManager::SetSoundVolume(int v)
 {
-    if (!g_pSoundEngine)
+    if (!engine::ISoundEngine::Current())
         return;
     m_soundVolume = v;
     m_soundLevel  = m_masterVolume * v / 100;
@@ -424,7 +439,7 @@ void CSoundManager::SetSoundVolume(int v)
         m_soundLevel = 0x7F;
     else if (m_soundLevel < 0)
         m_soundLevel = 0;
-    g_pSoundEngine->ChangeSoundVolume(m_soundLevel);
+    engine::ISoundEngine::Current()->ChangeSoundVolume(m_soundLevel);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -434,8 +449,8 @@ void CSoundManager::SetSoundVolume(int v)
 /* 0x4F4450 */
 void CSoundManager::StopMusic()
 {
-    if (g_pSoundEngine)
-        g_pSoundEngine->StopStreams();
+    if (engine::ISoundEngine::Current())
+        engine::ISoundEngine::Current()->StopStreams();
     m_race = -2;
 }
 
@@ -443,7 +458,7 @@ void CSoundManager::StopMusic()
    and a folder, every mp3 file of the folder in one playlist. Nothing happens while `race` is loaded. */
 unsigned CSoundManager::PlayMusic(int race, int start, const char *dir)
 {
-    if (!g_pSoundEngine)
+    if (!engine::ISoundEngine::Current())
         return 0;
     if (m_race == race)
         return g_musicHandle;
@@ -455,7 +470,7 @@ unsigned CSoundManager::PlayMusic(int race, int start, const char *dir)
         return 0;
     }
     m_race        = race;
-    g_musicHandle = g_pSoundEngine->StartPlaylist(start, m_musicLevel);
+    g_musicHandle = engine::ISoundEngine::Current()->StartPlaylist(start, m_musicLevel);
     return g_musicHandle;
 }
 
@@ -465,20 +480,20 @@ unsigned CSoundManager::PlayMusicDir(const char *dir) { return PlayMusic(-1, 0, 
 /* 0x4F44F0: switch to another of the loaded playlists (CLogic: 0 settle, 1 fight, 3 dark land) */
 unsigned CSoundManager::ChangePlaylist(int list)
 {
-    if (!g_pSoundEngine)
+    if (!engine::ISoundEngine::Current())
         return 0;
-    return g_pSoundEngine->ChangePlaylist(list, m_musicLevel);
+    return engine::ISoundEngine::Current()->ChangePlaylist(list, m_musicLevel);
 }
 
 /* 0x4F38D0: one playlist with every "*.mp3" of a folder, 2.5 s cross-fade */
 bool CSoundManager::LoadDirPlaylist(const char *dir)
 {
-    if (!g_pSoundEngine)
+    if (!engine::ISoundEngine::Current())
         return false;
     m_race = -1;
     StopMusic(); /* sets it to -2 again; PlayMusic sets it afterwards */
-    g_pSoundEngine->CreatePlaylists(1);
-    g_pSoundEngine->InitPlaylist(0, 0);
+    engine::ISoundEngine::Current()->CreatePlaylists(1);
+    engine::ISoundEngine::Current()->InitPlaylist(0, 0);
     MsvcString title, folder;
     title.InitEmpty();
     folder.InitEmpty();
@@ -503,7 +518,7 @@ bool CSoundManager::LoadDirPlaylist(const char *dir)
     do {
         title.Assign(folder);
         StrAppend(&title, found.cFileName);
-        g_pSoundEngine->AddTitleToPlaylist(0, &title, 2500);
+        engine::ISoundEngine::Current()->AddTitleToPlaylist(0, &title, 2500);
     } while (FindNextFileA(find, &found));
     FindClose(find);
     folder.Free();
@@ -514,10 +529,10 @@ bool CSoundManager::LoadDirPlaylist(const char *dir)
 /* 0x4F3C10 */
 bool CSoundManager::LoadPlaylists(int race, const char *dir)
 {
-    if (!g_pSoundEngine)
+    if (!engine::ISoundEngine::Current())
         return false;
     StopMusic();
-    g_pSoundEngine->CreatePlaylists(6);
+    engine::ISoundEngine::Current()->CreatePlaylists(6);
     if (race < 0) {
         for (int i = 0; i < 6; i++)
             LoadRacePlaylists(i, dir);
@@ -569,17 +584,17 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
         MsvcString_Concat(&tmp, &section, "_FADETIME");
         fadeSection.Assign(tmp);
         tmp.Free();
-        int count = g_pConfig->GetKeyCount(section.CStr());
+        int count = config::CConfigManager::Current()->GetKeyCount(section.CStr());
         if (count <= 0)
             continue;
-        g_pSoundEngine->InitPlaylist(list, 0);
+        engine::ISoundEngine::Current()->InitPlaylist(list, 0);
         for (int i = 0; i < count; i++) {
             char num[12];
             crt_sprintf(num, "%d", i);
             MsvcString_Concat(&tmp, &raceName, num);
             key.Assign(tmp);
             tmp.Free();
-            g_pConfig->GetString(&tmp, section.CStr(), key.CStr(), &empty);
+            config::CConfigManager::Current()->GetString(&tmp, section.CStr(), key.CStr(), &empty);
             file.Assign(tmp);
             tmp.Free();
             if (!MSVCP60_NeCStr(&file, g_emptyText))
@@ -604,7 +619,7 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
                 ok = TryOpenClose(&f, &file);
             }
             if (ok)
-                g_pSoundEngine->AddTitleToPlaylist(list, &file, g_pConfig->GetInt(fadeSection.CStr(), key.CStr(), 0));
+                engine::ISoundEngine::Current()->AddTitleToPlaylist(list, &file, config::CConfigManager::Current()->GetInt(fadeSection.CStr(), key.CStr(), 0));
 
             /* ~CFile() */
             f.vptr = VTBL_CFile;
@@ -630,12 +645,12 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
 
 void CSoundManager::Update()
 {
-    if (!g_pSoundEngine)
+    if (!engine::ISoundEngine::Current())
         return;
     int mapX, mapY;
-    int h = g_pGfxEngine->GetOutputHeight();
-    int w = g_pGfxEngine->GetOutputWidth();
-    g_pGfxEngine->GetClosestMapPoint(w >> 1, h >> 1, mapX, mapY);
+    int h = engine::IGfxEngine::Current()->GetOutputHeight();
+    int w = engine::IGfxEngine::Current()->GetOutputWidth();
+    engine::IGfxEngine::Current()->GetClosestMapPoint(w >> 1, h >> 1, mapX, mapY);
     const uint8_t *sector = g_mapSectors + ((mapY >> 4) * 64 + (mapX >> 4)) * 0x2A;
     int            volume, pan;
     CalcPosition(mapX, mapY, &volume, &pan);
@@ -644,12 +659,12 @@ void CSoundManager::Update()
     for (int i = 0; i < AMBIENT_SLOTS; i++) {
         AmbientSlot &slot = g_ambientSlots[i];
         if (sector[0x27] & (uint8_t)g_ambientMask[i]) {
-            if (!g_pSoundEngine->IsRunning(slot.handle)) {
+            if (!engine::ISoundEngine::Current()->IsRunning(slot.handle)) {
                 /* start silent and fade in over 0.5 s */
                 unsigned handle = PlaySoundFX(g_ambientSound[i], 0, pan, 100, 1);
                 if ((int)handle > 0) {
                     slot.handle = handle;
-                    g_pSoundEngine->Fade(handle, volume, 500);
+                    engine::ISoundEngine::Current()->Fade(handle, volume, 500);
                     slot.fadingIn  = 1;
                     slot.fadingOut = 0;
                 } else {
@@ -657,21 +672,21 @@ void CSoundManager::Update()
                     slot.fadingOut = 0;
                 }
             } else {
-                if (volume <= g_pSoundEngine->GetVolume(slot.handle))
+                if (volume <= engine::ISoundEngine::Current()->GetVolume(slot.handle))
                     slot.fadingIn = 0;
                 if (!slot.fadingIn) {
-                    g_pSoundEngine->ChangePan(slot.handle, pan);
-                    g_pSoundEngine->ChangeVolume(slot.handle, volume);
+                    engine::ISoundEngine::Current()->ChangePan(slot.handle, pan);
+                    engine::ISoundEngine::Current()->ChangeVolume(slot.handle, volume);
                 }
                 slot.fadingOut = 0;
             }
-        } else if (g_pSoundEngine->IsRunning(slot.handle) && !slot.fadingOut) {
-            g_pSoundEngine->Fade(slot.handle, 0, 500);
+        } else if (engine::ISoundEngine::Current()->IsRunning(slot.handle) && !slot.fadingOut) {
+            engine::ISoundEngine::Current()->Fade(slot.handle, 0, 500);
             slot.fadingOut = 1;
             slot.fadingIn  = 0;
         }
-        if (!g_pSoundEngine->IsRunning(slot.handle)) {
-            g_pSoundEngine->StopSample(slot.handle);
+        if (!engine::ISoundEngine::Current()->IsRunning(slot.handle)) {
+            engine::ISoundEngine::Current()->StopSample(slot.handle);
             slot.fadingOut = 0;
             slot.fadingIn  = 0;
             slot.handle    = 0xFFFFFFFF;

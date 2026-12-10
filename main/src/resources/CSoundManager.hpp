@@ -5,7 +5,7 @@
 #include "msvc6.h"
 #include "io/CFileEx.hpp"
 
-/* CSoundManager.cpp: CSoundManager (SoundManager.cpp of the original), the object at g_pMusic: music playlists,
+/* CSoundManager.cpp: CSoundManager (SoundManager.cpp of the original), the object at resources::CSoundManager::Current(): music playlists,
    sound effects from snd\0.snd, speech files and the ambient sounds of the map; all through ISoundEngine */
 namespace resources {
 struct SoundSample {    /* an entry of snd\0.snd: type 1 = WAV data */
@@ -17,6 +17,8 @@ struct SoundSample {    /* an entry of snd\0.snd: type 1 = WAV data */
 namespace resources {
 class CSoundManager {   /* 0x1D8 bytes */
 public:
+    /* g_pMusic (0xA32A20): the pointer variable of the sound manager (reference: the game assigns it) */
+    static CSoundManager *&Current() { return GAME_VAR(CSoundManager *, 0x00A32A20); }
     CSoundManager();                                               /* 0x4f3380 */
     ~CSoundManager();                                              /* 0x4f3410 */
     bool     OpenSoundFiles();                                     /* 0x4f4690 */
@@ -47,38 +49,38 @@ public:
     int           m_musicVolume;    /* +0x10: 0..100 */
     int           m_soundVolume;    /* +0x14: 0..100 */
     int           m_masterVolume;   /* +0x18: 100 */
-    SoundSample **m_samples;        /* +0x1C: per sample, inside m_sndData */
+    resources::SoundSample **m_samples;        /* +0x1C: per sample, inside m_sndData */
     int          *m_sampleVolumes;  /* +0x20: [SOUND_VOLUMES], indexed by sample but read by sound id */
     unsigned      m_sampleCount;    /* +0x24 */
     float         m_levels[101];    /* +0x28: i / 100, not read by the sound manager */
-    MsvcString    m_str;            /* +0x1BC: never assigned */
+    msvc6::MsvcString    m_str;            /* +0x1BC: never assigned */
     uint32_t     *m_silData;        /* +0x1CC: snd\0.sil: 0x14-byte header, then the offset of each sample */
-    CFileEx      *m_sndFile;        /* +0x1D0: snd\0.snd, kept open */
+    io::CFileEx      *m_sndFile;        /* +0x1D0: snd\0.snd, kept open */
     uint8_t      *m_sndData;        /* +0x1D4: its data */
 };
 }
-static_assert(sizeof(CSoundManager) == 0x1D8, "CSoundManager");
-CSoundManager *CC_THISCALL S4R_CSoundManager_ctor(CSoundManager *self);
-void     CC_THISCALL S4R_CSoundManager_dtor(CSoundManager *self);
-bool     CC_THISCALL S4R_CSoundManager_OpenSoundFiles(CSoundManager *self);
-int      CC_THISCALL S4R_CSoundManager_CalcVolume(CSoundManager *self, int a, int b, int c);
-void     CC_THISCALL S4R_CSoundManager_CalcPosition(CSoundManager *self, int x, int y, int *volume, int *pan);
-unsigned CC_THISCALL S4R_CSoundManager_PlaySoundFX(CSoundManager *self, unsigned id, int volume, int pan, int a, int loop);
-unsigned CC_THISCALL S4R_CSoundManager_PlaySoundFXAt(CSoundManager *self, unsigned id, int x, int y, int loop);
-unsigned CC_THISCALL S4R_CSoundManager_PlayGuiSound(CSoundManager *self, unsigned id);
-unsigned CC_THISCALL S4R_CSoundManager_PlaySpeech(CSoundManager *self, const char *file, int volume, int a);
-void     CC_THISCALL S4R_CSoundManager_SetMusicVolume(CSoundManager *self, int v);
-void     CC_THISCALL S4R_CSoundManager_SetSoundVolume(CSoundManager *self, int v);
-unsigned CC_THISCALL S4R_CSoundManager_PlayMusic(CSoundManager *self, int race, int start, const char *dir);
-unsigned CC_THISCALL S4R_CSoundManager_PlayMusicDir(CSoundManager *self, const char *dir);
-void     CC_THISCALL S4R_CSoundManager_StopMusic(CSoundManager *self);
-void     CC_THISCALL S4R_CSoundManager_StopSounds(CSoundManager *self);
-void     CC_THISCALL S4R_CSoundManager_StopSample(CSoundManager *self, unsigned h);
-bool     CC_THISCALL S4R_CSoundManager_IsRunning(CSoundManager *self, unsigned h);
-unsigned CC_THISCALL S4R_CSoundManager_ChangePlaylist(CSoundManager *self, int list);
-void     CC_THISCALL S4R_CSoundManager_Update(CSoundManager *self);
-bool     CC_THISCALL S4R_CSoundManager_LoadDirPlaylist(CSoundManager *self, const char *dir);
-bool     CC_THISCALL S4R_CSoundManager_LoadPlaylists(CSoundManager *self, int race, const char *dir);
-bool     CC_THISCALL S4R_CSoundManager_LoadRacePlaylists(CSoundManager *self, int race, const char *dir);
+static_assert(sizeof(resources::CSoundManager) == 0x1D8, "resources::CSoundManager");
+resources::CSoundManager *CC_THISCALL S4R_CSoundManager_ctor(resources::CSoundManager *self);
+void     CC_THISCALL S4R_CSoundManager_dtor(resources::CSoundManager *self);
+bool     CC_THISCALL S4R_CSoundManager_OpenSoundFiles(resources::CSoundManager *self);
+int      CC_THISCALL S4R_CSoundManager_CalcVolume(resources::CSoundManager *self, int a, int b, int c);
+void     CC_THISCALL S4R_CSoundManager_CalcPosition(resources::CSoundManager *self, int x, int y, int *volume, int *pan);
+unsigned CC_THISCALL S4R_CSoundManager_PlaySoundFX(resources::CSoundManager *self, unsigned id, int volume, int pan, int a, int loop);
+unsigned CC_THISCALL S4R_CSoundManager_PlaySoundFXAt(resources::CSoundManager *self, unsigned id, int x, int y, int loop);
+unsigned CC_THISCALL S4R_CSoundManager_PlayGuiSound(resources::CSoundManager *self, unsigned id);
+unsigned CC_THISCALL S4R_CSoundManager_PlaySpeech(resources::CSoundManager *self, const char *file, int volume, int a);
+void     CC_THISCALL S4R_CSoundManager_SetMusicVolume(resources::CSoundManager *self, int v);
+void     CC_THISCALL S4R_CSoundManager_SetSoundVolume(resources::CSoundManager *self, int v);
+unsigned CC_THISCALL S4R_CSoundManager_PlayMusic(resources::CSoundManager *self, int race, int start, const char *dir);
+unsigned CC_THISCALL S4R_CSoundManager_PlayMusicDir(resources::CSoundManager *self, const char *dir);
+void     CC_THISCALL S4R_CSoundManager_StopMusic(resources::CSoundManager *self);
+void     CC_THISCALL S4R_CSoundManager_StopSounds(resources::CSoundManager *self);
+void     CC_THISCALL S4R_CSoundManager_StopSample(resources::CSoundManager *self, unsigned h);
+bool     CC_THISCALL S4R_CSoundManager_IsRunning(resources::CSoundManager *self, unsigned h);
+unsigned CC_THISCALL S4R_CSoundManager_ChangePlaylist(resources::CSoundManager *self, int list);
+void     CC_THISCALL S4R_CSoundManager_Update(resources::CSoundManager *self);
+bool     CC_THISCALL S4R_CSoundManager_LoadDirPlaylist(resources::CSoundManager *self, const char *dir);
+bool     CC_THISCALL S4R_CSoundManager_LoadPlaylists(resources::CSoundManager *self, int race, const char *dir);
+bool     CC_THISCALL S4R_CSoundManager_LoadRacePlaylists(resources::CSoundManager *self, int race, const char *dir);
 
 #endif

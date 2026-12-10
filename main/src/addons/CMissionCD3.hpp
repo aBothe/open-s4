@@ -4,19 +4,22 @@
 
 #include "msvc6.h"
 #include "addons/CExtraCD.hpp"
+#include "addons/IExtraCD.hpp"
 
 /* CMissionCD3.cpp */
 
 namespace addons {
 class CMissionCD3 : public CExtraCD {   /* Extra4: Mission CD 3 */
 public:
+    /* the IExtraCD pointer variable of this add-on (0x007B8B58), reference: the game assigns it */
+    static IExtraCD *&Current() { return GAME_VAR(IExtraCD *, 0x007B8B58); }
     void ShowStartScreen(int a, int b) override; /* 0x4e4640 */
     bool Detect() override;                      /* 0x4e45f0 */
 };
 }
 
-IExtraCD *CC_CDECL S4R_NewMissionCD3(); /* 0x4e3df0 */
-bool CC_THISCALL S4R_MissionCD3_Detect(CMissionCD3 *self);
-void CC_THISCALL S4R_MissionCD3_ShowStartScreen(CMissionCD3 *self, int a, int b);
+addons::IExtraCD *CC_CDECL S4R_NewMissionCD3(); /* 0x4e3df0 */
+bool CC_THISCALL S4R_MissionCD3_Detect(addons::CMissionCD3 *self);
+void CC_THISCALL S4R_MissionCD3_ShowStartScreen(addons::CMissionCD3 *self, int a, int b);
 
 #endif

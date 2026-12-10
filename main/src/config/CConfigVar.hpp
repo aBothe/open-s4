@@ -25,10 +25,10 @@ public:
     int m_value;                 /* +8: what the game reads, e.g. g_cfgPlayIntro is ShowVideos.m_value */
 };
 }
-CConfigVar *CC_THISCALL S4R_ConfigVarBase_ctor(CConfigVar *self, const char *section, const char *key, int a, int b);
-CStaticConfigVarInt *CC_THISCALL S4R_ConfigVar_ctor(CStaticConfigVarInt *self, const char *section, const char *key, int def);
-CStaticConfigVarInt *CC_THISCALL S4R_ConfigVar_DeletingDtor(CStaticConfigVarInt *self, int flags);
-void CC_THISCALL S4R_ConfigVar_dtor(CStaticConfigVarInt *self);
+config::CConfigVar *CC_THISCALL S4R_ConfigVarBase_ctor(config::CConfigVar *self, const char *section, const char *key, int a, int b);
+config::CStaticConfigVarInt *CC_THISCALL S4R_ConfigVar_ctor(config::CStaticConfigVarInt *self, const char *section, const char *key, int def);
+config::CStaticConfigVarInt *CC_THISCALL S4R_ConfigVar_DeletingDtor(config::CStaticConfigVarInt *self, int flags);
+void CC_THISCALL S4R_ConfigVar_dtor(config::CStaticConfigVarInt *self);
 #define VTBL_StaticConfigVarInt ((const void *)0x005C6E78) /* CStaticConfigVarInt (CConfigVar<int>) */
 #define VTBL_ConfigVarBase      ((const void *)0x00604F5C) /* base class during construction */
 #define VTBL_ConfigVar          ((const void *)0x005C5A40) /* CConfigVar: set by the destructor */

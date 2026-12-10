@@ -9,6 +9,8 @@
 namespace engine {
 class ISoundEngine {
 public:
+    /* g_pSoundEngine (0xA32A14): the pointer variable of the sound engine object (reference: the game assigns it) */
+    static ISoundEngine *&Current() { return GAME_VAR(ISoundEngine *, 0x00A32A14); }
     void VCSetMicVolume(int v) { ((void (CC_STDCALL *)(ISoundEngine *, int))IAT_PTR(0x005C17FC))(this, v); }
     void VCSetVolume(int v) { ((void (CC_STDCALL *)(ISoundEngine *, int))IAT_PTR(0x005C1808))(this, v); }
     bool Init(const char *path, int rate, bool stereo, int bits, int channels, int a)
@@ -35,9 +37,9 @@ public:
     void ChangeSoundVolume(int v) { ((void (CC_STDCALL *)(ISoundEngine *, int))IAT_PTR(0x005C1868))(this, v); }
     void CreatePlaylists(int n) { ((void (CC_STDCALL *)(ISoundEngine *, int))IAT_PTR(0x005C1830))(this, n); }
     void InitPlaylist(int list, int a) { ((void (CC_STDCALL *)(ISoundEngine *, int, int))IAT_PTR(0x005C182C))(this, list, a); }
-    bool AddTitleToPlaylist(int list, MsvcString *file, int fadeTime)
+    bool AddTitleToPlaylist(int list, msvc6::MsvcString *file, int fadeTime)
     {
-        return ((bool (CC_STDCALL *)(ISoundEngine *, int, MsvcString *, int))IAT_PTR(0x005C1828))(this, list, file, fadeTime);
+        return ((bool (CC_STDCALL *)(ISoundEngine *, int, msvc6::MsvcString *, int))IAT_PTR(0x005C1828))(this, list, file, fadeTime);
     }
     unsigned StartPlaylist(int list, int volume) { return ((unsigned (CC_STDCALL *)(ISoundEngine *, int, int))IAT_PTR(0x005C1834))(this, list, volume); }
     unsigned ChangePlaylist(int list, int volume) { return ((unsigned (CC_STDCALL *)(ISoundEngine *, int, int))IAT_PTR(0x005C1844))(this, list, volume); }
@@ -51,9 +53,9 @@ public:
 };
 }
 #define GetSoundInterfaceVersion  ((unsigned (CC_STDCALL *)(void))IAT_PTR(0x005C1810))
-#define ISoundEngine_ctor         ((ISoundEngine * (CC_THISCALL *)(void *))IAT_PTR(0x005C1824))
+#define ISoundEngine_ctor         ((engine::ISoundEngine * (CC_THISCALL *)(void *))IAT_PTR(0x005C1824))
 #define VTBL_SoundEngine          ((const void *)0x005E879C) /* S4_Main's vtable of ISoundEngine (deleting destructor 0x4EC8E0) */
 #define SOUND_INTERFACE_VERSION   0x97
-#define ISoundEngine_Perform(e)   ((ISoundEngine *)(e))->Perform()
+#define ISoundEngine_Perform(e)   ((engine::ISoundEngine *)(e))->Perform()
 
 #endif

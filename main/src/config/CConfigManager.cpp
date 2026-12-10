@@ -22,6 +22,18 @@
  * and are still the original (manager vtable 0x604EF0).
  */
 #include "s4.h"
+#include "config/CConfigManager.hpp"
+#include "config/CConfigVar.hpp"
+#include "io/CFileSystem.hpp"
+#include "resources/CTextManager.hpp"
+
+using io::CFileSystem;
+
+using config::CConfigManager;
+using msvc6::CatchAllFrame;
+using msvc6::MsvcString;
+using msvc6::MsvcWString;
+using resources::CTextManager;
 
 extern int g_configVarsConstructed;    /* CConfigVar.cpp: how many of the variables' initializers ran */
 extern const unsigned g_configVarCount; /* CConfigVar.cpp: the size of the table */
@@ -32,8 +44,8 @@ extern const unsigned g_configVarCount; /* CConfigVar.cpp: the size of the table
 
 CConfigManager *CC_CDECL S4R_GetConfig()
 {
-    if (g_pConfigManager)
-        return g_pConfigManager;
+    if (CConfigManager::Manager())
+        return CConfigManager::Manager();
 
     /* The manager is a BaseLib class without RTTI; its members are original code, so the object is
      * built byte for byte as the inlined constructor does and keeps the original vtables. */
@@ -78,8 +90,8 @@ CConfigManager *CC_CDECL S4R_GetConfig()
         *(int *)(mgr + 0x1C)    = 0;
         *(const void **)mgr     = VTBL_ConfigManager;
     }
-    g_pConfigManager = (CConfigManager *)mgr;
-    return g_pConfigManager;
+    CConfigManager::Manager() = (CConfigManager *)mgr;
+    return CConfigManager::Manager();
 }
 
 /* ------------------------------------------------------------------------ */
@@ -94,7 +106,7 @@ void CC_CDECL S4R_LoadConfigFile(const char *name, const char *section)
         return;
     crt_snprintf(path, sizeof path - 1, "Config\\%s.cfg", name);
     path[sizeof path - 1] = '\0';
-    bool ok = g_pConfig->LoadFile(path, section);
+    bool ok = CConfigManager::Current()->LoadFile(path, section);
     S4R_Log("config file %s%s%s: %s", path, section ? " -> " : "", section ? section : "", ok ? "loaded" : "not loaded");
 }
 
@@ -125,7 +137,7 @@ void CC_CDECL S4R_LoadConfigFiles()
     path.res       = 0;
     bool found = g_pFileSystem->FindFile(&path, "Config\\MiscData1.cfg", 0x100002);
     if (found)
-        g_pConfig->LoadFile(path.ptr ? path.ptr : MsvcString_Nullstr, "MISCDATA1");
+        CConfigManager::Current()->LoadFile(path.ptr ? path.ptr : MsvcString_Nullstr, "MISCDATA1");
     path.Free();
     S4R_Log("%d of %u config variables constructed by the rebuilt initializers; ADVGAMESETTINGS.ShowVideos = %d",
             g_configVarsConstructed, g_configVarCount, g_cfgPlayIntro);
@@ -134,7 +146,7 @@ void CC_CDECL S4R_LoadConfigFiles()
 /* 0x4EC0D0 */
 bool CC_CDECL S4R_CreateTextManagerFromConfig()
 {
-    g_pTextManager = S4R_CreateTextManager(g_pConfig->GetInt("MISCDATA1", "Language", 0));
+    CTextManager::Current() = S4R_CreateTextManager(CConfigManager::Current()->GetInt("MISCDATA1", "Language", 0));
     return true;
 }
 
@@ -160,7 +172,7 @@ void CC_CDECL __attribute__((noinline)) S4R_SaveGameSettings()
 {
     volatile CatchAllFrame frame;
     if (CATCH_ALL_TRY(frame)) {
-        g_pConfig->Save("GAMESETTINGS", "Config\\GameSettings.cfg");
+        CConfigManager::Current()->Save("GAMESETTINGS", "Config\\GameSettings.cfg");
         CatchAll_End(frame);
     } else {
         S4R_Log("saving Config\\GameSettings.cfg failed (exception caught)");
@@ -181,7 +193,7 @@ void CC_CDECL S4R_SetPlayerName(MsvcWString name)
     size_t         n = crt_wcstombs(buf, w, crt_wcslen(w));
     buf[n]           = '\0';
 
-    void      *entry = g_pConfig->GetEntry("GAMESETTINGS", "PlayerName");
+    void      *entry = CConfigManager::Current()->GetEntry("GAMESETTINGS", "PlayerName");
     MsvcString value;
     value.Init(buf);
     ConfigEntry_SetString(entry, &value);
@@ -201,7 +213,7 @@ void CC_CDECL S4R_LoadAINames()
 
         MsvcString def, name, tmp;
         def.Init("AI Player");
-        g_pConfig->GetString(&name, "AINAMES", key, &def);
+        CConfigManager::Current()->GetString(&name, "AINAMES", key, &def);
         def.Free();
         game_operator_plus(&tmp, "(AI) ", &name);
         MSVCP60_AssignStr(&name, &tmp, 0, MSVCP60_npos);
@@ -221,7 +233,7 @@ static void ReadUrl(MsvcString *dst, const char *section, const char *key, const
 {
     MsvcString def, value, empty;
     def.Init("");
-    g_pConfig->GetString(&value, section, key, &def);
+    CConfigManager::Current()->GetString(&value, section, key, &def);
     MSVCP60_AssignStr(dst, &value, 0, MSVCP60_npos);
     value.Free();
     def.Free();
@@ -236,18 +248,18 @@ static void ReadUrl(MsvcString *dst, const char *section, const char *key, const
 void CC_CDECL S4R_ReadSettings()
 {
     /* command-line overrides of settings registered as config variables */
-    g_cfgFullscreen   = g_pConfig->GetInt("COMMANDLINE", "gfxfullscreen", g_cfgFullscreen) != 0;
-    g_cfgWindowWidth  = g_pConfig->GetInt("COMMANDLINE", "gfxwidth", g_cfgWindowWidth);
-    g_cfgWindowHeight = g_pConfig->GetInt("COMMANDLINE", "gfxheight", g_cfgWindowHeight);
-    g_cfgGfxMode      = g_pConfig->GetInt("COMMANDLINE", "gfxmode", g_cfgGfxMode);
-    g_cfgBorderScroll = g_pConfig->GetInt("COMMANDLINE", "borderscroll", g_cfgBorderScroll);
-    g_cfgScrollStep   = g_pConfig->GetInt("COMMANDLINE", "scrollstepvalue", g_cfgScrollStep);
+    g_cfgFullscreen   = CConfigManager::Current()->GetInt("COMMANDLINE", "gfxfullscreen", g_cfgFullscreen) != 0;
+    g_cfgWindowWidth  = CConfigManager::Current()->GetInt("COMMANDLINE", "gfxwidth", g_cfgWindowWidth);
+    g_cfgWindowHeight = CConfigManager::Current()->GetInt("COMMANDLINE", "gfxheight", g_cfgWindowHeight);
+    g_cfgGfxMode      = CConfigManager::Current()->GetInt("COMMANDLINE", "gfxmode", g_cfgGfxMode);
+    g_cfgBorderScroll = CConfigManager::Current()->GetInt("COMMANDLINE", "borderscroll", g_cfgBorderScroll);
+    g_cfgScrollStep   = CConfigManager::Current()->GetInt("COMMANDLINE", "scrollstepvalue", g_cfgScrollStep);
 
     /* player name: GAMESETTINGS.PlayerName, the Windows user name instead of "Player1", -playername overrides */
     MsvcString name, def, tmp;
     name.Init("");
     def.Init("Player1");
-    g_pConfig->GetString(&tmp, "GAMESETTINGS", "PlayerName", &def);
+    CConfigManager::Current()->GetString(&tmp, "GAMESETTINGS", "PlayerName", &def);
     MSVCP60_AssignStr(&name, &tmp, 0, MSVCP60_npos);
     tmp.Free();
     def.Free();
@@ -259,7 +271,7 @@ void CC_CDECL S4R_ReadSettings()
         if (strlen(user) != 0)
             MSVCP60_Assign(&name, user, strlen(user));
     }
-    g_pConfig->GetString(&tmp, "COMMANDLINE", "playername", &name);
+    CConfigManager::Current()->GetString(&tmp, "COMMANDLINE", "playername", &name);
     MSVCP60_AssignStr(&name, &tmp, 0, MSVCP60_npos);
     tmp.Free();
 

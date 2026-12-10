@@ -4,6 +4,9 @@
  */
 #include "s4.h"
 
+using config::CConfigVar;
+using config::CStaticConfigVarInt;
+
 /* ------------------------------------------------------------------------ */
 /* CConfigVar / CStaticConfigVarInt                                          */
 /* ------------------------------------------------------------------------ */
@@ -69,6 +72,7 @@ struct ConfigVarDef {
     uint8_t     bit;
 };
 }
+using config::ConfigVarDef;
 
 static const ConfigVarDef kConfigVars[] = {
 #define CONFIG_VAR(n, thunk, bytes, var, section, key, def, guard, bit) {var, section, key, def, guard, bit},
@@ -102,4 +106,7 @@ static void ConfigVarInit(const ConfigVarDef *d, void (CC_CDECL *destroy)())
     static void CC_CDECL ConfigVarDestroy_##n() { ConfigVarDestroy(&kConfigVars[n]); }        \
     void CC_CDECL S4R_ConfigVarInit_##n() { ConfigVarInit(&kConfigVars[n], ConfigVarDestroy_##n); }
 #include "config/configvars.inc"
+
+#include "config/CConfigVar.hpp"
+
 #undef CONFIG_VAR

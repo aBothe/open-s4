@@ -30,8 +30,8 @@ protected:
 bool CC_CDECL S4R_AllFilesExist(const char *const *files);
 
 /* hook entry points on the original members (CExtraCD.cpp) */
-bool CC_THISCALL S4R_ExtraCD_IsAvailable(CExtraCD *self);                      /* 0x4e43d0 */
-void CC_THISCALL S4R_ExtraCD_ShowMainScreen(CExtraCD *self, int a, int b);      /* 0x4e43f0 */
-void CC_THISCALL S4R_ExtraCD_LoadGuiSet(CExtraCD *self, const char *guiSetFile); /* 0x4e4180, ret 4 */
+bool CC_THISCALL S4R_ExtraCD_IsAvailable(addons::CExtraCD *self);                      /* 0x4e43d0 */
+void CC_THISCALL S4R_ExtraCD_ShowMainScreen(addons::CExtraCD *self, int a, int b);      /* 0x4e43f0 */
+void CC_THISCALL S4R_ExtraCD_LoadGuiSet(addons::CExtraCD *self, const char *guiSetFile); /* 0x4e4180, ret 4 */
 
 #endif

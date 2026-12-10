@@ -25,6 +25,15 @@
  * directly as well, so those keep hooks (S4R_ExtraCD_* below).
  */
 #include "s4.h"
+#include "addons/CRegistry.hpp"
+#include "game/CScreenManager.hpp"
+#include "io/CFileEx.hpp"
+#include "io/FileLookup.hpp"
+
+using game::CScreenManager;
+using io::CFileEx;
+using addons::CExtraCD;
+using io::S4R_FileExists;
 
 #define REGISTRY_ROOT "SOFTWARE\\BlueByte\\Settlers4\\"
 
@@ -72,7 +81,8 @@ bool CExtraCD::DetectExtra(const char *const *files, const char *keyName, const 
     bool filesOk = S4R_AllFilesExist(files);
     if (filesOk) {
         crt_snprintf(key, sizeof key, "%s%s", REGISTRY_ROOT, keyName);
-        ok = ((bool (CC_THISCALL *)(void *, const char *))VFUNC(g_pRegistry, 0))(g_pRegistry, key);
+        addons::CRegistry *registry = addons::CRegistry::Current();
+        ok = ((bool (CC_THISCALL *)(void *, const char *))VFUNC(registry, 0))(registry, key);
     }
     /* not in the original: report the answer, it decides which menu entries are shown */
     S4R_Log("add-on %-11s files %s, registry key %s%s -> %s", name, filesOk ? "present" : "MISSING",
@@ -106,7 +116,7 @@ void CExtraCD::LoadGuiSet(const char *guiSetFile)
     FileEx_Destruct(&f);
 }
 
-void CC_THISCALL S4R_ExtraCD_LoadGuiSet(CExtraCD *self, const char *guiSetFile) { self->LoadGuiSet(guiSetFile); }
+void CC_THISCALL S4R_ExtraCD_LoadGuiSet(addons::CExtraCD *self, const char *guiSetFile) { self->LoadGuiSet(guiSetFile); }
 
 /* load the add-on's GUI set on first use, then show its start screen unless it is already shown */
 void CExtraCD::ShowStartScreenOf(const char *guiSetFile, int screen, bool onlyIfNotShown, bool alwaysLoad, int a, int b)
@@ -120,5 +130,5 @@ void CExtraCD::ShowStartScreenOf(const char *guiSetFile, int screen, bool onlyIf
 }
 
 /* Entry points for the hooks on the original member functions (qualified calls, no virtual dispatch) */
-bool CC_THISCALL S4R_ExtraCD_IsAvailable(CExtraCD *self) { return self->CExtraCD::IsAvailable(); }
-void CC_THISCALL S4R_ExtraCD_ShowMainScreen(CExtraCD *self, int a, int b) { self->CExtraCD::ShowMainScreen(a, b); }
+bool CC_THISCALL S4R_ExtraCD_IsAvailable(addons::CExtraCD *self) { return self->CExtraCD::IsAvailable(); }
+void CC_THISCALL S4R_ExtraCD_ShowMainScreen(addons::CExtraCD *self, int a, int b) { self->CExtraCD::ShowMainScreen(a, b); }
