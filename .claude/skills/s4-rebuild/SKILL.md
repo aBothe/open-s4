@@ -38,6 +38,17 @@ helper structs in a `.cpp` file.
   (`game::script`) -> networking (`game::net`) -> UI and flow (`game::states`).
 - One namespace per folder, named after it. Target state: the eco-sector classes move to `game::ecosector` (until then
   they stay in `game`, see below).
+- Target subgroups, by responsibility (one class per file; a group never depends on a more specific one):
+  - `io::file`: opening, reading and seeking files through the game's file system: `CFile`, `CFileEx`, `CFileSystem`,
+    `FileLookup`, `FileExists`.
+  - `io::archive`: reading game archives such as `game.lib`: `CLibraryArchive`.
+  - `io::stream`: byte streams in memory or to a string: `CMemStream`, `COStrStream`.
+  - `io::codec`: transforming bytes, ciphers and the packed format: `Cipher`, `PackedDecoder`, `PackedEncoder`,
+    `PackedSort`.
+  - `io::chunk`: the chunked map and save format, built on the groups above: `CMapFile` (and its parts), `ChunkRecord`.
+  - Other folders are split the same way when they mix responsibilities (for example `game::states` for menus and the
+    in-game HUD, `game::script` for the Lua bindings and the command tables).
+- The subgroup moves are separate batches, after the `game` batches are merged, one move per commit.
 - Use the namespace of the folder the class lives in: `engine/` -> `engine`, `io/` -> `io`, `config/` -> `config`,
   `addons/` -> `addons`, `util/` -> `util`, `resources/` -> `resources`, `game/` -> `game`, `game/ecosector/` -> `game` (the eco-sector classes keep the
   `game` namespace the rest of the code uses), `game/net/` -> `game::net`,
