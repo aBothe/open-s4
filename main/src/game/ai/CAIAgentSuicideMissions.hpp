@@ -1,6 +1,6 @@
 /* game/ai/CAIAgentSuicideMissions.hpp - CAIAgentSuicideMissions (RTTI name, vtable 0x5F7384): the suicide missions agent of
    a player's AI. Its constructor is inline in the owner's constructor (0x5128DB, original), so it is not rebuilt and its
-   size is not asserted. Its owner (+0x24) is the player's AI object. Its tick (slot 1, 0x5064D0) is not rebuilt yet.
+   size is not asserted. Its owner (+0x24) is the player's AI object. Its tick (slot 1, 0x5064D0) is rebuilt; its owner-side and node calls stay original.
    Load and Save are the base's (slots 3 and 4). Namespace game::ai. */
 #ifndef S4R_CAIAGENTSUICIDEMISSIONS_HPP
 #define S4R_CAIAGENTSUICIDEMISSIONS_HPP
@@ -23,5 +23,7 @@ static_assert(offsetof(game::ai::CAIAgentSuicideMissions, owner) == 0x24, "CAIAg
 /* hook entry points (the rebuilt code of CAIAgentSuicideMissions.cpp; thiscall) */
 game::ai::CAIAgentSuicideMissions *CC_THISCALL S4R_CAIAgentSuicideMissions_DeletingDtor(game::ai::CAIAgentSuicideMissions *self, uint32_t flags); /* 0x512BA0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentSuicideMissions_DtorBody(game::ai::CAIAgentSuicideMissions *self);                                                  /* 0x512BC0 (ret 0) */
+
+uint32_t CC_THISCALL S4R_CAIAgentSuicideMissions_Tick(game::ai::CAIAgentSuicideMissions *self, uint32_t arg1, uint32_t arg2);  /* 0x5064D0 (slot 1, ret 8) */
 
 #endif

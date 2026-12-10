@@ -1,6 +1,6 @@
 /* game/ai/CAIAgentThieves.hpp - CAIAgentThieves (RTTI name, vtable 0x5F736C): the thieves agent of a player's AI. Its
    constructor is inline in the owner's constructor (0x512910, original), so it is not rebuilt and its size is not asserted.
-   Its owner (+0x24) is the player's AI object. Its tick (slot 1, 0x506440, which returns 0) is not rebuilt yet. Load and
+   Its owner (+0x24) is the player's AI object. Its tick (slot 1, 0x506440) is a stub that returns 0 (BUGS.md 109), rebuilt as the stub. Load and
    Save are the base's (slots 3 and 4). Namespace game::ai. */
 #ifndef S4R_CAIAGENTTHIEVES_HPP
 #define S4R_CAIAGENTTHIEVES_HPP
@@ -23,5 +23,7 @@ static_assert(offsetof(game::ai::CAIAgentThieves, owner) == 0x24, "CAIAgentThiev
 /* hook entry points (the rebuilt code of CAIAgentThieves.cpp; thiscall) */
 game::ai::CAIAgentThieves *CC_THISCALL S4R_CAIAgentThieves_DeletingDtor(game::ai::CAIAgentThieves *self, uint32_t flags); /* 0x512C90 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentThieves_DtorBody(game::ai::CAIAgentThieves *self);                                              /* 0x512CB0 (ret 0) */
+
+uint32_t CC_THISCALL S4R_CAIAgentThieves_Tick(game::ai::CAIAgentThieves *self, uint32_t arg1, uint32_t arg2);  /* 0x506440 (slot 1, ret 8: returns 0) */
 
 #endif

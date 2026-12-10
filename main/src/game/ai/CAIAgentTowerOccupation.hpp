@@ -1,6 +1,6 @@
 /* game/ai/CAIAgentTowerOccupation.hpp - CAIAgentTowerOccupation (RTTI name, vtable 0x5F7354): the tower occupation agent of a
    player's AI. Its constructor is inline in the owner's constructor (0x512935, original), so it is not rebuilt and its size
-   is not asserted. Its owner (+0x24) is the player's AI object. Its tick (slot 1, 0x506460) is not rebuilt yet. Load and
+   is not asserted. Its owner (+0x24) is the player's AI object. Its tick (slot 1, 0x506460) is rebuilt; its owner-side calls stay original. Load and
    Save are the base's (slots 3 and 4). Namespace game::ai. */
 #ifndef S4R_CAIAGENTTOWEROCCUPATION_HPP
 #define S4R_CAIAGENTTOWEROCCUPATION_HPP
@@ -23,5 +23,6 @@ static_assert(offsetof(game::ai::CAIAgentTowerOccupation, owner) == 0x24, "CAIAg
 /* hook entry points (the rebuilt code of CAIAgentTowerOccupation.cpp; thiscall) */
 game::ai::CAIAgentTowerOccupation *CC_THISCALL S4R_CAIAgentTowerOccupation_DeletingDtor(game::ai::CAIAgentTowerOccupation *self, uint32_t flags); /* 0x512B70 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentTowerOccupation_DtorBody(game::ai::CAIAgentTowerOccupation *self);                                                  /* 0x512B90 (ret 0) */
+uint32_t CC_THISCALL S4R_CAIAgentTowerOccupation_Tick(game::ai::CAIAgentTowerOccupation *self, uint32_t arg1, uint32_t arg2);                  /* 0x506460 (slot 1, ret 8) */
 
 #endif

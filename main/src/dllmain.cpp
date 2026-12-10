@@ -1194,6 +1194,9 @@ static const hooks::Hook kHooks[] = {
     {0x00512CB0, {0xE9, 0x3B, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentThieves_DtorBody, "CAIAgentThieves destructor body"},
     {0x00512B70, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentTowerOccupation_DeletingDtor, "CAIAgentTowerOccupation deleting destructor"},
     {0x00512B90, {0xE9, 0x5B, 0x05, 0xFF, 0xFF}, (void *)S4R_CAIAgentTowerOccupation_DtorBody, "CAIAgentTowerOccupation destructor body"},
+    {0x00506460, {0x53, 0x55, 0x8B, 0xE9, 0x33}, (void *)S4R_CAIAgentTowerOccupation_Tick, "CAIAgentTowerOccupation::Tick (slot 1)"},
+    {0x005064D0, {0x53, 0x8B, 0xD9, 0x8B, 0x43}, (void *)S4R_CAIAgentSuicideMissions_Tick, "CAIAgentSuicideMissions::Tick (slot 1)"},
+    {0x00506440, {0x33, 0xC0, 0xC2, 0x08, 0x00}, (void *)S4R_CAIAgentThieves_Tick, "CAIAgentThieves::Tick (slot 1)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

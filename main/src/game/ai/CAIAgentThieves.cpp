@@ -1,7 +1,7 @@
 /*
  * CAIAgentThieves.cpp - CAIAgentThieves (CAIAgentThieves.hpp), the thieves agent (vtable 0x5F736C). Rebuilt: the deleting
  * destructor (0x512C90) and the body (0x512CB0, a jump to the base body). The constructor is inline in the owner's
- * constructor (original); the tick (slot 1, 0x506440) is not rebuilt yet.
+ * constructor (original); the tick (slot 1, 0x506440) is the stub that returns 0.
  */
 #include "s4.h"
 #include "game/ai/CAIAgent.hpp"
@@ -22,4 +22,14 @@ CAIAgentThieves *CC_THISCALL S4R_CAIAgentThieves_DeletingDtor(CAIAgentThieves *s
     if (flags & 1)
         game_delete(self);
     return self;
+}
+
+/* 0x506440 (ret 8): slot 1, the tick. The original is a stub: it returns 0 and does nothing (BUGS.md 109). The two stack
+   arguments are not read by the original. */
+uint32_t CC_THISCALL S4R_CAIAgentThieves_Tick(CAIAgentThieves *self, uint32_t arg1, uint32_t arg2)
+{
+    (void)self;
+    (void)arg1;
+    (void)arg2;
+    return 0;
 }
