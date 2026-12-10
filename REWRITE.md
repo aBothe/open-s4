@@ -119,7 +119,9 @@ Outside the menus (the larger blocks, unchanged):
 3. **Animals, roles and buildings**: animals about 17 KB (`game/animals` has the first parts); path finding (CWalking*,
    CAStar64*) and the AI (CAI*, about 60 classes). The AI manager CAIMain (the object at 0x7D8FE0) has its tick and the
    player slots 7 and 8 rebuilt (`game/ai/`, README); its constructor, IsActive, Stop, the event, the save and the
-   other 58 AI classes are still original.
+   other 58 AI classes are still original. Entities (branch `entities`): CSettler's destructors and the settler pool's
+   free are rebuilt (`game/CSettler.cpp`); its creation constructor and Save, CBuilding, the about 40 role classes,
+   CVehicle, CPile and their info classes are still original.
 4. **Network**: CSimpleNet, CGameHost, CClient, about 20 KB; needs multiplayer tests.
 5. **In-game GUI dialog procedures**: about 130 KB, 7.5 KB done.
 
