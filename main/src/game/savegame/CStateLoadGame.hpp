@@ -3,11 +3,13 @@
 #define S4R_CSTATELOADGAME_HPP
 
 #include "msvc6.h"
+#include "engine/IEventEngine.hpp"
+#include "game/CGameSettings.hpp"
 #include "game/states/CGameState.hpp"
 
 /* the list of the save games of one kind (dialog 6), CStateLoadGame.cpp; 0xC bytes, vtable 0x5D91A0 */
 namespace game::savegame {
-class CStateLoadGame : public CGameState {
+class CStateLoadGame : public game::states::CGameState {
 public:
     int saveType; /* +4: game kind (CGameSettings +0x290) the saves must have: 3 single player, 1 / 2 network */
     int subType;  /* +8: passed to the save list, which does not use it */
@@ -15,27 +17,35 @@ public:
     explicit CStateLoadGame(int param);            /* 0x4cac50: 0 -> (3, 4), 1 -> (3, 1), 2 -> (1, 0), 3 -> (2, 0) */
     ~CStateLoadGame() override;                    /* 0x4cad70 (deleting: 0x4cad50) */
     bool Run() override;                           /* 0x4caff0 */
-    bool HandleEvent(const CEvn_Event *ev) override; /* 0x4cadc0 */
+    bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4cadc0 */
     void Open();                                   /* 0x4cb060 */
-    static CGameState *CC_CDECL Create(int param); /* 0x4cab50 */
+    static game::states::CGameState *CC_CDECL Create(int param); /* 0x4cab50 */
 };
 }
-S4R_STATE_HOOKS(CStateLoadGame)
+
+/* the hook entry points of S4R_STATE_HOOKS (game/states/CGameState.hpp), written out here: the macro takes the
+   class name unqualified, and this class lives in game::savegame */
+game::savegame::CStateLoadGame *CC_THISCALL S4R_CStateLoadGame_ctor(game::savegame::CStateLoadGame *self, int param);
+game::savegame::CStateLoadGame *CC_THISCALL S4R_CStateLoadGame_DeletingDtor(game::savegame::CStateLoadGame *self, int flags);
+void CC_THISCALL S4R_CStateLoadGame_dtor(game::savegame::CStateLoadGame *self);
+bool CC_THISCALL S4R_CStateLoadGame_Run(game::savegame::CStateLoadGame *self);
+bool CC_THISCALL S4R_CStateLoadGame_HandleEvent(game::savegame::CStateLoadGame *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateLoadGame_Open(game::savegame::CStateLoadGame *self);
 
 /* the save list (globals at 0x7B65F0..0x7B660C and the table at 0x7B6618) */
 namespace game::savegame {
 struct SaveEntry {    /* 0x30 bytes */
-    MsvcString file;  /* "<name>.exe" as found in Save\ */
-    MsvcString name;  /* the file name up to ".exe": what the list shows and what is loaded */
-    MsvcString text;  /* the text stored in the save's header */
+    msvc6::MsvcString file;  /* "<name>.exe" as found in Save\ */
+    msvc6::MsvcString name;  /* the file name up to ".exe": what the list shows and what is loaded */
+    msvc6::MsvcString text;  /* the text stored in the save's header */
 };
 }
 void CC_CDECL     S4R_BuildSaveList(int saveType, int subType, int unused);                     /* 0x4cb080 */
 void CC_CDECL     S4R_FreeSaveList();                                                           /* 0x4cb520 */
-void CC_THISCALL  S4R_SaveEntry_dtor(SaveEntry *self);                                          /* 0x4cb560 */
-bool CC_CDECL     S4R_ReadSaveHeader(const char *path, int saveType, int unused, MsvcString *text); /* 0x4cb600 */
-void CC_CDECL     S4R_ReadSaveSettings(MsvcString *path, CGameSettings *gs, void *header);                 /* 0x4e69f0: settings from a save header */
-bool CC_CDECL     S4R_LoadSave(MsvcString name);                                                /* 0x4d5c50: the loader, destroys name */
+void CC_THISCALL  S4R_SaveEntry_dtor(game::savegame::SaveEntry *self);                          /* 0x4cb560 */
+bool CC_CDECL     S4R_ReadSaveHeader(const char *path, int saveType, int unused, msvc6::MsvcString *text); /* 0x4cb600 */
+void CC_CDECL     S4R_ReadSaveSettings(msvc6::MsvcString *path, game::CGameSettings *gs, void *header);   /* 0x4e69f0: settings from a save header */
+bool CC_CDECL     S4R_LoadSave(msvc6::MsvcString name);                                         /* 0x4d5c50: the loader, destroys name */
 bool CC_CDECL     S4R_LoadTypeDialogProc(int event, int ctrl, int param);                       /* 0x53c680, dialog 5 */
 void CC_CDECL     S4R_InitLoadTypeDialog();                                                     /* 0x53c650 */
 bool CC_CDECL     S4R_LoadGameDialogProc(int event, int ctrl, int param);                       /* 0x53c070, dialog 6 */

@@ -4,6 +4,17 @@
 #include "s4.h"
 #include "game/savegame/LoadStateCommon.hpp"
 
+#include "engine/IEventEngine.hpp"
+#include "game/CGameStateHandler.hpp"
+
+#include "engine/IGuiEngine.hpp"
+#include "resources/CTextManager.hpp"
+
+using engine::CEvn_Event;
+using game::CGameStateHandler;
+using game::savegame::CStateLoadType;
+using game::states::CGameState;
+
 CGameState *CC_CDECL CStateLoadType::Create(int param) { return new CStateLoadType(param); }
 
 CStateLoadType::CStateLoadType(int)

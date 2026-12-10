@@ -6,6 +6,11 @@
 #include "game/script/ScriptLoader.hpp"
 #include "io/CFileEx.hpp"
 
+#include "game/script/CGameScriptManager.hpp"
+#include "game/script/IScriptFile.hpp"
+
+using msvc6::CatchTypeFrame;
+
 #define g_luaState          GAME_VAR(void *, 0x00A340E4)                                  /* the current Lua state */
 #define LuaSetupOpen        ((void (CC_CDECL *)(void))0x005A4560)                         /* the Lua core's setup */
 #define LuaSetupLibs        ((void (CC_CDECL *)(void))0x005A6990)

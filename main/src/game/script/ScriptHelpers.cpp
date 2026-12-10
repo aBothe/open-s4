@@ -4,6 +4,8 @@
 #include "s4.h"
 #include "game/script/ScriptHelpers.hpp"
 
+#include "game/script/CGameScriptManager.hpp"
+
 #define g_luaState          GAME_VAR(void *, 0x00A340E4)                                      /* the current Lua state */
 #define lua_pushcclosure    ((void (CC_CDECL *)(void *, int))0x005A3CD0)                    /* (function, upvalues) */
 #define lua_setglobal       ((void (CC_CDECL *)(const char *))0x005A38B0)

@@ -5,8 +5,9 @@
 #include "game/script/CScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
 
+#include "game/script/CGameScriptManager.hpp"
+
 #define g_luaState          GAME_VAR(void *, 0x00A340E4)      /* the current Lua state (CGameScriptManager.cpp) */
-#define g_pScriptManager    GAME_VAR(game::script::CScriptManager *, 0x007792EC)
 
 
 
@@ -27,13 +28,13 @@ CScriptManager::CScriptManager(SLuaHolder *h)
     count  = 0;
     for (int i = 0; i < 0x40; i++)
         refs[i] = 0;
-    g_pScriptManager = this;
+    Current() = this;
     enabled = 0;
     S4R_RegisterCFunction(holder, (void *)S4R_ScriptRegFunc, g_scriptRegName);
 }
 
 /* 0x487cd0: the current manager is forgotten */
-CScriptManager::~CScriptManager() { g_pScriptManager = NULL; }
+CScriptManager::~CScriptManager() { Current() = NULL; }
 
 /* 0x487cf0: the index of the registered function that equals value (the Lua values compare as the game does), -1 */
 int CScriptManager::FindRef(int value)
@@ -74,8 +75,8 @@ void CScriptManager::Register()
 /* 0x487de0: reg_func(f) from a script: the current manager registers f */
 void CC_CDECL S4R_ScriptRegFunc()
 {
-    if (g_pScriptManager)
-        g_pScriptManager->Register();
+    if (game::script::CScriptManager::Current())
+        game::script::CScriptManager::Current()->Register();
 }
 
 /* hook entry points: qualified calls with `this` in ECX */

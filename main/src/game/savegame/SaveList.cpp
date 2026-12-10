@@ -4,6 +4,17 @@
 #include "s4.h"
 #include "game/savegame/LoadStateCommon.hpp"
 
+#include "addons/IExtraCD.hpp"
+#include "engine/IGuiEngine.hpp"
+
+using addons::IExtraCD;
+using engine::IGuiEngine;
+using game::savegame::SaveEntry;
+using game::savegame::SaveHeader;
+using msvc6::CatchAllFrame;
+using msvc6::MsvcFindData;
+using msvc6::MsvcString;
+
 
 /* the chunk file of the save (BaseLib, as in CSavegame.cpp) */
 namespace game::savegame {
@@ -14,6 +25,8 @@ struct SaveHeaderLocals {
     SaveHeader         header;
 };
 }
+
+using game::savegame::SaveHeaderLocals;
 
 /* the body of the try block of 0x4cb600 */
 static __attribute__((noinline)) bool ReadSaveHeaderTry(SaveHeaderLocals *l, const char *path, int saveType,

@@ -11,8 +11,11 @@
 #include "game/script/ScriptHelpers.hpp"
 #include "game/script/ScriptLoader.hpp"
 
+using game::script::CGameScriptManager;
+using game::script::SScriptHandlers;
+using game::script::SScriptRefs;
+
 #define g_luaState        GAME_VAR(void *, 0x00A340E4) /* the current Lua state */
-#define g_scriptObject    GAME_VAR(game::script::CGameScriptManager *, 0x007792A4) /* the object the commands use */
 #define lua_newtable      ((int (CC_CDECL *)(void))0x005A3840)   /* an empty table on the stack, its index (inferred from its callees) */
 #define lua_pushvalue     ((void (CC_CDECL *)(int))0x005A3E10)
 #define LUA_SCRIPT_VARS   "Vars"                                 /* the global table the library fills (the data cell 0x62CB38 points to it) */
@@ -153,7 +156,7 @@ CGameScriptManager::CGameScriptManager()
     buffer = NULL;
     bufferSize = 0;
     callback = NULL;
-    g_scriptObject = this;
+    Current() = this;
     Init();
 }
 

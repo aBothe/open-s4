@@ -16,6 +16,9 @@
 #include "io/CMapFile.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
 
+using msvc6::CatchTypeFrame;
+using msvc6::MsvcString;
+
 /* the parts that write themselves */
 /* the traders' list, built for the save only (0x14 bytes) */
 #define FUN_004b1340_Traders_ctor    ((void (CC_THISCALL *)(void *))0x004B1340)

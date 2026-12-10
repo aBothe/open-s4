@@ -44,6 +44,8 @@ struct SScriptHandlers {
 namespace game::script {
 class CGameScriptManager {
 public:
+    /* the current object (0x7792A4), set by the constructor and read by the script commands: a pointer, not the object */
+    static CGameScriptManager *&Current() { return GAME_VAR(CGameScriptManager *, 0x007792A4); }
     CGameScriptManager();                                    /* 0x47d740 (ret 0): empty handler lists, the object is the
                                                                 current one (0x7792A4), then Init */
     ~CGameScriptManager();                                   /* 0x47d7d0 (ret 0): Release */
@@ -106,20 +108,20 @@ int  CC_THISCALL S4R_SScriptHandlers_Find(game::script::SScriptHandlers *self, i
 void CC_THISCALL S4R_SScriptHandlers_Add(game::script::SScriptHandlers *self, int fn);
 void CC_THISCALL S4R_SScriptHandlers_Remove(game::script::SScriptHandlers *self, int fn);
 
-void CC_THISCALL S4R_CGameScriptManager_FireEvent0(CGameScriptManager *self, int ev);
-void CC_THISCALL S4R_CGameScriptManager_FireEvent1(CGameScriptManager *self, int ev, int a);
-void CC_THISCALL S4R_CGameScriptManager_FireEvent2(CGameScriptManager *self, int ev, int a, int b);
-void CC_THISCALL S4R_CGameScriptManager_FireEvent3(CGameScriptManager *self, int ev, int a, int b, int c);
-void CC_THISCALL S4R_CGameScriptManager_FireEvent4(CGameScriptManager *self, int ev, int a, int b, int c, int d);
-void CC_THISCALL S4R_CGameScriptManager_SetGlobalNumber(CGameScriptManager *self, const char *name, int value);
-void CC_THISCALL S4R_CGameScriptManager_Update(CGameScriptManager *self, unsigned tick);
-CGameScriptManager *CC_THISCALL S4R_CGameScriptManager_ctor(CGameScriptManager *self);
-void CC_THISCALL S4R_CGameScriptManager_Start(CGameScriptManager *self);
-void CC_THISCALL S4R_CGameScriptManager_Load(CGameScriptManager *self, const void *data, unsigned size);
-void CC_THISCALL S4R_CGameScriptManager_LoadScript(CGameScriptManager *self, const char *text, unsigned len, const char *file, int flag);
-void CC_STDCALL S4R_CGameScriptManager_LoadChunk(CGameScriptManager *self, void *s);
-void CC_STDCALL S4R_CGameScriptManager_SaveChunk(CGameScriptManager *self, void *s);
-void CC_THISCALL S4R_CGameScriptManager_StartResources(CGameScriptManager *self, int level, int a, int b, int c, int d);
-void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(CGameScriptManager *self, int flags);
+void CC_THISCALL S4R_CGameScriptManager_FireEvent0(game::script::CGameScriptManager *self, int ev);
+void CC_THISCALL S4R_CGameScriptManager_FireEvent1(game::script::CGameScriptManager *self, int ev, int a);
+void CC_THISCALL S4R_CGameScriptManager_FireEvent2(game::script::CGameScriptManager *self, int ev, int a, int b);
+void CC_THISCALL S4R_CGameScriptManager_FireEvent3(game::script::CGameScriptManager *self, int ev, int a, int b, int c);
+void CC_THISCALL S4R_CGameScriptManager_FireEvent4(game::script::CGameScriptManager *self, int ev, int a, int b, int c, int d);
+void CC_THISCALL S4R_CGameScriptManager_SetGlobalNumber(game::script::CGameScriptManager *self, const char *name, int value);
+void CC_THISCALL S4R_CGameScriptManager_Update(game::script::CGameScriptManager *self, unsigned tick);
+game::script::CGameScriptManager *CC_THISCALL S4R_CGameScriptManager_ctor(game::script::CGameScriptManager *self);
+void CC_THISCALL S4R_CGameScriptManager_Start(game::script::CGameScriptManager *self);
+void CC_THISCALL S4R_CGameScriptManager_Load(game::script::CGameScriptManager *self, const void *data, unsigned size);
+void CC_THISCALL S4R_CGameScriptManager_LoadScript(game::script::CGameScriptManager *self, const char *text, unsigned len, const char *file, int flag);
+void CC_STDCALL S4R_CGameScriptManager_LoadChunk(game::script::CGameScriptManager *self, void *s);
+void CC_STDCALL S4R_CGameScriptManager_SaveChunk(game::script::CGameScriptManager *self, void *s);
+void CC_THISCALL S4R_CGameScriptManager_StartResources(game::script::CGameScriptManager *self, int level, int a, int b, int c, int d);
+void CC_THISCALL S4R_CGameScriptManager_DeletingDtor(game::script::CGameScriptManager *self, int flags);
 
 #endif

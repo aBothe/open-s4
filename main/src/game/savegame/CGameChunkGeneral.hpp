@@ -99,6 +99,6 @@ void CC_FASTCALL S4R_CGameChunkGeneral_Crc(void *self);                         
 void CC_THISCALL S4R_CrcByte(uint32_t *crc, uint32_t b);                         /* 0x407F80 */
 void CC_THISCALL S4R_CrcBuffer(uint32_t *crc, const uint8_t *p, uint32_t n);     /* 0x407F30 */
 uint32_t CC_FASTCALL S4R_CrcHigh16(uint32_t *crc);                               /* 0x407EF0 */
-MsvcString *CC_CDECL S4R_DateString(MsvcString *out, int shortForm);             /* 0x4E2070 */
+msvc6::MsvcString *CC_CDECL S4R_DateString(msvc6::MsvcString *out, int shortForm); /* 0x4E2070 */
 
 #endif

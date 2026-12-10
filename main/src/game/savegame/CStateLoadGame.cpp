@@ -4,6 +4,21 @@
 #include "s4.h"
 #include "game/savegame/LoadStateCommon.hpp"
 
+#include "engine/IEventEngine.hpp"
+#include "engine/IGuiEngine.hpp"
+#include "game/CGameStateHandler.hpp"
+
+#include "engine/IGfxEngine.hpp"
+#include "resources/CTextManager.hpp"
+
+using engine::CEvn_Event;
+using engine::IGuiEngine;
+using game::CGameStateHandler;
+using game::savegame::CStateLoadGame;
+using game::savegame::SaveEntry;
+using game::states::CGameState;
+using msvc6::MsvcString;
+
 CGameState *CC_CDECL CStateLoadGame::Create(int param) { return new CStateLoadGame(param); }
 
 CStateLoadGame::CStateLoadGame(int param)

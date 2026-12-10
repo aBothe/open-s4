@@ -7,7 +7,8 @@
 #include "game/script/CScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
 
-#define g_scriptObject      GAME_VAR(game::script::CGameScriptManager *, 0x007792A4) /* the object of CGameScriptManager */
+using game::script::CGameScriptManager;
+
 #define g_luaState          GAME_VAR(void *, 0x00A340E4)                             /* the current Lua state */
 #define lua_getparam        ((int (CC_CDECL *)(int))0x005A35A0)
 #define lua_tonumber        ((double (CC_CDECL *)(int))0x005A3A50)
@@ -44,7 +45,7 @@ int CGameScriptManager::EventArgument(SLuaHolder *holder, int arg)
 /* request_event(f, e) / unrequest_event(f, e): one event, given as argument 2 */
 void CGameScriptManager::SingleEvent(bool add)
 {
-    CGameScriptManager *m = g_scriptObject;
+    CGameScriptManager *m = CGameScriptManager::Current();
     int index = ScriptFunctionIndex(m);
     if (index == -1)
         return;
@@ -56,7 +57,7 @@ void CGameScriptManager::SingleEvent(bool add)
  * with the first missing argument */
 void CGameScriptManager::ManyEvents(bool add)
 {
-    CGameScriptManager *m = g_scriptObject;
+    CGameScriptManager *m = CGameScriptManager::Current();
     SLuaHolder *holder = m->lua;
     int index = ScriptFunctionIndex(m);
     if (index == -1)
@@ -92,7 +93,7 @@ void CC_CDECL CGameScriptManager::UnrequestEvents() { ManyEvents(false); }
  * it anywhere. The rebuild does not build that text: the traceback has no visible effect and only reads the stack. */
 void CC_CDECL CGameScriptManager::ErrorMessage()
 {
-    CGameScriptManager *m = g_scriptObject;
+    CGameScriptManager *m = CGameScriptManager::Current();
     SLuaHolder *holder = m->lua;
     S4R_LuaCheckArg(holder, 1);
     g_luaState = holder->L;

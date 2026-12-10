@@ -13,6 +13,11 @@
 #include "s4.h"
 #include "game/savegame/CGameChunkGeneral.hpp"
 
+using game::savegame::CGameChunkGeneral;
+using game::savegame::GeneralEntry;
+using msvc6::MsvcString;
+using msvc6::MsvcTm;
+
 #define GAME_SETTINGS  GAME_VAR(char *, 0x007B65C0)     /* g_pGameSettingsObj (the settings object) */
 #define CRC_TABLE      ((const uint32_t *)0x00A34120)
 #define DATE_TABLE_DAY ((const char *)0x00653F24)      /* the month names of the day-first form, 6 bytes each */

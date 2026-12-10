@@ -4,6 +4,12 @@
 
 #include "s4.h"
 
+#include "game/CGameSettings.hpp"
+
+#include "engine/IGfxEngine.hpp"
+#include "engine/IGuiEngine.hpp"
+#include "resources/CTextManager.hpp"
+
 #define DLG_LOAD_TYPE 5
 #define DLG_LOAD_GAME 6
 
@@ -31,26 +37,26 @@
 #define g_loadRows      ((const int (*)[2])0x005FE01C)   /* [18]: name and text control of each row */
 #define LOAD_ROWS       18
 
-#define game_operator_plus_sc     ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))0x005B0118) /* string + "text" */
-#define g_briefingSubtitle        (*(MsvcString *)0x007B43FC) /* control 0x815 of the briefing, CStateLocalType.cpp */
+#define game_operator_plus_sc     ((msvc6::MsvcString * (CC_CDECL *)(msvc6::MsvcString *, const msvc6::MsvcString *, const char *))0x005B0118) /* string + "text" */
+#define g_briefingSubtitle        (*(msvc6::MsvcString *)0x007B43FC) /* control 0x815 of the briefing, CStateLocalType.cpp */
 
 /* MSVCRT, through the game's IAT */
 namespace msvc6 {
 struct MsvcFindData { unsigned attrib; int32_t timeCreate, timeAccess, timeWrite; uint32_t size; char name[260]; };
 }
-#define crt_findfirst   ((intptr_t (CC_CDECL *)(const char *, MsvcFindData *))IAT_PTR(0x005C1724))
-#define crt_findnext    ((int (CC_CDECL *)(intptr_t, MsvcFindData *))IAT_PTR(0x005C171C))
+#define crt_findfirst   ((intptr_t (CC_CDECL *)(const char *, msvc6::MsvcFindData *))IAT_PTR(0x005C1724))
+#define crt_findnext    ((int (CC_CDECL *)(intptr_t, msvc6::MsvcFindData *))IAT_PTR(0x005C171C))
 #define crt_mbsstr      ((unsigned char *(CC_CDECL *)(const unsigned char *, const unsigned char *))IAT_PTR(0x005C1734))
-#define MSVCP60_AppendN ((MsvcString * (CC_THISCALL *)(MsvcString *, const char *, unsigned))IAT_PTR(0x005C13BC))
+#define MSVCP60_AppendN ((msvc6::MsvcString * (CC_THISCALL *)(msvc6::MsvcString *, const char *, unsigned))IAT_PTR(0x005C13BC))
 
-static inline void Append(MsvcString &s, const char *text) { MSVCP60_AppendN(&s, text, (unsigned)strlen(text)); }
+static inline void Append(msvc6::MsvcString &s, const char *text) { MSVCP60_AppendN(&s, text, (unsigned)strlen(text)); }
 
-/* delete g_gameSettings (inlined: ~CGameSettings + operator delete) */
+/* delete g_gameSettings (inlined: ~game::CGameSettings + operator delete) */
 static inline void DeleteGameSettings()
 {
     char *gs = g_gameSettings;
     if (gs) {
-        ((CGameSettings *)gs)->~CGameSettings();
+        ((game::CGameSettings *)gs)->game::CGameSettings::~CGameSettings();
         game_delete(gs);
         g_gameSettings = NULL;
     }
@@ -88,7 +94,7 @@ struct SaveHeader {
     uint32_t    flags;    /* +4: version and the add-ons needed (CExtraCD.cpp) */
     int         campaign; /* +8: 0 = no campaign; 5..10 need the Mission CD */
     int         unk0C;
-    int         kind;     /* +0x10: the game kind (CGameSettings +0x290) */
+    int         kind;     /* +0x10: the game kind (game::CGameSettings +0x290) */
     uint8_t     unk14[0x164 - 0x14];
     char        text[0x42C - 0x164]; /* +0x164: the text shown in the list */
     char        subtitle[0x858 - 0x42C]; /* +0x42C: the text the loader keeps for the screen */

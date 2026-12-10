@@ -7,6 +7,11 @@
 #include "s4.h"
 #include "game/savegame/SaveGameWriter.hpp"
 
+#include "game/savegame/CGameChunkGeneral.hpp"
+#include "io/CMapFile.hpp"
+
+using msvc6::MsvcString;
+
 namespace game {
 namespace savegame {
 

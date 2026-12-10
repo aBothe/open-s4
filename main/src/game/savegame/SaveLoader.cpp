@@ -3,6 +3,20 @@
  */
 #include "s4.h"
 #include "game/savegame/LoadStateCommon.hpp"
+#include "game/CGameSettings.hpp"
+#include "game/CGameStateHandler.hpp"
+#include "game/net/CNetGame.hpp"
+#include "io/CMapFile.hpp"
+#include "resources/CGfxManager.hpp"
+
+using game::CGameSettings;
+using game::CGameStateHandler;
+using io::CMapFile;
+using msvc6::CatchAllFrame;
+using msvc6::CatchTypeFrame;
+using msvc6::MsvcString;
+using msvc6::MsvcWString;
+using resources::CGfxManager;
 
 /* what the catch bodies read of a CBBFileException (BB_Support.dll): +4 the cause, +8 the file name */
 namespace game::savegame {
@@ -19,6 +33,9 @@ struct LoaderLocals {
     const void        *logo; /* a CUserLogoChunk: only its vtable */
 };
 }
+
+using game::savegame::FileExceptionInfo;
+using game::savegame::LoaderLocals;
 
 /* ---------------------------------------------------------------------------
  * 0x4e69f0: the settings of a save or a map from the loader's header. Arguments: the path of the save, the

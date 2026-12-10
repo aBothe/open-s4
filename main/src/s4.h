@@ -308,11 +308,11 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define g_pSystemEventHandler   GAME_VAR(void *, 0x007B8EC8)  /* CGameStateEventHandle (IEvn_Handle) */
 /* the save list (CStateLoadGame.cpp); 0x7B65F0 is the lParam of the GUI commands 0x26B / 0x26C after saving */
 #define g_saveListInfo          GAME_VAR(int, 0x007B65F0)     /* 5 after CGameStateHandler::Init, meaning unknown */
-#define g_saveList              GAME_VAR(SaveEntry **, 0x007B65F4) /* = g_saveTable once a list was built */
+#define g_saveList              GAME_VAR(game::savegame::SaveEntry **, 0x007B65F4) /* = g_saveTable once a list was built */
 #define g_saveCount             GAME_VAR(int, 0x007B65F8)
 #define g_saveName              (*(msvc6::MsvcString *)0x007B65FC)   /* the save chosen in the list (without ".exe") */
 #define g_saveIsNetGame         GAME_VAR(uint8_t, 0x007B660C) /* the current game is a network game (kind 2) */
-#define g_saveTable             ((SaveEntry **)0x007B6618)    /* SaveEntry *[1000] */
+#define g_saveTable             ((game::savegame::SaveEntry **)0x007B6618)    /* SaveEntry *[1000] */
 #define g_pStartScreensGuiSet   GAME_VAR(void *, 0x007B875C)  /* "Menu\\GUISetStartscreens.dat" */
 
 /* The settings of the game to be started (CGameSettings? object of 0x4C4 bytes) */

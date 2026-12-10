@@ -13,6 +13,8 @@
 namespace game::script {
 class CScriptManager {
 public:
+    /* the current manager (0x7792EC), set by the constructor, cleared by the destructor: a pointer, not the object */
+    static CScriptManager *&Current() { return GAME_VAR(CScriptManager *, 0x007792EC); }
     explicit CScriptManager(SLuaHolder *holder);      /* 0x487c60 */
     ~CScriptManager();                                /* 0x487cd0 (deleting: 0x487cb0) */
     int  FindRef(int value);                          /* 0x487cf0: index of the registered function equal to value, -1 */
