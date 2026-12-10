@@ -127,7 +127,7 @@ Outside the menus (the larger blocks, unchanged):
    player slots 7 and 8 rebuilt (`game/ai/`, README); its constructor, IsActive, Stop, the event, the save and the
    other 58 AI classes are still original. Entities (branch `entities`): CSettler's destructors and the settler pool's
    free are rebuilt (`game/CSettler.cpp`); its creation constructor and Save stay original; CBuilding's constructors, destructor and the object pool's alloc and free are rebuilt (`game/CBuilding.cpp`, `game/CObjectLists.cpp`; its save, its slots 0 and 3 to 5 and the creator stay original; the role at +0x58 is an IBuildingRole, see CBuilding.hpp), the about 40 role classes,
-   CVehicle, CPile and their info classes are still original.
+   CPile is rebuilt (`game/CPile.cpp`: the creation and load constructors, the destructor body, the scalar deleting destructor, the pile pool's free; its save, getter and sub-object at +0x5C stay original; the role at +0x58 is an IPileRole whose slot 19 frees it, the same owned-pointer shape as CBuilding and CSettler; the shared addresses are in `game/EntityConstants.hpp`); CVehicle and their info classes are still original.
 4. **Network**: CSimpleNet, CGameHost, CClient, about 20 KB; needs multiplayer tests.
 5. **In-game GUI dialog procedures**: about 130 KB, 7.5 KB done.
 
