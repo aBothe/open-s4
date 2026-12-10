@@ -18,7 +18,7 @@
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_459470  ((void (CC_THISCALL *)(void *, ObjectBase *, int))0x00459470)  /* ret 8: the role's base release */
 #define ORIG_41B6F0  ((void (CC_THISCALL *)(void *, int, int, int, int))0x0041B6F0) /* ret 0x10: ecx = g_hunterObj; x, y, mark, 1 */
-#define ORIG_4F69B0  ((void (CC_CDECL *)(const char *, ...))0x004F69B0)             /* the trace printf */
+#define ORIG_4F69B0  S4R_Trace             /* the trace printf (0x4F69B0) */
 
 #define TEXT_UNKNOWN_EVENT   ((const char *)0x00629F0C)  /* "ConvertEventIntoGoal HunterRole - unknown event %u" */
 #define TEXT_GATHER_SENT     ((const char *)0x00629ED4)  /* "HunterRole: GATHER was sent to Hunter %d for Entity %d" */

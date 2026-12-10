@@ -7,6 +7,7 @@
 #include "game/states/MenuStateCommon.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
+#include "game/states/CStateVideo.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/states/campaigns/CStateCampaignDark.hpp"
 
@@ -19,7 +20,7 @@ using game::states::campaigns::CStateCampaignDark;
 #define CampaignDarkDialogProc    ((GuiDialogProc)0x00535270) /* original */
 #define CMD_DARK_START            0x64 /* wParam = the chosen mission (0..11) */
 #define CMD_DARK_LOCAL_TYPE       0x65 /* pushes the single player type menu; Esc sends it too */
-#define STATE_VIDEO_FACTORY       ((GameStateFactory)0x004DDE70)
+#define STATE_VIDEO_FACTORY       (&game::states::CStateVideo::Create) /* 0x4DDE70 */
 #define g_darkMenuId              GAME_VAR(int, 0x007B44F0)   /* set to 7 by this menu (see CStateCampaign3X3) */
 #define g_darkProgress            GAME_VAR(int, 0x007B4504)   /* GetCampaignProgress(4) when the menu opens */
 #define g_darkRenderInit          GAME_VAR(uint8_t, 0x007B4560)

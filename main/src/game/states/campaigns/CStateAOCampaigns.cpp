@@ -20,7 +20,7 @@ using game::states::campaigns::CStateAOCampaigns;
 #define AOCampaignsDialogProc   ((GuiDialogProc)0x00530D60) /* original: the add-on's main screen */
 #define g_aoCampRenderInit      GAME_VAR(uint8_t, 0x007B439C) /* bit 0: the last render time is set */
 #define g_aoCampLastRender      GAME_VAR(DWORD, 0x007B43A0)
-#define AO_MAIN_SCREEN_PROC     ((GuiDialogProc)0x00540420) /* original: the main menu's screens (ShowMainScreen) */
+#define AO_MAIN_SCREEN_PROC     S4R_MainScreenDialogProc /* 0x540420: the main menu's screens (ShowMainScreen) */
 #define g_aiLevelSaved          GAME_VAR(int, 0x007B8DF8)   /* the AI level as last written to the config */
 #define CMD_AO_LEAVE            0x1F42
 #define CMD_AO_MAIN_MENU        0x1F37

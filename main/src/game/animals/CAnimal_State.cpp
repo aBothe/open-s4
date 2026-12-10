@@ -7,12 +7,13 @@
  */
 #include "s4.h"
 #include "game/animals/CAnimal.hpp"
+#include "game/ObjectBase.hpp"
 
 namespace game {
 namespace animals {
 
 /* the object manager's sub-state function (thiscall, one argument; the object system's, not rebuilt) */
-#define OBJECT_SUBSTATE(self, value) ((void (CC_THISCALL *)(void *, int))0x00470C70)((self), (value))
+#define OBJECT_SUBSTATE(self, value) S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::ObjectBase *>(self), (value)) /* 0x470C70 */
 
 /* the virtual slot 32 of the animal (the record loader, 0x413950) */
 #define SLOT_SET_RECORD(self, flag) (((void (CC_THISCALL *)(void *, int))VFUNC((self), 32))((self), (flag)))

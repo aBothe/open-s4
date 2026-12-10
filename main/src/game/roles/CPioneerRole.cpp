@@ -4,6 +4,7 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/movement/CWalking.hpp"
 #include "game/roles/RoleEvent.hpp"
 
 /* states of the role (its byte at +0x04). The numbers are the case labels of the original; the names are guesses. */
@@ -34,7 +35,7 @@
 #define ORIG_451BA0      ((uint8_t (CC_THISCALL *)(void *, int, int, ObjectBase *, int))0x00451BA0)     /* ret 0x10 */
 #define ORIG_479FD0      ((void (CC_THISCALL *)(void *, int, int))0x00479FD0)                            /* ret 8: settler; pos, flag */
 #define ORIG_455660(id, x, y) ((void (CC_THISCALL *)(void *, int, int, int))0x00455660)(ROLE_STAT_OBJECT, id, x, y) /* ret 0xC */
-#define ORIG_526010(s)   ((void (CC_CDECL *)(ObjectBase *))0x00526010)(s)                                 /* cdecl, one argument */
+#define ORIG_526010(s)   S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(s)) /* cdecl, one argument (0x526010) */
 #define ORIG_4AF230(id)  ((void (CC_THISCALL *)(void *, int))0x004AF230)(ROLE_TAIL_OBJECT, id)           /* ret 4 */
 
 namespace game {

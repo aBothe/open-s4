@@ -19,6 +19,7 @@
 #include "addons/CMissionCD3.hpp"
 #include "addons/CAddOn.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/states/CStateGame.hpp"
 #include "engine/IGfxEngine.hpp"
 using resources::CGfxManager;
 using engine::IGfxEngine;
@@ -386,8 +387,8 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
         }
     }
     if (g_pGame) {
-        ((void (CC_THISCALL *)(void *))0x004CA8C0)(g_pGame);
-        ((void (CC_THISCALL *)(void *))0x004CA9F0)(g_pGame);
+        S4R_CStateGame_UpdateView(static_cast<game::states::CStateGame *>(g_pGame)); /* 0x4CA8C0 */
+        S4R_CStateGame_ResetViewRect(static_cast<game::states::CStateGame *>(g_pGame)); /* 0x4CA9F0 */
     }
     return true;
 }

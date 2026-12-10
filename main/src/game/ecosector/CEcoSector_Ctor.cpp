@@ -22,6 +22,9 @@
 #include "s4.h"
 #include "game/ecosector/CEcoSector_Ctor.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/ecosector/CBuildingSupplyPriority.hpp"
+#include "game/ecosector/CGoodTransportPriority.hpp"
+#include "game/TribeKind.hpp"
 
 namespace game {
 namespace {
@@ -155,8 +158,8 @@ static_assert(offsetof(S4R_EcoSectorCtorLayout, v3A8) == 0x3A8, "CEcoSector layo
 static_assert(offsetof(S4R_EcoSectorCtorLayout, zero3B8) == 0x3B8, "CEcoSector layout");
 
 /* the helpers at their original addresses (see the boundary in the header comment) */
-#define ORIG_488090_SupplyPriorityCtor ((void *(CC_THISCALL *)(void *, uint32_t))0x00488090)
-#define ORIG_4A5A60_GoodTransportCtor  ((void *(CC_THISCALL *)(void *, uint32_t))0x004A5A60)
+#define ORIG_488090_SupplyPriorityCtor(self, tribe) S4R_CBuildingSupplyPriority_Construct(reinterpret_cast<game::CBuildingSupplyPriority *>(self), static_cast<game::TribeKind>(tribe)) /* 0x488090 */
+#define ORIG_4A5A60_GoodTransportCtor(self, tribe)  S4R_CGoodTransportPriority_Ctor(reinterpret_cast<game::CGoodTransportPriority *>(self), static_cast<game::TribeKind>(tribe)) /* 0x4A5A60 */
 #define ORIG_476FA0_VecSize    ((uint32_t (CC_THISCALL *)(void *))0x00476FA0)
 #define ORIG_476FD0_VecInsert  ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, const void *))0x00476FD0)
 #define ORIG_4775A0_VecErase   ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004775A0)
@@ -165,7 +168,7 @@ static_assert(offsetof(S4R_EcoSectorCtorLayout, zero3B8) == 0x3B8, "CEcoSector l
 #define ORIG_423B50_RangeDestroy ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00423B50)
 #define ORIG_49E800_ByteCopy   ((uint32_t (CC_STDCALL *)(uint32_t, uint32_t, uint32_t))0x0049E800)
 #define ORIG_49E830_ByteFill   ((uint32_t (CC_STDCALL *)(uint32_t, uint32_t, uint32_t))0x0049E830)
-#define ORIG_4A0080_RegistrySet ((void (CC_THISCALL *)(void *, uint32_t, void *, uint32_t))0x004A0080)
+#define ORIG_4A0080_RegistrySet(self, index, sector, flag) S4R_CEcoSectorManager_SetSlot(reinterpret_cast<game::CEcoSectorManager *>(self), (int)(index), reinterpret_cast<game::CEcoSector *>(sector), (int)(flag)) /* 0x4A0080 */
 
 /* the registry object (ecx of 0x4A0080) and the global byte table at 0x79483C (stride 12) */
 #define S4R_ECO_GLOBAL_TBL 0x0079483Cu

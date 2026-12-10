@@ -5,6 +5,7 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/movement/CWalking.hpp"
 #include "game/roles/RoleEvent.hpp"
 
 #define HOUSE_GLOBAL  GAME_VAR(uint8_t *, 0x00A32A04)    /* the random generator object (seed at +0x4C, counter at +0x50) */
@@ -41,13 +42,13 @@
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_459020  ((void (CC_THISCALL *)(void *, ObjectBase *, int))0x00459020)     /* ret 8 */
 #define ORIG_479FD0  ((void (CC_THISCALL *)(void *, int, int))0x00479FD0)              /* ret 8: the settler; pos, flag */
-#define ORIG_4F69B0  ((void (CC_CDECL *)(const char *, ...))0x004F69B0)                /* the trace printf */
+#define ORIG_4F69B0  S4R_Trace                /* the trace printf (0x4F69B0) */
 #define ORIG_458CE0(s, t)  ((void (CC_THISCALL *)(void *, ObjectBase *))0x00458CE0)(s, t)   /* ret 4: the base step of the walk */
 #define ORIG_41A500(o, a)  ((void (CC_THISCALL *)(void *, int))0x0041A500)(o, a)            /* ret 4: the object's walk call */
 #define ORIG_41A560(o, a)  ((void (CC_THISCALL *)(void *, int))0x0041A560)(o, a)            /* ret 4 */
 #define ORIG_469AC0(o, a)  ((void (CC_THISCALL *)(void *, int))0x00469AC0)(o, a)            /* ret 4: the object's work count */
-#define ORIG_526010(s)     ((void (CC_CDECL *)(ObjectBase *))0x00526010)(s)            /* cdecl, the walk's cleanup (ret 0) */
-#define ORIG_5257F0(type, player)  ((void *(CC_CDECL *)(int, int))0x005257F0)(type, player)   /* cdecl, the walker factory (ret 0): (type, player) */
+#define ORIG_526010(s)     S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(s)) /* cdecl, the walk's cleanup (ret 0) (0x526010) */
+#define ORIG_5257F0(type, player)  S4R_CWalking_Create((type), (player))   /* cdecl, the walker factory (ret 0): (type, player) (0x5257F0) */
 
 #define TEXT_UNKNOWN_EVENT  ((const char *)0x00629D10)   /* "ConvertEventIntoGoal HouseWorker - unknown event %u" */
 

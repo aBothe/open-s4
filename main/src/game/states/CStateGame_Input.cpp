@@ -874,7 +874,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
 
 #define BBSupportTracePrintF          ((void (CC_CDECL *)(unsigned, const char *, ...))IAT_PTR(0x005C1064))
 #define BBSupportIsDevelopmentMachine ((bool (CC_STDCALL *)(void))IAT_PTR(0x005C1048))
-#define FUN_004f69b0_Trace            ((void (CC_CDECL *)(const char *, ...))0x004F69B0)
+#define FUN_004f69b0_Trace            S4R_Trace   /* 0x4F69B0 */
 #define g_desyncTimeRandom            GAME_VAR(DWORD, 0x007B65E8)
 #define g_desyncTimeUpdate            GAME_VAR(DWORD, 0x007B65EC)
 

@@ -7,6 +7,7 @@
 #include "game/movement/CWalking.hpp"
 #include "game/ObjectBase.hpp"
 #include "game/MovingEntity.hpp"
+#include "resources/CGfxManager.hpp"
 
 namespace game {
 namespace animals {
@@ -94,10 +95,10 @@ void CAnimal::SetKind(AnimalKind *kind)
     ((void (CC_THISCALL *)(void *, int))VFUNC(this, 32))(this, 1);
 }
 
-/* the job count of an id (the graphics system, 0x586120: a thiscall of the game-data object, kept original) */
+/* the job count of an id (the graphics system, 0x586120: S4R_GfxAnimalFrames of the game-data object) */
 static uint8_t JobCount(int index)
 {
-    return ((uint8_t (CC_THISCALL *)(void *, int))0x00586120)(GAME_OBJECT, index);
+    return (uint8_t)S4R_GfxAnimalFrames(static_cast<resources::CGfxManager *>(GAME_OBJECT), index);
 }
 
 /* 0x413D40 (thiscall, with the record): the new node at the tail of the ring (the list object at field58: the

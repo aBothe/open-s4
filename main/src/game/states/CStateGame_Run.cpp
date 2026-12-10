@@ -21,6 +21,9 @@
 #include "game/states/CStateGame.hpp"
 #include "game/CStatistic.hpp"
 #include "game/CTextMsgHandler.hpp"
+#include "game/states/CStateEcoStatistic.hpp"
+#include "game/states/CStateAOSplash.hpp"
+#include "game/states/CStateVictoryScreen.hpp"
 
 using game::CEndStatistic;
 using engine::CEvn_Event;
@@ -62,9 +65,9 @@ using msvc6::MsvcString;
 #define g_playerTeam(n)         GAME_VAR(int, 0x008076DC + 4 * (n))
 #define g_statistic             ((const char *)0x00795938) /* the statistics of the running game, 0x9A70 bytes */
 
-#define STATE_ECO_STATISTIC     ((GameStateFactory)0x004C3780) /* CStateEcoStatistic */
-#define STATE_0x4C06A0          ((GameStateFactory)0x004C06A0) /* param = mission; after campaigns 12 and 15 */
-#define STATE_0x4DD7F0          ((GameStateFactory)0x004DD7F0) /* param = campaign 1..3, after its third mission */
+#define STATE_ECO_STATISTIC     (&game::states::CStateEcoStatistic::Create) /* CStateEcoStatistic (0x4C3780) */
+#define STATE_0x4C06A0          (&game::states::CStateAOSplash::Create) /* 0x4C06A0: param = mission; after campaigns 12 and 15 */
+#define STATE_0x4DD7F0          (&game::states::CStateVictoryScreen::Create) /* 0x4DD7F0: param = campaign 1..3, after its third mission */
 
 #define GoalsDialogProc         ((GuiDialogProc)0x00554720) /* dialog 0x23 (assumed: mission goals), original */
 
@@ -282,7 +285,7 @@ void CStateGame::OnGameEnd()
 
 #define FUN_0057cb40_Session_Poll    ((void (CC_THISCALL *)(void *))0x0057CB40)
 #define FUN_00579640_TickReady       ((uint8_t (CC_THISCALL *)(void *, int))0x00579640)
-#define FUN_0057a2d0_GetTick         ((unsigned (CC_THISCALL *)(void *))0x0057A2D0)
+#define FUN_0057a2d0_GetTick(self)   ((unsigned)S4R_CGameHost_Tick2(reinterpret_cast<game::net::CGameHost *>(self))) /* 0x57A2D0 */
 #define FUN_0057b090                 ((void (CC_THISCALL *)(void *))0x0057B090)
 
 #define CMD_RANDOM_SEED 0xFA3

@@ -10,6 +10,7 @@
 #include "game/states/CGameState.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/states/campaigns/CStateMDCampaigns.hpp"
+#include "game/states/campaigns/CStateMDBriefing.hpp"
 #include "game/StateList.hpp"
 
 using engine::CEvn_Event;
@@ -18,7 +19,7 @@ using game::CGameStateHandler;
 using game::states::campaigns::CStateMDCampaigns;
 
 #define MDCampaignsDialogProc   ((GuiDialogProc)0x005462B0) /* original: the Mission CD's campaigns screen */
-#define MAIN_SCREEN_PROC        ((GuiDialogProc)0x00540420) /* original: the main menu's screens (ShowMainScreen) */
+#define MAIN_SCREEN_PROC        S4R_MainScreenDialogProc /* 0x540420: the main menu's screens (ShowMainScreen) */
 #define g_mdRenderInit          GAME_VAR(uint8_t, 0x007B883E) /* bit 0: the last render time is set */
 #define g_mdLastRender          GAME_VAR(DWORD, 0x007B8840)
 #define g_mdProgress            GAME_VAR(int, 0x007B451C)   /* GetCampaignProgress(10) when the menu opens; meaning not known yet */
@@ -32,7 +33,7 @@ using game::states::campaigns::CStateMDCampaigns;
 #define MD_FACTORY_4D99E0       ((GameStateFactory)0x004D99E0)
 #define MD_FACTORY_4D9610       ((GameStateFactory)0x004D9610)
 #define MD_FACTORY_4DA750       ((GameStateFactory)0x004DA750)
-#define MD_FACTORY_4D7D30       ((GameStateFactory)0x004D7D30)
+#define MD_FACTORY_4D7D30       (&game::states::campaigns::CStateMDBriefing::Create) /* 0x4D7D30 */
 #define MD_FACTORY_4DA2F0       ((GameStateFactory)0x004DA2F0)
 
 /* 0x4D9DC0 */

@@ -151,7 +151,7 @@ void CAnimalManager::LoadAnimalData()
     for (int k = 1; k < 0x12; k++) {
         const char *name = KindName(k);
         if (!ConfigSectionExists(name)) {
-            ((void (CC_CDECL *)(const char *, const char *))0x004F69B0)(
+            S4R_Trace(
                 (const char *)0x0062756C, name); /* "CAnimalMgr::LoadAnimalData : No config data for animal %s available" */
             continue;
         }
@@ -167,7 +167,7 @@ void CAnimalManager::LoadAnimalData()
     for (int k = 0; k < 8; k++) {
         const char *name = EFFECT_NAMES[k * 2];
         if (!ConfigSectionExists(name)) {
-            ((void (CC_CDECL *)(const char *, const char *))0x004F69B0)(
+            S4R_Trace(
                 (const char *)0x00627520, name); /* "... No config data for animal effect %s available" */
             continue;
         }

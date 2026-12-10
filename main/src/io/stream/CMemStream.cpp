@@ -65,8 +65,8 @@ void CC_THISCALL S4R_CMemStream_InitEmpty(CMemStream *self)
     self->size = 0;
     self->base = 0;
     self->cursor = 0;
-    self->cbBytes = (void *)0x00408410;
-    self->cbDword = (void *)0x00408460;
+    self->cbBytes = (void *)S4R_CMemStream_AddSize;   /* 0x408410 */
+    self->cbDword = (void *)S4R_CMemStream_AddFour;   /* 0x408460 */
 }
 
 /* 0x4081a0: a stream that owns its buffer (the size is the mode: 3, or 4 when wide) */
@@ -76,8 +76,8 @@ void CC_THISCALL S4R_CMemStream_InitOwned(CMemStream *self, bool wide)
     self->mode = wide ? 4 : 3;
     self->base = (uint8_t *)LIB_NEW(self->size);
     self->cursor = self->base;
-    self->cbBytes = (void *)0x00408420;
-    self->cbDword = (void *)0x00408470;
+    self->cbBytes = (void *)S4R_CMemStream_WriteBytes; /* 0x408420 */
+    self->cbDword = (void *)S4R_CMemStream_WriteDword; /* 0x408470 */
 }
 
 /* 0x408130 + 0x4081e0: the owned buffer is freed when its mode is 4 */

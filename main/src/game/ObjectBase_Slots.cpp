@@ -9,6 +9,7 @@
  */
 #include "s4.h"
 #include "game/ObjectBase.hpp"
+#include "game/movement/CWalking.hpp"
 
 namespace game {
 
@@ -21,8 +22,8 @@ namespace game {
 
 #define OBJ_DESTROY_FIELD10(p) (((void (CC_THISCALL *)(void *))0x00507EE0)((p)))
 #define OBJ_LINK_DTOR(p)       (((void (CC_THISCALL *)(void *))0x00525CD0)((p)))
-#define OBJ_TABLE_REGISTER(p)  (((void (CC_CDECL *)(void *))0x00526010)((p)))
-#define OBJ_TABLE_UNREGISTER(p) (((void (CC_CDECL *)(void *))0x00526040)((p)))
+#define OBJ_TABLE_REGISTER(p)  S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(p)) /* 0x526010 */
+#define OBJ_TABLE_UNREGISTER(p) S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(p)) /* 0x526040 */
 #define OBJ_MANAGER_UPDATE(mgr, id, value) (((void (CC_THISCALL *)(void *, int, int))0x00476070)((mgr), (id), (value)))
 #define OBJ_NOTIFY_SLOT(self, value) (((void (CC_THISCALL *)(void *, int))VFUNC((self), 8))((self), (value)))
 

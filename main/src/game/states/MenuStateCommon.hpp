@@ -72,7 +72,7 @@
 
 /* the scrolling text box of the briefing (object at 0xA0A548) */
 
-#define FUN_004e98c0_Decrypt           ((void (CC_CDECL *)(void *, int))0x004E98C0)
+#define FUN_004e98c0_Decrypt           S4R_MapDecrypt /* 0x4E98C0 */
 #define FUN_004e99d0_Crc               ((unsigned (CC_CDECL *)(const void *, int))0x004E99D0)
 #define FUN_004d0670                   ((bool (CC_CDECL *)(void))0x004D0670)
 #define FUN_0057b320_GetLocalAddress   ((unsigned (CC_THISCALL *)(void *))0x0057B320)

@@ -4,6 +4,7 @@
  */
 #include "s4.h"
 #include "game/animals/CAnimalManager.hpp"
+#include "game/animals/AnimalCreate.hpp"
 #include "game/animals/AnimalSpots.hpp"
 #include "game/animals/CAnimalKind.hpp"
 #include "game/ObjectBase.hpp"
@@ -44,7 +45,7 @@ int CAnimalManager::PlaceAnimal(int x, int y, int kind)
     if (!CellIsFree(W * y + x))
         return 0;
     /* the creation stays the original's (0x417240): it is not rebuilt yet */
-    int result = ((int (CC_CDECL *)(int, int, int))0x00417240)(x, y, kind);
+    int result = S4R_CreateAnimal(x, y, kind);
     animalCount++;
     AnimalKind *k = FindKind(kind);
     if (k->huntable == 0) {

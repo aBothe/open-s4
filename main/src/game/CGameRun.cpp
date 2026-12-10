@@ -22,6 +22,7 @@ using game::CEcoSectorManager;
 #include "game/CStatistic.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/animals/CAnimalManager.hpp"
 using util::CTraceRing;
 using util::STraceEntry;
 using game::CLogic;
@@ -60,7 +61,7 @@ static void Trace(const char *format)
     }
 }
 
-#define FUN_00415e80_Animal_Update   ((void (CC_THISCALL *)(void *))0x00415E80)
+#define FUN_00415e80_Animal_Update(self) S4R_CAnimalManager_Update(reinterpret_cast<game::animals::CAnimalManager *>(self)) /* 0x415E80 */
 
 #define g_pAI         GAME_VAR(void *, 0x0065F01C) /* virtual Update = slot 6 */
 #define g_pTiling     GAME_VAR(void *, 0x005F916C) /* virtual Update = slot 2 */
@@ -380,10 +381,10 @@ bool CC_CDECL S4R_GameRun_Run()
     }
     /* the rebuilt steps below are called through their original addresses, so S4REBUILD_SKIP can
        switch between the rebuilt and the original code */
-    ((void (CC_CDECL *)(void))0x004E4BD0)(); /* S4R_UpdateCamera */
-    ((bool (CC_CDECL *)(void))0x004CAF90)(); /* S4R_CheckPlayTimeReminder */
+    S4R_UpdateCamera(); /* 0x4E4BD0 */
+    S4R_CheckPlayTimeReminder(); /* 0x4CAF90 */
     Trace((const char *)0x00654BE4); /* "--> Logic::Update()" */
-    ((void (CC_THISCALL *)(CLogic *))0x004B2860)(CLogic::Current());
+    S4R_CLogic_Update(CLogic::Current()); /* 0x4B2860 */
     Trace((const char *)0x00654BB8); /* "--> AI::Update()" */
     ((void (CC_THISCALL *)(void *))VFUNC(g_pAI, 6))(g_pAI);
     Trace((const char *)0x00654B88); /* "--> Tiling::Update()" */
@@ -397,7 +398,7 @@ bool CC_CDECL S4R_GameRun_Run()
     Trace((const char *)0x00654AC4); /* "--> EcoSector::Update()" */
     ((CEcoSectorManager *)g_ecoSectors)->Update();
     Trace((const char *)0x00654A94); /* "--> Minimap::Update()" */
-    ((void (CC_CDECL *)(void))0x004F0BC0)(); /* S4R_UpdatePlayerColors */
+    S4R_UpdatePlayerColors(); /* 0x4F0BC0 */
     Trace((const char *)0x00654A60); /* "--> Statistic::Update()" */
     S4R_Statistic_Update((char *)&CStatistic::Instance());
     Trace((const char *)0x00654A2C); /* "--> End of CGameRun::Run()" */

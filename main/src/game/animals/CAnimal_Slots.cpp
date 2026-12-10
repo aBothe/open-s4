@@ -5,12 +5,13 @@
  */
 #include "s4.h"
 #include "game/animals/CAnimal.hpp"
+#include "game/movement/CWalking.hpp"
 
 namespace game {
 namespace animals {
 
 /* the object system's cdecl (one argument: the animal; not rebuilt) */
-#define SLOT_OBJECT_UPDATE(self) (((void (CC_CDECL *)(void *))0x00526040)((self)))
+#define SLOT_OBJECT_UPDATE(self) S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(self)) /* 0x526040 */
 #define SLOT4_CELL_WORDS         GAME_VAR(uint16_t *, 0x00681E08)                       /* the cell's object id word */
 #define SLOT4_MANAGER            GAME_VAR(void *, 0x00A32A2C)                           /* the object manager */
 

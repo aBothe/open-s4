@@ -11,7 +11,7 @@ using io::CFileEx;
 using msvc6::CatchTypeFrame;
 using io::SFileLookup;
 
-#define FUN_0059e8a0_ArchiveHasFile ((bool (CC_THISCALL *)(void *, const char *))0x0059E8A0)
+#define FUN_0059e8a0_ArchiveHasFile io::archive::S4R_CLibraryArchive_HasFile /* 0x59E8A0 */
 
 namespace io {
 

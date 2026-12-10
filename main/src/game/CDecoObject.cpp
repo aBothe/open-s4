@@ -4,6 +4,7 @@
  */
 #include "s4.h"
 #include "game/CDecoObject.hpp"
+#include "resources/CGfxManager.hpp"
 
 namespace game {
 
@@ -142,7 +143,8 @@ void *CDecoObject::Tick()
             }
         }
     }
-    ((void (CC_THISCALL *)(void *, int, int, int, int))0x005864E0)(GAME_VAR(void *, 0x00A32A1C), 0x00732C98, word26, byte24, 1);
+    S4R_GfxGetObjectImage(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)),
+                                     reinterpret_cast<resources::GfxImage *>(uintptr_t(0x00732C98)), word26, byte24, 1); /* 0x5864E0 */
     GAME_VAR(uint8_t, 0x00732F60) = (word0C == 0x7B) ? 0x10 : (uint8_t)kind;
     GAME_VAR(uint8_t, 0x00732CAE) = 0;
     GAME_VAR(uint8_t, 0x00732F62) = ((field14 & 0x80100) == 0x100) ? 1 : 0;
@@ -161,11 +163,11 @@ CDecoObject *CDecoObject::ConstructDeco(int a1, int a2, int a3, int a4, int a5, 
     ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x0040D640)(this, a1, a2, a3, a4, 1);
     vtbl = DECO_VTBL;
 
-    int word = ((int (CC_THISCALL *)(void *, int))0x00586030)(GAME_VAR(void *, 0x00A32A1C), a3);
+    int word = (int)S4R_GfxSeqJob5(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), a3); /* 0x586030 */
     word26 = (uint16_t)word;
     flag48 = 1;
     flag49 = (a6 == 0) ? 1 : 0;
-    int random = ((int (CC_THISCALL *)(void *, int))0x005860C0)(GAME_VAR(void *, 0x00A32A1C), (int)(uint16_t)word);
+    int random = (int)S4R_GfxObjectFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), (unsigned)(uint16_t)word); /* 0x5860C0 */
     byte4A = (uint8_t)random;
     int divisor = random & 0xFF;
     byte24 = (uint8_t)(a5 % divisor);

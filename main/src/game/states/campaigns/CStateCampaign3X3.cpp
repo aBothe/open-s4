@@ -6,6 +6,7 @@
 #include "resources/CTextManager.hpp"
 #include "game/states/MenuStateCommon.hpp"
 #include "config/CConfigManager.hpp"
+#include "io/Cipher.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/states/CGameState.hpp"
 #include "game/CGameStateHandler.hpp"

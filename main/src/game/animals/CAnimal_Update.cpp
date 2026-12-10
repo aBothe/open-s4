@@ -10,6 +10,8 @@
 #include "game/animals/CAnimal.hpp"
 #include "game/animals/CAnimalKind.hpp"
 #include "game/animals/CAnimalManager.hpp"
+#include "resources/CGfxManager.hpp"
+#include "resources/CSoundManager.hpp"
 
 namespace game {
 namespace animals {
@@ -33,11 +35,11 @@ static const uint8_t kUpdateCase[22] = {0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 3, 3
 /* the entity's move/speed (0x479FF0, thiscall, one argument; ret 4; not rebuilt) */
 #define UPD_ENTITY_SPEED(self, v) (((void (CC_THISCALL *)(void *, int))0x00479FF0)((self), (v)))
 /* the sound is playing (0x4F4B00, thiscall with the sound object, one argument; ret 4; not rebuilt) */
-#define UPD_SOUND_BUSY(obj, handle) (((uint8_t (CC_THISCALL *)(void *, int))0x004F4B00)((obj), (handle)))
-/* play a sound (0x4F35F0, thiscall with the sound object, four arguments; ret 0x10; not rebuilt) */
-#define UPD_SOUND_PLAY(obj, sound, x, y) (((int (CC_THISCALL *)(void *, int, int, int, int))0x004F35F0)((obj), (sound), (x), (y), 0))
-/* the record table update (0x5866B0, thiscall with the record object, four arguments; ret 0x10; not rebuilt) */
-#define UPD_RECORD_UPDATE(obj, table, w, b44, b24) (((void (CC_THISCALL *)(void *, int, int, int, int))0x005866B0)((obj), (table), (w), (b44), (b24)))
+#define UPD_SOUND_BUSY(obj, handle) S4R_CSoundManager_IsRunning(static_cast<resources::CSoundManager *>(obj), (handle)) /* 0x4F4B00 */
+/* play a sound (0x4F35F0, thiscall with the sound object, four arguments; ret 0x10) */
+#define UPD_SOUND_PLAY(obj, sound, x, y) S4R_CSoundManager_PlaySoundFXAt(static_cast<resources::CSoundManager *>(obj), (sound), (x), (y), 0) /* 0x4F35F0 */
+/* the record table update (0x5866B0, thiscall with the record object, four arguments; ret 0x10) */
+#define UPD_RECORD_UPDATE(obj, table, w, b44, b24) S4R_GfxGetAnimalImage(static_cast<resources::CGfxManager *>(obj), reinterpret_cast<uintptr_t *>((uintptr_t)(table)), (w), (b44), (b24)) /* 0x5866B0 */
 
 /* 0x413710 (thiscall, no arguments): virtual slot 5. The state update (slot 30), the record table update (0x5866B0), the
    record's bytes copied from the animal (+0x44, +0x45, +0x0A, and the flag for +0x14 bit 8 with bit 16 clear); returns the table */

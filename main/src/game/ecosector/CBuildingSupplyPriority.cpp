@@ -11,10 +11,10 @@
 namespace game {
 
 /* the kind initializers: original code, thiscall, no arguments, ret 0 (0x488090's jump table at 0x4881A4) */
-#define ORIG_4892A0_Romans ((void (CC_THISCALL *)(void *))0x004892A0)
-#define ORIG_489970_Mayans ((void (CC_THISCALL *)(void *))0x00489970)
-#define ORIG_48A290_Vikings ((void (CC_THISCALL *)(void *))0x0048A290)
-#define ORIG_48AAF0_Trojans ((void (CC_THISCALL *)(void *))0x0048AAF0)
+#define ORIG_4892A0_Romans S4R_CBuildingSupplyPriority_InitRomans /* 0x4892A0 */
+#define ORIG_489970_Mayans S4R_CBuildingSupplyPriority_InitMayans /* 0x489970 */
+#define ORIG_48A290_Vikings S4R_CBuildingSupplyPriority_InitVikings /* 0x48A290 */
+#define ORIG_48AAF0_Trojans S4R_CBuildingSupplyPriority_InitTrojans /* 0x48AAF0 */
 
 /* 0x488090 (the body, after the hook's prologue): the base part, the vtable, then the tribe's initializer.
  * DarkTribe (3) has no initializer, and a value above 4 is ignored (cmp eax, 4 / ja 0x48818C). */

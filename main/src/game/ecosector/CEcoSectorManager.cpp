@@ -5,6 +5,7 @@
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/ecosector/CEcoSectorIterator.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/CMapObject.hpp"
 using engine::CEvn_Event;
 using game::CEcoSector;
@@ -21,9 +22,9 @@ using util::SUShortVector;
 #define g_eventObject      GAME_VAR(void *, 0x0065F01C)     /* the GUI / event object, slot 11 is the event call */
 
 /* original helpers called through their addresses (boundary of the rebuilt manager code) */
-#define FUN_00497EA0_CEcoSectorDtor ((void (CC_THISCALL *)(void *))0x00497EA0)  /* ~CEcoSector, ret 0 */
+#define FUN_00497EA0_CEcoSectorDtor S4R_CEcoSector_Destruct  /* ~CEcoSector, ret 0 (0x497EA0) */
 #define FUN_005AFEF6_Delete         ((void (CC_CDECL *)(void *))0x005AFEF6)     /* operator delete (game_delete) */
-#define FUN_00472930_CellIndex      ((unsigned (CC_THISCALL *)(void *))0x00472930) /* ObjectBase::CellIndex, ret 0 */
+#define FUN_00472930_CellIndex(self) S4R_ObjectBase_CellIndex(reinterpret_cast<game::ObjectBase *>(self)) /* ObjectBase::CellIndex, ret 0 (0x472930) */
 #define FUN_0049DAE0_SlotEach       ((void (CC_THISCALL *)(void *))0x0049DAE0)  /* called on each slot sector, ret 0 */
 #define FUN_004A0C80_AddSector      ((int (CC_THISCALL *)(void *, int))0x004A0C80)  /* creates a sector, ret 4 */
 #define FUN_004B8B10_ListRemove     ((void (CC_THISCALL *)(void *, int))0x004B8B10) /* removes an index from an owner's list, ret 4 */

@@ -31,13 +31,13 @@ struct MsvcFile {
 #define FUN_0059f0f0_RemoveOpenFile ((void (CC_CDECL *)(void *))0x0059F0F0)
 
 /* the game's archive file system (object at 0xA32D10): handle based */
-#define FUN_0059e010_Archive_Open  ((int (CC_THISCALL *)(void *, const char *, int))0x0059E010)
-#define FUN_0059e180_Archive_Read  ((int (CC_THISCALL *)(void *, int, void *, int))0x0059E180)
-#define FUN_0059e510_Archive_Close ((void (CC_THISCALL *)(void *, int))0x0059E510)
-#define FUN_0059e580_Archive_Seek  ((int (CC_THISCALL *)(void *, int, int, int))0x0059E580)
-#define FUN_0059e600_Archive_Size  ((int (CC_THISCALL *)(void *, int))0x0059E600)
-#define FUN_0059e6b0_Archive_Map   ((uint8_t * (CC_THISCALL *)(void *, int))0x0059E6B0)
-#define FUN_0059e7f0_Archive_Unmap ((void (CC_THISCALL *)(void *, uint8_t *))0x0059E7F0)
+#define FUN_0059e010_Archive_Open  io::archive::S4R_CLibraryArchive_OpenFile /* 0x59E010 */
+#define FUN_0059e180_Archive_Read  io::archive::S4R_CLibraryArchive_ReadKey /* 0x59E180 */
+#define FUN_0059e510_Archive_Close io::archive::S4R_CLibraryArchive_CloseKey /* 0x59E510 */
+#define FUN_0059e580_Archive_Seek  io::archive::S4R_CLibraryArchive_SeekKey /* 0x59E580 */
+#define FUN_0059e600_Archive_Size  io::archive::S4R_CLibraryArchive_SizeKey /* 0x59E600 */
+#define FUN_0059e6b0_Archive_Map   io::archive::S4R_CLibraryArchive_MapKey /* 0x59E6B0 */
+#define FUN_0059e7f0_Archive_Unmap io::archive::S4R_CLibraryArchive_UnmapView /* 0x59E7F0 */
 
 /* CBBFileException(int code, const char *name), BB_Support.dll; thrown with the game's _CxxThrowException */
 #define CBBFileException_ctor      ((void (CC_THISCALL *)(void *, int, const char *))IAT_PTR(0x005C1058))

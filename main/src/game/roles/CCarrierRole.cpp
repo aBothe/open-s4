@@ -3,6 +3,7 @@
 #include "game/roles/CCarrierRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/ObjectIds.hpp"
 
 #define CARRIER_OBJECT_TABLE ((game::ObjectBase **)0x00738A4C)   /* object table, index = object id */
@@ -27,8 +28,8 @@
 #define ORIG_479FD0  ((void (CC_THISCALL *)(void *, int, int))0x00479FD0)                 /* ret 8: settler; pos, flag */
 #define ORIG_459790  ((void (CC_THISCALL *)(void *, ObjectBase *, int, int))0x00459790)   /* ret 0xC: role; settler, n, flag */
 #define ORIG_4466C0  ((void (CC_THISCALL *)(void *, ObjectBase *, int, int))0x004466C0)   /* ret 0xC: role; settler, a, b */
-#define ORIG_4A16C0(p, i)    ((void (CC_THISCALL *)(void *, int, int))0x004A16C0)(STAT_OBJECT, p, i)   /* ret 8: the statistics */
-#define ORIG_472930(s)       ((unsigned (CC_THISCALL *)(void *))0x00472930)(s)                         /* ret 0: the cell index */
+#define ORIG_4A16C0(p, i)    S4R_CEcoSectorManager_RemoveId(reinterpret_cast<game::CEcoSectorManager *>(STAT_OBJECT), (p), (i)) /* ret 8: the statistics (0x4A16C0) */
+#define ORIG_472930(s)       S4R_ObjectBase_CellIndex(reinterpret_cast<game::ObjectBase *>(s)) /* ret 0: the cell index (0x472930) */
 #define ORIG_41B6F0(o, x, y, v, f) ((void (CC_THISCALL *)(void *, int, int, int, int))0x0041B6F0)(o, x, y, v, f)   /* ret 0x10 */
 #define ORIG_49C370(s, b, f) ((void (CC_THISCALL *)(void *, int, int))0x0049C370)(s, b, f)     /* ret 8: the eco sector */
 #define ORIG_49BF00(s, b, f) ((void (CC_THISCALL *)(void *, int, int))0x0049BF00)(s, b, f)     /* ret 8: the eco sector */

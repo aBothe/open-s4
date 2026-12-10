@@ -20,6 +20,7 @@
 #include "game/StateList.hpp"
 #include "game/net/CNetGame.hpp"
 #include "game/states/campaigns/CStateMDBriefing.hpp"
+#include "game/states/campaigns/CStateMDCampaigns.hpp"
 #include "io/CFileSystem.hpp"
 
 using engine::CEvn_Event;
@@ -32,7 +33,7 @@ using msvc6::MsvcString;
 using msvc6::MsvcWString;
 
 #define MD_BRIEFING_DLG          5        /* the Mission CD's screen of the briefing */
-#define MD_MAIN_SCREEN_PROC      ((GuiDialogProc)0x00540420) /* original: the main menu's screens (ShowMainScreen) */
+#define MD_MAIN_SCREEN_PROC      S4R_MainScreenDialogProc /* 0x540420: the main menu's screens (ShowMainScreen) */
 #define CMD_MD_BRIEFING_BACK     0x1B75   /* back to the campaign screen (Esc sends it too) */
 #define CMD_MD_BRIEFING_OK       0x1B76   /* start the mission map */
 #define MD_LABEL_TEXT_ID         0x370    /* the text of the label 0x74A */
@@ -80,7 +81,7 @@ static const int kMdMissions[MD_MAP_FORMAT_COUNT] = {5, 5, 5, 3, 3, 1};
 /* the factories of the campaign screens that the back command pushes (index campaign - 5) */
 static const GameStateFactory kMdBackFactory[MD_MAP_FORMAT_COUNT] = {
     (GameStateFactory)0x004D99E0, (GameStateFactory)0x004DA750, (GameStateFactory)0x004D9610,
-    (GameStateFactory)0x004DA2F0, (GameStateFactory)0x004DA2F0, (GameStateFactory)0x004D9DB0,
+    (GameStateFactory)0x004DA2F0, (GameStateFactory)0x004DA2F0, &game::states::campaigns::CStateMDCampaigns::Create, /* 0x4D9DB0 */
 };
 
 /* 0x4D7D30: the state factory of the briefing (cdecl, one parameter) */
