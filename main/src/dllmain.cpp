@@ -462,6 +462,7 @@ static const hooks::Hook kHooks[] = {
     {0x00545D90, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateMDCampaignRoman::DialogProc, "CStateMDCampaignRoman dialog proc"},
     /* Random map parameters of the Single Player map settings (CStateMDRandomMapParameters.cpp, step 1): factory, dtors, Run, Open */
     {0x004DAB20, {0x6A, 0xFF, 0x68, 0xEB, 0x89}, (void *)game::states::addons::CStateMDRandomMapParameters::Create, "CStateMDRandomMapParameters factory"},
+    {0x004DAB80, {0x6A, 0xFF, 0x68, 0x19, 0x8A}, (void *)S4R_CStateMDRandomMapParameters_ctor, "CStateMDRandomMapParameters ctor"},
     {0x004DAEF0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateMDRandomMapParameters_DeletingDtor, "CStateMDRandomMapParameters deleting dtor"},
     {0x004DAF10, {0x6A, 0xFF, 0x68, 0x38, 0x8A}, (void *)S4R_CStateMDRandomMapParameters_dtor, "CStateMDRandomMapParameters dtor"},
     {0x004DBC00, {0xA0, 0x59, 0x88, 0x7B, 0x00}, (void *)S4R_CStateMDRandomMapParameters_Run, "CStateMDRandomMapParameters::Run"},
