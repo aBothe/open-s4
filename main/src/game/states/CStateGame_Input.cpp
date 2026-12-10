@@ -8,7 +8,7 @@
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "util/Ftol.hpp"
-#include "game/Building.hpp"
+#include "game/CBuilding.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/net/CGameHost.hpp"
@@ -25,7 +25,7 @@
 #include "game/CEndStatistic.hpp"
 #include "game/savegame/CStateLoadGame.hpp"
 
-using ::game::simulation::Building;
+using ::game::simulation::CBuilding;
 using engine::CEvn_Event;
 using engine::CEvn_Logic;
 using ::game::net::CGameHost;
@@ -97,10 +97,10 @@ static size_t PlayerNameAnsi(char *buf, int player)
 }
 
 /* the object of the table if it is a building (ObjectKind::Building), else NULL */
-static ::game::simulation::Building *ObjectIfBuilding(int id)
+static ::game::simulation::CBuilding *ObjectIfBuilding(int id)
 {
     ::game::simulation::ObjectBase *o = g_objects[id];
-    return o && o->kind == ::game::simulation::ObjectKind::Building ? (::game::simulation::Building *)o : NULL;
+    return o && o->kind == ::game::simulation::ObjectKind::Building ? (::game::simulation::CBuilding *)o : NULL;
 }
 
 /* ------------------------------------------------------------------------ */
@@ -164,11 +164,11 @@ static void OnPlayerLeft(const CEvn_Event *ev)
     for (int kind = 1; kind < 0x53; kind++) {
         if (kind == 0x2E || kind == 0x2F || kind == 0x30)
             continue;
-        for (::game::simulation::Building *o = ObjectIfBuilding(((::game::simulation::CObjectLists *)0x006E4F80)->FirstObject((int)ev->wParam, kind)); o;
-             o = ObjectIfBuilding(*(uint16_t *)((char *)o + 0x2A))) {   /* +0x2A: the next object of the list (not in Building) */
+        for (::game::simulation::CBuilding *o = ObjectIfBuilding(((::game::simulation::CObjectLists *)0x006E4F80)->FirstObject((int)ev->wParam, kind)); o;
+             o = ObjectIfBuilding(o->nextInList)) {
             if (o->field14 & 0x1000) {
-                void *job = o->job;
-                ((void (CC_THISCALL *)(void *))VFUNC(job, 8))(job);
+                ::game::roles::IBuildingRole *role = o->role;
+                ((void (CC_THISCALL *)(void *))VFUNC(role, 8))(role);
             }
         }
     }

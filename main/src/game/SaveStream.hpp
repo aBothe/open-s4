@@ -17,7 +17,8 @@ namespace game {
 
 #define LOAD_UINT(stream, p)    ((void *(CC_THISCALL *)(void *, unsigned *))IAT_PTR(0x005C1584))((stream), (p))
 #define LOAD_BOOL(stream, p)    ((void *(CC_THISCALL *)(void *, bool *))IAT_PTR(0x005C1554))((stream), (bool *)(p))
-#define LOAD_INT(stream, p)     ((void *(CC_THISCALL *)(void *, int *))IAT_PTR(0x005C151C))((stream), (p))
+#define LOAD_SHORT(stream, p)   ((void *(CC_THISCALL *)(void *, short *))IAT_PTR(0x005C151C))((stream), (p))   /* operator>>(short&) */
+#define LOAD_INT(stream, p)     ((void *(CC_THISCALL *)(void *, int *))IAT_PTR(0x005C1588))((stream), (p))     /* operator>>(int&) */
 #define LOAD_USHORT(stream, p)  ((void *(CC_THISCALL *)(void *, uint16_t *))IAT_PTR(0x005C1580))((stream), (p))
 
 /* one separator: a space */

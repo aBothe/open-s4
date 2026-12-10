@@ -1,0 +1,54 @@
+/* game/CSettler.hpp - the settler object (RTTI CSettler, vtable 0x5C8238), a MovingEntity with the settler's role object.
+   The role (an ISettlerRole subclass, see game/roles/) is owned when the byte at +0x60 is set: the destructor then deletes
+   it through its virtual slot 2. The walker of the settler is the MovingEntity's walker (+0x54), whose owner flag is the
+   byte at +0x50. The creation constructor 0x453180 (with a trace and an SEH frame) and the save of the object stay original. */
+#ifndef S4R_CSETTLER_HPP
+#define S4R_CSETTLER_HPP
+
+#include "msvc6.h"
+#include "game/MovingEntity.hpp"
+
+namespace game {
+namespace roles {
+class ISettlerRole;
+}
+}
+
+namespace game::simulation {
+
+class CSettler : public MovingEntity {
+public:
+    /* 0x453490 (thiscall, two arguments: the word for +0x0C, the id; ret 8): the constructor of a settler that is loaded
+       from a save. The kind byte (+0x0A) is set to 0 here; the loader sets it. The vtable is set last. */
+    CSettler *ConstructForLoad(uint16_t word0C, int id);
+
+    /* 0x4535E0 (thiscall, no arguments; ret 0): the destructor body. The vtable becomes CSettler's; when the role is owned
+       (+0x60 set and the role object non-null) its slot 2 runs with 1 (the role is freed); then MovingEntity::Destruct.
+       The original's EH frame (handler 0x5B36E8) is not reproduced, as in MovingEntity::Destruct. */
+    void Destruct();
+
+    /* 0x453470 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with
+       bit 0 of the flags the block goes back to the settler pool (FreeBlock). Returns the object. */
+    CSettler *ScalarDeleting(unsigned flags);
+
+    /* 0x4536B0 (cdecl, one argument: the block; ret 0): the settler pool's free. The pool at 0x72C450 has the AnimalPool
+       layout; with its debug flag the block is checked first (0x588910, kept original), then it goes to the free head. */
+    static void FreeBlock(void *block);
+
+    uint8_t pad58[0x60 - 0x58];        /* +0x58, +0x5C: the walker chain head and word (MovingEntity::SetWalkerChain, not named here) */
+    uint8_t roleOwned;                 /* +0x60: nonzero when the role object belongs to the settler (freed with it) */
+    game::roles::ISettlerRole *role;   /* +0x64: the settler's role object (its vtable is the role's class) */
+};
+
+static_assert(offsetof(CSettler, roleOwned) == 0x60, "roleOwned");
+static_assert(offsetof(CSettler, role) == 0x64, "role");
+
+}
+
+/* the hook entries (thiscall unless noted) */
+game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructForLoad(game::simulation::CSettler *self, unsigned word0C, int id);
+void CC_THISCALL S4R_CSettler_Destruct(game::simulation::CSettler *self);
+game::simulation::CSettler *CC_THISCALL S4R_CSettler_ScalarDeleting(game::simulation::CSettler *self, unsigned flags);
+void CC_CDECL S4R_CSettler_FreeBlock(void *block);
+
+#endif

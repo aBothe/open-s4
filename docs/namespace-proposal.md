@@ -51,6 +51,7 @@ game
   simulation                the tick and the world: CGameRun, CLogic, CStatistic,
                             CObjectLists, ObjectIds, MapCells, MapHeader, MapObject, object base classes
   animals                   game/animals/
+  ai                        game/ai/ (the AI manager CAIMain; the AI agents and tasks follow in their own files)
   roles                     game/roles/
   movement                  game/movement/
   savegame                  game/savegame/ (writing and loading a save)

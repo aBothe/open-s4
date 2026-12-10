@@ -38,6 +38,24 @@ public:
 
     /* 0x523840 (fastcall): take the walker out of its job list; returns the list's new head (0 for none) */
     CWalking *Detach();
+    /* 0x523AA0 (thiscall, two arguments: target, flags): the goal is set to none through the virtual slot 2
+       (0x523A20, the same function in all five tables), then the walker is attached to target (AttachTo) */
+    void SetFlagsAndAttach(CWalking *target, int flags);
+    /* 0x523AD0 (thiscall, two arguments: pos, flags): the current position becomes pos; a walker in no job list
+       (+0xBC is 0) sets its goal through the virtual slot 2; in a job list a state 1 to 5 walker gets goal -1 with
+       flag 0x40000 (0x523AF1) */
+    void SetCurrent(int pos, int flags);
+    /* 0x523940 (thiscall, one argument): 1 when the cell's blocked bit (bit 0 of the byte at 0x681CF0) is clear */
+    int CellFlagClear(int cell);
+    /* 0x523960 (thiscall, one argument): 1 when the cell is blocked (bit 0 of 0x681CF0) or its word at 0x681E08 is 0 */
+    int CellClosed(int cell);
+    /* 0x5239A0 (thiscall, one argument): the low word at +4 of the 20-byte record of the walker index (records at 0x9040F8,
+       the record number from the word at 0x9A4124) */
+    int RecordValue(int index);
+    /* 0x5239D0 (thiscall, one argument): the record number of a walker index (the word at 0x9A4124) */
+    int RecordIndex(int index);
+    /* 0x524BC0 (thiscall, no argument): the goal position (+0x10), -1 for none */
+    int Goal();
     /* 0x5238E0 (thiscall, one argument): make this walker a member of the job list of target, after target.
        Detaches it first (virtual slot 12) and takes the kind of the target (virtual slot 15) */
     void AttachTo(CWalking *target);
@@ -45,6 +63,9 @@ public:
     void DestroyBase();
     /* 0x523820 (thiscall, one argument): the deleting destructor; frees the object when bit 0 of flags is set */
     void *DeletingDestructor(int flags);
+    /* 0x523800 (thiscall, one argument): the deleting destructor of the abstract CWalking (vtable 0x5F933C): sets
+       that vtable and frees when bit 0 of flags is set; it does not detach (no walker of this type exists) */
+    void *AbstractDeletingDestructor(int flags);
 
     void     *vtbl;          /* +0x00 */
     int       kind;          /* +0x04 */
@@ -52,7 +73,7 @@ public:
     uint8_t   flag;          /* +0x0A (the kind byte of the object table) */
     uint16_t  word0C;        /* +0x0C: an index into the tables 0x9A4174 (flag 2 or 4 set) or 0x9B8B90 (flag 1 set) */
     uint8_t   pad0E[0x10 - 0x0E];
-    int       savedPos;      /* +0x10: set to the position (+0x18) by Detach; its use is not known */
+    int       goal;          /* +0x10: the goal position, -1 for none (set by the setter 0x523A20; Detach stores the current position here) */
     uint8_t   byte14;        /* +0x14: its low nibble decides whether the cell's influence is changed */
     uint8_t   pad15[0x18 - 0x15];
     int       pos;           /* +0x18 */
@@ -70,7 +91,7 @@ public:
 };
 
 static_assert(sizeof(CWalking) == 0xC0, "walker size");
-static_assert(offsetof(CWalking, savedPos) == 0x10, "savedPos");
+static_assert(offsetof(CWalking, goal) == 0x10, "goal");
 static_assert(offsetof(CWalking, linkPrev) == 0xB4, "linkPrev");
 static_assert(offsetof(CWalking, linkNext) == 0xB8, "linkNext");
 static_assert(offsetof(CWalking, linkHead) == 0xBC, "linkHead");
@@ -97,5 +118,13 @@ game::movement::CWalking *CC_FASTCALL S4R_CWalkingBase_Detach(game::movement::CW
 void CC_THISCALL S4R_CWalkingBase_AttachTo(game::movement::CWalking *self, game::movement::CWalking *target);
 void CC_FASTCALL S4R_CWalkingBase_DestroyBase(game::movement::CWalking *self);
 void *CC_THISCALL S4R_CWalkingBase_DeletingDestructor(game::movement::CWalking *self, int flags);
+void *CC_THISCALL S4R_CWalking_AbstractDeletingDestructor(game::movement::CWalking *self, int flags);
+void CC_THISCALL S4R_CWalkingBase_SetFlagsAndAttach(game::movement::CWalking *self, game::movement::CWalking *target, int flags);
+void CC_THISCALL S4R_CWalkingBase_SetCurrent(game::movement::CWalking *self, int pos, int flags);
+int CC_THISCALL S4R_CWalkingBase_CellFlagClear(game::movement::CWalking *self, int cell);
+int CC_THISCALL S4R_CWalkingBase_CellClosed(game::movement::CWalking *self, int cell);
+int CC_THISCALL S4R_CWalkingBase_RecordValue(game::movement::CWalking *self, int index);
+int CC_THISCALL S4R_CWalkingBase_RecordIndex(game::movement::CWalking *self, int index);
+int CC_THISCALL S4R_CWalkingBase_Goal(game::movement::CWalking *self);
 
 #endif

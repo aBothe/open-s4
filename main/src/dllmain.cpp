@@ -1,4 +1,4 @@
-﻿/*
+/*
  * dllmain.cpp - S4Rebuild.dll: installs the rebuilt functions into S4_Main.exe.
  *
  * S4Rebuild.exe starts S4_Main.exe suspended and loads this DLL into it before
@@ -72,6 +72,9 @@
 #include "game/CSystemEventHandler.hpp"
 #include "game/CTextScroller.hpp"
 #include "game/InstallationCheck.hpp"
+#include "game/CSettler.hpp"
+#include "game/CBuilding.hpp"
+#include "game/CObjectLists.hpp"
 #include "game/MovingEntity.hpp"
 #include "game/StateList.hpp"
 #include "game/animals/AnimalPool.hpp"
@@ -1061,8 +1064,20 @@ static const hooks::Hook kHooks[] = {
     {0x00524F00, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CWalkingCatapult_Construct, "CWalkingCatapult::ctor"},
     {0x005237A0, {0x6A, 0xFF, 0x68, 0x28, 0xAD}, (void *)S4R_CWalkingBase_DestroyBase, "CWalkingBase::DestroyBase"},
     {0x00523820, {0x56, 0x8B, 0xF1, 0xE8, 0x78}, (void *)S4R_CWalkingBase_DeletingDestructor, "CWalkingBase::DeletingDestructor"},
+{0x00523800, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CWalking_AbstractDeletingDestructor, "CWalking::AbstractDeletingDestructor"},
+{0x00524DD0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CWalkingNormal_DeletingDestructor, "CWalkingNormal::DeletingDestructor"},
+{0x00524E50, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CWalkingWorker_DeletingDestructor, "CWalkingWorker::DeletingDestructor"},
+{0x00524F50, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CWalkingCatapult_DeletingDestructor, "CWalkingCatapult::DeletingDestructor"},
+{0x00525410, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CWalkingShip_DeletingDestructor, "CWalkingShip::DeletingDestructor"},
     {0x00523840, {0x8B, 0x41, 0x18, 0x33, 0xD2}, (void *)S4R_CWalkingBase_Detach, "CWalkingBase::Detach"},
     {0x005238E0, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CWalkingBase_AttachTo, "CWalkingBase::AttachTo"},
+{0x00523AA0, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_CWalkingBase_SetFlagsAndAttach, "CWalkingBase::SetFlagsAndAttach"},
+{0x00523AD0, {0x8B, 0x91, 0xBC, 0x00, 0x00}, (void *)S4R_CWalkingBase_SetCurrent, "CWalkingBase::SetCurrent"},
+{0x00523940, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingBase_CellFlagClear, "CWalkingBase::CellFlagClear"},
+{0x00523960, {0x8B, 0x4C, 0x24, 0x04, 0xA1}, (void *)S4R_CWalkingBase_CellClosed, "CWalkingBase::CellClosed"},
+{0x005239A0, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingBase_RecordValue, "CWalkingBase::RecordValue"},
+{0x005239D0, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingBase_RecordIndex, "CWalkingBase::RecordIndex"},
+{0x00524BC0, {0x8B, 0x41, 0x10, 0xC3, 0x90}, (void *)S4R_CWalkingBase_Goal, "CWalkingBase::Goal"},
     {0x004157E0, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CAnimalManager_Clear, "CAnimalManager::Clear"},
     {0x00413F90, {0x56, 0x8B, 0xF1, 0x8B, 0x06}, (void *)S4R_CAnimalQuotas_ReleaseRandom, "CAnimalQuotas::ReleaseRandom"},
     {0x00413F40, {0x56, 0x8B, 0xF1, 0x6A, 0x08}, (void *)S4R_CAnimalQuotas_Construct, "CAnimalQuotas::Construct"},
@@ -1197,6 +1212,18 @@ static const hooks::Hook kHooks[] = {
     {0x00506460, {0x53, 0x55, 0x8B, 0xE9, 0x33}, (void *)S4R_CAIAgentTowerOccupation_Tick, "CAIAgentTowerOccupation::Tick (slot 1)"},
     {0x005064D0, {0x53, 0x8B, 0xD9, 0x8B, 0x43}, (void *)S4R_CAIAgentSuicideMissions_Tick, "CAIAgentSuicideMissions::Tick (slot 1)"},
     {0x00506440, {0x33, 0xC0, 0xC2, 0x08, 0x00}, (void *)S4R_CAIAgentThieves_Tick, "CAIAgentThieves::Tick (slot 1)"},
+    /* CSettler (CSettler.cpp) */
+    {0x00453490, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CSettler_ConstructForLoad, "game::simulation::CSettler::ConstructForLoad"},
+    {0x004535E0, {0x6A, 0xFF, 0x68, 0xE8, 0x36}, (void *)S4R_CSettler_Destruct, "game::simulation::CSettler::Destruct"},
+    {0x00453470, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CSettler_ScalarDeleting, "game::simulation::CSettler::ScalarDeleting"},
+    {0x004536B0, {0x8A, 0x0D, 0x64, 0xC4, 0x72}, (void *)S4R_CSettler_FreeBlock, "game::simulation::CSettler::FreeBlock"},
+    /* CBuilding (CBuilding.cpp) and the object pool of CObjectLists (CObjectLists.cpp) */
+    {0x0041EBB0, {0x6A, 0xFF, 0x68, 0x3E, 0x22}, (void *)S4R_CBuilding_Construct, "game::simulation::CBuilding::Construct"},
+    {0x0041EFF0, {0x6A, 0xFF, 0x68, 0x96, 0x22}, (void *)S4R_CBuilding_ConstructForLoad, "game::simulation::CBuilding::ConstructForLoad"},
+    {0x0041EE60, {0x6A, 0xFF, 0x68, 0x63, 0x22}, (void *)S4R_CBuilding_Destruct, "game::simulation::CBuilding::Destruct"},
+    {0x0041EDF0, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CBuilding_ScalarDeleting, "game::simulation::CBuilding::ScalarDeleting"},
+    {0x0041EF40, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CObjectLists_AllocBlock, "game::simulation::CObjectLists::AllocBlock"},
+    {0x0041EFB0, {0x8A, 0x0D, 0x94, 0x4F, 0x6E}, (void *)S4R_CObjectLists_FreeBlock, "game::simulation::CObjectLists::FreeBlock"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
