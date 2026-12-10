@@ -70,6 +70,9 @@ helper structs in a `.cpp` file.
   file needs (the MSVC ABI basics, the common game globals). Trimming it is planned; do not add to it.
 - A `.cpp` includes the headers of the classes it uses, by path (`"game/CEcoSector.hpp"`). Do not rely on an include
   from another header to bring a class in.
+- A global's owner header is included only by a file that calls the global's accessor (`Instance()`, `Current()`) or
+  names the type. A file that only receives the pointer from a call (a function parameter, a return value) does not
+  include the owner header; it needs only the type name, and a forward declaration if that is enough.
 - A per-folder header (e.g. `game/roles/RoleTypes.hpp`) is allowed only when most files of that folder need most of
   what it declares. It is not the default; do not add one for a folder just to save includes.
 

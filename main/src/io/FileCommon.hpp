@@ -30,7 +30,6 @@ struct MsvcFile {
 #define FUN_0059f0f0_RemoveOpenFile ((void (CC_CDECL *)(void *))0x0059F0F0)
 
 /* the game's archive file system (object at 0xA32D10): handle based */
-#define g_archive                  ((void *)0x00A32D10)
 #define FUN_0059e010_Archive_Open  ((int (CC_THISCALL *)(void *, const char *, int))0x0059E010)
 #define FUN_0059e180_Archive_Read  ((int (CC_THISCALL *)(void *, int, void *, int))0x0059E180)
 #define FUN_0059e510_Archive_Close ((void (CC_THISCALL *)(void *, int))0x0059E510)

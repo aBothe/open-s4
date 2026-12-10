@@ -5,6 +5,7 @@
 #include "io/FileLookup.hpp"
 #include "io/CFileEx.hpp"
 #include "io/FileCommon.hpp"
+#include "io/archive/CLibraryArchive.hpp"
 
 using io::CFileEx;
 using msvc6::CatchTypeFrame;
@@ -26,7 +27,7 @@ static bool __attribute__((noinline)) OpenAndMeasure(CFileEx *f, const char *nam
             out->library = 0x100;
         } else {
             /* from the archive: inside the library, and outside it when the archive has it as well */
-            bool archive = FUN_0059e8a0_ArchiveHasFile(g_archive, name);
+            bool archive = FUN_0059e8a0_ArchiveHasFile(&io::archive::CLibraryArchive::Instance(), name);
             out->library = 1 | (archive ? 0x100u : 0u);
         }
         CatchType_End(frame);

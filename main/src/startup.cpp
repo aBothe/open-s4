@@ -3,6 +3,7 @@
  * Every function documents the original address it replaces.
  */
 #include "s4.h"
+#include "io/archive/CLibraryArchive.hpp"
 
 /* 0x4f69b0 - printf-style trace into the BB_Support log (called from ~270 places) */
 void CC_CDECL S4R_Trace(const char *fmt, ...)
@@ -324,8 +325,8 @@ int CC_CDECL S4R_GetSystemLanguage()
 /* 0x4ec100 */
 bool CC_CDECL S4R_RegisterLibraries()
 {
-    g_libraryManager->Mount("game.lib", 0);
-    g_libraryManager->Mount("gfx.lib", 0);
+    io::archive::CLibraryArchive::Instance().Mount("game.lib", 0);
+    io::archive::CLibraryArchive::Instance().Mount("gfx.lib", 0);
     return true;
 }
 

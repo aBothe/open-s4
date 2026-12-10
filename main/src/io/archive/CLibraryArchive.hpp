@@ -78,6 +78,9 @@ struct SArchiveLib {
 
 class CLibraryArchive {
 public:
+    /* the game.lib / gfx.lib archive, a singleton object at 0x00A32D10: the original passes the address as this
+       (mov ecx, 0xA32D10), so the object lives there and is not a pointer variable */
+    static CLibraryArchive &Instance() { return *reinterpret_cast<CLibraryArchive *>(0x00A32D10); }
     /* 0x59cf60: mounts a library (its file table: directories and files); returns 1, or 6 / 7 on failure */
     int Mount(const char *name, uint32_t unused);
     /* 0x59d820: the directory of that name (added when it is new) */
