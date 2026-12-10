@@ -8,8 +8,8 @@ details of each part (addresses, quirks of the original) are in `README.md`.
 | | |
 |---|---|
 | code in S4_Main.exe | 7443 functions, 1,123,435 bytes (Ghidra) |
-| rebuilt | 199,992 bytes of original code, **17.8 %** (747 functions by entry; the 219 config thunks add no bytes here) |
-| hooks | 1120 entries in `kHooks` (`src/dllmain.cpp`) and the config table: 901 functions and 219 static initializers of the config variables |
+| rebuilt | 214,546 bytes of original code, **19.1 %** (882 functions by entry; the config thunks add no bytes here) |
+| hooks | 1285 hook addresses: the entries of `kHooks` (`src/dllmain.cpp`) and the 219 static initializers of the config variables |
 
 Measured with `tools/ghidra.ps1 Funcs.java <out> 0x401000 0x5A0000` (function sizes), summed over the
 addresses in `kHooks` (`src/dllmain.cpp`). Inlined code that the rebuild replaces together with its caller
@@ -133,5 +133,5 @@ pointer) is open: the barrack role constructor has not been traced.
 are rebuilt, see the README CWalking rows; CAStar64*); network (CSimpleNet, CGameHost, CClient, about 20 KB, needs
 multiplayer tests); the in-game GUI dialog procedures (about 130 KB, 7.5 KB done).
 
-Coverage numbers above were measured on 2026-12-10 before the AI and entity milestones of the later part of the day;
-they are not measured again. The per-file table is the 2026-12-06 measure.
+Coverage numbers above were measured again on 2026-12-10 (Ghidra Funcs.java, the same method). The per-file table
+is the 2026-12-06 measure.
