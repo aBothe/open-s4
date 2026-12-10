@@ -1,7 +1,9 @@
 /* game/ai/CAIAgentSquads.hpp - CAIAgentSquads (RTTI name, vtable 0x5F5F48): the squad management agent of a player's AI.
    Its constructor (0x506DD0, rebuilt) is called by the player's AI constructor (0x512650, original) with the name
-   "squad management"; its owner (+0x24) is that player's AI object. Its tick (slot 1, 0x506F80) is not rebuilt yet.
-   Load and Save are the base's (slots 3 and 4). Namespace game::ai. */
+   "squad management"; its owner (+0x24) is that player's AI object. Its tick (slot 1, 0x506F80, rebuilt) builds the
+   stack tables of SAISquadTable and the lists of SAISquadList (owner+0x108, +0x294, +0x420, +0x5AC, +0x738) and gives
+   the orders; its two helpers 0x506E20 (AttachMembers) and 0x506F00 (LinkNodes) are rebuilt too. Load and Save are the
+   base's (slots 3 and 4). Namespace game::ai. */
 #ifndef S4R_CAIAGENTSQUADS_HPP
 #define S4R_CAIAGENTSQUADS_HPP
 
@@ -12,6 +14,15 @@ namespace game::ai {
 class CAIAgentSquads : public CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object; zeroed by the constructor */
+
+    /* 0x506E20 (ret 12): the owner's slot (owner+0x20 + 4 * slot) and the node chain of the table at owner+0xC4 + 4 * type-index
+       get their members (type, limit: the nodes of that type below the limit, each linked with an entry of the slot's chain
+       through 0x514870, the rest through the bucket 0x514CD0). Rebuilt; the name is a guess from its use. */
+    void AttachMembers(uint32_t slot, uint32_t typeIndex, uint32_t limit);
+    /* 0x506F00 (ret 4): pairs the owner's chain at owner+0xC4 + 4 * slot (nodes with +0x2C clear) with the type 5 nodes of the
+       owner's list at +0xCC (also +0x2C clear): each pair is linked (0x514970) and the first gets order 6 (value -1). Rebuilt;
+       the name is a guess from its use. */
+    void LinkNodes(uint32_t slot);
 };
 }
 
@@ -24,5 +35,8 @@ static_assert(offsetof(game::ai::CAIAgentSquads, owner) == 0x24, "CAIAgentSquads
 game::ai::CAIAgentSquads *CC_THISCALL S4R_CAIAgentSquads_Ctor(game::ai::CAIAgentSquads *self);                                  /* 0x506DD0 (ret 0) */
 game::ai::CAIAgentSquads *CC_THISCALL S4R_CAIAgentSquads_DeletingDtor(game::ai::CAIAgentSquads *self, uint32_t flags);        /* 0x506DF0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentSquads_DtorBody(game::ai::CAIAgentSquads *self);                                                  /* 0x506E10 (ret 0) */
+uint32_t CC_THISCALL S4R_CAIAgentSquads_Tick(game::ai::CAIAgentSquads *self, uint32_t arg1, uint32_t arg2);                   /* 0x506F80 (slot 1, ret 8) */
+void CC_THISCALL S4R_CAIAgentSquads_AttachMembers(game::ai::CAIAgentSquads *self, uint32_t slot, uint32_t typeIndex, uint32_t limit); /* 0x506E20 (ret 12) */
+void CC_THISCALL S4R_CAIAgentSquads_LinkNodes(game::ai::CAIAgentSquads *self, uint32_t slot);                                 /* 0x506F00 (ret 4) */
 
 #endif

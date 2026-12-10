@@ -19,6 +19,8 @@
 #include "game/ai/CAIAgentAttack.hpp"
 #include "game/ai/CAIAgentIntruderCombat.hpp"
 #include "game/ai/CAIAgentSquads.hpp"
+#include "game/ai/SAISquadList.hpp"
+#include "game/ai/SAISquadTable.hpp"
 #include "game/ai/CAIAgentGlobalSuicideMission.hpp"
 #include "game/ai/CAIAgentSuicideMissions.hpp"
 #include "game/ai/CAIAgentThieves.hpp"
@@ -1215,6 +1217,15 @@ static const hooks::Hook kHooks[] = {
     {0x00506DD0, {0x56, 0x8B, 0xF1, 0x68, 0x50}, (void *)S4R_CAIAgentSquads_Ctor, "CAIAgentSquads constructor"},
     {0x00506DF0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentSquads_DeletingDtor, "CAIAgentSquads deleting destructor"},
     {0x00506E10, {0xE9, 0xDB, 0xC2, 0xFF, 0xFF}, (void *)S4R_CAIAgentSquads_DtorBody, "CAIAgentSquads destructor body"},
+    {0x00506F80, {0x81, 0xEC, 0x10, 0x04, 0x00}, (void *)S4R_CAIAgentSquads_Tick, "CAIAgentSquads::Tick (slot 1)"},
+    {0x00506E20, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CAIAgentSquads_AttachMembers, "CAIAgentSquads::AttachMembers"},
+    {0x00506F00, {0x8B, 0x41, 0x24, 0x8B, 0x4C}, (void *)S4R_CAIAgentSquads_LinkNodes, "CAIAgentSquads::LinkNodes"},
+    {0x0050B6A0, {0x53, 0x8B, 0xD9, 0x57, 0xBF}, (void *)S4R_SAISquadList_Refresh, "SAISquadList::Refresh"},
+    {0x0050B560, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_SAISquadList_RemoveEntry, "SAISquadList::RemoveEntry"},
+    {0x0050B960, {0x8B, 0x11, 0x33, 0xC0, 0x56}, (void *)S4R_SAISquadTable_Find, "SAISquadTable::Find"},
+    {0x0050B990, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_SAISquadTable_Add, "SAISquadTable::Add"},
+    {0x0050BA20, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_SAISquadTable_SetFlag, "SAISquadTable::SetFlag"},
+    {0x0050BA50, {0x8B, 0x11, 0x8B, 0x44, 0x24}, (void *)S4R_SAISquadTable_FirstUnflagged, "SAISquadTable::FirstUnflagged"},
     {0x0050CAC0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentGlobalSuicideMission_DeletingDtor, "CAIAgentGlobalSuicideMission deleting destructor"},
     {0x0050CAE0, {0xE9, 0x0B, 0x66, 0xFF, 0xFF}, (void *)S4R_CAIAgentGlobalSuicideMission_DtorBody, "CAIAgentGlobalSuicideMission destructor body"},
     {0x00506BE0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentGlobalSuicideMission_Load, "CAIAgentGlobalSuicideMission::Load (slot 3)"},
