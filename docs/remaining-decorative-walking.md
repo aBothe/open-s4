@@ -97,7 +97,29 @@ CTree block at the end of `kHooks` in `main\src\dllmain.cpp`.
     then the loop body (0x5194EC to 0x51965C) pops and expands as described above.
   - The "vtables" 0x5F7CCC, 0x5F7CD4, 0x5F7CDC, 0x5F7CE4 therefore are the real vtables of the four classes, whose
     slot 0 is the setup and whose slots 2, 4, 6 are the classes' other virtual functions; the odd slots are data.
-  Next batch (not started): read 0x519920 (its body and the x/y distance rule), then the loop body from 0x5194EC
+  Fifth pass (the setup 0x519920 and the visited test 0x519B70, read in full; not rebuilt):
+  - Setup (0x519920, cdecl, args start and goal, each packed as x in the low word, y in the high word): the distances
+    dx and dy of start and goal are taken; when `(|dx| | |dy|) >= 0x40` it returns 0 (the search is only on a 64x64
+    window). Otherwise the window origin is (min x, min y) of the two and the window base index is `row * width +
+    col` (width at 0x6829A8, base stored at 0x81F9EC); the goal in window coordinates goes to 0x81F9E8; the visited
+    bitmap at 0x81F9F0 is cleared (0x100 dwords, `rep stosd`); the start cell is marked visited and its record at
+    0x8179E4/0x8179E8 is set to direction 8 (no direction, cost 0); the open list is reset (count 0) and the start is
+    pushed with the key from 0x51BCA0 (the distance to the goal). Returns 1.
+  - Packed cell: row = packed >> 7, column = packed & 0x3F; a position is inside the window when `packed & 0xFFFFE040`
+    is zero.
+  - Visited test (0x519B70, cdecl-like with the candidate on the stack, returns al): if the bit of the cell is clear,
+    return 1 (new cell). Otherwise let old = record >> 8 and new = the candidate's cost: when new >= old return 0; when
+    the record's bit 0x80 (closed) is set, return 1 without changing the open list; otherwise (open, cheaper) find the
+    item of the open list whose value is the cell (linear scan from the top, 0x519BCC) and move it to the new key
+    (the sift up at 0x519C24, inline), then return 1.
+  - Back-step (0x519B10, a helper that follows the record's direction from the goal back to the start): reads the
+    direction (low 7 bits) of the goal's record, appends it to the output buffer (count byte at [ecx], a 4-bit ring
+    index at [ecx+1], the direction bytes at [ecx+2+index]), and moves to the cell `packed + delta[dir]` from the table
+    at 0x5F7C4C, until the direction is 6 or more (the start has 8).
+  - Still not read: the step's tail (0x5197F8-0x519912: the record write and the open-list push after 0x51BCA0), the goal
+    branch (0x5198C0-0x5198E9, which calls the back-step) and the failure path (0x519882). The item layout of the open list
+    (which half of the item is the key and which the value) is confirmed only for the pushes at 0x519A8F and 0x519BEE.
+  Next batch (not started): read the step tail and the goal branch, then the loop body from 0x5194EC
   to 0x51965C as one function with the step, the visited test (0x519B70) and the distance (0x51BCA0), then the four
   classes as their vtables. Each step is hooked and checked with a romans1 seed trace.
 - The in-game tests of the new hooks are still to be done with a run that destroys a plant, a stone or a mushroom, so
