@@ -87,6 +87,7 @@
 #include "addons/CRegistry.hpp"
 #include "config/CConfigVar.hpp"
 #include "game/CDecoObject.hpp"
+#include "game/CTree.hpp"
 #include "game/CEndStatistic.hpp"
 #include "game/CGameType.hpp"
 #include "game/CHJBMgr.hpp"
@@ -2154,6 +2155,10 @@ static const hooks::Hook kHooks[] = {
     {0x00514D00, {0x53, 0x56, 0x57, 0x8D, 0x79}, (void *)S4R_CAITaskForceGroup_ClearAll, "CAITaskForceGroup::ClearAll"},
     {0x00514D30, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAITaskForceGroup_AddTaskForce, "CAITaskForceGroup::AddTaskForce"},
     {0x00514D80, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CAITaskForceGroup_RemoveTaskForce, "CAITaskForceGroup::RemoveTaskForce"},
+    /* decorative entities (game/CTree.cpp): the class word, the scalar deleting destructor and the destructor helper of CTree */
+    {0x00412C30, {0xA1, 0xE0, 0x6C, 0x62, 0x00}, (void *)S4R_CTree_ClassWord, "CTree::ClassWord"},
+    {0x00412C40, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CTree_ScalarDeleting, "CTree::ScalarDeleting"},
+    {0x00412C60, {0xC7, 0x01, 0x44, 0x2E, 0x5C}, (void *)S4R_CTree_Destruct, "CTree::Destruct"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

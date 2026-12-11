@@ -1,0 +1,35 @@
+/* game/CTree.hpp - a tree of the decorative objects (RTTI CTree, vtable 0x5C2E44), derived from ObjectBase.
+   Rebuilt and hooked: the class word of slot 0 (0x412C30, ClassWord), the destructor helper 0x412C60 (Destruct: the vtable
+   is set, then the decorative interface's destructor 0x40D800 (CDecoObject::DestructInterface) runs) and the scalar deleting
+   destructor of slot 2 (0x412C40, ScalarDeleting; the pool free is the same code as CDecoObject's, 0x412EE0 = 0x40DD40).
+   Not rebuilt (still original): the constructor 0x412C70 and the load 0x412D00 (both with an EH frame and stream operators),
+   the save of slot 1 (0x412DC0, MSVCP60 stream operators), and the tick and other slots (0x412F20, 0x413230, ...). The class
+   has the same member layout as CDecoObject (the interface part at +0x38 to +0x4C), so Destruct reuses CDecoObject's
+   destructor on this object by a cast. The class word 0x626CE0 is read from the game global. */
+#ifndef S4R_CTREE_HPP
+#define S4R_CTREE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+
+namespace game::simulation {
+
+class CTree : public ObjectBase {
+public:
+    /* 0x412C30 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626CE0 (the meaning is not known) */
+    int ClassWord();
+    /* 0x412C40 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with
+       bit 0 of the flags the object goes back to the deco pool (DecoPoolFree). Returns the object. */
+    CTree *ScalarDeleting(unsigned flags);
+    /* 0x412C60 (thiscall, no arguments; ret 0): sets the vtable to CTree's and runs the decorative interface's destructor */
+    void Destruct();
+};
+
+}
+
+/* the hook entries (thiscall) */
+int CC_THISCALL S4R_CTree_ClassWord(game::simulation::CTree *self);
+game::simulation::CTree *CC_THISCALL S4R_CTree_ScalarDeleting(game::simulation::CTree *self, unsigned flags);
+void CC_THISCALL S4R_CTree_Destruct(game::simulation::CTree *self);
+
+#endif

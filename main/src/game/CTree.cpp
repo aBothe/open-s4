@@ -1,0 +1,41 @@
+/*
+ * game/CTree.cpp - the class word (0x412C30), the scalar deleting destructor (0x412C40) and the destructor helper (0x412C60)
+ * of CTree (CTree.hpp).
+ */
+#include "s4.h"
+#include "game/CTree.hpp"
+#include "game/CDecoObject.hpp"
+
+namespace game::simulation {
+
+#define TREE_VTBL        ((void *)0x005C2E44)                 /* CTree */
+#define TREE_CLASS_WORD  GAME_VAR(int, 0x00626CE0)            /* the dword returned by slot 0 */
+
+/* 0x412C30 (thiscall, no arguments; ret 0): virtual slot 0 */
+int CTree::ClassWord()
+{
+    return TREE_CLASS_WORD;
+}
+
+/* 0x412C60 (thiscall, no arguments; ret 0): the vtable store, then the decorative interface's destructor (0x40D800, a jump) */
+void CTree::Destruct()
+{
+    vtbl = TREE_VTBL;
+    /* the decorative objects share one destructor body (CDecoObject::DestructInterface); the layout of CTree is the same */
+    reinterpret_cast<CDecoObject *>(this)->DestructInterface();
+}
+
+/* 0x412C40 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
+CTree *CTree::ScalarDeleting(unsigned flags)
+{
+    Destruct();
+    if ((flags & 1) != 0)
+        DecoPoolFree(this);
+    return this;
+}
+
+}
+
+int CC_THISCALL S4R_CTree_ClassWord(game::simulation::CTree *self) { return self->ClassWord(); }
+game::simulation::CTree *CC_THISCALL S4R_CTree_ScalarDeleting(game::simulation::CTree *self, unsigned flags) { return self->ScalarDeleting(flags); }
+void CC_THISCALL S4R_CTree_Destruct(game::simulation::CTree *self) { self->Destruct(); }
