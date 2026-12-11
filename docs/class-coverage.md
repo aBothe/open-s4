@@ -242,7 +242,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CStateLobbyGameSettings | 5D9460 | not declared |  | 0 |
 | CStateLobbyLoadMP | 5D9554 | not declared |  | 0 |
 | CStateLobbyMapSettings | 5D9640 | not declared |  | 0 |
-| CStateLobbyMultiplayerType | 5D9724 | not declared |  | 0 |
+| CStateLobbyMultiplayerType | 5D9724 | covered (declared, hooked) | game/states/lobby/CStateLobbyMultiplayerType.hpp | 13 |
 | CStateLocalType | 5D9808 | covered (declared, hooked) | game/states/CStateLocalType.hpp | 7 |
 | CStateMainMenu | 5D9904 | covered (declared, hooked) | game/states/CStateMainMenu.hpp | 6 |
 | CStateMD2Briefing | 5D99F4 | covered (declared, hooked) | game/states/campaigns/CStateMD2Briefing.hpp | 10 |

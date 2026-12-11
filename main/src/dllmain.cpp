@@ -72,6 +72,7 @@
 #include "game/states/campaigns/CStateXMD3Campaigns.hpp"
 #include "game/states/campaigns/CStateMD2Briefing.hpp"
 #include "game/states/campaigns/CStateXMD3Briefing.hpp"
+#include "game/states/lobby/CStateLobbyMultiplayerType.hpp"
 #include "game/savegame/CStateLoadGame.hpp"
 #include "game/savegame/CStateLoadType.hpp"
 #include "addons/CAddOn.hpp"
@@ -1434,6 +1435,19 @@ static const hooks::Hook kHooks[] = {
     {0x004DF260, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)game::states::addons::CStateXMD3Briefing::SetTexts, "CStateXMD3Briefing::SetTexts"},
     {0x00549790, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)game::states::addons::CStateXMD3Briefing::InitDialog, "CStateXMD3Briefing::InitDialog"},
     {0x00549870, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateXMD3Briefing::DialogProc, "CStateXMD3Briefing dialog proc"},
+    {0x004D3A10, {0x6A, 0xFF, 0x68, 0x4B, 0x82}, (void *)game::states::lobby::CStateLobbyMultiplayerType::Create, "CStateLobbyMultiplayerType factory"},
+    {0x004D3A70, {0x6A, 0xFF, 0x68, 0x68, 0x82}, (void *)S4R_CStateLobbyMultiplayerType_ctor, "CStateLobbyMultiplayerType ctor"},
+    {0x004D3AE0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateLobbyMultiplayerType_DeletingDtor, "CStateLobbyMultiplayerType deleting dtor"},
+    {0x004D3B00, {0x6A, 0xFF, 0x68, 0x88, 0x82}, (void *)S4R_CStateLobbyMultiplayerType_dtor, "CStateLobbyMultiplayerType dtor"},
+    {0x004D3B50, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateLobbyMultiplayerType_HandleEvent, "CStateLobbyMultiplayerType::HandleEvent"},
+    {0x004D4450, {0xA0, 0x3A, 0x87, 0x7B, 0x00}, (void *)S4R_CStateLobbyMultiplayerType_Run, "CStateLobbyMultiplayerType::Run"},
+    {0x004D44C0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateLobbyMultiplayerType_Open, "CStateLobbyMultiplayerType::Open"},
+    {0x00549450, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_CStateLobbyMultiplayerType_InitTexts, "CStateLobbyMultiplayerType::InitTexts"},
+    {0x00549480, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::lobby::CStateLobbyMultiplayerType::DialogProc, "CStateLobbyMultiplayerType::DialogProc"},
+    {0x004D3D90, {0x51, 0xA0, 0x38, 0x8C, 0x7B}, (void *)S4R_CStateLobbyMultiplayerType_CopyText_7B8C38, "CStateLobbyMultiplayerType copy text 7B8C38"},
+    {0x004D3ED0, {0x51, 0xA0, 0x98, 0x8C, 0x7B}, (void *)S4R_CStateLobbyMultiplayerType_CopyText_7B8C98, "CStateLobbyMultiplayerType copy text 7B8C98"},
+    {0x004D4010, {0x51, 0xA0, 0x88, 0x8B, 0x7B}, (void *)S4R_CStateLobbyMultiplayerType_CopyText_7B8B88, "CStateLobbyMultiplayerType copy text 7B8B88"},
+    {0x004D4150, {0x51, 0xA0, 0xF0, 0x8C, 0x7B}, (void *)S4R_CStateLobbyMultiplayerType_CopyText_7B8CF0, "CStateLobbyMultiplayerType copy text 7B8CF0"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
