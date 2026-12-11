@@ -132,7 +132,8 @@ void IBuildingRole::Dump(void *stream)
         s = DUMP_CHAR(s, ' '); s = DUMP_UINT(s, *reinterpret_cast<const uint32_t *>(job + 4)); s = DUMP_CHAR(s, ' ');
     }
     /* ten sound slots of 0x14 bytes from +0x9C. Each is written from its offsets T+1, T+2, T+3, T+4 (uint), T+8, T+9,
-       T+0, T+12 (uint), T+16, T+17 (the original's read order; all but T+4 and T+12 are bytes printed as ints) */
+       T+0, T+12 (int), T+16, T+17 (the original's read order: T+4 is printed as uint, the others as int, the reader 0x428D70
+       reads T+12 as int, so a value above 2^31 would fail the load) */
     for (int k = 0; k < 10; ++k) {
         const uint8_t *t = raw + 0x9C + 0x14 * k;
         s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[1]); s = DUMP_CHAR(s, ' ');
@@ -142,7 +143,7 @@ void IBuildingRole::Dump(void *stream)
         s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[8]); s = DUMP_CHAR(s, ' ');
         s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[9]); s = DUMP_CHAR(s, ' ');
         s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[0]); s = DUMP_CHAR(s, ' ');
-        s = DUMP_CHAR(s, ' '); s = DUMP_UINT(s, *reinterpret_cast<const uint32_t *>(t + 12)); s = DUMP_CHAR(s, ' ');
+        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, *reinterpret_cast<const int32_t *>(t + 12)); s = DUMP_CHAR(s, ' ');
         s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[16]); s = DUMP_CHAR(s, ' ');
         s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[17]); s = DUMP_CHAR(s, ' ');
     }
