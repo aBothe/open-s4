@@ -2,14 +2,23 @@
    0x45DC40 (Release, slot 16), 0x45DBD0 (Assign, slot 11), 0x45DC10 (CreateTask, slot 5), 0x45D880 (ScalarDelete, slot 2),
    0x45D870 (Slot0Value, slot 0), 0x45D860 (RoleId, slot 18) */
 #include "s4.h"
+#include "game/CPileManager.hpp"
 #include "game/EntityConstants.hpp"
+#include "game/CPileManager.hpp"
 #include "game/roles/settlers/CThiefRole.hpp"
+#include "game/CPileManager.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
+#include "game/CPileManager.hpp"
 #include "game/ObjectIds.hpp"
+#include "game/CPileManager.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/CPileManager.hpp"
 #include "game/roles/RoleEvent.hpp"
+#include "game/CPileManager.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/CPileManager.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/CPileManager.hpp"
 
 /* states of the thief's logic step (the role's byte +4); the numbers are the case labels of the original */
 #define THIEF_STATE_START     7      /* walk: the position moves by the role's offset; the flag 0x20 path runs the walk to the target */
@@ -31,7 +40,6 @@
 #define ORIG_45D8A0(p)   ((void (CC_THISCALL *)(void *))0x0045D8A0)(p)                                        /* ret 0: the list destructor */
 #define ORIG_4F69B0      S4R_Trace                                                                           /* the trace printf (0x4F69B0) */
 
-#define THIEF_CELL_OBJECT ((void *)0x0068CF60)     /* the object of the cell marks (0x41B6F0's ecx), the same as the hunter's */
 #define TEXT_TAKEJOB_UNKNOWN ((const char *)0x0062C068)   /* "ThiefRole - TakeJob unknown task" */
 
 namespace game {
@@ -232,7 +240,7 @@ bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
     if (carry40 != 0) {
         int x = (int)((unsigned)settler->pos & 0xFFFF);
         int y = settler->pos >> 16;
-        ORIG_41B6F0(THIEF_CELL_OBJECT, x, y, (int)carry40, 1);
+        game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)carry40, 1);
         carry40 = 0;
     }
     ReleaseBase(settler, -1);

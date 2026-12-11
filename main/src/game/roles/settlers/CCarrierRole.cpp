@@ -1,11 +1,18 @@
 /* CCarrierRole.cpp - CCarrierRole (CCarrierRole.hpp): 0x445DC0 (QueueStep, slot 9), 0x445880 (LogicUpdate, slot 10) */
 #include "s4.h"
+#include "game/CPileManager.hpp"
 #include "game/roles/settlers/CCarrierRole.hpp"
+#include "game/CPileManager.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
+#include "game/CPileManager.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/CPileManager.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/CPileManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/CPileManager.hpp"
 #include "game/ObjectIds.hpp"
+#include "game/CPileManager.hpp"
 
 #define CARRIER_MAP_SIZE     GAME_VAR(int, 0x006829A8)
 #define CARRIER_CELL_OBJECTS GAME_VAR(uint16_t *, 0x00681DFC)    /* cell -> object id (neighbours of the search) */
@@ -31,7 +38,6 @@
 #define ORIG_49C370(s, b, f) ((void (CC_THISCALL *)(void *, int, int))0x0049C370)(s, b, f)     /* ret 8: the eco sector */
 #define ORIG_49BF00(s, b, f) ((void (CC_THISCALL *)(void *, int, int))0x0049BF00)(s, b, f)     /* ret 8: the eco sector */
 #define STAT_OBJECT          ((void *)0x00779890)
-#define ROLE_HUNTER_OBJ      ((void *)0x0068CF60)     /* the object 0x41B6F0 is a method of (the cell marks) */
 #define CARRIER_SECTORS      ((void **)0x007798A4)    /* the eco sectors by group */
 
 namespace game {
@@ -91,7 +97,7 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
     uint8_t walkMark = byte2C;
     if (walkMark != 0) {
         int p = settler->pos;
-        ORIG_41B6F0(ROLE_HUNTER_OBJ, p & 0xFFFF, p >> 16, (int)walkMark, 1);
+        game::simulation::CPileManager::Instance()->DepositNear(p & 0xFFFF, p >> 16, (int)walkMark, 1);
     }
     byte2C = 0;
 

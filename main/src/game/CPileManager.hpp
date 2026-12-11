@@ -32,6 +32,12 @@ public:
     int Create(int x, int y, uint8_t pileKind, int amount, unsigned roleKind, uint8_t byte4A, uint8_t byte49, uint16_t word4C,
                uint16_t word4E);
 
+    /* 0x41B6F0 (thiscall, four arguments; ret 0x10): places `count` goods of kind `value` around (x, y). The spiral of cell offsets
+       is walked (CPileManager_Deposit.cpp): a pile of the value with room (up to eight goods) takes them; otherwise a new pile is
+       created on a free cell with Create. The callers pass count 1 (the carrier's and the hunter's walk marks, the thief's
+       carried goods). A count of 0 does nothing. The original's writes to the cells and piles are kept as they are. */
+    void DepositNear(int x, int y, int value, int count);
+
     /* +0x00..+0x17: the pile block pool (game::animals::AnimalPool layout, see CPile.cpp; not a member of this class) */
     uint8_t  poolBytes[0x18];
     /* +0x18: the number of piles created so far (the counter of Create, capped at kPileCreationCap; a signed compare in the original) */
@@ -45,5 +51,6 @@ static_assert(offsetof(CPileManager, creations) == 0x18, "creations");
 /* the hook entry (thiscall, nine stack arguments) */
 int CC_THISCALL S4R_CPileManager_Create(game::simulation::CPileManager *self, int x, int y, uint8_t pileKind, int amount,
                                         unsigned roleKind, uint8_t byte4A, uint8_t byte49, uint16_t word4C, uint16_t word4E);
+void CC_THISCALL S4R_CPileManager_DepositNear(game::simulation::CPileManager *self, int x, int y, int value, int count);
 
 #endif

@@ -12,7 +12,5 @@
 #define SETTLER_QUEUE_REF      0x58
 #define SETTLER_QUEUE_NODE     0x5C
 
-/* 0x41B6F0 (thiscall, ecx = the object o, then x, y, mark and a flag; ret 0x10): the cell marker of a hunter or thief */
-#define ORIG_41B6F0(o, x, y, v, f)    ((void (CC_THISCALL *)(void *, int, int, int, int))0x0041B6F0)(o, x, y, v, f)
 
 #endif
