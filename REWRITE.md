@@ -57,7 +57,7 @@ classes and are counted in the 240 below.
 
 The per-class list, with each class's status, is in `docs/class-coverage.md` (87 declared and hooked, 11 declared only, 238 not declared, of 336 distinct names).
 
-By family (the RTTI counts of game classes): menu states 41, of which 25 have hooks; AI classes 59, of which the
+By family (the RTTI counts of game classes): menu states 41, of which 36 have hooks; AI classes 59, of which the
 manager, the base, the evaluation, attack, Squads and Dark Tribe families are declared (see the AI item above); entities
 about 55 (CSettler, CBuilding and CPile are declared; the vehicles, their info classes and about 40 role classes are not yet).
 
@@ -118,12 +118,17 @@ small Dark Tribe ticks, and the Dark Tribe attack tick with 15 helpers; the enti
 CBuilding (constructors, destructor, pool) and CPile (constructors, destructor, pool). Test switches (off by default):
 S4REBUILD_ATTACK_GATE_DIV and S4REBUILD_ATTACK_GATE_OFF (the Dark Tribe attack gate).
 
-**Menu states**: the binary has 41 state classes; 25 have hooks, 16 do not, and the random map parameters menu is
+**Menu states**: the binary has 41 state classes; 36 have hooks, 5 do not (the lobby), and the random map parameters menu is
 partly rebuilt (HandleEvent is rebuilt; the dialog procedure 0x548070 and its helpers around 0x5472F0 stay original,
-as do the calls into other subsystems that HandleEvent makes). Not started: the Add-On menus (7: CStateAOBriefing,
+as do the calls into other subsystems that HandleEvent makes). Added in this round: the Add-On menus (7: CStateAOBriefing,
 CStateAOCampaignBonus, CStateAOCampaignMayan, CStateAOCampaignRoman, CStateAOCampaignTrojan, CStateAOCampaignViking,
-CStateAOCampaignsSettle), the lobby (5: CStateLobbyConnect, CStateLobbyGameSettings, CStateLobbyLoadMP,
-CStateLobbyMapSettings, CStateLobbyMultiplayerType; these need network tests), and the MD2 and XMD3 menus (4). The
+CStateAOCampaignsSettle; shared code in campaigns/AOCampaignCommon) and the MD2 and XMD3 menus (4: CStateMD2Briefing,
+CStateMD2Campaigns, CStateXMD3Briefing, CStateXMD3Campaigns). Checked in game: the Add-On campaigns menu, the Roman,
+Mayan, Trojan and Viking screens and the Viking and Roman briefings (same screenshots as the original), Esc paths. Not
+reached here: Settle, Bonus, and the MD2/XMD3 screens (the add-on files are missing; tested only with the bypass switch
+S4REBUILD_FORCE_ADDONS, where both the rebuilt and the original code draw the same corrupt screen). Not started: the
+lobby (5: CStateLobbyConnect, CStateLobbyGameSettings, CStateLobbyLoadMP, CStateLobbyMapSettings,
+CStateLobbyMultiplayerType; these need network tests). The
 Mission CD campaign screens and their back buttons are rebuilt and checked against the original (2026-12-10).
 Not run in the latest tests: the Dark Tribe, load menus, credits, tutorial, slideshow, statistics and victory states
 (see their README rows for what was checked when).

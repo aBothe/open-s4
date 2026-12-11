@@ -1,0 +1,42 @@
+/* game/states/campaigns/CStateXMD3Briefing.hpp - part of the address map of S4_Main.exe, see s4.h */
+#ifndef S4R_CSTATEXMD3BRIEFING_HPP
+#define S4R_CSTATEXMD3BRIEFING_HPP
+
+#include <stddef.h>
+#include "msvc6.h"
+#include "game/states/CGameState.hpp"
+
+/* The briefing of a Mission CD 3 campaign mission (campaigns 0x15..0x18). Factory 0x4DE3A0 (state factory, param = mission << 16 |
+ * campaign), 0x10 bytes, vtable 0x5DA740. The screens are the Mission CD 3's dialog 1 (procedure 0x549870). Its states come from
+ * CStateXMD3Campaigns (factory 0x4DF860, the back event pushes it). */
+namespace game::states::addons {
+class CStateXMD3Briefing : public CGameState {
+public:
+    explicit CStateXMD3Briefing(int param);                  /* 0x4de590: param = mission << 16 | campaign */
+    ~CStateXMD3Briefing() override;                          /* 0x4de9d0 (deleting: 0x4de9b0) */
+    bool Run() override;                                     /* 0x4defc0 */
+    bool HandleEvent(const engine::CEvn_Event *ev) override; /* 0x4dea20 */
+    void Open();                                             /* 0x4df0f0 */
+    static CGameState *CC_CDECL Create(int param);           /* 0x4de3a0 */
+    static void CC_CDECL SetTexts(int campaign, int mission); /* 0x4df260 */
+    static void CC_CDECL InitDialog();                       /* 0x549790: the dialog's open handler */
+    static bool CC_CDECL DialogProc(int event, int ctrl, int param); /* 0x549870: dialog 1 */
+
+    int     m_campaign;     /* +4: 0x15..0x18 for the Mission CD 3 campaigns; the campaign of the param's low word */
+    int     m_mission;      /* +8: 0-based */
+    uint8_t m_previewShown; /* +0xc: cleared by the close event 0x78 */
+};
+static_assert(offsetof(CStateXMD3Briefing, m_campaign) == 0x4, "CStateXMD3Briefing::m_campaign at +4");
+static_assert(offsetof(CStateXMD3Briefing, m_mission) == 0x8, "CStateXMD3Briefing::m_mission at +8");
+static_assert(offsetof(CStateXMD3Briefing, m_previewShown) == 0xC, "CStateXMD3Briefing::m_previewShown at +0xC");
+static_assert(sizeof(CStateXMD3Briefing) == 0x10, "CStateXMD3Briefing is the 0x10-byte object of the factory");
+}
+
+::game::states::addons::CStateXMD3Briefing *CC_THISCALL S4R_CStateXMD3Briefing_ctor(::game::states::addons::CStateXMD3Briefing *self, int param);
+::game::states::addons::CStateXMD3Briefing *CC_THISCALL S4R_CStateXMD3Briefing_DeletingDtor(::game::states::addons::CStateXMD3Briefing *self, int flags);
+void CC_THISCALL S4R_CStateXMD3Briefing_dtor(::game::states::addons::CStateXMD3Briefing *self);
+bool CC_THISCALL S4R_CStateXMD3Briefing_Run(::game::states::addons::CStateXMD3Briefing *self);
+bool CC_THISCALL S4R_CStateXMD3Briefing_HandleEvent(::game::states::addons::CStateXMD3Briefing *self, const engine::CEvn_Event *ev);
+void CC_THISCALL S4R_CStateXMD3Briefing_Open(::game::states::addons::CStateXMD3Briefing *self);
+
+#endif

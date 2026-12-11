@@ -1,0 +1,34 @@
+/* game/states/campaigns/CStateAOCampaignViking.hpp - part of the address map of S4_Main.exe, see s4.h */
+#ifndef S4R_CSTATEAOCAMPAIGNVIKING_HPP
+#define S4R_CSTATEAOCAMPAIGNVIKING_HPP
+
+#include "msvc6.h"
+#include "game/states/CGameState.hpp"
+
+/* The Add-On's Viking campaign screen (factory 0x4C02D0, vtable 0x5D888C, 4 bytes): dialog 2 of the add-on start screens
+ * (procedure 0x5321E0 original). Its mission buttons 0x70..0x73 start the briefings of missions 0..3 (command 0x1F4D),
+ * the back button 0x6F and Esc send 0x1F4E (back to the Add-On campaigns menu). */
+namespace game::states::addons {
+class CStateAOCampaignViking : public CGameState {
+public:
+    explicit CStateAOCampaignViking(int unused);              /* 0x4c0330 (the factory passes one unused int) */
+    ~CStateAOCampaignViking() override;                       /* 0x4c03e0 (deleting: 0x4c03c0) */
+    bool Run() override;                                      /* 0x4c0590 */
+    bool HandleEvent(const engine::CEvn_Event *ev) override;  /* 0x4c0430 */
+    void Open();                                              /* 0x4c0600: OpenDialog(2, DialogProc) */
+    static void CC_CDECL InitTexts();                         /* 0x532100: the title, the mission texts, the buttons */
+    static bool CC_CDECL DialogProc(int event, int ctrl, int param); /* 0x5321e0: dialog 2 */
+    static CGameState *CC_CDECL Create(int unused);           /* 0x4c02d0 */
+};
+static_assert(sizeof(CStateAOCampaignViking) == 4, "CStateAOCampaignViking is the 4-byte object of the factory");
+}
+
+bool CC_THISCALL S4R_CStateAOCampaignViking_Run(::game::states::addons::CStateAOCampaignViking *self);
+bool CC_THISCALL S4R_CStateAOCampaignViking_HandleEvent(::game::states::addons::CStateAOCampaignViking *self, const engine::CEvn_Event *ev);
+::game::states::addons::CStateAOCampaignViking *CC_THISCALL S4R_CStateAOCampaignViking_ctor(::game::states::addons::CStateAOCampaignViking *self, int unused);
+::game::states::addons::CStateAOCampaignViking *CC_THISCALL S4R_CStateAOCampaignViking_DeletingDtor(::game::states::addons::CStateAOCampaignViking *self, int flags);
+void CC_THISCALL S4R_CStateAOCampaignViking_dtor(::game::states::addons::CStateAOCampaignViking *self);
+void CC_THISCALL S4R_CStateAOCampaignViking_Open(::game::states::addons::CStateAOCampaignViking *self);
+void CC_CDECL S4R_CStateAOCampaignViking_InitTexts();
+
+#endif

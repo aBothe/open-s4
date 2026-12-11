@@ -61,6 +61,17 @@
 #include "game/states/campaigns/CStateMDCampaignMayan.hpp"
 #include "game/states/campaigns/CStateMDCampaignViking.hpp"
 #include "game/states/campaigns/CStateMDCampaignsEcoConflict.hpp"
+#include "game/states/campaigns/CStateAOBriefing.hpp"
+#include "game/states/campaigns/CStateAOCampaignBonus.hpp"
+#include "game/states/campaigns/CStateAOCampaignMayan.hpp"
+#include "game/states/campaigns/CStateAOCampaignRoman.hpp"
+#include "game/states/campaigns/CStateAOCampaignsSettle.hpp"
+#include "game/states/campaigns/CStateAOCampaignTrojan.hpp"
+#include "game/states/campaigns/CStateAOCampaignViking.hpp"
+#include "game/states/campaigns/CStateMD2Campaigns.hpp"
+#include "game/states/campaigns/CStateXMD3Campaigns.hpp"
+#include "game/states/campaigns/CStateMD2Briefing.hpp"
+#include "game/states/campaigns/CStateXMD3Briefing.hpp"
 #include "game/savegame/CStateLoadGame.hpp"
 #include "game/savegame/CStateLoadType.hpp"
 #include "addons/CAddOn.hpp"
@@ -1321,6 +1332,108 @@ static const hooks::Hook kHooks[] = {
     {0x00419C70, {0x6A, 0xFF, 0x68, 0x18, 0x1F}, (void *)S4R_CPile_Destruct, "game::simulation::CPile::Destruct"},
     {0x00419C50, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CPile_ScalarDeleting, "game::simulation::CPile::ScalarDeleting"},
     {0x0041A0F0, {0x8A, 0x0D, 0x74, 0xCF, 0x68}, (void *)S4R_CPile_FreeBlock, "game::simulation::CPile::FreeBlock"},
+    {0x004BE8E0, {0x6A, 0xFF, 0x68, 0xFB, 0x6C}, (void *)game::states::addons::CStateAOCampaignBonus::Create, "CStateAOCampaignBonus factory"},
+    {0x004BE940, {0x6A, 0xFF, 0x68, 0x18, 0x6D}, (void *)S4R_CStateAOCampaignBonus_ctor, "CStateAOCampaignBonus ctor"},
+    {0x004BE9D0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateAOCampaignBonus_DeletingDtor, "CStateAOCampaignBonus deleting dtor"},
+    {0x004BE9F0, {0x6A, 0xFF, 0x68, 0x38, 0x6D}, (void *)S4R_CStateAOCampaignBonus_dtor, "CStateAOCampaignBonus dtor"},
+    {0x004BEBA0, {0xA0, 0x88, 0x43, 0x7B, 0x00}, (void *)S4R_CStateAOCampaignBonus_Run, "CStateAOCampaignBonus::Run"},
+    {0x004BEA40, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateAOCampaignBonus_HandleEvent, "CStateAOCampaignBonus::HandleEvent"},
+    {0x004BEC10, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateAOCampaignBonus_Open, "CStateAOCampaignBonus::Open"},
+    {0x00530060, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_CStateAOCampaignBonus_InitTexts, "CStateAOCampaignBonus::InitTexts"},
+    {0x005300B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateAOCampaignBonus::DialogProc, "CStateAOCampaignBonus dialog proc"},
+    {0x004BECB0, {0x6A, 0xFF, 0x68, 0x7B, 0x6D}, (void *)game::states::addons::CStateAOCampaignMayan::Create, "CStateAOCampaignMayan factory"},
+    {0x004BED10, {0x6A, 0xFF, 0x68, 0x98, 0x6D}, (void *)S4R_CStateAOCampaignMayan_ctor, "CStateAOCampaignMayan ctor"},
+    {0x004BEDA0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateAOCampaignMayan_DeletingDtor, "CStateAOCampaignMayan deleting dtor"},
+    {0x004BEDC0, {0x6A, 0xFF, 0x68, 0xB8, 0x6D}, (void *)S4R_CStateAOCampaignMayan_dtor, "CStateAOCampaignMayan dtor"},
+    {0x004BEF70, {0xA0, 0x8C, 0x43, 0x7B, 0x00}, (void *)S4R_CStateAOCampaignMayan_Run, "CStateAOCampaignMayan::Run"},
+    {0x004BEE10, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateAOCampaignMayan_HandleEvent, "CStateAOCampaignMayan::HandleEvent"},
+    {0x004BEFE0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateAOCampaignMayan_Open, "CStateAOCampaignMayan::Open"},
+    {0x00530380, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_CStateAOCampaignMayan_InitTexts, "CStateAOCampaignMayan::InitTexts"},
+    {0x00530460, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateAOCampaignMayan::DialogProc, "CStateAOCampaignMayan dialog proc"},
+    {0x004BF080, {0x6A, 0xFF, 0x68, 0xFB, 0x6D}, (void *)game::states::addons::CStateAOCampaignRoman::Create, "CStateAOCampaignRoman factory"},
+    {0x004BF0E0, {0x6A, 0xFF, 0x68, 0x18, 0x6E}, (void *)S4R_CStateAOCampaignRoman_ctor, "CStateAOCampaignRoman ctor"},
+    {0x004BF170, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateAOCampaignRoman_DeletingDtor, "CStateAOCampaignRoman deleting dtor"},
+    {0x004BF190, {0x6A, 0xFF, 0x68, 0x38, 0x6E}, (void *)S4R_CStateAOCampaignRoman_dtor, "CStateAOCampaignRoman dtor"},
+    {0x004BF340, {0xA0, 0x9A, 0x43, 0x7B, 0x00}, (void *)S4R_CStateAOCampaignRoman_Run, "CStateAOCampaignRoman::Run"},
+    {0x004BF1E0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateAOCampaignRoman_HandleEvent, "CStateAOCampaignRoman::HandleEvent"},
+    {0x004BF3B0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateAOCampaignRoman_Open, "CStateAOCampaignRoman::Open"},
+    {0x00530820, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_CStateAOCampaignRoman_InitTexts, "CStateAOCampaignRoman::InitTexts"},
+    {0x00530900, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateAOCampaignRoman::DialogProc, "CStateAOCampaignRoman dialog proc"},
+    {0x004BFA40, {0x6A, 0xFF, 0x68, 0x0B, 0x6F}, (void *)game::states::addons::CStateAOCampaignsSettle::Create, "CStateAOCampaignsSettle factory"},
+    {0x004BFAA0, {0x6A, 0xFF, 0x68, 0x28, 0x6F}, (void *)S4R_CStateAOCampaignsSettle_ctor, "CStateAOCampaignsSettle ctor"},
+    {0x004BFB30, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateAOCampaignsSettle_DeletingDtor, "CStateAOCampaignsSettle deleting dtor"},
+    {0x004BFB50, {0x6A, 0xFF, 0x68, 0x48, 0x6F}, (void *)S4R_CStateAOCampaignsSettle_dtor, "CStateAOCampaignsSettle dtor"},
+    {0x004BFD00, {0xA0, 0xAE, 0x43, 0x7B, 0x00}, (void *)S4R_CStateAOCampaignsSettle_Run, "CStateAOCampaignsSettle::Run"},
+    {0x004BFBA0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateAOCampaignsSettle_HandleEvent, "CStateAOCampaignsSettle::HandleEvent"},
+    {0x004BFD70, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateAOCampaignsSettle_Open, "CStateAOCampaignsSettle::Open"},
+    {0x00531280, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_CStateAOCampaignsSettle_InitTexts, "CStateAOCampaignsSettle::InitTexts"},
+    {0x00531360, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateAOCampaignsSettle::DialogProc, "CStateAOCampaignsSettle dialog proc"},
+    {0x004BFE10, {0x6A, 0xFF, 0x68, 0x8B, 0x6F}, (void *)game::states::addons::CStateAOCampaignTrojan::Create, "CStateAOCampaignTrojan factory"},
+    {0x004BFE70, {0x6A, 0xFF, 0x68, 0xA8, 0x6F}, (void *)S4R_CStateAOCampaignTrojan_ctor, "CStateAOCampaignTrojan ctor"},
+    {0x004BFF00, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateAOCampaignTrojan_DeletingDtor, "CStateAOCampaignTrojan deleting dtor"},
+    {0x004BFF20, {0x6A, 0xFF, 0x68, 0xC8, 0x6F}, (void *)S4R_CStateAOCampaignTrojan_dtor, "CStateAOCampaignTrojan dtor"},
+    {0x004C0170, {0xA0, 0xB0, 0x43, 0x7B, 0x00}, (void *)S4R_CStateAOCampaignTrojan_Run, "CStateAOCampaignTrojan::Run"},
+    {0x004BFF70, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateAOCampaignTrojan_HandleEvent, "CStateAOCampaignTrojan::HandleEvent"},
+    {0x004C01E0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateAOCampaignTrojan_Open, "CStateAOCampaignTrojan::Open"},
+    {0x00531720, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_CStateAOCampaignTrojan_InitTexts, "CStateAOCampaignTrojan::InitTexts"},
+    {0x00531970, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateAOCampaignTrojan::DialogProc, "CStateAOCampaignTrojan dialog proc"},
+    {0x004C02D0, {0x6A, 0xFF, 0x68, 0x0B, 0x70}, (void *)game::states::addons::CStateAOCampaignViking::Create, "CStateAOCampaignViking factory"},
+    {0x004C0330, {0x6A, 0xFF, 0x68, 0x28, 0x70}, (void *)S4R_CStateAOCampaignViking_ctor, "CStateAOCampaignViking ctor"},
+    {0x004C03C0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateAOCampaignViking_DeletingDtor, "CStateAOCampaignViking deleting dtor"},
+    {0x004C03E0, {0x6A, 0xFF, 0x68, 0x48, 0x70}, (void *)S4R_CStateAOCampaignViking_dtor, "CStateAOCampaignViking dtor"},
+    {0x004C0590, {0xA0, 0xC0, 0x43, 0x7B, 0x00}, (void *)S4R_CStateAOCampaignViking_Run, "CStateAOCampaignViking::Run"},
+    {0x004C0430, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateAOCampaignViking_HandleEvent, "CStateAOCampaignViking::HandleEvent"},
+    {0x004C0600, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateAOCampaignViking_Open, "CStateAOCampaignViking::Open"},
+    {0x00532100, {0x8B, 0x0D, 0x3C, 0x2A, 0xA3}, (void *)S4R_CStateAOCampaignViking_InitTexts, "CStateAOCampaignViking::InitTexts"},
+    {0x005321E0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateAOCampaignViking::DialogProc, "CStateAOCampaignViking dialog proc"},
+    {0x004BCAD0, {0x6A, 0xFF, 0x68, 0xCB, 0x6B}, (void *)game::states::addons::CStateAOBriefing::Create, "CStateAOBriefing factory"},
+    {0x004BCFF0, {0x6A, 0xFF, 0x68, 0xF7, 0x6B}, (void *)S4R_CStateAOBriefing_ctor, "CStateAOBriefing ctor"},
+    {0x004BD2F0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateAOBriefing_DeletingDtor, "CStateAOBriefing deleting dtor"},
+    {0x004BD310, {0x6A, 0xFF, 0x68, 0x18, 0x6C}, (void *)S4R_CStateAOBriefing_dtor, "CStateAOBriefing dtor"},
+    {0x004BDC30, {0xA0, 0xBA, 0x42, 0x7B, 0x00}, (void *)S4R_CStateAOBriefing_Run, "CStateAOBriefing::Run"},
+    {0x004BD360, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateAOBriefing_HandleEvent, "CStateAOBriefing::HandleEvent"},
+    {0x004BDCA0, {0x6A, 0xFF, 0x68, 0xC4, 0x6C}, (void *)S4R_CStateAOBriefing_Open, "CStateAOBriefing::Open"},
+    {0x004BE090, {0x8B, 0x4C, 0x24, 0x04, 0x8D}, (void *)S4R_CStateAOBriefing_SetTexts, "CStateAOBriefing::SetTexts"},
+    {0x0052FB70, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateAOBriefing_InitTexts, "CStateAOBriefing::InitTexts"},
+    {0x0052FC70, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateAOBriefing::DialogProc, "CStateAOBriefing dialog proc"},
+    {0x004D77F0, {0x6A, 0xFF, 0x68, 0x1B, 0x86}, (void *)game::states::addons::CStateMD2Campaigns::Create, "CStateMD2Campaigns factory"},
+    {0x004D7850, {0x6A, 0xFF, 0x68, 0x38, 0x86}, (void *)S4R_CStateMD2Campaigns_ctor, "CStateMD2Campaigns ctor"},
+    {0x004D7910, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateMD2Campaigns_DeletingDtor, "CStateMD2Campaigns deleting dtor"},
+    {0x004D7930, {0x6A, 0xFF, 0x68, 0x58, 0x86}, (void *)S4R_CStateMD2Campaigns_dtor, "CStateMD2Campaigns dtor"},
+    {0x004D7980, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateMD2Campaigns_HandleEvent, "CStateMD2Campaigns::HandleEvent"},
+    {0x004D7C20, {0xA0, 0xB0, 0x87, 0x7B, 0x00}, (void *)S4R_CStateMD2Campaigns_Run, "CStateMD2Campaigns::Run"},
+    {0x004D7C90, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateMD2Campaigns_Open, "CStateMD2Campaigns::Open"},
+    {0x00544190, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateMD2Campaigns_InitButtons, "CStateMD2Campaigns::InitButtons"},
+    {0x00544550, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateMD2Campaigns::DialogProc, "CStateMD2Campaigns dialog proc"},
+    {0x004DF860, {0x6A, 0xFF, 0x68, 0xFB, 0x8E}, (void *)game::states::addons::CStateXMD3Campaigns::Create, "CStateXMD3Campaigns factory"},
+    {0x004DF8C0, {0x6A, 0xFF, 0x68, 0x18, 0x8F}, (void *)S4R_CStateXMD3Campaigns_ctor, "CStateXMD3Campaigns ctor"},
+    {0x004DF980, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateXMD3Campaigns_DeletingDtor, "CStateXMD3Campaigns deleting dtor"},
+    {0x004DF9A0, {0x6A, 0xFF, 0x68, 0x38, 0x8F}, (void *)S4R_CStateXMD3Campaigns_dtor, "CStateXMD3Campaigns dtor"},
+    {0x004DF9F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateXMD3Campaigns_HandleEvent, "CStateXMD3Campaigns::HandleEvent"},
+    {0x004DFC90, {0xA0, 0xAA, 0x89, 0x7B, 0x00}, (void *)S4R_CStateXMD3Campaigns_Run, "CStateXMD3Campaigns::Run"},
+    {0x004DFD00, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateXMD3Campaigns_Open, "CStateXMD3Campaigns::Open"},
+    {0x00549D10, {0xA1, 0x3C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateXMD3Campaigns_InitButtons, "CStateXMD3Campaigns::InitButtons"},
+    {0x00549D70, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateXMD3Campaigns::DialogProc, "CStateXMD3Campaigns dialog proc"},
+    {0x004D6210, {0x6A, 0xFF, 0x68, 0x4B, 0x85}, (void *)game::states::addons::CStateMD2Briefing::Create, "CStateMD2Briefing factory"},
+    {0x004D6400, {0x6A, 0xFF, 0x68, 0x68, 0x85}, (void *)S4R_CStateMD2Briefing_ctor, "CStateMD2Briefing ctor"},
+    {0x004D67B0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateMD2Briefing_DeletingDtor, "CStateMD2Briefing deleting dtor"},
+    {0x004D67D0, {0x6A, 0xFF, 0x68, 0x88, 0x85}, (void *)S4R_CStateMD2Briefing_dtor, "CStateMD2Briefing dtor"},
+    {0x004D6820, {0x6A, 0xFF, 0x68, 0xE0, 0x85}, (void *)S4R_CStateMD2Briefing_HandleEvent, "CStateMD2Briefing::HandleEvent"},
+    {0x004D7010, {0xA0, 0x60, 0x87, 0x7B, 0x00}, (void *)S4R_CStateMD2Briefing_Run, "CStateMD2Briefing::Run"},
+    {0x004D7080, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateMD2Briefing_Open, "CStateMD2Briefing::Open"},
+    {0x004D71F0, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)game::states::addons::CStateMD2Briefing::SetTexts, "CStateMD2Briefing::SetTexts"},
+    {0x00543CA0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)game::states::addons::CStateMD2Briefing::InitDialog, "CStateMD2Briefing::InitDialog"},
+    {0x00543DB0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateMD2Briefing::DialogProc, "CStateMD2Briefing dialog proc"},
+    {0x004DE3A0, {0x6A, 0xFF, 0x68, 0x3B, 0x8E}, (void *)game::states::addons::CStateXMD3Briefing::Create, "CStateXMD3Briefing factory"},
+    {0x004DE590, {0x6A, 0xFF, 0x68, 0x75, 0x8E}, (void *)S4R_CStateXMD3Briefing_ctor, "CStateXMD3Briefing ctor"},
+    {0x004DE9B0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateXMD3Briefing_DeletingDtor, "CStateXMD3Briefing deleting dtor"},
+    {0x004DE9D0, {0x6A, 0xFF, 0x68, 0x88, 0x8E}, (void *)S4R_CStateXMD3Briefing_dtor, "CStateXMD3Briefing dtor"},
+    {0x004DEA20, {0x6A, 0xFF, 0x68, 0xC6, 0x8E}, (void *)S4R_CStateXMD3Briefing_HandleEvent, "CStateXMD3Briefing::HandleEvent"},
+    {0x004DEFC0, {0xA0, 0x64, 0x89, 0x7B, 0x00}, (void *)S4R_CStateXMD3Briefing_Run, "CStateXMD3Briefing::Run"},
+    {0x004DF0F0, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateXMD3Briefing_Open, "CStateXMD3Briefing::Open"},
+    {0x004DF260, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)game::states::addons::CStateXMD3Briefing::SetTexts, "CStateXMD3Briefing::SetTexts"},
+    {0x00549790, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)game::states::addons::CStateXMD3Briefing::InitDialog, "CStateXMD3Briefing::InitDialog"},
+    {0x00549870, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)game::states::addons::CStateXMD3Briefing::DialogProc, "CStateXMD3Briefing dialog proc"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
@@ -1384,7 +1497,7 @@ static void InstallHooks()
     }
     /* test switch (not part of the original): S4REBUILD_SKIP=name,name leaves those hooks out, so the
        original code runs for them; used to compare rebuilt code with the original */
-    char skip[1024] = "";
+    char skip[8192] = "";
     GetEnvironmentVariableA("S4REBUILD_SKIP", skip, sizeof skip);
     unsigned ok = 0, skipped = 0;
     for (size_t i = 0; i < HOOK_COUNT; i++) {

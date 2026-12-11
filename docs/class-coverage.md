@@ -220,14 +220,14 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CSoldierRole | 5C967C | not declared |  | 0 |
 | CSpecialistsInfo | 5D7414 | not declared |  | 0 |
 | CSquadLeaderRole | 5C7730 | not declared |  | 0 |
-| CStateAOBriefing | 5D8250 | not declared |  | 0 |
-| CStateAOCampaignBonus | 5D8334 | not declared |  | 0 |
-| CStateAOCampaignMayan | 5D8418 | not declared |  | 0 |
-| CStateAOCampaignRoman | 5D84FC | not declared |  | 0 |
+| CStateAOBriefing | 5D8250 | covered (declared, hooked) | game/states/campaigns/CStateAOBriefing.hpp | 10 |
+| CStateAOCampaignBonus | 5D8334 | covered (declared, hooked) | game/states/campaigns/CStateAOCampaignBonus.hpp | 9 |
+| CStateAOCampaignMayan | 5D8418 | covered (declared, hooked) | game/states/campaigns/CStateAOCampaignMayan.hpp | 9 |
+| CStateAOCampaignRoman | 5D84FC | covered (declared, hooked) | game/states/campaigns/CStateAOCampaignRoman.hpp | 9 |
 | CStateAOCampaigns | 5D85E0 | covered (declared, hooked) | game/states/campaigns/CStateAOCampaigns.hpp | 7 |
-| CStateAOCampaignsSettle | 5D86C4 | not declared |  | 0 |
-| CStateAOCampaignTrojan | 5D87A8 | not declared |  | 0 |
-| CStateAOCampaignViking | 5D888C | not declared |  | 0 |
+| CStateAOCampaignsSettle | 5D86C4 | covered (declared, hooked) | game/states/campaigns/CStateAOCampaignsSettle.hpp | 9 |
+| CStateAOCampaignTrojan | 5D87A8 | covered (declared, hooked) | game/states/campaigns/CStateAOCampaignTrojan.hpp | 9 |
+| CStateAOCampaignViking | 5D888C | covered (declared, hooked) | game/states/campaigns/CStateAOCampaignViking.hpp | 9 |
 | CStateAOSplash | 5D8970 | covered (declared, hooked) | game/states/CStateAOSplash.hpp | 8 |
 | CStateBriefing | 5D8A54 | covered (declared, hooked) | game/states/CStateBriefing.hpp | 10 |
 | CStateCampaign3X3 | 5D8B38 | covered (declared, hooked) | game/states/campaigns/CStateCampaign3X3.hpp | 7 |
@@ -245,8 +245,8 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CStateLobbyMultiplayerType | 5D9724 | not declared |  | 0 |
 | CStateLocalType | 5D9808 | covered (declared, hooked) | game/states/CStateLocalType.hpp | 7 |
 | CStateMainMenu | 5D9904 | covered (declared, hooked) | game/states/CStateMainMenu.hpp | 6 |
-| CStateMD2Briefing | 5D99F4 | not declared |  | 0 |
-| CStateMD2Campaigns | 5D9AD8 | not declared |  | 0 |
+| CStateMD2Briefing | 5D99F4 | covered (declared, hooked) | game/states/campaigns/CStateMD2Briefing.hpp | 10 |
+| CStateMD2Campaigns | 5D9AD8 | covered (declared, hooked) | game/states/campaigns/CStateMD2Campaigns.hpp | 9 |
 | CStateMDBriefing | 5D9BBC | covered (declared, hooked) | game/states/campaigns/CStateMDBriefing.hpp | 19 |
 | CStateMDCampaignMayan | 5D9CA0 | covered (declared, hooked) | game/states/campaigns/CStateMDCampaignMayan.hpp | 9 |
 | CStateMDCampaignRoman | 5D9D84 | covered (declared, hooked) | game/states/campaigns/CStateMDCampaignRoman.hpp | 9 |
@@ -259,8 +259,8 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CStateTutorial | 5DA494 | covered (declared, hooked) | game/states/CStateTutorial.hpp | 7 |
 | CStateVictoryScreen | 5DA578 | covered (declared, hooked) | game/states/CStateVictoryScreen.hpp | 8 |
 | CStateVideo | 5DA65C | covered (declared, hooked) | game/states/CStateVideo.hpp | 8 |
-| CStateXMD3Briefing | 5DA740 | not declared |  | 0 |
-| CStateXMD3Campaigns | 5DA824 | not declared |  | 0 |
+| CStateXMD3Briefing | 5DA740 | covered (declared, hooked) | game/states/campaigns/CStateXMD3Briefing.hpp | 10 |
+| CStateXMD3Campaigns | 5DA824 | covered (declared, hooked) | game/states/campaigns/CStateXMD3Campaigns.hpp | 9 |
 | CStaticConfigVarInt | 5C6E78 | declared | config/CConfigVar.hpp | 0 |
 | CStatistic | 5D7D1C | covered (declared, hooked) | game/CStatistic.hpp | 9 |
 | CStatisticArchive | 5D7E00 | not declared |  | 0 |

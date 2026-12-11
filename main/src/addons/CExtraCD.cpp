@@ -73,6 +73,28 @@ bool CC_CDECL S4R_AllFilesExist(const char *const *files)
     return true;
 }
 
+/* test switch (not part of the original): S4REBUILD_FORCE_ADDONS=MissionCD2,MissionCD3 reports the named add-ons as installed,
+ * whatever their files and registry key say, so their menus can be reached on a machine without that CD. The list is
+ * comma-separated, names as in the log ("MissionCD", "AddOn", "MissionCD2", "MissionCD3"). Unset: the original detection. */
+static bool ForcedByTestSwitch(const char *name)
+{
+    char list[0x100];
+    if (!GetEnvironmentVariableA("S4REBUILD_FORCE_ADDONS", list, sizeof list))
+        return false;
+    const char *p = list;
+    size_t n = strlen(name);
+    while (*p) {
+        const char *end = strchr(p, ',');
+        size_t len = end ? (size_t)(end - p) : strlen(p);
+        if (len == n && memcmp(p, name, n) == 0)
+            return true;
+        if (!end)
+            break;
+        p = end + 1;
+    }
+    return false;
+}
+
 /* shared body of the four Detect() functions */
 bool CExtraCD::DetectExtra(const char *const *files, const char *keyName, const char *name)
 {
@@ -84,6 +106,11 @@ bool CExtraCD::DetectExtra(const char *const *files, const char *keyName, const 
         crt_snprintf(key, sizeof key, "%s%s", REGISTRY_ROOT, keyName);
         addons::CRegistry *registry = addons::CRegistry::Current();
         ok = ((bool (CC_THISCALL *)(void *, const char *))VFUNC(registry, 0))(registry, key);
+    }
+    if (ForcedByTestSwitch(name)) {
+        S4R_Log("add-on %-11s forced by S4REBUILD_FORCE_ADDONS (files %s, registry key %s): available", name,
+                filesOk ? "present" : "MISSING", ok ? "found" : "not found");
+        return true;
     }
     /* not in the original: report the answer, it decides which menu entries are shown */
     S4R_Log("add-on %-11s files %s, registry key %s%s -> %s", name, filesOk ? "present" : "MISSING",

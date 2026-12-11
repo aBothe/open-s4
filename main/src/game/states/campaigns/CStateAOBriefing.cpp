@@ -1,0 +1,414 @@
+/*
+ * CStateAOBriefing.cpp - CStateAOBriefing, the briefing of an Add-On campaign mission (dialog 7 of the add-on start
+ * screens). Factory 0x4BCAD0, ctor 0x4BCFF0, deleting dtor 0x4BD2F0, dtor 0x4BD310, Run 0x4BDC30, HandleEvent 0x4BD360,
+ * Open 0x4BDCA0, SetTexts 0x4BE090, InitTexts 0x52FB70, DialogProc 0x52FC70 (all original addresses). It follows
+ * CStateBriefing.cpp (the single player briefing) with the Add-On's dialog, map and speech files and campaign numbers.
+ */
+#include "s4.h"
+#include "addons/CAddOn.hpp"
+#include "resources/CTextManager.hpp"
+#include "resources/CSoundManager.hpp"
+#include "resources/CGfxManager.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "engine/IGuiEngine.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/states/MenuStateCommon.hpp"
+#include "game/CTextScroller.hpp"
+#include "game/CGameSettings.hpp"
+#include "game/CScreenManager.hpp"
+#include "game/CGameStateHandler.hpp"
+#include "game/states/CGameState.hpp"
+#include "game/net/CNetGame.hpp"
+#include "game/states/campaigns/CStateAOBriefing.hpp"
+#include "io/CFileSystem.hpp"
+
+using engine::CEvn_Event;
+using ::game::CGameSettings;
+using ::game::CGameStateHandler;
+using ::game::CTextScroller;
+using ::game::states::CGameState;
+using ::game::states::addons::CStateAOBriefing;
+using msvc6::MsvcString;
+using msvc6::MsvcWString;
+
+#define AOBRIEF_DLG                 7    /* the Add-On briefing's dialog (the add-on start screen 7) */
+#define AOBRIEF_PROC                ((GuiDialogProc)&CStateAOBriefing::DialogProc) /* 0x52FC70 */
+#define AOBRIEF_MAIN_PROC           ((GuiDialogProc)0x00540420) /* the main menu's screens (ShowMainScreen), see s4.h */
+#define AOBRIEF_CAMPAIGN_FIRST      0x0B /* the Add-On campaigns of the briefing: 0xB..0x10 */
+#define AOBRIEF_CAMPAIGN_LAST       0x10
+#define AOBRIEF_CAMPAIGN_BONUS      0x10 /* no text case in SetTexts (bug of the original kept) */
+#define AOBRIEF_CAMPAIGN_COUNT      (AOBRIEF_CAMPAIGN_LAST - AOBRIEF_CAMPAIGN_FIRST + 1)
+#define AOBRIEF_TEXT_NOT_FOUND      0x184 /* the error text of a map that is not found (ctor and the OK path) */
+#define AOBRIEF_TEXT_LABEL          0x370 /* the label of control 0x0D */
+#define AOBRIEF_TEXT_NO_MAP         0x95E /* the message box of a map that is not usable (STATE_MESSAGE) */
+#define AOBRIEF_CMD_LEAVE           0x1F55 /* Esc and the back button: back to the campaign screen */
+#define AOBRIEF_CMD_OK              0x1F56 /* the OK button: load the map and start the game */
+#define AOBRIEF_CTRL_LABEL          0x0D
+#define AOBRIEF_CTRL_SUBTITLE       0x0F
+#define AOBRIEF_CTRL_TITLE          0x16
+#define AOBRIEF_CTRL_PICTURE        0x06 /* the mission picture (hidden at the opening) */
+#define AOBRIEF_CTRL_HIDDEN_4       0x04 /* hidden at the opening */
+#define AOBRIEF_CTRL_HIDDEN_3       0x03 /* hidden at the opening */
+#define AOBRIEF_CTRL_PICTURE_TEXT   0x13 /* the picture's text, set by the picture check box */
+#define AOBRIEF_CTRL_PICTURE_CHECK  0x14 /* the picture check box (click, bit 16 of ctrl = the new state) */
+#define AOBRIEF_CTRL_FIRST          0x01 /* the click table: control 0x01 + i, see kAoBriefClick */
+#define AOBRIEF_CTRL_COUNT          21
+#define AOBRIEF_SOUND_CLICK         2
+#define AOBRIEF_SOUND_HOVER_ON      1
+#define AOBRIEF_SPEECH_VOLUME       100
+#define AOBRIEF_SPEECH_FLAGS        0x40
+#define AOBRIEF_FILE_FLAGS          0x300010 /* FindFile flags of the Add-On's files (the single player uses 0x300004) */
+#define AOBRIEF_GAME_SETTINGS_SIZE  0x4C4    /* CGameSettings */
+#define AOBRIEF_IMAGES_PER_CAMPAIGN 12
+#define g_aoBriefRenderInit         GAME_VAR(uint8_t, 0x007B42BA) /* bit 0: the last render time is set */
+#define g_aoBriefLastRender         GAME_VAR(DWORD, 0x007B4380)
+#define g_aoBriefSpeechFormat       ((MsvcString *)0x007B42C0) /* six strings of 0x10 bytes: the speech file of campaign - 0xB */
+#define g_aoBriefMapFormat          ((MsvcString *)0x007B4320) /* six strings of 0x10 bytes: the map file of campaign - 0xB */
+#define g_aoBriefImages             ((const int *)0x005FCD98)  /* [12 * (campaign - 0xB) + mission] */
+#define g_aoBriefScroller           (*(CTextScroller *)0x00A09518) /* the scroll text of this dialog (not the single player's) */
+
+/* the text ids of the Add-On campaigns (index campaign - 0xB): the subtitle, text, picture text and title of mission m
+   are base[field][m] (the tables are the original's data). Trojan has 12 missions, the others 4. */
+static const int *const kAoBriefTextBase[AOBRIEF_CAMPAIGN_COUNT - 1][4] = {
+    {(const int *)0x00651694, (const int *)0x006516A4, (const int *)0x006516B4, (const int *)0x006516C4}, /* Roman */
+    {(const int *)0x006516D4, (const int *)0x006516E4, (const int *)0x006516F4, (const int *)0x00651704}, /* Viking */
+    {(const int *)0x00651714, (const int *)0x00651724, (const int *)0x00651734, (const int *)0x00651744}, /* Mayan */
+    {(const int *)0x00651814, (const int *)0x00651824, (const int *)0x00651834, (const int *)0x00651844}, /* Settle */
+    {(const int *)0x00651754, (const int *)0x00651784, (const int *)0x006517B4, (const int *)0x006517E4}, /* Trojan */
+};
+
+/* the factory of the campaign screen that the back command pushes (index campaign - 0xB); the Bonus campaign
+   pushes the Add-On campaigns menu (the original's table at 0x4BDAC4) */
+static const GameStateFactory kAoBriefBackFactory[AOBRIEF_CAMPAIGN_COUNT] = {
+    (GameStateFactory)0x004BF080, /* CStateAOCampaignRoman */
+    (GameStateFactory)0x004C02D0, /* CStateAOCampaignViking */
+    (GameStateFactory)0x004BECB0, /* CStateAOCampaignMayan */
+    (GameStateFactory)0x004BFA40, /* CStateAOCampaignsSettle */
+    (GameStateFactory)0x004BFE10, /* CStateAOCampaignTrojan */
+    (GameStateFactory)0x004BF450, /* the Add-On campaigns menu (CStateAOCampaigns) for the Bonus campaign */
+};
+
+/* the click table of dialog 7 (controls 1..21; the original's byte table at 0x52FFBC, the jump table at 0x52FFA4) */
+enum { AOBRIEF_ACT_LEAVE, AOBRIEF_ACT_OK, AOBRIEF_ACT_DOWN, AOBRIEF_ACT_PICTURE, AOBRIEF_ACT_UP, AOBRIEF_ACT_NONE };
+static const uint8_t kAoBriefClick[AOBRIEF_CTRL_COUNT] = {
+    AOBRIEF_ACT_LEAVE,                                          /* 0x01 */
+    AOBRIEF_ACT_OK,                                             /* 0x02 */
+    AOBRIEF_ACT_NONE, AOBRIEF_ACT_NONE,                         /* 0x03, 0x04 */
+    AOBRIEF_ACT_DOWN,                                           /* 0x05: scroll down */
+    AOBRIEF_ACT_NONE, AOBRIEF_ACT_NONE, AOBRIEF_ACT_NONE, AOBRIEF_ACT_NONE, AOBRIEF_ACT_NONE, /* 0x06..0x0A */
+    AOBRIEF_ACT_NONE, AOBRIEF_ACT_NONE, AOBRIEF_ACT_NONE, AOBRIEF_ACT_NONE, AOBRIEF_ACT_NONE, /* 0x0B..0x0F */
+    AOBRIEF_ACT_NONE, AOBRIEF_ACT_NONE, AOBRIEF_ACT_NONE, AOBRIEF_ACT_NONE,                   /* 0x10..0x13 */
+    AOBRIEF_ACT_PICTURE,                                        /* 0x14: the picture check box */
+    AOBRIEF_ACT_UP,                                             /* 0x15: scroll up */
+};
+
+/* the campaign is in the Add-On range (0xB..0x10) */
+static bool InAddOnRange(int campaign) { return (unsigned)(campaign - AOBRIEF_CAMPAIGN_FIRST) < (unsigned)AOBRIEF_CAMPAIGN_COUNT; }
+
+/* the start of a map file (the OK button, as 0x4BD454..): the map file of the mission is found and loaded (LoadMap with the
+   campaign as its mode), the campaign flags are checked, then the network game is set up and the game state is pushed.
+   The errors show the error dialog over the main menu's screens (not the single player's ShowError). */
+static void AOBriefingStartMap(int campaign, int mission)
+{
+    char path[256];
+    crt_snprintf(path, 0xFF, g_aoBriefMapFormat[campaign - AOBRIEF_CAMPAIGN_FIRST].CStr(), mission + 1);
+    resources::CGfxManager::Current()->EnableGfxFile(1, 8, true, -1);
+    void *mem      = game_new(AOBRIEF_GAME_SETTINGS_SIZE);
+    g_gameSettings = mem ? (char *)new (mem) CGameSettings : NULL;
+
+    MsvcString file;
+    file.InitEmpty();
+    bool loaded = false;
+    if (g_pFileSystem->FindFile(&file, path, AOBRIEF_FILE_FLAGS)) {
+        MsvcString arg; /* by value: the callee destroys it */
+        MSVCP60_CopyCtor(&arg, &file);
+        loaded = ::game::CGameSettings::Current()->LoadMap(arg, 1, 0, 0, 1, 0, g_localAILevel, campaign, 0, 0);
+    }
+    if (!loaded) {
+        const char *text = resources::CTextManager::Current()->GetText(AOBRIEF_TEXT_NOT_FOUND);
+        MSVCP60_Assign(g_networkErrorText, text, (unsigned)strlen(text));
+        engine::IGuiEngine::Current()->CloseDialog(AOBRIEF_DLG);
+        ::addons::CAddOn::Current()->ShowMainScreen(0, (int)(uintptr_t)AOBRIEF_MAIN_PROC);
+        engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
+        BBSupportTracePrintF(3, "Add On Map '%s' not found!", path);
+        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        DeleteGameSettings();
+        file.Free();
+        return;
+    }
+
+    char *gs = g_gameSettings;
+    if (!gs[0x361] || gs[0x360] == 1) {
+        /* bug of the original kept: an English text in the dialog, not one of the text table */
+        const char *text = "Error reading Campaign Map File!";
+        MSVCP60_Assign(g_networkErrorText, text, (unsigned)strlen(text));
+        engine::IGuiEngine::Current()->CloseDialog(AOBRIEF_DLG);
+        ::addons::CAddOn::Current()->ShowMainScreen(0, (int)(uintptr_t)AOBRIEF_MAIN_PROC);
+        engine::IGuiEngine::Current()->OpenDialog(DLG_ERROR, MainScreenErrorDialogProc);
+        BBSupportTracePrintF(3, "Campaign Map '%s' not Campaign and/or Release Map!", path);
+        engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+        DeleteGameSettings();
+        file.Free();
+        return;
+    }
+
+    engine::IGuiEngine::Current()->EnableEventInput(false);
+    NewNetGame();
+    gs                                = g_gameSettings;
+    *(int *)(gs + 0x58)               = *(int *)(gs + 0x300);
+    char *net                         = (char *)g_pNetGame;
+    *(unsigned *)(g_gameSettings + 0xA4) = net[0xC] ? FUN_0057b320_GetLocalAddress(*(void **)(net + 8)) : 0x0100007F;
+
+    MsvcWString name;
+    FUN_004bdae0_GetPlayerName(&name);
+    ((MsvcWString *)(g_gameSettings + 0x380))->Assign(name);
+    name.Free();
+
+    *(int *)(g_gameSettings + 0x2B4) = campaign;
+    *(int *)(g_gameSettings + 0x2B8) = mission;
+    *(int *)(g_gameSettings + 0x290) = 3;
+    for (int i = 0; i < *(int *)(g_gameSettings + 0x300); i++)
+        g_gameSettings[0x1A0 + i] = 0;
+    S4R_CNetGame_Start((::game::net::CNetGame *)g_pNetGame, 1, 1, *(int *)(g_gameSettings + 0x300), NULL);
+    CGameStateHandler::PushStateInlined(STATE_GAME, 0);
+    g_stateListChanged = 1;
+    file.Free();
+}
+
+namespace game::states::addons {
+
+/* 0x4BCAD0: the state factory (cdecl, one parameter) */
+CGameState *CC_CDECL CStateAOBriefing::Create(int param) { return new CStateAOBriefing(param); }
+
+/* 0x4BCFF0: the Add-On's dialog 7 is shown (through the add-on object), the texts of the mission are set (the campaign
+   texts, or the texts of the game settings for a map chosen elsewhere), the dialog is opened, the speech of the mission
+   plays (or the error dialog shows when its file is missing). The game's vtable 0x5D8250 replaces the compiled one. */
+CStateAOBriefing::CStateAOBriefing(int param)
+{
+    *(void **)this = (void *)0x005D8250;
+    resources::CSoundManager::Current()->StopMusic();
+    SetGuiModeIfNeeded();
+    ::addons::CAddOn::Current()->ShowStartScreen(AOBRIEF_DLG, (int)(uintptr_t)AOBRIEF_PROC);
+    m_previewShown = 0;
+    m_campaign     = param & 0xFFFF;
+    m_mission      = (param >> 16) & 0xFFFF;
+    g_briefingIsCampaign   = InAddOnRange(m_campaign) ? 1 : 0;
+    g_briefingPictureShown = 0;
+    if (g_briefingIsCampaign) {
+        SetTexts(m_campaign, m_mission);
+    } else {
+        /* a map chosen elsewhere: the texts come from the game settings */
+        g_briefingText.Assign(*(MsvcString *)(g_gameSettings + 0x320));
+        g_briefingPictureText.Assign(*(MsvcString *)(g_gameSettings + 0x330));
+        g_briefingTitle.Assign(*(MsvcString *)(g_gameSettings + 0x340));
+        g_briefingSubtitle.Assign(*(MsvcString *)(g_gameSettings + 0x350));
+    }
+    Open();
+    engine::IGfxEngine::Current()->SetCursorShape(true, 0);
+    if (m_campaign == 0)
+        return;
+    /* the spoken briefing of the mission (speech file of campaign - 0xB, the mission number starts at 1) */
+    char path[256];
+    crt_snprintf(path, 0xFF, g_aoBriefSpeechFormat[m_campaign - AOBRIEF_CAMPAIGN_FIRST].CStr(), m_mission + 1);
+    MsvcString file;
+    file.InitEmpty();
+    if (!g_pFileSystem->FindFile(&file, path, AOBRIEF_FILE_FLAGS)) {
+        /* bug of the original kept: the error closes dialog 0xA (the single player briefing's dialog), not dialog 7 */
+        ShowError(DLG_BRIEFING, resources::CTextManager::Current()->GetText(AOBRIEF_TEXT_NOT_FOUND));
+    } else {
+        resources::CSoundManager::Current()->PlaySpeech(file.CStr(), AOBRIEF_SPEECH_VOLUME, AOBRIEF_SPEECH_FLAGS);
+    }
+    file.Free();
+}
+
+/* 0x4BD310 (the body of the destructor; the deleting one is 0x4BD2F0): the dialog 7 is closed */
+CStateAOBriefing::~CStateAOBriefing() { engine::IGuiEngine::Current()->CloseDialog(AOBRIEF_DLG); }
+
+/* 0x4BDCA0: the start screens' GUI set is made once, then dialog 7 is opened with the procedure. The original's copy
+   of S4R_OpenStartScreensWith (0x4D59C0) has the same logic (similarity 0.89); the shared body is used. */
+void CStateAOBriefing::Open() { S4R_OpenStartScreensWith(AOBRIEF_DLG, AOBRIEF_PROC); }
+
+/* 0x4BDC30: the frame, at most every 30 ms (the flag and the time are the Add-On briefing's own) */
+bool CStateAOBriefing::Run()
+{
+    RenderMenu(g_aoBriefRenderInit, g_aoBriefLastRender);
+    return true;
+}
+
+/* 0x4BE090: the four texts of an Add-On campaign mission. The campaign and mission are stored for the dialog; the
+   campaigns 0xB..0x10 set the picture flag. bug of the original kept: the Bonus campaign (0x10) has no text case, so its
+   texts are not set (the strings of the previous briefing stay). */
+void CC_CDECL CStateAOBriefing::SetTexts(int campaign, int mission)
+{
+    if (InAddOnRange(campaign))
+        g_briefingIsCampaign = 1;
+    g_briefingMission  = mission;
+    g_briefingCampaign = campaign;
+    if (!InAddOnRange(campaign) || campaign == AOBRIEF_CAMPAIGN_BONUS)
+        return;
+    int k = campaign - AOBRIEF_CAMPAIGN_FIRST;
+    resources::CTextManager *texts = resources::CTextManager::Current();
+    g_briefingSubtitle.Assign(texts->GetText(kAoBriefTextBase[k][0][mission]));
+    g_briefingText.Assign(texts->GetText(kAoBriefTextBase[k][1][mission]));
+    g_briefingPictureText.Assign(texts->GetText(kAoBriefTextBase[k][2][mission]));
+    g_briefingTitle.Assign(texts->GetText(kAoBriefTextBase[k][3][mission]));
+}
+
+/* 0x52FB70: the dialog's open handler: the scroll text, then (with a text manager) the label, the title, the subtitle,
+   the picture (hidden, or the mission's picture for the campaigns 0xB..0x10) and the empty picture text */
+void CC_CDECL CStateAOBriefing::InitTexts()
+{
+    engine::IGuiEngine *gui = engine::IGuiEngine::Current();
+    gui->SetControlVisibility(AOBRIEF_DLG, AOBRIEF_CTRL_HIDDEN_3, false);
+    g_aoBriefScroller.SetText(g_briefingText.CStr());
+    resources::CTextManager *texts = resources::CTextManager::Current();
+    if (texts == nullptr)
+        return;
+    gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_LABEL, texts->GetText(AOBRIEF_TEXT_LABEL));
+    gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_TITLE, g_briefingTitle.CStr());
+    gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_SUBTITLE, g_briefingSubtitle.CStr());
+    gui->SetControlVisibility(AOBRIEF_DLG, AOBRIEF_CTRL_HIDDEN_4, false);
+    gui->SetControlVisibility(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE, false);
+    if (g_briefingCampaign >= AOBRIEF_CAMPAIGN_FIRST)
+        gui->SetImages(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE,
+                       g_aoBriefImages[AOBRIEF_IMAGES_PER_CAMPAIGN * (g_briefingCampaign - AOBRIEF_CAMPAIGN_FIRST) + g_briefingMission], 0);
+    gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE_TEXT, g_emptyText);
+}
+
+/* 0x52FC70: dialog 7 of the Add-On briefing (no event engine: false). Open: InitTexts. Hover: the sound by bit 16 of
+   param. Click: the table kAoBriefClick (the leave and OK commands, the scroll buttons, the picture box). Wheel: the
+   scroll. Tooltips (8, 9): the text of param (-1 = the empty text). Other events are handled (true). */
+bool CC_CDECL CStateAOBriefing::DialogProc(int event, int ctrl, int param)
+{
+    if (engine::IEventEngine::Current() == nullptr)
+        return false;
+    switch (event) {
+    case GUI_EVENT_OPEN:
+        InitTexts();
+        break;
+    case GUI_EVENT_HOVER:
+        S4R_GuiSound(param & 0x10000 ? AOBRIEF_SOUND_HOVER_ON : 0);
+        break;
+    case GUI_EVENT_CLICK: {
+        unsigned index = (unsigned)(ctrl & 0xFFFF) - AOBRIEF_CTRL_FIRST;
+        if (index >= (unsigned)AOBRIEF_CTRL_COUNT)
+            break;
+        switch (kAoBriefClick[index]) {
+        case AOBRIEF_ACT_LEAVE:
+            S4R_GuiSound(AOBRIEF_SOUND_CLICK);
+            S4R_SendCommand(AOBRIEF_CMD_LEAVE);
+            break;
+        case AOBRIEF_ACT_OK:
+            S4R_GuiSound(AOBRIEF_SOUND_CLICK);
+            S4R_SendCommand(AOBRIEF_CMD_OK);
+            break;
+        case AOBRIEF_ACT_DOWN:
+            g_aoBriefScroller.Down();
+            break;
+        case AOBRIEF_ACT_UP:
+            g_aoBriefScroller.Up();
+            break;
+        case AOBRIEF_ACT_PICTURE: {
+            /* the picture check box: its text and the picture are shown with the new check state (bit 16 of ctrl) */
+            engine::IGuiEngine *gui = engine::IGuiEngine::Current();
+            if (ctrl & 0x10000) {
+                gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE_TEXT, g_briefingPictureText.CStr());
+                gui->SetControlVisibility(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE, true);
+            } else {
+                gui->SetText(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE_TEXT, g_emptyText);
+                gui->SetControlVisibility(AOBRIEF_DLG, AOBRIEF_CTRL_PICTURE, false);
+            }
+            break;
+        }
+        default:
+            break;
+        }
+        break;
+    }
+    case GUI_EVENT_TOOLTIP:
+        SetTooltip(param);
+        break;
+    case GUI_EVENT_TOOLTIP_EXT:
+        SetTooltipExt(param);
+        break;
+    case GUI_EVENT_WHEEL: {
+        short delta = (short)((unsigned)ctrl >> 16);
+        if (delta > 0)
+            g_aoBriefScroller.Up();
+        else if (delta < 0)
+            g_aoBriefScroller.Down();
+        break;
+    }
+    default:
+        break;
+    }
+    return true;
+}
+
+/* 0x4BD360: Esc sends the leave command; 0x1F55 pops back to the campaign's screen; 0x1F56 (OK) starts the map (the
+   gfx file, the map checks, the network game); 0x72 (the error dialog closed) shows dialog 7 again; 0x78 (the dialog's
+   GUI closed) clears the preview flag. */
+bool CStateAOBriefing::HandleEvent(const CEvn_Event *ev)
+{
+    switch (ev->type) {
+    case EV_KEY_B: /* Esc */
+        if ((ev->wParam & 0xFFFF) != VK_ESC)
+            return false;
+        S4R_SendCommand(AOBRIEF_CMD_LEAVE);
+        return true;
+    case CMD_CLOSE_ERROR: /* 0x72 */
+        engine::IGuiEngine::Current()->CloseDialog(DLG_ERROR);
+        ::addons::CAddOn::Current()->ShowStartScreen(AOBRIEF_DLG, (int)(uintptr_t)AOBRIEF_PROC);
+        Open();
+        return true;
+    case CMD_BRIEFING_GUI_CLOSED: /* 0x78 */
+        m_previewShown = 0;
+        return true;
+    case AOBRIEF_CMD_LEAVE: { /* 0x1F55 */
+        resources::CSoundManager::Current()->StopMusic();
+        resources::CSoundManager::Current()->StopSounds();
+        DeleteGameSettings();
+        unsigned k = (unsigned)(m_campaign - AOBRIEF_CAMPAIGN_FIRST);
+        if (k < (unsigned)AOBRIEF_CAMPAIGN_COUNT) {
+            CGameStateHandler::PushState(kAoBriefBackFactory[k], 0);
+            g_stateListChanged = 1;
+        }
+        return true;
+    }
+    case AOBRIEF_CMD_OK: { /* 0x1F56 */
+        ::game::CScreenManager::Reset();
+        resources::CSoundManager::Current()->StopMusic();
+        engine::IGfxEngine::Current()->SetCursorShape(true, 4);
+        resources::CGfxManager::Current()->DisableGfxFile(1);
+        if (!FUN_004d0670()) {
+            engine::IGuiEngine::Current()->CloseDialog(AOBRIEF_DLG);
+            ::addons::CAddOn::Current()->ShowMainScreen(DLG_ERROR, (int)(uintptr_t)MainScreenErrorDialogProc);
+            CGameStateHandler::PushState(STATE_MESSAGE, AOBRIEF_TEXT_NO_MAP);
+            g_stateListChanged = 1;
+            return true;
+        }
+        AOBriefingStartMap(m_campaign, m_mission);
+        return true;
+    }
+    default:
+        return false;
+    }
+}
+
+}
+
+/* hook entry points: qualified calls with `this` in ECX, see CGameState.hpp */
+bool CC_THISCALL S4R_CStateAOBriefing_Run(CStateAOBriefing *self) { return self->CStateAOBriefing::Run(); }
+bool CC_THISCALL S4R_CStateAOBriefing_HandleEvent(CStateAOBriefing *self, const CEvn_Event *ev) { return self->CStateAOBriefing::HandleEvent(ev); }
+CStateAOBriefing *CC_THISCALL S4R_CStateAOBriefing_ctor(CStateAOBriefing *self, int param) { return new (self) CStateAOBriefing(param); }
+CStateAOBriefing *CC_THISCALL S4R_CStateAOBriefing_DeletingDtor(CStateAOBriefing *self, int flags)
+{
+    self->CStateAOBriefing::~CStateAOBriefing();
+    if (flags & 1)
+        operator delete(self);
+    return self;
+}
+void CC_THISCALL S4R_CStateAOBriefing_dtor(CStateAOBriefing *self) { self->CStateAOBriefing::~CStateAOBriefing(); }
+void CC_THISCALL S4R_CStateAOBriefing_Open(CStateAOBriefing *self) { self->CStateAOBriefing::Open(); }
+void CC_CDECL S4R_CStateAOBriefing_SetTexts(int campaign, int mission) { CStateAOBriefing::SetTexts(campaign, mission); }
+void CC_CDECL S4R_CStateAOBriefing_InitTexts() { CStateAOBriefing::InitTexts(); }
