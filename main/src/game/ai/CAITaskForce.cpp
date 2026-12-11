@@ -1,0 +1,145 @@
+/* game/ai/CAITaskForce.cpp - CAITaskForce: destructors, the child list, the partner and the global list */
+#include "s4.h"
+#include "game/ai/CAITaskForce.hpp"
+#include "game/ai/CAITaskForceGroup.hpp"
+
+namespace game::ai {
+
+namespace {
+
+/* the member's links (class unknown, see the header) */
+uint8_t *&ChildOwner(uint8_t *m) { return *reinterpret_cast<uint8_t **>(m + AI_TF_CHILD_OWNER_OFF); }
+uint8_t *&ChildPrev(uint8_t *m) { return *reinterpret_cast<uint8_t **>(m + AI_TF_CHILD_PREV_OFF); }
+uint8_t *&ChildNext(uint8_t *m) { return *reinterpret_cast<uint8_t **>(m + AI_TF_CHILD_NEXT_OFF); }
+
+} /* namespace */
+
+/* 0x5149B0: mov eax,[ecx+2C]; if (eax) { [eax+2C]=0; [ecx+2C]=0 } */
+void CAITaskForce::UnlinkPartner() {
+    CAITaskForce *p = partner;
+    if (p) {
+        p->partner = nullptr;
+        partner = nullptr;
+    }
+}
+
+/* 0x514940: every member of the child list gets owner, prev and next cleared; then the list is cleared */
+void CAITaskForce::ClearChildren() {
+    uint8_t *m = childHead;
+    while (m) {
+        uint8_t *next = ChildNext(m);
+        ChildOwner(m) = nullptr;
+        ChildPrev(m) = nullptr;
+        ChildNext(m) = nullptr;
+        m = next;
+    }
+    childCount = 0;
+    childHead = nullptr;
+    childTail = nullptr;
+}
+
+/* 0x5148A0 (thiscall, one argument, ret 4): a member that belongs to another task force is not removed (returns 2) */
+uint32_t CAITaskForce::RemoveChild(uint8_t *member) {
+    if (!member)
+        return AI_TF_REMOVE_NULL;
+    if (ChildOwner(member) != reinterpret_cast<uint8_t *>(this))
+        return AI_TF_REMOVE_NOT_OWNED;
+    uint8_t *prev = ChildPrev(member);
+    uint8_t *next = ChildNext(member);
+    if (prev)
+        ChildNext(prev) = next;
+    else
+        childHead = next;
+    if (next)
+        ChildPrev(next) = prev;
+    else
+        childTail = prev;
+    ChildOwner(member) = nullptr;
+    ChildPrev(member) = nullptr;
+    ChildNext(member) = nullptr;
+    if (childCount > 0)
+        --childCount;
+    return AI_TF_REMOVE_DONE;
+}
+
+CAITaskForce *&CAITaskForce::GlobalHead() { return GAME_VAR(CAITaskForce *, 0x00807078); }
+CAITaskForce *&CAITaskForce::GlobalTail() { return GAME_VAR(CAITaskForce *, 0x0080707C); }
+int32_t &CAITaskForce::GlobalCount() { return GAME_VAR(int32_t, 0x00807070); }
+
+/* 0x515530 (cdecl, one argument, ret 0): the neighbours are linked to each other; the head and the tail follow;
+   when the list is empty the tail is the head (which is null then too) */
+void CAITaskForce::UnlinkGlobal(CAITaskForce *tf) {
+    if (!tf)
+        return;
+    CAITaskForce *prev = tf->globalPrev;
+    CAITaskForce *next = tf->globalNext;
+    if (prev)
+        prev->globalNext = next;
+    else
+        GlobalHead() = next;
+    if (next)
+        next->globalPrev = prev;
+    if (GlobalTail() == tf)
+        GlobalTail() = next;
+    if (!GlobalTail())
+        GlobalTail() = GlobalHead();
+    tf->globalPrev = nullptr;
+    tf->globalNext = nullptr;
+    if (GlobalCount() > 0)
+        --GlobalCount();
+}
+
+/* 0x514720: the vtable is stored first, then the partner, the owner's list, the children and the global list are released */
+void CAITaskForce::DtorBody() {
+    vtable = VTBL_CAITaskForce;
+    UnlinkPartner();
+    if (owner)
+        owner->RemoveTaskForce(this);
+    ClearChildren();
+    UnlinkGlobal(this);
+}
+
+} /* namespace game::ai */
+
+using game::ai::CAITaskForce;
+
+/* 0x514700 (slot 2, thiscall, one argument, ret 4): the destructor body, then the object is freed when bit 0 is set */
+CAITaskForce *CC_THISCALL S4R_CAITaskForce_ScalarDtor(CAITaskForce *self, uint32_t flags) {
+    self->DtorBody();
+    if (flags & 1)
+        game_delete(self);
+    return self;
+}
+
+/* 0x514720 */
+void CC_THISCALL S4R_CAITaskForce_DtorBody(CAITaskForce *self) {
+    self->DtorBody();
+}
+
+/* 0x514750 (slot 3, ret 0): if (this) this->vtable[2](1), the scalar destructor that frees it */
+void CC_THISCALL S4R_CAITaskForce_Delete(CAITaskForce *self) {
+    if (!self)
+        return;
+    using ScalarDtorFn = CAITaskForce *(CC_THISCALL *)(CAITaskForce *, uint32_t);
+    reinterpret_cast<ScalarDtorFn>(VFUNC(self, 2))(self, 1);
+}
+
+/* 0x5148A0 (slot 6) */
+uint32_t CC_THISCALL S4R_CAITaskForce_RemoveChild(CAITaskForce *self, uint8_t *member) {
+    return self->RemoveChild(member);
+}
+
+/* 0x514940 (slot 7) */
+void CC_THISCALL S4R_CAITaskForce_ClearChildren(CAITaskForce *self) {
+    self->ClearChildren();
+}
+
+/* 0x5149B0 */
+void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(CAITaskForce *self) {
+    self->UnlinkPartner();
+}
+
+/* 0x515530 */
+void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(CAITaskForce *tf) {
+    CAITaskForce::UnlinkGlobal(tf);
+}
