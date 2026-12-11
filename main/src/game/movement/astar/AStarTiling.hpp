@@ -30,5 +30,13 @@ int EnumeratePath(unsigned start, unsigned goal, void *callback, unsigned flags)
 /* the hook entries */
 int CC_CDECL S4R_AStarTiling_FindPath(unsigned start, unsigned goal, uint8_t *result, unsigned flags);
 int CC_CDECL S4R_EnumeratePath(unsigned start, unsigned goal, void *callback, unsigned flags);
+/* the callbacks (fastcall) of AStarTilingCosts.cpp */
+int CC_FASTCALL S4R_AStarTiling_DistanceFast(unsigned a, unsigned b);
+int CC_FASTCALL S4R_AStarTiling_DistanceScaled(unsigned a, unsigned b);
+int CC_FASTCALL S4R_AStarTiling_DistanceMode(unsigned a, unsigned b);
+int CC_FASTCALL S4R_AStarTiling_DistanceQuarter(unsigned a, unsigned b);
+int CC_FASTCALL S4R_AStarTiling_ZeroCost(unsigned a, unsigned b);
+int CC_FASTCALL S4R_AStarTiling_KindCost(unsigned kind, unsigned tile);
+int CC_FASTCALL S4R_AStarTiling_DirectionCost(unsigned dir, unsigned tile);
 
 #endif

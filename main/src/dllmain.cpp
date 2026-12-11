@@ -102,6 +102,7 @@
 #include "game/movement/astar/CAStar64Catapult.hpp"
 #include "game/movement/astar/CAStar64Ship.hpp"
 #include "game/movement/astar/CAStar64SelfTest.hpp"
+#include "game/movement/astar/AStarTiling.hpp"
 #include "game/CEndStatistic.hpp"
 #include "game/CGameType.hpp"
 #include "game/CHJBMgr.hpp"
@@ -2218,6 +2219,14 @@ static const hooks::Hook kHooks[] = {
     {0x00519B70, {0x57, 0x8B, 0x7C, 0x24, 0x08}, (void *)S4R_CAStar64_VisitedTest, "CAStar64::VisitedTest"},
     {0x00519B10, {0x56, 0x8B, 0x35, 0xE8, 0xF9}, (void *)S4R_CAStar64_BackStep, "CAStar64::BackStep"},
     {0x0051BCA0, {0x56, 0x57, 0x8B, 0xC1, 0x8B}, (void *)S4R_HexDistance, "util::HexDistance"},
+    /* the cost and distance callbacks of AStarTiling::FindPath (game/movement/astar/AStarTilingCosts.cpp) */
+    {0x00518F20, {0x8D, 0x14, 0x92, 0x8D, 0x04}, (void *)S4R_AStarTiling_DistanceFast, "AStarTiling::TileDistance"},
+    {0x00518F80, {0x56, 0x8B, 0xF2, 0xE8, 0x98}, (void *)S4R_AStarTiling_DistanceScaled, "AStarTiling::TileDistanceScaled"},
+    {0x00518FF0, {0x56, 0x8B, 0xF2, 0xE8, 0x28}, (void *)S4R_AStarTiling_DistanceMode, "AStarTiling::TileDistanceMode"},
+    {0x00519050, {0x56, 0x8B, 0xF2, 0xE8, 0xC8}, (void *)S4R_AStarTiling_DistanceQuarter, "AStarTiling::TileDistanceQuarter"},
+    {0x005193C0, {0x33, 0xC0, 0xC3, 0x90, 0x90}, (void *)S4R_AStarTiling_ZeroCost, "AStarTiling::ZeroCost"},
+    {0x005193D0, {0x83, 0xE9, 0x00, 0x74, 0x24}, (void *)S4R_AStarTiling_KindCost, "AStarTiling::KindCost"},
+    {0x00519400, {0x83, 0xF9, 0x05, 0x77, 0x6A}, (void *)S4R_AStarTiling_DirectionCost, "AStarTiling::DirectionCost"},
     /* notify filter (game/CNotifyExceptMushroomfarmer.cpp): slot 0 of the class */
     {0x0042E700, {0x8B, 0x44, 0x24, 0x04, 0x80}, (void *)S4R_CNotifyExceptMushroomfarmer_Filter, "CNotifyExceptMushroomfarmer::Filter"},
     /* remaining infrastructure (docs/remaining-infrastructure.md): CBBObject, CPlayerGameData, CStatisticArchive, CMessageStack(s) and CSystemEventHandler dtors */
