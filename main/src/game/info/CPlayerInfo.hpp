@@ -1,0 +1,59 @@
+/* game/info/CPlayerInfo.hpp - CPlayerInfo (RTTI, vtable 0x5E8D0C): one player's record. The nine records are a vector of
+   0x30-byte objects built at start-up by the CRT's array constructor (the static initializer at 0x4F0E60, ctor 0x4F0E80,
+   dtor 0x4F0F20) from 0x7D19B0; the CPlayerManager (global at 0x7D19AC, vtable 0x5E8D00) loads and saves records 1 to count
+   (its Load 0x4F1430 and Save 0x4F14B0 call 0x4F1160 and 0x4F1190 for each). Record 0 is not loaded by the manager.
+   The other agents' code reads the same records as bytes from 0x7D19B4 + 0x30 * p (race, colour, name) and from
+   0x7D19B8 + 0x30 * p (the game's PlayerInfo: colour, type, active flag): the offsets below are the same bytes.
+
+   Vtable: slots 0 and 1 are Load and Save (stdcall, two arguments: the record and the stream; ret 8). Each reads or writes
+   two dwords through the stream's virtual slots: slot 0 (read) and slot 4 (write) of the stream, count 4 each.
+   The dword after slot 1 (0x5E8D14) is the RTTI object locator of the next class's vtable (0x60A358), not a slot.
+   Namespace game::info. */
+#ifndef S4R_CPLAYERINFO_HPP
+#define S4R_CPLAYERINFO_HPP
+
+#include "msvc6.h"
+#include "msvc6_string.h"
+
+namespace game::info {
+
+#define VTBL_CPlayerInfo  ((const void *)0x005E8D0C)
+
+struct CPlayerInfo {
+    const void            *vtable;      /* +0x00: VTBL_CPlayerInfo (the constructor stores it) */
+    int32_t                race;        /* +0x04: the race; saved by Load and Save (the other code's "+0 race") */
+    uint32_t               field08;     /* +0x08: cleared by the constructor's reset (0x4F10A0); not saved; use not known */
+    uint32_t               field0C;     /* +0x0C: cleared by the reset; not saved; use not known */
+    uint32_t               field10;     /* +0x10: cleared by the reset; not saved; use not known */
+    uint32_t               colour;      /* +0x14: saved; the player's colour (the game's PlayerInfo calls it the message colour,
+                                           the render code the owner id) */
+    msvc6::MsvcWString     name;        /* +0x18: the player's name (std::wstring: allocator byte +0x18, ptr +0x1C, len +0x20,
+                                           res +0x24; the reset assigns L"") */
+    int32_t                type;        /* +0x28: 2 or 3 = computer (the game's PlayerInfo +0x20); set by the game, not by Load */
+    uint8_t                active;      /* +0x2C: the game's PlayerInfo +0x24 */
+    uint8_t                pad2D[3];    /* +0x2D: the record is 0x30 bytes */
+
+    /* 0x4F1160 (stdcall, the record and the stream as two arguments; ret 8): slot 0. Reads race (+4) and colour (+0x14),
+       four bytes each, with the stream's read (its vtable slot 0). */
+    void Load(void *stream);
+
+    /* 0x4F1190 (stdcall, the record and the stream as two arguments; ret 8): slot 1. Writes race and colour with the
+       stream's write (its vtable slot 4). */
+    void Save(void *stream);
+};
+
+static_assert(sizeof(CPlayerInfo) == 0x30, "CPlayerInfo is 0x30 bytes");
+static_assert(offsetof(CPlayerInfo, vtable) == 0x00, "CPlayerInfo::vtable");
+static_assert(offsetof(CPlayerInfo, race) == 0x04, "CPlayerInfo::race");
+static_assert(offsetof(CPlayerInfo, colour) == 0x14, "CPlayerInfo::colour");
+static_assert(offsetof(CPlayerInfo, name) == 0x18, "CPlayerInfo::name");
+static_assert(offsetof(CPlayerInfo, type) == 0x28, "CPlayerInfo::type");
+static_assert(offsetof(CPlayerInfo, active) == 0x2C, "CPlayerInfo::active");
+
+} /* namespace game::info */
+
+/* hook entry points (CPlayerInfo.cpp) */
+void CC_STDCALL S4R_CPlayerInfo_Load(game::info::CPlayerInfo *self, void *stream); /* 0x4F1160 (slot 0, ret 8) */
+void CC_STDCALL S4R_CPlayerInfo_Save(game::info::CPlayerInfo *self, void *stream); /* 0x4F1190 (slot 1, ret 8) */
+
+#endif

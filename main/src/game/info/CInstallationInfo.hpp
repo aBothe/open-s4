@@ -1,0 +1,65 @@
+/* game/info/CInstallationInfo.hpp - CInstallationInfo (RTTI, vtable 0x5DBCA0): the installation check and the start-up file
+   loads. The one object is the global at 0x7B89EC (its constructor, 0x4E1990, stores the vtable, reached through a static
+   initializer at 0x4E1980); the object has no data of its own.
+
+   Vtable: slot 0 LoadStartupConfigs (0x4E1350), slot 1 RunStartResources (0x4E13D0), slot 2 LoadStartupGfx (0x4E1390),
+   slot 3 CheckInstallation (0x4E1920, ret 4, not rebuilt). The dword after slot 3 (0x5DBCAC+4) is 1, not code, and the RTTI
+   object locator of the vtable is at 0x5DBC9C.
+
+   What is rebuilt here: the slots 0 to 2 and the two helpers they call, LoadConfigFile (0x4E11F0) and LoadGfxIndex
+   (0x4E1250). The file routine they call (0x4E0F60, a std::string based loader with a flag accumulator) is not rebuilt.
+   The installation check itself (CheckInstallation 0x4E1920 and its callee 0x4E19A0, the Gfx\34.gfx check) is not rebuilt;
+   the table checks it calls are the free functions of game/InstallationCheck.hpp (rebuilt). Namespace game::info. */
+#ifndef S4R_CINSTALLATIONINFO_HPP
+#define S4R_CINSTALLATIONINFO_HPP
+
+#include "msvc6.h"
+
+namespace game::info {
+
+#define VTBL_CInstallationInfo  ((const void *)0x005DBCA0)
+
+class CInstallationInfo {
+public:
+    const void *vtable;   /* +0x00: VTBL_CInstallationInfo (the constructor stores it); the object has no other data */
+
+    /* The one object, at its fixed address (0x7B89EC). */
+    static CInstallationInfo &Instance() { return *reinterpret_cast<CInstallationInfo *>(0x007B89EC); }
+
+    /* 0x4E1990 (thiscall, ret 0): the constructor; stores the vtable. */
+    void Construct();
+
+    /* slot 0, 0x4E1350 (thiscall, ret 0): for each entry of the config table at 0x5DB980 (ends at a null name) whose byte
+       at +4 is set, LoadConfigFile(name, 1). */
+    void LoadStartupConfigs();
+
+    /* slot 1, 0x4E13D0 (thiscall, ret 0): the file routine (0x4E0F60) on Script\Internal\StartResources.txt with flag 1. */
+    void RunStartResources();
+
+    /* slot 2, 0x4E1390 (thiscall, ret 0): for each entry of the graphics table at 0x5DBA40 (ends at a negative index) whose
+       byte at +4 is set, LoadGfxIndex(index, 1). */
+    void LoadStartupGfx();
+
+    /* 0x4E11F0 (cdecl, name and flags; ret 0): an empty or null name returns flags; otherwise the file routine on
+       "Config\<name>.cfg" with flags. */
+    static uint32_t LoadConfigFile(const char *name, uint32_t flags);
+
+    /* 0x4E1250 (cdecl, index and flags; ret 0): the file routine on Gfx\<index>.<ext> for the extensions dil, gil, jil, pi2,
+       pi4 and sil in that order, each call taking the result of the one before as its flags; returns the last result. */
+    static uint32_t LoadGfxIndex(int index, uint32_t flags);
+};
+
+static_assert(sizeof(CInstallationInfo) == 4, "CInstallationInfo is the vtable pointer only");
+static_assert(offsetof(CInstallationInfo, vtable) == 0x00, "CInstallationInfo::vtable");
+
+} /* namespace game::info */
+
+/* hook entry points (CInstallationInfo.cpp) */
+void CC_THISCALL S4R_CInstallationInfo_Construct(game::info::CInstallationInfo *self);           /* 0x4E1990 (ret 0) */
+void CC_THISCALL S4R_CInstallationInfo_LoadStartupConfigs(game::info::CInstallationInfo *self); /* 0x4E1350 (slot 0, ret 0) */
+void CC_THISCALL S4R_CInstallationInfo_RunStartResources(game::info::CInstallationInfo *self);  /* 0x4E13D0 (slot 1, ret 0) */
+void CC_THISCALL S4R_CInstallationInfo_LoadStartupGfx(game::info::CInstallationInfo *self);     /* 0x4E1390 (slot 2, ret 0) */
+uint32_t CC_CDECL S4R_CInstallationInfo_LoadConfigFile(const char *name, uint32_t flags);       /* 0x4E11F0 (ret 0) */
+uint32_t CC_CDECL S4R_CInstallationInfo_LoadGfxIndex(int index, uint32_t flags);                /* 0x4E1250 (ret 0) */
+
+#endif
