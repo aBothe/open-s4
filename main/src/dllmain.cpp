@@ -107,6 +107,7 @@
 #include "game/info/CInstallationInfo.hpp"
 #include "game/ai/CAIEntityInfoEx.hpp"
 #include "game/ai/CAIEntityInfoTower.hpp"
+#include "game/ai/CAIAgentGardeners.hpp"
 #include "game/info/CMilitaryBuildingInfo.hpp"
 #include "game/info/CPortGoodsOutBarInfo.hpp"
 #include "game/info/CPortGoodsTradeBarInfo.hpp"
@@ -2132,6 +2133,10 @@ static const hooks::Hook kHooks[] = {
     {0x00444730, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CWorkUpBuildingRole_FindIdWithValue13, "CWorkUpBuildingRole::FindIdWithValue13"},
     {0x00444970, {0x53, 0x8A, 0x5C, 0x24, 0x0C}, (void *)S4R_CWorkUpBuildingRole_SetFlag10ForAll, "CWorkUpBuildingRole::SetFlag10ForAll"},
     {0x004449D0, {0xB0, 0x01, 0xC3, 0x90, 0x90}, (void *)S4R_CWorkUpBuildingRole_ReturnTrue11, "CWorkUpBuildingRole::ReturnTrue11"},
+    /* remaining AI agents, group "remaining-ai-economy" (CAIAgentGardeners): the deleting destructor, the body and the stub tick */
+    {0x00512C00, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentGardeners_DeletingDtor, "CAIAgentGardeners deleting destructor"},
+    {0x00512C20, {0xE9, 0xCB, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentGardeners_DtorBody, "CAIAgentGardeners destructor body"},
+    {0x00505800, {0x33, 0xC0, 0xC2, 0x08, 0x00}, (void *)S4R_CAIAgentGardeners_Tick, "CAIAgentGardeners::Tick (slot 1)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

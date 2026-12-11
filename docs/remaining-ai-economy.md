@@ -1,0 +1,61 @@
+# Remaining AI economy classes (game::ai): status of this run
+
+Group: CAIAgentGardeners, CAIAgentGeologists, CAIAgentMovingHome, CAIAgentPioneers, CAIAgentRecruitment, CAIConfigInt,
+CAIConfigIntEx, CAIDarkTribe, CAIEventQueue, CAIGoalCache, CAIScripting, CAIWatchTowers, CAIShaman, CAIEcoSectorAIEx.
+
+Only CAIAgentGardeners is rebuilt. The other classes are left out (see (d)). The in-game tests are still to be done:
+the game was not run in this run (other agents share the game folder and Config\).
+
+## (a) README rows
+
+| class | vtable | functions and addresses | status | what was checked |
+|---|---|---|---|---|
+| CAIAgentGardeners (`game/ai/CAIAgentGardeners.cpp`, `.hpp`) | 0x5F73B4 | deleting destructor 0x512C00 (slot 0, ret 4), body 0x512C20 (jump to the base body 0x5030F0), tick 0x505800 (slot 1, ret 8: stub returning 0). The constructor is inline in the owner's constructor 0x512650 (original; the vtable store is at 0x512861, after the call of the agent base 0x5030A0 with "gardeners"). Load and Save are the base's (slots 3, 4: 0x503110, 0x503160, already rebuilt in CAIAgent.cpp). | rebuilt (the same shape as CAIAgentThieves) | the vtable dump (slots 0 to 4), the 5 hook bytes from pefile, the disassembly of the three functions; the tick stub is `xor eax,eax; ret 8`. Build: build.cmd succeeded and built `build\S4Rebuild.dll`; checkrets: 1967 hooks checked, 0 mismatches. The "installed" count is printed by the DLL at game start, which was not run here, so it is not confirmed. Not run in the game. |
+
+## (b) BUGS rows
+
+| number | function and address | finding | kept / fixed / not rebuilt |
+|---|---|---|---|
+| (blank) | CAIAgentGardeners::Tick 0x505800 (slot 1) | The tick is a stub: `xor eax, eax; ret 8`, the same as CAIAgentThieves::Tick (BUGS 109). The gardeners agent does nothing in its tick and returns 0. Verified against the disassembly: slot 1 of the vtable 0x5F73B4 is 0x505800. | kept (verified) |
+
+No other bug was found in the rebuilt part.
+
+## (c) Hook names added
+
+- `CAIAgentGardeners deleting destructor` (0x512C00)
+- `CAIAgentGardeners destructor body` (0x512C20)
+- `CAIAgentGardeners::Tick (slot 1)` (0x505800)
+
+They are in one block at the end of `kHooks` in `main/src/dllmain.cpp`, with the comment header "remaining AI agents, group
+remaining-ai-economy (CAIAgentGardeners)".
+
+## (d) Still original, and why
+
+- CAIAgentGeologists (vtable 0x5F73CC): the tick (slot 1, 0x505810) is a large function (the economy logic with many helper
+  calls, e.g. 0x5082C0, 0x508940, 0x5055D0, 0x5080F0, 0x514870, 0x514910). Not finished in this run; left out.
+- CAIAgentMovingHome (vtable 0x5F739C): the tick (slot 1, 0x506580) is a real function (it reads the owner's fields and the
+  sector tables). Left out.
+- CAIAgentPioneers (vtable 0x5F5D70): the tick (slot 1, 0x5061A0) is a real function. Left out.
+- CAIAgentRecruitment (vtable 0x5F5D88): the tick (slot 1, 0x5066F0) is a real function. Left out.
+- CAIConfigInt (vtable 0x5C5A14): the constructor is 0x431150 (ret 8; the key and the default; it calls the CConfigVar base
+  constructor 0x599320, which is S4R_ConfigVarBase_ctor, with section 0x628DAC and the key; the default is stored at +8). The
+  deleting destructor is 0x4312E0 (ret 4) and its body 0x431300 stores the base vtable 0x5C5A40. Slots: 0 0x431290 (returns
+  the value at +8), 1 0x4312A0 (`fild [ecx+8]`, a float return on the x87 stack), 2 0x431180 (returns an empty std::string
+  through the hidden pointer; the same address as in CAIConfigIntEx), 3 0x431260 and 4 0x431250 (return 0), 5 0x431280 and
+  6 0x431270 (ret 4), 7 0x4312C0 (a float argument converted with `_ftol` through the import 0x5B043E, stored at +8), 8
+  0x4312B0 (stores the int argument at +8), 9 0x4312E0. Left out: the float slots 1 and 7 need a capstone diff of the x87
+  code and a conversion that matches `_ftol`, which was not done; the whole class is left out rather than half done.
+  Static initializers that call 0x431150 (e.g. 0x431130, which tail-jumps through 0x431120 to 0x431370) stay original.
+- CAIConfigIntEx (vtable 0x5F6F4C): slots 0 0x431310, 1 0x431320 (`fld` of a float constant), 2 0x431180, 3 0x5100A0,
+  4 0x510090, 5 0x431280, 6 0x431270, 7 0x431340, 8 0x431330, 9 0x50ED00 (deleting destructor). Its constructor is inside
+  the store near 0x50ECE3, not read. Left out with the same x87 questions as CAIConfigInt.
+- CAIDarkTribe (vtable 0x5F5790): a large owner object (its constructor 0x4FEED0 and the ticks are big). Left out.
+- CAIEventQueue (vtable 0x5F6470), CAIGoalCache (vtable 0x5F73FC; its slots 0 and 1 are 0x50B720 and 0x50B770, which take
+  stack arguments; the vtable stores are inside the owner's code at 0x512688 to 0x5126CC), CAIScripting (vtable 0x5F6F78),
+  CAIWatchTowers (vtable 0x5F7A48), CAIShaman (vtable 0x5F74DC) and CAIEcoSectorAIEx (vtable 0x5F6108): not started in this
+  run; left out.
+- Pioneers (vtable 0x5F5D70, stores at 0x505F21) and Recruitment (vtable 0x5F5D88, stores at 0x5066B1) have their own
+  constructors, which are not analysed here.
+
+The vtable slots that are the base's (0x501B50, 0x503110, 0x503160) are the CAIAgent functions already rebuilt in
+`CAIAgent.cpp`, so they are not hooked again.
