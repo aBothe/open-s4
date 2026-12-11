@@ -48,6 +48,19 @@ CTree block at the end of `kHooks` in `main\src\dllmain.cpp`.
   pointers the search calls), and the search uses the cell tables 0x681CF0 and 0x681DFC and the cell width 0x6829A8. The
   next step is to read the search loop that calls through 0x81FE3C/0x81FE40 (around 0x519735 and 0x51958A) before writing
   any class header.
+
+  Progress in the second run: the constructors store the vtable address into globals (0x81FE00 for Normal at 0x5186C0,
+  0x81FDF0 for Worker at 0x5186E0, and so on), so the four "vtables" are not objects with their own slots: they are the
+  values the search keeps. The search loop (0x519530-0x51963A) is a Dijkstra-like expansion on a grid: the cell index
+  of a neighbour is `(packed >> 7)` times the row width (0x6829A8) plus `(packed & 0x3F)` plus the grid base 0x81F9EC
+  (the packed position of the neighbour is the current one plus a delta from the table at 0x5F7C40; this is read from the listing), the
+  predicate 0x81FE3C is called with the cell index (al = passable), the callback 0x81FE40 with the cell, the visited
+  bit is set in the bitmap at 0x81F9F0, the cell's record (cost and direction) goes to 0x8179E8, and the cell is pushed on
+  the open list 0x8079E0 (a min-heap, rebuilt: util::MinHeap, SiftUp 0x51A0D0 and SiftDown 0x51A120). The goal cell is
+  0x81F9E8 and the grid base is 0x81F9EC. The delta table at 0x5F7C40 gives the neighbour offsets. Not yet read: the
+  full expansion (0x519640-0x519800), the cell callbacks (0x519CA0 etc. read the blocked table 0x681CF0), the two
+  neighbour helpers 0x51BCA0 and 0x51A120's callers. Ghidra has no functions in this range (Decomp.java finds none), so
+  the listing of dis.py is the source.
 - The in-game tests of the new hooks are still to be done with a run that destroys a plant, a stone or a mushroom, so
   that the three destructor hooks actually run. The seed comparison only shows that the game with and without them
   behaves the same in romans1.

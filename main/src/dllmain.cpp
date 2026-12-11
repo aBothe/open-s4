@@ -94,6 +94,7 @@
 #include "game/CStone.hpp"
 #include "game/CHive.hpp"
 #include "game/CNotifyExceptMushroomfarmer.hpp"
+#include "util/MinHeap.hpp"
 #include "game/CEndStatistic.hpp"
 #include "game/CGameType.hpp"
 #include "game/CHJBMgr.hpp"
@@ -2185,6 +2186,9 @@ static const hooks::Hook kHooks[] = {
     {0x00410C50, {0xA1, 0x48, 0x6C, 0x62, 0x00}, (void *)S4R_CHive_ClassWord, "CHive::ClassWord"},
     {0x00410C60, {0x56, 0x8B, 0xF1, 0xE8, 0x78}, (void *)S4R_CHive_ScalarDeleting, "CHive::ScalarDeleting"},
     {0x00410CE0, {0xC7, 0x01, 0xC4, 0x27, 0x5C}, (void *)S4R_CHive_Destruct, "CHive::Destruct"},
+    /* the open list of the path search (util/MinHeap.cpp): sift up and sift down of the min-heap at 0x8079E0 */
+    {0x0051A0D0, {0x8B, 0x54, 0x24, 0x04, 0x53}, (void *)S4R_MinHeap_SiftUp, "util::MinHeap::SiftUp"},
+    {0x0051A120, {0x83, 0xEC, 0x08, 0x8B, 0x54}, (void *)S4R_MinHeap_SiftDown, "util::MinHeap::SiftDown"},
     /* notify filter (game/CNotifyExceptMushroomfarmer.cpp): slot 0 of the class */
     {0x0042E700, {0x8B, 0x44, 0x24, 0x04, 0x80}, (void *)S4R_CNotifyExceptMushroomfarmer_Filter, "CNotifyExceptMushroomfarmer::Filter"},
     /* remaining infrastructure (docs/remaining-infrastructure.md): CBBObject, CPlayerGameData, CStatisticArchive, CMessageStack(s) and CSystemEventHandler dtors */
