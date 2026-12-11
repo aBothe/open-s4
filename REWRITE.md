@@ -134,7 +134,7 @@ Not run in the latest tests: the Dark Tribe, load menus, credits, tutorial, slid
 **AI** (game::ai; 59 classes in the binary): not started: the economy agents (Gardeners, Geologists, MovingHome,
 Pioneers, Recruitment), the 13 task forces (CAITaskForce*), the player AIs (CAIPlayerAI, CAINormalPlayerAI,
 CAIDarkTribePlayerAI), the sector AIs (CAISectorAI, CAINormalSectorAI, CAIDarkTribeSectorAI, CAIEcoSectorAIEx), the
-config classes (CAIConfigInt, CAIConfigIntEx), the entity info classes (CAIEntityInfoEx, CAIEntityInfoTower), and the
+config classes (CAIConfigInt, CAIConfigIntEx), and the
 singletons (CAIDarkTribe, CAIEventQueue, CAIGoalCache, CAIScripting, CAIWatchTowers, CAIShaman). The IAI interfaces
 are pure virtual and need only their boundary. Still original in the rebuilt families: the Dark Tribe attack helpers
 0x5020F0 (targets search), 0x5023F0 (attack start) and 0x502840 (attack check), called as calls. In game, the attack
@@ -142,9 +142,9 @@ on 1-dark-test starts only with the gate switch: it reaches CHECK and stays ther
 on every tick (cause not found). Bug 115 (the finder flag stored as a byte) is open. Also still original: the other
 ticks of the other agent families, and the owner-side calls of the rebuilt ticks.
 
-**Entities** (game::simulation and game::roles): not started: CVehicle and its info classes (CVehicleInfo,
-CVehicleInfoMgr, CVehicleLoadInfo, CVehicleProductionInfo, CSettlerProductionInfo, CSettlerStatisticInfo,
-CBuildingSiteInfo, CBuildingInfoEx), and the about 40 role classes. Still original in the rebuilt classes: the creation
+**Entities** (game::simulation and game::roles): not started: CVehicle and CVehicleInfoMgr (the info records of the
+vehicles and buildings are done: game::info, 35 fixed-address records, constructors and size functions hooked, readers
+original; see the README rows), and the about 40 role classes. Still original in the rebuilt classes: the creation
 constructor and Save of CSettler, the save, the creator and slots 0 and 3 to 5 of CBuilding, and the getter and save of
 CPile. The role pointer question (CBuilding +0x58, CPile +0x58 and CSettler +0x64 hold an owned ISettlerRole-like
 pointer) is open: the barrack role constructor has not been traced.
