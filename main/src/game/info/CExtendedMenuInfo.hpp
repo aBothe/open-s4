@@ -1,0 +1,58 @@
+/* game/info/CExtendedMenuInfo.hpp - the info record CExtendedMenuInfo (RTTI), a fixed-address object of S4_Main.exe at 0x00794610.
+   Vtable 0x005d74a4 (the game's: slot 0 Reset 0x4A95A0, slot 1 GetSize 0x004a9310), constructor 0x004a92f0.
+   Statistics of the current player for the extended menu. FUN_0x4BA360 calls Reset on it through the vtable (slot 0), fills +8..+0x30 from the statistics (names stat08..stat30 are by the derivation in the comment of each field), writes 0x25 to +4 and posts an event. The label loop of FUN_0x528650 ends at this address (its numbers are in CFerryLoadInfo). */
+#ifndef S4R_CEXTENDEDMENUINFO_HPP
+#define S4R_CEXTENDEDMENUINFO_HPP
+
+#include "msvc6.h"
+#include "game/info/CInfoRecord.hpp"
+
+namespace game::info {
+
+class CExtendedMenuInfo : public CInfoRecord {
+public:
+    /* The object at 0x00794610 (a global of the original; the accessor is the only place of its address). */
+    static CExtendedMenuInfo &Instance() { return GAME_VAR(CExtendedMenuInfo, 0x00794610); }
+    /* The RTTI vtable of the class (game data, not written here): slot 0 is Reset, slot 1 GetSize. */
+    static constexpr uint32_t kVtable = 0x005d74a4;
+    /* The size of the record: slot 1 returns it (0x004a9310: mov eax, 0x34). */
+    static constexpr uint32_t kSize = 0x34;
+
+    /* The constructor (0x004a92f0): clears the first data dword and stores the vtable at +0. */
+    void Construct();
+
+    uint32_t field04;  /* +0x4: set to 0x25 by FUN_0x4BA360 after the fill; the meaning is not known */
+    uint32_t stat08;  /* +0x8: FUN_0x4BA360: a sum over the statistic objects (FUN_0x49A900) minus their field +0x20 */
+    uint32_t stat0C;  /* +0xc: FUN_0x4BA360: FUN_0x4A1620(player) */
+    uint32_t stat10;  /* +0x10: FUN_0x4BA360: FUN_0x4B8F00(player, 7) */
+    uint32_t stat14;  /* +0x14: FUN_0x4BA360: FUN_0x4B8F00(player, 0x20) */
+    uint32_t stat18;  /* +0x18: FUN_0x4BA360: FUN_0x4B8F00(player, 0x0E) */
+    uint32_t stat1C;  /* +0x1c: FUN_0x4BA360: sum of FUN_0x4B8F00(player, k) for k = 0x26, 0x22, 8, 6, 5 */
+    uint32_t stat20;  /* +0x20: FUN_0x4BA360: sum of FUN_0x4B8F00(player, k) for k = 0x18, 0x0B, 9 */
+    uint32_t stat24;  /* +0x24: FUN_0x4BA360: sum of 17 dwords of the player's block (stride 0x10C at 0x72CE4C) */
+    uint32_t stat28;  /* +0x28: FUN_0x4BA360: player's word +0xBC4 (stride 0x1128) * 100 >> 8 */
+    uint32_t stat2C;  /* +0x2c: FUN_0x4BA360: player's word +0xBC0 (stride 0x1128) * 100 >> 8 */
+    uint32_t stat30;  /* +0x30: FUN_0x4BA360: FUN_0x4B9B70(player) */
+};
+
+static_assert(sizeof(CExtendedMenuInfo) == CExtendedMenuInfo::kSize, "CExtendedMenuInfo: size");
+static_assert(offsetof(CExtendedMenuInfo, field04) == 0x4, "CExtendedMenuInfo::field04");
+static_assert(offsetof(CExtendedMenuInfo, stat08) == 0x8, "CExtendedMenuInfo::stat08");
+static_assert(offsetof(CExtendedMenuInfo, stat0C) == 0xc, "CExtendedMenuInfo::stat0C");
+static_assert(offsetof(CExtendedMenuInfo, stat10) == 0x10, "CExtendedMenuInfo::stat10");
+static_assert(offsetof(CExtendedMenuInfo, stat14) == 0x14, "CExtendedMenuInfo::stat14");
+static_assert(offsetof(CExtendedMenuInfo, stat18) == 0x18, "CExtendedMenuInfo::stat18");
+static_assert(offsetof(CExtendedMenuInfo, stat1C) == 0x1c, "CExtendedMenuInfo::stat1C");
+static_assert(offsetof(CExtendedMenuInfo, stat20) == 0x20, "CExtendedMenuInfo::stat20");
+static_assert(offsetof(CExtendedMenuInfo, stat24) == 0x24, "CExtendedMenuInfo::stat24");
+static_assert(offsetof(CExtendedMenuInfo, stat28) == 0x28, "CExtendedMenuInfo::stat28");
+static_assert(offsetof(CExtendedMenuInfo, stat2C) == 0x2c, "CExtendedMenuInfo::stat2C");
+static_assert(offsetof(CExtendedMenuInfo, stat30) == 0x30, "CExtendedMenuInfo::stat30");
+
+} /* namespace game::info */
+
+/* Hook entry points: the constructor (0x004a92f0) and the slot 1 size function (0x004a9310). */
+void CC_THISCALL S4R_CExtendedMenuInfo_Construct(game::info::CExtendedMenuInfo *self);
+uint32_t CC_THISCALL S4R_CExtendedMenuInfo_GetSize(game::info::CExtendedMenuInfo *self);
+
+#endif

@@ -1,0 +1,20 @@
+/* game/info/CGroupSideBarInfo.cpp - the constructor and the slot 1 size function of CGroupSideBarInfo (RTTI); the vtable and the object are in the header. */
+#include "game/info/CGroupSideBarInfo.hpp"
+
+namespace game::info {
+
+/* 0x004a9370 (constructor, thiscall, ret 0): clears the first data dword at +4 and stores the vtable 0x005d74bc at +0. */
+void CGroupSideBarInfo::Construct() {
+    field04 = 0;  /* +0x04: mov [0x00794b5c], 0 */
+    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVtable));
+}
+
+} /* namespace game::info */
+
+/* 0x004a9390 (virtual slot 1 of CGroupSideBarInfo, thiscall, ret 0): mov eax, 0x2c; ret. */
+uint32_t CC_THISCALL S4R_CGroupSideBarInfo_GetSize(game::info::CGroupSideBarInfo *self) {
+    (void)self;
+    return game::info::CGroupSideBarInfo::kSize;
+}
+
+void CC_THISCALL S4R_CGroupSideBarInfo_Construct(game::info::CGroupSideBarInfo *self) { self->Construct(); }
