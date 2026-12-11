@@ -6,7 +6,8 @@
 # of these states) the clicks use fixed waits.
 #   -DeleteBeforeOk  remove the save after it was chosen, to test the error path of the loader
 #   -Save saveR   the file build\test\<Save>.exe   -PlaySec  seconds in the loaded game before the screenshot
-param([string]$Save = "saveR", [string]$Name = "", [switch]$Original, [switch]$FixedWaits, [switch]$DeleteBeforeOk, [int]$PlaySec = 4)
+param([string]$Save = "saveR", [string]$Name = "", [switch]$Original, [switch]$FixedWaits, [switch]$DeleteBeforeOk, [int]$PlaySec = 4,
+      [switch]$FreeMaps, [int]$Row = 1)   # -Row n: the n-th entry of the list (1 = top; rows are 20 px apart from y 120)   # -FreeMaps: single player (Free Maps) saves, the map icon on the load-type screen instead of the campaign soldiers
 . "$PSScriptRoot\common.ps1"
 if (Test-GameRunning) { Write-Output "S4_Main is running - not starting a test"; exit 2 }
 if (-not $Name) { $Name = "load" + $(if ($Original) { "-orig" } else { "" }) }
@@ -22,8 +23,9 @@ function Step($x, $y, $waitFor, $shot) {
 try {
     & "$PSScriptRoot\run.ps1" -KeepRunning -Original:$Original | Select-String "wait for"
     Step 630 394 "load type state created" "$Name-type.png"     # "Load Game"
-    Step 555 190 "load game state created" "$Name-list.png"     # single player saves
-    Step 360 120 "" ""                                         # the first entry
+    if ($FreeMaps) { Step 360 345 "load game state created" "$Name-list.png" }   # Free Maps saves (single player)
+    else           { Step 555 190 "load game state created" "$Name-list.png" }   # campaign saves
+    Step 360 (120 + 20 * ($Row - 1)) "" ""                     # the entry in row $Row
     if ($DeleteBeforeOk) { Remove-Item $dst }                  # OK on a save that is gone: "could not be opened"
     & "$PSScriptRoot\click.ps1" -X 700 -Y 548 -WaitMs ($PlaySec * 1000) -Shot "$Name-game.png" | Out-Null  # OK
 } finally {
