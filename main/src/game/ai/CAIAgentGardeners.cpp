@@ -1,0 +1,35 @@
+/*
+ * CAIAgentGardeners.cpp - CAIAgentGardeners (CAIAgentGardeners.hpp), the gardeners agent (vtable 0x5F73B4). Rebuilt: the
+ * deleting destructor (0x512C00), the body (0x512C20, a jump to the base body) and the tick (slot 1, 0x505800, a stub that
+ * returns 0). The constructor is inline in the owner's constructor (original).
+ */
+#include "s4.h"
+#include "game/ai/CAIAgent.hpp"
+#include "game/ai/CAIAgentGardeners.hpp"
+
+using game::ai::CAIAgentGardeners;
+
+/* 0x512C20 (ret 0): the body. The original jumps to the base body (0x5030F0). */
+void CC_THISCALL S4R_CAIAgentGardeners_DtorBody(CAIAgentGardeners *self)
+{
+    S4R_CAIAgent_DtorBody(self);
+}
+
+/* 0x512C00 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
+CAIAgentGardeners *CC_THISCALL S4R_CAIAgentGardeners_DeletingDtor(CAIAgentGardeners *self, uint32_t flags)
+{
+    S4R_CAIAgentGardeners_DtorBody(self);
+    if (flags & 1)
+        game_delete(self);
+    return self;
+}
+
+/* 0x505800 (ret 8): slot 1, the tick. The original is a stub: it returns 0 and does nothing. The two stack arguments
+   are not read by the original. */
+uint32_t CC_THISCALL S4R_CAIAgentGardeners_Tick(CAIAgentGardeners *self, uint32_t arg1, uint32_t arg2)
+{
+    (void)self;
+    (void)arg1;
+    (void)arg2;
+    return 0;
+}

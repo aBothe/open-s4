@@ -87,6 +87,7 @@
 #include "addons/CRegistry.hpp"
 #include "config/CConfigVar.hpp"
 #include "game/CDecoObject.hpp"
+#include "game/CTree.hpp"
 #include "game/CEndStatistic.hpp"
 #include "game/CGameType.hpp"
 #include "game/CHJBMgr.hpp"
@@ -107,6 +108,9 @@
 #include "game/info/CInstallationInfo.hpp"
 #include "game/ai/CAIEntityInfoEx.hpp"
 #include "game/ai/CAIEntityInfoTower.hpp"
+#include "game/ai/CAIAgentGardeners.hpp"
+#include "game/ai/CAITaskForce.hpp"
+#include "game/ai/CAITaskForceGroup.hpp"
 #include "game/info/CMilitaryBuildingInfo.hpp"
 #include "game/info/CPortGoodsOutBarInfo.hpp"
 #include "game/info/CPortGoodsTradeBarInfo.hpp"
@@ -239,6 +243,9 @@
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
 #include "util/CTraceRing.hpp"
+#include "game/CPlayerGameData.hpp"
+#include "game/CStatisticArchive.hpp"
+#include "util/CBBObject.hpp"
 #include "util/DwordVector.hpp"
 #include "util/StaticRegistry.hpp"
 #include "io/stream/CMemStream.hpp"
@@ -2132,6 +2139,45 @@ static const hooks::Hook kHooks[] = {
     {0x00444730, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CWorkUpBuildingRole_FindIdWithValue13, "CWorkUpBuildingRole::FindIdWithValue13"},
     {0x00444970, {0x53, 0x8A, 0x5C, 0x24, 0x0C}, (void *)S4R_CWorkUpBuildingRole_SetFlag10ForAll, "CWorkUpBuildingRole::SetFlag10ForAll"},
     {0x004449D0, {0xB0, 0x01, 0xC3, 0x90, 0x90}, (void *)S4R_CWorkUpBuildingRole_ReturnTrue11, "CWorkUpBuildingRole::ReturnTrue11"},
+    /* remaining AI agents, group "remaining-ai-economy" (CAIAgentGardeners): the deleting destructor, the body and the stub tick */
+    {0x00512C00, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentGardeners_DeletingDtor, "CAIAgentGardeners deleting destructor"},
+    {0x00512C20, {0xE9, 0xCB, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentGardeners_DtorBody, "CAIAgentGardeners destructor body"},
+    {0x00505800, {0x33, 0xC0, 0xC2, 0x08, 0x00}, (void *)S4R_CAIAgentGardeners_Tick, "CAIAgentGardeners::Tick (slot 1)"},
+
+    /* task forces, group A-C of the remaining classes: CAITaskForce base (game/ai/CAITaskForce.cpp) and the
+       CAITaskForceGroup lists (game/ai/CAITaskForceGroup.cpp); the derived task forces are not hooked */
+    {0x00514700, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAITaskForce_ScalarDtor, "CAITaskForce::ScalarDtor"},
+    {0x00514720, {0x56, 0x8B, 0xF1, 0xC7, 0x06}, (void *)S4R_CAITaskForce_DtorBody, "CAITaskForce::DtorBody"},
+    {0x00514750, {0x85, 0xC9, 0x74, 0x07, 0x8B}, (void *)S4R_CAITaskForce_Delete, "CAITaskForce::Delete"},
+    {0x005148A0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CAITaskForce_RemoveChild, "CAITaskForce::RemoveChild"},
+    {0x00514940, {0x8B, 0x41, 0x10, 0x56, 0x33}, (void *)S4R_CAITaskForce_ClearChildren, "CAITaskForce::ClearChildren"},
+    {0x005149B0, {0x8B, 0x41, 0x2C, 0x33, 0xD2}, (void *)S4R_CAITaskForce_UnlinkPartner, "CAITaskForce::UnlinkPartner"},
+    {0x00515530, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CAITaskForce_UnlinkGlobal, "CAITaskForce::UnlinkGlobal"},
+    {0x00514C90, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CAITaskForceGroup_Construct, "CAITaskForceGroup::Construct"},
+    {0x00514CC0, {0xC7, 0x01, 0x2C, 0x76, 0x5F}, (void *)S4R_CAITaskForceGroup_DtorBody, "CAITaskForceGroup::DtorBody"},
+    {0x00514D00, {0x53, 0x56, 0x57, 0x8D, 0x79}, (void *)S4R_CAITaskForceGroup_ClearAll, "CAITaskForceGroup::ClearAll"},
+    {0x00514D30, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAITaskForceGroup_AddTaskForce, "CAITaskForceGroup::AddTaskForce"},
+    {0x00514D80, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CAITaskForceGroup_RemoveTaskForce, "CAITaskForceGroup::RemoveTaskForce"},
+    /* decorative entities (game/CTree.cpp): the class word, the scalar deleting destructor and the destructor helper of CTree */
+    {0x00412C30, {0xA1, 0xE0, 0x6C, 0x62, 0x00}, (void *)S4R_CTree_ClassWord, "CTree::ClassWord"},
+    {0x00412C40, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CTree_ScalarDeleting, "CTree::ScalarDeleting"},
+    {0x00412C60, {0xC7, 0x01, 0x44, 0x2E, 0x5C}, (void *)S4R_CTree_Destruct, "CTree::Destruct"},
+    /* remaining infrastructure (docs/remaining-infrastructure.md): CBBObject, CPlayerGameData, CStatisticArchive, CMessageStack(s) and CSystemEventHandler dtors */
+    {0x004A3010, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBBObject_ScalarDeleting, "CBBObject::ScalarDeleting (slot 0)"},
+    {0x004B89B0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerGameData_Load, "CPlayerGameData::Load (slot 0)"},
+    {0x004B89F0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerGameData_Save, "CPlayerGameData::Save (slot 1)"},
+    {0x004B8930, {0x53, 0x8B, 0x5C, 0x24, 0x10}, (void *)S4R_CPlayerGameData_LoadBlock, "CPlayerGameData::LoadBlock"},
+    {0x004B8980, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CPlayerGameData_SaveBlock, "CPlayerGameData::SaveBlock"},
+    {0x004BA960, {0x8B, 0xD1, 0x56, 0x57, 0x33}, (void *)S4R_CStatisticArchive_Init, "CStatisticArchive::Init (constructor)"},
+    {0x004BAA10, {0xC7, 0x01, 0x00, 0x7E, 0x5D}, (void *)S4R_CStatisticArchive_SetVtableOnly, "CStatisticArchive::SetVtableOnly"},
+    {0x004BAA20, {0x83, 0xEC, 0x14, 0x56, 0x8B}, (void *)S4R_CStatisticArchive_Load, "CStatisticArchive::Load (slot 0)"},
+    {0x004BAAE0, {0x83, 0xEC, 0x14, 0x56, 0x8B}, (void *)S4R_CStatisticArchive_Save, "CStatisticArchive::Save (slot 1)"},
+    {0x0057D4F0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CMessageStack_ScalarDeleting, "CMessageStack::ScalarDeleting (slot 0)"},
+    {0x0057D510, {0x53, 0x55, 0x85, 0xC9, 0x57}, (void *)S4R_CMessageStack_DestructBody, "CMessageStack::DestructBody"},
+    {0x0057DD60, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CMessageStacks_ScalarDeleting, "CMessageStacks::ScalarDeleting (slot 0)"},
+    {0x0057DD80, {0x51, 0x55, 0x57, 0x8B, 0xF9}, (void *)S4R_CMessageStacks_DestructBody, "CMessageStacks::DestructBody"},
+    {0x004E9F10, {0x56, 0x8B, 0xF1, 0xE8, 0xE8}, (void *)S4R_CSystemEventHandler_ScalarDeleting, "CSystemEventHandler::ScalarDeleting (slot 1)"},
+    {0x004EAA00, {0xC7, 0x01, 0x40, 0xC6, 0x5D}, (void *)S4R_CSystemEventHandler_DestructBody, "CSystemEventHandler::DestructBody"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
