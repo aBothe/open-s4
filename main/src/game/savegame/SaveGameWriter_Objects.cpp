@@ -26,16 +26,12 @@ namespace savegame {
 /* one block of the text: a space, the value, a space */
 static void BlockInt(io::stream::COStrStream &s, int v)
 {
-    *s.Stream() << (char)(' ');
-    *s.Stream() << (int)(v);
-    *s.Stream() << (char)(' ');
+    *s.Stream() << (char)(' ') << (int)(v) << (char)(' ');
 }
 
 static void BlockUint(io::stream::COStrStream &s, uint32_t v)
 {
-    *s.Stream() << (char)(' ');
-    *s.Stream() << (unsigned)(v);
-    *s.Stream() << (char)(' ');
+    *s.Stream() << (char)(' ') << (unsigned)(v) << (char)(' ');
 }
 
 static void CopyBytes(void *dst, const void *src, unsigned n)
@@ -61,13 +57,9 @@ void SaveGameWriter::WriteObjectText(void *manager, unsigned chunk, game::simula
     (void)manager;
     io::stream::COStrStream s;
     uint32_t oldMask = s.Construct();
-    msvc6::OStream *r = &(*s.Stream() << (char)(' '));
-    r = &(*r << (unsigned)(1));
-    *s.Stream() << (char)(' ');
+    *s.Stream() << (char)(' ') << (unsigned)(1) << (char)(' ');
     unsigned count = game::simulation::CObjectView::Count(kind);
-    r = &(*s.Stream() << (char)(' '));
-    r = &(*r << (unsigned)(count));
-    *s.Stream() << (char)(' ');
+    *s.Stream() << (char)(' ') << (unsigned)(count) << (char)(' ');
     game::simulation::CObjectView::ForEach(kind, SaveObjectCallback, &s);
     s.Stream()->OutPut('\0');
     s.Freeze(true);
@@ -116,16 +108,11 @@ void SaveGameWriter::SaveDecoObjects(void *manager)
 {
     io::stream::COStrStream s;
     uint32_t oldMask = s.Construct();
-    msvc6::OStream *r = &(*s.Stream() << (char)(' '));
-    r = &(*r << (unsigned)(1));
-    *s.Stream() << (char)(' ');
-    *s.Stream() << (char)(' ');
+    *s.Stream() << (char)(' ') << (unsigned)(1) << (char)(' ') << (char)(' ');
     s.Stream()->OutBoolByte(*(uint8_t *)((char *)manager + 0x1C));
     *s.Stream() << (char)(' ');
     unsigned count = game::simulation::CObjectView::Count(game::simulation::ObjectKind::DecoObject);
-    *s.Stream() << (char)(' ');
-    r = &(*r << (unsigned)(count));
-    *s.Stream() << (char)(' ');
+    *s.Stream() << (char)(' ') << (unsigned)(count) << (char)(' ');
     game::simulation::CObjectView::ForEach(game::simulation::ObjectKind::DecoObject, SaveDecoCallback, &s);
     s.Stream()->OutPut('\0');
     s.Freeze(true);
@@ -143,20 +130,14 @@ void SaveGameWriter::SaveSettlers(void *manager)
 {
     io::stream::COStrStream s;
     s.Construct();
-    msvc6::OStream *r = &(*s.Stream() << (char)(' '));
-    r = &(*r << (unsigned)(1));
-    *s.Stream() << (char)(' ');
+    *s.Stream() << (char)(' ') << (unsigned)(1) << (char)(' ');
     unsigned count = game::simulation::CObjectView::Count(game::simulation::ObjectKind::Settler, 1);
-    r = &(*s.Stream() << (char)(' '));
-    r = &(*r << (unsigned)(count));
-    *s.Stream() << (char)(' ');
+    *s.Stream() << (char)(' ') << (unsigned)(count) << (char)(' ');
     game::simulation::CObjectView::ForEach(game::simulation::ObjectKind::Settler, SaveObjectCallback, &s, 1);
     static const uint32_t tableOffsets[3] = {0x1C, 0x988, 0x12F4};
     for (int t = 0; t < 3; t++) {
         for (int k = 0; k < 9 * 0x43; k++) {
-            *s.Stream() << (char)(' ');
-            *s.Stream() << (int)(*(int *)((char *)manager + tableOffsets[t] + 4 * k));
-            *s.Stream() << (char)(' ');
+            *s.Stream() << (char)(' ') << (int)(*(int *)((char *)manager + tableOffsets[t] + 4 * k)) << (char)(' ');
         }
     }
     s.Stream()->OutPut('\0');
@@ -174,23 +155,15 @@ void SaveGameWriter::SaveFlyingEntities(void *manager)
 {
     io::stream::COStrStream s;
     s.Construct();
-    msvc6::OStream *r = &(*s.Stream() << (char)(' '));
-    r = &(*r << (unsigned)(1));
-    *s.Stream() << (char)(' ');
+    *s.Stream() << (char)(' ') << (unsigned)(1) << (char)(' ');
     unsigned count = game::simulation::CObjectView::Count(game::simulation::ObjectKind::FlyingEntity, 1);
-    r = &(*s.Stream() << (char)(' '));
-    r = &(*r << (unsigned)(count));
-    *s.Stream() << (char)(' ');
+    *s.Stream() << (char)(' ') << (unsigned)(count) << (char)(' ');
     game::simulation::CObjectView::ForEach(game::simulation::ObjectKind::FlyingEntity, SaveObjectCallback, &s, 1);
     for (int j = 0; j < 18; j++) {
-        *s.Stream() << (char)(' ');
-        *s.Stream() << (int)(*(int *)((char *)manager + 4 + 4 * j));
-        *s.Stream() << (char)(' ');
+        *s.Stream() << (char)(' ') << (int)(*(int *)((char *)manager + 4 + 4 * j)) << (char)(' ');
     }
     for (int j = 0; j < 18; j++) {
-        *s.Stream() << (char)(' ');
-        *s.Stream() << (int)(*(int *)((char *)manager + 0x4C + 4 * j));
-        *s.Stream() << (char)(' ');
+        *s.Stream() << (char)(' ') << (int)(*(int *)((char *)manager + 0x4C + 4 * j)) << (char)(' ');
     }
     s.Freeze(true);
     unsigned length = s.PCount();
@@ -207,52 +180,33 @@ void SaveGameWriter::SaveBuildings(void *manager)
     io::stream::COStrStream s;
     uint32_t oldMask = s.Construct();
     char *m = (char *)manager;
-    msvc6::OStream *r = &(*s.Stream() << (char)(' '));
-    r = &(*r << (unsigned)(2));
-    *s.Stream() << (char)(' ');
+    *s.Stream() << (char)(' ') << (unsigned)(2) << (char)(' ');
     for (int i = 0; i < 9; i++) {
-        *s.Stream() << (char)(' ');
-        *s.Stream() << (int)(*(int *)(m + 0x472D0 + 4 * i));
-        *s.Stream() << (char)(' ');
-        *s.Stream() << (char)(' ');
-        *s.Stream() << (int)(*(int *)(m + 0x472AC + 4 * i));
-        *s.Stream() << (char)(' ');
+        *s.Stream() << (char)(' ') << (int)(*(int *)(m + 0x472D0 + 4 * i)) << (char)(' ') << (char)(' ') << (int)(*(int *)(m + 0x472AC + 4 * i)) << (char)(' ');
         for (int k = 0; k < 0x14; k++) {
-            *s.Stream() << (char)(' ');
-            *s.Stream() << (int)(*(int *)(m + 0x46FDC + (k + i * 0x14) * 4));
-            *s.Stream() << (char)(' ');
+            *s.Stream() << (char)(' ') << (int)(*(int *)(m + 0x46FDC + (k + i * 0x14) * 4)) << (char)(' ');
         }
     }
-    *s.Stream() << (char)(' ');
-    *s.Stream() << (int)(*(int *)(m + 0x18));
-    *s.Stream() << (char)(' ');
+    *s.Stream() << (char)(' ') << (int)(*(int *)(m + 0x18)) << (char)(' ');
     for (int i = 0; i < 9; i++) {
         for (int k = 0; k < 0x53; k++) {
-            *s.Stream() << (char)(' ');
-            *s.Stream() << (unsigned)(*(uint32_t *)(m + 0x1C + (k + i * 0x53) * 4));
-            *s.Stream() << (char)(' ');
+            *s.Stream() << (char)(' ') << (unsigned)(*(uint32_t *)(m + 0x1C + (k + i * 0x53) * 4)) << (char)(' ');
         }
     }
     for (int i = 0; i < 9; i++) {
         for (int k = 0; k < 0x53; k++) {
             for (int j = 0; j < 2; j++) {
-                *s.Stream() << (char)(' ');
-                *s.Stream() << (unsigned)(*(uint32_t *)(m + (j + 0x2F2 + (k + i * 0x53) * 2) * 4));
-                *s.Stream() << (char)(' ');
+                *s.Stream() << (char)(' ') << (unsigned)(*(uint32_t *)(m + (j + 0x2F2 + (k + i * 0x53) * 2) * 4)) << (char)(' ');
             }
         }
     }
     for (int i = 0; i < 9; i++) {
         for (int k = 0; k < 0x53; k++) {
-            *s.Stream() << (char)(' ');
-            *s.Stream() << (int)(*(int *)(m + 0x2320 + (k + i * 0x53) * 4));
-            *s.Stream() << (char)(' ');
+            *s.Stream() << (char)(' ') << (int)(*(int *)(m + 0x2320 + (k + i * 0x53) * 4)) << (char)(' ');
         }
     }
     unsigned count = game::simulation::CObjectView::Count(game::simulation::ObjectKind::Building);
-    *s.Stream() << (char)(' ');
-    r = &(*r << (unsigned)(count));
-    *s.Stream() << (char)(' ');
+    *s.Stream() << (char)(' ') << (unsigned)(count) << (char)(' ');
     game::simulation::CObjectView::ForEach(game::simulation::ObjectKind::Building, SaveObjectCallback, &s);
     s.Stream()->OutPut('\0');
     s.Freeze(true);
@@ -285,18 +239,14 @@ static void WriteDequeRecords(io::stream::COStrStream &s, const char *base)
 {
     for (int i = 0; i < 0x20; i++) {
         const msvc6::DequeRecord<uint16_t> *rec = (const msvc6::DequeRecord<uint16_t> *)(base + i * 0x30);
-        msvc6::OStream *r = &(*s.Stream() << (char)(' '));
-        r = &(*r << (unsigned)(rec->count));
-        *s.Stream() << (char)(' ');
+        *s.Stream() << (char)(' ') << (unsigned)(rec->count) << (char)(' ');
 
         uint16_t *cur = rec->begin.cur;
         uint16_t *blockEnd = rec->begin.blockEnd;
         uint16_t **node = rec->begin.node;
         uint16_t *end = rec->end.cur;
         while (cur != end) {
-            *s.Stream() << (char)(' ');
-            *s.Stream() << (uint16_t)(*cur);
-            *s.Stream() << (char)(' ');
+            *s.Stream() << (char)(' ') << (uint16_t)(*cur) << (char)(' ');
             cur++;
             if (cur == blockEnd) {
                 node++;
@@ -408,9 +358,7 @@ void SaveGameWriter::SaveEcoSectors(void *manager)
         int n = begin == 0 ? 0 : (int)((intptr_t)end - (intptr_t)begin) >> 1;
         BlockInt(s, n);
         for (const uint16_t *p = begin; p != end && n > 0; p++) {
-            *s.Stream() << (char)(' ');
-            *s.Stream() << (uint16_t)(*p);
-            *s.Stream() << (char)(' ');
+            *s.Stream() << (char)(' ') << (uint16_t)(*p) << (char)(' ');
         }
     }
     s.Stream()->OutPut('\0');

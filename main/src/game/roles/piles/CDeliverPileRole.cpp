@@ -40,9 +40,7 @@ int CDeliverPileRole::TypeId()
 void CDeliverPileRole::Save(msvc6::OStream *stream)
 {
     ORIG_41BE90(this, stream);
-    msvc6::OStream *out = &(*stream << (char)(' '));
-    out = &(*out << (unsigned)(DELIVER_VERSION));
-    *out << (char)(' ');
+    *stream << (char)(' ') << (unsigned)(DELIVER_VERSION) << (char)(' ');
 }
 
 /* 0x419A20 (thiscall, two arguments: the pile, an unused int; ret 8): slot 2. The pile's target object (word +0x52) is released
