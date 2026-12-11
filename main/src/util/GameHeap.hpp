@@ -11,6 +11,12 @@ namespace util {
 
 template <class T> T *Alloc() { return static_cast<T *>(game_new(sizeof(T))); }
 
+/* a block of `bytes` bytes, typed as T (the cast of the original's game_new callers); T is the element type */
+template <class T> T *NewBytes(size_t bytes) { return static_cast<T *>(game_new(bytes)); }
+
+/* an array of `count` elements of T (count * sizeof(T) bytes); the elements are not constructed */
+template <class T> T *NewArray(size_t count) { return NewBytes<T>(count * sizeof(T)); }
+
 template <class T> void Free(T *p) { game_delete(p); }
 
 /* operator new + the constructor of the original (T::Construct, a member that is not a C++ constructor): the block is

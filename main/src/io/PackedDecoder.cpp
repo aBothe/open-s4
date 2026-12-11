@@ -71,17 +71,17 @@ void PackedDecoder::Delete(PackedDecoder *self) { util::Delete(self); }
  * table), the bit buffer empty */
 void PackedDecoder::Construct()
 {
-    window = (uint8_t *)game_new(0x10000);
+    window = util::NewBytes<uint8_t>(0x10000);
     for (unsigned i = 0xFF00; i < 0x10000; i++)
         window[i] = 0;
     pos = 0;
 
-    counts = (uint16_t *)game_new(0x224);
+    counts = util::NewBytes<uint16_t>(0x224);
     for (unsigned i = 0; i < 0x224 / 4; i++)
         ((uint32_t *)counts)[i] = 0;
     for (unsigned i = 0; i < 32; i++)
         groups[i] = PK_FIRST_GROUPS[i];
-    sorted = (uint16_t *)game_new(0x224);
+    sorted = util::NewBytes<uint16_t>(0x224);
     for (unsigned i = 0; i < 0x224 / 4; i++)
         ((uint32_t *)sorted)[i] = PK_FIRST_SORTED[i];
 

@@ -12,6 +12,7 @@
  * Not rebuilt (no caller): 0x4EE380, LoadMap's map part without the settings.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "resources/CTextManager.hpp"
 #include "addons/CAddOn.hpp"
 #include "addons/CMissionCD2.hpp"
@@ -578,7 +579,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int arg2c, int pr
             if (pixels) {
                 /* quirk of the original kept: the VARIANT is not cleared */
                 unsigned bytes = (unsigned)(m_previewW * m_previewH * 2);
-                m_preview      = (uint16_t *)game_new(bytes);
+                m_preview      = util::NewBytes<uint16_t>(bytes);
                 memcpy(m_preview, pixels, bytes);
             }
         }

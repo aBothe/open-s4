@@ -379,20 +379,20 @@ void PackedEncoder::Delete(PackedEncoder *self) { util::Delete(self); }
 /* 0x59F300 */
 void PackedEncoder::Construct()
 {
-    window = (uint8_t *)game_new(0x10000);
+    window = util::NewBytes<uint8_t>(0x10000);
     for (unsigned i = 0xFF00; i < 0x10000; i++)
         window[i] = 0;
     pos = 0;
 
-    code.counts = (uint16_t *)game_new(0x224);
+    code.counts = util::NewBytes<uint16_t>(0x224);
     for (unsigned i = 0; i < 0x224 / 4; i++)
         ((uint32_t *)code.counts)[i] = 0;
     code.blockLeft = 0x1000;
-    code.table = (PackedCode *)game_new(0x448);
+    code.table = util::NewBytes<PackedCode>(0x448);
     for (unsigned i = 0; i < 0x112; i++)
         ((uint32_t *)code.table)[i] = PK_DEFAULT_TABLE[i];
 
-    head = (uint16_t *)game_new(0x10000);
+    head = util::NewBytes<uint16_t>(0x10000);
     for (unsigned i = 0; i < 0x8000; i++)
         head[i] = 0xFFFF;
 }

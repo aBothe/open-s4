@@ -20,6 +20,7 @@
  * frames to the caller's handler, and only the temporary strings leak.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "util/MessageBox.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CSoundManager.hpp"
@@ -188,7 +189,7 @@ static bool StartNetGame(void)
     fileName.Free();
 
     /* like the original: the buffer is neither terminated nor freed */
-    char *text = (char *)game_new(S4R_CFile_GetSize(&f));
+    char *text = util::NewBytes<char>(S4R_CFile_GetSize(&f));
     S4R_CFile_Read(&f, text, S4R_CFile_GetSize(&f), 1, FILE_H, 0);
     S4R_CFile_Close(&f, FILE_H, 0);
     if (crt_strstr(text, "LocalPlayerCreator=true"))

@@ -5,6 +5,7 @@
  * S4R_CMapFile_WriteSection and S4R_CMapFile_WriteObject are the hook entry points: they call the members.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "io/CMapFile.hpp"
 #include "io/stream/CMemStream.hpp"
 
@@ -30,13 +31,13 @@ void CMapFile::WriteChunk(unsigned id, unsigned a, unsigned size, const void *da
     unsigned packedLen;
     unsigned origLen;
     if (inited == 0 && (uint8_t)zero == 0) {
-        buf = (uint8_t *)game_new(size);
+        buf = util::NewBytes<uint8_t>(size);
         for (unsigned i = 0; i < size; i++)
             buf[i] = ((const uint8_t *)data)[i];
         packedLen = size;
         origLen = 0xFFFFFFFF;
     } else {
-        buf = (uint8_t *)game_new(S4R_PackedBound(size) + 0x20);
+        buf = util::NewBytes<uint8_t>(S4R_PackedBound(size) + 0x20);
         packedLen = S4R_PackedCompress(buf, (const uint8_t *)data, size);
         origLen = size;
     }

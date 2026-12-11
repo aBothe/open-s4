@@ -3,6 +3,7 @@
  * Every function documents the original address it replaces.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "util/MessageBox.hpp"
 #include "config/CConfigManager.hpp"
 #include "engine/IEventEngine.hpp"
@@ -175,7 +176,7 @@ bool CC_CDECL S4R_ParseCommandLine(bool keepProgramName)
     int len   = (int)strlen(cmd);
     int count = S4R_CountCommandLineArgs(cmd) - (keepProgramName ? 0 : 1);
     g_argc = count;
-    g_argv = (char **)game_new(count * sizeof(char *));
+    g_argv = util::NewArray<char *>(count);
 
     bool skipNext = !keepProgramName;
     bool inQuote  = false;
@@ -196,7 +197,7 @@ bool CC_CDECL S4R_ParseCommandLine(bool keepProgramName)
             skipNext = false;
             i--; /* the program name does not occupy a slot */
         } else {
-            char *arg = (char *)game_new(end - pos + 1);
+            char *arg = util::NewBytes<char>(end - pos + 1);
             g_argv[i] = arg;
             for (int k = pos; k < end; k++)
                 arg[k - pos] = cmd[k];
@@ -303,7 +304,7 @@ void CC_CDECL S4R_CreateEventEngine()
 
     /* new IEventEngine: the constructor exported by EventEngine.dll, then the vtable of the game's
      * own copy of the class (RTTI ".?AVIEventEngine@@", vtable 0x604958, destructor 0x583230). */
-    IEventEngine *engine = (IEventEngine *)game_new(0x28);
+    IEventEngine *engine = util::NewBytes<IEventEngine>(0x28);
     if (engine) {
         IEventEngine_ctor(engine);
         *(void **)engine = VTBL_IEventEngine;

@@ -3,6 +3,7 @@
  * running script files
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "game/script/ScriptLoader.hpp"
 #include "io/CFileEx.hpp"
 
@@ -63,7 +64,7 @@ static bool __attribute__((noinline)) ReadScriptFile(io::CFileEx *f, const char 
         S4R_CFileEx_OpenC(FileEx_Base(f), name, 6, false, FILEEX_H, 0x5C);
         *size = (unsigned)S4R_CFileEx_GetSize(f);
         if (*size > 0) {
-            *buf = (char *)game_new(*size + 8);
+            *buf = util::NewBytes<char>(*size + 8);
             S4R_CFileEx_Read(FileEx_Base(f), *buf, 1, *size, FILEEX_H, 0x6E);
         }
         CatchType_End(frame);

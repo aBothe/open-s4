@@ -2,6 +2,7 @@
  * CAnimal.cpp - CAnimal (CAnimal.hpp): the constructor 0x413310, and the kind table count 0x586050.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "game/animals/CAnimalKind.hpp"
 #include "game/movement/CWalking.hpp"
@@ -28,7 +29,7 @@ CAnimal *CAnimal::Construct(int x, int y, int kind, int id)
 {
     game::simulation::MovingEntity::Construct(id);
     ((uint8_t *)this)[0x19] = (uint8_t)id;
-    RingNode *node = (RingNode *)game_new(0x20);
+    RingNode *node = util::NewBytes<RingNode>(0x20);
     if (node != 0) {
         node->next = node;
         node->prev = node;
@@ -108,7 +109,7 @@ static void AppendTask(CAnimal *animal, const EntityTask *task)
     uint8_t *list = (uint8_t *)animal->field58;
     RingNode *sentinel = *(RingNode **)(list + 4);
     RingNode *tail = sentinel->prev;
-    RingNode *node = (RingNode *)game_new(0x20);
+    RingNode *node = util::NewBytes<RingNode>(0x20);
     if (node == 0)
         return;
     node->next = sentinel;

@@ -524,7 +524,7 @@ static bool __attribute__((noinline)) LoadFileTry(CFileEx *f, const char *path, 
             BBSupportTracePrintF(2, "CGfxManager::LoadFile : Couldn't get size of : %s", path);
             *bufOut = NULL;
         } else {
-            uint8_t *buf = (uint8_t *)game_new(size);
+            uint8_t *buf = util::NewBytes<uint8_t>(size);
             *bufOut      = buf;
             S4R_CFileEx_Read(FileEx_Base(f), buf, 1, size, GFXMANAGER_CPP, 0x736);
             S4R_CFileEx_Close(FileEx_Base(f), FILEEX_H, 0x92);

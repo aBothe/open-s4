@@ -5,6 +5,7 @@
  * CURRENT and WORLD parts.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
 
 #include "game/savegame/CGameChunkGeneral.hpp"
@@ -66,7 +67,7 @@ bool SaveGameWriter::SaveWorld()
 {
     unsigned size  = GAME_VAR(unsigned, 0x006829A8);
     unsigned cells = size * size;
-    unsigned char *flags = (unsigned char *)game_new(cells);
+    unsigned char *flags = util::NewBytes<unsigned char>(cells);
     memset(flags, 0, cells);
     int count = GAME_VAR(int, 0x006829AC);
     const unsigned short *list = GAME_VAR(const unsigned short *, 0x00681DFC);

@@ -9,6 +9,7 @@
  * its original addresses here.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "io/CMapFile.hpp"
 #include "io/Cipher.hpp"
 #include "io/PackedEncoder.hpp"
@@ -35,7 +36,7 @@ unsigned CC_CDECL S4R_PackedBound(unsigned n)
  * is packed in blocks of 4000000 bytes; the packed bytes of the blocks follow each other. Returns the packed size. */
 unsigned CC_CDECL S4R_PackedCompress(uint8_t *out, const uint8_t *in, unsigned n)
 {
-    uint8_t *copy = (uint8_t *)game_new(n + 0x100);
+    uint8_t *copy = util::NewBytes<uint8_t>(n + 0x100);
     for (unsigned i = 0; i < n; i++)
         copy[i] = in[i];
     for (unsigned i = 0; i < 0x100; i++)

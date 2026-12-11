@@ -3,6 +3,7 @@
  * 0x413F90 and the limits 0x4141E0, 0x414260, 0x4142C0.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "game/animals/CAnimalQuotas.hpp"
 
 namespace game {
@@ -12,7 +13,7 @@ namespace animals {
    zeroed (the original does not touch +0x2C .. +0x37) */
 CAnimalQuotas *CAnimalQuotas::Construct()
 {
-    uint32_t *block = (uint32_t *)game_new(8);
+    uint32_t *block = util::NewBytes<uint32_t>(8);
     if (block == 0) {
         random = 0;
     } else {

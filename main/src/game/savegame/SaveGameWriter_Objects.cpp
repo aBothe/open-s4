@@ -9,6 +9,7 @@
  * (still original).
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "io/CMapFile.hpp"
 #include "io/stream/COStrStream.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
@@ -262,7 +263,7 @@ void SaveGameWriter::SaveBuildings(void *manager)
     /* the binary chunk 0xB6 (0x44112 bytes): a word, the 0x400 bytes at +0x467DB and at +0x46BDB, 0x4390C bytes at
      * +0x2ECD, a word from +0x467D9, and the word 0x5115 at the end */
     const unsigned size = 0x44112;
-    uint8_t *buf = (uint8_t *)game_new(size);
+    uint8_t *buf = util::NewBytes<uint8_t>(size);
     *(uint16_t *)(buf + 0) = 0x3443;
     CopyBytes(buf + 0x002, m + 0x467DB, 0x400);
     CopyBytes(buf + 0x402, m + 0x46BDB, 0x400);

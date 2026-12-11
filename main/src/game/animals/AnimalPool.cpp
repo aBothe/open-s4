@@ -2,6 +2,7 @@
  * AnimalPool.cpp - the block pool of the animal objects (AnimalPool.hpp): 0x4184C0, 0x5888A0 and 0x5888E0.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "game/animals/AnimalPool.hpp"
 #include "game/animals/CAnimalManager.hpp"
 
@@ -29,7 +30,7 @@ void RefillPool(AnimalPool *pool)
 {
     int count = pool->perChunk;
     int size = pool->blockSize;
-    uint8_t *chunk = (uint8_t *)game_new(size * count + 4);
+    uint8_t *chunk = util::NewBytes<uint8_t>(size * count + 4);
     int left = count - 1;
     uint8_t *cur = chunk + 4;
     *(void **)chunk = pool->chunks;

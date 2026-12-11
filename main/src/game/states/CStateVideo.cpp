@@ -4,6 +4,7 @@
  * Trigger: ShowVideos = 1 in Config\Video.cfg (ADVGAMESETTINGS) plays the intro at the start.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "resources/CSoundManager.hpp"
 #include "engine/ISoundEngine.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -56,7 +57,7 @@ CStateVideo::CStateVideo(int index)
     m_playing = false;
 
     /* bug of the original kept: the result of new is not tested; a null object would be initialised */
-    IVideoEngine *engine = (IVideoEngine *)game_new(1);
+    IVideoEngine *engine = util::NewBytes<IVideoEngine>(1);
     if (engine)
         engine = engine->Construct();
     IVideoEngine::Current() = engine;

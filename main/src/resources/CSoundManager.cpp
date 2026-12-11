@@ -240,7 +240,7 @@ bool CSoundManager::OpenSoundFiles()
         S4R_Trace("CSoundManager::OpenSoundFiles : Number of items differs read %d expected %d", m_sampleCount,
                   g_expectedSamples1 + g_expectedSamples2);
     /* bug of the original kept: `size` bytes are read into a buffer of size & ~3 */
-    m_silData = (uint32_t *)game_new(size & ~3u);
+    m_silData = util::NewBytes<uint32_t>(size & ~3u);
     S4R_CFileEx_Read(FileEx_Base(&sil), m_silData, 1, size, SOUNDMANAGER_CPP, 0x3A9);
 
     /* new CFileEx (inlined constructor; the CFile part is out of line here) */
@@ -268,8 +268,8 @@ bool CSoundManager::OpenSoundFiles()
         FileEx_Destruct(&sil);
         return false;
     }
-    m_samples       = (SoundSample **)game_new(m_sampleCount * 4);
-    m_sampleVolumes = (int *)game_new(m_sampleCount * 4);
+    m_samples       = util::NewArray<SoundSample *>(m_sampleCount);
+    m_sampleVolumes = util::NewArray<int>(m_sampleCount);
     void *base      = FileEx_Base(snd); /* IFileEx slot 3: the file's data */
     m_sndData       = ((uint8_t * (CC_THISCALL *)(void *))VFUNC(base, 3))(base);
     for (unsigned i = 0; i < m_sampleCount; i++) {

@@ -3,6 +3,7 @@
  * The insert is the usual MSVC 6 fill insert: room at the end moves the tail, otherwise the vector is reallocated.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "util/DwordVector.hpp"
 
 using util::DwordVector;
@@ -51,7 +52,7 @@ void DwordVector::InsertN(uint32_t *pos, uint32_t count, const uint32_t *value)
     uint32_t size = (begin != 0) ? (uint32_t)(end - begin) : 0;
     uint32_t grow = (size > count) ? size : count;
     uint32_t newCap = size + grow;
-    uint32_t *block = (uint32_t *)game_new(newCap * 4);
+    uint32_t *block = util::NewArray<uint32_t>(newCap);
     uint32_t *out = block;
     for (uint32_t *src = begin; src != pos; src++)
         *out++ = *src;

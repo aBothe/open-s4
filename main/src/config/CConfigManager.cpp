@@ -22,6 +22,7 @@
  * and are still the original (manager vtable 0x604EF0).
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "config/CConfigManager.hpp"
 #include "config/CConfigVar.hpp"
 #include "io/CFileSystem.hpp"
@@ -49,7 +50,7 @@ CConfigManager *CC_CDECL S4R_GetConfig()
 
     /* The manager is a BaseLib class without RTTI; its members are original code, so the object is
      * built byte for byte as the inlined constructor does and keeps the original vtables. */
-    char *mgr = (char *)game_new(0x20);
+    char *mgr = util::NewBytes<char>(0x20);
     if (mgr) {
         *(const void **)mgr = VTBL_ConfigManagerBase;
         mgr[4]   = 0; /* empty comparator / allocator objects */
@@ -57,7 +58,7 @@ CConfigManager *CC_CDECL S4R_GetConfig()
         mgr[0xC] = 0;
 
         /* std::map<...> m; - VC6 trees share one nil node per type, reference counted under a lock */
-        char *node     = (char *)game_new(0x24);
+        char *node     = util::NewBytes<char>(0x24);
         char *unneeded = node;
         *(void **)(node + 4) = NULL;
         *(int *)(node + 0x20) = 1; /* black */
@@ -74,7 +75,7 @@ CConfigManager *CC_CDECL S4R_GetConfig()
         if (unneeded)
             game_delete(unneeded);
 
-        char *head = (char *)game_new(0x24); /* header node: left/right point to itself, parent = nil */
+        char *head = util::NewBytes<char>(0x24); /* header node: left/right point to itself, parent = nil */
         *(void **)(head + 4)    = g_configMapNil;
         *(int *)(head + 0x20)   = 0;
         *(char **)(mgr + 8)     = head;
@@ -83,7 +84,7 @@ CConfigManager *CC_CDECL S4R_GetConfig()
         *(char **)(head + 8)    = head;
         mgr[0x14]               = 0;
 
-        void **list = (void **)game_new(0xC); /* std::list<...> */
+        void **list = util::NewBytes<void *>(0xC); /* std::list<...> */
         list[0] = list;
         list[1] = list;
         *(void ***)(mgr + 0x18) = list;

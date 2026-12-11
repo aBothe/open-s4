@@ -9,6 +9,7 @@
  * is appended to (table A for kinds, table B for effects), and the land type gives the range fields.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimalKind.hpp"
 #include "util/DwordVector.hpp"
@@ -46,7 +47,7 @@ static int RaceRuleKey(int i)
 /* a new list: an object of 0x10 bytes with empty begin, end and capacity (NULL when the allocation fails) */
 static util::DwordVector *NewList()
 {
-    util::DwordVector *list = (util::DwordVector *)game_new(0x10);
+    util::DwordVector *list = util::NewBytes<util::DwordVector>(0x10);
     if (list != 0) {
         list->pad00 = 0;
         list->begin = 0;
