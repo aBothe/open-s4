@@ -91,7 +91,9 @@ IBuildingRole *IBuildingRole::ScalarDeleting(unsigned flags)
 
 /* 0x429070 (thiscall, one argument: the stream; ret 4): virtual slot 1. Each field is written as " value " (a space, the
    value, a space) in this order: the constant 4, active, flag05, ownerId, targetId, ticks, word0C, field10, word14,
-   word16, word18, word1A, byte1C (bool), byte1D (bool), level, levelLimit, levelCounter, cycle, word168, word16A. */
+   word16, word18, word1A, byte1C (bool), byte1D (bool), level, levelLimit, levelCounter, cycle, word168, word16A,
+   levelFlags, nextLimit, extraSoundId, extraChance, extraTrigger, the ten job pairs and the ten sound slots (the rest
+   of the list; the reader 0x428D70 fails on a save that stops here). */
 void IBuildingRole::Dump(void *stream)
 {
     ORIG_DUMP_HEADER(this, stream);
@@ -116,6 +118,34 @@ void IBuildingRole::Dump(void *stream)
     s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, cycle);      s = DUMP_CHAR(s, ' ');
     s = DUMP_CHAR(s, ' '); s = DUMP_SHORT(s, word168);  s = DUMP_CHAR(s, ' ');
     s = DUMP_CHAR(s, ' '); s = DUMP_SHORT(s, word16A);  s = DUMP_CHAR(s, ' ');
+    /* the rest of the original writer's list (0x4292D9..0x429510), read by raw offset as the original does */
+    const uint8_t *raw = reinterpret_cast<const uint8_t *>(this);
+    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, raw[0x16C]); s = DUMP_CHAR(s, ' ');
+    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, raw[0x16D]); s = DUMP_CHAR(s, ' ');
+    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, *reinterpret_cast<const uint32_t *>(raw + 0x170)); s = DUMP_CHAR(s, ' ');
+    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, raw[0x174]); s = DUMP_CHAR(s, ' ');
+    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, raw[0x175]); s = DUMP_CHAR(s, ' ');
+    /* ten job pairs from +0x4C: each is two uints (the job, then the counter) */
+    for (int k = 0; k < 10; ++k) {
+        const uint8_t *job = raw + 0x4C + 8 * k;
+        s = DUMP_CHAR(s, ' '); s = DUMP_UINT(s, *reinterpret_cast<const uint32_t *>(job)); s = DUMP_CHAR(s, ' ');
+        s = DUMP_CHAR(s, ' '); s = DUMP_UINT(s, *reinterpret_cast<const uint32_t *>(job + 4)); s = DUMP_CHAR(s, ' ');
+    }
+    /* ten sound slots of 0x14 bytes from +0x9C. Each is written from its offsets T+1, T+2, T+3, T+4 (uint), T+8, T+9,
+       T+0, T+12 (uint), T+16, T+17 (the original's read order; all but T+4 and T+12 are bytes printed as ints) */
+    for (int k = 0; k < 10; ++k) {
+        const uint8_t *t = raw + 0x9C + 0x14 * k;
+        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[1]); s = DUMP_CHAR(s, ' ');
+        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[2]); s = DUMP_CHAR(s, ' ');
+        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[3]); s = DUMP_CHAR(s, ' ');
+        s = DUMP_CHAR(s, ' '); s = DUMP_UINT(s, *reinterpret_cast<const uint32_t *>(t + 4)); s = DUMP_CHAR(s, ' ');
+        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[8]); s = DUMP_CHAR(s, ' ');
+        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[9]); s = DUMP_CHAR(s, ' ');
+        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[0]); s = DUMP_CHAR(s, ' ');
+        s = DUMP_CHAR(s, ' '); s = DUMP_UINT(s, *reinterpret_cast<const uint32_t *>(t + 12)); s = DUMP_CHAR(s, ' ');
+        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[16]); s = DUMP_CHAR(s, ' ');
+        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[17]); s = DUMP_CHAR(s, ' ');
+    }
 }
 
 /* 0x42A630 (thiscall, one argument, unused; ret 4): virtual slot 20, the init */
