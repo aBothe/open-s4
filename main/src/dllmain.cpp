@@ -2219,6 +2219,8 @@ static const hooks::Hook kHooks[] = {
     {0x00519B70, {0x57, 0x8B, 0x7C, 0x24, 0x08}, (void *)S4R_CAStar64_VisitedTest, "CAStar64::VisitedTest"},
     {0x00519B10, {0x56, 0x8B, 0x35, 0xE8, 0xF9}, (void *)S4R_CAStar64_BackStep, "CAStar64::BackStep"},
     {0x0051BCA0, {0x56, 0x57, 0x8B, 0xC1, 0x8B}, (void *)S4R_HexDistance, "util::HexDistance"},
+    /* the path search with its callback per cell (game/movement/astar/AStarTilingEnumerate.cpp); FindPath itself stays original */
+    {0x00519F80, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_EnumeratePath, "AStarTiling::EnumeratePath"},
     /* the heap helpers of AStarTiling::FindPath: the same code as the open list's SiftUp and SiftDown (0x51A0D0, 0x51A120) */
     {0x0051A010, {0x8B, 0x54, 0x24, 0x04, 0x53}, (void *)S4R_MinHeap_SiftUp, "AStarTiling::HeapSiftUp"},
     {0x0051A060, {0x83, 0xEC, 0x08, 0x8B, 0x54}, (void *)S4R_MinHeap_SiftDown, "AStarTiling::HeapSiftDown"},
