@@ -95,7 +95,7 @@ public:
     uint16_t word2A;                 /* +0x2A: zeroed by the constructor */
     uint32_t dword2C;                /* +0x2C: zeroed by the constructor */
     int      managerAnswer;          /* +0x30: the object manager's answer (ObjectBase::SetTaskByManager); -1 at construction */
-    uint8_t  amountLow;              /* +0x34: the low byte of the amount (the vector's allocator byte in the original's layout) */
+    uint8_t  amountLow;              /* +0x34: the low byte of the amount. In the original this is the event vector's allocator byte, but CPile keeps the byte as data, so the vector is not a msvc6::Vector here (its alloc byte would be written by the amount) */
     void    *eventsBegin;            /* +0x38: the CEntityEvent records (0x18 bytes each, vtable 0x5C2524) */
     void    *eventsEnd;              /* +0x3C */
     void    *eventsCap;              /* +0x40 */

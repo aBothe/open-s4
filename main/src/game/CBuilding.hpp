@@ -10,17 +10,21 @@
    4 (0x41EDB0 calls slot 0x17 with this), 6 (the constructor passes this) and 0x17. The role is owned when the byte at +0x54 is set
    (then the destructor frees it through slot 2). See BUGS.md and REWRITE.md for the open part.
 
-   The list at +0x5C is an MSVC6 std::list (its allocator object is the byte at +0x5C, the head node at +0x60, the size at +0x64); the vector at +0x34 is an MSVC6 std::vector (its allocator byte at +0x34) holding
-   0x18-byte CEntityEvent records (vtable 0x5C2524). The allocator bytes hold the byte the original's caller left at the id's address (the id's low byte, see CBuilding.cpp); they are not flags.
+   The event vector at +0x34 is a msvc6::Vector<CEntityEvent> (its allocator object is the byte at +0x34, the three pointers at
+   +0x38, +0x3C and +0x40) of 0x18-byte CEntityEvent records (vtable 0x5C2524). The allocator byte holds the byte the original's
+   caller left at the id's address (the id's low byte, see CBuilding.cpp); it is not a flag.
+   The list at +0x5C is an MSVC6 std::list (its allocator object is the byte at +0x5C, the head node at +0x60, the size at +0x64);
+   its element is not known (the rebuilt code reads only the next pointers), so it stays as fields.
 
    Rebuilt here: the creation constructor 0x41EBB0, the load constructor 0x41EFF0, the destructor body 0x41EE60 and the scalar
    deleting destructor 0x41EDF0 (slot 2). Kept original: the save (slot 1, 0x41F160), the slots 0, 3, 4 and 5 (0x41EDA0, 0x41F270,
-   0x41F2B0, 0x41F8E0), the after-load step 0x41F880, the sub-object helpers 0x420490, 0x4204B0, 0x420500, 0x4709C0, 0x47A340 and the
+   0x41F2B0, 0x41F8E0), the after-load step 0x41F880, the sub-object helpers 0x4204B0, 0x420500, 0x4709C0, 0x47A340 and the
    role factory 0x425A40. The object pool alloc and free (0x41EF40 and 0x41EFB0) are CObjectLists::AllocBlock / FreeBlock. */
 #ifndef S4R_CBUILDING_HPP
 #define S4R_CBUILDING_HPP
 
 #include "msvc6.h"
+#include "msvc6_vector.h"
 #include "game/ObjectBase.hpp"
 
 namespace game {
@@ -30,6 +34,13 @@ class IBuildingRole;
 }
 
 namespace game::simulation {
+
+/* one record of a building's event vector: 0x18 bytes, the vtable 0x5C2524 at +0; the rest of the record is not known */
+struct CEntityEvent {
+    void   *vtbl;     /* +0x00 */
+    uint8_t body[0x14];
+};
+static_assert(sizeof(CEntityEvent) == 0x18, "CEntityEvent is 0x18 bytes");
 
 class CBuilding : public ObjectBase {
 public:
@@ -63,10 +74,7 @@ public:
     uint16_t nextInList;             /* +0x2A: the next object of the per player list (CStateGame_Input walks it) */
     uint32_t dword2C;                /* +0x2C: zeroed by the constructor */
     int      managerAnswer;          /* +0x30: the object manager's answer (ObjectBase::SetTaskByManager); -1 at construction */
-    uint8_t  eventsAllocator;             /* +0x34: the vector's allocator object (1 byte, not read by the rebuilt code) */
-    void    *eventsBegin;            /* +0x38: the CEntityEvent records (0x18 bytes each, vtable 0x5C2524) */
-    void    *eventsEnd;              /* +0x3C */
-    void    *eventsCap;              /* +0x40 */
+    msvc6::Vector<CEntityEvent> events; /* +0x34: the CEntityEvent records; events.alloc is the allocator byte (not read) */
     uint8_t  buildingType;           /* +0x44: the building type (the byte of the type argument; the save writes it) */
     uint8_t  byte45;                 /* +0x45: zeroed by the constructor */
     uint16_t word46;                 /* +0x46: zeroed by the constructor, read by the load */
@@ -83,9 +91,7 @@ public:
 static_assert(sizeof(CBuilding) == 0x68, "CBuilding size");
 static_assert(offsetof(CBuilding, nextInList) == 0x2A, "nextInList");
 static_assert(offsetof(CBuilding, managerAnswer) == 0x30, "managerAnswer");
-static_assert(offsetof(CBuilding, eventsAllocator) == 0x34, "eventsAllocator");
-static_assert(offsetof(CBuilding, eventsBegin) == 0x38, "eventsBegin");
-static_assert(offsetof(CBuilding, eventsCap) == 0x40, "eventsCap");
+static_assert(offsetof(CBuilding, events) == 0x34, "events (alloc +0x34, first +0x38, last +0x3C, end +0x40)");
 static_assert(offsetof(CBuilding, buildingType) == 0x44, "buildingType");
 static_assert(offsetof(CBuilding, word46) == 0x46, "word46");
 static_assert(offsetof(CBuilding, point48) == 0x48, "point48");

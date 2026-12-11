@@ -22,8 +22,6 @@ namespace game::simulation {
 /* The calls to the original helpers, each with its original address and convention (the base load is in EntityConstants.hpp). */
 /* 0x47A340 (thiscall, one argument: the stream; ret 4): the load of the list at +0x5C */
 #define CALL_LIST_LOAD(list, stream)      ((void (CC_THISCALL *)(void *, void *))0x0047A340)((list), (stream))
-/* 0x420490 (thiscall, one argument: a reference to a byte; ret 4): the event vector (std::vector) at +0x34: the allocator byte, then three zeroed pointers */
-#define CALL_EVENT_VECTOR_INIT(self, ref) ((void (CC_THISCALL *)(void *, const void *))0x00420490)((self), (ref))
 /* 0x4204B0 (thiscall, one argument: a reference to a byte; ret 4): the list (std::list) at +0x5C: the allocator byte, a self-linked head node, size 0 */
 #define CALL_LIST_INIT(list, ref)         ((void (CC_THISCALL *)(void *, const void *))0x004204B0)((list), (ref))
 /* 0x420500 (thiscall, two arguments: the out pointer, the node; ret 8): erases one node of the list (the next pointer goes to out) */
@@ -62,7 +60,12 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
     dword2C = 0;
     managerAnswer = -1;
     vtbl = CBUILDING_VTBL;
-    CALL_EVENT_VECTOR_INIT(&eventsAllocator, &id);
+    /* the event vector's init (the original's helper 0x420490, inlined): the allocator byte is the id's low byte, then zeroed
+       pointers. This is the constructor's own write of the allocator object; no generic vector code writes it. */
+    events.alloc = (uint8_t)id;
+    events.first = 0;
+    events.last  = 0;
+    events.end   = 0;
     roleOwned = roleOwnedArg;
     role = roleArg;
     CALL_LIST_INIT(&listAllocator, &id);
@@ -180,14 +183,12 @@ void CBuilding::Destruct()
     if (roleOwned != 0 && role != 0)
         ((void (CC_THISCALL *)(void *, unsigned))VFUNC(role, 2))(role, 1);
 
-    uint8_t *record = (uint8_t *)eventsBegin;
-    uint8_t *end = (uint8_t *)eventsEnd;
-    for (; record != end; record += 0x18)
-        *(void **)record = ENTITY_EVENT_VTBL;
-    CALL_OPERATOR_DELETE(eventsBegin);
-    eventsBegin = 0;
-    eventsEnd = 0;
-    eventsCap = 0;
+    for (CEntityEvent *record = events.first; record != events.last; record++)
+        record->vtbl = ENTITY_EVENT_VTBL;
+    CALL_OPERATOR_DELETE(events.first);
+    events.first = 0;
+    events.last  = 0;
+    events.end   = 0;
 
     ObjectBase::Destruct();
 }
