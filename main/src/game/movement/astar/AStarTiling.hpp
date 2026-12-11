@@ -21,7 +21,7 @@ public:
     static int FindPath(unsigned start, unsigned goal, uint8_t *result, unsigned flags);
 };
 
-/* 0x519F80 (cdecl, four arguments: the start, the goal, the callback (cdecl, x and y), the flags; ret 0): the path search,
+/* 0x519F80 (cdecl, four arguments: the start, the goal, the callback (stdcall, ret 8, x and y), the flags; ret 0): the path search,
    then the callback for the start and for each cell of the path. Returns 1 when a path is found, else 0. */
 int EnumeratePath(unsigned start, unsigned goal, void *callback, unsigned flags);
 

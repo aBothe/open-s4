@@ -3,7 +3,7 @@
  * start and for each cell of the path (see AStarTiling.hpp).
  *
  * The result buffer of the search is 0x58 bytes: the count at +0xC, the ring index at +0x10 and the ring of 16 positions
- * from +0x14. The callback is cdecl with the x part (the low word) and the y part (the high word) of each position.
+ * from +0x14. The callback is stdcall (ret 8) with the x part (the low word) and the y part (the high word) of each position.
  * Until FindPath (0x518730) is rebuilt it is called at its address.
  */
 #include "s4.h"
@@ -14,7 +14,8 @@ namespace game::movement {
 namespace {
 
 typedef int(CC_CDECL *FindPathProc)(unsigned start, unsigned goal, uint8_t *result, unsigned flags);
-typedef void(CC_CDECL *PositionProc)(int x, int y);
+/* the callback pops its two arguments (ret 8, e.g. 0x43DA20): the original pushes them and never adds esp, 8 */
+typedef void(CC_STDCALL *PositionProc)(int x, int y);
 
 }
 
