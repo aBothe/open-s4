@@ -1,0 +1,85 @@
+/* game/roles/CFleeRole.hpp - the flee settler role (RTTI CFleeRole, vtable 0x5C7000, role id 0x12 = FLEE), see s4.h.
+   Rebuilt: the queue step (slot 9, 0x44A0C0), the logic step (slot 10, 0x44A090), the event handler (slot 14, 0x44A0F0),
+   the start (slot 11, 0x449D60), the scalar deleting destructor (slot 2), slots 0, 3, 5, 7, 8, 15, 16 and 18.
+   Still the original code: the flee search (slot 6, 0x449DD0: map scan with the RNG, the settler's flee target), the dump
+   (slot 1, 0x449D20) and the stream loader constructor (0x449CA0, not a vtable slot).
+   The object's own fields: none found yet (the allocation size is not known; the class adds no fields in the rebuilt code). */
+#ifndef S4R_CFLEEROLE_HPP
+#define S4R_CFLEEROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/ISettlerRole.hpp"
+#include "game/roles/RoleEvent.hpp"
+
+/* CFleeRole.cpp */
+
+namespace game {
+namespace roles {
+
+class CFleeRole : public ISettlerRole {
+public:
+    /* 0x449C50 (slot 18, thiscall, no arguments; ret 0): the role id of the flee role (0x12) */
+    int RoleId() const { return 0x12; }
+
+    /* 0x449C40 (slot 7, thiscall, one argument; ret 4): empty */
+    void Stub7(void *arg) { (void)arg; }
+
+    /* 0x44A080 (slot 8, thiscall, one argument; ret 4): empty */
+    void Stub8(void *arg) { (void)arg; }
+
+    /* 0x449C60 (slot 0, thiscall, no arguments; ret 0): the dword at 0x629730 (its meaning is not known) */
+    uint32_t Slot0Value() const;
+
+    /* 0x449C70 (slot 2, thiscall, one argument: the flags; ret 4): the scalar deleting destructor (the base has no
+       destructor work); the object is freed when bit 1 of the flags is set. Returns this. */
+    CFleeRole *ScalarDelete(unsigned flags);
+
+    /* 0x449D50 (slot 3, thiscall, one argument; ret 4): the walk re-registration (0x526010) of the argument */
+    void WalkRegister(void *arg);
+
+    /* 0x449DA0 (slot 5, thiscall, one argument: the settler; ret 4): creates the flee task object of the settler's kind
+       (0x5257F0 with (0, kind)) and calls its slot 2 with (-1, 0). Returns the object. */
+    void *CreateTask(game::simulation::ObjectBase *settler);
+
+    /* 0x449D60 (slot 11, thiscall, one argument: the settler; ret 4): the start of the flee: the walk re-registration,
+       CreateTask, the settler's 0x454010 and 0x470C70(1); the role's byte +6 is set to 1 */
+    void Begin(game::simulation::ObjectBase *settler);
+
+    /* 0x44A0C0 (slot 9, thiscall, one argument: the settler; ret 4): the step after a release: the logic step */
+    void QueueStep(game::simulation::ObjectBase *settler);
+
+    /* 0x44A090 (slot 10, thiscall, one argument: the settler; ret 4): the logic step. The settler's position goal is
+       checked (0x459020 with the cursor entry +8); in state 0x11 the settler's byte +0x46 is cleared */
+    void LogicStep(game::simulation::ObjectBase *settler);
+
+    /* 0x44A0F0 (slot 14, thiscall, two arguments: the settler, the event; ret 8): the event is passed on: when the
+       settler does not have the flag 0x20000000, its 0x470C70 is called with 1 */
+    void HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
+
+    /* 0x44A0E0 (slot 15, thiscall, one argument; ret 4): returns false */
+    bool Slot15(void *arg) { (void)arg; return false; }
+
+    /* 0x44A0D0 (slot 16, thiscall, two arguments: the settler, the value; ret 8): the release; returns false and does nothing */
+    bool Release(game::simulation::ObjectBase *settler, int value) { (void)settler; (void)value; return false; }
+};
+
+}
+}
+
+/* the hook entries (thiscall) */
+int CC_THISCALL S4R_CFleeRole_RoleId(game::roles::CFleeRole *self);
+void CC_THISCALL S4R_CFleeRole_Stub7(game::roles::CFleeRole *self, void *arg);
+void CC_THISCALL S4R_CFleeRole_Stub8(game::roles::CFleeRole *self, void *arg);
+uint32_t CC_THISCALL S4R_CFleeRole_Slot0Value(game::roles::CFleeRole *self);
+game::roles::CFleeRole *CC_THISCALL S4R_CFleeRole_ScalarDelete(game::roles::CFleeRole *self, unsigned flags);
+void CC_THISCALL S4R_CFleeRole_WalkRegister(game::roles::CFleeRole *self, void *arg);
+void *CC_THISCALL S4R_CFleeRole_CreateTask(game::roles::CFleeRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CFleeRole_Begin(game::roles::CFleeRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CFleeRole_QueueStep(game::roles::CFleeRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CFleeRole_LogicStep(game::roles::CFleeRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CFleeRole_HandleEvent(game::roles::CFleeRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
+bool CC_THISCALL S4R_CFleeRole_Slot15(game::roles::CFleeRole *self, void *arg);
+bool CC_THISCALL S4R_CFleeRole_Release(game::roles::CFleeRole *self, game::simulation::ObjectBase *settler, int value);
+
+#endif

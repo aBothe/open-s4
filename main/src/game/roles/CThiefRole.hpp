@@ -1,0 +1,86 @@
+/* game/roles/CThiefRole.hpp - the thief settler role (RTTI CThiefRole, vtable 0x5C98C0, role id 0x13 = THIEF), see s4.h.
+   Rebuilt: the queue step (slot 9, 0x45E160), the logic step (slot 10, 0x45DE70, states 7, 10, 14, 17, 21, 22, 24),
+   the release (slot 16, 0x45DC40), the assign (slot 11, 0x45DBD0), the task creation (slot 5, 0x45DC10), the scalar
+   deleting destructor (slot 2), and slots 0 and 18.
+   Still the original code: the handler (slot 14, 0x45E190: jump table on the event type), slot 7 (0x45DCC0, the
+   LogicUpdate of the other states), slot 8 (0x45DE00), slot 6 (0x45DC90, the random walk of the stock), slot 3 (0x45DB70),
+   slot 1 (the dump 0x45DA60) and the stream loader constructor (0x45D900). */
+#ifndef S4R_CTHIEFROLE_HPP
+#define S4R_CTHIEFROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/ISettlerRole.hpp"
+#include "game/roles/RoleEvent.hpp"
+
+/* CThiefRole.cpp */
+
+namespace game {
+namespace roles {
+
+class CThiefRole : public ISettlerRole {
+public:
+    /* 0x45D860 (slot 18, thiscall, no arguments; ret 0): the role id of the thief (0x13) */
+    int RoleId() const { return 0x13; }
+
+    /* 0x45D870 (slot 0, thiscall, no arguments; ret 0): the dword at 0x62C03C (its meaning is not known) */
+    uint32_t Slot0Value() const;
+
+    /* 0x45D880 (slot 2, thiscall, one argument: the flags; ret 4): the scalar deleting destructor. The destructor
+       0x45D8A0 (the list is freed) runs, then the object is freed when bit 1 of the flags is set. Returns this. */
+    CThiefRole *ScalarDelete(unsigned flags);
+
+    /* 0x45DC10 (slot 5, thiscall, one argument: the settler; ret 4): creates the thief task object of the settler's kind
+       (0x5257F0 with (0, kind)) and calls its slot 2 with (-1, 0). Returns the object. */
+    void *CreateTask(game::simulation::ObjectBase *settler);
+
+    /* 0x45DBD0 (slot 11, thiscall, one argument: the event; ret 4): the event's sub-type to the role's word +0x12, the
+       event flags 0x32000, the walk registration (0x526010), the target count and the flags of the carry cleared; the
+       role's +0x1C takes the event's value at +0x18 */
+    void Assign(game::roles::RoleEvent *ev);
+
+    /* 0x45E160 (slot 9, thiscall, one argument: the settler; ret 4): the queue step. Advances the settler's queue cursor
+       (+0x5C); at the end of the list the state is set to 0x11, otherwise the logic step runs */
+    void QueueStep(game::simulation::ObjectBase *settler);
+
+    /* 0x45DE70 (slot 10, thiscall, one argument: the settler; ret 4): the logic step, the switch on the role's state byte
+       +4 (states 7, 10, 14, 17, 21, 22, 24; other states log the TakeJob message) */
+    void LogicStep(game::simulation::ObjectBase *settler);
+
+    /* 0x45DC40 (slot 16, thiscall, two arguments: the settler, the value; ret 8): the release: the cell mark of the carry
+       (0x41B6F0, when the role's byte +0x40 is set; the byte is cleared), then the base release (0x459470). Returns false. */
+    bool Release(game::simulation::ObjectBase *settler, int value);
+
+    /* the role's own fields (from +0x30) */
+    uint8_t  kind30;     /* +0x30: the kind byte given by the factory (the argument of the loader constructor) */
+    uint8_t  pad31[3];   /* +0x31 to +0x33 */
+    void    *list34;     /* +0x34: the list head (a 0x20-byte node with self pointers) */
+    uint32_t count38;    /* +0x38: the number of entries of the list */
+    int      count3C;    /* +0x3C: a counter of the thief (0 after the constructor and the assign; the walk uses it) */
+    uint8_t  carry40;    /* +0x40: the carry flag: the cell mark of the release is set while it is non-zero */
+};
+
+/* the class adds fields to ISettlerRole (which has fields), so it is not standard layout; the offsets are the original's */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CThiefRole, kind30) == 0x30, "kind30");
+static_assert(offsetof(CThiefRole, list34) == 0x34, "list34");
+static_assert(offsetof(CThiefRole, count38) == 0x38, "count38");
+static_assert(offsetof(CThiefRole, count3C) == 0x3C, "count3C");
+static_assert(offsetof(CThiefRole, carry40) == 0x40, "carry40");
+#pragma clang diagnostic pop
+
+}
+}
+
+/* the hook entries (thiscall) */
+int CC_THISCALL S4R_CThiefRole_RoleId(game::roles::CThiefRole *self);
+uint32_t CC_THISCALL S4R_CThiefRole_Slot0Value(game::roles::CThiefRole *self);
+game::roles::CThiefRole *CC_THISCALL S4R_CThiefRole_ScalarDelete(game::roles::CThiefRole *self, unsigned flags);
+void *CC_THISCALL S4R_CThiefRole_CreateTask(game::roles::CThiefRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CThiefRole_Assign(game::roles::CThiefRole *self, game::roles::RoleEvent *ev);
+void CC_THISCALL S4R_CThiefRole_QueueStep(game::roles::CThiefRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CThiefRole_LogicStep(game::roles::CThiefRole *self, game::simulation::ObjectBase *settler);
+bool CC_THISCALL S4R_CThiefRole_Release(game::roles::CThiefRole *self, game::simulation::ObjectBase *settler, int value);
+
+#endif

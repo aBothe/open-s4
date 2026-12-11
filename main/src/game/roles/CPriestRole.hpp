@@ -1,0 +1,87 @@
+/* game/roles/CPriestRole.hpp - the priest settler role (RTTI CPriestRole, vtable 0x5C7E0C, role id 9 = PRIEST), see s4.h.
+   Rebuilt: the queue step (virtual slot 9, 0x452490), the logic step (slot 10, 0x4521E0), the event handler (slot 14,
+   0x452510), the event assign (slot 11, 0x4520D0), the small slots 0, 2, 3, 18 and 27.
+   Still the original code: the stream loader constructor (0x451EC0, not a vtable slot), the dump (slot 1, 0x452030),
+   slot 5 (0x452100), slot 7 (0x452130). Slots 17 and 23 to 26 are the functions of ISelectableSettlerRole (0x5C80DC),
+   inherited unchanged; the base functions are those of ISettlerRole. */
+#ifndef S4R_CPRIESTROLE_HPP
+#define S4R_CPRIESTROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/ISettlerRole.hpp"
+#include "game/roles/RoleEvent.hpp"
+
+/* CPriestRole.cpp */
+
+namespace game {
+namespace roles {
+
+class CPriestRole : public ISettlerRole {
+public:
+    /* 0x451E80 (slot 18, thiscall, no arguments; ret 0): the role id of the priest (9) */
+    int RoleId() const { return 9; }
+
+    /* 0x451EA0 (slot 2, thiscall, one argument: the flags; ret 4): the scalar deleting destructor. The base destructor
+       (0x451D90) runs, then the object is freed when bit 1 of the flags is set. Returns this. */
+    CPriestRole *ScalarDelete(unsigned flags);
+
+    /* 0x452490 (slot 9, thiscall, one argument: the settler; ret 4): the queue step. Advances the settler's queue cursor
+       (+0x5C, list head +0x58); at the end of the queue the cursor goes to the list's first entry (or 0 without a list) and
+       the target is cleared (-1). Then the logic step runs. */
+    void QueueStep(game::simulation::ObjectBase *settler);
+
+    /* 0x4521E0 (slot 10, thiscall, one argument: the settler; ret 4): the logic step, the switch on the role's state
+       byte +4 (states 7, 10, 14, 16, 17 and 24; the others return) */
+    void LogicStep(game::simulation::ObjectBase *settler);
+
+    /* 0x4520D0 (slot 11, thiscall, one argument: the event; ret 4): the event takes the settler id (ev +0x08) into the
+       role's word +0x12, sets the event flags 0x32000 and registers the event at the walk (0x526010); the target is cleared */
+    void Assign(RoleEvent *ev);
+
+    /* 0x452510 (slot 14, thiscall, two arguments: the settler, the event; ret 8): the event handler (event types 3, 4,
+       17, 24 and 25; other types set the settler's flag 0x80000000) */
+    void HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev);
+
+    /* 0x452840 (slot 27, thiscall, one argument that is not used; ret 4): returns 0x5E (meaning not known) */
+    int Slot27Value() const { return 0x5E; }
+
+    /* 0x4520C0 (slot 3, thiscall, one argument; ret 4): the walk re-registration (0x526010) of the argument */
+    void WalkRegister(void *arg);
+
+    /* 0x451E90 (slot 0, thiscall, no arguments; ret 0): the dword at 0x629FE4 (its meaning is not known) */
+    uint32_t Slot0Value() const;
+
+    /* the role's own fields (from +0x30; +0x18 to +0x2C are the ISettlerRole fields) */
+    uint8_t  kind30;     /* +0x30: the kind byte given by the factory (the argument of the constructor 0x451EC0 and 0x456170) */
+    uint8_t  pad31[3];   /* +0x31 to +0x33 */
+    void    *list34;     /* +0x34: the list head of the constructor (a 0x20-byte node with self pointers) */
+    uint32_t count38;    /* +0x38: the number of entries of the list (0 in the constructor) */
+    int      target3C;   /* +0x3C: the index of the current target; -1 = none (the constructor sets -1) */
+};
+
+/* the class adds fields to ISettlerRole (which has fields), so it is not standard layout; the offsets are the original's */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CPriestRole, kind30) == 0x30, "kind30");
+static_assert(offsetof(CPriestRole, list34) == 0x34, "list34");
+static_assert(offsetof(CPriestRole, count38) == 0x38, "count38");
+static_assert(offsetof(CPriestRole, target3C) == 0x3C, "target3C");
+#pragma clang diagnostic pop
+static_assert(sizeof(CPriestRole) == 0x40, "the priest role object is allocated with 0x40 bytes (push 0x40 in 0x45614F)");
+
+}
+}
+
+/* the hook entries (thiscall) */
+void CC_THISCALL S4R_CPriestRole_QueueStep(game::roles::CPriestRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CPriestRole_LogicStep(game::roles::CPriestRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CPriestRole_Assign(game::roles::CPriestRole *self, game::roles::RoleEvent *ev);
+void CC_THISCALL S4R_CPriestRole_HandleEvent(game::roles::CPriestRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
+int CC_THISCALL S4R_CPriestRole_RoleId(game::roles::CPriestRole *self);
+game::roles::CPriestRole *CC_THISCALL S4R_CPriestRole_ScalarDelete(game::roles::CPriestRole *self, unsigned flags);
+uint32_t CC_THISCALL S4R_CPriestRole_Slot0Value(game::roles::CPriestRole *self);
+void CC_THISCALL S4R_CPriestRole_WalkRegister(game::roles::CPriestRole *self, void *arg);
+int CC_THISCALL S4R_CPriestRole_Slot27Value(game::roles::CPriestRole *self, int unused);
+
+#endif

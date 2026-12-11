@@ -1,0 +1,73 @@
+/* game/roles/CDonkeyRole.hpp - the donkey settler role (RTTI CDonkeyRole, vtable 0x5C6D18, role id 0x14 = DONKEY, see
+   RoleCatalog.hpp). PARTIAL: the small virtual slots are rebuilt here (0, 3, 5, 8, 11, 18, 19); the logic step (slot 10,
+   0x448850), the job step (slot 7, 0x4486A0), the event handler (slot 14, 0x449490), the step after a release (slot 9,
+   0x448A90), the check of slot 17 (0x4485E0) and slot 33 (0x4493D0) are still the original code, with their helpers
+   (0x448AC0 to 0x4494xx, see CDonkeyRole.cpp).
+   Fields: the derived fields start at 0x30 (ISettlerRole is 0x30 bytes): targetId (+0x30, the object or settler id set by
+   Assign), and +0x40 (the dword tested by IsIdle). The other derived fields (+0x34..+0x78: the job tables at +0x50..+0x5C,
+   the manager pointer at +0x58) are not named yet. */
+#ifndef S4R_CDONKEYROLE_HPP
+#define S4R_CDONKEYROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/ISettlerRole.hpp"
+
+/* CDonkeyRole.cpp */
+
+namespace game {
+namespace roles {
+
+class CDonkeyRole : public ISettlerRole {
+public:
+    /* 0x4480D0 (thiscall, no arguments; ret 0): virtual slot 0, the global at 0x62965C (its owner is not known) */
+    int GlobalValue();
+
+    /* 0x4480B0 (thiscall, no arguments; ret 0): virtual slot 18, the role id of the donkey (0x14, DONKEY) */
+    int RoleId();
+
+    /* 0x4480C0 (thiscall, no arguments; ret 0): virtual slot 19: 1 when the dword at +0x40 is zero, else 0 */
+    int IsIdle();
+
+    /* 0x448580 (thiscall, one argument: the settler; ret 4): virtual slot 3, unlinks the settler from its cell (0x526010) */
+    void Unlink(game::simulation::ObjectBase *settler);
+
+    /* 0x448670 (thiscall, one argument: the settler; ret 4): virtual slot 5. The settler's walker (0x5257F0 with type 0 and the
+       settler's player, the byte at +0x20 shifted by 4) gets its slot 2 call with (-1, 0). Returns the walker. The this
+       pointer is not read. */
+    void *MakeWalker(game::simulation::ObjectBase *settler);
+
+    /* 0x448820 (thiscall, one argument: the settler; ret 4): virtual slot 8, the walk advance of the state 0x20: the settler's
+       byte at +0x24 grows by the role's byte at +0x08 and is reset to 0 when it reaches the role's byte at +0x07. */
+    void WalkAdvance(game::simulation::ObjectBase *settler);
+
+    /* 0x448590 (thiscall, one argument: the settler; ret 4): virtual slot 11, the task assignment: targetId (+0x30) becomes the
+       settler's id, the settler's cell link is cleared (0x526010), its flags get the mask 0xFFFCDDFF and bit 0x4000, and the
+       dwords +0x34, +0x38 and +0x40 are zeroed. */
+    void Assign(game::simulation::ObjectBase *settler);
+
+    uint32_t targetId;  /* +0x30: the id set by Assign (the settler's id; the original stores a dword) */
+    int      field34;   /* +0x34: zeroed by Assign (not named yet) */
+    int      field38;   /* +0x38: zeroed by Assign (not named yet) */
+    int      field3C;   /* +0x3C: not named yet */
+    int      field40;   /* +0x40: tested by IsIdle, zeroed by Assign */
+};
+
+/* offsetof is not usable here: ISettlerRole and CDonkeyRole both have data members, so the class is not standard-layout.
+   The four dwords follow the 0x30-byte base with no padding: the size pins them (targetId 0x30, field34 0x34, field38 0x38,
+   field3C 0x3C, field40 0x40). */
+static_assert(sizeof(CDonkeyRole) == 0x44, "the base 0x30 bytes, then five dwords");
+
+}
+}
+
+/* the hook entries (thiscall) */
+int CC_THISCALL S4R_CDonkeyRole_GlobalValue(game::roles::CDonkeyRole *self);
+int CC_THISCALL S4R_CDonkeyRole_RoleId(game::roles::CDonkeyRole *self);
+int CC_THISCALL S4R_CDonkeyRole_IsIdle(game::roles::CDonkeyRole *self);
+void CC_THISCALL S4R_CDonkeyRole_Unlink(game::roles::CDonkeyRole *self, game::simulation::ObjectBase *settler);
+void *CC_THISCALL S4R_CDonkeyRole_MakeWalker(game::roles::CDonkeyRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CDonkeyRole_WalkAdvance(game::roles::CDonkeyRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CDonkeyRole_Assign(game::roles::CDonkeyRole *self, game::simulation::ObjectBase *settler);
+
+#endif

@@ -1,0 +1,86 @@
+/* game/roles/CBuilderRole.hpp - the builder's settler role (RTTI CBuilderRole, vtable 0x5C6720), see s4.h.
+   The role has no fields of its own: its object is the 0x30 bytes of ISettlerRole (the constructor 0x444A60 and the
+   scalar deleting destructor are of that size). The byte at +0x2D is not named by ISettlerRole: Byte2D() reads it.
+   Still the original code: the save (slot 1, 0x444C40), the stream constructor (0x444B90) and the base functions. */
+#ifndef S4R_CBUILDERROLE_HPP
+#define S4R_CBUILDERROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/movement/CWalking.hpp"
+#include "game/roles/ISettlerRole.hpp"
+#include "game/roles/RoleEvent.hpp"
+
+/* CBuilderRole.cpp */
+
+namespace game {
+namespace roles {
+
+class CBuilderRole : public ISettlerRole {
+public:
+    /* 0x444A60 (thiscall, no arguments; ret 0; returns this): the constructor. The ISettlerRole constructor 0x4586C0,
+       then the vtable 0x5C6720 and the bytes +0x2C and +0x2D cleared */
+    CBuilderRole *Construct();
+
+    /* 0x444B40 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor. The vtable goes
+       back to ISettlerRole (0x5C67A8); bit 0 of the flags frees the object */
+    CBuilderRole *ScalarDeleting(unsigned flags);
+
+    /* 0x444B30 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x62947C) */
+    int TypeId();
+
+    /* 0x444B20 (thiscall, no arguments; ret 0): virtual slot 18, the builder's kind number (3) */
+    int Kind();
+
+    /* 0x444CB0 (thiscall, one argument: the walk; ret 4): virtual slot 3, the walk's cleanup (CWalking::Reregister) */
+    void ReleaseWalk(game::movement::CWalking *walk);
+
+    /* 0x444CC0 (thiscall, one argument: the walk; ret 4): virtual slot 11, the walk's cleanup, then the byte +0x2D = 0 */
+    void ReleaseWalkAndClear(game::movement::CWalking *walk);
+
+    /* 0x444CE0 (thiscall, one argument: the settler; ret 4; returns the walk): virtual slot 5, a walk of type 1 for the
+       settler's kind (byte +0x20 >> 4), started with (-1, 0) through the walk's virtual slot 2 */
+    game::movement::CWalking *CreateWalk(game::simulation::ObjectBase *settler);
+
+    /* 0x444D10 (thiscall, one argument: the settler; ret 4): virtual slot 7, the job step: state 6 runs the base step,
+       state 16 takes the job of the settler's queue entry (+0x5C, byte +0x10) and asks the manager (or releases) */
+    void GetJob(game::simulation::ObjectBase *settler);
+
+    /* 0x444E60 (thiscall, one argument: the settler; ret 4): virtual slot 9, takes the next entry of the settler's queue
+       (+0x5C; the list at +0x58 is circular) and runs the logic step (slot 10) */
+    void QueueStep(game::simulation::ObjectBase *settler);
+
+    /* 0x444DB0 (thiscall, one argument: the settler; ret 4): virtual slot 10, the logic step. States 7 (walk to the
+       role's position, then state 6), 16 (the goal of the job: manager slot 19 and SetTaskByManager) and 17 */
+    void LogicUpdate(game::simulation::ObjectBase *settler);
+
+    /* 0x444F70 (thiscall, two arguments: the settler, the event; ret 8): virtual slot 14, the events: type 1 (object goal,
+       the target's walk position), types 7 and 9 (release with the event's value), others (SetTaskByManager(1)) */
+    void HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev);
+
+    /* 0x444EB0 (thiscall, two arguments: the settler, the value; ret 8; returns true when the base release did): virtual
+       slot 16, the release: the manager of the target object (dynamic_cast) and the base release 0x459470 */
+    uint8_t Release(game::simulation::ObjectBase *settler, int value);
+
+    /* the byte at +0x2D: not named by ISettlerRole (its +0x2C is the byte2C union member) */
+    uint8_t &Byte2D();
+};
+
+}
+}
+
+/* the hook entries (thiscall) */
+game::roles::CBuilderRole *CC_THISCALL S4R_CBuilderRole_Construct(game::roles::CBuilderRole *self);
+game::roles::CBuilderRole *CC_THISCALL S4R_CBuilderRole_ScalarDeleting(game::roles::CBuilderRole *self, unsigned flags);
+int CC_THISCALL S4R_CBuilderRole_TypeId(game::roles::CBuilderRole *self);
+int CC_THISCALL S4R_CBuilderRole_Kind(game::roles::CBuilderRole *self);
+void CC_THISCALL S4R_CBuilderRole_ReleaseWalk(game::roles::CBuilderRole *self, game::movement::CWalking *walk);
+void CC_THISCALL S4R_CBuilderRole_ReleaseWalkAndClear(game::roles::CBuilderRole *self, game::movement::CWalking *walk);
+game::movement::CWalking *CC_THISCALL S4R_CBuilderRole_CreateWalk(game::roles::CBuilderRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CBuilderRole_GetJob(game::roles::CBuilderRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CBuilderRole_QueueStep(game::roles::CBuilderRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CBuilderRole_LogicUpdate(game::roles::CBuilderRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CBuilderRole_HandleEvent(game::roles::CBuilderRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
+uint8_t CC_THISCALL S4R_CBuilderRole_Release(game::roles::CBuilderRole *self, game::simulation::ObjectBase *settler, int value);
+
+#endif

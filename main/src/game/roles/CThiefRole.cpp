@@ -1,0 +1,287 @@
+/* CThiefRole.cpp - CThiefRole (CThiefRole.hpp): 0x45E160 (QueueStep, slot 9), 0x45DE70 (LogicStep, slot 10),
+   0x45DC40 (Release, slot 16), 0x45DBD0 (Assign, slot 11), 0x45DC10 (CreateTask, slot 5), 0x45D880 (ScalarDelete, slot 2),
+   0x45D870 (Slot0Value, slot 0), 0x45D860 (RoleId, slot 18) */
+#include "s4.h"
+#include "game/roles/CThiefRole.hpp"
+#include "game/roles/RoleConstants.hpp"
+#include "game/roles/RoleEvent.hpp"
+#include "game/ObjectBase.hpp"
+#include "game/movement/CWalking.hpp"
+
+/* states of the thief's logic step (the role's byte +4); the numbers are the case labels of the original */
+#define THIEF_STATE_START     7      /* walk: the position moves by the role's offset; the flag 0x20 path runs the walk to the target */
+#define THIEF_STATE_WALK      0x0A   /* walk on with the direction of the carry */
+#define THIEF_STATE_HALT      0x0E   /* back to the previous position, the base step */
+#define THIEF_STATE_IDLE      0x11   /* idle: the carry is cleared */
+#define THIEF_STATE_GIVE      0x15   /* the carry is handed over (the half of byte +6) */
+#define THIEF_STATE_TARGET    0x16   /* the goal: the object of the role's word +0x14 (the distance and the release) */
+#define THIEF_STATE_OBJECT    0x18   /* the object of the role (word at +0x20) */
+
+#define THIEF_WORD26_WAIT     0x12D  /* the settler's word +0x26 values of the wait (0x12D becomes 0x12E when the carry is set) */
+#define THIEF_WORD26_CARRY    0x12E
+
+/* original functions still called (their calling convention and stack cleanup as in the disassembly) */
+#define ORIG_452F40      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00452F40)       /* ret 4: the walk check */
+#define ORIG_459020      ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459020)     /* ret 8 */
+#define ORIG_459000      ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int, int))0x00459000) /* ret 0x10: settler, x, y, flag */
+#define ORIG_45E4F0      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045E4F0)       /* ret 4: the carry check */
+#define ORIG_479FD0(s, v, f) ((void (CC_THISCALL *)(void *, int, int))0x00479FD0)(s, v, f)                  /* ret 8: settler; value, flag */
+#define ORIG_470C70(s, v) ((void (CC_THISCALL *)(void *, int))0x00470C70)(s, v)                              /* ret 4: settler; value */
+#define ORIG_459470(s, v)  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459470)(this, s, v) /* ret 8: the base release */
+#define ORIG_41B6F0(x, y, mark, one) ((void (CC_THISCALL *)(void *, int, int, int, int))0x0041B6F0)(THIEF_CELL_OBJECT, x, y, mark, one) /* ret 0x10 */
+#define ORIG_51BBE0(dx, dy) ((uint8_t (*)(int, int))0x0051BBE0)(dx, dy)                                     /* cdecl: the direction of (dx, dy) */
+#define ORIG_5257F0(zero, kind) ((void *(*)(int, int))0x005257F0)(zero, kind)                                /* cdecl: the task object of (0, kind) */
+#define ORIG_526010(s)   S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(s))           /* cdecl, one argument */
+#define ORIG_45D8A0(p)   ((void (CC_THISCALL *)(void *))0x0045D8A0)(p)                                        /* ret 0: the list destructor */
+#define ORIG_5AFEF6(p)   ((void (*)(void *))0x005AFEF6)(p)                                                    /* cdecl: free */
+#define ORIG_4F69B0      S4R_Trace                                                                           /* the trace printf (0x4F69B0) */
+
+#define THIEF_CELL_OBJECT ((void *)0x0068CF60)     /* the object of the cell marks (0x41B6F0's ecx), the same as the hunter's */
+#define TEXT_TAKEJOB_UNKNOWN ((const char *)0x0062C068)   /* "ThiefRole - TakeJob unknown task" */
+
+namespace game {
+namespace roles {
+
+namespace {
+
+/* the byte or word at an offset of a settler (its fields past ObjectBase's size, ObjectBase is 0x24 bytes) */
+template <typename T>
+T &At(void *p, int offset)
+{
+    return *reinterpret_cast<T *>(static_cast<char *>(p) + offset);
+}
+
+/* the byte +6 of the role halved as the original does it: the cdq of the original sign-extends eax, so the value is
+   (b6 - sign(b6)) >> 1 (the byte +7 minus 1 that the original stores in dl is not subtracted) */
+int HalfOfByte6Thief(int b6)
+{
+    int sign = b6 < 0 ? -1 : 0;
+    return (b6 - sign) >> 1;
+}
+
+}
+
+/* 0x45D870 (thiscall, no arguments; ret 0) */
+uint32_t CThiefRole::Slot0Value() const
+{
+    return GAME_VAR(uint32_t, 0x0062C03C);
+}
+
+/* 0x45D880 (thiscall, one argument: the flags; ret 4) */
+CThiefRole *CThiefRole::ScalarDelete(unsigned flags)
+{
+    ORIG_45D8A0(this);
+    if (flags & 1)
+        ORIG_5AFEF6(this);
+    return this;
+}
+
+/* 0x45DC10 (thiscall, one argument: the settler; ret 4) */
+void *CThiefRole::CreateTask(game::simulation::ObjectBase *settler)
+{
+    int kind = settler->byte20 >> 4;
+    void *task = ORIG_5257F0(0, kind);
+    ((void (CC_THISCALL *)(void *, int, int))VFUNC(task, 2))(task, -1, 0);
+    return task;
+}
+
+/* 0x45DBD0 (thiscall, one argument: the event; ret 4) */
+void CThiefRole::Assign(game::roles::RoleEvent *ev)
+{
+    word12 = (uint16_t)ev->subType;
+    ev->flags |= 0x32000;
+    ORIG_526010(ev);
+    count3C = 0;
+    carry40 = 0;
+    byteB = 0;
+    /* the event's value at +0x18 (beyond the fields of RoleEvent; read as a dword) goes to the role's previous position */
+    prevPos = At<int>(ev, 0x18);
+}
+
+/* 0x45E160 (thiscall, one argument: the settler; ret 4): the cursor moves on; at the end of the queue the state is 0x11 */
+void CThiefRole::QueueStep(game::simulation::ObjectBase *settler)
+{
+    uint32_t next = *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(At<uint32_t>(settler, 0x5C)));
+    At<uint32_t>(settler, 0x5C) = next;
+    uint32_t endNode = reinterpret_cast<const uint32_t *>(At<void *>(settler, 0x58))[1];
+    if (next == endNode) {
+        state = THIEF_STATE_IDLE;
+        return;
+    }
+    LogicStep(settler);
+}
+
+/* 0x45DE70 (thiscall, one argument: the settler; ret 4) */
+void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
+{
+    if (ORIG_452F40(this, settler))
+        return;
+
+    uint16_t oldWord26 = At<uint16_t>(settler, 0x26);
+    uint8_t oldByte24 = At<uint8_t>(settler, 0x24);
+    ORIG_459020(this, settler, At<int>(settler, 0x5C) + 8);
+    if (At<uint16_t>(settler, 0x26) == THIEF_WORD26_WAIT && carry40 != 0)
+        At<uint16_t>(settler, 0x26) = THIEF_WORD26_CARRY;
+
+    switch (state) {
+    case THIEF_STATE_START: {
+        /* 0x45E054: the walk of the offset; the settler's byte +0x24 keeps its old value unless the word is unchanged
+           and the old value reaches the role's byte +7 */
+        if (oldWord26 == At<uint16_t>(settler, 0x26) && oldByte24 >= (uint8_t)byte7)
+            At<uint8_t>(settler, 0x24) = 1;
+        else
+            At<uint8_t>(settler, 0x24) = oldByte24;
+        int newPos = (int)((unsigned)pos & 0xFFFF) + (int)(((unsigned)((pos >> 16) + short10) << 16) + (unsigned)(int)short0E);
+        pos = newPos;
+        ORIG_479FD0(settler, newPos, 0);
+        state = 6;
+        At<uint8_t>(settler, 0x46) = 5;
+        byte5 = (int8_t)0x88;
+        ORIG_470C70(settler, 1);
+        return;
+    }
+
+    case THIEF_STATE_WALK: {
+        /* 0x45DF7D: a settler with the flag 0x20 walks to the target like the priest's state 7; otherwise the
+           carry walk runs while 0x45E4F0 allows it, else the state goes to 0x11 */
+        if ((settler->field14 & 0x20) != 0) {
+            At<uint8_t>(settler, 0x24) = 1;
+            if (short0E > 0 || short10 > 0)
+                ORIG_459000(this, settler, short0E, short10, 0);
+            ORIG_479FD0(settler, pos, 0);
+            state = 6;
+            At<uint8_t>(settler, 0x46) = 5;
+            BaseStep(settler);
+            return;
+        }
+        if (ORIG_45E4F0(this, settler)) {
+            if (oldWord26 != At<uint16_t>(settler, 0x26) || At<uint8_t>(settler, 0x24) >= (uint8_t)byte7)
+                At<uint8_t>(settler, 0x24) = 1;
+            int newPos = (int)((unsigned)pos & 0xFFFF) + (int)(((unsigned)((pos >> 16) + short10) << 16) + (unsigned)(int)short0E);
+            pos = newPos;
+            ORIG_479FD0(settler, newPos, 0x1000);
+            state = 6;
+            At<uint8_t>(settler, 0x46) = 5;
+            byte5 = (int8_t)0x88;
+            ORIG_470C70(settler, 1);
+            return;
+        }
+        state = THIEF_STATE_IDLE;
+        ORIG_470C70(settler, 1);
+        return;
+    }
+
+    case THIEF_STATE_HALT: {
+        /* 0x45E0B7: back to the previous position, the base step */
+        At<uint8_t>(settler, 0x24) = 1;
+        ORIG_479FD0(settler, prevPos, 0);
+        state = 6;
+        At<uint8_t>(settler, 0x46) = 5;
+        BaseStep(settler);
+        return;
+    }
+
+    case THIEF_STATE_IDLE: {
+        /* 0x45DED6 */
+        At<uint8_t>(settler, 0x46) = 0;
+        ORIG_470C70(settler, 1);
+        return;
+    }
+
+    case THIEF_STATE_GIVE: {
+        /* 0x45DEEA: the settler's byte +0x24 takes byte +7 minus 1 (dl); the value is the half of byte +6 */
+        At<uint8_t>(settler, 0x46) = 0xA;
+        At<uint8_t>(settler, 0x24) = (uint8_t)(byte7 - 1);
+        ORIG_470C70(settler, HalfOfByte6Thief((int8_t)byte6));
+        return;
+    }
+
+    case THIEF_STATE_TARGET: {
+        /* 0x45DF0E: without a target word the release runs (slot 16 with -1); otherwise the distance to the object of
+           the word +0x14 goes to the settler's byte +0x44 and the half of byte +6 minus 1 is the walk value */
+        if (word14 == 0) {
+            ReleaseVirtual(settler, -1);
+            return;
+        }
+        game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[word14];
+        int dx = (int)((unsigned)obj->pos & 0xFFFF) - (int)((unsigned)settler->pos & 0xFFFF);
+        int dy = (obj->pos >> 16) - (settler->pos >> 16);
+        At<uint8_t>(settler, 0x44) = ORIG_51BBE0(dx, dy);
+        At<uint8_t>(settler, 0x46) = 0xA;
+        ORIG_470C70(settler, HalfOfByte6Thief((int8_t)byte6) - 1);
+        return;
+    }
+
+    case THIEF_STATE_OBJECT: {
+        /* 0x45E0DF: the object of the role (word at +0x20) is told the settler's id (slot 32); no target change */
+        uint16_t objId = word20;
+        if (objId == 0)
+            return;
+        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[objId];
+        ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_STATE))(target, (int)settler->id);
+        return;
+    }
+
+    default:
+        ORIG_4F69B0(TEXT_TAKEJOB_UNKNOWN);
+        return;
+    }
+}
+
+/* 0x45DC40 (thiscall, two arguments: the settler, the value; ret 8). The base release always gets -1 (the original's
+   `push -1`), the value argument is not read. */
+bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
+{
+    (void)value;
+    if (carry40 != 0) {
+        int x = (int)((unsigned)settler->pos & 0xFFFF);
+        int y = settler->pos >> 16;
+        ORIG_41B6F0(x, y, (int)carry40, 1);
+        carry40 = 0;
+    }
+    ORIG_459470(settler, -1);
+    return false;
+}
+
+}
+}
+
+CC_THISCALL int S4R_CThiefRole_RoleId(game::roles::CThiefRole *self)
+{
+    return self->RoleId();
+}
+
+CC_THISCALL uint32_t S4R_CThiefRole_Slot0Value(game::roles::CThiefRole *self)
+{
+    return self->Slot0Value();
+}
+
+CC_THISCALL game::roles::CThiefRole *S4R_CThiefRole_ScalarDelete(game::roles::CThiefRole *self, unsigned flags)
+{
+    return self->ScalarDelete(flags);
+}
+
+CC_THISCALL void *S4R_CThiefRole_CreateTask(game::roles::CThiefRole *self, game::simulation::ObjectBase *settler)
+{
+    return self->CreateTask(settler);
+}
+
+CC_THISCALL void S4R_CThiefRole_Assign(game::roles::CThiefRole *self, game::roles::RoleEvent *ev)
+{
+    self->Assign(ev);
+}
+
+CC_THISCALL void S4R_CThiefRole_QueueStep(game::roles::CThiefRole *self, game::simulation::ObjectBase *settler)
+{
+    self->QueueStep(settler);
+}
+
+CC_THISCALL void S4R_CThiefRole_LogicStep(game::roles::CThiefRole *self, game::simulation::ObjectBase *settler)
+{
+    self->LogicStep(settler);
+}
+
+CC_THISCALL bool S4R_CThiefRole_Release(game::roles::CThiefRole *self, game::simulation::ObjectBase *settler, int value)
+{
+    return self->Release(settler, value);
+}

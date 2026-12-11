@@ -1,0 +1,164 @@
+/* CGardenerRole.cpp - CGardenerRole (CGardenerRole.hpp): 0x44BFF0 (QueueStep, slot 9), 0x44BA10 (ResetQueue, slot 3),
+   0x44BA70 (Start, slot 11), 0x44BAC0 (NewTask, slot 5), 0x44BAF0 (Release, slot 16), 0x44B620 (TypeId, slot 18) */
+#include "s4.h"
+#include "game/roles/CGardenerRole.hpp"
+#include "game/roles/ISettlerRole.hpp"
+#include "game/roles/RoleConstants.hpp"
+#include "game/ObjectBase.hpp"
+
+#define GARDENER_ROLE_ID       0xD        /* the role id (RoleCatalog: GARDENER) */
+#define GARDENER_START_FLAGS   0x32000    /* the settler flags Start sets (the original's `or edx, 0x32000`) */
+
+/* the settler's fields the gardener's functions use (the settler object is larger than ObjectBase) */
+#define SETTLER_QUEUE_REF      0x58       /* settler +0x58: the queue struct of the role (&role + 0x30) */
+#define SETTLER_QUEUE_NODE     0x5C       /* settler +0x5C: the current node of the queue */
+#define SETTLER_MARK_WORD      0x48       /* settler +0x48: a word set to 0xFFFF by ResetQueue (not named further) */
+#define ROLE_BYTE_SKIP         0x0C       /* role +0x0C (ISettlerRole padC): the number of queue entries ResetQueue skips */
+
+/* original functions still called (their stack cleanup as in the disassembly) */
+#define ORIG_526010(s)  ((void (CC_CDECL *)(void *))0x00526010)(s)            /* cdecl, one argument: the settler; the job reset (not identified) */
+#define ORIG_5257F0(a, k) ((void *(CC_CDECL *)(int, int))0x005257F0)(a, k)    /* cdecl (0, kind): the task object's factory (not identified) */
+#define ORIG_40FC10(x, y, w, v) ((void (CC_THISCALL *)(void *, int, int, int, int))0x0040FC10)((void *)0x00682A38, x, y, w, v) /* ret 0x10: the cell marks of the object; this = 0x682A38 */
+#define ORIG_459470(r, s, v) ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459470)(r, s, v) /* ret 8: the base release */
+
+namespace game {
+namespace roles {
+
+/* 0x44BFF0 (thiscall, one argument: the settler; ret 4). The queue step: the current node moves to its next node; at the
+   end of the list the node becomes the last one's next (or 0 without a list), then the logic step runs in both cases. */
+void CGardenerRole::QueueStep(game::simulation::ObjectBase *settler)
+{
+    char *s = reinterpret_cast<char *>(settler);
+
+    uint32_t *node = *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE);
+    uint32_t *next = reinterpret_cast<uint32_t *>(node[0]);
+    *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE) = next;
+
+    uint32_t *queue = *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_REF);
+    uint32_t *tail = reinterpret_cast<uint32_t *>(queue[1]); /* the list sentinel (queueList) */
+    if (next == tail) {
+        /* bug of the original kept: the queue pointer is dereferenced above (queue[1]), so the null test below can never
+           be false: a settler without a queue crashes in the read of queue[1] */
+        if (queue != nullptr)
+            *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE) = reinterpret_cast<uint32_t *>(tail[0]);
+        else
+            *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE) = nullptr;
+    }
+    LogicStep(settler);
+}
+
+/* 0x44BA10 (thiscall, one argument: the settler; ret 4). Starts the settler's queue at this role's list and skips the
+   entries counted by the role's byte +0x0C. */
+void CGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
+{
+    char *s = reinterpret_cast<char *>(settler);
+    ORIG_526010(settler);
+
+    if (fields.queueCount != 0) {
+        *reinterpret_cast<uint16_t *>(s + SETTLER_MARK_WORD) = 0xFFFF;
+        *reinterpret_cast<uint8_t **>(s + SETTLER_QUEUE_REF) = &fields.queueFlag;
+    }
+
+    void *ref = *reinterpret_cast<void **>(s + SETTLER_QUEUE_REF);
+    if (ref != nullptr) {
+        uint32_t *sentinel = *reinterpret_cast<uint32_t **>(reinterpret_cast<char *>(ref) + 4);
+        *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE) = reinterpret_cast<uint32_t *>(sentinel[0]);
+    } else {
+        *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE) = nullptr;
+    }
+
+    uint8_t *skip = reinterpret_cast<uint8_t *>(this) + ROLE_BYTE_SKIP;
+    while (*skip != 0) {
+        uint32_t *node = *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE);
+        *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE) = reinterpret_cast<uint32_t *>(node[0]);
+        *skip = static_cast<uint8_t>(*skip - 1);
+    }
+}
+
+/* 0x44BA70 (thiscall, one argument: the settler; ret 4). Virtual slot 11: the settler gets this role's id, the flags, and
+   the role's target and marks are cleared. */
+void CGardenerRole::Start(game::simulation::ObjectBase *settler)
+{
+    word12 = settler->id;                                    /* ISettlerRole::word12: the settler's id (carrier field, same use) */
+    settler->field14 |= GARDENER_START_FLAGS;
+    ORIG_526010(settler);
+
+    fields.cellX = -1;
+    fields.cellY = -1;
+    fields.targetX = 0;
+    fields.targetY = 0;
+    fields.dword4C = 0;
+    fields.dword50 = 0;
+    word22 = 0;
+}
+
+/* 0x44BAC0 (thiscall, one argument: the settler; ret 4). Virtual slot 5: creates the task of the settler's kind (the
+   settler's byte +0x20 high nibble) and initialises it through its slot 2 with (-1, 0). Returns the task. */
+void *CGardenerRole::NewTask(game::simulation::ObjectBase *settler)
+{
+    int kind = static_cast<int>(static_cast<uint8_t>(settler->byte20) >> 4);
+    void *task = ORIG_5257F0(0, kind);
+    ((void (CC_THISCALL *)(void *, int, int))VFUNC(task, 2))(task, -1, 0);
+    return task;
+}
+
+/* 0x44BAF0 (thiscall, two arguments: the settler, the value; ret 8). Virtual slot 16, the release. When the role's target
+   object (word22) is a deco object (kind 0x20) whose byte +0x44 is clear, the object's slot 10 gives a value and the cell
+   marks (0x40FC10) are set for its position; then the target word is cleared and the base release runs. */
+void CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
+{
+    if (word22 != 0) {
+        game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[word22];
+        if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject &&
+            *(reinterpret_cast<uint8_t *>(obj) + 0x44) == 0) {
+            int x = obj->pos & 0xFFFF;
+            int y = obj->pos >> 16;
+            int result = ((int (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
+            ORIG_40FC10(x, y, obj->word0C, result);
+        }
+        word22 = 0;
+    }
+    /* no tail jump: the hook thunk keeps its own ret 8 (tools\checkrets.py cannot follow a jump through eax) */
+    ORIG_459470(this, settler, value);
+}
+
+/* 0x44B620 (thiscall, no arguments; ret 0). Virtual slot 18: the role id. */
+int CGardenerRole::TypeId()
+{
+    return GARDENER_ROLE_ID;
+}
+
+}
+}
+
+CC_THISCALL void S4R_CGardenerRole_QueueStep(game::roles::CGardenerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->QueueStep(settler);
+    __asm__ __volatile__("" ::: "memory"); /* no tail jump: the thunk must end in its own ret N (checkrets) */
+}
+
+CC_THISCALL void S4R_CGardenerRole_ResetQueue(game::roles::CGardenerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->ResetQueue(settler);
+}
+
+CC_THISCALL void S4R_CGardenerRole_Start(game::roles::CGardenerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->Start(settler);
+}
+
+CC_THISCALL void *S4R_CGardenerRole_NewTask(game::roles::CGardenerRole *self, game::simulation::ObjectBase *settler)
+{
+    return self->NewTask(settler);
+}
+
+CC_THISCALL void S4R_CGardenerRole_Release(game::roles::CGardenerRole *self, game::simulation::ObjectBase *settler, int value)
+{
+    self->Release(settler, value);
+    __asm__ __volatile__("" ::: "memory"); /* no tail jump: the thunk must end in its own ret N (checkrets) */
+}
+
+CC_THISCALL int S4R_CGardenerRole_TypeId(game::roles::CGardenerRole *self)
+{
+    return self->TypeId();
+}
