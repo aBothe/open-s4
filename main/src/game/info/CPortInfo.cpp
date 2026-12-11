@@ -1,0 +1,26 @@
+/* game/info/CPortInfo.cpp - the constructor and the slot-1 size function of the info record CPortInfo (vtable 0x005D73CC,
+   object 0x00794660). Both are rebuilt from the original code: the constructor 0x004A8E60, the size function
+   0x004A8E80. */
+#include "game/info/CPortInfo.hpp"
+
+namespace game::info {
+
+/* 0x004A8E60 (no arguments; ret): the constructor. Original order: clear +0x04, then the vtable store at +0x00. */
+void CPortInfo::Construct() {
+    firstDword = 0;
+    vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
+}
+
+} /* namespace game::info */
+
+/* 0x004A8E80 (virtual slot 1 of CPortInfo, thiscall with no arguments; ret): the record size, 0x34. The object
+   (ECX) is not used. */
+uint32_t CC_THISCALL S4R_CPortInfo_GetSize(game::info::CPortInfo *self) {
+    (void)self;
+    return game::info::CPortInfo::kSize;
+}
+
+/* Hook entry of the constructor 0x004A8E60: the CRT's static initializer calls it without arguments. */
+void CC_CDECL S4R_CPortInfo_Construct() {
+    game::info::CPortInfo::Instance().Construct();
+}
