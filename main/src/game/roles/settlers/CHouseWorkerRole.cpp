@@ -9,6 +9,7 @@
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/roles/RoleEvent.hpp"
+#include "game/CPile.hpp"
 
 #define HOUSE_GLOBAL  GAME_VAR(uint8_t *, 0x00A32A04)    /* the random generator object (seed at +0x4C, counter at +0x50) */
 
@@ -42,7 +43,6 @@
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_4F69B0  S4R_Trace                /* the trace printf (0x4F69B0) */
 #define ORIG_458CE0(s, t)  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00458CE0)(s, t)   /* ret 4: the base step of the walk */
-#define ORIG_41A500(o, a)  ((void (CC_THISCALL *)(void *, int))0x0041A500)(o, a)            /* ret 4: the object's walk call */
 #define ORIG_41A560(o, a)  ((void (CC_THISCALL *)(void *, int))0x0041A560)(o, a)            /* ret 4 */
 #define ORIG_469AC0(o, a)  ((void (CC_THISCALL *)(void *, int))0x00469AC0)(o, a)            /* ret 4: the object's work count */
 #define ORIG_526010(s)     S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(s)) /* cdecl, the walk's cleanup (ret 0) (0x526010) */
@@ -424,7 +424,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
         int id = ((int (CC_THISCALL *)(void *, int))VFUNC(mgr, 14))(mgr, (int)byteB);
         game::simulation::ObjectBase *target = g_objects[id];
         if (st == 4) {
-            ORIG_41A500(target, 1);
+            static_cast<game::simulation::CPile *>(target)->AddAmount(1);
             int v = (int)half - 1;
             byteB = 0;
             settler->SetTaskByManager(v);

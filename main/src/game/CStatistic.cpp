@@ -65,6 +65,37 @@ void CStatistic::CopyStartValues()
 }
 void CC_THISCALL S4R_CStatistic_CopyStartValues(CStatistic *self) { self->CopyStartValues(); }
 
+/* The player records: the block of the player p is at this + 0x1128 * p; a kind's count is the dword at +0xA08 + 4 * kind of the
+   record, and the total of the kinds is the 44th dword of the block (+0xAB4, the index 0x2B). */
+
+/* 0x4B8E30 (ret 0xC): adds the amount to the player's count of the kind and to the total. Until the start values are copied
+   (the byte 0x79F3C4 is 0), the new count is also written to the start block at +0x107C (the same kind's dword). */
+void CStatistic::Add(int player, int kind, int amount)
+{
+    char *rec = (char *)this + 0x1128 * player;
+    *(int *)(rec + 0xA08 + 4 * kind) += amount;
+    *(int *)(rec + 0xAB4) += amount;
+    if (g_startValuesCopied == 0)
+        *(int *)(rec + 0x107C + 4 * kind) = *(int *)(rec + 0xA08 + 4 * kind);
+}
+
+/* 0x4B8EA0 (ret 0xC): takes off the amount, but no more than the count of the kind (the count never goes below zero by this),
+   and the same amount comes off the total. The start block is not changed. */
+void CStatistic::Subtract(int player, int kind, int amount)
+{
+    char *rec = (char *)this + 0x1128 * player;
+    int *count = (int *)(rec + 0xA08 + 4 * kind);
+    int value = *count;
+    int taken = amount;
+    if (value < taken)
+        taken = value;
+    *count = value - taken;
+    *(int *)(rec + 0xAB4) -= taken;
+}
+
+void CC_THISCALL S4R_CStatistic_Add(CStatistic *self, int player, int kind, int amount) { self->Add(player, kind, amount); }
+void CC_THISCALL S4R_CStatistic_Subtract(CStatistic *self, int player, int kind, int amount) { self->Subtract(player, kind, amount); }
+
 CStatistic *CC_THISCALL S4R_CStatistic_Construct(CStatistic *self) { return self->Construct(); }
 void CC_THISCALL S4R_CStatistic_Reset(CStatistic *self) { self->Reset(); }
 void CC_THISCALL S4R_CStatistic_Assign(CStatistic *self, CStatistic *src) { self->Assign(src); }

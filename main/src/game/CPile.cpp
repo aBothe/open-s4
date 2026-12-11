@@ -10,10 +10,16 @@
 #include "game/EntityLoad.hpp"
 #include "game/SaveStream.hpp"
 #include "game/animals/AnimalPool.hpp"
+#include "game/CStatistic.hpp"
+#include "game/ecosector/CEcoSector.hpp"
 
 namespace game::simulation {
 
 #define CPILE_VTBL            ((void *)0x005C3A80)   /* CPile */
+#define ECO_SECTOR_TABLE      ((game::ecosector::CEcoSector **)0x007798A4)   /* the eco sectors by index (0x7798A4) */
+#define CELL_OBJECT_IDS       GAME_VAR(uint16_t *, 0x009A4124)   /* the object id of each cell (a pointer at 0x9A4124) */
+#define OBJECT_RECORDS        ((uint32_t *)0x009040FC)           /* records of 20 bytes per object id; the high word is the sector index */
+#define PILE_CAPACITY         8                                  /* the most items a pile holds */
 #define PILE_POOL             ((game::animals::AnimalPool *)(uintptr_t)0x0068CF60)   /* the pile block pool (AnimalPool layout) */
 /* the cell arrays the constructor marks (the original's 0x681E04 and 0x681CF0 are byte arrays by the cell index; their names
    are not known) and the cells per row (0x6829A8) */
@@ -30,8 +36,6 @@ namespace game::simulation {
 #define CALL_ROLE_FACTORY(stream, type)     ((game::roles::IPileRole *(CC_CDECL *)(void *, unsigned))0x0041B4D0)((stream), (type))
 /* 0x401C40 (cdecl, two arguments: the cell, the id; ret 0): the id of the object in the cell's word (map boundary, kept original) */
 #define CALL_SET_CELL_WORD(cell, id)        ((void (CC_CDECL *)(unsigned, int))0x00401C40)((cell), (id))
-/* 0x41AAE0 (thiscall, two arguments: the amount, 0; ret 8): the pile's statistics of the amount (kept original) */
-#define CALL_PILE_STATISTICS(self, amount)  ((void (CC_THISCALL *)(void *, int, int))0x0041AAE0)((self), (amount), 0)
 /* 0x588910 (thiscall, one argument: the address of the block pointer; ret 4): the debug check and unmark of a block being
    freed (not rebuilt; it may change the pointer, so the caller reads it back from its argument slot) */
 #define PILE_POOL_UNMARK(pool, local)       (((void (CC_THISCALL *)(void *, void **))0x00588910)((pool), (local)))
@@ -79,10 +83,50 @@ CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t r
     CALL_SET_CELL_WORD(cell, id);
     CELL_FLAGS_681E04[cellIndex] = (uint8_t)(CELL_FLAGS_681E04[cellIndex] | 7);
     CELL_FLAGS_681CF0[cellIndex] = (uint8_t)(CELL_FLAGS_681CF0[cellIndex] | 2);
-    CALL_PILE_STATISTICS(this, amount);
+    CountAmount(amount, 0);
     /* the role's slot 9 with this (no null check, as the original: the creator always passes a role) */
     ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 9))(role, this);
     return this;
+}
+
+/* 0x41A500 (thiscall, one argument: the count; ret 4): adds up to count items (see CPile.hpp). The room is the capacity less the
+   byte at +0x47 less the amount; the role's slot 2 gets the pile and the count. The original has no NULL check on the role. */
+int CPile::AddAmount(int count)
+{
+    if (count <= 0)
+        return 0;
+    int room = PILE_CAPACITY - byte47 - amountByte;
+    if (room <= 0)
+        return 0;
+    if (count > room)
+        count = room;
+    amountByte = (uint8_t)(amountByte + count);
+    CountAmount(count, 0);
+    ((void (CC_THISCALL *)(void *, CPile *, int))VFUNC(role, 2))(role, this, count);
+    return count;
+}
+
+/* 0x41AAE0 (thiscall, two arguments: the amount, the sector index; ret 8): the statistics of the amount (see CPile.hpp). The original
+   takes the sector index as given when it is positive; otherwise the sector is the one of the pile's cell (the record's high word),
+   and a cell without a sector ends the call. The sector's stock of the pile kind and the owner's statistics are then updated. */
+void CPile::CountAmount(int amount, int sector)
+{
+    if (amount == 0)
+        return;
+    if (sector <= 0) {
+        unsigned cell = CellIndex();
+        unsigned id = CELL_OBJECT_IDS[cell];
+        sector = (int)(OBJECT_RECORDS[5 * id] >> 16); /* the record at 0x9040FC + 20 * id, its high word */
+        if (sector <= 0)
+            return;
+    }
+    game::ecosector::CEcoSector *ecoSector = ECO_SECTOR_TABLE[sector];
+    ecoSector->AddStock(pileKind, amount);
+    unsigned owner = ecoSector->owner;
+    if (amount > 0)
+        game::simulation::CStatistic::Instance().Add((int)owner, pileKind, amount);
+    else
+        game::simulation::CStatistic::Instance().Subtract((int)owner, pileKind, -amount);
 }
 
 /* 0x419D30 (thiscall, one argument: the stream; ret 4): the load constructor (see CPile.hpp). The base load and the sub-object
@@ -217,3 +261,10 @@ game::simulation::CPile *CC_THISCALL S4R_CPile_ScalarDeleting(game::simulation::
 }
 
 void CC_CDECL S4R_CPile_FreeBlock(void *block) { game::simulation::CPile::FreeBlock(block); }
+
+int CC_THISCALL S4R_CPile_AddAmount(game::simulation::CPile *self, int count) { return self->AddAmount(count); }
+
+void CC_THISCALL S4R_CPile_CountAmount(game::simulation::CPile *self, int amount, int sector)
+{
+    self->CountAmount(amount, sector);
+}
