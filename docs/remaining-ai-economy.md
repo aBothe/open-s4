@@ -37,12 +37,25 @@ remaining-ai-economy (CAIAgentGardeners)".
   sector tables). Left out.
 - CAIAgentPioneers (vtable 0x5F5D70): the tick (slot 1, 0x5061A0) is a real function. Left out.
 - CAIAgentRecruitment (vtable 0x5F5D88): the tick (slot 1, 0x5066F0) is a real function. Left out.
-- CAIConfigInt (vtable 0x5C5A14) and CAIConfigIntEx (vtable 0x5F6F4C): the constructor 0x431180 and the value accessors
-  need their layout confirmed first (the base vtable 0x5C5A40 and the string member are not yet understood). Left out.
+- CAIConfigInt (vtable 0x5C5A14): the constructor is 0x431150 (ret 8; the key and the default; it calls the CConfigVar base
+  constructor 0x599320, which is S4R_ConfigVarBase_ctor, with section 0x628DAC and the key; the default is stored at +8). The
+  deleting destructor is 0x4312E0 (ret 4) and its body 0x431300 stores the base vtable 0x5C5A40. Slots: 0 0x431290 (returns
+  the value at +8), 1 0x4312A0 (`fild [ecx+8]`, a float return on the x87 stack), 2 0x431180 (returns an empty std::string
+  through the hidden pointer; the same address as in CAIConfigIntEx), 3 0x431260 and 4 0x431250 (return 0), 5 0x431280 and
+  6 0x431270 (ret 4), 7 0x4312C0 (a float argument converted with `_ftol` through the import 0x5B043E, stored at +8), 8
+  0x4312B0 (stores the int argument at +8), 9 0x4312E0. Left out: the float slots 1 and 7 need a capstone diff of the x87
+  code and a conversion that matches `_ftol`, which was not done; the whole class is left out rather than half done.
+  Static initializers that call 0x431150 (e.g. 0x431130, which tail-jumps through 0x431120 to 0x431370) stay original.
+- CAIConfigIntEx (vtable 0x5F6F4C): slots 0 0x431310, 1 0x431320 (`fld` of a float constant), 2 0x431180, 3 0x5100A0,
+  4 0x510090, 5 0x431280, 6 0x431270, 7 0x431340, 8 0x431330, 9 0x50ED00 (deleting destructor). Its constructor is inside
+  the store near 0x50ECE3, not read. Left out with the same x87 questions as CAIConfigInt.
 - CAIDarkTribe (vtable 0x5F5790): a large owner object (its constructor 0x4FEED0 and the ticks are big). Left out.
-- CAIEventQueue (vtable 0x5F6470), CAIGoalCache (vtable 0x5F73FC, a 0x32AC-byte object with a 0x50-entry table; its
-  constructor 0x50B7B0 is found, the save and load are not), CAIScripting (vtable 0x5F6F78), CAIWatchTowers (vtable 0x5F7A48),
-  CAIShaman (vtable 0x5F74DC) and CAIEcoSectorAIEx (vtable 0x5F6108): not started in this run; left out.
+- CAIEventQueue (vtable 0x5F6470), CAIGoalCache (vtable 0x5F73FC; its slots 0 and 1 are 0x50B720 and 0x50B770, which take
+  stack arguments; the vtable stores are inside the owner's code at 0x512688 to 0x5126CC), CAIScripting (vtable 0x5F6F78),
+  CAIWatchTowers (vtable 0x5F7A48), CAIShaman (vtable 0x5F74DC) and CAIEcoSectorAIEx (vtable 0x5F6108): not started in this
+  run; left out.
+- Pioneers (vtable 0x5F5D70, stores at 0x505F21) and Recruitment (vtable 0x5F5D88, stores at 0x5066B1) have their own
+  constructors, which are not analysed here.
 
 The vtable slots that are the base's (0x501B50, 0x503110, 0x503160) are the CAIAgent functions already rebuilt in
 `CAIAgent.cpp`, so they are not hooked again.
