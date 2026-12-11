@@ -1680,6 +1680,34 @@ static bool IsListed(const char *list, const char *name)
     return false;
 }
 
+/* test switch (not part of the original): S4REBUILD_COUNT=1 counts the calls of every hook. Each hook then jumps
+   through a stub that increments its counter (inc dword [counter]) and jumps to the rebuilt function, so the
+   arguments, the stack and the ret N of the thunk are unchanged. The counts are logged when the DLL detaches. */
+static volatile uint32_t g_hitCounts[HOOK_COUNT];
+static BYTE             *g_countStubs;
+static bool              g_counting;
+
+static bool MakeCountStub(size_t i, const void *rebuilt, void **stub)
+{
+    BYTE   *at = g_countStubs + 16 * i;
+    int32_t rel = (int32_t)((uintptr_t)rebuilt - ((uintptr_t)at + 11));
+    uint32_t counter = (uint32_t)(uintptr_t)&g_hitCounts[i];
+    at[0] = 0xFF; /* inc dword ptr [counter] */
+    at[1] = 0x05;
+    memcpy(at + 2, &counter, 4);
+    at[6] = 0xE9; /* jmp rebuilt */
+    memcpy(at + 7, &rel, 4);
+    *stub = at;
+    return true;
+}
+
+static void DumpHitCounts()
+{
+    for (size_t i = 0; i < HOOK_COUNT; i++)
+        if (g_hitCounts[i] != 0)
+            S4R_Log("hits %u %s", (unsigned)g_hitCounts[i], kHooks[i].name);
+}
+
 static void InstallHooks()
 {
     char flag[8];
@@ -1695,13 +1723,28 @@ static void InstallHooks()
        original code runs for them; used to compare rebuilt code with the original */
     char skip[8192] = "";
     GetEnvironmentVariableA("S4REBUILD_SKIP", skip, sizeof skip);
+    char count[8] = "";
+    g_counting = GetEnvironmentVariableA("S4REBUILD_COUNT", count, sizeof count) && count[0] == '1';
+    if (g_counting) {
+        g_countStubs = (BYTE *)VirtualAlloc(NULL, 16 * HOOK_COUNT, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+        if (!g_countStubs) {
+            S4R_Log("S4REBUILD_COUNT: no memory for the counters, the hooks are not counted");
+            g_counting = false;
+        }
+    }
     unsigned ok = 0, skipped = 0;
     for (size_t i = 0; i < HOOK_COUNT; i++) {
         if (IsListed(skip, kHooks[i].name)) {
             skipped++;
             continue;
         }
-        if (Patch(kHooks[i].original, kHooks[i].rebuilt))
+        const void *target = kHooks[i].rebuilt;
+        if (g_counting) {
+            void *stub;
+            MakeCountStub(i, kHooks[i].rebuilt, &stub);
+            target = stub;
+        }
+        if (Patch(kHooks[i].original, target))
             ok++;
         else
             S4R_Log("FAILED to install %s at %08X", kHooks[i].name, (unsigned)kHooks[i].original);
@@ -1785,6 +1828,11 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
 extern "C" BOOL WINAPI DllMain(HINSTANCE hDll, DWORD reason, void *reserved)
 {
     (void)reserved;
+    if (reason == DLL_PROCESS_DETACH) {
+        if (g_counting)
+            DumpHitCounts();
+        return TRUE;
+    }
     if (reason != DLL_PROCESS_ATTACH)
         return TRUE;
     DisableThreadLibraryCalls(hDll);
