@@ -61,6 +61,32 @@ CTree block at the end of `kHooks` in `main\src\dllmain.cpp`.
   full expansion (0x519640-0x519800), the cell callbacks (0x519CA0 etc. read the blocked table 0x681CF0), the two
   neighbour helpers 0x51BCA0 and 0x51A120's callers. Ghidra has no functions in this range (Decomp.java finds none), so
   the listing of dis.py is the source.
+
+  Third pass (the expansion, read from the listing; not rebuilt yet; the meanings marked "inferred" are guesses to check
+  in the next batch):
+  - The step function is 0x5196C0 (ret 0xC, three arguments; its loop starts at 0x51954D inside the entry code that
+    fills the eight neighbour deltas: the table at 0x5F7C40, the cost table at 0x5F7CB0 indexed by the direction).
+  - Pop: when the open list 0x8079E0 is not empty, the top item is taken (key at 0x8079EC, value at 0x8079F0 are the
+    last two popped), the last item is moved to the top and SiftDown(1) runs (0x51A120, rebuilt).
+  - The popped cell's record at 0x8179E8 (indexed by the cell) gets bit 0x80 set (closed); its low 7 bits are the
+    direction (0..7) and the 8 neighbours are visited starting at direction-dependent offsets (the `and/sbb/neg` code at
+    0x5196D6-0x5196E9 computes the first of six, the loop wraps at 6).
+  - Each candidate: its packed position is the current one plus the delta (table 0x5F7C40), it must have no bits in
+    0xFFFFE040 (the grid bounds), it must not be the goal (0x81F9E8), the predicate 0x81FE3C is called with the cell index
+    (must be nonzero), then the callback 0x81FE40 gives the cost (added to the table entry at 0x5F7CB0 for the direction).
+  - Visited test (0x519B70, rebuilt later): a cell is in the visited bitmap (0x81F9F0, bit = cell & 0x1F in word
+    cell >> 5); when it is set, the record at 0x8179E8 is compared with the new cost (the high bits of the record hold the
+    cost: `shr 8`); when the existing entry is closed (bit 0x80) or the new cost is not lower, the candidate is dropped.
+    Otherwise a linear scan of the open list (0x8079E4 and up, 8-byte items) finds the item with the same position and
+    the new key is written there.
+  - Accept (inferred): the bitmap bit is set, the record gets (cost << 8 | direction), the distance from the cell to the
+    goal is computed with 0x51BCA0 (inferred: a distance of the x and y differences, the sign tests of both differences
+    select the form) and the cell is pushed with SiftUp.
+  - Helper 0x5b043e (called from 0x51BCD0, a float helper) and the float code at 0x51BCD0 are not read yet.
+  - The class entries (0x5186C0-0x518730 store the vtable globals) differ in the direction table they use; the search
+    loop itself is one code path for all four.
+  Next batch (not started): 0x5196C0 (the step, with the entry that resets the open list and the bitmap), 0x519B70
+  (visited test), 0x51BCA0 (distance), then the four CAStar64 classes as thin owners of the globals.
 - The in-game tests of the new hooks are still to be done with a run that destroys a plant, a stone or a mushroom, so
   that the three destructor hooks actually run. The seed comparison only shows that the game with and without them
   behaves the same in romans1.
