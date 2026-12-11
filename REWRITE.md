@@ -149,6 +149,16 @@ constructor and Save of CSettler, the save, the creator and slots 0 and 3 to 5 o
 CPile. The role pointer question (CBuilding +0x58, CPile +0x58 and CSettler +0x64 hold an owned ISettlerRole-like
 pointer) is open: the barrack role constructor has not been traced.
 
+**Open: the connect screens and network games** (lobby and net, not finished): the five lobby classes are hooked, but
+their network parts are not. CStateLobbyConnect: HandleEvent 0x4CC4A0 (the keys and the join, create and search commands)
+stays original. CStateLobbyMapSettings: HandleEvent 0x4D2690 and the map scanner 0x4D1DF0 (called by the ctor) stay original.
+CStateLobbyGameSettings: the ctor 0x4CD0A0, body 0x4CD690, HandleEvent 0x4CE550 and slots 3 and 4 (0x4CDB60, 0x4D0EF0)
+stay original. CStateLobbyLoadMP: the ctor 0x4D1180 and slot 4 0x4D14C0 stay original. GameSettings and LoadMP have
+never run in the game: the path to them is not mapped and they need a network session. The network layer (CSimpleNet,
+CGameHost, CClient, about 20 KB) is original; CNetGame's constructor, start and tick (0x57C6B0, 0x57C730, 0x57C860) are
+called by address. Every open network part needs a multiplayer test (two game instances, or a host and a client on one
+machine) before it is called done.
+
 **Outside the menus, AI and entities** (unchanged): the save-header loader calls (0x4E69F0, the in-game save dialog
 0x55E480 ...); the script library (0x4875F0, 0x487750, and the Lua command library at 0x47F900-0x487440); animals
 (about 17 KB); path finding (CWalking: the state machine 0x523EA0, the neighbour scan 0x524700, the position setter
