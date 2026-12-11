@@ -5,15 +5,13 @@
 #define S4R_STATELIST_HPP
 
 #include "msvc6.h"
+#include "msvc6_list.h"
 #include "game/CGameStateHandler.hpp"
 
 namespace game {
-class StateList {
+/* the list object is msvc6::List<GameState> (allocator +0, head +4 = g_stateListHead, size +8 = g_stateCount) */
+class StateList : public msvc6::List<GameState> {
 public:
-    uint8_t    allocator;  /* +0x00: the VC6 allocator (an empty class: one byte) */
-    StateNode *head;       /* +0x04: the end sentinel of the list (g_stateListHead) */
-    int        size;       /* +0x08: the number of states (g_stateCount) */
-
     /* std::list::erase(first, last): unlinks and frees the nodes from first up to last; returns last (0x4ed850) */
     StateNode *Erase(StateNode *first, StateNode *last);
     /* std::list::insert(where, value): a new node with the value before where; returns the node (0x4be800) */
@@ -23,8 +21,7 @@ public:
 };
 }
 
-static_assert(__builtin_offsetof(game::StateList, head) == 0x04, "StateList::head");
-static_assert(__builtin_offsetof(game::StateList, size) == 0x08, "StateList::size");
+static_assert(sizeof(game::StateList) == sizeof(msvc6::List<GameState>), "StateList adds no fields");
 static_assert(sizeof(game::StateList) == 0x0C, "StateList");
 static_assert(sizeof(StateNode) == 0x10, "StateNode");
 
