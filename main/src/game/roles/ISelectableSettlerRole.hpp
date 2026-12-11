@@ -1,0 +1,88 @@
+/* game/roles/ISelectableSettlerRole.hpp - the interface ISelectableSettlerRole (RTTI, vtable 0x5C80DC), a sibling of
+   ISettlerRole: the functions the selectable role classes share (the flag word at +0x2C, the words at +0x14 and +0x20 by
+   kind). The object layout is the settler role's 0x30 bytes (ISettlerRole.hpp); the flag word at +0x2C is the union
+   member byte2C / walkStepX of ISettlerRole, read here as one word. CSaboteurRole (vtable 0x5C7F80, the interface part of
+   that object) derives from this class.
+   Used by: CGeologistRole (its flag functions are the same code, slots 23 to 26), CSaboteurRole.
+   Shared with ISettlerRole (already hooked there): SetWord22 0x444AA0, CheckGoal 0x459750.
+   Shared with CDoorRole (already hooked there): slot 8 0x444A80, a no-op that returns 4. */
+#ifndef S4R_ISELECTABLESETTLERROLE_HPP
+#define S4R_ISELECTABLESETTLERROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/ISettlerRole.hpp"
+
+/* ISelectableSettlerRole.cpp */
+
+namespace game {
+namespace roles {
+
+class ISelectableSettlerRole : public ISettlerRole {
+public:
+    /* 0x444A90 (thiscall, one argument: the word; ret 4): virtual slot 12 of the interface, sets the word at +0x20
+       (the target object's id, see ISettlerRole::word20) */
+    void SetWord20(uint16_t value);
+
+    /* 0x444AC0 (thiscall, no arguments; ret 0): virtual slot 19, returns false (name is a guess from the result) */
+    bool ReturnFalse();
+
+    /* 0x444AD0 (thiscall, no arguments; ret 0): virtual slot 22, returns 0 (name is a guess from the result) */
+    int ReturnZero();
+
+    /* 0x452D90 (thiscall, no arguments; ret 0): virtual slot 23, the flag word at +0x2C.
+       Same code as CGeologistRole::Flags (CGeologistRole.cpp hooks it). */
+    uint32_t Flags();
+
+    /* 0x452DA0 (thiscall, one argument: the value; ret 4): virtual slot 24, the flag word at +0x2C = value (16 bits).
+       Same code as CGeologistRole::SetFlags. */
+    uint32_t SetFlags(uint32_t value);
+
+    /* 0x452DB0 (thiscall, one argument: the bits; ret 4): virtual slot 25, the flag word |= bits; returns the word.
+       Same code as CGeologistRole::AddFlags. */
+    uint32_t AddFlags(uint32_t bits);
+
+    /* 0x452DD0 (thiscall, one argument: the bits; ret 4): virtual slot 26, the flag word &= ~bits; returns the word.
+       Same code as CGeologistRole::ClearFlags. */
+    uint32_t ClearFlags(uint32_t bits);
+
+    /* 0x459410 (thiscall, two arguments: the kind, the value; ret 8): virtual slot 20. Kind 0 sets the word at +0x20,
+       kind 2 sets the word at +0x14, other kinds do nothing. */
+    void SetByKind(int kind, int value);
+
+    /* 0x459440 (thiscall, one argument: the kind; ret 4): virtual slot 21. Kind 0 returns the word at +0x20, kind 2 the
+       word at +0x14, other kinds 0 (zero-extended words). */
+    uint32_t GetByKind(int kind);
+
+    /* 0x452CB0 (thiscall, no arguments; ret 0): the base destructor body; stores the ISettlerRole vtable 0x5C67A8 at +0 */
+    void ResetBaseVtable();
+
+    /* 0x452C90 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor. Runs the base
+       destructor body and frees the object when bit 0 of the flags is set (game_delete, 0x5AFEF6). */
+    ISelectableSettlerRole *ScalarDeleting(unsigned flags);
+
+    /* the word at +0x2C (the same bytes as ISettlerRole::byte2C and walkStepX) */
+    uint16_t &Word2C();
+};
+
+static_assert(offsetof(ISelectableSettlerRole, word14) == 0x14, "word14");
+static_assert(offsetof(ISelectableSettlerRole, word20) == 0x20, "word20");
+static_assert(sizeof(ISelectableSettlerRole) == 0x30, "the interface adds no fields to ISettlerRole");
+
+}
+}
+
+/* the hook entries (thiscall) */
+void CC_THISCALL S4R_ISelectableSettlerRole_SetWord20(game::roles::ISelectableSettlerRole *self, int value);
+uint8_t CC_THISCALL S4R_ISelectableSettlerRole_ReturnFalse(game::roles::ISelectableSettlerRole *self);
+int CC_THISCALL S4R_ISelectableSettlerRole_ReturnZero(game::roles::ISelectableSettlerRole *self);
+uint32_t CC_THISCALL S4R_ISelectableSettlerRole_Flags(game::roles::ISelectableSettlerRole *self);
+uint32_t CC_THISCALL S4R_ISelectableSettlerRole_SetFlags(game::roles::ISelectableSettlerRole *self, uint32_t value);
+uint32_t CC_THISCALL S4R_ISelectableSettlerRole_AddFlags(game::roles::ISelectableSettlerRole *self, uint32_t bits);
+uint32_t CC_THISCALL S4R_ISelectableSettlerRole_ClearFlags(game::roles::ISelectableSettlerRole *self, uint32_t bits);
+void CC_THISCALL S4R_ISelectableSettlerRole_SetByKind(game::roles::ISelectableSettlerRole *self, int kind, int value);
+uint32_t CC_THISCALL S4R_ISelectableSettlerRole_GetByKind(game::roles::ISelectableSettlerRole *self, int kind);
+void CC_THISCALL S4R_ISelectableSettlerRole_ResetBaseVtable(game::roles::ISelectableSettlerRole *self);
+game::roles::ISelectableSettlerRole *CC_THISCALL S4R_ISelectableSettlerRole_ScalarDeleting(game::roles::ISelectableSettlerRole *self, unsigned flags);
+
+#endif

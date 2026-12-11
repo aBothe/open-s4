@@ -1,0 +1,192 @@
+/* CShamanRole.cpp - CShamanRole (CShamanRole.hpp): 0x459AF0 (Construct), 0x459B60 (DestructorBody), 0x459B40
+   (ScalarDelete), 0x459B30 (TypeId), 0x459B20 (Kind), 0x45CFF0 (CreateWalk, slot 5), 0x45B7D0 (BeginWalk, slot 11),
+   0x45D010 (Release, slot 16), 0x45D050 (SecondaryBase, slot 22).
+   Not rebuilt (original code, see CShamanRole.hpp): slot 1 0x459C60 (a debug dump to the ostream), slot 3 0x45B710 (the
+   goal of a settler with the cell marks), slot 7 0x459D10 (a state switch), slot 8 0x45BE40 (a jump table), slot 9
+   0x45C550 (the release step), slot 10 0x45C1E0 (the logic step, a jump table), slot 14 0x459FC0 (the goal event),
+   slot 27 0x45D060 (a jump table). The stream constructor 0x459B80 (SEH frame, reads the object from the istream) is
+   not rebuilt. Shared, not owned by this class (already rebuilt for CGeologistRole): slot 23 to 26 (0x452D90,
+   0x452DA0, 0x452DB0, 0x452DD0), and slot 17 0x452DF0 (shared with CGeologistRole, not rebuilt).
+   The original base constructor 0x45B200, the second base's destructor body 0x45B2D0 and the second base's slot 0
+   (0x47B350, ret 0xC, thiscall) are called as they are. */
+#include "s4.h"
+#include "game/roles/CShamanRole.hpp"
+#include "game/roles/GoalTable.hpp"
+#include "game/roles/RoleConstants.hpp"
+#include "game/ObjectBase.hpp"
+#include "game/movement/CWalking.hpp"
+
+/* original functions still called (their stack cleanup as in the disassembly) */
+#define ORIG_45B200  ((void (CC_THISCALL *)(void *))0x0045B200)   /* ret 0: the base part of the constructor */
+#define ORIG_45B2D0  ((void (CC_THISCALL *)(void *))0x0045B2D0)   /* ret 0: the second base's destructor body (the original's tail jump) */
+
+#define SHAMAN_VTABLE          0x005C93A8   /* the primary vtable (+0x00) */
+#define SHAMAN_VTABLE_BASE2    0x005C9390   /* the second base's vtable (+0x30) */
+#define SHAMAN_TYPE_ID         GAME_VAR(int, 0x0062BEC4)  /* the role's type id (slot 0) */
+#define SHAMAN_KIND            0x10                       /* the shaman's kind number (slot 18) */
+#define SHAMAN_INIT_6C         GAME_VAR(int, 0x00731DD8)  /* copied to +0x6C by the constructor; meaning not known */
+#define SHAMAN_SETTLER_FLAGS   ((const uint8_t *)0x0072E0B4)  /* one byte per settler type, or'ed into the settler's flags */
+#define SHAMAN_WALK_FLAGS      0x32000   /* set on the settler by the start of a walk (BeginWalk), as the geologist's */
+
+/* the state 0x1B of the role (+0x04); its meaning is not known. CSlaveRole.cpp uses the same value. */
+#define ROLE_STATE_1B          0x1B
+
+/* the object table entry of the target: its virtual slot 16 takes the settler's id (the release) */
+#define OBJECT_VT_RELEASE      16   /* 0x40: one argument (the settler's id); the same slot CSlaveRole::Release calls */
+
+namespace game {
+namespace roles {
+
+/* 0x459AF0 (thiscall, no arguments; ret 0; returns this) */
+CShamanRole *CShamanRole::Construct()
+{
+    ORIG_45B200(this);
+    *reinterpret_cast<uintptr_t *>(this) = SHAMAN_VTABLE;
+    secondaryVtbl = reinterpret_cast<void *>(SHAMAN_VTABLE_BASE2);
+    field64 = 0;
+    field68 = 0;
+    field6C = SHAMAN_INIT_6C;
+    field70 = 0;
+    return this;
+}
+
+/* 0x459B60 (thiscall; ret 0). The original jumps to the second base's destructor body (0x45B2D0); here it is called. */
+void CShamanRole::DestructorBody()
+{
+    *reinterpret_cast<uintptr_t *>(this) = SHAMAN_VTABLE;
+    secondaryVtbl = reinterpret_cast<void *>(SHAMAN_VTABLE_BASE2);
+    ORIG_45B2D0(this);
+    /* no tail jump here either: the call keeps the body's own return */
+    __asm__ __volatile__("" ::: "memory");
+}
+
+/* 0x459B40 (thiscall, one argument: the flags; ret 4) */
+CShamanRole *CShamanRole::ScalarDelete(unsigned flags)
+{
+    DestructorBody();
+    if (flags & 1)
+        game_delete(this);
+    return this;
+}
+
+/* 0x459B30 (thiscall; ret 0) */
+int CShamanRole::TypeId()
+{
+    return SHAMAN_TYPE_ID;
+}
+
+/* 0x459B20 (thiscall; ret 0) */
+int CShamanRole::Kind()
+{
+    return SHAMAN_KIND;
+}
+
+/* 0x45CFF0 (thiscall, one argument: the settler; ret 4; returns the walk) */
+game::movement::CWalking *CShamanRole::CreateWalk(game::simulation::ObjectBase *settler)
+{
+    int kind = (uint8_t)settler->byte20 >> 4;
+    return game::movement::CWalking::Create(0, kind);
+}
+
+/* 0x45B7D0 (thiscall, one argument: the settler; ret 4) */
+void CShamanRole::BeginWalk(game::simulation::ObjectBase *settler)
+{
+    word12 = settler->id;
+    field50 = 0;
+    settler->field14 |= SHAMAN_WALK_FLAGS | SHAMAN_SETTLER_FLAGS[settler->word0C];
+    /* the walk's cleanup on the settler (0x526010, as CGeologistRole::BeginWalk; the original passes the settler here too) */
+    reinterpret_cast<game::movement::CWalking *>(settler)->Reregister();
+    /* the second base's slot 0 with (settler, -1, 0); the callee pops its three arguments (ret 0xC) */
+    void *second = SecondaryBase();
+    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int))VFUNC(second, 0))(second, settler, -1, 0);
+    state = ROLE_STATE_1B;
+    goalEntry = GoalTable::Entry(settler->byte20 & 0xF, settler->word0C);
+}
+
+/* 0x45D010 (thiscall, two arguments: the settler, the value; ret 8). Returns 0 (the original's xor al, al). */
+uint8_t CShamanRole::Release(game::simulation::ObjectBase *settler, int value)
+{
+    (void)value;
+    if (word20 != 0) {
+        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[word20];
+        if (target != nullptr)
+            ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_RELEASE))(target, (int)settler->id);
+    }
+    return 0;
+}
+
+/* 0x45D050 (thiscall; ret 0). The null check of the original is in the hook thunk (this is never null in C++). */
+void *CShamanRole::SecondaryBase()
+{
+    return reinterpret_cast<char *>(this) + 0x30;
+}
+
+}
+}
+
+/* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
+#define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
+
+CC_THISCALL game::roles::CShamanRole *S4R_CShamanRole_Ctor(game::roles::CShamanRole *self)
+{
+    auto result = self->Construct();
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CShamanRole_DestructorBody(game::roles::CShamanRole *self)
+{
+    self->DestructorBody();
+    ROLE_NO_TAIL_JUMP();
+}
+
+CC_THISCALL game::roles::CShamanRole *S4R_CShamanRole_ScalarDelete(game::roles::CShamanRole *self, unsigned flags)
+{
+    auto result = self->ScalarDelete(flags);
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL int S4R_CShamanRole_TypeId(game::roles::CShamanRole *self)
+{
+    auto result = self->TypeId();
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL int S4R_CShamanRole_Kind(game::roles::CShamanRole *self)
+{
+    auto result = self->Kind();
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL game::movement::CWalking *S4R_CShamanRole_CreateWalk(game::roles::CShamanRole *self, game::simulation::ObjectBase *settler)
+{
+    auto result = self->CreateWalk(settler);
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CShamanRole_BeginWalk(game::roles::CShamanRole *self, game::simulation::ObjectBase *settler)
+{
+    self->BeginWalk(settler);
+    ROLE_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint8_t S4R_CShamanRole_Release(game::roles::CShamanRole *self, game::simulation::ObjectBase *settler, int value)
+{
+    auto result = self->Release(settler, value);
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void *S4R_CShamanRole_SecondaryBase(game::roles::CShamanRole *self)
+{
+    /* 0x45D050: the original tests ecx (this) for zero and returns 0 then */
+    if (self == nullptr)
+        return nullptr;
+    auto result = self->SecondaryBase();
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}

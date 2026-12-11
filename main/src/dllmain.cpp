@@ -145,6 +145,12 @@
 #include "game/roles/CMushroomFarmerRole.hpp"
 #include "game/roles/CPriestRole.hpp"
 #include "game/roles/CThiefRole.hpp"
+#include "game/roles/CSlaveRole.hpp"
+#include "game/roles/CShamanRole.hpp"
+#include "game/roles/CSoldierRole.hpp"
+#include "game/roles/CSquadLeaderRole.hpp"
+#include "game/roles/ISelectableSettlerRole.hpp"
+#include "game/roles/CSaboteurRole.hpp"
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/script/CScriptManager.hpp"
 #include "game/script/CStdScriptFile.hpp"
@@ -1589,6 +1595,41 @@ static const hooks::Hook kHooks[] = {
     {0x0045DC40, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CThiefRole_Release, "CThiefRole::Release"},
     {0x0045DE70, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CThiefRole_LogicStep, "CThiefRole::LogicStep"},
     {0x0045E160, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CThiefRole_QueueStep, "CThiefRole::QueueStep"},
+    {0x00444A90, {0x66, 0x8B, 0x44, 0x24, 0x04}, (void *)S4R_ISelectableSettlerRole_SetWord20, "ISelectableSettlerRole::SetWord20"},
+    {0x00444AC0, {0x32, 0xC0, 0xC3, 0x90, 0x90}, (void *)S4R_ISelectableSettlerRole_ReturnFalse, "ISelectableSettlerRole::ReturnFalse"},
+    {0x00444AD0, {0x33, 0xC0, 0xC3, 0x90, 0x90}, (void *)S4R_ISelectableSettlerRole_ReturnZero, "ISelectableSettlerRole::ReturnZero"},
+    {0x0044E480, {0xB8, 0x17, 0x00, 0x00, 0x00}, (void *)S4R_CSquadLeaderRole_Kind, "CSquadLeaderRole::Kind"},
+    {0x0044E4F0, {0x32, 0xC0, 0xC3, 0x90, 0x90}, (void *)S4R_CSquadLeaderRole_Flag, "CSquadLeaderRole::Flag"},
+    {0x0044E500, {0xA1, 0x38, 0xC0, 0x62, 0x00}, (void *)S4R_CSquadLeaderRole_TypeId, "CSquadLeaderRole::TypeId"},
+    {0x00452960, {0xB8, 0x0A, 0x00, 0x00, 0x00}, (void *)S4R_CSaboteurRole_Kind, "CSaboteurRole::Kind"},
+    {0x00452970, {0xA1, 0x04, 0xA0, 0x62, 0x00}, (void *)S4R_CSaboteurRole_TypeId, "CSaboteurRole::TypeId"},
+    {0x00452980, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CSaboteurRole_ScalarDeleting, "CSaboteurRole::ScalarDeleting"},
+    {0x004529A0, {0xC7, 0x01, 0x80, 0x7F, 0x5C}, (void *)S4R_CSaboteurRole_ResetVtable, "CSaboteurRole::ResetVtable"},
+    {0x00452C90, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_ISelectableSettlerRole_ScalarDeleting, "ISelectableSettlerRole::ScalarDeleting"},
+    {0x00452CB0, {0xC7, 0x01, 0xA8, 0x67, 0x5C}, (void *)S4R_ISelectableSettlerRole_ResetBaseVtable, "ISelectableSettlerRole::ResetBaseVtable"},
+    {0x00459410, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_ISelectableSettlerRole_SetByKind, "ISelectableSettlerRole::SetByKind"},
+    {0x00459440, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_ISelectableSettlerRole_GetByKind, "ISelectableSettlerRole::GetByKind"},
+    {0x00459AF0, {0x56, 0x8B, 0xF1, 0xE8, 0x08}, (void *)S4R_CShamanRole_Ctor, "CShamanRole::Ctor"},
+    {0x00459B20, {0xB8, 0x10, 0x00, 0x00, 0x00}, (void *)S4R_CShamanRole_Kind, "CShamanRole::Kind"},
+    {0x00459B30, {0xA1, 0xC4, 0xBE, 0x62, 0x00}, (void *)S4R_CShamanRole_TypeId, "CShamanRole::TypeId"},
+    {0x00459B40, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CShamanRole_ScalarDelete, "CShamanRole::ScalarDelete"},
+    {0x00459B60, {0xC7, 0x01, 0xA8, 0x93, 0x5C}, (void *)S4R_CShamanRole_DestructorBody, "CShamanRole::DestructorBody"},
+    {0x0045A270, {0x56, 0x8B, 0xF1, 0xE8, 0x48}, (void *)S4R_CSlaveRole_Ctor, "CSlaveRole::Ctor"},
+    {0x0045A2A0, {0xB8, 0x11, 0x00, 0x00, 0x00}, (void *)S4R_CSlaveRole_Kind, "CSlaveRole::Kind"},
+    {0x0045A2B0, {0xA1, 0x14, 0xBF, 0x62, 0x00}, (void *)S4R_CSlaveRole_TypeId, "CSlaveRole::TypeId"},
+    {0x0045A2C0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CSlaveRole_ScalarDelete, "CSlaveRole::ScalarDelete"},
+    {0x0045A420, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CSlaveRole_CleanWalk, "CSlaveRole::CleanWalk"},
+    {0x0045A430, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CSlaveRole_Reset, "CSlaveRole::Reset"},
+    {0x0045A470, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)S4R_CSlaveRole_CreateWalk, "CSlaveRole::CreateWalk"},
+    {0x0045AD90, {0x66, 0x83, 0x79, 0x20, 0x00}, (void *)S4R_CSlaveRole_IsFree, "CSlaveRole::IsFree"},
+    {0x0045AFA0, {0x56, 0x57, 0x8B, 0xF1, 0xE8}, (void *)S4R_CSlaveRole_Release, "CSlaveRole::Release"},
+    {0x0045B050, {0x32, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CSlaveRole_Slot15, "CSlaveRole::Slot15"},
+    {0x0045B290, {0xB8, 0x07, 0x00, 0x00, 0x00}, (void *)S4R_CSoldierRole_Kind, "CSoldierRole::Kind"},
+    {0x0045B2A0, {0xA1, 0x80, 0xBF, 0x62, 0x00}, (void *)S4R_CSoldierRole_TypeId, "CSoldierRole::TypeId"},
+    {0x0045B7D0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CShamanRole_BeginWalk, "CShamanRole::BeginWalk"},
+    {0x0045CFF0, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)S4R_CShamanRole_CreateWalk, "CShamanRole::CreateWalk"},
+    {0x0045D010, {0x33, 0xC0, 0x66, 0x8B, 0x41}, (void *)S4R_CShamanRole_Release, "CShamanRole::Release"},
+    {0x0045D050, {0x85, 0xC9, 0x74, 0x04, 0x8D}, (void *)S4R_CShamanRole_SecondaryBase, "CShamanRole::SecondaryBase"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

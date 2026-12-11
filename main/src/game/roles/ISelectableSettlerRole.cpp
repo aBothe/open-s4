@@ -1,0 +1,180 @@
+/* ISelectableSettlerRole.cpp - ISelectableSettlerRole (ISelectableSettlerRole.hpp): 0x444A90, 0x444AC0, 0x444AD0,
+   0x452D90, 0x452DA0, 0x452DB0, 0x452DD0 (flag word), 0x459410, 0x459440, 0x452CB0, 0x452C90.
+   Not rebuilt (original code): 0x452CC0 (the stream constructor, reads the flag word from a stream), 0x452D30 (the output
+   of the flag word), 0x452DF0 (the goal check of the settler's target), 0x458C10, 0x4597F0, 0x459260, 0x459630, 0x459860,
+   0x459870, 0x459890, 0x459470 (ISettlerRole's base release), 0x40C510 (returns the global 0x6829F0). */
+#include "s4.h"
+#include "game/roles/ISelectableSettlerRole.hpp"
+#include "game/ObjectBase.hpp"
+
+/* the ISettlerRole vtable that the base destructor body stores (0x452CB0) */
+#define ISELECTABLE_BASE_VTABLE  0x005C67A8
+
+/* the macro of the hook thunks: the thunk keeps its own ret N (no tail jump, see CGeologistRole.cpp) */
+#define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
+
+namespace game {
+namespace roles {
+
+/* 0x444A90 (thiscall, one argument: the word; ret 4) */
+void ISelectableSettlerRole::SetWord20(uint16_t value)
+{
+    word20 = value;
+}
+
+/* 0x444AC0 (thiscall, no arguments; ret 0) */
+bool ISelectableSettlerRole::ReturnFalse()
+{
+    return false;
+}
+
+/* 0x444AD0 (thiscall, no arguments; ret 0) */
+int ISelectableSettlerRole::ReturnZero()
+{
+    return 0;
+}
+
+/* the flag word at +0x2C (see the header) */
+uint16_t &ISelectableSettlerRole::Word2C()
+{
+    return *reinterpret_cast<uint16_t *>(reinterpret_cast<char *>(this) + 0x2C);
+}
+
+/* 0x452D90 (thiscall, no arguments; ret 0) */
+uint32_t ISelectableSettlerRole::Flags()
+{
+    return Word2C();
+}
+
+/* 0x452DA0 (thiscall, one argument: the value; ret 4) */
+uint32_t ISelectableSettlerRole::SetFlags(uint32_t value)
+{
+    Word2C() = (uint16_t)value;
+    return value & 0xFFFF;
+}
+
+/* 0x452DB0 (thiscall, one argument: the bits; ret 4) */
+uint32_t ISelectableSettlerRole::AddFlags(uint32_t bits)
+{
+    Word2C() |= (uint16_t)bits;
+    return Word2C();
+}
+
+/* 0x452DD0 (thiscall, one argument: the bits; ret 4) */
+uint32_t ISelectableSettlerRole::ClearFlags(uint32_t bits)
+{
+    Word2C() &= (uint16_t)~bits;
+    return Word2C();
+}
+
+/* 0x459410 (thiscall, two arguments: the kind, the value; ret 8) */
+void ISelectableSettlerRole::SetByKind(int kind, int value)
+{
+    if (kind == 0)
+        word20 = (uint16_t)value;
+    else if (kind == 2)
+        word14 = (uint16_t)value;
+}
+
+/* 0x459440 (thiscall, one argument: the kind; ret 4) */
+uint32_t ISelectableSettlerRole::GetByKind(int kind)
+{
+    if (kind == 0)
+        return word20;
+    if (kind == 2)
+        return word14;
+    return 0;
+}
+
+/* 0x452CB0 (thiscall, no arguments; ret 0) */
+void ISelectableSettlerRole::ResetBaseVtable()
+{
+    *reinterpret_cast<uint32_t *>(this) = ISELECTABLE_BASE_VTABLE;
+}
+
+/* 0x452C90 (thiscall, one argument: the flags; ret 4; returns this). The original calls the base destructor body
+   (0x452CB0) and then frees the object (0x5AFEF6) when bit 0 of the flags is set. */
+ISelectableSettlerRole *ISelectableSettlerRole::ScalarDeleting(unsigned flags)
+{
+    ResetBaseVtable();
+    if (flags & 1)
+        game_delete(this);
+    return this;
+}
+
+}
+}
+
+CC_THISCALL void S4R_ISelectableSettlerRole_SetWord20(game::roles::ISelectableSettlerRole *self, int value)
+{
+    self->SetWord20((uint16_t)value);
+    ROLE_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint8_t S4R_ISelectableSettlerRole_ReturnFalse(game::roles::ISelectableSettlerRole *self)
+{
+    uint8_t result = self->ReturnFalse() ? 1 : 0;
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL int S4R_ISelectableSettlerRole_ReturnZero(game::roles::ISelectableSettlerRole *self)
+{
+    int result = self->ReturnZero();
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL uint32_t S4R_ISelectableSettlerRole_Flags(game::roles::ISelectableSettlerRole *self)
+{
+    uint32_t result = self->Flags();
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL uint32_t S4R_ISelectableSettlerRole_SetFlags(game::roles::ISelectableSettlerRole *self, uint32_t value)
+{
+    uint32_t result = self->SetFlags(value);
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL uint32_t S4R_ISelectableSettlerRole_AddFlags(game::roles::ISelectableSettlerRole *self, uint32_t bits)
+{
+    uint32_t result = self->AddFlags(bits);
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL uint32_t S4R_ISelectableSettlerRole_ClearFlags(game::roles::ISelectableSettlerRole *self, uint32_t bits)
+{
+    uint32_t result = self->ClearFlags(bits);
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_ISelectableSettlerRole_SetByKind(game::roles::ISelectableSettlerRole *self, int kind, int value)
+{
+    self->SetByKind(kind, value);
+    ROLE_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint32_t S4R_ISelectableSettlerRole_GetByKind(game::roles::ISelectableSettlerRole *self, int kind)
+{
+    uint32_t result = self->GetByKind(kind);
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_ISelectableSettlerRole_ResetBaseVtable(game::roles::ISelectableSettlerRole *self)
+{
+    self->ResetBaseVtable();
+    ROLE_NO_TAIL_JUMP();
+}
+
+CC_THISCALL game::roles::ISelectableSettlerRole *S4R_ISelectableSettlerRole_ScalarDeleting(game::roles::ISelectableSettlerRole *self, unsigned flags)
+{
+    auto result = self->ScalarDeleting(flags);
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
