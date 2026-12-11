@@ -37,6 +37,14 @@ helper structs in a `.cpp` file.
   -> simulation (`game::ecosector`, `game::movement`, `game::animals`, `game::roles`, `game::savegame`) -> scripting
   (`game::script`) -> networking (`game::net`) -> UI and flow (`game::states`).
 - One namespace per folder, named after it. The eco-sector classes are in `game::ecosector` (see below).
+- Roles (`game/roles/`, namespace `game::roles`): the shared layer stays at the top of the folder and is included by the
+  families, never the other way round: `ISettlerRole`, `ISelectableSettlerRole`, `RoleEvent`, `RoleConstants`, `GoalTable`,
+  and the building and pile interfaces `IBuildingRole`, `IPileRole`. The families are subfolders with one namespace each:
+  `game/roles/settlers/` -> `game::roles::settlers` (settler roles: the vtable has the settler-role base step 0x458F20 in slot 4),
+  `game/roles/buildings/` -> `game::roles::buildings` (building roles, derived from IBuildingRole),
+  `game/roles/piles/` -> `game::roles::piles` (pile roles, derived from IPileRole). A family header includes the shared
+  layer by its path (`"game/roles/ISettlerRole.hpp"`); the shared layer never includes a family header. Classify a role
+  by its vtable shape, not by its catalog name (CHJBRole, slot 4 = 0x458F20, is a settler role).
 - Target subgroups, by responsibility (one class per file; a group never depends on a more specific one):
   - `io::file`: opening, reading and seeking files through the game's file system: `CFile`, `CFileEx`, `CFileSystem`,
     `FileLookup`, `FileExists`.

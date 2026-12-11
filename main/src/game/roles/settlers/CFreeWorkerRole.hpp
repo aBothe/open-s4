@@ -1,0 +1,53 @@
+/* game/roles/settlers/CFreeWorkerRole.hpp - the free worker settler role (RTTI CFreeWorkerRole, vtable 0x5C715C, role id 5 = FREE_WORKER,
+   see RoleCatalog.hpp). PARTIAL: the small virtual slots are rebuilt here (0, 3, 5, 11, 18); the logic step (slot 7, 0x44A580),
+   the handler and the step functions (slots 8, 9, 10, 14, 16: 0x44AA70, 0x44B0B0, 0x44AB80, 0x44B0E0, 0x44B330) and
+   their helpers are still the original code (see CFreeWorkerRole.cpp).
+   The constructor (0x44A240) reads the role from the save stream and the dump (slot 1, 0x44A3A0) prints it: both stay original.
+   The derived fields start at 0x30 (ISettlerRole is 0x30 bytes); the float at +0x30 and +0x34 are read by the load and the dump
+   (not named yet). The byte at +0x2D is inside the base interface's union with walkStepX (+0x2C) and is addressed as a byte. */
+#ifndef S4R_CFREEWORKERROLE_HPP
+#define S4R_CFREEWORKERROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/ISettlerRole.hpp"
+
+/* CFreeWorkerRole.cpp */
+
+namespace game {
+namespace roles {
+namespace settlers {
+
+class CFreeWorkerRole : public ISettlerRole {
+public:
+    /* 0x44A210 (thiscall, no arguments; ret 0): virtual slot 0, the global at 0x629750 (its owner is not known) */
+    int GlobalValue();
+
+    /* 0x44A200 (thiscall, no arguments; ret 0): virtual slot 18, the role id of the free worker (5, FREE_WORKER) */
+    int RoleId();
+
+    /* 0x44A510 (thiscall, one argument: the settler; ret 4): virtual slot 3, unlinks the settler from its cell (0x526010) */
+    void Unlink(game::simulation::ObjectBase *settler);
+
+    /* 0x44A550 (thiscall, one argument: the settler; ret 4): virtual slot 5. The settler's walker (0x5257F0 with type 1 and the
+       settler's player, the byte at +0x20 shifted by 4) gets its slot 2 call with (-1, 0). Returns the walker. The this
+       pointer is not read (the original overwrites ecx with the argument). */
+    void *MakeWalker(game::simulation::ObjectBase *settler);
+
+    /* 0x44A520 (thiscall, one argument: the settler; ret 4): virtual slot 11. Unlinks the settler (0x526010), then the walk
+       floats (+0x24, +0x28) and the bytes +0x2C and +0x2D are zeroed. */
+    void ClearWalk(game::simulation::ObjectBase *settler);
+};
+
+}
+}
+}
+
+/* the hook entries (thiscall) */
+int CC_THISCALL S4R_CFreeWorkerRole_GlobalValue(game::roles::settlers::CFreeWorkerRole *self);
+int CC_THISCALL S4R_CFreeWorkerRole_RoleId(game::roles::settlers::CFreeWorkerRole *self);
+void CC_THISCALL S4R_CFreeWorkerRole_Unlink(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler);
+void *CC_THISCALL S4R_CFreeWorkerRole_MakeWalker(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CFreeWorkerRole_ClearWalk(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler);
+
+#endif

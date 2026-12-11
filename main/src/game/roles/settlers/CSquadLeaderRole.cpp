@@ -1,0 +1,63 @@
+/* CSquadLeaderRole.cpp - CSquadLeaderRole (CSquadLeaderRole.hpp): 0x44E500 (TypeId), 0x44E480 (Kind), 0x44E4F0 (Flag).
+   Not rebuilt yet (original code): the constructor 0x45D170 (calls the soldier's constructor 0x45B200), the constructor
+   body 0x45D1A0 (exception frame and a stream read), the secondary-subobject functions 0x45D370, 0x45D3A0, 0x45D4C0,
+   0x45D4F0, 0x45D520, the scalar deleting destructor 0x44E510 (which calls 0x44E530 and frees the object when bit 1 of
+   its argument is set) and the overrides 0x45D250, 0x45D340, 0x45D310 (they call the soldier's 0x45B590, 0x45B8C0,
+   0x45B7D0). The other slots are the soldier's functions (CSoldierRole.cpp). */
+#include "s4.h"
+#include "game/roles/settlers/CSquadLeaderRole.hpp"
+
+/* the squad leader's type id (slot 0, 0x44E500 reads it) */
+#define SQUAD_LEADER_TYPE_ID  GAME_VAR(int, 0x0062C038)
+/* the squad leader's kind number (slot 18, 0x44E480): the SQUAD_LEADER role id (0x17) */
+#define SQUAD_LEADER_KIND     0x17
+
+namespace game {
+namespace roles {
+namespace settlers {
+
+/* 0x44E500 (thiscall, no arguments; ret 0) */
+int CSquadLeaderRole::TypeId()
+{
+    return SQUAD_LEADER_TYPE_ID;
+}
+
+/* 0x44E480 (thiscall, no arguments; ret 0) */
+int CSquadLeaderRole::Kind()
+{
+    return SQUAD_LEADER_KIND;
+}
+
+/* 0x44E4F0 (thiscall, no arguments; ret 0): returns false */
+bool CSquadLeaderRole::Flag()
+{
+    return false;
+}
+
+}
+}
+}
+
+/* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
+#define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
+
+CC_THISCALL int S4R_CSquadLeaderRole_TypeId(game::roles::settlers::CSquadLeaderRole *self)
+{
+    auto result = self->TypeId();
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL int S4R_CSquadLeaderRole_Kind(game::roles::settlers::CSquadLeaderRole *self)
+{
+    auto result = self->Kind();
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL uint8_t S4R_CSquadLeaderRole_Flag(game::roles::settlers::CSquadLeaderRole *self)
+{
+    auto result = self->Flag() ? 1 : 0;
+    ROLE_NO_TAIL_JUMP();
+    return (uint8_t)result;
+}

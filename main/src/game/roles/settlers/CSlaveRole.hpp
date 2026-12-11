@@ -1,0 +1,84 @@
+/* game/roles/settlers/CSlaveRole.hpp - the slave's settler role (RTTI CSlaveRole, vtable 0x5C9504), see s4.h.
+   The object is 0x38 bytes (the factory at 0x4561B0 pushes 0x38): the 0x30 bytes of ISettlerRole, then two dwords.
+   Rebuilt: the constructor 0x45A270, the scalar deleting destructor 0x45A2C0 and the slots 0 and 18 (TypeId, Kind),
+   3 (CleanWalk), 5 (CreateWalk), 11 (Reset), 15 (Slot15), 16 (Release) and 19 (IsFree). The other own slots (1, 7, 8,
+   9, 10, 14, 33) are still the original code (see CSlaveRole.cpp). */
+#ifndef S4R_CSLAVEROLE_HPP
+#define S4R_CSLAVEROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/movement/CWalking.hpp"
+#include "game/roles/ISettlerRole.hpp"
+
+/* CSlaveRole.cpp */
+
+namespace game {
+namespace roles {
+namespace settlers {
+
+class CSlaveRole : public ISettlerRole {
+public:
+    /* 0x45A270 (thiscall, no arguments; ret 0; returns this): the constructor. It calls the ISettlerRole constructor
+       0x4586C0, stores the vtable and sets the two dwords (-1 at +0x2C, -1 at +0x30, 0 at +0x34) */
+    CSlaveRole *Construct();
+
+    /* 0x45A2C0 (slot 2, thiscall, one argument: the flags; ret 4): the scalar deleting destructor. The base destructor
+       0x45A2E0 (ISettlerRole's, vtable 0x5C67A8) runs, then the object is freed when bit 0 of the flags is set */
+    CSlaveRole *ScalarDelete(unsigned flags);
+
+    /* 0x45A2B0 (slot 0, thiscall; ret 0): the role's type id (the global at 0x62BF14) */
+    int TypeId();
+
+    /* 0x45A2A0 (slot 18, thiscall; ret 0): the slave's kind number (0x11) */
+    int Kind();
+
+    /* 0x45A420 (slot 3, thiscall, one argument: the settler; ret 4): the walk's cleanup (0x526010) on the settler */
+    void CleanWalk(game::simulation::ObjectBase *settler);
+
+    /* 0x45A470 (slot 5, thiscall, one argument: the settler; ret 4; returns the walk): a walk of type 0 for the settler's
+       kind (byte +0x20 >> 4), started with (-1, 0) through the walk's virtual slot 2 */
+    game::movement::CWalking *CreateWalk(game::simulation::ObjectBase *settler);
+
+    /* 0x45A430 (slot 11, thiscall, one argument: the settler; ret 4): the walk's cleanup on the settler (CleanWalk), then
+       the dwords at +0x2C, +0x30 and +0x34 are reset to -1, -1 and 0 */
+    void Reset(game::simulation::ObjectBase *settler);
+
+    /* 0x45B050 (slot 15, thiscall, one argument; ret 4): always false (its use is not known) */
+    uint8_t Slot15(int unused);
+
+    /* 0x45AD90 (slot 19, thiscall; ret 0): 1 when the role has no target object (+0x20 is 0) and the state is not 0x1B,
+       otherwise 0 */
+    int IsFree();
+
+    /* 0x45AFA0 (slot 16, thiscall, two arguments: the settler, the value; ret 8): the release. Calls the original 0x45B090,
+       then, when a target object exists (+0x20), traces it and calls the object's slot 16 with the settler's id. Returns 0 */
+    uint8_t Release(game::simulation::ObjectBase *settler, int value);
+
+    /* the two dwords after the settler role's 0x30 bytes (the constructor and Reset set them) */
+    int32_t field30;    /* +0x30: set to -1 by the constructor and Reset (meaning not known) */
+    int32_t field34;    /* +0x34: set to 0 by the constructor and Reset (meaning not known) */
+
+    /* +0x2C: the dword the constructor and Reset write (-1); the base role's byte2C is its low byte */
+    int32_t &Dword2C();
+};
+
+static_assert(sizeof(CSlaveRole) == 0x38, "the slave object is 0x38 bytes");
+
+}
+}
+}
+
+/* the hook entries (thiscall) */
+game::roles::settlers::CSlaveRole *CC_THISCALL S4R_CSlaveRole_Ctor(game::roles::settlers::CSlaveRole *self);
+game::roles::settlers::CSlaveRole *CC_THISCALL S4R_CSlaveRole_ScalarDelete(game::roles::settlers::CSlaveRole *self, unsigned flags);
+int CC_THISCALL S4R_CSlaveRole_TypeId(game::roles::settlers::CSlaveRole *self);
+int CC_THISCALL S4R_CSlaveRole_Kind(game::roles::settlers::CSlaveRole *self);
+void CC_THISCALL S4R_CSlaveRole_CleanWalk(game::roles::settlers::CSlaveRole *self, game::simulation::ObjectBase *settler);
+game::movement::CWalking *CC_THISCALL S4R_CSlaveRole_CreateWalk(game::roles::settlers::CSlaveRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CSlaveRole_Reset(game::roles::settlers::CSlaveRole *self, game::simulation::ObjectBase *settler);
+uint8_t CC_THISCALL S4R_CSlaveRole_Slot15(game::roles::settlers::CSlaveRole *self, int unused);
+int CC_THISCALL S4R_CSlaveRole_IsFree(game::roles::settlers::CSlaveRole *self);
+uint8_t CC_THISCALL S4R_CSlaveRole_Release(game::roles::settlers::CSlaveRole *self, game::simulation::ObjectBase *settler, int value);
+
+#endif

@@ -1,0 +1,77 @@
+/* game/roles/settlers/CDarkGardenerRole.hpp - the dark gardener settler role (RTTI CDarkGardenerRole, vtable 0x5C6A60, role id 0xE =
+   DARK_GARDENER). Its queue struct is at +0x2C (the byte of ISettlerRole::byte2C), the list sentinel at +0x30, the count
+   at +0x34. The role is constructed inline by the role factory at 0x456250 (the sentinel node, 0x20 bytes, is allocated
+   there; the object size is not found yet).
+   Rebuilt: the queue step (virtual slot 9, 0x446FD0), the queue reset (slot 3, 0x446BA0), the start of a job (slot 11,
+   0x446C00), the task creation (slot 5, 0x446C50) and the type id (slot 18, 0x446880). The release is the base release
+   0x459470 (virtual slot 16 of this vtable, no own function).
+   Still the original code: the logic step (slot 10, 0x446D80), the goal handler (slot 14, 0x447020), the state switch of
+   slot 7 (0x446C80), the slots 0 (0x446890), 1 (0x446A10) and 2 (0x4468A0), and the constructor and the destructor. */
+#ifndef S4R_CDARKGARDENERROLE_HPP
+#define S4R_CDARKGARDENERROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/ISettlerRole.hpp"
+
+/* CDarkGardenerRole.cpp */
+
+namespace game {
+namespace roles {
+namespace settlers {
+
+class CDarkGardenerRole : public ISettlerRole {
+public:
+    /* 0x446FD0 (thiscall, one argument: the settler; ret 4). Virtual slot 9: the queue step (the same walk as the
+       gardener's queue step, CGardenerRole::QueueStep) and the logic step. */
+    void QueueStep(game::simulation::ObjectBase *settler);
+
+    /* 0x446BA0 (thiscall, one argument: the settler; ret 4). Virtual slot 3: starts the settler's queue at this role's
+       struct (+0x2C) and skips the entries counted by the role's byte +0x0C. */
+    void ResetQueue(game::simulation::ObjectBase *settler);
+
+    /* 0x446C00 (thiscall, one argument: the settler; ret 4). Virtual slot 11: the settler's job reset (0x526010), the
+       settler's flags |= 0x32000, the role's cell marks and counters cleared, the settler id into word +0x12. */
+    void Start(game::simulation::ObjectBase *settler);
+
+    /* 0x446C50 (thiscall, one argument: the settler; ret 4). Virtual slot 5: creates the task object (0x5257F0 with the
+       settler's kind) and initialises it through its slot 2 with (-1, 0). Returns the task. */
+    void *NewTask(game::simulation::ObjectBase *settler);
+
+    /* 0x446880 (thiscall, no arguments; ret 0). Virtual slot 18: the role id of the dark gardener (0xE). */
+    int TypeId();
+
+    /* the role's own fields from +0x30 (a nested struct keeps the class standard-layout for offsetof: the base already has
+       data members). The queue struct the settler points to is at +0x2C (ISettlerRole::byte2C is its flag byte). */
+    struct Fields {
+        void   *queueList;  /* +0x30: the sentinel node of the list (node[0] = next, node[1] = prev) */
+        int     queueCount; /* +0x34: the number of entries of the list */
+        int     dword38;    /* +0x38: zeroed by Start; not identified */
+        int     dword3C;    /* +0x3C: zeroed by Start; not identified */
+        int     dword40;    /* +0x40: -1 after Start; not identified */
+        int     dword44;    /* +0x44: -1 after Start; not identified */
+        int     dword48;    /* +0x48: zeroed by Start; not identified */
+        int     dword4C;    /* +0x4C: zeroed by Start; not identified */
+    };
+
+    Fields fields;  /* at +0x30 */
+};
+
+static_assert(sizeof(CDarkGardenerRole::Fields) == 0x20, "the fields are 0x20 bytes: +0x30 to +0x50");
+static_assert(offsetof(CDarkGardenerRole::Fields, queueList) == 0x00, "queueList at +0x30");
+static_assert(offsetof(CDarkGardenerRole::Fields, queueCount) == 0x04, "queueCount at +0x34");
+static_assert(offsetof(CDarkGardenerRole::Fields, dword38) == 0x08, "dword38 at +0x38");
+static_assert(offsetof(CDarkGardenerRole::Fields, dword4C) == 0x1C, "dword4C at +0x4C");
+
+}
+}
+}
+
+/* the hook entries (thiscall) */
+void CC_THISCALL S4R_CDarkGardenerRole_QueueStep(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CDarkGardenerRole_ResetQueue(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CDarkGardenerRole_Start(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler);
+void *CC_THISCALL S4R_CDarkGardenerRole_NewTask(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler);
+int CC_THISCALL S4R_CDarkGardenerRole_TypeId(game::roles::settlers::CDarkGardenerRole *self);
+
+#endif

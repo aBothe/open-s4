@@ -1,0 +1,41 @@
+/* game/roles/settlers/CSquadLeaderRole.hpp - the squad leader's settler role (RTTI CSquadLeaderRole; primary vtable 0x5C7730 at
+   +0x00, the ISettlerRole vtable 0x5C7718 at +0x30; the five own slots of 0x5C7718 are 0x45D370, 0x45D3A0, 0x45D4C0,
+   0x45D4F0, 0x45D520). The constructor 0x45D170 calls the soldier's constructor 0x45B200, so the class derives from
+   CSoldierRole. Only the overrides rebuilt here are declared; the others are the soldier's (see CSquadLeaderRole.cpp). */
+#ifndef S4R_CSQUADLEADERROLE_HPP
+#define S4R_CSQUADLEADERROLE_HPP
+
+#include "msvc6.h"
+#include "game/roles/settlers/CSoldierRole.hpp"
+
+/* CSquadLeaderRole.cpp */
+
+namespace game {
+namespace roles {
+namespace settlers {
+
+class CSquadLeaderRole : public CSoldierRole {
+public:
+    /* 0x44E500 (thiscall, no arguments; ret 0): virtual slot 0 of the primary vtable, the role's type id (the global at
+       0x62C038); overrides CSoldierRole::TypeId */
+    int TypeId();
+
+    /* 0x44E480 (thiscall, no arguments; ret 0): virtual slot 18 of the primary vtable, the squad leader's kind number
+       (0x17, the SQUAD_LEADER role id of RoleCatalog.hpp); overrides CSoldierRole::Kind */
+    int Kind();
+
+    /* 0x44E4F0 (thiscall, no arguments; ret 0): virtual slot 33 of the primary vtable; returns false (a flag the
+       squad leader does not set; its meaning is not known, the name is after the result) */
+    bool Flag();
+};
+
+}
+}
+}
+
+/* the hook entries (thiscall) */
+int CC_THISCALL S4R_CSquadLeaderRole_TypeId(game::roles::settlers::CSquadLeaderRole *self);
+int CC_THISCALL S4R_CSquadLeaderRole_Kind(game::roles::settlers::CSquadLeaderRole *self);
+uint8_t CC_THISCALL S4R_CSquadLeaderRole_Flag(game::roles::settlers::CSquadLeaderRole *self);
+
+#endif

@@ -1,0 +1,107 @@
+/* CSaboteurRole.cpp - CSaboteurRole (CSaboteurRole.hpp): 0x452970 (TypeId), 0x452960 (Kind), 0x45CFF0 (CreateWalk),
+   0x452980 (ScalarDeleting), 0x4529A0 (ResetVtable).
+   Not rebuilt (original code): the vtable 0x5C7F68 slots 0 to 5 (0x47B350, 0x45CD60, 0x45CFB0, 0x452BB0, 0x45CF80, 0x606C40),
+   the constructor and the state functions (0x45B710, 0x45B8C0, 0x45BE40, 0x45C550, 0x45C1E0, 0x45C600, 0x45D010, 0x45D050,
+   0x45D060), 0x452A60, 0x452AC0, 0x452AE0 and the walk / save functions of slots 6 to 38. */
+#include "s4.h"
+#include "game/roles/settlers/CSaboteurRole.hpp"
+#include "game/ObjectBase.hpp"
+#include "game/movement/CWalking.hpp"
+
+/* the vtable of the ISelectableSettlerRole part of CSaboteurRole, stored by the destructor body 0x4529A0 */
+#define SABOTEUR_VTABLE       0x005C7F80   /* the interface part at +0 */
+#define SABOTEUR_OWN_VTABLE   0x005C7F68   /* the saboteur's own vtable at +0x30 */
+#define SABOTEUR_TYPE_ID      GAME_VAR(int, 0x0062A004)  /* the role's type id (slot 0), the global read by 0x452970 */
+#define SABOTEUR_KIND         0xA                         /* the saboteur's kind number (slot 18) */
+#define SABOTEUR_WALK_TYPE    0                           /* the walk type passed to CWalking::Create (the first argument) */
+
+/* the destructor body that the saboteur's destructor tail-jumps to (ret 0, thiscall) */
+#define ORIG_45B2D0  ((void (CC_THISCALL *)(void *))0x0045B2D0)
+
+/* the macro of the hook thunks: the thunk keeps its own ret N (no tail jump, see CGeologistRole.cpp) */
+#define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
+
+namespace game {
+namespace roles {
+namespace settlers {
+
+/* 0x452970 (thiscall, no arguments; ret 0) */
+int CSaboteurRole::TypeId()
+{
+    return SABOTEUR_TYPE_ID;
+}
+
+/* 0x452960 (thiscall, no arguments; ret 0) */
+int CSaboteurRole::Kind()
+{
+    return SABOTEUR_KIND;
+}
+
+/* 0x45CFF0 (one argument: the settler; ret 4). The original takes the settler from the stack into ecx, so the role
+   object (ecx on entry) is not used. The walk is created as CGeologistRole::CreateWalk creates its walk, without the
+   start call. The original function at 0x45CFF0 is shared with CShamanRole (the same code, walk type 0), and that
+   class's thunk is the one hooked: S4R_CSaboteurRole_CreateWalk is not in kHooks. */
+game::movement::CWalking *CSaboteurRole::CreateWalk(game::simulation::ObjectBase *settler)
+{
+    int kind = (uint8_t)settler->byte20 >> 4;
+    return game::movement::CWalking::Create(SABOTEUR_WALK_TYPE, kind);
+}
+
+/* 0x452980 (thiscall, one argument: the flags; ret 4; returns this) */
+CSaboteurRole *CSaboteurRole::ScalarDeleting(unsigned flags)
+{
+    ResetVtable();
+    if (flags & 1)
+        game_delete(this);
+    return this;
+}
+
+/* 0x4529A0 (thiscall, no arguments; ret 0): stores the vtable 0x5C7F80 at +0 and 0x5C7F68 at +0x30, then the original
+   tail-jumps to 0x45B2D0 (the destructor body that the soldier shares; it stores the soldier vtables 0x5C967C / 0x5C9664
+   and frees the list at +0x58). The rebuild calls it and returns, so the thunk keeps its own ret 0.
+   Uncertain (see the report): the saboteur's destructor ends in the soldier's destructor body; kept as the original does. */
+void CSaboteurRole::ResetVtable()
+{
+    *reinterpret_cast<uint32_t *>(this) = SABOTEUR_VTABLE;
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(this) + 0x30) = SABOTEUR_OWN_VTABLE;
+    ORIG_45B2D0(this);
+    ROLE_NO_TAIL_JUMP();
+}
+
+}
+}
+}
+
+CC_THISCALL int S4R_CSaboteurRole_TypeId(game::roles::settlers::CSaboteurRole *self)
+{
+    int result = self->TypeId();
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL int S4R_CSaboteurRole_Kind(game::roles::settlers::CSaboteurRole *self)
+{
+    int result = self->Kind();
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL game::movement::CWalking *S4R_CSaboteurRole_CreateWalk(game::roles::settlers::CSaboteurRole *self, game::simulation::ObjectBase *settler)
+{
+    auto result = self->CreateWalk(settler);
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL game::roles::settlers::CSaboteurRole *S4R_CSaboteurRole_ScalarDeleting(game::roles::settlers::CSaboteurRole *self, unsigned flags)
+{
+    auto result = self->ScalarDeleting(flags);
+    ROLE_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CSaboteurRole_ResetVtable(game::roles::settlers::CSaboteurRole *self)
+{
+    self->ResetVtable();
+    ROLE_NO_TAIL_JUMP();
+}

@@ -1,0 +1,204 @@
+/* CDoorRole.cpp - CDoorRole (CDoorRole.hpp): 0x449A00, 0x4499F0, 0x449AC0, 0x4499C0, 0x4499D0, 0x444A80, 0x449A10,
+   0x449A20, 0x449A90, 0x4499E0, 0x449B70, 0x449B40, 0x449AE0. Not rebuilt: the dump (0x449A60, slot 1), the deleting
+   destructor (0x449A30, slot 2) and the load constructor (0x44997B). */
+#include "s4.h"
+#include "game/roles/settlers/CDoorRole.hpp"
+#include "game/roles/GoalTable.hpp"
+#include "game/roles/RoleConstants.hpp"
+#include "game/roles/RoleEvent.hpp"
+#include "game/ObjectBase.hpp"
+
+/* the role id of the door (the value of slot 18) */
+#define DOOR_ROLE_ID          0x15
+
+/* the global that limits the settler's byte21 (0x449A90 copies it, 0x449AE0 compares it as a dword; the owner is not known) */
+#define DOOR_LIMIT_GLOBAL     GAME_VAR(uint32_t, 0x0072C3E8)
+
+/* the global of slot 0 (-1 until the game sets it; the owner is not known) */
+#define DOOR_GLOBAL_VALUE     GAME_VAR(int, 0x006296F8)
+
+/* the settler flag bit set by the goal events (SETTLER_FLAG_HANDLED in RoleConstants.hpp) and the manager task of a door */
+#define DOOR_TASK_MANAGER     0xF
+
+/* original functions still called */
+#define ORIG_526010  ((void (CC_CDECL *)(void *))0x00526010)   /* cdecl, one argument (the settler): unlinks it from its cell */
+
+namespace game {
+namespace roles {
+namespace settlers {
+
+/* 0x449A00 (thiscall, no arguments; ret 0) */
+int CDoorRole::GlobalValue()
+{
+    return DOOR_GLOBAL_VALUE;
+}
+
+/* 0x4499F0 (thiscall, no arguments; ret 0) */
+int CDoorRole::RoleId()
+{
+    return DOOR_ROLE_ID;
+}
+
+/* 0x449AC0 (thiscall, one argument: the settler; ret 4) */
+void CDoorRole::Unlink(game::simulation::ObjectBase *settler)
+{
+    if (settler != nullptr)
+        ORIG_526010(settler);
+}
+
+/* 0x4499C0 (thiscall, one argument; ret 4) */
+int CDoorRole::Slot5(int unused)
+{
+    (void)unused;
+    return 0;
+}
+
+/* 0x4499D0 (thiscall, one argument; ret 4) */
+void CDoorRole::Slot7(int unused)
+{
+    (void)unused;
+}
+
+/* 0x444A80 (thiscall, one argument; ret 4) */
+void CDoorRole::Slot8(int unused)
+{
+    (void)unused;
+}
+
+/* 0x449A10 (thiscall, one argument: the settler; ret 4) */
+void CDoorRole::ReleaseStep(game::simulation::ObjectBase *settler)
+{
+    (void)settler;
+}
+
+/* 0x449A20 (thiscall, one argument: the settler; ret 4) */
+void CDoorRole::LogicStep(game::simulation::ObjectBase *settler)
+{
+    (void)settler;
+}
+
+/* 0x449A90 (thiscall, one argument: the settler; ret 4). Null settler: nothing. */
+void CDoorRole::Assign(game::simulation::ObjectBase *settler)
+{
+    if (settler == nullptr)
+        return;
+    word12 = settler->id;
+    ORIG_526010(settler);
+    settler->byte21 = (uint8_t)DOOR_LIMIT_GLOBAL;
+}
+
+/* 0x4499E0 (thiscall, two arguments: the settler, the event; ret 8) */
+void CDoorRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev)
+{
+    (void)settler;
+    (void)ev;
+}
+
+/* 0x449B70 (thiscall, two arguments: the settler, the value; ret 8). Returns false (al = 0) in every case. */
+uint8_t CDoorRole::Release(game::simulation::ObjectBase *settler, int value)
+{
+    (void)value;
+    if (word20 != 0) {
+        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[word20];
+        /* the manager of the target object: a field beyond ObjectBase's 0x24 bytes (the object's +0x58) */
+        void *manager = *(void **)((uint8_t *)target + 0x58);
+        ((void (CC_THISCALL *)(void *, int))VFUNC(manager, 20))(manager, (int)settler->id);
+    }
+    return 0;
+}
+
+/* 0x449B40 (thiscall, one argument: the value; ret 4). Returns the value. */
+int CDoorRole::CheckTask(int value)
+{
+    if (value > 0) {
+        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[word12];
+        if ((target->field14 & SETTLER_FLAG_HANDLED) == 0)
+            target->SetTaskByManager(DOOR_TASK_MANAGER);
+    }
+    return value;
+}
+
+/* 0x449AE0 (thiscall, one argument: the settler; ret 4). The goal entry is the 44-byte entry of the settler's kind (byte20 & 0xF)
+   and its word0C; the byte at its +2 is the limit of the settler's byte21. */
+void CDoorRole::CountGoal(game::simulation::ObjectBase *settler)
+{
+    unsigned kind = settler->byte20 & 0xF;
+    uint8_t *entry = GoalTable::Entry(kind, settler->word0C);
+
+    /* the settler's byte21 (virtual slot 10 of ObjectBase, GetByte21) */
+    unsigned count = ((unsigned (CC_THISCALL *)(void *))VFUNC(settler, 10))(settler);
+    if (count < entry[2]) {
+        if (count < DOOR_LIMIT_GLOBAL)
+            settler->byte21 = (uint8_t)(settler->byte21 + 1);
+        settler->SetTaskByManager(DOOR_TASK_MANAGER);
+    }
+}
+
+}
+}
+}
+
+CC_THISCALL int S4R_CDoorRole_GlobalValue(game::roles::settlers::CDoorRole *self)
+{
+    return self->GlobalValue();
+}
+
+CC_THISCALL int S4R_CDoorRole_RoleId(game::roles::settlers::CDoorRole *self)
+{
+    return self->RoleId();
+}
+
+CC_THISCALL void S4R_CDoorRole_Unlink(game::roles::settlers::CDoorRole *self, game::simulation::ObjectBase *settler)
+{
+    self->Unlink(settler);
+}
+
+CC_THISCALL int S4R_CDoorRole_Slot5(game::roles::settlers::CDoorRole *self, int unused)
+{
+    return self->Slot5(unused);
+}
+
+CC_THISCALL void S4R_CDoorRole_Slot7(game::roles::settlers::CDoorRole *self, int unused)
+{
+    self->Slot7(unused);
+}
+
+CC_THISCALL void S4R_CDoorRole_Slot8(game::roles::settlers::CDoorRole *self, int unused)
+{
+    self->Slot8(unused);
+}
+
+CC_THISCALL void S4R_CDoorRole_ReleaseStep(game::roles::settlers::CDoorRole *self, game::simulation::ObjectBase *settler)
+{
+    self->ReleaseStep(settler);
+}
+
+CC_THISCALL void S4R_CDoorRole_LogicStep(game::roles::settlers::CDoorRole *self, game::simulation::ObjectBase *settler)
+{
+    self->LogicStep(settler);
+}
+
+CC_THISCALL void S4R_CDoorRole_Assign(game::roles::settlers::CDoorRole *self, game::simulation::ObjectBase *settler)
+{
+    self->Assign(settler);
+}
+
+CC_THISCALL void S4R_CDoorRole_HandleEvent(game::roles::settlers::CDoorRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
+{
+    self->HandleEvent(settler, ev);
+}
+
+CC_THISCALL uint8_t S4R_CDoorRole_Release(game::roles::settlers::CDoorRole *self, game::simulation::ObjectBase *settler, int value)
+{
+    return self->Release(settler, value);
+}
+
+CC_THISCALL int S4R_CDoorRole_CheckTask(game::roles::settlers::CDoorRole *self, int value)
+{
+    return self->CheckTask(value);
+}
+
+CC_THISCALL void S4R_CDoorRole_CountGoal(game::roles::settlers::CDoorRole *self, game::simulation::ObjectBase *settler)
+{
+    self->CountGoal(settler);
+}

@@ -1,0 +1,93 @@
+/* game/roles/settlers/CHouseWorkerRole.hpp - the house worker settler role (RTTI CHouseWorkerRole, vtable 0x5C7890), see s4.h.
+   The shared role of the production workers (stone cutter, woodworker, sawmill worker and others, per the game) and
+   candidate for the planter (PLANTER, role id 6; see RoleCatalog.hpp). Raw offsets used for the fields the base
+   interface does not name: +0x24 and +0x28 (floats, the walk target), +0x2C and +0x30 (floats, the walk step).
+   In this class the base interface's byte at +0x2C is a float (the walk step). */
+#ifndef S4R_CHOUSEWORKERROLE_HPP
+#define S4R_CHOUSEWORKERROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/ISettlerRole.hpp"
+#include "game/roles/RoleEvent.hpp"
+
+/* CHouseWorkerRole.cpp */
+
+namespace game {
+namespace roles {
+namespace settlers {
+
+class CHouseWorkerRole : public ISettlerRole {
+public:
+    /* 0x44F3D0 (thiscall, one argument: the settler; ret 4): the logic step, the state switch on the role's state byte
+       at +0x04 (states 0 to 5, 0xA, 0x11, 0x18; the original indexes the jump table with the state directly). Virtual slot 10. */
+    void LogicUpdate(game::simulation::ObjectBase *settler);
+
+    /* 0x44F720 (thiscall, two arguments: the settler, the event; ret 8): the goal events (types 1, 3, 4, 9; other events
+       are passed on through the settler's flags 0x20000000 and the manager). Virtual slot 14. */
+    void HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev);
+
+    /* 0x44F6F0 (thiscall, one argument: the settler; ret 4): takes the next settler of the role's queue (+0x5C) and runs
+       the logic step (slot 10), or sets the state to 0x11 when the queue is empty. Virtual slot 9. */
+    void PopAndUpdate(game::simulation::ObjectBase *settler);
+
+    /* 0x44F449 (state 0 of the logic step): the walk target from the role's offsets (+0x0E, +0x10 as the signed
+       x and y), with the floats at +0x24 and +0x28, computed with the cell metric (12 and 24). */
+    void WalkTarget(game::simulation::ObjectBase *settler);
+
+    /* 0x44F010 (thiscall, one argument: the settler; ret 4): the walk's cleanup of the settler (0x526010). Virtual slot 3. */
+    void UnregisterWalk(game::simulation::ObjectBase *settler);
+
+    /* 0x44F020 (thiscall, one argument: the settler; ret 4): the cleanup (0x526010), then the walk floats +0x24 and +0x28 are
+       zeroed. Virtual slot 11. */
+    void ClearWalk(game::simulation::ObjectBase *settler);
+
+    /* 0x44F040 (thiscall, one argument: the settler; ret 4): makes the walker of the settler's player (0x5257F0 with the
+       type 1 and the player), calls the walker's slot 2 with (-1, 0) and returns the walker. Virtual slot 5. */
+    void *MakeWalker(game::simulation::ObjectBase *settler);
+
+    /* 0x44EEB0 (thiscall, no arguments): the constant 4 (the role's kind size). Virtual slot 18. */
+    int Kind();
+
+    /* 0x44F070 (thiscall, one argument: the settler; ret 4): the per-tick step of the settler's task: the base step
+       (0x458CE0), then the state switch (states 0 to 6) on the role's bytes +6 and +7 (the work counters), the manager
+       of the work place (its slot 14) and the object's slot 6 with -1. Virtual slot 7. */
+    void TickStep(game::simulation::ObjectBase *settler);
+
+    /* 0x44F300 (thiscall, one argument: the settler; ret 4): the walk advance. State 0: the settler's byte +0x24 becomes
+       (byte24 + word8) mod byte7 (1 if that is 0 and byte7 > 1), then the walk floats +0x24 and +0x28 are added the
+       floats +0x2C and +0x30 word8 times. State 4: byte24 - word8 (0 if not positive). State 5: byte24 + word8 when
+       below byte7, else byte7 - 1. Other states: nothing. Virtual slot 8. */
+    void WalkAdvance(game::simulation::ObjectBase *settler);
+
+    /* the release step of the role (virtual slot 9, 0x451600-style, one argument): the walk is done for this tick */
+    void ReleaseStep(game::simulation::ObjectBase *settler);
+
+    /* 0x44EED0 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor. Sets the vtable back to the
+       base interface (0x5C67A8, as 0x44ED70 does) and frees the object when the flag's bit 0 is set (0x5AFEF6).
+       Virtual slot 2. */
+    void Destroy(unsigned flags);
+
+    float walkStepY;   /* +0x30: the house worker's walk step, y (the base has the walk target and the step x) */
+};
+
+static_assert(offsetof(CHouseWorkerRole, state) == 0x04, "state");
+static_assert(offsetof(CHouseWorkerRole, walkStepY) == 0x30, "walkStepY");
+
+}
+}
+}
+
+/* the hook entries (thiscall) */
+void CC_THISCALL S4R_CHouseWorkerRole_LogicUpdate(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CHouseWorkerRole_HandleEvent(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
+void CC_THISCALL S4R_CHouseWorkerRole_PopAndUpdate(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CHouseWorkerRole_UnregisterWalk(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CHouseWorkerRole_ClearWalk(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
+void *CC_THISCALL S4R_CHouseWorkerRole_MakeWalker(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
+int CC_THISCALL S4R_CHouseWorkerRole_Kind(game::roles::settlers::CHouseWorkerRole *self);
+game::roles::settlers::CHouseWorkerRole *CC_THISCALL S4R_CHouseWorkerRole_ScalarDeleting(game::roles::settlers::CHouseWorkerRole *self, unsigned flags);
+void CC_THISCALL S4R_CHouseWorkerRole_TickStep(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CHouseWorkerRole_WalkAdvance(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler);
+
+#endif

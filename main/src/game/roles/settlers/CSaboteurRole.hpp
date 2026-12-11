@@ -1,0 +1,52 @@
+/* game/roles/settlers/CSaboteurRole.hpp - the saboteur's settler role (RTTI CSaboteurRole, vtables 0x5C7F68 and 0x5C7F80).
+   The object's first part is the ISelectableSettlerRole subobject (vtable 0x5C7F80 at +0x00, shared slots with the
+   vtable 0x5C7F68 that starts at +0x30, as the RTTI offset 48 says). Only the functions below are rebuilt; the rest of
+   the vtable (the walk, the state machines, the save) is still the original code. The object size is not known. */
+#ifndef S4R_CSABOTEURROLE_HPP
+#define S4R_CSABOTEURROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/movement/CWalking.hpp"
+#include "game/roles/ISelectableSettlerRole.hpp"
+
+/* CSaboteurRole.cpp */
+
+namespace game {
+namespace roles {
+namespace settlers {
+
+class CSaboteurRole : public ISelectableSettlerRole {
+public:
+    /* 0x452970 (thiscall, no arguments; ret 0): virtual slot 0 of the 0x5C7F80 part, the role's type id (the global at 0x62A004) */
+    int TypeId();
+
+    /* 0x452960 (thiscall, no arguments; ret 0): virtual slot 18 of the 0x5C7F80 part, the saboteur's kind number (0xA) */
+    int Kind();
+
+    /* 0x45CFF0 (one argument: the settler; ret 4; returns the walk): virtual slot 5 of the 0x5C7F80 part. The original does
+       not use this: it takes the settler from the stack into ecx. Creates a walk of type 0 for the settler's kind
+       (byte +0x20 >> 4) and returns it (no start of the walk, unlike CGeologistRole::CreateWalk). */
+    game::movement::CWalking *CreateWalk(game::simulation::ObjectBase *settler);
+
+    /* 0x452980 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2 of the 0x5C7F80 part, the scalar
+       deleting destructor. Runs the destructor body 0x4529A0 and frees the object when bit 0 of the flags is set. */
+    CSaboteurRole *ScalarDeleting(unsigned flags);
+
+    /* 0x4529A0 (thiscall, no arguments; ret 0): the destructor body; stores the vtables 0x5C7F80 at +0 and 0x5C7F68 at +0x30,
+       then the original destructor body 0x45B2D0 (called, not jumped to; see the .cpp) */
+    void ResetVtable();
+};
+
+}
+}
+}
+
+/* the hook entries (thiscall) */
+int CC_THISCALL S4R_CSaboteurRole_TypeId(game::roles::settlers::CSaboteurRole *self);
+int CC_THISCALL S4R_CSaboteurRole_Kind(game::roles::settlers::CSaboteurRole *self);
+game::movement::CWalking *CC_THISCALL S4R_CSaboteurRole_CreateWalk(game::roles::settlers::CSaboteurRole *self, game::simulation::ObjectBase *settler);
+game::roles::settlers::CSaboteurRole *CC_THISCALL S4R_CSaboteurRole_ScalarDeleting(game::roles::settlers::CSaboteurRole *self, unsigned flags);
+void CC_THISCALL S4R_CSaboteurRole_ResetVtable(game::roles::settlers::CSaboteurRole *self);
+
+#endif

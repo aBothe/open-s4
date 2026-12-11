@@ -1,0 +1,46 @@
+/* game/roles/settlers/CMushroomFarmerRole.hpp - the mushroom farmer settler role (RTTI CMushroomFarmerRole, vtable 0x5C7B54, role id
+   0xF = MUSHROOMFARMER). No own fields are named yet: the rebuilt functions use the ISettlerRole fields only (state, word20,
+   and the settler's id and flags through the pointer).
+   Rebuilt: the queue step (virtual slot 9, 0x450A90), the release (slot 16, 0x450CD0) and the type id (slot 18, 0x450570).
+   Still the original code: the logic step (slot 10, 0x4508D0), the goal handler (slot 14, 0x450AC0), the slots 8 (0x450850),
+   5 (0x4506D0), 7 (0x450700), 11 (0x4506C0), 15 (0x450D10) and the slots 0 to 3 (0x450580, 0x450650, 0x450590, 0x4506B0),
+   the constructor and the destructor. */
+#ifndef S4R_CMUSHROOMFARMERROLE_HPP
+#define S4R_CMUSHROOMFARMERROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/ISettlerRole.hpp"
+
+/* CMushroomFarmerRole.cpp */
+
+namespace game {
+namespace roles {
+namespace settlers {
+
+class CMushroomFarmerRole : public ISettlerRole {
+public:
+    /* 0x450A90 (thiscall, one argument: the settler; ret 4). Virtual slot 9: the queue step. The current node moves to its
+       next node; when it is the list's end the role's state becomes 0x11 (the settler's state switch), otherwise the logic
+       step (slot 10) runs with the settler. */
+    void QueueStep(game::simulation::ObjectBase *settler);
+
+    /* 0x450CD0 (thiscall, two arguments: the settler, the value; ret 8). Virtual slot 16, the release: when the role's target
+       object (word20) is set, that object's slot 16 gets the settler's id; then the settler's slot 26 is called. The value
+       is not read. Returns 0. The base release (0x459470) is not called by this role. */
+    uint8_t Release(game::simulation::ObjectBase *settler, int value);
+
+    /* 0x450570 (thiscall, no arguments; ret 0). Virtual slot 18: the role id of the mushroom farmer (0xF). */
+    int TypeId();
+};
+
+}
+}
+}
+
+/* the hook entries (thiscall) */
+void CC_THISCALL S4R_CMushroomFarmerRole_QueueStep(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler);
+uint8_t CC_THISCALL S4R_CMushroomFarmerRole_Release(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler, int value);
+int CC_THISCALL S4R_CMushroomFarmerRole_TypeId(game::roles::settlers::CMushroomFarmerRole *self);
+
+#endif
