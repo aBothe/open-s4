@@ -17,6 +17,13 @@ public:
     /* 0x525410 (thiscall, one argument): the deleting destructor of CWalkingShip (vtable 0x5F94AC): the base
        destructor, then free when bit 0 of flags is set */
     static void *DeletingDestructor(CWalking *self, int flags);
+    /* 0x525400 (thiscall, no argument; slot 15): the kind of the ship, 4 */
+    static int Kind();
+    /* 0x525440 (thiscall, one argument; slot 5): 1 when (the cell's word at 0xA094C8 & 0xC300) is 0xC000, i.e. bits 14
+       and 15 are set and bits 8 and 9 are clear */
+    static int CellFlagClear(CWalking *self, int cell);
+    /* 0x525470 (thiscall, one argument; slot 6): 1 when bit 11 of the cell's word at 0xA094C8 is clear */
+    static int CellClosed(CWalking *self, int cell);
 };
 
 }
@@ -24,5 +31,8 @@ public:
 
 CC_FASTCALL game::movement::CWalking *S4R_CWalkingShip_Construct(game::movement::CWalking *self);
 CC_THISCALL void *S4R_CWalkingShip_DeletingDestructor(game::movement::CWalking *self, int flags);
+CC_THISCALL int S4R_CWalkingShip_Kind(game::movement::CWalking *self);
+CC_THISCALL int S4R_CWalkingShip_CellFlagClear(game::movement::CWalking *self, int cell);
+CC_THISCALL int S4R_CWalkingShip_CellClosed(game::movement::CWalking *self, int cell);
 
 #endif

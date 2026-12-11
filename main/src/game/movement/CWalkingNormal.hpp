@@ -17,6 +17,8 @@ public:
     /* 0x524DD0 (thiscall, one argument): the deleting destructor of CWalkingNormal (vtable 0x5F93C8): the base
        destructor, then free when bit 0 of flags is set. The same code as CWalkingBase's 0x523820 */
     static void *DeletingDestructor(CWalking *self, int flags);
+    /* 0x524DC0 (thiscall, no argument; slot 15 of the vtable 0x5F93C8): the kind of the normal walker, 0 */
+    static int Kind();
 };
 
 }
@@ -24,5 +26,6 @@ public:
 
 CC_THISCALL game::movement::CWalking *S4R_CWalkingNormal_Construct(game::movement::CWalking *self, int arg);
 CC_THISCALL void *S4R_CWalkingNormal_DeletingDestructor(game::movement::CWalking *self, int flags);
+CC_THISCALL int S4R_CWalkingNormal_Kind(game::movement::CWalking *self);
 
 #endif

@@ -1,53 +1,33 @@
 # Walker classes: subclass overrides still to do (TODO)
 
-Status after `feature/walker-classes` (commits 2b7299e, 360d86b, 14c00a8, 3938f42): the base class `CWalkingBase`
-is rebuilt (Create, Init, Register/Unregister, Detach, AttachTo, SetFlagsAndAttach, SetPosition, SpreadJob,
-GoalCheck, Walk with the state machine and HexDirection). The subclasses keep their original virtual slots.
-This file lists those slots so the work can be picked up later. Nothing here is started.
+Status: the base class `CWalkingBase` is rebuilt (Create, Init, Register/Unregister, Detach, AttachTo,
+SetFlagsAndAttach, SetPosition, SpreadJob, GoalCheck, Walk with the state machine and HexDirection). The subclasses
+keep their original virtual slots except the ones listed as done below.
 
-Walker kinds (`+0x04`): 0 normal, 1 worker, 3 catapult, 4 ship. Vtables: normal 0x5F937C, worker 0x5F93C8,
-catapult 0x5F9414 (kind 3), ship 0x5F9460 (kind 4), and the fifth one 0x5F94AC (kind not checked yet).
+Vtables (checked with `rets.py tbl:...`, 2026-12-12; slot numbers are the vtable index):
+CWalking (abstract) 0x5F933C, CWalkingBase 0x5F937C, CWalkingNormal 0x5F93C8, CWalkingWorker 0x5F9414,
+CWalkingCatapult 0x5F9460, CWalkingShip 0x5F94AC. Kinds (`+0x04`): 0 normal, 1 worker, 3 catapult, 4 ship.
+Slot 15 is the kind getter in all four subclasses; slot 14 is the deleting destructor.
 
-## Worker (kind 1)
+## Done in this batch (hooked, see README, the CWalkingWorker/Catapult/Ship/Normal rows)
 
-| Slot | Method | Original address | Notes |
-|------|--------|------------------|-------|
-| 5 | CellFlagClear | 0x524E80 | base is 0x523940 |
-| 7 | RecordValue | 0x524EC0 | base is 0x5239A0 |
-| 17 | search wrapper | 0x524EE0 | wrapper, ecx 0x81FDF0; calls CAStar64 search 0x5194B0 |
-| 14 | kind getter | 0x524E40 | returns 1 |
+- Kind getters, slot 15: Normal 0x524DC0, Worker 0x524E40, Catapult 0x524F40, Ship 0x525400.
+- Worker: CellFlagClear 0x524E80 [5], RecordValue 0x524EC0 [7]; nested getter `CWalking::ArgLowNibble` 0x5239F0.
+- Catapult: CellFlagClear 0x524F80 [5], CellClosed 0x524FA0 [6], RecordValue 0x525040 [7], RecordIndex 0x525070 [16].
+- Ship: CellFlagClear 0x525440 [5], CellClosed 0x525470 [6].
+- Not yet confirmed to run in a test (see README): the cell and record overrides of Worker and Catapult.
 
-## Catapult (kind 3)
+## Still original
 
-| Slot | Method | Original address | Notes |
-|------|--------|------------------|-------|
-| 4 | scan | 0x525170 | ret 8; base is 0x524700 |
-| 5 | CellFlagClear | 0x524F80 | |
-| 6 | CellClosed | 0x524FA0 | base is 0x523960 |
-| 7 | RecordValue | 0x525040 | |
-| 14 | kind getter | 0x524F40 | |
-| 17 | search | 0x525090 | full function, not a wrapper; neighbour loop; BUGS row 131 caller at 0x52512A |
-
-## Ship (kind 4)
-
-| Slot | Method | Original address | Notes |
-|------|--------|------------------|-------|
-| 4 | scan | 0x5254D0 | ret 8 |
-| 5 | CellFlagClear | 0x525440 | |
-| 6 | CellClosed | 0x525470 | |
-| 15 | kind getter | 0x525400 | |
-| 17 | search | 0x525490 | full function; calls 0x526D90 (not read yet) |
-
-Ship branch of Walk (state 6, kind 4) is already rebuilt in `CWalking_Walk.cpp` and ran 8 times in the viking boat test.
-
-## Base class slots not yet rebuilt
-
-| Slot | Method | Original address | Notes |
-|------|--------|------------------|-------|
-| 8 | unknown | 0x524CC0 | |
-| 9 | unknown | 0x524D00 | calls FindPath 0x518730 |
-| 13 | unknown | 0x524BD0 | base; ret 4 |
-| 0 | dump | 0x525A00 | kept original by decision |
+| Slot | Method | Original address | Who | Notes |
+|------|--------|------------------|-----|-------|
+| 4 | scan | 0x524700 (base), 0x525170 (Catapult), 0x5254D0 (Ship) | all | the neighbour scan |
+| 8 | unknown | 0x524CC0 | base | switch on the state (+0x08), returns +0x2C or -1 |
+| 9 | unknown | 0x524D00 | base | uses slot 7 of the position and FindPath 0x518730 |
+| 13 | unknown | 0x524BD0 | base | switch on the state with a jump table at 0x524C90; ret 4 |
+| 17 | search wrapper | 0x523A00 (base), 0x524EE0 (Worker) | Normal/Worker | forwards to the CAStar64 search 0x5194B0 on 0x81FE00 / 0x81FDF0 |
+| 17 | search | 0x525090 (Catapult), 0x525490 (Ship) | | full functions; Ship calls 0x526D90 (not read yet); Catapult neighbour loop, BUGS row 131 |
+| 0 | dump | 0x525A00 | all | kept original by decision (stream library) |
 
 ## Checks needed when each is done
 

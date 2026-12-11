@@ -10,6 +10,7 @@
 #include "game/movement/CWalking.hpp"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/movement/CWalkingNormal.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/movement/CWalkingWorker.hpp"
 #include "game/movement/CWalkingCatapult.hpp"
 #include "game/movement/CWalkingShip.hpp"
@@ -22,20 +23,9 @@ namespace movement {
 #define WALK_ID_POS    ((int *)0x009B8CAC)  /* by id: the position, -1 when not registered */
 #define WALK_TABLE_A   ((int *)0x009A4174)  /* by word at +0x0C, for flags with bit 2 or 6 */
 #define WALK_TABLE_B   ((int *)0x009B8B90)  /* by word at +0x0C, for flags with bit 0 */
-/* the cell tables (named by use; the owners are not known): the original loads a POINTER from each address
-   (mov eax, [0x681CF0]), so the tables are reached through it. Bit 0 of the byte is the blocked bit; the word is
-   the cost (0 = closed). */
-#define WALK_CELL_FLAGS   (*(uint8_t **)0x00681CF0)
-#define WALK_CELL_COST    (*(uint16_t **)0x00681E08)
-/* the record number by index (a pointer at 0x9A4124): RecordValue and RecordIndex read it by their argument, which
-   is a walker index in the names of those methods; GoalCheck (slot 7) passes a cell index, so the table is per cell
-   as far as the listing shows. The records (20 bytes each) are a plain array at 0x9040F8: +0 a dword (low nibble:
-   kind), +4 a dword whose low word is the value */
-#define WALK_INDEX_RECORD (*(uint16_t **)0x009A4124)
-#define WALK_RECORDS      ((uint8_t *)0x009040F8)
-/* the record number of each cell (a pointer at 0x681DFC, a word per cell), used by SpreadJob and GoalCheck */
+/* the record number of each cell (a pointer at 0x681DFC, a word per cell), used by SpreadJob and GoalCheck.
+   The other tables (WALK_CELL_FLAGS, WALK_CELL_COST, WALK_INDEX_RECORD, WALK_RECORDS, WALK_ROW_WIDTH) are in WalkTables.hpp. */
 #define WALK_CELL_RECORD  (*(uint16_t **)0x00681DFC)
-#define WALK_ROW_WIDTH    (*(int *)0x006829A8)
 /* the spiral of SpreadJob: entry k (1 to 0xFA0) is the step (dx, dy) as two signed bytes at 4k and 4k+1 */
 #define WALK_SPIRAL       ((int8_t *)0x0066E6EC)
 #define WALK_SPIRAL_LAST  0xFA0
@@ -493,6 +483,12 @@ int CWalking::RecordIndex(int index)
     return WALK_INDEX_RECORD[index];
 }
 
+/* 0x5239F0 (thiscall, no argument): the low nibble of the walker's arg (+0x34) */
+int CWalking::ArgLowNibble() const
+{
+    return arg & 0xF;
+}
+
 /* 0x524BC0 (thiscall, no argument): the goal position (+0x10) */
 int CWalking::Goal()
 {
@@ -517,6 +513,7 @@ int CC_THISCALL S4R_CWalkingBase_CellFlagClear(game::movement::CWalking *self, i
 int CC_THISCALL S4R_CWalkingBase_CellClosed(game::movement::CWalking *self, int cell) { return self->CellClosed(cell); }
 int CC_THISCALL S4R_CWalkingBase_RecordValue(game::movement::CWalking *self, int index) { return self->RecordValue(index); }
 int CC_THISCALL S4R_CWalkingBase_RecordIndex(game::movement::CWalking *self, int index) { return self->RecordIndex(index); }
+int CC_THISCALL S4R_CWalkingBase_ArgLowNibble(game::movement::CWalking *self) { return self->ArgLowNibble(); }
 int CC_THISCALL S4R_CWalkingBase_Goal(game::movement::CWalking *self) { return self->Goal(); }
 
 /* cdecl thunks for the hooks */

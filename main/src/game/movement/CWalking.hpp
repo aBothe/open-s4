@@ -69,6 +69,9 @@ public:
     int RecordValue(int index);
     /* 0x5239D0 (thiscall, one argument): the record number of a walker index (the word at 0x9A4124) */
     int RecordIndex(int index);
+    /* 0x5239F0 (thiscall, no argument): the low nibble of the walker's arg (+0x34); the worker's CellFlagClear compares it
+       with the low nibble of a record */
+    int ArgLowNibble() const;
     /* 0x524BC0 (thiscall, no argument): the goal position (+0x10), -1 for none */
     int Goal();
     /* 0x5238E0 (thiscall, one argument): make this walker a member of the job list of target, after target.
@@ -185,5 +188,6 @@ int CC_THISCALL S4R_CWalkingBase_CellClosed(game::movement::CWalking *self, int 
 int CC_THISCALL S4R_CWalkingBase_RecordValue(game::movement::CWalking *self, int index);
 int CC_THISCALL S4R_CWalkingBase_RecordIndex(game::movement::CWalking *self, int index);
 int CC_THISCALL S4R_CWalkingBase_Goal(game::movement::CWalking *self);
+int CC_THISCALL S4R_CWalkingBase_ArgLowNibble(game::movement::CWalking *self);
 
 #endif
