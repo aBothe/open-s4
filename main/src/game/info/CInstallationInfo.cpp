@@ -63,9 +63,10 @@ uint32_t CInstallationInfo::LoadGfxIndex(int index, uint32_t flags) {
 
 } /* namespace game::info */
 
-/* 0x4E1990 */
-void CC_THISCALL S4R_CInstallationInfo_Construct(game::info::CInstallationInfo *self) {
-    self->Construct();
+/* 0x4E1990: the constructor is entered from the CRT static initializers without an object (its stub stores the vtable at
+   the fixed address 0x7B89EC, the object's own address), so the hook takes no this. */
+void S4R_CInstallationInfo_Construct(void) {
+    game::info::CInstallationInfo::Instance().Construct();
 }
 
 /* 0x4E1350 (slot 0) */

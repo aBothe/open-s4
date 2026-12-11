@@ -55,7 +55,7 @@ static_assert(offsetof(CInstallationInfo, vtable) == 0x00, "CInstallationInfo::v
 } /* namespace game::info */
 
 /* hook entry points (CInstallationInfo.cpp) */
-void CC_THISCALL S4R_CInstallationInfo_Construct(game::info::CInstallationInfo *self);           /* 0x4E1990 (ret 0) */
+void S4R_CInstallationInfo_Construct(void); /* 0x4E1990: no this (see the .cpp) */
 void CC_THISCALL S4R_CInstallationInfo_LoadStartupConfigs(game::info::CInstallationInfo *self); /* 0x4E1350 (slot 0, ret 0) */
 void CC_THISCALL S4R_CInstallationInfo_RunStartResources(game::info::CInstallationInfo *self);  /* 0x4E13D0 (slot 1, ret 0) */
 void CC_THISCALL S4R_CInstallationInfo_LoadStartupGfx(game::info::CInstallationInfo *self);     /* 0x4E1390 (slot 2, ret 0) */
