@@ -138,7 +138,7 @@ void CPriestRole::WalkRegister(void *arg)
 /* 0x4521E0 (thiscall, one argument: the settler; ret 4) */
 void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
 {
-    if (ORIG_452F40(this, settler))
+    if (WalkCheck(settler))
         return;
     game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(At<int>(settler, 0x5C) + 8));
 

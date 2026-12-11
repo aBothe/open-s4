@@ -41,6 +41,11 @@ public:
        otherwise the release of the settler through the role's virtual slot 16 (the -1 event) and false */
     bool CheckGoal(game::simulation::ObjectBase *settler);
 
+    /* 0x452F40 (thiscall, the settler; ret 4): the walk check of the settler roles (CPioneerRole, CPriestRole, CThiefRole).
+       False at once when the byte at the settler's queue node + 0x0C is not 7; otherwise true, after the walk (see
+       ISettlerRole.cpp) */
+    bool WalkCheck(game::simulation::ObjectBase *settler);
+
     /* The role's virtual slots: each call dispatches through the object's vtable (the role classes have their own
        functions behind the slots). The slots are the same in the vtables of the five role classes (ISettlerRole
        0x5C67A8, CCarrierRole 0x5C6904, CHouseWorkerRole 0x5C7890, CHunterRole 0x5C79F8, CPioneerRole 0x5C7CB0),
@@ -131,5 +136,6 @@ void CC_THISCALL S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, gam
 void CC_THISCALL S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused);
 void CC_THISCALL S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int value);
 uint8_t CC_THISCALL S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
+uint8_t CC_THISCALL S4R_ISettlerRole_WalkCheck(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
 
 #endif
