@@ -372,21 +372,9 @@ void HashInsert(uint16_t *head, const uint8_t *p, int N, uint32_t pos, uint32_t 
 
 /* ---------- the state ---------- */
 
-PackedEncoder *PackedEncoder::New()
-{
-    PackedEncoder *e = util::Alloc<PackedEncoder>();
-    if (e)
-        e->Construct();
-    return e;
-}
+PackedEncoder *PackedEncoder::New() { return util::New<PackedEncoder>(); }
 
-void PackedEncoder::Delete(PackedEncoder *self)
-{
-    if (self) {
-        self->Destruct();
-        util::Free(self);
-    }
-}
+void PackedEncoder::Delete(PackedEncoder *self) { util::Delete(self); }
 
 /* 0x59F300 */
 void PackedEncoder::Construct()

@@ -63,21 +63,9 @@ void DstToWindow(uint8_t *win, uint32_t pos, const uint8_t *src, unsigned n)
 } /* namespace */
 
 /* 0x589230 + 0x5A0C10 */
-PackedDecoder *PackedDecoder::New()
-{
-    PackedDecoder *d = util::Alloc<PackedDecoder>();
-    if (d)
-        d->Construct();
-    return d;
-}
+PackedDecoder *PackedDecoder::New() { return util::New<PackedDecoder>(); }
 
-void PackedDecoder::Delete(PackedDecoder *self)
-{
-    if (self) {
-        self->Destruct();
-        util::Free(self);
-    }
-}
+void PackedDecoder::Delete(PackedDecoder *self) { util::Delete(self); }
 
 /* 0x5A0C10: the window (zeroed at its end), the counts (zero), the group table and the sorted symbols (the first
  * table), the bit buffer empty */
