@@ -1,4 +1,4 @@
-/* game/roles/ISettlerRole.hpp - the settler role interface (RTTI ISettlerRole, vtable 0x5C67A8) and the part of it the
+﻿/* game/roles/ISettlerRole.hpp - the settler role interface (RTTI ISettlerRole, vtable 0x5C67A8) and the part of it the
    rebuilt roles use: the target of a goal (0x458FE0), the word at +0x22 (0x444AA0) and the goal check (0x459750).
    The role object: the vtable at +0x00, the target position at +0x18 (x low word, y high word), the position the
    settler had before at +0x1C, the target object's id at +0x20, a word at +0x22 and a byte at +0x2C. See s4.h. */
@@ -45,6 +45,14 @@ public:
        False at once when the byte at the settler's queue node + 0x0C is not 7; otherwise true, after the walk (see
        ISettlerRole.cpp) */
     bool WalkCheck(game::simulation::ObjectBase *settler);
+    /* 0x459790 (thiscall, three arguments: the settler, the kind, the flag; ret 0xC): the release of one kind: the role's
+       slot 21 gives the object id of the kind (0 = none, 0xFFFF = no object); the object gets its release (slot 16, or
+       0x41A8C0 when the flag is set), then the role's slot 20 runs with (kind, 0) */
+    void ReleaseKind(game::simulation::ObjectBase *settler, int kind, int flag);
+
+    /* 0x459470 (thiscall, two arguments: the settler, the value; ret 8): the base release of the role. The value is never
+       read. Returns 1 when the settler was turned into a flee role (0x453AF0), else 0 (after 0x454010). */
+    uint8_t ReleaseBase(game::simulation::ObjectBase *settler, int value);
 
     /* The role's virtual slots: each call dispatches through the object's vtable (the role classes have their own
        functions behind the slots). The slots are the same in the vtables of the five role classes (ISettlerRole
@@ -137,5 +145,7 @@ void CC_THISCALL S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, gam
 void CC_THISCALL S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int value);
 uint8_t CC_THISCALL S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
 uint8_t CC_THISCALL S4R_ISettlerRole_WalkCheck(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_ISettlerRole_ReleaseKind(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int kind, int flag);
+uint8_t CC_THISCALL S4R_ISettlerRole_ReleaseBase(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value);
 
 #endif

@@ -255,7 +255,7 @@ uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
     }
 
     bool wasOne = Byte2D() == 1;
-    if (ORIG_459470(this, settler, value))
+    if (ReleaseBase(settler, value))
         return 1;
 
     if (wasOne && ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 30))(this, settler, 3)) {

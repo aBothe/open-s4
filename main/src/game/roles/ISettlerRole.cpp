@@ -1,11 +1,32 @@
-/* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750 */
+﻿/* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40 */
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/ObjectBase.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/MovingEntity.hpp"
+#include "game/roles/GoalTable.hpp"
 
 #define ISETTLER_VTABLE 0x005C67A8   /* the vtable of ISettlerRole (RTTI), stored at +0x00 by the constructor */
+#include "game/ecosector/CEcoSector.hpp"
+
+/* original functions called by the base release (the shared layer does not include the family headers, so they are
+   spelled here; the stack cleanup as in the disassembly) */
+/* 0x41A8C0 (thiscall, the object, one argument; ret 4): the object's queue step (the queue at its +0x5C) */
+#define ORIG_41A8C0(o, w)           ((void (CC_THISCALL *)(void *, int))0x0041A8C0)(o, w)
+/* 0x453AF0 (thiscall, the settler, two arguments: the flag and the role; ret 8): the settler's change to a flee role */
+#define ORIG_453AF0(s, f, r)        ((void (CC_THISCALL *)(void *, int, void *))0x00453AF0)(s, f, r)
+/* 0x449C20 (thiscall, the new memory of the flee role; ret 0): the flee role's constructor, returns the role */
+#define ORIG_449C20(m)              ((void *(CC_THISCALL *)(void *))0x00449C20)(m)
+
+/* game globals of the base release (the same as the piles' records, see game/roles/piles/PileConstants.hpp) */
+/* 20-byte records by object id: +0 the kind (low nibble), +4 the high word = the index into the eco sector table */
+#define SETTLER_RECORDS          0x009040F8
+/* the object id of each map cell (index = cell) */
+#define SETTLER_CELL_IDS         GAME_VAR(uint16_t *, 0x00681DFC)
+/* the eco sectors by index (CEcoSectorManager's g_ecoSectorObjects) */
+#define SETTLER_SECTORS          ((game::ecosector::CEcoSector **)0x007798A4)
+#define SETTLER_CELL_FLAGS       GAME_VAR(uint8_t *, 0x00681CF0)   /* one flag byte per cell; 0x20 = marked */
+#define SETTLER_MAP_WIDTH        GAME_VAR(int, 0x006829A8)
 
 namespace game {
 namespace roles {
@@ -191,6 +212,85 @@ bool ISettlerRole::WalkCheck(game::simulation::ObjectBase *settler)
     }
     BaseStep(settler);
     return true;
+/* 0x459790 (thiscall, three arguments: the settler, the kind, the flag; ret 0xC). kind 0 does nothing. The role's
+   virtual slot 21 (with the kind) gives an object id: 0 ends the release, 0xFFFF skips the object. Otherwise the object
+   of the id gets 0x41A8C0 (flag set) or its slot 16 with the settler's word +8, and the role's slot 20 runs with
+   (kind, 0). */
+void ISettlerRole::ReleaseKind(game::simulation::ObjectBase *settler, int kind, int flag)
+{
+    if (kind == 0)
+        return;
+    uint32_t id = ((uint32_t (CC_THISCALL *)(void *, int))VFUNC(this, 21))(this, kind);
+    if (id == 0)
+        return;
+    if (id != 0xFFFF) {
+        game::simulation::ObjectBase *obj = g_objects[id];
+        if (flag != 0)
+            ORIG_41A8C0(obj, settler->id);
+        else
+            ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, settler->id);
+    }
+    ((void (CC_THISCALL *)(void *, int, int))VFUNC(this, 20))(this, kind, 0);
+}
+
+/* 0x459470 (thiscall, two arguments: the settler, the value; ret 8). The base release of the settler roles (the
+   derived releases end in it). Steps:
+   1. ReleaseKind for the kinds 1 to 4 (flag 0).
+   2. The target object (word +0x20, when not 0): when it is a building (kind 8) its sub-object at +0x58 gets slot 20
+      with the settler's word +8; then the object gets slot 16 with the same value, and the target word is cleared.
+   3. The role's position (+0x18, when not 0): its cell's flag byte loses the 0x20 mark.
+   4. When the settler's low flag nibble (+0x14) is 0: the cell's record kind must match the settler's high nibble
+      (+0x20). A match pushes the settler into its eco sector's slot (unless flag 0x40 is set) and the settler's call
+      0x454010 runs (returns 0). A mismatch makes the settler a flee role (returns 1).
+   The value is never read. The original's EH frame is not reproduced: its catch handler (0x5B3B33) is missing, so an
+   exception from a nested call is not caught here. */
+uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int value)
+{
+    (void)value; /* the original never reads it */
+
+    ReleaseKind(settler, 1, 0);
+    ReleaseKind(settler, 2, 0);
+    ReleaseKind(settler, 3, 0);
+    ReleaseKind(settler, 4, 0);
+
+    if (word20 != 0) {
+        if (g_objects[word20]->kind == game::simulation::ObjectKind::Building) {
+            void *sub = *(void **)((uint8_t *)g_objects[word20] + 0x58);
+            ((void (CC_THISCALL *)(void *, int))VFUNC(sub, 20))(sub, settler->id);
+        }
+        game::simulation::ObjectBase *obj = g_objects[word20];
+        ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, settler->id);
+        word20 = 0;
+    }
+
+    if (pos != 0) {
+        /* the cell index: the signed y times the map width, plus x (the low word) */
+        int cell = (pos >> 16) * SETTLER_MAP_WIDTH + (pos & 0xFFFF);
+        SETTLER_CELL_FLAGS[cell] &= 0xDF;
+    }
+
+    /* the original calls ObjectBase::CellIndex here and discards the result (a pure computation: left out) */
+    if ((settler->field14 & 0xF) == 0) {
+        uint32_t rec = SETTLER_RECORDS + SETTLER_CELL_IDS[settler->CellIndex()] * 20;
+        if ((*(uint32_t *)rec & 0xF) != (uint32_t)(settler->byte20 >> 4)) {
+            /* mismatch: the settler becomes a flee role (the role's memory is 0x2C bytes) */
+            void *mem = operator new(0x2C);
+            void *flee = mem != nullptr ? ORIG_449C20(mem) : nullptr;
+            ORIG_453AF0(settler, flee != nullptr ? 1 : 0, flee);
+            return 1;
+        }
+        uint16_t cellId = SETTLER_CELL_IDS[settler->CellIndex()];
+        if ((settler->field14 & 0x40) == 0) {
+            uint32_t sectorRec = SETTLER_RECORDS + cellId * 20;
+            game::ecosector::CEcoSector *sector = SETTLER_SECTORS[*(uint32_t *)(sectorRec + 4) >> 16];
+            sector->Push(settler->word0C, settler->id);
+        }
+    }
+
+    GoalTable::SendOwnGoal(settler);
+    return 0;
+}
+
 }
 
 }
@@ -231,4 +331,12 @@ CC_THISCALL uint8_t S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, 
 CC_THISCALL uint8_t S4R_ISettlerRole_WalkCheck(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler)
 {
     return self->WalkCheck(settler) ? 1 : 0;
+CC_THISCALL void S4R_ISettlerRole_ReleaseKind(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int kind, int flag)
+{
+    self->ReleaseKind(settler, kind, flag);
+}
+
+CC_THISCALL uint8_t S4R_ISettlerRole_ReleaseBase(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value)
+{
+    return self->ReleaseBase(settler, value);
 }

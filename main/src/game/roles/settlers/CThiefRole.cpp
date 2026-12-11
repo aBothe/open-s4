@@ -235,7 +235,7 @@ bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
         ORIG_41B6F0(THIEF_CELL_OBJECT, x, y, (int)carry40, 1);
         carry40 = 0;
     }
-    ORIG_459470(this, settler, -1);
+    ReleaseBase(settler, -1);
     return false;
 }
 

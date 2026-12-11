@@ -249,7 +249,7 @@ uint8_t CDiggerRole::Release(game::simulation::ObjectBase *settler, int value)
             ORIG_42C3B0(manager, settler->id);
     }
     Byte2E() = 0;
-    return ORIG_459470(this, settler, value);
+    return ReleaseBase(settler, value);
 }
 
 /* the word at +0x2C and the byte at +0x2E of the object (see the header) */

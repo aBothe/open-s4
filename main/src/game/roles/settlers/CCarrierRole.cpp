@@ -119,7 +119,7 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
         game::simulation::ObjectBase *obj = g_objects[word20];
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)id);
     }
-    ORIG_459470(this, settler, value);
+    ReleaseBase(settler, value);
     /* no tail jump: the hook thunk keeps its own ret 8 (checkrets cannot follow a jump through eax) */
     __asm__ __volatile__("" ::: "memory");
 }

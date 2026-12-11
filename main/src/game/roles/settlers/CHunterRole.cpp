@@ -86,7 +86,7 @@ __attribute__((always_inline)) void CHunterRole::Release(game::simulation::Objec
         int y = settler->pos >> 16;
         ORIG_41B6F0(g_hunterObj, x, y, (int)byte2C, 1);
     }
-    ORIG_459470(this, settler, value);
+    ReleaseBase(settler, value);
     /* no tail jump: the hook thunk keeps its own ret 8 (checkrets cannot follow a jump through eax) */
     __asm__ __volatile__("" ::: "memory");
 }
