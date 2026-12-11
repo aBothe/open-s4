@@ -69,7 +69,7 @@ void CFleeRole::QueueStep(game::simulation::ObjectBase *settler)
 void CFleeRole::LogicStep(game::simulation::ObjectBase *settler)
 {
     int cursor = *reinterpret_cast<int *>(reinterpret_cast<char *>(settler) + 0x5C);
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459020)(this, settler, cursor + 8); /* ret 8 */
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(cursor + 8));
     if (state == FLEE_STATE_LOGIC_END)
         *(reinterpret_cast<uint8_t *>(settler) + 0x46) = 0;
 }

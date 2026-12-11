@@ -60,12 +60,27 @@ void MovingEntity::SetWalkerChain(void *head, int unused)
     *(uint32_t *)((uint8_t *)this + 0x5C) = *(uint32_t *)second;
 }
 
+/* 0x479FD0 (thiscall, two arguments: pos, flags; ret 8): the walker at +0x54 gets the goal through its virtual slot 2
+   (the walker's own function: the goal pos with the flags). The walker is not checked for NULL, as in the original. */
+void MovingEntity::WalkTo(int pos, int flags)
+{
+    game::movement::CWalking *w = walker;
+    ((void (CC_THISCALL *)(void *, int, int))VFUNC(w, 2))(w, pos, flags);
+    __asm__ __volatile__("" ::: "memory");   /* keeps the ret 8 of this function (no tail jump; the callee pops its own two arguments) */
+}
+
 /* 0x40D740 (thiscall, one argument; ret 4): virtual slot 27. Nothing (a stub shared with other vtables) */
 void MovingEntity::NoOp4d(int unused)
 {
     (void)unused;
 }
 
+}
+
+/* the hook entry of MovingEntity::WalkTo (0x479FD0) */
+void CC_THISCALL S4R_MovingEntity_WalkTo(game::simulation::MovingEntity *self, int pos, int flags)
+{
+    self->WalkTo(pos, flags);
 }
 
 /* the hook entries (thiscall) */

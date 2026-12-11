@@ -68,7 +68,7 @@ void SendGoal(game::simulation::ObjectBase *settler, unsigned kind, uint16_t wor
 void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
     *(int *)((char *)settler + SETTLER_OFF_2C) = *(int *)(HOUSE_GLOBAL + 0x20);
-    ORIG_459020(this, settler, *(int *)((char *)settler + SETTLER_QUEUE_NODE) + 8);
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(*(int *)((char *)settler + SETTLER_QUEUE_NODE) + 8));
 
     /* the state indexes the jump table directly (the original has no -7 here: `movsx eax, [esi+4]; cmp eax, 0x18`) */
     int st = (int8_t)state;
@@ -112,7 +112,7 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         int p = pos;
         int newp = (p & 0xFFFF) + ((((p >> 16) + (int)short10) << 16) + (int)short0E);
         pos = newp;
-        ORIG_479FD0(settler, newp, 0);
+        game::roles::ISettlerRole::WalkSettler(settler, newp, 0);
         state = 6;
         *((uint8_t *)settler + SETTLER_OFF_46) = 5;
         BaseStep(settler);

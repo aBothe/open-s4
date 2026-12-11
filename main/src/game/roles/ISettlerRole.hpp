@@ -23,6 +23,17 @@ public:
        the role remembers the settler's position (+0x1C) and takes the value as its target position (+0x18) */
     void SetTarget(game::simulation::ObjectBase *settler, int value);
 
+    /* 0x459020 (thiscall, two arguments: the settler, the cursor record (the settler's queue node + 8); ret 8): the base
+       pre-step of the logic. Copies the record's fields into the role and the settler (see ISettlerRole.cpp). */
+    void SetCursor(game::simulation::ObjectBase *settler, const uint8_t *record);
+
+    /* 0x459000 (thiscall, four arguments: the settler, x, y and a flag the original never reads; ret 0x10): the target
+       position from two values, the same as SetTarget with the value (y << 16) + x */
+    void SetTargetPos(game::simulation::ObjectBase *settler, int x, int y);
+
+    /* 0x479FD0 as the roles call it: the settler's walker goes to pos with flags (MovingEntity::WalkTo) */
+    static void WalkSettler(game::simulation::ObjectBase *settler, int pos, int flags);
+
     /* 0x444AA0 (thiscall, one argument; ret 4): sets the word at +0x22 */
     void SetWord22(uint16_t value);
 
@@ -115,6 +126,8 @@ static_assert(sizeof(ISettlerRole) == 0x30, "the derived roles start at 0x30");
 
 /* the hook entries (thiscall) */
 void CC_THISCALL S4R_ISettlerRole_Construct(game::roles::ISettlerRole *self);
+void CC_THISCALL S4R_ISettlerRole_SetTargetPos(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int x, int y, int unused);
+void CC_THISCALL S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const uint8_t *record);
 void CC_THISCALL S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused);
 void CC_THISCALL S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int value);
 uint8_t CC_THISCALL S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);

@@ -134,7 +134,7 @@ void CCarrierRole::WalkStep(game::simulation::ObjectBase *settler)
     int newp = (p & 0xFFFF) + ((((p >> 16) + (int)short10) << 16) + (int)short0E);
     int flag = (state == 0x25) ? 0x2000 : 0;
     pos = newp;
-    ORIG_479FD0(settler, newp, flag);
+    game::roles::ISettlerRole::WalkSettler(settler, newp, flag);
     state = 6;
     *((uint8_t *)settler + 0x46) = 5;
     BaseStep(settler);
@@ -227,7 +227,7 @@ enum class CarrierState : int {
 void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
     *(uint32_t *)((char *)settler + 0x14) &= 0xFFEFFFFFu;   /* clears the 0x100000 flag */
-    ORIG_459020(this, settler, *(int *)((char *)settler + 0x5C) + 8);
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(*(int *)((char *)settler + 0x5C) + 8));
 
     int st = (int8_t)state;
     if ((unsigned)(st - 10) > 0x1D)
@@ -263,7 +263,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
         }
         game::simulation::ObjectBase *target = g_objects[w14];
         *(int *)((char *)this + 0x1C) = settler->pos;
-        ORIG_479FD0(settler, target->pos, 0x1000);
+        game::roles::ISettlerRole::WalkSettler(settler, target->pos, 0x1000);
         state = 6;
         *((uint8_t *)settler + 0x46) = 5;
         BaseStep(settler);
@@ -278,7 +278,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
         }
         *(uint16_t *)((char *)settler + 0x26) = (uint16_t)(*(uint16_t *)((char *)settler + 0x26) + byte2C);
         game::simulation::ObjectBase *target = g_objects[w2e];
-        ORIG_479FD0(settler, target->pos, 0x1000);
+        game::roles::ISettlerRole::WalkSettler(settler, target->pos, 0x1000);
         state = 6;
         *((uint8_t *)settler + 0x46) = 5;
         BaseStep(settler);

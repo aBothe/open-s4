@@ -2,6 +2,8 @@
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/ObjectIds.hpp"
+#include "game/MovingEntity.hpp"
 
 #define ISETTLER_VTABLE 0x005C67A8   /* the vtable of ISettlerRole (RTTI), stored at +0x00 by the constructor */
 
@@ -34,6 +36,102 @@ void ISettlerRole::Construct()
     walkY = 0.0f;
 }
 
+/* the original helper of the object's sub-object (its ecx is the object's +0x58 pointer; ret 4), called with the
+   record's byte +9 when the object is of kind 8 (the original's call 0x42A3C0) */
+#define ORIG_42A3C0(self, v) ((void (CC_THISCALL *)(void *, int))0x0042A3C0)(self, v)
+
+/* the settler's fields by offset: ObjectBase is 0x24 bytes, the rest belongs to the settler's object (not in the
+   struct yet): +0x24 and +0x26 are the task's step and word, +0x44 the priority, +0x45 the task flag (their names
+   follow the use in the cursor copy; CFleeRole also writes +0x46). */
+#define SETTLER_TASK_STEP        0x24
+#define SETTLER_TASK_WORD        0x26
+#define SETTLER_TASK_PRIORITY    0x44
+#define SETTLER_TASK_FLAG        0x45
+
+/* settler flag bits used by the cursor copy: 0x800 is set for the record kinds listed in CursorKindFlagged (its meaning is
+   not known), 0x100 when the record's byte +0x14 is non-zero (its meaning is not known either) */
+#define SETTLER_FLAG_0800        0x800
+#define SETTLER_FLAG_0100        0x100
+
+/* the cursor record's kinds (byte +4) that set the 0x800 flag of the settler */
+static bool CursorKindFlagged(uint8_t kind)
+{
+    switch (kind) {
+    case 0x00: case 0x01: case 0x1D: case 0x02: case 0x05: case 0x04: case 0x1E:
+        return true;
+    default:
+        return false;
+    }
+}
+
+/* the cursor record's fields (offsets of the record, the queue entry of the settler's queue node + 8) */
+static uint16_t CursorWord(const uint8_t *record, int offset)
+{
+    return *reinterpret_cast<const uint16_t *>(record + offset);
+}
+
+/* 0x459020 (thiscall, two arguments: the settler, the cursor record; ret 8): the base pre-step of the logic. Copies the
+   record into the role (state +4, byte +5 = 0x48, byte +6 and +7 from the record's +7 and +8, the target of the walk) and
+   into the settler (the 0x800 and 0x100 flags, the priority +0x44, the task step +0x24 and word +0x26). The record's
+   object (its byte +9, a kind id) is passed to the original helper when that object is of kind 8. */
+void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const uint8_t *record)
+{
+    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
+
+    /* the 0x800 flag of the settler, by the record's kind */
+    if (CursorKindFlagged(record[4]))
+        settler->field14 |= SETTLER_FLAG_0800;
+    else
+        settler->field14 &= ~SETTLER_FLAG_0800;
+    s[SETTLER_TASK_FLAG] = 0;
+    short0E = (int16_t)CursorWord(record, 0x0A);
+    short10 = (int16_t)CursorWord(record, 0x0C);
+
+    /* the priority, when the record's +6 is not negative (signed compare, as the original's jl) */
+    if ((int8_t)record[6] >= 0)
+        s[SETTLER_TASK_PRIORITY] = record[6];
+
+    /* the 0x100 flag of the settler, by the record's byte +0x14 */
+    if (record[0x14] != 0)
+        settler->field14 |= SETTLER_FLAG_0100;
+    else
+        settler->field14 &= ~SETTLER_FLAG_0100;
+
+    /* the object of the role's target (word +0x20): when the record has an object of its own and the object is of kind 8 */
+    uint8_t kindObj = record[9];
+    if (kindObj != 0 && word20 != 0) {
+        uint8_t *obj = reinterpret_cast<uint8_t *>(g_objects[word20]);
+        if (obj != nullptr && obj[0x0A] == 8)
+            ORIG_42A3C0(*reinterpret_cast<void **>(obj + 0x58), kindObj);
+    }
+
+    byte5 = 0x48;
+    state = (int8_t)record[4];
+    byte6 = (int8_t)record[7];
+    byte7 = (int8_t)record[8];
+    if (CursorWord(record, 0x10) != 0)
+        word22 = CursorWord(record, 0x10);
+    if (record[5] != 0)
+        byteB = record[5];
+    s[SETTLER_TASK_STEP] = 0;
+    *reinterpret_cast<uint16_t *>(s + SETTLER_TASK_WORD) = CursorWord(record, 0x0E);
+    pad0A[0] = (char)record[0x15];
+    /* the step is the role's byte +7 minus one when the record's byte +0x15 is zero, else 0 */
+    s[SETTLER_TASK_STEP] = (record[0x15] == 0) ? (uint8_t)(byte7 - 1) : 0;
+}
+
+/* 0x459000 (thiscall, four arguments: the settler, x, y, the flag (unused); ret 0x10). The position is (y << 16) + x. */
+void ISettlerRole::SetTargetPos(game::simulation::ObjectBase *settler, int x, int y)
+{
+    SetTarget(settler, (int)(((uint32_t)y << 16) + (uint32_t)x));
+}
+
+/* the settler's walk (0x479FD0): the settler is a MovingEntity, its walker is at +0x54 */
+void ISettlerRole::WalkSettler(game::simulation::ObjectBase *settler, int pos, int flags)
+{
+    static_cast<game::simulation::MovingEntity *>(settler)->WalkTo(pos, flags);
+}
+
 /* 0x458FE0 (thiscall, two arguments: the settler, the value; ret 0xC) */
 void ISettlerRole::SetTarget(game::simulation::ObjectBase *settler, int value)
 {
@@ -63,6 +161,17 @@ bool ISettlerRole::CheckGoal(game::simulation::ObjectBase *settler)
 CC_THISCALL void S4R_ISettlerRole_Construct(game::roles::ISettlerRole *self)
 {
     self->Construct();
+}
+
+CC_THISCALL void S4R_ISettlerRole_SetTargetPos(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int x, int y, int unused)
+{
+    (void)unused; /* the original pushes a flag and never reads it */
+    self->SetTargetPos(settler, x, y);
+}
+
+CC_THISCALL void S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const uint8_t *record)
+{
+    self->SetCursor(settler, record);
 }
 
 CC_THISCALL void S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused)

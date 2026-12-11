@@ -115,7 +115,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
 
     uint16_t oldWord26 = At<uint16_t>(settler, 0x26);
     uint8_t oldByte24 = At<uint8_t>(settler, 0x24);
-    ORIG_459020(this, settler, At<int>(settler, 0x5C) + 8);
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(At<int>(settler, 0x5C) + 8));
     if (At<uint16_t>(settler, 0x26) == THIEF_WORD26_WAIT && carry40 != 0)
         At<uint16_t>(settler, 0x26) = THIEF_WORD26_CARRY;
 
@@ -129,7 +129,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
             At<uint8_t>(settler, 0x24) = oldByte24;
         int newPos = (int)((unsigned)pos & 0xFFFF) + (int)(((unsigned)((pos >> 16) + short10) << 16) + (unsigned)(int)short0E);
         pos = newPos;
-        ORIG_479FD0(settler, newPos, 0);
+        game::roles::ISettlerRole::WalkSettler(settler, newPos, 0);
         state = 6;
         At<uint8_t>(settler, 0x46) = 5;
         byte5 = (int8_t)0x88;
@@ -143,8 +143,8 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         if ((settler->field14 & 0x20) != 0) {
             At<uint8_t>(settler, 0x24) = 1;
             if (short0E > 0 || short10 > 0)
-                ORIG_459000(this, settler, short0E, short10, 0);
-            ORIG_479FD0(settler, pos, 0);
+                game::roles::ISettlerRole::SetTargetPos(settler, short0E, short10);
+            game::roles::ISettlerRole::WalkSettler(settler, pos, 0);
             state = 6;
             At<uint8_t>(settler, 0x46) = 5;
             BaseStep(settler);
@@ -155,7 +155,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
                 At<uint8_t>(settler, 0x24) = 1;
             int newPos = (int)((unsigned)pos & 0xFFFF) + (int)(((unsigned)((pos >> 16) + short10) << 16) + (unsigned)(int)short0E);
             pos = newPos;
-            ORIG_479FD0(settler, newPos, 0x1000);
+            game::roles::ISettlerRole::WalkSettler(settler, newPos, 0x1000);
             state = 6;
             At<uint8_t>(settler, 0x46) = 5;
             byte5 = (int8_t)0x88;
@@ -170,7 +170,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
     case THIEF_STATE_HALT: {
         /* 0x45E0B7: back to the previous position, the base step */
         At<uint8_t>(settler, 0x24) = 1;
-        ORIG_479FD0(settler, prevPos, 0);
+        game::roles::ISettlerRole::WalkSettler(settler, prevPos, 0);
         state = 6;
         At<uint8_t>(settler, 0x46) = 5;
         BaseStep(settler);

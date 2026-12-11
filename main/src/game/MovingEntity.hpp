@@ -19,6 +19,8 @@ public:
     MovingEntity *ScalarDeleting(unsigned flags);       /* 0x479CB0, slot 2 */
     void SetWalkerChain(void *head, int unused);        /* 0x479FB0, slot 28 */
     void NoOp4d(int unused);                            /* 0x40D740, slot 27 */
+    /* 0x479FD0 (thiscall, two arguments: pos, flags; ret 8): the goal of the walker at +0x54, through its virtual slot 2 */
+    void WalkTo(int pos, int flags);
 
     uint8_t   byte24;     /* +0x24 */
     uint8_t   byte25;     /* +0x25 */
@@ -57,5 +59,6 @@ void CC_THISCALL S4R_MovingEntity_Destruct(game::simulation::MovingEntity *self)
 game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_ScalarDeleting(game::simulation::MovingEntity *self, unsigned flags);
 void CC_THISCALL S4R_MovingEntity_SetWalkerChain(game::simulation::MovingEntity *self, void *head, int unused);
 void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, int unused);
+void CC_THISCALL S4R_MovingEntity_WalkTo(game::simulation::MovingEntity *self, int pos, int flags);
 
 #endif
