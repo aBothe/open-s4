@@ -1,12 +1,12 @@
 /* CCarrierRole.cpp - CCarrierRole (CCarrierRole.hpp): 0x445DC0 (QueueStep, slot 9), 0x445880 (LogicUpdate, slot 10) */
 #include "s4.h"
 #include "game/roles/settlers/CCarrierRole.hpp"
+#include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/ObjectIds.hpp"
 
-#define CARRIER_OBJECT_TABLE ((game::simulation::ObjectBase **)0x00738A4C)   /* object table, index = object id */
 #define CARRIER_MAP_SIZE     GAME_VAR(int, 0x006829A8)
 #define CARRIER_CELL_OBJECTS GAME_VAR(uint16_t *, 0x00681DFC)    /* cell -> object id (neighbours of the search) */
 #define CARRIER_START_CELLS  GAME_VAR(uint16_t *, 0x009A4124)    /* cell -> object id (the settler's cell) */
@@ -24,16 +24,12 @@
 #define CARRIER_SETTLER_FLAG_TASK 0x100000
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_459020  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459020)        /* ret 8 */
-#define ORIG_479FD0  ((void (CC_THISCALL *)(void *, int, int))0x00479FD0)                 /* ret 8: settler; pos, flag */
 #define ORIG_459790  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int))0x00459790)   /* ret 0xC: role; settler, n, flag */
 #define ORIG_4466C0  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int))0x004466C0)   /* ret 0xC: role; settler, a, b */
 #define ORIG_4A16C0(p, i)    S4R_CEcoSectorManager_RemoveId(reinterpret_cast<game::ecosector::CEcoSectorManager *>(STAT_OBJECT), (p), (i)) /* ret 8: the statistics (0x4A16C0) */
 #define ORIG_472930(s)       S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(s)) /* ret 0: the cell index (0x472930) */
-#define ORIG_41B6F0(o, x, y, v, f) ((void (CC_THISCALL *)(void *, int, int, int, int))0x0041B6F0)(o, x, y, v, f)   /* ret 0x10 */
 #define ORIG_49C370(s, b, f) ((void (CC_THISCALL *)(void *, int, int))0x0049C370)(s, b, f)     /* ret 8: the eco sector */
 #define ORIG_49BF00(s, b, f) ((void (CC_THISCALL *)(void *, int, int))0x0049BF00)(s, b, f)     /* ret 8: the eco sector */
-#define ORIG_459470(s, o, v) ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459470)(s, o, v)   /* ret 8: the base release */
 #define STAT_OBJECT          ((void *)0x00779890)
 #define ROLE_HUNTER_OBJ      ((void *)0x0068CF60)     /* the object 0x41B6F0 is a method of (the cell marks) */
 #define CARRIER_SECTORS      ((void **)0x007798A4)    /* the eco sectors by group */
@@ -101,7 +97,7 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
 
     if (*((uint8_t *)this + 0x2D) != 0) {
         if (*((uint8_t *)settler + 0x14) & 0x20) {
-            game::simulation::ObjectBase *obj = CARRIER_OBJECT_TABLE[word20];
+            game::simulation::ObjectBase *obj = g_objects[word20];
             void *mgr = *(void **)((char *)obj + 0x58);
             ((void (CC_THISCALL *)(void *, int))VFUNC(mgr, 20))(mgr, (int)id);
             if (*((uint8_t *)settler + 0x14) & 0x20)
@@ -120,7 +116,7 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
 
     *((uint8_t *)this + 0x2D) = 0;
     if (word20 != 0) {
-        game::simulation::ObjectBase *obj = CARRIER_OBJECT_TABLE[word20];
+        game::simulation::ObjectBase *obj = g_objects[word20];
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)id);
     }
     ORIG_459470(this, settler, value);
@@ -154,7 +150,7 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
         Release(settler);
         return;
     }
-    game::simulation::ObjectBase *obj = CARRIER_OBJECT_TABLE[word20];
+    game::simulation::ObjectBase *obj = g_objects[word20];
     ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)settler->id);
     word12 = settler->id;
     ORIG_459790(this, settler, 2, 1);
@@ -265,7 +261,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
             Release(settler);
             return;
         }
-        game::simulation::ObjectBase *target = CARRIER_OBJECT_TABLE[w14];
+        game::simulation::ObjectBase *target = g_objects[w14];
         *(int *)((char *)this + 0x1C) = settler->pos;
         ORIG_479FD0(settler, target->pos, 0x1000);
         state = 6;
@@ -276,12 +272,12 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     case CarrierState::WalkToWord2E: {                           /* 0x4459C0: walk to the object of the role's word +0x2E, the counter +0x2C is added */
         uint16_t w2e = *(uint16_t *)((char *)this + 0x2E);
-        if (w2e == 0 || CARRIER_OBJECT_TABLE[w2e] == NULL) {
+        if (w2e == 0 || g_objects[w2e] == NULL) {
             Release(settler);
             return;
         }
         *(uint16_t *)((char *)settler + 0x26) = (uint16_t)(*(uint16_t *)((char *)settler + 0x26) + byte2C);
-        game::simulation::ObjectBase *target = CARRIER_OBJECT_TABLE[w2e];
+        game::simulation::ObjectBase *target = g_objects[w2e];
         ORIG_479FD0(settler, target->pos, 0x1000);
         state = 6;
         *((uint8_t *)settler + 0x46) = 5;
@@ -313,7 +309,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
             return;
         *(uint32_t *)((char *)settler + 0x14) &= ~0x100u;
         *((uint8_t *)settler + 0x46) = 0x0A;
-        game::simulation::ObjectBase *obj = CARRIER_OBJECT_TABLE[word20];
+        game::simulation::ObjectBase *obj = g_objects[word20];
         if (obj == NULL)
             return;
         if (obj->kind == game::simulation::ObjectKind::Building) {

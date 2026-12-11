@@ -4,6 +4,7 @@
    Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CDarkMushroomFarmRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/ObjectBase.hpp"
@@ -13,8 +14,6 @@
 #define DARK_MUSHROOM_TYPE_ID     GAME_VAR(int, 0x00628A20)                /* the role's type id (slot 0) */
 #define DARK_MUSHROOM_SLOT28_VALUE 0x14                                    /* the value of slot 28 */
 #define DARK_MUSHROOM_FLAG_BIT    0x100u                                   /* bit of the object's flags cleared by slot 19 */
-#define IBUILDING_VTABLE          ((void *)0x005C4244)                      /* the vptr of IBuildingRole, stored by the destructor */
-#define ORIG_FREE                 ((void (CC_CDECL *)(void *))0x005AFEF6)   /* the block free (cdecl, one argument) */
 
 namespace game {
 namespace roles {
@@ -23,7 +22,7 @@ namespace buildings {
 /* 0x425A30 (thiscall, no arguments; ret 0): the destructor body (the role owns no blocks) */
 void CDarkMushroomFarmRole::DestructorBody()
 {
-    vtable = IBUILDING_VTABLE;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x425A10 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2 */
@@ -31,7 +30,7 @@ game::roles::IBuildingRole *CDarkMushroomFarmRole::ScalarDeleting(unsigned flags
 {
     DestructorBody();
     if (flags & 1)
-        ORIG_FREE((void *)this);
+        CALL_OPERATOR_DELETE((void *)this);
     return this;
 }
 

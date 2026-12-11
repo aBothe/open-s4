@@ -5,34 +5,24 @@
    0x437970 (slot 22), and the factory 0x424F76 (the object's allocation and the call of the constructor 0x428D10). */
 #include "s4.h"
 #include "msvc6.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CResidenceBuildingRole.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/ObjectBase.hpp"
 #include "game/CBuilding.hpp"
 
 /* game globals and original functions */
 #define RESIDENCE_TYPE_ID    GAME_VAR(int, 0x00629220)              /* the role's type id (slot 0) */
 #define RESIDENCE_KIND       0xE                                     /* the residence's kind number (slot 28) */
-#define RESIDENCE_VTABLE     ((void *)0x005C4244)                    /* the vptr that Release stores (IBuildingRole) */
-#define RESIDENCE_FREE       ((void (CC_CDECL *)(void *))0x005AFEF6) /* the block free (cdecl, one argument) */
 
 /* the building type table: 0x350-byte entries; the index is 83 * (the low nibble of +0x20) + the word at +0x0C */
-#define BUILDING_TYPE_TABLE  reinterpret_cast<char *>(static_cast<uintptr_t>(0x0068CFB0))
-#define BUILDING_TYPE_ENTRY_SIZE 0x350
-#define BUILDING_TYPE_KIND_STEP  83
 
 namespace game {
 namespace roles {
 namespace buildings {
 
 namespace {
-
-/* the table entry of an object's type (the arithmetic of the original at 0x437630) */
-void *TypeEntryOf(game::simulation::ObjectBase *obj)
-{
-    uint32_t kind = obj->byte20 & 0xF;
-    uint32_t index = kind * BUILDING_TYPE_KIND_STEP + obj->word0C;
-    return BUILDING_TYPE_TABLE + index * BUILDING_TYPE_ENTRY_SIZE;
-}
 
 }
 
@@ -41,14 +31,14 @@ CResidenceBuildingRole *CResidenceBuildingRole::ScalarDeleting(unsigned flags)
 {
     Release();
     if (flags & 1)
-        RESIDENCE_FREE(this);
+        CALL_OPERATOR_DELETE(this);
     return this;
 }
 
 /* 0x425540 (thiscall, no arguments; ret 0) */
 void CResidenceBuildingRole::Release()
 {
-    vtable = RESIDENCE_VTABLE;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x4254F0 (thiscall, no arguments; ret 0) */
@@ -104,13 +94,13 @@ void CResidenceBuildingRole::BaseStepThrough(game::simulation::CBuilding *buildi
     uint16_t word = *reinterpret_cast<uint16_t *>(raw + 0x0C);
     void    *gfx = GAME_VAR(void *, 0x00A32A1C);
     void    *sub = reinterpret_cast<uint8_t *>(this) + 0x4C;
-    ((int (CC_THISCALL *)(void *, int, int, int, int, void *))0x00586370)(gfx, arg2, kind, (int)word, 1, sub);
+    ORIG_GFX_JOBS(gfx, arg2, kind, (int)word, 1, sub);
 }
 
 /* 0x437630 (thiscall, one argument: the object; ret 4) */
 void CResidenceBuildingRole::SetEntry(game::simulation::ObjectBase *obj)
 {
-    typeEntry = TypeEntryOf(obj);
+    typeEntry = BuildingTypeEntryOf(obj);
 }
 
 }

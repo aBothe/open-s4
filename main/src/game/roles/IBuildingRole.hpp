@@ -33,6 +33,9 @@ namespace roles {
 
 class IBuildingRole {
 public:
+    /* the vtable of the interface (RTTI IBuildingRole); the constructor stores it and the building roles' destructor bodies store it again */
+    static constexpr uintptr_t kVtable = 0x005C4244;
+
     /* one job of the building, eight bytes, ten of them at +0x4C: the job id (the second argument of the graphics job count
        0x586140) and the counter of the job's cycle */
     struct Job {

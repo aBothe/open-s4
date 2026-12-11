@@ -1,10 +1,10 @@
 /* IPileRole.cpp - IPileRole (IPileRole.hpp): 0x4193E0 (slot 4), 0x41BFB0 (slot 9), 0x419400 (slot 18), 0x419410 (slot 19) */
 #include "s4.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/IPileRole.hpp"
 #include "game/CPile.hpp"
 
 /* original function still called (its stack cleanup as in the disassembly) */
-#define ORIG_5AFEF6  ((void (CC_CDECL *)(void *))0x005AFEF6)  /* ret 0: the game's operator delete wrapper (calls 0x5B062E) */
 
 /* flag bit of the scalar deleting destructor: free the block */
 #define PILEROLE_DELETE_FLAG 0x01
@@ -38,7 +38,7 @@ IPileRole *IPileRole::ScalarDeleting(uint8_t flags)
 {
     *reinterpret_cast<uintptr_t *>(this) = kVtable;
     if ((flags & PILEROLE_DELETE_FLAG) != 0)
-        ORIG_5AFEF6(this);
+        CALL_OPERATOR_DELETE(this);
     /* no tail jump: the thunk keeps its own ret 4 (the original returns the object in eax) */
     __asm__ __volatile__("" ::: "memory");
     return this;

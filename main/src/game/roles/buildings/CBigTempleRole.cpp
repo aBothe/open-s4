@@ -4,7 +4,10 @@
    Not rebuilt: 0x41EA20 (slot 22, an SEH frame), the stream constructor 0x41E690, the factory 0x425075. */
 #include "s4.h"
 #include "msvc6.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CBigTempleRole.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/ObjectBase.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "resources/CGfxManager.hpp"
@@ -12,23 +15,18 @@
 /* game globals and the original functions still called (their stack cleanup as in the disassembly) */
 #define BIGTEMPLE_TYPE_ID      GAME_VAR(int, 0x0062815C)   /* the role's type id (slot 0) */
 #define BIGTEMPLE_KIND         0x11                         /* the big temple's kind number (slot 28) */
-#define BIGTEMPLE_TABLE        0x0068CFB0                  /* the building-type table: entries of 0x350 bytes */
-#define BIGTEMPLE_ENTRY_SIZE   848                         /* 0x350, the stride of the table (a multiplication of the index Y) */
 #define BIGTEMPLE_GFX()        static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))   /* the graphics manager */
 #define BIGTEMPLE_PLACER       ((void *)0x0072C450)        /* the object of the placement call (0x455370, its global) */
 #define BIGTEMPLE_CELL_FLAGS   GAME_VAR(uint8_t *, 0x00681CF0)    /* the table of the cell flags (a pointer, bit 1 = blocked) */
 #define BIGTEMPLE_CELL_WORDS   GAME_VAR(uint16_t *, 0x00681E08)   /* the table of the cell words (nonzero = taken) */
 
-#define BIGTEMPLE_VTABLE_IBUILDING ((void *)0x005C4244)    /* the vptr of IBuildingRole */
 #define BIGTEMPLE_TASK_IDLE    0x1F                        /* the task number of the idle path (SetTaskByManager) */
 #define BIGTEMPLE_TASK_NEXT    0x0E                        /* the task number when an order is set */
 
-#define ORIG_FREE            ((void (CC_CDECL *)(void *))0x005AFEF6)                          /* the block free (cdecl, one argument) */
 #define ORIG_ROLE_BASE_INIT  ((void (CC_THISCALL *)(void *, void *))0x0042A160)              /* thiscall(role, object), ret 4 */
 #define ORIG_KIND_CALL       ((void (CC_CDECL *)(unsigned))0x004B7480)                        /* cdecl(kind), ret 0 */
 #define ORIG_MAP_INDEX       ((unsigned (CC_THISCALL *)(void *))0x004202B0)                   /* thiscall(object), ret 0: the cell index */
 #define ORIG_PLACE_ORDER     ((void (CC_THISCALL *)(void *, int, int, int, int, int, int))0x00455370)  /* thiscall, ret 0x18 */
-#define ORIG_GFX_JOBS        ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, int, void *))0x00586370)  /* thiscall, ret 0x14 */
 
 /* the dump (the MSVC6 operator<< overloads, the IAT addresses as in IBuildingRole.cpp) */
 #define DUMP_CHAR(s, c)    ((void *(CC_CDECL *)(void *, char))IAT_PTR(0x005C14E0))((s), (c))
@@ -46,13 +44,7 @@ uint8_t *BigTempleEntryFor(game::simulation::ObjectBase *obj)
 {
     unsigned kind = obj->byte20 & 0xF;
     unsigned y = 83 * kind + obj->word0C;
-    return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(BIGTEMPLE_TABLE) + BIGTEMPLE_ENTRY_SIZE * y);
-}
-
-/* the task call of the object (0x470C70) */
-void SetTask(game::simulation::ObjectBase *obj, int task)
-{
-    obj->SetTaskByManager(task);
+    return BuildingTypeEntry(y);
 }
 
 }
@@ -83,9 +75,9 @@ void CBigTempleRole::Dump(void *stream)
 IBuildingRole *CBigTempleRole::ScalarDeleting(unsigned flags)
 {
     IBuildingRole *self = this;
-    vtable = BIGTEMPLE_VTABLE_IBUILDING;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
     if ((flags & 1) != 0)
-        ORIG_FREE(this);
+        CALL_OPERATOR_DELETE(this);
     return self;
 }
 
@@ -104,11 +96,11 @@ void CBigTempleRole::RunState(game::simulation::ObjectBase *obj)
         if (flag05 > limit) {
             flag05 = 0;
             active = 3;
-            SetTask(obj, 1);
+            obj->SetTaskByManager(1);
             return;
         }
         flag05 = (uint8_t)(flag05 + 1);
-        SetTask(obj, BIGTEMPLE_TASK_NEXT);
+        obj->SetTaskByManager(BIGTEMPLE_TASK_NEXT);
         return;
     }
     if (state != 3)
@@ -121,10 +113,10 @@ void CBigTempleRole::RunState(game::simulation::ObjectBase *obj)
     if (entry[0x1E0] != 0) {
         flag05 = 0;
         active = 2;
-        SetTask(obj, BIGTEMPLE_TASK_NEXT);
+        obj->SetTaskByManager(BIGTEMPLE_TASK_NEXT);
         return;
     }
-    SetTask(obj, BIGTEMPLE_TASK_IDLE);
+    obj->SetTaskByManager(BIGTEMPLE_TASK_IDLE);
 }
 
 /* 0x41E9E0 (thiscall, two arguments: the object and a value; ret 8): virtual slot 5 */
@@ -144,7 +136,7 @@ void CBigTempleRole::Start(game::simulation::ObjectBase *obj)
     ORIG_KIND_CALL(obj->byte20 >> 4);                                     /* 0x4B7480 */
     if ((obj->field14 & 0x200) != 0)
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
-    SetTask(obj, BIGTEMPLE_TASK_IDLE);
+    obj->SetTaskByManager(BIGTEMPLE_TASK_IDLE);
 }
 
 /* 0x41E830 (thiscall, one argument: the object; ret 4): virtual slot 7 */

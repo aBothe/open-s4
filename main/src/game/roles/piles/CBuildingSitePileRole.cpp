@@ -3,19 +3,17 @@
    Not rebuilt yet (original code): the save (slot 1, 0x419710).
    The object table 0x738A4C, the pile helpers 0x41A690, 0x41A790 and 0x41AA50 and the original 0x420300 are the original's. */
 #include "s4.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/piles/CBuildingSitePileRole.hpp"
+#include "game/roles/piles/PileConstants.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/CPile.hpp"
 #include "game/ObjectBase.hpp"
 
 /* the game's values and original functions still called (their stack cleanup as in the disassembly) */
 #define BUILDINGSITE_TYPE_ID GAME_VAR(int, 0x00627700)   /* the role's type id (slot 0) */
-#define OBJECT_TABLE         ((void **)0x00738A4C)       /* the object table by id (see CObjectView.cpp) */
 #define PILEROLE_DELETE_FLAG 0x01                        /* bit 0 of the scalar deleting destructor: free the block */
 
-#define ORIG_5AFEF6   ((void (CC_CDECL *)(void *))0x005AFEF6)                        /* ret 0: operator delete wrapper */
-#define ORIG_41A790(p)        ((void (CC_THISCALL *)(void *))0x0041A790)(p)          /* ret 0 */
-#define ORIG_41AA50(p, a)     ((void (CC_THISCALL *)(void *, int))0x0041AA50)(p, a)  /* ret 4 */
-#define ORIG_41A690(p, a, b)  ((void (CC_THISCALL *)(void *, int, int))0x0041A690)(p, a, b) /* ret 8 */
 #define ORIG_420300(p, a)     ((void (CC_THISCALL *)(void *, unsigned))0x00420300)(p, a)    /* ret 4 */
 
 /* the pile's virtual slot 15 is ObjectBase::ReturnZero15 (0x40D6F0, ret 0) */
@@ -38,7 +36,7 @@ int CBuildingSitePileRole::TypeId()
 void CBuildingSitePileRole::Slot2(game::simulation::CPile *pile, void *unused)
 {
     (void)unused;
-    void *entry = OBJECT_TABLE[pile->word52];
+    void *entry = g_objects[pile->word52];
     unsigned value = PILE_VT_RETURNZERO15(pile);
     ORIG_420300(entry, value);
 }
@@ -72,7 +70,7 @@ CBuildingSitePileRole *CBuildingSitePileRole::ScalarDeleting(uint8_t flags)
 {
     *reinterpret_cast<uintptr_t *>(this) = IPileRole::kVtable;
     if ((flags & PILEROLE_DELETE_FLAG) != 0)
-        ORIG_5AFEF6(this);
+        CALL_OPERATOR_DELETE(this);
     return this;
 }
 

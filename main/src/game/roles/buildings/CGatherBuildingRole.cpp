@@ -6,6 +6,7 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CGatherBuildingRole.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
@@ -13,7 +14,6 @@
 
 /* game globals and the vtable of the base */
 #define GATHER_TYPE_ID        GAME_VAR(int, 0x00628AB0)   /* the role's type id (slot 0) */
-#define GATHER_VTABLE        ((void *)0x005C4244)         /* the vptr of IBuildingRole, stored by the destructor body */
 #define GATHER_TYPE_COUNT_OFFSET  0x1E0                  /* byte of the type entry: the count of the type's kind, zero means none */
 
 namespace game {
@@ -23,7 +23,7 @@ namespace buildings {
 /* 0x4254A0 (thiscall, no arguments; ret 0): the destructor body, stores the IBuildingRole vptr */
 void CGatherBuildingRole::Destruct()
 {
-    vtable = GATHER_VTABLE;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x425480 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
@@ -60,7 +60,7 @@ bool CGatherBuildingRole::Start(game::simulation::ObjectBase *building, int id)
 {
     byte1D = 1;
     targetId = (uint16_t)id;
-    game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[id];
+    game::simulation::ObjectBase *target = g_objects[id];
     target->field14 &= ~0x100;
     uint8_t kindCount = *(reinterpret_cast<uint8_t *>(typeEntry) + GATHER_TYPE_COUNT_OFFSET);
     if (kindCount != 0) {

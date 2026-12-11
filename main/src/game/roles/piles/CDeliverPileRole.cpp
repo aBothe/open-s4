@@ -4,6 +4,8 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/piles/CDeliverPileRole.hpp"
+#include "game/roles/piles/PileConstants.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/roles/IPileRole.hpp"
 #include "game/CPile.hpp"
 #include "game/ObjectBase.hpp"
@@ -12,21 +14,12 @@
 
 /* game globals */
 #define DELIVER_TYPE_ID        GAME_VAR(int, 0x0062772C)                  /* the role's type id (slot 0) */
-#define DELIVER_CELL_IDS       GAME_VAR(uint16_t *, 0x00681DFC)           /* the object id of each map cell (index = cell) */
-#define DELIVER_RECORDS        0x009040F8                                 /* 20-byte records by object id: +0 the kind (low
-                                                                              nibble), +4 the high word = index into DELIVER_TARGETS */
-#define DELIVER_TARGETS        ((void **)0x007798A4)                      /* the table of the objects the records point to */
 #define DELIVER_VERSION        1                                          /* the version value of the save text (and of the stream constructor) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_BASE_SAVE         ((void (CC_THISCALL *)(void *, void *))0x0041BE90)         /* IPileRole's save (thiscall, the stream; ret 4) */
 #define ORIG_CELL_INDEX        ((unsigned (CC_THISCALL *)(void *))0x00472930)             /* the pile's cell index (thiscall; ret 0) */
-#define ORIG_PILE_CLEANUP      ((void (CC_THISCALL *)(void *))0x0041A790)                 /* the pile's cleanup (thiscall; ret 0) */
-#define ORIG_PILE_SETUP        ((void (CC_THISCALL *)(void *, int, int))0x0041A690)       /* the pile's step (thiscall, two args; ret 8) */
-#define ORIG_PILE_RESET        ((void (CC_THISCALL *)(void *, int))0x0041AA50)            /* the pile's reset (thiscall, one arg; ret 4) */
 #define ORIG_TARGET_DELIVER    ((void (CC_THISCALL *)(void *, unsigned, int))0x0049C6E0)  /* the target object's deliver (thiscall; ret 8) */
 #define ORIG_BUILDING_RELEASE  ((void (CC_THISCALL *)(void *, int))0x00420300)            /* the building's release (thiscall, one arg; ret 4) */
-#define ORIG_IPILE_VTABLE      0x005C3708                                                 /* IPileRole's vptr, stored by the body */
 
 namespace game {
 namespace roles {
@@ -34,17 +27,6 @@ namespace piles {
 
 namespace {
 
-/* the record of an object id (20 bytes): the index into DELIVER_TARGETS is the high word of its +4 */
-unsigned TargetIndexOf(unsigned id)
-{
-    return *reinterpret_cast<uint32_t *>(DELIVER_RECORDS + 4 + id * 20) >> 16;
-}
-
-/* the object of a target index */
-void *TargetOf(unsigned index)
-{
-    return DELIVER_TARGETS[index];
-}
 
 }
 
@@ -57,7 +39,7 @@ int CDeliverPileRole::TypeId()
 /* 0x419910 (thiscall, one argument: the stream; ret 4): slot 1, the save. The interface's save, then " 1 " */
 void CDeliverPileRole::Save(void *stream)
 {
-    ORIG_BASE_SAVE(this, stream);
+    ORIG_41BE90(this, stream);
     void *out = SAVE_CHAR(stream, ' ');
     out = SAVE_UINT(out, DELIVER_VERSION);
     SAVE_CHAR(out, ' ');
@@ -69,7 +51,7 @@ void CDeliverPileRole::ReleaseTarget(game::simulation::CPile *pile, int unused)
 {
     (void)unused;
     unsigned id = pile->word52;
-    game::simulation::ObjectBase *building = ROLE_OBJECT_TABLE[id];
+    game::simulation::ObjectBase *building = g_objects[id];
     if (building != nullptr && building->kind == game::simulation::ObjectKind::Building) {
         int value = ((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
         ORIG_BUILDING_RELEASE(building, value);
@@ -94,11 +76,11 @@ void CDeliverPileRole::DeliverStep(game::simulation::CPile *pile)
         return;
     if (pile->byte47 + pile->amountByte < 8) {
         unsigned cell = ORIG_CELL_INDEX(pile);
-        unsigned id = DELIVER_CELL_IDS[cell];
-        unsigned index = TargetIndexOf(id);
+        unsigned id = PILE_CELL_IDS[cell];
+        unsigned index = PileTargetIndex(id);
         if (index == 0)
             return;
-        void *target = TargetOf(index);
+        void *target = PileTargetOf(index);
         unsigned word52 = pile->word52;
         int value = ((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
         ORIG_TARGET_DELIVER(target, word52, value);
@@ -110,17 +92,17 @@ void CDeliverPileRole::DeliverStep(game::simulation::CPile *pile)
    step with (-1, 0). */
 void CDeliverPileRole::Stop(game::simulation::CPile *pile)
 {
-    ORIG_PILE_CLEANUP(pile);
+    ORIG_41A790(pile);
     pile->flag50 = 1;
-    ORIG_PILE_SETUP(pile, -1, 0);
+    ORIG_41A690(pile, -1, 0);
 }
 
 /* 0x419980 (thiscall, one argument: the pile; ret 4): slot 17. The pile's cleanup, the reset with 0, the flag at +0x50 is
    cleared and the pile's task is set to 0x1F. */
 void CDeliverPileRole::Restart(game::simulation::CPile *pile)
 {
-    ORIG_PILE_CLEANUP(pile);
-    ORIG_PILE_RESET(pile, 0);
+    ORIG_41A790(pile);
+    ORIG_41AA50(pile, 0);
     pile->flag50 = 0;
     pile->SetTaskByManager(0x1F);
 }
@@ -137,7 +119,7 @@ CDeliverPileRole *CDeliverPileRole::ScalarDeleting(uint8_t flags)
 /* 0x419900 (thiscall, no arguments; ret 0): the destructor body; the object's vptr becomes the IPileRole vptr */
 void CDeliverPileRole::BaseDestructor()
 {
-    *reinterpret_cast<uintptr_t *>(this) = ORIG_IPILE_VTABLE;
+    *reinterpret_cast<uintptr_t *>(this) = game::roles::IPileRole::kVtable;
 }
 
 }

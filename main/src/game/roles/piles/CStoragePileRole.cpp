@@ -4,6 +4,7 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/piles/CStoragePileRole.hpp"
+#include "game/roles/piles/PileConstants.hpp"
 #include "game/roles/IPileRole.hpp"
 #include "game/CPile.hpp"
 #include "game/SaveStream.hpp"
@@ -13,9 +14,6 @@
 #define STORAGE_VERSION        1                                          /* the version value of the save text (and of the stream constructor) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_BASE_SAVE         ((void (CC_THISCALL *)(void *, void *))0x0041BE90)         /* IPileRole's save (thiscall, the stream; ret 4) */
-#define ORIG_PILE_STEP         ((void (CC_THISCALL *)(void *, int, int))0x0041A690)       /* the pile's step (thiscall, two args; ret 8) */
-#define ORIG_IPILE_VTABLE      0x005C3708                                                 /* IPileRole's vptr, stored by the body */
 
 namespace game {
 namespace roles {
@@ -30,7 +28,7 @@ int CStoragePileRole::TypeId()
 /* 0x41C3A0 (thiscall, one argument: the stream; ret 4): slot 1, the save. The interface's save, then " 1 " */
 void CStoragePileRole::Save(void *stream)
 {
-    ORIG_BASE_SAVE(this, stream);
+    ORIG_41BE90(this, stream);
     void *out = SAVE_CHAR(stream, ' ');
     out = SAVE_UINT(out, STORAGE_VERSION);
     SAVE_CHAR(out, ' ');
@@ -42,7 +40,7 @@ void CStoragePileRole::Attach(game::simulation::CPile *pile)
     IPileRole::Attach(pile);
     pile->roleType = 2;
     pile->flag50 = 1;
-    ORIG_PILE_STEP(pile, -1, 0);
+    ORIG_41A690(pile, -1, 0);
 }
 
 /* 0x41B4A0 (thiscall, one argument: the flags; ret 4): slot 19, the scalar deleting destructor */
@@ -57,7 +55,7 @@ CStoragePileRole *CStoragePileRole::ScalarDeleting(uint8_t flags)
 /* 0x41B4C0 (thiscall, no arguments; ret 0): the body of the destructor; the object's vptr becomes the IPileRole vptr */
 void CStoragePileRole::BaseDestructor()
 {
-    *reinterpret_cast<uintptr_t *>(this) = ORIG_IPILE_VTABLE;
+    *reinterpret_cast<uintptr_t *>(this) = game::roles::IPileRole::kVtable;
 }
 
 }

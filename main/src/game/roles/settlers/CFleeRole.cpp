@@ -2,16 +2,15 @@
    (HandleEvent, slot 14), 0x449D60 (Begin, slot 11), 0x449DA0 (CreateTask, slot 5), 0x449C70 (ScalarDelete, slot 2),
    0x449D50 (WalkRegister, slot 3), 0x449C60 (Slot0Value, slot 0), 0x44A0E0 (Slot15), 0x44A0D0 (Release, slot 16) */
 #include "s4.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CFleeRole.hpp"
+#include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
-#define ORIG_5AFEF6(p)   ((void (*)(void *))0x005AFEF6)(p)                                              /* cdecl: free */
 #define ORIG_5257F0(zero, kind) ((void *(*)(int, int))0x005257F0)(zero, kind)                           /* cdecl: the task object of (0, kind) */
-#define ORIG_454010(s)   ((void (CC_THISCALL *)(void *))0x00454010)(s)                                    /* ret 0: settler */
-#define ORIG_470C70(s, v) ((void (CC_THISCALL *)(void *, int))0x00470C70)(s, v)                           /* ret 4: settler; value */
 #define ORIG_526010(s)   S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(s))      /* cdecl, one argument */
 
 #define FLEE_STATE_LOGIC_END   0x11   /* the state whose logic step clears the settler's byte +0x46 */
@@ -31,7 +30,7 @@ uint32_t CFleeRole::Slot0Value() const
 CFleeRole *CFleeRole::ScalarDelete(unsigned flags)
 {
     if (flags & 1)
-        ORIG_5AFEF6(this);
+        CALL_OPERATOR_DELETE(this);
     return this;
 }
 
@@ -56,7 +55,7 @@ void CFleeRole::Begin(game::simulation::ObjectBase *settler)
     ORIG_526010(settler);
     CreateTask(settler);
     ORIG_454010(settler);
-    ORIG_470C70(settler, 1);
+    settler->SetTaskByManager(1);
     byte6 = 1;
 }
 
@@ -80,7 +79,7 @@ void CFleeRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles::
 {
     (void)ev;
     if ((settler->field14 & FLEE_SETTLER_FLAG_HANDLED) == 0)
-        ORIG_470C70(settler, 1);
+        settler->SetTaskByManager(1);
 }
 
 }

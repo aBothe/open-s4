@@ -6,15 +6,14 @@
 #include "msvc6.h"
 #include "game/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/buildings/CMineRole.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
 
 /* game globals and constants */
 #define MINE_TYPE_ID          GAME_VAR(int, 0x00629218)   /* the role's type id (slot 0) */
 #define MINE_KIND             7                            /* the constant of slot 28 (its meaning is not known) */
-#define MINE_ENTRY_TABLE      0x0068CFB0u                  /* the table of the object entries (0x350 bytes each) */
-#define MINE_ENTRY_SIZE       848u                         /* 0x350: the size of a table entry */
-#define MINE_ENTRY_KIND       83u                          /* the kind nibble's factor in the entry index */
 #define MINE_TASK_10          0x10                         /* the task given to the owner (slot 17) */
 #define MINE_OWNER_FLAG       0x20000000                   /* the owner's flag that skips the task (slot 17) */
 
@@ -55,8 +54,8 @@ void CMineRole::SetTableEntry(game::simulation::ObjectBase *object)
     if (object == nullptr)
         return;
     uint32_t kindPart = (uint32_t)(object->byte20 & 0xF);
-    uint32_t index = kindPart * MINE_ENTRY_KIND + object->word0C;
-    tableEntry = reinterpret_cast<void *>(MINE_ENTRY_TABLE + index * MINE_ENTRY_SIZE);
+    uint32_t index = kindPart * kBuildingTypeKindStep + object->word0C;
+    tableEntry = BuildingTypeEntry(index);
 }
 
 /* 0x434B20 (thiscall, no arguments; ret 0) */
@@ -80,7 +79,7 @@ int CMineRole::ReturnZero(int unused)
 /* 0x435540 (thiscall, one argument, unused; ret 4) */
 void CMineRole::EnsureOwnerTask(int unused)
 {
-    game::simulation::ObjectBase *owner = ROLE_OBJECT_TABLE[ownerId];
+    game::simulation::ObjectBase *owner = g_objects[ownerId];
     if ((owner->field14 & MINE_OWNER_FLAG) == 0)
         owner->SetTaskByManager(MINE_TASK_10);
 }

@@ -5,36 +5,25 @@
    Original functions still called: 0x432270 (the military slot 6, by Slot6), 0x433120 (the military slot 27, by Slot27). */
 #include "s4.h"
 #include "msvc6.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CCastleRole.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/ObjectBase.hpp"
 
 /* game globals and original functions */
 #define CASTLE_TYPE_ID       GAME_VAR(int, 0x00628A1C)              /* the role's type id (slot 0) */
 #define CASTLE_KIND          0xF                                     /* the castle's kind number (slot 28) */
-#define CASTLE_VTABLE        ((void *)0x005C4244)                    /* the vptr that the destructor body stores (IBuildingRole) */
-#define CASTLE_FREE          ((void (CC_CDECL *)(void *))0x005AFEF6) /* the block free (cdecl, one argument) */
 #define CASTLE_MILITARY_SLOT6  0x00432270                            /* CMilitaryBuildingRole slot 6 (thiscall, one argument; ret 4) */
 #define CASTLE_MILITARY_SLOT27 0x00433120                            /* CMilitaryBuildingRole slot 27 (thiscall, one argument; ret 4) */
 #define CASTLE_PERCENT_FULL  100                                     /* the value Slot6 writes to the four percent bytes */
 
 /* the building type table: 0x350-byte entries; the index is 83 * (the low nibble of +0x20) + the word at +0x0C */
-#define BUILDING_TYPE_TABLE  reinterpret_cast<char *>(static_cast<uintptr_t>(0x0068CFB0))
-#define BUILDING_TYPE_ENTRY_SIZE 0x350
-#define BUILDING_TYPE_KIND_STEP  83
 
 namespace game {
 namespace roles {
 namespace buildings {
 
 namespace {
-
-/* the table entry of an object's type (the arithmetic of the original at 0x42D9C0) */
-void *TypeEntryOf(game::simulation::ObjectBase *obj)
-{
-    uint32_t kind = obj->byte20 & 0xF;
-    uint32_t index = kind * BUILDING_TYPE_KIND_STEP + obj->word0C;
-    return BUILDING_TYPE_TABLE + index * BUILDING_TYPE_ENTRY_SIZE;
-}
 
 }
 
@@ -43,22 +32,22 @@ CCastleRole *CCastleRole::ScalarDeleting(unsigned flags)
 {
     ReleaseBuffers();
     if (flags & 1)
-        CASTLE_FREE(this);
+        CALL_OPERATOR_DELETE(this);
     return this;
 }
 
 /* 0x425890 (thiscall, no arguments; ret 0) */
 void CCastleRole::ReleaseBuffers()
 {
-    CASTLE_FREE(buffer1AC);
+    CALL_OPERATOR_DELETE(buffer1AC);
     buffer1AC = nullptr;
     field1B0 = 0;
     field1B4 = 0;
-    CASTLE_FREE(buffer19C);
+    CALL_OPERATOR_DELETE(buffer19C);
     buffer19C = nullptr;
     field1A0 = 0;
     field1A4 = 0;
-    vtable = CASTLE_VTABLE;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x425860 (thiscall, no arguments; ret 0) */
@@ -76,7 +65,7 @@ int CCastleRole::Kind()
 /* 0x42D9C0 (thiscall, one argument: the object; ret 4) */
 void CCastleRole::SetEntry(game::simulation::ObjectBase *obj)
 {
-    typeEntry = TypeEntryOf(obj);
+    typeEntry = BuildingTypeEntryOf(obj);
 }
 
 /* 0x42DA00 (thiscall, one argument: the object; ret 4) */

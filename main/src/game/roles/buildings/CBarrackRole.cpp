@@ -3,6 +3,7 @@
    0x41D6D0 (slot 23), 0x41D690 (slot 28), 0x41D920 (slot 7, the footprint lookup). Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CBarrackRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/ObjectBase.hpp"
@@ -13,8 +14,6 @@
 #define BARRACK_FOOTPRINT_SIZE 0x350u                                   /* the size of a footprint record */
 #define BARRACK_FOOTPRINT_KIND 83u                                      /* the index step of the object's kind (byte +0x20 & 0xF) */
 #define BARRACK_SLOT28_VALUE   11                                       /* the value of slot 28 */
-#define IBUILDING_VTABLE       ((void *)0x005C4244)                     /* the vptr of IBuildingRole, stored by the destructor */
-#define ORIG_FREE              ((void (CC_CDECL *)(void *))0x005AFEF6)  /* the block free (cdecl, one argument) */
 
 namespace game {
 namespace roles {
@@ -23,11 +22,11 @@ namespace buildings {
 /* 0x41D700 (thiscall, no arguments; ret 0): the destructor body */
 void CBarrackRole::DestructorBody()
 {
-    ORIG_FREE((void *)ids);
+    CALL_OPERATOR_DELETE((void *)ids);
     ids = nullptr;
     idsEnd = nullptr;
     idsCap = nullptr;
-    vtable = IBUILDING_VTABLE;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x41D6E0 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2 */
@@ -35,7 +34,7 @@ game::roles::IBuildingRole *CBarrackRole::ScalarDeleting(unsigned flags)
 {
     DestructorBody();
     if (flags & 1)
-        ORIG_FREE((void *)this);
+        CALL_OPERATOR_DELETE((void *)this);
     return this;
 }
 

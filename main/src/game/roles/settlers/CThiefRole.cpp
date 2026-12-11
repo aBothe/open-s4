@@ -2,7 +2,10 @@
    0x45DC40 (Release, slot 16), 0x45DBD0 (Assign, slot 11), 0x45DC10 (CreateTask, slot 5), 0x45D880 (ScalarDelete, slot 2),
    0x45D870 (Slot0Value, slot 0), 0x45D860 (RoleId, slot 18) */
 #include "s4.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CThiefRole.hpp"
+#include "game/roles/settlers/SettlerConstants.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/ObjectBase.hpp"
@@ -21,19 +24,11 @@
 #define THIEF_WORD26_CARRY    0x12E
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
-#define ORIG_452F40      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00452F40)       /* ret 4: the walk check */
-#define ORIG_459020      ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459020)     /* ret 8 */
-#define ORIG_459000      ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int, int))0x00459000) /* ret 0x10: settler, x, y, flag */
 #define ORIG_45E4F0      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045E4F0)       /* ret 4: the carry check */
-#define ORIG_479FD0(s, v, f) ((void (CC_THISCALL *)(void *, int, int))0x00479FD0)(s, v, f)                  /* ret 8: settler; value, flag */
-#define ORIG_470C70(s, v) ((void (CC_THISCALL *)(void *, int))0x00470C70)(s, v)                              /* ret 4: settler; value */
-#define ORIG_459470(s, v)  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459470)(this, s, v) /* ret 8: the base release */
-#define ORIG_41B6F0(x, y, mark, one) ((void (CC_THISCALL *)(void *, int, int, int, int))0x0041B6F0)(THIEF_CELL_OBJECT, x, y, mark, one) /* ret 0x10 */
 #define ORIG_51BBE0(dx, dy) ((uint8_t (*)(int, int))0x0051BBE0)(dx, dy)                                     /* cdecl: the direction of (dx, dy) */
 #define ORIG_5257F0(zero, kind) ((void *(*)(int, int))0x005257F0)(zero, kind)                                /* cdecl: the task object of (0, kind) */
 #define ORIG_526010(s)   S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(s))           /* cdecl, one argument */
 #define ORIG_45D8A0(p)   ((void (CC_THISCALL *)(void *))0x0045D8A0)(p)                                        /* ret 0: the list destructor */
-#define ORIG_5AFEF6(p)   ((void (*)(void *))0x005AFEF6)(p)                                                    /* cdecl: free */
 #define ORIG_4F69B0      S4R_Trace                                                                           /* the trace printf (0x4F69B0) */
 
 #define THIEF_CELL_OBJECT ((void *)0x0068CF60)     /* the object of the cell marks (0x41B6F0's ecx), the same as the hunter's */
@@ -73,7 +68,7 @@ CThiefRole *CThiefRole::ScalarDelete(unsigned flags)
 {
     ORIG_45D8A0(this);
     if (flags & 1)
-        ORIG_5AFEF6(this);
+        CALL_OPERATOR_DELETE(this);
     return this;
 }
 
@@ -138,7 +133,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         state = 6;
         At<uint8_t>(settler, 0x46) = 5;
         byte5 = (int8_t)0x88;
-        ORIG_470C70(settler, 1);
+        settler->SetTaskByManager(1);
         return;
     }
 
@@ -164,11 +159,11 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
             state = 6;
             At<uint8_t>(settler, 0x46) = 5;
             byte5 = (int8_t)0x88;
-            ORIG_470C70(settler, 1);
+            settler->SetTaskByManager(1);
             return;
         }
         state = THIEF_STATE_IDLE;
-        ORIG_470C70(settler, 1);
+        settler->SetTaskByManager(1);
         return;
     }
 
@@ -185,7 +180,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
     case THIEF_STATE_IDLE: {
         /* 0x45DED6 */
         At<uint8_t>(settler, 0x46) = 0;
-        ORIG_470C70(settler, 1);
+        settler->SetTaskByManager(1);
         return;
     }
 
@@ -193,7 +188,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         /* 0x45DEEA: the settler's byte +0x24 takes byte +7 minus 1 (dl); the value is the half of byte +6 */
         At<uint8_t>(settler, 0x46) = 0xA;
         At<uint8_t>(settler, 0x24) = (uint8_t)(byte7 - 1);
-        ORIG_470C70(settler, HalfOfByte6Thief((int8_t)byte6));
+        settler->SetTaskByManager(HalfOfByte6Thief((int8_t)byte6));
         return;
     }
 
@@ -204,12 +199,12 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
             ReleaseVirtual(settler, -1);
             return;
         }
-        game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[word14];
+        game::simulation::ObjectBase *obj = g_objects[word14];
         int dx = (int)((unsigned)obj->pos & 0xFFFF) - (int)((unsigned)settler->pos & 0xFFFF);
         int dy = (obj->pos >> 16) - (settler->pos >> 16);
         At<uint8_t>(settler, 0x44) = ORIG_51BBE0(dx, dy);
         At<uint8_t>(settler, 0x46) = 0xA;
-        ORIG_470C70(settler, HalfOfByte6Thief((int8_t)byte6) - 1);
+        settler->SetTaskByManager(HalfOfByte6Thief((int8_t)byte6) - 1);
         return;
     }
 
@@ -218,7 +213,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         uint16_t objId = word20;
         if (objId == 0)
             return;
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[objId];
+        game::simulation::ObjectBase *target = g_objects[objId];
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_STATE))(target, (int)settler->id);
         return;
     }
@@ -237,10 +232,10 @@ bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
     if (carry40 != 0) {
         int x = (int)((unsigned)settler->pos & 0xFFFF);
         int y = settler->pos >> 16;
-        ORIG_41B6F0(x, y, (int)carry40, 1);
+        ORIG_41B6F0(THIEF_CELL_OBJECT, x, y, (int)carry40, 1);
         carry40 = 0;
     }
-    ORIG_459470(settler, -1);
+    ORIG_459470(this, settler, -1);
     return false;
 }
 

@@ -5,16 +5,14 @@
    (slot 19), the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads). */
 #include "s4.h"
 #include "msvc6.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CDarkTempleRole.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/CBuilding.hpp"
 
 /* game globals and original functions */
 #define DARK_TYPE_ID        GAME_VAR(int, 0x00628AA4)   /* the role's type id (slot 0) */
 #define DARK_KIND           0x12                        /* the kind number (slot 28), a guess */
-#define DARK_TYPE_TABLE     0x0068CFB0u                 /* the building type table of SetTypeEntry, 848 bytes per entry */
-#define DARK_TYPE_ENTRY     848u
-#define DARK_ORIG_FREE      ((void (CC_CDECL *)(void *))0x005AFEF6)   /* the block free (cdecl, one argument) */
-#define DARK_IBUILDING_VTABLE ((void *)0x005C4244)      /* the vptr of IBuildingRole, stored by the destructor body */
 
 namespace game {
 namespace roles {
@@ -35,11 +33,11 @@ int CDarkTempleRole::Kind()
 /* 0x42E960 (thiscall, no arguments; ret 0): the destructor body */
 void CDarkTempleRole::Destruct()
 {
-    DARK_ORIG_FREE(itemsBegin);
+    CALL_OPERATOR_DELETE(itemsBegin);
     itemsBegin = nullptr;
     itemsEnd = nullptr;
     itemsCap = nullptr;
-    vtable = DARK_IBUILDING_VTABLE;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x42E940 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
@@ -48,7 +46,7 @@ CDarkTempleRole *CDarkTempleRole::ScalarDeleting(unsigned flags)
     CDarkTempleRole *self = this;
     self->Destruct();
     if ((flags & 1) != 0)
-        DARK_ORIG_FREE(self);
+        CALL_OPERATOR_DELETE(self);
     return self;
 }
 
@@ -58,7 +56,7 @@ void CDarkTempleRole::SetTypeEntry(game::simulation::CBuilding *building)
 {
     uint32_t low = building->byte20 & 0xF;
     uint32_t index = low * 83u + building->word0C;
-    typeEntry = reinterpret_cast<void *>(DARK_TYPE_TABLE + index * DARK_TYPE_ENTRY);
+    typeEntry = BuildingTypeEntry(index);
 
     uint32_t point = static_cast<uint32_t>(building->point48);
     uint32_t high = static_cast<uint32_t>(static_cast<int32_t>(point) >> 16) << 16;

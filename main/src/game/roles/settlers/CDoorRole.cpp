@@ -3,6 +3,7 @@
    destructor (0x449A30, slot 2) and the load constructor (0x44997B). */
 #include "s4.h"
 #include "game/roles/settlers/CDoorRole.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/RoleEvent.hpp"
@@ -99,7 +100,7 @@ uint8_t CDoorRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     (void)value;
     if (word20 != 0) {
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[word20];
+        game::simulation::ObjectBase *target = g_objects[word20];
         /* the manager of the target object: a field beyond ObjectBase's 0x24 bytes (the object's +0x58) */
         void *manager = *(void **)((uint8_t *)target + 0x58);
         ((void (CC_THISCALL *)(void *, int))VFUNC(manager, 20))(manager, (int)settler->id);
@@ -111,7 +112,7 @@ uint8_t CDoorRole::Release(game::simulation::ObjectBase *settler, int value)
 int CDoorRole::CheckTask(int value)
 {
     if (value > 0) {
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[word12];
+        game::simulation::ObjectBase *target = g_objects[word12];
         if ((target->field14 & SETTLER_FLAG_HANDLED) == 0)
             target->SetTaskByManager(DOOR_TASK_MANAGER);
     }

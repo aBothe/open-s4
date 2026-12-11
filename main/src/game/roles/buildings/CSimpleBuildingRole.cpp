@@ -12,7 +12,6 @@
 
 /* game globals and the vtable of the base */
 #define SIMPLE_TYPE_ID   GAME_VAR(int, 0x006293D8)   /* the role's type id (slot 0) */
-#define SIMPLE_VTABLE    ((void *)0x005C4244)        /* the vptr of IBuildingRole, stored by the destructor body */
 
 namespace game {
 namespace roles {
@@ -21,7 +20,7 @@ namespace buildings {
 /* 0x4255F0 (thiscall, no arguments; ret 0): the destructor body, stores the IBuildingRole vptr */
 void CSimpleBuildingRole::Destruct()
 {
-    vtable = SIMPLE_VTABLE;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x4255D0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */

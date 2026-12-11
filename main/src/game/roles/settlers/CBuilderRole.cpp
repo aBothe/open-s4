@@ -3,6 +3,8 @@
    (0x444B90) and the base functions (ISettlerRole.hpp, base release 0x459470, base step 0x458F20). */
 #include "s4.h"
 #include "game/roles/settlers/CBuilderRole.hpp"
+#include "game/roles/settlers/SettlerConstants.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/RoleEvent.hpp"
@@ -31,11 +33,6 @@
 #define BUILDER_TYPE_ID  GAME_VAR(int, 0x0062947C)   /* the role's type id (slot 0) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_4586C0(s)                  ((void (CC_THISCALL *)(void *))0x004586C0)(s)                       /* ret 0: ISettlerRole constructor */
-#define ORIG_459470(s, o, v)           ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459470)(s, o, v) /* ret 8: base release */
-#define ORIG_459020(s, o, v)           ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459020)(s, o, v)    /* ret 8: base pre-step of the logic */
-#define ORIG_459000(s, o, x, y)        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int, int))0x00459000)(s, o, x, y, 0) /* ret 0x10: pos = (y << 16) + x */
-#define ORIG_479FD0(o, a, b)           ((void (CC_THISCALL *)(void *, int, int))0x00479FD0)(o, a, b)     /* ret 8: the settler's walk: pos, flag */
 #define ORIG_42C740(m)                 ((uint8_t (CC_THISCALL *)(void *))0x0042C740)(m)                    /* ret 0: the manager's test (true/false) */
 #define ORIG_42BB50(m, job)            ((void (CC_THISCALL *)(void *, int))0x0042BB50)(m, job)            /* ret 4: the manager's job call */
 #define ORIG_42C3B0(t, id)             ((void (CC_THISCALL *)(void *, int))0x0042C3B0)(t, id)              /* ret 4: the call of the cast manager */
@@ -143,7 +140,7 @@ void CBuilderRole::GetJob(game::simulation::ObjectBase *settler)
     settler->SetTaskByManager(job);
     byte7 = 1;
 
-    game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[word20];
+    game::simulation::ObjectBase *target = g_objects[word20];
     void *manager = ManagerOf(target);
     if (ORIG_42C740(manager)) {
         job = ByteAt(PtrAt(settler, 0x5C), 0x10);
@@ -190,7 +187,7 @@ void CBuilderRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case BUILDER_STATE_GET_JOB: {
         if (!CheckGoal(settler))
             return;
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[word20];
+        game::simulation::ObjectBase *target = g_objects[word20];
         void *manager = ManagerOf(target);
         /* the manager's slot 19 gets the target and the settler's id (the call order of the original) */
         ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(manager, 19))(manager, target, settler->id);
@@ -217,7 +214,7 @@ void CBuilderRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
     switch (ev->type) {
     case BUILDER_EVENT_OBJECT: {
         Byte2D() = 0;
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[ev->objectId];
+        game::simulation::ObjectBase *target = g_objects[ev->objectId];
         if ((target->field14 & BUILDER_OBJECT_FLAG_1000) == 0 || word20 == 0) {
             ReleaseVirtual(settler, -1);
             return;
@@ -227,7 +224,7 @@ void CBuilderRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
         /* the manager writes x and y; the third word of the original's stack frame is never written by it
            (bug of the original kept: byte2C takes its low byte, the stale word of this frame) */
         ORIG_42BF30(ManagerOf(target), xy);
-        ORIG_459000(this, settler, xy[0], xy[1]);
+        ORIG_459000(this, settler, xy[0], xy[1], 0);
         GoalTable::Send(settler, settler->byte20 & 0xF, BUILDER_GOAL_WORD);
         byte2C = (uint8_t)xy[2];
         return;
@@ -250,7 +247,7 @@ void CBuilderRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
 uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     if (word20 != 0) {
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[word20];
+        game::simulation::ObjectBase *target = g_objects[word20];
         void *manager = ManagerOf(target);
         void *cast = ORIG_RTDYNAMICCAST(manager, BUILDER_TI_MANAGER_SRC, BUILDER_TI_MANAGER_DST);
         if (cast != 0)

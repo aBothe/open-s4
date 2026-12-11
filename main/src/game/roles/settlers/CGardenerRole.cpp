@@ -2,6 +2,8 @@
    0x44BA70 (Start, slot 11), 0x44BAC0 (NewTask, slot 5), 0x44BAF0 (Release, slot 16), 0x44B620 (TypeId, slot 18) */
 #include "s4.h"
 #include "game/roles/settlers/CGardenerRole.hpp"
+#include "game/roles/settlers/SettlerConstants.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
@@ -19,7 +21,6 @@
 #define ORIG_526010(s)  ((void (CC_CDECL *)(void *))0x00526010)(s)            /* cdecl, one argument: the settler; the job reset (not identified) */
 #define ORIG_5257F0(a, k) ((void *(CC_CDECL *)(int, int))0x005257F0)(a, k)    /* cdecl (0, kind): the task object's factory (not identified) */
 #define ORIG_40FC10(x, y, w, v) ((void (CC_THISCALL *)(void *, int, int, int, int))0x0040FC10)((void *)0x00682A38, x, y, w, v) /* ret 0x10: the cell marks of the object; this = 0x682A38 */
-#define ORIG_459470(r, s, v) ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459470)(r, s, v) /* ret 8: the base release */
 
 namespace game {
 namespace roles {
@@ -109,7 +110,7 @@ void *CGardenerRole::NewTask(game::simulation::ObjectBase *settler)
 void CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     if (word22 != 0) {
-        game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[word22];
+        game::simulation::ObjectBase *obj = g_objects[word22];
         if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject &&
             *(reinterpret_cast<uint8_t *>(obj) + 0x44) == 0) {
             int x = obj->pos & 0xFFFF;

@@ -6,13 +6,12 @@
    0x41CF30 slot 23). The constructor is the factory 0x424C25 (original). */
 #include "s4.h"
 #include "msvc6.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CAnimalRanchRole.hpp"
 
 /* game globals and original functions */
 #define ANIMAL_TYPE_ID    GAME_VAR(int, 0x00627ADC)      /* the role's type id (slot 0) */
 #define ANIMAL_KIND       3                              /* the kind number (slot 28), a guess */
-#define ANIMAL_ORIG_FREE  ((void (CC_CDECL *)(void *))0x005AFEF6)   /* the block free (cdecl, one argument) */
-#define ANIMAL_IBUILDING_VTABLE  ((void *)0x005C4244)    /* the vptr of IBuildingRole, stored by the destructor body */
 
 namespace game {
 namespace roles {
@@ -33,11 +32,11 @@ int CAnimalRanchRole::Kind()
 /* 0x41D010 (thiscall, no arguments; ret 0): the destructor body */
 void CAnimalRanchRole::Destruct()
 {
-    ANIMAL_ORIG_FREE(buffer);
+    CALL_OPERATOR_DELETE(buffer);
     buffer = nullptr;
     field188 = 0;
     field18C = 0;
-    vtable = ANIMAL_IBUILDING_VTABLE;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x41CFF0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
@@ -46,7 +45,7 @@ CAnimalRanchRole *CAnimalRanchRole::ScalarDeleting(unsigned flags)
     CAnimalRanchRole *self = this;
     self->Destruct();
     if ((flags & 1) != 0)
-        ANIMAL_ORIG_FREE(self);
+        CALL_OPERATOR_DELETE(self);
     return self;
 }
 

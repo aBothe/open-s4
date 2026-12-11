@@ -2,6 +2,8 @@
    0x44F6F0 (PopAndUpdate), and the walk of the state 7 (WalkTarget, 0x44F449) */
 #include "s4.h"
 #include "game/roles/settlers/CHouseWorkerRole.hpp"
+#include "game/roles/settlers/SettlerConstants.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
@@ -40,8 +42,6 @@
 #define SETTLER_OFF_58        0x58   /* pointer: the queue head */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_459020  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459020)     /* ret 8 */
-#define ORIG_479FD0  ((void (CC_THISCALL *)(void *, int, int))0x00479FD0)              /* ret 8: the settler; pos, flag */
 #define ORIG_4F69B0  S4R_Trace                /* the trace printf (0x4F69B0) */
 #define ORIG_458CE0(s, t)  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00458CE0)(s, t)   /* ret 4: the base step of the walk */
 #define ORIG_41A500(o, a)  ((void (CC_THISCALL *)(void *, int))0x0041A500)(o, a)            /* ret 4: the object's walk call */
@@ -138,7 +138,7 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         *((uint8_t *)settler + SETTLER_OFF_46) = 0x0A;
         walkX = 0.0f;
         walkY = 0.0f;
-        game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[word20];
+        game::simulation::ObjectBase *obj = g_objects[word20];
         void *manager = *(void **)((char *)obj + 0x58);
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(manager, 19))(manager, obj, (int)settler->id);
         return;
@@ -208,7 +208,7 @@ void CHouseWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEv
         if (!CheckGoal(settler))
             return;
         uint8_t *entry = GoalTable::Entry(kind, word0C);
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[ev->objectId];
+        game::simulation::ObjectBase *target = g_objects[ev->objectId];
         word20 = target->id;
         SetTarget(settler, *(int *)((uint8_t *)target + 0x48));
         SendGoal(settler, kind, GoalTable::Word(entry, 0));
@@ -372,7 +372,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
         }
         if (st == 1) {
             if (settler->word0C == 0x14) {
-                game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[word22];
+                game::simulation::ObjectBase *obj = g_objects[word22];
                 if (obj != NULL && obj->kind == game::simulation::ObjectKind::Settler)
                     ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 6))(obj, -1);
             }
@@ -385,7 +385,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
             ReleaseStep(settler);
             return;
         }
-        game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[word22];
+        game::simulation::ObjectBase *obj = g_objects[word22];
         if (obj != NULL) {
             game::simulation::ObjectKind kind = obj->kind;
             if (kind == game::simulation::ObjectKind::VehicleAlt || kind == game::simulation::ObjectKind::Vehicle)
@@ -417,14 +417,14 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
             return;
         }
         if (st == 4 && settler->word0C == 0xF) {
-            game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[word20];
+            game::simulation::ObjectBase *obj = g_objects[word20];
             void *mgr = *(void **)((char *)obj + 0x58);
             byteB = *((uint8_t *)mgr + 0x17C);
         }
-        game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[word20];
+        game::simulation::ObjectBase *obj = g_objects[word20];
         void *mgr = *(void **)((char *)obj + 0x58);
         int id = ((int (CC_THISCALL *)(void *, int))VFUNC(mgr, 14))(mgr, (int)byteB);
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[id];
+        game::simulation::ObjectBase *target = g_objects[id];
         if (st == 4) {
             ORIG_41A500(target, 1);
             int v = (int)half - 1;

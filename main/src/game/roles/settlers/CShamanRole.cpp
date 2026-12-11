@@ -11,6 +11,7 @@
    (0x47B350, ret 0xC, thiscall) are called as they are. */
 #include "s4.h"
 #include "game/roles/settlers/CShamanRole.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
@@ -109,7 +110,7 @@ uint8_t CShamanRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     (void)value;
     if (word20 != 0) {
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[word20];
+        game::simulation::ObjectBase *target = g_objects[word20];
         if (target != nullptr)
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_RELEASE))(target, (int)settler->id);
     }

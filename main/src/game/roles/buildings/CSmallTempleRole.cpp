@@ -4,18 +4,17 @@
    Not rebuilt: 0x439810, 0x439970, 0x439590, 0x4396B0, 0x439AB0 (see the header), the stream constructor 0x439440. */
 #include "s4.h"
 #include "msvc6.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CSmallTempleRole.hpp"
+#include "game/ObjectIds.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/ObjectBase.hpp"
 #include "game/roles/RoleConstants.hpp"
 
 /* game globals and the original functions still called (their stack cleanup as in the disassembly) */
 #define SMALLTEMPLE_TYPE_ID    GAME_VAR(int, 0x006293DC)   /* the role's type id (slot 0) */
 #define SMALLTEMPLE_KIND       0x10                         /* the small temple's kind number (slot 28) */
-#define SMALLTEMPLE_TABLE      0x0068CFB0                  /* the building-type table: entries of 0x350 bytes */
-#define SMALLTEMPLE_ENTRY_SIZE 848                          /* 0x350, the stride of the table (a multiplication of the index Y) */
 
-#define SMALLTEMPLE_VTABLE_IBUILDING ((void *)0x005C4244)  /* the vptr of IBuildingRole */
-#define ORIG_FREE            ((void (CC_CDECL *)(void *))0x005AFEF6)   /* the block free (cdecl, one argument) */
 
 /* the dump (the MSVC6 operator<< overloads, the IAT addresses as in IBuildingRole.cpp) */
 #define DUMP_CHAR(s, c)    ((void *(CC_CDECL *)(void *, char))IAT_PTR(0x005C14E0))((s), (c))
@@ -33,7 +32,7 @@ uint8_t *SmallTempleEntryFor(game::simulation::ObjectBase *obj)
 {
     unsigned kind = obj->byte20 & 0xF;
     unsigned y = 83 * kind + obj->word0C;
-    return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(SMALLTEMPLE_TABLE) + SMALLTEMPLE_ENTRY_SIZE * y);
+    return BuildingTypeEntry(y);
 }
 
 }
@@ -65,9 +64,9 @@ void CSmallTempleRole::Dump(void *stream)
 IBuildingRole *CSmallTempleRole::ScalarDeleting(unsigned flags)
 {
     IBuildingRole *self = this;
-    vtable = SMALLTEMPLE_VTABLE_IBUILDING;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
     if ((flags & 1) != 0)
-        ORIG_FREE(this);
+        CALL_OPERATOR_DELETE(this);
     return self;
 }
 
@@ -82,7 +81,7 @@ void CSmallTempleRole::SetEntry(game::simulation::ObjectBase *obj)
 void CSmallTempleRole::SetFlag10(int unused, bool on)
 {
     (void)unused;
-    game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[word17C];
+    game::simulation::ObjectBase *target = g_objects[word17C];
     if (on)
         target->field14 |= 0x10;
     else

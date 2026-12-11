@@ -7,15 +7,14 @@
 #include "msvc6.h"
 #include "game/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/buildings/CWorkUpBuildingRole.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
 
 /* game globals and constants */
 #define WORKUP_TYPE_ID        GAME_VAR(int, 0x00629478)   /* the role's type id (slot 0) */
 #define WORKUP_KIND           2                            /* the constant of slot 28 (its meaning is not known) */
-#define WORKUP_ENTRY_TABLE    0x0068CFB0u                  /* the table of the object entries (0x350 bytes each) */
-#define WORKUP_ENTRY_SIZE     848u                         /* 0x350: the size of a table entry */
-#define WORKUP_ENTRY_KIND     83u                          /* the kind nibble's factor in the entry index */
 #define WORKUP_FLAG_10        0x10                         /* the flag bit set on the objects of the list (slot 18) */
 
 /* the object's flags (+0x14) and the test of the value (slot 15 of the object) */
@@ -25,7 +24,6 @@
 #define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
 
 /* the destructor body and the scalar deleting destructor use the IBuildingRole vptr (0x5C4244) and the game's free (0x5AFEF6) */
-#define IBUILDING_VTABLE_PTR ((void *)0x005C4244)
 
 namespace game {
 namespace roles {
@@ -59,7 +57,7 @@ void CWorkUpBuildingRole::DestroyBody()
     idsBegin = nullptr;
     idsEnd = nullptr;
     idsCap = 0;
-    vtable = IBUILDING_VTABLE_PTR;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x425600 (thiscall, no arguments; ret 0) */
@@ -74,8 +72,8 @@ void CWorkUpBuildingRole::SetTableEntry(game::simulation::ObjectBase *object)
     if (object == nullptr)
         return;
     uint32_t kindPart = (uint32_t)(object->byte20 & 0xF);
-    uint32_t index = kindPart * WORKUP_ENTRY_KIND + object->word0C;
-    tableEntry = reinterpret_cast<void *>(WORKUP_ENTRY_TABLE + index * WORKUP_ENTRY_SIZE);
+    uint32_t index = kindPart * kBuildingTypeKindStep + object->word0C;
+    tableEntry = BuildingTypeEntry(index);
 }
 
 /* 0x41CF20 (thiscall, no arguments; ret 0) */
@@ -105,7 +103,7 @@ int CWorkUpBuildingRole::FindIdWithValue(int value)
 {
     int i = 0;
     while (i < ListCount()) {
-        game::simulation::ObjectBase *object = ROLE_OBJECT_TABLE[idsBegin[i]];
+        game::simulation::ObjectBase *object = g_objects[idsBegin[i]];
         int answer = ((int (CC_THISCALL *)(void *))VFUNC(object, WORKUP_OBJECT_VSLOT_15))(object);
         if (answer == value)
             break;
@@ -120,7 +118,7 @@ int CWorkUpBuildingRole::FindIdWithValue(int value)
 void CWorkUpBuildingRole::SetFlag10ForAll(uint8_t set, int unused)
 {
     for (int i = 0; i < ListCount(); ++i) {
-        game::simulation::ObjectBase *object = ROLE_OBJECT_TABLE[idsBegin[i]];
+        game::simulation::ObjectBase *object = g_objects[idsBegin[i]];
         if (set)
             object->field14 |= WORKUP_FLAG_10;
         else

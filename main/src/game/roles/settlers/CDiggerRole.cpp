@@ -3,6 +3,8 @@
    the cell check 0x447D70 (boundary: the digger's search of a free cell) and the base functions. */
 #include "s4.h"
 #include "game/roles/settlers/CDiggerRole.hpp"
+#include "game/roles/settlers/SettlerConstants.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/RoleEvent.hpp"
@@ -30,10 +32,6 @@
 #define DIGGER_CELL_TABLE ((uint8_t *)0x006E803D)       /* the cell table of the search: index = the step of the walk */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_4586C0(s)               ((void (CC_THISCALL *)(void *))0x004586C0)(s)                                      /* ret 0: ISettlerRole constructor */
-#define ORIG_459470(s, o, v)         ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459470)(s, o, v) /* ret 8: base release */
-#define ORIG_459020(s, o, v)         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459020)(s, o, v)    /* ret 8: base pre-step of the logic */
-#define ORIG_479FD0(o, a, b)         ((void (CC_THISCALL *)(void *, int, int))0x00479FD0)(o, a, b)                    /* ret 8: the settler's walk: pos, flag */
 #define ORIG_447D70(s, o)            ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00447D70)(s, o) /* ret 4: the digger's cell check */
 #define ORIG_42C3B0(m, id)           ((void (CC_THISCALL *)(void *, int))0x0042C3B0)(m, id)                           /* ret 4: the manager's call with the settler's id */
 
@@ -172,7 +170,7 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     case DIGGER_STATE_FIND_CELL: {
         Byte2E() = 1;
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[word20];
+        game::simulation::ObjectBase *target = g_objects[word20];
         void *manager = ManagerOf(target);
         int c1 = target->CellIndex();
         int size = ROLE_MAP_SIZE;
@@ -200,7 +198,7 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         return;
 
     case DIGGER_STATE_GOAL: {
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[word20];
+        game::simulation::ObjectBase *target = g_objects[word20];
         void *manager = ManagerOf(target);
         ByteAt(settler, 0x46) = 0xA;
         /* the manager's slot 19 gets the target and the settler's id (the call order of the original) */
@@ -220,7 +218,7 @@ void CDiggerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
     switch (ev->type) {
     case DIGGER_EVENT_OBJECT: {
         Byte2E() = 0;
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[ev->objectId];
+        game::simulation::ObjectBase *target = g_objects[ev->objectId];
         if ((target->field14 & DIGGER_OBJECT_FLAG_1000) == 0)
             return;
         SetTarget(settler, target->pos);
@@ -245,7 +243,7 @@ void CDiggerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
 uint8_t CDiggerRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     if (word20 != 0) {
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[word20];
+        game::simulation::ObjectBase *target = g_objects[word20];
         void *manager = ManagerOf(target);
         if (((int (CC_THISCALL *)(void *))VFUNC(manager, 28))(manager) == 0)
             ORIG_42C3B0(manager, settler->id);

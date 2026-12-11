@@ -4,6 +4,7 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/piles/CProductionPileRole.hpp"
+#include "game/roles/piles/PileConstants.hpp"
 #include "game/roles/IPileRole.hpp"
 #include "game/CPile.hpp"
 #include "game/ObjectBase.hpp"
@@ -12,22 +13,15 @@
 
 /* game globals */
 #define PRODUCTION_TYPE_ID     GAME_VAR(int, 0x00627AD0)                  /* the role's type id (slot 0) */
-#define PRODUCTION_CELL_IDS    GAME_VAR(uint16_t *, 0x00681DFC)           /* the object id of each map cell (index = cell) */
 #define PRODUCTION_STAT_CELLS  GAME_VAR(uint16_t *, 0x009A4124)           /* the object id of each map cell, for the statistics */
-#define PRODUCTION_RECORDS     0x009040F8                                 /* 20-byte records by object id: +0 the kind (low
-                                                                              nibble), +4 the high word = index into PRODUCTION_TARGETS */
-#define PRODUCTION_TARGETS     ((void **)0x007798A4)                      /* the table of the objects the records point to */
 #define PRODUCTION_STATS       ((void *)0x00795938)                       /* the statistics object of CountStatistics */
 #define PRODUCTION_VERSION     1                                          /* the version value of the save text (and of the stream constructor) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_BASE_SAVE         ((void (CC_THISCALL *)(void *, void *))0x0041BE90)         /* IPileRole's save (thiscall, the stream; ret 4) */
 #define ORIG_FAMILY_STEP       ((void (CC_THISCALL *)(void *, void *, int))0x0041BF50)    /* IPileRole's slot 2, the family base (ret 8) */
 #define ORIG_CELL_INDEX        ((unsigned (CC_THISCALL *)(void *))0x00472930)             /* the pile's cell index (thiscall; ret 0) */
-#define ORIG_PILE_STEP         ((void (CC_THISCALL *)(void *, int, int))0x0041A690)       /* the pile's step (thiscall, two args; ret 8) */
 #define ORIG_STAT_ADD          ((void (CC_THISCALL *)(void *, unsigned, int, int))0x004B8F80) /* the statistics add (thiscall, three args; ret 0xC) */
 #define ORIG_PRODUCE_TARGET    ((void (CC_THISCALL *)(void *, void *))0x0049D980)         /* the target object's produce (thiscall; ret 4) */
-#define ORIG_IPILE_VTABLE      0x005C3708                                                 /* IPileRole's vptr, stored by the body */
 
 namespace game {
 namespace roles {
@@ -35,17 +29,6 @@ namespace piles {
 
 namespace {
 
-/* the record of an object id (20 bytes): the index into PRODUCTION_TARGETS is the high word of its +4 */
-unsigned TargetIndexOf(unsigned id)
-{
-    return *reinterpret_cast<uint32_t *>(PRODUCTION_RECORDS + 4 + id * 20) >> 16;
-}
-
-/* the object of a target index */
-void *TargetOf(unsigned index)
-{
-    return PRODUCTION_TARGETS[index];
-}
 
 }
 
@@ -58,7 +41,7 @@ int CProductionPileRole::TypeId()
 /* 0x41C170 (thiscall, one argument: the stream; ret 4): slot 1, the save. The interface's save, then " 1 " */
 void CProductionPileRole::Save(void *stream)
 {
-    ORIG_BASE_SAVE(this, stream);
+    ORIG_41BE90(this, stream);
     void *out = SAVE_CHAR(stream, ' ');
     out = SAVE_UINT(out, PRODUCTION_VERSION);
     SAVE_CHAR(out, ' ');
@@ -72,7 +55,7 @@ void CProductionPileRole::CountStatistics(game::simulation::CPile *pile, int cou
     if (count > 0) {
         unsigned cell = ORIG_CELL_INDEX(pile);
         unsigned id = PRODUCTION_STAT_CELLS[cell];
-        unsigned kind = *reinterpret_cast<uint32_t *>(PRODUCTION_RECORDS + id * 20) & 0xF;
+        unsigned kind = *reinterpret_cast<uint32_t *>(PILE_RECORDS + id * 20) & 0xF;
         int value = ((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
         ORIG_STAT_ADD(PRODUCTION_STATS, kind, value, count);
     }
@@ -84,7 +67,7 @@ void CProductionPileRole::Attach(game::simulation::CPile *pile)
     IPileRole::Attach(pile);
     pile->roleType = 0;
     pile->flag50 = 1;
-    ORIG_PILE_STEP(pile, -1, 0);
+    ORIG_41A690(pile, -1, 0);
     pile->SetTaskByManager(0x1F);
 }
 
@@ -95,8 +78,8 @@ void CProductionPileRole::ProduceStep(game::simulation::CPile *pile)
     int spare = pile->amountByte - pile->byte46;
     if (spare >= 2) {
         unsigned cell = ORIG_CELL_INDEX(pile);
-        unsigned id = PRODUCTION_CELL_IDS[cell];
-        void *target = TargetOf(TargetIndexOf(id));
+        unsigned id = PILE_CELL_IDS[cell];
+        void *target = PileTargetOf(PileTargetIndex(id));
         ORIG_PRODUCE_TARGET(target, pile);
     }
     pile->SetTaskByManager(0x1F);
@@ -122,7 +105,7 @@ CProductionPileRole *CProductionPileRole::ScalarDeleting(uint8_t flags)
 /* 0x41B480 (thiscall, no arguments; ret 0): the body of the destructor; the object's vptr becomes the IPileRole vptr */
 void CProductionPileRole::BaseDestructor()
 {
-    *reinterpret_cast<uintptr_t *>(this) = ORIG_IPILE_VTABLE;
+    *reinterpret_cast<uintptr_t *>(this) = game::roles::IPileRole::kVtable;
 }
 
 }

@@ -6,19 +6,17 @@
    15 (0x41C950), 18 (0x41CA50) and the load constructor (0x41C4E0).
    The pile helpers 0x41A690, 0x41A6F0 and 0x41A790, the sector lookup 0x4202D0, 0x49AB10 and the object tables are the original's. */
 #include "s4.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/piles/CTradePileRole.hpp"
+#include "game/roles/piles/PileConstants.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/CPile.hpp"
 #include "game/ObjectBase.hpp"
 
 /* the game's values and original functions still called (their stack cleanup as in the disassembly) */
 #define TRADE_TYPE_ID        GAME_VAR(int, 0x00627AD8)   /* the role's type id (slot 0) */
-#define OBJECT_TABLE         ((void **)0x00738A4C)       /* the object table by id (see CObjectView.cpp) */
-#define ECO_SECTOR_TABLE     ((void **)0x007798A4)       /* the eco sectors by id (see CEcoSectorManager.cpp) */
 #define PILEROLE_DELETE_FLAG 0x01                        /* bit 0 of the scalar deleting destructor: free the block */
 
-#define ORIG_5AFEF6   ((void (CC_CDECL *)(void *))0x005AFEF6)                                  /* ret 0 */
-#define ORIG_41A790(p)        ((void (CC_THISCALL *)(void *))0x0041A790)(p)                    /* ret 0 */
-#define ORIG_41A690(p, a, b)  ((void (CC_THISCALL *)(void *, int, int))0x0041A690)(p, a, b)   /* ret 8 */
 #define ORIG_41A6F0(p, a, b)  ((void (CC_THISCALL *)(void *, int, int))0x0041A6F0)(p, a, b)   /* ret 8 */
 #define ORIG_4202D0(e)        ((uint32_t (CC_THISCALL *)(void *))0x004202D0)(e)                /* ret 0; the entry is in ecx */
 #define ORIG_49AB10(s, a, b)  ((void (CC_THISCALL *)(void *, int, unsigned))0x0049AB10)(s, a, b) /* ret 8 */
@@ -73,11 +71,11 @@ void CTradePileRole::Slot4(game::simulation::CPile *pile)
     pile->pileKind = 0;                     /* mov byte [edi+0x44], 0 (the pile's kind byte is cleared here, see CPile.hpp) */
     if (index <= 0)
         return;
-    game::simulation::ObjectBase *entry = reinterpret_cast<game::simulation::ObjectBase *>(OBJECT_TABLE[index]);
+    game::simulation::ObjectBase *entry = reinterpret_cast<game::simulation::ObjectBase *>(g_objects[index]);
     if (entry->word0C != TRADE_ENTRY_KIND_WORD)
         return;
     uint32_t sectorIndex = ORIG_4202D0(entry);
-    ORIG_49AB10(ECO_SECTOR_TABLE[sectorIndex], index, pile->id);
+    ORIG_49AB10(PILE_TARGET_TABLE[sectorIndex], index, pile->id);
 }
 
 /* 0x41CC90 (thiscall, one argument: the pile; ret 4): slot 5 */
@@ -197,7 +195,7 @@ CTradePileRole *CTradePileRole::ScalarDeleting(uint8_t flags)
 {
     *reinterpret_cast<uintptr_t *>(this) = IPileRole::kVtable;
     if ((flags & PILEROLE_DELETE_FLAG) != 0)
-        ORIG_5AFEF6(this);
+        CALL_OPERATOR_DELETE(this);
     return this;
 }
 

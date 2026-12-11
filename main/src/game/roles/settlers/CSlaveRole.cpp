@@ -9,12 +9,13 @@
    are called as they are. */
 #include "s4.h"
 #include "game/roles/settlers/CSlaveRole.hpp"
+#include "game/roles/settlers/SettlerConstants.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_4586C0  ((void (CC_THISCALL *)(void *))0x004586C0)   /* ret 0: the ISettlerRole constructor (the base part) */
 #define ORIG_45A2E0  ((void (CC_THISCALL *)(void *))0x0045A2E0)   /* ret 0: the ISettlerRole destructor body (vtable 0x5C67A8) */
 #define ORIG_45B090  ((void (CC_THISCALL *)(void *))0x0045B090)   /* ret 0: not known yet, called first by Release */
 #define ORIG_4F69B0  S4R_Trace                                    /* ret: the trace printf (0x4F69B0) */
@@ -116,7 +117,7 @@ uint8_t CSlaveRole::Release(game::simulation::ObjectBase *settler, int value)
     ORIG_45B090(this);
     if (word20 != 0) {
         ORIG_4F69B0(SLAVE_TEXT_FREEING, (int)settler->id, (int)word20);
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[word20];
+        game::simulation::ObjectBase *target = g_objects[word20];
         if (target != nullptr)
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_RELEASE))(target, (int)settler->id);
     }

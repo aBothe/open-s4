@@ -6,33 +6,22 @@
    0x434300, 0x4341C0, 0x433000, 0x433070, 0x434750). */
 #include "s4.h"
 #include "msvc6.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/ObjectBase.hpp"
 
 /* game globals and original functions */
 #define MILITARY_TYPE_ID     GAME_VAR(int, 0x006291E4)              /* the role's type id (slot 0) */
 #define MILITARY_KIND        0xA                                     /* the military building's kind number (slot 28) */
-#define MILITARY_VTABLE      ((void *)0x005C4244)                    /* the vptr that the destructor body stores (IBuildingRole) */
-#define MILITARY_FREE        ((void (CC_CDECL *)(void *))0x005AFEF6) /* the block free (cdecl, one argument) */
 
 /* the building type table: 0x350-byte entries; the index is 83 * (the low nibble of +0x20) + the word at +0x0C */
-#define BUILDING_TYPE_TABLE  reinterpret_cast<char *>(static_cast<uintptr_t>(0x0068CFB0))
-#define BUILDING_TYPE_ENTRY_SIZE 0x350
-#define BUILDING_TYPE_KIND_STEP  83
 
 namespace game {
 namespace roles {
 namespace buildings {
 
 namespace {
-
-/* the table entry of an object's type (the arithmetic of the original at 0x432230) */
-void *TypeEntryOf(game::simulation::ObjectBase *obj)
-{
-    uint32_t kind = obj->byte20 & 0xF;
-    uint32_t index = kind * BUILDING_TYPE_KIND_STEP + obj->word0C;
-    return BUILDING_TYPE_TABLE + index * BUILDING_TYPE_ENTRY_SIZE;
-}
 
 }
 
@@ -41,22 +30,22 @@ CMilitaryBuildingRole *CMilitaryBuildingRole::ScalarDeleting(unsigned flags)
 {
     ReleaseBuffers();
     if (flags & 1)
-        MILITARY_FREE(this);
+        CALL_OPERATOR_DELETE(this);
     return this;
 }
 
 /* 0x4253B0 (thiscall, no arguments; ret 0) */
 void CMilitaryBuildingRole::ReleaseBuffers()
 {
-    MILITARY_FREE(buffer1AC);
+    CALL_OPERATOR_DELETE(buffer1AC);
     buffer1AC = nullptr;
     field1B0 = 0;
     field1B4 = 0;
-    MILITARY_FREE(buffer19C);
+    CALL_OPERATOR_DELETE(buffer19C);
     buffer19C = nullptr;
     field1A0 = 0;
     field1A4 = 0;
-    vtable = MILITARY_VTABLE;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x425380 (thiscall, no arguments; ret 0) */
@@ -74,7 +63,7 @@ int CMilitaryBuildingRole::Kind()
 /* 0x432230 (thiscall, one argument: the object; ret 4) */
 void CMilitaryBuildingRole::SetEntry(game::simulation::ObjectBase *obj)
 {
-    typeEntry = TypeEntryOf(obj);
+    typeEntry = BuildingTypeEntryOf(obj);
 }
 
 }

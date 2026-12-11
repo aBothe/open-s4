@@ -3,14 +3,13 @@
    0x425660 (slot 17), 0x4256B0 (slot 23), 0x425670 (slot 28). Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CFarmBuildingRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
 
 /* game globals and original functions */
 #define FARM_TYPE_ID              GAME_VAR(int, 0x00628AAC)                /* the role's type id (slot 0) */
 #define FARM_SLOT28_VALUE         8                                        /* the value of slot 28 */
-#define IBUILDING_VTABLE          ((void *)0x005C4244)                     /* the vptr of IBuildingRole, stored by the destructor */
-#define ORIG_FREE                 ((void (CC_CDECL *)(void *))0x005AFEF6)  /* the block free (cdecl, one argument) */
 
 namespace game {
 namespace roles {
@@ -19,7 +18,7 @@ namespace buildings {
 /* 0x4256E0 (thiscall, no arguments; ret 0): the destructor body */
 void CFarmBuildingRole::DestructorBody()
 {
-    vtable = IBUILDING_VTABLE;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x4256C0 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2 */
@@ -27,7 +26,7 @@ game::roles::IBuildingRole *CFarmBuildingRole::ScalarDeleting(unsigned flags)
 {
     DestructorBody();
     if (flags & 1)
-        ORIG_FREE((void *)this);
+        CALL_OPERATOR_DELETE((void *)this);
     return this;
 }
 

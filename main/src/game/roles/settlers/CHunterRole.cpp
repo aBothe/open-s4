@@ -1,6 +1,8 @@
 /* CHunterRole.cpp - CHunterRole (CHunterRole.hpp): 0x4502B0 (HandleEvent) and 0x450460 (Release) */
 #include "s4.h"
 #include "game/roles/settlers/CHunterRole.hpp"
+#include "game/roles/settlers/SettlerConstants.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
@@ -16,8 +18,6 @@
 #define SETTLER_FLAG_RELEASE 0x100        /* set by the release event */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_459470  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459470)  /* ret 8: the role's base release */
-#define ORIG_41B6F0  ((void (CC_THISCALL *)(void *, int, int, int, int))0x0041B6F0) /* ret 0x10: ecx = g_hunterObj; x, y, mark, 1 */
 #define ORIG_4F69B0  S4R_Trace             /* the trace printf (0x4F69B0) */
 
 #define TEXT_UNKNOWN_EVENT   ((const char *)0x00629F0C)  /* "ConvertEventIntoGoal HunterRole - unknown event %u" */
@@ -35,7 +35,7 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
 
     if (ev->type == ROLE_EVENT_OBJECT) {
         uint8_t *entry = GoalTable::Entry(kind, word0C);
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[ev->objectId];
+        game::simulation::ObjectBase *target = g_objects[ev->objectId];
         word20 = target->id;
         if (!CheckGoal(settler))
             return;

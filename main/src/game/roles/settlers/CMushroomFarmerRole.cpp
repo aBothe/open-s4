@@ -2,6 +2,7 @@
    slot 16), 0x450570 (TypeId, slot 18) */
 #include "s4.h"
 #include "game/roles/settlers/CMushroomFarmerRole.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
@@ -46,7 +47,7 @@ uint8_t CMushroomFarmerRole::Release(game::simulation::ObjectBase *settler, int 
 {
     (void)value; /* the original never reads the value */
     if (word20 != 0) {
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[word20];
+        game::simulation::ObjectBase *target = g_objects[word20];
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, 16))(target, settler->id);
     }
     ((void (CC_THISCALL *)(void *))VFUNC(settler, SETTLER_VT_RELEASE_CALLBACK))(settler);

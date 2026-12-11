@@ -4,7 +4,11 @@
    Not rebuilt: 0x430F80 (slot 22, an SEH frame), the stream constructor 0x430CA0, the factory 0x424E0F. */
 #include "s4.h"
 #include "msvc6.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CLookoutTowerRole.hpp"
+#include "game/roles/buildings/BuildingConstants.hpp"
+#include "game/ObjectIds.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/ObjectBase.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "resources/CGfxManager.hpp"
@@ -13,20 +17,15 @@
 #define LOOKOUT_TYPE_ID        GAME_VAR(int, 0x00628AB4)   /* the role's type id (slot 0) */
 #define LOOKOUT_KIND           9                            /* the lookout tower's kind number (slot 28) */
 #define LOOKOUT_ALERT_KIND     GAME_VAR(int, 0x007D2080)   /* the kind that shows the text message of RunState (name not known) */
-#define LOOKOUT_TABLE          0x0068CFB0                  /* the building-type table: entries of 0x350 bytes */
-#define LOOKOUT_ENTRY_SIZE     848                         /* 0x350, the stride of the table (a multiplication of the index Y) */
 #define LOOKOUT_GFX()          static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))   /* the graphics manager */
 
-#define LOOKOUT_VTABLE_IBUILDING  ((void *)0x005C4244)     /* the vptr of IBuildingRole */
 #define LOOKOUT_TASK_IDLE         0x1F                     /* the task number passed to SetTaskByManager on the idle path */
 #define LOOKOUT_TEXT_ID           0x992                    /* the text shown by RunState when the alert kind matches */
 
-#define ORIG_FREE            ((void (CC_CDECL *)(void *))0x005AFEF6)                          /* the block free (cdecl, one argument) */
 #define ORIG_ROLE_BASE_INIT  ((void (CC_THISCALL *)(void *, void *))0x0042A160)              /* thiscall(role, object), ret 4 */
 #define ORIG_OWNER_CALL      ((void (CC_THISCALL *)(void *, int))0x0042A3C0)                  /* thiscall(manager, 0x10), ret 4 */
 #define ORIG_AREA_CHECK      ((bool (CC_CDECL *)(int, int, int, int, int))0x0051CDB0)         /* cdecl(x, y, 0x20, 0x3C, kind) */
 #define ORIG_SHOW_MESSAGE    ((int (CC_CDECL *)(int, int, int, int))0x004F5E80)               /* CTextMsgHandler::ShowMessageAt */
-#define ORIG_GFX_JOBS        ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, int, void *))0x00586370)  /* thiscall, ret 0x14 */
 #define ORIG_ANIMATE_BASE    ((void (CC_THISCALL *)(void *, int, int))0x00429930)            /* thiscall(role, value, kind), ret 8 */
 
 /* the dump (the MSVC6 operator<< overloads, the IAT addresses as in IBuildingRole.cpp) */
@@ -45,13 +44,7 @@ uint8_t *LookoutEntryFor(game::simulation::ObjectBase *obj)
 {
     unsigned kind = obj->byte20 & 0xF;
     unsigned y = 83 * kind + obj->word0C;
-    return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(LOOKOUT_TABLE) + LOOKOUT_ENTRY_SIZE * y);
-}
-
-/* the task call of the object (0x470C70) */
-void SetTask(game::simulation::ObjectBase *obj, int task)
-{
-    obj->SetTaskByManager(task);
+    return BuildingTypeEntry(y);
 }
 
 }
@@ -82,9 +75,9 @@ void CLookoutTowerRole::Dump(void *stream)
 IBuildingRole *CLookoutTowerRole::ScalarDeleting(unsigned flags)
 {
     IBuildingRole *self = this;
-    vtable = LOOKOUT_VTABLE_IBUILDING;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
     if ((flags & 1) != 0)
-        ORIG_FREE(this);
+        CALL_OPERATOR_DELETE(this);
     return self;
 }
 
@@ -104,13 +97,13 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
             active = 3;
             return;
         }
-        SetTask(obj, LOOKOUT_TASK_IDLE);
+        obj->SetTaskByManager(LOOKOUT_TASK_IDLE);
         return;
     }
 
     if (state == 3) {
         if (byte1D == 0) {
-            SetTask(obj, LOOKOUT_TASK_IDLE);
+            obj->SetTaskByManager(LOOKOUT_TASK_IDLE);
             return;
         }
         int x = obj->pos & 0xFFFF;
@@ -118,27 +111,27 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
         int kind = obj->byte20 >> 4;
         if (!ORIG_AREA_CHECK(x, y, 0x20, 0x3C, kind)) {
             flag17C = 0;
-            SetTask(obj, LOOKOUT_TASK_IDLE);
+            obj->SetTaskByManager(LOOKOUT_TASK_IDLE);
             return;
         }
         if (flag17C != 0) {
-            SetTask(obj, LOOKOUT_TASK_IDLE);
+            obj->SetTaskByManager(LOOKOUT_TASK_IDLE);
             return;
         }
         /* the owner's manager (the owner's field at +0x58) gets the value 0x10 (0x42A3C0) */
-        void *owner = ROLE_OBJECT_TABLE[ownerId];
+        void *owner = g_objects[ownerId];
         void *manager = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(owner) + 0x58);
         ORIG_OWNER_CALL(manager, 0x10);
         if (kind == LOOKOUT_ALERT_KIND)
             ORIG_SHOW_MESSAGE(LOOKOUT_TEXT_ID, kind, x, y);
         flag17C = 1;
-        SetTask(obj, LOOKOUT_TASK_IDLE);
+        obj->SetTaskByManager(LOOKOUT_TASK_IDLE);
         return;
     }
 
     /* other states: state 3, then the task */
     active = 3;
-    SetTask(obj, LOOKOUT_TASK_IDLE);
+    obj->SetTaskByManager(LOOKOUT_TASK_IDLE);
 }
 
 /* 0x430F30 (thiscall, two arguments: the object and a value; ret 8): virtual slot 5 */
@@ -156,7 +149,7 @@ void CLookoutTowerRole::Start(game::simulation::ObjectBase *obj)
 {
     ORIG_ROLE_BASE_INIT(this, obj);                                       /* 0x42A160 */
     active = 1;
-    SetTask(obj, 2);
+    obj->SetTaskByManager(2);
     flag17C = 0;
     if ((obj->field14 & 0x200) != 0)
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
@@ -174,7 +167,7 @@ bool CLookoutTowerRole::StartTask(game::simulation::ObjectBase *obj, int unused)
     (void)unused;
     byte1D = 1;
     active = 3;
-    SetTask(obj, LOOKOUT_TASK_IDLE);
+    obj->SetTaskByManager(LOOKOUT_TASK_IDLE);
     return true;
 }
 

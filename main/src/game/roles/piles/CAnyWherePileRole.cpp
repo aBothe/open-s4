@@ -4,7 +4,9 @@
    Not rebuilt yet (original code): the save (slot 1, 0x4194A0) and the load constructor (0x419320).
    The pool lookup 0x41B5E0 and the pile helpers 0x41A690, 0x41AA00, 0x41AA50 and the trade role's 0x41C050 are the original's. */
 #include "s4.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/piles/CAnyWherePileRole.hpp"
+#include "game/roles/piles/PileConstants.hpp"
 #include "game/CPile.hpp"
 #include "game/ObjectBase.hpp"
 
@@ -14,10 +16,7 @@
 #define PILEROLE_DELETE_FLAG 0x01                        /* bit 0 of the scalar deleting destructor: free the block */
 #define PILE_TASK_ANYWHERE   0x1F                        /* the SetTaskByManager argument of the any-where role */
 
-#define ORIG_5AFEF6   ((void (CC_CDECL *)(void *))0x005AFEF6)                       /* ret 0: operator delete wrapper */
 #define ORIG_41AA00(p)        ((void (CC_THISCALL *)(void *))0x00041AA00)(p)        /* ret 0 */
-#define ORIG_41AA50(p, a)     ((void (CC_THISCALL *)(void *, int))0x0041AA50)(p, a) /* ret 4 */
-#define ORIG_41A690(p, a, b)  ((void (CC_THISCALL *)(void *, int, int))0x0041A690)(p, a, b) /* ret 8 */
 #define ORIG_41B5E0(p, a)     ((uint32_t (CC_THISCALL *)(void *, unsigned))0x0041B5E0)(p, a) /* ret 4 */
 #define ORIG_41C050(p, a, b)  ((uint32_t (CC_THISCALL *)(void *, void *, void *))0x0041C050)(p, a, b) /* ret 8 */
 
@@ -112,7 +111,7 @@ CAnyWherePileRole *CAnyWherePileRole::ScalarDeleting(uint8_t flags)
 {
     *reinterpret_cast<uintptr_t *>(this) = IPileRole::kVtable;
     if ((flags & PILEROLE_DELETE_FLAG) != 0)
-        ORIG_5AFEF6(this);
+        CALL_OPERATOR_DELETE(this);
     return this;
 }
 

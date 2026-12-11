@@ -2,7 +2,11 @@
    0x452510 (HandleEvent, slot 14), 0x4520D0 (Assign, slot 11), 0x451EA0 (ScalarDelete, slot 2), 0x451E80 (RoleId, slot 18),
    0x451E90 (Slot0Value, slot 0), 0x4520C0 (WalkRegister, slot 3), 0x452840 (Slot27Value, slot 27) */
 #include "s4.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CPriestRole.hpp"
+#include "game/roles/settlers/SettlerHelpers.hpp"
+#include "game/roles/settlers/SettlerConstants.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/RoleEvent.hpp"
@@ -36,14 +40,7 @@
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
 #define ORIG_451D90      ((void (CC_THISCALL *)(void *))0x00451D90)                                   /* ret 0: the base destructor */
-#define ORIG_5AFEF6(p)   ((void (*)(void *))0x005AFEF6)(p)                                             /* cdecl: free */
-#define ORIG_452F40      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00452F40) /* ret 4: the walk check */
-#define ORIG_459020      ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459020) /* ret 8 */
-#define ORIG_459000      ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int, int))0x00459000) /* ret 0x10: settler, x, y, flag */
 #define ORIG_452E80      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, game::roles::RoleEvent *))0x00452E80) /* ret 8 */
-#define ORIG_479FD0(s, v, f) ((void (CC_THISCALL *)(void *, int, int))0x00479FD0)(s, v, f)              /* ret 8: settler; value, flag */
-#define ORIG_470C70(s, v) ((void (CC_THISCALL *)(void *, int))0x00470C70)(s, v)                          /* ret 4: settler; value */
-#define ORIG_454010(s)   ((void (CC_THISCALL *)(void *))0x00454010)(s)                                   /* ret 0: settler */
 #define ORIG_4B6D30(kind, index) ((int (*)(int, int))0x004B6D30)(kind, index)                           /* cdecl: threshold of (kind, index) */
 #define ORIG_4B6E50(kind, index, x, y, flag, id) ((int (*)(int, int, int, int, int, int))0x004B6E50)(kind, index, x, y, flag, id) /* cdecl, 6 arguments */
 #define ORIG_51BCA0(dx, dy) ((int (CC_FASTCALL *)(int, int))0x0051BCA0)(dx, dy)                         /* ret 0: fastcall (ecx = dx, edx = dy); the distance */
@@ -64,12 +61,6 @@ template <typename T>
 T &At(void *p, int offset)
 {
     return *reinterpret_cast<T *>(static_cast<char *>(p) + offset);
-}
-
-/* the notification of the AI manager (slot 11 of 0x65F01C): the event code, the player, the id, the value */
-void NotifyGui(int code, int a, int b, int c)
-{
-    game::ai::CAIMain::Current()->Event(code, a, b, c);
 }
 
 /* the manager's slot 7 with the settler id (0x62C8DC) */
@@ -98,7 +89,7 @@ CPriestRole *CPriestRole::ScalarDelete(unsigned flags)
 {
     ORIG_451D90(this);
     if (flags & 1)
-        ORIG_5AFEF6(this);
+        CALL_OPERATOR_DELETE(this);
     return this;
 }
 
@@ -189,7 +180,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
             int32_t count = (int32_t)(At<uint32_t>(settler, 0x3C) - At<uint32_t>(settler, 0x38));
             if (count / 12 != 0) {
                 byte5 = (int8_t)0x88;
-                ORIG_470C70(settler, 1);
+                settler->SetTaskByManager(1);
                 return;
             }
         }
@@ -219,7 +210,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         target3C = -1;
         if (ok) {
             At<uint8_t>(settler, 0x46) = 0xA;
-            ORIG_470C70(settler, (int)(uint8_t)byte7);
+            settler->SetTaskByManager((int)(uint8_t)byte7);
             int dx = (int)((unsigned)pos & 0xFFFF) - (int)((unsigned)settler->pos & 0xFFFF);
             int dy = (pos >> 16) - (settler->pos >> 16);
             At<uint8_t>(settler, 0x44) = ORIG_51BAC0(dx, dy);
@@ -233,13 +224,13 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         /* 0x452225: a random step of 1 to 16 (the RNG seed), the settler's byte 0x46 cleared */
         At<uint8_t>(settler, 0x46) = 0;
         unsigned seed = NextSeed();
-        ORIG_470C70(settler, (int)(((seed >> 16) & 0xF) + 1));
+        settler->SetTaskByManager((int)(((seed >> 16) & 0xF) + 1));
         return;
     }
 
     case PRIEST_STATE_OBJECT: {
         /* 0x452436: the object of the role (word at +0x20) is told the settler's id (slot 32); the target is cleared */
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[word20];
+        game::simulation::ObjectBase *target = g_objects[word20];
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_STATE))(target, (int)settler->id);
         target3C = -1;
         return;
@@ -302,7 +293,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         /* 0x4525CC: the goal of an object; when the object refuses, the settler gets the goal of its word 0C */
         int kind = settler->byte20 & 0xF;
         uint8_t *entry = GoalTable::Entry(kind, settler->word0C);
-        game::simulation::ObjectBase *target = ROLE_OBJECT_TABLE[ev->objectId];
+        game::simulation::ObjectBase *target = g_objects[ev->objectId];
         int result = ((int (CC_THISCALL *)(void *, int, int))VFUNC(target, OBJECT_VT_CHECK))(target, 1, (int)settler->id);
         bool ok = result != 0 && (target->field14 & SETTLER_FLAG_0x3000000) != 0;
         if (!ok) {

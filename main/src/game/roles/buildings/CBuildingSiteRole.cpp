@@ -4,16 +4,16 @@
    0x428D10 (default) and 0x428D70 (stream) are IBuildingRole's and are called by their original addresses. */
 #include "s4.h"
 #include "msvc6.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/roles/RoleConstants.hpp"
 
 /* game globals and originals */
 #define SITE_VTABLE            ((void *)0x005C50E0)            /* the vptr of CBuildingSiteRole */
-#define BASE_VTABLE            ((void *)0x005C4244)            /* the vptr of IBuildingRole */
 #define SITE_TYPE_ID           GAME_VAR(int, 0x00628974)       /* the role type id returned by slot 0 */
 #define ORIG_BASE_DEFAULT_CTOR ((void (CC_THISCALL *)(void *))0x00428D10)        /* IBuildingRole default ctor, no arguments */
 #define ORIG_BASE_STREAM_CTOR  ((void (CC_THISCALL *)(void *, void *))0x00428D70) /* IBuildingRole stream ctor, one argument */
-#define ORIG_FREE              ((void (CC_CDECL *)(void *))0x005AFEF6)  /* the block free of the scalar deleting destructor (cdecl) */
 #define ORIG_THROW             ((void (CC_STDCALL *)(void *, const void *))0x005B0280) /* _CxxThrowException (stdcall) */
 #define SITE_EXC_VTBL          ((const void *)0x005C1B88)      /* the exception object's vptr (only the vptr is stored) */
 #define SITE_EXC_TI            ((const void *)0x0060C650)      /* the throw info of the bad version exception */
@@ -93,7 +93,7 @@ float ReadFloatToken(void *stream)
 /* the amount a pile holds: its virtual slot 10 (no arguments, the result in eax) */
 int PileAmount(uint16_t pileId)
 {
-    void *pile = ROLE_OBJECT_TABLE[pileId];
+    void *pile = g_objects[pileId];
     return ((int (CC_THISCALL *)(void *))VFUNC(pile, SITE_PILE_AMOUNT_SLOT))(pile);
 }
 
@@ -187,7 +187,7 @@ CBuildingSiteRole *CBuildingSiteRole::ConstructFromStream(void *stream)
 /* 0x42A950 (thiscall, no arguments; ret 0): the destructor body (the base vptr; the site has no members to destroy) */
 void CBuildingSiteRole::Destruct()
 {
-    vtable = BASE_VTABLE;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x42A930 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting destructor */
@@ -195,7 +195,7 @@ CBuildingSiteRole *CBuildingSiteRole::ScalarDeleting(unsigned flags)
 {
     Destruct();
     if ((flags & 1) != 0)
-        ORIG_FREE(this);
+        CALL_OPERATOR_DELETE(this);
     return this;
 }
 

@@ -8,16 +8,13 @@
 #include "game/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/roles/buildings/CManakopterHallRole.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
 
 /* game globals and constants */
 #define MANA_TYPE_ID          GAME_VAR(int, 0x00628AB8)   /* the role's type id (slot 0) */
 #define MANA_KIND             0x15                         /* the constant of slot 28 (its meaning is not known) */
-#define MANA_ENTRY_TABLE      0x0068CFB0u                  /* the table of the object entries (0x350 bytes each) */
-#define MANA_ENTRY_SIZE       848u                         /* 0x350: the size of a table entry */
-#define MANA_ENTRY_KIND       83u                          /* the kind nibble's factor in the entry index */
 
 /* the IBuildingRole vptr (0x5C4244) that the destructor body stores */
-#define MANA_IBUILDING_VTABLE ((void *)0x005C4244)
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
 #define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
@@ -44,7 +41,7 @@ CManakopterHallRole *CManakopterHallRole::ScalarDeleting(unsigned flags)
 /* 0x431620 (thiscall, no arguments; ret 0) */
 void CManakopterHallRole::DestroyBody()
 {
-    vtable = MANA_IBUILDING_VTABLE;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x4314D0 (thiscall, no arguments; ret 0) */
@@ -59,8 +56,8 @@ void CManakopterHallRole::SetTableEntry(game::simulation::ObjectBase *object)
     if (object == nullptr)
         return;
     uint32_t kindPart = (uint32_t)(object->byte20 & 0xF);
-    uint32_t index = kindPart * MANA_ENTRY_KIND + object->word0C;
-    tableEntry = reinterpret_cast<void *>(MANA_ENTRY_TABLE + index * MANA_ENTRY_SIZE);
+    uint32_t index = kindPart * kBuildingTypeKindStep + object->word0C;
+    tableEntry = BuildingTypeEntry(index);
 }
 
 /* 0x4314E0 (thiscall, no arguments; ret 0) */

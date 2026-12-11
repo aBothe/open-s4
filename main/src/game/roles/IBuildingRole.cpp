@@ -2,7 +2,9 @@
    0x4297D0 (slot 27) and the forwarding and empty slots 9, 12, 15, 16, 18, 19, 21, 29, 31 */
 #include "s4.h"
 #include "msvc6.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/IBuildingRole.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/CBuilding.hpp"
 #include "game/ObjectBase.hpp"
 #include "game/roles/RoleConstants.hpp"
@@ -14,8 +16,6 @@
 #define ROLE_GFX()        static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))   /* the graphics manager */
 #define ROLE_SOUND()      static_cast<::resources::CSoundManager *>(GAME_VAR(void *, 0x00A32A20)) /* the sound manager */
 
-#define IBUILDING_VTABLE  ((void *)0x005C4244)             /* the vptr of IBuildingRole */
-#define ORIG_FREE         ((void (CC_CDECL *)(void *))0x005AFEF6)   /* the block free of slot 2 (cdecl, one argument) */
 #define ORIG_STATE_TEST   ((bool (CC_CDECL *)(unsigned))0x004262E0) /* CALL_STATE_TEST: the state of the building's word at +0x0C */
 
 namespace game {
@@ -80,9 +80,9 @@ void AdvanceLevel(IBuildingRole *role)
 IBuildingRole *IBuildingRole::ScalarDeleting(unsigned flags)
 {
     IBuildingRole *self = this;
-    vtable = IBUILDING_VTABLE;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
     if ((flags & 1) != 0)
-        ORIG_FREE(this);
+        CALL_OPERATOR_DELETE(this);
     return self;
 }
 
@@ -131,7 +131,7 @@ void IBuildingRole::Init()
     active = 1;
     flag05 = 0;
     targetId = 0;
-    ROLE_OBJECT_TABLE[owner]->SetTaskByManager(1); /* 0x470C70 */
+    g_objects[owner]->SetTaskByManager(1); /* 0x470C70 */
     byte1D = 0;
 }
 

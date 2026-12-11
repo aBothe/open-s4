@@ -6,6 +6,8 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CProductionBuildingRole.hpp"
+#include "game/ObjectIds.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
@@ -13,9 +15,6 @@
 
 /* game globals and the constants of the type table */
 #define PRODUCTION_TYPE_ID    GAME_VAR(int, 0x0062921C)   /* the role's type id (slot 0) */
-#define PRODUCTION_VTABLE     ((void *)0x005C4244)        /* the vptr of IBuildingRole, stored by the destructor body */
-#define PRODUCTION_TYPE_TABLE 0x0068CFB0u                 /* the building type table: 848-byte records */
-#define PRODUCTION_TYPE_SIZE  848u
 #define PRODUCTION_OBJECT_FLAG_MARK 0x10                  /* bit of field14 of a listed object (set or cleared by slot 18) */
 #define PRODUCTION_VCALL_KIND_SLOT  15                    /* the object's virtual slot that the list searches compare with */
 
@@ -57,7 +56,7 @@ void CProductionBuildingRole::Destruct()
     listA = nullptr;
     listAEnd = nullptr;
     listACap = nullptr;
-    vtable = PRODUCTION_VTABLE;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x4252A0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
@@ -127,7 +126,7 @@ int CProductionBuildingRole::TypeId()
 void CProductionBuildingRole::SetType(game::simulation::ObjectBase *building)
 {
     unsigned index = 83u * (building->byte20 & 0xF) + building->word0C;
-    typeEntry = reinterpret_cast<void *>(PRODUCTION_TYPE_TABLE + PRODUCTION_TYPE_SIZE * index);
+    typeEntry = BuildingTypeEntry(index);
 }
 
 /* 0x436DC0 (thiscall, one argument: the kind; ret 4): virtual slot 13. Searches the second list only */
@@ -137,7 +136,7 @@ uint32_t CProductionBuildingRole::FindInSecondList(int kind)
         return 0;
     unsigned count = WordCount(listB, listBEnd);
     for (unsigned i = 0; i < count; i++) {
-        game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[listB[i]];
+        game::simulation::ObjectBase *obj = g_objects[listB[i]];
         if (((int (CC_THISCALL *)(void *))VFUNC(obj, PRODUCTION_VCALL_KIND_SLOT))(obj) == kind)
             return listB[i];
     }
@@ -150,7 +149,7 @@ uint32_t CProductionBuildingRole::FindInEitherList(int kind)
     if (listB != nullptr) {
         unsigned count = WordCount(listB, listBEnd);
         for (unsigned i = 0; i < count; i++) {
-            game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[listB[i]];
+            game::simulation::ObjectBase *obj = g_objects[listB[i]];
             if (((int (CC_THISCALL *)(void *))VFUNC(obj, PRODUCTION_VCALL_KIND_SLOT))(obj) == kind)
                 return listB[i];
         }
@@ -158,7 +157,7 @@ uint32_t CProductionBuildingRole::FindInEitherList(int kind)
     if (listA != nullptr) {
         unsigned count = WordCount(listA, listAEnd);
         for (unsigned i = 0; i < count; i++) {
-            game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[listA[i]];
+            game::simulation::ObjectBase *obj = g_objects[listA[i]];
             if (((int (CC_THISCALL *)(void *))VFUNC(obj, PRODUCTION_VCALL_KIND_SLOT))(obj) == kind)
                 return listA[i];
         }
@@ -173,7 +172,7 @@ void CProductionBuildingRole::SetListMarks(int unused, bool set)
     if (listA != nullptr) {
         unsigned count = WordCount(listA, listAEnd);
         for (unsigned i = 0; i < count; i++) {
-            game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[listA[i]];
+            game::simulation::ObjectBase *obj = g_objects[listA[i]];
             if (set)
                 obj->field14 |= PRODUCTION_OBJECT_FLAG_MARK;
             else
@@ -183,7 +182,7 @@ void CProductionBuildingRole::SetListMarks(int unused, bool set)
     if (listB != nullptr) {
         unsigned count = WordCount(listB, listBEnd);
         for (unsigned i = 0; i < count; i++) {
-            game::simulation::ObjectBase *obj = ROLE_OBJECT_TABLE[listB[i]];
+            game::simulation::ObjectBase *obj = g_objects[listB[i]];
             if (set)
                 obj->field14 |= PRODUCTION_OBJECT_FLAG_MARK;
             else

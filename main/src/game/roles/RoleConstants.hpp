@@ -1,6 +1,8 @@
-/* game/roles/RoleConstants.hpp - constants shared by the settler role classes (ISettlerRole, CHunterRole, CPioneerRole) and
-   GoalTable: game addresses, vtable slots (index = offset / 4), settler flag bits and the goal table layout. The names
-   of a single role's event types and states stay in that role's .cpp. */
+/* game/roles/RoleConstants.hpp - constants shared by the role layer (ISettlerRole, ISelectableSettlerRole, IBuildingRole,
+   IPileRole, GoalTable) and by more than one role family: game addresses, vtable slots (index = offset / 4), settler flag
+   bits and the goal table layout. Constants that only one family uses are in settlers/SettlerConstants.hpp,
+   buildings/BuildingConstants.hpp, buildings/BuildingTypeTable.hpp and piles/PileConstants.hpp. The names of a single
+   role's event types and states stay in that role's .cpp. */
 #ifndef S4R_ROLECONSTANTS_HPP
 #define S4R_ROLECONSTANTS_HPP
 
@@ -8,7 +10,6 @@
 #include "game/ObjectBase.hpp"
 
 /* game globals */
-#define ROLE_OBJECT_TABLE  ((game::simulation::ObjectBase **)0x00738A4C)  /* object table, index = object id */
 #define ROLE_MAP_SIZE      GAME_VAR(int, 0x006829A8)           /* the map is square: size x size cells */
 #define ROLE_MAP_FLAGS     GAME_VAR(uint8_t *, 0x00681CF0)     /* one byte per cell, index = y * size + x */
 #define ROLE_GOAL_OBJECT   GAME_VAR(void *, 0x00A32A24)        /* the GoalTable object (0x4742F0's ecx) */

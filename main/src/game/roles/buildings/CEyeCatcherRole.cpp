@@ -5,16 +5,14 @@
    role's slot 22), 0x42FB40 (slot 22, the statistics writer). */
 #include "s4.h"
 #include "msvc6.h"
+#include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CEyeCatcherRole.hpp"
+#include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/CBuilding.hpp"
 
 /* game globals and original functions */
 #define EYE_TYPE_ID          GAME_VAR(int, 0x00628AA8)  /* the role's type id (slot 0) */
 #define EYE_KIND             0x13                       /* the kind number (slot 28), a guess */
-#define EYE_TYPE_TABLE       0x0068CFB0u                /* the building type table of SetTypeEntry, 848 bytes per entry */
-#define EYE_TYPE_ENTRY       848u
-#define EYE_ORIG_FREE        ((void (CC_CDECL *)(void *))0x005AFEF6)   /* the block free (cdecl, one argument) */
-#define EYE_IBUILDING_VTABLE ((void *)0x005C4244)       /* the vptr of IBuildingRole, stored by the destructor body */
 
 namespace game {
 namespace roles {
@@ -35,7 +33,7 @@ int CEyeCatcherRole::Kind()
 /* 0x425990 (thiscall, no arguments; ret 0): the destructor body */
 void CEyeCatcherRole::Destruct()
 {
-    vtable = EYE_IBUILDING_VTABLE;
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
 }
 
 /* 0x425970 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
@@ -44,7 +42,7 @@ CEyeCatcherRole *CEyeCatcherRole::ScalarDeleting(unsigned flags)
     CEyeCatcherRole *self = this;
     self->Destruct();
     if ((flags & 1) != 0)
-        EYE_ORIG_FREE(self);
+        CALL_OPERATOR_DELETE(self);
     return self;
 }
 
@@ -54,7 +52,7 @@ void CEyeCatcherRole::SetTypeEntry(game::simulation::CBuilding *building)
 {
     uint32_t low = building->byte20 & 0xF;
     uint32_t index = low * 83u + building->word0C;
-    typeEntry = reinterpret_cast<void *>(EYE_TYPE_TABLE + index * EYE_TYPE_ENTRY);
+    typeEntry = BuildingTypeEntry(index);
 }
 
 /* 0x42FA90 (thiscall, one argument; ret 4): virtual slot 3, empty */
