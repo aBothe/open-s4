@@ -52,6 +52,19 @@ public:
     int Walk(int pos);
     int State() const;
     void SetState(int value);
+    /* 0x524CC0 (thiscall, no argument; slot 8 of all five vtables): the next position (+0x2C) while the state is 6 or 9
+       (the state dword compared as an unsigned value, so a state above 9 gives -1); -1 otherwise */
+    int PendingNextPos() const;
+    /* 0x524BD0 (thiscall, one argument; slot 13 of all five vtables, ret 4; the argument is not read): the state
+       dependent value: the state plus 1 for states 0 to 5, for state 6 the distance (x and y of the goal and of the
+       waypoint +0x28 when the next position +0x2C is the goal, else of the next position) as (min(d, 14) + 1) << 4 or
+       << 8, for states 7, 8 and 9 the values 0x1000, 0x2000 and 0x4000, otherwise 0. The name is a guess */
+    int Priority() const;
+    /* 0x524D00 (thiscall, three arguments: from, to, and a third one the original never reads; ret 0xC; slot 9 of all
+       five vtables): when the record values of the two cells differ and the one of from is not 0, FindPath (0x518730)
+       from to to with the flags +0x30 | 0x40 gives the first position of its result (when it found a path); otherwise
+       to. */
+    int NextStep(int from, int to);
 
     /* 0x523AA0 (thiscall, two arguments: target, flags): the goal is set to none through the virtual slot 2
        (0x523A20, the same function in all five tables), then the walker is attached to target (AttachTo) */
@@ -189,5 +202,8 @@ int CC_THISCALL S4R_CWalkingBase_RecordValue(game::movement::CWalking *self, int
 int CC_THISCALL S4R_CWalkingBase_RecordIndex(game::movement::CWalking *self, int index);
 int CC_THISCALL S4R_CWalkingBase_Goal(game::movement::CWalking *self);
 int CC_THISCALL S4R_CWalkingBase_ArgLowNibble(game::movement::CWalking *self);
+int CC_THISCALL S4R_CWalkingBase_PendingNextPos(game::movement::CWalking *self);
+int CC_THISCALL S4R_CWalkingBase_Priority(game::movement::CWalking *self, int unused);
+int CC_THISCALL S4R_CWalkingBase_NextStep(game::movement::CWalking *self, int from, int to, int unused);
 
 #endif

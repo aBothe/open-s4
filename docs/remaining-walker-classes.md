@@ -1,4 +1,4 @@
-# Walker classes: subclass overrides still to do (TODO)
+﻿# Walker classes: subclass overrides still to do (TODO)
 
 Status: the base class `CWalkingBase` is rebuilt (Create, Init, Register/Unregister, Detach, AttachTo,
 SetFlagsAndAttach, SetPosition, SpreadJob, GoalCheck, Walk with the state machine and HexDirection). The subclasses
@@ -15,6 +15,8 @@ Slot 15 is the kind getter in all four subclasses; slot 14 is the deleting destr
 - Worker: CellFlagClear 0x524E80 [5], RecordValue 0x524EC0 [7]; nested getter `CWalking::ArgLowNibble` 0x5239F0.
 - Catapult: CellFlagClear 0x524F80 [5], CellClosed 0x524FA0 [6], RecordValue 0x525040 [7], RecordIndex 0x525070 [16].
 - Ship: CellFlagClear 0x525440 [5], CellClosed 0x525470 [6].
+- Base slot 8 `CWalking::PendingNextPos` 0x524CC0, slot 13 `CWalking::Priority` 0x524BD0 and slot 9 `CWalking::NextStep`
+  0x524D00 (all hooked; the Priority mutation test showed romans1 does not reach Priority; NextStep was not shown to run).
 - Not yet confirmed to run in a test (see README): the cell and record overrides of Worker and Catapult.
 
 ## Still original
@@ -22,9 +24,6 @@ Slot 15 is the kind getter in all four subclasses; slot 14 is the deleting destr
 | Slot | Method | Original address | Who | Notes |
 |------|--------|------------------|-----|-------|
 | 4 | scan | 0x524700 (base), 0x525170 (Catapult), 0x5254D0 (Ship) | all | the neighbour scan |
-| 8 | unknown | 0x524CC0 | base | switch on the state (+0x08), returns +0x2C or -1 |
-| 9 | unknown | 0x524D00 | base | uses slot 7 of the position and FindPath 0x518730 |
-| 13 | unknown | 0x524BD0 | base | switch on the state with a jump table at 0x524C90; ret 4 |
 | 17 | search wrapper | 0x523A00 (base), 0x524EE0 (Worker) | Normal/Worker | forwards to the CAStar64 search 0x5194B0 on 0x81FE00 / 0x81FDF0 |
 | 17 | search | 0x525090 (Catapult), 0x525490 (Ship) | | full functions; Ship calls 0x526D90 (not read yet); Catapult neighbour loop, BUGS row 131 |
 | 0 | dump | 0x525A00 | all | kept original by decision (stream library) |
