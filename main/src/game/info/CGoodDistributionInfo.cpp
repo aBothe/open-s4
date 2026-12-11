@@ -19,4 +19,4 @@ uint32_t CC_THISCALL S4R_CGoodDistributionInfo_GetSize(game::info::CGoodDistribu
     return game::info::CGoodDistributionInfo::kSize;
 }
 
-void CC_THISCALL S4R_CGoodDistributionInfo_Construct(game::info::CGoodDistributionInfo *self) { self->Construct(); }
+void S4R_CGoodDistributionInfo_Construct(void) { game::info::CGoodDistributionInfo::Instance().Construct(); }

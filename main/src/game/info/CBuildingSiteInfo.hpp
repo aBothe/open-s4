@@ -31,7 +31,7 @@ static_assert(offsetof(CBuildingSiteInfo, field04) == 0x4, "CBuildingSiteInfo::f
 } /* namespace game::info */
 
 /* Hook entry points: the constructor (0x004a8d60) and the slot 1 size function (0x004a8d80). */
-void CC_THISCALL S4R_CBuildingSiteInfo_Construct(game::info::CBuildingSiteInfo *self);
+void S4R_CBuildingSiteInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 uint32_t CC_THISCALL S4R_CBuildingSiteInfo_GetSize(game::info::CBuildingSiteInfo *self);
 
 #endif

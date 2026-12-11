@@ -17,4 +17,4 @@ uint32_t CC_THISCALL S4R_CFerryLoadInfo_GetSize(game::info::CFerryLoadInfo *self
     return game::info::CFerryLoadInfo::kSize;
 }
 
-void CC_THISCALL S4R_CFerryLoadInfo_Construct(game::info::CFerryLoadInfo *self) { self->Construct(); }
+void S4R_CFerryLoadInfo_Construct(void) { game::info::CFerryLoadInfo::Instance().Construct(); }

@@ -17,4 +17,4 @@ uint32_t CC_THISCALL S4R_CExtendedMenuInfo_GetSize(game::info::CExtendedMenuInfo
     return game::info::CExtendedMenuInfo::kSize;
 }
 
-void CC_THISCALL S4R_CExtendedMenuInfo_Construct(game::info::CExtendedMenuInfo *self) { self->Construct(); }
+void S4R_CExtendedMenuInfo_Construct(void) { game::info::CExtendedMenuInfo::Instance().Construct(); }

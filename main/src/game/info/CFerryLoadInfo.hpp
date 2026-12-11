@@ -32,7 +32,7 @@ static_assert(offsetof(CFerryLoadInfo, values) == 0x8, "CFerryLoadInfo::values")
 } /* namespace game::info */
 
 /* Hook entry points: the constructor (0x004a90a0) and the slot 1 size function (0x004a90c0). */
-void CC_THISCALL S4R_CFerryLoadInfo_Construct(game::info::CFerryLoadInfo *self);
+void S4R_CFerryLoadInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 uint32_t CC_THISCALL S4R_CFerryLoadInfo_GetSize(game::info::CFerryLoadInfo *self);
 
 #endif

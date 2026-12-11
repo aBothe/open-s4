@@ -39,7 +39,7 @@ static_assert(offsetof(CEconomyGameInfo, rows) == 0x8, "CEconomyGameInfo::rows")
 } /* namespace game::info */
 
 /* Hook entry points: the constructor (0x004a92b0) and the slot 1 size function (0x004a92d0). */
-void CC_THISCALL S4R_CEconomyGameInfo_Construct(game::info::CEconomyGameInfo *self);
+void S4R_CEconomyGameInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 uint32_t CC_THISCALL S4R_CEconomyGameInfo_GetSize(game::info::CEconomyGameInfo *self);
 
 #endif

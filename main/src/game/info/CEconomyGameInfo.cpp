@@ -17,4 +17,4 @@ uint32_t CC_THISCALL S4R_CEconomyGameInfo_GetSize(game::info::CEconomyGameInfo *
     return game::info::CEconomyGameInfo::kSize;
 }
 
-void CC_THISCALL S4R_CEconomyGameInfo_Construct(game::info::CEconomyGameInfo *self) { self->Construct(); }
+void S4R_CEconomyGameInfo_Construct(void) { game::info::CEconomyGameInfo::Instance().Construct(); }

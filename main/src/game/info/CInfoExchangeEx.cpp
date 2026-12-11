@@ -17,4 +17,4 @@ uint32_t CC_THISCALL S4R_CInfoExchangeEx_GetSize(game::info::CInfoExchangeEx *se
     return game::info::CInfoExchangeEx::kSize;
 }
 
-void CC_THISCALL S4R_CInfoExchangeEx_Construct(game::info::CInfoExchangeEx *self) { self->Construct(); }
+void S4R_CInfoExchangeEx_Construct(void) { game::info::CInfoExchangeEx::Instance().Construct(); }

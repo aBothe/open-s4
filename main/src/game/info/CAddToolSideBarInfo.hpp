@@ -31,7 +31,7 @@ static_assert(offsetof(CAddToolSideBarInfo, field04) == 0x4, "CAddToolSideBarInf
 } /* namespace game::info */
 
 /* Hook entry points: the constructor (0x004a93f0) and the slot 1 size function (0x004a9410). */
-void CC_THISCALL S4R_CAddToolSideBarInfo_Construct(game::info::CAddToolSideBarInfo *self);
+void S4R_CAddToolSideBarInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 uint32_t CC_THISCALL S4R_CAddToolSideBarInfo_GetSize(game::info::CAddToolSideBarInfo *self);
 
 #endif

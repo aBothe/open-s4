@@ -31,7 +31,7 @@ static_assert(offsetof(CAddVehicleBarInfo, field04) == 0x4, "CAddVehicleBarInfo:
 } /* namespace game::info */
 
 /* Hook entry points: the constructor (0x004a9570) and the slot 1 size function (0x004a9590). */
-void CC_THISCALL S4R_CAddVehicleBarInfo_Construct(game::info::CAddVehicleBarInfo *self);
+void S4R_CAddVehicleBarInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 uint32_t CC_THISCALL S4R_CAddVehicleBarInfo_GetSize(game::info::CAddVehicleBarInfo *self);
 
 #endif

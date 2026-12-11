@@ -17,4 +17,4 @@ uint32_t CC_THISCALL S4R_CAddVehicleBarInfo_GetSize(game::info::CAddVehicleBarIn
     return game::info::CAddVehicleBarInfo::kSize;
 }
 
-void CC_THISCALL S4R_CAddVehicleBarInfo_Construct(game::info::CAddVehicleBarInfo *self) { self->Construct(); }
+void S4R_CAddVehicleBarInfo_Construct(void) { game::info::CAddVehicleBarInfo::Instance().Construct(); }

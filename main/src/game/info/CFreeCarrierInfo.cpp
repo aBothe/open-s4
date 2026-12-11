@@ -17,4 +17,4 @@ uint32_t CC_THISCALL S4R_CFreeCarrierInfo_GetSize(game::info::CFreeCarrierInfo *
     return game::info::CFreeCarrierInfo::kSize;
 }
 
-void CC_THISCALL S4R_CFreeCarrierInfo_Construct(game::info::CFreeCarrierInfo *self) { self->Construct(); }
+void S4R_CFreeCarrierInfo_Construct(void) { game::info::CFreeCarrierInfo::Instance().Construct(); }

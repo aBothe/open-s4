@@ -31,7 +31,7 @@ static_assert(offsetof(CFreeCarrierInfo, field04) == 0x4, "CFreeCarrierInfo::fie
 } /* namespace game::info */
 
 /* Hook entry points: the constructor (0x004a91a0) and the slot 1 size function (0x004a91c0). */
-void CC_THISCALL S4R_CFreeCarrierInfo_Construct(game::info::CFreeCarrierInfo *self);
+void S4R_CFreeCarrierInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 uint32_t CC_THISCALL S4R_CFreeCarrierInfo_GetSize(game::info::CFreeCarrierInfo *self);
 
 #endif

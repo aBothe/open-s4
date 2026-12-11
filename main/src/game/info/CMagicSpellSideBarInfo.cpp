@@ -17,4 +17,4 @@ uint32_t CC_THISCALL S4R_CMagicSpellSideBarInfo_GetSize(game::info::CMagicSpellS
     return game::info::CMagicSpellSideBarInfo::kSize;
 }
 
-void CC_THISCALL S4R_CMagicSpellSideBarInfo_Construct(game::info::CMagicSpellSideBarInfo *self) { self->Construct(); }
+void S4R_CMagicSpellSideBarInfo_Construct(void) { game::info::CMagicSpellSideBarInfo::Instance().Construct(); }

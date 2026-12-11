@@ -31,7 +31,7 @@ static_assert(offsetof(CAddSoldierSideBarInfo, field04) == 0x4, "CAddSoldierSide
 } /* namespace game::info */
 
 /* Hook entry points: the constructor (0x004a93b0) and the slot 1 size function (0x004a93d0). */
-void CC_THISCALL S4R_CAddSoldierSideBarInfo_Construct(game::info::CAddSoldierSideBarInfo *self);
+void S4R_CAddSoldierSideBarInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 uint32_t CC_THISCALL S4R_CAddSoldierSideBarInfo_GetSize(game::info::CAddSoldierSideBarInfo *self);
 
 #endif

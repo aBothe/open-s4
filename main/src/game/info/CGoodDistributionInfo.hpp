@@ -38,7 +38,7 @@ static_assert(offsetof(CGoodDistributionInfo, value40) == 0x40, "CGoodDistributi
 } /* namespace game::info */
 
 /* Hook entry points: the constructor (0x004a9260) and the slot 1 size function (0x004a9290). */
-void CC_THISCALL S4R_CGoodDistributionInfo_Construct(game::info::CGoodDistributionInfo *self);
+void S4R_CGoodDistributionInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 uint32_t CC_THISCALL S4R_CGoodDistributionInfo_GetSize(game::info::CGoodDistributionInfo *self);
 
 #endif

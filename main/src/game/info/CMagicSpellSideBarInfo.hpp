@@ -31,7 +31,7 @@ static_assert(offsetof(CMagicSpellSideBarInfo, field04) == 0x4, "CMagicSpellSide
 } /* namespace game::info */
 
 /* Hook entry points: the constructor (0x004a9330) and the slot 1 size function (0x004a9350). */
-void CC_THISCALL S4R_CMagicSpellSideBarInfo_Construct(game::info::CMagicSpellSideBarInfo *self);
+void S4R_CMagicSpellSideBarInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 uint32_t CC_THISCALL S4R_CMagicSpellSideBarInfo_GetSize(game::info::CMagicSpellSideBarInfo *self);
 
 #endif

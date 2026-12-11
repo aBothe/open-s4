@@ -17,4 +17,4 @@ uint32_t CC_THISCALL S4R_CBuildingInfoEx_GetSize(game::info::CBuildingInfoEx *se
     return game::info::CBuildingInfoEx::kSize;
 }
 
-void CC_THISCALL S4R_CBuildingInfoEx_Construct(game::info::CBuildingInfoEx *self) { self->Construct(); }
+void S4R_CBuildingInfoEx_Construct(void) { game::info::CBuildingInfoEx::Instance().Construct(); }

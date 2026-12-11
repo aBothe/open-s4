@@ -17,4 +17,4 @@ uint32_t CC_THISCALL S4R_CAddToolSideBarInfo_GetSize(game::info::CAddToolSideBar
     return game::info::CAddToolSideBarInfo::kSize;
 }
 
-void CC_THISCALL S4R_CAddToolSideBarInfo_Construct(game::info::CAddToolSideBarInfo *self) { self->Construct(); }
+void S4R_CAddToolSideBarInfo_Construct(void) { game::info::CAddToolSideBarInfo::Instance().Construct(); }

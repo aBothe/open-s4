@@ -31,7 +31,7 @@ static_assert(offsetof(CBarracksInfo, field04) == 0x4, "CBarracksInfo::field04")
 } /* namespace game::info */
 
 /* Hook entry points: the constructor (0x004a8f20) and the slot 1 size function (0x004a8f40). */
-void CC_THISCALL S4R_CBarracksInfo_Construct(game::info::CBarracksInfo *self);
+void S4R_CBarracksInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 uint32_t CC_THISCALL S4R_CBarracksInfo_GetSize(game::info::CBarracksInfo *self);
 
 #endif

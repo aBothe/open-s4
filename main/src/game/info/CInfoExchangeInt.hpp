@@ -32,7 +32,7 @@ static_assert(offsetof(CInfoExchangeInt, exchangeFlag) == 0x8, "CInfoExchangeInt
 } /* namespace game::info */
 
 /* Hook entry points: the constructor (0x004a8ce0) and the slot 1 size function (0x004a8d00). */
-void CC_THISCALL S4R_CInfoExchangeInt_Construct(game::info::CInfoExchangeInt *self);
+void S4R_CInfoExchangeInt_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 uint32_t CC_THISCALL S4R_CInfoExchangeInt_GetSize(game::info::CInfoExchangeInt *self);
 
 #endif

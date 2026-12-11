@@ -43,7 +43,7 @@ static_assert(offsetof(CEyeCatcherBarInfo, entries) == 0x8, "CEyeCatcherBarInfo:
 } /* namespace game::info */
 
 /* Hook entry points: the constructor (0x004a94f0) and the slot 1 size function (0x004a9510). */
-void CC_THISCALL S4R_CEyeCatcherBarInfo_Construct(game::info::CEyeCatcherBarInfo *self);
+void S4R_CEyeCatcherBarInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 uint32_t CC_THISCALL S4R_CEyeCatcherBarInfo_GetSize(game::info::CEyeCatcherBarInfo *self);
 
 #endif

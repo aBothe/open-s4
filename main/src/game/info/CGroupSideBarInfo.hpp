@@ -31,7 +31,7 @@ static_assert(offsetof(CGroupSideBarInfo, field04) == 0x4, "CGroupSideBarInfo::f
 } /* namespace game::info */
 
 /* Hook entry points: the constructor (0x004a9370) and the slot 1 size function (0x004a9390). */
-void CC_THISCALL S4R_CGroupSideBarInfo_Construct(game::info::CGroupSideBarInfo *self);
+void S4R_CGroupSideBarInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 uint32_t CC_THISCALL S4R_CGroupSideBarInfo_GetSize(game::info::CGroupSideBarInfo *self);
 
 #endif

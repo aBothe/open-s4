@@ -17,4 +17,4 @@ uint32_t CC_THISCALL S4R_CAddSoldierSideBarInfo_GetSize(game::info::CAddSoldierS
     return game::info::CAddSoldierSideBarInfo::kSize;
 }
 
-void CC_THISCALL S4R_CAddSoldierSideBarInfo_Construct(game::info::CAddSoldierSideBarInfo *self) { self->Construct(); }
+void S4R_CAddSoldierSideBarInfo_Construct(void) { game::info::CAddSoldierSideBarInfo::Instance().Construct(); }

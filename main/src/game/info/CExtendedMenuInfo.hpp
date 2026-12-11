@@ -52,7 +52,7 @@ static_assert(offsetof(CExtendedMenuInfo, stat30) == 0x30, "CExtendedMenuInfo::s
 } /* namespace game::info */
 
 /* Hook entry points: the constructor (0x004a92f0) and the slot 1 size function (0x004a9310). */
-void CC_THISCALL S4R_CExtendedMenuInfo_Construct(game::info::CExtendedMenuInfo *self);
+void S4R_CExtendedMenuInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 uint32_t CC_THISCALL S4R_CExtendedMenuInfo_GetSize(game::info::CExtendedMenuInfo *self);
 
 #endif

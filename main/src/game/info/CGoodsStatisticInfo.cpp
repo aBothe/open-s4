@@ -17,4 +17,4 @@ uint32_t CC_THISCALL S4R_CGoodsStatisticInfo_GetSize(game::info::CGoodsStatistic
     return game::info::CGoodsStatisticInfo::kSize;
 }
 
-void CC_THISCALL S4R_CGoodsStatisticInfo_Construct(game::info::CGoodsStatisticInfo *self) { self->Construct(); }
+void S4R_CGoodsStatisticInfo_Construct(void) { game::info::CGoodsStatisticInfo::Instance().Construct(); }

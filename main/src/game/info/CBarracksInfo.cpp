@@ -17,4 +17,4 @@ uint32_t CC_THISCALL S4R_CBarracksInfo_GetSize(game::info::CBarracksInfo *self) 
     return game::info::CBarracksInfo::kSize;
 }
 
-void CC_THISCALL S4R_CBarracksInfo_Construct(game::info::CBarracksInfo *self) { self->Construct(); }
+void S4R_CBarracksInfo_Construct(void) { game::info::CBarracksInfo::Instance().Construct(); }

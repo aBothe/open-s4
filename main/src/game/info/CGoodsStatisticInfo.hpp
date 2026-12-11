@@ -31,7 +31,7 @@ static_assert(offsetof(CGoodsStatisticInfo, field04) == 0x4, "CGoodsStatisticInf
 } /* namespace game::info */
 
 /* Hook entry points: the constructor (0x004a91e0) and the slot 1 size function (0x004a9200). */
-void CC_THISCALL S4R_CGoodsStatisticInfo_Construct(game::info::CGoodsStatisticInfo *self);
+void S4R_CGoodsStatisticInfo_Construct(void);  /* no this: the original stores to absolute addresses and is called without an object */
 uint32_t CC_THISCALL S4R_CGoodsStatisticInfo_GetSize(game::info::CGoodsStatisticInfo *self);
 
 #endif

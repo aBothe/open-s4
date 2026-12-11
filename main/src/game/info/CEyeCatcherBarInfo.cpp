@@ -17,4 +17,4 @@ uint32_t CC_THISCALL S4R_CEyeCatcherBarInfo_GetSize(game::info::CEyeCatcherBarIn
     return game::info::CEyeCatcherBarInfo::kSize;
 }
 
-void CC_THISCALL S4R_CEyeCatcherBarInfo_Construct(game::info::CEyeCatcherBarInfo *self) { self->Construct(); }
+void S4R_CEyeCatcherBarInfo_Construct(void) { game::info::CEyeCatcherBarInfo::Instance().Construct(); }

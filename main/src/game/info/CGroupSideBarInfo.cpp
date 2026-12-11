@@ -17,4 +17,4 @@ uint32_t CC_THISCALL S4R_CGroupSideBarInfo_GetSize(game::info::CGroupSideBarInfo
     return game::info::CGroupSideBarInfo::kSize;
 }
 
-void CC_THISCALL S4R_CGroupSideBarInfo_Construct(game::info::CGroupSideBarInfo *self) { self->Construct(); }
+void S4R_CGroupSideBarInfo_Construct(void) { game::info::CGroupSideBarInfo::Instance().Construct(); }
