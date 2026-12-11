@@ -55,7 +55,7 @@ classes and are counted in the 240 below.
 | named in a hook (`kHooks`) | 93 |
 | not declared in the source (the rest: library classes, and game classes not rebuilt yet) | 240 |
 
-The per-class list, with each class's status, is in `docs/class-coverage.md` (87 declared and hooked, 11 declared only, 238 not declared, of 336 distinct names).
+The per-class list, with each class's status, is in `docs/class-coverage.md` (149 declared and hooked, 11 declared only, 176 not declared, of 336 distinct names).
 
 By family (the RTTI counts of game classes): menu states 41, of which 36 have hooks; AI classes 59, of which the
 manager, the base, the evaluation, attack, Squads and Dark Tribe families are declared (see the AI item above); entities
