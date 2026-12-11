@@ -1,10 +1,159 @@
-/* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x458FE0, 0x444AA0, 0x459750 */
+﻿/* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40 */
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/ObjectIds.hpp"
+#include "game/MovingEntity.hpp"
+#include "game/roles/GoalTable.hpp"
+#include "game/CLogic.hpp"
+#include "resources/CSoundManager.hpp"
+
+#define ISETTLER_VTABLE 0x005C67A8   /* the vtable of ISettlerRole (RTTI), stored at +0x00 by the constructor */
+#include "game/ecosector/CEcoSector.hpp"
+
+/* original functions called by the base release (the shared layer does not include the family headers, so they are
+   spelled here; the stack cleanup as in the disassembly) */
+/* 0x41A8C0 (thiscall, the object, one argument; ret 4): the object's queue step (the queue at its +0x5C) */
+#define ORIG_41A8C0(o, w)           ((void (CC_THISCALL *)(void *, int))0x0041A8C0)(o, w)
+/* 0x453AF0 (thiscall, the settler, two arguments: the flag and the role; ret 8): the settler's change to a flee role */
+#define ORIG_453AF0(s, f, r)        ((void (CC_THISCALL *)(void *, int, void *))0x00453AF0)(s, f, r)
+/* 0x449C20 (thiscall, the new memory of the flee role; ret 0): the flee role's constructor, returns the role */
+#define ORIG_449C20(m)              ((void *(CC_THISCALL *)(void *))0x00449C20)(m)
+
+/* game globals of the base release (the same as the piles' records, see game/roles/piles/PileConstants.hpp) */
+/* 20-byte records by object id: +0 the kind (low nibble), +4 the high word = the index into the eco sector table */
+#define SETTLER_RECORDS          0x009040F8
+/* the object id of each map cell (index = cell) */
+#define SETTLER_CELL_IDS         GAME_VAR(uint16_t *, 0x00681DFC)
+/* the eco sectors by index (CEcoSectorManager's g_ecoSectorObjects) */
+#define SETTLER_SECTORS          ((game::ecosector::CEcoSector **)0x007798A4)
+#define SETTLER_CELL_FLAGS       GAME_VAR(uint8_t *, 0x00681CF0)   /* one flag byte per cell; 0x20 = marked */
+#define SETTLER_MAP_WIDTH        GAME_VAR(int, 0x006829A8)
 
 namespace game {
 namespace roles {
+
+/* 0x4586C0 (thiscall, no arguments; ret 0). The fields are set in the original's order; the bytes +0x0A and +0x0C
+   are the array members pad0A and padC. The float walk values are zeroed as the original's dwords (0.0f is 0). */
+void ISettlerRole::Construct()
+{
+    vtable = (void *)ISETTLER_VTABLE;
+    state = 0;
+    byte5 = 0;
+    byte6 = 1;
+    byte7 = 1;
+    word8 = 0;
+    pad0A[0] = 1;
+    byteB = 0;
+    padC[0] = 0;
+    padC[1] = 0;
+    short0E = 0;
+    short10 = 0;
+    word12 = 0;
+    word14 = 0;
+    pos = 0;
+    prevPos = 0;
+    word20 = 0;
+    word22 = 0;
+    walkX = 0.0f;
+    walkY = 0.0f;
+}
+
+/* the original helper of the object's sub-object (its ecx is the object's +0x58 pointer; ret 4), called with the
+   record's byte +9 when the object is of kind 8 (the original's call 0x42A3C0) */
+#define ORIG_42A3C0(self, v) ((void (CC_THISCALL *)(void *, int))0x0042A3C0)(self, v)
+
+/* the settler's fields by offset: ObjectBase is 0x24 bytes, the rest belongs to the settler's object (not in the
+   struct yet): +0x24 and +0x26 are the task's step and word, +0x44 the priority, +0x45 the task flag (their names
+   follow the use in the cursor copy; CFleeRole also writes +0x46). */
+#define SETTLER_TASK_STEP        0x24
+#define SETTLER_TASK_WORD        0x26
+#define SETTLER_TASK_PRIORITY    0x44
+#define SETTLER_TASK_FLAG        0x45
+
+/* settler flag bits used by the cursor copy: 0x800 is set for the record kinds listed in CursorKindFlagged (its meaning is
+   not known), 0x100 when the record's byte +0x14 is non-zero (its meaning is not known either) */
+#define SETTLER_FLAG_0800        0x800
+#define SETTLER_FLAG_0100        0x100
+
+/* the cursor record's kinds (byte +4) that set the 0x800 flag of the settler */
+static bool CursorKindFlagged(uint8_t kind)
+{
+    switch (kind) {
+    case 0x00: case 0x01: case 0x1D: case 0x02: case 0x05: case 0x04: case 0x1E:
+        return true;
+    default:
+        return false;
+    }
+}
+
+/* the cursor record's fields (offsets of the record, the queue entry of the settler's queue node + 8) */
+static uint16_t CursorWord(const uint8_t *record, int offset)
+{
+    return *reinterpret_cast<const uint16_t *>(record + offset);
+}
+
+/* 0x459020 (thiscall, two arguments: the settler, the cursor record; ret 8): the base pre-step of the logic. Copies the
+   record into the role (state +4, byte +5 = 0x48, byte +6 and +7 from the record's +7 and +8, the target of the walk) and
+   into the settler (the 0x800 and 0x100 flags, the priority +0x44, the task step +0x24 and word +0x26). The record's
+   object (its byte +9, a kind id) is passed to the original helper when that object is of kind 8. */
+void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const uint8_t *record)
+{
+    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
+
+    /* the 0x800 flag of the settler, by the record's kind */
+    if (CursorKindFlagged(record[4]))
+        settler->field14 |= SETTLER_FLAG_0800;
+    else
+        settler->field14 &= ~SETTLER_FLAG_0800;
+    s[SETTLER_TASK_FLAG] = 0;
+    short0E = (int16_t)CursorWord(record, 0x0A);
+    short10 = (int16_t)CursorWord(record, 0x0C);
+
+    /* the priority, when the record's +6 is not negative (signed compare, as the original's jl) */
+    if ((int8_t)record[6] >= 0)
+        s[SETTLER_TASK_PRIORITY] = record[6];
+
+    /* the 0x100 flag of the settler, by the record's byte +0x14 */
+    if (record[0x14] != 0)
+        settler->field14 |= SETTLER_FLAG_0100;
+    else
+        settler->field14 &= ~SETTLER_FLAG_0100;
+
+    /* the object of the role's target (word +0x20): when the record has an object of its own and the object is of kind 8 */
+    uint8_t kindObj = record[9];
+    if (kindObj != 0 && word20 != 0) {
+        uint8_t *obj = reinterpret_cast<uint8_t *>(g_objects[word20]);
+        if (obj != nullptr && obj[0x0A] == 8)
+            ORIG_42A3C0(*reinterpret_cast<void **>(obj + 0x58), kindObj);
+    }
+
+    byte5 = 0x48;
+    state = (int8_t)record[4];
+    byte6 = (int8_t)record[7];
+    byte7 = (int8_t)record[8];
+    if (CursorWord(record, 0x10) != 0)
+        word22 = CursorWord(record, 0x10);
+    if (record[5] != 0)
+        byteB = record[5];
+    s[SETTLER_TASK_STEP] = 0;
+    *reinterpret_cast<uint16_t *>(s + SETTLER_TASK_WORD) = CursorWord(record, 0x0E);
+    pad0A[0] = (char)record[0x15];
+    /* the step is the role's byte +7 minus one when the record's byte +0x15 is zero, else 0 */
+    s[SETTLER_TASK_STEP] = (record[0x15] == 0) ? (uint8_t)(byte7 - 1) : 0;
+}
+
+/* 0x459000 (thiscall, four arguments: the settler, x, y, the flag (unused); ret 0x10). The position is (y << 16) + x. */
+void ISettlerRole::SetTargetPos(game::simulation::ObjectBase *settler, int x, int y)
+{
+    SetTarget(settler, (int)(((uint32_t)y << 16) + (uint32_t)x));
+}
+
+/* the settler's walk (0x479FD0): the settler is a MovingEntity, its walker is at +0x54 */
+void ISettlerRole::WalkSettler(game::simulation::ObjectBase *settler, int pos, int flags)
+{
+    static_cast<game::simulation::MovingEntity *>(settler)->WalkTo(pos, flags);
+}
 
 /* 0x458FE0 (thiscall, two arguments: the settler, the value; ret 0xC) */
 void ISettlerRole::SetTarget(game::simulation::ObjectBase *settler, int value)
@@ -29,7 +178,270 @@ bool ISettlerRole::CheckGoal(game::simulation::ObjectBase *settler)
     return false;
 }
 
+/* 0x452F40 (thiscall, the settler; ret 4). The settler's queue node (+0x5C) holds the cursor record at node + 8; the check
+   needs its byte +4 (node + 0x0C) to be 7. The record is copied (SetCursor); the settler's byte +0x24 is kept when the
+   word +0x26 did not change during the copy, it is 1 when it did (the original's order). The settler walks to the role's
+   target (+0x18), its byte +0x46 becomes 5 and the role's state 6. Then, when the word +0x38 is not 0 and the difference
+   +0x3C - +0x38 is 24 or more (the original divides it by 24; the test is "non-zero"), the role's byte +5 becomes 0x88 and
+   the object gets the task 1 (SetTaskByManager); otherwise the role's base step (virtual slot 4) runs. Returns true. */
+bool ISettlerRole::WalkCheck(game::simulation::ObjectBase *settler)
+{
+    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
+    const uint8_t *record = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(*(uint32_t *)(s + 0x5C)) + 8);
+    if (record[4] != 7)
+        return false;
+
+    uint32_t oldWord26 = *(uint16_t *)(s + 0x26);
+    uint32_t oldByte24 = s[0x24];
+    SetCursor(settler, record);
+    if (oldWord26 == *(uint16_t *)(s + 0x26) && oldByte24 >= 1 && oldByte24 < (uint8_t)byte7)
+        s[0x24] = (uint8_t)oldByte24;
+    else
+        s[0x24] = 1;
+
+    WalkSettler(settler, pos, 0);
+    s[0x46] = 5;
+    state = 6;
+
+    uint32_t start = *(uint32_t *)(s + 0x38);
+    if (start != 0) {
+        int span = (int)(*(uint32_t *)(s + 0x3C) - start);
+        if (span / 24 != 0) {    /* the original's divisor is 24 (imul 0x2AAAAAAB, sar 2), checked against the compiler's /24 */
+            byte5 = (int8_t)0x88;
+            settler->SetTaskByManager(1);
+            return true;
+        }
+    }
+    BaseStep(settler);
+    return true;
 }
+
+/* 0x459790 (thiscall, three arguments: the settler, the kind, the flag; ret 0xC). kind 0 does nothing. The role's
+   virtual slot 21 (with the kind) gives an object id: 0 ends the release, 0xFFFF skips the object. Otherwise the object
+   of the id gets 0x41A8C0 (flag set) or its slot 16 with the settler's word +8, and the role's slot 20 runs with
+   (kind, 0). */
+void ISettlerRole::ReleaseKind(game::simulation::ObjectBase *settler, int kind, int flag)
+{
+    if (kind == 0)
+        return;
+    uint32_t id = ((uint32_t (CC_THISCALL *)(void *, int))VFUNC(this, 21))(this, kind);
+    if (id == 0)
+        return;
+    if (id != 0xFFFF) {
+        game::simulation::ObjectBase *obj = g_objects[id];
+        if (flag != 0)
+            ORIG_41A8C0(obj, settler->id);
+        else
+            ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, settler->id);
+    }
+    ((void (CC_THISCALL *)(void *, int, int))VFUNC(this, 20))(this, kind, 0);
+}
+
+/* 0x459470 (thiscall, two arguments: the settler, the value; ret 8). The base release of the settler roles (the
+   derived releases end in it). Steps:
+   1. ReleaseKind for the kinds 1 to 4 (flag 0).
+   2. The target object (word +0x20, when not 0): when it is a building (kind 8) its sub-object at +0x58 gets slot 20
+      with the settler's word +8; then the object gets slot 16 with the same value, and the target word is cleared.
+   3. The role's position (+0x18, when not 0): its cell's flag byte loses the 0x20 mark.
+   4. When the settler's low flag nibble (+0x14) is 0: the cell's record kind must match the settler's high nibble
+      (+0x20). A match pushes the settler into its eco sector's slot (unless flag 0x40 is set) and the settler's call
+      0x454010 runs (returns 0). A mismatch makes the settler a flee role (returns 1).
+   The value is never read. The original's EH frame is not reproduced: its catch handler (0x5B3B33) is missing, so an
+   exception from a nested call is not caught here. */
+uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int value)
+{
+    (void)value; /* the original never reads it */
+
+    ReleaseKind(settler, 1, 0);
+    ReleaseKind(settler, 2, 0);
+    ReleaseKind(settler, 3, 0);
+    ReleaseKind(settler, 4, 0);
+
+    if (word20 != 0) {
+        if (g_objects[word20]->kind == game::simulation::ObjectKind::Building) {
+            void *sub = *(void **)((uint8_t *)g_objects[word20] + 0x58);
+            ((void (CC_THISCALL *)(void *, int))VFUNC(sub, 20))(sub, settler->id);
+        }
+        game::simulation::ObjectBase *obj = g_objects[word20];
+        ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, settler->id);
+        word20 = 0;
+    }
+
+    if (pos != 0) {
+        /* the cell index: the signed y times the map width, plus x (the low word) */
+        int cell = (pos >> 16) * SETTLER_MAP_WIDTH + (pos & 0xFFFF);
+        SETTLER_CELL_FLAGS[cell] &= 0xDF;
+    }
+
+    /* the original calls ObjectBase::CellIndex here and discards the result (a pure computation: left out) */
+    if ((settler->field14 & 0xF) == 0) {
+        uint32_t rec = SETTLER_RECORDS + SETTLER_CELL_IDS[settler->CellIndex()] * 20;
+        if ((*(uint32_t *)rec & 0xF) != (uint32_t)(settler->byte20 >> 4)) {
+            /* mismatch: the settler becomes a flee role (the role's memory is 0x2C bytes) */
+            void *mem = operator new(0x2C);
+            void *flee = mem != nullptr ? ORIG_449C20(mem) : nullptr;
+            ORIG_453AF0(settler, flee != nullptr ? 1 : 0, flee);
+            return 1;
+        }
+        uint16_t cellId = SETTLER_CELL_IDS[settler->CellIndex()];
+        if ((settler->field14 & 0x40) == 0) {
+            uint32_t sectorRec = SETTLER_RECORDS + cellId * 20;
+            game::ecosector::CEcoSector *sector = SETTLER_SECTORS[*(uint32_t *)(sectorRec + 4) >> 16];
+            sector->Push(settler->word0C, settler->id);
+        }
+    }
+
+    GoalTable::SendOwnGoal(settler);
+    return 0;
+}
+
+/* the game state at 0xA32A04 (CStateGame): its dword at +0x20 is the game tick value (CAIMain's g_aiTickValue) */
+#define ROLE_GAME_STATE_PTR  GAME_VAR(uint8_t *, 0x00A32A04)
+/* the map visibility object at 0x66063C: its slot 8 tests a cell (x low word, y high word); not rebuilt */
+#define ROLE_VIEW_OBJ        GAME_VAR(void *, 0x0066063C)
+/* the sound manager (0xA32A20), the same object as IBuildingRole's sound */
+#define ROLE_SOUND()         static_cast<::resources::CSoundManager *>(GAME_VAR(void *, 0x00A32A20))
+/* the walk table: 8-byte records at 0x732F80 (see ISettlerRole::WalkRecord) */
+#define ROLE_WALK_TABLE      ((game::roles::ISettlerRole::WalkRecord *)(uintptr_t)0x00732F80)
+/* 0x479FF0 (thiscall, the entity, one argument; ret 4): the entity's move/speed (MovingEntity, not rebuilt) */
+#define ORIG_479FF0(s, v)    ((void (CC_THISCALL *)(void *, int))0x00479FF0)((s), (v))
+
+/* the case of each state (state - 1) of WalkStep: the byte table at 0x458EF4 */
+#define WALK_CASE_A        0   /* the walk byte advance (A) and the record tail */
+#define WALK_CASE_B        1   /* the walk byte, the speed with byte +6 */
+#define WALK_CASE_C        2   /* the walk byte, the speed with byte +7 - 1 */
+#define WALK_CASE_DEFAULT  3   /* the role's virtual slot 8 */
+static const uint8_t kWalkStateCase[31] = {
+    0, 3, 0, 3, 3, 1, 3, 3, 3, 3, 3, 3, 0, 3, 3, 0,
+    2, 3, 3, 3, 3, 3, 3, 3, 0, 3, 3, 0, 0, 0, 0,
+};
+
+/* 0x474310 (cdecl, two arguments: the index, the output record; ret 0): copies the walk record at the index. The original
+   writes the dword, then the byte at +5 and the byte at +4; the copy is the same. Only WalkStep calls it. */
+void ISettlerRole::LookupWalkRecord(unsigned index, WalkRecord *out)
+{
+    const WalkRecord *entry = &ROLE_WALK_TABLE[index];
+    out->value = entry->value;
+    out->flag = entry->flag;
+    out->kind = entry->kind;
+}
+
+/* 0x458CE0 (thiscall, the settler; ret 4): the base step of the walk of the settler roles. Steps:
+   1. The role's word +8 becomes the game ticks since the settler's last step (the settler's dword at +0x2C, which then
+      becomes now). Zero ticks: nothing else happens.
+   2. The role's state (byte +4, 1 to 31) selects a case through the byte table (kWalkStateCase). The default (and a state
+      out of range) calls the role's virtual slot 8 with the settler and returns.
+   Case A: the settler's walk byte (+0x24) is advanced (a remainder, see below), then the record tail: the walk record of
+      the settler's word +0x26 (its value above 0, its flag equal to the walk byte, the chance roll of its kind, and the
+      map cell (x, y) of the settler's position) plays its sound at the position. The flags check follows: when the
+      settler's flag nibble (+0x14) is 2 to 5 (mask 0x3C), the logic object (0xA32A28) gets its dword +0x34 set to 1.
+   Case B and C: the role's flag byte +5 with 0x08 sets the walk byte to 0 and returns. Else the walk byte becomes the
+      remainder of (word8 + walk byte) / byte7 (1 when it is 0), and the settler's move/speed (0x479FF0) gets
+      (word8 << 8) / divisor, with the divisor byte +6 (B) or byte +7 - 1, at least 1 (C). Both return after that.
+   Bugs of the original kept: the divisors (byte +7 in every case, byte +6 in B) are not checked: a zero divides by zero. */
+void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
+{
+    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
+    uint32_t now = *(uint32_t *)(ROLE_GAME_STATE_PTR + 0x20);
+    uint32_t lastStep = *(uint32_t *)(s + 0x2C);   /* the settler's last walk step (not in ObjectBase) */
+    word8 = (uint16_t)(now - lastStep);
+    *(uint32_t *)(s + 0x2C) = now;
+    if (word8 == 0)
+        return;
+
+    uint8_t &walkByte = s[0x24];                   /* the settler's walk byte (ObjectBase pad22, not named) */
+    uint16_t walkIndex = *(uint16_t *)(s + 0x26);  /* the walk record index (the settler's word +0x26) */
+
+    int index = (int)state - 1;
+    if ((unsigned)index > 0x1E) {
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 8))(this, settler);
+        return;
+    }
+    switch (kWalkStateCase[index]) {
+    case WALK_CASE_A:
+        if (pad0A[0] != 0) {
+            walkByte = (uint8_t)(((unsigned)word8 + walkByte) % (uint8_t)byte7);
+        } else {
+            unsigned divisor = (uint8_t)byte7;
+            unsigned rem = word8 % divisor;
+            if (walkByte >= rem)
+                walkByte = (uint8_t)(walkByte - rem);
+            else
+                walkByte = (uint8_t)(((uint32_t)walkByte - rem + divisor) % divisor);
+        }
+        break;
+    case WALK_CASE_B: {
+        if ((byte5 & 8) != 0) {
+            walkByte = 0;
+            return;
+        }
+        unsigned rem = ((unsigned)word8 + walkByte) % (uint8_t)byte7;
+        walkByte = (uint8_t)rem;
+        if (rem == 0)
+            walkByte = 1;
+        int speed = (int)((uint32_t)word8 << 8) / (int)byte6;
+        ORIG_479FF0(settler, speed);
+        return;
+    }
+    case WALK_CASE_C: {
+        if ((byte5 & 8) != 0) {
+            walkByte = 0;
+            return;
+        }
+        unsigned rem = ((unsigned)word8 + walkByte) % (uint8_t)byte7;
+        walkByte = (uint8_t)rem;
+        if (rem == 0)
+            walkByte = 1;
+        int divisor = (uint8_t)byte7 > 1 ? (int)(uint8_t)byte7 - 1 : 1;
+        int speed = (int)((uint32_t)word8 << 8) / divisor;
+        ORIG_479FF0(settler, speed);
+        return;
+    }
+    default:
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 8))(this, settler);
+        return;
+    }
+
+    /* the record tail of case A (0x458E27) */
+    WalkRecord rec;
+    LookupWalkRecord(walkIndex, &rec);
+    if (rec.value > 0 && rec.flag == walkByte) {
+        /* the chance: 100 always, else the roll must not be above the chance (IBuildingRole's ChanceHit) */
+        if (rec.kind == 100 || !((int)rec.kind < crt_rand() % 100)) {
+            int pos = settler->pos;
+            int x = pos & 0xFFFF;
+            int y = pos >> 16;
+            void *view = ROLE_VIEW_OBJ;
+            if (((uint8_t (CC_THISCALL *)(void *, int, int))VFUNC(view, 8))(view, x, y))
+                S4R_CSoundManager_PlaySoundFXAt(ROLE_SOUND(), (unsigned)rec.value, x, y, 0); /* 0x4F35F0 */
+        }
+    }
+
+    /* 0x458EAD: the flag nibble of the settler selects the logic flag (CLogic +0x34) */
+    if ((1u << (settler->field14 & 0xF)) & 0x3C) {
+        game::simulation::CLogic *logic = game::simulation::CLogic::Current();
+        *(int *)((uint8_t *)logic + 0x34) = 1;
+    }
+}
+
+
+}
+}
+
+CC_THISCALL void S4R_ISettlerRole_Construct(game::roles::ISettlerRole *self)
+{
+    self->Construct();
+}
+
+CC_THISCALL void S4R_ISettlerRole_SetTargetPos(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int x, int y, int unused)
+{
+    (void)unused; /* the original pushes a flag and never reads it */
+    self->SetTargetPos(settler, x, y);
+}
+
+CC_THISCALL void S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const uint8_t *record)
+{
+    self->SetCursor(settler, record);
 }
 
 CC_THISCALL void S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused)
@@ -46,4 +458,29 @@ CC_THISCALL void S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int
 CC_THISCALL uint8_t S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler)
 {
     return self->CheckGoal(settler) ? 1 : 0;
+}
+
+CC_THISCALL uint8_t S4R_ISettlerRole_WalkCheck(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler)
+{
+    return self->WalkCheck(settler) ? 1 : 0;
+}
+
+CC_THISCALL void S4R_ISettlerRole_ReleaseKind(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int kind, int flag)
+{
+    self->ReleaseKind(settler, kind, flag);
+}
+
+CC_THISCALL uint8_t S4R_ISettlerRole_ReleaseBase(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value)
+{
+    return self->ReleaseBase(settler, value);
+}
+
+CC_THISCALL void S4R_ISettlerRole_WalkStep(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->WalkStep(settler);
+}
+
+CC_CDECL void S4R_ISettlerRole_LookupWalkRecord(unsigned index, game::roles::ISettlerRole::WalkRecord *out)
+{
+    game::roles::ISettlerRole::LookupWalkRecord(index, out);
 }

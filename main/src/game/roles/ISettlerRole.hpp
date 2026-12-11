@@ -1,4 +1,4 @@
-/* game/roles/ISettlerRole.hpp - the settler role interface (RTTI ISettlerRole, vtable 0x5C67A8) and the part of it the
+﻿/* game/roles/ISettlerRole.hpp - the settler role interface (RTTI ISettlerRole, vtable 0x5C67A8) and the part of it the
    rebuilt roles use: the target of a goal (0x458FE0), the word at +0x22 (0x444AA0) and the goal check (0x459750).
    The role object: the vtable at +0x00, the target position at +0x18 (x low word, y high word), the position the
    settler had before at +0x1C, the target object's id at +0x20, a word at +0x22 and a byte at +0x2C. See s4.h. */
@@ -15,9 +15,24 @@ namespace roles {
 
 class ISettlerRole {
 public:
+    /* 0x4586C0 (thiscall, no arguments; ret 0): the base constructor. Stores the vtable 0x5C67A8 at +0x00 and the
+       start values of the base fields; the derived constructors call it first and then store their own vtable. */
+    void Construct();
+
     /* 0x458FE0 (thiscall, two arguments: the settler, the value; ret 0xC; a third argument is pushed but unused):
        the role remembers the settler's position (+0x1C) and takes the value as its target position (+0x18) */
     void SetTarget(game::simulation::ObjectBase *settler, int value);
+
+    /* 0x459020 (thiscall, two arguments: the settler, the cursor record (the settler's queue node + 8); ret 8): the base
+       pre-step of the logic. Copies the record's fields into the role and the settler (see ISettlerRole.cpp). */
+    void SetCursor(game::simulation::ObjectBase *settler, const uint8_t *record);
+
+    /* 0x459000 (thiscall, four arguments: the settler, x, y and a flag the original never reads; ret 0x10): the target
+       position from two values, the same as SetTarget with the value (y << 16) + x */
+    void SetTargetPos(game::simulation::ObjectBase *settler, int x, int y);
+
+    /* 0x479FD0 as the roles call it: the settler's walker goes to pos with flags (MovingEntity::WalkTo) */
+    static void WalkSettler(game::simulation::ObjectBase *settler, int pos, int flags);
 
     /* 0x444AA0 (thiscall, one argument; ret 4): sets the word at +0x22 */
     void SetWord22(uint16_t value);
@@ -25,6 +40,36 @@ public:
     /* 0x459750 (thiscall, one argument: the settler; ret 4): true when the role has a target object (+0x20 non-zero);
        otherwise the release of the settler through the role's virtual slot 16 (the -1 event) and false */
     bool CheckGoal(game::simulation::ObjectBase *settler);
+
+    /* 0x452F40 (thiscall, the settler; ret 4): the walk check of the settler roles (CPioneerRole, CPriestRole, CThiefRole).
+       False at once when the byte at the settler's queue node + 0x0C is not 7; otherwise true, after the walk (see
+       ISettlerRole.cpp) */
+    bool WalkCheck(game::simulation::ObjectBase *settler);
+
+    /* the record of the walk table at 0x732F80 (8 bytes each): the dword at +0 (the sound id), the byte at +4 (the chance
+       of the step, 100 = always) and the byte at +5 (the settler's walk byte +0x24 must match it) */
+    struct WalkRecord {
+        int32_t value;
+        uint8_t kind;
+        uint8_t flag;
+    };
+
+    /* 0x474310 (cdecl, two arguments: the index, the output record; ret 0): copies the walk record at the index (the
+       settler's word +0x26). Only called by WalkStep. */
+    static void LookupWalkRecord(unsigned index, WalkRecord *out);
+
+    /* 0x458CE0 (thiscall, the settler; ret 4): the base step of the walk of the settler roles. Sets the role's word +8 to
+       the ticks since the settler's last step (the settler's dword at +0x2C), then the state switch (see ISettlerRole.cpp).
+       CHouseWorkerRole::TickStep calls it. */
+    void WalkStep(game::simulation::ObjectBase *settler);
+    /* 0x459790 (thiscall, three arguments: the settler, the kind, the flag; ret 0xC): the release of one kind: the role's
+       slot 21 gives the object id of the kind (0 = none, 0xFFFF = no object); the object gets its release (slot 16, or
+       0x41A8C0 when the flag is set), then the role's slot 20 runs with (kind, 0) */
+    void ReleaseKind(game::simulation::ObjectBase *settler, int kind, int flag);
+
+    /* 0x459470 (thiscall, two arguments: the settler, the value; ret 8): the base release of the role. The value is never
+       read. Returns 1 when the settler was turned into a flee role (0x453AF0), else 0 (after 0x454010). */
+    uint8_t ReleaseBase(game::simulation::ObjectBase *settler, int value);
 
     /* The role's virtual slots: each call dispatches through the object's vtable (the role classes have their own
        functions behind the slots). The slots are the same in the vtables of the five role classes (ISettlerRole
@@ -64,7 +109,7 @@ public:
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 16))(this, settler, value);
     }
 
-    char     pad0[4];
+    void    *vtable;    /* +0x00: the vtable (0x5C67A8 for ISettlerRole; the derived roles store theirs after Construct) */
     int8_t   state;      /* +0x04: the role's state (the switch of the logic step, CPioneerRole::LogicUpdate) */
     int8_t   byte5;      /* +0x05: set by the base step 0x458F20 */
     int8_t   byte6;      /* +0x06: the kind of the role's action (used as the argument of the job step) */
@@ -89,6 +134,7 @@ public:
     };
 };
 
+static_assert(offsetof(ISettlerRole, vtable) == 0x00, "vtable");
 static_assert(offsetof(ISettlerRole, state) == 0x04, "state");
 static_assert(offsetof(ISettlerRole, byte6) == 0x06, "byte6");
 static_assert(offsetof(ISettlerRole, short0E) == 0x0E, "short0E");
@@ -104,13 +150,24 @@ static_assert(offsetof(ISettlerRole, walkX) == 0x24, "walkX");
 static_assert(offsetof(ISettlerRole, walkY) == 0x28, "walkY");
 static_assert(offsetof(ISettlerRole, walkStepX) == 0x2C, "walkStepX");
 static_assert(sizeof(ISettlerRole) == 0x30, "the derived roles start at 0x30");
+static_assert(sizeof(ISettlerRole::WalkRecord) == 8, "the walk table has 8-byte records");
+static_assert(offsetof(ISettlerRole::WalkRecord, kind) == 4, "kind");
+static_assert(offsetof(ISettlerRole::WalkRecord, flag) == 5, "flag");
 
 }
 }
 
 /* the hook entries (thiscall) */
+void CC_THISCALL S4R_ISettlerRole_Construct(game::roles::ISettlerRole *self);
+void CC_THISCALL S4R_ISettlerRole_SetTargetPos(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int x, int y, int unused);
+void CC_THISCALL S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const uint8_t *record);
 void CC_THISCALL S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused);
 void CC_THISCALL S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int value);
 uint8_t CC_THISCALL S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
+uint8_t CC_THISCALL S4R_ISettlerRole_WalkCheck(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_ISettlerRole_ReleaseKind(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int kind, int flag);
+uint8_t CC_THISCALL S4R_ISettlerRole_ReleaseBase(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value);
+void CC_THISCALL S4R_ISettlerRole_WalkStep(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
+void CC_CDECL S4R_ISettlerRole_LookupWalkRecord(unsigned index, game::roles::ISettlerRole::WalkRecord *out);
 
 #endif

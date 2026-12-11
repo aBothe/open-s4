@@ -138,17 +138,17 @@ void CPriestRole::WalkRegister(void *arg)
 /* 0x4521E0 (thiscall, one argument: the settler; ret 4) */
 void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
 {
-    if (ORIG_452F40(this, settler))
+    if (WalkCheck(settler))
         return;
-    ORIG_459020(this, settler, At<int>(settler, 0x5C) + 8);
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(At<int>(settler, 0x5C) + 8));
 
     switch (state) {
     case PRIEST_STATE_START: {
         /* 0x4522F5: walk to the stored target when it is set, then the base step */
         At<uint8_t>(settler, 0x24) = 1;
         if (short0E > 0 || short10 > 0)
-            ORIG_459000(this, settler, short0E, short10, 0);
-        ORIG_479FD0(settler, pos, 0);
+            game::roles::ISettlerRole::SetTargetPos(settler, short0E, short10);
+        game::roles::ISettlerRole::WalkSettler(settler, pos, 0);
         state = 6;
         At<uint8_t>(settler, 0x46) = 5;
         BaseStep(settler);
@@ -162,7 +162,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         int y = pos >> 16;
         int newPos = (int)(x + ((unsigned)((y + short10) << 16) + (unsigned)(int)short0E));
         pos = newPos;
-        ORIG_479FD0(settler, newPos, 0);
+        game::roles::ISettlerRole::WalkSettler(settler, newPos, 0);
         state = 6;
         At<uint8_t>(settler, 0x46) = 5;
 
@@ -191,7 +191,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
     case PRIEST_STATE_HALT: {
         /* 0x452408: back to the stored previous position, the target is cleared, the base step */
         At<uint8_t>(settler, 0x24) = 1;
-        ORIG_479FD0(settler, prevPos, 0);
+        game::roles::ISettlerRole::WalkSettler(settler, prevPos, 0);
         state = 6;
         At<uint8_t>(settler, 0x46) = 5;
         target3C = -1;
@@ -215,7 +215,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
             int dy = (pos >> 16) - (settler->pos >> 16);
             At<uint8_t>(settler, 0x44) = ORIG_51BAC0(dx, dy);
         } else {
-            ORIG_454010(settler);
+            game::roles::GoalTable::SendOwnGoal(settler);
         }
         return;
     }
@@ -283,7 +283,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
             return;
         int x = (int)(ev->entity & 0xFFFF);
         int y = (int)ev->entity >> 16;
-        ORIG_459000(this, settler, x, y, 0);
+        game::roles::ISettlerRole::SetTargetPos(settler, x, y);
         GoalTable::Send(settler, settler->byte20 & 0xF, 0xFC);
         target3C = -1;
         return;

@@ -2,3 +2,4 @@ build
 .claude/settings.local.json
 .claude/worktrees/
 /0x*
+tools/__pycache__

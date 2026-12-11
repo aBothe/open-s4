@@ -1,14 +1,21 @@
 /* CHunterRole.cpp - CHunterRole (CHunterRole.hpp): 0x4502B0 (HandleEvent) and 0x450460 (Release) */
 #include "s4.h"
+#include "game/CPileManager.hpp"
 #include "game/roles/settlers/CHunterRole.hpp"
+#include "game/CPileManager.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
+#include "game/CPileManager.hpp"
 #include "game/ObjectIds.hpp"
+#include "game/CPileManager.hpp"
 #include "game/roles/GoalTable.hpp"
+#include "game/CPileManager.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/CPileManager.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/CPileManager.hpp"
 #include "game/roles/RoleEvent.hpp"
+#include "game/CPileManager.hpp"
 
-#define g_hunterObj ((void *)0x0068CF60)                  /* the object 0x41B6F0 is a method of (cell marks) */
 
 /* event types of the role (the event's +0x04) */
 #define ROLE_EVENT_OBJECT   1   /* goal on an object (object id at +0x0C) */
@@ -84,9 +91,9 @@ __attribute__((always_inline)) void CHunterRole::Release(game::simulation::Objec
     if (byte2C != 0) {
         int x = settler->pos & 0xFFFF;
         int y = settler->pos >> 16;
-        ORIG_41B6F0(g_hunterObj, x, y, (int)byte2C, 1);
+        game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)byte2C, 1);
     }
-    ORIG_459470(this, settler, value);
+    ReleaseBase(settler, value);
     /* no tail jump: the hook thunk keeps its own ret 8 (checkrets cannot follow a jump through eax) */
     __asm__ __volatile__("" ::: "memory");
 }

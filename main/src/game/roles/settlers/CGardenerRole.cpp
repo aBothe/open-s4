@@ -119,7 +119,7 @@ void CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
         word22 = 0;
     }
     /* no tail jump: the hook thunk keeps its own ret 8 (tools\checkrets.py cannot follow a jump through eax) */
-    ORIG_459470(this, settler, value);
+    ReleaseBase(settler, value);
 }
 
 /* 0x44B620 (thiscall, no arguments; ret 0). Virtual slot 18: the role id. */

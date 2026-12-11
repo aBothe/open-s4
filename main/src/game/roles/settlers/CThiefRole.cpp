@@ -2,14 +2,23 @@
    0x45DC40 (Release, slot 16), 0x45DBD0 (Assign, slot 11), 0x45DC10 (CreateTask, slot 5), 0x45D880 (ScalarDelete, slot 2),
    0x45D870 (Slot0Value, slot 0), 0x45D860 (RoleId, slot 18) */
 #include "s4.h"
+#include "game/CPileManager.hpp"
 #include "game/EntityConstants.hpp"
+#include "game/CPileManager.hpp"
 #include "game/roles/settlers/CThiefRole.hpp"
+#include "game/CPileManager.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
+#include "game/CPileManager.hpp"
 #include "game/ObjectIds.hpp"
+#include "game/CPileManager.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/CPileManager.hpp"
 #include "game/roles/RoleEvent.hpp"
+#include "game/CPileManager.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/CPileManager.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/CPileManager.hpp"
 
 /* states of the thief's logic step (the role's byte +4); the numbers are the case labels of the original */
 #define THIEF_STATE_START     7      /* walk: the position moves by the role's offset; the flag 0x20 path runs the walk to the target */
@@ -31,7 +40,6 @@
 #define ORIG_45D8A0(p)   ((void (CC_THISCALL *)(void *))0x0045D8A0)(p)                                        /* ret 0: the list destructor */
 #define ORIG_4F69B0      S4R_Trace                                                                           /* the trace printf (0x4F69B0) */
 
-#define THIEF_CELL_OBJECT ((void *)0x0068CF60)     /* the object of the cell marks (0x41B6F0's ecx), the same as the hunter's */
 #define TEXT_TAKEJOB_UNKNOWN ((const char *)0x0062C068)   /* "ThiefRole - TakeJob unknown task" */
 
 namespace game {
@@ -110,12 +118,12 @@ void CThiefRole::QueueStep(game::simulation::ObjectBase *settler)
 /* 0x45DE70 (thiscall, one argument: the settler; ret 4) */
 void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
 {
-    if (ORIG_452F40(this, settler))
+    if (WalkCheck(settler))
         return;
 
     uint16_t oldWord26 = At<uint16_t>(settler, 0x26);
     uint8_t oldByte24 = At<uint8_t>(settler, 0x24);
-    ORIG_459020(this, settler, At<int>(settler, 0x5C) + 8);
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(At<int>(settler, 0x5C) + 8));
     if (At<uint16_t>(settler, 0x26) == THIEF_WORD26_WAIT && carry40 != 0)
         At<uint16_t>(settler, 0x26) = THIEF_WORD26_CARRY;
 
@@ -129,7 +137,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
             At<uint8_t>(settler, 0x24) = oldByte24;
         int newPos = (int)((unsigned)pos & 0xFFFF) + (int)(((unsigned)((pos >> 16) + short10) << 16) + (unsigned)(int)short0E);
         pos = newPos;
-        ORIG_479FD0(settler, newPos, 0);
+        game::roles::ISettlerRole::WalkSettler(settler, newPos, 0);
         state = 6;
         At<uint8_t>(settler, 0x46) = 5;
         byte5 = (int8_t)0x88;
@@ -143,8 +151,8 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         if ((settler->field14 & 0x20) != 0) {
             At<uint8_t>(settler, 0x24) = 1;
             if (short0E > 0 || short10 > 0)
-                ORIG_459000(this, settler, short0E, short10, 0);
-            ORIG_479FD0(settler, pos, 0);
+                game::roles::ISettlerRole::SetTargetPos(settler, short0E, short10);
+            game::roles::ISettlerRole::WalkSettler(settler, pos, 0);
             state = 6;
             At<uint8_t>(settler, 0x46) = 5;
             BaseStep(settler);
@@ -155,7 +163,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
                 At<uint8_t>(settler, 0x24) = 1;
             int newPos = (int)((unsigned)pos & 0xFFFF) + (int)(((unsigned)((pos >> 16) + short10) << 16) + (unsigned)(int)short0E);
             pos = newPos;
-            ORIG_479FD0(settler, newPos, 0x1000);
+            game::roles::ISettlerRole::WalkSettler(settler, newPos, 0x1000);
             state = 6;
             At<uint8_t>(settler, 0x46) = 5;
             byte5 = (int8_t)0x88;
@@ -170,7 +178,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
     case THIEF_STATE_HALT: {
         /* 0x45E0B7: back to the previous position, the base step */
         At<uint8_t>(settler, 0x24) = 1;
-        ORIG_479FD0(settler, prevPos, 0);
+        game::roles::ISettlerRole::WalkSettler(settler, prevPos, 0);
         state = 6;
         At<uint8_t>(settler, 0x46) = 5;
         BaseStep(settler);
@@ -232,10 +240,10 @@ bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
     if (carry40 != 0) {
         int x = (int)((unsigned)settler->pos & 0xFFFF);
         int y = settler->pos >> 16;
-        ORIG_41B6F0(THIEF_CELL_OBJECT, x, y, (int)carry40, 1);
+        game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)carry40, 1);
         carry40 = 0;
     }
-    ORIG_459470(this, settler, -1);
+    ReleaseBase(settler, -1);
     return false;
 }
 

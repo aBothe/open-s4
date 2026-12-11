@@ -6,6 +6,7 @@
 #include "game/roles/settlers/CFleeRole.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/roles/RoleEvent.hpp"
+#include "game/roles/GoalTable.hpp"
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 
@@ -54,7 +55,7 @@ void CFleeRole::Begin(game::simulation::ObjectBase *settler)
 {
     ORIG_526010(settler);
     CreateTask(settler);
-    ORIG_454010(settler);
+    game::roles::GoalTable::SendOwnGoal(settler);
     settler->SetTaskByManager(1);
     byte6 = 1;
 }
@@ -69,7 +70,7 @@ void CFleeRole::QueueStep(game::simulation::ObjectBase *settler)
 void CFleeRole::LogicStep(game::simulation::ObjectBase *settler)
 {
     int cursor = *reinterpret_cast<int *>(reinterpret_cast<char *>(settler) + 0x5C);
-    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))0x00459020)(this, settler, cursor + 8); /* ret 8 */
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(cursor + 8));
     if (state == FLEE_STATE_LOGIC_END)
         *(reinterpret_cast<uint8_t *>(settler) + 0x46) = 0;
 }

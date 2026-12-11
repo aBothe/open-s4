@@ -48,6 +48,17 @@ void CEcoSector::Remove(unsigned id)
     obj->field14 = (int)((uint32_t)obj->field14 & ~0x40u);
 }
 
+/* 0x49DA10 (ret 8): the stock word of the kind gets the amount; a sum below zero is stored as 0 (the sign of the 32-bit sum).
+   Only the kinds 1 to 0x2A count here: kind 0 and the kinds from 0x2B on are left alone (the original's test is "kind > 0 and
+   kind < 0x2B"); the word is not checked for the upper limit (0xFFFF). */
+void CEcoSector::AddStock(int kind, int amount)
+{
+    if (kind > 0 && kind < 0x2B) {
+        int sum = (int)stock[kind] + amount;
+        stock[kind] = (uint16_t)(sum < 0 ? 0 : sum);
+    }
+}
+
 /* 0x497D90 (ret 0): the class word of CEcoSector, the value that start-up stores in the global 0x64FFF8 */
 #define g_ecoSectorClassWord GAME_VAR(uint32_t, 0x0064FFF8)
 uint32_t CEcoSector::ClassWord() { return g_ecoSectorClassWord; }
@@ -56,4 +67,5 @@ int CC_THISCALL S4R_CEcoSector_FirstId(CEcoSector *self, int slot) { return self
 uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(CEcoSector *self) { return self->ClassWord(); }
 void CC_THISCALL S4R_CEcoSector_Push(CEcoSector *self, int slot, unsigned id) { self->Push(slot, id); }
 void CC_THISCALL S4R_CEcoSector_Remove(CEcoSector *self, unsigned id) { self->Remove(id); }
+void CC_THISCALL S4R_CEcoSector_AddStock(CEcoSector *self, int kind, int amount) { self->AddStock(kind, amount); }
 

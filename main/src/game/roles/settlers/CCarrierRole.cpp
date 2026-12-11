@@ -1,11 +1,18 @@
 /* CCarrierRole.cpp - CCarrierRole (CCarrierRole.hpp): 0x445DC0 (QueueStep, slot 9), 0x445880 (LogicUpdate, slot 10) */
 #include "s4.h"
+#include "game/CPileManager.hpp"
 #include "game/roles/settlers/CCarrierRole.hpp"
+#include "game/CPileManager.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
+#include "game/CPileManager.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/CPileManager.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/CPileManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
+#include "game/CPileManager.hpp"
 #include "game/ObjectIds.hpp"
+#include "game/CPileManager.hpp"
 
 #define CARRIER_MAP_SIZE     GAME_VAR(int, 0x006829A8)
 #define CARRIER_CELL_OBJECTS GAME_VAR(uint16_t *, 0x00681DFC)    /* cell -> object id (neighbours of the search) */
@@ -31,7 +38,6 @@
 #define ORIG_49C370(s, b, f) ((void (CC_THISCALL *)(void *, int, int))0x0049C370)(s, b, f)     /* ret 8: the eco sector */
 #define ORIG_49BF00(s, b, f) ((void (CC_THISCALL *)(void *, int, int))0x0049BF00)(s, b, f)     /* ret 8: the eco sector */
 #define STAT_OBJECT          ((void *)0x00779890)
-#define ROLE_HUNTER_OBJ      ((void *)0x0068CF60)     /* the object 0x41B6F0 is a method of (the cell marks) */
 #define CARRIER_SECTORS      ((void **)0x007798A4)    /* the eco sectors by group */
 
 namespace game {
@@ -91,7 +97,7 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
     uint8_t walkMark = byte2C;
     if (walkMark != 0) {
         int p = settler->pos;
-        ORIG_41B6F0(ROLE_HUNTER_OBJ, p & 0xFFFF, p >> 16, (int)walkMark, 1);
+        game::simulation::CPileManager::Instance()->DepositNear(p & 0xFFFF, p >> 16, (int)walkMark, 1);
     }
     byte2C = 0;
 
@@ -119,7 +125,7 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
         game::simulation::ObjectBase *obj = g_objects[word20];
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)id);
     }
-    ORIG_459470(this, settler, value);
+    ReleaseBase(settler, value);
     /* no tail jump: the hook thunk keeps its own ret 8 (checkrets cannot follow a jump through eax) */
     __asm__ __volatile__("" ::: "memory");
 }
@@ -134,7 +140,7 @@ void CCarrierRole::WalkStep(game::simulation::ObjectBase *settler)
     int newp = (p & 0xFFFF) + ((((p >> 16) + (int)short10) << 16) + (int)short0E);
     int flag = (state == 0x25) ? 0x2000 : 0;
     pos = newp;
-    ORIG_479FD0(settler, newp, flag);
+    game::roles::ISettlerRole::WalkSettler(settler, newp, flag);
     state = 6;
     *((uint8_t *)settler + 0x46) = 5;
     BaseStep(settler);
@@ -227,7 +233,7 @@ enum class CarrierState : int {
 void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
     *(uint32_t *)((char *)settler + 0x14) &= 0xFFEFFFFFu;   /* clears the 0x100000 flag */
-    ORIG_459020(this, settler, *(int *)((char *)settler + 0x5C) + 8);
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(*(int *)((char *)settler + 0x5C) + 8));
 
     int st = (int8_t)state;
     if ((unsigned)(st - 10) > 0x1D)
@@ -263,7 +269,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
         }
         game::simulation::ObjectBase *target = g_objects[w14];
         *(int *)((char *)this + 0x1C) = settler->pos;
-        ORIG_479FD0(settler, target->pos, 0x1000);
+        game::roles::ISettlerRole::WalkSettler(settler, target->pos, 0x1000);
         state = 6;
         *((uint8_t *)settler + 0x46) = 5;
         BaseStep(settler);
@@ -278,7 +284,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
         }
         *(uint16_t *)((char *)settler + 0x26) = (uint16_t)(*(uint16_t *)((char *)settler + 0x26) + byte2C);
         game::simulation::ObjectBase *target = g_objects[w2e];
-        ORIG_479FD0(settler, target->pos, 0x1000);
+        game::roles::ISettlerRole::WalkSettler(settler, target->pos, 0x1000);
         state = 6;
         *((uint8_t *)settler + 0x46) = 5;
         BaseStep(settler);

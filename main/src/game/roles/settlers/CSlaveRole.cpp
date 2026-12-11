@@ -40,7 +40,7 @@ namespace settlers {
 /* 0x45A270 (thiscall, no arguments; ret 0; returns this) */
 CSlaveRole *CSlaveRole::Construct()
 {
-    ORIG_4586C0(this);
+    game::roles::ISettlerRole::Construct();
     *reinterpret_cast<uintptr_t *>(this) = SLAVE_VTABLE;
     Dword2C() = SLAVE_WALK_NOTHING;
     field30 = -1;

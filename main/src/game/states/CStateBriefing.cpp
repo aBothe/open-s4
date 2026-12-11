@@ -226,7 +226,9 @@ static void StartMapFile(const char *path, int campaign, int mission, bool testM
 
     *(int *)(g_gameSettings + 0x2B4) = campaign;
     *(int *)(g_gameSettings + 0x2B8) = mission;
-    *(int *)(g_gameSettings + 0x290) = 3;
+    /* the game kind of the save: 3 for a campaign mission; a map started by the test switch is a free map (kind 1,
+       the "Free Maps" list; the original's free map start sets 1 at 0x4EDC49), so its quick save lists there */
+    *(int *)(g_gameSettings + 0x290) = testMap ? 1 : 3;
     for (int i = 0; i < *(int *)(g_gameSettings + 0x300); i++)
         g_gameSettings[0x1A0 + i] = 0;
     S4R_CNetGame_Start((::game::net::CNetGame *)g_pNetGame, 1, 1, *(int *)(g_gameSettings + 0x300), NULL);
@@ -251,6 +253,31 @@ bool S4R_StartMapFromEnv()
     char v[256];
     if (!GetEnvironmentVariableA("S4REBUILD_MAP", v, sizeof v) || v[0] == 0 || (v[0] >= '0' && v[0] <= '9'))
         return false;
+    /* a full path (with a drive) is not found by the file system, which reads names relative to the game folder:
+       a path inside the current folder becomes relative to it (the game runs from the game folder) */
+    if (v[1] == ':') {
+        char cwd[300];
+        DWORD len = GetCurrentDirectoryA(sizeof cwd - 2, cwd);
+        if (len == 0 || len >= sizeof cwd - 2) return false;
+        if (cwd[len - 1] != '\\') cwd[len++] = '\\';
+        cwd[len] = 0;
+        bool inside = true;
+        for (DWORD i = 0; inside && i < len; i++) {
+            char a = v[i], b = cwd[i];
+            if (a >= 'a' && a <= 'z') a -= 32;
+            if (b >= 'a' && b <= 'z') b -= 32;
+            if (a == '/') a = '\\';
+            if (b == '/') b = '\\';
+            if (a != b) inside = false;
+        }
+        if (!inside) {
+            S4R_Log("S4REBUILD_MAP: %s is not inside the game folder, not started", v);
+            return false;
+        }
+        char rel[300];
+        crt_snprintf(rel, sizeof rel, "%s", v + len);
+        crt_snprintf(v, sizeof v, "%s", rel);
+    }
     bool hasSep = false, hasExt = false;
     int  n = 0;
     while (v[n]) {

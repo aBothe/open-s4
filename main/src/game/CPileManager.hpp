@@ -1,0 +1,56 @@
+/* game/CPileManager.hpp - the pile manager at 0x68CF60 (a guess: the original's source file is MapObjects\Pile\PileMgr.cpp and the
+   log line is "Load PileMgr"; there is no RTTI). Its first part is the pile block pool (the AnimalPool layout, see CPile.cpp:
+   the free head at +0x10, the debug flag at +0x14). The creation counter at +0x18 lies in the pool's padding: the pool code
+   does not read or write it. The callers pass this object as ecx (the global at 0x68CF60; two callers pass a pointer that they
+   were given, so the method takes any object of this layout).
+   Rebuilt here: the creation 0x41B1D0 (Create). Its nested helpers are rebuilt too: the pool alloc 0x41A080 (CPile::AllocBlock),
+   the role factory 0x41B2D0 (PileRoleFactory.hpp) and the owned-pair transfer 0x41BA20 (PileRoleOwner). The object id
+   allocator 0x475F50 (ObjectIds, rebuilt), the CPile constructor 0x419AD0 (rebuilt) and operator new 0x5B0242 (the game's heap,
+   boundary) are called as they are. */
+#ifndef S4R_CPILEMANAGER_HPP
+#define S4R_CPILEMANAGER_HPP
+
+#include "msvc6.h"
+
+/* CPileManager.cpp */
+
+namespace game::simulation {
+
+class CPileManager {
+public:
+    /* the object at 0x68CF60 (the pile manager; a singleton at a fixed address, see the Globals rule) */
+    static CPileManager *Instance() { return reinterpret_cast<CPileManager *>(0x0068CF60); }
+
+    /* 0x41B1D0 (thiscall, nine arguments; ret 0x24): the creation of a pile. Returns 0 when the creation counter is at its cap
+       (kPileCreationCap); otherwise the counter goes up, the role of roleKind is made by the factory (PileRoleFactory.hpp), an
+       object id is allocated (0x475F50), and a pile block of 0x80 bytes is taken from the pool (CPile::AllocBlock). With a block
+       the role's ownership moves to the new pile (PileRoleOwner::MoveFrom) and the pile is constructed (CPile::Construct, 11
+       arguments: x, y, pileKind, amount, the owned role, the id, byte4A, byte49, word4C, word4E). When the owned role is still
+       with the creation (no block, or no construction) its slot 19 runs with 1, and the role is freed. Returns the object id
+       (not the pile): the id is returned also when the block was not taken (a bug of the original, see BUGS.md). The original's
+       EH frame (handler 0x5B2063, no catch) is not reproduced: an exception in the constructor does not free the owned role. */
+    int Create(int x, int y, uint8_t pileKind, int amount, unsigned roleKind, uint8_t byte4A, uint8_t byte49, uint16_t word4C,
+               uint16_t word4E);
+
+    /* 0x41B6F0 (thiscall, four arguments; ret 0x10): places `count` goods of kind `value` around (x, y). The spiral of cell offsets
+       is walked (CPileManager_Deposit.cpp): a pile of the value with room (up to eight goods) takes them; otherwise a new pile is
+       created on a free cell with Create. The callers pass count 1 (the carrier's and the hunter's walk marks, the thief's
+       carried goods). A count of 0 does nothing. The original's writes to the cells and piles are kept as they are. */
+    void DepositNear(int x, int y, int value, int count);
+
+    /* +0x00..+0x17: the pile block pool (game::animals::AnimalPool layout, see CPile.cpp; not a member of this class) */
+    uint8_t  poolBytes[0x18];
+    /* +0x18: the number of piles created so far (the counter of Create, capped at kPileCreationCap; a signed compare in the original) */
+    int      creations;
+};
+
+static_assert(offsetof(CPileManager, creations) == 0x18, "creations");
+
+}
+
+/* the hook entry (thiscall, nine stack arguments) */
+int CC_THISCALL S4R_CPileManager_Create(game::simulation::CPileManager *self, int x, int y, uint8_t pileKind, int amount,
+                                        unsigned roleKind, uint8_t byte4A, uint8_t byte49, uint16_t word4C, uint16_t word4E);
+void CC_THISCALL S4R_CPileManager_DepositNear(game::simulation::CPileManager *self, int x, int y, int value, int count);
+
+#endif

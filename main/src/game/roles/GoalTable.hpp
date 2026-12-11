@@ -25,6 +25,10 @@ public:
     /* the goal of a settler: the lookup (kind, word) goes to the settler's slot 0x70 as (result, word) */
     static void Send(game::simulation::ObjectBase *settler, unsigned kind, uint16_t word);
 
+    /* 0x454010 (thiscall, the settler; ret 0): the settler's own goal, Send with the kind (the low nibble of the byte
+       at +0x20) and the word at +0x0C of the settler */
+    static void SendOwnGoal(game::simulation::ObjectBase *settler);
+
     int entries[1];     /* the table starts at the object (index = 267 * kind + word) */
 };
 
@@ -33,5 +37,8 @@ public:
 
 /* the hook entry (thiscall, two arguments) */
 int CC_THISCALL S4R_GoalTable_Lookup(game::roles::GoalTable *self, unsigned kind, unsigned word);
+
+/* the hook entry (thiscall, the settler in ecx, no stack arguments) */
+void CC_THISCALL S4R_GoalTable_SendOwnGoal(game::simulation::ObjectBase *settler);
 
 #endif

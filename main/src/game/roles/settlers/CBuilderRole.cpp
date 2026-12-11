@@ -71,7 +71,7 @@ void *ManagerOf(game::simulation::ObjectBase *object)
 /* 0x444A60 (thiscall, no arguments; ret 0; returns this) */
 CBuilderRole *CBuilderRole::Construct()
 {
-    ORIG_4586C0(this);
+    game::roles::ISettlerRole::Construct();
     *(void **)this = (void *)0x005C6720;
     Byte2D() = 0;
     byte2C = 0;
@@ -173,12 +173,12 @@ void CBuilderRole::QueueStep(game::simulation::ObjectBase *settler)
 /* 0x444DB0 (thiscall, one argument: the settler; ret 4) */
 void CBuilderRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
-    ORIG_459020(this, settler, *(int *)((char *)settler + 0x5C) + 8);
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(*(int *)((char *)settler + 0x5C) + 8));
 
     switch (state) {
     case BUILDER_STATE_WALK_START:
         ByteAt(settler, 0x24) = 1;
-        ORIG_479FD0(settler, pos, 0);
+        game::roles::ISettlerRole::WalkSettler(settler, pos, 0);
         state = BUILDER_STATE_GOAL_WALK;
         ByteAt(settler, 0x46) = 5;
         BaseStep(settler);
@@ -224,7 +224,7 @@ void CBuilderRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
         /* the manager writes x and y; the third word of the original's stack frame is never written by it
            (bug of the original kept: byte2C takes its low byte, the stale word of this frame) */
         ORIG_42BF30(ManagerOf(target), xy);
-        ORIG_459000(this, settler, xy[0], xy[1], 0);
+        game::roles::ISettlerRole::SetTargetPos(settler, xy[0], xy[1]);
         GoalTable::Send(settler, settler->byte20 & 0xF, BUILDER_GOAL_WORD);
         byte2C = (uint8_t)xy[2];
         return;
@@ -255,12 +255,12 @@ uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
     }
 
     bool wasOne = Byte2D() == 1;
-    if (ORIG_459470(this, settler, value))
+    if (ReleaseBase(settler, value))
         return 1;
 
     if (wasOne && ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 30))(this, settler, 3)) {
         ByteAt(settler, 0x24) = 1;
-        ORIG_479FD0(settler, prevPos, BUILDER_SETTLER_FLAG_GOAL);
+        game::roles::ISettlerRole::WalkSettler(settler, prevPos, BUILDER_SETTLER_FLAG_GOAL);
         state = BUILDER_STATE_GOAL_WALK;
         ByteAt(settler, 0x46) = 5;
         return 0;

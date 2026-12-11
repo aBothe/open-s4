@@ -137,6 +137,9 @@ bool CC_CDECL CGameStateHandler::Init()
 
     /* normal start: startup screen, optional intro videos, main menu */
     if (CommandLineStringEquals("gamemode", "normal", "normal", true)) {
+        /* test switch: S4REBUILD_LOAD=<name> loads a save at once (SaveLoader.cpp) */
+        if (S4R_LoadSaveFromEnv())
+            return true;
         /* test switch: S4REBUILD_MAP=<map file> starts the map and skips the menus (CStateBriefing.cpp) */
         if (S4R_StartMapFromEnv())
             return true;

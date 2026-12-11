@@ -305,3 +305,17 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
     name.Free();
     return true;
 }
+
+/* test switch (not part of the original): S4REBUILD_LOAD=<name> loads the save Save\<name>.exe at once, at the start, without
+   the menus. <name> is the name the load list gives (without "Save\" and ".exe"). Returns false when the variable is not set or
+   the load fails; the startup then goes on as usual (the map shortcut, then the menus). */
+bool S4R_LoadSaveFromEnv()
+{
+    char v[256];
+    if (!GetEnvironmentVariableA("S4REBUILD_LOAD", v, sizeof v) || v[0] == 0)
+        return false;
+    S4R_Log("S4REBUILD_LOAD: loading the save %s", v);
+    MsvcString name;
+    name.Init(v);
+    return S4R_LoadSave(name); /* destroys name */
+}

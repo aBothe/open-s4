@@ -64,9 +64,9 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     bool bl = ((flags >> 0x14) & 1) != 0;   /* bit 0x100000: a goal of the event 0x18 */
     settler->field14 = (int)(flags & 0xFFEFFFFF);
 
-    if (ORIG_452F40(this, settler))
+    if (WalkCheck(settler))
         return;
-    ORIG_459020(this, settler, *(int *)((char *)settler + 0x5C) + 8);
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(*(int *)((char *)settler + 0x5C) + 8));
 
     int st = (int8_t)state;
     if ((unsigned)(st - 7) > 0x1E)
@@ -76,8 +76,8 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case PIONEER_STATE_START:
         *(uint8_t *)((char *)settler + 0x24) = 1;
         if (short0E > 0 || short10 > 0)
-            ORIG_459000(this, settler, (int)short0E, (int)short10, 0);
-        ORIG_479FD0(settler, pos, 0);
+            game::roles::ISettlerRole::SetTargetPos(settler, (int)short0E, (int)short10);
+        game::roles::ISettlerRole::WalkSettler(settler, pos, 0);
         state = 6;
         *(uint8_t *)((char *)settler + 0x46) = 5;
         BaseStep(settler);
@@ -87,7 +87,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case PIONEER_STATE_MOVE2:
         *(uint8_t *)((char *)settler + 0x24) = 1;
         bl = bl || (st == PIONEER_STATE_MOVE2);
-        ORIG_479FD0(settler, pos, bl ? SETTLER_FLAG_GOAL : 0);
+        game::roles::ISettlerRole::WalkSettler(settler, pos, bl ? SETTLER_FLAG_GOAL : 0);
         state = 6;
         *(uint8_t *)((char *)settler + 0x46) = 5;
         BaseStep(settler);
@@ -153,7 +153,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
     switch (ev->type) {
     case PIONEER_EVENT_TARGET:
         settler->field14 = (settler->field14 & ~0x8000) | SETTLER_FLAG_GOAL;
-        ORIG_454010(settler);
+        game::roles::GoalTable::SendOwnGoal(settler);
         NotifyGui(0x15, (int)settler->byte20 >> 4, (int)settler->id, (int)ev->objectId);
         return;
 
@@ -181,7 +181,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
         } else {
             mode = 0xC1;
         }
-        ORIG_459000(this, settler, (int)x, y, 0);
+        game::roles::ISettlerRole::SetTargetPos(settler, (int)x, y);
         GoalTable::Send(settler, kind, (uint16_t)mode);
         return;
     }
@@ -213,7 +213,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
         ORIG_455660((int)settler->id, (int)(value & 0xFFFF), (int)value >> 16);
         ORIG_526010(settler);
         settler->field14 = (settler->field14 & ~0x8000) | 0x2100;
-        ORIG_454010(settler);
+        game::roles::GoalTable::SendOwnGoal(settler);
         NotifyGui(0x15, (int)settler->byte20 >> 4, (int)settler->id, (int)word20);
         return;
     }

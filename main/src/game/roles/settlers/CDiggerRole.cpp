@@ -65,7 +65,7 @@ void *ManagerOf(game::simulation::ObjectBase *object)
 /* 0x4475C0 (thiscall, no arguments; ret 0; returns this) */
 CDiggerRole *CDiggerRole::Construct()
 {
-    ORIG_4586C0(this);
+    game::roles::ISettlerRole::Construct();
     *(void **)this = (void *)0x005C6BBC;
     Word2C() = 0;
     Byte2E() = 0;
@@ -156,13 +156,13 @@ void CDiggerRole::QueueStep(game::simulation::ObjectBase *settler)
 /* 0x4477F0 (thiscall, one argument: the settler; ret 4) */
 void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
-    ORIG_459020(this, settler, *(int *)((char *)settler + 0x5C) + 8);
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(*(int *)((char *)settler + 0x5C) + 8));
 
     switch (state) {
     case DIGGER_STATE_WALK_START:
     case DIGGER_STATE_WALK_NEXT:
         ByteAt(settler, 0x24) = 1;
-        ORIG_479FD0(settler, pos, 0);
+        game::roles::ISettlerRole::WalkSettler(settler, pos, 0);
         state = DIGGER_STATE_GOAL_WALK;
         ByteAt(settler, 0x46) = 5;
         BaseStep(settler);
@@ -249,7 +249,7 @@ uint8_t CDiggerRole::Release(game::simulation::ObjectBase *settler, int value)
             ORIG_42C3B0(manager, settler->id);
     }
     Byte2E() = 0;
-    return ORIG_459470(this, settler, value);
+    return ReleaseBase(settler, value);
 }
 
 /* the word at +0x2C and the byte at +0x2E of the object (see the header) */

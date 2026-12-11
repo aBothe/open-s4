@@ -1,4 +1,4 @@
-/*
+﻿/*
  * dllmain.cpp - S4Rebuild.dll: installs the rebuilt functions into S4_Main.exe.
  *
  * S4Rebuild.exe starts S4_Main.exe suspended and loads this DLL into it before
@@ -101,6 +101,10 @@
 #include "game/CSettler.hpp"
 #include "game/CBuilding.hpp"
 #include "game/CPile.hpp"
+#include "game/CPileManager.hpp"
+#include "game/PileRoleOwner.hpp"
+#include "game/roles/piles/PileRoleFactory.hpp"
+#include "game/CellRecordMap.hpp"
 #include "game/CObjectLists.hpp"
 #include "game/MovingEntity.hpp"
 #include "game/StateList.hpp"
@@ -789,6 +793,11 @@ static const hooks::Hook kHooks[] = {
     {0x004B8D00, {0x56, 0x8B, 0xF1, 0xC7, 0x06}, (void *)S4R_CStatistic_Construct, "CStatistic::Construct"},
     {0x004B8D20, {0x8B, 0xD1, 0x57, 0xB9, 0x9A}, (void *)S4R_CStatistic_Reset, "CStatistic::Reset"},
     {0x004BA180, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CStatistic_Assign, "CStatistic::Assign"},
+    {0x004B8E30, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_Add, "CStatistic::Add"},
+    {0x004B8EA0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_Subtract, "CStatistic::Subtract"},
+    {0x0049DA10, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CEcoSector_AddStock, "CEcoSector::AddStock"},
+    {0x0041A500, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CPile_AddAmount, "CPile::AddAmount"},
+    {0x0041AAE0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CPile_CountAmount, "CPile::CountAmount"},
     {0x004A4110, {0x6A, 0xFF, 0x68, 0x99, 0x62}, (void *)S4R_CEndStatistic_Construct, "CEndStatistic::Construct"},
     {0x004A4080, {0x6A, 0xFF, 0x68, 0x5F, 0x62}, (void *)S4R_CEndStatistic_Destruct, "CEndStatistic::Destruct"},
     {0x004A41A0, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)S4R_CEndStatistic_Clear, "CEndStatistic::Clear"},
@@ -1033,11 +1042,21 @@ static const hooks::Hook kHooks[] = {
     {0x00524E00, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CWalkingWorker_Construct, "CWalkingWorker::ctor"},
     {0x004502B0, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CHunterRole_HandleEvent, "CHunterRole::HandleEvent"},
     {0x00450460, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CHunterRole_Release, "CHunterRole::Release"},
+    {0x004586C0, {0x8B, 0xC1, 0xB2, 0x01, 0x33}, (void *)S4R_ISettlerRole_Construct, "ISettlerRole::Construct"},
+    {0x00459020, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_ISettlerRole_SetCursor, "ISettlerRole::SetCursor"},
+    {0x00459000, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ISettlerRole_SetTargetPos, "ISettlerRole::SetTargetPos"},
+    {0x00479FD0, {0x8B, 0x54, 0x24, 0x08, 0x8B}, (void *)S4R_MovingEntity_WalkTo, "MovingEntity::WalkTo"},
     {0x00458FE0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ISettlerRole_SetTarget, "ISettlerRole::SetTarget"},
     {0x004742F0, {0x8B, 0x54, 0x24, 0x04, 0x8D}, (void *)S4R_GoalTable_Lookup, "GoalTable::Lookup"},
+    {0x00454010, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_GoalTable_SendOwnGoal, "GoalTable::SendOwnGoal"},
     {0x00470C70, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_ObjectBase_SetTaskByManager, "ObjectBase::SetTaskByManager"},
     {0x00444AA0, {0x66, 0x8B, 0x44, 0x24, 0x04}, (void *)S4R_ISettlerRole_SetWord22, "ISettlerRole::SetWord22"},
     {0x00459750, {0x66, 0x83, 0x79, 0x20, 0x00}, (void *)S4R_ISettlerRole_CheckGoal, "ISettlerRole::CheckGoal"},
+    {0x00452F40, {0x55, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_ISettlerRole_WalkCheck, "ISettlerRole::WalkCheck"},
+    {0x00458CE0, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_ISettlerRole_WalkStep, "ISettlerRole::WalkStep"},
+    {0x00474310, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ISettlerRole_LookupWalkRecord, "ISettlerRole::LookupWalkRecord"},
+    {0x00459790, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_ISettlerRole_ReleaseKind, "ISettlerRole::ReleaseKind"},
+    {0x00459470, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_ISettlerRole_ReleaseBase, "ISettlerRole::ReleaseBase"},
     {0x00451650, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CPioneerRole_HandleEvent, "CPioneerRole::HandleEvent"},
     {0x004513E0, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CPioneerRole_LogicUpdate, "CPioneerRole::LogicUpdate"},
     {0x0044F3D0, {0x83, 0xEC, 0x08, 0xA1, 0x04}, (void *)S4R_CHouseWorkerRole_LogicUpdate, "CHouseWorkerRole::LogicUpdate"},
@@ -1385,6 +1404,14 @@ static const hooks::Hook kHooks[] = {
     {0x00419C70, {0x6A, 0xFF, 0x68, 0x18, 0x1F}, (void *)S4R_CPile_Destruct, "game::simulation::CPile::Destruct"},
     {0x00419C50, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CPile_ScalarDeleting, "game::simulation::CPile::ScalarDeleting"},
     {0x0041A0F0, {0x8A, 0x0D, 0x74, 0xCF, 0x68}, (void *)S4R_CPile_FreeBlock, "game::simulation::CPile::FreeBlock"},
+    {0x00402DB0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CPile_IdIfPile, "game::simulation::CPile::IdIfPile"},
+    {0x0041B9D0, {0x8B, 0x4C, 0x24, 0x08, 0x53}, (void *)S4R_CellRecordMap_Find, "game::simulation::CellRecordMap::Find"},
+    {0x0041B6F0, {0x83, 0xEC, 0x08, 0x8B, 0x44}, (void *)S4R_CPileManager_DepositNear, "game::simulation::CPileManager::DepositNear"},
+    /* pile creation (CPileManager.cpp, PileRoleFactory.cpp, PileRoleOwner.cpp): the pool alloc, the role factory, the owned pair's move */
+    {0x0041B1D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CPileManager_Create, "game::simulation::CPileManager::Create"},
+    {0x0041A080, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CPile_AllocBlock, "game::simulation::CPile::AllocBlock"},
+    {0x0041B2D0, {0x55, 0x8B, 0xEC, 0x64, 0xA1}, (void *)S4R_PileRoleFactory_Create, "game::roles::piles::CreatePileRole"},
+    {0x0041BA20, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_PileRoleOwner_MoveFrom, "game::simulation::PileRoleOwner::MoveFrom"},
     {0x004BE8E0, {0x6A, 0xFF, 0x68, 0xFB, 0x6C}, (void *)game::states::addons::CStateAOCampaignBonus::Create, "CStateAOCampaignBonus factory"},
     {0x004BE940, {0x6A, 0xFF, 0x68, 0x18, 0x6D}, (void *)S4R_CStateAOCampaignBonus_ctor, "CStateAOCampaignBonus ctor"},
     {0x004BE9D0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateAOCampaignBonus_DeletingDtor, "CStateAOCampaignBonus deleting dtor"},
