@@ -10,8 +10,8 @@ CWalkingBase and CAStar64Normal, CAStar64Worker, CAStar64Ship, CAStar64Catapult.
 | CTree (`game/CTree.cpp`, namespace `game::simulation`) | ClassWord 0x412C30, ScalarDeleting 0x412C40, Destruct 0x412C60 | rebuilt and hooked, partial class | from the earlier run; not verified in game |
 | CPlant, CMushroom, CShadowHerb, CStone, CHive (`game/<Class>.cpp`, `game::simulation`) | ClassWord 0x411AF0 / 0x4114A0 / 0x4121B0 / 0x412730 / 0x410C50; ScalarDeleting 0x411B00 / 0x4114B0 / 0x4121C0 / 0x412740 / 0x410C60; Destruct 0x411BC0 / 0x411560 / 0x4121E0 / 0x4127E0 / 0x410CE0 | rebuilt and hooked, partial classes | build 2012 of 2012 installed, checkrets 0 mismatches, romans1 seed trace identical with the 15 hooks skipped (7 of 7 lines). Not exercised in game: no test destroyed one of these objects. |
 | CTree, CPlant, CMushroom, CShadowHerb, CStone, CHive: still original | constructors, loads, saves (slot 1), the other slots (5, 6, 8, ...) | original | not rebuilt: EH frames, stream operators, or not yet read |
-| CUnique (vtable 0x5C2218) | slots 0 0x40C510, 1 0x5B037A (CRT), 2 0x6054C0 | not started | the vtable holds data words after the slots (1, 6, 8, 16, ...): only the real slots may be rebuilt |
-| CNotifyExceptMushroomfarmer (vtable 0x5C5318) | slot 0 0x42E700 | not started | a small predicate; still to be verified |
+| CUnique (vtable 0x5C2218) | slot 0 0x40C510 (ObjectBase::StampValue, the shared stub), slot 1 0x5B037A (_purecall); the rest is data | nothing to rebuild | the only own slot is the shared stub, already rebuilt in ObjectBase; the same vtable as CPersistence's base part (CPersistence.hpp). The data words after slot 1 are not code. |
+| CNotifyExceptMushroomfarmer (`game/CNotifyExceptMushroomfarmer.cpp`, namespace `game::simulation`, vtable 0x5C5318) | slot 0 Filter 0x42E700 (hooked); the notifying caller 0x42E680 and the other slots (data) | rebuilt and hooked, slot 0 only | build 2013 of 2013 hooks checked, checkrets 0 mismatches, romans1 seed trace identical with the hook skipped (7 of 7 lines). Not exercised in game: the filter's caller was not triggered in the run. The word at +0x0C (compared with 0x35) is not named (not the role id 0xF). |
 | CWalkingBase, CAStar64* | see below | not started in this run | |
 
 The decorative family shares one shape, verified on all six classes: slot 0 returns a class word from a game global,
@@ -34,12 +34,20 @@ CTree block at the end of `kHooks` in `main\src\dllmain.cpp`.
 
 ## (d) What is still open, and why
 
-- CUnique and CNotifyExceptMushroomfarmer: not started (see (a)).
+- CUnique: nothing of its own to rebuild (see (a)). CNotifyExceptMushroomfarmer: slot 0 is rebuilt; its caller 0x42E680
+  (a notify counter at +0x190 of the notifying object, which builds the filter object on the stack) is still original.
 - CWalkingBase (vtable 0x5F937C) is not a decorative class: it is the base of the walking objects, already rebuilt
   in `game/movement/` (README, CWalking.cpp; CWalkingNormal/Worker/Catapult/Ship). The 11 hooks mentioned in the earlier
   notes are the milestone 1 and 2 hooks listed there. Its remaining functions (slot 3 the state machine, slot 4 the scan,
   slot 2 SetPosition) are the next step of that subsystem, not this one.
-- CAStar64Normal, CAStar64Worker, CAStar64Ship, CAStar64Catapult (0x5F7CCC-0x5F7CE4): not analysed in this run.
+- CAStar64Normal, CAStar64Worker, CAStar64Ship, CAStar64Catapult (vtables 0x5F7CCC, 0x5F7CD4, 0x5F7CDC, 0x5F7CE4): not
+  rebuilt. Found so far: the four vtables overlap in one table (each class's slots are the next ones of the same array,
+  with data words between the functions: 0x519C80, 0x519D50, 0x519E80, 0x519F20 are the four functions, and 0x60BBA0,
+  0x60BBF0, 0x60BC40 are data); the classes do not dispatch through their vtables as a plain C++ class would. Their
+  constructors (around 0x5186C6-0x518726) write the vtables and two callback globals 0x81FE3C and 0x81FE40 (the function
+  pointers the search calls), and the search uses the cell tables 0x681CF0 and 0x681DFC and the cell width 0x6829A8. The
+  next step is to read the search loop that calls through 0x81FE3C/0x81FE40 (around 0x519735 and 0x51958A) before writing
+  any class header.
 - The in-game tests of the new hooks are still to be done with a run that destroys a plant, a stone or a mushroom, so
   that the three destructor hooks actually run. The seed comparison only shows that the game with and without them
   behaves the same in romans1.
