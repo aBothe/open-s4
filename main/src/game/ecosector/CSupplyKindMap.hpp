@@ -6,16 +6,17 @@
 #define S4R_CSUPPLYKINDMAP_HPP
 
 #include "msvc6.h"
+#include "msvc6_map.h"
 
 namespace game::ecosector {
 
 struct CSupplyKindMap {
     /* the shared nil node of this map's element type (0x779864) and its reference count (0x779860) */
-    static msvc6::TreeNode *&Nil() { return GAME_VAR(msvc6::TreeNode *, 0x00779864); }
+    static msvc6::TreeNode<msvc6::Opaque<0x10>> *&Nil() { return GAME_VAR(msvc6::TreeNode<msvc6::Opaque<0x10>> *, 0x00779864); }
     static int &NilRefs() { return GAME_VAR(int, 0x00779860); }
 
     uint32_t          pad0;      /* +0x00: not used by 0x48C6F0 */
-    msvc6::TreeNode  *head;      /* +0x04: the header node (0x24 bytes): head->parent is the root, head->left the first element */
+    msvc6::TreeNode<msvc6::Opaque<0x10>>  *head;      /* +0x04: the header node (0x24 bytes): head->parent is the root, head->left the first element */
     uint8_t           byte8;     /* +0x08: not used by 0x48C6F0 */
     uint8_t           pad9[3];
     unsigned          size;      /* +0x0C: element count */
