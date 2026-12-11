@@ -64,7 +64,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     bool bl = ((flags >> 0x14) & 1) != 0;   /* bit 0x100000: a goal of the event 0x18 */
     settler->field14 = (int)(flags & 0xFFEFFFFF);
 
-    if (ORIG_452F40(this, settler))
+    if (WalkCheck(settler))
         return;
     game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(*(int *)((char *)settler + 0x5C) + 8));
 

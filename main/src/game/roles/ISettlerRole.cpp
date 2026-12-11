@@ -155,6 +155,44 @@ bool ISettlerRole::CheckGoal(game::simulation::ObjectBase *settler)
     return false;
 }
 
+/* 0x452F40 (thiscall, the settler; ret 4). The settler's queue node (+0x5C) holds the cursor record at node + 8; the check
+   needs its byte +4 (node + 0x0C) to be 7. The record is copied (SetCursor); the settler's byte +0x24 is kept when the
+   word +0x26 did not change during the copy, it is 1 when it did (the original's order). The settler walks to the role's
+   target (+0x18), its byte +0x46 becomes 5 and the role's state 6. Then, when the word +0x38 is not 0 and the difference
+   +0x3C - +0x38 is 24 or more (the original divides it by 24; the test is "non-zero"), the role's byte +5 becomes 0x88 and
+   the object gets the task 1 (SetTaskByManager); otherwise the role's base step (virtual slot 4) runs. Returns true. */
+bool ISettlerRole::WalkCheck(game::simulation::ObjectBase *settler)
+{
+    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
+    const uint8_t *record = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(*(uint32_t *)(s + 0x5C)) + 8);
+    if (record[4] != 7)
+        return false;
+
+    uint32_t oldWord26 = *(uint16_t *)(s + 0x26);
+    uint32_t oldByte24 = s[0x24];
+    SetCursor(settler, record);
+    if (oldWord26 == *(uint16_t *)(s + 0x26) && oldByte24 >= 1 && oldByte24 < (uint8_t)byte7)
+        s[0x24] = (uint8_t)oldByte24;
+    else
+        s[0x24] = 1;
+
+    WalkSettler(settler, pos, 0);
+    s[0x46] = 5;
+    state = 6;
+
+    uint32_t start = *(uint32_t *)(s + 0x38);
+    if (start != 0) {
+        int span = (int)(*(uint32_t *)(s + 0x3C) - start);
+        if (span / 24 != 0) {    /* the original's divisor is 24 (imul 0x2AAAAAAB, sar 2), checked against the compiler's /24 */
+            byte5 = (int8_t)0x88;
+            settler->SetTaskByManager(1);
+            return true;
+        }
+    }
+    BaseStep(settler);
+    return true;
+}
+
 }
 }
 
@@ -188,4 +226,9 @@ CC_THISCALL void S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int
 CC_THISCALL uint8_t S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler)
 {
     return self->CheckGoal(settler) ? 1 : 0;
+}
+
+CC_THISCALL uint8_t S4R_ISettlerRole_WalkCheck(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler)
+{
+    return self->WalkCheck(settler) ? 1 : 0;
 }

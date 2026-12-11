@@ -110,7 +110,7 @@ void CThiefRole::QueueStep(game::simulation::ObjectBase *settler)
 /* 0x45DE70 (thiscall, one argument: the settler; ret 4) */
 void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
 {
-    if (ORIG_452F40(this, settler))
+    if (WalkCheck(settler))
         return;
 
     uint16_t oldWord26 = At<uint16_t>(settler, 0x26);
