@@ -1050,6 +1050,8 @@ static const hooks::Hook kHooks[] = {
     {0x00444AA0, {0x66, 0x8B, 0x44, 0x24, 0x04}, (void *)S4R_ISettlerRole_SetWord22, "ISettlerRole::SetWord22"},
     {0x00459750, {0x66, 0x83, 0x79, 0x20, 0x00}, (void *)S4R_ISettlerRole_CheckGoal, "ISettlerRole::CheckGoal"},
     {0x00452F40, {0x55, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_ISettlerRole_WalkCheck, "ISettlerRole::WalkCheck"},
+    {0x00458CE0, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_ISettlerRole_WalkStep, "ISettlerRole::WalkStep"},
+    {0x00474310, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ISettlerRole_LookupWalkRecord, "ISettlerRole::LookupWalkRecord"},
     {0x00459790, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_ISettlerRole_ReleaseKind, "ISettlerRole::ReleaseKind"},
     {0x00459470, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_ISettlerRole_ReleaseBase, "ISettlerRole::ReleaseBase"},
     {0x00451650, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CPioneerRole_HandleEvent, "CPioneerRole::HandleEvent"},

@@ -5,6 +5,8 @@
 #include "game/ObjectIds.hpp"
 #include "game/MovingEntity.hpp"
 #include "game/roles/GoalTable.hpp"
+#include "game/CLogic.hpp"
+#include "resources/CSoundManager.hpp"
 
 #define ISETTLER_VTABLE 0x005C67A8   /* the vtable of ISettlerRole (RTTI), stored at +0x00 by the constructor */
 #include "game/ecosector/CEcoSector.hpp"
@@ -293,6 +295,135 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
     return 0;
 }
 
+/* the game state at 0xA32A04 (CStateGame): its dword at +0x20 is the game tick value (CAIMain's g_aiTickValue) */
+#define ROLE_GAME_STATE_PTR  GAME_VAR(uint8_t *, 0x00A32A04)
+/* the map visibility object at 0x66063C: its slot 8 tests a cell (x low word, y high word); not rebuilt */
+#define ROLE_VIEW_OBJ        GAME_VAR(void *, 0x0066063C)
+/* the sound manager (0xA32A20), the same object as IBuildingRole's sound */
+#define ROLE_SOUND()         static_cast<::resources::CSoundManager *>(GAME_VAR(void *, 0x00A32A20))
+/* the walk table: 8-byte records at 0x732F80 (see ISettlerRole::WalkRecord) */
+#define ROLE_WALK_TABLE      ((game::roles::ISettlerRole::WalkRecord *)(uintptr_t)0x00732F80)
+/* 0x479FF0 (thiscall, the entity, one argument; ret 4): the entity's move/speed (MovingEntity, not rebuilt) */
+#define ORIG_479FF0(s, v)    ((void (CC_THISCALL *)(void *, int))0x00479FF0)((s), (v))
+
+/* the case of each state (state - 1) of WalkStep: the byte table at 0x458EF4 */
+#define WALK_CASE_A        0   /* the walk byte advance (A) and the record tail */
+#define WALK_CASE_B        1   /* the walk byte, the speed with byte +6 */
+#define WALK_CASE_C        2   /* the walk byte, the speed with byte +7 - 1 */
+#define WALK_CASE_DEFAULT  3   /* the role's virtual slot 8 */
+static const uint8_t kWalkStateCase[31] = {
+    0, 3, 0, 3, 3, 1, 3, 3, 3, 3, 3, 3, 0, 3, 3, 0,
+    2, 3, 3, 3, 3, 3, 3, 3, 0, 3, 3, 0, 0, 0, 0,
+};
+
+/* 0x474310 (cdecl, two arguments: the index, the output record; ret 0): copies the walk record at the index. The original
+   writes the dword, then the byte at +5 and the byte at +4; the copy is the same. Only WalkStep calls it. */
+void ISettlerRole::LookupWalkRecord(unsigned index, WalkRecord *out)
+{
+    const WalkRecord *entry = &ROLE_WALK_TABLE[index];
+    out->value = entry->value;
+    out->flag = entry->flag;
+    out->kind = entry->kind;
+}
+
+/* 0x458CE0 (thiscall, the settler; ret 4): the base step of the walk of the settler roles. Steps:
+   1. The role's word +8 becomes the game ticks since the settler's last step (the settler's dword at +0x2C, which then
+      becomes now). Zero ticks: nothing else happens.
+   2. The role's state (byte +4, 1 to 31) selects a case through the byte table (kWalkStateCase). The default (and a state
+      out of range) calls the role's virtual slot 8 with the settler and returns.
+   Case A: the settler's walk byte (+0x24) is advanced (a remainder, see below), then the record tail: the walk record of
+      the settler's word +0x26 (its value above 0, its flag equal to the walk byte, the chance roll of its kind, and the
+      map cell (x, y) of the settler's position) plays its sound at the position. The flags check follows: when the
+      settler's flag nibble (+0x14) is 2 to 5 (mask 0x3C), the logic object (0xA32A28) gets its dword +0x34 set to 1.
+   Case B and C: the role's flag byte +5 with 0x08 sets the walk byte to 0 and returns. Else the walk byte becomes the
+      remainder of (word8 + walk byte) / byte7 (1 when it is 0), and the settler's move/speed (0x479FF0) gets
+      (word8 << 8) / divisor, with the divisor byte +6 (B) or byte +7 - 1, at least 1 (C). Both return after that.
+   Bugs of the original kept: the divisors (byte +7 in every case, byte +6 in B) are not checked: a zero divides by zero. */
+void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
+{
+    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
+    uint32_t now = *(uint32_t *)(ROLE_GAME_STATE_PTR + 0x20);
+    uint32_t lastStep = *(uint32_t *)(s + 0x2C);   /* the settler's last walk step (not in ObjectBase) */
+    word8 = (uint16_t)(now - lastStep);
+    *(uint32_t *)(s + 0x2C) = now;
+    if (word8 == 0)
+        return;
+
+    uint8_t &walkByte = s[0x24];                   /* the settler's walk byte (ObjectBase pad22, not named) */
+    uint16_t walkIndex = *(uint16_t *)(s + 0x26);  /* the walk record index (the settler's word +0x26) */
+
+    int index = (int)state - 1;
+    if ((unsigned)index > 0x1E) {
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 8))(this, settler);
+        return;
+    }
+    switch (kWalkStateCase[index]) {
+    case WALK_CASE_A:
+        if (pad0A[0] != 0) {
+            walkByte = (uint8_t)(((unsigned)word8 + walkByte) % (uint8_t)byte7);
+        } else {
+            unsigned divisor = (uint8_t)byte7;
+            unsigned rem = word8 % divisor;
+            if (walkByte >= rem)
+                walkByte = (uint8_t)(walkByte - rem);
+            else
+                walkByte = (uint8_t)(((uint32_t)walkByte - rem + divisor) % divisor);
+        }
+        break;
+    case WALK_CASE_B: {
+        if ((byte5 & 8) != 0) {
+            walkByte = 0;
+            return;
+        }
+        unsigned rem = ((unsigned)word8 + walkByte) % (uint8_t)byte7;
+        walkByte = (uint8_t)rem;
+        if (rem == 0)
+            walkByte = 1;
+        int speed = (int)((uint32_t)word8 << 8) / (int)byte6;
+        ORIG_479FF0(settler, speed);
+        return;
+    }
+    case WALK_CASE_C: {
+        if ((byte5 & 8) != 0) {
+            walkByte = 0;
+            return;
+        }
+        unsigned rem = ((unsigned)word8 + walkByte) % (uint8_t)byte7;
+        walkByte = (uint8_t)rem;
+        if (rem == 0)
+            walkByte = 1;
+        int divisor = (uint8_t)byte7 > 1 ? (int)(uint8_t)byte7 - 1 : 1;
+        int speed = (int)((uint32_t)word8 << 8) / divisor;
+        ORIG_479FF0(settler, speed);
+        return;
+    }
+    default:
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 8))(this, settler);
+        return;
+    }
+
+    /* the record tail of case A (0x458E27) */
+    WalkRecord rec;
+    LookupWalkRecord(walkIndex, &rec);
+    if (rec.value > 0 && rec.flag == walkByte) {
+        /* the chance: 100 always, else the roll must not be above the chance (IBuildingRole's ChanceHit) */
+        if (rec.kind == 100 || !((int)rec.kind < crt_rand() % 100)) {
+            int pos = settler->pos;
+            int x = pos & 0xFFFF;
+            int y = pos >> 16;
+            void *view = ROLE_VIEW_OBJ;
+            if (((uint8_t (CC_THISCALL *)(void *, int, int))VFUNC(view, 8))(view, x, y))
+                S4R_CSoundManager_PlaySoundFXAt(ROLE_SOUND(), (unsigned)rec.value, x, y, 0); /* 0x4F35F0 */
+        }
+    }
+
+    /* 0x458EAD: the flag nibble of the settler selects the logic flag (CLogic +0x34) */
+    if ((1u << (settler->field14 & 0xF)) & 0x3C) {
+        game::simulation::CLogic *logic = game::simulation::CLogic::Current();
+        *(int *)((uint8_t *)logic + 0x34) = 1;
+    }
+}
+
 
 }
 }
@@ -342,4 +473,14 @@ CC_THISCALL void S4R_ISettlerRole_ReleaseKind(game::roles::ISettlerRole *self, g
 CC_THISCALL uint8_t S4R_ISettlerRole_ReleaseBase(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value)
 {
     return self->ReleaseBase(settler, value);
+}
+
+CC_THISCALL void S4R_ISettlerRole_WalkStep(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->WalkStep(settler);
+}
+
+CC_CDECL void S4R_ISettlerRole_LookupWalkRecord(unsigned index, game::roles::ISettlerRole::WalkRecord *out)
+{
+    game::roles::ISettlerRole::LookupWalkRecord(index, out);
 }

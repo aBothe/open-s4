@@ -42,7 +42,6 @@
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_4F69B0  S4R_Trace                /* the trace printf (0x4F69B0) */
-#define ORIG_458CE0(s, t)  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00458CE0)(s, t)   /* ret 4: the base step of the walk */
 #define ORIG_41A560(o, a)  ((void (CC_THISCALL *)(void *, int))0x0041A560)(o, a)            /* ret 4 */
 #define ORIG_469AC0(o, a)  ((void (CC_THISCALL *)(void *, int))0x00469AC0)(o, a)            /* ret 4: the object's work count */
 #define ORIG_526010(s)     S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(s)) /* cdecl, the walk's cleanup (ret 0) (0x526010) */
@@ -336,7 +335,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
 {
     if (!CheckGoal(settler))
         return;
-    ORIG_458CE0(this, settler);
+    WalkStep(settler);
 
     int st = (int8_t)state;
     if ((unsigned)st > 6)
