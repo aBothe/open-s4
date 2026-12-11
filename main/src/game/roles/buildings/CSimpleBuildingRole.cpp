@@ -34,15 +34,15 @@ CSimpleBuildingRole *CSimpleBuildingRole::ScalarDeleting(unsigned flags)
 
 /* 0x438990 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump, then the constant 1 and the
    byte at +0x17C as an int, written as " 1 " then " " byte " " (the same pattern as the gather role's dump) */
-void CSimpleBuildingRole::Dump(msvc6::OStream *stream)
+void CSimpleBuildingRole::Dump(msvc6::OStream &stream)
 {
     IBuildingRole::Dump(stream);
-    *stream << (char)(' ');
-    *stream << (unsigned)(1);
-    *stream << (char)(' ');
-    *stream << (char)(' ');
-    *stream << (int)(byte17C);
-    *stream << (char)(' ');
+    stream << (char)(' ');
+    stream << (unsigned)(1);
+    stream << (char)(' ');
+    stream << (char)(' ');
+    stream << (int)(byte17C);
+    stream << (char)(' ');
 }
 
 /* 0x425590 (thiscall, no arguments; ret 0): virtual slot 0 */
@@ -118,7 +118,7 @@ CC_THISCALL game::roles::buildings::CSimpleBuildingRole *S4R_CSimpleBuildingRole
 
 CC_THISCALL void S4R_CSimpleBuildingRole_Dump(game::roles::buildings::CSimpleBuildingRole *self, void *stream)
 {
-    self->Dump((msvc6::OStream *)stream);
+    self->Dump(*(msvc6::OStream *)stream);
     ROLE_NO_TAIL_JUMP();
 }
 

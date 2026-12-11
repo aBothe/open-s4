@@ -29,7 +29,7 @@ public:
 
     /* 0x430D30 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump: the base dump, then the constant 1
        and the flag at +0x17C */
-    void Dump(msvc6::OStream *stream);
+    void Dump(msvc6::OStream &stream);
 
     /* 0x425770 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Sets the vptr to
        IBuildingRole (0x5C4244); with bit 0 of the flags the block is freed. Returns the object. */

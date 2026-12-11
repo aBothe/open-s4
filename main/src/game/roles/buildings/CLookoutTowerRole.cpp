@@ -61,12 +61,12 @@ int CLookoutTowerRole::Kind()
 
 /* 0x430D30 (thiscall, one argument: the stream; ret 4): virtual slot 1. The base dump, then " 1 " (the constant 1 as an
    unsigned) and " <flag> " (the flag at +0x17C as a bool). */
-void CLookoutTowerRole::Dump(msvc6::OStream *stream)
+void CLookoutTowerRole::Dump(msvc6::OStream &stream)
 {
     IBuildingRole::Dump(stream);
-    msvc6::OStream *s = stream;
-    *s << (char)(' ') << (unsigned)(1) << (char)(' ');
-    *s << (char)(' ') << (bool)(flag17C != 0) << (char)(' ');
+    msvc6::OStream &s = stream;
+    s << (char)(' ') << (unsigned)(1) << (char)(' ');
+    s << (char)(' ') << (bool)(flag17C != 0) << (char)(' ');
 }
 
 /* 0x425770 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
@@ -229,7 +229,7 @@ CC_THISCALL int S4R_CLookoutTowerRole_Kind(game::roles::buildings::CLookoutTower
 
 CC_THISCALL void S4R_CLookoutTowerRole_Dump(game::roles::buildings::CLookoutTowerRole *self, void *stream)
 {
-    self->Dump((msvc6::OStream *)stream);
+    self->Dump(*(msvc6::OStream *)stream);
     __asm__ __volatile__("" ::: "memory");
 }
 

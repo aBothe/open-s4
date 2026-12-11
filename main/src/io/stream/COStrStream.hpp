@@ -8,7 +8,7 @@
  * pointers stored at +0x14 and +0x24, and the buffer pointer at +0x20), as the original's pcount does.
  *
  * The writers are not members: the stream operators are the same for every ostream, so the text is written with
- * msvc6::OStream (msvc6_stream.h): *Stream() << (unsigned)(1) and the like.
+ * msvc6::OStream (msvc6_stream.h): s.Stream() << (unsigned)(1) and the like.
  */
 #ifndef S4R_COSTRSTREAM_HPP
 #define S4R_COSTRSTREAM_HPP
@@ -30,7 +30,7 @@ public:
     void  Freeze(bool on);             /* strstreambuf::freeze, on the streambuf at +4 */
     unsigned PCount();                 /* pcount(): the written length (0 when nothing was written) */
     const char *Str();                 /* str(): the buffer (not frozen: call before Freeze(false)) */
-    msvc6::OStream *Stream() { return (msvc6::OStream *)raw; }  /* the object as ostream& */
+    msvc6::OStream &Stream() { return *(msvc6::OStream *)raw; }  /* the object as ostream& */
 };
 
 }

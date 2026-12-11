@@ -38,15 +38,15 @@ CGatherBuildingRole *CGatherBuildingRole::ScalarDeleting(unsigned flags)
 /* 0x4305D0 (thiscall, one argument: the stream; ret 4): virtual slot 1. The base dump, then the constant 1 (unsigned) and the
    word at +0x17C, each written between the stream's spaces: " ", "1", " ", " ", the word, " " (the original's calls in this
    order; the second space comes from the second group's first write). */
-void CGatherBuildingRole::Dump(msvc6::OStream *stream)
+void CGatherBuildingRole::Dump(msvc6::OStream &stream)
 {
     IBuildingRole::Dump(stream);
-    *stream << (char)(' ');
-    *stream << (unsigned)(1);
-    *stream << (char)(' ');
-    *stream << (char)(' ');
-    *stream << (uint16_t)(foundId);
-    *stream << (char)(' ');
+    stream << (char)(' ');
+    stream << (unsigned)(1);
+    stream << (char)(' ');
+    stream << (char)(' ');
+    stream << (uint16_t)(foundId);
+    stream << (char)(' ');
 }
 
 /* 0x425450 (thiscall, no arguments; ret 0): virtual slot 0 */
@@ -140,7 +140,7 @@ CC_THISCALL game::roles::buildings::CGatherBuildingRole *S4R_CGatherBuildingRole
 
 CC_THISCALL void S4R_CGatherBuildingRole_Dump(game::roles::buildings::CGatherBuildingRole *self, void *stream)
 {
-    self->Dump((msvc6::OStream *)stream);
+    self->Dump(*(msvc6::OStream *)stream);
     ROLE_NO_TAIL_JUMP();
 }
 

@@ -133,43 +133,43 @@ void CPile::CountAmount(int amount, int sector)
    load come first, then the vtable, the version (1), the eleven values, and the role: the factory of the byte at +0x48; the
    owned flag and the old role are handled as the original does (the same role: the flag is set when it is not NULL; another
    role: the old one is freed through its slot 19 when owned). */
-CPile *CPile::ConstructForLoad(msvc6::IStream *stream)
+CPile *CPile::ConstructForLoad(msvc6::IStream &stream)
 {
-    CALL_BASE_LOAD(this, stream);
+    CALL_BASE_LOAD(this, &stream);
     roleOwned = 0;
     role = 0;
-    CALL_SUBRECORD_LOAD(subRecord, stream);
+    CALL_SUBRECORD_LOAD(subRecord, &stream);
     vtbl = CPILE_VTBL;
 
     unsigned version = 0;
-    *stream >> (&version);
+    stream >> (&version);
     if (version != 1)
         ThrowInvalidEntityVersion();
     short value = 0;
-    *stream >> (&value);
+    stream >> (&value);
     pileKind = (uint8_t)value;
-    *stream >> (&value);
+    stream >> (&value);
     amountByte = (uint8_t)value;
-    *stream >> (&value);
+    stream >> (&value);
     byte46 = (uint8_t)value;
-    *stream >> (&value);
+    stream >> (&value);
     byte47 = (uint8_t)value;
-    *stream >> (&value);
+    stream >> (&value);
     roleType = (uint8_t)value;
-    *stream >> (&value);
+    stream >> (&value);
     byte49 = (uint8_t)value;
-    *stream >> (&value);
+    stream >> (&value);
     byte4A = (uint8_t)value;
-    *stream >> (&value);
+    stream >> (&value);
     word4C = (uint16_t)value;
-    *stream >> (&value);
+    stream >> (&value);
     word4E = (uint16_t)value;
-    *stream >> (&word52);
+    stream >> (&word52);
     bool flag = false;
-    *stream >> (bool *)(&flag);
+    stream >> (bool *)(&flag);
     flag50 = flag ? 1 : 0;
 
-    game::roles::IPileRole *newRole = CALL_ROLE_FACTORY(stream, (unsigned)roleType);
+    game::roles::IPileRole *newRole = CALL_ROLE_FACTORY(&stream, (unsigned)roleType);
     game::roles::IPileRole *oldRole = role;
     bool haveRole = newRole != 0;
     if (oldRole == newRole) {
@@ -279,7 +279,7 @@ game::simulation::CPile *CC_THISCALL S4R_CPile_Construct(game::simulation::CPile
 
 game::simulation::CPile *CC_THISCALL S4R_CPile_ConstructForLoad(game::simulation::CPile *self, void *stream)
 {
-    return self->ConstructForLoad((msvc6::IStream *)stream);
+    return self->ConstructForLoad(*(msvc6::IStream *)stream);
 }
 
 void CC_THISCALL S4R_CPile_Destruct(game::simulation::CPile *self) { self->Destruct(); }

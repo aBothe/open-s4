@@ -63,27 +63,27 @@ IStream &operator>>(IStream &s, uint16_t *p)
 }
 
 /* the dword whose low byte is the bool, pushed as it is (operator<<(bool) with that argument) */
-OStream *OStream::OutBoolByte(uint32_t v)
+OStream &OStream::OutBoolByte(uint32_t v)
 {
-    return (OStream *)((void *(CC_THISCALL *)(void *, uint32_t))IAT_PTR(0x005C1574))(this, v);
+    return *(OStream *)((void *(CC_THISCALL *)(void *, uint32_t))IAT_PTR(0x005C1574))(this, v);
 }
 
 /* ostream::put(char) */
-OStream *OStream::OutPut(char c)
+OStream &OStream::OutPut(char c)
 {
-    return (OStream *)((void *(CC_THISCALL *)(void *, char))IAT_PTR(0x005C15B4))(this, c);
+    return *(OStream *)((void *(CC_THISCALL *)(void *, char))IAT_PTR(0x005C15B4))(this, c);
 }
 
 /* the separator of a field: a space */
-OStream *OStream::OutSpace()
+OStream &OStream::OutSpace()
 {
-    return &(*this << (char)(' '));
+    return *this << (char)(' ');
 }
 
 /* istream::read(char *, count) */
-IStream *IStream::InRead(char *p, int n)
+IStream &IStream::InRead(char *p, int n)
 {
-    return (IStream *)((void *(CC_THISCALL *)(void *, char *, int))IAT_PTR(0x005C1590))(this, p, n);
+    return *(IStream *)((void *(CC_THISCALL *)(void *, char *, int))IAT_PTR(0x005C1590))(this, p, n);
 }
 
 }

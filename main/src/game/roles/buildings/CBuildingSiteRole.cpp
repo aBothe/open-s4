@@ -43,32 +43,32 @@ void __attribute__((noinline)) ThrowSiteVersion()
 }
 
 /* one byte field of the stream: read as a short and stored as its low byte (the original reads into a two byte local) */
-void ReadByteField(msvc6::IStream *stream, uint8_t *dst)
+void ReadByteField(msvc6::IStream &stream, uint8_t *dst)
 {
     short value = 0;
-    *stream >> (&value);
+    stream >> (&value);
     *dst = (uint8_t)value;
 }
 
 /* one bool field of the stream */
-void ReadBoolField(msvc6::IStream *stream, uint8_t *dst)
+void ReadBoolField(msvc6::IStream &stream, uint8_t *dst)
 {
     bool value = false;
-    *stream >> (bool *)(&value);
+    stream >> (bool *)(&value);
     *dst = value ? 1 : 0;
 }
 
 /* the float of the stream: a text token. Leading spaces are skipped; the characters up to and including the next space are
    read into a 0xFF byte buffer and converted with atof. The original's catch(...) around the conversion (0x42AC27, it sets the
    float to 0) is not reproduced: the stream does not throw and atof does not throw. */
-float ReadFloatToken(msvc6::IStream *stream)
+float ReadFloatToken(msvc6::IStream &stream)
 {
     char buf[0x100];
     for (int k = 0; k < 0xFF; k++)
         buf[k] = 0;
     /* skip the spaces: the loop ends at the first character that is not a space (0x20) */
     do {
-        stream->InRead(&buf[0], 1);
+        stream.InRead(&buf[0], 1);
     } while (buf[0] == ' ');
     bool flag = false;   /* set once the character read last is a space */
     int i = 0;
@@ -78,7 +78,7 @@ float ReadFloatToken(msvc6::IStream *stream)
             break;
         /* bug of the original kept: there is no bound on i (0xFF bytes of buffer); a token of 0xFF or more characters, or a
            stream that ends inside the token, runs past the buffer (the read at end of stream does not change the buffer) */
-        stream->InRead(&buf[i], 1);
+        stream.InRead(&buf[i], 1);
         flag = (buf[i] == ' ');
     }
     return (float)SITE_ATOF(buf);
@@ -137,18 +137,18 @@ CBuildingSiteRole *CBuildingSiteRole::Construct()
 
 /* 0x42A960 (thiscall, one argument: the stream; ret 4; returns the object): the stream constructor. The original's frame
    has an unwind action for the throw of a bad version (the base part is an IBuildingRole, nothing to destroy here). */
-CBuildingSiteRole *CBuildingSiteRole::ConstructFromStream(msvc6::IStream *stream)
+CBuildingSiteRole *CBuildingSiteRole::ConstructFromStream(msvc6::IStream &stream)
 {
-    ORIG_BASE_STREAM_CTOR(this, stream);
+    ORIG_BASE_STREAM_CTOR(this, &stream);
     vtable = SITE_VTABLE;
     uint32_t version = 0;
-    *stream >> (&version);
+    stream >> (&version);
     if (version != 1)
         ThrowSiteVersion();
-    *stream >> (&field17C);
-    *stream >> (&cell180);
-    *stream >> (&field184);
-    *stream >> (&field188);
+    stream >> (&field17C);
+    stream >> (&cell180);
+    stream >> (&field184);
+    stream >> (&field188);
     ReadByteField(stream, &mode18C);
     ReadByteField(stream, &counter18D);
     ReadByteField(stream, &byte18E);
@@ -158,22 +158,22 @@ CBuildingSiteRole *CBuildingSiteRole::ConstructFromStream(msvc6::IStream *stream
     ReadByteField(stream, &delivered7);
     ReadByteField(stream, &delivered32);
     ReadByteField(stream, &delivered14);
-    *stream >> (&field19C);
-    *stream >> (&field1A0);
-    *stream >> (&field1A4);
-    *stream >> (&field1A8);
-    *stream >> (&field1AC);
-    *stream >> (&pile7);
-    *stream >> (&pile32);
-    *stream >> (&pile14);
-    *stream >> (&word1B6);
+    stream >> (&field19C);
+    stream >> (&field1A0);
+    stream >> (&field1A4);
+    stream >> (&field1A8);
+    stream >> (&field1AC);
+    stream >> (&pile7);
+    stream >> (&pile32);
+    stream >> (&pile14);
+    stream >> (&word1B6);
     ReadBoolField(stream, &flag1B8);
     ReadBoolField(stream, &flag1B9);
     ReadBoolField(stream, &flag1BA);
     ReadBoolField(stream, &flag1BB);
     ReadBoolField(stream, &flag1BC);
     ReadBoolField(stream, &flag1BD);
-    *stream >> (&field1C0);
+    stream >> (&field1C0);
     amount1C4 = ReadFloatToken(stream);
     return this;
 }
@@ -288,7 +288,7 @@ CC_THISCALL game::roles::buildings::CBuildingSiteRole *S4R_CBuildingSiteRole_Con
 
 CC_THISCALL game::roles::buildings::CBuildingSiteRole *S4R_CBuildingSiteRole_ConstructFromStream(game::roles::buildings::CBuildingSiteRole *self, void *stream)
 {
-    auto result = self->ConstructFromStream((msvc6::IStream *)stream);
+    auto result = self->ConstructFromStream(*(msvc6::IStream *)stream);
     ROLE_NO_TAIL_JUMP();
     return result;
 }

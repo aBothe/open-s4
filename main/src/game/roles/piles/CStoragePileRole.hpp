@@ -34,7 +34,7 @@ public:
 
     /* 0x41C3A0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the save. The interface's save (0x41BE90) runs
        first, then the text " 1 " (a space, the value 1, a space). */
-    void Save(msvc6::OStream *stream);
+    void Save(msvc6::OStream &stream);
 
     /* 0x41C3D0 (thiscall, one argument: the pile; ret 4): virtual slot 9, the attach. Calls the interface's attach, then the
        pile's role type becomes 2 and its flag at +0x50 is set; the pile's step 0x41A690 runs with (-1, 0). */

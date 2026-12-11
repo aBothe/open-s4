@@ -36,7 +36,7 @@ public:
 
     /* 0x41C170 (thiscall, one argument: the stream; ret 4): virtual slot 1, the save. The interface's save (0x41BE90) runs
        first, then the text " 1 " (a space, the value 1, a space). */
-    void Save(msvc6::OStream *stream);
+    void Save(msvc6::OStream &stream);
 
     /* 0x41C240 (thiscall, two arguments: the pile, the count; ret 8): virtual slot 2. The family base 0x41BF50 runs first; with a
        positive count the pile's cell gives an object id (the table at 0x9A4124), its record's kind (low nibble of the record

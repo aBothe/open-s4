@@ -38,7 +38,7 @@ public:
     unsigned CellIndex();
 
     /* 0x472720 (thiscall, one argument: the stream; ret 4): virtual slot 1, the object's record in a save (ObjectBase_Save.cpp) */
-    void Save(msvc6::OStream *stream);
+    void Save(msvc6::OStream &stream);
 
     /* the virtual slots (ObjectBase_Slots.cpp); slot 1 is the object's Save, kept original, slot 5 a CRT thunk */
     int StampValue();                                   /* 0x40C510, slot 0 */

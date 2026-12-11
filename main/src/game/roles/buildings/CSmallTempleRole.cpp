@@ -49,13 +49,13 @@ int CSmallTempleRole::Kind()
 
 /* 0x4394D0 (thiscall, one argument: the stream; ret 4): virtual slot 1. The base dump, then " 1 " (the constant 1), " <word> "
    (the word at +0x17C) and " <dword> " (the dword at +0x180). */
-void CSmallTempleRole::Dump(msvc6::OStream *stream)
+void CSmallTempleRole::Dump(msvc6::OStream &stream)
 {
     IBuildingRole::Dump(stream);
-    msvc6::OStream *s = stream;
-    *s << (char)(' ') << (unsigned)(1) << (char)(' ');
-    *s << (char)(' ') << (uint16_t)(word17C) << (char)(' ');
-    *s << (char)(' ') << (unsigned)(dword180) << (char)(' ');
+    msvc6::OStream &s = stream;
+    s << (char)(' ') << (unsigned)(1) << (char)(' ');
+    s << (char)(' ') << (uint16_t)(word17C) << (char)(' ');
+    s << (char)(' ') << (unsigned)(dword180) << (char)(' ');
 }
 
 /* 0x425820 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
@@ -146,7 +146,7 @@ CC_THISCALL int S4R_CSmallTempleRole_Kind(game::roles::buildings::CSmallTempleRo
 
 CC_THISCALL void S4R_CSmallTempleRole_Dump(game::roles::buildings::CSmallTempleRole *self, void *stream)
 {
-    self->Dump((msvc6::OStream *)stream);
+    self->Dump(*(msvc6::OStream *)stream);
     __asm__ __volatile__("" ::: "memory");
 }
 

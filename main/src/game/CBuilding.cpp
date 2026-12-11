@@ -122,28 +122,28 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
    load come first, then the vtable, the version (1), three ints (+0x48, +0x4C, +0x50), the ushort (+0x46), the type (a short,
    the low byte goes to +0x44), and the role: the factory of the second short's byte; the owned flag and the old role are
    handled as the original does (same role: the flag is set when it is not NULL; another role: the old one is freed when owned). */
-CBuilding *CBuilding::ConstructForLoad(msvc6::IStream *stream)
+CBuilding *CBuilding::ConstructForLoad(msvc6::IStream &stream)
 {
-    CALL_BASE_LOAD(this, stream);
+    CALL_BASE_LOAD(this, &stream);
     roleOwned = 0;
     role = 0;
-    CALL_LIST_LOAD(&listAllocator, stream);
+    CALL_LIST_LOAD(&listAllocator, &stream);
     vtbl = CBUILDING_VTBL;
 
     unsigned version = 0;
-    *stream >> (&version);
+    stream >> (&version);
     if (version != 1)
         ThrowInvalidEntityVersion();
-    *stream >> (&point48);
-    *stream >> (&point4C);
-    *stream >> (&point50);
-    *stream >> (&word46);
+    stream >> (&point48);
+    stream >> (&point4C);
+    stream >> (&point50);
+    stream >> (&word46);
     short typeWord = 0;
-    *stream >> (&typeWord);
+    stream >> (&typeWord);
     buildingType = (uint8_t)typeWord;
     short roleWord = 0;
-    *stream >> (&roleWord);
-    game::roles::IBuildingRole *newRole = CALL_ROLE_FACTORY(stream, (unsigned)((uint8_t)roleWord));
+    stream >> (&roleWord);
+    game::roles::IBuildingRole *newRole = CALL_ROLE_FACTORY(&stream, (unsigned)((uint8_t)roleWord));
 
     game::roles::IBuildingRole *oldRole = role;
     bool haveRole = newRole != 0;
@@ -214,7 +214,7 @@ game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_Construct(game::simulatio
 
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ConstructForLoad(game::simulation::CBuilding *self, void *stream)
 {
-    return self->ConstructForLoad((msvc6::IStream *)stream);
+    return self->ConstructForLoad(*(msvc6::IStream *)stream);
 }
 
 void CC_THISCALL S4R_CBuilding_Destruct(game::simulation::CBuilding *self) { self->Destruct(); }

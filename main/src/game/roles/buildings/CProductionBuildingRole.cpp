@@ -69,50 +69,50 @@ CProductionBuildingRole *CProductionBuildingRole::ScalarDeleting(unsigned flags)
 }
 
 /* 0x436160 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump */
-void CProductionBuildingRole::Dump(msvc6::OStream *stream)
+void CProductionBuildingRole::Dump(msvc6::OStream &stream)
 {
     IBuildingRole::Dump(stream);
-    *stream << (char)(' ');
-    *stream << (unsigned)(2);
-    *stream << (char)(' ');
-    *stream << (char)(' ');
-    *stream << (int)(workA);
-    *stream << (char)(' ');
-    *stream << (char)(' ');
-    *stream << (int)(workB);
-    *stream << (char)(' ');
+    stream << (char)(' ');
+    stream << (unsigned)(2);
+    stream << (char)(' ');
+    stream << (char)(' ');
+    stream << (int)(workA);
+    stream << (char)(' ');
+    stream << (char)(' ');
+    stream << (int)(workB);
+    stream << (char)(' ');
 
     /* the first word list: its count, then each item */
     unsigned countA = WordCount(listA, listAEnd);
-    *stream << (char)(' ');
-    *stream << (unsigned)(countA);
-    *stream << (char)(' ');
+    stream << (char)(' ');
+    stream << (unsigned)(countA);
+    stream << (char)(' ');
     for (unsigned i = 0; i < countA; i++) {
-        *stream << (char)(' ');
-        *stream << (uint16_t)(listA[i]);
-        *stream << (char)(' ');
+        stream << (char)(' ');
+        stream << (uint16_t)(listA[i]);
+        stream << (char)(' ');
     }
 
     /* the second word list */
     unsigned countB = WordCount(listB, listBEnd);
-    *stream << (char)(' ');
-    *stream << (unsigned)(countB);
-    *stream << (char)(' ');
+    stream << (char)(' ');
+    stream << (unsigned)(countB);
+    stream << (char)(' ');
     for (unsigned i = 0; i < countB; i++) {
-        *stream << (char)(' ');
-        *stream << (uint16_t)(listB[i]);
-        *stream << (char)(' ');
+        stream << (char)(' ');
+        stream << (uint16_t)(listB[i]);
+        stream << (char)(' ');
     }
 
     /* the byte list: its count (in bytes), then each item as an int */
     unsigned countC = ByteCount(listC, listCEnd);
-    *stream << (char)(' ');
-    *stream << (unsigned)(countC);
-    *stream << (char)(' ');
+    stream << (char)(' ');
+    stream << (unsigned)(countC);
+    stream << (char)(' ');
     for (unsigned i = 0; i < countC; i++) {
-        *stream << (char)(' ');
-        *stream << (int)(listC[i]);
-        *stream << (char)(' ');
+        stream << (char)(' ');
+        stream << (int)(listC[i]);
+        stream << (char)(' ');
     }
 }
 
@@ -244,7 +244,7 @@ CC_THISCALL game::roles::buildings::CProductionBuildingRole *S4R_CProductionBuil
 
 CC_THISCALL void S4R_CProductionBuildingRole_Dump(game::roles::buildings::CProductionBuildingRole *self, void *stream)
 {
-    self->Dump((msvc6::OStream *)stream);
+    self->Dump(*(msvc6::OStream *)stream);
     ROLE_NO_TAIL_JUMP();
 }
 

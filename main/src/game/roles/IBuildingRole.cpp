@@ -95,58 +95,58 @@ IBuildingRole *IBuildingRole::ScalarDeleting(unsigned flags)
    word16, word18, word1A, byte1C (bool), byte1D (bool), level, levelLimit, levelCounter, cycle, word168, word16A,
    levelFlags, nextLimit, extraSoundId, extraChance, extraTrigger, the ten job pairs and the ten sound slots (the rest
    of the list; the reader 0x428D70 fails on a save that stops here). */
-void IBuildingRole::Dump(msvc6::OStream *stream)
+void IBuildingRole::Dump(msvc6::OStream &stream)
 {
-    ORIG_DUMP_HEADER(this, stream);
-    msvc6::OStream *s = stream;
-    *s << (char)(' ') << (unsigned)(4) << (char)(' ');
-    *s << (char)(' ') << (int)(active) << (char)(' ');
-    *s << (char)(' ') << (int)(flag05) << (char)(' ');
-    *s << (char)(' ') << (uint16_t)(ownerId) << (char)(' ');
-    *s << (char)(' ') << (uint16_t)(targetId) << (char)(' ');
-    *s << (char)(' ') << (short)(ticks) << (char)(' ');
-    *s << (char)(' ') << (uint16_t)(word0C) << (char)(' ');
-    *s << (char)(' ') << (int)(field10) << (char)(' ');
-    *s << (char)(' ') << (uint16_t)(word14) << (char)(' ');
-    *s << (char)(' ') << (uint16_t)(word16) << (char)(' ');
-    *s << (char)(' ') << (uint16_t)(word18) << (char)(' ');
-    *s << (char)(' ') << (uint16_t)(word1A) << (char)(' ');
-    *s << (char)(' ') << (bool)(byte1C != 0) << (char)(' ');
-    *s << (char)(' ') << (bool)(byte1D != 0) << (char)(' ');
-    *s << (char)(' ') << (int)(level) << (char)(' ');
-    *s << (char)(' ') << (int)(levelLimit) << (char)(' ');
-    *s << (char)(' ') << (int)(levelCounter) << (char)(' ');
-    *s << (char)(' ') << (int)(cycle) << (char)(' ');
-    *s << (char)(' ') << (short)(word168) << (char)(' ');
-    *s << (char)(' ') << (short)(word16A) << (char)(' ');
+    ORIG_DUMP_HEADER(this, &stream);
+    msvc6::OStream &s = stream;
+    s << (char)(' ') << (unsigned)(4) << (char)(' ');
+    s << (char)(' ') << (int)(active) << (char)(' ');
+    s << (char)(' ') << (int)(flag05) << (char)(' ');
+    s << (char)(' ') << (uint16_t)(ownerId) << (char)(' ');
+    s << (char)(' ') << (uint16_t)(targetId) << (char)(' ');
+    s << (char)(' ') << (short)(ticks) << (char)(' ');
+    s << (char)(' ') << (uint16_t)(word0C) << (char)(' ');
+    s << (char)(' ') << (int)(field10) << (char)(' ');
+    s << (char)(' ') << (uint16_t)(word14) << (char)(' ');
+    s << (char)(' ') << (uint16_t)(word16) << (char)(' ');
+    s << (char)(' ') << (uint16_t)(word18) << (char)(' ');
+    s << (char)(' ') << (uint16_t)(word1A) << (char)(' ');
+    s << (char)(' ') << (bool)(byte1C != 0) << (char)(' ');
+    s << (char)(' ') << (bool)(byte1D != 0) << (char)(' ');
+    s << (char)(' ') << (int)(level) << (char)(' ');
+    s << (char)(' ') << (int)(levelLimit) << (char)(' ');
+    s << (char)(' ') << (int)(levelCounter) << (char)(' ');
+    s << (char)(' ') << (int)(cycle) << (char)(' ');
+    s << (char)(' ') << (short)(word168) << (char)(' ');
+    s << (char)(' ') << (short)(word16A) << (char)(' ');
     /* the rest of the original writer's list (0x4292D9..0x429510), read by raw offset as the original does */
     const uint8_t *raw = reinterpret_cast<const uint8_t *>(this);
-    *s << (char)(' ') << (int)(raw[0x16C]) << (char)(' ');
-    *s << (char)(' ') << (int)(raw[0x16D]) << (char)(' ');
-    *s << (char)(' ') << (int)(*reinterpret_cast<const uint32_t *>(raw + 0x170)) << (char)(' ');
-    *s << (char)(' ') << (int)(raw[0x174]) << (char)(' ');
-    *s << (char)(' ') << (int)(raw[0x175]) << (char)(' ');
+    s << (char)(' ') << (int)(raw[0x16C]) << (char)(' ');
+    s << (char)(' ') << (int)(raw[0x16D]) << (char)(' ');
+    s << (char)(' ') << (int)(*reinterpret_cast<const uint32_t *>(raw + 0x170)) << (char)(' ');
+    s << (char)(' ') << (int)(raw[0x174]) << (char)(' ');
+    s << (char)(' ') << (int)(raw[0x175]) << (char)(' ');
     /* ten job pairs from +0x4C: each is two uints (the job, then the counter) */
     for (int k = 0; k < 10; ++k) {
         const uint8_t *job = raw + 0x4C + 8 * k;
-        *s << (char)(' ') << (unsigned)(*reinterpret_cast<const uint32_t *>(job)) << (char)(' ');
-        *s << (char)(' ') << (unsigned)(*reinterpret_cast<const uint32_t *>(job + 4)) << (char)(' ');
+        s << (char)(' ') << (unsigned)(*reinterpret_cast<const uint32_t *>(job)) << (char)(' ');
+        s << (char)(' ') << (unsigned)(*reinterpret_cast<const uint32_t *>(job + 4)) << (char)(' ');
     }
     /* ten sound slots of 0x14 bytes from +0x9C. Each is written from its offsets T+1, T+2, T+3, T+4 (uint), T+8, T+9,
        T+0, T+12 (int), T+16, T+17 (the original's read order: T+4 is printed as uint, the others as int, the reader 0x428D70
        reads T+12 as int, so a value above 2^31 would fail the load) */
     for (int k = 0; k < 10; ++k) {
         const uint8_t *t = raw + 0x9C + 0x14 * k;
-        *s << (char)(' ') << (int)(t[1]) << (char)(' ');
-        *s << (char)(' ') << (int)(t[2]) << (char)(' ');
-        *s << (char)(' ') << (int)(t[3]) << (char)(' ');
-        *s << (char)(' ') << (unsigned)(*reinterpret_cast<const uint32_t *>(t + 4)) << (char)(' ');
-        *s << (char)(' ') << (int)(t[8]) << (char)(' ');
-        *s << (char)(' ') << (int)(t[9]) << (char)(' ');
-        *s << (char)(' ') << (int)(t[0]) << (char)(' ');
-        *s << (char)(' ') << (int)(*reinterpret_cast<const int32_t *>(t + 12)) << (char)(' ');
-        *s << (char)(' ') << (int)(t[16]) << (char)(' ');
-        *s << (char)(' ') << (int)(t[17]) << (char)(' ');
+        s << (char)(' ') << (int)(t[1]) << (char)(' ');
+        s << (char)(' ') << (int)(t[2]) << (char)(' ');
+        s << (char)(' ') << (int)(t[3]) << (char)(' ');
+        s << (char)(' ') << (unsigned)(*reinterpret_cast<const uint32_t *>(t + 4)) << (char)(' ');
+        s << (char)(' ') << (int)(t[8]) << (char)(' ');
+        s << (char)(' ') << (int)(t[9]) << (char)(' ');
+        s << (char)(' ') << (int)(t[0]) << (char)(' ');
+        s << (char)(' ') << (int)(*reinterpret_cast<const int32_t *>(t + 12)) << (char)(' ');
+        s << (char)(' ') << (int)(t[16]) << (char)(' ');
+        s << (char)(' ') << (int)(t[17]) << (char)(' ');
     }
 }
 
@@ -348,7 +348,7 @@ CC_THISCALL game::roles::IBuildingRole *S4R_IBuildingRole_ScalarDeleting(game::r
 
 CC_THISCALL void S4R_IBuildingRole_Dump(game::roles::IBuildingRole *self, void *stream)
 {
-    self->Dump((msvc6::OStream *)stream);
+    self->Dump(*(msvc6::OStream *)stream);
     __asm__ __volatile__("" ::: "memory");
 }
 

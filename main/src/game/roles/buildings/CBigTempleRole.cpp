@@ -61,12 +61,12 @@ int CBigTempleRole::Kind()
 
 /* 0x41E7D0 (thiscall, one argument: the stream; ret 4): virtual slot 1. The base dump, then " 2 " (the constant 2) and
    " <counter> " (the counter at +0x17C as an int). */
-void CBigTempleRole::Dump(msvc6::OStream *stream)
+void CBigTempleRole::Dump(msvc6::OStream &stream)
 {
     IBuildingRole::Dump(stream);
-    msvc6::OStream *s = stream;
-    *s << (char)(' ') << (unsigned)(2) << (char)(' ');
-    *s << (char)(' ') << (int)(orders17C) << (char)(' ');
+    msvc6::OStream &s = stream;
+    s << (char)(' ') << (unsigned)(2) << (char)(' ');
+    s << (char)(' ') << (int)(orders17C) << (char)(' ');
 }
 
 /* 0x41E7A0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
@@ -225,7 +225,7 @@ CC_THISCALL int S4R_CBigTempleRole_Kind(game::roles::buildings::CBigTempleRole *
 
 CC_THISCALL void S4R_CBigTempleRole_Dump(game::roles::buildings::CBigTempleRole *self, void *stream)
 {
-    self->Dump((msvc6::OStream *)stream);
+    self->Dump(*(msvc6::OStream *)stream);
     __asm__ __volatile__("" ::: "memory");
 }
 

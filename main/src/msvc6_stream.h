@@ -2,8 +2,8 @@
  *
  * The imports are the operators of the base classes (operator<< and operator>> of basic_ostream / basic_istream),
  * so they work on every stream: the text save's file, the std::ostrstream of io/stream/COStrStream.hpp, and the debug
- * dump. OStream and IStream are the stream objects themselves: a pointer to one is the object the import is called
- * with, so the operators read as the C++ ones:
+ * dump. OStream and IStream are the stream objects themselves, passed by reference as ostream &stream, so the
+ * operators read as the C++ ones:
  *
  *   stream << 1u << ' ';        // operator<<(ostream &, unsigned), operator<<(ostream &, char)
  *   stream >> &value;           // operator>>(istream &, int &)
@@ -49,14 +49,14 @@ template <class T> IStream &operator>>(IStream &s, T *p) = delete;
 
 class OStream {
 public:
-    OStream *OutBoolByte(uint32_t v); /* operator<<(bool) with the value pushed as it is (its low byte is the bool) */
-    OStream *OutPut(char c);          /* ostream::put(char) */
-    OStream *OutSpace();              /* the separator of a field: a space */
+    OStream &OutBoolByte(uint32_t v); /* operator<<(bool) with the value pushed as it is (its low byte is the bool) */
+    OStream &OutPut(char c);          /* ostream::put(char) */
+    OStream &OutSpace();              /* the separator of a field: a space */
 };
 
 class IStream {
 public:
-    IStream *InRead(char *p, int n);  /* istream::read(char *, count) */
+    IStream &InRead(char *p, int n);  /* istream::read(char *, count) */
 };
 
 }

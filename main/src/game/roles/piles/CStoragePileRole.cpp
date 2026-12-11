@@ -26,10 +26,10 @@ int CStoragePileRole::TypeId()
 }
 
 /* 0x41C3A0 (thiscall, one argument: the stream; ret 4): slot 1, the save. The interface's save, then " 1 " */
-void CStoragePileRole::Save(msvc6::OStream *stream)
+void CStoragePileRole::Save(msvc6::OStream &stream)
 {
-    ORIG_41BE90(this, stream);
-    *stream << (char)(' ') << (unsigned)(STORAGE_VERSION) << (char)(' ');
+    ORIG_41BE90(this, &stream);
+    stream << (char)(' ') << (unsigned)(STORAGE_VERSION) << (char)(' ');
 }
 
 /* 0x41C3D0 (thiscall, one argument: the pile; ret 4): slot 9, the attach of the storage role */
@@ -69,7 +69,7 @@ CC_THISCALL int S4R_CStoragePileRole_TypeId(game::roles::piles::CStoragePileRole
 
 CC_THISCALL void S4R_CStoragePileRole_Save(game::roles::piles::CStoragePileRole *self, void *stream)
 {
-    self->Save((msvc6::OStream *)stream);
+    self->Save(*(msvc6::OStream *)stream);
     __asm__ __volatile__("" ::: "memory");
 }
 

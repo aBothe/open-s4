@@ -13,7 +13,7 @@
 #define CLEAR_ITERATOR(it)      ((void (CC_THISCALL *)(void *))0x00478120)((it))
 
 /* one record's deque: the walk of CEcoSector::Save at 0x499FA0..0x49A08A. */
-void S4R_SaveUShortDeque(msvc6::OStream *stream, msvc6::DequeRecord<uint16_t> *rec)
+void S4R_SaveUShortDeque(msvc6::OStream &stream, msvc6::DequeRecord<uint16_t> *rec)
 {
     msvc6::DequeIterator<uint16_t> it, end;
     CLEAR_ITERATOR(&it);
@@ -22,9 +22,9 @@ void S4R_SaveUShortDeque(msvc6::OStream *stream, msvc6::DequeRecord<uint16_t> *r
     if (it.cur == end.cur)
         return;
     do {
-        *stream << (char)(' ');
-        *stream << (int)(*it.cur);
-        *stream << (char)(' ');
+        stream << (char)(' ');
+        stream << (int)(*it.cur);
+        stream << (char)(' ');
 
         uint16_t *next = it.cur + 1;
         if (next == it.blockEnd)                    /* the block is done: the next block of the map */

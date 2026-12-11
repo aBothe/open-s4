@@ -39,7 +39,7 @@ public:
     /* 0x42A960 (thiscall, one argument: the stream; ret 4; returns the object): the stream constructor (the save load).
        Calls the base stream constructor 0x428D70 (original), stores the vptr, reads the version (1), the fields and the
        float token at +0x1C4 */
-    CBuildingSiteRole *ConstructFromStream(msvc6::IStream *stream);
+    CBuildingSiteRole *ConstructFromStream(msvc6::IStream &stream);
 
     /* 0x42A950 (thiscall, no arguments; ret 0): the destructor body. Stores the base vptr 0x5C4244 (IBuildingRole) */
     void Destruct();

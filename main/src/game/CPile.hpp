@@ -50,7 +50,7 @@ public:
        invalid-map exception of the original is thrown), then eleven values: seven bytes (read as shorts, their low bytes) at
        +0x44..+0x4A, two shorts at +0x4C and +0x4E, the bool at +0x50 and the ushort at +0x52. The role comes from the factory
        0x41B4D0 with the byte at +0x48, and the owned flag and the old role are handled as in the original. */
-    CPile *ConstructForLoad(msvc6::IStream *stream);
+    CPile *ConstructForLoad(msvc6::IStream &stream);
 
     /* 0x419C70 (thiscall, no arguments; ret 0): the destructor body. The vtable becomes CPile's; when the role is owned its slot
        19 runs with 1 (the role is freed); the vtable becomes the IAnimatedEntity's, the CEntityEvent records get their vtable

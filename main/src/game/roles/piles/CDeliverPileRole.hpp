@@ -34,7 +34,7 @@ public:
 
     /* 0x419910 (thiscall, one argument: the stream; ret 4): virtual slot 1, the save. The interface's save (0x41BE90) runs
        first, then the text " 1 " (a space, the value 1, a space). */
-    void Save(msvc6::OStream *stream);
+    void Save(msvc6::OStream &stream);
 
     /* 0x419A20 (thiscall, two arguments: the pile, an unused int; ret 8): virtual slot 2. The pile's word at +0x52 is an object
        id; when that object of the table at 0x738A4C is a building (kind 8), the building's method 0x420300 runs with the pile's

@@ -39,10 +39,10 @@ int CProductionPileRole::TypeId()
 }
 
 /* 0x41C170 (thiscall, one argument: the stream; ret 4): slot 1, the save. The interface's save, then " 1 " */
-void CProductionPileRole::Save(msvc6::OStream *stream)
+void CProductionPileRole::Save(msvc6::OStream &stream)
 {
-    ORIG_41BE90(this, stream);
-    *stream << (char)(' ') << (unsigned)(PRODUCTION_VERSION) << (char)(' ');
+    ORIG_41BE90(this, &stream);
+    stream << (char)(' ') << (unsigned)(PRODUCTION_VERSION) << (char)(' ');
 }
 
 /* 0x41C240 (thiscall, two arguments: the pile, the count; ret 8): slot 2. The family base first; with a positive count the
@@ -119,7 +119,7 @@ CC_THISCALL int S4R_CProductionPileRole_TypeId(game::roles::piles::CProductionPi
 
 CC_THISCALL void S4R_CProductionPileRole_Save(game::roles::piles::CProductionPileRole *self, void *stream)
 {
-    self->Save((msvc6::OStream *)stream);
+    self->Save(*(msvc6::OStream *)stream);
     __asm__ __volatile__("" ::: "memory");
 }
 
