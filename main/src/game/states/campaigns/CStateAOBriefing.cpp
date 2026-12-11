@@ -377,7 +377,8 @@ bool CStateAOBriefing::HandleEvent(const CEvn_Event *ev)
     }
     case AOBRIEF_CMD_OK: { /* 0x1F56 */
         ::game::CScreenManager::Reset();
-        resources::CSoundManager::Current()->StopMusic();
+        /* the original stops the sounds here (0x4F4470: the speech of the briefing keeps playing without it), not the music */
+        resources::CSoundManager::Current()->StopSounds();
         engine::IGfxEngine::Current()->SetCursorShape(true, 4);
         resources::CGfxManager::Current()->DisableGfxFile(1);
         if (!FUN_004d0670()) {
