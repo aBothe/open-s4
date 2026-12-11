@@ -14,7 +14,7 @@
    a 0x21-byte sub-object of the original (constructor 0x41BBF0, load 0x41BC40, save 0x41BCF0), whose class is not known.
 
    Rebuilt here: the creation constructor 0x419AD0, the load constructor 0x419D30, the destructor body 0x419C70, the scalar
-   deleting destructor 0x419C50 (slot 2) and the pile pool's free 0x41A0F0 (the pool at 0x68CF60, the AnimalPool layout).
+   deleting destructor 0x419C50 (slot 2), the pile pool's alloc 0x41A080 (AllocBlock) and free 0x41A0F0 (the pool at 0x68CF60, the AnimalPool layout).
    Kept original: the save (slot 1, 0x419EF0, a text dump), the getter (slot 0, 0x419C40), slots 3 to 24 (their own
    addresses in the vtable), the sub-object helpers 0x41BBF0, 0x41BC40, 0x41BCF0, the role factory 0x41B4D0, the cell
    helper 0x401C40 (the cell word), and the cell index 0x472930. The amount helpers 0x41A500 (AddAmount) and 0x41AAE0
@@ -77,6 +77,12 @@ public:
        original), then it goes to the free head. */
     static void FreeBlock(void *block);
 
+    /* 0x41A080 (cdecl, one argument: the size; ret 0): the pile pool's alloc, the twin of FreeBlock. A nonzero size larger than the
+       block size throws "Sizes mismatch." (the original's exception, not reproduced as a throw: see CPile.cpp); an empty free list
+       is refilled (0x5888A0), the head is taken, and with the pool's debug flag the block is marked (0x5888E0) and the marked
+       pointer returned. The result is the block as taken from the list (no NULL check, as the original). */
+    static void *AllocBlock(int size);
+
     /* 0x402DB0 (cdecl, one argument: the object id; ret 0): the id when the object at that id is a pile (kind
        ObjectKind::Pile), else 0. The shared object table is read with the id as its index (no range check, as the original). */
     static unsigned IdIfPile(unsigned id);
@@ -138,6 +144,7 @@ game::simulation::CPile *CC_THISCALL S4R_CPile_ConstructForLoad(game::simulation
 void CC_THISCALL S4R_CPile_Destruct(game::simulation::CPile *self);
 game::simulation::CPile *CC_THISCALL S4R_CPile_ScalarDeleting(game::simulation::CPile *self, unsigned flags);
 void CC_CDECL S4R_CPile_FreeBlock(void *block);
+void *CC_CDECL S4R_CPile_AllocBlock(int size);
 unsigned CC_CDECL S4R_CPile_IdIfPile(unsigned id);
 int CC_THISCALL S4R_CPile_AddAmount(game::simulation::CPile *self, int count);
 void CC_THISCALL S4R_CPile_CountAmount(game::simulation::CPile *self, int amount, int sector);

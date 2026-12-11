@@ -227,6 +227,35 @@ void CPile::FreeBlock(void *block)
     PILE_POOL->freeHead = local;
 }
 
+/* the exception of a size larger than the block: a const char * ("Sizes mismatch.", throw info 0x60C4C8, as the original) */
+static void __attribute__((noinline)) ThrowPoolSizesMismatch()
+{
+    const char *message = (const char *)0x00626550;
+    /* _CxxThrowException (0x5B0280) does not return; the helper is not marked noreturn, so the caller keeps its normal code
+       after the call (the checkrets tool follows the code linearly) */
+    ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&message, (const void *)0x0060C4C8);
+}
+
+/* 0x41A080 (cdecl, one argument: the size; ret 0): the pile pool's alloc. A nonzero size larger than the block size throws
+   "Sizes mismatch."; an empty free list is refilled (0x5888A0, the animals' RefillPool, the same pool code); the head block is
+   taken; with the debug flag it is marked (0x5888E0, MarkBlock) and the marked pointer is returned. The original's
+   unwinding around the throw is not reproduced. */
+void *CPile::AllocBlock(int size)
+{
+    game::animals::AnimalPool *pool = PILE_POOL;
+    if (size != 0 && (uint32_t)pool->blockSize < (uint32_t)size)
+        ThrowPoolSizesMismatch();
+    if (pool->freeHead == 0)
+        game::animals::RefillPool(pool);
+    void *block = pool->freeHead;
+    pool->freeHead = *(void **)block;
+    if (pool->debug != 0) {
+        void *local = block;
+        return (void *)(intptr_t)game::animals::MarkBlock(pool, &local);
+    }
+    return block;
+}
+
 /* 0x402DB0 (cdecl, one argument; ret 0): the id if the object at the id is a pile, else 0 */
 unsigned CPile::IdIfPile(unsigned id)
 {
@@ -261,6 +290,8 @@ game::simulation::CPile *CC_THISCALL S4R_CPile_ScalarDeleting(game::simulation::
 }
 
 void CC_CDECL S4R_CPile_FreeBlock(void *block) { game::simulation::CPile::FreeBlock(block); }
+
+void *CC_CDECL S4R_CPile_AllocBlock(int size) { return game::simulation::CPile::AllocBlock(size); }
 
 int CC_THISCALL S4R_CPile_AddAmount(game::simulation::CPile *self, int count) { return self->AddAmount(count); }
 

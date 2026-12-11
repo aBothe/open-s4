@@ -101,6 +101,9 @@
 #include "game/CSettler.hpp"
 #include "game/CBuilding.hpp"
 #include "game/CPile.hpp"
+#include "game/CPileManager.hpp"
+#include "game/PileRoleOwner.hpp"
+#include "game/roles/piles/PileRoleFactory.hpp"
 #include "game/CellRecordMap.hpp"
 #include "game/CObjectLists.hpp"
 #include "game/MovingEntity.hpp"
@@ -1401,6 +1404,11 @@ static const hooks::Hook kHooks[] = {
     {0x0041A0F0, {0x8A, 0x0D, 0x74, 0xCF, 0x68}, (void *)S4R_CPile_FreeBlock, "game::simulation::CPile::FreeBlock"},
     {0x00402DB0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CPile_IdIfPile, "game::simulation::CPile::IdIfPile"},
     {0x0041B9D0, {0x8B, 0x4C, 0x24, 0x08, 0x53}, (void *)S4R_CellRecordMap_Find, "game::simulation::CellRecordMap::Find"},
+    /* pile creation (CPileManager.cpp, PileRoleFactory.cpp, PileRoleOwner.cpp): the pool alloc, the role factory, the owned pair's move */
+    {0x0041B1D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CPileManager_Create, "game::simulation::CPileManager::Create"},
+    {0x0041A080, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CPile_AllocBlock, "game::simulation::CPile::AllocBlock"},
+    {0x0041B2D0, {0x55, 0x8B, 0xEC, 0x64, 0xA1}, (void *)S4R_PileRoleFactory_Create, "game::roles::piles::CreatePileRole"},
+    {0x0041BA20, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_PileRoleOwner_MoveFrom, "game::simulation::PileRoleOwner::MoveFrom"},
     {0x004BE8E0, {0x6A, 0xFF, 0x68, 0xFB, 0x6C}, (void *)game::states::addons::CStateAOCampaignBonus::Create, "CStateAOCampaignBonus factory"},
     {0x004BE940, {0x6A, 0xFF, 0x68, 0x18, 0x6D}, (void *)S4R_CStateAOCampaignBonus_ctor, "CStateAOCampaignBonus ctor"},
     {0x004BE9D0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateAOCampaignBonus_DeletingDtor, "CStateAOCampaignBonus deleting dtor"},

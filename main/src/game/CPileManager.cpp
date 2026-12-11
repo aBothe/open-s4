@@ -1,0 +1,60 @@
+/*
+ * CPileManager.cpp - the creation of a pile, 0x41B1D0 (CPileManager.hpp), and its hook entry.
+ */
+#include "s4.h"
+#include "game/CPileManager.hpp"
+#include "game/CPile.hpp"
+#include "game/ObjectIds.hpp"
+#include "game/PileRoleOwner.hpp"
+#include "game/roles/IPileRole.hpp"
+#include "game/roles/piles/PileRoleFactory.hpp"
+
+namespace game::simulation {
+
+/* the most piles the creation counter allows (0x4E20; the counter at +0x18 is not decremented by the creation) */
+static const int kPileCreationCap = 0x4E20;
+/* the size of the pile block the pool gives (the CPile record) */
+static const int kPileBlockSize = 0x80;
+
+/* 0x41B1D0 (thiscall, nine arguments; ret 0x24): see CPileManager.hpp. The order of the original is kept: the counter, the role
+   factory, the object id, the pool block, the ownership move, the constructor, then the owned role's slot 19 (only when the
+   owned flag is still set, that is when no pile took the role). */
+int CPileManager::Create(int x, int y, uint8_t pileKind, int amount, unsigned roleKind, uint8_t byte4A, uint8_t byte49,
+                         uint16_t word4C, uint16_t word4E)
+{
+    /* the cap: a signed compare (jge) in the original; the counter is only raised below the cap */
+    if (creations >= kPileCreationCap)
+        return 0;
+    creations++;
+
+    /* the role of the kind; its pair owns it when the factory made one (NULL gives an unowned pair) */
+    PileRoleOwner ownedRole;
+    ownedRole.role = game::roles::piles::CreatePileRole(roleKind);
+    ownedRole.owned = ownedRole.role != nullptr ? 1 : 0;
+
+    int id = AllocObjectId();
+    /* bug of the original kept: the id is not checked; AllocObjectId returns -1 when no id is free, and the pile is then made
+       with that id anyway. The id of a pile that is not made (no block below) is returned and never released. */
+    void *block = CPile::AllocBlock(kPileBlockSize);
+    if (block != nullptr) {
+        /* the pair handed to the constructor takes the ownership: the source's flag is cleared, so the slot 19 below does not
+           run for a role that the pile now owns */
+        PileRoleOwner moved;
+        moved.MoveFrom(&ownedRole);
+        static_cast<CPile *>(block)->Construct(x, y, pileKind, amount, moved.owned, moved.role, id, byte4A, byte49, word4C,
+                                               word4E);
+    }
+    /* the owned role is freed through its slot 19 with 1 when no pile took it */
+    if (ownedRole.owned != 0 && ownedRole.role != nullptr)
+        ((void (CC_THISCALL *)(void *, unsigned))VFUNC(ownedRole.role, 19))(ownedRole.role, 1);
+    return id;
+}
+
+}
+
+/* the hook entry */
+int CC_THISCALL S4R_CPileManager_Create(game::simulation::CPileManager *self, int x, int y, uint8_t pileKind, int amount,
+                                        unsigned roleKind, uint8_t byte4A, uint8_t byte49, uint16_t word4C, uint16_t word4E)
+{
+    return self->Create(x, y, pileKind, amount, roleKind, byte4A, byte49, word4C, word4E);
+}
