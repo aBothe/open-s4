@@ -238,10 +238,10 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CStateGame | 5D8FB0 | covered (declared, hooked) | game/states/CStateGame.hpp | 20 |
 | CStateLoadGame | 5D91A0 | covered (declared, hooked) | game/savegame/CStateLoadGame.hpp | 7 |
 | CStateLoadType | 5D9290 | covered (declared, hooked) | game/savegame/CStateLoadType.hpp | 7 |
-| CStateLobbyConnect | 5D9374 | not declared |  | 0 |
-| CStateLobbyGameSettings | 5D9460 | not declared |  | 0 |
-| CStateLobbyLoadMP | 5D9554 | not declared |  | 0 |
-| CStateLobbyMapSettings | 5D9640 | not declared |  | 0 |
+| CStateLobbyConnect | 5D9374 | covered (declared, hooked) | game/states/lobby/CStateLobbyConnect.hpp | 8 |
+| CStateLobbyGameSettings | 5D9460 | covered (declared, hooked) | game/states/lobby/CStateLobbyGameSettings.hpp | 3 |
+| CStateLobbyLoadMP | 5D9554 | covered (declared, hooked) | game/states/lobby/CStateLobbyLoadMP.hpp | 5 |
+| CStateLobbyMapSettings | 5D9640 | covered (declared, hooked) | game/states/lobby/CStateLobbyMapSettings.hpp | 8 |
 | CStateLobbyMultiplayerType | 5D9724 | covered (declared, hooked) | game/states/lobby/CStateLobbyMultiplayerType.hpp | 13 |
 | CStateLocalType | 5D9808 | covered (declared, hooked) | game/states/CStateLocalType.hpp | 7 |
 | CStateMainMenu | 5D9904 | covered (declared, hooked) | game/states/CStateMainMenu.hpp | 6 |

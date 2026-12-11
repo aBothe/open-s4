@@ -72,6 +72,10 @@
 #include "game/states/campaigns/CStateXMD3Campaigns.hpp"
 #include "game/states/campaigns/CStateMD2Briefing.hpp"
 #include "game/states/campaigns/CStateXMD3Briefing.hpp"
+#include "game/states/lobby/CStateLobbyGameSettings.hpp"
+#include "game/states/lobby/CStateLobbyLoadMP.hpp"
+#include "game/states/lobby/CStateLobbyMapSettings.hpp"
+#include "game/states/lobby/CStateLobbyConnect.hpp"
 #include "game/states/lobby/CStateLobbyMultiplayerType.hpp"
 #include "game/savegame/CStateLoadGame.hpp"
 #include "game/savegame/CStateLoadType.hpp"
@@ -1448,6 +1452,30 @@ static const hooks::Hook kHooks[] = {
     {0x004D3ED0, {0x51, 0xA0, 0x98, 0x8C, 0x7B}, (void *)S4R_CStateLobbyMultiplayerType_CopyText_7B8C98, "CStateLobbyMultiplayerType copy text 7B8C98"},
     {0x004D4010, {0x51, 0xA0, 0x88, 0x8B, 0x7B}, (void *)S4R_CStateLobbyMultiplayerType_CopyText_7B8B88, "CStateLobbyMultiplayerType copy text 7B8B88"},
     {0x004D4150, {0x51, 0xA0, 0xF0, 0x8C, 0x7B}, (void *)S4R_CStateLobbyMultiplayerType_CopyText_7B8CF0, "CStateLobbyMultiplayerType copy text 7B8CF0"},
+    {0x004CBEF0, {0x6A, 0xFF, 0x68, 0xCB, 0x7B}, (void *)game::states::lobby::CStateLobbyConnect::Create, "CStateLobbyConnect factory"},
+    {0x004CBF50, {0x6A, 0xFF, 0x68, 0x1B, 0x7C}, (void *)S4R_CStateLobbyConnect_ctor, "CStateLobbyConnect ctor"},
+    {0x004CC110, {0x56, 0x8B, 0xF1, 0xE8, 0xF8}, (void *)S4R_CStateLobbyConnect_DeletingDtor, "CStateLobbyConnect deleting dtor"},
+    {0x004CC210, {0x6A, 0xFF, 0x68, 0x4E, 0x7C}, (void *)S4R_CStateLobbyConnect_dtor, "CStateLobbyConnect dtor"},
+    {0x004CC130, {0x51, 0x8A, 0x54, 0x24, 0x03}, (void *)S4R_CStateLobbyConnect_InitSession, "CStateLobbyConnect element ctor (session)"},
+    {0x004CC170, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_CStateLobbyConnect_FreeSession, "CStateLobbyConnect element dtor (session)"},
+    {0x004CC280, {0x6A, 0xFF, 0x68, 0x6B, 0x7C}, (void *)S4R_CStateLobbyConnect_Run, "CStateLobbyConnect::Run"},
+    {0x004CCE40, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_CStateLobbyConnect_Open, "CStateLobbyConnect::Open"},
+    {0x004D18F0, {0x6A, 0xFF, 0x68, 0xEB, 0x80}, (void *)game::states::lobby::CStateLobbyMapSettings::Create, "CStateLobbyMapSettings factory"},
+    {0x004D1950, {0x6A, 0xFF, 0x68, 0x3D, 0x81}, (void *)S4R_CStateLobbyMapSettings_ctor, "CStateLobbyMapSettings ctor"},
+    {0x004D1D70, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateLobbyMapSettings_DeletingDtor, "CStateLobbyMapSettings deleting dtor"},
+    {0x004D1D90, {0x6A, 0xFF, 0x68, 0x58, 0x81}, (void *)S4R_CStateLobbyMapSettings_dtor, "CStateLobbyMapSettings dtor"},
+    {0x004D2620, {0xA0, 0x2E, 0x87, 0x7B, 0x00}, (void *)S4R_CStateLobbyMapSettings_Run, "CStateLobbyMapSettings::Run"},
+    {0x004D3190, {0x8A, 0x41, 0x04, 0x84, 0xC0}, (void *)S4R_CStateLobbyMapSettings_Open, "CStateLobbyMapSettings::Open"},
+    {0x004D2530, {0x56, 0x57, 0xBF, 0x8C, 0x77}, (void *)S4R_CStateLobbyMapSettings_ClearEntries, "CStateLobbyMapSettings clear list"},
+    {0x004D2580, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_CStateLobbyMapSettings_FreeEntry, "CStateLobbyMapSettings list entry dtor"},
+    {0x004CD040, {0x6A, 0xFF, 0x68, 0x1B, 0x7D}, (void *)::game::states::lobby::CStateLobbyGameSettings::Create, "CStateLobbyGameSettings factory"},
+    {0x004CE330, {0xA0, 0xCE, 0x76, 0x7B, 0x00}, (void *)S4R_CStateLobbyGameSettings_Run, "CStateLobbyGameSettings::Run"},
+    {0x004CD630, {0x56, 0x8B, 0xF1, 0xE8, 0x58}, (void *)S4R_CStateLobbyGameSettings_DeletingDtor, "CStateLobbyGameSettings deleting dtor"},
+    {0x004D1120, {0x6A, 0xFF, 0x68, 0x6B, 0x80}, (void *)::game::states::lobby::CStateLobbyLoadMP::Create, "CStateLobbyLoadMP factory"},
+    {0x004D1240, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateLobbyLoadMP_DeletingDtor, "CStateLobbyLoadMP deleting dtor"},
+    {0x004D1260, {0xC7, 0x01, 0x54, 0x95, 0x5D}, (void *)S4R_CStateLobbyLoadMP_dtor, "CStateLobbyLoadMP dtor body"},
+    {0x004D1270, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CStateLobbyLoadMP_HandleEvent, "CStateLobbyLoadMP HandleEvent"},
+    {0x004D1280, {0xA0, 0xD4, 0x76, 0x7B, 0x00}, (void *)S4R_CStateLobbyLoadMP_Run, "CStateLobbyLoadMP::Run"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

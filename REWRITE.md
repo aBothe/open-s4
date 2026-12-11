@@ -118,7 +118,7 @@ small Dark Tribe ticks, and the Dark Tribe attack tick with 15 helpers; the enti
 CBuilding (constructors, destructor, pool) and CPile (constructors, destructor, pool). Test switches (off by default):
 S4REBUILD_ATTACK_GATE_DIV and S4REBUILD_ATTACK_GATE_OFF (the Dark Tribe attack gate).
 
-**Menu states**: the binary has 41 state classes; 36 have hooks, 5 do not (the lobby), and the random map parameters menu is
+**Menu states**: the binary has 41 state classes; all 41 have hooks, and the random map parameters menu is
 partly rebuilt (HandleEvent is rebuilt; the dialog procedure 0x548070 and its helpers around 0x5472F0 stay original,
 as do the calls into other subsystems that HandleEvent makes). Added in this round: the Add-On menus (7: CStateAOBriefing,
 CStateAOCampaignBonus, CStateAOCampaignMayan, CStateAOCampaignRoman, CStateAOCampaignTrojan, CStateAOCampaignViking,
@@ -126,9 +126,7 @@ CStateAOCampaignsSettle; shared code in campaigns/AOCampaignCommon) and the MD2 
 CStateMD2Campaigns, CStateXMD3Briefing, CStateXMD3Campaigns). Checked in game: the Add-On campaigns menu, the Roman,
 Mayan, Trojan and Viking screens and the Viking and Roman briefings (same screenshots as the original), Esc paths. Not
 reached here: Settle, Bonus, and the MD2/XMD3 screens (the add-on files are missing; tested only with the bypass switch
-S4REBUILD_FORCE_ADDONS, where both the rebuilt and the original code draw the same corrupt screen). Not started: the
-lobby (5: CStateLobbyConnect, CStateLobbyGameSettings, CStateLobbyLoadMP, CStateLobbyMapSettings,
-CStateLobbyMultiplayerType; these need network tests). The
+S4REBUILD_FORCE_ADDONS, where both the rebuilt and the original code draw the same corrupt screen). The lobby (5 classes, CStateLobbyConnect, CStateLobbyGameSettings, CStateLobbyLoadMP, CStateLobbyMapSettings, CStateLobbyMultiplayerType) is hooked. Checked in game: the Multiplayer screen, the Connect screen and the Map Settings screen (reached by Create) are identical to the original screenshots. GameSettings and LoadMP are hooked but not run in game (they need a network session, and the path to them is not mapped yet). The
 Mission CD campaign screens and their back buttons are rebuilt and checked against the original (2026-12-10).
 Not run in the latest tests: the Dark Tribe, load menus, credits, tutorial, slideshow, statistics and victory states
 (see their README rows for what was checked when).
