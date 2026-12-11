@@ -65,7 +65,7 @@ void *ManagerOf(game::simulation::ObjectBase *object)
 /* 0x4475C0 (thiscall, no arguments; ret 0; returns this) */
 CDiggerRole *CDiggerRole::Construct()
 {
-    ORIG_4586C0(this);
+    game::roles::ISettlerRole::Construct();
     *(void **)this = (void *)0x005C6BBC;
     Word2C() = 0;
     Byte2E() = 0;

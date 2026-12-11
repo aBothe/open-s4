@@ -1033,6 +1033,7 @@ static const hooks::Hook kHooks[] = {
     {0x00524E00, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CWalkingWorker_Construct, "CWalkingWorker::ctor"},
     {0x004502B0, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CHunterRole_HandleEvent, "CHunterRole::HandleEvent"},
     {0x00450460, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CHunterRole_Release, "CHunterRole::Release"},
+    {0x004586C0, {0x8B, 0xC1, 0xB2, 0x01, 0x33}, (void *)S4R_ISettlerRole_Construct, "ISettlerRole::Construct"},
     {0x00458FE0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ISettlerRole_SetTarget, "ISettlerRole::SetTarget"},
     {0x004742F0, {0x8B, 0x54, 0x24, 0x04, 0x8D}, (void *)S4R_GoalTable_Lookup, "GoalTable::Lookup"},
     {0x00470C70, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_ObjectBase_SetTaskByManager, "ObjectBase::SetTaskByManager"},

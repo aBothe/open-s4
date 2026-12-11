@@ -12,8 +12,6 @@
 #define SETTLER_QUEUE_REF      0x58
 #define SETTLER_QUEUE_NODE     0x5C
 
-/* 0x4586C0 (thiscall, no arguments besides this; ret 0): the ISettlerRole constructor (the base part) */
-#define ORIG_4586C0(s)                ((void (CC_THISCALL *)(void *))0x004586C0)(s)
 /* 0x454010 (thiscall, the settler; ret 0): the settler's call (the per-role notes: "settler") */
 #define ORIG_454010(s)                ((void (CC_THISCALL *)(void *))0x00454010)(s)
 /* 0x452F40 (thiscall, the settler; ret 4): the walk check, returns the result as a byte */

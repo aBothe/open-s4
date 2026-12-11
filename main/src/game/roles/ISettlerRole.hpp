@@ -15,6 +15,10 @@ namespace roles {
 
 class ISettlerRole {
 public:
+    /* 0x4586C0 (thiscall, no arguments; ret 0): the base constructor. Stores the vtable 0x5C67A8 at +0x00 and the
+       start values of the base fields; the derived constructors call it first and then store their own vtable. */
+    void Construct();
+
     /* 0x458FE0 (thiscall, two arguments: the settler, the value; ret 0xC; a third argument is pushed but unused):
        the role remembers the settler's position (+0x1C) and takes the value as its target position (+0x18) */
     void SetTarget(game::simulation::ObjectBase *settler, int value);
@@ -64,7 +68,7 @@ public:
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 16))(this, settler, value);
     }
 
-    char     pad0[4];
+    void    *vtable;    /* +0x00: the vtable (0x5C67A8 for ISettlerRole; the derived roles store theirs after Construct) */
     int8_t   state;      /* +0x04: the role's state (the switch of the logic step, CPioneerRole::LogicUpdate) */
     int8_t   byte5;      /* +0x05: set by the base step 0x458F20 */
     int8_t   byte6;      /* +0x06: the kind of the role's action (used as the argument of the job step) */
@@ -89,6 +93,7 @@ public:
     };
 };
 
+static_assert(offsetof(ISettlerRole, vtable) == 0x00, "vtable");
 static_assert(offsetof(ISettlerRole, state) == 0x04, "state");
 static_assert(offsetof(ISettlerRole, byte6) == 0x06, "byte6");
 static_assert(offsetof(ISettlerRole, short0E) == 0x0E, "short0E");
@@ -109,6 +114,7 @@ static_assert(sizeof(ISettlerRole) == 0x30, "the derived roles start at 0x30");
 }
 
 /* the hook entries (thiscall) */
+void CC_THISCALL S4R_ISettlerRole_Construct(game::roles::ISettlerRole *self);
 void CC_THISCALL S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused);
 void CC_THISCALL S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int value);
 uint8_t CC_THISCALL S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);

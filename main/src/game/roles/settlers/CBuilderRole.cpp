@@ -71,7 +71,7 @@ void *ManagerOf(game::simulation::ObjectBase *object)
 /* 0x444A60 (thiscall, no arguments; ret 0; returns this) */
 CBuilderRole *CBuilderRole::Construct()
 {
-    ORIG_4586C0(this);
+    game::roles::ISettlerRole::Construct();
     *(void **)this = (void *)0x005C6720;
     Byte2D() = 0;
     byte2C = 0;
