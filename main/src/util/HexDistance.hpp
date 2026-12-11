@@ -13,9 +13,14 @@ namespace util {
 /* 0x51BCA0 (fastcall, dx in ecx, dy in edx; ret 0) */
 int HexDistance(int dx, int dy);
 
+/* 0x51BBE0 (cdecl, two arguments: dx, dy; ret 0): the direction of the offset (dx, dy) as a table byte (the table at
+   0x5F8000 has eight entries; the index is three signed comparisons of dx and dy, see HexDistance.cpp) */
+int HexDirection(int dx, int dy);
+
 }
 
-/* the hook entry (fastcall, dx in ecx, dy in edx) */
+/* the hook entries (fastcall, dx in ecx, dy in edx; and cdecl) */
 int CC_FASTCALL S4R_HexDistance(int dx, int dy);
+int CC_CDECL S4R_HexDirection(int dx, int dy);
 
 #endif

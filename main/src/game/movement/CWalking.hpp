@@ -47,6 +47,9 @@ public:
     void SpreadJob(int center, int flags);
     /* 0x523C90 (thiscall, one argument: pos; ret 4): CWalkingBase::GoalCheck, the state from the goal's record values */
     void GoalCheck(int pos);
+    /* 0x523EA0 (thiscall, one argument: pos; ret 4; slot 3 of all five vtables): the walker's state machine, one state
+       per call of up to 32 steps (see CWalking_Walk.cpp); returns the value the callers test */
+    int Walk(int pos);
     int State() const;
     void SetState(int value);
 
@@ -99,12 +102,24 @@ public:
         int     cell20;      /* +0x20 as a dword: SetPosition stores the goal's cell index here */
     };
     int       stepCount;     /* +0x24: counted by the state machine (0x523F3F); SetPosition clears it */
-    uint8_t   pad28[0x30 - 0x28];
+    int       waypoint;      /* +0x28: the cell of the next step (Walk sets it from the back-step directions) */
+    int       nextPos;       /* +0x2C: the position Walk moves to next (taken from the path ring) */
     int       stateFlags;    /* +0x30: the walker's flags (+0x34) with the goal's flags, as SetPosition stores them */
     int       arg;           /* +0x34 */
-    uint8_t   pad38[0x44 - 0x38];
-    int       word44;        /* +0x44: cleared by SetPosition; its meaning is not known */
-    uint8_t   pad48[0xB4 - 0x48];
+    int       shipCounter;   /* +0x38: the count of the ship's checks in Walk (the kind 4 path) */
+    uint8_t   pad3C[0x44 - 0x3C];
+    int       word44;        /* +0x44: cleared by SetPosition; Walk sets it to -1 or to the position summed from the back-step */
+    int       pathGoal;      /* +0x48: the first position of the path FindPath writes (Walk's result buffer starts here) */
+    uint8_t   pad4C[0x54 - 0x4C];
+    int       pathCount;     /* +0x54: the number of entries left in the path ring */
+    int       pathIndex;     /* +0x58: the 4-bit index of the path ring's next entry */
+    int       pathRing[16];  /* +0x5C: the path ring: the positions the walker visits in order */
+    uint8_t   pathFlag;      /* +0x9C: a flag of the path (Walk checks it with pathCount) */
+    uint8_t   pad9D[0xA0 - 0x9D];
+    uint8_t   backCount;     /* +0xA0: the search's direction buffer (its count) */
+    uint8_t   backIndex;     /* +0xA1: the buffer's 4-bit ring index */
+    uint8_t   backDirs[16];  /* +0xA2: the directions (0..5) of the search's path, in the ring */
+    uint8_t   padB2[0xB4 - 0xB2];
     /* the job list (names are guesses): the walkers of one job are linked in a ring-less list; linkHead is the
        first one and is 0 in the first one itself (0x523840 / 0x5238E0) */
     CWalking *linkPrev;      /* +0xB4 */
@@ -134,6 +149,17 @@ static_assert(offsetof(CWalking, cell20) == 0x20, "cell20");
 static_assert(offsetof(CWalking, stepCount) == 0x24, "stepCount");
 static_assert(offsetof(CWalking, stateFlags) == 0x30, "stateFlags");
 static_assert(offsetof(CWalking, word44) == 0x44, "word44");
+static_assert(offsetof(CWalking, waypoint) == 0x28, "waypoint");
+static_assert(offsetof(CWalking, nextPos) == 0x2C, "nextPos");
+static_assert(offsetof(CWalking, shipCounter) == 0x38, "shipCounter");
+static_assert(offsetof(CWalking, pathGoal) == 0x48, "pathGoal");
+static_assert(offsetof(CWalking, pathCount) == 0x54, "pathCount");
+static_assert(offsetof(CWalking, pathIndex) == 0x58, "pathIndex");
+static_assert(offsetof(CWalking, pathRing) == 0x5C, "pathRing");
+static_assert(offsetof(CWalking, pathFlag) == 0x9C, "pathFlag");
+static_assert(offsetof(CWalking, backCount) == 0xA0, "backCount");
+static_assert(offsetof(CWalking, backIndex) == 0xA1, "backIndex");
+static_assert(offsetof(CWalking, backDirs) == 0xA2, "backDirs");
 
 }
 }
@@ -151,6 +177,7 @@ void *CC_THISCALL S4R_CWalking_AbstractDeletingDestructor(game::movement::CWalki
 void CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags);
 void CC_THISCALL S4R_CWalkingBase_SpreadJob(game::movement::CWalking *self, int center, int flags);
 void CC_THISCALL S4R_CWalkingBase_GoalCheck(game::movement::CWalking *self, int pos);
+int CC_THISCALL S4R_CWalkingBase_Walk(game::movement::CWalking *self, int pos);
 void CC_THISCALL S4R_CWalkingBase_SetFlagsAndAttach(game::movement::CWalking *self, game::movement::CWalking *target, int flags);
 void CC_THISCALL S4R_CWalkingBase_SetCurrent(game::movement::CWalking *self, int pos, int flags);
 int CC_THISCALL S4R_CWalkingBase_CellFlagClear(game::movement::CWalking *self, int cell);

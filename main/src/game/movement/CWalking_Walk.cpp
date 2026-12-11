@@ -1,0 +1,482 @@
+/*
+ * game/movement/CWalking_Walk.cpp - CWalkingBase::Walk (0x523EA0, slot 3 of all five walker vtables): the walker's state
+ * machine. A call runs up to 32 steps; the state is the dword at +0x08 (State / SetState) and the jump table at 0x5246D8
+ * gives the step of each state (0 to 9). Each step is one function below, named after its state; a step returns true
+ * when the call ends with the value it returns (the original's "ret 4" with eax), false when the loop goes on.
+ *
+ * The states (from the listing):
+ *   0  slot 4 (the scan) with the argument, | 0x10          1  state 2, returns 0x48
+ *   2  slot 4 | 0x50                                          3  the job list's spread and the flags choose 0, 4 or 5
+ *   4  returns 0x28                                           5  slot 4 | 0x30
+ *   6  walks towards the waypoint (the back-step buffer gives the next direction, HexDirection the one to the waypoint)
+ *   7  GoalCheck, then state 8 unless GoalCheck set another state (the trace text of the original)
+ *   8  FindPath from the position to the goal; the result is the path ring; then state 9
+ *   9  takes the next position of the path ring, or searches (slot 17) for a path to it
+ */
+#include "s4.h"
+#include "util/HexDistance.hpp"
+#include "game/MovingEntity.hpp"
+#include "game/movement/CWalking.hpp"
+#include "game/movement/astar/AStarTiling.hpp"
+
+namespace game {
+namespace movement {
+
+/* the tables of the cells and of the objects (the same addresses as in CWalking.cpp) */
+#define WALK_OBJECT_TABLE ((void *const *)0x00738A4C)  /* by the cost word of a cell: the object (MovingEntity) */
+#define WALK_CELL_FLAGS_TABLE (*(uint8_t **)0x00681CF0)
+#define WALK_CELL_COST_TABLE  (*(uint16_t **)0x00681E08)
+#define WALK_CELL_RECORD_TABLE (*(uint16_t **)0x00681DFC)
+#define WALK_RECORD_BASE  ((uint8_t *)0x009040F8)
+#define WALK_RECORD_LISTS ((uint8_t *)0x00904108)   /* +0x10 of a record (20 bytes): a pointer to a list of words */
+#define WALK_CELL_WORD    (*(uint16_t **)0x00A094C8)   /* a word per cell (the ship word of CAStar64Ship) */
+#define WALK_ROW_WIDTH    (*(int *)0x006829A8)
+#define WALK_GOAL_STEPS   ((int *)0x005F7FC8)          /* the six packed steps (y << 16 | x) of a direction */
+
+/* the texts of the original's traces (0x660990 and 0x660938) */
+static const char kWalkBlockedText[] = ">>>>>> CWalking::Walk(): Waypoint blocked! <<<<<<";
+static const char kWalkStateText[] = "### CWalkingBase::Walk(): STATE_EX_GOAL_CHECK has changed walk state! New state %i. ###";
+
+/* the state variables of one call of Walk: [esp+0x20] (the position argument) and the three flags of the original's
+   bytes at [esp+0x11] (the waypoint failed), [esp+0x12] (the waypoint was blocked once) and [esp+0x13] (the search
+   failed once) */
+struct WalkFrame {
+    int  arg;
+    bool wayFailed;
+    bool blockedOnce;
+    bool noPathOnce;
+};
+
+/* the cell of a packed position (x in the low word, y in the high word): y * row width + x */
+static int CellOf(int p)
+{
+    return (p >> 16) * WALK_ROW_WIDTH + (p & 0xFFFF);
+}
+
+/* the virtual slots (the vtables differ in their overrides, so every call goes through the vtable) */
+static int VCallScan(CWalking *w, int a, int b)                /* slot 4, ret 8 */
+{
+    return ((int (CC_THISCALL *)(void *, int, int))VFUNC(w, 4))(w, a, b);
+}
+static int VCallCellFlagClear(CWalking *w, int cell)           /* slot 5, ret 4: a bool in al, the original tests al */
+{
+    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 5))(w, cell) & 0xFF;
+}
+static int VCallRecordValue(CWalking *w, int index)            /* slot 7, ret 4 */
+{
+    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 7))(w, index);
+}
+static int VCallSlot13(CWalking *w, int a)                     /* slot 13, ret 4 */
+{
+    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 13))(w, a);
+}
+static int VCallRecordIndex(CWalking *w, int cell)             /* slot 16, ret 4 */
+{
+    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 16))(w, cell);
+}
+static int VCallSearch(CWalking *w, int start, int goal, uint8_t *out)   /* slot 17, ret 0xC: the search */
+{
+    return ((int (CC_THISCALL *)(void *, int, int, uint8_t *))VFUNC(w, 17))(w, start, goal, out);
+}
+
+/* the waypoint is one step away and the walker on the next cell is entitled to it (0x523F9C to 0x523FFF): true when
+   the state becomes 9 (the caller stops the step); false when the waypoint check failed */
+static bool WaypointNear(CWalking *w, int arg)
+{
+    int wp = w->waypoint;
+    int d = util::HexDistance((wp & 0xFFFF) - (arg & 0xFFFF), (wp >> 16) - (arg >> 16));
+    if (d != 1)
+        return false;
+    int cell = CellOf(wp);
+    if ((WALK_CELL_FLAGS_TABLE[cell] & 1) != 0)
+        return false;
+    int cost = WALK_CELL_COST_TABLE[cell];
+    if (cost == 0)
+        return false;
+    game::simulation::MovingEntity *entity = reinterpret_cast<game::simulation::MovingEntity *>(WALK_OBJECT_TABLE[cost]);
+    if (entity == 0)
+        return false;
+    CWalking *other = entity->walker;
+    if (other == 0)
+        return false;
+    if (other->State() != 6)
+        return false;
+    if (other->waypoint != arg)
+        return false;
+    return true;
+}
+
+/* the common end of states 6 (0x5240CA): the waypoint is not a wall (slot 5), else the walker waits or is blocked;
+   dir is the direction of the step (edi in the original, the value the call returns) */
+static bool WalkCommon(CWalking *w, WalkFrame &f, int &ret, int dir);
+
+/* the ship's end of state 6 (0x5245A7): the kind 4 walker has its own checks of the cell's nibble */
+static bool WalkShip(CWalking *w, WalkFrame &f, int &ret, int dir)
+{
+    int cell = CellOf(w->waypoint);
+    if (VCallCellFlagClear(w, cell) == 0) {
+        w->SetState(1);                  /* 0x5246A0 */
+        ret = 0x48;
+        return true;
+    }
+    int word = WALK_CELL_WORD[CellOf(w->waypoint)];
+    int nibble = (word >> 4) & 0xF;
+    if (nibble != 0)
+        w->SetState(9);                  /* 0x5245F2 */
+    if (nibble <= 2) {                   /* 0x5245FE */
+        w->shipCounter = 0;
+        ret = dir;
+        return true;
+    }
+    /* 0x52462B: the goal's distance (the original's "lea edx,[ebp+2]; cmp; jl" is always taken here) */
+    int d = util::HexDistance((w->goal & 0xFFFF) - (f.arg & 0xFFFF), (w->goal >> 16) - (f.arg >> 16));
+    if (d <= 3) {
+        w->SetState(3);                  /* 0x524652 */
+        ret = 0x28;
+        return true;
+    }
+    /* 0x524668 */
+    int counter = w->shipCounter + 1;
+    w->shipCounter = counter;
+    if (counter >= 2 && nibble <= 7) {   /* 0x524685: return dir */
+        ret = dir;
+        return true;
+    }
+    ret = 0x88;                          /* 0x524691 */
+    return true;
+}
+
+static bool WalkCommon(CWalking *w, WalkFrame &f, int &ret, int dir)
+{
+    if (w->kind == 4)                    /* 0x5240CA: the ship's path (0x5245A7) */
+        return WalkShip(w, f, ret, dir);
+    int cell = CellOf(w->waypoint);
+    if (VCallCellFlagClear(w, cell) != 0) {   /* 0x5240F4: the waypoint is free: return the direction */
+        ret = dir;
+        return true;
+    }
+    if (f.blockedOnce) {                 /* 0x524115: trace it and state 7 */
+        S4R_Trace(kWalkBlockedText);
+        w->SetState(7);
+        return false;
+    }
+    f.blockedOnce = true;                /* 0x524104 */
+    w->SetState(9);
+    return false;
+}
+
+/* the walker is not at its waypoint (0x52407B): the direction from the position to the waypoint, if one step */
+static bool WalkAway(CWalking *w, WalkFrame &f, int &ret)
+{
+    int wp = w->waypoint;
+    int dx = (wp & 0xFFFF) - (f.arg & 0xFFFF);
+    int dy = (wp >> 16) - (f.arg >> 16);
+    if (util::HexDistance(dx, dy) != 1) {
+        w->SetState(9);                  /* 0x5240A1 */
+        return false;
+    }
+    int dir = util::HexDirection(dx, dy); /* 0x5240AD */
+    return WalkCommon(w, f, ret, dir);
+}
+
+/* state 6 at the waypoint or after a failed check (0x524024): the next direction comes from the back-step buffer */
+static bool WalkWaypoint(CWalking *w, WalkFrame &f, int &ret)
+{
+    if (w->waypoint != f.arg)
+        return WalkAway(w, f, ret);
+    w->stepCount = 0;                    /* 0x524031 */
+    if (w->backCount == 0) {             /* 0x5241C9 */
+        w->SetState(9);
+        return false;
+    }
+    int dir = w->backDirs[w->backIndex]; /* 0x52403C */
+    w->waypoint = WALK_GOAL_STEPS[dir] + f.arg;
+    w->backCount = (uint8_t)(w->backCount - 1);
+    w->backIndex = (uint8_t)((w->backIndex - 1) & 0xF);
+    return WalkCommon(w, f, ret, dir);
+}
+
+/* state 6 (0x523F33) */
+static bool State6(CWalking *w, WalkFrame &f, int &ret)
+{
+    if (!f.wayFailed) {
+        int count = w->stepCount + 1;    /* 0x523F3F */
+        w->stepCount = count;
+        if (count > 0x10) {              /* 0x52458A: the scan (slot 4) with state 7 */
+            w->stepCount = 0;
+            w->SetState(7);
+            ret = VCallScan(w, f.arg, 0);
+            return true;
+        }
+        if (count <= 2) {                /* 0x523F9C */
+            if (WaypointNear(w, f.arg)) {
+                w->SetState(9);          /* 0x5241C9 path via 0x524490 */
+                return false;
+            }
+            f.wayFailed = true;          /* 0x52401F */
+        } else {
+            /* 0x523F56: the goal's distance: state 3 when the flag bit 0x2000 is set and the distance is 3 or less,
+               else state 9 */
+            int d = util::HexDistance((w->goal & 0xFFFF) - (f.arg & 0xFFFF), (w->goal >> 16) - (f.arg >> 16));
+            int t = ((w->stateFlags >> 13) & 1) != 0 && d <= 3;
+            w->SetState(t ? 3 : 9);
+            return false;
+        }
+    }
+    return WalkWaypoint(w, f, ret);
+}
+
+/* state 8 (0x52415C): FindPath from the position to the goal into the path buffer at +0x48 */
+static bool State8(CWalking *w, WalkFrame &f, int &ret)
+{
+    int r = AStarTiling::FindPath((unsigned)f.arg, (unsigned)w->goal14, reinterpret_cast<uint8_t *>(&w->pathGoal),
+                                  (unsigned)w->stateFlags);
+    if (r == 0) {                        /* 0x52448D: state 1 */
+        w->SetState(1);
+        return false;
+    }
+    int flagBit = (w->stateFlags >> 6) & 1;
+    if (r < 0 && flagBit != 0) {         /* 0x52418C: the goal is the path's first position */
+        int g = w->pathGoal;
+        w->goal = g;
+        w->goal14 = g;
+        w->cell20 = CellOf(g);
+    }
+    /* 0x5241AA: the next position is the path ring's entry at the index; the ring's count and index step back */
+    w->nextPos = w->pathRing[w->pathIndex];
+    if (w->pathCount > 0) {
+        w->pathCount = w->pathCount - 1;
+        w->pathIndex = (w->pathIndex - 1) & 0xF;
+    }
+    w->SetState(9);                      /* 0x5241C9 */
+    return false;
+}
+
+/* the search for the next position (0x5243A6 to 0x52448D): slot 17 from the position to the target; then the waypoint,
+   the spread of the job list and state 6, or state 7 at the first failure and state 1 at the second */
+static bool WalkSearch(CWalking *w, WalkFrame &f, int &ret)
+{
+    int target = (w->nextPos == w->goal14) ? w->goal : w->nextPos;   /* 0x5243A6 */
+    int ok = VCallSearch(w, f.arg, target, &w->backCount) & 0xFF;     /* 0x5243C4 */
+    if (ok == 0) {                       /* 0x524466 */
+        if (f.noPathOnce) {              /* 0x524480 */
+            w->SetState(1);
+            return false;
+        }
+        f.noPathOnce = true;
+        w->SetState(7);
+        return false;
+    }
+    /* 0x5243CF: the next direction of the search buffer, the waypoint, and one step back in the buffer */
+    int dir = w->backDirs[w->backIndex];
+    w->waypoint = WALK_GOAL_STEPS[dir] + f.arg;
+    w->backCount = (uint8_t)(w->backCount - 1);
+    w->backIndex = (uint8_t)((w->backIndex - 1) & 0xF);
+    if (w->linkNext != 0 && w->linkPrev == 0) {   /* 0x524412 */
+        int sum = w->waypoint;           /* the waypoint plus the steps of the rest of the buffer */
+        int count = w->backCount;
+        for (int k = 0; k < count; k++) {
+            int idx = (w->backIndex - k) & 0xF;
+            sum += WALK_GOAL_STEPS[w->backDirs[idx]];
+        }
+        w->word44 = sum;                 /* 0x52444E */
+        w->SpreadJob(sum, 0x40000);      /* 0x523B20 */
+    }
+    w->SetState(6);                      /* 0x524459 */
+    (void)ret;
+    return false;
+}
+
+/* state 9 (0x5241D5) */
+static bool State9(CWalking *w, WalkFrame &f, int &ret)
+{
+    if (w->word44 != 0) {                /* 0x5241DA */
+        if (w->linkPrev == 0 && w->linkNext != 0) {   /* 0x5241FA */
+            bool skipCount = false;
+            if (w->word44 >= 0) {        /* 0x524202: the distance of the argument from word44 */
+                int wx = w->word44 & 0xFFFF;
+                int wy = w->word44 >> 16;
+                int d = util::HexDistance((f.arg & 0xFFFF) - wx, (f.arg >> 16) - wy);
+                if (d > 2)
+                    skipCount = true;    /* 0x52426D */
+            }
+            if (!skipCount) {            /* 0x524229: count the job list */
+                int members = 0;
+                int big = 0;
+                for (CWalking *m = w->linkNext; m != 0; m = m->linkNext) {
+                    if (VCallSlot13(m, 0) >= 6)
+                        big++;
+                    members++;
+                }
+                if (big > (members >> 2)) {   /* 0x524251 */
+                    w->word44 = -1;      /* 0x5246B6 */
+                    ret = VCallScan(w, f.arg, 0) | 0x10;
+                    return true;
+                }
+            }
+        } else {
+            w->word44 = 0;               /* 0x524266 */
+        }
+    }
+    /* 0x52426D */
+    if (w->nextPos == w->goal14)         /* 0x524271: the search */
+        return WalkSearch(w, f, ret);
+    if (w->pathCount == 0) {             /* 0x52427B */
+        w->SetState(8);
+        return false;
+    }
+    if (w->pathFlag == 0 && w->pathCount < 2) {   /* 0x524286 */
+        w->SetState(8);
+        return false;
+    }
+    /* 0x5242A3: the records of the argument's cell and of the next position's cell */
+    int argCell = CellOf(f.arg);
+    int v1 = VCallRecordValue(w, argCell);      /* slot 7 */
+    int v2 = VCallRecordIndex(w, argCell);      /* slot 16 */
+    int nextCell = CellOf(w->nextPos);
+    int v16 = VCallRecordIndex(w, nextCell);
+    if (VCallRecordValue(w, nextCell) != v1) {  /* 0x5242F8 */
+        w->SetState(8);
+        return false;
+    }
+    for (;;) {
+        /* 0x524300: the record of the next position is the argument's record: take the next path position */
+        bool hit = (v16 == v2);
+        if (!hit) {
+            /* the list of the record v16 holds v2 (a count byte, then words); none of them: the search */
+            uint8_t *list = *reinterpret_cast<uint8_t **>(WALK_RECORD_LISTS + 20 * v16);
+            int count = list[0];
+            if (count <= 0)
+                return WalkSearch(w, f, ret);
+            const uint8_t *words = list + 4;
+            bool found = false;
+            for (int i = 0; i < count; i++) {
+                int word = (int)(words[2 * i] | (words[2 * i + 1] << 8));
+                if (word == v2) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found)
+                return WalkSearch(w, f, ret);
+        }
+        /* 0x524339: the next position of the path ring, the ring steps back */
+        w->nextPos = w->pathRing[w->pathIndex];
+        if (w->pathCount > 0) {
+            w->pathCount = w->pathCount - 1;
+            w->pathIndex = (w->pathIndex - 1) & 0xF;
+        }
+        /* 0x524358 */
+        if (w->nextPos == w->goal14)
+            return WalkSearch(w, f, ret);
+        if (w->pathCount <= 0) {
+            w->SetState(8);
+            return false;
+        }
+        int nc = CellOf(w->nextPos);
+        v16 = VCallRecordIndex(w, nc);
+        if (VCallRecordValue(w, nc) != v1) {
+            w->SetState(8);
+            return false;
+        }
+    }
+}
+
+/* the step of the state of the walker (0x523F20: the jump table; a state above 9 is state 1 here) */
+static bool WalkStep(CWalking *w, WalkFrame &f, int &ret)
+{
+    int st = w->State();
+    if ((uint32_t)st > 9) {
+        w->SetState(1);
+        return false;
+    }
+    switch (st) {
+    case 0:                              /* 0x5244B8 */
+        ret = VCallScan(w, f.arg, 0) | 0x10;
+        return true;
+    case 1:                              /* 0x5244CD */
+        w->word44 = 0;
+        w->SetState(2);
+        ret = 0x48;
+        return true;
+    case 2:                              /* 0x5244E6 */
+        ret = VCallScan(w, f.arg, 0) | 0x50;
+        return true;
+    case 3: {                            /* 0x5244FB */
+        CWalking *next = w->linkNext;
+        CWalking *prev = w->linkPrev;
+        w->word44 = 0;
+        if (prev == 0 && next != 0)
+            w->SpreadJob(w->goal14, 0);  /* 0x523B20 */
+        if ((w->stateFlags & 0x40000) != 0) {   /* 0x524528 */
+            w->SetState(0);
+            ret = 0x18;
+            return true;
+        }
+        if ((w->stateFlags & 0x4000) != 0) {    /* 0x524544 */
+            w->SetState(4);
+            ret = 0x28;
+            return true;
+        }
+        w->SetState(5);                  /* 0x52455F */
+        ret = 0x28;
+        return true;
+    }
+    case 4:                              /* 0x524659 */
+        ret = 0x28;
+        return true;
+    case 5:                              /* 0x524575 */
+        ret = VCallScan(w, f.arg, 0) | 0x30;
+        return true;
+    case 6:                              /* 0x523F33 */
+        return State6(w, f, ret);
+    case 7:                              /* 0x52412E: GoalCheck with state 8, then the state it leaves */
+        w->SetState(8);
+        w->GoalCheck(f.arg);
+        {
+            int now = w->State();
+            if (now != 8)
+                S4R_Trace(kWalkStateText, now);
+        }
+        return false;
+    case 8:                              /* 0x52415C */
+        return State8(w, f, ret);
+    case 9:                              /* 0x5241D5 */
+        return State9(w, f, ret);
+    }
+    return false;
+}
+
+/* 0x523EA0 (thiscall, one argument; ret 4) */
+int CWalking::Walk(int pos)
+{
+    WalkFrame f;
+    f.arg = pos;
+    f.wayFailed = false;
+    f.blockedOnce = false;
+    f.noPathOnce = false;
+    /* 0x523EA0: a walker that is in no job list and not at its goal sets its position (slot 2) */
+    if (linkHead == 0 && this->pos != goal)
+        SetPosition(this->pos, stateFlags & 0xFFF43060);
+    /* 0x523EDB: a state outside 0 to 5 clears flag 0x20000 and checks the goal */
+    int st = State();
+    if (st < 0 || st > 5) {
+        stateFlags &= 0xFFFDFFFF;
+        GoalCheck(f.arg);
+    }
+    for (int step = 0; step < 0x20; step++) {
+        int ret = 0;
+        if (WalkStep(this, f, ret))
+            return ret;
+    }
+    SetState(7);                         /* 0x5244A2 */
+    return 8;
+}
+
+}
+}
+
+int CC_THISCALL S4R_CWalkingBase_Walk(game::movement::CWalking *self, int pos)
+{
+    return self->Walk(pos);
+}

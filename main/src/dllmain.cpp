@@ -182,6 +182,7 @@
 #include "game/movement/CWalkingCells.hpp"
 #include "game/movement/CWalkingNormal.hpp"
 #include "game/movement/CWalkingShip.hpp"
+#include "util/HexDistance.hpp"
 #include "game/movement/CWalkingWorker.hpp"
 #include "game/net/CClient.hpp"
 #include "game/net/CClientList.hpp"
@@ -1228,6 +1229,7 @@ static const hooks::Hook kHooks[] = {
 {0x00523A20, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CWalkingBase_SetPosition, "CWalkingBase::SetPosition"},
 {0x00523B20, {0x83, 0xEC, 0x14, 0x8B, 0x44}, (void *)S4R_CWalkingBase_SpreadJob, "CWalkingBase::SpreadJob"},
 {0x00523C90, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_CWalkingBase_GoalCheck, "CWalkingBase::GoalCheck"},
+{0x00523EA0, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_CWalkingBase_Walk, "CWalkingBase::Walk"},
 {0x00523AA0, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_CWalkingBase_SetFlagsAndAttach, "CWalkingBase::SetFlagsAndAttach"},
 {0x00523AD0, {0x8B, 0x91, 0xBC, 0x00, 0x00}, (void *)S4R_CWalkingBase_SetCurrent, "CWalkingBase::SetCurrent"},
 {0x00523940, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingBase_CellFlagClear, "CWalkingBase::CellFlagClear"},
@@ -1296,6 +1298,7 @@ static const hooks::Hook kHooks[] = {
     {0x00526040, {0x8B, 0x44, 0x24, 0x04, 0x81}, (void *)S4R_CWalking_UnregisterIfListed, "CWalking::UnregisterIfListed"},
     {0x00526010, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CWalking_Reregister, "CWalking::Reregister"},
     {0x0051BE00, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_CWalkingCells_Add, "CWalkingCells::Add"},
+{0x0051BBE0, {0x8B, 0x44, 0x24, 0x08, 0x53}, (void *)S4R_HexDirection, "HexDirection"},
     /* CBuildingSupplyPriority kind initializers (CBuildingSupplyPriority.cpp) */
     {0x004892A0, {0x6A, 0xFF, 0x68, 0x90, 0x4E}, (void *)S4R_CBuildingSupplyPriority_InitRomans, "CBuildingSupplyPriority Romans init"},
     {0x00489970, {0x6A, 0xFF, 0x68, 0x88, 0x4F}, (void *)S4R_CBuildingSupplyPriority_InitMayans, "CBuildingSupplyPriority Mayans init"},
