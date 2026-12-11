@@ -41,21 +41,21 @@ Original bytes replaced, per file (measured 2026-12-06, not measured again; the 
 | `CSavegame.cpp` | 1 | 1.5 K | writing a save game |
 | `CExtraCD.cpp` | 18 | 1.2 K | add-on detection |
 
-## Class coverage (2026-12-10)
+## Class coverage (2026-12-11)
 
 Measured from the binary's RTTI (`tools\rtti.py ..\..\S4_Main.exe`, 338 distinct class names) and the source tree
 (`class` or `struct` declarations under `main\src`). Approximate: the RTTI also lists library and template classes
 (MSVC runtime, BaseLib and the CRT helpers, for example `CRingBuffer`, `TSparseMap`, `BadClassID`), which are not game
-classes and are counted in the 240 below.
+classes and are counted in the 131 below.
 
 | | classes |
 |---|---:|
 | distinct class names in the binary (RTTI) | 338 |
-| declared in the source (rebuilt, or declared for a rebuilt function) | 98 |
-| named in a hook (`kHooks`) | 93 |
-| not declared in the source (the rest: library classes, and game classes not rebuilt yet) | 240 |
+| declared in the source (rebuilt, or declared for a rebuilt function) | 207 |
+| named in a hook (`kHooks`) | 197 |
+| not declared in the source (the rest: library classes, and game classes not rebuilt yet) | 131 |
 
-The per-class list, with each class's status, is in `docs/class-coverage.md` (149 declared and hooked, 11 declared only, 176 not declared, of 336 distinct names).
+The per-class list, with each class's status, is in `docs/class-coverage.md` (196 declared and hooked, 11 declared only, 131 not declared, of 338 distinct names).
 
 By family (the RTTI counts of game classes): menu states 41, of which 36 have hooks; AI classes 59, of which the
 manager, the base, the evaluation, attack, Squads and Dark Tribe families are declared (see the AI item above); entities
@@ -166,5 +166,5 @@ machine) before it is called done.
 are rebuilt, see the README CWalking rows; CAStar64*); network (CSimpleNet, CGameHost, CClient, about 20 KB, needs
 multiplayer tests); the in-game GUI dialog procedures (about 130 KB, 7.5 KB done).
 
-Coverage numbers above were measured again on 2026-12-10 (Ghidra Funcs.java, the same method). The per-file table
+Coverage numbers above were measured on 2026-12-11 with `tools\gen_class_coverage.py` (the RTTI names, the source declarations and the kHooks names; it writes docs\class-coverage.md). The earlier figures of 2026-12-10 came from Ghidra Funcs.java. The per-file table
 is the 2026-12-06 measure.
