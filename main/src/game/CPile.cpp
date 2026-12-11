@@ -5,6 +5,7 @@
  */
 #include "s4.h"
 #include "game/CPile.hpp"
+#include "game/ObjectIds.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/EntityLoad.hpp"
 #include "game/SaveStream.hpp"
@@ -182,9 +183,20 @@ void CPile::FreeBlock(void *block)
     PILE_POOL->freeHead = local;
 }
 
+/* 0x402DB0 (cdecl, one argument; ret 0): the id if the object at the id is a pile, else 0 */
+unsigned CPile::IdIfPile(unsigned id)
+{
+    ObjectBase *obj = g_objects[id];
+    if (obj && obj->kind == ObjectKind::Pile)
+        return id;
+    return 0;
+}
+
 }
 
 /* the hook entries */
+unsigned CC_CDECL S4R_CPile_IdIfPile(unsigned id) { return game::simulation::CPile::IdIfPile(id); }
+
 game::simulation::CPile *CC_THISCALL S4R_CPile_Construct(game::simulation::CPile *self, int x, int y, uint8_t pileKind, int amount,
                                                          uint8_t roleOwned, game::roles::IPileRole *role, int id, uint8_t byte4A,
                                                          uint8_t byte49, uint16_t word4C, uint16_t word4E)

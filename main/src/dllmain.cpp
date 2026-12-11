@@ -101,6 +101,7 @@
 #include "game/CSettler.hpp"
 #include "game/CBuilding.hpp"
 #include "game/CPile.hpp"
+#include "game/CellRecordMap.hpp"
 #include "game/CObjectLists.hpp"
 #include "game/MovingEntity.hpp"
 #include "game/StateList.hpp"
@@ -1389,6 +1390,8 @@ static const hooks::Hook kHooks[] = {
     {0x00419C70, {0x6A, 0xFF, 0x68, 0x18, 0x1F}, (void *)S4R_CPile_Destruct, "game::simulation::CPile::Destruct"},
     {0x00419C50, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CPile_ScalarDeleting, "game::simulation::CPile::ScalarDeleting"},
     {0x0041A0F0, {0x8A, 0x0D, 0x74, 0xCF, 0x68}, (void *)S4R_CPile_FreeBlock, "game::simulation::CPile::FreeBlock"},
+    {0x00402DB0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CPile_IdIfPile, "game::simulation::CPile::IdIfPile"},
+    {0x0041B9D0, {0x8B, 0x4C, 0x24, 0x08, 0x53}, (void *)S4R_CellRecordMap_Find, "game::simulation::CellRecordMap::Find"},
     {0x004BE8E0, {0x6A, 0xFF, 0x68, 0xFB, 0x6C}, (void *)game::states::addons::CStateAOCampaignBonus::Create, "CStateAOCampaignBonus factory"},
     {0x004BE940, {0x6A, 0xFF, 0x68, 0x18, 0x6D}, (void *)S4R_CStateAOCampaignBonus_ctor, "CStateAOCampaignBonus ctor"},
     {0x004BE9D0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateAOCampaignBonus_DeletingDtor, "CStateAOCampaignBonus deleting dtor"},

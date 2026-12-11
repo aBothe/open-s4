@@ -63,6 +63,10 @@ public:
        original), then it goes to the free head. */
     static void FreeBlock(void *block);
 
+    /* 0x402DB0 (cdecl, one argument: the object id; ret 0): the id when the object at that id is a pile (kind
+       ObjectKind::Pile), else 0. The shared object table is read with the id as its index (no range check, as the original). */
+    static unsigned IdIfPile(unsigned id);
+
     /* the fields, by the original's offsets; the names come from the code that reads or writes them */
     uint8_t  byte24;                 /* +0x24: zeroed by the constructor */
     uint8_t  byte25;                 /* +0x25: zeroed by the constructor */
@@ -120,5 +124,6 @@ game::simulation::CPile *CC_THISCALL S4R_CPile_ConstructForLoad(game::simulation
 void CC_THISCALL S4R_CPile_Destruct(game::simulation::CPile *self);
 game::simulation::CPile *CC_THISCALL S4R_CPile_ScalarDeleting(game::simulation::CPile *self, unsigned flags);
 void CC_CDECL S4R_CPile_FreeBlock(void *block);
+unsigned CC_CDECL S4R_CPile_IdIfPile(unsigned id);
 
 #endif
