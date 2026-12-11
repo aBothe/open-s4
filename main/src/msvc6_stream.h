@@ -13,6 +13,8 @@
  * one, a byte as a bool through OutBoolByte (the callee reads the low byte of the value as it is). Overloads are not
  * used: the slot is chosen by the name.
  *
+ * The methods are defined out of line in msvc6_stream.cpp: each import is called from one place.
+ *
  * The classes have no data: an OStream * or IStream * is the address of the MSVCP60 object.
  */
 #ifndef S4R_MSVC6_STREAM_H
@@ -24,91 +26,25 @@ namespace msvc6 {
 
 class OStream {
 public:
-    /* operator<<(ostream &, char): a free function (cdecl), the stream first */
-    OStream *OutChar(char c)
-    {
-        return (OStream *)((void *(CC_CDECL *)(void *, char))IAT_PTR(0x005C14E0))(this, c);
-    }
-
-    /* member operator<< of ostream */
-    OStream *OutUInt(unsigned v)
-    {
-        return (OStream *)((void *(CC_THISCALL *)(void *, unsigned))IAT_PTR(0x005C157C))(this, v);
-    }
-
-    OStream *OutBool(bool v)
-    {
-        return (OStream *)((void *(CC_THISCALL *)(void *, bool))IAT_PTR(0x005C1574))(this, v);
-    }
-
-    OStream *OutInt(int v)
-    {
-        return (OStream *)((void *(CC_THISCALL *)(void *, int))IAT_PTR(0x005C158C))(this, v);
-    }
-
-    OStream *OutShort(short v)
-    {
-        return (OStream *)((void *(CC_THISCALL *)(void *, short))IAT_PTR(0x005C159C))(this, v);
-    }
-
-    OStream *OutUShort(unsigned v)
-    {
-        return (OStream *)((void *(CC_THISCALL *)(void *, unsigned))IAT_PTR(0x005C15B0))(this, v);
-    }
-
-    /* operator<<(bool) with the value pushed as it is (a dword whose low byte is the bool) */
-    OStream *OutBoolByte(uint32_t v)
-    {
-        return (OStream *)((void *(CC_THISCALL *)(void *, uint32_t))IAT_PTR(0x005C1574))(this, v);
-    }
-
-    /* ostream::put(char) */
-    OStream *OutPut(char c)
-    {
-        return (OStream *)((void *(CC_THISCALL *)(void *, char))IAT_PTR(0x005C15B4))(this, c);
-    }
-
-    /* the separator of a field: a space */
-    OStream *OutSpace()
-    {
-        return OutChar(' ');
-    }
+    OStream *OutChar(char c);        /* operator<<(ostream &, char): a free function (cdecl), the stream first */
+    OStream *OutUInt(unsigned v);    /* member operator<< of ostream */
+    OStream *OutBool(bool v);
+    OStream *OutInt(int v);
+    OStream *OutShort(short v);
+    OStream *OutUShort(unsigned v);
+    OStream *OutBoolByte(uint32_t v); /* operator<<(bool) with the value pushed as it is (a dword whose low byte is the bool) */
+    OStream *OutPut(char c);         /* ostream::put(char) */
+    OStream *OutSpace();             /* the separator of a field: a space */
 };
 
 class IStream {
 public:
-    /* member operator>> of istream: the value's address */
-    IStream *InUInt(unsigned *p)
-    {
-        return (IStream *)((void *(CC_THISCALL *)(void *, unsigned *))IAT_PTR(0x005C1584))(this, p);
-    }
-
-    /* the bool's address (the callee writes its byte) */
-    IStream *InBool(void *p)
-    {
-        return (IStream *)((void *(CC_THISCALL *)(void *, void *))IAT_PTR(0x005C1554))(this, p);
-    }
-
-    IStream *InShort(short *p)
-    {
-        return (IStream *)((void *(CC_THISCALL *)(void *, short *))IAT_PTR(0x005C151C))(this, p);
-    }
-
-    IStream *InInt(int *p)
-    {
-        return (IStream *)((void *(CC_THISCALL *)(void *, int *))IAT_PTR(0x005C1588))(this, p);
-    }
-
-    IStream *InUShort(uint16_t *p)
-    {
-        return (IStream *)((void *(CC_THISCALL *)(void *, uint16_t *))IAT_PTR(0x005C1580))(this, p);
-    }
-
-    /* istream::read(char *, count) */
-    IStream *InRead(char *p, int n)
-    {
-        return (IStream *)((void *(CC_THISCALL *)(void *, char *, int))IAT_PTR(0x005C1590))(this, p, n);
-    }
+    IStream *InUInt(unsigned *p);    /* member operator>> of istream: the value's address */
+    IStream *InBool(void *p);        /* the bool's address (the callee writes its byte) */
+    IStream *InShort(short *p);
+    IStream *InInt(int *p);
+    IStream *InUShort(uint16_t *p);
+    IStream *InRead(char *p, int n); /* istream::read(char *, count) */
 };
 
 }
