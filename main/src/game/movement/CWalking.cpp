@@ -13,6 +13,7 @@
 #include "game/movement/CWalkingWorker.hpp"
 #include "game/movement/CWalkingCatapult.hpp"
 #include "game/movement/CWalkingShip.hpp"
+#include "util/HexDistance.hpp"
 
 namespace game {
 namespace movement {
@@ -26,10 +27,53 @@ namespace movement {
    the cost (0 = closed). */
 #define WALK_CELL_FLAGS   (*(uint8_t **)0x00681CF0)
 #define WALK_CELL_COST    (*(uint16_t **)0x00681E08)
-/* by walker index: the record number (a pointer at 0x9A4124, as above); the records (20 bytes each) are a plain
-   array at 0x9040F8: +0 a dword (low nibble: kind), +4 a dword whose low word is read by RecordValue */
+/* the record number by index (a pointer at 0x9A4124): RecordValue and RecordIndex read it by their argument, which
+   is a walker index in the names of those methods; GoalCheck (slot 7) passes a cell index, so the table is per cell
+   as far as the listing shows. The records (20 bytes each) are a plain array at 0x9040F8: +0 a dword (low nibble:
+   kind), +4 a dword whose low word is the value */
 #define WALK_INDEX_RECORD (*(uint16_t **)0x009A4124)
 #define WALK_RECORDS      ((uint8_t *)0x009040F8)
+/* the record number of each cell (a pointer at 0x681DFC, a word per cell), used by SpreadJob and GoalCheck */
+#define WALK_CELL_RECORD  (*(uint16_t **)0x00681DFC)
+#define WALK_ROW_WIDTH    (*(int *)0x006829A8)
+/* the spiral of SpreadJob: entry k (1 to 0xFA0) is the step (dx, dy) as two signed bytes at 4k and 4k+1 */
+#define WALK_SPIRAL       ((int8_t *)0x0066E6EC)
+#define WALK_SPIRAL_LAST  0xFA0
+/* the six cell offsets of the cells around a walker (filled at run time) and the six packed steps of a goal */
+#define WALK_NEAR_CELLS   ((int *)0x00681E20)
+#define WALK_GOAL_STEPS   ((int *)0x005F7FC8)
+/* the trace of GoalCheck for a cell without a record value (the original's text at 0x6608A0) */
+#define WALK_GOALCHECK_TRACE "### CWalkingBase::GoalCheck(): Current sector id is 0! (%i, %i), is blocked land %i, owner %i, sector %i, eco-sector %i, entity %i, not blocked %i. ###"
+
+/* a record's dword at offset 0 or 4 */
+static uint32_t RecordDword(int rec, int offset)
+{
+    return *(uint32_t *)(WALK_RECORDS + rec * 20 + offset);
+}
+
+/* the value (low word of +4) of the record of a cell */
+static int CellRecordValue(int cell)
+{
+    return (int)(RecordDword(WALK_CELL_RECORD[cell], 4) & 0xFFFF);
+}
+
+/* the next entry of the spiral: 1 after the last one (0xFA0) */
+static int NextSpiral(int k)
+{
+    return k + 1 > WALK_SPIRAL_LAST ? 1 : k + 1;
+}
+
+/* the value of a walker's virtual slot 7 (RecordValue in the base; an override in Worker and Catapult) */
+static int VirtRecordValue(CWalking *w, int index)
+{
+    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 7))(w, index);
+}
+
+/* the value of a walker's virtual slot 5 (CellFlagClear in the base; overridden in Worker, Catapult and Ship) */
+static int VirtCellFlagClear(CWalking *w, int cell)
+{
+    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 5))(w, cell);
+}
 
 /* the cell list entry: a head id and a count (the count is a short) */
 struct WalkCellList {
@@ -309,6 +353,102 @@ void CWalking::SetState(int value)
     pad0B = (uint8_t)((uint32_t)value >> 24);
 }
 
+/* 0x523B20 (thiscall, two arguments: center, flags; ret 8). The name is a guess. The walkers after this one in its
+   job list each go to a cell of the spiral (0x66E6EC, from entry 1): the first cell whose record value is the centre
+   cell's, that is not blocked and lies in the grid (both coordinates below the row width, compared as unsigned).
+   Each walker gets SetPosition (slot 2, the same function in all five vtables, so a direct call) with the cell's
+   position and this walker's flags (+0x30 or'ed with the argument, masked). The search has no bound: the counter at
+   [esp+0x14] is written and never tested, so a list with no such cell does not end (BUGS.md 132). */
+void CWalking::SpreadJob(int center, int flags)
+{
+    int x0 = center & 0xFFFF;
+    int y0 = center >> 16;
+    int width = WALK_ROW_WIDTH;
+    int value0 = CellRecordValue(y0 * width + x0);
+    if (value0 == 0)
+        return;
+    CWalking *w = linkNext;
+    if (w == 0)
+        return;
+    int k = 1;
+    while (w != 0) {
+        int x, y;
+        for (;;) {
+            x = x0 + 2 * WALK_SPIRAL[k * 4];
+            y = y0 + 2 * WALK_SPIRAL[k * 4 + 1];
+            if ((uint32_t)y < (uint32_t)width && (uint32_t)x < (uint32_t)width) {
+                int cell = y * width + x;
+                if (CellRecordValue(cell) == value0 && (WALK_CELL_FLAGS[cell] & 1) == 0)
+                    break;
+            }
+            k = NextSpiral(k);
+        }
+        w->SetPosition((y << 16) + x, (stateFlags | flags) & 0xFFF43060);
+        k = NextSpiral(k);
+        w = w->linkNext;
+    }
+}
+
+/* 0x523C90 (thiscall, one argument: pos; ret 4). The name is the original's own: the trace text says
+   CWalkingBase::GoalCheck(). It decides the state from the goal (+0x10), the cell of the goal (+0x20) and the
+   copy of the goal (+0x14), by the record values of the cells (slot 7). Flag 0x1000 of +0x30 selects the distance
+   test (HexDistance of the goal's offset, 0x51BCA0). A cell with no record value (0) is traced and sets state 1. */
+void CWalking::GoalCheck(int pos)
+{
+    int x = pos & 0xFFFF;
+    int y = pos >> 16;
+    int width = WALK_ROW_WIDTH;
+    int cell = y * width + x;
+    int v = VirtRecordValue(this, cell);
+    if (v == 0) {
+        int blocked = WALK_CELL_FLAGS[cell] & 1;
+        int rec = WALK_CELL_RECORD[cell];
+        int kind = (int)(RecordDword(rec, 0) & 0xF);
+        uint32_t word4 = RecordDword(rec, 4);
+        int lo = (int)(word4 & 0xFFFF);
+        int hi = (int)(word4 >> 16);
+        int cost = blocked ? 0 : (int)WALK_CELL_COST[cell];
+        int flag = VirtCellFlagClear(this, cell) & 0xFF;
+        S4R_Trace(WALK_GOALCHECK_TRACE, x, y, blocked, kind, lo, hi, cost, flag);
+        SetState(1);
+        return;
+    }
+    if ((stateFlags & 0x1000) == 0) {
+        if (pos == goal) {
+            SetState(3);
+            return;
+        }
+        if ((stateFlags & 0x40) != 0)
+            return;
+        if (v == VirtRecordValue(this, cell20))
+            return;
+        SetState(1);
+        return;
+    }
+    int dx = (goal & 0xFFFF) - x;
+    int dy = (goal >> 16) - y;
+    if (util::HexDistance(dx, dy) <= 1) {
+        SetState(3);
+        return;
+    }
+    if (v == VirtRecordValue(this, cell20)) {
+        goal14 = goal;
+        return;
+    }
+    int g = goal14;
+    int cell14 = (g >> 16) * width + (g & 0xFFFF);
+    if (v == VirtRecordValue(this, cell14))
+        return;
+    for (int k = 0; k < 6; k++) {
+        int nearCell = cell20 + WALK_NEAR_CELLS[k];
+        if (v == VirtRecordValue(this, nearCell)) {
+            goal14 = goal + WALK_GOAL_STEPS[k];
+            return; /* the original's test "k < 6" after this store is always true here */
+        }
+    }
+    SetState(1);
+}
+
 /* 0x523AD0 (thiscall, two arguments: pos, flags): the current position is pos. A walker in no job list (+0xBC
    is 0) sets its goal through the virtual slot 2 (pos, flags). A walker in a job list (0x523AF1): when its dword at
    +0x08 is 1 to 5, its goal is cleared through slot 2 with flags | 0x40000; otherwise nothing more. The dword at
@@ -369,6 +509,8 @@ void CC_FASTCALL S4R_CWalkingBase_DestroyBase(game::movement::CWalking *self) { 
 void *CC_THISCALL S4R_CWalkingBase_DeletingDestructor(game::movement::CWalking *self, int flags) { return self->DeletingDestructor(flags); }
 void *CC_THISCALL S4R_CWalking_AbstractDeletingDestructor(game::movement::CWalking *self, int flags) { return self->AbstractDeletingDestructor(flags); }
 void CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags) { self->SetPosition(pos, flags); }
+void CC_THISCALL S4R_CWalkingBase_SpreadJob(game::movement::CWalking *self, int center, int flags) { self->SpreadJob(center, flags); }
+void CC_THISCALL S4R_CWalkingBase_GoalCheck(game::movement::CWalking *self, int pos) { self->GoalCheck(pos); }
 void CC_THISCALL S4R_CWalkingBase_SetFlagsAndAttach(game::movement::CWalking *self, game::movement::CWalking *target, int flags) { self->SetFlagsAndAttach(target, flags); }
 void CC_THISCALL S4R_CWalkingBase_SetCurrent(game::movement::CWalking *self, int pos, int flags) { self->SetCurrent(pos, flags); }
 int CC_THISCALL S4R_CWalkingBase_CellFlagClear(game::movement::CWalking *self, int cell) { return self->CellFlagClear(cell); }
