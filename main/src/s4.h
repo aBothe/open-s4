@@ -385,6 +385,7 @@ void S4R_SendCommand(unsigned type, unsigned wParam = 0, unsigned lParam = 0);
 bool S4R_AutoStartBriefingParam(int *param);
 /* test switch: S4REBUILD_MAP=<map file> starts that map at once (CStateBriefing.cpp); false when not set */
 bool S4R_StartMapFromEnv();
+bool S4R_LoadSaveFromEnv(); /* S4REBUILD_LOAD=<name>: the save Save\<name>.exe at the start (SaveLoader.cpp) */
 
 /* CStateLocalType.cpp */
 int   CC_CDECL    S4R_GetCampaignProgress(int campaign);                                      /* 0x4e9470 */
