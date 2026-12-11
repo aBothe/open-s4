@@ -153,7 +153,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
     switch (ev->type) {
     case PIONEER_EVENT_TARGET:
         settler->field14 = (settler->field14 & ~0x8000) | SETTLER_FLAG_GOAL;
-        ORIG_454010(settler);
+        game::roles::GoalTable::SendOwnGoal(settler);
         NotifyGui(0x15, (int)settler->byte20 >> 4, (int)settler->id, (int)ev->objectId);
         return;
 
@@ -213,7 +213,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
         ORIG_455660((int)settler->id, (int)(value & 0xFFFF), (int)value >> 16);
         ORIG_526010(settler);
         settler->field14 = (settler->field14 & ~0x8000) | 0x2100;
-        ORIG_454010(settler);
+        game::roles::GoalTable::SendOwnGoal(settler);
         NotifyGui(0x15, (int)settler->byte20 >> 4, (int)settler->id, (int)word20);
         return;
     }

@@ -6,6 +6,7 @@
 #include "game/roles/settlers/CFleeRole.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/roles/RoleEvent.hpp"
+#include "game/roles/GoalTable.hpp"
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 
@@ -54,7 +55,7 @@ void CFleeRole::Begin(game::simulation::ObjectBase *settler)
 {
     ORIG_526010(settler);
     CreateTask(settler);
-    ORIG_454010(settler);
+    game::roles::GoalTable::SendOwnGoal(settler);
     settler->SetTaskByManager(1);
     byte6 = 1;
 }

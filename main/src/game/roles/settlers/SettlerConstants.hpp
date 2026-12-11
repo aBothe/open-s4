@@ -12,8 +12,6 @@
 #define SETTLER_QUEUE_REF      0x58
 #define SETTLER_QUEUE_NODE     0x5C
 
-/* 0x454010 (thiscall, the settler; ret 0): the settler's call (the per-role notes: "settler") */
-#define ORIG_454010(s)                ((void (CC_THISCALL *)(void *))0x00454010)(s)
 /* 0x452F40 (thiscall, the settler; ret 4): the walk check, returns the result as a byte */
 #define ORIG_452F40(s, o)             ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x00452F40)(s, o)
 /* 0x459470 (thiscall, the settler, its object and a value; ret 8): the base release of the role, returns a byte */

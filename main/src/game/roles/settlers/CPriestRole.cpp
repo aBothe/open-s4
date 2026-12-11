@@ -215,7 +215,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
             int dy = (pos >> 16) - (settler->pos >> 16);
             At<uint8_t>(settler, 0x44) = ORIG_51BAC0(dx, dy);
         } else {
-            ORIG_454010(settler);
+            game::roles::GoalTable::SendOwnGoal(settler);
         }
         return;
     }

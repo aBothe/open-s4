@@ -30,10 +30,21 @@ void GoalTable::Send(game::simulation::ObjectBase *settler, unsigned kind, uint1
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(settler, SETTLER_VT_GOAL))(settler, result, (int)word);
 }
 
+/* 0x454010 (thiscall, the settler; ret 0): the kind is the low nibble of the byte at +0x20, the word is the word at +0x0C */
+void GoalTable::SendOwnGoal(game::simulation::ObjectBase *settler)
+{
+    Send(settler, settler->byte20 & 0xF, settler->word0C);
+}
+
 }
 }
 
 int CC_THISCALL S4R_GoalTable_Lookup(game::roles::GoalTable *self, unsigned kind, unsigned word)
 {
     return game::roles::GoalTable::Lookup(self, kind, word);
+}
+
+void CC_THISCALL S4R_GoalTable_SendOwnGoal(game::simulation::ObjectBase *settler)
+{
+    game::roles::GoalTable::SendOwnGoal(settler);
 }
