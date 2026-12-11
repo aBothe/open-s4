@@ -95,6 +95,13 @@
 #include "game/CHive.hpp"
 #include "game/CNotifyExceptMushroomfarmer.hpp"
 #include "util/MinHeap.hpp"
+#include "util/HexDistance.hpp"
+#include "game/movement/CAStar64.hpp"
+#include "game/movement/CAStar64Normal.hpp"
+#include "game/movement/CAStar64Worker.hpp"
+#include "game/movement/CAStar64Catapult.hpp"
+#include "game/movement/CAStar64Ship.hpp"
+#include "game/movement/CAStar64SelfTest.hpp"
 #include "game/CEndStatistic.hpp"
 #include "game/CGameType.hpp"
 #include "game/CHJBMgr.hpp"
@@ -2189,6 +2196,28 @@ static const hooks::Hook kHooks[] = {
     /* the open list of the path search (util/MinHeap.cpp): sift up and sift down of the min-heap at 0x8079E0 */
     {0x0051A0D0, {0x8B, 0x54, 0x24, 0x04, 0x53}, (void *)S4R_MinHeap_SiftUp, "util::MinHeap::SiftUp"},
     {0x0051A120, {0x83, 0xEC, 0x08, 0x8B, 0x54}, (void *)S4R_MinHeap_SiftDown, "util::MinHeap::SiftDown"},
+    /* the CAStar64 path search (game/movement/CAStar64*.cpp): constructors, setups, callbacks, the search and its helpers */
+    {0x005186C0, {0xC7, 0x05, 0x00, 0xFE, 0x81}, (void *)S4R_CAStar64Normal_Construct, "CAStar64Normal::Construct"},
+    {0x005186E0, {0xC7, 0x05, 0xF0, 0xFD, 0x81}, (void *)S4R_CAStar64Worker_Construct, "CAStar64Worker::Construct"},
+    {0x00518700, {0xC7, 0x05, 0x04, 0xFE, 0x81}, (void *)S4R_CAStar64Catapult_Construct, "CAStar64Catapult::Construct"},
+    {0x00518720, {0xC7, 0x05, 0xD8, 0x79, 0x80}, (void *)S4R_CAStar64Ship_Construct, "CAStar64Ship::Construct"},
+    {0x00519C80, {0xC7, 0x05, 0x3C, 0xFE, 0x81}, (void *)S4R_CAStar64Normal_Setup, "CAStar64Normal::Setup"},
+    {0x00519D50, {0xA1, 0xE4, 0x79, 0x81, 0x00}, (void *)S4R_CAStar64Worker_Setup, "CAStar64Worker::Setup"},
+    {0x00519E80, {0xC7, 0x05, 0x3C, 0xFE, 0x81}, (void *)S4R_CAStar64Catapult_Setup, "CAStar64Catapult::Setup"},
+    {0x00519F20, {0xC7, 0x05, 0x3C, 0xFE, 0x81}, (void *)S4R_CAStar64Ship_Setup, "CAStar64Ship::Setup"},
+    {0x00519CA0, {0xA1, 0xF0, 0x1C, 0x68, 0x00}, (void *)S4R_CAStar64Normal_CellPassable, "CAStar64Normal::CellPassable"},
+    {0x00519CB0, {0x56, 0x57, 0x8B, 0xFA, 0x8B}, (void *)S4R_CAStar64Normal_CellCost, "CAStar64Normal::CellCost"},
+    {0x00519DB0, {0x8B, 0x15, 0x24, 0x41, 0x9A}, (void *)S4R_CAStar64Worker_CellPassable, "CAStar64Worker::CellPassable"},
+    {0x00519DE0, {0x56, 0x57, 0x8B, 0xFA, 0x8B}, (void *)S4R_CAStar64Worker_CellCost, "CAStar64Worker::CellCost"},
+    {0x00519EA0, {0x8B, 0x15, 0x9C, 0x29, 0x68}, (void *)S4R_CAStar64Catapult_CellPassable, "CAStar64Catapult::CellPassable"},
+    {0x00519EC0, {0x56, 0x33, 0xF6, 0x83, 0xFA}, (void *)S4R_CAStar64Catapult_CellCost, "CAStar64Catapult::CellCost"},
+    {0x00519F40, {0xA1, 0xC8, 0x94, 0xA0, 0x00}, (void *)S4R_CAStar64Ship_CellPassable, "CAStar64Ship::CellPassable"},
+    {0x00519F60, {0xA1, 0xC8, 0x94, 0xA0, 0x00}, (void *)S4R_CAStar64Ship_CellCost, "CAStar64Ship::CellCost"},
+    {0x005194B0, {0x8B, 0x44, 0x24, 0x0C, 0x83}, (void *)S4R_CAStar64_Search, "CAStar64::Search"},
+    {0x00519920, {0x83, 0xEC, 0x08, 0x8B, 0x4C}, (void *)S4R_CAStar64_SetupWindow, "CAStar64::SetupWindow"},
+    {0x00519B70, {0x57, 0x8B, 0x7C, 0x24, 0x08}, (void *)S4R_CAStar64_VisitedTest, "CAStar64::VisitedTest"},
+    {0x00519B10, {0x56, 0x8B, 0x35, 0xE8, 0xF9}, (void *)S4R_CAStar64_BackStep, "CAStar64::BackStep"},
+    {0x0051BCA0, {0x56, 0x57, 0x8B, 0xC1, 0x8B}, (void *)S4R_HexDistance, "util::HexDistance"},
     /* notify filter (game/CNotifyExceptMushroomfarmer.cpp): slot 0 of the class */
     {0x0042E700, {0x8B, 0x44, 0x24, 0x04, 0x80}, (void *)S4R_CNotifyExceptMushroomfarmer_Filter, "CNotifyExceptMushroomfarmer::Filter"},
     /* remaining infrastructure (docs/remaining-infrastructure.md): CBBObject, CPlayerGameData, CStatisticArchive, CMessageStack(s) and CSystemEventHandler dtors */
@@ -2329,6 +2358,11 @@ static void InstallHooks()
     S4R_Log("%u of %u rebuilt functions installed", ok, (unsigned)HOOK_COUNT);
     if (skipped)
         S4R_Log("%u left out by S4REBUILD_SKIP=%s", skipped, skip);
+
+    /* test switch (not part of the original): S4REBUILD_SELFTEST=astar runs the path search's self-test on a synthetic map */
+    char selfTest[16] = {0};
+    if (GetEnvironmentVariableA("S4REBUILD_SELFTEST", selfTest, sizeof selfTest) && lstrcmpA(selfTest, "astar") == 0)
+        game::movement::CAStar64SelfTest();
 }
 
 /*

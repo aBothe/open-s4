@@ -74,10 +74,10 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAnimal | 5C2F90 | covered (declared, hooked) | game/animals/CAnimal.hpp | 19 |
 | CAnimalRanchRole | 5C41C0 | covered (declared, hooked) | game/roles/buildings/CAnimalRanchRole.hpp | 4 |
 | CAnyWherePileRole | 5C36B4 | covered (declared, hooked) | game/roles/piles/CAnyWherePileRole.hpp | 11 |
-| CAStar64Catapult | 5F7CDC | not declared |  | 0 |
-| CAStar64Normal | 5F7CCC | not declared |  | 0 |
-| CAStar64Ship | 5F7CE4 | not declared |  | 0 |
-| CAStar64Worker | 5F7CD4 | not declared |  | 0 |
+| CAStar64Catapult | 5F7CDC | covered (declared, hooked) | game/movement/CAStar64Catapult.hpp | 4 |
+| CAStar64Normal | 5F7CCC | covered (declared, hooked) | game/movement/CAStar64Normal.hpp | 4 |
+| CAStar64Ship | 5F7CE4 | covered (declared, hooked) | game/movement/CAStar64Ship.hpp | 4 |
+| CAStar64Worker | 5F7CD4 | covered (declared, hooked) | game/movement/CAStar64Worker.hpp | 4 |
 | CBarrackRole | 5C439C | covered (declared, hooked) | game/roles/buildings/CBarrackRole.hpp | 11 |
 | CBarracksInfo | 5D73F0 | covered (declared, hooked) | game/info/CBarracksInfo.hpp | 2 |
 | CBBObject | 5D6FE0 | covered (declared, hooked) | util/CBBObject.hpp | 1 |
@@ -181,7 +181,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CMushroomFarmerRole | 5C7B54 | covered (declared, hooked) | game/roles/settlers/CMushroomFarmerRole.hpp | 3 |
 | CNet_Event | 603F70 | not declared |  | 0 |
 | CNetInputProcessor | 5D7B6C | not declared |  | 0 |
-| CNotifyExceptMushroomfarmer | 5C5318 | not declared |  | 0 |
+| CNotifyExceptMushroomfarmer | 5C5318 | covered (declared, hooked) | game/CNotifyExceptMushroomfarmer.hpp | 1 |
 | CPersistence | 5C2224 | declared only | game/CPersistence.hpp | 0 |
 | CPile | 5C3A80 | covered (declared, hooked) | game/CPile.hpp | 9 |
 | CPioneerRole | 5C7CB0 | covered (declared, hooked) | game/roles/settlers/CPioneerRole.hpp | 2 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 201, declared only 11, not declared 126, of 338 distinct names.
+Totals: covered 206, declared only 11, not declared 121, of 338 distinct names.
