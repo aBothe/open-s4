@@ -1,4 +1,4 @@
-/*
+﻿/*
  * game/movement/astar/AStarTilingFindPath.cpp - AStarTiling::FindPath (0x518730), a literal translation.
  *
  * The original keeps its state in a 0x81050-byte stack frame; here the frame is g_frame and every stack access is an
@@ -7,9 +7,10 @@
  * SiftDown through the frame, the same instructions as 0x51A010 and 0x51A060). The callbacks are the function pointers
  * the mode code stores at 0x81FE08, 0x81FE18 and 0x81FE24; they are read at each call, as the original does.
  *
- * Frame offsets: 0x4105C is the count of the candidate list, 0x41060 the heap (count, then items), 0x5C the visited bits
- * (0x1000 bytes), 0x105C the candidate records (8 bytes each: the cost dword, the parent word at +4, the closed byte at
- * +6, the cost byte at +7), A1, A3 and A4 the arguments.
+ * Frame offsets: 0x4105C is the heap object (its count at +0 is also the candidate list count; the items follow at +4 + 8i:
+ * key 0x41060 + 8i, value 0x41064 + 8i), 0x5C the visited bits (0x1000 bytes), 0x105C the candidate records (8 bytes each:
+ * the cost dword, the parent word at +4, the closed byte at +6, the cost byte at +7), 0x50 the popped tile, A1..A4 the
+ * arguments. The original's push instructions shift its esp-relative operands by 4; the offsets here are the frame's own.
  */
 #include "s4.h"
 #include "game/movement/astar/AStarTiling.hpp"
@@ -28,6 +29,7 @@ uint8_t g_frame[0x81080];
 
 #define A1 0x81064u
 #define A3 0x8106Cu
+#define A2 0x81068u
 #define A4 0x81070u
 
 #define G8(a)  (*reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(a)))
@@ -38,15 +40,16 @@ typedef uint32_t(CC_FASTCALL *CostFn)(uint32_t ecx, uint32_t edx);
 
 inline int MapWidth() { return *reinterpret_cast<int *>(0x006829A8); }
 inline uint32_t TilePos(uint32_t tile) { return G32(0x00904100 + tile * 20); }
-inline uint32_t TileFlags(uint32_t tile) { return G32(0x009040F8 + tile * 20); }
 
+/* The heap object is at frame 0x4105C (its count at +0 is the list count, the items at +4 + 8i: key 0x41060 + 8i, value
+   0x41064 + 8i). The original's push instructions shift the esp-relative operands by 4, so the sift calls see this base. */
 inline void FrameSiftUp(uint32_t index)
 {
-    reinterpret_cast<util::MinHeap *>(g_frame + 0x41060)->SiftUp(static_cast<int>(index));
+    reinterpret_cast<util::MinHeap *>(g_frame + 0x4105C)->SiftUp(static_cast<int>(index));
 }
 inline void FrameSiftDown(uint32_t index)
 {
-    reinterpret_cast<util::MinHeap *>(g_frame + 0x41060)->SiftDown(static_cast<int>(index));
+    reinterpret_cast<util::MinHeap *>(g_frame + 0x4105C)->SiftDown(static_cast<int>(index));
 }
 
 inline void Log(const char *message)
@@ -60,17 +63,17 @@ inline void Log(const char *message)
    the mode flags; ret 0). Returns nonzero when a path is found. */
 int AStarTiling::FindPath(unsigned start, unsigned goal, uint8_t *result, unsigned flags)
 {
-    (void)goal;   /* the second argument is not read by the original */
-    /* the arguments in the frame: A1 = start, A3 = result buffer, A4 = the flags word (the goal and mode bits) */
+    /* the arguments in the frame: A1 = start, A2 = goal, A3 = result buffer, A4 = flags (the original reads the goal from
+       the second argument and the flags from the fourth: see the listing at 0x518760 and 0x518790) */
     FR32(A1) = start;
+    FR32(A2) = goal;
     FR32(A3) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(result));
     FR32(A4) = flags;
 
     uint32_t eax, ebx, ecx, edx, esi, edi, ebp;
-    uint32_t i, ptr, cnt, bitWord, bitAddr, cost, heur, dist, pos, flagsWord, mask, tileWord;
-    uint32_t visitedBit, goalTile, startTile, budgetIndex, counter;
+    uint32_t i, ptr, cnt, bitWord, bitAddr, cost, heur, dist;
+    uint32_t visitedBit;
     uint8_t cl;
-    int32_t sx, sy;
 
     ebx = FR32(A3);
     eax = FR32(A4);
@@ -86,7 +89,7 @@ int AStarTiling::FindPath(unsigned start, unsigned goal, uint8_t *result, unsign
     G32(ebx + 0x10) = 0xF;
     ecx = G32(0x009A4124 + 4 * edx);
     esi = FR32(A1);
-    ebp = FR32(A4);
+    ebp = FR32(A2);                /* the goal (x in the low word, y in the high word) */
 
     G32(0x0081FE34) = esi;
     G32(0x0081FE2C) = ebp;
@@ -109,8 +112,6 @@ int AStarTiling::FindPath(unsigned start, unsigned goal, uint8_t *result, unsign
         return 0;
     }
     G32(0x0081FE10) = edi;
-    startTile = esi;
-    goalTile = edi;
 
     /* 0x5187EA: no goal tile when bit 6 of the flags is clear */
     ecx = eax;
@@ -317,9 +318,9 @@ l_pop_518B49:
     FR32(0x41068) = ecx;
     edx = FR32(0x41064 + eax * 8);
     eax--;
-    FR32(0x54) = edi;
-    FR32(0x41070) = edx;
-    FR32(0x41060) = eax;
+    FR32(0x50) = edi;              /* the popped tile: the parent word of the candidates */
+    FR32(0x4106C) = edx;           /* after the push of 0x518B6D the operands are 4 lower: 0x41070 is frame 0x4106C */
+    FR32(0x4105C) = eax;           /* the heap count (the same word as the list count) */
     FrameSiftDown(1);
     ecx = G32(0x0081FE20);
     eax = 0;
@@ -398,19 +399,18 @@ l_inner_518BDF:
                 /* 0x518C9D: the last item moves to the found index and sifts down */
                 ecx = 0x41060 + edx * 8;
                 edx = FR32(ecx);
-                FR32(0x41064 + eax * 8) = edx;
+                FR32(0x41060 + eax * 8) = edx;
                 ecx = FR32(ecx + 4);
-                FR32(0x41068 + eax * 8) = ecx;
-                edx = FR32(0x41060);
+                FR32(0x41064 + eax * 8) = ecx;
+                edx = FR32(0x4105C);
                 edx--;
-                FR32(0x41060) = edx;
+                FR32(0x4105C) = edx;
                 FrameSiftDown(eax);
             }
         }
     }
 
     /* 0x518CD3: the candidate's distance, the best so far, and the insertion */
-l_not_visited_518CD3:
     edx = FR32(0x28);
     eax = TilePos(esi);
     edx = FR32(0x20);
@@ -456,14 +456,11 @@ l_not_visited_518CD3:
         FR32(0x41064 + cur * 8) = newValue;
     }
     ebx = FR32(0x48);
-    bitAddr = bitAddr;
     FR32(bitAddr) = ebx | FR32(0x44);
     edx = FR8(0x2C);
-    /* the candidate's record: the cost, the parent, the closed byte, the cost byte. The original reads the parent from the
-       frame slot 0x50, which nothing in the function writes (an uninitialized read; see BUGS.md). The rebuild stores the
-       popped tile, the parent the goal branch stores too. */
+    /* the candidate's record: the cost, the parent (the word at frame 0x50, written by the pop), the closed byte, the cost byte */
     FR32(0x105C + esi * 8) = ebp;
-    FR16(0x1060 + esi * 8) = static_cast<uint16_t>(edi);
+    FR16(0x1060 + esi * 8) = FR16(0x50);
     FR8(0x1062 + esi * 8) = 0;
     FR8(0x1063 + esi * 8) = static_cast<uint8_t>(edx);
 
