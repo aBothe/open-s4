@@ -1,5 +1,5 @@
 /* game/CStatisticArchive.hpp - CStatisticArchive (RTTI, vtable 0x5D7E00): the archive of the statistics of the game, one
- * object at 0x79F3C8 (a global; the save code at 0x4E5A49 and 0x4E61CC and the statistics code at 0x4B293D use it).
+ * object at 0x79F3C8 (a global; the byte scan finds the address at 0x4B293D, 0x4E5A49 and 0x4E61CC, not checked as code).
  * Its constructor (0x4BA960) fills three tables of 0x1B90 dwords (0x6E40 bytes each) with zeros and sets the small
  * header values below; the vtable has two slots: Load (0x4BAA20) and Save (0x4BAAE0), both stdcall with the object
  * and the stream as two arguments (ret 8). The archive is written as a flag (1 = data follows), five dwords (Save

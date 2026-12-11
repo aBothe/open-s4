@@ -1,5 +1,6 @@
 /* game/CStatisticArchive.cpp - CStatisticArchive: the constructor (0x4BA960), the vtable-only constructor (0x4BAA10),
- * Load (0x4BAA20, slot 0) and Save (0x4BAAE0, slot 1). The stream is the save stream (the CMemStream of io/stream):
+ * Load (0x4BAA20, slot 0) and Save (0x4BAAE0, slot 1). The stream is used through the slot layout of CMemStream (io/stream;
+ * what the callers pass was not checked):
  * slot 0 reads bytes (stdcall: stream, buf, count), slot 3 reads a dword that must equal the expected value (stdcall:
  * stream, expected), slot 4 writes bytes (stdcall: stream, buf, count) and slot 6 writes a dword (stdcall: stream, value). */
 #include "s4.h"
@@ -60,6 +61,7 @@ void CStatisticArchive::Load(void *stream)
     STREAM_READ(stream, &flag, 4);
     if (flag != 1)
         return;
+    /* bug of the original kept: the five dwords are read and not checked (Save writes 9, 0x31, 0x10, 0x10, 0x10) */
     for (int i = 0; i < 5; i++) {
         uint32_t discarded;
         STREAM_READ(stream, &discarded, 4);

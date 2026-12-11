@@ -1,6 +1,7 @@
 /* game/CPlayerGameData.hpp - CPlayerGameData (RTTI, vtable 0x5E8D18): the part of a player's game data that is saved.
- * The CPlayerManager (vtable 0x5E8D00, the global at 0x7D19AC) calls its Load and Save for each player (0x4F1466 and
- * 0x4F14E5, still original); the manager's vtable has them as its slots 6 and 7.
+ * Its constructor is the EH-framed 0x4F0F90 (fs:[0] frame, original): it stores the vtable at +0x00, the flag at +0x80,
+ * a list sentinel at +0x84 and the count at +0x88. The CPlayerManager code calls Load and Save for each record at
+ * 0x4F1466 and 0x4F14E5 (original; the manager's vtable 0x5E8D00 has only slots 0 to 2).
  *
  * Vtable: slots 0 and 1 are Load and Save (stdcall, the object and the stream as two arguments; ret 8). Each one first
  * reads (Load) or writes (Save) a version dword, the tag 0x76234526, through the stream's virtual slots, then two
@@ -25,6 +26,9 @@ public:
     uint32_t    field04;     /* +0x04: not read or written by Load and Save; use not known */
     uint8_t     block08[0x70]; /* +0x08: the first saved counted block (max 0x70 bytes) */
     uint8_t     block78[8];    /* +0x78: the second saved counted block (max 8 bytes) */
+    uint8_t     flag80;        /* +0x80: set from an argument of the EH constructor 0x4F0F90; not used by Load and Save */
+    void       *listSentinel84; /* +0x84: the list sentinel node made by 0x4F0F90 (its next and previous point to itself) */
+    int32_t     count88;       /* +0x88: zero after 0x4F0F90 */
 
     /* 0x4B89B0 (stdcall, the object and the stream as two arguments; ret 8): slot 0 */
     void Load(void *stream);
@@ -36,6 +40,9 @@ public:
 static_assert(offsetof(CPlayerGameData, vtable) == 0x00, "CPlayerGameData::vtable");
 static_assert(offsetof(CPlayerGameData, block08) == 0x08, "CPlayerGameData::block08");
 static_assert(offsetof(CPlayerGameData, block78) == 0x78, "CPlayerGameData::block78");
+static_assert(offsetof(CPlayerGameData, flag80) == 0x80, "CPlayerGameData::flag80");
+static_assert(offsetof(CPlayerGameData, listSentinel84) == 0x84, "CPlayerGameData::listSentinel84");
+static_assert(offsetof(CPlayerGameData, count88) == 0x88, "CPlayerGameData::count88");
 
 } /* namespace game */
 

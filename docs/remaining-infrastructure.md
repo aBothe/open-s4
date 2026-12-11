@@ -6,63 +6,70 @@ CMapGeneratorHost, CRandomMaps, CStatisticArchive, CStdCargoCounter, CTutorial, 
 CLogicRingBuffer, CBBObject, CPlayerGameData, CPlayerManager, CFogging, CTiling, CDarkTribe, CDestructor,
 CS4MemChunk, CS4ErrorException, CS4InvalidMapException.
 
-Rule of the group: a class is rebuilt only when every vtable slot, every vtable-storing site and the code it
-calls are read in the disassembly and can be finished without a C++ EH frame or unverified library behaviour.
-Everything else is left original (section d).
+Rule of the group: a function is rebuilt when its code is read to the end in the disassembly and it needs no
+C++ EH frame (fs:[0]), no x87 and no iostream. A class is rebuilt in full only when all its virtual functions
+are; partly rebuilt classes are named as such in (a) and (d). Verification in this session: the build, checkrets
+and the hook bytes (generated with pefile). No game run was made (the in-game tests are still to be done).
 
 ## (a) README rows
 
 | Class | Functions and addresses | Status | What was checked |
 |---|---|---|---|
-| CBBObject (`util/CBBObject.hpp`, `.cpp`) | scalar deleting destructor 0x4A3010 (slot 0, the only slot) | rebuilt (hook) | The vtable 0x5D6FE0 has only slot 0. A scan for the vtable value (0x4A2F09, 0x4A3002, 0x4A301B, 0x4A30BB, 0x4A4870, 0x4A48DB, 0x4B27E1, 0x582C23; the scan matches the bytes, not only instructions) finds the stores of the derived classes' constructors and the stack object of winmain's unwinding comment; those stay original. Build: 1973 hooks, checkrets 0 mismatches. Not run in the game. |
-| CPlayerGameData (`game/CPlayerGameData.hpp`, `.cpp`) | Load 0x4B89B0 (slot 0), Save 0x4B89F0 (slot 1), counted block helpers LoadBlock 0x4B8930 and SaveBlock 0x4B8980 (only called from these two) | rebuilt (hooks) | Read the disassembly: a version tag (ReadIndex with both bounds 0x76234526 / WriteDword) and two counted blocks (0x70 bytes at +0x08, 8 bytes at +0x78; LoadBlock reads a count between 1 and the maximum and zeroes the rest). The stream calls use the CMemStream slots 0, 1, 4, 5. Its vtable store is in the CPlayerManager constructor (0x4F0FDE, original), so the class has no constructor of its own here. Build and checkrets as above. Not run in the game. |
-| CStatisticArchive (`game/CStatisticArchive.hpp`, `.cpp`) | constructor body 0x4BA960 (vtable store, zeroed tables), vtable-only constructor 0x4BAA10, Load 0x4BAA20 (slot 0), Save 0x4BAAE0 (slot 1); the global object at 0x79F3C8 (`Instance()`) | rebuilt (hooks) | The global is used by 0x4B293D, 0x4E5A49 and 0x4E61CC (original). The atexit glue 0x4BA940 and the atexit stub 0x4BA950 (`mov ecx, 0x79F3C8; jmp 0x4BAA10`) stay original; they reach the rebuilt 0x4BAA10. Load and Save were read instruction by instruction (tag, flag 1, five dwords, four blocks). Build and checkrets as above. Not run in the game. |
+| CBBObject (`util/CBBObject.hpp`, `.cpp`) | scalar deleting destructor 0x4A3010 (slot 0, the only virtual function of vtable 0x5D6FE0) | rebuilt (hook) | The dtor stores the vtable and deletes with flag bit 0. A byte scan for the vtable value finds other stores (0x4A2F09, 0x4A3002, 0x4A301B, 0x4A30BB, 0x4A4870, 0x4A48DB, 0x4B27E1, 0x582C23); they belong to other classes' constructors or to winmain's comment and stay original. |
+| CPlayerGameData (`game/CPlayerGameData.hpp`, `.cpp`) | Load 0x4B89B0 (slot 0), Save 0x4B89F0 (slot 1); counted block helpers LoadBlock 0x4B8930 and SaveBlock 0x4B8980 (called only from these two, by byte scan) | rebuilt (hooks) | Read in full: a version tag (ReadIndex with both bounds 0x76234526, and WriteDword), then two counted blocks (0x70 bytes at +0x08, 8 bytes at +0x78; LoadBlock reads a count between 1 and the maximum and zeroes the rest). The stream calls use CMemStream's slots 0, 1, 4 and 5. The vtable 0x5E8D18 is stored by the EH-framed constructor 0x4F0F90 (fs:[0] frame): that constructor stays original and sets the flag at +0x80, a list sentinel at +0x84 and the count at +0x88 (named in the header). The record stride in CPlayerManager's loop is 0x90. |
+| CStatisticArchive (`game/CStatisticArchive.hpp`, `.cpp`, namespace `game::simulation`) | constructor body 0x4BA960 (vtable store, header values, three zeroed tables), vtable-only constructor 0x4BAA10, Load 0x4BAA20 (slot 0), Save 0x4BAAE0 (slot 1); the global object at 0x79F3C8 (`Instance()`) | rebuilt (hooks) | Read in full. The atexit glue 0x4BA940 stays original; the atexit stub 0x4BA950 (`mov ecx, 0x79F3C8; jmp 0x4BAA10`) stays original and reaches the rebuilt 0x4BAA10. The global is used at 0x4B293D, 0x4E5A49 and 0x4E61CC (byte-scan hits, not checked as code). |
+| CMessageStack and CMessageStacks (`game/net/CMessageStack.*`, `game/net/CMessageStacks.*`) | CMessageStack: scalar deleting destructor 0x57D4F0 (slot 0), destructor body 0x57D510; CMessageStacks: scalar deleting destructor 0x57DD60 (slot 0), destructor body 0x57DD80 | extended (hooks) | Read in full. The body of CMessageStack unlinks each node (next read first), calls the payload's slot 2 with flag 0, deletes the node, counts down, then deletes the sentinel. CMessageStacks walks channels x players (rows of 0x20 bytes from +0x14), calls each stack's slot 0 with flag 1 and clears the entry. The original's null test in 0x57D510 is dead (the vtable store faults first) and is not kept. The EH-framed function 0x57DDE0 next to them stays original. Previously hooked: Clear, ResetPlayer, SetPlayerFlag. |
+| CSystemEventHandler, the class of CGameStateEventHandle (vtable 0x5DC640) (`game/CSystemEventHandler.*`) | scalar deleting destructor 0x4E9F10 (slot 1), destructor body 0x4EAA00; the constructor 0x4E9F00 was hooked before | partly rebuilt (dtor only) | Read. Slot 0 (0x4E9F30) is an EH-framed function with a 0x1FC-byte frame and stays original; so the class is not complete. |
+| CStringEngine / CStringEngineEx | not rebuilt in this session (see (d)) | original | |
 
 ## (b) BUGS rows
 
-Bugs found in the group's original code. Numbers are left blank for the maintainers to fill in.
+Bugs found in the group's original code; numbers are left blank for the maintainers to fill in.
 
 | No. | Function and address | Finding | Kept / fixed / not rebuilt |
 |---|---|---|---|
-| | CClipboard, clipboard read, 0x4E2370 (vtable 0x5DBF30, slot 2) | The text of the clipboard is taken from GetClipboardData(CF_TEXT) and used directly as a char pointer (strlen and copy); the code has no GlobalLock call, although the handle from GetClipboardData is a global memory handle. The copy can read garbage or fault. | not rebuilt (class left out) |
-| | CClipboard, clipboard read, 0x4E2370 | On the copy-on-write branch the buffer is released with `_Tidy(true)` (call at 0x4E244F) and only then `strlen` is run on the same pointer (0x4E2455): a read of freed memory when the target string's buffer has its shared marker byte set. | not rebuilt (class left out) |
-| | CStatisticArchive, Load 0x4BAA20 | Load reads five dwords after the flag and does not check them; Save writes the constants 9, 0x31, 0x10, 0x10, 0x10. A damaged save is accepted without error. | kept (rebuilt, comment in CStatisticArchive.cpp) |
+| | CClipboard, clipboard read, 0x4E2370 (vtable 0x5DBF30, slot 2) | The text from GetClipboardData(CF_TEXT) is used directly as a char pointer (strlen and copy). The disassembly has no GlobalLock call, although the handle returned for CF_TEXT is a global memory handle. Not run: the fault is expected from the code, not seen in a test. | not rebuilt (the class is not rebuilt) |
+| | CStatisticArchive, Load 0x4BAA20 | After the flag, Load reads five dwords and does not check them against the values that Save writes (9, 0x31, 0x10, 0x10, 0x10). | kept (marked in CStatisticArchive.cpp) |
 
 ## (c) Hook names added
 
-In `main\src\dllmain.cpp`, one block at the end of `kHooks` (comment header: "remaining infrastructure"):
+In `main\src\dllmain.cpp`, one block at the end of `kHooks` (comment header "remaining infrastructure"):
 
 - `CBBObject::ScalarDeleting (slot 0)` (0x4A3010)
-- `CPlayerGameData::Load (slot 0)` (0x4B89B0)
-- `CPlayerGameData::Save (slot 1)` (0x4B89F0)
-- `CPlayerGameData::LoadBlock` (0x4B8930)
-- `CPlayerGameData::SaveBlock` (0x4B8980)
-- `CStatisticArchive::Init (constructor)` (0x4BA960)
-- `CStatisticArchive::SetVtableOnly` (0x4BAA10)
-- `CStatisticArchive::Load (slot 0)` (0x4BAA20)
-- `CStatisticArchive::Save (slot 1)` (0x4BAAE0)
+- `CPlayerGameData::Load (slot 0)` (0x4B89B0), `CPlayerGameData::Save (slot 1)` (0x4B89F0)
+- `CPlayerGameData::LoadBlock` (0x4B8930), `CPlayerGameData::SaveBlock` (0x4B8980)
+- `CStatisticArchive::Init (constructor)` (0x4BA960), `CStatisticArchive::SetVtableOnly` (0x4BAA10)
+- `CStatisticArchive::Load (slot 0)` (0x4BAA20), `CStatisticArchive::Save (slot 1)` (0x4BAAE0)
+- `CMessageStack::ScalarDeleting (slot 0)` (0x57D4F0), `CMessageStack::DestructBody` (0x57D510)
+- `CMessageStacks::ScalarDeleting (slot 0)` (0x57DD60), `CMessageStacks::DestructBody` (0x57DD80)
+- `CSystemEventHandler::ScalarDeleting (slot 1)` (0x4E9F10), `CSystemEventHandler::DestructBody` (0x4EAA00)
 
-kHooks now has 1973 entries (checkrets: 1973 hooks checked, 0 mismatches). The build does not print the installed count; that count is written to `Exe\S4Rebuild.log` when the game starts, and was not checked (no game run in this session).
+kHooks has 1979 entries (1964 before this session); checkrets: 1979 hooks checked, 0 mismatches. The build does not print
+"N of N installed": that line is written to `Exe\S4Rebuild.log` when the game starts. It was not checked here, since the
+game was not run.
 
 ## (d) Still original, and why
 
-Already covered under another name (nothing to add here):
+Covered by another name, nothing to add:
 
-- CS4MemChunk (vtable 0x5C1E90, 16 functions): rebuilt as `io::stream::CMemStream` (`io/stream/CMemStream.hpp`, hooks "stream ..."). The RTTI name is the one the class-coverage list is missing.
-- CGameStateEventHandle (vtable 0x5DC640): the same vtable as `game::simulation::CSystemEventHandler` (its constructor 0x4E9F00 is hooked); the two virtual slots 0x4E9F30 and 0x4E9F10 are not hooked.
-- CMsgStack / CMsgStacks: the `game::net::CMessageStack` / `CMessageStacks` rebuild covers Clear (0x57D720), ResetPlayer (0x57E440) and SetPlayerFlag (0x57E410). The scalar deleting destructors 0x57D4F0 and 0x57D510 (list walk with the element destructors) and 0x57DD60 and 0x57DD80 are not hooked; they belong to that class and are left to its owner.
-- CEntityEvent (vtable 0x5C2524) and CEntityTask (vtable 0x5C3018): their records are used as ad hoc structs in `game/CBuilding.hpp`, `game/CPile.hpp` and `game/animals/CAnimal.hpp`. Their own functions (0x40D8A0, 0x472B90, 0x413EB0, 0x472E00 and the others of the two tables) were not read. A comment in `CCarrierRole.cpp` calls 0x5C2524 "guess: CEntityTask"; RTTI says 0x5C2524 is CEntityEvent. Not changed (those headers are other folders').
-- CPlayerManager (vtable 0x5E8D00): the CPlayerInfo Load and Save (slots 3 and 4) and the CPlayerGameData Load and Save (slots 6 and 7) are rebuilt and hooked under their own names; the manager's own functions (0x4F1430, 0x4F14B0, 0x4F1190 is CPlayerInfo::Save) were not rebuilt.
-- CDestructor (vtable 0x5D6AE0): slot 0 is the CRT pure-virtual handler (0x5B037A); the vtable is that of a template instance (the TDestructor<CDefineTranslator> vtable is 0x5D6AD8, next to it). `util/StaticRegistry.hpp` mentions the vtable. No code of its own.
-- CS4ErrorException (vtable 0x5DC0F0) and CS4InvalidMapException (vtable 0x5C1B88): exception classes. The rebuilt code throws CS4InvalidMapException by storing its vtable and calling the throw helper (as `game/EntityLoad.hpp` does); catch sites match on the type name (`msvc6_exception.h`). No member is called from rebuilt code, so neither class is rebuilt.
-- CLogicRingBuffer (vtable 0x5DC3FC): its functions 0x4E72A0, 0x4E7340, 0x4E7360 ... are the CRingBuffer<CEvn_Logic> template members (library class: not rebuilt); its own 0x4E4A30, 0x4E4B20, 0x4E4B90 were not finished.
-- CTrace (vtable 0x5F4FE0): the class is an object with a global list (0x7D27EC) and two counters (0x7D27E4, 0x7D27E8). Its constructors 0x4F6900, 0x4F6910 and the list push 0x4F6930 are read, but the vtable has one slot only, and the "twin" 0x4F6970 and the formatting code 0x4F69F0 use iostream (setw, ostream). Left original until the iostream part can be reproduced without guessing.
-- CStringEngine (vtable 0x5F4DAC) and CStringEngineEx (vtable 0x5F4DA0): the Ex constructor 0x4F4ED0 has a C++ EH frame (fs:0, handler 0x5B9D88) around the loader 0x4F5250 (the text file `Txt\S4_Texts.dat%d`), and the ctor formats its names with sprintf. The lookup 0x4F5620 (slot 1) is small, but the class was not finished.
-- CStdCargoCounter (vtable 0x5D6530): the slots after the first are floating point constants, so the RTTI vtable does not match a code table. Left original.
-- CUserLogoChunk (vtable 0x5D9914): Save 0x40CF00 and Load 0x40D1D0 have a C++ EH frame (fs:0, handler 0x5B16CC / 0x5B173C) and a 0x160-byte stack frame. Left original.
-- CTutorial (vtable 0x5D7FBC): 0x4BC040 is a large state dispatch on the tutorial step. Not finished.
-- CClipboard (vtable 0x5DBF30): the setter (0x4E22D0, slot 1) and the string setter (0x4E2350, slot 0) are simple, but the reader (0x4E2370, slot 2) works on the MSVCP60 string internals (_Grow, _Eos, _Tidy, the shared marker byte) and has the two bugs in (b). Left out as a whole, so the class is not half done.
-- CErrorMessages (vtable 0x5DC0E8): shares its slots 2 and 3 with the CS4ErrorException functions (0x4E3B60, 0x4E3B90); the class is a secondary base. Not finished.
-- CFutureEvents (vtable 0x5D71A8, slot 0 = 0x4A4C50), CEffects (0x5D6F74, 12 slots), CInputProcessor (0x5D75FC), CGroupMgr (0x5CC298, 11 slots), CGuiEventHandler (0x602040), CWorldManager (0x5C1A54), CMapCheck (0x5E894C), CMapGeneratorHost (0x5E8DF8, 10 slots), CRandomMaps (0x5E8EF8, 12 slots), CFogging (0x5F7DEC, 12 slots), CTiling (0x5F9210, 12 slots), CDarkTribe (0x5D69E0, 8 slots), CCDDrive (0x5DA930): each has several virtual functions with their own state machines or GUI, file or random-map code. None was finished in this session; the functions were not read to the end.
+- CS4MemChunk (vtable 0x5C1E90, 16 functions): rebuilt as `io::stream::CMemStream` (`io/stream/CMemStream.hpp`, hooks "stream ..."). The RTTI name is missing from the class-coverage list.
 
-Each left-out class keeps its original code and its RTTI-named vtable; nothing in `src` refers to them yet.
+Left original, with the reason found in the disassembly:
+
+- CPlayerManager (vtable 0x5E8D00, slots 0 and 1 = Load 0x4F1430 and Save 0x4F14B0; the object's global at 0x7D19AC is named in the CPlayerInfo header, not checked here): both functions are read. Load calls 0x4B8A30 (the CPlayerGameData setter, which unlinks the object's list at +0x84 and then registers it through 0x4A1F60 / 0x4A1FA0 in the global object at 0x779890). Those are in another class's area and were not read, so the manager is not finished. The manager's globals are the record count at 0x7D207C (used by more than 100 functions) and the second header dword at 0x7D2080; the record arrays are CPlayerGameData (0x7D1BF0, stride 0x90) and CPlayerInfo (0x7D19E0, stride 0x30).
+- CTrace (vtable 0x5F4FE0, one virtual function, the scalar deleting destructor 0x4F68E0): its constructor and list functions are small and read (0x4F6900, 0x4F6910, 0x4F6930, 0x4F6950, 0x4F6960). The printing twin 0x4F6970 and 0x4F69F0 (uses setw and ostream through the IAT) are not rebuilt; CTrace is not finished.
+- CStringEngine (vtable 0x5F4DAC; its only code is the destructor 0x4F4FF0 and the pure virtual 0x5B037A) and CStringEngineEx (vtable 0x5F4DA0): the Ex constructor 0x4F4ED0 is EH-framed (fs:[0], handler 0x5B9D88) around the loader 0x4F5250 (text file `Txt\S4_Texts.dat%d`). The destructors 0x4F5010 and 0x4F5030 and the lookup 0x4F5620 (slot 1: index below 0xEFC, otherwise the empty string at 0x7D20B4) are small and read; not rebuilt in this session.
+- CStdCargoCounter (vtable 0x5D6530): the only code slot is 0x46ABF0 (a counter with a jump table at 0x46AC64 and a global byte table at 0x72E0FC); the reset 0x46AC80 is read. The vtable store is in a function at 0x4810DE that was not read. Left original.
+- CMapCheck (vtable 0x5E894C, slot 0 = 0x4F04E0 (a key hash thunk), slot 1 = 0x4F0570 (a table search with strstr); the instance is at 0x7B93F0/0x7B93F4): the table of 0x10-byte entries at 0x65D528 is filled by 0x4F0470 and its field layout (entries read at -8, -4, 0 and +4 of the compared dwords) was not verified. Left original.
+- CErrorMessages (vtable 0x5DC0E8): one code slot (0x4E3AF0, which calls 0x4E3AE0), followed by the RTTI locator of CS4ErrorException's vtable. Not read further.
+- CS4ErrorException (vtable 0x5DC0F0) and CS4InvalidMapException (vtable 0x5C1B88): exception classes. Rebuilt code throws CS4InvalidMapException by storing its vtable and calling the throw helper (as `game/EntityLoad.hpp` does); catch sites match on the type name (`msvc6_exception.h`). No member is called from rebuilt code. Neither class is rebuilt.
+- CLogicRingBuffer (vtable 0x5DC3FC): the functions 0x4E72A0, 0x4E7340, 0x4E7360 ... are the CRingBuffer<CEvn_Logic> members (library template, not rebuilt); its own 0x4E4A30, 0x4E4B20 and 0x4E4B90 were not read.
+- CUserLogoChunk (vtable 0x5D9914): Save 0x40CF00 and Load 0x40D1D0 have C++ EH frames (fs:[0]) and a 0x160-byte frame. Left original.
+- CTutorial (vtable 0x5D7FBC): 0x4BC040 is 1670 bytes, a state dispatch with x87 code (fcmovnb). Left original.
+- CGuiEventHandler (vtable 0x602040): 0x55F860 is EH-framed (fs:[0]) and large. CGroupMgr (vtable 0x5CC298): 0x474C70 (slot 10) is EH-framed; the other ten slots are not read. CRandomMaps (vtable 0x5E8EF8): 0x4F1E00 and 0x4F1DC0 are EH-framed. CDarkTribe (vtable 0x5D69E0): 0x48F0C0 and 0x48F1F0 are EH-framed. CFutureEvents (vtable 0x5D71A8): 0x4A4C50, 0x4A4A00 and 0x4A4A90 throw (CS4InvalidMapException through the same helper as CS4MemChunk); not read further. CMapGeneratorHost (vtable 0x5E8DF8), CWorldManager (0x5C1A54), CInputProcessor (0x5D75FC), CEffects (0x5D6F74, 12 slots), CFogging (0x5F7DEC, 12 slots), CTiling (0x5F9210, 12 slots), CCDDrive (0x5DA930): no blocker found by the triage (no EH, no x87), but their functions were not read in this session.
+- CEntityEvent (vtable 0x5C2524) and CEntityTask (vtable 0x5C3018): their records are used as ad hoc structs in `game/CBuilding.hpp`, `game/CPile.hpp` and `game/animals/CAnimal.hpp`; their virtual functions were not read. A comment in `CCarrierRole.cpp` calls 0x5C2524 "guess: CEntityTask"; RTTI says 0x5C2524 is CEntityEvent. Not changed (those headers are other folders').
+- CDestructor (vtable 0x5D6AE0): slot 0 is the CRT pure-virtual handler 0x5B037A. The vtable belongs to a template instance next to TDestructor<CDefineTranslator> (0x5D6AD8). `util/StaticRegistry.hpp` mentions it. No code of its own.
+
+Tooling note: `tools\ghidra.ps1` cannot run from this worktree (the project path contains `.claude`, which the headless analyzer rejects), so the function listing was done with the disassembly (capstone) only.
+
+Each class left original keeps its original code and its RTTI-named vtable; nothing in `src` refers to them yet.
