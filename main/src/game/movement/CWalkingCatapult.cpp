@@ -1,6 +1,11 @@
-/* CWalkingCatapult.cpp - CWalkingCatapult (CWalking.hpp): 0x524F00 */
+/* CWalkingCatapult.cpp - CWalkingCatapult (CWalking.hpp): 0x524F00, its overrides 0x524F40, 0x524F80, 0x524FA0, 0x525040, 0x525070 */
 #include "s4.h"
 #include "game/movement/CWalkingCatapult.hpp"
+#include "game/movement/WalkTables.hpp"
+
+/* the two tables only the catapult reads (their owners are not known; the names are by use) */
+#define WALK_CATAPULT_CELL_WORD  (*(uint16_t **)0x0068299C)  /* a word per cell (CellFlagClear) */
+#define WALK_CATAPULT_INDEX      (*(uint16_t **)0x009A4128)  /* a walker index per cell (RecordValue, RecordIndex) */
 
 namespace game {
 namespace movement {
@@ -18,6 +23,58 @@ void *CWalkingCatapult::DeletingDestructor(CWalking *self, int flags)
     return self->DeletingDestructor(flags);
 }
 
+/* 0x524F40 (thiscall, no argument; slot 15 of the vtable 0x5F9460): the kind of the catapult */
+int CWalkingCatapult::Kind()
+{
+    return 3;
+}
+
+/* 0x524F80 (thiscall, one argument; slot 5 of the vtable 0x5F9460): the word minus one, compared unsigned with 0xBFFF:
+   1 for a word of 1 to 0xBFFF, 0 for 0 and for 0xC000 and above */
+int CWalkingCatapult::CellFlagClear(CWalking *self, int cell)
+{
+    (void)self;
+    uint32_t word = WALK_CATAPULT_CELL_WORD[cell];
+    return (word - 1) < 0xBFFF ? 1 : 0;
+}
+
+/* 0x524FA0 (thiscall, one argument; slot 6 of the vtable 0x5F9460): the cell and its six neighbours of the 64-wide
+   grid are tested in turn (the original's order: cell, +1, +W+1, +W, -1, -W-1, -W, where W is the row width). A cell
+   is open when its blocked bit (bit 0 of WALK_CELL_FLAGS) is clear and its cost word (WALK_CELL_COST) is not 0.
+   The first open cell gives 0 (the original's jump to 0x525034); when none is open the result is 1. The result does
+   not depend on the order. Indexes wrap at 32 bits as the original's address arithmetic does. */
+int CWalkingCatapult::CellClosed(CWalking *self, int cell)
+{
+    (void)self;
+    uint32_t c = (uint32_t)cell;
+    uint32_t w = (uint32_t)WALK_ROW_WIDTH;
+    uint32_t cells[7] = { c, c + 1, c + w + 1, c + w, c - 1, c - w - 1, c - w };
+    for (int i = 0; i < 7; i++) {
+        uint32_t x = cells[i];
+        if (!(WALK_CELL_FLAGS[x] & 1) && WALK_CELL_COST[x] != 0)
+            return 0;
+    }
+    return 1;
+}
+
+/* 0x525040 (thiscall, one argument; slot 7 of the vtable 0x5F9460): the index of the cell from 0x9A4128, zero when the
+   word is 0x8000 or more; the low word of the record's +4 */
+int CWalkingCatapult::RecordValue(CWalking *self, int index)
+{
+    (void)self;
+    uint32_t rec = RecordIndex(self, index);
+    return (int)(*(uint32_t *)(WALK_RECORDS + rec * 20 + 4) & 0xFFFF);
+}
+
+/* 0x525070 (thiscall, one argument; slot 16 of the vtable 0x5F9460): the index word of the argument from 0x9A4128, or 0
+   when it is 0x8000 or more */
+int CWalkingCatapult::RecordIndex(CWalking *self, int index)
+{
+    (void)self;
+    uint32_t word = WALK_CATAPULT_INDEX[index];
+    return word >= 0x8000 ? 0 : (int)word;
+}
+
 }
 }
 
@@ -29,4 +86,30 @@ CC_FASTCALL game::movement::CWalking *S4R_CWalkingCatapult_Construct(game::movem
 CC_THISCALL void *S4R_CWalkingCatapult_DeletingDestructor(game::movement::CWalking *self, int flags)
 {
     return game::movement::CWalkingCatapult::DeletingDestructor(self, flags);
+}
+
+CC_THISCALL int S4R_CWalkingCatapult_Kind(game::movement::CWalking *self)
+{
+    (void)self;
+    return game::movement::CWalkingCatapult::Kind();
+}
+
+CC_THISCALL int S4R_CWalkingCatapult_CellFlagClear(game::movement::CWalking *self, int cell)
+{
+    return game::movement::CWalkingCatapult::CellFlagClear(self, cell);
+}
+
+CC_THISCALL int S4R_CWalkingCatapult_CellClosed(game::movement::CWalking *self, int cell)
+{
+    return game::movement::CWalkingCatapult::CellClosed(self, cell);
+}
+
+CC_THISCALL int S4R_CWalkingCatapult_RecordValue(game::movement::CWalking *self, int index)
+{
+    return game::movement::CWalkingCatapult::RecordValue(self, index);
+}
+
+CC_THISCALL int S4R_CWalkingCatapult_RecordIndex(game::movement::CWalking *self, int index)
+{
+    return game::movement::CWalkingCatapult::RecordIndex(self, index);
 }

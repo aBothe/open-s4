@@ -10,10 +10,12 @@
 #include "game/movement/CWalking.hpp"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/movement/CWalkingNormal.hpp"
+#include "game/movement/WalkTables.hpp"
 #include "game/movement/CWalkingWorker.hpp"
 #include "game/movement/CWalkingCatapult.hpp"
 #include "game/movement/CWalkingShip.hpp"
 #include "util/HexDistance.hpp"
+#include "game/movement/astar/AStarTiling.hpp"
 
 namespace game {
 namespace movement {
@@ -22,20 +24,9 @@ namespace movement {
 #define WALK_ID_POS    ((int *)0x009B8CAC)  /* by id: the position, -1 when not registered */
 #define WALK_TABLE_A   ((int *)0x009A4174)  /* by word at +0x0C, for flags with bit 2 or 6 */
 #define WALK_TABLE_B   ((int *)0x009B8B90)  /* by word at +0x0C, for flags with bit 0 */
-/* the cell tables (named by use; the owners are not known): the original loads a POINTER from each address
-   (mov eax, [0x681CF0]), so the tables are reached through it. Bit 0 of the byte is the blocked bit; the word is
-   the cost (0 = closed). */
-#define WALK_CELL_FLAGS   (*(uint8_t **)0x00681CF0)
-#define WALK_CELL_COST    (*(uint16_t **)0x00681E08)
-/* the record number by index (a pointer at 0x9A4124): RecordValue and RecordIndex read it by their argument, which
-   is a walker index in the names of those methods; GoalCheck (slot 7) passes a cell index, so the table is per cell
-   as far as the listing shows. The records (20 bytes each) are a plain array at 0x9040F8: +0 a dword (low nibble:
-   kind), +4 a dword whose low word is the value */
-#define WALK_INDEX_RECORD (*(uint16_t **)0x009A4124)
-#define WALK_RECORDS      ((uint8_t *)0x009040F8)
-/* the record number of each cell (a pointer at 0x681DFC, a word per cell), used by SpreadJob and GoalCheck */
+/* the record number of each cell (a pointer at 0x681DFC, a word per cell), used by SpreadJob and GoalCheck.
+   The other tables (WALK_CELL_FLAGS, WALK_CELL_COST, WALK_INDEX_RECORD, WALK_RECORDS, WALK_ROW_WIDTH) are in WalkTables.hpp. */
 #define WALK_CELL_RECORD  (*(uint16_t **)0x00681DFC)
-#define WALK_ROW_WIDTH    (*(int *)0x006829A8)
 /* the spiral of SpreadJob: entry k (1 to 0xFA0) is the step (dx, dy) as two signed bytes at 4k and 4k+1 */
 #define WALK_SPIRAL       ((int8_t *)0x0066E6EC)
 #define WALK_SPIRAL_LAST  0xFA0
@@ -493,6 +484,78 @@ int CWalking::RecordIndex(int index)
     return WALK_INDEX_RECORD[index];
 }
 
+/* 0x5239F0 (thiscall, no argument): the low nibble of the walker's arg (+0x34) */
+int CWalking::ArgLowNibble() const
+{
+    return arg & 0xF;
+}
+
+/* 0x524CC0 (thiscall, no argument; slot 8): the state dword is compared unsigned with 9 (above: -1); states 6 and 9
+   give the next position (+0x2C), the other states -1 */
+int CWalking::PendingNextPos() const
+{
+    uint32_t st = (uint32_t)State();
+    if (st > 9)
+        return -1;
+    if (st == 6 || st == 9)
+        return nextPos;
+    return -1;
+}
+
+/* 0x524D00 (thiscall, three arguments, ret 0xC; slot 9): the cell of a packed position (y * row width + x) is read through
+   the virtual slot 7 (the record value); when the two values differ and the one of from is not 0, FindPath runs with a
+   0x48-byte result buffer (the stack buffer of the original, at esp+0x10) and its first dword is the step when FindPath
+   returns nonzero */
+int CWalking::NextStep(int from, int to)
+{
+    int cellFrom = ((from >> 16) * WALK_ROW_WIDTH) + (int)((uint32_t)from & 0xFFFF);
+    int cellTo = ((to >> 16) * WALK_ROW_WIDTH) + (int)((uint32_t)to & 0xFFFF);
+    int valueFrom = VirtRecordValue(this, cellFrom);
+    int valueTo = VirtRecordValue(this, cellTo);
+    if (valueTo != valueFrom && valueFrom != 0) {
+        uint8_t result[0x48];
+        int flags = stateFlags | 0x40;
+        int found = AStarTiling::FindPath((unsigned)from, (unsigned)to, result, (unsigned)flags);
+        if (found != 0)
+            return *(int *)result;
+    }
+    return to;
+}
+
+/* the distance of a position from the goal, as the value of Priority's state 6 (the x and y of both are the low word
+   and the high word; the x difference is taken from the low words) */
+static int PriorityDistance(int pos, int goalPos)
+{
+    int dx = (int)((uint32_t)pos & 0xFFFF) - (int)((uint32_t)goalPos & 0xFFFF);
+    int dy = (pos >> 16) - (goalPos >> 16);
+    int d = util::HexDistance(dx, dy);
+    return d > 14 ? 15 : d + 1;
+}
+
+/* 0x524BD0 (thiscall, one argument; slot 13; ret 4): see the header. The argument is not read by the original. */
+int CWalking::Priority() const
+{
+    uint32_t st = (uint32_t)State();
+    if (st <= 5)
+        return (int)st + 1;
+    switch (st) {
+    case 6:
+        /* the goal is the next position: the distance of the waypoint (+0x28) from the goal, shifted by 4; else the
+           distance of the next position from the goal, shifted by 8 */
+        if (goal14 == nextPos)
+            return PriorityDistance(waypoint, goal) << 4;
+        return PriorityDistance(nextPos, goal) << 8;
+    case 7:
+        return 0x1000;
+    case 8:
+        return 0x2000;
+    case 9:
+        return 0x4000;
+    default:
+        return 0;
+    }
+}
+
 /* 0x524BC0 (thiscall, no argument): the goal position (+0x10) */
 int CWalking::Goal()
 {
@@ -517,6 +580,10 @@ int CC_THISCALL S4R_CWalkingBase_CellFlagClear(game::movement::CWalking *self, i
 int CC_THISCALL S4R_CWalkingBase_CellClosed(game::movement::CWalking *self, int cell) { return self->CellClosed(cell); }
 int CC_THISCALL S4R_CWalkingBase_RecordValue(game::movement::CWalking *self, int index) { return self->RecordValue(index); }
 int CC_THISCALL S4R_CWalkingBase_RecordIndex(game::movement::CWalking *self, int index) { return self->RecordIndex(index); }
+int CC_THISCALL S4R_CWalkingBase_ArgLowNibble(game::movement::CWalking *self) { return self->ArgLowNibble(); }
+int CC_THISCALL S4R_CWalkingBase_PendingNextPos(game::movement::CWalking *self) { return self->PendingNextPos(); }
+int CC_THISCALL S4R_CWalkingBase_Priority(game::movement::CWalking *self, int unused) { (void)unused; return self->Priority(); }
+int CC_THISCALL S4R_CWalkingBase_NextStep(game::movement::CWalking *self, int from, int to, int unused) { (void)unused; return self->NextStep(from, to); }
 int CC_THISCALL S4R_CWalkingBase_Goal(game::movement::CWalking *self) { return self->Goal(); }
 
 /* cdecl thunks for the hooks */

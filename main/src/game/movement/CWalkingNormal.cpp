@@ -18,6 +18,12 @@ void *CWalkingNormal::DeletingDestructor(CWalking *self, int flags)
     return self->DeletingDestructor(flags);
 }
 
+/* 0x524DC0 (thiscall, no argument; slot 15 of the vtable 0x5F93C8): the kind of the normal walker, 0 */
+int CWalkingNormal::Kind()
+{
+    return 0;
+}
+
 }
 }
 
@@ -29,4 +35,10 @@ CC_THISCALL game::movement::CWalking *S4R_CWalkingNormal_Construct(game::movemen
 CC_THISCALL void *S4R_CWalkingNormal_DeletingDestructor(game::movement::CWalking *self, int flags)
 {
     return game::movement::CWalkingNormal::DeletingDestructor(self, flags);
+}
+
+CC_THISCALL int S4R_CWalkingNormal_Kind(game::movement::CWalking *self)
+{
+    (void)self;
+    return game::movement::CWalkingNormal::Kind();
 }

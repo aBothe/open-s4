@@ -17,6 +17,20 @@ public:
     /* 0x524F50 (thiscall, one argument): the deleting destructor of CWalkingCatapult (vtable 0x5F9460): the base
        destructor, then free when bit 0 of flags is set */
     static void *DeletingDestructor(CWalking *self, int flags);
+    /* 0x524F40 (thiscall, no argument; slot 15): the kind of the catapult, 3 */
+    static int Kind();
+    /* 0x524F80 (thiscall, one argument; slot 5): 1 when the cell's word at 0x68299C is 1 to 0xBFFF (the word minus one
+       is below 0xBFFF), 0 otherwise */
+    static int CellFlagClear(CWalking *self, int cell);
+    /* 0x524FA0 (thiscall, one argument; slot 6): 1 when none of the seven cells around cell (the cell itself and six
+       neighbours in the 64-wide grid, see the body) is open: a cell is open when its blocked bit is clear and its
+       cost word is not 0. The base class's CellClosed (0x523960) is not used here. */
+    static int CellClosed(CWalking *self, int cell);
+    /* 0x525040 (thiscall, one argument; slot 7): the low word of the record's +4 of the walker index, where the index
+       is the word at 0x9A4128 of the cell, or 0 when that word is 0x8000 or more */
+    static int RecordValue(CWalking *self, int index);
+    /* 0x525070 (thiscall, one argument; slot 16): the index word at 0x9A4128 of the argument, or 0 when it is 0x8000 or more */
+    static int RecordIndex(CWalking *self, int index);
 };
 
 }
@@ -24,5 +38,10 @@ public:
 
 CC_FASTCALL game::movement::CWalking *S4R_CWalkingCatapult_Construct(game::movement::CWalking *self);
 CC_THISCALL void *S4R_CWalkingCatapult_DeletingDestructor(game::movement::CWalking *self, int flags);
+CC_THISCALL int S4R_CWalkingCatapult_Kind(game::movement::CWalking *self);
+CC_THISCALL int S4R_CWalkingCatapult_CellFlagClear(game::movement::CWalking *self, int cell);
+CC_THISCALL int S4R_CWalkingCatapult_CellClosed(game::movement::CWalking *self, int cell);
+CC_THISCALL int S4R_CWalkingCatapult_RecordValue(game::movement::CWalking *self, int index);
+CC_THISCALL int S4R_CWalkingCatapult_RecordIndex(game::movement::CWalking *self, int index);
 
 #endif

@@ -1,5 +1,34 @@
 # Remaining decorative entities and path finding: findings of this run
 
+## Status: what is still open (current, 2026-12-12)
+
+Done and hooked: the decorative destructors and class words (CTree, CPlant, CMushroom, CShadowHerb, CStone, CHive),
+CNotifyExceptMushroomfarmer slot 0, the CAStar64 family, CWalkingBase milestones 1 to 4, the kind getters of all four
+walker subclasses, the Worker, Catapult and Ship cell and record overrides, and the base slots 8, 9 and 13.
+
+Still original (not rebuilt):
+
+| # | Item | Address(es) | Why open |
+|---|------|-------------|----------|
+| 1 | Walker scans, slot 4 (base, Catapult, Ship) | 0x524700, 0x525170, 0x5254D0 | next step of the walker family; each is a neighbour scan with its own checks |
+| 2 | Search wrappers and searches, slot 17 | 0x523A00 (base), 0x524EE0 (Worker) wrappers; 0x525090 (Catapult), 0x525490 (Ship) searches | the Catapult search has a neighbour loop (BUGS row 131 caller); the Ship search calls 0x526D90, not read yet |
+| 3 | Ship helper called by the Ship search | 0x526D90 | not read; needed before 0x525490 can be rebuilt |
+| 4 | Dump slot 0 of all walker vtables | 0x525A00 | kept original by decision (stream library) |
+| 5 | Decorative classes: constructors, loads, saves, other slots | CTree, CPlant, CMushroom, CShadowHerb, CStone, CHive (ctors and slots 1, 5, 6, 8 ...) | EH frames, stream operators, or not read yet |
+| 6 | Caller of CNotifyExceptMushroomfarmer::Filter | 0x42E680 | notify counter at +0x190 of the notifying object; builds the filter on the stack |
+| 7 | CAStar64 callers' boundaries | CWalkingBase search callers 0x523A14, 0x524EF4, 0x52512A, 0x5254AF | outside the family, original by design |
+| 8 | AStarTiling::FindPath wrapper heaps | 0x51A010, 0x51A060, 0x519F80 | separate non-RTTI class; not in CAStar64 |
+
+Unverified in tests (hooked, but no test showed they run): Worker and Catapult cell and record overrides, the Catapult
+CellClosed neighbour test (no catapult test at all), Ship CellFlagClear and CellClosed (only the viking boat test),
+base slot 8 PendingNextPos, base slot 9 NextStep, base slot 13 Priority (a mutation of Priority left romans1 identical).
+Walk states 1, 2, 4 and 5 have never run in a test.
+
+Test work still to do: a run that destroys a plant, stone or mushroom (exercises the destructor hooks); a counter or
+mutation test per hook to confirm it runs; a catapult scenario; covering Walk states 1, 2, 4 and 5.
+
+Details per item: `docs/remaining-walker-classes.md` (walker slots and addresses) and the sections below.
+
 Scope: the decorative family (CTree, CStone, CPlant, CMushroom, CShadowHerb, CHive), CUnique, CNotifyExceptMushroomfarmer,
 CWalkingBase and CAStar64Normal, CAStar64Worker, CAStar64Ship, CAStar64Catapult.
 
@@ -13,7 +42,7 @@ CWalkingBase and CAStar64Normal, CAStar64Worker, CAStar64Ship, CAStar64Catapult.
 | CUnique (vtable 0x5C2218) | slot 0 0x40C510 (ObjectBase::StampValue, the shared stub), slot 1 0x5B037A (_purecall); the rest is data | nothing to rebuild | the only own slot is the shared stub, already rebuilt in ObjectBase; the same vtable as CPersistence's base part (CPersistence.hpp). The data words after slot 1 are not code. |
 | CNotifyExceptMushroomfarmer (`game/CNotifyExceptMushroomfarmer.cpp`, namespace `game::simulation`, vtable 0x5C5318) | slot 0 Filter 0x42E700 (hooked); the notifying caller 0x42E680 and the other slots (data) | rebuilt and hooked, slot 0 only | build 2013 of 2013 hooks checked, checkrets 0 mismatches, romans1 seed trace identical with the hook skipped (7 of 7 lines). Not exercised in game: the filter's caller was not triggered in the run. The word at +0x0C (compared with 0x35) is not named (not the role id 0xF). |
 | CAStar64Normal, CAStar64Worker, CAStar64Catapult, CAStar64Ship (vtables 0x5F7CCC to 0x5F7CE4) | constructors 0x5186C0, 0x5186E0, 0x518700, 0x518720; setups 0x519C80, 0x519D50, 0x519E80, 0x519F20; callbacks 0x519CA0 to 0x519F60; search 0x5194B0; window 0x519920; visited 0x519B70; back-step 0x519B10; heap 0x51A0D0 and 0x51A120; distance 0x51BCA0 (util::HexDistance) | rebuilt and hooked (game/movement/CAStar64*) | 2036 hooks, checkrets 0 mismatches; romans1 seed trace identical with the family's hooks on and off; the search runs in romans1; self-test 18 of 18 (`S4REBUILD_SELFTEST=astar`). Boundaries: 0x402D70 (object table, original); the CRT thunks 0x5186B0, 0x5186D0, 0x5186F0, 0x518710 (jumps to the constructors) stay original. Not part of CAStar64: AStarTiling::FindPath 0x518730 and its wrapper 0x519F80 with their heaps 0x51A010 and 0x51A060 (a separate non-RTTI class, called from 0x43CDCE, 0x43CE9D, 0x4409E5, 0x440A05, 0x440E6F, 0x465DC7, 0x467ACC); 0x51BCD0 is a float variant of the distance with no caller in the binary (left original). |
-| CWalkingBase | see the walking section | not started in this run | |
+| CWalkingBase and its subclass overrides | see the walking section | partly rebuilt: the kind getters and the Worker, Catapult and Ship cell and record overrides are hooked (this batch); the base slots 8, 9, 13, the scans and the searches are still original | `docs/remaining-walker-classes.md` lists them with their addresses |
 
 The decorative family shares one shape, verified on all six classes: slot 0 returns a class word from a game global,
 slot 2 is the scalar deleting destructor (`Destruct`, then the pool free when bit 0 is set), and the destructor helper
@@ -37,6 +66,7 @@ CTree block at the end of `kHooks` in `main\src\dllmain.cpp`.
 
 - CUnique: nothing of its own to rebuild (see (a)). CNotifyExceptMushroomfarmer: slot 0 is rebuilt; its caller 0x42E680
   (a notify counter at +0x190 of the notifying object, which builds the filter object on the stack) is still original.
+- CAStar64 bullet below is an earlier pass's note: the family is rebuilt now (see (a)); kept for the history of the search.
 - CWalkingBase (vtable 0x5F937C) is not a decorative class: it is the base of the walking objects, already rebuilt
   in `game/movement/` (README, CWalking.cpp; CWalkingNormal/Worker/Catapult/Ship). The 11 hooks mentioned in the earlier
   notes are the milestone 1 and 2 hooks listed there. Its remaining functions (slot 3 the state machine, slot 4 the scan,
