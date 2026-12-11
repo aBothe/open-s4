@@ -12,8 +12,6 @@
 #define GARDENER_START_FLAGS   0x32000    /* the settler flags Start sets (the original's `or edx, 0x32000`) */
 
 /* the settler's fields the gardener's functions use (the settler object is larger than ObjectBase) */
-#define SETTLER_QUEUE_REF      0x58       /* settler +0x58: the queue struct of the role (&role + 0x30) */
-#define SETTLER_QUEUE_NODE     0x5C       /* settler +0x5C: the current node of the queue */
 #define SETTLER_MARK_WORD      0x48       /* settler +0x48: a word set to 0xFFFF by ResetQueue (not named further) */
 #define ROLE_BYTE_SKIP         0x0C       /* role +0x0C (ISettlerRole padC): the number of queue entries ResetQueue skips */
 

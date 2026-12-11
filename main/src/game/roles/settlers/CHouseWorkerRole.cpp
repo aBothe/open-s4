@@ -38,8 +38,6 @@
 #define SETTLER_OFF_24        0x24   /* byte: the settler's flag for the walk */
 #define SETTLER_OFF_2C        0x2C   /* int: the generator's +0x20 at the start of the logic step */
 #define SETTLER_OFF_46        0x46   /* byte: the settler's state */
-#define SETTLER_OFF_5C        0x5C   /* pointer: the queue node of the settler */
-#define SETTLER_OFF_58        0x58   /* pointer: the queue head */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_4F69B0  S4R_Trace                /* the trace printf (0x4F69B0) */
@@ -70,7 +68,7 @@ void SendGoal(game::simulation::ObjectBase *settler, unsigned kind, uint16_t wor
 void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
     *(int *)((char *)settler + SETTLER_OFF_2C) = *(int *)(HOUSE_GLOBAL + 0x20);
-    ORIG_459020(this, settler, *(int *)((char *)settler + SETTLER_OFF_5C) + 8);
+    ORIG_459020(this, settler, *(int *)((char *)settler + SETTLER_QUEUE_NODE) + 8);
 
     /* the state indexes the jump table directly (the original has no -7 here: `movsx eax, [esi+4]; cmp eax, 0x18`) */
     int st = (int8_t)state;
@@ -246,10 +244,10 @@ void CHouseWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEv
 /* 0x44F6F0 (thiscall, one argument: the settler; ret 4) */
 void CHouseWorkerRole::PopAndUpdate(game::simulation::ObjectBase *settler)
 {
-    uint32_t *node = *(uint32_t **)((char *)settler + SETTLER_OFF_5C);
-    *(uint32_t *)((char *)settler + SETTLER_OFF_5C) = *node;
-    uint32_t *head = *(uint32_t **)((char *)settler + SETTLER_OFF_58);
-    uint32_t cur = *(uint32_t *)((char *)settler + SETTLER_OFF_5C);
+    uint32_t *node = *(uint32_t **)((char *)settler + SETTLER_QUEUE_NODE);
+    *(uint32_t *)((char *)settler + SETTLER_QUEUE_NODE) = *node;
+    uint32_t *head = *(uint32_t **)((char *)settler + SETTLER_QUEUE_REF);
+    uint32_t cur = *(uint32_t *)((char *)settler + SETTLER_QUEUE_NODE);
     if (cur != head[1]) {
         LogicStep(settler);   /* the logic step (slot 10) */
     } else {
@@ -364,7 +362,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
         byte6 = (int8_t)rest;
         if ((int8_t)rest > 0) {
             if (st == 3) {
-                uint32_t *node = *(uint32_t **)((char *)settler + SETTLER_OFF_5C);
+                uint32_t *node = *(uint32_t **)((char *)settler + SETTLER_QUEUE_NODE);
                 byte7 = (int8_t)*((uint8_t *)node + 0x10);
             }
             settler->SetTaskByManager((int)m);

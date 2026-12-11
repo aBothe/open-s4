@@ -39,6 +39,14 @@
 #define OBJECT_VT_CHECK          35   /* 0x8C: two arguments (the settler's type byte, its id); returns the goal position */
 #define OBJECT_VT_GOAL           41   /* 0xA4: one argument (the settler's id) */
 
+/* the debug dump's stream writers (IAT imports of the stream operators; the arguments are the stream and the value) */
+#define DUMP_BOOL(s, v)    ((void *(CC_THISCALL *)(void *, bool))IAT_PTR(0x005C1574))((s), (bool)(v))   /* DUMP_BOOL */
+#define DUMP_CHAR(s, c)    ((void *(CC_CDECL *)(void *, char))IAT_PTR(0x005C14E0))((s), (c))   /* DUMP_CHAR */
+#define DUMP_INT(s, v)     ((void *(CC_THISCALL *)(void *, int))IAT_PTR(0x005C158C))((s), (int)(v))   /* DUMP_INT */
+#define DUMP_SHORT(s, v)   ((void *(CC_THISCALL *)(void *, short))IAT_PTR(0x005C159C))((s), (short)(v))   /* DUMP_SHORT */
+#define DUMP_UINT(s, v)    ((void *(CC_THISCALL *)(void *, unsigned))IAT_PTR(0x005C157C))((s), (unsigned)(v))   /* DUMP_UINT */
+#define DUMP_USHORT(s, v)  ((void *(CC_THISCALL *)(void *, unsigned short))IAT_PTR(0x005C15B0))((s), (unsigned short)(v))   /* DUMP_USHORT */
+
 /* settler flag bits (ObjectBase::field14) */
 #define SETTLER_FLAG_GOAL        0x2000       /* set by the goal events and the logic step */
 #define SETTLER_FLAG_TASK        0x100000     /* set for a goal of an object (cleared by the logic step) */

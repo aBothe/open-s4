@@ -29,9 +29,6 @@
 #define ORIG_ANIMATE_BASE    ((void (CC_THISCALL *)(void *, int, int))0x00429930)            /* thiscall(role, value, kind), ret 8 */
 
 /* the dump (the MSVC6 operator<< overloads, the IAT addresses as in IBuildingRole.cpp) */
-#define DUMP_CHAR(s, c)    ((void *(CC_CDECL *)(void *, char))IAT_PTR(0x005C14E0))((s), (c))
-#define DUMP_UINT(s, v)    ((void *(CC_THISCALL *)(void *, unsigned))IAT_PTR(0x005C157C))((s), (unsigned)(v))
-#define DUMP_BOOL(s, v)    ((void *(CC_THISCALL *)(void *, bool))IAT_PTR(0x005C1574))((s), (bool)(v))
 
 namespace game {
 namespace roles {

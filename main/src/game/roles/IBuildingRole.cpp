@@ -87,12 +87,6 @@ IBuildingRole *IBuildingRole::ScalarDeleting(unsigned flags)
 }
 
 /* the ostream writes of the dump (the MSVC6 operator<< overloads; the IAT addresses as in CEcoSector_Save.cpp) */
-#define DUMP_CHAR(s, c)    ((void *(CC_CDECL *)(void *, char))IAT_PTR(0x005C14E0))((s), (c))           /* operator<<(char) */
-#define DUMP_UINT(s, v)    ((void *(CC_THISCALL *)(void *, unsigned))IAT_PTR(0x005C157C))((s), (unsigned)(v)) /* unsigned int */
-#define DUMP_INT(s, v)     ((void *(CC_THISCALL *)(void *, int))IAT_PTR(0x005C158C))((s), (int)(v))         /* int */
-#define DUMP_SHORT(s, v)   ((void *(CC_THISCALL *)(void *, short))IAT_PTR(0x005C159C))((s), (short)(v))   /* short */
-#define DUMP_USHORT(s, v)  ((void *(CC_THISCALL *)(void *, unsigned short))IAT_PTR(0x005C15B0))((s), (unsigned short)(v)) /* unsigned short */
-#define DUMP_BOOL(s, v)    ((void *(CC_THISCALL *)(void *, bool))IAT_PTR(0x005C1574))((s), (bool)(v))  /* bool */
 #define ORIG_DUMP_HEADER   ((void (CC_THISCALL *)(void *, void *))0x00408740) /* ret 4: runs slot 0 and writes the first part */
 
 /* 0x429070 (thiscall, one argument: the stream; ret 4): virtual slot 1. Each field is written as " value " (a space, the

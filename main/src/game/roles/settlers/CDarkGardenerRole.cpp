@@ -2,6 +2,7 @@
    slot 3), 0x446C00 (Start, slot 11), 0x446C50 (NewTask, slot 5), 0x446880 (TypeId, slot 18) */
 #include "s4.h"
 #include "game/roles/settlers/CDarkGardenerRole.hpp"
+#include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
@@ -10,8 +11,6 @@
 #define DARK_GARDENER_START_FLAGS 0x32000  /* the settler flags Start sets (the original's `or eax, 0x32000`) */
 
 /* the settler's fields the functions use (the settler object is larger than ObjectBase) */
-#define SETTLER_QUEUE_REF      0x58        /* settler +0x58: the queue struct of the role (&role + 0x2C) */
-#define SETTLER_QUEUE_NODE     0x5C        /* settler +0x5C: the current node of the queue */
 #define SETTLER_MARK_WORD      0x48        /* settler +0x48: a word set to 0xFFFF by ResetQueue (not named further) */
 #define ROLE_BYTE_SKIP         0x0C        /* role +0x0C (ISettlerRole padC): the number of queue entries ResetQueue skips */
 #define ROLE_QUEUE_STRUCT      0x2C        /* role +0x2C: the queue struct (its flag byte is ISettlerRole::byte2C) */

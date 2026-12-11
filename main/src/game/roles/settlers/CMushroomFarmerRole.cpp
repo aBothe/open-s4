@@ -2,6 +2,7 @@
    slot 16), 0x450570 (TypeId, slot 18) */
 #include "s4.h"
 #include "game/roles/settlers/CMushroomFarmerRole.hpp"
+#include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleConstants.hpp"
@@ -11,8 +12,6 @@
 #define MUSHROOM_STATE_AT_END   0x11       /* the role state set by the queue step when the list has no next entry */
 
 /* the settler's field the queue step uses (the settler object is larger than ObjectBase) */
-#define SETTLER_QUEUE_REF       0x58       /* settler +0x58: the queue struct of the role (its +4 is the list sentinel) */
-#define SETTLER_QUEUE_NODE      0x5C       /* settler +0x5C: the current node of the queue */
 
 /* the settler's virtual slot 26 (0x68): called without arguments by the release */
 #define SETTLER_VT_RELEASE_CALLBACK 26
