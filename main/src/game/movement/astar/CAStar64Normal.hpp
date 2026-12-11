@@ -1,11 +1,11 @@
-/* game/movement/CAStar64Normal.hpp - the Normal class of the window path search (RTTI CAStar64Normal, vtable 0x5F7CCC; the
+/* game/movement/astar/CAStar64Normal.hpp - the Normal class of the window path search (RTTI CAStar64Normal, vtable 0x5F7CCC; the
    object at 0x81FE00). Its setup (0x519C80) installs the blocked-bytes test (0x519CA0) and the step cost of the level bits
    (0x519CB0, StepCost with mask 5 and or 2). See CAStar64.hpp. */
 #ifndef S4R_CASTAR64NORMAL_HPP
 #define S4R_CASTAR64NORMAL_HPP
 
 #include "msvc6.h"
-#include "game/movement/CAStar64.hpp"
+#include "game/movement/astar/CAStar64.hpp"
 
 namespace game::movement {
 

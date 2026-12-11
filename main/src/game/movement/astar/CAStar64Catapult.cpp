@@ -1,8 +1,8 @@
 /*
- * game/movement/CAStar64Catapult.cpp - the Catapult class of the window path search (see CAStar64Catapult.hpp).
+ * game/movement/astar/CAStar64Catapult.cpp - the Catapult class of the window path search (see CAStar64Catapult.hpp).
  */
 #include "s4.h"
-#include "game/movement/CAStar64Catapult.hpp"
+#include "game/movement/astar/CAStar64Catapult.hpp"
 
 namespace game::movement {
 

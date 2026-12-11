@@ -1,8 +1,8 @@
 /*
- * game/movement/CAStar64Ship.cpp - the Ship class of the window path search (see CAStar64Ship.hpp).
+ * game/movement/astar/CAStar64Ship.cpp - the Ship class of the window path search (see CAStar64Ship.hpp).
  */
 #include "s4.h"
-#include "game/movement/CAStar64Ship.hpp"
+#include "game/movement/astar/CAStar64Ship.hpp"
 
 namespace game::movement {
 

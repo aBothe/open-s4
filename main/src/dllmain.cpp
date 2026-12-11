@@ -96,12 +96,12 @@
 #include "game/CNotifyExceptMushroomfarmer.hpp"
 #include "util/MinHeap.hpp"
 #include "util/HexDistance.hpp"
-#include "game/movement/CAStar64.hpp"
-#include "game/movement/CAStar64Normal.hpp"
-#include "game/movement/CAStar64Worker.hpp"
-#include "game/movement/CAStar64Catapult.hpp"
-#include "game/movement/CAStar64Ship.hpp"
-#include "game/movement/CAStar64SelfTest.hpp"
+#include "game/movement/astar/CAStar64.hpp"
+#include "game/movement/astar/CAStar64Normal.hpp"
+#include "game/movement/astar/CAStar64Worker.hpp"
+#include "game/movement/astar/CAStar64Catapult.hpp"
+#include "game/movement/astar/CAStar64Ship.hpp"
+#include "game/movement/astar/CAStar64SelfTest.hpp"
 #include "game/CEndStatistic.hpp"
 #include "game/CGameType.hpp"
 #include "game/CHJBMgr.hpp"
@@ -2196,7 +2196,7 @@ static const hooks::Hook kHooks[] = {
     /* the open list of the path search (util/MinHeap.cpp): sift up and sift down of the min-heap at 0x8079E0 */
     {0x0051A0D0, {0x8B, 0x54, 0x24, 0x04, 0x53}, (void *)S4R_MinHeap_SiftUp, "util::MinHeap::SiftUp"},
     {0x0051A120, {0x83, 0xEC, 0x08, 0x8B, 0x54}, (void *)S4R_MinHeap_SiftDown, "util::MinHeap::SiftDown"},
-    /* the CAStar64 path search (game/movement/CAStar64*.cpp): constructors, setups, callbacks, the search and its helpers */
+    /* the CAStar64 path search (game/movement/astar/CAStar64*.cpp): constructors, setups, callbacks, the search and its helpers */
     {0x005186C0, {0xC7, 0x05, 0x00, 0xFE, 0x81}, (void *)S4R_CAStar64Normal_Construct, "CAStar64Normal::Construct"},
     {0x005186E0, {0xC7, 0x05, 0xF0, 0xFD, 0x81}, (void *)S4R_CAStar64Worker_Construct, "CAStar64Worker::Construct"},
     {0x00518700, {0xC7, 0x05, 0x04, 0xFE, 0x81}, (void *)S4R_CAStar64Catapult_Construct, "CAStar64Catapult::Construct"},

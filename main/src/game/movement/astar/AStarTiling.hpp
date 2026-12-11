@@ -1,0 +1,34 @@
+/* game/movement/astar/AStarTiling.hpp - the general path finder over the tiles of the map (AStarTiling::FindPath, 0x518730, and its
+   wrapper 0x519F80 that calls the callback for each cell of the path). Not an RTTI class: the name comes from the error
+   messages of the original ("AStarTiling::FindPath() failed: ...").
+
+   The rebuild is a literal translation: the original keeps its state in a 0x81080-byte stack frame, with the candidate
+   list, the heap, the visited bits and the result buffer at fixed offsets (the offsets are the original's, named in
+   AStarTiling.cpp). The callbacks are the function pointers the mode code stores at 0x81FE08, 0x81FE18 and 0x81FE24.
+   The heap of the frame uses the same code as the game's heap helpers (util::MinHeap::SiftUp and SiftDown, 0x51A010 and
+   0x51A060 are the same instructions as 0x51A0D0 and 0x51A120). */
+#ifndef S4R_ASTARTILING_HPP
+#define S4R_ASTARTILING_HPP
+
+#include "msvc6.h"
+
+namespace game::movement {
+
+class AStarTiling {
+public:
+    /* 0x518730 (cdecl, four arguments: the start, the goal and the mode flags as packed positions, the result buffer; ret 0):
+       the path search. Returns nonzero when a path is found. */
+    static int FindPath(unsigned start, unsigned goal, uint8_t *result, unsigned flags);
+};
+
+/* 0x519F80 (cdecl, four arguments: the start, the goal, the callback (cdecl, x and y), the flags; ret 0): the path search,
+   then the callback for the start and for each cell of the path. Returns 1 when a path is found, else 0. */
+int EnumeratePath(unsigned start, unsigned goal, void *callback, unsigned flags);
+
+}
+
+/* the hook entries */
+int CC_CDECL S4R_AStarTiling_FindPath(unsigned start, unsigned goal, uint8_t *result, unsigned flags);
+int CC_CDECL S4R_EnumeratePath(unsigned start, unsigned goal, void *callback, unsigned flags);
+
+#endif

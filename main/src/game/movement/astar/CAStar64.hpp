@@ -1,4 +1,4 @@
-/* game/movement/CAStar64.hpp - the 64x64 window path search of the walking objects (RTTI CAStar64Normal, CAStar64Worker,
+/* game/movement/astar/CAStar64.hpp - the 64x64 window path search of the walking objects (RTTI CAStar64Normal, CAStar64Worker,
    CAStar64Catapult, CAStar64Ship; the vtables 0x5F7CCC, 0x5F7CD4, 0x5F7CDC, 0x5F7CE4). This is the base: the search (0x5194B0),
    the window setup (0x519920), the visited test (0x519B70), the back-step (0x519B10), the cost of a step shared by the
    Normal, Worker and Catapult classes, and the search state, which is kept in fixed globals (not in the objects: the four

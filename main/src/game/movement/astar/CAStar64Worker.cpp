@@ -1,8 +1,8 @@
 /*
- * game/movement/CAStar64Worker.cpp - the Worker class of the window path search (see CAStar64Worker.hpp).
+ * game/movement/astar/CAStar64Worker.cpp - the Worker class of the window path search (see CAStar64Worker.hpp).
  */
 #include "s4.h"
-#include "game/movement/CAStar64Worker.hpp"
+#include "game/movement/astar/CAStar64Worker.hpp"
 
 namespace game::movement {
 

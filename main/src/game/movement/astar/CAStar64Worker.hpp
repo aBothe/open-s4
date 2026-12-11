@@ -1,4 +1,4 @@
-/* game/movement/CAStar64Worker.hpp - the Worker class of the window path search (RTTI CAStar64Worker, vtable 0x5F7CD4; the
+/* game/movement/astar/CAStar64Worker.hpp - the Worker class of the window path search (RTTI CAStar64Worker, vtable 0x5F7CD4; the
    object at 0x81FDF0). Its setup (0x519D50) takes the class value of the start cell (the record of the cell in the table
    at 0x681DFC) into 0x81FDF8 and returns whether that value is set; its callbacks are 0x519DB0 (passable when the cell's
    class in 0x9A4124 is at least 10 and the record has the same value) and 0x519DE0 (StepCost with mask 7). */
@@ -6,7 +6,7 @@
 #define S4R_CASTAR64WORKER_HPP
 
 #include "msvc6.h"
-#include "game/movement/CAStar64.hpp"
+#include "game/movement/astar/CAStar64.hpp"
 
 namespace game::movement {
 

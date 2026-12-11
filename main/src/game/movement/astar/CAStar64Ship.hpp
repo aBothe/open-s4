@@ -1,4 +1,4 @@
-/* game/movement/CAStar64Ship.hpp - the Ship class of the window path search (RTTI CAStar64Ship, vtable 0x5F7CE4; the object at
+/* game/movement/astar/CAStar64Ship.hpp - the Ship class of the window path search (RTTI CAStar64Ship, vtable 0x5F7CE4; the object at
    0x8079D8). Its setup (0x519F20) installs the passable test of the ship word (0x519F40: the word of the cell in 0xA094C8 has
    the bits 0xC300 equal to 0xC000) and the step cost (0x519F60: 4 shifted left by the low nibble of the cell's byte, shifted
    right once more for the directions 7 and up, plus 0x10). */
@@ -6,7 +6,7 @@
 #define S4R_CASTAR64SHIP_HPP
 
 #include "msvc6.h"
-#include "game/movement/CAStar64.hpp"
+#include "game/movement/astar/CAStar64.hpp"
 
 namespace game::movement {
 
