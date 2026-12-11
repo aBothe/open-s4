@@ -9,7 +9,7 @@
 #include "game/roles/IPileRole.hpp"
 #include "game/CPile.hpp"
 #include "game/ObjectBase.hpp"
-#include "game/SaveStream.hpp"
+#include "msvc6_stream.h"
 #include "game/roles/RoleConstants.hpp"
 
 /* game globals */
@@ -37,12 +37,12 @@ int CDeliverPileRole::TypeId()
 }
 
 /* 0x419910 (thiscall, one argument: the stream; ret 4): slot 1, the save. The interface's save, then " 1 " */
-void CDeliverPileRole::Save(void *stream)
+void CDeliverPileRole::Save(msvc6::OStream *stream)
 {
     ORIG_41BE90(this, stream);
-    void *out = SAVE_CHAR(stream, ' ');
-    out = SAVE_UINT(out, DELIVER_VERSION);
-    SAVE_CHAR(out, ' ');
+    msvc6::OStream *out = stream->OutChar(' ');
+    out = out->OutUInt(DELIVER_VERSION);
+    out->OutChar(' ');
 }
 
 /* 0x419A20 (thiscall, two arguments: the pile, an unused int; ret 8): slot 2. The pile's target object (word +0x52) is released
@@ -135,7 +135,7 @@ CC_THISCALL int S4R_CDeliverPileRole_TypeId(game::roles::piles::CDeliverPileRole
 
 CC_THISCALL void S4R_CDeliverPileRole_Save(game::roles::piles::CDeliverPileRole *self, void *stream)
 {
-    self->Save(stream);
+    self->Save((msvc6::OStream *)stream);
     __asm__ __volatile__("" ::: "memory");
 }
 

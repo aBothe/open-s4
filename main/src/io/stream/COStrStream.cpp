@@ -13,12 +13,6 @@ namespace stream {
 /* the imports: their IAT slots hold the functions (the slot of the basic_ios vtable holds its address) */
 #define IAT_ostrstream_ctor   ((void (CC_THISCALL *)(void *, void *, int, int, int))IAT_PTR(0x005C15C4))
 #define IAT_ios_clear         ((void (CC_THISCALL *)(void *, int, bool))IAT_PTR(0x005C15A0))
-#define IAT_insert_char       ((void *(CC_CDECL *)(void *, char))IAT_PTR(0x005C14E0))   /* operator<<(ostream&, char) */
-#define IAT_insert_uint       ((void *(CC_THISCALL *)(void *, unsigned))IAT_PTR(0x005C157C))
-#define IAT_insert_bool       ((void *(CC_THISCALL *)(void *, uint32_t))IAT_PTR(0x005C1574)) /* operator<<(bool) */
-#define IAT_insert_int        ((void *(CC_THISCALL *)(void *, int))IAT_PTR(0x005C158C)) /* operator<<(int) */
-#define IAT_insert_ushort     ((void *(CC_THISCALL *)(void *, uint16_t))IAT_PTR(0x005C15B0)) /* operator<<(unsigned short) */
-#define IAT_put_char          ((void *(CC_THISCALL *)(void *, char))IAT_PTR(0x005C15B4))
 #define IAT_freeze            ((void (CC_THISCALL *)(void *, bool))IAT_PTR(0x005C15AC))
 #define IAT_ostrstream_dtor   ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C15A8))
 #define IAT_ios_base_dtor     ((void (CC_THISCALL *)(void *))IAT_PTR(0x005C1598))
@@ -63,36 +57,6 @@ void COStrStream::Destroy()
     IAT_ostrstream_dtor(raw + disp);
     *(void **)(raw + disp) = IAT_basic_ios_vtable;
     IAT_ios_base_dtor(raw + disp);
-}
-
-void *COStrStream::InsertChar(char c)
-{
-    return IAT_insert_char(raw, c);
-}
-
-void *COStrStream::InsertUint(void *stream, unsigned v)
-{
-    return IAT_insert_uint(stream, v);
-}
-
-void *COStrStream::InsertBool(void *stream, uint32_t v)
-{
-    return IAT_insert_bool(stream, v);
-}
-
-void *COStrStream::InsertInt(void *stream, int v)
-{
-    return IAT_insert_int(stream, v);
-}
-
-void *COStrStream::InsertUshort(void *stream, uint16_t v)
-{
-    return IAT_insert_ushort(stream, v);
-}
-
-void COStrStream::PutChar(char c)
-{
-    IAT_put_char(raw, c);
 }
 
 void COStrStream::Freeze(bool on)

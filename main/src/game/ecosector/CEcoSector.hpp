@@ -3,6 +3,7 @@
 #define S4R_CECOSECTOR_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 
 /* CEcoSector.cpp */
 
@@ -34,5 +35,5 @@ int  CC_THISCALL S4R_CEcoSector_FirstId(game::ecosector::CEcoSector *self, int s
 void CC_THISCALL S4R_CEcoSector_Push(game::ecosector::CEcoSector *self, int slot, unsigned id);
 void CC_THISCALL S4R_CEcoSector_Remove(game::ecosector::CEcoSector *self, unsigned id);
 void CC_THISCALL S4R_CEcoSector_AddStock(game::ecosector::CEcoSector *self, int kind, int amount);
-void CC_THISCALL S4R_CEcoSector_Save(game::ecosector::CEcoSector *self, void *stream);    /* 0x499C30 (CEcoSector_Save.cpp) */
+void CC_THISCALL S4R_CEcoSector_Save(game::ecosector::CEcoSector *self, msvc6::OStream *stream);    /* 0x499C30 (CEcoSector_Save.cpp) */
 #endif

@@ -19,6 +19,7 @@
 #define S4R_IBUILDINGROLE_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 
 /* IBuildingRole.cpp */
 
@@ -64,7 +65,7 @@ public:
     IBuildingRole *ScalarDeleting(unsigned flags);
 
     /* 0x429070 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump of the role's fields to the stream */
-    void Dump(void *stream);
+    void Dump(msvc6::OStream *stream);
 
     /* 0x429E00 (thiscall, one argument: the building; ret 4): virtual slot 4, the base step of all the building roles.
        It takes the ticks since the last step (the building's dword at +0x2C), then runs the ten sound entries, then the

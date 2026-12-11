@@ -8,7 +8,7 @@
 #include "game/roles/buildings/CSimpleBuildingRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/ObjectBase.hpp"
-#include "game/SaveStream.hpp"
+#include "msvc6_stream.h"
 
 /* game globals and the vtable of the base */
 #define SIMPLE_TYPE_ID   GAME_VAR(int, 0x006293D8)   /* the role's type id (slot 0) */
@@ -34,15 +34,15 @@ CSimpleBuildingRole *CSimpleBuildingRole::ScalarDeleting(unsigned flags)
 
 /* 0x438990 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump, then the constant 1 and the
    byte at +0x17C as an int, written as " 1 " then " " byte " " (the same pattern as the gather role's dump) */
-void CSimpleBuildingRole::Dump(void *stream)
+void CSimpleBuildingRole::Dump(msvc6::OStream *stream)
 {
     IBuildingRole::Dump(stream);
-    SAVE_CHAR(stream, ' ');
-    SAVE_UINT(stream, 1);
-    SAVE_CHAR(stream, ' ');
-    SAVE_CHAR(stream, ' ');
-    SAVE_INT(stream, byte17C);
-    SAVE_CHAR(stream, ' ');
+    stream->OutChar(' ');
+    stream->OutUInt(1);
+    stream->OutChar(' ');
+    stream->OutChar(' ');
+    stream->OutInt(byte17C);
+    stream->OutChar(' ');
 }
 
 /* 0x425590 (thiscall, no arguments; ret 0): virtual slot 0 */
@@ -118,7 +118,7 @@ CC_THISCALL game::roles::buildings::CSimpleBuildingRole *S4R_CSimpleBuildingRole
 
 CC_THISCALL void S4R_CSimpleBuildingRole_Dump(game::roles::buildings::CSimpleBuildingRole *self, void *stream)
 {
-    self->Dump(stream);
+    self->Dump((msvc6::OStream *)stream);
     ROLE_NO_TAIL_JUMP();
 }
 

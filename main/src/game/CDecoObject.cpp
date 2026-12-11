@@ -3,6 +3,7 @@
  * 0x40DB10 (slot 8), 0x40DB20 (slot 10) and 0x40DAF0 (slot 25).
  */
 #include "s4.h"
+#include "msvc6_stream.h"
 #include "game/CDecoObject.hpp"
 #include "resources/CGfxManager.hpp"
 
@@ -97,12 +98,12 @@ CDecoObject *CDecoObject::InterfaceScalarDeleting(unsigned flags)
 
 /* 0x40D9A0 (thiscall, one argument: the stream; ret 4): the interface's save (slot 1 of 0x5C24AC). The base record is written
    by 0x470B10 (the shared save of the object's base part, not rebuilt: its own fields are not known here). */
-void CDecoObject::SaveInterface(void *stream)
+void CDecoObject::SaveInterface(msvc6::OStream *stream)
 {
     ((void (CC_THISCALL *)(void *, void *))0x00470B10)(this, stream);
 
-    SaveSpace(stream); SAVE_UINT(stream, 1); SaveSpace(stream);        /* the interface's version (1) */
-    SaveSpace(stream); SAVE_BOOL(stream, (uint8_t)buildOver); SaveSpace(stream);   /* +0x44 (buildOver) */
+    stream->OutSpace(); stream->OutUInt(1); stream->OutSpace();        /* the interface's version (1) */
+    stream->OutSpace(); stream->OutBool((uint8_t)buildOver); stream->OutSpace();   /* +0x44 (buildOver) */
 }
 
 /* 0x40DD80 (thiscall; ret 0): virtual slot 5 of CDecoObject (the base's slot 5 is a CRT thunk). A tick of the object: the word at
@@ -231,18 +232,18 @@ static void __attribute__((noinline)) ThrowDecoException()
    (kept original, called by address); then the vtable, the version (must be 1) and the bool at +0x44 (buildOver). The
    original's frame has the unwind action 0x40D8B0 (the partial destructor: the element array and the base), run for a
    bad version before the throw; the rebuild calls it the same way. Returns the object. */
-CDecoObject *CDecoObject::InterfaceLoad(void *stream)
+CDecoObject *CDecoObject::InterfaceLoad(msvc6::IStream *stream)
 {
     ((void (CC_THISCALL *)(void *, void *))0x004709C0)(this, stream);
     vtbl = DECO_INTERFACE_VTBL;
 
     unsigned version = 0;
-    LOAD_UINT(stream, &version);
+    stream->InUInt(&version);
     if (version != 1) {
         ((void (CC_THISCALL *)(void *))0x0040D8B0)(this);
         ThrowDecoException();
     }
-    LOAD_BOOL(stream, &buildOver);
+    stream->InBool(&buildOver);
     return this;
 }
 
@@ -250,35 +251,35 @@ CDecoObject *CDecoObject::InterfaceLoad(void *stream)
    action: after the interface's load, the state is 0, and an exception unwinds through DestructInterface (0x40D800). The
    version check throws in that state, so the rebuild runs DestructInterface before the throw. The frame itself is not
    reproduced (the same as the destructor's). */
-void CDecoObject::Load(void *stream)
+void CDecoObject::Load(msvc6::IStream *stream)
 {
     InterfaceLoad(stream);
     vtbl = DECO_VTBL;
 
     unsigned version = 0;
-    LOAD_UINT(stream, &version);
+    stream->InUInt(&version);
     if (version != 1) {
         DestructInterface();
         ThrowDecoException();
     }
-    LOAD_BOOL(stream, &flag48);
-    LOAD_BOOL(stream, &flag49);
+    stream->InBool(&flag48);
+    stream->InBool(&flag49);
     short byte4AValue = 0;
-    LOAD_SHORT(stream, &byte4AValue);   /* the original reads a short here (operator>>(short&), 0x5C151C) */
+    stream->InShort(&byte4AValue);   /* the original reads a short here (operator>>(short&), 0x5C151C) */
     byte4A = (uint8_t)byte4AValue;
-    LOAD_USHORT(stream, &word4C);
+    stream->InUShort(&word4C);
 }
 
 /* 0x40DC20 (thiscall, one argument: the stream; ret 4): virtual slot 1, the save of a deco object (see CDecoObject.hpp) */
-void CDecoObject::Save(void *stream)
+void CDecoObject::Save(msvc6::OStream *stream)
 {
     SaveInterface(stream);
 
-    SaveSpace(stream); SAVE_UINT(stream, 1); SaveSpace(stream);        /* the object's version (1) */
-    SaveSpace(stream); SAVE_BOOL(stream, flag48); SaveSpace(stream);   /* +0x48 */
-    SaveSpace(stream); SAVE_BOOL(stream, flag49); SaveSpace(stream);   /* +0x49 */
-    SaveSpace(stream); SAVE_INT(stream, byte4A); SaveSpace(stream);    /* +0x4A: a byte, written as an int (zero extended) */
-    SaveSpace(stream); SAVE_USHORT(stream, word4C); SaveSpace(stream); /* +0x4C */
+    stream->OutSpace(); stream->OutUInt(1); stream->OutSpace();        /* the object's version (1) */
+    stream->OutSpace(); stream->OutBool(flag48); stream->OutSpace();   /* +0x48 */
+    stream->OutSpace(); stream->OutBool(flag49); stream->OutSpace();   /* +0x49 */
+    stream->OutSpace(); stream->OutInt(byte4A); stream->OutSpace();    /* +0x4A: a byte, written as an int (zero extended) */
+    stream->OutSpace(); stream->OutUShort(word4C); stream->OutSpace(); /* +0x4C */
 }
 
 }
@@ -293,14 +294,14 @@ game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ScalarDeleting(game::
 void CC_THISCALL S4R_CDecoObject_Destruct(game::simulation::CDecoObject *self) { self->Destruct(); }
 void CC_THISCALL S4R_CDecoObject_DestructInterface(game::simulation::CDecoObject *self) { self->DestructInterface(); }
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceScalarDeleting(game::simulation::CDecoObject *self, unsigned flags) { return self->InterfaceScalarDeleting(flags); }
-void CC_THISCALL S4R_CDecoObject_SaveInterface(game::simulation::CDecoObject *self, void *stream) { self->SaveInterface(stream); }
-void CC_THISCALL S4R_CDecoObject_Save(game::simulation::CDecoObject *self, void *stream) { self->Save(stream); }
+void CC_THISCALL S4R_CDecoObject_SaveInterface(game::simulation::CDecoObject *self, void *stream) { self->SaveInterface((msvc6::OStream *)stream); }
+void CC_THISCALL S4R_CDecoObject_Save(game::simulation::CDecoObject *self, void *stream) { self->Save((msvc6::OStream *)stream); }
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(game::simulation::CDecoObject *self, const uint8_t *record, int id, int x, int y)
 {
     return self->InterfaceConstruct(record, id, x, y);
 }
-void CC_THISCALL S4R_CDecoObject_Load(game::simulation::CDecoObject *self, void *stream) { self->Load(stream); }
-game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceLoad(game::simulation::CDecoObject *self, void *stream) { return self->InterfaceLoad(stream); }
+void CC_THISCALL S4R_CDecoObject_Load(game::simulation::CDecoObject *self, void *stream) { self->Load((msvc6::IStream *)stream); }
+game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceLoad(game::simulation::CDecoObject *self, void *stream) { return self->InterfaceLoad((msvc6::IStream *)stream); }
 int CC_THISCALL S4R_CDecoObject_LookupWord0C(game::simulation::CDecoObject *self, int first) { return self->LookupWord0C((uint8_t)first != 0); }
 void *CC_THISCALL S4R_CDecoObject_Tick(game::simulation::CDecoObject *self) { return self->Tick(); }
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ConstructDeco(game::simulation::CDecoObject *self, int a1, int a2, int a3, int a4, int a5, int a6)

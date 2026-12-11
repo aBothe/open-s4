@@ -4,6 +4,7 @@
    0x428D10 (default) and 0x428D70 (stream) are IBuildingRole's and are called by their original addresses. */
 #include "s4.h"
 #include "msvc6.h"
+#include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
 #include "game/ObjectIds.hpp"
@@ -18,13 +19,6 @@
 #define SITE_EXC_VTBL          ((const void *)0x005C1B88)      /* the exception object's vptr (only the vptr is stored) */
 #define SITE_EXC_TI            ((const void *)0x0060C650)      /* the throw info of the bad version exception */
 
-/* the istream reads of the stream constructor (MSVC6 operator>> overloads, the IAT slots of the game) */
-#define SITE_READ_UINT(s, p)    ((void *(CC_THISCALL *)(void *, unsigned *))IAT_PTR(0x005C1584))((s), (p))    /* unsigned int& */
-#define SITE_READ_INT(s, p)     ((void *(CC_THISCALL *)(void *, int *))IAT_PTR(0x005C1588))((s), (p))         /* int& */
-#define SITE_READ_USHORT(s, p)  ((void *(CC_THISCALL *)(void *, unsigned short *))IAT_PTR(0x005C1580))((s), (p)) /* unsigned short& */
-#define SITE_READ_SHORT(s, p)   ((void *(CC_THISCALL *)(void *, short *))IAT_PTR(0x005C151C))((s), (p))        /* short& (a byte) */
-#define SITE_READ_BOOL(s, p)    ((void *(CC_THISCALL *)(void *, bool *))IAT_PTR(0x005C1554))((s), (p))         /* bool& */
-#define SITE_READ_CHARS(s, p, n) ((void *(CC_THISCALL *)(void *, char *, int))IAT_PTR(0x005C1590))((s), (p), (n)) /* istream::read */
 #define SITE_ATOF(p)            ((double (CC_CDECL *)(const char *))IAT_PTR(0x005C173C))(p)                     /* MSVCRT atof */
 
 #define SITE_PILE_AMOUNT_SLOT  10     /* 0x28: the pile object's virtual slot: the amount the pile holds (no arguments) */
@@ -49,32 +43,32 @@ void __attribute__((noinline)) ThrowSiteVersion()
 }
 
 /* one byte field of the stream: read as a short and stored as its low byte (the original reads into a two byte local) */
-void ReadByteField(void *stream, uint8_t *dst)
+void ReadByteField(msvc6::IStream *stream, uint8_t *dst)
 {
     short value = 0;
-    SITE_READ_SHORT(stream, &value);
+    stream->InShort(&value);
     *dst = (uint8_t)value;
 }
 
 /* one bool field of the stream */
-void ReadBoolField(void *stream, uint8_t *dst)
+void ReadBoolField(msvc6::IStream *stream, uint8_t *dst)
 {
     bool value = false;
-    SITE_READ_BOOL(stream, &value);
+    stream->InBool(&value);
     *dst = value ? 1 : 0;
 }
 
 /* the float of the stream: a text token. Leading spaces are skipped; the characters up to and including the next space are
    read into a 0xFF byte buffer and converted with atof. The original's catch(...) around the conversion (0x42AC27, it sets the
    float to 0) is not reproduced: the stream does not throw and atof does not throw. */
-float ReadFloatToken(void *stream)
+float ReadFloatToken(msvc6::IStream *stream)
 {
     char buf[0x100];
     for (int k = 0; k < 0xFF; k++)
         buf[k] = 0;
     /* skip the spaces: the loop ends at the first character that is not a space (0x20) */
     do {
-        SITE_READ_CHARS(stream, &buf[0], 1);
+        stream->InRead(&buf[0], 1);
     } while (buf[0] == ' ');
     bool flag = false;   /* set once the character read last is a space */
     int i = 0;
@@ -84,7 +78,7 @@ float ReadFloatToken(void *stream)
             break;
         /* bug of the original kept: there is no bound on i (0xFF bytes of buffer); a token of 0xFF or more characters, or a
            stream that ends inside the token, runs past the buffer (the read at end of stream does not change the buffer) */
-        SITE_READ_CHARS(stream, &buf[i], 1);
+        stream->InRead(&buf[i], 1);
         flag = (buf[i] == ' ');
     }
     return (float)SITE_ATOF(buf);
@@ -143,18 +137,18 @@ CBuildingSiteRole *CBuildingSiteRole::Construct()
 
 /* 0x42A960 (thiscall, one argument: the stream; ret 4; returns the object): the stream constructor. The original's frame
    has an unwind action for the throw of a bad version (the base part is an IBuildingRole, nothing to destroy here). */
-CBuildingSiteRole *CBuildingSiteRole::ConstructFromStream(void *stream)
+CBuildingSiteRole *CBuildingSiteRole::ConstructFromStream(msvc6::IStream *stream)
 {
     ORIG_BASE_STREAM_CTOR(this, stream);
     vtable = SITE_VTABLE;
     uint32_t version = 0;
-    SITE_READ_UINT(stream, &version);
+    stream->InUInt(&version);
     if (version != 1)
         ThrowSiteVersion();
-    SITE_READ_INT(stream, &field17C);
-    SITE_READ_INT(stream, &cell180);
-    SITE_READ_INT(stream, &field184);
-    SITE_READ_INT(stream, &field188);
+    stream->InInt(&field17C);
+    stream->InInt(&cell180);
+    stream->InInt(&field184);
+    stream->InInt(&field188);
     ReadByteField(stream, &mode18C);
     ReadByteField(stream, &counter18D);
     ReadByteField(stream, &byte18E);
@@ -164,22 +158,22 @@ CBuildingSiteRole *CBuildingSiteRole::ConstructFromStream(void *stream)
     ReadByteField(stream, &delivered7);
     ReadByteField(stream, &delivered32);
     ReadByteField(stream, &delivered14);
-    SITE_READ_INT(stream, &field19C);
-    SITE_READ_INT(stream, &field1A0);
-    SITE_READ_INT(stream, &field1A4);
-    SITE_READ_INT(stream, &field1A8);
-    SITE_READ_INT(stream, &field1AC);
-    SITE_READ_USHORT(stream, &pile7);
-    SITE_READ_USHORT(stream, &pile32);
-    SITE_READ_USHORT(stream, &pile14);
-    SITE_READ_USHORT(stream, &word1B6);
+    stream->InInt(&field19C);
+    stream->InInt(&field1A0);
+    stream->InInt(&field1A4);
+    stream->InInt(&field1A8);
+    stream->InInt(&field1AC);
+    stream->InUShort(&pile7);
+    stream->InUShort(&pile32);
+    stream->InUShort(&pile14);
+    stream->InUShort(&word1B6);
     ReadBoolField(stream, &flag1B8);
     ReadBoolField(stream, &flag1B9);
     ReadBoolField(stream, &flag1BA);
     ReadBoolField(stream, &flag1BB);
     ReadBoolField(stream, &flag1BC);
     ReadBoolField(stream, &flag1BD);
-    SITE_READ_INT(stream, &field1C0);
+    stream->InInt(&field1C0);
     amount1C4 = ReadFloatToken(stream);
     return this;
 }
@@ -294,7 +288,7 @@ CC_THISCALL game::roles::buildings::CBuildingSiteRole *S4R_CBuildingSiteRole_Con
 
 CC_THISCALL game::roles::buildings::CBuildingSiteRole *S4R_CBuildingSiteRole_ConstructFromStream(game::roles::buildings::CBuildingSiteRole *self, void *stream)
 {
-    auto result = self->ConstructFromStream(stream);
+    auto result = self->ConstructFromStream((msvc6::IStream *)stream);
     ROLE_NO_TAIL_JUMP();
     return result;
 }

@@ -8,6 +8,7 @@
 #define S4R_CGATHERBUILDINGROLE_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 #include "game/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
 
@@ -28,7 +29,7 @@ public:
 
     /* 0x4305D0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump, then the constant 1 and
        the word at +0x17C, written as the original's calls give them: " 1 " then " " + word + " " (see the .cpp) */
-    void Dump(void *stream);
+    void Dump(msvc6::OStream *stream);
 
     /* 0x425450 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AB0) */
     int TypeId();

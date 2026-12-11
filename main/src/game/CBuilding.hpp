@@ -24,6 +24,7 @@
 #define S4R_CBUILDING_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 #include "msvc6_vector.h"
 #include "game/ObjectBase.hpp"
 
@@ -54,7 +55,7 @@ public:
        and the list load 0x47A340 are called by address; then the vtable, the version (must be 1, else the "CBuilding" exception
        of the original is thrown), three ints (+0x48, +0x4C, +0x50), the ushort (+0x46), the type (a short), and the role from the
        factory 0x425A40 (the owned flag and the old role are handled as in the original). */
-    CBuilding *ConstructForLoad(void *stream);
+    CBuilding *ConstructForLoad(msvc6::IStream *stream);
 
     /* 0x41EE60 (thiscall, no arguments; ret 0): the destructor body. The vtable becomes CBuilding's; the list at +0x5C is emptied
        (EraseNode per node, then the head is freed); the owned role gets its slot 2 with 1; the vtable becomes 0x5C2530's and the

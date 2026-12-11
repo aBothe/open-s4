@@ -11,7 +11,7 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
-#include "game/SaveStream.hpp"
+#include "msvc6_stream.h"
 
 /* game globals and the constants of the type table */
 #define PRODUCTION_TYPE_ID    GAME_VAR(int, 0x0062921C)   /* the role's type id (slot 0) */
@@ -69,50 +69,50 @@ CProductionBuildingRole *CProductionBuildingRole::ScalarDeleting(unsigned flags)
 }
 
 /* 0x436160 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump */
-void CProductionBuildingRole::Dump(void *stream)
+void CProductionBuildingRole::Dump(msvc6::OStream *stream)
 {
     IBuildingRole::Dump(stream);
-    SAVE_CHAR(stream, ' ');
-    SAVE_UINT(stream, 2);
-    SAVE_CHAR(stream, ' ');
-    SAVE_CHAR(stream, ' ');
-    SAVE_INT(stream, workA);
-    SAVE_CHAR(stream, ' ');
-    SAVE_CHAR(stream, ' ');
-    SAVE_INT(stream, workB);
-    SAVE_CHAR(stream, ' ');
+    stream->OutChar(' ');
+    stream->OutUInt(2);
+    stream->OutChar(' ');
+    stream->OutChar(' ');
+    stream->OutInt(workA);
+    stream->OutChar(' ');
+    stream->OutChar(' ');
+    stream->OutInt(workB);
+    stream->OutChar(' ');
 
     /* the first word list: its count, then each item */
     unsigned countA = WordCount(listA, listAEnd);
-    SAVE_CHAR(stream, ' ');
-    SAVE_UINT(stream, countA);
-    SAVE_CHAR(stream, ' ');
+    stream->OutChar(' ');
+    stream->OutUInt(countA);
+    stream->OutChar(' ');
     for (unsigned i = 0; i < countA; i++) {
-        SAVE_CHAR(stream, ' ');
-        SAVE_USHORT(stream, listA[i]);
-        SAVE_CHAR(stream, ' ');
+        stream->OutChar(' ');
+        stream->OutUShort(listA[i]);
+        stream->OutChar(' ');
     }
 
     /* the second word list */
     unsigned countB = WordCount(listB, listBEnd);
-    SAVE_CHAR(stream, ' ');
-    SAVE_UINT(stream, countB);
-    SAVE_CHAR(stream, ' ');
+    stream->OutChar(' ');
+    stream->OutUInt(countB);
+    stream->OutChar(' ');
     for (unsigned i = 0; i < countB; i++) {
-        SAVE_CHAR(stream, ' ');
-        SAVE_USHORT(stream, listB[i]);
-        SAVE_CHAR(stream, ' ');
+        stream->OutChar(' ');
+        stream->OutUShort(listB[i]);
+        stream->OutChar(' ');
     }
 
     /* the byte list: its count (in bytes), then each item as an int */
     unsigned countC = ByteCount(listC, listCEnd);
-    SAVE_CHAR(stream, ' ');
-    SAVE_UINT(stream, countC);
-    SAVE_CHAR(stream, ' ');
+    stream->OutChar(' ');
+    stream->OutUInt(countC);
+    stream->OutChar(' ');
     for (unsigned i = 0; i < countC; i++) {
-        SAVE_CHAR(stream, ' ');
-        SAVE_INT(stream, listC[i]);
-        SAVE_CHAR(stream, ' ');
+        stream->OutChar(' ');
+        stream->OutInt(listC[i]);
+        stream->OutChar(' ');
     }
 }
 
@@ -244,7 +244,7 @@ CC_THISCALL game::roles::buildings::CProductionBuildingRole *S4R_CProductionBuil
 
 CC_THISCALL void S4R_CProductionBuildingRole_Dump(game::roles::buildings::CProductionBuildingRole *self, void *stream)
 {
-    self->Dump(stream);
+    self->Dump((msvc6::OStream *)stream);
     ROLE_NO_TAIL_JUMP();
 }
 

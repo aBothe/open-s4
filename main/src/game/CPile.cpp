@@ -8,7 +8,7 @@
 #include "game/ObjectIds.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/EntityLoad.hpp"
-#include "game/SaveStream.hpp"
+#include "msvc6_stream.h"
 #include "game/animals/AnimalPool.hpp"
 #include "game/CStatistic.hpp"
 #include "game/ecosector/CEcoSector.hpp"
@@ -133,7 +133,7 @@ void CPile::CountAmount(int amount, int sector)
    load come first, then the vtable, the version (1), the eleven values, and the role: the factory of the byte at +0x48; the
    owned flag and the old role are handled as the original does (the same role: the flag is set when it is not NULL; another
    role: the old one is freed through its slot 19 when owned). */
-CPile *CPile::ConstructForLoad(void *stream)
+CPile *CPile::ConstructForLoad(msvc6::IStream *stream)
 {
     CALL_BASE_LOAD(this, stream);
     roleOwned = 0;
@@ -142,31 +142,31 @@ CPile *CPile::ConstructForLoad(void *stream)
     vtbl = CPILE_VTBL;
 
     unsigned version = 0;
-    LOAD_UINT(stream, &version);
+    stream->InUInt(&version);
     if (version != 1)
         ThrowInvalidEntityVersion();
     short value = 0;
-    LOAD_SHORT(stream, &value);
+    stream->InShort(&value);
     pileKind = (uint8_t)value;
-    LOAD_SHORT(stream, &value);
+    stream->InShort(&value);
     amountByte = (uint8_t)value;
-    LOAD_SHORT(stream, &value);
+    stream->InShort(&value);
     byte46 = (uint8_t)value;
-    LOAD_SHORT(stream, &value);
+    stream->InShort(&value);
     byte47 = (uint8_t)value;
-    LOAD_SHORT(stream, &value);
+    stream->InShort(&value);
     roleType = (uint8_t)value;
-    LOAD_SHORT(stream, &value);
+    stream->InShort(&value);
     byte49 = (uint8_t)value;
-    LOAD_SHORT(stream, &value);
+    stream->InShort(&value);
     byte4A = (uint8_t)value;
-    LOAD_SHORT(stream, &value);
+    stream->InShort(&value);
     word4C = (uint16_t)value;
-    LOAD_SHORT(stream, &value);
+    stream->InShort(&value);
     word4E = (uint16_t)value;
-    LOAD_USHORT(stream, &word52);
+    stream->InUShort(&word52);
     bool flag = false;
-    LOAD_BOOL(stream, &flag);
+    stream->InBool(&flag);
     flag50 = flag ? 1 : 0;
 
     game::roles::IPileRole *newRole = CALL_ROLE_FACTORY(stream, (unsigned)roleType);
@@ -279,7 +279,7 @@ game::simulation::CPile *CC_THISCALL S4R_CPile_Construct(game::simulation::CPile
 
 game::simulation::CPile *CC_THISCALL S4R_CPile_ConstructForLoad(game::simulation::CPile *self, void *stream)
 {
-    return self->ConstructForLoad(stream);
+    return self->ConstructForLoad((msvc6::IStream *)stream);
 }
 
 void CC_THISCALL S4R_CPile_Destruct(game::simulation::CPile *self) { self->Destruct(); }

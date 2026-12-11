@@ -10,6 +10,7 @@
 #define S4R_CPRODUCTIONBUILDINGROLE_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 #include "game/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
 
@@ -31,7 +32,7 @@ public:
 
     /* 0x436160 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump, the constant 2, the bytes
        at +0x17C and +0x17D, then the three lists: a count and its items, each written between the stream's spaces */
-    void Dump(void *stream);
+    void Dump(msvc6::OStream *stream);
 
     /* 0x425260 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x62921C) */
     int TypeId();

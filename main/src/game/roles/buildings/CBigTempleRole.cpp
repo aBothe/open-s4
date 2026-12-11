@@ -3,6 +3,7 @@
    0x41E970 (StartPlacement), 0x41E770, 0x41E780, 0x41E720, 0x41E730, 0x41E740, 0x41E790 (the constant and empty slots).
    Not rebuilt: 0x41EA20 (slot 22, an SEH frame), the stream constructor 0x41E690, the factory 0x425075. */
 #include "s4.h"
+#include "msvc6_stream.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CBigTempleRole.hpp"
@@ -60,12 +61,12 @@ int CBigTempleRole::Kind()
 
 /* 0x41E7D0 (thiscall, one argument: the stream; ret 4): virtual slot 1. The base dump, then " 2 " (the constant 2) and
    " <counter> " (the counter at +0x17C as an int). */
-void CBigTempleRole::Dump(void *stream)
+void CBigTempleRole::Dump(msvc6::OStream *stream)
 {
     IBuildingRole::Dump(stream);
-    void *s = stream;
-    s = DUMP_CHAR(s, ' '); s = DUMP_UINT(s, 2);            s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, orders17C);     s = DUMP_CHAR(s, ' ');
+    msvc6::OStream *s = stream;
+    s = s->OutChar(' '); s = s->OutUInt(2);            s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutInt(orders17C);     s = s->OutChar(' ');
 }
 
 /* 0x41E7A0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
@@ -224,7 +225,7 @@ CC_THISCALL int S4R_CBigTempleRole_Kind(game::roles::buildings::CBigTempleRole *
 
 CC_THISCALL void S4R_CBigTempleRole_Dump(game::roles::buildings::CBigTempleRole *self, void *stream)
 {
-    self->Dump(stream);
+    self->Dump((msvc6::OStream *)stream);
     __asm__ __volatile__("" ::: "memory");
 }
 

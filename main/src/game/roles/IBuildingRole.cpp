@@ -1,6 +1,7 @@
 /* IBuildingRole.cpp - IBuildingRole (IBuildingRole.hpp): 0x41CFB0 (slot 2), 0x429E00 (slot 4), 0x42A630 (slot 20),
    0x4297D0 (slot 27) and the forwarding and empty slots 9, 12, 15, 16, 18, 19, 21, 29, 31 */
 #include "s4.h"
+#include "msvc6_stream.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/IBuildingRole.hpp"
@@ -94,58 +95,58 @@ IBuildingRole *IBuildingRole::ScalarDeleting(unsigned flags)
    word16, word18, word1A, byte1C (bool), byte1D (bool), level, levelLimit, levelCounter, cycle, word168, word16A,
    levelFlags, nextLimit, extraSoundId, extraChance, extraTrigger, the ten job pairs and the ten sound slots (the rest
    of the list; the reader 0x428D70 fails on a save that stops here). */
-void IBuildingRole::Dump(void *stream)
+void IBuildingRole::Dump(msvc6::OStream *stream)
 {
     ORIG_DUMP_HEADER(this, stream);
-    void *s = stream;
-    s = DUMP_CHAR(s, ' '); s = DUMP_UINT(s, 4);         s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, active);     s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, flag05);     s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_USHORT(s, ownerId); s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_USHORT(s, targetId); s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_SHORT(s, ticks);    s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_USHORT(s, word0C);  s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, field10);    s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_USHORT(s, word14);  s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_USHORT(s, word16);  s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_USHORT(s, word18);  s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_USHORT(s, word1A);  s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_BOOL(s, byte1C != 0); s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_BOOL(s, byte1D != 0); s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, level);      s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, levelLimit); s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, levelCounter); s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, cycle);      s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_SHORT(s, word168);  s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_SHORT(s, word16A);  s = DUMP_CHAR(s, ' ');
+    msvc6::OStream *s = stream;
+    s = s->OutChar(' '); s = s->OutUInt(4);         s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutInt(active);     s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutInt(flag05);     s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutUShort(ownerId); s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutUShort(targetId); s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutShort(ticks);    s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutUShort(word0C);  s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutInt(field10);    s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutUShort(word14);  s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutUShort(word16);  s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutUShort(word18);  s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutUShort(word1A);  s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutBool(byte1C != 0); s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutBool(byte1D != 0); s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutInt(level);      s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutInt(levelLimit); s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutInt(levelCounter); s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutInt(cycle);      s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutShort(word168);  s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutShort(word16A);  s = s->OutChar(' ');
     /* the rest of the original writer's list (0x4292D9..0x429510), read by raw offset as the original does */
     const uint8_t *raw = reinterpret_cast<const uint8_t *>(this);
-    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, raw[0x16C]); s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, raw[0x16D]); s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, *reinterpret_cast<const uint32_t *>(raw + 0x170)); s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, raw[0x174]); s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, raw[0x175]); s = DUMP_CHAR(s, ' ');
+    s = s->OutChar(' '); s = s->OutInt(raw[0x16C]); s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutInt(raw[0x16D]); s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutInt(*reinterpret_cast<const uint32_t *>(raw + 0x170)); s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutInt(raw[0x174]); s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutInt(raw[0x175]); s = s->OutChar(' ');
     /* ten job pairs from +0x4C: each is two uints (the job, then the counter) */
     for (int k = 0; k < 10; ++k) {
         const uint8_t *job = raw + 0x4C + 8 * k;
-        s = DUMP_CHAR(s, ' '); s = DUMP_UINT(s, *reinterpret_cast<const uint32_t *>(job)); s = DUMP_CHAR(s, ' ');
-        s = DUMP_CHAR(s, ' '); s = DUMP_UINT(s, *reinterpret_cast<const uint32_t *>(job + 4)); s = DUMP_CHAR(s, ' ');
+        s = s->OutChar(' '); s = s->OutUInt(*reinterpret_cast<const uint32_t *>(job)); s = s->OutChar(' ');
+        s = s->OutChar(' '); s = s->OutUInt(*reinterpret_cast<const uint32_t *>(job + 4)); s = s->OutChar(' ');
     }
     /* ten sound slots of 0x14 bytes from +0x9C. Each is written from its offsets T+1, T+2, T+3, T+4 (uint), T+8, T+9,
        T+0, T+12 (int), T+16, T+17 (the original's read order: T+4 is printed as uint, the others as int, the reader 0x428D70
        reads T+12 as int, so a value above 2^31 would fail the load) */
     for (int k = 0; k < 10; ++k) {
         const uint8_t *t = raw + 0x9C + 0x14 * k;
-        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[1]); s = DUMP_CHAR(s, ' ');
-        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[2]); s = DUMP_CHAR(s, ' ');
-        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[3]); s = DUMP_CHAR(s, ' ');
-        s = DUMP_CHAR(s, ' '); s = DUMP_UINT(s, *reinterpret_cast<const uint32_t *>(t + 4)); s = DUMP_CHAR(s, ' ');
-        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[8]); s = DUMP_CHAR(s, ' ');
-        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[9]); s = DUMP_CHAR(s, ' ');
-        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[0]); s = DUMP_CHAR(s, ' ');
-        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, *reinterpret_cast<const int32_t *>(t + 12)); s = DUMP_CHAR(s, ' ');
-        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[16]); s = DUMP_CHAR(s, ' ');
-        s = DUMP_CHAR(s, ' '); s = DUMP_INT(s, t[17]); s = DUMP_CHAR(s, ' ');
+        s = s->OutChar(' '); s = s->OutInt(t[1]); s = s->OutChar(' ');
+        s = s->OutChar(' '); s = s->OutInt(t[2]); s = s->OutChar(' ');
+        s = s->OutChar(' '); s = s->OutInt(t[3]); s = s->OutChar(' ');
+        s = s->OutChar(' '); s = s->OutUInt(*reinterpret_cast<const uint32_t *>(t + 4)); s = s->OutChar(' ');
+        s = s->OutChar(' '); s = s->OutInt(t[8]); s = s->OutChar(' ');
+        s = s->OutChar(' '); s = s->OutInt(t[9]); s = s->OutChar(' ');
+        s = s->OutChar(' '); s = s->OutInt(t[0]); s = s->OutChar(' ');
+        s = s->OutChar(' '); s = s->OutInt(*reinterpret_cast<const int32_t *>(t + 12)); s = s->OutChar(' ');
+        s = s->OutChar(' '); s = s->OutInt(t[16]); s = s->OutChar(' ');
+        s = s->OutChar(' '); s = s->OutInt(t[17]); s = s->OutChar(' ');
     }
 }
 
@@ -347,7 +348,7 @@ CC_THISCALL game::roles::IBuildingRole *S4R_IBuildingRole_ScalarDeleting(game::r
 
 CC_THISCALL void S4R_IBuildingRole_Dump(game::roles::IBuildingRole *self, void *stream)
 {
-    self->Dump(stream);
+    self->Dump((msvc6::OStream *)stream);
     __asm__ __volatile__("" ::: "memory");
 }
 

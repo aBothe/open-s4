@@ -3,6 +3,7 @@
    0x4257C0, 0x425810 (the constant, the field and the empty slots).
    Not rebuilt: 0x439810, 0x439970, 0x439590, 0x4396B0, 0x439AB0 (see the header), the stream constructor 0x439440. */
 #include "s4.h"
+#include "msvc6_stream.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CSmallTempleRole.hpp"
@@ -48,13 +49,13 @@ int CSmallTempleRole::Kind()
 
 /* 0x4394D0 (thiscall, one argument: the stream; ret 4): virtual slot 1. The base dump, then " 1 " (the constant 1), " <word> "
    (the word at +0x17C) and " <dword> " (the dword at +0x180). */
-void CSmallTempleRole::Dump(void *stream)
+void CSmallTempleRole::Dump(msvc6::OStream *stream)
 {
     IBuildingRole::Dump(stream);
-    void *s = stream;
-    s = DUMP_CHAR(s, ' '); s = DUMP_UINT(s, 1);            s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_USHORT(s, word17C);    s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_UINT(s, dword180);     s = DUMP_CHAR(s, ' ');
+    msvc6::OStream *s = stream;
+    s = s->OutChar(' '); s = s->OutUInt(1);            s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutUShort(word17C);    s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutUInt(dword180);     s = s->OutChar(' ');
 }
 
 /* 0x425820 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
@@ -145,7 +146,7 @@ CC_THISCALL int S4R_CSmallTempleRole_Kind(game::roles::buildings::CSmallTempleRo
 
 CC_THISCALL void S4R_CSmallTempleRole_Dump(game::roles::buildings::CSmallTempleRole *self, void *stream)
 {
-    self->Dump(stream);
+    self->Dump((msvc6::OStream *)stream);
     __asm__ __volatile__("" ::: "memory");
 }
 

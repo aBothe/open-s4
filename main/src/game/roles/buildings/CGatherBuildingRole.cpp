@@ -10,7 +10,7 @@
 #include "game/roles/IBuildingRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
-#include "game/SaveStream.hpp"
+#include "msvc6_stream.h"
 
 /* game globals and the vtable of the base */
 #define GATHER_TYPE_ID        GAME_VAR(int, 0x00628AB0)   /* the role's type id (slot 0) */
@@ -38,15 +38,15 @@ CGatherBuildingRole *CGatherBuildingRole::ScalarDeleting(unsigned flags)
 /* 0x4305D0 (thiscall, one argument: the stream; ret 4): virtual slot 1. The base dump, then the constant 1 (unsigned) and the
    word at +0x17C, each written between the stream's spaces: " ", "1", " ", " ", the word, " " (the original's calls in this
    order; the second space comes from the second group's first write). */
-void CGatherBuildingRole::Dump(void *stream)
+void CGatherBuildingRole::Dump(msvc6::OStream *stream)
 {
     IBuildingRole::Dump(stream);
-    SAVE_CHAR(stream, ' ');
-    SAVE_UINT(stream, 1);
-    SAVE_CHAR(stream, ' ');
-    SAVE_CHAR(stream, ' ');
-    SAVE_USHORT(stream, foundId);
-    SAVE_CHAR(stream, ' ');
+    stream->OutChar(' ');
+    stream->OutUInt(1);
+    stream->OutChar(' ');
+    stream->OutChar(' ');
+    stream->OutUShort(foundId);
+    stream->OutChar(' ');
 }
 
 /* 0x425450 (thiscall, no arguments; ret 0): virtual slot 0 */
@@ -140,7 +140,7 @@ CC_THISCALL game::roles::buildings::CGatherBuildingRole *S4R_CGatherBuildingRole
 
 CC_THISCALL void S4R_CGatherBuildingRole_Dump(game::roles::buildings::CGatherBuildingRole *self, void *stream)
 {
-    self->Dump(stream);
+    self->Dump((msvc6::OStream *)stream);
     ROLE_NO_TAIL_JUMP();
 }
 

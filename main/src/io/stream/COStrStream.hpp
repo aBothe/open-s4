@@ -6,11 +6,15 @@
  * arguments as the original's code: the constructor takes four stack arguments (buffer, count, mode and the flag
  * 1 for the most-derived construction). The text is read back through the streambuf's put pointers (the
  * pointers stored at +0x14 and +0x24, and the buffer pointer at +0x20), as the original's pcount does.
+ *
+ * The writers are not members: the stream operators are the same for every ostream, so the text is written with
+ * msvc6::OStream (msvc6_stream.h): Stream()->OutUInt(1) and the like.
  */
 #ifndef S4R_COSTRSTREAM_HPP
 #define S4R_COSTRSTREAM_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 
 namespace io {
 namespace stream {
@@ -23,16 +27,10 @@ public:
                                         * exception mask it had before the writer set its own (6) */
     void  RestoreMask(uint32_t old);   /* the exception mask set back to old & 7, then the state checked again */
     void  Destroy();                   /* the destructors of the virtual base and the ios_base */
-    void *InsertChar(char c);          /* ostream << char (free operator), returns the stream */
-    void *InsertUint(void *stream, unsigned v); /* ostream << unsigned (member), returns the stream */
-    void *InsertBool(void *stream, uint32_t v); /* ostream << bool (member; the value's low byte is the bool) */
-    void *InsertInt(void *stream, int v);       /* ostream << int (member) */
-    void *InsertUshort(void *stream, uint16_t v); /* ostream << unsigned short (member) */
-    void  PutChar(char c);             /* ostream::put */
     void  Freeze(bool on);             /* strstreambuf::freeze, on the streambuf at +4 */
     unsigned PCount();                 /* pcount(): the written length (0 when nothing was written) */
     const char *Str();                 /* str(): the buffer (not frozen: call before Freeze(false)) */
-    void *Stream() { return raw; }     /* the object as ostream& */
+    msvc6::OStream *Stream() { return (msvc6::OStream *)raw; }  /* the object as ostream& */
 };
 
 }

@@ -4,17 +4,16 @@
  * default constructor, called through a function pointer); 0x478130 (pop) is not called by the save.
  */
 #include "s4.h"
+#include "msvc6_stream.h"
 #include "msvc6_deque.h"
 
 /* the stream operators of MSVCP60 (see ObjectBase_Save.cpp) */
-#define SAVE_CHAR(stream, c)    ((void *(CC_CDECL *)(void *, char))IAT_PTR(0x005C14E0))((stream), (c))
-#define SAVE_INT(stream, v)     ((void *(CC_THISCALL *)(void *, int))IAT_PTR(0x005C158C))((stream), (int)(v))
 
 /* 0x478120 (thiscall, the iterator in ecx, no arguments): clears the 16 bytes */
 #define CLEAR_ITERATOR(it)      ((void (CC_THISCALL *)(void *))0x00478120)((it))
 
 /* one record's deque: the walk of CEcoSector::Save at 0x499FA0..0x49A08A. */
-void S4R_SaveUShortDeque(void *stream, msvc6::DequeRecord<uint16_t> *rec)
+void S4R_SaveUShortDeque(msvc6::OStream *stream, msvc6::DequeRecord<uint16_t> *rec)
 {
     msvc6::DequeIterator<uint16_t> it, end;
     CLEAR_ITERATOR(&it);
@@ -23,9 +22,9 @@ void S4R_SaveUShortDeque(void *stream, msvc6::DequeRecord<uint16_t> *rec)
     if (it.cur == end.cur)
         return;
     do {
-        SAVE_CHAR(stream, ' ');
-        SAVE_INT(stream, *it.cur);
-        SAVE_CHAR(stream, ' ');
+        stream->OutChar(' ');
+        stream->OutInt(*it.cur);
+        stream->OutChar(' ');
 
         uint16_t *next = it.cur + 1;
         if (next == it.blockEnd)                    /* the block is done: the next block of the map */

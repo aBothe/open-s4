@@ -3,6 +3,7 @@
    (StartTask), 0x425740, 0x425750, 0x4256F0, 0x425700, 0x425710, 0x425760 (the constant and empty slots).
    Not rebuilt: 0x430F80 (slot 22, an SEH frame), the stream constructor 0x430CA0, the factory 0x424E0F. */
 #include "s4.h"
+#include "msvc6_stream.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CLookoutTowerRole.hpp"
@@ -60,12 +61,12 @@ int CLookoutTowerRole::Kind()
 
 /* 0x430D30 (thiscall, one argument: the stream; ret 4): virtual slot 1. The base dump, then " 1 " (the constant 1 as an
    unsigned) and " <flag> " (the flag at +0x17C as a bool). */
-void CLookoutTowerRole::Dump(void *stream)
+void CLookoutTowerRole::Dump(msvc6::OStream *stream)
 {
     IBuildingRole::Dump(stream);
-    void *s = stream;
-    s = DUMP_CHAR(s, ' '); s = DUMP_UINT(s, 1);       s = DUMP_CHAR(s, ' ');
-    s = DUMP_CHAR(s, ' '); s = DUMP_BOOL(s, flag17C != 0); s = DUMP_CHAR(s, ' ');
+    msvc6::OStream *s = stream;
+    s = s->OutChar(' '); s = s->OutUInt(1);       s = s->OutChar(' ');
+    s = s->OutChar(' '); s = s->OutBool(flag17C != 0); s = s->OutChar(' ');
 }
 
 /* 0x425770 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
@@ -228,7 +229,7 @@ CC_THISCALL int S4R_CLookoutTowerRole_Kind(game::roles::buildings::CLookoutTower
 
 CC_THISCALL void S4R_CLookoutTowerRole_Dump(game::roles::buildings::CLookoutTowerRole *self, void *stream)
 {
-    self->Dump(stream);
+    self->Dump((msvc6::OStream *)stream);
     __asm__ __volatile__("" ::: "memory");
 }
 

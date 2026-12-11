@@ -6,7 +6,7 @@
 #include "s4.h"
 #include "game/CBuilding.hpp"
 #include "game/CObjectLists.hpp"
-#include "game/SaveStream.hpp"
+#include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
 #include "game/EntityLoad.hpp"
 #include "util/CTraceRing.hpp"
@@ -122,7 +122,7 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
    load come first, then the vtable, the version (1), three ints (+0x48, +0x4C, +0x50), the ushort (+0x46), the type (a short,
    the low byte goes to +0x44), and the role: the factory of the second short's byte; the owned flag and the old role are
    handled as the original does (same role: the flag is set when it is not NULL; another role: the old one is freed when owned). */
-CBuilding *CBuilding::ConstructForLoad(void *stream)
+CBuilding *CBuilding::ConstructForLoad(msvc6::IStream *stream)
 {
     CALL_BASE_LOAD(this, stream);
     roleOwned = 0;
@@ -131,18 +131,18 @@ CBuilding *CBuilding::ConstructForLoad(void *stream)
     vtbl = CBUILDING_VTBL;
 
     unsigned version = 0;
-    LOAD_UINT(stream, &version);
+    stream->InUInt(&version);
     if (version != 1)
         ThrowInvalidEntityVersion();
-    LOAD_INT(stream, &point48);
-    LOAD_INT(stream, &point4C);
-    LOAD_INT(stream, &point50);
-    LOAD_USHORT(stream, &word46);
+    stream->InInt(&point48);
+    stream->InInt(&point4C);
+    stream->InInt(&point50);
+    stream->InUShort(&word46);
     short typeWord = 0;
-    LOAD_SHORT(stream, &typeWord);
+    stream->InShort(&typeWord);
     buildingType = (uint8_t)typeWord;
     short roleWord = 0;
-    LOAD_SHORT(stream, &roleWord);
+    stream->InShort(&roleWord);
     game::roles::IBuildingRole *newRole = CALL_ROLE_FACTORY(stream, (unsigned)((uint8_t)roleWord));
 
     game::roles::IBuildingRole *oldRole = role;
@@ -214,7 +214,7 @@ game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_Construct(game::simulatio
 
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ConstructForLoad(game::simulation::CBuilding *self, void *stream)
 {
-    return self->ConstructForLoad(stream);
+    return self->ConstructForLoad((msvc6::IStream *)stream);
 }
 
 void CC_THISCALL S4R_CBuilding_Destruct(game::simulation::CBuilding *self) { self->Destruct(); }
