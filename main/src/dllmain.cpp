@@ -101,7 +101,6 @@
 #include "game/movement/astar/CAStar64Worker.hpp"
 #include "game/movement/astar/CAStar64Catapult.hpp"
 #include "game/movement/astar/CAStar64Ship.hpp"
-#include "game/movement/astar/CAStar64SelfTest.hpp"
 #include "game/movement/astar/AStarTiling.hpp"
 #include "game/CEndStatistic.hpp"
 #include "game/CGameType.hpp"
@@ -2372,11 +2371,6 @@ static void InstallHooks()
     S4R_Log("%u of %u rebuilt functions installed", ok, (unsigned)HOOK_COUNT);
     if (skipped)
         S4R_Log("%u left out by S4REBUILD_SKIP=%s", skipped, skip);
-
-    /* test switch (not part of the original): S4REBUILD_SELFTEST=astar runs the path search's self-test on a synthetic map */
-    char selfTest[16] = {0};
-    if (GetEnvironmentVariableA("S4REBUILD_SELFTEST", selfTest, sizeof selfTest) && lstrcmpA(selfTest, "astar") == 0)
-        game::movement::CAStar64SelfTest();
 }
 
 /*

@@ -3,6 +3,8 @@
    tables the callbacks read (blocked bytes, cost words, level bytes, the width) and puts the old pointers back afterwards.
    The checks: an open map (the path must replay from the start to the goal through passable cells, in at most 16 steps),
    a wall with a gap (the path must go around it), a blocked goal (no path), and two positions too far apart for the window. */
+#ifdef S4R_TESTS
+
 #ifndef S4R_CASTAR64SELFTEST_HPP
 #define S4R_CASTAR64SELFTEST_HPP
 
@@ -16,3 +18,5 @@ int CAStar64SelfTest();
 }
 
 #endif
+
+#endif /* S4R_TESTS */

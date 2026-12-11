@@ -6,6 +6,8 @@
  * the path from the start therefore uses the written directions in reverse order, each as the index of the neighbour
  * offset (kDelta) from the cell the step starts at.
  */
+#ifdef S4R_TESTS
+
 #include "s4.h"
 #include "game/movement/astar/CAStar64.hpp"
 #include "game/movement/astar/CAStar64Normal.hpp"
@@ -264,3 +266,5 @@ int CAStar64SelfTest()
 }
 
 }
+
+#endif /* S4R_TESTS */

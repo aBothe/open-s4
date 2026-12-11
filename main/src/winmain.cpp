@@ -15,6 +15,9 @@
  * __CxxFrameHandler does, and resumes in the catch code with __builtin_longjmp.
  */
 #include "s4.h"
+#ifdef S4R_TESTS
+#include "movement/astar/CAStar64SelfTest.hpp"
+#endif
 #include "util/MessageBox.hpp"
 #include "engine/IEventEngine.hpp"
 #include "resources/CTextManager.hpp"
@@ -235,6 +238,9 @@ static int WinMainTryBody(HINSTANCE hInstance)
         /* S4REBUILD_DECTEST=1: the packed decoder against the original's (main/test/io/PackedDecoderTest.cpp) */
         if (GetEnvironmentVariableA("S4REBUILD_DECTEST", flag, sizeof flag) && flag[0] == '1')
             S4R_PackedDecoderSelfTest();
+        /* S4REBUILD_SELFTEST=astar: the path search's self-test on a synthetic map (main/test/movement/astar) */
+        if (GetEnvironmentVariableA("S4REBUILD_SELFTEST", flag, sizeof flag) && lstrcmpA(flag, "astar") == 0)
+            game::movement::CAStar64SelfTest();
     }
 #endif
 

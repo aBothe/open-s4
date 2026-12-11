@@ -31,7 +31,7 @@ if not exist build\obj mkdir build\obj
 set CXXFLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -Wall -Wextra -Wno-unused-parameter ^
  -fno-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -I main\src ^
  -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
-if "%TESTS%"=="1" set CXXFLAGS=%CXXFLAGS% -DS4R_TESTS
+if "%TESTS%"=="1" set CXXFLAGS=%CXXFLAGS% -DS4R_TESTS -I main\test
 set LDFLAGS=-target x86-windows-gnu
 
 rem every .cpp under main\src (and main\test with "build.cmd test"), several at a time: tools\compile.ps1
