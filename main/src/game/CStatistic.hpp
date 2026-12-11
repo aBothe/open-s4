@@ -19,6 +19,8 @@ struct CStatistic {
     void        Reset();     /* 0x4b8d20: all values 0 */
     void        Assign(CStatistic *src); /* 0x4ba180: updates src first, then copies it */
     void        CopyStartValues();       /* 0x4ba860: once per run: the block at +0xA08 of each of the 9 player records (stride 0x1128) to +0x107C */
+    void        Add(int player, int kind, int amount);      /* 0x4b8e30 (ret 0xC): adds the amount to the player's count of the kind */
+    void        Subtract(int player, int kind, int amount); /* 0x4b8ea0 (ret 0xC): takes up to the amount off the player's count of the kind */
 };
 }
 
@@ -26,6 +28,8 @@ game::simulation::CStatistic *CC_THISCALL S4R_CStatistic_Construct(game::simulat
 void CC_THISCALL S4R_CStatistic_CopyStartValues(game::simulation::CStatistic *self);
 void CC_THISCALL S4R_CStatistic_Reset(game::simulation::CStatistic *self);
 void CC_THISCALL S4R_CStatistic_Assign(game::simulation::CStatistic *self, game::simulation::CStatistic *src);
+void CC_THISCALL S4R_CStatistic_Add(game::simulation::CStatistic *self, int player, int kind, int amount);
+void CC_THISCALL S4R_CStatistic_Subtract(game::simulation::CStatistic *self, int player, int kind, int amount);
 
 /* the per-tick update, 0x4ba120 and its parts (CStatistic.cpp) */
 void CC_THISCALL S4R_Statistic_Update(char *self);

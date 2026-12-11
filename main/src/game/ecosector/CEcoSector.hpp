@@ -17,17 +17,22 @@ public:
     int  FirstId(int slot);              /* 0x49a7c0 */
     void Push(int slot, unsigned id);    /* 0x49a730: put object id at the front of the slot */
     void Remove(unsigned id);            /* 0x49a7e0: unlink object id from its slot */
+    void AddStock(int kind, int amount); /* 0x49da10 (ret 8): the stock word of the kind (1 to 0x2A) plus the amount, not below 0 */
 
     char     pad0[0x12];
     uint8_t  owner;                      /* +0x12: the player */
     char     pad13[0xAA - 0x13];
     uint16_t slotHead[1];                /* +0xAA: first id per slot (more than the slots 0 and 1 exist) */
+    char     padAC[0x2AC - 0xAC];
+    uint16_t stock[0x2B];                /* +0x2AC: the stock word per pile kind (index 0 is never used by AddStock) */
 };
+static_assert(offsetof(CEcoSector, stock) == 0x2AC, "CEcoSector::stock");
 }
 
 uint32_t CC_THISCALL S4R_CEcoSector_ClassWord(game::ecosector::CEcoSector *self);
 int  CC_THISCALL S4R_CEcoSector_FirstId(game::ecosector::CEcoSector *self, int slot);
 void CC_THISCALL S4R_CEcoSector_Push(game::ecosector::CEcoSector *self, int slot, unsigned id);
 void CC_THISCALL S4R_CEcoSector_Remove(game::ecosector::CEcoSector *self, unsigned id);
+void CC_THISCALL S4R_CEcoSector_AddStock(game::ecosector::CEcoSector *self, int kind, int amount);
 void CC_THISCALL S4R_CEcoSector_Save(game::ecosector::CEcoSector *self, void *stream);    /* 0x499C30 (CEcoSector_Save.cpp) */
 #endif
