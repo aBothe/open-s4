@@ -1,0 +1,77 @@
+# Vehicles, ships and catapults: survey and status
+
+Status of the group of this round (IEntity, IMovingEntity, IFlyingEntity, IAnimatedEntity, IDecoObject, CVehicle,
+CVehicleInfoMgr, the catapults, ships, ferries, Manakopter, Wheeler, CCart, CWarriorBehavior, CTowerSoldier).
+
+No class of the group is rebuilt in this round. This file records the survey that a later round needs: the
+RTTI vtables, the vtable slots, the shared stubs that are already hooked by ObjectBase, and the reason each class
+is left out. Every address below comes from `tools\rtti.py` and `tools\rets.py tbl:`; the constructor locations
+are the instructions that store the vtable pointer (`tools\findptr.py`), not verified constructor functions.
+
+## (a) Rows for README (class, vtable, status, what was checked)
+
+| Class | RTTI vtable (primary) | Other vtables | Status | Checked |
+|-------|----------------------|---------------|--------|---------|
+| IEntity | 0x5CBEE0 | - | left out (interface) | slots: 0 StampValue 0x40C510 (hooked, ObjectBase), 1 0x472720, 2 0x472550, 3 0x472840, 4 0x40D6D0, 5 0x5B037A |
+| IMovingEntity | 0x5CC494 | - | left out (interface; MovingEntity side hooked) | slots 1 0x479EC0, 2 0x479CB0 (hooked), 3 0x472840, 4 0x40D6D0, 5 0x5B037A, 8 0x4728D0 |
+| IFlyingEntity | 0x5CB9BC | - | left out (interface) | slots 1 0x46EB10, 2 0x46E970, 4 0x46EC80 |
+| IAnimatedEntity | 0x5C2530 | - | left out (interface) | slots 1 0x470B10, 2 0x40D8F0, 4 0x40D6D0 |
+| IDecoObject | 0x5C24AC | - | left out (interface; CDecoObject side hooked) | slots 1 0x40D9A0, 2 0x40D750 |
+| CVehicle | 0x5CA9AC | - | left out (see below) | slots 1 0x469610, 2 0x469230, 3 0x469980, 4 0x469C70, 5 0x5B037A, 16 0x46AA40 |
+| CVehicleInfoMgr | 0x5CB158 | - | left out (see below) | slot 0 0x46C790 (the manager's init, clears 0x2B2 dwords at 0x7320C8); slots 1-7 are constants (1, 1, 1, 8, 16, 16, 16) |
+| CCart | 0x5C9B78 | - | left out (see below) | 20 slots, 0x45FA50 .. 0x4699D0 |
+| CCatapult | 0x5C9D58 | 0x5C9D40 (offset 176) | left out (see below) | base of the catapults |
+| CRomanCatapult | 0x5C9E5C | 0x5C9E44 (offset 176) | left out | |
+| CVikingCatapult | 0x5C9F60 | 0x5C9F48 (offset 176) | left out | |
+| CTrojanCatapult | 0x5CA168 | 0x5CA150 (offset 176) | left out | |
+| CMayaCatapult | 0x5CA064 | 0x5CA04C (offset 176) | left out | |
+| CShip | 0x5CA4E4 | - | left out (see below) | 12 slots: 1 0x4675A0, 2 0x4674E0, 3 0x469980, 5 0x467600, 8 0x46AAD0 |
+| CWarShip | 0x5CB250 | 0x5CB238 (offset 168) | left out | |
+| CRomanWarShip | 0x5CB34C | 0x5CB334 (offset 168) | left out | |
+| CVikingWarShip | 0x5CB448 | 0x5CB430 (offset 168) | left out | |
+| CTrojanWarShip | 0x5CB640 | 0x5CB628 (offset 168) | left out | |
+| CMayaWarShip | 0x5CB544 | 0x5CB52C (offset 168) | left out | |
+| CFerryShip | 0x5CA328 | - | left out | |
+| CTransportShip | 0x5CA698 | - | left out | 4 slots: 0 0x467ED0, 1 0x4682C0, 2 0x467EE0, 3 0x469980 |
+| CManakopter | 0x5CBBE4 | - | left out (see below) | 20 slots, 0x46F830 .. |
+| CWheeler | 0x5CB800 | - | left out (see below) | 12 slots: 1 0x46E030, 2 0x46DF60, 4 0x46E0D0, 5 0x46E5E0 |
+| CWarriorBehavior | 0x5CC704 | - | left out (see below) | slot 0 0x47B350 (shared stub), slots 1-4 0x5B037A, slot 5 constant 1 |
+| CTowerSoldier | 0x5C9A1C | - | left out (see below) | 12 slots: 0 0x45E870, 1 0x45E990, 2 0x45E880, 3 0x45EA60, 4 0x458F20 (settler-role base step), 5 0x45EA90 |
+
+Checked for every row: the RTTI entry and the vtable slots listed above. The shared stubs (0x472890, 0x472910,
+0x40D6E0, 0x472A60, 0x472A50, 0x472950, 0x472960, 0x4729B0, 0x40D6F0, 0x472A10, 0x472A20, 0x472A70, 0x40C510)
+are already hooked in `dllmain.cpp` as ObjectBase functions and are not hooked again.
+
+## Why each class is left out
+
+- All of them: the functions of each class (constructor, loader, saver, tick, the 12 to 20 vtable slots and
+  their helpers) were not read in this round. A class needs every one of them rebuilt or named as an external
+  boundary before it counts as done; the time of this round went into the survey.
+- The interfaces (IEntity, IMovingEntity, IFlyingEntity, IAnimatedEntity, IDecoObject): their slots are shared
+  stubs (0x40C510, 0x472840, 0x40D6D0, 0x5B037A) that are either hooked as ObjectBase or are the pure-virtual
+  stub 0x5B037A (the `_purecall` path). Their boundary is the vtable list above; no code of their own was rebuilt.
+- The catapults, warships and CWarriorBehavior: the second vtable at offset 176 (catapults) or 168 (warships)
+  holds the mixin part whose first slot is the shared stub 0x47B350, and the mixin's slots 1-4 are 0x5B037A.
+  The mixin layout (CWarriorBehavior as a sub-object) is a guess from the vtables and was not verified in the
+  constructors; it must be checked first.
+- CTowerSoldier: its loader (around 0x45E8B0) reads its fields from a `std::istream` through MSVCP60 imports and
+  has an EH frame (`0x5B3C28`, `0x5B0280` throw). Slot 4 is the settler-role base step 0x458F20, so it belongs with
+  the settler roles, not with the vehicles; check the role round before taking it.
+- CCart, CManakopter, CVehicle, CVehicleInfoMgr: the constructors and loaders use the same EH-frame pattern and
+  large field sets; CVehicleInfoMgr 0x46C790 clears a table of 0x2B2 dwords and iterates the list at 0x5CB060
+  (0x0C-byte entries), which needs the table layout first.
+
+## (b) Bugs found
+
+None in this round.
+
+## (c) Hook names added
+
+None. `kHooks` was not changed in this round.
+
+## (d) Still original
+
+Every function of the group listed above. The reason for each class is in the section "Why each class is left out".
+
+Suggested order for the next round: CWarriorBehavior (the mixin layout, verified in the catapult and warship
+constructors), CVehicle (base of the carts, Manakopter and Wheeler), then CVehicleInfoMgr, then the derived ones.
