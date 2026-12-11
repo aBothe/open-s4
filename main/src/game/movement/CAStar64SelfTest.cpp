@@ -9,6 +9,9 @@
 #include "s4.h"
 #include "game/movement/CAStar64.hpp"
 #include "game/movement/CAStar64Normal.hpp"
+#include "game/movement/CAStar64Worker.hpp"
+#include "game/movement/CAStar64Catapult.hpp"
+#include "game/movement/CAStar64Ship.hpp"
 #include "util/MinHeap.hpp"
 
 namespace game::movement {
@@ -16,11 +19,16 @@ namespace game::movement {
 namespace {
 
 const int kTestWidth = 128;
+const int kTestCells = 128 * 64;
 
 /* the synthetic map (the tables are read through the pointers the callbacks use) */
-uint8_t g_blocked[128 * 64];
-uint16_t g_costWords[128 * 64];
-uint8_t g_levels[128 * 64];
+uint8_t g_blocked[kTestCells];
+uint16_t g_costWords[kTestCells];
+uint8_t g_levels[kTestCells];
+uint16_t g_windowClass[kTestCells];   /* 0x681DFC: the window class word of each window cell (Worker) */
+uint16_t g_mapClass[kTestCells];      /* 0x9A4124: the class word of each map cell (Worker) */
+uint16_t g_catapultWords[kTestCells]; /* 0x68299C: the word of each map cell (Catapult) */
+uint16_t g_shipWords[kTestCells];     /* 0xA094C8: the word of each map cell (Ship; the low byte is the cost nibble) */
 
 /* the saved state of the globals the test replaces */
 struct SavedState {
@@ -31,7 +39,19 @@ struct SavedState {
     int heapCount;
     CAStar64::PassableProc passable;
     CAStar64::CostProc cost;
+    uint16_t *windowClass;
+    uint16_t *mapClass;
+    uint16_t *catapultWords;
+    uint16_t *shipWords;
+    uint32_t recordTen;
+    int catapultOffsets[7];
 };
+
+/* the record of value 10 in the table of 20-byte records at 0x9040FC (its high word is the class value) */
+uint32_t *RecordTen()
+{
+    return reinterpret_cast<uint32_t *>(0x009040FC + 10 * 20);
+}
 
 SavedState Save()
 {
@@ -43,6 +63,13 @@ SavedState Save()
     s.heapCount = CAStar64::Open().count;
     s.passable = CAStar64::Passable();
     s.cost = CAStar64::Cost();
+    s.windowClass = *reinterpret_cast<uint16_t **>(0x00681DFC);
+    s.mapClass = *reinterpret_cast<uint16_t **>(0x009A4124);
+    s.catapultWords = *reinterpret_cast<uint16_t **>(0x0068299C);
+    s.shipWords = *reinterpret_cast<uint16_t **>(0x00A094C8);
+    s.recordTen = *RecordTen();
+    for (int i = 0; i < 7; i++)
+        s.catapultOffsets[i] = reinterpret_cast<const int *>(0x00681E58)[i];
     return s;
 }
 
@@ -55,18 +82,43 @@ void Restore(const SavedState &s)
     CAStar64::Open().count = s.heapCount;
     CAStar64::Passable() = s.passable;
     CAStar64::Cost() = s.cost;
+    *reinterpret_cast<uint16_t **>(0x00681DFC) = s.windowClass;
+    *reinterpret_cast<uint16_t **>(0x009A4124) = s.mapClass;
+    *reinterpret_cast<uint16_t **>(0x0068299C) = s.catapultWords;
+    *reinterpret_cast<uint16_t **>(0x00A094C8) = s.shipWords;
+    *RecordTen() = s.recordTen;
+    for (int i = 0; i < 7; i++)
+        reinterpret_cast<int *>(0x00681E58)[i] = s.catapultOffsets[i];
 }
 
-/* the packed cell of (x, y) in the window of the search (row * 128 + column) */
-unsigned Packed(int x, int y)
+/* puts the test tables in place; the caller restores them with Restore */
+void UseTestTables()
 {
-    return (static_cast<unsigned>(y) << 7) | static_cast<unsigned>(x);
+    *reinterpret_cast<uint8_t **>(0x00681CF0) = g_blocked;
+    *reinterpret_cast<uint16_t **>(0x00681E08) = g_costWords;
+    *reinterpret_cast<uint8_t **>(0x00681E04) = g_levels;
+    *reinterpret_cast<int *>(0x006829A8) = kTestWidth;
+    *reinterpret_cast<uint16_t **>(0x00681DFC) = g_windowClass;
+    *reinterpret_cast<uint16_t **>(0x009A4124) = g_mapClass;
+    *reinterpret_cast<uint16_t **>(0x0068299C) = g_catapultWords;
+    *reinterpret_cast<uint16_t **>(0x00A094C8) = g_shipWords;
+    for (int i = 0; i < 7; i++)
+        reinterpret_cast<int *>(0x00681E58)[i] = 0;   /* the catapult's neighbour offsets: none (every neighbour is the cell itself) */
 }
 
-/* the start and goal are given as global positions (x low word, y high word) */
-unsigned Global(int x, int y)
+/* the open map: nothing blocked, no cost words, no levels; every class table is set so that every cell is passable */
+void ClearTables()
 {
-    return (static_cast<unsigned>(y) << 16) | static_cast<unsigned>(x);
+    for (int i = 0; i < kTestCells; i++) {
+        g_blocked[i] = 0;
+        g_costWords[i] = 0;
+        g_levels[i] = 0;
+        g_windowClass[i] = 10;    /* at least 10, and the record of 10 has the class value */
+        g_mapClass[i] = 10;
+        g_catapultWords[i] = 1;   /* word minus one is below 0xBFFF */
+        g_shipWords[i] = 0xC000;  /* bits 0xC300 equal to 0xC000 */
+    }
+    *RecordTen() = 0x00010000u;  /* the class value 1 */
 }
 
 /* replays the path of the last search from the start packed cell; returns true when it reaches the goal through passable
@@ -87,7 +139,7 @@ bool ReplayPath(const uint8_t *path, unsigned startCell, unsigned goalCell)
         if (col >= 64 || row >= 64)
             return false;
         int index = CAStar64::WindowBase() + static_cast<int>(row) * kTestWidth + static_cast<int>(col);
-        if (index < 0 || index >= 128 * 64)
+        if (index < 0 || index >= kTestCells)
             return false;
         if ((g_blocked[index] & 1) != 0)
             return false;
@@ -104,41 +156,36 @@ void Report(const char *name, bool ok)
     S4R_Log("CAStar64 selftest: %s: %s", name, ok ? "ok" : "FAILED");
 }
 
-/* a search from the global positions; the path buffer is filled, the search result returned */
+/* a search from the global positions (x low word, y high word) */
 bool Search(CAStar64 &search, int sx, int sy, int gx, int gy, uint8_t *path)
 {
-    return search.Search(Global(sx, sy), Global(gx, gy), path);
+    unsigned start = (static_cast<unsigned>(sy) << 16) | static_cast<unsigned>(sx);
+    unsigned goal = (static_cast<unsigned>(gy) << 16) | static_cast<unsigned>(gx);
+    return search.Search(start, goal, path);
 }
 
-}
-
-/* the check of an open map: start (10, 10) to goal (14, 12) */
-static void CheckOpenMap(CAStar64 &search)
+/* the open-map check of one class: start (10, 10) to goal (14, 12) */
+void CheckOpenMap(CAStar64 &search, const char *name)
 {
     uint8_t path[18];
-    for (int i = 0; i < 128 * 64; i++) {
-        g_blocked[i] = 0;
-        g_costWords[i] = 0;
-        g_levels[i] = 0;
-    }
+    ClearTables();
     bool found = Search(search, 10, 10, 14, 12, path);
-    Report("open map reaches the goal", found);
-    if (found) {
-        unsigned start = CAStar64::StartCell();
-        unsigned goal = CAStar64::GoalCell();
-        Report("open map path replays to the goal", ReplayPath(path, start, goal));
+    S4R_Log("CAStar64 selftest: %s open map reaches the goal: %s", name, found ? "ok" : "FAILED");
+    if (!found) {
+        failures++;
+        return;
     }
+    bool replay = ReplayPath(path, CAStar64::StartCell(), CAStar64::GoalCell());
+    S4R_Log("CAStar64 selftest: %s open map path replays to the goal: %s", name, replay ? "ok" : "FAILED");
+    if (!replay)
+        failures++;
 }
 
 /* the check of a wall with a gap: the wall is the column 12 from row 5 to 15, the path from (10, 10) to (14, 10) goes around it */
-static void CheckWall(CAStar64 &search)
+void CheckWall(CAStar64 &search)
 {
     uint8_t path[18];
-    for (int i = 0; i < 128 * 64; i++) {
-        g_blocked[i] = 0;
-        g_costWords[i] = 0;
-        g_levels[i] = 0;
-    }
+    ClearTables();
     for (int y = 5; y <= 15; y++)
         g_blocked[y * kTestWidth + 12] = 1;
     bool found = Search(search, 10, 10, 14, 10, path);
@@ -151,47 +198,65 @@ static void CheckWall(CAStar64 &search)
 
 /* the check of a blocked goal: the original tests the goal cell before its passable test, so a blocked goal is reached
    (the callers check the goal themselves); the rebuild keeps that order */
-static void CheckBlockedGoal(CAStar64 &search)
+void CheckBlockedGoal(CAStar64 &search)
 {
     uint8_t path[18];
-    for (int i = 0; i < 128 * 64; i++) {
-        g_blocked[i] = 0;
-        g_costWords[i] = 0;
-        g_levels[i] = 0;
-    }
+    ClearTables();
     g_blocked[10 * kTestWidth + 14] = 1;
     bool found = Search(search, 10, 10, 14, 10, path);
     Report("blocked goal is reached (goal test before the passable test, as in the original)", found);
 }
 
 /* the check of positions too far apart for the 64x64 window: from column 2 to column 70 (a span of 68) */
-static void CheckTooFar(CAStar64 &search)
+void CheckTooFar(CAStar64 &search)
 {
     uint8_t path[18];
-    for (int i = 0; i < 128 * 64; i++) {
-        g_blocked[i] = 0;
-    }
+    ClearTables();
     bool found = Search(search, 2, 2, 70, 2, path);
     Report("positions too far apart give no path", !found);
+}
+
+/* the step costs of the classes with values worked out from the disassembly (no settler object is involved: the cost
+   words are zero, so the fallback of StepCost gives the level term) */
+void CheckCosts()
+{
+    ClearTables();
+    /* Normal: level 0 gives the term (0 & 5) | 2 = 2, so the cost is 2 * 4 + 8 = 16 */
+    Report("Normal step cost of a level-0 cell is 16", CAStar64Normal::CellCost(100, 0) == 16);
+    /* Ship: the byte 0x35 has the low nibble 5, so 4 << 5 = 128; the direction 0 keeps it, plus 0x10 */
+    g_shipWords[100] = 0x0035;
+    Report("Ship step cost for direction 0 is 144", CAStar64Ship::CellCost(100, 0) == 144);
+    Report("Ship step cost for direction 7 is 80", CAStar64Ship::CellCost(100, 7) == 80);
+    /* Catapult: no neighbour has a cost word of 1 to 7 (all zero), so the cost is 0x10 */
+    Report("Catapult step cost with no counting neighbour is 16", CAStar64Catapult::CellCost(100, 0) == 16);
+    Report("Catapult step cost for direction 7 is 16", CAStar64Catapult::CellCost(100, 7) == 16);
+    /* Worker: the class word of a cell below 10 is not passable */
+    g_mapClass[100] = 3;
+    Report("Worker cell with a class word below 10 is not passable", CAStar64Worker::CellPassable(100) == 0);
+}
+
 }
 
 int CAStar64SelfTest()
 {
     failures = 0;
     SavedState saved = Save();
+    UseTestTables();
 
-    *reinterpret_cast<uint8_t **>(0x00681CF0) = g_blocked;
-    *reinterpret_cast<uint16_t **>(0x00681E08) = g_costWords;
-    *reinterpret_cast<uint8_t **>(0x00681E04) = g_levels;
-    *reinterpret_cast<int *>(0x006829A8) = kTestWidth;
-
-    /* the Normal class: its setup installs the callbacks (through the search's virtual setup call) */
+    /* the object of each class holds only its vtable: the constructors set it (the same as the game's start-up code) */
     CAStar64Normal::Construct();
-    CAStar64Normal &search = CAStar64Normal::Instance();
-    CheckOpenMap(search);
-    CheckWall(search);
-    CheckBlockedGoal(search);
-    CheckTooFar(search);
+    CAStar64Worker::Construct();
+    CAStar64Catapult::Construct();
+    CAStar64Ship::Construct();
+
+    CheckOpenMap(CAStar64Normal::Instance(), "Normal");
+    CheckOpenMap(CAStar64Worker::Instance(), "Worker");
+    CheckOpenMap(CAStar64Catapult::Instance(), "Catapult");
+    CheckOpenMap(CAStar64Ship::Instance(), "Ship");
+    CheckWall(CAStar64Normal::Instance());
+    CheckBlockedGoal(CAStar64Normal::Instance());
+    CheckTooFar(CAStar64Normal::Instance());
+    CheckCosts();
 
     Restore(saved);
     S4R_Log("CAStar64 selftest: %d check(s) failed", failures);
