@@ -212,6 +212,8 @@ bool ISettlerRole::WalkCheck(game::simulation::ObjectBase *settler)
     }
     BaseStep(settler);
     return true;
+}
+
 /* 0x459790 (thiscall, three arguments: the settler, the kind, the flag; ret 0xC). kind 0 does nothing. The role's
    virtual slot 21 (with the kind) gives an object id: 0 ends the release, 0xFFFF skips the object. Otherwise the object
    of the id gets 0x41A8C0 (flag set) or its slot 16 with the settler's word +8, and the role's slot 20 runs with
@@ -291,7 +293,6 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
     return 0;
 }
 
-}
 
 }
 }
@@ -331,6 +332,8 @@ CC_THISCALL uint8_t S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, 
 CC_THISCALL uint8_t S4R_ISettlerRole_WalkCheck(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler)
 {
     return self->WalkCheck(settler) ? 1 : 0;
+}
+
 CC_THISCALL void S4R_ISettlerRole_ReleaseKind(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int kind, int flag)
 {
     self->ReleaseKind(settler, kind, flag);
