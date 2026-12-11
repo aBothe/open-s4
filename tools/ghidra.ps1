@@ -8,3 +8,4 @@ $s = Split-Path $MyInvocation.MyCommand.Path
 $decomp = Resolve-Path "$s\..\.."
 & "$ghidra\support\analyzeHeadless.bat" "$decomp" S4 -process S4_Main.exe -noanalysis -readOnly -scriptPath "$s\gscripts" -postScript $Script @Rest *> $Log
 Select-String -Path $Log -Pattern "\.java> |ERROR|Exception" | Select-Object -Last 15 | ForEach-Object Line
+& "$s\clean-ghidra-leftovers.ps1"
