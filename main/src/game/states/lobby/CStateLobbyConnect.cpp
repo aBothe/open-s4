@@ -8,6 +8,7 @@
  * the dialog procedure 0x5335F0, and the GUI, GFX, event and MSVCP60 imports.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/CGameSettings.hpp"
@@ -49,7 +50,7 @@ namespace game::states::lobby {
 /* 0x4CBEF0: the factory; the state is made with the factory's one unused int, the object is 0x5F4 bytes */
 CGameState *CC_CDECL CStateLobbyConnect::Create(int unused)
 {
-    void *mem = game_new(sizeof(CStateLobbyConnect));
+    void *mem = util::Alloc<CStateLobbyConnect>();
     if (mem == nullptr)
         return nullptr;
     return new (mem) CStateLobbyConnect(unused);
@@ -82,7 +83,7 @@ static void ReleaseNarrow(char *ptr)
         return;
     unsigned char *rc = (unsigned char *)ptr - 1;
     if (*rc == 0 || *rc == 0xFF)
-        game_delete(ptr - 1);
+        util::Free(ptr - 1);
     else
         *rc = (unsigned char)(*rc - 1);
 }
@@ -94,7 +95,7 @@ static void ReleaseWide(wchar_t *ptr)
         return;
     unsigned char *rc = (unsigned char *)ptr - 1;
     if (*rc == 0 || *rc == 0xFF)
-        game_delete((char *)ptr - 2);
+        util::Free((char *)ptr - 2);
     else
         *rc = (unsigned char)(*rc - 1);
 }
@@ -233,7 +234,7 @@ bool CStateLobbyConnect::Run()
 {
     self->CStateLobbyConnect::~CStateLobbyConnect();
     if (flags & 1)
-        game_delete(self);
+        util::Free(self);
     return self;
 }
 

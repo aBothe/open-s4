@@ -10,6 +10,7 @@
  * self-test of a file (0x406DE0) and the chunk reader / writer of the save file are still original.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "io/CFile.hpp"
 #include "io/CMapFile.hpp"
 
@@ -69,7 +70,7 @@ static void ReleaseShared(char *p)
         return;
     char c = p[-1];
     if (c == 0 || c == -1)
-        game_delete(p - 1);
+        util::Free(p - 1);
     else
         p[-1] = (char)(c - 1);
 }
@@ -141,7 +142,7 @@ void CC_THISCALL S4R_MapFileSub_Seek(MapFileSub *self, long offset, int origin) 
 /* the shared nil node of one tree: created by its first user, counted by all */
 static MapNode *AcquireNil(MapNode **nil, int *count)
 {
-    MapNode *fresh = (MapNode *)game_new(sizeof(MapNode));
+    MapNode *fresh = util::Alloc<MapNode>();
     fresh->parent  = NULL;
     fresh->color   = 1;
     int lock;
@@ -155,7 +156,7 @@ static MapNode *AcquireNil(MapNode **nil, int *count)
     *count = *count + 1;
     MSVCP60_Lockit_dtor(&lock);
     if (fresh)
-        game_delete(fresh);
+        util::Free(fresh);
     return *nil;
 }
 
@@ -172,7 +173,7 @@ static void ReleaseNil(MapNode **nil, int *count)
     }
     MSVCP60_Lockit_dtor(&lock);
     if (dead)
-        game_delete(dead);
+        util::Free(dead);
 }
 
 /* 0x403810 */
@@ -205,7 +206,7 @@ void CMapFile::Construct(uint8_t a)
 
     /* the trees: a header node whose parent is the shared nil node, as VC6's _Tree builds it */
     MapNode *nil1 = AcquireNil(&g_nil1, &g_nilCount1);
-    MapNode *h1   = (MapNode *)game_new(sizeof(MapNode));
+    MapNode *h1   = util::Alloc<MapNode>();
     h1->parent    = nil1;
     h1->color     = 0;
     h1->left      = h1;
@@ -235,14 +236,14 @@ void CMapFile::Destruct()
     MapNode *out = NULL;
     /* tree 2 */
     Map_TreeClearRange2(&trees2, &out, trees2.head->left, trees2.head);
-    game_delete(trees2.head);
+    util::Free(trees2.head);
     trees2.head = NULL;
     trees2.size = 0;
     ReleaseNil(&g_nil2, &g_nilCount2);
 
     /* tree 1 */
     Map_TreeClearRange1(&trees1, &out, trees1.head->left, trees1.head);
-    game_delete(trees1.head);
+    util::Free(trees1.head);
     trees1.head = NULL;
     trees1.size = 0;
     ReleaseNil(&g_nil1, &g_nilCount1);
@@ -317,7 +318,7 @@ void CMapFile::Close()
     MapNode *hdr = trees1.head;
     MapNode *n   = hdr->left;
     while (n != hdr) {
-        game_delete(n->value);
+        util::Free(n->value);
         MapNode *r = n->right;
         if (r != g_nil1) {
             n = Map_TreeMin(r);

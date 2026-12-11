@@ -5,6 +5,7 @@
  * body 0x4CD690 and HandleEvent 0x4CE550 are called through the boundary defines below.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/states/lobby/LobbyCommon.hpp"
@@ -32,7 +33,7 @@ namespace game::states::lobby {
  * runs on it with the int, and its result is returned; a failed allocation returns null. */
 CGameState *CC_CDECL CStateLobbyLoadMP::Create(int unused)
 {
-    void *mem = game_new(sizeof(CStateLobbyLoadMP));
+    void *mem = util::Alloc<CStateLobbyLoadMP>();
     if (mem == nullptr)
         return nullptr;
     return (CGameState *)LM_CTOR(mem, unused);
@@ -65,7 +66,7 @@ CStateLobbyLoadMP *CC_THISCALL S4R_CStateLobbyLoadMP_DeletingDtor(CStateLobbyLoa
 {
     S4R_CStateLobbyLoadMP_dtor(self);
     if (flags & 1)
-        game_delete(self);
+        util::Free(self);
     return self;
 }
 

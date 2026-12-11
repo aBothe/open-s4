@@ -25,6 +25,7 @@
  * files), 0x587EB0, 0x587F90, 0x587FF0, 0x588080 and 0x5880B0 which only they call.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "util/MessageBox.hpp"
 
 #include "io/CFileEx.hpp"
@@ -466,7 +467,7 @@ bool CGfxManager::DisableGfxFile(int file)
                 if (gfx[n].file)
                     CppDeleteObject(gfx[n].file, 6);
             } else {
-                game_delete(gfx[n].data);
+                util::Free(gfx[n].data);
             }
             gfx[n].mapped = 0;
             gfx[n].file   = NULL;
@@ -481,13 +482,13 @@ bool CGfxManager::DisableGfxFile(int file)
             palette[n].data   = NULL;
         }
         if (paletteIndex[n]) {
-            game_delete(paletteIndex[n]);
+            util::Free(paletteIndex[n]);
             paletteIndex[n] = NULL;
         }
         GfxIndexList *lists[4] = {&gil[n], &dil[n], &jil[n], &sil[n]};
         for (GfxIndexList *l : lists) {
             if (l->data) {
-                game_delete(l->data);
+                util::Free(l->data);
                 l->data = NULL; /* the count stays */
             }
         }
@@ -594,7 +595,7 @@ static bool __attribute__((noinline)) TryVOpen(CFileEx *f, const char *path, int
 /* 0x586FA0: open a file memory-mapped; the CFileEx, or NULL */
 CFileEx *CGfxManager::MapFile(MsvcString name, int version)
 {
-    CFileEx *f = (CFileEx *)game_new(sizeof(CFileEx));
+    CFileEx *f = util::Alloc<CFileEx>();
     if (f)
         FileEx_ConstructOutOfLine(f);
     /* bug of the original kept: f is used without a NULL test */

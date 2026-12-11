@@ -9,6 +9,7 @@
  * rebuilt CGameSettings class), and the MSVCRT and MSVCP60 imports through the game's IAT.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/CGameSettings.hpp"
@@ -61,7 +62,7 @@ static void ReleaseNarrow(char *ptr)
         return;
     unsigned char *rc = (unsigned char *)ptr - 1;
     if (*rc == 0 || *rc == 0xFF)
-        game_delete(ptr - 1);
+        util::Free(ptr - 1);
     else
         *rc = (unsigned char)(*rc - 1);
 }
@@ -81,7 +82,7 @@ static void AssignNamedText(msvc6::MsvcString &dst, const char *text, uint8_t fl
 /* 0x4D18F0: the factory (the state is 0x14 bytes; the flag is passed on) */
 CGameState *CC_CDECL CStateLobbyMapSettings::Create(int flag)
 {
-    void *mem = game_new(sizeof(CStateLobbyMapSettings));
+    void *mem = util::Alloc<CStateLobbyMapSettings>();
     if (mem == nullptr)
         return nullptr;
     return new (mem) CStateLobbyMapSettings(flag);
@@ -109,7 +110,7 @@ CStateLobbyMapSettings::CStateLobbyMapSettings(int flagArg)
     game::CGameSettings *old = game::CGameSettings::Current();
     if (old != nullptr) {
         old->~CGameSettings();
-        game_delete(old);
+        util::Free(old);
         game::CGameSettings::Current() = nullptr;
     }
     void *settingsMem = game_new(MS_SETTINGS_SIZE);
@@ -178,7 +179,7 @@ void CStateLobbyMapSettings::ClearEntries()
         CMapEntry *e = g_msEntries[i];
         if (e != nullptr) {
             FreeEntry(e);
-            game_delete(e);
+            util::Free(e);
             g_msEntries[i] = nullptr;
         }
     }
@@ -213,7 +214,7 @@ bool CStateLobbyMapSettings::Run()
 {
     self->CStateLobbyMapSettings::~CStateLobbyMapSettings();
     if (flags & 1)
-        game_delete(self);
+        util::Free(self);
     return self;
 }
 

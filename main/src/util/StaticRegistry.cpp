@@ -3,6 +3,7 @@
  * The guard byte (bit 0) makes the creation run once; the exit routine 0x59B430 (original) destroys the vector.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "util/StaticRegistry.hpp"
 
 using util::PtrVector;
@@ -21,7 +22,7 @@ void *CC_CDECL S4R_RegistryHolder_Get()
     RegistryHolder *h = REGISTRY_HOLDER;
     if (!(REGISTRY_GUARD & 1)) {
         REGISTRY_GUARD |= 1;
-        PtrVector *v = (PtrVector *)game_new(sizeof(PtrVector));
+        PtrVector *v = util::Alloc<PtrVector>();
         if (v) {
             v->allocator = 0;
             v->begin     = NULL;

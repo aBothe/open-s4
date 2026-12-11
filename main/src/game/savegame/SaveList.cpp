@@ -2,6 +2,7 @@
  * SaveList.cpp - the list of the saves (Save\*.exe whose header matches the kind, in the table at 0x7B6618), used by "Load Game" and the in-game save dialog
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "addons/CMissionCD.hpp"
 #include "game/savegame/LoadStateCommon.hpp"
 
@@ -103,7 +104,7 @@ void CC_CDECL S4R_FreeSaveList()
         game::states::menus::SaveEntry *e = g_saveTable[i];
         if (e) {
             S4R_SaveEntry_dtor(e);
-            game_delete(e);
+            util::Free(e);
             g_saveTable[i] = NULL;
         }
     }
@@ -143,7 +144,7 @@ void CC_CDECL S4R_BuildSaveList(int saveType, int subType, int)
             MsvcString text;
             text.InitEmpty();
             if (S4R_ReadSaveHeader(path.CStr(), saveType, subType, &text)) {
-                game::states::menus::SaveEntry *e = (game::states::menus::SaveEntry *)game_new(sizeof(game::states::menus::SaveEntry));
+                game::states::menus::SaveEntry *e = util::Alloc<game::states::menus::SaveEntry>();
                 if (e) {
                     e->file.InitEmpty();
                     e->name.InitEmpty();

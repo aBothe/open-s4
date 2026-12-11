@@ -5,6 +5,7 @@
  * allocated node) are kept.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/StateList.hpp"
 
@@ -18,7 +19,7 @@ StateNode *StateList::Erase(StateNode *first, StateNode *last)
         StateNode *next = first->next;
         first->prev->next = first->next; /* unlink */
         first->next->prev = first->prev;
-        game_delete(first);
+        util::Free(first);
         size--;
         first = next;
     }
@@ -30,7 +31,7 @@ StateNode *StateList::Erase(StateNode *first, StateNode *last)
 StateNode *StateList::Insert(StateNode *where, const GameState *value)
 {
     StateNode *prev = where->prev;
-    StateNode *node = (StateNode *)game_new(sizeof(StateNode));
+    StateNode *node = util::Alloc<StateNode>();
     node->next = where ? where : node;
     node->prev = prev ? prev : node;
     where->prev = node;

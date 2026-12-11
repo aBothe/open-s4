@@ -4,6 +4,7 @@
  * below): the ctor 0x4CD0A0, body 0x4CD690, HandleEvent 0x4CE550, slot 3 0x4CDB60, slot 4 0x4D0EF0.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/CGameSettings.hpp"
@@ -38,7 +39,7 @@ using ::game::states::CGameState;
  * runs on it with the int, and its result is returned; a failed allocation returns null. */
 CGameState *CC_CDECL CStateLobbyGameSettings::Create(int unused)
 {
-    void *mem = game_new(sizeof(CStateLobbyGameSettings));
+    void *mem = util::Alloc<CStateLobbyGameSettings>();
     if (mem == nullptr)
         return nullptr;
     return (CGameState *)GS_CTOR(mem, unused);
@@ -91,7 +92,7 @@ bool CStateLobbyGameSettings::Run()
 {
     GS_BODY(self);
     if (flags & 1)
-        game_delete(self);
+        util::Free(self);
     return self;
 }
 

@@ -5,6 +5,7 @@
  * original does it inline; the steps are the same and in the same order as the original's instructions.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "game/CPersistence.hpp"
 
 namespace game::simulation {
@@ -20,7 +21,7 @@ void CPersistence::ConstructBase(uint8_t a, uint8_t b)
 
     /* 0x4880BE-0x4880DD: the first node of 0x24 bytes. If the nil node does not exist yet it becomes the nil node,
      * otherwise this node is a spare that is freed after the lock (0x48811F). */
-    msvc6::TreeNode *node = (msvc6::TreeNode *)game_new(sizeof(msvc6::TreeNode));   /* 0x4880CD: call 0x5B0242 */
+    msvc6::TreeNode *node = util::Alloc<msvc6::TreeNode>();   /* 0x4880CD: call 0x5B0242 */
     msvc6::TreeNode *unneeded = node;
     node->parent = NULL;                                 /* 0x4880DD: mov [edi+4], ebx */
     node->color = 1;                                     /* 0x4880E0: mov [edi+0x20], 1 (black) */
@@ -36,12 +37,12 @@ void CPersistence::ConstructBase(uint8_t a, uint8_t b)
     g_persistenceMapNilRefs++;                           /* 0x488108: inc dword [0x779858] */
     MSVCP60_Lockit_dtor(lock);                           /* 0x488119: call [0x5C1534] */
     if (unneeded)                                        /* 0x48811F: cmp ebp, ebx */
-        game_delete(unneeded);                           /* 0x488124: call 0x5AFEF6 */
+        util::Free(unneeded);                           /* 0x488124: call 0x5AFEF6 */
 
     /* 0x48812C-0x488147: the header node of the map (0x24 bytes): parent = the nil node, colour red, left and right
      * point to the node itself (as the constructor of CConfigManager's map header does) */
     msvc6::TreeNode *nil = g_persistenceMapNil;          /* 0x48812C: mov edi, [0x77985C] */
-    msvc6::TreeNode *header = (msvc6::TreeNode *)game_new(sizeof(msvc6::TreeNode));   /* 0x488134: call 0x5B0242 */
+    msvc6::TreeNode *header = util::Alloc<msvc6::TreeNode>();   /* 0x488134: call 0x5B0242 */
     header->parent = nil;                                /* 0x488139: mov [eax+4], edi */
     header->color = 0;                                   /* 0x48813C: mov [eax+0x20], ebx */
     mapHead = header;                                    /* 0x48813F: mov [esi+8], eax */

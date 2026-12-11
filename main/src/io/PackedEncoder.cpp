@@ -11,6 +11,7 @@
  * register uses of the helpers.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "io/PackedEncoder.hpp"
 #include <string.h>
 
@@ -373,7 +374,7 @@ void HashInsert(uint16_t *head, const uint8_t *p, int N, uint32_t pos, uint32_t 
 
 PackedEncoder *PackedEncoder::New()
 {
-    PackedEncoder *e = (PackedEncoder *)game_new(sizeof(PackedEncoder));
+    PackedEncoder *e = util::Alloc<PackedEncoder>();
     if (e)
         e->Construct();
     return e;
@@ -383,7 +384,7 @@ void PackedEncoder::Delete(PackedEncoder *self)
 {
     if (self) {
         self->Destruct();
-        game_delete(self);
+        util::Free(self);
     }
 }
 
@@ -411,10 +412,10 @@ void PackedEncoder::Construct()
 /* 0x59F390 */
 void PackedEncoder::Destruct()
 {
-    game_delete(head);
-    game_delete(code.table);
-    game_delete(code.counts);
-    game_delete(window);
+    util::Free(head);
+    util::Free(code.table);
+    util::Free(code.counts);
+    util::Free(window);
 }
 
 /* ---------- the block writer (0x59F410) ---------- */

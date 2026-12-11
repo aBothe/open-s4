@@ -24,6 +24,7 @@
  * 0x4F4660 (fade), 0x4F4AE0 (pause): nothing calls them.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "util/MessageBox.hpp"
 #include "util/Ftol.hpp"
 
@@ -157,7 +158,7 @@ bool CC_CDECL S4R_InitSoundEngine()
 /* 0x4ECB50 */
 bool CC_CDECL S4R_InitSoundManager()
 {
-    void *mem = game_new(sizeof(CSoundManager));
+    void *mem = util::Alloc<CSoundManager>();
     resources::CSoundManager::Current()  = mem ? new (mem) CSoundManager : NULL;
     /* bug of the original kept: no test for NULL (a failed allocation crashes here) */
     bool ok = resources::CSoundManager::Current()->OpenSoundFiles();
@@ -194,15 +195,15 @@ CSoundManager::~CSoundManager()
     if (m_sndFile) {
         void *base = FileEx_Base(m_sndFile); /* IFileEx::Close (virtual, slot 8) */
         ((void (CC_THISCALL *)(void *, const char *, int))VFUNC(base, 8))(base, FILEEX_H, 0x92);
-        game_delete(m_silData);
+        util::Free(m_silData);
         m_silData = NULL;
         CppDeleteObject(m_sndFile, 6);
         m_sndFile = NULL;
     }
     if (m_samples)
-        game_delete(m_samples);
+        util::Free(m_samples);
     if (m_sampleVolumes)
-        game_delete(m_sampleVolumes);
+        util::Free(m_sampleVolumes);
     m_str.Free(); /* the original erases the string first; the result is the same */
 }
 
@@ -243,7 +244,7 @@ bool CSoundManager::OpenSoundFiles()
     S4R_CFileEx_Read(FileEx_Base(&sil), m_silData, 1, size, SOUNDMANAGER_CPP, 0x3A9);
 
     /* new CFileEx (inlined constructor; the CFile part is out of line here) */
-    CFileEx *snd = (CFileEx *)game_new(sizeof(CFileEx));
+    CFileEx *snd = util::Alloc<CFileEx>();
     if (snd) {
         snd->vbptr     = VBTBL_CFileEx;
         snd->vbaseVptr = VTBL_IFileEx;

@@ -14,6 +14,7 @@
  * GfxEngine.dll (the renderer itself) and the CGfxManager class stay original.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "util/MessageBox.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "addons/CMissionCD2.hpp"
@@ -94,7 +95,7 @@ bool CC_CDECL S4R_InitGfxEngine()
     IGfxEngine *engine = engine::IGfxEngine::Current();
     if (engine) {
         IGfxEngine_dtor(engine);
-        game_delete(engine);
+        util::Free(engine);
     }
     engine::IGfxEngine::Current() = NULL;
     return false;
@@ -266,7 +267,7 @@ bool CC_CDECL S4R_InitGfxManager()
         S4R_Trace("Error getting BIT MODE from Graphic Engine!");
         return false;
     }
-    void        *mem = game_new(sizeof(CGfxManager));
+    void        *mem = util::Alloc<CGfxManager>();
     CGfxManager *mgr = NULL;
     if (mem) {
         bool missionCD = addons::CMissionCD2::Current()->IsAvailable() || addons::CMissionCD3::Current()->IsAvailable();
@@ -279,7 +280,7 @@ bool CC_CDECL S4R_InitGfxManager()
         CGfxManager *obj = resources::CGfxManager::Current();
         if (obj) {
             obj->~CGfxManager();
-            game_delete(obj);
+            util::Free(obj);
         }
         resources::CGfxManager::Current() = NULL;
         return false;

@@ -10,6 +10,7 @@
  * the same CRC-16 as the chunk records, S4R_RecordChecksum). The loader's file reads call the driver through 0x59DD00.
  */
 #include "s4.h"
+#include "util/GameHeap.hpp"
 #include "io/PackedDecoder.hpp"
 #include "io/PackedEncoder.hpp"
 #include "io/Cipher.hpp"
@@ -64,7 +65,7 @@ void DstToWindow(uint8_t *win, uint32_t pos, const uint8_t *src, unsigned n)
 /* 0x589230 + 0x5A0C10 */
 PackedDecoder *PackedDecoder::New()
 {
-    PackedDecoder *d = (PackedDecoder *)game_new(sizeof(PackedDecoder));
+    PackedDecoder *d = util::Alloc<PackedDecoder>();
     if (d)
         d->Construct();
     return d;
@@ -74,7 +75,7 @@ void PackedDecoder::Delete(PackedDecoder *self)
 {
     if (self) {
         self->Destruct();
-        game_delete(self);
+        util::Free(self);
     }
 }
 
@@ -103,9 +104,9 @@ void PackedDecoder::Construct()
 /* 0x5A0C80 + 0x5A0BB0 + 0x5A0000 */
 void PackedDecoder::Destruct()
 {
-    game_delete(sorted);
-    game_delete(counts);
-    game_delete(window);
+    util::Free(sorted);
+    util::Free(counts);
+    util::Free(window);
 }
 
 /* 0x5A0CE0: the symbols and matches until the end symbol 273. Each symbol is 4 bits of group and then the group's
