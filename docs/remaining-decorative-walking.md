@@ -1,5 +1,34 @@
 # Remaining decorative entities and path finding: findings of this run
 
+## Status: what is still open (current, 2026-12-12)
+
+Done and hooked: the decorative destructors and class words (CTree, CPlant, CMushroom, CShadowHerb, CStone, CHive),
+CNotifyExceptMushroomfarmer slot 0, the CAStar64 family, CWalkingBase milestones 1 to 4, the kind getters of all four
+walker subclasses, the Worker, Catapult and Ship cell and record overrides, and the base slots 8, 9 and 13.
+
+Still original (not rebuilt):
+
+| # | Item | Address(es) | Why open |
+|---|------|-------------|----------|
+| 1 | Walker scans, slot 4 (base, Catapult, Ship) | 0x524700, 0x525170, 0x5254D0 | next step of the walker family; each is a neighbour scan with its own checks |
+| 2 | Search wrappers and searches, slot 17 | 0x523A00 (base), 0x524EE0 (Worker) wrappers; 0x525090 (Catapult), 0x525490 (Ship) searches | the Catapult search has a neighbour loop (BUGS row 131 caller); the Ship search calls 0x526D90, not read yet |
+| 3 | Ship helper called by the Ship search | 0x526D90 | not read; needed before 0x525490 can be rebuilt |
+| 4 | Dump slot 0 of all walker vtables | 0x525A00 | kept original by decision (stream library) |
+| 5 | Decorative classes: constructors, loads, saves, other slots | CTree, CPlant, CMushroom, CShadowHerb, CStone, CHive (ctors and slots 1, 5, 6, 8 ...) | EH frames, stream operators, or not read yet |
+| 6 | Caller of CNotifyExceptMushroomfarmer::Filter | 0x42E680 | notify counter at +0x190 of the notifying object; builds the filter on the stack |
+| 7 | CAStar64 callers' boundaries | CWalkingBase search callers 0x523A14, 0x524EF4, 0x52512A, 0x5254AF | outside the family, original by design |
+| 8 | AStarTiling::FindPath wrapper heaps | 0x51A010, 0x51A060, 0x519F80 | separate non-RTTI class; not in CAStar64 |
+
+Unverified in tests (hooked, but no test showed they run): Worker and Catapult cell and record overrides, the Catapult
+CellClosed neighbour test (no catapult test at all), Ship CellFlagClear and CellClosed (only the viking boat test),
+base slot 8 PendingNextPos, base slot 9 NextStep, base slot 13 Priority (a mutation of Priority left romans1 identical).
+Walk states 1, 2, 4 and 5 have never run in a test.
+
+Test work still to do: a run that destroys a plant, stone or mushroom (exercises the destructor hooks); a counter or
+mutation test per hook to confirm it runs; a catapult scenario; covering Walk states 1, 2, 4 and 5.
+
+Details per item: `docs/remaining-walker-classes.md` (walker slots and addresses) and the sections below.
+
 Scope: the decorative family (CTree, CStone, CPlant, CMushroom, CShadowHerb, CHive), CUnique, CNotifyExceptMushroomfarmer,
 CWalkingBase and CAStar64Normal, CAStar64Worker, CAStar64Ship, CAStar64Catapult.
 
