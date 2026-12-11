@@ -50,8 +50,6 @@ using msvc6::MsvcString;
 
 #define BBSupportDbgReportF ((int (CC_CDECL *)(int, const char *, unsigned, const char *, ...))IAT_PTR(0x005C1050))
 #define GetScreenOffsetsByMapIndices ((int (CC_STDCALL *)(int, int, int *, int *))IAT_PTR(0x005C1230))
-/* std::operator+(const std::string &, const char *) of MSVCP60 (thunk in S4_Main) */
-#define MsvcString_Concat ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))0x005B0118)
 
 /* the sound ids (0x6D of them): samples first .. first + count - 1 of snd\0.snd */
 namespace resources {
@@ -116,7 +114,7 @@ static const char *SoundName(unsigned id) { return id < SOUND_FX_COUNT ? g_sound
 static void StrAppend(MsvcString *s, const char *text)
 {
     MsvcString tmp;
-    MsvcString_Concat(&tmp, s, text);
+    MSVCP60_Concat(&tmp, s, text);
     s->Assign(tmp);
     tmp.Free();
 }
@@ -577,16 +575,16 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
     section.InitEmpty();
     fadeSection.InitEmpty();
     file.InitEmpty();
-    MsvcString_Concat(&tmp, &raceName, "SOUNDTRACKS");
+    MSVCP60_Concat(&tmp, &raceName, "SOUNDTRACKS");
     sectionBase.Assign(tmp);
     tmp.Free();
     for (int list = 0; list < 6; list++) {
-        MsvcString_Concat(&tmp2, &sectionBase, "_");
-        MsvcString_Concat(&tmp, &tmp2, g_playlistNames[list]);
+        MSVCP60_Concat(&tmp2, &sectionBase, "_");
+        MSVCP60_Concat(&tmp, &tmp2, g_playlistNames[list]);
         section.Assign(tmp);
         tmp.Free();
         tmp2.Free();
-        MsvcString_Concat(&tmp, &section, "_FADETIME");
+        MSVCP60_Concat(&tmp, &section, "_FADETIME");
         fadeSection.Assign(tmp);
         tmp.Free();
         int count = config::CConfigManager::Current()->GetKeyCount(section.CStr());
@@ -596,7 +594,7 @@ bool CSoundManager::LoadRacePlaylists(int race, const char *dir)
         for (int i = 0; i < count; i++) {
             char num[12];
             crt_sprintf(num, "%d", i);
-            MsvcString_Concat(&tmp, &raceName, num);
+            MSVCP60_Concat(&tmp, &raceName, num);
             key.Assign(tmp);
             tmp.Free();
             config::CConfigManager::Current()->GetString(&tmp, section.CStr(), key.CStr(), &empty);

@@ -136,7 +136,7 @@ static int __attribute__((noinline)) TryCatchFile(game::savegame::SaveLocals *l,
 static int __attribute__((noinline)) TryCatchInvalidMap(game::savegame::SaveLocals *l, const MsvcString *path)
 {
     volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, ".?AVCS4InvalidMapException@@")) {
+    if (CATCH_TYPE_TRY(frame, MSVC_TYPE_CS4INVALIDMAPEXCEPTION)) {
         int r = TryCatchFile(l, path);
         CatchType_End(frame);
         return r;

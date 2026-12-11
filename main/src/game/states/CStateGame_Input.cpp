@@ -72,8 +72,6 @@ static_assert(sizeof(PlayerInfo) == 0x30, "PlayerInfo");
 #define crt_mbsstr         ((unsigned char *(CC_CDECL *)(const unsigned char *, const unsigned char *))IAT_PTR(0x005C1734))
 #define crt_mbsupr         ((unsigned char *(CC_CDECL *)(unsigned char *))IAT_PTR(0x005C1720))
 #define BBSupportDbgReport ((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))
-/* std::operator+(const wchar_t *, const std::wstring &) */
-#define MSVCP60_WConcat    ((MsvcWString * (CC_CDECL *)(MsvcWString *, const wchar_t *, const MsvcWString *))IAT_PTR(0x005C14BC))
 
 /* original functions still called */
 
@@ -620,11 +618,6 @@ static void OnChatRecipients(CStateGame *self, const CEvn_Event *ev)
 /* the cheat code table (object at *0x629bcc) and its "enabled" override (-1 = ask the table) */
 #define g_cheatsAllowed GAME_VAR(int, 0x00629BC0)
 /* takes the std::string by value and destroys it */
-namespace msvc6 {
-struct MsvcStringPod { char allocator; char *ptr; unsigned len, res; };
-}
-using msvc6::MsvcStringPod;
-
 static void SendChat(const MsvcString *text)
 {
     /* bug of the original kept: the text is copied with strcpy into a fixed stack buffer */
@@ -682,9 +675,13 @@ static void OnChatText(CStateGame *self, const CEvn_Event *ev)
     }
     if (!SG_BYTE(0xDA))
         return;
-    MsvcStringPod copy = {str->allocator, NULL, 0, 0};
-    MSVCP60_AssignStr((MsvcString *)&copy, str, 0, MSVCP60_npos);
-    self->CheatCommand(*(MsvcString *)&copy);
+    MsvcString copy;
+    copy.allocator = str->allocator;
+    copy.ptr = NULL;
+    copy.len = 0;
+    copy.res = 0;
+    MSVCP60_AssignStr(&copy, str, 0, MSVCP60_npos);
+    self->CheatCommand(copy);
 }
 
 /* 0x25: leave the chat: the event itself goes to all other players as 0xfa4 */

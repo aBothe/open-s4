@@ -5,6 +5,7 @@
  */
 #include "s4.h"
 #include "game/ecosector/CEcoSector.hpp"
+#include "msvc6_deque.h"
 using game::ecosector::CEcoSector;
 
 /* the stream operators of MSVCP60 (see ObjectBase_Save.cpp) */
@@ -15,7 +16,7 @@ using game::ecosector::CEcoSector;
 #define SAVE_USHORT(stream, v)  ((void *(CC_THISCALL *)(void *, unsigned))IAT_PTR(0x005C15B0))((stream), (unsigned)(v))
 
 /* the deque of one record (CEcoSector_Deque.cpp) */
-void S4R_SaveUShortDeque(void *stream, unsigned *rec);
+void S4R_SaveUShortDeque(void *stream, msvc6::DequeRecord<uint16_t> *rec);
 
 /* one field: a space, the value, a space (the value's operator is the one named in the function) */
 static void FieldInt(void *s, int v)            { SAVE_CHAR(s, ' '); SAVE_INT(s, v); SAVE_CHAR(s, ' '); }
@@ -88,7 +89,7 @@ void CC_THISCALL S4R_CEcoSector_Save(CEcoSector *self, void *stream)
     for (int i = 0; i < 43; i++) {
         unsigned char *rec = records + i * 0x30;
         FieldInt(stream, *(int *)(rec + 0x2C));
-        S4R_SaveUShortDeque(stream, (unsigned *)rec);
+        S4R_SaveUShortDeque(stream, (msvc6::DequeRecord<uint16_t> *)rec);
     }
 
     FieldUInt(stream, 2);

@@ -35,12 +35,12 @@ enum CatchClause {
 
 /* decorated type names, in catch-clause order */
 static const char *const kCatchTypes[CATCH_COUNT] = {
-    ".?AVbad_alloc@std@@",
-    ".?AVCBBMemoryException@@",
-    ".?AVCS4InvalidMapException@@",
-    ".?AVCS4ErrorException@@",
-    ".?AVCBBException@@",
-    ".PAD", /* char* (".PBD": const char*) */
+    MSVC_TYPE_BAD_ALLOC,
+    MSVC_TYPE_CBBMEMORYEXCEPTION,
+    MSVC_TYPE_CS4INVALIDMAPEXCEPTION,
+    MSVC_TYPE_CS4ERROREXCEPTION,
+    MSVC_TYPE_CBBEXCEPTION,
+    MSVC_TYPE_CHAR_POINTER, /* char* (".PBD": const char*) */
 };
 
 namespace msvc6 {

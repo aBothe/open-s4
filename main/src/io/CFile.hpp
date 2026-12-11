@@ -32,6 +32,7 @@ int    CC_THISCALL S4R_CFile_Close(io::CFile *self, const char *file, int line);
 io::CFile *CC_THISCALL S4R_CFile_ctor(io::CFile *self); /* 0x407280: the io::CFile part of a io::CFileEx built with new */
 void   CC_THISCALL S4R_CFile_dtor(io::CFile *self);
 extern "C" void CC_CDECL S4R_FileTrace(const char *format, const char *file, int line, ...);
-#define CBBFILEEXCEPTION_TYPE ".?AVCBBFileException@@" /* what BaseLib's file functions throw */
+#include "msvc6_exception.h"
+#define CBBFILEEXCEPTION_TYPE MSVC_TYPE_CBBFILEEXCEPTION /* what BaseLib's file functions throw */
 
 #endif

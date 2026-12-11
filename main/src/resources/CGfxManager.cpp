@@ -58,8 +58,6 @@ typedef void(CC_STDCALL *GfxSetIndexProc)(IGfxEngine *, int first, int count);
 #define MSVCP60_SubCtor   ((MsvcString * (CC_THISCALL *)(MsvcString *, const MsvcString *, unsigned, unsigned, const void *))IAT_PTR(0x005C1470))
 #define MSVCP60_AppendStr ((MsvcString * (CC_THISCALL *)(MsvcString *, const MsvcString *, unsigned, unsigned))IAT_PTR(0x005C14AC))
 #define MSVCP60_Erase     ((MsvcString * (CC_THISCALL *)(MsvcString *, unsigned, unsigned))IAT_PTR(0x005C1544))
-/* std::operator+(const std::string &, const char *) (instantiated in S4_Main) */
-#define MsvcString_Concat ((MsvcString * (CC_CDECL *)(MsvcString *, const MsvcString *, const char *))0x005B0118)
 
 
 /* "... for unloaded gfx file" warnings, once per file (42 bytes; 0x14 on: the settler files) */
@@ -157,7 +155,7 @@ extern "C" MsvcString *CC_CDECL S4R_GfxConcat(MsvcString *out, const MsvcString 
         return out;
     }
     MsvcString tmp;
-    MsvcString_Concat(&tmp, a, b);
+    MSVCP60_Concat(&tmp, a, b);
     out->allocator = tmp.allocator;
     out->ptr       = NULL;
     out->len       = 0;

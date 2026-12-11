@@ -228,7 +228,7 @@ static int __attribute__((noinline)) TryReadFile(LoaderLocals *l, const MsvcStri
 static int __attribute__((noinline)) TryReadInvalidMap(LoaderLocals *l, const MsvcString *path, FileExceptionInfo *info)
 {
     volatile CatchTypeFrame frame;
-    if (CATCH_TYPE_TRY(frame, ".?AVCS4InvalidMapException@@")) {
+    if (CATCH_TYPE_TRY(frame, MSVC_TYPE_CS4INVALIDMAPEXCEPTION)) {
         int r = TryReadFile(l, path, info);
         CatchType_End(frame);
         return r;

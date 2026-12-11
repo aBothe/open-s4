@@ -11,6 +11,7 @@
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "io/CMapFile.hpp"
+#include "msvc6_deque.h"
 #include "io/stream/COStrStream.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
 #include "game/CObjectView.hpp"
@@ -282,16 +283,15 @@ void SaveGameWriter::SaveBuildings(void *manager)
 static void WriteDequeRecords(io::stream::COStrStream &s, const char *base)
 {
     for (int i = 0; i < 0x20; i++) {
-        const char *rec = base + i * 0x30;
-        uint32_t count = *(const uint32_t *)(rec + 0x2C);
+        const msvc6::DequeRecord<uint16_t> *rec = (const msvc6::DequeRecord<uint16_t> *)(base + i * 0x30);
         void *r = s.InsertChar(' ');
-        r = s.InsertUint(r, count);
+        r = s.InsertUint(r, rec->count);
         s.InsertChar(' ');
 
-        uint16_t *cur = *(uint16_t **)(rec + 0x0C);
-        uint16_t *blockEnd = *(uint16_t **)(rec + 0x08);
-        uint32_t *node = *(uint32_t **)(rec + 0x10);
-        uint16_t *end = *(uint16_t **)(rec + 0x1C);
+        uint16_t *cur = rec->begin.cur;
+        uint16_t *blockEnd = rec->begin.blockEnd;
+        uint16_t **node = rec->begin.node;
+        uint16_t *end = rec->end.cur;
         while (cur != end) {
             s.InsertChar(' ');
             s.InsertUshort(s.Stream(), *cur);
@@ -299,8 +299,8 @@ static void WriteDequeRecords(io::stream::COStrStream &s, const char *base)
             cur++;
             if (cur == blockEnd) {
                 node++;
-                cur = *(uint16_t **)node;
-                blockEnd = cur + 0x800;
+                cur = *node;
+                blockEnd = cur + MSVC_DEQUE_BLOCK_BYTES / sizeof(uint16_t);
             }
         }
     }
