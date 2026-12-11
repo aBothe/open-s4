@@ -98,14 +98,14 @@ void CAnimalManager::Spawn(int x, int y)
     }
 
     util::DwordVector *list = tableA[mode];
-    if (list->begin == 0)
+    if (list->first == 0)
         return;
-    int n = (int)(list->end - list->begin);   /* the element count (the dwords of the list) */
+    int n = (int)(list->last - list->first);   /* the element count (the dwords of the list) */
     if (n == 0)
         return;
 
     uint8_t *gen = RANDOM_GEN();
-    int kind = (int)list->begin[(DrawSeed(gen) >> 16) % (uint32_t)n];
+    int kind = (int)list->first[(DrawSeed(gen) >> 16) % (uint32_t)n];
     if (kind == NEAR_OBJECT_KIND) {
         /* the kind becomes KIND_REPLACEMENT when a draw of 0..9 gives 0..4 */
         uint32_t r = (DrawSeed(gen) >> 16) % 10;

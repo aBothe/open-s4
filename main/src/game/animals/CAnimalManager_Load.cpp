@@ -44,15 +44,16 @@ static int RaceRuleKey(int i)
     return *(int *)(0x007D19B4 + i * 0x30);
 }
 
-/* a new list: an object of 0x10 bytes with empty begin, end and capacity (NULL when the allocation fails) */
+/* a new list: an object of 0x10 bytes with empty first, last and end (NULL when the allocation fails); the first
+   four bytes (the allocator of the VC6 vector) are zeroed as the original does */
 static util::DwordVector *NewList()
 {
     util::DwordVector *list = util::NewBytes<util::DwordVector>(0x10);
     if (list != 0) {
-        list->pad00 = 0;
-        list->begin = 0;
+        __builtin_memset(list, 0, 4);
+        list->first = 0;
+        list->last = 0;
         list->end = 0;
-        list->cap = 0;
     }
     return list;
 }
@@ -85,7 +86,7 @@ static void LoadFields(CAnimalManager *m, AnimalKind *e, int index, const char *
     /* the index joins the list of its land type (the land type is not range checked, as in the original) */
     util::DwordVector *list = lists[e->landType];
     uint32_t value = (uint32_t)index;
-    list->InsertN(list->end, 1, &value);
+    list->InsertN(list->last, 1, &value);
 
     switch (e->landType) {
     case 2:

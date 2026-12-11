@@ -3,6 +3,7 @@
 #define S4R_CTEXTMSGHANDLER_HPP
 
 #include "msvc6.h"
+#include "msvc6_vector.h"
 #include "engine/IEventEngine.hpp"
 
 /* CTextMsgHandler.cpp */
@@ -25,12 +26,10 @@ struct SGameMessage {
 };
 }
 
-/* A std::vector<SGameMessage *> (VC6: allocator byte, first, last, end) */
+/* A std::vector<SGameMessage *> (VC6 layout of msvc6::Vector: allocator byte, first, last, end) */
 namespace game {
-struct SMessageVector {
+struct SMessageVector : msvc6::Vector<SGameMessage *> {
     static SMessageVector &Instance() { return GAME_VAR(SMessageVector, 0x007D20D0); } /* the queue at 0x7D20D0 */
-    void          *alloc;
-    SGameMessage **first, **last, **end;
 };
 }
 

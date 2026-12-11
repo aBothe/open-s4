@@ -13,10 +13,10 @@ namespace animals {
 /* frees one list (its buffer, then the object); the pointer is cleared by the caller */
 static void FreeList(util::DwordVector *list)
 {
-    game_delete(list->begin);
-    list->begin = 0;
+    game_delete(list->first);
+    list->first = 0;
+    list->last = 0;
     list->end = 0;
-    list->cap = 0;
     game_delete(list);
 }
 

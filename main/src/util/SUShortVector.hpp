@@ -3,18 +3,12 @@
 #define S4R_SUSHORTVECTOR_HPP
 
 #include "msvc6.h"
+#include "msvc6_vector.h"
 
-/* SUShortVector.cpp */
-
-/* std::vector<unsigned short> (VC6: allocator byte, first, last, end) */
+/* std::vector<unsigned short> of the eco sectors: the VC6 layout and the growth of msvc6::Vector<T> (PushBack and
+   InsertN are the generic ones) */
 namespace util {
-struct SUShortVector {
-    void     *alloc;
-    uint16_t *first, *last, *end;
-    unsigned  Size() const { return first ? (unsigned)(last - first) : 0; }
-    void      PushBack(uint16_t value);
-};
+using SUShortVector = msvc6::Vector<uint16_t>;
 }
-
 
 #endif

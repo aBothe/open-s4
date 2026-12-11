@@ -132,16 +132,16 @@ void CAnimalManager::SpawnKindAt(int x, int y)
     } else {
         int c = viewCounter;   /* cnt, one more than the start of the spawn */
         util::DwordVector *list = tableA[VIEW_LIST];
-        if (list->begin == 0)
+        if (list->first == 0)
             return;
-        int size = (int)(list->end - list->begin);
+        int size = (int)(list->last - list->first);
         if (size == 0)
             return;
 
         uint32_t s2 = viewSeed * LCG_MUL + 1;
         viewCounter = c + 1;
         viewSeed    = s2;
-        kind = (int)list->begin[(s2 >> 16) % (uint32_t)size];
+        kind = (int)list->first[(s2 >> 16) % (uint32_t)size];
 
         uint32_t s3 = s2 * LCG_MUL + 1;
         viewCounter = c + 2;

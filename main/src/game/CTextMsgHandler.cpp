@@ -29,7 +29,7 @@ using game::SGameMessage;
 
 static_assert(sizeof(SGameMessage) == 0x24, "SGameMessage layout");
 
-static unsigned VecSize() { return SMessageVector::Instance().first ? (unsigned)(SMessageVector::Instance().last - SMessageVector::Instance().first) : 0; }
+static unsigned VecSize() { return SMessageVector::Instance().Size(); }
 
 static void FreeText(SGameMessage *m)
 {
@@ -161,21 +161,7 @@ void CTextMsgHandler::Add(SGameMessage *m)
         FreeMessage(*SMessageVector::Instance().first);
         EraseAt(SMessageVector::Instance().first);
     }
-    if (SMessageVector::Instance().end - SMessageVector::Instance().last >= 1) {
-        *SMessageVector::Instance().last++ = m;
-    } else {
-        int size   = (int)VecSize();
-        int growth = (SMessageVector::Instance().first && size > 1) ? size : 1;
-        int total  = size + growth;
-        SGameMessage **mem = (SGameMessage **)operator new((size_t)(total < 0 ? 0 : total) * 4);
-        for (int i = 0; i < size; i++)
-            mem[i] = SMessageVector::Instance().first[i];
-        mem[size] = m;
-        operator delete(SMessageVector::Instance().first);
-        SMessageVector::Instance().end   = mem + total;
-        SMessageVector::Instance().first = mem;
-        SMessageVector::Instance().last  = mem + size + 1;
-    }
+    SMessageVector::Instance().PushBack(m);
     Refresh(0, 1);
 }
 

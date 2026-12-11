@@ -69,14 +69,14 @@ void CAnimalManager::Initialise()
     /* the five vectors start empty (end = begin) */
     util::DwordVector *vectors[5] = { &cells124, &cells134, &cells144, &cells154, &cells164 };
     for (int v = 0; v < 5; v++)
-        vectors[v]->end = vectors[v]->begin;
+        vectors[v]->last = vectors[v]->first;
 
     for (int x = 0; x < cellsX; x++) {
         for (int y = 0; y < cellsY; y++) {
             uint32_t block = Packed(x, y);
 
             if (MatchesCell(12, x, y)) {
-                cells134.InsertN(cells134.end, 1, &block);
+                cells134.InsertN(cells134.last, 1, &block);
                 for (int i = 0; i < 0x10; i++) {
                     for (int j = 0; j < 0x10; j++) {
                         int cx = x * 0x10 + i;
@@ -93,17 +93,17 @@ void CAnimalManager::Initialise()
                         if (!HasNeighbourCell10(cx, cy))
                             continue;
                         uint32_t cell = Packed(cx, cy);
-                        cells124.InsertN(cells124.end, 1, &cell);
+                        cells124.InsertN(cells124.last, 1, &cell);
                     }
                 }
             }
 
             if (MatchesCell(2, x, y))
-                cells144.InsertN(cells144.end, 1, &block);
+                cells144.InsertN(cells144.last, 1, &block);
 
             bool listed = (MatchesCell(7, x, y) && HasNearCell(0xD, x, y)) || MatchesCell(0xD, x, y);
             if (listed)
-                cells154.InsertN(cells154.end, 1, &block);
+                cells154.InsertN(cells154.last, 1, &block);
         }
     }
 
