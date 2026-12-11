@@ -14,19 +14,19 @@ using game::ecosector::CSupplyKindMap;
 namespace game::ecosector {
 
 /* the tree internals of the map (outside this group) */
-#define ORIG_48E0F0_EraseSubtree ((void (CC_THISCALL *)(void *, msvc6::TreeNode *))0x0048E0F0)   /* ret 4 */
-#define ORIG_48E1E0_Advance      ((void (CC_THISCALL *)(msvc6::TreeNode **))0x0048E1E0)         /* ret 0 */
-#define ORIG_48DC00_EraseNode    ((void (CC_THISCALL *)(void *, void *, msvc6::TreeNode *))0x0048DC00)   /* ret 8 */
+#define ORIG_48E0F0_EraseSubtree ((void (CC_THISCALL *)(void *, msvc6::TreeNode<msvc6::Opaque<0x10>> *))0x0048E0F0)   /* ret 4 */
+#define ORIG_48E1E0_Advance      ((void (CC_THISCALL *)(msvc6::TreeNode<msvc6::Opaque<0x10>> **))0x0048E1E0)         /* ret 0 */
+#define ORIG_48DC00_EraseNode    ((void (CC_THISCALL *)(void *, void *, msvc6::TreeNode<msvc6::Opaque<0x10>> *))0x0048DC00)   /* ret 8 */
 
 /* 0x48C6F0 (thiscall, ret 0) */
 void CSupplyKindMap::Destroy()
 {
     if (size != 0) {                                          /* 0x48C6FB..0x48C70B: cmp ecx, ebp; je 0x48C756 */
-        msvc6::TreeNode *node = head->parent;                 /* 0x48C711: mov ebx, [edi+4]: the root */
+        msvc6::TreeNode<msvc6::Opaque<0x10>> *node = head->parent;                 /* 0x48C711: mov ebx, [edi+4]: the root */
         if (node != Nil()) {                           /* 0x48C719..0x48C71D */
             do {
                 ORIG_48E0F0_EraseSubtree(this, node->right);  /* 0x48C71F..0x48C72D: erase the right subtree */
-                msvc6::TreeNode *left = node->left;           /* 0x48C72A: mov edi, [edi] */
+                msvc6::TreeNode<msvc6::Opaque<0x10>> *left = node->left;           /* 0x48C72A: mov edi, [edi] */
                 game_delete(node);                            /* 0x48C72C: push ebx; call 0x5AFEF6 */
                 node = left;
             } while (node != Nil());                   /* 0x48C732..0x48C73E */
@@ -37,9 +37,9 @@ void CSupplyKindMap::Destroy()
         size = 0;                                             /* 0x48C749: mov [esi+0xc], ebp */
     } else {
         /* 0x48C756: no count, but the tree may still hold elements: erase them one by one */
-        msvc6::TreeNode *cur = head->left;                    /* 0x48C703: the first element */
+        msvc6::TreeNode<msvc6::Opaque<0x10>> *cur = head->left;                    /* 0x48C703: the first element */
         while (cur != head) {                                 /* 0x48C756..0x48C778 */
-            msvc6::TreeNode *old = cur;                       /* 0x48C75E: mov ebx, eax */
+            msvc6::TreeNode<msvc6::Opaque<0x10>> *old = cur;                       /* 0x48C75E: mov ebx, eax */
             ORIG_48E1E0_Advance(&cur);                        /* 0x48C760: call 0x48E1E0 on [esp+0x10] */
             uint32_t out = 0;                                 /* 0x48C765: lea edx, [esp+0x14] (result, not used) */
             ORIG_48DC00_EraseNode(this, &out, old);           /* 0x48C769..0x48C76D */
@@ -54,7 +54,7 @@ void CSupplyKindMap::Destroy()
     /* 0x48C78C..0x48C7BB: the shared nil node is released under _Lockit; the last user frees it */
     char lock[4];
     MSVCP60_Lockit_ctor(lock);                                /* 0x48C792: call [0x5C1538] */
-    msvc6::TreeNode *nilToFree = NULL;                        /* 0x48C790: xor esi, esi */
+    msvc6::TreeNode<msvc6::Opaque<0x10>> *nilToFree = NULL;                        /* 0x48C790: xor esi, esi */
     NilRefs()--;                                       /* 0x48C798..0x48C79E: dec [0x779860] */
     if (NilRefs() == 0) {                              /* 0x48C7A3: jne 0x48C7B1 */
         nilToFree = Nil();                             /* 0x48C7A5: mov esi, [0x779864] */
