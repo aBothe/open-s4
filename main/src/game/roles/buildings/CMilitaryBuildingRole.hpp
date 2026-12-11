@@ -1,0 +1,83 @@
+/* game/roles/buildings/CMilitaryBuildingRole.hpp - the military building role (RTTI CMilitaryBuildingRole, vtable 0x5C4B9C).
+   The object is 0x1B8 bytes (the factory at 0x424E52 pushes 0x1B8; the base constructor 0x428D10 is the one of IBuildingRole, the
+   fields from +0x198 are set by the constructor's argument, see the fields). The base part ends at 0x178.
+   Only the small slots are rebuilt here: the destructor (slot 2) with its body (0x4253B0), the type and kind (slots 0 and 28) and
+   the table entry setter (slot 7). Still original: the dump (slot 1, 0x431F90), slots 5 (0x432CA0), 6 (0x432270) and 27 (0x433120).
+   Slots 3, 4, 10, 11, 13, 14, 17, 19, 20, 22, 23, 25, 29 and 31 are shared with CCastleRole (not rebuilt). */
+#ifndef S4R_CMILITARYBUILDINGROLE_HPP
+#define S4R_CMILITARYBUILDINGROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/IBuildingRole.hpp"
+
+/* CMilitaryBuildingRole.cpp */
+
+namespace game {
+namespace roles {
+namespace buildings {
+
+class CMilitaryBuildingRole : public IBuildingRole {
+public:
+    /* 0x425390 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor: runs ReleaseBuffers and,
+       with bit 0 of the flags, frees the block (0x5AFEF6, cdecl). Returns the object. */
+    CMilitaryBuildingRole *ScalarDeleting(unsigned flags);
+
+    /* 0x4253B0 (thiscall, no arguments; ret 0): the body of the destructor. Frees the buffers at +0x1AC and +0x19C, clears their
+       fields and sets the vptr back to IBuildingRole (0x5C4244). */
+    void ReleaseBuffers();
+
+    /* 0x425380 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x6291E4) */
+    int TypeId();
+
+    /* 0x425370 (thiscall, no arguments; ret 0): virtual slot 28, the military building's kind number (0xA) */
+    int Kind();
+
+    /* 0x432230 (thiscall, one argument: the object; ret 4): virtual slot 7, sets the table entry of the object's type
+       (see TypeEntryOf in the .cpp) */
+    void SetEntry(game::simulation::ObjectBase *obj);
+
+    /* the fields after the IBuildingRole part (its size is 0x178) */
+    void    *typeEntry;      /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
+    uint8_t  count;          /* +0x17C: a counter of the building (its meaning is not known; the dump prints it) */
+    char     pad17D[0x198 - 0x17D];
+    uint8_t  ctorFlag;       /* +0x198: the constructor's argument (the flag byte at [ebp+0x13]); the meaning is not known */
+    char     pad199[0x19C - 0x199];
+    void    *buffer19C;      /* +0x19C: a buffer of the building, freed by ReleaseBuffers (the name is from its use) */
+    int32_t  field1A0;       /* +0x1A0: cleared by ReleaseBuffers */
+    int32_t  field1A4;       /* +0x1A4: cleared by ReleaseBuffers */
+    uint8_t  ctorFlag2;      /* +0x1A8: the constructor's argument again (the same byte as +0x198) */
+    char     pad1A9[0x1AC - 0x1A9];
+    void    *buffer1AC;      /* +0x1AC: a buffer of the building, freed first by ReleaseBuffers */
+    int32_t  field1B0;       /* +0x1B0: cleared by ReleaseBuffers */
+    int32_t  field1B4;       /* +0x1B4: cleared by ReleaseBuffers */
+};
+
+/* the class adds fields to IBuildingRole, so it is not standard layout; the offsets are the original's */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CMilitaryBuildingRole, typeEntry) == 0x178, "typeEntry");
+static_assert(offsetof(CMilitaryBuildingRole, count) == 0x17C, "count");
+static_assert(offsetof(CMilitaryBuildingRole, ctorFlag) == 0x198, "ctorFlag");
+static_assert(offsetof(CMilitaryBuildingRole, buffer19C) == 0x19C, "buffer19C");
+static_assert(offsetof(CMilitaryBuildingRole, field1A0) == 0x1A0, "field1A0");
+static_assert(offsetof(CMilitaryBuildingRole, field1A4) == 0x1A4, "field1A4");
+static_assert(offsetof(CMilitaryBuildingRole, ctorFlag2) == 0x1A8, "ctorFlag2");
+static_assert(offsetof(CMilitaryBuildingRole, buffer1AC) == 0x1AC, "buffer1AC");
+static_assert(offsetof(CMilitaryBuildingRole, field1B0) == 0x1B0, "field1B0");
+static_assert(offsetof(CMilitaryBuildingRole, field1B4) == 0x1B4, "field1B4");
+#pragma clang diagnostic pop
+static_assert(sizeof(CMilitaryBuildingRole) == 0x1B8, "the military object is 0x1B8 bytes");
+
+}
+}
+}
+
+/* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+game::roles::buildings::CMilitaryBuildingRole *CC_THISCALL S4R_CMilitaryBuildingRole_ScalarDeleting(game::roles::buildings::CMilitaryBuildingRole *self, unsigned flags);
+void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseBuffers(game::roles::buildings::CMilitaryBuildingRole *self);
+int CC_THISCALL S4R_CMilitaryBuildingRole_TypeId(game::roles::buildings::CMilitaryBuildingRole *self);
+int CC_THISCALL S4R_CMilitaryBuildingRole_Kind(game::roles::buildings::CMilitaryBuildingRole *self);
+void CC_THISCALL S4R_CMilitaryBuildingRole_SetEntry(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj);
+
+#endif

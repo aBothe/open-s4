@@ -1,0 +1,167 @@
+/* game/roles/buildings/CBuildingSiteRole.hpp - the building role of a construction site (RTTI CBuildingSiteRole, vtable 0x5C50E0),
+   derived from IBuildingRole (game/roles/IBuildingRole.hpp). The role object is at the building's +0x58 like the other building roles.
+   The site takes the material of its building from two kinds of pile objects (the pile ids at +0x1B0, +0x1B2, +0x1B4); their
+   virtual slot 10 gives the amount the pile holds (the pile classes are another family: BOUNDARY).
+
+   Rebuilt here (vtable slot, index = offset / 4):
+     0  0x42A900 TypeId                       2  0x42A930 scalar deleting destructor (calls Destruct 0x42A950)
+     10 0x42A910 returns true                 13 0x42C7C0 Stock (the amount still needed of a material kind)
+     14 0x42C8A0 PileIdOf (the pile id of a material kind)
+     17 0x42C8E0 no-op                        19 0x42C3A0 returns true
+     20 0x42A8E0 no-op (Init)                 23 0x42A920 no-op
+     28 0x42A8F0 returns 0
+   Not rebuilt (still the original code): slot 1 0x42ACB0 (dump, the float part uses the stream's state inline), slot 3
+   0x42B3C0, slot 5 0x42B2F0, slot 6 0x42B170, slot 7 0x42B0F0, slot 8 0x42C3F0, slot 9 0x42C6D0, slot 11 0x42C560, slot 22
+   0x42D4F0, slot 24 0x42C8F0 (their helpers are not rebuilt either: 0x42AC60, 0x42B2A0, 0x42C3B0).
+   The default constructor 0x42A800 and the stream constructor 0x42A960 are rebuilt (ConstructFromStream).
+
+   Fields from the constructors, the stream loader, the slots above and the dump. The names come from the use; the
+   meaning of most of them is a guess (see the field comments). */
+#ifndef S4R_CBUILDINGSITEROLE_HPP
+#define S4R_CBUILDINGSITEROLE_HPP
+
+#include "msvc6.h"
+#include "game/roles/IBuildingRole.hpp"
+
+/* CBuildingSiteRole.cpp */
+
+namespace game {
+namespace roles {
+namespace buildings {
+
+class CBuildingSiteRole : public IBuildingRole {
+public:
+    /* 0x42A800 (thiscall, no arguments; ret 0; returns the object): the default constructor. Calls the base constructor
+       0x428D10 (original), stores the vptr 0x5C50E0 and zeroes the fields of the site; cell180 = -1 and field1C0 = 1 */
+    CBuildingSiteRole *Construct();
+
+    /* 0x42A960 (thiscall, one argument: the stream; ret 4; returns the object): the stream constructor (the save load).
+       Calls the base stream constructor 0x428D70 (original), stores the vptr, reads the version (1), the fields and the
+       float token at +0x1C4 */
+    CBuildingSiteRole *ConstructFromStream(void *stream);
+
+    /* 0x42A950 (thiscall, no arguments; ret 0): the destructor body. Stores the base vptr 0x5C4244 (IBuildingRole) */
+    void Destruct();
+
+    /* 0x42A930 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting destructor.
+       Runs Destruct and, with bit 0 of the flags, frees the block (0x5AFEF6, cdecl) */
+    CBuildingSiteRole *ScalarDeleting(unsigned flags);
+
+    /* 0x42A900 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628974) */
+    int TypeId();
+
+    /* 0x42A910 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
+    bool ReturnTrue();
+
+    /* 0x42A8E0 (thiscall, one argument, unused; ret 4): virtual slot 20 (Init of IBuildingRole), no-op for the site */
+    void Init(int unused);
+
+    /* 0x42A920 (thiscall, two arguments; ret 8): virtual slot 23, no-op */
+    void NoOpSlot23(int a, int b);
+
+    /* 0x42A8F0 (thiscall, no arguments; ret 0): virtual slot 28, returns 0 */
+    int ReturnZero();
+
+    /* 0x42C8E0 (thiscall, one argument; ret 4): virtual slot 17, no-op */
+    void NoOpSlot17(int unused);
+
+    /* 0x42C3A0 (thiscall, two arguments; ret 8): virtual slot 19, returns true (the arguments are not used) */
+    bool ReturnTrueSlot19(int a, int b);
+
+    /* 0x42C8A0 (thiscall, one argument: the material kind; ret 4): virtual slot 14. Kind 7 gives the pile id at +0x1B0, kind
+       0xE the one at +0x1B4, kind 0x20 the one at +0x1B2; any other kind gives 0 */
+    uint16_t PileIdOf(int kind);
+
+    /* 0x42C7C0 (thiscall, one argument: the material kind; ret 4): virtual slot 13. For the kinds 7, 0xE and 0x20: 0 when the
+       kind's flag (need) is zero, else need - delivered - the pile's amount (the pile's virtual slot 10). Other kinds give 0 */
+    int Stock(int kind);
+
+    /* the fields (the base IBuildingRole ends at 0x178; the fields of the site start at 0x17C) */
+    char      pad178[0x17C - sizeof(IBuildingRole)];
+    int32_t   field17C;        /* +0x17C: read by the stream constructor, zeroed by the default one; printed by the dump */
+    int32_t   cell180;         /* +0x180: a cell index of the site (-1 after the default constructor; slot 11 uses it as a base) */
+    int32_t   field184;        /* +0x184: zeroed by the default constructor; read by the stream constructor; printed by the dump */
+    int32_t   field188;        /* +0x188: zeroed by the default constructor; read by the stream constructor; printed by the dump */
+    uint8_t   mode18C;         /* +0x18C: the site's mode (slot 11 tests 2, slot 7 tests 5); read by the stream constructor */
+    uint8_t   counter18D;      /* +0x18D: a counter that the helper 0x42C3B0 decrements; read by the stream constructor */
+    uint8_t   byte18E;         /* +0x18E: read by the stream constructor; NOT written by the default constructor (as the original) */
+    uint8_t   byte18F;         /* +0x18F: read by the stream constructor; zeroed by the default constructor */
+    uint8_t   byte190;         /* +0x190: set from the building type table (0x68CFB0, entry byte +7) by slot 6 */
+    uint8_t   counter191;      /* +0x191: a counter that the helper 0x42C3B0 decrements; read by the stream constructor */
+    uint8_t   byte192;         /* +0x192: read by the stream constructor; cleared by the start (0x42C4CF) */
+    uint8_t   need7;           /* +0x193: the amount needed of material 7 (from the type table, entry byte +3) */
+    uint8_t   delivered7;      /* +0x194: the amount delivered of material 7; read by the stream constructor */
+    uint8_t   need32;          /* +0x195: the amount needed of material 0x20 (from the type table, entry byte +2) */
+    uint8_t   delivered32;     /* +0x196: the amount delivered of material 0x20; read by the stream constructor */
+    uint8_t   need14;          /* +0x197: the amount needed of material 0xE (from the type table, entry byte +4) */
+    uint8_t   delivered14;     /* +0x198: the amount delivered of material 0xE; read by the stream constructor */
+    int32_t   field19C;        /* +0x19C: read by the stream constructor; printed by the dump */
+    int32_t   field1A0;        /* +0x1A0: read by the stream constructor; set by slot 6 (a ratio from the sum of the needs) */
+    int32_t   field1A4;        /* +0x1A4: read by the stream constructor; set by slot 6 (0x1FFFE divided by the same sum) */
+    int32_t   field1A8;        /* +0x1A8: read by the stream constructor; set by slot 6 (the result of the helper 0x585FA0) */
+    int32_t   field1AC;        /* +0x1AC: read by the stream constructor; used and written by slot 5 */
+    uint16_t  pile7;           /* +0x1B0: the pile id of material 7 (0 = none); slot 14 and slot 13 */
+    uint16_t  pile32;          /* +0x1B2: the pile id of material 0x20 (0 = none) */
+    uint16_t  pile14;          /* +0x1B4: the pile id of material 0xE (0 = none) */
+    uint16_t  word1B6;         /* +0x1B6: read by the stream constructor; zeroed by the default constructor */
+    uint8_t   flag1B8;         /* +0x1B8: the toggle of slot 9 (set 1 and cleared again on the next call; the other branch runs the other helpers) */
+    uint8_t   flag1B9;         /* +0x1B9: read by the stream constructor */
+    uint8_t   flag1BA;         /* +0x1BA: read by the stream constructor */
+    uint8_t   flag1BB;         /* +0x1BB: read by the stream constructor */
+    uint8_t   flag1BC;         /* +0x1BC: read by the stream constructor */
+    uint8_t   flag1BD;         /* +0x1BD: read by the stream constructor */
+    int32_t   field1C0;        /* +0x1C0: read by the stream constructor; 1 after the default constructor */
+    float     amount1C4;       /* +0x1C4: the float read as a text token by the stream constructor (atof); 0 after the default one */
+};
+
+static_assert(offsetof(CBuildingSiteRole, field17C) == 0x17C, "field17C");
+static_assert(offsetof(CBuildingSiteRole, cell180) == 0x180, "cell180");
+static_assert(offsetof(CBuildingSiteRole, field184) == 0x184, "field184");
+static_assert(offsetof(CBuildingSiteRole, field188) == 0x188, "field188");
+static_assert(offsetof(CBuildingSiteRole, mode18C) == 0x18C, "mode18C");
+static_assert(offsetof(CBuildingSiteRole, counter18D) == 0x18D, "counter18D");
+static_assert(offsetof(CBuildingSiteRole, byte18E) == 0x18E, "byte18E");
+static_assert(offsetof(CBuildingSiteRole, byte18F) == 0x18F, "byte18F");
+static_assert(offsetof(CBuildingSiteRole, byte190) == 0x190, "byte190");
+static_assert(offsetof(CBuildingSiteRole, counter191) == 0x191, "counter191");
+static_assert(offsetof(CBuildingSiteRole, byte192) == 0x192, "byte192");
+static_assert(offsetof(CBuildingSiteRole, need7) == 0x193, "need7");
+static_assert(offsetof(CBuildingSiteRole, delivered7) == 0x194, "delivered7");
+static_assert(offsetof(CBuildingSiteRole, need32) == 0x195, "need32");
+static_assert(offsetof(CBuildingSiteRole, delivered32) == 0x196, "delivered32");
+static_assert(offsetof(CBuildingSiteRole, need14) == 0x197, "need14");
+static_assert(offsetof(CBuildingSiteRole, delivered14) == 0x198, "delivered14");
+static_assert(offsetof(CBuildingSiteRole, field19C) == 0x19C, "field19C");
+static_assert(offsetof(CBuildingSiteRole, field1A0) == 0x1A0, "field1A0");
+static_assert(offsetof(CBuildingSiteRole, field1A4) == 0x1A4, "field1A4");
+static_assert(offsetof(CBuildingSiteRole, field1A8) == 0x1A8, "field1A8");
+static_assert(offsetof(CBuildingSiteRole, field1AC) == 0x1AC, "field1AC");
+static_assert(offsetof(CBuildingSiteRole, pile7) == 0x1B0, "pile7");
+static_assert(offsetof(CBuildingSiteRole, pile32) == 0x1B2, "pile32");
+static_assert(offsetof(CBuildingSiteRole, pile14) == 0x1B4, "pile14");
+static_assert(offsetof(CBuildingSiteRole, word1B6) == 0x1B6, "word1B6");
+static_assert(offsetof(CBuildingSiteRole, flag1B8) == 0x1B8, "flag1B8");
+static_assert(offsetof(CBuildingSiteRole, flag1BD) == 0x1BD, "flag1BD");
+static_assert(offsetof(CBuildingSiteRole, field1C0) == 0x1C0, "field1C0");
+static_assert(offsetof(CBuildingSiteRole, amount1C4) == 0x1C4, "amount1C4");
+
+}
+}
+}
+
+/* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+game::roles::buildings::CBuildingSiteRole *CC_THISCALL S4R_CBuildingSiteRole_Construct(game::roles::buildings::CBuildingSiteRole *self);
+game::roles::buildings::CBuildingSiteRole *CC_THISCALL S4R_CBuildingSiteRole_ConstructFromStream(game::roles::buildings::CBuildingSiteRole *self, void *stream);
+void CC_THISCALL S4R_CBuildingSiteRole_Destruct(game::roles::buildings::CBuildingSiteRole *self);
+game::roles::buildings::CBuildingSiteRole *CC_THISCALL S4R_CBuildingSiteRole_ScalarDeleting(game::roles::buildings::CBuildingSiteRole *self, unsigned flags);
+int CC_THISCALL S4R_CBuildingSiteRole_TypeId(game::roles::buildings::CBuildingSiteRole *self);
+uint8_t CC_THISCALL S4R_CBuildingSiteRole_ReturnTrue(game::roles::buildings::CBuildingSiteRole *self);
+void CC_THISCALL S4R_CBuildingSiteRole_Init(game::roles::buildings::CBuildingSiteRole *self, int unused);
+void CC_THISCALL S4R_CBuildingSiteRole_NoOpSlot23(game::roles::buildings::CBuildingSiteRole *self, int a, int b);
+int CC_THISCALL S4R_CBuildingSiteRole_ReturnZero(game::roles::buildings::CBuildingSiteRole *self);
+void CC_THISCALL S4R_CBuildingSiteRole_NoOpSlot17(game::roles::buildings::CBuildingSiteRole *self, int unused);
+uint8_t CC_THISCALL S4R_CBuildingSiteRole_ReturnTrueSlot19(game::roles::buildings::CBuildingSiteRole *self, int a, int b);
+uint16_t CC_THISCALL S4R_CBuildingSiteRole_PileIdOf(game::roles::buildings::CBuildingSiteRole *self, int kind);
+int CC_THISCALL S4R_CBuildingSiteRole_Stock(game::roles::buildings::CBuildingSiteRole *self, int kind);
+
+#endif

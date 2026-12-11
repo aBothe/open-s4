@@ -1,0 +1,88 @@
+/* game/roles/buildings/CEyeCatcherRole.hpp - the eye catcher's building role (RTTI CEyeCatcherRole, vtable 0x5C498C), see
+   game/roles/IBuildingRole.hpp for the shared layer. The object size is not confirmed (the field found is +0x178; the
+   constructor is not found yet).
+   Rebuilt here: the type id (slot 0), the kind (slot 28), the scalar deleting destructor (slot 2) and its body 0x425990, the
+   type entry setter (slot 7, 0x42FA20), the empty slots 3, 17, 23, and the constant slots 10, 11, 13, 14.
+   Still original (see the .cpp): the dump (slot 1, 0x42F9F0), slot 5 (0x42FAA0), slot 6 (0x42FA60), slot 22 (0x42FB40).
+   The base slots (4, 8, 9, 12, 15, 16, 18, 19, 20, 21, 24 to 27, 29 to 31) are the IBuildingRole ones. */
+#ifndef S4R_CEYECATCHERROLE_HPP
+#define S4R_CEYECATCHERROLE_HPP
+
+#include "msvc6.h"
+#include "game/roles/IBuildingRole.hpp"
+
+/* CEyeCatcherRole.cpp */
+
+namespace game {
+namespace simulation {
+class CBuilding;
+}
+}
+
+namespace game {
+namespace roles {
+namespace buildings {
+
+class CEyeCatcherRole : public game::roles::IBuildingRole {
+public:
+    /* 0x425930 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AA8) */
+    int TypeId();
+
+    /* 0x425920 (thiscall, no arguments; ret 0): virtual slot 28, the eye catcher's kind number (0x13). The name is a guess from
+       the slot's use: nothing in the rebuilt code reads it */
+    int Kind();
+
+    /* 0x425970 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Runs Destruct;
+       with bit 0 of the flags the block is freed (0x5AFEF6, cdecl). Returns the object. */
+    CEyeCatcherRole *ScalarDeleting(unsigned flags);
+
+    /* 0x425990 (thiscall, no arguments; ret 0): the destructor body. Stores the vptr of IBuildingRole (0x5C4244) only. */
+    void Destruct();
+
+    /* 0x42FA20 (thiscall, one argument: the building; ret 4): virtual slot 7. Sets the building type entry at +0x178 (the table
+       at 0x68CFB0; the index is 83 times the low nibble of the building's byte at +0x20, plus its word at +0x0C; an entry is 848
+       bytes). */
+    void SetTypeEntry(game::simulation::CBuilding *building);
+
+    /* 0x42FA90 (thiscall, one argument; ret 4): virtual slot 3, empty */
+    void NoOpSlot3(int unused);
+
+    /* 0x425940 and 0x425950 (thiscall, no arguments; ret 0): virtual slots 10 and 11, return true (mov al, 1) */
+    bool ReturnTrueSlot10();
+    bool ReturnTrueSlot11();
+
+    /* 0x4258F0 and 0x425900 (thiscall, one argument; ret 4): virtual slots 13 and 14, return false */
+    bool ReturnFalseSlot13(int unused);
+    bool ReturnFalseSlot14(int unused);
+
+    /* 0x425910 (thiscall, one argument; ret 4): virtual slot 17, empty */
+    void NoOpSlot17(int unused);
+
+    /* 0x425960 (thiscall, two arguments; ret 8): virtual slot 23, empty */
+    void NoOpSlot23(int a, int b);
+
+    /* the fields after the base (IBuildingRole ends at 0x178) */
+    void *typeEntry;            /* +0x178: the building type's entry of the table at 0x68CFB0 (set by SetTypeEntry) */
+};
+
+static_assert(offsetof(CEyeCatcherRole, typeEntry) == 0x178, "typeEntry");
+
+}
+}
+}
+
+/* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+int CC_THISCALL S4R_CEyeCatcherRole_TypeId(game::roles::buildings::CEyeCatcherRole *self);
+int CC_THISCALL S4R_CEyeCatcherRole_Kind(game::roles::buildings::CEyeCatcherRole *self);
+game::roles::buildings::CEyeCatcherRole *CC_THISCALL S4R_CEyeCatcherRole_ScalarDeleting(game::roles::buildings::CEyeCatcherRole *self, unsigned flags);
+void CC_THISCALL S4R_CEyeCatcherRole_Destruct(game::roles::buildings::CEyeCatcherRole *self);
+void CC_THISCALL S4R_CEyeCatcherRole_SetTypeEntry(game::roles::buildings::CEyeCatcherRole *self, game::simulation::CBuilding *building);
+void CC_THISCALL S4R_CEyeCatcherRole_NoOpSlot3(game::roles::buildings::CEyeCatcherRole *self, int unused);
+uint8_t CC_THISCALL S4R_CEyeCatcherRole_ReturnTrueSlot10(game::roles::buildings::CEyeCatcherRole *self);
+uint8_t CC_THISCALL S4R_CEyeCatcherRole_ReturnTrueSlot11(game::roles::buildings::CEyeCatcherRole *self);
+uint8_t CC_THISCALL S4R_CEyeCatcherRole_ReturnFalseSlot13(game::roles::buildings::CEyeCatcherRole *self, int unused);
+uint8_t CC_THISCALL S4R_CEyeCatcherRole_ReturnFalseSlot14(game::roles::buildings::CEyeCatcherRole *self, int unused);
+void CC_THISCALL S4R_CEyeCatcherRole_NoOpSlot17(game::roles::buildings::CEyeCatcherRole *self, int unused);
+void CC_THISCALL S4R_CEyeCatcherRole_NoOpSlot23(game::roles::buildings::CEyeCatcherRole *self, int a, int b);
+
+#endif

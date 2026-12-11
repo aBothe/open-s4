@@ -1,0 +1,76 @@
+/* game/roles/buildings/CWorkshopBuildingRole.hpp - the workshop's building role (RTTI CWorkshopBuildingRole, vtable 0x5C64F4),
+   derived from IBuildingRole (game/roles/IBuildingRole.hpp). The object is built by the original code; its size is not
+   confirmed (the fields used by the original reach +0x194).
+   Rebuilt here: the scalar deleting destructor (slot 2, 0x442980) and its body (0x4429A0), slot 0 (type id), slot 10,
+   slot 17, slot 23 and slot 28 (kind).
+   Still original: the dump (slot 1, 0x442B40), slots 3, 5, 6, 7, 8, 11, 13, 14, 15, 16, 18, 22 (the EH-framed 0x443BA0)
+   and 19 (the EH-framed 0x442F40), and the shared slots of the interface.
+
+   Fields after the interface's 0x178 bytes (only the ones used by the rebuilt code are named):
+     +0x188 ids / +0x18C idsEnd / +0x190 idsCap: a vector of 16-bit object ids (the destructor body frees the begin pointer) */
+#ifndef S4R_CWORKSHOPBUILDINGROLE_HPP
+#define S4R_CWORKSHOPBUILDINGROLE_HPP
+
+#include "msvc6.h"
+#include "game/roles/IBuildingRole.hpp"
+
+/* CWorkshopBuildingRole.cpp */
+
+namespace game {
+namespace roles {
+namespace buildings {
+
+class CWorkshopBuildingRole : public IBuildingRole {
+public:
+    /* 0x442980 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
+       destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */
+    game::roles::IBuildingRole *ScalarDeleting(unsigned flags);
+
+    /* 0x4429A0 (thiscall, no arguments; ret 0): the destructor body. Frees the id vector (its begin pointer at +0x188), clears
+       its three pointers and sets the vptr back to IBuildingRole (0x5C4244). */
+    void DestructorBody();
+
+    /* 0x442950 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629474) */
+    int TypeId();
+
+    /* 0x442960 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
+    bool ReturnTrueSlot10();
+
+    /* 0x443100 (thiscall, one argument; ret 4): virtual slot 17, empty */
+    void NoOpSlot17(int unused);
+
+    /* 0x442970 (thiscall, two arguments; ret 8): virtual slot 23, empty */
+    void NoOpSlot23(int a, int b);
+
+    /* 0x442940 (thiscall, no arguments; ret 0): virtual slot 28, the kind number of the workshop (5) */
+    int KindSlot28();
+
+    /* the fields after the interface's 0x178 bytes (see the header comment) */
+    char      pad178[0x188 - 0x178]; /* +0x178: not named here (the footprint of slot 7, not rebuilt) */
+    uint16_t *ids;          /* +0x188: the vector of object ids, begin */
+    uint16_t *idsEnd;       /* +0x18C: the vector of object ids, end */
+    uint16_t *idsCap;       /* +0x190: the vector of object ids, capacity */
+};
+
+/* the class adds fields to IBuildingRole (which has fields), so it is not standard layout; the offsets are the original's */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CWorkshopBuildingRole, ids) == 0x188, "ids");
+static_assert(offsetof(CWorkshopBuildingRole, idsEnd) == 0x18C, "idsEnd");
+static_assert(offsetof(CWorkshopBuildingRole, idsCap) == 0x190, "idsCap");
+#pragma clang diagnostic pop
+
+}
+}
+}
+
+/* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+game::roles::IBuildingRole *CC_THISCALL S4R_CWorkshopBuildingRole_ScalarDeleting(game::roles::buildings::CWorkshopBuildingRole *self, unsigned flags);
+void CC_THISCALL S4R_CWorkshopBuildingRole_DestructorBody(game::roles::buildings::CWorkshopBuildingRole *self);
+int CC_THISCALL S4R_CWorkshopBuildingRole_TypeId(game::roles::buildings::CWorkshopBuildingRole *self);
+uint8_t CC_THISCALL S4R_CWorkshopBuildingRole_ReturnTrueSlot10(game::roles::buildings::CWorkshopBuildingRole *self);
+void CC_THISCALL S4R_CWorkshopBuildingRole_NoOpSlot17(game::roles::buildings::CWorkshopBuildingRole *self, int unused);
+void CC_THISCALL S4R_CWorkshopBuildingRole_NoOpSlot23(game::roles::buildings::CWorkshopBuildingRole *self, int a, int b);
+int CC_THISCALL S4R_CWorkshopBuildingRole_KindSlot28(game::roles::buildings::CWorkshopBuildingRole *self);
+
+#endif

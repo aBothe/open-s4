@@ -1,0 +1,89 @@
+/* game/roles/buildings/CResidenceBuildingRole.hpp - the residence building role (RTTI CResidenceBuildingRole, vtable 0x5C4B18).
+   The object is 0x180 bytes (the factory at 0x424F76 pushes 0x180; the base constructor 0x428D10 is the one of IBuildingRole).
+   The base part ends at 0x178, so the fields below start there.
+   Only the small slots are rebuilt here: the destructor (slot 2), the type and kind (slots 0 and 28), the constant slots (10, 13,
+   14, 17, 23), the base step forward (slot 5) and the table entry setter (slot 7). Still original: the dump (slot 1, 0x4374E0),
+   slots 3 (0x437690), 6 (0x437540), 11 (0x437930) and 22 (0x437970). */
+#ifndef S4R_CRESIDENCEBUILDINGROLE_HPP
+#define S4R_CRESIDENCEBUILDINGROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/IBuildingRole.hpp"
+
+/* CResidenceBuildingRole.cpp */
+
+namespace game {
+namespace roles {
+namespace buildings {
+
+class CResidenceBuildingRole : public IBuildingRole {
+public:
+    /* 0x425520 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor: runs Release and, with
+       bit 0 of the flags, frees the block (0x5AFEF6, cdecl). Returns the object. */
+    CResidenceBuildingRole *ScalarDeleting(unsigned flags);
+
+    /* 0x425540 (thiscall, no arguments; ret 0): the body of the destructor, sets the vptr back to IBuildingRole (0x5C4244) */
+    void Release();
+
+    /* 0x4254F0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629220) */
+    int TypeId();
+
+    /* 0x4254E0 (thiscall, no arguments; ret 0): virtual slot 28, the residence's kind number (0xE) */
+    int Kind();
+
+    /* 0x425500 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
+    bool ReturnTrue();
+
+    /* 0x4254B0 (thiscall, one argument; ret 4): virtual slot 13, returns 0 (the argument is unused) */
+    int Zero13(int unused);
+
+    /* 0x4254C0 (thiscall, one argument; ret 4): virtual slot 14, returns 0 (the argument is unused) */
+    int Zero14(int unused);
+
+    /* 0x4254D0 (thiscall, one argument; ret 4): virtual slot 17, does nothing */
+    void NoOp17(int unused);
+
+    /* 0x425510 (thiscall, two arguments; ret 8): virtual slot 23, does nothing */
+    void NoOp23(int a, int b);
+
+    /* 0x4378F0 (thiscall, two arguments: the building, an unused word; ret 8): virtual slot 5, the base step of the building
+       through the virtual slot 4 (the IBuildingRole base step) */
+    void BaseStepThrough(game::simulation::CBuilding *building, int unused);
+
+    /* 0x437630 (thiscall, one argument: the object; ret 4): virtual slot 7, sets the table entry of the object's type
+       (see TypeEntryOf in the .cpp) */
+    void SetEntry(game::simulation::ObjectBase *obj);
+
+    /* the fields after the IBuildingRole part (its size is 0x178) */
+    void    *typeEntry;     /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
+    uint8_t  count;         /* +0x17C: the residence's counter (compared with the entry's limit at +0x1F0 by the original code) */
+    char     pad17D[0x180 - 0x17D];
+};
+
+/* the class adds fields to IBuildingRole, so it is not standard layout; the offsets are the original's */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CResidenceBuildingRole, typeEntry) == 0x178, "typeEntry");
+static_assert(offsetof(CResidenceBuildingRole, count) == 0x17C, "count");
+#pragma clang diagnostic pop
+static_assert(sizeof(CResidenceBuildingRole) == 0x180, "the residence object is 0x180 bytes");
+
+}
+}
+}
+
+/* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+game::roles::buildings::CResidenceBuildingRole *CC_THISCALL S4R_CResidenceBuildingRole_ScalarDeleting(game::roles::buildings::CResidenceBuildingRole *self, unsigned flags);
+void CC_THISCALL S4R_CResidenceBuildingRole_Release(game::roles::buildings::CResidenceBuildingRole *self);
+int CC_THISCALL S4R_CResidenceBuildingRole_TypeId(game::roles::buildings::CResidenceBuildingRole *self);
+int CC_THISCALL S4R_CResidenceBuildingRole_Kind(game::roles::buildings::CResidenceBuildingRole *self);
+uint8_t CC_THISCALL S4R_CResidenceBuildingRole_ReturnTrue(game::roles::buildings::CResidenceBuildingRole *self);
+int CC_THISCALL S4R_CResidenceBuildingRole_Zero13(game::roles::buildings::CResidenceBuildingRole *self, int unused);
+int CC_THISCALL S4R_CResidenceBuildingRole_Zero14(game::roles::buildings::CResidenceBuildingRole *self, int unused);
+void CC_THISCALL S4R_CResidenceBuildingRole_NoOp17(game::roles::buildings::CResidenceBuildingRole *self, int unused);
+void CC_THISCALL S4R_CResidenceBuildingRole_NoOp23(game::roles::buildings::CResidenceBuildingRole *self, int a, int b);
+void CC_THISCALL S4R_CResidenceBuildingRole_BaseStepThrough(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::CBuilding *building, int unused);
+void CC_THISCALL S4R_CResidenceBuildingRole_SetEntry(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::ObjectBase *obj);
+
+#endif

@@ -1,0 +1,77 @@
+/* game/roles/buildings/CDarkMushroomFarmRole.hpp - the dark tribe's mushroom farm building role (RTTI CDarkMushroomFarmRole,
+   vtable 0x5C4908), derived from IBuildingRole (game/roles/IBuildingRole.hpp). The factory (the caller of the constructor
+   0x428D10 at 0x42513A) allocates 0x19C bytes; the size is taken from that allocation and is not otherwise confirmed.
+   The role has no fields of its own that the rebuilt code uses; it works on the interface's fields (targetId at +0x08,
+   the flag byte at +0x1D).
+   Rebuilt here: the scalar deleting destructor (slot 2, 0x425A10) and its body (0x425A30), slot 0 (type id), slot 10,
+   13, 14, 17, 19, 22, 23 and 28. Still original: the dump (slot 1), slots 3, 5, 6, 7 and 11 and the shared slots of the
+   interface (4, 8, 9, 12, 15, 16, 18, 20, 21, 24 to 27, 29 to 31). */
+#ifndef S4R_CDARKMUSHROOMFARMROLE_HPP
+#define S4R_CDARKMUSHROOMFARMROLE_HPP
+
+#include "msvc6.h"
+#include "game/roles/IBuildingRole.hpp"
+
+/* CDarkMushroomFarmRole.cpp */
+
+namespace game {
+namespace roles {
+namespace buildings {
+
+class CDarkMushroomFarmRole : public IBuildingRole {
+public:
+    /* 0x425A10 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
+       destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */
+    game::roles::IBuildingRole *ScalarDeleting(unsigned flags);
+
+    /* 0x425A30 (thiscall, no arguments; ret 0): the destructor body, sets the vptr back to IBuildingRole (0x5C4244) */
+    void DestructorBody();
+
+    /* 0x4259E0 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628A20) */
+    int TypeId();
+
+    /* 0x4259F0 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
+    bool ReturnTrueSlot10();
+
+    /* 0x4259A0 (thiscall, one argument; ret 4): virtual slot 13, returns 0 */
+    int ReturnZeroSlot13(int unused);
+
+    /* 0x4259B0 (thiscall, one argument; ret 4): virtual slot 14, returns 0 */
+    int ReturnZeroSlot14(int unused);
+
+    /* 0x4259C0 (thiscall, one argument; ret 4): virtual slot 17, empty */
+    void NoOpSlot17(int unused);
+
+    /* 0x42DDE0 (thiscall, two arguments; ret 8; returns false): virtual slot 19. The second argument is the target id: it
+       goes to +0x08, the target object's flags (+0x14 of the object table entry) lose the bit 0x100, and the flag byte at
+       +0x1D is set to 1. */
+    bool SetTarget(int unused, unsigned targetId);
+
+    /* 0x42E190 (thiscall, two arguments; ret 8): virtual slot 22, empty */
+    void NoOpSlot22(int a, int b);
+
+    /* 0x425A00 (thiscall, two arguments; ret 8): virtual slot 23, empty */
+    void NoOpSlot23(int a, int b);
+
+    /* 0x4259D0 (thiscall, no arguments; ret 0): virtual slot 28, returns 0x14 */
+    int ReturnConstSlot28();
+};
+
+}
+}
+}
+
+/* the hook entries (thiscall) */
+game::roles::IBuildingRole *CC_THISCALL S4R_CDarkMushroomFarmRole_ScalarDeleting(game::roles::buildings::CDarkMushroomFarmRole *self, unsigned flags);
+void CC_THISCALL S4R_CDarkMushroomFarmRole_DestructorBody(game::roles::buildings::CDarkMushroomFarmRole *self);
+int CC_THISCALL S4R_CDarkMushroomFarmRole_TypeId(game::roles::buildings::CDarkMushroomFarmRole *self);
+uint8_t CC_THISCALL S4R_CDarkMushroomFarmRole_ReturnTrueSlot10(game::roles::buildings::CDarkMushroomFarmRole *self);
+int CC_THISCALL S4R_CDarkMushroomFarmRole_ReturnZeroSlot13(game::roles::buildings::CDarkMushroomFarmRole *self, int unused);
+int CC_THISCALL S4R_CDarkMushroomFarmRole_ReturnZeroSlot14(game::roles::buildings::CDarkMushroomFarmRole *self, int unused);
+void CC_THISCALL S4R_CDarkMushroomFarmRole_NoOpSlot17(game::roles::buildings::CDarkMushroomFarmRole *self, int unused);
+uint8_t CC_THISCALL S4R_CDarkMushroomFarmRole_SetTarget(game::roles::buildings::CDarkMushroomFarmRole *self, int unused, unsigned targetId);
+void CC_THISCALL S4R_CDarkMushroomFarmRole_NoOpSlot22(game::roles::buildings::CDarkMushroomFarmRole *self, int a, int b);
+void CC_THISCALL S4R_CDarkMushroomFarmRole_NoOpSlot23(game::roles::buildings::CDarkMushroomFarmRole *self, int a, int b);
+int CC_THISCALL S4R_CDarkMushroomFarmRole_ReturnConstSlot28(game::roles::buildings::CDarkMushroomFarmRole *self);
+
+#endif

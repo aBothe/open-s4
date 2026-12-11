@@ -1,0 +1,108 @@
+/* game/roles/buildings/CWorkUpBuildingRole.hpp - the work-up building's role (RTTI CWorkUpBuildingRole, vtable 0x5C4E30), a building
+   role derived from IBuildingRole (game/roles/IBuildingRole.hpp). The object is the 0x178 bytes of IBuildingRole plus the fields below.
+   The object is created by the building code (not rebuilt here; the size is not confirmed).
+
+   Rebuilt here (vtable slot, address): 0 (0x425610) type id, 2 (0x425620) scalar deleting destructor, 7 (0x444030) table entry,
+   10 (0x41CF20) and 11 (0x4449D0) return true, 13 (0x444730) and 14 (0x4446A0) id search, 17 (0x444340) no-op, 18 (0x444970) flag
+   0x10 over the id list, 23 (0x41CF30) no-op, 28 (0x425600) constant. Plus the destructor body (0x41CF40, not a slot).
+
+   Not rebuilt (original code): slot 1 (0x443F40, the debug dump), slot 3 (0x444350, SEH frame), slot 5 (0x444500, also in the
+   vtable of CAnimalRanchRole), slot 6 (0x444070, setup of the entry and the list), slot 19 (0x4441F0, SEH frame, event),
+   slot 22 (0x444790, SEH frame). Slots 4, 8, 9, 12, 15, 16, 18-21, 24-27, 29-31 are the interface's (IBuildingRole). */
+#ifndef S4R_CWORKUPBUILDINGROLE_HPP
+#define S4R_CWORKUPBUILDINGROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/IBuildingRole.hpp"
+
+/* CWorkUpBuildingRole.cpp */
+
+namespace game {
+namespace roles {
+namespace buildings {
+
+class CWorkUpBuildingRole : public game::roles::IBuildingRole {
+public:
+    /* 0x425610 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629478) */
+    int TypeId();
+
+    /* 0x425620 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor: runs the body,
+       then frees the object when bit 0 of the flags is set (game_delete, 0x5AFEF6). Returns the object. */
+    CWorkUpBuildingRole *ScalarDeleting(unsigned flags);
+
+    /* 0x41CF40 (thiscall, no arguments; ret 0): the body of the destructor, not a slot: frees the id list at +0x184, clears
+       the list fields and stores the vptr of IBuildingRole (0x5C4244) */
+    void DestroyBody();
+
+    /* 0x425600 (thiscall, no arguments; ret 0): virtual slot 28, a constant (2). Its meaning is not known. */
+    int Kind();
+
+    /* 0x444030 (thiscall, one argument: the object; ret 4): virtual slot 7, sets the table entry +0x178 from the object's kind
+       nibble (byte +0x20 & 0xF), its word +0x0C and the table at 0x68CFB0 (entries of 0x350 bytes). Does nothing for null. */
+    void SetTableEntry(game::simulation::ObjectBase *object);
+
+    /* 0x41CF20 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
+    bool ReturnTrue();
+
+    /* 0x4449D0 (thiscall, no arguments; ret 0): virtual slot 11, returns true */
+    bool ReturnTrue11();
+
+    /* 0x444340 (thiscall, one argument, unused; ret 4): virtual slot 17, no-op */
+    void NoOp(int unused);
+
+    /* 0x41CF30 (thiscall, two arguments, unused; ret 8): virtual slot 23, no-op */
+    void NoOp23(int a, int b);
+
+    /* 0x444730 (slot 13) and 0x4446A0 (slot 14) (thiscall, one argument: the value; ret 4): the first id of the list whose
+       object answers slot 15 with the value; the index runs past the list when none matches (bug of the original kept) */
+    int FindIdWithValue(int value);
+
+    /* 0x444970 (thiscall, two arguments: the flag, one unused; ret 8): virtual slot 18, sets (flag != 0) or clears bit 0x10
+       of the object's flags (+0x14) for each object of the id list */
+    void SetFlag10ForAll(uint8_t set, int unused);
+
+    /* the fields after IBuildingRole (0x178 bytes), offsets of the original; the object's layout past the names is not known */
+    void    *tableEntry;      /* +0x178: the table entry of the object (set by SetTableEntry), a 0x350-byte record */
+    uint8_t  byte17C;         /* +0x17C: cleared by the setup (slot 6), printed by the debug dump */
+    uint16_t word17E;         /* +0x17E: printed by the debug dump */
+    uint32_t listWord180;     /* +0x180: the first dword of the list struct (not used by the rebuilt code) */
+    uint16_t *idsBegin;       /* +0x184: the list of object ids (uint16 each), begin; freed by the destructor body */
+    uint16_t *idsEnd;         /* +0x188: the list end (the count is (end - begin) / 2) */
+    uint32_t  idsCap;         /* +0x18C: the storage end (zeroed by the destructor body) */
+
+    /* the id list's count, used by the rebuilt functions */
+    int ListCount() const;
+};
+
+/* the field offsets (the class adds fields to IBuildingRole, so it is not standard layout; the offsets are the original's) */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CWorkUpBuildingRole, tableEntry) == 0x178, "tableEntry");
+static_assert(offsetof(CWorkUpBuildingRole, byte17C) == 0x17C, "byte17C");
+static_assert(offsetof(CWorkUpBuildingRole, word17E) == 0x17E, "word17E");
+static_assert(offsetof(CWorkUpBuildingRole, listWord180) == 0x180, "listWord180");
+static_assert(offsetof(CWorkUpBuildingRole, idsBegin) == 0x184, "idsBegin");
+static_assert(offsetof(CWorkUpBuildingRole, idsEnd) == 0x188, "idsEnd");
+static_assert(offsetof(CWorkUpBuildingRole, idsCap) == 0x18C, "idsCap");
+#pragma clang diagnostic pop
+
+}
+}
+}
+
+/* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+int CC_THISCALL S4R_CWorkUpBuildingRole_TypeId(game::roles::buildings::CWorkUpBuildingRole *self);
+game::roles::buildings::CWorkUpBuildingRole *CC_THISCALL S4R_CWorkUpBuildingRole_ScalarDeleting(game::roles::buildings::CWorkUpBuildingRole *self, unsigned flags);
+void CC_THISCALL S4R_CWorkUpBuildingRole_DestroyBody(game::roles::buildings::CWorkUpBuildingRole *self);
+int CC_THISCALL S4R_CWorkUpBuildingRole_Kind(game::roles::buildings::CWorkUpBuildingRole *self);
+void CC_THISCALL S4R_CWorkUpBuildingRole_SetTableEntry(game::roles::buildings::CWorkUpBuildingRole *self, game::simulation::ObjectBase *object);
+uint8_t CC_THISCALL S4R_CWorkUpBuildingRole_ReturnTrue(game::roles::buildings::CWorkUpBuildingRole *self);
+uint8_t CC_THISCALL S4R_CWorkUpBuildingRole_ReturnTrue11(game::roles::buildings::CWorkUpBuildingRole *self);
+void CC_THISCALL S4R_CWorkUpBuildingRole_NoOp(game::roles::buildings::CWorkUpBuildingRole *self, int unused);
+void CC_THISCALL S4R_CWorkUpBuildingRole_NoOp23(game::roles::buildings::CWorkUpBuildingRole *self, int a, int b);
+int CC_THISCALL S4R_CWorkUpBuildingRole_FindIdWithValue13(game::roles::buildings::CWorkUpBuildingRole *self, int value);
+int CC_THISCALL S4R_CWorkUpBuildingRole_FindIdWithValue14(game::roles::buildings::CWorkUpBuildingRole *self, int value);
+void CC_THISCALL S4R_CWorkUpBuildingRole_SetFlag10ForAll(game::roles::buildings::CWorkUpBuildingRole *self, uint8_t set, int unused);
+
+#endif

@@ -1,0 +1,107 @@
+/* game/roles/buildings/CDarkTempleRole.hpp - the dark temple's building role (RTTI CDarkTempleRole, vtable 0x5C540C), see
+   game/roles/IBuildingRole.hpp for the shared layer. The object is 0x1B4 bytes at least (the last field is at +0x1B0; the
+   factory is not found yet, so the size is not confirmed).
+   Rebuilt here: the type id (slot 0), the scalar deleting destructor (slot 2) and its body 0x42E960, the footprint setter
+   (slot 7, 0x42EC30), the constant slots 10, 11, 13, 14, 28, and the empty slots 17, 22, 23.
+   Still original (see the .cpp): the dump (slot 1, 0x42EAF0), the constructor (0x42E7F0) and the stream constructor (0x42E9A0),
+   slot 3 (0x42ED30), slot 5 (0x42F540), slot 6 (0x42EC90), slot 19 (0x42F440).
+   The base slots (4, 8, 9, 12, 15, 16, 18, 20, 21, 24 to 27, 29 to 31) are the IBuildingRole ones. */
+#ifndef S4R_CDARKTEMPLEROLE_HPP
+#define S4R_CDARKTEMPLEROLE_HPP
+
+#include "msvc6.h"
+#include "game/roles/IBuildingRole.hpp"
+
+/* CDarkTempleRole.cpp */
+
+namespace game {
+namespace simulation {
+class CBuilding;
+}
+}
+
+namespace game {
+namespace roles {
+namespace buildings {
+
+class CDarkTempleRole : public game::roles::IBuildingRole {
+public:
+    /* 0x42E900 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AA4) */
+    int TypeId();
+
+    /* 0x42E8F0 (thiscall, no arguments; ret 0): virtual slot 28, the dark temple's kind number (0x12). The name is a guess from
+       the slot's use: nothing in the rebuilt code reads it */
+    int Kind();
+
+    /* 0x42E940 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Runs Destruct;
+       with bit 0 of the flags the block is freed (0x5AFEF6, cdecl). Returns the object. */
+    CDarkTempleRole *ScalarDeleting(unsigned flags);
+
+    /* 0x42E960 (thiscall, no arguments; ret 0): the destructor body. Frees the int list at +0x1A8, clears its three pointers and
+       stores the vptr of IBuildingRole (0x5C4244). */
+    void Destruct();
+
+    /* 0x42EC30 (thiscall, one argument: the building; ret 4): virtual slot 7. Sets the building type entry at +0x178 (the table at
+       0x68CFB0; the index is 83 times the low nibble of the building's byte at +0x20, plus its word at +0x0C; an entry is 848 bytes)
+       and the key at +0x17C from the building's first point (+0x48). */
+    void SetTypeEntry(game::simulation::CBuilding *building);
+
+    /* 0x42E910 and 0x42E920 (thiscall, no arguments; ret 0): virtual slots 10 and 11, return true (mov al, 1) */
+    bool ReturnTrueSlot10();
+    bool ReturnTrueSlot11();
+
+    /* 0x42E8B0 and 0x42E8C0 (thiscall, one argument; ret 4): virtual slots 13 and 14, return false */
+    bool ReturnFalseSlot13(int unused);
+    bool ReturnFalseSlot14(int unused);
+
+    /* 0x42E8D0 (thiscall, one argument; ret 4): virtual slot 17, empty */
+    void NoOpSlot17(int unused);
+
+    /* 0x42E8E0 and 0x42E930 (thiscall, two arguments; ret 8): virtual slots 22 and 23, empty */
+    void NoOpSlot22(int a, int b);
+    void NoOpSlot23(int a, int b);
+
+    /* the fields after the base (IBuildingRole ends at 0x178) */
+    void     *typeEntry;        /* +0x178: the building type's entry of the table at 0x68CFB0 (set by SetTypeEntry) */
+    uint32_t  typeKey;          /* +0x17C: the key from the building's first point (set by SetTypeEntry, see the .cpp) */
+    int32_t   counters[6];      /* +0x180: six counters, cleared by slot 6 (not rebuilt); printed by the dump */
+    int32_t   field198;         /* +0x198: cleared by slot 6 (not rebuilt); printed by the dump */
+    int32_t   field19C;         /* +0x19C: set to -1024 by slot 6 (not rebuilt); printed by the dump */
+    int32_t   field1A0;         /* +0x1A0: cleared by slot 6 (not rebuilt); printed by the dump, counted by slot 19 */
+    uint8_t   mode;             /* +0x1A4: the byte argument of the constructor; not read by the rebuilt code */
+    uint8_t   pad1A5[3];
+    int32_t  *itemsBegin;       /* +0x1A8: a vector of ints (begin, end and capacity); freed by the destructor body */
+    int32_t  *itemsEnd;         /* +0x1AC */
+    int32_t  *itemsCap;         /* +0x1B0 */
+};
+
+static_assert(offsetof(CDarkTempleRole, typeEntry) == 0x178, "typeEntry");
+static_assert(offsetof(CDarkTempleRole, typeKey) == 0x17C, "typeKey");
+static_assert(offsetof(CDarkTempleRole, counters) == 0x180, "counters");
+static_assert(offsetof(CDarkTempleRole, field198) == 0x198, "field198");
+static_assert(offsetof(CDarkTempleRole, field19C) == 0x19C, "field19C");
+static_assert(offsetof(CDarkTempleRole, field1A0) == 0x1A0, "field1A0");
+static_assert(offsetof(CDarkTempleRole, mode) == 0x1A4, "mode");
+static_assert(offsetof(CDarkTempleRole, itemsBegin) == 0x1A8, "itemsBegin");
+static_assert(offsetof(CDarkTempleRole, itemsEnd) == 0x1AC, "itemsEnd");
+static_assert(offsetof(CDarkTempleRole, itemsCap) == 0x1B0, "itemsCap");
+
+}
+}
+}
+
+/* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+int CC_THISCALL S4R_CDarkTempleRole_TypeId(game::roles::buildings::CDarkTempleRole *self);
+int CC_THISCALL S4R_CDarkTempleRole_Kind(game::roles::buildings::CDarkTempleRole *self);
+game::roles::buildings::CDarkTempleRole *CC_THISCALL S4R_CDarkTempleRole_ScalarDeleting(game::roles::buildings::CDarkTempleRole *self, unsigned flags);
+void CC_THISCALL S4R_CDarkTempleRole_Destruct(game::roles::buildings::CDarkTempleRole *self);
+void CC_THISCALL S4R_CDarkTempleRole_SetTypeEntry(game::roles::buildings::CDarkTempleRole *self, game::simulation::CBuilding *building);
+uint8_t CC_THISCALL S4R_CDarkTempleRole_ReturnTrueSlot10(game::roles::buildings::CDarkTempleRole *self);
+uint8_t CC_THISCALL S4R_CDarkTempleRole_ReturnTrueSlot11(game::roles::buildings::CDarkTempleRole *self);
+uint8_t CC_THISCALL S4R_CDarkTempleRole_ReturnFalseSlot13(game::roles::buildings::CDarkTempleRole *self, int unused);
+uint8_t CC_THISCALL S4R_CDarkTempleRole_ReturnFalseSlot14(game::roles::buildings::CDarkTempleRole *self, int unused);
+void CC_THISCALL S4R_CDarkTempleRole_NoOpSlot17(game::roles::buildings::CDarkTempleRole *self, int unused);
+void CC_THISCALL S4R_CDarkTempleRole_NoOpSlot22(game::roles::buildings::CDarkTempleRole *self, int a, int b);
+void CC_THISCALL S4R_CDarkTempleRole_NoOpSlot23(game::roles::buildings::CDarkTempleRole *self, int a, int b);
+
+#endif

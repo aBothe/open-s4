@@ -1,0 +1,82 @@
+/* game/roles/buildings/CFarmBuildingRole.hpp - the farm building role (RTTI CFarmBuildingRole, vtable 0x5C4CA4), derived from
+   IBuildingRole (game/roles/IBuildingRole.hpp). The factory (the caller of the constructor 0x428D10 at 0x424DCC) allocates
+   0x180 bytes; the object is 0x180 bytes (the size is from that allocation, not otherwise confirmed).
+   Rebuilt here: the scalar deleting destructor (slot 2, 0x4256C0) and its body (0x4256E0), slot 0 (type id), slot 10, 11,
+   13, 14, 17, 23 and 28. Still original: the dump (slot 1), the step (slot 3), slots 5, 6, 7, 18, 19 and 22, the stream
+   loader (0x42FCF0, sets the vptr and reads the stream) and the shared slots of the interface.
+
+   Fields of its own (after the interface's 0x178 bytes):
+     +0x17C objectId: the object id (word) read by slot 14 and used as an index of the object table by slots 18 and 19
+            (the name is a guess from that use) */
+#ifndef S4R_CFARMBUILDINGROLE_HPP
+#define S4R_CFARMBUILDINGROLE_HPP
+
+#include "msvc6.h"
+#include "game/roles/IBuildingRole.hpp"
+
+/* CFarmBuildingRole.cpp */
+
+namespace game {
+namespace roles {
+namespace buildings {
+
+class CFarmBuildingRole : public IBuildingRole {
+public:
+    /* 0x4256C0 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
+       destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */
+    game::roles::IBuildingRole *ScalarDeleting(unsigned flags);
+
+    /* 0x4256E0 (thiscall, no arguments; ret 0): the destructor body, sets the vptr back to IBuildingRole (0x5C4244) */
+    void DestructorBody();
+
+    /* 0x425680 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AAC) */
+    int TypeId();
+
+    /* 0x425690 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
+    bool ReturnTrueSlot10();
+
+    /* 0x4256A0 (thiscall, no arguments; ret 0): virtual slot 11, returns true */
+    bool ReturnTrueSlot11();
+
+    /* 0x425640 (thiscall, one argument; ret 4): virtual slot 13, returns 0 */
+    int ReturnZeroSlot13(int unused);
+
+    /* 0x425650 (thiscall, one argument; ret 4): virtual slot 14, returns the object id (the word at +0x17C) */
+    unsigned ObjectId(int unused);
+
+    /* 0x425660 (thiscall, one argument; ret 4): virtual slot 17, empty */
+    void NoOpSlot17(int unused);
+
+    /* 0x4256B0 (thiscall, two arguments; ret 8): virtual slot 23, empty */
+    void NoOpSlot23(int a, int b);
+
+    /* 0x425670 (thiscall, no arguments; ret 0): virtual slot 28, returns 8 */
+    int ReturnConstSlot28();
+
+    /* the field of its own (see the header comment) */
+    char      pad178[4];
+    uint16_t  objectId;      /* +0x17C: the object id (the name is a guess) */
+};
+
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CFarmBuildingRole, objectId) == 0x17C, "objectId");
+#pragma clang diagnostic pop
+
+}
+}
+}
+
+/* the hook entries (thiscall) */
+game::roles::IBuildingRole *CC_THISCALL S4R_CFarmBuildingRole_ScalarDeleting(game::roles::buildings::CFarmBuildingRole *self, unsigned flags);
+void CC_THISCALL S4R_CFarmBuildingRole_DestructorBody(game::roles::buildings::CFarmBuildingRole *self);
+int CC_THISCALL S4R_CFarmBuildingRole_TypeId(game::roles::buildings::CFarmBuildingRole *self);
+uint8_t CC_THISCALL S4R_CFarmBuildingRole_ReturnTrueSlot10(game::roles::buildings::CFarmBuildingRole *self);
+uint8_t CC_THISCALL S4R_CFarmBuildingRole_ReturnTrueSlot11(game::roles::buildings::CFarmBuildingRole *self);
+int CC_THISCALL S4R_CFarmBuildingRole_ReturnZeroSlot13(game::roles::buildings::CFarmBuildingRole *self, int unused);
+unsigned CC_THISCALL S4R_CFarmBuildingRole_ObjectId(game::roles::buildings::CFarmBuildingRole *self, int unused);
+void CC_THISCALL S4R_CFarmBuildingRole_NoOpSlot17(game::roles::buildings::CFarmBuildingRole *self, int unused);
+void CC_THISCALL S4R_CFarmBuildingRole_NoOpSlot23(game::roles::buildings::CFarmBuildingRole *self, int a, int b);
+int CC_THISCALL S4R_CFarmBuildingRole_ReturnConstSlot28(game::roles::buildings::CFarmBuildingRole *self);
+
+#endif

@@ -1,0 +1,89 @@
+/* game/roles/buildings/CSimpleBuildingRole.hpp - the simple building's role (RTTI CSimpleBuildingRole, vtable 0x5C4EB4), see s4.h.
+   The object is 0x180 bytes (the factory at 0x424B70 pushes 0x180): the 0x178 bytes of IBuildingRole, then the fields below.
+   Rebuilt here: the scalar deleting destructor (slot 2) and its body, the dump (slot 1), the type id (slot 0), and the slots
+   that return or do nothing (10, 11, 13, 14, 17, 23, 28).
+   Still original: slots 3, 5, 6, 7, 19 and 22 (the state machine, the type setter with the 0x72E154 kind table, and the
+   start), and the stream constructor (0x438920). */
+#ifndef S4R_CSIMPLEBUILDINGROLE_HPP
+#define S4R_CSIMPLEBUILDINGROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/IBuildingRole.hpp"
+
+/* CSimpleBuildingRole.cpp */
+
+namespace game {
+namespace roles {
+namespace buildings {
+
+class CSimpleBuildingRole : public IBuildingRole {
+public:
+    /* 0x4255F0 (thiscall, no arguments; ret 0): the destructor body, stores the IBuildingRole vptr (0x5C4244) */
+    void Destruct();
+
+    /* 0x4255D0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Runs the body, then
+       frees the object (0x5AFEF6) when bit 0 of the flags is set. Returns the object. */
+    CSimpleBuildingRole *ScalarDeleting(unsigned flags);
+
+    /* 0x438990 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump, then the constant 1, then
+       the byte at +0x17C as an int, each written between the stream's spaces (" 1 " and then " " the byte " ") */
+    void Dump(void *stream);
+
+    /* 0x425590 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x6293D8) */
+    int TypeId();
+
+    /* 0x425580 (thiscall, no arguments; ret 0): virtual slot 28, returns 1 */
+    int ReturnOneSlot28();
+
+    /* 0x4255A0 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
+    bool ReturnTrueSlot10();
+
+    /* 0x4255B0 (thiscall, no arguments; ret 0): virtual slot 11, returns true */
+    bool ReturnTrueSlot11();
+
+    /* 0x425550 (thiscall, one argument, unused; ret 4): virtual slot 13, returns 0 */
+    uint32_t ReturnZeroSlot13(int unused);
+
+    /* 0x425560 (thiscall, one argument, unused; ret 4): virtual slot 14, returns 0 */
+    uint32_t ReturnZeroSlot14(int unused);
+
+    /* 0x425570 (thiscall, one argument, unused; ret 4): virtual slot 17, no-op */
+    void NoOpSlot17(int unused);
+
+    /* 0x4255C0 (thiscall, two arguments; ret 8): virtual slot 23, no-op */
+    void NoOpSlot23(int a, int b);
+
+    /* the fields after the base (0x178 bytes) */
+    void    *typeEntry;     /* +0x178: the building type's entry of the table at 0x68CFB0 (848 bytes), set by the type setter (slot 7) */
+    uint8_t  byte17C;       /* +0x17C: a byte of the role (the dump writes it as an int; the stream constructor reads it) */
+    char     pad17D[0x180 - 0x17D];
+};
+
+/* the class adds fields to IBuildingRole (which has fields), so it is not standard layout; the offsets are the original's */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(sizeof(IBuildingRole) == 0x178, "IBuildingRole is 0x178 bytes");
+static_assert(offsetof(CSimpleBuildingRole, typeEntry) == 0x178, "typeEntry");
+static_assert(offsetof(CSimpleBuildingRole, byte17C) == 0x17C, "byte17C");
+#pragma clang diagnostic pop
+static_assert(sizeof(CSimpleBuildingRole) == 0x180, "the simple building role is 0x180 bytes");
+
+}
+}
+}
+
+/* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+void CC_THISCALL S4R_CSimpleBuildingRole_Destruct(game::roles::buildings::CSimpleBuildingRole *self);
+game::roles::buildings::CSimpleBuildingRole *CC_THISCALL S4R_CSimpleBuildingRole_ScalarDeleting(game::roles::buildings::CSimpleBuildingRole *self, unsigned flags);
+void CC_THISCALL S4R_CSimpleBuildingRole_Dump(game::roles::buildings::CSimpleBuildingRole *self, void *stream);
+int CC_THISCALL S4R_CSimpleBuildingRole_TypeId(game::roles::buildings::CSimpleBuildingRole *self);
+int CC_THISCALL S4R_CSimpleBuildingRole_ReturnOneSlot28(game::roles::buildings::CSimpleBuildingRole *self);
+uint8_t CC_THISCALL S4R_CSimpleBuildingRole_ReturnTrueSlot10(game::roles::buildings::CSimpleBuildingRole *self);
+uint8_t CC_THISCALL S4R_CSimpleBuildingRole_ReturnTrueSlot11(game::roles::buildings::CSimpleBuildingRole *self);
+uint32_t CC_THISCALL S4R_CSimpleBuildingRole_ReturnZeroSlot13(game::roles::buildings::CSimpleBuildingRole *self, int unused);
+uint32_t CC_THISCALL S4R_CSimpleBuildingRole_ReturnZeroSlot14(game::roles::buildings::CSimpleBuildingRole *self, int unused);
+void CC_THISCALL S4R_CSimpleBuildingRole_NoOpSlot17(game::roles::buildings::CSimpleBuildingRole *self, int unused);
+void CC_THISCALL S4R_CSimpleBuildingRole_NoOpSlot23(game::roles::buildings::CSimpleBuildingRole *self, int a, int b);
+
+#endif

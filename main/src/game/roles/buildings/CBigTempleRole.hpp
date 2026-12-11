@@ -1,0 +1,108 @@
+/* game/roles/buildings/CBigTempleRole.hpp - the big temple's building role (RTTI CBigTempleRole, vtable 0x5C44F4), derived
+   from IBuildingRole. The object is 0x180 bytes (the factory at 0x425075 pushes 0x180): the 0x178 bytes of IBuildingRole,
+   then the two fields below.
+   Rebuilt here: slots 0, 1, 2, 3, 5, 6, 7, 10, 11, 13, 14, 17, 23 and 28 (0x41E760, 0x41E7D0, 0x41E7A0, 0x41E8C0,
+   0x41E9E0, 0x41E870, 0x41E830, 0x41E770, 0x41E780, 0x41E720, 0x41E730, 0x41E740, 0x41E790, 0x41E750), and the helper
+   0x41E970 (StartPlacement, called by RunState).
+   Not rebuilt: slot 22 (0x41EA20, an SEH frame), the stream constructor (0x41E690) and the factory (0x425075). */
+#ifndef S4R_CBIGTEMPLEROLE_HPP
+#define S4R_CBIGTEMPLEROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/IBuildingRole.hpp"
+
+/* CBigTempleRole.cpp */
+
+namespace game {
+namespace roles {
+namespace buildings {
+
+class CBigTempleRole : public IBuildingRole {
+public:
+    /* 0x41E760 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x62815C) */
+    int TypeId();
+
+    /* 0x41E750 (thiscall, no arguments; ret 0): virtual slot 28, the big temple's kind number (0x11) */
+    int Kind();
+
+    /* 0x41E7D0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump: the base dump, then the constant 2
+       (unsigned) and the counter at +0x17C (as an int) */
+    void Dump(void *stream);
+
+    /* 0x41E7A0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Sets the vptr to
+       IBuildingRole (0x5C4244); with bit 0 of the flags the block is freed. Returns the object. */
+    IBuildingRole *ScalarDeleting(unsigned flags);
+
+    /* 0x41E8C0 (thiscall, one argument: the object; ret 4): virtual slot 3, the state machine: state 2 counts the flag05 up to
+       the entry's limit (0x1E0), state 3 places an order (StartPlacement) while the counter is below 10. */
+    void RunState(game::simulation::ObjectBase *obj);
+
+    /* 0x41E9E0 (thiscall, two arguments: the object and a value; ret 8): virtual slot 5, one animation step: the base step
+       of the object (slot 4) and the job counters of the job table at +0x4C (0x586370) */
+    void Animate(game::simulation::ObjectBase *obj, int value);
+
+    /* 0x41E870 (thiscall, one argument: the object; ret 4): virtual slot 6, the start of the role: active = 3, 0x4B7480 with the
+       object's kind, slot 22 when the object has the flag 0x200, then the object's task 0x1F */
+    void Start(game::simulation::ObjectBase *obj);
+
+    /* 0x41E830 (thiscall, one argument: the object; ret 4): virtual slot 7, the building-type entry of the object */
+    void SetEntry(game::simulation::ObjectBase *obj);
+
+    /* 0x41E970 (thiscall, one argument: the object; ret 4): the placement helper of RunState. When the cell is free (the
+       map flags at 0x681CF0 and 0x681E08 are clear) it calls 0x455370 with the object's position and counts the order. */
+    void StartPlacement(game::simulation::ObjectBase *obj);
+
+    /* 0x41E770 (thiscall, no arguments; ret 0; returns true): virtual slot 10 */
+    bool ReturnTrue();
+
+    /* 0x41E780 (thiscall, no arguments; ret 0; returns true): virtual slot 11 */
+    bool ReturnTrue11();
+
+    /* 0x41E720 (thiscall, one argument; ret 4; returns 0): virtual slot 13 */
+    int ReturnZero13(int unused);
+
+    /* 0x41E730 (thiscall, one argument; ret 4; returns 0): virtual slot 14 */
+    int ReturnZero14(int unused);
+
+    /* 0x41E740 (thiscall, one argument; ret 4): virtual slot 17, empty */
+    void NoOp17(int unused);
+
+    /* 0x41E790 (thiscall, two arguments; ret 8): virtual slot 23, empty */
+    void NoOp23(int a, int b);
+
+    /* the fields after the building role's 0x178 bytes */
+    uint8_t  *entry;      /* +0x178: the building-type entry of the object, set by SetEntry (table 0x68CFB0, 0x350 bytes each) */
+    uint8_t   orders17C;  /* +0x17C: the count of the orders placed (0 to 9); RunState places none from 10 on (name not known) */
+};
+
+/* the class adds fields to IBuildingRole (which has fields), so it is not standard layout; the offsets are the original's */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CBigTempleRole, entry) == 0x178, "entry");
+static_assert(offsetof(CBigTempleRole, orders17C) == 0x17C, "orders17C");
+#pragma clang diagnostic pop
+static_assert(sizeof(CBigTempleRole) == 0x180, "the big temple role is 0x180 bytes");
+
+}
+}
+}
+
+/* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+int CC_THISCALL S4R_CBigTempleRole_TypeId(game::roles::buildings::CBigTempleRole *self);
+int CC_THISCALL S4R_CBigTempleRole_Kind(game::roles::buildings::CBigTempleRole *self);
+void CC_THISCALL S4R_CBigTempleRole_Dump(game::roles::buildings::CBigTempleRole *self, void *stream);
+game::roles::IBuildingRole *CC_THISCALL S4R_CBigTempleRole_ScalarDeleting(game::roles::buildings::CBigTempleRole *self, unsigned flags);
+void CC_THISCALL S4R_CBigTempleRole_RunState(game::roles::buildings::CBigTempleRole *self, game::simulation::ObjectBase *obj);
+void CC_THISCALL S4R_CBigTempleRole_Animate(game::roles::buildings::CBigTempleRole *self, game::simulation::ObjectBase *obj, int value);
+void CC_THISCALL S4R_CBigTempleRole_Start(game::roles::buildings::CBigTempleRole *self, game::simulation::ObjectBase *obj);
+void CC_THISCALL S4R_CBigTempleRole_SetEntry(game::roles::buildings::CBigTempleRole *self, game::simulation::ObjectBase *obj);
+void CC_THISCALL S4R_CBigTempleRole_StartPlacement(game::roles::buildings::CBigTempleRole *self, game::simulation::ObjectBase *obj);
+uint8_t CC_THISCALL S4R_CBigTempleRole_ReturnTrue(game::roles::buildings::CBigTempleRole *self);
+uint8_t CC_THISCALL S4R_CBigTempleRole_ReturnTrue11(game::roles::buildings::CBigTempleRole *self);
+int CC_THISCALL S4R_CBigTempleRole_ReturnZero13(game::roles::buildings::CBigTempleRole *self, int unused);
+int CC_THISCALL S4R_CBigTempleRole_ReturnZero14(game::roles::buildings::CBigTempleRole *self, int unused);
+void CC_THISCALL S4R_CBigTempleRole_NoOp17(game::roles::buildings::CBigTempleRole *self, int unused);
+void CC_THISCALL S4R_CBigTempleRole_NoOp23(game::roles::buildings::CBigTempleRole *self, int a, int b);
+
+#endif

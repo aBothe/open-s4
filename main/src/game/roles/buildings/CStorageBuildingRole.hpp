@@ -1,0 +1,89 @@
+/* game/roles/buildings/CStorageBuildingRole.hpp - the storage's building role (RTTI CStorageBuildingRole, vtable 0x5C6244),
+   derived from IBuildingRole (game/roles/IBuildingRole.hpp). The object is built by the original code (the constructor 0x439E90 is
+   an EH-framed function and is not rebuilt); its size is not confirmed (the fields below reach +0x1BC).
+   Rebuilt here: the scalar deleting destructor (slot 2, 0x439DE0) and its body (0x439E00), slot 0 (type id), slot 3 (the object
+   task), and the constant slots 10, 13, 17, 23 and 28.
+   Still original: the dump (slot 1, 0x43A020), slots 5, 6, 7, 8, 11, 14 and 22 (the EH-framed 0x43A480), and the shared slots of
+   the interface.
+
+   Fields after the interface's 0x178 bytes (the body 0x439E00, the slot 3 0x43A3D0, the slot 7 0x43A2C0):
+     +0x178 footprint: the record of the footprint table (0x68CFB0, 0x350-byte records) chosen by slot 7 (not rebuilt)
+     +0x1B0 ids / +0x1B4 idsEnd / +0x1B8 idsCap: a vector of 16-bit object ids (the body frees the begin pointer) */
+#ifndef S4R_CSTORAGEBUILDINGROLE_HPP
+#define S4R_CSTORAGEBUILDINGROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/IBuildingRole.hpp"
+
+/* CStorageBuildingRole.cpp */
+
+namespace game {
+namespace roles {
+namespace buildings {
+
+class CStorageBuildingRole : public IBuildingRole {
+public:
+    /* 0x439DE0 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
+       destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */
+    game::roles::IBuildingRole *ScalarDeleting(unsigned flags);
+
+    /* 0x439E00 (thiscall, no arguments; ret 0): the destructor body. Frees the id vector (its begin pointer at +0x1B0), clears
+       its three pointers and sets the vptr back to IBuildingRole (0x5C4244). */
+    void DestructorBody();
+
+    /* 0x439D90 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x6293E0) */
+    int TypeId();
+
+    /* 0x43A3D0 (thiscall, one argument: the object; ret 4): virtual slot 3. When the object's flag word at +0x14 has bit 0x200,
+       the role's slot 22 runs with (object, 1); then the object gets the task 14 (SetTaskByManager). */
+    void StartObjectTask(game::simulation::ObjectBase *object);
+
+    /* 0x439DC0 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
+    bool ReturnTrueSlot10();
+
+    /* 0x439DB0 (thiscall, one argument; ret 4): virtual slot 13, returns 0 */
+    int ReturnZeroSlot13(int unused);
+
+    /* 0x43A790 (thiscall, one argument; ret 4): virtual slot 17, empty */
+    void NoOpSlot17(int unused);
+
+    /* 0x439DD0 (thiscall, two arguments; ret 8): virtual slot 23, empty */
+    void NoOpSlot23(int a, int b);
+
+    /* 0x439DA0 (thiscall, no arguments; ret 0): virtual slot 28, the kind number of the storage (0xC) */
+    int KindSlot28();
+
+    /* the fields after the interface's 0x178 bytes (see the header comment) */
+    void     *footprint;    /* +0x178: the footprint record of the object (set by slot 7, not rebuilt) */
+    char      pad17C[0x1B0 - 0x17C]; /* +0x17C: not named here (read by the dump, slot 1, not rebuilt) */
+    uint16_t *ids;          /* +0x1B0: the vector of object ids, begin */
+    uint16_t *idsEnd;       /* +0x1B4: the vector of object ids, end */
+    uint16_t *idsCap;       /* +0x1B8: the vector of object ids, capacity */
+};
+
+/* the class adds fields to IBuildingRole (which has fields), so it is not standard layout; the offsets are the original's */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CStorageBuildingRole, footprint) == 0x178, "footprint");
+static_assert(offsetof(CStorageBuildingRole, ids) == 0x1B0, "ids");
+static_assert(offsetof(CStorageBuildingRole, idsEnd) == 0x1B4, "idsEnd");
+static_assert(offsetof(CStorageBuildingRole, idsCap) == 0x1B8, "idsCap");
+#pragma clang diagnostic pop
+
+}
+}
+}
+
+/* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+game::roles::IBuildingRole *CC_THISCALL S4R_CStorageBuildingRole_ScalarDeleting(game::roles::buildings::CStorageBuildingRole *self, unsigned flags);
+void CC_THISCALL S4R_CStorageBuildingRole_DestructorBody(game::roles::buildings::CStorageBuildingRole *self);
+int CC_THISCALL S4R_CStorageBuildingRole_TypeId(game::roles::buildings::CStorageBuildingRole *self);
+void CC_THISCALL S4R_CStorageBuildingRole_StartObjectTask(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *object);
+uint8_t CC_THISCALL S4R_CStorageBuildingRole_ReturnTrueSlot10(game::roles::buildings::CStorageBuildingRole *self);
+int CC_THISCALL S4R_CStorageBuildingRole_ReturnZeroSlot13(game::roles::buildings::CStorageBuildingRole *self, int unused);
+void CC_THISCALL S4R_CStorageBuildingRole_NoOpSlot17(game::roles::buildings::CStorageBuildingRole *self, int unused);
+void CC_THISCALL S4R_CStorageBuildingRole_NoOpSlot23(game::roles::buildings::CStorageBuildingRole *self, int a, int b);
+int CC_THISCALL S4R_CStorageBuildingRole_KindSlot28(game::roles::buildings::CStorageBuildingRole *self);
+
+#endif

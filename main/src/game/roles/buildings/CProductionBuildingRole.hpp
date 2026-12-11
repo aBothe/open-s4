@@ -1,0 +1,126 @@
+/* game/roles/buildings/CProductionBuildingRole.hpp - the production building's role (RTTI CProductionBuildingRole, vtable 0x5C4DAC),
+   see s4.h. The base is IBuildingRole (0x178 bytes); the fields below follow it. The object size is not confirmed (the last
+   field ends at 0x1B0; the factory at 0x424CE0 is not read yet). Three lists of the role: two of object ids (words) at
+   +0x184 and +0x194, one of bytes at +0x1A4; each is a begin, an end and a capacity pointer.
+   Rebuilt here: the scalar deleting destructor (slot 2) and its body (the frees of the lists), the dump (slot 1), the type id
+   (slot 0), the type setter (slot 7), the list searches (slots 13 and 14), the flag marking of the list objects (slot 18),
+   and the slots that return or do nothing (10, 11, 17, 23, 28).
+   Still original: slots 3, 5, 6, 19 and 22, the stream constructor and the factory's inline constructor. */
+#ifndef S4R_CPRODUCTIONBUILDINGROLE_HPP
+#define S4R_CPRODUCTIONBUILDINGROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/IBuildingRole.hpp"
+
+/* CProductionBuildingRole.cpp */
+
+namespace game {
+namespace roles {
+namespace buildings {
+
+class CProductionBuildingRole : public IBuildingRole {
+public:
+    /* 0x4252C0 (thiscall, no arguments; ret 0): the destructor body. Frees the byte list, the second word list and the first
+       word list (0x5AFEF6 on each begin pointer), clears their pointers, and stores the IBuildingRole vptr (0x5C4244) */
+    void Destruct();
+
+    /* 0x4252A0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Runs the body, then
+       frees the object (0x5AFEF6) when bit 0 of the flags is set. Returns the object. */
+    CProductionBuildingRole *ScalarDeleting(unsigned flags);
+
+    /* 0x436160 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump, the constant 2, the bytes
+       at +0x17C and +0x17D, then the three lists: a count and its items, each written between the stream's spaces */
+    void Dump(void *stream);
+
+    /* 0x425260 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x62921C) */
+    int TypeId();
+
+    /* 0x436330 (thiscall, one argument: the building object; ret 4): virtual slot 7, the type setter. The type entry is the
+       record of the table at 0x68CFB0 (848 bytes) at index 83 * (the building's byte +0x20 & 0xF) + its word +0x0C */
+    void SetType(game::simulation::ObjectBase *building);
+
+    /* 0x436DC0 (thiscall, one argument: the kind; ret 4): virtual slot 13. The id of the first object of the second list whose
+       virtual slot 15 returns the argument, or 0 when none */
+    uint32_t FindInSecondList(int kind);
+
+    /* 0x436D10 (thiscall, one argument: the kind; ret 4): virtual slot 14. As slot 13, but the first list is searched too when
+       the second has no match (the first list is at +0x184) */
+    uint32_t FindInEitherList(int kind);
+
+    /* 0x437310 (thiscall, two arguments, the first unused, the second a flag; ret 8): virtual slot 18. Sets (true) or clears
+       the bit 0x10 of field14 of every object of the first and the second list */
+    void SetListMarks(int unused, bool set);
+
+    /* 0x425270 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
+    bool ReturnTrueSlot10();
+
+    /* 0x425280 (thiscall, no arguments; ret 0): virtual slot 11, returns true */
+    bool ReturnTrueSlot11();
+
+    /* 0x436680 (thiscall, one argument, unused; ret 4): virtual slot 17, no-op */
+    void NoOpSlot17(int unused);
+
+    /* 0x425290 (thiscall, two arguments; ret 8): virtual slot 23, no-op */
+    void NoOpSlot23(int a, int b);
+
+    /* 0x425250 (thiscall, no arguments; ret 0): virtual slot 28, returns 4 */
+    int ReturnFourSlot28();
+
+    /* the fields after the base (0x178 bytes) */
+    void    *typeEntry;     /* +0x178: the building type's entry of the table at 0x68CFB0 (848 bytes), set by SetType */
+    uint8_t  workA;         /* +0x17C: a counter of the production (named after the dump; the slot 6 resets it) */
+    uint8_t  workB;         /* +0x17D: a second counter (the slot 6 resets it) */
+    char     pad17E[0x184 - 0x17E];
+    uint16_t *listA;        /* +0x184: the first list of object ids (words): begin */
+    uint16_t *listAEnd;     /* +0x188: the end of the first list */
+    uint16_t *listACap;     /* +0x18C: the end of the first list's storage */
+    char     pad190[0x194 - 0x190];
+    uint16_t *listB;        /* +0x194: the second list of object ids (words): begin */
+    uint16_t *listBEnd;     /* +0x198: the end of the second list */
+    uint16_t *listBCap;     /* +0x19C: the end of the second list's storage */
+    uint8_t   byte1A0;      /* +0x1A0: set by the constructor from its argument (the meaning is not known) */
+    char     pad1A1[0x1A4 - 0x1A1];
+    uint8_t  *listC;        /* +0x1A4: the list of bytes: begin */
+    uint8_t  *listCEnd;     /* +0x1A8: the end of the byte list */
+    uint8_t  *listCCap;     /* +0x1AC: the end of the byte list's storage */
+};
+
+/* the class adds fields to IBuildingRole (which has fields), so it is not standard layout; the offsets are the original's */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(sizeof(IBuildingRole) == 0x178, "IBuildingRole is 0x178 bytes");
+static_assert(offsetof(CProductionBuildingRole, typeEntry) == 0x178, "typeEntry");
+static_assert(offsetof(CProductionBuildingRole, workA) == 0x17C, "workA");
+static_assert(offsetof(CProductionBuildingRole, workB) == 0x17D, "workB");
+static_assert(offsetof(CProductionBuildingRole, listA) == 0x184, "listA");
+static_assert(offsetof(CProductionBuildingRole, listAEnd) == 0x188, "listAEnd");
+static_assert(offsetof(CProductionBuildingRole, listACap) == 0x18C, "listACap");
+static_assert(offsetof(CProductionBuildingRole, listB) == 0x194, "listB");
+static_assert(offsetof(CProductionBuildingRole, listBEnd) == 0x198, "listBEnd");
+static_assert(offsetof(CProductionBuildingRole, listBCap) == 0x19C, "listBCap");
+static_assert(offsetof(CProductionBuildingRole, listC) == 0x1A4, "listC");
+static_assert(offsetof(CProductionBuildingRole, listCEnd) == 0x1A8, "listCEnd");
+static_assert(offsetof(CProductionBuildingRole, listCCap) == 0x1AC, "listCCap");
+#pragma clang diagnostic pop
+
+}
+}
+}
+
+/* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+void CC_THISCALL S4R_CProductionBuildingRole_Destruct(game::roles::buildings::CProductionBuildingRole *self);
+game::roles::buildings::CProductionBuildingRole *CC_THISCALL S4R_CProductionBuildingRole_ScalarDeleting(game::roles::buildings::CProductionBuildingRole *self, unsigned flags);
+void CC_THISCALL S4R_CProductionBuildingRole_Dump(game::roles::buildings::CProductionBuildingRole *self, void *stream);
+int CC_THISCALL S4R_CProductionBuildingRole_TypeId(game::roles::buildings::CProductionBuildingRole *self);
+void CC_THISCALL S4R_CProductionBuildingRole_SetType(game::roles::buildings::CProductionBuildingRole *self, game::simulation::ObjectBase *building);
+uint32_t CC_THISCALL S4R_CProductionBuildingRole_FindInSecondList(game::roles::buildings::CProductionBuildingRole *self, int kind);
+uint32_t CC_THISCALL S4R_CProductionBuildingRole_FindInEitherList(game::roles::buildings::CProductionBuildingRole *self, int kind);
+void CC_THISCALL S4R_CProductionBuildingRole_SetListMarks(game::roles::buildings::CProductionBuildingRole *self, int unused, uint8_t set);
+uint8_t CC_THISCALL S4R_CProductionBuildingRole_ReturnTrueSlot10(game::roles::buildings::CProductionBuildingRole *self);
+uint8_t CC_THISCALL S4R_CProductionBuildingRole_ReturnTrueSlot11(game::roles::buildings::CProductionBuildingRole *self);
+void CC_THISCALL S4R_CProductionBuildingRole_NoOpSlot17(game::roles::buildings::CProductionBuildingRole *self, int unused);
+void CC_THISCALL S4R_CProductionBuildingRole_NoOpSlot23(game::roles::buildings::CProductionBuildingRole *self, int a, int b);
+int CC_THISCALL S4R_CProductionBuildingRole_ReturnFourSlot28(game::roles::buildings::CProductionBuildingRole *self);
+
+#endif

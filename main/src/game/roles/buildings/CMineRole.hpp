@@ -1,0 +1,89 @@
+/* game/roles/buildings/CMineRole.hpp - the mine's building role (RTTI CMineRole, vtable 0x5C5C98), a building role derived from
+   IBuildingRole (game/roles/IBuildingRole.hpp). The object is the 0x178 bytes of IBuildingRole plus the fields below. The object is
+   created by the building code (not rebuilt here; the size is not confirmed: the constructor stores fields up to +0x1A4).
+
+   Rebuilt here (vtable slot, address): 0 (0x434B10) type id, 2 (0x434B30) scalar deleting destructor, 7 (0x434F80) table entry,
+   10 (0x434B20) and 11 (0x435530) return true, 13 (0x434AF0) returns zero, 17 (0x435540) the owner's task, 28 (0x434B00) constant.
+
+   Not rebuilt (original code): slot 1 (0x434D80, the debug dump), slot 3 (0x4352E0), slot 5 (0x435430), slot 6 (0x434FC0, setup),
+   slot 14 (0x435560, search of the id list with a fallback), slot 19 (0x4351A0), slot 22 (0x435CA0), slot 23 (0x435880), and the
+   destructor body (0x434B50, frees the lists at +0x18C and +0x19C). Slots 4, 8, 9, 12, 15, 16, 18, 20, 21, 24-27, 29-31 are the
+   interface's (IBuildingRole). */
+#ifndef S4R_CMINEROLE_HPP
+#define S4R_CMINEROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/IBuildingRole.hpp"
+
+/* CMineRole.cpp */
+
+namespace game {
+namespace roles {
+namespace buildings {
+
+class CMineRole : public game::roles::IBuildingRole {
+public:
+    /* 0x434B10 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629218) */
+    int TypeId();
+
+    /* 0x434B30 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor: runs the original
+       body (0x434B50), then frees the object when bit 0 of the flags is set (game_delete, 0x5AFEF6). Returns the object. */
+    CMineRole *ScalarDeleting(unsigned flags);
+
+    /* 0x434B00 (thiscall, no arguments; ret 0): virtual slot 28, a constant (7). Its meaning is not known. */
+    int Kind();
+
+    /* 0x434F80 (thiscall, one argument: the object; ret 4): virtual slot 7, sets the table entry +0x178 from the object's kind
+       nibble (byte +0x20 & 0xF), its word +0x0C and the table at 0x68CFB0 (entries of 0x350 bytes). Does nothing for null. */
+    void SetTableEntry(game::simulation::ObjectBase *object);
+
+    /* 0x434B20 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
+    bool ReturnTrue();
+
+    /* 0x435530 (thiscall, no arguments; ret 0): virtual slot 11, returns true */
+    bool ReturnTrue11();
+
+    /* 0x434AF0 (thiscall, one argument, unused; ret 4): virtual slot 13, returns zero */
+    int ReturnZero(int unused);
+
+    /* 0x435540 (thiscall, one argument, unused; ret 4): virtual slot 17, the owner's object gets the task 0x10 (SetTaskByManager,
+       0x470C70) unless its flags (+0x14) have bit 0x20000000 */
+    void EnsureOwnerTask(int unused);
+
+    /* the fields after IBuildingRole (0x178 bytes), offsets of the original */
+    void    *tableEntry;      /* +0x178: the table entry of the object (set by SetTableEntry), a 0x350-byte record */
+    uint8_t  byte17C;         /* +0x17C: not named by the rebuilt code */
+    uint16_t word17E;        /* +0x17E: the id of a second object (its search is not rebuilt) */
+    char     pad180[0x188 - 0x180];   /* +0x180: not named by the rebuilt code */
+    uint32_t listWord188;     /* +0x188: the first dword of the list struct (not used by the rebuilt code) */
+    uint16_t *idsBegin;       /* +0x18C: the list of object ids (uint16 each), begin; freed by the destructor body */
+    uint16_t *idsEnd;         /* +0x190: the list end (the count is (end - begin) / 2) */
+};
+
+/* the field offsets (the class adds fields to IBuildingRole, so it is not standard layout; the offsets are the original's) */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CMineRole, tableEntry) == 0x178, "tableEntry");
+static_assert(offsetof(CMineRole, byte17C) == 0x17C, "byte17C");
+static_assert(offsetof(CMineRole, word17E) == 0x17E, "word17E");
+static_assert(offsetof(CMineRole, listWord188) == 0x188, "listWord188");
+static_assert(offsetof(CMineRole, idsBegin) == 0x18C, "idsBegin");
+static_assert(offsetof(CMineRole, idsEnd) == 0x190, "idsEnd");
+#pragma clang diagnostic pop
+
+}
+}
+}
+
+/* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+int CC_THISCALL S4R_CMineRole_TypeId(game::roles::buildings::CMineRole *self);
+game::roles::buildings::CMineRole *CC_THISCALL S4R_CMineRole_ScalarDeleting(game::roles::buildings::CMineRole *self, unsigned flags);
+int CC_THISCALL S4R_CMineRole_Kind(game::roles::buildings::CMineRole *self);
+void CC_THISCALL S4R_CMineRole_SetTableEntry(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object);
+uint8_t CC_THISCALL S4R_CMineRole_ReturnTrue(game::roles::buildings::CMineRole *self);
+uint8_t CC_THISCALL S4R_CMineRole_ReturnTrue11(game::roles::buildings::CMineRole *self);
+int CC_THISCALL S4R_CMineRole_ReturnZero(game::roles::buildings::CMineRole *self, int unused);
+void CC_THISCALL S4R_CMineRole_EnsureOwnerTask(game::roles::buildings::CMineRole *self, int unused);
+
+#endif

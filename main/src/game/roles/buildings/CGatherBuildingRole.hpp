@@ -1,0 +1,95 @@
+/* game/roles/buildings/CGatherBuildingRole.hpp - the gather building's role (RTTI CGatherBuildingRole, vtable 0x5C4D28), see s4.h.
+   The object is 0x180 bytes (the factory at 0x424D50 pushes 0x180): the 0x178 bytes of IBuildingRole, then the fields below.
+   Rebuilt here: the scalar deleting destructor (slot 2) and its body, the dump (slot 1), the type id (slot 0), the
+   start of a gather (slot 19), and the slots that return or do nothing (10, 11, 13, 14, 17, 23, 28).
+   Still original: the state machine (slot 3, 0x4307F0), slots 5, 6 and 22, the type setter (slot 7, 0x430630) and the
+   stream constructor (0x430540). */
+#ifndef S4R_CGATHERBUILDINGROLE_HPP
+#define S4R_CGATHERBUILDINGROLE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+#include "game/roles/IBuildingRole.hpp"
+
+/* CGatherBuildingRole.cpp */
+
+namespace game {
+namespace roles {
+namespace buildings {
+
+class CGatherBuildingRole : public IBuildingRole {
+public:
+    /* 0x4254A0 (thiscall, no arguments; ret 0): the destructor body, stores the IBuildingRole vptr (0x5C4244) */
+    void Destruct();
+
+    /* 0x425480 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Runs the body, then
+       frees the object (0x5AFEF6, cdecl) when bit 0 of the flags is set. Returns the object. */
+    CGatherBuildingRole *ScalarDeleting(unsigned flags);
+
+    /* 0x4305D0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump, then the constant 1 and
+       the word at +0x17C, written as the original's calls give them: " 1 " then " " + word + " " (see the .cpp) */
+    void Dump(void *stream);
+
+    /* 0x425450 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x628AB0) */
+    int TypeId();
+
+    /* 0x430790 (thiscall, two arguments: the building object, the object id; ret 8): virtual slot 19, the start of a gather.
+       Sets byte +0x1D to 1 and the target id, clears bit 0x100 of the target object's field14, then sets the building's
+       task (0x0E when the type entry's count at +0x1E0 is not zero, with state 2; otherwise 0x1F). Returns true. */
+    bool Start(game::simulation::ObjectBase *building, int id);
+
+    /* 0x430A90 (thiscall, no arguments; ret 0): virtual slot 11, returns true */
+    bool ReturnTrueSlot11();
+
+    /* 0x425460 (thiscall, no arguments; ret 0): virtual slot 10, returns true */
+    bool ReturnTrueSlot10();
+
+    /* 0x425410 (thiscall, one argument, unused; ret 4): virtual slot 13, returns 0 */
+    uint32_t ReturnZeroSlot13(int unused);
+
+    /* 0x425420 (thiscall, one argument, unused; ret 4): virtual slot 14, returns the word at +0x17C (the found id) */
+    uint32_t FoundIdSlot14(int unused);
+
+    /* 0x425430 (thiscall, one argument, unused; ret 4): virtual slot 17, no-op */
+    void NoOpSlot17(int unused);
+
+    /* 0x425470 (thiscall, two arguments; ret 8): virtual slot 23, no-op */
+    void NoOpSlot23(int a, int b);
+
+    /* 0x425440 (thiscall, no arguments; ret 0): virtual slot 28, returns 6 */
+    int ReturnSixSlot28();
+
+    /* the fields after the base (0x178 bytes) */
+    void    *typeEntry;     /* +0x178: the building type's entry of the table at 0x68CFB0 (848 bytes), set by the type setter (slot 7) */
+    uint16_t foundId;       /* +0x17C: the id of the object the gather found (slot 6 stores it, slot 14 returns it, the dump writes it) */
+    char     pad17E[0x180 - 0x17E];
+};
+
+/* the class adds fields to IBuildingRole (which has fields), so it is not standard layout; the offsets are the original's */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(sizeof(IBuildingRole) == 0x178, "IBuildingRole is 0x178 bytes");
+static_assert(offsetof(CGatherBuildingRole, typeEntry) == 0x178, "typeEntry");
+static_assert(offsetof(CGatherBuildingRole, foundId) == 0x17C, "foundId");
+#pragma clang diagnostic pop
+static_assert(sizeof(CGatherBuildingRole) == 0x180, "the gather building role is 0x180 bytes");
+
+}
+}
+}
+
+/* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+void CC_THISCALL S4R_CGatherBuildingRole_Destruct(game::roles::buildings::CGatherBuildingRole *self);
+game::roles::buildings::CGatherBuildingRole *CC_THISCALL S4R_CGatherBuildingRole_ScalarDeleting(game::roles::buildings::CGatherBuildingRole *self, unsigned flags);
+void CC_THISCALL S4R_CGatherBuildingRole_Dump(game::roles::buildings::CGatherBuildingRole *self, void *stream);
+int CC_THISCALL S4R_CGatherBuildingRole_TypeId(game::roles::buildings::CGatherBuildingRole *self);
+uint8_t CC_THISCALL S4R_CGatherBuildingRole_Start(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *building, int id);
+uint8_t CC_THISCALL S4R_CGatherBuildingRole_ReturnTrueSlot11(game::roles::buildings::CGatherBuildingRole *self);
+uint8_t CC_THISCALL S4R_CGatherBuildingRole_ReturnTrueSlot10(game::roles::buildings::CGatherBuildingRole *self);
+uint32_t CC_THISCALL S4R_CGatherBuildingRole_ReturnZeroSlot13(game::roles::buildings::CGatherBuildingRole *self, int unused);
+uint32_t CC_THISCALL S4R_CGatherBuildingRole_FoundIdSlot14(game::roles::buildings::CGatherBuildingRole *self, int unused);
+void CC_THISCALL S4R_CGatherBuildingRole_NoOpSlot17(game::roles::buildings::CGatherBuildingRole *self, int unused);
+void CC_THISCALL S4R_CGatherBuildingRole_NoOpSlot23(game::roles::buildings::CGatherBuildingRole *self, int a, int b);
+int CC_THISCALL S4R_CGatherBuildingRole_ReturnSixSlot28(game::roles::buildings::CGatherBuildingRole *self);
+
+#endif
