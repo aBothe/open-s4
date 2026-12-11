@@ -1,0 +1,59 @@
+# Task forces (remaining classes): status
+
+Group: the task forces of game::ai (CAITaskForce and its derived classes, CAITaskForceGroup, CTaskForceWarMachines,
+CTaskForceWarShips). Status of this pass: the base class CAITaskForce and the owner CAITaskForceGroup are partly
+rebuilt. The derived task forces and most of the vtable slots are still original. The in-game tests are still to
+be done (the game was not run in this pass; the build and checkrets are the only checks).
+
+## (a) README rows
+
+| Class | Functions and addresses | Status | What was checked |
+|---|---|---|---|
+| CAITaskForce (vtable 0x5F75FC) | scalar dtor 0x514700 (slot 2), dtor body 0x514720, slot 3 Delete 0x514750, slot 6 RemoveChild 0x5148A0, slot 7 ClearChildren 0x514940, UnlinkPartner 0x5149B0, UnlinkGlobal 0x515530 (cdecl) | partly rebuilt (7 functions) | Disassembly of each function read in full; field offsets pinned with static_assert; callers: all derived dtors call 0x514720 (E8 scan). |
+| CAITaskForceGroup (vtable 0x5F762C) | ctor 0x514C90, dtor body 0x514CC0, ClearAll 0x514D00, AddTaskForce 0x514D30, RemoveTaskForce 0x514D80 | partly rebuilt (5 functions) | Disassembly of each function read in full; size 0x8C from the constructor's zeroing range (static_assert). |
+| CAITaskForceEx (0x5F6988), CAITaskForceReservoir (0x5F6958), CAITaskForceShamans (0x5F766C), CAITaskForceDarkGardeners (0x5F76A0), CAITaskForceManakopters (0x5F7638), CAITaskForceSquad (0x5F7810), CAITaskForcePriests (0x5F7844), CAITaskForcePriestsMaya (0x5F78BC), CAITaskForcePriestsRoman (0x5F7934), CAITaskForcePriestsTrojan (0x5F7880), CAITaskForcePriestsViking (0x5F78F8), CTaskForceWarMachines (0x5F7708), CTaskForceWarShips (0x5F76D4) | none | original | Vtables and RTTI only. Their constructors and destructors are the 0x50xxxx-0x516Dxx functions that call the base dtor body 0x514720. Not analysed yet, so left out. |
+| CAITaskForceGroup slots 0 and 1 | 0x514DE0, 0x514ED0 | original | Not analysed. |
+
+Left out of this pass (not finished with confidence): the save and load of a task force (CAITaskForce slots 0 and 1,
+0x514A90 and 0x514B70: they write and read chunk ids 0xA59E0100-0xA59E0103 through the stream object's vtable), the
+task force creation (CAITaskForceGroup::CreateTaskForce 0x514CD0, which calls the factory 0x515060), and the
+slot-5 check 0x5147B0.
+
+## (b) BUGS rows
+
+| No. | Function and address | Finding | Kept / fixed / not rebuilt |
+|---|---|---|---|
+| (blank) | debug check after UnlinkGlobal, 0x5155A0 (not rebuilt) | The check walks the global list from head 0x807078 and counts it, then compares that with the result of 0x5154E0 (TotalNumberOfTaskForces). It logs "%i task forces." when they agree and "%i task forces, but TotalNumberOfTaskForces() returns %i!" when they differ. Not verified yet whether a caller uses it; the check itself is not rebuilt. | not rebuilt |
+
+No other bug was found in the rebuilt functions.
+
+## (c) Hook names added (dllmain.cpp, block "task forces, group A-C")
+
+- CAITaskForce::ScalarDtor (0x514700)
+- CAITaskForce::DtorBody (0x514720)
+- CAITaskForce::Delete (0x514750)
+- CAITaskForce::RemoveChild (0x5148A0)
+- CAITaskForce::ClearChildren (0x514940)
+- CAITaskForce::UnlinkPartner (0x5149B0)
+- CAITaskForce::UnlinkGlobal (0x515530)
+- CAITaskForceGroup::Construct (0x514C90)
+- CAITaskForceGroup::DtorBody (0x514CC0)
+- CAITaskForceGroup::ClearAll (0x514D00)
+- CAITaskForceGroup::AddTaskForce (0x514D30)
+- CAITaskForceGroup::RemoveTaskForce (0x514D80)
+
+## (d) Still original, and why
+
+- All derived task forces (CAITaskForceEx and the rest in the table above): their vtables are read, but their own
+  functions are not analysed yet. Their destructors call the rebuilt base body 0x514720.
+- CAITaskForce slots 0 and 1 (save and load, 0x514A90, 0x514B70): they use the stream object's vtable with the
+  chunk ids; the stream class is not identified yet.
+- CAITaskForce slots 4, 5, 8, 9, 10 (0x50CAF0, 0x5147B0, 0x50CB00, 0x50CB10, 0x5B037A): slots 4, 8 and 9 are shared
+  stubs of several classes (they appear in other vtables too); slot 5 (0x5147B0) is a search with a mode argument
+  that is not analysed yet; slot 10 (0x5B037A) is not a task force function (not yet checked whether it is _purecall).
+- Helpers 0x514870, 0x514910, 0x514A30: they call 0x508400, 0x508230, 0x5082E0, 0x508330 and 0x5082F0, which are not
+  analysed (the AI entity lookup of the info records). They stay original.
+- CAITaskForceGroup::CreateTaskForce 0x514CD0: calls the factory 0x515060 (not analysed).
+- The base task force's member nodes (child list) have no class yet: their links are raw pointers in the header.
+- The flag word at +0x38 of CAITaskForce (bit 0x2000 set by 0x514A80, the bits set by 0x514C50 with the global
+  0x7D8950 AI tick) is not named; those functions are not rebuilt.
