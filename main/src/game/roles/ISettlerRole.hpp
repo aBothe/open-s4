@@ -45,6 +45,23 @@ public:
        False at once when the byte at the settler's queue node + 0x0C is not 7; otherwise true, after the walk (see
        ISettlerRole.cpp) */
     bool WalkCheck(game::simulation::ObjectBase *settler);
+
+    /* the record of the walk table at 0x732F80 (8 bytes each): the dword at +0 (the sound id), the byte at +4 (the chance
+       of the step, 100 = always) and the byte at +5 (the settler's walk byte +0x24 must match it) */
+    struct WalkRecord {
+        int32_t value;
+        uint8_t kind;
+        uint8_t flag;
+    };
+
+    /* 0x474310 (cdecl, two arguments: the index, the output record; ret 0): copies the walk record at the index (the
+       settler's word +0x26). Only called by WalkStep. */
+    static void LookupWalkRecord(unsigned index, WalkRecord *out);
+
+    /* 0x458CE0 (thiscall, the settler; ret 4): the base step of the walk of the settler roles. Sets the role's word +8 to
+       the ticks since the settler's last step (the settler's dword at +0x2C), then the state switch (see ISettlerRole.cpp).
+       CHouseWorkerRole::TickStep calls it. */
+    void WalkStep(game::simulation::ObjectBase *settler);
     /* 0x459790 (thiscall, three arguments: the settler, the kind, the flag; ret 0xC): the release of one kind: the role's
        slot 21 gives the object id of the kind (0 = none, 0xFFFF = no object); the object gets its release (slot 16, or
        0x41A8C0 when the flag is set), then the role's slot 20 runs with (kind, 0) */
@@ -133,6 +150,9 @@ static_assert(offsetof(ISettlerRole, walkX) == 0x24, "walkX");
 static_assert(offsetof(ISettlerRole, walkY) == 0x28, "walkY");
 static_assert(offsetof(ISettlerRole, walkStepX) == 0x2C, "walkStepX");
 static_assert(sizeof(ISettlerRole) == 0x30, "the derived roles start at 0x30");
+static_assert(sizeof(ISettlerRole::WalkRecord) == 8, "the walk table has 8-byte records");
+static_assert(offsetof(ISettlerRole::WalkRecord, kind) == 4, "kind");
+static_assert(offsetof(ISettlerRole::WalkRecord, flag) == 5, "flag");
 
 }
 }
@@ -147,5 +167,7 @@ uint8_t CC_THISCALL S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, 
 uint8_t CC_THISCALL S4R_ISettlerRole_WalkCheck(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_ISettlerRole_ReleaseKind(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int kind, int flag);
 uint8_t CC_THISCALL S4R_ISettlerRole_ReleaseBase(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value);
+void CC_THISCALL S4R_ISettlerRole_WalkStep(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
+void CC_CDECL S4R_ISettlerRole_LookupWalkRecord(unsigned index, game::roles::ISettlerRole::WalkRecord *out);
 
 #endif

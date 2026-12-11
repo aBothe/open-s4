@@ -1,4 +1,4 @@
-# Bugs and quirks of the original
+﻿# Bugs and quirks of the original
 
 Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour so the game behaves exactly as before; the source marks each place with a comment. New findings are added here.
 
@@ -126,6 +126,8 @@ Found while rebuilding. Unless noted, the rebuilt code **keeps** the behaviour s
 | 121 | CPileManager::Create 0x41B1D0 (`game/CPileManager.cpp`) | The object id from AllocObjectId is not checked. When no id is free the function gets -1 and builds the pile with id -1 anyway. | kept |
 | 122 | CPileManager::Create 0x41B1D0 (`game/CPileManager.cpp`) | When the pool block is NULL the owned role is freed through its slot 19 and the id is still returned, but the id is never released. A NULL block cannot come from CPile::AllocBlock (0x41A080): an empty list after the refill reads the link of a NULL head and crashes first, so this path is not reached in practice. | kept |
 | 123 | role factory 0x41B2D0 (`game/roles/piles/PileRoleFactory.cpp`) | A kind above 5 (or a failed role allocation) makes the factory return NULL. For a kind above 5 it first reports "Internal Error (P0)" through BBSupportDbgReport and runs int3 when the report answers 1, which stops the game without a debugger. The creation then builds the pile with a NULL role, and CPile::Construct calls the role's slot 9 without a check (an access violation). | kept |
+| 124 | ISettlerRole::WalkStep 0x458CE0 (`game/roles/ISettlerRole.cpp`) | The divisors are not checked: byte +7 of the role (cases A, B, C) and byte +6 (case B) are divided by with `idiv`/`div` with no zero test, so a zero role byte is a CPU divide error in the original. Read from the listing; the settlers' role values that are zero were not checked in a run. | kept (not run) |
+| 125 | ISettlerRole::WalkStep 0x458CE0 | Case B and C store the walk byte as the remainder and then set it to 1 when the remainder is 0 (the `test dl,dl` / `mov byte [esi+0x24],1` pair), while case A has no such fallback: the two walk paths disagree on a zero remainder. | kept |
 
 Differences introduced by the rebuild itself (not bugs of the original): the compiled vtable of CStateMDRandomMapParameters (built with -fno-rtti) has no MSVC RTTI locator, so the game's dynamic_cast on the state crashed the Random Maps OK path (random-map.ps1 failed from b061d4f). The constructor sets the game's vptr 0x5DA114 first (commit 325977d). CHouseWorkerRole does the same; the other rebuilt state classes built from C++ constructors were not checked for it.
 
