@@ -1,0 +1,167 @@
+/* game/roles/IBuildingRole.hpp - the building role interface (RTTI IBuildingRole, vtable 0x5C4244), the shared layer of the building
+   roles (game/roles/buildings/ derives from it). The building object (CBuilding, game/CBuilding.hpp) holds the role at +0x58.
+   The role has no C++ virtuals: the vptr at +0x00 is stored by the class (0x41CFB0), the slots are called through VFUNC.
+
+   Vtable slots (index = offset / 4), the ones rebuilt here:
+     1  0x429070  debug dump to the ostream (Dump)  2  0x41CFB0  scalar deleting destructor
+     4  0x429E00  base step (BaseStep)               9  0x41CEC0  no-op          12  0x41CED0  no-op
+    15  0x41CEE0  returns false                     16  0x41CEF0  calls slot 14
+    18  0x41CF80  no-op                             19  0x41CF90  calls slot 18, returns true
+    20  0x42A630  init (Init)                       21  0x41CF00  calls slot 20 with targetId
+    27  0x4297D0  scaled count (ScaledCount)        29  0x42A680  no-op          31  0x41CF10  no-op
+   Kept original: slot 0 (ObjectBase::StampValue, 0x40C510), slot 8 0x4295A0, slot 24 0x429800, slot 25 0x429670,
+   slot 26 0x429A50, slot 30 0x429520 (not analyzed in this pass); the pure stub 0x5B037A in the other slots;
+   the header call 0x408740 inside the dump (it runs slot 0 and writes the stream's first part).
+
+   Fields, from the base step 0x429E00, the slots above and the dump 0x429070 (the dump's order gives the printed type of
+   each field). The names come from the use; the meaning of the job and sound parts is a guess (see the field comments). */
+#ifndef S4R_IBUILDINGROLE_HPP
+#define S4R_IBUILDINGROLE_HPP
+
+#include "msvc6.h"
+
+/* IBuildingRole.cpp */
+
+namespace game {
+namespace simulation {
+class CBuilding;
+}
+}
+
+namespace game {
+namespace roles {
+
+class IBuildingRole {
+public:
+    /* one job of the building, eight bytes, ten of them at +0x4C: the job id (the second argument of the graphics job count
+       0x586140) and the counter of the job's cycle */
+    struct Job {
+        uint32_t job;       /* +0x00 of the entry: the job id */
+        uint32_t counter;   /* +0x04 of the entry: the counter, wraps at the job's count */
+    };
+
+    /* one sound entry of the building, 0x14 bytes, ten of them at +0x9C. Fields by the base step's offsets */
+    struct SoundSlot {
+        uint8_t  active;       /* +0x00: nonzero when the entry runs */
+        uint8_t  counter;      /* +0x01: countdown (mode 1) or cycle counter (mode 2) */
+        uint8_t  mode;         /* +0x02: 0, 1 or 2: how the job counter advances */
+        uint8_t  base;         /* +0x03: the base of the random delay (mode 1) */
+        char     pad04[4];
+        uint8_t  limit;        /* +0x08: the job count limit (mode 1 and 2), set by the activation */
+        uint8_t  rate;         /* +0x09: the rate counter of the kinds 0 and 1 (every third step) */
+        char     pad0A[2];
+        uint32_t soundId;      /* +0x0C: the sound played (the count of the entry; 0 = none) */
+        uint8_t  chance;       /* +0x10: percent chance of the sound (100 = always) */
+        uint8_t  trigger;      /* +0x11: the job counter value that plays the sound */
+        char     pad12[2];
+    };
+
+    /* 0x41CFB0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Sets the vptr to
+       0x5C4244; with bit 0 of the flags the block is freed (0x5AFEF6, cdecl). Returns the object. */
+    IBuildingRole *ScalarDeleting(unsigned flags);
+
+    /* 0x429070 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump of the role's fields to the stream */
+    void Dump(void *stream);
+
+    /* 0x429E00 (thiscall, one argument: the building; ret 4): virtual slot 4, the base step of all the building roles.
+       It takes the ticks since the last step (the building's dword at +0x2C), then runs the ten sound entries, then the
+       level part of the role (the level, the cycle and the extra sound). */
+    void BaseStep(game::simulation::CBuilding *building);
+
+    /* 0x42A630 (thiscall, one argument, unused; ret 4): virtual slot 20, the init. Sets active = 1, flag05 = 0 and targetId = 0,
+       calls SetTaskByManager(1) on the object of ownerId, then byte1D = 0. */
+    void Init();
+
+    /* 0x4297D0 (thiscall, one argument: n; ret 4): virtual slot 27. 0 for n <= 0, else (n - 5) / 2 when that is positive, else 1 */
+    static int ScaledCount(int n);
+
+    /* the fields */
+    void     *vtable;            /* +0x00: the vptr of IBuildingRole (0x5C4244), stored by ScalarDeleting */
+    uint8_t   active;            /* +0x04: set to 1 by Init (the role runs); printed by the dump */
+    uint8_t   flag05;            /* +0x05: cleared by Init; printed by the dump */
+    uint16_t  ownerId;           /* +0x06: the object id of the building the role serves (index of the object table) */
+    uint16_t  targetId;          /* +0x08: the id of the object the role works on (0 = none) */
+    int16_t   ticks;             /* +0x0A: the ticks since the last base step (16 bits; the dump prints it as signed) */
+    uint16_t  word0C;            /* +0x0C: printed by the dump; the building's state test reads the building's own word here */
+    char      pad0E[0x10 - 0x0E];
+    int32_t   field10;           /* +0x10: printed by the dump (not used by the rebuilt code) */
+    uint16_t  word14;            /* +0x14: printed by the dump (not used by the rebuilt code) */
+    uint16_t  word16;            /* +0x16: printed by the dump */
+    uint16_t  word18;            /* +0x18: printed by the dump */
+    uint16_t  word1A;            /* +0x1A: printed by the dump */
+    uint8_t   byte1C;            /* +0x1C: printed by the dump as a bool */
+    uint8_t   byte1D;            /* +0x1D: cleared by Init; printed by the dump as a bool */
+    char      pad1E[0x4C - 0x1E];
+    Job       jobs[10];          /* +0x4C: the ten job counters */
+    SoundSlot soundSlots[10];    /* +0x9C: the ten sound entries */
+    uint8_t   level;             /* +0x164: the level of the role (the resource id of the level's graphics count) */
+    uint8_t   levelLimit;        /* +0x165: the level's count of steps before the level advances */
+    uint8_t   levelCounter;      /* +0x166: the steps of the level so far */
+    uint8_t   cycle;             /* +0x167: the cycle of the extra sound */
+    uint16_t  word168;           /* +0x168: printed by the dump */
+    uint16_t  word16A;           /* +0x16A: printed by the dump */
+    uint8_t   levelFlags;        /* +0x16C: bit 0 = the level part runs, bit 0x40 = the second level is set up */
+    uint8_t   nextLimit;         /* +0x16D: the level limit of the first level (copied at the advance) */
+    char      pad16E[0x170 - 0x16E];
+    uint32_t  extraSoundId;      /* +0x170: the sound of the cycle (0 = none) */
+    uint8_t   extraChance;       /* +0x174: percent chance of the cycle's sound (100 = always) */
+    uint8_t   extraTrigger;      /* +0x175: the cycle value that plays the sound */
+
+    /* the virtual slots that forward, or do nothing (their bodies are in IBuildingRole.cpp) */
+    void NoOpSlot9();                                   /* slot 9 (0x41CEC0), no arguments */
+    void NoOpSlot12();                                  /* slot 12 (0x41CED0), no arguments */
+    bool ReturnFalse(int unused);                       /* slot 15 (0x41CEE0), one argument */
+    void ForwardSlot14(int value);                      /* slot 16 (0x41CEF0): calls slot 14 with the value */
+    void NoOpSlot18(int a, int b);                      /* slot 18 (0x41CF80), two arguments */
+    bool ForwardSlot18(int a, int b);                   /* slot 19 (0x41CF90): calls slot 18 with (a, 0), returns true */
+    void ForwardSlot20(int unused);                     /* slot 21 (0x41CF00): calls slot 20 with the targetId */
+    void NoOpSlot29(int unused);                        /* slot 29 (0x42A680), one argument */
+    void NoOpSlot31(int a, int b);                      /* slot 31 (0x41CF10), two arguments */
+};
+
+static_assert(offsetof(IBuildingRole, vtable) == 0x00, "vtable");
+static_assert(offsetof(IBuildingRole, active) == 0x04, "active");
+static_assert(offsetof(IBuildingRole, flag05) == 0x05, "flag05");
+static_assert(offsetof(IBuildingRole, ownerId) == 0x06, "ownerId");
+static_assert(offsetof(IBuildingRole, targetId) == 0x08, "targetId");
+static_assert(offsetof(IBuildingRole, ticks) == 0x0A, "ticks");
+static_assert(offsetof(IBuildingRole, word0C) == 0x0C, "word0C");
+static_assert(offsetof(IBuildingRole, field10) == 0x10, "field10");
+static_assert(offsetof(IBuildingRole, word14) == 0x14, "word14");
+static_assert(offsetof(IBuildingRole, word1A) == 0x1A, "word1A");
+static_assert(offsetof(IBuildingRole, byte1C) == 0x1C, "byte1C");
+static_assert(offsetof(IBuildingRole, byte1D) == 0x1D, "byte1D");
+static_assert(offsetof(IBuildingRole, jobs) == 0x4C, "jobs");
+static_assert(offsetof(IBuildingRole, soundSlots) == 0x9C, "soundSlots");
+static_assert(offsetof(IBuildingRole, level) == 0x164, "level");
+static_assert(offsetof(IBuildingRole, cycle) == 0x167, "cycle");
+static_assert(offsetof(IBuildingRole, word168) == 0x168, "word168");
+static_assert(offsetof(IBuildingRole, word16A) == 0x16A, "word16A");
+static_assert(offsetof(IBuildingRole, levelFlags) == 0x16C, "levelFlags");
+static_assert(offsetof(IBuildingRole, nextLimit) == 0x16D, "nextLimit");
+static_assert(offsetof(IBuildingRole, extraSoundId) == 0x170, "extraSoundId");
+static_assert(offsetof(IBuildingRole, extraChance) == 0x174, "extraChance");
+static_assert(offsetof(IBuildingRole, extraTrigger) == 0x175, "extraTrigger");
+static_assert(sizeof(IBuildingRole::SoundSlot) == 0x14, "SoundSlot is 0x14 bytes");
+static_assert(sizeof(IBuildingRole::Job) == 0x08, "Job is 8 bytes");
+
+}
+}
+
+/* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
+game::roles::IBuildingRole *CC_THISCALL S4R_IBuildingRole_ScalarDeleting(game::roles::IBuildingRole *self, unsigned flags);
+void CC_THISCALL S4R_IBuildingRole_Dump(game::roles::IBuildingRole *self, void *stream);
+void CC_THISCALL S4R_IBuildingRole_BaseStep(game::roles::IBuildingRole *self, game::simulation::CBuilding *building);
+void CC_THISCALL S4R_IBuildingRole_Init(game::roles::IBuildingRole *self, int unused);
+int CC_THISCALL S4R_IBuildingRole_ScaledCount(game::roles::IBuildingRole *self, int n);
+void CC_THISCALL S4R_IBuildingRole_NoOpSlot9(game::roles::IBuildingRole *self);
+void CC_THISCALL S4R_IBuildingRole_NoOpSlot12(game::roles::IBuildingRole *self);
+uint8_t CC_THISCALL S4R_IBuildingRole_ReturnFalse(game::roles::IBuildingRole *self, int unused);
+void CC_THISCALL S4R_IBuildingRole_ForwardSlot14(game::roles::IBuildingRole *self, int value);
+void CC_THISCALL S4R_IBuildingRole_NoOpSlot18(game::roles::IBuildingRole *self, int a, int b);
+uint8_t CC_THISCALL S4R_IBuildingRole_ForwardSlot18(game::roles::IBuildingRole *self, int a, int b);
+void CC_THISCALL S4R_IBuildingRole_ForwardSlot20(game::roles::IBuildingRole *self, int unused);
+void CC_THISCALL S4R_IBuildingRole_NoOpSlot29(game::roles::IBuildingRole *self, int unused);
+void CC_THISCALL S4R_IBuildingRole_NoOpSlot31(game::roles::IBuildingRole *self, int a, int b);
+
+#endif

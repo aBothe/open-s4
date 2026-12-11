@@ -145,6 +145,8 @@
 #include "game/roles/settlers/CMushroomFarmerRole.hpp"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/roles/settlers/CThiefRole.hpp"
+#include "game/roles/IBuildingRole.hpp"
+#include "game/roles/IPileRole.hpp"
 #include "game/roles/settlers/CSlaveRole.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
@@ -1630,6 +1632,24 @@ static const hooks::Hook kHooks[] = {
     {0x0045CFF0, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)S4R_CShamanRole_CreateWalk, "CShamanRole::CreateWalk"},
     {0x0045D010, {0x33, 0xC0, 0x66, 0x8B, 0x41}, (void *)S4R_CShamanRole_Release, "CShamanRole::Release"},
     {0x0045D050, {0x85, 0xC9, 0x74, 0x04, 0x8D}, (void *)S4R_CShamanRole_SecondaryBase, "CShamanRole::SecondaryBase"},
+    {0x004193E0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_IPileRole_BaseStep, "IPileRole::BaseStep"},
+    {0x00419400, {0x32, 0xC0, 0xC2, 0x08, 0x00}, (void *)S4R_IPileRole_Slot18Query, "IPileRole::Slot18Query"},
+    {0x00419410, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_IPileRole_ScalarDeleting, "IPileRole::ScalarDeleting"},
+    {0x0041BFB0, {0x8B, 0x44, 0x24, 0x04, 0x66}, (void *)S4R_IPileRole_Attach, "IPileRole::Attach"},
+    {0x0041CEC0, {0xC3, 0x90, 0x90, 0x90, 0x90}, (void *)S4R_IBuildingRole_NoOpSlot9, "IBuildingRole::NoOpSlot9"},
+    {0x0041CED0, {0xC3, 0x90, 0x90, 0x90, 0x90}, (void *)S4R_IBuildingRole_NoOpSlot12, "IBuildingRole::NoOpSlot12"},
+    {0x0041CEE0, {0x32, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_IBuildingRole_ReturnFalse, "IBuildingRole::ReturnFalse"},
+    {0x0041CEF0, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_IBuildingRole_ForwardSlot14, "IBuildingRole::ForwardSlot14"},
+    {0x0041CF00, {0x8B, 0x01, 0x33, 0xD2, 0x66}, (void *)S4R_IBuildingRole_ForwardSlot20, "IBuildingRole::ForwardSlot20"},
+    {0x0041CF10, {0xC2, 0x08, 0x00, 0x90, 0x90}, (void *)S4R_IBuildingRole_NoOpSlot31, "IBuildingRole::NoOpSlot31"},
+    {0x0041CF80, {0xC2, 0x08, 0x00, 0x90, 0x90}, (void *)S4R_IBuildingRole_NoOpSlot18, "IBuildingRole::NoOpSlot18"},
+    {0x0041CF90, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_IBuildingRole_ForwardSlot18, "IBuildingRole::ForwardSlot18"},
+    {0x0041CFB0, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_IBuildingRole_ScalarDeleting, "IBuildingRole::ScalarDeleting"},
+    {0x00429070, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_IBuildingRole_Dump, "IBuildingRole::Dump"},
+    {0x004297D0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_IBuildingRole_ScaledCount, "IBuildingRole::ScaledCount"},
+    {0x00429E00, {0xA1, 0xC0, 0x26, 0xA3, 0x00}, (void *)S4R_IBuildingRole_BaseStep, "IBuildingRole::BaseStep"},
+    {0x0042A630, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_IBuildingRole_Init, "IBuildingRole::Init"},
+    {0x0042A680, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_IBuildingRole_NoOpSlot29, "IBuildingRole::NoOpSlot29"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 

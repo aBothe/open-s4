@@ -1,0 +1,70 @@
+/* IPileRole.cpp - IPileRole (IPileRole.hpp): 0x4193E0 (slot 4), 0x41BFB0 (slot 9), 0x419400 (slot 18), 0x419410 (slot 19) */
+#include "s4.h"
+#include "game/roles/IPileRole.hpp"
+#include "game/CPile.hpp"
+
+/* original function still called (its stack cleanup as in the disassembly) */
+#define ORIG_5AFEF6  ((void (CC_CDECL *)(void *))0x005AFEF6)  /* ret 0: the game's operator delete wrapper (calls 0x5B062E) */
+
+/* flag bit of the scalar deleting destructor: free the block */
+#define PILEROLE_DELETE_FLAG 0x01
+
+namespace game {
+namespace roles {
+
+/* 0x4193E0 (thiscall, one argument; ret 4): the base step of the normal pile roles (slot 4); no work */
+void IPileRole::BaseStep(void *arg)
+{
+    (void)arg;
+}
+
+/* 0x41BFB0 (thiscall, one argument: the pile; ret 4): the attach (slot 9); no work */
+void IPileRole::Attach(game::simulation::CPile *pile)
+{
+    (void)pile;
+}
+
+/* 0x419400 (thiscall, two arguments; ret 8): slot 18, returns false */
+uint8_t IPileRole::Slot18Query(void *a, void *b)
+{
+    (void)a;
+    (void)b;
+    return 0;
+}
+
+/* 0x419410 (thiscall, one argument: the flags; ret 4): slot 19, the scalar deleting destructor. The vtable is stored
+   first, as in the original; the block is freed only with bit 0 of the flags. */
+IPileRole *IPileRole::ScalarDeleting(uint8_t flags)
+{
+    *reinterpret_cast<uintptr_t *>(this) = kVtable;
+    if ((flags & PILEROLE_DELETE_FLAG) != 0)
+        ORIG_5AFEF6(this);
+    /* no tail jump: the thunk keeps its own ret 4 (the original returns the object in eax) */
+    __asm__ __volatile__("" ::: "memory");
+    return this;
+}
+
+}
+}
+
+CC_THISCALL void S4R_IPileRole_BaseStep(game::roles::IPileRole *self, void *arg)
+{
+    self->BaseStep(arg);
+}
+
+CC_THISCALL void S4R_IPileRole_Attach(game::roles::IPileRole *self, game::simulation::CPile *pile)
+{
+    self->Attach(pile);
+}
+
+CC_THISCALL uint8_t S4R_IPileRole_Slot18Query(game::roles::IPileRole *self, void *a, void *b)
+{
+    return self->Slot18Query(a, b);
+}
+
+CC_THISCALL game::roles::IPileRole *S4R_IPileRole_ScalarDeleting(game::roles::IPileRole *self, uint8_t flags)
+{
+    game::roles::IPileRole *result = self->ScalarDeleting(flags);
+    __asm__ __volatile__("" ::: "memory");
+    return result;
+}

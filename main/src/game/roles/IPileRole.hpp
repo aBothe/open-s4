@@ -1,0 +1,62 @@
+/* game/roles/IPileRole.hpp - the pile role interface (RTTI IPileRole, vtable 0x5C3708), the base of the pile roles
+   (CAnyWherePileRole, CBuildingSitePileRole, CDeliverPileRole, CProductionPileRole, CStoragePileRole, CTradePileRole).
+   The role object is owned by a CPile (the role at +0x58 of the pile, see game/CPile.hpp); the pile calls the role's
+   slot 9 when it is constructed and the role's slot 19 when an owned role is freed.
+   Layout: the vtable at +0x00 (the object has no vptr member, as in ISettlerRole), the word at +0x04 that the save
+   (slot 1) writes and the load (0x41BE40) reads back. The derived pile roles add their own fields after it.
+   Rebuilt here: slot 4 (0x4193E0, the base step of the four normal pile classes), slot 9 (0x41BFB0, the attach),
+   slot 18 (0x419400) and slot 19 (0x419410, the scalar deleting destructor). The rest: see IPileRole.cpp. */
+#ifndef S4R_IPILEROLE_HPP
+#define S4R_IPILEROLE_HPP
+
+#include "msvc6.h"
+
+/* IPileRole.cpp */
+
+namespace game {
+namespace simulation {
+class CPile;
+}
+namespace roles {
+
+class IPileRole {
+public:
+    /* the vtable of the interface (RTTI IPileRole); the constructor 0x419490 and the deleting destructor store it */
+    static constexpr uintptr_t kVtable = 0x005C3708;
+
+    /* 0x4193E0 (thiscall, one argument; ret 4): virtual slot 4, the base step. The four normal pile classes use it
+       unchanged (the step does nothing); the argument is not read. */
+    void BaseStep(void *arg);
+
+    /* 0x41BFB0 (thiscall, one argument: the pile; ret 4): virtual slot 9, the attach. The pile's constructor calls it
+       with the pile (CPile::Construct); the interface does nothing with it. */
+    void Attach(game::simulation::CPile *pile);
+
+    /* 0x419400 (thiscall, two arguments; ret 8): virtual slot 18. Returns false (xor al, al); the two arguments are not
+       read. Name not known: see UNCERTAIN in the report. */
+    uint8_t Slot18Query(void *a, void *b);
+
+    /* 0x419410 (thiscall, one argument: the flags byte; ret 4): virtual slot 19, the scalar deleting destructor. Stores
+       the interface's vtable, then with bit 0 of the flags the block is freed through 0x5AFEF6 (the game's operator
+       delete wrapper). Returns the object in eax. */
+    IPileRole *ScalarDeleting(uint8_t flags);
+
+    /* +0x00: the vtable (kVtable); not a C++ member here, the layout of the original is kept */
+    char     pad0[4];
+    /* +0x04: a word of the role that the save (slot 1, 0x41BE90) writes as text and the load (0x41BE40) reads back;
+       its meaning is not known, the name comes from those two functions */
+    uint16_t savedWord;
+};
+
+static_assert(offsetof(IPileRole, savedWord) == 0x04, "savedWord");
+
+}
+}
+
+/* the hook entries (thiscall) */
+void CC_THISCALL S4R_IPileRole_BaseStep(game::roles::IPileRole *self, void *arg);
+void CC_THISCALL S4R_IPileRole_Attach(game::roles::IPileRole *self, game::simulation::CPile *pile);
+uint8_t CC_THISCALL S4R_IPileRole_Slot18Query(game::roles::IPileRole *self, void *a, void *b);
+game::roles::IPileRole *CC_THISCALL S4R_IPileRole_ScalarDeleting(game::roles::IPileRole *self, uint8_t flags);
+
+#endif
