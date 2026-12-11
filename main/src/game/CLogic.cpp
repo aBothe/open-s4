@@ -9,6 +9,7 @@
  * exactly as the original draws them.
  */
 #include "s4.h"
+#include "msvc6_vector.h"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CSoundManager.hpp"
 #include "game/CLogic.hpp"
@@ -27,11 +28,13 @@ using game::simulation::CLogic;
 #define g_playerActive(n)  GAME_VAR(uint8_t, 0x007D19DC + 0x30 * (n))
 #define g_pGameClock       GAME_VAR(char *, 0x00A32A04) /* +0x20: current tick */
 
-/* the selection (object at 0x794B98): +0x50 mode, +0x74/+0x78 std::vector<uint16_t> of object ids */
+/* the selection (object at 0x794B98): +0x50 mode; the std::vector<uint16_t> of object ids is the msvc6::Vector at 0x794C08
+   (allocator +0, first +4, last +8, end +0xC: the original loads 0x794C08 as the vector's this pointer) */
 #define g_selection        ((void *)0x00794B98)
 #define g_selectionMode    GAME_VAR(int, 0x00794BE8)
-#define g_selectionBegin   GAME_VAR(uint16_t *, 0x00794C0C)
-#define g_selectionEnd     GAME_VAR(uint16_t *, 0x00794C10)
+#define g_selectionIds     GAME_VAR(msvc6::Vector<uint16_t>, 0x00794C08)
+#define g_selectionBegin   (g_selectionIds.first)
+#define g_selectionEnd     (g_selectionIds.last)
 
 /* the map: size x size cells */
 #define g_mapSize          GAME_VAR(int, 0x006829A8)
