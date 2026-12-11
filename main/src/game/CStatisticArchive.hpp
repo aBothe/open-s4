@@ -1,0 +1,79 @@
+/* game/CStatisticArchive.hpp - CStatisticArchive (RTTI, vtable 0x5D7E00): the archive of the statistics of the game, one
+ * object at 0x79F3C8 (a global; the byte scan finds the address at 0x4B293D, 0x4E5A49 and 0x4E61CC, not checked as code).
+ * Its constructor (0x4BA960) fills three tables of 0x1B90 dwords (0x6E40 bytes each) with zeros and sets the small
+ * header values below; the vtable has two slots: Load (0x4BAA20) and Save (0x4BAAE0), both stdcall with the object
+ * and the stream as two arguments (ret 8). The archive is written as a flag (1 = data follows), five dwords (Save
+ * writes 9, 0x31, 0x10, 0x10, 0x10; Load reads them and does not check them) and four blocks: 0x6E40 bytes at +0x44,
+ * 0x6E40 at +0x6E84, 0x6E40 at +0xDCC4 and 0xC4 at +0x14B04. Load reads the blocks only when the flag is 1.
+ * The header values are named by their place in the constructor (their meaning is not known).
+ * Namespace game::simulation, next to CStatistic (the statistics that it archives). */
+#ifndef S4R_CSTATISTICARCHIVE_HPP
+#define S4R_CSTATISTICARCHIVE_HPP
+
+#include "msvc6.h"
+
+namespace game::simulation {
+
+#define VTBL_CStatisticArchive   ((const void *)0x005D7E00)
+#define CSTATISTICARCHIVE_TAG    0x2D6ECC9Bu  /* the tag dword before the archive (Load checks it, Save writes it) */
+#define CSTATISTICARCHIVE_BLOCK  0x6E40u      /* the size of the three big tables */
+
+class CStatisticArchive {
+public:
+    static CStatisticArchive &Instance() { return GAME_VAR(CStatisticArchive, 0x0079F3C8); } /* the global object */
+
+    const void *vtable;      /* +0x00: VTBL_CStatisticArchive */
+    int32_t     head04;      /* +0x04: 0xA (the constructor) */
+    int32_t     head08;      /* +0x08: 0 */
+    int32_t     head0C;      /* +0x0C: -1 */
+    int32_t     head10;      /* +0x10: 0x10 */
+    int32_t     head14;      /* +0x14: 0xF */
+    int32_t     head18;      /* +0x18: 0 */
+    int32_t     head1C;      /* +0x1C: 3 */
+    int32_t     head20;      /* +0x20: -1 */
+    int32_t     head24;      /* +0x24: 0x10 */
+    int32_t     head28;      /* +0x28: 0x3C */
+    int32_t     head2C;      /* +0x2C: 0 */
+    int32_t     head30;      /* +0x30: 0xF */
+    int32_t     head34;      /* +0x34: -1 */
+    int32_t     head38;      /* +0x38: 0x10 */
+    int32_t     head3C;      /* +0x3C: 0xF0 */
+    int32_t     head40;      /* +0x40: 0 */
+    uint8_t     tableA[0x6E40]; /* +0x44: the first big table (zeroed by the constructor, saved by Save) */
+    uint8_t     tableB[0x6E40]; /* +0x6E84: the second big table */
+    uint8_t     tableC[0x6E40]; /* +0xDCC4: the third big table */
+    int32_t     tail04;      /* +0x14B04: the last block (0xC4 bytes, +0x14B04..+0x14BC8); zeroed by the constructor */
+    uint8_t     tailPad08[8]; /* +0x14B08: inside the last block */
+    int32_t     tail10;      /* +0x14B10: zeroed by the constructor; inside the last block */
+    uint8_t     tailEnd[0xB0]; /* +0x14B14: the rest of the last block */
+
+    /* 0x4BA960 (thiscall, no argument, returns this): the constructor body (the vtable store and the zeroed tables) */
+    CStatisticArchive *Init();
+
+    /* 0x4BAA10 (thiscall, no argument, ret 0): the vtable only (the static object is set up this way at exit: 0x4BA950) */
+    void SetVtableOnly();
+
+    /* 0x4BAA20 (stdcall, the object and the stream as two arguments; ret 8): slot 0 */
+    void Load(void *stream);
+
+    /* 0x4BAAE0 (stdcall, the object and the stream as two arguments; ret 8): slot 1 */
+    void Save(void *stream);
+};
+
+static_assert(offsetof(CStatisticArchive, vtable) == 0x00, "CStatisticArchive::vtable");
+static_assert(offsetof(CStatisticArchive, head40) == 0x40, "CStatisticArchive::head40");
+static_assert(offsetof(CStatisticArchive, tableA) == 0x44, "CStatisticArchive::tableA");
+static_assert(offsetof(CStatisticArchive, tableB) == 0x6E84, "CStatisticArchive::tableB");
+static_assert(offsetof(CStatisticArchive, tableC) == 0xDCC4, "CStatisticArchive::tableC");
+static_assert(offsetof(CStatisticArchive, tail04) == 0x14B04, "CStatisticArchive::tail04");
+static_assert(offsetof(CStatisticArchive, tail10) == 0x14B10, "CStatisticArchive::tail10");
+
+} /* namespace game::simulation */
+
+/* hook entry points (CStatisticArchive.cpp) */
+game::simulation::CStatisticArchive *CC_THISCALL S4R_CStatisticArchive_Init(game::simulation::CStatisticArchive *self); /* 0x4BA960 */
+void CC_THISCALL S4R_CStatisticArchive_SetVtableOnly(game::simulation::CStatisticArchive *self);                       /* 0x4BAA10 */
+void CC_STDCALL S4R_CStatisticArchive_Load(game::simulation::CStatisticArchive *self, void *stream);                    /* 0x4BAA20 */
+void CC_STDCALL S4R_CStatisticArchive_Save(game::simulation::CStatisticArchive *self, void *stream);                    /* 0x4BAAE0 */
+
+#endif

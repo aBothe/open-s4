@@ -11,6 +11,11 @@ namespace game::simulation {
 class CSystemEventHandler {
 public:
     const void *vptr; /* +0x00: vtable 0x5DC640 */
+
+    /* 0x4E9F10 (thiscall, one argument: the flags, bit 0 = delete; ret 4): slot 1, the scalar deleting destructor; returns this */
+    CSystemEventHandler *ScalarDeleting(uint32_t flags);
+    /* 0x4EAA00 (thiscall, no argument, ret 0): the destructor body, the vtable store */
+    void DestructBody();
 };
 static_assert(sizeof(CSystemEventHandler) == 4, "CSystemEventHandler is the 4-byte object of game_new(4)");
 }
@@ -19,5 +24,8 @@ static_assert(sizeof(CSystemEventHandler) == 4, "CSystemEventHandler is the 4-by
 
 /* 0x4E9F00: stores the vtable, returns the object (THISCALL, no arguments on the stack) */
 void *CC_THISCALL S4R_CSystemEventHandler_ctor(game::simulation::CSystemEventHandler *self);
+/* 0x4E9F10 (slot 1) and 0x4EAA00 (the destructor body). Slot 0 (0x4E9F30) is an EH-framed function and stays original. */
+game::simulation::CSystemEventHandler *CC_THISCALL S4R_CSystemEventHandler_ScalarDeleting(game::simulation::CSystemEventHandler *self, uint32_t flags);
+void CC_THISCALL S4R_CSystemEventHandler_DestructBody(game::simulation::CSystemEventHandler *self);
 
 #endif
