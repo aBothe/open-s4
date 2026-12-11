@@ -239,6 +239,9 @@
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
 #include "util/CTraceRing.hpp"
+#include "game/CPlayerGameData.hpp"
+#include "game/CStatisticArchive.hpp"
+#include "util/CBBObject.hpp"
 #include "util/DwordVector.hpp"
 #include "util/StaticRegistry.hpp"
 #include "io/stream/CMemStream.hpp"
@@ -2132,6 +2135,16 @@ static const hooks::Hook kHooks[] = {
     {0x00444730, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CWorkUpBuildingRole_FindIdWithValue13, "CWorkUpBuildingRole::FindIdWithValue13"},
     {0x00444970, {0x53, 0x8A, 0x5C, 0x24, 0x0C}, (void *)S4R_CWorkUpBuildingRole_SetFlag10ForAll, "CWorkUpBuildingRole::SetFlag10ForAll"},
     {0x004449D0, {0xB0, 0x01, 0xC3, 0x90, 0x90}, (void *)S4R_CWorkUpBuildingRole_ReturnTrue11, "CWorkUpBuildingRole::ReturnTrue11"},
+    /* remaining infrastructure (docs/remaining-infrastructure.md): CBBObject, CPlayerGameData, CStatisticArchive */
+    {0x004A3010, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBBObject_ScalarDeleting, "CBBObject::ScalarDeleting (slot 0)"},
+    {0x004B89B0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerGameData_Load, "CPlayerGameData::Load (slot 0)"},
+    {0x004B89F0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerGameData_Save, "CPlayerGameData::Save (slot 1)"},
+    {0x004B8930, {0x53, 0x8B, 0x5C, 0x24, 0x10}, (void *)S4R_CPlayerGameData_LoadBlock, "CPlayerGameData::LoadBlock"},
+    {0x004B8980, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CPlayerGameData_SaveBlock, "CPlayerGameData::SaveBlock"},
+    {0x004BA960, {0x8B, 0xD1, 0x56, 0x57, 0x33}, (void *)S4R_CStatisticArchive_Init, "CStatisticArchive::Init (constructor)"},
+    {0x004BAA10, {0xC7, 0x01, 0x00, 0x7E, 0x5D}, (void *)S4R_CStatisticArchive_SetVtableOnly, "CStatisticArchive::SetVtableOnly"},
+    {0x004BAA20, {0x83, 0xEC, 0x14, 0x56, 0x8B}, (void *)S4R_CStatisticArchive_Load, "CStatisticArchive::Load (slot 0)"},
+    {0x004BAAE0, {0x83, 0xEC, 0x14, 0x56, 0x8B}, (void *)S4R_CStatisticArchive_Save, "CStatisticArchive::Save (slot 1)"},
 };
 #define HOOK_COUNT (sizeof kHooks / sizeof kHooks[0])
 
