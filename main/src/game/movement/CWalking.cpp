@@ -230,7 +230,7 @@ void CWalking::AttachTo(CWalking *target)
         target->linkNext->linkPrev = this;
     target->linkNext = this;
     if (target->goal >= 0)
-        *(uint32_t *)&target->id = 8; /* bug of the original kept: writes the id and flag of target */
+        target->SetState(8); /* bug of the original kept: writes the id and flag of target (the state dword) */
     kind = ((int (CC_THISCALL *)(void *))VFUNC(target, 15))(target);
 }
 
@@ -266,8 +266,47 @@ void *CWalking::AbstractDeletingDestructor(int flags)
    function in all five tables; it is rebuilt in the next step), then the walker joins target's job list */
 void CWalking::SetFlagsAndAttach(CWalking *target, int flags)
 {
-    ((void (CC_THISCALL *)(void *, int, int))VFUNC(this, 2))(this, -1, flags);
+    SetPosition(-1, flags); /* slot 2 of every walker vtable (0x523A20) */
     AttachTo(target);
+}
+
+/* 0x523A20 (thiscall, two arguments: pos, flags; slot 2 of all five vtables). pos >= 0 is a goal: the goal and the
+   cell index (y * width + x, the row width at 0x6829A8; x in the low word, y in the high word) are stored, and the
+   state becomes 8. pos -1 clears the goal and the cell, and the state is 0 for -1 and 1 for any other negative pos.
+   Then the walker's flags are the argument's flags masked with 0xFFF43060 or'ed with the walker's own (+0x34) and
+   stored; the goal is copied to +0x14; +0x24 and +0x44 are cleared; the current position (+0x18) becomes the goal
+   unless flag 0x40000 is set. */
+void CWalking::SetPosition(int goalPos, int flags)
+{
+    int masked = flags & 0xFFF43060;
+    if (goalPos >= 0) {
+        goal = goalPos;
+        cell20 = (goalPos >> 16) * (*(int *)0x006829A8) + (goalPos & 0xFFFF);
+        SetState(8);
+    } else {
+        goal = -1;
+        cell20 = 0;
+        SetState(goalPos != -1 ? 1 : 0);
+    }
+    stateFlags = arg | masked;
+    word44 = 0;
+    goal14 = goal;
+    stepCount = 0;
+    if ((masked & 0x40000) == 0)
+        pos = goal;
+}
+
+/* the job state: the dword at +0x08, whose bytes are id (low), flag and pad0B (high) */
+int CWalking::State() const
+{
+    return (int)((uint32_t)id | ((uint32_t)flag << 16) | ((uint32_t)pad0B << 24));
+}
+
+void CWalking::SetState(int value)
+{
+    id = (uint16_t)value;
+    flag = (uint8_t)((uint32_t)value >> 16);
+    pad0B = (uint8_t)((uint32_t)value >> 24);
 }
 
 /* 0x523AD0 (thiscall, two arguments: pos, flags): the current position is pos. A walker in no job list (+0xBC
@@ -278,12 +317,12 @@ void CWalking::SetCurrent(int pos, int flags)
 {
     this->pos = pos;
     if (linkHead == 0) {
-        ((void (CC_THISCALL *)(void *, int, int))VFUNC(this, 2))(this, pos, flags);
+        SetPosition(pos, flags); /* slot 2 */
         return;
     }
-    int dword08 = *(int *)&id; /* +0x08: the original's dword (see the comment above) */
+    int dword08 = State(); /* +0x08: the job state (see the comment above) */
     if (dword08 >= 1 && dword08 <= 5)
-        ((void (CC_THISCALL *)(void *, int, int))VFUNC(this, 2))(this, -1, flags | 0x40000);
+        SetPosition(-1, flags | 0x40000); /* slot 2 */
 }
 
 /* 0x523940 (thiscall, one argument): 1 when the cell's blocked bit (bit 0 of the byte at 0x681CF0) is clear */
@@ -329,6 +368,7 @@ void CC_THISCALL S4R_CWalkingBase_AttachTo(game::movement::CWalking *self, game:
 void CC_FASTCALL S4R_CWalkingBase_DestroyBase(game::movement::CWalking *self) { self->DestroyBase(); }
 void *CC_THISCALL S4R_CWalkingBase_DeletingDestructor(game::movement::CWalking *self, int flags) { return self->DeletingDestructor(flags); }
 void *CC_THISCALL S4R_CWalking_AbstractDeletingDestructor(game::movement::CWalking *self, int flags) { return self->AbstractDeletingDestructor(flags); }
+void CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags) { self->SetPosition(pos, flags); }
 void CC_THISCALL S4R_CWalkingBase_SetFlagsAndAttach(game::movement::CWalking *self, game::movement::CWalking *target, int flags) { self->SetFlagsAndAttach(target, flags); }
 void CC_THISCALL S4R_CWalkingBase_SetCurrent(game::movement::CWalking *self, int pos, int flags) { self->SetCurrent(pos, flags); }
 int CC_THISCALL S4R_CWalkingBase_CellFlagClear(game::movement::CWalking *self, int cell) { return self->CellFlagClear(cell); }

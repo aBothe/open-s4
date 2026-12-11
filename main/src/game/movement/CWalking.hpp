@@ -38,6 +38,13 @@ public:
 
     /* 0x523840 (fastcall): take the walker out of its job list; returns the list's new head (0 for none) */
     CWalking *Detach();
+    /* 0x523A20 (thiscall, two arguments: pos, flags; slot 2 of all five vtables): the goal (pos; -1 for none) and the
+       cell of the goal; sets the state (8 with a goal, 1 for another pos, 0 for -1) and the walker's flags. See CWalking.cpp */
+    void SetPosition(int pos, int flags);
+    /* the job state: the dword at +0x08 (id, flag and pad0B are its low, middle and high bytes) */
+    int State() const;
+    void SetState(int value);
+
     /* 0x523AA0 (thiscall, two arguments: target, flags): the goal is set to none through the virtual slot 2
        (0x523A20, the same function in all five tables), then the walker is attached to target (AttachTo) */
     void SetFlagsAndAttach(CWalking *target, int flags);
@@ -69,20 +76,30 @@ public:
 
     void     *vtbl;          /* +0x00 */
     int       kind;          /* +0x04 */
-    uint16_t  id;            /* +0x08 (the walker's index in the object table) */
-    uint8_t   flag;          /* +0x0A (the kind byte of the object table) */
+    uint16_t  id;            /* +0x08: the low word of the job state (State()); the registry (0x525DA0) reads it as the index in the object table */
+    uint8_t   flag;          /* +0x0A: the third byte of the state dword (the kind byte of the object table, the original's guess) */
+    uint8_t   pad0B;         /* +0x0B: the fourth byte of the state dword */
     uint16_t  word0C;        /* +0x0C: an index into the tables 0x9A4174 (flag 2 or 4 set) or 0x9B8B90 (flag 1 set) */
     uint8_t   pad0E[0x10 - 0x0E];
     int       goal;          /* +0x10: the goal position, -1 for none (set by the setter 0x523A20; Detach stores the current position here) */
-    uint8_t   byte14;        /* +0x14: its low nibble decides whether the cell's influence is changed */
-    uint8_t   pad15[0x18 - 0x15];
+    union {
+        uint8_t byte14;      /* +0x14: its low nibble decides whether the cell's influence is changed */
+        int     goal14;      /* +0x14 as a dword: SetPosition stores the goal here too */
+    };
     int       pos;           /* +0x18 */
     uint16_t  prevId;        /* +0x1C */
     uint16_t  nextId;        /* +0x1E */
-    uint8_t   byte20;        /* +0x20: its high nibble is the group of the influence */
-    uint8_t   pad21[0x34 - 0x21];
+    union {
+        uint8_t byte20;      /* +0x20: its high nibble is the group of the influence */
+        int     cell20;      /* +0x20 as a dword: SetPosition stores the goal's cell index here */
+    };
+    int       stepCount;     /* +0x24: counted by the state machine (0x523F3F); SetPosition clears it */
+    uint8_t   pad28[0x30 - 0x28];
+    int       stateFlags;    /* +0x30: the walker's flags (+0x34) with the goal's flags, as SetPosition stores them */
     int       arg;           /* +0x34 */
-    uint8_t   pad38[0xB4 - 0x38];
+    uint8_t   pad38[0x44 - 0x38];
+    int       word44;        /* +0x44: cleared by SetPosition; its meaning is not known */
+    uint8_t   pad48[0xB4 - 0x48];
     /* the job list (names are guesses): the walkers of one job are linked in a ring-less list; linkHead is the
        first one and is 0 in the first one itself (0x523840 / 0x5238E0) */
     CWalking *linkPrev;      /* +0xB4 */
@@ -105,6 +122,13 @@ static_assert(offsetof(CWalking, prevId) == 0x1C, "prevId");
 static_assert(offsetof(CWalking, nextId) == 0x1E, "nextId");
 static_assert(offsetof(CWalking, byte20) == 0x20, "byte20");
 static_assert(offsetof(CWalking, arg) == 0x34, "arg");
+static_assert(offsetof(CWalking, pad0B) == 0x0B, "pad0B");
+static_assert(offsetof(CWalking, goal14) == 0x14, "goal14");
+static_assert(offsetof(CWalking, pos) == 0x18, "pos (after the union)");
+static_assert(offsetof(CWalking, cell20) == 0x20, "cell20");
+static_assert(offsetof(CWalking, stepCount) == 0x24, "stepCount");
+static_assert(offsetof(CWalking, stateFlags) == 0x30, "stateFlags");
+static_assert(offsetof(CWalking, word44) == 0x44, "word44");
 
 }
 }
@@ -119,6 +143,7 @@ void CC_THISCALL S4R_CWalkingBase_AttachTo(game::movement::CWalking *self, game:
 void CC_FASTCALL S4R_CWalkingBase_DestroyBase(game::movement::CWalking *self);
 void *CC_THISCALL S4R_CWalkingBase_DeletingDestructor(game::movement::CWalking *self, int flags);
 void *CC_THISCALL S4R_CWalking_AbstractDeletingDestructor(game::movement::CWalking *self, int flags);
+void CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags);
 void CC_THISCALL S4R_CWalkingBase_SetFlagsAndAttach(game::movement::CWalking *self, game::movement::CWalking *target, int flags);
 void CC_THISCALL S4R_CWalkingBase_SetCurrent(game::movement::CWalking *self, int pos, int flags);
 int CC_THISCALL S4R_CWalkingBase_CellFlagClear(game::movement::CWalking *self, int cell);

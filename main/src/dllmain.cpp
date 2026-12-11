@@ -1225,6 +1225,7 @@ static const hooks::Hook kHooks[] = {
 {0x00525410, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CWalkingShip_DeletingDestructor, "CWalkingShip::DeletingDestructor"},
     {0x00523840, {0x8B, 0x41, 0x18, 0x33, 0xD2}, (void *)S4R_CWalkingBase_Detach, "CWalkingBase::Detach"},
     {0x005238E0, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CWalkingBase_AttachTo, "CWalkingBase::AttachTo"},
+{0x00523A20, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CWalkingBase_SetPosition, "CWalkingBase::SetPosition"},
 {0x00523AA0, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_CWalkingBase_SetFlagsAndAttach, "CWalkingBase::SetFlagsAndAttach"},
 {0x00523AD0, {0x8B, 0x91, 0xBC, 0x00, 0x00}, (void *)S4R_CWalkingBase_SetCurrent, "CWalkingBase::SetCurrent"},
 {0x00523940, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingBase_CellFlagClear, "CWalkingBase::CellFlagClear"},
