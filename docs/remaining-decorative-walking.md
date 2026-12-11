@@ -85,8 +85,21 @@ CTree block at the end of `kHooks` in `main\src\dllmain.cpp`.
   - Helper 0x5b043e (called from 0x51BCD0, a float helper) and the float code at 0x51BCD0 are not read yet.
   - The class entries (0x5186C0-0x518730 store the vtable globals) differ in the direction table they use; the search
     loop itself is one code path for all four.
-  Next batch (not started): 0x5196C0 (the step, with the entry that resets the open list and the bitmap), 0x519B70
-  (visited test), 0x51BCA0 (distance), then the four CAStar64 classes as thin owners of the globals.
+  Correction (fourth pass): 0x5196C0 is not a function start. The expansion is the loop body of the search function that
+  starts at 0x5194B0 (thiscall with esi = the object, `ret 0xC`). Facts from that function:
+  - It calls the object's virtual slot 0 (`call dword ptr [edx]` with edx = [esi]), which is the class's own setup: for
+    Normal that is 0x519C80 (sets the callbacks 0x81FE3C = 0x519CA0 and 0x81FE40 = 0x519CB0 and returns true). So the
+    four classes differ in their slot 0, and the search runs the same code for all of them.
+  - It calls 0x519920 (cdecl, two arguments: the start and the goal, each a packed position with x in the low word and
+    y in the high word; it computes the x and y distances and returns al, nonzero when the search may run). When it
+    returns 0 the search returns 0 at once (0x519912).
+  - The open list is reset and the start cell is pushed (0x8079E0, 0x8079E4 are cleared at 0x5194A0 before the call),
+    then the loop body (0x5194EC to 0x51965C) pops and expands as described above.
+  - The "vtables" 0x5F7CCC, 0x5F7CD4, 0x5F7CDC, 0x5F7CE4 therefore are the real vtables of the four classes, whose
+    slot 0 is the setup and whose slots 2, 4, 6 are the classes' other virtual functions; the odd slots are data.
+  Next batch (not started): read 0x519920 (its body and the x/y distance rule), then the loop body from 0x5194EC
+  to 0x51965C as one function with the step, the visited test (0x519B70) and the distance (0x51BCA0), then the four
+  classes as their vtables. Each step is hooked and checked with a romans1 seed trace.
 - The in-game tests of the new hooks are still to be done with a run that destroys a plant, a stone or a mushroom, so
   that the three destructor hooks actually run. The seed comparison only shows that the game with and without them
   behaves the same in romans1.
