@@ -119,7 +119,21 @@ CTree block at the end of `kHooks` in `main\src\dllmain.cpp`.
   - Still not read: the step's tail (0x5197F8-0x519912: the record write and the open-list push after 0x51BCA0), the goal
     branch (0x5198C0-0x5198E9, which calls the back-step) and the failure path (0x519882). The item layout of the open list
     (which half of the item is the key and which the value) is confirmed only for the pushes at 0x519A8F and 0x519BEE.
-  Next batch (not started): read the step tail and the goal branch, then the loop body from 0x5194EC
+  Sixth pass (the step tail, the goal branch and the failure path, read in full; not rebuilt):
+  - Step tail (0x5197F8-0x51987E): when the visited test accepts the candidate, the open list gets the new item (count
+    +1, the key from the cost at 0x5197F8-0x51980A, the value `(direction << 24) | cell` at 0x519801-0x519817), then
+    it is sifted up inline (0x519823-0x519877, the same loop as SiftUp). The candidate's record (cost << 8 | direction)
+    was written before the visited test's bit set.
+  - Neighbour loop: each popped cell is expanded in three directions, starting at the one before its own direction
+    (`ebp = (dir - 1) mod 6`, then `ebp + 1` each time, wrapping at 5); the counter at [esp+0x34] counts the three
+    candidates (0x519882-0x519899). When the three are done and the open list is not empty the next cell is popped
+    (0x519677, the counter is reset to 3); when it is empty the search fails and returns 0 (0x5198B4).
+  - Goal: a candidate equal to the goal (0x81F9E8, checked at 0x519702) is written with `(cost << 8) | direction` and the
+    back-step (0x519B10) is called with the output buffer; the search returns 1 (0x5198E9). The same branch at 0x5198C0
+    handles the case where the start cell itself is the goal (cost in the record from the setup).
+  - Key fact for the rebuild: the item's key is the cost plus the heuristic (0x51BCA0 distance) and its value is
+    `(direction << 24) | cell`, so the heap orders by key and the value holds the cell (low 24 bits) and direction.
+  Next batch (not started): the loop body from 0x5194EC
   to 0x51965C as one function with the step, the visited test (0x519B70) and the distance (0x51BCA0), then the four
   classes as their vtables. Each step is hooked and checked with a romans1 seed trace.
 - The in-game tests of the new hooks are still to be done with a run that destroys a plant, a stone or a mushroom, so
