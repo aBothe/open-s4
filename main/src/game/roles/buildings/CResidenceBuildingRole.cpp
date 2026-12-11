@@ -91,10 +91,20 @@ void CResidenceBuildingRole::NoOp23(int a, int b)
 {
 }
 
-/* 0x4378F0 (thiscall, two arguments; ret 8): the base step through the virtual slot 4 (IBuildingRole::BaseStep) */
-void CResidenceBuildingRole::BaseStepThrough(game::simulation::CBuilding *building, int unused)
+/* 0x4378F0 (thiscall, two arguments: the building, the second argument; ret 8): the base step through the virtual
+   slot 4 (IBuildingRole::BaseStep), then the gfx call 0x586370 on the global at 0xA32A1C with (the second argument,
+   the low nibble of the building's byte +0x20, the word +0x0C of the building, 1, this + 0x4C).
+   The rebuild first returned after the slot-4 call and left this call out; the missing call made the next gfx
+   frame read a null entry (crash in GfxEngine.dll, found with the building test map). */
+void CResidenceBuildingRole::BaseStepThrough(game::simulation::CBuilding *building, int arg2)
 {
     ((void (CC_THISCALL *)(void *, game::simulation::CBuilding *))VFUNC(this, 4))(this, building);
+    uint8_t *raw = reinterpret_cast<uint8_t *>(building);
+    int      kind = raw[0x20] & 0xF;
+    uint16_t word = *reinterpret_cast<uint16_t *>(raw + 0x0C);
+    void    *gfx = GAME_VAR(void *, 0x00A32A1C);
+    void    *sub = reinterpret_cast<uint8_t *>(this) + 0x4C;
+    ((int (CC_THISCALL *)(void *, int, int, int, int, void *))0x00586370)(gfx, arg2, kind, (int)word, 1, sub);
 }
 
 /* 0x437630 (thiscall, one argument: the object; ret 4) */

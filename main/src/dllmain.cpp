@@ -2049,7 +2049,7 @@ static void InstallHooks()
     }
     /* test switch (not part of the original): S4REBUILD_SKIP=name,name leaves those hooks out, so the
        original code runs for them; used to compare rebuilt code with the original */
-    char skip[8192] = "";
+    char skip[32768] = ""; /* a list of all hook names is longer than 8 KiB */
     GetEnvironmentVariableA("S4REBUILD_SKIP", skip, sizeof skip);
     char count[8] = "";
     g_counting = GetEnvironmentVariableA("S4REBUILD_COUNT", count, sizeof count) && count[0] == '1';
