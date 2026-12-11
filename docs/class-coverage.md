@@ -147,7 +147,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CGroupMgr | 5CC298 | not declared |  | 0 |
 | CGroupSideBarInfo | 5D74BC | covered (declared, hooked) | game/info/CGroupSideBarInfo.hpp | 2 |
 | CGuiEventHandler | 602040 | not declared |  | 0 |
-| CHive | 5C27C4 | not declared |  | 0 |
+| CHive | 5C27C4 | covered (declared, hooked) | game/CHive.hpp | 3 |
 | CHJBMgr | 5C7580 | covered (declared, hooked) | game/CHJBMgr.hpp | 10 |
 | CHJBRole | 5C7674 | not declared |  | 0 |
 | CHouseWorkerRole | 5C7890 | covered (declared, hooked) | game/roles/settlers/CHouseWorkerRole.hpp | 10 |
@@ -177,7 +177,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CMissionCD3 | 5DC2C4 | covered (declared, hooked) | addons/CMissionCD3.hpp | 3 |
 | CMsgStack | 604214 | not declared |  | 0 |
 | CMsgStacks | 6042FC | not declared |  | 0 |
-| CMushroom | 5C2910 | not declared |  | 0 |
+| CMushroom | 5C2910 | covered (declared, hooked) | game/CMushroom.hpp | 3 |
 | CMushroomFarmerRole | 5C7B54 | covered (declared, hooked) | game/roles/settlers/CMushroomFarmerRole.hpp | 3 |
 | CNet_Event | 603F70 | not declared |  | 0 |
 | CNetInputProcessor | 5D7B6C | not declared |  | 0 |
@@ -185,7 +185,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CPersistence | 5C2224 | declared only | game/CPersistence.hpp | 0 |
 | CPile | 5C3A80 | covered (declared, hooked) | game/CPile.hpp | 9 |
 | CPioneerRole | 5C7CB0 | covered (declared, hooked) | game/roles/settlers/CPioneerRole.hpp | 2 |
-| CPlant | 5C2A5C | not declared |  | 0 |
+| CPlant | 5C2A5C | covered (declared, hooked) | game/CPlant.hpp | 3 |
 | CPlayerGameData | 5E8D18 | covered (declared, hooked) | game/CPlayerGameData.hpp | 4 |
 | CPlayerInfo | 5E8D0C | covered (declared, hooked) | game/info/CPlayerInfo.hpp | 2 |
 | CPlayerManager | 5E8D00 | not declared |  | 0 |
@@ -210,7 +210,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CSettler | 5C8238 | covered (declared, hooked) | game/CSettler.hpp | 4 |
 | CSettlerProductionInfo | 5D745C | covered (declared, hooked) | game/info/CSettlerProductionInfo.hpp | 2 |
 | CSettlerStatisticInfo | 5D7450 | covered (declared, hooked) | game/info/CSettlerStatisticInfo.hpp | 2 |
-| CShadowHerb | 5C2BA8 | not declared |  | 0 |
+| CShadowHerb | 5C2BA8 | covered (declared, hooked) | game/CShadowHerb.hpp | 3 |
 | CShamanRole | 5C9390 | covered (declared, hooked) | game/roles/settlers/CShamanRole.hpp | 9 |
 | CShip | 5CA4E4 | not declared |  | 0 |
 | CSimpleBuildingRole | 5C4EB4 | covered (declared, hooked) | game/roles/buildings/CSimpleBuildingRole.hpp | 11 |
@@ -268,7 +268,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CStatisticArchive | 5D7E00 | covered (declared, hooked) | game/CStatisticArchive.hpp | 4 |
 | CStdCargoCounter | 5D6530 | not declared |  | 0 |
 | CStdScriptFile | 5D6624 | covered (declared, hooked) | game/script/CStdScriptFile.hpp | 3 |
-| CStone | 5C2CF4 | not declared |  | 0 |
+| CStone | 5C2CF4 | covered (declared, hooked) | game/CStone.hpp | 3 |
 | CStorageBuildingRole | 5C6244 | covered (declared, hooked) | game/roles/buildings/CStorageBuildingRole.hpp | 9 |
 | CStorageInfo | 5D73D8 | covered (declared, hooked) | game/info/CStorageInfo.hpp | 2 |
 | CStoragePileRole | 5C3BCC | covered (declared, hooked) | game/roles/piles/CStoragePileRole.hpp | 5 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 196, declared only 11, not declared 131, of 338 distinct names.
+Totals: covered 201, declared only 11, not declared 126, of 338 distinct names.

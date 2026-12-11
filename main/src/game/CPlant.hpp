@@ -1,0 +1,34 @@
+/* game/CPlant.hpp - a plant of the decorative objects (RTTI CPlant, vtable 0x5C2A5C), derived from ObjectBase.
+   Rebuilt and hooked: the class word of slot 0 (0x411AF0, ClassWord; the dword at 0x626C80), the scalar deleting destructor
+   of slot 2 (0x411B00, ScalarDeleting; the pool free is the same code as DecoPoolFree, 0x40DD40, see the .cpp) and the
+   destructor helper 0x411BC0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
+   Not rebuilt (still original): the save of slot 1 (0x411CA0), the load 0x411BD0 (EH frame, stream operators) and the
+   other slots (0x411960, 0x472910, ...). The layout is the decorative layout of CDecoObject, so the destructor helper
+   reuses CDecoObject's body by a cast (the same as CTree). */
+#ifndef S4R_CPLANT_HPP
+#define S4R_CPLANT_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+
+namespace game::simulation {
+
+class CPlant : public ObjectBase {
+public:
+    /* 0x411AF0 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626C80 */
+    int ClassWord();
+    /* 0x411B00 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
+       of the flags the object goes back to the deco pool. Returns the object. */
+    CPlant *ScalarDeleting(unsigned flags);
+    /* 0x411BC0 (thiscall, no arguments; ret 0): sets the vtable to CPlant's and runs the decorative interface's destructor */
+    void Destruct();
+};
+
+}
+
+/* the hook entries (thiscall) */
+int CC_THISCALL S4R_CPlant_ClassWord(game::simulation::CPlant *self);
+game::simulation::CPlant *CC_THISCALL S4R_CPlant_ScalarDeleting(game::simulation::CPlant *self, unsigned flags);
+void CC_THISCALL S4R_CPlant_Destruct(game::simulation::CPlant *self);
+
+#endif

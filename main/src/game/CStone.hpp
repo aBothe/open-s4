@@ -1,0 +1,35 @@
+/* game/CStone.hpp - a stone of the decorative objects (RTTI CStone, vtable 0x5C2CF4), derived from ObjectBase.
+   Rebuilt and hooked: the class word of slot 0 (0x412730, ClassWord; the dword at 0x626CC4), the scalar deleting destructor
+   of slot 2 (0x412740, ScalarDeleting; the pool free is the same code as DecoPoolFree, see the .cpp) and the destructor
+   helper 0x4127E0 (Destruct: the vtable store; when buildOver is TooBig, the terrain byte of the object's cell (the table
+   at 0x681E0C) is cleared; then the decorative interface's destructor 0x40D800).
+   The original helper has an EH frame (handler 0x5B1BB8); nothing in its body throws, so the rebuild does not reproduce it.
+   Not rebuilt (still original): the save of slot 1 (0x4128C0) and the other slots (0x4129A0, 0x412A10, 0x412AB0, ...). */
+#ifndef S4R_CSTONE_HPP
+#define S4R_CSTONE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+
+namespace game::simulation {
+
+class CStone : public ObjectBase {
+public:
+    /* 0x412730 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626CC4 */
+    int ClassWord();
+    /* 0x412740 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
+       of the flags the object goes back to the deco pool. Returns the object. */
+    CStone *ScalarDeleting(unsigned flags);
+    /* 0x4127E0 (thiscall, no arguments; ret 0): sets the vtable to CStone's, clears the terrain byte of the cell when the stone
+       cannot be built over (buildOver TooBig), and runs the decorative interface's destructor */
+    void Destruct();
+};
+
+}
+
+/* the hook entries (thiscall) */
+int CC_THISCALL S4R_CStone_ClassWord(game::simulation::CStone *self);
+game::simulation::CStone *CC_THISCALL S4R_CStone_ScalarDeleting(game::simulation::CStone *self, unsigned flags);
+void CC_THISCALL S4R_CStone_Destruct(game::simulation::CStone *self);
+
+#endif

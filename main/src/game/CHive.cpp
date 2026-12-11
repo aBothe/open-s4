@@ -1,0 +1,40 @@
+/*
+ * game/CHive.cpp - the class word (0x410C50), the scalar deleting destructor (0x410C60) and the destructor helper (0x410CE0)
+ * of CHive (CHive.hpp).
+ */
+#include "s4.h"
+#include "game/CHive.hpp"
+#include "game/CDecoObject.hpp"
+
+namespace game::simulation {
+
+#define HIVE_VTBL        ((void *)0x005C27C4)                  /* CHive */
+#define HIVE_CLASS_WORD  GAME_VAR(int, 0x00626C48)             /* the dword returned by slot 0 */
+
+/* 0x410C50 (thiscall, no arguments; ret 0): virtual slot 0 */
+int CHive::ClassWord()
+{
+    return HIVE_CLASS_WORD;
+}
+
+/* 0x410CE0 (thiscall, no arguments; ret 0): the vtable store, then the decorative interface's destructor (0x40D800, a jump) */
+void CHive::Destruct()
+{
+    vtbl = HIVE_VTBL;
+    reinterpret_cast<CDecoObject *>(this)->DestructInterface();
+}
+
+/* 0x410C60 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
+CHive *CHive::ScalarDeleting(unsigned flags)
+{
+    Destruct();
+    if ((flags & 1) != 0)
+        DecoPoolFree(this);
+    return this;
+}
+
+}
+
+int CC_THISCALL S4R_CHive_ClassWord(game::simulation::CHive *self) { return self->ClassWord(); }
+game::simulation::CHive *CC_THISCALL S4R_CHive_ScalarDeleting(game::simulation::CHive *self, unsigned flags) { return self->ScalarDeleting(flags); }
+void CC_THISCALL S4R_CHive_Destruct(game::simulation::CHive *self) { self->Destruct(); }

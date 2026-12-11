@@ -88,6 +88,11 @@
 #include "config/CConfigVar.hpp"
 #include "game/CDecoObject.hpp"
 #include "game/CTree.hpp"
+#include "game/CPlant.hpp"
+#include "game/CMushroom.hpp"
+#include "game/CShadowHerb.hpp"
+#include "game/CStone.hpp"
+#include "game/CHive.hpp"
 #include "game/CEndStatistic.hpp"
 #include "game/CGameType.hpp"
 #include "game/CHJBMgr.hpp"
@@ -2162,6 +2167,23 @@ static const hooks::Hook kHooks[] = {
     {0x00412C30, {0xA1, 0xE0, 0x6C, 0x62, 0x00}, (void *)S4R_CTree_ClassWord, "CTree::ClassWord"},
     {0x00412C40, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CTree_ScalarDeleting, "CTree::ScalarDeleting"},
     {0x00412C60, {0xC7, 0x01, 0x44, 0x2E, 0x5C}, (void *)S4R_CTree_Destruct, "CTree::Destruct"},
+    /* decorative entities of the same shape (game/CPlant.cpp, CMushroom.cpp, CShadowHerb.cpp, CHive.cpp, CStone.cpp): class word,
+       scalar deleting destructor and destructor helper of each */
+    {0x00411AF0, {0xA1, 0x80, 0x6C, 0x62, 0x00}, (void *)S4R_CPlant_ClassWord, "CPlant::ClassWord"},
+    {0x00411B00, {0x56, 0x8B, 0xF1, 0xE8, 0xB8}, (void *)S4R_CPlant_ScalarDeleting, "CPlant::ScalarDeleting"},
+    {0x00411BC0, {0xC7, 0x01, 0x5C, 0x2A, 0x5C}, (void *)S4R_CPlant_Destruct, "CPlant::Destruct"},
+    {0x004114A0, {0xA1, 0x64, 0x6C, 0x62, 0x00}, (void *)S4R_CMushroom_ClassWord, "CMushroom::ClassWord"},
+    {0x004114B0, {0x56, 0x8B, 0xF1, 0xE8, 0xA8}, (void *)S4R_CMushroom_ScalarDeleting, "CMushroom::ScalarDeleting"},
+    {0x00411560, {0xC7, 0x01, 0x10, 0x29, 0x5C}, (void *)S4R_CMushroom_Destruct, "CMushroom::Destruct"},
+    {0x004121B0, {0xA1, 0xA0, 0x6C, 0x62, 0x00}, (void *)S4R_CShadowHerb_ClassWord, "CShadowHerb::ClassWord"},
+    {0x004121C0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CShadowHerb_ScalarDeleting, "CShadowHerb::ScalarDeleting"},
+    {0x004121E0, {0xC7, 0x01, 0xA8, 0x2B, 0x5C}, (void *)S4R_CShadowHerb_Destruct, "CShadowHerb::Destruct"},
+    {0x00412730, {0xA1, 0xC4, 0x6C, 0x62, 0x00}, (void *)S4R_CStone_ClassWord, "CStone::ClassWord"},
+    {0x00412740, {0x56, 0x8B, 0xF1, 0xE8, 0x98}, (void *)S4R_CStone_ScalarDeleting, "CStone::ScalarDeleting"},
+    {0x004127E0, {0x6A, 0xFF, 0x68, 0xB8, 0x1B}, (void *)S4R_CStone_Destruct, "CStone::Destruct"},
+    {0x00410C50, {0xA1, 0x48, 0x6C, 0x62, 0x00}, (void *)S4R_CHive_ClassWord, "CHive::ClassWord"},
+    {0x00410C60, {0x56, 0x8B, 0xF1, 0xE8, 0x78}, (void *)S4R_CHive_ScalarDeleting, "CHive::ScalarDeleting"},
+    {0x00410CE0, {0xC7, 0x01, 0xC4, 0x27, 0x5C}, (void *)S4R_CHive_Destruct, "CHive::Destruct"},
     /* remaining infrastructure (docs/remaining-infrastructure.md): CBBObject, CPlayerGameData, CStatisticArchive, CMessageStack(s) and CSystemEventHandler dtors */
     {0x004A3010, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBBObject_ScalarDeleting, "CBBObject::ScalarDeleting (slot 0)"},
     {0x004B89B0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerGameData_Load, "CPlayerGameData::Load (slot 0)"},

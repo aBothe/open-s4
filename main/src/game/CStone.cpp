@@ -1,0 +1,47 @@
+/*
+ * game/CStone.cpp - the class word (0x412730), the scalar deleting destructor (0x412740) and the destructor helper (0x4127E0)
+ * of CStone (CStone.hpp).
+ */
+#include "s4.h"
+#include "game/CStone.hpp"
+#include "game/CDecoObject.hpp"
+
+namespace game::simulation {
+
+#define STONE_VTBL        ((void *)0x005C2CF4)                 /* CStone */
+#define STONE_CLASS_WORD  GAME_VAR(int, 0x00626CC4)            /* the dword returned by slot 0 */
+#define STONE_TERRAIN     GAME_VAR(uint8_t *, 0x00681E0C)      /* the terrain byte per cell (a pointer variable, see CLogic g_mapLevel) */
+
+/* 0x412730 (thiscall, no arguments; ret 0): virtual slot 0 */
+int CStone::ClassWord()
+{
+    return STONE_CLASS_WORD;
+}
+
+/* 0x4127E0 (thiscall, no arguments; ret 0): the vtable store; a stone that cannot be built over (buildOver 0, TooBig) clears
+   the terrain byte of its cell (ObjectBase::CellIndex, 0x472930); then the decorative interface's destructor (0x40D800). */
+void CStone::Destruct()
+{
+    vtbl = STONE_VTBL;
+    CDecoObject *deco = reinterpret_cast<CDecoObject *>(this);
+    if (deco->buildOver == BuildOverRule::TooBig) {
+        unsigned cell = CellIndex();
+        STONE_TERRAIN[cell] = 0;
+    }
+    deco->DestructInterface();
+}
+
+/* 0x412740 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
+CStone *CStone::ScalarDeleting(unsigned flags)
+{
+    Destruct();
+    if ((flags & 1) != 0)
+        DecoPoolFree(this);
+    return this;
+}
+
+}
+
+int CC_THISCALL S4R_CStone_ClassWord(game::simulation::CStone *self) { return self->ClassWord(); }
+game::simulation::CStone *CC_THISCALL S4R_CStone_ScalarDeleting(game::simulation::CStone *self, unsigned flags) { return self->ScalarDeleting(flags); }
+void CC_THISCALL S4R_CStone_Destruct(game::simulation::CStone *self) { self->Destruct(); }

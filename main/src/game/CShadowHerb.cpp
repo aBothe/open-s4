@@ -1,0 +1,40 @@
+/*
+ * game/CShadowHerb.cpp - the class word (0x4121B0), the scalar deleting destructor (0x4121C0) and the destructor helper
+ * (0x4121E0) of CShadowHerb (CShadowHerb.hpp).
+ */
+#include "s4.h"
+#include "game/CShadowHerb.hpp"
+#include "game/CDecoObject.hpp"
+
+namespace game::simulation {
+
+#define SHADOWHERB_VTBL        ((void *)0x005C2BA8)            /* CShadowHerb */
+#define SHADOWHERB_CLASS_WORD  GAME_VAR(int, 0x00626CA0)       /* the dword returned by slot 0 */
+
+/* 0x4121B0 (thiscall, no arguments; ret 0): virtual slot 0 */
+int CShadowHerb::ClassWord()
+{
+    return SHADOWHERB_CLASS_WORD;
+}
+
+/* 0x4121E0 (thiscall, no arguments; ret 0): the vtable store, then the decorative interface's destructor (0x40D800, a jump) */
+void CShadowHerb::Destruct()
+{
+    vtbl = SHADOWHERB_VTBL;
+    reinterpret_cast<CDecoObject *>(this)->DestructInterface();
+}
+
+/* 0x4121C0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */
+CShadowHerb *CShadowHerb::ScalarDeleting(unsigned flags)
+{
+    Destruct();
+    if ((flags & 1) != 0)
+        DecoPoolFree(this);
+    return this;
+}
+
+}
+
+int CC_THISCALL S4R_CShadowHerb_ClassWord(game::simulation::CShadowHerb *self) { return self->ClassWord(); }
+game::simulation::CShadowHerb *CC_THISCALL S4R_CShadowHerb_ScalarDeleting(game::simulation::CShadowHerb *self, unsigned flags) { return self->ScalarDeleting(flags); }
+void CC_THISCALL S4R_CShadowHerb_Destruct(game::simulation::CShadowHerb *self) { self->Destruct(); }

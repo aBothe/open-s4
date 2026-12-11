@@ -1,0 +1,32 @@
+/* game/CHive.hpp - a hive of the decorative objects (RTTI CHive, vtable 0x5C27C4), derived from ObjectBase.
+   Rebuilt and hooked: the class word of slot 0 (0x410C50, ClassWord; the dword at 0x626C48), the scalar deleting destructor
+   of slot 2 (0x410C60, ScalarDeleting; the pool free is the same code as DecoPoolFree, see the .cpp) and the destructor
+   helper 0x410CE0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
+   Not rebuilt (still original): the save of slot 1 (0x410DC0) and the other slots (0x410F40, 0x411260, 0x4111B0, ...). */
+#ifndef S4R_CHIVE_HPP
+#define S4R_CHIVE_HPP
+
+#include "msvc6.h"
+#include "game/ObjectBase.hpp"
+
+namespace game::simulation {
+
+class CHive : public ObjectBase {
+public:
+    /* 0x410C50 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626C48 */
+    int ClassWord();
+    /* 0x410C60 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
+       of the flags the object goes back to the deco pool. Returns the object. */
+    CHive *ScalarDeleting(unsigned flags);
+    /* 0x410CE0 (thiscall, no arguments; ret 0): sets the vtable to CHive's and runs the decorative interface's destructor */
+    void Destruct();
+};
+
+}
+
+/* the hook entries (thiscall) */
+int CC_THISCALL S4R_CHive_ClassWord(game::simulation::CHive *self);
+game::simulation::CHive *CC_THISCALL S4R_CHive_ScalarDeleting(game::simulation::CHive *self, unsigned flags);
+void CC_THISCALL S4R_CHive_Destruct(game::simulation::CHive *self);
+
+#endif
