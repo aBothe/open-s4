@@ -65,8 +65,8 @@ void CBigTempleRole::Dump(msvc6::OStream *stream)
 {
     IBuildingRole::Dump(stream);
     msvc6::OStream *s = stream;
-    s = s->OutChar(' '); s = s->OutUInt(2);            s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutInt(orders17C);     s = s->OutChar(' ');
+    *s << (char)(' ') << (unsigned)(2) << (char)(' ');
+    *s << (char)(' ') << (int)(orders17C) << (char)(' ');
 }
 
 /* 0x41E7A0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */

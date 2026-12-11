@@ -142,31 +142,31 @@ CPile *CPile::ConstructForLoad(msvc6::IStream *stream)
     vtbl = CPILE_VTBL;
 
     unsigned version = 0;
-    stream->InUInt(&version);
+    *stream >> (&version);
     if (version != 1)
         ThrowInvalidEntityVersion();
     short value = 0;
-    stream->InShort(&value);
+    *stream >> (&value);
     pileKind = (uint8_t)value;
-    stream->InShort(&value);
+    *stream >> (&value);
     amountByte = (uint8_t)value;
-    stream->InShort(&value);
+    *stream >> (&value);
     byte46 = (uint8_t)value;
-    stream->InShort(&value);
+    *stream >> (&value);
     byte47 = (uint8_t)value;
-    stream->InShort(&value);
+    *stream >> (&value);
     roleType = (uint8_t)value;
-    stream->InShort(&value);
+    *stream >> (&value);
     byte49 = (uint8_t)value;
-    stream->InShort(&value);
+    *stream >> (&value);
     byte4A = (uint8_t)value;
-    stream->InShort(&value);
+    *stream >> (&value);
     word4C = (uint16_t)value;
-    stream->InShort(&value);
+    *stream >> (&value);
     word4E = (uint16_t)value;
-    stream->InUShort(&word52);
+    *stream >> (&word52);
     bool flag = false;
-    stream->InBool(&flag);
+    *stream >> (bool *)(&flag);
     flag50 = flag ? 1 : 0;
 
     game::roles::IPileRole *newRole = CALL_ROLE_FACTORY(stream, (unsigned)roleType);

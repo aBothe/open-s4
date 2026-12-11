@@ -53,9 +53,9 @@ void CSmallTempleRole::Dump(msvc6::OStream *stream)
 {
     IBuildingRole::Dump(stream);
     msvc6::OStream *s = stream;
-    s = s->OutChar(' '); s = s->OutUInt(1);            s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutUShort(word17C);    s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutUInt(dword180);     s = s->OutChar(' ');
+    *s << (char)(' ') << (unsigned)(1) << (char)(' ');
+    *s << (char)(' ') << (uint16_t)(word17C) << (char)(' ');
+    *s << (char)(' ') << (unsigned)(dword180) << (char)(' ');
 }
 
 /* 0x425820 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */

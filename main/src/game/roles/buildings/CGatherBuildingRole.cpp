@@ -41,12 +41,12 @@ CGatherBuildingRole *CGatherBuildingRole::ScalarDeleting(unsigned flags)
 void CGatherBuildingRole::Dump(msvc6::OStream *stream)
 {
     IBuildingRole::Dump(stream);
-    stream->OutChar(' ');
-    stream->OutUInt(1);
-    stream->OutChar(' ');
-    stream->OutChar(' ');
-    stream->OutUShort(foundId);
-    stream->OutChar(' ');
+    *stream << (char)(' ');
+    *stream << (unsigned)(1);
+    *stream << (char)(' ');
+    *stream << (char)(' ');
+    *stream << (uint16_t)(foundId);
+    *stream << (char)(' ');
 }
 
 /* 0x425450 (thiscall, no arguments; ret 0): virtual slot 0 */

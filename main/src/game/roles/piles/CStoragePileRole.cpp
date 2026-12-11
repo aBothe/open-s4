@@ -29,9 +29,9 @@ int CStoragePileRole::TypeId()
 void CStoragePileRole::Save(msvc6::OStream *stream)
 {
     ORIG_41BE90(this, stream);
-    msvc6::OStream *out = stream->OutChar(' ');
-    out = out->OutUInt(STORAGE_VERSION);
-    out->OutChar(' ');
+    msvc6::OStream *out = &(*stream << (char)(' '));
+    out = &(*out << (unsigned)(STORAGE_VERSION));
+    *out << (char)(' ');
 }
 
 /* 0x41C3D0 (thiscall, one argument: the pile; ret 4): slot 9, the attach of the storage role */

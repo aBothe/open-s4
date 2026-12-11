@@ -22,9 +22,9 @@ void S4R_SaveUShortDeque(msvc6::OStream *stream, msvc6::DequeRecord<uint16_t> *r
     if (it.cur == end.cur)
         return;
     do {
-        stream->OutChar(' ');
-        stream->OutInt(*it.cur);
-        stream->OutChar(' ');
+        *stream << (char)(' ');
+        *stream << (int)(*it.cur);
+        *stream << (char)(' ');
 
         uint16_t *next = it.cur + 1;
         if (next == it.blockEnd)                    /* the block is done: the next block of the map */

@@ -8,7 +8,7 @@
  * pointers stored at +0x14 and +0x24, and the buffer pointer at +0x20), as the original's pcount does.
  *
  * The writers are not members: the stream operators are the same for every ostream, so the text is written with
- * msvc6::OStream (msvc6_stream.h): Stream()->OutUInt(1) and the like.
+ * msvc6::OStream (msvc6_stream.h): *Stream() << (unsigned)(1) and the like.
  */
 #ifndef S4R_COSTRSTREAM_HPP
 #define S4R_COSTRSTREAM_HPP

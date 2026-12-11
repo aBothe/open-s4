@@ -65,8 +65,8 @@ void CLookoutTowerRole::Dump(msvc6::OStream *stream)
 {
     IBuildingRole::Dump(stream);
     msvc6::OStream *s = stream;
-    s = s->OutChar(' '); s = s->OutUInt(1);       s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutBool(flag17C != 0); s = s->OutChar(' ');
+    *s << (char)(' ') << (unsigned)(1) << (char)(' ');
+    *s << (char)(' ') << (bool)(flag17C != 0) << (char)(' ');
 }
 
 /* 0x425770 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor */

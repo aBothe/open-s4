@@ -102,8 +102,8 @@ void CDecoObject::SaveInterface(msvc6::OStream *stream)
 {
     ((void (CC_THISCALL *)(void *, void *))0x00470B10)(this, stream);
 
-    stream->OutSpace(); stream->OutUInt(1); stream->OutSpace();        /* the interface's version (1) */
-    stream->OutSpace(); stream->OutBool((uint8_t)buildOver); stream->OutSpace();   /* +0x44 (buildOver) */
+    stream->OutSpace(); *stream << (unsigned)(1); stream->OutSpace();        /* the interface's version (1) */
+    stream->OutSpace(); *stream << (bool)((uint8_t)buildOver); stream->OutSpace();   /* +0x44 (buildOver) */
 }
 
 /* 0x40DD80 (thiscall; ret 0): virtual slot 5 of CDecoObject (the base's slot 5 is a CRT thunk). A tick of the object: the word at
@@ -238,12 +238,12 @@ CDecoObject *CDecoObject::InterfaceLoad(msvc6::IStream *stream)
     vtbl = DECO_INTERFACE_VTBL;
 
     unsigned version = 0;
-    stream->InUInt(&version);
+    *stream >> (&version);
     if (version != 1) {
         ((void (CC_THISCALL *)(void *))0x0040D8B0)(this);
         ThrowDecoException();
     }
-    stream->InBool(&buildOver);
+    *stream >> (bool *)(&buildOver);
     return this;
 }
 
@@ -257,17 +257,17 @@ void CDecoObject::Load(msvc6::IStream *stream)
     vtbl = DECO_VTBL;
 
     unsigned version = 0;
-    stream->InUInt(&version);
+    *stream >> (&version);
     if (version != 1) {
         DestructInterface();
         ThrowDecoException();
     }
-    stream->InBool(&flag48);
-    stream->InBool(&flag49);
+    *stream >> (bool *)(&flag48);
+    *stream >> (bool *)(&flag49);
     short byte4AValue = 0;
-    stream->InShort(&byte4AValue);   /* the original reads a short here (operator>>(short&), 0x5C151C) */
+    *stream >> (&byte4AValue);   /* the original reads a short here (operator>>(short&), 0x5C151C) */
     byte4A = (uint8_t)byte4AValue;
-    stream->InUShort(&word4C);
+    *stream >> (&word4C);
 }
 
 /* 0x40DC20 (thiscall, one argument: the stream; ret 4): virtual slot 1, the save of a deco object (see CDecoObject.hpp) */
@@ -275,11 +275,11 @@ void CDecoObject::Save(msvc6::OStream *stream)
 {
     SaveInterface(stream);
 
-    stream->OutSpace(); stream->OutUInt(1); stream->OutSpace();        /* the object's version (1) */
-    stream->OutSpace(); stream->OutBool(flag48); stream->OutSpace();   /* +0x48 */
-    stream->OutSpace(); stream->OutBool(flag49); stream->OutSpace();   /* +0x49 */
-    stream->OutSpace(); stream->OutInt(byte4A); stream->OutSpace();    /* +0x4A: a byte, written as an int (zero extended) */
-    stream->OutSpace(); stream->OutUShort(word4C); stream->OutSpace(); /* +0x4C */
+    stream->OutSpace(); *stream << (unsigned)(1); stream->OutSpace();        /* the object's version (1) */
+    stream->OutSpace(); *stream << (bool)(flag48); stream->OutSpace();   /* +0x48 */
+    stream->OutSpace(); *stream << (bool)(flag49); stream->OutSpace();   /* +0x49 */
+    stream->OutSpace(); *stream << (int)(byte4A); stream->OutSpace();    /* +0x4A: a byte, written as an int (zero extended) */
+    stream->OutSpace(); *stream << (uint16_t)(word4C); stream->OutSpace(); /* +0x4C */
 }
 
 }

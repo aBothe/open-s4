@@ -99,54 +99,54 @@ void IBuildingRole::Dump(msvc6::OStream *stream)
 {
     ORIG_DUMP_HEADER(this, stream);
     msvc6::OStream *s = stream;
-    s = s->OutChar(' '); s = s->OutUInt(4);         s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutInt(active);     s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutInt(flag05);     s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutUShort(ownerId); s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutUShort(targetId); s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutShort(ticks);    s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutUShort(word0C);  s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutInt(field10);    s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutUShort(word14);  s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutUShort(word16);  s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutUShort(word18);  s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutUShort(word1A);  s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutBool(byte1C != 0); s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutBool(byte1D != 0); s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutInt(level);      s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutInt(levelLimit); s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutInt(levelCounter); s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutInt(cycle);      s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutShort(word168);  s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutShort(word16A);  s = s->OutChar(' ');
+    *s << (char)(' ') << (unsigned)(4) << (char)(' ');
+    *s << (char)(' ') << (int)(active) << (char)(' ');
+    *s << (char)(' ') << (int)(flag05) << (char)(' ');
+    *s << (char)(' ') << (uint16_t)(ownerId) << (char)(' ');
+    *s << (char)(' ') << (uint16_t)(targetId) << (char)(' ');
+    *s << (char)(' ') << (short)(ticks) << (char)(' ');
+    *s << (char)(' ') << (uint16_t)(word0C) << (char)(' ');
+    *s << (char)(' ') << (int)(field10) << (char)(' ');
+    *s << (char)(' ') << (uint16_t)(word14) << (char)(' ');
+    *s << (char)(' ') << (uint16_t)(word16) << (char)(' ');
+    *s << (char)(' ') << (uint16_t)(word18) << (char)(' ');
+    *s << (char)(' ') << (uint16_t)(word1A) << (char)(' ');
+    *s << (char)(' ') << (bool)(byte1C != 0) << (char)(' ');
+    *s << (char)(' ') << (bool)(byte1D != 0) << (char)(' ');
+    *s << (char)(' ') << (int)(level) << (char)(' ');
+    *s << (char)(' ') << (int)(levelLimit) << (char)(' ');
+    *s << (char)(' ') << (int)(levelCounter) << (char)(' ');
+    *s << (char)(' ') << (int)(cycle) << (char)(' ');
+    *s << (char)(' ') << (short)(word168) << (char)(' ');
+    *s << (char)(' ') << (short)(word16A) << (char)(' ');
     /* the rest of the original writer's list (0x4292D9..0x429510), read by raw offset as the original does */
     const uint8_t *raw = reinterpret_cast<const uint8_t *>(this);
-    s = s->OutChar(' '); s = s->OutInt(raw[0x16C]); s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutInt(raw[0x16D]); s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutInt(*reinterpret_cast<const uint32_t *>(raw + 0x170)); s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutInt(raw[0x174]); s = s->OutChar(' ');
-    s = s->OutChar(' '); s = s->OutInt(raw[0x175]); s = s->OutChar(' ');
+    *s << (char)(' ') << (int)(raw[0x16C]) << (char)(' ');
+    *s << (char)(' ') << (int)(raw[0x16D]) << (char)(' ');
+    *s << (char)(' ') << (int)(*reinterpret_cast<const uint32_t *>(raw + 0x170)) << (char)(' ');
+    *s << (char)(' ') << (int)(raw[0x174]) << (char)(' ');
+    *s << (char)(' ') << (int)(raw[0x175]) << (char)(' ');
     /* ten job pairs from +0x4C: each is two uints (the job, then the counter) */
     for (int k = 0; k < 10; ++k) {
         const uint8_t *job = raw + 0x4C + 8 * k;
-        s = s->OutChar(' '); s = s->OutUInt(*reinterpret_cast<const uint32_t *>(job)); s = s->OutChar(' ');
-        s = s->OutChar(' '); s = s->OutUInt(*reinterpret_cast<const uint32_t *>(job + 4)); s = s->OutChar(' ');
+        *s << (char)(' ') << (unsigned)(*reinterpret_cast<const uint32_t *>(job)) << (char)(' ');
+        *s << (char)(' ') << (unsigned)(*reinterpret_cast<const uint32_t *>(job + 4)) << (char)(' ');
     }
     /* ten sound slots of 0x14 bytes from +0x9C. Each is written from its offsets T+1, T+2, T+3, T+4 (uint), T+8, T+9,
        T+0, T+12 (int), T+16, T+17 (the original's read order: T+4 is printed as uint, the others as int, the reader 0x428D70
        reads T+12 as int, so a value above 2^31 would fail the load) */
     for (int k = 0; k < 10; ++k) {
         const uint8_t *t = raw + 0x9C + 0x14 * k;
-        s = s->OutChar(' '); s = s->OutInt(t[1]); s = s->OutChar(' ');
-        s = s->OutChar(' '); s = s->OutInt(t[2]); s = s->OutChar(' ');
-        s = s->OutChar(' '); s = s->OutInt(t[3]); s = s->OutChar(' ');
-        s = s->OutChar(' '); s = s->OutUInt(*reinterpret_cast<const uint32_t *>(t + 4)); s = s->OutChar(' ');
-        s = s->OutChar(' '); s = s->OutInt(t[8]); s = s->OutChar(' ');
-        s = s->OutChar(' '); s = s->OutInt(t[9]); s = s->OutChar(' ');
-        s = s->OutChar(' '); s = s->OutInt(t[0]); s = s->OutChar(' ');
-        s = s->OutChar(' '); s = s->OutInt(*reinterpret_cast<const int32_t *>(t + 12)); s = s->OutChar(' ');
-        s = s->OutChar(' '); s = s->OutInt(t[16]); s = s->OutChar(' ');
-        s = s->OutChar(' '); s = s->OutInt(t[17]); s = s->OutChar(' ');
+        *s << (char)(' ') << (int)(t[1]) << (char)(' ');
+        *s << (char)(' ') << (int)(t[2]) << (char)(' ');
+        *s << (char)(' ') << (int)(t[3]) << (char)(' ');
+        *s << (char)(' ') << (unsigned)(*reinterpret_cast<const uint32_t *>(t + 4)) << (char)(' ');
+        *s << (char)(' ') << (int)(t[8]) << (char)(' ');
+        *s << (char)(' ') << (int)(t[9]) << (char)(' ');
+        *s << (char)(' ') << (int)(t[0]) << (char)(' ');
+        *s << (char)(' ') << (int)(*reinterpret_cast<const int32_t *>(t + 12)) << (char)(' ');
+        *s << (char)(' ') << (int)(t[16]) << (char)(' ');
+        *s << (char)(' ') << (int)(t[17]) << (char)(' ');
     }
 }
 

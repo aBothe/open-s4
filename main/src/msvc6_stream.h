@@ -1,21 +1,21 @@
 /* msvc6_stream.h - the MSVCP60 stream operators the game calls through its IAT, for any std::ostream / std::istream.
  *
- * The imports are the operators of the base classes (operator<< and operator>> of basic_ostream / basic_istream,
- * ostream::put, istream::read), so they work on every stream: the text save's file, the std::ostrstream of
- * io/stream/COStrStream.hpp, and the debug dump. OStream and IStream are the stream objects themselves: the object
- * is the `this` the import is called with, so a call reads like the stream's own method:
+ * The imports are the operators of the base classes (operator<< and operator>> of basic_ostream / basic_istream),
+ * so they work on every stream: the text save's file, the std::ostrstream of io/stream/COStrStream.hpp, and the debug
+ * dump. OStream and IStream are the stream objects themselves: a pointer to one is the object the import is called
+ * with, so the operators read as the C++ ones:
  *
- *   stream->OutUInt(1);          // ostream << unsigned
- *   stream->InInt(&value);       // istream >> int&
+ *   stream << 1u << ' ';        // operator<<(ostream &, unsigned), operator<<(ostream &, char)
+ *   stream >> &value;           // operator>>(istream &, int &)
  *
- * Each method returns the stream, so calls chain as in the original. One method per import slot; the argument types
- * are the ones the original's call pushes: a short goes through the short slot, an unsigned short through the unsigned
- * one, a byte as a bool through OutBoolByte (the callee reads the low byte of the value as it is). Overloads are not
- * used: the slot is chosen by the name.
+ * Each operator returns the stream, so a chain works as in the original. One overload per import slot. An overload
+ * is chosen by the type of its argument, so the call sites cast the value to the overload's type, as the original's
+ * macros did: stream << (unsigned)(v). The guards below make any other integer type a compile error instead of a
+ * silent choice of slot (uint8_t would promote to int).
  *
- * The methods are defined out of line in msvc6_stream.cpp: each import is called from one place.
- *
- * The classes have no data: an OStream * or IStream * is the address of the MSVCP60 object.
+ * Not operators: OutBoolByte (a dword whose low byte is the bool, pushed as it is), OutPut (ostream::put), OutSpace
+ * (a space) and InRead (istream::read takes a buffer and a count). The methods are defined out of line in
+ * msvc6_stream.cpp: each import is called from one place.
  */
 #ifndef S4R_MSVC6_STREAM_H
 #define S4R_MSVC6_STREAM_H
@@ -24,27 +24,39 @@
 
 namespace msvc6 {
 
+class OStream;
+class IStream;
+
+/* operator<<(ostream &, T): one overload per import slot */
+OStream &operator<<(OStream &s, char c);
+OStream &operator<<(OStream &s, unsigned v);
+OStream &operator<<(OStream &s, bool v);
+OStream &operator<<(OStream &s, int v);
+OStream &operator<<(OStream &s, short v);
+OStream &operator<<(OStream &s, uint16_t v);
+
+/* any other type is an error: the slot must be chosen by a cast */
+template <class T> OStream &operator<<(OStream &s, T v) = delete;
+
+/* operator>>(istream &, T &): the address of the value */
+IStream &operator>>(IStream &s, unsigned *p);
+IStream &operator>>(IStream &s, bool *p);
+IStream &operator>>(IStream &s, short *p);
+IStream &operator>>(IStream &s, int *p);
+IStream &operator>>(IStream &s, uint16_t *p);
+
+template <class T> IStream &operator>>(IStream &s, T *p) = delete;
+
 class OStream {
 public:
-    OStream *OutChar(char c);        /* operator<<(ostream &, char): a free function (cdecl), the stream first */
-    OStream *OutUInt(unsigned v);    /* member operator<< of ostream */
-    OStream *OutBool(bool v);
-    OStream *OutInt(int v);
-    OStream *OutShort(short v);
-    OStream *OutUShort(unsigned v);
-    OStream *OutBoolByte(uint32_t v); /* operator<<(bool) with the value pushed as it is (a dword whose low byte is the bool) */
-    OStream *OutPut(char c);         /* ostream::put(char) */
-    OStream *OutSpace();             /* the separator of a field: a space */
+    OStream *OutBoolByte(uint32_t v); /* operator<<(bool) with the value pushed as it is (its low byte is the bool) */
+    OStream *OutPut(char c);          /* ostream::put(char) */
+    OStream *OutSpace();              /* the separator of a field: a space */
 };
 
 class IStream {
 public:
-    IStream *InUInt(unsigned *p);    /* member operator>> of istream: the value's address */
-    IStream *InBool(void *p);        /* the bool's address (the callee writes its byte) */
-    IStream *InShort(short *p);
-    IStream *InInt(int *p);
-    IStream *InUShort(uint16_t *p);
-    IStream *InRead(char *p, int n); /* istream::read(char *, count) */
+    IStream *InRead(char *p, int n);  /* istream::read(char *, count) */
 };
 
 }

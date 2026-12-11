@@ -131,18 +131,18 @@ CBuilding *CBuilding::ConstructForLoad(msvc6::IStream *stream)
     vtbl = CBUILDING_VTBL;
 
     unsigned version = 0;
-    stream->InUInt(&version);
+    *stream >> (&version);
     if (version != 1)
         ThrowInvalidEntityVersion();
-    stream->InInt(&point48);
-    stream->InInt(&point4C);
-    stream->InInt(&point50);
-    stream->InUShort(&word46);
+    *stream >> (&point48);
+    *stream >> (&point4C);
+    *stream >> (&point50);
+    *stream >> (&word46);
     short typeWord = 0;
-    stream->InShort(&typeWord);
+    *stream >> (&typeWord);
     buildingType = (uint8_t)typeWord;
     short roleWord = 0;
-    stream->InShort(&roleWord);
+    *stream >> (&roleWord);
     game::roles::IBuildingRole *newRole = CALL_ROLE_FACTORY(stream, (unsigned)((uint8_t)roleWord));
 
     game::roles::IBuildingRole *oldRole = role;

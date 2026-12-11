@@ -72,47 +72,47 @@ CProductionBuildingRole *CProductionBuildingRole::ScalarDeleting(unsigned flags)
 void CProductionBuildingRole::Dump(msvc6::OStream *stream)
 {
     IBuildingRole::Dump(stream);
-    stream->OutChar(' ');
-    stream->OutUInt(2);
-    stream->OutChar(' ');
-    stream->OutChar(' ');
-    stream->OutInt(workA);
-    stream->OutChar(' ');
-    stream->OutChar(' ');
-    stream->OutInt(workB);
-    stream->OutChar(' ');
+    *stream << (char)(' ');
+    *stream << (unsigned)(2);
+    *stream << (char)(' ');
+    *stream << (char)(' ');
+    *stream << (int)(workA);
+    *stream << (char)(' ');
+    *stream << (char)(' ');
+    *stream << (int)(workB);
+    *stream << (char)(' ');
 
     /* the first word list: its count, then each item */
     unsigned countA = WordCount(listA, listAEnd);
-    stream->OutChar(' ');
-    stream->OutUInt(countA);
-    stream->OutChar(' ');
+    *stream << (char)(' ');
+    *stream << (unsigned)(countA);
+    *stream << (char)(' ');
     for (unsigned i = 0; i < countA; i++) {
-        stream->OutChar(' ');
-        stream->OutUShort(listA[i]);
-        stream->OutChar(' ');
+        *stream << (char)(' ');
+        *stream << (uint16_t)(listA[i]);
+        *stream << (char)(' ');
     }
 
     /* the second word list */
     unsigned countB = WordCount(listB, listBEnd);
-    stream->OutChar(' ');
-    stream->OutUInt(countB);
-    stream->OutChar(' ');
+    *stream << (char)(' ');
+    *stream << (unsigned)(countB);
+    *stream << (char)(' ');
     for (unsigned i = 0; i < countB; i++) {
-        stream->OutChar(' ');
-        stream->OutUShort(listB[i]);
-        stream->OutChar(' ');
+        *stream << (char)(' ');
+        *stream << (uint16_t)(listB[i]);
+        *stream << (char)(' ');
     }
 
     /* the byte list: its count (in bytes), then each item as an int */
     unsigned countC = ByteCount(listC, listCEnd);
-    stream->OutChar(' ');
-    stream->OutUInt(countC);
-    stream->OutChar(' ');
+    *stream << (char)(' ');
+    *stream << (unsigned)(countC);
+    *stream << (char)(' ');
     for (unsigned i = 0; i < countC; i++) {
-        stream->OutChar(' ');
-        stream->OutInt(listC[i]);
-        stream->OutChar(' ');
+        *stream << (char)(' ');
+        *stream << (int)(listC[i]);
+        *stream << (char)(' ');
     }
 }
 

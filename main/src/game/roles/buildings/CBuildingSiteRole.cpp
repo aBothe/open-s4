@@ -46,7 +46,7 @@ void __attribute__((noinline)) ThrowSiteVersion()
 void ReadByteField(msvc6::IStream *stream, uint8_t *dst)
 {
     short value = 0;
-    stream->InShort(&value);
+    *stream >> (&value);
     *dst = (uint8_t)value;
 }
 
@@ -54,7 +54,7 @@ void ReadByteField(msvc6::IStream *stream, uint8_t *dst)
 void ReadBoolField(msvc6::IStream *stream, uint8_t *dst)
 {
     bool value = false;
-    stream->InBool(&value);
+    *stream >> (bool *)(&value);
     *dst = value ? 1 : 0;
 }
 
@@ -142,13 +142,13 @@ CBuildingSiteRole *CBuildingSiteRole::ConstructFromStream(msvc6::IStream *stream
     ORIG_BASE_STREAM_CTOR(this, stream);
     vtable = SITE_VTABLE;
     uint32_t version = 0;
-    stream->InUInt(&version);
+    *stream >> (&version);
     if (version != 1)
         ThrowSiteVersion();
-    stream->InInt(&field17C);
-    stream->InInt(&cell180);
-    stream->InInt(&field184);
-    stream->InInt(&field188);
+    *stream >> (&field17C);
+    *stream >> (&cell180);
+    *stream >> (&field184);
+    *stream >> (&field188);
     ReadByteField(stream, &mode18C);
     ReadByteField(stream, &counter18D);
     ReadByteField(stream, &byte18E);
@@ -158,22 +158,22 @@ CBuildingSiteRole *CBuildingSiteRole::ConstructFromStream(msvc6::IStream *stream
     ReadByteField(stream, &delivered7);
     ReadByteField(stream, &delivered32);
     ReadByteField(stream, &delivered14);
-    stream->InInt(&field19C);
-    stream->InInt(&field1A0);
-    stream->InInt(&field1A4);
-    stream->InInt(&field1A8);
-    stream->InInt(&field1AC);
-    stream->InUShort(&pile7);
-    stream->InUShort(&pile32);
-    stream->InUShort(&pile14);
-    stream->InUShort(&word1B6);
+    *stream >> (&field19C);
+    *stream >> (&field1A0);
+    *stream >> (&field1A4);
+    *stream >> (&field1A8);
+    *stream >> (&field1AC);
+    *stream >> (&pile7);
+    *stream >> (&pile32);
+    *stream >> (&pile14);
+    *stream >> (&word1B6);
     ReadBoolField(stream, &flag1B8);
     ReadBoolField(stream, &flag1B9);
     ReadBoolField(stream, &flag1BA);
     ReadBoolField(stream, &flag1BB);
     ReadBoolField(stream, &flag1BC);
     ReadBoolField(stream, &flag1BD);
-    stream->InInt(&field1C0);
+    *stream >> (&field1C0);
     amount1C4 = ReadFloatToken(stream);
     return this;
 }

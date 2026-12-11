@@ -37,12 +37,12 @@ CSimpleBuildingRole *CSimpleBuildingRole::ScalarDeleting(unsigned flags)
 void CSimpleBuildingRole::Dump(msvc6::OStream *stream)
 {
     IBuildingRole::Dump(stream);
-    stream->OutChar(' ');
-    stream->OutUInt(1);
-    stream->OutChar(' ');
-    stream->OutChar(' ');
-    stream->OutInt(byte17C);
-    stream->OutChar(' ');
+    *stream << (char)(' ');
+    *stream << (unsigned)(1);
+    *stream << (char)(' ');
+    *stream << (char)(' ');
+    *stream << (int)(byte17C);
+    *stream << (char)(' ');
 }
 
 /* 0x425590 (thiscall, no arguments; ret 0): virtual slot 0 */

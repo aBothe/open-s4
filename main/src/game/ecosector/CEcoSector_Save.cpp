@@ -15,10 +15,10 @@ using game::ecosector::CEcoSector;
 void S4R_SaveUShortDeque(msvc6::OStream *stream, msvc6::DequeRecord<uint16_t> *rec);
 
 /* one field: a space, the value, a space (the value's operator is the one named in the function) */
-static void FieldInt(msvc6::OStream *s, int v)            { s->OutChar(' '); s->OutInt(v); s->OutChar(' '); }
-static void FieldUInt(msvc6::OStream *s, unsigned v)      { s->OutChar(' '); s->OutUInt(v); s->OutChar(' '); }
-static void FieldShort(msvc6::OStream *s, int v)          { s->OutChar(' '); s->OutShort(v); s->OutChar(' '); }
-static void FieldUShort(msvc6::OStream *s, unsigned v)    { s->OutChar(' '); s->OutUShort(v); s->OutChar(' '); }
+static void FieldInt(msvc6::OStream *s, int v)            { *s << (char)(' '); *s << (int)(v); *s << (char)(' '); }
+static void FieldUInt(msvc6::OStream *s, unsigned v)      { *s << (char)(' '); *s << (unsigned)(v); *s << (char)(' '); }
+static void FieldShort(msvc6::OStream *s, int v)          { *s << (char)(' '); *s << (short)(v); *s << (char)(' '); }
+static void FieldUShort(msvc6::OStream *s, unsigned v)    { *s << (char)(' '); *s << (uint16_t)(v); *s << (char)(' '); }
 
 /* count unsigned short values at p (the original's loops over the tables of the sector) */
 static void SaveUShorts(msvc6::OStream *s, unsigned char *p, unsigned count)

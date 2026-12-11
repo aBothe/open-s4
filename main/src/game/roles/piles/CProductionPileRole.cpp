@@ -42,9 +42,9 @@ int CProductionPileRole::TypeId()
 void CProductionPileRole::Save(msvc6::OStream *stream)
 {
     ORIG_41BE90(this, stream);
-    msvc6::OStream *out = stream->OutChar(' ');
-    out = out->OutUInt(PRODUCTION_VERSION);
-    out->OutChar(' ');
+    msvc6::OStream *out = &(*stream << (char)(' '));
+    out = &(*out << (unsigned)(PRODUCTION_VERSION));
+    *out << (char)(' ');
 }
 
 /* 0x41C240 (thiscall, two arguments: the pile, the count; ret 8): slot 2. The family base first; with a positive count the
