@@ -31,6 +31,8 @@
 using io::CFileSystem;
 
 using config::CConfigManager;
+using config::ConfigMapNil;
+using config::ConfigMapNode;
 using msvc6::CatchAllFrame;
 using msvc6::MsvcString;
 using msvc6::MsvcWString;
@@ -43,6 +45,10 @@ extern const unsigned g_configVarCount; /* CConfigVar.cpp: the size of the table
 /* 0x5994E0 - the configuration manager singleton                            */
 /* ------------------------------------------------------------------------ */
 
+/* a node of the configuration map: 0x14 bytes of links and element (0x10), the colour int at +0x20 (0x24 bytes in all) */
+static_assert(sizeof(ConfigMapNode) + 4 == 0x24, "the map node is 0x24 bytes");
+static_assert(offsetof(ConfigMapNode, value) == 0x10, "map node value");
+
 CConfigManager *CC_CDECL S4R_GetConfig()
 {
     if (CConfigManager::Manager())
@@ -50,48 +56,49 @@ CConfigManager *CC_CDECL S4R_GetConfig()
 
     /* The manager is a BaseLib class without RTTI; its members are original code, so the object is
      * built byte for byte as the inlined constructor does and keeps the original vtables. */
-    char *mgr = util::NewBytes<char>(0x20);
+    CConfigManager *mgr = util::NewBytes<CConfigManager>(0x20);
     if (mgr) {
-        *(const void **)mgr = VTBL_ConfigManagerBase;
-        mgr[4]   = 0; /* empty comparator / allocator objects */
-        mgr[5]   = 0;
-        mgr[0xC] = 0;
+        mgr->vtable = VTBL_ConfigManagerBase;
+        msvc6::Tree<ConfigMapNode> &map = mgr->sections;
+        map.compare = 0; /* empty comparator / allocator objects */
+        map.alloc   = 0;
+        map.multi   = 0;
 
-        /* std::map<...> m; - VC6 trees share one nil node per type, reference counted under a lock */
-        char *node     = util::NewBytes<char>(0x24);
-        char *unneeded = node;
-        *(void **)(node + 4) = NULL;
-        *(int *)(node + 0x20) = 1; /* black */
+        /* std::map<...> m; - VC6 trees share one nil node per type, reference counted under a lock. A node is the
+         * 0x14 bytes of links and the element, then the colour int: 0x24 bytes for the 0x10-byte element. */
+        ConfigMapNode *node     = util::NewBytes<ConfigMapNode>(0x24);
+        ConfigMapNode *unneeded = node;
+        node->parent            = NULL;
+        msvc6::TreeColor(node)  = 1; /* black */
         char lock[4];
         MSVCP60_Lockit_ctor(lock);
-        if (!g_configMapNil) {
-            g_configMapNil         = node;
-            *(void **)node         = NULL;
-            *(void **)((char *)g_configMapNil + 8) = NULL;
-            unneeded               = NULL;
+        if (!ConfigMapNil::Node()) {
+            ConfigMapNil::Node() = node;
+            node->left           = NULL;
+            node->right          = NULL;
+            unneeded             = NULL;
         }
-        g_configMapNilRefs++;
+        ConfigMapNil::Refs()++;
         MSVCP60_Lockit_dtor(lock);
         if (unneeded)
             game_delete(unneeded);
 
-        char *head = util::NewBytes<char>(0x24); /* header node: left/right point to itself, parent = nil */
-        *(void **)(head + 4)    = g_configMapNil;
-        *(int *)(head + 0x20)   = 0;
-        *(char **)(mgr + 8)     = head;
-        *(int *)(mgr + 0x10)    = 0; /* size */
-        *(char **)head          = head;
-        *(char **)(head + 8)    = head;
-        mgr[0x14]               = 0;
+        /* header node: left/right point to itself, parent = nil, colour red */
+        ConfigMapNode *head = util::NewBytes<ConfigMapNode>(0x24);
+        head->parent        = ConfigMapNil::Node();
+        msvc6::TreeColor(head) = 0;
+        map.head            = head;
+        map.size            = 0;
+        head->left          = head;
+        head->right         = head;
 
-        void **list = util::NewBytes<void *>(0xC); /* std::list<...> */
-        list[0] = list;
-        list[1] = list;
-        *(void ***)(mgr + 0x18) = list;
-        *(int *)(mgr + 0x1C)    = 0;
-        *(const void **)mgr     = VTBL_ConfigManager;
+        /* std::list<...> (0xC bytes, the sentinel points to itself) */
+        mgr->list.alloc = 0;
+        mgr->list.InitEmpty();
+
+        mgr->vtable = VTBL_ConfigManager;
     }
-    CConfigManager::Manager() = (CConfigManager *)mgr;
+    CConfigManager::Manager() = mgr;
     return CConfigManager::Manager();
 }
 
