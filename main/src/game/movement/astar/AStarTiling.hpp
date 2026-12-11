@@ -30,6 +30,12 @@ int EnumeratePath(unsigned start, unsigned goal, void *callback, unsigned flags)
 /* the hook entries */
 int CC_CDECL S4R_AStarTiling_FindPath(unsigned start, unsigned goal, uint8_t *result, unsigned flags);
 int CC_CDECL S4R_EnumeratePath(unsigned start, unsigned goal, void *callback, unsigned flags);
+/* the path-building callbacks (fastcall, AStarTilingPaths.cpp) */
+int CC_FASTCALL S4R_AStarTiling_PathDefaultConstruct(uint8_t *cand, uint8_t *out);
+int CC_FASTCALL S4R_AStarTiling_PathGoalOnly(uint8_t *cand, uint8_t *out);
+int CC_FASTCALL S4R_AStarTiling_PathSkipFlagged(uint8_t *cand, uint8_t *out);
+int CC_FASTCALL S4R_AStarTiling_PathCoastConstruct(uint8_t *cand, uint8_t *out);
+int CC_FASTCALL S4R_AStarTiling_PathBudgetConstruct(uint8_t *cand, uint8_t *out);
 /* the callbacks (fastcall) of AStarTilingCosts.cpp */
 int CC_FASTCALL S4R_AStarTiling_DistanceFast(unsigned a, unsigned b);
 int CC_FASTCALL S4R_AStarTiling_DistanceScaled(unsigned a, unsigned b);
