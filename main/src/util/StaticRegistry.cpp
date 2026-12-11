@@ -24,10 +24,10 @@ void *CC_CDECL S4R_RegistryHolder_Get()
         REGISTRY_GUARD |= 1;
         PtrVector *v = util::Alloc<PtrVector>();
         if (v) {
-            v->allocator = 0;
-            v->begin     = NULL;
-            v->end       = NULL;
-            v->capacity  = NULL;
+            v->alloc = 0;
+            v->first = NULL;
+            v->last  = NULL;
+            v->end   = NULL;
         }
         h->built = (v != NULL);
         h->vec   = v;

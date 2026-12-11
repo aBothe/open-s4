@@ -7,16 +7,12 @@
 #define S4R_STATICREGISTRY_HPP
 
 #include "msvc6.h"
+#include "msvc6_vector.h"
 
 namespace util {
 
-/* the vector of the registry (0x10 bytes) */
-struct PtrVector {
-    uint8_t  allocator;   /* +0x00: VC6 allocator byte (empty class) */
-    void   **begin;       /* +0x04 */
-    void   **end;         /* +0x08 */
-    void   **capacity;    /* +0x0C */
-};
+/* the vector of the registry (0x10 bytes): a std::vector<void *> (msvc6::Vector, msvc6_vector.h) */
+typedef msvc6::Vector<void *> PtrVector;
 
 /* the static (8 bytes at 0xA32CF8: built flag, the vector pointer) */
 struct RegistryHolder {
