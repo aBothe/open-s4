@@ -3,11 +3,28 @@
 #define S4R_CCONFIGMANAGER_HPP
 
 #include "msvc6.h"
+#include "msvc6_map.h"
+#include "msvc6_list.h"
 
 /* BaseLib configuration manager (singleton behind GetConfig 0x5994E0, vtable 0x604EF0) */
 namespace config {
+
+/* the element type of the configuration's map is not known yet: 0x10 bytes of content (a node is 0x24 bytes) */
+typedef msvc6::TreeNode<msvc6::Opaque<0x10>> ConfigMapNode;
+
+/* the shared nil node of the configuration's maps (CConfigManager.cpp): its address and its reference count are fixed */
+struct ConfigMapNil {
+    static ConfigMapNode *&Node() { return GAME_VAR(ConfigMapNode *, 0x00779884); }
+    static int &Refs() { return GAME_VAR(int, 0x00779880); }
+};
+
 class CConfigManager {
 public:
+    /* layout of the 0x20-byte object built by S4R_GetConfig (CConfigManager.cpp) */
+    const void              *vtable;   /* +0x00: VTBL_ConfigManagerBase while it is built, VTBL_ConfigManager after */
+    msvc6::Tree<ConfigMapNode> sections; /* +0x04: the std::map of sections and keys (0x10 bytes; head +0x08, multi +0x0C, size +0x10) */
+    msvc6::List<uint32_t>   list;     /* +0x14: std::list (alloc +0x14, head +0x18, size +0x1C); the element type is not known */
+
     /* g_pConfig (0xA32A34): the pointer variable the game reads its configuration through (reference: assigned at start-up) */
     static CConfigManager *&Current() { return GAME_VAR(CConfigManager *, 0x00A32A34); }
     /* g_pConfigManager (0xA32B6C): the singleton behind GetConfig (0x5994E0), created on first use */
@@ -49,13 +66,17 @@ public:
         return ((bool (CC_THISCALL *)(CConfigManager *, const char *, const char *))VFUNC(this, 16))(this, path, sec);
     }
 };
+
+static_assert(sizeof(CConfigManager) == 0x20, "CConfigManager is 0x20 bytes");
+static_assert(offsetof(CConfigManager, vtable) == 0x00, "CConfigManager::vtable");
+static_assert(offsetof(CConfigManager, sections) == 0x04, "CConfigManager::sections (the map)");
+static_assert(offsetof(CConfigManager, list) == 0x14, "CConfigManager::list");
+static_assert(offsetof(CConfigManager, sections) + offsetof(msvc6::Tree<ConfigMapNode>, head) == 0x08, "map head");
+static_assert(offsetof(CConfigManager, sections) + offsetof(msvc6::Tree<ConfigMapNode>, multi) == 0x0C, "map multi");
+static_assert(offsetof(CConfigManager, sections) + offsetof(msvc6::Tree<ConfigMapNode>, size) == 0x10, "map size");
 }
 /* config entry: vfunc 5 = set from a std::string */
 #define ConfigEntry_SetString(e, s) ((void (CC_THISCALL *)(void *, const msvc6::MsvcString *))VFUNC(e, 5))(e, s)
-
-/* the nil node of the configuration's std::map (VC6 _Tree) shared by all maps of its type, and its reference count (CConfigManager.cpp) */
-#define g_configMapNil          GAME_VAR(void *, 0x00779884)
-#define g_configMapNilRefs      GAME_VAR(int, 0x00779880)
 
 /* its vtables (CConfigManager.cpp) */
 #define VTBL_ConfigManagerBase  ((const void *)0x00604EAC)
