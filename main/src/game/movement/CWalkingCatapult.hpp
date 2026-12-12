@@ -1,4 +1,4 @@
-/* game/movement/CWalkingCatapult.hpp - the walker of the catapult kind (RTTI CWalkingCatapult, vtable 0x5F9460), see CWalking.hpp */
+﻿/* game/movement/CWalkingCatapult.hpp - the walker of the catapult kind (RTTI CWalkingCatapult, vtable 0x5F9460), see CWalking.hpp */
 #ifndef S4R_CWALKINGCATAPULT_HPP
 #define S4R_CWALKINGCATAPULT_HPP
 
@@ -46,5 +46,6 @@ CC_THISCALL int S4R_CWalkingCatapult_CellFlagClear(game::movement::CWalking *sel
 CC_THISCALL int S4R_CWalkingCatapult_CellClosed(game::movement::CWalking *self, int cell);
 CC_THISCALL int S4R_CWalkingCatapult_RecordValue(game::movement::CWalking *self, int index);
 CC_THISCALL int S4R_CWalkingCatapult_RecordIndex(game::movement::CWalking *self, int index);
+CC_THISCALL int S4R_CWalkingCatapult_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out);
 
 #endif
