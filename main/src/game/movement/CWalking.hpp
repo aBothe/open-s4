@@ -50,6 +50,9 @@ public:
     /* 0x523EA0 (thiscall, one argument: pos; ret 4; slot 3 of all five vtables): the walker's state machine, one state
        per call of up to 32 steps (see CWalking_Walk.cpp); returns the value the callers test */
     int Walk(int pos);
+    /* 0x524700 (thiscall, two arguments: pos, b; ret 8; slot 4 of the base vtable, kept by CWalkingNormal and CWalkingWorker):
+       the neighbour scan, see CWalking_Scan.cpp */
+    int Scan(int pos, int b);
     int State() const;
     void SetState(int value);
     /* 0x524CC0 (thiscall, no argument; slot 8 of all five vtables): the next position (+0x2C) while the state is 6 or 9
@@ -196,6 +199,7 @@ void CC_THISCALL S4R_CWalkingBase_GoalCheck(game::movement::CWalking *self, int 
 int CC_THISCALL S4R_CWalkingBase_Walk(game::movement::CWalking *self, int pos);
 void CC_THISCALL S4R_CWalkingBase_SetFlagsAndAttach(game::movement::CWalking *self, game::movement::CWalking *target, int flags);
 void CC_THISCALL S4R_CWalkingBase_SetCurrent(game::movement::CWalking *self, int pos, int flags);
+int CC_THISCALL S4R_CWalkingBase_Scan(game::movement::CWalking *self, int pos, int b);
 int CC_THISCALL S4R_CWalkingBase_CellFlagClear(game::movement::CWalking *self, int cell);
 int CC_THISCALL S4R_CWalkingBase_CellClosed(game::movement::CWalking *self, int cell);
 int CC_THISCALL S4R_CWalkingBase_RecordValue(game::movement::CWalking *self, int index);
