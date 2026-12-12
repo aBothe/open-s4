@@ -2,9 +2,9 @@
  * game/astar/CAStar64Ship.cpp - the Ship class of the window path search (see CAStar64Ship.hpp).
  */
 #include "s4.h"
-#include "game/astar/CAStar64Ship.hpp"
+#include "game/movement/CAStar64Ship.hpp"
 
-namespace game::astar {
+namespace game::movement {
 
 /* the ship word of each map cell (0xA094C8, one word per cell; the low byte is the step-cost nibble) */
 static const uint8_t *ShipCellBytes()
@@ -45,7 +45,7 @@ int CAStar64Ship::CellCost(unsigned cell, unsigned dir)
 
 }
 
-void CC_CDECL S4R_CAStar64Ship_Construct() { game::astar::CAStar64Ship::Construct(); }
-bool CC_THISCALL S4R_CAStar64Ship_Setup(game::astar::CAStar64Ship *self) { return self->CAStar64Ship::Setup(); }
-int CC_FASTCALL S4R_CAStar64Ship_CellPassable(unsigned cell) { return game::astar::CAStar64Ship::CellPassable(cell); }
-int CC_FASTCALL S4R_CAStar64Ship_CellCost(unsigned cell, unsigned dir) { return game::astar::CAStar64Ship::CellCost(cell, dir); }
+void CC_CDECL S4R_CAStar64Ship_Construct() { game::movement::CAStar64Ship::Construct(); }
+bool CC_THISCALL S4R_CAStar64Ship_Setup(game::movement::CAStar64Ship *self) { return self->CAStar64Ship::Setup(); }
+int CC_FASTCALL S4R_CAStar64Ship_CellPassable(unsigned cell) { return game::movement::CAStar64Ship::CellPassable(cell); }
+int CC_FASTCALL S4R_CAStar64Ship_CellCost(unsigned cell, unsigned dir) { return game::movement::CAStar64Ship::CellCost(cell, dir); }

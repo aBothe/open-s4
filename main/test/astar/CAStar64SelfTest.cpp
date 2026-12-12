@@ -1,4 +1,4 @@
-/*
+﻿/*
  * game/astar/CAStar64SelfTest.cpp - the self-test of the window search (see CAStar64SelfTest.hpp).
  *
  * The path is written backwards from the goal (BackStep): the k-th written direction is the step into the cell before it,
@@ -10,10 +10,10 @@
 
 #include "s4.h"
 #include "game/astar/CAStar64.hpp"
-#include "game/astar/CAStar64Normal.hpp"
-#include "game/astar/CAStar64Worker.hpp"
-#include "game/astar/CAStar64Catapult.hpp"
-#include "game/astar/CAStar64Ship.hpp"
+#include "game/movement/CAStar64Normal.hpp"
+#include "game/movement/CAStar64Worker.hpp"
+#include "game/movement/CAStar64Catapult.hpp"
+#include "game/movement/CAStar64Ship.hpp"
 #include "util/MinHeap.hpp"
 
 namespace game::astar {
@@ -224,17 +224,17 @@ void CheckCosts()
 {
     ClearTables();
     /* Normal: level 0 gives the term (0 & 5) | 2 = 2, so the cost is 2 * 4 + 8 = 16 */
-    Report("Normal step cost of a level-0 cell is 16", CAStar64Normal::CellCost(100, 0) == 16);
+    Report("Normal step cost of a level-0 cell is 16", game::movement::CAStar64Normal::CellCost(100, 0) == 16);
     /* Ship: the byte 0x35 has the low nibble 5, so 4 << 5 = 128; the direction 0 keeps it, plus 0x10 */
     g_shipWords[100] = 0x0035;
-    Report("Ship step cost for direction 0 is 144", CAStar64Ship::CellCost(100, 0) == 144);
-    Report("Ship step cost for direction 7 is 80", CAStar64Ship::CellCost(100, 7) == 80);
+    Report("Ship step cost for direction 0 is 144", game::movement::CAStar64Ship::CellCost(100, 0) == 144);
+    Report("Ship step cost for direction 7 is 80", game::movement::CAStar64Ship::CellCost(100, 7) == 80);
     /* Catapult: no neighbour has a cost word of 1 to 7 (all zero), so the cost is 0x10 */
-    Report("Catapult step cost with no counting neighbour is 16", CAStar64Catapult::CellCost(100, 0) == 16);
-    Report("Catapult step cost for direction 7 is 16", CAStar64Catapult::CellCost(100, 7) == 16);
+    Report("Catapult step cost with no counting neighbour is 16", game::movement::CAStar64Catapult::CellCost(100, 0) == 16);
+    Report("Catapult step cost for direction 7 is 16", game::movement::CAStar64Catapult::CellCost(100, 7) == 16);
     /* Worker: the class word of a cell below 10 is not passable */
     g_mapClass[100] = 3;
-    Report("Worker cell with a class word below 10 is not passable", CAStar64Worker::CellPassable(100) == 0);
+    Report("Worker cell with a class word below 10 is not passable", game::movement::CAStar64Worker::CellPassable(100) == 0);
 }
 
 }
@@ -246,18 +246,18 @@ int CAStar64SelfTest()
     UseTestTables();
 
     /* the object of each class holds only its vtable: the constructors set it (the same as the game's start-up code) */
-    CAStar64Normal::Construct();
-    CAStar64Worker::Construct();
-    CAStar64Catapult::Construct();
-    CAStar64Ship::Construct();
+    game::movement::CAStar64Normal::Construct();
+    game::movement::CAStar64Worker::Construct();
+    game::movement::CAStar64Catapult::Construct();
+    game::movement::CAStar64Ship::Construct();
 
-    CheckOpenMap(CAStar64Normal::Instance(), "Normal");
-    CheckOpenMap(CAStar64Worker::Instance(), "Worker");
-    CheckOpenMap(CAStar64Catapult::Instance(), "Catapult");
-    CheckOpenMap(CAStar64Ship::Instance(), "Ship");
-    CheckWall(CAStar64Normal::Instance());
-    CheckBlockedGoal(CAStar64Normal::Instance());
-    CheckTooFar(CAStar64Normal::Instance());
+    CheckOpenMap(game::movement::CAStar64Normal::Instance(), "Normal");
+    CheckOpenMap(game::movement::CAStar64Worker::Instance(), "Worker");
+    CheckOpenMap(game::movement::CAStar64Catapult::Instance(), "Catapult");
+    CheckOpenMap(game::movement::CAStar64Ship::Instance(), "Ship");
+    CheckWall(game::movement::CAStar64Normal::Instance());
+    CheckBlockedGoal(game::movement::CAStar64Normal::Instance());
+    CheckTooFar(game::movement::CAStar64Normal::Instance());
     CheckCosts();
 
     Restore(saved);

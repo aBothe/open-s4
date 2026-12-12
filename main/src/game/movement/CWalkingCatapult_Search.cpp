@@ -16,7 +16,7 @@
 #include "game/movement/CWalking.hpp"
 #include "game/movement/CWalkingCatapult.hpp"
 #include "game/movement/WalkTables.hpp"
-#include "game/astar/CAStar64Catapult.hpp"
+#include "game/movement/CAStar64Catapult.hpp"
 
 namespace game {
 namespace movement {
@@ -47,7 +47,7 @@ int CC_THISCALL S4R_CWalkingCatapult_Search(game::movement::CWalking *self, int 
     }
 
     /* 0x525125: the search with the arguments as given */
-    int result = game::astar::CAStar64Catapult::Instance().Search((unsigned)start, (unsigned)goal, out) ? 1 : 0;
+    int result = game::movement::CAStar64Catapult::Instance().Search((unsigned)start, (unsigned)goal, out) ? 1 : 0;
 
     /* 0x525131 to 0x52515A: the marked neighbours get their cost back */
     for (int k = 0; k < 6; k++) {

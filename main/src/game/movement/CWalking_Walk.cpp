@@ -29,7 +29,7 @@ namespace movement {
 #define WALK_CELL_RECORD_TABLE (*(uint16_t **)0x00681DFC)
 #define WALK_RECORD_BASE  ((uint8_t *)0x009040F8)
 #define WALK_RECORD_LISTS ((uint8_t *)0x00904108)   /* +0x10 of a record (20 bytes): a pointer to a list of words */
-#define WALK_CELL_WORD    (*(uint16_t **)0x00A094C8)   /* a word per cell (the ship word of game::astar::CAStar64Ship) */
+#define WALK_CELL_WORD    (*(uint16_t **)0x00A094C8)   /* a word per cell (the ship word of game::movement::CAStar64Ship) */
 #define WALK_ROW_WIDTH    (*(int *)0x006829A8)
 #define WALK_GOAL_STEPS   ((int *)0x005F7FC8)          /* the six packed steps (y << 16 | x) of a direction */
 

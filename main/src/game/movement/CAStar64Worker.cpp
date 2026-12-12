@@ -2,9 +2,9 @@
  * game/astar/CAStar64Worker.cpp - the Worker class of the window path search (see CAStar64Worker.hpp).
  */
 #include "s4.h"
-#include "game/astar/CAStar64Worker.hpp"
+#include "game/movement/CAStar64Worker.hpp"
 
-namespace game::astar {
+namespace game::movement {
 
 /* the record table of the values (20 bytes per entry, the value in the high word of the first dword) */
 static uint32_t RecordFirstDword(unsigned value)
@@ -62,7 +62,7 @@ int CAStar64Worker::CellCost(unsigned cell, unsigned dir)
 
 }
 
-void CC_CDECL S4R_CAStar64Worker_Construct() { game::astar::CAStar64Worker::Construct(); }
-bool CC_THISCALL S4R_CAStar64Worker_Setup(game::astar::CAStar64Worker *self) { return self->CAStar64Worker::Setup(); }
-int CC_FASTCALL S4R_CAStar64Worker_CellPassable(unsigned cell) { return game::astar::CAStar64Worker::CellPassable(cell); }
-int CC_FASTCALL S4R_CAStar64Worker_CellCost(unsigned cell, unsigned dir) { return game::astar::CAStar64Worker::CellCost(cell, dir); }
+void CC_CDECL S4R_CAStar64Worker_Construct() { game::movement::CAStar64Worker::Construct(); }
+bool CC_THISCALL S4R_CAStar64Worker_Setup(game::movement::CAStar64Worker *self) { return self->CAStar64Worker::Setup(); }
+int CC_FASTCALL S4R_CAStar64Worker_CellPassable(unsigned cell) { return game::movement::CAStar64Worker::CellPassable(cell); }
+int CC_FASTCALL S4R_CAStar64Worker_CellCost(unsigned cell, unsigned dir) { return game::movement::CAStar64Worker::CellCost(cell, dir); }

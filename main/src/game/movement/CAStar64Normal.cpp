@@ -2,9 +2,9 @@
  * game/astar/CAStar64Normal.cpp - the Normal class of the window path search (see CAStar64Normal.hpp).
  */
 #include "s4.h"
-#include "game/astar/CAStar64Normal.hpp"
+#include "game/movement/CAStar64Normal.hpp"
 
-namespace game::astar {
+namespace game::movement {
 
 /* 0x5186C0 (cdecl, no arguments; ret 0): the object at 0x81FE00 gets this class's vtable */
 void CAStar64Normal::Construct()
@@ -35,7 +35,7 @@ int CAStar64Normal::CellCost(unsigned cell, unsigned dir)
 
 }
 
-void CC_CDECL S4R_CAStar64Normal_Construct() { game::astar::CAStar64Normal::Construct(); }
-bool CC_THISCALL S4R_CAStar64Normal_Setup(game::astar::CAStar64Normal *self) { return self->CAStar64Normal::Setup(); }
-int CC_FASTCALL S4R_CAStar64Normal_CellPassable(unsigned cell) { return game::astar::CAStar64Normal::CellPassable(cell); }
-int CC_FASTCALL S4R_CAStar64Normal_CellCost(unsigned cell, unsigned dir) { return game::astar::CAStar64Normal::CellCost(cell, dir); }
+void CC_CDECL S4R_CAStar64Normal_Construct() { game::movement::CAStar64Normal::Construct(); }
+bool CC_THISCALL S4R_CAStar64Normal_Setup(game::movement::CAStar64Normal *self) { return self->CAStar64Normal::Setup(); }
+int CC_FASTCALL S4R_CAStar64Normal_CellPassable(unsigned cell) { return game::movement::CAStar64Normal::CellPassable(cell); }
+int CC_FASTCALL S4R_CAStar64Normal_CellCost(unsigned cell, unsigned dir) { return game::movement::CAStar64Normal::CellCost(cell, dir); }
