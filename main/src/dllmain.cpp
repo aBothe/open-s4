@@ -1271,6 +1271,7 @@ static const hooks::Hook kHooks[] = {
 {0x005264B0, {0x8B, 0x01, 0x8B, 0x54, 0x24}, (void *)S4R_ShipRegistry_ListAppend, "CShipRegistryLeaves::ListAppend"},
 {0x005264D0, {0x8B, 0x44, 0x24, 0x08, 0x53}, (void *)S4R_ShipRegistry_CollectNear, "CShipRegistryLeaves::CollectNear"},
 {0x005261B0, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_ShipRegistry_MinDistanceCode, "CShipRegistryLeaves::MinDistanceCode"},
+{0x00526260, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)S4R_ShipRegistry_CollectAround, "CShipRegistryLeaves::CollectAround"},
 {0x00524F80, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingCatapult_CellFlagClear, "CWalkingCatapult::CellFlagClear"},
 {0x00524FA0, {0x8B, 0x4C, 0x24, 0x04, 0x53}, (void *)S4R_CWalkingCatapult_CellClosed, "CWalkingCatapult::CellClosed"},
 {0x00525040, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingCatapult_RecordValue, "CWalkingCatapult::RecordValue"},

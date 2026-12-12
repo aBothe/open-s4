@@ -21,6 +21,8 @@ public:
     static int CollectNear(uint32_t *list, uint32_t x, uint32_t y, uint32_t target);
     /* 0x5261B0 (thiscall, one argument; ret 4): 10 minus the second smallest distance below 10 (10 for the empty list) */
     static int MinDistanceCode(uint32_t *list, uint32_t target);
+    /* 0x526260 (thiscall, one argument; ret 4): collects the cells within 18 of the position from the buckets around it */
+    static int CollectAround(uint32_t *list, uint32_t p);
 };
 
 }
@@ -32,5 +34,6 @@ int CC_CDECL S4R_ShipRegistry_RegisterCell(uint32_t cell);
 void CC_THISCALL S4R_ShipRegistry_ListAppend(uint32_t *list, uint32_t value);
 int CC_THISCALL S4R_ShipRegistry_CollectNear(uint32_t *list, uint32_t x, uint32_t y, uint32_t target);
 int CC_THISCALL S4R_ShipRegistry_MinDistanceCode(uint32_t *list, uint32_t target);
+int CC_THISCALL S4R_ShipRegistry_CollectAround(uint32_t *list, uint32_t p);
 
 #endif
