@@ -17,6 +17,8 @@ public:
     /* 0x524F50 (thiscall, one argument): the deleting destructor of CWalkingCatapult (vtable 0x5F9460): the base
        destructor, then free when bit 0 of flags is set */
     static void *DeletingDestructor(CWalking *self, int flags);
+    /* 0x525170 (thiscall, two arguments: pos, b; ret 8; slot 4): the catapult's neighbour scan, see CWalkingCatapult_Scan.cpp */
+    static int Scan(CWalking *self, int pos, int b);
     /* 0x524F40 (thiscall, no argument; slot 15): the kind of the catapult, 3 */
     static int Kind();
     /* 0x524F80 (thiscall, one argument; slot 5): 1 when the cell's word at 0x68299C is 1 to 0xBFFF (the word minus one
@@ -39,6 +41,7 @@ public:
 CC_FASTCALL game::movement::CWalking *S4R_CWalkingCatapult_Construct(game::movement::CWalking *self);
 CC_THISCALL void *S4R_CWalkingCatapult_DeletingDestructor(game::movement::CWalking *self, int flags);
 CC_THISCALL int S4R_CWalkingCatapult_Kind(game::movement::CWalking *self);
+CC_THISCALL int S4R_CWalkingCatapult_Scan(game::movement::CWalking *self, int pos, int b);
 CC_THISCALL int S4R_CWalkingCatapult_CellFlagClear(game::movement::CWalking *self, int cell);
 CC_THISCALL int S4R_CWalkingCatapult_CellClosed(game::movement::CWalking *self, int cell);
 CC_THISCALL int S4R_CWalkingCatapult_RecordValue(game::movement::CWalking *self, int index);
