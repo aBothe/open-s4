@@ -184,6 +184,7 @@
 #include "game/movement/CWalkingShip.hpp"
 #include "game/movement/ShipCoastMap.hpp"
 #include "game/movement/ShipRegistry.hpp"
+#include "game/movement/ShipRegistryLeaves.hpp"
 #include "util/HexDistance.hpp"
 #include "game/movement/CWalkingWorker.hpp"
 #include "game/net/CClient.hpp"
@@ -1264,6 +1265,11 @@ static const hooks::Hook kHooks[] = {
 {0x00526C90, {0xFF, 0x0D, 0xBC, 0x94, 0xA0}, (void *)S4R_ShipRegistry_DecCounter, "CShipRegistry::DecCounter"},
 {0x00526CD0, {0xA1, 0xC0, 0x94, 0xA0, 0x00}, (void *)S4R_ShipRegistry_CleanUp, "CShipRegistry::CleanUp"},
 {0x00526CA0, {0xE8, 0x2B, 0x00, 0x00, 0x00}, (void *)S4R_ShipRegistry_Begin, "CShipRegistry::Begin"},
+{0x005265A0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ShipRegistry_FindFreeSlot, "CShipRegistryLeaves::FindFreeSlot"},
+{0x00526660, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_ShipRegistry_RemoveCell, "CShipRegistryLeaves::RemoveCell"},
+{0x00526580, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_ShipRegistry_RegisterCell, "CShipRegistryLeaves::RegisterCell"},
+{0x005264B0, {0x8B, 0x01, 0x8B, 0x54, 0x24}, (void *)S4R_ShipRegistry_ListAppend, "CShipRegistryLeaves::ListAppend"},
+{0x005264D0, {0x8B, 0x44, 0x24, 0x08, 0x53}, (void *)S4R_ShipRegistry_CollectNear, "CShipRegistryLeaves::CollectNear"},
 {0x00524F80, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingCatapult_CellFlagClear, "CWalkingCatapult::CellFlagClear"},
 {0x00524FA0, {0x8B, 0x4C, 0x24, 0x04, 0x53}, (void *)S4R_CWalkingCatapult_CellClosed, "CWalkingCatapult::CellClosed"},
 {0x00525040, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingCatapult_RecordValue, "CWalkingCatapult::RecordValue"},

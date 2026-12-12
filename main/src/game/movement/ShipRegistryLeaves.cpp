@@ -1,0 +1,134 @@
+/*
+ * game/movement/ShipRegistryLeaves.cpp - the leaf routines of the ship registry (CShipRegistryLeaves): 0x5265A0 (FindFreeSlot),
+ * 0x526660 (RemoveCell), 0x526580 (RegisterCell), 0x5264B0 (ListAppend, thiscall: the list's count at +0, its items at +4),
+ * and 0x5264D0 (CollectNear, thiscall: list, row, column, target; returns the number of leading occupied slots).
+ *
+ * Bucket layout (the names are by use): a bucket is 16 bytes, 4 dwords (cell ids; 0 = free). The bucket of a position p is
+ * ((p >> 20) << 6) + ((p >> 4) & 0xFFF), times 16, from the base 0x9F90B4 (table A). Table B starts at 0x9F8CB4, table C at
+ * 0x9F94B4 (the same buckets). The fourth dword of a bucket is an overflow slot: its neighbours in the x direction are read
+ * at -16 (0x9F90B0 and 0x9F8CB0) and +16 (0x9F90D0 and 0x9F94D0), and its own bucket's overflow at 0x9F8CC0 and 0x9F94C0.
+ */
+#include "s4.h"
+#include "game/movement/ShipRegistryLeaves.hpp"
+#include "util/HexDistance.hpp"
+
+namespace game {
+namespace movement {
+
+#define REG_TABLE_A ((uint32_t *)0x009F90B4)
+
+static uint32_t BucketOffset(uint32_t pos)
+{
+    uint32_t b = ((pos >> 20) << 6) + ((pos >> 4) & 0xFFF);
+    return b << 4;
+}
+
+static uint32_t &Dword(uint32_t addr)
+{
+    return *(uint32_t *)(uintptr_t)addr;
+}
+
+/* 0x5265A0 (cdecl, the position; returns the free slot's address or 0): the first free of the four slots of the bucket; when
+   the bucket's overflow slot is taken, or the overflow of a neighbour in x is taken, there is no slot */
+uint32_t *CShipRegistryLeaves::FindFreeSlot(uint32_t pos)
+{
+    uint32_t off = BucketOffset(pos);
+    uint32_t base = 0x009F90B4u + off;
+    for (int slot = 0; slot < 3; slot++) {
+        if (Dword(base + slot * 4) == 0)
+            return (uint32_t *)(uintptr_t)(base + slot * 4);
+    }
+    if (Dword(base + 0xC) != 0)                       /* the bucket's overflow slot is taken */
+        return nullptr;
+    if (Dword(0x009F8CC0 + off) != 0)                 /* table B: the overflow of this bucket */
+        return nullptr;
+    if (Dword(0x009F94C0 + off) != 0)                 /* table C: the overflow of this bucket */
+        return nullptr;
+    uint32_t col = (pos >> 4) & 0xFFF;
+    if ((int32_t)col > 0) {
+        if (Dword(0x009F8CB0 + off) != 0)             /* table B: the overflow of the bucket before */
+            return nullptr;
+        if (Dword(0x009F90B0 + off) != 0)             /* table A: the overflow of the bucket before */
+            return nullptr;
+    }
+    if ((int32_t)col < 0x3F) {
+        if (Dword(0x009F90D0 + off) != 0)             /* table A: the overflow of the bucket after */
+            return nullptr;
+        if (Dword(0x009F94D0 + off) != 0)             /* table C: the overflow of the bucket after */
+            return nullptr;
+    }
+    return (uint32_t *)(uintptr_t)(base + 0xC);
+}
+
+/* 0x526660 (cdecl, the cell id; returns 1 when removed, else 0): finds the id in its bucket; the slots after it move up */
+int CShipRegistryLeaves::RemoveCell(uint32_t cell)
+{
+    uint32_t base = 0x009F90B4u + BucketOffset(cell);
+    for (int slot = 0; slot < 4; slot++) {
+        uint32_t v = Dword(base + slot * 4);
+        if (v == cell) {
+            int s = slot;
+            while (s < 3) {                           /* the next occupied slots move one slot down */
+                uint32_t next = Dword(base + (s + 1) * 4);
+                if (next == 0)
+                    break;
+                Dword(base + s * 4) = next;
+                s++;
+            }
+            Dword(base + s * 4) = 0;
+            return 1;
+        }
+        if (v == 0)
+            return 0;
+    }
+    return 0;
+}
+
+/* 0x526580 (cdecl, the cell id; returns 1 when registered, else 0): stores the id in the free slot the search gives */
+int CShipRegistryLeaves::RegisterCell(uint32_t cell)
+{
+    uint32_t *slot = FindFreeSlot(cell);
+    if (slot == nullptr)
+        return 0;
+    *slot = cell;
+    return 1;
+}
+
+/* 0x5264B0 (thiscall, one argument; ret 4): appends the value to the list: the count at +0, the items from +4 */
+void CShipRegistryLeaves::ListAppend(uint32_t *list, uint32_t value)
+{
+    uint32_t n = list[0];
+    list[n + 1] = value;
+    list[0] = n + 1;
+}
+
+/* 0x5264D0 (thiscall, three arguments x, y, target; ret 0xC): the bucket (y << 6) + x of table A: the slots with an id, in order,
+   up to the first free one; each occupied slot whose cell is within the distance 18 of the target is appended to the list.
+   Returns the number of slots passed (the first free slot's index, or 4). */
+int CShipRegistryLeaves::CollectNear(uint32_t *list, uint32_t x, uint32_t y, uint32_t target)
+{
+    uint32_t off = ((y << 6) + x) << 4;   /* 0x5264D0: (arg2 << 6) + arg1, arg1 = x (the low part), arg2 = y */
+    uint32_t base = 0x009F90B4u + off;
+    int i = 0;
+    for (; i < 4; i++) {
+        uint32_t cell = Dword(base + i * 4);
+        if (cell == 0)
+            break;
+        int dy = (int)((target >> 16) - (cell >> 16));
+        int dx = (int)((target & 0xFFFF) - (cell & 0xFFFF));
+        if (util::HexDistance(dx, dy) <= 0x12)
+            ListAppend(list, cell);
+    }
+    return i;
+}
+
+}
+}
+
+uint32_t CC_CDECL S4R_ShipRegistry_FindFreeSlot(uint32_t pos) { return (uint32_t)(uintptr_t)game::movement::CShipRegistryLeaves::FindFreeSlot(pos); }
+int CC_CDECL S4R_ShipRegistry_RemoveCell(uint32_t cell) { return game::movement::CShipRegistryLeaves::RemoveCell(cell); }
+int CC_CDECL S4R_ShipRegistry_RegisterCell(uint32_t cell) { return game::movement::CShipRegistryLeaves::RegisterCell(cell); }
+
+/* thunks: the hook entries (the thiscall ones take the list in ECX) */
+void CC_THISCALL S4R_ShipRegistry_ListAppend(uint32_t *list, uint32_t value) { game::movement::CShipRegistryLeaves::ListAppend(list, value); }
+int CC_THISCALL S4R_ShipRegistry_CollectNear(uint32_t *list, uint32_t x, uint32_t y, uint32_t target) { return game::movement::CShipRegistryLeaves::CollectNear(list, x, y, target); }
