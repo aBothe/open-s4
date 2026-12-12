@@ -1,4 +1,4 @@
-/* game/movement/ShipRegistryLeaves.hpp - the leaf routines of the ship registry (see ShipRegistryLeaves.cpp) */
+/* game/movement/ship/ShipRegistryLeaves.hpp - the leaf routines of the ship registry (see ShipRegistryLeaves.cpp) */
 #ifndef S4R_SHIPREGISTRYLEAVES_HPP
 #define S4R_SHIPREGISTRYLEAVES_HPP
 
@@ -6,6 +6,7 @@
 
 namespace game {
 namespace movement {
+namespace ship {
 
 class CShipRegistryLeaves {
 public:
@@ -25,6 +26,7 @@ public:
     static int CollectAround(uint32_t *list, uint32_t p);
 };
 
+}
 }
 }
 

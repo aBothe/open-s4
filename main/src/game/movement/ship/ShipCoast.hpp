@@ -1,4 +1,4 @@
-/* game/movement/ShipCoast.hpp - the coast recomputation of a ship cell (see ShipCoast.cpp) */
+/* game/movement/ship/ShipCoast.hpp - the coast recomputation of a ship cell (see ShipCoast.cpp) */
 #ifndef S4R_SHIPCOAST_HPP
 #define S4R_SHIPCOAST_HPP
 
@@ -6,6 +6,7 @@
 
 namespace game {
 namespace movement {
+namespace ship {
 
 class CShipCoast {
 public:
@@ -13,6 +14,7 @@ public:
     static void Recompute(uint32_t pos);
 };
 
+}
 }
 }
 

@@ -1,4 +1,4 @@
-/* game/movement/ShipRegistry.hpp - the small routines of the ship registry (see ShipRegistry.cpp) */
+/* game/movement/ship/ShipRegistry.hpp - the small routines of the ship registry (see ShipRegistry.cpp) */
 #ifndef S4R_SHIPREGISTRY_HPP
 #define S4R_SHIPREGISTRY_HPP
 
@@ -6,6 +6,7 @@
 
 namespace game {
 namespace movement {
+namespace ship {
 
 class CShipRegistry {
 public:
@@ -27,6 +28,7 @@ public:
     static void Begin(uint16_t *words);
 };
 
+}
 }
 }
 

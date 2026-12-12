@@ -17,6 +17,8 @@
 #include "util/HexDistance.hpp"
 #include "game/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/movement/WalkFrame.hpp"
+#include "game/movement/WalkKinds.hpp"
 #include "game/astar/AStarTiling.hpp"
 
 namespace game {
@@ -37,18 +39,9 @@ namespace movement {
 static const char kWalkBlockedText[] = ">>>>>> CWalking::Walk(): Waypoint blocked! <<<<<<";
 static const char kWalkStateText[] = "### CWalkingBase::Walk(): STATE_EX_GOAL_CHECK has changed walk state! New state %i. ###";
 
-/* the state variables of one call of Walk: [esp+0x20] (the position argument) and the three flags of the original's
-   bytes at [esp+0x11] (the waypoint failed), [esp+0x12] (the waypoint was blocked once) and [esp+0x13] (the search
-   failed once) */
-struct WalkFrame {
-    int  arg;
-    bool wayFailed;
-    bool blockedOnce;
-    bool noPathOnce;
-};
 
 /* the cell of a packed position (x in the low word, y in the high word): y * row width + x */
-static int CellOf(int p)
+int CWalking::CellOf(int p)
 {
     return (p >> 16) * WALK_ROW_WIDTH + (p & 0xFFFF);
 }
@@ -58,9 +51,9 @@ static int VCallScan(CWalking *w, int a, int b)                /* slot 4, ret 8 
 {
     return ((int (CC_THISCALL *)(void *, int, int))VFUNC(w, 4))(w, a, b);
 }
-static int VCallCellFlagClear(CWalking *w, int cell)           /* slot 5, ret 4: a bool in al, the original tests al */
+int CWalking::CallCellFlagClear(int cell)           /* slot 5, ret 4: a bool in al, the original tests al */
 {
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 5))(w, cell) & 0xFF;
+    return ((int (CC_THISCALL *)(void *, int))VFUNC(this, 5))(this, cell) & 0xFF;
 }
 static int VCallRecordValue(CWalking *w, int index)            /* slot 7, ret 4 */
 {
@@ -87,7 +80,7 @@ static bool WaypointNear(CWalking *w, int arg)
     int d = util::HexDistance((wp & 0xFFFF) - (arg & 0xFFFF), (wp >> 16) - (arg >> 16));
     if (d != 1)
         return false;
-    int cell = CellOf(wp);
+    int cell = CWalking::CellOf(wp);
     if ((WALK_CELL_FLAGS_TABLE[cell] & 1) != 0)
         return false;
     int cost = WALK_CELL_COST_TABLE[cell];
@@ -110,48 +103,12 @@ static bool WaypointNear(CWalking *w, int arg)
    dir is the direction of the step (edi in the original, the value the call returns) */
 static bool WalkCommon(CWalking *w, WalkFrame &f, int &ret, int dir);
 
-/* the ship's end of state 6 (0x5245A7): the kind 4 walker has its own checks of the cell's nibble */
-static bool WalkShip(CWalking *w, WalkFrame &f, int &ret, int dir)
-{
-    int cell = CellOf(w->waypoint);
-    if (VCallCellFlagClear(w, cell) == 0) {
-        w->SetState(1);                  /* 0x5246A0 */
-        ret = 0x48;
-        return true;
-    }
-    int word = WALK_CELL_WORD[CellOf(w->waypoint)];
-    int nibble = (word >> 4) & 0xF;
-    if (nibble != 0)
-        w->SetState(9);                  /* 0x5245F2 */
-    if (nibble <= 2) {                   /* 0x5245FE */
-        w->shipCounter = 0;
-        ret = dir;
-        return true;
-    }
-    /* 0x52462B: the goal's distance (the original's "lea edx,[ebp+2]; cmp; jl" is always taken here) */
-    int d = util::HexDistance((w->goal & 0xFFFF) - (f.arg & 0xFFFF), (w->goal >> 16) - (f.arg >> 16));
-    if (d <= 3) {
-        w->SetState(3);                  /* 0x524652 */
-        ret = 0x28;
-        return true;
-    }
-    /* 0x524668 */
-    int counter = w->shipCounter + 1;
-    w->shipCounter = counter;
-    if (counter >= 2 && nibble <= 7) {   /* 0x524685: return dir */
-        ret = dir;
-        return true;
-    }
-    ret = 0x88;                          /* 0x524691 */
-    return true;
-}
-
 static bool WalkCommon(CWalking *w, WalkFrame &f, int &ret, int dir)
 {
-    if (w->kind == 4)                    /* 0x5240CA: the ship's path (0x5245A7) */
-        return WalkShip(w, f, ret, dir);
-    int cell = CellOf(w->waypoint);
-    if (VCallCellFlagClear(w, cell) != 0) {   /* 0x5240F4: the waypoint is free: return the direction */
+    if (WalkEndHandler walkEnd = WalkKinds::WalkEnd(w->kind))   /* 0x5240CA: the kind's own end of state 6 (the ship's is 0x5245A7) */
+        return walkEnd(w, f, ret, dir);
+    int cell = CWalking::CellOf(w->waypoint);
+    if (w->CallCellFlagClear(cell) != 0) {   /* 0x5240F4: the waypoint is free: return the direction */
         ret = dir;
         return true;
     }
@@ -240,7 +197,7 @@ static bool State8(CWalking *w, WalkFrame &f, int &ret)
         int g = w->pathGoal;
         w->goal = g;
         w->goal14 = g;
-        w->cell20 = CellOf(g);
+        w->cell20 = CWalking::CellOf(g);
     }
     /* 0x5241AA: the next position is the path ring's entry at the index; the ring's count and index step back */
     w->nextPos = w->pathRing[w->pathIndex];
@@ -330,10 +287,10 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
         return false;
     }
     /* 0x5242A3: the records of the argument's cell and of the next position's cell */
-    int argCell = CellOf(f.arg);
+    int argCell = CWalking::CellOf(f.arg);
     int v1 = VCallRecordValue(w, argCell);      /* slot 7 */
     int v2 = VCallRecordIndex(w, argCell);      /* slot 16 */
-    int nextCell = CellOf(w->nextPos);
+    int nextCell = CWalking::CellOf(w->nextPos);
     int v16 = VCallRecordIndex(w, nextCell);
     if (VCallRecordValue(w, nextCell) != v1) {  /* 0x5242F8 */
         w->SetState(8);
@@ -373,7 +330,7 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
             w->SetState(8);
             return false;
         }
-        int nc = CellOf(w->nextPos);
+        int nc = CWalking::CellOf(w->nextPos);
         v16 = VCallRecordIndex(w, nc);
         if (VCallRecordValue(w, nc) != v1) {
             w->SetState(8);

@@ -1,5 +1,5 @@
-﻿/*
- * game/movement/CWalkingShip_Scan.cpp - CWalkingShip::Scan (0x5254D0, thiscall, two arguments: pos, b; ret 8; slot 4 of the
+/*
+ * game/movement/ship/CWalkingShip_Scan.cpp - CWalkingShip::Scan (0x5254D0, thiscall, two arguments: pos, b; ret 8; slot 4 of the
  * ship vtable 0x5F94AC). The ship's neighbour scan. The listing runs from 0x5254D0 to the ret 8 at 0x5257ED.
  *
  * From the listing (the names are by use):
@@ -23,11 +23,12 @@
 #include "s4.h"
 #include "util/HexDistance.hpp"
 #include "game/movement/CWalking.hpp"
-#include "game/movement/CWalkingShip.hpp"
+#include "game/movement/ship/CWalkingShip.hpp"
 #include "game/movement/WalkTables.hpp"
 
 namespace game {
 namespace movement {
+namespace ship {
 
 #define SHIP_NEAR         ((const int *)0x00681E20)     /* the six neighbour offsets of a cell */
 #define SHIP_WORD         (*(uint16_t **)0x00A094C8)    /* the ship word of each cell */
@@ -220,8 +221,9 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
 
 }
 }
+}
 
 int CC_THISCALL S4R_CWalkingShip_Scan(game::movement::CWalking *self, int pos, int b)
 {
-    return game::movement::CWalkingShip::Scan(self, pos, b);
+    return game::movement::ship::CWalkingShip::Scan(self, pos, b);
 }

@@ -1,5 +1,5 @@
 /*
- * game/movement/ShipSearch.cpp - the ship's path search and its checks (CShipSearch):
+ * game/movement/ship/ShipSearch.cpp - the ship's path search and its checks (CShipSearch):
  *  - RemoveAndRecompute (0x526D90, cdecl, the cell): when the registry removes the cell (CShipRegistryLeaves::RemoveCell),
  *    the coast is recomputed (CShipCoast::Recompute, 0x526BB0); the result is 1 then, else 0. The original ignores this
  *    result in the search (its bl is overwritten), so the search does not use it.
@@ -12,15 +12,16 @@
  * Names are by use; verified by reading only (the walk save does not reach the ship search's registry branches).
  */
 #include "s4.h"
-#include "game/movement/ShipSearch.hpp"
+#include "game/movement/ship/ShipSearch.hpp"
 #include "game/movement/WalkTables.hpp"
-#include "game/movement/ShipRegistryLeaves.hpp"
-#include "game/movement/ShipCoast.hpp"
-#include "game/movement/ShipMark.hpp"
+#include "game/movement/ship/ShipRegistryLeaves.hpp"
+#include "game/movement/ship/ShipCoast.hpp"
+#include "game/movement/ship/ShipMark.hpp"
 #include "game/movement/CAStar64Ship.hpp"
 
 namespace game {
 namespace movement {
+namespace ship {
 
 /* 0x526D90 */
 int CShipSearch::RemoveAndRecompute(uint32_t cell)
@@ -56,12 +57,13 @@ int CShipSearch::Search(uint32_t start, uint32_t goal, uint8_t *out)
 
 }
 }
+}
 
 int CC_THISCALL S4R_CWalkingShip_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out)
 {
     (void)self;
-    return game::movement::CShipSearch::Search((uint32_t)start, (uint32_t)goal, out);
+    return game::movement::ship::CShipSearch::Search((uint32_t)start, (uint32_t)goal, out);
 }
 
-int CC_CDECL S4R_ShipSearch_RemoveAndRecompute(uint32_t cell) { return game::movement::CShipSearch::RemoveAndRecompute(cell); }
-int CC_CDECL S4R_ShipSearch_RegisterAndMark(uint32_t cell) { return game::movement::CShipSearch::RegisterAndMark(cell); }
+int CC_CDECL S4R_ShipSearch_RemoveAndRecompute(uint32_t cell) { return game::movement::ship::CShipSearch::RemoveAndRecompute(cell); }
+int CC_CDECL S4R_ShipSearch_RegisterAndMark(uint32_t cell) { return game::movement::ship::CShipSearch::RegisterAndMark(cell); }

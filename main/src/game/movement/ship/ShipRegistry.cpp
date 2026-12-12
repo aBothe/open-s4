@@ -1,5 +1,5 @@
 /*
- * game/movement/ShipRegistry.cpp - the small routines of the ship registry (CShipRegistry, see ShipRegistry.hpp):
+ * game/movement/ship/ShipRegistry.cpp - the small routines of the ship registry (CShipRegistry, see ShipRegistry.hpp):
  * 0x526550 (ClearTable), 0x526570 (ClearFlagB8), 0x526AD0 (ResetWords), 0x526AA0 (Init, cdecl with the ship word array),
  * 0x526C80 (IncCounter, fastcall: returns its argument), 0x526C90 (DecCounter), 0x526CD0 (CleanUp), 0x526CA0 (Begin, cdecl
  * with the ship word array). The globals: 0xA094B8 (flag set by ClearTable, cleared by ClearFlagB8), 0xA094BC (counter),
@@ -7,11 +7,12 @@
  * word array, set by Init, cleared by ResetWords); the table cleared by ClearTable is the registry table B at 0x9F8CB4.
  */
 #include "s4.h"
-#include "game/movement/ShipRegistry.hpp"
-#include "game/movement/ShipCoastMap.hpp"
+#include "game/movement/ship/ShipRegistry.hpp"
+#include "game/movement/ship/ShipCoastMap.hpp"
 
 namespace game {
 namespace movement {
+namespace ship {
 
 #define REG_FLAG_B8   (*(int *)0x00A094B8)
 #define REG_COUNTER   (*(int *)0x00A094BC)
@@ -83,12 +84,13 @@ void CShipRegistry::Begin(uint16_t *words)
 
 }
 }
+}
 
-void CC_CDECL S4R_ShipRegistry_ClearTable() { game::movement::CShipRegistry::ClearTable(); }
-void CC_CDECL S4R_ShipRegistry_ClearFlagB8() { game::movement::CShipRegistry::ClearFlagB8(); }
-void CC_CDECL S4R_ShipRegistry_ResetWords() { game::movement::CShipRegistry::ResetWords(); }
-void CC_CDECL S4R_ShipRegistry_Init(uint16_t *words) { game::movement::CShipRegistry::Init(words); }
-int CC_FASTCALL S4R_ShipRegistry_IncCounter(int value) { return game::movement::CShipRegistry::IncCounter(value); }
-void CC_CDECL S4R_ShipRegistry_DecCounter() { game::movement::CShipRegistry::DecCounter(); }
-void CC_CDECL S4R_ShipRegistry_CleanUp() { game::movement::CShipRegistry::CleanUp(); }
-void CC_CDECL S4R_ShipRegistry_Begin(uint16_t *words) { game::movement::CShipRegistry::Begin(words); }
+void CC_CDECL S4R_ShipRegistry_ClearTable() { game::movement::ship::CShipRegistry::ClearTable(); }
+void CC_CDECL S4R_ShipRegistry_ClearFlagB8() { game::movement::ship::CShipRegistry::ClearFlagB8(); }
+void CC_CDECL S4R_ShipRegistry_ResetWords() { game::movement::ship::CShipRegistry::ResetWords(); }
+void CC_CDECL S4R_ShipRegistry_Init(uint16_t *words) { game::movement::ship::CShipRegistry::Init(words); }
+int CC_FASTCALL S4R_ShipRegistry_IncCounter(int value) { return game::movement::ship::CShipRegistry::IncCounter(value); }
+void CC_CDECL S4R_ShipRegistry_DecCounter() { game::movement::ship::CShipRegistry::DecCounter(); }
+void CC_CDECL S4R_ShipRegistry_CleanUp() { game::movement::ship::CShipRegistry::CleanUp(); }
+void CC_CDECL S4R_ShipRegistry_Begin(uint16_t *words) { game::movement::ship::CShipRegistry::Begin(words); }

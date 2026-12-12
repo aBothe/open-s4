@@ -1,4 +1,4 @@
-﻿# Class coverage (RTTI classes of S4_Main.exe, 2026-12-11)
+# Class coverage (RTTI classes of S4_Main.exe, 2026-12-11)
 
 Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "declared" = a `class` or `struct` declaration under `main\src`; "hook entries" = the hook-table entries whose name mentions the class. Library and template classes (MSVC runtime, BaseLib, CRT) are listed too and show as not declared. Approximate, see REWRITE.md.
 
@@ -303,7 +303,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CWalkingBase | 5F937C | not declared |  | 11 |
 | CWalkingCatapult | 5F9460 | covered (declared, hooked) | game/movement/CWalkingCatapult.hpp | 2 |
 | CWalkingNormal | 5F93C8 | covered (declared, hooked) | game/movement/CWalkingNormal.hpp | 2 |
-| CWalkingShip | 5F94AC | covered (declared, hooked) | game/movement/CWalkingShip.hpp | 2 |
+| CWalkingShip | 5F94AC | covered (declared, hooked) | game/movement/ship/CWalkingShip.hpp | 2 |
 | CWalkingWorker | 5F9414 | covered (declared, hooked) | game/movement/CWalkingWorker.hpp | 2 |
 | CWarriorBehavior | 5CC704 | not declared |  | 0 |
 | CWarShip | 5CB238 | not declared |  | 0 |

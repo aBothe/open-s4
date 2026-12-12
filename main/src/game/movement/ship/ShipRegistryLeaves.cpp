@@ -1,5 +1,5 @@
 /*
- * game/movement/ShipRegistryLeaves.cpp - the leaf routines of the ship registry (CShipRegistryLeaves): 0x5265A0 (FindFreeSlot),
+ * game/movement/ship/ShipRegistryLeaves.cpp - the leaf routines of the ship registry (CShipRegistryLeaves): 0x5265A0 (FindFreeSlot),
  * 0x526660 (RemoveCell), 0x526580 (RegisterCell), 0x5264B0 (ListAppend, thiscall: the list's count at +0, its items at +4),
  * and 0x5264D0 (CollectNear, thiscall: list, row, column, target; returns the number of leading occupied slots).
  *
@@ -9,11 +9,12 @@
  * at -16 (0x9F90B0 and 0x9F8CB0) and +16 (0x9F90D0 and 0x9F94D0), and its own bucket's overflow at 0x9F8CC0 and 0x9F94C0.
  */
 #include "s4.h"
-#include "game/movement/ShipRegistryLeaves.hpp"
+#include "game/movement/ship/ShipRegistryLeaves.hpp"
 #include "util/HexDistance.hpp"
 
 namespace game {
 namespace movement {
+namespace ship {
 
 #define REG_TABLE_A ((uint32_t *)0x009F90B4)
 
@@ -190,13 +191,14 @@ int CShipRegistryLeaves::CollectAround(uint32_t *list, uint32_t p)
 
 }
 }
+}
 
-uint32_t CC_CDECL S4R_ShipRegistry_FindFreeSlot(uint32_t pos) { return (uint32_t)(uintptr_t)game::movement::CShipRegistryLeaves::FindFreeSlot(pos); }
-int CC_CDECL S4R_ShipRegistry_RemoveCell(uint32_t cell) { return game::movement::CShipRegistryLeaves::RemoveCell(cell); }
-int CC_CDECL S4R_ShipRegistry_RegisterCell(uint32_t cell) { return game::movement::CShipRegistryLeaves::RegisterCell(cell); }
+uint32_t CC_CDECL S4R_ShipRegistry_FindFreeSlot(uint32_t pos) { return (uint32_t)(uintptr_t)game::movement::ship::CShipRegistryLeaves::FindFreeSlot(pos); }
+int CC_CDECL S4R_ShipRegistry_RemoveCell(uint32_t cell) { return game::movement::ship::CShipRegistryLeaves::RemoveCell(cell); }
+int CC_CDECL S4R_ShipRegistry_RegisterCell(uint32_t cell) { return game::movement::ship::CShipRegistryLeaves::RegisterCell(cell); }
 
 /* thunks: the hook entries (the thiscall ones take the list in ECX) */
-void CC_THISCALL S4R_ShipRegistry_ListAppend(uint32_t *list, uint32_t value) { game::movement::CShipRegistryLeaves::ListAppend(list, value); }
-int CC_THISCALL S4R_ShipRegistry_CollectNear(uint32_t *list, uint32_t x, uint32_t y, uint32_t target) { return game::movement::CShipRegistryLeaves::CollectNear(list, x, y, target); }
-int CC_THISCALL S4R_ShipRegistry_MinDistanceCode(uint32_t *list, uint32_t target) { return game::movement::CShipRegistryLeaves::MinDistanceCode(list, target); }
-int CC_THISCALL S4R_ShipRegistry_CollectAround(uint32_t *list, uint32_t p) { return game::movement::CShipRegistryLeaves::CollectAround(list, p); }
+void CC_THISCALL S4R_ShipRegistry_ListAppend(uint32_t *list, uint32_t value) { game::movement::ship::CShipRegistryLeaves::ListAppend(list, value); }
+int CC_THISCALL S4R_ShipRegistry_CollectNear(uint32_t *list, uint32_t x, uint32_t y, uint32_t target) { return game::movement::ship::CShipRegistryLeaves::CollectNear(list, x, y, target); }
+int CC_THISCALL S4R_ShipRegistry_MinDistanceCode(uint32_t *list, uint32_t target) { return game::movement::ship::CShipRegistryLeaves::MinDistanceCode(list, target); }
+int CC_THISCALL S4R_ShipRegistry_CollectAround(uint32_t *list, uint32_t p) { return game::movement::ship::CShipRegistryLeaves::CollectAround(list, p); }

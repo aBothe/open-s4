@@ -1,17 +1,32 @@
 /* CWalkingShip.cpp - CWalkingShip (CWalking.hpp): 0x5253C0, its overrides 0x525400, 0x525440, 0x525470 */
 #include "s4.h"
-#include "game/movement/CWalkingShip.hpp"
+#include "game/movement/ship/CWalkingShip.hpp"
+#include "game/movement/WalkKinds.hpp"
 
 /* the word per cell the ship reads (a pointer at 0xA094C8; its owner is not known) */
 #define WALK_SHIP_CELL_WORD  (*(uint16_t **)0x00A094C8)
 
 namespace game {
 namespace movement {
+namespace ship {
 
 /* 0x5253C0 (fastcall, no argument): the walker of the ship kind (RTTI CWalkingShip, vtable 0x5F94AC); kind 4, the int at +0x34 is 0x100 */
 CWalking *CWalkingShip::Construct(CWalking *self)
 {
     return CWalking::Init(self, (void *)0x005F94AC, 4, 0x100);
+}
+
+/* the constructor in the walker kinds table's form (the ship takes no argument) */
+static CWalking *ConstructKind(CWalking *self, int arg)
+{
+    (void)arg;
+    return CWalkingShip::Construct(self);
+}
+
+/* registers the ship kind (4): its constructor and its end handler (CWalkingShip_Walk.cpp); DllMain calls it at startup */
+void CWalkingShip::RegisterKind()
+{
+    WalkKinds::Register(4, ConstructKind, &CWalkingShip::WalkEnd);
 }
 
 /* 0x525410 (thiscall, one argument): the deleting destructor of CWalkingShip (vtable 0x5F94AC): the base
@@ -45,29 +60,30 @@ int CWalkingShip::CellClosed(CWalking *self, int cell)
 
 }
 }
+}
 
 CC_FASTCALL game::movement::CWalking *S4R_CWalkingShip_Construct(game::movement::CWalking *self)
 {
-    return game::movement::CWalkingShip::Construct(self);
+    return game::movement::ship::CWalkingShip::Construct(self);
 }
 
 CC_THISCALL void *S4R_CWalkingShip_DeletingDestructor(game::movement::CWalking *self, int flags)
 {
-    return game::movement::CWalkingShip::DeletingDestructor(self, flags);
+    return game::movement::ship::CWalkingShip::DeletingDestructor(self, flags);
 }
 
 CC_THISCALL int S4R_CWalkingShip_Kind(game::movement::CWalking *self)
 {
     (void)self;
-    return game::movement::CWalkingShip::Kind();
+    return game::movement::ship::CWalkingShip::Kind();
 }
 
 CC_THISCALL int S4R_CWalkingShip_CellFlagClear(game::movement::CWalking *self, int cell)
 {
-    return game::movement::CWalkingShip::CellFlagClear(self, cell);
+    return game::movement::ship::CWalkingShip::CellFlagClear(self, cell);
 }
 
 CC_THISCALL int S4R_CWalkingShip_CellClosed(game::movement::CWalking *self, int cell)
 {
-    return game::movement::CWalkingShip::CellClosed(self, cell);
+    return game::movement::ship::CWalkingShip::CellClosed(self, cell);
 }

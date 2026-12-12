@@ -1,4 +1,4 @@
-/* game/movement/ShipMark.hpp - the cell marking of the ship word table (see ShipMark.cpp) */
+/* game/movement/ship/ShipMark.hpp - the cell marking of the ship word table (see ShipMark.cpp) */
 #ifndef S4R_SHIPMARK_HPP
 #define S4R_SHIPMARK_HPP
 
@@ -6,6 +6,7 @@
 
 namespace game {
 namespace movement {
+namespace ship {
 
 class CShipMark {
 public:
@@ -13,6 +14,7 @@ public:
     static void MarkCell(uint32_t cell);
 };
 
+}
 }
 }
 

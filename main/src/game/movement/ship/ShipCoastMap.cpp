@@ -1,5 +1,5 @@
 /*
- * game/movement/ShipCoastMap.cpp - the border routines of the ship coast map (CShipCoastMap, see ShipCoastMap.hpp):
+ * game/movement/ship/ShipCoastMap.cpp - the border routines of the ship coast map (CShipCoastMap, see ShipCoastMap.hpp):
  * 0x526710 (cdecl: buffer, row; ret 0) and 0x526750 (cdecl: buffer, start; ret 0). Both work on the temporary byte
  * buffer of the map initializer 0x526790 (not yet rebuilt), with the row length s = W + 4 (W = the row width at 0x6829A8).
  *
@@ -9,11 +9,12 @@
  * "push edi; push esi" gives (buffer, start edi).
  */
 #include "s4.h"
-#include "game/movement/ShipCoastMap.hpp"
+#include "game/movement/ship/ShipCoastMap.hpp"
 #include "game/movement/WalkTables.hpp"
 
 namespace game {
 namespace movement {
+namespace ship {
 
 /* the byte of one visited cell: 0xC5 when its low bit is set, else 0xC2 (0x526720 / 0x52676E) */
 static uint8_t CoastByte(uint8_t old)
@@ -153,7 +154,8 @@ void CShipCoastMap::Build()
 
 }
 }
+}
 
-void CC_CDECL S4R_ShipCoastMap_FillRow(uint8_t *buffer, int row) { game::movement::CShipCoastMap::FillRow(buffer, row); }
-void CC_CDECL S4R_ShipCoastMap_FillColumn(uint8_t *buffer, int start) { game::movement::CShipCoastMap::FillColumn(buffer, start); }
-void CC_CDECL S4R_ShipCoastMap_Build() { game::movement::CShipCoastMap::Build(); }
+void CC_CDECL S4R_ShipCoastMap_FillRow(uint8_t *buffer, int row) { game::movement::ship::CShipCoastMap::FillRow(buffer, row); }
+void CC_CDECL S4R_ShipCoastMap_FillColumn(uint8_t *buffer, int start) { game::movement::ship::CShipCoastMap::FillColumn(buffer, start); }
+void CC_CDECL S4R_ShipCoastMap_Build() { game::movement::ship::CShipCoastMap::Build(); }

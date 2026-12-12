@@ -1,4 +1,4 @@
-/* game/movement/ShipSearch.hpp - the ship's path search and its checks (see ShipSearch.cpp) */
+/* game/movement/ship/ShipSearch.hpp - the ship's path search and its checks (see ShipSearch.cpp) */
 #ifndef S4R_SHIPSEARCH_HPP
 #define S4R_SHIPSEARCH_HPP
 
@@ -7,6 +7,7 @@
 
 namespace game {
 namespace movement {
+namespace ship {
 
 class CShipSearch {
 public:
@@ -18,6 +19,7 @@ public:
     static int Search(uint32_t start, uint32_t goal, uint8_t *out);
 };
 
+}
 }
 }
 

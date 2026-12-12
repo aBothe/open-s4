@@ -57,6 +57,10 @@ public:
     /* 0x524700 (thiscall, two arguments: pos, b; ret 8; slot 4 of the base vtable, kept by CWalkingNormal and CWalkingWorker):
        the neighbour scan, see CWalking_Scan.cpp */
     int Scan(int pos, int b);
+    /* the cell of a packed position (x in the low word, y in the high word): y * the row width (0x6829A8) + x; a helper, not an original function */
+    static int CellOf(int pos);
+    /* the walker's virtual slot 5 (CellFlagClear), its low byte: non-zero when the cell is free */
+    int CallCellFlagClear(int cell);
     /* 0x525A00 (thiscall, one argument: the stream; ret 4; slot 0 of all five vtables): the debug dump of the walker's fields,
        see CWalking_Dump.cpp */
     void Dump(msvc6::OStream &os);

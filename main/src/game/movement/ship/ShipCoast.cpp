@@ -1,5 +1,5 @@
 /*
- * game/movement/ShipCoast.cpp - CShipCoast::Recompute (0x526BB0, cdecl, one argument: the packed cell; ret 0).
+ * game/movement/ship/ShipCoast.cpp - CShipCoast::Recompute (0x526BB0, cdecl, one argument: the packed cell; ret 0).
  * Recomputes the coast of a cell of the ship word table (0xA094C8):
  *  - nothing when the cell's level (byte +1 of the 4-byte cell record at 0x6829A0) is above 8;
  *  - CollectAround (0x526260) on a local list (no effect outside the call);
@@ -10,12 +10,13 @@
  *    code is 10 - 10); the low byte becomes 0. This is a bug of the original, kept as decided (keep the empty-list case).
  */
 #include "s4.h"
-#include "game/movement/ShipCoast.hpp"
+#include "game/movement/ship/ShipCoast.hpp"
 #include "game/movement/WalkTables.hpp"
-#include "game/movement/ShipRegistryLeaves.hpp"
+#include "game/movement/ship/ShipRegistryLeaves.hpp"
 
 namespace game {
 namespace movement {
+namespace ship {
 
 #define COAST_RING   ((const int *)0x00681E58)    /* 271 neighbour offsets (dwords) */
 #define COAST_LIMIT  (*(int *)0x006829AC)         /* the cell count */
@@ -45,5 +46,6 @@ void CShipCoast::Recompute(uint32_t pos)
 
 }
 }
+}
 
-void CC_CDECL S4R_ShipCoast_Recompute(uint32_t pos) { game::movement::CShipCoast::Recompute(pos); }
+void CC_CDECL S4R_ShipCoast_Recompute(uint32_t pos) { game::movement::ship::CShipCoast::Recompute(pos); }

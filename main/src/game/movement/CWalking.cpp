@@ -13,7 +13,7 @@
 #include "game/movement/WalkTables.hpp"
 #include "game/movement/CWalkingWorker.hpp"
 #include "game/movement/CWalkingCatapult.hpp"
-#include "game/movement/CWalkingShip.hpp"
+#include "game/movement/WalkKinds.hpp"
 #include "util/HexDistance.hpp"
 #include "game/astar/AStarTiling.hpp"
 
@@ -100,35 +100,14 @@ static bool InfluenceValue(const CWalking *w, int *value)
 /* 0x5257F0 (cdecl, two arguments) */
 CWalking *CWalking::Create(int kind, int arg)
 {
-    switch (kind) {
-    case 0: {
-        void *mem = game_new(0xC0);
-        if (mem != 0)
-            return CWalkingNormal::Construct((CWalking *)mem, arg);
-        break;
-    }
-    case 1: {
-        void *mem = game_new(0xC0);
-        if (mem != 0)
-            return CWalkingWorker::Construct((CWalking *)mem, arg);
-        break;
-    }
-    case 3: {
-        void *mem = game_new(0xC0);
-        if (mem != 0)
-            return CWalkingCatapult::Construct((CWalking *)mem);
-        break;
-    }
-    case 4: {
-        void *mem = game_new(0xC0);
-        if (mem != 0)
-            return CWalkingShip::Construct((CWalking *)mem);
-        break;
-    }
-    }
+    WalkConstructor construct = WalkKinds::Constructor(kind);   /* the kinds of the table (a kind not registered: NULL) */
+    if (construct == 0)
+        return 0;
+    void *mem = game_new(0xC0);
+    if (mem != 0)
+        return construct((CWalking *)mem, arg);
     return 0;
 }
-
 CWalking *CWalking::Init(CWalking *self, void *vtbl, int kind, int arg)
 {
     uint32_t *w = (uint32_t *)self;

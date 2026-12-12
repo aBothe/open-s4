@@ -1,4 +1,4 @@
-/* game/movement/ShipCoastMap.hpp - the ship coast map: the temporary buffer of the map initializer 0x526790 and its border
+/* game/movement/ship/ShipCoastMap.hpp - the ship coast map: the temporary buffer of the map initializer 0x526790 and its border
    routines 0x526710 (FillRow) and 0x526750 (FillColumn). See ShipCoastMap.cpp. */
 #ifndef S4R_SHIPCOASTMAP_HPP
 #define S4R_SHIPCOASTMAP_HPP
@@ -7,6 +7,7 @@
 
 namespace game {
 namespace movement {
+namespace ship {
 
 class CShipCoastMap {
 public:
@@ -18,6 +19,7 @@ public:
     static void Build();
 };
 
+}
 }
 }
 

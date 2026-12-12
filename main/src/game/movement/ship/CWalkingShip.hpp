@@ -1,14 +1,16 @@
-/* game/movement/CWalkingShip.hpp - the walker of the ship kind (RTTI CWalkingShip, vtable 0x5F94AC), see CWalking.hpp */
+/* game/movement/ship/CWalkingShip.hpp - the walker of the ship kind (RTTI CWalkingShip, vtable 0x5F94AC), see CWalking.hpp */
 #ifndef S4R_CWALKINGSHIP_HPP
 #define S4R_CWALKINGSHIP_HPP
 
 #include "msvc6.h"
 #include "game/movement/CWalking.hpp"
+#include "game/movement/WalkFrame.hpp"
 
 /* CWalkingShip.cpp */
 
 namespace game {
 namespace movement {
+namespace ship {
 
 class CWalkingShip {
 public:
@@ -26,8 +28,13 @@ public:
     static int CellFlagClear(CWalking *self, int cell);
     /* 0x525470 (thiscall, one argument; slot 6): 1 when bit 11 of the cell's word at 0xA094C8 is clear */
     static int CellClosed(CWalking *self, int cell);
+    /* the ship's end of state 6 (0x5245A7, CWalkingShip_Walk.cpp): the end handler of kind 4 in the walker kinds table */
+    static bool WalkEnd(CWalking *w, WalkFrame &f, int &ret, int dir);
+    /* registers the ship kind (4) in the walker kinds table (WalkKinds.hpp): its constructor and its end handler; DllMain calls it at startup */
+    static void RegisterKind();
 };
 
+}
 }
 }
 

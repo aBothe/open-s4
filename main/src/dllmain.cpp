@@ -181,13 +181,14 @@
 #include "game/movement/CWalkingCatapult.hpp"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/movement/CWalkingNormal.hpp"
-#include "game/movement/CWalkingShip.hpp"
-#include "game/movement/ShipCoastMap.hpp"
-#include "game/movement/ShipRegistry.hpp"
-#include "game/movement/ShipRegistryLeaves.hpp"
-#include "game/movement/ShipMark.hpp"
-#include "game/movement/ShipCoast.hpp"
-#include "game/movement/ShipSearch.hpp"
+#include "game/movement/ship/CWalkingShip.hpp"
+#include "game/movement/WalkKinds.hpp"
+#include "game/movement/ship/ShipCoastMap.hpp"
+#include "game/movement/ship/ShipRegistry.hpp"
+#include "game/movement/ship/ShipRegistryLeaves.hpp"
+#include "game/movement/ship/ShipMark.hpp"
+#include "game/movement/ship/ShipCoast.hpp"
+#include "game/movement/ship/ShipSearch.hpp"
 #include "util/HexDistance.hpp"
 #include "game/movement/CWalkingWorker.hpp"
 #include "game/net/CClient.hpp"
@@ -2532,6 +2533,8 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE hDll, DWORD reason, void *reserved)
     S4R_Log("S4Rebuild.dll loaded into process %lu", GetCurrentProcessId());
     AddVectoredExceptionHandler(1, CrashLogger);
     PreloadSystemDbgHelp();
+    game::movement::WalkKinds::RegisterBuiltin();
+    game::movement::ship::CWalkingShip::RegisterKind();
     InstallHooks();
     return TRUE;
 }
