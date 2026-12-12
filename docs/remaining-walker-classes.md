@@ -1,4 +1,4 @@
-﻿# Walker classes: subclass overrides still to do (TODO)
+# Walker classes: subclass overrides still to do (TODO)
 
 Status: the base class `CWalkingBase` is rebuilt (Create, Init, Register/Unregister, Detach, AttachTo,
 SetFlagsAndAttach, SetPosition, SpreadJob, GoalCheck, Walk with the state machine and HexDirection). The subclasses
@@ -26,7 +26,7 @@ Slot 15 is the kind getter in all four subclasses; slot 14 is the deleting destr
 | 4 | scan | (all four done: base 0x524700 in `CWalking_Scan.cpp`, Catapult 0x525170 in `CWalkingCatapult_Scan.cpp`, Ship 0x5254D0 in `CWalkingShip_Scan.cpp`; the ship's candidate, direction and choice branches are not verified by a test) | Ship | |
 | 17 | search wrapper | (done: 0x523A00 and 0x524EE0 in `CWalking_Search.cpp`, hooked) | Normal/Worker | forwards to the CAStar64 search 0x5194B0 on 0x81FE00 / 0x81FDF0 |
 | 17 | search | 0x525090 (Catapult), 0x525490 (Ship) | | full functions; Ship calls 0x526D90 (not read yet); Catapult neighbour loop, BUGS row 131 |
-| 0 | dump | 0x525A00 | all | kept original by decision (stream library) |
+| 0 | dump | 0x525A00 (done: `CWalking_Dump.cpp`, hooked; not reached by the test saves) | all | debug dump to an ostream |
 
 ## Checks needed when each is done
 
@@ -44,7 +44,7 @@ hooked, and the Ship scan is rebuilt. Left original, listed as the gap: the ship
 
 ## Status (latest)
 
-All walker functions are rebuilt and hooked except the dump 0x525A00 (original by decision). The ship search 0x525490 and
+All walker functions are rebuilt and hooked, the dump 0x525A00 included (`CWalking_Dump.cpp`; no test save reaches it). The ship search 0x525490 and
 its checks 0x526D90 and 0x526CF0 are rebuilt (CShipSearch, ShipSearch.cpp), with the registry (CShipRegistry,
 CShipRegistryLeaves, CShipCoastMap, CShipMark, CShipCoast). Decided and kept: 0x5261B0 uses 10 for the empty list, and
 0x526BB0 takes its list as empty (a bug of the original: the list count is the caller's saved EBP). No test reaches the

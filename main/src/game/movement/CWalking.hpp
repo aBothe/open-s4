@@ -6,6 +6,10 @@
 
 /* CWalking.cpp */
 
+namespace msvc6 {
+class OStream;
+}
+
 /* CWalking (RTTI, vtable 0x5F933C; its base CWalkingBase 0x5F937C). A walker is one 0xC0-byte object of the
    game's heap; the constructors zero everything after the vtable (the base has no constructor of its own).
    Only the members the rebuilt code uses are named. The fields +0x0C, +0x14 (high bits), +0x20 (low nibble)
@@ -53,6 +57,9 @@ public:
     /* 0x524700 (thiscall, two arguments: pos, b; ret 8; slot 4 of the base vtable, kept by CWalkingNormal and CWalkingWorker):
        the neighbour scan, see CWalking_Scan.cpp */
     int Scan(int pos, int b);
+    /* 0x525A00 (thiscall, one argument: the stream; ret 4; slot 0 of all five vtables): the debug dump of the walker's fields,
+       see CWalking_Dump.cpp */
+    void Dump(msvc6::OStream &os);
     int State() const;
     void SetState(int value);
     /* 0x524CC0 (thiscall, no argument; slot 8 of all five vtables): the next position (+0x2C) while the state is 6 or 9
@@ -126,7 +133,8 @@ public:
     int       stateFlags;    /* +0x30: the walker's flags (+0x34) with the goal's flags, as SetPosition stores them */
     int       arg;           /* +0x34 */
     int       shipCounter;   /* +0x38: the count of the ship's checks in Walk (the kind 4 path) */
-    uint8_t   pad3C[0x44 - 0x3C];
+    int       word3C;        /* +0x3C: not used by the rebuilt walker code; the dump (0x525A00) writes it */
+    int       word40;        /* +0x40: the same */
     int       word44;        /* +0x44: cleared by SetPosition; Walk sets it to -1 or to the position summed from the back-step */
     int       pathGoal;      /* +0x48: the first position of the path FindPath writes (Walk's result buffer starts here) */
     uint8_t   pad4C[0x54 - 0x4C];
@@ -167,6 +175,8 @@ static_assert(offsetof(CWalking, pos) == 0x18, "pos (after the union)");
 static_assert(offsetof(CWalking, cell20) == 0x20, "cell20");
 static_assert(offsetof(CWalking, stepCount) == 0x24, "stepCount");
 static_assert(offsetof(CWalking, stateFlags) == 0x30, "stateFlags");
+static_assert(offsetof(CWalking, word3C) == 0x3C, "word3C");
+static_assert(offsetof(CWalking, word40) == 0x40, "word40");
 static_assert(offsetof(CWalking, word44) == 0x44, "word44");
 static_assert(offsetof(CWalking, waypoint) == 0x28, "waypoint");
 static_assert(offsetof(CWalking, nextPos) == 0x2C, "nextPos");
@@ -200,6 +210,7 @@ int CC_THISCALL S4R_CWalkingBase_Walk(game::movement::CWalking *self, int pos);
 void CC_THISCALL S4R_CWalkingBase_SetFlagsAndAttach(game::movement::CWalking *self, game::movement::CWalking *target, int flags);
 void CC_THISCALL S4R_CWalkingBase_SetCurrent(game::movement::CWalking *self, int pos, int flags);
 int CC_THISCALL S4R_CWalkingBase_Scan(game::movement::CWalking *self, int pos, int b);
+void CC_THISCALL S4R_CWalkingBase_Dump(game::movement::CWalking *self, msvc6::OStream *os);
 int CC_THISCALL S4R_CWalkingBase_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out);
 int CC_THISCALL S4R_CWalkingWorker_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out);
 int CC_THISCALL S4R_CWalkingBase_CellFlagClear(game::movement::CWalking *self, int cell);

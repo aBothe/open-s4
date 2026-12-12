@@ -1,4 +1,4 @@
-﻿/*
+/*
  * dllmain.cpp - S4Rebuild.dll: installs the rebuilt functions into S4_Main.exe.
  *
  * S4Rebuild.exe starts S4_Main.exe suspended and loads this DLL into it before
@@ -1237,6 +1237,7 @@ static const hooks::Hook kHooks[] = {
 {0x00523C90, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_CWalkingBase_GoalCheck, "CWalkingBase::GoalCheck"},
 {0x00523EA0, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_CWalkingBase_Walk, "CWalkingBase::Walk"},
 {0x00524700, {0x83, 0xEC, 0x68, 0x8B, 0x44}, (void *)S4R_CWalkingBase_Scan, "CWalkingBase::Scan"},
+{0x00525A00, {0x53, 0x56, 0x8B, 0x35, 0xE0}, (void *)S4R_CWalkingBase_Dump, "CWalkingBase::Dump"},
 {0x00523A00, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_CWalkingBase_Search, "CWalkingBase::Search"},
 {0x00524EE0, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_CWalkingWorker_Search, "CWalkingWorker::Search"},
 {0x00523AA0, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_CWalkingBase_SetFlagsAndAttach, "CWalkingBase::SetFlagsAndAttach"},

@@ -1,4 +1,4 @@
-﻿# S4Rebuild: rebuilt code for S4_Main.exe
+# S4Rebuild: rebuilt code for S4_Main.exe
 
 These are C++ rewrites of functions of *The Settlers IV* (S4_Main.exe V2.50.1516, timestamp 0x3F8BE5BB): startup and shutdown, the main menu, the configuration, the render setup (creating and configuring the graphics engine, switching between menus and game, the map callbacks of the renderer), the sound (sound effects, music playlists, speech, ambient sounds), the graphics and game settings files, BaseLib's file classes (CFile, CFileEx), the game tick with its camera, eco sector timer, player colours and statistics steps, writing a save game, the "Load Game" screens with the save list, and the single-player path from "Single Player" through a campaign mission (all three rows of "The Three Races" use the same code) and its statistics back to "Exit". Everything else stays original machine code. The C++ is compiled for the MSVC ABI, so the rebuilt classes use the original class names (from the RTTI) and the same layout and calling conventions as the game.
 
