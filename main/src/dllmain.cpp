@@ -96,12 +96,12 @@
 #include "game/CNotifyExceptMushroomfarmer.hpp"
 #include "util/MinHeap.hpp"
 #include "util/HexDistance.hpp"
-#include "game/movement/astar/CAStar64.hpp"
-#include "game/movement/astar/CAStar64Normal.hpp"
-#include "game/movement/astar/CAStar64Worker.hpp"
-#include "game/movement/astar/CAStar64Catapult.hpp"
-#include "game/movement/astar/CAStar64Ship.hpp"
-#include "game/movement/astar/AStarTiling.hpp"
+#include "game/astar/CAStar64.hpp"
+#include "game/astar/CAStar64Normal.hpp"
+#include "game/astar/CAStar64Worker.hpp"
+#include "game/astar/CAStar64Catapult.hpp"
+#include "game/astar/CAStar64Ship.hpp"
+#include "game/astar/AStarTiling.hpp"
 #include "game/CEndStatistic.hpp"
 #include "game/CGameType.hpp"
 #include "game/CHJBMgr.hpp"
@@ -2224,7 +2224,7 @@ static const hooks::Hook kHooks[] = {
     /* the open list of the path search (util/MinHeap.cpp): sift up and sift down of the min-heap at 0x8079E0 */
     {0x0051A0D0, {0x8B, 0x54, 0x24, 0x04, 0x53}, (void *)S4R_MinHeap_SiftUp, "util::MinHeap::SiftUp"},
     {0x0051A120, {0x83, 0xEC, 0x08, 0x8B, 0x54}, (void *)S4R_MinHeap_SiftDown, "util::MinHeap::SiftDown"},
-    /* the CAStar64 path search (game/movement/astar/CAStar64*.cpp): constructors, setups, callbacks, the search and its helpers */
+    /* the CAStar64 path search (game/astar/CAStar64*.cpp): constructors, setups, callbacks, the search and its helpers */
     {0x005186C0, {0xC7, 0x05, 0x00, 0xFE, 0x81}, (void *)S4R_CAStar64Normal_Construct, "CAStar64Normal::Construct"},
     {0x005186E0, {0xC7, 0x05, 0xF0, 0xFD, 0x81}, (void *)S4R_CAStar64Worker_Construct, "CAStar64Worker::Construct"},
     {0x00518700, {0xC7, 0x05, 0x04, 0xFE, 0x81}, (void *)S4R_CAStar64Catapult_Construct, "CAStar64Catapult::Construct"},
@@ -2246,19 +2246,19 @@ static const hooks::Hook kHooks[] = {
     {0x00519B70, {0x57, 0x8B, 0x7C, 0x24, 0x08}, (void *)S4R_CAStar64_VisitedTest, "CAStar64::VisitedTest"},
     {0x00519B10, {0x56, 0x8B, 0x35, 0xE8, 0xF9}, (void *)S4R_CAStar64_BackStep, "CAStar64::BackStep"},
     {0x0051BCA0, {0x56, 0x57, 0x8B, 0xC1, 0x8B}, (void *)S4R_HexDistance, "util::HexDistance"},
-    /* the path-building callbacks of AStarTiling::FindPath (game/movement/astar/AStarTilingPaths.cpp) */
+    /* the path-building callbacks of AStarTiling::FindPath (game/astar/AStarTilingPaths.cpp) */
     {0x00519090, {0xA1, 0x10, 0xFE, 0x81, 0x00}, (void *)S4R_AStarTiling_PathDefaultConstruct, "AStarTiling::PathDefaultConstruct"},
     {0x005192A0, {0xA1, 0x10, 0xFE, 0x81, 0x00}, (void *)S4R_AStarTiling_PathGoalOnly, "AStarTiling::PathGoalOnly"},
     {0x005192E0, {0x53, 0x56, 0x8B, 0x35, 0x10}, (void *)S4R_AStarTiling_PathSkipFlagged, "AStarTiling::PathSkipFlagged"},
     {0x00519340, {0xA1, 0x10, 0xFE, 0x81, 0x00}, (void *)S4R_AStarTiling_PathCoastConstruct, "AStarTiling::PathCoastConstruct"},
     {0x00519160, {0x83, 0xEC, 0x08, 0xA1, 0x10}, (void *)S4R_AStarTiling_PathBudgetConstruct, "AStarTiling::PathBudgetConstruct"},
     {0x00518730, {0xB8, 0x50, 0x10, 0x08, 0x00}, (void *)S4R_AStarTiling_FindPath, "AStarTiling::FindPath"},
-    /* the path search with its callback per cell (game/movement/astar/AStarTilingEnumerate.cpp); FindPath itself stays original */
+    /* the path search with its callback per cell (game/astar/AStarTilingEnumerate.cpp); FindPath itself stays original */
     {0x00519F80, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_EnumeratePath, "AStarTiling::EnumeratePath"},
     /* the heap helpers of AStarTiling::FindPath: the same code as the open list's SiftUp and SiftDown (0x51A0D0, 0x51A120) */
     {0x0051A010, {0x8B, 0x54, 0x24, 0x04, 0x53}, (void *)S4R_MinHeap_SiftUp, "AStarTiling::HeapSiftUp"},
     {0x0051A060, {0x83, 0xEC, 0x08, 0x8B, 0x54}, (void *)S4R_MinHeap_SiftDown, "AStarTiling::HeapSiftDown"},
-    /* the cost and distance callbacks of AStarTiling::FindPath (game/movement/astar/AStarTilingCosts.cpp) */
+    /* the cost and distance callbacks of AStarTiling::FindPath (game/astar/AStarTilingCosts.cpp) */
     {0x00518F20, {0x8D, 0x14, 0x92, 0x8D, 0x04}, (void *)S4R_AStarTiling_DistanceFast, "AStarTiling::TileDistance"},
     {0x00518F80, {0x56, 0x8B, 0xF2, 0xE8, 0x98}, (void *)S4R_AStarTiling_DistanceScaled, "AStarTiling::TileDistanceScaled"},
     {0x00518FF0, {0x56, 0x8B, 0xF2, 0xE8, 0x28}, (void *)S4R_AStarTiling_DistanceMode, "AStarTiling::TileDistanceMode"},

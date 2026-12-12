@@ -1,4 +1,4 @@
-/* game/movement/astar/CAStar64Catapult.hpp - the Catapult class of the window path search (RTTI CAStar64Catapult, vtable 0x5F7CDC;
+/* game/astar/CAStar64Catapult.hpp - the Catapult class of the window path search (RTTI CAStar64Catapult, vtable 0x5F7CDC;
    the object at 0x81FE04). Its setup (0x519E80) installs the passable test of the word class (0x68299C, passable when the word
    minus one is below 0xBFFF) and the step cost (0x519EC0): the number of neighbours whose cost word is 1 to 7 decides the
    value, with the offsets of the neighbours in the table at 0x681E58. */
@@ -6,9 +6,9 @@
 #define S4R_CASTAR64CATAPULT_HPP
 
 #include "msvc6.h"
-#include "game/movement/astar/CAStar64.hpp"
+#include "game/astar/CAStar64.hpp"
 
-namespace game::movement {
+namespace game::astar {
 
 class CAStar64Catapult : public CAStar64 {
 public:
@@ -28,7 +28,7 @@ public:
 
 /* the hook entries */
 void CC_CDECL S4R_CAStar64Catapult_Construct();
-bool CC_THISCALL S4R_CAStar64Catapult_Setup(game::movement::CAStar64Catapult *self);
+bool CC_THISCALL S4R_CAStar64Catapult_Setup(game::astar::CAStar64Catapult *self);
 int CC_FASTCALL S4R_CAStar64Catapult_CellPassable(unsigned cell);
 int CC_FASTCALL S4R_CAStar64Catapult_CellCost(unsigned cell, unsigned dir);
 

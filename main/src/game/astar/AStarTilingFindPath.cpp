@@ -1,5 +1,5 @@
 ﻿/*
- * game/movement/astar/AStarTilingFindPath.cpp - AStarTiling::FindPath (0x518730), a literal translation.
+ * game/astar/AStarTilingFindPath.cpp - AStarTiling::FindPath (0x518730), a literal translation.
  *
  * The original keeps its state in a 0x81050-byte stack frame; here the frame is g_frame and every stack access is an
  * access at the same offset (FR32 and friends). The registers are locals with the original's names, and each block
@@ -13,11 +13,11 @@
  * arguments. The original's push instructions shift its esp-relative operands by 4; the offsets here are the frame's own.
  */
 #include "s4.h"
-#include "game/movement/astar/AStarTiling.hpp"
+#include "game/astar/AStarTiling.hpp"
 #include "util/MinHeap.hpp"
 #include "util/HexDistance.hpp"
 
-namespace game::movement {
+namespace game::astar {
 
 namespace {
 
@@ -545,5 +545,5 @@ l_goal_518EB0:
 
 int CC_CDECL S4R_AStarTiling_FindPath(unsigned start, unsigned goal, uint8_t *result, unsigned flags)
 {
-    return game::movement::AStarTiling::FindPath(start, goal, result, flags);
+    return game::astar::AStarTiling::FindPath(start, goal, result, flags);
 }

@@ -1,10 +1,10 @@
 /*
- * game/movement/astar/CAStar64Catapult.cpp - the Catapult class of the window path search (see CAStar64Catapult.hpp).
+ * game/astar/CAStar64Catapult.cpp - the Catapult class of the window path search (see CAStar64Catapult.hpp).
  */
 #include "s4.h"
-#include "game/movement/astar/CAStar64Catapult.hpp"
+#include "game/astar/CAStar64Catapult.hpp"
 
-namespace game::movement {
+namespace game::astar {
 
 /* the word class of each map cell (0x68299C) */
 static uint16_t *CatapultCellWords()
@@ -61,7 +61,7 @@ int CAStar64Catapult::CellCost(unsigned cell, unsigned dir)
 
 }
 
-void CC_CDECL S4R_CAStar64Catapult_Construct() { game::movement::CAStar64Catapult::Construct(); }
-bool CC_THISCALL S4R_CAStar64Catapult_Setup(game::movement::CAStar64Catapult *self) { return self->CAStar64Catapult::Setup(); }
-int CC_FASTCALL S4R_CAStar64Catapult_CellPassable(unsigned cell) { return game::movement::CAStar64Catapult::CellPassable(cell); }
-int CC_FASTCALL S4R_CAStar64Catapult_CellCost(unsigned cell, unsigned dir) { return game::movement::CAStar64Catapult::CellCost(cell, dir); }
+void CC_CDECL S4R_CAStar64Catapult_Construct() { game::astar::CAStar64Catapult::Construct(); }
+bool CC_THISCALL S4R_CAStar64Catapult_Setup(game::astar::CAStar64Catapult *self) { return self->CAStar64Catapult::Setup(); }
+int CC_FASTCALL S4R_CAStar64Catapult_CellPassable(unsigned cell) { return game::astar::CAStar64Catapult::CellPassable(cell); }
+int CC_FASTCALL S4R_CAStar64Catapult_CellCost(unsigned cell, unsigned dir) { return game::astar::CAStar64Catapult::CellCost(cell, dir); }

@@ -5,18 +5,18 @@
  * From the listing (the names are by use):
  *  - the six neighbours of the start cell: a neighbour whose cost word (0x681E08) equals its direction number k + 1 is
  *    marked and its cost set to 0 (closed) for the search; the others are not marked.
- *  - the CAStar64 search 0x5194B0 on the catapult's object 0x81FE04 with the three arguments as given; its result is the
+ *  - the game::astar::CAStar64 search 0x5194B0 on the catapult's object 0x81FE04 with the three arguments as given; its result is the
  *    result of this function.
  *  - the marked neighbours get their cost word back (k + 1).
  *
- * The neighbour loop is the part BUGS row 131 refers to; the search itself is CAStar64::Search (rebuilt, hooked).
+ * The neighbour loop is the part BUGS row 131 refers to; the search itself is game::astar::CAStar64::Search (rebuilt, hooked).
  * The original's start cell is computed from the packed start position as y * W + x.
  */
 #include "s4.h"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/CWalkingCatapult.hpp"
 #include "game/movement/WalkTables.hpp"
-#include "game/movement/astar/CAStar64Catapult.hpp"
+#include "game/astar/CAStar64Catapult.hpp"
 
 namespace game {
 namespace movement {
@@ -47,7 +47,7 @@ int CC_THISCALL S4R_CWalkingCatapult_Search(game::movement::CWalking *self, int 
     }
 
     /* 0x525125: the search with the arguments as given */
-    int result = game::movement::CAStar64Catapult::Instance().Search((unsigned)start, (unsigned)goal, out) ? 1 : 0;
+    int result = game::astar::CAStar64Catapult::Instance().Search((unsigned)start, (unsigned)goal, out) ? 1 : 0;
 
     /* 0x525131 to 0x52515A: the marked neighbours get their cost back */
     for (int k = 0; k < 6; k++) {

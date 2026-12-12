@@ -15,7 +15,7 @@
 #include "game/movement/CWalkingCatapult.hpp"
 #include "game/movement/CWalkingShip.hpp"
 #include "util/HexDistance.hpp"
-#include "game/movement/astar/AStarTiling.hpp"
+#include "game/astar/AStarTiling.hpp"
 
 namespace game {
 namespace movement {
@@ -515,7 +515,7 @@ int CWalking::NextStep(int from, int to)
     if (valueTo != valueFrom && valueFrom != 0) {
         uint8_t result[0x48];
         int flags = stateFlags | 0x40;
-        int found = AStarTiling::FindPath((unsigned)from, (unsigned)to, result, (unsigned)flags);
+        int found = game::astar::AStarTiling::FindPath((unsigned)from, (unsigned)to, result, (unsigned)flags);
         if (found != 0)
             return *(int *)result;
     }

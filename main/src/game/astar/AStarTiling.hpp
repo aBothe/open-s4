@@ -1,4 +1,4 @@
-/* game/movement/astar/AStarTiling.hpp - the general path finder over the tiles of the map (AStarTiling::FindPath, 0x518730, and its
+/* game/astar/AStarTiling.hpp - the general path finder over the tiles of the map (AStarTiling::FindPath, 0x518730, and its
    wrapper 0x519F80 that calls the callback for each cell of the path). Not an RTTI class: the name comes from the error
    messages of the original ("AStarTiling::FindPath() failed: ...").
 
@@ -12,7 +12,7 @@
 
 #include "msvc6.h"
 
-namespace game::movement {
+namespace game::astar {
 
 class AStarTiling {
 public:

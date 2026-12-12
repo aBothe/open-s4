@@ -1,5 +1,5 @@
 /*
- * game/movement/astar/AStarTilingEnumerate.cpp - EnumeratePath (0x519F80): the path search, then the callback for the
+ * game/astar/AStarTilingEnumerate.cpp - EnumeratePath (0x519F80): the path search, then the callback for the
  * start and for each cell of the path (see AStarTiling.hpp).
  *
  * The result buffer of the search is 0x58 bytes: the count at +0xC, the ring index at +0x10 and the ring of 16 positions
@@ -7,9 +7,9 @@
  * Until FindPath (0x518730) is rebuilt it is called at its address.
  */
 #include "s4.h"
-#include "game/movement/astar/AStarTiling.hpp"
+#include "game/astar/AStarTiling.hpp"
 
-namespace game::movement {
+namespace game::astar {
 
 namespace {
 
@@ -47,5 +47,5 @@ int EnumeratePath(unsigned start, unsigned goal, void *callback, unsigned flags)
 
 int CC_CDECL S4R_EnumeratePath(unsigned start, unsigned goal, void *callback, unsigned flags)
 {
-    return game::movement::EnumeratePath(start, goal, callback, flags);
+    return game::astar::EnumeratePath(start, goal, callback, flags);
 }

@@ -1,14 +1,14 @@
 /*
- * game/movement/astar/CAStar64.cpp - the window search of the CAStar64 classes (CAStar64.hpp): Search (0x5194B0), SetupWindow
+ * game/astar/CAStar64.cpp - the window search of the CAStar64 classes (CAStar64.hpp): Search (0x5194B0), SetupWindow
  * (0x519920), VisitedTest (0x519B70), BackStep (0x519B10) and the step cost of 0x519CB0 and 0x519DE0 (StepCost).
  * The code follows the original's order of the tests and the same integer arithmetic, so that the path and the costs
  * are the same, cell by cell.
  */
 #include "s4.h"
-#include "game/movement/astar/CAStar64.hpp"
+#include "game/astar/CAStar64.hpp"
 #include "util/HexDistance.hpp"
 
-namespace game::movement {
+namespace game::astar {
 
 const int CAStar64::kDelta[12] = { 1, 129, 128, -1, -129, -128, 1, 129, 128, -1, -129, -128 };
 const int CAStar64::kTurnCost[6] = { 0, 1, 2, 3, 3, 2 };
@@ -284,10 +284,10 @@ bool CAStar64::Search(unsigned start, unsigned goal, uint8_t *path)
 }
 
 /* the hook entries */
-bool CC_THISCALL S4R_CAStar64_Search(game::movement::CAStar64 *self, unsigned start, unsigned goal, uint8_t *path)
+bool CC_THISCALL S4R_CAStar64_Search(game::astar::CAStar64 *self, unsigned start, unsigned goal, uint8_t *path)
 {
     return self->Search(start, goal, path);
 }
-bool CC_CDECL S4R_CAStar64_SetupWindow(unsigned start, unsigned goal) { return game::movement::CAStar64::SetupWindow(start, goal); }
-bool CC_CDECL S4R_CAStar64_VisitedTest(unsigned cell, unsigned newCost) { return game::movement::CAStar64::VisitedTest(cell, newCost); }
-void CC_CDECL S4R_CAStar64_BackStep(uint8_t *path) { game::movement::CAStar64::BackStep(path); }
+bool CC_CDECL S4R_CAStar64_SetupWindow(unsigned start, unsigned goal) { return game::astar::CAStar64::SetupWindow(start, goal); }
+bool CC_CDECL S4R_CAStar64_VisitedTest(unsigned cell, unsigned newCost) { return game::astar::CAStar64::VisitedTest(cell, newCost); }
+void CC_CDECL S4R_CAStar64_BackStep(uint8_t *path) { game::astar::CAStar64::BackStep(path); }

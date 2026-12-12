@@ -1,23 +1,23 @@
 /*
  * game/movement/CWalking_Search.cpp - the walkers' search wrappers. CWalkingBase slot 17 (0x523A00, thiscall, three
  * arguments: start, goal, out; ret 0xC) and the Worker's (0x524EE0, the same shape). Each one ignores its own object and
- * calls the CAStar64 search 0x5194B0 (the rebuilt CAStar64::Search) on its fixed search object: 0x81FE00 for the base
+ * calls the game::astar::CAStar64 search 0x5194B0 (the rebuilt game::astar::CAStar64::Search) on its fixed search object: 0x81FE00 for the base
  * (and Normal), 0x81FDF0 for the Worker. The result is the search's (the caller masks it to a byte).
  */
 #include "s4.h"
 #include "game/movement/CWalking.hpp"
-#include "game/movement/astar/CAStar64.hpp"
+#include "game/astar/CAStar64.hpp"
 
 namespace game {
 namespace movement {
 
-#define WALK_SEARCH_BASE_OBJECT   0x0081FE00u   /* the CAStar64 object of the base and Normal walkers */
-#define WALK_SEARCH_WORKER_OBJECT 0x0081FDF0u   /* the CAStar64 object of the Worker walkers */
+#define WALK_SEARCH_BASE_OBJECT   0x0081FE00u   /* the game::astar::CAStar64 object of the base and Normal walkers */
+#define WALK_SEARCH_WORKER_OBJECT 0x0081FDF0u   /* the game::astar::CAStar64 object of the Worker walkers */
 
 /* the forwarding: the object's search with the three arguments, as the wrappers pass them */
 static int SearchOn(uintptr_t object, int start, int goal, uint8_t *out)
 {
-    CAStar64 *search = reinterpret_cast<CAStar64 *>(object);
+    game::astar::CAStar64 *search = reinterpret_cast<game::astar::CAStar64 *>(object);
     return search->Search((unsigned)start, (unsigned)goal, out) ? 1 : 0;
 }
 

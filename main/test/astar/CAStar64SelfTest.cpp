@@ -1,5 +1,5 @@
 /*
- * game/movement/astar/CAStar64SelfTest.cpp - the self-test of the window search (see CAStar64SelfTest.hpp).
+ * game/astar/CAStar64SelfTest.cpp - the self-test of the window search (see CAStar64SelfTest.hpp).
  *
  * The path is written backwards from the goal (BackStep): the k-th written direction is the step into the cell before it,
  * the ring index of the k-th write is k (the start index of the ring is 0x0F, so the first write goes to index 0). Replaying
@@ -9,14 +9,14 @@
 #ifdef S4R_TESTS
 
 #include "s4.h"
-#include "game/movement/astar/CAStar64.hpp"
-#include "game/movement/astar/CAStar64Normal.hpp"
-#include "game/movement/astar/CAStar64Worker.hpp"
-#include "game/movement/astar/CAStar64Catapult.hpp"
-#include "game/movement/astar/CAStar64Ship.hpp"
+#include "game/astar/CAStar64.hpp"
+#include "game/astar/CAStar64Normal.hpp"
+#include "game/astar/CAStar64Worker.hpp"
+#include "game/astar/CAStar64Catapult.hpp"
+#include "game/astar/CAStar64Ship.hpp"
 #include "util/MinHeap.hpp"
 
-namespace game::movement {
+namespace game::astar {
 
 namespace {
 

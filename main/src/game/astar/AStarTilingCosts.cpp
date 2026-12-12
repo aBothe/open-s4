@@ -1,5 +1,5 @@
 /*
- * game/movement/astar/AStarTilingCosts.cpp - the cost and distance callbacks of AStarTiling::FindPath (see AStarTiling.hpp):
+ * game/astar/AStarTilingCosts.cpp - the cost and distance callbacks of AStarTiling::FindPath (see AStarTiling.hpp):
  * 0x518F20 (distance between two tiles), 0x518F80 (the distance scaled by the tile-table difference), 0x518FF0 and 0x519050
  * (the distance with the level bit tables), 0x5193C0 (zero), 0x5193D0 (cost by kind) and 0x519400 (cost by direction).
  * They are called through the function pointers the path finder stores at 0x81FE08, 0x81FE18 and 0x81FE24 (fastcall).
@@ -10,10 +10,10 @@
  * y (high word, signed); the table index of a position is ((pos >> 4) & 0xFFF) + ((pos >> 20) << 6).
  */
 #include "s4.h"
-#include "game/movement/astar/AStarTiling.hpp"
+#include "game/astar/AStarTiling.hpp"
 #include "util/HexDistance.hpp"
 
-namespace game::movement {
+namespace game::astar {
 
 namespace {
 
@@ -154,10 +154,10 @@ int CC_FASTCALL DirectionCost(unsigned dir, unsigned tile)
 }
 
 /* the hook entries (fastcall) */
-int CC_FASTCALL S4R_AStarTiling_DistanceFast(unsigned a, unsigned b) { return game::movement::TileDistanceFast(a, b); }
-int CC_FASTCALL S4R_AStarTiling_DistanceScaled(unsigned a, unsigned b) { return game::movement::TileDistanceScaled(a, b); }
-int CC_FASTCALL S4R_AStarTiling_DistanceMode(unsigned a, unsigned b) { return game::movement::TileDistanceMode(a, b); }
-int CC_FASTCALL S4R_AStarTiling_DistanceQuarter(unsigned a, unsigned b) { return game::movement::TileDistanceQuarter(a, b); }
-int CC_FASTCALL S4R_AStarTiling_ZeroCost(unsigned a, unsigned b) { return game::movement::ZeroCost(a, b); }
-int CC_FASTCALL S4R_AStarTiling_KindCost(unsigned kind, unsigned tile) { return game::movement::KindCost(kind, tile); }
-int CC_FASTCALL S4R_AStarTiling_DirectionCost(unsigned dir, unsigned tile) { return game::movement::DirectionCost(dir, tile); }
+int CC_FASTCALL S4R_AStarTiling_DistanceFast(unsigned a, unsigned b) { return game::astar::TileDistanceFast(a, b); }
+int CC_FASTCALL S4R_AStarTiling_DistanceScaled(unsigned a, unsigned b) { return game::astar::TileDistanceScaled(a, b); }
+int CC_FASTCALL S4R_AStarTiling_DistanceMode(unsigned a, unsigned b) { return game::astar::TileDistanceMode(a, b); }
+int CC_FASTCALL S4R_AStarTiling_DistanceQuarter(unsigned a, unsigned b) { return game::astar::TileDistanceQuarter(a, b); }
+int CC_FASTCALL S4R_AStarTiling_ZeroCost(unsigned a, unsigned b) { return game::astar::ZeroCost(a, b); }
+int CC_FASTCALL S4R_AStarTiling_KindCost(unsigned kind, unsigned tile) { return game::astar::KindCost(kind, tile); }
+int CC_FASTCALL S4R_AStarTiling_DirectionCost(unsigned dir, unsigned tile) { return game::astar::DirectionCost(dir, tile); }

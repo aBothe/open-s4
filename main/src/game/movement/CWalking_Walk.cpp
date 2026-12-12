@@ -17,7 +17,7 @@
 #include "util/HexDistance.hpp"
 #include "game/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"
-#include "game/movement/astar/AStarTiling.hpp"
+#include "game/astar/AStarTiling.hpp"
 
 namespace game {
 namespace movement {
@@ -29,7 +29,7 @@ namespace movement {
 #define WALK_CELL_RECORD_TABLE (*(uint16_t **)0x00681DFC)
 #define WALK_RECORD_BASE  ((uint8_t *)0x009040F8)
 #define WALK_RECORD_LISTS ((uint8_t *)0x00904108)   /* +0x10 of a record (20 bytes): a pointer to a list of words */
-#define WALK_CELL_WORD    (*(uint16_t **)0x00A094C8)   /* a word per cell (the ship word of CAStar64Ship) */
+#define WALK_CELL_WORD    (*(uint16_t **)0x00A094C8)   /* a word per cell (the ship word of game::astar::CAStar64Ship) */
 #define WALK_ROW_WIDTH    (*(int *)0x006829A8)
 #define WALK_GOAL_STEPS   ((int *)0x005F7FC8)          /* the six packed steps (y << 16 | x) of a direction */
 
@@ -229,7 +229,7 @@ static bool State6(CWalking *w, WalkFrame &f, int &ret)
 /* state 8 (0x52415C): FindPath from the position to the goal into the path buffer at +0x48 */
 static bool State8(CWalking *w, WalkFrame &f, int &ret)
 {
-    int r = AStarTiling::FindPath((unsigned)f.arg, (unsigned)w->goal14, reinterpret_cast<uint8_t *>(&w->pathGoal),
+    int r = game::astar::AStarTiling::FindPath((unsigned)f.arg, (unsigned)w->goal14, reinterpret_cast<uint8_t *>(&w->pathGoal),
                                   (unsigned)w->stateFlags);
     if (r == 0) {                        /* 0x52448D: state 1 */
         w->SetState(1);

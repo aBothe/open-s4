@@ -1,5 +1,5 @@
 /*
- * game/movement/astar/AStarTilingPaths.cpp - the path-building callbacks of AStarTiling::FindPath: 0x519090 (default
+ * game/astar/AStarTilingPaths.cpp - the path-building callbacks of AStarTiling::FindPath: 0x519090 (default
  * construct: walks the parents from the goal to the start), 0x5192A0 (one entry for the goal), 0x5192E0 (moves the goal
  * back over the tiles with flag 0x10000000, then 0x519090), 0x519340 (coast construct: walks the parents until a tile with
  * flag 0x4000000) and 0x519160 (default construct with a distance budget of 0x28 per ring entry).
@@ -11,10 +11,10 @@
  * position (0x81FE2C) and the start tile (0x81FE38). The tile positions and flags are the map's tables (AStarTilingCosts.cpp).
  */
 #include "s4.h"
-#include "game/movement/astar/AStarTiling.hpp"
+#include "game/astar/AStarTiling.hpp"
 #include "util/HexDistance.hpp"
 
-namespace game::movement {
+namespace game::astar {
 
 namespace {
 
@@ -186,8 +186,8 @@ int CC_FASTCALL PathBudgetConstruct(uint8_t *cand, uint8_t *out)
 
 }
 
-int CC_FASTCALL S4R_AStarTiling_PathDefaultConstruct(uint8_t *cand, uint8_t *out) { return game::movement::PathDefaultConstruct(cand, out); }
-int CC_FASTCALL S4R_AStarTiling_PathGoalOnly(uint8_t *cand, uint8_t *out) { return game::movement::PathGoalOnly(cand, out); }
-int CC_FASTCALL S4R_AStarTiling_PathSkipFlagged(uint8_t *cand, uint8_t *out) { return game::movement::PathSkipFlagged(cand, out); }
-int CC_FASTCALL S4R_AStarTiling_PathCoastConstruct(uint8_t *cand, uint8_t *out) { return game::movement::PathCoastConstruct(cand, out); }
-int CC_FASTCALL S4R_AStarTiling_PathBudgetConstruct(uint8_t *cand, uint8_t *out) { return game::movement::PathBudgetConstruct(cand, out); }
+int CC_FASTCALL S4R_AStarTiling_PathDefaultConstruct(uint8_t *cand, uint8_t *out) { return game::astar::PathDefaultConstruct(cand, out); }
+int CC_FASTCALL S4R_AStarTiling_PathGoalOnly(uint8_t *cand, uint8_t *out) { return game::astar::PathGoalOnly(cand, out); }
+int CC_FASTCALL S4R_AStarTiling_PathSkipFlagged(uint8_t *cand, uint8_t *out) { return game::astar::PathSkipFlagged(cand, out); }
+int CC_FASTCALL S4R_AStarTiling_PathCoastConstruct(uint8_t *cand, uint8_t *out) { return game::astar::PathCoastConstruct(cand, out); }
+int CC_FASTCALL S4R_AStarTiling_PathBudgetConstruct(uint8_t *cand, uint8_t *out) { return game::astar::PathBudgetConstruct(cand, out); }
