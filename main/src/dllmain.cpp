@@ -186,6 +186,7 @@
 #include "game/movement/ShipRegistry.hpp"
 #include "game/movement/ShipRegistryLeaves.hpp"
 #include "game/movement/ShipMark.hpp"
+#include "game/movement/ShipCoast.hpp"
 #include "util/HexDistance.hpp"
 #include "game/movement/CWalkingWorker.hpp"
 #include "game/net/CClient.hpp"
@@ -1274,6 +1275,7 @@ static const hooks::Hook kHooks[] = {
 {0x005261B0, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_ShipRegistry_MinDistanceCode, "CShipRegistryLeaves::MinDistanceCode"},
 {0x00526260, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)S4R_ShipRegistry_CollectAround, "CShipRegistryLeaves::CollectAround"},
 {0x00526AE0, {0x8B, 0x44, 0x24, 0x04, 0x55}, (void *)S4R_ShipMark_MarkCell, "CShipMark::MarkCell"},
+{0x00526BB0, {0x8B, 0x44, 0x24, 0x04, 0x81}, (void *)S4R_ShipCoast_Recompute, "CShipCoast::Recompute"},
 {0x00524F80, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingCatapult_CellFlagClear, "CWalkingCatapult::CellFlagClear"},
 {0x00524FA0, {0x8B, 0x4C, 0x24, 0x04, 0x53}, (void *)S4R_CWalkingCatapult_CellClosed, "CWalkingCatapult::CellClosed"},
 {0x00525040, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingCatapult_RecordValue, "CWalkingCatapult::RecordValue"},

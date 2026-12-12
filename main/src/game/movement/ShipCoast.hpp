@@ -1,0 +1,21 @@
+/* game/movement/ShipCoast.hpp - the coast recomputation of a ship cell (see ShipCoast.cpp) */
+#ifndef S4R_SHIPCOAST_HPP
+#define S4R_SHIPCOAST_HPP
+
+#include "msvc6.h"
+
+namespace game {
+namespace movement {
+
+class CShipCoast {
+public:
+    /* 0x526BB0 (cdecl, one argument: the packed cell; ret 0): recomputes the coast of the cell (see ShipCoast.cpp) */
+    static void Recompute(uint32_t pos);
+};
+
+}
+}
+
+void CC_CDECL S4R_ShipCoast_Recompute(uint32_t pos);
+
+#endif
