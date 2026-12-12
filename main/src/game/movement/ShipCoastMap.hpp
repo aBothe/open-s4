@@ -14,6 +14,8 @@ public:
     static void FillRow(uint8_t *buffer, int row);
     /* 0x526750 (cdecl, buffer and start; ret 0): the s cells of one column, from start with step s */
     static void FillColumn(uint8_t *buffer, int start);
+    /* 0x526790 (cdecl, no arguments; ret 0): the map initializer, see ShipCoastMap.cpp */
+    static void Build();
 };
 
 }
@@ -21,5 +23,6 @@ public:
 
 void CC_CDECL S4R_ShipCoastMap_FillRow(uint8_t *buffer, int row);
 void CC_CDECL S4R_ShipCoastMap_FillColumn(uint8_t *buffer, int start);
+void CC_CDECL S4R_ShipCoastMap_Build();
 
 #endif

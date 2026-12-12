@@ -40,8 +40,120 @@ void CShipCoastMap::FillColumn(uint8_t *buffer, int start)
         buffer[c] = CoastByte(buffer[c]);
 }
 
+/* 0x526790 (cdecl, no arguments; ret 0): the map initializer. Builds the coast map in a temporary buffer of s * s bytes
+   (s = W + 4) and writes the ship word of each interior cell (c = row * W + column) into the array at 0xA094C8.
+   Passes, as in the listing:
+     1. the spiral offsets (61 entries, dy * s + dx) from the table at 0x5F8130; the first two and the last two rows and
+        the first and last two columns of the buffer are set to 0x81 (the border);
+     2. each interior cell gets 0x81 or 0xC5 (cell level <= 8: bit 1 of the flags at 0x681CF0 chooses 0xC5) or 0x42 or 0xC2
+        (level above 8: bit 0 chooses 0xC2);
+     3. the cells whose byte has no bit of 0x0E get 0x48 when one of the 18 nearer neighbours has a bit of 0x06;
+     4. the same with mask 0x0E and value 0x50;
+     5. the rings: rows 2, 3, W and W + 1 and columns 2, 3, W and W + 1 (FillRow and FillColumn);
+     6. the ship word of each cell whose byte has bit 0 set: 0xC100 (default), 0xC000 when bit 6 is clear, 0xC300 when
+        bit 2 is set, 0xC500 when bit 6 is set, bits 3 or 4 are set and no neighbour (60 offsets) has bit 6 or 7 set,
+        else 0xC100. */
+void CShipCoastMap::Build()
+{
+    const int W = WALK_ROW_WIDTH;
+    const int s = W + 4;
+    int off[61];
+    for (int k = 0; k < 61; k++) {
+        int dx = (int8_t)*(const int8_t *)(0x005F8130 + 4 * k);
+        int dy = (int8_t)*(const int8_t *)(0x005F8131 + 4 * k);
+        off[k] = dy * s + dx;
+    }
+    const int n = s * s;
+    uint8_t *buf = (uint8_t *)game_new((size_t)n);
+
+    /* 1. border: the first and last two rows, then the first and last two columns of every row */
+    memset(buf, 0x81, (size_t)(2 * s));
+    memset(buf + (s - 2) * s, 0x81, (size_t)(2 * s));
+    for (int R = 0; R <= n - 1; R += s) {
+        buf[R] = 0x81;
+        buf[R + 1] = 0x81;
+        buf[R + s - 2] = 0x81;
+        buf[R + s - 1] = 0x81;
+    }
+
+    uint8_t *flags = *(uint8_t **)0x00681CF0;
+    const uint8_t *level = *(const uint8_t **)0x006829A0;   /* the cell records: a byte at +1 of 4 bytes per cell */
+
+    /* 2. the interior: level and flags of each cell */
+    for (int r = 0; r < W; r++) {
+        for (int k = 0; k < W; k++) {
+            int c = r * W + k;
+            int B = (r + 2) * s + (k + 2);
+            uint8_t v;
+            if (level[c * 4 + 1] > 8)
+                v = (flags[c] & 1) ? 0xC2 : 0x42;
+            else
+                v = (flags[c] & 2) ? 0xC5 : 0x81;
+            buf[B] = v;
+        }
+    }
+
+    /* 3. and 4.: the neighbourhood marks (mask 0x0E: value 0x50; mask 0x0E for the 0x06 test: value 0x48) */
+    for (int pass = 0; pass < 2; pass++) {
+        const uint8_t testMask = pass == 0 ? 0x06 : 0x0E;
+        const uint8_t value = pass == 0 ? 0x48 : 0x50;
+        for (int r = 0; r < W; r++) {
+            for (int k = 0; k < W; k++) {
+                int B = (r + 2) * s + (k + 2);
+                uint8_t cl = buf[B];
+                if ((cl & 0x0E) != 0)
+                    continue;
+                for (int i = 1; i <= 18; i++) {
+                    if ((buf[B + off[i]] & testMask) != 0) {
+                        buf[B] = (uint8_t)(cl | value);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    /* 5. the rings: rows, then columns (the listing's order) */
+    CShipCoastMap::FillRow(buf, 2);
+    CShipCoastMap::FillRow(buf, 3);
+    CShipCoastMap::FillRow(buf, W);
+    CShipCoastMap::FillRow(buf, W + 1);
+    CShipCoastMap::FillColumn(buf, 2);
+    CShipCoastMap::FillColumn(buf, 3);
+    CShipCoastMap::FillColumn(buf, W);
+    CShipCoastMap::FillColumn(buf, W + 1);
+
+    /* 6. the ship words of the interior cells */
+    uint16_t *shipWord = *(uint16_t **)0x00A094C8;
+    for (int r = 0; r < W; r++) {
+        for (int k = 0; k < W; k++) {
+            int c = r * W + k;
+            int B = (r + 2) * s + (k + 2);
+            uint8_t al = buf[B];
+            if ((al & 1) == 0)
+                continue;
+            uint32_t word = 0xC100;
+            if ((al & 0x40) != 0) {
+                if ((al & 4) != 0) {
+                    word = 0xC300;
+                } else if ((al & 0x18) != 0) {
+                    uint32_t w = 0xFF;
+                    for (int i = 1; i <= 60; i++)
+                        w &= buf[B + off[i]];
+                    word = ((w & 0xC0) == 0) ? 0xC500 : 0xC100;
+                }
+            } else {
+                word = 0xC000;
+            }
+            shipWord[c] = (uint16_t)word;
+        }
+    }
+    game_delete(buf);
+}
+
 }
 }
 
 void CC_CDECL S4R_ShipCoastMap_FillRow(uint8_t *buffer, int row) { game::movement::CShipCoastMap::FillRow(buffer, row); }
 void CC_CDECL S4R_ShipCoastMap_FillColumn(uint8_t *buffer, int start) { game::movement::CShipCoastMap::FillColumn(buffer, start); }
+void CC_CDECL S4R_ShipCoastMap_Build() { game::movement::CShipCoastMap::Build(); }

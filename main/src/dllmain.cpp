@@ -1254,6 +1254,7 @@ static const hooks::Hook kHooks[] = {
 {0x005254D0, {0x83, 0xEC, 0x38, 0x8B, 0x44}, (void *)S4R_CWalkingShip_Scan, "CWalkingShip::Scan"},
 {0x00526710, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_ShipCoastMap_FillRow, "CShipCoastMap::FillRow"},
 {0x00526750, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_ShipCoastMap_FillColumn, "CShipCoastMap::FillColumn"},
+{0x00526790, {0x81, 0xEC, 0x0C, 0x01, 0x00}, (void *)S4R_ShipCoastMap_Build, "CShipCoastMap::Build"},
 {0x00524F80, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingCatapult_CellFlagClear, "CWalkingCatapult::CellFlagClear"},
 {0x00524FA0, {0x8B, 0x4C, 0x24, 0x04, 0x53}, (void *)S4R_CWalkingCatapult_CellClosed, "CWalkingCatapult::CellClosed"},
 {0x00525040, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingCatapult_RecordValue, "CWalkingCatapult::RecordValue"},
