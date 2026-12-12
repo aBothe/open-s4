@@ -183,6 +183,7 @@
 #include "game/movement/CWalkingNormal.hpp"
 #include "game/movement/CWalkingShip.hpp"
 #include "game/movement/ShipCoastMap.hpp"
+#include "game/movement/ShipRegistry.hpp"
 #include "util/HexDistance.hpp"
 #include "game/movement/CWalkingWorker.hpp"
 #include "game/net/CClient.hpp"
@@ -1255,6 +1256,14 @@ static const hooks::Hook kHooks[] = {
 {0x00526710, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_ShipCoastMap_FillRow, "CShipCoastMap::FillRow"},
 {0x00526750, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_ShipCoastMap_FillColumn, "CShipCoastMap::FillColumn"},
 {0x00526790, {0x81, 0xEC, 0x0C, 0x01, 0x00}, (void *)S4R_ShipCoastMap_Build, "CShipCoastMap::Build"},
+{0x00526550, {0x57, 0xB9, 0x00, 0x42, 0x00}, (void *)S4R_ShipRegistry_ClearTable, "CShipRegistry::ClearTable"},
+{0x00526570, {0xC7, 0x05, 0xB8, 0x94, 0xA0}, (void *)S4R_ShipRegistry_ClearFlagB8, "CShipRegistry::ClearFlagB8"},
+{0x00526AD0, {0x33, 0xC0, 0xA3, 0xC4, 0x94}, (void *)S4R_ShipRegistry_ResetWords, "CShipRegistry::ResetWords"},
+{0x00526AA0, {0x55, 0x8B, 0xEC, 0xE8, 0x28}, (void *)S4R_ShipRegistry_Init, "CShipRegistry::Init"},
+{0x00526C80, {0x8B, 0xC1, 0xFF, 0x05, 0xBC}, (void *)S4R_ShipRegistry_IncCounter, "CShipRegistry::IncCounter"},
+{0x00526C90, {0xFF, 0x0D, 0xBC, 0x94, 0xA0}, (void *)S4R_ShipRegistry_DecCounter, "CShipRegistry::DecCounter"},
+{0x00526CD0, {0xA1, 0xC0, 0x94, 0xA0, 0x00}, (void *)S4R_ShipRegistry_CleanUp, "CShipRegistry::CleanUp"},
+{0x00526CA0, {0xE8, 0x2B, 0x00, 0x00, 0x00}, (void *)S4R_ShipRegistry_Begin, "CShipRegistry::Begin"},
 {0x00524F80, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingCatapult_CellFlagClear, "CWalkingCatapult::CellFlagClear"},
 {0x00524FA0, {0x8B, 0x4C, 0x24, 0x04, 0x53}, (void *)S4R_CWalkingCatapult_CellClosed, "CWalkingCatapult::CellClosed"},
 {0x00525040, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingCatapult_RecordValue, "CWalkingCatapult::RecordValue"},
