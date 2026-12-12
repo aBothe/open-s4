@@ -7,6 +7,23 @@
 /* The settings of the game to start or being played (CGameSettings.cpp, CGameType.cpp of the original; the
  * object at g_gameSettings). Offsets in the comments; most other code still reads it through GS_INT. */
 namespace game {
+
+/* The bits of the map flags (the third value of MA_GetMapData, read in CGameSettings::LoadMap). Each one is named
+ * after the field it sets; the meaning of the bit is known only where the field's use is known. The test maps have
+ * the flags 0. */
+enum MapFlag : unsigned {
+    MAP_FLAG_316        = 0x001, /* m_316 (only with a map data value of 1) */
+    MAP_FLAG_317        = 0x002, /* m_317 */
+    MAP_FLAG_318        = 0x004, /* m_318 (inverted; only with a map data value of 1) */
+    MAP_FLAG_NO_PREVIEW = 0x008, /* m_315 is the inverse: the preview of the map is not made when set */
+    MAP_FLAG_310        = 0x010, /* m_310 (only when the map has more than one team) */
+    MAP_FLAG_311        = 0x020, /* m_311 (only when the map has more than one team) */
+    MAP_FLAG_4AF        = 0x040, /* m_4af (overwrites map property 2, see LoadMap) */
+    MAP_FLAG_80         = 0x080, /* not named: with mode 8 or this bit, m_30c is 1 */
+    MAP_FLAG_4B0        = 0x100, /* m_4b0 (the savegame header keeps it in bit 20) */
+    MAP_FLAG_4B1        = 0x200, /* m_4b1 (the savegame header keeps it in bit 21) */
+};
+
 class CGameSettings {           /* 0x4C4 bytes */
 public:
     static CGameSettings *&Current() { return GAME_VAR(CGameSettings *, 0x007B65C0); } /* the pointer at 0x7B65C0 (g_gameSettings) */
@@ -62,6 +79,9 @@ public:
     uint16_t    m_2fc, pad2fe;          /* +0x2fc */
     int         m_playerCount;          /* +0x300 */
     int         m_mapFileSize;          /* +0x304 */
+    /* list flags read by the map scanner (0x4D1DF0), set by LoadMap from the player types, not from the map flags:
+     * m_308 = two or more humans (the Multiplayer list); m_309 = one player, or no open slot (a player after the
+     * first that is neither free nor a computer is open): the Singleplayer and User lists */
     uint8_t     m_308, m_309, pad30a[2];/* +0x308 */
     int         m_30c;                  /* +0x30c */
     uint8_t     m_310, m_311, m_312, m_313, m_314, m_315, m_316, m_317, m_318, pad319[3]; /* +0x310 */
