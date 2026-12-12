@@ -1,0 +1,28 @@
+/* game/movement/ShipSearch.hpp - the ship's path search and its checks (see ShipSearch.cpp) */
+#ifndef S4R_SHIPSEARCH_HPP
+#define S4R_SHIPSEARCH_HPP
+
+#include "msvc6.h"
+#include "game/movement/CWalking.hpp"
+
+namespace game {
+namespace movement {
+
+class CShipSearch {
+public:
+    /* 0x526D90 (cdecl; returns 1 when the cell was removed and its coast recomputed) */
+    static int RemoveAndRecompute(uint32_t cell);
+    /* 0x526CF0 (cdecl; returns 1 when the cell was registered and marked) */
+    static int RegisterAndMark(uint32_t cell);
+    /* 0x525490 (the search; returns 1 when a path is found) */
+    static int Search(uint32_t start, uint32_t goal, uint8_t *out);
+};
+
+}
+}
+
+int CC_CDECL S4R_ShipSearch_RemoveAndRecompute(uint32_t cell);
+int CC_CDECL S4R_ShipSearch_RegisterAndMark(uint32_t cell);
+int CC_THISCALL S4R_CWalkingShip_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out);
+
+#endif

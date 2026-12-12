@@ -1,0 +1,67 @@
+/*
+ * game/movement/ShipSearch.cpp - the ship's path search and its checks (CShipSearch):
+ *  - RemoveAndRecompute (0x526D90, cdecl, the cell): when the registry removes the cell (CShipRegistryLeaves::RemoveCell),
+ *    the coast is recomputed (CShipCoast::Recompute, 0x526BB0); the result is 1 then, else 0. The original ignores this
+ *    result in the search (its bl is overwritten), so the search does not use it.
+ *  - RegisterAndMark (0x526CF0, cdecl, the cell): when the cell's ship word has (word & 0xCB00) == 0xC000 and the registry
+ *    registers the cell (RegisterCell), the cell is marked (CShipMark::MarkCell, 0x526AE0) and the result is 1, else 0.
+ *    The search ignores it too.
+ *  - Search (0x525490, thiscall, three arguments start, goal, out; ret 0xC; slot 17 of the ship vtable): RemoveAndRecompute on
+ *    the start, the CAStar64 search of the ship object (0x8079D8) with the arguments, RegisterAndMark on the start, and the
+ *    search's result.
+ * Names are by use; verified by reading only (the walk save does not reach the ship search's registry branches).
+ */
+#include "s4.h"
+#include "game/movement/ShipSearch.hpp"
+#include "game/movement/WalkTables.hpp"
+#include "game/movement/ShipRegistryLeaves.hpp"
+#include "game/movement/ShipCoast.hpp"
+#include "game/movement/ShipMark.hpp"
+#include "game/movement/CAStar64Ship.hpp"
+
+namespace game {
+namespace movement {
+
+/* 0x526D90 */
+int CShipSearch::RemoveAndRecompute(uint32_t cell)
+{
+    if (CShipRegistryLeaves::RemoveCell(cell) == 0)
+        return 0;
+    CShipCoast::Recompute(cell);
+    return 1;
+}
+
+/* 0x526CF0 */
+int CShipSearch::RegisterAndMark(uint32_t cell)
+{
+    int W = WALK_ROW_WIDTH;
+    int c = (int)(cell >> 16) * W + (int)(cell & 0xFFFF);
+    uint16_t *words = *(uint16_t **)0x00A094C8;
+    if ((words[c] & 0xCB00) != 0xC000)
+        return 0;
+    if (CShipRegistryLeaves::RegisterCell(cell) == 0)
+        return 0;
+    CShipMark::MarkCell(cell);
+    return 1;
+}
+
+/* 0x525490 */
+int CShipSearch::Search(uint32_t start, uint32_t goal, uint8_t *out)
+{
+    RemoveAndRecompute(start);
+    int ok = CAStar64Ship::Instance().Search(start, goal, out) ? 1 : 0;
+    RegisterAndMark(start);
+    return ok;
+}
+
+}
+}
+
+int CC_THISCALL S4R_CWalkingShip_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out)
+{
+    (void)self;
+    return game::movement::CShipSearch::Search((uint32_t)start, (uint32_t)goal, out);
+}
+
+int CC_CDECL S4R_ShipSearch_RemoveAndRecompute(uint32_t cell) { return game::movement::CShipSearch::RemoveAndRecompute(cell); }
+int CC_CDECL S4R_ShipSearch_RegisterAndMark(uint32_t cell) { return game::movement::CShipSearch::RegisterAndMark(cell); }
