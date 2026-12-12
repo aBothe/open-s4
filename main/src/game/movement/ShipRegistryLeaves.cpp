@@ -122,6 +122,33 @@ int CShipRegistryLeaves::CollectNear(uint32_t *list, uint32_t x, uint32_t y, uin
     return i;
 }
 
+/* 0x5261B0 (thiscall, one argument (the target); ret 4): over the list (count at +0, items from +4), the distances d of the
+   items below 10 give two minima. When d is below the first (which starts at 0, so it never is) the first moves to the
+   second and d becomes the first; else the second is lowered to d. The result is 10 - second, with 10 as the start of the
+   second minimum (the empty list gives 0): the listing reads an uninitialized local there; the rebuild uses 10 (decided). */
+int CShipRegistryLeaves::MinDistanceCode(uint32_t *list, uint32_t target)
+{
+    int first = 0;                                        /* [esp+0x14] */
+    int second = 10;                                      /* [esp+0x10] */
+    uint32_t n = list[0];
+    for (uint32_t i = 0; i < n; i++) {
+        uint32_t cell = list[i + 1];
+        int dx = (int)((cell & 0xFFFF) - (target & 0xFFFF));
+        int dy = (int)((cell >> 16) - (target >> 16));
+        int d = util::HexDistance(dx, dy);
+        if (d >= 10)
+            continue;
+        if (d >= first) {
+            if (d < second)
+                second = d;
+        } else {
+            second = first;
+            first = d;
+        }
+    }
+    return 10 - second;
+}
+
 }
 }
 
@@ -132,3 +159,4 @@ int CC_CDECL S4R_ShipRegistry_RegisterCell(uint32_t cell) { return game::movemen
 /* thunks: the hook entries (the thiscall ones take the list in ECX) */
 void CC_THISCALL S4R_ShipRegistry_ListAppend(uint32_t *list, uint32_t value) { game::movement::CShipRegistryLeaves::ListAppend(list, value); }
 int CC_THISCALL S4R_ShipRegistry_CollectNear(uint32_t *list, uint32_t x, uint32_t y, uint32_t target) { return game::movement::CShipRegistryLeaves::CollectNear(list, x, y, target); }
+int CC_THISCALL S4R_ShipRegistry_MinDistanceCode(uint32_t *list, uint32_t target) { return game::movement::CShipRegistryLeaves::MinDistanceCode(list, target); }
