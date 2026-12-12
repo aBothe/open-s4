@@ -41,3 +41,11 @@ Walking counts as implemented when the walker overrides, the base, Normal, Worke
 hooked, and the Ship scan is rebuilt. Left original, listed as the gap: the ship search 0x525490 and its registry helpers
 (0x526D90, 0x526CF0, 0x526580, 0x5265A0, 0x526660, 0x526AE0, 0x526BB0, 0x526260 and the functions they call, on the tables
 0x9F8xxx and 0x9F9xxx); the dump 0x525A00 (original by decision).
+
+## Status (latest)
+
+All walker functions are rebuilt and hooked except the dump 0x525A00 (original by decision). The ship search 0x525490 and
+its checks 0x526D90 and 0x526CF0 are rebuilt (CShipSearch, ShipSearch.cpp), with the registry (CShipRegistry,
+CShipRegistryLeaves, CShipCoastMap, CShipMark, CShipCoast). Decided and kept: 0x5261B0 uses 10 for the empty list, and
+0x526BB0 takes its list as empty (a bug of the original: the list count is the caller's saved EBP). No test reaches the
+registry code or the ship search's registry branches; those are verified by reading only (see docs/ship-registry-map.md).
