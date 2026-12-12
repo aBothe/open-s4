@@ -61,89 +61,15 @@ inline void Log(const char *message)
 
 /* 0x518730 (cdecl, four arguments: the start position, the second argument (unused), the result buffer, the goal and
    the mode flags; ret 0). Returns nonzero when a path is found. */
-int AStarTiling::FindPath(unsigned start, unsigned goal, uint8_t *result, unsigned flags)
+/* the mode block of AStarTiling::FindPath (0x518845 to 0x518A44), moved out verbatim: it sets and reads the registers
+   eax, ecx, edx, edi and ebp, which are passed in and returned, so the code after the call sees the same values as before.
+   The block's gotos stay inside it: the cases jump to the labels of the common tails. */
+struct TileModeRegs {
+    uint32_t eax, ecx, edx, edi, ebp;
+};
+
+static TileModeRegs SelectTileMode(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t edi, uint32_t ebp)
 {
-    /* the arguments in the frame: A1 = start, A2 = goal, A3 = result buffer, A4 = flags (the original reads the goal from
-       the second argument and the flags from the fourth: see the listing at 0x518760 and 0x518790) */
-    FR32(A1) = start;
-    FR32(A2) = goal;
-    FR32(A3) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(result));
-    FR32(A4) = flags;
-
-    uint32_t eax, ebx, ecx, edx, esi, edi, ebp;
-    uint32_t i, ptr, cnt, bitWord, bitAddr, cost, heur, dist;
-    uint32_t visitedBit;
-    uint8_t cl;
-
-    ebx = FR32(A3);
-    eax = FR32(A4);
-
-    /* 0x518730: the result buffer starts empty */
-    G32(ebx + 8) = 0;
-    G32(ebx + 0xC) = 0;
-    G8(ebx + 0x54) = 0;
-
-    ecx = eax & 0x700;
-    edx = (ecx == 0x200) ? 1u : 0u;
-    G32(ebx) = 0xFFFFFFFFu;
-    G32(ebx + 0x10) = 0xF;
-    ecx = G32(0x009A4124 + 4 * edx);
-    esi = FR32(A1);
-    ebp = FR32(A2);                /* the goal (x in the low word, y in the high word) */
-
-    G32(0x0081FE34) = esi;
-    G32(0x0081FE2C) = ebp;
-    edx = static_cast<uint32_t>(static_cast<int32_t>(esi) >> 16);
-    edx = static_cast<uint32_t>(static_cast<int32_t>(edx) * MapWidth());
-    esi &= 0xFFFF;
-    edx += esi;
-    esi = G16(ecx + edx * 2);      /* the start tile word */
-    edi = ebp;
-    edx = static_cast<uint32_t>(static_cast<int32_t>(ebp) >> 16);
-    FR32(0x20) = edx;              /* the goal's y */
-    edx = static_cast<uint32_t>(static_cast<int32_t>(edx) * MapWidth());
-    edi &= 0xFFFF;                 /* the goal's x */
-    G32(0x0081FE38) = esi;
-    FR32(0x18) = edi;
-    edx += edi;
-    edi = G16(ecx + edx * 2);      /* the goal tile word */
-    if (esi == 0) {
-        Log("AStarTiling::FindPath() failed: Invalid start or end tile.");
-        return 0;
-    }
-    G32(0x0081FE10) = edi;
-
-    /* 0x5187EA: no goal tile when bit 6 of the flags is clear */
-    ecx = eax;
-    edx = 0;
-    ecx = ~ecx;
-    ecx >>= 6;
-    ecx &= 1;
-    edx = (edi == 0) ? 1u : 0u;
-    if ((edx & ecx) != 0) {
-        Log("AStarTiling::FindPath() failed: Invalid start or end tile.");
-        return 0;
-    }
-
-    /* 0x518803: the start is the goal: one entry of the result */
-    if (esi == edi) {
-        eax = G32(ebx + 0xC);
-        cl = eax < 0x10 ? 1 : 0;
-        G8(ebx + 0x54) = cl;
-        ecx = G32(ebx + 8);
-        ecx++;
-        edx = (eax < 0x10) ? 1u : 0u;
-        edx += eax;
-        eax = G32(ebx + 0x10);
-        eax++;
-        G32(ebx + 8) = ecx;
-        G32(ebx + 0xC) = edx;
-        eax &= 0xF;
-        G32(ebx + 0x10) = eax;
-        G32(ebx + 0x14 + eax * 4) = ebp;
-        return 1;
-    }
-
     /* 0x518845: the heuristic and the mode */
     eax = FR32(A4);
     ecx = 0x518F20;
@@ -251,6 +177,102 @@ l_after_mode_518A24:
     ecx = (ecx >> 7) & 1;
     if ((ecx & edx) != 0)
         G32(0x0081FE18) = 0x00519160;
+
+    return TileModeRegs{eax, ecx, edx, edi, ebp};
+}
+
+int AStarTiling::FindPath(unsigned start, unsigned goal, uint8_t *result, unsigned flags)
+{
+    /* the arguments in the frame: A1 = start, A2 = goal, A3 = result buffer, A4 = flags (the original reads the goal from
+       the second argument and the flags from the fourth: see the listing at 0x518760 and 0x518790) */
+    FR32(A1) = start;
+    FR32(A2) = goal;
+    FR32(A3) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(result));
+    FR32(A4) = flags;
+
+    uint32_t eax, ebx, ecx, edx, esi, edi, ebp;
+    uint32_t i, ptr, cnt, bitWord, bitAddr, cost, heur, dist;
+    uint32_t visitedBit;
+    uint8_t cl;
+
+    ebx = FR32(A3);
+    eax = FR32(A4);
+
+    /* 0x518730: the result buffer starts empty */
+    G32(ebx + 8) = 0;
+    G32(ebx + 0xC) = 0;
+    G8(ebx + 0x54) = 0;
+
+    ecx = eax & 0x700;
+    edx = (ecx == 0x200) ? 1u : 0u;
+    G32(ebx) = 0xFFFFFFFFu;
+    G32(ebx + 0x10) = 0xF;
+    ecx = G32(0x009A4124 + 4 * edx);
+    esi = FR32(A1);
+    ebp = FR32(A2);                /* the goal (x in the low word, y in the high word) */
+
+    G32(0x0081FE34) = esi;
+    G32(0x0081FE2C) = ebp;
+    edx = static_cast<uint32_t>(static_cast<int32_t>(esi) >> 16);
+    edx = static_cast<uint32_t>(static_cast<int32_t>(edx) * MapWidth());
+    esi &= 0xFFFF;
+    edx += esi;
+    esi = G16(ecx + edx * 2);      /* the start tile word */
+    edi = ebp;
+    edx = static_cast<uint32_t>(static_cast<int32_t>(ebp) >> 16);
+    FR32(0x20) = edx;              /* the goal's y */
+    edx = static_cast<uint32_t>(static_cast<int32_t>(edx) * MapWidth());
+    edi &= 0xFFFF;                 /* the goal's x */
+    G32(0x0081FE38) = esi;
+    FR32(0x18) = edi;
+    edx += edi;
+    edi = G16(ecx + edx * 2);      /* the goal tile word */
+    if (esi == 0) {
+        Log("AStarTiling::FindPath() failed: Invalid start or end tile.");
+        return 0;
+    }
+    G32(0x0081FE10) = edi;
+
+    /* 0x5187EA: no goal tile when bit 6 of the flags is clear */
+    ecx = eax;
+    edx = 0;
+    ecx = ~ecx;
+    ecx >>= 6;
+    ecx &= 1;
+    edx = (edi == 0) ? 1u : 0u;
+    if ((edx & ecx) != 0) {
+        Log("AStarTiling::FindPath() failed: Invalid start or end tile.");
+        return 0;
+    }
+
+    /* 0x518803: the start is the goal: one entry of the result */
+    if (esi == edi) {
+        eax = G32(ebx + 0xC);
+        cl = eax < 0x10 ? 1 : 0;
+        G8(ebx + 0x54) = cl;
+        ecx = G32(ebx + 8);
+        ecx++;
+        edx = (eax < 0x10) ? 1u : 0u;
+        edx += eax;
+        eax = G32(ebx + 0x10);
+        eax++;
+        G32(ebx + 8) = ecx;
+        G32(ebx + 0xC) = edx;
+        eax &= 0xF;
+        G32(ebx + 0x10) = eax;
+        G32(ebx + 0x14 + eax * 4) = ebp;
+        return 1;
+    }
+
+    /* 0x518845 to 0x518A44: the mode, in SelectTileMode above */
+    {
+        TileModeRegs m = SelectTileMode(eax, ecx, edx, edi, ebp);
+        eax = m.eax;
+        ecx = m.ecx;
+        edx = m.edx;
+        edi = m.edi;
+        ebp = m.ebp;
+    }
 
     /* 0x518A45: the start tile must pass the mode's mask */
     edx = esi * 5;
