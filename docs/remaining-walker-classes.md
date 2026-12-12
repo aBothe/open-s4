@@ -34,3 +34,10 @@ Slot 15 is the kind getter in all four subclasses; slot 14 is the deleting destr
 - `tools\test\seedrun.ps1` with the new hook skipped and on (romans1, vikings1, mayans1).
 - Viking boat test (`tools\test\viking-ship-move.ps1`) for ship slots.
 - States 1, 2, 4 and 5 of Walk have never run in any test so far; cover them before trusting the states they use.
+
+## Agreed scope for "walking implemented" (user choice, option 2)
+
+Walking counts as implemented when the walker overrides, the base, Normal, Worker and Catapult functions are rebuilt and
+hooked, and the Ship scan is rebuilt. Left original, listed as the gap: the ship search 0x525490 and its registry helpers
+(0x526D90, 0x526CF0, 0x526580, 0x5265A0, 0x526660, 0x526AE0, 0x526BB0, 0x526260 and the functions they call, on the tables
+0x9F8xxx and 0x9F9xxx); the dump 0x525A00 (original by decision).
