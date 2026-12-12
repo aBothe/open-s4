@@ -23,7 +23,7 @@ Slot 15 is the kind getter in all four subclasses; slot 14 is the deleting destr
 
 | Slot | Method | Original address | Who | Notes |
 |------|--------|------------------|-----|-------|
-| 4 | scan | 0x5254D0 (Ship) | Ship | the neighbour scan (the base 0x524700 is rebuilt in `CWalking_Scan.cpp`; Catapult 0x525170 in `CWalkingCatapult_Scan.cpp`, both hooked) |
+| 4 | scan | (all four done: base 0x524700 in `CWalking_Scan.cpp`, Catapult 0x525170 in `CWalkingCatapult_Scan.cpp`, Ship 0x5254D0 in `CWalkingShip_Scan.cpp`; the ship's candidate, direction and choice branches are not verified by a test) | Ship | |
 | 17 | search wrapper | 0x523A00 (base), 0x524EE0 (Worker) | Normal/Worker | forwards to the CAStar64 search 0x5194B0 on 0x81FE00 / 0x81FDF0 |
 | 17 | search | 0x525090 (Catapult), 0x525490 (Ship) | | full functions; Ship calls 0x526D90 (not read yet); Catapult neighbour loop, BUGS row 131 |
 | 0 | dump | 0x525A00 | all | kept original by decision (stream library) |

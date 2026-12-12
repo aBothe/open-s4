@@ -1247,6 +1247,7 @@ static const hooks::Hook kHooks[] = {
 {0x00524EC0, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingWorker_RecordValue, "CWalkingWorker::RecordValue"},
 {0x00524F40, {0xB8, 0x03, 0x00, 0x00, 0x00}, (void *)S4R_CWalkingCatapult_Kind, "CWalkingCatapult::Kind"},
 {0x00525170, {0x83, 0xEC, 0x0C, 0xA1, 0xA8}, (void *)S4R_CWalkingCatapult_Scan, "CWalkingCatapult::Scan"},
+{0x005254D0, {0x83, 0xEC, 0x38, 0x8B, 0x44}, (void *)S4R_CWalkingShip_Scan, "CWalkingShip::Scan"},
 {0x00524F80, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingCatapult_CellFlagClear, "CWalkingCatapult::CellFlagClear"},
 {0x00524FA0, {0x8B, 0x4C, 0x24, 0x04, 0x53}, (void *)S4R_CWalkingCatapult_CellClosed, "CWalkingCatapult::CellClosed"},
 {0x00525040, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_CWalkingCatapult_RecordValue, "CWalkingCatapult::RecordValue"},
