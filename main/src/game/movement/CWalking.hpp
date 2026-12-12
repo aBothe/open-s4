@@ -200,6 +200,8 @@ int CC_THISCALL S4R_CWalkingBase_Walk(game::movement::CWalking *self, int pos);
 void CC_THISCALL S4R_CWalkingBase_SetFlagsAndAttach(game::movement::CWalking *self, game::movement::CWalking *target, int flags);
 void CC_THISCALL S4R_CWalkingBase_SetCurrent(game::movement::CWalking *self, int pos, int flags);
 int CC_THISCALL S4R_CWalkingBase_Scan(game::movement::CWalking *self, int pos, int b);
+int CC_THISCALL S4R_CWalkingBase_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out);
+int CC_THISCALL S4R_CWalkingWorker_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out);
 int CC_THISCALL S4R_CWalkingBase_CellFlagClear(game::movement::CWalking *self, int cell);
 int CC_THISCALL S4R_CWalkingBase_CellClosed(game::movement::CWalking *self, int cell);
 int CC_THISCALL S4R_CWalkingBase_RecordValue(game::movement::CWalking *self, int index);
