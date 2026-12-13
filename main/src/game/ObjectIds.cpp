@@ -3,6 +3,7 @@
  */
 #include "s4.h"
 #include "game/ObjectIds.hpp"
+#include "game/CObjectManager.hpp"
 #include "util/CTraceRing.hpp"
 
 namespace game::simulation {
@@ -48,6 +49,17 @@ ObjectBase *FlyingEntityOfId(int id)
     return nullptr;
 }
 
+/* 0x45B000 (stdcall, one argument; ret 4). The cell word of the object's cell is GAME_VAR at 0x681E08 (one word per cell) */
+void ReleaseObjectInCell(ObjectBase *obj)
+{
+    if ((obj->field14 & 0x8000) == 0) {
+        unsigned cell = obj->CellIndex();
+        if (GAME_VAR(uint16_t *, 0x00681E08)[cell] == obj->id)
+            obj->field14 |= 0x100;
+    }
+    game::simulation::CObjectManager::Update(obj->id, 0);
+}
+
 /* 0x475F50 (cdecl, no arguments) */
 int AllocObjectId()
 {
@@ -78,3 +90,4 @@ int AllocObjectId()
 void CC_CDECL S4R_RegisterObject(int id, void *obj, int serial) { game::simulation::RegisterObject(id, obj, serial != 0); }
 int CC_CDECL S4R_AllocObjectId() { return game::simulation::AllocObjectId(); }
 void *CC_STDCALL S4R_FlyingEntityOfId(int id) { return game::simulation::FlyingEntityOfId(id); }
+void CC_STDCALL S4R_ReleaseObjectInCell(game::simulation::ObjectBase *obj) { game::simulation::ReleaseObjectInCell(obj); }
