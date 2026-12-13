@@ -135,8 +135,8 @@ float ReadFloatToken(msvc6::IStream &stream)
 
 /* 0x458710 (thiscall, one argument: the stream; ret 4): the base load of a settler role. Stores the vtable 0x5C67A8, then
    reads the version (a dword): 0 is thrown at once. The fields follow: the bytes +0x04..+0x07, the word +0x08, the bytes
-   +0x0A and +0x0B, the shorts +0x0E and +0x10, the word +0x12, the int +0x18 (the target position), 16 bits into +0x1C (the
-   previous position: the original reads a word there), the word +0x22, the float tokens +0x24 and +0x28. Version 2 adds the
+   +0x0A and +0x0B, the shorts +0x0E and +0x10, the word +0x12, the int +0x18 (the target position), the int +0x1C (the
+   previous position), the word +0x20 (the target object's id), the word +0x22, the float tokens +0x24 and +0x28. Version 2 adds the
    word +0x14 and the byte +0x0C. A version of 3 or more is read like 2 and then thrown. Returns the role (the original
    returns its this in eax). */
 ISettlerRole &ISettlerRole::Load(msvc6::IStream &stream)
@@ -157,7 +157,8 @@ ISettlerRole &ISettlerRole::Load(msvc6::IStream &stream)
     stream >> &short10;
     stream >> &word12;
     stream >> &pos;
-    stream >> reinterpret_cast<uint16_t *>(&prevPos);
+    stream >> &prevPos;
+    stream >> &word20;
     stream >> &word22;
     walkX = ReadFloatToken(stream);
     walkY = ReadFloatToken(stream);
