@@ -2592,10 +2592,14 @@ static LONG WINAPI CrashLogger(EXCEPTION_POINTERS *ep)
 {
     static int count;
     DWORD      code = ep->ExceptionRecord->ExceptionCode;
+    /* 0xE06D7363: a C++ throw (MSVC _CxxThrowException) that nothing catches, the one of the fatal error "Exception 0xe06d7363" */
     if (code != EXCEPTION_ACCESS_VIOLATION && code != EXCEPTION_ILLEGAL_INSTRUCTION &&
-        code != EXCEPTION_PRIV_INSTRUCTION && code != EXCEPTION_STACK_OVERFLOW && code != EXCEPTION_INT_DIVIDE_BY_ZERO)
+        code != EXCEPTION_PRIV_INSTRUCTION && code != EXCEPTION_STACK_OVERFLOW && code != EXCEPTION_INT_DIVIDE_BY_ZERO &&
+        code != 0xE06D7363)
         return EXCEPTION_CONTINUE_SEARCH;
-    if (count++ >= 8)
+    /* the startup throws (failed Version.txt open, caught by the game) use up the first entries: keep the limit high
+       enough that the throws after the save load are logged too */
+    if (count++ >= 200)
         return EXCEPTION_CONTINUE_SEARCH;
     const CONTEXT *c = ep->ContextRecord;
     S4R_Log("CRASH exception 0x%08lX at 0x%08lX (access %lu at 0x%08lX)", code, (DWORD)(uintptr_t)ep->ExceptionRecord->ExceptionAddress,
