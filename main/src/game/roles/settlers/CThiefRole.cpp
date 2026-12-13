@@ -8,6 +8,7 @@
 #include "game/roles/settlers/CThiefRole.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/CSelection.hpp"
+#include "game/roles/CCallReport.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/CPileManager.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
@@ -521,7 +522,7 @@ void ReregisterWalk(game::simulation::ObjectBase *settler)
 /* 0x455660 (thiscall on ROLE_STAT_OBJECT, three arguments: the settler's id, x, y; ret 0xC): the report of the call event */
 void ReportCall(uint16_t id, int x, int y)
 {
-    ((void(CC_THISCALL *)(void *, int, int, int))0x00455660)(ROLE_STAT_OBJECT, id, x, y);
+    S4R_CCallReport_Report(game::roles::CCallReport::Instance(), id, x, y); /* 0x455660, rebuilt in game/roles/CCallReport.cpp */
 }
 
 /* 0x4AF230 (thiscall on ROLE_TAIL_OBJECT, one argument: the settler's id; ret 4) */
