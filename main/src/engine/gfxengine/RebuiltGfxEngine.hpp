@@ -75,6 +75,7 @@ public:
     void SetCursorShape(bool show, int shape);          /* 0x18C0F9A0: the cursor handle table 0x18C65DCC, ShowCursor, SetCursor */
     void FixCursor(bool fix, bool hide);                /* 0x18C0FA60: keeps the cursor in the window; the shape is unk08 */
     bool ShowFrame();                                   /* 0x18C0F850: blits the render surface to the primary surface */
+    bool IsResolutionPossible(int mode);                /* 0x18C0FC90: mode 0..4 fits the video memory and was enumerated */
 
     /* the object the game's pointer refers to, for the trampolines (the object is constructed by the hook) */
     static RebuiltGfxEngine *From(IGfxEngine *self) { return static_cast<RebuiltGfxEngine *>(self); }

@@ -171,6 +171,8 @@ const GfxHook kGfxHooks[] = {
     {0x18C0F9A0, {0x56, 0x8B, 0x74, 0x24, 0x10}, (void *)HookSetCursorShape, "SetCursorShape"},
     {0x18C0FA60, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)HookFixCursor, "FixCursor"},
     {0x18C0F850, {0xA1, 0xD4, 0x8F, 0xC3, 0x18}, (void *)HookShowFrame, "ShowFrame"},
+    /* IsResolutionPossible (0x18C0FC90) is rebuilt in RebuiltGfxEngine but NOT hooked: with its hook the game crashed in
+     * DDRAW.dll right after "gfx engine created" (access violation at 0xA). Add its entry back once that is fixed. */
 };
 
 const unsigned kHookCount = sizeof kGfxHooks / sizeof kGfxHooks[0];

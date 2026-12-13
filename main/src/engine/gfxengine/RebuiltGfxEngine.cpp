@@ -553,6 +553,75 @@ bool RebuiltGfxEngine::ShowFrame()
     return true;
 }
 
+/* 0x18C0FC90: whether display mode 0..4 can be set. The video memory must hold the frame buffer of the surface (bits
+ * per pixel from the surface, size from the surface) besides the mode's amount (0x1C2000, 0x2BF200, 0x480000, 0x780000;
+ * 0xAFC800 for mode 4), with a margin of 0xC350 and the extra 0x5CC600 or 0x173180 when the device flags say so. The
+ * display modes are enumerated first (DirectDraw EnumDisplayModes with 0x18C10180 on the NT4 flag, the surface's slot
+ * 0x20 with 0x18C100A0 otherwise); the result of each mode is kept in the device (resolutionPossible). */
+bool RebuiltGfxEngine::IsResolutionPossible(int mode)
+{
+    if (mode < 0 || mode >= 5)
+        return false;
+    GfxDevice *dev = GfxDevice::Current();
+    if (dev == NULL)
+        return false;
+    if (dev->dd == NULL && dev->initFlag6F5 == 0 && dev->initFlag6F4 == 0)
+        return false;
+
+    void **ddVt = *(void ***)dev->dd;
+    uint8_t caps[0x17C] = {};
+    *(uint32_t *)caps = 0x17C; /* dwSize of DDCAPS */
+    uint32_t hr = ((uint32_t(CC_STDCALL *)(void *, void *, void *))ddVt[0x2C / 4])(dev->dd, caps, NULL);
+    if (hr != 0) {
+        ReportError(hr, "GetCapabilities");
+        return false;
+    }
+
+    uint32_t bpp = 16;
+    void **primVt = *(void ***)dev->wrap44;
+    hr = ((uint32_t(CC_THISCALL *)(void *, uint32_t *))primVt[0x38 / 4])(dev->wrap44, &bpp);
+    if (hr != 0) {
+        ReportError(hr, "GetBitDepthWhileResChecking");
+        return false;
+    }
+    uint32_t w = 0, h = 0;
+    hr = ((uint32_t(CC_THISCALL *)(void *, uint32_t *, uint32_t *))primVt[0x3C / 4])(dev->wrap44, &w, &h);
+    if (hr != 0) {
+        ReportError(hr, "GetSurfaceSizeWhileResChecking");
+        return false;
+    }
+
+    /* bytes per pixel (rounded up to whole bytes), times the surface size */
+    const int32_t bpp32 = (int32_t)bpp;
+    const int32_t bytesPerPixel = (bpp32 + ((bpp32 < 0) ? 7 : 0)) >> 3;
+    const int32_t frameBytes = bytesPerPixel * (int32_t)w * (int32_t)h;
+    const uint32_t total = *(uint32_t *)(caps + 0x3C); /* dwVidMemTotal */
+    int32_t free = (int32_t)(total + (uint32_t)frameBytes - 0xEB988u);
+    if (dev->initFlag6F5 != 0)
+        free -= (dev->flag719 != 0) ? 0x5CC600 : 0x173180;
+    static const int32_t kModeBytes[4] = {0x1C2000, 0x2BF200, 0x480000, 0x780000};
+    free -= (mode <= 3) ? kModeBytes[mode] : 0xAFC800;
+    if (free < 0xC350) {
+        GFX_TRACE("GFX ENGINE: Not enough video memory for requested mode!");
+        return false;
+    }
+
+    /* the display modes, enumerated once; the callback fills resolutionPossible */
+    if (RenderConfig().isNT4) {
+        hr = ((uint32_t(CC_STDCALL *)(void *, uint32_t, void *, void *, void *))ddVt[0x20 / 4])(
+            dev->dd, 0, NULL, NULL, (void *)(uintptr_t)0x18C10180);
+    } else {
+        void **surfVt = *(void ***)dev->surface34;
+        hr = ((uint32_t(CC_THISCALL *)(void *, uint32_t, void *, void *, void *))surfVt[0x20 / 4])(
+            dev->surface34, 2, NULL, NULL, (void *)(uintptr_t)0x18C100A0);
+    }
+    if (hr != 0) {
+        ReportError(hr, "EnumeratingDisplayModes");
+        return false;
+    }
+    return dev->resolutionPossible[mode] != 0;
+}
+
 /* 0x18C0FA50 */
 bool RebuiltGfxEngine::IsCursorVisible()
 {
