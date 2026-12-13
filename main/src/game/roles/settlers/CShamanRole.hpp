@@ -103,8 +103,9 @@ public:
     uint8_t  pad49[0x50 - 0x49];   /* +0x49..+0x4F (not known) */
     int32_t  field50;         /* +0x50: cleared by the walk start (BeginWalk); meaning not known */
     uint8_t  pad54[0x58 - 0x54];   /* +0x54..+0x57 (not known) */
-    uint8_t *jobList;         /* +0x58: the job list; the first entry is read through the pointer at +4, the count at +8; meaning not known */
-    void    *field5C;         /* +0x5C: a pointer to an object (CSettler-like target); meaning not known */
+    /* +0x58 and +0x5C: not role fields. CShamanRole::AdvanceJob reads the settler's own job cursor at settler+0x5C and its
+       job list at settler+0x58 (see CShamanRole.cpp), so the role keeps no copy of them. */
+    uint8_t  pad58[0x60 - 0x58];
     uint8_t *goalEntry;       /* +0x60: the goal table entry of the walk (GoalTable::Entry) */
     /* The goal flying entity (a manakopter, the only flying object the shaman follows; the user's hypothesis, supported by
        0x459ED0 which looks the entity up with FlyingEntityOfId): its id, its serial and the state (-1 when none). */
