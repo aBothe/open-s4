@@ -31,6 +31,11 @@ public:
        bit 0 of the flags the block goes back to the settler pool (FreeBlock). Returns the object. */
     CSettler *ScalarDeleting(unsigned flags);
 
+    /* 0x454790 (thiscall, one argument: the amount of the hit; ret 4): virtual slot 8, the settler's damage. The role's
+       virtual slot 17 (ISelectableSettlerRole::AdjustForGoal, 0x452DF0) turns the amount into the damage, which
+       ObjectBase::SubHealth takes from the settler's health. Called by the fight (the caller is not rebuilt yet). */
+    void TakeDamage(int amount);
+
     /* 0x4536B0 (cdecl, one argument: the block; ret 0): the settler pool's free. The pool at 0x72C450 has the AnimalPool
        layout; with its debug flag the block is checked first (0x588910, kept original), then it goes to the free head. */
     static void FreeBlock(void *block);
@@ -54,6 +59,7 @@ game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructForLoad(game::simu
 void CC_THISCALL S4R_CSettler_Destruct(game::simulation::CSettler *self);
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_ScalarDeleting(game::simulation::CSettler *self, unsigned flags);
 void CC_CDECL S4R_CSettler_FreeBlock(void *block);
+void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int amount);
 void *CC_CDECL S4R_CSettler_AllocBlock(int size);
 
 #endif

@@ -118,3 +118,20 @@ void *CSettler::AllocBlock(int size)
 }
 
 void *CC_CDECL S4R_CSettler_AllocBlock(int size) { return game::simulation::CSettler::AllocBlock(size); }
+
+namespace game::simulation {
+
+/* 0x454790: the role's slot 17 (the role is the settler's +0x64) gives the damage for the amount; SubHealth takes it */
+void CSettler::TakeDamage(int amount)
+{
+    int damage = ((int(CC_THISCALL *)(void *, int))VFUNC(role, 17))(role, amount);
+    SubHealth(damage);
+}
+
+}
+
+void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int amount)
+{
+    self->TakeDamage(amount);
+    S4R_NO_TAIL_JUMP();
+}
