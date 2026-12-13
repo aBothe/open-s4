@@ -9,6 +9,7 @@
 #define S4R_GAME_MAPPOSITION_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 
 namespace game {
 
@@ -37,6 +38,13 @@ struct alignas(4) MapPosition {
     unsigned SubY() const { return y & 0xF; }
 
     /* the position of a cell's centre-less origin (sub-cell 0) */
+    /* packs (x, y) into the position exactly as the writers' arithmetic does: the int (y << 16) + x, so a negative x borrows
+       from the high word the same way. Use this where the original writes (y << 16) + x. */
+    static MapPosition Pack(int x, int y)
+    {
+        return MapPosition(static_cast<int>((static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x)));
+    }
+
     static MapPosition FromCell(unsigned cellX, unsigned cellY)
     {
         MapPosition p;
@@ -47,6 +55,25 @@ struct alignas(4) MapPosition {
 };
 
 static_assert(sizeof(MapPosition) == 4, "a map position is one int");
+
+}
+
+/* the stream operators: a position is stored as its packed int, so the save format is unchanged. They are in msvc6, where the
+   stream overloads are, so the calls `stream >> &pos` and `stream << pos` find them by the stream's namespace. */
+namespace msvc6 {
+
+inline IStream &operator>>(IStream &s, game::MapPosition *p)
+{
+    int raw = 0;
+    s >> &raw;
+    *p = game::MapPosition(raw);
+    return s;
+}
+
+inline OStream &operator<<(OStream &s, game::MapPosition v)
+{
+    return s << static_cast<int>(v);
+}
 
 }
 

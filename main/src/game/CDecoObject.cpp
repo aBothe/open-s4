@@ -209,7 +209,7 @@ CDecoObject *CDecoObject::InterfaceConstruct(const uint8_t *record, int id, int 
     kind = ObjectKind::DecoObject;
     word0C = *(const uint16_t *)(record + 0x0C);
     field14 |= 0x100;
-    pos = (int)((uint32_t)y << 16) + x;
+    pos = game::MapPosition::Pack(x, y);
     DECO_CELL_WORDS[x + y * DECO_CELL_WIDTH] = (uint16_t)id;
     return this;
 }

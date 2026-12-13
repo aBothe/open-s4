@@ -382,7 +382,7 @@ void CWalking::SpreadJob(int center, int flags)
             }
             k = NextSpiral(k);
         }
-        w->SetPosition((y << 16) + x, (stateFlags | flags) & 0xFFF43060);
+        w->SetPosition(game::MapPosition::Pack(x, y), (stateFlags | flags) & 0xFFF43060);
         k = NextSpiral(k);
         w = w->linkNext;
     }

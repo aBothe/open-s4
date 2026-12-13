@@ -93,7 +93,7 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
         entry->e = (unsigned)y;
     }
 
-    pos = (int)((unsigned)y << 16) + x;
+    pos = game::MapPosition::Pack(x, y);
 
     /* byte20: the high nibble is the player, and the low byte is the player's table byte (the original's OR of the two) */
     uint8_t owner = (uint8_t)(player << 4);

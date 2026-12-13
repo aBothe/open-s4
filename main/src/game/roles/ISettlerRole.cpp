@@ -164,9 +164,7 @@ ISettlerRole &ISettlerRole::Load(msvc6::IStream &stream)
     stream >> &short0E;
     stream >> &short10;
     stream >> &word12;
-    int packedPos = 0; /* the position is stored as its packed int (game/MapPosition.hpp) */
-    stream >> &packedPos;
-    pos = packedPos;
+    stream >> &pos; /* the packed int, read by msvc6's MapPosition overload */
     stream >> &prevPos;
     stream >> &word20;
     stream >> &word22;
@@ -268,7 +266,7 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const uint8_
 /* 0x459000 (thiscall, four arguments: the settler, x, y, the flag (unused); ret 0x10). The position is (y << 16) + x. */
 void ISettlerRole::SetTargetPos(game::simulation::ObjectBase *settler, int x, int y)
 {
-    SetTarget(settler, (int)(((uint32_t)y << 16) + (uint32_t)x));
+    SetTarget(settler, game::MapPosition::Pack(x, y));
 }
 
 /* the settler's walk (0x479FD0): the settler is a MovingEntity, its walker is at +0x54 */

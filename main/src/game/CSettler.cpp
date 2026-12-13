@@ -84,7 +84,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
     }
 
     byte45 = 0;
-    pos = (int)((y << 16) + x);
+    pos = game::MapPosition::Pack(x, y);
     kind = ObjectKind::Settler;
     word0C = (uint16_t)subType;
 
@@ -156,7 +156,7 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
     role = newRole;
     vtbl = CSETTLER_VTBL;
     byte45 = 0;
-    pos = (int)((y << 16) + x);
+    pos = game::MapPosition::Pack(x, y);
     int width = *(int *)0x006829A8;
     ((int16_t *)*(void **)0x00681E08)[width * (int)y + (int)x] = (int16_t)id;
 

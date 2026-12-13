@@ -86,7 +86,7 @@ CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t r
 
     /* the position: x in the low word, y in the high word; the cell index is x + y * width */
     unsigned cellIndex = (unsigned)(CELL_WIDTH * y + x);
-    pos = (int)((unsigned)y << 16) + x;
+    pos = game::MapPosition::Pack(x, y);
     unsigned cell = CellIndex();
     CALL_SET_CELL_WORD(cell, id);
     CELL_FLAGS_681E04[cellIndex] = (uint8_t)(CELL_FLAGS_681E04[cellIndex] | 7);
