@@ -67,6 +67,11 @@ public:
        the flags the block goes back to the object pool (CObjectLists::FreeBlock). Returns the object. */
     CBuilding *ScalarDeleting(unsigned flags);
 
+    /* 0x462AE0 (thiscall, one stack argument: the object table index of the settler; ret 4): the building gives the settler
+       back (CBuilding_Release.cpp): the settler's cell word, its flags and task are released, it leaves the selection and
+       the settler pool, then this building's flags are cleared and its update 0x469AF0 runs. */
+    void ReleaseSettler(unsigned index);
+
     /* the fields, by the original's offsets. The names come from the code that reads or writes them. */
     uint8_t  byte24;                 /* +0x24: zeroed by the constructor (not read elsewhere in the rebuilt code) */
     uint8_t  byte25;                 /* +0x25: zeroed by the constructor */
@@ -110,6 +115,7 @@ game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_Construct(game::simulatio
                                                                  uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ConstructForLoad(game::simulation::CBuilding *self, void *stream);
 void CC_THISCALL S4R_CBuilding_Destruct(game::simulation::CBuilding *self);
+void CC_THISCALL S4R_CBuilding_ReleaseSettler(game::simulation::CBuilding *self, unsigned index);
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ScalarDeleting(game::simulation::CBuilding *self, unsigned flags);
 
 #endif
