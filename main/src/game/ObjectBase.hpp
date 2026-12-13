@@ -47,6 +47,19 @@ public:
     /* 0x472720 (thiscall, one argument: the stream; ret 4): virtual slot 1, the object's record in a save (ObjectBase_Save.cpp) */
     void Save(msvc6::OStream &stream);
 
+    /* 0x472610 (thiscall, one argument: the stream; ret 4): the loader constructor, the reverse of Save (ObjectBase_Load.cpp):
+       id, word0C, pos, then the bytes byte21, kind and byte20, field14 and serial; the object is registered in the table
+       without a new serial (0x475FE0 with flag 0). Returns this. */
+    ObjectBase *Load(void *stream);
+
+    /* 0x472850 (thiscall, one argument; ret 4): field10 gets the new owned object; the old one is released (0x507EE0) and freed
+       (ObjectBase_Members.cpp) */
+    void ReplaceField10(void *value);
+
+    /* 0x472A30 (thiscall, no arguments; ret 0): the object manager at 0x62C8DC gets this object's id in its slot 7
+       (ObjectBase_Members.cpp; the callers are the role release paths) */
+    void ReleaseIdInManager();
+
     /* the virtual slots (ObjectBase_Slots.cpp); slot 1 is the object's Save, kept original, slot 5 a CRT thunk */
     int StampValue();                                   /* 0x40C510, slot 0 */
     ObjectBase *ScalarDeleting(unsigned flags);         /* 0x472550, slot 2 */
@@ -100,6 +113,9 @@ void CC_THISCALL S4R_ObjectBase_ClearTaskByManager(game::simulation::ObjectBase 
 void CC_THISCALL S4R_ObjectBase_UnregisterUnlessHeld(game::simulation::ObjectBase *self);
 unsigned CC_THISCALL S4R_ObjectBase_CellIndex(game::simulation::ObjectBase *self);
 void CC_THISCALL S4R_ObjectBase_Save(game::simulation::ObjectBase *self, void *stream);
+game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_Load(game::simulation::ObjectBase *self, void *stream);
+void CC_THISCALL S4R_ObjectBase_ReplaceField10(game::simulation::ObjectBase *self, void *value);
+void CC_THISCALL S4R_ObjectBase_ReleaseIdInManager(game::simulation::ObjectBase *self);
 int CC_THISCALL S4R_ObjectBase_StampValue(game::simulation::ObjectBase *self);
 game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_ScalarDeleting(game::simulation::ObjectBase *self, unsigned flags);
 void CC_THISCALL S4R_ObjectBase_Destruct(game::simulation::ObjectBase *self);

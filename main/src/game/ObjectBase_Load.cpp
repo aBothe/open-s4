@@ -1,0 +1,52 @@
+/*
+ * ObjectBase_Load.cpp - ObjectBase::Load, the loader constructor 0x472610 (the reverse of ObjectBase::Save).
+ *
+ * The original has an EH frame (fs:0 handler) around the reads. It is not reproduced: the body only reads values and
+ * registers the object, so an exception from the stream propagates without a cleanup of the object (the original's
+ * cleanup restored the frame only).
+ */
+#include "s4.h"
+#include "game/ObjectBase.hpp"
+
+namespace game::simulation {
+
+#define OBJECT_BASE_VTBL ((void *)0x005CBEE0)
+/* 0x475FE0 (cdecl: the id, the object, the flag that takes a new serial number; ret 0): the object table's registration.
+   Other subsystem, kept original. */
+#define OBJECT_TABLE_REGISTER ((void (CC_CDECL *)(int, void *, int))0x00475FE0)
+
+/* 0x472610 (thiscall, one argument: the stream; ret 4). The reads come in this order: id (word +0x08), word0C (word +0x0C),
+   pos (dword +0x18), then three short reads of which the low byte goes to byte21 (+0x21), kind (+0x0A) and byte20 (+0x20),
+   field14 (dword +0x14) and serial (dword +0x04). The vtable is set first and field1C = 0xFFFF; field10 = 0 before the
+   registration. */
+ObjectBase *ObjectBase::Load(void *streamPtr)
+{
+    msvc6::IStream &stream = *static_cast<msvc6::IStream *>(streamPtr);
+    vtbl = OBJECT_BASE_VTBL;
+    field1C = 0xFFFF;
+    stream >> &id;
+    stream >> &word0C;
+    stream >> &pos;
+    short byteValue = 0;
+    stream >> &byteValue;
+    byte21 = static_cast<uint8_t>(byteValue);
+    stream >> &byteValue;
+    kind = static_cast<ObjectKind>(static_cast<uint8_t>(byteValue));
+    stream >> &byteValue;
+    byte20 = static_cast<uint8_t>(byteValue);
+    stream >> &field14;
+    stream >> &serial;
+    field10 = 0;
+    OBJECT_TABLE_REGISTER(static_cast<int>(id), this, 0);
+    return this;
+}
+
+}
+
+/* the hook entry (thiscall, one argument; ret 4) */
+game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_Load(game::simulation::ObjectBase *self, void *stream)
+{
+    game::simulation::ObjectBase *loaded = self->Load(stream);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
+    return loaded;
+}
