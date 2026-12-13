@@ -28,6 +28,30 @@ CSquadLeaderRole *CSquadLeaderRole::Construct()
     return this;
 }
 
+/* 0x45D1A0 (thiscall, one argument: the stream; ret 4; returns this): the stream loader constructor. Steps, as the original:
+   1. The soldier's loader CSoldierRole::Load (0x45B350) first.
+   2. The vtables 0x5C7730 at +0 and 0x5C7718 at +0x30.
+   3. The version (unsigned): only 2 is accepted, else the settler exception (ThrowSettlerLoadError).
+   4. The unsigned +0x64, the ints +0x68 and +0x6C from the stream, and the dword +0x70 = -1. */
+CSquadLeaderRole &CSquadLeaderRole::Load(msvc6::IStream &stream)
+{
+    CSoldierRole::Load(stream);
+    char *s = reinterpret_cast<char *>(this);
+    *(void **)s = (void *)0x005C7730;
+    *(void **)(s + 0x30) = (void *)0x005C7718;
+
+    unsigned version = 0;
+    stream >> &version;
+    if (version != 2)
+        game::roles::ThrowSettlerLoadError();
+
+    stream >> reinterpret_cast<unsigned *>(s + 0x64);
+    stream >> reinterpret_cast<int *>(s + 0x68);
+    stream >> reinterpret_cast<int *>(s + 0x6C);
+    *(int32_t *)(s + 0x70) = -1;
+    return *this;
+}
+
 /* 0x44E500 (thiscall, no arguments; ret 0) */
 int CSquadLeaderRole::TypeId()
 {
@@ -76,4 +100,12 @@ CC_THISCALL uint8_t S4R_CSquadLeaderRole_Flag(game::roles::settlers::CSquadLeade
     auto result = self->Flag() ? 1 : 0;
     S4R_NO_TAIL_JUMP();
     return (uint8_t)result;
+}
+
+/* hook entry: 0x45D1A0 (thiscall, one argument: the stream; ret 4); returns the role */
+void *CC_THISCALL S4R_CSquadLeaderRole_Load(game::roles::settlers::CSquadLeaderRole *self, void *stream)
+{
+    self->Load(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }

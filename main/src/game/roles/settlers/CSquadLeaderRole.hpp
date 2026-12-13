@@ -31,6 +31,11 @@ public:
     /* 0x44E4F0 (thiscall, no arguments; ret 0): virtual slot 33 of the primary vtable; returns false (a flag the
        squad leader does not set; its meaning is not known, the name is after the result) */
     bool Flag();
+
+    /* 0x45D1A0 (thiscall, one argument: the stream; ret 4; returns this): the stream loader constructor. Calls the soldier's
+       loader 0x45B350 first, then stores the vtables 0x5C7730 at +0 and 0x5C7718 at +0x30, reads the version (unsigned; only
+       2 is accepted, else the settler exception), then the unsigned +0x64, the ints +0x68 and +0x6C, and the dword +0x70 = -1. */
+    CSquadLeaderRole &Load(msvc6::IStream &stream);
 };
 
 }
@@ -42,5 +47,6 @@ game::roles::settlers::CSquadLeaderRole *CC_THISCALL S4R_CSquadLeaderRole_Constr
 int CC_THISCALL S4R_CSquadLeaderRole_TypeId(game::roles::settlers::CSquadLeaderRole *self);
 int CC_THISCALL S4R_CSquadLeaderRole_Kind(game::roles::settlers::CSquadLeaderRole *self);
 uint8_t CC_THISCALL S4R_CSquadLeaderRole_Flag(game::roles::settlers::CSquadLeaderRole *self);
+void *CC_THISCALL S4R_CSquadLeaderRole_Load(game::roles::settlers::CSquadLeaderRole *self, void *stream);
 
 #endif

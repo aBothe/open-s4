@@ -35,6 +35,28 @@ CSaboteurRole *CSaboteurRole::Construct()
     return this;
 }
 
+/* 0x4529C0 (thiscall, one argument: the stream; ret 4; returns this): the stream loader constructor. Steps, as the original:
+   1. The soldier's loader CSoldierRole::Load (0x45B350) first.
+   2. The vtables 0x5C7F80 at +0 and 0x5C7F68 at +0x30.
+   3. The version (unsigned): 2 zeroes the dword +0x64; 3 reads it (unsigned); any other version throws the settler exception. */
+CSaboteurRole &CSaboteurRole::Load(msvc6::IStream &stream)
+{
+    CSoldierRole::Load(stream);
+    char *s = reinterpret_cast<char *>(this);
+    *(void **)s = (void *)SABOTEUR_VTABLE;
+    *(void **)(s + 0x30) = (void *)SABOTEUR_OWN_VTABLE;
+
+    unsigned version = 0;
+    stream >> &version;
+    if (version == 2)
+        *(uint32_t *)(s + 0x64) = 0;
+    else if (version == 3)
+        stream >> reinterpret_cast<unsigned *>(s + 0x64);
+    else
+        game::roles::ThrowSettlerLoadError();
+    return *this;
+}
+
 /* 0x452970 (thiscall, no arguments; ret 0) */
 int CSaboteurRole::TypeId()
 {
@@ -119,4 +141,12 @@ CC_THISCALL void S4R_CSaboteurRole_ResetVtable(game::roles::settlers::CSaboteurR
 {
     self->ResetVtable();
     S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x4529C0 (thiscall, one argument: the stream; ret 4); returns the role */
+void *CC_THISCALL S4R_CSaboteurRole_Load(game::roles::settlers::CSaboteurRole *self, void *stream)
+{
+    self->Load(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }

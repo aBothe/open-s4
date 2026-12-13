@@ -42,6 +42,11 @@ public:
     /* 0x4529A0 (thiscall, no arguments; ret 0): the destructor body; stores the vtables 0x5C7F80 at +0 and 0x5C7F68 at +0x30,
        then the original destructor body 0x45B2D0 (called, not jumped to; see the .cpp) */
     void ResetVtable();
+
+    /* 0x4529C0 (thiscall, one argument: the stream; ret 4; returns this): the stream loader constructor. Calls the soldier's
+       loader 0x45B350 first, then stores the vtables 0x5C7F80 at +0 and 0x5C7F68 at +0x30; the version (unsigned) 2 zeroes
+       the dword +0x64, 3 reads it (unsigned); any other version throws the settler exception. */
+    CSaboteurRole &Load(msvc6::IStream &stream);
 };
 
 }
@@ -55,5 +60,6 @@ int CC_THISCALL S4R_CSaboteurRole_Kind(game::roles::settlers::CSaboteurRole *sel
 game::movement::CWalking *CC_THISCALL S4R_CSaboteurRole_CreateWalk(game::roles::settlers::CSaboteurRole *self, game::simulation::ObjectBase *settler);
 game::roles::settlers::CSaboteurRole *CC_THISCALL S4R_CSaboteurRole_ScalarDeleting(game::roles::settlers::CSaboteurRole *self, unsigned flags);
 void CC_THISCALL S4R_CSaboteurRole_ResetVtable(game::roles::settlers::CSaboteurRole *self);
+void *CC_THISCALL S4R_CSaboteurRole_Load(game::roles::settlers::CSaboteurRole *self, void *stream);
 
 #endif
