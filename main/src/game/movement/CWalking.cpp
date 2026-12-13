@@ -87,6 +87,28 @@ static int ListGroup(uint8_t flag)
     return ((((flag & 0x50) != 0) << 1 | ((flag & 0x88) != 0)) << 1) | ((flag & 0x86) != 0);
 }
 
+/* the position word: x in bits 4..15 (12 bits), y in bits 20..31 */
+static int PosX(int pos)
+{
+    return (pos >> 4) & 0xFFF;
+}
+static int PosY(int pos)
+{
+    return pos >> 20;
+}
+
+/* the cell number of (x, y): rows of 0x40 numbers (the original's stride; a row is not checked against the map width) */
+static int CellNumber(int x, int y)
+{
+    return y * 0x40 + x;
+}
+
+/* the index of a walker's entry in WALK_CELL_LISTS: 5 entries per cell, one for each ListGroup */
+static int ListIndex(int pos, uint8_t flag)
+{
+    return ListGroup(flag) + CellNumber(PosX(pos), PosY(pos)) * 5;
+}
+
 /* the influence of a walker: 0 when it adds none, else the value for CWalkingCells::Add. The walker's own
    influence is its group's (+0x0C table) and the table of its kind (flag bit 0) or 1 for the bit-6 kind */
 static bool InfluenceValue(const simulation::ObjectProperties &w, int *value)
@@ -140,10 +162,10 @@ void WalkRegistry::Register(simulation::ObjectProperties &w, int pos)
     if ((w.byte14 & 0xF) != 0) {
         int value;
         if (InfluenceValue(w, &value))
-            CWalkingCells::Add((pos >> 4) & 0xFFF, pos >> 20, w.byte20 >> 4, value);
+            CWalkingCells::Add(PosX(pos), PosY(pos), w.byte20 >> 4, value);
     }
 
-    int idx = ListGroup(w.flag) + ((((pos >> 4) & 0xFFF) + (pos >> 20) * 0x40) * 5);
+    int idx = ListIndex(pos, w.flag);
     uint16_t old = WALK_CELL_LISTS[idx].head;
     /* the new head: previous 0, next the old head */
     w.prevId = 0;
@@ -164,15 +186,13 @@ void WalkRegistry::Unregister(simulation::ObjectProperties &w, int pos)
         return;
     pos = stored;
     WALK_ID_POS[w.id] = -1;
-    int x = (pos >> 4) & 0xFFF;
-
     if ((w.byte14 & 0xF) != 0) {
         int value;
         if (InfluenceValue(w, &value))
-            CWalkingCells::Add(x, pos >> 20, w.byte20 >> 4, -value);
+            CWalkingCells::Add(PosX(pos), PosY(pos), w.byte20 >> 4, -value);
     }
 
-    int idx = ListGroup(w.flag) + ((pos >> 20) * 0x40 + x) * 5;
+    int idx = ListIndex(pos, w.flag);
     WALK_CELL_LISTS[idx].count = (int16_t)(WALK_CELL_LISTS[idx].count - 1);
     if (w.prevId == 0)
         WALK_CELL_LISTS[idx].head = w.nextId;
