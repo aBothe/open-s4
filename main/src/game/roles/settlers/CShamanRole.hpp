@@ -2,9 +2,9 @@
    0x4561E4 pushes 0x74). Its primary vtable is 0x5C93A8 (stored at +0x00 by the constructor); the second base sub-object
    at +0x30 has the vtable 0x5C9390 (RTTI offset 48). The second base's functions are shared with CSaboteurRole and
    CSoldierRole and are not rebuilt here. The fields of the second base (+0x34..+0x4F) are not known.
-   Rebuilt: the constructor 0x459AF0, the body of the destructor 0x459B60, the scalar deleting destructor 0x459B40 and the
-   slots 0 and 18 (TypeId, Kind), 5 (CreateWalk), 11 (BeginWalk), 16 (Release) and 22 (SecondaryBase). The other own slots
-   are still the original code (see CShamanRole.cpp). */
+   Rebuilt: the constructor 0x459AF0, the stream constructor 0x459B80, the body of the destructor 0x459B60, the scalar
+   deleting destructor 0x459B40 and the slots 0 and 18 (TypeId, Kind), 5 (CreateWalk), 11 (BeginWalk), 16 (Release) and
+   22 (SecondaryBase). The other own slots are still the original code (see CShamanRole.cpp). */
 #ifndef S4R_CSHAMANROLE_HPP
 #define S4R_CSHAMANROLE_HPP
 
@@ -25,6 +25,12 @@ public:
        part), stores both vtables (0x5C93A8 at +0x00, 0x5C9390 at +0x30) and sets +0x64, +0x68, +0x70 to 0 and +0x6C to
        the global at 0x731DD8 */
     CShamanRole *Construct();
+
+    /* 0x459B80 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor. Calls the soldier's loader
+       0x45B350 (through its original address, the hook takes it over), stores both vtables (0x5C93A8 at +0x00, 0x5C9390 at
+       +0x30), then reads the version (unsigned): 1 reads nothing more; 2 reads +0x64 (unsigned), +0x6C and +0x70 (ints);
+       3 reads the same and then +0x68 (unsigned); any other version throws the settler exception */
+    CShamanRole &Load(msvc6::IStream &stream);
 
     /* 0x459B60 (thiscall; ret 0): the destructor body. Stores both vtables, then the original base destructor 0x45B2D0
        runs (the original jumps to it) */
@@ -86,5 +92,6 @@ game::movement::CWalking *CC_THISCALL S4R_CShamanRole_CreateWalk(game::roles::se
 void CC_THISCALL S4R_CShamanRole_BeginWalk(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 uint8_t CC_THISCALL S4R_CShamanRole_Release(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler, int value);
 void *CC_THISCALL S4R_CShamanRole_SecondaryBase(game::roles::settlers::CShamanRole *self);
+void *CC_THISCALL S4R_CShamanRole_Load(game::roles::settlers::CShamanRole *self, void *stream);
 
 #endif
