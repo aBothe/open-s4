@@ -42,7 +42,7 @@ A frame of a Romans 1 mission takes about 410 ms in `CStateGame::DrawGame` (`Ren
 - `LandscapeHardware = 0`: about 340 ms per frame (about 20% faster);
 - `ForceBlit = 1`: about 391 ms per frame (no clear change);
 - the game's `GfxEngine.dll` in the Exe folder differs from `GfxEngine orig.dll` only in one resolution entry at 0x18C1068E (1920x1080 instead of 1024x768). With the original DLL, a frame takes about 262 ms (49 frames). Measured at three resolutions (Romans 1, about 40 frames each): 1024x768 about 262 ms, 1280x1024 about 332 ms, 1920x1080 about 415 ms per frame. So the frame time is not proportional to the pixels: a straight line fits it with about 170 ms fixed per frame and about 119 ms per megapixel.
-- the surfaces created with system memory (the surface creation at 0x18C04450 in GfxEngine.dll, which the rebuild now implements in `engine/GfxSurfaceCreate.cpp` with the same behaviour): asking for video memory for them instead made the frame about 970 ms.
+- the surfaces created with system memory (the surface creation at 0x18C04450 in GfxEngine.dll, which the rebuild now implements in `engine/gfxengine/GfxSurfaceCreate.cpp` with the same behaviour): asking for video memory for them instead made the frame about 970 ms.
 The wrapper `Exe\ddraw.dll` loads the system `ddraw.dll` (its `ddraw.log`), so the frame goes through DirectDraw's own emulation. Not yet known: which surface Lock, Unlock, Blt or Flip calls take the time per frame.
 
 ## Known issue: slow menu after a mission (not fixed, not yet checked against the original)
