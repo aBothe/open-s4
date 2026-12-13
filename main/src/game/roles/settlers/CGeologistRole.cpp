@@ -1,12 +1,13 @@
 /* CGeologistRole.cpp - CGeologistRole (CGeologistRole.hpp): 0x44C8D0 (Construct), 0x44C950 (TypeId), 0x44C940 (Kind), 0x44CDC0 (BeginWalk),
-   0x44CE10 (CreateWalk), 0x452D90, 0x452DA0, 0x452DB0, 0x452DD0 (the flag word).
+   0x44CE10 (CreateWalk), 0x452D90, 0x452DA0, 0x452DB0, 0x452DD0 (the flag word), 0x44CA90 (Load, the stream constructor).
    Not rebuilt yet (original code, see the header): the destructor 0x44C960 with its body 0x44C980,
-   the save 0x44CBD0, the stream constructor 0x44CA90, slot 3 (0x44CD50), slot 7 (0x44CE40, a jump table of states),
+   the save 0x44CBD0, slot 3 (0x44CD50), slot 7 (0x44CE40, a jump table of states),
    slot 9 (0x44D1B0), slot 10 (0x44CF40), slot 14 (0x44D200), slot 17 (0x452DF0). */
 #include "s4.h"
 #include "game/roles/settlers/CGeologistRole.hpp"
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/roles/ISettlerRole.hpp"
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define GEOLOGIST_TYPE_ID  GAME_VAR(int, 0x00629B9C)   /* the role's type id (slot 0) */
@@ -32,6 +33,40 @@ CGeologistRole *CGeologistRole::Construct()
     *(int32_t *)(s + 0x38) = 0;
     *(void **)s = (void *)0x005C7424;
     return this;
+}
+
+/* 0x44CA90 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor (the save load). The same shape
+   as CGardenerRole::Load (0x44B730). The byte +0x30 is copied from the stale stream slot (BUGS.md row 140). The EH cleanup
+   frame of the original (0x5B3493) is not rebuilt: it frees a partly read list when a read throws. */
+CGeologistRole &CGeologistRole::Load(msvc6::IStream &stream)
+{
+    ISelectableSettlerRole::Load(stream);
+    byte30 = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
+
+    listHead = InitListSentinel(game_new(0x20));
+    listCount = 0;
+    *reinterpret_cast<void **>(this) = (void *)0x005C7424;
+
+    unsigned version = 0;
+    stream >> &version;
+    if (version != 1)
+        game::roles::ThrowSettlerLoadError();
+
+    unsigned count = 0;
+    stream >> &count;
+    for (unsigned i = 0; i < count; ++i) {
+        void *entity = game::roles::ReadEntityObject(stream);
+        game::roles::InsertEntityAfter(listHead, entity);
+        ++listCount;
+    }
+
+    byteC = game::roles::ReadByteField(stream);
+    stream >> &field3C;
+    stream >> &field40;
+    stream >> &field44;
+    stream >> &field48;
+    stream >> &field4C;
+    return *this;
 }
 
 /* 0x44C950 (thiscall, no arguments; ret 0) */
@@ -114,6 +149,13 @@ uint16_t &CGeologistRole::Word2C()
 CC_THISCALL game::roles::settlers::CGeologistRole *S4R_CGeologistRole_Construct(game::roles::settlers::CGeologistRole *self)
 {
     return self->Construct();
+}
+
+void *CC_THISCALL S4R_CGeologistRole_Load(game::roles::settlers::CGeologistRole *self, void *stream)
+{
+    self->Load(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }
 
 CC_THISCALL int S4R_CGeologistRole_TypeId(game::roles::settlers::CGeologistRole *self)

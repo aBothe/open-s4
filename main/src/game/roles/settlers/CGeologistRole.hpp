@@ -1,8 +1,8 @@
 /* game/roles/settlers/CGeologistRole.hpp - the geologist's settler role (RTTI CGeologistRole, vtable 0x5C7424), see s4.h.
    The object is 0x54 bytes (the factory at 0x456081 pushes 0x54): the 0x30 bytes of ISettlerRole, then the fields below.
    The flag word at +0x2C (not named by ISettlerRole) is read and set by the flag functions (slots 23 to 26).
-   Only part of the role is rebuilt: the list at +0x34 (the constructor is rebuilt; the destructor body 0x44C980 and the
-   stream functions 0x44CBD0 / 0x44CA90) and the state machines (slots 3, 7, 9, 10, 14, 17) are still the original code.
+   Only part of the role is rebuilt: the list at +0x34 (the constructor and the stream constructor Load are rebuilt; the
+   destructor body 0x44C980 and the save 0x44CBD0 are original) and the state machines (slots 3, 7, 9, 10, 14, 17) are still the original code.
    The layout of the list and the counters is from the constructor and the save: see the notes in the .cpp. */
 #ifndef S4R_CGEOLOGISTROLE_HPP
 #define S4R_CGEOLOGISTROLE_HPP
@@ -24,6 +24,12 @@ public:
        the byte +0x30 from the frame (BUGS.md row 138; stored as 0 here), the list sentinel of 0x20 bytes at +0x34, the
        dword +0x38 = 0, the vtable 0x5C7424. */
     CGeologistRole *Construct();
+
+    /* 0x44CA90 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor (the save load).
+       ISelectableSettlerRole::Load (0x452CC0) first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the list
+       sentinel, the vtable 0x5C7424, the version 1 check (settler exception), the entries via ReadEntityObject and
+       InsertEntityAfter (ISettlerRole.hpp), byteC, and the ints +0x3C to +0x4C (not +0x50, which only BeginWalk sets). */
+    CGeologistRole &Load(msvc6::IStream &stream);
 
     /* 0x44C950 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629B9C) */
     int TypeId();
@@ -88,6 +94,7 @@ static_assert(sizeof(CGeologistRole) == 0x54, "the geologist object is 0x54 byte
 
 /* the hook entries (thiscall) */
 game::roles::settlers::CGeologistRole *CC_THISCALL S4R_CGeologistRole_Construct(game::roles::settlers::CGeologistRole *self);
+void *CC_THISCALL S4R_CGeologistRole_Load(game::roles::settlers::CGeologistRole *self, void *stream);
 int CC_THISCALL S4R_CGeologistRole_TypeId(game::roles::settlers::CGeologistRole *self);
 int CC_THISCALL S4R_CGeologistRole_Kind(game::roles::settlers::CGeologistRole *self);
 void CC_THISCALL S4R_CGeologistRole_BeginWalk(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler);
