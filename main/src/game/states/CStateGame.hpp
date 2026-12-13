@@ -7,7 +7,9 @@
 
 /* The chat cheats are on: a byte of CStateGame at +0xDA, toggled by the chat line "!incubation2" (CStateGame_Input.cpp). */
 #define CSTATEGAME_CHEATS_ACTIVE_OFFSET 0xDA
-/* The game result event (0x37): wParam = the winning team. It is sent by a victory condition and by the chat cheat "!win". */
+/* The game result event (0x37): wParam = the winning team. It is the event that ends a game with a win: a victory
+   condition sends it, and so does the chat cheat "!win". Per the project notes it is used for nothing else; the
+   rebuilt code only reads it in CStateGame::HandleEvent (not checked against every sender in the original). */
 #define EVENT_GAME_RESULT 0x37
 
 /* The running game (state factory 0x4C4850, vtable 0x5D8FB0). Still original except the function that

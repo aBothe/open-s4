@@ -51,7 +51,12 @@ struct CFogging {
     int       switchRow;     /* +0x24: FogRuleSwitchOnRow uses the secondary level below this row */
     void     *heapBlock28;   /* +0x28: heap block (freed by Reset) */
     void     *heapBlock2C;   /* +0x2C: heap block (freed by Reset) */
-    char      pad30[0x4C - 0x30];
+    char      pad30[0x34 - 0x30];
+    uint8_t   byte34;        /* +0x34: set by SetByte34 (0x51a430) */
+    char      pad35[0x38 - 0x35];
+    uint32_t  unknown38;     /* +0x38: cleared by SetByte34 (meaning not known) */
+    int       sectorRow3C;   /* +0x3C: the sector row; SectorRowsDone compares it with the width / 16 (0x51a450) */
+    char      pad40[0x4C - 0x40];
     uint8_t   unknownFlag4C; /* +0x4C: cleared by Reset (meaning not known) */
     uint8_t   unknownFlag4D; /* +0x4D: cleared by Reset (meaning not known) */
     uint8_t   unknownFlag4E; /* +0x4E: cleared by Reset (meaning not known) */
@@ -61,6 +66,28 @@ struct CFogging {
     /* 0x51b630 (ret 8): whether the cell (x, y) is visible for the local player. The grid is cellWidth cells wide
        (the width at 0x6829A8, see CFogging.cpp). */
     bool IsCellVisible(int x, int y);
+    /* 0x51a650 (ret 4): every cell gets the same level: 7 (fogged) for a zero argument, 0 (visible) otherwise.
+       The grid's bits 6-7 are kept. Traced (temporary): logs each call. */
+    void FillLevels(int arg);
+    /* 0x51a310 / 0x51a320 (ret 4): bits 0-2 / bits 3-5 of cellLevels[index] (the cell index, not x and y) */
+    uint32_t CellLevelsPrimary(int index);
+    uint32_t CellLevelsSecondary(int index);
+    /* 0x51a340 / 0x51a360 (ret 4): bits 0-2 / bits 3-5 of cells[index].state */
+    uint32_t GridPrimary(int index);
+    uint32_t GridSecondary(int index);
+    /* 0x51a380 (ret 0): the first heap block exists and its first byte has bit 0 set */
+    bool HeapBlock28Ready();
+    /* 0x51a3a0 (ret 4): writes the key of the first heap block from the map width, the global at 0x8076c8 and the
+       argument (the low byte); the second dword of the block is derived from the first */
+    void StoreHeapBlock28Key(uint32_t seed);
+    /* 0x51a3f0 (ret 4): sets flag4D to the argument (the low byte); flag4E is set when it changes */
+    void SetFlag4D(uint32_t value);
+    /* 0x51a410 (ret 0): flag4C takes flag4D, flag4 and flag4E are cleared, then the update (vfunc 4) runs */
+    void CommitFlag4D();
+    /* 0x51a430 (ret 4): byte34 takes the argument (the low byte); unknown38 and sectorRow3C are cleared */
+    void SetByte34(uint32_t value);
+    /* 0x51a450 (ret 0): the sector row has reached the map width / 16 */
+    bool SectorRowsDone();
 };
 static_assert(offsetof(CFogging, cells) == 0x08, "CFogging::cells");
 static_assert(offsetof(CFogging, ruleMode) == 0x10, "CFogging::ruleMode");
@@ -70,9 +97,23 @@ static_assert(offsetof(CFogging, switchRow) == 0x24, "CFogging::switchRow");
 static_assert(offsetof(CFogging, heapBlock28) == 0x28, "CFogging::heapBlock28");
 static_assert(offsetof(CFogging, heapBlock2C) == 0x2C, "CFogging::heapBlock2C");
 static_assert(offsetof(CFogging, unknownFlag4C) == 0x4C, "CFogging::unknownFlag4C");
+static_assert(offsetof(CFogging, byte34) == 0x34, "CFogging::byte34");
+static_assert(offsetof(CFogging, unknown38) == 0x38, "CFogging::unknown38");
+static_assert(offsetof(CFogging, sectorRow3C) == 0x3C, "CFogging::sectorRow3C");
 }
 
 void CC_THISCALL S4R_CFogging_Reset(game::CFogging *self);
 bool CC_THISCALL S4R_CFogging_IsCellVisible(game::CFogging *self, int x, int y);
+void CC_THISCALL S4R_CFogging_FillLevels(game::CFogging *self, int arg);
+uint32_t CC_THISCALL S4R_CFogging_CellLevelsPrimary(game::CFogging *self, int index);
+uint32_t CC_THISCALL S4R_CFogging_CellLevelsSecondary(game::CFogging *self, int index);
+uint32_t CC_THISCALL S4R_CFogging_GridPrimary(game::CFogging *self, int index);
+uint32_t CC_THISCALL S4R_CFogging_GridSecondary(game::CFogging *self, int index);
+bool CC_THISCALL S4R_CFogging_HeapBlock28Ready(game::CFogging *self);
+void CC_THISCALL S4R_CFogging_StoreHeapBlock28Key(game::CFogging *self, uint32_t seed);
+void CC_THISCALL S4R_CFogging_SetFlag4D(game::CFogging *self, uint32_t value);
+void CC_THISCALL S4R_CFogging_CommitFlag4D(game::CFogging *self);
+void CC_THISCALL S4R_CFogging_SetByte34(game::CFogging *self, uint32_t value);
+bool CC_THISCALL S4R_CFogging_SectorRowsDone(game::CFogging *self);
 
 #endif

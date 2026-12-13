@@ -72,5 +72,114 @@ bool CFogging::IsCellVisible(int x, int y)
     return level < 3u;
 }
 
+/* 0x51a650 (ret 4): the level of every cell: 7 for a zero argument, else 0; the state's bits 6-7 are kept */
+void CFogging::FillLevels(int arg)
+{
+    const int n = MAP_WIDTH * MAP_WIDTH;
+    S4R_Log("CFogging::FillLevels(%d): %d cells, grid %p", arg, n, (void *)cells);
+    if (cells == NULL)
+        return;
+    const uint8_t level = arg ? 0 : 7;
+    const uint8_t value = (uint8_t)(level | (level << 3));
+    for (int i = 0; i < n; i++)
+        cells[i].state = (uint8_t)((cells[i].state & 0xC0) | value);
+}
+
+/* 0x51a310 (ret 4) */
+uint32_t CFogging::CellLevelsPrimary(int index)
+{
+    return cellLevels[index] & 7u;
+}
+
+/* 0x51a320 (ret 4) */
+uint32_t CFogging::CellLevelsSecondary(int index)
+{
+    return (cellLevels[index] >> 3) & 7u;
+}
+
+/* 0x51a340 (ret 4): no grid gives 0 (the original would read a null pointer) */
+uint32_t CFogging::GridPrimary(int index)
+{
+    if (cells == NULL)
+        return 0;
+    return cells[index].state & 7u;
+}
+
+/* 0x51a360 (ret 4): no grid gives 0 */
+uint32_t CFogging::GridSecondary(int index)
+{
+    if (cells == NULL)
+        return 0;
+    return (cells[index].state >> 3) & 7u;
+}
+
+/* 0x51a380 (ret 0) */
+bool CFogging::HeapBlock28Ready()
+{
+    if (heapBlock28 == NULL)
+        return false;
+    return (*(uint8_t *)heapBlock28 & 1u) != 0;
+}
+
+/* 0x51a3a0 (ret 4): the first dword of the block is ((width << 4) + base) << 4 + (seed & 0xFF) * 0x9745935, where
+   base is the dword at 0x8076c8; the second dword is ((first >> 2) + 0x3954857) ^ 0x865f5f29. No block: nothing. */
+void CFogging::StoreHeapBlock28Key(uint32_t seed)
+{
+    if (heapBlock28 == NULL)
+        return;
+    const uint32_t width = (uint32_t)MAP_WIDTH;
+    const uint32_t base  = GAME_VAR(uint32_t, 0x008076C8);
+    uint32_t first = ((width << 4) + base) << 4;
+    first += (seed & 0xFFu) * 0x9745935u;
+    uint32_t *block = (uint32_t *)heapBlock28;
+    block[0] = first;
+    block[1] = ((first >> 2) + 0x3954857u) ^ 0x865F5F29u;
+}
+
+/* 0x51a3f0 (ret 4): flag4E is set when flag4D changes */
+void CFogging::SetFlag4D(uint32_t value)
+{
+    const uint8_t v = (uint8_t)value;
+    if (unknownFlag4D != v) {
+        unknownFlag4D = v;
+        unknownFlag4E = 1;
+    }
+}
+
+/* 0x51a410 (ret 0): flag4C takes flag4D; flag4 and flag4E are cleared; then the update (vfunc 4) runs as a tail call */
+void CFogging::CommitFlag4D()
+{
+    unknownFlag04 = 0;
+    unknownFlag4E = 0;
+    unknownFlag4C = unknownFlag4D;
+    ((void(CC_THISCALL *)(void *))VFUNC(this, 4))(this);
+}
+
+/* 0x51a430 (ret 4) */
+void CFogging::SetByte34(uint32_t value)
+{
+    byte34      = (uint8_t)value;
+    unknown38   = 0;
+    sectorRow3C = 0;
+}
+
+/* 0x51a450 (ret 0): signed compare of the sector row with the width / 16 */
+bool CFogging::SectorRowsDone()
+{
+    const int rows = MAP_WIDTH >> 4;
+    return sectorRow3C >= rows;
+}
+
+uint32_t CC_THISCALL S4R_CFogging_CellLevelsPrimary(CFogging *self, int index) { return self->CellLevelsPrimary(index); }
+uint32_t CC_THISCALL S4R_CFogging_CellLevelsSecondary(CFogging *self, int index) { return self->CellLevelsSecondary(index); }
+uint32_t CC_THISCALL S4R_CFogging_GridPrimary(CFogging *self, int index) { return self->GridPrimary(index); }
+uint32_t CC_THISCALL S4R_CFogging_GridSecondary(CFogging *self, int index) { return self->GridSecondary(index); }
+bool CC_THISCALL S4R_CFogging_HeapBlock28Ready(CFogging *self) { return self->HeapBlock28Ready(); }
+void CC_THISCALL S4R_CFogging_StoreHeapBlock28Key(CFogging *self, uint32_t seed) { self->StoreHeapBlock28Key(seed); }
+void CC_THISCALL S4R_CFogging_SetFlag4D(CFogging *self, uint32_t value) { self->SetFlag4D(value); }
+void CC_THISCALL S4R_CFogging_CommitFlag4D(CFogging *self) { self->CommitFlag4D(); }
+void CC_THISCALL S4R_CFogging_SetByte34(CFogging *self, uint32_t value) { self->SetByte34(value); }
+bool CC_THISCALL S4R_CFogging_SectorRowsDone(CFogging *self) { return self->SectorRowsDone(); }
 void CC_THISCALL S4R_CFogging_Reset(CFogging *self) { self->Reset(); }
+void CC_THISCALL S4R_CFogging_FillLevels(CFogging *self, int arg) { self->FillLevels(arg); }
 bool CC_THISCALL S4R_CFogging_IsCellVisible(CFogging *self, int x, int y) { return self->IsCellVisible(x, y); }
