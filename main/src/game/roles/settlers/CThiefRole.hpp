@@ -3,10 +3,10 @@
    the queue step (slot 9, 0x45E160), the logic step (slot 10, 0x45DE70, states 7, 10, 14, 17, 21, 22, 24),
    the release (slot 16, 0x45DC40), the assign (slot 11, 0x45DBD0), the task creation (slot 5, 0x45DC10), the scalar
    deleting destructor (slot 2), and slots 0 and 18.
-   Rebuilt also: the queue reset (slot 3, 0x45DB70, the same routine as the gardener's ResetQueue).
+   Rebuilt also: the queue reset (slot 3, 0x45DB70, the same routine as the gardener's ResetQueue) and the random walk
+   of the stock (slot 6, 0x45DC90).
    Still the original code: the handler (slot 14, 0x45E190: jump table on the event type), slot 7 (0x45DCC0, the
-   LogicUpdate of the other states), slot 8 (0x45DE00), slot 6 (0x45DC90, the random walk of the stock),
-   slot 1 (the dump 0x45DA60) and the stream loader constructor (0x45D900). */
+   LogicUpdate of the other states), slot 8 (0x45DE00), slot 1 (the dump 0x45DA60) and the stream loader constructor (0x45D900). */
 #ifndef S4R_CTHIEFROLE_HPP
 #define S4R_CTHIEFROLE_HPP
 
@@ -44,6 +44,10 @@ public:
        role's kind30 field; the cursor +0x5C becomes the first node, moved on by the role's padC count; the counter and the
        role's byteB (+0x0B) take the carry (count3C = 0, byteB = carry40). */
     void ResetQueue(game::simulation::ObjectBase *settler);
+
+    /* 0x45DC90 (slot 6, thiscall, one argument: the settler; ret 4): the random walk of the stock. When the game tick has
+       reached count3C, count3C = tick + 0x452FF0(settler); then the settler-role base step 0x458C10 runs. */
+    void RandomWalk(game::simulation::ObjectBase *settler);
 
     /* 0x45DC10 (slot 5, thiscall, one argument: the settler; ret 4): creates the thief task object of the settler's kind
        (0x5257F0 with (0, kind)) and calls its slot 2 with (-1, 0). Returns the object. */
@@ -92,6 +96,7 @@ static_assert(offsetof(CThiefRole, carry40) == 0x40, "carry40");
 /* the hook entries (thiscall) */
 game::roles::settlers::CThiefRole *CC_THISCALL S4R_CThiefRole_Construct(game::roles::settlers::CThiefRole *self);
 void CC_THISCALL S4R_CThiefRole_ResetQueue(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CThiefRole_RandomWalk(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler);
 int CC_THISCALL S4R_CThiefRole_RoleId(game::roles::settlers::CThiefRole *self);
 uint32_t CC_THISCALL S4R_CThiefRole_Slot0Value(game::roles::settlers::CThiefRole *self);
 game::roles::settlers::CThiefRole *CC_THISCALL S4R_CThiefRole_ScalarDelete(game::roles::settlers::CThiefRole *self, unsigned flags);

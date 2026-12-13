@@ -39,6 +39,8 @@
 #define ORIG_526010(s)   S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(s))           /* cdecl, one argument */
 #define ORIG_45D8A0(p)   ((void (CC_THISCALL *)(void *))0x0045D8A0)(p)                                        /* ret 0: the list destructor */
 #define ORIG_4F69B0      S4R_Trace                                                                           /* the trace printf (0x4F69B0) */
+#define ORIG_452FF0(s)   ((uint32_t (CC_STDCALL *)(void *))0x00452FF0)(s)                                    /* stdcall, one argument: the random interval of the settler (not identified) */
+#define ORIG_458C10(s)   ((void (CC_THISCALL *)(void *, void *))0x00458C10)(this, s)                         /* thiscall, one argument: the settler-role base step (not identified) */
 
 #define TEXT_TAKEJOB_UNKNOWN ((const char *)0x0062C068)   /* "ThiefRole - TakeJob unknown task" */
 
@@ -111,6 +113,17 @@ void CThiefRole::ResetQueue(game::simulation::ObjectBase *settler)
 
     count3C = 0;
     At<uint8_t>(this, 0x0B) = carry40;   /* the role's byteB takes the carry flag */
+}
+
+/* 0x45DC90 (thiscall, one argument: the settler; ret 4): the random walk of the stock. When the game tick (the first
+   dword of g_pGameType, 0xA326C0) has reached count3C (unsigned compare), count3C = tick + 0x452FF0(settler); then the
+   settler-role base step 0x458C10 runs. */
+void CThiefRole::RandomWalk(game::simulation::ObjectBase *settler)
+{
+    uint32_t tick = static_cast<uint32_t>(*GAME_VAR(int *, 0x00A326C0));
+    if (tick >= static_cast<uint32_t>(count3C))
+        count3C = static_cast<int>(ORIG_452FF0(settler) + tick);
+    ORIG_458C10(settler);
 }
 
 /* 0x45D870 (thiscall, no arguments; ret 0) */
@@ -307,6 +320,12 @@ CC_THISCALL game::roles::settlers::CThiefRole *S4R_CThiefRole_Construct(game::ro
 CC_THISCALL void S4R_CThiefRole_ResetQueue(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler)
 {
     self->ResetQueue(settler);
+}
+
+CC_THISCALL void S4R_CThiefRole_RandomWalk(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler)
+{
+    self->RandomWalk(settler);
+    __asm__ __volatile__("" ::: "memory"); /* no tail jump: the thunk must end in its own ret N (checkrets) */
 }
 
 CC_THISCALL int S4R_CThiefRole_RoleId(game::roles::settlers::CThiefRole *self)
