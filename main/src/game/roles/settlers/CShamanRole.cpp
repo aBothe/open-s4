@@ -87,7 +87,7 @@ CShamanRole *CShamanRole::Construct()
     goalFlyingId = 0;
     goalFlyingSerial = 0;
     goalState = SHAMAN_INIT_6C;
-    field70 = 0;
+    pos = 0;
     return this;
 }
 
@@ -107,7 +107,7 @@ CShamanRole &CShamanRole::Load(msvc6::IStream &stream)
     if (version == 2 || version == 3) {
         stream >> reinterpret_cast<unsigned *>(&goalFlyingId);
         stream >> reinterpret_cast<int *>(&goalState);
-        stream >> reinterpret_cast<int *>(&field70);
+        stream >> &pos;
         if (version == 3)
             stream >> reinterpret_cast<unsigned *>(&goalFlyingSerial);
     } else if (version != 1) {
@@ -126,7 +126,7 @@ void CShamanRole::Dump(msvc6::OStream &stream)
     stream << ' ' << 3u << ' ';
     stream << ' ' << static_cast<unsigned>(goalFlyingId) << ' ';
     stream << ' ' << goalState << ' ';
-    stream << ' ' << field70 << ' ';
+    stream << ' ' << pos << ' ';
     stream << ' ' << static_cast<unsigned>(goalFlyingSerial) << ' ';
 }
 
@@ -154,12 +154,11 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
     }
 
     if (goalState > 0) {
-        if (field70 == 0) {
+        if (pos == 0) {
             proceed = false;
         } else {
-            game::MapPosition at(field70);
-            int x = at.FineX();
-            int y = at.FineY();
+            int x = pos.FineX();
+            int y = pos.FineY();
             int width = GAME_VAR(int, 0x006829A8);
             uint16_t cell = SHAMAN_CELL_TABLE[y * width + x];
             game::simulation::ObjectBase *obj = cell != 0 ? SHAMAN_OBJECT_TABLE[cell] : nullptr;
@@ -195,7 +194,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
             }
             if (tag != 0) {
                 int kind = static_cast<int>(static_cast<uint8_t>(settler->byte20) >> 4);
-                int r = ORIG_4B6E50(kind, tag, game::MapPosition(field70).FineX(), game::MapPosition(field70).FineY(), 0x10000001, settler->id);
+                int r = ORIG_4B6E50(kind, tag, pos.FineX(), pos.FineY(), 0x10000001, settler->id);
                 if (r > 0) {
                     if (tag == 2)
                         goalState -= SHAMAN_GOAL_STEP_A;
@@ -204,7 +203,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
                     void *secondary = &secondaryVtbl;
                     void **svtbl = *reinterpret_cast<void ***>(secondary);
                     reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(svtbl[4])(secondary, settler);
-                    field70 = 0;
+                    pos = 0;
                 }
             }
         }
@@ -235,9 +234,9 @@ void CShamanRole::GoalEvent(void *object, int *event)
 {
     int type = event[1];
     if (type == 3) {
-        int pos = event[3];
-        field70 = pos;
-        ORIG_45BF10(this, object, game::MapPosition(pos).FineX(), game::MapPosition(pos).FineY(), 4);
+        int goal = event[3];
+        pos = goal;
+        ORIG_45BF10(this, object, game::MapPosition(goal).FineX(), game::MapPosition(goal).FineY(), 4);
         S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(object), 1);
         return;
     }
@@ -247,11 +246,11 @@ void CShamanRole::GoalEvent(void *object, int *event)
         game::simulation::ObjectBase *obj = SHAMAN_OBJECT_TABLE[id];
         if (obj != nullptr && (obj->field14 & 0x4000000) == 0) {
             goalFlyingSerial = obj->serial;
-            field70 = 0;
+            pos = 0;
         } else {
             goalFlyingId = 0;
             goalFlyingSerial = 0;
-            field70 = 0;
+            pos = 0;
         }
     }
     ORIG_45C600(this, object, event);
