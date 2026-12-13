@@ -477,6 +477,115 @@ void CC_THISCALL S4R_CFogging_AddRevealRecord(CFogging *self, uint32_t value1, u
     self->AddRevealRecord(value1, value2, value3, level);
 }
 
+/* the stream slots (io::stream::CMemStream, stdcall with the stream first) */
+#define STREAM_READ(s, dst, n)        ((void (CC_STDCALL *)(void *, void *, uint32_t))VFUNC(s, 0))(s, dst, n)
+#define STREAM_READ_INDEX(s, lo, hi)  ((uint32_t (CC_STDCALL *)(void *, uint32_t, uint32_t))VFUNC(s, 1))(s, lo, hi)
+#define STREAM_EXPECT(s, v)           ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(s, 3))(s, v)
+#define STREAM_WRITE_BYTES(s, p, n)   ((void (CC_STDCALL *)(void *, const void *, uint32_t))VFUNC(s, 4))(s, p, n)
+#define STREAM_WRITE_DWORD_5(s, v)    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(s, 5))(s, v)
+#define STREAM_WRITE_DWORD_6(s, v)    ((void (CC_STDCALL *)(void *, uint32_t))VFUNC(s, 6))(s, v)
+
+/* 0x51b750 (vfunc 0, stdcall: this, stream). The order of the reads is the original's: the grid bytes first, then the
+   list is emptied, the flags are cleared, the tag (0x6eabcb05..07), the records for tags 6 and 7, the flags for tag 7
+   and the end dword 0x6eabcbff for tag 7. */
+void CFogging::ReadState(void *stream)
+{
+    const uint32_t n = (uint32_t)(MAP_WIDTH * MAP_WIDTH);
+    uint8_t *buf = util::NewBytes<uint8_t>(n);
+    STREAM_READ(stream, buf, n);
+    for (uint32_t i = 0; i < n; i++)
+        cells[i].state |= buf[i];
+    GameFree(buf);
+
+    FogRevealNode *head = revealList;
+    if (head != NULL) {
+        FogRevealNode *node = head->next;
+        while (node != head) {
+            FogRevealNode *next = node->next;
+            node->prev->next = node->next;
+            node->next->prev = node->prev;
+            GameFree(node);
+            revealCount--;
+            node = next;
+        }
+    }
+
+    unknownFlag4C = 0;
+    unknownFlag4D = 0;
+    unknownFlag4E = 0;
+
+    const uint32_t tag = STREAM_READ_INDEX(stream, 0x6EABCB05u, 0x6EABCB07u);
+    if (tag >= 0x6EABCB06u) {
+        uint32_t count = 0;
+        STREAM_READ(stream, &count, 4);
+        for (uint32_t i = 0; i < count; i++) {
+            uint32_t rec[4];
+            STREAM_READ(stream, rec, 0x10);
+            FogRevealNode *node = util::NewBytes<FogRevealNode>(sizeof(FogRevealNode));
+            if (node != NULL) {
+                if (revealList == NULL) {
+                    node->next = node;
+                    node->prev = node;
+                    revealList = node;
+                } else {
+                    FogRevealNode *h = revealList;
+                    FogRevealNode *tail = h->prev;
+                    if (tail == NULL)
+                        tail = node;
+                    node->next = h;
+                    node->prev = tail;
+                    h->prev = node;
+                    node->prev->next = node;
+                }
+                node->value1 = rec[0];
+                node->value2 = rec[1];
+                node->value3 = rec[2];
+                node->level  = (uint8_t)rec[3];
+            }
+            revealCount++;
+        }
+    }
+    if (tag >= 0x6EABCB07u) {
+        const uint32_t flag = STREAM_READ_INDEX(stream, 0, 1);
+        unknownFlag4C = flag != 0;
+        unknownFlag4D = flag != 0;
+        unknownFlag4E = 0;
+        STREAM_EXPECT(stream, 0x6EABCBFFu);
+    }
+    unknownFlag04 = 1;
+}
+
+/* 0x51b8d0 (vfunc 4, stdcall: this, stream): the mirror of ReadState. The original's record is 16 bytes: three dwords,
+   then the level as one byte; the other three bytes of that dword were the stack's (unset) bytes, and are written as 0. */
+void CFogging::WriteState(void *stream)
+{
+    const uint32_t n = (uint32_t)(MAP_WIDTH * MAP_WIDTH);
+    uint8_t *buf = util::NewBytes<uint8_t>(n);
+    for (uint32_t i = 0; i < n; i++)
+        buf[i] = (uint8_t)(cells[i].state & 0x3F);
+    STREAM_WRITE_BYTES(stream, buf, n);
+    GameFree(buf);
+
+    STREAM_WRITE_DWORD_6(stream, 0x6EABCB07u);
+    STREAM_WRITE_DWORD_5(stream, revealCount);
+    FogRevealNode *head = revealList;
+    if (head != NULL) {
+        for (FogRevealNode *node = head->next; node != head; node = node->next) {
+            uint32_t rec[4];
+            rec[0] = node->value1;
+            rec[1] = node->value2;
+            rec[2] = node->value3;
+            rec[3] = node->level;
+            STREAM_WRITE_BYTES(stream, rec, 0x10);
+        }
+    }
+    STREAM_WRITE_DWORD_5(stream, (uint32_t)unknownFlag4D);
+    STREAM_WRITE_DWORD_6(stream, 0x6EABCBFFu);
+}
+
+void CC_STDCALL S4R_CFogging_ReadState(CFogging *self, void *stream) { self->ReadState(stream); }
+void CC_STDCALL S4R_CFogging_WriteState(CFogging *self, void *stream) { self->WriteState(stream); }
+
 /* 0x51a6e0 (ret 8). The table is read from memory: count word at 0x66E5D6, entries of four bytes at 0x66E6F0
    (dx, dy, level). Each cell is lowered to the entry's level only when its primary level is higher. */
 void CFogging::Spread(int x, int y)

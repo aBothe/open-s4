@@ -954,6 +954,8 @@ static const hooks::Hook kHooks[] = {
     {0x0051A470, {0x56, 0x8B, 0xF1, 0x57, 0x8A}, (void *)S4R_CFogging_SweepSectors, "CFogging::SweepSectors"},
     {0x0051A4C0, {0x83, 0xEC, 0x14, 0xA1, 0xA8}, (void *)S4R_CFogging_ScanSector, "CFogging::ScanSector"},
     {0x0051A7A0, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_CFogging_ClearSecondaryRows, "CFogging::ClearSecondaryRows"},
+    {0x0051B750, {0x83, 0xEC, 0x14, 0x53, 0x55}, (void *)S4R_CFogging_ReadState, "CFogging::ReadState"},
+    {0x0051B8D0, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)S4R_CFogging_WriteState, "CFogging::WriteState"},
     {0x0051B630, {0x8B, 0x54, 0x24, 0x04, 0xA1}, (void *)S4R_CFogging_IsCellVisible, "CFogging::IsCellVisible"},
     {0x0051A650, {0x8A, 0x44, 0x24, 0x04, 0x55}, (void *)S4R_CFogging_FillLevels, "CFogging::FillLevels"},
     {0x0051A310, {0x8B, 0x41, 0x0C, 0x8B, 0x4C}, (void *)S4R_CFogging_CellLevelsPrimary, "CFogging::CellLevelsPrimary"},

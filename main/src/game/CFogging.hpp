@@ -127,8 +127,15 @@ struct CFogging {
     bool ScanSector(int col, int row);
     /* 0x51a7a0 (ret 8): clears bits 3-5 of cellLevels for the cells of rows startRow to endRow (exclusive). */
     void ClearSecondaryRows(int startRow, int endRow);
+    /* 0x51b750 (vfunc 0, stdcall: this, stream): the save read. The grid bytes are or'ed into the cell states, the reveal
+       records replace the list, then the flags follow (flag4C/4D from a 0/1 dword, tag 0x6eabcb07 only). The stream is
+       io::stream::CMemStream (slots: 0 read, 1 index in a range, 3 expected dword, 4 bytes, 5/6 dwords). */
+    void ReadState(void *stream);
+    /* 0x51b8d0 (vfunc 4, stdcall: this, stream): the save write, the mirror of ReadState (grid states &0x3f, the records,
+       flag4D, the end dword 0x6eabcbff). */
+    void WriteState(void *stream);
     /* 0x51a650 (ret 4): every cell gets the same level: 7 (fogged) for a zero argument, 0 (visible) otherwise.
-       The grid's bits 6-7 are kept. Traced (temporary): logs each call. */
+       The grid's bits 6-7 are kept. */
     void FillLevels(int arg);
     /* 0x51a310 / 0x51a320 (ret 4): bits 0-2 / bits 3-5 of cellLevels[index] (the cell index, not x and y) */
     uint32_t CellLevelsPrimary(int index);
@@ -206,6 +213,8 @@ void CC_THISCALL S4R_CFogging_SwitchMode(game::CFogging *self);
 void CC_THISCALL S4R_CFogging_SweepSectors(game::CFogging *self);
 bool CC_THISCALL S4R_CFogging_ScanSector(game::CFogging *self, int col, int row);
 void CC_THISCALL S4R_CFogging_ClearSecondaryRows(game::CFogging *self, int startRow, int endRow);
+void CC_STDCALL S4R_CFogging_ReadState(game::CFogging *self, void *stream);
+void CC_STDCALL S4R_CFogging_WriteState(game::CFogging *self, void *stream);
 bool CC_THISCALL S4R_CFogging_IsCellVisible(game::CFogging *self, int x, int y);
 void CC_THISCALL S4R_CFogging_FillLevels(game::CFogging *self, int arg);
 uint32_t CC_THISCALL S4R_CFogging_CellLevelsPrimary(game::CFogging *self, int index);
