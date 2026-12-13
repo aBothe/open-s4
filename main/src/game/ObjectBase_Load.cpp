@@ -7,6 +7,8 @@
  */
 #include "s4.h"
 #include "game/ObjectBase.hpp"
+#include "game/EntityLoad.hpp"
+#include "msvc6_stream.h"
 
 namespace game::simulation {
 
@@ -15,15 +17,22 @@ namespace game::simulation {
    Other subsystem, kept original. */
 #define OBJECT_TABLE_REGISTER ((void (CC_CDECL *)(int, void *, int))0x00475FE0)
 
-/* 0x472610 (thiscall, one argument: the stream; ret 4). The reads come in this order: id (word +0x08), word0C (word +0x0C),
-   pos (dword +0x18), then three short reads of which the low byte goes to byte21 (+0x21), kind (+0x0A) and byte20 (+0x20),
-   field14 (dword +0x14) and serial (dword +0x04). The vtable is set first and field1C = 0xFFFF; field10 = 0 before the
-   registration. */
+/* the record's version (ObjectBase::Save writes 2 first; the original checks it right after the vtable is set) */
+#define OBJECT_RECORD_VERSION 2
+
+/* 0x472610 (thiscall, one argument: the stream; ret 4). The reads come in this order: version (must be 2, else the
+   invalid-entity-version throw), id (word +0x08), word0C (word +0x0C), pos (dword +0x18), then three short reads of which
+   the low byte goes to byte21 (+0x21), kind (+0x0A) and byte20 (+0x20), field14 (dword +0x14) and serial (dword +0x04).
+   The vtable is set first and field1C = 0xFFFF; field10 = 0 before the registration. */
 ObjectBase *ObjectBase::Load(void *streamPtr)
 {
     msvc6::IStream &stream = *static_cast<msvc6::IStream *>(streamPtr);
     vtbl = OBJECT_BASE_VTBL;
     field1C = 0xFFFF;
+    unsigned version = 0;
+    stream >> &version;
+    if (version != OBJECT_RECORD_VERSION)
+        ThrowInvalidEntityVersion();
     stream >> &id;
     stream >> &word0C;
     stream >> &pos;
