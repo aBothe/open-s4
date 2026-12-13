@@ -441,12 +441,11 @@ void CThiefRole::AdjustWalkValue(game::simulation::ObjectBase *settler)
 /* 0x45E660 (stdcall, two arguments: the settler, the packed position; ret 8). The cell index is y * width + x (the width at
    0x6829A8, y = the high word as signed); the cell's word from 0x681DFC gives the record (20 bytes at 0x9040F8). The
    record's low nibble is compared with the team table entry (0x8076DC) of the settler's owner (byte +0x20 >> 4). */
-bool CThiefRole::CellOfOwnerTeam(game::simulation::ObjectBase *settler, uint32_t pos)
+bool CThiefRole::CellOfOwnerTeam(game::simulation::ObjectBase *settler, game::MapPosition pos)
 {
     int width = GAME_VAR(int, 0x006829A8);
-    game::MapPosition at(pos);
-    int x = at.FineX();
-    int y = at.FineY();
+    int x = pos.FineX();
+    int y = pos.FineY();
     int cell = y * width + x;
     uint16_t record = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
     uint32_t flags = *reinterpret_cast<uint32_t *>(0x009040F8 + record * 20);
@@ -512,7 +511,7 @@ CC_THISCALL void S4R_CThiefRole_AdjustWalkValue(game::roles::settlers::CThiefRol
 
 CC_STDCALL bool S4R_CThiefRole_CellOfOwnerTeam(game::simulation::ObjectBase *settler, uint32_t pos)
 {
-    bool result = game::roles::settlers::CThiefRole::CellOfOwnerTeam(settler, pos);
+    bool result = game::roles::settlers::CThiefRole::CellOfOwnerTeam(settler, game::MapPosition(static_cast<int>(pos)));
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
     return result;
 }
@@ -639,7 +638,7 @@ void CThiefRole_Event17(CThiefRole *self, game::simulation::ObjectBase *settler,
     }
     uint32_t objectId = ev->objectId;
     uint32_t entity = ev->entity;
-    if (CThiefRole::CellOfOwnerTeam(settler, static_cast<uint32_t>(settler->pos))) {
+    if (CThiefRole::CellOfOwnerTeam(settler, settler->pos)) {
         self->prevPos = settler->pos;
     } else if (self->prevPos == 0) {
         self->prevPos = settler->pos;
@@ -649,7 +648,7 @@ void CThiefRole_Event17(CThiefRole *self, game::simulation::ObjectBase *settler,
         SendGoal(settler, self->carry40 != 0 ? 0xE3 : 0xE4);
         return;
     }
-    if (CThiefRole::CellOfOwnerTeam(settler, entity)) {
+    if (CThiefRole::CellOfOwnerTeam(settler, game::MapPosition(static_cast<int>(entity)))) {
         if (self->carry40 != 0) {
             SendGoal(settler, 0xE2);
             return;
