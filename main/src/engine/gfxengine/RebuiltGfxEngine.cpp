@@ -360,6 +360,22 @@ void RebuiltGfxEngine::SetFoggingUpdateMode(uint32_t mode)
     GAME_VAR(uint32_t, 0x18C3A510) = mode;
 }
 
+/* 0x18C07E90: the x87 code multiplies the integer by the float constants 24.0, 1.65f and 0.03125 (exact powers of two
+ * aside), rounds the product to the nearest integer (fistp, ties to even), and shifts the result right by 16.
+ * Here the product is a double, so it can differ from the x87 extended product only on exact rounding ties; the value
+ * is a screen size, so the product is assumed to fit in 32 bits (the original keeps 64 bits and uses the low 32). */
+int32_t RebuiltGfxEngine::GetRenderHeight(int32_t value)
+{
+    const double product = static_cast<double>(value) * 24.0 * 1.6499999761581421 * 0.03125;
+    int32_t t = static_cast<int32_t>(product); /* truncates toward zero */
+    const double frac = product - static_cast<double>(t);
+    if (frac > 0.5 || (frac == 0.5 && (t & 1)))
+        t++;
+    else if (frac < -0.5 || (frac == -0.5 && (t & 1)))
+        t--;
+    return t >> 16;
+}
+
 /* 0x18C07C40: the step and the fixed value -50000 are stored first; when the step is unchanged the function ends.
  * Otherwise the fading range widens: 0x18C39080 takes the smaller of itself and 0x18C38700, 0x18C39084 the larger of
  * itself and 0x18C38704; the step is kept at 0x18C40A64 and the dirty flag at 0x18C3906C is set. (signed compares) */
