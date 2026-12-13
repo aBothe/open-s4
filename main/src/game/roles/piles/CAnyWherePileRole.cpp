@@ -20,7 +20,7 @@
 #define ORIG_41B5E0(p, a)     ((uint32_t (CC_THISCALL *)(void *, unsigned))0x0041B5E0)(p, a) /* ret 4 */
 #define ORIG_41C050(p, a, b)  ((uint32_t (CC_THISCALL *)(void *, void *, void *))0x0041C050)(p, a, b) /* ret 8 */
 
-/* the pile's virtual slots: 10 is ObjectBase::GetByte21 (0x472A60, ret 0); slot 26 (vtable offset 0x68) is not named yet */
+/* the pile's virtual slots: 10 is ObjectBase::GetHealth (0x472A60, ret 0); slot 26 (vtable offset 0x68) is not named yet */
 #define PILE_VT_GETBYTE21(p)  ((unsigned (CC_THISCALL *)(void *))VFUNC(p, 10))(p)
 #define PILE_VT_SLOT26(p)     ((void (CC_THISCALL *)(void *))VFUNC(p, 26))(p)
 

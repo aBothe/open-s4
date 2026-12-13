@@ -21,7 +21,7 @@
 #define ORIG_4202D0(e)        ((uint32_t (CC_THISCALL *)(void *))0x004202D0)(e)                /* ret 0; the entry is in ecx */
 #define ORIG_49AB10(s, a, b)  ((void (CC_THISCALL *)(void *, int, unsigned))0x0049AB10)(s, a, b) /* ret 8 */
 
-/* the pile's virtual slot 10 is ObjectBase::GetByte21 (0x472A60, ret 0) */
+/* the pile's virtual slot 10 is ObjectBase::GetHealth (0x472A60, ret 0) */
 #define PILE_VT_GETBYTE21(p)  ((unsigned (CC_THISCALL *)(void *))VFUNC(p, 10))(p)
 
 /* the trade states compared by the functions (the value of State()) */

@@ -43,11 +43,11 @@ public:
        (table 0x738A4C) has the kind word 0x22, the object of the sector list (0x7798A4) gets the call 0x49AB10 */
     void Slot4(game::simulation::CPile *pile);
 
-    /* 0x41CC90 (thiscall, one argument: the pile; ret 4): virtual slot 5. In state 2, when the pile's GetByte21 equals its byte at
+    /* 0x41CC90 (thiscall, one argument: the pile; ret 4): virtual slot 5. In state 2, when the pile's GetHealth equals its byte at
        +0x46 and flag50 is set: pile->0x41A6F0(0, 0) and flag50 = 0 */
     void Slot5(game::simulation::CPile *pile);
 
-    /* 0x41CCD0 (thiscall, one argument: the pile; ret 4): virtual slot 6. In state 2, when GetByte21 equals byte46 and flag50 is
+    /* 0x41CCD0 (thiscall, one argument: the pile; ret 4): virtual slot 6. In state 2, when GetHealth equals byte46 and flag50 is
        clear: pile->0x41A690(0, 0) and flag50 = 1 */
     void Slot6(game::simulation::CPile *pile);
 
@@ -55,7 +55,7 @@ public:
     void Slot7(void *unused);
 
     /* 0x41CD20 (thiscall, one argument: the pile; ret 4): virtual slot 8. The counter goes up by one when it is below
-       8 - byte47 - GetByte21 of the pile */
+       8 - byte47 - GetHealth of the pile */
     void Slot8(game::simulation::CPile *pile);
 
     /* 0x41C630 (thiscall, one argument: the pile; ret 4): virtual slot 9, the attach. The word at +0x04 becomes the pile's id;
@@ -63,20 +63,20 @@ public:
        interface attach is not called (unlike the other pile roles). */
     void Attach(game::simulation::CPile *pile);
 
-    /* 0x41CB90 (thiscall, two arguments: the pile, the value; ret 8): virtual slot 12. In state 1, when GetByte21 is above byte46
-       and flag50 is clear: pile->0x41A690(GetByte21 - byte46, value) and flag50 = 1 */
+    /* 0x41CB90 (thiscall, two arguments: the pile, the value; ret 8): virtual slot 12. In state 1, when GetHealth is above byte46
+       and flag50 is clear: pile->0x41A690(GetHealth - byte46, value) and flag50 = 1 */
     void Slot12(game::simulation::CPile *pile, int value);
 
-    /* 0x41CBE0 (thiscall, two arguments: the pile, the value; ret 8): virtual slot 13. In state 1, with GetByte21 equal to byte46 and
-       flag50 set: pile->0x41A6F0(0, 0) and flag50 = 0. In state 2: pile->0x41A6F0(GetByte21, value) and flag50 = 0. Returns false. */
+    /* 0x41CBE0 (thiscall, two arguments: the pile, the value; ret 8): virtual slot 13. In state 1, with GetHealth equal to byte46 and
+       flag50 set: pile->0x41A6F0(0, 0) and flag50 = 0. In state 2: pile->0x41A6F0(GetHealth, value) and flag50 = 0. Returns false. */
     uint8_t Slot13(game::simulation::CPile *pile, int value);
 
-    /* 0x41C9B0 (thiscall, one argument: the pile; ret 4): virtual slot 16. pile->0x41A790(); in state 1, with a positive GetByte21
-       and flag50 clear: pile->0x41A690(GetByte21, 0) and flag50 = 1 */
+    /* 0x41C9B0 (thiscall, one argument: the pile; ret 4): virtual slot 16. pile->0x41A790(); in state 1, with a positive GetHealth
+       and flag50 clear: pile->0x41A690(GetHealth, 0) and flag50 = 1 */
     void Slot16(game::simulation::CPile *pile);
 
     /* 0x41CA00 (thiscall, one argument: the pile; ret 4): virtual slot 17. pile->0x41A790(); in state 1 with flag50 set:
-       pile->0x41A6F0(GetByte21, 0) and flag50 = 0; then pile->SetTaskByManager(1) */
+       pile->0x41A6F0(GetHealth, 0) and flag50 = 0; then pile->SetTaskByManager(1) */
     void Slot17(game::simulation::CPile *pile);
 
     /* 0x41C4B0 (thiscall, one argument: the flags; ret 4): virtual slot 19, the scalar deleting destructor. The vtable becomes the

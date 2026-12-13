@@ -29,7 +29,7 @@ ObjectBase *ObjectBase::Construct(int id)
     pos = 0;
     field1C = 0xFFFF;
     byte20 = 0;
-    byte21 = 0;
+    health = 0;
     vtbl = OBJECT_BASE_VTBL;
     RegisterObject(id, this, true);
     return this;

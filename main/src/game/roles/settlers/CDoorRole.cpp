@@ -20,7 +20,7 @@
 
 /* the role id of the door (the value of slot 18) */
 
-/* the global that limits the settler's byte21 (0x449A90 copies it, 0x449AE0 compares it as a dword; the owner is not known) */
+/* the global that limits the settler's health (0x449A90 copies it, 0x449AE0 compares it as a dword; the owner is not known) */
 #define DOOR_LIMIT_GLOBAL     GAME_VAR(uint32_t, 0x0072C3E8)
 
 /* the global of slot 0 (-1 until the game sets it; the owner is not known) */
@@ -93,7 +93,7 @@ void CDoorRole::Assign(game::simulation::ObjectBase *settler)
         return;
     word12 = settler->id;
     ORIG_526010(settler);
-    settler->byte21 = (uint8_t)DOOR_LIMIT_GLOBAL;
+    settler->health = (uint8_t)DOOR_LIMIT_GLOBAL;
 }
 
 /* 0x4499E0 (thiscall, two arguments: the settler, the event; ret 8) */
@@ -128,17 +128,17 @@ int CDoorRole::CheckTask(int value)
 }
 
 /* 0x449AE0 (thiscall, one argument: the settler; ret 4). The goal entry is the 44-byte entry of the settler's kind (byte20 & 0xF)
-   and its word0C; the byte at its +2 is the limit of the settler's byte21. */
+   and its word0C; the byte at its +2 is the limit of the settler's health. */
 void CDoorRole::CountGoal(game::simulation::ObjectBase *settler)
 {
     unsigned kind = settler->byte20 & 0xF;
     uint8_t *entry = GoalTable::Entry(kind, settler->word0C);
 
-    /* the settler's byte21 (virtual slot 10 of ObjectBase, GetByte21) */
+    /* the settler's health (virtual slot 10 of ObjectBase, GetHealth) */
     unsigned count = ((unsigned (CC_THISCALL *)(void *))VFUNC(settler, 10))(settler);
     if (count < entry[2]) {
         if (count < DOOR_LIMIT_GLOBAL)
-            settler->byte21 = (uint8_t)(settler->byte21 + 1);
+            settler->health = (uint8_t)(settler->health + 1);
         settler->SetTaskByManager(DOOR_TASK_MANAGER);
     }
 }

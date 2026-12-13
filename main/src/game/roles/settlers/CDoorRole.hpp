@@ -48,7 +48,7 @@ public:
     void LogicStep(game::simulation::ObjectBase *settler);
 
     /* 0x449A90 (thiscall, one argument: the settler; ret 4): virtual slot 11: the settler's id becomes word12 of the door, the
-       cell link is cleared (0x526010) and the settler's byte21 takes the global limit (0x72C3E8) */
+       cell link is cleared (0x526010) and the settler's health takes the global limit (0x72C3E8) */
     void Assign(game::simulation::ObjectBase *settler);
 
     /* 0x4499E0 (thiscall, two arguments: the settler, the event; ret 8): virtual slot 14, empty */
@@ -63,7 +63,7 @@ public:
     int CheckTask(int value);
 
     /* 0x449AE0 (thiscall, one argument: the settler; ret 4): virtual slot 6. The goal table entry of the settler's kind and
-       word0C: when the settler's byte21 is below the entry's byte 2, it is counted up (up to the global limit) and the
+       word0C: when the settler's health is below the entry's byte 2, it is counted up (up to the global limit) and the
        settler's manager task 0xF is set. */
     void CountGoal(game::simulation::ObjectBase *settler);
 

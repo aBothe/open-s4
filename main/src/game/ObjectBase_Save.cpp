@@ -19,7 +19,7 @@ void ObjectBase::Save(msvc6::OStream &stream)
     stream.OutSpace(); stream << (uint16_t)(id); stream.OutSpace();      /* +0x08 */
     stream.OutSpace(); stream << (uint16_t)(word0C); stream.OutSpace();  /* +0x0C */
     stream.OutSpace(); stream << (int)(pos); stream.OutSpace();        /* +0x18 */
-    stream.OutSpace(); stream << (int)(byte21); stream.OutSpace();     /* +0x21 */
+    stream.OutSpace(); stream << (int)(health); stream.OutSpace();     /* +0x21 */
     stream.OutSpace(); stream << (int)((int)kind); stream.OutSpace();       /* +0x0A */
     stream.OutSpace(); stream << (int)(byte20); stream.OutSpace();     /* +0x20 */
     stream.OutSpace(); stream << (int)(field14); stream.OutSpace();    /* +0x14 */

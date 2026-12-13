@@ -48,7 +48,7 @@ public:
     void Save(msvc6::OStream &stream);
 
     /* 0x472610 (thiscall, one argument: the stream; ret 4): the loader constructor, the reverse of Save (ObjectBase_Load.cpp):
-       id, word0C, pos, then the bytes byte21, kind and byte20, field14 and serial; the object is registered in the table
+       id, word0C, pos, then the bytes health, kind and byte20, field14 and serial; the object is registered in the table
        without a new serial (0x475FE0 with flag 0). Returns this. */
     ObjectBase *Load(void *stream);
 
@@ -66,11 +66,11 @@ public:
     void Destruct();                                    /* 0x472570, the destructor body */
     void ClearFlagBits9And10();                         /* 0x472840, slot 3 */
     void NoOp();                                        /* 0x40D6D0, slot 4 */
-    unsigned AddByte21(int amount);                     /* 0x472890, slot 6 */
+    unsigned AddHealth(int amount);                     /* 0x472890, slot 6 */
     void NotifyWithValue(int first, int value);         /* 0x472910, slot 7 */
-    void SubByte21(int amount);                         /* 0x4728D0, slot 8 */
+    void SubHealth(int amount);                         /* 0x4728D0, slot 8 */
     void NoOp4(int unused);                             /* 0x40D6E0, slot 9 */
-    unsigned GetByte21();                               /* 0x472A60, slot 10 */
+    unsigned GetHealth();                               /* 0x472A60, slot 10 */
     unsigned ReturnZero();                              /* 0x472A50, slot 11 */
     void NoOp8(int a, int b);                           /* 0x472950, slot 12 */
     void SetPosAndRegister(int p);                      /* 0x472960, slot 13 */
@@ -96,7 +96,7 @@ public:
     int       pos;        /* +0x18: x in bits 4..15, y in bits 20..31 */
     uint32_t  field1C;    /* +0x1C: 0xFFFF when not listed */
     uint8_t   byte20;     /* +0x20 */
-    uint8_t   byte21;     /* +0x21 */
+    uint8_t   health;     /* +0x21 */
     uint8_t   pad22[0x24 - 0x22];
 };
 
@@ -121,11 +121,11 @@ game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_ScalarDeleting(game::si
 void CC_THISCALL S4R_ObjectBase_Destruct(game::simulation::ObjectBase *self);
 void CC_THISCALL S4R_ObjectBase_ClearFlagBits9And10(game::simulation::ObjectBase *self);
 void CC_THISCALL S4R_ObjectBase_NoOp(game::simulation::ObjectBase *self);
-unsigned CC_THISCALL S4R_ObjectBase_AddByte21(game::simulation::ObjectBase *self, int amount);
+unsigned CC_THISCALL S4R_ObjectBase_AddHealth(game::simulation::ObjectBase *self, int amount);
 void CC_THISCALL S4R_ObjectBase_NotifyWithValue(game::simulation::ObjectBase *self, int first, int value);
-void CC_THISCALL S4R_ObjectBase_SubByte21(game::simulation::ObjectBase *self, int amount);
+void CC_THISCALL S4R_ObjectBase_SubHealth(game::simulation::ObjectBase *self, int amount);
 void CC_THISCALL S4R_ObjectBase_NoOp4(game::simulation::ObjectBase *self, int unused);
-unsigned CC_THISCALL S4R_ObjectBase_GetByte21(game::simulation::ObjectBase *self);
+unsigned CC_THISCALL S4R_ObjectBase_GetHealth(game::simulation::ObjectBase *self);
 unsigned CC_THISCALL S4R_ObjectBase_ReturnZero(game::simulation::ObjectBase *self);
 void CC_THISCALL S4R_ObjectBase_NoOp8(game::simulation::ObjectBase *self, int a, int b);
 void CC_THISCALL S4R_ObjectBase_SetPosAndRegister(game::simulation::ObjectBase *self, int p);

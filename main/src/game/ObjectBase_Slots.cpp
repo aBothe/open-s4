@@ -88,16 +88,16 @@ void ObjectBase::NoOp()
 
 /* 0x472890 (thiscall, one argument: the amount; ret 4): virtual slot 6. The byte at +0x21 grows by the amount; when the sum
    is above 0xFF it becomes 0xFF. The byte is returned. */
-unsigned ObjectBase::AddByte21(int amount)
+unsigned ObjectBase::AddHealth(int amount)
 {
-    unsigned cur = byte21;
+    unsigned cur = health;
     int sum = (int)cur + amount;
     if (sum <= 0xFF) {
-        byte21 = (uint8_t)(cur + (uint8_t)amount);
+        health = (uint8_t)(cur + (uint8_t)amount);
     } else {
-        byte21 = 0xFF;
+        health = 0xFF;
     }
-    return byte21;
+    return health;
 }
 
 /* 0x472910 (thiscall, two arguments: the value, the first argument; ret 8): virtual slot 7. The global at 0x732F68 holds the
@@ -112,16 +112,16 @@ void ObjectBase::NotifyWithValue(int first, int value)
 /* 0x4728D0 (thiscall, one argument: the amount; ret 4): virtual slot 8. A positive amount is taken from the byte at +0x21:
    when it is not above that byte, the byte drops by the amount; otherwise the byte becomes 0 and the object manager
    (0x476070, at 0xA32A2C) gets the object id and the global value. */
-void ObjectBase::SubByte21(int amount)
+void ObjectBase::SubHealth(int amount)
 {
     if (amount <= 0)
         return;
-    unsigned cur = byte21;
+    unsigned cur = health;
     if (amount < (int)cur) {
-        byte21 = (uint8_t)(cur - (uint8_t)amount);
+        health = (uint8_t)(cur - (uint8_t)amount);
         return;
     }
-    byte21 = 0;
+    health = 0;
     OBJ_MANAGER_UPDATE(OBJ_MANAGER, (int)id, OBJ_NOTIFY_VALUE);
 }
 
@@ -132,9 +132,9 @@ void ObjectBase::NoOp4(int unused)
 }
 
 /* 0x472A60 (thiscall, no arguments; ret 0): virtual slot 10. The byte at +0x21 */
-unsigned ObjectBase::GetByte21()
+unsigned ObjectBase::GetHealth()
 {
-    return byte21;
+    return health;
 }
 
 /* 0x472A50 (thiscall, no arguments; ret 0): virtual slot 11. Zero */
@@ -247,11 +247,11 @@ game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_ScalarDeleting(game::si
 void CC_THISCALL S4R_ObjectBase_Destruct(game::simulation::ObjectBase *self) { self->Destruct(); }
 void CC_THISCALL S4R_ObjectBase_ClearFlagBits9And10(game::simulation::ObjectBase *self) { self->ClearFlagBits9And10(); }
 void CC_THISCALL S4R_ObjectBase_NoOp(game::simulation::ObjectBase *self) { self->NoOp(); }
-unsigned CC_THISCALL S4R_ObjectBase_AddByte21(game::simulation::ObjectBase *self, int amount) { return self->AddByte21(amount); }
+unsigned CC_THISCALL S4R_ObjectBase_AddHealth(game::simulation::ObjectBase *self, int amount) { return self->AddHealth(amount); }
 void CC_THISCALL S4R_ObjectBase_NotifyWithValue(game::simulation::ObjectBase *self, int first, int value) { self->NotifyWithValue(first, value); }
-void CC_THISCALL S4R_ObjectBase_SubByte21(game::simulation::ObjectBase *self, int amount) { self->SubByte21(amount); }
+void CC_THISCALL S4R_ObjectBase_SubHealth(game::simulation::ObjectBase *self, int amount) { self->SubHealth(amount); }
 void CC_THISCALL S4R_ObjectBase_NoOp4(game::simulation::ObjectBase *self, int unused) { self->NoOp4(unused); }
-unsigned CC_THISCALL S4R_ObjectBase_GetByte21(game::simulation::ObjectBase *self) { return self->GetByte21(); }
+unsigned CC_THISCALL S4R_ObjectBase_GetHealth(game::simulation::ObjectBase *self) { return self->GetHealth(); }
 unsigned CC_THISCALL S4R_ObjectBase_ReturnZero(game::simulation::ObjectBase *self) { return self->ReturnZero(); }
 void CC_THISCALL S4R_ObjectBase_NoOp8(game::simulation::ObjectBase *self, int a, int b) { self->NoOp8(a, b); }
 void CC_THISCALL S4R_ObjectBase_SetPosAndRegister(game::simulation::ObjectBase *self, int p) { self->SetPosAndRegister(p); }
