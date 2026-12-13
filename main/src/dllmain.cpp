@@ -34,6 +34,7 @@
 #include "game/ai/CAIAgentDarkTribeShamans.hpp"
 #include "game/ai/CAIAgentDarkTribeSquadManager.hpp"
 #include "io/PackedDecoder.hpp"
+#include "msvc6/MsvcListNode.hpp"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/ecosector/CEcoSector_Ctor.hpp"
 #include "game/CGameStateHandler.hpp"
@@ -1879,6 +1880,7 @@ static const hooks::Hook kHooks[] = {
     {0x00448590, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CDonkeyRole_Assign, "CDonkeyRole::Assign"},
     {0x00448670, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)S4R_CDonkeyRole_MakeWalker, "CDonkeyRole::MakeWalker"},
     {0x00448820, {0x80, 0x79, 0x04, 0x20, 0x75}, (void *)S4R_CDonkeyRole_WalkAdvance, "CDonkeyRole::WalkAdvance"},
+    {0x004474D0, {0x6A, 0x20, 0xE8, 0x6B, 0x8D}, (void *)msvc6::S4R_MsvcListNode_Construct, "MsvcListNode::Construct"},
     {0x00449940, {0x6A, 0xFF, 0x68, 0x48, 0x33}, (void *)S4R_CDoorRole_Load, "CDoorRole::Load"},
     {0x004499C0, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CDoorRole_Slot5, "CDoorRole::Slot5"},
     {0x004499D0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CDoorRole_Slot7, "CDoorRole::Slot7"},
