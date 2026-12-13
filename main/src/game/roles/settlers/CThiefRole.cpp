@@ -84,6 +84,35 @@ CThiefRole *CThiefRole::Construct()
     return this;
 }
 
+/* 0x45DB70 (thiscall, one argument: the settler; ret 4): the queue reset, the same routine as the gardener's
+   CGardenerRole::ResetQueue (0x44BA10) with this role's list. The cursor +0x5C of the settler is moved on by the role's
+   byte +0x0C (padC) entries (the original's do-while: it runs once per count, not for a count of 0). */
+void CThiefRole::ResetQueue(game::simulation::ObjectBase *settler)
+{
+    ORIG_526010(settler);
+
+    if (count38 != 0) {
+        At<uint16_t>(settler, 0x48) = 0xFFFF;   /* the settler's mark word (not named further) */
+        At<void *>(settler, 0x58) = &kind30;    /* the settler's queue ref: this role's list fields */
+    }
+
+    if (At<void *>(settler, 0x58) != nullptr) {
+        uint32_t *ref = reinterpret_cast<uint32_t *>(At<void *>(settler, 0x58));
+        At<uint32_t>(settler, 0x5C) = *reinterpret_cast<uint32_t *>(ref[1]);
+    } else {
+        At<uint32_t>(settler, 0x5C) = 0;
+    }
+
+    if (At<uint8_t>(this, 0x0C) != 0) {
+        do {
+            At<uint32_t>(settler, 0x5C) = *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(At<uint32_t>(settler, 0x5C)));
+        } while (--At<uint8_t>(this, 0x0C) != 0);
+    }
+
+    count3C = 0;
+    At<uint8_t>(this, 0x0B) = carry40;   /* the role's byteB takes the carry flag */
+}
+
 /* 0x45D870 (thiscall, no arguments; ret 0) */
 uint32_t CThiefRole::Slot0Value() const
 {
@@ -273,6 +302,11 @@ bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
 CC_THISCALL game::roles::settlers::CThiefRole *S4R_CThiefRole_Construct(game::roles::settlers::CThiefRole *self)
 {
     return self->Construct();
+}
+
+CC_THISCALL void S4R_CThiefRole_ResetQueue(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler)
+{
+    self->ResetQueue(settler);
 }
 
 CC_THISCALL int S4R_CThiefRole_RoleId(game::roles::settlers::CThiefRole *self)
