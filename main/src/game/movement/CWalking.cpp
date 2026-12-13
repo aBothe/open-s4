@@ -324,7 +324,8 @@ void CWalking::SetPosition(int goalPos, int flags)
     int masked = flags & 0xFFF43060;
     if (goalPos >= 0) {
         goal = goalPos;
-        cell20 = (goalPos >> 16) * (*(int *)0x006829A8) + (goalPos & 0xFFFF);
+        const game::MapPosition at(goalPos);
+        cell20 = at.FineY() * (*(int *)0x006829A8) + at.FineX();
         SetState(8);
     } else {
         goal = -1;
@@ -360,8 +361,9 @@ void CWalking::SetState(int value)
    [esp+0x14] is written and never tested, so a list with no such cell does not end (BUGS.md 132). */
 void CWalking::SpreadJob(int center, int flags)
 {
-    int x0 = center & 0xFFFF;
-    int y0 = center >> 16;
+    const game::MapPosition centerAt(center);
+    int x0 = centerAt.FineX();
+    int y0 = centerAt.FineY();
     int width = WALK_ROW_WIDTH;
     int value0 = CellRecordValue(y0 * width + x0);
     if (value0 == 0)
@@ -425,8 +427,9 @@ void CWalking::GoalCheck(int pos)
         SetState(1);
         return;
     }
-    int dx = (goal & 0xFFFF) - x;
-    int dy = (goal >> 16) - y;
+    const game::MapPosition goalFine(goal);
+    int dx = goalFine.FineX() - x;
+    int dy = goalFine.FineY() - y;
     if (util::HexDistance(dx, dy) <= 1) {
         SetState(3);
         return;
@@ -436,7 +439,8 @@ void CWalking::GoalCheck(int pos)
         return;
     }
     int g = goal14;
-    int cell14 = (g >> 16) * width + (g & 0xFFFF);
+    const game::MapPosition g14(g);
+    int cell14 = g14.FineY() * width + g14.FineX();
     if (v == VirtRecordValue(this, cell14))
         return;
     for (int k = 0; k < 6; k++) {
@@ -517,8 +521,10 @@ int CWalking::PendingNextPos() const
    returns nonzero */
 int CWalking::NextStep(int from, int to)
 {
-    int cellFrom = ((from >> 16) * WALK_ROW_WIDTH) + (int)((uint32_t)from & 0xFFFF);
-    int cellTo = ((to >> 16) * WALK_ROW_WIDTH) + (int)((uint32_t)to & 0xFFFF);
+    const game::MapPosition fromAt(from);
+    const game::MapPosition toAt(to);
+    int cellFrom = (fromAt.FineY() * WALK_ROW_WIDTH) + fromAt.FineX();
+    int cellTo = (toAt.FineY() * WALK_ROW_WIDTH) + toAt.FineX();
     int valueFrom = VirtRecordValue(this, cellFrom);
     int valueTo = VirtRecordValue(this, cellTo);
     if (valueTo != valueFrom && valueFrom != 0) {

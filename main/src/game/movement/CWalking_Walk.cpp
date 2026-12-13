@@ -22,6 +22,7 @@
  */
 #include "s4.h"
 #include "util/HexDistance.hpp"
+#include "game/MapPosition.hpp"
 #include "game/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/WalkFrame.hpp"
@@ -50,7 +51,8 @@ static const char kWalkStateText[] = "### CWalkingBase::Walk(): STATE_EX_GOAL_CH
 /* the cell of a packed position (x in the low word, y in the high word): y * row width + x */
 int CWalking::CellOf(int p)
 {
-    return (p >> 16) * WALK_ROW_WIDTH + (p & 0xFFFF);
+    const game::MapPosition at(p);
+    return at.FineY() * WALK_ROW_WIDTH + at.FineX();
 }
 
 /* the virtual slots (the vtables differ in their overrides, so every call goes through the vtable) */
@@ -83,11 +85,12 @@ static int VCallSearch(CWalking *w, int start, int goal, uint8_t *out)   /* slot
    the state becomes 9 (the caller stops the step); false when the waypoint check failed */
 static bool WaypointNear(CWalking *w, int arg)
 {
-    int wp = w->waypoint;
-    int d = util::HexDistance((wp & 0xFFFF) - (arg & 0xFFFF), (wp >> 16) - (arg >> 16));
+    const game::MapPosition wpAt(w->waypoint);
+    const game::MapPosition argAt(arg);
+    int d = util::HexDistance(wpAt.FineX() - argAt.FineX(), wpAt.FineY() - argAt.FineY());
     if (d != 1)
         return false;
-    int cell = CWalking::CellOf(wp);
+    int cell = CWalking::CellOf(w->waypoint);
     if ((WALK_CELL_FLAGS_TABLE[cell] & 1) != 0)
         return false;
     int cost = WALK_CELL_COST_TABLE[cell];
@@ -132,9 +135,10 @@ static bool WalkCommon(CWalking *w, WalkFrame &f, int &ret, int dir)
 /* the walker is not at its waypoint (0x52407B): the direction from the position to the waypoint, if one step */
 static bool WalkAway(CWalking *w, WalkFrame &f, int &ret)
 {
-    int wp = w->waypoint;
-    int dx = (wp & 0xFFFF) - (f.arg & 0xFFFF);
-    int dy = (wp >> 16) - (f.arg >> 16);
+    const game::MapPosition wpAt(w->waypoint);
+    const game::MapPosition argAt(f.arg);
+    int dx = wpAt.FineX() - argAt.FineX();
+    int dy = wpAt.FineY() - argAt.FineY();
     if (util::HexDistance(dx, dy) != 1) {
         w->SetState(9);                  /* 0x5240A1 */
         return false;
@@ -181,7 +185,9 @@ static bool State6(CWalking *w, WalkFrame &f, int &ret)
         } else {
             /* 0x523F56: the goal's distance: state 3 when the flag bit 0x2000 is set and the distance is 3 or less,
                else state 9 */
-            int d = util::HexDistance((w->goal & 0xFFFF) - (f.arg & 0xFFFF), (w->goal >> 16) - (f.arg >> 16));
+            const game::MapPosition goalAt(w->goal);
+            const game::MapPosition argAt(f.arg);
+            int d = util::HexDistance(goalAt.FineX() - argAt.FineX(), goalAt.FineY() - argAt.FineY());
             int t = ((w->stateFlags >> 13) & 1) != 0 && d <= 3;
             w->SetState(t ? 3 : 9);
             return false;
@@ -258,9 +264,9 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
         if (w->linkPrev == 0 && w->linkNext != 0) {   /* 0x5241FA */
             bool skipCount = false;
             if (w->word44 >= 0) {        /* 0x524202: the distance of the argument from word44 */
-                int wx = w->word44 & 0xFFFF;
-                int wy = w->word44 >> 16;
-                int d = util::HexDistance((f.arg & 0xFFFF) - wx, (f.arg >> 16) - wy);
+                const game::MapPosition wordAt(w->word44);
+                const game::MapPosition argAt(f.arg);
+                int d = util::HexDistance(argAt.FineX() - wordAt.FineX(), argAt.FineY() - wordAt.FineY());
                 if (d > 2)
                     skipCount = true;    /* 0x52426D */
             }
