@@ -37,6 +37,9 @@
 #define ORIG_4B6E50  ((int (CC_CDECL *)(int, int, int, int, int, int))0x004B6E50) /* ret 0, cdecl: six values (kind, tag, x, y, flags, id); not rebuilt */
 #define ORIG_47B780  ((void (CC_THISCALL *)(void *, void *, int, int))0x0047B780) /* ret 0xC: a step of the second base (not rebuilt) */
 
+#define ORIG_45C600  ((void (CC_THISCALL *)(void *, void *, void *))0x0045C600) /* ret 8: the generic goal event (not rebuilt) */
+#define ORIG_45BF10  ((void (CC_THISCALL *)(void *, void *, int, int, int))0x0045BF10) /* ret 0x10: a goal step with a position (not rebuilt) */
+
 #define SHAMAN_GOAL_STEP_A     GAME_VAR(int, 0x00731DA8)  /* subtracted from the goal state for the tag 2 (meaning not known) */
 #define SHAMAN_GOAL_STEP_B     GAME_VAR(int, 0x00731DB8)  /* subtracted from the goal state for the tag 7 (meaning not known) */
 #define SHAMAN_CELL_FLAGS      GAME_VAR(uint8_t *, 0x00681CF0) /* one flag byte per cell (bit 4 resets the goal state) */
@@ -208,6 +211,37 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
     void *nextGlobal = SHAMAN_SECONDARY_NEXT;
     int value = *reinterpret_cast<int *>(static_cast<char *>(nextGlobal) + 0x20);
     ORIG_47B780(&secondaryVtbl, settler, value, flag);
+}
+
+/* 0x459FC0 (slot 14, thiscall, two arguments: the object and the event; ret 8). The goal event: the event's type (+4) is
+   0x1C: the goal flying entity (+0x64) becomes the event's id (+0xC); the object table entry of that id sets the serial
+   (+0x68) and clears the goal position (+0x70), unless the object has the flag 0x4000000 (+0x14), which clears the three
+   fields. Type 3: the position (+0xC) becomes the goal position (+0x70), then 0x45BF10 runs with 4 and 0x470C70 with 1.
+   Then, for the 0x1C event and any other type, the generic step 0x45C600 runs with the object and the event. */
+void CShamanRole::GoalEvent(void *object, int *event)
+{
+    int type = event[1];
+    if (type == 3) {
+        int pos = event[3];
+        field70 = pos;
+        ORIG_45BF10(this, object, pos & 0xFFFF, pos >> 16, 4);
+        ORIG_470C70(object, 1);
+        return;
+    }
+    if (type == 0x1C) {
+        int id = event[3];
+        goalFlyingId = id;
+        game::simulation::ObjectBase *obj = SHAMAN_OBJECT_TABLE[id];
+        if (obj != nullptr && (obj->field14 & 0x4000000) == 0) {
+            goalFlyingSerial = obj->serial;
+            field70 = 0;
+        } else {
+            goalFlyingId = 0;
+            goalFlyingSerial = 0;
+            field70 = 0;
+        }
+    }
+    ORIG_45C600(this, object, event);
 }
 
 /* 0x459ED0 (thiscall, one argument: the settler; ret 4; returns 0, 1 or 2). Checks the goal flying entity (the shaman's
@@ -401,6 +435,12 @@ CC_THISCALL uint8_t S4R_CShamanRole_Release(game::roles::settlers::CShamanRole *
 CC_THISCALL void S4R_CShamanRole_GoalStep(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
 {
     self->GoalStep(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CShamanRole_GoalEvent(game::roles::settlers::CShamanRole *self, void *object, int *event)
+{
+    self->GoalEvent(object, event);
     S4R_NO_TAIL_JUMP();
 }
 

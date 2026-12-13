@@ -48,6 +48,10 @@ public:
        +0x50, +0x6C, +0x70 and the goal flying entity). See CShamanRole.cpp */
     void GoalStep(game::simulation::ObjectBase *settler);
 
+    /* 0x459FC0 (slot 14, thiscall, two arguments: the object and the event; ret 8): the goal event (the event's type at
+       +4, its data at +0xC). See CShamanRole.cpp */
+    void GoalEvent(void *object, int *event);
+
     /* 0x459ED0 (thiscall, one argument: the settler; ret 4; returns 0, 1 or 2): checks the goal flying entity (the
        manakopter the shaman follows) and clears the goal when it is gone. Called by the goal code (slot 7, 0x459D10, not
        rebuilt yet). See CShamanRole.cpp for the meaning of the return values */
@@ -111,5 +115,6 @@ void *CC_THISCALL S4R_CShamanRole_Load(game::roles::settlers::CShamanRole *self,
 void CC_THISCALL S4R_CShamanRole_Dump(game::roles::settlers::CShamanRole *self, void *stream);
 int CC_THISCALL S4R_CShamanRole_CheckFlyingGoal(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_GoalStep(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CShamanRole_GoalEvent(game::roles::settlers::CShamanRole *self, void *object, int *event);
 
 #endif
