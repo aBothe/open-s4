@@ -199,16 +199,10 @@ void WalkRegistry::Reregister(WalkHeader &w)
     Register(w, w.pos);
 }
 
-/* the walker's header: the registry's view of the object (WalkHeader.hpp checks the offsets) */
-static WalkHeader &HeaderOf(CWalking *w)
-{
-    return *reinterpret_cast<WalkHeader *>(w);
-}
-
-void CWalking::Register(int pos) { WalkRegistry::Register(HeaderOf(this), pos); }
-void CWalking::Unregister(int pos) { WalkRegistry::Unregister(HeaderOf(this), pos); }
-void CWalking::UnregisterIfListed() { WalkRegistry::UnregisterIfListed(HeaderOf(this)); }
-void CWalking::Reregister() { WalkRegistry::Reregister(HeaderOf(this)); }
+void CWalking::Register(int pos) { WalkRegistry::Register(hdr, pos); }
+void CWalking::Unregister(int pos) { WalkRegistry::Unregister(hdr, pos); }
+void CWalking::UnregisterIfListed() { WalkRegistry::UnregisterIfListed(hdr); }
+void CWalking::Reregister() { WalkRegistry::Reregister(hdr); }
 
 /* the vtables: the base class (set while the base destructor detaches) and CWalking itself */
 #define WALK_VTBL_BASE ((void *)0x005F937C)
