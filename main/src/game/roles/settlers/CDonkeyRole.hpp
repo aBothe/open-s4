@@ -21,6 +21,12 @@ namespace settlers {
 
 class CDonkeyRole : public ISettlerRole {
 public:
+    /* 0x448050 (thiscall, no arguments; ret 0; returns this): the factory's constructor. The ISettlerRole constructor
+       0x4586C0, then the vtable 0x5C6D18 and the fields zeroed. The object is larger than the 0x44 bytes of the struct
+       below: the bytes +0x68 to +0x78 and the dwords +0x44, +0x50, +0x54, +0x5C, +0x60, +0x6C, +0x70, +0x74 are written
+       as raw offsets (not named yet). */
+    CDonkeyRole *Construct();
+
     /* 0x4480D0 (thiscall, no arguments; ret 0): virtual slot 0, the global at 0x62965C (its owner is not known) */
     int GlobalValue();
 
@@ -64,6 +70,7 @@ static_assert(sizeof(CDonkeyRole) == 0x44, "the base 0x30 bytes, then five dword
 }
 
 /* the hook entries (thiscall) */
+game::roles::settlers::CDonkeyRole *CC_THISCALL S4R_CDonkeyRole_Construct(game::roles::settlers::CDonkeyRole *self);
 int CC_THISCALL S4R_CDonkeyRole_GlobalValue(game::roles::settlers::CDonkeyRole *self);
 int CC_THISCALL S4R_CDonkeyRole_RoleId(game::roles::settlers::CDonkeyRole *self);
 int CC_THISCALL S4R_CDonkeyRole_IsIdle(game::roles::settlers::CDonkeyRole *self);

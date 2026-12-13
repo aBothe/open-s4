@@ -1,6 +1,6 @@
-/* CDonkeyRole.cpp - CDonkeyRole (CDonkeyRole.hpp), partial: 0x4480D0, 0x4480B0, 0x4480C0, 0x448580, 0x448670, 0x448820,
+/* CDonkeyRole.cpp - CDonkeyRole (CDonkeyRole.hpp), partial: 0x448050, 0x4480D0, 0x4480B0, 0x4480C0, 0x448580, 0x448670, 0x448820,
    0x448590. Not rebuilt yet: the dump (0x4482F0, slot 1), the deleting destructor (0x4480E0, slot 2), the load constructor
-   (0x448110), the constructor (0x448050), the step after a release (0x448A90, slot 9), the logic step (0x448850, slot 10),
+   (0x448110), the step after a release (0x448A90, slot 9), the logic step (0x448850, slot 10),
    the job step (0x4486A0, slot 7), the handler (0x449490, slot 14), the check of slot 17 (0x4485E0), slot 33 (0x4493D0). */
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
@@ -22,6 +22,34 @@
 namespace game {
 namespace roles {
 namespace settlers {
+
+/* 0x448050 (thiscall, no arguments; ret 0; returns this) */
+CDonkeyRole *CDonkeyRole::Construct()
+{
+    game::roles::ISettlerRole::Construct();
+    *(void **)this = (void *)0x005C6D18;
+    char *s = reinterpret_cast<char *>(this);
+    field3C = 0;
+    *(uint32_t *)(s + 0x44) = 0;
+    *(uint8_t *)(s + 0x68) = 0;
+    *(uint32_t *)(s + 0x6C) = 0;
+    *(uint32_t *)(s + 0x70) = 0;
+    *(uint32_t *)(s + 0x74) = 0;
+    *(uint8_t *)(s + 0x78) = 0;
+    byte2C = 0;
+    *(uint32_t *)(s + 0x50) = 0;
+    *(uint32_t *)(s + 0x54) = 0;
+    *(uint32_t *)(s + 0x5C) = 0;
+    *(uint32_t *)(s + 0x60) = 0;
+    field38 = 0;
+    field34 = 0;
+    *(uint16_t *)(s + 0x4C) = 0;
+    *(uint16_t *)(s + 0x4A) = 0;
+    field40 = 0;
+    *(uint8_t *)(s + 0x2E) = 0;
+    *(uint8_t *)(s + 0x2F) = 0;
+    return this;
+}
 
 /* 0x4480D0 (thiscall, no arguments; ret 0) */
 int CDonkeyRole::GlobalValue()
@@ -82,6 +110,11 @@ void CDonkeyRole::Assign(game::simulation::ObjectBase *settler)
 
 }
 }
+}
+
+CC_THISCALL game::roles::settlers::CDonkeyRole *S4R_CDonkeyRole_Construct(game::roles::settlers::CDonkeyRole *self)
+{
+    return self->Construct();
 }
 
 CC_THISCALL int S4R_CDonkeyRole_GlobalValue(game::roles::settlers::CDonkeyRole *self)
