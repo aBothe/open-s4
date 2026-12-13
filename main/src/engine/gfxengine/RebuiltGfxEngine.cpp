@@ -244,4 +244,56 @@ bool RebuiltGfxEngine::InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &ou
     return InitRenderObject();
 }
 
+/* 0x18C05DF0 */
+bool RebuiltGfxEngine::IsGuiMode()
+{
+    return RenderConfig().guiMode != 0;
+}
+
+/* 0x18C05E00 */
+int RebuiltGfxEngine::GetGfxMode()
+{
+    return GAME_VAR(int, 0x18C39024);
+}
+
+/* 0x18C05E10 */
+int RebuiltGfxEngine::GetOutputWidth()
+{
+    return RenderConfig().width;
+}
+
+/* 0x18C05E20 */
+int RebuiltGfxEngine::GetOutputHeight()
+{
+    return RenderConfig().height;
+}
+
+/* 0x18C06B30: without a device the answer is true; with one, the flag is read and cleared */
+bool RebuiltGfxEngine::IsGfxEngineRebuilded()
+{
+    GfxDevice *dev = GfxDevice::Current();
+    if (dev == NULL)
+        return true;
+    bool was = dev->flag6FB != 0;
+    dev->flag6FB = 0;
+    return was;
+}
+
+/* 0x18C0FA30: the cursor shape; -1 (no shape set) reads as 0, and 0 is stored back */
+int RebuiltGfxEngine::GetCursorShape()
+{
+    int shape = GAME_VAR(int, 0x18C38FAC);
+    if (shape == -1) {
+        shape = 0;
+        GAME_VAR(int, 0x18C38FAC) = 0;
+    }
+    return shape;
+}
+
+/* 0x18C06D20 */
+void RebuiltGfxEngine::EnableIconLayer(bool on)
+{
+    GAME_VAR(uint8_t, 0x18C39079) = on ? 1 : 0;
+}
+
 } /* namespace engine::gfxengine */

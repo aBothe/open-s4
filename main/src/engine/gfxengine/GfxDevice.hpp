@@ -49,7 +49,9 @@ public:
     uint8_t reserved150[0x6F4 - 0x150];
     uint8_t initFlag6F4;    /* +0x6F4 the common init is done (the engine is initialized) */
     uint8_t initFlag6F5;    /* +0x6F5 the same flag, checked by IsSoftwareRenderingAvailable */
-    uint8_t reserved6F6[0x719 - 0x6F6];
+    uint8_t reserved6F6[0x6FB - 0x6F6];
+    uint8_t flag6FB;        /* +0x6FB read and cleared by IsGfxEngineRebuilded (its writer is not known yet) */
+    uint8_t reserved6FC[0x719 - 0x6FC];
     uint8_t flag719;        /* +0x719 the flags of the common init (set from the render flags, bit 4) */
     uint8_t flag71A;        /* +0x71A the fullscreen primary surface flag */
     uint8_t reserved71B;
@@ -70,6 +72,7 @@ static_assert(offsetof(GfxDevice, wrap44) == 0x44, "GfxDevice::wrap44");
 static_assert(offsetof(GfxDevice, wrap108) == 0x108, "GfxDevice::wrap108");
 static_assert(offsetof(GfxDevice, wrap148) == 0x148, "GfxDevice::wrap148");
 static_assert(offsetof(GfxDevice, initFlag6F4) == 0x6F4, "GfxDevice::initFlag6F4");
+static_assert(offsetof(GfxDevice, flag6FB) == 0x6FB, "GfxDevice::flag6FB");
 static_assert(offsetof(GfxDevice, flag719) == 0x719, "GfxDevice::flag719");
 static_assert(offsetof(GfxDevice, cursor71C) == 0x71C, "GfxDevice::cursor71C");
 static_assert(offsetof(GfxDevice, cursor744) == 0x744, "GfxDevice::cursor744");

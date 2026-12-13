@@ -50,6 +50,15 @@ bool CC_THISCALL HookInitCommon(GfxDevice *self)
     return self->InitCommon();
 }
 
+/* IGfxEngine accessors: stdcall (this first), as their exports */
+bool CC_STDCALL HookIsGuiMode(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsGuiMode(); }
+int CC_STDCALL HookGetGfxMode(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->GetGfxMode(); }
+int CC_STDCALL HookGetOutputWidth(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->GetOutputWidth(); }
+int CC_STDCALL HookGetOutputHeight(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->GetOutputHeight(); }
+bool CC_STDCALL HookIsGfxEngineRebuilded(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsGfxEngineRebuilded(); }
+int CC_STDCALL HookGetCursorShape(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->GetCursorShape(); }
+void CC_STDCALL HookEnableIconLayer(IGfxEngine *self, bool on) { RebuiltGfxEngine::From(self)->EnableIconLayer(on); }
+
 struct GfxHook {
     uintptr_t addr;         /* original entry (GfxEngine.dll, image base 0x18C00000) */
     uint8_t expect[5];      /* the first 5 bytes of the original, checked before anything is written */
@@ -64,6 +73,13 @@ const GfxHook kGfxHooks[] = {
     {0x18C01950, {0xA1, 0x58, 0x09, 0xC4, 0x18}, (void *)HookCreateSoftware, "CreateSoftware"},
     {0x18C0F5F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)HookInitRenderObject, "InitRenderObject"},
     {0x18C0C5C0, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)HookInitCommon, "InitCommon"},
+    {0x18C05DF0, {0xA0, 0xCA, 0x8F, 0xC3, 0x18}, (void *)HookIsGuiMode, "IsGuiMode"},
+    {0x18C05E00, {0xA1, 0x24, 0x90, 0xC3, 0x18}, (void *)HookGetGfxMode, "GetGfxMode"},
+    {0x18C05E10, {0xA1, 0xD8, 0x8F, 0xC3, 0x18}, (void *)HookGetOutputWidth, "GetOutputWidth"},
+    {0x18C05E20, {0xA1, 0xDC, 0x8F, 0xC3, 0x18}, (void *)HookGetOutputHeight, "GetOutputHeight"},
+    {0x18C06B30, {0x8B, 0x0D, 0xF4, 0x64, 0xC6}, (void *)HookIsGfxEngineRebuilded, "IsGfxEngineRebuilded"},
+    {0x18C0FA30, {0xA1, 0xAC, 0x8F, 0xC3, 0x18}, (void *)HookGetCursorShape, "GetCursorShape"},
+    {0x18C06D20, {0x8A, 0x44, 0x24, 0x08, 0xA2}, (void *)HookEnableIconLayer, "EnableIconLayer"},
 };
 
 const unsigned kHookCount = sizeof kGfxHooks / sizeof kGfxHooks[0];

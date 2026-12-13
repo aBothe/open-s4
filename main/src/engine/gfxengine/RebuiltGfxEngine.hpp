@@ -40,6 +40,15 @@ public:
     /* 0x18C0F5F0: the render object (cdecl, ret 0): a new device, the common init or CreateRenderDevice, the tail. */
     bool InitRenderObject();
 
+    /* IGfxEngine accessors (stdcall, this first; no calls in their bodies) */
+    bool IsGuiMode();              /* 0x18C05DF0: the configuration's guiMode */
+    int  GetGfxMode();             /* 0x18C05E00: the colour class global (0x18C39024) */
+    int  GetOutputWidth();         /* 0x18C05E10: the configuration's width */
+    int  GetOutputHeight();        /* 0x18C05E20: the configuration's height */
+    bool IsGfxEngineRebuilded();   /* 0x18C06B30: the device's flag6FB, read and cleared (true without a device) */
+    int  GetCursorShape();         /* 0x18C0FA30: the cursor shape global; -1 reads as 0 and is stored as 0 */
+    void EnableIconLayer(bool on); /* 0x18C06D20: the icon layer global (0x18C39079) */
+
     /* the object the game's pointer refers to, for the trampolines (the object is constructed by the hook) */
     static RebuiltGfxEngine *From(IGfxEngine *self) { return static_cast<RebuiltGfxEngine *>(self); }
 
