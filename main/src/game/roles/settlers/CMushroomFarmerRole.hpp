@@ -36,6 +36,14 @@ public:
 
     /* 0x450570 (thiscall, no arguments; ret 0). Virtual slot 18: the role id of the mushroom farmer (0xF). */
     int TypeId();
+
+    /* 0x450700 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the work step (a guess of the name from its
+       use). State 6 clears the settler's byte at +0x45 and runs the base step (slot 4). States 0x10 and 0x19 take from the
+       counter at +0x06 (the byte at +0x07 is the limit) and pass the amount to the settler's SetTaskByManager while the counter
+       stays above 0. At 0: state 0x10 damages the object of the id at +0x22 (its slot 8 with 1, SubHealth), state 0x19 calls
+       the deco pool (0x40E9A0, boundary, not rebuilt) with the position and clears the dword at +0x2C; then the queue step
+       (slot 9) runs with the settler. Calls the object's SubHealth through its slot 8. */
+    void WorkStep(game::simulation::ObjectBase *settler);
 };
 
 }
@@ -47,5 +55,6 @@ game::roles::settlers::CMushroomFarmerRole *CC_THISCALL S4R_CMushroomFarmerRole_
 void CC_THISCALL S4R_CMushroomFarmerRole_QueueStep(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler);
 uint8_t CC_THISCALL S4R_CMushroomFarmerRole_Release(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler, int value);
 int CC_THISCALL S4R_CMushroomFarmerRole_TypeId(game::roles::settlers::CMushroomFarmerRole *self);
+void CC_THISCALL S4R_CMushroomFarmerRole_WorkStep(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler);
 
 #endif

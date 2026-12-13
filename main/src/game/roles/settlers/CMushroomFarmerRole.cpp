@@ -76,6 +76,51 @@ int CMushroomFarmerRole::TypeId()
     return static_cast<int>(game::roles::SettlerRoleId::MUSHROOM_FARMER);
 }
 
+/* 0x450700 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the work step (name from its use). State 6: the
+   settler's byte at +0x45 is cleared and the base step (slot 4, 0x458F20) runs. States 0x10 and 0x19: the amount is the
+   counter at +0x06 (signed) or the byte at +0x07 (unsigned), whichever is smaller; the counter drops by it. While the counter
+   stays above 0 the settler's SetTaskByManager gets the amount. At 0: state 0x10 damages the object of the id at +0x22 (its
+   slot 8 with 1, which is SubHealth), state 0x19 calls the deco pool (0x40E9A0, not rebuilt) with the position, and the dword
+   at +0x2C is cleared. The queue step (slot 9) runs last. Other states return at once. */
+void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
+{
+    if (state == 6) {
+        reinterpret_cast<uint8_t *>(settler)[0x45] = 0;
+        ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
+        return;
+    }
+    if (state != 0x10 && state != 0x19)
+        return;
+
+    int8_t counter = byte6;
+    uint8_t limit = byte7;
+    uint8_t take = (static_cast<int>(counter) > static_cast<int>(limit)) ? limit : static_cast<uint8_t>(counter);
+    int8_t left = static_cast<int8_t>(counter - take);
+    byte6 = left;
+    if (left > 0) {
+        settler->SetTaskByManager(take);
+        return;
+    }
+
+    if (state == 0x10) {
+        if (word22 != 0) {
+            game::simulation::ObjectBase *target = g_objects[word22];
+            ((void (CC_THISCALL *)(void *, int))VFUNC(target, 8))(target, 1); /* SubHealth(1) */
+        }
+    } else {
+        /* the deco pool entry of the settler's kind (+0x20 low nibble) and its word at +0x0C; the table at 0x72E154 */
+        uint32_t index = 11u * (settler->word0C + 70u * (settler->byte20 & 0xF));
+        uint8_t *entry = *reinterpret_cast<uint8_t **>(0x0072E154 + index * 4);
+        int x = (static_cast<int>(settler->pos) & 0xFFFF) - static_cast<int8_t>(entry[0x0D]);
+        int y = (static_cast<int>(settler->pos) >> 16) - static_cast<int8_t>(entry[0x0E]);
+        uint32_t old = *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x2C);
+        /* the deco pool 0x682A38, thiscall, five arguments (ret 0x14) */
+        ((int (CC_THISCALL *)(void *, int, int, uint32_t, int, int))0x0040E9A0)(reinterpret_cast<void *>(0x00682A38), x, y, old, 0, 0);
+        *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x2C) = 0;
+    }
+    ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 9))(this, settler);
+}
+
 }
 }
 }
@@ -98,4 +143,9 @@ CC_THISCALL uint8_t S4R_CMushroomFarmerRole_Release(game::roles::settlers::CMush
 CC_THISCALL int S4R_CMushroomFarmerRole_TypeId(game::roles::settlers::CMushroomFarmerRole *self)
 {
     return self->TypeId();
+}
+
+CC_THISCALL void S4R_CMushroomFarmerRole_WorkStep(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->WorkStep(settler);
 }
