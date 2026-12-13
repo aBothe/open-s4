@@ -25,6 +25,11 @@ public:
        that call it are still original. */
     ISelectableSettlerRole *Construct();
 
+    /* 0x452CC0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor of the selectable roles.
+       The base load ISettlerRole::Load (0x458710) first, then the vtable 0x5C80DC, a dword that the original reads and
+       does not use, and the word +0x2C. */
+    ISelectableSettlerRole &Load(msvc6::IStream &stream);
+
     /* 0x444A90 (thiscall, one argument: the word; ret 4): virtual slot 12 of the interface, sets the word at +0x20
        (the target object's id, see ISettlerRole::word20) */
     void SetWord20(uint16_t value);
@@ -79,6 +84,7 @@ static_assert(sizeof(ISelectableSettlerRole) == 0x30, "the interface adds no fie
 
 /* the hook entries (thiscall) */
 game::roles::ISelectableSettlerRole *CC_THISCALL S4R_ISelectableSettlerRole_Construct(game::roles::ISelectableSettlerRole *self);
+void *CC_THISCALL S4R_ISelectableSettlerRole_Load(game::roles::ISelectableSettlerRole *self, void *stream);
 void CC_THISCALL S4R_ISelectableSettlerRole_SetWord20(game::roles::ISelectableSettlerRole *self, int value);
 uint8_t CC_THISCALL S4R_ISelectableSettlerRole_ReturnFalse(game::roles::ISelectableSettlerRole *self);
 int CC_THISCALL S4R_ISelectableSettlerRole_ReturnZero(game::roles::ISelectableSettlerRole *self);
