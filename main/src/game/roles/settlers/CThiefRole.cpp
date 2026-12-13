@@ -8,6 +8,7 @@
 #include "game/roles/settlers/CThiefRole.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/CSelection.hpp"
+#include "game/roles/CEventHelper.hpp"
 #include "game/roles/CCallReport.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/CPileManager.hpp"
@@ -510,7 +511,7 @@ namespace {
 /* 0x452E80 (thiscall, the settler and the event; ret 8): true when the helper takes the event (its al is not zero) */
 bool TakenByHelper(CThiefRole *self, game::simulation::ObjectBase *settler, RoleEvent *ev)
 {
-    return (((int(CC_THISCALL *)(void *, game::simulation::ObjectBase *, RoleEvent *))0x00452E80)(self, settler, ev) & 0xFF) != 0;
+    return S4R_CEventHelper_Take(static_cast<game::roles::ISettlerRole *>(self), settler, ev); /* 0x452E80, rebuilt in game/roles/CEventHelper.cpp */
 }
 
 /* 0x526010 (cdecl, the settler; ret 0): the settler's walk registration */
