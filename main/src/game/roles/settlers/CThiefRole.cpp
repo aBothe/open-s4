@@ -210,7 +210,7 @@ void CThiefRole::Assign(game::roles::RoleEvent *ev)
 {
     word12 = (uint16_t)ev->subType;
     ev->flags |= 0x32000;
-    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(ev));
+    reinterpret_cast<game::movement::CWalking *>(ev)->Reregister();
     count3C = 0;
     carry40 = 0;
     byteB = 0;

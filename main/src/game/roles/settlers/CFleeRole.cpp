@@ -44,7 +44,7 @@ CFleeRole *CFleeRole::ScalarDelete(unsigned flags)
 /* 0x449D50 (thiscall, one argument; ret 4) */
 void CFleeRole::WalkRegister(void *arg)
 {
-    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(arg));
+    reinterpret_cast<game::movement::CWalking *>(arg)->Reregister();
 }
 
 /* 0x449DA0 (thiscall, one argument: the settler; ret 4) */

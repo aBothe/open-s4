@@ -22,7 +22,6 @@ namespace game::simulation {
 
 #define OBJ_DESTROY_FIELD10(p) (((void (CC_THISCALL *)(void *))0x00507EE0)((p)))
 #define OBJ_LINK_DTOR(p)       (((void (CC_THISCALL *)(void *))0x00525CD0)((p)))
-#define OBJ_TABLE_REGISTER(p)  S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(p)) /* 0x526010 */
 #define OBJ_TABLE_UNREGISTER(p) S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(p)) /* 0x526040 */
 #define OBJ_MANAGER_UPDATE(mgr, id, value) (((void (CC_THISCALL *)(void *, int, int))0x00476070)((mgr), (id), (value)))
 #define OBJ_NOTIFY_SLOT(self, value) (((void (CC_THISCALL *)(void *, int))VFUNC((self), 8))((self), (value)))
@@ -159,7 +158,7 @@ void ObjectBase::SetPosAndRegister(int p)
     if (p >= 0)
         pos = p;
     OBJ_CELL_WORDS[ObjCellOf(pos)] = id;
-    OBJ_TABLE_REGISTER(this);
+    Reregister();
 }
 
 /* 0x4729B0 (thiscall, no arguments; ret 0): virtual slot 14. The flag bit 15 of +0x14 is set; the cell of the position gets
@@ -202,7 +201,7 @@ unsigned ObjectBase::ReturnZero4(int unused)
 void ObjectBase::RegisterIfFlag25()
 {
     if ((uint32_t)field14 & 0x2000000u)
-        OBJ_TABLE_REGISTER(this);
+        Reregister();
 }
 
 /* 0x472540 (thiscall, one argument; ret 4): virtual slot 20. Nothing */

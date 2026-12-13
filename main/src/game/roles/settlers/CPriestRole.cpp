@@ -171,7 +171,7 @@ uint32_t CPriestRole::Slot0Value() const
 /* 0x4520C0 (slot 3, thiscall, one argument; ret 4) */
 void CPriestRole::WalkRegister(void *arg)
 {
-    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(arg));
+    reinterpret_cast<game::movement::CWalking *>(arg)->Reregister();
 }
 
 /* 0x4521E0 (thiscall, one argument: the settler; ret 4) */
@@ -285,7 +285,7 @@ void CPriestRole::Assign(game::roles::RoleEvent *ev)
 {
     word12 = (uint16_t)ev->subType;
     ev->flags |= 0x32000;
-    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(ev));
+    reinterpret_cast<game::movement::CWalking *>(ev)->Reregister();
     target3C = -1;
 }
 

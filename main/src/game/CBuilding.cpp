@@ -43,7 +43,6 @@ namespace game::simulation {
 /* 0x4262E0 (cdecl, one argument: the state; ret 0): a test of the state word, which adds 0xC to the flags */
 #define CALL_STATE_TEST(state)            ((bool (CC_CDECL *)(unsigned))0x004262E0)((state))
 /* 0x526010 (cdecl, one argument: this; ret 0): the registration after the footprint (kept original) */
-#define CALL_REGISTER(self)               S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(self))
 /* 0x41F880 (thiscall, no arguments; ret 0): the step after the role is set on a load (kept original) */
 #define CALL_AFTER_LOAD(self)             ((void (CC_THISCALL *)(void *))0x0041F880)((self))
 /* 0x425A40 (cdecl, two arguments: the stream, the building type; ret 0): the building role factory (type -> role object, or NULL) */
@@ -121,7 +120,7 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
     if (CALL_STATE_TEST(state))
         field14 |= 0xC;
 
-    CALL_REGISTER(this);
+    reinterpret_cast<game::movement::CWalking *>(this)->Reregister();
     /* the role's slot 6 with this (no null check, as the original: the caller always passes a role) */
     ((void (CC_THISCALL *)(void *, CBuilding *))VFUNC(role, 6))(role, this);
     return this;
