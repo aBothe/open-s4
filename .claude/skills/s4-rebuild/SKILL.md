@@ -167,6 +167,10 @@ function calling a nested original that could be rewritten.
    hook after the class (`"CEcoSector::Push"`). Do not leave such functions as free `S4R_Something` on `char *self`.
    Objects without RTTI of their own (global managers, helper structs) get a class or struct as well, named after
    their job and marked in the header comment as a guess. Group the functions of one class in one `.cpp`.
+   **Unnamed classes are allowed:** when the original has no class name for the object (no RTTI, no string, no
+   known owner), the class may stay unnamed in the original. Give it a name after its job (a guess), mark it as a guess
+   in the header comment with the vtable or the constructor it comes from, and rename it when the real name is known.
+   Such a class is still a class in a namespace, with its own file pair, and its functions are not free `S4R_` functions.
    **File naming rule:** a `.cpp` is named after the class it contains (`CEcoSector.cpp`, next to `CEcoSector.hpp`), one class
    per `.cpp` and per `.hpp`; never put several classes in one file, and extract the class of a new function into its own
    file when its file holds another class. A large class may be split as `<Class>_<Part>.cpp` (`CStateGame_Input.cpp`).

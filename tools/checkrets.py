@@ -109,10 +109,13 @@ while True:
     rebuilt, namep = struct.unpack_from('<II', dimg, pos + 12)
     name = dimg[namep - dbase:dimg.index(b'\0', namep - dbase)].decode()
     o, r = original_rets(orig), rebuilt_rets(rebuilt)
+    # a tail jump through a pointer ('jmp', or 'jmp <operand>' in the DLL) is the same case on both sides: the callee decides
+    o = {'jmp' if isinstance(x, str) and x.startswith('jmp') else x for x in o}
+    r = {'jmp' if isinstance(x, str) and x.startswith('jmp') else x for x in r}
     tail = {x for x in r if isinstance(x, str)}
     ok = o == r or (len(o) == 1 and r == o | tail) or (o == {'jmp'} and r == tail and tail)
     if not ok or '-v' in sys.argv:
-        print('%-8s %06X %-40s original %-10s rebuilt %s' % ('ok' if ok else 'MISMATCH', orig, name, sorted(o), sorted(r, key=str)))
+        print('%-8s %06X %-40s original %-10s rebuilt %s' % ('ok' if ok else 'MISMATCH', orig, name, sorted(o, key=str), sorted(r, key=str)))
     bad += not ok
     n += 1
     pos += 20

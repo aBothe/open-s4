@@ -203,6 +203,9 @@
 #include "game/roles/settlers/CPioneerRole.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/jobs/CJobGate.hpp"
+#include "game/jobs/CJobRecord.hpp"
+#include "game/jobs/CJobRecordList.hpp"
 #include "game/roles/settlers/CBuilderRole.hpp"
 #include "game/roles/settlers/CDarkGardenerRole.hpp"
 #include "game/roles/settlers/CDiggerRole.hpp"
@@ -1120,6 +1123,11 @@ static const hooks::Hook kHooks[] = {
     {0x00454010, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_GoalTable_SendOwnGoal, "GoalTable::SendOwnGoal"},
     {0x00470C70, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_ObjectBase_SetTaskByManager, "ObjectBase::SetTaskByManager"},
     {0x00470CA0, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_ObjectBase_ClearTaskByManager, "ObjectBase::ClearTaskByManager"},
+    {0x004729F0, {0x8B, 0x41, 0x14, 0xF6, 0xC4}, (void *)S4R_ObjectBase_UnregisterUnlessHeld, "ObjectBase::UnregisterUnlessHeld"},
+    {0x00466350, {0xA1, 0x50, 0x8A, 0x77, 0x00}, (void *)S4R_CJobGate_Assign, "CJobGate::Assign"},
+    {0x00466C10, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CJobGate_CanAdd, "CJobGate::CanAdd"},
+    {0x00467020, {0x83, 0xEC, 0x0C, 0x8B, 0x51}, (void *)S4R_CJobRecordList_InsertN, "CJobRecordList::InsertN"},
+    {0x004672F0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CJobRecord_CopyFrom, "CJobRecord::CopyFrom"},
     {0x00444AA0, {0x66, 0x8B, 0x44, 0x24, 0x04}, (void *)S4R_ISettlerRole_SetWord22, "ISettlerRole::SetWord22"},
     {0x00459750, {0x66, 0x83, 0x79, 0x20, 0x00}, (void *)S4R_ISettlerRole_CheckGoal, "ISettlerRole::CheckGoal"},
     {0x00452F40, {0x55, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_ISettlerRole_WalkCheck, "ISettlerRole::WalkCheck"},

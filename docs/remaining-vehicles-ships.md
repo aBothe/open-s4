@@ -84,3 +84,20 @@ Every function of the group listed above. The reason for each class is in the se
 
 Suggested order for the next round: CWarriorBehavior (the mixin layout, verified in the catapult and warship
 constructors), CVehicle (base of the carts, Manakopter and Wheeler), then CVehicleInfoMgr, then the derived ones.
+
+## Read-only notes, 2026-12-13 (no game run, no code change)
+
+The owner-side helpers the catapult mixin calls (the owner is ObjectBase at offset 0 of the catapult, `this-0xB0` from the mixin):
+
+- 0x46A420 (thiscall, ret 0): walks a list of 0x18-byte records between `[+0x8C]` (begin) and `[+0x90]` (end); the count is
+  `(end-begin)/24` (the `0x2AAAAAAB` multiply and `sar 2`). If `[+0x6C]` (a byte) is below the count it returns through
+  0x46A4FF; otherwise it copies the first record's fields into the list's head: byte +4, bytes +5..+9, words +0xA..+0x12,
+  byte +0x14, +0x15 (the record layout is fixed by these moves). Callers: the mixin slot 1 and the owner helper 0x46A310.
+- 0x46A250 (thiscall, ret 4; the owner): stores the word argument at `+0x26`, clears the bytes `+0x24` and `+0x68`, then
+  `+0x69 = 0x586100(manager 0xA32A1C, (+0x20 & 0xF))` (0x586100 is ret 8, original). Called from the mixin slot 3 (0x464210).
+- 0x46A280 (thiscall, ret 4): the owner's position-to-cell helper: the table entry at `0x738A4C[arg]` gives a rectangle, the
+  difference of its corners goes to 0x51BBE0 (ret 0), then 0x46A0E0 (ret 4) and a call through `0xA32A28`'s slot at +0x20.
+- 0x470C70 (SetTaskByManager, hooked) and 0x470CA0 (ClearTaskByManager, hooked, see README): the task helpers of ObjectBase.
+
+Status: none of these four owner helpers is rebuilt. Each needs a test that reaches it (the catapult fight, see the map the
+user is building), so they are not started without one.

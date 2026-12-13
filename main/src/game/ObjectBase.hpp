@@ -37,6 +37,10 @@ public:
     /* 0x470CA0 (thiscall, no arguments): the object manager's 0x476940 releases the task at +0x30, then +0x30 = -1 */
     void ClearTaskByManager();
 
+    /* 0x4729F0 (fastcall: the object in ecx; ret 0): the object's slot 14 (UnregisterAndHold) unless its flag 0x8000
+       (the dword at +0x14) is set */
+    void UnregisterUnlessHeld();
+
     /* 0x472930 (thiscall, no arguments; ret 0): the cell index of the position (+0x18: x low word, y high word) */
     unsigned CellIndex();
 
@@ -93,6 +97,7 @@ static_assert(offsetof(ObjectBase, pos) == 0x18, "pos");
 game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_Construct(game::simulation::ObjectBase *self, int id);
 void CC_THISCALL S4R_ObjectBase_SetTaskByManager(game::simulation::ObjectBase *self, int arg);
 void CC_THISCALL S4R_ObjectBase_ClearTaskByManager(game::simulation::ObjectBase *self);
+void CC_THISCALL S4R_ObjectBase_UnregisterUnlessHeld(game::simulation::ObjectBase *self);
 unsigned CC_THISCALL S4R_ObjectBase_CellIndex(game::simulation::ObjectBase *self);
 void CC_THISCALL S4R_ObjectBase_Save(game::simulation::ObjectBase *self, void *stream);
 int CC_THISCALL S4R_ObjectBase_StampValue(game::simulation::ObjectBase *self);

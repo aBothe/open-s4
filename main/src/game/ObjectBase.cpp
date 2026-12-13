@@ -44,6 +44,14 @@ void ObjectBase::ClearTaskByManager()
     *(int *)((char *)this + 0x30) = -1;
 }
 
+/* 0x4729F0 (fastcall, the object in ecx; ret 0): the slot 14 (UnregisterAndHold) of the object, called through its
+   vtable (a subclass may have its own slot 14), unless the flag 0x8000 of the dword at +0x14 is set */
+void ObjectBase::UnregisterUnlessHeld()
+{
+    if ((field14 & 0x8000) == 0)
+        ((void (CC_THISCALL *)(void *))VFUNC(this, 14))(this);   /* a tail call: the callee decides the cleanup */
+}
+
 }
 
 /* the hook entries */
@@ -52,3 +60,5 @@ game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_Construct(game::simulat
 void CC_THISCALL S4R_ObjectBase_SetTaskByManager(game::simulation::ObjectBase *self, int arg) { self->SetTaskByManager(arg); }
 
 void CC_THISCALL S4R_ObjectBase_ClearTaskByManager(game::simulation::ObjectBase *self) { self->ClearTaskByManager(); }
+
+void CC_THISCALL S4R_ObjectBase_UnregisterUnlessHeld(game::simulation::ObjectBase *self) { self->UnregisterUnlessHeld(); }
