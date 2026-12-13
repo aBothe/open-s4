@@ -1853,6 +1853,7 @@ static const hooks::Hook kHooks[] = {
     {0x00448050, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CDonkeyRole_Construct, "CDonkeyRole::Construct"},
     {0x0047B320, {0x8B, 0xC1, 0x56, 0x33, 0xD2}, (void *)S4R_CWarriorBehavior_Construct, "CWarriorBehavior::Construct"},
     {0x0045B200, {0x6A, 0xFF, 0x68, 0x88, 0x3B}, (void *)S4R_CSoldierRole_Construct, "CSoldierRole::Construct"},
+    {0x0045B350, {0x6A, 0xFF, 0x68, 0xB3, 0x3B}, (void *)S4R_CSoldierRole_Load, "CSoldierRole::Load"},
     {0x00452940, {0x56, 0x8B, 0xF1, 0xE8, 0xB8}, (void *)S4R_CSaboteurRole_Construct, "CSaboteurRole::Construct"},
     {0x0045D170, {0x56, 0x8B, 0xF1, 0xE8, 0x88}, (void *)S4R_CSquadLeaderRole_Construct, "CSquadLeaderRole::Construct"},
     {0x00450DA0, {0x6A, 0xFF, 0x68, 0x98, 0x35}, (void *)S4R_CPioneerRole_Construct, "CPioneerRole::Construct"},

@@ -1,4 +1,4 @@
-/* CSoldierRole.cpp - CSoldierRole (CSoldierRole.hpp): 0x45B200 (Construct), 0x45B2A0 (TypeId), 0x45B290 (Kind).
+/* CSoldierRole.cpp - CSoldierRole (CSoldierRole.hpp): 0x45B200 (Construct), 0x45B350 (Load), 0x45B2A0 (TypeId), 0x45B290 (Kind).
    Not rebuilt yet (original code): the constructor body 0x45B2D0, the scalar deleting
    destructor 0x45B2B0, and the secondary-subobject functions 0x47B350, 0x45CD60, 0x45CFB0, 0x45CD90, 0x45CF80 (they
    run with this = object + 0x30); the shared functions 0x45B590, 0x45B7D0, 0x45B8C0, 0x45B710, 0x45CFF0, 0x45BE40,
@@ -47,6 +47,60 @@ CSoldierRole *CSoldierRole::Construct()
     return this;
 }
 
+/* 0x45B350 (thiscall, one argument: the stream; ret 4; returns this): the stream loader constructor. Steps, as the original:
+   1. ISelectableSettlerRole::Load (0x452CC0), then the mixin's constructor (0x47B320) at +0x30 again.
+   2. The byte +0x54 is the low byte of the stream argument's stack slot (the stream's address; unlike the thief's
+      stack byte, this one is written by the original's argument, so it is not undefined).
+   3. The entity list: a sentinel at +0x58 (self-linked, 0x20 bytes), the count +0x5C = 0.
+   4. The vtables (0x5C967C at +0, 0x5C9664 at +0x30), the dword +0x50 = 0.
+   5. The version (unsigned): 1 or 2. Otherwise the settler exception (ThrowSettlerLoadError).
+   6. Both versions: the int +0x3C, the unsigned +0x40, the count (unsigned), and for each entry an object from the
+      persistence registry cast to CEntityTask, pushed at the end of the list, the count +0x5C up by one.
+   7. The tail. Version 1: the byte +0x0C and the byte +0x48 (16-bit reads, low byte), the byte +0x49 = the global
+      SOLDIER_FLAG_49, the dword +0x4C = 0. Version 2: the byte +0x0C, the byte +0x48, the byte +0x49 (16-bit reads),
+      the unsigned +0x4C. */
+CSoldierRole &CSoldierRole::Load(msvc6::IStream &stream)
+{
+    char *s = reinterpret_cast<char *>(this);
+    game::roles::ISelectableSettlerRole::Load(stream);
+    reinterpret_cast<game::roles::CWarriorBehavior *>(s + SOLDIER_MIXIN_OFFSET)->Construct();
+    *(uint8_t *)(s + 0x54) = (uint8_t)(uintptr_t)&stream;
+
+    void *head = InitListSentinel(game_new(0x20));
+    *(void **)(s + 0x58) = head;
+    *(uint32_t *)(s + 0x5C) = 0;
+    *(void **)s = (void *)SOLDIER_VTABLE_PRIMARY;
+    *(void **)(s + SOLDIER_MIXIN_OFFSET) = (void *)SOLDIER_VTABLE_SECONDARY;
+    *(uint32_t *)(s + 0x50) = 0;
+
+    unsigned version = 0;
+    stream >> &version;
+    if (version != 1 && version != 2)
+        game::roles::ThrowSettlerLoadError();
+
+    stream >> reinterpret_cast<int *>(s + 0x3C);
+    stream >> reinterpret_cast<unsigned *>(s + 0x40);
+
+    unsigned count = 0;
+    stream >> &count;
+    for (unsigned i = 0; i < count; ++i) {
+        void *entity = game::roles::ReadEntityObject(stream);
+        game::roles::PushBackEntity(*(void **)(s + 0x58), entity); /* at the end of the list, before the sentinel */
+        ++*(uint32_t *)(s + 0x5C);
+    }
+
+    *(uint8_t *)(s + 0x0C) = game::roles::ReadByteField(stream);
+    *(uint8_t *)(s + 0x48) = game::roles::ReadByteField(stream);
+    if (version == 1) {
+        *(uint8_t *)(s + 0x49) = SOLDIER_FLAG_49;
+        *(uint32_t *)(s + 0x4C) = 0;
+    } else {
+        *(uint8_t *)(s + 0x49) = game::roles::ReadByteField(stream);
+        stream >> reinterpret_cast<unsigned *>(s + 0x4C);
+    }
+    return *this;
+}
+
 /* 0x45B2A0 (thiscall, no arguments; ret 0) */
 int CSoldierRole::TypeId()
 {
@@ -68,6 +122,14 @@ int CSoldierRole::Kind()
 CC_THISCALL game::roles::settlers::CSoldierRole *S4R_CSoldierRole_Construct(game::roles::settlers::CSoldierRole *self)
 {
     return self->Construct();
+}
+
+/* hook entry: 0x45B350 (thiscall, one argument: the stream; ret 4); returns the role */
+void *CC_THISCALL S4R_CSoldierRole_Load(game::roles::settlers::CSoldierRole *self, void *stream)
+{
+    self->Load(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }
 
 CC_THISCALL int S4R_CSoldierRole_TypeId(game::roles::settlers::CSoldierRole *self)

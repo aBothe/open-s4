@@ -30,6 +30,11 @@ public:
 
     /* 0x45B290 (thiscall, no arguments; ret 0): virtual slot 18 of the primary vtable, the soldier's kind number (7) */
     int Kind();
+
+    /* 0x45B350 (thiscall, one argument: the stream; ret 4; returns this): the stream loader constructor. Versions 1 and 2
+       (a version of 0 or 3 or more throws, ThrowSettlerLoadError). The entity list at +0x58 (count +0x5C) is filled as in
+       CThiefRole::Load. See the .cpp for the two version tails. */
+    CSoldierRole &Load(msvc6::IStream &stream);
 };
 
 }
@@ -40,5 +45,6 @@ public:
 game::roles::settlers::CSoldierRole *CC_THISCALL S4R_CSoldierRole_Construct(game::roles::settlers::CSoldierRole *self);
 int CC_THISCALL S4R_CSoldierRole_TypeId(game::roles::settlers::CSoldierRole *self);
 int CC_THISCALL S4R_CSoldierRole_Kind(game::roles::settlers::CSoldierRole *self);
+void *CC_THISCALL S4R_CSoldierRole_Load(game::roles::settlers::CSoldierRole *self, void *stream);
 
 #endif
