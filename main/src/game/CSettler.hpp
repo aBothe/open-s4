@@ -35,6 +35,10 @@ public:
        layout; with its debug flag the block is checked first (0x588910, kept original), then it goes to the free head. */
     static void FreeBlock(void *block);
 
+    /* 0x453640 (cdecl, one argument: the size; ret 0; returns the block): the settler pool's alloc (the size check of the
+       original is not reproduced; see CSettler.cpp) */
+    static void *AllocBlock(int size);
+
     uint8_t pad58[0x60 - 0x58];        /* +0x58, +0x5C: the walker chain head and word (MovingEntity::SetWalkerChain, not named here) */
     uint8_t roleOwned;                 /* +0x60: nonzero when the role object belongs to the settler (freed with it) */
     game::roles::ISettlerRole *role;   /* +0x64: the settler's role object (its vtable is the role's class) */
@@ -50,5 +54,6 @@ game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructForLoad(game::simu
 void CC_THISCALL S4R_CSettler_Destruct(game::simulation::CSettler *self);
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_ScalarDeleting(game::simulation::CSettler *self, unsigned flags);
 void CC_CDECL S4R_CSettler_FreeBlock(void *block);
+void *CC_CDECL S4R_CSettler_AllocBlock(int size);
 
 #endif

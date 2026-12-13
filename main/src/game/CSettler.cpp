@@ -82,3 +82,28 @@ game::simulation::CSettler *CC_THISCALL S4R_CSettler_ScalarDeleting(game::simula
 }
 
 void CC_CDECL S4R_CSettler_FreeBlock(void *block) { game::simulation::CSettler::FreeBlock(block); }
+
+namespace game::simulation {
+
+/* 0x453640 (cdecl, one argument: the size; ret 0; returns the block): the settler pool's alloc, the same as the animal
+   pool's AllocBlock on the pool at 0x72C450. The original throws "Sizes mismatch." when the size is larger than the block
+   size; that check is not reproduced (as in the animal pool: the settler objects fit the block). An empty free list is
+   refilled, the head is taken, and in debug mode the block is marked (MarkBlock returns the pointer after the mark). */
+void *CSettler::AllocBlock(int size)
+{
+    game::animals::AnimalPool *pool = SETTLER_POOL;
+    (void)size;
+    if (pool->freeHead == nullptr)
+        game::animals::RefillPool(pool);
+    void *block = pool->freeHead;
+    pool->freeHead = *(void **)block;
+    if (pool->debug != 0) {
+        void *local = block;
+        return (void *)(intptr_t)game::animals::MarkBlock(pool, &local);
+    }
+    return block;
+}
+
+}
+
+void *CC_CDECL S4R_CSettler_AllocBlock(int size) { return game::simulation::CSettler::AllocBlock(size); }
