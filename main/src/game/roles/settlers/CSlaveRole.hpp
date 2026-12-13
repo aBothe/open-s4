@@ -1,9 +1,9 @@
 /* game/roles/settlers/CSlaveRole.hpp - the slave's settler role (RTTI CSlaveRole, vtable 0x5C9504), see s4.h.
    The object is 0x38 bytes (the factory at 0x4561B0 pushes 0x38): the 0x30 bytes of ISettlerRole, then two dwords.
    Rebuilt: the constructor 0x45A270, the stream constructor 0x45A2F0, the scalar deleting destructor 0x45A2C0 and the
-   slots 0 and 18 (TypeId, Kind),
-   3 (CleanWalk), 5 (CreateWalk), 7 (StateSwitch), 8 (CounterStep), 9 (ReleaseStep), 10 (LogicStep), 11 (Reset),
-   15 (Slot15), 16 (Release) and 19 (IsFree). The other own slots (1, 14, 33) are still the original code (see CSlaveRole.cpp). */
+   slots 0 and 18 (TypeId, Kind), 1 (Dump), 3 (CleanWalk), 5 (CreateWalk), 7 (StateSwitch), 8 (CounterStep),
+   9 (ReleaseStep), 10 (LogicStep), 11 (Reset), 14 (EventSwitch), 15 (Slot15), 16 (Release) and 19 (IsFree), and the
+   helper 0x45B090 (ReleaseCellFlag). Slot 33 is still the original code (see CSlaveRole.cpp). */
 #ifndef S4R_CSLAVEROLE_HPP
 #define S4R_CSLAVEROLE_HPP
 
@@ -11,6 +11,7 @@
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/roles/RoleEvent.hpp"
 
 /* CSlaveRole.cpp */
 
@@ -98,6 +99,16 @@ public:
        then, when a target object exists (+0x20), traces it and calls the object's slot 16 with the settler's id. Returns 0 */
     uint8_t Release(game::simulation::ObjectBase *settler, int value);
 
+    /* 0x45A890 (slot 14, thiscall, two arguments: the settler, the event; ret 8): the event switch on the event's type (+0x04):
+       1 an object goal, 2 a second object goal (kept as the original: no null check), 3 a goal with the flags as target,
+       5 the gather, 9 the target dies (the release record, then the settler's goal or the goal finder), 25 the call report,
+       28 a flying entity. Other types set the settler's flag 0x80000000 */
+    void EventSwitch(game::simulation::ObjectBase *settler, game::roles::RoleEvent *event);
+
+    /* 0x45B090 (thiscall, no arguments; ret 0): clears the cell flag bit 0x20 of the cell at the role's (x +0x2C, y +0x30)
+       and sets both to -1; does nothing when x is negative. Called by Release, StateSwitch and EventSwitch */
+    void ReleaseCellFlag();
+
     /* the two dwords after the settler role's 0x30 bytes (the constructor and Reset set them) */
     int32_t field30;    /* +0x30: set to -1 by the constructor and Reset (meaning not known) */
     int32_t field34;    /* +0x34: set to 0 by the constructor and Reset (meaning not known) */
@@ -129,5 +140,7 @@ void CC_THISCALL S4R_CSlaveRole_StateSwitch(game::roles::settlers::CSlaveRole *s
 void CC_THISCALL S4R_CSlaveRole_CounterStep(game::roles::settlers::CSlaveRole *self, void *settler);
 void CC_THISCALL S4R_CSlaveRole_ReleaseStep(game::roles::settlers::CSlaveRole *self, void *settler);
 void CC_THISCALL S4R_CSlaveRole_LogicStep(game::roles::settlers::CSlaveRole *self, void *settler);
+void CC_THISCALL S4R_CSlaveRole_EventSwitch(game::roles::settlers::CSlaveRole *self, void *settler, void *event);
+void CC_THISCALL S4R_CSlaveRole_ReleaseCellFlag(game::roles::settlers::CSlaveRole *self);
 
 #endif

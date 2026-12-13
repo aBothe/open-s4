@@ -4,10 +4,9 @@
    Rebuilt: slot 1 0x45A390 (the debug dump), slot 7 0x45A4A0 (the state switch), slot 8 0x45A570 (the counter step),
    slot 9 0x45A840 (the release step on the +0x5C cursor), slot 10 0x45A600 (the logic step, a jump table; its state 24
    part is ReleaseTarget, and the flying entity case calls the original 0x470230, a boundary).
-   Not rebuilt (original code, see CSlaveRole.hpp): slot 14 0x45A890 (the event switch),
-   slot 33 0x45ADB0 (a large function over the target's data).
-   The base constructor 0x4586C0 and the base destructor 0x45A2E0 (ISettlerRole) and 0x45B090 (unknown, see Release)
-   are called as they are. */
+   Rebuilt also: slot 14 0x45A890 (the event switch, EventSwitch) and its helper 0x45B090 (ReleaseCellFlag).
+   Not rebuilt (original code, see CSlaveRole.hpp): slot 33 0x45ADB0 (a large function over the target's data).
+   The base constructor 0x4586C0 and the base destructor 0x45A2E0 (ISettlerRole) are called as they are. */
 #include "s4.h"
 #include "msvc6_stream.h"
 #include "game/roles/settlers/CSlaveRole.hpp"
@@ -20,10 +19,12 @@
 #include "game/CObjectManager.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "util/HexDistance.hpp"
+#include "game/CLogic.hpp"
+#include "game/roles/RoleEvent.hpp"
+#include "game/roles/CCallReport.hpp"
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_45A2E0  ((void (CC_THISCALL *)(void *))0x0045A2E0)   /* ret 0: the ISettlerRole destructor body (vtable 0x5C67A8) */
-#define ORIG_45B090  ((void (CC_THISCALL *)(void *))0x0045B090)   /* ret 0: not known yet, called first by Release */
 #define ORIG_4F69B0  S4R_Trace                                    /* ret: the trace printf (0x4F69B0) */
 #define ORIG_470230  ((void (CC_THISCALL *)(void *, int))0x00470230)  /* ret 4: the flying entity's task for the settler id (SEH, not rebuilt yet) */
 
@@ -157,7 +158,7 @@ int CSlaveRole::IsFree()
 uint8_t CSlaveRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     (void)value;
-    ORIG_45B090(this);
+    ReleaseCellFlag();
     if (word20 != 0) {
         ORIG_4F69B0(SLAVE_TEXT_FREEING, (int)settler->id, (int)word20);
         game::simulation::ObjectBase *target = g_objects[word20];
@@ -284,7 +285,7 @@ void CSlaveRole::StateSwitch(game::simulation::ObjectBase *target)
         ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, target);
         return;
     case 16: /* 0x45A4BB */
-        ORIG_45B090(this);
+        ReleaseCellFlag();
         if (((uint8_t (CC_THISCALL *)(void *, void *))VFUNC(this, 33))(this, target) != 0) {
             void *pointer = *reinterpret_cast<void **>(t + 0x5C);
             *reinterpret_cast<uint32_t *>(t + 0x5C) = *reinterpret_cast<uint32_t *>(pointer);
@@ -472,6 +473,215 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
     ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, settler);
 }
 
+/* ---- slot 14 (0x45A890, the event switch) and the cell flag helper 0x45B090 ---- */
+
+/* the globals of the event switch (addresses from the disassembly; the names are guesses, see the comments) */
+#define GOAL_FINDER_PTR        0x0064F0C0  /* the goal finder (a pointer; no RTTI class): slot 6 gives the object of a kind, slot 2 a goal */
+#define RELEASE_LIST_HEAD      0x00731DE8  /* the head sentinel of the release list; the release record is inserted before it (guess) */
+#define RELEASE_LIST_TAIL      0x00731DEC  /* the list's last node, passed to the insert (guess) */
+#define RELEASE_LIST_BUSY      0x00731DF0  /* the busy flag of the release list: a record is added only while it is 0 (guess) */
+#define CELL_FLAG_BASE_PTR     0x00681CF0  /* a pointer to the cell flag bytes (0x45B090 reads it as a pointer) */
+#define CELL_RECORD_TABLE      0x00681DFC  /* uint16 per cell: the record index (DEP_CELL_REC) */
+#define OBJECT_RECORD_TABLE    0x009040FC  /* dwords, 5 per record, compared by their low word (OBJECT_RECORDS) */
+#define RELEASE_MANAGER        0x0062C8DC  /* the object release manager (OBJECT_RELEASE_MANAGER): slot 7 takes an object id */
+#define ENTITY_TASK_VTABLE     0x005C3018  /* the vtable stored at +0x00 of the release record (EntityTask) */
+#define RELEASE_RECORD_SIZE    0x18        /* the release record: 0x18 bytes */
+#define SLAVE_TEXT_DIES        "SlaveRole: Target %i dies for %i"  /* the trace text of event type 9 (the same text as the game's) */
+
+#define SLAVE_STATE_CALLED     0x11        /* the role's state of a called settler: type 5 needs it, type 25 sets it */
+#define SLAVE_FLAG_WALK_STOP   0x8000      /* the settler's flag cleared by type 25 (the flags 0x2100 are set then) */
+#define SLAVE_FLAGS_CALL       0x2100      /* the settler's flags set by type 25 */
+#define SLAVE_FLAGS_REACHED    0x2200      /* the settler's flags 0x2000 and 0x200 cleared by type 28 */
+#define SLAVE_FLAG_UNHANDLED   0x80000000  /* the settler's flag the default case of the event switch sets */
+#define CELL_FLAG_CLEAR_20     0xDF        /* the cell flag bit 0x20 that 0x45B090 clears */
+
+/* the cell index of a packed position (y << 16 | x): y * the map width + x; the width is the global at 0x6829A8 */
+static int CellOfPos(int32_t pos)
+{
+    return (pos >> 16) * GAME_VAR(int, 0x006829A8) + (pos & 0xFFFF);
+}
+
+/* true when the object and the settler have the same cell record (the low words of their two object records match).
+   The object's position is the dword at its +0x4C (not named in ObjectBase). */
+static bool SameCellRecord(game::simulation::ObjectBase *settler, game::simulation::ObjectBase *obj)
+{
+    int32_t objPos = *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
+    uint16_t recA = reinterpret_cast<uint16_t *>(CELL_RECORD_TABLE)[CellOfPos(objPos)];
+    uint16_t recB = reinterpret_cast<uint16_t *>(CELL_RECORD_TABLE)[CellOfPos(settler->pos)];
+    uint32_t a = reinterpret_cast<uint32_t *>(OBJECT_RECORD_TABLE)[5 * recA];
+    uint32_t b = reinterpret_cast<uint32_t *>(OBJECT_RECORD_TABLE)[5 * recB];
+    return ((a ^ b) & 0xFFFF) == 0;
+}
+
+/* the goal finder's answer for the settler's kind (byte +0x20 >> 4). A missing object returns. An object in the settler's
+   cell record gives the settler's goal to the finder (slot 2) when notifyOnMatch is set; else nothing happens. Any other
+   object releases the settler (ReleaseObjectInCell). */
+static void FinderFallback(game::simulation::ObjectBase *settler, bool notifyOnMatch)
+{
+    void *finder = *reinterpret_cast<void **>(GOAL_FINDER_PTR);
+    int kind = static_cast<uint8_t>(settler->byte20) >> 4;
+    game::simulation::ObjectBase *obj =
+        ((game::simulation::ObjectBase *(CC_THISCALL *)(void *, int))VFUNC(finder, 6))(finder, kind);
+    if (obj == nullptr)
+        return;
+    if (SameCellRecord(settler, obj)) {
+        if (notifyOnMatch)
+            ((void (CC_THISCALL *)(void *, int))VFUNC(finder, 2))(finder, settler->id);
+        return;
+    }
+    game::simulation::ReleaseObjectInCell(settler);
+}
+
+/* the release record of event type 9 (0x18 bytes, an EntityTask copy), inserted into the release list by 0x447470 (the list
+   insert of the loaders, ecx = the head) when the list is not busy. The original writes only the bytes below; the other bytes
+   are zero here (the two bytes at +0x16 are not written by the original, so their value there is stack garbage). */
+static void AddReleaseRecord()
+{
+    if (*reinterpret_cast<int32_t *>(RELEASE_LIST_BUSY) != 0)
+        return;
+    uint8_t record[RELEASE_RECORD_SIZE] = {};
+    *reinterpret_cast<uint32_t *>(record + 0x00) = ENTITY_TASK_VTABLE;
+    record[0x04] = 0x1B;
+    record[0x06] = 0xFF;
+    record[0x07] = 0xFF;
+    record[0x08] = 1;
+    *reinterpret_cast<uint16_t *>(record + 0x0E) = 0x145;
+    record[0x14] = 1;
+    record[0x15] = 1;
+    void *head = reinterpret_cast<void *>(RELEASE_LIST_HEAD);
+    void *tail = *reinterpret_cast<void **>(RELEASE_LIST_TAIL);
+    /* 0x447470: thiscall (ecx = the head), three stack arguments, ret 0xC. The first argument is never read by it. */
+    ((void (CC_THISCALL *)(void *, void *, void *, const void *))0x00447470)(head, nullptr, tail, record);
+}
+
+/* 0x45B090 (thiscall, no arguments; ret 0): when the role's x (+0x2C, the dword Dword2C) is not negative, the cell flag bit 0x20
+   of the cell at base + width * y + x is cleared (y is field30, the base the pointer at 0x681CF0, the width the global at
+   0x6829A8). Then both dwords become -1. Called by Release, StateSwitch (state 16) and the event switch (type 1). */
+void CSlaveRole::ReleaseCellFlag()
+{
+    int32_t x = Dword2C();
+    if (x < 0)
+        return;
+    int32_t y = field30;
+    uint8_t *cells = *reinterpret_cast<uint8_t **>(CELL_FLAG_BASE_PTR);
+    uint8_t *cell = cells + GAME_VAR(int, 0x006829A8) * y + x;
+    *cell &= CELL_FLAG_CLEAR_20;
+    Dword2C() = -1;
+    field30 = -1;
+}
+
+/* 0x45A890 (thiscall, two arguments: the settler, the event; ret 8): slot 14, the event switch of the role. The event's type
+   (+0x04) selects the case: 1 (0x45AA12) an object goal, 2 (0x45AA7D) a second object goal, 3 (0x45AACB) a goal with the event's
+   flags as the target, 5 (0x45AB44) the gather, 9 (0x45A8B9) the target dies, 25 (0x45ACCC) the call report, 28 (0x45AB91) a
+   flying entity. Any other type sets the settler's flag 0x80000000 (0x45AD30). */
+void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles::RoleEvent *event)
+{
+    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
+    switch (event->type) {
+    case 1: /* 0x45AA12: an object goal; a building target gives the settler its goal 1 */
+        ReleaseCellFlag();
+        if (word20 != 0) {
+            game::simulation::ObjectBase *target = g_objects[word20];
+            if (target == nullptr || target->kind != game::simulation::ObjectKind::Building)
+                break;
+            SetTarget(settler, static_cast<int>(*reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(target) + 0x50)));
+            game::roles::GoalTable::SendIndexed(settler, 1);
+        } else {
+            ReleaseVirtual(settler, -1);
+        }
+        break;
+
+    case 2: /* 0x45AA7D: a second object goal. Bug of the original kept: the object is used without a null or a kind check. */
+        if (word20 != 0) {
+            game::simulation::ObjectBase *target = g_objects[word20];
+            SetTarget(settler, static_cast<int>(*reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(target) + 0x48)));
+            game::roles::GoalTable::SendIndexed(settler, 0);
+        } else {
+            ReleaseVirtual(settler, -1);
+        }
+        break;
+
+    case 3: /* 0x45AACB: the event's flags are the target, its entity the task; then the goal of the entry */
+        SetTarget(settler, static_cast<int>(event->flags));
+        SetTask(static_cast<int>(event->entity));
+        {
+            unsigned kind = settler->byte20 & 0xF;
+            uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->word0C);
+            game::roles::GoalTable::Send(settler, kind, game::roles::GoalTable::Word(entry, 2));
+        }
+        break;
+
+    case 5: /* 0x45AB44: the gather. A called settler (state 0x11) that slot 33 accepts takes its cursor and runs slot 10. */
+        if (state == SLAVE_STATE_CALLED &&
+            ((uint8_t (CC_THISCALL *)(void *, void *))VFUNC(this, 33))(this, settler) != 0) {
+            void *record = *reinterpret_cast<void **>(s + 0x58);
+            if (record != nullptr) {
+                void *inner = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(record) + 4);
+                *reinterpret_cast<uint32_t *>(s + 0x5C) = *reinterpret_cast<uint32_t *>(inner);
+            } else {
+                *reinterpret_cast<uint32_t *>(s + 0x5C) = 0;
+            }
+            ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, settler);
+        }
+        settler->SetTaskByManager(SLAVE_TASK_IDLE);
+        break;
+
+    case 9: /* 0x45A8B9: the target dies. The release record goes to the list; with an entity the settler is sent on, else the
+               goal finder decides. */
+        ORIG_4F69B0(SLAVE_TEXT_DIES, static_cast<int>(event->objectId), static_cast<int>(settler->id));
+        ReleaseVirtual(settler, -1);
+        AddReleaseRecord();
+        if (static_cast<int32_t>(event->entity) > 0) {
+            ((void (CC_THISCALL *)(void *, void *, int))VFUNC(settler, 28))(settler, reinterpret_cast<void *>(RELEASE_LIST_HEAD), -1);
+            s[0x46] = 0xA;
+            game::simulation::CLogic *logic = game::simulation::CLogic::Current();
+            void *callee = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(logic) + 0x20);
+            ((void (CC_THISCALL *)(void *, int, int, int, int, int))VFUNC(callee, 3))(
+                callee, 9, 4, static_cast<int>(settler->id), static_cast<int>(event->entity), 0);
+        } else {
+            FinderFallback(settler, true);
+        }
+        break;
+
+    case 25: /* 0x45ACCC: the call report: the cell search of the report (x low word, y high word of the entity) */
+    {
+        uint32_t count = event->entity;
+        game::roles::CCallReport::Instance()->Report(settler->id, static_cast<int>(count & 0xFFFF), static_cast<int>(count >> 16));
+        reinterpret_cast<game::movement::CWalking *>(settler)->Reregister();
+        settler->field14 = (settler->field14 & ~SLAVE_FLAG_WALK_STOP) | SLAVE_FLAGS_CALL;
+        ReleaseVirtual(settler, -1);
+        state = SLAVE_STATE_CALLED;
+        void *finder = *reinterpret_cast<void **>(GOAL_FINDER_PTR);
+        ((void (CC_THISCALL *)(void *, int))VFUNC(finder, 2))(finder, settler->id);
+    }
+        break;
+
+    case 28: /* 0x45AB91: a flying entity. A flying entity that is not kept gives the settler its position and goal. */
+    {
+        unsigned kind = settler->byte20 & 0xF;
+        uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->word0C);
+        game::simulation::ObjectBase *flying = game::simulation::FlyingEntityOfId(static_cast<int>(event->objectId));
+        if (flying != nullptr && (flying->field14 & SLAVE_FLAG_NOT_TAKEN) == 0) {
+            int32_t p = flying->pos;
+            if (p == 0)
+                break;
+            SetTargetPos(settler, p & 0xFFFF, p >> 16);
+            game::roles::GoalTable::Send(settler, kind, game::roles::GoalTable::Word(entry, 0));
+            settler->field14 &= ~SLAVE_FLAGS_REACHED;
+            void *manager = *reinterpret_cast<void **>(RELEASE_MANAGER);
+            ((void (CC_THISCALL *)(void *, int))VFUNC(manager, 7))(manager, settler->id);
+        } else {
+            FinderFallback(settler, false);
+        }
+    }
+        break;
+
+    default: /* 0x45AD30: any other type */
+        settler->field14 = static_cast<int>(static_cast<uint32_t>(settler->field14) | SLAVE_FLAG_UNHANDLED);
+        break;
+    }
+}
+
 } // namespace settlers
 } // namespace roles
 } // namespace game
@@ -510,4 +720,18 @@ CC_THISCALL void *S4R_CSlaveRole_Load(game::roles::settlers::CSlaveRole *self, v
     self->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
+}
+
+/* hook entry: 0x45A890 (thiscall, two arguments: the settler, the event; ret 8) */
+CC_THISCALL void S4R_CSlaveRole_EventSwitch(game::roles::settlers::CSlaveRole *self, void *settler, void *event)
+{
+    self->EventSwitch(static_cast<game::simulation::ObjectBase *>(settler), static_cast<game::roles::RoleEvent *>(event));
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x45B090 (thiscall, no arguments; ret 0) */
+CC_THISCALL void S4R_CSlaveRole_ReleaseCellFlag(game::roles::settlers::CSlaveRole *self)
+{
+    self->ReleaseCellFlag();
+    S4R_NO_TAIL_JUMP();
 }
