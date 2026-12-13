@@ -1,3 +1,10 @@
+/**
+ * @file CStateEndStatistic.cpp
+ * @brief CStateEndStatistic
+ * @details
+ *   CStateEndStatistic, the statistics after a game (dialog 0xD, details dialog 0x15)
+ */
+
 /*
  * CStateEndStatistic.cpp - CStateEndStatistic, the statistics after a game (dialog 0xD, details dialog 0x15)
  */

@@ -1,3 +1,10 @@
+/**
+ * @file CMapFile_Read.cpp
+ * @brief CMapFile
+ * @details
+ *   the chunk reader CMapFile::ReadChunk (0x404EA0): the chunk (id, a) is found by the original chunk finder (0x4043E0, a scope cut: 874 bytes with the cache of decoded chunks; its tree iterators 0x405500 / 0x405190 and the reference count of the cache hit are not understood yet) and handed to the destination's deserializer (vfunc 0, stdcall) as a CMemStream; a missing chunk throws CBBException unless the last argument is set. Callers: CMapHeader::ReadAndCheckAddOns and the save loader (0x4D5C50). Checked: build and checkrets only; the save and load tests are still to be run.
+ */
+
 /*
  * CMapFile_Read.cpp - the chunk reader of CMapFile (io/CMapFile.hpp): ReadChunk (0x404EA0, called through
  * FUN_00404ea0_Archive_Read by the map header and the save loader before). The chunk is found by the chunk finder

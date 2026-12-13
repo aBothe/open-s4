@@ -1,3 +1,10 @@
+/**
+ * @file CAITaskForce.cpp
+ * @brief CAITaskForce (namespace game::ai)
+ * @details
+ *   the base task force: scalar dtor 0x514700, body 0x514720, Delete 0x514750, RemoveChild 0x5148A0, ClearChildren 0x514940, UnlinkPartner 0x5149B0, UnlinkGlobal 0x515530. Save and load (slots 0 and 1) and slots 4, 5, 8, 9, 10 stay original. The derived task forces are not rebuilt.
+ */
+
 /* game/ai/CAITaskForce.cpp - CAITaskForce: destructors, the child list, the partner and the global list */
 #include "s4.h"
 #include "game/ai/CAITaskForce.hpp"

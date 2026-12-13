@@ -1,3 +1,10 @@
+/**
+ * @file CScreenManager.cpp
+ * @brief CScreenManager
+ * @details
+ *   CScreenManager (CScreenManager.hpp): which GUI graphics file is shown
+ */
+
 /* CScreenManager.cpp - CScreenManager (CScreenManager.hpp): which GUI graphics file is shown */
 #include "s4.h"
 #include "resources/CGfxManager.hpp"

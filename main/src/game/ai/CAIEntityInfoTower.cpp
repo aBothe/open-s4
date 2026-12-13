@@ -1,3 +1,10 @@
+/**
+ * @file CAIEntityInfoTower.cpp
+ * @brief CAIEntityInfoTower (namespace game::ai)
+ * @details
+ *   CAIEntityInfoTower (CAIEntityInfoTower.hpp), the tower's AI entity info (vtable 0x5F61F4, 0x14 bytes): the factory Create (0x507F50, cdecl; kind 0 gets a new object, other kinds NULL), the constructor (0x507FB0) and the scalar deleting destructor (0x507FD0, slot 0). The holder setter 0x507F10 (not rebuilt) is the only caller of Create. Checked: the build and checkrets only; not run in game.
+ */
+
 /* game/ai/CAIEntityInfoTower.cpp - CAIEntityInfoTower: the factory (0x507F50), the constructor (0x507FB0) and the scalar
    deleting destructor (0x507FD0) of the tower entity info */
 #include "s4.h"

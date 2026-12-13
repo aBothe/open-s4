@@ -1,3 +1,10 @@
+/**
+ * @file CStateMD2Briefing.cpp
+ * @brief CStateMD2Briefing (factory 0x4D6210, ctor 0x4D6400, dtors 0x4D67B0/0x4D67D0, Run 0x4D7010, HandleEvent 0x4D6820, Open 0x4D7080, SetTexts 0x4D71F0, InitDialog 0x543CA0, dialog 0x543DB0; vtable 0x5D99F4)
+ * @details
+ *   the briefing of a Mission CD 2 mission (campaigns 0x11..0x14): texts, picture, OK (0x2331) loads the map and starts the game, back (0x2330) returns to the campaigns menu. Not run in the game (not reachable without the add-on's files).
+ */
+
 /*
  * CStateMD2Briefing.cpp - CStateMD2Briefing, the briefing of a Mission CD 2 campaign mission (dialog 1 of the Mission CD 2's
  * screens, procedure 0x543DB0). OK (0x2331) loads the mission map and starts the game; Esc and the back button (0x2330) return

@@ -1,3 +1,14 @@
+/**
+ * @file CGarrisonPlan.cpp
+ * @brief CGarrisonPlan (guess: the 20-byte record of a garrison building's second list)
+ * @details
+ *   `src/game/garrison/CGarrisonPlan.cpp` (with `CGarrisonPlan.hpp`)
+ *   `CGarrisonPlanList::CopyDown` (0x4635C0): the same copy for 20-byte records, the owner's list at +0xC0.
+ *
+ *   `src/game/garrison/CGarrisonPlan.cpp` (with `CGarrisonPlan.hpp`)
+ *   the insert of the plan list `CGarrisonPlanList::InsertN` (0x4632F0): the same insert for 20-byte records; the original's copy (0x463630) moves all five dwords, so the rebuilt copy is exact.
+ */
+
 /* game/garrison/CGarrisonPlan.cpp - the hook of the garrison plan list's CopyDown, 0x4635C0 (the body is msvc6::Vector::CopyDown). */
 #include "msvc6.h"
 #include "game/garrison/CGarrisonPlan.hpp"

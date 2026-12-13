@@ -1,3 +1,10 @@
+/**
+ * @file CMapFile.cpp
+ * @brief CFile, CMapFile
+ * @details
+ *   S4::CMapFile (io/CMapFile.hpp): the constructor (0x403810), the destructor (0x403CE0),
+ */
+
 /*
  * CMapFile.cpp - S4::CMapFile (io/CMapFile.hpp): the constructor (0x403810), the destructor (0x403CE0),
  * Open (0x403F90), Close (0x404220), the CRC of a file range (0x404E10) and the sub-object with its

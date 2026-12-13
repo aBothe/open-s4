@@ -1,3 +1,10 @@
+/**
+ * @file CStateGame_View.cpp
+ * @brief CStateGame
+ * @details
+ *   CStateGame: the view (scroll offsets, zoom), pause and the orders sent to the GUI controller
+ */
+
 /*
  * CStateGame_View.cpp - CStateGame: the view (scroll offsets, zoom), pause and the orders sent to the GUI controller
  *

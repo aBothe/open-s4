@@ -1,3 +1,11 @@
+/**
+ * @file CDoorRole.cpp
+ * @brief CDoorRole (RTTI, vtable 0x5C6EA4, role id 0x15 DOOR)
+ * @details
+ *   `src/game/roles/settlers/CDoorRole.cpp` (with `CDoorRole.hpp`)
+ *   the door's load 0x449940 (thiscall, the stream; ret 4, hooked): the base load (ISettlerRole::Load 0x458710), then the vtable, then the dword version, which must be 1 (else the invalid-map error, as the original). Rebuilt with the virtual slots 0, 3, 5 to 11, 14, 16, 17 and 18. Not rebuilt: the dump (0x449A60, slot 1) and the deleting destructor (0x449A30, slot 2). Checked: `checkrets.py` 2160 hooks, 0 mismatches; a 10 s direct load of the save `5-load-settlers` reaches the main loop and exits normally.
+ */
+
 /* CDoorRole.cpp - CDoorRole (CDoorRole.hpp): 0x449940 (Load), 0x449A00, 0x4499F0, 0x449AC0, 0x4499C0, 0x4499D0, 0x444A80,
    0x449A10, 0x449A20, 0x449A90, 0x4499E0, 0x449B70, 0x449B40, 0x449AE0. Not rebuilt: the dump (0x449A60, slot 1) and the
    deleting destructor (0x449A30, slot 2). */

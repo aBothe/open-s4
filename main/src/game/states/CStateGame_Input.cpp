@@ -1,3 +1,10 @@
+/**
+ * @file CStateGame_Input.cpp
+ * @brief CStateGame, CTextMsgHandler
+ * @details
+ *   CStateGame::HandleEvent (0x4C75F0): every event the running game receives
+ */
+
 /*
  * CStateGame_Input.cpp - CStateGame::HandleEvent (0x4C75F0): every event the running game receives
  *

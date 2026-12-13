@@ -1,3 +1,11 @@
+/**
+ * @file CAIScheduler.cpp
+ * @brief CAIScheduler
+ * @details
+ *   `src/game/ai/CAIScheduler.cpp` (with `CAIScheduler.hpp`)
+ *   the scheduler (vtable 0x5F59A8): an agent with its child list (+0x24 count, +0x28 head; the scheduler object of CAIMain at +0x30). Rebuilt: the list helpers Detach (0x5032E0: unlinks the agent when it is on this list), Unlink (0x503300), InsertSorted (0x503280: ordered by the key at +4, then the key at +0x10) and SetKey (0x503370: moves an agent when its key changes). Still original, the boundary: the constructor 0x5031B0 (calls the agent constructor 0x5030A0, then stores 0x5F59A8), Init 0x503240 (ret 0x10), the deleting destructor 0x5031D0 and the body 0x5031F0 (which calls ClearChildren 0x503350), ClearChildren 0x503350, and the tick (slot 1) 0x5033A0. Checked (2026-12-10): the Romans 1 seed trace identical with the ten hooks left out (7 of 7 lines); a mutation of InsertSorted (the list head skipped for the insert) changed all 7 seed lines, so the seed trace sees the list order; in game, Romans 1 and the random map run with 1145 of 1145 installed and no exception line.
+ */
+
 /*
  * CAIScheduler.cpp - the list helpers of CAIScheduler (CAIScheduler.hpp): the child list of the scheduler, ordered by
  * key1 then key2. Rebuilt: Detach (0x5032E0, ret 4), Unlink (0x503300, ret 4), InsertSorted (0x503280, ret 4) and

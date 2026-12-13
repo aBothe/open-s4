@@ -1,3 +1,11 @@
+/**
+ * @file CAIAgentSuicideMissions.cpp
+ * @brief CAIAgentSuicideMissions
+ * @details
+ *   `src/game/ai/CAIAgentSuicideMissions.cpp` (with `CAIAgentSuicideMissions.hpp`)
+ *   the suicide missions agent (vtable 0x5F7384), constructed inline by the owner's constructor 0x512650 (original). Rebuilt: the deleting destructor (0x512BA0), the body (0x512BC0) and the tick (slot 1, 0x5064D0: the owner's mission list, the owner-side calls 0x513CC0 and 0x513E90 and the node's virtual slots 2 and 8 stay original). Load and Save are the base's. Checked (2026-12-10, code and build only; no game run since the coordinator's stop): checkrets 0 mismatches of 1184 hooks; the Romans 1 seed trace identical with the family's 26 hooks left out (7 of 7 lines). The tick ran once in a Romans 1 start (temporary hit log, removed); which branch it took was not logged (the owner's count at +0x9C may make it the early return). Not run: the destructor (no object is deleted), the other branches.
+ */
+
 /*
  * CAIAgentSuicideMissions.cpp - CAIAgentSuicideMissions (CAIAgentSuicideMissions.hpp), the suicide missions agent (vtable
  * 0x5F7384). Rebuilt: the deleting destructor (0x512BA0), the body (0x512BC0, a jump to the base body) and the tick (slot 1,

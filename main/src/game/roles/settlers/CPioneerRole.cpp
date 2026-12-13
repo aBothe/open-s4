@@ -1,3 +1,11 @@
+/**
+ * @file CPioneerRole.cpp
+ * @brief CPioneerRole (RTTI, vtable 0x5C7CB0, role id 0xB = PIONEER; the forester's role), derived from ISelectableSettlerRole
+ * @details
+ *   `src/game/roles/settlers/CPioneerRole.cpp` (with `CPioneerRole.hpp`)
+ *   Construct (0x450DA0: ISelectableSettlerRole::Construct, the byte +0x40 (undefined in the original, stored as 0; BUGS.md row 138), the list sentinel at +0x44, dwords +0x30 and +0x34 = -1, +0x38, +0x3C, +0x48, +0x18 = 0; hooked). Its stream constructor Load (0x450F80: ISelectableSettlerRole::Load first, the byte +0x40 from the stale stream slot (BUGS.md row 140), the list sentinel, the vtable, the version 1 check, the ints +0x30 to +0x3C, the entries via `ReadEntityObject` and `PushBackEntity` (ISettlerRole.hpp; +0x48 counts them), byteC; hooked). Not rebuilt: the EH cleanup frame of 0x450F80 (0x5B35E3). Original: LogicUpdate and HandleEvent are rebuilt earlier (0x4513E0, 0x451650 are hooked). Checked: checkrets 2158 hooks, 0 mismatches; seed trace dark-test (`1-dark-test.map`) 6/6 IDENTICAL with the hook skipped and on. The loader is not run in any test.
+ */
+
 /* CPioneerRole.cpp - CPioneerRole (CPioneerRole.hpp): 0x450DA0 (Construct), 0x4513E0 (LogicUpdate) and 0x451650 (HandleEvent) */
 #include "s4.h"
 #include "game/roles/settlers/CPioneerRole.hpp"

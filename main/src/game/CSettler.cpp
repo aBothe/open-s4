@@ -1,4 +1,15 @@
-﻿/*
+﻿/**
+ * @file CSettler.cpp
+ * @brief CSettler
+ * @details
+ *   `src/game/CSettler.cpp` (with `CSettler.hpp`)
+ *   CSettler (namespace game::simulation, a MovingEntity; vtable 0x5C8238): the load constructor 0x453490, the destructor body 0x4535E0 (no EH frame, as MovingEntity's), the scalar deleting destructor 0x453470 (slot 2) and the settler pool's free 0x4536B0. Still original: the creation constructor 0x453180 (trace and SEH frame; calls 0x4533C0, 0x454010, 0x472930, 0x49A910, 0x49A730), the Save (slot 1, 0x4538D0, a debug dump), the getter (slot 0, 0x453440, returns the global 0x62A044, not identified). Checked: build, checkrets (1128 hooks, 0 mismatches), Romans 1 seed trace identical with the four hooks left out (7 of 7 lines); the destructors and the pool free run 161 times in a Romans 1 run, at the end of the mission (teardown), 155 of them with an owned role. Not exercised: the load constructor (no load in the test), and the destructor during play (no settler died in the 5 s runs)
+ *
+ *   `src/game/CSettler.cpp` (`CSettler::AllocBlock`, with `CSettler.hpp`)
+ *   `CSettler::AllocBlock` (0x453640, cdecl): the settler pool's alloc, the same as the animal pool's (refill when empty, pop the head, debug mark). Not reproduced: the original's `Sizes mismatch.` throw for a size above the block size (as in the animal pool; the settler objects fit). Checked: checkrets 0 mismatches (2121 hooks); romans1 seed trace identical with the alloc skipped and on (7 of 7).
+ */
+
+/*
  * CSettler.cpp - CSettler (CSettler.hpp): the load constructor 0x453490, the destructor body 0x4535E0, the scalar deleting
  * destructor 0x453470 (slot 2) and the settler pool's free 0x4536B0. The creation constructor 0x453180, the Save (slot 1,
  * 0x4538D0) and the getter (slot 0, 0x453440) stay original.

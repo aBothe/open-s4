@@ -1,3 +1,11 @@
+/**
+ * @file CFleeRole.cpp
+ * @brief CFleeRole
+ * @details
+ *   `src/game/roles/settlers/CFleeRole.cpp` (the constructor, with `CFleeRole.hpp`)
+ *   `CFleeRole::Construct` (0x449C20, fastcall): the base constructor 0x4586C0 (`ISettlerRole::Construct`), then the flee vtable 0x5C7000 at +0. Checked: checkrets 0 mismatches (2116 hooks); romans1 seed trace identical with the constructor skipped and on (7 of 7). Not reached by romans1.
+ */
+
 /* CFleeRole.cpp - CFleeRole (CFleeRole.hpp): 0x44A0C0 (QueueStep, slot 9), 0x44A090 (LogicStep, slot 10), 0x44A0F0
    (HandleEvent, slot 14), 0x449D60 (Begin, slot 11), 0x449DA0 (CreateTask, slot 5), 0x449C70 (ScalarDelete, slot 2),
    0x449D50 (WalkRegister, slot 3), 0x449C60 (Slot0Value, slot 0), 0x44A0E0 (Slot15), 0x44A0D0 (Release, slot 16) */

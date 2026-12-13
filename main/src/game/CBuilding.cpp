@@ -1,4 +1,12 @@
-﻿/*
+﻿/**
+ * @file CBuilding.cpp
+ * @brief CBuilding (namespace game::simulation, a subtype of ObjectBase; vtable 0x5C464C; replaces the older guess `Building.hpp`, the RTTI name is CBuilding and the size 0x68)
+ * @details
+ *   `src/game/CBuilding.cpp` (with `CBuilding.hpp`)
+ *   the creation constructor 0x41EBB0 (seven arguments; base ObjectBase::Construct, vtable, the allocator bytes of the event vector and the list (MSVC6 std::vector and std::list), from the id's low byte, the footprint from the table at 0x68CFB0, the trace line through 0x41EDD0, the position, the owner's byte, the state, the registration 0x526010, the role's slot 6), the load constructor 0x41EFF0 (base load 0x4709C0 and list load 0x47A340 by address, version 1, three ints, a ushort, the type, the role from the factory 0x425A40, the owned flag, the after-load step 0x41F880), the destructor body 0x41EE60 (the list erased through 0x420500, the owned role's slot 2, the event vector, ObjectBase::Destruct) and the scalar deleting destructor 0x41EDF0 (slot 2; the block goes to the object pool). Still original: the save (slot 1, 0x41F160), slots 0, 3, 4, 5 (0x41EDA0, 0x41F270, 0x41F2B0, 0x41F8E0), the after-load step 0x41F880, the sub-object helpers 0x420490, 0x4204B0, 0x420500, 0x4709C0, 0x47A340, the role factory 0x425A40, the type tests 0x426310, 0x426340, 0x4262E0, the registration 0x526010, the trace ring's next entry 0x41EDD0, and the creator 0x424750 and loader caller 0x409D40 (the callers of the object's constructors). Checked: build, checkrets (1154 hooks, 0 mismatches), Romans 1 seed trace identical with the six hooks left out (7 of 7 lines), and a mutant (position + 1 in the constructor) changes all 7 trace lines, so the seed sees the constructor's output. Hit log in Romans 1: the constructor and the scalar deleting destructor 19 times each. Save and load: `savetest.ps1 -Name saveR`, then `loadtest.ps1 -Save saveR`: the load constructor ran 19 times (hit log), no exception lines, the loaded mission shows its buildings and settlers (`load-game.png`). Not reached: the destructor's own thunk (the scalar deleting destructor calls it directly in C++, so its path is covered through slot 2 only). The role question is in CBuilding.hpp and REWRITE.md.
+ */
+
+/*
  * CBuilding.cpp - CBuilding (CBuilding.hpp): the creation constructor 0x41EBB0, the load constructor 0x41EFF0, the destructor body
  * 0x41EE60 and the scalar deleting destructor 0x41EDF0 (slot 2). The save (slot 1, 0x41F160), the slots 0, 3, 4, 5 and the
  * after-load step 0x41F880 stay original, as do the helpers that the bodies call by address (see the macros below).

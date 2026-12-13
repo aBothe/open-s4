@@ -1,3 +1,10 @@
+/**
+ * @file PackedTestData.hpp
+ * @brief test (not part of the game)
+ * @details
+ *   the test inputs of the packed tests: zeros, random, a small alphabet, runs and a period.
+ */
+
 /* PackedTestData.hpp - the test inputs of the packed format's tests (main/test/io): a small generator with the kinds of
  * data the records have (zeros, random bytes, a small alphabet, runs, a period). Test code only (S4R_TESTS). */
 #ifndef S4R_TEST_PACKEDTESTDATA_HPP

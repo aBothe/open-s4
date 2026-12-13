@@ -1,3 +1,10 @@
+/**
+ * @file CStateCampaign3X3.cpp
+ * @brief CGameStateHandler, CStateCampaign3X3
+ * @details
+ *   CStateCampaign3X3, "The Three Races Campaign" (dialog 8), and the campaign progress stored in Config\MiscData2
+ */
+
 /*
  * CStateCampaign3X3.cpp - CStateCampaign3X3, "The Three Races Campaign" (dialog 8), and the campaign progress stored in Config\MiscData2.cfg (0x4E9470)
  */

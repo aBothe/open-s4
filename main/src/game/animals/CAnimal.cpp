@@ -1,3 +1,13 @@
+/**
+ * @file CAnimal.cpp
+ * @brief CAnimal (RTTI CAnimal, vtable 0x5C2F90, 0xAC bytes)
+ * @details
+ *   the constructor 0x413310 (`Construct`): the moving base, the sentinel of the ring list at +0x68, the position, the flag 0x80, the kind word at +0xC, the count of the kind's table at +0x26 (`KindTableCount`, 0x586050, read from the object at 0xA32A1C). The write of the byte at +0x19 is overwritten by the position, as in the original.
+ *
+ *   `src/game/animals/CAnimal.cpp` (update)
+ *   also 0x416D10 (`AddKindTasks`, cdecl, animal and kind): the kind's tasks (types 0x11, 0x10, 6, 6 and 0x1B, with job counts from 0x586120, the graphics system, kept original as a boundary) appended to the animal's ring (the task list at +0x64/+0x68, the count at +0x6C). The default case (kinds without a case) uses the animal's pointer as the job id, as the original does (possible bug, not confirmed). Checked: the registration runs 8 times in a Romans 1 start (kinds 1, 5, 7, 9, 16; the 8 land animals), identical seed trace with and without the hook. Not verified: the content of the task lists (the teardown dump found no objects: the object table is cleared before the animal manager's teardown).
+ */
+
 /*
  * CAnimal.cpp - CAnimal (CAnimal.hpp): the constructor 0x413310, and the kind table count 0x586050.
  */

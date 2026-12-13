@@ -1,3 +1,10 @@
+/**
+ * @file CWalkingCells.cpp
+ * @brief CWalkingCells (guess, no original class)
+ * @details
+ *   the influence of the walkers on the cells, 0x51BE00: nine shorts per cell at 0x820324, the centre cell gets the delta times 8 (or the delta itself when it is below 2 in size), the eight neighbours the delta; the group value from the table at 0x8076DC. The original has no y bounds test (kept). Checked with the registry (see CWalking.cpp).
+ */
+
 /* CWalkingCells.cpp - CWalkingCells (CWalkingCells.hpp): 0x51BE00 */
 #include "s4.h"
 #include "game/movement/CWalkingCells.hpp"

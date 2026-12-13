@@ -1,3 +1,10 @@
+/**
+ * @file CSavegame.cpp
+ * @brief CStateGame
+ * @details
+ *   writing a save game: 0x4E5D10
+ */
+
 /*
  * CSavegame.cpp - writing a save game: 0x4E5D10
  *

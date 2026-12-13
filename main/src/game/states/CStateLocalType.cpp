@@ -1,3 +1,10 @@
+/**
+ * @file CStateLocalType.cpp
+ * @brief CGameStateHandler, CStateLocalType
+ * @details
+ *   CStateLocalType, the "Single Player" screen (dialog 7): campaign / free game, AI level
+ */
+
 /*
  * CStateLocalType.cpp - CStateLocalType, the "Single Player" screen (dialog 7): campaign / free game, AI level
  */

@@ -1,3 +1,11 @@
+/**
+ * @file CAIAgentTowerOccupation.cpp
+ * @brief CAIAgentTowerOccupation
+ * @details
+ *   `src/game/ai/CAIAgentTowerOccupation.cpp` (with `CAIAgentTowerOccupation.hpp`)
+ *   the tower occupation agent (vtable 0x5F7354), constructed inline by 0x512650 (original). Rebuilt: the deleting destructor (0x512B70), the body (0x512B90) and the tick (slot 1, 0x506460: the owner's tower list, the owner-side calls 0x508400 (a table lookup), 0x510440 stay original; the suspicious comparison is kept, BUGS.md 110). Load and Save are the base's. Checked (code and build only): the tick ran once in a Romans 1 start (temporary hit log, removed); a mutation of the return value (0x20 for a non-empty list) changed no seed line, so the seed does not see the return value. Not run: the destructor, the other branches.
+ */
+
 /*
  * CAIAgentTowerOccupation.cpp - CAIAgentTowerOccupation (CAIAgentTowerOccupation.hpp), the tower occupation agent (vtable
  * 0x5F7354). Rebuilt: the deleting destructor (0x512B70), the body (0x512B90, a jump to the base body) and the tick (slot 1,

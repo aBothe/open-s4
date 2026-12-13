@@ -1,3 +1,11 @@
+/**
+ * @file CDonkeyRole.cpp
+ * @brief CDonkeyRole (RTTI)
+ * @details
+ *   `src/game/roles/settlers/CDonkeyRole.cpp` (class CDonkeyRole, vtable 0x5C6D18, role id 0x14 = DONKEY)
+ *   the donkey role, partly rebuilt. Rebuilt and hooked: Construct (0x448050, the factory's type 0x14: the base constructor, the vtable, the fields zeroed; the bytes past the struct written as raw offsets), GlobalValue (0x4480D0, slot 0), RoleId (0x4480B0, slot 18), IsIdle (0x4480C0), and 0x448580, 0x448670, 0x448820, 0x448590. Original: the dump (0x4482F0, slot 1), the deleting destructor (0x4480E0, slot 2), the load constructor (0x448110), the step after a release (0x448A90, slot 9), the logic step (0x448850, slot 10), the job step (0x4486A0, slot 7), the handler (0x449490, slot 14), the check of slot 17 (0x4485E0), slot 33 (0x4493D0). Checked: checkrets 2127 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1, mayans1 (6/6 each, fast start).
+ */
+
 /* CDonkeyRole.cpp - CDonkeyRole (CDonkeyRole.hpp), partial: 0x448050, 0x4480D0, 0x4480B0, 0x4480C0, 0x448580, 0x448670, 0x448820,
    0x448590. Not rebuilt yet: the dump (0x4482F0, slot 1), the deleting destructor (0x4480E0, slot 2), the load constructor
    (0x448110), the step after a release (0x448A90, slot 9), the logic step (0x448850, slot 10),

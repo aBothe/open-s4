@@ -1,3 +1,11 @@
+/**
+ * @file CFerrySearch.cpp
+ * @brief CFerrySearch (guess: no RTTI class; the ferry ship type is not rebuilt)
+ * @details
+ *   `src/game/CFerrySearch.cpp` (with `CFerrySearch.hpp`)
+ *   Find (0x46C610, cdecl, x and y, ret 0; hooked): scans the neighbour table (0x66E6ED, count word 0x66E5C6, inclusive) for the first occupied cell (cell word 0x681E08, the cell index = width * (y + byte at ebx) + (x + byte at ebx-1)); that object is passed to the original runtime cast 0x5B03B0 (__RTDynamicCast to the ferry ship type 0x62A028 from 0x626AD8), whose result is returned even when null; otherwise null. Boundary (original): the RTTI import 0x5B03B0. Checked: checkrets 2145 hooks, 0 mismatches; dark-test seed with the hook skipped and on (see the table above).
+ */
+
 /* CFerrySearch.cpp - CFerrySearch (CFerrySearch.hpp, a guess): 0x46C610 (Find) */
 #include "s4.h"
 #include "game/CFerrySearch.hpp"

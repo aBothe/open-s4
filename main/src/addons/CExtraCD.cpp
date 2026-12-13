@@ -1,3 +1,10 @@
+/**
+ * @file CExtraCD.cpp
+ * @brief CExtraCD, CScreenManager
+ * @details
+ *   CExtraCD, the base of the add-ons ("extra CDs"): the cached detection and the screen switching. Test switch (not in the original, off by default): `S4REBUILD_FORCE_ADDONS=MissionCD2,MissionCD3` reports the named add-ons as installed, skipping their file and registry checks, so their menus can be reached on a machine without that CD (this machine has neither "Die Neue Welt" nor "Große Feldzüge"). The files of those add-ons are then missing: the menus may show missing graphics. The log names the forced add-on.
+ */
+
 /*
  * CExtraCD.cpp - CExtraCD, the base of the add-ons ("extra CDs"): the cached detection and the screen switching
  *

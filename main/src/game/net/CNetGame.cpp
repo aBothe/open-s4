@@ -1,3 +1,10 @@
+/**
+ * @file CNetGame.cpp
+ * @brief CNetGame
+ * @details
+ *   CNetGame (CNetGame.hpp): the front of the session at g_pNetGame (vtable 0x604058, RTTI name INetworkEngine); its constructor (0x57C6B0) and NetGame::Start (0x57C730, ret 0x10) are rebuilt. Start keeps five original helpers as direct calls: CGameHost ctor 0x573B00 (0x765 bytes), 0x57DCF0 (x87 arithmetic with _ftol), the netgame.ini reader 0x5754C0 (0x1A2C-byte frame), and 0x574680 / 0x5795E0 (messages on the object at +0xC, whose class is not known yet). CGameHost::SetStacksOnce (0x579620) is rebuilt in CGameHost.cpp
+ */
+
 /* CNetGame.cpp - CNetGame (CNetGame.hpp): the front of the session at g_pNetGame */
 #include "s4.h"
 #include "engine/IEventEngine.hpp"

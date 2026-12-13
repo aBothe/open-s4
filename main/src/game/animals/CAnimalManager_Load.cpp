@@ -1,3 +1,10 @@
+/**
+ * @file CAnimalManager_Load.cpp
+ * @brief CAnimalManager::LoadAnimalData (0x416390, the loader called by the original init 0x415340)
+ * @details
+ *   the animal config: 11 amounts and limits of ANIMAL_DATA (+0x100..+0x118, +0x178, the trees and land population), the map scale (tiling object, /0x6400), the 17 kinds and the 8 effects of their sections (RACE rule table at 0x7D19B4), their fields, and the lists by land type (tables at +0x60 and +0xA4). The config and the tiling object are called through their vtables. Two log calls (0x4F69B0) are the original's. Checked: Romans 1 seed trace identical with and without the hook; the loaded values (kinds, effects, list sizes, amounts: 90 dump lines) are identical with and without it (temporary dump in the teardown, removed).
+ */
+
 /*
  * CAnimalManager_Load.cpp - the animal settings of the config: CAnimalManager::LoadAnimalData (0x416390).
  *

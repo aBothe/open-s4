@@ -1,3 +1,10 @@
+/**
+ * @file CStateAOCampaignRoman.cpp
+ * @brief CStateAOCampaignRoman (0x4BF080-0x4BF3B0, vtable 0x5D84FC)
+ * @details
+ *   the Roman campaign screen (dialog 1, procedure 0x530900): factory, ctor, dtor, Run, HandleEvent, Open, InitTexts, DialogProc; 4 missions (0x1F49), back and Esc 0x1F4A, campaign 0xB. Checked in game against the original: the screen (same screenshot), mission 1 (same briefing), Esc back to the campaigns menu (same screenshot).
+ */
+
 /*
  * CStateAOCampaignRoman.cpp - CStateAOCampaignRoman, the Add-On's Roman campaign screen (dialog 1 of the add-on start
  * screens). Factory 0x4BF080, ctor 0x4BF0E0, deleting dtor 0x4BF170, dtor 0x4BF190, Run 0x4BF340, HandleEvent 0x4BF1E0,

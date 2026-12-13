@@ -1,3 +1,10 @@
+/**
+ * @file CStateAOBriefing.cpp
+ * @brief CStateAOBriefing (0x4BCAD0-0x4BE090, vtable 0x5D8250)
+ * @details
+ *   the Add-On briefing (dialog 7, procedure 0x52FC70; 0x10-byte object): campaigns 0xB..0x10, the texts (SetTexts 0x4BE090), the picture, OK (0x1F56) loads the Add-On map and starts the game, Esc and back (0x1F55) pop the campaign's screen. Checked in game: the Viking mission 1 briefing (same screenshot as the original). The OK path with a real Add-On map and the speech were not run.
+ */
+
 /*
  * CStateAOBriefing.cpp - CStateAOBriefing, the briefing of an Add-On campaign mission (dialog 7 of the add-on start
  * screens). Factory 0x4BCAD0, ctor 0x4BCFF0, deleting dtor 0x4BD2F0, dtor 0x4BD310, Run 0x4BDC30, HandleEvent 0x4BD360,

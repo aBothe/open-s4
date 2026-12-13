@@ -1,3 +1,10 @@
+/**
+ * @file CMissionCD2.cpp
+ * @brief CMissionCD2
+ * @details
+ *   CMissionCD2 (CMissionCD2.hpp): Mission CD 2 ("Die Neue Welt"), detected by the files FILES_MISSIONCD2 and the
+ */
+
 /* CMissionCD2.cpp - CMissionCD2 (CMissionCD2.hpp): Mission CD 2 ("Die Neue Welt"), detected by the files FILES_MISSIONCD2 and the registry key Extra3 */
 #include "s4.h"
 #include "addons/CMissionCD2.hpp"

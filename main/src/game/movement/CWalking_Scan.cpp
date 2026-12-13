@@ -1,3 +1,10 @@
+/**
+ * @file CWalking_Scan.cpp
+ * @brief CWalkingBase::Scan (0x524700, slot 4 of the base vtable; CWalkingNormal and CWalkingWorker keep it, Catapult and Ship have their own)
+ * @details
+ *   the neighbour scan: the six neighbours are classed by slots 5 and 6 and the flag byte 0x681E04, then the default choice (DEFAULT, 0x5249E7: the second ring and a weighted pick with one generator draw) or the candidate path (the target at +0x1C is kept, or a spiral of 466 cells is searched; the direction comes from HexDirection). The bug of row 135 is kept. Checked: the save `1-walk-test` loaded (`loadsave.ps1 -Save 1-walk-test`, Normal walkers only): the scan runs about 100 times per second of play (a temporary probe); seed traces identical with the scan on and left out (5 of 5 lines, ticks 600 to 640); a mutation of the returned direction changes the trace from tick 610 on. Not counted: which of the branches (DEFAULT, candidate path, the spiral) run in the save; only the calls were counted.
+ */
+
 /*
  * game/movement/CWalking_Scan.cpp - CWalkingBase::Scan (0x524700, thiscall, two arguments: pos, b; ret 8). Slot 4 of the
  * base vtable (0x5F937C); CWalkingNormal and CWalkingWorker keep this function, Catapult (0x525170) and Ship (0x5254D0)

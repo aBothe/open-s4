@@ -1,3 +1,10 @@
+/**
+ * @file CMapObject.cpp
+ * @brief CMapObject
+ * @details
+ *   CMapObject (CMapObject.hpp)
+ */
+
 /* CMapObject.cpp - CMapObject (CMapObject.hpp) */
 #include "s4.h"
 #include "game/CMapObject.hpp"

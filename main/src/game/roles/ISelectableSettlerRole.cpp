@@ -1,3 +1,11 @@
+/**
+ * @file ISelectableSettlerRole.cpp
+ * @brief ISelectableSettlerRole (RTTI, vtable 0x5C80DC), the base of the selectable roles (CSoldierRole, CGeologistRole, and the constructors of CDoorRole, CDarkGardenerRole and others)
+ * @details
+ *   `src/game/roles/ISelectableSettlerRole.cpp` (with `ISelectableSettlerRole.hpp`)
+ *   the interface: Construct (0x452C70: the settler base constructor, the vtable 0x5C80DC, the word +0x2C cleared; hooked), Load (0x452CC0: the stream constructor; calls ISettlerRole::Load 0x458710 first, then the vtable 0x5C80DC, a dword the original reads and does not use, and the word +0x2C; hooked; its EH frame has no cleanup and is not reproduced), SetWord20 (0x444A90), ReturnFalse (0x444AC0), ReturnZero (0x444AD0), the flag functions Flags, SetFlags, AddFlags, ClearFlags (0x452D90 to 0x452DD0), SetByKind (0x459410), GetByKind (0x459440), ResetBaseVtable (0x452CB0), the scalar deleting destructor (0x452C90). Original: the output (0x452D30), the goal check (0x452DF0), and the functions listed in the .cpp. Checked: checkrets 2154 hooks, 0 mismatches; dark-test seed trace identical with the Load hook skipped and on (6/6; one earlier run compared 5 lines of 6 because of timing, the rerun was 6/6).
+ */
+
 /* ISelectableSettlerRole.cpp - ISelectableSettlerRole (ISelectableSettlerRole.hpp): 0x444A90, 0x444AC0, 0x444AD0,
    0x452D90, 0x452DA0, 0x452DB0, 0x452DD0 (flag word), 0x459410, 0x459440, 0x452CB0, 0x452C90.
    0x452CC0 (the stream constructor, Load). Not rebuilt (original code): 0x452D30 (the output

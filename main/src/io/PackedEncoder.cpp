@@ -1,3 +1,11 @@
+/**
+ * @file PackedEncoder.cpp
+ * @brief io (class PackedEncoder, guessed name; the state of the packed format's encoder)
+ * @details
+ *   `src/io/PackedEncoder.cpp` / `.hpp`
+ *   the encoder of the packed format (see "Packed format"): the state (0x5891C0, 0x59F300, 0x59F390, 0x589210), the block writer (0x59F410, through the wrapper 0x5891F0), the literal and match emitters (0x5A0620, 0x5A06F0), the bit writer (0x5A0A00), the header (0x5A04F0), the code assignment (0x5A01F0), the counts (0x5A00D0), the shell sort (0x5A0010) and the flush (0x5A0A70). Checked: 177 inputs packed identically to the original's compressor (`build.cmd test`, `S4REBUILD_ENCTEST=1`); the save files load in the rebuilt and the original game (Romans 1, Vikings 1).
+ */
+
 /*
  * PackedEncoder.cpp - the packed format's encoder (io/PackedEncoder.hpp): the state (0x5891C0, 0x59F300, 0x59F390,
  * 0x589210), the block writer (0x59F410: a hash-chain match finder with one candidate per hash, lazy matching, a

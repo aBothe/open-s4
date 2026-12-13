@@ -1,3 +1,11 @@
+/**
+ * @file CSettlerCensus.cpp
+ * @brief CSettlerCensus (guess: the object that counts the settlers per player and kind; the lookup 0x4551D0 runs on it, its table at +0x988)
+ * @details
+ *   `src/game/CSettlerCensus.cpp` (with `CSettlerCensus.hpp`)
+ *   `CSettlerCensus::CountSettler` (0x455860): the count of (player, kind) at +0x988 (index kind + player * 0x43), then `CStatistic::CountEvent` (0x4B9020). Checked: checkrets 0 mismatches (2119 hooks); romans1 seed trace identical with the counter skipped and on. Called from 0x4551D0 (not yet rebuilt) and from about 17 other callers.
+ */
+
 /* game/CSettlerCensus.cpp - CSettlerCensus::CountSettler (0x455860). */
 #include "msvc6.h"
 #include "game/CStatistic.hpp"

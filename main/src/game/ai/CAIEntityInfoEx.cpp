@@ -1,3 +1,10 @@
+/**
+ * @file CAIEntityInfoEx.cpp
+ * @brief CAIEntityInfoEx (namespace game::ai)
+ * @details
+ *   CAIEntityInfoEx (CAIEntityInfoEx.hpp), the base of the AI entity infos (vtable 0x5F61FC, one slot): the base body (0x507FF0, stores the vtable, the destructor body of the tower info) and the scalar deleting destructor (0x508000, slot 0). The base has no instance of its own in the binary. Checked: the build and checkrets only.
+ */
+
 /* game/ai/CAIEntityInfoEx.cpp - CAIEntityInfoEx: the base body (0x507FF0) and the scalar deleting destructor (0x508000) */
 #include "s4.h"
 #include "game/ai/CAIEntityInfoEx.hpp"

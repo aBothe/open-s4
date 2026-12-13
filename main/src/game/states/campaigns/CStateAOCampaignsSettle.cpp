@@ -1,3 +1,10 @@
+/**
+ * @file CStateAOCampaignsSettle.cpp
+ * @brief CStateAOCampaignsSettle (0x4BFA40-0x4BFD70, vtable 0x5D86C4)
+ * @details
+ *   the Settle campaign screen (dialog 4, procedure 0x531360): missions 0x4D..0x50 (0x1F47), back 0x51 (0x1F52, also Esc), campaign 0xE; pushed inline from the menu's command 0x1F51. Not reached on this machine (no icon of the menu sends it). Written from the listing, not run.
+ */
+
 /*
  * CStateAOCampaignsSettle.cpp - CStateAOCampaignsSettle, the Add-On's Settle campaign screen (dialog 4 of the add-on
  * start screens). Factory 0x4BFA40, ctor 0x4BFAA0, deleting dtor 0x4BFB30, dtor 0x4BFB50, Run 0x4BFD00, HandleEvent

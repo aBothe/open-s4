@@ -1,3 +1,10 @@
+/**
+ * @file CPlayerGameData.cpp
+ * @brief CPlayerGameData (namespace game)
+ * @details
+ *   CPlayerGameData: Load 0x4B89B0 and Save 0x4B89F0 (slots 0 and 1) with their counted-block helpers 0x4B8930 and 0x4B8980. The constructor 0x4F0F90 (EH frame, vtable store) stays original. Read in full.
+ */
+
 /* game/CPlayerGameData.cpp - CPlayerGameData: Load (0x4B89B0, slot 0) and Save (0x4B89F0, slot 1), and their counted
  * block helpers LoadBlock (0x4B8930) and SaveBlock (0x4B8980). The stream is the save stream (the CMemStream of
  * io/stream, vtable 0x5C1E90): slot 0 reads bytes (stdcall: stream, buf, count), slot 1 reads a dword between two

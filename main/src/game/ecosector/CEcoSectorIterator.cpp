@@ -1,3 +1,10 @@
+/**
+ * @file CEcoSectorIterator.cpp
+ * @brief CEcoSectorIterator
+ * @details
+ *   CEcoSectorIterator (CEcoSectorIterator.hpp)
+ */
+
 /* CEcoSectorIterator.cpp - CEcoSectorIterator (CEcoSectorIterator.hpp) */
 #include "s4.h"
 #include "game/ecosector/CEcoSectorIterator.hpp"

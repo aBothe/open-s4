@@ -1,3 +1,10 @@
+/**
+ * @file winmain.cpp
+ * @brief CGameStateHandler
+ * @details
+ *   WinMain of S4_Main.exe (original at 0x582800)
+ */
+
 /*
  * winmain.cpp - WinMain of S4_Main.exe (original at 0x582800)
  *

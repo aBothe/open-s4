@@ -1,3 +1,10 @@
+/**
+ * @file CWalkingCatapult_Scan.cpp
+ * @brief CWalkingCatapult::Scan (0x525170, slot 4 of the catapult vtable 0x5F9460)
+ * @details
+ *   the catapult's neighbour scan: an interior check, the candidate (own cell or a neighbour with bit 8 and flags 7 or more), the target kept or a spiral search (second ring of 18 cells), the direction by HexDirection and the slot 5 test of that neighbour. Checked: the catapult save `1-walk-catapult-test` replayed with a click recording (left click selects, two right clicks order moves) and screenshots every 0.5 s; the catapult moves to the same end cell as the unmodified game. The seed trace does not change (no random draw in this function). Not counted: which branches run.
+ */
+
 /*
  * game/movement/CWalkingCatapult_Scan.cpp - CWalkingCatapult::Scan (0x525170, thiscall, two arguments: pos, b; ret 8;
  * slot 4 of the catapult vtable 0x5F9460). The catapult's own neighbour scan (the base's 0x524700 is not used by it).

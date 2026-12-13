@@ -1,3 +1,10 @@
+/**
+ * @file CEconomyGameInfo.cpp
+ * @brief CEconomyGameInfo
+ * @details
+ *   economy totals (0x7949B0, 0x5C bytes): constructor 0x4A92B0, size 0x4A92D0 rebuilt; the totals are filled by 0x4BA690 (not rebuilt; it calls Reset, writes +4 = 0x24 and seven 12-byte rows from +8). Called from 0x4AACA0. NOT RUN.
+ */
+
 /* game/info/CEconomyGameInfo.cpp - the constructor and the slot 1 size function of CEconomyGameInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CEconomyGameInfo.hpp"
 

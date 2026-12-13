@@ -1,3 +1,10 @@
+/**
+ * @file CMagicSpellSideBarInfo.cpp
+ * @brief CMagicSpellSideBarInfo
+ * @details
+ *   magic spell side bar entry (0x7941A8, 0x88 bytes): constructor 0x4A9330, size 0x4A9350 rebuilt. Registered by 0x4ACCE0 (command function 0x4750B0, not rebuilt). NOT RUN.
+ */
+
 /* game/info/CMagicSpellSideBarInfo.cpp - the constructor and the slot 1 size function of CMagicSpellSideBarInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CMagicSpellSideBarInfo.hpp"
 

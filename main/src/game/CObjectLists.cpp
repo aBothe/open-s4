@@ -1,3 +1,10 @@
+/**
+ * @file CObjectLists.cpp
+ * @brief CObjectLists
+ * @details
+ *   CObjectLists (CObjectLists.hpp): FirstObject (0x426020), and the object pool of the shared table (its block pool header at 0x6E4F80, the AnimalPool layout): the alloc 0x41EF40 (`AllocBlock`: the "Sizes mismatch." check, refill and debug mark through the animals' RefillPool and MarkBlock) and the free 0x41EFB0 (`FreeBlock`: the debug check 0x588910, kept original, then the head of the free list). Checked: build, checkrets (1154 hooks, 0 mismatches), Romans 1 seed trace identical with the six hooks left out (7 of 7 lines); the hit log shows the alloc 19 times in a Romans 1 run (the buildings).
+ */
+
 /* CObjectLists.cpp - CObjectLists (CObjectLists.hpp): FirstObject 0x426020, and the object pool's alloc 0x41EF40 and free 0x41EFB0.
    The pool is the block pool at 0x6E4F80 (the same code as the deco pool, CDecoObject_Pool.cpp, with another pool). */
 #include "s4.h"

@@ -1,3 +1,10 @@
+/**
+ * @file CBBObject.cpp
+ * @brief util (CBBObject)
+ * @details
+ *   CBBObject (`util/CBBObject.hpp`): the scalar deleting destructor 0x4A3010 (its only virtual function). Read in full.
+ */
+
 /* util/CBBObject.cpp - CBBObject: the scalar deleting destructor (0x4A3010, slot 0) */
 #include "s4.h"
 #include "util/CBBObject.hpp"

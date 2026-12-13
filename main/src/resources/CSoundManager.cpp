@@ -1,3 +1,10 @@
+/**
+ * @file CSoundManager.cpp
+ * @brief CGameRun, CSoundManager
+ * @details
+ *   the sound part of the game: CSoundManager (SoundManager.cpp of the original, the object
+ */
+
 /*
  * CSoundManager.cpp - the sound part of the game: CSoundManager (SoundManager.cpp of the original, the object
  * at resources::CSoundManager::Current()) and the creation of the sound engine

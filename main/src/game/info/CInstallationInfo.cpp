@@ -1,3 +1,10 @@
+/**
+ * @file CInstallationInfo.cpp
+ * @brief CInstallationInfo (namespace game::info)
+ * @details
+ *   CInstallationInfo (CInstallationInfo.hpp), the installation check object (vtable 0x5DBCA0, global at 0x7B89EC): the constructor (0x4E1990), slot 0 LoadStartupConfigs (0x4E1350), slot 1 RunStartResources (0x4E13D0), slot 2 LoadStartupGfx (0x4E1390), and their helpers LoadConfigFile (0x4E11F0) and LoadGfxIndex (0x4E1250). Slot 3 CheckInstallation (0x4E1920) and the file routine 0x4E0F60 are original. Checked: the build and checkrets only; not run in game.
+ */
+
 /* game/info/CInstallationInfo.cpp - CInstallationInfo: the constructor (0x4E1990) and the start-up loads (slots 0 to 2,
    0x4E1350, 0x4E13D0, 0x4E1390) with their helpers (0x4E11F0, 0x4E1250). The file routine 0x4E0F60 stays original. */
 #include "s4.h"

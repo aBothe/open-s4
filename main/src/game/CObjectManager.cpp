@@ -1,3 +1,11 @@
+/**
+ * @file CObjectManager.cpp
+ * @brief CObjectManager (guess: the object manager at 0xA32A2C)
+ * @details
+ *   `src/game/CObjectManager.cpp` (with `CObjectManager.hpp`)
+ *   `CObjectManager::ReleaseId` (0x455550, the update of an id with 0) `CObjectManager::RemoveFromTask` (0x476940, thiscall, ret 8: the id is erased from the task's deque list, then the object's flag 0x20000000 is cleared), and `CObjectManager::Update` (0x476070, original: the boundary). Checked: checkrets 0 mismatches (2179 hooks); not yet run in the game.
+ */
+
 /* game/CObjectManager.cpp - the object manager's calls of the release path (see CObjectManager.hpp). */
 #include "msvc6.h"
 #include "game/CObjectManager.hpp"

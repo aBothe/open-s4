@@ -1,3 +1,10 @@
+/**
+ * @file CStateMDCampaignMayan.cpp
+ * @brief CStateMDCampaignMayan (0x4D9610-0x4D9940, 0x5456B0-0x5457F0, vtable 0x5D9CA0)
+ * @details
+ *   the Mission CD's Mayan campaign screen (dialog 2, procedure 0x5457F0): factory, ctor, dtors, Run, HandleEvent (0x1B62 missions with campaign 7, 0x1B63 back), Open, InitButtons (0x5456B0), DialogProc. Checked in game: missions 1 and 2 (cheats), Esc; identical to the original. Back button 0x76D not clicked.
+ */
+
 /*
  * CStateMDCampaignMayan.cpp - CStateMDCampaignMayan, the Mission CD's Mayan campaign screen (dialog 2 of the Mission CD
  * start screens). Factory 0x4D9610, ctor 0x4D9670, dtor 0x4D9700/0x4D9720, Run 0x4D98D0, HandleEvent 0x4D9770,

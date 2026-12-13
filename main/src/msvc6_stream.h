@@ -1,3 +1,10 @@
+/**
+ * @file msvc6_stream.h
+ * @brief -
+ * @details
+ *   the MSVCP60 stream operators the game calls through its IAT, for any ostream / istream (the text save, the ostrstream, the debug dump): one function per import slot (`msvc6::OutChar`, `OutUInt`, `OutBool`, `OutInt`, `OutShort`, `OutUShort`, `OutBoolByte`, `OutPut`, and the readers `InUInt`, `InBool`, `InShort`, `InInt`, `InUShort`), and `OutSpace`, the field separator. The stream is a `void *`, each call returns it
+ */
+
 /* msvc6_stream.h - the MSVCP60 stream operators the game calls through its IAT, for any std::ostream / std::istream.
  *
  * The imports are the operators of the base classes (operator<< and operator>> of basic_ostream / basic_istream),

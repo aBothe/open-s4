@@ -1,3 +1,11 @@
+/**
+ * @file SAISquadList.cpp
+ * @brief SAISquadList
+ * @details
+ *   `src/game/ai/SAISquadList.cpp` (with `SAISquadList.hpp`)
+ *   the squad tick's value lists (0x18C bytes, five in the player's AI object at owner+0x108, +0x294, +0x420, +0x5AC, +0x738; 30 entries of id, value and a third; the time at +0x188; the layout and the names are guesses from the disassembly). Rebuilt: Refresh (0x50B6A0: entries whose value differs from 0x508230 are removed, then the time) and RemoveEntry (0x50B560). Checked: Refresh runs on every tick (Romans 1 and Vikings 1, see the CAIAgentSquads row). RemoveEntry was not instrumented: whether a removal happened in these runs is not known.
+ */
+
 /*
  * SAISquadList.cpp - SAISquadList (SAISquadList.hpp): Refresh (0x50B6A0) and RemoveEntry (0x50B560), the helpers of the
  * squad tick (0x506F80, CAIAgentSquads.cpp). Both are rebuilt; the object table value 0x508230 stays original.

@@ -1,3 +1,12 @@
+/**
+ * @file CSystemEventHandler.cpp
+ * @brief CSystemEventHandler (= CGameStateEventHandle)
+ * @details
+ *   extended: the scalar deleting destructor 0x4E9F10 (slot 1) and the body 0x4EAA00. Partly rebuilt: slot 0 (0x4E9F30) is EH-framed and stays original.
+ *
+ *   the 4-byte system event handler made at start-up (vtable 0x5DC640; the class name is a guess): its constructor (0x4E9F00)
+ */
+
 /* CSystemEventHandler.cpp - the system event handler object (CSystemEventHandler.hpp) */
 #include "s4.h"
 #include "game/CSystemEventHandler.hpp"

@@ -1,3 +1,10 @@
+/**
+ * @file CTraceRing.cpp
+ * @brief CTraceRing
+ * @details
+ *   the sync trace rings (CTraceRing)
+ */
+
 /* CTraceRing.cpp - the sync trace rings (CTraceRing) */
 #include "s4.h"
 #include "util/CTraceRing.hpp"

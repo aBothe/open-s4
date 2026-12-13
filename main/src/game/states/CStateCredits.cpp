@@ -1,3 +1,11 @@
+/**
+ * @file CStateCredits.cpp
+ * @brief CStateCredits
+ * @details
+ *   CStateCredits, the credits: four dialogs scrolling over the music of the menus
+ *
+ */
+
 /*
  * CStateCredits.cpp - CStateCredits, the credits: four dialogs scrolling over the music of the menus
  */

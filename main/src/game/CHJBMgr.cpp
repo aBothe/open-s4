@@ -1,3 +1,10 @@
+/**
+ * @file CHJBMgr.cpp
+ * @brief CHJBMgr, CTextMsgHandler
+ * @details
+ *   CHJBMgr (0x72C408): the "!hjb" cheat of a game and the check of its data file
+ */
+
 /*
  * CHJBMgr.cpp - CHJBMgr (0x72C408): the "!hjb" cheat of a game and the check of its data file
  */

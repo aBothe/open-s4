@@ -1,3 +1,10 @@
+/**
+ * @file PackedDecoderTest.cpp
+ * @brief test (not part of the game)
+ * @details
+ *   the decoder test against the original driver 0x59DD00 and wrapper 0x589250 (`S4REBUILD_DECTEST=1`, `S4REBUILD_SKIP=packed decode driver,packed decode core,packed decoder new,packed decoder delete`): compiled only by `build.cmd test`.
+ */
+
 /*
  * PackedDecoderTest.cpp - test switch (not part of the original): S4REBUILD_DECTEST=1 compares the packed decoder of the
  * original with the rebuilt one, at the start of the game (main/test, S4R_TESTS):

@@ -1,3 +1,11 @@
+/**
+ * @file CAIAgentIntruderCombat.cpp
+ * @brief CAIAgentIntruderCombat
+ * @details
+ *   `src/game/ai/CAIAgentIntruderCombat.cpp` (with `CAIAgentIntruderCombat.hpp`)
+ *   the intruder combat agent (vtable 0x5F5D58), built by 0x512650 with the name "intruder combat" (owner +0x24). Rebuilt: the constructor (0x505A60), the deleting destructor (0x505A80), the body (0x505AA0), the tick (slot 1, 0x505AB0: the owner's intruder entries at +0x978 and the slot list at +0x964; returns 0), SendToFreePlace (0x505BE0), NextScan (0x505C70: the kind index at +0x28 and the kind table 0x65E760) and ScanKind (0x505CA0: the iterator 0x509A40 and 0x509A90, the nearest slot and attack group search, the update of the target). Load and Save are the base's. Still original, the owner-side calls: 0x5082F0, 0x5082E0, 0x51DD10, 0x5085F0, 0x5080A0, 0x508400, 0x514870 (the slot list's add), 0x5084E0, 0x509A40 and 0x509A90 (the scan's iterator), 0x51DA40, 0x508AB0, 0x5084C0, 0x510460 (the owner's notify), and the owner's list calls; the iterator's own class is not rebuilt (its size is taken as 0x14 bytes, the room of the frame). Checked (2026-12-10): build, checkrets (1210 hooks, 0 mismatches); the Romans 1 seed trace identical with the four hooks left out (84 of 84 lines, 60 s of play, tick 840 reached); temporary hit logs (removed again): the tick ran 23 times, NextScan and ScanKind 69 times each, the counter was 0 every time, so the entry path, the scan's in-range branch, the target update and SendToFreePlace were not reached in Romans 1; Vikings 1 (60 s) gave the same counts. Mutation: not run, the paths that a change would show are not reached in these runs (the seed cannot see the scan: its iterator is empty). Menu run into Romans 1 (menu.ps1 -Mission romans1): 1210 of 1210 installed, roman01.map loaded, no exception line; random-map.ps1 went through.
+ */
+
 /*
  * CAIAgentIntruderCombat.cpp - CAIAgentIntruderCombat (CAIAgentIntruderCombat.hpp), the intruder combat agent (vtable
  * 0x5F5D58). Rebuilt: the constructor (0x505A60), the deleting destructor (0x505A80), the body (0x505AA0, a jump to the

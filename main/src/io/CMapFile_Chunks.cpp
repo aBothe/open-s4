@@ -1,3 +1,10 @@
+/**
+ * @file CMapFile_Chunks.cpp
+ * @brief CMapFile (chunk level of the save files)
+ * @details
+ *   the members WriteChunk (0x404AF0: the record, packed when the file's flag is set; the record's bytes and their order as in the original, the last dword zeroed, BUGS 79), WriteHeader (0x405020, the section header, chunk 0xFA) and WriteObjectChunk (0x404F80, an object's chunk through two passes of its virtual slot 1). Hook entries S4R_CMapFile_WriteChunk, _WriteSection, _WriteObject. Not yet run in the game after the rewrite of WriteChunk (the save and load tests are still to be done).
+ */
+
 /*
  * CMapFile_Chunks.cpp - the chunk writers of the save files, as members of CMapFile (io/CMapFile.hpp): the chunk
  * record (WriteChunk, the original 0x404AF0: compression and the file write, see README "Packed format"), the section

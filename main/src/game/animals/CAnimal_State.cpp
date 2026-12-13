@@ -1,3 +1,10 @@
+/**
+ * @file CAnimal_State.cpp
+ * @brief CAnimal::SetRecord (0x413950, virtual slot 32 of the animal classes: loads the animation record, the sub-state for the object manager), SetPending (0x413BC0), SetState2 (0x413C60), SetState3 (0x413CA0), SetState4 (0x413CE0), SetState5 (0x413D10): the state setters, each reading the record through the chain at +0x58
+ * @details
+ *   Boundary: the object manager's 0x470C70 (called by SetRecord and SetState5). Checked: `checkrets.py` 0 mismatches of 869 hooks; the hunt test map (`seedrun.ps1 -Mission hunt -Skip` the six): 62 of 62 trace lines identical; with the rebuilt setters the calls were: SetRecord 146, SetState2 47, SetPending 69, SetState3 2, SetState4 1, SetState5 1 (temporary logs, removed).
+ */
+
 /*
  * game/animals/CAnimal_State.cpp - the animation states of the animals: CAnimal::SetRecord (0x413950, virtual slot 32 of
  * the animal classes), SetPending (0x413BC0), SetState2 (0x413C60), SetState3 (0x413CA0), SetState4 (0x413CE0) and

@@ -1,3 +1,10 @@
+/**
+ * @file CStateSlideshow.cpp
+ * @brief CStateSlideshow (0x4DC8E0-0x4DCD70, vtable 0x5DA3B0)
+ * @details
+ *   the slideshow: parameter 0 is the startup state (STATE_STARTUP, before the videos and the main menu), parameter 1 is pushed by the main menu and opens DEMO.HTM with the shell when it ends (0x4ED430, not run in the tests). The surface of the slides (0x4E1DB0, original) fails on this machine, so the state ends at once: the same as the original (main menu at 1 s in both). A key 0x20 or a click ends it. Checked: start with the main menu, same screenshot as the original at 1 s.
+ */
+
 /*
  * CStateSlideshow.cpp - CStateSlideshow, the startup slides (parameter 0) and the demo page state (parameter 1)
  */

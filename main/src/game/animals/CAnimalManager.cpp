@@ -1,3 +1,10 @@
+/**
+ * @file CAnimalManager.cpp
+ * @brief CAnimalManager (guess, no RTTI; the global at 0x68CDB8)
+ * @details
+ *   the teardown 0x4157E0 (`Clear`): frees the quota object at +0x184 and the two tables of 17 entries (+0x60, +0xA4). Called from 0x4E5331 and 0x414DC6. The init 0x415340 is still original. Checked: Romans 1 seed trace identical with and without the hooks; the teardown runs twice in that run (with and without a quota object, temporary log, removed).
+ */
+
 /*
  * CAnimalManager.cpp - CAnimalManager (CAnimalManager.hpp): the teardown 0x4157E0. The manager is the global at
  * 0x68CDB8; the init 0x415340 is still original. The loader 0x416390 is in CAnimalManager_Load.cpp.

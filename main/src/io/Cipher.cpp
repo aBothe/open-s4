@@ -1,3 +1,10 @@
+/**
+ * @file Cipher.cpp
+ * @brief io (class CBlockCipher, BaseLib)
+ * @details
+ *   the keystream cipher as the class CBlockCipher: the constructor (0x589290) sets the state, Byte (0x589600) xors the next keystream byte into a buffer; DecryptWithKey sets it up with a key string and runs it over a buffer. MapDecrypt (0x4E98C0) is called by the loaders 0x4E95C3 / 0x4E980A on a 16-byte config value at 0x7B8D10 (read from MISCDATA2 Data04 / Data01), not on the map file. ArchiveDecrypt (0x59E910, key "01234567890123456789") is called only for encrypted archive and packed records (from 0x59CEFE, 0x59DCDF, and the packed driver 0x59DD00); the hook was at 0x59E930, a call inside that function, until the decoder test found it (see the decoder row). The key setup (0x589340, boundary) is kept original. Checked: seed traces of Romans 1 identical with and without the rebuilt cipher (7 of 7 lines). Scripts in game.lib are plain Lua when Lua receives them (captured with a temporary hook on 0x5A75A0): the archive read decodes the packed data first (0x59DB70).
+ */
+
 /*
  * Cipher.cpp - the keystream cipher of the game's map and script files (BaseLib), and the decryptions that use it
  */

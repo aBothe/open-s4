@@ -1,3 +1,10 @@
+/**
+ * @file CInfoExchangeInt.cpp
+ * @brief CInfoExchangeInt
+ * @details
+ *   exchange info record, internal (0x7940E0, 0xC bytes): constructor 0x4A8CE0, size 0x4A8D00 rebuilt. Written by the event handler 0x41F960 (not rebuilt): +4 = 10, +8 = 0 or 1. NOT RUN.
+ */
+
 /* game/info/CInfoExchangeInt.cpp - the constructor and the slot 1 size function of CInfoExchangeInt (RTTI); the vtable and the object are in the header. */
 #include "game/info/CInfoExchangeInt.hpp"
 

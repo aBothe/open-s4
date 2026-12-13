@@ -1,3 +1,11 @@
+/**
+ * @file CAIAgentEvaluation.cpp
+ * @brief CAIAgentEvaluation
+ * @details
+ *   `src/game/ai/CAIAgentEvaluation.cpp` (with `CAIAgentEvaluation.hpp`)
+ *   the player evaluation agent (vtable 0x5F5C54), the sub-object of the AI manager at +0x5C (0x2C bytes: index +0x24, entries +0x28, 0x58 bytes per player). Rebuilt: the constructor (0x505440, called by the rebuilt CAIMain constructor), the deleting destructor (0x505470), the body (0x505490) and the tick (slot 1, 0x5054A0: the next player, the per-player evaluation, and "Evaluating player %i" in the second sync trace ring 0x65D58C). Load and Save are the base's (slots 3 and 4). Original, the boundary: the per-player evaluation 0x50A4E0 (called with the entry and the player). Checked (2026-12-10): checkrets (0 mismatches of 1158 hooks); the Romans 1 seed trace identical with the family's 13 hooks left out (7 of 7 lines); the mutation of the tick (the per-player call left out) changed no seed line, so the seed does not see the evaluation; in game, Romans 1 with a temporary hit log (removed again): the constructor once, the tick 6 times in about 5 s; the destructor body and the deleting destructor were not reached.
+ */
+
 /*
  * CAIAgentEvaluation.cpp - CAIAgentEvaluation (CAIAgentEvaluation.hpp), the player evaluation agent (vtable 0x5F5C54),
  * the sub-object of the AI manager. Rebuilt: the constructor (0x505440), the deleting destructor (0x505470), the body

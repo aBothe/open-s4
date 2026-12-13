@@ -1,3 +1,10 @@
+/**
+ * @file CStateLoadType.cpp
+ * @brief CGameStateHandler, CStateLoadType
+ * @details
+ *   CStateLoadType, the kind of save game (dialog 5)
+ */
+
 /*
  * CStateLoadType.cpp - CStateLoadType, the kind of save game (dialog 5)
  */

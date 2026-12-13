@@ -1,3 +1,10 @@
+/**
+ * @file dllmain.cpp
+ * @brief CAddOn, CClient, CClientList, CEcoSector, CEcoSectorIterator, CEcoSectorManager
+ * @details
+ *   S4Rebuild.dll: installs the rebuilt functions into S4_Main.exe.
+ */
+
 /*
  * dllmain.cpp - S4Rebuild.dll: installs the rebuilt functions into S4_Main.exe.
  *

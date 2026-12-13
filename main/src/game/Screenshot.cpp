@@ -1,3 +1,10 @@
+/**
+ * @file Screenshot.cpp
+ * @brief -
+ * @details
+ *   the screenshot (0x4E0660) and the grab of the window into a 16 bit buffer (0x4E0A90)
+ */
+
 /*
  * Screenshot.cpp - the screenshot key: the client area of the main window is copied (GDI) into a 16 bit
  * buffer and written as Grab\frameNNNNNN.bmp, the first number that does not exist yet.

@@ -1,3 +1,10 @@
+/**
+ * @file CGameRun.cpp
+ * @brief CGameRun, CStateGame, CStatistic, CTextMsgHandler
+ * @details
+ *   one game tick: CGameRun::Run (0x4E5030)
+ */
+
 /*
  * CGameRun.cpp - one game tick: CGameRun::Run (0x4E5030)
  *

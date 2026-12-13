@@ -1,3 +1,10 @@
+/**
+ * @file CPersistence.cpp
+ * @brief CPersistence (CPersistence.hpp, guess: the base of the persistent objects, vtable 0x5C2224)
+ * @details
+ *   `ConstructBase` (the base part of 0x488090): the vtable, the two bytes (+4, +5), the map header with the shared nil node (guess: the std::map pattern of CConfigManager, nil at 0x77985C, refcount 0x779858 under _Lockit).
+ */
+
 /*
  * CPersistence.cpp - the base part of the persistent objects (CPersistence.hpp).
  *

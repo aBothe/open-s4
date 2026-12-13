@@ -1,3 +1,10 @@
+/**
+ * @file HexDistance.cpp
+ * @brief util::HexDistance (0x51BCA0, namespace util), util::HexDirection (0x51BBE0)
+ * @details
+ *   the hex distance of two x, y differences (the larger absolute value when the signs agree, the sum when they differ). HexDirection gives the direction of an offset as a byte of the eight-entry table at 0x5F8000 (three signed comparisons). Shared by many callers (not owned by the path search). Checked with the seed traces of romans1, vikings1 and mayans1 (the walk's callers, see CWalking_Walk.cpp).
+ */
+
 /*
  * util/HexDistance.cpp - HexDistance (0x51BCA0), see HexDistance.hpp.
  */

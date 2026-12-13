@@ -1,3 +1,11 @@
+/**
+ * @file CPortInfo.cpp
+ * @brief CPortInfo (namespace game::info; info record at 0x00794660, vtable 0x005D73CC, size 0x34)
+ * @details
+ *   `src/game/info/CPortInfo.cpp` (with `CPortInfo.hpp`)
+ *   the constructor 0x004A8E60 (`Construct`, hooked) and the slot-1 size function 0x004A8E80 (`GetSize`, hooked); the readers (unnamed code) stay original.
+ */
+
 /* game/info/CPortInfo.cpp - the constructor and the slot-1 size function of the info record CPortInfo (vtable 0x005D73CC,
    object 0x00794660). Both are rebuilt from the original code: the constructor 0x004A8E60, the size function
    0x004A8E80. */

@@ -1,3 +1,11 @@
+/**
+ * @file CCallReport.cpp
+ * @brief CCallReport (guess: no RTTI; the report object at 0x72C450, ROLE_STAT_OBJECT)
+ * @details
+ *   `src/game/roles/CCallReport.cpp` (with `CCallReport.hpp`)
+ *   Report (0x455660, thiscall, id, x, y; ret 0xC, hooked): searches the 1000-entry neighbour table at 0x66E6ED (pairs of signed bytes, x then y, 4 bytes a step) for the first free cell (inside the square map, no id in the cell word 0x681E08, the record of the cell at 0x681DFC with a non-zero low word in the record table at 0x9040FC, 20 bytes a record). The id goes into the cell, the settler (g_objects[id]) gets pos = (x << 16) + y, and it sends its own goal (GoalTable::SendOwnGoal, rebuilt). Boundary (original): none (the goal send is rebuilt). Note: the packed pos here is (x << 16) + y, while ObjectBase.hpp names x in bits 4..15 and y in 20..31: one of the two is wrong and is not yet settled. Callers still original: CPioneerRole and CPriestRole (the ORIG macros; they reach the hook through the original entry). Checked: checkrets 2145 hooks, 0 mismatches; dark-test seed 6/6 IDENTICAL with the hook skipped and on (the test may not reach it). The x and y arguments were swapped in the first commit (fixed: nx = y + byte at ebx, ny = x + byte at ebx-1).
+ */
+
 /* CCallReport.cpp - CCallReport (CCallReport.hpp, a guess): 0x455660 (Report) */
 #include "s4.h"
 #include "game/roles/CCallReport.hpp"

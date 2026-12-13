@@ -1,3 +1,11 @@
+/**
+ * @file CAIAgentThieves.cpp
+ * @brief CAIAgentThieves
+ * @details
+ *   `src/game/ai/CAIAgentThieves.cpp` (with `CAIAgentThieves.hpp`)
+ *   the thieves agent (vtable 0x5F736C), constructed inline by 0x512650 (original). Rebuilt: the deleting destructor (0x512C90), the body (0x512CB0) and the tick (slot 1, 0x506440: the stub that returns 0, kept, see BUGS.md 109). Load and Save are the base's. Checked (code and build only): the tick ran once in a Romans 1 start (temporary hit log, removed); the seed does not see the tick. Not run: the destructor.
+ */
+
 /*
  * CAIAgentThieves.cpp - CAIAgentThieves (CAIAgentThieves.hpp), the thieves agent (vtable 0x5F736C). Rebuilt: the deleting
  * destructor (0x512C90) and the body (0x512CB0, a jump to the base body). The constructor is inline in the owner's

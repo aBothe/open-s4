@@ -1,3 +1,10 @@
+/**
+ * @file CBuildingSiteInfo.cpp
+ * @brief CBuildingSiteInfo
+ * @details
+ *   building site info record (0x794AF0, 0x24 bytes): constructor 0x4A8D60, size 0x4A8D80 rebuilt. Its address is the data word of an event at 0x42D8BA. NOT RUN.
+ */
+
 /* game/info/CBuildingSiteInfo.cpp - the constructor and the slot 1 size function of CBuildingSiteInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CBuildingSiteInfo.hpp"
 

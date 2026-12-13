@@ -1,3 +1,10 @@
+/**
+ * @file CStateLoadGame.cpp
+ * @brief CGameStateHandler, CStateLoadGame
+ * @details
+ *   CStateLoadGame, the list of saves (dialog 6); OK loads the chosen one (SaveLoader.cpp)
+ */
+
 /*
  * CStateLoadGame.cpp - CStateLoadGame, the list of saves (dialog 6); OK loads the chosen one (SaveLoader.cpp)
  */

@@ -1,3 +1,10 @@
+/**
+ * @file CAIAgentGardeners.cpp
+ * @brief CAIAgentGardeners (namespace game::ai)
+ * @details
+ *   the deleting destructor 0x512C00, the body 0x512C20 (jump to 0x5030F0) and the stub tick 0x505800 (slot 1; the same stub as CAIAgentThieves, BUGS 109). The constructor is inline in the owner's constructor (0x512650), so it is not rebuilt.
+ */
+
 /*
  * CAIAgentGardeners.cpp - CAIAgentGardeners (CAIAgentGardeners.hpp), the gardeners agent (vtable 0x5F73B4). Rebuilt: the
  * deleting destructor (0x512C00), the body (0x512C20, a jump to the base body) and the tick (slot 1, 0x505800, a stub that

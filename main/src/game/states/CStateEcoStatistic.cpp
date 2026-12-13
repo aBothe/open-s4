@@ -1,3 +1,10 @@
+/**
+ * @file CStateEcoStatistic.cpp
+ * @brief CStateEcoStatistic
+ * @details
+ *   CStateEcoStatistic, the statistics of an economy game after the end (dialog 0x16, procedure 0x542C60 original; state factory 0x4C3780, vtable 0x5D8DE4): the GUI and the Esc keys (bug 11), a frame at most every 30 ms. Checked: the build, the main menu start (659 of 659 hooks installed); the screen itself was not reached (needs an economy game to end).
+ */
+
 /*
  * CStateEcoStatistic.cpp - CStateEcoStatistic, the statistics of an economy game (dialog 0x16)
  */

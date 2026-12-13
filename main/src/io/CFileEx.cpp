@@ -1,3 +1,10 @@
+/**
+ * @file CFileEx.cpp
+ * @brief CFile, CFileEx
+ * @details
+ *   BaseLib's CFileEx (..\BaseLib\Include\FileEx.h): CFile + virtual base IFileEx; reads from disk or the
+ */
+
 /*
  * CFileEx.cpp - BaseLib's CFileEx (..\BaseLib\Include\FileEx.h): CFile + virtual base IFileEx; reads from disk or the
  * game's archive, can memory-map a file (see CFile.cpp for the common notes)

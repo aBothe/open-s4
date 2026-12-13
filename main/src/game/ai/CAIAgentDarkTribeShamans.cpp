@@ -1,3 +1,11 @@
+/**
+ * @file CAIAgentDarkTribeShamans.cpp
+ * @brief CAIAgentDarkTribeShamans
+ * @details
+ *   `src/game/ai/CAIAgentDarkTribeShamans.cpp` (with `CAIAgentDarkTribeShamans.hpp`)
+ *   the Dark Tribe's shamans agent (vtable 0x5F71F0). Constructor inline in 0x511040 (store at 0x5110F9). Rebuilt: the deleting destructor (0x511450), the body (0x511470) and the tick (slot 1, 0x504E10: the list at owner+0xE0; a draw (lastTime + 200) for the nodes with the kind bits 0x10 and no bit 0x4000000; the position pair through 0x514A30 and 0x511B50 with 15 and 120; the order (slot 8) with 1). Kept as calls: 0x514A30, 0x511B50. Load and Save are the base's. Checked: build, checkrets, the seed check (84 of 84), in game: Romans 1 (1269 of 1269), Dark Tribe mission 2 (`dark02.map`): the tick runs (hit log); the order was not reached in 25 s (not run).
+ */
+
 /*
  * CAIAgentDarkTribeShamans.cpp - CAIAgentDarkTribeShamans (CAIAgentDarkTribeShamans.hpp), the shamans agent of the Dark
  * Tribe's AI (vtable 0x5F71F0). Rebuilt: the deleting destructor (0x511450), the body (0x511470) and the tick (slot 1, 0x504E10).

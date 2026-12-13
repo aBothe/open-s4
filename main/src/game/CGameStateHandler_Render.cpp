@@ -1,3 +1,10 @@
+/**
+ * @file CGameStateHandler_Render.cpp
+ * @brief -
+ * @details
+ *   CGameStateHandler, the render part: creating and configuring GfxEngine.dll's
+ */
+
 /*
  * CGameStateHandler_Render.cpp - CGameStateHandler, the render part: creating and configuring GfxEngine.dll's
  * IGfxEngine, the GUI graphics manager, switching between the 800x600 menus and the game

@@ -1,3 +1,10 @@
+/**
+ * @file CMapHeader.cpp
+ * @brief CMapHeader
+ * @details
+ *   CMapHeader (CMapHeader.hpp)
+ */
+
 /* CMapHeader.cpp - CMapHeader (CMapHeader.hpp) */
 #include "s4.h"
 #include "addons/CMissionCD.hpp"

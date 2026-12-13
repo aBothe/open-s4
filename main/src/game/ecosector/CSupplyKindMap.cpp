@@ -1,3 +1,10 @@
+/**
+ * @file CSupplyKindMap.cpp
+ * @brief CSupplyKindMap (CSupplyKindMap.hpp, guess: the std::map of the kind tables, MSVC6 _Tree layout, nil 0x779864)
+ * @details
+ *   `Destroy` (0x48C6F0, hook): erase all elements, free the header, release the shared nil node. Boundary: the tree internals 0x48E0F0, 0x48E1E0, 0x48DC00 are original. The initializers call it directly.
+ */
+
 /*
  * CSupplyKindMap.cpp - the clear-and-release part of the kind map (CSupplyKindMap.hpp), 0x48C6F0.
  *

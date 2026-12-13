@@ -1,3 +1,10 @@
+/**
+ * @file CTextMsgHandler.cpp
+ * @brief CTextMsgHandler
+ * @details
+ *   the message line of the game screen (CTextMsgHandler, 0x4F5850-0x4F6730)
+ */
+
 /*
  * CTextMsgHandler.cpp - the message line of the game screen (CTextMsgHandler, 0x4F5850-0x4F6730)
  *

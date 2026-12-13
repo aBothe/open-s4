@@ -1,3 +1,11 @@
+/**
+ * @file CGeologistRole.cpp
+ * @brief CGeologistRole (RTTI, vtable 0x5C7424, role id 0xC; the geologist), derived from ISelectableSettlerRole
+ * @details
+ *   `src/game/roles/settlers/CGeologistRole.cpp` (with `CGeologistRole.hpp`)
+ *   Construct (0x44C8D0: ISelectableSettlerRole::Construct, the byte +0x30 (undefined in the original, stored as 0; BUGS.md row 138), the list sentinel at +0x34, the dword +0x38 = 0; hooked). Its stream constructor Load (0x44CA90: ISelectableSettlerRole::Load first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the list sentinel, the vtable, the version 1 check, the entries via `ReadEntityObject` and `PushBackEntity` (ISettlerRole.hpp), byteC and the ints +0x3C to +0x4C; hooked). Not rebuilt: the EH cleanup frame of 0x44CA90 (0x5B3493). Original: the destructor, the save, the state machines (see the .cpp header). Checked: checkrets 2157 hooks, 0 mismatches; seed trace dark-test (`1-dark-test.map`) 6/6 IDENTICAL with the hook skipped and on. The loader is not run in any test.
+ */
+
 /* CGeologistRole.cpp - CGeologistRole (CGeologistRole.hpp): 0x44C8D0 (Construct), 0x44C950 (TypeId), 0x44C940 (Kind), 0x44CDC0 (BeginWalk),
    0x44CE10 (CreateWalk), 0x452D90, 0x452DA0, 0x452DB0, 0x452DD0 (the flag word), 0x44CA90 (Load, the stream constructor).
    Not rebuilt yet (original code, see the header): the destructor 0x44C960 with its body 0x44C980,

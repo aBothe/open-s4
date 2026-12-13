@@ -1,3 +1,10 @@
+/**
+ * @file CStateGame_Options.cpp
+ * @brief CStateGame
+ * @details
+ *   CStateGame: the in-game options (graphics, sound, messages, scrolling)
+ */
+
 /*
  * CStateGame_Options.cpp - CStateGame: the in-game options (graphics, sound, messages, scrolling)
  *

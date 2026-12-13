@@ -1,3 +1,10 @@
+/**
+ * @file CFile.cpp
+ * @brief CFile
+ * @details
+ *   BaseLib's file classes CFile and CFileEx (..\BaseLib\Include\File.h, FileEx.h)
+ */
+
 /*
  * CFile.cpp - BaseLib's file classes CFile and CFileEx (..\BaseLib\Include\File.h, FileEx.h)
  *

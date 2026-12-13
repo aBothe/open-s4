@@ -1,3 +1,10 @@
+/**
+ * @file CWalking_Walk.cpp
+ * @brief CWalkingBase::Walk (0x523EA0, slot 3 of all five walker vtables)
+ * @details
+ *   the walker's state machine: one call runs up to 32 steps; the state is the dword at +0x08 and the jump table 0x5246D8 gives the states 0 to 9 (one function per state: the scan (slot 4) for 0, 2 and 5, the fixed results for 1 and 4, the spread of the job list (SpreadJob 0x523B20) and the back-step for 3 and 6, GoalCheck for 7, FindPath (0x518730) into the path ring for 8, the path ring and the search (slot 17, the CAStar64 wrapper) for 9). The ship's checks (kind 4) are in WalkShip. Checked: romans1, vikings1 and mayans1 seed traces identical with Walk and HexDirection skipped (7 of 7 each); a mutation that swaps state 6's targets changes 3 of 7 romans1 lines; the viking boat test (viking-ship-move.ps1) with the hooks on and off: 8 of 8 tick lines identical, no crash. Counted (temporary logs, removed): the viking boat test runs the ship branch (kind 4) 8 times, in state 6, and the ship also runs states 3, 8 and 9 (1 to 8 times each); romans1 and the boat test together never run states 1, 2, 4 and 5. The sub-branches that depend on the path ring (state 9 with a job list) are verified by reading only.
+ */
+
 /*
  * game/movement/CWalking_Walk.cpp - CWalkingBase::Walk (0x523EA0, slot 3 of all five walker vtables): the walker's state
  * machine. A call runs up to 32 steps; the state is the dword at +0x08 (State / SetState) and the jump table at 0x5246D8

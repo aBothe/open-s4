@@ -1,3 +1,11 @@
+/**
+ * @file ObjectBase_Load.cpp
+ * @brief ObjectBase (guess, see above)
+ * @details
+ *   `src/game/ObjectBase_Load.cpp` (with `ObjectBase.hpp`)
+ *   Load (0x472610, thiscall, one stream argument; ret 4, hooked): the loader constructor, the reverse of Save. It sets the vtable and field1C = 0xFFFF, then reads the record version (must be 2, else the invalid-entity-version throw; ObjectBase_Save writes it first), then id, word0C, pos, and three bytes (byte21, kind, byte20) through the MSVCP60 stream imports, then field14 and serial; field10 = 0; registers the object through 0x475FE0 (original, the object table, with no new serial). The original's EH frame (fs:0) is not reproduced: a stream exception propagates without the original's frame restore. Boundary (original): 0x475FE0 and the MSVCP60 stream imports. Checked: checkrets 2149 hooks, 0 mismatches; dark-test seed with the hook skipped and on IDENTICAL (the dark test probably does not load a save, so this path is not exercised by it).
+ */
+
 /*
  * ObjectBase_Load.cpp - ObjectBase::Load, the loader constructor 0x472610 (the reverse of ObjectBase::Save).
  *

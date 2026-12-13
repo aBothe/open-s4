@@ -1,3 +1,10 @@
+/**
+ * @file CGoodDistributionInfo.cpp
+ * @brief CGoodDistributionInfo
+ * @details
+ *   good distribution info (0x794398, 0x44 bytes): constructor 0x4A9260 (reached from the stub 0x4A9250; leaves eax 0, which the rebuild does not) and size 0x4A9290 rebuilt. Field +0x3C is written by 0x4AB5E0 (not rebuilt). NOT RUN.
+ */
+
 /* game/info/CGoodDistributionInfo.cpp - the constructor and the slot 1 size function of CGoodDistributionInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CGoodDistributionInfo.hpp"
 

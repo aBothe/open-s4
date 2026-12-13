@@ -1,3 +1,11 @@
+/**
+ * @file SAIOwnerIterator.hpp
+ * @brief SAIOwnerIterator, SAIOwnerNode
+ * @details
+ *   `src/game/ai/SAIOwnerIterator.hpp`, `SAIOwnerNode.hpp`
+ *   the owner's list iterator (two dwords: cur at +0, next at +4; Begin = 0x514FC0 with the base owner+0x5C and the bucket 2, so the list head is owner+0xCC; Next = 0x514FE0: the next node whose +0xC is above 0, kept as the original's call) and the node record of the lists (vtable, type +0x08, active count +0x0C, the pointer to the id word +0x10, next +0x24, the byte +0x37, flags +0x38, id +0x3C, last time +0x44; the key is the slot 4 call with 2, the order the slot 8 call with three arguments). Shared by the three helper files.
+ */
+
 /* game/ai/SAIOwnerIterator.hpp - SAIOwnerIterator: the iterator over one of the owner's node lists, a stack object of two
    dwords (cur at +0, next at +4). The original's functions are kept (they belong to the owner's list code, outside the
    attack family): 0x514FC0 (Begin: cur = 0, next = the bucket of the list: owner + 0x5C + 0x68 + index * 4, called with the

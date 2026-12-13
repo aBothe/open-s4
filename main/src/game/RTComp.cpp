@@ -1,3 +1,10 @@
+/**
+ * @file RTComp.cpp
+ * @brief -
+ * @details
+ *   the loader of RTComp.dll (0x4ECA70)
+ */
+
 /*
  * RTComp.cpp - the run-time compiler library RTComp.dll, loaded by the start-up (CGameStateHandler::Init).
  * The handle is g_hStateModule (FreeLibrary at shutdown), the instance g_stateModuleAux.

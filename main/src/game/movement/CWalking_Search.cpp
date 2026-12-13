@@ -1,3 +1,10 @@
+/**
+ * @file CWalking_Search.cpp
+ * @brief CWalkingBase::Search (0x523A00, slot 17 of the base and Normal) and CWalkingWorker::Search (0x524EE0)
+ * @details
+ *   the search wrappers: each forwards (start, goal, out) to the CAStar64 search on its fixed object (0x81FE00 base and Normal, 0x81FDF0 Worker) and returns the byte result. Checked: the save 1-walk-test with the wrappers on and skipped: seed traces identical (8 of 8 lines); a mutation that makes the search report failure changes the trace from the first search on, so the searches run in the save and matter.
+ */
+
 /*
  * game/movement/CWalking_Search.cpp - the walkers' search wrappers. CWalkingBase slot 17 (0x523A00, thiscall, three
  * arguments: start, goal, out; ret 0xC) and the Worker's (0x524EE0, the same shape). Each one ignores its own object and

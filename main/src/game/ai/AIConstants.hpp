@@ -1,3 +1,10 @@
+/**
+ * @file AIConstants.hpp
+ * @brief (constants)
+ * @details
+ *   the game addresses and layouts that the attack family's files share: the random block 0x7D894C (pointer) and the tick 0x7D8950; the player records at 0x805F50 (stride 0x17C; P[0] count, P[1] time (times 840), P[2] chance, P[3] and P[4] strengths); the team table 0x8076DC, the player mask table 0x807700 and the search mask table 0x807724 (by flags & 0xF); the kind records at 0x7D89B0 (stride 0x58); the trace ring 0x65D588; the owner's offsets (player object +4, limit base +0xA0, list base +0x5C, entries +0x5B0 and +0x5C0, list head +0xCC).
+ */
+
 /* game/ai/AIConstants.hpp - the game addresses and layouts that the files of game/ai share (the attack family and its
    helpers). Namespace game::ai (the addresses are macros, so the namespace only holds the layout constants).
    The per-player records and tables are indexed by the player index p (owner+4 -> +0xC) of the player's AI object. */

@@ -1,4 +1,11 @@
-﻿/*
+﻿/**
+ * @file CAStar64SelfTest.cpp
+ * @brief the self-test of the search and the costs (synthetic 128x64 map, globals saved and restored, 18 checks)
+ * @details
+ *   run only in the test build (`build.cmd test`) when `S4REBUILD_SELFTEST=astar` is set; logs "CAStar64 selftest: ..." lines to Exe\S4Rebuild.log
+ */
+
+/*
  * game/astar/CAStar64SelfTest.cpp - the self-test of the window search (see CAStar64SelfTest.hpp).
  *
  * The path is written backwards from the goal (BackStep): the k-th written direction is the step into the cell before it,

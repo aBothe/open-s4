@@ -1,3 +1,13 @@
+/**
+ * @file CMessageStack.cpp
+ * @brief CMessageStack, CMessageStacks
+ * @details
+ *   `src/game/net/CMessageStack.cpp`, `src/game/net/CMessageStacks.cpp`
+ *   the scalar deleting destructors and destructor bodies: 0x57D4F0 and 0x57D510; 0x57DD60 and 0x57DD80. Read in full.
+ *
+ *   CMessageStack (CMessageStack.hpp)
+ */
+
 /* CMessageStack.cpp - CMessageStack (CMessageStack.hpp) */
 #include "s4.h"
 #include "game/net/CMessageStack.hpp"

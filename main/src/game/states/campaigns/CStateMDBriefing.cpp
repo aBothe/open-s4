@@ -1,3 +1,10 @@
+/**
+ * @file CStateMDBriefing.cpp
+ * @brief CStateMDBriefing (0x4D7D30-0x4D8D70, 0x545170-0x5452D0, vtable 0x5D9BBC)
+ * @details
+ *   the briefing of a Mission CD campaign mission (campaigns 5..10, dialog 5 of the Mission CD screens, procedure 0x5452D0): the factory 0x4D7D30, constructor, dtor, Run, HandleEvent (Esc and command 0x1B75 push the campaign screen; OK 0x1B76 loads the mission map and starts the game, with the Mission CD's error screens), Open, CreateGui, the texts and the picture (0x4D8D70, 0x5451C0), the map file formats (static initializer 0x4D7D90) and the dialog's scroller (static initializer 0x545170). Boundary (original): the Mission CD's ShowStartScreen/ShowMainScreen, the GUI, sound and graphics engines, FindFile, CGameSettings::LoadMap (0x4EE590), GetPlayerName 0x4BDAE0, the error dialog 0x53EF70. Checked in game: "Mission CD", the Roman campaign screen and "1st Roman Mission" open the briefing with the same texts, picture and layout as the original; OK starts Roman mission 1; Esc returns to the Roman campaign screen.
+ */
+
 /*
  * CStateMDBriefing.cpp - CStateMDBriefing, the briefing of a Mission CD campaign mission (dialog 5 of the Mission CD's
  * screens, procedure 0x5452D0). OK loads the mission map and starts the game; Esc and the back button return to the

@@ -1,4 +1,11 @@
-﻿/*
+﻿/**
+ * @file ScriptLibraries.cpp
+ * @brief free functions of the script code (namespace game::script)
+ * @details
+ *   the command libraries the scripts see as Lua tables (Buildings, Settlers, Vehicles, Dialog, Game ...): the walkers 0x4875F0 (constant tables with a name prefix, the numbers of the libraries) and 0x487750 (function tables), with their helpers 0x47F3F0 (library function), 0x47F4D0 (library number), 0x47F490 (function table), 0x47F540 (number table), 0x47F580 (constant table). Checked: 977 hooks with 0 stack mismatches; Tutorial 12 (`S4REBUILD_MAP`) seed trace identical with the seven hooks left out. The table contents are read from the disassembly, not yet checked by a script that calls them.
+ */
+
+/*
  * ScriptLibraries.cpp - the command libraries of the game's Lua scripts: the Lua tables Buildings, Settlers, Vehicles,
  * Dialog ... that the scripts call (their functions are the rebuilt commands; their constants are the game's numbers).
  * Helpers: 0x47f3f0 (a library function), 0x47f4d0 (a library number), 0x47f490 (a table of library functions),

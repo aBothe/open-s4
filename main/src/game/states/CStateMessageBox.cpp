@@ -1,3 +1,11 @@
+/**
+ * @file CStateMessageBox.cpp
+ * @brief CStateMessageBox
+ * @details
+ *   CStateMessageBox, a text in the error dialog (dialog 0x14)
+ *
+ */
+
 /*
  * CStateMessageBox.cpp - CStateMessageBox, a text in the error dialog (dialog 0x14)
  */
@@ -29,6 +37,7 @@ CStateMessageBox::CStateMessageBox(int param)
     SetGuiModeIfNeeded();
     const char *text = param >= 0xEFC ? (const char *)(uintptr_t)param : resources::CTextManager::Current()->GetText(param);
     MSVCP60_Assign(g_networkErrorText, text, (unsigned)strlen(text));
+    S4R_Log("error dialog: %s", text); /* test diagnostic: the in-game message box text goes to the log too */
     Open();
     engine::IGfxEngine::Current()->SetCursorShape(true, 0);
 }

@@ -1,3 +1,10 @@
+/**
+ * @file CScriptManager.cpp
+ * @brief CScriptManager (0x487C60-0x487D50, vtable 0x5D6724)
+ * @details
+ *   the script function registry: ctor (registers reg_func with the Lua state), FindRef, Register (the script's reg_func(f) keeps f as a Lua reference, at most 0x40, once). The helpers 0x47F3C0, 0x47F800, 0x47F840 are thiscall with the holder in ECX. Checked: a Dark mission (dark01) starts and runs its scripts without error; the registrations are not logged, so they are not verified. Namespace game::script.
+ */
+
 /*
  * CScriptManager.cpp - CScriptManager, registers the functions of the game's Lua scripts (reg_func)
  */

@@ -1,3 +1,10 @@
+/**
+ * @file startup.cpp
+ * @brief -
+ * @details
+ *   helper functions used by WinMain during game start-up.
+ */
+
 /*
  * startup.cpp - helper functions used by WinMain during game start-up.
  * Every function documents the original address it replaces.

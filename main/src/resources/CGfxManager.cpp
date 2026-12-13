@@ -1,3 +1,10 @@
+/**
+ * @file CGfxManager.cpp
+ * @brief CGfxManager
+ * @details
+ *   CGfxManager (GfxManager.cpp of the original): the graphics files Gfx\<n>.* of the
+ */
+
 /*
  * CGfxManager.cpp - CGfxManager (GfxManager.cpp of the original): the graphics files Gfx\<n>.* of the
  * game and the GUI, and the getters through which the rest of the game finds an image

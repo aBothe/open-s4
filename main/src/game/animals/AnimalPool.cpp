@@ -1,3 +1,10 @@
+/**
+ * @file AnimalPool.cpp
+ * @brief AnimalPool (guess: the fixed block pool of the animal objects, the first member of the animal manager at 0x68CDB8)
+ * @details
+ *   the allocation 0x4184C0 (`AllocBlock`: the free head, the debug marks when the flag at +0x14 is set; returns the mark's pointer then), the refill 0x5888A0 (`RefillPool`: a chunk of perChunk blocks of blockSize, linked) and the debug mark 0x5888E0 (`MarkBlock`). The original's 'Sizes mismatch.' throw is not reproduced (the animal objects fit). Checked: 16 allocations in a Romans 1 start (temporary counter, removed); seed trace identical with and without the hooks.
+ */
+
 /*
  * AnimalPool.cpp - the block pool of the animal objects (AnimalPool.hpp): 0x4184C0, 0x5888A0 and 0x5888E0.
  */

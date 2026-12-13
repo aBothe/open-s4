@@ -1,3 +1,10 @@
+/**
+ * @file CStateMD2Campaigns.cpp
+ * @brief CStateMD2Campaigns (factory 0x4D77F0, ctor 0x4D7850, dtors 0x4D7910/0x4D7930, Run 0x4D7C20, HandleEvent 0x4D7980, Open 0x4D7C90, InitButtons 0x544190, dialog 0x544550; vtable 0x5D9AD8)
+ * @details
+ *   the Mission CD 2 campaigns menu ("Die Neue Welt"): progress buttons, AI level, mission events 0x232A..0x232D, back 0x232F; campaigns 0x11..0x14 push the Mission CD 2 briefing. Not run in the game: the add-on's files are missing here (the screen is corrupt in both the rebuilt and the original code, with the bypass).
+ */
+
 /*
  * CStateMD2Campaigns.cpp - CStateMD2Campaigns, the Mission CD 2 campaigns menu (dialog 0 of the Mission CD 2 start screens,
  * procedure 0x544550). The buttons send events 0x232A..0x232D (missions of the campaigns) and 0x232F (back).

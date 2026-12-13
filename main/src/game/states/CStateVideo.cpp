@@ -1,3 +1,10 @@
+/**
+ * @file CStateVideo.cpp
+ * @brief CStateVideo (0x4DDE70-0x4DE2F0, vtable 0x5DA65C)
+ * @details
+ *   a video (`Video\*.bik`, names at 0x6534DC) as a game state: the intro and cut scenes. Triggered by `ShowVideos = 1` in `Config\Video.cfg` (the start plays `UbiSoft_Logo`, then `BB_Logo`, ...). Frames go through `VideoEngine.dll` into the graphics engine's 16 bit surface; a click or Esc (events 3, 8, key 0xD with Esc) stops a playing video; the state ends when the video engine is gone or the video stopped. Bug 74. Checked: UbiSoft_Logo plays, hands over to BB_Logo, and the frames show in screenshots; the other videos were not played. Closing the window with WM_CLOSE during a video does not close the game, the original does the same (`S4REBUILD=0`).
+ */
+
 /*
  * CStateVideo.cpp - CStateVideo, a video (Video\*.bik) played as a game state (the intro and the cut scenes)
  *

@@ -1,3 +1,10 @@
+/**
+ * @file CStateMDCampaignViking.cpp
+ * @brief CStateMDCampaignViking (0x4DA750-0x4DAA80, 0x546D70-0x546EB0, vtable 0x5DA030)
+ * @details
+ *   the Mission CD's Viking campaign screen (dialog 3, procedure 0x546EB0): factory, ctor, dtors, Run, HandleEvent (0x1B64 missions with campaign 6, 0x1B65 back and Esc), Open, InitButtons (0x546D70), DialogProc. Checked in game: missions 1 and 2 (cheats), Esc; identical to the original. Back button 0x79D not clicked.
+ */
+
 /*
  * CStateMDCampaignViking.cpp - CStateMDCampaignViking, the Mission CD's Viking campaign screen (dialog 3 of the Mission CD
  * start screens). Factory 0x4DA750, ctor 0x4DA7B0, dtor 0x4DA840/0x4DA860, Run 0x4DAA10, HandleEvent 0x4DA8B0,

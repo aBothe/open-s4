@@ -1,3 +1,13 @@
+/**
+ * @file CStateLobbyGameSettings.cpp
+ * @brief CStateLobbyGameSettings (0x805C bytes, vtable 0x5D9460)
+ * @details
+ *   `src/game/states/lobby/CStateLobbyGameSettings.cpp` (+ `.hpp`)
+ *   factory 0x4CD040, Run 0x4CE330, deleting dtor 0x4CD630 (hooked); ctor 0x4CD0A0, body 0x4CD690, HandleEvent 0x4CE550, slot 3 0x4CDB60, slot 4 0x4D0EF0 stay original
+ *   The network game settings screen (STATE_NETGAME). The factory allocates 0x805C bytes and runs the original ctor. Run: a frame at most every 30 ms (the lobby's RunFrame); applies and clears the eight dirty flags at +0x8054 (with a redraw after a change); the network poll when a session exists; when the settings object exists, compares the state code (0x4CF410) with the last one and calls vtable slot 3 with 1 on a change; then 0x4CE440. The deleting dtor runs the original body and frees the object. Run always returns true.
+ *   Checked against the listing: the hook bytes (read from the exe), the factory's branches and each branch of Run against the disassembly. Not run in the game: the screen needs the network session, and the changed-code branch needs a loaded settings object.
+ */
+
 /*
  * CStateLobbyGameSettings.cpp - CStateLobbyGameSettings, the network game settings screen (STATE_NETGAME). Rebuilt:
  * the factory 0x4CD040, Run 0x4CE330 and the deleting dtor 0x4CD630. Still original (called through the boundary defines

@@ -1,3 +1,10 @@
+/**
+ * @file CStateAOCampaignTrojan.cpp
+ * @brief CStateAOCampaignTrojan (0x4BFE10-0x4C01E0, vtable 0x5D87A8)
+ * @details
+ *   the Trojan campaign screen (dialog 5, procedure 0x531970): 12 missions (0x1F4F, wParam 0..11), back and Esc 0x1F50, campaign 0xF; mission 0 plays the intro video first when ShowVideos is 1. Checked: the first icon gives the same screenshot as the original; the missions, the video and the Esc path not run.
+ */
+
 /*
  * CStateAOCampaignTrojan.cpp - CStateAOCampaignTrojan, the Add-On's Trojan campaign screen (dialog 5 of the add-on start
  * screens). Factory 0x4BFE10, ctor 0x4BFE70, deleting dtor 0x4BFF00, dtor 0x4BFF20, Run 0x4C0170, HandleEvent 0x4BFF70,

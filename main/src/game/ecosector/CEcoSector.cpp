@@ -1,3 +1,10 @@
+/**
+ * @file CEcoSector.cpp
+ * @brief CEcoSector, CMapObject
+ * @details
+ *   CEcoSector (CEcoSector.hpp): the settlers of a sector, in lists per slot
+ */
+
 /* CEcoSector.cpp - CEcoSector (CEcoSector.hpp): the settlers of a sector, in lists per slot */
 #include "s4.h"
 #include "game/ecosector/CEcoSector.hpp"

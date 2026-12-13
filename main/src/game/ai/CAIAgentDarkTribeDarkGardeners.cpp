@@ -1,3 +1,11 @@
+/**
+ * @file CAIAgentDarkTribeDarkGardeners.cpp
+ * @brief CAIAgentDarkTribeDarkGardeners
+ * @details
+ *   `src/game/ai/CAIAgentDarkTribeDarkGardeners.cpp` (with `CAIAgentDarkTribeDarkGardeners.hpp`)
+ *   the Dark Tribe's dark gardeners agent (vtable 0x5F7238). Its constructor is stored inline in 0x511040 (original, the vtable store at 0x511099), so it is not rebuilt. Rebuilt: the deleting destructor (0x5113C0), the body (0x5113E0) and the tick (slot 1, 0x504F40: the list at owner+0xDC, the wait time at the node's +0x4C, the reset path, the order (slot 8) with 5). Kept as calls: 0x514A30 (position), 0x5093F0 (unpack), 0x5080A0 (distance) and the virtual calls of the owner's object at +0x414 (slots 2 and 3, stdcall). No draws. Load and Save are the base's. Checked: build, checkrets (1269 hooks, 0 mismatches), the seed check (Romans 1, the milestone's hooks left out: 84 of 84 trace lines identical), in game: Romans 1 (1269 of 1269 installed), Dark Tribe mission 2 (`dark02.map`): the tick runs (temporary hit log, removed); the order and the reset path were not reached in 25 s (not run).
+ */
+
 /*
  * CAIAgentDarkTribeDarkGardeners.cpp - CAIAgentDarkTribeDarkGardeners (CAIAgentDarkTribeDarkGardeners.hpp), the dark gardeners
  * agent of the Dark Tribe's AI (vtable 0x5F7238). Rebuilt: the deleting destructor (0x5113C0), the body (0x5113E0) and the tick

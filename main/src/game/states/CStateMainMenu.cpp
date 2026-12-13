@@ -1,3 +1,10 @@
+/**
+ * @file CStateMainMenu.cpp
+ * @brief CGameStateHandler, CStateMainMenu
+ * @details
+ *   CStateMainMenu, the main menu game state, and the dialogs it drives
+ */
+
 /*
  * CStateMainMenu.cpp - CStateMainMenu, the main menu game state, and the dialogs it drives
  *

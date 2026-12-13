@@ -1,3 +1,13 @@
+/**
+ * @file CStateLobbyMultiplayerType.cpp
+ * @brief CStateLobbyMultiplayerType (4 bytes, vtable 0x5D9724)
+ * @details
+ *   `src/game/states/lobby/CStateLobbyMultiplayerType.cpp` (+ `.hpp`, `LobbyCommon.cpp/.hpp`)
+ *   factory 0x4D3A10, ctor 0x4D3A70, deleting dtor 0x4D3AE0, dtor 0x4D3B00, Run 0x4D4450, HandleEvent 0x4D3B50, Open 0x4D44C0, InitTexts 0x549450, DialogProc 0x549480, text copies 0x4D3D90 / 0x4D3ED0 / 0x4D4010 / 0x4D4150
+ *   The multiplayer type menu (from the main menu's "Multiplayer", 630,289): Esc (0x0B key) sends 0x36, which pushes the main menu; the lobby button (0x9D9) sends 0x35 (push CStateLobbyConnect, factory 0x4CBEF0); the check (0x34) copies one of four global texts and passes it to the registry check 0x4D4290 (still original). Frame every 30 ms.
+ *   Checked in game against the original: the screen; the icons at 570,170 and 650,170 (same screenshots); Esc (same main menu). Not run: the check (0x34) and the lobby button (0x35), which need the network and the registry state.
+ */
+
 /*
  * CStateLobbyMultiplayerType.cpp - CStateLobbyMultiplayerType, the multiplayer type menu (dialog 1). Factory 0x4D3A10,
  * ctor 0x4D3A70, deleting dtor 0x4D3AE0, dtor 0x4D3B00, Run 0x4D4450, HandleEvent 0x4D3B50, Open 0x4D44C0, InitTexts

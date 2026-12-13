@@ -1,3 +1,11 @@
+/**
+ * @file CStateVictoryScreen.cpp
+ * @brief CStateVictoryScreen
+ * @details
+ *   CStateVictoryScreen, the screen after a won mission (dialog 0xC)
+ *
+ */
+
 /*
  * CStateVictoryScreen.cpp - CStateVictoryScreen, the screen after a won mission (dialog 0xC)
  */

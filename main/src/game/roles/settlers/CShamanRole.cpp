@@ -1,3 +1,11 @@
+/**
+ * @file CShamanRole.cpp
+ * @brief CShamanRole (RTTI, vtable 0x5C93A8; secondary 0x5C9390), derived from ISettlerRole; its stream loader calls the soldier's loader
+ * @details
+ *   `src/game/roles/settlers/CShamanRole.cpp` (with `CShamanRole.hpp`)
+ *   Construct (0x459AF0), Load (0x459B80: CSoldierRole::Load 0x45B350 first, the two vtables, the version (unsigned): 1 reads nothing more, 2 reads +0x64, +0x6C, +0x70, 3 also +0x68, else ThrowSettlerLoadError), DestructorBody (0x459B60), ScalarDelete (0x459B40), TypeId (0x459B30), Kind (0x459B20), CreateWalk (0x45CFF0), BeginWalk (0x45B7D0), Release (0x45D010), SecondaryBase (0x45D050); hooked. Original: the debug dump (slot 1), the goal, the state switch, the jump tables and the goal event (listed in the .cpp). Checked: checkrets 2165 hooks, 0 mismatches; a direct load of 5-load-settlers (10 s): normal exit, no exception other than the file probes. The Load thunk did not run in that save (the log does not show a shaman), so it is verified by the stack check and by reading only.
+ */
+
 /* CShamanRole.cpp - CShamanRole (CShamanRole.hpp): 0x459AF0 (Construct), 0x459B60 (DestructorBody), 0x459B40
    (ScalarDelete), 0x459B30 (TypeId), 0x459B20 (Kind), 0x45CFF0 (CreateWalk, slot 5), 0x45B7D0 (BeginWalk, slot 11),
    0x45D010 (Release, slot 16), 0x45D050 (SecondaryBase, slot 22).

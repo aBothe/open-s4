@@ -1,3 +1,10 @@
+/**
+ * @file CStdScriptFile.cpp
+ * @brief CStdScriptFile (0x487B70-0x487BD0, vtable 0x5D6624) and IScriptFile (0x5D6634)
+ * @details
+ *   a script held in memory: data and size, the destructor frees the data. Slot 3 of the vtable (0x607AE0) is data, not code, so it is not rebuilt. Namespace game::script.
+ */
+
 /*
  * CStdScriptFile.cpp - CStdScriptFile, a script held in memory (the text of a Lua script)
  */

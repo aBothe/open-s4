@@ -1,3 +1,10 @@
+/**
+ * @file CAddOn.cpp
+ * @brief CAddOn
+ * @details
+ *   CAddOn (CAddOn.hpp): Add-On (Trojans), detected by the files FILES_ADDON and the registry key Extra2
+ */
+
 /* CAddOn.cpp - CAddOn (CAddOn.hpp): Add-On (Trojans), detected by the files FILES_ADDON and the registry key Extra2 */
 #include "s4.h"
 #include "addons/CAddOn.hpp"

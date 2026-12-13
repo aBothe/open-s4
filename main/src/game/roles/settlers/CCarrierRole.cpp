@@ -1,3 +1,11 @@
+/**
+ * @file CCarrierRole.cpp
+ * @brief CCarrierRole (RTTI)
+ * @details
+ *   `src/game/roles/CCarrierRole.cpp` (class CCarrierRole, vtable 0x5C6904, role id 1 = CARRIER)
+ *   the carrier role, partly rebuilt. Rebuilt and hooked: QueueStep (0x445DC0, slot 9), LogicUpdate (0x445880, slot 10: states 10 to 39, with the walk, the random task, the object goals, the release and the pile search of state 39 (0x445B61)), Release16 (0x445E80, slot 16: statistics 0x4A16C0, cell marks 0x41B6F0, the eco sector via 0x49C370 / 0x49BF00, then the base release 0x459470), Construct (0x4450E0, the factory's case 1 of CSettlerCensus::CreateRole: the base constructor, vtable 0x5C6904, cleared fields and the random word +0x36 from the generator at 0xA32A04; the bytes +0x2D and +0x2E are base padding, kept as bytes). Boundary (original): the handler (0x445FE0, slot 14: dispatch rebuilt in the notes only; cases 24, 25 and 27 not read), the destructor (0x445160), the dump (0x445320), and the vtable slots 3 (0x445440), 5 (0x4454E0), 6 (0x445510), 7 (0x4455F0), 8 (0x445800), 11 (0x445450), 18 (0x445140), 20 (0x4465E0), 21 (0x446640), 28 (0x4466B0), 29 (0x4466A0). The callees 0x459020, 0x479FD0, 0x4466C0, 0x459790, 0x458FE0, 0x4742F0, 0x459470 and the statistics are the same boundaries as the other roles. Checked: 902 hooks, 0 mismatches; hunt map 60 s with the carrier hooks on and off: 361 of 361 trace lines identical, no crashes. States 6, 16, 17, 18, 19, 21 and 22 ran on that map; the other states are verified only by reading the code. The release's last assumption: the object release (vt16) uses the settler's id from a stack slot (not verified by a run).
+ */
+
 /* CCarrierRole.cpp - CCarrierRole (CCarrierRole.hpp): 0x445DC0 (QueueStep, slot 9), 0x445880 (LogicUpdate, slot 10) */
 #include "s4.h"
 #include "game/CPileManager.hpp"

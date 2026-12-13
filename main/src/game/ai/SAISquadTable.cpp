@@ -1,3 +1,11 @@
+/**
+ * @file SAISquadTable.cpp
+ * @brief SAISquadTable
+ * @details
+ *   `src/game/ai/SAISquadTable.cpp` (with `SAISquadTable.hpp`)
+ *   the squad tick's stack table (count, then 48 entries of 20 bytes: id word, flags byte, values a, b, c and a pointer d; the names are guesses): Find (0x50B960), Add (0x50B990, keeps the larger value of each), SetFlag (0x50BA20) and FirstUnflagged (0x50BA50). All four rebuilt; their only callers are the squad tick and each other. Checked: they run in the tick in Romans 1 and Vikings 1: Find and Add on every pass, SetFlag with a registered node (the node count above 0), FirstUnflagged in the order block (Romans 1 twice, Vikings 1 once).
+ */
+
 /*
  * SAISquadTable.cpp - SAISquadTable (SAISquadTable.hpp): Find (0x50B960), Add (0x50B990), SetFlag (0x50BA20) and
  * FirstUnflagged (0x50BA50), the helpers of the squad tick (0x506F80, CAIAgentSquads.cpp). All four are rebuilt.

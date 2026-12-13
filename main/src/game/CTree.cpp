@@ -1,3 +1,10 @@
+/**
+ * @file CTree.cpp
+ * @brief CTree (namespace game::simulation)
+ * @details
+ *   CTree, partly rebuilt: the class word 0x412C30, the scalar deleting destructor 0x412C40 and the destructor helper 0x412C60. The constructor 0x412C70, load 0x412D00 (EH frames) and save 0x412DC0 stay original.
+ */
+
 /*
  * game/CTree.cpp - the class word (0x412C30), the scalar deleting destructor (0x412C40) and the destructor helper (0x412C60)
  * of CTree (CTree.hpp).

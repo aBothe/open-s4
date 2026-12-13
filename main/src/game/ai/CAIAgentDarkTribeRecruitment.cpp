@@ -1,3 +1,11 @@
+/**
+ * @file CAIAgentDarkTribeRecruitment.cpp
+ * @brief CAIAgentDarkTribeRecruitment
+ * @details
+ *   `src/game/ai/CAIAgentDarkTribeRecruitment.cpp` (with `CAIAgentDarkTribeRecruitment.hpp`)
+ *   the Dark Tribe's recruitment agent (vtable 0x5F7208). Constructor inline in 0x511040 (store at 0x5110D9). Rebuilt: the deleting destructor (0x511420), the body (0x511440), the tick (slot 1, 0x504640: no draws; the counts of the player are read with 0x509690 and 0x508EE0, the values are set with 0x509730; the two discarded calls 0x508EE0(0x37) and 0x508AD0(0x31, 2) are kept) and the scale helper 0x5048E0 (cdecl, six arguments, `S4R_CAIAgentDarkTribeRecruitment_Scale`). Load and Save are the base's. Checked: build, checkrets, the seed check (84 of 84), in game: Romans 1 (1269 of 1269), Dark Tribe mission 2 (`dark02.map`): the tick runs (hit log); the tail (the value settings after the scale, the calls 0x509730 for the kinds 0x1D and 0x20) was not reached in 25 s; the cause was not checked (not run).
+ */
+
 /*
  * CAIAgentDarkTribeRecruitment.cpp - CAIAgentDarkTribeRecruitment (CAIAgentDarkTribeRecruitment.hpp), the recruitment agent
  * of the Dark Tribe's AI (vtable 0x5F7208). Rebuilt: the deleting destructor (0x511420), the body (0x511440), the tick (slot 1,

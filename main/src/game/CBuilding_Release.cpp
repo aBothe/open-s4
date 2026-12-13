@@ -1,3 +1,11 @@
+/**
+ * @file CBuilding_Release.cpp
+ * @brief CBuilding (the building object, RTTI)
+ * @details
+ *   `src/game/CBuilding_Release.cpp` (with `CBuilding.hpp`)
+ *   `CBuilding::ReleaseSettler` (0x462AE0): a building gives back one settler of its table index: the settler's cell word is cleared, its flags get bit 15, the selection removal 0x4AF230 (original) runs when bit 9 is set, the task is cleared, the settler pool update (`CObjectManager::ReleaseId`) runs, the building's flags lose bits 16 and 17, and its update 0x469AF0 (original) runs. Checked: checkrets 0 mismatches (2111 hooks); romans1 seed trace identical with the two hooks skipped and on (7 of 7). Not reached in game: its only caller is 0x448F20 (not run in the tests).
+ */
+
 /* game/CBuilding_Release.cpp - CBuilding::ReleaseSettler (0x462AE0): a building gives one of its settlers back.
    The settler is the object of the table at the index. Its flags and task are released; the settler leaves the
    selection (0x4AF230, kept original: the selection list is outside this group) and the settler pool (0x455550, rebuilt

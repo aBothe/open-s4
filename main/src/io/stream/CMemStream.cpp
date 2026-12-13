@@ -1,3 +1,10 @@
+/**
+ * @file CMemStream.cpp
+ * @brief io::stream (class CMemStream, guessed name; the buffered memory stream of the save files, vtable 0x5C1E90)
+ * @details
+ *   constructors (0x408100, 0x408140, 0x408170, 0x4081A0), destructor (0x408130 with 0x4081E0), write helpers (0x408410, 0x408420, 0x408460, 0x408470), virtual slots 0 (Read), 1 (ReadIndex, 0x4082C0: a dword in a range [min, max], else throw), 2 (ReadDword), 3 (ReadDwordExpect, 0x408340: a dword that must equal the argument, else throw), 4 and 5/6 (writes through the callbacks at +0x14 and +0x18). All virtual slots are rebuilt. The overflow path calls the original growth (0x404200) and throw (0x5B0280) with the same exception info, so it is not checked. Tested: a save made with the rebuilt stream (streamtest.exe, 414468 bytes) loads back in the rebuilt game without a crash; the original-code load was run but the original writes no load log lines, so the comparison of the two loads is not done. Save files differ between runs by timing, so no byte comparison. The save writers (0x4E5C50, 0x4E5CD0 and the others) are still original.
+ */
+
 /*
  * CMemStream.cpp - the buffered memory stream of the save files; see CMemStream.hpp.
  */

@@ -1,3 +1,11 @@
+/**
+ * @file CWarriorBehavior.cpp
+ * @brief CWarriorBehavior (RTTI, vtable 0x5CC704), the warrior-behaviour mixin embedded in the soldier at +0x30
+ * @details
+ *   `src/game/roles/CWarriorBehavior.cpp` (with `CWarriorBehavior.hpp`)
+ *   Construct (0x47B320: the mixin's vtables 0x5CC704 and the embedded 0x778A68, the counters +8, +0xC, +0x10, +0x14 cleared; hooked). Original: the other mixin functions (see `docs/remaining-vehicles-ships.md`). Checked: checkrets 2131 hooks, 0 mismatches; seed traces identical with the hooks on and off for romans1, vikings1, mayans1 (6/6 each). The soldier constructor calls this function directly, so it runs inside the soldier's probe hits; its own thunk did not fire in these missions.
+ */
+
 /* CWarriorBehavior.cpp - CWarriorBehavior (CWarriorBehavior.hpp): 0x47B320 (the constructor). */
 #include "s4.h"
 #include "game/roles/CWarriorBehavior.hpp"

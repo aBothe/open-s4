@@ -1,3 +1,10 @@
+/**
+ * @file CMessageStacks.cpp
+ * @brief CMessageStacks
+ * @details
+ *   CMessageStacks (CMessageStacks.hpp)
+ */
+
 /* CMessageStacks.cpp - CMessageStacks (CMessageStacks.hpp) */
 #include "s4.h"
 #include "game/net/CMessageStacks.hpp"

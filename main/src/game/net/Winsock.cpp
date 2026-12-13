@@ -1,3 +1,12 @@
+/**
+ * @file Winsock.cpp
+ * @brief -
+ * @details
+ *   UnloadWinsock (0x57E9A0): FreeLibrary of the Winsock handle (WS2_32.DLL or wsock32.DLL, loaded by the original HasWinsock2 0x57E5D0), called by the shutdown. Checked: build and checkrets only.
+ *
+ *   the Winsock loader (0x57E5D0): WS2_32.DLL or wsock32.DLL and the 20 procedures the network code calls through their globals
+ */
+
 /*
  * Winsock.cpp - the Winsock 2 (or Winsock 1) library: the start-up loads it and stores the procedures in the
  * globals below, which the original network code (BaseLib's sockets) calls through these pointers.

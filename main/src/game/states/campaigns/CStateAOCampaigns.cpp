@@ -1,3 +1,10 @@
+/**
+ * @file CStateAOCampaigns.cpp
+ * @brief CStateAOCampaigns (0x4BF450-0x4BF8D0, vtable 0x5D85E0)
+ * @details
+ *   the Add-On campaigns menu (dialog 0 of the add-on start screens, procedure 0x530D60 original): constructor, Open, Run and HandleEvent (commands 0x1F42-0x1F51: AI level saved, states pushed). The commands were wrong at first (0x1F37 and 0x1F38 instead of 0x1F42 back to the main menu and 0x1F43 for the Roman campaign: the original's dispatch subtracts 0x0B from the event type first), so Esc did nothing and the Roman icon did not open. Fixed; checked against the original: Esc (main menu), the Roman, Trojan, Viking and the third icon (same screenshots), Roman mission 1 (same briefing).
+ */
+
 /*
  * CStateAOCampaigns.cpp - CStateAOCampaigns, the add-on campaigns menu (dialog 0 of the add-on start screens)
  */

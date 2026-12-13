@@ -1,3 +1,10 @@
+/**
+ * @file CStateBriefing.cpp
+ * @brief CGameStateHandler, CStateBriefing
+ * @details
+ *   CStateBriefing, the mission briefing (dialog 0xA); OK loads the map and starts the game
+ */
+
 /*
  * CStateBriefing.cpp - CStateBriefing, the mission briefing (dialog 0xA); OK loads the map and starts the game
  */

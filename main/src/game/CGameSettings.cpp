@@ -1,3 +1,10 @@
+/**
+ * @file CGameSettings.cpp
+ * @brief CGameSettings
+ * @details
+ *   the settings of the game to start or being played (CGameType.cpp of the original; the
+ */
+
 /*
  * CGameSettings.cpp - the settings of the game to start or being played (CGameType.cpp of the original; the
  * object at g_gameSettings, 0x4C4 bytes): the map file, its description and briefing texts, the players

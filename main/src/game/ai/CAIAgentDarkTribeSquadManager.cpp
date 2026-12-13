@@ -1,3 +1,11 @@
+/**
+ * @file CAIAgentDarkTribeSquadManager.cpp
+ * @brief CAIAgentDarkTribeSquadManager
+ * @details
+ *   `src/game/ai/CAIAgentDarkTribeSquadManager.cpp` (with `CAIAgentDarkTribeSquadManager.hpp`)
+ *   the Dark Tribe's squad manager agent (vtable 0x5F71C0). Constructor inline in 0x511040 (store at 0x51113C). Rebuilt: the deleting destructor (0x5114C0), the body (0x5114E0), the tick (slot 1, 0x504B80: the phase at +0x28 selects MarkObjects; AttachMembers 7/4/9; the node list at +0xCC, the new or best node gets 0x510D90 with 2 and 3; then LinkNodes 6 and 7 and the draw of each unlinked node (0x514A30, 0x511B50 with 15 and 50, order 1)) and its helpers AttachMembers (0x5049A0, not the squad family's test), LinkNodes (0x504A80, the second search has no type test) and MarkObjects (0x504B00). Kept as calls: 0x510710, 0x510D90, 0x511B50, 0x514A30, 0x514CD0, 0x514870, 0x514970, 0x5082E0, 0x508400, and the object iterator 0x50BBC0, 0x50BBE0, 0x50BC00 (boundary: shared with other code; 0x455720 has 16 callers in the game). Load and Save are the base's. Checked: build, checkrets, the seed check (84 of 84), in game: Romans 1 (1269 of 1269), Dark Tribe mission 2 (`dark02.map`): the tick and AttachMembers, LinkNodes and MarkObjects run; the node draw and order were not reached in 25 s (not run).
+ */
+
 /*
  * CAIAgentDarkTribeSquadManager.cpp - CAIAgentDarkTribeSquadManager (CAIAgentDarkTribeSquadManager.hpp), the squad manager
  * agent of the Dark Tribe's AI (vtable 0x5F71C0). Rebuilt: the deleting destructor (0x5114C0), the body (0x5114E0), the tick

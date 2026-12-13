@@ -1,3 +1,10 @@
+/**
+ * @file CAnimalManager_Remove.cpp
+ * @brief CAnimalManager::Remove (0x415970, an animal leaves the manager: the counts that PlaceAnimal raised go down, then CMapObjectMgr::Kill 0x476070 (boundary, the object system)), and CLandAnimal's virtual slot 9 (0x419240, `RemoveFromManager`: removes the animal by its id at +8)
+ * @details
+ *   Checked: `checkrets.py` 0 mismatches of 863 hooks; Romans 1 and ao_maya1 seed traces identical with both hooks left out (6 of 6 lines each). Reached in the hunt test map (`tools/test/maps/0-hunt-test.map`, a fast start of 75 s): one removal (animal id 231) through the land animal's slot 9 (0x41924C is its caller), counted with temporary logs (removed again). The other callers (0x413919, 0x4185F7, 0x41877E) were not reached.
+ */
+
 /*
  * game/animals/CAnimalManager_Remove.cpp - CAnimalManager::Remove (0x415970): an animal leaves the manager (its object id
  * is the argument). The counts that PlaceAnimal raises go down again, then the object is killed (CMapObjectMgr::Kill,

@@ -1,3 +1,10 @@
+/**
+ * @file ScriptLoader.cpp
+ * @brief free functions of the script code (namespace game::script)
+ * @details
+ *   the Lua state of the scripts: LuaHolderCreate (0x47F060: opens the Lua core and stores its state), LuaHolderDestroy (0x47F0A0), RunScriptFile (0x47F0C0: runs a script file object), LoadScriptFile (0x47F120: reads a file with the rebuilt CFileEx and runs its text; a CBBFileException means not loaded), SetGlobalValue (0x47F600: a global number from its two words). The Lua core (0x5A4560, 0x5A6990, 0x5A5AE0, 0x5A4170, 0x5A4680, 0x5A75A0, 0x5A3C00, 0x5A38B0) stays original. Checked: a normal start and Dark Mission 1 (726 hooks, no errors).
+ */
+
 /*
  * ScriptLoader.cpp - the Lua state of the game's scripts: opening and closing it, the global numbers, loading and
  * running script files

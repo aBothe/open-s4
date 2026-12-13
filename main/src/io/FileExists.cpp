@@ -1,3 +1,10 @@
+/**
+ * @file FileExists.cpp
+ * @brief io (free function)
+ * @details
+ *   FileExists (0x4E3F60): builds a CFileEx, opens the file in read mode and destroys the object; a CBBFileException from the open means false. Called by the add-on checks (CExtraCD.cpp). Checked: build and checkrets only.
+ */
+
 /*
  * FileExists.cpp - FileExists (0x4e3f60): whether a file can be opened through the game's file system (CFileEx,
  * the archive or the disk). Used by the add-on checks (CExtraCD.cpp).

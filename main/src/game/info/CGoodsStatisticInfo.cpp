@@ -1,3 +1,10 @@
+/**
+ * @file CGoodsStatisticInfo.cpp
+ * @brief CGoodsStatisticInfo
+ * @details
+ *   goods statistic info (0x7946C0, 0x164 bytes): constructor 0x4A91E0, size 0x4A9200 rebuilt. Registered by 0x4AB5A0 (command function 0x4A1760, not rebuilt). NOT RUN.
+ */
+
 /* game/info/CGoodsStatisticInfo.cpp - the constructor and the slot 1 size function of CGoodsStatisticInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CGoodsStatisticInfo.hpp"
 

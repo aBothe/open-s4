@@ -1,3 +1,10 @@
+/**
+ * @file CStateAOSplash.cpp
+ * @brief CStateAOSplash (0x4C06A0-0x4C0B80, vtable 0x5D8970)
+ * @details
+ *   the Add-On start screen (dialog 8 of GuiSetAOStartscreens, procedure 0x532AD0 original), shown after an Add-On campaign mission is won (pushed from CStateGame, 0x4C5ED2 / 0x4C5F33, with the campaign index). Esc stops the music and the sounds; event 0x1F57 ends it. Its use of the flag at 0xA0A530 is unknown. Checked: the build, checkrets (0 mismatches) and the normal start (681 of 681 hooks, main menu, normal exit). The splash itself was not reached: it needs an Add-On campaign mission won.
+ */
+
 /*
  * CStateAOSplash.cpp - CStateAOSplash, the Add-On start screen shown before the add-on's menus (dialog 8)
  */

@@ -1,3 +1,12 @@
+/**
+ * @file CLandAnimal.cpp
+ * @brief CLandAnimal (RTTI CLandAnimal, vtable 0x5C3558)
+ * @details
+ *   the constructor 0x417F30 (`Construct`): the animal's constructor, then the land fields (+0x58, +0x88..+0x9C, -1 at +0xA4), and the ring list emptied (none for a new animal). Checked: 8 land animals created in a Romans 1 start (temporary counter, removed); the animal count (8) matches the initialiser's count; the seed trace is identical with and without the hooks.
+ *
+ *   Not rebuilt (animal behaviour): the per-tick state machine of the land animals and its helpers stay the original's: the lifecycle 0x418570 (state 4 calls the rebuilt SetState5; a counter at +0x94).
+ */
+
 /*
  * CLandAnimal.cpp - CLandAnimal (CLandAnimal.hpp): the constructor 0x417F30.
  */

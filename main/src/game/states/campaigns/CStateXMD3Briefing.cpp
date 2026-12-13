@@ -1,3 +1,10 @@
+/**
+ * @file CStateXMD3Briefing.cpp
+ * @brief CStateXMD3Briefing (factory 0x4DE3A0, ctor 0x4DE590, dtors 0x4DE9B0/0x4DE9D0, Run 0x4DEFC0, HandleEvent 0x4DEA20, Open 0x4DF0F0, SetTexts 0x4DF260, InitDialog 0x549790, dialog 0x549870; vtable 0x5DA740)
+ * @details
+ *   the briefing of a Mission CD 3 mission (campaigns 0x15..0x18): the constructor preloads the map as the original does; OK (0x2524) starts the preloaded map (StartPreloadedMission3), back (0x2523) returns to the campaigns menu. Not run in the game. Not verified: the OK path's no-map branch (0x4DEE28), the picture check box (0xB6C) and the scroll handlers (0xB69/0xB6A) mirror the MD2 briefing.
+ */
+
 /*
  * CStateXMD3Briefing.cpp - CStateXMD3Briefing, the briefing of a Mission CD 3 campaign mission (dialog 1 of the Mission CD 3's
  * screens, procedure 0x549870). The constructor preloads the mission map (the original's code after SetCursorShape, 0x4DE6EB);

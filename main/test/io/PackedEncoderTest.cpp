@@ -1,3 +1,10 @@
+/**
+ * @file PackedEncoderTest.cpp
+ * @brief test (not part of the game)
+ * @details
+ *   the encoder test against the original compressor 0x404BE0 (`S4REBUILD_ENCTEST=1`, `S4REBUILD_SKIP=chunk pack`): compiled only by `build.cmd test` (S4R_TESTS), it logs one line per input and a summary. The test folder mirrors `main/src`.
+ */
+
 /*
  * PackedEncoderTest.cpp - test switch (not part of the original): S4REBUILD_ENCTEST=1 compares the packed compressor
  * of the original (0x404BE0, whose hook is left out with S4REBUILD_SKIP=chunk pack) with the rebuilt one

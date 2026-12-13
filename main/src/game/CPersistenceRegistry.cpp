@@ -1,3 +1,13 @@
+/**
+ * @file CPersistenceRegistry.cpp
+ * @brief PersistenceRegistry (a guess: the registry of the persistent classes, tree object at 0x6829E0, nil at 0x6829F8, node key = class id at +0xC)
+ * @details
+ *   the lower bound 0x4095F0 (`LowerBound`, thiscall, one argument: a pointer to the id; ret 4): from the root, a node whose id is not less than the key is kept and the walk goes left, else right; the head when none qualifies. Boundary: none (leaf). Checked: `checkrets` 2151 hooks, 0 mismatches; dark-test seed trace identical with the hook skipped and on (6 of 6). Not confirmed by a test: the lookup is called only by the persistence reader 0x4088D0 (still original), which the seed runs may not exercise.
+ *
+ *   `src/game/CPersistenceRegistry.cpp` (reader)
+ *   the reader 0x4088D0 (cdecl, the stream; ret 0): reads the class id (`>>` unsigned long), throws the (de)-serialisation error (exception object with vtable 0x5C1F8C, throw info 0x60C8F8) when the stream's fail or bad bits are set, looks the id up (0x4095F0, rebuilt), throws the bad class id error (0x5C1F84, 0x60C8E8) when the id is missing or the entry's id is greater, else calls the entry's factory (+0x10) with the stream. Boundary: the throw is the game's `_CxxThrowException` (0x5B0280, not rebuilt; the exception objects are the original's vtables, the EH frame is not reproduced); the factories are the classes' own readers (original). Checked: `checkrets` 2152 hooks, 0 mismatches; dark-test seed trace identical with the hook skipped and on (6 of 6). Not confirmed by a test: the reader runs only when a persistent object is loaded (the save load), which the seed runs do not exercise.
+ */
+
 /* game/CPersistenceRegistry.cpp - the lower bound of a class id in the persistence registry (CPersistenceRegistry.hpp):
    0x4095F0 (thiscall; ret 4). Walks from the root: a node whose id is not less than the key is the candidate and
    the walk goes left; otherwise it goes right. The head is returned when no node qualifies. */

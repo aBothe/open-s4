@@ -1,3 +1,10 @@
+/**
+ * @file CAITaskForceGroup.cpp
+ * @brief CAITaskForceGroup (namespace game::ai)
+ * @details
+ *   the owner of the task-force lists: Construct 0x514C90, DtorBody 0x514CC0, ClearAll 0x514D00, AddTaskForce 0x514D30, RemoveTaskForce 0x514D80. CreateTaskForce 0x514CD0 and slots 0 and 1 stay original.
+ */
+
 /* game/ai/CAITaskForceGroup.cpp - CAITaskForceGroup: constructor, destructor body, the per-type lists */
 #include "s4.h"
 #include "game/ai/CAITaskForce.hpp"

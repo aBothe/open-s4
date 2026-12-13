@@ -1,3 +1,10 @@
+/**
+ * @file CGroupSideBarInfo.cpp
+ * @brief CGroupSideBarInfo
+ * @details
+ *   group side bar entry (0x794B58, 0x2C bytes): constructor 0x4A9370, size 0x4A9390 rebuilt. Registered by 0x4ACCB0 (command function 0x475090, not rebuilt). NOT RUN.
+ */
+
 /* game/info/CGroupSideBarInfo.cpp - the constructor and the slot 1 size function of CGroupSideBarInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CGroupSideBarInfo.hpp"
 

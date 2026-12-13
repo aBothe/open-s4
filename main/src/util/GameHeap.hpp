@@ -1,3 +1,10 @@
+/**
+ * @file GameHeap.hpp
+ * @brief util::Alloc<T>, util::Free, util::New<T>, util::Delete, util::NewBytes<T>, util::NewArray<T>
+ * @details
+ *   typed wrappers over the game's heap (game_new / game_delete): Alloc takes sizeof(T) from the type and runs no constructor; NewBytes<T>(bytes) is the typed cast of a byte count and NewArray<T>(count) takes count * sizeof(T) (the 29 pointer casts and the 4 element-count allocations of the rebuild use them); New runs T::Construct after the allocation and Delete runs T::Destruct before the free (the factories of PackedEncoder and PackedDecoder use them; the state classes do not, they are destroyed by their deleting destructor); the 14 files that allocate a typed object use Alloc (the byte-count allocations stay game_new)
+ */
+
 /* util/GameHeap.hpp - typed allocation on the game's heap (game_new / game_delete of s4.h, the original operator new/delete).
  * Alloc<T>() takes sizeof(T) from the type, so the size cannot drift from the class; it returns the block without running
  * a constructor, as the original factories do (they allocate, then construct). Free() is the partner of Alloc(); a block

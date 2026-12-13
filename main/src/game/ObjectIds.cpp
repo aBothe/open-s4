@@ -1,3 +1,10 @@
+/**
+ * @file ObjectIds.cpp
+ * @brief the shared object table (0x738A4C, one pointer per id; guess: not a class)
+ * @details
+ *   the registration 0x475FE0 (`RegisterObject`: serial number at +4 when asked, the highest ids at 0x778A50 and 0x778A54, the table slot) and the id allocator 0x475F50 (`AllocObjectId`: the first free slot from the last search position; -1 and 0xFFFF as the next search position when there is none; both write a trace entry), and `FlyingEntityOfId` 0x46F3D0 (stdcall, one argument, ret 4: the object of the id when its `kind` is `ObjectKind::FlyingEntity`, else null; used by the logic step of CSlaveRole 0x45A600). Checked: Romans 1 seed trace identical with and without the hooks; 4545 allocations and 664 registrations in a Romans 1 start (temporary counters, removed); stack check 2171 hooks, 0 mismatches; a direct load of 5-load-settlers (10 s): normal exit, 0 non-probe exceptions. FlyingEntityOfId did not log in that save: verified by the stack check and by reading only. `ReleaseObjectInCell` 0x45B000 (stdcall, one argument, ret 4; a guess of its job: sets flag 0x100 at +0x14 when the flag 0x8000 is clear and the cell word is the object's id, then `CObjectManager::Update(id, 0)`; callers 0x45A7EA in the logic step of CSlaveRole and 0x45ACBD). Checked: stack check 2172 hooks, 0 mismatches; a direct load of 5-load-settlers (10 s): normal exit, 0 non-probe exceptions; not logged in that save, verified by stack check and reading only.
+ */
+
 /*
  * ObjectIds.cpp - the shared object table (ObjectIds.hpp): the registration 0x475FE0 and the id allocator 0x475F50.
  */

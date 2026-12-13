@@ -1,3 +1,13 @@
+/**
+ * @file CStateLobbyMapSettings.cpp
+ * @brief CStateLobbyMapSettings (0x14 bytes; its list entries are CMapEntry, 0x58 bytes each)
+ * @details
+ *   `src/game/states/lobby/CStateLobbyMapSettings.cpp` (+ `.hpp`)
+ *   factory 0x4D18F0, ctor 0x4D1950, deleting dtor 0x4D1D70, dtor 0x4D1D90, Run 0x4D2620, Open 0x4D3190, list clear 0x4D2530, list entry dtor 0x4D2580
+ *   The Map Settings screen (reached by Create on the Connect screen): the map list, the game settings controls and the wide game name ("%s's Game" when the name text is "dummy"). HandleEvent 0x4D2690 and the map scanner 0x4D1DF0 (called by the ctor) are not rebuilt; they run as the original.
+ *   Run in the game: the screen (Multiplayer, icon c, Create) is byte-identical to the original; the map scanner, HandleEvent and the wide-name path were not checked.
+ */
+
 /*
  * CStateLobbyMapSettings.cpp - CStateLobbyMapSettings, the map settings of a multiplayer game. Rebuilt: the factory
  * 0x4D18F0, the ctor 0x4D1950, the deleting dtor 0x4D1D70, the dtor 0x4D1D90, Run 0x4D2620, Open 0x4D3190, the list

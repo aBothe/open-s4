@@ -1,3 +1,10 @@
+/**
+ * @file CConfigVar.cpp
+ * @brief CConfigVar, CStaticConfigVarInt
+ * @details
+ *   CConfigVar / CStaticConfigVarInt: the 219 global configuration variables of the game (table:
+ */
+
 /*
  * CConfigVar.cpp - CConfigVar / CStaticConfigVarInt: the 219 global configuration variables of the game (table:
  * configvars.inc): construction, destruction and the static initializers that register them

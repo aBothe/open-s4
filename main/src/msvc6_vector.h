@@ -1,3 +1,11 @@
+/**
+ * @file msvc6_vector.h
+ * @brief -
+ * @details
+ *   `src/msvc6_vector.h`, `src/msvc6_list.h`, `src/msvc6_map.h`, `src/msvc6_string.h`, `src/msvc6_deque.h`, `src/msvc6_exception.h`
+ *   the VC6 layouts of the standard containers, strings, deques and exception type names, as templates shared by the rebuilt classes: `msvc6::Vector<T>` (0x10 bytes; `util::SUShortVector` = `Vector<uint16_t>`), `msvc6::List<T>` (0xC), `msvc6::Tree<Node>` and `TreeNode<V>` (map and set, 0x10 bytes), `BasicString<C>` (`MsvcString`, `MsvcWString`, with the MSVCP60 imports and `MSVCP60_Concat` / `MSVCP60_WConcat`), `DequeIterator<T>` and `DequeRecord<T>`, and the `MSVC_TYPE_*` names for `CATCH_TYPE_TRY`
+ */
+
 /* msvc6_vector.h - std::vector<T> as VC6 lays it out (for objects of the original that hold one)
  *
  * VC6 layout (0x10 bytes): the allocator object (1 byte, padded to 4), then _First, _Last and _End (the end of the

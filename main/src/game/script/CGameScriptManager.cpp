@@ -1,3 +1,13 @@
+/**
+ * @file CGameScriptManager.cpp
+ * @brief CGameScriptManager
+ * @details
+ *   CGameScriptManager, the event handlers of the game's Lua scripts
+ *
+ *
+ *   `Script_Idle` (0x485460) and its helpers 0x4850B0, 0x485230, 0x485090 (original, boundary): CGameScriptManager (the team state at 0x7D1BF4, the team list at 0x8077B0, the team count at 0x8076D0).
+ */
+
 /*
  * CGameScriptManager.cpp - CGameScriptManager (0x7792A0): the event handlers of the game's Lua scripts
  *

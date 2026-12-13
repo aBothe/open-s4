@@ -1,4 +1,12 @@
-﻿/* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40 */
+﻿/**
+ * @file ISettlerRole.cpp
+ * @brief ISettlerRole (RTTI, vtable 0x5C67A8)
+ * @details
+ *   `src/game/roles/ISettlerRole.cpp` (class ISettlerRole, `game/roles/ISettlerRole.hpp`)
+ *   the base load 0x458710 (thiscall, the stream; returns the role): stores the vtable, reads the version (a dword; 0 throws at once), then the fields in the original's order: the bytes +0x04..+0x07, the word +0x08, the bytes +0x0A and +0x0B, the shorts +0x0E and +0x10, the word +0x12, the int +0x18 (the target position), the int +0x1C (the previous position), the word +0x20 (the target object's id), the word +0x22, the float tokens +0x24 and +0x28 (text, read as in the original and converted with atof). Version 2 adds the word +0x14 and the byte +0x0C; 3 and up is read like 2 and then thrown. The error is the invalid-map exception object (vtable 0x5C1B88, throw info 0x60C650, `_CxxThrowException` 0x5B0280, as EntityLoad.hpp). Boundary (original or imports): the MSVCP60 stream operators, atof (MSVCRT), the throw. The byte +0x0C is named `byteC` (the queue count of the gardener, dark gardener and thief, which read it through ROLE_BYTE_SKIP). Bug of the original kept: BUGS.md 139. Checked: `checkrets.py` 2153 hooks, 0 mismatches; dark-test seed trace identical with the hook skipped and on (6 of 6). Not reached by the test: no save is loaded on dark-test, so the loader is checked by reading only.
+ */
+
+/* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40 */
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/ObjectBase.hpp"

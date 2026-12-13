@@ -1,3 +1,11 @@
+/**
+ * @file CAIAgentDarkTribeManakopters.cpp
+ * @brief CAIAgentDarkTribeManakopters
+ * @details
+ *   `src/game/ai/CAIAgentDarkTribeManakopters.cpp` (with `CAIAgentDarkTribeManakopters.hpp`)
+ *   the Dark Tribe's manakopters agent (vtable 0x5F71D8). Constructor inline in 0x511040 (store at 0x511119). Rebuilt: the deleting destructor (0x511490), the body (0x5114B0) and the tick (slot 1, 0x511480: the original stub `mov eax, 1; ret 8`, rebuilt as the same stub; BUGS.md 113). Load and Save are the base's. Checked: build, checkrets, the seed check (84 of 84), in game: dark02 (the stub is called).
+ */
+
 /*
  * CAIAgentDarkTribeManakopters.cpp - CAIAgentDarkTribeManakopters (CAIAgentDarkTribeManakopters.hpp), the manakopters agent
  * of the Dark Tribe's AI (vtable 0x5F71D8). Rebuilt: the deleting destructor (0x511490), the body (0x5114B0) and the tick

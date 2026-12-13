@@ -1,3 +1,11 @@
+/**
+ * @file CAIAgentDarkTribeManakopterHalls.cpp
+ * @brief CAIAgentDarkTribeManakopterHalls
+ * @details
+ *   `src/game/ai/CAIAgentDarkTribeManakopterHalls.cpp` (with `CAIAgentDarkTribeManakopterHalls.hpp`)
+ *   the Dark Tribe's manakopter halls agent (vtable 0x5F71A8). Constructor inline in 0x511040 (store at 0x51115C). Rebuilt: the deleting destructor (0x5114F0), the body (0x511510), the tick (slot 1, 0x505250: the halls lookup 0x426040 on the table 0x6E4F80 (kind 0x50), the time quotient of 0xA32A04+0x20 divided by 14 against the stamp at +0x28, the role checks 0x431B90 and 0x431C00; returns 7 * P+0x50 << 13 on success), Load (slot 3, 0x505320: tags 0xA59F1003 to 0xA59F1005, one dword at +0x28) and Save (slot 4, 0x505370). The field at +0x28 is named `stamp`. Checked: build, checkrets, the seed check (84 of 84), in game: Romans 1 (1269 of 1269), Dark Tribe mission 2 (`dark02.map`): the tick runs (hit log); no return path was reached in 25 s (not run).
+ */
+
 /*
  * CAIAgentDarkTribeManakopterHalls.cpp - CAIAgentDarkTribeManakopterHalls (CAIAgentDarkTribeManakopterHalls.hpp), the
  * manakopter halls agent of the Dark Tribe's AI (vtable 0x5F71A8). Rebuilt: the deleting destructor (0x5114F0), the body

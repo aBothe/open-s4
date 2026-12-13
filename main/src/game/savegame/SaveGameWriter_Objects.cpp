@@ -1,3 +1,28 @@
+/**
+ * @file SaveGameWriter_Objects.cpp
+ * @brief -
+ * @details
+ *   the deco objects chunk (0x40E120, chunk 0xA4): its own text header (the manager's flag as a bool, then the count of the entries with flag 0x20), per entry a bool from +0x44 and the entry's Save; the mask is restored at the end. Checked: a save with it (413899 bytes) loads in the rebuilt game (the mission runs); the text is not compared with the original
+ *
+ *   the flying entities chunk (0x46EE00, chunk 0xA8): the entries with flag 0x40 from index 1, each one's Save, then the two 18-int tables of the manager (+4 and +0x4C) as " <value> "; no zero character and no mask restore (as the original). Checked: a save with it (413867 bytes) loads in the rebuilt game (the mission runs); the text is not compared with the original
+ *
+ *   the settlers chunk (0x454B30, chunk 0xA1): the entries with flag 0x01 from index 1, each one's Save, then three tables of 9 * 0x43 ints of the manager (+0x1C, +0x988, +0x12F4) as " <value> ", a zero character; no mask restore (as the original). Checked: a save with it (414135 bytes) loads in the rebuilt game (the mission runs); the text is not compared with the original
+ *
+ *   the buildings chunks (0x423F30): chunk 0xA2 is text (" 2 ", the manager's tables of ints and unsigned values, the count and the Save of the entries with flag 8 or 10, a zero character; the mask restored); chunk 0xB6 is 0x44112 bytes of binary copied from three regions of the manager with the words 0x3443 and 0x5115 at the ends. Checked: a save with it (413572 bytes) loads in the rebuilt game (the mission runs); the texts and the binary are not compared with the original
+ *
+ *   the map objects chunk (0x475610, chunk 0xAA): " 1 " and the globals 0x62C978, 0x778A50, 0x778A54, 0x62C97C, 0x62C980, the manager's +0x10 and 0x20, then 32 records of each of two lists (+4 and +0x18, 0x30 bytes each): the count at +0x2C and the elements of a deque of unsigned shorts (blocks of 0x800; the iterator at +8, +0xC, +0x10, end at +0x1C) as " <value> "; a zero character; the mask restored. The stream is constructed with a count of 0x40100. Checked: a save with it (414290 bytes) loads in the rebuilt game (the mission runs); the text is not compared with the original
+ *
+ *   the eco sectors chunk (0x4A0140, chunk 0xB4) with its pre-pass (0x4A1E40): the 0x4000-entry table from the grid at 0x83DC2C and the link records at 0x9040F8, the sectors' +8 values; the text of the manager's values, the sectors' Saves, nine values and nine lists of unsigned shorts; the mask restored. Checked: the pre-pass values (35674, 42189) match the original's in a trace; a save with it loads in the rebuilt game (the mission runs); the text is not compared with the original
+ *
+ *   the text chunks of the shared object list (0x738A4C) that animals, piles and vehicles share: " 1 <count> ", each matching object's Save into the ostrstream (its vtable slot 1), a zero character, the text as a chunk with its length; optional restore of the exception mask (the piles' and vehicles' `EBX & 7`). Checked with the save below
+ *
+ *   the vehicles chunk (0x46B7A0, chunk 0xA6): entries with the flag 0x02 or 0x04, through ObjectText.cpp. Checked: a save with the animals, piles and vehicles writers (413864 bytes) loads in the rebuilt game (the mission runs); the texts are not compared with the original
+ *
+ *   the piles chunk (0x41AD60, chunk 0xA3): the same ostrstream text as the animals, with the entries of flag 0x10; its end restores the exception mask saved at the start (the original's `EBX & 7`) before the stream is destroyed. Checked: a save with it is 2 KB larger in the test mission and loads in the rebuilt game (the mission runs)
+ *
+ *   the animals chunk (0x414EA0, chunk 0xA5): the count of the animals with the flag 0x80, each one's Save into the text stream (their own Save is the animal class's, still original), written with the packed-format record writer. Checked: a save with it loads in the rebuilt game (the mission runs); the text itself is not compared (the mission may have no animals)
+ */
+
 /*
  * SaveGameWriter_Objects.cpp - the object lists of a save (the part of SaveGameWriter that writes the animals, piles,
  * vehicles, deco objects, settlers, flying entities, buildings, map objects and eco sectors). The bodies are the

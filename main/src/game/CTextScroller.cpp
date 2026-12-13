@@ -1,3 +1,10 @@
+/**
+ * @file CTextScroller.cpp
+ * @brief CTextScroller
+ * @details
+ *   CTextScroller (CTextScroller.hpp): the text scroller of the briefing and other dialogs
+ */
+
 /* CTextScroller.cpp - CTextScroller (CTextScroller.hpp): the text scroller of the briefing and other dialogs */
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"

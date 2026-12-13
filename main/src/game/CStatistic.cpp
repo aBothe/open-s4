@@ -1,3 +1,10 @@
+/**
+ * @file CStatistic.cpp
+ * @brief CStatistic
+ * @details
+ *   CStatistic (the statistics of the running game, at 0x795938): construction, copy and the
+ */
+
 /*
  * CStatistic.cpp - CStatistic (the statistics of the running game, at 0x795938): construction, copy and the
  * update every game tick (0x4BA120 and its parts), with the per-player statistic (0x4B9CE0)

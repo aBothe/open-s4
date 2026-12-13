@@ -1,3 +1,10 @@
+/**
+ * @file DwordVector.cpp
+ * @brief DwordVector (= `msvc6::Vector<uint32_t>`, `src/msvc6_vector.h`: first +4, last +8, end +0xC)
+ * @details
+ *   the insert 0x410860 (the generic `msvc6::Vector<T>::InsertN`: count copies at a position; reallocation makes the size plus the larger of size and count) and the copy 0x417E80 (`CopyDwords`, cdecl). 0x417E00 (a no-op, three bytes) stays original: too short for a hook. Checked: 958 inserts in a Romans 1 run (with and without the hooks, identical traces).
+ */
+
 /*
  * DwordVector.cpp - DwordVector (DwordVector.hpp): the insert 0x410860 and the copy 0x417E80.
  * DwordVector is msvc6::Vector<uint32_t>; its InsertN (the VC6 fill insert, msvc6_vector.h) is the insert of the

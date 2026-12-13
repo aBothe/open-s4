@@ -1,3 +1,11 @@
+/**
+ * @file CMilitaryBuildingInfo.cpp
+ * @brief CMilitaryBuildingInfo (namespace game::info; info record at 0x00794250, vtable 0x005D73C0, size 0x3C)
+ * @details
+ *   `src/game/info/CMilitaryBuildingInfo.cpp` (with `CMilitaryBuildingInfo.hpp`)
+ *   the constructor 0x004A8E20 (`Construct`, hooked) and the slot-1 size function 0x004A8E40 (`GetSize`, hooked); the readers (unnamed code) stay original.
+ */
+
 /* game/info/CMilitaryBuildingInfo.cpp - the constructor and the slot-1 size function of the info record CMilitaryBuildingInfo (vtable 0x005D73C0,
    object 0x00794250). Both are rebuilt from the original code: the constructor 0x004A8E20, the size function
    0x004A8E40. */

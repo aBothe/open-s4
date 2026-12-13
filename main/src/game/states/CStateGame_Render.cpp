@@ -1,3 +1,10 @@
+/**
+ * @file CStateGame_Render.cpp
+ * @brief CStateGame
+ * @details
+ *   CStateGame: drawing a frame of the game and the callbacks through which GfxEngine reads the map
+ */
+
 /*
  * CStateGame_Render.cpp - CStateGame: drawing a frame of the game and the callbacks through which GfxEngine reads the map
  *

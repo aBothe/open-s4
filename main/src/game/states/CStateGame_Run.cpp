@@ -1,3 +1,10 @@
+/**
+ * @file CStateGame_Run.cpp
+ * @brief CGameStateHandler, CStateGame, CTextMsgHandler
+ * @details
+ *   leaving a running game through "Extras" -> "Quit" -> "Yes"
+ */
+
 /*
  * CStateGame_Run.cpp - leaving a running game through "Extras" -> "Quit" -> "Yes"
  *

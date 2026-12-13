@@ -1,4 +1,11 @@
-﻿/*
+﻿/**
+ * @file AStarTilingFindPath.cpp
+ * @brief AStarTiling::FindPath (0x518730, cdecl, four arguments, namespace game::astar)
+ * @details
+ *   Literal translation of the path search. The stack frame (0x81050 bytes) is g_frame; the open list is util::MinHeap at frame 0x4105C (count at +0, items from 0x41060). Hooked; the seed trace is identical with the hook on and skipped (romans1). The callbacks are called through the function pointers the mode code stores, as in the original.
+ */
+
+/*
  * game/astar/AStarTilingFindPath.cpp - AStarTiling::FindPath (0x518730), a literal translation.
  *
  * The original keeps its state in a 0x81050-byte stack frame; here the frame is g_frame and every stack access is an

@@ -1,3 +1,10 @@
+/**
+ * @file CGameHost.cpp
+ * @brief CGameHost
+ * @details
+ *   the network session of a game: CGameHost (at *(g_pNetGame + 8)), with the database report
+ */
+
 /*
  * CGameHost.cpp - the network session of a game: CGameHost (at *(g_pNetGame + 8)), with the database report
  * ("GameHost.cpp" of the original). Not exercised in a test: it needs a multiplayer game.

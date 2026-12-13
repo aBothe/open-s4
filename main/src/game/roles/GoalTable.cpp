@@ -1,3 +1,11 @@
+/**
+ * @file GoalTable.cpp
+ * @brief GoalTable (guess: no RTTI; the goal table object at *0xA32A24, the entries at 0x72E148)
+ * @details
+ *   `src/game/roles/GoalTable.cpp` (with `GoalTable.hpp`)
+ *   the goal lookup and sends: Lookup (0x4742F0, hooked), SendOwnGoal (0x454010, hooked), SendIndexed (0x454040, hooked: the goal with the word at byte offset 2 * index of the settler's entry). Boundary (original): the settler's slot 0x70 (called with the result and the word). Checked: checkrets 2141 hooks, 0 mismatches; dark-test seed 6/6 IDENTICAL with SendIndexed skipped and on (the test may not reach it).
+ */
+
 /* GoalTable.cpp - GoalTable (GoalTable.hpp): 0x4742F0 (Lookup), and the goal helpers of the settler roles */
 #include "s4.h"
 #include "game/roles/GoalTable.hpp"

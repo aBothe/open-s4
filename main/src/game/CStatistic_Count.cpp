@@ -1,3 +1,11 @@
+/**
+ * @file CStatistic_Count.cpp
+ * @brief CStatistic (the statistics object at 0x795938)
+ * @details
+ *   `src/game/CStatistic_Count.cpp` (with `CStatistic.hpp`)
+ *   `CStatistic::CountEvent` (0x4B9020): one event of a player and a kind: the pair's count (stride 0x44A, at +4), the player's total at +0x110 (stride 0x1128), and +0x224 (class 0) or +0x228 (others; the kinds 1, 6, 7 and 14 count only the total). The kind class is the byte table at 0x72E0B4. Checked: checkrets 0 mismatches (2118 hooks); romans1 seed trace identical with the counter skipped and on (7 of 7 in one run, 6 of 7 in another: a line missing from the harness run, no line differs). Called from 0x455860 (not yet rebuilt).
+ */
+
 /* game/CStatistic_Count.cpp - CStatistic::CountEvent (0x4B9020): one counted event of a player and a kind. */
 #include "msvc6.h"
 #include "game/CStatistic.hpp"

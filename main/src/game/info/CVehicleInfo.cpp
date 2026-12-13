@@ -1,3 +1,11 @@
+/**
+ * @file CVehicleInfo.cpp
+ * @brief CVehicleInfo (namespace game::info; info record at 0x00794058, vtable 0x005D7420, size 0x20)
+ * @details
+ *   `src/game/info/CVehicleInfo.cpp` (with `CVehicleInfo.hpp`)
+ *   the constructor 0x004A9020 (`Construct`, hooked) and the slot-1 size function 0x004A9040 (`GetSize`, hooked); the readers (FUN_004ae370, FUN_004b0320, FUN_00554920, FUN_00555ca0, FUN_00557c60, FUN_00559150, FUN_0055a4b0) stay original.
+ */
+
 /* game/info/CVehicleInfo.cpp - the constructor and the slot-1 size function of the info record CVehicleInfo (vtable 0x005D7420,
    object 0x00794058). Both are rebuilt from the original code: the constructor 0x004A9020, the size function
    0x004A9040. */

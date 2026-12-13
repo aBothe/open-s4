@@ -1,3 +1,10 @@
+/**
+ * @file PackedSort.cpp
+ * @brief io (free functions of the packed format)
+ * @details
+ *   the symbol counts shared by the encoder and the decoder: the pairs (index, count) sorted by count (0x5A00D0 with the shell sort 0x5A0010), the counts halved in the table. Checked with the encoder and decoder tests.
+ */
+
 /*
  * PackedSort.cpp - the symbol counts of the packed format, shared by the encoder (io/PackedEncoder.cpp) and the decoder
  * (io/PackedDecoder.cpp): the pairs (index, count) of the 274 symbols, sorted by count (0x5A00D0, with the shell sort

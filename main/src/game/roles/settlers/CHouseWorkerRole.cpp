@@ -1,3 +1,11 @@
+/**
+ * @file CHouseWorkerRole.cpp
+ * @brief CHouseWorkerRole (RTTI)
+ * @details
+ *   `src/game/roles/CHouseWorkerRole.cpp` (class CHouseWorkerRole, vtable 0x5C7890)
+ *   the shared house worker role (stone cutter, woodworker, sawmill worker and others, per the game; the planter is a candidate, unconfirmed): all vtable functions except slot 1 (0x44EEF0, the debug dump through the stream library), which stays original by decision. Rebuilt: LogicUpdate (0x44F3D0, slot 10: the states 0, 1, 3, 4, 5, 0xA, 0x11, 0x18, with the walk), HandleEvent (0x44F720, slot 14: events 1, 3, 4, 9), PopAndUpdate (0x44F6F0, slot 9), TickStep (0x44F070, slot 7), WalkAdvance (0x44F300, slot 8), UnregisterWalk (0x44F010), ClearWalk (0x44F020), MakeWalker (0x44F040), Kind (0x44EEB0), scalar destructor (0x44EED0). Boundary (original): 0x459020, 0x479FD0, 0x526010, 0x5257F0, 0x41A560, 0x469AC0, the base release and steps, the debug dump. Checked: 899 hooks, 0 mismatches; hunt map 60 s with the house worker hooks on and off: 363 of 363 trace lines identical, no crash. Logic states 0, 1, 3, 4, 5, 0xA, 0x11, 0x18 ran; state 2 did not run on this map (unverified).
+ */
+
 /* CHouseWorkerRole.cpp - CHouseWorkerRole (CHouseWorkerRole.hpp): 0x44F3D0 (LogicUpdate), 0x44F720 (HandleEvent),
    0x44F6F0 (PopAndUpdate), and the walk of the state 7 (WalkTarget, 0x44F449) */
 #include "s4.h"

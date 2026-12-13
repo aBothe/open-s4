@@ -1,3 +1,13 @@
+/**
+ * @file ScriptHelpers.cpp
+ * @brief free functions of the script code (namespace game::script)
+ * @details
+ *   RegisterCFunction (0x47F3C0: lua_pushcclosure and lua_setglobal), LuaEqualValues (0x47F800), LuaCheckArg (0x47F840). Thiscall with the holder in ECX; the Lua API they call (0x5A3470, 0x5A3CD0, 0x5A4190, 0x5A4210, 0x5A7640 ...) stays original and is not named. Checked: Dark Mission 1 starts with the new DLL (707 hooks); the registration of reg_func is not logged.
+ *
+ *   `RegisterFunctionTable` (0x47F460, game::script::S4R_RegisterFunctionTable)
+ *   registers every {name, function} entry of a table until a null function (through RegisterCFunction, rebuilt). Dead code of the original: the executable has no references to 0x47F460, so the hook is never reached; the rewrite is checked only by the build and checkrets.
+ */
+
 /*
  * ScriptHelpers.cpp - the small script functions of the game (RegisterCFunction, LuaEqualValues, LuaCheckArg)
  */

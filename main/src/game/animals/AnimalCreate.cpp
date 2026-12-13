@@ -1,3 +1,10 @@
+/**
+ * @file AnimalCreate.cpp
+ * @brief CreateAnimal (0x417240, the animal creation: id, block, constructor, tasks, statistics)
+ * @details
+ *   Installed. Earlier it changed the simulation (the random counter off by 6 from tick 50 of Romans 1), probably the same table-access problem fixed with `GAME_VAR` (see the random start row; not isolated). Checked: Romans 1 seed trace identical with and without it (7 of 7 lines, `seedrun.ps1 -Skip animals::CreateAnimal`). The statistics method CAnimal::SetKind (0x418910) is installed too: the same trace check (7 of 7 lines, `-Skip "CAnimal::SetKind"`).
+ */
+
 /*
  * AnimalCreate.cpp - the creation of an animal (AnimalCreate.hpp): 0x417240.
  */

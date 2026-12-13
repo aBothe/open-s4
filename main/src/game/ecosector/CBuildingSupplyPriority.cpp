@@ -1,4 +1,13 @@
-﻿/*
+﻿/**
+ * @file CBuildingSupplyPriority.cpp
+ * @brief CBuildingSupplyPriority
+ * @details
+ *   CBuildingSupplyPriority (CBuildingSupplyPriority.hpp): the kind initializers 0x4892A0, 0x489970, 0x48A290, 0x48AAF0 (machine translation, not yet run in the game). Still original, called by them: 0x488B30, 0x48CC50, 0x48CEE0, 0x48CB60, 0x48C520, 0x48C9C0, 0x48C8C0, 0x48C370, 0x48C5D0, 0x48CC80 (0x48C6F0 is rebuilt, `CSupplyKindMap.cpp`)
+ *
+ *   the constructor 0x488090 (`S4R_CBuildingSupplyPriority_Construct`, hook): the base part, the vtable, then the kind initializer through the jump table 0x4881A4 (0 -> 0x4892A0, 1 -> 0x489970, 2 -> 0x48A290, 3 none, 4 -> 0x48AAF0). Boundary: the four initializers are original code.
+ */
+
+/*
  * CBuildingSupplyPriority.cpp - the constructor of CBuildingSupplyPriority (0x488090, vtable 0x5D68D4).
  *
  * The constructor's single argument is the tribe (a dword at [esp+4] of the entry; TribeKind). The original reads its low byte twice

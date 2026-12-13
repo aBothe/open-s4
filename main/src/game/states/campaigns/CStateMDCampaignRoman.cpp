@@ -1,3 +1,10 @@
+/**
+ * @file CStateMDCampaignRoman.cpp
+ * @brief CStateMDCampaignRoman (0x4D99E0-0x4D9D10, 0x545C50-0x545DA0, vtable 0x5D9D84)
+ * @details
+ *   the Mission CD's Roman campaign screen (dialog 1 of the Mission CD start screens, procedure 0x545D90): factory, ctor, dtors, Run, HandleEvent (0x1B60 briefing of mission 0..4 with campaign 5, 0x1B61 back), Open, InitButtons (0x545C50), DialogProc. Checked in game: opens from the hub's Roman figure, missions 1 and 2 reached (cheats), Esc to the briefing's screen and to the hub; screens and briefings identical to the original. Back button 0x77B not clicked.
+ */
+
 /*
  * CStateMDCampaignRoman.cpp - CStateMDCampaignRoman, the Mission CD's Roman campaign screen (dialog 1 of the Mission CD
  * start screens). Factory 0x4D99E0, ctor 0x4D9A40, dtor 0x4D9AD0/0x4D9AF0, Run 0x4D9CA0, HandleEvent 0x4D9B40,

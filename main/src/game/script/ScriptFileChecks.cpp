@@ -1,3 +1,13 @@
+/**
+ * @file ScriptFileChecks.cpp
+ * @brief free functions of the script code (namespace game::script)
+ * @details
+ *   LuaCheckFile (0x4E1720): the file name (and the optional flags, added to the mask 0x7B89E8) is checked with the original file check 0x4E13E0; the result is ANDed into the check flag 0x7B89E6, an invalid call clears it and traces "LuaCheckFile(): Invalid parameter!". CheckFiles (0x4E17D0) and the installation check that calls them are not rebuilt yet. Not exercised: a normal start does not call it (the installation script was not found).
+ *
+ *   `src/game/script/ScriptFileChecks.cpp` (LuaCheckFiles, 0x4E17D0)
+ *   LuaCheckFiles(format, from, to [, flags]): for every i from `from` to `to` the name format(i) (snprintf, 0x1FF bytes) goes through the file check core (0x4E13E0, rebuilt); the result is ANDed into 0x7B89E6. A missing or non-number argument (the flags: 0 when missing) or an empty format traces "LuaCheckFiles(): Invalid parameter!"; from > to is silently accepted (as the original). The installation check 0x4E1920 that calls it is not rebuilt yet. Not exercised: the normal start does not run the installation script.
+ */
+
 /*
  * ScriptFileChecks.cpp - LuaCheckFile, the script's file check of the installation (0x4E1720)
  */

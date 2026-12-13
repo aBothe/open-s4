@@ -1,3 +1,11 @@
+/**
+ * @file CStateTutorial.cpp
+ * @brief CStateTutorial
+ * @details
+ *   CStateTutorial, the tutorial menu (dialog 0xB) and the start of a tutorial
+ *
+ */
+
 /*
  * CStateTutorial.cpp - CStateTutorial, the tutorial menu (dialog 0xB); a chosen tutorial loads its map and
  * starts the game like a campaign mission

@@ -1,3 +1,10 @@
+/**
+ * @file CInfoExchangeEx.cpp
+ * @brief CInfoExchangeEx
+ * @details
+ *   exchange info record, extended (0x7940D8, 8 bytes): constructor 0x4A8CA0, size 0x4A8CC0 rebuilt. No code reads the object (only its constructor refers to it). NOT RUN.
+ */
+
 /* game/info/CInfoExchangeEx.cpp - the constructor and the slot 1 size function of CInfoExchangeEx (RTTI); the vtable and the object are in the header. */
 #include "game/info/CInfoExchangeEx.hpp"
 

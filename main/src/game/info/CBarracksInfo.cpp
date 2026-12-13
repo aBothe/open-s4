@@ -1,3 +1,10 @@
+/**
+ * @file CBarracksInfo.cpp
+ * @brief CBarracksInfo
+ * @details
+ *   barracks info record (0x794230, 0x20 bytes): constructor 0x4A8F20, size 0x4A8F40 rebuilt. Its address is the data word of an event built near 0x41E361. NOT RUN.
+ */
+
 /* game/info/CBarracksInfo.cpp - the constructor and the slot 1 size function of CBarracksInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CBarracksInfo.hpp"
 

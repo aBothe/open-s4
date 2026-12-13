@@ -1,3 +1,11 @@
+/**
+ * @file CSaboteurRole.cpp
+ * @brief CSaboteurRole (RTTI, vtable 0x5C7F80; secondary 0x5C7F68), derived from CSoldierRole
+ * @details
+ *   `src/game/roles/settlers/CSaboteurRole.cpp` (with `CSaboteurRole.hpp`)
+ *   Construct (0x452940: CSoldierRole::Construct, the two vtables, the dword +0x64 cleared; hooked). Load (0x4529C0: CSoldierRole::Load 0x45B350 first, the two vtables, the version (unsigned): 2 zeroes +0x64, 3 reads it, else ThrowSettlerLoadError; hooked). Original: the state functions and slots 0 to 38 (listed in the .cpp). Checked: checkrets 2164 hooks, 0 mismatches; a direct load of 5-load-settlers (10 s): normal exit, no exception other than the file probes. The Load thunk did not run in that save (the log does not show a saboteur), so it is verified by the stack check and by reading only. Earlier seed traces (2131 hooks) were identical with the Construct hook on and off for romans1, vikings1, mayans1 (6/6 each).
+ */
+
 /* CSaboteurRole.cpp - CSaboteurRole (CSaboteurRole.hpp): 0x452940 (Construct), 0x452970 (TypeId), 0x452960 (Kind), 0x45CFF0 (CreateWalk),
    0x452980 (ScalarDeleting), 0x4529A0 (ResetVtable).
    Not rebuilt (original code): the vtable 0x5C7F68 slots 0 to 5 (0x47B350, 0x45CD60, 0x45CFB0, 0x452BB0, 0x45CF80, 0x606C40),

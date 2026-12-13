@@ -1,3 +1,13 @@
+/**
+ * @file CStateLobbyLoadMP.cpp
+ * @brief CStateLobbyLoadMP (0x8060 bytes, vtable 0x5D9554)
+ * @details
+ *   `src/game/states/lobby/CStateLobbyLoadMP.cpp` (+ `.hpp`)
+ *   factory 0x4D1120, Run 0x4D1280, deleting dtor 0x4D1240, dtor body 0x4D1260, HandleEvent 0x4D1270 (hooked; a forwarder to 0x4CE550); ctor 0x4D1180 and slot 4 0x4D14C0 stay original
+ *   The network lobby with a loaded map (STATE_NETGAME_LOBBY). The factory allocates 0x8060 bytes and runs the original ctor. Run: a frame at most every 30 ms with its own clock (0x7B76D4 / 0x7B76D8), then the network poll when a session exists. The body sets the LoadMP vtable and runs the GameSettings body (0x4CD690, original). HandleEvent passes the event to 0x4CE550.
+ *   Checked against the listing: the hook bytes, the factory, Run, the dtors and the forwarder. Not run in the game: the network lobby is reached only through a network game, and the close path is not exercised here.
+ */
+
 /*
  * CStateLobbyLoadMP.cpp - CStateLobbyLoadMP, the network lobby with a loaded map (STATE_NETGAME_LOBBY). Rebuilt: the
  * factory 0x4D1120, Run 0x4D1280, body 0x4D1260, deleting dtor 0x4D1240, HandleEvent 0x4D1270 (a forwarder to 0x4CE550).

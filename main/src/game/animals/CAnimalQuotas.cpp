@@ -1,3 +1,13 @@
+/**
+ * @file CAnimalQuotas.cpp
+ * @brief CAnimalQuotas (guess, no RTTI; the 0x38-byte object at manager+0x184)
+ * @details
+ *   its random block release 0x413F90 (`ReleaseRandom`). The quota counters (+0x08..+0x10) and the constructor 0x413F40 are still original.
+ *
+ *   `src/game/animals/CAnimalQuotas.cpp` (update)
+ *   now also the constructor 0x413F40 (`Construct`: new random block, dwords +4..+0x28 zeroed; +0x2C..+0x37 untouched by the original) and the limits 0x4141E0, 0x414260, 0x4142C0 (`SetLimit`). Checked: Romans 1 seed trace identical with and without the hooks; the constructor runs once and the limits are set in the animal init (original). Also the four counters 0x4141F0 (`CountRandomKind`: the random block draws the rule 0xB + draw % 3, the rule object's slot 0x28 tests (rule, x, y)), 0x414270 (`CountKind14`), 0x4142D0 (`CountKind15`) and 0x414330 (`CountKind17`, the fourth triple at +0x2C). Checked: Romans 1 seed trace identical with and without the three; the calls: 40, 40 and 20 in a Romans 1 start (`CountKind17` was not reached there: its hook is verified by the stack check only).
+ */
+
 /*
  * CAnimalQuotas.cpp - CAnimalQuotas (CAnimalQuotas.hpp): the constructor 0x413F40, the release of the random block
  * 0x413F90 and the limits 0x4141E0, 0x414260, 0x4142C0.

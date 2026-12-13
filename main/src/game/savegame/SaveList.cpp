@@ -1,3 +1,10 @@
+/**
+ * @file SaveList.cpp
+ * @brief -
+ * @details
+ *   the list of the saves (Save\*.exe whose header matches the kind, in the table at 0x7B6618), used by "Load Game
+ */
+
 /*
  * SaveList.cpp - the list of the saves (Save\*.exe whose header matches the kind, in the table at 0x7B6618), used by "Load Game" and the in-game save dialog
  */

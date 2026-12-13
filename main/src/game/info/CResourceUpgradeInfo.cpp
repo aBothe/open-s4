@@ -1,3 +1,11 @@
+/**
+ * @file CResourceUpgradeInfo.cpp
+ * @brief CResourceUpgradeInfo (namespace game::info; info record at 0x00794AB8, vtable 0x005D73B4, size 0x34)
+ * @details
+ *   `src/game/info/CResourceUpgradeInfo.cpp` (with `CResourceUpgradeInfo.hpp`)
+ *   the constructor 0x004A8DE0 (`Construct`, hooked) and the slot-1 size function 0x004A8E00 (`GetSize`, hooked); the readers (unnamed code) stay original.
+ */
+
 /* game/info/CResourceUpgradeInfo.cpp - the constructor and the slot-1 size function of the info record CResourceUpgradeInfo (vtable 0x005D73B4,
    object 0x00794AB8). Both are rebuilt from the original code: the constructor 0x004A8DE0, the size function
    0x004A8E00. */

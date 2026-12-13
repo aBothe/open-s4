@@ -1,3 +1,10 @@
+/**
+ * @file SystemInfo.cpp
+ * @brief -
+ * @details
+ *   the system checks of the start-up: GetVersionEx and the OS type (0x4E2D70), IsSupportedOS (0x4E2B60), the processor (CheckCPU 0x4E2F80 with the CPUID vendor and features 0x4E3520, 0x4E36F0), the memory (0x4E3080), the trace of all of it (0x4E2B90), and the stub 0x4E30D0. Still original: the CPU speed measurement 0x4E30E0 with its timing and CPU type helpers (0x4E31B0, 0x4E3290, 0x4E3590, 0x4E34C0, 0x4E3720, 0x4E3770, 0x4E37C0, 0x4E3810, 0x4E38D0, 0x4E3910, 0x4E3930, 0x4E3960)
+ */
+
 /*
  * SystemInfo.cpp - the system checks of the start-up (CheckSystem in startup.cpp calls them):
  * the Windows version, the processor (CPUID vendor and features), the memory, and the trace of it all.

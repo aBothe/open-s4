@@ -1,3 +1,10 @@
+/**
+ * @file CStateAOCampaignMayan.cpp
+ * @brief CStateAOCampaignMayan (0x4BECB0-0x4BEFE0, vtable 0x5D8418)
+ * @details
+ *   the Mayan campaign screen (dialog 3, procedure 0x530460): 4 missions (0x1F4B), back and Esc 0x1F4C, campaign 0xD. Opened from the Add-On menu's command 0x1F44 (PushState). Checked: the third icon gives the same screenshot as the original; the mission and the Esc paths not run.
+ */
+
 /*
  * CStateAOCampaignMayan.cpp - CStateAOCampaignMayan, the Add-On's Mayan campaign screen (dialog 3 of the add-on start
  * screens). Factory 0x4BECB0, ctor 0x4BED10, deleting dtor 0x4BEDA0, dtor 0x4BEDC0, Run 0x4BEF70, HandleEvent 0x4BEE10,

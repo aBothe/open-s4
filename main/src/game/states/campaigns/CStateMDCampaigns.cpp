@@ -1,3 +1,10 @@
+/**
+ * @file CStateMDCampaigns.cpp
+ * @brief CStateMDCampaigns (0x4D9DB0-0x4DA250, vtable 0x5D9E68)
+ * @details
+ *   the Mission CD campaigns menu (dialog 0 of the Mission CD start screens, procedure 0x5462B0 original). Commands 0x1B5A-0x1B5F: back to the main menu (Esc sends 0x1B5A too) and the pushes of the Mission CD's states (the campaign factories are the four CStateMDCampaign* files; 0x4D7D30 is CStateMDBriefing). Checked in game: the menu opens from "Mission CD", Esc returns to the main menu, and the Roman figure opens the Roman campaign screen (a state pushed by the menu).
+ */
+
 /*
  * CStateMDCampaigns.cpp - CStateMDCampaigns, the Mission CD campaigns menu (dialog 0 of the Mission CD start screens)
  */

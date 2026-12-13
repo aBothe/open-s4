@@ -1,3 +1,11 @@
+/**
+ * @file CSelection.cpp
+ * @brief CSelection (guess: no RTTI; the selection object at 0x794B98, the vector of selected ids at +0x70: first +0x74, last +0x78; the same object as ROLE_TAIL_OBJECT)
+ * @details
+ *   `src/game/CSelection.cpp` (with `CSelection.hpp`)
+ *   RemoveId (0x4AF230, thiscall, the id; ret 4, hooked): an id above zero clears bits 0x200 and 0x400 of the object's flags (+0x14) when the object exists; the first matching id is removed from the vector (the later ids shift down); when the vector is then empty, the originals 0x4AF340 (with 0) and 0x4AF560 run. Boundary (original): 0x4AF340 (an EH-framed helper, with a try frame) and 0x4AF560. Checked: checkrets 2143 hooks, 0 mismatches; dark-test seed 6/6 IDENTICAL with RemoveId skipped and on (the test may not reach it). Callers still original: CPioneerRole, CPriestRole, CBuilding_Release (they reach the hook through the original entry).
+ */
+
 /* CSelection.cpp - CSelection (CSelection.hpp, a guess): 0x4AF230 (RemoveId) */
 #include "s4.h"
 #include "game/CSelection.hpp"

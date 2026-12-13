@@ -1,3 +1,11 @@
+/**
+ * @file CStateCampaignDark.cpp
+ * @brief CStateCampaignDark (0x4C2DF0-0x4C31D0, vtable 0x5D8C1C)
+ * @details
+ *   the Dark Tribe campaign menu (dialog 9, procedure 0x535270 original, 12 missions). Mission n (command 0x64) pushes the intro videos when ShowVideos is on (0x4DDE70, indices 2, 3, 4, 5 for missions 1, 3, 5, 10), then the briefing of the mission (0x4C0EB0, parameter mission << 16
+ *   4). Esc sends 0x65, which pushes the single player type menu. Checked: all 12 missions open their briefing, load their map and are won with the cheats (two rebuilt runs, log and screenshots; the briefing titles match the original, e.g. mission 6 "Alles was glitzert"). After mission 12 the game returns to the main menu. One run crashed in mss32.dll (sound) while mission 6 loaded; the second run and the original (same clicks) did not crash. The videos of missions 5 and 10 are linked into the list by the helpers 0x4C0200/0x4C0230 in the original; the rebuild pushes them with PushStateInlined (not verified against the list order). Namespace game::states::campaigns.
+ */
+
 /*
  * CStateCampaignDark.cpp - CStateCampaignDark, the Dark Tribe campaign menu (dialog 9)
  */

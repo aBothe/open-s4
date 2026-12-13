@@ -1,3 +1,10 @@
+/**
+ * @file CEndStatistic.cpp
+ * @brief CEndStatistic, CStateGame, CStatistic
+ * @details
+ *   CEndStatistic (0x789C40, "g_statHistory")
+ */
+
 /*
  * CEndStatistic.cpp - CEndStatistic (0x789C40, "g_statHistory")
  *

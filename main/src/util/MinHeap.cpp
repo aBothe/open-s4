@@ -1,3 +1,10 @@
+/**
+ * @file MinHeap.cpp
+ * @brief util::MinHeap (guess: the binary min-heap of (key, value) pairs; the open list of the path search at 0x8079E0; namespace util)
+ * @details
+ *   SiftUp 0x51A0D0 (move up while the parent's key is larger) and SiftDown 0x51A120 (move down to the smaller child). Callers: the search loop around 0x519530 and 0x519600 (original). Checked: 2015 hooks, checkrets 0 mismatches; romans1 seed trace identical with the two hooks skipped (7 of 7 lines); the heap is called in romans1 (checked with a temporary counter, removed).
+ */
+
 /*
  * util/MinHeap.cpp - SiftUp (0x51A0D0) and SiftDown (0x51A120) of the path search's open list (MinHeap.hpp).
  */

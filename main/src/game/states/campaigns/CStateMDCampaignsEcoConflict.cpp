@@ -1,3 +1,10 @@
+/**
+ * @file CStateMDCampaignsEcoConflict.cpp
+ * @brief CStateMDCampaignsEcoConflict (0x4DA2F0-0x4DA6B0, 0x546740-0x5468B0, vtable 0x5D9F4C)
+ * @details
+ *   the Mission CD's Conflict/Settlement screen (dialog 4, procedure 0x5468B0): factory, ctor, dtors, Run, HandleEvent (0x1B66 settlement missions with campaign 8, 0x1B67 conflict missions with campaign 9, 0x1B68 back and Esc), Open, InitButtons (0x546740), DialogProc. Checked in game: settlement 1 and 2 (cheats; the gating by progress), conflict 1, Esc; identical to the original. Back button 0x794 not clicked.
+ */
+
 /*
  * CStateMDCampaignsEcoConflict.cpp - CStateMDCampaignsEcoConflict, the Mission CD's Eco and Conflict campaigns screen
  * (dialog 4 of the Mission CD start screens). Factory 0x4DA2F0, ctor 0x4DA350, dtor 0x4DA3F0/0x4DA410, Run 0x4DA640,

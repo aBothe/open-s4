@@ -1,3 +1,10 @@
+/**
+ * @file CGoodTransportPriority.cpp
+ * @brief CGoodTransportPriority
+ * @details
+ *   CGoodTransportPriority (vtable 0x5D7298), the sub-object of CEcoSector at +0x240: constructor 0x4A5A60 and its four table helpers 0x4A5AE0, 0x4A5C20, 0x4A5D70, 0x4A5ED0 (rebuilt). Still original: Save (vtable slot 1, 0x4A5700, calls 0x408740), the vtable slot 0 0x4A5900, the stream reader 0x4A57D0 and the search 0x4A5910
+ */
+
 /* CGoodTransportPriority.cpp - CGoodTransportPriority (CGoodTransportPriority.hpp): the sub-object of CEcoSector
    at +0x240, built by the constructor 0x4A5A60 */
 #include "msvc6.h"

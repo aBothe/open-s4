@@ -1,3 +1,11 @@
+/**
+ * @file CAIAgentDarkTribeMushroomFarms.cpp
+ * @brief CAIAgentDarkTribeMushroomFarms
+ * @details
+ *   `src/game/ai/CAIAgentDarkTribeMushroomFarms.cpp` (with `CAIAgentDarkTribeMushroomFarms.hpp`)
+ *   the Dark Tribe's mushroom farms agent (vtable 0x5F7220). Constructor inline in 0x511040 (store at 0x5110B9). Rebuilt: the deleting destructor (0x5113F0), the body (0x511410) and the tick (slot 1, 0x505130: the time setting 0x7D8960 clamped to 1..3600, one draw on success, returns (draw + 14 G) << 12; 0x3E8000 when the kind-0x31 count is not above zero). Kept as calls: 0x5082F0, 0x508AD0 and the kind tests of the owner's object at +0x414 (slots 4 and 5, stdcall). Load and Save are the base's. Checked: build, checkrets, the seed check (84 of 84), in game: Romans 1 (1269 of 1269), Dark Tribe mission 2 (`dark02.map`): the tick runs (hit log); no return path was reached in 25 s (not run).
+ */
+
 /*
  * CAIAgentDarkTribeMushroomFarms.cpp - CAIAgentDarkTribeMushroomFarms (CAIAgentDarkTribeMushroomFarms.hpp), the mushroom farms
  * agent of the Dark Tribe's AI (vtable 0x5F7220). Rebuilt: the deleting destructor (0x5113F0), the body (0x511410) and the tick

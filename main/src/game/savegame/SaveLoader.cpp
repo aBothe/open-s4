@@ -1,3 +1,10 @@
+/**
+ * @file SaveLoader.cpp
+ * @brief CGameStateHandler
+ * @details
+ *   the loader 0x4D5C50: the header of the chosen save into new game settings, the network object and the next sta
+ */
+
 /*
  * SaveLoader.cpp - the loader 0x4D5C50: the header of the chosen save into new game settings, the network object and the next state
  */
@@ -271,6 +278,7 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
         return false;
     }
 
+    S4R_Log("S4REBUILD_LOAD: map read, creating the game settings");
     DeleteGameSettings();
     void *gs = game_new(0x4C4);
     if (gs)
@@ -303,6 +311,7 @@ bool CC_CDECL S4R_LoadSave(MsvcString name)
     }
     S4R_CMapFile_dtor(CHUNKFILE(l.file));
     name.Free();
+    S4R_Log("S4REBUILD_LOAD: the state for the loaded game is pushed");
     return true;
 }
 

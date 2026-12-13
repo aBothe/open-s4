@@ -1,3 +1,10 @@
+/**
+ * @file COStrStream.cpp
+ * @brief io::stream::COStrStream
+ * @details
+ *   a `std::ostrstream` as the game's code uses it, over MSVCP60's imports from S4_Main's IAT (the constructor with its four stack arguments, the virtual base at +0x54, the exception mask, the put pointers read through +0x14 / +0x20 / +0x24 as pcount does, the destructors through the ios_base). The text is written with the `msvc6::Out*` functions of `src/msvc6_stream.h` on `Stream()`. Layout and calls checked against the game's own `Exe\MSVCP60.DLL`
+ */
+
 /*
  * COStrStream.cpp - the std::ostrstream wrapper of io/stream/COStrStream.hpp. Every call is the import the
  * original calls, with the same arguments (the import slots are in S4_Main's IAT: MSVCP60.dll).

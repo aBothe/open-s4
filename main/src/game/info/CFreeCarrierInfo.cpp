@@ -1,3 +1,10 @@
+/**
+ * @file CFreeCarrierInfo.cpp
+ * @brief CFreeCarrierInfo
+ * @details
+ *   free carrier info (0x793F70, 0x38 bytes): constructor 0x4A91A0, size 0x4A91C0 rebuilt. Registered by 0x4AB4A0 (command function 0x457800, not rebuilt). NOT RUN.
+ */
+
 /* game/info/CFreeCarrierInfo.cpp - the constructor and the slot 1 size function of CFreeCarrierInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CFreeCarrierInfo.hpp"
 

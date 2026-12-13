@@ -1,3 +1,10 @@
+/**
+ * @file CPlayerInfo.cpp
+ * @brief CPlayerInfo (namespace game::info)
+ * @details
+ *   CPlayerInfo (CPlayerInfo.hpp), one player's 0x30-byte record (vtable 0x5E8D0C, nine records from 0x7D19B0): Load (0x4F1160, slot 0) and Save (0x4F1190, slot 1) of race and colour through the stream's vtable. The constructor (0x4F0E80), the reset (0x4F10A0) and the destructor (0x4F0F20) are original. Checked: the build and checkrets only; not run in game.
+ */
+
 /* game/info/CPlayerInfo.cpp - CPlayerInfo: Load (0x4F1160, slot 0) and Save (0x4F1190, slot 1). The constructor (0x4F0E80)
    and the reset (0x4F10A0) stay original: the constructor has the C++ exception frame and the wstring setup. */
 #include "s4.h"

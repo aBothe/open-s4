@@ -57,7 +57,7 @@ Differences of the rebuild itself (not bugs of the original): the settings reade
 
 ## Source files
 
-The list of source files, with their functions and checks, is in [docs/source-files.md](docs/source-files.md).
+Each source file documents itself in a Doxygen block at its top: `@file` names the file, `@brief` lists its classes, and `@details` gives the functions with their original addresses, the checks made, and what is not rebuilt. Use `doxygen` or an editor's Doxygen support to browse them. Every `.cpp` is named after the class it contains (`CEcoSector.cpp` has `CEcoSector`); a class has its own `.hpp` next to it. A large class is split as `<Class>_<Part>.cpp` (`CStateGame_Input.cpp`), a group of free functions that belongs to no class has a descriptive name (`SaveList.cpp`, `startup.cpp`). Small helper classes live in `util/`, the network session in `game/net/`. `build.cmd` compiles every `.cpp` under `main\src`.
 
 ## Layout
 

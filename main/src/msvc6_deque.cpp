@@ -1,3 +1,11 @@
+/**
+ * @file msvc6_deque.cpp
+ * @brief msvc6 deque steps (uint16 elements; the iterator, the record of begin and end)
+ * @details
+ *   `src/msvc6_deque.cpp` (with `msvc6_deque.h`)
+ *   `DequeIterator::Increment` 0x477D70, `Decrement` 0x478A40, `Add` 0x4781F0 (thiscall, one argument, ret 4), `DequeRecord::PopFront` 0x4780A0, `PopBack` 0x478130, `Erase` 0x477A30 (thiscall, hidden return pointer and two iterators, ret 0x24). The side that moves is the shorter one, so the elements match the original but the block placement can differ; the operator delete 0x5AFEF6 is called through its address. Checked: checkrets 0 mismatches (2179 hooks); not yet run in the game.
+ */
+
 /* msvc6_deque.cpp - the hook entries of the deque steps of msvc6_deque.h (uint16_t elements). Each entry is the original
    address's calling convention: thiscall, with the arguments the original takes (ret 0, 4, 0x24). */
 #include "msvc6.h"

@@ -1,3 +1,11 @@
+/**
+ * @file StateList.cpp
+ * @brief StateList (guess: the VC6 list of game states, global g_stateList)
+ * @details
+ *   `src/game/StateList.cpp` / `.hpp`
+ *   the state list of CGameStateHandler: Erase (0x4ED850), Insert (0x4BE800), PushBack (0x4BF960, the same linking as Insert) and the copy of a GameState (0x4C0230). Init, PushState and the main menu's pushes use them. Checked: the build and checkrets only; the state changes of a run are not yet tested.
+ */
+
 /*
  * StateList.cpp - the state list of CGameStateHandler (game/StateList.hpp): Erase (0x4ed850), Insert (0x4be800),
  * PushBack (0x4bf960) and the copy of a GameState (0x4c0230). Written from the assembly: the nodes are linked as

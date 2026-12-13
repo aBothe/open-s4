@@ -1,3 +1,10 @@
+/**
+ * @file AOCampaignCommon.cpp
+ * @brief game::states::addons::aocampaign (helper, not a class, not hooked)
+ * @details
+ *   the shared code of the six Add-On campaign screens: the start (EnterScreen, the progress), the frame (RunFrame), HandleEvent, InitTexts and DialogProc, driven by a per-screen ScreenLayout table at the top of each campaign .cpp. Checked through the screens below.
+ */
+
 /*
  * AOCampaignCommon.cpp - the code of the six Add-On campaign screens that is the same in all of them (see
  * AOCampaignCommon.hpp). The originals (CStateAOCampaignBonus 0x4BE940.., Mayan 0x4BED10.., Roman 0x4BF0E0..,

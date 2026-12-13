@@ -1,3 +1,13 @@
+/**
+ * @file AnimalSpots.cpp
+ * @brief map tests of the animals (free functions)
+ * @details
+ *   0x416110 (`IsCell10`: the cell's terrain nibble is 0x10), 0x4160A0 (`HasNeighbourCell10`: the cell and one of its twelve neighbours; the neighbour indices are not range checked, kept as in the original), 0x40EA80 (`IsAnimalTypeId`: 0xB8..0xBC). Checked: 1228 neighbour tests in a Romans 1 run, identical traces.
+ *
+ *   `src/game/animals/AnimalSpots.cpp` (update)
+ *   also 0x50E010 (`MatchesCell`, cdecl): the cell tests 1..16 of the placement (value thresholds at 0x805E38/48/70, flags, the object type 0xB8..0xBC in the 16x16 block of a cell). The cell records are 0x2A bytes at 0x7DB3A8. Checked: 5331 calls in a Romans 1 start (784 with test 12), identical trace. Also 0x4177B0 (`CellIsFree`: no flag bit 0, no object, the short at 0x681E08 zero) and 0x417760 (`CountCellGroups`, the shorts of three records at 0x9A4684; meaning not known). Checked: 33 and 2 calls in a Romans 1 run, identical trace.
+ */
+
 /*
  * AnimalSpots.cpp - the map tests of the animal manager (AnimalSpots.hpp): 0x416110, 0x4160A0 and 0x40EA80.
  * The map: the cells at 0x6829A0 (a pointer, four bytes per cell; the flag byte at +1), the width at 0x6829A8.

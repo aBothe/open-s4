@@ -1,3 +1,10 @@
+/**
+ * @file EntityTask.cpp
+ * @brief EntityTask (RTTI CEntityTask, vtable 0x5C3018, 0x18 bytes, struct in CAnimal.hpp)
+ * @details
+ *   the copy constructor 0x413E30: the CPersistence vtable (0x5C2224) first, the payload (+4..+0x15), then the CEntityTask vtable. Boundary: none (leaf). Checked: `checkrets` 2150 hooks, 0 mismatches; dark-test seed trace identical with the hook skipped and on (6 of 6). Not confirmed by a test: the copy is reached only from the persistence loader (0x4088D0 and the thief loader 0x45D900, still original), which the seed runs do not exercise.
+ */
+
 /* game/animals/EntityTask.cpp - EntityTask (RTTI CEntityTask, vtable 0x5C3018, CAnimal.hpp): the copy 0x413E30.
    The copy stores the CPersistence vtable (0x5C2224) first, copies the payload (+4..+0x15, the fields of the
    record) and then stores the CEntityTask vtable, so the derived vtable is the one left in place. */

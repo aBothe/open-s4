@@ -1,3 +1,10 @@
+/**
+ * @file CGameStateHandler.cpp
+ * @brief CGameStateHandler
+ * @details
+ *   CGameStateHandler: Init (engine start-up and first game states),
+ */
+
 /*
  * CGameStateHandler.cpp - CGameStateHandler: Init (engine start-up and first game states),
  * the main-loop tick that switches between game states, and the shutdown code.

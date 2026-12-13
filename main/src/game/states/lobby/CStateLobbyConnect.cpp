@@ -1,3 +1,13 @@
+/**
+ * @file CStateLobbyConnect.cpp
+ * @brief CStateLobbyConnect (0x5F4 bytes, vtable 0x5D9374)
+ * @details
+ *   `src/game/states/lobby/CStateLobbyConnect.cpp` (+ `.hpp`)
+ *   factory 0x4CBEF0, ctor 0x4CBF50, deleting dtor 0x4CC110, dtor 0x4CC210, session element ctor 0x4CC130 and dtor 0x4CC170, Run 0x4CC280, Open 0x4CCE40
+ *   The lobby connect screen (dialog 2): every 3 s the network is started (at once the first time). A failed start shows message 0x962 and goes back to the multiplayer type menu; a start that reports an error plays GUI sound 0x416. HandleEvent 0x4CC4A0 (the keys and the join, create and search commands) is not rebuilt; it runs as the original.
+ *   Checked against the listing: the eight rebuilt functions and their hook bytes. Run in the game: the screen (Multiplayer, then icon c) is byte-identical to the original; the net start and the failure path in Run were not exercised.
+ */
+
 /*
  * CStateLobbyConnect.cpp - CStateLobbyConnect, the lobby connect screen (dialog 2). Rebuilt: the factory 0x4CBEF0, the
  * ctor 0x4CBF50, the deleting dtor 0x4CC110, the dtor body 0x4CC210, the element ctor 0x4CC130 and dtor 0x4CC170,

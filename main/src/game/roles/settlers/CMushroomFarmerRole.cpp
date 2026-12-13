@@ -1,3 +1,11 @@
+/**
+ * @file CMushroomFarmerRole.cpp
+ * @brief CMushroomFarmerRole (RTTI)
+ * @details
+ *   `src/game/roles/settlers/CMushroomFarmerRole.cpp` (class CMushroomFarmerRole, vtable 0x5C7B54, role id 0xF = MUSHROOMFARMER)
+ *   the mushroom farmer role, partly rebuilt. Rebuilt and hooked: Construct (0x450550, the factory's type 0xF: the base constructor, the vtable, the dword +0x2C cleared), QueueStep (0x450A90, slot 9), Release (0x450CD0, slot 16), TypeId (0x450570, slot 18). Original: the logic step (slot 10, 0x4508D0), the goal handler (slot 14, 0x450AC0), the slots 0 to 3, 5, 7, 8, 11, 15, the destructor. Checked: checkrets 2126 hooks, 0 mismatches; seed traces identical with the constructor hook on and off for romans1, vikings1, mayans1 (6/6 each, fast start).
+ */
+
 /* CMushroomFarmerRole.cpp - CMushroomFarmerRole (CMushroomFarmerRole.hpp): 0x450A90 (QueueStep, slot 9), 0x450CD0 (Release,
    slot 16), 0x450570 (TypeId, slot 18) */
 #include "game/roles/SettlerRoleId.hpp"

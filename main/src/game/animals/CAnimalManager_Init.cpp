@@ -1,3 +1,10 @@
+/**
+ * @file CAnimalManager_Init.cpp
+ * @brief CAnimalManager::Initialise (0x415340, the initialiser of the animals of a map)
+ * @details
+ *   the cell sizes (the map width / 16, both: the map is square here), the loader call, the factor (tiling value x 100 / width squared) and the cap of the animals (land population x factor x blocks / 10000), the hunt cap (+0x104), the five lists cleared, the loops over the 16x16 blocks (lists 0x134, 0x144, 0x154 for the blocks; 0x124 for the animal cells), the quota object with its three limits (amount + 1), and the counts of the animal objects (+0xF8, +0xFC). The SEH frame of the original is not reproduced (nothing in it throws). Deviation: when the allocation of the quota object fails, the limits are not set (the original would write to NULL). Checked: Romans 1 seed trace identical with and without the hook; the results (cell sizes, counts, caps, the five list sizes, the three limits and a hash of the list contents) are identical with and without it. The animal counter at +0x174 differs between two runs only by the time the game was closed.
+ */
+
 /*
  * CAnimalManager_Init.cpp - the initialiser of the animals of a map: CAnimalManager::Initialise (0x415340).
  *

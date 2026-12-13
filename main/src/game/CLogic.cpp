@@ -1,3 +1,10 @@
+/**
+ * @file CLogic.cpp
+ * @brief CGameRun, CLogic
+ * @details
+ *   CLogic (object at *0xA32A28): the logic step of a game tick
+ */
+
 /*
  * CLogic.cpp - CLogic (object at *0xA32A28): the logic step of a game tick
  *

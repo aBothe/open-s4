@@ -1,3 +1,11 @@
+/**
+ * @file CSmallTempleInfo.cpp
+ * @brief CSmallTempleInfo (namespace game::info; info record at 0x007944A8, vtable 0x005D73E4, size 0x1C)
+ * @details
+ *   `src/game/info/CSmallTempleInfo.cpp` (with `CSmallTempleInfo.hpp`)
+ *   the constructor 0x004A8EE0 (`Construct`, hooked) and the slot-1 size function 0x004A8F00 (`GetSize`, hooked); the readers (unnamed code) stay original.
+ */
+
 /* game/info/CSmallTempleInfo.cpp - the constructor and the slot-1 size function of the info record CSmallTempleInfo (vtable 0x005D73E4,
    object 0x007944A8). Both are rebuilt from the original code: the constructor 0x004A8EE0, the size function
    0x004A8F00. */

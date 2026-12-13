@@ -1,3 +1,10 @@
+/**
+ * @file MovingEntity.cpp
+ * @brief MovingEntity (RTTI IMovingEntity, vtable 0x5CC494)
+ * @details
+ *   the constructor 0x479C50 (`Construct`): the base first, then the moving fields (+0x24..+0x54, -1 at +0x30, the id's low byte at +0x34).
+ */
+
 /*
  * MovingEntity.cpp - MovingEntity (MovingEntity.hpp): the constructor 0x479C50.
  */

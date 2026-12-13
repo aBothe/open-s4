@@ -1,3 +1,10 @@
+/**
+ * @file CWalkingShip_Scan.cpp
+ * @brief CWalkingShip::Scan (0x5254D0, slot 4 of the ship vtable 0x5F94AC)
+ * @details
+ *   the ship's neighbour scan: six neighbours by the ship word (blocked, class, bit 11), the own cell's bit 12, the minimum and maximum classes, a candidate path (target, spiral of 466 cells), the direction and slot 5, and the choice (running numbers and one generator draw). Bug of the original kept: the keep test reads the own cell's bit 12 again, so the target is always reset; and the choice divides by a total that can be 0 (the rebuild returns 8 there, the original raises a divide error). Checked: the save 1-walk-test with the scan on and left out: seed traces identical (8 of 8 lines). Only the early exits run in the save and in the Viking boat test (counted: every call returns 8 before the candidate, the direction or the choice); a mutated direction result therefore did not change the trace. The candidate, direction and choice branches are NOT verified by any test.
+ */
+
 /*
  * game/movement/ship/CWalkingShip_Scan.cpp - CWalkingShip::Scan (0x5254D0, thiscall, two arguments: pos, b; ret 8; slot 4 of the
  * ship vtable 0x5F94AC). The ship's neighbour scan. The listing runs from 0x5254D0 to the ret 8 at 0x5257ED.

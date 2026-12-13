@@ -1,3 +1,10 @@
+/**
+ * @file ChunkRecord.cpp
+ * @brief io (free functions of the chunk record)
+ * @details
+ *   the chunk record's helpers of the save files: the worst-case packed size (0x5891E0), the packing of a buffer in blocks of 4000000 bytes (0x404BE0, the rebuilt encoder), the record's encryption with the archive's key (0x404C90, the cipher's keystream, shared with `CBlockCipher::DecryptWithKey`) and the record's checksum (0x404DA0, a CRC-16 of the packed bytes over the table at 0xA34120, the two bytes swapped). Checked: only that they build and the hooks are installed; not yet run in the game (see the chunk record writer below).
+ */
+
 /*
  * ChunkRecord.cpp - the helpers of a chunk record of the save files (io/CMapFile.hpp, WriteChunk 0x404AF0):
  * the worst-case size of the packed block (0x5891E0), the packing of a buffer (0x404BE0, which runs the

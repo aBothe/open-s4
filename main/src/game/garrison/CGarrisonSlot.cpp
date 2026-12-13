@@ -1,3 +1,14 @@
+/**
+ * @file CGarrisonSlot.cpp
+ * @brief CGarrisonSlot (guess: the 16-byte record of a garrison building's first list)
+ * @details
+ *   `src/game/garrison/CGarrisonSlot.cpp` (with `CGarrisonSlot.hpp`)
+ *   the list's copy `CGarrisonSlotList::CopyDown` (0x4632A0, msvc6::Vector::CopyDown): copies from src to last, sets last after them, returns dest; with dest = first and src = last the list is emptied. Called by 0x462D50 (the owner, not yet rebuilt) at the owner's +0xB0 list.
+ *
+ *   `src/game/garrison/CGarrisonSlot.cpp` (with `CGarrisonSlot.hpp`)
+ *   the insert of the slot list `CGarrisonSlotList::InsertN` (0x462FF0): the msvc6 fill insert; the original's copy (0x463600) moves +0, the byte at +4, +8 and +0xC; the rebuilt copy is the whole struct (the pads +5..+7 differ). Checked: checkrets 0 mismatches (2115 hooks); romans1 seed trace identical with the inserts skipped and on (7 of 7).
+ */
+
 /* game/garrison/CGarrisonSlot.cpp - the hooks of the garrison slot list: CopyDown (0x4632A0) and the insert (0x462FF0);
    the bodies are msvc6::Vector::CopyDown and msvc6::Vector::InsertN. */
 #include "msvc6.h"

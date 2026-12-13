@@ -1,3 +1,10 @@
+/**
+ * @file CStateXMD3Campaigns.cpp
+ * @brief CStateXMD3Campaigns (factory 0x4DF860, ctor 0x4DF8C0, dtors 0x4DF980/0x4DF9A0, Run 0x4DFC90, HandleEvent 0x4DF9F0, Open 0x4DFD00, InitButtons 0x549D10, dialog 0x549D70; vtable 0x5DA824)
+ * @details
+ *   the Mission CD 3 campaigns menu ("Große Feldzüge"): events 0x251E..0x2521 (missions; 0x2520/0x2521 push campaigns 0x17/0x18), back 0x2522. Same code as CStateMD2Campaigns with the Mission CD 3 constants. Not run in the game (files missing here); same corrupt screen as the original with the bypass.
+ */
+
 /*
  * CStateXMD3Campaigns.cpp - CStateXMD3Campaigns, the Mission CD 3 campaigns menu (dialog 0 of the Mission CD 3 start screens,
  * procedure 0x549D70). Same code as CStateMD2Campaigns (the Mission CD 2 version), with the Mission CD 3 constants: the

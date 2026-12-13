@@ -1,3 +1,11 @@
+/**
+ * @file CEcoSector_Dtor.cpp
+ * @brief CEcoSector
+ * @details
+ *   `src/game/ecosector/CEcoSector_Dtor.cpp` (with `CEcoSector_Dtor.hpp`)
+ *   `~CEcoSector` (0x497EA0): the vtable, the sector's arrays freed in the original's order, and the calls of the parts' destructors (0x49E120, 0x49E780, 0x49E770, 0x49E760, 0x49E210, 0x476D10 stay original)
+ */
+
 /*
  * game/CEcoSector_Dtor.cpp - ~CEcoSector (0x497EA0, thiscall, no arguments; ret 0), the body of the destructor
  * of CEcoSector (CEcoSector.hpp). It sets the CEcoSector vtable, releases the game's arrays of the sector and

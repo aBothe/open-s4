@@ -1,3 +1,10 @@
+/**
+ * @file CClientList.cpp
+ * @brief CClientList
+ * @details
+ *   CClientList (CClientList.hpp)
+ */
+
 /* CClientList.cpp - CClientList (CClientList.hpp) */
 #include "s4.h"
 #include "game/net/CClientList.hpp"

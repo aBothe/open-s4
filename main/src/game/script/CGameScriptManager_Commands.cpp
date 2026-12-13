@@ -1,3 +1,13 @@
+/**
+ * @file CGameScriptManager_Commands.cpp
+ * @brief CGameScriptManager (static members, 0x47E2C0-0x47E4A0)
+ * @details
+ *   the commands the scripts call: request_event, request_events, unrequest_event, unrequest_events (argument 1 is the script function, found with CScriptManager::FindRef; argument 2 on is the event, its number truncated; events 1..0x16). The handler lists are `SScriptHandlers::Add` / `Remove` (0x47D620 / 0x47D690, rebuilt in `CGameScriptManager.cpp` with `Find` 0x47D5E0). Checked: Dark 1 calls Add once, traces identical with the three hooks left out; Remove and Find are not reached by Dark 1 or Romans 1 (no `unrequest_event` call in them). _ERRORMESSAGE (0x47E560) is not rebuilt yet (its tail uses the Lua table and string API). Checked: Dark Mission 1 starts with the rebuilt commands (711 hooks); the events themselves are not verified.
+ *
+ *   `_ERRORMESSAGE` (0x47E560, CGameScriptManager::ErrorMessage)
+ *   the game's error hook of the Lua core. Bug of the original kept (no visible effect): it builds a traceback of the Lua stack (0x5A4190, 0x5A4210, 0x5A4350, 0x5A43D0 are the Lua debug helpers, not rebuilt) and frees it without showing it; the rebuild keeps the argument check (a Lua error for a missing message) and the read of the message, and does not build the traceback. Checked: the build, checkrets, and a normal start.
+ */
+
 /*
  * CGameScriptManager_Commands.cpp - the commands the game's Lua scripts call: request_event(s) and
  * unrequest_event(s) (the members of CGameScriptManager that register the script functions to the event handlers)

@@ -1,3 +1,10 @@
+/**
+ * @file CDecoObject_Pool.cpp
+ * @brief game (the deco pool at 0x682A38, the AnimalPool layout; no class of its own)
+ * @details
+ *   the deco pool's alloc 0x40DCD0 (`DecoPoolAlloc`: "Sizes mismatch." check, refill and debug mark through the animals' RefillPool and MarkBlock) and free 0x40DD40 (`DecoPoolFree`): the debug check 0x588910 (kept original, boundary) when the flag at +0x14 is set, then the block goes to the head of the free list.
+ */
+
 /*
  * game/CDecoObject_Pool.cpp - the free of the deco pool (0x40DD40, cdecl, one argument: the block; ret 0). The pool at 0x682A38
  * has the layout of the block pool AnimalPool (block size +0, free head +0x10, debug flag +0x14; the same allocator, not a

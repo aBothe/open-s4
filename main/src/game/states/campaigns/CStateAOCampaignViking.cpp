@@ -1,3 +1,10 @@
+/**
+ * @file CStateAOCampaignViking.cpp
+ * @brief CStateAOCampaignViking (0x4C02D0-0x4C0600, vtable 0x5D888C)
+ * @details
+ *   the Viking campaign screen (dialog 2, procedure 0x5321E0): 4 missions (0x1F4D), back and Esc 0x1F4E, campaign 0xC. Checked in game: the screen opens from the fourth icon (same screenshot as the original), mission 1 opens the briefing (same screenshot).
+ */
+
 /*
  * CStateAOCampaignViking.cpp - CStateAOCampaignViking, the Add-On's Viking campaign screen (dialog 2 of the add-on start
  * screens). Factory 0x4C02D0, ctor 0x4C0330, deleting dtor 0x4C03C0, dtor 0x4C03E0, Run 0x4C0590, HandleEvent 0x4C0430,

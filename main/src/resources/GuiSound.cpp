@@ -1,3 +1,10 @@
+/**
+ * @file GuiSound.cpp
+ * @brief -
+ * @details
+ *   the GUI sound of the menus (0x57D390), which asks the sound object at 0xA31BF8 for a sound; its player (0x59BAB0) stays original
+ */
+
 /*
  * GuiSound.cpp - the sound of the menus: the GUI sound object at 0xA31BF8 (guessed from its use: the menus
  * ask it for the sound 0x41B with a flag, e.g. the click on a button; its player is the original 0x59BAB0).

@@ -1,3 +1,10 @@
+/**
+ * @file CGameChunkGeneral.cpp
+ * @brief CGameChunkGeneral
+ * @details
+ *   the GENERAL chunk of a save (class CGameChunkGeneral, 0x858 bytes, vtable 0x5D91B0): the writer (0x4E6E90) fills it from the settings and the globals and passes it to the chunk writer 0x404F80 as chunk 0x82; its serializer (vtable slot 1, 0x407AC0), its CRC-32 checksum at +0x840 (0x407CE0 with 0x407F80, 0x407F30, 0x407EF0) and the date string (0x4E2070, "Dec 7th, 2026, 04:55PM" or day first). The getter 0x57A2E0 (the original calls it with ECX = `[g_pNetGame+8]`) is read directly in the rebuild, as `*(*(host+0x14)+0x654)`. Checked: a save written with the rebuilt GENERAL (413681 bytes, the original's 414363 in the same state) loads in the rebuilt game with the mission on screen; the trace shows Saving and All done with no exception; the original game loads the same save (screen not compared in detail). The bugs 75-78 of `BUGS.md` are in this file
+ */
+
 /*
  * CGameChunkGeneral.cpp - the GENERAL chunk of a save game (game/savegame/CGameChunkGeneral.hpp): the writer 0x4E6E90,
  * the object's serializer (vtable slot 1, 0x407AC0), its checksum 0x407CE0 with the CRC helpers 0x407F80,

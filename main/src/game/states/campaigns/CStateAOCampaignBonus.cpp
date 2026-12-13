@@ -1,3 +1,10 @@
+/**
+ * @file CStateAOCampaignBonus.cpp
+ * @brief CStateAOCampaignBonus (0x4BE8E0-0x4BEC10, vtable 0x5D8334)
+ * @details
+ *   the Bonus campaign screen (dialog 6, procedure 0x5300B0): one mission (0x1F53), back 0x1F54. No code in the binary pushes its factory 0x4BE8E0: the screen is unreachable in the original. Written from the listing, not run.
+ */
+
 /*
  * CStateAOCampaignBonus.cpp - CStateAOCampaignBonus, the Add-On's bonus campaign screen (dialog 6 of the add-on start
  * screens). Factory 0x4BE8E0, ctor 0x4BE940, deleting dtor 0x4BE9D0, dtor 0x4BE9F0, Run 0x4BEBA0, HandleEvent 0x4BEA40,

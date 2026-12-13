@@ -1,3 +1,11 @@
+/**
+ * @file CSettlerCensus_Place.cpp
+ * @brief CSettlerCensus
+ * @details
+ *   `src/game/CSettlerCensus_Place.cpp` (with `CSettlerCensus.hpp`)
+ *   `CSettlerCensus::PlaceSettler` (0x455740): the settler's flags (bit 30 set, bit 6 cleared), the second count of its (kind, word) index at +0x12F4, the id list at +0x1C (the old id goes to the settler's word at +0x2A), and the old object's word at +0x28 when it is a kind-1 object. Bug of the original kept: with no such object the write goes to address 0x28 (BUGS row to add). Checked: checkrets 0 mismatches (2120 hooks); romans1 seed trace identical with the placement skipped and on.
+ */
+
 /* game/CSettlerCensus_Place.cpp - CSettlerCensus::PlaceSettler (0x455740).
    Bug of the original kept: when the old object of the list is missing or not kind 1, the original sets its local to 0 and
    then still writes the word at +0x28 of address 0 (the write goes to the address 0x28); the rebuilt code does the same. */

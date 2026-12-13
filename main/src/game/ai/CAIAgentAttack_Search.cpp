@@ -1,3 +1,11 @@
+/**
+ * @file CAIAgentAttack_Search.cpp
+ * @brief CAIAgentAttack
+ * @details
+ *   `src/game/ai/CAIAgentAttack_Search.cpp` (CAIAgentAttack's helpers)
+ *   the target helpers: SetCounters 0x503730 (ret 8: the step at +0x2C and the strength at +0x30), StartAttack 0x503750 (ret 8: the kind's team gate (0x8076DC), the state 0 test, FindTarget (kind, mode 0) and AssignAttackers 0x503B00 (arg; the original, BUGS.md 111); then state 1 and SetKey 0x503370 on the parent), SetTarget 0x503840 (ret 4: the value 0x508230, the packed position 0x508AB0 (x low word, y high word, kept as countLo and countHi), the kind 0x5083A0 in field44; else Reset), FindTarget 0x5038E0 (ret 8: the trace "CheckStrengthAndFindAnyTarget", Reset, the search for mode 0 or a step of 15 or more, the owner's entries at +0x5C0 (count +0x5B0: id and value, 12 bytes), the mask 0x807700 of the player (or the complement of the bit of the target player), the strength of mode above 0 scaled by P[3] (mode 1) or P[4] of the player record, the kind records 0x7D89B0, the first hit by SetTarget), CheckTarget 0x503A90 (ret 4: 0x508330 of the target, the team test, a flag gives Reset or FindTarget with field44). Owner side: the calls listed in the CAIAgentAttack row. Checked (2026-12-10, milestone 3): checkrets; in Vikings 1 with the test-only mutations, FindTarget, SetTarget and CheckTarget ran with no exception line (AssignAttackers ran too while it was rebuilt; it is the original now). The trace texts and the ring writes follow the original's order.
+ */
+
 /*
  * CAIAgentAttack_Search.cpp - the target helpers of CAIAgentAttack (CAIAgentAttack.hpp): SetCounters (0x503730),
  * StartAttack (0x503750), SetTarget (0x503840), FindTarget (0x5038E0) and CheckTarget (0x503A90).

@@ -1,3 +1,11 @@
+/**
+ * @file CAIAgentAttack_Nodes.cpp
+ * @brief CAIAgentAttack
+ * @details
+ *   `src/game/ai/CAIAgentAttack_Nodes.cpp` (CAIAgentAttack's node lists)
+ *   the owner's node lists: AssignAttackers 0x503B00 is original (not rebuilt, BUGS.md 111: the rebuild keeps the original code until the user decides; the callers call it through FUN_00503B00_AssignAttackers in AIConstants.hpp), CountMode3Nodes 0x503CF0 (ret 0: the mode 3 nodes, -1 when one has +0x37 of 2), RemoveNodesOfMode 0x503D50 (ret 4: the nodes whose (flags >> 4) & 0xFF is the mode go to 0x513E90), NotifyMode3Nodes 0x503DB0 (ret 0: the mode 3 nodes get the order (slot 8: 4, target player, 0)), FindNodeNear 0x503E60 (stdcall, ret 0xC: the position 0x514A30, the search 0x51DA40 with range 0x20 (the original never reads its range argument) and the mask 0x807724 of (flags & 0xF)), ProcessNodes 0x503EE0 (ret 0: walks the list 2 for mode 4 nodes: a key of 0 or less removes the node; a handled node with +0x37 of 2 takes one draw (the value below 0x80, plus its last time, plus 0xB9, below the tick, else it is skipped); the target from FindNodeNear or the agent's; an order (slot 8: 4, target, 0) unless the node holds the target with no bit 0x4000000 and was changed less than 1000 ticks before). Checked (2026-12-10, milestone 3): checkrets; in Vikings 1 with the test-only mutations, CountMode3Nodes and RemoveNodesOfMode ran with no exception line. Not reached: ProcessNodes, NotifyMode3Nodes and FindNodeNear (the tests never got a count above 0 for them).
+ */
+
 /*
  * CAIAgentAttack_Nodes.cpp - the node list helpers of CAIAgentAttack (CAIAgentAttack.hpp): CountMode3Nodes (0x503CF0),
  * RemoveNodesOfMode (0x503D50), NotifyMode3Nodes (0x503DB0), FindNodeNear (0x503E60, stdcall) and ProcessNodes (0x503EE0).

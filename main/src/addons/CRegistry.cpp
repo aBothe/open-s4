@@ -1,3 +1,10 @@
+/**
+ * @file CRegistry.cpp
+ * @brief CRegistry
+ * @details
+ *   CRegistry (CRegistry.hpp)
+ */
+
 /* CRegistry.cpp - CRegistry (CRegistry.hpp) */
 #include "s4.h"
 

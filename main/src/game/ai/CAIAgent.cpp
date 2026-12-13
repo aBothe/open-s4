@@ -1,3 +1,11 @@
+/**
+ * @file CAIAgent.cpp
+ * @brief CAIAgent
+ * @details
+ *   `src/game/ai/CAIAgent.cpp` (with `CAIAgent.hpp`, and `AIStreamCalls.hpp` for the stream calls)
+ *   the base class of the AI agent family (vtable 0x5F5990). It is the base itself, not a nameless one: every agent's constructor (the scheduler 0x5031B0, the evaluation 0x505440, the agents 0x5056xx to 0x5128xx) calls its constructor 0x5030A0 with a name, and their destructors end in the body 0x5030F0. Rebuilt: the constructor (0x5030A0: vtable first, the name at +0x20), the deleting destructor (0x5030D0: never reached in the checks, see below), the body (0x5030F0: leaves the scheduler's list), the no-op slot 2 (0x501B50), Load (slot 3, 0x503110: tags 0xA59F0100, 0xA59F0102 and 0xA59F0101, an index, the sort key) and Save (slot 4, 0x503160). Pure slot 1 stays `_purecall` (every agent defines it). Original, the boundary: the subclasses not yet rebuilt (the attack agents are rows below, with their ticks still original; the DarkTribe agents, the economy agents and the others, all overriding slots 0, 1, 3 and 4; the three evaluation agents are rows of their own below) and the scheduler, see its row. Checked (2026-12-10): checkrets (0 mismatches of 1145 hooks); the Romans 1 seed trace identical with the ten new hooks left out (7 of 7 lines). In game, Romans 1 with a temporary hit log: the constructor 17 times, the body 17, Detach 15 (the scheduler's list) and Unlink and InsertSorted about 50 each, Load 14 and SetKey 14 in the load run, Save 28 in the save run; the rebuilt save loads in the rebuilt game (`savetest.ps1 -Name saveai`, `loadtest.ps1 -Save saveai`, the mission shows) and in the original (`loadtest.ps1 -Save saveai -Original`, the mission shows). Not reached in these runs: the no-op slot 2 (0x501B50) and the deleting destructor (0x5030D0, no object of the exact class CAIAgent). Not checked: the bytes of the save's agent part against an original save with the hooks left out (the file sizes were not compared). The temporary log was removed again (the sources were restored before the final build).
+ */
+
 /*
  * CAIAgent.cpp - CAIAgent (CAIAgent.hpp), the base of the AI agent family (vtable 0x5F5990). Rebuilt: the constructor
  * (0x5030A0), the deleting destructor (0x5030D0), the destructor body (0x5030F0), the no-op virtual slot 2 (0x501B50),

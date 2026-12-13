@@ -1,3 +1,10 @@
+/**
+ * @file CConfigManager.cpp
+ * @brief -
+ * @details
+ *   the configuration manager (Config\*.cfg), saving and reading the game settings (the configuration variables
+ */
+
 /*
  * CConfigManager.cpp - the configuration manager (Config\*.cfg), saving and reading the game settings (the configuration variables
  * are in CConfigVar.cpp)

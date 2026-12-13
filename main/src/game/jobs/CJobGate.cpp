@@ -1,3 +1,11 @@
+/**
+ * @file CJobGate.cpp
+ * @brief CJobGate (guess, no RTTI: the job gate of the object table; the list at +0xB0, counters at +0xC0 and +0xC4, limit at +0xC8)
+ * @details
+ *   `src/game/jobs/CJobGate.cpp` (with `CJobGate.hpp`)
+ *   the dispatch `CJobGate::Assign` (0x466350) and its guard `CJobGate::CanAdd` (0x466C10). The dispatch adds a record to the list, sets its flags, adds its weight times the step to both counters, and releases the object: a settler gets its goal (`GoalTable::SendOwnGoal`, 0x454010), its slot 14 and the task; a vehicle gets `ObjectBase::UnregisterUnlessHeld` and the task. Flags at +0x14 are cleared with 0xFFFFDEFF. Boundary (original): none, the callees are rebuilt (see the rows below). Checked: `checkrets` 0 mismatches (2109 hooks); romans1 seed trace identical with the five new hooks skipped and on (7 of 7 lines). Not reached: the dispatch runs only from an AI routine at 0x47FD3F (and 0x480BA6), which the catapult and ship save does not call in about 12 s; the vehicle branch is therefore not run in game. See BUGS.md row 136 (the guard refuses kind 2).
+ */
+
 /* game/jobs/CJobGate.cpp - CJobGate::CanAdd (0x466C10, the guard) and CJobGate::Assign (0x466350, the dispatch). */
 #include "msvc6.h"
 #include "game/ObjectBase.hpp"

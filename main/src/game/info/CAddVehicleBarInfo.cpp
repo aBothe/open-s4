@@ -1,3 +1,10 @@
+/**
+ * @file CAddVehicleBarInfo.cpp
+ * @brief CAddVehicleBarInfo
+ * @details
+ *   side bar entry 'add vehicle' (0x7945C0, 0x14 bytes): constructor 0x4A9570, size 0x4A9590 rebuilt. Registered by 0x4AD000 (thunk 0x426AB0 to 0x443A40, not rebuilt). NOT RUN.
+ */
+
 /* game/info/CAddVehicleBarInfo.cpp - the constructor and the slot 1 size function of CAddVehicleBarInfo (RTTI); the vtable and the object are in the header. */
 #include "game/info/CAddVehicleBarInfo.hpp"
 

@@ -1,3 +1,13 @@
+/**
+ * @file InstallationCheck.cpp
+ * @brief free functions (namespace game)
+ * @details
+ *   the file checks of the installation tables: CheckConfigFile (0x4E14E0, Config\<name>.cfg), CheckGfxFile (0x4E1530, Gfx\<i>.gfx), CheckConfigFiles (0x4E1580, table 0x5DB980, ends at a null name), CheckGfxFiles (0x4E15C0, table 0x5DBA40, ends at a negative number). Each uses the file check core (rebuilt). CheckInstallation (0x4E1920), which calls them, is not rebuilt yet. Checked: the build, checkrets, a normal start (the installation check does not run there).
+ *
+ *   `CheckInstallationScript` (0x4E1600, `src/game/InstallationCheck.cpp`)
+ *   the check of Script\Internal\CheckInstallation.txt: the file check core, then (if the file is there) a Lua holder runs the script with the flag constants MUST_NOT_EXIST, NOT_INTERNAL, OPTIONAL, PROD_NOT_EXTERNAL and the functions CheckFile and CheckFiles registered; a failed run traces "Failed to execute script!". The installation check CheckInstallation (0x4E1920, which calls it and the table checks) is not rebuilt yet. Not exercised: the normal start does not run the installation check.
+ */
+
 /*
  * InstallationCheck.cpp - the file checks of the installation (Config\*.cfg and Gfx\*.gfx from the tables)
  */
