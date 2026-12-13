@@ -1138,6 +1138,7 @@ static const hooks::Hook kHooks[] = {
     {0x00455660, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CCallReport_Report, "CCallReport::Report"},
     {0x0046C610, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CFerrySearch_Find, "CFerrySearch::Find"},
     {0x00452E80, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CEventHelper_Take, "CEventHelper::Take"},
+    {0x00413E30, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_EntityTask_Copy, "EntityTask::Copy"},
     {0x00470C70, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_ObjectBase_SetTaskByManager, "ObjectBase::SetTaskByManager"},
     {0x00470CA0, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_ObjectBase_ClearTaskByManager, "ObjectBase::ClearTaskByManager"},
     {0x004729F0, {0x8B, 0x41, 0x14, 0xF6, 0xC4}, (void *)S4R_ObjectBase_UnregisterUnlessHeld, "ObjectBase::UnregisterUnlessHeld"},

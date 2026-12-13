@@ -170,6 +170,8 @@ uint8_t CC_THISCALL S4R_CAnimal_ReturnFalse(game::animals::CAnimal *self);
 uint32_t CC_THISCALL S4R_CAnimal_FillRecord(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_UpdateCounterOrMove(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_UpdateByState(game::animals::CAnimal *self);
+/* 0x413E30 (cdecl, the destination and the source of an EntityTask): game/animals/EntityTask.cpp */
+void CC_CDECL S4R_EntityTask_Copy(void *dst, const void *src);
 
 namespace game {
 namespace animals {
