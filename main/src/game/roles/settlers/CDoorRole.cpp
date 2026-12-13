@@ -1,6 +1,6 @@
-/* CDoorRole.cpp - CDoorRole (CDoorRole.hpp): 0x449A00, 0x4499F0, 0x449AC0, 0x4499C0, 0x4499D0, 0x444A80, 0x449A10,
-   0x449A20, 0x449A90, 0x4499E0, 0x449B70, 0x449B40, 0x449AE0. Not rebuilt: the dump (0x449A60, slot 1), the deleting
-   destructor (0x449A30, slot 2) and the load constructor (0x44997B). */
+/* CDoorRole.cpp - CDoorRole (CDoorRole.hpp): 0x449940 (Load), 0x449A00, 0x4499F0, 0x449AC0, 0x4499C0, 0x4499D0, 0x444A80,
+   0x449A10, 0x449A20, 0x449A90, 0x4499E0, 0x449B70, 0x449B40, 0x449AE0. Not rebuilt: the dump (0x449A60, slot 1) and the
+   deleting destructor (0x449A30, slot 2). */
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CDoorRole.hpp"
@@ -135,8 +135,30 @@ void CDoorRole::CountGoal(game::simulation::ObjectBase *settler)
     }
 }
 
+/* 0x449940 (thiscall, one argument: the stream; ret 4). The original's SEH frame is not needed: the base load and the
+   version read throw the same invalid-map error. The base load (0x458710) reads the settler fields, then the vtable is
+   CDoorRole's, then the dword version must be 1 (the original checks it with cmp 1 and throws on anything else). */
+CDoorRole &CDoorRole::Load(msvc6::IStream &stream)
+{
+    ISettlerRole::Load(stream);
+    *reinterpret_cast<void **>(this) = (void *)0x005C6EA4;
+    unsigned version = 0;
+    stream >> &version;
+    if (version != 1)
+        game::roles::ThrowSettlerLoadError();
+    return *this;
+}
+
 }
 }
+}
+
+/* the hook entry (thiscall, one argument: the stream; ret 4). Returns the object (eax in the original). */
+void *CC_THISCALL S4R_CDoorRole_Load(game::roles::settlers::CDoorRole *self, void *stream)
+{
+    self->Load(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }
 
 CC_THISCALL int S4R_CDoorRole_GlobalValue(game::roles::settlers::CDoorRole *self)

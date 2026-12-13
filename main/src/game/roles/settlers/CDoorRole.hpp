@@ -2,7 +2,8 @@
    The object is allocated with 0x2C bytes (the factory at 0x455420 pushes 0x2C), so the walk floats of ISettlerRole at
    +0x24 to +0x2C are not part of the object; the door does not use them. The fields are the base interface's: word12
    (the settler id given by Assign), word20 (the target object id), the settler's bytes.
-   Rebuilt: the virtual slots 0, 3, 5 to 11, 14, 16, 17 and 18 (the goal counter, the release, the assignment).
+   Rebuilt: the load (0x449940) and the virtual slots 0, 3, 5 to 11, 14, 16, 17 and 18 (the goal counter, the release,
+   the assignment).
    Still the original code: the dump (slot 1), the deleting destructor (slot 2) and the constructors (see CDoorRole.cpp). */
 #ifndef S4R_CDOORROLE_HPP
 #define S4R_CDOORROLE_HPP
@@ -65,6 +66,10 @@ public:
        word0C: when the settler's byte21 is below the entry's byte 2, it is counted up (up to the global limit) and the
        settler's manager task 0xF is set. */
     void CountGoal(game::simulation::ObjectBase *settler);
+
+    /* 0x449940 (thiscall, one argument: the stream; ret 4): the door's load. The base load (0x458710) reads the settler
+       fields, then the vtable is CDoorRole's, then a dword version which must be 1 (else the invalid-map error) */
+    CDoorRole &Load(msvc6::IStream &stream);
 };
 
 }
@@ -78,6 +83,7 @@ void CC_THISCALL S4R_CDoorRole_Unlink(game::roles::settlers::CDoorRole *self, ga
 int CC_THISCALL S4R_CDoorRole_Slot5(game::roles::settlers::CDoorRole *self, int unused);
 void CC_THISCALL S4R_CDoorRole_Slot7(game::roles::settlers::CDoorRole *self, int unused);
 void CC_THISCALL S4R_CDoorRole_Slot8(game::roles::settlers::CDoorRole *self, int unused);
+void *CC_THISCALL S4R_CDoorRole_Load(game::roles::settlers::CDoorRole *self, void *stream);
 void CC_THISCALL S4R_CDoorRole_ReleaseStep(game::roles::settlers::CDoorRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CDoorRole_LogicStep(game::roles::settlers::CDoorRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CDoorRole_Assign(game::roles::settlers::CDoorRole *self, game::simulation::ObjectBase *settler);
