@@ -39,6 +39,15 @@ void RegisterObject(int id, void *obj, bool serial)
     OBJ_TABLE[id] = obj;
 }
 
+/* 0x46F3D0 (one argument: the id; ret 4). The object of the table at the id, when its kind byte (+0x0A) is FlyingEntity */
+ObjectBase *FlyingEntityOfId(int id)
+{
+    ObjectBase *obj = g_objects[id];
+    if (obj != nullptr && obj->kind == ObjectKind::FlyingEntity)
+        return obj;
+    return nullptr;
+}
+
 /* 0x475F50 (cdecl, no arguments) */
 int AllocObjectId()
 {
@@ -68,3 +77,4 @@ int AllocObjectId()
 /* the hook entries */
 void CC_CDECL S4R_RegisterObject(int id, void *obj, int serial) { game::simulation::RegisterObject(id, obj, serial != 0); }
 int CC_CDECL S4R_AllocObjectId() { return game::simulation::AllocObjectId(); }
+void *CC_STDCALL S4R_FlyingEntityOfId(int id) { return game::simulation::FlyingEntityOfId(id); }

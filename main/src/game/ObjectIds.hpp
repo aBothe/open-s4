@@ -26,10 +26,15 @@ void RegisterObject(int id, void *obj, bool serial);
    search then starts at 0xFFFF). Both cases write a line into the trace ring. */
 int AllocObjectId();
 
+/* 0x46F3D0 (one argument: the id; ret 4; not cdecl): the object of the id when its kind (+0x0A) is FlyingEntity, else null.
+   Used by the logic step of CSlaveRole (0x45A600). */
+ObjectBase *FlyingEntityOfId(int id);
+
 }
 
 /* the hook entries */
 void CC_CDECL S4R_RegisterObject(int id, void *obj, int serial);
 int CC_CDECL S4R_AllocObjectId();
+void *CC_STDCALL S4R_FlyingEntityOfId(int id);
 
 #endif
