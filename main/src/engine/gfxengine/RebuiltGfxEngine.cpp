@@ -395,6 +395,118 @@ void RebuiltGfxEngine::SetFoggingFadingStep(int32_t step)
     GAME_VAR(uint8_t, 0x18C3906C) = 1;
 }
 
+namespace {
+
+/* the 0x28-byte cursor object of the device (cursor71C, cursor744): the box the cursor is drawn in, read by the
+ * cursor drawing code. Field offsets as the code uses them. */
+struct CursorBox {
+    int32_t unk00;
+    int32_t x1;        /* +0x04 */
+    int32_t y1;        /* +0x08 */
+    int32_t x2;        /* +0x0C */
+    int32_t y2;        /* +0x10 */
+    int32_t clipLeft;  /* +0x14 */
+    int32_t clipTop;   /* +0x18 */
+    int32_t srcW;      /* +0x1C */
+    int32_t srcH;      /* +0x20 */
+    uint8_t flag;      /* +0x24 */
+    uint8_t pad[3];
+};
+static_assert(sizeof(CursorBox) == 0x28, "CursorBox is the 0x28-byte cursor object");
+
+/* 0x18C10290 (thiscall on the cursor object): a 0x18 square around (x, y), clipped to the render size. */
+void SetCursorBox(CursorBox *box, int x, int y, bool flag)
+{
+    const int width = RenderConfig().width;
+    const int height = RenderConfig().height;
+    box->x1 = x - 8;
+    box->y1 = y - 8;
+    box->x2 = x + 0x18;
+    box->y2 = y + 0x18;
+    box->clipLeft = 0;
+    box->clipTop = 0;
+    box->srcW = 0x20;
+    box->srcH = 0x20;
+    box->flag = flag ? 1 : 0;
+    if (box->y2 > height) {
+        const int over = box->y2 - height;
+        box->y2 = height;
+        box->srcH = 0x20 - over;
+    }
+    if (box->x2 > width) {
+        const int over = box->x2 - width;
+        box->x2 = width;
+        box->srcW = 0x20 - over;
+    }
+    if (box->y1 < 0) {
+        box->clipTop = -box->y1;
+        box->y1 = 0;
+    }
+    if (box->x1 < 0) {
+        box->clipLeft = -box->x1;
+        box->x1 = 0;
+    }
+}
+
+} /* namespace */
+
+/* 0x18C0F9A0: shape 0..0x23 from the cursor handle table; shape out of range does nothing. The cursor is shown or
+ * hidden with ShowCursor when the state changes; SetCursor sets the cursor (its result is kept as the current cursor
+ * when none was set); the window class cursor is replaced; the shape is kept at 0x18C38FAC. */
+void RebuiltGfxEngine::SetCursorShape(bool show, int shape)
+{
+    if (shape < 0 || shape >= 0x24)
+        return;
+    uint8_t &shown = GAME_VAR(uint8_t, 0x18C38FA8);
+    if (show) {
+        if (shown == 0) {
+            ((int (CC_STDCALL *)(int))IAT_PTR(0x18C31080))(1); /* ShowCursor */
+            shown = 1;
+        }
+    } else {
+        if (shown != 0) {
+            ((int (CC_STDCALL *)(int))IAT_PTR(0x18C31080))(0); /* ShowCursor */
+            shown = 0;
+        }
+    }
+    const uint32_t handle = GAME_VAR(uint32_t, 0x18C65DCC + 4u * shape);
+    if (GAME_VAR(uint32_t, 0x18C665A8) == 0)
+        GAME_VAR(uint32_t, 0x18C665A8) = ((uint32_t(CC_STDCALL *)(uint32_t))IAT_PTR(0x18C310A8))(handle); /* SetCursor */
+    else
+        ((uint32_t(CC_STDCALL *)(uint32_t))IAT_PTR(0x18C310A8))(handle);                               /* SetCursor */
+    ((uint32_t(CC_STDCALL *)(void *, int, uint32_t))IAT_PTR(0x18C310A4))(RenderConfig().hwnd, -12, handle); /* SetClassLongA GCL_HCURSOR */
+    GAME_VAR(int32_t, 0x18C38FAC) = shape;
+}
+
+/* 0x18C0FA60: fix = true keeps the cursor at the mouse position (inside the window), in the box chosen by hide;
+ * fix = false releases it. The shape is kept in unk08 while the cursor is fixed. */
+void RebuiltGfxEngine::FixCursor(bool fix, bool hide)
+{
+    GfxDevice *dev = GfxDevice::Current();
+    if (dev == NULL)
+        return;
+    const bool fixed = GAME_VAR(uint8_t, 0x18C665B0) != 0;
+    if (fixed) {
+        if (fix)
+            return;
+        SetCursorShape(true, unk08);
+        SetCursorBox(reinterpret_cast<CursorBox *>(dev->cursor71C), 0, 0, false);
+        SetCursorBox(reinterpret_cast<CursorBox *>(dev->cursor744), 0, 0, false);
+        GAME_VAR(uint8_t, 0x18C665B0) = 0;
+        return;
+    }
+    if (!fix)
+        return;
+    POINT pt = {0, 0};
+    ((int(CC_STDCALL *)(POINT *))IAT_PTR(0x18C31090))(&pt);                          /* GetCursorPos */
+    ((int(CC_STDCALL *)(void *, POINT *))IAT_PTR(0x18C3108C))(RenderConfig().hwnd, &pt); /* ScreenToClient */
+    CursorBox *box = reinterpret_cast<CursorBox *>(hide ? dev->cursor744 : dev->cursor71C);
+    SetCursorBox(box, pt.x, pt.y, true);
+    unk08 = GetCursorShape();
+    SetCursorShape(false, unk08);
+    GAME_VAR(uint8_t, 0x18C665B0) = 1;
+}
+
 /* 0x18C0FA50 */
 bool RebuiltGfxEngine::IsCursorVisible()
 {

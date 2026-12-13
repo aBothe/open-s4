@@ -72,6 +72,8 @@ public:
     void SetFoggingUpdateMode(uint32_t mode);           /* 0x18C07CA0: 0x18CA11F4 = 0xF, 0x18C3A510 = mode */
     void SetFoggingFadingStep(int32_t step);            /* 0x18C07C40: see the .cpp (min/max into 0x18C39080/0x18C39084) */
     int32_t GetRenderHeight(int32_t value);             /* 0x18C07E90: value * 24 * 1.65f * 1/32, rounded, then >> 16 */
+    void SetCursorShape(bool show, int shape);          /* 0x18C0F9A0: the cursor handle table 0x18C65DCC, ShowCursor, SetCursor */
+    void FixCursor(bool fix, bool hide);                /* 0x18C0FA60: keeps the cursor in the window; the shape is unk08 */
 
     /* the object the game's pointer refers to, for the trampolines (the object is constructed by the hook) */
     static RebuiltGfxEngine *From(IGfxEngine *self) { return static_cast<RebuiltGfxEngine *>(self); }
