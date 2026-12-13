@@ -109,8 +109,9 @@ namespace {
 void ReleaseRolePos(CPioneerRole *self)
 {
     if (self->pos != 0) {
-        unsigned x = (unsigned)self->pos & 0xFFFF;
-        int y = self->pos >> 16;
+        game::MapPosition at(self->pos);
+        unsigned x = at.FineX();
+        int y = at.FineY();
         uint8_t *cell = ROLE_MAP_FLAGS + (unsigned)(ROLE_MAP_SIZE * y) + x;
         *cell &= ROLE_CELL_BIT_RELEASE;
         self->pos = 0;

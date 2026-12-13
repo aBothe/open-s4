@@ -207,8 +207,9 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
 
         if (target3C != -1) {
             int threshold = ORIG_4B6D30(settler->byte20 & 0xF, target3C);
-            int dx = (int)((unsigned)pos & 0xFFFF) - (int)((unsigned)settler->pos & 0xFFFF);
-            int dy = (pos >> 16) - (settler->pos >> 16);
+            game::MapPosition here(pos);
+            int dx = here.FineX() - settler->pos.FineX();
+            int dy = here.FineY() - settler->pos.FineY();
             if (S4R_HexDistance(dx, dy) <= threshold) {
                 ReleaseStep(settler);
                 return;
@@ -243,15 +244,16 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         bool ok = false;
         if (target3C >= 0 && target3C < 8) {
             int kind = settler->byte20 >> 4;
-            ok = ORIG_4B6E50(kind, target3C, (int)((unsigned)pos & 0xFFFF), pos >> 16, 0x10000000,
+            ok = ORIG_4B6E50(kind, target3C, game::MapPosition(pos).FineX(), game::MapPosition(pos).FineY(), 0x10000000,
                              (int)settler->id) > 0;
         }
         target3C = -1;
         if (ok) {
             At<uint8_t>(settler, 0x46) = 0xA;
             settler->SetTaskByManager((int)(uint8_t)byte7);
-            int dx = (int)((unsigned)pos & 0xFFFF) - (int)((unsigned)settler->pos & 0xFFFF);
-            int dy = (pos >> 16) - (settler->pos >> 16);
+            game::MapPosition here(pos);
+            int dx = here.FineX() - settler->pos.FineX();
+            int dy = here.FineY() - settler->pos.FineY();
             At<uint8_t>(settler, 0x44) = ORIG_51BAC0(dx, dy);
         } else {
             game::roles::GoalTable::SendOwnGoal(settler);

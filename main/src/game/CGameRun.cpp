@@ -247,14 +247,14 @@ void CC_CDECL S4R_UpdateCamera()
         return;
     }
     char *moving = (char *)RTDynamicCast(obj, 0, TD_IEntity, TD_IMovingEntity, 0);
-    int   h      = RenderHeightAt(pos & 0xFFFF, pos >> 16);
-    g_viewCellX  = obj->pos & 0xFFFF;
-    g_viewCellY  = obj->pos >> 16;
+    int   h      = RenderHeightAt(game::MapPosition(pos).FineX(), game::MapPosition(pos).FineY());
+    g_viewCellX  = obj->pos.FineX();
+    g_viewCellY  = obj->pos.FineY();
     pos          = obj->pos;
-    if (!((bool (CC_THISCALL *)(void *, int, int))VFUNC(g_pMapVisibility, 8))(g_pMapVisibility, pos & 0xFFFF, pos >> 16)) {
+    if (!((bool (CC_THISCALL *)(void *, int, int))VFUNC(g_pMapVisibility, 8))(g_pMapVisibility, game::MapPosition(pos).FineX(), game::MapPosition(pos).FineY())) {
         /* the cell is not visible: stop following */
-        g_viewCellX = obj->pos & 0xFFFF;
-        g_viewCellY = obj->pos >> 16;
+        g_viewCellX = obj->pos.FineX();
+        g_viewCellY = obj->pos.FineY();
         g_followId  = 0;
         g_followTag = 0;
         ViewOnStoredCell();
@@ -264,7 +264,7 @@ void CC_CDECL S4R_UpdateCamera()
     /* quirk of the original kept: an object that is no IMovingEntity puts the view at (0, 0) */
     if (moving) {
         pos   = obj->pos;
-        int x = pos & 0xFFFF, y = pos >> 16;
+        int x = game::MapPosition(pos).FineX(), y = game::MapPosition(pos).FineY();
         ObjectCellToView(&x, &y, &h, &vx, &vy);
         int progress = *(uint8_t *)(moving + 0x45); /* of the step to the next cell, 0-255 */
         if (progress) {

@@ -128,7 +128,7 @@ public:
     int16_t  short10;    /* +0x10: a target y (the walk of CPioneerRole) */
     uint16_t word12;    /* +0x12: the carrier's settler id (CCarrierRole) */
     uint16_t word14;    /* +0x14: the carrier's flag word, tested with the settler's 0x20 bit (CCarrierRole) */
-    int      pos;        /* +0x18: the target position (x low word, y high word) */
+    game::MapPosition pos; /* +0x18: the target position (game/MapPosition.hpp: x low word, y high word) */
     int      prevPos;    /* +0x1C: the settler's position when the target was set */
     uint16_t word20;     /* +0x20: the id of the target object (0 = none) */
     uint16_t word22;     /* +0x22: see SetWord22 */

@@ -104,8 +104,8 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
             obj->SetTaskByManager(LOOKOUT_TASK_IDLE);
             return;
         }
-        int x = obj->pos & 0xFFFF;
-        int y = obj->pos >> 16;
+        int x = obj->pos.FineX();
+        int y = obj->pos.FineY();
         int kind = obj->byte20 >> 4;
         if (!ORIG_AREA_CHECK(x, y, 0x20, 0x3C, kind)) {
             flag17C = 0;

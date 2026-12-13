@@ -164,7 +164,9 @@ ISettlerRole &ISettlerRole::Load(msvc6::IStream &stream)
     stream >> &short0E;
     stream >> &short10;
     stream >> &word12;
-    stream >> &pos;
+    int packedPos = 0; /* the position is stored as its packed int (game/MapPosition.hpp) */
+    stream >> &packedPos;
+    pos = packedPos;
     stream >> &prevPos;
     stream >> &word20;
     stream >> &word22;
@@ -389,7 +391,8 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
 
     if (pos != 0) {
         /* the cell index: the signed y times the map width, plus x (the low word) */
-        int cell = (pos >> 16) * SETTLER_MAP_WIDTH + (pos & 0xFFFF);
+        game::MapPosition at(pos);
+        int cell = at.FineY() * SETTLER_MAP_WIDTH + at.FineX();
         SETTLER_CELL_FLAGS[cell] &= 0xDF;
     }
 
@@ -528,9 +531,9 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
     if (rec.value > 0 && rec.flag == walkByte) {
         /* the chance: 100 always, else the roll must not be above the chance (IBuildingRole's ChanceHit) */
         if (rec.kind == 100 || !((int)rec.kind < crt_rand() % 100)) {
-            int pos = settler->pos;
-            int x = pos & 0xFFFF;
-            int y = pos >> 16;
+            game::MapPosition at(settler->pos);
+            int x = at.FineX();
+            int y = at.FineY();
             void *view = ROLE_VIEW_OBJ;
             if (((uint8_t (CC_THISCALL *)(void *, int, int))VFUNC(view, 8))(view, x, y))
                 S4R_CSoundManager_PlaySoundFXAt(ROLE_SOUND(), (unsigned)rec.value, x, y, 0); /* 0x4F35F0 */

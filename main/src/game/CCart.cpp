@@ -29,6 +29,7 @@
 #include "game/CObjectManager.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/CPileManager.hpp"
+#include "game/MapPosition.hpp"
 
 namespace game::simulation {
 
@@ -76,8 +77,9 @@ static int HexStepPosition(int pos, uint8_t heading)
     const int8_t *step = HEX_STEP_TABLE + index * 4;
     const int dx = step[0];
     const int dy = step[1];
-    const int lo = (int)((uint32_t)pos & 0xFFFFu);
-    const int hi = pos >> 16;
+    const game::MapPosition at(pos);
+    const int lo = at.FineX();
+    const int hi = at.FineY();
     uint32_t value = (uint32_t)(hi + dy) << 16;
     value += (uint32_t)(lo + dx);
     return (int)value;
@@ -113,8 +115,9 @@ bool CCart::DepositGarrisonPlans()
                 int chunk = (int32_t)plan.word0 - done;
                 if (chunk > 8)
                     chunk = 8;
-                const int x = pos & 0xFFFF;
-                const int y = pos >> 16;
+                const game::MapPosition at(pos);
+                const int x = at.FineX();
+                const int y = at.FineY();
                 game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)plan.word1, chunk); /* 0x41B6F0 */
                 done += chunk;
             }

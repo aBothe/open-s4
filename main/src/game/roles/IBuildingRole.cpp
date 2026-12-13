@@ -49,8 +49,9 @@ bool ChanceHit(uint8_t chance)
 /* the sound of the building: the sound manager plays the id at the position (x low word, y high word) */
 void PlaySoundAt(uint32_t id, int pos)
 {
-    int x = pos & 0xFFFF;
-    int y = pos >> 16;
+    game::MapPosition at(pos);
+    int x = at.FineX();
+    int y = at.FineY();
     S4R_CSoundManager_PlaySoundFXAt(ROLE_SOUND(), id, x, y, 0); /* 0x4F35F0, loop 0 */
 }
 
