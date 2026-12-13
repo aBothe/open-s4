@@ -16,6 +16,15 @@
 namespace game {
 namespace roles {
 
+/* 0x452C70 (thiscall, no arguments; ret 0; returns this) */
+ISelectableSettlerRole *ISelectableSettlerRole::Construct()
+{
+    ISettlerRole::Construct();
+    *(void **)this = (void *)0x005C80DC;
+    Word2C() = 0;
+    return this;
+}
+
 /* 0x444A90 (thiscall, one argument: the word; ret 4) */
 void ISelectableSettlerRole::SetWord20(uint16_t value)
 {
@@ -103,6 +112,11 @@ ISelectableSettlerRole *ISelectableSettlerRole::ScalarDeleting(unsigned flags)
 }
 
 }
+}
+
+CC_THISCALL game::roles::ISelectableSettlerRole *S4R_ISelectableSettlerRole_Construct(game::roles::ISelectableSettlerRole *self)
+{
+    return self->Construct();
 }
 
 CC_THISCALL void S4R_ISelectableSettlerRole_SetWord20(game::roles::ISelectableSettlerRole *self, int value)
