@@ -20,6 +20,10 @@ namespace settlers {
 
 class CMushroomFarmerRole : public ISettlerRole {
 public:
+    /* 0x450550 (thiscall, no arguments; ret 0; returns this): the factory's constructor (type 0xF). The ISettlerRole
+       constructor 0x4586C0, then the vtable 0x5C7B54 and the dword +0x2C cleared */
+    CMushroomFarmerRole *Construct();
+
     /* 0x450A90 (thiscall, one argument: the settler; ret 4). Virtual slot 9: the queue step. The current node moves to its
        next node; when it is the list's end the role's state becomes 0x11 (the settler's state switch), otherwise the logic
        step (slot 10) runs with the settler. */
@@ -39,6 +43,7 @@ public:
 }
 
 /* the hook entries (thiscall) */
+game::roles::settlers::CMushroomFarmerRole *CC_THISCALL S4R_CMushroomFarmerRole_Construct(game::roles::settlers::CMushroomFarmerRole *self);
 void CC_THISCALL S4R_CMushroomFarmerRole_QueueStep(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler);
 uint8_t CC_THISCALL S4R_CMushroomFarmerRole_Release(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler, int value);
 int CC_THISCALL S4R_CMushroomFarmerRole_TypeId(game::roles::settlers::CMushroomFarmerRole *self);

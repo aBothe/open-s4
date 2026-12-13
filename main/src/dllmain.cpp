@@ -1828,6 +1828,7 @@ static const hooks::Hook kHooks[] = {
     {0x004475C0, {0x56, 0x8B, 0xF1, 0xE8, 0xF8}, (void *)S4R_CDiggerRole_Construct, "CDiggerRole::Construct"},
     {0x0044A1D0, {0x56, 0x8B, 0xF1, 0xE8, 0xE8}, (void *)S4R_CFreeWorkerRole_Construct, "CFreeWorkerRole::Construct"},
     {0x00452C70, {0x56, 0x8B, 0xF1, 0xE8, 0x48}, (void *)S4R_ISelectableSettlerRole_Construct, "ISelectableSettlerRole::Construct"},
+    {0x00450550, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CMushroomFarmerRole_Construct, "CMushroomFarmerRole::Construct"},
     {0x004475E0, {0xB8, 0x02, 0x00, 0x00, 0x00}, (void *)S4R_CDiggerRole_Kind, "CDiggerRole::Kind"},
     {0x004475F0, {0xA1, 0x3C, 0x96, 0x62, 0x00}, (void *)S4R_CDiggerRole_TypeId, "CDiggerRole::TypeId"},
     {0x00447600, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CDiggerRole_ScalarDeleting, "CDiggerRole::ScalarDeleting"},

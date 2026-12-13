@@ -20,6 +20,15 @@ namespace game {
 namespace roles {
 namespace settlers {
 
+/* 0x450550 (thiscall, no arguments; ret 0; returns this) */
+CMushroomFarmerRole *CMushroomFarmerRole::Construct()
+{
+    game::roles::ISettlerRole::Construct();
+    *(void **)this = (void *)0x005C7B54;
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(this) + 0x2C) = 0;
+    return this;
+}
+
 /* 0x450A90 (thiscall, one argument: the settler; ret 4). Virtual slot 9. The current node moves to its next node; at the
    end of the list the role's state becomes 0x11, otherwise the logic step runs. No null test of the queue struct. */
 void CMushroomFarmerRole::QueueStep(game::simulation::ObjectBase *settler)
@@ -61,6 +70,11 @@ int CMushroomFarmerRole::TypeId()
 
 }
 }
+}
+
+CC_THISCALL game::roles::settlers::CMushroomFarmerRole *S4R_CMushroomFarmerRole_Construct(game::roles::settlers::CMushroomFarmerRole *self)
+{
+    return self->Construct();
 }
 
 CC_THISCALL void S4R_CMushroomFarmerRole_QueueStep(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler)
