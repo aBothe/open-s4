@@ -285,8 +285,8 @@ int CShamanRole::CheckFlyingGoal(game::simulation::ObjectBase *settler)
     uint16_t objectRegion = cells[cellOfObject];
 
     int width = GAME_VAR(int, 0x006829A8);
-    int x = settler->pos & 0xFFFF;
-    int y = settler->pos >> 16;
+    int x = settler->pos.FineX();
+    int y = settler->pos.FineY();
     uint16_t positionRegion = cells[y * width + x];
 
     const uint32_t *records = reinterpret_cast<const uint32_t *>(0x009040FC);

@@ -324,8 +324,8 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
             return;
         }
         game::simulation::ObjectBase *obj = g_objects[word14];
-        int dx = (int)((unsigned)obj->pos & 0xFFFF) - (int)((unsigned)settler->pos & 0xFFFF);
-        int dy = (obj->pos >> 16) - (settler->pos >> 16);
+        int dx = obj->pos.FineX() - settler->pos.FineX();
+        int dy = obj->pos.FineY() - settler->pos.FineY();
         At<uint8_t>(settler, 0x44) = S4R_HexDirection(dx, dy);
         At<uint8_t>(settler, 0x46) = 0xA;
         settler->SetTaskByManager(HalfOfByte6Thief((int8_t)byte6) - 1);
@@ -376,8 +376,8 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
             return;
         }
         /* the carry is deposited at the settler's position (the same call as the release), the settler's value is half - 1 */
-        int x = (int)((unsigned)settler->pos & 0xFFFF);
-        int y = settler->pos >> 16;
+        int x = settler->pos.FineX();
+        int y = settler->pos.FineY();
         game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)carry40, 1);
         S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), half - 1);
         carry40 = 0;
@@ -442,8 +442,9 @@ void CThiefRole::AdjustWalkValue(game::simulation::ObjectBase *settler)
 bool CThiefRole::CellOfOwnerTeam(game::simulation::ObjectBase *settler, uint32_t pos)
 {
     int width = GAME_VAR(int, 0x006829A8);
-    int x = static_cast<int>(pos & 0xFFFF);
-    int y = static_cast<int32_t>(pos) >> 16;
+    game::MapPosition at(pos);
+    int x = at.FineX();
+    int y = at.FineY();
     int cell = y * width + x;
     uint16_t record = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
     uint32_t flags = *reinterpret_cast<uint32_t *>(0x009040F8 + record * 20);
@@ -458,8 +459,8 @@ bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     (void)value;
     if (carry40 != 0) {
-        int x = (int)((unsigned)settler->pos & 0xFFFF);
-        int y = settler->pos >> 16;
+        int x = settler->pos.FineX();
+        int y = settler->pos.FineY();
         game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)carry40, 1);
         carry40 = 0;
     }
@@ -652,7 +653,7 @@ void CThiefRole_Event17(CThiefRole *self, game::simulation::ObjectBase *settler,
             return;
         }
     } else if (self->carry40 != 0) {
-        game::simulation::CPileManager::Instance()->DepositNear(settler->pos & 0xFFFF, settler->pos >> 16, self->carry40, 1);
+        game::simulation::CPileManager::Instance()->DepositNear(settler->pos.FineX(), settler->pos.FineY(), self->carry40, 1);
         self->carry40 = 0;
     }
     SendGoal(settler, 0xE1);

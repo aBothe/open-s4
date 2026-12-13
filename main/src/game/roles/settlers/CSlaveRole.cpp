@@ -636,8 +636,8 @@ bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
     int32_t end = static_cast<int32_t>(static_cast<uint32_t>(startCursor) + SPIRAL_STEPS);
     if (startCursor >= end)
         return false; /* kept from 0x45ADB0: only true when the cursor wraps */
-    int centreX = center->pos & 0xFFFF;
-    int centreY = center->pos >> 16;
+    int centreX = center->pos.FineX();
+    int centreY = center->pos.FineY();
     int32_t cursor = startCursor;
     for (;;) {
         ++cursor;
