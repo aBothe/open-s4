@@ -321,6 +321,45 @@ void RebuiltGfxEngine::SetMiniMapColorCallback(GfxMiniMapColorProc proc)
     GAME_VAR(void *, 0x18C737DC) = (void *)proc;
 }
 
+/* 0x18C06DB0 */
+void RebuiltGfxEngine::SetWidthOfLeftGuiBorder(uint32_t width)
+{
+    GAME_VAR(uint32_t, 0x18C39028) = width;
+}
+
+/* 0x18C06E30 */
+void RebuiltGfxEngine::SetTickCounterAddress(void *address)
+{
+    GAME_VAR(void *, 0x18C40950) = address;
+}
+
+/* 0x18C06C00 */
+void RebuiltGfxEngine::ForceMiniMapRefresh()
+{
+    GAME_VAR(uint8_t, 0x18C39078) = 1;
+}
+
+/* 0x18C06E40 */
+void RebuiltGfxEngine::SetIndexWave1(uint32_t index, uint8_t value)
+{
+    GAME_VAR(uint8_t, 0x18C66544) = value;
+    GAME_VAR(uint32_t, 0x18C66558) = index;
+}
+
+/* 0x18C07080 */
+void RebuiltGfxEngine::SetIndexBorderstone(uint32_t index, uint8_t value)
+{
+    GAME_VAR(uint8_t, 0x18C665A0) = value;
+    GAME_VAR(uint32_t, 0x18C665A4) = index;
+}
+
+/* 0x18C07CA0 */
+void RebuiltGfxEngine::SetFoggingUpdateMode(uint32_t mode)
+{
+    GAME_VAR(uint32_t, 0x18CA11F4) = 0xF;
+    GAME_VAR(uint32_t, 0x18C3A510) = mode;
+}
+
 /* 0x18C0FA50 */
 bool RebuiltGfxEngine::IsCursorVisible()
 {

@@ -74,6 +74,30 @@ void CC_STDCALL HookSetMiniMapColorCallback(IGfxEngine *self, GfxMiniMapColorPro
 {
     RebuiltGfxEngine::From(self)->SetMiniMapColorCallback(proc);
 }
+void CC_STDCALL HookSetWidthOfLeftGuiBorder(IGfxEngine *self, uint32_t width)
+{
+    RebuiltGfxEngine::From(self)->SetWidthOfLeftGuiBorder(width);
+}
+void CC_STDCALL HookSetTickCounterAddress(IGfxEngine *self, void *address)
+{
+    RebuiltGfxEngine::From(self)->SetTickCounterAddress(address);
+}
+void CC_STDCALL HookForceMiniMapRefresh(IGfxEngine *self)
+{
+    RebuiltGfxEngine::From(self)->ForceMiniMapRefresh();
+}
+void CC_STDCALL HookSetIndexWave1(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexWave1(index, value);
+}
+void CC_STDCALL HookSetIndexBorderstone(IGfxEngine *self, uint32_t index, uint8_t value)
+{
+    RebuiltGfxEngine::From(self)->SetIndexBorderstone(index, value);
+}
+void CC_STDCALL HookSetFoggingUpdateMode(IGfxEngine *self, uint32_t mode)
+{
+    RebuiltGfxEngine::From(self)->SetFoggingUpdateMode(mode);
+}
 bool CC_STDCALL HookIsCursorVisible(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsCursorVisible(); }
 bool CC_STDCALL HookIsCursorFixed(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsCursorFixed(); }
 bool CC_STDCALL HookIsHardwareEngine(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsHardwareEngine(); }
@@ -116,6 +140,12 @@ const GfxHook kGfxHooks[] = {
     {0x18C06E10, {0x8B, 0x44, 0x24, 0x08, 0xA3}, (void *)HookSetReloadCallback, "SetReloadCallback"},
     {0x18C06E20, {0x8B, 0x44, 0x24, 0x08, 0xA3}, (void *)HookSetOwnerIDCallback, "SetOwnerIDCallback"},
     {0x18C06B50, {0x8B, 0x44, 0x24, 0x08, 0xA3}, (void *)HookSetMiniMapColorCallback, "SetMiniMapColorCallback"},
+    {0x18C06DB0, {0x8B, 0x44, 0x24, 0x08, 0xA3}, (void *)HookSetWidthOfLeftGuiBorder, "SetWidthOfLeftGuiBorder"},
+    {0x18C06E30, {0x8B, 0x44, 0x24, 0x08, 0xA3}, (void *)HookSetTickCounterAddress, "SetTickCounterAddress"},
+    {0x18C06C00, {0xC6, 0x05, 0x78, 0x90, 0xC3}, (void *)HookForceMiniMapRefresh, "ForceMiniMapRefresh"},
+    {0x18C06E40, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave1, "SetIndexWave1"},
+    {0x18C07080, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexBorderstone, "SetIndexBorderstone"},
+    {0x18C07CA0, {0x8B, 0x44, 0x24, 0x08, 0xC7}, (void *)HookSetFoggingUpdateMode, "SetFoggingUpdateMode"},
 };
 
 const unsigned kHookCount = sizeof kGfxHooks / sizeof kGfxHooks[0];

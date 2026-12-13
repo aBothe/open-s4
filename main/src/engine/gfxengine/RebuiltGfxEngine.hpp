@@ -63,6 +63,14 @@ public:
     void SetOwnerIDCallback(GfxOwnerIdProc proc);                        /* 0x18C06E20: 0x18C76768 */
     void SetMiniMapColorCallback(GfxMiniMapColorProc proc);              /* 0x18C06B50: 0x18C737DC */
 
+    /* plain stores into globals (stdcall, this first); no IAT wrapper in IGfxEngine.hpp */
+    void SetWidthOfLeftGuiBorder(uint32_t width);       /* 0x18C06DB0: 0x18C39028 */
+    void SetTickCounterAddress(void *address);          /* 0x18C06E30 (export spelled SetTickCounterAdress): 0x18C40950 */
+    void ForceMiniMapRefresh();                         /* 0x18C06C00: 0x18C39078 = 1 */
+    void SetIndexWave1(uint32_t index, uint8_t value);  /* 0x18C06E40: 0x18C66558 = index, 0x18C66544 = value */
+    void SetIndexBorderstone(uint32_t index, uint8_t value); /* 0x18C07080: 0x18C665A4 = index, 0x18C665A0 = value */
+    void SetFoggingUpdateMode(uint32_t mode);           /* 0x18C07CA0: 0x18CA11F4 = 0xF, 0x18C3A510 = mode */
+
     /* the object the game's pointer refers to, for the trampolines (the object is constructed by the hook) */
     static RebuiltGfxEngine *From(IGfxEngine *self) { return static_cast<RebuiltGfxEngine *>(self); }
 
