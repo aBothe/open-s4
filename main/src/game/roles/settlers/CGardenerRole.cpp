@@ -1,4 +1,4 @@
-/* CGardenerRole.cpp - CGardenerRole (CGardenerRole.hpp): 0x44BFF0 (QueueStep, slot 9), 0x44BA10 (ResetQueue, slot 3),
+/* CGardenerRole.cpp - CGardenerRole (CGardenerRole.hpp): 0x44B5B0 (Construct), 0x44BFF0 (QueueStep, slot 9), 0x44BA10 (ResetQueue, slot 3),
    0x44BA70 (Start, slot 11), 0x44BAC0 (NewTask, slot 5), 0x44BAF0 (Release, slot 16), 0x44B620 (TypeId, slot 18) */
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
@@ -23,6 +23,23 @@
 namespace game {
 namespace roles {
 namespace settlers {
+
+/* 0x44B5B0 (thiscall, no arguments; ret 0; returns this) */
+CGardenerRole *CGardenerRole::Construct()
+{
+    ISelectableSettlerRole::Construct();
+    char *s = reinterpret_cast<char *>(this);
+    /* the original copies the byte [esp+0x07] of its own frame into +0x30; no instruction writes that slot, so the value is
+       undefined (BUGS.md row 138). The rebuild stores 0. */
+    fields.queueFlag = 0;
+    void *sentinel = game_new(0x20);
+    *(void **)sentinel = sentinel;
+    *(void **)((char *)sentinel + 4) = sentinel;
+    fields.queueList = sentinel;
+    fields.queueCount = 0;
+    *(void **)s = (void *)0x005C72C8;
+    return this;
+}
 
 /* 0x44BFF0 (thiscall, one argument: the settler; ret 4). The queue step: the current node moves to its next node; at the
    end of the list the node becomes the last one's next (or 0 without a list), then the logic step runs in both cases. */
@@ -157,6 +174,11 @@ CC_THISCALL void S4R_CGardenerRole_Release(game::roles::settlers::CGardenerRole 
 {
     self->Release(settler, value);
     __asm__ __volatile__("" ::: "memory"); /* no tail jump: the thunk must end in its own ret N (checkrets) */
+}
+
+CC_THISCALL game::roles::settlers::CGardenerRole *S4R_CGardenerRole_Construct(game::roles::settlers::CGardenerRole *self)
+{
+    return self->Construct();
 }
 
 CC_THISCALL int S4R_CGardenerRole_TypeId(game::roles::settlers::CGardenerRole *self)

@@ -1,16 +1,16 @@
 /* game/roles/settlers/CGardenerRole.hpp - the gardener settler role (RTTI CGardenerRole, vtable 0x5C72C8, role id 0xD = GARDENER).
-   Object size 0x54 (the factory at 0x40AE80 allocates 0x54 bytes and calls the constructor 0x44B730).
+   Object size 0x54 (the factory at 0x40AE80 allocates 0x54 bytes and calls the constructor 0x44B5B0; 0x44B730 is the stream constructor).
    Rebuilt: the queue step (virtual slot 9, 0x44BFF0), the queue reset (slot 3, 0x44BA10), the start of a job (slot 11,
    0x44BA70), the task creation (slot 5, 0x44BAC0), the release (slot 16, 0x44BAF0) and the type id (slot 18, 0x44B620).
    Still the original code: the logic step (slot 10, 0x44BCD0), the goal handler (slot 14, 0x44C040), the constructor
-   0x44B730, the destructor body 0x44B660, the scalar deleting destructor (slot 2, 0x44B640), the save (slot 1, 0x44B880),
+   0x44B730 (the stream constructor), the destructor body 0x44B660, the scalar deleting destructor (slot 2, 0x44B640), the save (slot 1, 0x44B880),
    the state switch (slot 7, 0x44BB70), the global name (slot 0, 0x44B630). */
 #ifndef S4R_CGARDENERROLE_HPP
 #define S4R_CGARDENERROLE_HPP
 
 #include "msvc6.h"
 #include "game/ObjectBase.hpp"
-#include "game/roles/ISettlerRole.hpp"
+#include "game/roles/ISelectableSettlerRole.hpp"
 
 /* CGardenerRole.cpp */
 
@@ -18,8 +18,13 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CGardenerRole : public ISettlerRole {
+class CGardenerRole : public ISelectableSettlerRole {
 public:
+    /* 0x44B5B0 (thiscall, no arguments; ret 0; returns this): the constructor. ISelectableSettlerRole::Construct (0x452C70),
+       the byte +0x30 from the frame (BUGS.md row 138; stored as 0 here), the queue sentinel of 0x20 bytes at +0x34, the
+       dword +0x38 = 0, the vtable 0x5C72C8. */
+    CGardenerRole *Construct();
+
     /* 0x44BFF0 (thiscall, one argument: the settler; ret 4). Virtual slot 9: takes the next entry of the settler's queue
        (+0x5C) and runs the logic step (slot 10) with the settler. */
     void QueueStep(game::simulation::ObjectBase *settler);
@@ -48,7 +53,7 @@ public:
     struct Fields {
         /* the queue of the role: a list of the settler's walk (the settler's +0x58 points to this struct, its +0x5C is the
            current node) */
-        uint8_t queueFlag;  /* +0x30: the flag byte of the queue (set by the constructor, the parameter) */
+        uint8_t queueFlag;  /* +0x30: the flag byte of the queue (copied from an unwritten frame byte by the constructor, BUGS.md row 138; 0) */
         void   *queueList;  /* +0x34: the sentinel node of the list (node[0] = next, node[1] = prev) */
         int     queueCount; /* +0x38: the number of entries of the list */
         int     targetX;    /* +0x3C: the target cell x (set by the handler, zeroed by Start) */
@@ -79,6 +84,7 @@ static_assert(sizeof(CGardenerRole) == 0x54, "the gardener object is 0x54 bytes 
 }
 
 /* the hook entries (thiscall) */
+game::roles::settlers::CGardenerRole *CC_THISCALL S4R_CGardenerRole_Construct(game::roles::settlers::CGardenerRole *self);
 void CC_THISCALL S4R_CGardenerRole_QueueStep(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CGardenerRole_ResetQueue(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CGardenerRole_Start(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler);
