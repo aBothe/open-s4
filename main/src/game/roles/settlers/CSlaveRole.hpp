@@ -47,6 +47,11 @@ public:
        word +8; when the sum reaches the role's byte +7 it becomes 0. Other states do nothing. */
     void CounterStep(game::simulation::ObjectBase *settler);
 
+    /* 0x45A840 (slot 9, thiscall, one argument: the settler; ret 4): the release step on the settler's +0x5C cursor. The
+       dword that +0x5C points to replaces +0x5C. When the new +0x5C is the pointer at the record +0x58 (+4), +0x5C becomes
+       the dword that pointer points to (or 0 without a record). Then slot 10 runs. */
+    void ReleaseStep(game::simulation::ObjectBase *settler);
+
     /* 0x45A2C0 (slot 2, thiscall, one argument: the flags; ret 4): the scalar deleting destructor. The base destructor
        0x45A2E0 (ISettlerRole's, vtable 0x5C67A8) runs, then the object is freed when bit 0 of the flags is set */
     CSlaveRole *ScalarDelete(unsigned flags);
@@ -108,5 +113,6 @@ void *CC_THISCALL S4R_CSlaveRole_Load(game::roles::settlers::CSlaveRole *self, v
 void CC_THISCALL S4R_CSlaveRole_Dump(game::roles::settlers::CSlaveRole *self, void *stream);
 void CC_THISCALL S4R_CSlaveRole_StateSwitch(game::roles::settlers::CSlaveRole *self, void *target);
 void CC_THISCALL S4R_CSlaveRole_CounterStep(game::roles::settlers::CSlaveRole *self, void *settler);
+void CC_THISCALL S4R_CSlaveRole_ReleaseStep(game::roles::settlers::CSlaveRole *self, void *settler);
 
 #endif

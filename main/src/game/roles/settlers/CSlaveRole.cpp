@@ -1,11 +1,10 @@
 /* CSlaveRole.cpp - CSlaveRole (CSlaveRole.hpp): 0x45A270 (Construct), 0x45A2C0 (ScalarDelete), 0x45A2B0 (TypeId),
    0x45A2A0 (Kind), 0x45A420 (CleanWalk, slot 3), 0x45A470 (CreateWalk, slot 5), 0x45A430 (Reset, slot 11),
    0x45B050 (Slot15), 0x45AFA0 (Release, slot 16), 0x45AD90 (IsFree, slot 19).
-   Rebuilt: slot 1 0x45A390 (the debug dump), slot 7 0x45A4A0 (the state switch).
-   Not rebuilt (original code, see CSlaveRole.hpp): slot 8 0x45A570 (a jump table), slot 9 0x45A840 (the release step: a
-   state switch that sends the trace "SlaveRole: Target %i dies for %i" and calls slot 16 of the settler), slot 10
-   0x45A600 (the logic step, a jump table), slot 14 0x45A890 (the event switch), slot 33 0x45ADB0 (a large function over
-   the target's data).
+   Rebuilt: slot 1 0x45A390 (the debug dump), slot 7 0x45A4A0 (the state switch), slot 8 0x45A570 (the counter step),
+   slot 9 0x45A840 (the release step on the +0x5C cursor).
+   Not rebuilt (original code, see CSlaveRole.hpp): slot 10 0x45A600 (the logic step, a jump table), slot 14 0x45A890
+   (the event switch), slot 33 0x45ADB0 (a large function over the target's data).
    The base constructor 0x4586C0 and the base destructor 0x45A2E0 (ISettlerRole) and 0x45B090 (unknown, see Release)
    are called as they are. */
 #include "s4.h"
@@ -318,9 +317,33 @@ void CSlaveRole::CounterStep(game::simulation::ObjectBase *settler)
     }
 }
 
+/* 0x45A840 (thiscall, one argument: the settler; ret 4): slot 9, the release step on the settler's +0x5C cursor.
+   A null record (+0x58) faults on its +4 read, as the original does. */
+void CSlaveRole::ReleaseStep(game::simulation::ObjectBase *settler)
+{
+    auto deref = [](uint32_t address) -> uint32_t {
+        return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(address));
+    };
+    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
+    uint32_t *cursor = reinterpret_cast<uint32_t *>(s + 0x5C);
+    *cursor = deref(*cursor);
+    uint32_t record = *reinterpret_cast<uint32_t *>(s + 0x58);
+    uint32_t next = deref(record + 4);
+    if (*cursor == next)
+        *cursor = (record != 0) ? deref(next) : 0;
+    ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, settler);
+}
+
 } // namespace settlers
 } // namespace roles
 } // namespace game
+
+/* hook entry: 0x45A840 (thiscall, one argument: the settler; ret 4) */
+CC_THISCALL void S4R_CSlaveRole_ReleaseStep(game::roles::settlers::CSlaveRole *self, void *settler)
+{
+    self->ReleaseStep(static_cast<game::simulation::ObjectBase *>(settler));
+    S4R_NO_TAIL_JUMP();
+}
 
 /* hook entry: 0x45A570 (thiscall, one argument: the settler; ret 4) */
 CC_THISCALL void S4R_CSlaveRole_CounterStep(game::roles::settlers::CSlaveRole *self, void *settler)
