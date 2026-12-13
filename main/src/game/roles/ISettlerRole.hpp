@@ -138,6 +138,28 @@ public:
         uint8_t byte2C; /* +0x2C: the mark passed to the cell release (0x41B6F0) when non-zero */
         float   walkStepX; /* +0x2C: the house worker's walk step, x (CHouseWorkerRole); the same bytes as byte2C */
     };
+
+public:
+    /* 0x459890 (thiscall, one argument; ret 4): virtual slot 27 of the settler base, returns 1 (the argument is not used) */
+    int BaseReturnOne(int unused);
+
+    /* 0x459870 (thiscall, no arguments; ret 0): virtual slot 28, returns 0 */
+    int BaseReturnZero();
+
+    /* 0x459860 (thiscall, one argument; ret 4): virtual slot 29, returns false (the argument is not used) */
+    bool BaseReturnFalse(int unused);
+
+    /* 0x444AE0 (thiscall, no arguments; ret 0): virtual slot 23, returns 0 */
+    uint32_t BaseReturnZero23();
+
+    /* 0x444AF0 (thiscall, one argument; ret 4): virtual slot 24, returns 0 (the argument is not used) */
+    uint32_t BaseReturnZero24(int unused);
+
+    /* 0x444B00 (thiscall, one argument; ret 4): virtual slot 25, returns 0 (the argument is not used) */
+    uint32_t BaseReturnZero25(int unused);
+
+    /* 0x444B10 (thiscall, one argument; ret 4): virtual slot 26, returns 0 (the argument is not used) */
+    uint32_t BaseReturnZero26(int unused);
 };
 
 static_assert(offsetof(ISettlerRole, vtable) == 0x00, "vtable");
@@ -201,5 +223,12 @@ void CC_THISCALL S4R_ISettlerRole_ReleaseKind(game::roles::ISettlerRole *self, g
 uint8_t CC_THISCALL S4R_ISettlerRole_ReleaseBase(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value);
 void CC_THISCALL S4R_ISettlerRole_WalkStep(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
 void CC_CDECL S4R_ISettlerRole_LookupWalkRecord(unsigned index, game::roles::ISettlerRole::WalkRecord *out);
+int CC_THISCALL S4R_ISettlerRole_BaseReturnOne(game::roles::ISettlerRole *self, int unused);
+int CC_THISCALL S4R_ISettlerRole_BaseReturnZero(game::roles::ISettlerRole *self);
+uint8_t CC_THISCALL S4R_ISettlerRole_BaseReturnFalse(game::roles::ISettlerRole *self, int unused);
+uint32_t CC_THISCALL S4R_ISettlerRole_BaseReturnZero23(game::roles::ISettlerRole *self);
+uint32_t CC_THISCALL S4R_ISettlerRole_BaseReturnZero24(game::roles::ISettlerRole *self, int unused);
+uint32_t CC_THISCALL S4R_ISettlerRole_BaseReturnZero25(game::roles::ISettlerRole *self, int unused);
+uint32_t CC_THISCALL S4R_ISettlerRole_BaseReturnZero26(game::roles::ISettlerRole *self, int unused);
 
 #endif

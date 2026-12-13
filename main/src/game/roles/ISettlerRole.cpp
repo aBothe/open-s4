@@ -612,3 +612,105 @@ CC_CDECL void S4R_ISettlerRole_LookupWalkRecord(unsigned index, game::roles::ISe
 {
     game::roles::ISettlerRole::LookupWalkRecord(index, out);
 }
+
+namespace game {
+namespace roles {
+
+/* 0x459890 (thiscall, one argument; ret 4) */
+int ISettlerRole::BaseReturnOne(int unused)
+{
+    (void)unused;
+    return 1;
+}
+
+/* 0x459870 (thiscall, no arguments; ret 0) */
+int ISettlerRole::BaseReturnZero()
+{
+    return 0;
+}
+
+/* 0x459860 (thiscall, one argument; ret 4) */
+bool ISettlerRole::BaseReturnFalse(int unused)
+{
+    (void)unused;
+    return false;
+}
+
+/* 0x444AE0 (thiscall, no arguments; ret 0) */
+uint32_t ISettlerRole::BaseReturnZero23()
+{
+    return 0;
+}
+
+/* 0x444AF0 (thiscall, one argument; ret 4) */
+uint32_t ISettlerRole::BaseReturnZero24(int unused)
+{
+    (void)unused;
+    return 0;
+}
+
+/* 0x444B00 (thiscall, one argument; ret 4) */
+uint32_t ISettlerRole::BaseReturnZero25(int unused)
+{
+    (void)unused;
+    return 0;
+}
+
+/* 0x444B10 (thiscall, one argument; ret 4) */
+uint32_t ISettlerRole::BaseReturnZero26(int unused)
+{
+    (void)unused;
+    return 0;
+}
+
+}
+}
+
+CC_THISCALL int S4R_ISettlerRole_BaseReturnOne(game::roles::ISettlerRole *self, int unused)
+{
+    int result = self->BaseReturnOne(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL int S4R_ISettlerRole_BaseReturnZero(game::roles::ISettlerRole *self)
+{
+    int result = self->BaseReturnZero();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL uint8_t S4R_ISettlerRole_BaseReturnFalse(game::roles::ISettlerRole *self, int unused)
+{
+    bool result = self->BaseReturnFalse(unused);
+    S4R_NO_TAIL_JUMP();
+    return result ? 1 : 0;
+}
+
+CC_THISCALL uint32_t S4R_ISettlerRole_BaseReturnZero23(game::roles::ISettlerRole *self)
+{
+    uint32_t result = self->BaseReturnZero23();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL uint32_t S4R_ISettlerRole_BaseReturnZero24(game::roles::ISettlerRole *self, int unused)
+{
+    uint32_t result = self->BaseReturnZero24(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL uint32_t S4R_ISettlerRole_BaseReturnZero25(game::roles::ISettlerRole *self, int unused)
+{
+    uint32_t result = self->BaseReturnZero25(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL uint32_t S4R_ISettlerRole_BaseReturnZero26(game::roles::ISettlerRole *self, int unused)
+{
+    uint32_t result = self->BaseReturnZero26(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
