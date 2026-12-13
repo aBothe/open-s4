@@ -23,9 +23,12 @@ typedef msvc6::Vector<CGarrisonPlan> CGarrisonPlanList;
 
 }
 
-/* the hook entry for 0x4635C0 (thiscall: the list in ecx; dest and src as stack arguments; ret 8) */
+/* the hook entries: CopyDown for 0x4635C0 (thiscall: the list in ecx; dest and src as stack arguments; ret 8) and the
+   insert for 0x4632F0 (thiscall: the list in ecx; the position, the count and the value as stack arguments; ret 0xC) */
 game::garrison::CGarrisonPlan *CC_THISCALL S4R_CGarrisonPlanList_CopyDown(game::garrison::CGarrisonPlanList *self,
                                                                           game::garrison::CGarrisonPlan *dest,
                                                                           const game::garrison::CGarrisonPlan *src);
+void CC_THISCALL S4R_CGarrisonPlanList_InsertN(game::garrison::CGarrisonPlanList *self, game::garrison::CGarrisonPlan *pos,
+                                               unsigned count, const game::garrison::CGarrisonPlan *value);
 
 #endif

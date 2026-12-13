@@ -8,3 +8,9 @@ game::garrison::CGarrisonPlan *CC_THISCALL S4R_CGarrisonPlanList_CopyDown(game::
 {
     return self->CopyDown(dest, src);
 }
+
+void CC_THISCALL S4R_CGarrisonPlanList_InsertN(game::garrison::CGarrisonPlanList *self, game::garrison::CGarrisonPlan *pos,
+                                               unsigned count, const game::garrison::CGarrisonPlan *value)
+{
+    self->InsertN(pos, count, value);
+}

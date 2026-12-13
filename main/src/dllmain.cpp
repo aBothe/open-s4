@@ -1132,6 +1132,8 @@ static const hooks::Hook kHooks[] = {
     {0x00455550, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CObjectManager_ReleaseId, "CObjectManager::ReleaseId"},
     {0x004632A0, {0x8B, 0x54, 0x24, 0x08, 0x56}, (void *)S4R_CGarrisonSlotList_CopyDown, "CGarrisonSlotList::CopyDown"},
     {0x004635C0, {0x8B, 0x54, 0x24, 0x08, 0x8B}, (void *)S4R_CGarrisonPlanList_CopyDown, "CGarrisonPlanList::CopyDown"},
+    {0x00462FF0, {0x83, 0xEC, 0x0C, 0x8B, 0x41}, (void *)S4R_CGarrisonSlotList_InsertN, "CGarrisonSlotList::InsertN"},
+    {0x004632F0, {0x83, 0xEC, 0x0C, 0x8B, 0x51}, (void *)S4R_CGarrisonPlanList_InsertN, "CGarrisonPlanList::InsertN"},
     {0x00466350, {0xA1, 0x50, 0x8A, 0x77, 0x00}, (void *)S4R_CJobGate_Assign, "CJobGate::Assign"},
     {0x00466C10, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CJobGate_CanAdd, "CJobGate::CanAdd"},
     {0x00467020, {0x83, 0xEC, 0x0C, 0x8B, 0x51}, (void *)S4R_CJobRecordList_InsertN, "CJobRecordList::InsertN"},

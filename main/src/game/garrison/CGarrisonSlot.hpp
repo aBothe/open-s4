@@ -1,7 +1,9 @@
-/* game/garrison/CGarrisonSlot.hpp - CGarrisonSlot (a guess, no RTTI: the 16-byte record of a garrison building's first list):
-   four dwords, copied as a whole. The list is msvc6::Vector<CGarrisonSlot>, in the building object (the owner of
-   0x462D50) at +0xB0: first at +0xB4, last at +0xB8, end at +0xBC.
-   The copy 0x4632A0 (CopyDown) is the list's clear when called with first and last. */
+/* game/garrison/CGarrisonSlot.hpp - CGarrisonSlot (a guess, no RTTI: the 16-byte record of a garrison building's first list).
+   The list is msvc6::Vector<CGarrisonSlot> in the building object (the owner of 0x462D50) at +0xB0: first at +0xB4, last at
+   +0xB8, end at +0xBC.
+   Fields as the insert 0x462FF0 copies them (it copies +0, the byte at +4, +8 and +0xC; the pad bytes +5..+7 are not copied,
+   the rebuilt insert copies the whole struct, which differs only in those pads). The copy 0x4632A0 (CopyDown) copies all
+   four dwords, so it is exact. */
 #ifndef S4R_GARRISONSLOT_HPP
 #define S4R_GARRISONSLOT_HPP
 
@@ -12,20 +14,26 @@ namespace game::garrison {
 
 struct CGarrisonSlot {
     uint32_t word0;   /* +0x00 */
-    uint32_t word1;   /* +0x04 */
-    uint32_t word2;   /* +0x08 */
-    uint32_t word3;   /* +0x0C */
+    uint8_t  flag4;   /* +0x04: a byte (the insert copies it alone) */
+    uint8_t  pad5[3]; /* +0x05 */
+    uint32_t word8;   /* +0x08 */
+    uint32_t wordC;   /* +0x0C */
 };
 
 static_assert(sizeof(CGarrisonSlot) == 0x10, "a garrison slot is 0x10 bytes");
+static_assert(offsetof(CGarrisonSlot, flag4) == 0x04, "flag4");
+static_assert(offsetof(CGarrisonSlot, word8) == 0x08, "word8");
 
 typedef msvc6::Vector<CGarrisonSlot> CGarrisonSlotList;
 
 }
 
-/* the hook entry for 0x4632A0 (thiscall: the list in ecx; dest and src as stack arguments; ret 8) */
+/* the hook entries: CopyDown for 0x4632A0 (thiscall: the list in ecx; dest and src as stack arguments; ret 8) and the
+   insert for 0x462FF0 (thiscall: the list in ecx; the position, the count and the value as stack arguments; ret 0xC) */
 game::garrison::CGarrisonSlot *CC_THISCALL S4R_CGarrisonSlotList_CopyDown(game::garrison::CGarrisonSlotList *self,
                                                                           game::garrison::CGarrisonSlot *dest,
                                                                           const game::garrison::CGarrisonSlot *src);
+void CC_THISCALL S4R_CGarrisonSlotList_InsertN(game::garrison::CGarrisonSlotList *self, game::garrison::CGarrisonSlot *pos,
+                                               unsigned count, const game::garrison::CGarrisonSlot *value);
 
 #endif
