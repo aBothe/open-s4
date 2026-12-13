@@ -34,9 +34,9 @@ public:
 
     /* 0x525DA0 (cdecl): register at position pos (game/MapPosition.hpp: x the low word, y the high word, cells in bits 4..15 of each); a walker already listed is
        unregistered first */
-    void Register(int pos);
+    void Register(game::MapPosition pos);
     /* 0x525ED0 (cdecl): unregister from the position it was registered at */
-    void Unregister(int pos);
+    void Unregister(game::MapPosition pos);
     /* 0x526040 (cdecl): unregister if the walker is listed */
     void UnregisterIfListed();
     /* 0x526010 (cdecl): unregister if listed, then register at its own position (+0x18) */
@@ -46,21 +46,21 @@ public:
     CWalking *Detach();
     /* 0x523A20 (thiscall, two arguments: pos, flags; slot 2 of all five vtables): the goal (pos; -1 for none) and the
        cell of the goal; sets the state (8 with a goal, 1 for another pos, 0 for -1) and the walker's flags. See CWalking.cpp */
-    void SetPosition(int pos, int flags);
+    void SetPosition(game::MapPosition pos, int flags);
     /* the job state: the dword at +0x08 (id, flag and pad0B are its low, middle and high bytes) */
     /* 0x523B20 (thiscall, two arguments: center, flags; ret 8): the walkers after this one in its job list go to
        the cells around center (see CWalking.cpp; the name is a guess) */
     void SpreadJob(int center, int flags);
     /* 0x523C90 (thiscall, one argument: pos; ret 4): CWalkingBase::GoalCheck, the state from the goal's record values */
-    void GoalCheck(int pos);
+    void GoalCheck(game::MapPosition pos);
     /* 0x523EA0 (thiscall, one argument: pos; ret 4; slot 3 of all five vtables): the walker's state machine, one state
        per call of up to 32 steps (see CWalking_Walk.cpp); returns the value the callers test */
-    int Walk(int pos);
+    int Walk(game::MapPosition pos);
     /* 0x524700 (thiscall, two arguments: pos, b; ret 8; slot 4 of the base vtable, kept by CWalkingNormal and CWalkingWorker):
        the neighbour scan, see CWalking_Scan.cpp */
-    int Scan(int pos, int b);
+    int Scan(game::MapPosition pos, int b);
     /* the cell of a packed position (x in the low word, y in the high word): y * the row width (0x6829A8) + x; a helper, not an original function */
-    static int CellOf(int pos);
+    static int CellOf(game::MapPosition pos);
     /* the walker's virtual slot 5 (CellFlagClear), its low byte: non-zero when the cell is free */
     int CallCellFlagClear(int cell);
     /* 0x525A00 (thiscall, one argument: the stream; ret 4; slot 0 of all five vtables): the debug dump of the walker's fields,
@@ -70,7 +70,7 @@ public:
     void SetState(int value);
     /* 0x524CC0 (thiscall, no argument; slot 8 of all five vtables): the next position (+0x2C) while the state is 6 or 9
        (the state dword compared as an unsigned value, so a state above 9 gives -1); -1 otherwise */
-    int PendingNextPos() const;
+    game::MapPosition PendingNextPos() const;
     /* 0x524BD0 (thiscall, one argument; slot 13 of all five vtables, ret 4; the argument is not read): the state
        dependent value: the state plus 1 for states 0 to 5, for state 6 the distance (x and y of the goal and of the
        waypoint +0x28 when the next position +0x2C is the goal, else of the next position) as (min(d, 14) + 1) << 4 or
@@ -80,7 +80,7 @@ public:
        five vtables): when the record values of the two cells differ and the one of from is not 0, FindPath (0x518730)
        from to to with the flags +0x30 | 0x40 gives the first position of its result (when it found a path); otherwise
        to. */
-    int NextStep(int from, int to);
+    game::MapPosition NextStep(int from, int to);
 
     /* 0x523AA0 (thiscall, two arguments: target, flags): the goal is set to none through the virtual slot 2
        (0x523A20, the same function in all five tables), then the walker is attached to target (AttachTo) */
@@ -88,7 +88,7 @@ public:
     /* 0x523AD0 (thiscall, two arguments: pos, flags): the current position becomes pos; a walker in no job list
        (+0xBC is 0) sets its goal through the virtual slot 2; in a job list a state 1 to 5 walker gets goal -1 with
        flag 0x40000 (0x523AF1) */
-    void SetCurrent(int pos, int flags);
+    void SetCurrent(game::MapPosition pos, int flags);
     /* 0x523940 (thiscall, one argument): 1 when the cell's blocked bit (bit 0 of the byte at 0x681CF0) is clear */
     int CellFlagClear(int cell);
     /* 0x523960 (thiscall, one argument): 1 when the cell is blocked (bit 0 of 0x681CF0) or its word at 0x681E08 is 0 */
@@ -102,7 +102,7 @@ public:
        with the low nibble of a record */
     int ArgLowNibble() const;
     /* 0x524BC0 (thiscall, no argument): the goal position (+0x10), -1 for none */
-    int Goal();
+    game::MapPosition Goal();
     /* 0x5238E0 (thiscall, one argument): make this walker a member of the job list of target, after target.
        Detaches it first (virtual slot 12) and takes the kind of the target (virtual slot 15) */
     void AttachTo(CWalking *target);
@@ -127,7 +127,7 @@ public:
         uint8_t   pad0B;         /* +0x0B: the fourth byte of the state dword */
         uint16_t  word0C;        /* +0x0C: an index into the tables 0x9A4174 (flag 2 or 4 set) or 0x9B8B90 (flag 1 set) */
         uint8_t   pad0E[0x10 - 0x0E];
-        int       goal;          /* +0x10: the goal position, -1 for none (set by the setter 0x523A20; Detach stores the current position here) */
+        game::MapPosition goal;          /* +0x10: the goal position, -1 for none (set by the setter 0x523A20; Detach stores the current position here) */
         union {
             uint8_t byte14;      /* +0x14: its low nibble decides whether the cell's influence is changed */
             int     goal14;      /* +0x14 as a dword: SetPosition stores the goal here too */
@@ -142,8 +142,8 @@ public:
         };
     };
     int       stepCount;     /* +0x24: counted by the state machine (0x523F3F); SetPosition clears it */
-    int       waypoint;      /* +0x28: the cell of the next step (Walk sets it from the back-step directions) */
-    int       nextPos;       /* +0x2C: the position Walk moves to next (taken from the path ring) */
+    game::MapPosition waypoint;      /* +0x28: the cell of the next step (Walk sets it from the back-step directions) */
+    game::MapPosition nextPos;       /* +0x2C: the position Walk moves to next (taken from the path ring) */
     int       stateFlags;    /* +0x30: the walker's flags (+0x34) with the goal's flags, as SetPosition stores them */
     int       arg;           /* +0x34 */
     int       shipCounter;   /* +0x38: the count of the ship's checks in Walk (the kind 4 path) */

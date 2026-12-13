@@ -51,6 +51,12 @@ struct alignas(4) MapPosition {
         return MapPosition(static_cast<int>((static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x)));
     }
 
+    /* the "no position" sentinel of the walkers and the search: the int -1, which is x and y both 0xFFFF */
+    static MapPosition None()
+    {
+        return MapPosition(-1);
+    }
+
     static MapPosition FromCell(unsigned cellX, unsigned cellY)
     {
         MapPosition p;

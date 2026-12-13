@@ -177,7 +177,7 @@ void WalkRegistry::Unregister(simulation::ObjectProperties &w, game::MapPosition
     if (static_cast<int>(stored) < 0)
         return;
     pos = stored;
-    WALK_ID_POS[w.id] = game::MapPosition(-1);
+    WALK_ID_POS[w.id] = game::MapPosition::None();
     if ((w.byte14 & 0xF) != 0) {
         int value;
         if (InfluenceValue(w, &value))
@@ -211,8 +211,8 @@ void WalkRegistry::Reregister(simulation::ObjectProperties &w)
     Register(w, w.pos);
 }
 
-void CWalking::Register(int pos) { WalkRegistry::Register(hdr, game::MapPosition(pos)); }
-void CWalking::Unregister(int pos) { WalkRegistry::Unregister(hdr, game::MapPosition(pos)); }
+void CWalking::Register(game::MapPosition pos) { WalkRegistry::Register(hdr, pos); }
+void CWalking::Unregister(game::MapPosition pos) { WalkRegistry::Unregister(hdr, pos); }
 void CWalking::UnregisterIfListed() { WalkRegistry::UnregisterIfListed(hdr); }
 void CWalking::Reregister() { WalkRegistry::Reregister(hdr); }
 
@@ -268,7 +268,7 @@ void CWalking::AttachTo(CWalking *target)
     if (target->linkNext != 0)
         target->linkNext->linkPrev = this;
     target->linkNext = this;
-    if (target->goal >= 0)
+    if (static_cast<int>(target->goal) >= 0)
         target->SetState(8); /* bug of the original kept: writes the id and flag of target (the state dword) */
     kind = ((int (CC_THISCALL *)(void *))VFUNC(target, 15))(target);
 }
@@ -315,22 +315,22 @@ void CWalking::SetFlagsAndAttach(CWalking *target, int flags)
    Then the walker's flags are the argument's flags masked with 0xFFF43060 or'ed with the walker's own (+0x34) and
    stored; the goal is copied to +0x14; +0x24 and +0x44 are cleared; the current position (+0x18) becomes the goal
    unless flag 0x40000 is set. */
-void CWalking::SetPosition(int goalPos, int flags)
+void CWalking::SetPosition(game::MapPosition goalPos, int flags)
 {
     int masked = flags & 0xFFF43060;
-    if (goalPos >= 0) {
+    const int raw = static_cast<int>(goalPos);
+    if (raw >= 0) {
         goal = goalPos;
-        const game::MapPosition at(goalPos);
-        cell20 = at.FineY() * (*(int *)0x006829A8) + at.FineX();
+        cell20 = goalPos.FineY() * (*(int *)0x006829A8) + goalPos.FineX();
         SetState(8);
     } else {
-        goal = -1;
+        goal = game::MapPosition::None();
         cell20 = 0;
-        SetState(goalPos != -1 ? 1 : 0);
+        SetState(raw != -1 ? 1 : 0);
     }
     stateFlags = arg | masked;
     word44 = 0;
-    goal14 = goal;
+    goal14 = static_cast<int>(goal);
     stepCount = 0;
     if ((masked & 0x40000) == 0)
         pos = goal;
@@ -390,11 +390,10 @@ void CWalking::SpreadJob(int center, int flags)
    CWalkingBase::GoalCheck(). It decides the state from the goal (+0x10), the cell of the goal (+0x20) and the
    copy of the goal (+0x14), by the record values of the cells (slot 7). Flag 0x1000 of +0x30 selects the distance
    test (HexDistance of the goal's offset, 0x51BCA0). A cell with no record value (0) is traced and sets state 1. */
-void CWalking::GoalCheck(int pos)
+void CWalking::GoalCheck(game::MapPosition pos)
 {
-    game::MapPosition goalAt(pos);
-    int x = goalAt.FineX();
-    int y = goalAt.FineY();
+    int x = pos.FineX();
+    int y = pos.FineY();
     int width = WALK_ROW_WIDTH;
     int cell = y * width + x;
     int v = VirtRecordValue(this, cell);
@@ -412,7 +411,7 @@ void CWalking::GoalCheck(int pos)
         return;
     }
     if ((stateFlags & 0x1000) == 0) {
-        if (pos == goal) {
+        if (static_cast<int>(pos) == static_cast<int>(goal)) {
             SetState(3);
             return;
         }
@@ -423,15 +422,14 @@ void CWalking::GoalCheck(int pos)
         SetState(1);
         return;
     }
-    const game::MapPosition goalFine(goal);
-    int dx = goalFine.FineX() - x;
-    int dy = goalFine.FineY() - y;
+    int dx = goal.FineX() - x;
+    int dy = goal.FineY() - y;
     if (util::HexDistance(dx, dy) <= 1) {
         SetState(3);
         return;
     }
     if (v == VirtRecordValue(this, cell20)) {
-        goal14 = goal;
+        goal14 = static_cast<int>(goal);
         return;
     }
     int g = goal14;
@@ -442,7 +440,7 @@ void CWalking::GoalCheck(int pos)
     for (int k = 0; k < 6; k++) {
         int nearCell = cell20 + WALK_NEAR_CELLS[k];
         if (v == VirtRecordValue(this, nearCell)) {
-            goal14 = goal + WALK_GOAL_STEPS[k];
+            goal14 = static_cast<int>(goal.Plus(static_cast<uint32_t>(WALK_GOAL_STEPS[k])));
             return; /* the original's test "k < 6" after this store is always true here */
         }
     }
@@ -453,16 +451,16 @@ void CWalking::GoalCheck(int pos)
    is 0) sets its goal through the virtual slot 2 (pos, flags). A walker in a job list (0x523AF1): when its dword at
    +0x08 is 1 to 5, its goal is cleared through slot 2 with flags | 0x40000; otherwise nothing more. The dword at
    +0x08 is read as one dword, as the original does (the id word and the flag byte together). */
-void CWalking::SetCurrent(int pos, int flags)
+void CWalking::SetCurrent(game::MapPosition pos, int flags)
 {
-    this->pos = game::MapPosition(pos);
+    this->pos = pos;
     if (linkHead == 0) {
         SetPosition(pos, flags); /* slot 2 */
         return;
     }
     int dword08 = State(); /* +0x08: the job state (see the comment above) */
     if (dword08 >= 1 && dword08 <= 5)
-        SetPosition(-1, flags | 0x40000); /* slot 2 */
+        SetPosition(game::MapPosition::None(), flags | 0x40000); /* slot 2 */
 }
 
 /* 0x523940 (thiscall, one argument): 1 when the cell's blocked bit (bit 0 of the byte at 0x681CF0) is clear */
@@ -501,21 +499,21 @@ int CWalking::ArgLowNibble() const
 
 /* 0x524CC0 (thiscall, no argument; slot 8): the state dword is compared unsigned with 9 (above: -1); states 6 and 9
    give the next position (+0x2C), the other states -1 */
-int CWalking::PendingNextPos() const
+game::MapPosition CWalking::PendingNextPos() const
 {
     uint32_t st = (uint32_t)State();
     if (st > 9)
-        return -1;
+        return game::MapPosition::None();
     if (st == 6 || st == 9)
         return nextPos;
-    return -1;
+    return game::MapPosition::None();
 }
 
 /* 0x524D00 (thiscall, three arguments, ret 0xC; slot 9): the cell of a packed position (y * row width + x) is read through
    the virtual slot 7 (the record value); when the two values differ and the one of from is not 0, FindPath runs with a
    0x48-byte result buffer (the stack buffer of the original, at esp+0x10) and its first dword is the step when FindPath
    returns nonzero */
-int CWalking::NextStep(int from, int to)
+game::MapPosition CWalking::NextStep(int from, int to)
 {
     const game::MapPosition fromAt(from);
     const game::MapPosition toAt(to);
@@ -528,17 +526,15 @@ int CWalking::NextStep(int from, int to)
         int flags = stateFlags | 0x40;
         int found = game::astar::AStarTiling::FindPath((unsigned)from, (unsigned)to, result, (unsigned)flags);
         if (found != 0)
-            return *(int *)result;
+            return game::MapPosition(*(int *)result);
     }
-    return to;
+    return game::MapPosition(to);
 }
 
 /* the distance of a position from the goal, as the value of Priority's state 6 (the x and y of both are the low word
    and the high word; the x difference is taken from the low words) */
-static int PriorityDistance(int pos, int goalPos)
+static int PriorityDistance(game::MapPosition at, game::MapPosition goalAt)
 {
-    game::MapPosition at(pos);
-    game::MapPosition goalAt(goalPos);
     int dx = at.FineX() - goalAt.FineX();
     int dy = at.FineY() - goalAt.FineY();
     int d = util::HexDistance(dx, dy);
@@ -555,7 +551,7 @@ int CWalking::Priority() const
     case 6:
         /* the goal is the next position: the distance of the waypoint (+0x28) from the goal, shifted by 4; else the
            distance of the next position from the goal, shifted by 8 */
-        if (goal14 == nextPos)
+        if (goal14 == static_cast<int>(nextPos))
             return PriorityDistance(waypoint, goal) << 4;
         return PriorityDistance(nextPos, goal) << 8;
     case 7:
@@ -570,7 +566,7 @@ int CWalking::Priority() const
 }
 
 /* 0x524BC0 (thiscall, no argument): the goal position (+0x10) */
-int CWalking::Goal()
+game::MapPosition CWalking::Goal()
 {
     return goal;
 }
@@ -584,24 +580,24 @@ void CC_THISCALL S4R_CWalkingBase_AttachTo(game::movement::CWalking *self, game:
 void CC_FASTCALL S4R_CWalkingBase_DestroyBase(game::movement::CWalking *self) { self->DestroyBase(); }
 void *CC_THISCALL S4R_CWalkingBase_DeletingDestructor(game::movement::CWalking *self, int flags) { return self->DeletingDestructor(flags); }
 void *CC_THISCALL S4R_CWalking_AbstractDeletingDestructor(game::movement::CWalking *self, int flags) { return self->AbstractDeletingDestructor(flags); }
-void CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags) { self->SetPosition(pos, flags); }
+void CC_THISCALL S4R_CWalkingBase_SetPosition(game::movement::CWalking *self, int pos, int flags) { self->SetPosition(game::MapPosition(pos), flags); }
 void CC_THISCALL S4R_CWalkingBase_SpreadJob(game::movement::CWalking *self, int center, int flags) { self->SpreadJob(center, flags); }
-void CC_THISCALL S4R_CWalkingBase_GoalCheck(game::movement::CWalking *self, int pos) { self->GoalCheck(pos); }
+void CC_THISCALL S4R_CWalkingBase_GoalCheck(game::movement::CWalking *self, int pos) { self->GoalCheck(game::MapPosition(pos)); }
 void CC_THISCALL S4R_CWalkingBase_SetFlagsAndAttach(game::movement::CWalking *self, game::movement::CWalking *target, int flags) { self->SetFlagsAndAttach(target, flags); }
-void CC_THISCALL S4R_CWalkingBase_SetCurrent(game::movement::CWalking *self, int pos, int flags) { self->SetCurrent(pos, flags); }
+void CC_THISCALL S4R_CWalkingBase_SetCurrent(game::movement::CWalking *self, int pos, int flags) { self->SetCurrent(game::MapPosition(pos), flags); }
 int CC_THISCALL S4R_CWalkingBase_CellFlagClear(game::movement::CWalking *self, int cell) { return self->CellFlagClear(cell); }
 int CC_THISCALL S4R_CWalkingBase_CellClosed(game::movement::CWalking *self, int cell) { return self->CellClosed(cell); }
 int CC_THISCALL S4R_CWalkingBase_RecordValue(game::movement::CWalking *self, int index) { return self->RecordValue(index); }
 int CC_THISCALL S4R_CWalkingBase_RecordIndex(game::movement::CWalking *self, int index) { return self->RecordIndex(index); }
 int CC_THISCALL S4R_CWalkingBase_ArgLowNibble(game::movement::CWalking *self) { return self->ArgLowNibble(); }
-int CC_THISCALL S4R_CWalkingBase_PendingNextPos(game::movement::CWalking *self) { return self->PendingNextPos(); }
+int CC_THISCALL S4R_CWalkingBase_PendingNextPos(game::movement::CWalking *self) { return static_cast<int>(self->PendingNextPos()); }
 int CC_THISCALL S4R_CWalkingBase_Priority(game::movement::CWalking *self, int unused) { (void)unused; return self->Priority(); }
-int CC_THISCALL S4R_CWalkingBase_NextStep(game::movement::CWalking *self, int from, int to, int unused) { (void)unused; return self->NextStep(from, to); }
-int CC_THISCALL S4R_CWalkingBase_Goal(game::movement::CWalking *self) { return self->Goal(); }
+int CC_THISCALL S4R_CWalkingBase_NextStep(game::movement::CWalking *self, int from, int to, int unused) { (void)unused; return static_cast<int>(self->NextStep(from, to)); }
+int CC_THISCALL S4R_CWalkingBase_Goal(game::movement::CWalking *self) { return static_cast<int>(self->Goal()); }
 
 /* cdecl thunks for the hooks */
 game::movement::CWalking *CC_CDECL S4R_CWalking_Create(int kind, int arg) { return game::movement::CWalking::Create(kind, arg); }
-void CC_CDECL S4R_CWalking_Register(game::movement::CWalking *self, int pos) { self->Register(pos); }
-void CC_CDECL S4R_CWalking_Unregister(game::movement::CWalking *self, int pos) { self->Unregister(pos); }
+void CC_CDECL S4R_CWalking_Register(game::movement::CWalking *self, int pos) { self->Register(game::MapPosition(pos)); }
+void CC_CDECL S4R_CWalking_Unregister(game::movement::CWalking *self, int pos) { self->Unregister(game::MapPosition(pos)); }
 void CC_CDECL S4R_CWalking_UnregisterIfListed(game::movement::CWalking *self) { self->UnregisterIfListed(); }
 void CC_CDECL S4R_CWalking_Reregister(game::movement::CWalking *self) { self->Reregister(); }

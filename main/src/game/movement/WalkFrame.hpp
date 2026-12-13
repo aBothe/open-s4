@@ -3,13 +3,15 @@
 #ifndef S4R_WALKFRAME_HPP
 #define S4R_WALKFRAME_HPP
 
+#include "game/MapPosition.hpp"
+
 namespace game {
 namespace movement {
 
 /* [esp+0x20] of the original (the position argument) and the three flags of its bytes at [esp+0x11] (the waypoint failed),
    [esp+0x12] (the waypoint was blocked once) and [esp+0x13] (the search failed once) */
 struct WalkFrame {
-    int  arg;
+    game::MapPosition arg;
     bool wayFailed;
     bool blockedOnce;
     bool noPathOnce;

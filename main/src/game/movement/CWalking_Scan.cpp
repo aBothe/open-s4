@@ -173,7 +173,7 @@ static int ScanDefault(CWalking *w, int *cls, int nC4, int nC1, int nB, int b, i
 }
 
 /* 0x524700 (thiscall, two arguments: pos, b; ret 8) */
-int CWalking::Scan(int pos, int b)
+int CWalking::Scan(game::MapPosition pos, int b)
 {
     const int W = WALK_ROW_WIDTH;
     game::MapPosition at(pos);
@@ -281,5 +281,5 @@ int CWalking::Scan(int pos, int b)
 
 int CC_THISCALL S4R_CWalkingBase_Scan(game::movement::CWalking *self, int pos, int b)
 {
-    return self->Scan(pos, b);
+    return self->Scan(game::MapPosition(pos), b);
 }

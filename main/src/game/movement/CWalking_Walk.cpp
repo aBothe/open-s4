@@ -49,9 +49,8 @@ static const char kWalkStateText[] = "### CWalkingBase::Walk(): STATE_EX_GOAL_CH
 
 
 /* the cell of a packed position (x in the low word, y in the high word): y * row width + x */
-int CWalking::CellOf(int p)
+int CWalking::CellOf(game::MapPosition at)
 {
-    const game::MapPosition at(p);
     return at.FineY() * WALK_ROW_WIDTH + at.FineX();
 }
 
@@ -104,7 +103,7 @@ static bool WaypointNear(CWalking *w, int arg)
         return false;
     if (other->State() != 6)
         return false;
-    if (other->waypoint != arg)
+    if (static_cast<int>(other->waypoint) != arg)
         return false;
     return true;
 }
@@ -150,7 +149,7 @@ static bool WalkAway(CWalking *w, WalkFrame &f, int &ret)
 /* state 6 at the waypoint or after a failed check (0x524024): the next direction comes from the back-step buffer */
 static bool WalkWaypoint(CWalking *w, WalkFrame &f, int &ret)
 {
-    if (w->waypoint != f.arg)
+    if (static_cast<int>(w->waypoint) != static_cast<int>(f.arg))
         return WalkAway(w, f, ret);
     w->stepCount = 0;                    /* 0x524031 */
     if (w->backCount == 0) {             /* 0x5241C9 */
@@ -158,7 +157,7 @@ static bool WalkWaypoint(CWalking *w, WalkFrame &f, int &ret)
         return false;
     }
     int dir = w->backDirs[w->backIndex]; /* 0x52403C */
-    w->waypoint = WALK_GOAL_STEPS[dir] + f.arg;
+    w->waypoint = f.arg.Plus(static_cast<uint32_t>(WALK_GOAL_STEPS[dir]));
     w->backCount = (uint8_t)(w->backCount - 1);
     w->backIndex = (uint8_t)((w->backIndex - 1) & 0xF);
     return WalkCommon(w, f, ret, dir);
@@ -173,11 +172,11 @@ static bool State6(CWalking *w, WalkFrame &f, int &ret)
         if (count > 0x10) {              /* 0x52458A: the scan (slot 4) with state 7 */
             w->stepCount = 0;
             w->SetState(7);
-            ret = VCallScan(w, f.arg, 0);
+            ret = VCallScan(w, static_cast<int>(f.arg), 0);
             return true;
         }
         if (count <= 2) {                /* 0x523F9C */
-            if (WaypointNear(w, f.arg)) {
+            if (WaypointNear(w, static_cast<int>(f.arg))) {
                 w->SetState(9);          /* 0x5241C9 path via 0x524490 */
                 return false;
             }
@@ -199,7 +198,7 @@ static bool State6(CWalking *w, WalkFrame &f, int &ret)
 /* state 8 (0x52415C): FindPath from the position to the goal into the path buffer at +0x48 */
 static bool State8(CWalking *w, WalkFrame &f, int &ret)
 {
-    int r = game::astar::AStarTiling::FindPath((unsigned)f.arg, (unsigned)w->goal14, reinterpret_cast<uint8_t *>(&w->pathGoal),
+    int r = game::astar::AStarTiling::FindPath((unsigned)static_cast<int>(f.arg), (unsigned)w->goal14, reinterpret_cast<uint8_t *>(&w->pathGoal),
                                   (unsigned)w->stateFlags);
     if (r == 0) {                        /* 0x52448D: state 1 */
         w->SetState(1);
@@ -208,12 +207,12 @@ static bool State8(CWalking *w, WalkFrame &f, int &ret)
     int flagBit = (w->stateFlags >> 6) & 1;
     if (r < 0 && flagBit != 0) {         /* 0x52418C: the goal is the path's first position */
         int g = w->pathGoal;
-        w->goal = g;
+        w->goal = game::MapPosition(g);
         w->goal14 = g;
-        w->cell20 = CWalking::CellOf(g);
+        w->cell20 = CWalking::CellOf(game::MapPosition(g));
     }
     /* 0x5241AA: the next position is the path ring's entry at the index; the ring's count and index step back */
-    w->nextPos = w->pathRing[w->pathIndex];
+    w->nextPos = game::MapPosition(w->pathRing[w->pathIndex]);
     if (w->pathCount > 0) {
         w->pathCount = w->pathCount - 1;
         w->pathIndex = (w->pathIndex - 1) & 0xF;
@@ -226,8 +225,8 @@ static bool State8(CWalking *w, WalkFrame &f, int &ret)
    the spread of the job list and state 6, or state 7 at the first failure and state 1 at the second */
 static bool WalkSearch(CWalking *w, WalkFrame &f, int &ret)
 {
-    int target = (w->nextPos == w->goal14) ? w->goal : w->nextPos;   /* 0x5243A6 */
-    int ok = VCallSearch(w, f.arg, target, &w->backCount) & 0xFF;     /* 0x5243C4 */
+    const game::MapPosition target = (static_cast<int>(w->nextPos) == w->goal14) ? w->goal : w->nextPos;   /* 0x5243A6 */
+    int ok = VCallSearch(w, static_cast<int>(f.arg), static_cast<int>(target), &w->backCount) & 0xFF;     /* 0x5243C4 */
     if (ok == 0) {                       /* 0x524466 */
         if (f.noPathOnce) {              /* 0x524480 */
             w->SetState(1);
@@ -239,11 +238,11 @@ static bool WalkSearch(CWalking *w, WalkFrame &f, int &ret)
     }
     /* 0x5243CF: the next direction of the search buffer, the waypoint, and one step back in the buffer */
     int dir = w->backDirs[w->backIndex];
-    w->waypoint = WALK_GOAL_STEPS[dir] + f.arg;
+    w->waypoint = f.arg.Plus(static_cast<uint32_t>(WALK_GOAL_STEPS[dir]));
     w->backCount = (uint8_t)(w->backCount - 1);
     w->backIndex = (uint8_t)((w->backIndex - 1) & 0xF);
     if (w->linkNext != 0 && w->linkPrev == 0) {   /* 0x524412 */
-        int sum = w->waypoint;           /* the waypoint plus the steps of the rest of the buffer */
+        int sum = static_cast<int>(w->waypoint);  /* the waypoint plus the steps of the rest of the buffer */
         int count = w->backCount;
         for (int k = 0; k < count; k++) {
             int idx = (w->backIndex - k) & 0xF;
@@ -280,7 +279,7 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
                 }
                 if (big > (members >> 2)) {   /* 0x524251 */
                     w->word44 = -1;      /* 0x5246B6 */
-                    ret = VCallScan(w, f.arg, 0) | 0x10;
+                    ret = VCallScan(w, static_cast<int>(f.arg), 0) | 0x10;
                     return true;
                 }
             }
@@ -289,7 +288,7 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
         }
     }
     /* 0x52426D */
-    if (w->nextPos == w->goal14)         /* 0x524271: the search */
+    if (static_cast<int>(w->nextPos) == w->goal14)         /* 0x524271: the search */
         return WalkSearch(w, f, ret);
     if (w->pathCount == 0) {             /* 0x52427B */
         w->SetState(8);
@@ -331,13 +330,13 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
                 return WalkSearch(w, f, ret);
         }
         /* 0x524339: the next position of the path ring, the ring steps back */
-        w->nextPos = w->pathRing[w->pathIndex];
+        w->nextPos = game::MapPosition(w->pathRing[w->pathIndex]);
         if (w->pathCount > 0) {
             w->pathCount = w->pathCount - 1;
             w->pathIndex = (w->pathIndex - 1) & 0xF;
         }
         /* 0x524358 */
-        if (w->nextPos == w->goal14)
+        if (static_cast<int>(w->nextPos) == w->goal14)
             return WalkSearch(w, f, ret);
         if (w->pathCount <= 0) {
             w->SetState(8);
@@ -362,7 +361,7 @@ static bool WalkStep(CWalking *w, WalkFrame &f, int &ret)
     }
     switch (st) {
     case 0:                              /* 0x5244B8 */
-        ret = VCallScan(w, f.arg, 0) | 0x10;
+        ret = VCallScan(w, static_cast<int>(f.arg), 0) | 0x10;
         return true;
     case 1:                              /* 0x5244CD */
         w->word44 = 0;
@@ -370,7 +369,7 @@ static bool WalkStep(CWalking *w, WalkFrame &f, int &ret)
         ret = 0x48;
         return true;
     case 2:                              /* 0x5244E6 */
-        ret = VCallScan(w, f.arg, 0) | 0x50;
+        ret = VCallScan(w, static_cast<int>(f.arg), 0) | 0x50;
         return true;
     case 3: {                            /* 0x5244FB */
         CWalking *next = w->linkNext;
@@ -396,7 +395,7 @@ static bool WalkStep(CWalking *w, WalkFrame &f, int &ret)
         ret = 0x28;
         return true;
     case 5:                              /* 0x524575 */
-        ret = VCallScan(w, f.arg, 0) | 0x30;
+        ret = VCallScan(w, static_cast<int>(f.arg), 0) | 0x30;
         return true;
     case 6:                              /* 0x523F33 */
         return State6(w, f, ret);
@@ -418,7 +417,7 @@ static bool WalkStep(CWalking *w, WalkFrame &f, int &ret)
 }
 
 /* 0x523EA0 (thiscall, one argument; ret 4) */
-int CWalking::Walk(int pos)
+int CWalking::Walk(game::MapPosition pos)
 {
     WalkFrame f;
     f.arg = pos;
@@ -426,8 +425,8 @@ int CWalking::Walk(int pos)
     f.blockedOnce = false;
     f.noPathOnce = false;
     /* 0x523EA0: a walker that is in no job list and not at its goal sets its position (slot 2) */
-    if (linkHead == 0 && static_cast<int>(this->pos) != goal)
-        SetPosition(static_cast<int>(this->pos), stateFlags & 0xFFF43060);
+    if (linkHead == 0 && static_cast<int>(this->pos) != static_cast<int>(goal))
+        SetPosition(this->pos, stateFlags & 0xFFF43060);
     /* 0x523EDB: a state outside 0 to 5 clears flag 0x20000 and checks the goal */
     int st = State();
     if (st < 0 || st > 5) {
@@ -448,5 +447,5 @@ int CWalking::Walk(int pos)
 
 int CC_THISCALL S4R_CWalkingBase_Walk(game::movement::CWalking *self, int pos)
 {
-    return self->Walk(pos);
+    return self->Walk(game::MapPosition(pos));
 }
