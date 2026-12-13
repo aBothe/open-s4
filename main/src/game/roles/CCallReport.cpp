@@ -27,8 +27,9 @@ bool CCallReport::Report(int id, int x, int y)
 {
     const int width = ROLE_MAP_SIZE;
     for (const int8_t *p = CELL_OFFSET_TABLE_BEGIN; p < CELL_OFFSET_TABLE_END; p += 4) {
-        const int nx = x + p[0];  /* the x byte at ebx */
-        const int ny = y + p[-1]; /* the y byte at ebx-1 */
+        /* the original's pairing: the second argument (x) with the byte at ebx-1, the third (y) with the byte at ebx */
+        const int nx = y + p[0];  /* the y argument, the byte at ebx */
+        const int ny = x + p[-1]; /* the x argument, the byte at ebx-1 */
         /* both must be inside the square map (the unsigned compare also refuses negative values) */
         if (static_cast<unsigned>(nx) >= static_cast<unsigned>(width) || static_cast<unsigned>(ny) >= static_cast<unsigned>(width)) {
             continue;
