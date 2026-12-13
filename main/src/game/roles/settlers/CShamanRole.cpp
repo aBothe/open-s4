@@ -690,14 +690,15 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     }
 }
 
-/* 0x45C550 (slot 9, ret 4): the job list step. field5C is the current entry of jobList. When that entry is a job
-   (SHAMAN_JOB_KIND), only the slot 10 step runs, and only when field50 is set. Otherwise the step moves field5C to the next
-   entry; that entry is taken as the new current one when it is a flagged job, the list holds more than 2 entries and it is
-   within distance 3 of the old entry (ORIG_51BCA0 is the original's distance). Then field50 is cleared and slot 10 runs.
-   The names of the list fields are guesses from this use (the list is not known yet). */
+/* 0x45C550 (slot 9, ret 4): the job list step. The current entry is the settler's word at +0x5C and the list head the settler's
+   word at +0x58 (the original reads both from the settler argument, not from the role). When the current entry is a job
+   (SHAMAN_JOB_KIND), only the slot 10 step runs, and only when field50 is set. Otherwise the step moves the settler's +0x5C to
+   the next entry; that entry is taken as the new current one when it is a flagged job, the list holds more than 2 entries and
+   it is within distance 3 of the old entry (ORIG_51BCA0 is the original's distance). Then field50 is cleared and slot 10 runs. */
 void game::roles::settlers::CShamanRole::AdvanceJob(game::simulation::ObjectBase *settler)
 {
-    uint8_t *current = static_cast<uint8_t *>(field5C);
+    uint8_t *settlerBytes = reinterpret_cast<uint8_t *>(settler);
+    uint8_t *current = *reinterpret_cast<uint8_t **>(settlerBytes + 0x5C);
     if (current[0xC] == SHAMAN_JOB_KIND) {
         if (field50 != 0) {
             field50 = 0;
@@ -709,14 +710,15 @@ void game::roles::settlers::CShamanRole::AdvanceJob(game::simulation::ObjectBase
     const int curX = *reinterpret_cast<int16_t *>(current + 0x12);
     const int curY = *reinterpret_cast<int16_t *>(current + 0x14);
     uint8_t *next = *reinterpret_cast<uint8_t **>(current);
-    field5C = next;
-    if (next[0xC] == SHAMAN_JOB_KIND && (next[0x12] & 1) != 0 && *reinterpret_cast<int *>(jobList + 8) > 2) {
-        /* the first entry of the job list: the pointer at +4 points at the entry pointer */
-        uint8_t *entry = *reinterpret_cast<uint8_t **>(*reinterpret_cast<uint8_t **>(jobList + 4));
+    *reinterpret_cast<uint8_t **>(settlerBytes + 0x5C) = next;
+    uint8_t *head = *reinterpret_cast<uint8_t **>(settlerBytes + 0x58);
+    if (next[0xC] == SHAMAN_JOB_KIND && (next[0x12] & 1) != 0 && *reinterpret_cast<uint32_t *>(head + 8) > 2) {
+        /* the first entry of the job list: the pointer at +4 of the head points at the entry pointer */
+        uint8_t *entry = *reinterpret_cast<uint8_t **>(*reinterpret_cast<uint8_t **>(head + 4));
         const int dx = *reinterpret_cast<int16_t *>(entry + 0x12) - curX;
         const int dy = *reinterpret_cast<int16_t *>(entry + 0x14) - curY;
         if (ORIG_51BCA0(dx, dy) > 3)
-            field5C = entry;
+            *reinterpret_cast<uint8_t **>(settlerBytes + 0x5C) = entry;
     }
     field50 = 0;
     void **vtbl = *reinterpret_cast<void ***>(this);
