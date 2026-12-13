@@ -281,7 +281,7 @@ void *CHouseWorkerRole::MakeWalker(game::simulation::ObjectBase *settler)
 {
     int player = (int)(*((uint8_t *)settler + 0x20) >> 4);
     void *walker = ORIG_5257F0(1, player);
-    ((void (CC_THISCALL *)(void *, int, int))VFUNC(walker, 2))(walker, -1, 0);
+    static_cast<game::movement::CWalking *>(walker)->SetPosition(-1, 0); /* slot 2 (0x523A20), a direct call */
     return walker;
 }
 

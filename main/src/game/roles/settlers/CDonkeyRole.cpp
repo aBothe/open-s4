@@ -14,6 +14,7 @@
 #include "s4.h"
 #include "game/roles/settlers/CDonkeyRole.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/movement/CWalking.hpp"
 
 /* the role id of the donkey (the value of slot 18) */
 
@@ -89,7 +90,7 @@ void *CDonkeyRole::MakeWalker(game::simulation::ObjectBase *settler)
 {
     unsigned player = settler->byte20 >> 4;
     void *walker = ORIG_5257F0(0, (int)player);
-    ((void (CC_THISCALL *)(void *, int, int))VFUNC(walker, 2))(walker, -1, 0);
+    static_cast<game::movement::CWalking *>(walker)->SetPosition(-1, 0); /* slot 2 (0x523A20), a direct call */
     return walker;
 }
 

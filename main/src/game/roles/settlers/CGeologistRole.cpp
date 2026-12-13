@@ -111,7 +111,7 @@ game::movement::CWalking *CGeologistRole::CreateWalk(game::simulation::ObjectBas
 {
     int kind = (uint8_t)settler->byte20 >> 4;
     game::movement::CWalking *walk = game::movement::CWalking::Create(0, kind);
-    ((void (CC_THISCALL *)(void *, int, int))VFUNC(walk, 2))(walk, -1, 0);
+    walk->SetPosition(-1, 0); /* slot 2 (0x523A20), the same function in all five walker vtables: a direct call */
     return walk;
 }
 
