@@ -1137,6 +1137,7 @@ static const hooks::Hook kHooks[] = {
     {0x004580B0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_CLookupResult_TakeFrom, "CLookupResult::TakeFrom"},
     {0x004B9020, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_CountEvent, "CStatistic::CountEvent"},
     {0x00455860, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CSettlerCensus_CountSettler, "CSettlerCensus::CountSettler"},
+    {0x00455740, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CSettlerCensus_PlaceSettler, "CSettlerCensus::PlaceSettler"},
     {0x004635C0, {0x8B, 0x54, 0x24, 0x08, 0x8B}, (void *)S4R_CGarrisonPlanList_CopyDown, "CGarrisonPlanList::CopyDown"},
     {0x00462FF0, {0x83, 0xEC, 0x0C, 0x8B, 0x41}, (void *)S4R_CGarrisonSlotList_InsertN, "CGarrisonSlotList::InsertN"},
     {0x004632F0, {0x83, 0xEC, 0x0C, 0x8B, 0x51}, (void *)S4R_CGarrisonPlanList_InsertN, "CGarrisonPlanList::InsertN"},
