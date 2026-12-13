@@ -272,7 +272,7 @@ void CStateGame::CheatCommand(MsvcString text)
 {
     bool win = MSVCP60_EqCStr(&text, "!win");
     if (win) {
-        CEvn_Event ev(0x37, (unsigned)g_playerTeam(g_localPlayer), 0);
+        CEvn_Event ev(EVENT_GAME_RESULT, (unsigned)g_playerTeam(g_localPlayer), 0);
         engine::IEventEngine::Current()->SendAMessage(ev);
     }
     text.Free();

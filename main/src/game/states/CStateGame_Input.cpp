@@ -662,7 +662,7 @@ static void OnChatText(CStateGame *self, const CEvn_Event *ev)
             self->SendOrder(0x1E8, 0, 0, g_localPlayer, 0, 0);
             return;
         }
-        SG_BYTE(0xDA) = 0;
+        SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET) = 0;
         CTextMsgHandler::ShowText((const char *)0x0065238C /* "Cheats deactivated!" */, 9, 0, 0, 0);
         return;
     }
@@ -671,16 +671,16 @@ static void OnChatText(CStateGame *self, const CEvn_Event *ev)
         return;
     }
     if (strcmp(text, "!incubation2") == 0) {
-        if (SG_BYTE(0xDA)) {
-            SG_BYTE(0xDA) = 0;
+        if (SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET)) {
+            SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET) = 0;
             CTextMsgHandler::ShowText((const char *)0x0065238C /* "Cheats deactivated!" */, 9, 0, 0, 0);
         } else {
-            SG_BYTE(0xDA) = 1;
+            SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET) = 1;
             CTextMsgHandler::ShowText((const char *)0x00652378 /* "Cheats activated!" */, 9, 0, 0, 0);
         }
         return;
     }
-    if (!SG_BYTE(0xDA))
+    if (!SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET))
         return;
     MsvcString copy;
     copy.allocator = str->allocator;
@@ -802,7 +802,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
         return TabOrUnhandled(ev);
     case VK_DELETE:
         /* with cheats on: ctrl+Delete ends the game */
-        if (!SG_BYTE(0xDA))
+        if (!SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET))
             return TabOrUnhandled(ev);
         if (ev->lParam & 8)
             S4R_SendCommand(0x17);
@@ -814,7 +814,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
     case VK_NUMPAD5:
     case VK_NUMPAD6:
         /* game speed; above 3 only with cheats, never in game type 2 */
-        if (g_gameSettings && GS_INT(0x290) != 2 && (SG_BYTE(0xDA) || key <= VK_NUMPAD3))
+        if (g_gameSettings && GS_INT(0x290) != 2 && (SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET) || key <= VK_NUMPAD3))
             g_gameSpeed = (int)key - 0x60;
         return TabOrUnhandled(ev);
     case VK_HOME:
@@ -1138,7 +1138,7 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
     case 0x28: OnSave(); return true;
     case 0x29: OnSaveGame(this, ev); return true;
     case 0x2A: return true;
-    case 0x37: OnGameResult(this, ev); return true;
+    case EVENT_GAME_RESULT: OnGameResult(this, ev); return true;
     case 0x38: OnPlayerLeft(ev); return true;
     case 0x39: OnAITakesOver(this, ev); return true;
     case 0x6A:
