@@ -2025,6 +2025,8 @@ static const hooks::Hook kHooks[] = {
     {0x0045B060, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CSlaveRole_ReserveCell, "CSlaveRole::ReserveCell"},
     {0x00470230, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_IFlyingEntity_AddPassenger, "IFlyingEntity::AddPassenger"},
     {0x00470380, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_IFlyingEntity_UnloadPassengers, "IFlyingEntity::UnloadPassengers"},
+    {0x004705E0, {0x83, 0xEC, 0x08, 0xB8, 0xAB}, (void *)S4R_FlyingPassengerList_InsertN, "FlyingPassengerList::InsertN (0x4705E0)"},
+    {0x00470920, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_FlyingPassenger_CopyPassenger, "FlyingPassenger::Copy (0x470920)"},
     {0x0045A2A0, {0xB8, 0x11, 0x00, 0x00, 0x00}, (void *)S4R_CSlaveRole_Kind, "CSlaveRole::Kind"},
     {0x0045A2B0, {0xA1, 0x14, 0xBF, 0x62, 0x00}, (void *)S4R_CSlaveRole_TypeId, "CSlaveRole::TypeId"},
     {0x0045A2C0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CSlaveRole_ScalarDelete, "CSlaveRole::ScalarDelete"},

@@ -3,7 +3,7 @@
  * @brief IFlyingEntity (RTTI interface, vtable 0x5CB9BC; the flying entity's own part of its object: a guess for the layout, the passenger list at +0x60, the flags word at +0x50), not a class of the original's own code
  * @details
  *   `src/game/IFlyingEntity.cpp` (with `IFlyingEntity.hpp`)
- *   AddPassenger (0x470230, thiscall, ret 4, bool; takes a settler on board: the list insert 0x4705E0 is the msvc6 `Vector::InsertN`, the walk is released 0x526040, the cell word 0x681E08 is cleared, field14 gets 0x8000)
+ *   AddPassenger (0x470230, thiscall, ret 4, bool; takes a settler on board: the list insert 0x4705E0 is `FlyingPassengerList::InsertN` (see FlyingPassengerList.hpp), the walk is released 0x526040, the cell word 0x681E08 is cleared, field14 gets 0x8000)
  *   rebuilt (hook)
  *
  *   UnloadPassengers (0x470380, thiscall, ret 0): every passenger leaves the entity, the last one first. Each gets two tasks (types 0x19 and 0x11/0xD, vtable 0x5C2524) at the position one hex step from the entity's position (the step table 0x66E70C, indexed by (heading + 3) % 6); the list is emptied, the flags word becomes (flags & 0xFFF3) | 0x02, and the words +0x78, +0x7C, +0x80 become 0x3E7, 3, 0x3E7. The EH frame (handler 0x5B4560) has no try block and its cleanups only store the vtable 0x5C2524 (0x41A220), so the rebuild has none. The destroy 0x4705D0 is a bare ret and is not called. Checked: the disassembly and the stack check only; the 0x470380 hook has not been seen to run in a load.

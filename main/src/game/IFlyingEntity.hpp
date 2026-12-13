@@ -5,17 +5,10 @@
 #define S4R_IFLYINGENTITY_HPP
 
 #include "msvc6.h"
-#include "msvc6_vector.h"
+#include "game/FlyingPassenger.hpp"
+#include "game/FlyingPassengerList.hpp"
 
 namespace game::simulation {
-
-/* one record of the flying entity's passenger list (12 bytes): the serial and id of the object and its word +0x0C */
-struct FlyingPassenger {
-    uint32_t serial;   /* +0x00: the object's serial (its +0x04) */
-    uint32_t id;       /* +0x04: the object's id; the list search compares it */
-    uint32_t kindWord; /* +0x08: the object's word +0x0C, zero-extended */
-};
-static_assert(sizeof(FlyingPassenger) == 0x0C, "FlyingPassenger is 12 bytes");
 
 class IFlyingEntity {
 public:
@@ -27,7 +20,7 @@ public:
                                                    three words below are zero */
     int8_t heading;                             /* +0x52: the direction as a signed index (UnloadPassengers: (heading + 3) % 6) */
     char pad53[0x0D];                           /* +0x53 */
-    msvc6::Vector<FlyingPassenger> passengers;  /* +0x60: the passenger list (the allocator byte at +0x60, _First at +0x64) */
+    FlyingPassengerList passengers;             /* +0x60: the passenger list (the allocator byte at +0x60, _First at +0x64) */
     char pad70[0x08];                           /* +0x70 */
     uint32_t field78;                           /* +0x78: tested for zero by AddPassenger (named after the test) */
     uint32_t field7C;                           /* +0x7C */
