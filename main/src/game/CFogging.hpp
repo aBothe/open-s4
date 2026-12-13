@@ -10,43 +10,59 @@
 /* CFogging.cpp */
 
 namespace game {
+
+/* One map cell of the fog grid (four bytes). Only the state byte is read by the cell test. */
+struct FogCell {
+    uint8_t pad[3];
+    uint8_t state;           /* +3: bits 0-2 = primaryLevel, bits 3-5 = secondaryLevel; a cell is visible when the
+                                level picked by the rule is below 3 */
+};
+static_assert(sizeof(FogCell) == 4, "FogCell size");
+static_assert(offsetof(FogCell, state) == 3, "FogCell::state");
+
+/* The fog rule of CFogging::ruleMode. */
+enum FogRule {
+    FogRuleNone = 0,         /* 0 and every value from 3 on: all cells with a grid are visible */
+    FogRuleSwitchOnCounter = 1, /* the secondary level applies once switchCounter reaches 15 */
+    FogRuleSwitchOnRow = 2,  /* the secondary level applies to rows below switchRow */
+};
+
 struct CFogging {
     static CFogging *&Current() { return GAME_VAR(CFogging *, 0x0066063C); } /* the pointer at 0x66063C */
 
-    void    *vtable;         /* +0x00 */
-    uint8_t  flag4;          /* +0x04: cleared by Reset */
-    uint8_t  pad5[3];
-    void    *cells;          /* +0x08: the cell grid (four bytes a cell). Reset clears it, and with no grid no cell is
-                                visible (IsCellVisible returns false) */
-    uint32_t reserved0C;     /* +0x0C: cleared by Reset */
-    int      mode;           /* +0x10: the fog rule of the cell test: 0 and 3+ = every cell visible, 1 = counter rule,
-                                2 = row rule (see IsCellVisible) */
-    int      reserved14;     /* +0x14: cleared by Reset */
-    char     pad18[0x1C - 0x18];
-    int      fadeCounter;    /* +0x1C: mode 1 switches to the second field when it reaches 15 */
-    char     pad20[0x24 - 0x20];
-    int      rowLimit;       /* +0x24: mode 2 uses the second field for rows past this one */
-    void    *first28;        /* +0x28: heap block, freed by Reset */
-    void    *second2C;       /* +0x2C: heap block, freed by Reset */
-    char     pad30[0x4C - 0x30];
-    uint8_t  flag4C;         /* +0x4C: cleared by Reset */
-    uint8_t  flag4D;         /* +0x4D: cleared by Reset */
-    uint8_t  flag4E;         /* +0x4E: cleared by Reset */
+    void     *vtable;        /* +0x00 */
+    uint8_t   unknownFlag04; /* +0x04: cleared by Reset (meaning not known) */
+    uint8_t   pad05[3];
+    FogCell  *cells;         /* +0x08: the fog grid, cellWidth x cellWidth cells. Reset clears it; with no grid no
+                                cell is visible (IsCellVisible returns false) */
+    uint32_t  unknown0C;     /* +0x0C: cleared by Reset (meaning not known) */
+    int       ruleMode;      /* +0x10: the fog rule of IsCellVisible (FogRule) */
+    int       unknown14;     /* +0x14: cleared by Reset (meaning not known) */
+    char      pad18[0x1C - 0x18];
+    int       switchCounter; /* +0x1C: FogRuleSwitchOnCounter switches to the secondary level at 15 */
+    char      pad20[0x24 - 0x20];
+    int       switchRow;     /* +0x24: FogRuleSwitchOnRow uses the secondary level below this row */
+    void     *heapBlock28;   /* +0x28: heap block (freed by Reset) */
+    void     *heapBlock2C;   /* +0x2C: heap block (freed by Reset) */
+    char      pad30[0x4C - 0x30];
+    uint8_t   unknownFlag4C; /* +0x4C: cleared by Reset (meaning not known) */
+    uint8_t   unknownFlag4D; /* +0x4D: cleared by Reset (meaning not known) */
+    uint8_t   unknownFlag4E; /* +0x4E: cleared by Reset (meaning not known) */
 
     /* 0x51ad90 (ret 0): clears the state, frees the two heap blocks (the game's free, 0x5AFEF6) and the flags */
     void Reset();
-    /* 0x51b630 (ret 8): whether the cell (x, y) is visible for the local player. The cell grid (W cells wide, the
-       width at 0x6829A8, four bytes a cell) is at +0x08; the byte +3 of a cell is the fog state. */
+    /* 0x51b630 (ret 8): whether the cell (x, y) is visible for the local player. The grid is cellWidth cells wide
+       (the width at 0x6829A8, see CFogging.cpp). */
     bool IsCellVisible(int x, int y);
 };
 static_assert(offsetof(CFogging, cells) == 0x08, "CFogging::cells");
-static_assert(offsetof(CFogging, mode) == 0x10, "CFogging::mode");
-static_assert(offsetof(CFogging, reserved14) == 0x14, "CFogging::reserved14");
-static_assert(offsetof(CFogging, fadeCounter) == 0x1C, "CFogging::fadeCounter");
-static_assert(offsetof(CFogging, rowLimit) == 0x24, "CFogging::rowLimit");
-static_assert(offsetof(CFogging, first28) == 0x28, "CFogging::first28");
-static_assert(offsetof(CFogging, second2C) == 0x2C, "CFogging::second2C");
-static_assert(offsetof(CFogging, flag4C) == 0x4C, "CFogging::flag4C");
+static_assert(offsetof(CFogging, ruleMode) == 0x10, "CFogging::ruleMode");
+static_assert(offsetof(CFogging, unknown14) == 0x14, "CFogging::unknown14");
+static_assert(offsetof(CFogging, switchCounter) == 0x1C, "CFogging::switchCounter");
+static_assert(offsetof(CFogging, switchRow) == 0x24, "CFogging::switchRow");
+static_assert(offsetof(CFogging, heapBlock28) == 0x28, "CFogging::heapBlock28");
+static_assert(offsetof(CFogging, heapBlock2C) == 0x2C, "CFogging::heapBlock2C");
+static_assert(offsetof(CFogging, unknownFlag4C) == 0x4C, "CFogging::unknownFlag4C");
 }
 
 void CC_THISCALL S4R_CFogging_Reset(game::CFogging *self);
