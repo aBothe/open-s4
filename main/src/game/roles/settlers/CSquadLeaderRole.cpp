@@ -1,6 +1,5 @@
-/* CSquadLeaderRole.cpp - CSquadLeaderRole (CSquadLeaderRole.hpp): 0x44E500 (TypeId), 0x44E480 (Kind), 0x44E4F0 (Flag).
-   Not rebuilt yet (original code): the constructor 0x45D170 (calls the soldier's constructor 0x45B200), the constructor
-   body 0x45D1A0 (exception frame and a stream read), the secondary-subobject functions 0x45D370, 0x45D3A0, 0x45D4C0,
+/* CSquadLeaderRole.cpp - CSquadLeaderRole (CSquadLeaderRole.hpp): 0x45D170 (Construct), 0x44E500 (TypeId), 0x44E480 (Kind), 0x44E4F0 (Flag).
+   Not rebuilt yet (original code): the constructor body 0x45D1A0 (exception frame and a stream read), the secondary-subobject functions 0x45D370, 0x45D3A0, 0x45D4C0,
    0x45D4F0, 0x45D520, the scalar deleting destructor 0x44E510 (which calls 0x44E530 and frees the object when bit 1 of
    its argument is set) and the overrides 0x45D250, 0x45D340, 0x45D310 (they call the soldier's 0x45B590, 0x45B8C0,
    0x45B7D0). The other slots are the soldier's functions (CSoldierRole.cpp). */
@@ -15,6 +14,19 @@
 namespace game {
 namespace roles {
 namespace settlers {
+
+/* 0x45D170 (thiscall, no arguments; ret 0; returns this) */
+CSquadLeaderRole *CSquadLeaderRole::Construct()
+{
+    CSoldierRole::Construct();
+    char *s = reinterpret_cast<char *>(this);
+    *(void **)s = (void *)0x005C7730;
+    *(uint32_t *)(s + 0x64) = 0;
+    *(uint32_t *)(s + 0x68) = 0;
+    *(uint32_t *)(s + 0x6C) = 0;
+    *(void **)(s + 0x30) = (void *)0x005C7718;
+    return this;
+}
 
 /* 0x44E500 (thiscall, no arguments; ret 0) */
 int CSquadLeaderRole::TypeId()
@@ -40,6 +52,11 @@ bool CSquadLeaderRole::Flag()
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
 #define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
+
+CC_THISCALL game::roles::settlers::CSquadLeaderRole *S4R_CSquadLeaderRole_Construct(game::roles::settlers::CSquadLeaderRole *self)
+{
+    return self->Construct();
+}
 
 CC_THISCALL int S4R_CSquadLeaderRole_TypeId(game::roles::settlers::CSquadLeaderRole *self)
 {

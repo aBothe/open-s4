@@ -260,6 +260,7 @@
 #include "game/roles/settlers/CSquadLeaderRole.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/roles/settlers/CSaboteurRole.hpp"
+#include "game/roles/CWarriorBehavior.hpp"
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "game/script/CScriptManager.hpp"
 #include "game/script/CStdScriptFile.hpp"
@@ -1830,6 +1831,10 @@ static const hooks::Hook kHooks[] = {
     {0x00452C70, {0x56, 0x8B, 0xF1, 0xE8, 0x48}, (void *)S4R_ISelectableSettlerRole_Construct, "ISelectableSettlerRole::Construct"},
     {0x00450550, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CMushroomFarmerRole_Construct, "CMushroomFarmerRole::Construct"},
     {0x00448050, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CDonkeyRole_Construct, "CDonkeyRole::Construct"},
+    {0x0047B320, {0x8B, 0xC1, 0x56, 0x33, 0xD2}, (void *)S4R_CWarriorBehavior_Construct, "CWarriorBehavior::Construct"},
+    {0x0045B200, {0x6A, 0xFF, 0x68, 0x88, 0x3B}, (void *)S4R_CSoldierRole_Construct, "CSoldierRole::Construct"},
+    {0x00452940, {0x56, 0x8B, 0xF1, 0xE8, 0xB8}, (void *)S4R_CSaboteurRole_Construct, "CSaboteurRole::Construct"},
+    {0x0045D170, {0x56, 0x8B, 0xF1, 0xE8, 0x88}, (void *)S4R_CSquadLeaderRole_Construct, "CSquadLeaderRole::Construct"},
     {0x004475E0, {0xB8, 0x02, 0x00, 0x00, 0x00}, (void *)S4R_CDiggerRole_Kind, "CDiggerRole::Kind"},
     {0x004475F0, {0xA1, 0x3C, 0x96, 0x62, 0x00}, (void *)S4R_CDiggerRole_TypeId, "CDiggerRole::TypeId"},
     {0x00447600, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CDiggerRole_ScalarDeleting, "CDiggerRole::ScalarDeleting"},

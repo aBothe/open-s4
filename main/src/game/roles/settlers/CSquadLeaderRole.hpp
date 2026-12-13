@@ -16,6 +16,10 @@ namespace settlers {
 
 class CSquadLeaderRole : public CSoldierRole {
 public:
+    /* 0x45D170 (thiscall, no arguments; ret 0; returns this): the constructor. Calls the soldier's constructor 0x45B200,
+       then stores the vtable 0x5C7730 at +0, the vtable 0x5C7718 at +0x30 and zeroes the dwords +0x64, +0x68, +0x6C. */
+    CSquadLeaderRole *Construct();
+
     /* 0x44E500 (thiscall, no arguments; ret 0): virtual slot 0 of the primary vtable, the role's type id (the global at
        0x62C038); overrides CSoldierRole::TypeId */
     int TypeId();
@@ -34,6 +38,7 @@ public:
 }
 
 /* the hook entries (thiscall) */
+game::roles::settlers::CSquadLeaderRole *CC_THISCALL S4R_CSquadLeaderRole_Construct(game::roles::settlers::CSquadLeaderRole *self);
 int CC_THISCALL S4R_CSquadLeaderRole_TypeId(game::roles::settlers::CSquadLeaderRole *self);
 int CC_THISCALL S4R_CSquadLeaderRole_Kind(game::roles::settlers::CSquadLeaderRole *self);
 uint8_t CC_THISCALL S4R_CSquadLeaderRole_Flag(game::roles::settlers::CSquadLeaderRole *self);

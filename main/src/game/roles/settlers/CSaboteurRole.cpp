@@ -1,7 +1,7 @@
-/* CSaboteurRole.cpp - CSaboteurRole (CSaboteurRole.hpp): 0x452970 (TypeId), 0x452960 (Kind), 0x45CFF0 (CreateWalk),
+/* CSaboteurRole.cpp - CSaboteurRole (CSaboteurRole.hpp): 0x452940 (Construct), 0x452970 (TypeId), 0x452960 (Kind), 0x45CFF0 (CreateWalk),
    0x452980 (ScalarDeleting), 0x4529A0 (ResetVtable).
    Not rebuilt (original code): the vtable 0x5C7F68 slots 0 to 5 (0x47B350, 0x45CD60, 0x45CFB0, 0x452BB0, 0x45CF80, 0x606C40),
-   the constructor and the state functions (0x45B710, 0x45B8C0, 0x45BE40, 0x45C550, 0x45C1E0, 0x45C600, 0x45D010, 0x45D050,
+   the state functions (0x45B710, 0x45B8C0, 0x45BE40, 0x45C550, 0x45C1E0, 0x45C600, 0x45D010, 0x45D050,
    0x45D060), 0x452A60, 0x452AC0, 0x452AE0 and the walk / save functions of slots 6 to 38. */
 #include "s4.h"
 #include "game/roles/settlers/CSaboteurRole.hpp"
@@ -24,6 +24,17 @@
 namespace game {
 namespace roles {
 namespace settlers {
+
+/* 0x452940 (thiscall, no arguments; ret 0; returns this) */
+CSaboteurRole *CSaboteurRole::Construct()
+{
+    CSoldierRole::Construct();
+    char *s = reinterpret_cast<char *>(this);
+    *(void **)s = (void *)SABOTEUR_VTABLE;
+    *(void **)(s + 0x30) = (void *)SABOTEUR_OWN_VTABLE;
+    *(uint32_t *)(s + 0x64) = 0;
+    return this;
+}
 
 /* 0x452970 (thiscall, no arguments; ret 0) */
 int CSaboteurRole::TypeId()
@@ -70,6 +81,11 @@ void CSaboteurRole::ResetVtable()
 
 }
 }
+}
+
+CC_THISCALL game::roles::settlers::CSaboteurRole *S4R_CSaboteurRole_Construct(game::roles::settlers::CSaboteurRole *self)
+{
+    return self->Construct();
 }
 
 CC_THISCALL int S4R_CSaboteurRole_TypeId(game::roles::settlers::CSaboteurRole *self)

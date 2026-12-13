@@ -8,7 +8,7 @@
 #include "msvc6.h"
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
-#include "game/roles/ISelectableSettlerRole.hpp"
+#include "game/roles/settlers/CSoldierRole.hpp"
 
 /* CSaboteurRole.cpp */
 
@@ -16,8 +16,14 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CSaboteurRole : public ISelectableSettlerRole {
+/* The saboteur derives from the soldier (CSoldierRole, which derives from ISelectableSettlerRole): its constructor 0x452940
+   calls the soldier's constructor 0x45B200 and its destructor body 0x4529A0 calls the soldier's destructor body 0x45B2D0. */
+class CSaboteurRole : public CSoldierRole {
 public:
+    /* 0x452940 (thiscall, no arguments; ret 0; returns this): the constructor. Calls the soldier's constructor 0x45B200,
+       then stores the vtables 0x5C7F80 at +0 and 0x5C7F68 at +0x30, and zeroes the dword +0x64. */
+    CSaboteurRole *Construct();
+
     /* 0x452970 (thiscall, no arguments; ret 0): virtual slot 0 of the 0x5C7F80 part, the role's type id (the global at 0x62A004) */
     int TypeId();
 
@@ -43,6 +49,7 @@ public:
 }
 
 /* the hook entries (thiscall) */
+game::roles::settlers::CSaboteurRole *CC_THISCALL S4R_CSaboteurRole_Construct(game::roles::settlers::CSaboteurRole *self);
 int CC_THISCALL S4R_CSaboteurRole_TypeId(game::roles::settlers::CSaboteurRole *self);
 int CC_THISCALL S4R_CSaboteurRole_Kind(game::roles::settlers::CSaboteurRole *self);
 game::movement::CWalking *CC_THISCALL S4R_CSaboteurRole_CreateWalk(game::roles::settlers::CSaboteurRole *self, game::simulation::ObjectBase *settler);
