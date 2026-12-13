@@ -12,6 +12,7 @@
  * are the same, cell by cell.
  */
 #include "s4.h"
+#include "game/MapPosition.hpp"
 #include "game/astar/CAStar64.hpp"
 #include "util/HexDistance.hpp"
 
@@ -68,10 +69,12 @@ static inline int ColOf(unsigned cell) { return static_cast<int>(cell & 0x3F); }
 /* 0x519920 (cdecl, two arguments: start and goal packed positions, x in the low word, y in the high word; ret 0) */
 bool CAStar64::SetupWindow(unsigned start, unsigned goal)
 {
-    int sx = static_cast<int>(start & 0xFFFF);
-    int gx = static_cast<int>(goal & 0xFFFF);
-    int sy = static_cast<int>(start) >> 16;
-    int gy = static_cast<int>(goal) >> 16;
+    const game::MapPosition startAt(static_cast<int>(start));
+    const game::MapPosition goalAt(static_cast<int>(goal));
+    int sx = startAt.FineX();
+    int gx = goalAt.FineX();
+    int sy = startAt.FineY();
+    int gy = goalAt.FineY();
     int dx = gx - sx;
     int dy = gy - sy;
     int adx = dx < 0 ? -dx : dx;

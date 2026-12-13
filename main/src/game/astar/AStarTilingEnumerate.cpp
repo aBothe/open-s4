@@ -7,6 +7,7 @@
  * Until FindPath (0x518730) is rebuilt it is called at its address.
  */
 #include "s4.h"
+#include "game/MapPosition.hpp"
 #include "game/astar/AStarTiling.hpp"
 
 namespace game::astar {
@@ -29,7 +30,8 @@ int EnumeratePath(unsigned start, unsigned goal, void *callback, unsigned flags)
         return 0;
 
     PositionProc position = reinterpret_cast<PositionProc>(callback);
-    position(static_cast<int>(start & 0xFFFF), static_cast<int>(start) >> 16);
+    const game::MapPosition startAt(static_cast<int>(start));
+    position(startAt.FineX(), startAt.FineY());
     int count = *reinterpret_cast<int *>(buffer + 0xC);
     int ring = *reinterpret_cast<int *>(buffer + 0x10);
     while (count > 0) {
@@ -38,7 +40,8 @@ int EnumeratePath(unsigned start, unsigned goal, void *callback, unsigned flags)
         ring = (ring - 1) & 0xF;
         *reinterpret_cast<int *>(buffer + 0xC) = count;
         *reinterpret_cast<int *>(buffer + 0x10) = ring;
-        position(static_cast<int>(entry & 0xFFFF), static_cast<int>(entry) >> 16);
+        const game::MapPosition entryAt(static_cast<int>(entry));
+        position(entryAt.FineX(), entryAt.FineY());
     }
     return 1;
 }

@@ -7,9 +7,10 @@
  * Tables of the map (not owned here): the tile positions (20 bytes per tile, the packed position is the first dword at
  * 0x904100), the tile flags (0x9040F8), the tile-level bits (0x832829, one byte per 2 cells), the cell pointer at 0x81FE0C,
  * the tile-table words at 0x820324 and the mode values at 0x81FE28 and 0x81FE30. The packed position is x (low word) and
- * y (high word, signed); the table index of a position is ((pos >> 4) & 0xFFF) + ((pos >> 20) << 6).
+ * y (high word, signed); the table index of a position is CellX() + (CellY() << 6), see LevelIndex.
  */
 #include "s4.h"
+#include "game/MapPosition.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "util/HexDistance.hpp"
 
@@ -27,16 +28,17 @@ inline uint32_t TileFlags(unsigned tile)
     return *reinterpret_cast<uint32_t *>(0x009040F8 + tile * 20);
 }
 
-/* the position's cell index in the level-bit table (the packed position's x part is bits 4..11, the y part bits 20 and up) */
-inline uint32_t LevelIndex(uint32_t pos)
+/* the position's cell index in the level-bit table: CellX() plus CellY() times 64 (the x part is bits 4..15 of the
+   packed position, the signed y part bits 20 and up) */
+inline uint32_t LevelIndex(game::MapPosition pos)
 {
-    uint32_t edx = static_cast<uint32_t>(static_cast<int>(pos) >> 4) & 0xFFF;
-    uint32_t ecx = static_cast<uint32_t>(static_cast<int>(pos) >> 20) << 6;
+    uint32_t edx = static_cast<uint32_t>(pos.CellX());
+    uint32_t ecx = static_cast<uint32_t>(pos.CellY()) << 6;
     return edx + ecx;
 }
 
 /* the level-bit test of a tile position with the mode mask (0x81FE30) */
-inline bool LevelBitSet(uint32_t pos)
+inline bool LevelBitSet(game::MapPosition pos)
 {
     uint8_t mask = *reinterpret_cast<uint8_t *>(0x0081FE30);
     return (*reinterpret_cast<uint8_t *>(0x00832829 + LevelIndex(pos) * 2) & mask) != 0;
@@ -46,10 +48,10 @@ inline bool LevelBitSet(uint32_t pos)
 int TileDistance(unsigned a, unsigned b)
 {
     uint32_t shift = ((TileFlags(b) >> 30) & 1) + 1;
-    uint32_t pa = TilePos(a);
-    uint32_t pb = TilePos(b);
-    int dx = static_cast<int>(pb & 0xFFFF) - static_cast<int>(pa & 0xFFFF);
-    int dy = (static_cast<int>(pb) >> 16) - (static_cast<int>(pa) >> 16);
+    const game::MapPosition posA(static_cast<int>(TilePos(a)));
+    const game::MapPosition posB(static_cast<int>(TilePos(b)));
+    int dx = posB.FineX() - posA.FineX();
+    int dy = posB.FineY() - posA.FineY();
     int d = util::HexDistance(dx, dy);
     int r = d << (shift & 31);
     if (r > 1)
@@ -69,7 +71,7 @@ int CC_FASTCALL TileDistanceFast(unsigned a, unsigned b)
 int CC_FASTCALL TileDistanceScaled(unsigned a, unsigned b)
 {
     int d = TileDistance(a, b);
-    uint32_t pos = TilePos(a);
+    const game::MapPosition pos(static_cast<int>(TilePos(a)));
     uint32_t index = LevelIndex(pos);
     uint32_t base = *reinterpret_cast<uint32_t *>(0x0081FE0C);
     uint32_t esi = index + base + index * 8;   /* lea ecx,[ecx+eax*8]; esi += ecx */
@@ -90,7 +92,7 @@ int CC_FASTCALL TileDistanceMode(unsigned a, unsigned b)
     if ((TileFlags(b) & 0xF) == mode)
         return d >> 1;
     uint32_t recordWord = *reinterpret_cast<uint32_t *>(0x009040F8 + b * 20 + 8);
-    uint32_t index = LevelIndex(recordWord);
+    uint32_t index = LevelIndex(game::MapPosition(static_cast<int>(recordWord)));
     uint8_t mask = *reinterpret_cast<uint8_t *>(0x0081FE30);
     if ((*reinterpret_cast<uint8_t *>(0x00832829 + index * 2) & mask) == 0)
         return d;
@@ -101,7 +103,7 @@ int CC_FASTCALL TileDistanceMode(unsigned a, unsigned b)
 int CC_FASTCALL TileDistanceQuarter(unsigned a, unsigned b)
 {
     int d = TileDistance(a, b);
-    if (LevelBitSet(TilePos(b)))
+    if (LevelBitSet(game::MapPosition(static_cast<int>(TilePos(b)))))
         return d;
     return d >> 2;
 }

@@ -11,6 +11,7 @@
  * position (0x81FE2C) and the start tile (0x81FE38). The tile positions and flags are the map's tables (AStarTilingCosts.cpp).
  */
 #include "s4.h"
+#include "game/MapPosition.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "util/HexDistance.hpp"
 
@@ -163,8 +164,10 @@ int CC_FASTCALL PathBudgetConstruct(uint8_t *cand, uint8_t *out)
     uint32_t budget = 0;
     while (edi != start) {
         uint32_t pos = TilePosAt(edi);
-        int dx = static_cast<int>(pos & 0xFFFF) - static_cast<int>(goalPos & 0xFFFF);
-        int dy = (static_cast<int>(pos) >> 16) - (static_cast<int>(goalPos) >> 16);
+        const game::MapPosition at(static_cast<int>(pos));
+        const game::MapPosition goalAt(static_cast<int>(goalPos));
+        int dx = at.FineX() - goalAt.FineX();
+        int dy = at.FineY() - goalAt.FineY();
         budget += static_cast<uint32_t>(util::HexDistance(dx, dy));
         if (static_cast<int>(budget) > 0x28) {
             budget = 0;
