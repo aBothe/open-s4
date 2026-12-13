@@ -1165,6 +1165,7 @@ static const hooks::Hook kHooks[] = {
     {0x0044EEB0, {0xB8, 0x04, 0x00, 0x00, 0x00}, (void *)S4R_CHouseWorkerRole_Kind, "CHouseWorkerRole::Kind"},
     {0x0044F070, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CHouseWorkerRole_TickStep, "CHouseWorkerRole::TickStep"},
     {0x0044F300, {0x56, 0x8B, 0xF1, 0x0F, 0xBE}, (void *)S4R_CHouseWorkerRole_WalkAdvance, "CHouseWorkerRole::WalkAdvance"},
+    {0x004450E0, {0x56, 0x8B, 0xF1, 0xE8, 0xD8}, (void *)S4R_CCarrierRole_Construct, "CCarrierRole::Construct"},
     {0x00445DC0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CCarrierRole_QueueStep, "CCarrierRole::QueueStep"},
     {0x00445880, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CCarrierRole_LogicUpdate, "CCarrierRole::LogicUpdate"},
     {0x00445E80, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CCarrierRole_Release16, "CCarrierRole::Release16"},

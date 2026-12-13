@@ -17,6 +17,10 @@ namespace settlers {
 
 class CCarrierRole : public ISettlerRole {
 public:
+    /* 0x4450E0 (thiscall, no arguments; ret 0; returns this): the base constructor, the vtable 0x5C6904 at +0, the
+       fields cleared, and the random word +0x36 (see CCarrierRole.cpp) */
+    CCarrierRole *Construct();
+
     /* 0x445DC0 (thiscall, one argument: the settler; ret 4): takes the next entry of the settler's queue (+0x5C); while
        the queue has entries the logic step (slot 10) runs, else the release (slot 16 with -1). Virtual slot 9. */
     void QueueStep(game::simulation::ObjectBase *settler);
@@ -31,6 +35,8 @@ public:
 
     uint16_t word30;    /* +0x30: a target of the carrier (its id, tested against 0) */
     uint16_t word32;    /* +0x32: a second target of the carrier (tested against 0) */
+    uint16_t word34;    /* +0x34: a third carrier word, cleared by the constructor (its use is not known yet) */
+    uint16_t word36;    /* +0x36: a random word of 300 to 599 set by the constructor (its use is not known yet) */
 
 private:
     void WalkStep(game::simulation::ObjectBase *settler);      /* states 10 and 37 */
@@ -47,5 +53,11 @@ private:
 void CC_THISCALL S4R_CCarrierRole_QueueStep(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CCarrierRole_LogicUpdate(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CCarrierRole_Release16(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, int value);
+game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_Construct(game::roles::settlers::CCarrierRole *self);
+
+static_assert(offsetof(game::roles::settlers::CCarrierRole, word30) == 0x30, "word30");
+static_assert(offsetof(game::roles::settlers::CCarrierRole, word32) == 0x32, "word32");
+static_assert(offsetof(game::roles::settlers::CCarrierRole, word34) == 0x34, "word34");
+static_assert(offsetof(game::roles::settlers::CCarrierRole, word36) == 0x36, "word36");
 
 #endif

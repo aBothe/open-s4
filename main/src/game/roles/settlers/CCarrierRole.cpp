@@ -54,6 +54,28 @@ int HalfOfByte6(int v)
 
 }
 
+/* 0x4450E0 (thiscall, no arguments; ret 0; returns this): the base constructor (ISettlerRole::Construct, 0x4586C0), then
+   the carrier's vtable (0x5C6904) at +0, the bytes +0x2C and +0x2D and the words +0x2E, +0x30, +0x32 and +0x34 cleared, and
+   the word +0x36 set to 300 + (seed >> 16) % 300, the seed of the random generator at *0xA32A04 (its counter at +0x50 is
+   stepped, its seed at +0x4C takes the LCG step seed * 0x6C078965 + 1). */
+CCarrierRole *CCarrierRole::Construct()
+{
+    ISettlerRole::Construct();
+    vtable = (void *)0x005C6904;
+    byte2C = 0;
+    reinterpret_cast<uint8_t *>(this)[0x2D] = 0;     /* +0x2D: the base's padding byte, not named yet */
+    *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(this) + 0x2E) = 0;   /* +0x2E: the base's padding word, not named yet */
+    word30 = 0;
+    word32 = 0;
+    word34 = 0;
+    uint8_t *rng = CARRIER_RANDOM;
+    *(uint32_t *)(rng + 0x50) += 1;
+    uint32_t seed = *(uint32_t *)(rng + 0x4C) * 0x6C078965u + 1;
+    *(uint32_t *)(rng + 0x4C) = seed;
+    word36 = (uint16_t)(300 + (seed >> 16) % 300);
+    return this;
+}
+
 /* 0x445DC0 (thiscall, one argument: the settler; ret 4) */
 void CCarrierRole::QueueStep(game::simulation::ObjectBase *settler)
 {
@@ -380,4 +402,9 @@ CC_THISCALL void S4R_CCarrierRole_LogicUpdate(game::roles::settlers::CCarrierRol
 CC_THISCALL void S4R_CCarrierRole_Release16(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, int value)
 {
     self->Release16(settler, value);
+}
+
+game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_Construct(game::roles::settlers::CCarrierRole *self)
+{
+    return self->Construct();
 }
