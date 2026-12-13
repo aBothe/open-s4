@@ -11,6 +11,7 @@
 #include "s4.h"
 #include "game/ObjectBase.hpp"
 #include "game/ObjectIds.hpp"
+#include "game/CObjectManager.hpp"
 
 namespace game::simulation {
 
@@ -47,7 +48,7 @@ void ObjectBase::SetTaskByManager(int arg)
    Name a guess from the call (the release partner of SetTaskByManager). */
 void ObjectBase::ClearTaskByManager()
 {
-    ((void (CC_THISCALL *)(void *, int, int))0x00476940)(OBJECT_MANAGER, *(int *)((char *)this + 0x30), (int)id);
+    S4R_CObjectManager_RemoveFromTask(reinterpret_cast<game::simulation::CObjectManager *>(OBJECT_MANAGER), *(int *)((char *)this + 0x30), (int)id);
     *(int *)((char *)this + 0x30) = -1;
 }
 

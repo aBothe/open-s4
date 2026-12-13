@@ -25,6 +25,7 @@
 #include "game/ecosector/CBuildingSupplyPriority.hpp"
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/TribeKind.hpp"
+#include "msvc6_deque.h"
 
 namespace game::ecosector {
 namespace {
@@ -158,17 +159,13 @@ static_assert(offsetof(S4R_EcoSectorCtorLayout, v3A8) == 0x3A8, "CEcoSector layo
 static_assert(offsetof(S4R_EcoSectorCtorLayout, zero3B8) == 0x3B8, "CEcoSector layout");
 
 /* the helpers at their original addresses (see the boundary in the header comment) */
-#define ORIG_488090_SupplyPriorityCtor(self, tribe) S4R_CBuildingSupplyPriority_Construct(reinterpret_cast<game::ecosector::CBuildingSupplyPriority *>(self), static_cast<game::simulation::TribeKind>(tribe)) /* 0x488090 */
-#define ORIG_4A5A60_GoodTransportCtor(self, tribe)  S4R_CGoodTransportPriority_Ctor(reinterpret_cast<game::ecosector::CGoodTransportPriority *>(self), static_cast<game::simulation::TribeKind>(tribe)) /* 0x4A5A60 */
 #define ORIG_476FA0_VecSize    ((uint32_t (CC_THISCALL *)(void *))0x00476FA0)
 #define ORIG_476FD0_VecInsert  ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, const void *))0x00476FD0)
 #define ORIG_4775A0_VecErase   ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x004775A0)
-#define ORIG_4780A0_IterAdvance ((void (CC_THISCALL *)(void *))0x004780A0)
 #define ORIG_423B60_ByteInsert ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, const void *))0x00423B60)
 #define ORIG_423B50_RangeDestroy ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00423B50)
 #define ORIG_49E800_ByteCopy   ((uint32_t (CC_STDCALL *)(uint32_t, uint32_t, uint32_t))0x0049E800)
 #define ORIG_49E830_ByteFill   ((uint32_t (CC_STDCALL *)(uint32_t, uint32_t, uint32_t))0x0049E830)
-#define ORIG_4A0080_RegistrySet(self, index, sector, flag) S4R_CEcoSectorManager_SetSlot(reinterpret_cast<game::ecosector::CEcoSectorManager *>(self), (int)(index), reinterpret_cast<game::ecosector::CEcoSector *>(sector), (int)(flag)) /* 0x4A0080 */
 
 /* the registry object (ecx of 0x4A0080) and the global byte table at 0x79483C (stride 12) */
 #define S4R_ECO_GLOBAL_TBL 0x0079483Cu
@@ -256,9 +253,9 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
      * table's kind. +0x230 is not a separate field: it is sub+4 of the +0x22C object (0x22C + 4), which the
      * destructor hands to 0x49E120 (CEcoSector_Dtor.cpp). */
     uint32_t kind = KindOf(kindByte);
-    ORIG_488090_SupplyPriorityCtor(s->sub22C, kind);         /* 0x49767C: call 0x488090 */
+    S4R_CBuildingSupplyPriority_Construct(reinterpret_cast<game::ecosector::CBuildingSupplyPriority *>(s->sub22C), static_cast<game::simulation::TribeKind>(kind));         /* 0x49767C: call 0x488090 */
     kind = KindOf(kindByte);                                 /* 0x497681: mov edi,[edi], read again */
-    ORIG_4A5A60_GoodTransportCtor(s->sub240, kind);          /* 0x49768F: call 0x4A5A60 */
+    S4R_CGoodTransportPriority_Ctor(reinterpret_cast<game::ecosector::CGoodTransportPriority *>(s->sub240), static_cast<game::simulation::TribeKind>(kind));          /* 0x49768F: call 0x4A5A60 */
 
     s->v364.tag = kindByte;                                  /* 0x497698..0x4976A7 */
     s->v364.begin = s->v364.end = s->v364.capacity = zero;
@@ -332,7 +329,7 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
         elem.d0C += 2;                                       /* 0x4978CC */
         elem.d2C -= 1;                                       /* 0x4978CF */
         if (elem.d2C == 0 || elem.d0C == elem.d08)           /* 0x4978D8, 0x4978E2 */
-            ORIG_4780A0_IterAdvance(&elem);                  /* 0x4978E8: deque advance, likely */
+            S4R_DequePopFront(reinterpret_cast<msvc6::DequeRecord<uint16_t> *>(&elem));                  /* 0x4978E8: deque advance, likely */
     }
 
     /* 0x4978F3..0x497A27: the zeroed record at +0x358 and the two row loops */
@@ -399,6 +396,6 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
 
     /* 0x497D61..0x497D8F: the registry set (ecx = 0x779890), pushed in the order 1, this, the dword flag; the
      * callee's first argument is the last pushed (the flag dword, not truncated). Epilogue: eax = this. */
-    ORIG_4A0080_RegistrySet(&game::ecosector::CEcoSectorManager::Instance(), flagWord, self, 1);
+    S4R_CEcoSectorManager_SetSlot(&game::ecosector::CEcoSectorManager::Instance(), (int)(flagWord), reinterpret_cast<game::ecosector::CEcoSector *>(self), 1);
     return self;
 }

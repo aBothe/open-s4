@@ -19,7 +19,6 @@
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_FAMILY_STEP       ((void (CC_THISCALL *)(void *, void *, int))0x0041BF50)    /* IPileRole's slot 2, the family base (ret 8) */
-#define ORIG_CELL_INDEX        ((unsigned (CC_THISCALL *)(void *))0x00472930)             /* the pile's cell index (thiscall; ret 0) */
 #define ORIG_STAT_ADD          ((void (CC_THISCALL *)(void *, unsigned, int, int))0x004B8F80) /* the statistics add (thiscall, three args; ret 0xC) */
 #define ORIG_PRODUCE_TARGET    ((void (CC_THISCALL *)(void *, void *))0x0049D980)         /* the target object's produce (thiscall; ret 4) */
 
@@ -51,7 +50,7 @@ void CProductionPileRole::CountStatistics(game::simulation::CPile *pile, int cou
 {
     ORIG_FAMILY_STEP(this, pile, count);
     if (count > 0) {
-        unsigned cell = ORIG_CELL_INDEX(pile);
+        unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(pile));
         unsigned id = PRODUCTION_STAT_CELLS[cell];
         unsigned kind = *reinterpret_cast<uint32_t *>(PILE_RECORDS + id * 20) & 0xF;
         int value = ((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
@@ -75,7 +74,7 @@ void CProductionPileRole::ProduceStep(game::simulation::CPile *pile)
 {
     int spare = pile->amountByte - pile->byte46;
     if (spare >= 2) {
-        unsigned cell = ORIG_CELL_INDEX(pile);
+        unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(pile));
         unsigned id = PILE_CELL_IDS[cell];
         void *target = PileTargetOf(PileTargetIndex(id));
         ORIG_PRODUCE_TARGET(target, pile);

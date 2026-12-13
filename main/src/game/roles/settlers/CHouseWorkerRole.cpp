@@ -49,11 +49,8 @@
 #define SETTLER_OFF_46        0x46   /* byte: the settler's state */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_4F69B0  S4R_Trace                /* the trace printf (0x4F69B0) */
 #define ORIG_41A560(o, a)  ((void (CC_THISCALL *)(void *, int))0x0041A560)(o, a)            /* ret 4 */
 #define ORIG_469AC0(o, a)  ((void (CC_THISCALL *)(void *, int))0x00469AC0)(o, a)            /* ret 4: the object's work count */
-#define ORIG_526010(s)     S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(s)) /* cdecl, the walk's cleanup (ret 0) (0x526010) */
-#define ORIG_5257F0(type, player)  S4R_CWalking_Create((type), (player))   /* cdecl, the walker factory (ret 0): (type, player) (0x5257F0) */
 
 #define TEXT_UNKNOWN_EVENT  ((const char *)0x00629D10)   /* "ConvertEventIntoGoal HouseWorker - unknown event %u" */
 
@@ -241,7 +238,7 @@ void CHouseWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEv
     default:
         /* other events: the settler is passed on unless it was already converted into a goal */
         if ((settler->field14 & SETTLER_FLAG_HANDLED) == 0) {
-            ORIG_4F69B0(TEXT_UNKNOWN_EVENT, ev->type);
+            S4R_Trace(TEXT_UNKNOWN_EVENT, ev->type);
             settler->SetTaskByManager(1);
         }
         return;
@@ -265,13 +262,13 @@ void CHouseWorkerRole::PopAndUpdate(game::simulation::ObjectBase *settler)
 /* 0x44F010 (thiscall, one argument: the settler; ret 4) */
 void CHouseWorkerRole::UnregisterWalk(game::simulation::ObjectBase *settler)
 {
-    ORIG_526010(settler);
+    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
 }
 
 /* 0x44F020 (thiscall, one argument: the settler; ret 4) */
 void CHouseWorkerRole::ClearWalk(game::simulation::ObjectBase *settler)
 {
-    ORIG_526010(settler);
+    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
     walkX = 0.0f;
     walkY = 0.0f;
 }
@@ -280,7 +277,7 @@ void CHouseWorkerRole::ClearWalk(game::simulation::ObjectBase *settler)
 void *CHouseWorkerRole::MakeWalker(game::simulation::ObjectBase *settler)
 {
     int player = (int)(*((uint8_t *)settler + 0x20) >> 4);
-    void *walker = ORIG_5257F0(1, player);
+    void *walker = S4R_CWalking_Create(1, player);
     static_cast<game::movement::CWalking *>(walker)->SetPosition(-1, 0); /* slot 2 (0x523A20), a direct call */
     return walker;
 }

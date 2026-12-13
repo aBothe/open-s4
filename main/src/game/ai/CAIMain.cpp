@@ -285,47 +285,47 @@ void CC_THISCALL S4R_CAIMain_Event(CAIMain *self, int type, int a, int b, int c)
    original with S4REBUILD_SKIP), so the callers behave as they did through the vtable */
 void CAIMain::Start()
 {
-    ((void (CC_THISCALL *)(void *))0x0050AED0)(this);
+    S4R_CAIMain_Start(this);
 }
 
 void CAIMain::Stop()
 {
-    ((void (CC_THISCALL *)(void *))0x0050AF40)(this);
+    S4R_CAIMain_Stop(this);
 }
 
 void CAIMain::Update()
 {
-    ((void (CC_THISCALL *)(void *))0x0050AFC0)(this);
+    S4R_CAIMain_Update(this);
 }
 
 void CAIMain::PlayerAdded(int player)
 {
-    ((void (CC_THISCALL *)(void *, int))0x0050B020)(this, player);
+    S4R_CAIMain_PlayerAdded(this, player);
 }
 
 void CAIMain::PlayerRemoved(int player)
 {
-    ((void (CC_THISCALL *)(void *, int))0x0050B050)(this, player);
+    S4R_CAIMain_PlayerRemoved(this, player);
 }
 
 void CAIMain::RemoveAllPlayers()
 {
-    ((void (CC_THISCALL *)(void *))0x0050B0A0)(this);
+    S4R_CAIMain_RemoveAllPlayers(this);
 }
 
 bool CAIMain::HasPlayer(int player)
 {
-    return ((char (CC_THISCALL *)(void *, int))0x0050B0C0)(this, player) != 0;
+    return S4R_CAIMain_HasPlayer(this, player);
 }
 
 bool CAIMain::IsActive()
 {
-    return ((char (CC_THISCALL *)(void *))0x0050AF30)(this) != 0;
+    return S4R_CAIMain_IsActive(this);
 }
 
 void CAIMain::CreatePlayer(int player, void *arg)
 {
-    ((void (CC_THISCALL *)(void *, int, void *))0x0050AF80)(this, player, arg);
+    S4R_CAIMain_CreatePlayer(this, player, arg);
 }
 
 /* slot 11 (0x50B0F0, ret 0x10, rebuilt as S4R_CAIMain_Event): the event call; the eco sector manager and the roles send

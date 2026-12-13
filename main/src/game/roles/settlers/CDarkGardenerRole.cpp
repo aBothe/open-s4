@@ -7,6 +7,7 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/movement/CWalking.hpp"
 
 #define DARK_GARDENER_START_FLAGS 0x32000  /* the settler flags Start sets (the original's `or eax, 0x32000`) */
 
@@ -16,8 +17,6 @@
 #define ROLE_QUEUE_STRUCT      0x2C        /* role +0x2C: the queue struct (its flag byte is ISettlerRole::byte2C) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_526010(s)    ((void (CC_CDECL *)(void *))0x00526010)(s)           /* cdecl, one argument: the settler; the job reset (not identified) */
-#define ORIG_5257F0(a, k) ((void *(CC_CDECL *)(int, int))0x005257F0)(a, k)     /* cdecl (0, kind): the task object's factory (not identified) */
 
 namespace game {
 namespace roles {
@@ -51,7 +50,7 @@ void CDarkGardenerRole::QueueStep(game::simulation::ObjectBase *settler)
 void CDarkGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
 {
     char *s = reinterpret_cast<char *>(settler);
-    ORIG_526010(settler);
+    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
 
     if (fields.queueCount != 0) {
         *reinterpret_cast<uint16_t *>(s + SETTLER_MARK_WORD) = 0xFFFF;
@@ -79,7 +78,7 @@ void CDarkGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
    gardener's Start), then the settler's flags, the role's cell marks and counters, the target word and the settler id. */
 void CDarkGardenerRole::Start(game::simulation::ObjectBase *settler)
 {
-    ORIG_526010(settler);
+    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
     settler->field14 |= DARK_GARDENER_START_FLAGS;
 
     fields.dword40 = -1;
@@ -96,7 +95,7 @@ void CDarkGardenerRole::Start(game::simulation::ObjectBase *settler)
 void *CDarkGardenerRole::NewTask(game::simulation::ObjectBase *settler)
 {
     int kind = static_cast<int>(static_cast<uint8_t>(settler->byte20) >> 4);
-    void *task = ORIG_5257F0(0, kind);
+    void *task = S4R_CWalking_Create(0, kind);
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(task, 2))(task, -1, 0);
     return task;
 }

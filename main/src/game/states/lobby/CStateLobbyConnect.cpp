@@ -25,6 +25,7 @@
 #include "game/CGameStateHandler.hpp"
 #include "game/StateList.hpp"
 #include "game/states/lobby/CStateLobbyConnect.hpp"
+#include "game/net/CNetGame.hpp"
 
 using ::game::states::CGameState;
 using ::game::states::lobby::CLobbySession;
@@ -41,8 +42,8 @@ using ::game::states::lobby::CStateLobbyConnect;
 #define CONNECT_SEARCH_MS     3000        /* the network start is retried every 3 s (0xBB8) */
 #define CONNECT_SEARCH_START  (-6000)     /* the first retry is due at once: the clock starts 6 s back (0x1770) */
 #define CONNECT_RENDER_MS     30          /* the screen is drawn at most every 30 ms (0x1E) */
-#define CONNECT_NET_CTOR      ((void *(CC_THISCALL *)(void *, int))0x0057C6B0)                      /* ret 4 */
-#define CONNECT_NET_START     ((bool (CC_THISCALL *)(void *, int, int, int, int))0x0057C730)        /* ret 0x10 */
+#define CONNECT_NET_CTOR(mem, flag) S4R_CNetGame_ctor(reinterpret_cast<game::net::CNetGame *>(mem), (flag) != 0)
+#define CONNECT_NET_START(net, a, b, c, d) S4R_CNetGame_Start(reinterpret_cast<game::net::CNetGame *>(net), (a) != 0, (b), (c), nullptr)
 #define CONNECT_NET_TICK      ((void (CC_THISCALL *)(void *))0x0057C860)                            /* per frame */
 #define CONNECT_TEXT_TRACE_SEARCH "GameHost: Unrecoverable network error while starting network for Game Search!" /* 0x65253C */
 

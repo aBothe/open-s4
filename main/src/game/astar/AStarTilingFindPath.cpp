@@ -61,7 +61,7 @@ inline void FrameSiftDown(uint32_t index)
 
 inline void Log(const char *message)
 {
-    reinterpret_cast<void(CC_CDECL *)(const char *)>(0x004F69B0)(message);
+    S4R_Trace(message);
 }
 
 }

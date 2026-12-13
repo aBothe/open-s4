@@ -33,7 +33,6 @@
 #define SETTLER_FLAG_RELEASE 0x100        /* set by the release event */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_4F69B0  S4R_Trace             /* the trace printf (0x4F69B0) */
 
 #define TEXT_UNKNOWN_EVENT   ((const char *)0x00629F0C)  /* "ConvertEventIntoGoal HunterRole - unknown event %u" */
 #define TEXT_GATHER_SENT     ((const char *)0x00629ED4)  /* "HunterRole: GATHER was sent to Hunter %d for Entity %d" */
@@ -72,7 +71,7 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
         if (!CheckGoal(settler))
             return;
         SetTask((int)ev->entity);
-        ORIG_4F69B0(TEXT_GATHER_SENT, (int)settler->id, (int)ev->entity);
+        S4R_Trace(TEXT_GATHER_SENT, (int)settler->id, (int)ev->entity);
         GoalTable::Send(settler, kind, GoalTable::Word(entry, 2));
         return;
     }
@@ -87,7 +86,7 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
     if (!CheckGoal(settler))
         return;
     if ((settler->field14 & SETTLER_FLAG_HANDLED) == 0) {
-        ORIG_4F69B0(TEXT_UNKNOWN_EVENT, ev->type);
+        S4R_Trace(TEXT_UNKNOWN_EVENT, ev->type);
         settler->SetTaskByManager(1);
     }
 }

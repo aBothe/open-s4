@@ -25,8 +25,6 @@
 #define FREE_WORKER_GLOBAL    GAME_VAR(int, 0x00629750)
 
 /* original functions still called */
-#define ORIG_526010   ((void (CC_CDECL *)(void *))0x00526010)        /* cdecl, one argument: unlinks a settler from its cell */
-#define ORIG_5257F0   ((void *(CC_CDECL *)(int, int))0x005257F0)     /* cdecl (type, player): the walker of a player */
 
 namespace game {
 namespace roles {
@@ -60,14 +58,14 @@ int CFreeWorkerRole::RoleId()
 /* 0x44A510 (thiscall, one argument: the settler; ret 4) */
 void CFreeWorkerRole::Unlink(game::simulation::ObjectBase *settler)
 {
-    ORIG_526010(settler);
+    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
 }
 
 /* 0x44A550 (thiscall, one argument: the settler; ret 4). The this pointer is not read. */
 void *CFreeWorkerRole::MakeWalker(game::simulation::ObjectBase *settler)
 {
     unsigned player = settler->byte20 >> 4;
-    void *walker = ORIG_5257F0(FREE_WORKER_WALKER, (int)player);
+    void *walker = S4R_CWalking_Create(FREE_WORKER_WALKER, (int)player);
     static_cast<game::movement::CWalking *>(walker)->SetPosition(-1, 0); /* slot 2 (0x523A20), a direct call */
     return walker;
 }
@@ -75,7 +73,7 @@ void *CFreeWorkerRole::MakeWalker(game::simulation::ObjectBase *settler)
 /* 0x44A520 (thiscall, one argument: the settler; ret 4) */
 void CFreeWorkerRole::ClearWalk(game::simulation::ObjectBase *settler)
 {
-    ORIG_526010(settler);
+    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
     walkX = 0.0f;
     walkY = 0.0f;
     *((uint8_t *)this + 0x2D) = 0;   /* the byte inside the base interface's walkStepX (+0x2C) */

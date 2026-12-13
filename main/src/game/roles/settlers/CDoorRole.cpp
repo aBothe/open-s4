@@ -17,6 +17,7 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/movement/CWalking.hpp"
 
 /* the role id of the door (the value of slot 18) */
 
@@ -30,7 +31,6 @@
 #define DOOR_TASK_MANAGER     0xF
 
 /* original functions still called */
-#define ORIG_526010  ((void (CC_CDECL *)(void *))0x00526010)   /* cdecl, one argument (the settler): unlinks it from its cell */
 
 namespace game {
 namespace roles {
@@ -52,7 +52,7 @@ int CDoorRole::RoleId()
 void CDoorRole::Unlink(game::simulation::ObjectBase *settler)
 {
     if (settler != nullptr)
-        ORIG_526010(settler);
+        S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
 }
 
 /* 0x4499C0 (thiscall, one argument; ret 4) */
@@ -92,7 +92,7 @@ void CDoorRole::Assign(game::simulation::ObjectBase *settler)
     if (settler == nullptr)
         return;
     word12 = settler->id;
-    ORIG_526010(settler);
+    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
     settler->health = (uint8_t)DOOR_LIMIT_GLOBAL;
 }
 

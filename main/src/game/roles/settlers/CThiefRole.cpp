@@ -34,6 +34,8 @@
 #include "game/CPileManager.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/CPileManager.hpp"
+#include "util/HexDistance.hpp"
+#include "game/roles/settlers/CShamanRole.hpp"
 
 /* states of the thief's logic step (the role's byte +4); the numbers are the case labels of the original */
 #define THIEF_STATE_START     7      /* walk: the position moves by the role's offset; the flag 0x20 path runs the walk to the target */
@@ -49,15 +51,9 @@
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
 #define ORIG_45E4F0      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *))0x0045E4F0)       /* ret 4: the carry check */
-#define ORIG_51BBE0(dx, dy) ((uint8_t (*)(int, int))0x0051BBE0)(dx, dy)                                     /* cdecl: the direction of (dx, dy) */
-#define ORIG_5257F0(zero, kind) ((void *(*)(int, int))0x005257F0)(zero, kind)                                /* cdecl: the task object of (0, kind) */
-#define ORIG_526010(s)   S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(s))           /* cdecl, one argument */
 #define ORIG_45D8A0(p)   ((void (CC_THISCALL *)(void *))0x0045D8A0)(p)                                        /* ret 0: the list destructor */
-#define ORIG_4F69B0      S4R_Trace                                                                           /* the trace printf (0x4F69B0) */
 #define ORIG_452FF0(s)   ((uint32_t (CC_STDCALL *)(void *))0x00452FF0)(s)                                    /* stdcall, one argument: the random interval of the settler (not identified) */
-#define ORIG_458C10(s)   ((void (CC_THISCALL *)(void *, void *))0x00458C10)(this, s)                         /* thiscall, one argument: the settler-role base step (not identified) */
 #define ORIG_41A8C0(obj, a) ((void (CC_THISCALL *)(void *, int))0x0041A8C0)(obj, a)                         /* thiscall (ecx = obj), one argument, ret 4: the object's release of the carry (not identified) */
-#define ORIG_470C70(s, v) ((void (CC_THISCALL *)(void *, int))0x00470C70)(s, v)                              /* thiscall (ecx = settler), one argument, ret 4: the settler's value (not identified) */
 
 #define TEXT_TAKEJOB_UNKNOWN ((const char *)0x0062C068)   /* "ThiefRole - TakeJob unknown task" */
 #define TEXT_LOGICUPDATE_WRONG ((const char *)0x0062C040) /* "Thief role wrong task in LogicUpdate" */
@@ -150,7 +146,7 @@ CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
    byte +0x0C (byteC) entries (the original's do-while: it runs once per count, not for a count of 0). */
 void CThiefRole::ResetQueue(game::simulation::ObjectBase *settler)
 {
-    ORIG_526010(settler);
+    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
 
     if (count38 != 0) {
         At<uint16_t>(settler, 0x48) = 0xFFFF;   /* the settler's mark word (not named further) */
@@ -182,7 +178,7 @@ void CThiefRole::RandomWalk(game::simulation::ObjectBase *settler)
     uint32_t tick = static_cast<uint32_t>(*GAME_VAR(int *, 0x00A326C0));
     if (tick >= static_cast<uint32_t>(count3C))
         count3C = static_cast<int>(ORIG_452FF0(settler) + tick);
-    ORIG_458C10(settler);
+    S4R_CShamanRole_StepTarget(reinterpret_cast<game::roles::settlers::CShamanRole *>(this), settler); /* 0x458C10: the settler-role step (slot 6) */
 }
 
 /* 0x45D870 (thiscall, no arguments; ret 0) */
@@ -204,7 +200,7 @@ CThiefRole *CThiefRole::ScalarDelete(unsigned flags)
 void *CThiefRole::CreateTask(game::simulation::ObjectBase *settler)
 {
     int kind = settler->byte20 >> 4;
-    void *task = ORIG_5257F0(0, kind);
+    void *task = S4R_CWalking_Create(0, kind);
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(task, 2))(task, -1, 0);
     return task;
 }
@@ -214,7 +210,7 @@ void CThiefRole::Assign(game::roles::RoleEvent *ev)
 {
     word12 = (uint16_t)ev->subType;
     ev->flags |= 0x32000;
-    ORIG_526010(ev);
+    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(ev));
     count3C = 0;
     carry40 = 0;
     byteB = 0;
@@ -330,7 +326,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         game::simulation::ObjectBase *obj = g_objects[word14];
         int dx = (int)((unsigned)obj->pos & 0xFFFF) - (int)((unsigned)settler->pos & 0xFFFF);
         int dy = (obj->pos >> 16) - (settler->pos >> 16);
-        At<uint8_t>(settler, 0x44) = ORIG_51BBE0(dx, dy);
+        At<uint8_t>(settler, 0x44) = S4R_HexDirection(dx, dy);
         At<uint8_t>(settler, 0x46) = 0xA;
         settler->SetTaskByManager(HalfOfByte6Thief((int8_t)byte6) - 1);
         return;
@@ -347,7 +343,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
     }
 
     default:
-        ORIG_4F69B0(TEXT_TAKEJOB_UNKNOWN);
+        S4R_Trace(TEXT_TAKEJOB_UNKNOWN);
         return;
     }
 }
@@ -383,7 +379,7 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
         int x = (int)((unsigned)settler->pos & 0xFFFF);
         int y = settler->pos >> 16;
         game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)carry40, 1);
-        ORIG_470C70(settler, half - 1);
+        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), half - 1);
         carry40 = 0;
         byteB = carry40;
         return;
@@ -403,13 +399,13 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
         game::simulation::ObjectBase *obj = g_objects[word14];
         carry40 = ((uint8_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);   /* slot 15 (0x3C) of the object */
         ORIG_41A8C0(g_objects[word14], (int)At<uint16_t>(settler, 0x08));
-        ORIG_470C70(settler, half);
+        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), half);
         byteB = carry40;
         return;
     }
 
     default:
-        ORIG_4F69B0(TEXT_LOGICUPDATE_WRONG);
+        S4R_Trace(TEXT_LOGICUPDATE_WRONG);
         byteB = carry40;
         return;
     }

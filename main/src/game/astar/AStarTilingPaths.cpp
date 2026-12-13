@@ -39,7 +39,7 @@ inline void RingAdd(uint8_t *out, uint32_t pos)
 /* the endless-loop result of the default construct */
 void EndlessDefault(uint8_t *out, const char *message)
 {
-    reinterpret_cast<void(CC_CDECL *)(const char *)>(0x004F69B0)(message);
+    S4R_Trace(message);
     O32(out, 0) = 0xFFFFFFFF;
     O32(out, 8) = 0;
     O32(out, 0xC) = 0;
@@ -124,7 +124,7 @@ int CC_FASTCALL PathCoastConstruct(uint8_t *cand, uint8_t *out)
             counter--;
             tile = ParentOf(cand, tile);
             if (counter == 0) {
-                reinterpret_cast<void(CC_CDECL *)(const char *)>(0x004F69B0)(
+                S4R_Trace(
                     "AStarTiling::ConstructPathCoastTile(): Endless loop detected!");
                 return 0;
             }

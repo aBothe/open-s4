@@ -17,6 +17,23 @@
 #include "msvc6.h"
 #include "s4.h"
 #include "game/CSettlerCensus.hpp"
+#include "game/roles/settlers/CBuilderRole.hpp"
+#include "game/roles/settlers/CCarrierRole.hpp"
+#include "game/roles/settlers/CDiggerRole.hpp"
+#include "game/roles/settlers/CDonkeyRole.hpp"
+#include "game/roles/settlers/CFreeWorkerRole.hpp"
+#include "game/roles/settlers/CGardenerRole.hpp"
+#include "game/roles/settlers/CGeologistRole.hpp"
+#include "game/roles/settlers/CMushroomFarmerRole.hpp"
+#include "game/roles/settlers/CPioneerRole.hpp"
+#include "game/roles/settlers/CSaboteurRole.hpp"
+#include "game/roles/settlers/CShamanRole.hpp"
+#include "game/roles/settlers/CSlaveRole.hpp"
+#include "game/roles/settlers/CSoldierRole.hpp"
+#include "game/roles/settlers/CSquadLeaderRole.hpp"
+#include "game/roles/settlers/CThiefRole.hpp"
+#include "game/roles/ISelectableSettlerRole.hpp"
+#include "game/roles/ISettlerRole.hpp"
 
 namespace game::simulation {
 
@@ -48,19 +65,19 @@ void *CSettlerCensus::CreateRole(int player, int index)
     case 1:
         obj = game_new(0x38);
         if (obj == nullptr) break;
-        return ((RoleCtor)0x004450E0)(obj);
+        return S4R_CCarrierRole_Construct(static_cast<game::roles::settlers::CCarrierRole *>(obj));
     case 2:
         obj = game_new(0x30);
         if (obj == nullptr) break;
-        return ((RoleCtor)0x004475C0)(obj);
+        return S4R_CDiggerRole_Construct(static_cast<game::roles::settlers::CDiggerRole *>(obj));
     case 3:
         obj = game_new(0x30);
         if (obj == nullptr) break;
-        return ((RoleCtor)0x00444A60)(obj);
+        return S4R_CBuilderRole_Construct(static_cast<game::roles::settlers::CBuilderRole *>(obj));
     case 4:
         obj = game_new(0x34);
         if (obj == nullptr) break;
-        ((RoleBase)0x004586C0)(obj);
+        S4R_ISettlerRole_Construct(static_cast<game::roles::ISettlerRole *>(obj));
         *(uint32_t *)((char *)obj + 0x2C) = 0;
         *(uint32_t *)((char *)obj + 0x30) = 0;
         *(void **)obj = ROLE_VTBL_HOUSEWKR;
@@ -68,21 +85,21 @@ void *CSettlerCensus::CreateRole(int player, int index)
     case 5:
         obj = game_new(0x38);
         if (obj == nullptr) break;
-        return ((RoleCtor)0x0044A1D0)(obj);
+        return S4R_CFreeWorkerRole_Construct(static_cast<game::roles::settlers::CFreeWorkerRole *>(obj));
     case 7:
         obj = game_new(100);
         if (obj == nullptr) break;
-        return ((RoleCtor)0x0045B200)(obj);
+        return S4R_CSoldierRole_Construct(static_cast<game::roles::settlers::CSoldierRole *>(obj));
     case 8:
         obj = game_new(0x30);
         if (obj == nullptr) break;
-        ((RoleBase)0x004586C0)(obj);
+        S4R_ISettlerRole_Construct(static_cast<game::roles::ISettlerRole *>(obj));
         *(void **)obj = ROLE_VTBL_LAB79F8;
         return obj;
     case 9:
         obj = game_new(0x40);
         if (obj == nullptr) break;
-        ((RoleCtor)0x00452C70)(obj);
+        S4R_ISelectableSettlerRole_Construct(static_cast<game::roles::ISelectableSettlerRole *>(obj));
         /* the high byte of the object's address goes to +0x30 (the original's byte store) */
         *(uint8_t *)((char *)obj + 0x30) = (uint8_t)((uintptr_t)obj >> 0x18);
         *(void **)((char *)obj + 0x34) = NewListHead();
@@ -92,23 +109,23 @@ void *CSettlerCensus::CreateRole(int player, int index)
     case 10:
         obj = game_new(0x68);
         if (obj == nullptr) break;
-        return ((RoleCtor)0x00452940)(obj);
+        return S4R_CSaboteurRole_Construct(static_cast<game::roles::settlers::CSaboteurRole *>(obj));
     case 0xB:
         obj = game_new(0x4C);
         if (obj == nullptr) break;
-        return ((RoleCtor)0x00450DA0)(obj);
+        return S4R_CPioneerRole_Construct(static_cast<game::roles::settlers::CPioneerRole *>(obj));
     case 0xC:
         obj = game_new(0x54);
         if (obj == nullptr) break;
-        return ((RoleCtor)0x0044C8D0)(obj);
+        return S4R_CGeologistRole_Construct(static_cast<game::roles::settlers::CGeologistRole *>(obj));
     case 0xD:
         obj = game_new(0x54);
         if (obj == nullptr) break;
-        return ((RoleCtor)0x0044B5B0)(obj);
+        return S4R_CGardenerRole_Construct(static_cast<game::roles::settlers::CGardenerRole *>(obj));
     case 0xE:
         obj = game_new(0x50);
         if (obj == nullptr) break;
-        ((RoleBase)0x004586C0)(obj);
+        S4R_ISettlerRole_Construct(static_cast<game::roles::ISettlerRole *>(obj));
         *(uint8_t *)((char *)obj + 0x2C) = (uint8_t)((uintptr_t)obj >> 0x18);
         *(void **)((char *)obj + 0x30) = NewListHead();
         *(uint32_t *)((char *)obj + 0x34) = 0;
@@ -117,27 +134,27 @@ void *CSettlerCensus::CreateRole(int player, int index)
     case 0xF:
         obj = game_new(0x30);
         if (obj == nullptr) break;
-        return ((RoleCtor)0x00450550)(obj);
+        return S4R_CMushroomFarmerRole_Construct(static_cast<game::roles::settlers::CMushroomFarmerRole *>(obj));
     case 0x10:
         obj = game_new(0x74);
         if (obj == nullptr) break;
-        return ((RoleCtor)0x00459AF0)(obj);
+        return S4R_CShamanRole_Ctor(static_cast<game::roles::settlers::CShamanRole *>(obj));
     case 0x11:
         obj = game_new(0x38);
         if (obj == nullptr) break;
-        return ((RoleCtor)0x0045A270)(obj);
+        return S4R_CSlaveRole_Ctor(static_cast<game::roles::settlers::CSlaveRole *>(obj));
     case 0x13:
         obj = game_new(0x44);
         if (obj == nullptr) break;
-        return ((RoleCtor)0x0045D7F0)(obj);
+        return S4R_CThiefRole_Construct(static_cast<game::roles::settlers::CThiefRole *>(obj));
     case 0x14:
         obj = game_new(0x7C);
         if (obj == nullptr) break;
-        return ((RoleCtor)0x00448050)(obj);
+        return S4R_CDonkeyRole_Construct(static_cast<game::roles::settlers::CDonkeyRole *>(obj));
     case 0x17:
         obj = game_new(0x74);
         if (obj == nullptr) break;
-        return ((RoleCtor)0x0045D170)(obj);
+        return S4R_CSquadLeaderRole_Construct(static_cast<game::roles::settlers::CSquadLeaderRole *>(obj));
     default:
         /* no role for the type: the original reports it (the trace 0x4F69B0 and the debug report) and breaks into the
            debugger when the report says so; neither is reproduced here, the function returns null */

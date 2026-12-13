@@ -17,7 +17,6 @@
 #define DELIVER_VERSION        1                                          /* the version value of the save text (and of the stream constructor) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_CELL_INDEX        ((unsigned (CC_THISCALL *)(void *))0x00472930)             /* the pile's cell index (thiscall; ret 0) */
 #define ORIG_TARGET_DELIVER    ((void (CC_THISCALL *)(void *, unsigned, int))0x0049C6E0)  /* the target object's deliver (thiscall; ret 8) */
 #define ORIG_BUILDING_RELEASE  ((void (CC_THISCALL *)(void *, int))0x00420300)            /* the building's release (thiscall, one arg; ret 4) */
 
@@ -73,7 +72,7 @@ void CDeliverPileRole::DeliverStep(game::simulation::CPile *pile)
     if (pile->flag50 != 0)
         return;
     if (pile->byte47 + pile->amountByte < 8) {
-        unsigned cell = ORIG_CELL_INDEX(pile);
+        unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(pile));
         unsigned id = PILE_CELL_IDS[cell];
         unsigned index = PileTargetIndex(id);
         if (index == 0)

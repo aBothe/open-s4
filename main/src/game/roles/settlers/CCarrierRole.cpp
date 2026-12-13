@@ -21,6 +21,7 @@
 #include "game/CPileManager.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/CPileManager.hpp"
+#include "game/roles/ISettlerRole.hpp"
 
 #define CARRIER_MAP_SIZE     GAME_VAR(int, 0x006829A8)
 #define CARRIER_CELL_OBJECTS GAME_VAR(uint16_t *, 0x00681DFC)    /* cell -> object id (neighbours of the search) */
@@ -39,10 +40,7 @@
 #define CARRIER_SETTLER_FLAG_TASK 0x100000
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_459790  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int))0x00459790)   /* ret 0xC: role; settler, n, flag */
 #define ORIG_4466C0  ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int, int))0x004466C0)   /* ret 0xC: role; settler, a, b */
-#define ORIG_4A16C0(p, i)    S4R_CEcoSectorManager_RemoveId(reinterpret_cast<game::ecosector::CEcoSectorManager *>(STAT_OBJECT), (p), (i)) /* ret 8: the statistics (0x4A16C0) */
-#define ORIG_472930(s)       S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(s)) /* ret 0: the cell index (0x472930) */
 #define ORIG_49C370(s, b, f) ((void (CC_THISCALL *)(void *, int, int))0x0049C370)(s, b, f)     /* ret 8: the eco sector */
 #define ORIG_49BF00(s, b, f) ((void (CC_THISCALL *)(void *, int, int))0x0049BF00)(s, b, f)     /* ret 8: the eco sector */
 #define STAT_OBJECT          ((void *)0x00779890)
@@ -113,13 +111,13 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
 {
     unsigned id = settler->id;
     unsigned player = (unsigned)(*((uint8_t *)settler + 0x20) >> 4);
-    ORIG_4A16C0(player, (int)id);
+    S4R_CEcoSectorManager_RemoveId(reinterpret_cast<game::ecosector::CEcoSectorManager *>(STAT_OBJECT), player, (int)id);
 
     int group;
     if (value > 0) {
         group = value;
     } else {
-        unsigned cell = ORIG_472930(settler);
+        unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(settler));
         unsigned oid = CARRIER_CELL_OBJECTS[cell];
         group = (int)(CARRIER_KIND_RECORDS[oid * 5] >> 16);
     }
@@ -189,9 +187,9 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
     game::simulation::ObjectBase *obj = g_objects[word20];
     ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, (int)settler->id);
     word12 = settler->id;
-    ORIG_459790(this, settler, 2, 1);
-    ORIG_459790(this, settler, 3, 1);
-    ORIG_459790(this, settler, 4, 1);
+    S4R_ISettlerRole_ReleaseKind(reinterpret_cast<game::roles::ISettlerRole *>(this), settler, 2, 1);
+    S4R_ISettlerRole_ReleaseKind(reinterpret_cast<game::roles::ISettlerRole *>(this), settler, 3, 1);
+    S4R_ISettlerRole_ReleaseKind(reinterpret_cast<game::roles::ISettlerRole *>(this), settler, 4, 1);
     ORIG_4466C0(this, settler, 1, 0);
 
     /* the time check: (settler[+0x3C] - settler[+0x38]) / 24, rounded toward zero, must be 0 unless the start is 0 */

@@ -20,10 +20,6 @@
 namespace game::ecosector {
 
 /* the kind initializers: original code, thiscall, no arguments, ret 0 (0x488090's jump table at 0x4881A4) */
-#define ORIG_4892A0_Romans S4R_CBuildingSupplyPriority_InitRomans /* 0x4892A0 */
-#define ORIG_489970_Mayans S4R_CBuildingSupplyPriority_InitMayans /* 0x489970 */
-#define ORIG_48A290_Vikings S4R_CBuildingSupplyPriority_InitVikings /* 0x48A290 */
-#define ORIG_48AAF0_Trojans S4R_CBuildingSupplyPriority_InitTrojans /* 0x48AAF0 */
 
 /* 0x488090 (the body, after the hook's prologue): the base part, the vtable, then the tribe's initializer.
  * DarkTribe (3) has no initializer, and a value above 4 is ignored (cmp eax, 4 / ja 0x48818C). */
@@ -33,11 +29,11 @@ void CBuildingSupplyPriority::Construct(game::simulation::TribeKind tribe)
     vtable = VTBL_CBuildingSupplyPriority;                 /* 0x48815B: mov [esi], 0x5D68D4 */
 
     switch (tribe) {                                       /* 0x488150..0x488163: cmp eax, 4; ja; jmp [eax*4 + 0x4881A4] */
-    case game::simulation::TribeKind::Romans: ORIG_4892A0_Romans(this); break;                /* 0x48816A: mov ecx, esi; call 0x4892A0 */
-    case game::simulation::TribeKind::Mayans: ORIG_489970_Mayans(this); break;                /* 0x488173: call 0x489970 */
-    case game::simulation::TribeKind::Vikings: ORIG_48A290_Vikings(this); break;                /* 0x48817C: call 0x48A290 */
+    case game::simulation::TribeKind::Romans: S4R_CBuildingSupplyPriority_InitRomans(this); break;                /* 0x48816A: mov ecx, esi; call 0x4892A0 */
+    case game::simulation::TribeKind::Mayans: S4R_CBuildingSupplyPriority_InitMayans(this); break;                /* 0x488173: call 0x489970 */
+    case game::simulation::TribeKind::Vikings: S4R_CBuildingSupplyPriority_InitVikings(this); break;                /* 0x48817C: call 0x48A290 */
     case game::simulation::TribeKind::DarkTribe: break;                                         /* 0x48818C: no initializer */
-    case game::simulation::TribeKind::Trojans: ORIG_48AAF0_Trojans(this); break;                /* 0x488185: call 0x48AAF0 */
+    case game::simulation::TribeKind::Trojans: S4R_CBuildingSupplyPriority_InitTrojans(this); break;                /* 0x488185: call 0x48AAF0 */
     default: break;                                        /* above 4: 0x48818C */
     }
 }

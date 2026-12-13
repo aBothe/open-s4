@@ -26,15 +26,17 @@
 #include "game/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"
 #include "msvc6_stream.h"
+#include "game/CObjectManager.hpp"
+#include "game/roles/settlers/CSoldierRole.hpp"
+#include "resources/CGfxManager.hpp"
+#include "util/HexDistance.hpp"
+#include "game/IFlyingEntity.hpp"
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_45B200  ((void (CC_THISCALL *)(void *))0x0045B200)   /* ret 0: the base part of the constructor */
 #define ORIG_45B2D0  ((void (CC_THISCALL *)(void *))0x0045B2D0)   /* ret 0: the second base's destructor body (the original's tail jump) */
-#define ORIG_45B350  ((void (CC_THISCALL *)(void *, void *))0x0045B350)   /* ret 4: the soldier's stream loader (hooked; CSoldierRole::Load) */
 #define ORIG_45B590  ((void (CC_THISCALL *)(void *, void *))0x0045B590)   /* ret 4: the base's debug dump (not rebuilt) */
 #define ORIG_476070  ((void (CC_THISCALL *)(void *, int, int))0x00476070) /* ret 8: a goal update of the manager at 0xA32A2C (not rebuilt) */
 #define ORIG_420290  ((int (CC_THISCALL *)(void *))0x00420290)           /* ret 0: a cell index of an object (not rebuilt) */
-#define ORIG_470C70  ((void (CC_THISCALL *)(void *, int))0x00470C70)     /* ret 4: a settler step (not rebuilt), called with the settler and 1 */
 #define ORIG_4B6E50  ((int (CC_CDECL *)(int, int, int, int, int, int))0x004B6E50) /* ret 0, cdecl: six values (kind, tag, x, y, flags, id); not rebuilt */
 #define ORIG_47B780  ((void (CC_THISCALL *)(void *, void *, int, int))0x0047B780) /* ret 0xC: a step of the second base (not rebuilt) */
 
@@ -43,16 +45,10 @@
 #define ORIG_479FF0  ((void (CC_THISCALL *)(void *, int))0x00479FF0) /* ret 4: a settler step with the quotient (not rebuilt) */
 #define ORIG_459020  ((void (CC_THISCALL *)(void *, void *, int))0x00459020)   /* ret 8: a role step of the settler with an argument (not rebuilt) */
 #define ORIG_474440  ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x00474440) /* ret 0x14: fills a cell list of the walk (not rebuilt) */
-#define ORIG_476940  ((void (CC_THISCALL *)(void *, int, int))0x00476940)   /* ret 8: a goal update of the manager at 0xA32A2C (not rebuilt) */
-#define ORIG_585FC0  ((int (CC_THISCALL *)(void *, int, int))0x00585FC0)    /* ret 8: a lookup of the manager at 0xA32A1C (not rebuilt) */
-#define ORIG_51BBE0  ((int (CC_CDECL *)(int, int))0x0051BBE0)               /* ret 0, cdecl: the step between two offsets (not rebuilt) */
 #define ORIG_46F3D0  ((void *(CC_THISCALL *)(void *, int))0x0046F3D0)      /* ret 4: an object of the table at 0x732BC0 (not rebuilt) */
-#define ORIG_470230  ((void (CC_THISCALL *)(void *, int))0x00470230)       /* ret 4: AddPassenger, adds the object (not rebuilt) */
-#define ORIG_526040  ((void (CC_CDECL *)(void *))0x00526040)               /* ret 0, cdecl: the walk's unregister check (hooked; the hook runs) */
 
 #define ORIG_454590  ((int (CC_THISCALL *)(void *, int))0x00454590)  /* ret 4: the goal check of the settler by a value; returns the low byte used (not rebuilt) */
 #define ORIG_49A910  ((void (CC_THISCALL *)(void *, int, int))0x0049A910)  /* ret 8: a step of the eco sector (this) with the settler's word +0x0C and 1 (not rebuilt) */
-#define ORIG_51BCA0  ((int (CC_FASTCALL *)(int, int))0x0051BCA0)   /* ret 0, fastcall: a signed value of two offsets (not rebuilt) */
 #define SHAMAN_JOB_KIND 0x11   /* the kind byte (+0xC) of a job list entry */
 
 #define SHAMAN_GOAL_STEP_A     GAME_VAR(int, 0x00731DA8)  /* subtracted from the goal state for the tag 2 (meaning not known) */
@@ -87,7 +83,7 @@ namespace settlers {
 /* 0x459AF0 (thiscall, no arguments; ret 0; returns this) */
 CShamanRole *CShamanRole::Construct()
 {
-    ORIG_45B200(this);
+    S4R_CSoldierRole_Construct(reinterpret_cast<game::roles::settlers::CSoldierRole *>(this));
     *reinterpret_cast<uintptr_t *>(this) = SHAMAN_VTABLE;
     secondaryVtbl = reinterpret_cast<void *>(SHAMAN_VTABLE_BASE2);
     goalFlyingId = 0;
@@ -104,7 +100,7 @@ CShamanRole *CShamanRole::Construct()
       +0x68 (unsigned); any other version throws the settler exception. */
 CShamanRole &CShamanRole::Load(msvc6::IStream &stream)
 {
-    ORIG_45B350(this, &stream);
+    S4R_CSoldierRole_Load(reinterpret_cast<game::roles::settlers::CSoldierRole *>(this), &stream);
     *reinterpret_cast<uintptr_t *>(this) = SHAMAN_VTABLE;
     secondaryVtbl = reinterpret_cast<void *>(SHAMAN_VTABLE_BASE2);
 
@@ -155,7 +151,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
         void **vtbl = *reinterpret_cast<void ***>(this);
         reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(vtbl[10])(this, settler);
         if ((settler->field14 & 0x20000000) == 0)
-            ORIG_470C70(settler, 1);
+            S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
         return;
     }
 
@@ -243,7 +239,7 @@ void CShamanRole::GoalEvent(void *object, int *event)
         int pos = event[3];
         field70 = pos;
         ORIG_45BF10(this, object, pos & 0xFFFF, pos >> 16, 4);
-        ORIG_470C70(object, 1);
+        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(object), 1);
         return;
     }
     if (type == 0x1C) {
@@ -559,7 +555,7 @@ void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase
         generator[1] += 1;
         generator[0] = generator[0] * 0x6C078965u + 1;
         const int value = static_cast<int>((generator[0] >> 16) & 3) + 1;
-        ORIG_470C70(settler, value);
+        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), value);
         return;
     }
 
@@ -568,9 +564,9 @@ void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase
     TakeJobField<uint8_t>(settler, 0x24) = 0;
     TakeJobField<uint8_t>(settler, 0x45) = 0xFF;
     if (fromInfo > 1) {
-        ORIG_470C70(settler, fromInfo - 1);
+        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), fromInfo - 1);
     } else {
-        ORIG_470C70(settler, 1);
+        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
     }
 }
 
@@ -620,29 +616,29 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     case 10: {
         state = ROLE_STATE_1B;
         TakeJobField<uint8_t>(settler, 0x46) = 5;
-        ORIG_470C70(settler, 1);
+        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
         mover->byte24 = 1;
         byte5 = 1;
         /* the original ends in the same way (byte5 is 1) whatever the lookup returns, so only the call is kept */
-        ORIG_585FC0(GAME_VAR(void *, 0x00A32A1C), static_cast<uint8_t>(settler->byte20) & 0xF, settler->word0C);
+        S4R_GfxSettlerFirstJob(reinterpret_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), static_cast<uint8_t>(settler->byte20) & 0xF, settler->word0C);
         break;
     }
     case 16:
     case 34: {
         TakeJobField<uint8_t>(settler, 0x46) = 0xA;
-        ORIG_470C70(settler, static_cast<int8_t>(byte6));
+        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), static_cast<int8_t>(byte6));
         const int32_t settlerPos = settler->pos;
         void *jobObject = kGoalObjectTable[static_cast<uint16_t>(word22)];
         const int32_t targetPos = reinterpret_cast<game::simulation::ObjectBase *>(jobObject)->pos;
         const int32_t dx = (targetPos & 0xFFFF) - (settlerPos & 0xFFFF);
         const int32_t dy = (targetPos >> 16) - (settlerPos >> 16);
-        TakeJobField<uint8_t>(settler, 0x44) = static_cast<uint8_t>(ORIG_51BBE0(dx, dy));
+        TakeJobField<uint8_t>(settler, 0x44) = static_cast<uint8_t>(S4R_HexDirection(dx, dy));
         break;
     }
     case 17: {
         state = ROLE_STATE_1B;
         TakeJobField<uint8_t>(settler, 0x46) = 0;
-        ORIG_470C70(settler, 1);
+        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
         void *secondary = SecondaryBase();
         void **svtbl = *reinterpret_cast<void ***>(secondary);
         reinterpret_cast<void (CC_THISCALL *)(void *, void *, int, int)>(svtbl[0])(secondary, settler, -1, 0);
@@ -650,8 +646,8 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     }
     case 24: {
         TakeJobField<uint8_t>(settler, 0x46) = 0xA;
-        ORIG_476940(GAME_VAR(void *, 0x00A32A2C), TakeJobField<int32_t>(settler, 0x30), settler->id);
-        ORIG_526040(settler);
+        S4R_CObjectManager_RemoveFromTask(reinterpret_cast<game::simulation::CObjectManager *>(GAME_VAR(void *, 0x00A32A2C)), TakeJobField<int32_t>(settler, 0x30), settler->id);
+        S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(settler));
         const uint32_t cell = settler->CellIndex();
         GAME_VAR(uint16_t *, 0x00681E08)[cell] = 0;
         settler->field14 |= 0x8000;
@@ -676,7 +672,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         }
         case 64: {
             void *made = ORIG_46F3D0(reinterpret_cast<void *>(0x00732BC0), static_cast<uint16_t>(word20));
-            ORIG_470230(made, settler->id);
+            S4R_IFlyingEntity_AddPassenger(reinterpret_cast<game::simulation::IFlyingEntity *>(made), settler->id);
             break;
         }
         default:
@@ -694,7 +690,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
    word at +0x58 (the original reads both from the settler argument, not from the role). When the current entry is a job
    (SHAMAN_JOB_KIND), only the slot 10 step runs, and only when field50 is set. Otherwise the step moves the settler's +0x5C to
    the next entry; that entry is taken as the new current one when it is a flagged job, the list holds more than 2 entries and
-   it is within distance 3 of the old entry (ORIG_51BCA0 is the original's distance). Then field50 is cleared and slot 10 runs. */
+   it is within distance 3 of the old entry (S4R_HexDistance, 0x51BCA0, is the original's distance). Then field50 is cleared and slot 10 runs. */
 void game::roles::settlers::CShamanRole::AdvanceJob(game::simulation::ObjectBase *settler)
 {
     uint8_t *settlerBytes = reinterpret_cast<uint8_t *>(settler);
@@ -717,7 +713,7 @@ void game::roles::settlers::CShamanRole::AdvanceJob(game::simulation::ObjectBase
         uint8_t *entry = *reinterpret_cast<uint8_t **>(*reinterpret_cast<uint8_t **>(head + 4));
         const int dx = *reinterpret_cast<int16_t *>(entry + 0x12) - curX;
         const int dy = *reinterpret_cast<int16_t *>(entry + 0x14) - curY;
-        if (ORIG_51BCA0(dx, dy) > 3)
+        if (S4R_HexDistance(dx, dy) > 3)
             *reinterpret_cast<uint8_t **>(settlerBytes + 0x5C) = entry;
     }
     field50 = 0;

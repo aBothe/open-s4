@@ -40,7 +40,7 @@ using msvc6::MsvcWString;
 
 #define AOBRIEF_DLG                 7    /* the Add-On briefing's dialog (the add-on start screen 7) */
 #define AOBRIEF_PROC                ((GuiDialogProc)&CStateAOBriefing::DialogProc) /* 0x52FC70 */
-#define AOBRIEF_MAIN_PROC           ((GuiDialogProc)0x00540420) /* the main menu's screens (ShowMainScreen), see s4.h */
+#define AOBRIEF_MAIN_PROC           ((GuiDialogProc)S4R_MainScreenDialogProc) /* the main menu's screens (ShowMainScreen), see s4.h */
 #define AOBRIEF_CAMPAIGN_FIRST      0x0B /* the Add-On campaigns of the briefing: 0xB..0x10 */
 #define AOBRIEF_CAMPAIGN_LAST       0x10
 #define AOBRIEF_CAMPAIGN_BONUS      0x10 /* no text case in SetTexts (bug of the original kept) */

@@ -18,6 +18,7 @@
 #include "game/EntityConstants.hpp"
 #include "game/EntityLoad.hpp"
 #include "util/CTraceRing.hpp"
+#include "game/movement/CWalking.hpp"
 
 namespace game::simulation {
 
@@ -42,7 +43,7 @@ namespace game::simulation {
 /* 0x4262E0 (cdecl, one argument: the state; ret 0): a test of the state word, which adds 0xC to the flags */
 #define CALL_STATE_TEST(state)            ((bool (CC_CDECL *)(unsigned))0x004262E0)((state))
 /* 0x526010 (cdecl, one argument: this; ret 0): the registration after the footprint (kept original) */
-#define CALL_REGISTER(self)               ((void (CC_CDECL *)(void *))0x00526010)((self))
+#define CALL_REGISTER(self)               S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(self))
 /* 0x41F880 (thiscall, no arguments; ret 0): the step after the role is set on a load (kept original) */
 #define CALL_AFTER_LOAD(self)             ((void (CC_THISCALL *)(void *))0x0041F880)((self))
 /* 0x425A40 (cdecl, two arguments: the stream, the building type; ret 0): the building role factory (type -> role object, or NULL) */

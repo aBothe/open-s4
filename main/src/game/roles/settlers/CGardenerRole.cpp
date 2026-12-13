@@ -16,6 +16,7 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/movement/CWalking.hpp"
 
 #define GARDENER_START_FLAGS   0x32000    /* the settler flags Start sets (the original's `or edx, 0x32000`) */
 
@@ -24,8 +25,6 @@
 #define ROLE_BYTE_SKIP         0x0C       /* role +0x0C (ISettlerRole byteC): the number of queue entries ResetQueue skips */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_526010(s)  ((void (CC_CDECL *)(void *))0x00526010)(s)            /* cdecl, one argument: the settler; the job reset (not identified) */
-#define ORIG_5257F0(a, k) ((void *(CC_CDECL *)(int, int))0x005257F0)(a, k)    /* cdecl (0, kind): the task object's factory (not identified) */
 #define ORIG_40FC10(x, y, w, v) ((void (CC_THISCALL *)(void *, int, int, int, int))0x0040FC10)((void *)0x00682A38, x, y, w, v) /* ret 0x10: the cell marks of the object; this = 0x682A38 */
 
 namespace game {
@@ -118,7 +117,7 @@ void CGardenerRole::QueueStep(game::simulation::ObjectBase *settler)
 void CGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
 {
     char *s = reinterpret_cast<char *>(settler);
-    ORIG_526010(settler);
+    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
 
     if (fields.queueCount != 0) {
         *reinterpret_cast<uint16_t *>(s + SETTLER_MARK_WORD) = 0xFFFF;
@@ -147,7 +146,7 @@ void CGardenerRole::Start(game::simulation::ObjectBase *settler)
 {
     word12 = settler->id;                                    /* ISettlerRole::word12: the settler's id (carrier field, same use) */
     settler->field14 |= GARDENER_START_FLAGS;
-    ORIG_526010(settler);
+    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
 
     fields.cellX = -1;
     fields.cellY = -1;
@@ -163,7 +162,7 @@ void CGardenerRole::Start(game::simulation::ObjectBase *settler)
 void *CGardenerRole::NewTask(game::simulation::ObjectBase *settler)
 {
     int kind = static_cast<int>(static_cast<uint8_t>(settler->byte20) >> 4);
-    void *task = ORIG_5257F0(0, kind);
+    void *task = S4R_CWalking_Create(0, kind);
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(task, 2))(task, -1, 0);
     return task;
 }

@@ -23,7 +23,7 @@ typedef void(CC_STDCALL *PositionProc)(int x, int y);
 int EnumeratePath(unsigned start, unsigned goal, void *callback, unsigned flags)
 {
     uint8_t buffer[0x58];
-    FindPathProc findPath = reinterpret_cast<FindPathProc>(0x00518730);
+    FindPathProc findPath = S4R_AStarTiling_FindPath;
     int found = findPath(start, goal, buffer, flags);
     if (found <= 0)
         return 0;

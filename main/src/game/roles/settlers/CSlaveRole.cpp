@@ -37,7 +37,6 @@
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_45A2E0  ((void (CC_THISCALL *)(void *))0x0045A2E0)   /* ret 0: the ISettlerRole destructor body (vtable 0x5C67A8) */
-#define ORIG_4F69B0  S4R_Trace                                    /* ret: the trace printf (0x4F69B0) */
 
 #define SLAVE_VTABLE       0x005C9504   /* the vtable the constructor stores (the object's +0x00) */
 #define SLAVE_TYPE_ID      GAME_VAR(int, 0x0062BF14)  /* the role's type id (slot 0) */
@@ -171,7 +170,7 @@ uint8_t CSlaveRole::Release(game::simulation::ObjectBase *settler, int value)
     (void)value;
     ReleaseCellFlag();
     if (word20 != 0) {
-        ORIG_4F69B0(SLAVE_TEXT_FREEING, (int)settler->id, (int)word20);
+        S4R_Trace(SLAVE_TEXT_FREEING, (int)settler->id, (int)word20);
         game::simulation::ObjectBase *target = g_objects[word20];
         if (target != nullptr)
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_RELEASE))(target, (int)settler->id);
@@ -425,7 +424,7 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
         game::roles::GoalTable::SendIndexed(settler, 2);
         break;
     default:
-        ORIG_4F69B0(SLAVE_TEXT_TASK_UNKNOWN);
+        S4R_Trace(SLAVE_TEXT_TASK_UNKNOWN);
         break;
     }
 }
@@ -735,7 +734,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
 
     case 9: /* 0x45A8B9: the target dies. The release record goes to the list; with an entity the settler is sent on, else the
                goal finder decides. */
-        ORIG_4F69B0(SLAVE_TEXT_DIES, static_cast<int>(event->objectId), static_cast<int>(settler->id));
+        S4R_Trace(SLAVE_TEXT_DIES, static_cast<int>(event->objectId), static_cast<int>(settler->id));
         ReleaseVirtual(settler, -1);
         AddReleaseRecord();
         if (static_cast<int32_t>(event->entity) > 0) {

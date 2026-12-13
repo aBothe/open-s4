@@ -19,8 +19,6 @@
 #include "game/movement/CWalking.hpp"
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
-#define ORIG_5257F0(zero, kind) ((void *(*)(int, int))0x005257F0)(zero, kind)                           /* cdecl: the task object of (0, kind) */
-#define ORIG_526010(s)   S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(s))      /* cdecl, one argument */
 
 #define FLEE_STATE_LOGIC_END   0x11   /* the state whose logic step clears the settler's byte +0x46 */
 #define FLEE_SETTLER_FLAG_HANDLED 0x20000000   /* the settler's flag: the event was converted into a goal */
@@ -46,14 +44,14 @@ CFleeRole *CFleeRole::ScalarDelete(unsigned flags)
 /* 0x449D50 (thiscall, one argument; ret 4) */
 void CFleeRole::WalkRegister(void *arg)
 {
-    ORIG_526010(arg);
+    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(arg));
 }
 
 /* 0x449DA0 (thiscall, one argument: the settler; ret 4) */
 void *CFleeRole::CreateTask(game::simulation::ObjectBase *settler)
 {
     int kind = settler->byte20 >> 4;
-    void *task = ORIG_5257F0(0, kind);
+    void *task = S4R_CWalking_Create(0, kind);
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(task, 2))(task, -1, 0);
     return task;
 }
@@ -61,7 +59,7 @@ void *CFleeRole::CreateTask(game::simulation::ObjectBase *settler)
 /* 0x449D60 (thiscall, one argument: the settler; ret 4) */
 void CFleeRole::Begin(game::simulation::ObjectBase *settler)
 {
-    ORIG_526010(settler);
+    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
     CreateTask(settler);
     game::roles::GoalTable::SendOwnGoal(settler);
     settler->SetTaskByManager(1);

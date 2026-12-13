@@ -74,7 +74,7 @@ using msvc6::MsvcWString;
 #define ADDR_NET_ERROR_STATE     0x004F1530   /* the settings flag (thiscall, the settings in ECX) */
 #define ADDR_NET_DIALOG_OPEN     0x0057D390   /* the start's last call (cdecl, two arguments: 0x41B, 0) */
 #define ADDR_DIALOG_PROC         0x00548070   /* the screen's dialog procedure (original, not rebuilt yet) */
-#define ADDR_MAIN_SCREEN_PROC    0x00540420   /* the main menu's screens (ShowMainScreen) */
+#define ADDR_MAIN_SCREEN_PROC    ((uintptr_t)S4R_MainScreenDialogProc)   /* the main menu's screens (ShowMainScreen) */
 #define ADDR_ERROR_DIALOG_PROC   0x0053EF70   /* the dialog of the network error (dialog 20) */
 #define ADDR_TRACE_NET_ERROR     0x006528A4   /* "GameHost: Unrecoverable network error ..." */
 #define TEXT_NET_ERROR           0x962        /* the text of the network error (CTextManager, slot 1) */
@@ -305,10 +305,10 @@ static bool HandleStart(CStateMDRandomMapParameters *self)
     void *mem = game_new(0x18);                    /* 0x4DB3FA: the net game object (0x18 bytes) */
     game::net::CNetGame *net = nullptr;
     if (mem != nullptr)                            /* 0x4DB404 */
-        net = ORIG_ADDR(game::net::CNetGame *(CC_THISCALL *)(void *, int), ADDR_NET_NEW)(mem, self->m_flag);
+        net = static_cast<game::net::CNetGame *>(S4R_CNetGame_ctor(reinterpret_cast<game::net::CNetGame *>(mem), self->m_flag != 0));
     game::net::CNetGame::Current() = net;          /* 0x4DB438 */
     uint8_t netByte = (uint8_t)(uintptr_t)mem;     /* the byte the original stores at [esp+0x84] (the pointer's low byte) */
-    bool ok = ORIG_ADDR(bool (CC_THISCALL *)(void *, int, int, int, int), ADDR_NET_START)(net, 1, 0, 0, 0);
+    bool ok = S4R_CNetGame_Start(net, true, 0, 0, nullptr);
     if (ok)                                        /* 0x4DB442 */
         return StartGame(self, netByte);
     if (self->m_flag == 0)                         /* 0x4DB44D: single player goes on */
@@ -342,8 +342,7 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
     MsvcString copy;
     MSVCP60_CopyCtor(&copy, &name);                /* 0x4DB56B: the name is copied by value for LoadMap */
     /* 0x4DB577: LoadMap(name, human, address, 1, 1, 1, aiLevel, -1, 1, 1) on the settings */
-    ((bool (CC_THISCALL *)(game::CGameSettings *, MsvcString, int, int, int, int, int, int, int, int, int))ADDR_LOAD_MAP)(
-        Settings(), copy, human, address, 1, 1, 1, aiLevel, -1, 1, 1);
+    S4R_CGameSettings_LoadMap(Settings(), copy, human, address, 1, 1, 1, aiLevel, -1, 1, 1);
 
     game::CGameSettings *set = Settings();
     set->m_teamCount = g_rmTeams;                  /* 0x4DB57C: +0x30 */
@@ -422,7 +421,7 @@ static bool StartGame(CStateMDRandomMapParameters *self, uint8_t netByte)
     ShowMainScreenNone();                          /* 0x4DB79D */
     QueueState((GameStateFactory)ADDR_CALLBACK_CD, 1);   /* 0x4DB7AE: the queue */
     g_stateListChanged = 1;                        /* 0x4DB806 */
-    ORIG_ADDR(void (CC_CDECL *)(int, int), ADDR_NET_DIALOG_OPEN)(0x41B, 0);   /* 0x4DB80D */
+    S4R_PlayGuiSound(0x41B, 0);   /* 0x4DB80D */
     name.Free();                                   /* 0x4DB812: the local name is released */
     return true;
 }

@@ -23,6 +23,10 @@
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "game/roles/CCallReport.hpp"
+#include "game/roles/CEventHelper.hpp"
+#include "game/CSelection.hpp"
+#include "util/HexDistance.hpp"
 
 /* event types of the priest (the event's +0x04) */
 #define PRIEST_EVENT_GOAL_CHECK  3     /* goal of an object: the settler goes to the event's flags, goal 0xC3 */
@@ -50,14 +54,9 @@
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
 #define ORIG_451D90      ((void (CC_THISCALL *)(void *))0x00451D90)                                   /* ret 0: the base destructor */
-#define ORIG_452E80      ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, game::roles::RoleEvent *))0x00452E80) /* ret 8 */
 #define ORIG_4B6D30(kind, index) ((int (*)(int, int))0x004B6D30)(kind, index)                           /* cdecl: threshold of (kind, index) */
 #define ORIG_4B6E50(kind, index, x, y, flag, id) ((int (*)(int, int, int, int, int, int))0x004B6E50)(kind, index, x, y, flag, id) /* cdecl, 6 arguments */
-#define ORIG_51BCA0(dx, dy) ((int (CC_FASTCALL *)(int, int))0x0051BCA0)(dx, dy)                         /* ret 0: fastcall (ecx = dx, edx = dy); the distance */
 #define ORIG_51BAC0(dx, dy) ((uint8_t (*)(int, int))0x0051BAC0)(dx, dy)                                 /* cdecl: the direction of (dx, dy) */
-#define ORIG_455660(id, x, y) ((void (CC_THISCALL *)(void *, int, int, int))0x00455660)(ROLE_STAT_OBJECT, id, x, y) /* ret 0xC */
-#define ORIG_4AF230(id)  ((void (CC_THISCALL *)(void *, int))0x004AF230)(ROLE_TAIL_OBJECT, id)           /* ret 4 */
-#define ORIG_526010(s)   S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(s))     /* cdecl, one argument */
 
 #define ROLE_RNG         GAME_VAR(uint8_t *, 0x00A326C0)     /* the random generator object: seed at +0x2C, count at +0x30 */
 namespace game {
@@ -172,7 +171,7 @@ uint32_t CPriestRole::Slot0Value() const
 /* 0x4520C0 (slot 3, thiscall, one argument; ret 4) */
 void CPriestRole::WalkRegister(void *arg)
 {
-    ORIG_526010(arg);
+    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(arg));
 }
 
 /* 0x4521E0 (thiscall, one argument: the settler; ret 4) */
@@ -210,7 +209,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
             int threshold = ORIG_4B6D30(settler->byte20 & 0xF, target3C);
             int dx = (int)((unsigned)pos & 0xFFFF) - (int)((unsigned)settler->pos & 0xFFFF);
             int dy = (pos >> 16) - (settler->pos >> 16);
-            if (ORIG_51BCA0(dx, dy) <= threshold) {
+            if (S4R_HexDistance(dx, dy) <= threshold) {
                 ReleaseStep(settler);
                 return;
             }
@@ -286,7 +285,7 @@ void CPriestRole::Assign(game::roles::RoleEvent *ev)
 {
     word12 = (uint16_t)ev->subType;
     ev->flags |= 0x32000;
-    ORIG_526010(ev);
+    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(ev));
     target3C = -1;
 }
 
@@ -319,7 +318,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
             target3C = -1;
             return;
         }
-        if (ORIG_452E80(this, settler, ev))
+        if (S4R_CEventHelper_Take(reinterpret_cast<game::roles::ISettlerRole *>(this), settler, ev))
             return;
         int x = (int)(ev->entity & 0xFFFF);
         int y = (int)ev->entity >> 16;
@@ -345,7 +344,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         SetTarget(settler, result);
         GoalTable::Send(settler, kind, GoalTable::Word(entry, 0));
         if ((int)(settler->byte20 >> 4) == ROLE_PLAYER)
-            ORIG_4AF230((int)settler->id);
+            S4R_CSelection_RemoveId(reinterpret_cast<game::CSelection *>(ROLE_TAIL_OBJECT), (int)settler->id);
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_GOAL))(target, (int)settler->id);
         settler->field14 &= ~(SETTLER_FLAG_BIT200 | SETTLER_FLAG_GOAL);
         NotifyManagerSlot7((int)settler->id);
@@ -356,8 +355,8 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
 
     case PRIEST_EVENT_WALK: {
         /* 0x452717: the walk to the position (x, y in the event's object id) */
-        ORIG_455660((int)settler->id, (int)(ev->objectId & 0xFFFF), (int)(ev->objectId >> 16));
-        ORIG_526010(settler);
+        S4R_CCallReport_Report(reinterpret_cast<game::roles::CCallReport *>(ROLE_STAT_OBJECT), (int)settler->id, (int)(ev->objectId & 0xFFFF), (int)(ev->objectId >> 16));
+        S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
         settler->field14 = (settler->field14 & ~SETTLER_FLAG_0x8000) | (SETTLER_FLAG_WALK | 0x2000);
         state = 0x1B;
         NotifyGui(0x15, settler->byte20 >> 4, (int)settler->id, (int)word20);

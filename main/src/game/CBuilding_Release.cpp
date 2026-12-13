@@ -15,6 +15,8 @@
 #include "game/ObjectBase.hpp"
 #include "game/CBuilding.hpp"
 #include "game/CObjectManager.hpp"
+#include "game/CSelection.hpp"
+#include "game/movement/CWalking.hpp"
 
 namespace game::simulation {
 
@@ -28,7 +30,7 @@ void CBuilding::ReleaseSettler(unsigned index)
     ObjectBase *settler = RELEASE_OBJECT_TABLE[index];
 
     /* 0x526040 (cdecl, the settler as the argument): CWalking::UnregisterIfListed, rebuilt and hooked elsewhere */
-    ((void (CC_CDECL *)(ObjectBase *))0x00526040)(settler);
+    S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(settler));
 
     /* the settler's cell: its object word is cleared */
     unsigned cell = settler->CellIndex();
@@ -37,7 +39,7 @@ void CBuilding::ReleaseSettler(unsigned index)
     /* the settler is marked (bit 15 of its flags at +0x14); with bit 9 set it leaves the selection (0x4AF230, original) */
     settler->field14 = (int)((uint32_t)settler->field14 | 0x8000u);
     if (((uint32_t)settler->field14 & 0x200u) != 0)
-        ((void (CC_THISCALL *)(void *, unsigned))0x004AF230)(RELEASE_SELECTION, (unsigned)settler->id);
+        S4R_CSelection_RemoveId(reinterpret_cast<game::CSelection *>(RELEASE_SELECTION), (int)settler->id);
 
     /* the call above may have changed the flags of the settler: they are read again (the original does the same) */
     settler->field14 = (int)((uint32_t)settler->field14 & 0xFFFFFEFFu);
