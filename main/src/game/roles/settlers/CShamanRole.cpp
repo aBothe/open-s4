@@ -365,6 +365,40 @@ void *CShamanRole::SecondaryBase()
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
 
+/* 0x45B710 (slot 3, thiscall, one argument: the settler; ret 4): the goal entry of the walk. The settler's cell index is
+   computed first (0x472930; its result is not used here). When the settler's position is on the map (x and y below the
+   row width at 0x6829A8, and the position not zero) and field14 has no bit 0x8000, the walk is cleaned up (0x526010,
+   CWalking::Reregister). Then goalEntry is the goal table entry of the settler's kind (byte +0x20 & 0xF) and its word +0x0C.
+   When goalLookupFlag (+0x48) is set, the goal lookup (GoalTable::Lookup with that kind and the word at +2 of the entry's
+   pointer) gives field50 = (the dword the result points to, at +4) + 8; otherwise field50 = 0. Last, the second base's
+   slot 0 (0x47B350, not rebuilt) is called with the settler and secondaryArg3C, secondaryArg40. */
+void game::roles::settlers::CShamanRole::SetGoalEntry(game::simulation::ObjectBase *settler)
+{
+    settler->CellIndex();
+    const int pos = settler->pos;
+    if (pos != 0) {
+        const unsigned width = static_cast<unsigned>(GAME_VAR(int, 0x006829A8));
+        const unsigned x = static_cast<unsigned>(pos) & 0xFFFF;
+        const unsigned y = static_cast<unsigned>(pos >> 16);
+        if (x < width && y < width && (settler->field14 & 0x8000) == 0) {
+            reinterpret_cast<game::movement::CWalking *>(settler)->Reregister();
+        }
+    }
+    const unsigned kind = settler->byte20 & 0xF;
+    goalEntry = game::roles::GoalTable::Entry(kind, settler->word0C);
+    if (goalLookupFlag != 0) {
+        const int result = game::roles::GoalTable::Lookup(
+            static_cast<game::roles::GoalTable *>(ROLE_GOAL_OBJECT), kind, game::roles::GoalTable::Word(goalEntry, 2));
+        const int32_t *target = *reinterpret_cast<int32_t *const *>(reinterpret_cast<uint8_t *>(result) + 4);
+        field50 = *target + 8;
+    } else {
+        field50 = 0;
+    }
+    void *secondary = SecondaryBase();
+    void **svtbl = *reinterpret_cast<void ***>(secondary);
+    reinterpret_cast<void (CC_THISCALL *)(void *, void *, int, int)>(svtbl[0])(secondary, settler, secondaryArg3C, secondaryArg40);
+}
+
 /* 0x45C550 (slot 9, ret 4): the job list step. field5C is the current entry of jobList. When that entry is a job
    (SHAMAN_JOB_KIND), only the slot 10 step runs, and only when field50 is set. Otherwise the step moves field5C to the next
    entry; that entry is taken as the new current one when it is a flagged job, the list holds more than 2 entries and it is
@@ -476,6 +510,12 @@ CC_THISCALL void S4R_CShamanRole_GoalStep(game::roles::settlers::CShamanRole *se
 CC_THISCALL void S4R_CShamanRole_GoalEvent(game::roles::settlers::CShamanRole *self, void *object, int *event)
 {
     self->GoalEvent(object, event);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CShamanRole_SetGoalEntry(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
+{
+    self->SetGoalEntry(settler);
     S4R_NO_TAIL_JUMP();
 }
 

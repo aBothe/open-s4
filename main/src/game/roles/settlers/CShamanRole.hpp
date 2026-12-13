@@ -4,7 +4,7 @@
    CSoldierRole and are not rebuilt here. The fields of the second base (+0x34..+0x4F) are not known.
    Rebuilt: the constructor 0x459AF0, the stream constructor 0x459B80, the body of the destructor 0x459B60, the scalar
    deleting destructor 0x459B40 and the slots 0 and 18 (TypeId, Kind), 1 (Dump), 5 (CreateWalk), 11 (BeginWalk), 16 (Release) and
-   22 (SecondaryBase), the goal check 0x459ED0 (CheckFlyingGoal, the nested helper of slot 7), and 9 (AdvanceJob, 0x45C550). The other own slots are still the original code (see CShamanRole.cpp). */
+   22 (SecondaryBase), the goal check 0x459ED0 (CheckFlyingGoal, the nested helper of slot 7), 9 (AdvanceJob, 0x45C550) and 3 (SetGoalEntry, 0x45B710). The other own slots are still the original code (see CShamanRole.cpp). */
 #ifndef S4R_CSHAMANROLE_HPP
 #define S4R_CSHAMANROLE_HPP
 
@@ -51,6 +51,8 @@ public:
     /* 0x459FC0 (slot 14, thiscall, two arguments: the object and the event; ret 8): the goal event (the event's type at
        +4, its data at +0xC). See CShamanRole.cpp */
     void GoalEvent(void *object, int *event);
+    /* 0x45B710 (slot 3, thiscall, one argument: the settler; ret 4): the goal entry of the walk and field50. See CShamanRole.cpp */
+    void SetGoalEntry(game::simulation::ObjectBase *settler);
     void AdvanceJob(game::simulation::ObjectBase *settler);
 
     /* 0x459ED0 (thiscall, one argument: the settler; ret 4; returns 0, 1 or 2): checks the goal flying entity (the
@@ -83,7 +85,12 @@ public:
 
     /* the second base's vtable pointer (0x5C9390 when constructed) */
     void    *secondaryVtbl;   /* +0x30 */
-    uint8_t  pad34[0x50 - 0x34];   /* +0x34..+0x4F: the second base's fields (not known) */
+    uint8_t  pad34[0x3C - 0x34];   /* +0x34..+0x3B: the second base's fields (not known) */
+    int32_t  secondaryArg3C;       /* +0x3C: the second argument of the second base's slot 0 (SetGoalEntry); meaning not known */
+    int32_t  secondaryArg40;       /* +0x40: the third argument of the second base's slot 0 (SetGoalEntry); meaning not known */
+    uint8_t  pad44[0x48 - 0x44];   /* +0x44..+0x47 (not known) */
+    uint8_t  goalLookupFlag;       /* +0x48: when set, SetGoalEntry looks the goal up; named after that use, meaning not known */
+    uint8_t  pad49[0x50 - 0x49];   /* +0x49..+0x4F (not known) */
     int32_t  field50;         /* +0x50: cleared by the walk start (BeginWalk); meaning not known */
     uint8_t  pad54[0x58 - 0x54];   /* +0x54..+0x57 (not known) */
     uint8_t *jobList;         /* +0x58: the job list; the first entry is read through the pointer at +4, the count at +8; meaning not known */
@@ -118,6 +125,7 @@ void CC_THISCALL S4R_CShamanRole_Dump(game::roles::settlers::CShamanRole *self, 
 int CC_THISCALL S4R_CShamanRole_CheckFlyingGoal(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_GoalStep(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_GoalEvent(game::roles::settlers::CShamanRole *self, void *object, int *event);
+void CC_THISCALL S4R_CShamanRole_SetGoalEntry(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_AdvanceJob(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 
 #endif
