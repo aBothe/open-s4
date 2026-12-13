@@ -13,6 +13,7 @@
 #include "game/ObjectIds.hpp"
 #include "game/CObjectManager.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/movement/WalkHeader.hpp"
 
 namespace game::simulation {
 
@@ -77,7 +78,8 @@ namespace game::simulation {
 
 void ObjectBase::Reregister()
 {
-    reinterpret_cast<game::movement::CWalking *>(this)->Reregister();
+    /* the registry works on the header both classes keep (ObjectBase.hpp asserts the offsets) */
+    game::movement::WalkRegistry::Reregister(*reinterpret_cast<game::movement::WalkHeader *>(this));
 }
 
 }

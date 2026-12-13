@@ -5,6 +5,7 @@
 
 #include "msvc6.h"
 #include "msvc6_stream.h"
+#include "game/movement/WalkHeader.hpp"
 
 namespace game::simulation {
 
@@ -111,6 +112,12 @@ public:
 static_assert(sizeof(ObjectBase) == 0x24, "object base size");
 static_assert(offsetof(ObjectBase, id) == 0x08, "id");
 static_assert(offsetof(ObjectBase, pos) == 0x18, "pos");
+/* the registry header (WalkHeader.hpp): the same bytes as the walker's header, so the registry can work on an ObjectBase */
+static_assert(offsetof(ObjectBase, kind) == offsetof(movement::WalkHeader, flag), "kind is the registry flag");
+static_assert(offsetof(ObjectBase, word0C) == offsetof(movement::WalkHeader, word0C), "word0C");
+static_assert(offsetof(ObjectBase, field14) == offsetof(movement::WalkHeader, byte14), "field14 is the registry byte14");
+static_assert(offsetof(ObjectBase, field1C) == offsetof(movement::WalkHeader, prevId), "field1C holds prevId and nextId");
+static_assert(offsetof(ObjectBase, byte20) == offsetof(movement::WalkHeader, byte20), "byte20");
 
 }
 

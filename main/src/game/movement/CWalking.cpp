@@ -15,6 +15,7 @@
  */
 #include "s4.h"
 #include "game/movement/CWalking.hpp"
+#include "game/movement/WalkHeader.hpp"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/movement/CWalkingNormal.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -27,7 +28,7 @@
 namespace game {
 namespace movement {
 
-#define WALK_OBJECTS   ((CWalking **)0x00738A4C)
+#define WALK_OBJECTS   ((WalkHeader **)0x00738A4C)  /* the object table: the registered objects (walkers, settlers, animals) */
 #define WALK_ID_POS    ((int *)0x009B8CAC)  /* by id: the position, -1 when not registered */
 #define WALK_TABLE_A   ((int *)0x009A4174)  /* by word at +0x0C, for flags with bit 2 or 6 */
 #define WALK_TABLE_B   ((int *)0x009B8B90)  /* by word at +0x0C, for flags with bit 0 */
@@ -88,18 +89,18 @@ static int ListGroup(uint8_t flag)
 
 /* the influence of a walker: 0 when it adds none, else the value for CWalkingCells::Add. The walker's own
    influence is its group's (+0x0C table) and the table of its kind (flag bit 0) or 1 for the bit-6 kind */
-static bool InfluenceValue(const CWalking *w, int *value)
+static bool InfluenceValue(const WalkHeader &w, int *value)
 {
-    if ((w->flag & 1) == 0) {
-        if ((w->flag & 6) != 0) {
-            *value = WALK_TABLE_A[w->word0C];
-        } else if ((w->flag & 0x40) == 0) {
+    if ((w.flag & 1) == 0) {
+        if ((w.flag & 6) != 0) {
+            *value = WALK_TABLE_A[w.word0C];
+        } else if ((w.flag & 0x40) == 0) {
             return false;
         } else {
             *value = 1;
         }
     } else {
-        *value = WALK_TABLE_B[w->word0C];
+        *value = WALK_TABLE_B[w.word0C];
     }
     return *value != 0;
 }
@@ -127,76 +128,87 @@ CWalking *CWalking::Init(CWalking *self, void *vtbl, int kind, int arg)
     return self;
 }
 
-/* 0x525DA0 (cdecl) */
-void CWalking::Register(int pos)
+/* 0x525DA0 (cdecl): register at position pos; a walker already listed is unregistered first */
+void WalkRegistry::Register(WalkHeader &w, int pos)
 {
-    if ((flag & 0xDF) == 0)
+    if ((w.flag & 0xDF) == 0)
         return;
-    if (WALK_ID_POS[id] >= 0)
-        UnregisterIfListed(); /* 0x526040 */
-    WALK_ID_POS[id] = pos;
+    if (WALK_ID_POS[w.id] >= 0)
+        UnregisterIfListed(w); /* 0x526040 */
+    WALK_ID_POS[w.id] = pos;
 
-    if ((byte14 & 0xF) != 0) {
+    if ((w.byte14 & 0xF) != 0) {
         int value;
-        if (InfluenceValue(this, &value))
-            CWalkingCells::Add((pos >> 4) & 0xFFF, pos >> 20, byte20 >> 4, value);
+        if (InfluenceValue(w, &value))
+            CWalkingCells::Add((pos >> 4) & 0xFFF, pos >> 20, w.byte20 >> 4, value);
     }
 
-    int idx = ListGroup(flag) + ((((pos >> 4) & 0xFFF) + (pos >> 20) * 0x40) * 5);
+    int idx = ListGroup(w.flag) + ((((pos >> 4) & 0xFFF) + (pos >> 20) * 0x40) * 5);
     uint16_t old = WALK_CELL_LISTS[idx].head;
     /* the new head: previous 0, next the old head */
-    prevId = 0;
-    nextId = old;
-    WALK_CELL_LISTS[idx].head = id;
+    w.prevId = 0;
+    w.nextId = old;
+    WALK_CELL_LISTS[idx].head = w.id;
     if (old != 0)
-        WALK_OBJECTS[old]->prevId = id;
+        WALK_OBJECTS[old]->prevId = w.id;
     WALK_CELL_LISTS[idx].count = (int16_t)(WALK_CELL_LISTS[idx].count + 1);
 }
 
-/* 0x525ED0 (cdecl) */
-void CWalking::Unregister(int pos)
+/* 0x525ED0 (cdecl): unregister from the position it was registered at */
+void WalkRegistry::Unregister(WalkHeader &w, int pos)
 {
-    if ((flag & 0xDF) == 0)
+    if ((w.flag & 0xDF) == 0)
         return;
-    int stored = WALK_ID_POS[id];
+    int stored = WALK_ID_POS[w.id];
     if (stored < 0)
         return;
     pos = stored;
-    WALK_ID_POS[id] = -1;
+    WALK_ID_POS[w.id] = -1;
     int x = (pos >> 4) & 0xFFF;
 
-    if ((byte14 & 0xF) != 0) {
+    if ((w.byte14 & 0xF) != 0) {
         int value;
-        if (InfluenceValue(this, &value))
-            CWalkingCells::Add(x, pos >> 20, byte20 >> 4, -value);
+        if (InfluenceValue(w, &value))
+            CWalkingCells::Add(x, pos >> 20, w.byte20 >> 4, -value);
     }
 
-    int idx = ListGroup(flag) + ((pos >> 20) * 0x40 + x) * 5;
+    int idx = ListGroup(w.flag) + ((pos >> 20) * 0x40 + x) * 5;
     WALK_CELL_LISTS[idx].count = (int16_t)(WALK_CELL_LISTS[idx].count - 1);
-    if (prevId == 0)
-        WALK_CELL_LISTS[idx].head = nextId;
+    if (w.prevId == 0)
+        WALK_CELL_LISTS[idx].head = w.nextId;
     else
-        WALK_OBJECTS[prevId]->nextId = nextId;
-    if (nextId != 0)
-        WALK_OBJECTS[nextId]->prevId = prevId;
-    prevId = 0xFFFF; /* not listed (the int at +0x1C is 0xFFFF) */
-    nextId = 0;
+        WALK_OBJECTS[w.prevId]->nextId = w.nextId;
+    if (w.nextId != 0)
+        WALK_OBJECTS[w.nextId]->prevId = w.prevId;
+    w.prevId = 0xFFFF; /* not listed */
+    w.nextId = 0;
 }
 
-/* 0x526040 (cdecl): listed when the int at +0x1C is not 0xFFFF */
-void CWalking::UnregisterIfListed()
+/* 0x526040 (cdecl): listed when the link is not 0xFFFF */
+void WalkRegistry::UnregisterIfListed(WalkHeader &w)
 {
-    if (((uint32_t)prevId | ((uint32_t)nextId << 16)) != 0xFFFF)
-        Unregister(pos);
+    if (((uint32_t)w.prevId | ((uint32_t)w.nextId << 16)) != 0xFFFF)
+        Unregister(w, w.pos);
 }
 
-/* 0x526010 (cdecl) */
-void CWalking::Reregister()
+/* 0x526010 (cdecl): unregister if listed, then register at its own position (+0x18) */
+void WalkRegistry::Reregister(WalkHeader &w)
 {
-    if (((uint32_t)prevId | ((uint32_t)nextId << 16)) != 0xFFFF)
-        Unregister(pos);
-    Register(pos);
+    if (((uint32_t)w.prevId | ((uint32_t)w.nextId << 16)) != 0xFFFF)
+        Unregister(w, w.pos);
+    Register(w, w.pos);
 }
+
+/* the walker's header: the registry's view of the object (WalkHeader.hpp checks the offsets) */
+static WalkHeader &HeaderOf(CWalking *w)
+{
+    return *reinterpret_cast<WalkHeader *>(w);
+}
+
+void CWalking::Register(int pos) { WalkRegistry::Register(HeaderOf(this), pos); }
+void CWalking::Unregister(int pos) { WalkRegistry::Unregister(HeaderOf(this), pos); }
+void CWalking::UnregisterIfListed() { WalkRegistry::UnregisterIfListed(HeaderOf(this)); }
+void CWalking::Reregister() { WalkRegistry::Reregister(HeaderOf(this)); }
 
 /* the vtables: the base class (set while the base destructor detaches) and CWalking itself */
 #define WALK_VTBL_BASE ((void *)0x005F937C)
