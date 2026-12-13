@@ -23,7 +23,6 @@
 
 #define SITE_PILE_AMOUNT_SLOT  10     /* 0x28: the pile object's virtual slot: the amount the pile holds (no arguments) */
 
-#define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
 
 namespace game {
 namespace roles {
@@ -282,86 +281,86 @@ int CBuildingSiteRole::Stock(int kind)
 CC_THISCALL game::roles::buildings::CBuildingSiteRole *S4R_CBuildingSiteRole_Construct(game::roles::buildings::CBuildingSiteRole *self)
 {
     auto result = self->Construct();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL game::roles::buildings::CBuildingSiteRole *S4R_CBuildingSiteRole_ConstructFromStream(game::roles::buildings::CBuildingSiteRole *self, void *stream)
 {
     auto result = self->ConstructFromStream(*(msvc6::IStream *)stream);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CBuildingSiteRole_Destruct(game::roles::buildings::CBuildingSiteRole *self)
 {
     self->Destruct();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::roles::buildings::CBuildingSiteRole *S4R_CBuildingSiteRole_ScalarDeleting(game::roles::buildings::CBuildingSiteRole *self, unsigned flags)
 {
     auto result = self->ScalarDeleting(flags);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CBuildingSiteRole_TypeId(game::roles::buildings::CBuildingSiteRole *self)
 {
     auto result = self->TypeId();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint8_t S4R_CBuildingSiteRole_ReturnTrue(game::roles::buildings::CBuildingSiteRole *self)
 {
     uint8_t result = self->ReturnTrue() ? 1 : 0;
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CBuildingSiteRole_Init(game::roles::buildings::CBuildingSiteRole *self, int unused)
 {
     self->Init(unused);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CBuildingSiteRole_NoOpSlot23(game::roles::buildings::CBuildingSiteRole *self, int a, int b)
 {
     self->NoOpSlot23(a, b);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CBuildingSiteRole_ReturnZero(game::roles::buildings::CBuildingSiteRole *self)
 {
     auto result = self->ReturnZero();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CBuildingSiteRole_NoOpSlot17(game::roles::buildings::CBuildingSiteRole *self, int unused)
 {
     self->NoOpSlot17(unused);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL uint8_t S4R_CBuildingSiteRole_ReturnTrueSlot19(game::roles::buildings::CBuildingSiteRole *self, int a, int b)
 {
     uint8_t result = self->ReturnTrueSlot19(a, b) ? 1 : 0;
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint16_t S4R_CBuildingSiteRole_PileIdOf(game::roles::buildings::CBuildingSiteRole *self, int kind)
 {
     auto result = self->PileIdOf(kind);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CBuildingSiteRole_Stock(game::roles::buildings::CBuildingSiteRole *self, int kind)
 {
     auto result = self->Stock(kind);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }

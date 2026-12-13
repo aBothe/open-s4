@@ -114,83 +114,82 @@ void CDarkTempleRole::NoOpSlot23(int a, int b)
 }
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
-#define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
 
 CC_THISCALL int S4R_CDarkTempleRole_TypeId(game::roles::buildings::CDarkTempleRole *self)
 {
     auto result = self->TypeId();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CDarkTempleRole_Kind(game::roles::buildings::CDarkTempleRole *self)
 {
     auto result = self->Kind();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL game::roles::buildings::CDarkTempleRole *S4R_CDarkTempleRole_ScalarDeleting(game::roles::buildings::CDarkTempleRole *self, unsigned flags)
 {
     auto result = self->ScalarDeleting(flags);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CDarkTempleRole_Destruct(game::roles::buildings::CDarkTempleRole *self)
 {
     self->Destruct();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CDarkTempleRole_SetTypeEntry(game::roles::buildings::CDarkTempleRole *self, game::simulation::CBuilding *building)
 {
     self->SetTypeEntry(building);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL uint8_t S4R_CDarkTempleRole_ReturnTrueSlot10(game::roles::buildings::CDarkTempleRole *self)
 {
     bool r = self->ReturnTrueSlot10();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
 }
 
 CC_THISCALL uint8_t S4R_CDarkTempleRole_ReturnTrueSlot11(game::roles::buildings::CDarkTempleRole *self)
 {
     bool r = self->ReturnTrueSlot11();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
 }
 
 CC_THISCALL uint8_t S4R_CDarkTempleRole_ReturnFalseSlot13(game::roles::buildings::CDarkTempleRole *self, int unused)
 {
     bool r = self->ReturnFalseSlot13(unused);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
 }
 
 CC_THISCALL uint8_t S4R_CDarkTempleRole_ReturnFalseSlot14(game::roles::buildings::CDarkTempleRole *self, int unused)
 {
     bool r = self->ReturnFalseSlot14(unused);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
 }
 
 CC_THISCALL void S4R_CDarkTempleRole_NoOpSlot17(game::roles::buildings::CDarkTempleRole *self, int unused)
 {
     self->NoOpSlot17(unused);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CDarkTempleRole_NoOpSlot22(game::roles::buildings::CDarkTempleRole *self, int a, int b)
 {
     self->NoOpSlot22(a, b);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CDarkTempleRole_NoOpSlot23(game::roles::buildings::CDarkTempleRole *self, int a, int b)
 {
     self->NoOpSlot23(a, b);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }

@@ -112,7 +112,6 @@ uint16_t &CGeologistRole::Word2C()
 }
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
-#define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
 
 CC_THISCALL game::roles::settlers::CGeologistRole *S4R_CGeologistRole_Construct(game::roles::settlers::CGeologistRole *self)
 {
@@ -122,54 +121,54 @@ CC_THISCALL game::roles::settlers::CGeologistRole *S4R_CGeologistRole_Construct(
 CC_THISCALL int S4R_CGeologistRole_TypeId(game::roles::settlers::CGeologistRole *self)
 {
     auto result = self->TypeId();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CGeologistRole_Kind(game::roles::settlers::CGeologistRole *self)
 {
     auto result = self->Kind();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CGeologistRole_BeginWalk(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler)
 {
     self->BeginWalk(settler);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::movement::CWalking *S4R_CGeologistRole_CreateWalk(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler)
 {
     auto result = self->CreateWalk(settler);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint32_t S4R_CGeologistRole_Flags(game::roles::settlers::CGeologistRole *self)
 {
     auto result = self->Flags();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint32_t S4R_CGeologistRole_SetFlags(game::roles::settlers::CGeologistRole *self, uint32_t value)
 {
     auto result = self->SetFlags(value);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint32_t S4R_CGeologistRole_AddFlags(game::roles::settlers::CGeologistRole *self, uint32_t bits)
 {
     auto result = self->AddFlags(bits);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint32_t S4R_CGeologistRole_ClearFlags(game::roles::settlers::CGeologistRole *self, uint32_t bits)
 {
     auto result = self->ClearFlags(bits);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }

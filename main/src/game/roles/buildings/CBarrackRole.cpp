@@ -108,71 +108,71 @@ void CBarrackRole::SelectFootprint(game::simulation::ObjectBase *obj)
 CC_THISCALL game::roles::IBuildingRole *S4R_CBarrackRole_ScalarDeleting(game::roles::buildings::CBarrackRole *self, unsigned flags)
 {
     game::roles::IBuildingRole *r = self->ScalarDeleting(flags);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
 CC_THISCALL void S4R_CBarrackRole_DestructorBody(game::roles::buildings::CBarrackRole *self)
 {
     self->DestructorBody();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CBarrackRole_TypeId(game::roles::buildings::CBarrackRole *self)
 {
     int r = self->TypeId();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
 CC_THISCALL uint8_t S4R_CBarrackRole_ReturnTrueSlot10(game::roles::buildings::CBarrackRole *self)
 {
     bool r = self->ReturnTrueSlot10();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
 }
 
 CC_THISCALL uint8_t S4R_CBarrackRole_ReturnTrueSlot11(game::roles::buildings::CBarrackRole *self)
 {
     bool r = self->ReturnTrueSlot11();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
 }
 
 CC_THISCALL void S4R_CBarrackRole_NoOpSlot17(game::roles::buildings::CBarrackRole *self, int unused)
 {
     self->NoOpSlot17(unused);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL uint8_t S4R_CBarrackRole_ReturnTrueSlot19(game::roles::buildings::CBarrackRole *self, int a, int b)
 {
     bool r = self->ReturnTrueSlot19(a, b);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
 }
 
 CC_THISCALL void S4R_CBarrackRole_NoOpSlot20(game::roles::buildings::CBarrackRole *self, int unused)
 {
     self->NoOpSlot20(unused);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CBarrackRole_NoOpSlot23(game::roles::buildings::CBarrackRole *self, int a, int b)
 {
     self->NoOpSlot23(a, b);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CBarrackRole_ReturnConstSlot28(game::roles::buildings::CBarrackRole *self)
 {
     int r = self->ReturnConstSlot28();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
 CC_THISCALL void S4R_CBarrackRole_SelectFootprint(game::roles::buildings::CBarrackRole *self, game::simulation::ObjectBase *obj)
 {
     self->SelectFootprint(obj);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }

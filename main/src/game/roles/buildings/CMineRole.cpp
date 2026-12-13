@@ -21,7 +21,6 @@
 #define MINE_DESTROY_BODY ((void (CC_THISCALL *)(void *))0x00434B50)
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
-#define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
 
 namespace game {
 namespace roles {
@@ -92,53 +91,53 @@ void CMineRole::EnsureOwnerTask(int unused)
 CC_THISCALL int S4R_CMineRole_TypeId(game::roles::buildings::CMineRole *self)
 {
     auto result = self->TypeId();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL game::roles::buildings::CMineRole *S4R_CMineRole_ScalarDeleting(game::roles::buildings::CMineRole *self, unsigned flags)
 {
     auto result = self->ScalarDeleting(flags);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CMineRole_Kind(game::roles::buildings::CMineRole *self)
 {
     auto result = self->Kind();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CMineRole_SetTableEntry(game::roles::buildings::CMineRole *self, game::simulation::ObjectBase *object)
 {
     self->SetTableEntry(object);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL uint8_t S4R_CMineRole_ReturnTrue(game::roles::buildings::CMineRole *self)
 {
     auto result = self->ReturnTrue();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint8_t S4R_CMineRole_ReturnTrue11(game::roles::buildings::CMineRole *self)
 {
     auto result = self->ReturnTrue11();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CMineRole_ReturnZero(game::roles::buildings::CMineRole *self, int unused)
 {
     auto result = self->ReturnZero(unused);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CMineRole_EnsureOwnerTask(game::roles::buildings::CMineRole *self, int unused)
 {
     self->EnsureOwnerTask(unused);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }

@@ -19,7 +19,6 @@
 #define ORIG_45B2D0  ((void (CC_THISCALL *)(void *))0x0045B2D0)
 
 /* the macro of the hook thunks: the thunk keeps its own ret N (no tail jump, see CGeologistRole.cpp) */
-#define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
 
 namespace game {
 namespace roles {
@@ -76,7 +75,7 @@ void CSaboteurRole::ResetVtable()
     *reinterpret_cast<uint32_t *>(this) = SABOTEUR_VTABLE;
     *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(this) + 0x30) = SABOTEUR_OWN_VTABLE;
     ORIG_45B2D0(this);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 }
@@ -91,33 +90,33 @@ CC_THISCALL game::roles::settlers::CSaboteurRole *S4R_CSaboteurRole_Construct(ga
 CC_THISCALL int S4R_CSaboteurRole_TypeId(game::roles::settlers::CSaboteurRole *self)
 {
     int result = self->TypeId();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CSaboteurRole_Kind(game::roles::settlers::CSaboteurRole *self)
 {
     int result = self->Kind();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL game::movement::CWalking *S4R_CSaboteurRole_CreateWalk(game::roles::settlers::CSaboteurRole *self, game::simulation::ObjectBase *settler)
 {
     auto result = self->CreateWalk(settler);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL game::roles::settlers::CSaboteurRole *S4R_CSaboteurRole_ScalarDeleting(game::roles::settlers::CSaboteurRole *self, unsigned flags)
 {
     auto result = self->ScalarDeleting(flags);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CSaboteurRole_ResetVtable(game::roles::settlers::CSaboteurRole *self)
 {
     self->ResetVtable();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }

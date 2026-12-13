@@ -30,7 +30,7 @@ void CC_STDCALL S4R_CPlayerGameData_SaveBlock(void *stream, const void *src, uin
 {
     STREAM_WRITE_DWORD(stream, size);
     STREAM_WRITE(stream, src, size);
-    __asm__ __volatile__("");  /* keeps the last call from becoming a tail jump (the ret 0xC is the function's own) */
+    S4R_NO_TAIL_JUMP();  /* keeps the last call from becoming a tail jump (the ret 0xC is the function's own) */
 }
 
 namespace game {

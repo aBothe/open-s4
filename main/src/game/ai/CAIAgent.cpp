@@ -48,7 +48,7 @@ void CC_THISCALL S4R_CAIAgent_DtorBody(CAIAgent *self)
     self->vtable = AI_VTABLE_CAIAGENT;
     if (self->parent)
         S4R_CAIScheduler_Detach(self->parent, self);
-    __asm__ __volatile__("" ::: "memory");   /* keeps the ret 0 here (no tail jump to Detach) */
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to Detach) */
 }
 
 /* 0x5030D0 (ret 4): the deleting destructor (slot 0 of the base). The body runs, then the object is freed through

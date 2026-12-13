@@ -58,7 +58,7 @@ void CC_THISCALL S4R_CStateLobbyLoadMP_dtor(CStateLobbyLoadMP *self)
     GS_DTOR_BODY(self);
     /* a barrier keeps this a call followed by its own ret (the original ends in a jump); a tail jump through a pointer
      * is what checkrets cannot follow */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4D1240: the deleting dtor: the body, then the object is freed (game_delete, 0x5AFEF6) when flags bit 0 is set. Returns this. */
@@ -74,7 +74,7 @@ CStateLobbyLoadMP *CC_THISCALL S4R_CStateLobbyLoadMP_DeletingDtor(CStateLobbyLoa
 bool CC_THISCALL S4R_CStateLobbyLoadMP_HandleEvent(CStateLobbyLoadMP *self, const engine::CEvn_Event *ev)
 {
     bool handled = GS_HANDLE_EVENT(self, ev);
-    __asm__ __volatile__("" ::: "memory"); /* no tail jump: the thunk returns with its own ret 4 */
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk returns with its own ret 4 */
     return handled;
 }
 

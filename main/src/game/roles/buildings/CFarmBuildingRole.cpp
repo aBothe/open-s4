@@ -90,66 +90,66 @@ int CFarmBuildingRole::ReturnConstSlot28()
 CC_THISCALL game::roles::IBuildingRole *S4R_CFarmBuildingRole_ScalarDeleting(game::roles::buildings::CFarmBuildingRole *self, unsigned flags)
 {
     game::roles::IBuildingRole *r = self->ScalarDeleting(flags);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
 CC_THISCALL void S4R_CFarmBuildingRole_DestructorBody(game::roles::buildings::CFarmBuildingRole *self)
 {
     self->DestructorBody();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CFarmBuildingRole_TypeId(game::roles::buildings::CFarmBuildingRole *self)
 {
     int r = self->TypeId();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
 CC_THISCALL uint8_t S4R_CFarmBuildingRole_ReturnTrueSlot10(game::roles::buildings::CFarmBuildingRole *self)
 {
     bool r = self->ReturnTrueSlot10();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
 }
 
 CC_THISCALL uint8_t S4R_CFarmBuildingRole_ReturnTrueSlot11(game::roles::buildings::CFarmBuildingRole *self)
 {
     bool r = self->ReturnTrueSlot11();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
 }
 
 CC_THISCALL int S4R_CFarmBuildingRole_ReturnZeroSlot13(game::roles::buildings::CFarmBuildingRole *self, int unused)
 {
     int r = self->ReturnZeroSlot13(unused);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
 CC_THISCALL unsigned S4R_CFarmBuildingRole_ObjectId(game::roles::buildings::CFarmBuildingRole *self, int unused)
 {
     unsigned r = self->ObjectId(unused);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
 CC_THISCALL void S4R_CFarmBuildingRole_NoOpSlot17(game::roles::buildings::CFarmBuildingRole *self, int unused)
 {
     self->NoOpSlot17(unused);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CFarmBuildingRole_NoOpSlot23(game::roles::buildings::CFarmBuildingRole *self, int a, int b)
 {
     self->NoOpSlot23(a, b);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CFarmBuildingRole_ReturnConstSlot28(game::roles::buildings::CFarmBuildingRole *self)
 {
     int r = self->ReturnConstSlot28();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }

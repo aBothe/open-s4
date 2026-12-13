@@ -342,89 +342,89 @@ void IBuildingRole::NoOpSlot31(int a, int b)
 CC_THISCALL game::roles::IBuildingRole *S4R_IBuildingRole_ScalarDeleting(game::roles::IBuildingRole *self, unsigned flags)
 {
     game::roles::IBuildingRole *r = self->ScalarDeleting(flags);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
 CC_THISCALL void S4R_IBuildingRole_Dump(game::roles::IBuildingRole *self, void *stream)
 {
     self->Dump(*(msvc6::OStream *)stream);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_IBuildingRole_BaseStep(game::roles::IBuildingRole *self, game::simulation::CBuilding *building)
 {
     self->BaseStep(building);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_IBuildingRole_Init(game::roles::IBuildingRole *self, int unused)
 {
     (void)unused; /* the original never reads the argument */
     self->Init();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_IBuildingRole_ScaledCount(game::roles::IBuildingRole *self, int n)
 {
     (void)self;
     int r = game::roles::IBuildingRole::ScaledCount(n);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r;
 }
 
 CC_THISCALL void S4R_IBuildingRole_NoOpSlot9(game::roles::IBuildingRole *self)
 {
     self->NoOpSlot9();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_IBuildingRole_NoOpSlot12(game::roles::IBuildingRole *self)
 {
     self->NoOpSlot12();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL uint8_t S4R_IBuildingRole_ReturnFalse(game::roles::IBuildingRole *self, int unused)
 {
     bool r = self->ReturnFalse(unused);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
 }
 
 CC_THISCALL void S4R_IBuildingRole_ForwardSlot14(game::roles::IBuildingRole *self, int value)
 {
     self->ForwardSlot14(value);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_IBuildingRole_NoOpSlot18(game::roles::IBuildingRole *self, int a, int b)
 {
     self->NoOpSlot18(a, b);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL uint8_t S4R_IBuildingRole_ForwardSlot18(game::roles::IBuildingRole *self, int a, int b)
 {
     bool r = self->ForwardSlot18(a, b);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return r ? 1 : 0;
 }
 
 CC_THISCALL void S4R_IBuildingRole_ForwardSlot20(game::roles::IBuildingRole *self, int unused)
 {
     self->ForwardSlot20(unused);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_IBuildingRole_NoOpSlot29(game::roles::IBuildingRole *self, int unused)
 {
     self->NoOpSlot29(unused);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_IBuildingRole_NoOpSlot31(game::roles::IBuildingRole *self, int a, int b)
 {
     self->NoOpSlot31(a, b);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }

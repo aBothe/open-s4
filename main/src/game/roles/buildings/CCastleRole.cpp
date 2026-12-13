@@ -83,7 +83,7 @@ void CCastleRole::Slot6(game::simulation::ObjectBase *obj)
 int CCastleRole::Slot27(int n)
 {
     int result = ((int (CC_THISCALL *)(void *, int))CASTLE_MILITARY_SLOT27)(this, n);
-    __asm__ __volatile__("" ::: "memory");   /* no tail jump: the thunk must end in its own ret 4 */
+    S4R_NO_TAIL_JUMP();   /* no tail jump: the thunk must end in its own ret 4 */
     return result;
 }
 
@@ -92,50 +92,49 @@ int CCastleRole::Slot27(int n)
 }
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
-#define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
 
 CC_THISCALL game::roles::buildings::CCastleRole *S4R_CCastleRole_ScalarDeleting(game::roles::buildings::CCastleRole *self, unsigned flags)
 {
     auto result = self->ScalarDeleting(flags);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CCastleRole_ReleaseBuffers(game::roles::buildings::CCastleRole *self)
 {
     self->ReleaseBuffers();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CCastleRole_TypeId(game::roles::buildings::CCastleRole *self)
 {
     auto result = self->TypeId();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CCastleRole_Kind(game::roles::buildings::CCastleRole *self)
 {
     auto result = self->Kind();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CCastleRole_SetEntry(game::roles::buildings::CCastleRole *self, game::simulation::ObjectBase *obj)
 {
     self->SetEntry(obj);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CCastleRole_Slot6(game::roles::buildings::CCastleRole *self, game::simulation::ObjectBase *obj)
 {
     self->Slot6(obj);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CCastleRole_Slot27(game::roles::buildings::CCastleRole *self, int n)
 {
     auto result = self->Slot27(n);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }

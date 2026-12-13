@@ -63,31 +63,31 @@ void CStoragePileRole::BaseDestructor()
 CC_THISCALL int S4R_CStoragePileRole_TypeId(game::roles::piles::CStoragePileRole *self)
 {
     auto result = self->TypeId();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CStoragePileRole_Save(game::roles::piles::CStoragePileRole *self, void *stream)
 {
     self->Save(*(msvc6::OStream *)stream);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CStoragePileRole_Attach(game::roles::piles::CStoragePileRole *self, game::simulation::CPile *pile)
 {
     self->Attach(pile);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::roles::piles::CStoragePileRole *S4R_CStoragePileRole_ScalarDeleting(game::roles::piles::CStoragePileRole *self, uint8_t flags)
 {
     auto result = self->ScalarDeleting(flags);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CStoragePileRole_BaseDestructor(game::roles::piles::CStoragePileRole *self)
 {
     self->BaseDestructor();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }

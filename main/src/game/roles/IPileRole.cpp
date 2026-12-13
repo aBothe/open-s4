@@ -40,7 +40,7 @@ IPileRole *IPileRole::ScalarDeleting(uint8_t flags)
     if ((flags & PILEROLE_DELETE_FLAG) != 0)
         CALL_OPERATOR_DELETE(this);
     /* no tail jump: the thunk keeps its own ret 4 (the original returns the object in eax) */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return this;
 }
 
@@ -65,6 +65,6 @@ CC_THISCALL uint8_t S4R_IPileRole_Slot18Query(game::roles::IPileRole *self, void
 CC_THISCALL game::roles::IPileRole *S4R_IPileRole_ScalarDeleting(game::roles::IPileRole *self, uint8_t flags)
 {
     game::roles::IPileRole *result = self->ScalarDeleting(flags);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }

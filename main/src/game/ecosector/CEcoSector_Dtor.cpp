@@ -115,5 +115,5 @@ void CC_THISCALL S4R_CEcoSector_Destruct(void *self)
 
     S4R_EcoSector_Release198(&s->v198);
     S4R_EcoSector_Release188(&s->v188);
-    __asm__ __volatile__("" ::: "memory"); /* keeps the last call in this function: the original's ret 0 is not a tail jump */
+    S4R_NO_TAIL_JUMP(); /* keeps the last call in this function: the original's ret 0 is not a tail jump */
 }

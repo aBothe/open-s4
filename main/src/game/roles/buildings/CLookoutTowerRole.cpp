@@ -216,97 +216,97 @@ void CLookoutTowerRole::NoOp23(int a, int b)
 CC_THISCALL int S4R_CLookoutTowerRole_TypeId(game::roles::buildings::CLookoutTowerRole *self)
 {
     int result = self->TypeId();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CLookoutTowerRole_Kind(game::roles::buildings::CLookoutTowerRole *self)
 {
     int result = self->Kind();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CLookoutTowerRole_Dump(game::roles::buildings::CLookoutTowerRole *self, void *stream)
 {
     self->Dump(*(msvc6::OStream *)stream);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::roles::IBuildingRole *S4R_CLookoutTowerRole_ScalarDeleting(game::roles::buildings::CLookoutTowerRole *self, unsigned flags)
 {
     game::roles::IBuildingRole *result = self->ScalarDeleting(flags);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CLookoutTowerRole_RunState(game::roles::buildings::CLookoutTowerRole *self, game::simulation::ObjectBase *obj)
 {
     self->RunState(obj);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CLookoutTowerRole_Animate(game::roles::buildings::CLookoutTowerRole *self, game::simulation::ObjectBase *obj, int value)
 {
     self->Animate(obj, value);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CLookoutTowerRole_Start(game::roles::buildings::CLookoutTowerRole *self, game::simulation::ObjectBase *obj)
 {
     self->Start(obj);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CLookoutTowerRole_SetEntry(game::roles::buildings::CLookoutTowerRole *self, game::simulation::ObjectBase *obj)
 {
     self->SetEntry(obj);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL uint8_t S4R_CLookoutTowerRole_StartTask(game::roles::buildings::CLookoutTowerRole *self, game::simulation::ObjectBase *obj, int unused)
 {
     bool result = self->StartTask(obj, unused);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint8_t S4R_CLookoutTowerRole_ReturnTrue(game::roles::buildings::CLookoutTowerRole *self)
 {
     bool result = self->ReturnTrue();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint8_t S4R_CLookoutTowerRole_ReturnTrue11(game::roles::buildings::CLookoutTowerRole *self)
 {
     bool result = self->ReturnTrue11();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CLookoutTowerRole_ReturnZero13(game::roles::buildings::CLookoutTowerRole *self, int unused)
 {
     int result = self->ReturnZero13(unused);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CLookoutTowerRole_ReturnZero14(game::roles::buildings::CLookoutTowerRole *self, int unused)
 {
     int result = self->ReturnZero14(unused);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CLookoutTowerRole_NoOp17(game::roles::buildings::CLookoutTowerRole *self, int unused)
 {
     self->NoOp17(unused);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CLookoutTowerRole_NoOp23(game::roles::buildings::CLookoutTowerRole *self, int a, int b)
 {
     self->NoOp23(a, b);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }

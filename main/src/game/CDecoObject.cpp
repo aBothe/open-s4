@@ -84,7 +84,7 @@ void CDecoObject::DestructInterface()
     elementsEnd = 0;
     elementsLimit = 0;
     ObjectBase::Destruct();
-    __asm__ __volatile__("" ::: "memory");   /* keeps the base destructor's ret 0 in this function (no tail jump) */
+    S4R_NO_TAIL_JUMP();   /* keeps the base destructor's ret 0 in this function (no tail jump) */
 }
 
 /* 0x40D750 (thiscall, one argument: the flags; ret 4): the interface's scalar deleting destructor (slot 2 of 0x5C24AC) */

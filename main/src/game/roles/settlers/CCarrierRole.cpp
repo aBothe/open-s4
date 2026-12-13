@@ -149,7 +149,7 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
     }
     ReleaseBase(settler, value);
     /* no tail jump: the hook thunk keeps its own ret 8 (checkrets cannot follow a jump through eax) */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* states 10 and 37 (0x445A9A): one walk step by the stored offsets; the flag 0x2000 when the state is 0x25 */

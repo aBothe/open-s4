@@ -123,84 +123,83 @@ int CGatherBuildingRole::ReturnSixSlot28()
 }
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
-#define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
 
 CC_THISCALL void S4R_CGatherBuildingRole_Destruct(game::roles::buildings::CGatherBuildingRole *self)
 {
     self->Destruct();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::roles::buildings::CGatherBuildingRole *S4R_CGatherBuildingRole_ScalarDeleting(game::roles::buildings::CGatherBuildingRole *self, unsigned flags)
 {
     auto result = self->ScalarDeleting(flags);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CGatherBuildingRole_Dump(game::roles::buildings::CGatherBuildingRole *self, void *stream)
 {
     self->Dump(*(msvc6::OStream *)stream);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CGatherBuildingRole_TypeId(game::roles::buildings::CGatherBuildingRole *self)
 {
     auto result = self->TypeId();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint8_t S4R_CGatherBuildingRole_Start(game::roles::buildings::CGatherBuildingRole *self, game::simulation::ObjectBase *building, int id)
 {
     auto result = self->Start(building, id);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint8_t S4R_CGatherBuildingRole_ReturnTrueSlot11(game::roles::buildings::CGatherBuildingRole *self)
 {
     auto result = self->ReturnTrueSlot11();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint8_t S4R_CGatherBuildingRole_ReturnTrueSlot10(game::roles::buildings::CGatherBuildingRole *self)
 {
     auto result = self->ReturnTrueSlot10();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint32_t S4R_CGatherBuildingRole_ReturnZeroSlot13(game::roles::buildings::CGatherBuildingRole *self, int unused)
 {
     auto result = self->ReturnZeroSlot13(unused);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint32_t S4R_CGatherBuildingRole_FoundIdSlot14(game::roles::buildings::CGatherBuildingRole *self, int unused)
 {
     auto result = self->FoundIdSlot14(unused);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CGatherBuildingRole_NoOpSlot17(game::roles::buildings::CGatherBuildingRole *self, int unused)
 {
     self->NoOpSlot17(unused);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CGatherBuildingRole_NoOpSlot23(game::roles::buildings::CGatherBuildingRole *self, int a, int b)
 {
     self->NoOpSlot23(a, b);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CGatherBuildingRole_ReturnSixSlot28(game::roles::buildings::CGatherBuildingRole *self)
 {
     auto result = self->ReturnSixSlot28();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }

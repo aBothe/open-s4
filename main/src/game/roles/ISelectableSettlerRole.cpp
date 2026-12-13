@@ -11,7 +11,6 @@
 #define ISELECTABLE_BASE_VTABLE  0x005C67A8
 
 /* the macro of the hook thunks: the thunk keeps its own ret N (no tail jump, see CGeologistRole.cpp) */
-#define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
 
 namespace game {
 namespace roles {
@@ -122,73 +121,73 @@ CC_THISCALL game::roles::ISelectableSettlerRole *S4R_ISelectableSettlerRole_Cons
 CC_THISCALL void S4R_ISelectableSettlerRole_SetWord20(game::roles::ISelectableSettlerRole *self, int value)
 {
     self->SetWord20((uint16_t)value);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL uint8_t S4R_ISelectableSettlerRole_ReturnFalse(game::roles::ISelectableSettlerRole *self)
 {
     uint8_t result = self->ReturnFalse() ? 1 : 0;
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_ISelectableSettlerRole_ReturnZero(game::roles::ISelectableSettlerRole *self)
 {
     int result = self->ReturnZero();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint32_t S4R_ISelectableSettlerRole_Flags(game::roles::ISelectableSettlerRole *self)
 {
     uint32_t result = self->Flags();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint32_t S4R_ISelectableSettlerRole_SetFlags(game::roles::ISelectableSettlerRole *self, uint32_t value)
 {
     uint32_t result = self->SetFlags(value);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint32_t S4R_ISelectableSettlerRole_AddFlags(game::roles::ISelectableSettlerRole *self, uint32_t bits)
 {
     uint32_t result = self->AddFlags(bits);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint32_t S4R_ISelectableSettlerRole_ClearFlags(game::roles::ISelectableSettlerRole *self, uint32_t bits)
 {
     uint32_t result = self->ClearFlags(bits);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_ISelectableSettlerRole_SetByKind(game::roles::ISelectableSettlerRole *self, int kind, int value)
 {
     self->SetByKind(kind, value);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL uint32_t S4R_ISelectableSettlerRole_GetByKind(game::roles::ISelectableSettlerRole *self, int kind)
 {
     uint32_t result = self->GetByKind(kind);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_ISelectableSettlerRole_ResetBaseVtable(game::roles::ISelectableSettlerRole *self)
 {
     self->ResetBaseVtable();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::roles::ISelectableSettlerRole *S4R_ISelectableSettlerRole_ScalarDeleting(game::roles::ISelectableSettlerRole *self, unsigned flags)
 {
     auto result = self->ScalarDeleting(flags);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }

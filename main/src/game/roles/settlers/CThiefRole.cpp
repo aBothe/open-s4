@@ -393,13 +393,13 @@ CC_THISCALL void S4R_CThiefRole_ResetQueue(game::roles::settlers::CThiefRole *se
 CC_THISCALL void S4R_CThiefRole_RandomWalk(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler)
 {
     self->RandomWalk(settler);
-    __asm__ __volatile__("" ::: "memory"); /* no tail jump: the thunk must end in its own ret N (checkrets) */
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
 }
 
 CC_THISCALL void S4R_CThiefRole_LogicUpdate(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler)
 {
     self->LogicUpdate(settler);
-    __asm__ __volatile__("" ::: "memory"); /* no tail jump: the thunk must end in its own ret N (checkrets) */
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
 }
 
 CC_THISCALL int S4R_CThiefRole_RoleId(game::roles::settlers::CThiefRole *self)

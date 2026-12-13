@@ -59,7 +59,7 @@ void CShamanRole::DestructorBody()
     secondaryVtbl = reinterpret_cast<void *>(SHAMAN_VTABLE_BASE2);
     ORIG_45B2D0(this);
     /* no tail jump here either: the call keeps the body's own return */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x459B40 (thiscall, one argument: the flags; ret 4) */
@@ -128,59 +128,58 @@ void *CShamanRole::SecondaryBase()
 }
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
-#define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
 
 CC_THISCALL game::roles::settlers::CShamanRole *S4R_CShamanRole_Ctor(game::roles::settlers::CShamanRole *self)
 {
     auto result = self->Construct();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CShamanRole_DestructorBody(game::roles::settlers::CShamanRole *self)
 {
     self->DestructorBody();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::roles::settlers::CShamanRole *S4R_CShamanRole_ScalarDelete(game::roles::settlers::CShamanRole *self, unsigned flags)
 {
     auto result = self->ScalarDelete(flags);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CShamanRole_TypeId(game::roles::settlers::CShamanRole *self)
 {
     auto result = self->TypeId();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CShamanRole_Kind(game::roles::settlers::CShamanRole *self)
 {
     auto result = self->Kind();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL game::movement::CWalking *S4R_CShamanRole_CreateWalk(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
 {
     auto result = self->CreateWalk(settler);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CShamanRole_BeginWalk(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
 {
     self->BeginWalk(settler);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL uint8_t S4R_CShamanRole_Release(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler, int value)
 {
     auto result = self->Release(settler, value);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
@@ -190,6 +189,6 @@ CC_THISCALL void *S4R_CShamanRole_SecondaryBase(game::roles::settlers::CShamanRo
     if (self == nullptr)
         return nullptr;
     auto result = self->SecondaryBase();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }

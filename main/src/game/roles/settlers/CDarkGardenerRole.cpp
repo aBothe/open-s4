@@ -114,7 +114,7 @@ int CDarkGardenerRole::TypeId()
 CC_THISCALL void S4R_CDarkGardenerRole_QueueStep(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler)
 {
     self->QueueStep(settler);
-    __asm__ __volatile__("" ::: "memory"); /* no tail jump: the thunk must end in its own ret N (checkrets) */
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
 }
 
 CC_THISCALL void S4R_CDarkGardenerRole_ResetQueue(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler)

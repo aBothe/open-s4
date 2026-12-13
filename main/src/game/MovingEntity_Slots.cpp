@@ -37,7 +37,7 @@ void MovingEntity::Destruct()
     dword3C = 0;
     dword40 = 0;
     ObjectBase::Destruct();
-    __asm__ __volatile__("" ::: "memory");   /* keeps the base destructor's ret 0 in this function (no tail jump) */
+    S4R_NO_TAIL_JUMP();   /* keeps the base destructor's ret 0 in this function (no tail jump) */
 }
 
 /* 0x479CB0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
@@ -66,7 +66,7 @@ void MovingEntity::WalkTo(int pos, int flags)
 {
     game::movement::CWalking *w = walker;
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(w, 2))(w, pos, flags);
-    __asm__ __volatile__("" ::: "memory");   /* keeps the ret 8 of this function (no tail jump; the callee pops its own two arguments) */
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function (no tail jump; the callee pops its own two arguments) */
 }
 
 /* 0x40D740 (thiscall, one argument; ret 4): virtual slot 27. Nothing (a stub shared with other vtables) */

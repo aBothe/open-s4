@@ -95,7 +95,7 @@ __attribute__((always_inline)) void CHunterRole::Release(game::simulation::Objec
     }
     ReleaseBase(settler, value);
     /* no tail jump: the hook thunk keeps its own ret 8 (checkrets cannot follow a jump through eax) */
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 }

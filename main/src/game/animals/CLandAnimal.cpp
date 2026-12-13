@@ -123,7 +123,7 @@ void CLandAnimal::Destruct()
     ring = nullptr;
     ringCount = 0;
     LAND_BASE_DTOR(this);
-    __asm__ __volatile__("" ::: "memory");   /* keeps the base destructor's ret 0 in this function (no tail jump) */
+    S4R_NO_TAIL_JUMP();   /* keeps the base destructor's ret 0 in this function (no tail jump) */
 }
 
 /* 0x417FE0 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor. Destruct; with bit 0 of the flags the

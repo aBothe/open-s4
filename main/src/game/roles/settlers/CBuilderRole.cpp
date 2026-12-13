@@ -40,7 +40,6 @@
 #define ORIG_RTDYNAMICCAST(p, s, d)    ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)((p), 0, (s), (d), 0)
 
 /* no tail jump in the hook thunks: each ends in its own ret N (tools\checkrets.py cannot follow a jump) */
-#define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
 
 namespace game {
 namespace roles {
@@ -282,66 +281,66 @@ uint8_t &CBuilderRole::Byte2D()
 
 CC_THISCALL game::roles::settlers::CBuilderRole *S4R_CBuilderRole_Construct(game::roles::settlers::CBuilderRole *self){
     auto result = self->Construct();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL game::roles::settlers::CBuilderRole *S4R_CBuilderRole_ScalarDeleting(game::roles::settlers::CBuilderRole *self, unsigned flags){
     auto result = self->ScalarDeleting(flags);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CBuilderRole_TypeId(game::roles::settlers::CBuilderRole *self){
     auto result = self->TypeId();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CBuilderRole_Kind(game::roles::settlers::CBuilderRole *self){
     auto result = self->Kind();
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CBuilderRole_ReleaseWalk(game::roles::settlers::CBuilderRole *self, game::movement::CWalking *walk){
     self->ReleaseWalk(walk);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CBuilderRole_ReleaseWalkAndClear(game::roles::settlers::CBuilderRole *self, game::movement::CWalking *walk){
     self->ReleaseWalkAndClear(walk);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::movement::CWalking *S4R_CBuilderRole_CreateWalk(game::roles::settlers::CBuilderRole *self, game::simulation::ObjectBase *settler){
     auto result = self->CreateWalk(settler);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CBuilderRole_GetJob(game::roles::settlers::CBuilderRole *self, game::simulation::ObjectBase *settler){
     self->GetJob(settler);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CBuilderRole_QueueStep(game::roles::settlers::CBuilderRole *self, game::simulation::ObjectBase *settler){
     self->QueueStep(settler);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CBuilderRole_LogicUpdate(game::roles::settlers::CBuilderRole *self, game::simulation::ObjectBase *settler){
     self->LogicUpdate(settler);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CBuilderRole_HandleEvent(game::roles::settlers::CBuilderRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev){
     self->HandleEvent(settler, ev);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL uint8_t S4R_CBuilderRole_Release(game::roles::settlers::CBuilderRole *self, game::simulation::ObjectBase *settler, int value){
     auto result = self->Release(settler, value);
-    ROLE_NO_TAIL_JUMP();
+    S4R_NO_TAIL_JUMP();
     return result;
 }

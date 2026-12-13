@@ -133,78 +133,78 @@ void CSmallTempleRole::NoOp23(int a, int b)
 CC_THISCALL int S4R_CSmallTempleRole_TypeId(game::roles::buildings::CSmallTempleRole *self)
 {
     int result = self->TypeId();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CSmallTempleRole_Kind(game::roles::buildings::CSmallTempleRole *self)
 {
     int result = self->Kind();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CSmallTempleRole_Dump(game::roles::buildings::CSmallTempleRole *self, void *stream)
 {
     self->Dump(*(msvc6::OStream *)stream);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::roles::IBuildingRole *S4R_CSmallTempleRole_ScalarDeleting(game::roles::buildings::CSmallTempleRole *self, unsigned flags)
 {
     game::roles::IBuildingRole *result = self->ScalarDeleting(flags);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CSmallTempleRole_SetEntry(game::roles::buildings::CSmallTempleRole *self, game::simulation::ObjectBase *obj)
 {
     self->SetEntry(obj);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CSmallTempleRole_SetFlag10(game::roles::buildings::CSmallTempleRole *self, int unused, uint8_t on)
 {
     self->SetFlag10(unused, on != 0);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL uint8_t S4R_CSmallTempleRole_ReturnTrue(game::roles::buildings::CSmallTempleRole *self)
 {
     bool result = self->ReturnTrue();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL uint8_t S4R_CSmallTempleRole_ReturnTrue11(game::roles::buildings::CSmallTempleRole *self)
 {
     bool result = self->ReturnTrue11();
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CSmallTempleRole_ReturnZero13(game::roles::buildings::CSmallTempleRole *self, int unused)
 {
     int result = self->ReturnZero13(unused);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL int S4R_CSmallTempleRole_Word17C(game::roles::buildings::CSmallTempleRole *self, int unused)
 {
     int result = self->Word17C(unused);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
     return result;
 }
 
 CC_THISCALL void S4R_CSmallTempleRole_NoOp17(game::roles::buildings::CSmallTempleRole *self, int unused)
 {
     self->NoOp17(unused);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CSmallTempleRole_NoOp23(game::roles::buildings::CSmallTempleRole *self, int a, int b)
 {
     self->NoOp23(a, b);
-    __asm__ __volatile__("" ::: "memory");
+    S4R_NO_TAIL_JUMP();
 }

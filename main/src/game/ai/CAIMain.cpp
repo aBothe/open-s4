@@ -1,4 +1,4 @@
-﻿/*
+/*
  * CAIMain.cpp - CAIMain (CAIMain.hpp), the AI manager at 0x7D8FE0. Rebuilt: the constructor (0x50AE30), the
  * destructor body (0x50ADE0), Start (slot 3, 0x50AED0), Stop (slot 5, 0x50AF40), IsActive (slot 4, 0x50AF30), the
  * tick (slot 6, 0x50AFC0), the player slots 7 to 10 (0x50B020, 0x50B050, 0x50B0A0, 0x50B0C0) and the player creator
@@ -68,7 +68,7 @@ void CC_THISCALL S4R_CAIMain_DtorBody(CAIMain *self)
 {
     S4R_CAIAgent_DtorBody(self->SubObject());   /* the sub-object's base body (0x5030F0), as the original's chain does */
     FUN_005031F0_SchedulerDtor(self->Scheduler());
-    __asm__ __volatile__("" ::: "memory");   /* keeps the ret 0 here (no tail jump to the scheduler's destructor) */
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the scheduler's destructor) */
 }
 
 /* 0x50AED0 (ret 0): slot 3, Start. Stops a running manager, clears the players, starts the parts and sets the
@@ -88,7 +88,7 @@ void CC_THISCALL S4R_CAIMain_Start(CAIMain *self)
     self->evaluation.index = 1;   /* the evaluation sub-object's index (the byte the original reads as "started" is this one) */
     self->active = 1;
     FUN_00508FF0_Start();
-    __asm__ __volatile__("" ::: "memory");   /* keeps the ret 0 here (no tail jump) */
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
 }
 
 /* 0x50AF40 (ret 0): slot 5, Stop. When the manager is active: all players are removed (slot 9), the parts stop,

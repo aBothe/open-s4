@@ -72,7 +72,7 @@ void ObjectBase::Destruct()
     serial = (int)((uint32_t)serial | 0x40000000u);
     field14 = 0;
     OBJ_LINK_DTOR((void *)&field1C);
-    __asm__ __volatile__("" ::: "memory");   /* keeps the link destructor's ret 0 in this function (no tail jump) */
+    S4R_NO_TAIL_JUMP();   /* keeps the link destructor's ret 0 in this function (no tail jump) */
 }
 
 /* 0x472840 (thiscall, no arguments; ret 0): virtual slot 3. Bits 9 and 10 of the flags (+0x14) are cleared */
