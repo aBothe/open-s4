@@ -151,3 +151,20 @@ CC_THISCALL bool S4R_CFleeRole_Release(game::roles::settlers::CFleeRole *self, g
 {
     return self->Release(settler, value);
 }
+
+namespace game::roles::settlers {
+
+/* 0x449C20 (fastcall, this in ecx; ret 0; returns this): the base constructor, then the flee role's vtable (0x5C7000) at +0 */
+CFleeRole *CFleeRole::Construct()
+{
+    ISettlerRole::Construct();
+    vtable = (void *)0x005C7000;
+    return this;
+}
+
+}
+
+game::roles::settlers::CFleeRole *CC_THISCALL S4R_CFleeRole_Construct(game::roles::settlers::CFleeRole *self)
+{
+    return self->Construct();
+}

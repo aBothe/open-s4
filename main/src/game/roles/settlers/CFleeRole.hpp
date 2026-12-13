@@ -20,6 +20,10 @@ namespace settlers {
 
 class CFleeRole : public ISettlerRole {
 public:
+    /* 0x449C20 (fastcall: this in ecx; ret 0; returns this): the base constructor (ISettlerRole::Construct, 0x4586C0), then the
+       vtable 0x5C7000 at +0x00 */
+    CFleeRole *Construct();
+
     /* 0x449C50 (slot 18, thiscall, no arguments; ret 0): the role id of the flee role (0x12) */
     int RoleId() const { return 0x12; }
 
@@ -83,5 +87,6 @@ void CC_THISCALL S4R_CFleeRole_LogicStep(game::roles::settlers::CFleeRole *self,
 void CC_THISCALL S4R_CFleeRole_HandleEvent(game::roles::settlers::CFleeRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 bool CC_THISCALL S4R_CFleeRole_Slot15(game::roles::settlers::CFleeRole *self, void *arg);
 bool CC_THISCALL S4R_CFleeRole_Release(game::roles::settlers::CFleeRole *self, game::simulation::ObjectBase *settler, int value);
+game::roles::settlers::CFleeRole *CC_THISCALL S4R_CFleeRole_Construct(game::roles::settlers::CFleeRole *self);
 
 #endif
