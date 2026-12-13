@@ -8,6 +8,11 @@
 /*
  * CStateAOCampaigns.cpp - CStateAOCampaigns, the add-on campaigns menu (dialog 0 of the add-on start screens)
  */
+#include "game/states/campaigns/CStateAOCampaignRoman.hpp"
+#include "game/states/campaigns/CStateAOCampaignMayan.hpp"
+#include "game/states/campaigns/CStateAOCampaignViking.hpp"
+#include "game/states/campaigns/CStateAOCampaignTrojan.hpp"
+#include "game/states/campaigns/CStateAOCampaignsSettle.hpp"
 #include "s4.h"
 #include "addons/CAddOn.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -35,11 +40,6 @@ using ::game::states::addons::CStateAOCampaigns;
 #define CMD_AO_STATE_45         0x1F45
 #define CMD_AO_STATE_46         0x1F46
 #define CMD_AO_STATE_51         0x1F51
-#define AO_FACTORY_4BF080       ((GameStateFactory)0x004BF080)
-#define AO_FACTORY_4BECB0       ((GameStateFactory)0x004BECB0)
-#define AO_FACTORY_4C02D0       ((GameStateFactory)0x004C02D0)
-#define AO_FACTORY_4BFE10       ((GameStateFactory)0x004BFE10)
-#define AO_FACTORY_4BFA40       ((GameStateFactory)0x004BFA40)
 
 /* 0x4BF450 */
 CGameState *CC_CDECL CStateAOCampaigns::Create(int unused) { return new CStateAOCampaigns(unused); }
@@ -110,23 +110,23 @@ bool CStateAOCampaigns::HandleEvent(const CEvn_Event *ev)
         break;
     case CMD_AO_STATE_43: /* 0x1F43: the Roman campaign screen (0x4BF5E8, the icon's command) */
         SaveAILevelIfChanged();
-        PushBackState(AO_FACTORY_4BF080, 0);
+        PushBackState(&game::states::addons::CStateAOCampaignRoman::Create, 0);
         break;
     case CMD_AO_STATE_44: /* 0x1F44 */
         SaveAILevelIfChanged();
-        CGameStateHandler::PushState(AO_FACTORY_4BECB0, 0);
+        CGameStateHandler::PushState(&game::states::addons::CStateAOCampaignMayan::Create, 0);
         break;
     case CMD_AO_STATE_45: /* 0x1F45 */
         SaveAILevelIfChanged();
-        PushBackState(AO_FACTORY_4C02D0, 0);
+        PushBackState(&game::states::addons::CStateAOCampaignViking::Create, 0);
         break;
     case CMD_AO_STATE_46: /* 0x1F46 */
         SaveAILevelIfChanged();
-        CGameStateHandler::PushState(AO_FACTORY_4BFE10, 0);
+        CGameStateHandler::PushState(&game::states::addons::CStateAOCampaignTrojan::Create, 0);
         break;
     case CMD_AO_STATE_51: /* 0x1F51 */
         SaveAILevelIfChanged();
-        CGameStateHandler::PushStateInlined(AO_FACTORY_4BFA40, 0);
+        CGameStateHandler::PushStateInlined(&game::states::addons::CStateAOCampaignsSettle::Create, 0);
         break;
     default:
         return false;

@@ -21,6 +21,7 @@
 #include "game/ai/AIStreamCalls.hpp"
 #include "game/ai/CAIAgent.hpp"
 #include "game/ai/CAIAgentGlobalSuicideMission.hpp"
+#include "game/CObjectLists.hpp"
 
 using game::ai::CAIAgent;
 using game::ai::CAIAgentGlobalSuicideMission;
@@ -51,7 +52,6 @@ using game::ai::stream::StreamWriteTag;
 #define FUN_0051DA40_Search      ((uint8_t (CC_CDECL *)(int32_t *out, int32_t x, int32_t y, int32_t range, uint32_t mask))0x0051DA40)
 #define FUN_005149F0_Flag        ((uint8_t (CC_THISCALL *)(void *obj, uint32_t arg))0x005149F0)
 #define FUN_00514A30_Position    ((void (CC_THISCALL *)(void *obj, int32_t *x, int32_t *y))0x00514A30)
-#define FUN_00426020_Find        ((uint32_t (CC_THISCALL *)(void *obj, uint32_t kind, int32_t x))0x00426020)
 #define G_426020_OBJECT          ((void *)0x006E4F80)     /* the object of 0x426020 (its ecx) */
 
 namespace game::ai {
@@ -135,7 +135,7 @@ uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uin
     uint32_t reference = FUN_005080F0_Cell(g_cellStride * static_cast<uint32_t>(y) + static_cast<uint32_t>(x));
     uint32_t bestId = 0;
     int32_t bestDist = 0x4000;
-    uint32_t id = FUN_00426020_Find(G_426020_OBJECT, kind, x);
+    uint32_t id = S4R_CObjectLists_FirstObject(reinterpret_cast<game::simulation::CObjectLists *>(G_426020_OBJECT), static_cast<int>(kind), static_cast<int>(x));
     if (id == 0)
         return 0;
     do {

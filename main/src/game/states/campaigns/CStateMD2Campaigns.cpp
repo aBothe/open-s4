@@ -9,6 +9,7 @@
  * CStateMD2Campaigns.cpp - CStateMD2Campaigns, the Mission CD 2 campaigns menu (dialog 0 of the Mission CD 2 start screens,
  * procedure 0x544550). The buttons send events 0x232A..0x232D (missions of the campaigns) and 0x232F (back).
  */
+#include "game/states/campaigns/CStateMD2Briefing.hpp"
 #include "s4.h"
 #include "addons/CMissionCD2.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -48,7 +49,6 @@ using ::game::states::addons::CStateMD2Campaigns;
 #define MD2C_CAMPAIGN_12        0x12
 #define MD2C_CAMPAIGN_13        0x13
 #define MD2C_CAMPAIGN_14        0x14
-#define MD2C_BRIEFING_FACTORY   ((GameStateFactory)0x004D6210) /* CStateMD2Briefing::Create (not rebuilt yet) */
 #define MD2C_MAIN_SCREEN_PROC   S4R_MainScreenDialogProc       /* 0x540420 */
 #define MD2C_INIT_TEXT_FIRST    0x18                           /* the value of g_campaignMenu_7B44F0 stored by the ctor */
 
@@ -212,25 +212,25 @@ bool CStateMD2Campaigns::HandleEvent(const CEvn_Event *ev)
     case MD2C_EV_CAMPAIGN_11: { /* 0x231F: campaign 0x11, pushed at the end of the list */
         SaveAILevelIfChanged();
         int param = (int)((ev->wParam << 16) | MD2C_CAMPAIGN_11);
-        PushBackState(MD2C_BRIEFING_FACTORY, param);
+        PushBackState(&game::states::addons::CStateMD2Briefing::Create, param);
         break;
     }
     case MD2C_EV_CAMPAIGN_12: { /* 0x2320: campaign 0x12, pushed after the current state */
         SaveAILevelIfChanged();
         int param = (int)((ev->wParam << 16) | MD2C_CAMPAIGN_12);
-        CGameStateHandler::PushState(MD2C_BRIEFING_FACTORY, param);
+        CGameStateHandler::PushState(&game::states::addons::CStateMD2Briefing::Create, param);
         break;
     }
     case MD2C_EV_CAMPAIGN_13: { /* 0x232C: campaign 0x13 */
         SaveAILevelIfChanged();
         int param = (int)((ev->wParam << 16) | MD2C_CAMPAIGN_13);
-        CGameStateHandler::PushState(MD2C_BRIEFING_FACTORY, param);
+        CGameStateHandler::PushState(&game::states::addons::CStateMD2Briefing::Create, param);
         break;
     }
     case MD2C_EV_CAMPAIGN_14: { /* 0x232D: campaign 0x14, the original pushes it inline (PushStateInlined) */
         SaveAILevelIfChanged();
         int param = (int)((ev->wParam << 16) | MD2C_CAMPAIGN_14);
-        CGameStateHandler::PushStateInlined(MD2C_BRIEFING_FACTORY, param);
+        CGameStateHandler::PushStateInlined(&game::states::addons::CStateMD2Briefing::Create, param);
         break;
     }
     case MD2C_CMD_BACK: /* 0x232F: back to the main menu's screens */

@@ -10,6 +10,7 @@
  * procedure 0x549D70). Same code as CStateMD2Campaigns (the Mission CD 2 version), with the Mission CD 3 constants: the
  * events 0x251E..0x2522, the campaigns 0x15..0x18, and the control ids 0xB78.. (no progress-driven visibility).
  */
+#include "game/states/campaigns/CStateXMD3Briefing.hpp"
 #include "s4.h"
 #include "addons/CMissionCD3.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -34,7 +35,6 @@ using ::game::states::addons::CStateXMD3Campaigns;
 #define XMD3C_CTRL_LEVEL1        0xB79
 #define XMD3C_CLICK_COUNT        19
 #define XMD3C_MAIN_SCREEN_PROC   S4R_MainScreenDialogProc       /* 0x540420 */
-#define XMD3C_BRIEFING_FACTORY   ((GameStateFactory)0x004DE3A0) /* CStateXMD3Briefing::Create (not rebuilt yet) */
 
 /* the events (CEvn_Event type) of the buttons and of the campaign states */
 #define XMD3C_EV_MISSION_1E      0x251E   /* controls 0xB7B..0xB7E (wParam 0..3): no handler here */
@@ -158,25 +158,25 @@ bool CStateXMD3Campaigns::HandleEvent(const CEvn_Event *ev)
     case XMD3C_EV_CAMPAIGN_15: { /* 0x2513: campaign 0x15, pushed at the end of the list */
         SaveAILevelIfChanged();
         int param = (int)((ev->wParam << 16) | XMD3C_CAMPAIGN_15);
-        PushBackState(XMD3C_BRIEFING_FACTORY, param);
+        PushBackState(&game::states::addons::CStateXMD3Briefing::Create, param);
         break;
     }
     case XMD3C_EV_CAMPAIGN_16: { /* 0x2514: campaign 0x16, pushed after the current state */
         SaveAILevelIfChanged();
         int param = (int)((ev->wParam << 16) | XMD3C_CAMPAIGN_16);
-        CGameStateHandler::PushState(XMD3C_BRIEFING_FACTORY, param);
+        CGameStateHandler::PushState(&game::states::addons::CStateXMD3Briefing::Create, param);
         break;
     }
     case XMD3C_EV_CAMPAIGN_17: { /* 0x2520: campaign 0x17 */
         SaveAILevelIfChanged();
         int param = (int)((ev->wParam << 16) | XMD3C_CAMPAIGN_17);
-        CGameStateHandler::PushState(XMD3C_BRIEFING_FACTORY, param);
+        CGameStateHandler::PushState(&game::states::addons::CStateXMD3Briefing::Create, param);
         break;
     }
     case XMD3C_EV_CAMPAIGN_18: { /* 0x2521: campaign 0x18, the original pushes it inline (PushStateInlined) */
         SaveAILevelIfChanged();
         int param = (int)((ev->wParam << 16) | XMD3C_CAMPAIGN_18);
-        CGameStateHandler::PushStateInlined(XMD3C_BRIEFING_FACTORY, param);
+        CGameStateHandler::PushStateInlined(&game::states::addons::CStateXMD3Briefing::Create, param);
         break;
     }
     case XMD3C_CMD_BACK: /* 0x2522: back to the main menu's screens */

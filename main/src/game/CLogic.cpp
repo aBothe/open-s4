@@ -22,6 +22,7 @@
 #include "game/CLogic.hpp"
 #include "game/CGameType.hpp"
 #include "game/CStatistic.hpp"
+#include "game/MapCells.hpp"
 #include "game/states/CStateGame.hpp"
 using game::CGameType;
 using game::simulation::CStatistic;
@@ -65,7 +66,6 @@ using game::simulation::CLogic;
 #define FUN_004c73f0_KeyFlags        ((uint8_t (CC_THISCALL *)(void *))0x004C73F0) /* 4 shift, 8 ctrl, 0x10 alt? */
 #define FUN_004ca970_ViewCentre      ((void (CC_THISCALL *)(void *, int *x, int *y))0x004CA970)
 #define FUN_00401ad0                 ((void (CC_CDECL *)(int cell))0x00401AD0)
-#define FUN_0040fc80                 ((bool (CC_THISCALL *)(void *, int cell))0x0040FC80)
 #define FUN_0040fcc0                 ((void (CC_THISCALL *)(void *, int cell, int))0x0040FCC0)
 
 #define LG_INT(off)  (*(int *)((char *)this + (off)))
@@ -142,7 +142,7 @@ void CLogic::SpreadLevels()
             }
         }
         unsigned r = NextRandom() >> 16;
-        if (r < 0x11EB && FUN_0040fc80(g_mapCellObjects, cell))
+        if (r < 0x11EB && S4R_CellObjectInRange(cell))
             g_mapWord[cell] = 0;
         if (r < 0x1EB8)
             FUN_0040fcc0(g_mapCellObjects, cell, 0);

@@ -14,6 +14,7 @@
  * 0x549450, DialogProc 0x549480, text copies 0x4D3D90 / 0x4D3ED0 / 0x4D4010 / 0x4D4150 (all original addresses).
  * Still original: the registry check 0x4D4290 (ret 0x10: the text by value), called by the 0x34 command.
  */
+#include "game/states/lobby/CStateLobbyConnect.hpp"
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -41,7 +42,6 @@ using ::game::states::lobby::CStateLobbyMultiplayerType;
 #define MT_CMD_BACK         0x36    /* HandleEvent case 3: the main menu is pushed (Esc sends it too) */
 #define MT_CURSOR_ON        4       /* SetCursorShape(true, 4): the busy cursor while the check runs */
 #define MT_ARROW            0       /* SetCursorShape(true, 0) */
-#define MT_STATE_CONNECT    ((GameStateFactory)0x004CBEF0) /* CStateLobbyConnect */
 #define MT_EMPTY_TEXT_PTR   ((const char *)0x006829C4)     /* "" (g_emptyText) */
 
 #define g_mtFrameInit       GAME_VAR(uint8_t, 0x007B873A) /* bit 0: the last render time is set */
@@ -123,7 +123,7 @@ bool CStateLobbyMultiplayerType::HandleEvent(const CEvn_Event *ev)
     }
     case MT_CMD_CONNECT:
         engine::IGfxEngine::Current()->SetCursorShape(true, MT_CURSOR_ON);
-        ::game::CGameStateHandler::PushState(MT_STATE_CONNECT, 1);
+        ::game::CGameStateHandler::PushState(&game::states::lobby::CStateLobbyConnect::Create, 1);
         g_stateListChanged = 1;
         return true;
     case MT_CMD_BACK:

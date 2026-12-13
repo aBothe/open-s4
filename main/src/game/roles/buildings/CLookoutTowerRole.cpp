@@ -11,6 +11,7 @@
 #include "game/ObjectIds.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/CTextMsgHandler.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "resources/CGfxManager.hpp"
 
@@ -26,7 +27,6 @@
 #define ORIG_ROLE_BASE_INIT  ((void (CC_THISCALL *)(void *, void *))0x0042A160)              /* thiscall(role, object), ret 4 */
 #define ORIG_OWNER_CALL      ((void (CC_THISCALL *)(void *, int))0x0042A3C0)                  /* thiscall(manager, 0x10), ret 4 */
 #define ORIG_AREA_CHECK      ((bool (CC_CDECL *)(int, int, int, int, int))0x0051CDB0)         /* cdecl(x, y, 0x20, 0x3C, kind) */
-#define ORIG_SHOW_MESSAGE    ((int (CC_CDECL *)(int, int, int, int))0x004F5E80)               /* CTextMsgHandler::ShowMessageAt */
 #define ORIG_ANIMATE_BASE    ((void (CC_THISCALL *)(void *, int, int))0x00429930)            /* thiscall(role, value, kind), ret 8 */
 
 /* the dump (the MSVC6 operator<< overloads, the IAT addresses as in IBuildingRole.cpp) */
@@ -121,7 +121,7 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
         void *manager = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(owner) + 0x58);
         ORIG_OWNER_CALL(manager, 0x10);
         if (kind == LOOKOUT_ALERT_KIND)
-            ORIG_SHOW_MESSAGE(LOOKOUT_TEXT_ID, kind, x, y);
+            game::CTextMsgHandler::ShowMessageAt(LOOKOUT_TEXT_ID, kind, x, y);
         flag17C = 1;
         obj->SetTaskByManager(LOOKOUT_TASK_IDLE);
         return;

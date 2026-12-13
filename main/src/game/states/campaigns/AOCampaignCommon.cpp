@@ -11,6 +11,7 @@
  * Settle 0x4BFAA0.., Trojan 0x4BFE70.., Viking 0x4C0330..) and their dialog helpers have the same code, with the
  * differences as the constants of their ScreenLayout tables.
  */
+#include "game/states/campaigns/CStateAOBriefing.hpp"
 #include "s4.h"
 #include "addons/CAddOn.hpp"
 #include "engine/IGuiEngine.hpp"
@@ -32,7 +33,6 @@ using ::game::CGameStateHandler;
 #define AO_GUI_SOUND_CLICK 2    /* GuiSound 2: a click */
 #define AO_GUI_SOUND_HOVER_ON 1 /* hover: the sound 1 when bit 16 of param is set, else 0 */
 /* the briefing of a mission: CStateAOBriefing (factory 0x4BCAD0, 16-byte object), param = wParam << 16 | campaign */
-#define AO_BRIEFING_FACTORY ((GameStateFactory)0x004BCAD0)
 #define AO_EMPTY_TEXT_PTR   ((const char *)0x006829C4) /* "" in the game's data (g_emptyText) */
 
 namespace game::states::addons::aocampaign {
@@ -100,7 +100,7 @@ bool HandleEvent(const CEvn_Event *ev, const ScreenLayout &layout)
     if (ev->type == (unsigned)layout.missionCommand) {
         if (layout.introOnFirstMission && ev->wParam == 0 && g_cfgPlayIntro == 1)
             PushBackState(STATE_VIDEO, 8); /* the intro video (index 8) before the first mission */
-        PushBackState(AO_BRIEFING_FACTORY, (int)((ev->wParam << 16) | (unsigned)layout.campaign));
+        PushBackState(&game::states::addons::CStateAOBriefing::Create, (int)((ev->wParam << 16) | (unsigned)layout.campaign));
     } else if (ev->type == (unsigned)layout.backCommand) {
         PushBackState(&::game::states::addons::CStateAOCampaigns::Create, 1);
     } else {

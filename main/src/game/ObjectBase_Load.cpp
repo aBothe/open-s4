@@ -16,6 +16,7 @@
 #include "s4.h"
 #include "game/ObjectBase.hpp"
 #include "game/EntityLoad.hpp"
+#include "game/ObjectIds.hpp"
 #include "msvc6_stream.h"
 
 namespace game::simulation {
@@ -23,7 +24,6 @@ namespace game::simulation {
 #define OBJECT_BASE_VTBL ((void *)0x005CBEE0)
 /* 0x475FE0 (cdecl: the id, the object, the flag that takes a new serial number; ret 0): the object table's registration.
    Other subsystem, kept original. */
-#define OBJECT_TABLE_REGISTER ((void (CC_CDECL *)(int, void *, int))0x00475FE0)
 
 /* the record's version (ObjectBase::Save writes 2 first; the original checks it right after the vtable is set) */
 #define OBJECT_RECORD_VERSION 2
@@ -54,7 +54,7 @@ ObjectBase *ObjectBase::Load(void *streamPtr)
     stream >> &field14;
     stream >> &serial;
     field10 = 0;
-    OBJECT_TABLE_REGISTER(static_cast<int>(id), this, 0);
+    S4R_RegisterObject(static_cast<int>(id), this, 0);
     return this;
 }
 
