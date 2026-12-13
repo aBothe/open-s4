@@ -3,17 +3,26 @@
  * @brief ISelectableSettlerRole (RTTI, vtable 0x5C80DC), the base of the selectable roles (CSoldierRole, CGeologistRole, and the constructors of CDoorRole, CDarkGardenerRole and others)
  * @details
  *   `src/game/roles/ISelectableSettlerRole.cpp` (with `ISelectableSettlerRole.hpp`)
- *   the interface: Construct (0x452C70: the settler base constructor, the vtable 0x5C80DC, the word +0x2C cleared; hooked), Load (0x452CC0: the stream constructor; calls ISettlerRole::Load 0x458710 first, then the vtable 0x5C80DC, a dword the original reads and does not use, and the word +0x2C; hooked; its EH frame has no cleanup and is not reproduced), SetWord20 (0x444A90), ReturnFalse (0x444AC0), ReturnZero (0x444AD0), the flag functions Flags, SetFlags, AddFlags, ClearFlags (0x452D90 to 0x452DD0), SetByKind (0x459410), GetByKind (0x459440), ResetBaseVtable (0x452CB0), the scalar deleting destructor (0x452C90). Original: the output (0x452D30), the goal check (0x452DF0), and the functions listed in the .cpp. Checked: checkrets 2154 hooks, 0 mismatches; dark-test seed trace identical with the Load hook skipped and on (6/6; one earlier run compared 5 lines of 6 because of timing, the rerun was 6/6).
+ *   the interface: Construct (0x452C70: the settler base constructor, the vtable 0x5C80DC, the word +0x2C cleared; hooked), Load (0x452CC0: the stream constructor; calls ISettlerRole::Load 0x458710 first, then the vtable 0x5C80DC, a dword the original reads and does not use, and the word +0x2C; hooked; its EH frame has no cleanup and is not reproduced), SetWord20 (0x444A90), ReturnFalse (0x444AC0), ReturnZero (0x444AD0), the flag functions Flags, SetFlags, AddFlags, ClearFlags (0x452D90 to 0x452DD0), SetByKind (0x459410), GetByKind (0x459440), ResetBaseVtable (0x452CB0), the scalar deleting destructor (0x452C90). Original: the output (0x452D30), and the functions listed in the .cpp. Checked: checkrets 2154 hooks, 0 mismatches; dark-test seed trace identical with the Load hook skipped and on (6/6; one earlier run compared 5 lines of 6 because of timing, the rerun was 6/6).
  */
 
 /* ISelectableSettlerRole.cpp - ISelectableSettlerRole (ISelectableSettlerRole.hpp): 0x444A90, 0x444AC0, 0x444AD0,
-   0x452D90, 0x452DA0, 0x452DB0, 0x452DD0 (flag word), 0x459410, 0x459440, 0x452CB0, 0x452C90.
+   0x452D90, 0x452DA0, 0x452DB0, 0x452DD0 (flag word), 0x452DF0 (goal check), 0x459410, 0x459440, 0x452CB0, 0x452C90.
    0x452CC0 (the stream constructor, Load). Not rebuilt (original code): 0x452D30 (the output
-   of the flag word), 0x452DF0 (the goal check of the settler's target), 0x458C10, 0x4597F0, 0x459260, 0x459630, 0x459860,
+   of the flag word), 0x458C10, 0x4597F0, 0x459260, 0x459630, 0x459860,
    0x459870, 0x459890, 0x459470 (ISettlerRole's base release), 0x40C510 (returns the global 0x6829F0). */
 #include "s4.h"
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/ObjectIds.hpp"
+
+/* the global pointer that the goal check reads (0x452DF0; not identified, no class yet): its dword at +8 is the
+   factor that scales the value when the goal object's flag 0x200000 is set */
+#define ADJUST_SCALE_SOURCE     0x005D78A0
+/* the byte table of the goal check (0x452DF0, not identified): one row per kind of the goal object (kind = byte
+   +0x20 & 0xF); the reduction is the first byte of the row. The row size is 385 * 8 bytes. */
+#define GOAL_REDUCE_TABLE       0x0072E8DC
+#define GOAL_REDUCE_ROW         3080
 
 /* the ISettlerRole vtable that the base destructor body stores (0x452CB0) */
 #define ISELECTABLE_BASE_VTABLE  0x005C67A8
@@ -116,6 +125,29 @@ uint32_t ISelectableSettlerRole::GetByKind(int kind)
     return 0;
 }
 
+/* 0x452DF0 (thiscall, one argument: the value; ret 4; returns an int): virtual slot 17, the goal check (see the header) */
+int ISelectableSettlerRole::AdjustForGoal(int value)
+{
+    if (value <= 0)
+        return 0;
+    game::simulation::ObjectBase *goal = g_objects[word12];
+    if (goal == nullptr)
+        return value;
+    if (static_cast<uint32_t>(goal->serial) & 0x20000000u)
+        return 0;
+    if (goal->field14 & 0x200000) {
+        uint8_t *scaleSource = *reinterpret_cast<uint8_t **>(ADJUST_SCALE_SOURCE);
+        int32_t scale = *reinterpret_cast<int32_t *>(scaleSource + 8);
+        value = static_cast<int32_t>(static_cast<uint32_t>(scale) * static_cast<uint32_t>(value)) >> 8;
+    }
+    uint32_t kind = goal->byte20 & 0xF;
+    if (kind == 3)
+        value -= 1;
+    else if (goal->word0C == 0x2C)
+        value -= *(reinterpret_cast<const uint8_t *>(GOAL_REDUCE_TABLE) + kind * GOAL_REDUCE_ROW);
+    return value > 0 ? value : 1;
+}
+
 /* 0x452CB0 (thiscall, no arguments; ret 0) */
 void ISelectableSettlerRole::ResetBaseVtable()
 {
@@ -205,6 +237,13 @@ CC_THISCALL void S4R_ISelectableSettlerRole_SetByKind(game::roles::ISelectableSe
 CC_THISCALL uint32_t S4R_ISelectableSettlerRole_GetByKind(game::roles::ISelectableSettlerRole *self, int kind)
 {
     uint32_t result = self->GetByKind(kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL int S4R_ISelectableSettlerRole_AdjustForGoal(game::roles::ISelectableSettlerRole *self, int value)
+{
+    int result = self->AdjustForGoal(value);
     S4R_NO_TAIL_JUMP();
     return result;
 }

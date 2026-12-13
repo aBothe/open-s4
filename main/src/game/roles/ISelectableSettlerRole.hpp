@@ -64,6 +64,14 @@ public:
        word at +0x14, other kinds 0 (zero-extended words). */
     uint32_t GetByKind(int kind);
 
+    /* 0x452DF0 (thiscall, one argument: the value; ret 4; returns an int): virtual slot 17, the goal check of the
+       settler's target. Returns 0 for a value <= 0 and for a goal object with flag 0x20000000 (the dword at +4);
+       returns the value when there is no goal object (the goal is the object of the id at +0x12 in the object table).
+       Otherwise the value is scaled when the goal object's flag 0x200000 (+0x14) is set, reduced by 1 for kind 3,
+       or by the row of the kind in the byte table 0x72E8DC when the goal's word +0x0C is 0x2C, and it is at least 1.
+       The names are guesses from the code. */
+    int AdjustForGoal(int value);
+
     /* 0x452CB0 (thiscall, no arguments; ret 0): the base destructor body; stores the ISettlerRole vtable 0x5C67A8 at +0 */
     void ResetBaseVtable();
 
@@ -94,6 +102,7 @@ uint32_t CC_THISCALL S4R_ISelectableSettlerRole_AddFlags(game::roles::ISelectabl
 uint32_t CC_THISCALL S4R_ISelectableSettlerRole_ClearFlags(game::roles::ISelectableSettlerRole *self, uint32_t bits);
 void CC_THISCALL S4R_ISelectableSettlerRole_SetByKind(game::roles::ISelectableSettlerRole *self, int kind, int value);
 uint32_t CC_THISCALL S4R_ISelectableSettlerRole_GetByKind(game::roles::ISelectableSettlerRole *self, int kind);
+int CC_THISCALL S4R_ISelectableSettlerRole_AdjustForGoal(game::roles::ISelectableSettlerRole *self, int value);
 void CC_THISCALL S4R_ISelectableSettlerRole_ResetBaseVtable(game::roles::ISelectableSettlerRole *self);
 game::roles::ISelectableSettlerRole *CC_THISCALL S4R_ISelectableSettlerRole_ScalarDeleting(game::roles::ISelectableSettlerRole *self, unsigned flags);
 
