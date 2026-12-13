@@ -7,8 +7,9 @@
    of the stock (slot 6, 0x45DC90).
    Rebuilt also: the logic update (slot 7, 0x45DCC0: the states 6, 21 and 22), the walk value (slot 8, 0x45DE00: the
    states 21 and 22) and the handler's cell check CellOfOwnerTeam (0x45E660, stdcall).
-   Still the original code: the handler (slot 14, 0x45E190: jump table on the event type; its helper 0x452E80 too), slot 1
-   (the dump 0x45DA60) and the stream loader constructor (0x45D900). */
+   Rebuilt also: the handler (slot 14, 0x45E190: the jump table on the event type 7, 9, 17, 24, 25; the goal sends).
+   Still the original code: slot 1 (the dump 0x45DA60), the stream loader constructor (0x45D900) and the handler's helper
+   0x452E80 (a boundary: also called from other subsystems). */
 #ifndef S4R_CTHIEFROLE_HPP
 #define S4R_CTHIEFROLE_HPP
 
@@ -86,6 +87,10 @@ public:
        (0x41B6F0, when the role's byte +0x40 is set; the byte is cleared), then the base release (0x459470). Returns false. */
     bool Release(game::simulation::ObjectBase *settler, int value);
 
+    /* 0x45E190 (slot 14, thiscall, two arguments: the settler, the event; ret 8): the goal events of the thief. The jump
+       table is on the event type (7, 9, 17, 24, 25); the other types are logged (UnknownEvent) */
+    void HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
+
     /* the role's own fields (from +0x30) */
     uint8_t  kind30;     /* +0x30: the kind byte (the loader constructor takes it from its argument; the default constructor leaves it 0, BUGS.md row 138) */
     uint8_t  pad31[3];   /* +0x31 to +0x33 */
@@ -125,5 +130,6 @@ void CC_THISCALL S4R_CThiefRole_Assign(game::roles::settlers::CThiefRole *self, 
 void CC_THISCALL S4R_CThiefRole_QueueStep(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CThiefRole_LogicStep(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler);
 bool CC_THISCALL S4R_CThiefRole_Release(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler, int value);
+void CC_THISCALL S4R_CThiefRole_HandleEvent(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 
 #endif

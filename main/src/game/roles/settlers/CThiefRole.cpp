@@ -6,6 +6,8 @@
 #include "game/EntityConstants.hpp"
 #include "game/CPileManager.hpp"
 #include "game/roles/settlers/CThiefRole.hpp"
+#include "game/roles/GoalTable.hpp"
+#include "game/ai/CAIMain.hpp"
 #include "game/CPileManager.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/CPileManager.hpp"
@@ -494,4 +496,196 @@ CC_THISCALL void S4R_CThiefRole_LogicStep(game::roles::settlers::CThiefRole *sel
 CC_THISCALL bool S4R_CThiefRole_Release(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler, int value)
 {
     return self->Release(settler, value);
+}
+
+namespace game {
+namespace roles {
+namespace settlers {
+namespace {
+
+/* the original helpers the handler calls (their addresses are the originals') */
+
+/* 0x452E80 (thiscall, the settler and the event; ret 8): true when the helper takes the event (its al is not zero) */
+bool TakenByHelper(CThiefRole *self, game::simulation::ObjectBase *settler, RoleEvent *ev)
+{
+    return (((int(CC_THISCALL *)(void *, game::simulation::ObjectBase *, RoleEvent *))0x00452E80)(self, settler, ev) & 0xFF) != 0;
+}
+
+/* 0x526010 (cdecl, the settler; ret 0): the settler's walk registration */
+void ReregisterWalk(game::simulation::ObjectBase *settler)
+{
+    ((void(CC_CDECL *)(game::simulation::ObjectBase *))0x00526010)(settler);
+}
+
+/* 0x455660 (thiscall on ROLE_STAT_OBJECT, three arguments: the settler's id, x, y; ret 0xC): the report of the call event */
+void ReportCall(uint16_t id, int x, int y)
+{
+    ((void(CC_THISCALL *)(void *, int, int, int))0x00455660)(ROLE_STAT_OBJECT, id, x, y);
+}
+
+/* 0x4AF230 (thiscall on ROLE_TAIL_OBJECT, one argument: the settler's id; ret 4) */
+void TailCall(uint16_t id)
+{
+    ((void(CC_THISCALL *)(void *, int))0x004AF230)(ROLE_TAIL_OBJECT, id);
+}
+
+/* the AI manager's virtual call at slot 0x2C (11): (event type, owner, the settler's id, the value); the original pushes
+   the value first, so it is the fourth argument */
+void AIEvent(int type, unsigned owner, uint16_t id, uint32_t value)
+{
+    void *ai = game::ai::CAIMain::Current();
+    ((void(CC_THISCALL *)(void *, int, unsigned, unsigned, uint32_t))VFUNC(ai, 11))(ai, type, owner, id, value);
+}
+
+/* the goal of the settler of its own kind (the low nibble of byte +0x20) with the word: the tail of the cases */
+void SendGoal(game::simulation::ObjectBase *settler, unsigned word)
+{
+    game::roles::GoalTable::Send(settler, settler->byte20 & 0xF, static_cast<uint16_t>(word));
+}
+
+unsigned OwnerOf(const game::simulation::ObjectBase *settler)
+{
+    return settler->byte20 >> 4;
+}
+
+/* the event type 9: the settler's task by the manager (0x470C70 with 1) */
+void CaseType9(game::simulation::ObjectBase *settler)
+{
+    settler->SetTaskByManager(1);
+}
+
+/* any other event (the default of the jump table, 0x45E48F): logged unless the settler's flag 0x20000000 is set */
+void UnknownEvent(game::simulation::ObjectBase *settler, uint32_t type)
+{
+    if ((settler->field14 & 0x20000000) != 0) {
+        return;
+    }
+    S4R_Trace("ConvertEventIntoGoal ThiefRole - unknown event %u", type);
+    settler->SetTaskByManager(1);
+}
+
+}
+
+/* 0x45E1B8 (event type 17, the sub-type 0xD only): the thief takes the cell of its owner team (or the first one) */
+void CThiefRole_Event17(CThiefRole *self, game::simulation::ObjectBase *settler, RoleEvent *ev)
+{
+    if (ev->subType != 0xD) {
+        return;
+    }
+    if (self->word14 != 0) {
+        ((void(CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(self, 16))(self, settler, -1);
+    }
+    if (TakenByHelper(self, settler, ev)) {
+        return;
+    }
+    uint32_t objectId = ev->objectId;
+    uint32_t entity = ev->entity;
+    if (CThiefRole::CellOfOwnerTeam(settler, static_cast<uint32_t>(settler->pos))) {
+        self->prevPos = settler->pos;
+    } else if (self->prevPos == 0) {
+        self->prevPos = settler->pos;
+    }
+    self->pos = static_cast<int>(entity);
+    if ((objectId & 4) != 0) {
+        SendGoal(settler, self->carry40 != 0 ? 0xE3 : 0xE4);
+        return;
+    }
+    if (CThiefRole::CellOfOwnerTeam(settler, entity)) {
+        if (self->carry40 != 0) {
+            SendGoal(settler, 0xE2);
+            return;
+        }
+    } else if (self->carry40 != 0) {
+        game::simulation::CPileManager::Instance()->DepositNear(settler->pos & 0xFFFF, settler->pos >> 16, self->carry40, 1);
+        self->carry40 = 0;
+    }
+    SendGoal(settler, 0xE1);
+}
+
+/* 0x45E3FE (event type 25): the report of the call, the registration of the walk, the settler's own goal */
+void CThiefRole_Event25(CThiefRole *self, game::simulation::ObjectBase *settler, RoleEvent *ev)
+{
+    ReportCall(settler->id, static_cast<int>(ev->entity & 0xFFFF), static_cast<int>(ev->entity) >> 16);
+    ReregisterWalk(settler);
+    settler->field14 = (settler->field14 & ~0x8000) | 0x2100;
+    game::roles::GoalTable::SendOwnGoal(settler);
+    AIEvent(0x15, OwnerOf(settler), settler->id, self->word20);
+}
+
+/* 0x45E450 (event type 7): the settler's own goal, then the AI event with the event's object */
+void CThiefRole_Event7(CThiefRole *self, game::simulation::ObjectBase *settler, RoleEvent *ev)
+{
+    settler->field14 = (settler->field14 & ~0x8000) | 0x2000;
+    game::roles::GoalTable::SendOwnGoal(settler);
+    AIEvent(0x15, OwnerOf(settler), settler->id, ev->objectId);
+}
+
+/* 0x45E2BD (event type 24): the object of the event answers the goal of the settler; the role takes its target */
+void CThiefRole_Event24(CThiefRole *self, game::simulation::ObjectBase *settler, RoleEvent *ev)
+{
+    unsigned kind = settler->byte20 & 0xF;
+    uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->word0C);
+    game::simulation::ObjectBase *obj = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4C)[ev->objectId];
+    int result = ((int(CC_THISCALL *)(void *, int, int))VFUNC(obj, 35))(obj, static_cast<uint8_t>(settler->kind), settler->id);
+    if (result == 0 || (settler->field14 & 0x3000000) == 0) {
+        settler->field14 |= 0x2000;
+        SendGoal(settler, settler->word0C);
+        return;
+    }
+    self->SetTarget(settler, result);
+    ((void(CC_THISCALL *)(void *, int))VFUNC(obj, 41))(obj, settler->id);
+    settler->field14 &= ~0x2200;
+    void *mgr = ROLE_MANAGER_OBJ;
+    ((void(CC_THISCALL *)(void *, int))VFUNC(mgr, 7))(mgr, settler->id);
+    uint16_t goalWord = game::roles::GoalTable::Word(entry, 0);
+    game::roles::GoalTable::Send(settler, kind, goalWord);
+    unsigned owner = OwnerOf(settler);
+    if (static_cast<int>(owner) == ROLE_PLAYER) {
+        TailCall(settler->id);
+    }
+    AIEvent(0x12, owner, settler->id, self->word20);
+}
+
+}
+}
+}
+
+/* 0x45E190 (thiscall, the settler and the event; ret 8): the handler of the thief's goal events. The jump table is on the
+   event type (7, 9, 17, 24, 25); the other types go to UnknownEvent. */
+void game::roles::settlers::CThiefRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
+{
+    /* the case of each event type 7..25 (index = type - 7): 0 type 7, 1 type 9, 2 type 17, 3 type 24, 4 type 25, 5 other */
+    static const uint8_t kEventCase[19] = {0, 5, 1, 5, 5, 5, 5, 5, 5, 5, 2, 5, 5, 5, 5, 5, 5, 3, 4};
+    uint32_t type = ev->type;
+    uint32_t index = type - 7;
+    if (index > 0x12) {
+        UnknownEvent(settler, type);
+        return;
+    }
+    switch (kEventCase[index]) {
+    case 0:
+        game::roles::settlers::CThiefRole_Event7(this, settler, ev);
+        break;
+    case 1:
+        CaseType9(settler);
+        break;
+    case 2:
+        game::roles::settlers::CThiefRole_Event17(this, settler, ev);
+        break;
+    case 3:
+        game::roles::settlers::CThiefRole_Event24(this, settler, ev);
+        break;
+    case 4:
+        game::roles::settlers::CThiefRole_Event25(this, settler, ev);
+        break;
+    default:
+        UnknownEvent(settler, type);
+        break;
+    }
+}
+
+CC_THISCALL void S4R_CThiefRole_HandleEvent(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev)
+{
+    self->HandleEvent(settler, ev);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
 }
