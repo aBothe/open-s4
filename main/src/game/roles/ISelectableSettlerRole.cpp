@@ -1,6 +1,6 @@
 /* ISelectableSettlerRole.cpp - ISelectableSettlerRole (ISelectableSettlerRole.hpp): 0x444A90, 0x444AC0, 0x444AD0,
    0x452D90, 0x452DA0, 0x452DB0, 0x452DD0 (flag word), 0x459410, 0x459440, 0x452CB0, 0x452C90.
-   Not rebuilt (original code): 0x452CC0 (the stream constructor, reads the flag word from a stream), 0x452D30 (the output
+   0x452CC0 (the stream constructor, Load). Not rebuilt (original code): 0x452D30 (the output
    of the flag word), 0x452DF0 (the goal check of the settler's target), 0x458C10, 0x4597F0, 0x459260, 0x459630, 0x459860,
    0x459870, 0x459890, 0x459470 (ISettlerRole's base release), 0x40C510 (returns the global 0x6829F0). */
 #include "s4.h"
@@ -22,6 +22,20 @@ ISelectableSettlerRole *ISelectableSettlerRole::Construct()
     *(void **)this = (void *)0x005C80DC;
     Word2C() = 0;
     return this;
+}
+
+/* 0x452CC0 (thiscall, one argument: the stream; ret 4; returns this): the base load (0x458710) first, then the vtable
+   0x5C80DC, a dword that the original reads into a stack slot and never uses, and the word at +0x2C. The original's
+   EH frame (state -1, handler 0x5B3668) has no cleanup of its own, so it is not reproduced: an exception passes through
+   as it does without it. */
+ISelectableSettlerRole &ISelectableSettlerRole::Load(msvc6::IStream &stream)
+{
+    ISettlerRole::Load(stream);
+    *(void **)this = (void *)0x005C80DC;
+    unsigned discarded = 0;
+    stream >> &discarded;
+    stream >> &Word2C();
+    return *this;
 }
 
 /* 0x444A90 (thiscall, one argument: the word; ret 4) */
@@ -116,6 +130,14 @@ ISelectableSettlerRole *ISelectableSettlerRole::ScalarDeleting(unsigned flags)
 CC_THISCALL game::roles::ISelectableSettlerRole *S4R_ISelectableSettlerRole_Construct(game::roles::ISelectableSettlerRole *self)
 {
     return self->Construct();
+}
+
+/* hook entry: 0x452CC0 (thiscall, one argument: the stream; ret 4); returns the role */
+void *CC_THISCALL S4R_ISelectableSettlerRole_Load(game::roles::ISelectableSettlerRole *self, void *stream)
+{
+    self->Load(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }
 
 CC_THISCALL void S4R_ISelectableSettlerRole_SetWord20(game::roles::ISelectableSettlerRole *self, int value)

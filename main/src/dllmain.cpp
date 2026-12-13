@@ -1847,6 +1847,7 @@ static const hooks::Hook kHooks[] = {
     {0x004475C0, {0x56, 0x8B, 0xF1, 0xE8, 0xF8}, (void *)S4R_CDiggerRole_Construct, "CDiggerRole::Construct"},
     {0x0044A1D0, {0x56, 0x8B, 0xF1, 0xE8, 0xE8}, (void *)S4R_CFreeWorkerRole_Construct, "CFreeWorkerRole::Construct"},
     {0x00452C70, {0x56, 0x8B, 0xF1, 0xE8, 0x48}, (void *)S4R_ISelectableSettlerRole_Construct, "ISelectableSettlerRole::Construct"},
+    {0x00452CC0, {0x6A, 0xFF, 0x68, 0x68, 0x36}, (void *)S4R_ISelectableSettlerRole_Load, "ISelectableSettlerRole::Load"},
     {0x00450550, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CMushroomFarmerRole_Construct, "CMushroomFarmerRole::Construct"},
     {0x00448050, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CDonkeyRole_Construct, "CDonkeyRole::Construct"},
     {0x0047B320, {0x8B, 0xC1, 0x56, 0x33, 0xD2}, (void *)S4R_CWarriorBehavior_Construct, "CWarriorBehavior::Construct"},
