@@ -3,14 +3,14 @@
  * @brief CShamanRole (RTTI, vtable 0x5C93A8; secondary 0x5C9390), derived from ISettlerRole; its stream loader calls the soldier's loader
  * @details
  *   `src/game/roles/settlers/CShamanRole.cpp` (with `CShamanRole.hpp`)
- *   Construct (0x459AF0), Load (0x459B80: CSoldierRole::Load 0x45B350 first, the two vtables, the version (unsigned): 1 reads nothing more, 2 reads +0x64, +0x6C, +0x70, 3 also +0x68, else ThrowSettlerLoadError), DestructorBody (0x459B60), ScalarDelete (0x459B40), TypeId (0x459B30), Kind (0x459B20), CreateWalk (0x45CFF0), BeginWalk (0x45B7D0), Release (0x45D010), SecondaryBase (0x45D050); hooked. Original: the debug dump (slot 1), the goal, the state switch, the jump tables and the goal event (listed in the .cpp). Checked: checkrets 2165 hooks, 0 mismatches; a direct load of 5-load-settlers (10 s): normal exit, no exception other than the file probes. The Load thunk did not run in that save (the log does not show a shaman), so it is verified by the stack check and by reading only.
+ *   Construct (0x459AF0), Load (0x459B80: CSoldierRole::Load 0x45B350 first, the two vtables, the version (unsigned): 1 reads nothing more, 2 reads +0x64, +0x6C, +0x70, 3 also +0x68, else ThrowSettlerLoadError), DestructorBody (0x459B60), ScalarDelete (0x459B40), TypeId (0x459B30), Kind (0x459B20), CreateWalk (0x45CFF0), BeginWalk (0x45B7D0), Release (0x45D010), SecondaryBase (0x45D050); hooked. Dump (slot 1, 0x459C60: the debug dump; its base dump 0x45B590 is still original); original: the goal, the state switch, the jump tables and the goal event (listed in the .cpp). Dump (slot 1, 0x459C60) is a debug dump: the 10 s direct load does not reach it (verified by reading and checkrets only). Checked: checkrets 2187 hooks, 0 mismatches; a direct load of 5-load-settlers (10 s): normal exit, no exception other than the file probes. The Load thunk did not run in that save (the log does not show a shaman), so it is verified by the stack check and by reading only.
  */
 
 /* CShamanRole.cpp - CShamanRole (CShamanRole.hpp): 0x459AF0 (Construct), 0x459B60 (DestructorBody), 0x459B40
    (ScalarDelete), 0x459B30 (TypeId), 0x459B20 (Kind), 0x45CFF0 (CreateWalk, slot 5), 0x45B7D0 (BeginWalk, slot 11),
    0x45D010 (Release, slot 16), 0x45D050 (SecondaryBase, slot 22).
-   0x459B80 (Load, the stream constructor, rebuilt).
-   Not rebuilt (original code, see CShamanRole.hpp): slot 1 0x459C60 (a debug dump to the ostream), slot 3 0x45B710 (the
+   0x459B80 (Load, the stream constructor, rebuilt), 0x459C60 (Dump, slot 1, the debug dump, rebuilt).
+   Not rebuilt (original code, see CShamanRole.hpp): slot 3 0x45B710 (the
    goal of a settler with the cell marks), slot 7 0x459D10 (a state switch), slot 8 0x45BE40 (a jump table), slot 9
    0x45C550 (the release step), slot 10 0x45C1E0 (the logic step, a jump table), slot 14 0x459FC0 (the goal event),
    slot 27 0x45D060 (a jump table). Shared, not owned by this class (already rebuilt for CGeologistRole): slot 23 to 26 (0x452D90,
@@ -24,11 +24,13 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
+#include "msvc6_stream.h"
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_45B200  ((void (CC_THISCALL *)(void *))0x0045B200)   /* ret 0: the base part of the constructor */
 #define ORIG_45B2D0  ((void (CC_THISCALL *)(void *))0x0045B2D0)   /* ret 0: the second base's destructor body (the original's tail jump) */
 #define ORIG_45B350  ((void (CC_THISCALL *)(void *, void *))0x0045B350)   /* ret 4: the soldier's stream loader (hooked; CSoldierRole::Load) */
+#define ORIG_45B590  ((void (CC_THISCALL *)(void *, void *))0x0045B590)   /* ret 4: the base's debug dump (not rebuilt) */
 
 #define SHAMAN_VTABLE          0x005C93A8   /* the primary vtable (+0x00) */
 #define SHAMAN_VTABLE_BASE2    0x005C9390   /* the second base's vtable (+0x30) */
@@ -84,6 +86,20 @@ CShamanRole &CShamanRole::Load(msvc6::IStream &stream)
         game::roles::ThrowSettlerLoadError();
     }
     return *this;
+}
+
+/* 0x459C60 (slot 1, thiscall, one argument: the stream; ret 4). The original's order, as in the disassembly:
+   1. the base dump 0x45B590 on the stream (called as it is);
+   2. the fields, each with a space before it and after it: the tag 3, then +0x64 (unsigned), +0x6C (int), +0x70 (int),
+      +0x68 (unsigned). The space and the value are separate operator<< calls, so the output has two spaces between fields. */
+void CShamanRole::Dump(msvc6::OStream &stream)
+{
+    ORIG_45B590(this, &stream);
+    stream << ' ' << 3u << ' ';
+    stream << ' ' << static_cast<unsigned>(field64) << ' ';
+    stream << ' ' << field6C << ' ';
+    stream << ' ' << field70 << ' ';
+    stream << ' ' << static_cast<unsigned>(field68) << ' ';
 }
 
 /* 0x459B60 (thiscall; ret 0). The original jumps to the second base's destructor body (0x45B2D0); here it is called. */
@@ -176,6 +192,13 @@ CC_THISCALL void *S4R_CShamanRole_Load(game::roles::settlers::CShamanRole *self,
     self->Load(*(msvc6::IStream *)stream);
     S4R_NO_TAIL_JUMP();
     return self;
+}
+
+/* hook entry: 0x459C60 (thiscall, one argument: the stream; ret 4) */
+CC_THISCALL void S4R_CShamanRole_Dump(game::roles::settlers::CShamanRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CShamanRole_DestructorBody(game::roles::settlers::CShamanRole *self)

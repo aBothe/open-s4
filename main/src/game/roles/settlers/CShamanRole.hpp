@@ -3,7 +3,7 @@
    at +0x30 has the vtable 0x5C9390 (RTTI offset 48). The second base's functions are shared with CSaboteurRole and
    CSoldierRole and are not rebuilt here. The fields of the second base (+0x34..+0x4F) are not known.
    Rebuilt: the constructor 0x459AF0, the stream constructor 0x459B80, the body of the destructor 0x459B60, the scalar
-   deleting destructor 0x459B40 and the slots 0 and 18 (TypeId, Kind), 5 (CreateWalk), 11 (BeginWalk), 16 (Release) and
+   deleting destructor 0x459B40 and the slots 0 and 18 (TypeId, Kind), 1 (Dump), 5 (CreateWalk), 11 (BeginWalk), 16 (Release) and
    22 (SecondaryBase). The other own slots are still the original code (see CShamanRole.cpp). */
 #ifndef S4R_CSHAMANROLE_HPP
 #define S4R_CSHAMANROLE_HPP
@@ -39,6 +39,10 @@ public:
     /* 0x459B40 (slot 2, thiscall, one argument: the flags; ret 4): the scalar deleting destructor. The destructor body runs,
        then the object is freed when bit 0 of the flags is set. Returns this */
     CShamanRole *ScalarDelete(unsigned flags);
+
+    /* 0x459C60 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. Calls the base dump 0x45B590 (original),
+       then writes the tag 3 and the fields +0x64 (unsigned), +0x6C, +0x70 (ints) and +0x68 (unsigned), each between spaces */
+    void Dump(msvc6::OStream &stream);
 
     /* 0x459B30 (slot 0, thiscall; ret 0): the role's type id (the global at 0x62BEC4) */
     int TypeId();
@@ -93,5 +97,6 @@ void CC_THISCALL S4R_CShamanRole_BeginWalk(game::roles::settlers::CShamanRole *s
 uint8_t CC_THISCALL S4R_CShamanRole_Release(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler, int value);
 void *CC_THISCALL S4R_CShamanRole_SecondaryBase(game::roles::settlers::CShamanRole *self);
 void *CC_THISCALL S4R_CShamanRole_Load(game::roles::settlers::CShamanRole *self, void *stream);
+void CC_THISCALL S4R_CShamanRole_Dump(game::roles::settlers::CShamanRole *self, void *stream);
 
 #endif
