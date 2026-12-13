@@ -386,9 +386,8 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
     case SLAVE_STATE_WALK_FLAGS: {
         /* 0x45A6C8: the position moves by the role's (short 0x0E, short 0x10); pos is packed as (y << 16) | x */
         walker->byte24 = 1;
-        uint32_t offset = static_cast<uint32_t>(static_cast<int32_t>(short10) + (pos >> 16)) << 16;
-        offset += static_cast<uint32_t>(static_cast<int32_t>(short0E));
-        pos = static_cast<int32_t>((static_cast<uint32_t>(pos) & 0xFFFF) + offset);
+        const game::MapPosition at(pos);
+        pos = game::MapPosition::Pack(at.FineX() + short0E, at.FineY() + short10);
         int flags = (stateValue == SLAVE_STATE_WALK_FLAGS) ? SLAVE_WALK_FLAGS_ALT : 0;
         walker->WalkTo(pos, flags);
         FinishWalk(settler);

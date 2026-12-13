@@ -197,9 +197,8 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
     case PRIEST_STATE_WALK: {
         /* 0x45233F: the walk on: the position moves by the (x, y) offset of the role; then the distance check */
         At<uint8_t>(settler, 0x24) = 1;
-        unsigned x = (unsigned)pos & 0xFFFF;
-        int y = pos >> 16;
-        int newPos = (int)(x + ((unsigned)((y + short10) << 16) + (unsigned)(int)short0E));
+        const game::MapPosition at(pos);
+        int newPos = game::MapPosition::Pack(at.FineX() + short0E, at.FineY() + short10);
         pos = newPos;
         game::roles::ISettlerRole::WalkSettler(settler, newPos, 0);
         state = 6;

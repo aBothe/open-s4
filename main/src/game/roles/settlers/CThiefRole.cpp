@@ -251,7 +251,8 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
             At<uint8_t>(settler, 0x24) = 1;
         else
             At<uint8_t>(settler, 0x24) = oldByte24;
-        int newPos = (int)((unsigned)pos & 0xFFFF) + (int)(((unsigned)((pos >> 16) + short10) << 16) + (unsigned)(int)short0E);
+        game::MapPosition at(pos);
+        int newPos = game::MapPosition::Pack(at.FineX() + short0E, at.FineY() + short10);
         pos = newPos;
         game::roles::ISettlerRole::WalkSettler(settler, newPos, 0);
         state = 6;
@@ -277,7 +278,8 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         if (ORIG_45E4F0(this, settler)) {
             if (oldWord26 != At<uint16_t>(settler, 0x26) || At<uint8_t>(settler, 0x24) >= (uint8_t)byte7)
                 At<uint8_t>(settler, 0x24) = 1;
-            int newPos = (int)((unsigned)pos & 0xFFFF) + (int)(((unsigned)((pos >> 16) + short10) << 16) + (unsigned)(int)short0E);
+            game::MapPosition at(pos);
+            int newPos = game::MapPosition::Pack(at.FineX() + short0E, at.FineY() + short10);
             pos = newPos;
             game::roles::ISettlerRole::WalkSettler(settler, newPos, 0x1000);
             state = 6;
