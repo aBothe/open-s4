@@ -168,10 +168,10 @@ void CAnimalManager::PlaceNearObjects(int kind, int x, int y)
     game::simulation::ObjectBase *second = g_objects[nextId];
     if (second == 0 || second->kind != game::simulation::ObjectKind::Building)
         second = 0;
-    int x1 = (uint32_t)first->pos & 0xFFFF;
-    int y1 = first->pos >> 16;
-    int x2 = (uint32_t)second->pos & 0xFFFF;
-    int y2 = second->pos >> 16;
+    int x1 = first->pos.FineX();
+    int y1 = first->pos.FineY();
+    int x2 = second->pos.FineX();
+    int y2 = second->pos.FineY();
     int mx = x1 + (x2 - x1) / 2;
     int my = y1 + (y2 - y1) / 2;
     int cell = W * my + mx;
