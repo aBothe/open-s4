@@ -29,6 +29,11 @@ public:
        +0x2C, +0x30 and +0x34 from the stream */
     CSlaveRole &Load(msvc6::IStream &stream);
 
+    /* 0x45A390 (slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The base dump 0x458920 runs first,
+       then the fields are written, each set off by a space: the constant 1 (the version the loader reads), the dword
+       +0x2C, the int +0x30 and the int +0x34 */
+    void Dump(msvc6::OStream &stream);
+
     /* 0x45A2C0 (slot 2, thiscall, one argument: the flags; ret 4): the scalar deleting destructor. The base destructor
        0x45A2E0 (ISettlerRole's, vtable 0x5C67A8) runs, then the object is freed when bit 0 of the flags is set */
     CSlaveRole *ScalarDelete(unsigned flags);
@@ -87,5 +92,6 @@ uint8_t CC_THISCALL S4R_CSlaveRole_Slot15(game::roles::settlers::CSlaveRole *sel
 int CC_THISCALL S4R_CSlaveRole_IsFree(game::roles::settlers::CSlaveRole *self);
 uint8_t CC_THISCALL S4R_CSlaveRole_Release(game::roles::settlers::CSlaveRole *self, game::simulation::ObjectBase *settler, int value);
 void *CC_THISCALL S4R_CSlaveRole_Load(game::roles::settlers::CSlaveRole *self, void *stream);
+void CC_THISCALL S4R_CSlaveRole_Dump(game::roles::settlers::CSlaveRole *self, void *stream);
 
 #endif

@@ -8,6 +8,7 @@
    The base constructor 0x4586C0 and the base destructor 0x45A2E0 (ISettlerRole) and 0x45B090 (unknown, see Release)
    are called as they are. */
 #include "s4.h"
+#include "msvc6_stream.h"
 #include "game/roles/settlers/CSlaveRole.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/ObjectIds.hpp"
@@ -67,6 +68,21 @@ CSlaveRole &CSlaveRole::Load(msvc6::IStream &stream)
     stream >> reinterpret_cast<int *>(&field30);
     stream >> reinterpret_cast<int *>(&field34);
     return *this;
+}
+
+/* the base dump 0x458920 (thiscall, one argument: the stream; ret 4), called as it is (not hooked) */
+#define ORIG_458920  ((void (CC_THISCALL *)(void *, void *))0x00458920)
+
+/* 0x45A390 (thiscall, one argument: the stream; ret 4): slot 1, the debug dump. The original writes " 1 " (the version),
+   then the three fields +0x2C, +0x30 and +0x34 as ints, each followed by a space. */
+void CSlaveRole::Dump(msvc6::OStream &stream)
+{
+    ORIG_458920(this, &stream);
+    msvc6::OStream &s = stream;
+    s << (char)(' ') << (unsigned)(1) << (char)(' ');
+    s << (char)(' ') << (int)(Dword2C()) << (char)(' ');
+    s << (char)(' ') << (int)(field30) << (char)(' ');
+    s << (char)(' ') << (int)(field34) << (char)(' ');
 }
 
 /* 0x45A2C0 (thiscall, one argument: the flags; ret 4) */
@@ -223,6 +239,13 @@ CC_THISCALL uint8_t S4R_CSlaveRole_Release(game::roles::settlers::CSlaveRole *se
     auto result = self->Release(settler, value);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* hook entry: 0x45A390 (thiscall, one argument: the stream; ret 4) */
+CC_THISCALL void S4R_CSlaveRole_Dump(game::roles::settlers::CSlaveRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* hook entry: 0x45A2F0 (thiscall, one argument: the stream; ret 4); returns the role */
