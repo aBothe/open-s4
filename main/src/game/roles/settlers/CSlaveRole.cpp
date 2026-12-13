@@ -5,7 +5,8 @@
    slot 9 0x45A840 (the release step on the +0x5C cursor), slot 10 0x45A600 (the logic step, a jump table; its state 24
    part is ReleaseTarget, and the flying entity case calls the original 0x470230, a boundary).
    Rebuilt also: slot 14 0x45A890 (the event switch, EventSwitch) and its helper 0x45B090 (ReleaseCellFlag).
-   Not rebuilt (original code, see CSlaveRole.hpp): slot 33 0x45ADB0 (a large function over the target's data).
+   Rebuilt also: slot 33 0x45ADB0 (SpiralStep, the spiral search for a building's site) and its helper 0x45B060 (ReserveCell).
+   Not rebuilt: nothing else in this class; the flying entity case of ReleaseTarget calls 0x470230 (a boundary).
    The base constructor 0x4586C0 and the base destructor 0x45A2E0 (ISettlerRole) are called as they are. */
 #include "s4.h"
 #include "msvc6_stream.h"
@@ -19,6 +20,8 @@
 #include "game/CObjectManager.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "util/HexDistance.hpp"
+#include "game/CBuilding.hpp"
+#include "game/CGameType.hpp"
 #include "game/CLogic.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/roles/CCallReport.hpp"
@@ -494,6 +497,16 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 #define SLAVE_FLAGS_REACHED    0x2200      /* the settler's flags 0x2000 and 0x200 cleared by type 28 */
 #define SLAVE_FLAG_UNHANDLED   0x80000000  /* the settler's flag the default case of the event switch sets */
 #define CELL_FLAG_CLEAR_20     0xDF        /* the cell flag bit 0x20 that 0x45B090 clears */
+#define SPIRAL_STEPS           0x23        /* slot 33 tries 0x23 spiral cells per call (the cursor +0x34 moves by one per cell) */
+#define SPIRAL_DX_DY_TABLE     0x0066E6EC  /* signed bytes dx, dy at stride 4: the spiral offsets from the centre (guess) */
+#define SPIRAL_RING_COUNT_TABLE 0x0066E5BE /* uint16 at stride 4, indexed by the site's radius: the spiral's step count (guess) */
+#define SPIRAL_SITE_TABLE      0x0072E154  /* 44-byte entries, each a pointer to a record whose first dword is the callback;
+                                               the entry is 44 * (site offset + 70 * the building's kind nibble) (guess) */
+#define BUILDING_TYPE_SPIRAL   0x31        /* the building's word +0x0C that slot 33 needs (the type is not named yet) */
+#define BUILDING_SITE_PTR      0x178       /* the building role's pointer to its site record (past the end of IBuildingRole; guess) */
+#define SITE_OFFSET_INDEX      0x1DE       /* the site's signed byte: the offset index of the spiral table (guess) */
+#define SITE_OFFSET_RADIUS     0x1EC       /* the site's dword: the radius of the spiral */
+#define RANDOM_ACCEPT_HIGH     0x20000000  /* a random draw is accepted when the high word of the new seed reaches this */
 
 /* the cell index of a packed position (y << 16 | x): y * the map width + x; the width is the global at 0x6829A8 */
 static int CellOfPos(int32_t pos)
@@ -568,6 +581,92 @@ void CSlaveRole::ReleaseCellFlag()
     *cell &= CELL_FLAG_CLEAR_20;
     Dword2C() = -1;
     field30 = -1;
+}
+
+/* 0x45B060 (thiscall, two arguments: x, y; ret 8): the mirror of ReleaseCellFlag. The dword +0x2C becomes x, +0x30 becomes y,
+   and the cell flag bit 0x20 of the cell base + width * y + x is set. */
+void CSlaveRole::ReserveCell(int x, int y)
+{
+    Dword2C() = x;
+    field30 = y;
+    uint8_t *cells = *reinterpret_cast<uint8_t **>(CELL_FLAG_BASE_PTR);
+    cells[GAME_VAR(int, 0x006829A8) * y + x] |= 0x20;
+}
+
+/* 0x45ADB0 (slot 33, thiscall, one argument: the centre object, whose position is where the spiral starts; ret 4; returns bool).
+   The target (the role's word +0x20) must be a building of type BUILDING_TYPE_SPIRAL, else false (no draw). The building's site
+   record (the pointer at the building role's +0x178) gives the spiral: the offset index (a signed byte at +0x1DE, with the
+   building's kind nibble, selects the callback record) and the radius (the dword at +0x1EC; the ring count table gives the
+   step limit). From the cursor (+0x34), up to 0x23 cells are tried: the cell (x, y) is the centre plus the spiral offset,
+   and the cell (x, y + 1) is the one reserved. A candidate is taken when x, y and y + 1 are on the map, the hex distance of
+   (x, y) from the building's position (+0x50) is at most the radius, the flag 0x20 of the cell (x, y + 1) is clear, the
+   callback (cdecl (x, y, 0)) is nonzero, and a random draw has a high word of at least 0x20000000. The cell is reserved
+   (ReserveCell (x, y + 1)) and the centre becomes the role's position target (SetTargetPos). The cursor stays at the found
+   index. When the 0x23 cells are used up it returns false without a reset; when the ring count is passed it resets the
+   cursor to 0 and returns false. ReleaseCellFlag runs first. */
+bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
+{
+    ReleaseCellFlag();
+    uint16_t targetId = word20;
+    if (targetId == 0)
+        return false;
+    game::simulation::ObjectBase *building = g_objects[targetId];
+    if (building == nullptr || building->kind != game::simulation::ObjectKind::Building || building->word0C != BUILDING_TYPE_SPIRAL)
+        return false;
+    game::simulation::CBuilding *bld = static_cast<game::simulation::CBuilding *>(building);
+    int32_t buildingPos = bld->point50;
+    int bX = buildingPos & 0xFFFF;
+    int bY = buildingPos >> 16;
+    uint8_t *site = *reinterpret_cast<uint8_t **>(reinterpret_cast<uint8_t *>(bld->role) + BUILDING_SITE_PTR);
+    int kind = building->byte20 & 0xF;
+    int offsetIndex = static_cast<int8_t>(site[SITE_OFFSET_INDEX]);
+    int radius = *reinterpret_cast<int32_t *>(site + SITE_OFFSET_RADIUS);
+    uint32_t siteRecord = *reinterpret_cast<uint32_t *>(SPIRAL_SITE_TABLE + 44 * (offsetIndex + 70 * kind));
+    uint32_t callbackAddr = *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(siteRecord));
+    auto callback = reinterpret_cast<int(CC_CDECL *)(int, int, int)>(static_cast<uintptr_t>(callbackAddr));
+    int limit = *reinterpret_cast<uint16_t *>(SPIRAL_RING_COUNT_TABLE + 4 * radius);
+    int32_t startCursor = field34;
+    int32_t end = static_cast<int32_t>(static_cast<uint32_t>(startCursor) + SPIRAL_STEPS);
+    if (startCursor >= end)
+        return false; /* kept from 0x45ADB0: only true when the cursor wraps */
+    int centreX = center->pos & 0xFFFF;
+    int centreY = center->pos >> 16;
+    int32_t cursor = startCursor;
+    for (;;) {
+        ++cursor;
+        field34 = cursor;
+        if (cursor > limit) {
+            field34 = 0;
+            return false;
+        }
+        int dx = reinterpret_cast<const int8_t *>(SPIRAL_DX_DY_TABLE)[4 * cursor];
+        int dy = reinterpret_cast<const int8_t *>(SPIRAL_DX_DY_TABLE)[4 * cursor + 1];
+        int x = centreX + dx;
+        int y = centreY + dy;
+        uint32_t w = static_cast<uint32_t>(GAME_VAR(int, 0x006829A8));
+        bool ok = static_cast<uint32_t>(x) < w && static_cast<uint32_t>(y) < w && static_cast<uint32_t>(y + 1) < w;
+        if (ok)
+            ok = util::HexDistance(x - bX, y - bY) <= radius;
+        if (ok) {
+            uint8_t *cells = *reinterpret_cast<uint8_t **>(CELL_FLAG_BASE_PTR);
+            ok = (cells[static_cast<int>(w) * (y + 1) + x] & 0x20) == 0;
+        }
+        if (ok)
+            ok = callback(x, y, 0) != 0;
+        if (ok) {
+            uint32_t seed = game::CGameType::Current()->NextRandom();
+            ok = (seed & 0xFFFF0000u) >= RANDOM_ACCEPT_HIGH;
+            if (ok) {
+                if (x == -1)
+                    return false;
+                ReserveCell(x, y + 1);
+                SetTargetPos(center, x, y + 1);
+                return true;
+            }
+        }
+        if (field34 >= end)
+            return false;
+    }
 }
 
 /* 0x45A890 (thiscall, two arguments: the settler, the event; ret 8): slot 14, the event switch of the role. The event's type
@@ -733,5 +832,20 @@ CC_THISCALL void S4R_CSlaveRole_EventSwitch(game::roles::settlers::CSlaveRole *s
 CC_THISCALL void S4R_CSlaveRole_ReleaseCellFlag(game::roles::settlers::CSlaveRole *self)
 {
     self->ReleaseCellFlag();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x45ADB0 (thiscall, one argument: the centre object; ret 4) */
+CC_THISCALL bool S4R_CSlaveRole_SpiralStep(game::roles::settlers::CSlaveRole *self, void *center)
+{
+    auto result = self->SpiralStep(static_cast<game::simulation::ObjectBase *>(center));
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* hook entry: 0x45B060 (thiscall, two arguments: x, y; ret 8) */
+CC_THISCALL void S4R_CSlaveRole_ReserveCell(game::roles::settlers::CSlaveRole *self, int x, int y)
+{
+    self->ReserveCell(x, y);
     S4R_NO_TAIL_JUMP();
 }

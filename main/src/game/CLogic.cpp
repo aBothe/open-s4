@@ -67,10 +67,7 @@ using game::simulation::CLogic;
 /* the game's random generator: seed = seed * 0x6C078965 + 1, counter + 1 */
 static unsigned NextRandom()
 {
-    unsigned *seed = (unsigned *)((uint8_t *)CGameType::Current() + 0x2C), *counter = (unsigned *)((uint8_t *)CGameType::Current() + 0x30);
-    ++*counter;
-    *seed = *seed * 0x6C078965u + 1;
-    return *seed;
+    return CGameType::Current()->NextRandom();
 }
 
 /* ------------------------------------------------------------------------ */

@@ -3,7 +3,7 @@
    Rebuilt: the constructor 0x45A270, the stream constructor 0x45A2F0, the scalar deleting destructor 0x45A2C0 and the
    slots 0 and 18 (TypeId, Kind), 1 (Dump), 3 (CleanWalk), 5 (CreateWalk), 7 (StateSwitch), 8 (CounterStep),
    9 (ReleaseStep), 10 (LogicStep), 11 (Reset), 14 (EventSwitch), 15 (Slot15), 16 (Release) and 19 (IsFree), and the
-   helper 0x45B090 (ReleaseCellFlag). Slot 33 is still the original code (see CSlaveRole.cpp). */
+   helper 0x45B090 (ReleaseCellFlag), the helper 0x45B060 (ReserveCell) and slot 33 (SpiralStep). */
 #ifndef S4R_CSLAVEROLE_HPP
 #define S4R_CSLAVEROLE_HPP
 
@@ -109,6 +109,13 @@ public:
        and sets both to -1; does nothing when x is negative. Called by Release, StateSwitch and EventSwitch */
     void ReleaseCellFlag();
 
+    /* 0x45B060 (thiscall, two arguments: x, y; ret 8): reserves the cell (x, y): +0x2C = x, +0x30 = y, cell flag 0x20 set */
+    void ReserveCell(int x, int y);
+
+    /* 0x45ADB0 (slot 33, thiscall, one argument: the centre object; ret 4; returns bool): the spiral search for the target
+       building's site (see CSlaveRole.cpp). True when a cell was reserved and the centre became the position target */
+    bool SpiralStep(game::simulation::ObjectBase *center);
+
     /* the two dwords after the settler role's 0x30 bytes (the constructor and Reset set them) */
     int32_t field30;    /* +0x30: set to -1 by the constructor and Reset (meaning not known) */
     int32_t field34;    /* +0x34: set to 0 by the constructor and Reset (meaning not known) */
@@ -142,5 +149,7 @@ void CC_THISCALL S4R_CSlaveRole_ReleaseStep(game::roles::settlers::CSlaveRole *s
 void CC_THISCALL S4R_CSlaveRole_LogicStep(game::roles::settlers::CSlaveRole *self, void *settler);
 void CC_THISCALL S4R_CSlaveRole_EventSwitch(game::roles::settlers::CSlaveRole *self, void *settler, void *event);
 void CC_THISCALL S4R_CSlaveRole_ReleaseCellFlag(game::roles::settlers::CSlaveRole *self);
+bool CC_THISCALL S4R_CSlaveRole_SpiralStep(game::roles::settlers::CSlaveRole *self, void *center);
+void CC_THISCALL S4R_CSlaveRole_ReserveCell(game::roles::settlers::CSlaveRole *self, int x, int y);
 
 #endif
