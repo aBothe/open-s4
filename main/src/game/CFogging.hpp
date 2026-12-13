@@ -17,10 +17,29 @@ namespace game {
  * revealed (some magic powers reveal more). A revealed cell outside the ecosector can become unfogged again when a
  * team entity moves past it. The mapping of the 3-bit levels to these states is NOT verified yet; the cell test
  * only shows that a level below 3 counts as visible. */
+/* The 3-bit levels of a fog byte. Only the values used by the rebuilt code are named: 0 is what the fill gives for a
+   nonzero argument, 7 what it gives for zero (FillLevels), 3 what the stamp sets, and a level below 3 is visible
+   (IsCellVisible). The names fogged/unfogged/revealed are not assigned to them yet. */
+enum FogLevel {
+    FogLevelZero = 0,
+    FogLevelVisibleLimit = 3, /* a level below this counts as visible */
+    FogLevelMax = 7,
+};
+
+/* The bit masks of a fog byte. */
+enum FogMask {
+    FogMaskPrimary = 0x07,   /* bits 0-2 */
+    FogMaskSecondary = 0x38, /* bits 3-5 */
+    FogMaskKept = 0xC0,      /* bits 6-7, kept by the writers */
+};
+
 struct FogCell {
     uint8_t pad[3];
     uint8_t state;           /* +3: bits 0-2 = primaryLevel, bits 3-5 = secondaryLevel; a cell is visible when the
-                                level picked by the rule is below 3 */
+                                level picked by the rule is below FogLevelVisibleLimit */
+
+    uint8_t Primary() const { return (uint8_t)(state & FogMaskPrimary); }
+    uint8_t Secondary() const { return (uint8_t)((state & FogMaskSecondary) >> 3); }
 };
 static_assert(sizeof(FogCell) == 4, "FogCell size");
 static_assert(offsetof(FogCell, state) == 3, "FogCell::state");
