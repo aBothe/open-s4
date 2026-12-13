@@ -96,7 +96,12 @@ public:
     int       pos;        /* +0x18: x in bits 4..15, y in bits 20..31 */
     uint32_t  field1C;    /* +0x1C: 0xFFFF when not listed */
     uint8_t   byte20;     /* +0x20 */
-    uint8_t   health;     /* +0x21 */
+    /* +0x21: health. A unit's current health. Settlers are capped by the per-type table at 0x72E14A (the
+       "Hitpoints" value) and tower doors by the MaxTowerDoorHealth global at 0x72C3E8. Written by SubHealth
+       (0x4728D0: the damage, the death handler 0x476070 at zero) and AddHealth (0x472890); read by GetHealth
+       (0x472A60, the script's GetHealth command reads it for vehicles). Trade piles and stones reuse the byte
+       as their stock or count (CTradePileRole, the stone's slot 10), so for them it is not health. */
+    uint8_t   health;
     uint8_t   pad22[0x24 - 0x22];
 };
 
