@@ -11,6 +11,7 @@
 #include "s4.h"
 #include "game/movement/ship/ShipRegistryLeaves.hpp"
 #include "util/HexDistance.hpp"
+#include "game/MapPosition.hpp"
 
 namespace game {
 namespace movement {
@@ -18,9 +19,12 @@ namespace ship {
 
 #define REG_TABLE_A ((uint32_t *)0x009F90B4)
 
+/* the bucket of a position: the cell number (y * 0x40 + x, the cell of game/MapPosition.hpp), 16 bytes each. The cell words are
+   unsigned here, as the original's logical shifts read them. */
 static uint32_t BucketOffset(uint32_t pos)
 {
-    uint32_t b = ((pos >> 20) << 6) + ((pos >> 4) & 0xFFF);
+    game::MapPosition p(pos);
+    uint32_t b = ((uint32_t)(p.y >> 4) << 6) + (uint32_t)(p.x >> 4);
     return b << 4;
 }
 
@@ -45,7 +49,7 @@ uint32_t *CShipRegistryLeaves::FindFreeSlot(uint32_t pos)
         return nullptr;
     if (Dword(0x009F94C0 + off) != 0)                 /* table C: the overflow of this bucket */
         return nullptr;
-    uint32_t col = (pos >> 4) & 0xFFF;
+    uint32_t col = game::MapPosition(pos).x >> 4;
     if ((int32_t)col > 0) {
         if (Dword(0x009F8CB0 + off) != 0)             /* table B: the overflow of the bucket before */
             return nullptr;

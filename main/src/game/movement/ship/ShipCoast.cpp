@@ -13,6 +13,7 @@
 #include "game/movement/ship/ShipCoast.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/movement/ship/ShipRegistryLeaves.hpp"
+#include "game/MapPosition.hpp"
 
 namespace game {
 namespace movement {
@@ -24,7 +25,8 @@ namespace ship {
 void CShipCoast::Recompute(uint32_t pos)
 {
     int W = WALK_ROW_WIDTH;
-    int c = (int)(pos >> 16) * W + (int)(pos & 0xFFFF);
+    game::MapPosition p(pos);
+    int c = (int)p.y * W + (int)p.x;                     /* the unsigned words, as the original's logical shift */
     uint8_t *level = *(uint8_t **)0x006829A0;
     uint16_t *words = *(uint16_t **)0x00A094C8;
     if (level[c * 4 + 1] > 8)
