@@ -1611,6 +1611,7 @@ static const hooks::Hook kHooks[] = {
     {0x005027A0, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CAIAgentDarkTribeAttack_SetCandidate, "CAIAgentDarkTribeAttack::SetCandidate"},
     /* CSettler (CSettler.cpp) */
     {0x00453490, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CSettler_ConstructForLoad, "game::simulation::CSettler::ConstructForLoad"},
+    {0x004534D0, {0x6A, 0xFF, 0x68, 0xCB, 0x36}, (void *)S4R_CSettler_Create, "game::simulation::CSettler::Create"},
     {0x004535E0, {0x6A, 0xFF, 0x68, 0xE8, 0x36}, (void *)S4R_CSettler_Destruct, "game::simulation::CSettler::Destruct"},
     {0x00453470, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CSettler_ScalarDeleting, "game::simulation::CSettler::ScalarDeleting"},
     {0x004536B0, {0x8A, 0x0D, 0x64, 0xC4, 0x72}, (void *)S4R_CSettler_FreeBlock, "game::simulation::CSettler::FreeBlock"},

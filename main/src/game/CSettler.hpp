@@ -22,6 +22,11 @@ public:
        from a save. The kind byte (+0x0A) is set to 0 here; the loader sets it. The vtable is set last. */
     CSettler *ConstructForLoad(uint16_t word0C, int id);
 
+    /* 0x4534D0 (thiscall, six arguments: x, y, the type index, the owned flag, the role, the id; ret 0x18): the creation
+       of a settler with its role. The rebuilt order is the original's; the role's slot 11 gets the settler itself (BUGS.md
+       row 142, kept). The original's SEH frame is not reproduced. */
+    CSettler *Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t owned, game::roles::ISettlerRole *newRole, int id);
+
     /* 0x4535E0 (thiscall, no arguments; ret 0): the destructor body. The vtable becomes CSettler's; when the role is owned
        (+0x60 set and the role object non-null) its slot 2 runs with 1 (the role is freed); then MovingEntity::Destruct.
        The original's EH frame (handler 0x5B36E8) is not reproduced, as in MovingEntity::Destruct. */
@@ -58,6 +63,7 @@ static_assert(offsetof(CSettler, role) == 0x64, "role");
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructForLoad(game::simulation::CSettler *self, unsigned word0C, int id);
 void CC_THISCALL S4R_CSettler_Destruct(game::simulation::CSettler *self);
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_ScalarDeleting(game::simulation::CSettler *self, unsigned flags);
+game::simulation::CSettler *CC_THISCALL S4R_CSettler_Create(game::simulation::CSettler *self, unsigned x, unsigned y, unsigned typeIndex, unsigned owned, game::roles::ISettlerRole *role, int id);
 void CC_CDECL S4R_CSettler_FreeBlock(void *block);
 void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int amount);
 void *CC_CDECL S4R_CSettler_AllocBlock(int size);

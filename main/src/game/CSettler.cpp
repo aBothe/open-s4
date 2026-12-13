@@ -16,6 +16,8 @@
  */
 #include "s4.h"
 #include "game/CSettler.hpp"
+#include "game/roles/GoalTable.hpp"
+#include "game/roles/RoleConstants.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/animals/AnimalPool.hpp"
 
@@ -41,6 +43,45 @@ CSettler *CSettler::ConstructForLoad(uint16_t word0C, int id)
     this->word0C = word0C;
     byte46 = 5;
     vtbl = CSETTLER_VTBL;
+    return this;
+}
+
+/* 0x4534D0 (thiscall, six arguments: x, y, the type index, the owned flag, the role, the id; ret 0x18): the creation of a
+   settler with its role. The order of the original is kept: MovingEntity::Construct, the owned flag and the role, the
+   vtable, the position and the id cell (0x681E08, row width 0x6829A8), the kind and the flags from the type table at
+   0x7D19B4 (entries of 0x30 bytes), the registration (ObjectBase::Reregister), the role's slot 11 with the settler itself
+   as the event (bug of the original kept, BUGS.md row 142), then the goal of the byte +0x20 (GoalTable::Lookup with word 1)
+   given to the goal setter 0x453FB0. The original's SEH frame is not reproduced, as in ConstructForLoad. The type index
+   and the goal name are guesses (see the table's and the setter's notes in BUGS.md). */
+CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t owned, game::roles::ISettlerRole *newRole, int id)
+{
+    MovingEntity::Construct(id);
+    roleOwned = owned;
+    role = newRole;
+    vtbl = CSETTLER_VTBL;
+    byte45 = 0;
+    pos = (int)((y << 16) + x);
+    int width = *(int *)0x006829A8;
+    ((int16_t *)*(void **)0x00681E08)[width * (int)y + (int)x] = (int16_t)id;
+
+    uint8_t al = (uint8_t)(typeIndex << 4) | (uint8_t)(byte20 & 0xF);
+    kind = ObjectKind::Settler;
+    word0C = 0x45;
+    byte20 = al;
+    unsigned table = *(unsigned *)(0x007D19B4 + typeIndex * 0x30);
+    al = (uint8_t)((al & 0xF0) | (uint8_t)table);
+    field14 = (int)(((unsigned)field14 & 0xFFFDD6FF) | 0x201000D);
+    byte20 = al;
+    byte46 = 0x0A;
+
+    Reregister();
+
+    /* the role's slot 11 (Assign) with the settler as its event: the original passes esi (bug, BUGS.md row 142) */
+    ((void (CC_THISCALL *)(void *, CSettler *))VFUNC(role, 11))(role, this);
+
+    unsigned goalKind = byte20 & 0xF;
+    int goal = game::roles::GoalTable::Lookup((game::roles::GoalTable *)ROLE_GOAL_OBJECT, goalKind, 1);
+    ((void (CC_THISCALL *)(void *, int, int))0x00453FB0)(this, goal, 1);
     return this;
 }
 
@@ -83,6 +124,11 @@ void CSettler::FreeBlock(void *block)
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructForLoad(game::simulation::CSettler *self, unsigned word0C, int id)
 {
     return self->ConstructForLoad((uint16_t)word0C, id);
+}
+
+game::simulation::CSettler *CC_THISCALL S4R_CSettler_Create(game::simulation::CSettler *self, unsigned x, unsigned y, unsigned typeIndex, unsigned owned, game::roles::ISettlerRole *role, int id)
+{
+    return self->Create(x, y, typeIndex, (uint8_t)owned, role, id);
 }
 
 void CC_THISCALL S4R_CSettler_Destruct(game::simulation::CSettler *self) { self->Destruct(); }
