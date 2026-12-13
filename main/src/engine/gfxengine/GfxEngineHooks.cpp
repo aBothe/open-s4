@@ -1,0 +1,124 @@
+/*
+ * GfxEngineHooks.cpp - installs the rebuilt functions of GfxEngine.dll at their original entry points.
+ *
+ * Each hook writes "E9 rel32" (a jmp to the rebuilt function) over the first 5 bytes of the original. The installer
+ * first checks the image base (0x18C00000: the rebuild uses absolute addresses) and the 5 expected bytes of every
+ * entry, and writes nothing if one of them differs. S4REBUILD_SKIP=<tag>,<tag> leaves hooks out by tag (the same
+ * switch as for the game's hooks), so a rebuilt function can be compared with the original.
+ */
+#include <string.h>
+#include "s4.h"
+#include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/GfxDevice.hpp"
+
+namespace engine::gfxengine {
+
+namespace {
+
+/* trampolines with the calling convention of the original entry (the rebuilt bodies are plain C++ functions) */
+bool CC_STDCALL HookInitEngine(IGfxEngine *self, SGfxRenderConfiguration cfg, bool mmx, int *swError, int *hwError,
+                               int *hwInfo)
+{
+    return S4R_IGfxEngine_InitEngine(self, cfg, mmx, swError, hwError, hwInfo);
+}
+
+bool CC_THISCALL HookIsSoftwareRenderingAvailable(IGfxEngine *self)
+{
+    return S4R_GfxIsSoftwareRenderingAvailable(self);
+}
+
+bool CC_CDECL HookInitRenderObject(IGfxEngine *self)
+{
+    return S4R_GfxInitRenderObject(self);
+}
+
+uint32_t CC_THISCALL HookCreateSoftware(GfxDevice *self, bool fullscreen, void *hwnd)
+{
+    return self->CreateSoftware(fullscreen, hwnd);
+}
+
+bool CC_THISCALL HookInitCommon(GfxDevice *self)
+{
+    return self->InitCommon();
+}
+
+struct GfxHook {
+    uintptr_t addr;         /* original entry (GfxEngine.dll, image base 0x18C00000) */
+    uint8_t expect[5];      /* the first 5 bytes of the original, checked before anything is written */
+    void *replacement;      /* the rebuilt function */
+    const char *tag;        /* the S4REBUILD_SKIP name */
+};
+
+const GfxHook kGfxHooks[] = {
+    {0x18C05220, {0x8A, 0x44, 0x24, 0x30, 0x53}, (void *)HookInitEngine, "InitEngine"},
+    {0x18C078B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)HookIsSoftwareRenderingAvailable, "SoftwareProbe"},
+    {0x18C01950, {0xA1, 0x58, 0x09, 0xC4, 0x18}, (void *)HookCreateSoftware, "CreateSoftware"},
+    {0x18C0F5F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)HookInitRenderObject, "InitRenderObject"},
+    {0x18C0C5C0, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)HookInitCommon, "InitCommon"},
+};
+
+const unsigned kHookCount = sizeof kGfxHooks / sizeof kGfxHooks[0];
+
+bool Skipped(const char *tag, const char *skip)
+{
+    return skip[0] != 0 && strstr(skip, tag) != NULL;
+}
+
+} /* namespace */
+
+/* installs the hooks once, into the GfxEngine.dll mapped at base. Returns true if all the non-skipped hooks are in. */
+bool S4R_GfxInstallHooks(unsigned char *base)
+{
+    static bool tried = false;
+    static bool ok = false;
+    if (tried)
+        return ok;
+    tried = true;
+
+    if ((uintptr_t)base != kImageBase) {
+        S4R_Log("GfxEngine hooks: not installed, GfxEngine.dll is at %p (the rebuild needs 0x18C00000)", base);
+        return false;
+    }
+
+    char skip[256] = {};
+    GetEnvironmentVariableA("S4REBUILD_SKIP", skip, sizeof skip);
+
+    /* check first: nothing is written unless every entry is as expected */
+    for (unsigned i = 0; i < kHookCount; i++) {
+        const GfxHook &h = kGfxHooks[i];
+        if (Skipped(h.tag, skip))
+            continue;
+        if (memcmp(base + (h.addr - kImageBase), h.expect, 5) != 0) {
+            S4R_Log("GfxEngine hooks: %s at 0x%08X does not have the expected bytes; no hook installed", h.tag,
+                    (unsigned)h.addr);
+            return false;
+        }
+    }
+
+    unsigned installed = 0, left = 0;
+    for (unsigned i = 0; i < kHookCount; i++) {
+        const GfxHook &h = kGfxHooks[i];
+        if (Skipped(h.tag, skip)) {
+            left++;
+            continue;
+        }
+        unsigned char *at = base + (h.addr - kImageBase);
+        DWORD old = 0;
+        if (!VirtualProtect(at, 5, PAGE_EXECUTE_READWRITE, &old)) {
+            S4R_Log("GfxEngine hooks: VirtualProtect failed at 0x%08X; hooks stop here", (unsigned)h.addr);
+            return false;
+        }
+        int32_t rel = (int32_t)((uintptr_t)h.replacement - (uintptr_t)(at + 5));
+        at[0] = 0xE9;
+        memcpy(at + 1, &rel, 4);
+        VirtualProtect(at, 5, old, &old);
+        FlushInstructionCache(GetCurrentProcess(), at, 5);
+        installed++;
+    }
+
+    ok = true;
+    S4R_Log("GfxEngine hooks: %u of %u installed%s", installed, kHookCount,
+            left ? " (some left out by S4REBUILD_SKIP)" : "");
+    return true;
+}
+} /* namespace engine::gfxengine */

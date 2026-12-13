@@ -1,0 +1,80 @@
+/*
+ * GfxDevice.hpp - the 0x76C-byte object at 0x18C664F4 (GfxEngine.dll), made by the render object setup (0x18C0F5F0)
+ * and by the software probe (0x18C078B0).
+ *
+ * GUESS: the name comes from the job of the object (it holds the DirectDraw object, the clippers, the surfaces, the
+ * cursors and the render surfaces of the engine); the original has no class name for it. Field names come from their
+ * use in the listings (docs\InitEngine-chain.asm.txt); unnamed ranges are kept as bytes.
+ */
+#ifndef S4R_ENGINE_GFXENGINE_GFXDEVICE_HPP
+#define S4R_ENGINE_GFXENGINE_GFXDEVICE_HPP
+
+#include <stddef.h>
+#include "msvc6.h"
+#include "engine/gfxengine/GfxEngineGlobals.hpp"
+
+namespace engine::gfxengine {
+
+class GfxDevice {
+public:
+    /* the object pointer of the engine (0x18C664F4); NULL when there is no device */
+    static GfxDevice *&Current() { return GAME_VAR(GfxDevice *, 0x18C664F4); }
+
+    /* 0x18C01950: the software DirectDraw creator. Creates the IDirectDraw object (stored here and in the global
+     * 0x18C40958), sets the cooperative level and the mode, and the primary, test and capability surfaces.
+     * Returns 0 on success, or the error code of the failed step (the original's values, kept). */
+    uint32_t CreateSoftware(bool fullscreen, void *hwnd);
+
+    /* 0x18C0C5C0: the common init (the cursors, the DirectDraw objects, the surfaces of the render engine). */
+    bool InitCommon();
+
+    uint32_t reserved00;    /* +0x00 (the original's first word: not used by the rebuilt code) */
+    void *dd;               /* +0x04 IDirectDraw (the same pointer as the global 0x18C40958) */
+    void *clipper1;         /* +0x08 IDirectDrawClipper (CreateClipper, SetHWnd) */
+    void *clipper2;         /* +0x0C IDirectDrawClipper */
+    void *surface10;        /* +0x10 IDirectDrawSurface (released by the cleanup of CreateSoftware) */
+    void *surface14;        /* +0x14 IDirectDrawSurface (released by the cleanup) */
+    uint8_t reserved18[0x34 - 0x18];
+    void *surface34;        /* +0x34 IDirectDrawSurface (the surface the non-NT4 path uses; released by the cleanup) */
+    void *wrap38;           /* +0x38 surface wrapper of the common init (NewSurface) */
+    void *wrap3C;           /* +0x3C surface wrapper (landscape) */
+    void *wrap40;           /* +0x40 surface wrapper (test surface in CreateSoftware, released by the cleanup) */
+    void *wrap44;           /* +0x44 primary surface wrapper */
+    uint8_t reserved48[0x108 - 0x48];
+    void *wrap108;          /* +0x108 minimap surface wrapper */
+    void *wrap10C;          /* +0x10C minimap area surface wrapper */
+    uint8_t reserved110[0x148 - 0x110];
+    void *wrap148;          /* +0x148 move cursor surface wrapper */
+    void *wrap14C;          /* +0x14C zoom cursor surface wrapper */
+    uint8_t reserved150[0x6F4 - 0x150];
+    uint8_t initFlag6F4;    /* +0x6F4 the common init is done (the engine is initialized) */
+    uint8_t initFlag6F5;    /* +0x6F5 the same flag, checked by IsSoftwareRenderingAvailable */
+    uint8_t reserved6F6[0x719 - 0x6F6];
+    uint8_t flag719;        /* +0x719 the flags of the common init (set from the render flags, bit 4) */
+    uint8_t flag71A;        /* +0x71A the fullscreen primary surface flag */
+    uint8_t reserved71B;
+    uint8_t cursor71C[0x28]; /* +0x71C the cursor object of the surface 0x148 (initialized by 0x18C10340) */
+    uint8_t cursor744[0x28]; /* +0x744 the cursor object of the surface 0x14C (initialized by 0x18C10340) */
+};
+
+/* hook entries (0x18C01950 and 0x18C0C5C0, thiscall): installed by GfxEngineHooks.cpp */
+uint32_t CC_THISCALL S4R_GfxDevice_CreateSoftware(GfxDevice *self, bool fullscreen, void *hwnd);
+bool CC_THISCALL S4R_GfxDevice_InitCommon(GfxDevice *self);
+
+static_assert(offsetof(GfxDevice, dd) == 0x04, "GfxDevice::dd");
+static_assert(offsetof(GfxDevice, clipper1) == 0x08, "GfxDevice::clipper1");
+static_assert(offsetof(GfxDevice, surface10) == 0x10, "GfxDevice::surface10");
+static_assert(offsetof(GfxDevice, surface34) == 0x34, "GfxDevice::surface34");
+static_assert(offsetof(GfxDevice, wrap38) == 0x38, "GfxDevice::wrap38");
+static_assert(offsetof(GfxDevice, wrap44) == 0x44, "GfxDevice::wrap44");
+static_assert(offsetof(GfxDevice, wrap108) == 0x108, "GfxDevice::wrap108");
+static_assert(offsetof(GfxDevice, wrap148) == 0x148, "GfxDevice::wrap148");
+static_assert(offsetof(GfxDevice, initFlag6F4) == 0x6F4, "GfxDevice::initFlag6F4");
+static_assert(offsetof(GfxDevice, flag719) == 0x719, "GfxDevice::flag719");
+static_assert(offsetof(GfxDevice, cursor71C) == 0x71C, "GfxDevice::cursor71C");
+static_assert(offsetof(GfxDevice, cursor744) == 0x744, "GfxDevice::cursor744");
+static_assert(sizeof(GfxDevice) == 0x76C, "GfxDevice size (operator new(0x76C) in the original)");
+
+} /* namespace engine::gfxengine */
+
+#endif

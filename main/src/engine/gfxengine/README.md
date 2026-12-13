@@ -1,0 +1,66 @@
+# engine/gfxengine: the rebuilt functions of GfxEngine.dll
+
+Status: **rebuilt, built, hooked.** The rebuilt functions of `GfxEngine.dll` live in this folder
+(`main\src\engine\gfxengine`, namespace `engine::gfxengine`). They are part of the main build: `build.cmd`
+compiles every `.cpp` below `main\src`, so the files here go into `S4Rebuild.dll` with no build change.
+
+Checked so far:
+- `build.cmd` compiles with no errors; `tools\checkrets.py` 0 mismatches (it covers only the game's own hook table,
+  not the five GfxEngine hooks, which are checked by the trace comparison below).
+- `tools\test\seedrun.ps1 -Mission romans1`: 5 of 5 GfxEngine hooks installed; the tick trace is identical (6/6).
+- The `GFX ENGINE:` trace lines of the all-hooks run and of the `S4REBUILD_SKIP` run (the original code) are identical
+  (75 lines); only the window handle values differ.
+- `tools\test\random-map.ps1`: the random map renders (landscape, buildings, HUD).
+
+Not exercised on this machine: `GfxDevice::InitCommon` (0x18C0C5C0). The render setup takes the other device path
+(`isNT4` false, so `CreateRenderDevice` 0x18C0D140 of the original runs; its trace line says "Interface 7", while the
+line of 0x18C0C5C0 says "Interface 3"). The hook is installed and the code is built, but nothing has run it yet.
+
+## Target
+
+- `Exe\GfxEngine.dll` (the game's graphics engine, image base 0x18C00000, 109 exports of `IGfxEngine`, imports from
+  `DDRAW.dll`, `GDI32`, `USER32`, `KERNEL32`, `MSVCRT`, `BB_Support.dll`).
+- `Exe\GfxEngine.dll` is the file the game loads. It differs from `Exe\GfxEngine orig.dll` only in one resolution entry
+  (0x18C1068E, 1920x1080 instead of 1024x768). Both are analysed as the same code.
+- The game's side of the engine (its calls and the callbacks it gives the engine) is in `engine\IGfxEngine.hpp`
+  and `game\CGameStateHandler_Render.cpp`.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `GfxSurfaceCreate.cpp` | the surface creation 0x18C04450 (rebuilt before, moved here); `S4R_GfxInstallSurfacePatch` installs it and the hooks below |
+| `GfxEngineGlobals.hpp` | the GfxEngine globals used by the rebuilt functions (the `SGfxRenderConfiguration` copy at 0x18C38FC8, the device pointer at 0x18C664F4, the original helpers) |
+| `GfxDevice.hpp` / `GfxDevice.cpp` | the 0x76C-byte device object at 0x18C664F4 (class name a guess, from its job) and the software DirectDraw creator 0x18C01950 |
+| `GfxDevice_InitCommon.cpp` | 0x18C0C5C0, the common init of the DirectDraw surfaces, cursors and clippers ("GFX ENGINE: Begin common init") |
+| `IGfxEngine_Init.cpp` | `IGfxEngine::InitEngine` 0x18C05220, `IsSoftwareRenderingAvailable` 0x18C078B0 and the render-object setup 0x18C0F5F0 |
+| `GfxEngineHooks.cpp` | the hook table (5 bytes each, checked before patching) and the installer |
+| `docs\InitEngine-chain.md` | the call chain from `DDRAW!DirectDrawCreate` to `IGfxEngine::InitEngine`: both routes, every function on them, the stack conventions, what is verified and what is not |
+| `docs\InitEngine-chain.asm.txt` | the full annotated disassembly of those functions (`tools\dis.py`, string and IAT annotations) |
+| `tools\gfxchain.py` | the call-graph search: `python -I tools\gfxchain.py <GfxEngine.dll> InitEngine 0x18c2fedc --dump` |
+
+## How the hooks work
+
+`Exe\GfxEngine.dll` is not replaced and stays untouched (it is a game file). The rebuilt functions are installed into
+the loaded GfxEngine at its original entry addresses: `S4R_GfxInstallSurfacePatch` (called before `InitEngine` in
+`CGameStateHandler_Render.cpp`) calls the installer in `GfxEngineHooks.cpp`, which checks that the module is at
+0x18C00000 (the rebuild uses absolute addresses), checks the 5 expected bytes of each entry, writes `E9 rel32`
+with `VirtualProtect`, and logs how many were installed. `S4REBUILD_SKIP=<name>` leaves a hook out, as for the
+game's hooks, so a rebuilt function can be compared with the original.
+
+Verification plan:
+1. `tools\checkrets.py` only covers the game's hooks; the GfxEngine hooks are checked against the `ret N` of the
+   originals in `docs\InitEngine-chain.md` (0x3C, 0, 8, 0, 0).
+2. The `GFX ENGINE:` lines of `Log\TraceNNN.txt` from an `S4REBUILD=0` run and a rebuilt run must match
+   (same text, same order); the `swError`, `hwError` and `hwInfo` values must match too.
+3. A menu-to-mission run and `tools\test\random-map.ps1`.
+
+## Open
+
+- The routes in the chain doc are named by what the code does: route 1 (`IsSoftwareRenderingAvailable`) is a capability
+  probe that runs only when `mmx` is set; route 2 (`InitEngine` through `InitRenderObject`) is the real init. The choice
+  between the common init 0x18C0C5C0 and the helper 0x18C0D140 depends on `isNT4`, which the trace of a normal run shows
+  (the "Begin common init" line appears in the logs of this machine).
+- Helpers that stay original (called by the rebuilt code at their addresses): 0x18C10520, 0x18C07720, 0x18C119D0,
+  0x18C0F350, 0x18C0FC80, 0x18C04390, 0x18C0EE50, 0x18C0EF70, 0x18C2FEE8, 0x18C2FF00, 0x18C0D140, 0x18C0DEA0,
+  0x18C0DD10, 0x18C08A40, 0x18C0F780, 0x18C0F9A0, 0x18C06D30, 0x18C07E00, 0x18C10340, 0x18C01E90.

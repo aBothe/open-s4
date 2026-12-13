@@ -12,6 +12,7 @@
  * surface in system memory as the original does. The other paths are the original's.
  */
 #include "s4.h"
+#include "engine/gfxengine/GfxEngineGlobals.hpp"
 
 #define gfxSurfFlags   GAME_VAR(uint32_t, 0x18C407AC)  /* DDSURFACEDESC dwFlags */
 #define gfxSurfHeight  GAME_VAR(uint32_t, 0x18C407B0)
@@ -121,10 +122,12 @@ static long CC_THISCALL S4R_GfxCreateSurface(void *self, void *obj, unsigned a2,
 void S4R_GfxInstallSurfacePatch()
 {
     static bool done = false;
-    if (done)
-        return;
     HMODULE gfx = GetModuleHandleA("GfxEngine.dll");
     if (!gfx)
+        return;
+    /* the entry hooks of the GfxEngine render path (GfxEngineHooks.cpp): installed once, before InitEngine runs */
+    engine::gfxengine::S4R_GfxInstallHooks((unsigned char *)gfx);
+    if (done)
         return;
     unsigned char *base = (unsigned char *)gfx;
     void **slot = (void **)(base + (0x18C331ECu - 0x18C00000u));
