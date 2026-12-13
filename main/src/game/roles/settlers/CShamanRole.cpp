@@ -41,6 +41,15 @@
 #define ORIG_45C600  ((void (CC_THISCALL *)(void *, void *, void *))0x0045C600) /* ret 8: the generic goal event (not rebuilt) */
 #define ORIG_45BF10  ((void (CC_THISCALL *)(void *, void *, int, int, int))0x0045BF10) /* ret 0x10: a goal step with a position (not rebuilt) */
 #define ORIG_479FF0  ((void (CC_THISCALL *)(void *, int))0x00479FF0) /* ret 4: a settler step with the quotient (not rebuilt) */
+#define ORIG_459020  ((void (CC_THISCALL *)(void *, void *, int))0x00459020)   /* ret 8: a role step of the settler with an argument (not rebuilt) */
+#define ORIG_474440  ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x00474440) /* ret 0x14: fills a cell list of the walk (not rebuilt) */
+#define ORIG_476940  ((void (CC_THISCALL *)(void *, int, int))0x00476940)   /* ret 8: a goal update of the manager at 0xA32A2C (not rebuilt) */
+#define ORIG_585FC0  ((int (CC_THISCALL *)(void *, int, int))0x00585FC0)    /* ret 8: a lookup of the manager at 0xA32A1C (not rebuilt) */
+#define ORIG_51BBE0  ((int (CC_CDECL *)(int, int))0x0051BBE0)               /* ret 0, cdecl: the step between two offsets (not rebuilt) */
+#define ORIG_46F3D0  ((void *(CC_THISCALL *)(void *, int))0x0046F3D0)      /* ret 4: an object of the table at 0x732BC0 (not rebuilt) */
+#define ORIG_470230  ((void (CC_THISCALL *)(void *, int))0x00470230)       /* ret 4: AddPassenger, adds the object (not rebuilt) */
+#define ORIG_526040  ((void (CC_CDECL *)(void *))0x00526040)               /* ret 0, cdecl: the walk's unregister check (hooked; the hook runs) */
+
 #define ORIG_51BCA0  ((int (CC_FASTCALL *)(int, int))0x0051BCA0)   /* ret 0, fastcall: a signed value of two offsets (not rebuilt) */
 #define SHAMAN_JOB_KIND 0x11   /* the kind byte (+0xC) of a job list entry */
 
@@ -465,6 +474,142 @@ void game::roles::settlers::CShamanRole::SetGoalEntry(game::simulation::ObjectBa
     reinterpret_cast<void (CC_THISCALL *)(void *, void *, int, int)>(svtbl[0])(secondary, settler, secondaryArg3C, secondaryArg40);
 }
 
+namespace game::roles::settlers {
+/* the cell list that 0x474440 fills for TakeJob: count, the index of the next entry (0x45C1E0 reads the entry at index,
+   then moves the index on: index + 1 below count, else 0), then the entries */
+struct CShamanJobCellList {
+    int32_t count;
+    int32_t index;
+    int32_t entries[0x60];
+};
+}
+
+/* the field at a byte offset of a raw object, for the fields the rebuild has no names for yet (used by TakeJob only) */
+template <typename T>
+static T &TakeJobField(void *base, unsigned offset)
+{
+    return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
+}
+
+/* the object table at 0x738A4C: the goal object of a word index (TakeJob reads it by the job word and by word +0x20) */
+static void *const *const kGoalObjectTable = reinterpret_cast<void *const *>(0x00738A4C);
+
+/* 0x45C1E0 (slot 10, thiscall, one argument: the settler; ret 4): the job step of the shaman, by the state at +0x04:
+   7 to 9 move the walk to the next entry of a cell list (byte +0x24 gets the step count, the list is 0x474440's),
+   10 sets the job flag and tests the cell (0x585FC0), 16 and 34 set the settler's byte +0x44 to the direction to the
+   object at the job word (0x51BBE0), 17 runs the second base's step with -1, 24 unregisters and runs the object's step
+   by its kind; any other state traces the message. Fields without a name are read by TakeJobField at their offsets. */
+void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *settler)
+{
+    game::simulation::MovingEntity *mover = static_cast<game::simulation::MovingEntity *>(settler);
+    const uint16_t origWord26 = TakeJobField<uint16_t>(settler, 0x26);
+    const uint8_t origByte24 = mover->byte24;
+    const int32_t argument = field50 != 0 ? field50 : TakeJobField<int32_t>(settler, 0x5C) + 8;
+    ORIG_459020(this, settler, argument);
+
+    switch (state) {
+    case 7:
+    case 8:
+    case 9: {
+        const int32_t localArg = state == 9 ? 0x500000 : (state == 8 ? 0x200000 : 0x100000);
+        state = ROLE_STATE_1B;
+        TakeJobField<uint8_t>(settler, 0x46) = 5;
+        if (origWord26 == TakeJobField<uint16_t>(settler, 0x26) && origByte24 >= 1 &&
+            origByte24 < static_cast<uint8_t>(byte7)) {
+            mover->byte24 = origByte24;
+        } else {
+            mover->byte24 = 1;
+        }
+        const int32_t x = TakeJobField<int16_t>(this, 0x0E);
+        const int32_t y = TakeJobField<int16_t>(this, 0x10);
+        byte5 = static_cast<int8_t>(0x80);
+        CShamanJobCellList list = {};
+        ORIG_474440(&list, x, y, 1, 1, settler->pos);
+        const int32_t entry = list.entries[list.index];
+        list.index = list.index < list.count ? list.index + 1 : 0;
+        const int16_t high = static_cast<int16_t>(entry >> 16);
+        const int16_t low = static_cast<int16_t>(entry & 0xFFFF);
+        TakeJobField<int16_t>(this, 0x10) = high;
+        TakeJobField<int16_t>(this, 0x0E) = low;
+        const int32_t pos = static_cast<int32_t>(high) * 0x10000 + low;
+        void *secondary = SecondaryBase();
+        void **svtbl = *reinterpret_cast<void ***>(secondary);
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int, int)>(svtbl[0])(secondary, settler, pos, localArg);
+        break;
+    }
+    case 10: {
+        state = ROLE_STATE_1B;
+        TakeJobField<uint8_t>(settler, 0x46) = 5;
+        ORIG_470C70(settler, 1);
+        mover->byte24 = 1;
+        byte5 = 1;
+        /* the original ends in the same way (byte5 is 1) whatever the lookup returns, so only the call is kept */
+        ORIG_585FC0(GAME_VAR(void *, 0x00A32A1C), static_cast<uint8_t>(settler->byte20) & 0xF, settler->word0C);
+        break;
+    }
+    case 16:
+    case 34: {
+        TakeJobField<uint8_t>(settler, 0x46) = 0xA;
+        ORIG_470C70(settler, static_cast<int8_t>(byte6));
+        const int32_t settlerPos = settler->pos;
+        void *jobObject = kGoalObjectTable[static_cast<uint16_t>(word22)];
+        const int32_t targetPos = reinterpret_cast<game::simulation::ObjectBase *>(jobObject)->pos;
+        const int32_t dx = (targetPos & 0xFFFF) - (settlerPos & 0xFFFF);
+        const int32_t dy = (targetPos >> 16) - (settlerPos >> 16);
+        TakeJobField<uint8_t>(settler, 0x44) = static_cast<uint8_t>(ORIG_51BBE0(dx, dy));
+        break;
+    }
+    case 17: {
+        state = ROLE_STATE_1B;
+        TakeJobField<uint8_t>(settler, 0x46) = 0;
+        ORIG_470C70(settler, 1);
+        void *secondary = SecondaryBase();
+        void **svtbl = *reinterpret_cast<void ***>(secondary);
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *, int, int)>(svtbl[0])(secondary, settler, -1, 0);
+        break;
+    }
+    case 24: {
+        TakeJobField<uint8_t>(settler, 0x46) = 0xA;
+        ORIG_476940(GAME_VAR(void *, 0x00A32A2C), TakeJobField<int32_t>(settler, 0x30), settler->id);
+        ORIG_526040(settler);
+        const uint32_t cell = settler->CellIndex();
+        GAME_VAR(uint16_t *, 0x00681E08)[cell] = 0;
+        settler->field14 |= 0x8000;
+        void *object = kGoalObjectTable[static_cast<uint16_t>(word20)];
+        if (object == nullptr) {
+            void **roleVtbl = *reinterpret_cast<void ***>(this);
+            reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(roleVtbl[16])(this, settler, -1);
+            break;
+        }
+        switch (static_cast<uint8_t>(reinterpret_cast<game::simulation::ObjectBase *>(object)->kind)) {
+        case 2:
+        case 4: {
+            void **objVtbl = *reinterpret_cast<void ***>(object);
+            reinterpret_cast<void (CC_THISCALL *)(void *, int)>(objVtbl[32])(object, settler->id);
+            break;
+        }
+        case 8: {
+            void *sub = *reinterpret_cast<void **>(static_cast<uint8_t *>(object) + 0x58);
+            void **subVtbl = *reinterpret_cast<void ***>(sub);
+            reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(subVtbl[19])(sub, object, settler->id);
+            break;
+        }
+        case 64: {
+            void *made = ORIG_46F3D0(reinterpret_cast<void *>(0x00732BC0), static_cast<uint16_t>(word20));
+            ORIG_470230(made, settler->id);
+            break;
+        }
+        default:
+            break;
+        }
+        break;
+    }
+    default:
+        S4R_Trace("SoldierJob - TakeJob unknown task");
+        break;
+    }
+}
+
 /* 0x45C550 (slot 9, ret 4): the job list step. field5C is the current entry of jobList. When that entry is a job
    (SHAMAN_JOB_KIND), only the slot 10 step runs, and only when field50 is set. Otherwise the step moves field5C to the next
    entry; that entry is taken as the new current one when it is a flagged job, the list holds more than 2 entries and it is
@@ -595,6 +740,12 @@ CC_THISCALL void S4R_CShamanRole_UpdateJob(game::roles::settlers::CShamanRole *s
 CC_THISCALL void S4R_CShamanRole_SetGoalEntry(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
 {
     self->SetGoalEntry(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CShamanRole_TakeJob(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
+{
+    self->TakeJob(settler);
     S4R_NO_TAIL_JUMP();
 }
 
