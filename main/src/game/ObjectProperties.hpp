@@ -57,8 +57,8 @@ namespace movement {
 
 /* The registry: every function takes the object's properties. The bodies are the original's (see CWalking.cpp). */
 struct WalkRegistry {
-    static void Register(simulation::ObjectProperties &w, int pos);
-    static void Unregister(simulation::ObjectProperties &w, int pos);
+    static void Register(simulation::ObjectProperties &w, game::MapPosition pos);
+    static void Unregister(simulation::ObjectProperties &w, game::MapPosition pos);
     static void UnregisterIfListed(simulation::ObjectProperties &w);
     static void Reregister(simulation::ObjectProperties &w);
 };

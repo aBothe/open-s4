@@ -30,7 +30,7 @@ namespace game {
 namespace movement {
 
 #define WALK_OBJECTS   ((simulation::ObjectProperties **)0x00738A4C)  /* the object table: the registered objects (walkers, settlers, animals) */
-#define WALK_ID_POS    ((int *)0x009B8CAC)  /* by id: the position, -1 when not registered */
+#define WALK_ID_POS    ((game::MapPosition *)0x009B8CAC)  /* by id: the position; the dword -1 (x and y 0xFFFF) when not registered */
 #define WALK_TABLE_A   ((int *)0x009A4174)  /* by word at +0x0C, for flags with bit 2 or 6 */
 #define WALK_TABLE_B   ((int *)0x009B8B90)  /* by word at +0x0C, for flags with bit 0 */
 /* the record number of each cell (a pointer at 0x681DFC, a word per cell), used by SpreadJob and GoalCheck.
@@ -143,20 +143,18 @@ CWalking *CWalking::Init(CWalking *self, void *vtbl, int kind, int arg)
 }
 
 /* 0x525DA0 (cdecl): register at position pos; a walker already listed is unregistered first */
-void WalkRegistry::Register(simulation::ObjectProperties &w, int pos)
+void WalkRegistry::Register(simulation::ObjectProperties &w, game::MapPosition pos)
 {
     if ((w.flag & 0xDF) == 0)
         return;
-    if (WALK_ID_POS[w.id] >= 0)
+    if (static_cast<int>(WALK_ID_POS[w.id]) >= 0)
         UnregisterIfListed(w); /* 0x526040 */
     WALK_ID_POS[w.id] = pos;
 
     if ((w.byte14 & 0xF) != 0) {
         int value;
-        if (InfluenceValue(w, &value)) {
-            game::MapPosition at(pos);
-            CWalkingCells::Add(at.CellX(), at.CellY(), w.byte20 >> 4, value);
-        }
+        if (InfluenceValue(w, &value))
+            CWalkingCells::Add(pos.CellX(), pos.CellY(), w.byte20 >> 4, value);
     }
 
     int idx = ListIndex(pos, w.flag);
@@ -171,21 +169,19 @@ void WalkRegistry::Register(simulation::ObjectProperties &w, int pos)
 }
 
 /* 0x525ED0 (cdecl): unregister from the position it was registered at */
-void WalkRegistry::Unregister(simulation::ObjectProperties &w, int pos)
+void WalkRegistry::Unregister(simulation::ObjectProperties &w, game::MapPosition pos)
 {
     if ((w.flag & 0xDF) == 0)
         return;
-    int stored = WALK_ID_POS[w.id];
-    if (stored < 0)
+    const game::MapPosition stored = WALK_ID_POS[w.id];
+    if (static_cast<int>(stored) < 0)
         return;
     pos = stored;
-    WALK_ID_POS[w.id] = -1;
+    WALK_ID_POS[w.id] = game::MapPosition(-1);
     if ((w.byte14 & 0xF) != 0) {
         int value;
-        if (InfluenceValue(w, &value)) {
-            game::MapPosition at(pos);
-            CWalkingCells::Add(at.CellX(), at.CellY(), w.byte20 >> 4, -value);
-        }
+        if (InfluenceValue(w, &value))
+            CWalkingCells::Add(pos.CellX(), pos.CellY(), w.byte20 >> 4, -value);
     }
 
     int idx = ListIndex(pos, w.flag);
@@ -215,8 +211,8 @@ void WalkRegistry::Reregister(simulation::ObjectProperties &w)
     Register(w, w.pos);
 }
 
-void CWalking::Register(int pos) { WalkRegistry::Register(hdr, pos); }
-void CWalking::Unregister(int pos) { WalkRegistry::Unregister(hdr, pos); }
+void CWalking::Register(int pos) { WalkRegistry::Register(hdr, game::MapPosition(pos)); }
+void CWalking::Unregister(int pos) { WalkRegistry::Unregister(hdr, game::MapPosition(pos)); }
 void CWalking::UnregisterIfListed() { WalkRegistry::UnregisterIfListed(hdr); }
 void CWalking::Reregister() { WalkRegistry::Reregister(hdr); }
 
