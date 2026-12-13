@@ -194,7 +194,7 @@ config backups and copied logs to `build\test\`, which git ignores). They follow
 - `menu.ps1 -Mission romans1|vikings1|mayans1 [-Original]` - from the main menu into that mission.
 - `mission.ps1 -Mission m [-Original] [-Shots 4] [-Name n]` - a whole run with screenshots `n-<sec>.png`
   seconds after the game start; closes the game and restores the config even when something fails.
-- `seedrun.ps1 -Mission m -Skip "hook,hook"` - two short seed-trace runs (all hooks / those left out), compared.
+- `seedrun.ps1 -Mission m -Skip "hook,hook"` - two short seed-trace runs (all hooks / those left out), compared. The map is started with `S4REBUILD_MAP` (no menu clicks); `-Menu` clicks through the main menu instead. The two routes gave identical traces (romans1 6/6, vikings1 6/6, mayans1 6/6).
 - `savetest.ps1 -Name n [-Original]` - a mission, ctrl+S after 3 s, the quick save copied to `build\test\n.exe` and removed from `Save\` again (stops if a `QuickSave.exe` exists: that would be the user's). To load a save in the
   original: main menu "Spiel laden" 630,394, then single player saves 555,190, the first entry 360,120, OK 700,548.
 - `loadtest.ps1 [-Save saveR] [-Original] [-FixedWaits]` - copies `build\test\<Save>.exe` (from savetest) into `Save\`

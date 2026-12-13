@@ -20,6 +20,11 @@ namespace settlers {
 
 class CFreeWorkerRole : public ISettlerRole {
 public:
+    /* 0x44A1D0 (thiscall, no arguments; ret 0; returns this): the factory's constructor (type 5). The ISettlerRole
+       constructor 0x4586C0, then the vtable 0x5C715C, the bytes +0x2C and +0x2D, the word +0x2E and the dwords +0x30
+       and +0x34 cleared (the last two are the floats that the load and the dump read, not named yet) */
+    CFreeWorkerRole *Construct();
+
     /* 0x44A210 (thiscall, no arguments; ret 0): virtual slot 0, the global at 0x629750 (its owner is not known) */
     int GlobalValue();
 
@@ -44,6 +49,7 @@ public:
 }
 
 /* the hook entries (thiscall) */
+game::roles::settlers::CFreeWorkerRole *CC_THISCALL S4R_CFreeWorkerRole_Construct(game::roles::settlers::CFreeWorkerRole *self);
 int CC_THISCALL S4R_CFreeWorkerRole_GlobalValue(game::roles::settlers::CFreeWorkerRole *self);
 int CC_THISCALL S4R_CFreeWorkerRole_RoleId(game::roles::settlers::CFreeWorkerRole *self);
 void CC_THISCALL S4R_CFreeWorkerRole_Unlink(game::roles::settlers::CFreeWorkerRole *self, game::simulation::ObjectBase *settler);

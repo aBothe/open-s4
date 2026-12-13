@@ -5,9 +5,10 @@
 #   -Every  ticks between trace lines (default 10), -PlaySec seconds in the mission (keep it short)
 # The logs are copied to build\test\seed-<Mission>-all.log and seed-<Mission>-skip.log.
 # Example: seedrun.ps1 -Mission vikings1 -Skip "CLogic::Update,CLogic::SpreadLevels"
-#   -Fast  start the mission with S4REBUILD_MAP (campaign,mission) instead of the menu clicks; the traces must be
-#          the same as without it (check once with a menu run and a fast run before relying on it)
-param([string]$Mission = "romans1", [string]$Skip = "", [int]$PlaySec = 5, [int]$Every = 10, [switch]$Fast)
+#   -Menu  click into the mission through the main menu (menu.ps1) instead of the default
+#          S4REBUILD_MAP (campaign,mission) start. Checked: the fast and the menu traces are identical (romans1 6/6).
+param([string]$Mission = "romans1", [string]$Skip = "", [int]$PlaySec = 5, [int]$Every = 10, [switch]$Menu)
+$Fast = -not $Menu
 . "$PSScriptRoot\common.ps1"
 if (Test-GameRunning) { Write-Output "S4_Main is running - not starting a test"; exit 2 }
 # S4REBUILD_MAP values: "campaign,mission" of the Three Races menu buttons, or a map file in Map\Campaign (ao_maya1 is

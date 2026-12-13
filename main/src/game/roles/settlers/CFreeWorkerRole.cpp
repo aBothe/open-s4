@@ -23,6 +23,19 @@ namespace game {
 namespace roles {
 namespace settlers {
 
+/* 0x44A1D0 (thiscall, no arguments; ret 0; returns this) */
+CFreeWorkerRole *CFreeWorkerRole::Construct()
+{
+    game::roles::ISettlerRole::Construct();
+    *(void **)this = (void *)0x005C715C;
+    byte2C = 0;
+    *((uint8_t *)this + 0x2D) = 0;
+    *(uint16_t *)((uint8_t *)this + 0x2E) = 0;
+    *(uint32_t *)((uint8_t *)this + 0x30) = 0;
+    *(uint32_t *)((uint8_t *)this + 0x34) = 0;
+    return this;
+}
+
 /* 0x44A210 (thiscall, no arguments; ret 0) */
 int CFreeWorkerRole::GlobalValue()
 {
@@ -62,6 +75,11 @@ void CFreeWorkerRole::ClearWalk(game::simulation::ObjectBase *settler)
 
 }
 }
+}
+
+CC_THISCALL game::roles::settlers::CFreeWorkerRole *S4R_CFreeWorkerRole_Construct(game::roles::settlers::CFreeWorkerRole *self)
+{
+    return self->Construct();
 }
 
 CC_THISCALL int S4R_CFreeWorkerRole_GlobalValue(game::roles::settlers::CFreeWorkerRole *self)
