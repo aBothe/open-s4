@@ -18,6 +18,9 @@
 #include "game/CSettler.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/CGameType.hpp"
+#include "game/ecosector/CEcoSector.hpp"
+#include "util/CTraceRing.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/animals/AnimalPool.hpp"
 
@@ -43,6 +46,99 @@ CSettler *CSettler::ConstructForLoad(uint16_t word0C, int id)
     this->word0C = word0C;
     byte46 = 5;
     vtbl = CSETTLER_VTBL;
+    return this;
+}
+
+/* calls kept original in this function (their addresses; the names are not known) */
+#define CSETTLER_TRACE_FORMAT     ((const char *)0x0062A060)                                              /* the trace line's format */
+#define CSETTLER_TRACE_NEXT(ring) ((util::STraceEntry *(CC_THISCALL *)(void *))0x0041EDD0)((ring))        /* 0x41EDD0, ret 0 */
+#define CSETTLER_RANDOM(seed)     ((unsigned (CC_THISCALL *)(void *))0x004533C0)((seed))                  /* 0x4533C0, ret 0 */
+#define CSETTLER_SECTOR_SETUP(sector, slot) \
+    ((void (CC_THISCALL *)(void *, unsigned, unsigned))0x0049A910)((sector), (slot), 1u)               /* 0x49A910, ret 8 */
+
+/* 0x453180 (thiscall, seven arguments: x, y, the sub-type word, the player, the owned flag, the role, the id; ret 0x1C): the
+   creation constructor that places a settler. The original's order is kept: MovingEntity::Construct, the owned flag and the
+   role, the vtable, the trace line (five values, the format at 0x62A060, in the sync ring at 0x65D588), the position, the kind
+   and the sub-type word, the random draw (draw % 6 goes to +0x44), the player nibble and the table byte (0x7D19B4), the
+   health cap (0x72E14A), the flags (0x72E0B4), and, when the flags' low nibble is zero, the eco sector of the cell when its
+   owner is the player (0x49A910, then CEcoSector::Push). Then the id cell, the role's MakeWalker (slot 5) with the walker
+   slot (flag at +0x50, walker at +0x54), the role's slot 11 with the settler as its event (bug of the original kept, BUGS.md
+   row 142), and the goal (SendOwnGoal). The original compares the walker slot with a stack local, which is never equal, so
+   its block always runs and the tail that releases the new walker never runs (dropped here). The SEH frame is not
+   reproduced, as in ConstructForLoad. The name is a guess. */
+CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, unsigned player, uint8_t owned, game::roles::ISettlerRole *newRole, int id)
+{
+    MovingEntity::Construct(id);
+    roleOwned = owned;
+    role = newRole;
+    vtbl = CSETTLER_VTBL;
+
+    util::STraceEntry *entry = CSETTLER_TRACE_NEXT(GAME_VAR(util::CTraceRing *, 0x0065D588));
+    if (entry != nullptr) {
+        entry->format = CSETTLER_TRACE_FORMAT;
+        entry->a = (unsigned)id;
+        entry->b = player;
+        entry->c = subType;
+        entry->d = x;
+        entry->e = y;
+    }
+
+    byte45 = 0;
+    pos = (int)((y << 16) + x);
+    kind = ObjectKind::Settler;
+    word0C = (uint16_t)subType;
+
+    byte44 = (uint8_t)(CSETTLER_RANDOM((uint8_t *)game::CGameType::Current() + 0x2C) % 6);
+
+    uint8_t b20 = (uint8_t)(player << 4) | (uint8_t)(byte20 & 0x0F);
+    byte20 = b20;
+    unsigned table = *(unsigned *)(0x007D19B4 + player * 0x30);
+    byte20 = (uint8_t)((byte20 & 0xF0) | (uint8_t)table);
+    unsigned nibble = byte20 & 0x0F;
+
+    unsigned healthIndex = 11u * subType + 770u * nibble;
+    health = *(uint8_t *)(0x0072E14A + healthIndex * 4);
+
+    uint32_t flags = ((uint32_t)field14 & 0xFFFFD7FFu) | 0x02001100u;
+    field14 = (int)flags;
+    flags |= *(uint8_t *)(0x0072E0B4 + subType);
+    field14 = (int)flags;
+
+    if ((flags & 0x0F) == 0) {
+        unsigned cell = CellIndex();
+        uint16_t cellWord = ((uint16_t *)*(void **)0x00681DFC)[cell];
+        uint32_t cellRecord = *(uint32_t *)(0x009040FC + (unsigned)cellWord * 20u);
+        unsigned sectorId = cellRecord >> 16;
+        if (sectorId != 0) {
+            game::ecosector::CEcoSector *sector = ((game::ecosector::CEcoSector **)0x007798A4)[sectorId];
+            if (sector->owner == player) {
+                CSETTLER_SECTOR_SETUP(sector, (uint16_t)subType);
+                if ((uint16_t)subType != 1)
+                    S4R_CEcoSector_Push(sector, (int)(uint16_t)subType, (unsigned)this->id);
+            }
+        }
+    }
+
+    int width = *(int *)0x006829A8;
+    ((int16_t *)*(void **)0x00681E08)[width * (int)y + (int)x] = (int16_t)this->id;
+    byte46 = 0;
+
+    void *newWalker = ((void *(CC_THISCALL *)(void *, CSettler *))VFUNC(role, 5))(role, this);
+    bool ownsWalker = newWalker != nullptr;
+
+    void *oldWalker = walker;
+    if (oldWalker == newWalker) {
+        if (ownsWalker)
+            byte50 = 1;
+    } else {
+        if (byte50 != 0 && oldWalker != nullptr)
+            ((void (CC_THISCALL *)(void *, int))VFUNC(oldWalker, 14))(oldWalker, 1);
+        byte50 = ownsWalker ? 1 : 0;
+    }
+    walker = (game::movement::CWalking *)newWalker;
+
+    ((void (CC_THISCALL *)(void *, CSettler *))VFUNC(role, 11))(role, this);   /* the settler as the event (BUGS.md row 142) */
+    S4R_GoalTable_SendOwnGoal(this);
     return this;
 }
 
@@ -129,6 +225,11 @@ game::simulation::CSettler *CC_THISCALL S4R_CSettler_ConstructForLoad(game::simu
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_Create(game::simulation::CSettler *self, unsigned x, unsigned y, unsigned typeIndex, unsigned owned, game::roles::ISettlerRole *role, int id)
 {
     return self->Create(x, y, typeIndex, (uint8_t)owned, role, id);
+}
+
+game::simulation::CSettler *CC_THISCALL S4R_CSettler_CreateAndPlace(game::simulation::CSettler *self, unsigned x, unsigned y, unsigned subType, unsigned player, unsigned owned, game::roles::ISettlerRole *role, int id)
+{
+    return self->CreateAndPlace(x, y, subType, player, (uint8_t)owned, role, id);
 }
 
 void CC_THISCALL S4R_CSettler_Destruct(game::simulation::CSettler *self) { self->Destruct(); }
