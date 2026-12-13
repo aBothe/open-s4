@@ -26,9 +26,7 @@ typedef void (CC_THISCALL *RoleBase)(void *);             /* the base constructo
 /* the base constructor and the list head of a settler role (the node points at itself) */
 static void *NewListHead()
 {
-    void *node = game_new(ROLE_LIST_NODE_SIZE);
-    *(void **)node = node;
-    *(void **)((char *)node + 4) = node;
+    void *node = InitListSentinel(game_new(ROLE_LIST_NODE_SIZE));
     return node;
 }
 

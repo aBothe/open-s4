@@ -198,6 +198,15 @@ extern "C" EXCEPTION_DISPOSITION CC_CDECL S4R_CatchTypeHandler(EXCEPTION_RECORD 
                                                   Seh_SetHead((void *)&(frame)), true))
 inline void CatchType_End(volatile msvc6::CatchTypeFrame &frame) { Seh_SetHead(frame.next); }
 
+/* the empty list of the MSVC6 std::list head: a 0x20-byte node (the caller allocates it) whose prev (+0) and next (+4) both
+   point to itself. The constructors of the settler roles and the census use it; the list head is the node returned here. */
+inline void *InitListSentinel(void *node)
+{
+    *(void **)node = node;
+    *(void **)((char *)node + 4) = node;
+    return node;
+}
+
 
 #include "msvc6_exception.h"
 

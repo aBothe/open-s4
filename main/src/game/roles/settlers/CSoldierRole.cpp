@@ -34,9 +34,7 @@ CSoldierRole *CSoldierRole::Construct()
     char *s = reinterpret_cast<char *>(this);
     reinterpret_cast<game::roles::CWarriorBehavior *>(s + SOLDIER_MIXIN_OFFSET)->Construct();
     *(uint8_t *)(s + 0x54) = 0;
-    void *sentinel = game_new(0x20);
-    *(void **)sentinel = sentinel;
-    *(void **)((char *)sentinel + 4) = sentinel;
+    void *sentinel = InitListSentinel(game_new(0x20));
     *(void **)(s + 0x58) = sentinel;
     *(uint32_t *)(s + 0x5C) = 0;
     *(void **)s = (void *)SOLDIER_VTABLE_PRIMARY;

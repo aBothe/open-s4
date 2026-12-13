@@ -87,9 +87,7 @@ CThiefRole *CThiefRole::Construct()
     /* the original copies the byte [esp+0x0B] of its own frame into +0x30; no instruction writes that slot, so the value is
        undefined (BUGS.md row 138). The rebuild stores 0. */
     kind30 = 0;
-    void *sentinel = game_new(0x20);
-    *(void **)sentinel = sentinel;
-    *(void **)((char *)sentinel + 4) = sentinel;
+    void *sentinel = InitListSentinel(game_new(0x20));
     list34 = sentinel;
     count38 = 0;
     *(void **)s = (void *)0x005C98C0;
@@ -124,13 +122,6 @@ void *CastToEntityTask(void *obj)
         obj, 0, (const void *)0x00626890 /* CPersistence type info */, (const void *)0x00626D38 /* CEntityTask type info */, 1);
 }
 
-/* a 16-bit field of the stream, stored as its low byte (the original reads a short and keeps the low byte) */
-uint8_t ReadShortLowByte(msvc6::IStream &stream)
-{
-    int16_t value = 0;
-    stream >> &value;
-    return (uint8_t)value;
-}
 } /* namespace */
 
 CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
@@ -139,9 +130,7 @@ CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
     kind30 = (uint8_t)(uintptr_t)&stream; /* bug of the original kept: an unwritten stack byte (BUGS.md row 140) */
 
     /* the list: a sentinel node that points to itself */
-    void *sentinel = game_new(0x20);
-    *(void **)sentinel = sentinel;
-    *(void **)((char *)sentinel + 4) = sentinel;
+    void *sentinel = InitListSentinel(game_new(0x20));
     list34 = sentinel;
     count38 = 0;
     *reinterpret_cast<void **>(this) = (void *)0x005C98C0;
@@ -151,7 +140,7 @@ CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
     if (version != 1)
         game::roles::ThrowSettlerLoadError();
 
-    carry40 = ReadShortLowByte(stream);
+    carry40 = game::roles::ReadByteField(stream);
 
     unsigned count = 0;
     stream >> &count;
@@ -171,7 +160,7 @@ CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
         ++count38;
     }
 
-    byteC = ReadShortLowByte(stream);
+    byteC = game::roles::ReadByteField(stream);
     return *this;
 }
 

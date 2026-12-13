@@ -74,15 +74,16 @@ void ThrowSettlerLoadError()
     ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&exc, (const void *)0x0060C650);
 }
 
-namespace {
-
-/* a byte field of the stream: the original reads a 16-bit value (0x5C151C) and stores its low byte */
+/* a byte field of the stream: the original reads a 16-bit value (0x5C151C) and stores its low byte. Shared with the
+   thief loader (CThiefRole::Load), so it is declared in ISettlerRole.hpp. */
 uint8_t ReadByteField(msvc6::IStream &stream)
 {
     int16_t value = 0;
     stream >> &value;
     return (uint8_t)value;
 }
+
+namespace {
 
 /* a float field (+0x24, +0x28): the original skips the spaces, then reads the characters up to the next space (the space
    is read too) into a 256-byte stack buffer and converts the text with atof. Bug of the original kept: the buffer is not

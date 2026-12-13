@@ -32,9 +32,7 @@ CGardenerRole *CGardenerRole::Construct()
     /* the original copies the byte [esp+0x07] of its own frame into +0x30; no instruction writes that slot, so the value is
        undefined (BUGS.md row 138). The rebuild stores 0. */
     fields.queueFlag = 0;
-    void *sentinel = game_new(0x20);
-    *(void **)sentinel = sentinel;
-    *(void **)((char *)sentinel + 4) = sentinel;
+    void *sentinel = InitListSentinel(game_new(0x20));
     fields.queueList = sentinel;
     fields.queueCount = 0;
     *(void **)s = (void *)0x005C72C8;

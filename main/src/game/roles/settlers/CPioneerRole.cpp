@@ -49,9 +49,7 @@ CPioneerRole *CPioneerRole::Construct()
     /* the original copies the byte [esp+0x0B] of its frame into +0x40; no instruction writes that slot, so the value is
        undefined (BUGS.md row 138). The rebuild stores 0. */
     *(uint8_t *)(s + 0x40) = 0;
-    void *sentinel = game_new(0x20);
-    *(void **)sentinel = sentinel;
-    *(void **)((char *)sentinel + 4) = sentinel;
+    void *sentinel = InitListSentinel(game_new(0x20));
     *(void **)(s + 0x44) = sentinel;
     *(uint32_t *)(s + 0x48) = 0;
     *(int32_t *)(s + 0x30) = -1;

@@ -164,6 +164,9 @@ static_assert(offsetof(ISettlerRole::WalkRecord, flag) == 5, "flag");
    (ISettlerRole.cpp). Shared with the thief loader (CThiefRole::Load). Does not return. */
 void ThrowSettlerLoadError();
 
+/* a 16-bit field of a settler stream, stored as its low byte (0x5C151C, the original's short read). ISettlerRole.cpp. */
+uint8_t ReadByteField(msvc6::IStream &stream);
+
 }
 }
 
