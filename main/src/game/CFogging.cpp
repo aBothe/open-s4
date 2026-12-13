@@ -29,7 +29,7 @@ void CFogging::Reset()
     cells         = NULL;
     cellLevels    = NULL;
     ruleMode      = FogRuleNone;
-    unknown14     = 0;
+    sliceStep     = 0;
     if (heapBlock28 != NULL) {
         GameFree(heapBlock28);
         heapBlock28 = NULL;
@@ -73,11 +73,261 @@ bool CFogging::IsCellVisible(int x, int y)
     return level < 3u;
 }
 
+/* 0x51ad30 (ret 8): Reset, then the grid and the levels are attached (cells, cellLevels). Each of the two heap blocks
+   (eight bytes) is allocated when it is missing, and the first two dwords of both blocks are cleared. */
+void CFogging::AttachGrid(FogCell *grid, uint8_t *levels)
+{
+    Reset();
+    cells      = grid;
+    cellLevels = levels;
+    if (heapBlock28 == NULL)
+        heapBlock28 = util::NewBytes<uint8_t>(8);
+    if (heapBlock2C == NULL)
+        heapBlock2C = util::NewBytes<uint8_t>(8);
+    static_cast<uint32_t *>(heapBlock28)[0] = 0;
+    static_cast<uint32_t *>(heapBlock28)[1] = 0;
+    static_cast<uint32_t *>(heapBlock2C)[0] = 0;
+    static_cast<uint32_t *>(heapBlock2C)[1] = 0;
+}
+
+/* the first check of a heap block of the mode switch (0x51b130): the first dword, xor 0x90909090, is the key of the map
+   width and the global at 0x8076c8. The second check of the original only compares a 0/1 flag with 1, so it always
+   passes and is not repeated here. */
+static bool HeapBlockKeyOk(const void *block)
+{
+    const uint32_t *d = static_cast<const uint32_t *>(block);
+    const uint32_t W        = (uint32_t)MAP_WIDTH;
+    const uint32_t base     = GAME_VAR(uint32_t, 0x008076C8);
+    const uint32_t expected = ((((W << 4) + base) << 4)) + 0x9745935u;
+    return (d[0] ^ 0x90909090u) == expected;
+}
+
+/* 0x51a6a0 (ret 0x10): slice number index of the map rows cut into count slices of width / count rows; the end is the
+   width when the slice would go past it. */
+static void SliceRows(int index, int count, int *start, int *end)
+{
+    const int W    = MAP_WIDTH;
+    const int size = (int)((unsigned)W / (unsigned)count);
+    const int s    = size * index;
+    const int e    = s + size;
+    *start = s;
+    *end   = e > W ? W : e;
+}
+
+/* 0x51b130 (vfunc 0x14, ret 0) */
+void CFogging::SwitchMode()
+{
+    if (ruleMode == FogRuleSwitchOnCounter)
+        SwitchCounterStep();
+    else if (ruleMode == FogRuleSwitchOnRow)
+        SwitchRowStep();
+}
+
+/* the row rule (ruleMode 2) of 0x51b130 */
+void CFogging::SwitchRowStep()
+{
+    const bool heapOk = heapBlock2C != NULL && HeapBlockKeyOk(heapBlock2C);
+    if (!heapOk || heapCheckRuns == 1 || heapCheckRuns == 2) {
+        int start = 0, end = 0;
+        SliceRows(sliceStep, 8, &start, &end);
+        RefreshRows(start, end);
+        const int fade = GAME_VAR(int, 0x00A32A08);
+        if (fade != 0)
+            ((void(CC_STDCALL *)(int, int))GAME_VAR(uint32_t, 0x005C11BC))(fade, end);
+    }
+
+    if (++sliceStep < 8)
+        return;
+    if (unknownFlag4E != 0) {
+        unknownFlag4C = unknownFlag4D;
+        unknownFlag4E = 0;
+        ClearSectorLevels();
+        CopyLevelRows(0, MAP_WIDTH);
+    }
+    SweepSectors();
+    const int fade = GAME_VAR(int, 0x00A32A08);
+    if (fade != 0) {
+        if (switchRow < 0)
+            ((void(CC_STDCALL *)(int, int, int))GAME_VAR(uint32_t, 0x005C11C0))(fade, 0, -1);
+        else
+            ((void(CC_STDCALL *)(int, int, int))GAME_VAR(uint32_t, 0x005C11C0))(fade, firstChangedRow, switchRow);
+    }
+
+    ruleMode      = FogRuleSwitchOnCounter;
+    sliceStep     = 0;
+    switchCounter = 0;
+    if (heapBlock28 != NULL && heapBlock2C != NULL) {
+        uint32_t *src = (uint32_t *)heapBlock28;
+        uint32_t *dst = (uint32_t *)heapBlock2C;
+        dst[0] = src[0] ^ 0x90909090u;
+        dst[1] = src[1] + 0x0A0A0A0Au;
+    }
+    if (heapBlock2C != NULL && HeapBlockKeyOk(heapBlock2C))
+        heapCheckRuns++;
+    else
+        heapCheckRuns = 0;
+}
+
+/* the counter rule (ruleMode 1) of 0x51b130 */
+void CFogging::SwitchCounterStep()
+{
+    const bool heapOk = heapBlock2C != NULL && HeapBlockKeyOk(heapBlock2C);
+    const bool counts = !(heapOk && heapCheckRuns != 1 && heapCheckRuns != 2);
+    if (counts && switchCounter < 15) {
+        switchCounter++;
+        const int fade = GAME_VAR(int, 0x00A32A08);
+        if (fade != 0)
+            ((void(CC_STDCALL *)(int, int))GAME_VAR(uint32_t, 0x005C11C4))(fade, switchCounter);
+    }
+    if (heapOk) {
+        if (heapCheckRuns == 1 || heapCheckRuns == 2) {
+            int start = 0, end = 0;
+            SliceRows(sliceStep, 32, &start, &end);
+            ClearSecondaryRows(start, end);
+        }
+    } else {
+        ObjectSightPass(sliceStep);
+    }
+
+    if (++sliceStep >= 0x20) {
+        ruleMode      = FogRuleSwitchOnRow;
+        sliceStep     = 0;
+        firstChangedRow = 0x4000;
+        switchRow     = -1;
+    }
+
+    /* the reveal records: each gives its sight ring, and the first is removed once its tick has come */
+    if (revealCount == 0)
+        return;
+    FogRevealNode *head = revealList;
+    for (FogRevealNode *n = head->next; n != head; n = n->next)
+        SightRing((int)n->value1, (int)n->value2, 0x23);
+    FogRevealNode *first = head->next;
+    const uint32_t tick = *(const uint32_t *)(GAME_VAR(uint8_t *, 0x00A32A04) + 0x20);
+    if (first->value3 > tick)
+        return;
+    first->prev->next = first->next;
+    first->next->prev = first->prev;
+    GameFree(first);
+    revealCount--;
+}
+
+/* 0x51a470 (ret 0) */
+void CFogging::SweepSectors()
+{
+    if (byte34 == 0)
+        return;
+    const int B = MAP_WIDTH >> 4;
+    while (sectorRow3C < B) {
+        if (!ScanSector((int)sectorCol38, sectorRow3C))
+            return;
+        sectorCol38++;
+        if ((int)sectorCol38 >= B) {
+            sectorCol38 = 0;
+            sectorRow3C++;
+        }
+    }
+}
+
+/* 0x51a4c0 (ret 8) */
+bool CFogging::ScanSector(int col, int row)
+{
+    const int W = MAP_WIDTH;
+    const int B = W >> 4;
+    const int dA = (col + 1 < B - col) ? col + 1 : B - col;
+    const int dB = (row + 1 < B - row) ? row + 1 : B - row;
+    const int radius = dA < dB ? dA : dB;
+    if (radius <= 2)
+        return true;
+    const int T = (0xB - radius) * 16;
+    const int limit = T > 0x50 ? 0x50 : T;
+
+    const uint8_t *landscape = GAME_VAR(uint8_t *, 0x006829A0); /* 4 bytes per cell, byte 1 = ground type */
+    const uint8_t *flags     = GAME_VAR(uint8_t *, 0x00681CF0); /* bit 0 of a cell's flag byte */
+    int count = 0;
+    for (int y = row * 16; y < row * 16 + 16; y++) {
+        for (int x = col * 16; x < col * 16 + 16; x++) {
+            const int idx = W * y + x;
+            const bool groundHigh = (landscape[4 * idx + 1] & 0xF0) == 0x10;
+            if (!groundHigh && (flags[idx] & 1) != 0)
+                continue;
+            if ((cells[idx].state & 0x38) <= 0x18)
+                continue;
+            if (++count >= limit)
+                return false;
+        }
+    }
+    return true;
+}
+
+/* 0x51a7a0 (ret 8) */
+void CFogging::ClearSecondaryRows(int startRow, int endRow)
+{
+    const int W = MAP_WIDTH;
+    for (int i = startRow * W; i < endRow * W; i++)
+        cellLevels[i] &= 0xC7;
+}
+
+/* 0x51ab30 (ret 8). The original is MMX code on eight-byte groups; this is the same per-byte logic. */
+void CFogging::RefreshRows(int startRow, int endRow)
+{
+    const int W = MAP_WIDTH;
+    const int groups = W >> 3;
+    int minRow  = firstChangedRow;
+    int lastRow = switchRow;
+    for (int y = startRow; y < endRow; y++) {
+        bool rowEqual = true;
+        uint8_t *lv = cellLevels + W * y;
+        FogCell *gr = cells + W * y;
+        for (int g = 0; g < groups; g++) {
+            uint8_t lvl[8], secLevel[8];
+            bool allF = true;
+            for (int k = 0; k < 8; k++) {
+                const uint8_t L = lv[8 * g + k];
+                const uint8_t P = L & 7u;
+                const uint8_t S = L & 0x38u;
+                secLevel[k] = S;
+                const bool equal = ((P << 3) & 0xFFu) == S;
+                uint8_t T = 0;
+                if (equal) {
+                    const unsigned sum = L + 0x40u;
+                    T = (uint8_t)((sum > 0xFFu ? 0xFFu : sum) & 0xC0u);
+                }
+                if (T != 0xC0)
+                    allF = false;
+                lvl[k] = (uint8_t)(T | P | (P << 3));
+            }
+            for (int k = 0; k < 8; k++)
+                lv[8 * g + k] = lvl[k];
+            if (allF)
+                continue;
+            for (int k = 0; k < 8; k++) {
+                FogCell &cell = gr[8 * g + k];
+                const uint8_t G    = cell.state;
+                const uint8_t Gsec = G & 0x38u;
+                const uint8_t Gkp  = G & 0xC0u;
+                const uint8_t X    = (Gsec == 0x38u) ? 0x38u : 0x18u;
+                const uint8_t M    = Gsec > X ? Gsec : X;
+                const uint8_t mn   = secLevel[k] < M ? secLevel[k] : M;
+                if (mn != Gsec)
+                    rowEqual = false;
+                cell.state = (uint8_t)(mn | Gkp | (Gsec >> 3));
+            }
+        }
+        if (!rowEqual) {
+            if (y < minRow)
+                minRow = y;
+            lastRow = y;
+        }
+    }
+    firstChangedRow = minRow;
+    switchRow       = lastRow;
+}
+
 /* 0x51a650 (ret 4): the level of every cell: 7 for a zero argument, else 0; the state's bits 6-7 are kept */
 void CFogging::FillLevels(int arg)
 {
     const int n = MAP_WIDTH * MAP_WIDTH;
-    S4R_Log("CFogging::FillLevels(%d): %d cells, grid %p", arg, n, (void *)cells);
     if (cells == NULL)
         return;
     const uint8_t level = arg ? 0 : 7;
@@ -160,7 +410,7 @@ void CFogging::CommitFlag4D()
 void CFogging::SetByte34(uint32_t value)
 {
     byte34      = (uint8_t)value;
-    unknown38   = 0;
+    sectorCol38 = 0;
     sectorRow3C = 0;
 }
 
@@ -549,7 +799,7 @@ void CFogging::Update()
         ((void(CC_STDCALL *)(int, int))GAME_VAR(uint32_t, 0x005C11C4))(fade, 0);
 
     ruleMode = FogRuleSwitchOnCounter;
-    unknown14 = 0;
+    sliceStep = 0;
     switchCounter = 0;
     StoreHeapBlock28Key(0);
 
@@ -560,10 +810,16 @@ void CFogging::Update()
         dst[1] = src[1] + 0x0A0A0A0Au;
     }
 
-    unknown30 = 0;
+    heapCheckRuns = 0;
     SetByte34(0);
 }
 
+void CC_THISCALL S4R_CFogging_AttachGrid(CFogging *self, game::FogCell *grid, uint8_t *levels) { self->AttachGrid(grid, levels); }
+void CC_THISCALL S4R_CFogging_RefreshRows(CFogging *self, int startRow, int endRow) { self->RefreshRows(startRow, endRow); }
+void CC_THISCALL S4R_CFogging_SwitchMode(CFogging *self) { self->SwitchMode(); }
+void CC_THISCALL S4R_CFogging_SweepSectors(CFogging *self) { self->SweepSectors(); }
+bool CC_THISCALL S4R_CFogging_ScanSector(CFogging *self, int col, int row) { return self->ScanSector(col, row); }
+void CC_THISCALL S4R_CFogging_ClearSecondaryRows(CFogging *self, int startRow, int endRow) { self->ClearSecondaryRows(startRow, endRow); }
 void CC_THISCALL S4R_CFogging_ClearSectorLevels(CFogging *self) { self->ClearSectorLevels(); }
 void CC_THISCALL S4R_CFogging_CopyLevelRows(CFogging *self, int start, int end) { self->CopyLevelRows(start, end); }
 void CC_THISCALL S4R_CFogging_CopyLevelsToGrid(CFogging *self) { self->CopyLevelsToGrid(); }

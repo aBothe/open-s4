@@ -76,17 +76,19 @@ struct CFogging {
                                 update (0x51ACD0) copies it into the grid: grid bits 0-2 = bits 3-5 of this byte,
                                 grid bits 3-5 = bits 3-5 of this byte, grid bits 6-7 kept. Reset clears it. */
     int       ruleMode;      /* +0x10: the fog rule of IsCellVisible (FogRule) */
-    int       unknown14;     /* +0x14: cleared by Reset (meaning not known) */
+    int       sliceStep;     /* +0x14: the time-slice step of the mode switch (0x51b130): the row slices and the
+                                counter; cleared by Reset and by the update */
     int       objectCursor;  /* +0x18: the next index of the object table for ObjectSightPass (0x51a920) */
     int       switchCounter; /* +0x1C: FogRuleSwitchOnCounter switches to the secondary level at 15 */
-    char      pad20[0x24 - 0x20];
-    int       switchRow;     /* +0x24: FogRuleSwitchOnRow uses the secondary level below this row */
+    int       firstChangedRow; /* +0x20: the lowest row that RefreshRows changed (starts from this value) */
+    int       switchRow;     /* +0x24: FogRuleSwitchOnRow uses the secondary level below this row; RefreshRows sets it
+                                to the last row with a changed cell */
     void     *heapBlock28;   /* +0x28: heap block (freed by Reset) */
     void     *heapBlock2C;   /* +0x2C: heap block (freed by Reset) */
-    uint32_t  unknown30;     /* +0x30: cleared by the update (0x51b080) (meaning not known) */
+    uint32_t  heapCheckRuns; /* +0x30: counts the mode switch's valid heap-block checks; cleared by the update */
     uint8_t   byte34;        /* +0x34: set by SetByte34 (0x51a430) */
     char      pad35[0x38 - 0x35];
-    uint32_t  unknown38;     /* +0x38: cleared by SetByte34 (meaning not known) */
+    uint32_t  sectorCol38;   /* +0x38: the sector column of the sweep (SweepSectors, 0x51a470); cleared by SetByte34 */
     int       sectorRow3C;   /* +0x3C: the sector row; SectorRowsDone compares it with the width / 16 (0x51a450) */
     char      pad40[0x44 - 0x40];
     struct FogRevealNode *revealList; /* +0x44: sentinel head of a circular list of reveal records (see FogRevealNode) */
@@ -97,9 +99,34 @@ struct CFogging {
 
     /* 0x51ad90 (ret 0): clears the state, frees the two heap blocks (the game's free, 0x5AFEF6) and the flags */
     void Reset();
+    /* 0x51ad30 (ret 8, vfunc 8): Reset, then the grid and the level array are attached. Each heap block (8 bytes) is
+       allocated when missing, and the first two dwords of both blocks are cleared. */
+    void AttachGrid(FogCell *grid, uint8_t *levels);
     /* 0x51b630 (ret 8): whether the cell (x, y) is visible for the local player. The grid is cellWidth cells wide
        (the width at 0x6829A8, see CFogging.cpp). */
     bool IsCellVisible(int x, int y);
+    /* 0x51ab30 (ret 8): the rows from startRow to endRow (exclusive), in groups of eight cells. The level byte of each
+       cell takes its primary level and the primary shifted by three, with bits 6-7 from the saturated level + 0x40 when
+       the secondary level equals the primary shifted. A group whose cells all get 0xC0 leaves the grid as it is; the
+       others give the grid state min(secondary of the level, max(0x38 or 0x18, secondary of the grid)) plus the kept
+       bits and the grid's secondary >> 3. A row with a changed cell sets firstChangedRow (minimum) and switchRow. */
+    void RefreshRows(int startRow, int endRow);
+    /* 0x51b130 (vfunc 0x14, ret 0): one step of the fog switch, by ruleMode: the row rule (2) and the counter rule (1).
+       The steps run once per tick; the row rule ends after 8 steps and the counter rule after 32. */
+    void SwitchMode();
+    /* the two steps of SwitchMode (the bodies of the original's branches) */
+    void SwitchRowStep();
+    void SwitchCounterStep();
+    /* 0x51a470 (ret 0): sweeps the sectors from (sectorCol38, sectorRow3C) on, each with ScanSector, until one fails or
+       the rows run out. Only when byte34 is set. */
+    void SweepSectors();
+    /* 0x51a4c0 (ret 8): whether the sector (col, row) passes. The radius is the smaller distance to the map edge (in
+       sectors, including the sector itself): a radius of 2 or less passes. Otherwise the cells of the sector that are not hidden by the ground type
+       and the flag bit count when their secondary level is above 0x18, and the scan fails when the count reaches the
+       limit min((11 - radius) * 16, 0x50). */
+    bool ScanSector(int col, int row);
+    /* 0x51a7a0 (ret 8): clears bits 3-5 of cellLevels for the cells of rows startRow to endRow (exclusive). */
+    void ClearSecondaryRows(int startRow, int endRow);
     /* 0x51a650 (ret 4): every cell gets the same level: 7 (fogged) for a zero argument, 0 (visible) otherwise.
        The grid's bits 6-7 are kept. Traced (temporary): logs each call. */
     void FillLevels(int arg);
@@ -159,20 +186,26 @@ struct CFogging {
 };
 static_assert(offsetof(CFogging, cells) == 0x08, "CFogging::cells");
 static_assert(offsetof(CFogging, ruleMode) == 0x10, "CFogging::ruleMode");
-static_assert(offsetof(CFogging, unknown14) == 0x14, "CFogging::unknown14");
+static_assert(offsetof(CFogging, sliceStep) == 0x14, "CFogging::sliceStep");
 static_assert(offsetof(CFogging, switchCounter) == 0x1C, "CFogging::switchCounter");
 static_assert(offsetof(CFogging, switchRow) == 0x24, "CFogging::switchRow");
 static_assert(offsetof(CFogging, heapBlock28) == 0x28, "CFogging::heapBlock28");
 static_assert(offsetof(CFogging, heapBlock2C) == 0x2C, "CFogging::heapBlock2C");
 static_assert(offsetof(CFogging, unknownFlag4C) == 0x4C, "CFogging::unknownFlag4C");
 static_assert(offsetof(CFogging, byte34) == 0x34, "CFogging::byte34");
-static_assert(offsetof(CFogging, unknown38) == 0x38, "CFogging::unknown38");
+static_assert(offsetof(CFogging, sectorCol38) == 0x38, "CFogging::sectorCol38");
 static_assert(offsetof(CFogging, sectorRow3C) == 0x3C, "CFogging::sectorRow3C");
 static_assert(offsetof(CFogging, revealList) == 0x44, "CFogging::revealList");
 static_assert(offsetof(CFogging, revealCount) == 0x48, "CFogging::revealCount");
 }
 
 void CC_THISCALL S4R_CFogging_Reset(game::CFogging *self);
+void CC_THISCALL S4R_CFogging_AttachGrid(game::CFogging *self, game::FogCell *grid, uint8_t *levels);
+void CC_THISCALL S4R_CFogging_RefreshRows(game::CFogging *self, int startRow, int endRow);
+void CC_THISCALL S4R_CFogging_SwitchMode(game::CFogging *self);
+void CC_THISCALL S4R_CFogging_SweepSectors(game::CFogging *self);
+bool CC_THISCALL S4R_CFogging_ScanSector(game::CFogging *self, int col, int row);
+void CC_THISCALL S4R_CFogging_ClearSecondaryRows(game::CFogging *self, int startRow, int endRow);
 bool CC_THISCALL S4R_CFogging_IsCellVisible(game::CFogging *self, int x, int y);
 void CC_THISCALL S4R_CFogging_FillLevels(game::CFogging *self, int arg);
 uint32_t CC_THISCALL S4R_CFogging_CellLevelsPrimary(game::CFogging *self, int index);
