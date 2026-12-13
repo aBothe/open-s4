@@ -496,29 +496,6 @@ static T &TakeJobField(void *base, unsigned offset)
 /* the object table at 0x738A4C: the goal object of a word index (TakeJob reads it by the job word and by word +0x20) */
 static void *const *const kGoalObjectTable = reinterpret_cast<void *const *>(0x00738A4C);
 
-/* 0x459410 (slot 20, thiscall, two arguments: the kind and the value; ret 8): kind 0 sets the word at +0x20, kind 2 the
-   word at +0x14; other kinds do nothing. The names follow the words' use in the role. */
-void game::roles::settlers::CShamanRole::SetWordByKind(int kind, int value)
-{
-    if (kind == 0) {
-        word20 = static_cast<uint16_t>(value);
-    } else if (kind == 2) {
-        word14 = static_cast<uint16_t>(value);
-    }
-}
-
-/* 0x459440 (slot 21, thiscall, one argument: the kind; ret 4): the word of the kind (0: +0x20, 2: +0x14), 0 for other kinds */
-uint32_t game::roles::settlers::CShamanRole::WordByKind(int kind)
-{
-    if (kind == 0) {
-        return word20;
-    }
-    if (kind == 2) {
-        return word14;
-    }
-    return 0;
-}
-
 /* 0x4597F0 (slot 15, thiscall, one argument: the settler; ret 4; always returns 0): asks the own slot 16 (0x45D010)
    whether the settler is to be left alone (-1); when it is not, the settler's cell gives its record (the table at
    0x681DFC, the records of 20 bytes at 0x9040FC with the sector index in the high word) and the eco sector of that index
@@ -844,19 +821,6 @@ CC_THISCALL void S4R_CShamanRole_SetGoalEntry(game::roles::settlers::CShamanRole
 {
     self->SetGoalEntry(settler);
     S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL void S4R_CShamanRole_SetWordByKind(game::roles::settlers::CShamanRole *self, int kind, int value)
-{
-    self->SetWordByKind(kind, value);
-    S4R_NO_TAIL_JUMP();
-}
-
-CC_THISCALL uint32_t S4R_CShamanRole_WordByKind(game::roles::settlers::CShamanRole *self, int kind)
-{
-    auto result = self->WordByKind(kind);
-    S4R_NO_TAIL_JUMP();
-    return result;
 }
 
 CC_THISCALL uint8_t S4R_CShamanRole_StepSectorOfSettler(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
