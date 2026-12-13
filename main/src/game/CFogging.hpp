@@ -133,6 +133,10 @@ struct CFogging {
        with a primary below 3 gets 3, and each of the 19 neighbours (table at 0x66E6EC) with a primary takes the level of
        the first table entry (0x66E6F0) whose cell has primary 0, or 3. */
     void Stamp(int x, int y, uint32_t level);
+    /* 0x51a7d0 (ret 0xC): the sight rings around (x, y). First, the cells of the table at 0x66E6EC (count word at
+       0x66E5BE + 4 * ring, plus one) lose their secondary level. Then six rings (ring + 1 .. ring + 6) give their cells
+       the secondary level 8 * (ring index), lowering only cells above it. Cells outside the map are skipped. */
+    void SightRing(int x, int y, uint32_t ring);
 };
 static_assert(offsetof(CFogging, cells) == 0x08, "CFogging::cells");
 static_assert(offsetof(CFogging, ruleMode) == 0x10, "CFogging::ruleMode");
@@ -165,5 +169,6 @@ bool CC_THISCALL S4R_CFogging_SectorRowsDone(game::CFogging *self);
 void CC_THISCALL S4R_CFogging_AddRevealRecord(game::CFogging *self, uint32_t value1, uint32_t value2, uint32_t value3, uint32_t level);
 void CC_THISCALL S4R_CFogging_Spread(game::CFogging *self, int x, int y);
 void CC_THISCALL S4R_CFogging_Stamp(game::CFogging *self, int x, int y, uint32_t level);
+void CC_THISCALL S4R_CFogging_SightRing(game::CFogging *self, int x, int y, uint32_t ring);
 
 #endif

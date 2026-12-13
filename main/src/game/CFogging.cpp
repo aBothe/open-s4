@@ -296,6 +296,46 @@ void CFogging::Stamp(int x, int y, uint32_t level)
     }
 }
 
+/* 0x51a7d0 (ret 0xC). Table reads as in the disassembly: the entries (dx, dy) are bytes, the counts are words. */
+void CFogging::SightRing(int x, int y, uint32_t ring)
+{
+    const int W = MAP_WIDTH;
+    const uint32_t count = GAME_VAR(uint16_t, 0x0066E5BE + 4u * ring);
+
+    /* the clearing pass: count + 1 entries from 0x66E6EC (dx at +0, dy at +1) */
+    for (uint32_t k = 0; k <= count; k++) {
+        const uint32_t entry = 0x0066E6ECu + 4u * k;
+        const int nx = x + GAME_VAR(int8_t, entry);
+        const int ny = y + GAME_VAR(int8_t, entry + 1);
+        if ((uint32_t)nx < (uint32_t)W && (uint32_t)ny < (uint32_t)W) {
+            uint8_t *cell = &cellLevels[W * ny + nx];
+            if ((*cell & 0x38) != 0)
+                *cell = (uint8_t)(*cell & 0xC7);
+        }
+    }
+
+    /* the six rings: ring k (k = 1..6) takes the level 8 * k where it is lower than the cell's secondary level */
+    uint8_t level = 0;
+    for (uint32_t m = ring + 1; m <= ring + 6; m++) {
+        level = (uint8_t)(level + 8);
+        const uint32_t countM = GAME_VAR(uint16_t, 0x0066E5BE + 4u * m);
+        const uint32_t countPrev = GAME_VAR(uint16_t, 0x0066E5BE + 4u * (m - 1));
+        if (countPrev > countM)
+            continue;
+        for (uint32_t j = countPrev; j <= countM; j++) {
+            const uint32_t entry = 0x0066E6EDu + 4u * j;
+            const int nx = x + GAME_VAR(int8_t, entry - 1);
+            const int ny = y + GAME_VAR(int8_t, entry);
+            if ((uint32_t)nx < (uint32_t)W && (uint32_t)ny < (uint32_t)W) {
+                uint8_t *cell = &cellLevels[W * ny + nx];
+                if (level < (*cell & 0x38))
+                    *cell = (uint8_t)((*cell & 0xC7) | level);
+            }
+        }
+    }
+}
+
+void CC_THISCALL S4R_CFogging_SightRing(CFogging *self, int x, int y, uint32_t ring) { self->SightRing(x, y, ring); }
 void CC_THISCALL S4R_CFogging_Spread(CFogging *self, int x, int y) { self->Spread(x, y); }
 void CC_THISCALL S4R_CFogging_Stamp(CFogging *self, int x, int y, uint32_t level) { self->Stamp(x, y, level); }
 
