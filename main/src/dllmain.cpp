@@ -270,6 +270,7 @@
 #include "game/roles/settlers/CSlaveRole.hpp"
 #include "game/IFlyingEntity.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
+#include "game/roles/settlers/CTowerSoldier.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "game/roles/settlers/CSquadLeaderRole.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
@@ -1959,6 +1960,10 @@ static const hooks::Hook kHooks[] = {
     {0x00452DB0, {0x66, 0x8B, 0x44, 0x24, 0x04}, (void *)S4R_CGeologistRole_AddFlags, "CGeologistRole::AddFlags"},
     {0x00452DD0, {0x8B, 0x44, 0x24, 0x04, 0xF7}, (void *)S4R_CGeologistRole_ClearFlags, "CGeologistRole::ClearFlags"},
     {0x00452DF0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_ISelectableSettlerRole_AdjustForGoal, "ISelectableSettlerRole::AdjustForGoal (slot 17)"},
+    {0x00444AE0, {0x33, 0xC0, 0xC3, 0x90, 0x90}, (void *)S4R_CTowerSoldier_ReturnZero, "CTowerSoldier::ReturnZero (slot 23)"},
+    {0x00444AF0, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CTowerSoldier_ReturnZero24, "CTowerSoldier::ReturnZero24 (slot 24)"},
+    {0x00444B00, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CTowerSoldier_ReturnZero25, "CTowerSoldier::ReturnZero25 (slot 25)"},
+    {0x00444B10, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CTowerSoldier_ReturnZero26, "CTowerSoldier::ReturnZero26 (slot 26)"},
     {0x0045D7F0, {0x6A, 0xFF, 0x68, 0xE8, 0x3B}, (void *)S4R_CThiefRole_Construct, "CThiefRole::Construct"},
     {0x0045D900, {0x6A, 0xFF, 0x68, 0x13, 0x3C}, (void *)S4R_CThiefRole_Load, "CThiefRole::Load"},
     {0x0045D860, {0xB8, 0x13, 0x00, 0x00, 0x00}, (void *)S4R_CThiefRole_RoleId, "CThiefRole::RoleId"},
