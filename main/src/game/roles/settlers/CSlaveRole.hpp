@@ -34,6 +34,13 @@ public:
        +0x2C, the int +0x30 and the int +0x34 */
     void Dump(msvc6::OStream &stream);
 
+    /* 0x45A4A0 (slot 7, thiscall, one argument: the target object; ret 4): the state switch on the role's state (+0x04).
+       State 2: when slot 33 of this role accepts the target, the target's +0x5C takes the dword behind its +0x58 record
+       and slot 10 runs; else the target's task is set to 0x1F (the manager 0x470C70). State 6: the target's byte +0x45
+       is cleared and slot 4 runs. State 16: the original 0x45B090 runs, then slot 33 decides: accepted, +0x5C takes the
+       dword it points to and slot 9 runs; else slot 9 runs and the target's task is set to 1. Other states do nothing. */
+    void StateSwitch(game::simulation::ObjectBase *target);
+
     /* 0x45A2C0 (slot 2, thiscall, one argument: the flags; ret 4): the scalar deleting destructor. The base destructor
        0x45A2E0 (ISettlerRole's, vtable 0x5C67A8) runs, then the object is freed when bit 0 of the flags is set */
     CSlaveRole *ScalarDelete(unsigned flags);
@@ -93,5 +100,6 @@ int CC_THISCALL S4R_CSlaveRole_IsFree(game::roles::settlers::CSlaveRole *self);
 uint8_t CC_THISCALL S4R_CSlaveRole_Release(game::roles::settlers::CSlaveRole *self, game::simulation::ObjectBase *settler, int value);
 void *CC_THISCALL S4R_CSlaveRole_Load(game::roles::settlers::CSlaveRole *self, void *stream);
 void CC_THISCALL S4R_CSlaveRole_Dump(game::roles::settlers::CSlaveRole *self, void *stream);
+void CC_THISCALL S4R_CSlaveRole_StateSwitch(game::roles::settlers::CSlaveRole *self, void *target);
 
 #endif

@@ -1,10 +1,11 @@
 /* CSlaveRole.cpp - CSlaveRole (CSlaveRole.hpp): 0x45A270 (Construct), 0x45A2C0 (ScalarDelete), 0x45A2B0 (TypeId),
    0x45A2A0 (Kind), 0x45A420 (CleanWalk, slot 3), 0x45A470 (CreateWalk, slot 5), 0x45A430 (Reset, slot 11),
    0x45B050 (Slot15), 0x45AFA0 (Release, slot 16), 0x45AD90 (IsFree, slot 19).
-   Not rebuilt (original code, see CSlaveRole.hpp): slot 1 0x45A390 (a debug dump to the ostream), slot 7 0x45A4A0
-   (a state switch), slot 8 0x45A570 (a jump table), slot 9 0x45A840 (the release step: a state switch that sends the
-   trace "SlaveRole: Target %i dies for %i" and calls slot 16 of the settler), slot 10 0x45A600 (the logic step, a jump
-   table), slot 14 0x45A890 (the event switch), slot 33 0x45ADB0 (a large function over the target's data).
+   Rebuilt: slot 1 0x45A390 (the debug dump), slot 7 0x45A4A0 (the state switch).
+   Not rebuilt (original code, see CSlaveRole.hpp): slot 8 0x45A570 (a jump table), slot 9 0x45A840 (the release step: a
+   state switch that sends the trace "SlaveRole: Target %i dies for %i" and calls slot 16 of the settler), slot 10
+   0x45A600 (the logic step, a jump table), slot 14 0x45A890 (the event switch), slot 33 0x45ADB0 (a large function over
+   the target's data).
    The base constructor 0x4586C0 and the base destructor 0x45A2E0 (ISettlerRole) and 0x45B090 (unknown, see Release)
    are called as they are. */
 #include "s4.h"
@@ -245,6 +246,62 @@ CC_THISCALL uint8_t S4R_CSlaveRole_Release(game::roles::settlers::CSlaveRole *se
 CC_THISCALL void S4R_CSlaveRole_Dump(game::roles::settlers::CSlaveRole *self, void *stream)
 {
     self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+namespace game {
+namespace roles {
+namespace settlers {
+
+/* 0x45A4A0 (thiscall, one argument: the target object; ret 4): slot 7, the state switch on the role's state (+0x04).
+   The target's fields are read as they are used here: +0x45 (a byte), +0x58 (a pointer to a record whose +4 points to a
+   dword) and +0x5C (a dword, also used as a pointer in state 16). Slot 33 decides in states 2 and 16. */
+void CSlaveRole::StateSwitch(game::simulation::ObjectBase *target)
+{
+    uint8_t *t = reinterpret_cast<uint8_t *>(target);
+    switch (state) {
+    case 2: /* 0x45A513 */
+        if (((uint8_t (CC_THISCALL *)(void *, void *))VFUNC(this, 33))(this, target) != 0) {
+            void *record = *reinterpret_cast<void **>(t + 0x58);
+            if (record != nullptr) {
+                void *inner = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(record) + 4);
+                *reinterpret_cast<uint32_t *>(t + 0x5C) = *reinterpret_cast<uint32_t *>(inner);
+            } else {
+                *reinterpret_cast<uint32_t *>(t + 0x5C) = 0;
+            }
+            ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, target);
+        } else {
+            target->SetTaskByManager(0x1F);
+        }
+        return;
+    case 6: /* 0x45A4FE */
+        t[0x45] = 0;
+        ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, target);
+        return;
+    case 16: /* 0x45A4BB */
+        ORIG_45B090(this);
+        if (((uint8_t (CC_THISCALL *)(void *, void *))VFUNC(this, 33))(this, target) != 0) {
+            void *pointer = *reinterpret_cast<void **>(t + 0x5C);
+            *reinterpret_cast<uint32_t *>(t + 0x5C) = *reinterpret_cast<uint32_t *>(pointer);
+            ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 9))(this, target);
+        } else {
+            ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 9))(this, target);
+            target->SetTaskByManager(1);
+        }
+        return;
+    default:
+        return;
+    }
+}
+
+} // namespace settlers
+} // namespace roles
+} // namespace game
+
+/* hook entry: 0x45A4A0 (thiscall, one argument: the target object; ret 4) */
+CC_THISCALL void S4R_CSlaveRole_StateSwitch(game::roles::settlers::CSlaveRole *self, void *target)
+{
+    self->StateSwitch(static_cast<game::simulation::ObjectBase *>(target));
     S4R_NO_TAIL_JUMP();
 }
 
