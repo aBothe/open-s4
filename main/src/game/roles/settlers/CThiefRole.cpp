@@ -386,6 +386,22 @@ void CThiefRole::AdjustWalkValue(game::simulation::ObjectBase *settler)
     }
 }
 
+/* 0x45E660 (stdcall, two arguments: the settler, the packed position; ret 8). The cell index is y * width + x (the width at
+   0x6829A8, y = the high word as signed); the cell's word from 0x681DFC gives the record (20 bytes at 0x9040F8). The
+   record's low nibble is compared with the team table entry (0x8076DC) of the settler's owner (byte +0x20 >> 4). */
+bool CThiefRole::CellOfOwnerTeam(game::simulation::ObjectBase *settler, uint32_t pos)
+{
+    int width = GAME_VAR(int, 0x006829A8);
+    int x = static_cast<int>(pos & 0xFFFF);
+    int y = static_cast<int32_t>(pos) >> 16;
+    int cell = y * width + x;
+    uint16_t record = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+    uint32_t flags = *reinterpret_cast<uint32_t *>(0x009040F8 + record * 20);
+    uint32_t owner = static_cast<uint8_t>(settler->byte20) >> 4;
+    int team = GAME_VAR(const int *, 0x008076DC)[owner];
+    return static_cast<int>(flags & 0xF) == team;
+}
+
 /* 0x45DC40 (thiscall, two arguments: the settler, the value; ret 8). The base release always gets -1 (the original's
    `push -1`), the value argument is not read. */
 bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
@@ -431,6 +447,13 @@ CC_THISCALL void S4R_CThiefRole_AdjustWalkValue(game::roles::settlers::CThiefRol
 {
     self->AdjustWalkValue(settler);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
+}
+
+CC_STDCALL bool S4R_CThiefRole_CellOfOwnerTeam(game::simulation::ObjectBase *settler, uint32_t pos)
+{
+    bool result = game::roles::settlers::CThiefRole::CellOfOwnerTeam(settler, pos);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
+    return result;
 }
 
 CC_THISCALL int S4R_CThiefRole_RoleId(game::roles::settlers::CThiefRole *self)

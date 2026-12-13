@@ -5,10 +5,10 @@
    deleting destructor (slot 2), and slots 0 and 18.
    Rebuilt also: the queue reset (slot 3, 0x45DB70, the same routine as the gardener's ResetQueue) and the random walk
    of the stock (slot 6, 0x45DC90).
-   Rebuilt also: the logic update (slot 7, 0x45DCC0: the states 6, 21 and 22) and the walk value (slot 8, 0x45DE00: the
-   states 21 and 22).
-   Still the original code: the handler (slot 14, 0x45E190: jump table on the event type), slot 1 (the dump 0x45DA60) and
-   the stream loader constructor (0x45D900). */
+   Rebuilt also: the logic update (slot 7, 0x45DCC0: the states 6, 21 and 22), the walk value (slot 8, 0x45DE00: the
+   states 21 and 22) and the handler's cell check CellOfOwnerTeam (0x45E660, stdcall).
+   Still the original code: the handler (slot 14, 0x45E190: jump table on the event type; its helper 0x452E80 too), slot 1
+   (the dump 0x45DA60) and the stream loader constructor (0x45D900). */
 #ifndef S4R_CTHIEFROLE_HPP
 #define S4R_CTHIEFROLE_HPP
 
@@ -58,6 +58,12 @@ public:
     /* 0x45DE00 (slot 8, thiscall, one argument: the settler; ret 4): the settler's walk value (byte +0x24) for the states 22
        and 21; other states change nothing */
     void AdjustWalkValue(game::simulation::ObjectBase *settler);
+
+    /* 0x45E660 (stdcall, two arguments: the settler, the packed position (x in the low word, y in the high word); ret 8):
+       whether the low nibble of the first dword of the cell's record (the record index of the cell from 0x681DFC, 20 bytes
+       each at 0x9040F8) equals the team table value (0x8076DC) at the settler's owner (byte +0x20 >> 4). Only the handler
+       (slot 14) calls it. The settler's owner comes from the byte; the comparison is the original's (not checked further). */
+    static bool CellOfOwnerTeam(game::simulation::ObjectBase *settler, uint32_t pos);
 
     /* 0x45DC10 (slot 5, thiscall, one argument: the settler; ret 4): creates the thief task object of the settler's kind
        (0x5257F0 with (0, kind)) and calls its slot 2 with (-1, 0). Returns the object. */
@@ -109,6 +115,8 @@ void CC_THISCALL S4R_CThiefRole_ResetQueue(game::roles::settlers::CThiefRole *se
 void CC_THISCALL S4R_CThiefRole_RandomWalk(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CThiefRole_LogicUpdate(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CThiefRole_AdjustWalkValue(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler);
+/* 0x45E660 is a stdcall free function (the thief's helper), not a member entry */
+bool CC_STDCALL S4R_CThiefRole_CellOfOwnerTeam(game::simulation::ObjectBase *settler, uint32_t pos);
 int CC_THISCALL S4R_CThiefRole_RoleId(game::roles::settlers::CThiefRole *self);
 uint32_t CC_THISCALL S4R_CThiefRole_Slot0Value(game::roles::settlers::CThiefRole *self);
 game::roles::settlers::CThiefRole *CC_THISCALL S4R_CThiefRole_ScalarDelete(game::roles::settlers::CThiefRole *self, unsigned flags);
