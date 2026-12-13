@@ -1997,6 +1997,7 @@ static const hooks::Hook kHooks[] = {
     {0x00459D10, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)S4R_CShamanRole_GoalStep, "CShamanRole::GoalStep (slot 7)"},
     {0x00459ED0, {0x56, 0x8B, 0xF1, 0xB9, 0xC0}, (void *)S4R_CShamanRole_CheckFlyingGoal, "CShamanRole::CheckFlyingGoal (0x459ED0)"},
     {0x00459FC0, {0x8B, 0x54, 0x24, 0x08, 0x56}, (void *)S4R_CShamanRole_GoalEvent, "CShamanRole::GoalEvent (slot 14)"},
+    {0x0045BE40, {0x56, 0x8B, 0xF1, 0x57, 0x0F}, (void *)S4R_CShamanRole_UpdateJob, "CShamanRole::UpdateJob (slot 8)"},
     {0x0045B710, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CShamanRole_SetGoalEntry, "CShamanRole::SetGoalEntry (slot 3)"},
     {0x0045C550, {0x55, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CShamanRole_AdvanceJob, "CShamanRole::AdvanceJob (slot 9)"},
     {0x0045A270, {0x56, 0x8B, 0xF1, 0xE8, 0x48}, (void *)S4R_CSlaveRole_Ctor, "CSlaveRole::Ctor"},

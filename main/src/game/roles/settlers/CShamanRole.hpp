@@ -4,7 +4,7 @@
    CSoldierRole and are not rebuilt here. The fields of the second base (+0x34..+0x4F) are not known.
    Rebuilt: the constructor 0x459AF0, the stream constructor 0x459B80, the body of the destructor 0x459B60, the scalar
    deleting destructor 0x459B40 and the slots 0 and 18 (TypeId, Kind), 1 (Dump), 5 (CreateWalk), 11 (BeginWalk), 16 (Release) and
-   22 (SecondaryBase), the goal check 0x459ED0 (CheckFlyingGoal, the nested helper of slot 7), 9 (AdvanceJob, 0x45C550) and 3 (SetGoalEntry, 0x45B710). The other own slots are still the original code (see CShamanRole.cpp). */
+   22 (SecondaryBase), the goal check 0x459ED0 (CheckFlyingGoal, the nested helper of slot 7), 9 (AdvanceJob, 0x45C550), 3 (SetGoalEntry, 0x45B710) and 8 (UpdateJob, 0x45BE40). The other own slots are still the original code (see CShamanRole.cpp). */
 #ifndef S4R_CSHAMANROLE_HPP
 #define S4R_CSHAMANROLE_HPP
 
@@ -52,6 +52,8 @@ public:
        +4, its data at +0xC). See CShamanRole.cpp */
     void GoalEvent(void *object, int *event);
     /* 0x45B710 (slot 3, thiscall, one argument: the settler; ret 4): the goal entry of the walk and field50. See CShamanRole.cpp */
+    /* 0x45BE40 (slot 8, thiscall, one argument: the settler; ret 4): the job update by the state. See CShamanRole.cpp */
+    void UpdateJob(game::simulation::ObjectBase *settler);
     void SetGoalEntry(game::simulation::ObjectBase *settler);
     void AdvanceJob(game::simulation::ObjectBase *settler);
 
@@ -125,6 +127,7 @@ void CC_THISCALL S4R_CShamanRole_Dump(game::roles::settlers::CShamanRole *self, 
 int CC_THISCALL S4R_CShamanRole_CheckFlyingGoal(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_GoalStep(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_GoalEvent(game::roles::settlers::CShamanRole *self, void *object, int *event);
+void CC_THISCALL S4R_CShamanRole_UpdateJob(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_SetGoalEntry(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_AdvanceJob(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 

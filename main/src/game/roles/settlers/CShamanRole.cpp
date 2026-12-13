@@ -23,6 +23,7 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
+#include "game/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"
 #include "msvc6_stream.h"
 
@@ -39,6 +40,7 @@
 
 #define ORIG_45C600  ((void (CC_THISCALL *)(void *, void *, void *))0x0045C600) /* ret 8: the generic goal event (not rebuilt) */
 #define ORIG_45BF10  ((void (CC_THISCALL *)(void *, void *, int, int, int))0x0045BF10) /* ret 0x10: a goal step with a position (not rebuilt) */
+#define ORIG_479FF0  ((void (CC_THISCALL *)(void *, int))0x00479FF0) /* ret 4: a settler step with the quotient (not rebuilt) */
 #define ORIG_51BCA0  ((int (CC_FASTCALL *)(int, int))0x0051BCA0)   /* ret 0, fastcall: a signed value of two offsets (not rebuilt) */
 #define SHAMAN_JOB_KIND 0x11   /* the kind byte (+0xC) of a job list entry */
 
@@ -59,6 +61,9 @@
 #define SHAMAN_WALK_FLAGS      0x32000   /* set on the settler by the start of a walk (BeginWalk), as the geologist's */
 
 /* the state 0x1B of the role (+0x04); its meaning is not known. CSlaveRole.cpp uses the same value. */
+#define JOB_STATE_MODULO_LOW   0x10   /* state 16: UpdateJob's modulo case */
+#define JOB_STATE_MODULO_HIGH  0x22   /* state 34: the same modulo case */
+#define JOB_STATE_IDLE         0x18   /* state 24: nothing to do */
 #define ROLE_STATE_1B          0x1B
 
 /* the object table entry of the target: its virtual slot 16 takes the settler's id (the release) */
@@ -365,6 +370,38 @@ void *CShamanRole::SecondaryBase()
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
 
+/* 0x45BE40 (slot 8, thiscall, one argument: the settler; ret 4): the job update, by the state at +0x04. The states
+   JOB_STATE_MODULO_LOW and JOB_STATE_MODULO_HIGH set the settler's byte +0x24 (MovingEntity::byte24) to
+   (word8 + byte24) % byte7. JOB_STATE_IDLE does nothing. ROLE_STATE_1B: when byte5 has bit 8 set, byte24 becomes 0;
+   otherwise byte24 becomes the same remainder (or 1 when that is 0) and the settler step 0x479FF0 (original) runs with
+   (word8 << 8) / byte6. Any other state traces the message; the message text is the soldier's, copied by the original. */
+void game::roles::settlers::CShamanRole::UpdateJob(game::simulation::ObjectBase *settler)
+{
+    game::simulation::MovingEntity *mover = static_cast<game::simulation::MovingEntity *>(settler);
+    switch (state) {
+    case JOB_STATE_MODULO_LOW:
+    case JOB_STATE_MODULO_HIGH:
+        mover->byte24 = static_cast<uint8_t>((word8 + mover->byte24) % static_cast<uint8_t>(byte7));
+        break;
+    case JOB_STATE_IDLE:
+        break;
+    case ROLE_STATE_1B:
+        if ((byte5 & 8) != 0) {
+            mover->byte24 = 0;
+            break;
+        }
+        {
+            const int remainder = (word8 + mover->byte24) % static_cast<uint8_t>(byte7);
+            mover->byte24 = static_cast<uint8_t>(remainder != 0 ? remainder : 1);
+            ORIG_479FF0(settler, (static_cast<int>(word8) << 8) / byte6);
+        }
+        break;
+    default:
+        S4R_Trace("SoldierRole - UpdateJob unknown task!");
+        break;
+    }
+}
+
 /* 0x45B710 (slot 3, thiscall, one argument: the settler; ret 4): the goal entry of the walk. The settler's cell index is
    computed first (0x472930; its result is not used here). When the settler's position is on the map (x and y below the
    row width at 0x6829A8, and the position not zero) and field14 has no bit 0x8000, the walk is cleaned up (0x526010,
@@ -510,6 +547,12 @@ CC_THISCALL void S4R_CShamanRole_GoalStep(game::roles::settlers::CShamanRole *se
 CC_THISCALL void S4R_CShamanRole_GoalEvent(game::roles::settlers::CShamanRole *self, void *object, int *event)
 {
     self->GoalEvent(object, event);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CShamanRole_UpdateJob(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
+{
+    self->UpdateJob(settler);
     S4R_NO_TAIL_JUMP();
 }
 
