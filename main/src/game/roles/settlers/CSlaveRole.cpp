@@ -294,9 +294,40 @@ void CSlaveRole::StateSwitch(game::simulation::ObjectBase *target)
     }
 }
 
+/* 0x45A570 (thiscall, one argument: the settler; ret 4): slot 8, a jump table on the role's state (+0x04) for the states
+   13..22. The original index table maps 13 and 16 to the first case, 21 to the second, 22 to the third; the rest return.
+   The settler's byte +0x24 is read and written as a byte (its owner is not named yet). Division by a zero byte +7 faults
+   as the original's idiv does. */
+void CSlaveRole::CounterStep(game::simulation::ObjectBase *settler)
+{
+    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
+    const int state8 = state;
+    if (state8 == 13 || state8 == 16) {
+        /* 0x45A58D: (word +8 + byte +0x24) modulo byte +7 */
+        int sum = static_cast<int>(word8) + s[0x24];
+        s[0x24] = static_cast<uint8_t>(sum % static_cast<int>(byte7 & 0xFF));
+    } else if (state8 == 21) {
+        /* 0x45A5AE: byte +0x24 minus the low byte of word +8 */
+        s[0x24] = static_cast<uint8_t>(s[0x24] - (word8 & 0xFF));
+    } else if (state8 == 22) {
+        /* 0x45A5BD: byte +0x24 plus the low byte of word +8; reaching byte +7 sets it to 0 */
+        uint8_t sum = static_cast<uint8_t>(s[0x24] + (word8 & 0xFF));
+        s[0x24] = sum;
+        if (sum >= static_cast<uint8_t>(byte7))
+            s[0x24] = 0;
+    }
+}
+
 } // namespace settlers
 } // namespace roles
 } // namespace game
+
+/* hook entry: 0x45A570 (thiscall, one argument: the settler; ret 4) */
+CC_THISCALL void S4R_CSlaveRole_CounterStep(game::roles::settlers::CSlaveRole *self, void *settler)
+{
+    self->CounterStep(static_cast<game::simulation::ObjectBase *>(settler));
+    S4R_NO_TAIL_JUMP();
+}
 
 /* hook entry: 0x45A4A0 (thiscall, one argument: the target object; ret 4) */
 CC_THISCALL void S4R_CSlaveRole_StateSwitch(game::roles::settlers::CSlaveRole *self, void *target)

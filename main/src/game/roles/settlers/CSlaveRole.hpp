@@ -41,6 +41,12 @@ public:
        dword it points to and slot 9 runs; else slot 9 runs and the target's task is set to 1. Other states do nothing. */
     void StateSwitch(game::simulation::ObjectBase *target);
 
+    /* 0x45A570 (slot 8, thiscall, one argument: the settler; ret 4): a jump table on the role's state (+0x04), states 13..22.
+       States 13 and 16: the settler's byte +0x24 becomes (word +8 of the role + the byte +0x24) modulo the role's byte +7.
+       State 21: the byte +0x24 minus the low byte of the role's word +8. State 22: the byte +0x24 plus the low byte of
+       word +8; when the sum reaches the role's byte +7 it becomes 0. Other states do nothing. */
+    void CounterStep(game::simulation::ObjectBase *settler);
+
     /* 0x45A2C0 (slot 2, thiscall, one argument: the flags; ret 4): the scalar deleting destructor. The base destructor
        0x45A2E0 (ISettlerRole's, vtable 0x5C67A8) runs, then the object is freed when bit 0 of the flags is set */
     CSlaveRole *ScalarDelete(unsigned flags);
@@ -101,5 +107,6 @@ uint8_t CC_THISCALL S4R_CSlaveRole_Release(game::roles::settlers::CSlaveRole *se
 void *CC_THISCALL S4R_CSlaveRole_Load(game::roles::settlers::CSlaveRole *self, void *stream);
 void CC_THISCALL S4R_CSlaveRole_Dump(game::roles::settlers::CSlaveRole *self, void *stream);
 void CC_THISCALL S4R_CSlaveRole_StateSwitch(game::roles::settlers::CSlaveRole *self, void *target);
+void CC_THISCALL S4R_CSlaveRole_CounterStep(game::roles::settlers::CSlaveRole *self, void *settler);
 
 #endif
