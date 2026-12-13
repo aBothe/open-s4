@@ -90,34 +90,37 @@ public:
     unsigned ReturnZero23(int unused);                  /* 0x40D720, slot 23 */
     unsigned ReturnZero24(int unused);                  /* 0x40D730, slot 24 */
 
-    void     *vtbl;       /* +0x00 */
-    int       serial;     /* +0x04: set by the registration */
-    uint16_t  id;         /* +0x08 */
-    ObjectKind kind;      /* +0x0A: the object's kind (see ObjectKind) */
-    uint16_t  word0C;     /* +0x0C */
-    int       field10;    /* +0x10 */
-    int       field14;    /* +0x14 */
-    int       pos;        /* +0x18: x in bits 4..15, y in bits 20..31 */
-    uint32_t  field1C;    /* +0x1C: 0xFFFF when not listed */
-    uint8_t   byte20;     /* +0x20 */
-    /* +0x21: health. A unit's current health. Settlers are capped by the per-type table at 0x72E14A (the
-       "Hitpoints" value) and tower doors by the MaxTowerDoorHealth global at 0x72C3E8. Written by SubHealth
-       (0x4728D0: the damage, the death handler 0x476070 at zero) and AddHealth (0x472890); read by GetHealth
-       (0x472A60, the script's GetHealth command reads it for vehicles). Trade piles and stones reuse the byte
-       as their stock or count (CTradePileRole, the stone's slot 10), so for them it is not health. */
-    uint8_t   health;
-    uint8_t   pad22[0x24 - 0x22];
+    /* The fields. The registry view (hdr, WalkHeader.hpp) and the named fields are the same bytes: the union puts
+       them at the same offsets, so a settler or an animal can be handed to the registry as its header. */
+    union {
+        movement::WalkHeader hdr;   /* +0x00: the first member (the registry's view) */
+        struct {
+            void     *vtbl;       /* +0x00 */
+            int       serial;     /* +0x04: set by the registration */
+            uint16_t  id;         /* +0x08 */
+            ObjectKind kind;      /* +0x0A: the object's kind (see ObjectKind) */
+            uint16_t  word0C;     /* +0x0C */
+            int       field10;    /* +0x10 */
+            int       field14;    /* +0x14 */
+            int       pos;        /* +0x18: x in bits 4..15, y in bits 20..31 */
+            uint32_t  field1C;    /* +0x1C: 0xFFFF when not listed */
+            uint8_t   byte20;     /* +0x20 */
+            /* +0x21: health. A unit's current health. Settlers are capped by the per-type table at 0x72E14A (the
+               "Hitpoints" value) and tower doors by the MaxTowerDoorHealth global at 0x72C3E8. Written by SubHealth
+               (0x4728D0: the damage, the death handler 0x476070 at zero) and AddHealth (0x472890); read by GetHealth
+               (0x472A60, the script's GetHealth command reads it for vehicles). Trade piles and stones reuse the byte
+               as their stock or count (CTradePileRole, the stone's slot 10), so for them it is not health. */
+            uint8_t   health;
+            uint8_t   pad22[0x24 - 0x22];
+        };
+    };
 };
 
 static_assert(sizeof(ObjectBase) == 0x24, "object base size");
 static_assert(offsetof(ObjectBase, id) == 0x08, "id");
 static_assert(offsetof(ObjectBase, pos) == 0x18, "pos");
-/* the registry header (WalkHeader.hpp): the same bytes as the walker's header, so the registry can work on an ObjectBase */
-static_assert(offsetof(ObjectBase, kind) == offsetof(movement::WalkHeader, flag), "kind is the registry flag");
-static_assert(offsetof(ObjectBase, word0C) == offsetof(movement::WalkHeader, word0C), "word0C");
-static_assert(offsetof(ObjectBase, field14) == offsetof(movement::WalkHeader, byte14), "field14 is the registry byte14");
-static_assert(offsetof(ObjectBase, field1C) == offsetof(movement::WalkHeader, prevId), "field1C holds prevId and nextId");
-static_assert(offsetof(ObjectBase, byte20) == offsetof(movement::WalkHeader, byte20), "byte20");
+/* the registry header (WalkHeader.hpp) is the first member: the named fields overlap its fields */
+static_assert(offsetof(ObjectBase, hdr) == 0, "hdr is the first member");
 
 }
 

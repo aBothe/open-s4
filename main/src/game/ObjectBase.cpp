@@ -78,8 +78,8 @@ namespace game::simulation {
 
 void ObjectBase::Reregister()
 {
-    /* the registry works on the header both classes keep (ObjectBase.hpp asserts the offsets) */
-    game::movement::WalkRegistry::Reregister(*reinterpret_cast<game::movement::WalkHeader *>(this));
+    /* the registry works on the header, the first member of the object */
+    game::movement::WalkRegistry::Reregister(hdr);
 }
 
 }
