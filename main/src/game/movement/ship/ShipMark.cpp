@@ -20,10 +20,10 @@ namespace ship {
 #define MARK_CODE     ((const uint8_t *)0x005F8132)      /* the code of entry k at +4k */
 #define MARK_LIMIT    (*(int *)0x006829AC)               /* the cell count: a neighbour at or above it is skipped */
 
-void CShipMark::MarkCell(uint32_t cell)
+void CShipMark::MarkCell(game::MapPosition cell)
 {
     int W = WALK_ROW_WIDTH;
-    int c = (int)(cell >> 16) * W + (int)(cell & 0xFFFF);
+    int c = (int)cell.y * W + (int)cell.x;
     uint8_t *level = *(uint8_t **)0x006829A0;
     uint16_t *words = *(uint16_t **)0x00A094C8;
     if (level[c * 4 + 1] > 8)
@@ -57,4 +57,7 @@ void CShipMark::MarkCell(uint32_t cell)
 }
 }
 
-void CC_CDECL S4R_ShipMark_MarkCell(uint32_t cell) { game::movement::ship::CShipMark::MarkCell(cell); }
+void CC_CDECL S4R_ShipMark_MarkCell(uint32_t cell)
+{
+    game::movement::ship::CShipMark::MarkCell(game::MapPosition(static_cast<int>(cell)));
+}

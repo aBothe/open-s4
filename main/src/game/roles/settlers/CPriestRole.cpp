@@ -243,7 +243,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         bool ok = false;
         if (target3C >= 0 && target3C < 8) {
             int kind = settler->byte20 >> 4;
-            ok = ORIG_4B6E50(kind, target3C, game::MapPosition(targetPos).FineX(), game::MapPosition(targetPos).FineY(), 0x10000000,
+            ok = ORIG_4B6E50(kind, target3C, targetPos.FineX(), targetPos.FineY(), 0x10000000,
                              (int)settler->id) > 0;
         }
         target3C = -1;

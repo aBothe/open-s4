@@ -637,18 +637,18 @@ void CThiefRole_Event17(CThiefRole *self, game::simulation::ObjectBase *settler,
         return;
     }
     uint32_t objectId = ev->objectId;
-    uint32_t entity = ev->entity;
+    const game::MapPosition entity(static_cast<int>(ev->entity));
     if (CThiefRole::CellOfOwnerTeam(settler, settler->pos)) {
         self->prevPos = settler->pos;
     } else if (self->prevPos == 0) {
         self->prevPos = settler->pos;
     }
-    self->targetPos = static_cast<int>(entity);
+    self->targetPos = entity;
     if ((objectId & 4) != 0) {
         SendGoal(settler, self->carry40 != 0 ? 0xE3 : 0xE4);
         return;
     }
-    if (CThiefRole::CellOfOwnerTeam(settler, game::MapPosition(static_cast<int>(entity)))) {
+    if (CThiefRole::CellOfOwnerTeam(settler, entity)) {
         if (self->carry40 != 0) {
             SendGoal(settler, 0xE2);
             return;

@@ -26,6 +26,12 @@ struct alignas(4) MapPosition {
     /* the packed int: (y << 16) + x */
     operator int() const { return static_cast<int>((static_cast<uint32_t>(y) << 16) | x); }
 
+    /* the packed position moved by a packed delta (y << 16 | x, wrapping as the original's unsigned add does) */
+    MapPosition Plus(uint32_t delta) const
+    {
+        return MapPosition(static_cast<int>(static_cast<uint32_t>(static_cast<int>(*this)) + delta));
+    }
+
     /* the fine coordinates as the original reads them: x is `pos & 0xFFFF` (unsigned), y is `pos >> 16` (an arithmetic shift, signed) */
     int FineX() const { return x; }
     int FineY() const { return static_cast<int16_t>(y); }

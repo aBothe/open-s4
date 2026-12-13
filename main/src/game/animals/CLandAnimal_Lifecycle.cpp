@@ -68,7 +68,7 @@ void CLandAnimal::Lifecycle()
 
     if (removed) {
         CAnimalManager::Instance().Remove(id);
-        LifeSendRemoved(game::MapPosition(static_cast<int>(pos)));
+        LifeSendRemoved(pos);
         return;
     }
 

@@ -11,7 +11,7 @@ namespace ship {
 class CShipMark {
 public:
     /* 0x526AE0 (cdecl, one argument: the packed cell; ret 0): marks the cell (bit 11) and updates its neighbours' low bytes */
-    static void MarkCell(uint32_t cell);
+    static void MarkCell(game::MapPosition cell);
 };
 
 }

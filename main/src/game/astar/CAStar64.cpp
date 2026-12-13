@@ -206,11 +206,11 @@ int CAStar64::StepCost(unsigned cell, unsigned dir, unsigned mask, unsigned orBi
 
 /* 0x5194B0 (thiscall, three arguments; ret 0xC): the search. The loop body is the same for the six neighbours of the start
    (the entry, which pushes without the visited test) and for the three neighbours of each popped cell (the step). */
-bool CAStar64::Search(unsigned start, unsigned goal, uint8_t *path)
+bool CAStar64::Search(game::MapPosition start, game::MapPosition goal, uint8_t *path)
 {
     path[0] = 0;
     path[1] = 0x0F;
-    if (!SetupWindow(game::MapPosition(static_cast<int>(start)), game::MapPosition(static_cast<int>(goal))))
+    if (!SetupWindow(start, goal))
         return false;
     if (!Setup())
         return false;
@@ -296,7 +296,7 @@ bool CAStar64::Search(unsigned start, unsigned goal, uint8_t *path)
 /* the hook entries */
 bool CC_THISCALL S4R_CAStar64_Search(game::astar::CAStar64 *self, unsigned start, unsigned goal, uint8_t *path)
 {
-    return self->Search(start, goal, path);
+    return self->Search(game::MapPosition(static_cast<int>(start)), game::MapPosition(static_cast<int>(goal)), path);
 }
 bool CC_CDECL S4R_CAStar64_SetupWindow(unsigned start, unsigned goal)
 {

@@ -18,9 +18,15 @@ namespace game::astar {
 
 namespace {
 
-inline uint32_t TilePos(unsigned tile)
+inline game::MapPosition TilePos(unsigned tile)
 {
-    return *reinterpret_cast<uint32_t *>(0x00904100 + tile * 20);
+    return game::MapPosition(static_cast<int>(*reinterpret_cast<uint32_t *>(0x00904100 + tile * 20)));
+}
+
+/* the level-bit position word of a tile's record (+8 of the tile's flags record) */
+inline game::MapPosition TileRecordPos(unsigned tile)
+{
+    return game::MapPosition(static_cast<int>(*reinterpret_cast<uint32_t *>(0x009040F8 + tile * 20 + 8)));
 }
 
 inline uint32_t TileFlags(unsigned tile)
@@ -48,8 +54,8 @@ inline bool LevelBitSet(game::MapPosition pos)
 int TileDistance(unsigned a, unsigned b)
 {
     uint32_t shift = ((TileFlags(b) >> 30) & 1) + 1;
-    const game::MapPosition posA(static_cast<int>(TilePos(a)));
-    const game::MapPosition posB(static_cast<int>(TilePos(b)));
+    const game::MapPosition posA = TilePos(a);
+    const game::MapPosition posB = TilePos(b);
     int dx = posB.FineX() - posA.FineX();
     int dy = posB.FineY() - posA.FineY();
     int d = util::HexDistance(dx, dy);
@@ -71,7 +77,7 @@ int CC_FASTCALL TileDistanceFast(unsigned a, unsigned b)
 int CC_FASTCALL TileDistanceScaled(unsigned a, unsigned b)
 {
     int d = TileDistance(a, b);
-    const game::MapPosition pos(static_cast<int>(TilePos(a)));
+    const game::MapPosition pos = TilePos(a);
     uint32_t index = LevelIndex(pos);
     uint32_t base = *reinterpret_cast<uint32_t *>(0x0081FE0C);
     uint32_t esi = index + base + index * 8;   /* lea ecx,[ecx+eax*8]; esi += ecx */
@@ -91,8 +97,7 @@ int CC_FASTCALL TileDistanceMode(unsigned a, unsigned b)
     uint32_t mode = *reinterpret_cast<uint32_t *>(0x0081FE28);
     if ((TileFlags(b) & 0xF) == mode)
         return d >> 1;
-    uint32_t recordWord = *reinterpret_cast<uint32_t *>(0x009040F8 + b * 20 + 8);
-    uint32_t index = LevelIndex(game::MapPosition(static_cast<int>(recordWord)));
+    uint32_t index = LevelIndex(TileRecordPos(b));
     uint8_t mask = *reinterpret_cast<uint8_t *>(0x0081FE30);
     if ((*reinterpret_cast<uint8_t *>(0x00832829 + index * 2) & mask) == 0)
         return d;
@@ -103,7 +108,7 @@ int CC_FASTCALL TileDistanceMode(unsigned a, unsigned b)
 int CC_FASTCALL TileDistanceQuarter(unsigned a, unsigned b)
 {
     int d = TileDistance(a, b);
-    if (LevelBitSet(game::MapPosition(static_cast<int>(TilePos(b)))))
+    if (LevelBitSet(TilePos(b)))
         return d;
     return d >> 2;
 }

@@ -3,6 +3,7 @@
 #define S4R_SHIPREGISTRYLEAVES_HPP
 
 #include "msvc6.h"
+#include "game/MapPosition.hpp"
 
 namespace game {
 namespace movement {
@@ -11,11 +12,11 @@ namespace ship {
 class CShipRegistryLeaves {
 public:
     /* 0x5265A0 (cdecl; returns the free slot's address or 0) */
-    static uint32_t *FindFreeSlot(uint32_t pos);
+    static uint32_t *FindFreeSlot(game::MapPosition pos);
     /* 0x526660 (cdecl; returns 1 when the cell was removed) */
-    static int RemoveCell(uint32_t cell);
+    static int RemoveCell(game::MapPosition cell);
     /* 0x526580 (cdecl; returns 1 when the cell was registered) */
-    static int RegisterCell(uint32_t cell);
+    static int RegisterCell(game::MapPosition cell);
     /* 0x5264B0 (thiscall, one argument; ret 4): appends to the list (count at +0, items from +4) */
     static void ListAppend(uint32_t *list, uint32_t value);
     /* 0x5264D0 (thiscall, three arguments; ret 0xC): collects the near occupied slots; returns the slots passed */

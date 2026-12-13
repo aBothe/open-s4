@@ -38,10 +38,10 @@ void CAnimal::Move(unsigned arg)
         return;
     }
 
-    unsigned oldPos = pos;
-    unsigned oldCell = MoveCellOf(game::MapPosition(static_cast<int>(oldPos)));
-    unsigned newPos = oldPos + MOVE_DIR_DELTA[dir];
-    unsigned newCell = MoveCellOf(game::MapPosition(static_cast<int>(newPos)));
+    const game::MapPosition oldPos = pos;
+    unsigned oldCell = MoveCellOf(oldPos);
+    const game::MapPosition newPos = oldPos.Plus(MOVE_DIR_DELTA[dir]);
+    unsigned newCell = MoveCellOf(newPos);
 
     void *walker = this->walker;
     bool free = ((uint8_t (CC_THISCALL *)(void *, int))VFUNC(walker, 5))(walker, (int)newCell) != 0;

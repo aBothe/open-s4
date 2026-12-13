@@ -22,11 +22,10 @@ namespace ship {
 #define COAST_RING   ((const int *)0x00681E58)    /* 271 neighbour offsets (dwords) */
 #define COAST_LIMIT  (*(int *)0x006829AC)         /* the cell count */
 
-void CShipCoast::Recompute(uint32_t pos)
+void CShipCoast::Recompute(game::MapPosition pos)
 {
     int W = WALK_ROW_WIDTH;
-    game::MapPosition p(pos);
-    int c = (int)p.y * W + (int)p.x;                     /* the unsigned words, as the original's logical shift */
+    int c = (int)pos.y * W + (int)pos.x;                 /* the unsigned words, as the original's logical shift */
     uint8_t *level = *(uint8_t **)0x006829A0;
     uint16_t *words = *(uint16_t **)0x00A094C8;
     if (level[c * 4 + 1] > 8)
@@ -50,4 +49,7 @@ void CShipCoast::Recompute(uint32_t pos)
 }
 }
 
-void CC_CDECL S4R_ShipCoast_Recompute(uint32_t pos) { game::movement::ship::CShipCoast::Recompute(pos); }
+void CC_CDECL S4R_ShipCoast_Recompute(uint32_t pos)
+{
+    game::movement::ship::CShipCoast::Recompute(game::MapPosition(static_cast<int>(pos)));
+}

@@ -24,7 +24,7 @@ namespace movement {
 namespace ship {
 
 /* 0x526D90 */
-int CShipSearch::RemoveAndRecompute(uint32_t cell)
+int CShipSearch::RemoveAndRecompute(game::MapPosition cell)
 {
     if (CShipRegistryLeaves::RemoveCell(cell) == 0)
         return 0;
@@ -33,10 +33,10 @@ int CShipSearch::RemoveAndRecompute(uint32_t cell)
 }
 
 /* 0x526CF0 */
-int CShipSearch::RegisterAndMark(uint32_t cell)
+int CShipSearch::RegisterAndMark(game::MapPosition cell)
 {
     int W = WALK_ROW_WIDTH;
-    int c = (int)(cell >> 16) * W + (int)(cell & 0xFFFF);
+    int c = (int)cell.y * W + (int)cell.x;
     uint16_t *words = *(uint16_t **)0x00A094C8;
     if ((words[c] & 0xCB00) != 0xC000)
         return 0;
@@ -47,7 +47,7 @@ int CShipSearch::RegisterAndMark(uint32_t cell)
 }
 
 /* 0x525490 */
-int CShipSearch::Search(uint32_t start, uint32_t goal, uint8_t *out)
+int CShipSearch::Search(game::MapPosition start, game::MapPosition goal, uint8_t *out)
 {
     RemoveAndRecompute(start);
     int ok = CAStar64Ship::Instance().Search(start, goal, out) ? 1 : 0;
@@ -62,8 +62,14 @@ int CShipSearch::Search(uint32_t start, uint32_t goal, uint8_t *out)
 int CC_THISCALL S4R_CWalkingShip_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out)
 {
     (void)self;
-    return game::movement::ship::CShipSearch::Search((uint32_t)start, (uint32_t)goal, out);
+    return game::movement::ship::CShipSearch::Search(game::MapPosition(start), game::MapPosition(goal), out);
 }
 
-int CC_CDECL S4R_ShipSearch_RemoveAndRecompute(uint32_t cell) { return game::movement::ship::CShipSearch::RemoveAndRecompute(cell); }
-int CC_CDECL S4R_ShipSearch_RegisterAndMark(uint32_t cell) { return game::movement::ship::CShipSearch::RegisterAndMark(cell); }
+int CC_CDECL S4R_ShipSearch_RemoveAndRecompute(uint32_t cell)
+{
+    return game::movement::ship::CShipSearch::RemoveAndRecompute(game::MapPosition(static_cast<int>(cell)));
+}
+int CC_CDECL S4R_ShipSearch_RegisterAndMark(uint32_t cell)
+{
+    return game::movement::ship::CShipSearch::RegisterAndMark(game::MapPosition(static_cast<int>(cell)));
+}

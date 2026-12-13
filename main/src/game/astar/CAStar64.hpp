@@ -30,7 +30,7 @@ public:
     /* 0x5194B0 (thiscall, three arguments: the start and the goal packed positions, the path buffer; ret 0xC): the search.
        The path buffer gets its count at [0], a ring index at [1] and up to 16 directions from [2]. Returns true when the goal
        is reached. */
-    bool Search(unsigned start, unsigned goal, uint8_t *path);
+    bool Search(game::MapPosition start, game::MapPosition goal, uint8_t *path);
 
     /* 0x519920 (cdecl, two arguments: start, goal; ret 0): the 64x64 window of the two positions; sets the window base, the
        goal in window coordinates, clears the visited bitmap and pushes the start. Returns false when the two are too far apart. */

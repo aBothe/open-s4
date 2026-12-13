@@ -11,7 +11,7 @@ namespace ship {
 class CShipCoast {
 public:
     /* 0x526BB0 (cdecl, one argument: the packed cell; ret 0): recomputes the coast of the cell (see ShipCoast.cpp) */
-    static void Recompute(uint32_t pos);
+    static void Recompute(game::MapPosition pos);
 };
 
 }

@@ -234,9 +234,9 @@ void CShamanRole::GoalEvent(void *object, int *event)
 {
     int type = event[1];
     if (type == 3) {
-        int goal = event[3];
+        const game::MapPosition goal(event[3]);
         pos = goal;
-        ORIG_45BF10(this, object, game::MapPosition(goal).FineX(), game::MapPosition(goal).FineY(), 4);
+        ORIG_45BF10(this, object, goal.FineX(), goal.FineY(), 4);
         S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(object), 1);
         return;
     }
