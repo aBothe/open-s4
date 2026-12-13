@@ -9,14 +9,19 @@
 
 namespace game::simulation {
 
+/* the factory of a persistent class: reads the object from the stream (cdecl; returns the new object) */
+typedef void *(CC_CDECL *PersistenceFactory)(void *stream);
+
 struct PersistenceRegistryNode {
     PersistenceRegistryNode *left;    /* +0x00 */
     PersistenceRegistryNode *parent;  /* +0x04 */
     PersistenceRegistryNode *right;   /* +0x08 */
     uint32_t                 classId; /* +0x0C: the key (the class id) */
+    PersistenceFactory       factory; /* +0x10: the factory the reader calls (the value of the entry) */
 };
 
 static_assert(offsetof(PersistenceRegistryNode, classId) == 0x0C, "registry key");
+static_assert(offsetof(PersistenceRegistryNode, factory) == 0x10, "registry factory");
 
 /* the registry tree object (global at 0x6829E0) and its nil node (the pointer at 0x6829F8) */
 inline msvc6::Tree<PersistenceRegistryNode> &PersistenceRegistry()
@@ -35,5 +40,10 @@ inline PersistenceRegistryNode *PersistenceRegistryNil()
    the first node whose id is not less than the key, or the head when none is. */
 game::simulation::PersistenceRegistryNode *CC_THISCALL S4R_PersistenceRegistry_LowerBound(
     msvc6::Tree<game::simulation::PersistenceRegistryNode> *tree, const uint32_t *key);
+
+/* 0x4088D0 (cdecl, one argument: the input stream; ret 0): reads a class id from the stream, finds its entry in the
+   registry and calls the entry's factory with the stream. Throws (the original's two exception objects) when the stream
+   has failed or the id is not in the registry (game/CPersistenceRegistry.cpp). */
+void *CC_CDECL S4R_PersistenceRegistry_ReadObject(void *stream);
 
 #endif
