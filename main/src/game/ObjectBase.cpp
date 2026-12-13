@@ -12,6 +12,7 @@
 #include "game/ObjectBase.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/CObjectManager.hpp"
+#include "game/movement/CWalking.hpp"
 
 namespace game::simulation {
 
@@ -70,3 +71,13 @@ void CC_THISCALL S4R_ObjectBase_SetTaskByManager(game::simulation::ObjectBase *s
 void CC_THISCALL S4R_ObjectBase_ClearTaskByManager(game::simulation::ObjectBase *self) { self->ClearTaskByManager(); }
 
 void CC_THISCALL S4R_ObjectBase_UnregisterUnlessHeld(game::simulation::ObjectBase *self) { self->UnregisterUnlessHeld(); }
+
+/* 0x526010 (cdecl): see ObjectBase.hpp. The cell-list header is shared with CWalking. */
+namespace game::simulation {
+
+void ObjectBase::Reregister()
+{
+    reinterpret_cast<game::movement::CWalking *>(this)->Reregister();
+}
+
+}

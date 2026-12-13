@@ -75,6 +75,9 @@ public:
     void NoOp8(int a, int b);                           /* 0x472950, slot 12 */
     void SetPosAndRegister(int p);                      /* 0x472960, slot 13 */
     void UnregisterAndHold();                           /* 0x4729B0, slot 14 */
+    /* 0x526010 (cdecl, the CWalking registration): unregister if listed, then register at +0x18. The cell-list header
+       (+0x18 position, +0x1C links) is the same in ObjectBase and CWalking, so the settlers register through here. */
+    void Reregister();
     unsigned ReturnZero15();                            /* 0x40D6F0, slot 15 */
     void NoOp4b(int unused);                            /* 0x472A00, slot 16 */
     void NoOp8b(int a, int b);                          /* 0x472A10, slot 17 */

@@ -356,7 +356,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
     case PRIEST_EVENT_WALK: {
         /* 0x452717: the walk to the position (x, y in the event's object id) */
         S4R_CCallReport_Report(reinterpret_cast<game::roles::CCallReport *>(ROLE_STAT_OBJECT), (int)settler->id, (int)(ev->objectId & 0xFFFF), (int)(ev->objectId >> 16));
-        S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
+        settler->Reregister();
         settler->field14 = (settler->field14 & ~SETTLER_FLAG_0x8000) | (SETTLER_FLAG_WALK | 0x2000);
         state = 0x1B;
         NotifyGui(0x15, settler->byte20 >> 4, (int)settler->id, (int)word20);

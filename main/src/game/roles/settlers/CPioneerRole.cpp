@@ -273,7 +273,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
     case PIONEER_EVENT_CALL: {
         unsigned value = ev->entity;
         S4R_CCallReport_Report(reinterpret_cast<game::roles::CCallReport *>(ROLE_STAT_OBJECT), (int)settler->id, (int)(value & 0xFFFF), (int)value >> 16);
-        S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
+        settler->Reregister();
         settler->field14 = (settler->field14 & ~0x8000) | 0x2100;
         game::roles::GoalTable::SendOwnGoal(settler);
         NotifyGui(0x15, (int)settler->byte20 >> 4, (int)settler->id, (int)word20);

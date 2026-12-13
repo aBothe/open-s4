@@ -79,7 +79,7 @@ int CDonkeyRole::IsIdle()
 /* 0x448580 (thiscall, one argument: the settler; ret 4) */
 void CDonkeyRole::Unlink(game::simulation::ObjectBase *settler)
 {
-    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
+    settler->Reregister();
 }
 
 /* 0x448670 (thiscall, one argument: the settler; ret 4). The this pointer is not read (the original overwrites ecx with the
@@ -108,7 +108,7 @@ void CDonkeyRole::WalkAdvance(game::simulation::ObjectBase *settler)
 void CDonkeyRole::Assign(game::simulation::ObjectBase *settler)
 {
     targetId = settler->id;
-    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
+    settler->Reregister();
     settler->field14 = (int)(((unsigned)settler->field14 & 0xFFFCDDFFu) | 0x4000u);
     field34 = 0;
     field38 = 0;

@@ -146,7 +146,7 @@ CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
    byte +0x0C (byteC) entries (the original's do-while: it runs once per count, not for a count of 0). */
 void CThiefRole::ResetQueue(game::simulation::ObjectBase *settler)
 {
-    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
+    settler->Reregister();
 
     if (count38 != 0) {
         At<uint16_t>(settler, 0x48) = 0xFFFF;   /* the settler's mark word (not named further) */

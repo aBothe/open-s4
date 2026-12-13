@@ -59,7 +59,7 @@ void *CFleeRole::CreateTask(game::simulation::ObjectBase *settler)
 /* 0x449D60 (thiscall, one argument: the settler; ret 4) */
 void CFleeRole::Begin(game::simulation::ObjectBase *settler)
 {
-    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
+    settler->Reregister();
     CreateTask(settler);
     game::roles::GoalTable::SendOwnGoal(settler);
     settler->SetTaskByManager(1);

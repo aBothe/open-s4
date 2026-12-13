@@ -262,13 +262,13 @@ void CHouseWorkerRole::PopAndUpdate(game::simulation::ObjectBase *settler)
 /* 0x44F010 (thiscall, one argument: the settler; ret 4) */
 void CHouseWorkerRole::UnregisterWalk(game::simulation::ObjectBase *settler)
 {
-    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
+    settler->Reregister();
 }
 
 /* 0x44F020 (thiscall, one argument: the settler; ret 4) */
 void CHouseWorkerRole::ClearWalk(game::simulation::ObjectBase *settler)
 {
-    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
+    settler->Reregister();
     walkX = 0.0f;
     walkY = 0.0f;
 }

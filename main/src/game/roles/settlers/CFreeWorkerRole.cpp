@@ -58,7 +58,7 @@ int CFreeWorkerRole::RoleId()
 /* 0x44A510 (thiscall, one argument: the settler; ret 4) */
 void CFreeWorkerRole::Unlink(game::simulation::ObjectBase *settler)
 {
-    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
+    settler->Reregister();
 }
 
 /* 0x44A550 (thiscall, one argument: the settler; ret 4). The this pointer is not read. */
@@ -73,7 +73,7 @@ void *CFreeWorkerRole::MakeWalker(game::simulation::ObjectBase *settler)
 /* 0x44A520 (thiscall, one argument: the settler; ret 4) */
 void CFreeWorkerRole::ClearWalk(game::simulation::ObjectBase *settler)
 {
-    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
+    settler->Reregister();
     walkX = 0.0f;
     walkY = 0.0f;
     *((uint8_t *)this + 0x2D) = 0;   /* the byte inside the base interface's walkStepX (+0x2C) */

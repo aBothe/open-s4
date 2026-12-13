@@ -50,7 +50,7 @@ void CDarkGardenerRole::QueueStep(game::simulation::ObjectBase *settler)
 void CDarkGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
 {
     char *s = reinterpret_cast<char *>(settler);
-    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
+    settler->Reregister();
 
     if (fields.queueCount != 0) {
         *reinterpret_cast<uint16_t *>(s + SETTLER_MARK_WORD) = 0xFFFF;
@@ -78,7 +78,7 @@ void CDarkGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
    gardener's Start), then the settler's flags, the role's cell marks and counters, the target word and the settler id. */
 void CDarkGardenerRole::Start(game::simulation::ObjectBase *settler)
 {
-    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
+    settler->Reregister();
     settler->field14 |= DARK_GARDENER_START_FLAGS;
 
     fields.dword40 = -1;

@@ -117,7 +117,7 @@ void CGardenerRole::QueueStep(game::simulation::ObjectBase *settler)
 void CGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
 {
     char *s = reinterpret_cast<char *>(settler);
-    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
+    settler->Reregister();
 
     if (fields.queueCount != 0) {
         *reinterpret_cast<uint16_t *>(s + SETTLER_MARK_WORD) = 0xFFFF;
@@ -146,7 +146,7 @@ void CGardenerRole::Start(game::simulation::ObjectBase *settler)
 {
     word12 = settler->id;                                    /* ISettlerRole::word12: the settler's id (carrier field, same use) */
     settler->field14 |= GARDENER_START_FLAGS;
-    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
+    settler->Reregister();
 
     fields.cellX = -1;
     fields.cellY = -1;

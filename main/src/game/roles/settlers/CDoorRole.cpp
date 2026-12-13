@@ -52,7 +52,7 @@ int CDoorRole::RoleId()
 void CDoorRole::Unlink(game::simulation::ObjectBase *settler)
 {
     if (settler != nullptr)
-        S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
+        settler->Reregister();
 }
 
 /* 0x4499C0 (thiscall, one argument; ret 4) */
@@ -92,7 +92,7 @@ void CDoorRole::Assign(game::simulation::ObjectBase *settler)
     if (settler == nullptr)
         return;
     word12 = settler->id;
-    S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
+    settler->Reregister();
     settler->health = (uint8_t)DOOR_LIMIT_GLOBAL;
 }
 
