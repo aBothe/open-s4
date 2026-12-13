@@ -426,8 +426,8 @@ int CWalking::Walk(int pos)
     f.blockedOnce = false;
     f.noPathOnce = false;
     /* 0x523EA0: a walker that is in no job list and not at its goal sets its position (slot 2) */
-    if (linkHead == 0 && this->pos != goal)
-        SetPosition(this->pos, stateFlags & 0xFFF43060);
+    if (linkHead == 0 && static_cast<int>(this->pos) != goal)
+        SetPosition(static_cast<int>(this->pos), stateFlags & 0xFFF43060);
     /* 0x523EDB: a state outside 0 to 5 clears flag 0x20000 and checks the goal */
     int st = State();
     if (st < 0 || st > 5) {

@@ -4,6 +4,7 @@
 
 #include "msvc6.h"
 #include "game/ObjectProperties.hpp"
+#include "game/MapPosition.hpp"
 
 /* CWalking.cpp */
 
@@ -131,7 +132,7 @@ public:
             uint8_t byte14;      /* +0x14: its low nibble decides whether the cell's influence is changed */
             int     goal14;      /* +0x14 as a dword: SetPosition stores the goal here too */
         };
-        int       pos;           /* +0x18 */
+        game::MapPosition pos;   /* +0x18 */
         uint16_t  prevId;        /* +0x1C */
         uint16_t  nextId;        /* +0x1E */
         union {

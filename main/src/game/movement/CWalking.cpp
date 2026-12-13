@@ -459,7 +459,7 @@ void CWalking::GoalCheck(int pos)
    +0x08 is read as one dword, as the original does (the id word and the flag byte together). */
 void CWalking::SetCurrent(int pos, int flags)
 {
-    this->pos = pos;
+    this->pos = game::MapPosition(pos);
     if (linkHead == 0) {
         SetPosition(pos, flags); /* slot 2 */
         return;
