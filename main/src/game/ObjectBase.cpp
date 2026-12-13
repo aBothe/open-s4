@@ -36,9 +36,19 @@ void ObjectBase::SetTaskByManager(int arg)
     *(int *)((char *)this + 0x30) = result;
 }
 
+/* 0x470CA0 (thiscall, no arguments; ret 0): the object manager's 0x476940 gets the task at +0x30 and the id; then +0x30 = -1.
+   Name a guess from the call (the release partner of SetTaskByManager). */
+void ObjectBase::ClearTaskByManager()
+{
+    ((void (CC_THISCALL *)(void *, int, int))0x00476940)(OBJECT_MANAGER, *(int *)((char *)this + 0x30), (int)id);
+    *(int *)((char *)this + 0x30) = -1;
+}
+
 }
 
 /* the hook entries */
 game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_Construct(game::simulation::ObjectBase *self, int id) { return self->Construct(id); }
 
 void CC_THISCALL S4R_ObjectBase_SetTaskByManager(game::simulation::ObjectBase *self, int arg) { self->SetTaskByManager(arg); }
+
+void CC_THISCALL S4R_ObjectBase_ClearTaskByManager(game::simulation::ObjectBase *self) { self->ClearTaskByManager(); }

@@ -50,10 +50,19 @@ are already hooked in `dllmain.cpp` as ObjectBase functions and are not hooked a
 - The interfaces (IEntity, IMovingEntity, IFlyingEntity, IAnimatedEntity, IDecoObject): their slots are shared
   stubs (0x40C510, 0x472840, 0x40D6D0, 0x5B037A) that are either hooked as ObjectBase or are the pure-virtual
   stub 0x5B037A (the `_purecall` path). Their boundary is the vtable list above; no code of their own was rebuilt.
-- The catapults, warships and CWarriorBehavior: the second vtable at offset 176 (catapults) or 168 (warships)
-  holds the mixin part whose first slot is the shared stub 0x47B350, and the mixin's slots 1-4 are 0x5B037A.
-  The mixin layout (CWarriorBehavior as a sub-object) is a guess from the vtables and was not verified in the
-  constructors; it must be checked first.
+- The catapults, warships and CWarriorBehavior: checked in the constructors (this round, 2026-12-13). The catapult
+  constructor 0x463700 stores its own vtable 0x5C9D58 at `[esi]`, then `lea edi, [esi+0xB0]` and stores the mixin vtable
+  0x5C9D40 at `[edi]`, then calls the base init 0x47B350 on `edi`. The warship constructor (0x46CEC0 region) does the same
+  with `[esi]` = 0x5CB250 and `[edi]` = 0x5CB238, where `edi = esi+0xA8`. So the mixin is a sub-object at +0xB0 / +0xA8.
+  Correction to the survey above: the mixin vtables are NOT CWarriorBehavior's 0x5CC704. Each owner has its own mixin
+  vtable with real overrides in slots 1-4 (catapult: 0x4641E0, 0x464190, 0x464210, 0x464250; warship: 0x46D4F0,
+  0x46D4C0, 0x46D520, 0x46D560), not 0x5B037A. Slot 0 is 0x47B350 in both (shared, called from the constructors),
+  slot 6 is 0x40C510 (ObjectBase, hooked), slot 7 is 0x463940 (catapult) / 0x46D060 (warship). Slot 5 points to
+  0x6070C8 (catapult) / 0x607528 (warship), where the bytes are zero: not code. Either the vtable is shorter, or the
+  slot is data; check it before counting it. The mixin's helpers are the functions the slots call: 0x46A310, 0x46A280,
+  0x46A250, 0x46A420, 0x470C70, 0x449050, 0x446730, 0x46E030 (the owner-side calls use `[esi-0x5C]`, `[esi-0x98]`,
+  `[edi+0x1C]`, `[esi+0x64]` with the owner at `this-0xB0`). None of these is rebuilt yet, so every mixin slot is still
+  original and no CWarriorBehavior function was written in this round.
 - CTowerSoldier: its loader (around 0x45E8B0) reads its fields from a `std::istream` through MSVCP60 imports and
   has an EH frame (`0x5B3C28`, `0x5B0280` throw). Slot 4 is the settler-role base step 0x458F20, so it belongs with
   the settler roles, not with the vehicles; check the role round before taking it.

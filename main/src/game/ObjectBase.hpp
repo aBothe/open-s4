@@ -34,6 +34,9 @@ public:
     /* 0x470C70 (thiscall, one argument; ret 4): the dword at +0x30 gets the object manager's answer for (arg, id) */
     void SetTaskByManager(int arg);
 
+    /* 0x470CA0 (thiscall, no arguments): the object manager's 0x476940 releases the task at +0x30, then +0x30 = -1 */
+    void ClearTaskByManager();
+
     /* 0x472930 (thiscall, no arguments; ret 0): the cell index of the position (+0x18: x low word, y high word) */
     unsigned CellIndex();
 
@@ -89,6 +92,7 @@ static_assert(offsetof(ObjectBase, pos) == 0x18, "pos");
 /* the hook entry (thiscall, one argument) */
 game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_Construct(game::simulation::ObjectBase *self, int id);
 void CC_THISCALL S4R_ObjectBase_SetTaskByManager(game::simulation::ObjectBase *self, int arg);
+void CC_THISCALL S4R_ObjectBase_ClearTaskByManager(game::simulation::ObjectBase *self);
 unsigned CC_THISCALL S4R_ObjectBase_CellIndex(game::simulation::ObjectBase *self);
 void CC_THISCALL S4R_ObjectBase_Save(game::simulation::ObjectBase *self, void *stream);
 int CC_THISCALL S4R_ObjectBase_StampValue(game::simulation::ObjectBase *self);
