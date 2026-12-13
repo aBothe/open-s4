@@ -1,5 +1,6 @@
 /* CDarkGardenerRole.cpp - CDarkGardenerRole (CDarkGardenerRole.hpp): 0x446FD0 (QueueStep, slot 9), 0x446BA0 (ResetQueue,
    slot 3), 0x446C00 (Start, slot 11), 0x446C50 (NewTask, slot 5), 0x446880 (TypeId, slot 18) */
+#include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CDarkGardenerRole.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
@@ -7,7 +8,6 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
 
-#define DARK_GARDENER_ROLE_ID   0xE        /* the role id (RoleCatalog: DARK_GARDENER) */
 #define DARK_GARDENER_START_FLAGS 0x32000  /* the settler flags Start sets (the original's `or eax, 0x32000`) */
 
 /* the settler's fields the functions use (the settler object is larger than ObjectBase) */
@@ -104,7 +104,7 @@ void *CDarkGardenerRole::NewTask(game::simulation::ObjectBase *settler)
 /* 0x446880 (thiscall, no arguments; ret 0). Virtual slot 18: the role id. */
 int CDarkGardenerRole::TypeId()
 {
-    return DARK_GARDENER_ROLE_ID;
+    return static_cast<int>(game::roles::SettlerRoleId::DARK_GARDENER);
 }
 
 }

@@ -7,6 +7,7 @@
 #ifndef S4R_CFLEEROLE_HPP
 #define S4R_CFLEEROLE_HPP
 
+#include "game/roles/SettlerRoleId.hpp"
 #include "msvc6.h"
 #include "game/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
@@ -25,7 +26,7 @@ public:
     CFleeRole *Construct();
 
     /* 0x449C50 (slot 18, thiscall, no arguments; ret 0): the role id of the flee role (0x12) */
-    int RoleId() const { return 0x12; }
+    int RoleId() const { return static_cast<int>(game::roles::SettlerRoleId::FLEE); }
 
     /* 0x449C40 (slot 7, thiscall, one argument; ret 4): empty */
     void Stub7(void *arg) { (void)arg; }

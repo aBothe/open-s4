@@ -1,5 +1,6 @@
 /* CMushroomFarmerRole.cpp - CMushroomFarmerRole (CMushroomFarmerRole.hpp): 0x450A90 (QueueStep, slot 9), 0x450CD0 (Release,
    slot 16), 0x450570 (TypeId, slot 18) */
+#include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CMushroomFarmerRole.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
@@ -8,7 +9,6 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
 
-#define MUSHROOM_ROLE_ID        0xF        /* the role id (RoleCatalog: MUSHROOMFARMER) */
 #define MUSHROOM_STATE_AT_END   0x11       /* the role state set by the queue step when the list has no next entry */
 
 /* the settler's field the queue step uses (the settler object is larger than ObjectBase) */
@@ -56,7 +56,7 @@ uint8_t CMushroomFarmerRole::Release(game::simulation::ObjectBase *settler, int 
 /* 0x450570 (thiscall, no arguments; ret 0). Virtual slot 18: the role id. */
 int CMushroomFarmerRole::TypeId()
 {
-    return MUSHROOM_ROLE_ID;
+    return static_cast<int>(game::roles::SettlerRoleId::MUSHROOM_FARMER);
 }
 
 }

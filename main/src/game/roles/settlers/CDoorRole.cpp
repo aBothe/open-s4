@@ -1,6 +1,7 @@
 /* CDoorRole.cpp - CDoorRole (CDoorRole.hpp): 0x449A00, 0x4499F0, 0x449AC0, 0x4499C0, 0x4499D0, 0x444A80, 0x449A10,
    0x449A20, 0x449A90, 0x4499E0, 0x449B70, 0x449B40, 0x449AE0. Not rebuilt: the dump (0x449A60, slot 1), the deleting
    destructor (0x449A30, slot 2) and the load constructor (0x44997B). */
+#include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CDoorRole.hpp"
 #include "game/ObjectIds.hpp"
@@ -10,7 +11,6 @@
 #include "game/ObjectBase.hpp"
 
 /* the role id of the door (the value of slot 18) */
-#define DOOR_ROLE_ID          0x15
 
 /* the global that limits the settler's byte21 (0x449A90 copies it, 0x449AE0 compares it as a dword; the owner is not known) */
 #define DOOR_LIMIT_GLOBAL     GAME_VAR(uint32_t, 0x0072C3E8)
@@ -37,7 +37,7 @@ int CDoorRole::GlobalValue()
 /* 0x4499F0 (thiscall, no arguments; ret 0) */
 int CDoorRole::RoleId()
 {
-    return DOOR_ROLE_ID;
+    return static_cast<int>(game::roles::SettlerRoleId::DOOR);
 }
 
 /* 0x449AC0 (thiscall, one argument: the settler; ret 4) */

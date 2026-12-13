@@ -7,6 +7,7 @@
 #ifndef S4R_CPRIESTROLE_HPP
 #define S4R_CPRIESTROLE_HPP
 
+#include "game/roles/SettlerRoleId.hpp"
 #include "msvc6.h"
 #include "game/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
@@ -21,7 +22,7 @@ namespace settlers {
 class CPriestRole : public ISettlerRole {
 public:
     /* 0x451E80 (slot 18, thiscall, no arguments; ret 0): the role id of the priest (9) */
-    int RoleId() const { return 9; }
+    int RoleId() const { return static_cast<int>(game::roles::SettlerRoleId::PRIEST); }
 
     /* 0x451EA0 (slot 2, thiscall, one argument: the flags; ret 4): the scalar deleting destructor. The base destructor
        (0x451D90) runs, then the object is freed when bit 1 of the flags is set. Returns this. */

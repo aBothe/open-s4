@@ -1,5 +1,6 @@
 /* CGardenerRole.cpp - CGardenerRole (CGardenerRole.hpp): 0x44BFF0 (QueueStep, slot 9), 0x44BA10 (ResetQueue, slot 3),
    0x44BA70 (Start, slot 11), 0x44BAC0 (NewTask, slot 5), 0x44BAF0 (Release, slot 16), 0x44B620 (TypeId, slot 18) */
+#include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CGardenerRole.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
@@ -8,7 +9,6 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
 
-#define GARDENER_ROLE_ID       0xD        /* the role id (RoleCatalog: GARDENER) */
 #define GARDENER_START_FLAGS   0x32000    /* the settler flags Start sets (the original's `or edx, 0x32000`) */
 
 /* the settler's fields the gardener's functions use (the settler object is larger than ObjectBase) */
@@ -125,7 +125,7 @@ void CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
 /* 0x44B620 (thiscall, no arguments; ret 0). Virtual slot 18: the role id. */
 int CGardenerRole::TypeId()
 {
-    return GARDENER_ROLE_ID;
+    return static_cast<int>(game::roles::SettlerRoleId::GARDENER);
 }
 
 }

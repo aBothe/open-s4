@@ -8,6 +8,7 @@
 #ifndef S4R_CTHIEFROLE_HPP
 #define S4R_CTHIEFROLE_HPP
 
+#include "game/roles/SettlerRoleId.hpp"
 #include "msvc6.h"
 #include "game/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
@@ -22,7 +23,7 @@ namespace settlers {
 class CThiefRole : public ISettlerRole {
 public:
     /* 0x45D860 (slot 18, thiscall, no arguments; ret 0): the role id of the thief (0x13) */
-    int RoleId() const { return 0x13; }
+    int RoleId() const { return static_cast<int>(game::roles::SettlerRoleId::THIEF); }
 
     /* 0x45D870 (slot 0, thiscall, no arguments; ret 0): the dword at 0x62C03C (its meaning is not known) */
     uint32_t Slot0Value() const;

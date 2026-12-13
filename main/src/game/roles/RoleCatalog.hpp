@@ -2,6 +2,8 @@
    nothing includes this file). Sources: the RTTI list (tools\rtti.py), the vtables (tools\rets.py tbl:), the role-name
    table of the game (role ids, found at 0x493E00-0x494A00) and the rebuilt code under game\roles\.
 
+   The ids that the rebuilt code uses by name are the enum SettlerRoleId in SettlerRoleId.hpp (the ids below are its values).
+
    Columns: role name (the game's name, the id from the role table, or "-"), RTTI class, vtable, status.
    Status: REBUILT = in this tree; PARTIAL = analysed, not rebuilt; ID ONLY = id known, class unknown; OPEN = not looked at.
 

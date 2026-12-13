@@ -2,12 +2,12 @@
    Not rebuilt yet: the dump (0x44A3A0, slot 1), the deleting destructor (0x44A220, slot 2), the load constructor (0x44A240),
    the logic step (0x44A580, slot 7), 0x44AA70 (slot 8), 0x44B0B0 (slot 9), 0x44AB80 (slot 10), 0x44B0E0 (slot 14),
    0x44B330 (slot 16). */
+#include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CFreeWorkerRole.hpp"
 #include "game/ObjectBase.hpp"
 
 /* the role id of the free worker (the value of slot 18) */
-#define FREE_WORKER_ROLE_ID   5
 
 /* walker type of the free worker (the first argument of 0x5257F0) */
 #define FREE_WORKER_WALKER    1
@@ -32,7 +32,7 @@ int CFreeWorkerRole::GlobalValue()
 /* 0x44A200 (thiscall, no arguments; ret 0) */
 int CFreeWorkerRole::RoleId()
 {
-    return FREE_WORKER_ROLE_ID;
+    return static_cast<int>(game::roles::SettlerRoleId::FREE_WORKER);
 }
 
 /* 0x44A510 (thiscall, one argument: the settler; ret 4) */

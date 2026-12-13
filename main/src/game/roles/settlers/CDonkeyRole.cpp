@@ -2,12 +2,12 @@
    0x448590. Not rebuilt yet: the dump (0x4482F0, slot 1), the deleting destructor (0x4480E0, slot 2), the load constructor
    (0x448110), the constructor (0x448050), the step after a release (0x448A90, slot 9), the logic step (0x448850, slot 10),
    the job step (0x4486A0, slot 7), the handler (0x449490, slot 14), the check of slot 17 (0x4485E0), slot 33 (0x4493D0). */
+#include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CDonkeyRole.hpp"
 #include "game/ObjectBase.hpp"
 
 /* the role id of the donkey (the value of slot 18) */
-#define DONKEY_ROLE_ID        0x14
 
 /* the state of a donkey that walks (the state byte at +0x04 that WalkAdvance tests) */
 #define DONKEY_STATE_WALK     0x20
@@ -32,7 +32,7 @@ int CDonkeyRole::GlobalValue()
 /* 0x4480B0 (thiscall, no arguments; ret 0) */
 int CDonkeyRole::RoleId()
 {
-    return DONKEY_ROLE_ID;
+    return static_cast<int>(game::roles::SettlerRoleId::DONKEY);
 }
 
 /* 0x4480C0 (thiscall, no arguments; ret 0) */
