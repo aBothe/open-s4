@@ -29,6 +29,10 @@ public:
        at +0x20) and the word at +0x0C of the settler */
     static void SendOwnGoal(game::simulation::ObjectBase *settler);
 
+    /* 0x454040 (thiscall, the settler in ecx, one argument: the index; ret 4): Send with the kind (the low nibble of byte +0x20),
+       and the word at byte offset 2 * index of the settler's entry (Entry(kind, word at +0x0C)) */
+    static void SendIndexed(game::simulation::ObjectBase *settler, unsigned index);
+
     int entries[1];     /* the table starts at the object (index = 267 * kind + word) */
 };
 
@@ -40,5 +44,8 @@ int CC_THISCALL S4R_GoalTable_Lookup(game::roles::GoalTable *self, unsigned kind
 
 /* the hook entry (thiscall, the settler in ecx, no stack arguments) */
 void CC_THISCALL S4R_GoalTable_SendOwnGoal(game::simulation::ObjectBase *settler);
+
+/* the hook entry (thiscall, the settler in ecx, one stack argument: the index) */
+void CC_THISCALL S4R_GoalTable_SendIndexed(game::simulation::ObjectBase *settler, unsigned index);
 
 #endif

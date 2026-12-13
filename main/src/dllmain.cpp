@@ -1128,6 +1128,7 @@ static const hooks::Hook kHooks[] = {
     {0x00458FE0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ISettlerRole_SetTarget, "ISettlerRole::SetTarget"},
     {0x004742F0, {0x8B, 0x54, 0x24, 0x04, 0x8D}, (void *)S4R_GoalTable_Lookup, "GoalTable::Lookup"},
     {0x00454010, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_GoalTable_SendOwnGoal, "GoalTable::SendOwnGoal"},
+    {0x00454040, {0x56, 0x8B, 0xF1, 0x33, 0xC9}, (void *)S4R_GoalTable_SendIndexed, "GoalTable::SendIndexed"},
     {0x00470C70, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_ObjectBase_SetTaskByManager, "ObjectBase::SetTaskByManager"},
     {0x00470CA0, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_ObjectBase_ClearTaskByManager, "ObjectBase::ClearTaskByManager"},
     {0x004729F0, {0x8B, 0x41, 0x14, 0xF6, 0xC4}, (void *)S4R_ObjectBase_UnregisterUnlessHeld, "ObjectBase::UnregisterUnlessHeld"},

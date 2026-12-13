@@ -36,6 +36,15 @@ void GoalTable::SendOwnGoal(game::simulation::ObjectBase *settler)
     Send(settler, settler->byte20 & 0xF, settler->word0C);
 }
 
+/* 0x454040 (thiscall, the settler in ecx, one argument: the index; ret 4): the kind is the low nibble of byte +0x20; the
+   word is the one at byte offset 2 * index of the entry of (kind, word at +0x0C); the goal is sent with that word */
+void GoalTable::SendIndexed(game::simulation::ObjectBase *settler, unsigned index)
+{
+    unsigned kind = settler->byte20 & 0xF;
+    uint8_t *entry = Entry(kind, settler->word0C);
+    Send(settler, kind, Word(entry, static_cast<int>(index * 2)));
+}
+
 }
 }
 
@@ -47,4 +56,10 @@ int CC_THISCALL S4R_GoalTable_Lookup(game::roles::GoalTable *self, unsigned kind
 void CC_THISCALL S4R_GoalTable_SendOwnGoal(game::simulation::ObjectBase *settler)
 {
     game::roles::GoalTable::SendOwnGoal(settler);
+}
+
+void CC_THISCALL S4R_GoalTable_SendIndexed(game::simulation::ObjectBase *settler, unsigned index)
+{
+    game::roles::GoalTable::SendIndexed(settler, index);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
 }
