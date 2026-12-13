@@ -361,6 +361,31 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
     }
 }
 
+/* 0x45DE00 (slot 8, thiscall, one argument: the settler; ret 4): the settler's walk value (byte +0x24) for the states 22 and
+   21. State 22: the value plus the role's word +8 is kept while it is below byte +7; otherwise the value is byte +7 - 1
+   (0 when byte +7 is 0). State 21: the value becomes 0 when it does not exceed the role's word +8, else value - word +8
+   (low byte). Other states change nothing. */
+void CThiefRole::AdjustWalkValue(game::simulation::ObjectBase *settler)
+{
+    if (state == THIEF_STATE_TARGET) {
+        uint32_t limit = static_cast<uint8_t>(byte7);
+        uint32_t sum = static_cast<uint32_t>(word8) + At<uint8_t>(settler, 0x24);
+        if (static_cast<int>(sum) < static_cast<int>(limit)) {
+            At<uint8_t>(settler, 0x24) = static_cast<uint8_t>(sum);
+            return;
+        }
+        At<uint8_t>(settler, 0x24) = limit == 0 ? 0 : static_cast<uint8_t>(limit - 1);
+        return;
+    }
+    if (state == THIEF_STATE_GIVE) {
+        int value = At<uint8_t>(settler, 0x24);
+        if (value <= static_cast<int>(word8))
+            At<uint8_t>(settler, 0x24) = 0;
+        else
+            At<uint8_t>(settler, 0x24) = static_cast<uint8_t>(value - static_cast<uint8_t>(word8));
+    }
+}
+
 /* 0x45DC40 (thiscall, two arguments: the settler, the value; ret 8). The base release always gets -1 (the original's
    `push -1`), the value argument is not read. */
 bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
@@ -399,6 +424,12 @@ CC_THISCALL void S4R_CThiefRole_RandomWalk(game::roles::settlers::CThiefRole *se
 CC_THISCALL void S4R_CThiefRole_LogicUpdate(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler)
 {
     self->LogicUpdate(settler);
+    S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
+}
+
+CC_THISCALL void S4R_CThiefRole_AdjustWalkValue(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler)
+{
+    self->AdjustWalkValue(settler);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
 }
 
