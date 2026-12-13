@@ -66,11 +66,15 @@ struct SettlerLoadException {
     const void *vtable;
 };
 
+} /* namespace */
+
 void ThrowSettlerLoadError()
 {
     SettlerLoadException exc = {(const void *)0x005C1B88};
     ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&exc, (const void *)0x0060C650);
 }
+
+namespace {
 
 /* a byte field of the stream: the original reads a 16-bit value (0x5C151C) and stores its low byte */
 uint8_t ReadByteField(msvc6::IStream &stream)

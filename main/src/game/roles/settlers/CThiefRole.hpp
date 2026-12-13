@@ -8,7 +8,8 @@
    Rebuilt also: the logic update (slot 7, 0x45DCC0: the states 6, 21 and 22), the walk value (slot 8, 0x45DE00: the
    states 21 and 22) and the handler's cell check CellOfOwnerTeam (0x45E660, stdcall).
    Rebuilt also: the handler (slot 14, 0x45E190: the jump table on the event type 7, 9, 17, 24, 25; the goal sends).
-   Still the original code: slot 1 (the dump 0x45DA60), the stream loader constructor (0x45D900) and the handler's helper
+   Rebuilt also: the stream loader constructor (0x45D900, CThiefRole::Load).
+   Still the original code: slot 1 (the dump 0x45DA60) and the handler's helper
    0x452E80 (a boundary: also called from other subsystems). */
 #ifndef S4R_CTHIEFROLE_HPP
 #define S4R_CTHIEFROLE_HPP
@@ -25,8 +26,23 @@ namespace game {
 namespace roles {
 namespace settlers {
 
+/* a node of the thief's list (the list head at +0x34 is a sentinel node of the same type): prev at +0, next at +4, the
+   entry (an EntityTask copy, 0x18 bytes, S4R_EntityTask_Copy) at +8; 0x20 bytes in all (game_new(0x20)) */
+struct ThiefListNode {
+    void   *prev;
+    void   *next;
+    uint8_t entry[0x18];
+};
+static_assert(sizeof(ThiefListNode) == 0x20, "the thief list node is 0x20 bytes");
+
 class CThiefRole : public ISelectableSettlerRole {
 public:
+    /* 0x45D900 (thiscall, one argument: the stream; ret 4; returns this): the loader constructor. The base load 0x452CC0, the
+       byte +0x30 from the stream argument's stack slot (BUGS.md row 140), the list (sentinel and the entries read by the
+       persistence registry), the version (1 only, else the settler exception), the carry +0x40 and the byte +0x0C.
+       Not reproduced: the EH frame of the original (its handler only restores the chain). */
+    CThiefRole &Load(msvc6::IStream &stream);
+
     /* 0x45D7F0 (thiscall, no arguments; ret 0; returns this): the default constructor. ISelectableSettlerRole::Construct
        (0x452C70), the byte +0x30 (copied from an unwritten frame byte, BUGS.md row 138; stored as 0 here), the list
        sentinel of 0x20 bytes at +0x34, dword +0x38 = 0, the vtable 0x5C98C0, dword +0x3C = 0, byte +0x40 = 0. */
@@ -116,6 +132,7 @@ static_assert(offsetof(CThiefRole, carry40) == 0x40, "carry40");
 
 /* the hook entries (thiscall) */
 game::roles::settlers::CThiefRole *CC_THISCALL S4R_CThiefRole_Construct(game::roles::settlers::CThiefRole *self);
+void *CC_THISCALL S4R_CThiefRole_Load(game::roles::settlers::CThiefRole *self, void *stream);
 void CC_THISCALL S4R_CThiefRole_ResetQueue(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CThiefRole_RandomWalk(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CThiefRole_LogicUpdate(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler);

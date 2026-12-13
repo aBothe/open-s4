@@ -6,6 +6,8 @@
 #include "game/EntityConstants.hpp"
 #include "game/CPileManager.hpp"
 #include "game/roles/settlers/CThiefRole.hpp"
+#include "game/CPersistenceRegistry.hpp"
+#include "game/animals/CAnimal.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/CSelection.hpp"
 #include "game/roles/CEventHelper.hpp"
@@ -94,6 +96,83 @@ CThiefRole *CThiefRole::Construct()
     count3C = 0;
     carry40 = 0;
     return this;
+}
+
+/* 0x45D900 (thiscall, one argument: the stream; ret 4; returns this): the loader constructor. Steps, as the original:
+   1. ISelectableSettlerRole::Load (0x452CC0). Then the byte +0x30 is copied from the stream argument's stack slot, which
+      no instruction of the original writes: its value is the low byte of the stream pointer (BUGS.md row 140; the
+      rebuild reads the low byte of the stream's address, the same value).
+   2. The list: a sentinel node of 0x20 bytes with self pointers at +0x34, the count +0x38 = 0, the vtable 0x5C98C0.
+   3. The version (unsigned) must be 1, else the settler exception (ThrowSettlerLoadError).
+   4. The carry +0x40 is a 16-bit value (its low byte).
+   5. The count (unsigned). For each entry: the persistence registry reads an object (S4R_PersistenceRegistry_ReadObject),
+      the object is cast to CEntityTask (__RTDynamicCast), and a node is inserted after the sentinel with its EntityTask
+      copy at +8; the count +0x38 goes up by one per entry.
+   6. The byte +0x0C (byteC) is a 16-bit value (its low byte). */
+namespace {
+/* the persistence registry's reader (0x4088D0, cdecl, one argument: the stream) */
+void *ReadPersistenceObject(msvc6::IStream &stream)
+{
+    return S4R_PersistenceRegistry_ReadObject(&stream);
+}
+
+/* the RTTI cast of the game (0x5B03B0, cdecl, five arguments: the object, the offset 0, the source and destination type
+   descriptors, the isReference flag) */
+void *CastToEntityTask(void *obj)
+{
+    return ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)(
+        obj, 0, (const void *)0x00626890 /* CPersistence type info */, (const void *)0x00626D38 /* CEntityTask type info */, 1);
+}
+
+/* a 16-bit field of the stream, stored as its low byte (the original reads a short and keeps the low byte) */
+uint8_t ReadShortLowByte(msvc6::IStream &stream)
+{
+    int16_t value = 0;
+    stream >> &value;
+    return (uint8_t)value;
+}
+} /* namespace */
+
+CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
+{
+    ISelectableSettlerRole::Load(stream);
+    kind30 = (uint8_t)(uintptr_t)&stream; /* bug of the original kept: an unwritten stack byte (BUGS.md row 140) */
+
+    /* the list: a sentinel node that points to itself */
+    void *sentinel = game_new(0x20);
+    *(void **)sentinel = sentinel;
+    *(void **)((char *)sentinel + 4) = sentinel;
+    list34 = sentinel;
+    count38 = 0;
+    *reinterpret_cast<void **>(this) = (void *)0x005C98C0;
+
+    unsigned version = 0;
+    stream >> &version;
+    if (version != 1)
+        game::roles::ThrowSettlerLoadError();
+
+    carry40 = ReadShortLowByte(stream);
+
+    unsigned count = 0;
+    stream >> &count;
+    for (unsigned i = 0; i < count; ++i) {
+        void *obj = ReadPersistenceObject(stream);
+        void *entity = CastToEntityTask(obj);
+
+        /* insert the node after the sentinel (head) */
+        ThiefListNode *node = (ThiefListNode *)game_new(0x20);
+        ThiefListNode *head = (ThiefListNode *)list34;
+        node->prev = head;
+        node->next = head->next;
+        head->next = node;
+        ((ThiefListNode *)node->next)->prev = node;
+
+        S4R_EntityTask_Copy(node->entry, entity);
+        ++count38;
+    }
+
+    byteC = ReadShortLowByte(stream);
+    return *this;
 }
 
 /* 0x45DB70 (thiscall, one argument: the settler; ret 4): the queue reset, the same routine as the gardener's
@@ -429,6 +508,14 @@ bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
 CC_THISCALL game::roles::settlers::CThiefRole *S4R_CThiefRole_Construct(game::roles::settlers::CThiefRole *self)
 {
     return self->Construct();
+}
+
+/* hook entry: 0x45D900 (thiscall, one argument: the stream; ret 4); returns the role */
+void *CC_THISCALL S4R_CThiefRole_Load(game::roles::settlers::CThiefRole *self, void *stream)
+{
+    self->Load(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }
 
 CC_THISCALL void S4R_CThiefRole_ResetQueue(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler)

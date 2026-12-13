@@ -160,6 +160,10 @@ static_assert(sizeof(ISettlerRole::WalkRecord) == 8, "the walk table has 8-byte 
 static_assert(offsetof(ISettlerRole::WalkRecord, kind) == 4, "kind");
 static_assert(offsetof(ISettlerRole::WalkRecord, flag) == 5, "flag");
 
+/* 0x5C1B88 / throw info 0x60C650: the settler load's error (a bad version): throws the game's invalid-map exception
+   (ISettlerRole.cpp). Shared with the thief loader (CThiefRole::Load). Does not return. */
+void ThrowSettlerLoadError();
+
 }
 }
 
