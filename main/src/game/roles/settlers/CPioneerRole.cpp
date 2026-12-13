@@ -1,4 +1,4 @@
-/* CPioneerRole.cpp - CPioneerRole (CPioneerRole.hpp): 0x4513E0 (LogicUpdate) and 0x451650 (HandleEvent) */
+/* CPioneerRole.cpp - CPioneerRole (CPioneerRole.hpp): 0x450DA0 (Construct), 0x4513E0 (LogicUpdate) and 0x451650 (HandleEvent) */
 #include "s4.h"
 #include "game/roles/settlers/CPioneerRole.hpp"
 #include "game/roles/settlers/SettlerHelpers.hpp"
@@ -40,6 +40,28 @@
 namespace game {
 namespace roles {
 namespace settlers {
+
+/* 0x450DA0 (thiscall, no arguments; ret 0; returns this) */
+CPioneerRole *CPioneerRole::Construct()
+{
+    ISelectableSettlerRole::Construct();
+    char *s = reinterpret_cast<char *>(this);
+    /* the original copies the byte [esp+0x0B] of its frame into +0x40; no instruction writes that slot, so the value is
+       undefined (BUGS.md row 138). The rebuild stores 0. */
+    *(uint8_t *)(s + 0x40) = 0;
+    void *sentinel = game_new(0x20);
+    *(void **)sentinel = sentinel;
+    *(void **)((char *)sentinel + 4) = sentinel;
+    *(void **)(s + 0x44) = sentinel;
+    *(uint32_t *)(s + 0x48) = 0;
+    *(int32_t *)(s + 0x30) = -1;
+    *(int32_t *)(s + 0x34) = -1;
+    *(uint32_t *)(s + 0x38) = 0;
+    *(uint32_t *)(s + 0x3C) = 0;
+    *(uint32_t *)(s + 0x18) = 0;
+    *(void **)s = (void *)0x005C7CB0;
+    return this;
+}
 
 namespace {
 
@@ -227,6 +249,11 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
 
 }
 }
+}
+
+CC_THISCALL game::roles::settlers::CPioneerRole *S4R_CPioneerRole_Construct(game::roles::settlers::CPioneerRole *self)
+{
+    return self->Construct();
 }
 
 CC_THISCALL void S4R_CPioneerRole_LogicUpdate(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler)

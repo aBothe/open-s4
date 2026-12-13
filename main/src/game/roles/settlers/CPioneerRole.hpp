@@ -6,7 +6,7 @@
 
 #include "msvc6.h"
 #include "game/ObjectBase.hpp"
-#include "game/roles/ISettlerRole.hpp"
+#include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
 
 /* CPioneerRole.cpp */
@@ -15,8 +15,13 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CPioneerRole : public ISettlerRole {
+class CPioneerRole : public ISelectableSettlerRole {
 public:
+    /* 0x450DA0 (thiscall, no arguments; ret 0; returns this): the constructor. ISelectableSettlerRole::Construct (0x452C70),
+       the byte +0x40 from the frame (see BUGS.md row 138; stored as 0 here), a list sentinel of 0x20 bytes at +0x44, the
+       dwords +0x30 and +0x34 = -1, +0x38, +0x3C, +0x48 and +0x18 = 0, the vtable 0x5C7CB0. */
+    CPioneerRole *Construct();
+
     /* 0x4513E0 (thiscall, one argument: the settler; ret 4): the logic step of the settler (the state switch on the
        role's state byte at +0x04). Virtual slot 10. */
     void LogicUpdate(game::simulation::ObjectBase *settler);
@@ -30,16 +35,23 @@ public:
     int      dword34;    /* +0x34: the y of the work place */
     int      dword38;    /* +0x38: a counter of the 0xD state (limit 0x1C) */
     int      dword3C;    /* +0x3C: the tiles walked by the counter (added 0x20 per step) */
+    uint8_t  byte40;     /* +0x40: copied from an unwritten frame byte by the constructor (BUGS.md row 138); 0 */
+    void    *list44;     /* +0x44: the list sentinel of the constructor (game_new(0x20), the element points to itself) */
+    int      dword48;    /* +0x48: zero from the constructor */
 };
 
 static_assert(offsetof(CPioneerRole, dword30) == 0x30, "dword30");
 static_assert(offsetof(CPioneerRole, dword3C) == 0x3C, "dword3C");
+static_assert(offsetof(CPioneerRole, byte40) == 0x40, "byte40");
+static_assert(offsetof(CPioneerRole, list44) == 0x44, "list44");
+static_assert(offsetof(CPioneerRole, dword48) == 0x48, "dword48");
 
 }
 }
 }
 
 /* the hook entries (thiscall) */
+game::roles::settlers::CPioneerRole *CC_THISCALL S4R_CPioneerRole_Construct(game::roles::settlers::CPioneerRole *self);
 void CC_THISCALL S4R_CPioneerRole_LogicUpdate(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CPioneerRole_HandleEvent(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 
