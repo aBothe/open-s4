@@ -26,7 +26,7 @@ void CFogging::Reset()
 {
     unknownFlag04 = 0;
     cells         = NULL;
-    unknown0C     = 0;
+    cellLevels    = NULL;
     ruleMode      = FogRuleNone;
     unknown14     = 0;
     if (heapBlock28 != NULL) {

@@ -11,7 +11,12 @@
 
 namespace game {
 
-/* One map cell of the fog grid (four bytes). Only the state byte is read by the cell test. */
+/* One map cell of the fog grid (four bytes). Only the state byte is read by the cell test.
+ *
+ * The game's fog has three visibility states: fogged, unfogged and revealed. The team's ecosector is normally
+ * revealed (some magic powers reveal more). A revealed cell outside the ecosector can become unfogged again when a
+ * team entity moves past it. The mapping of the 3-bit levels to these states is NOT verified yet; the cell test
+ * only shows that a level below 3 counts as visible. */
 struct FogCell {
     uint8_t pad[3];
     uint8_t state;           /* +3: bits 0-2 = primaryLevel, bits 3-5 = secondaryLevel; a cell is visible when the
@@ -35,7 +40,9 @@ struct CFogging {
     uint8_t   pad05[3];
     FogCell  *cells;         /* +0x08: the fog grid, cellWidth x cellWidth cells. Reset clears it; with no grid no
                                 cell is visible (IsCellVisible returns false) */
-    uint32_t  unknown0C;     /* +0x0C: cleared by Reset (meaning not known) */
+    uint8_t  *cellLevels;    /* +0x0C: a byte per cell, same layout as FogCell::state (bits 0-2 and 3-5). The
+                                update (0x51ACD0) copies it into the grid: grid bits 0-2 = bits 3-5 of this byte,
+                                grid bits 3-5 = bits 3-5 of this byte, grid bits 6-7 kept. Reset clears it. */
     int       ruleMode;      /* +0x10: the fog rule of IsCellVisible (FogRule) */
     int       unknown14;     /* +0x14: cleared by Reset (meaning not known) */
     char      pad18[0x1C - 0x18];
