@@ -10,6 +10,7 @@
  */
 #include "s4.h"
 #include "engine/gfxengine/GfxDevice.hpp"
+#include "engine/gfxengine/Win32User.hpp"
 
 namespace engine::gfxengine {
 
@@ -73,9 +74,8 @@ bool GfxDevice::InitCommon()
     /* a cursor of a previous init is put back on the window class */
     uint32_t oldCursor = G_U32(0x18C665A8);
     if (oldCursor != 0) {
-        ((uint32_t(CC_STDCALL *)(void *, int, uint32_t))IAT_PTR(0x18C310A4))(RenderConfig().hwnd, -12,
-                                                                             oldCursor); /* SetClassLongA */
-        ((uint32_t(CC_STDCALL *)(uint32_t))IAT_PTR(0x18C310A8))(oldCursor);              /* SetCursor */
+        user32::SetClassLongA(RenderConfig().hwnd, -12 /* GCL_HCURSOR */, (LONG)oldCursor);
+        user32::SetCursor((HCURSOR)(uintptr_t)oldCursor);
         G_U32(0x18C665A8) = 0;
     }
 
@@ -84,8 +84,8 @@ bool GfxDevice::InitCommon()
     G_U8(0x18C665B0) = 0;
     G_U32(0x18C38FAC) = 0xFFFFFFFFu;
     for (int i = 0; i < 36; i++) {
-        uint32_t cursor = (uint32_t)((void *(CC_STDCALL *)(uint32_t, uint32_t))IAT_PTR(0x18C310A0))(
-            G_U32(0x18C665AC), kCursorIds[i]); /* LoadCursorA */
+        uint32_t cursor = (uint32_t)(uintptr_t)user32::LoadCursorA((HINSTANCE)(uintptr_t)G_U32(0x18C665AC),
+                                                                   (LPCSTR)(uintptr_t)kCursorIds[i]);
         G_U32(0x18C65DCC + 4 * i) = cursor;
     }
     for (uint32_t addr = 0x18C65DCC; addr < 0x18C65E5C; addr += 4) {

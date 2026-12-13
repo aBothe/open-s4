@@ -12,6 +12,7 @@
 #include "engine/gfxengine/RebuiltGfxEngine.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
+#include "engine/gfxengine/Win32User.hpp"
 
 namespace engine::gfxengine {
 
@@ -460,21 +461,21 @@ void RebuiltGfxEngine::SetCursorShape(bool show, int shape)
     uint8_t &shown = GAME_VAR(uint8_t, 0x18C38FA8);
     if (show) {
         if (shown == 0) {
-            ((int (CC_STDCALL *)(int))IAT_PTR(0x18C31080))(1); /* ShowCursor */
+            user32::ShowCursor(1);
             shown = 1;
         }
     } else {
         if (shown != 0) {
-            ((int (CC_STDCALL *)(int))IAT_PTR(0x18C31080))(0); /* ShowCursor */
+            user32::ShowCursor(0);
             shown = 0;
         }
     }
-    const uint32_t handle = GAME_VAR(uint32_t, 0x18C65DCC + 4u * shape);
+    const HCURSOR handle = (HCURSOR)(uintptr_t)GAME_VAR(uint32_t, 0x18C65DCC + 4u * shape);
     if (GAME_VAR(uint32_t, 0x18C665A8) == 0)
-        GAME_VAR(uint32_t, 0x18C665A8) = ((uint32_t(CC_STDCALL *)(uint32_t))IAT_PTR(0x18C310A8))(handle); /* SetCursor */
+        GAME_VAR(uint32_t, 0x18C665A8) = (uint32_t)(uintptr_t)user32::SetCursor(handle);
     else
-        ((uint32_t(CC_STDCALL *)(uint32_t))IAT_PTR(0x18C310A8))(handle);                               /* SetCursor */
-    ((uint32_t(CC_STDCALL *)(void *, int, uint32_t))IAT_PTR(0x18C310A4))(RenderConfig().hwnd, -12, handle); /* SetClassLongA GCL_HCURSOR */
+        user32::SetCursor(handle);
+    user32::SetClassLongA(RenderConfig().hwnd, -12 /* GCL_HCURSOR */, (LONG)(uintptr_t)handle);
     GAME_VAR(int32_t, 0x18C38FAC) = shape;
 }
 
@@ -498,8 +499,8 @@ void RebuiltGfxEngine::FixCursor(bool fix, bool hide)
     if (!fix)
         return;
     POINT pt = {0, 0};
-    ((int(CC_STDCALL *)(POINT *))IAT_PTR(0x18C31090))(&pt);                          /* GetCursorPos */
-    ((int(CC_STDCALL *)(void *, POINT *))IAT_PTR(0x18C3108C))(RenderConfig().hwnd, &pt); /* ScreenToClient */
+    user32::GetCursorPos(&pt);
+    user32::ScreenToClient(RenderConfig().hwnd, &pt);
     CursorBox *box = reinterpret_cast<CursorBox *>(hide ? dev->cursor744 : dev->cursor71C);
     SetCursorBox(box, pt.x, pt.y, true);
     unk08 = GetCursorShape();
