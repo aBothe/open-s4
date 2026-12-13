@@ -7,7 +7,7 @@ compiles every `.cpp` below `main\src`, so the files here go into `S4Rebuild.dll
 Checked so far:
 - `build.cmd` compiles with no errors; `tools\checkrets.py` 0 mismatches (it covers only the game's own hook table,
   not the five GfxEngine hooks, which are checked by the trace comparison below).
-- `tools\test\seedrun.ps1 -Mission romans1`: 5 of 5 GfxEngine hooks installed; the tick trace is identical (6/6).
+- `tools\test\seedrun.ps1 -Mission romans1`: 6 of 6 GfxEngine hooks installed; the tick trace is identical (6/6).
 - The `GFX ENGINE:` trace lines of the all-hooks run and of the `S4REBUILD_SKIP` run (the original code) are identical
   (75 lines); only the window handle values differ.
 - `tools\test\random-map.ps1`: the random map renders (landscape, buildings, HUD).
@@ -34,6 +34,7 @@ line of 0x18C0C5C0 says "Interface 3"). The hook is installed and the code is bu
 | `GfxDevice.hpp` / `GfxDevice.cpp` | the 0x76C-byte device object at 0x18C664F4 (class name a guess, from its job) and the software DirectDraw creator 0x18C01950 |
 | `GfxDevice_InitCommon.cpp` | 0x18C0C5C0, the common init of the DirectDraw surfaces, cursors and clippers ("GFX ENGINE: Begin common init") |
 | `IGfxEngine_Init.cpp` | `IGfxEngine::InitEngine` 0x18C05220, `IsSoftwareRenderingAvailable` 0x18C078B0 and the render-object setup 0x18C0F5F0 |
+| `RebuiltGfxEngine.hpp` / `RebuiltGfxEngine.cpp` | the engine object (0x28 bytes, `game_new(0x28)`): the fields of InitEngine and the probe, and the constructor 0x18C04F80 |
 | `GfxEngineHooks.cpp` | the hook table (5 bytes each, checked before patching) and the installer |
 | `docs\InitEngine-chain.md` | the call chain from `DDRAW!DirectDrawCreate` to `IGfxEngine::InitEngine`: both routes, every function on them, the stack conventions, what is verified and what is not |
 | `docs\InitEngine-chain.asm.txt` | the full annotated disassembly of those functions (`tools\dis.py`, string and IAT annotations) |

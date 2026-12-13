@@ -5,14 +5,12 @@
  *   InitRenderObject              0x18C0F5F0  cdecl, ret 0: the render device (InitCommon or CreateRenderDevice) and the tail
  * The trace texts and the error codes are the original's. The SEH frames (fs:[0]) of the original are not reproduced:
  * they only restore the frame around the C++ calls, which do not throw here.
- *
- * Engine object fields (offsets into IGfxEngine, from the listing): +0x15 render flag, +0x16 mmx (the software probe is
- * allowed), +0x17 hardware rendering possible, +0x18 software rendering possible, +0x1C hardware error code,
- * +0x20 software error code, +0x24 hardware object rendering possible.
+ * The engine object fields are in RebuiltGfxEngine.hpp.
  */
 #include "s4.h"
 #include "engine/IGfxEngine.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
+#include "engine/gfxengine/RebuiltGfxEngine.hpp"
 
 namespace engine::gfxengine {
 
@@ -44,9 +42,6 @@ inline bool DeviceReady(GfxDevice *dev)                                         
 { return ((bool(CC_THISCALL *)(GfxDevice *))0x18C0F780)(dev); }
 inline bool CreateRenderDevice(GfxDevice *dev)                                         /* 0x18C0D140, thiscall -> bool */
 { return ((bool(CC_THISCALL *)(GfxDevice *))0x18C0D140)(dev); }
-
-inline uint8_t *Bytes(IGfxEngine *self) { return reinterpret_cast<uint8_t *>(self); }
-inline uint32_t &Word(IGfxEngine *self, unsigned off) { return *reinterpret_cast<uint32_t *>(Bytes(self) + off); }
 
 /* a new device object, as the original makes it: operator new(0x76C), then the constructor 0x18C0EE50 */
 GfxDevice *NewDevice()
@@ -100,9 +95,11 @@ bool S4R_GfxInitRenderObject(IGfxEngine *self)
 
 /* 0x18C078B0: the software probe. The configuration block is saved, a probe configuration (isNT4, flags 2, no window,
  * the saved mode and size) is installed, the device is made if there is none, and the software creator runs on it
- * when no DirectDraw object exists. The device is destroyed again and the saved block is restored on every exit. */
+ * when no DirectDraw object exists. The device is destroyed again and the saved block is restored on every exit.
+ * The result is stored in the engine's swError (+0x20). */
 bool S4R_GfxIsSoftwareRenderingAvailable(IGfxEngine *self)
 {
+    RebuiltGfxEngine *e = Engine(self);
     GfxDevice *dev = GfxDevice::Current();
     if (dev != NULL && (dev->initFlag6F5 != 0 || dev->initFlag6F4 != 0))
         return false;
@@ -132,9 +129,9 @@ bool S4R_GfxIsSoftwareRenderingAvailable(IGfxEngine *self)
 
     /* the software creator runs only when no DirectDraw object exists yet (otherwise the error code is 0) */
     if (DirectDrawGlobal() == NULL)
-        Word(self, 0x20) = dev->CreateSoftware(saved.fullscreen, saved.hwnd);
+        e->swError = dev->CreateSoftware(saved.fullscreen, saved.hwnd);
     else
-        Word(self, 0x20) = 0;
+        e->swError = 0;
 
     /* the probe device is destroyed, the saved configuration is restored */
     dev = GfxDevice::Current();
@@ -144,7 +141,7 @@ bool S4R_GfxIsSoftwareRenderingAvailable(IGfxEngine *self)
     }
     GfxDevice::Current() = NULL;
     RenderConfig() = saved;
-    return Word(self, 0x20) == 0;
+    return e->swError == 0;
 }
 
 /* 0x18C05220: IGfxEngine::InitEngine. The configuration is copied to the global block. Then: the hardware check
@@ -153,50 +150,50 @@ bool S4R_GfxIsSoftwareRenderingAvailable(IGfxEngine *self)
 bool S4R_IGfxEngine_InitEngine(IGfxEngine *self, SGfxRenderConfiguration cfg, bool mmx, int *swError, int *hwError,
                                int *hwInfo)
 {
-    uint8_t *s = Bytes(self);
-    s[0x16] = mmx ? 1 : 0;
+    RebuiltGfxEngine *e = Engine(self);
+    e->mmxAllowed = mmx ? 1 : 0;
     *hwInfo = 0x1B;
 
     ValidateRenderConfig(&cfg);
     RenderConfig() = cfg;
 
     if (cfg.isNT4 != 0) {
-        Word(self, 0x1C) = 0x17;
+        e->hwError = 0x17;
         *hwError = 0x17;
-        s[0x17] = 0;
+        e->hwAvailable = 0;
     } else {
-        s[0x17] = IsHardwareRenderingAvailable(self) ? 1 : 0;
-        *hwError = (int)Word(self, 0x1C);
+        e->hwAvailable = IsHardwareRenderingAvailable(self) ? 1 : 0;
+        *hwError = (int)e->hwError;
     }
 
-    if (s[0x16] != 0) {
-        s[0x18] = S4R_GfxIsSoftwareRenderingAvailable(self) ? 1 : 0;
-        *swError = (int)Word(self, 0x20);
+    if (e->mmxAllowed != 0) {
+        e->swAvailable = S4R_GfxIsSoftwareRenderingAvailable(self) ? 1 : 0;
+        *swError = (int)e->swError;
     } else {
-        Word(self, 0x20) = 0x16;
+        e->swError = 0x16;
         *swError = 0x16;
-        s[0x18] = 0;
+        e->swAvailable = 0;
     }
 
-    GFX_TRACE(s[0x18] ? "GFX ENGINE: Check setup: Software-rendering is possible."
-                      : "GFX ENGINE: Check setup: Software-rendering is not possible.");
-    GFX_TRACE(s[0x17] ? "GFX ENGINE: Check setup: Hardware-rendering is possible."
-                      : "GFX ENGINE: Check setup: Hardware-rendering is not possible.");
-    if (s[0x17] == 0 && s[0x18] == 0) {
+    GFX_TRACE(e->swAvailable ? "GFX ENGINE: Check setup: Software-rendering is possible."
+                             : "GFX ENGINE: Check setup: Software-rendering is not possible.");
+    GFX_TRACE(e->hwAvailable ? "GFX ENGINE: Check setup: Hardware-rendering is possible."
+                             : "GFX ENGINE: Check setup: Hardware-rendering is not possible.");
+    if (e->hwAvailable == 0 && e->swAvailable == 0) {
         GFX_TRACE("GFX ENGINE: Check setup: No possible render setup found!");
         return false;
     }
 
     /* hardware object rendering: the flag 2 of the configuration and the object's own flag (+0x24) */
     GAME_VAR(uint8_t, 0x18C3906B) = 1;
-    if ((cfg.flags & 2) != 0 && s[0x24] != 0) {
+    if ((cfg.flags & 2) != 0 && e->hwObjectPossible != 0) {
         GAME_VAR(uint8_t, 0x18C3907A) = 1;
         GFX_TRACE("GFX ENGINE: Hardware object rendering enabled.");
     } else {
         GAME_VAR(uint8_t, 0x18C3907A) = 0;
         GFX_TRACE("GFX ENGINE: Hardware object rendering disabled.");
     }
-    if (s[0x24] != 0) {
+    if (e->hwObjectPossible != 0) {
         GFX_TRACE("GFX ENGINE: Check setup: Hardware object rendering is possible.");
         *hwInfo = 0;
     } else {
@@ -208,16 +205,16 @@ bool S4R_IGfxEngine_InitEngine(IGfxEngine *self, SGfxRenderConfiguration cfg, bo
     if (!InitRenderStep())
         return false;
 
-    if (Word(self, 0x1C) == 0 || Word(self, 0x20) == 0)
-        s[0x15] = 1;
+    if (e->hwError == 0 || e->swError == 0)
+        e->renderFlag = 1;
 
     /* the configuration must be possible: flag 1 needs hardware, otherwise software is needed */
     if ((cfg.flags & 1) != 0) {
-        if (s[0x17] == 0) {
+        if (e->hwAvailable == 0) {
             GFX_TRACE("GFX ENGINE: The requested render configuration is not available!");
             return false;
         }
-    } else if (s[0x18] == 0) {
+    } else if (e->swAvailable == 0) {
         GFX_TRACE("GFX ENGINE: The requested render configuration is not available!");
         return false;
     }

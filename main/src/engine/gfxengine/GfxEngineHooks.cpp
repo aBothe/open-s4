@@ -10,6 +10,7 @@
 #include "s4.h"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
 #include "engine/gfxengine/GfxDevice.hpp"
+#include "engine/gfxengine/RebuiltGfxEngine.hpp"
 
 namespace engine::gfxengine {
 
@@ -20,6 +21,11 @@ bool CC_STDCALL HookInitEngine(IGfxEngine *self, SGfxRenderConfiguration cfg, bo
                                int *hwInfo)
 {
     return S4R_IGfxEngine_InitEngine(self, cfg, mmx, swError, hwError, hwInfo);
+}
+
+IGfxEngine *CC_THISCALL HookIGfxEngineCtor(IGfxEngine *self)
+{
+    return S4R_IGfxEngine_Ctor(self);
 }
 
 bool CC_THISCALL HookIsSoftwareRenderingAvailable(IGfxEngine *self)
@@ -50,6 +56,7 @@ struct GfxHook {
 };
 
 const GfxHook kGfxHooks[] = {
+    {0x18C04F80, {0x56, 0x8B, 0xF1, 0x83, 0xC8}, (void *)HookIGfxEngineCtor, "EngineCtor"},
     {0x18C05220, {0x8A, 0x44, 0x24, 0x30, 0x53}, (void *)HookInitEngine, "InitEngine"},
     {0x18C078B0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)HookIsSoftwareRenderingAvailable, "SoftwareProbe"},
     {0x18C01950, {0xA1, 0x58, 0x09, 0xC4, 0x18}, (void *)HookCreateSoftware, "CreateSoftware"},

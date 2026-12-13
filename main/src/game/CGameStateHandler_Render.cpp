@@ -86,6 +86,8 @@ bool CC_CDECL S4R_InitGfxEngine()
         /* bug of the original kept: success is returned without an engine */
         return true;
     }
+    /* the GfxEngine hooks (the constructor too) are in place before the engine object is made */
+    engine::S4R_GfxInstallSurfacePatch();
     memset(&g_renderCfg, 0, sizeof(SGfxRenderConfiguration));
     void *mem      = game_new(0x28);
     engine::IGfxEngine::Current()   = mem ? IGfxEngine_ctor(mem) : NULL;
