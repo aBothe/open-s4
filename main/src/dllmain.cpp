@@ -112,6 +112,7 @@
 #include "game/astar/AStarTiling.hpp"
 #include "game/CEndStatistic.hpp"
 #include "game/CGameType.hpp"
+#include "game/CFogging.hpp"
 #include "game/CHJBMgr.hpp"
 #include "game/CLogic.hpp"
 #include "game/CMapHeader.hpp"
@@ -946,6 +947,8 @@ static const hooks::Hook kHooks[] = {
     {0x004C6CE0, {0x55, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CStateGame_ApplyOptions, "CStateGame::ApplyOptions"},
     {0x004C7230, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateGame_ApplySoundOptions, "CStateGame::ApplySoundOptions"},
     {0x004C70D0, {0x6A, 0xFF, 0x68, 0xFB, 0x77}, (void *)S4R_CStateGame_CheatCommand, "CStateGame::CheatCommand"},
+    {0x0051AD90, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_CFogging_Reset, "CFogging::Reset"},
+    {0x0051B630, {0x8B, 0x54, 0x24, 0x04, 0xA1}, (void *)S4R_CFogging_IsCellVisible, "CFogging::IsCellVisible"},
     {0x0057D720, {0x57, 0x8B, 0xF9, 0x8B, 0x47}, (void *)S4R_CMessageStack_Clear, "CMessageStack::Clear"},
     {0x0057E440, {0x53, 0x8B, 0xD9, 0x57, 0x33}, (void *)S4R_CMessageStacks_ResetPlayer, "CMessageStacks::ResetPlayer"},
     {0x0057E410, {0x56, 0x8B, 0xF1, 0x33, 0xD2}, (void *)S4R_CMessageStacks_SetPlayerFlag, "CMessageStacks::SetPlayerFlag"},
