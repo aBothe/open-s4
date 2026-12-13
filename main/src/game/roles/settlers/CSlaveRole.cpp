@@ -6,7 +6,7 @@
    part is ReleaseTarget, and the flying entity case calls the original 0x470230, a boundary).
    Rebuilt also: slot 14 0x45A890 (the event switch, EventSwitch) and its helper 0x45B090 (ReleaseCellFlag).
    Rebuilt also: slot 33 0x45ADB0 (SpiralStep, the spiral search for a building's site) and its helper 0x45B060 (ReserveCell).
-   Not rebuilt: nothing else in this class; the flying entity case of ReleaseTarget calls 0x470230 (a boundary).
+   The flying entity case of ReleaseTarget calls IFlyingEntity::AddPassenger (0x470230, game/IFlyingEntity.cpp).
    The base constructor 0x4586C0 and the base destructor 0x45A2E0 (ISettlerRole) are called as they are. */
 #include "s4.h"
 #include "msvc6_stream.h"
@@ -22,6 +22,7 @@
 #include "util/HexDistance.hpp"
 #include "game/CBuilding.hpp"
 #include "game/CGameType.hpp"
+#include "game/IFlyingEntity.hpp"
 #include "game/CLogic.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/roles/CCallReport.hpp"
@@ -29,7 +30,6 @@
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_45A2E0  ((void (CC_THISCALL *)(void *))0x0045A2E0)   /* ret 0: the ISettlerRole destructor body (vtable 0x5C67A8) */
 #define ORIG_4F69B0  S4R_Trace                                    /* ret: the trace printf (0x4F69B0) */
-#define ORIG_470230  ((void (CC_THISCALL *)(void *, int))0x00470230)  /* ret 4: the flying entity's task for the settler id (SEH, not rebuilt yet) */
 
 #define SLAVE_VTABLE       0x005C9504   /* the vtable the constructor stores (the object's +0x00) */
 #define SLAVE_TYPE_ID      GAME_VAR(int, 0x0062BF14)  /* the role's type id (slot 0) */
@@ -463,7 +463,7 @@ void CSlaveRole::ReleaseTarget(game::simulation::ObjectBase *settler)
             game::simulation::ReleaseObjectInCell(settler);
             return;
         }
-        ORIG_470230(flying, settler->id);
+        reinterpret_cast<game::simulation::IFlyingEntity *>(flying)->AddPassenger(settler->id);
     }
 }
 

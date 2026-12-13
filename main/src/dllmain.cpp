@@ -261,6 +261,7 @@
 #include "game/roles/piles/CProductionPileRole.hpp"
 #include "game/roles/piles/CStoragePileRole.hpp"
 #include "game/roles/settlers/CSlaveRole.hpp"
+#include "game/IFlyingEntity.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "game/roles/settlers/CSquadLeaderRole.hpp"
@@ -1996,6 +1997,7 @@ static const hooks::Hook kHooks[] = {
     {0x0045B090, {0x8B, 0x51, 0x2C, 0x85, 0xD2}, (void *)S4R_CSlaveRole_ReleaseCellFlag, "CSlaveRole::ReleaseCellFlag"},
     {0x0045ADB0, {0x83, 0xEC, 0x20, 0x53, 0x55}, (void *)S4R_CSlaveRole_SpiralStep, "CSlaveRole::SpiralStep"},
     {0x0045B060, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CSlaveRole_ReserveCell, "CSlaveRole::ReserveCell"},
+    {0x00470230, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_IFlyingEntity_AddPassenger, "IFlyingEntity::AddPassenger"},
     {0x0045A2A0, {0xB8, 0x11, 0x00, 0x00, 0x00}, (void *)S4R_CSlaveRole_Kind, "CSlaveRole::Kind"},
     {0x0045A2B0, {0xA1, 0x14, 0xBF, 0x62, 0x00}, (void *)S4R_CSlaveRole_TypeId, "CSlaveRole::TypeId"},
     {0x0045A2C0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CSlaveRole_ScalarDelete, "CSlaveRole::ScalarDelete"},
