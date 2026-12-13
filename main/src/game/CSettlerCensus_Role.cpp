@@ -1,6 +1,7 @@
 /* game/CSettlerCensus_Role.cpp - CSettlerCensus::CreateRole (0x455E70, stdcall: the player and the settler index as stack
    arguments; ret 8). It creates the role object of the settler index of the player: the role type is the byte at
-   0x72E148 + (index + player * 0x46) * 11; each type gets a block of its size from the game's heap (game_new), then its
+   0x72E148 + (index + player * 0x46) * 44 (the original computes 11 * k and then reads [eax * 4 + 0x72E148], so the
+   row stride is 44 bytes; the first rebuild used 11 and read the wrong rows); each type gets a block of its size from the game's heap (game_new), then its
    constructor, or the base constructor and the vtable inline. An empty allocation returns null.
    Not reproduced: the default case (no role for the type) reports through the trace and the debug report, then the
    original breaks into the debugger (int3) when the report says so; here it only reports and returns null. The EH frame
@@ -11,7 +12,8 @@
 
 namespace game::simulation {
 
-#define ROLE_TYPE_TABLE      ((uint8_t *)0x0072E148)     /* 11 bytes per entry, the role type first */
+#define ROLE_TYPE_TABLE      ((uint8_t *)0x0072E148)     /* 44 bytes per entry (4 * 11), the role type first */
+#define ROLE_ROW_STRIDE     44
 #define ROLE_VTBL_HOUSEWKR   ((void *)0x005C7890)        /* CHouseWorkerRole */
 #define ROLE_VTBL_LAB79F8    ((void *)0x005C79F8)        /* the role of type 8 */
 #define ROLE_VTBL_LAB7E0C    ((void *)0x005C7E0C)        /* the role of type 9 */
@@ -33,7 +35,7 @@ static void *NewListHead()
 /* 0x455E70 (stdcall, two stack arguments; ret 8) */
 void *CSettlerCensus::CreateRole(int player, int index)
 {
-    uint8_t type = ROLE_TYPE_TABLE[(index + player * 0x46) * 11];
+    uint8_t type = ROLE_TYPE_TABLE[(index + player * 0x46) * ROLE_ROW_STRIDE];
     void *obj;
 
     switch (type) {
