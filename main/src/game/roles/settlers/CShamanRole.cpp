@@ -39,6 +39,8 @@
 
 #define ORIG_45C600  ((void (CC_THISCALL *)(void *, void *, void *))0x0045C600) /* ret 8: the generic goal event (not rebuilt) */
 #define ORIG_45BF10  ((void (CC_THISCALL *)(void *, void *, int, int, int))0x0045BF10) /* ret 0x10: a goal step with a position (not rebuilt) */
+#define ORIG_51BCA0  ((int (CC_FASTCALL *)(int, int))0x0051BCA0)   /* ret 0, fastcall: a signed value of two offsets (not rebuilt) */
+#define SHAMAN_JOB_KIND 0x11   /* the kind byte (+0xC) of a job list entry */
 
 #define SHAMAN_GOAL_STEP_A     GAME_VAR(int, 0x00731DA8)  /* subtracted from the goal state for the tag 2 (meaning not known) */
 #define SHAMAN_GOAL_STEP_B     GAME_VAR(int, 0x00731DB8)  /* subtracted from the goal state for the tag 7 (meaning not known) */
@@ -363,6 +365,39 @@ void *CShamanRole::SecondaryBase()
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
 
+/* 0x45C550 (slot 9, ret 4): the job list step. field5C is the current entry of jobList. When that entry is a job
+   (SHAMAN_JOB_KIND), only the slot 10 step runs, and only when field50 is set. Otherwise the step moves field5C to the next
+   entry; that entry is taken as the new current one when it is a flagged job, the list holds more than 2 entries and it is
+   within distance 3 of the old entry (ORIG_51BCA0 is the original's distance). Then field50 is cleared and slot 10 runs.
+   The names of the list fields are guesses from this use (the list is not known yet). */
+void game::roles::settlers::CShamanRole::AdvanceJob(game::simulation::ObjectBase *settler)
+{
+    uint8_t *current = static_cast<uint8_t *>(field5C);
+    if (current[0xC] == SHAMAN_JOB_KIND) {
+        if (field50 != 0) {
+            field50 = 0;
+            void **vtbl = *reinterpret_cast<void ***>(this);
+            reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(vtbl[10])(this, settler);
+        }
+        return;
+    }
+    const int curX = *reinterpret_cast<int16_t *>(current + 0x12);
+    const int curY = *reinterpret_cast<int16_t *>(current + 0x14);
+    uint8_t *next = *reinterpret_cast<uint8_t **>(current);
+    field5C = next;
+    if (next[0xC] == SHAMAN_JOB_KIND && (next[0x12] & 1) != 0 && *reinterpret_cast<int *>(jobList + 8) > 2) {
+        /* the first entry of the job list: the pointer at +4 points at the entry pointer */
+        uint8_t *entry = *reinterpret_cast<uint8_t **>(*reinterpret_cast<uint8_t **>(jobList + 4));
+        const int dx = *reinterpret_cast<int16_t *>(entry + 0x12) - curX;
+        const int dy = *reinterpret_cast<int16_t *>(entry + 0x14) - curY;
+        if (ORIG_51BCA0(dx, dy) > 3)
+            field5C = entry;
+    }
+    field50 = 0;
+    void **vtbl = *reinterpret_cast<void ***>(this);
+    reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(vtbl[10])(this, settler);
+}
+
 CC_THISCALL game::roles::settlers::CShamanRole *S4R_CShamanRole_Ctor(game::roles::settlers::CShamanRole *self)
 {
     auto result = self->Construct();
@@ -441,6 +476,12 @@ CC_THISCALL void S4R_CShamanRole_GoalStep(game::roles::settlers::CShamanRole *se
 CC_THISCALL void S4R_CShamanRole_GoalEvent(game::roles::settlers::CShamanRole *self, void *object, int *event)
 {
     self->GoalEvent(object, event);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CShamanRole_AdvanceJob(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
+{
+    self->AdvanceJob(settler);
     S4R_NO_TAIL_JUMP();
 }
 

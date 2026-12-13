@@ -4,7 +4,7 @@
    CSoldierRole and are not rebuilt here. The fields of the second base (+0x34..+0x4F) are not known.
    Rebuilt: the constructor 0x459AF0, the stream constructor 0x459B80, the body of the destructor 0x459B60, the scalar
    deleting destructor 0x459B40 and the slots 0 and 18 (TypeId, Kind), 1 (Dump), 5 (CreateWalk), 11 (BeginWalk), 16 (Release) and
-   22 (SecondaryBase), and the goal check 0x459ED0 (CheckFlyingGoal, the nested helper of slot 7). The other own slots are still the original code (see CShamanRole.cpp). */
+   22 (SecondaryBase), the goal check 0x459ED0 (CheckFlyingGoal, the nested helper of slot 7), and 9 (AdvanceJob, 0x45C550). The other own slots are still the original code (see CShamanRole.cpp). */
 #ifndef S4R_CSHAMANROLE_HPP
 #define S4R_CSHAMANROLE_HPP
 
@@ -51,6 +51,7 @@ public:
     /* 0x459FC0 (slot 14, thiscall, two arguments: the object and the event; ret 8): the goal event (the event's type at
        +4, its data at +0xC). See CShamanRole.cpp */
     void GoalEvent(void *object, int *event);
+    void AdvanceJob(game::simulation::ObjectBase *settler);
 
     /* 0x459ED0 (thiscall, one argument: the settler; ret 4; returns 0, 1 or 2): checks the goal flying entity (the
        manakopter the shaman follows) and clears the goal when it is gone. Called by the goal code (slot 7, 0x459D10, not
@@ -84,7 +85,8 @@ public:
     void    *secondaryVtbl;   /* +0x30 */
     uint8_t  pad34[0x50 - 0x34];   /* +0x34..+0x4F: the second base's fields (not known) */
     int32_t  field50;         /* +0x50: cleared by the walk start (BeginWalk); meaning not known */
-    uint8_t  pad54[0x5C - 0x54];   /* +0x54..+0x5B (not known) */
+    uint8_t  pad54[0x58 - 0x54];   /* +0x54..+0x57 (not known) */
+    uint8_t *jobList;         /* +0x58: the job list; the first entry is read through the pointer at +4, the count at +8; meaning not known */
     void    *field5C;         /* +0x5C: a pointer to an object (CSettler-like target); meaning not known */
     uint8_t *goalEntry;       /* +0x60: the goal table entry of the walk (GoalTable::Entry) */
     /* The goal flying entity (a manakopter, the only flying object the shaman follows; the user's hypothesis, supported by
@@ -116,5 +118,6 @@ void CC_THISCALL S4R_CShamanRole_Dump(game::roles::settlers::CShamanRole *self, 
 int CC_THISCALL S4R_CShamanRole_CheckFlyingGoal(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_GoalStep(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_GoalEvent(game::roles::settlers::CShamanRole *self, void *object, int *event);
+void CC_THISCALL S4R_CShamanRole_AdvanceJob(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 
 #endif
