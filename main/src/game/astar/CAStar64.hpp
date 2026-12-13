@@ -11,6 +11,7 @@
 #define S4R_CASTAR64_HPP
 
 #include "msvc6.h"
+#include "game/MapPosition.hpp"
 #include "util/MinHeap.hpp"
 
 namespace game::astar {
@@ -33,7 +34,7 @@ public:
 
     /* 0x519920 (cdecl, two arguments: start, goal; ret 0): the 64x64 window of the two positions; sets the window base, the
        goal in window coordinates, clears the visited bitmap and pushes the start. Returns false when the two are too far apart. */
-    static bool SetupWindow(unsigned start, unsigned goal);
+    static bool SetupWindow(game::MapPosition start, game::MapPosition goal);
 
     /* 0x519B70 (cdecl, two arguments: the cell, the new cost; ret 0): the visited test. Returns true when the cell is accepted
        with that cost (new, or cheaper than before); an open item of the cell is removed from the open list then. */

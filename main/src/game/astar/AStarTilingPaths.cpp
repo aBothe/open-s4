@@ -23,18 +23,21 @@ inline uint32_t &O32(uint8_t *out, unsigned off) { return *reinterpret_cast<uint
 inline uint8_t &O8(uint8_t *out, unsigned off) { return *(out + off); }
 inline uint32_t Global(uint32_t addr) { return *reinterpret_cast<uint32_t *>(addr); }
 
-inline uint32_t TilePosAt(unsigned tile) { return *reinterpret_cast<uint32_t *>(0x00904100 + tile * 20); }
+inline game::MapPosition TilePosAt(unsigned tile)
+{
+    return game::MapPosition(static_cast<int>(*reinterpret_cast<uint32_t *>(0x00904100 + tile * 20)));
+}
 inline uint32_t TileFlagsAt(unsigned tile) { return *reinterpret_cast<uint32_t *>(0x009040F8 + tile * 20); }
 inline unsigned ParentOf(uint8_t *cand, unsigned tile) { return *reinterpret_cast<uint16_t *>(cand + tile * 8 + 4); }
 
 /* the ring entry of a step: count, then the position */
-inline void RingAdd(uint8_t *out, uint32_t pos)
+inline void RingAdd(uint8_t *out, game::MapPosition pos)
 {
     O8(out, 0x54) = O32(out, 0xC) < 0x10 ? 1 : 0;
     O32(out, 8) = O32(out, 8) + 1;
     O32(out, 0xC) = (O32(out, 0xC) < 0x10 ? 1u : 0u) + O32(out, 0xC);
     O32(out, 0x10) = (O32(out, 0x10) + 1) & 0xF;
-    O32(out, 0x14 + O32(out, 0x10) * 4) = pos;
+    O32(out, 0x14 + O32(out, 0x10) * 4) = static_cast<uint32_t>(static_cast<int>(pos));
 }
 
 /* the endless-loop result of the default construct */
@@ -68,7 +71,7 @@ int CC_FASTCALL PathDefaultConstruct(uint8_t *cand, uint8_t *out)
         return 1;
     uint32_t counter = 0x8000;
     for (;;) {
-        uint32_t pos = TilePosAt(edi);
+        const game::MapPosition pos = TilePosAt(edi);
         RingAdd(out, pos);
         counter--;
         edi = ParentOf(cand, edi);
@@ -110,7 +113,7 @@ int CC_FASTCALL PathSkipFlagged(uint8_t *cand, uint8_t *out)
         } while ((TileFlagsAt(e) & 0x10000000) != 0);
     }
     *reinterpret_cast<uint32_t *>(0x0081FE10) = cur;
-    *reinterpret_cast<uint32_t *>(0x0081FE2C) = TilePosAt(cur);
+    *reinterpret_cast<uint32_t *>(0x0081FE2C) = static_cast<uint32_t>(static_cast<int>(TilePosAt(cur)));
     return PathDefaultConstruct(cand, out);
 }
 
@@ -133,7 +136,7 @@ int CC_FASTCALL PathCoastConstruct(uint8_t *cand, uint8_t *out)
                 break;
         }
     }
-    uint32_t pos = TilePosAt(tile);
+    const uint32_t pos = static_cast<uint32_t>(static_cast<int>(TilePosAt(tile)));
     O32(out, 0x10) = 0;
     O32(out, 4) = 0;
     O32(out, 8) = 1;
@@ -163,11 +166,10 @@ int CC_FASTCALL PathBudgetConstruct(uint8_t *cand, uint8_t *out)
     uint32_t counter = 0x8000;
     uint32_t budget = 0;
     while (edi != start) {
-        uint32_t pos = TilePosAt(edi);
-        const game::MapPosition at(static_cast<int>(pos));
+        const game::MapPosition pos = TilePosAt(edi);
         const game::MapPosition goalAt(static_cast<int>(goalPos));
-        int dx = at.FineX() - goalAt.FineX();
-        int dy = at.FineY() - goalAt.FineY();
+        int dx = pos.FineX() - goalAt.FineX();
+        int dy = pos.FineY() - goalAt.FineY();
         budget += static_cast<uint32_t>(util::HexDistance(dx, dy));
         if (static_cast<int>(budget) > 0x28) {
             budget = 0;

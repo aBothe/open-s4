@@ -67,14 +67,14 @@ static inline int RowOf(unsigned cell) { return static_cast<int>(cell >> 7); }
 static inline int ColOf(unsigned cell) { return static_cast<int>(cell & 0x3F); }
 
 /* 0x519920 (cdecl, two arguments: start and goal packed positions, x in the low word, y in the high word; ret 0) */
-bool CAStar64::SetupWindow(unsigned start, unsigned goal)
+bool CAStar64::SetupWindow(game::MapPosition start, game::MapPosition goal)
 {
-    const game::MapPosition startAt(static_cast<int>(start));
-    const game::MapPosition goalAt(static_cast<int>(goal));
-    int sx = startAt.FineX();
-    int gx = goalAt.FineX();
-    int sy = startAt.FineY();
-    int gy = goalAt.FineY();
+    const unsigned startRaw = static_cast<unsigned>(static_cast<int>(start));
+    const unsigned goalRaw = static_cast<unsigned>(static_cast<int>(goal));
+    int sx = start.FineX();
+    int gx = goal.FineX();
+    int sy = start.FineY();
+    int gy = goal.FineY();
     int dx = gx - sx;
     int dy = gy - sy;
     int adx = dx < 0 ? -dx : dx;
@@ -92,9 +92,9 @@ bool CAStar64::SetupWindow(unsigned start, unsigned goal)
     WindowBase() = y0 * MapWidth() + x0;
     unsigned origin = (static_cast<unsigned>(y0) << 16) + static_cast<unsigned>(x0);
 
-    unsigned startRel = start - origin;
+    unsigned startRel = startRaw - origin;
     unsigned startPacked = ((startRel >> 9) & 0xFFFFFF80u) | (startRel & 0xFFFF);
-    unsigned goalRel = goal - origin;
+    unsigned goalRel = goalRaw - origin;
     unsigned goalPacked = ((goalRel >> 9) & 0xFFFFFF80u) | (goalRel & 0xFFFF);
     GoalCell() = goalPacked;
 
@@ -210,7 +210,7 @@ bool CAStar64::Search(unsigned start, unsigned goal, uint8_t *path)
 {
     path[0] = 0;
     path[1] = 0x0F;
-    if (!SetupWindow(start, goal))
+    if (!SetupWindow(game::MapPosition(static_cast<int>(start)), game::MapPosition(static_cast<int>(goal))))
         return false;
     if (!Setup())
         return false;
@@ -298,6 +298,10 @@ bool CC_THISCALL S4R_CAStar64_Search(game::astar::CAStar64 *self, unsigned start
 {
     return self->Search(start, goal, path);
 }
-bool CC_CDECL S4R_CAStar64_SetupWindow(unsigned start, unsigned goal) { return game::astar::CAStar64::SetupWindow(start, goal); }
+bool CC_CDECL S4R_CAStar64_SetupWindow(unsigned start, unsigned goal)
+{
+    return game::astar::CAStar64::SetupWindow(game::MapPosition(static_cast<int>(start)),
+                                              game::MapPosition(static_cast<int>(goal)));
+}
 bool CC_CDECL S4R_CAStar64_VisitedTest(unsigned cell, unsigned newCost) { return game::astar::CAStar64::VisitedTest(cell, newCost); }
 void CC_CDECL S4R_CAStar64_BackStep(uint8_t *path) { game::astar::CAStar64::BackStep(path); }
