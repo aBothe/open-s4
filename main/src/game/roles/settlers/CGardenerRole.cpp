@@ -13,7 +13,7 @@
 
 /* the settler's fields the gardener's functions use (the settler object is larger than ObjectBase) */
 #define SETTLER_MARK_WORD      0x48       /* settler +0x48: a word set to 0xFFFF by ResetQueue (not named further) */
-#define ROLE_BYTE_SKIP         0x0C       /* role +0x0C (ISettlerRole padC): the number of queue entries ResetQueue skips */
+#define ROLE_BYTE_SKIP         0x0C       /* role +0x0C (ISettlerRole byteC): the number of queue entries ResetQueue skips */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_526010(s)  ((void (CC_CDECL *)(void *))0x00526010)(s)            /* cdecl, one argument: the settler; the job reset (not identified) */

@@ -6,6 +6,7 @@
 #define S4R_ISETTLERROLE_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 #include "game/ObjectBase.hpp"
 
 /* ISettlerRole.cpp */
@@ -18,6 +19,10 @@ public:
     /* 0x4586C0 (thiscall, no arguments; ret 0): the base constructor. Stores the vtable 0x5C67A8 at +0x00 and the
        start values of the base fields; the derived constructors call it first and then store their own vtable. */
     void Construct();
+
+    /* 0x458710 (thiscall, one argument: the stream; ret 4): the base load of a settler role; returns the role (see
+       ISettlerRole.cpp for the fields and the version check) */
+    ISettlerRole &Load(msvc6::IStream &stream);
 
     /* 0x458FE0 (thiscall, two arguments: the settler, the value; ret 0xC; a third argument is pushed but unused):
        the role remembers the settler's position (+0x1C) and takes the value as its target position (+0x18) */
@@ -115,9 +120,10 @@ public:
     int8_t   byte6;      /* +0x06: the kind of the role's action (used as the argument of the job step) */
     int8_t   byte7;      /* +0x07 */
     uint16_t word8;     /* +0x08: a count of the walk (CHouseWorkerRole's slot 8 integrates the walk this many times) */
-    char     pad0A[0x0B - 0x0A];
+    uint8_t  byteA;     /* +0x0A: the case A flag of WalkStep (non-zero: the modulo walk); the constructor sets it to 1 */
     uint8_t  byteB;     /* +0x0B: the house worker's work place mark (CHouseWorkerRole); not used by the other roles */
-    char     padC[0x0E - 0x0C];
+    uint8_t  byteC;     /* +0x0C: the number of queue entries ResetQueue skips (gardener, dark gardener, thief) */
+    char     padD;      /* +0x0D: zeroed by the constructor, not read */
     int16_t  short0E;    /* +0x0E: a target x (the walk of CPioneerRole) */
     int16_t  short10;    /* +0x10: a target y (the walk of CPioneerRole) */
     uint16_t word12;    /* +0x12: the carrier's settler id (CCarrierRole) */
@@ -159,6 +165,7 @@ static_assert(offsetof(ISettlerRole::WalkRecord, flag) == 5, "flag");
 
 /* the hook entries (thiscall) */
 void CC_THISCALL S4R_ISettlerRole_Construct(game::roles::ISettlerRole *self);
+void *CC_THISCALL S4R_ISettlerRole_Load(game::roles::ISettlerRole *self, void *stream);
 void CC_THISCALL S4R_ISettlerRole_SetTargetPos(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int x, int y, int unused);
 void CC_THISCALL S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const uint8_t *record);
 void CC_THISCALL S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused);

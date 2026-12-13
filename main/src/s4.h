@@ -78,6 +78,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 #define crt_getcwd     ((char *(CC_CDECL *)(char *, int))IAT_PTR(0x005C16D8))
 #define crt_chdir      ((int (CC_CDECL *)(const char *))IAT_PTR(0x005C16DC))
 #define crt_stricmp    ((int (CC_CDECL *)(const char *, const char *))IAT_PTR(0x005C161C))
+#define crt_atof       ((double (CC_CDECL *)(const char *))IAT_PTR(0x005C173C))
 #define crt_gmtime     ((MsvcTm * (CC_CDECL *)(const int32_t *))IAT_PTR(0x005C16D4))
 #define crt_malloc     ((void *(CC_CDECL *)(size_t))IAT_PTR(0x005C16CC))
 #define crt_free       ((void (CC_CDECL *)(void *))IAT_PTR(0x005C16D0))

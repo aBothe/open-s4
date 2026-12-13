@@ -98,7 +98,7 @@ CThiefRole *CThiefRole::Construct()
 
 /* 0x45DB70 (thiscall, one argument: the settler; ret 4): the queue reset, the same routine as the gardener's
    CGardenerRole::ResetQueue (0x44BA10) with this role's list. The cursor +0x5C of the settler is moved on by the role's
-   byte +0x0C (padC) entries (the original's do-while: it runs once per count, not for a count of 0). */
+   byte +0x0C (byteC) entries (the original's do-while: it runs once per count, not for a count of 0). */
 void CThiefRole::ResetQueue(game::simulation::ObjectBase *settler)
 {
     ORIG_526010(settler);

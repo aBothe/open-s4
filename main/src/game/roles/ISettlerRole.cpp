@@ -34,7 +34,7 @@ namespace game {
 namespace roles {
 
 /* 0x4586C0 (thiscall, no arguments; ret 0). The fields are set in the original's order; the bytes +0x0A and +0x0C
-   are the array members pad0A and padC. The float walk values are zeroed as the original's dwords (0.0f is 0). */
+   are the bytes byteA and byteC (padD is the byte after byteC). The float walk values are zeroed as the original's dwords (0.0f is 0). */
 void ISettlerRole::Construct()
 {
     vtable = (void *)ISETTLER_VTABLE;
@@ -43,10 +43,10 @@ void ISettlerRole::Construct()
     byte6 = 1;
     byte7 = 1;
     word8 = 0;
-    pad0A[0] = 1;
+    byteA = 1;
     byteB = 0;
-    padC[0] = 0;
-    padC[1] = 0;
+    byteC = 0;
+    padD = 0;
     short0E = 0;
     short10 = 0;
     word12 = 0;
@@ -57,6 +57,87 @@ void ISettlerRole::Construct()
     word22 = 0;
     walkX = 0.0f;
     walkY = 0.0f;
+}
+
+/* the exception of a bad version: an object with only its vtable (0x5C1B88, the invalid-map exception of EntityLoad.hpp),
+   thrown with the game's _CxxThrowException (0x5B0280) and the throw info 0x60C650 */
+namespace {
+struct SettlerLoadException {
+    const void *vtable;
+};
+
+void ThrowSettlerLoadError()
+{
+    SettlerLoadException exc = {(const void *)0x005C1B88};
+    ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&exc, (const void *)0x0060C650);
+}
+
+/* a byte field of the stream: the original reads a 16-bit value (0x5C151C) and stores its low byte */
+uint8_t ReadByteField(msvc6::IStream &stream)
+{
+    int16_t value = 0;
+    stream >> &value;
+    return (uint8_t)value;
+}
+
+/* a float field (+0x24, +0x28): the original skips the spaces, then reads the characters up to the next space (the space
+   is read too) into a 256-byte stack buffer and converts the text with atof. Bug of the original kept: the buffer is not
+   bounded (a longer token writes past it), and at the end of the stream the second loop never finds a space. */
+float ReadFloatToken(msvc6::IStream &stream)
+{
+    char buf[0x100];
+    for (int i = 0; i < 0x100; ++i)
+        buf[i] = 0;
+    do {
+        stream.InRead(buf, 1);
+    } while (buf[0] == ' ');
+    char *p = buf + 1;
+    for (;;) {
+        stream.InRead(p, 1);
+        const bool space = *p == ' ';
+        ++p;
+        if (space)
+            break;
+    }
+    return (float)crt_atof(buf);
+}
+} /* namespace */
+
+/* 0x458710 (thiscall, one argument: the stream; ret 4): the base load of a settler role. Stores the vtable 0x5C67A8, then
+   reads the version (a dword): 0 is thrown at once. The fields follow: the bytes +0x04..+0x07, the word +0x08, the bytes
+   +0x0A and +0x0B, the shorts +0x0E and +0x10, the word +0x12, the int +0x18 (the target position), 16 bits into +0x1C (the
+   previous position: the original reads a word there), the word +0x22, the float tokens +0x24 and +0x28. Version 2 adds the
+   word +0x14 and the byte +0x0C. A version of 3 or more is read like 2 and then thrown. Returns the role (the original
+   returns its this in eax). */
+ISettlerRole &ISettlerRole::Load(msvc6::IStream &stream)
+{
+    vtable = (void *)ISETTLER_VTABLE;
+    unsigned version = 0;
+    stream >> &version;
+    if (version == 0)
+        ThrowSettlerLoadError();
+    state = (int8_t)ReadByteField(stream);
+    byte5 = (int8_t)ReadByteField(stream);
+    byte6 = (int8_t)ReadByteField(stream);
+    byte7 = (int8_t)ReadByteField(stream);
+    stream >> &word8;
+    byteA = ReadByteField(stream);
+    byteB = ReadByteField(stream);
+    stream >> &short0E;
+    stream >> &short10;
+    stream >> &word12;
+    stream >> &pos;
+    stream >> reinterpret_cast<uint16_t *>(&prevPos);
+    stream >> &word22;
+    walkX = ReadFloatToken(stream);
+    walkY = ReadFloatToken(stream);
+    if (version >= 2) {
+        stream >> &word14;
+        byteC = ReadByteField(stream);
+    }
+    if (version >= 3)
+        ThrowSettlerLoadError();
+    return *this;
 }
 
 /* the original helper of the object's sub-object (its ecx is the object's +0x58 pointer; ret 4), called with the
@@ -138,7 +219,7 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const uint8_
         byteB = record[5];
     s[SETTLER_TASK_STEP] = 0;
     *reinterpret_cast<uint16_t *>(s + SETTLER_TASK_WORD) = CursorWord(record, 0x0E);
-    pad0A[0] = (char)record[0x15];
+    byteA = record[0x15];
     /* the step is the role's byte +7 minus one when the record's byte +0x15 is zero, else 0 */
     s[SETTLER_TASK_STEP] = (record[0x15] == 0) ? (uint8_t)(byte7 - 1) : 0;
 }
@@ -359,7 +440,7 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
     }
     switch (kWalkStateCase[index]) {
     case WALK_CASE_A:
-        if (pad0A[0] != 0) {
+        if (byteA != 0) {
             walkByte = (uint8_t)(((unsigned)word8 + walkByte) % (uint8_t)byte7);
         } else {
             unsigned divisor = (uint8_t)byte7;
@@ -431,6 +512,14 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
 CC_THISCALL void S4R_ISettlerRole_Construct(game::roles::ISettlerRole *self)
 {
     self->Construct();
+}
+
+/* hook entry: 0x458710 (thiscall, one argument: the stream; ret 4); returns the role */
+void *CC_THISCALL S4R_ISettlerRole_Load(game::roles::ISettlerRole *self, void *stream)
+{
+    self->Load(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }
 
 CC_THISCALL void S4R_ISettlerRole_SetTargetPos(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int x, int y, int unused)

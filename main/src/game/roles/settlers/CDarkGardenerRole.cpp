@@ -12,7 +12,7 @@
 
 /* the settler's fields the functions use (the settler object is larger than ObjectBase) */
 #define SETTLER_MARK_WORD      0x48        /* settler +0x48: a word set to 0xFFFF by ResetQueue (not named further) */
-#define ROLE_BYTE_SKIP         0x0C        /* role +0x0C (ISettlerRole padC): the number of queue entries ResetQueue skips */
+#define ROLE_BYTE_SKIP         0x0C        /* role +0x0C (ISettlerRole byteC): the number of queue entries ResetQueue skips */
 #define ROLE_QUEUE_STRUCT      0x2C        /* role +0x2C: the queue struct (its flag byte is ISettlerRole::byte2C) */
 
 /* original functions still called (their stack cleanup as in the disassembly) */

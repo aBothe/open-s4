@@ -1127,6 +1127,7 @@ static const hooks::Hook kHooks[] = {
     {0x004502B0, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CHunterRole_HandleEvent, "CHunterRole::HandleEvent"},
     {0x00450460, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CHunterRole_Release, "CHunterRole::Release"},
     {0x004586C0, {0x8B, 0xC1, 0xB2, 0x01, 0x33}, (void *)S4R_ISettlerRole_Construct, "ISettlerRole::Construct"},
+    {0x00458710, {0x81, 0xEC, 0x08, 0x01, 0x00}, (void *)S4R_ISettlerRole_Load, "ISettlerRole::Load"},
     {0x00459020, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_ISettlerRole_SetCursor, "ISettlerRole::SetCursor"},
     {0x00459000, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ISettlerRole_SetTargetPos, "ISettlerRole::SetTargetPos"},
     {0x00479FD0, {0x8B, 0x54, 0x24, 0x08, 0x8B}, (void *)S4R_MovingEntity_WalkTo, "MovingEntity::WalkTo"},
