@@ -106,6 +106,14 @@ struct CFogging {
     /* 0x51b6c0 (ret 0x10): appends a reveal record (value1, value2, value3, level) when the local player's bit of the
        owner table is set for the bit (1 << level) >> 1. The record goes to the end of revealList and revealCount grows. */
     void AddRevealRecord(uint32_t value1, uint32_t value2, uint32_t value3, uint32_t level);
+    /* 0x51a6e0 (ret 8): for each of the table entries (dx, dy, level) at 0x66E6F0 (the count is the word at 0x66E5D6),
+       the cell at (x + dx, y + dy) gets its primary level lowered to level when its primary is higher. */
+    void Spread(int x, int y);
+    /* 0x51b4c0 (ret 0xC): the stamp at (x, y) for the level (the owner test uses the bit (1 << level) >> 1).
+       When the local player's bit is set, a cell with a primary level is cleared and spread (Spread). Otherwise the cell
+       with a primary below 3 gets 3, and each of the 19 neighbours (table at 0x66E6EC) with a primary takes the level of
+       the first table entry (0x66E6F0) whose cell has primary 0, or 3. */
+    void Stamp(int x, int y, uint32_t level);
 };
 static_assert(offsetof(CFogging, cells) == 0x08, "CFogging::cells");
 static_assert(offsetof(CFogging, ruleMode) == 0x10, "CFogging::ruleMode");
@@ -136,5 +144,7 @@ void CC_THISCALL S4R_CFogging_CommitFlag4D(game::CFogging *self);
 void CC_THISCALL S4R_CFogging_SetByte34(game::CFogging *self, uint32_t value);
 bool CC_THISCALL S4R_CFogging_SectorRowsDone(game::CFogging *self);
 void CC_THISCALL S4R_CFogging_AddRevealRecord(game::CFogging *self, uint32_t value1, uint32_t value2, uint32_t value3, uint32_t level);
+void CC_THISCALL S4R_CFogging_Spread(game::CFogging *self, int x, int y);
+void CC_THISCALL S4R_CFogging_Stamp(game::CFogging *self, int x, int y, uint32_t level);
 
 #endif

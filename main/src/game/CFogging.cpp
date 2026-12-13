@@ -227,6 +227,78 @@ void CC_THISCALL S4R_CFogging_AddRevealRecord(CFogging *self, uint32_t value1, u
     self->AddRevealRecord(value1, value2, value3, level);
 }
 
+/* 0x51a6e0 (ret 8). The table is read from memory: count word at 0x66E5D6, entries of four bytes at 0x66E6F0
+   (dx, dy, level). Each cell is lowered to the entry's level only when its primary level is higher. */
+void CFogging::Spread(int x, int y)
+{
+    const int count = GAME_VAR(uint16_t, 0x0066E5D6);
+    const int W = MAP_WIDTH;
+    for (int k = 0; k < count; k++) {
+        const uint32_t entry = 0x0066E6F0u + 4u * (uint32_t)k;
+        const int dx = GAME_VAR(int8_t, entry);
+        const int dy = GAME_VAR(int8_t, entry + 1);
+        const uint8_t level = GAME_VAR(uint8_t, entry + 2);
+        const int index = (x + dx) + W * (y + dy);
+        uint8_t *cell = &cellLevels[index];
+        if ((*cell & 7) > level)
+            *cell = (uint8_t)((*cell & 0x38) | level);
+    }
+}
+
+/* 0x51b4c0 (ret 0xC). Cells are addressed as W * y + x (the cellLevels array at +0x0C); the tables are read from memory
+   (dx at byte 0, dy at byte 1, level at byte 2 of each entry). */
+void CFogging::Stamp(int x, int y, uint32_t level)
+{
+    const int W = MAP_WIDTH;
+    const int local = GAME_VAR(int, 0x007D2080);
+    const uint32_t owner = unknownFlag4C != 0
+        ? ((1u << (local & 31)) >> 1)
+        : GAME_VAR(uint32_t, 0x00807700 + 4u * (uint32_t)local);
+    const uint32_t levelBit = (1u << (level & 31u)) >> 1;
+    const int centre = W * y + x;
+
+    if ((owner & levelBit) != 0) {
+        const uint8_t c = cellLevels[centre];
+        if ((c & 7) == 0)
+            return;
+        cellLevels[centre] = (uint8_t)(c & 0x38);
+        Spread(x, y);
+        return;
+    }
+
+    const uint8_t c = cellLevels[centre];
+    if ((c & 7) >= 3)
+        return;
+    cellLevels[centre] = (uint8_t)((c & 0x38) | 3);
+
+    /* the 19 neighbours of the table at 0x66E6EC (dx at +0, dy at +1 of each four-byte entry) */
+    for (uint32_t n = 0; n < 19; n++) {
+        const uint32_t entry = 0x0066E6ECu + 4u * n;
+        const int nx = x + GAME_VAR(int8_t, entry);
+        const int ny = y + GAME_VAR(int8_t, entry + 1);
+        const int nIndex = W * ny + nx;
+        const uint8_t nb = cellLevels[nIndex];
+        if ((nb & 7) == 0)
+            continue;
+
+        /* the first entry (0x66E6F0 on) whose cell, offset from the neighbour, has primary 0 gives the level */
+        uint32_t newLevel = 3;
+        for (uint32_t k = 0; k < 18; k++) {
+            const uint32_t e = 0x0066E6F0u + 4u * k;
+            const int cx = nx + GAME_VAR(int8_t, e);
+            const int cy = ny + GAME_VAR(int8_t, e + 1);
+            if ((cellLevels[W * cy + cx] & 7) == 0) {
+                newLevel = GAME_VAR(uint8_t, e + 2);
+                break;
+            }
+        }
+        cellLevels[nIndex] = (uint8_t)((nb & 0x38) | newLevel);
+    }
+}
+
+void CC_THISCALL S4R_CFogging_Spread(CFogging *self, int x, int y) { self->Spread(x, y); }
+void CC_THISCALL S4R_CFogging_Stamp(CFogging *self, int x, int y, uint32_t level) { self->Stamp(x, y, level); }
+
 void CC_THISCALL S4R_CFogging_Reset(CFogging *self) { self->Reset(); }
 void CC_THISCALL S4R_CFogging_FillLevels(CFogging *self, int arg) { self->FillLevels(arg); }
 bool CC_THISCALL S4R_CFogging_IsCellVisible(CFogging *self, int x, int y) { return self->IsCellVisible(x, y); }
