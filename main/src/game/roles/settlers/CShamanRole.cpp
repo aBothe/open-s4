@@ -50,6 +50,7 @@
 #define ORIG_470230  ((void (CC_THISCALL *)(void *, int))0x00470230)       /* ret 4: AddPassenger, adds the object (not rebuilt) */
 #define ORIG_526040  ((void (CC_CDECL *)(void *))0x00526040)               /* ret 0, cdecl: the walk's unregister check (hooked; the hook runs) */
 
+#define ORIG_454590  ((int (CC_THISCALL *)(void *, int))0x00454590)  /* ret 4: the goal check of the settler by a value; returns the low byte used (not rebuilt) */
 #define ORIG_51BCA0  ((int (CC_FASTCALL *)(int, int))0x0051BCA0)   /* ret 0, fastcall: a signed value of two offsets (not rebuilt) */
 #define SHAMAN_JOB_KIND 0x11   /* the kind byte (+0xC) of a job list entry */
 
@@ -494,6 +495,56 @@ static T &TakeJobField(void *base, unsigned offset)
 /* the object table at 0x738A4C: the goal object of a word index (TakeJob reads it by the job word and by word +0x20) */
 static void *const *const kGoalObjectTable = reinterpret_cast<void *const *>(0x00738A4C);
 
+/* 0x458C10 (slot 6, thiscall, one argument: the settler; ret 4): the step after a move. Other than state 17 it calls
+   the own slot 7 (the goal step). In state 17 it sets the flags of the walk, asks the walk object (+0x54 of the settler)
+   for its step and passes the result to 0x454590; the low byte of that result goes to byte +0x05 and the state's flags
+   pick the next call: the low nibble 6 or more draws a value from the random generator (the time object's +0x4C) and
+   calls 0x470C70 with it, otherwise the settler's byte +0x5C +0x10 gives the value for 0x470C70. The meaning of the
+   walk's steps is not known, so the function is named after its use. */
+void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase *settler)
+{
+    if (state != 17) {
+        void **vtbl = *reinterpret_cast<void ***>(this);
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(vtbl[7])(this, settler);
+        return;
+    }
+
+    TakeJobField<uint8_t>(settler, 0x45) = 0;
+    byte7 = 1;
+    void *walker = TakeJobField<void *>(settler, 0x54);
+    void **walkerVtbl = *reinterpret_cast<void ***>(walker);
+    reinterpret_cast<void (CC_THISCALL *)(void *, int, int)>(walkerVtbl[2])(walker, -1, 0);
+
+    walker = TakeJobField<void *>(settler, 0x54);
+    walkerVtbl = *reinterpret_cast<void ***>(walker);
+    const int pos = TakeJobField<int32_t>(settler, 0x18);
+    const int result = reinterpret_cast<int (CC_THISCALL *)(void *, int)>(walkerVtbl[3])(walker, pos);
+
+    const uint8_t low = static_cast<uint8_t>(ORIG_454590(settler, result));
+    byte5 = static_cast<int8_t>(low);
+
+    if ((low & 0xF) >= 6) {
+        TakeJobField<uint8_t>(settler, 0x24) = 0;
+        /* the game's random generator: the counter at +4 goes up, the seed at +0 steps as seed * 0x6C078965 + 1 */
+        uint32_t *generator = reinterpret_cast<uint32_t *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x4C);
+        generator[1] += 1;
+        generator[0] = generator[0] * 0x6C078965u + 1;
+        const int value = static_cast<int>((generator[0] >> 16) & 3) + 1;
+        ORIG_470C70(settler, value);
+        return;
+    }
+
+    const uint8_t fromInfo = TakeJobField<uint8_t *>(settler, 0x5C)[0x10];
+    byte7 = static_cast<int8_t>(fromInfo);
+    TakeJobField<uint8_t>(settler, 0x24) = 0;
+    TakeJobField<uint8_t>(settler, 0x45) = 0xFF;
+    if (fromInfo > 1) {
+        ORIG_470C70(settler, fromInfo - 1);
+    } else {
+        ORIG_470C70(settler, 1);
+    }
+}
+
 /* 0x45C1E0 (slot 10, thiscall, one argument: the settler; ret 4): the job step of the shaman, by the state at +0x04:
    7 to 9 move the walk to the next entry of a cell list (byte +0x24 gets the step count, the list is 0x474440's),
    10 sets the job flag and tests the cell (0x585FC0), 16 and 34 set the settler's byte +0x44 to the direction to the
@@ -740,6 +791,12 @@ CC_THISCALL void S4R_CShamanRole_UpdateJob(game::roles::settlers::CShamanRole *s
 CC_THISCALL void S4R_CShamanRole_SetGoalEntry(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
 {
     self->SetGoalEntry(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CShamanRole_StepTarget(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
+{
+    self->StepTarget(settler);
     S4R_NO_TAIL_JUMP();
 }
 
