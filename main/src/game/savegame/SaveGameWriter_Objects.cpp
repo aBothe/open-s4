@@ -330,7 +330,8 @@ void SaveGameWriter::PrepareEcoSectors(void *manager)
                 uint32_t s = *(const uint32_t *)(rec + 4) >> 16;
                 if (s > 0 && s < 0x4000 && table[s] < 0) {
                     uint32_t pos = *(const uint32_t *)(rec + 8);
-                    table[s] = (int32_t)(int16_t)(pos >> 16) * size + (int32_t)(pos & 0xFFFF);
+                    const game::MapPosition at((int)pos);
+                    table[s] = at.FineY() * size + at.FineX();
                 }
                 id = *(const uint16_t *)(rec + 0xE);
             }

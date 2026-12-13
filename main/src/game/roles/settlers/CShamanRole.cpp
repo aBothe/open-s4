@@ -157,8 +157,9 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
         if (field70 == 0) {
             proceed = false;
         } else {
-            int x = field70 & 0xFFFF;
-            int y = field70 >> 16;
+            game::MapPosition at(field70);
+            int x = at.FineX();
+            int y = at.FineY();
             int width = GAME_VAR(int, 0x006829A8);
             uint16_t cell = SHAMAN_CELL_TABLE[y * width + x];
             game::simulation::ObjectBase *obj = cell != 0 ? SHAMAN_OBJECT_TABLE[cell] : nullptr;
@@ -194,7 +195,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
             }
             if (tag != 0) {
                 int kind = static_cast<int>(static_cast<uint8_t>(settler->byte20) >> 4);
-                int r = ORIG_4B6E50(kind, tag, field70 & 0xFFFF, field70 >> 16, 0x10000001, settler->id);
+                int r = ORIG_4B6E50(kind, tag, game::MapPosition(field70).FineX(), game::MapPosition(field70).FineY(), 0x10000001, settler->id);
                 if (r > 0) {
                     if (tag == 2)
                         goalState -= SHAMAN_GOAL_STEP_A;
@@ -213,8 +214,8 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
     }
 
     /* the tail (0x459E74): the settler's cell flag 4 resets the goal state */
-    int spos = settler->pos;
-    int cellIndex = (spos & 0xFFFF) + (spos >> 16) * GAME_VAR(int, 0x006829A8);
+    const game::MapPosition spos(settler->pos);
+    int cellIndex = spos.FineX() + spos.FineY() * GAME_VAR(int, 0x006829A8);
     if (SHAMAN_CELL_FLAGS[cellIndex] & 4)
         goalState = SHAMAN_INIT_6C;
     if (settler->field14 & 0x8000)
@@ -236,7 +237,7 @@ void CShamanRole::GoalEvent(void *object, int *event)
     if (type == 3) {
         int pos = event[3];
         field70 = pos;
-        ORIG_45BF10(this, object, pos & 0xFFFF, pos >> 16, 4);
+        ORIG_45BF10(this, object, game::MapPosition(pos).FineX(), game::MapPosition(pos).FineY(), 4);
         S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(object), 1);
         return;
     }
@@ -449,8 +450,9 @@ void game::roles::settlers::CShamanRole::SetGoalEntry(game::simulation::ObjectBa
     const int pos = settler->pos;
     if (pos != 0) {
         const unsigned width = static_cast<unsigned>(GAME_VAR(int, 0x006829A8));
-        const unsigned x = static_cast<unsigned>(pos) & 0xFFFF;
-        const unsigned y = static_cast<unsigned>(pos >> 16);
+        const game::MapPosition at(pos);
+        const unsigned x = static_cast<unsigned>(at.FineX());
+        const unsigned y = static_cast<unsigned>(at.FineY());
         if (x < width && y < width && (settler->field14 & 0x8000) == 0) {
             reinterpret_cast<game::movement::CWalking *>(settler)->Reregister();
         }
@@ -502,7 +504,7 @@ uint8_t game::roles::settlers::CShamanRole::StepSectorOfSettler(game::simulation
         return 0;
     }
 
-    const int32_t cell = (settler->pos >> 16) * GAME_VAR(int, 0x006829A8) + (settler->pos & 0xFFFF);
+    const int32_t cell = settler->pos.FineY() * GAME_VAR(int, 0x006829A8) + settler->pos.FineX();
     const uint16_t record = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
     const uint32_t entry = reinterpret_cast<uint32_t *>(0x009040FC)[5 * record];
     void *sector = reinterpret_cast<void **>(0x007798A4)[entry >> 16];
