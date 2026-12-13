@@ -4,6 +4,19 @@
    the settlers and animals register through it). Both classes keep these fields at these offsets; their static_asserts
    pin that (CWalking.hpp, ObjectBase.hpp), so the conversion from either class is a layout fact checked at compile time.
    The fields' meaning is in CWalking.hpp. */
+/* SHARED BY TWO TYPES, USED DIFFERENTLY.
+   These properties are the first member of ObjectBase (settlers, animals, buildings: the objects of the object table)
+   and of CWalking (the walkers). Both classes overlay their own named fields on the same bytes (a union), so the
+   registry can take either one. The bytes are the same, the meaning is not:
+     +0x04  ObjectBase: serial (int, written by RegisterObject)     CWalking: kind (int)
+     +0x0A  ObjectBase: kind (ObjectKind: 0x01 settler, 0x02 vehicle, 0x0A building)
+            CWalking: flag (third byte of the job state; list group, influence, registration gate)
+     +0x10  ObjectBase: field10                                      CWalking: goal (int, -1 for none)
+     +0x14  ObjectBase: field14 (flag bits)                          CWalking: byte14 / goal14
+     +0x1C  ObjectBase: field1C (one dword, 0xFFFF = not listed)     CWalking: prevId, nextId (two uint16, the cell list)
+     +0x20  ObjectBase: byte20 (high nibble: player)                 CWalking: byte20 / cell20
+   The registry (WalkRegistry, CWalking.cpp) reads and links only id, pos, word0C, byte14, byte20, flag and prevId/nextId,
+   for every entry of the table. Changing a common offset changes both classes. */
 #ifndef S4R_OBJECTPROPERTIES_HPP
 #define S4R_OBJECTPROPERTIES_HPP
 

@@ -114,6 +114,7 @@ public:
     void *AbstractDeletingDestructor(int flags);
 
     /* The fields of +0x00 to +0x20 are the properties (ObjectProperties.hpp), the first member: the registry's view
+       (ObjectProperties.hpp lists the bytes ObjectBase uses for other meanings: SHARED BY TWO TYPES, USED DIFFERENTLY)
        and the named fields are the same bytes. */
     union {
         simulation::ObjectProperties hdr;   /* +0x00: the registry's view of the walker */

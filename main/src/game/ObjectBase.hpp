@@ -91,6 +91,7 @@ public:
     unsigned ReturnZero24(int unused);                  /* 0x40D730, slot 24 */
 
     /* The fields. The registry view (hdr, ObjectProperties.hpp) and the named fields are the same bytes: the union puts
+       (ObjectProperties.hpp lists which of these bytes CWalking uses for another meaning: SHARED BY TWO TYPES)
        them at the same offsets, so a settler or an animal can be handed to the registry as its header. */
     union {
         ObjectProperties hdr;   /* +0x00: the first member (the registry's view) */
