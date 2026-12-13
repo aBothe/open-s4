@@ -30,6 +30,11 @@ public:
        Then the slot list is emptied. The name is a guess from the behaviour; the callers are 0x460B49 and 0x461603. */
     void ReleaseGarrison();
 
+    /* 0x4625E0 (thiscall, no arguments; ret 0; returns true): each garrison plan with a flag and a count places its goods around the
+       cart's position (CPileManager::DepositNear, in chunks of up to eight; the count is zeroed after); then the plan list is
+       emptied and the flag bits 0x30000 of field14 are cleared. Called from 0x460B42 (in 0x460AF1) and 0x46160A (in 0x461600). */
+    bool DepositGarrisonPlans();
+
     /* the fields, by the original's offsets; the ObjectBase part is inherited (size 0x24) */
     uint8_t  pad24[0x44 - 0x24];
     uint8_t  heading;          /* +0x44: a signed hex direction (as IFlyingEntity::heading); the step index is (heading + 3) % 6 */
@@ -47,5 +52,6 @@ static_assert(offsetof(CCart, garrisonPlans) == 0xC0, "garrisonPlans");
 /* the hook entries (thiscall; ret 4 and ret 0) */
 void CC_THISCALL S4R_CCart_TakeDamage(game::simulation::CCart *self, int amount);
 void CC_THISCALL S4R_CCart_ReleaseGarrison(game::simulation::CCart *self);
+bool CC_THISCALL S4R_CCart_DepositGarrisonPlans(game::simulation::CCart *self);
 
 #endif

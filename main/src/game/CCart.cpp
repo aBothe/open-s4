@@ -13,6 +13,9 @@
  *   id, and when the entity's word0C is 1 it is pushed to its eco sector (slot 1, the sector table 0x7798A4) or, when the cell's
  *   sector is 0, its id is released (CObjectManager::ReleaseId 0x455550). The slot list is emptied at the end (the copy 0x4632A0
  *   of an empty range, then last = first).
+ *   CCart::DepositGarrisonPlans (0x4625E0, thiscall, ret 0, returns true): each plan with word2 and a count places its goods
+ *   around the cart (CPileManager::DepositNear, 0x41B6F0, rebuilt; chunks of up to eight), the count is zeroed, the plan list is
+ *   emptied and the flag bits 0xFFFCFFFF of field14 are kept (the same mask as TakeDamage).
  *   Checked: the disassembly and the stack check only. The garrison slots are filled by the original (0x462D50, the cart
  *   constructor's caller), so the path is not run by the test missions yet. Not reproduced: the EH frame (handler 0x5B3D88); its
  *   cleanups only store the task vtable (no destructor work), so the rebuilt function has no frame. A null entity (object id 0)
@@ -25,6 +28,7 @@
 #include "game/ObjectIds.hpp"
 #include "game/CObjectManager.hpp"
 #include "game/ecosector/CEcoSector.hpp"
+#include "game/CPileManager.hpp"
 
 namespace game::simulation {
 
@@ -95,6 +99,34 @@ static void PushOrReleaseEntity(CCart *cart, ObjectBase *entity)
         ecoSector->Push(1, entity->id); /* 0x49A730 */
 }
 
+/* 0x4625E0 (thiscall, no arguments; ret 0; returns true): see CCart.hpp. The position is taken as the original does: the low word
+   is x and the high word (arithmetic shift) is y. The plan record: word0 the count, word1 the goods kind, word2 the flag. */
+bool CCart::DepositGarrisonPlans()
+{
+    for (unsigned index = 0;; index++) {
+        if (garrisonPlans.first == nullptr || index >= garrisonPlans.Size())
+            break;
+        game::garrison::CGarrisonPlan &plan = garrisonPlans.first[index];
+        if (plan.word2 != 0 && plan.word0 != 0) {
+            /* the count is read again at every pass; a callee may change the plan */
+            for (int done = 0; done < (int32_t)plan.word0;) {
+                int chunk = (int32_t)plan.word0 - done;
+                if (chunk > 8)
+                    chunk = 8;
+                const int x = pos & 0xFFFF;
+                const int y = pos >> 16;
+                game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)plan.word1, chunk); /* 0x41B6F0 */
+                done += chunk;
+            }
+            plan.word0 = 0; /* the count is used up (also when it was not positive, as the original stores it in both cases) */
+        }
+    }
+    /* the list is emptied: the copy of an empty range, then last = first */
+    garrisonPlans.last = garrisonPlans.first;
+    field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
+    return true;
+}
+
 /* 0x462140 (thiscall, no arguments; ret 0): see the @details above. */
 void CCart::ReleaseGarrison()
 {
@@ -136,4 +168,11 @@ CC_THISCALL void S4R_CCart_ReleaseGarrison(game::simulation::CCart *self)
 {
     self->ReleaseGarrison();
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL bool S4R_CCart_DepositGarrisonPlans(game::simulation::CCart *self)
+{
+    const bool result = self->DepositGarrisonPlans();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

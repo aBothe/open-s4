@@ -1621,6 +1621,7 @@ static const hooks::Hook kHooks[] = {
     {0x0046FE90, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CManakopter_TakeDamage, "game::simulation::CManakopter::TakeDamage (slot 8)"},
     {0x00461220, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CCart_TakeDamage, "game::simulation::CCart::TakeDamage (slot 8)"},
     {0x00462140, {0x6A, 0xFF, 0x68, 0x88, 0x3D}, (void *)S4R_CCart_ReleaseGarrison, "game::simulation::CCart::ReleaseGarrison"},
+    {0x004625E0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CCart_DepositGarrisonPlans, "game::simulation::CCart::DepositGarrisonPlans"},
     /* CBuilding (CBuilding.cpp) and the object pool of CObjectLists (CObjectLists.cpp) */
     {0x0041EBB0, {0x6A, 0xFF, 0x68, 0x3E, 0x22}, (void *)S4R_CBuilding_Construct, "game::simulation::CBuilding::Construct"},
     {0x0041EFF0, {0x6A, 0xFF, 0x68, 0x96, 0x22}, (void *)S4R_CBuilding_ConstructForLoad, "game::simulation::CBuilding::ConstructForLoad"},
