@@ -88,7 +88,7 @@ CPioneerRole &CPioneerRole::Load(msvc6::IStream &stream)
     stream >> &count;
     for (unsigned i = 0; i < count; ++i) {
         void *entity = game::roles::ReadEntityObject(stream);
-        game::roles::InsertEntityAfter(list44, entity);
+        game::roles::PushBackEntity(list44, entity);
         ++dword48;
     }
 

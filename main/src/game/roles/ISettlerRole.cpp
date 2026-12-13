@@ -94,16 +94,17 @@ void *ReadEntityObject(msvc6::IStream &stream)
         obj, 0, (const void *)0x00626890 /* CPersistence type info */, (const void *)0x00626D38 /* CEntityTask type info */, 1);
 }
 
-/* the list insert after head (0x447470): the new node's prev is head and its next is the old next of head; the old next
-   points back to the new node; the entry is copied from the entity (S4R_EntityTask_Copy) */
-void InsertEntityAfter(void *headPtr, const void *entity)
+/* the list insert of the loaders (0x447470, std::list::push_back on the head sentinel): the new node goes before head, so it is
+   the last one. Its _Next is head, its _Prev is the old last node; the old last node's _Next and head's _Prev point to it.
+   The entry is copied from the entity (S4R_EntityTask_Copy). The caller counts the entry. */
+void PushBackEntity(void *headPtr, const void *entity)
 {
     EntityListNode *head = (EntityListNode *)headPtr;
     EntityListNode *node = (EntityListNode *)game_new(0x20);
-    node->prev = head;
-    node->next = head->next;
-    head->next = node;
-    ((EntityListNode *)node->next)->prev = node;
+    node->next = head;
+    node->prev = head->prev;
+    head->prev = node;
+    ((EntityListNode *)node->prev)->next = node;
     S4R_EntityTask_Copy(node->entry, entity);
 }
 

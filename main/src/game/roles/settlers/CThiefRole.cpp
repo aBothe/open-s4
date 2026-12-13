@@ -129,7 +129,7 @@ CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
     stream >> &count;
     for (unsigned i = 0; i < count; ++i) {
         void *entity = game::roles::ReadEntityObject(stream);
-        game::roles::InsertEntityAfter(list34, entity); /* after the sentinel (head) */
+        game::roles::PushBackEntity(list34, entity); /* at the end of the list (before the sentinel head) */
         ++count38;
     }
 

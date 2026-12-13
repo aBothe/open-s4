@@ -68,7 +68,7 @@ CGardenerRole &CGardenerRole::Load(msvc6::IStream &stream)
     stream >> &count;
     for (unsigned i = 0; i < count; ++i) {
         void *entity = game::roles::ReadEntityObject(stream);
-        game::roles::InsertEntityAfter(fields.queueList, entity);
+        game::roles::PushBackEntity(fields.queueList, entity);
         ++fields.queueCount;
     }
 

@@ -25,7 +25,7 @@ public:
     /* 0x450F80 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor (the save load).
        ISelectableSettlerRole::Load (0x452CC0) first, the byte +0x40 from the stale stream slot (BUGS.md row 140), the list
        sentinel at +0x44, the dword +0x48 = 0, the vtable 0x5C7CB0, the version 1 check (settler exception), the ints +0x30
-       to +0x3C, the entries via ReadEntityObject and InsertEntityAfter (ISettlerRole.hpp; +0x48 counts them), byteC.
+       to +0x3C, the entries via ReadEntityObject and PushBackEntity (ISettlerRole.hpp; +0x48 counts them), byteC.
        The EH cleanup frame of the original (0x5B35E3) is not rebuilt. */
     CPioneerRole &Load(msvc6::IStream &stream);
 

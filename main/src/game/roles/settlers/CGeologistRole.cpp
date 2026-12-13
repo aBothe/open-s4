@@ -56,7 +56,7 @@ CGeologistRole &CGeologistRole::Load(msvc6::IStream &stream)
     stream >> &count;
     for (unsigned i = 0; i < count; ++i) {
         void *entity = game::roles::ReadEntityObject(stream);
-        game::roles::InsertEntityAfter(listHead, entity);
+        game::roles::PushBackEntity(listHead, entity);
         ++listCount;
     }
 

@@ -28,7 +28,7 @@ public:
     /* 0x44B730 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor. ISelectableSettlerRole::Load
        (0x452CC0) first; then the byte +0x30 from the stream argument's stack slot (BUGS.md row 140: the low byte of the stream
        pointer); the queue sentinel at +0x34; the count +0x38 = 0; the vtable 0x5C72C8; the version (unsigned) must be 1, else
-       the settler exception; the count (unsigned) of the entries (each: ReadEntityObject, InsertEntityAfter); the byte +0x0C
+       the settler exception; the count (unsigned) of the entries (each: ReadEntityObject, PushBackEntity); the byte +0x0C
        (byteC, a 16-bit value); the ints +0x3C, +0x40, +0x44, +0x48, +0x4C, +0x50. The EH cleanup frame of the original
        (0x5B3413) is not rebuilt: it only frees a partly read queue when a read throws (see README). */
     CGardenerRole &Load(msvc6::IStream &stream);

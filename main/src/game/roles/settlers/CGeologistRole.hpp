@@ -28,7 +28,7 @@ public:
     /* 0x44CA90 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor (the save load).
        ISelectableSettlerRole::Load (0x452CC0) first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the list
        sentinel, the vtable 0x5C7424, the version 1 check (settler exception), the entries via ReadEntityObject and
-       InsertEntityAfter (ISettlerRole.hpp), byteC, and the ints +0x3C to +0x4C (not +0x50, which only BeginWalk sets). */
+       PushBackEntity (ISettlerRole.hpp), byteC, and the ints +0x3C to +0x4C (not +0x50, which only BeginWalk sets). */
     CGeologistRole &Load(msvc6::IStream &stream);
 
     /* 0x44C950 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629B9C) */
