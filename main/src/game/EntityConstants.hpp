@@ -16,6 +16,8 @@
 #define CXX_THROW_CALL(object, info)  ((void (CC_STDCALL *)(void *, const void *))0x005B0280)((object), (info))
 /* 0x5AFEF6 (cdecl, one argument: the block; ret 0): operator delete */
 #define CALL_OPERATOR_DELETE(block)   ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+/* the signed hex step table (0x66E70C, 6 entries of 4 bytes: dx, dy, then two bytes unused): index (heading + 3) % 6 */
+#define HEX_STEP_TABLE                ((const int8_t *)0x0066E70C)
 /* 0x4709C0 (thiscall, one argument: the stream; ret 4): the base load of an entity (the IAnimatedEntity part) */
 #define CALL_BASE_LOAD(self, stream)  ((void (CC_THISCALL *)(void *, void *))0x004709C0)((self), (stream))
 
