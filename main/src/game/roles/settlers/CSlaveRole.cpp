@@ -386,10 +386,10 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
     case SLAVE_STATE_WALK_FLAGS: {
         /* 0x45A6C8: the position moves by the role's (short 0x0E, short 0x10); pos is packed as (y << 16) | x */
         walker->byte24 = 1;
-        const game::MapPosition at(pos);
-        pos = game::MapPosition::Pack(at.FineX() + short0E, at.FineY() + short10);
+        const game::MapPosition at(targetPos);
+        targetPos = game::MapPosition::Pack(at.FineX() + short0E, at.FineY() + short10);
         int flags = (stateValue == SLAVE_STATE_WALK_FLAGS) ? SLAVE_WALK_FLAGS_ALT : 0;
-        walker->WalkTo(pos, flags);
+        walker->WalkTo(targetPos, flags);
         FinishWalk(settler);
         break;
     }
@@ -441,7 +441,7 @@ void CSlaveRole::ReleaseTarget(game::simulation::ObjectBase *settler)
         game::simulation::ReleaseObjectInCell(settler);
         return;
     }
-    pos = 0;
+    targetPos = 0;
     walkX = 0.0f; /* +0x24: the dword is cleared (0.0f has the same bits) */
     walkY = 0.0f; /* +0x28: the same */
     s[0x46] = 0xA;

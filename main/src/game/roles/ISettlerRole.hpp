@@ -128,7 +128,7 @@ public:
     int16_t  short10;    /* +0x10: a target y (the walk of CPioneerRole) */
     uint16_t word12;    /* +0x12: the carrier's settler id (CCarrierRole) */
     uint16_t word14;    /* +0x14: the carrier's flag word, tested with the settler's 0x20 bit (CCarrierRole) */
-    game::MapPosition pos; /* +0x18: the target position (game/MapPosition.hpp: x low word, y high word) */
+    game::MapPosition targetPos; /* +0x18: the target position (game/MapPosition.hpp: x low word, y high word) */
     int      prevPos;    /* +0x1C: the settler's position when the target was set */
     uint16_t word20;     /* +0x20: the id of the target object (0 = none) */
     uint16_t word22;     /* +0x22: see SetWord22 */
@@ -167,7 +167,7 @@ static_assert(offsetof(ISettlerRole, state) == 0x04, "state");
 static_assert(offsetof(ISettlerRole, byte6) == 0x06, "byte6");
 static_assert(offsetof(ISettlerRole, short0E) == 0x0E, "short0E");
 static_assert(offsetof(ISettlerRole, short10) == 0x10, "short10");
-static_assert(offsetof(ISettlerRole, pos) == 0x18, "pos");
+static_assert(offsetof(ISettlerRole, targetPos) == 0x18, "targetPos");
 static_assert(offsetof(ISettlerRole, prevPos) == 0x1C, "prevPos");
 static_assert(offsetof(ISettlerRole, word20) == 0x20, "word20");
 static_assert(offsetof(ISettlerRole, word22) == 0x22, "word22");

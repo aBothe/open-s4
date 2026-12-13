@@ -177,7 +177,7 @@ void CBuilderRole::LogicUpdate(game::simulation::ObjectBase *settler)
     switch (state) {
     case BUILDER_STATE_WALK_START:
         ByteAt(settler, 0x24) = 1;
-        game::roles::ISettlerRole::WalkSettler(settler, pos, 0);
+        game::roles::ISettlerRole::WalkSettler(settler, targetPos, 0);
         state = BUILDER_STATE_GOAL_WALK;
         ByteAt(settler, 0x46) = 5;
         BaseStep(settler);

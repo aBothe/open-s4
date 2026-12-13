@@ -108,13 +108,13 @@ namespace {
 /* the cell mark of the role's position is released and the position cleared (the original's `if (pos) {...}`) */
 void ReleaseRolePos(CPioneerRole *self)
 {
-    if (self->pos != 0) {
-        game::MapPosition at(self->pos);
+    if (self->targetPos != 0) {
+        game::MapPosition at(self->targetPos);
         unsigned x = at.FineX();
         int y = at.FineY();
         uint8_t *cell = ROLE_MAP_FLAGS + (unsigned)(ROLE_MAP_SIZE * y) + x;
         *cell &= ROLE_CELL_BIT_RELEASE;
-        self->pos = 0;
+        self->targetPos = 0;
     }
 }
 
@@ -140,7 +140,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         *(uint8_t *)((char *)settler + 0x24) = 1;
         if (short0E > 0 || short10 > 0)
             game::roles::ISettlerRole::SetTargetPos(settler, (int)short0E, (int)short10);
-        game::roles::ISettlerRole::WalkSettler(settler, pos, 0);
+        game::roles::ISettlerRole::WalkSettler(settler, targetPos, 0);
         state = 6;
         *(uint8_t *)((char *)settler + 0x46) = 5;
         BaseStep(settler);
@@ -150,7 +150,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case PIONEER_STATE_MOVE2:
         *(uint8_t *)((char *)settler + 0x24) = 1;
         bl = bl || (st == PIONEER_STATE_MOVE2);
-        game::roles::ISettlerRole::WalkSettler(settler, pos, bl ? SETTLER_FLAG_GOAL : 0);
+        game::roles::ISettlerRole::WalkSettler(settler, targetPos, bl ? SETTLER_FLAG_GOAL : 0);
         state = 6;
         *(uint8_t *)((char *)settler + 0x46) = 5;
         BaseStep(settler);

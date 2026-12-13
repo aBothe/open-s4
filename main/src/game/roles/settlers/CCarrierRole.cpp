@@ -164,10 +164,10 @@ void CCarrierRole::WalkStep(game::simulation::ObjectBase *settler)
     if (byte2C != 0)
         *(uint16_t *)((char *)settler + 0x26) = (uint16_t)(*(uint16_t *)((char *)settler + 0x26) + byte2C);
     *((uint8_t *)settler + 0x24) = 1;
-    int p = pos;
+    int p = targetPos;
     int newp = (p & 0xFFFF) + ((((p >> 16) + (int)short10) << 16) + (int)short0E);
     int flag = (state == 0x25) ? 0x2000 : 0;
-    pos = newp;
+    targetPos = newp;
     game::roles::ISettlerRole::WalkSettler(settler, newp, flag);
     state = 6;
     *((uint8_t *)settler + 0x46) = 5;

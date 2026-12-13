@@ -113,9 +113,9 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     case HOUSE_STATE_STEP_OFF: {           /* 0xA (0x44F618): one walk step by the stored offsets */
         *((uint8_t *)settler + SETTLER_OFF_24) = 1;
-        int p = pos;
+        int p = targetPos;
         int newp = (p & 0xFFFF) + ((((p >> 16) + (int)short10) << 16) + (int)short0E);
-        pos = newp;
+        targetPos = newp;
         game::roles::ISettlerRole::WalkSettler(settler, newp, 0);
         state = 6;
         *((uint8_t *)settler + SETTLER_OFF_46) = 5;

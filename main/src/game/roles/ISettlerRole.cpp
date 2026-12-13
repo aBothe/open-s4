@@ -61,7 +61,7 @@ void ISettlerRole::Construct()
     short10 = 0;
     word12 = 0;
     word14 = 0;
-    pos = 0;
+    targetPos = 0;
     prevPos = 0;
     word20 = 0;
     word22 = 0;
@@ -164,7 +164,7 @@ ISettlerRole &ISettlerRole::Load(msvc6::IStream &stream)
     stream >> &short0E;
     stream >> &short10;
     stream >> &word12;
-    stream >> &pos; /* the packed int, read by msvc6's MapPosition overload */
+    stream >> &targetPos; /* the packed int, read by msvc6's MapPosition overload */
     stream >> &prevPos;
     stream >> &word20;
     stream >> &word22;
@@ -279,7 +279,7 @@ void ISettlerRole::WalkSettler(game::simulation::ObjectBase *settler, int pos, i
 void ISettlerRole::SetTarget(game::simulation::ObjectBase *settler, int value)
 {
     prevPos = settler->pos;
-    pos = value;
+    targetPos = value;
 }
 
 /* 0x444AA0 (thiscall, one argument; ret 4) */
@@ -319,7 +319,7 @@ bool ISettlerRole::WalkCheck(game::simulation::ObjectBase *settler)
     else
         s[0x24] = 1;
 
-    WalkSettler(settler, pos, 0);
+    WalkSettler(settler, targetPos, 0);
     s[0x46] = 5;
     state = 6;
 
@@ -387,9 +387,9 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
         word20 = 0;
     }
 
-    if (pos != 0) {
+    if (targetPos != 0) {
         /* the cell index: the signed y times the map width, plus x (the low word) */
-        game::MapPosition at(pos);
+        game::MapPosition at(targetPos);
         int cell = at.FineY() * SETTLER_MAP_WIDTH + at.FineX();
         SETTLER_CELL_FLAGS[cell] &= 0xDF;
     }

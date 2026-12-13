@@ -161,7 +161,7 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case DIGGER_STATE_WALK_START:
     case DIGGER_STATE_WALK_NEXT:
         ByteAt(settler, 0x24) = 1;
-        game::roles::ISettlerRole::WalkSettler(settler, pos, 0);
+        game::roles::ISettlerRole::WalkSettler(settler, targetPos, 0);
         state = DIGGER_STATE_GOAL_WALK;
         ByteAt(settler, 0x46) = 5;
         BaseStep(settler);

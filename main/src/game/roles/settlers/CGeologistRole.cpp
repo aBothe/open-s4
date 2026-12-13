@@ -93,13 +93,13 @@ int CGeologistRole::Kind()
 void CGeologistRole::BeginWalk(game::simulation::ObjectBase *settler)
 {
     word12 = settler->id;
-    pos = 0;
+    targetPos = 0;
     settler->field14 |= GEOLOGIST_WALK_FLAGS;
     /* the walk's cleanup on the settler (0x526010, the walker's Reregister; the original passes the settler here too) */
     reinterpret_cast<game::movement::CWalking *>(settler)->Reregister();
     field3C = 0;
     field40 = 0;
-    pos = 0;
+    targetPos = 0;
     field44 = 0;
     field48 = 0;
     field4C = 0;

@@ -187,7 +187,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         At<uint8_t>(settler, 0x24) = 1;
         if (short0E > 0 || short10 > 0)
             game::roles::ISettlerRole::SetTargetPos(settler, short0E, short10);
-        game::roles::ISettlerRole::WalkSettler(settler, pos, 0);
+        game::roles::ISettlerRole::WalkSettler(settler, targetPos, 0);
         state = 6;
         At<uint8_t>(settler, 0x46) = 5;
         BaseStep(settler);
@@ -197,16 +197,16 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
     case PRIEST_STATE_WALK: {
         /* 0x45233F: the walk on: the position moves by the (x, y) offset of the role; then the distance check */
         At<uint8_t>(settler, 0x24) = 1;
-        const game::MapPosition at(pos);
+        const game::MapPosition at(targetPos);
         int newPos = game::MapPosition::Pack(at.FineX() + short0E, at.FineY() + short10);
-        pos = newPos;
+        targetPos = newPos;
         game::roles::ISettlerRole::WalkSettler(settler, newPos, 0);
         state = 6;
         At<uint8_t>(settler, 0x46) = 5;
 
         if (target3C != -1) {
             int threshold = ORIG_4B6D30(settler->byte20 & 0xF, target3C);
-            game::MapPosition here(pos);
+            game::MapPosition here(targetPos);
             int dx = here.FineX() - settler->pos.FineX();
             int dy = here.FineY() - settler->pos.FineY();
             if (S4R_HexDistance(dx, dy) <= threshold) {
@@ -243,14 +243,14 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         bool ok = false;
         if (target3C >= 0 && target3C < 8) {
             int kind = settler->byte20 >> 4;
-            ok = ORIG_4B6E50(kind, target3C, game::MapPosition(pos).FineX(), game::MapPosition(pos).FineY(), 0x10000000,
+            ok = ORIG_4B6E50(kind, target3C, game::MapPosition(targetPos).FineX(), game::MapPosition(targetPos).FineY(), 0x10000000,
                              (int)settler->id) > 0;
         }
         target3C = -1;
         if (ok) {
             At<uint8_t>(settler, 0x46) = 0xA;
             settler->SetTaskByManager((int)(uint8_t)byte7);
-            game::MapPosition here(pos);
+            game::MapPosition here(targetPos);
             int dx = here.FineX() - settler->pos.FineX();
             int dy = here.FineY() - settler->pos.FineY();
             At<uint8_t>(settler, 0x44) = ORIG_51BAC0(dx, dy);

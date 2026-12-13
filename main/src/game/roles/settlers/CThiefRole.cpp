@@ -251,9 +251,9 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
             At<uint8_t>(settler, 0x24) = 1;
         else
             At<uint8_t>(settler, 0x24) = oldByte24;
-        game::MapPosition at(pos);
+        game::MapPosition at(targetPos);
         int newPos = game::MapPosition::Pack(at.FineX() + short0E, at.FineY() + short10);
-        pos = newPos;
+        targetPos = newPos;
         game::roles::ISettlerRole::WalkSettler(settler, newPos, 0);
         state = 6;
         At<uint8_t>(settler, 0x46) = 5;
@@ -269,7 +269,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
             At<uint8_t>(settler, 0x24) = 1;
             if (short0E > 0 || short10 > 0)
                 game::roles::ISettlerRole::SetTargetPos(settler, short0E, short10);
-            game::roles::ISettlerRole::WalkSettler(settler, pos, 0);
+            game::roles::ISettlerRole::WalkSettler(settler, targetPos, 0);
             state = 6;
             At<uint8_t>(settler, 0x46) = 5;
             BaseStep(settler);
@@ -278,9 +278,9 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         if (ORIG_45E4F0(this, settler)) {
             if (oldWord26 != At<uint16_t>(settler, 0x26) || At<uint8_t>(settler, 0x24) >= (uint8_t)byte7)
                 At<uint8_t>(settler, 0x24) = 1;
-            game::MapPosition at(pos);
+            game::MapPosition at(targetPos);
             int newPos = game::MapPosition::Pack(at.FineX() + short0E, at.FineY() + short10);
-            pos = newPos;
+            targetPos = newPos;
             game::roles::ISettlerRole::WalkSettler(settler, newPos, 0x1000);
             state = 6;
             At<uint8_t>(settler, 0x46) = 5;
@@ -644,7 +644,7 @@ void CThiefRole_Event17(CThiefRole *self, game::simulation::ObjectBase *settler,
     } else if (self->prevPos == 0) {
         self->prevPos = settler->pos;
     }
-    self->pos = static_cast<int>(entity);
+    self->targetPos = static_cast<int>(entity);
     if ((objectId & 4) != 0) {
         SendGoal(settler, self->carry40 != 0 ? 0xE3 : 0xE4);
         return;
