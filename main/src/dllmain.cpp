@@ -2001,6 +2001,8 @@ static const hooks::Hook kHooks[] = {
     {0x0045C1E0, {0x81, 0xEC, 0x9C, 0x01, 0x00}, (void *)S4R_CShamanRole_TakeJob, "CShamanRole::TakeJob (slot 10)"},
     {0x00458C10, {0x56, 0x57, 0x8B, 0xF9, 0x80}, (void *)S4R_CShamanRole_StepTarget, "CShamanRole::StepTarget (slot 6)"},
     {0x004597F0, {0x8B, 0x01, 0x56, 0x8B, 0x74}, (void *)S4R_CShamanRole_StepSectorOfSettler, "CShamanRole::StepSectorOfSettler (slot 15)"},
+    {0x00459410, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CShamanRole_SetWordByKind, "CShamanRole::SetWordByKind (slot 20)"},
+    {0x00459440, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CShamanRole_WordByKind, "CShamanRole::WordByKind (slot 21)"},
     {0x0045D060, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)S4R_CShamanRole_GoalWordCode, "CShamanRole::GoalWordCode (slot 27)"},
     {0x0045B710, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CShamanRole_SetGoalEntry, "CShamanRole::SetGoalEntry (slot 3)"},
     {0x0045C550, {0x55, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CShamanRole_AdvanceJob, "CShamanRole::AdvanceJob (slot 9)"},
