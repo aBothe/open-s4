@@ -30,12 +30,25 @@ template <class T> struct Vector {
 
     /* the usual push_back: insert one element at the end */
     void PushBack(const T &value) { InsertN(last, 1, &value); }
+
+    /* 0x4632A0 and 0x4635C0 (thiscall, dest and src as stack arguments; ret 8): copies the elements from src up to last to
+     * dest, sets last after the copied ones, and returns dest. With dest = first and src = last the list is emptied. */
+    T *CopyDown(T *dest, const T *src);
 };
 
 static_assert(sizeof(Vector<uint16_t>) == 0x10, "msvc6::Vector is 0x10 bytes");
 static_assert(offsetof(Vector<uint16_t>, first) == 0x04, "Vector::first");
 static_assert(offsetof(Vector<uint16_t>, last) == 0x08, "Vector::last");
 static_assert(offsetof(Vector<uint16_t>, end) == 0x0C, "Vector::end");
+
+template <class T> T *Vector<T>::CopyDown(T *dest, const T *src)
+{
+    T *out = dest;
+    for (const T *p = src; p != last; p++, out++)
+        *out = *p;
+    last = out;
+    return dest;
+}
 
 template <class T> void Vector<T>::InsertN(T *pos, unsigned count, const T *value)
 {
