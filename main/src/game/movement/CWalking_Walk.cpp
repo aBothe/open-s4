@@ -49,9 +49,9 @@ static const char kWalkStateText[] = "### CWalkingBase::Walk(): STATE_EX_GOAL_CH
 
 
 /* the cell of a packed position (x in the low word, y in the high word): y * row width + x */
-int CWalking::CellOf(game::MapPosition at)
+game::CellIndex CWalking::CellOf(game::MapPosition at)
 {
-    return at.FineY() * WALK_ROW_WIDTH + at.FineX();
+    return game::CellIndex(at.FineY() * WALK_ROW_WIDTH + at.FineX());
 }
 
 /* the virtual slots (the vtables differ in their overrides, so every call goes through the vtable) */
@@ -89,7 +89,7 @@ static bool WaypointNear(CWalking *w, game::MapPosition arg)
     int d = util::HexDistance(wpAt.FineX() - argAt.FineX(), wpAt.FineY() - argAt.FineY());
     if (d != 1)
         return false;
-    int cell = CWalking::CellOf(w->waypoint);
+    const game::CellIndex cell = CWalking::CellOf(w->waypoint);
     if ((WALK_CELL_FLAGS_TABLE[cell] & 1) != 0)
         return false;
     int cost = WALK_CELL_COST_TABLE[cell];
@@ -116,7 +116,7 @@ static bool WalkCommon(CWalking *w, WalkFrame &f, int &ret, int dir)
 {
     if (WalkEndHandler walkEnd = WalkKinds::WalkEnd(w->kind))   /* 0x5240CA: the kind's own end of state 6 (the ship's is 0x5245A7) */
         return walkEnd(w, f, ret, dir);
-    int cell = CWalking::CellOf(w->waypoint);
+    const game::CellIndex cell = CWalking::CellOf(w->waypoint);
     if (w->CallCellFlagClear(cell) != 0) {   /* 0x5240F4: the waypoint is free: return the direction */
         ret = dir;
         return true;
@@ -299,10 +299,10 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
         return false;
     }
     /* 0x5242A3: the records of the argument's cell and of the next position's cell */
-    int argCell = CWalking::CellOf(f.arg);
+    const game::CellIndex argCell = CWalking::CellOf(f.arg);
     int v1 = VCallRecordValue(w, argCell);      /* slot 7 */
     int v2 = VCallRecordIndex(w, argCell);      /* slot 16 */
-    int nextCell = CWalking::CellOf(w->nextPos);
+    const game::CellIndex nextCell = CWalking::CellOf(w->nextPos);
     int v16 = VCallRecordIndex(w, nextCell);
     if (VCallRecordValue(w, nextCell) != v1) {  /* 0x5242F8 */
         w->SetState(8);
@@ -342,7 +342,7 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
             w->SetState(8);
             return false;
         }
-        int nc = CWalking::CellOf(w->nextPos);
+        const game::CellIndex nc = CWalking::CellOf(w->nextPos);
         v16 = VCallRecordIndex(w, nc);
         if (VCallRecordValue(w, nc) != v1) {
             w->SetState(8);

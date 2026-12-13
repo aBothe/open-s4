@@ -18,13 +18,13 @@ namespace ship {
 /* the ship's end of state 6 (0x5245A7): the kind 4 walker has its own checks of the cell's nibble */
 bool CWalkingShip::WalkEnd(CWalking *w, WalkFrame &f, int &ret, int dir)
 {
-    int cell = CWalking::CellOf(w->waypoint);
+    const game::CellIndex cell = CWalking::CellOf(w->waypoint);
     if (w->CallCellFlagClear(cell) == 0) {
         w->SetState(1);                  /* 0x5246A0 */
         ret = 0x48;
         return true;
     }
-    int word = WALK_SHIP_CELL_WORD[CWalking::CellOf(w->waypoint)];
+    const int word = WALK_SHIP_CELL_WORD[CWalking::CellOf(w->waypoint)];
     int nibble = (word >> 4) & 0xF;
     if (nibble != 0)
         w->SetState(9);                  /* 0x5245F2 */

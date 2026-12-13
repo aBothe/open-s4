@@ -60,7 +60,7 @@ public:
        the neighbour scan, see CWalking_Scan.cpp */
     int Scan(game::MapPosition pos, int b);
     /* the cell of a packed position (x in the low word, y in the high word): y * the row width (0x6829A8) + x; a helper, not an original function */
-    static int CellOf(game::MapPosition pos);
+    static game::CellIndex CellOf(game::MapPosition pos);
     /* the walker's virtual slot 5 (CellFlagClear), its low byte: non-zero when the cell is free */
     int CallCellFlagClear(int cell);
     /* 0x525A00 (thiscall, one argument: the stream; ret 4; slot 0 of all five vtables): the debug dump of the walker's fields,

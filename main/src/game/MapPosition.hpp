@@ -68,6 +68,14 @@ struct alignas(4) MapPosition {
 
 static_assert(sizeof(MapPosition) == 4, "a map position is one int");
 
+/* the index of a cell of the walker grid: y * the row width + x. Built only explicitly; it reads as an int, so the
+   tables are indexed with it directly. */
+struct CellIndex {
+    int value;
+    explicit CellIndex(int v) : value(v) {}
+    operator int() const { return value; }
+};
+
 }
 
 /* the stream operators: a position is stored as its packed int, so the save format is unchanged. They are in msvc6, where the
