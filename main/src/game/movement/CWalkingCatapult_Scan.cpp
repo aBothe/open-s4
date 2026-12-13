@@ -75,8 +75,9 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
 {
     (void)b;
     const int W = WALK_ROW_WIDTH;
-    int x0 = pos & 0xFFFF;
-    int y0 = pos >> 16;
+    game::MapPosition at(pos);
+    int x0 = at.FineX();
+    int y0 = at.FineY();
 
     /* 0x525175 to 0x5251A8: the position must be inside the map (x and y from 1 to W - 2) */
     if (!((unsigned)(y0 - 1) < (unsigned)(W - 2) && (unsigned)(x0 - 1) < (unsigned)(W - 2)))

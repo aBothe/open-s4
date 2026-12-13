@@ -16,6 +16,7 @@
 #include "s4.h"
 #include "game/movement/CWalking.hpp"
 #include "game/ObjectProperties.hpp"
+#include "game/MapPosition.hpp"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/movement/CWalkingNormal.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -87,26 +88,17 @@ static int ListGroup(uint8_t flag)
     return ((((flag & 0x50) != 0) << 1 | ((flag & 0x88) != 0)) << 1) | ((flag & 0x86) != 0);
 }
 
-/* the position word: x in bits 4..15 (12 bits), y in bits 20..31 */
-static int PosX(int pos)
-{
-    return (pos >> 4) & 0xFFF;
-}
-static int PosY(int pos)
-{
-    return pos >> 20;
-}
-
 /* the cell number of (x, y): rows of 0x40 numbers (the original's stride; a row is not checked against the map width) */
 static int CellNumber(int x, int y)
 {
     return y * 0x40 + x;
 }
 
-/* the index of a walker's entry in WALK_CELL_LISTS: 5 entries per cell, one for each ListGroup */
-static int ListIndex(int pos, uint8_t flag)
+/* the index of a walker's entry in WALK_CELL_LISTS: 5 entries per cell, one for each ListGroup. The cell is the
+   position's cell x and y (game/MapPosition.hpp); the sub-cell bits are not used by the registry */
+static int ListIndex(game::MapPosition pos, uint8_t flag)
 {
-    return ListGroup(flag) + CellNumber(PosX(pos), PosY(pos)) * 5;
+    return ListGroup(flag) + CellNumber(pos.CellX(), pos.CellY()) * 5;
 }
 
 /* the influence of a walker: 0 when it adds none, else the value for CWalkingCells::Add. The walker's own
@@ -161,8 +153,10 @@ void WalkRegistry::Register(simulation::ObjectProperties &w, int pos)
 
     if ((w.byte14 & 0xF) != 0) {
         int value;
-        if (InfluenceValue(w, &value))
-            CWalkingCells::Add(PosX(pos), PosY(pos), w.byte20 >> 4, value);
+        if (InfluenceValue(w, &value)) {
+            game::MapPosition at(pos);
+            CWalkingCells::Add(at.CellX(), at.CellY(), w.byte20 >> 4, value);
+        }
     }
 
     int idx = ListIndex(pos, w.flag);
@@ -188,8 +182,10 @@ void WalkRegistry::Unregister(simulation::ObjectProperties &w, int pos)
     WALK_ID_POS[w.id] = -1;
     if ((w.byte14 & 0xF) != 0) {
         int value;
-        if (InfluenceValue(w, &value))
-            CWalkingCells::Add(PosX(pos), PosY(pos), w.byte20 >> 4, -value);
+        if (InfluenceValue(w, &value)) {
+            game::MapPosition at(pos);
+            CWalkingCells::Add(at.CellX(), at.CellY(), w.byte20 >> 4, -value);
+        }
     }
 
     int idx = ListIndex(pos, w.flag);
@@ -398,8 +394,9 @@ void CWalking::SpreadJob(int center, int flags)
    test (HexDistance of the goal's offset, 0x51BCA0). A cell with no record value (0) is traced and sets state 1. */
 void CWalking::GoalCheck(int pos)
 {
-    int x = pos & 0xFFFF;
-    int y = pos >> 16;
+    game::MapPosition goalAt(pos);
+    int x = goalAt.FineX();
+    int y = goalAt.FineY();
     int width = WALK_ROW_WIDTH;
     int cell = y * width + x;
     int v = VirtRecordValue(this, cell);
@@ -538,8 +535,10 @@ int CWalking::NextStep(int from, int to)
    and the high word; the x difference is taken from the low words) */
 static int PriorityDistance(int pos, int goalPos)
 {
-    int dx = (int)((uint32_t)pos & 0xFFFF) - (int)((uint32_t)goalPos & 0xFFFF);
-    int dy = (pos >> 16) - (goalPos >> 16);
+    game::MapPosition at(pos);
+    game::MapPosition goalAt(goalPos);
+    int dx = at.FineX() - goalAt.FineX();
+    int dy = at.FineY() - goalAt.FineY();
     int d = util::HexDistance(dx, dy);
     return d > 14 ? 15 : d + 1;
 }

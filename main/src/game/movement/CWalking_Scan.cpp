@@ -176,8 +176,9 @@ static int ScanDefault(CWalking *w, int *cls, int nC4, int nC1, int nB, int b, i
 int CWalking::Scan(int pos, int b)
 {
     const int W = WALK_ROW_WIDTH;
-    int x0 = pos & 0xFFFF;
-    int y0 = pos >> 16;                                   /* sar: the signed row */
+    game::MapPosition at(pos);
+    int x0 = at.FineX();
+    int y0 = at.FineY();                                  /* signed: the original's sar */
     int cell0 = y0 * W + x0;
 
     /* the six neighbours (0x524738 to 0x5247C3) */

@@ -21,6 +21,7 @@
 #define S4R_OBJECTPROPERTIES_HPP
 
 #include "msvc6.h"
+#include "game/MapPosition.hpp"
 
 namespace game {
 namespace simulation {
@@ -34,7 +35,7 @@ struct ObjectProperties {
     uint8_t  pad0E[6];
     uint8_t  byte14;         /* +0x14: its low nibble decides whether the cell's influence is changed */
     uint8_t  pad15[3];
-    int      pos;            /* +0x18: x in bits 4..15, y in bits 20..31 */
+    MapPosition pos;         /* +0x18: the fine position (x low word, y high word, cells in bits 4..15 of each word; game/MapPosition.hpp) */
     uint16_t prevId;         /* +0x1C: the previous walker of the cell list (0 = head; 0xFFFF with nextId 0 = not listed) */
     uint16_t nextId;         /* +0x1E: the next walker of the cell list (0 = none) */
     uint8_t  byte20;         /* +0x20: its high nibble is the influence group */

@@ -31,7 +31,7 @@ public:
        int at +0x34) and the vtable */
     static CWalking *Init(CWalking *self, void *vtbl, int kind, int arg);
 
-    /* 0x525DA0 (cdecl): register at position pos (x in bits 4..15, y in bits 20..31); a walker already listed is
+    /* 0x525DA0 (cdecl): register at position pos (game/MapPosition.hpp: x the low word, y the high word, cells in bits 4..15 of each); a walker already listed is
        unregistered first */
     void Register(int pos);
     /* 0x525ED0 (cdecl): unregister from the position it was registered at */
@@ -119,25 +119,25 @@ public:
     union {
         simulation::ObjectProperties hdr;   /* +0x00: the registry's view of the walker */
         struct {
-        void     *vtbl;          /* +0x00 */
-        int       kind;          /* +0x04 */
-        uint16_t  id;            /* +0x08: the low word of the job state (State()); the registry (0x525DA0) reads it as the index in the object table */
-        uint8_t   flag;          /* +0x0A: the third byte of the state dword (the kind byte of the object table, the original's guess) */
-        uint8_t   pad0B;         /* +0x0B: the fourth byte of the state dword */
-        uint16_t  word0C;        /* +0x0C: an index into the tables 0x9A4174 (flag 2 or 4 set) or 0x9B8B90 (flag 1 set) */
-        uint8_t   pad0E[0x10 - 0x0E];
-        int       goal;          /* +0x10: the goal position, -1 for none (set by the setter 0x523A20; Detach stores the current position here) */
-        union {
-            uint8_t byte14;      /* +0x14: its low nibble decides whether the cell's influence is changed */
-            int     goal14;      /* +0x14 as a dword: SetPosition stores the goal here too */
-        };
-        int       pos;           /* +0x18 */
-        uint16_t  prevId;        /* +0x1C */
-        uint16_t  nextId;        /* +0x1E */
-        union {
-            uint8_t byte20;      /* +0x20: its high nibble is the group of the influence */
-            int     cell20;      /* +0x20 as a dword: SetPosition stores the goal's cell index here */
-        };
+        void     *vtbl;          /* +0x00 */
+        int       kind;          /* +0x04 */
+        uint16_t  id;            /* +0x08: the low word of the job state (State()); the registry (0x525DA0) reads it as the index in the object table */
+        uint8_t   flag;          /* +0x0A: the third byte of the state dword (the kind byte of the object table, the original's guess) */
+        uint8_t   pad0B;         /* +0x0B: the fourth byte of the state dword */
+        uint16_t  word0C;        /* +0x0C: an index into the tables 0x9A4174 (flag 2 or 4 set) or 0x9B8B90 (flag 1 set) */
+        uint8_t   pad0E[0x10 - 0x0E];
+        int       goal;          /* +0x10: the goal position, -1 for none (set by the setter 0x523A20; Detach stores the current position here) */
+        union {
+            uint8_t byte14;      /* +0x14: its low nibble decides whether the cell's influence is changed */
+            int     goal14;      /* +0x14 as a dword: SetPosition stores the goal here too */
+        };
+        int       pos;           /* +0x18 */
+        uint16_t  prevId;        /* +0x1C */
+        uint16_t  nextId;        /* +0x1E */
+        union {
+            uint8_t byte20;      /* +0x20: its high nibble is the group of the influence */
+            int     cell20;      /* +0x20 as a dword: SetPosition stores the goal's cell index here */
+        };
         };
     };
     int       stepCount;     /* +0x24: counted by the state machine (0x523F3F); SetPosition clears it */

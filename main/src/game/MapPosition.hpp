@@ -1,0 +1,53 @@
+/* game/MapPosition.hpp - a map position of an object (the +0x18 `pos` of ObjectBase and ObjectProperties, and the goal of a walker).
+   Layout, verified in the game (Romans 1, the walker registry's log, and the original registry's shifts 0x525E0B, 0x525E0E, 0x525E11):
+   the position is two 16-bit fine coordinates in units of 1/16 cell. x is the low word and y the high word. The cell is the
+   upper 12 bits of each word (x >> 4, y >> 4) and the low 4 bits are the sub-cell offset (x & 0xF, y & 0xF). There are no flags in it.
+   The int value is (y << 16) + x, which is how the writers pack it (CSettler, CPile, CBuilding, the spiral of CWalking).
+   The conversions to and from int are implicit for now, so existing code that still reads the position as an int compiles unchanged;
+   the bit operations on the int are to be replaced by these accessors one file at a time. */
+#ifndef S4R_GAME_MAPPOSITION_HPP
+#define S4R_GAME_MAPPOSITION_HPP
+
+#include "msvc6.h"
+
+namespace game {
+
+/* alignas(4): the original's position is an int, so the struct keeps its 4-byte alignment (the neighbouring words of ObjectProperties
+   depend on it: the size is 0x24) */
+struct alignas(4) MapPosition {
+    uint16_t x; /* the fine x: cell x in bits 4..15, sub-cell x in bits 0..3 */
+    uint16_t y; /* the fine y: cell y in bits 4..15 of the word, sub-cell y in bits 0..3 */
+
+    MapPosition() : x(0), y(0) {}
+    MapPosition(int raw) : x(static_cast<uint16_t>(static_cast<uint32_t>(raw) & 0xFFFFu)),
+                           y(static_cast<uint16_t>(static_cast<uint32_t>(raw) >> 16)) {}
+
+    /* the packed int: (y << 16) + x */
+    operator int() const { return static_cast<int>((static_cast<uint32_t>(y) << 16) | x); }
+
+    /* the fine coordinates as the original reads them: x is `pos & 0xFFFF` (unsigned), y is `pos >> 16` (an arithmetic shift, signed) */
+    int FineX() const { return x; }
+    int FineY() const { return static_cast<int16_t>(y); }
+
+    /* the cell (12 bits of each word) and the sub-cell offset (4 bits). CellY is signed like the original's `pos >> 20`
+       (an arithmetic shift of the packed int), so a y word with bit 15 set gives the same negative value. */
+    int CellX() const { return static_cast<int>(x >> 4); }
+    int CellY() const { return static_cast<int16_t>(y) >> 4; }
+    unsigned SubX() const { return x & 0xF; }
+    unsigned SubY() const { return y & 0xF; }
+
+    /* the position of a cell's centre-less origin (sub-cell 0) */
+    static MapPosition FromCell(unsigned cellX, unsigned cellY)
+    {
+        MapPosition p;
+        p.x = static_cast<uint16_t>(cellX << 4);
+        p.y = static_cast<uint16_t>(cellY << 4);
+        return p;
+    }
+};
+
+static_assert(sizeof(MapPosition) == 4, "a map position is one int");
+
+}
+
+#endif

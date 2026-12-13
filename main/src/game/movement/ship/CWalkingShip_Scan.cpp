@@ -117,8 +117,9 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
 {
     (void)b;
     const int W = WALK_ROW_WIDTH;
-    int y0 = pos >> 16;                                   /* sar: the signed row */
-    int x0 = pos & 0xFFFF;
+    game::MapPosition at(pos);
+    int y0 = at.FineY();                                  /* signed: the original's sar */
+    int x0 = at.FineX();
     int cell0 = y0 * W + x0;
 
     /* 0x525511 to 0x525575: the six neighbours */

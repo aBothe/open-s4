@@ -43,7 +43,9 @@ ObjectBase *ObjectBase::Load(void *streamPtr)
         ThrowInvalidEntityVersion();
     stream >> &id;
     stream >> &word0C;
-    stream >> &pos;
+    int packedPos = 0; /* the position is stored as its packed int (MapPosition) */
+    stream >> &packedPos;
+    pos = packedPos;
     short byteValue = 0;
     stream >> &byteValue;
     health = static_cast<uint8_t>(byteValue);
