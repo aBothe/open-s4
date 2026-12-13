@@ -48,7 +48,7 @@ void CWalking::Dump(msvc6::OStream &os)
     os << ' ' << (int)stateDword << ' ';
     os << ' ' << (int)word0CDword << ' ';
     os << ' ' << goal << ' ';
-    os << ' ' << goal14 << ' ';
+    os << ' ' << static_cast<int>(goal14) << ' ';
     os << ' ' << pos << ' ';
     os << ' ' << (int)linksDword << ' ';
     os << ' ' << cell20 << ' ';

@@ -330,7 +330,7 @@ void CWalking::SetPosition(game::MapPosition goalPos, int flags)
     }
     stateFlags = arg | masked;
     word44 = 0;
-    goal14 = static_cast<int>(goal);
+    goal14 = goal;
     stepCount = 0;
     if ((masked & 0x40000) == 0)
         pos = goal;
@@ -429,18 +429,17 @@ void CWalking::GoalCheck(game::MapPosition pos)
         return;
     }
     if (v == VirtRecordValue(this, cell20)) {
-        goal14 = static_cast<int>(goal);
+        goal14 = goal;
         return;
     }
-    int g = goal14;
-    const game::MapPosition g14(g);
+    const game::MapPosition g14 = goal14;
     int cell14 = g14.FineY() * width + g14.FineX();
     if (v == VirtRecordValue(this, cell14))
         return;
     for (int k = 0; k < 6; k++) {
         int nearCell = cell20 + WALK_NEAR_CELLS[k];
         if (v == VirtRecordValue(this, nearCell)) {
-            goal14 = static_cast<int>(goal.Plus(static_cast<uint32_t>(WALK_GOAL_STEPS[k])));
+            goal14 = goal.Plus(static_cast<uint32_t>(WALK_GOAL_STEPS[k]));
             return; /* the original's test "k < 6" after this store is always true here */
         }
     }
@@ -551,7 +550,7 @@ int CWalking::Priority() const
     case 6:
         /* the goal is the next position: the distance of the waypoint (+0x28) from the goal, shifted by 4; else the
            distance of the next position from the goal, shifted by 8 */
-        if (goal14 == static_cast<int>(nextPos))
+        if (static_cast<int>(goal14) == static_cast<int>(nextPos))
             return PriorityDistance(waypoint, goal) << 4;
         return PriorityDistance(nextPos, goal) << 8;
     case 7:

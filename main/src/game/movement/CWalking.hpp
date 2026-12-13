@@ -130,7 +130,7 @@ public:
         game::MapPosition goal;          /* +0x10: the goal position, -1 for none (set by the setter 0x523A20; Detach stores the current position here) */
         union {
             uint8_t byte14;      /* +0x14: its low nibble decides whether the cell's influence is changed */
-            int     goal14;      /* +0x14 as a dword: SetPosition stores the goal here too */
+            game::MapPosition goal14; /* +0x14 as a dword: SetPosition stores the goal here too */
         };
         game::MapPosition pos;   /* +0x18 */
         uint16_t  prevId;        /* +0x1C */
