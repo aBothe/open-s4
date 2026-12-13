@@ -90,7 +90,8 @@ struct CFogging {
     char      pad35[0x38 - 0x35];
     uint32_t  sectorCol38;   /* +0x38: the sector column of the sweep (SweepSectors, 0x51a470); cleared by SetByte34 */
     int       sectorRow3C;   /* +0x3C: the sector row; SectorRowsDone compares it with the width / 16 (0x51a450) */
-    char      pad40[0x44 - 0x40];
+    uint8_t   byte40;        /* +0x40: set by the constructor (Construct): the high byte of the object's address */
+    char      pad41[0x44 - 0x41];
     struct FogRevealNode *revealList; /* +0x44: sentinel head of a circular list of reveal records (see FogRevealNode) */
     uint32_t  revealCount;   /* +0x48: number of records in revealList */
     uint8_t   unknownFlag4C; /* +0x4C: cleared by Reset (meaning not known) */
@@ -134,6 +135,12 @@ struct CFogging {
     /* 0x51b8d0 (vfunc 4, stdcall: this, stream): the save write, the mirror of ReadState (grid states &0x3f, the records,
        flag4D, the end dword 0x6eabcbff). */
     void WriteState(void *stream);
+    /* 0x51a2a0 (thiscall, no arguments, returns this): the constructor body. The base vtable 0x5f7e40 is set first and
+       the CFogging vtable last; the reveal list is made empty (its head is one heap node). */
+    CFogging *Construct();
+    /* 0x51a250 (thiscall, ret 0): the destructor body (the static object's atexit thunk calls it): frees the reveal
+       records and the list head. The grid and the heap blocks are not freed here. */
+    void Destruct();
     /* 0x51a650 (ret 4): every cell gets the same level: 7 (fogged) for a zero argument, 0 (visible) otherwise.
        The grid's bits 6-7 are kept. */
     void FillLevels(int arg);
@@ -152,7 +159,7 @@ struct CFogging {
     void SetFlag4D(uint32_t value);
     /* 0x51a410 (ret 0): flag4C takes flag4D, flag4 and flag4E are cleared, then the update (vfunc 4) runs */
     void CommitFlag4D();
-    /* 0x51a430 (ret 4): byte34 takes the argument (the low byte); unknown38 and sectorRow3C are cleared */
+    /* 0x51a430 (ret 4): byte34 takes the argument (the low byte); sectorCol38 and sectorRow3C are cleared */
     void SetByte34(uint32_t value);
     /* 0x51a450 (ret 0): the sector row has reached the map width / 16 */
     bool SectorRowsDone();
@@ -198,6 +205,7 @@ static_assert(offsetof(CFogging, switchCounter) == 0x1C, "CFogging::switchCounte
 static_assert(offsetof(CFogging, switchRow) == 0x24, "CFogging::switchRow");
 static_assert(offsetof(CFogging, heapBlock28) == 0x28, "CFogging::heapBlock28");
 static_assert(offsetof(CFogging, heapBlock2C) == 0x2C, "CFogging::heapBlock2C");
+static_assert(offsetof(CFogging, byte40) == 0x40, "CFogging::byte40");
 static_assert(offsetof(CFogging, unknownFlag4C) == 0x4C, "CFogging::unknownFlag4C");
 static_assert(offsetof(CFogging, byte34) == 0x34, "CFogging::byte34");
 static_assert(offsetof(CFogging, sectorCol38) == 0x38, "CFogging::sectorCol38");
@@ -215,6 +223,10 @@ bool CC_THISCALL S4R_CFogging_ScanSector(game::CFogging *self, int col, int row)
 void CC_THISCALL S4R_CFogging_ClearSecondaryRows(game::CFogging *self, int startRow, int endRow);
 void CC_STDCALL S4R_CFogging_ReadState(game::CFogging *self, void *stream);
 void CC_STDCALL S4R_CFogging_WriteState(game::CFogging *self, void *stream);
+game::CFogging *CC_THISCALL S4R_CFogging_ctor(game::CFogging *self);
+/* 0x51a6a0 (stdcall, ret 0x10): the row slice helper of the mode switch (see SliceRows in CFogging.cpp) */
+void CC_STDCALL S4R_CFogging_SliceRows(int index, int count, int *start, int *end);
+void CC_THISCALL S4R_CFogging_Destruct(game::CFogging *self);
 bool CC_THISCALL S4R_CFogging_IsCellVisible(game::CFogging *self, int x, int y);
 void CC_THISCALL S4R_CFogging_FillLevels(game::CFogging *self, int arg);
 uint32_t CC_THISCALL S4R_CFogging_CellLevelsPrimary(game::CFogging *self, int index);

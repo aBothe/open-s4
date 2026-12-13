@@ -586,6 +586,66 @@ void CFogging::WriteState(void *stream)
 void CC_STDCALL S4R_CFogging_ReadState(CFogging *self, void *stream) { self->ReadState(stream); }
 void CC_STDCALL S4R_CFogging_WriteState(CFogging *self, void *stream) { self->WriteState(stream); }
 
+/* 0x51a2a0 (thiscall, no arguments, returns this). The original pushes ecx and reads the byte at [esp+3], which is the
+   high byte of the object's address (the value the constructor stores at +0x40; 0 for the static object at 0x81fe48). */
+CFogging *CFogging::Construct()
+{
+    vtable = (void *)0x005F7E40;
+    byte40 = (uint8_t)((reinterpret_cast<uintptr_t>(this) >> 24) & 0xFF);
+
+    FogRevealNode *head = util::NewBytes<FogRevealNode>(sizeof(FogRevealNode));
+    head->next = head;
+    head->prev = head;
+    revealList = head;
+    revealCount = 0;
+
+    unknownFlag04 = 0;
+    cells         = NULL;
+    cellLevels    = NULL;
+    ruleMode      = FogRuleNone;
+    sliceStep     = 0;
+    objectCursor  = 0;
+    switchCounter = 0;
+    firstChangedRow = 0;
+    switchRow     = 0;
+    heapBlock28   = NULL;
+    heapBlock2C   = NULL;
+    heapCheckRuns = 0;
+    byte34        = 0;
+    sectorCol38   = 0;
+    sectorRow3C   = 0;
+    unknownFlag4C = 0;
+    unknownFlag4D = 0;
+    unknownFlag4E = 0;
+
+    vtable = (void *)0x005F7DEC;
+    return this;
+}
+
+/* 0x51a250 (thiscall, ret 0): the destructor body. Each record is unlinked and freed, then the list head. */
+void CFogging::Destruct()
+{
+    FogRevealNode *head = revealList;
+    if (head != NULL) {
+        FogRevealNode *node = head->next;
+        while (node != head) {
+            FogRevealNode *next = node->next;
+            node->prev->next = node->next;
+            node->next->prev = node->prev;
+            GameFree(node);
+            revealCount--;
+            node = next;
+        }
+        GameFree(head);
+    }
+    revealList = NULL;
+    revealCount = 0;
+}
+
+void CC_STDCALL S4R_CFogging_SliceRows(int index, int count, int *start, int *end) { SliceRows(index, count, start, end); }
+CFogging *CC_THISCALL S4R_CFogging_ctor(CFogging *self) { return self->Construct(); }
+void CC_THISCALL S4R_CFogging_Destruct(CFogging *self) { self->Destruct(); }
+
 /* 0x51a6e0 (ret 8). The table is read from memory: count word at 0x66E5D6, entries of four bytes at 0x66E6F0
    (dx, dy, level). Each cell is lowered to the entry's level only when its primary level is higher. */
 void CFogging::Spread(int x, int y)
