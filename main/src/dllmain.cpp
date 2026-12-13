@@ -122,6 +122,8 @@
 #include "game/CTextScroller.hpp"
 #include "game/InstallationCheck.hpp"
 #include "game/CSettler.hpp"
+#include "game/CVehicle.hpp"
+#include "game/CManakopter.hpp"
 #include "game/CBuilding.hpp"
 #include "game/CPile.hpp"
 #include "game/CPileManager.hpp"
@@ -1578,6 +1580,8 @@ static const hooks::Hook kHooks[] = {
     {0x00453470, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CSettler_ScalarDeleting, "game::simulation::CSettler::ScalarDeleting"},
     {0x004536B0, {0x8A, 0x0D, 0x64, 0xC4, 0x72}, (void *)S4R_CSettler_FreeBlock, "game::simulation::CSettler::FreeBlock"},
     {0x00454790, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CSettler_TakeDamage, "game::simulation::CSettler::TakeDamage (slot 8)"},
+    {0x0046AAD0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CVehicle_TakeDamage, "game::simulation::CVehicle::TakeDamage (slot 8)"},
+    {0x0046FE90, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CManakopter_TakeDamage, "game::simulation::CManakopter::TakeDamage (slot 8)"},
     /* CBuilding (CBuilding.cpp) and the object pool of CObjectLists (CObjectLists.cpp) */
     {0x0041EBB0, {0x6A, 0xFF, 0x68, 0x3E, 0x22}, (void *)S4R_CBuilding_Construct, "game::simulation::CBuilding::Construct"},
     {0x0041EFF0, {0x6A, 0xFF, 0x68, 0x96, 0x22}, (void *)S4R_CBuilding_ConstructForLoad, "game::simulation::CBuilding::ConstructForLoad"},
