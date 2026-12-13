@@ -83,7 +83,7 @@ struct CFogging {
     int       switchRow;     /* +0x24: FogRuleSwitchOnRow uses the secondary level below this row */
     void     *heapBlock28;   /* +0x28: heap block (freed by Reset) */
     void     *heapBlock2C;   /* +0x2C: heap block (freed by Reset) */
-    char      pad30[0x34 - 0x30];
+    uint32_t  unknown30;     /* +0x30: cleared by the update (0x51b080) (meaning not known) */
     uint8_t   byte34;        /* +0x34: set by SetByte34 (0x51a430) */
     char      pad35[0x38 - 0x35];
     uint32_t  unknown38;     /* +0x38: cleared by SetByte34 (meaning not known) */
@@ -143,6 +143,19 @@ struct CFogging {
     void ObjectSightPass(int arg);
     /* one object of ObjectSightPass: the type byte at +0x0A selects the level (see the .cpp) */
     void ObjectSight(uint8_t *obj, uint32_t owner);
+    /* 0x51ade0 (ret 0): fills cellLevels with 7 (fogged), then clears the levels of the cells whose tile record bit the
+       owner has (phase 1, per 16x16 block with its table byte at 0x832828 set for the owner), then lowers the
+       neighbours of the cells that are still 0 to 1 and spreads them with the table entries from index 6 (phase 2). */
+    void ClearSectorLevels();
+    /* 0x51a760 (ret 8): for the cells from start * W to end * W, cellLevels[i] = (level & 7) | (level << 3). */
+    void CopyLevelRows(int start, int end);
+    /* 0x51acd0 (ret 0): the same transform as CopyLevelRows for every cell, and the grid state of each cell takes
+       bits 0-2 and 3-5 from the secondary level (bits 6-7 are kept). */
+    void CopyLevelsToGrid();
+    /* 0x51b080 (vfunc 0x10, ret 0): the fog update: the grid is recomputed (ClearSectorLevels, CopyLevelRows over the
+       whole map, 32 ObjectSightPass calls), the grid is copied when flag04 is clear, the fade step is sent to GfxEngine
+       when set, the rule becomes FogRuleSwitchOnCounter with the counters cleared, and the heap blocks are refreshed. */
+    void Update();
 };
 static_assert(offsetof(CFogging, cells) == 0x08, "CFogging::cells");
 static_assert(offsetof(CFogging, ruleMode) == 0x10, "CFogging::ruleMode");
@@ -177,5 +190,9 @@ void CC_THISCALL S4R_CFogging_Spread(game::CFogging *self, int x, int y);
 void CC_THISCALL S4R_CFogging_Stamp(game::CFogging *self, int x, int y, uint32_t level);
 void CC_THISCALL S4R_CFogging_SightRing(game::CFogging *self, int x, int y, uint32_t ring);
 void CC_THISCALL S4R_CFogging_ObjectSightPass(game::CFogging *self, int arg);
+void CC_THISCALL S4R_CFogging_ClearSectorLevels(game::CFogging *self);
+void CC_THISCALL S4R_CFogging_CopyLevelRows(game::CFogging *self, int start, int end);
+void CC_THISCALL S4R_CFogging_CopyLevelsToGrid(game::CFogging *self);
+void CC_THISCALL S4R_CFogging_Update(game::CFogging *self);
 
 #endif

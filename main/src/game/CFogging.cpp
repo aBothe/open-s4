@@ -430,6 +430,145 @@ void CFogging::ObjectSight(uint8_t *obj, uint32_t owner)
     SightRing(posX, posY, level);
 }
 
+/* 0x51ade0 (ret 0). Blocks are 16 x 16 cells; there are W / 16 blocks per row and column. The block table is at
+   0x832828 with 128 bytes per block row and 2 bytes per block. The tile record of a cell's object id has its low nibble
+   selecting the owner bit (the same owner as ObjectSightPass). */
+void CFogging::ClearSectorLevels()
+{
+    const int W = MAP_WIDTH;
+    uint8_t *levels = cellLevels;
+    for (int i = 0; i < W * W; i++)
+        levels[i] = 7;
+
+    const int local = GAME_VAR(int, 0x007D2080);
+    const uint32_t owner = unknownFlag4C != 0
+        ? ((1u << (local & 31)) >> 1)
+        : GAME_VAR(uint32_t, 0x00807700 + 4u * (uint32_t)local);
+    const int B = W >> 4;
+    const uint16_t *objectIds = (const uint16_t *)GAME_VAR(uint32_t, 0x009A4124);
+
+    /* phase 1: the cells of the owner's blocks, whose tile record bit the owner has, lose their level */
+    for (int r = 0; r < B; r++) {
+        for (int c = 0; c < B; c++) {
+            const uint8_t block = GAME_VAR(uint8_t, 0x00832828 + 128u * (uint32_t)r + 2u * (uint32_t)c);
+            if ((block & (uint8_t)owner) == 0)
+                continue;
+            for (int y = 16 * r; y < 16 * r + 16; y++) {
+                for (int x = 16 * c; x < 16 * c + 16; x++) {
+                    const int idx = W * y + x;
+                    const uint32_t id = objectIds[idx];
+                    const uint32_t record = GAME_VAR(uint32_t, 0x009040F8 + 20u * id);
+                    const uint32_t bit = (1u << (record & 0xFu)) >> 1;
+                    if ((owner & bit) != 0)
+                        levels[idx] = 0;
+                }
+            }
+        }
+    }
+
+    /* phase 2: in the blocks with a nonzero block byte, each cell at level 0 lowers its six neighbours (the offsets at
+       0x681E20, set at start-up from the map width) that are above 1 to 1; when one changed, the table entries from
+       index 6 (0x66E708 on, while below the count) lower the cells around the cell to their level. The neighbours are
+       not bounds checked, as in the original. */
+    const int count = GAME_VAR(uint16_t, 0x0066E5D6);
+    for (int r = 0; r < B; r++) {
+        for (int c = 0; c < B; c++) {
+            const uint8_t block = GAME_VAR(uint8_t, 0x00832828 + 128u * (uint32_t)r + 2u * (uint32_t)c);
+            if (block == 0)
+                continue;
+            for (int y = 16 * r; y < 16 * r + 16; y++) {
+                for (int x = 16 * c; x < 16 * c + 16; x++) {
+                    const int idx = W * y + x;
+                    if (levels[idx] != 0)
+                        continue;
+                    bool changed = false;
+                    for (uint32_t k = 0; k < 6; k++) {
+                        const int32_t offset = GAME_VAR(int32_t, 0x00681E20 + 4u * k);
+                        uint8_t *nb = &levels[idx + offset];
+                        if (*nb > 1) {
+                            *nb = 1;
+                            changed = true;
+                        }
+                    }
+                    if (changed && count >= 7) {
+                        for (uint32_t k = 6; k < (uint32_t)count; k++) {
+                            const uint32_t entry = 0x0066E6F0u + 4u * k;
+                            const int nx = x + GAME_VAR(int8_t, entry);
+                            const int ny = y + GAME_VAR(int8_t, entry + 1);
+                            const uint8_t level = GAME_VAR(uint8_t, entry + 2);
+                            uint8_t *cell = &levels[W * ny + nx];
+                            if (*cell > level)
+                                *cell = level;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* 0x51a760 (ret 8) */
+void CFogging::CopyLevelRows(int start, int end)
+{
+    const int W = MAP_WIDTH;
+    for (int i = start * W; i < end * W; i++) {
+        const uint8_t level = cellLevels[i];
+        cellLevels[i] = (uint8_t)((level & 7) | ((level << 3) & 0xFF));
+    }
+}
+
+/* 0x51acd0 (ret 0) */
+void CFogging::CopyLevelsToGrid()
+{
+    const int W = MAP_WIDTH;
+    const int n = W * W;
+    for (int i = 0; i < n; i++) {
+        const uint8_t orig = cellLevels[i];
+        cellLevels[i] = (uint8_t)((orig & 7) | ((orig << 3) & 0xFF));
+        uint8_t state = cells[i].state & 0xC0;
+        state = (uint8_t)(state | ((orig >> 3) & 7) | (orig & 0x38));
+        cells[i].state = state;
+    }
+}
+
+/* 0x51b080 (vfunc 0x10, ret 0) */
+void CFogging::Update()
+{
+    const int W = MAP_WIDTH;
+    ClearSectorLevels();
+    CopyLevelRows(0, W);
+    for (int k = 0; k < 32; k++)
+        ObjectSightPass(k);
+    if (unknownFlag04 == 0) {
+        CopyLevelsToGrid();
+        unknownFlag04 = 0;
+    }
+
+    const int fade = GAME_VAR(int, 0x00A32A08);
+    if (fade != 0)
+        ((void(CC_STDCALL *)(int, int))GAME_VAR(uint32_t, 0x005C11C4))(fade, 0);
+
+    ruleMode = FogRuleSwitchOnCounter;
+    unknown14 = 0;
+    switchCounter = 0;
+    StoreHeapBlock28Key(0);
+
+    if (heapBlock28 != NULL && heapBlock2C != NULL) {
+        uint32_t *src = (uint32_t *)heapBlock28;
+        uint32_t *dst = (uint32_t *)heapBlock2C;
+        dst[0] = src[0] ^ 0x90909090u;
+        dst[1] = src[1] + 0x0A0A0A0Au;
+    }
+
+    unknown30 = 0;
+    SetByte34(0);
+}
+
+void CC_THISCALL S4R_CFogging_ClearSectorLevels(CFogging *self) { self->ClearSectorLevels(); }
+void CC_THISCALL S4R_CFogging_CopyLevelRows(CFogging *self, int start, int end) { self->CopyLevelRows(start, end); }
+void CC_THISCALL S4R_CFogging_CopyLevelsToGrid(CFogging *self) { self->CopyLevelsToGrid(); }
+void CC_THISCALL S4R_CFogging_Update(CFogging *self) { self->Update(); }
+
 void CC_THISCALL S4R_CFogging_ObjectSightPass(CFogging *self, int arg) { self->ObjectSightPass(arg); }
 void CC_THISCALL S4R_CFogging_SightRing(CFogging *self, int x, int y, uint32_t ring) { self->SightRing(x, y, ring); }
 void CC_THISCALL S4R_CFogging_Spread(CFogging *self, int x, int y) { self->Spread(x, y); }
