@@ -7,7 +7,7 @@ compiles every `.cpp` below `main\src`, so the files here go into `S4Rebuild.dll
 Checked so far:
 - `build.cmd` compiles with no errors; `tools\checkrets.py` 0 mismatches (it covers only the game's own hook table,
   not the five GfxEngine hooks, which are checked by the trace comparison below).
-- `tools\test\seedrun.ps1 -Mission romans1`: 18 of 18 GfxEngine hooks installed (0 of 18 with the skip list); the tick trace is identical (6/6).
+- `tools\test\seedrun.ps1 -Mission romans1`: 22 of 22 GfxEngine hooks installed (0 of 22 with the skip list); the tick trace is identical (6/6).
 - The `GFX ENGINE:` trace lines of the all-hooks run and of the `S4REBUILD_SKIP` run (the original code) are identical
   (75 lines); only the window handle values differ.
 - `tools\test\random-map.ps1`: the random map renders (landscape, buildings, HUD).
@@ -33,7 +33,7 @@ line of 0x18C0C5C0 says "Interface 3"). The hook is installed and the code is bu
 | `GfxEngineGlobals.hpp` | the GfxEngine globals used by the rebuilt functions (the `SGfxRenderConfiguration` copy at 0x18C38FC8, the device pointer at 0x18C664F4, the original helpers) |
 | `GfxDevice.hpp` / `GfxDevice.cpp` | the 0x76C-byte device object at 0x18C664F4 (class name a guess, from its job) and the software DirectDraw creator 0x18C01950 |
 | `GfxDevice_InitCommon.cpp` | 0x18C0C5C0, the common init of the DirectDraw surfaces, cursors and clippers ("GFX ENGINE: Begin common init") |
-| `RebuiltGfxEngine.hpp` / `RebuiltGfxEngine.cpp` | `RebuiltGfxEngine`, the engine object as a class implementing `engine::IGfxEngine` (0x28 bytes, `game_new(0x28)`): the constructor 0x18C04F80, `InitEngine` 0x18C05220, the software probe 0x18C078B0, the render-object setup 0x18C0F5F0, and the accessors `IsGuiMode`, `GetGfxMode`, `GetOutputWidth`, `GetOutputHeight`, `IsGfxEngineRebuilded`, `GetCursorShape`, `EnableIconLayer`, and `IsCursorVisible`, `IsCursorFixed`, `IsHardwareEngine`, `IsHardwareRenderingPossible`, `IsSoftwareRenderingPossible` |
+| `RebuiltGfxEngine.hpp` / `RebuiltGfxEngine.cpp` | `RebuiltGfxEngine`, the engine object as a class implementing `engine::IGfxEngine` (0x28 bytes, `game_new(0x28)`): the constructor 0x18C04F80, `InitEngine` 0x18C05220, the software probe 0x18C078B0, the render-object setup 0x18C0F5F0, and the accessors `IsGuiMode`, `GetGfxMode`, `GetOutputWidth`, `GetOutputHeight`, `IsGfxEngineRebuilded`, `GetCursorShape`, `EnableIconLayer`, and `IsCursorVisible`, `IsCursorFixed`, `IsHardwareEngine`, `IsHardwareRenderingPossible`, `IsSoftwareRenderingPossible`, and the callback registrations `SetIconCallbacks`, `SetReloadCallback`, `SetOwnerIDCallback`, `SetMiniMapColorCallback` |
 | `GfxEngineHooks.cpp` | the hook table (5 bytes each, checked before patching) and the installer |
 | `docs\InitEngine-chain.md` | the call chain from `DDRAW!DirectDrawCreate` to `IGfxEngine::InitEngine`: both routes, every function on them, the stack conventions, what is verified and what is not |
 | `docs\InitEngine-chain.asm.txt` | the full annotated disassembly of those functions (`tools\dis.py`, string and IAT annotations) |

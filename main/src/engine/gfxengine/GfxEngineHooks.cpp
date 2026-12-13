@@ -58,6 +58,22 @@ int CC_STDCALL HookGetOutputHeight(IGfxEngine *self) { return RebuiltGfxEngine::
 bool CC_STDCALL HookIsGfxEngineRebuilded(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsGfxEngineRebuilded(); }
 int CC_STDCALL HookGetCursorShape(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->GetCursorShape(); }
 void CC_STDCALL HookEnableIconLayer(IGfxEngine *self, bool on) { RebuiltGfxEngine::From(self)->EnableIconLayer(on); }
+void CC_STDCALL HookSetIconCallbacks(IGfxEngine *self, GfxIconSelectProc select, GfxIconGetProc get)
+{
+    RebuiltGfxEngine::From(self)->SetIconCallbacks(select, get);
+}
+void CC_STDCALL HookSetReloadCallback(IGfxEngine *self, GfxReloadProc proc)
+{
+    RebuiltGfxEngine::From(self)->SetReloadCallback(proc);
+}
+void CC_STDCALL HookSetOwnerIDCallback(IGfxEngine *self, GfxOwnerIdProc proc)
+{
+    RebuiltGfxEngine::From(self)->SetOwnerIDCallback(proc);
+}
+void CC_STDCALL HookSetMiniMapColorCallback(IGfxEngine *self, GfxMiniMapColorProc proc)
+{
+    RebuiltGfxEngine::From(self)->SetMiniMapColorCallback(proc);
+}
 bool CC_STDCALL HookIsCursorVisible(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsCursorVisible(); }
 bool CC_STDCALL HookIsCursorFixed(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsCursorFixed(); }
 bool CC_STDCALL HookIsHardwareEngine(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsHardwareEngine(); }
@@ -96,6 +112,10 @@ const GfxHook kGfxHooks[] = {
     {0x18C05CA0, {0x8B, 0x44, 0x24, 0x04, 0x8A}, (void *)HookIsHardwareEngine, "IsHardwareEngine"},
     {0x18C02010, {0x8B, 0x44, 0x24, 0x04, 0x8A}, (void *)HookIsHardwareRenderingPossible, "IsHardwareRenderingPossible"},
     {0x18C02020, {0x8B, 0x44, 0x24, 0x04, 0x8A}, (void *)HookIsSoftwareRenderingPossible, "IsSoftwareRenderingPossible"},
+    {0x18C06D00, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)HookSetIconCallbacks, "SetIconCallbacks"},
+    {0x18C06E10, {0x8B, 0x44, 0x24, 0x08, 0xA3}, (void *)HookSetReloadCallback, "SetReloadCallback"},
+    {0x18C06E20, {0x8B, 0x44, 0x24, 0x08, 0xA3}, (void *)HookSetOwnerIDCallback, "SetOwnerIDCallback"},
+    {0x18C06B50, {0x8B, 0x44, 0x24, 0x08, 0xA3}, (void *)HookSetMiniMapColorCallback, "SetMiniMapColorCallback"},
 };
 
 const unsigned kHookCount = sizeof kGfxHooks / sizeof kGfxHooks[0];

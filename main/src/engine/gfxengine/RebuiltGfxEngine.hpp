@@ -56,6 +56,13 @@ public:
     bool IsHardwareRenderingPossible();    /* 0x18C02010: hwAvailable (+0x17) */
     bool IsSoftwareRenderingPossible();    /* 0x18C02020: swAvailable (+0x18) */
 
+    /* callback registrations (stdcall, this first): the game's procs are kept in globals; the IGfxEngine wrappers of
+     * the same names call these exports */
+    void SetIconCallbacks(GfxIconSelectProc select, GfxIconGetProc get); /* 0x18C06D00: 0x18C76760, 0x18C76764 */
+    void SetReloadCallback(GfxReloadProc proc);                          /* 0x18C06E10: 0x18C665C0 */
+    void SetOwnerIDCallback(GfxOwnerIdProc proc);                        /* 0x18C06E20: 0x18C76768 */
+    void SetMiniMapColorCallback(GfxMiniMapColorProc proc);              /* 0x18C06B50: 0x18C737DC */
+
     /* the object the game's pointer refers to, for the trampolines (the object is constructed by the hook) */
     static RebuiltGfxEngine *From(IGfxEngine *self) { return static_cast<RebuiltGfxEngine *>(self); }
 

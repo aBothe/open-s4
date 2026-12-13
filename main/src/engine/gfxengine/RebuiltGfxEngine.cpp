@@ -296,6 +296,31 @@ void RebuiltGfxEngine::EnableIconLayer(bool on)
     GAME_VAR(uint8_t, 0x18C39079) = on ? 1 : 0;
 }
 
+/* 0x18C06D00 */
+void RebuiltGfxEngine::SetIconCallbacks(GfxIconSelectProc select, GfxIconGetProc get)
+{
+    GAME_VAR(void *, 0x18C76760) = (void *)select;
+    GAME_VAR(void *, 0x18C76764) = (void *)get;
+}
+
+/* 0x18C06E10 */
+void RebuiltGfxEngine::SetReloadCallback(GfxReloadProc proc)
+{
+    GAME_VAR(void *, 0x18C665C0) = (void *)proc;
+}
+
+/* 0x18C06E20 */
+void RebuiltGfxEngine::SetOwnerIDCallback(GfxOwnerIdProc proc)
+{
+    GAME_VAR(void *, 0x18C76768) = (void *)proc;
+}
+
+/* 0x18C06B50 */
+void RebuiltGfxEngine::SetMiniMapColorCallback(GfxMiniMapColorProc proc)
+{
+    GAME_VAR(void *, 0x18C737DC) = (void *)proc;
+}
+
 /* 0x18C0FA50 */
 bool RebuiltGfxEngine::IsCursorVisible()
 {
