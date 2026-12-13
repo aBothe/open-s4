@@ -2,8 +2,8 @@
    The object is 0x38 bytes (the factory at 0x4561B0 pushes 0x38): the 0x30 bytes of ISettlerRole, then two dwords.
    Rebuilt: the constructor 0x45A270, the stream constructor 0x45A2F0, the scalar deleting destructor 0x45A2C0 and the
    slots 0 and 18 (TypeId, Kind),
-   3 (CleanWalk), 5 (CreateWalk), 11 (Reset), 15 (Slot15), 16 (Release) and 19 (IsFree). The other own slots (1, 7, 8,
-   9, 10, 14, 33) are still the original code (see CSlaveRole.cpp). */
+   3 (CleanWalk), 5 (CreateWalk), 7 (StateSwitch), 8 (CounterStep), 9 (ReleaseStep), 10 (LogicStep), 11 (Reset),
+   15 (Slot15), 16 (Release) and 19 (IsFree). The other own slots (1, 14, 33) are still the original code (see CSlaveRole.cpp). */
 #ifndef S4R_CSLAVEROLE_HPP
 #define S4R_CSLAVEROLE_HPP
 
@@ -51,6 +51,20 @@ public:
        dword that +0x5C points to replaces +0x5C. When the new +0x5C is the pointer at the record +0x58 (+4), +0x5C becomes
        the dword that pointer points to (or 0 without a record). Then slot 10 runs. */
     void ReleaseStep(game::simulation::ObjectBase *settler);
+
+    /* 0x45A600 (slot 10, thiscall, one argument: the settler; ret 4): the logic step. SetCursor with the settler's +0x5C
+       cursor plus 8, then the role's state (+0x04) selects the step: 7 and 33 walk (the position moves by the role's
+       short +0x0E and +0x10), 14 walks back to the previous position, 16 and 17 set the settler's task, 24 releases the
+       target (ReleaseTarget), 28 sends the goal (GoalTable::SendIndexed with index 2). Other states trace "unknown task" */
+    void LogicStep(game::simulation::ObjectBase *settler);
+
+    /* the state 24 part of LogicStep (0x45A729, inline in slot 10): a target id of 0 releases the settler; else the walk
+       fields are cleared, the settler leaves its task, and the target's kind decides (building, flying entity, or nothing).
+       Calls the original 0x470230 for a flying entity (SEH, not rebuilt yet) */
+    void ReleaseTarget(game::simulation::ObjectBase *settler);
+
+    /* the end of a walk (states 7, 33 and 14): state becomes 6, the settler's byte +0x46 becomes 5, slot 4 runs */
+    void FinishWalk(game::simulation::ObjectBase *settler);
 
     /* 0x45A2C0 (slot 2, thiscall, one argument: the flags; ret 4): the scalar deleting destructor. The base destructor
        0x45A2E0 (ISettlerRole's, vtable 0x5C67A8) runs, then the object is freed when bit 0 of the flags is set */
@@ -114,5 +128,6 @@ void CC_THISCALL S4R_CSlaveRole_Dump(game::roles::settlers::CSlaveRole *self, vo
 void CC_THISCALL S4R_CSlaveRole_StateSwitch(game::roles::settlers::CSlaveRole *self, void *target);
 void CC_THISCALL S4R_CSlaveRole_CounterStep(game::roles::settlers::CSlaveRole *self, void *settler);
 void CC_THISCALL S4R_CSlaveRole_ReleaseStep(game::roles::settlers::CSlaveRole *self, void *settler);
+void CC_THISCALL S4R_CSlaveRole_LogicStep(game::roles::settlers::CSlaveRole *self, void *settler);
 
 #endif
