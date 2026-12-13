@@ -5,12 +5,15 @@
  *   `src/game/IFlyingEntity.cpp` (with `IFlyingEntity.hpp`)
  *   AddPassenger (0x470230, thiscall, ret 4, bool; takes a settler on board: the list insert 0x4705E0 is the msvc6 `Vector::InsertN`, the walk is released 0x526040, the cell word 0x681E08 is cleared, field14 gets 0x8000)
  *   rebuilt (hook)
+ *
+ *   UnloadPassengers (0x470380, thiscall, ret 0): every passenger leaves the entity, the last one first. Each gets two tasks (types 0x19 and 0x11/0xD, vtable 0x5C2524) at the position one hex step from the entity's position (the step table 0x66E70C, indexed by (heading + 3) % 6); the list is emptied, the flags word becomes (flags & 0xFFF3) | 0x02, and the words +0x78, +0x7C, +0x80 become 0x3E7, 3, 0x3E7. The EH frame (handler 0x5B4560) has no try block and its cleanups only store the vtable 0x5C2524 (0x41A220), so the rebuild has none. The destroy 0x4705D0 is a bare ret and is not called. Checked: the disassembly and the stack check only; the 0x470380 hook has not been seen to run in a load.
  *   The original's EH frame (fs:[0], handler 0x5B4538) has no try block and its one cleanup (0x46FAE0) is a bare ret, so the rebuild has no frame; an exception from the insert still propagates. Checked: checkrets 2185 hooks, 0 mismatches; a direct load (10 s): 2185 of 2185 installed, normal exit. The function did not log in that load, so it is verified by reading and the stack check only.
  */
 
 /* game/IFlyingEntity.cpp - IFlyingEntity::AddPassenger (0x470230): the flying entity takes a settler on board.
    The original has an EH frame (fs:[0], handler 0x5B4538) with no try block; its only cleanup (state 0, while the list
    inserts) is 0x46FAE0, a bare ret, so the rebuilt function has no frame. An exception from the insert still propagates. */
+#include "s4.h"
 #include "msvc6.h"
 #include "game/IFlyingEntity.hpp"
 #include "game/ObjectBase.hpp"
@@ -18,6 +21,22 @@
 #include "game/movement/CWalking.hpp"
 
 namespace game::simulation {
+
+/* the step table of UnloadPassengers: 6 entries of 4 bytes, the signed (dx, dy) of a hex step in the first two bytes (a guess for the
+   hex neighbours; the values are read from the game's memory, index -5..5) */
+#define FLYING_STEP_TABLE 0x0066E70C
+
+/* the task record a settler gets from UnloadPassengers (0x18 bytes); the vtable 0x5C2524 is the entity task of the carry code (see
+   CCarrierRole.cpp, a guess: CEntityTask). The first task has type 0x19; the second has type 0x11 and sub-type 0xD. */
+struct PassengerTask {
+    void *vtbl;  /* +0x00 */
+    int type;    /* +0x04 */
+    int sub;     /* +0x08 */
+    int unused;  /* +0x0C: zero */
+    int pos;     /* +0x10: the new position */
+    int tail;    /* +0x14: zero */
+};
+static_assert(sizeof(PassengerTask) == 0x18, "PassengerTask is 0x18 bytes");
 
 /* 0x470230 (thiscall; see IFlyingEntity.hpp) */
 bool IFlyingEntity::AddPassenger(uint32_t id)
@@ -57,6 +76,46 @@ bool IFlyingEntity::AddPassenger(uint32_t id)
     return true;
 }
 
+/* 0x470380 (thiscall; see IFlyingEntity.hpp). The original's EH frame (fs:[0], handler 0x5B4560) has no try block; its two
+   cleanups only store the vtable 0x5C2524 into the task record (0x41A220), so the rebuilt function has no frame. The list is
+   emptied with a pop of the last element per passenger, as the original does; its destroy (0x4705D0) is a bare ret and is
+   not called. The settler's handler may change the list, so the last element is read again after each pass. */
+void IFlyingEntity::UnloadPassengers()
+{
+    static void *const kTaskVtable = reinterpret_cast<void *>(0x005C2524);
+
+    while (passengers.Size() != 0) {
+        const FlyingPassenger entry = passengers.last[-1];
+        ObjectBase *settler = g_objects[entry.id];
+        if (settler != nullptr && settler->kind == ObjectKind::Settler && (uint32_t)settler->serial == entry.serial) {
+            /* the step: (heading + 3) % 6 with a signed heading (idiv truncates), an index of the table at 0x66E70C */
+            const int index = ((int)heading + 3) % 6;
+            const int8_t *step = reinterpret_cast<const int8_t *>(FLYING_STEP_TABLE) + index * 4;
+            const int dx = step[0];
+            const int dy = step[1];
+
+            /* the new position: the low word gets dx, the high word gets dy, and the low word is not wrapped */
+            const int hi = pos >> 16;
+            const int lo = (int)((uint32_t)pos & 0xFFFFu);
+            uint32_t newPos = (uint32_t)(hi + dy) << 16;
+            newPos += (uint32_t)(lo + dx);
+
+            PassengerTask leave = {kTaskVtable, 0x19, 0, 0, (int)newPos, 0};
+            PassengerTask carry = {kTaskVtable, 0x11, 0xD, 0, (int)newPos, 0};
+            ((void (CC_THISCALL *)(void *, void *))VFUNC(settler, 20))(settler, &leave);
+            ((void (CC_THISCALL *)(void *, void *))VFUNC(settler, 20))(settler, &carry);
+        }
+        passengers.last -= 1; /* the element is removed in every case */
+    }
+    passengers.last = passengers.first; /* the list is empty (the destroy 0x4705D0 of the original is a no-op) */
+
+    /* the flags word: bits 0x04 and 0x08 cleared, bit 0x02 set; the three words are timers (0x3E7 frames, 3, 0x3E7) of the original */
+    flags = (uint16_t)((flags & 0xFFF3u) | 0x02u);
+    field78 = 0x3E7;
+    field7C = 3;
+    field80 = 0x3E7;
+}
+
 }
 
 bool CC_THISCALL S4R_IFlyingEntity_AddPassenger(game::simulation::IFlyingEntity *self, uint32_t id)
@@ -64,4 +123,10 @@ bool CC_THISCALL S4R_IFlyingEntity_AddPassenger(game::simulation::IFlyingEntity 
     auto result = self->AddPassenger(id);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+void CC_THISCALL S4R_IFlyingEntity_UnloadPassengers(game::simulation::IFlyingEntity *self)
+{
+    self->UnloadPassengers();
+    S4R_NO_TAIL_JUMP();
 }
