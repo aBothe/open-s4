@@ -51,6 +51,7 @@
 #define ORIG_526040  ((void (CC_CDECL *)(void *))0x00526040)               /* ret 0, cdecl: the walk's unregister check (hooked; the hook runs) */
 
 #define ORIG_454590  ((int (CC_THISCALL *)(void *, int))0x00454590)  /* ret 4: the goal check of the settler by a value; returns the low byte used (not rebuilt) */
+#define ORIG_49A910  ((void (CC_THISCALL *)(void *, int, int))0x0049A910)  /* ret 8: a step of the eco sector (this) with the settler's word +0x0C and 1 (not rebuilt) */
 #define ORIG_51BCA0  ((int (CC_FASTCALL *)(int, int))0x0051BCA0)   /* ret 0, fastcall: a signed value of two offsets (not rebuilt) */
 #define SHAMAN_JOB_KIND 0x11   /* the kind byte (+0xC) of a job list entry */
 
@@ -495,6 +496,34 @@ static T &TakeJobField(void *base, unsigned offset)
 /* the object table at 0x738A4C: the goal object of a word index (TakeJob reads it by the job word and by word +0x20) */
 static void *const *const kGoalObjectTable = reinterpret_cast<void *const *>(0x00738A4C);
 
+/* 0x4597F0 (slot 15, thiscall, one argument: the settler; ret 4; always returns 0): asks the own slot 16 (0x45D010)
+   whether the settler is to be left alone (-1); when it is not, the settler's cell gives its record (the table at
+   0x681DFC, the records of 20 bytes at 0x9040FC with the sector index in the high word) and the eco sector of that index
+   (the table at 0x7798A4). When the sector exists and its byte +0x12 equals the high nibble of the settler's byte +0x20,
+   the sector's step (0x49A910) is called with the settler's word +0x0C and 1. The name follows that use. */
+uint8_t game::roles::settlers::CShamanRole::StepSectorOfSettler(game::simulation::ObjectBase *settler)
+{
+    void **vtbl = *reinterpret_cast<void ***>(this);
+    if (reinterpret_cast<uint8_t (CC_THISCALL *)(void *, void *, int)>(vtbl[16])(this, settler, -1) != 0) {
+        return 0;
+    }
+
+    const int32_t cell = (settler->pos >> 16) * GAME_VAR(int, 0x006829A8) + (settler->pos & 0xFFFF);
+    const uint16_t record = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
+    const uint32_t entry = reinterpret_cast<uint32_t *>(0x009040FC)[5 * record];
+    void *sector = reinterpret_cast<void **>(0x007798A4)[entry >> 16];
+    if (sector == nullptr) {
+        return 0;
+    }
+
+    const uint8_t sectorByte12 = *(static_cast<uint8_t *>(sector) + 0x12);
+    if (sectorByte12 != (static_cast<uint8_t>(settler->byte20) >> 4)) {
+        return 0;
+    }
+    ORIG_49A910(sector, settler->word0C, 1);
+    return 0;
+}
+
 /* 0x458C10 (slot 6, thiscall, one argument: the settler; ret 4): the step after a move. Other than state 17 it calls
    the own slot 7 (the goal step). In state 17 it sets the flags of the walk, asks the walk object (+0x54 of the settler)
    for its step and passes the result to 0x454590; the low byte of that result goes to byte +0x05 and the state's flags
@@ -792,6 +821,13 @@ CC_THISCALL void S4R_CShamanRole_SetGoalEntry(game::roles::settlers::CShamanRole
 {
     self->SetGoalEntry(settler);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint8_t S4R_CShamanRole_StepSectorOfSettler(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
+{
+    auto result = self->StepSectorOfSettler(settler);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 CC_THISCALL void S4R_CShamanRole_StepTarget(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)

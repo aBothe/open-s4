@@ -4,7 +4,7 @@
    CSoldierRole and are not rebuilt here. The fields of the second base (+0x34..+0x4F) are not known.
    Rebuilt: the constructor 0x459AF0, the stream constructor 0x459B80, the body of the destructor 0x459B60, the scalar
    deleting destructor 0x459B40 and the slots 0 and 18 (TypeId, Kind), 1 (Dump), 5 (CreateWalk), 11 (BeginWalk), 16 (Release) and
-   22 (SecondaryBase), the goal check 0x459ED0 (CheckFlyingGoal, the nested helper of slot 7), 6 (StepTarget, 0x458C10), 10 (TakeJob, 0x45C1E0), 9 (AdvanceJob, 0x45C550), 3 (SetGoalEntry, 0x45B710) and 8 (UpdateJob, 0x45BE40) and 27 (GoalWordCode, 0x45D060). The other own slots are still the original code (see CShamanRole.cpp). */
+   22 (SecondaryBase), the goal check 0x459ED0 (CheckFlyingGoal, the nested helper of slot 7), 6 (StepTarget, 0x458C10), 15 (StepSectorOfSettler, 0x4597F0), 10 (TakeJob, 0x45C1E0), 9 (AdvanceJob, 0x45C550), 3 (SetGoalEntry, 0x45B710) and 8 (UpdateJob, 0x45BE40) and 27 (GoalWordCode, 0x45D060). The other own slots are still the original code (see CShamanRole.cpp). */
 #ifndef S4R_CSHAMANROLE_HPP
 #define S4R_CSHAMANROLE_HPP
 
@@ -60,6 +60,8 @@ public:
     /* 0x45C1E0 (slot 10, thiscall, one argument: the settler; ret 4): the job step by the state. See CShamanRole.cpp */
     /* 0x458C10 (slot 6, thiscall, one argument: the settler; ret 4): the step after a move. See CShamanRole.cpp */
     void StepTarget(game::simulation::ObjectBase *settler);
+    /* 0x4597F0 (slot 15, thiscall, one argument: the settler; ret 4; returns 0): the eco sector's step of the settler's cell. See CShamanRole.cpp */
+    uint8_t StepSectorOfSettler(game::simulation::ObjectBase *settler);
     void TakeJob(game::simulation::ObjectBase *settler);
     void AdvanceJob(game::simulation::ObjectBase *settler);
 
@@ -136,6 +138,7 @@ void CC_THISCALL S4R_CShamanRole_GoalEvent(game::roles::settlers::CShamanRole *s
 int CC_STDCALL S4R_CShamanRole_GoalWordCode(game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_UpdateJob(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_SetGoalEntry(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
+uint8_t CC_THISCALL S4R_CShamanRole_StepSectorOfSettler(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_StepTarget(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_TakeJob(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CShamanRole_AdvanceJob(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
