@@ -19,6 +19,10 @@ public:
        second table at +0x12F4 is raised, the settler's own word at +0x28 is cleared and its word at +0x2A takes the old id
        of the list; the old object of that id gets the settler's id at +0x28 when it is a kind-1 object. */
     void PlaceSettler(void *settler);
+
+    /* 0x455E70 (stdcall, the player and the settler index as stack arguments; ret 8; returns the role object or null):
+       the role of the settler index of the player (CSettlerCensus_Role.cpp) */
+    static void *CreateRole(int player, int index);
 };
 
 }
@@ -26,5 +30,6 @@ public:
 /* the hook entry (thiscall, the same arguments) */
 void CC_THISCALL S4R_CSettlerCensus_CountSettler(game::simulation::CSettlerCensus *self, int player, int kind);
 void CC_THISCALL S4R_CSettlerCensus_PlaceSettler(game::simulation::CSettlerCensus *self, void *settler);
+void *CC_STDCALL S4R_CSettlerCensus_CreateRole(int player, int index);
 
 #endif
