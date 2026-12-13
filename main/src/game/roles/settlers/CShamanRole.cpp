@@ -370,6 +370,35 @@ void *CShamanRole::SecondaryBase()
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
 
+/* the index table of the original at 0x45D0C0 (the word +0x0C minus 0x1E): 0 selects 0x5C, 1 selects 0x5D, 2 selects 0x5F,
+   3 selects 0x5E, 4 is the default (1) */
+static const uint8_t GOAL_WORD_CASE_TABLE[0x22] = {
+    0, 1, 4, 0, 1, 4, 0, 1, 4, 0, 1, 4, 0, 1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 1
+};
+
+/* 0x45D060 (slot 27, stdcall, one argument: the settler; ret 4; returns the code): the settler is read from the stack (the
+   object in ecx is not used). The goal word (+0x0C) minus 0x1E selects a case through GOAL_WORD_CASE_TABLE; words outside
+   30 to 63 give 1. The meaning of the codes is not known (named after the value only). */
+int game::roles::settlers::CShamanRole::GoalWordCode(game::simulation::ObjectBase *settler)
+{
+    const unsigned index = static_cast<unsigned>(settler->word0C) - 0x1E;
+    if (index > 0x21) {
+        return 1;
+    }
+    switch (GOAL_WORD_CASE_TABLE[index]) {
+    case 0:
+        return 0x5C;
+    case 1:
+        return 0x5D;
+    case 2:
+        return 0x5F;
+    case 3:
+        return 0x5E;
+    default:
+        return 1;
+    }
+}
+
 /* 0x45BE40 (slot 8, thiscall, one argument: the settler; ret 4): the job update, by the state at +0x04. The states
    JOB_STATE_MODULO_LOW and JOB_STATE_MODULO_HIGH set the settler's byte +0x24 (MovingEntity::byte24) to
    (word8 + byte24) % byte7. JOB_STATE_IDLE does nothing. ROLE_STATE_1B: when byte5 has bit 8 set, byte24 becomes 0;
@@ -548,6 +577,13 @@ CC_THISCALL void S4R_CShamanRole_GoalEvent(game::roles::settlers::CShamanRole *s
 {
     self->GoalEvent(object, event);
     S4R_NO_TAIL_JUMP();
+}
+
+int CC_STDCALL S4R_CShamanRole_GoalWordCode(game::simulation::ObjectBase *settler)
+{
+    int result = game::roles::settlers::CShamanRole::GoalWordCode(settler);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 CC_THISCALL void S4R_CShamanRole_UpdateJob(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
