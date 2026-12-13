@@ -1,7 +1,8 @@
 /* game/roles/settlers/CPriestRole.hpp - the priest settler role (RTTI CPriestRole, vtable 0x5C7E0C, role id 9 = PRIEST), see s4.h.
    Rebuilt: the queue step (virtual slot 9, 0x452490), the logic step (slot 10, 0x4521E0), the event handler (slot 14,
    0x452510), the event assign (slot 11, 0x4520D0), the small slots 0, 2, 3, 18 and 27.
-   Still the original code: the stream loader constructor (0x451EC0, not a vtable slot), the dump (slot 1, 0x452030),
+   The stream loader constructor (0x451EC0, CPriestRole::Load, not a vtable slot) is rebuilt; the EH cleanup frame of the
+   original (0x5B3634) is not. Still the original code: the dump (slot 1, 0x452030),
    slot 5 (0x452100), slot 7 (0x452130). Slots 17 and 23 to 26 are the functions of ISelectableSettlerRole (0x5C80DC),
    inherited unchanged; the base functions are those of ISettlerRole. */
 #ifndef S4R_CPRIESTROLE_HPP
@@ -10,7 +11,7 @@
 #include "game/roles/SettlerRoleId.hpp"
 #include "msvc6.h"
 #include "game/ObjectBase.hpp"
-#include "game/roles/ISettlerRole.hpp"
+#include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
 
 /* CPriestRole.cpp */
@@ -19,7 +20,7 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CPriestRole : public ISettlerRole {
+class CPriestRole : public ISelectableSettlerRole {
 public:
     /* 0x451E80 (slot 18, thiscall, no arguments; ret 0): the role id of the priest (9) */
     int RoleId() const { return static_cast<int>(game::roles::SettlerRoleId::PRIEST); }
@@ -27,6 +28,14 @@ public:
     /* 0x451EA0 (slot 2, thiscall, one argument: the flags; ret 4): the scalar deleting destructor. The base destructor
        (0x451D90) runs, then the object is freed when bit 1 of the flags is set. Returns this. */
     CPriestRole *ScalarDelete(unsigned flags);
+
+    /* 0x451EC0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor (the save load).
+       ISelectableSettlerRole::Load (0x452CC0) first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the list
+       sentinel at +0x34, the count +0x38 = 0, the target +0x3C = -1, the vtable 0x5C7E0C. The version (unsigned) must be 1 or
+       2, else the settler exception; version 2 reads the target (int) into +0x3C. Then the count (unsigned) and the entries
+       via ReadEntityObject and PushBackEntity (ISettlerRole.hpp; +0x38 counts them). The EH cleanup frame of the original
+       (0x5B3634) is not rebuilt. */
+    CPriestRole &Load(msvc6::IStream &stream);
 
     /* 0x452490 (slot 9, thiscall, one argument: the settler; ret 4): the queue step. Advances the settler's queue cursor
        (+0x5C, list head +0x58); at the end of the queue the cursor goes to the list's first entry (or 0 without a list) and
@@ -86,5 +95,6 @@ game::roles::settlers::CPriestRole *CC_THISCALL S4R_CPriestRole_ScalarDelete(gam
 uint32_t CC_THISCALL S4R_CPriestRole_Slot0Value(game::roles::settlers::CPriestRole *self);
 void CC_THISCALL S4R_CPriestRole_WalkRegister(game::roles::settlers::CPriestRole *self, void *arg);
 int CC_THISCALL S4R_CPriestRole_Slot27Value(game::roles::settlers::CPriestRole *self, int unused);
+void *CC_THISCALL S4R_CPriestRole_Load(game::roles::settlers::CPriestRole *self, void *stream);
 
 #endif

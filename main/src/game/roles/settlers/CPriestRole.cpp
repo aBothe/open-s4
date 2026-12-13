@@ -10,6 +10,8 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/RoleEvent.hpp"
+#include "game/roles/ISelectableSettlerRole.hpp"
+#include "game/roles/ISettlerRole.hpp"
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/ai/CAIMain.hpp"
@@ -91,6 +93,36 @@ CPriestRole *CPriestRole::ScalarDelete(unsigned flags)
     if (flags & 1)
         CALL_OPERATOR_DELETE(this);
     return this;
+}
+
+/* 0x451EC0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor (the save load), see the header.
+   The byte +0x30 is copied from the stale stream slot (BUGS.md row 140). The EH cleanup frame of the original (0x5B3634) is
+   not rebuilt: it frees a partly read list when a read throws. */
+CPriestRole &CPriestRole::Load(msvc6::IStream &stream)
+{
+    ISelectableSettlerRole::Load(stream);
+    kind30 = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
+
+    list34 = InitListSentinel(game_new(0x20));
+    count38 = 0;
+    target3C = -1;
+    *reinterpret_cast<void **>(this) = (void *)0x005C7E0C;
+
+    unsigned version = 0;
+    stream >> &version;
+    if (version == 2)
+        stream >> &target3C;
+    else if (version != 1)
+        game::roles::ThrowSettlerLoadError();
+
+    unsigned count = 0;
+    stream >> &count;
+    for (unsigned i = 0; i < count; ++i) {
+        void *entity = game::roles::ReadEntityObject(stream);
+        game::roles::PushBackEntity(list34, entity);
+        ++count38;
+    }
+    return *this;
 }
 
 /* 0x452490 (thiscall, one argument: the settler; ret 4). The settler's list head is at +0x58 (its second dword is the
@@ -380,4 +412,11 @@ CC_THISCALL void S4R_CPriestRole_WalkRegister(game::roles::settlers::CPriestRole
 CC_THISCALL int S4R_CPriestRole_Slot27Value(game::roles::settlers::CPriestRole *self, int unused)
 {
     return self->Slot27Value();
+}
+
+void *CC_THISCALL S4R_CPriestRole_Load(game::roles::settlers::CPriestRole *self, void *stream)
+{
+    self->Load(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }
