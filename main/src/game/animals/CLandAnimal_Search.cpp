@@ -2,6 +2,7 @@
    0x418B90, 0x418BA0 (the direction list), 0x4190D0, 0x4190A0 (cell tests), 0x4191C0 (neighbour object test), 0x419010
    (direction of a target), 0x4187D0 (feasibility of a cell for the kind), 0x4187B0, 0x418860, 0x418A70 (direction choice). */
 #include "s4.h"
+#include "game/MapPosition.hpp"
 #include "game/animals/CLandAnimal.hpp"
 #include "game/animals/CAnimalKind.hpp"
 
@@ -80,7 +81,7 @@ bool CLandAnimal::NeighbourHasObject(unsigned encPos)
         unsigned p = encPos + SEARCH_DIR_ENCODED[k];
         if (p == self)
             continue;
-        unsigned cell = (unsigned)(p >> 16) * (unsigned)SEARCH_GRID + (p & 0xFFFF);
+        unsigned cell = EncodedToCell(p);
         if (SEARCH_CELL_OBJ[cell] > 0)
             return true;
     }
@@ -91,10 +92,11 @@ bool CLandAnimal::NeighbourHasObject(unsigned encPos)
    by the signs of the differences, 3 for (-1, +1), 0 for (+1, -1), otherwise the index of the pair; -1 when none */
 int CLandAnimal::TargetDirection(unsigned target)
 {
-    int ax = (int)(pos & 0xFFFF);
-    int ay = (int)(pos >> 16);
-    int tx = (int)(target & 0xFFFF);
-    int ty = (int)(target >> 16);
+    const game::MapPosition targetAt(static_cast<int>(target));
+    int ax = pos.FineX();
+    int ay = pos.FineY();
+    int tx = targetAt.FineX();
+    int ty = targetAt.y;   /* the target is unsigned, so its y word is not sign-extended */
     int dx = (tx < ax) ? -1 : ((tx > ax) ? 1 : 0);
     int dy = (ty < ay) ? -1 : ((ty > ay) ? 1 : 0);
     if (dx == -1 && dy == 1)
@@ -135,8 +137,8 @@ bool CLandAnimal::Feasible(int x, int y)
 /* 0x4187B0 (thiscall, no arguments; ret 0): the feasibility of the animal's own cell, (x = (pos >> 4) & 0xFFF, y = pos >> 20) */
 bool CLandAnimal::FeasibleHere()
 {
-    int x = (int)((pos >> 4) & 0xFFF);
-    int y = (int)(pos >> 20);
+    int x = pos.CellX();
+    int y = pos.CellY();
     return Feasible(x, y);
 }
 
@@ -146,8 +148,8 @@ int CLandAnimal::ChooseFeasible()
 {
     SearchList list;
     SearchListClear(&list);
-    int ax = (int)((pos >> 4) & 0xFFF);
-    int ay = (int)(pos >> 20);
+    int ax = pos.CellX();
+    int ay = pos.CellY();
     for (int k = 0; k < 6; ++k) {
         int nx = SEARCH_DIR_PAIRS[2 * k] + ax;
         int ny = SEARCH_DIR_PAIRS[2 * k + 1] + ay;
@@ -263,8 +265,8 @@ int CLandAnimal::TargetSearch()
     if (list.count == 0) {
         /* three steps of the ring from the next direction: free cells are listed */
         int d = next;
-        int ax = (int)(pos & 0xFFFF);
-        int ay = (int)(pos >> 16);
+        int ax = pos.FineX();
+        int ay = pos.FineY();
         for (int s = 0; s < 3; ++s) {
             d = (d == 5) ? 0 : d + 1;
             unsigned c = (unsigned)((ay + SEARCH_DIR_PAIRS[2 * d + 1]) * SEARCH_GRID + (ax + SEARCH_DIR_PAIRS[2 * d]));
@@ -303,7 +305,8 @@ int CLandAnimal::TargetSearch()
 /* the cell index of an encoded position (x low word, y high word), the grid is SEARCH_GRID wide */
 unsigned CLandAnimal::EncodedToCell(unsigned encPos)
 {
-    return (unsigned)(encPos >> 16) * (unsigned)SEARCH_GRID + (encPos & 0xFFFF);
+    const game::MapPosition at(static_cast<int>(encPos));
+    return (unsigned)at.y * (unsigned)SEARCH_GRID + at.x;
 }
 
 }

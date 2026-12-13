@@ -23,12 +23,12 @@ namespace animals {
 #define LIFE_MAX_SAME    0x96
 
 /* the message of a removed animal (type 0x40, subtype 0x45, the position, three zeros) to the logic object's sub-object */
-static void LifeSendRemoved(unsigned pos)
+static void LifeSendRemoved(game::MapPosition pos)
 {
     void *logic = LIFE_LOGIC;
     void *sub = *(void **)((uint8_t *)logic + 0x24);
-    int x = (int)(pos & 0xFFFF);
-    int y = (int)pos >> 16;
+    int x = pos.FineX();
+    int y = pos.FineY();
     ((void (CC_THISCALL *)(void *, int, int, int, int, int, int, int))VFUNC(sub, 4))(sub, 0x40, 0x45, x, y, 0, 0, 0);
 }
 
@@ -68,7 +68,7 @@ void CLandAnimal::Lifecycle()
 
     if (removed) {
         CAnimalManager::Instance().Remove(id);
-        LifeSendRemoved(pos);
+        LifeSendRemoved(game::MapPosition(static_cast<int>(pos)));
         return;
     }
 

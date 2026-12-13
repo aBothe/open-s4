@@ -20,9 +20,9 @@ namespace animals {
 #define MOVE_MAP_UPDATE(self, oldPos) (((void (CC_CDECL *)(void *, int))0x00526060)((self), (oldPos)))
 
 /* the cell index of an encoded position (the same as CMapObject::CellIndex, 0x472930) */
-static unsigned MoveCellOf(unsigned p)
+static unsigned MoveCellOf(game::MapPosition p)
 {
-    return (unsigned)(p >> 16) * (unsigned)MOVE_GRID_W + (p & 0xFFFF);
+    return (unsigned)p.y * (unsigned)MOVE_GRID_W + p.x;
 }
 
 /* 0x413A50 (thiscall, one argument; ret 4). The low four bits are the direction. A direction of six or more only stores the
@@ -39,9 +39,9 @@ void CAnimal::Move(unsigned arg)
     }
 
     unsigned oldPos = pos;
-    unsigned oldCell = MoveCellOf(oldPos);
+    unsigned oldCell = MoveCellOf(game::MapPosition(static_cast<int>(oldPos)));
     unsigned newPos = oldPos + MOVE_DIR_DELTA[dir];
-    unsigned newCell = MoveCellOf(newPos);
+    unsigned newCell = MoveCellOf(game::MapPosition(static_cast<int>(newPos)));
 
     void *walker = this->walker;
     bool free = ((uint8_t (CC_THISCALL *)(void *, int))VFUNC(walker, 5))(walker, (int)newCell) != 0;
