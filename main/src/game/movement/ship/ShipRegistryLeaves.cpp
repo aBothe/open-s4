@@ -198,15 +198,15 @@ int CShipRegistryLeaves::CollectAround(uint32_t *list, uint32_t p)
 
 uint32_t CC_CDECL S4R_ShipRegistry_FindFreeSlot(uint32_t pos)
 {
-    return (uint32_t)(uintptr_t)game::movement::ship::CShipRegistryLeaves::FindFreeSlot(game::MapPosition(static_cast<int>(pos)));
+    return (uint32_t)(uintptr_t)game::movement::ship::CShipRegistryLeaves::FindFreeSlot(game::MapPosition(pos));
 }
 int CC_CDECL S4R_ShipRegistry_RemoveCell(uint32_t cell)
 {
-    return game::movement::ship::CShipRegistryLeaves::RemoveCell(game::MapPosition(static_cast<int>(cell)));
+    return game::movement::ship::CShipRegistryLeaves::RemoveCell(game::MapPosition(cell));
 }
 int CC_CDECL S4R_ShipRegistry_RegisterCell(uint32_t cell)
 {
-    return game::movement::ship::CShipRegistryLeaves::RegisterCell(game::MapPosition(static_cast<int>(cell)));
+    return game::movement::ship::CShipRegistryLeaves::RegisterCell(game::MapPosition(cell));
 }
 
 /* thunks: the hook entries (the thiscall ones take the list in ECX) */

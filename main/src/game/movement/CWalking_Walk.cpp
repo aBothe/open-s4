@@ -172,7 +172,7 @@ static bool State6(CWalking *w, WalkFrame &f, int &ret)
         if (count > 0x10) {              /* 0x52458A: the scan (slot 4) with state 7 */
             w->stepCount = 0;
             w->SetState(7);
-            ret = VCallScan(w, static_cast<int>(f.arg), 0);
+            ret = VCallScan(w, f.arg, 0);
             return true;
         }
         if (count <= 2) {                /* 0x523F9C */
@@ -226,7 +226,7 @@ static bool State8(CWalking *w, WalkFrame &f, int &ret)
 static bool WalkSearch(CWalking *w, WalkFrame &f, int &ret)
 {
     const game::MapPosition target = (static_cast<int>(w->nextPos) == static_cast<int>(w->goal14)) ? w->goal : w->nextPos;   /* 0x5243A6 */
-    int ok = VCallSearch(w, static_cast<int>(f.arg), static_cast<int>(target), &w->backCount) & 0xFF;     /* 0x5243C4 */
+    int ok = VCallSearch(w, f.arg, target, &w->backCount) & 0xFF;     /* 0x5243C4 */
     if (ok == 0) {                       /* 0x524466 */
         if (f.noPathOnce) {              /* 0x524480 */
             w->SetState(1);
@@ -242,7 +242,7 @@ static bool WalkSearch(CWalking *w, WalkFrame &f, int &ret)
     w->backCount = (uint8_t)(w->backCount - 1);
     w->backIndex = (uint8_t)((w->backIndex - 1) & 0xF);
     if (w->linkNext != 0 && w->linkPrev == 0) {   /* 0x524412 */
-        int sum = static_cast<int>(w->waypoint);  /* the waypoint plus the steps of the rest of the buffer */
+        int sum = w->waypoint;  /* the waypoint plus the steps of the rest of the buffer */
         int count = w->backCount;
         for (int k = 0; k < count; k++) {
             int idx = (w->backIndex - k) & 0xF;
@@ -279,7 +279,7 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
                 }
                 if (big > (members >> 2)) {   /* 0x524251 */
                     w->word44 = -1;      /* 0x5246B6 */
-                    ret = VCallScan(w, static_cast<int>(f.arg), 0) | 0x10;
+                    ret = VCallScan(w, f.arg, 0) | 0x10;
                     return true;
                 }
             }
@@ -361,7 +361,7 @@ static bool WalkStep(CWalking *w, WalkFrame &f, int &ret)
     }
     switch (st) {
     case 0:                              /* 0x5244B8 */
-        ret = VCallScan(w, static_cast<int>(f.arg), 0) | 0x10;
+        ret = VCallScan(w, f.arg, 0) | 0x10;
         return true;
     case 1:                              /* 0x5244CD */
         w->word44 = 0;
@@ -369,14 +369,14 @@ static bool WalkStep(CWalking *w, WalkFrame &f, int &ret)
         ret = 0x48;
         return true;
     case 2:                              /* 0x5244E6 */
-        ret = VCallScan(w, static_cast<int>(f.arg), 0) | 0x50;
+        ret = VCallScan(w, f.arg, 0) | 0x50;
         return true;
     case 3: {                            /* 0x5244FB */
         CWalking *next = w->linkNext;
         CWalking *prev = w->linkPrev;
         w->word44 = 0;
         if (prev == 0 && next != 0)
-            w->SpreadJob(static_cast<int>(w->goal14), 0);  /* 0x523B20 */
+            w->SpreadJob(w->goal14, 0);  /* 0x523B20 */
         if ((w->stateFlags & 0x40000) != 0) {   /* 0x524528 */
             w->SetState(0);
             ret = 0x18;
@@ -395,7 +395,7 @@ static bool WalkStep(CWalking *w, WalkFrame &f, int &ret)
         ret = 0x28;
         return true;
     case 5:                              /* 0x524575 */
-        ret = VCallScan(w, static_cast<int>(f.arg), 0) | 0x30;
+        ret = VCallScan(w, f.arg, 0) | 0x30;
         return true;
     case 6:                              /* 0x523F33 */
         return State6(w, f, ret);

@@ -59,5 +59,5 @@ void CShipMark::MarkCell(game::MapPosition cell)
 
 void CC_CDECL S4R_ShipMark_MarkCell(uint32_t cell)
 {
-    game::movement::ship::CShipMark::MarkCell(game::MapPosition(static_cast<int>(cell)));
+    game::movement::ship::CShipMark::MarkCell(game::MapPosition(cell));
 }

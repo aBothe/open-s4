@@ -51,5 +51,5 @@ void CShipCoast::Recompute(game::MapPosition pos)
 
 void CC_CDECL S4R_ShipCoast_Recompute(uint32_t pos)
 {
-    game::movement::ship::CShipCoast::Recompute(game::MapPosition(static_cast<int>(pos)));
+    game::movement::ship::CShipCoast::Recompute(game::MapPosition(pos));
 }

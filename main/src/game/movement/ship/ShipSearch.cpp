@@ -67,9 +67,9 @@ int CC_THISCALL S4R_CWalkingShip_Search(game::movement::CWalking *self, int star
 
 int CC_CDECL S4R_ShipSearch_RemoveAndRecompute(uint32_t cell)
 {
-    return game::movement::ship::CShipSearch::RemoveAndRecompute(game::MapPosition(static_cast<int>(cell)));
+    return game::movement::ship::CShipSearch::RemoveAndRecompute(game::MapPosition(cell));
 }
 int CC_CDECL S4R_ShipSearch_RegisterAndMark(uint32_t cell)
 {
-    return game::movement::ship::CShipSearch::RegisterAndMark(game::MapPosition(static_cast<int>(cell)));
+    return game::movement::ship::CShipSearch::RegisterAndMark(game::MapPosition(cell));
 }

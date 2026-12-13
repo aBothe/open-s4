@@ -69,8 +69,8 @@ static inline int ColOf(unsigned cell) { return static_cast<int>(cell & 0x3F); }
 /* 0x519920 (cdecl, two arguments: start and goal packed positions, x in the low word, y in the high word; ret 0) */
 bool CAStar64::SetupWindow(game::MapPosition start, game::MapPosition goal)
 {
-    const unsigned startRaw = static_cast<unsigned>(static_cast<int>(start));
-    const unsigned goalRaw = static_cast<unsigned>(static_cast<int>(goal));
+    const unsigned startRaw = start;
+    const unsigned goalRaw = goal;
     int sx = start.FineX();
     int gx = goal.FineX();
     int sy = start.FineY();

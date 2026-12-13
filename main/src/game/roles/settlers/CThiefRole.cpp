@@ -511,7 +511,7 @@ CC_THISCALL void S4R_CThiefRole_AdjustWalkValue(game::roles::settlers::CThiefRol
 
 CC_STDCALL bool S4R_CThiefRole_CellOfOwnerTeam(game::simulation::ObjectBase *settler, uint32_t pos)
 {
-    bool result = game::roles::settlers::CThiefRole::CellOfOwnerTeam(settler, game::MapPosition(static_cast<int>(pos)));
+    bool result = game::roles::settlers::CThiefRole::CellOfOwnerTeam(settler, game::MapPosition(pos));
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
     return result;
 }

@@ -192,8 +192,8 @@ int AStarTiling::FindPath(game::MapPosition start, game::MapPosition goal, uint8
 {
     /* the arguments in the frame: A1 = start, A2 = goal, A3 = result buffer, A4 = flags (the original reads the goal from
        the second argument and the flags from the fourth: see the listing at 0x518760 and 0x518790) */
-    FR32(A1) = static_cast<uint32_t>(static_cast<int>(start));
-    FR32(A2) = static_cast<uint32_t>(static_cast<int>(goal));
+    FR32(A1) = start;
+    FR32(A2) = goal;
     FR32(A3) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(result));
     FR32(A4) = flags;
 

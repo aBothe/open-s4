@@ -37,7 +37,7 @@ inline void RingAdd(uint8_t *out, game::MapPosition pos)
     O32(out, 8) = O32(out, 8) + 1;
     O32(out, 0xC) = (O32(out, 0xC) < 0x10 ? 1u : 0u) + O32(out, 0xC);
     O32(out, 0x10) = (O32(out, 0x10) + 1) & 0xF;
-    O32(out, 0x14 + O32(out, 0x10) * 4) = static_cast<uint32_t>(static_cast<int>(pos));
+    O32(out, 0x14 + O32(out, 0x10) * 4) = pos;
 }
 
 /* the endless-loop result of the default construct */
@@ -113,7 +113,7 @@ int CC_FASTCALL PathSkipFlagged(uint8_t *cand, uint8_t *out)
         } while ((TileFlagsAt(e) & 0x10000000) != 0);
     }
     *reinterpret_cast<uint32_t *>(0x0081FE10) = cur;
-    *reinterpret_cast<uint32_t *>(0x0081FE2C) = static_cast<uint32_t>(static_cast<int>(TilePosAt(cur)));
+    *reinterpret_cast<uint32_t *>(0x0081FE2C) = TilePosAt(cur);
     return PathDefaultConstruct(cand, out);
 }
 
@@ -136,7 +136,7 @@ int CC_FASTCALL PathCoastConstruct(uint8_t *cand, uint8_t *out)
                 break;
         }
     }
-    const uint32_t pos = static_cast<uint32_t>(static_cast<int>(TilePosAt(tile)));
+    const uint32_t pos = TilePosAt(tile);
     O32(out, 0x10) = 0;
     O32(out, 4) = 0;
     O32(out, 8) = 1;

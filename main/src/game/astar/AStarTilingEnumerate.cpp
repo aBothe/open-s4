@@ -25,7 +25,7 @@ int EnumeratePath(game::MapPosition start, game::MapPosition goal, void *callbac
 {
     uint8_t buffer[0x58];
     FindPathProc findPath = S4R_AStarTiling_FindPath;
-    int found = findPath(static_cast<unsigned>(static_cast<int>(start)), static_cast<unsigned>(static_cast<int>(goal)), buffer, flags);
+    int found = findPath(start, goal, buffer, flags);
     if (found <= 0)
         return 0;
 
