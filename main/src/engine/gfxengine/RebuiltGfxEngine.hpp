@@ -1,17 +1,18 @@
 /*
- * RebuiltGfxEngine.hpp - the layout of the engine object that IGfxEngine (GfxEngine.dll) makes in its constructor
- * 0x18C04F80 and that InitEngine (0x18C05220), the software probe (0x18C078B0) and the render object setup (0x18C0F5F0)
- * work on. The object is the one IGfxEngine::Current() points to (g_pGfxEngine, 0xA32A08).
+ * RebuiltGfxEngine.hpp - the engine object of GfxEngine.dll, rebuilt as a class that implements engine::IGfxEngine.
  *
- * Reconstructed from the listings (docs\InitEngine-chain.asm.txt). The constructor writes +0x00, +0x04, +0x0C (-1),
- * +0x08 (0), +0x14..+0x18 (bytes, 0), +0x1C, +0x20 (dwords, 0); InitEngine and the probe write +0x15..+0x18, +0x1C,
- * +0x20 and read +0x24. No writer of +0x24 is in the chain (it is set outside GfxEngine's init path, or by the
- * hardware object check that is not rebuilt yet). The constructor stores no vtable pointer at +0x00: the object is
- * not polymorphic, and the class IGfxEngine has no data members, so the cast is the layout. The total size is not
- * known (no allocation site of the object is in the chain), so no sizeof is asserted.
+ * The game allocates the object (game_new(0x28), S4R_InitGfxEngine) and constructs it with IGfxEngine_ctor; the hooks
+ * (GfxEngineHooks.cpp) run the rebuilt constructor in place (placement new) and the rebuilt methods below. The object
+ * is the one IGfxEngine::Current() points to (g_pGfxEngine, 0xA32A08).
  *
- * Names: the four dwords at +0x00..+0x0C are not named (the code never reads them); the byte fields are named after
- * what they hold in InitEngine.
+ * IGfxEngine has no virtual functions and no data members, so the derived class has no vtable pointer and its fields
+ * start at +0x00: the layout is the one of the listings (docs\InitEngine-chain.asm.txt). The methods hide the
+ * IGfxEngine wrappers of the same name: a call through an IGfxEngine pointer still goes to the GfxEngine export, and
+ * the export is hooked to the rebuilt method.
+ *
+ * Fields: the constructor writes +0x00, +0x04, +0x0C (-1), +0x08 (0), +0x14..+0x18 (bytes, 0), +0x1C, +0x20 (dwords, 0).
+ * InitEngine and the probe write +0x15..+0x18, +0x1C, +0x20 and read +0x24. Nothing in the chain writes +0x24.
+ * The four words at +0x00..+0x0C are not read by the rebuilt code.
  */
 #ifndef S4R_ENGINE_GFXENGINE_REBUILTGFXENGINE_HPP
 #define S4R_ENGINE_GFXENGINE_REBUILTGFXENGINE_HPP
@@ -22,7 +23,27 @@
 
 namespace engine::gfxengine {
 
-struct RebuiltGfxEngine {
+class RebuiltGfxEngine : public IGfxEngine {
+public:
+    /* 0x18C04F80: IGfxEngine::IGfxEngine (thiscall, ret 0). Sets the fields and clears the DirectDraw global
+     * (0x18C40958) and its flag (0x18C40954). Constructed in place by the hook. */
+    RebuiltGfxEngine();
+
+    /* 0x18C05220: IGfxEngine::InitEngine (stdcall, ret 0x3C). The configuration is copied to the global block; the
+     * hardware check (not with isNT4: error 0x17), the software probe (only with mmx: otherwise error 0x16), the
+     * reports, the hardware object flags, the render step, and the render object. */
+    bool InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &outSwError, int &outHwError, int &outHwInfo);
+
+    /* 0x18C078B0: the software probe (thiscall, ret 0). Stores its error code in swError. */
+    bool IsSoftwareRenderingAvailable();
+
+    /* 0x18C0F5F0: the render object (cdecl, ret 0): a new device, the common init or CreateRenderDevice, the tail. */
+    bool InitRenderObject();
+
+    /* the object the game's pointer refers to, for the trampolines (the object is constructed by the hook) */
+    static RebuiltGfxEngine *From(IGfxEngine *self) { return static_cast<RebuiltGfxEngine *>(self); }
+
+    /* the fields (the layout of the listings; the size is game_new(0x28)) */
     int32_t  unk00;             /* +0x00 constructor: -1 (never read by the rebuilt code) */
     int32_t  unk04;             /* +0x04 constructor: -1 */
     int32_t  unk08;             /* +0x08 constructor: 0 */
@@ -51,13 +72,6 @@ static_assert(offsetof(RebuiltGfxEngine, swError) == 0x20, "RebuiltGfxEngine::sw
 static_assert(offsetof(RebuiltGfxEngine, hwObjectPossible) == 0x24, "RebuiltGfxEngine::hwObjectPossible");
 /* the game allocates the object with game_new(0x28) (S4R_InitGfxEngine, CGameStateHandler_Render.cpp) */
 static_assert(sizeof(RebuiltGfxEngine) == 0x28, "RebuiltGfxEngine size (game_new(0x28) in the original)");
-
-/* the engine object of the game (the IGfxEngine instance the interface methods are called on) */
-inline RebuiltGfxEngine *Engine(IGfxEngine *self) { return reinterpret_cast<RebuiltGfxEngine *>(self); }
-
-/* 0x18C04F80: the constructor IGfxEngine::IGfxEngine (thiscall, ret 0, returns this). Makes the fields above valid
- * and clears the DirectDraw global (0x18C40958) and its flag (0x18C40954). Defined in RebuiltGfxEngine.cpp. */
-IGfxEngine *S4R_IGfxEngine_Ctor(IGfxEngine *self);
 
 } /* namespace engine::gfxengine */
 

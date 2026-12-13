@@ -20,22 +20,24 @@ namespace {
 bool CC_STDCALL HookInitEngine(IGfxEngine *self, SGfxRenderConfiguration cfg, bool mmx, int *swError, int *hwError,
                                int *hwInfo)
 {
-    return S4R_IGfxEngine_InitEngine(self, cfg, mmx, swError, hwError, hwInfo);
+    return RebuiltGfxEngine::From(self)->InitEngine(cfg, mmx, *swError, *hwError, *hwInfo);
 }
 
+/* the constructor runs in place: the game allocated the 0x28 bytes (placement new) */
 IGfxEngine *CC_THISCALL HookIGfxEngineCtor(IGfxEngine *self)
 {
-    return S4R_IGfxEngine_Ctor(self);
+    new (self) RebuiltGfxEngine();
+    return self;
 }
 
 bool CC_THISCALL HookIsSoftwareRenderingAvailable(IGfxEngine *self)
 {
-    return S4R_GfxIsSoftwareRenderingAvailable(self);
+    return RebuiltGfxEngine::From(self)->IsSoftwareRenderingAvailable();
 }
 
 bool CC_CDECL HookInitRenderObject(IGfxEngine *self)
 {
-    return S4R_GfxInitRenderObject(self);
+    return RebuiltGfxEngine::From(self)->InitRenderObject();
 }
 
 uint32_t CC_THISCALL HookCreateSoftware(GfxDevice *self, bool fullscreen, void *hwnd)

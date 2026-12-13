@@ -33,8 +33,7 @@ line of 0x18C0C5C0 says "Interface 3"). The hook is installed and the code is bu
 | `GfxEngineGlobals.hpp` | the GfxEngine globals used by the rebuilt functions (the `SGfxRenderConfiguration` copy at 0x18C38FC8, the device pointer at 0x18C664F4, the original helpers) |
 | `GfxDevice.hpp` / `GfxDevice.cpp` | the 0x76C-byte device object at 0x18C664F4 (class name a guess, from its job) and the software DirectDraw creator 0x18C01950 |
 | `GfxDevice_InitCommon.cpp` | 0x18C0C5C0, the common init of the DirectDraw surfaces, cursors and clippers ("GFX ENGINE: Begin common init") |
-| `IGfxEngine_Init.cpp` | `IGfxEngine::InitEngine` 0x18C05220, `IsSoftwareRenderingAvailable` 0x18C078B0 and the render-object setup 0x18C0F5F0 |
-| `RebuiltGfxEngine.hpp` / `RebuiltGfxEngine.cpp` | the engine object (0x28 bytes, `game_new(0x28)`): the fields of InitEngine and the probe, and the constructor 0x18C04F80 |
+| `RebuiltGfxEngine.hpp` / `RebuiltGfxEngine.cpp` | `RebuiltGfxEngine`, the engine object as a class implementing `engine::IGfxEngine` (0x28 bytes, `game_new(0x28)`): the constructor 0x18C04F80, `InitEngine` 0x18C05220, the software probe 0x18C078B0 and the render-object setup 0x18C0F5F0 |
 | `GfxEngineHooks.cpp` | the hook table (5 bytes each, checked before patching) and the installer |
 | `docs\InitEngine-chain.md` | the call chain from `DDRAW!DirectDrawCreate` to `IGfxEngine::InitEngine`: both routes, every function on them, the stack conventions, what is verified and what is not |
 | `docs\InitEngine-chain.asm.txt` | the full annotated disassembly of those functions (`tools\dis.py`, string and IAT annotations) |

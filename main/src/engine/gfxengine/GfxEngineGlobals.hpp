@@ -51,12 +51,6 @@ inline void DeviceDtor(void *self)                                              
 inline void DeviceCleanup(void *self)                                                  /* 0x18C01E90, thiscall */
 { ((void(CC_THISCALL *)(void *))0x18C01E90)(self); }
 
-/* the rebuilt bodies (IGfxEngine_Init.cpp), called by the hook trampolines (GfxEngineHooks.cpp) */
-bool S4R_IGfxEngine_InitEngine(IGfxEngine *self, SGfxRenderConfiguration cfg, bool mmx, int *swError, int *hwError,
-                               int *hwInfo);
-bool S4R_GfxIsSoftwareRenderingAvailable(IGfxEngine *self);
-bool S4R_GfxInitRenderObject(IGfxEngine *self);
-
 /* installs the hooks above into GfxEngine.dll mapped at base (GfxEngineHooks.cpp); once per process */
 bool S4R_GfxInstallHooks(unsigned char *base);
 
