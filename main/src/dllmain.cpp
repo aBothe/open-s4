@@ -1855,6 +1855,7 @@ static const hooks::Hook kHooks[] = {
     {0x00452940, {0x56, 0x8B, 0xF1, 0xE8, 0xB8}, (void *)S4R_CSaboteurRole_Construct, "CSaboteurRole::Construct"},
     {0x0045D170, {0x56, 0x8B, 0xF1, 0xE8, 0x88}, (void *)S4R_CSquadLeaderRole_Construct, "CSquadLeaderRole::Construct"},
     {0x00450DA0, {0x6A, 0xFF, 0x68, 0x98, 0x35}, (void *)S4R_CPioneerRole_Construct, "CPioneerRole::Construct"},
+    {0x00450F80, {0x6A, 0xFF, 0x68, 0xE3, 0x35}, (void *)S4R_CPioneerRole_Load, "CPioneerRole::Load"},
     {0x0044C8D0, {0x6A, 0xFF, 0x68, 0x48, 0x34}, (void *)S4R_CGeologistRole_Construct, "CGeologistRole::Construct"},
     {0x0044CA90, {0x6A, 0xFF, 0x68, 0x93, 0x34}, (void *)S4R_CGeologistRole_Load, "CGeologistRole::Load"},
     {0x0044B5B0, {0x6A, 0xFF, 0x68, 0xC8, 0x33}, (void *)S4R_CGardenerRole_Construct, "CGardenerRole::Construct"},

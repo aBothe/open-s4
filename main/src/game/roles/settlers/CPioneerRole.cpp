@@ -8,6 +8,7 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/ai/CAIMain.hpp"
 
@@ -59,6 +60,40 @@ CPioneerRole *CPioneerRole::Construct()
     *(uint32_t *)(s + 0x18) = 0;
     *(void **)s = (void *)0x005C7CB0;
     return this;
+}
+
+/* 0x450F80 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor (the save load). The byte +0x40
+   is copied from the stale stream slot (BUGS.md row 140). The four ints come before the entry count, unlike the gardener and
+   the geologist. The EH cleanup frame of the original (0x5B35E3) is not rebuilt: it frees a partly read list when a read throws. */
+CPioneerRole &CPioneerRole::Load(msvc6::IStream &stream)
+{
+    ISelectableSettlerRole::Load(stream);
+    byte40 = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
+
+    list44 = InitListSentinel(game_new(0x20));
+    dword48 = 0;
+    *reinterpret_cast<void **>(this) = (void *)0x005C7CB0;
+
+    unsigned version = 0;
+    stream >> &version;
+    if (version != 1)
+        game::roles::ThrowSettlerLoadError();
+
+    stream >> &dword30;
+    stream >> &dword34;
+    stream >> &dword38;
+    stream >> &dword3C;
+
+    unsigned count = 0;
+    stream >> &count;
+    for (unsigned i = 0; i < count; ++i) {
+        void *entity = game::roles::ReadEntityObject(stream);
+        game::roles::InsertEntityAfter(list44, entity);
+        ++dword48;
+    }
+
+    byteC = game::roles::ReadByteField(stream);
+    return *this;
 }
 
 namespace {
@@ -252,6 +287,13 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
 CC_THISCALL game::roles::settlers::CPioneerRole *S4R_CPioneerRole_Construct(game::roles::settlers::CPioneerRole *self)
 {
     return self->Construct();
+}
+
+void *CC_THISCALL S4R_CPioneerRole_Load(game::roles::settlers::CPioneerRole *self, void *stream)
+{
+    self->Load(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }
 
 CC_THISCALL void S4R_CPioneerRole_LogicUpdate(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler)
