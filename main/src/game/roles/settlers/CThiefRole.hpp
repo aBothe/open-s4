@@ -26,14 +26,7 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-/* a node of the thief's list (the list head at +0x34 is a sentinel node of the same type): prev at +0, next at +4, the
-   entry (an EntityTask copy, 0x18 bytes, S4R_EntityTask_Copy) at +8; 0x20 bytes in all (game_new(0x20)) */
-struct ThiefListNode {
-    void   *prev;
-    void   *next;
-    uint8_t entry[0x18];
-};
-static_assert(sizeof(ThiefListNode) == 0x20, "the thief list node is 0x20 bytes");
+/* the thief's list (list34) uses the entity list node of game::roles (EntityListNode, ISettlerRole.hpp) */
 
 class CThiefRole : public ISelectableSettlerRole {
 public:

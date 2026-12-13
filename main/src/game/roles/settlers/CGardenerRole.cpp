@@ -1,4 +1,4 @@
-/* CGardenerRole.cpp - CGardenerRole (CGardenerRole.hpp): 0x44B5B0 (Construct), 0x44BFF0 (QueueStep, slot 9), 0x44BA10 (ResetQueue, slot 3),
+/* CGardenerRole.cpp - CGardenerRole (CGardenerRole.hpp): 0x44B5B0 (Construct), 0x44B730 (Load), 0x44BFF0 (QueueStep, slot 9), 0x44BA10 (ResetQueue, slot 3),
    0x44BA70 (Start, slot 11), 0x44BAC0 (NewTask, slot 5), 0x44BAF0 (Release, slot 16), 0x44B620 (TypeId, slot 18) */
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
@@ -37,6 +37,49 @@ CGardenerRole *CGardenerRole::Construct()
     fields.queueCount = 0;
     *(void **)s = (void *)0x005C72C8;
     return this;
+}
+
+/* 0x44B730 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor. The order of the original:
+   1. ISelectableSettlerRole::Load (0x452CC0).
+   2. The byte +0x30 is copied from the stream argument's stack slot, which no instruction writes: the low byte of the stream
+      pointer (BUGS.md row 140; the rebuild reads the low byte of the stream's address, the same value).
+   3. The queue: the sentinel of 0x20 bytes (the original's 0x4474D0 with two null arguments), the count +0x38 = 0.
+   4. The vtable 0x5C72C8.
+   5. The version (unsigned) must be 1, else the settler exception (ThrowSettlerLoadError).
+   6. The count (unsigned): for each entry, the object of the persistence registry as an EntityTask, inserted after the
+      sentinel (0x447470, the same as the thief's list), the count +0x38 goes up by one.
+   7. The byte +0x0C (byteC) is a 16-bit value (its low byte).
+   8. The ints +0x3C, +0x40, +0x44, +0x48, +0x4C and +0x50 (targetX, targetY, cellX, cellY, dword4C, dword50). */
+CGardenerRole &CGardenerRole::Load(msvc6::IStream &stream)
+{
+    ISelectableSettlerRole::Load(stream);
+    fields.queueFlag = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
+
+    fields.queueList = InitListSentinel(game_new(0x20));
+    fields.queueCount = 0;
+    *reinterpret_cast<void **>(this) = (void *)0x005C72C8;
+
+    unsigned version = 0;
+    stream >> &version;
+    if (version != 1)
+        game::roles::ThrowSettlerLoadError();
+
+    unsigned count = 0;
+    stream >> &count;
+    for (unsigned i = 0; i < count; ++i) {
+        void *entity = game::roles::ReadEntityObject(stream);
+        game::roles::InsertEntityAfter(fields.queueList, entity);
+        ++fields.queueCount;
+    }
+
+    byteC = game::roles::ReadByteField(stream);
+    stream >> &fields.targetX;
+    stream >> &fields.targetY;
+    stream >> &fields.cellX;
+    stream >> &fields.cellY;
+    stream >> &fields.dword4C;
+    stream >> &fields.dword50;
+    return *this;
 }
 
 /* 0x44BFF0 (thiscall, one argument: the settler; ret 4). The queue step: the current node moves to its next node; at the
@@ -177,6 +220,14 @@ CC_THISCALL void S4R_CGardenerRole_Release(game::roles::settlers::CGardenerRole 
 CC_THISCALL game::roles::settlers::CGardenerRole *S4R_CGardenerRole_Construct(game::roles::settlers::CGardenerRole *self)
 {
     return self->Construct();
+}
+
+/* hook entry: 0x44B730 (thiscall, one argument: the stream; ret 4); returns the role */
+void *CC_THISCALL S4R_CGardenerRole_Load(game::roles::settlers::CGardenerRole *self, void *stream)
+{
+    self->Load(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }
 
 CC_THISCALL int S4R_CGardenerRole_TypeId(game::roles::settlers::CGardenerRole *self)

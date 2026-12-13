@@ -6,6 +6,8 @@
 #include "game/MovingEntity.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/CLogic.hpp"
+#include "game/CPersistenceRegistry.hpp"
+#include "game/animals/CAnimal.hpp"
 #include "resources/CSoundManager.hpp"
 
 #define ISETTLER_VTABLE 0x005C67A8   /* the vtable of ISettlerRole (RTTI), stored at +0x00 by the constructor */
@@ -81,6 +83,28 @@ uint8_t ReadByteField(msvc6::IStream &stream)
     int16_t value = 0;
     stream >> &value;
     return (uint8_t)value;
+}
+
+/* one entry of an entity list: the persistence registry's reader (0x4088D0), then the RTTI cast of the game (0x5B03B0, cdecl,
+   five arguments: the object, the offset 0, the source and destination type descriptors, the isReference flag) */
+void *ReadEntityObject(msvc6::IStream &stream)
+{
+    void *obj = S4R_PersistenceRegistry_ReadObject(&stream);
+    return ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)(
+        obj, 0, (const void *)0x00626890 /* CPersistence type info */, (const void *)0x00626D38 /* CEntityTask type info */, 1);
+}
+
+/* the list insert after head (0x447470): the new node's prev is head and its next is the old next of head; the old next
+   points back to the new node; the entry is copied from the entity (S4R_EntityTask_Copy) */
+void InsertEntityAfter(void *headPtr, const void *entity)
+{
+    EntityListNode *head = (EntityListNode *)headPtr;
+    EntityListNode *node = (EntityListNode *)game_new(0x20);
+    node->prev = head;
+    node->next = head->next;
+    head->next = node;
+    ((EntityListNode *)node->next)->prev = node;
+    S4R_EntityTask_Copy(node->entry, entity);
 }
 
 namespace {

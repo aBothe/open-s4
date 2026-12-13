@@ -1857,6 +1857,7 @@ static const hooks::Hook kHooks[] = {
     {0x00450DA0, {0x6A, 0xFF, 0x68, 0x98, 0x35}, (void *)S4R_CPioneerRole_Construct, "CPioneerRole::Construct"},
     {0x0044C8D0, {0x6A, 0xFF, 0x68, 0x48, 0x34}, (void *)S4R_CGeologistRole_Construct, "CGeologistRole::Construct"},
     {0x0044B5B0, {0x6A, 0xFF, 0x68, 0xC8, 0x33}, (void *)S4R_CGardenerRole_Construct, "CGardenerRole::Construct"},
+    {0x0044B730, {0x6A, 0xFF, 0x68, 0x13, 0x34}, (void *)S4R_CGardenerRole_Load, "CGardenerRole::Load"},
     {0x004475E0, {0xB8, 0x02, 0x00, 0x00, 0x00}, (void *)S4R_CDiggerRole_Kind, "CDiggerRole::Kind"},
     {0x004475F0, {0xA1, 0x3C, 0x96, 0x62, 0x00}, (void *)S4R_CDiggerRole_TypeId, "CDiggerRole::TypeId"},
     {0x00447600, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CDiggerRole_ScalarDeleting, "CDiggerRole::ScalarDeleting"},

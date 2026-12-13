@@ -107,23 +107,6 @@ CThiefRole *CThiefRole::Construct()
       the object is cast to CEntityTask (__RTDynamicCast), and a node is inserted after the sentinel with its EntityTask
       copy at +8; the count +0x38 goes up by one per entry.
    6. The byte +0x0C (byteC) is a 16-bit value (its low byte). */
-namespace {
-/* the persistence registry's reader (0x4088D0, cdecl, one argument: the stream) */
-void *ReadPersistenceObject(msvc6::IStream &stream)
-{
-    return S4R_PersistenceRegistry_ReadObject(&stream);
-}
-
-/* the RTTI cast of the game (0x5B03B0, cdecl, five arguments: the object, the offset 0, the source and destination type
-   descriptors, the isReference flag) */
-void *CastToEntityTask(void *obj)
-{
-    return ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)(
-        obj, 0, (const void *)0x00626890 /* CPersistence type info */, (const void *)0x00626D38 /* CEntityTask type info */, 1);
-}
-
-} /* namespace */
-
 CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
 {
     ISelectableSettlerRole::Load(stream);
@@ -145,18 +128,8 @@ CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
     unsigned count = 0;
     stream >> &count;
     for (unsigned i = 0; i < count; ++i) {
-        void *obj = ReadPersistenceObject(stream);
-        void *entity = CastToEntityTask(obj);
-
-        /* insert the node after the sentinel (head) */
-        ThiefListNode *node = (ThiefListNode *)game_new(0x20);
-        ThiefListNode *head = (ThiefListNode *)list34;
-        node->prev = head;
-        node->next = head->next;
-        head->next = node;
-        ((ThiefListNode *)node->next)->prev = node;
-
-        S4R_EntityTask_Copy(node->entry, entity);
+        void *entity = game::roles::ReadEntityObject(stream);
+        game::roles::InsertEntityAfter(list34, entity); /* after the sentinel (head) */
         ++count38;
     }
 

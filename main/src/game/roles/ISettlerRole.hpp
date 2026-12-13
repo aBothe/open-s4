@@ -167,6 +167,24 @@ void ThrowSettlerLoadError();
 /* a 16-bit field of a settler stream, stored as its low byte (0x5C151C, the original's short read). ISettlerRole.cpp. */
 uint8_t ReadByteField(msvc6::IStream &stream);
 
+/* a node of the entity lists of the loaders (the thief's list, the gardener's queue): prev at +0, next at +4, the entry (an
+   EntityTask copy, 0x18 bytes, S4R_EntityTask_Copy) at +8; 0x20 bytes in all (game_new(0x20)). The list head is a sentinel
+   node of the same type. */
+struct EntityListNode {
+    void   *prev;
+    void   *next;
+    uint8_t entry[0x18];
+};
+static_assert(sizeof(EntityListNode) == 0x20, "an entity list node is 0x20 bytes");
+
+/* one entry of a loaded entity list: the persistence registry reads an object of the stream (0x4088D0, cdecl) and the RTTI
+   cast to CEntityTask (0x5B03B0) gives its EntityTask (the type descriptors 0x626890 and 0x626D38). */
+void *ReadEntityObject(msvc6::IStream &stream);
+
+/* 0x447470 (the list insert after a node) as the thief and the gardener loaders use it: a node is put after head, its entry is
+   the copy of entity. The caller counts the entry. */
+void InsertEntityAfter(void *head, const void *entity);
+
 }
 }
 

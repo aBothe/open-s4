@@ -2,8 +2,8 @@
    Object size 0x54 (the factory at 0x40AE80 allocates 0x54 bytes and calls the constructor 0x44B5B0; 0x44B730 is the stream constructor).
    Rebuilt: the queue step (virtual slot 9, 0x44BFF0), the queue reset (slot 3, 0x44BA10), the start of a job (slot 11,
    0x44BA70), the task creation (slot 5, 0x44BAC0), the release (slot 16, 0x44BAF0) and the type id (slot 18, 0x44B620).
-   Still the original code: the logic step (slot 10, 0x44BCD0), the goal handler (slot 14, 0x44C040), the constructor
-   0x44B730 (the stream constructor), the destructor body 0x44B660, the scalar deleting destructor (slot 2, 0x44B640), the save (slot 1, 0x44B880),
+   The stream constructor 0x44B730 (Load) is rebuilt too (the list and the entries via the shared helpers of ISettlerRole.hpp).
+   Still the original code: the logic step (slot 10, 0x44BCD0), the goal handler (slot 14, 0x44C040), the destructor body 0x44B660, the scalar deleting destructor (slot 2, 0x44B640), the save (slot 1, 0x44B880),
    the state switch (slot 7, 0x44BB70), the global name (slot 0, 0x44B630). */
 #ifndef S4R_CGARDENERROLE_HPP
 #define S4R_CGARDENERROLE_HPP
@@ -24,6 +24,14 @@ public:
        the byte +0x30 from the frame (BUGS.md row 138; stored as 0 here), the queue sentinel of 0x20 bytes at +0x34, the
        dword +0x38 = 0, the vtable 0x5C72C8. */
     CGardenerRole *Construct();
+
+    /* 0x44B730 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor. ISelectableSettlerRole::Load
+       (0x452CC0) first; then the byte +0x30 from the stream argument's stack slot (BUGS.md row 140: the low byte of the stream
+       pointer); the queue sentinel at +0x34; the count +0x38 = 0; the vtable 0x5C72C8; the version (unsigned) must be 1, else
+       the settler exception; the count (unsigned) of the entries (each: ReadEntityObject, InsertEntityAfter); the byte +0x0C
+       (byteC, a 16-bit value); the ints +0x3C, +0x40, +0x44, +0x48, +0x4C, +0x50. The EH cleanup frame of the original
+       (0x5B3413) is not rebuilt: it only frees a partly read queue when a read throws (see README). */
+    CGardenerRole &Load(msvc6::IStream &stream);
 
     /* 0x44BFF0 (thiscall, one argument: the settler; ret 4). Virtual slot 9: takes the next entry of the settler's queue
        (+0x5C) and runs the logic step (slot 10) with the settler. */
@@ -85,6 +93,7 @@ static_assert(sizeof(CGardenerRole) == 0x54, "the gardener object is 0x54 bytes 
 
 /* the hook entries (thiscall) */
 game::roles::settlers::CGardenerRole *CC_THISCALL S4R_CGardenerRole_Construct(game::roles::settlers::CGardenerRole *self);
+void *CC_THISCALL S4R_CGardenerRole_Load(game::roles::settlers::CGardenerRole *self, void *stream);
 void CC_THISCALL S4R_CGardenerRole_QueueStep(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CGardenerRole_ResetQueue(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CGardenerRole_Start(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler);
