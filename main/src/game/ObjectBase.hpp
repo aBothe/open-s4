@@ -5,7 +5,7 @@
 
 #include "msvc6.h"
 #include "msvc6_stream.h"
-#include "game/movement/WalkHeader.hpp"
+#include "game/ObjectProperties.hpp"
 
 namespace game::simulation {
 
@@ -90,10 +90,10 @@ public:
     unsigned ReturnZero23(int unused);                  /* 0x40D720, slot 23 */
     unsigned ReturnZero24(int unused);                  /* 0x40D730, slot 24 */
 
-    /* The fields. The registry view (hdr, WalkHeader.hpp) and the named fields are the same bytes: the union puts
+    /* The fields. The registry view (hdr, ObjectProperties.hpp) and the named fields are the same bytes: the union puts
        them at the same offsets, so a settler or an animal can be handed to the registry as its header. */
     union {
-        movement::WalkHeader hdr;   /* +0x00: the first member (the registry's view) */
+        ObjectProperties hdr;   /* +0x00: the first member (the registry's view) */
         struct {
             void     *vtbl;       /* +0x00 */
             int       serial;     /* +0x04: set by the registration */
@@ -119,7 +119,7 @@ public:
 static_assert(sizeof(ObjectBase) == 0x24, "object base size");
 static_assert(offsetof(ObjectBase, id) == 0x08, "id");
 static_assert(offsetof(ObjectBase, pos) == 0x18, "pos");
-/* the registry header (WalkHeader.hpp) is the first member: the named fields overlap its fields */
+/* the properties (ObjectProperties.hpp) is the first member: the named fields overlap its fields */
 static_assert(offsetof(ObjectBase, hdr) == 0, "hdr is the first member");
 
 }

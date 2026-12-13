@@ -3,7 +3,7 @@
 #define S4R_CWALKING_HPP
 
 #include "msvc6.h"
-#include "game/movement/WalkHeader.hpp"
+#include "game/ObjectProperties.hpp"
 
 /* CWalking.cpp */
 
@@ -113,10 +113,10 @@ public:
        that vtable and frees when bit 0 of flags is set; it does not detach (no walker of this type exists) */
     void *AbstractDeletingDestructor(int flags);
 
-    /* The fields of +0x00 to +0x20 are the registry header (WalkHeader.hpp), the first member: the registry's view
+    /* The fields of +0x00 to +0x20 are the properties (ObjectProperties.hpp), the first member: the registry's view
        and the named fields are the same bytes. */
     union {
-        WalkHeader hdr;   /* +0x00: the registry's view of the walker */
+        simulation::ObjectProperties hdr;   /* +0x00: the registry's view of the walker */
         struct {
         void     *vtbl;          /* +0x00 */
         int       kind;          /* +0x04 */

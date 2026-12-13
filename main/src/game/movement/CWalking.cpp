@@ -15,7 +15,7 @@
  */
 #include "s4.h"
 #include "game/movement/CWalking.hpp"
-#include "game/movement/WalkHeader.hpp"
+#include "game/ObjectProperties.hpp"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/movement/CWalkingNormal.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -28,7 +28,7 @@
 namespace game {
 namespace movement {
 
-#define WALK_OBJECTS   ((WalkHeader **)0x00738A4C)  /* the object table: the registered objects (walkers, settlers, animals) */
+#define WALK_OBJECTS   ((simulation::ObjectProperties **)0x00738A4C)  /* the object table: the registered objects (walkers, settlers, animals) */
 #define WALK_ID_POS    ((int *)0x009B8CAC)  /* by id: the position, -1 when not registered */
 #define WALK_TABLE_A   ((int *)0x009A4174)  /* by word at +0x0C, for flags with bit 2 or 6 */
 #define WALK_TABLE_B   ((int *)0x009B8B90)  /* by word at +0x0C, for flags with bit 0 */
@@ -89,7 +89,7 @@ static int ListGroup(uint8_t flag)
 
 /* the influence of a walker: 0 when it adds none, else the value for CWalkingCells::Add. The walker's own
    influence is its group's (+0x0C table) and the table of its kind (flag bit 0) or 1 for the bit-6 kind */
-static bool InfluenceValue(const WalkHeader &w, int *value)
+static bool InfluenceValue(const simulation::ObjectProperties &w, int *value)
 {
     if ((w.flag & 1) == 0) {
         if ((w.flag & 6) != 0) {
@@ -129,7 +129,7 @@ CWalking *CWalking::Init(CWalking *self, void *vtbl, int kind, int arg)
 }
 
 /* 0x525DA0 (cdecl): register at position pos; a walker already listed is unregistered first */
-void WalkRegistry::Register(WalkHeader &w, int pos)
+void WalkRegistry::Register(simulation::ObjectProperties &w, int pos)
 {
     if ((w.flag & 0xDF) == 0)
         return;
@@ -155,7 +155,7 @@ void WalkRegistry::Register(WalkHeader &w, int pos)
 }
 
 /* 0x525ED0 (cdecl): unregister from the position it was registered at */
-void WalkRegistry::Unregister(WalkHeader &w, int pos)
+void WalkRegistry::Unregister(simulation::ObjectProperties &w, int pos)
 {
     if ((w.flag & 0xDF) == 0)
         return;
@@ -185,14 +185,14 @@ void WalkRegistry::Unregister(WalkHeader &w, int pos)
 }
 
 /* 0x526040 (cdecl): listed when the link is not 0xFFFF */
-void WalkRegistry::UnregisterIfListed(WalkHeader &w)
+void WalkRegistry::UnregisterIfListed(simulation::ObjectProperties &w)
 {
     if (((uint32_t)w.prevId | ((uint32_t)w.nextId << 16)) != 0xFFFF)
         Unregister(w, w.pos);
 }
 
 /* 0x526010 (cdecl): unregister if listed, then register at its own position (+0x18) */
-void WalkRegistry::Reregister(WalkHeader &w)
+void WalkRegistry::Reregister(simulation::ObjectProperties &w)
 {
     if (((uint32_t)w.prevId | ((uint32_t)w.nextId << 16)) != 0xFFFF)
         Unregister(w, w.pos);

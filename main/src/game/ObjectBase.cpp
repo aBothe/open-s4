@@ -13,7 +13,7 @@
 #include "game/ObjectIds.hpp"
 #include "game/CObjectManager.hpp"
 #include "game/movement/CWalking.hpp"
-#include "game/movement/WalkHeader.hpp"
+#include "game/ObjectProperties.hpp"
 
 namespace game::simulation {
 
