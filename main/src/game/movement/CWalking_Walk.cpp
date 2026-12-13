@@ -82,7 +82,7 @@ static int VCallSearch(CWalking *w, int start, int goal, uint8_t *out)   /* slot
 
 /* the waypoint is one step away and the walker on the next cell is entitled to it (0x523F9C to 0x523FFF): true when
    the state becomes 9 (the caller stops the step); false when the waypoint check failed */
-static bool WaypointNear(CWalking *w, int arg)
+static bool WaypointNear(CWalking *w, game::MapPosition arg)
 {
     const game::MapPosition wpAt(w->waypoint);
     const game::MapPosition argAt(arg);
@@ -103,7 +103,7 @@ static bool WaypointNear(CWalking *w, int arg)
         return false;
     if (other->State() != 6)
         return false;
-    if (static_cast<int>(other->waypoint) != arg)
+    if (static_cast<int>(other->waypoint) != static_cast<int>(arg))
         return false;
     return true;
 }
@@ -176,7 +176,7 @@ static bool State6(CWalking *w, WalkFrame &f, int &ret)
             return true;
         }
         if (count <= 2) {                /* 0x523F9C */
-            if (WaypointNear(w, static_cast<int>(f.arg))) {
+            if (WaypointNear(w, f.arg)) {
                 w->SetState(9);          /* 0x5241C9 path via 0x524490 */
                 return false;
             }
