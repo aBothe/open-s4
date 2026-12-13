@@ -188,12 +188,12 @@ l_after_mode_518A24:
     return TileModeRegs{eax, ecx, edx, edi, ebp};
 }
 
-int AStarTiling::FindPath(unsigned start, unsigned goal, uint8_t *result, unsigned flags)
+int AStarTiling::FindPath(game::MapPosition start, game::MapPosition goal, uint8_t *result, unsigned flags)
 {
     /* the arguments in the frame: A1 = start, A2 = goal, A3 = result buffer, A4 = flags (the original reads the goal from
        the second argument and the flags from the fourth: see the listing at 0x518760 and 0x518790) */
-    FR32(A1) = start;
-    FR32(A2) = goal;
+    FR32(A1) = static_cast<uint32_t>(static_cast<int>(start));
+    FR32(A2) = static_cast<uint32_t>(static_cast<int>(goal));
     FR32(A3) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(result));
     FR32(A4) = flags;
 
@@ -574,5 +574,5 @@ l_goal_518EB0:
 
 int CC_CDECL S4R_AStarTiling_FindPath(unsigned start, unsigned goal, uint8_t *result, unsigned flags)
 {
-    return game::astar::AStarTiling::FindPath(start, goal, result, flags);
+    return game::astar::AStarTiling::FindPath(game::MapPosition(static_cast<int>(start)), game::MapPosition(static_cast<int>(goal)), result, flags);
 }

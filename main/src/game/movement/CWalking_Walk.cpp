@@ -198,7 +198,7 @@ static bool State6(CWalking *w, WalkFrame &f, int &ret)
 /* state 8 (0x52415C): FindPath from the position to the goal into the path buffer at +0x48 */
 static bool State8(CWalking *w, WalkFrame &f, int &ret)
 {
-    int r = game::astar::AStarTiling::FindPath((unsigned)static_cast<int>(f.arg), (unsigned)static_cast<int>(w->goal14), reinterpret_cast<uint8_t *>(&w->pathGoal),
+    int r = game::astar::AStarTiling::FindPath(f.arg, w->goal14, reinterpret_cast<uint8_t *>(&w->pathGoal),
                                   (unsigned)w->stateFlags);
     if (r == 0) {                        /* 0x52448D: state 1 */
         w->SetState(1);

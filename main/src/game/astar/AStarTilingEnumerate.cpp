@@ -21,16 +21,16 @@ typedef void(CC_STDCALL *PositionProc)(int x, int y);
 }
 
 /* 0x519F80 (cdecl, four arguments: the start, the goal, the callback and the flags; ret 0) */
-int EnumeratePath(unsigned start, unsigned goal, void *callback, unsigned flags)
+int EnumeratePath(game::MapPosition start, game::MapPosition goal, void *callback, unsigned flags)
 {
     uint8_t buffer[0x58];
     FindPathProc findPath = S4R_AStarTiling_FindPath;
-    int found = findPath(start, goal, buffer, flags);
+    int found = findPath(static_cast<unsigned>(static_cast<int>(start)), static_cast<unsigned>(static_cast<int>(goal)), buffer, flags);
     if (found <= 0)
         return 0;
 
     PositionProc position = reinterpret_cast<PositionProc>(callback);
-    const game::MapPosition startAt(static_cast<int>(start));
+    const game::MapPosition startAt = start;
     position(startAt.FineX(), startAt.FineY());
     int count = *reinterpret_cast<int *>(buffer + 0xC);
     int ring = *reinterpret_cast<int *>(buffer + 0x10);
@@ -50,5 +50,5 @@ int EnumeratePath(unsigned start, unsigned goal, void *callback, unsigned flags)
 
 int CC_CDECL S4R_EnumeratePath(unsigned start, unsigned goal, void *callback, unsigned flags)
 {
-    return game::astar::EnumeratePath(start, goal, callback, flags);
+    return game::astar::EnumeratePath(game::MapPosition(static_cast<int>(start)), game::MapPosition(static_cast<int>(goal)), callback, flags);
 }

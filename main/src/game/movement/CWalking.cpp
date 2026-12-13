@@ -523,7 +523,7 @@ game::MapPosition CWalking::NextStep(int from, int to)
     if (valueTo != valueFrom && valueFrom != 0) {
         uint8_t result[0x48];
         int flags = stateFlags | 0x40;
-        int found = game::astar::AStarTiling::FindPath((unsigned)from, (unsigned)to, result, (unsigned)flags);
+        int found = game::astar::AStarTiling::FindPath(game::MapPosition(from), game::MapPosition(to), result, (unsigned)flags);
         if (found != 0)
             return game::MapPosition(*(int *)result);
     }
