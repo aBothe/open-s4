@@ -49,6 +49,13 @@ public:
     int  GetCursorShape();         /* 0x18C0FA30: the cursor shape global; -1 reads as 0 and is stored as 0 */
     void EnableIconLayer(bool on); /* 0x18C06D20: the icon layer global (0x18C39079) */
 
+    /* more exports of IGfxEngine with no IAT wrapper in IGfxEngine.hpp (stdcall, this first; see the .cpp) */
+    bool IsCursorVisible();                /* 0x18C0FA50: the cursor-visible global (0x18C38FA8) */
+    bool IsCursorFixed();                  /* 0x18C0FB40: the cursor-fixed global (0x18C665B0) */
+    bool IsHardwareEngine();               /* 0x18C05CA0: renderFlag set, and the configuration's flag bit 0 */
+    bool IsHardwareRenderingPossible();    /* 0x18C02010: hwAvailable (+0x17) */
+    bool IsSoftwareRenderingPossible();    /* 0x18C02020: swAvailable (+0x18) */
+
     /* the object the game's pointer refers to, for the trampolines (the object is constructed by the hook) */
     static RebuiltGfxEngine *From(IGfxEngine *self) { return static_cast<RebuiltGfxEngine *>(self); }
 

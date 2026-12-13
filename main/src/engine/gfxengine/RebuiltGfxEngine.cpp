@@ -296,4 +296,36 @@ void RebuiltGfxEngine::EnableIconLayer(bool on)
     GAME_VAR(uint8_t, 0x18C39079) = on ? 1 : 0;
 }
 
+/* 0x18C0FA50 */
+bool RebuiltGfxEngine::IsCursorVisible()
+{
+    return GAME_VAR(uint8_t, 0x18C38FA8) != 0;
+}
+
+/* 0x18C0FB40 */
+bool RebuiltGfxEngine::IsCursorFixed()
+{
+    return GAME_VAR(uint8_t, 0x18C665B0) != 0;
+}
+
+/* 0x18C05CA0: without renderFlag the answer is false; with it, the configuration's flag bit 0 */
+bool RebuiltGfxEngine::IsHardwareEngine()
+{
+    if (renderFlag == 0)
+        return false;
+    return (RenderConfig().flags & 1) != 0;
+}
+
+/* 0x18C02010 */
+bool RebuiltGfxEngine::IsHardwareRenderingPossible()
+{
+    return hwAvailable != 0;
+}
+
+/* 0x18C02020 */
+bool RebuiltGfxEngine::IsSoftwareRenderingPossible()
+{
+    return swAvailable != 0;
+}
+
 } /* namespace engine::gfxengine */

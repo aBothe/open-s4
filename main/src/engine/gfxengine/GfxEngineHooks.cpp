@@ -58,6 +58,17 @@ int CC_STDCALL HookGetOutputHeight(IGfxEngine *self) { return RebuiltGfxEngine::
 bool CC_STDCALL HookIsGfxEngineRebuilded(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsGfxEngineRebuilded(); }
 int CC_STDCALL HookGetCursorShape(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->GetCursorShape(); }
 void CC_STDCALL HookEnableIconLayer(IGfxEngine *self, bool on) { RebuiltGfxEngine::From(self)->EnableIconLayer(on); }
+bool CC_STDCALL HookIsCursorVisible(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsCursorVisible(); }
+bool CC_STDCALL HookIsCursorFixed(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsCursorFixed(); }
+bool CC_STDCALL HookIsHardwareEngine(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsHardwareEngine(); }
+bool CC_STDCALL HookIsHardwareRenderingPossible(IGfxEngine *self)
+{
+    return RebuiltGfxEngine::From(self)->IsHardwareRenderingPossible();
+}
+bool CC_STDCALL HookIsSoftwareRenderingPossible(IGfxEngine *self)
+{
+    return RebuiltGfxEngine::From(self)->IsSoftwareRenderingPossible();
+}
 
 struct GfxHook {
     uintptr_t addr;         /* original entry (GfxEngine.dll, image base 0x18C00000) */
@@ -80,6 +91,11 @@ const GfxHook kGfxHooks[] = {
     {0x18C06B30, {0x8B, 0x0D, 0xF4, 0x64, 0xC6}, (void *)HookIsGfxEngineRebuilded, "IsGfxEngineRebuilded"},
     {0x18C0FA30, {0xA1, 0xAC, 0x8F, 0xC3, 0x18}, (void *)HookGetCursorShape, "GetCursorShape"},
     {0x18C06D20, {0x8A, 0x44, 0x24, 0x08, 0xA2}, (void *)HookEnableIconLayer, "EnableIconLayer"},
+    {0x18C0FA50, {0xA0, 0xA8, 0x8F, 0xC3, 0x18}, (void *)HookIsCursorVisible, "IsCursorVisible"},
+    {0x18C0FB40, {0xA0, 0xB0, 0x65, 0xC6, 0x18}, (void *)HookIsCursorFixed, "IsCursorFixed"},
+    {0x18C05CA0, {0x8B, 0x44, 0x24, 0x04, 0x8A}, (void *)HookIsHardwareEngine, "IsHardwareEngine"},
+    {0x18C02010, {0x8B, 0x44, 0x24, 0x04, 0x8A}, (void *)HookIsHardwareRenderingPossible, "IsHardwareRenderingPossible"},
+    {0x18C02020, {0x8B, 0x44, 0x24, 0x04, 0x8A}, (void *)HookIsSoftwareRenderingPossible, "IsSoftwareRenderingPossible"},
 };
 
 const unsigned kHookCount = sizeof kGfxHooks / sizeof kGfxHooks[0];
@@ -105,7 +121,8 @@ bool S4R_GfxInstallHooks(unsigned char *base)
         return false;
     }
 
-    char skip[256] = {};
+    /* a list longer than the buffer comes back empty from GetEnvironmentVariableA, so the buffer is generous */
+    char skip[2048] = {};
     GetEnvironmentVariableA("S4REBUILD_SKIP", skip, sizeof skip);
 
     /* check first: nothing is written unless every entry is as expected */
