@@ -7,6 +7,7 @@
 #include "game/CPileManager.hpp"
 #include "game/roles/settlers/CThiefRole.hpp"
 #include "game/roles/GoalTable.hpp"
+#include "game/CSelection.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/CPileManager.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
@@ -526,7 +527,7 @@ void ReportCall(uint16_t id, int x, int y)
 /* 0x4AF230 (thiscall on ROLE_TAIL_OBJECT, one argument: the settler's id; ret 4) */
 void TailCall(uint16_t id)
 {
-    ((void(CC_THISCALL *)(void *, int))0x004AF230)(ROLE_TAIL_OBJECT, id);
+    S4R_CSelection_RemoveId(game::CSelection::Instance(), id); /* 0x4AF230, rebuilt in game/CSelection.cpp */
 }
 
 /* the AI manager's virtual call at slot 0x2C (11): (event type, owner, the settler's id, the value); the original pushes

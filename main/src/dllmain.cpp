@@ -202,6 +202,7 @@
 #include "game/roles/settlers/CHunterRole.hpp"
 #include "game/roles/settlers/CPioneerRole.hpp"
 #include "game/roles/GoalTable.hpp"
+#include "game/CSelection.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/jobs/CJobGate.hpp"
 #include "game/CBuilding.hpp"
@@ -1130,6 +1131,7 @@ static const hooks::Hook kHooks[] = {
     {0x00454010, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_GoalTable_SendOwnGoal, "GoalTable::SendOwnGoal"},
     {0x00454040, {0x56, 0x8B, 0xF1, 0x33, 0xC9}, (void *)S4R_GoalTable_SendIndexed, "GoalTable::SendIndexed"},
     {0x0045E190, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CThiefRole_HandleEvent, "CThiefRole::HandleEvent"},
+    {0x004AF230, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CSelection_RemoveId, "CSelection::RemoveId"},
     {0x00470C70, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_ObjectBase_SetTaskByManager, "ObjectBase::SetTaskByManager"},
     {0x00470CA0, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_ObjectBase_ClearTaskByManager, "ObjectBase::ClearTaskByManager"},
     {0x004729F0, {0x8B, 0x41, 0x14, 0xF6, 0xC4}, (void *)S4R_ObjectBase_UnregisterUnlessHeld, "ObjectBase::UnregisterUnlessHeld"},
