@@ -1,4 +1,4 @@
-/* CThiefRole.cpp - CThiefRole (CThiefRole.hpp): 0x45E160 (QueueStep, slot 9), 0x45DE70 (LogicStep, slot 10),
+/* CThiefRole.cpp - CThiefRole (CThiefRole.hpp): 0x45D7F0 (Construct), 0x45E160 (QueueStep, slot 9), 0x45DE70 (LogicStep, slot 10),
    0x45DC40 (Release, slot 16), 0x45DBD0 (Assign, slot 11), 0x45DC10 (CreateTask, slot 5), 0x45D880 (ScalarDelete, slot 2),
    0x45D870 (Slot0Value, slot 0), 0x45D860 (RoleId, slot 18) */
 #include "s4.h"
@@ -63,6 +63,25 @@ int HalfOfByte6Thief(int b6)
     return (b6 - sign) >> 1;
 }
 
+}
+
+/* 0x45D7F0 (thiscall, no arguments; ret 0; returns this) */
+CThiefRole *CThiefRole::Construct()
+{
+    ISelectableSettlerRole::Construct();
+    char *s = reinterpret_cast<char *>(this);
+    /* the original copies the byte [esp+0x0B] of its own frame into +0x30; no instruction writes that slot, so the value is
+       undefined (BUGS.md row 138). The rebuild stores 0. */
+    kind30 = 0;
+    void *sentinel = game_new(0x20);
+    *(void **)sentinel = sentinel;
+    *(void **)((char *)sentinel + 4) = sentinel;
+    list34 = sentinel;
+    count38 = 0;
+    *(void **)s = (void *)0x005C98C0;
+    count3C = 0;
+    carry40 = 0;
+    return this;
 }
 
 /* 0x45D870 (thiscall, no arguments; ret 0) */
@@ -249,6 +268,11 @@ bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
 
 }
 }
+}
+
+CC_THISCALL game::roles::settlers::CThiefRole *S4R_CThiefRole_Construct(game::roles::settlers::CThiefRole *self)
+{
+    return self->Construct();
 }
 
 CC_THISCALL int S4R_CThiefRole_RoleId(game::roles::settlers::CThiefRole *self)

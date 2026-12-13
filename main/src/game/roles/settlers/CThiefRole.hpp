@@ -1,5 +1,6 @@
 /* game/roles/settlers/CThiefRole.hpp - the thief settler role (RTTI CThiefRole, vtable 0x5C98C0, role id 0x13 = THIEF), see s4.h.
-   Rebuilt: the queue step (slot 9, 0x45E160), the logic step (slot 10, 0x45DE70, states 7, 10, 14, 17, 21, 22, 24),
+   Rebuilt: the constructor (0x45D7F0, the default one that CSettlerCensus::CreateRole calls; the loader constructor is 0x45D900),
+   the queue step (slot 9, 0x45E160), the logic step (slot 10, 0x45DE70, states 7, 10, 14, 17, 21, 22, 24),
    the release (slot 16, 0x45DC40), the assign (slot 11, 0x45DBD0), the task creation (slot 5, 0x45DC10), the scalar
    deleting destructor (slot 2), and slots 0 and 18.
    Still the original code: the handler (slot 14, 0x45E190: jump table on the event type), slot 7 (0x45DCC0, the
@@ -11,7 +12,7 @@
 #include "game/roles/SettlerRoleId.hpp"
 #include "msvc6.h"
 #include "game/ObjectBase.hpp"
-#include "game/roles/ISettlerRole.hpp"
+#include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
 
 /* CThiefRole.cpp */
@@ -20,8 +21,13 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CThiefRole : public ISettlerRole {
+class CThiefRole : public ISelectableSettlerRole {
 public:
+    /* 0x45D7F0 (thiscall, no arguments; ret 0; returns this): the default constructor. ISelectableSettlerRole::Construct
+       (0x452C70), the byte +0x30 (copied from an unwritten frame byte, BUGS.md row 138; stored as 0 here), the list
+       sentinel of 0x20 bytes at +0x34, dword +0x38 = 0, the vtable 0x5C98C0, dword +0x3C = 0, byte +0x40 = 0. */
+    CThiefRole *Construct();
+
     /* 0x45D860 (slot 18, thiscall, no arguments; ret 0): the role id of the thief (0x13) */
     int RoleId() const { return static_cast<int>(game::roles::SettlerRoleId::THIEF); }
 
@@ -54,7 +60,7 @@ public:
     bool Release(game::simulation::ObjectBase *settler, int value);
 
     /* the role's own fields (from +0x30) */
-    uint8_t  kind30;     /* +0x30: the kind byte given by the factory (the argument of the loader constructor) */
+    uint8_t  kind30;     /* +0x30: the kind byte (the loader constructor takes it from its argument; the default constructor leaves it 0, BUGS.md row 138) */
     uint8_t  pad31[3];   /* +0x31 to +0x33 */
     void    *list34;     /* +0x34: the list head (a 0x20-byte node with self pointers) */
     uint32_t count38;    /* +0x38: the number of entries of the list */
@@ -77,6 +83,7 @@ static_assert(offsetof(CThiefRole, carry40) == 0x40, "carry40");
 }
 
 /* the hook entries (thiscall) */
+game::roles::settlers::CThiefRole *CC_THISCALL S4R_CThiefRole_Construct(game::roles::settlers::CThiefRole *self);
 int CC_THISCALL S4R_CThiefRole_RoleId(game::roles::settlers::CThiefRole *self);
 uint32_t CC_THISCALL S4R_CThiefRole_Slot0Value(game::roles::settlers::CThiefRole *self);
 game::roles::settlers::CThiefRole *CC_THISCALL S4R_CThiefRole_ScalarDelete(game::roles::settlers::CThiefRole *self, unsigned flags);
