@@ -48,6 +48,27 @@ CSlaveRole *CSlaveRole::Construct()
     return this;
 }
 
+/* 0x45A2F0 (thiscall, one argument: the stream; ret 4; returns this). Steps, as the original:
+   1. The base loader ISettlerRole::Load (0x458710) on this and the stream.
+   2. The vtable 0x5C9504 at +0.
+   3. The version (unsigned) must be 1, else the settler exception (ThrowSettlerLoadError).
+   4. The ints +0x2C, +0x30 and +0x34 from the stream. */
+CSlaveRole &CSlaveRole::Load(msvc6::IStream &stream)
+{
+    game::roles::ISettlerRole::Load(stream);
+    *reinterpret_cast<uintptr_t *>(this) = SLAVE_VTABLE;
+
+    unsigned version = 0;
+    stream >> &version;
+    if (version != 1)
+        game::roles::ThrowSettlerLoadError();
+
+    stream >> reinterpret_cast<int *>(&Dword2C());
+    stream >> reinterpret_cast<int *>(&field30);
+    stream >> reinterpret_cast<int *>(&field34);
+    return *this;
+}
+
 /* 0x45A2C0 (thiscall, one argument: the flags; ret 4) */
 CSlaveRole *CSlaveRole::ScalarDelete(unsigned flags)
 {
@@ -202,4 +223,12 @@ CC_THISCALL uint8_t S4R_CSlaveRole_Release(game::roles::settlers::CSlaveRole *se
     auto result = self->Release(settler, value);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* hook entry: 0x45A2F0 (thiscall, one argument: the stream; ret 4); returns the role */
+CC_THISCALL void *S4R_CSlaveRole_Load(game::roles::settlers::CSlaveRole *self, void *stream)
+{
+    self->Load(*(msvc6::IStream *)stream);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }

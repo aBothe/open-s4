@@ -1,6 +1,7 @@
 /* game/roles/settlers/CSlaveRole.hpp - the slave's settler role (RTTI CSlaveRole, vtable 0x5C9504), see s4.h.
    The object is 0x38 bytes (the factory at 0x4561B0 pushes 0x38): the 0x30 bytes of ISettlerRole, then two dwords.
-   Rebuilt: the constructor 0x45A270, the scalar deleting destructor 0x45A2C0 and the slots 0 and 18 (TypeId, Kind),
+   Rebuilt: the constructor 0x45A270, the stream constructor 0x45A2F0, the scalar deleting destructor 0x45A2C0 and the
+   slots 0 and 18 (TypeId, Kind),
    3 (CleanWalk), 5 (CreateWalk), 11 (Reset), 15 (Slot15), 16 (Release) and 19 (IsFree). The other own slots (1, 7, 8,
    9, 10, 14, 33) are still the original code (see CSlaveRole.cpp). */
 #ifndef S4R_CSLAVEROLE_HPP
@@ -22,6 +23,11 @@ public:
     /* 0x45A270 (thiscall, no arguments; ret 0; returns this): the constructor. It calls the ISettlerRole constructor
        0x4586C0, stores the vtable and sets the two dwords (-1 at +0x2C, -1 at +0x30, 0 at +0x34) */
     CSlaveRole *Construct();
+
+    /* 0x45A2F0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor. ISettlerRole::Load (0x458710)
+       first, then the vtable 0x5C9504 at +0x00; the version (unsigned) must be 1, else the settler exception; then the ints
+       +0x2C, +0x30 and +0x34 from the stream */
+    CSlaveRole &Load(msvc6::IStream &stream);
 
     /* 0x45A2C0 (slot 2, thiscall, one argument: the flags; ret 4): the scalar deleting destructor. The base destructor
        0x45A2E0 (ISettlerRole's, vtable 0x5C67A8) runs, then the object is freed when bit 0 of the flags is set */
@@ -80,5 +86,6 @@ void CC_THISCALL S4R_CSlaveRole_Reset(game::roles::settlers::CSlaveRole *self, g
 uint8_t CC_THISCALL S4R_CSlaveRole_Slot15(game::roles::settlers::CSlaveRole *self, int unused);
 int CC_THISCALL S4R_CSlaveRole_IsFree(game::roles::settlers::CSlaveRole *self);
 uint8_t CC_THISCALL S4R_CSlaveRole_Release(game::roles::settlers::CSlaveRole *self, game::simulation::ObjectBase *settler, int value);
+void *CC_THISCALL S4R_CSlaveRole_Load(game::roles::settlers::CSlaveRole *self, void *stream);
 
 #endif
