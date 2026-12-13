@@ -508,6 +508,51 @@ void RebuiltGfxEngine::FixCursor(bool fix, bool hide)
     GAME_VAR(uint8_t, 0x18C665B0) = 1;
 }
 
+/* 0x18C0F850: the frame. A minimised window or the 0x18C40A5C flag ends with success. Without the device, or with
+ * flag718 set, it ends with failure. With renderSetupFlag clear, the frame goes to the original blit 0x18C0EA50.
+ * Otherwise the render surface (wrap3C, 0 to w x h, w and h capped at 640 x 480) is blitted to the primary surface
+ * (wrap44) at (0x18C38FE0, 0x18C38FE4): IDirectDrawSurface::Blt through the wrapper's slot 0x14, DDBLT_WAIT, with the
+ * global DDBLTFX at 0x18C66490. A failed blit is reported. */
+bool RebuiltGfxEngine::ShowFrame()
+{
+    if (user32::IsIconic(RenderConfig().hwnd))
+        return true;
+    if (GAME_VAR(uint32_t, 0x18C40A5C) != 0)
+        return true;
+    GfxDevice *dev = GfxDevice::Current();
+    if (dev == NULL) {
+        GFX_TRACE("GFX ENGINE: Call to ShowFrame without initializing the engine!");
+        return false;
+    }
+    if (dev->flag718 != 0)
+        return false;
+    if (renderSetupFlag == 0)
+        return DeviceRenderFrame(dev);
+    if (dev->wrap3C == NULL || dev->wrap44 == NULL) {
+        /* the original passes the engine pointer as the error code on this path */
+        ReportError((uint32_t)(uintptr_t)this, "BlitFinalRenderSurfaceToPrimary");
+        return false;
+    }
+    uint32_t w = (uint32_t)RenderConfig().width;
+    if (w >= 0x280)
+        w = 0x280;
+    uint32_t h = (uint32_t)RenderConfig().height;
+    if (h >= 0x1E0)
+        h = 0x1E0;
+    const int32_t x0 = GAME_VAR(int32_t, 0x18C38FE0);
+    const int32_t y0 = GAME_VAR(int32_t, 0x18C38FE4);
+    const RECT src = {0, 0, (LONG)w, (LONG)h};
+    const RECT dst = {x0, y0, x0 + (LONG)w, y0 + (LONG)h};
+    void **vt = *(void ***)dev->wrap44;
+    const uint32_t hr = ((uint32_t(CC_THISCALL *)(void *, const RECT *, void *, const RECT *, uint32_t, void *))vt[0x14 / 4])(
+        dev->wrap44, &dst, dev->wrap3C, &src, 0x200 /* DDBLT_WAIT */, (void *)(uintptr_t)0x18C66490);
+    if (hr != 0) {
+        ReportError(hr, "BlitFinalRenderSurfaceToPrimary");
+        return false;
+    }
+    return true;
+}
+
 /* 0x18C0FA50 */
 bool RebuiltGfxEngine::IsCursorVisible()
 {

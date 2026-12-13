@@ -50,6 +50,9 @@ inline void DeviceDtor(void *self)                                              
 { ((void(CC_THISCALL *)(void *))0x18C0EF70)(self); }
 inline void DeviceCleanup(void *self)                                                  /* 0x18C01E90, thiscall */
 { ((void(CC_THISCALL *)(void *))0x18C01E90)(self); }
+/* 0x18C0EA50, thiscall (ecx = the device), no stack arguments: the frame blit of the non-surface path (not rebuilt yet) */
+inline bool DeviceRenderFrame(void *device)
+{ return ((bool(CC_THISCALL *)(void *))0x18C0EA50)(device); }
 
 /* installs the hooks above into GfxEngine.dll mapped at base (GfxEngineHooks.cpp); once per process */
 bool S4R_GfxInstallHooks(unsigned char *base);

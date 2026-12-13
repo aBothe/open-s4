@@ -114,6 +114,10 @@ void CC_STDCALL HookFixCursor(IGfxEngine *self, bool fix, bool hide)
 {
     RebuiltGfxEngine::From(self)->FixCursor(fix, hide);
 }
+bool CC_STDCALL HookShowFrame(IGfxEngine *self)
+{
+    return RebuiltGfxEngine::From(self)->ShowFrame();
+}
 bool CC_STDCALL HookIsCursorVisible(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsCursorVisible(); }
 bool CC_STDCALL HookIsCursorFixed(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsCursorFixed(); }
 bool CC_STDCALL HookIsHardwareEngine(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsHardwareEngine(); }
@@ -166,6 +170,7 @@ const GfxHook kGfxHooks[] = {
     {0x18C07E90, {0x83, 0xEC, 0x08, 0xDB, 0x44}, (void *)HookGetRenderHeight, "GetRenderHeight"},
     {0x18C0F9A0, {0x56, 0x8B, 0x74, 0x24, 0x10}, (void *)HookSetCursorShape, "SetCursorShape"},
     {0x18C0FA60, {0xA1, 0xF4, 0x64, 0xC6, 0x18}, (void *)HookFixCursor, "FixCursor"},
+    {0x18C0F850, {0xA1, 0xD4, 0x8F, 0xC3, 0x18}, (void *)HookShowFrame, "ShowFrame"},
 };
 
 const unsigned kHookCount = sizeof kGfxHooks / sizeof kGfxHooks[0];
