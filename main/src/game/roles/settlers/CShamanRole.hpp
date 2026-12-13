@@ -4,7 +4,7 @@
    CSoldierRole and are not rebuilt here. The fields of the second base (+0x34..+0x4F) are not known.
    Rebuilt: the constructor 0x459AF0, the stream constructor 0x459B80, the body of the destructor 0x459B60, the scalar
    deleting destructor 0x459B40 and the slots 0 and 18 (TypeId, Kind), 1 (Dump), 5 (CreateWalk), 11 (BeginWalk), 16 (Release) and
-   22 (SecondaryBase). The other own slots are still the original code (see CShamanRole.cpp). */
+   22 (SecondaryBase), and the goal check 0x459ED0 (CheckFlyingGoal, the nested helper of slot 7). The other own slots are still the original code (see CShamanRole.cpp). */
 #ifndef S4R_CSHAMANROLE_HPP
 #define S4R_CSHAMANROLE_HPP
 
@@ -44,6 +44,11 @@ public:
        then writes the tag 3 and the fields +0x64 (unsigned), +0x6C, +0x70 (ints) and +0x68 (unsigned), each between spaces */
     void Dump(msvc6::OStream &stream);
 
+    /* 0x459ED0 (thiscall, one argument: the settler; ret 4; returns 0, 1 or 2): checks the goal flying entity (the
+       manakopter the shaman follows) and clears the goal when it is gone. Called by the goal code (slot 7, 0x459D10, not
+       rebuilt yet). See CShamanRole.cpp for the meaning of the return values */
+    int CheckFlyingGoal(game::simulation::ObjectBase *settler);
+
     /* 0x459B30 (slot 0, thiscall; ret 0): the role's type id (the global at 0x62BEC4) */
     int TypeId();
 
@@ -74,9 +79,11 @@ public:
     uint8_t  pad54[0x5C - 0x54];   /* +0x54..+0x5B (not known) */
     void    *field5C;         /* +0x5C: a pointer to an object (CSettler-like target); meaning not known */
     uint8_t *goalEntry;       /* +0x60: the goal table entry of the walk (GoalTable::Entry) */
-    int32_t  field64;         /* +0x64: set to 0 by the constructor, read by the stream constructor */
-    int32_t  field68;         /* +0x68: set to 0 by the constructor */
-    int32_t  field6C;         /* +0x6C: set to the global at 0x731DD8 by the constructor */
+    /* The goal flying entity (a manakopter, the only flying object the shaman follows; the user's hypothesis, supported by
+       0x459ED0 which looks the entity up with FlyingEntityOfId): its id, its serial and the state (-1 when none). */
+    int32_t  goalFlyingId;    /* +0x64: the id of the goal flying entity (0 when none); set to 0 by the constructor */
+    int32_t  goalFlyingSerial;/* +0x68: the serial the goal entity had when it was chosen; set to 0 by the constructor */
+    int32_t  goalState;       /* +0x6C: -1 when no goal; set to the global at 0x731DD8 by the constructor */
     int32_t  field70;         /* +0x70: set to 0 by the constructor */
 };
 
@@ -98,5 +105,6 @@ uint8_t CC_THISCALL S4R_CShamanRole_Release(game::roles::settlers::CShamanRole *
 void *CC_THISCALL S4R_CShamanRole_SecondaryBase(game::roles::settlers::CShamanRole *self);
 void *CC_THISCALL S4R_CShamanRole_Load(game::roles::settlers::CShamanRole *self, void *stream);
 void CC_THISCALL S4R_CShamanRole_Dump(game::roles::settlers::CShamanRole *self, void *stream);
+int CC_THISCALL S4R_CShamanRole_CheckFlyingGoal(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 
 #endif

@@ -31,6 +31,8 @@
 #define ORIG_45B2D0  ((void (CC_THISCALL *)(void *))0x0045B2D0)   /* ret 0: the second base's destructor body (the original's tail jump) */
 #define ORIG_45B350  ((void (CC_THISCALL *)(void *, void *))0x0045B350)   /* ret 4: the soldier's stream loader (hooked; CSoldierRole::Load) */
 #define ORIG_45B590  ((void (CC_THISCALL *)(void *, void *))0x0045B590)   /* ret 4: the base's debug dump (not rebuilt) */
+#define ORIG_476070  ((void (CC_THISCALL *)(void *, int, int))0x00476070) /* ret 8: a goal update of the manager at 0xA32A2C (not rebuilt) */
+#define ORIG_420290  ((int (CC_THISCALL *)(void *))0x00420290)           /* ret 0: a cell index of an object (not rebuilt) */
 
 #define SHAMAN_VTABLE          0x005C93A8   /* the primary vtable (+0x00) */
 #define SHAMAN_VTABLE_BASE2    0x005C9390   /* the second base's vtable (+0x30) */
@@ -56,9 +58,9 @@ CShamanRole *CShamanRole::Construct()
     ORIG_45B200(this);
     *reinterpret_cast<uintptr_t *>(this) = SHAMAN_VTABLE;
     secondaryVtbl = reinterpret_cast<void *>(SHAMAN_VTABLE_BASE2);
-    field64 = 0;
-    field68 = 0;
-    field6C = SHAMAN_INIT_6C;
+    goalFlyingId = 0;
+    goalFlyingSerial = 0;
+    goalState = SHAMAN_INIT_6C;
     field70 = 0;
     return this;
 }
@@ -77,11 +79,11 @@ CShamanRole &CShamanRole::Load(msvc6::IStream &stream)
     unsigned version = 0;
     stream >> &version;
     if (version == 2 || version == 3) {
-        stream >> reinterpret_cast<unsigned *>(&field64);
-        stream >> reinterpret_cast<int *>(&field6C);
+        stream >> reinterpret_cast<unsigned *>(&goalFlyingId);
+        stream >> reinterpret_cast<int *>(&goalState);
         stream >> reinterpret_cast<int *>(&field70);
         if (version == 3)
-            stream >> reinterpret_cast<unsigned *>(&field68);
+            stream >> reinterpret_cast<unsigned *>(&goalFlyingSerial);
     } else if (version != 1) {
         game::roles::ThrowSettlerLoadError();
     }
@@ -96,10 +98,52 @@ void CShamanRole::Dump(msvc6::OStream &stream)
 {
     ORIG_45B590(this, &stream);
     stream << ' ' << 3u << ' ';
-    stream << ' ' << static_cast<unsigned>(field64) << ' ';
-    stream << ' ' << field6C << ' ';
+    stream << ' ' << static_cast<unsigned>(goalFlyingId) << ' ';
+    stream << ' ' << goalState << ' ';
     stream << ' ' << field70 << ' ';
-    stream << ' ' << static_cast<unsigned>(field68) << ' ';
+    stream << ' ' << static_cast<unsigned>(goalFlyingSerial) << ' ';
+}
+
+/* 0x459ED0 (thiscall, one argument: the settler; ret 4; returns 0, 1 or 2). Checks the goal flying entity (the shaman's
+   goalFlyingId and goalFlyingSerial). If the entity still exists with the same serial, returns 0. Otherwise the goal is
+   cleared (id and serial 0, state -1) and the settler's kind manager (0x64F0C0, vtable slot 6 with the settler's kind
+   byte20 >> 4) gives an object: when there is none, the original 0x476070 runs with the settler's id and returns 2. When
+   there is one, the cell of that object (0x420290) and the cell of the settler's position (the map width 0x6829A8 and the
+   cell table at 0x681DFC) are compared by the low word of their 20-byte records (table 0x9040FC): equal returns 1, otherwise
+   0x476070 runs and it returns 2. (The meaning of the tables and the manager is a guess.) */
+int CShamanRole::CheckFlyingGoal(game::simulation::ObjectBase *settler)
+{
+    game::simulation::ObjectBase *goal = game::simulation::FlyingEntityOfId(goalFlyingId);
+    if (goal != nullptr && goal->serial == goalFlyingSerial)
+        return 0;
+    goalFlyingId = 0;
+    goalFlyingSerial = 0;
+    goalState = -1;
+
+    void *manager = *reinterpret_cast<void **>(0x0064F0C0);
+    void **vtbl = *reinterpret_cast<void ***>(manager);
+    void *obj = reinterpret_cast<void *(CC_THISCALL *)(void *, int)>(vtbl[6])(manager, settler->byte20 >> 4);
+    if (obj == nullptr) {
+        ORIG_476070(*reinterpret_cast<void **>(0x00A32A2C), settler->id, 0);
+        return 2;
+    }
+
+    int cellOfObject = ORIG_420290(obj);
+    const uint16_t *cells = *reinterpret_cast<const uint16_t **>(0x00681DFC);
+    uint16_t objectRegion = cells[cellOfObject];
+
+    int width = GAME_VAR(int, 0x006829A8);
+    int x = settler->pos & 0xFFFF;
+    int y = settler->pos >> 16;
+    uint16_t positionRegion = cells[y * width + x];
+
+    const uint32_t *records = reinterpret_cast<const uint32_t *>(0x009040FC);
+    uint32_t a = records[positionRegion * 5];
+    uint32_t b = records[objectRegion * 5];
+    if (((a ^ b) & 0xFFFF) == 0)
+        return 1;
+    ORIG_476070(*reinterpret_cast<void **>(0x00A32A2C), settler->id, 0);
+    return 2;
 }
 
 /* 0x459B60 (thiscall; ret 0). The original jumps to the second base's destructor body (0x45B2D0); here it is called. */
@@ -244,6 +288,13 @@ CC_THISCALL void S4R_CShamanRole_BeginWalk(game::roles::settlers::CShamanRole *s
 CC_THISCALL uint8_t S4R_CShamanRole_Release(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler, int value)
 {
     auto result = self->Release(settler, value);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL int S4R_CShamanRole_CheckFlyingGoal(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
+{
+    auto result = self->CheckFlyingGoal(settler);
     S4R_NO_TAIL_JUMP();
     return result;
 }
