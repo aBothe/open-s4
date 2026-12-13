@@ -1,0 +1,35 @@
+/* msvc6_deque.cpp - the hook entries of the deque steps of msvc6_deque.h (uint16_t elements). Each entry is the original
+   address's calling convention: thiscall, with the arguments the original takes (ret 0, 4, 0x24). */
+#include "msvc6.h"
+#include "msvc6_deque.h"
+
+void CC_THISCALL S4R_DequeIncrement(msvc6::DequeIterator<uint16_t> *self)   /* 0x477D70 */
+{
+    self->Increment();
+}
+
+void CC_THISCALL S4R_DequeDecrement(msvc6::DequeIterator<uint16_t> *self)   /* 0x478A40 */
+{
+    self->Decrement();
+}
+
+void CC_THISCALL S4R_DequeAdd(msvc6::DequeIterator<uint16_t> *self, int n)  /* 0x4781F0 */
+{
+    self->Add(n);
+}
+
+void CC_THISCALL S4R_DequePopFront(msvc6::DequeRecord<uint16_t> *self)      /* 0x4780A0 */
+{
+    self->PopFront();
+}
+
+void CC_THISCALL S4R_DequePopBack(msvc6::DequeRecord<uint16_t> *self)       /* 0x478130 */
+{
+    self->PopBack();
+}
+
+void CC_THISCALL S4R_DequeErase(msvc6::DequeRecord<uint16_t> *self, msvc6::DequeIterator<uint16_t> *result,
+                                msvc6::DequeIterator<uint16_t> first, msvc6::DequeIterator<uint16_t> last)  /* 0x477A30 */
+{
+    self->Erase(result, first, last);
+}
