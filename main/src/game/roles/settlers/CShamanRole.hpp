@@ -44,6 +44,10 @@ public:
        then writes the tag 3 and the fields +0x64 (unsigned), +0x6C, +0x70 (ints) and +0x68 (unsigned), each between spaces */
     void Dump(msvc6::OStream &stream);
 
+    /* 0x459D10 (slot 7, thiscall, one argument: the settler; ret 4): the goal step (a state switch over the goal fields
+       +0x50, +0x6C, +0x70 and the goal flying entity). See CShamanRole.cpp */
+    void GoalStep(game::simulation::ObjectBase *settler);
+
     /* 0x459ED0 (thiscall, one argument: the settler; ret 4; returns 0, 1 or 2): checks the goal flying entity (the
        manakopter the shaman follows) and clears the goal when it is gone. Called by the goal code (slot 7, 0x459D10, not
        rebuilt yet). See CShamanRole.cpp for the meaning of the return values */
@@ -106,5 +110,6 @@ void *CC_THISCALL S4R_CShamanRole_SecondaryBase(game::roles::settlers::CShamanRo
 void *CC_THISCALL S4R_CShamanRole_Load(game::roles::settlers::CShamanRole *self, void *stream);
 void CC_THISCALL S4R_CShamanRole_Dump(game::roles::settlers::CShamanRole *self, void *stream);
 int CC_THISCALL S4R_CShamanRole_CheckFlyingGoal(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CShamanRole_GoalStep(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler);
 
 #endif

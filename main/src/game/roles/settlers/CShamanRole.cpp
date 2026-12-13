@@ -33,6 +33,17 @@
 #define ORIG_45B590  ((void (CC_THISCALL *)(void *, void *))0x0045B590)   /* ret 4: the base's debug dump (not rebuilt) */
 #define ORIG_476070  ((void (CC_THISCALL *)(void *, int, int))0x00476070) /* ret 8: a goal update of the manager at 0xA32A2C (not rebuilt) */
 #define ORIG_420290  ((int (CC_THISCALL *)(void *))0x00420290)           /* ret 0: a cell index of an object (not rebuilt) */
+#define ORIG_470C70  ((void (CC_THISCALL *)(void *, int))0x00470C70)     /* ret 4: a settler step (not rebuilt), called with the settler and 1 */
+#define ORIG_4B6E50  ((int (CC_CDECL *)(int, int, int, int, int, int))0x004B6E50) /* ret 0, cdecl: six values (kind, tag, x, y, flags, id); not rebuilt */
+#define ORIG_47B780  ((void (CC_THISCALL *)(void *, void *, int, int))0x0047B780) /* ret 0xC: a step of the second base (not rebuilt) */
+
+#define SHAMAN_GOAL_STEP_A     GAME_VAR(int, 0x00731DA8)  /* subtracted from the goal state for the tag 2 (meaning not known) */
+#define SHAMAN_GOAL_STEP_B     GAME_VAR(int, 0x00731DB8)  /* subtracted from the goal state for the tag 7 (meaning not known) */
+#define SHAMAN_CELL_FLAGS      GAME_VAR(uint8_t *, 0x00681CF0) /* one flag byte per cell (bit 4 resets the goal state) */
+#define SHAMAN_CELL_TABLE      GAME_VAR(uint16_t *, 0x006829A4) /* the object id per cell (word) */
+#define SHAMAN_OBJECT_TABLE    ((game::simulation::ObjectBase *const *)0x00738A4C) /* the object pointers by id */
+#define SHAMAN_MANAGER         GAME_VAR(void *, 0x0065FE28)   /* the manager of the goal positions (vtable slot 3) */
+#define SHAMAN_SECONDARY_NEXT  GAME_VAR(void *, 0x00A32A04)   /* the global whose +0x20 is passed to the second base's step */
 
 #define SHAMAN_VTABLE          0x005C93A8   /* the primary vtable (+0x00) */
 #define SHAMAN_VTABLE_BASE2    0x005C9390   /* the second base's vtable (+0x30) */
@@ -102,6 +113,101 @@ void CShamanRole::Dump(msvc6::OStream &stream)
     stream << ' ' << goalState << ' ';
     stream << ' ' << field70 << ' ';
     stream << ' ' << static_cast<unsigned>(goalFlyingSerial) << ' ';
+}
+
+/* 0x459D10 (slot 7, thiscall, one argument: the settler; ret 4). The goal step. If field50 is set, it is cleared, slot 10
+   runs with the settler, and unless the settler's flags (+0x14) have 0x20000000, 0x470C70 runs with the settler and 1.
+   Otherwise, when the goal state (+0x6C) is positive, the goal position (+0x70) is looked up: its cell, an object of
+   kind 0x10 there with a state 7 or 0x14 (slot 15), and the cell flags of the object (+0x45 > +0x46) give tag 7; else the
+   manager (0x65FE28, slot 3) gives tag 2 or fails. Then 0x4B6E50 (kind, tag, x, y, 0x10000001, the settler's id) decides
+   the goal state step (-0x731DA8 for tag 2, -0x731DB8 for tag 7) and the second base's slot 4 runs and +0x70 is cleared.
+   When the goal state is not positive, a flying goal (+0x64) is checked by 0x459ED0, and a result of 2 ends the step.
+   The tail: when the settler's cell has the flag 4, the goal state is reset to 0x731DD8; then, unless the settler's
+   +0x14 has 0x8000, 0x47B780 runs on the second base with the flag 0x10 when the step was not cancelled. The meaning of
+   the tables and the manager is a guess. */
+void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
+{
+    bool proceed = true;   /* the register bl of the original: 1 unless the step was cancelled */
+
+    if (field50 != 0) {
+        field50 = 0;
+        void **vtbl = *reinterpret_cast<void ***>(this);
+        reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(vtbl[10])(this, settler);
+        if ((settler->field14 & 0x20000000) == 0)
+            ORIG_470C70(settler, 1);
+        return;
+    }
+
+    if (goalState > 0) {
+        if (field70 == 0) {
+            proceed = false;
+        } else {
+            int x = field70 & 0xFFFF;
+            int y = field70 >> 16;
+            int width = GAME_VAR(int, 0x006829A8);
+            uint16_t cell = SHAMAN_CELL_TABLE[y * width + x];
+            game::simulation::ObjectBase *obj = cell != 0 ? SHAMAN_OBJECT_TABLE[cell] : nullptr;
+            int tag = 0;
+            bool manager = true;
+            if (obj != nullptr && static_cast<uint8_t>(obj->kind) == 0x10) {
+                void **ovt = *reinterpret_cast<void ***>(obj);
+                int state = reinterpret_cast<int (CC_THISCALL *)(void *)>(ovt[15])(obj);
+                bool known = state == 7;
+                if (!known) {
+                    ovt = *reinterpret_cast<void ***>(obj);
+                    known = reinterpret_cast<int (CC_THISCALL *)(void *)>(ovt[15])(obj) == 0x14;
+                }
+                if (known) {
+                    uint8_t cl = reinterpret_cast<uint8_t *>(obj)[0x45];
+                    uint8_t al = reinterpret_cast<uint8_t *>(obj)[0x46];
+                    if (cl > al) {
+                        tag = 7;
+                        manager = false;
+                    }
+                }
+            }
+            if (manager) {
+                void *mgr = SHAMAN_MANAGER;
+                void **mvtbl = *reinterpret_cast<void ***>(mgr);
+                int r = reinterpret_cast<int (CC_THISCALL *)(void *, int *, int *, int)>(mvtbl[3])(mgr, &y, &y, 2);
+                if (r == 0) {
+                    proceed = false;
+                    tag = 0;
+                } else {
+                    tag = 2;
+                }
+            }
+            if (tag != 0) {
+                int kind = static_cast<int>(static_cast<uint8_t>(settler->byte20) >> 4);
+                int r = ORIG_4B6E50(kind, tag, field70 & 0xFFFF, field70 >> 16, 0x10000001, settler->id);
+                if (r > 0) {
+                    if (tag == 2)
+                        goalState -= SHAMAN_GOAL_STEP_A;
+                    else
+                        goalState -= SHAMAN_GOAL_STEP_B;
+                    void *secondary = &secondaryVtbl;
+                    void **svtbl = *reinterpret_cast<void ***>(secondary);
+                    reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(svtbl[4])(secondary, settler);
+                    field70 = 0;
+                }
+            }
+        }
+    } else if (static_cast<uint32_t>(goalFlyingId) > 0) {
+        if (CheckFlyingGoal(settler) == 2)
+            return;
+    }
+
+    /* the tail (0x459E74): the settler's cell flag 4 resets the goal state */
+    int spos = settler->pos;
+    int cellIndex = (spos & 0xFFFF) + (spos >> 16) * GAME_VAR(int, 0x006829A8);
+    if (SHAMAN_CELL_FLAGS[cellIndex] & 4)
+        goalState = SHAMAN_INIT_6C;
+    if (settler->field14 & 0x8000)
+        return;
+    int flag = proceed ? 0x10 : 0;
+    void *nextGlobal = SHAMAN_SECONDARY_NEXT;
+    int value = *reinterpret_cast<int *>(static_cast<char *>(nextGlobal) + 0x20);
+    ORIG_47B780(&secondaryVtbl, settler, value, flag);
 }
 
 /* 0x459ED0 (thiscall, one argument: the settler; ret 4; returns 0, 1 or 2). Checks the goal flying entity (the shaman's
@@ -290,6 +396,12 @@ CC_THISCALL uint8_t S4R_CShamanRole_Release(game::roles::settlers::CShamanRole *
     auto result = self->Release(settler, value);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CShamanRole_GoalStep(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
+{
+    self->GoalStep(settler);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL int S4R_CShamanRole_CheckFlyingGoal(game::roles::settlers::CShamanRole *self, game::simulation::ObjectBase *settler)
