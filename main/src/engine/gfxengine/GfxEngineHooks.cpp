@@ -98,6 +98,10 @@ void CC_STDCALL HookSetFoggingUpdateMode(IGfxEngine *self, uint32_t mode)
 {
     RebuiltGfxEngine::From(self)->SetFoggingUpdateMode(mode);
 }
+void CC_STDCALL HookSetFoggingFadingStep(IGfxEngine *self, int32_t step)
+{
+    RebuiltGfxEngine::From(self)->SetFoggingFadingStep(step);
+}
 bool CC_STDCALL HookIsCursorVisible(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsCursorVisible(); }
 bool CC_STDCALL HookIsCursorFixed(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsCursorFixed(); }
 bool CC_STDCALL HookIsHardwareEngine(IGfxEngine *self) { return RebuiltGfxEngine::From(self)->IsHardwareEngine(); }
@@ -146,6 +150,7 @@ const GfxHook kGfxHooks[] = {
     {0x18C06E40, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexWave1, "SetIndexWave1"},
     {0x18C07080, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)HookSetIndexBorderstone, "SetIndexBorderstone"},
     {0x18C07CA0, {0x8B, 0x44, 0x24, 0x08, 0xC7}, (void *)HookSetFoggingUpdateMode, "SetFoggingUpdateMode"},
+    {0x18C07C40, {0x8B, 0x4C, 0x24, 0x08, 0xA1}, (void *)HookSetFoggingFadingStep, "SetFoggingFadingStep"},
 };
 
 const unsigned kHookCount = sizeof kGfxHooks / sizeof kGfxHooks[0];

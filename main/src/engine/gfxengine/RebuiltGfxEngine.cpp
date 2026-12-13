@@ -360,6 +360,25 @@ void RebuiltGfxEngine::SetFoggingUpdateMode(uint32_t mode)
     GAME_VAR(uint32_t, 0x18C3A510) = mode;
 }
 
+/* 0x18C07C40: the step and the fixed value -50000 are stored first; when the step is unchanged the function ends.
+ * Otherwise the fading range widens: 0x18C39080 takes the smaller of itself and 0x18C38700, 0x18C39084 the larger of
+ * itself and 0x18C38704; the step is kept at 0x18C40A64 and the dirty flag at 0x18C3906C is set. (signed compares) */
+void RebuiltGfxEngine::SetFoggingFadingStep(int32_t step)
+{
+    GAME_VAR(int32_t, 0x18CA11F4) = step;
+    GAME_VAR(uint32_t, 0x18C3A510) = 0xFFFF3CB0u;
+    if (step == GAME_VAR(int32_t, 0x18C40A64))
+        return;
+    int32_t lo = GAME_VAR(int32_t, 0x18C38700);
+    if (lo < GAME_VAR(int32_t, 0x18C39080))
+        GAME_VAR(int32_t, 0x18C39080) = lo;
+    int32_t hi = GAME_VAR(int32_t, 0x18C38704);
+    if (hi > GAME_VAR(int32_t, 0x18C39084))
+        GAME_VAR(int32_t, 0x18C39084) = hi;
+    GAME_VAR(int32_t, 0x18C40A64) = step;
+    GAME_VAR(uint8_t, 0x18C3906C) = 1;
+}
+
 /* 0x18C0FA50 */
 bool RebuiltGfxEngine::IsCursorVisible()
 {

@@ -70,6 +70,7 @@ public:
     void SetIndexWave1(uint32_t index, uint8_t value);  /* 0x18C06E40: 0x18C66558 = index, 0x18C66544 = value */
     void SetIndexBorderstone(uint32_t index, uint8_t value); /* 0x18C07080: 0x18C665A4 = index, 0x18C665A0 = value */
     void SetFoggingUpdateMode(uint32_t mode);           /* 0x18C07CA0: 0x18CA11F4 = 0xF, 0x18C3A510 = mode */
+    void SetFoggingFadingStep(int32_t step);            /* 0x18C07C40: see the .cpp (min/max into 0x18C39080/0x18C39084) */
 
     /* the object the game's pointer refers to, for the trampolines (the object is constructed by the hook) */
     static RebuiltGfxEngine *From(IGfxEngine *self) { return static_cast<RebuiltGfxEngine *>(self); }
