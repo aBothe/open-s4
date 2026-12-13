@@ -21,6 +21,10 @@ struct CStatistic {
     void        CopyStartValues();       /* 0x4ba860: once per run: the block at +0xA08 of each of the 9 player records (stride 0x1128) to +0x107C */
     void        Add(int player, int kind, int amount);      /* 0x4b8e30 (ret 0xC): adds the amount to the player's count of the kind */
     void        Subtract(int player, int kind, int amount); /* 0x4b8ea0 (ret 0xC): takes up to the amount off the player's count of the kind */
+    /* 0x4B9020 (thiscall, two stack arguments: the player and the kind; ret 8): counts one event of the player and kind:
+       the count of the (player, kind) pair (stride 0x44A, at +4), the player's total at +0x110 of the block (stride 0x1128),
+       and +0x224 for kind class 0 or +0x228 for the other classes (kinds of class 1, 6, 7 and 14 count only the total). */
+    void        CountEvent(int player, int kind);
 };
 }
 
@@ -30,6 +34,7 @@ void CC_THISCALL S4R_CStatistic_Reset(game::simulation::CStatistic *self);
 void CC_THISCALL S4R_CStatistic_Assign(game::simulation::CStatistic *self, game::simulation::CStatistic *src);
 void CC_THISCALL S4R_CStatistic_Add(game::simulation::CStatistic *self, int player, int kind, int amount);
 void CC_THISCALL S4R_CStatistic_Subtract(game::simulation::CStatistic *self, int player, int kind, int amount);
+void CC_THISCALL S4R_CStatistic_CountEvent(game::simulation::CStatistic *self, int player, int kind);
 
 /* the per-tick update, 0x4ba120 and its parts (CStatistic.cpp) */
 void CC_THISCALL S4R_Statistic_Update(char *self);
