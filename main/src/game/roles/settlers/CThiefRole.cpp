@@ -570,7 +570,7 @@ bool TakenByHelper(CThiefRole *self, game::simulation::ObjectBase *settler, Role
 /* 0x526010 (cdecl, the settler; ret 0): the settler's walk registration */
 void ReregisterWalk(game::simulation::ObjectBase *settler)
 {
-    ((void(CC_CDECL *)(game::simulation::ObjectBase *))0x00526010)(settler);
+    settler->Reregister();
 }
 
 /* 0x455660 (thiscall on ROLE_STAT_OBJECT, three arguments: the settler's id, x, y; ret 0xC): the report of the call event */

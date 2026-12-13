@@ -43,9 +43,7 @@
 #define ORIG_45C600  ((void (CC_THISCALL *)(void *, void *, void *))0x0045C600) /* ret 8: the generic goal event (not rebuilt) */
 #define ORIG_45BF10  ((void (CC_THISCALL *)(void *, void *, int, int, int))0x0045BF10) /* ret 0x10: a goal step with a position (not rebuilt) */
 #define ORIG_479FF0  ((void (CC_THISCALL *)(void *, int))0x00479FF0) /* ret 4: a settler step with the quotient (not rebuilt) */
-#define ORIG_459020  ((void (CC_THISCALL *)(void *, void *, int))0x00459020)   /* ret 8: a role step of the settler with an argument (not rebuilt) */
 #define ORIG_474440  ((void (CC_THISCALL *)(void *, int, int, int, int, int))0x00474440) /* ret 0x14: fills a cell list of the walk (not rebuilt) */
-#define ORIG_46F3D0  ((void *(CC_THISCALL *)(void *, int))0x0046F3D0)      /* ret 4: an object of the table at 0x732BC0 (not rebuilt) */
 
 #define ORIG_454590  ((int (CC_THISCALL *)(void *, int))0x00454590)  /* ret 4: the goal check of the settler by a value; returns the low byte used (not rebuilt) */
 #define ORIG_49A910  ((void (CC_THISCALL *)(void *, int, int))0x0049A910)  /* ret 8: a step of the eco sector (this) with the settler's word +0x0C and 1 (not rebuilt) */
@@ -581,7 +579,8 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     const uint16_t origWord26 = TakeJobField<uint16_t>(settler, 0x26);
     const uint8_t origByte24 = mover->byte24;
     const int32_t argument = field50 != 0 ? field50 : TakeJobField<int32_t>(settler, 0x5C) + 8;
-    ORIG_459020(this, settler, argument);
+    S4R_ISettlerRole_SetCursor(static_cast<game::roles::ISettlerRole *>(this), settler,
+                               reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(argument)));
 
     switch (state) {
     case 7:
@@ -671,7 +670,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
             break;
         }
         case 64: {
-            void *made = ORIG_46F3D0(reinterpret_cast<void *>(0x00732BC0), static_cast<uint16_t>(word20));
+            void *made = S4R_FlyingEntityOfId(static_cast<int>(static_cast<uint16_t>(word20)));
             S4R_IFlyingEntity_AddPassenger(reinterpret_cast<game::simulation::IFlyingEntity *>(made), settler->id);
             break;
         }
