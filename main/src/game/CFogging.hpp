@@ -77,7 +77,7 @@ struct CFogging {
                                 grid bits 3-5 = bits 3-5 of this byte, grid bits 6-7 kept. Reset clears it. */
     int       ruleMode;      /* +0x10: the fog rule of IsCellVisible (FogRule) */
     int       unknown14;     /* +0x14: cleared by Reset (meaning not known) */
-    char      pad18[0x1C - 0x18];
+    int       objectCursor;  /* +0x18: the next index of the object table for ObjectSightPass (0x51a920) */
     int       switchCounter; /* +0x1C: FogRuleSwitchOnCounter switches to the secondary level at 15 */
     char      pad20[0x24 - 0x20];
     int       switchRow;     /* +0x24: FogRuleSwitchOnRow uses the secondary level below this row */
@@ -137,6 +137,12 @@ struct CFogging {
        0x66E5BE + 4 * ring, plus one) lose their secondary level. Then six rings (ring + 1 .. ring + 6) give their cells
        the secondary level 8 * (ring index), lowering only cells above it. Cells outside the map are skipped. */
     void SightRing(int x, int y, uint32_t ring);
+    /* 0x51a920 (ret 4): one of the 32 passes of the sight update. The objects with indices from objectCursor to a
+       limit ((count + 31) / 32 * (arg + 1), at most count) each give their sight ring (SightRing) when the owner test
+       passes. The cursor ends at limit + 1 (and is reset to 0 for arg <= 0). */
+    void ObjectSightPass(int arg);
+    /* one object of ObjectSightPass: the type byte at +0x0A selects the level (see the .cpp) */
+    void ObjectSight(uint8_t *obj, uint32_t owner);
 };
 static_assert(offsetof(CFogging, cells) == 0x08, "CFogging::cells");
 static_assert(offsetof(CFogging, ruleMode) == 0x10, "CFogging::ruleMode");
@@ -170,5 +176,6 @@ void CC_THISCALL S4R_CFogging_AddRevealRecord(game::CFogging *self, uint32_t val
 void CC_THISCALL S4R_CFogging_Spread(game::CFogging *self, int x, int y);
 void CC_THISCALL S4R_CFogging_Stamp(game::CFogging *self, int x, int y, uint32_t level);
 void CC_THISCALL S4R_CFogging_SightRing(game::CFogging *self, int x, int y, uint32_t ring);
+void CC_THISCALL S4R_CFogging_ObjectSightPass(game::CFogging *self, int arg);
 
 #endif

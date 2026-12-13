@@ -335,6 +335,102 @@ void CFogging::SightRing(int x, int y, uint32_t ring)
     }
 }
 
+/* 0x51a920 (ret 4). The owner mask is the local player's bit (flag 0x4C set) or the owner table entry (flag clear). */
+void CFogging::ObjectSightPass(int arg)
+{
+    if (arg <= 0)
+        objectCursor = 0;
+
+    const int local = GAME_VAR(int, 0x007D2080);
+    const uint32_t owner = unknownFlag4C != 0
+        ? ((1u << (local & 31)) >> 1)
+        : GAME_VAR(uint32_t, 0x00807700 + 4u * (uint32_t)local);
+
+    const uint32_t count = GAME_VAR(uint32_t, 0x00778A50);
+    uint32_t limit = ((count + 31u) >> 5) * ((uint32_t)arg + 1u);
+    if (limit > count)
+        limit = count;
+
+    const uint32_t cursor = (uint32_t)objectCursor;
+    if (cursor > limit) {
+        objectCursor = (int)(limit + 1);
+        return;
+    }
+    for (uint32_t i = cursor; i <= limit; i++) {
+        uint8_t *obj = (uint8_t *)GAME_VAR(uint32_t, 0x00738A4C + 4u * i);
+        if (obj != NULL)
+            ObjectSight(obj, owner);
+    }
+    objectCursor = (int)(limit + 1);
+}
+
+/* one object of the pass. Type 8 with the word 0x32 or 0x33 is stamped at level 0x19 without the owner and position
+   tests (the original jumps past them). Other objects need the owner bit of their nibble at +0x20, flag +0x14 bit
+   0x2000000, and a level from their type: 1 (flag +0x14 low nibble set, bit 15 clear; level 0x19 when the word at +0x0C
+   is 0x30, else 0x0F), 2 (0x19), 4 (0x14), 8 (the word at +0x0C, minus 0x1F, indexes the kind table at 0x51AB14: kinds
+   0 and 1 give 0x14 and 0x2D; kinds 2, 3 and 4 give 0x23, 0x28 and 0x2D, each only when the byte at +0x1D of the
+   object at +0x58 is set). Types 3, 5, 6 and 7 do nothing. The stamp needs the position x >= 2 and y >= 2. */
+void CFogging::ObjectSight(uint8_t *obj, uint32_t owner)
+{
+    const uint8_t type = obj[0x0A];
+    const uint16_t word = *(uint16_t *)(obj + 0x0C);
+    const uint32_t flag14 = *(uint32_t *)(obj + 0x14);
+    const uint32_t pos = *(uint32_t *)(obj + 0x18);
+    const int posX = (int)(pos & 0xFFFFu);
+    const int posY = (int)((int32_t)pos >> 16);
+
+    if (type == 8 && (word == 0x32 || word == 0x33)) {
+        if ((flag14 & 0x200000u) == 0)
+            return;
+        SightRing(posX, posY, 0x19);
+        return;
+    }
+
+    const uint32_t bit = (1u << (obj[0x20] >> 4)) >> 1;
+    if ((owner & bit) == 0)
+        return;
+    if ((flag14 & 0x2000000u) == 0)
+        return;
+
+    uint32_t level;
+    switch (type) {
+    case 1:
+        if ((flag14 & 0x0Fu) == 0 || (flag14 & 0x8000u) != 0)
+            return;
+        level = (word == 0x30) ? 0x19u : 0x0Fu;
+        break;
+    case 2:
+        level = 0x19;
+        break;
+    case 4:
+        level = 0x14;
+        break;
+    case 8: {
+        const uint32_t index = (uint32_t)word - 0x1Fu;
+        if (index > 0x11)
+            return;
+        const uint8_t kind = GAME_VAR(uint8_t, 0x0051AB14 + index);
+        const uint8_t *sub = *(uint8_t **)(obj + 0x58);
+        switch (kind) {
+        case 0: level = 0x14; break;
+        case 1: level = 0x2D; break;
+        case 2: if (sub == NULL || sub[0x1D] == 0) return; level = 0x23; break;
+        case 3: if (sub == NULL || sub[0x1D] == 0) return; level = 0x28; break;
+        case 4: if (sub == NULL || sub[0x1D] == 0) return; level = 0x2D; break;
+        default: return;
+        }
+        break;
+    }
+    default:
+        return;
+    }
+
+    if (posX < 2 || posY < 2)
+        return;
+    SightRing(posX, posY, level);
+}
+
+void CC_THISCALL S4R_CFogging_ObjectSightPass(CFogging *self, int arg) { self->ObjectSightPass(arg); }
 void CC_THISCALL S4R_CFogging_SightRing(CFogging *self, int x, int y, uint32_t ring) { self->SightRing(x, y, ring); }
 void CC_THISCALL S4R_CFogging_Spread(CFogging *self, int x, int y) { self->Spread(x, y); }
 void CC_THISCALL S4R_CFogging_Stamp(CFogging *self, int x, int y, uint32_t level) { self->Stamp(x, y, level); }
