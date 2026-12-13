@@ -17,6 +17,7 @@
  * still original; the eco sectors are in CEcoSectorManager.cpp.
  */
 #include "s4.h"
+#include "util/SoldierWatch.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CSoundManager.hpp"
 #include "game/script/CGameScriptManager.hpp"
@@ -410,6 +411,7 @@ bool CC_CDECL S4R_GameRun_Run()
     S4R_Statistic_Update((char *)&CStatistic::Instance());
     Trace((const char *)0x00654A2C); /* "--> End of CGameRun::Run()" */
     TraceSeed();
+    util::SoldierWatchTick(); /* TEST ONLY: debug watch, active only with S4REBUILD_WATCH=1 */
     return true;
 }
 

@@ -13,6 +13,7 @@
 #include "s4.h"
 #include "game/roles/CWarriorBehavior.hpp"
 #include "game/ObjectBase.hpp"
+#include "util/SoldierWatch.hpp"
 
 /* the record table: 100-byte records, one per warrior state (Init indexes it with state * 100) */
 #define WARRIOR_RECORD_TABLE    0x00778A68
@@ -64,6 +65,7 @@ CWarriorBehavior *CWarriorBehavior::Construct()
       vtable slot 2 (thiscall, the target and the value (flags & 0x1060) | 0x2000, callee ret 8). */
 void CWarriorBehavior::Init(game::simulation::ObjectBase *obj, int target, unsigned flags)
 {
+    util::SoldierWatchRegister(obj); /* TEST ONLY: debug watch, active only with S4REBUILD_WATCH=1 */
     unsigned state = static_cast<unsigned>(obj->field14) & 0xF;
     unsigned kind = obj->word0C;
     if (state == 4 || kind == 0x2E) {
