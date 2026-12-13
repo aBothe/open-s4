@@ -1,7 +1,7 @@
 /* game/roles/settlers/CGeologistRole.hpp - the geologist's settler role (RTTI CGeologistRole, vtable 0x5C7424), see s4.h.
    The object is 0x54 bytes (the factory at 0x456081 pushes 0x54): the 0x30 bytes of ISettlerRole, then the fields below.
    The flag word at +0x2C (not named by ISettlerRole) is read and set by the flag functions (slots 23 to 26).
-   Only part of the role is rebuilt: the list at +0x34 (the constructor 0x44C8D0, the destructor body 0x44C980 and the
+   Only part of the role is rebuilt: the list at +0x34 (the constructor is rebuilt; the destructor body 0x44C980 and the
    stream functions 0x44CBD0 / 0x44CA90) and the state machines (slots 3, 7, 9, 10, 14, 17) are still the original code.
    The layout of the list and the counters is from the constructor and the save: see the notes in the .cpp. */
 #ifndef S4R_CGEOLOGISTROLE_HPP
@@ -10,7 +10,7 @@
 #include "msvc6.h"
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
-#include "game/roles/ISettlerRole.hpp"
+#include "game/roles/ISelectableSettlerRole.hpp"
 
 /* CGeologistRole.cpp */
 
@@ -18,8 +18,13 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-class CGeologistRole : public ISettlerRole {
+class CGeologistRole : public ISelectableSettlerRole {
 public:
+    /* 0x44C8D0 (thiscall, no arguments; ret 0; returns this): the constructor. ISelectableSettlerRole::Construct (0x452C70),
+       the byte +0x30 from the frame (BUGS.md row 138; stored as 0 here), the list sentinel of 0x20 bytes at +0x34, the
+       dword +0x38 = 0, the vtable 0x5C7424. */
+    CGeologistRole *Construct();
+
     /* 0x44C950 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629B9C) */
     int TypeId();
 
@@ -51,7 +56,7 @@ public:
     uint16_t &Word2C();
 
     /* the fields after the settler role's 0x30 bytes (constructor 0x44C8D0, the save 0x44CBD0) */
-    uint8_t  byte30;        /* +0x30: the flag of the constructor's argument (the constructor is original) */
+    uint8_t  byte30;        /* +0x30: copied from an unwritten frame byte by the constructor (BUGS.md row 138); 0 */
     void    *listHead;      /* +0x34: the list of the geologist's entries (the sentinel node, original) */
     int      listCount;     /* +0x38: the number of list entries (the destructor clears it) */
     int      field3C;       /* +0x3C: cleared by BeginWalk, written by the walk (original) */
@@ -82,6 +87,7 @@ static_assert(sizeof(CGeologistRole) == 0x54, "the geologist object is 0x54 byte
 }
 
 /* the hook entries (thiscall) */
+game::roles::settlers::CGeologistRole *CC_THISCALL S4R_CGeologistRole_Construct(game::roles::settlers::CGeologistRole *self);
 int CC_THISCALL S4R_CGeologistRole_TypeId(game::roles::settlers::CGeologistRole *self);
 int CC_THISCALL S4R_CGeologistRole_Kind(game::roles::settlers::CGeologistRole *self);
 void CC_THISCALL S4R_CGeologistRole_BeginWalk(game::roles::settlers::CGeologistRole *self, game::simulation::ObjectBase *settler);

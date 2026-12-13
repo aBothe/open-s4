@@ -1,6 +1,6 @@
-/* CGeologistRole.cpp - CGeologistRole (CGeologistRole.hpp): 0x44C950 (TypeId), 0x44C940 (Kind), 0x44CDC0 (BeginWalk),
+/* CGeologistRole.cpp - CGeologistRole (CGeologistRole.hpp): 0x44C8D0 (Construct), 0x44C950 (TypeId), 0x44C940 (Kind), 0x44CDC0 (BeginWalk),
    0x44CE10 (CreateWalk), 0x452D90, 0x452DA0, 0x452DB0, 0x452DD0 (the flag word).
-   Not rebuilt yet (original code, see the header): the constructor 0x44C8D0, the destructor 0x44C960 with its body 0x44C980,
+   Not rebuilt yet (original code, see the header): the destructor 0x44C960 with its body 0x44C980,
    the save 0x44CBD0, the stream constructor 0x44CA90, slot 3 (0x44CD50), slot 7 (0x44CE40, a jump table of states),
    slot 9 (0x44D1B0), slot 10 (0x44CF40), slot 14 (0x44D200), slot 17 (0x452DF0). */
 #include "s4.h"
@@ -18,6 +18,23 @@
 namespace game {
 namespace roles {
 namespace settlers {
+
+/* 0x44C8D0 (thiscall, no arguments; ret 0; returns this) */
+CGeologistRole *CGeologistRole::Construct()
+{
+    ISelectableSettlerRole::Construct();
+    char *s = reinterpret_cast<char *>(this);
+    /* the original copies the byte [esp+0x07] of its own frame into +0x30; no instruction writes that slot, so the value is
+       undefined (BUGS.md row 138). The rebuild stores 0. */
+    *(uint8_t *)(s + 0x30) = 0;
+    void *sentinel = game_new(0x20);
+    *(void **)sentinel = sentinel;
+    *(void **)((char *)sentinel + 4) = sentinel;
+    *(void **)(s + 0x34) = sentinel;
+    *(int32_t *)(s + 0x38) = 0;
+    *(void **)s = (void *)0x005C7424;
+    return this;
+}
 
 /* 0x44C950 (thiscall, no arguments; ret 0) */
 int CGeologistRole::TypeId()
@@ -96,6 +113,11 @@ uint16_t &CGeologistRole::Word2C()
 
 /* the hook thunks end in their own ret N: no tail jump (tools\checkrets.py cannot follow a jump) */
 #define ROLE_NO_TAIL_JUMP() __asm__ __volatile__("" ::: "memory")
+
+CC_THISCALL game::roles::settlers::CGeologistRole *S4R_CGeologistRole_Construct(game::roles::settlers::CGeologistRole *self)
+{
+    return self->Construct();
+}
 
 CC_THISCALL int S4R_CGeologistRole_TypeId(game::roles::settlers::CGeologistRole *self)
 {
