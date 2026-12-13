@@ -32,6 +32,19 @@ enum FogRule {
     FogRuleSwitchOnRow = 2,  /* the secondary level applies to rows below switchRow */
 };
 
+/* One record of CFogging::revealList (24 bytes, the game's heap). The payload is what the append at 0x51b6c0 stores
+   and the save writes: three dwords and a byte. The three dwords are the first three arguments of the append. */
+struct FogRevealNode {
+    FogRevealNode *next;     /* +0x00 */
+    FogRevealNode *prev;     /* +0x04 */
+    uint32_t       value1;   /* +0x08 */
+    uint32_t       value2;   /* +0x0C */
+    uint32_t       value3;   /* +0x10 */
+    uint8_t        level;    /* +0x14 */
+};
+static_assert(offsetof(FogRevealNode, value1) == 0x08, "FogRevealNode::value1");
+static_assert(offsetof(FogRevealNode, level) == 0x14, "FogRevealNode::level");
+
 struct CFogging {
     static CFogging *&Current() { return GAME_VAR(CFogging *, 0x0066063C); } /* the pointer at 0x66063C */
 
@@ -56,7 +69,9 @@ struct CFogging {
     char      pad35[0x38 - 0x35];
     uint32_t  unknown38;     /* +0x38: cleared by SetByte34 (meaning not known) */
     int       sectorRow3C;   /* +0x3C: the sector row; SectorRowsDone compares it with the width / 16 (0x51a450) */
-    char      pad40[0x4C - 0x40];
+    char      pad40[0x44 - 0x40];
+    struct FogRevealNode *revealList; /* +0x44: sentinel head of a circular list of reveal records (see FogRevealNode) */
+    uint32_t  revealCount;   /* +0x48: number of records in revealList */
     uint8_t   unknownFlag4C; /* +0x4C: cleared by Reset (meaning not known) */
     uint8_t   unknownFlag4D; /* +0x4D: cleared by Reset (meaning not known) */
     uint8_t   unknownFlag4E; /* +0x4E: cleared by Reset (meaning not known) */
@@ -88,6 +103,9 @@ struct CFogging {
     void SetByte34(uint32_t value);
     /* 0x51a450 (ret 0): the sector row has reached the map width / 16 */
     bool SectorRowsDone();
+    /* 0x51b6c0 (ret 0x10): appends a reveal record (value1, value2, value3, level) when the local player's bit of the
+       owner table is set for the bit (1 << level) >> 1. The record goes to the end of revealList and revealCount grows. */
+    void AddRevealRecord(uint32_t value1, uint32_t value2, uint32_t value3, uint32_t level);
 };
 static_assert(offsetof(CFogging, cells) == 0x08, "CFogging::cells");
 static_assert(offsetof(CFogging, ruleMode) == 0x10, "CFogging::ruleMode");
@@ -100,6 +118,8 @@ static_assert(offsetof(CFogging, unknownFlag4C) == 0x4C, "CFogging::unknownFlag4
 static_assert(offsetof(CFogging, byte34) == 0x34, "CFogging::byte34");
 static_assert(offsetof(CFogging, unknown38) == 0x38, "CFogging::unknown38");
 static_assert(offsetof(CFogging, sectorRow3C) == 0x3C, "CFogging::sectorRow3C");
+static_assert(offsetof(CFogging, revealList) == 0x44, "CFogging::revealList");
+static_assert(offsetof(CFogging, revealCount) == 0x48, "CFogging::revealCount");
 }
 
 void CC_THISCALL S4R_CFogging_Reset(game::CFogging *self);
@@ -115,5 +135,6 @@ void CC_THISCALL S4R_CFogging_SetFlag4D(game::CFogging *self, uint32_t value);
 void CC_THISCALL S4R_CFogging_CommitFlag4D(game::CFogging *self);
 void CC_THISCALL S4R_CFogging_SetByte34(game::CFogging *self, uint32_t value);
 bool CC_THISCALL S4R_CFogging_SectorRowsDone(game::CFogging *self);
+void CC_THISCALL S4R_CFogging_AddRevealRecord(game::CFogging *self, uint32_t value1, uint32_t value2, uint32_t value3, uint32_t level);
 
 #endif

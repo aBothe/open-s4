@@ -9,6 +9,7 @@
 /* CFogging.cpp - the rebuilt methods of CFogging (CFogging.hpp) */
 #include "s4.h"
 #include "game/CFogging.hpp"
+#include "util/GameHeap.hpp"
 using game::CFogging;
 using game::FogCell;
 using game::FogRule;
@@ -180,6 +181,52 @@ void CC_THISCALL S4R_CFogging_SetFlag4D(CFogging *self, uint32_t value) { self->
 void CC_THISCALL S4R_CFogging_CommitFlag4D(CFogging *self) { self->CommitFlag4D(); }
 void CC_THISCALL S4R_CFogging_SetByte34(CFogging *self, uint32_t value) { self->SetByte34(value); }
 bool CC_THISCALL S4R_CFogging_SectorRowsDone(CFogging *self) { return self->SectorRowsDone(); }
+/* 0x51b6c0 (ret 0x10). The owner test and the list link follow the disassembly:
+   - bit = (1 << level) >> 1 (the shift count is the low five bits of level), tested against the owner table entry of
+     the local player (0x807700 + 4 * g_localPlayer); no match leaves the list as it is.
+   - the node is appended at the tail of the circular list at revealList (node.next = head, node.prev = old tail,
+     head.prev = node, old tail.next = node). The payload is written after the link (+8, +0xC, +0x10 dwords, +0x14 byte)
+     and revealCount grows in both cases where the node was allocated. */
+void CFogging::AddRevealRecord(uint32_t value1, uint32_t value2, uint32_t value3, uint32_t level)
+{
+    const int local = GAME_VAR(int, 0x007D2080);
+    const uint32_t owners = GAME_VAR(uint32_t, 0x00807700 + 4 * (uint32_t)local);
+    const uint32_t bit = (1u << (level & 31u)) >> 1;
+    if ((bit & owners) == 0)
+        return;
+
+    FogRevealNode *node = util::NewBytes<FogRevealNode>(sizeof(FogRevealNode));
+    if (node == NULL)
+        return;
+
+    FogRevealNode *head = revealList;
+    if (head == NULL) {
+        /* the original dereferences the head; an empty list is made circular here */
+        node->next = node;
+        node->prev = node;
+        revealList = node;
+    } else {
+        FogRevealNode *tail = head->prev;
+        if (tail == NULL)
+            tail = node;
+        node->next = head;
+        node->prev = tail;
+        head->prev = node;
+        node->prev->next = node;
+    }
+
+    node->value1 = value1;
+    node->value2 = value2;
+    node->value3 = value3;
+    node->level  = (uint8_t)level;
+    revealCount++;
+}
+
+void CC_THISCALL S4R_CFogging_AddRevealRecord(CFogging *self, uint32_t value1, uint32_t value2, uint32_t value3, uint32_t level)
+{
+    self->AddRevealRecord(value1, value2, value3, level);
+}
+
 void CC_THISCALL S4R_CFogging_Reset(CFogging *self) { self->Reset(); }
 void CC_THISCALL S4R_CFogging_FillLevels(CFogging *self, int arg) { self->FillLevels(arg); }
 bool CC_THISCALL S4R_CFogging_IsCellVisible(CFogging *self, int x, int y) { return self->IsCellVisible(x, y); }

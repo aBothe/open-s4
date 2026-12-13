@@ -960,6 +960,7 @@ static const hooks::Hook kHooks[] = {
     {0x0051A410, {0x8A, 0x51, 0x4D, 0x32, 0xC0}, (void *)S4R_CFogging_CommitFlag4D, "CFogging::CommitFlag4D"},
     {0x0051A430, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_CFogging_SetByte34, "CFogging::SetByte34"},
     {0x0051A450, {0xA1, 0xA8, 0x29, 0x68, 0x00}, (void *)S4R_CFogging_SectorRowsDone, "CFogging::SectorRowsDone"},
+    {0x0051B6C0, {0x83, 0xEC, 0x14, 0x8B, 0xC1}, (void *)S4R_CFogging_AddRevealRecord, "CFogging::AddRevealRecord"},
     {0x0057D720, {0x57, 0x8B, 0xF9, 0x8B, 0x47}, (void *)S4R_CMessageStack_Clear, "CMessageStack::Clear"},
     {0x0057E440, {0x53, 0x8B, 0xD9, 0x57, 0x33}, (void *)S4R_CMessageStacks_ResetPlayer, "CMessageStacks::ResetPlayer"},
     {0x0057E410, {0x56, 0x8B, 0xF1, 0x33, 0xD2}, (void *)S4R_CMessageStacks_SetPlayerFlag, "CMessageStacks::SetPlayerFlag"},
