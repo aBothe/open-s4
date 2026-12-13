@@ -41,8 +41,13 @@
 #define ORIG_4F69B0      S4R_Trace                                                                           /* the trace printf (0x4F69B0) */
 #define ORIG_452FF0(s)   ((uint32_t (CC_STDCALL *)(void *))0x00452FF0)(s)                                    /* stdcall, one argument: the random interval of the settler (not identified) */
 #define ORIG_458C10(s)   ((void (CC_THISCALL *)(void *, void *))0x00458C10)(this, s)                         /* thiscall, one argument: the settler-role base step (not identified) */
+#define ORIG_41A8C0(obj, a) ((void (CC_THISCALL *)(void *, int))0x0041A8C0)(obj, a)                         /* thiscall (ecx = obj), one argument, ret 4: the object's release of the carry (not identified) */
+#define ORIG_470C70(s, v) ((void (CC_THISCALL *)(void *, int))0x00470C70)(s, v)                              /* thiscall (ecx = settler), one argument, ret 4: the settler's value (not identified) */
 
 #define TEXT_TAKEJOB_UNKNOWN ((const char *)0x0062C068)   /* "ThiefRole - TakeJob unknown task" */
+#define TEXT_LOGICUPDATE_WRONG ((const char *)0x0062C040) /* "Thief role wrong task in LogicUpdate" */
+
+#define THIEF_STATE_MOVING    6      /* the walk back: set by the start and walk states of the logic step */
 
 namespace game {
 namespace roles {
@@ -293,6 +298,69 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
     }
 }
 
+/* 0x45DCC0 (thiscall, one argument: the settler; ret 4): the logic update of the states 6 (the walk back), 21 (the carry is
+   handed over) and 22 (the goal); every other state logs the message and copies the carry to byte +0x0B. The byte +6 step
+   of 21 and 22: byte +6 minus the half of byte +7 is stored, and the result (signed) below the half takes the slot 9 step. */
+void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
+{
+    /* byte +6 - (byte +7 >> 1) is stored in byte +6; returns whether the stored value (signed) is below the half */
+    auto stepByte6 = [this](int &half) {
+        half = static_cast<uint8_t>(byte7) >> 1;
+        uint8_t stored = static_cast<uint8_t>(byte6 - half);
+        byte6 = static_cast<int8_t>(stored);
+        return static_cast<int>(static_cast<int8_t>(stored)) < half;
+    };
+
+    switch (state) {
+    case THIEF_STATE_MOVING:   /* 0x45DDDD */
+        At<uint8_t>(settler, 0x45) = 0;
+        BaseStep(settler);
+        byteB = carry40;
+        return;
+
+    case THIEF_STATE_GIVE: {   /* 0x45DD89 */
+        int half = 0;
+        if (stepByte6(half)) {
+            ReleaseStep(settler);
+            byteB = carry40;
+            return;
+        }
+        /* the carry is deposited at the settler's position (the same call as the release), the settler's value is half - 1 */
+        int x = (int)((unsigned)settler->pos & 0xFFFF);
+        int y = settler->pos >> 16;
+        game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)carry40, 1);
+        ORIG_470C70(settler, half - 1);
+        carry40 = 0;
+        byteB = carry40;
+        return;
+    }
+
+    case THIEF_STATE_TARGET: { /* 0x45DCF7 */
+        int half = 0;
+        if (stepByte6(half)) {
+            ReleaseStep(settler);
+            byteB = carry40;
+            return;
+        }
+        if (word14 == 0) {
+            ReleaseVirtual(settler, -1);
+            return;
+        }
+        game::simulation::ObjectBase *obj = g_objects[word14];
+        carry40 = ((uint8_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);   /* slot 15 (0x3C) of the object */
+        ORIG_41A8C0(g_objects[word14], (int)At<uint16_t>(settler, 0x08));
+        ORIG_470C70(settler, half);
+        byteB = carry40;
+        return;
+    }
+
+    default:
+        ORIG_4F69B0(TEXT_LOGICUPDATE_WRONG);
+        byteB = carry40;
+        return;
+    }
+}
+
 /* 0x45DC40 (thiscall, two arguments: the settler, the value; ret 8). The base release always gets -1 (the original's
    `push -1`), the value argument is not read. */
 bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
@@ -325,6 +393,12 @@ CC_THISCALL void S4R_CThiefRole_ResetQueue(game::roles::settlers::CThiefRole *se
 CC_THISCALL void S4R_CThiefRole_RandomWalk(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler)
 {
     self->RandomWalk(settler);
+    __asm__ __volatile__("" ::: "memory"); /* no tail jump: the thunk must end in its own ret N (checkrets) */
+}
+
+CC_THISCALL void S4R_CThiefRole_LogicUpdate(game::roles::settlers::CThiefRole *self, game::simulation::ObjectBase *settler)
+{
+    self->LogicUpdate(settler);
     __asm__ __volatile__("" ::: "memory"); /* no tail jump: the thunk must end in its own ret N (checkrets) */
 }
 

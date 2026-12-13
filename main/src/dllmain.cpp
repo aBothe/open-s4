@@ -1921,6 +1921,7 @@ static const hooks::Hook kHooks[] = {
     {0x0045DC10, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)S4R_CThiefRole_CreateTask, "CThiefRole::CreateTask"},
     {0x0045DC40, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CThiefRole_Release, "CThiefRole::Release"},
     {0x0045DC90, {0xA1, 0xC0, 0x26, 0xA3, 0x00}, (void *)S4R_CThiefRole_RandomWalk, "CThiefRole::RandomWalk"},
+    {0x0045DCC0, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CThiefRole_LogicUpdate, "CThiefRole::LogicUpdate"},
     {0x0045DE70, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CThiefRole_LogicStep, "CThiefRole::LogicStep"},
     {0x0045E160, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CThiefRole_QueueStep, "CThiefRole::QueueStep"},
     {0x00444A90, {0x66, 0x8B, 0x44, 0x24, 0x04}, (void *)S4R_ISelectableSettlerRole_SetWord20, "ISelectableSettlerRole::SetWord20"},
