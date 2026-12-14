@@ -157,10 +157,10 @@ int FindNeighbourBuilding(int player, uint32_t pos)
       (blocked cells, the object of another team, the type bits 0x2020000, not 0x8000000, the tile of the team or none).
    Returns the object id, or 0. The name is a guess from the use. Kept: no map-edge check; the object table is read
    without a null check (as the original). */
-int FindRivalTarget(int group, uint32_t pos)
+int FindRivalTarget(int group, MapPosition pos)
 {
-    const int x = static_cast<int>(pos & 0xFFFF);
-    const int y = static_cast<int>(static_cast<int16_t>(pos >> 16));
+    const int x = pos.FineX();
+    const int y = pos.FineY();
     if (!game::movement::CWalkingCells::HasOtherGroupNear(x, y, 20, group))
         return 0;
 
@@ -180,9 +180,9 @@ int FindRivalTarget(int group, uint32_t pos)
         const uint8_t *object = reinterpret_cast<const uint8_t *>(g_objects[id]);
         if ((*reinterpret_cast<const uint32_t *>(object + 0x14) & 0x2000000) == 0)
             continue;
-        const uint32_t pos2 = *reinterpret_cast<const uint32_t *>(object + 0x18);
-        const int objX = static_cast<int>(pos2 & 0xFFFF);
-        const int objY = static_cast<int>(static_cast<int16_t>(pos2 >> 16));
+        const MapPosition objPos(*reinterpret_cast<const int *>(object + 0x18));
+        const int objX = objPos.FineX();
+        const int objY = objPos.FineY();
         const int distance = util::HexDistance(objX - x, objY - y);
         if (distance < bestDistance) {
             bestDistance = distance;
@@ -330,7 +330,7 @@ CC_THISCALL void S4R_CTowerSoldier_Dump(game::roles::settlers::CTowerSoldier *se
 /* hook entry: 0x45F320 (see FindRivalTarget) */
 int CC_CDECL S4R_FindRivalTarget(int group, uint32_t pos)
 {
-    const int result = game::roles::settlers::FindRivalTarget(group, pos);
+    const int result = game::roles::settlers::FindRivalTarget(group, game::MapPosition(static_cast<int>(pos)));
     S4R_NO_TAIL_JUMP();
     return result;
 }

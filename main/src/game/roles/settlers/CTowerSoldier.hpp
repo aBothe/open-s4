@@ -7,6 +7,7 @@
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/MapPosition.hpp"
 #include "game/movement/CWalking.hpp"
 
 /* CTowerSoldier.cpp */
@@ -89,7 +90,7 @@ int FindNeighbourBuilding(int player, uint32_t pos);
 
 /* 0x45F320 (cdecl, two arguments: the group, the position (x low word, y high word, signed); ret 0): the target of the
    tower soldiers for a group (see the source for the three searches). The name is a guess from the use. */
-int FindRivalTarget(int group, uint32_t pos);
+int FindRivalTarget(int group, MapPosition pos);
 
 } /* namespace settlers */
 } /* namespace roles */
