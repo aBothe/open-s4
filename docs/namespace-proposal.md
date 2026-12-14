@@ -49,7 +49,7 @@ hooks                       the DLL's hook table (dllmain)                 dllma
 game
   ecosector                 CEcoSector, managers, priorities, iterators    folder game/ecosector/
   simulation                the tick and the world: CGameRun, CLogic, CStatistic,
-                            CObjectLists, ObjectIds, MapCells, MapHeader, MapObject, object base classes
+                            CBuildingLists, ObjectIds, MapCells, MapHeader, MapObject, object base classes
   animals                   game/animals/
   ai                        game/ai/ (the AI manager CAIMain; the AI agents and tasks follow in their own files)
   roles                     game/roles/
@@ -72,7 +72,7 @@ What moves, and what does not:
 
 - `game::ecosector` is the target named in SKILL.md. Its classes are still in `game`; this moves them.
 - `game::simulation` gathers the top-level `game/*.cpp` files that are neither eco sector nor screen code
-  (`CGameRun`, `CLogic`, `CStatistic`, `CObjectLists`, `ObjectIds`, `MapCells`, `MapHeader`, `MapObject`, the
+  (`CGameRun`, `CLogic`, `CStatistic`, `CBuildingLists`, `ObjectIds`, `MapCells`, `MapHeader`, `MapObject`, the
   object base classes, `MovingEntity`, `Building`, `CDecoObject`). Until the move, they stay in `game`.
 - `states::menus`, `states::campaigns`, `states::addons`, `states::lobby`, `states::game` are the folders under
   `game/states/` with their campaign and add-on subfolders (`game/states/campaigns/` exists). The move is one

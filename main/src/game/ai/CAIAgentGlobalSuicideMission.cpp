@@ -23,7 +23,7 @@
 #include "game/ai/AIStreamCalls.hpp"
 #include "game/ai/CAIAgent.hpp"
 #include "game/ai/CAIAgentGlobalSuicideMission.hpp"
-#include "game/CObjectLists.hpp"
+#include "game/CBuildingLists.hpp"
 #include "game/CellIndex.hpp"
 
 using game::ai::CAIAgent;
@@ -135,7 +135,7 @@ uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uin
     uint32_t reference = game::ai::MapCellRecordLow(game::GridIndex(x, y));
     uint32_t bestId = 0;
     int32_t bestDist = 0x4000;
-    uint32_t id = S4R_CObjectLists_FirstObject(reinterpret_cast<game::simulation::CObjectLists *>(G_426020_OBJECT), static_cast<int>(kind), static_cast<int>(x));
+    uint32_t id = S4R_CBuildingLists_FirstObject(reinterpret_cast<game::simulation::CBuildingLists *>(G_426020_OBJECT), static_cast<int>(kind), static_cast<int>(x));
     if (id == 0)
         return 0;
     do {

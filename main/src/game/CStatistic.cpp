@@ -16,10 +16,10 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/CGameSettings.hpp"
 #include "game/CGameType.hpp"
-#include "game/CObjectLists.hpp"
+#include "game/CBuildingLists.hpp"
 using game::CGameSettings;
 using game::CGameType;
-using game::simulation::CObjectLists;
+using game::simulation::CBuildingLists;
 using game::simulation::CStatistic;
 
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
@@ -158,7 +158,7 @@ void CC_THISCALL S4R_Statistic_UpdateValues(char *self)
 #define STAT_I(rec, off)  (*(int *)((rec) + (off)))
 #define FUN_00507950_AiPlayerValue ((int (CC_CDECL *)(int))0x00507950)  /* the first value of an AI player (0 if none) */
 #define FUN_004261d0_BuildingsPair ((int (CC_THISCALL *)(void *, int, int, int))0x004261D0) /* a = player, b = index, c = 0 first dword, 1 second, 2 sum */
-#define BUILDINGS_OBJ     (&CObjectLists::Instance())
+#define BUILDINGS_OBJ     (&CBuildingLists::Instance())
 #define g_statDivisor     GAME_VAR(int, 0x0079F3B0) /* the divisor of the statistic (1000 when not positive) */
 
 /* 0x4b9ce0: the statistic of player p (1-based) in the record at `rec` (this = the record of p, at base + 4 + 0x1128 * p).

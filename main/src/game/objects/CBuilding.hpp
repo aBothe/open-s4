@@ -19,7 +19,7 @@
    Rebuilt here: the creation constructor 0x41EBB0, the load constructor 0x41EFF0, the destructor body 0x41EE60 and the scalar
    deleting destructor 0x41EDF0 (slot 2). Kept original: the save (slot 1, 0x41F160), the slots 0, 3, 4 and 5 (0x41EDA0, 0x41F270,
    0x41F2B0, 0x41F8E0), the after-load step 0x41F880, the sub-object helpers 0x4204B0, 0x420500, 0x4709C0, 0x47A340 and the
-   role factory 0x425A40. The object pool alloc and free (0x41EF40 and 0x41EFB0) are CObjectLists::AllocBlock / FreeBlock. */
+   role factory 0x425A40. The building pool alloc and free (0x41EF40 and 0x41EFB0) are CBuildingLists::AllocBlock / FreeBlock. */
 #ifndef S4R_CBUILDING_HPP
 #define S4R_CBUILDING_HPP
 
@@ -58,7 +58,7 @@ public:
     void Destruct();
 
     /* 0x41EDF0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0 of
-       the flags the block goes back to the object pool (CObjectLists::FreeBlock). Returns the object. */
+       the flags the block goes back to the building pool (CBuildingLists::FreeBlock). Returns the object. */
     CBuilding *ScalarDeleting(unsigned flags);
 
     /* 0x462AE0 (thiscall, one stack argument: the object table index of the settler; ret 4): the building gives the settler

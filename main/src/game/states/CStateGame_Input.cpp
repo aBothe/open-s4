@@ -23,7 +23,7 @@
 #include "game/CGameType.hpp"
 #include "game/CHJBMgr.hpp"
 #include "game/net/CNetGame.hpp"
-#include "game/CObjectLists.hpp"
+#include "game/CBuildingLists.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/CStatistic.hpp"
 #include "game/CTextMsgHandler.hpp"
@@ -41,7 +41,7 @@ using ::game::net::CGameHost;
 using ::game::CGameType;
 using ::game::simulation::CHJBMgr;
 using ::game::net::CNetGame;
-using ::game::simulation::CObjectLists;
+using ::game::simulation::CBuildingLists;
 using ::game::states::game::CStateGame;
 using ::game::simulation::CStatistic;
 using ::game::CTextMsgHandler;
@@ -170,7 +170,7 @@ static void OnPlayerLeft(const CEvn_Event *ev)
     for (int kind = 1; kind < 0x53; kind++) {
         if (kind == 0x2E || kind == 0x2F || kind == 0x30)
             continue;
-        for (::game::simulation::CBuilding *o = ObjectIfBuilding(((::game::simulation::CObjectLists *)0x006E4F80)->FirstObject((int)ev->wParam, kind)); o;
+        for (::game::simulation::CBuilding *o = ObjectIfBuilding(((::game::simulation::CBuildingLists *)0x006E4F80)->FirstObject((int)ev->wParam, kind)); o;
              o = ObjectIfBuilding(o->nextInList)) {
             if (o->field14 & 0x1000) {
                 ::game::roles::IBuildingRole *role = o->role;

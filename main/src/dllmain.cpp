@@ -118,7 +118,7 @@
 #include "game/CHJBMgr.hpp"
 #include "game/CLogic.hpp"
 #include "game/CMapHeader.hpp"
-#include "game/CObjectLists.hpp"
+#include "game/CBuildingLists.hpp"
 #include "game/CScreenManager.hpp"
 #include "game/CStatistic.hpp"
 #include "game/CSystemEventHandler.hpp"
@@ -183,7 +183,7 @@
 #include "game/PileRoleOwner.hpp"
 #include "game/roles/piles/PileRoleFactory.hpp"
 #include "game/CellRecordMap.hpp"
-#include "game/CObjectLists.hpp"
+#include "game/CBuildingLists.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/StateList.hpp"
 #include "game/animals/AnimalPool.hpp"
@@ -984,7 +984,7 @@ static const hooks::Hook kHooks[] = {
     {0x004F0720, {0x81, 0xEC, 0x14, 0x04, 0x00}, (void *)S4R_CTraceRing_Dump, "CTraceRing::Dump"},
     {0x004F0B70, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_ApplyClassMask, "ApplyClassMask", true},
     {0x00476CF0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_Stub_00476CF0, "Stub 0x476CF0"},
-    {0x00426020, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CObjectLists_FirstObject, "CObjectLists::FirstObject"},
+    {0x00426020, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBuildingLists_FirstObject, "CBuildingLists::FirstObject"},
     {0x004BA860, {0xA0, 0xC4, 0xF3, 0x79, 0x00}, (void *)S4R_CStatistic_CopyStartValues, "CStatistic::CopyStartValues"},
     {0x004C66F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateGame_FillOptions, "CStateGame::FillOptions"},
     {0x004C6CE0, {0x55, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CStateGame_ApplyOptions, "CStateGame::ApplyOptions"},
@@ -1764,13 +1764,13 @@ static const hooks::Hook kHooks[] = {
     {0x00461A80, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CCart_NotifyBuildings, "game::simulation::CCart::NotifyBuildings"},
     {0x00461B30, {0x57, 0x8B, 0xF9, 0x8B, 0x87}, (void *)S4R_CCart_ApplyObjectA, "game::simulation::CCart::ApplyObjectA"},
     {0x00461930, {0x55, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CCart_Notify, "game::simulation::CCart::Notify"},
-    /* CBuilding (CBuilding.cpp) and the object pool of CObjectLists (CObjectLists.cpp) */
+    /* CBuilding (CBuilding.cpp) and the building pool of CBuildingLists (CBuildingLists.cpp) */
     {0x0041EBB0, {0x6A, 0xFF, 0x68, 0x3E, 0x22}, (void *)S4R_CBuilding_Construct, "game::simulation::CBuilding::Construct"},
     {0x0041EFF0, {0x6A, 0xFF, 0x68, 0x96, 0x22}, (void *)S4R_CBuilding_ConstructForLoad, "game::simulation::CBuilding::ConstructForLoad"},
     {0x0041EE60, {0x6A, 0xFF, 0x68, 0x63, 0x22}, (void *)S4R_CBuilding_Destruct, "game::simulation::CBuilding::Destruct", true},
     {0x0041EDF0, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CBuilding_ScalarDeleting, "game::simulation::CBuilding::ScalarDeleting"},
-    {0x0041EF40, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CObjectLists_AllocBlock, "game::simulation::CObjectLists::AllocBlock"},
-    {0x0041EFB0, {0x8A, 0x0D, 0x94, 0x4F, 0x6E}, (void *)S4R_CObjectLists_FreeBlock, "game::simulation::CObjectLists::FreeBlock"},
+    {0x0041EF40, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CBuildingLists_AllocBlock, "game::simulation::CBuildingLists::AllocBlock"},
+    {0x0041EFB0, {0x8A, 0x0D, 0x94, 0x4F, 0x6E}, (void *)S4R_CBuildingLists_FreeBlock, "game::simulation::CBuildingLists::FreeBlock"},
     /* CInfoRecord (game/info/CInfoRecord.cpp): the shared Reset of the info records (virtual slot 0 of 32 record classes) */
     {0x004A95A0, {0x56, 0x8B, 0xF1, 0x8B, 0x06}, (void *)S4R_CInfoRecord_Reset, "game::info::CInfoRecord::Reset"},
     /* info records of the group A (game/info/C*.cpp): slot 1 size functions and constructors, see the headers */
