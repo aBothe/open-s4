@@ -45,6 +45,13 @@ public:
        ObjectBase::SubHealth takes from the settler's health. Called by the fight (the caller is not rebuilt yet). */
     void TakeDamage(int amount);
 
+    /* 0x453AF0 (thiscall, two stack arguments: the owned flag and the role, an auto_ptr by value; ret 8; void): the
+       settler's change to a flee role. The role (+0x60 owned flag, +0x64 pointer) and the +0x50 auto_ptr are assigned as
+       MSVC6 auto_ptr operator= does; the new role's slot 11 gets the settler, then its slot 5 makes the task object that
+       goes into +0x50. The SEH frame of the original (handler 0x5B3740) guards only temporaries whose owned flags are
+       cleared on every path, so no cleanup runs and it is not reproduced. */
+    void AssignFleeRole(unsigned ownsArg, game::roles::ISettlerRole *roleArg);
+
     /* 0x4536B0 (cdecl, one argument: the block; ret 0): the settler pool's free. The pool at 0x72C450 has the AnimalPool
        layout; with its debug flag the block is checked first (0x588910, kept original), then it goes to the free head. */
     static void FreeBlock(void *block);
@@ -71,6 +78,7 @@ game::simulation::CSettler *CC_THISCALL S4R_CSettler_Create(game::simulation::CS
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_CreateAndPlace(game::simulation::CSettler *self, unsigned x, unsigned y, unsigned subType, unsigned player, unsigned owned, game::roles::ISettlerRole *role, int id);
 void CC_CDECL S4R_CSettler_FreeBlock(void *block);
 void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int amount);
+void CC_THISCALL S4R_CSettler_AssignFleeRole(game::simulation::CSettler *self, unsigned ownsArg, game::roles::ISettlerRole *roleArg);
 void *CC_CDECL S4R_CSettler_AllocBlock(int size);
 
 #endif

@@ -282,3 +282,69 @@ void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int a
     self->TakeDamage(amount);
     S4R_NO_TAIL_JUMP();
 }
+
+namespace game::simulation {
+
+/* 0x453AF0 (thiscall, two stack arguments; ret 8; void). See CSettler.hpp. The by-value argument is an auto_ptr:
+   its owned flag is cleared once it has been taken (the original's trailing "delete the argument" is therefore dead).
+   The original's `this == &rhs` tests are not reproduced: the argument lives on the stack, never in the settler. */
+void CSettler::AssignFleeRole(unsigned ownsArg, game::roles::ISettlerRole *roleArg)
+{
+    uint8_t *base = reinterpret_cast<uint8_t *>(this);
+
+    /* the early-out: the settler's flag 0x4000000 (word +0x14) makes the change only release the new role */
+    if (*reinterpret_cast<uint32_t *>(base + 0x14) & 0x4000000)
+    {
+        if ((ownsArg & 0xFF) && roleArg)
+            ((void (CC_THISCALL *)(void *, int))VFUNC(roleArg, 2))(roleArg, 1);
+        return;
+    }
+
+    ReleaseIdInManager();
+
+    /* role = roleArg (auto_ptr operator=, the owned flag at +0x60, the pointer at +0x64) */
+    uint8_t argOwns = static_cast<uint8_t>(ownsArg & 0xFF);
+    if (role == roleArg)
+    {
+        if (argOwns)
+            roleOwned = 1;
+    }
+    else
+    {
+        if (roleOwned && role)
+            ((void (CC_THISCALL *)(void *, int))VFUNC(role, 2))(role, 1);
+        roleOwned = argOwns;
+    }
+    argOwns = 0;
+    role = roleArg;
+
+    /* the new role's slot 11 gets the settler; its slot 5 makes the task (the role is reloaded: slot 11 may change it) */
+    ((void (CC_THISCALL *)(void *, CSettler *))VFUNC(role, 11))(role, this);
+    void *task = ((void *(CC_THISCALL *)(void *, CSettler *))VFUNC(role, 5))(role, this);
+
+    /* +0x50 = auto_ptr{ task != 0, task } (the owned flag at +0x50, the pointer at +0x54) */
+    uint8_t *taskOwns = base + 0x50;
+    void **taskPtr = reinterpret_cast<void **>(base + 0x54);
+    uint8_t tempOwns = task != nullptr ? 1 : 0;
+    if (*taskPtr == task)
+    {
+        if (tempOwns)
+            *taskOwns = 1;
+    }
+    else
+    {
+        if (*taskOwns && *taskPtr)
+            ((void (CC_THISCALL *)(void *, int))VFUNC(*taskPtr, 14))(*taskPtr, 1);
+        *taskOwns = tempOwns;
+    }
+    tempOwns = 0;
+    *taskPtr = task;
+}
+
+}
+
+void CC_THISCALL S4R_CSettler_AssignFleeRole(game::simulation::CSettler *self, unsigned ownsArg, game::roles::ISettlerRole *roleArg)
+{
+    self->AssignFleeRole(ownsArg, roleArg);
+    S4R_NO_TAIL_JUMP();
+}
