@@ -104,6 +104,10 @@ public:
        +0x20 (its +0x58 pointer) gets the settler's word +8 through its virtual slot 19. */
     void NotifyTargetRole(game::simulation::ObjectBase *settler);
 
+    /* 0x45F000 (thiscall, one argument: the settler; ret 4): when FindWalkerTarget finds a walker cell for the settler's
+       position, the virtual slot 9 (ReleaseStep) runs with the settler; otherwise NotifyTargetRole runs. */
+    void WalkOrNotify(game::simulation::ObjectBase *settler);
+
     uint32_t field30;   /* +0x30 (the first field of the class itself; the base is 0x30 bytes): unsigned, read by the stream constructor */
 };
 
@@ -143,5 +147,6 @@ void CC_THISCALL S4R_CTowerSoldier_Reset(game::roles::settlers::CTowerSoldier *s
 game::movement::CWalking *CC_THISCALL S4R_CTowerSoldier_CreateWalk(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CTowerSoldier_Slot6(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CTowerSoldier_NotifyTargetRole(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CTowerSoldier_WalkOrNotify(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 
 #endif /* S4R_CTOWERSOLDIER_HPP */

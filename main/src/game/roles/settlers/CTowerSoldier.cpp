@@ -410,6 +410,16 @@ void CTowerSoldier::NotifyTargetRole(game::simulation::ObjectBase *settler)
     ((void(CC_THISCALL *)(void *, void *, unsigned))VFUNC(role, 19))(role, object, settlerWord8);
 }
 
+/* 0x45F000 (thiscall, one argument: the settler; ret 4). See the header. */
+void CTowerSoldier::WalkOrNotify(game::simulation::ObjectBase *settler)
+{
+    const game::MapPosition pos(*reinterpret_cast<const int *>(reinterpret_cast<const uint8_t *>(settler) + 0x18));
+    if (FindWalkerTarget(settler, pos))
+        ((void(CC_THISCALL *)(void *, void *))VFUNC(this, 9))(this, settler);
+    else
+        NotifyTargetRole(settler);
+}
+
 /* the packed position's x (the low word, unsigned) and y (the high word, signed), as the original reads them */
 static int PosX(uint32_t pos) { return static_cast<int>(pos & 0xFFFF); }
 static int PosY(uint32_t pos) { return static_cast<int16_t>(pos >> 16); }
@@ -745,6 +755,13 @@ CC_THISCALL void S4R_CTowerSoldier_Slot6(game::roles::settlers::CTowerSoldier *s
 CC_THISCALL void S4R_CTowerSoldier_NotifyTargetRole(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler)
 {
     self->NotifyTargetRole(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x45F000 (see WalkOrNotify) */
+CC_THISCALL void S4R_CTowerSoldier_WalkOrNotify(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler)
+{
+    self->WalkOrNotify(settler);
     S4R_NO_TAIL_JUMP();
 }
 

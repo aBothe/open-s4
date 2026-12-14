@@ -2106,6 +2106,7 @@ static const hooks::Hook kHooks[] = {
     {0x0045F030, {0x8B, 0x44, 0x24, 0x08, 0x53}, (void *)S4R_CTowerSoldier_Slot14, "CTowerSoldier::ConvertEventIntoGoal"},
     {0x0045EB00, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CTowerSoldier_Slot6, "CTowerSoldier::Slot6"},
     {0x0045EF30, {0x33, 0xC0, 0x56, 0x66, 0x8B}, (void *)S4R_CTowerSoldier_NotifyTargetRole, "CTowerSoldier::NotifyTargetRole"},
+    {0x0045F000, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CTowerSoldier_WalkOrNotify, "CTowerSoldier::WalkOrNotify"},
     {0x00447470, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_EntityTaskList_Insert, "EntityTaskList::Insert"},
     {0x00447500, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_EntityTaskList_EraseOne, "EntityTaskList::EraseOne"},
     {0x004598A0, {0x53, 0x8B, 0x5C, 0x24, 0x10}, (void *)S4R_EntityTaskList_EraseRange, "EntityTaskList::EraseRange"},
