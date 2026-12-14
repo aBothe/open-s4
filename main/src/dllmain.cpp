@@ -299,6 +299,7 @@
 #include "game/RemoveFromOwnerBucket.hpp"
 #include "game/ReleaseObjectTasks.hpp"
 #include "game/KeyPairRemoveKindOne.hpp"
+#include "game/CellObjectList.hpp"
 #include "game/IFlyingEntity.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
@@ -1669,7 +1670,12 @@ static const hooks::Hook kHooks[] = {
     {0x004BB900, {0x83, 0xEC, 0x08, 0x8B, 0x44}, (void *)S4R_FindNearestObject, "game::simulation::FindNearestObject (0x4BB900)"},
     {0x00440920, {0x6A, 0xFF, 0x68, 0x88, 0x30}, (void *)S4R_ArmTask, "game::simulation::ArmTask (0x440920)"},
     {0x0046C480, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_UnlinkFromBucket, "game::simulation::UnlinkFromBucket (0x46C480)"},
-    {0x0043FF80, {0x8B, 0x44, 0x24, 0x04, 0x6A}, (void *)S4R_KeyPairRemoveKindOne, "game::simulation::KeyPairRemoveKindOne (0x43FF80)"},
+    {0x0041A690, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_AddToCellList, "game::simulation::AddToCellList (0x41A690)"},
+    {0x0041A6F0, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_RemoveFromCellList, "game::simulation::RemoveFromCellList (0x41A6F0)"},
+    {0x0041AA50, {0x8B, 0x41, 0x14, 0xC1, 0xE8}, (void *)S4R_RemoveIfListed, "game::simulation::RemoveIfListed (0x41AA50)"},
+    {0x0049A9C0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CellListInsertHead, "game::simulation::CellListInsertHead (0x49A9C0)"},
+    {0x0049AA20, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CellListRemove, "game::simulation::CellListRemove (0x49AA20)"},
+    {0x0043FF80, {0x8B, 0x44, 0x24, 0x04, 0x6A},(void *)S4R_KeyPairRemoveKindOne, "game::simulation::KeyPairRemoveKindOne (0x43FF80)"},
     {0x00469C70, {0x64, 0xA1, 0x00, 0x00, 0x00},(void *)S4R_ReleaseObjectTasks, "game::simulation::ReleaseObjectTasks (0x469C70)"},
     {0x0046C3A0, {0x8B, 0x44, 0x24, 0x04, 0x53},(void *)S4R_RemoveFromOwnerBucket, "game::simulation::RemoveFromOwnerBucket (0x46C3A0)"},
     {0x004B96D0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_SubtractStatTable5, "game::simulation::SubtractStatTable5 (0x4B96D0)"},
