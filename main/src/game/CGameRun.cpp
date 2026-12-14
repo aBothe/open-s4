@@ -73,11 +73,9 @@ static void Trace(const char *format)
     }
 }
 
-#define FUN_00415e80_Animal_Update(self) S4R_CAnimalManager_Update(reinterpret_cast<game::animals::CAnimalManager *>(self)) /* 0x415E80 */
 
 #define g_pTiling    GAME_VAR(void *, 0x005F916C) /* virtual Update = slot 2 */
 #define g_pScript     GAME_VAR(void *, 0x007792A0)
-#define g_animals     ((void *)0x0068CDB8)
 #define g_ecoSectors  ((void *)0x00779890) /* CEcoSectorManager */
 
 #define g_pGameClock  GAME_VAR(char *, 0x00A32A04) /* +0x20: current tick */
@@ -400,7 +398,7 @@ bool CC_CDECL S4R_GameRun_Run()
     Trace((const char *)0x00654B58); /* "--> Script::Update()" */
     ((CGameScriptManager *)g_pScript)->Update(GT_INT(0));
     Trace((const char *)0x00654B28); /* "--> Animal::Update()" */
-    FUN_00415e80_Animal_Update(g_animals);
+    game::animals::CAnimalManager::Instance().Update(); /* 0x415E80 */
     Trace((const char *)0x00654AF8); /* "--> Sound::Update()" */
     resources::CSoundManager::Current()->Update(); /* CSoundManager.cpp */
     Trace((const char *)0x00654AC4); /* "--> EcoSector::Update()" */

@@ -25,6 +25,7 @@
 #include "game/savegame/SaveGameWriter.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/CBuildingLists.hpp"
+#include "game/animals/CAnimalManager.hpp"
 
 using msvc6::CatchTypeFrame;
 using msvc6::MsvcString;
@@ -94,7 +95,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.WriteSection("FLYINGENTITIES", 0);
     w.SaveFlyingEntities((void *)0x00732BC0);
     w.WriteSection("ANIMALS", 0);
-    w.SaveAnimals((void *)0x0068CDB8);
+    w.SaveAnimals(&::game::animals::CAnimalManager::Instance());
     w.WriteObject(0x83, 0, g_pScript, "SCRIPT", 0);
     w.WriteObject(0x8C, 0, (void *)0x007D19AC, "PLAYERS", 0);
     w.WriteObject(0x85, 0, (void *)0x00795938, "STATISTIC1", 0);
