@@ -25,6 +25,13 @@ struct CStatistic {
        the count of the (player, kind) pair (stride 0x44A, at +4), the player's total at +0x110 of the block (stride 0x1128),
        and +0x224 for kind class 0 or +0x228 for the other classes (kinds of class 1, 6, 7 and 14 count only the total). */
     void        CountEvent(int player, int kind);
+    /* The four per-kind counters. Each player's block (stride 0x1128) holds a dword per kind (67 kinds, index
+       kind + player * 0x44A) at a table offset and a total dword after it. Names are by table offset (the game's
+       own names are unknown). */
+    void        CountKindTable1(int player, int kind); /* 0x4B9820 (ret 8): table at block+0xC20, total +0xD2C; kind < 0x43 only */
+    void        CountKindTable2(int player, int kind); /* 0x4B98C0 (ret 8): table at block+0xD30, total +0xE3C; kind < 0x43 only */
+    void        CountKindTable3(int player, int kind); /* 0x4B99A0 (ret 8): table at block+0xE44, total +0xF50; no kind check */
+    void        CountKindTable4(int player, int kind); /* 0x4B9A40 (ret 8): table at block+0xF54, total +0x1060; no kind check */
 };
 }
 
@@ -35,6 +42,10 @@ void CC_THISCALL S4R_CStatistic_Assign(game::simulation::CStatistic *self, game:
 void CC_THISCALL S4R_CStatistic_Add(game::simulation::CStatistic *self, int player, int kind, int amount);
 void CC_THISCALL S4R_CStatistic_Subtract(game::simulation::CStatistic *self, int player, int kind, int amount);
 void CC_THISCALL S4R_CStatistic_CountEvent(game::simulation::CStatistic *self, int player, int kind);
+void CC_THISCALL S4R_CStatistic_CountKindTable1(game::simulation::CStatistic *self, int player, int kind);
+void CC_THISCALL S4R_CStatistic_CountKindTable2(game::simulation::CStatistic *self, int player, int kind);
+void CC_THISCALL S4R_CStatistic_CountKindTable3(game::simulation::CStatistic *self, int player, int kind);
+void CC_THISCALL S4R_CStatistic_CountKindTable4(game::simulation::CStatistic *self, int player, int kind);
 
 /* the per-tick update, 0x4ba120 and its parts (CStatistic.cpp) */
 void CC_THISCALL S4R_Statistic_Update(char *self);
