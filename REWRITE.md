@@ -170,3 +170,7 @@ multiplayer tests); the in-game GUI dialog procedures (about 130 KB, 7.5 KB done
 
 Coverage numbers above were measured on 2026-12-14: the class counts with `tools\gen_class_coverage.py` (the RTTI names, the source declarations and the kHooks names; it writes docs\class-coverage.md), the byte and function counts with `Funcs.java`. The earlier figures of 2026-12-10 and 2026-12-11 came from the same tools. The per-file table
 is the 2026-12-06 measure.
+
+## Open bugs
+
+- **Sawmill invisible after a while (reported 2026-12-14).** After some time in a game the sawmill building disappears, leaving only the grass-less ground site. Not reproduced yet; build, mission and time into the game are unknown. Suspects: the earlier object-code commits (per-cell object lists 93fd5bd, LoadObjectByKind 96df94a, ReleaseObjectTasks 0339c15, ReleaseTaskLists 601fadd). Not suspected: the hook listing (the assumed-unused flag only marks entries; the trap only logs) and the release and callback changes 30d8354, 8e2eead, aa7a806, which call the functions the hooks already jumped to. To reproduce: run a mission (romans1 or a sawmill map) with the current build, then bisect the object commits by building each and checking for the disappearing sawmill.
