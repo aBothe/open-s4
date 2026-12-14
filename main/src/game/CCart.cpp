@@ -4,10 +4,17 @@
  * @details
  *   `src/game/CCart.cpp` (with `CCart.hpp`)
  *   CCart::TakeDamage (0x461220, virtual slot 8 of 0x5C9B78). The byte at +0xD4 set: ObjectBase::SubHealth (0x4728D0, rebuilt).
- *   Clear: the predicate 0x461870, then 0x460AF0 and 0x461930 (both still original, the boundary), and the flags at +0x14 lose
- *   the bits 0x30000 (`& 0xFFFCFFFF`). The three original calls are the nested helpers of this function, not rebuilt yet.
- *   CCart::ReleaseGarrison (0x462140, thiscall, ret 0; a guess for the name, the callers are 0x460B49 in 0x460AF1 and 0x461603 in
- *   the wrapper 0x461600): for each garrison slot (the list is read again at every step) the entity of the slot's id (the object
+ *   Clear: the predicate HasWork (0x461870, rebuilt), then ReleaseCargo (0x460AF0, rebuilt) and the notify 0x461930 (still original:
+ *   it drives the cart's state with the objects of the ids at +0x130 and +0x134 and calls 0x43D230, 0x43C630, 0x461B30 and others,
+ *   not rebuilt yet), and the flags at +0x14 lose the bits 0x30000 (`& 0xFFFCFFFF`) when the predicate is false.
+ *   The goods slots (six 0xC-byte records at +0xE0, kind / count / spare) and their helpers 0x461620 (CountGoods), 0x461650 (AddGoods),
+ *   0x461730 (RemoveGoods), 0x4617A0 (CanAcceptGoods), 0x4617E0 (CountRoomFor), 0x461820 (EmptyGoodsCapacity), 0x461840
+ *   (AllGoodsSlotsFull) and the wrapper 0x461600 (ReleaseGarrisonAndPlans, which calls ReleaseGarrison and DepositGarrisonPlans and
+ *   returns true) are rebuilt here too. AddGoods and RemoveGoods set or clear the bits 0x30000 of field14 by the predicate, and call
+ *   the object's vtable slot 37 (0x94) with the argument 1 when a bit of 0x600 (AddGoods) or 0x200 (RemoveGoods) is set; the slot's
+ *   meaning is not known. The byte at +0x13D is read by AddGoods only.
+ *   CCart::ReleaseGarrison (0x462140, thiscall, ret 0; a guess for the name, the callers are ReleaseCargo and ReleaseGarrisonAndPlans,
+ *   both rebuilt): for each garrison slot (the list is read again at every step) the entity of the slot's id (the object
  *   table 0x738A4C) gets tasks through its vtable slot 20 (0x50): a flagged slot two tasks (types 0x19 and 0x11 / sub 0xD) one hex
  *   step from the cart (the step table 0x66E70C, index (heading + 3) % 6); an unflagged slot one task of type 9 with the cart's
  *   id, and when the entity's word0C is 1 it is pushed to its eco sector (slot 1, the sector table 0x7798A4) or, when the cell's
@@ -33,13 +40,13 @@
 
 namespace game::simulation {
 
-/* the nested original helpers (thiscall, no arguments) of the cart's damage path; not rebuilt yet */
-#define FUN_00461870_CartPredicate ((uint8_t(CC_THISCALL *)(void *))0x00461870)  /* the predicate: true for the release path */
-#define FUN_00460AF0_CartRelease   ((void(CC_THISCALL *)(void *))0x00460AF0)     /* the release when the predicate is true */
-#define FUN_00461930_CartNotify    ((void(CC_THISCALL *)(void *))0x00461930)     /* the notify after the release */
+/* the nested original helper of the damage path, not rebuilt yet: the notify after the release (it reads the ids at +0x130 and +0x134
+   and the flags at +0x128 and +0x13D; the state changes it makes are not traced) */
+#define FUN_00461930_CartNotify    ((void(CC_THISCALL *)(void *))0x00461930)
 
 /* the flag bits of the cleared pair at the cart's +0x14 (field14) */
 #define CART_FLAG_CLEAR_MASK 0xFFFCFFFFu
+#define CART_FLAG_GOODS      0x00030000u
 
 /* the cell's record index (the eco sector's slot index table, 0x681DFC, one word per cell) and the sector records (20 bytes each,
    0x9040FC: the high word of the first dword is the sector index) and the sector table (0x7798A4) */
@@ -54,13 +61,184 @@ void CCart::TakeDamage(int amount)
         ObjectBase::SubHealth(amount);
         return;
     }
-    if (FUN_00461870_CartPredicate(this)) {
-        FUN_00460AF0_CartRelease(this);
+    if (HasWork()) {
+        ReleaseCargo();
         field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
         FUN_00461930_CartNotify(this);
     } else {
         field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
     }
+}
+
+/* 0x461620 (thiscall, one argument: the kind; ret 4): the sum of the counts of that kind. */
+int CCart::CountGoods(int kind) const
+{
+    int total = 0;
+    for (unsigned i = 0; i < kGoodsSlotCount; i++) {
+        if (goods[i].kind == kind)
+            total += goods[i].count;
+    }
+    return total;
+}
+
+/* 0x461650 (thiscall, two arguments; ret 8): the first pass fills the slots of the kind (room = 8 - count, the take is the smaller
+   of the room and the amount, a full slot is skipped); the second pass gives the amount to the empty slots (take up to eight, the
+   kind is stored, the flag bits are set when the count is positive). Then the flags follow the predicate (see the code). */
+int CCart::AddGoods(int kind, int amount)
+{
+    for (unsigned i = 0; i < kGoodsSlotCount; i++) {
+        CartGoodsSlot &slot = goods[i];
+        if (slot.kind != kind)
+            continue;
+        const int room = kGoodsSlotCapacity - slot.count;
+        if (room == 0)
+            continue;
+        const int take = (room < amount) ? room : amount;
+        slot.count += take;
+        amount -= take;
+    }
+    if (amount != 0) {
+        for (unsigned i = 0; i < kGoodsSlotCount; i++) {
+            CartGoodsSlot &slot = goods[i];
+            if (slot.kind != 0 || amount == 0)
+                continue;
+            const int take = (amount > kGoodsSlotCapacity) ? kGoodsSlotCapacity : amount;
+            slot.count += take;
+            slot.kind = kind;
+            if (slot.count > 0)
+                field14 = static_cast<int>(static_cast<uint32_t>(field14) | CART_FLAG_GOODS);
+            amount -= take;
+        }
+    }
+    if (static_cast<uint32_t>(field14) & 0x600u) /* test ah, 6 */
+        ((void(CC_THISCALL *)(void *, int))VFUNC(this, 37))(this, 1);
+    if (HasWork() && flag13D == 0) {
+        field14 = static_cast<int>(static_cast<uint32_t>(field14) | CART_FLAG_GOODS);
+    } else {
+        field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
+    }
+    return amount;
+}
+
+/* 0x461730 (thiscall, two arguments; ret 8): each slot of the kind gives up min(count, amount); a slot that becomes empty loses its
+   kind. Then the flags follow the predicate: a false predicate clears the bits 0x30000. */
+int CCart::RemoveGoods(int kind, int amount)
+{
+    for (unsigned i = 0; i < kGoodsSlotCount; i++) {
+        CartGoodsSlot &slot = goods[i];
+        if (slot.kind != kind)
+            continue;
+        const int take = (slot.count < amount) ? slot.count : amount;
+        slot.count -= take;
+        if (slot.count == 0)
+            slot.kind = 0;
+        amount -= take;
+    }
+    if (static_cast<uint32_t>(field14) & 0x200u) /* test ah, 2 */
+        ((void(CC_THISCALL *)(void *, int))VFUNC(this, 37))(this, 1);
+    if (!HasWork())
+        field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
+    return amount;
+}
+
+/* 0x4617A0 (thiscall, one argument: the kind; ret 4): an empty slot, or a slot of the kind with room, in slot order. */
+bool CCart::CanAcceptGoods(int kind) const
+{
+    for (unsigned i = 0; i < kGoodsSlotCount; i++) {
+        if (goods[i].kind == 0)
+            return true;
+        if (goods[i].kind == kind && kGoodsSlotCapacity - goods[i].count > 0)
+            return true;
+    }
+    return false;
+}
+
+/* 0x4617E0 (thiscall, one argument: the kind; ret 4): the room of the slots of the kind that are not full. */
+int CCart::CountRoomFor(int kind) const
+{
+    int total = 0;
+    for (unsigned i = 0; i < kGoodsSlotCount; i++) {
+        if (goods[i].kind != kind)
+            continue;
+        const int room = kGoodsSlotCapacity - goods[i].count;
+        if (room > 0)
+            total += room;
+    }
+    return total;
+}
+
+/* 0x461820 (thiscall, no arguments; ret 0): eight for each empty slot. */
+int CCart::EmptyGoodsCapacity() const
+{
+    int total = 0;
+    for (unsigned i = 0; i < kGoodsSlotCount; i++) {
+        if (goods[i].kind == 0)
+            total += kGoodsSlotCapacity;
+    }
+    return total;
+}
+
+/* 0x461840 (thiscall, no arguments; ret 0): true when every slot has a kind and a count of eight or more. */
+bool CCart::AllGoodsSlotsFull() const
+{
+    for (unsigned i = 0; i < kGoodsSlotCount; i++) {
+        if (goods[i].kind == 0)
+            return false;
+        if (kGoodsSlotCapacity - goods[i].count > 0)
+            return false;
+    }
+    return true;
+}
+
+/* 0x461870 (thiscall, no arguments; ret 0): the predicate. Goods in any slot; then the garrison plans (word2 signed and positive,
+   the first one found ends the search); then the garrison slots (the byte at +4, the first non-zero one ends it). The returned
+   byte is the value found (1 for goods or a plan). */
+uint8_t CCart::HasWork() const
+{
+    uint8_t found = 0;
+    for (unsigned i = 0; i < kGoodsSlotCount && found == 0; i++) {
+        if (goods[i].count != 0)
+            found = 1;
+    }
+    if (garrisonPlans.first != nullptr) {
+        const unsigned planCount = garrisonPlans.Size();
+        for (unsigned i = 0; i < planCount && found == 0; i++)
+            found = ((int32_t)garrisonPlans.first[i].word2 > 0) ? 1 : 0;
+    }
+    if (garrisonSlots.first != nullptr) {
+        const unsigned slotCount = garrisonSlots.Size();
+        for (unsigned i = 0; i < slotCount && found == 0; i++)
+            found = garrisonSlots.first[i].flag4;
+    }
+    return found;
+}
+
+/* 0x460AF0 (thiscall, no arguments; ret 0): see CCart.hpp. Kinds 0 to 42 in order; for each, the count is read, then chunks of up to
+   eight are deposited around the cart's position (the low word x, the high word y) and removed from the slots. */
+void CCart::ReleaseCargo()
+{
+    const int x = pos.FineX();  /* the low word (and 0xFFFF) */
+    const int y = pos.FineY();  /* the high word, signed (sar 16) */
+    for (int kind = 0; kind < kCargoKindCount; kind++) {
+        int count = CountGoods(kind);
+        while (count != 0) {
+            const int chunk = (count <= kGoodsSlotCapacity) ? count : kGoodsSlotCapacity;
+            game::simulation::CPileManager::Instance()->DepositNear(x, y, kind, chunk); /* 0x41B6F0 */
+            RemoveGoods(kind, chunk);
+            count -= chunk;
+        }
+    }
+    DepositGarrisonPlans();
+    ReleaseGarrison();
+    field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
+}
+
+/* 0x461600 (thiscall, no arguments; ret 0; returns true): see CCart.hpp. */
+bool CCart::ReleaseGarrisonAndPlans()
+{
+    ReleaseGarrison();
+    DepositGarrisonPlans();
+    return true;
 }
 
 /* the task of an entity: its vtable slot 20 (0x50) takes the task record by pointer (thiscall, one argument) */
@@ -176,6 +354,75 @@ CC_THISCALL void S4R_CCart_ReleaseGarrison(game::simulation::CCart *self)
 CC_THISCALL bool S4R_CCart_DepositGarrisonPlans(game::simulation::CCart *self)
 {
     const bool result = self->DepositGarrisonPlans();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL bool S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self)
+{
+    const bool result = self->ReleaseGarrisonAndPlans();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CCart_ReleaseCargo(game::simulation::CCart *self)
+{
+    self->ReleaseCargo();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL int S4R_CCart_CountGoods(game::simulation::CCart *self, int kind)
+{
+    const int result = self->CountGoods(kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL int S4R_CCart_AddGoods(game::simulation::CCart *self, int kind, int amount)
+{
+    const int result = self->AddGoods(kind, amount);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL int S4R_CCart_RemoveGoods(game::simulation::CCart *self, int kind, int amount)
+{
+    const int result = self->RemoveGoods(kind, amount);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL bool S4R_CCart_CanAcceptGoods(game::simulation::CCart *self, int kind)
+{
+    const bool result = self->CanAcceptGoods(kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL int S4R_CCart_CountRoomFor(game::simulation::CCart *self, int kind)
+{
+    const int result = self->CountRoomFor(kind);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL int S4R_CCart_EmptyGoodsCapacity(game::simulation::CCart *self)
+{
+    const int result = self->EmptyGoodsCapacity();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL bool S4R_CCart_AllGoodsSlotsFull(game::simulation::CCart *self)
+{
+    const bool result = self->AllGoodsSlotsFull();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL uint8_t S4R_CCart_HasWork(game::simulation::CCart *self)
+{
+    const uint8_t result = self->HasWork();
     S4R_NO_TAIL_JUMP();
     return result;
 }

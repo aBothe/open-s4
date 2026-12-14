@@ -15,8 +15,24 @@
 
 namespace game::simulation {
 
+/* one goods slot of the cart (0xC bytes; six of them from +0xE0). kind is the goods kind (0 = empty), count the goods in the slot
+   (at most eight). The third word is not read by the functions that use the slots (its use is not known). */
+struct CartGoodsSlot {
+    int32_t kind;    /* +0x00 */
+    int32_t count;   /* +0x04 */
+    int32_t spare;   /* +0x08 */
+};
+
+static_assert(sizeof(CartGoodsSlot) == 0xC, "a cart goods slot is 0xC bytes");
+
 class CCart : public ObjectBase {
 public:
+    /* the number of goods slots and the most goods one slot holds */
+    static constexpr unsigned kGoodsSlotCount = 6;
+    static constexpr int kGoodsSlotCapacity = 8;
+    /* the goods kinds that ReleaseCargo deposits: kinds 0 to 42 */
+    static constexpr int kCargoKindCount = 0x2B;
+
     /* the byte of the cart that selects the damage path (+0xD4; not a named field yet) */
     static constexpr unsigned kDirectDamageByte = 0xD4;
 
@@ -27,13 +43,50 @@ public:
        call): an entity of the slot gets tasks through its vtable slot 20 (0x50); a slot with a flag gets two tasks at the position
        one hex step from the cart (types 0x19 and 0x11 / sub 0xD); a slot without a flag gets one task of type 9 with the cart's
        id, and when the entity's word0C is 1 it is pushed to its eco sector (slot 1) or, without a sector, its id is released.
-       Then the slot list is emptied. The name is a guess from the behaviour; the callers are 0x460B49 and 0x461603. */
+       Then the slot list is emptied. The name is a guess from the behaviour; the callers are ReleaseCargo and ReleaseGarrisonAndPlans. */
     void ReleaseGarrison();
 
     /* 0x4625E0 (thiscall, no arguments; ret 0; returns true): each garrison plan with a flag and a count places its goods around the
        cart's position (CPileManager::DepositNear, in chunks of up to eight; the count is zeroed after); then the plan list is
-       emptied and the flag bits 0x30000 of field14 are cleared. Called from 0x460B42 (in 0x460AF1) and 0x46160A (in 0x461600). */
+       emptied and the flag bits 0x30000 of field14 are cleared. Called from ReleaseCargo and ReleaseGarrisonAndPlans. */
     bool DepositGarrisonPlans();
+
+    /* 0x461600 (thiscall, no arguments; ret 0; returns true): ReleaseGarrison, then DepositGarrisonPlans. Its callers are not
+       identified yet (the name is a guess). */
+    bool ReleaseGarrisonAndPlans();
+
+    /* 0x460AF0 (thiscall, no arguments; ret 0): the cargo is released. For each goods kind (0 to 42) the goods of the kind are
+       deposited around the cart in chunks of up to eight (CPileManager::DepositNear), each chunk removed from the slots; then
+       DepositGarrisonPlans, ReleaseGarrison, and the flag bits 0x30000 of field14 are cleared. Called from TakeDamage. */
+    void ReleaseCargo();
+
+    /* 0x461620 (thiscall, one argument: the kind; ret 4): the number of goods of that kind in all slots. */
+    int CountGoods(int kind) const;
+
+    /* 0x461650 (thiscall, two arguments: the kind and the amount; ret 8): adds the amount to the slots, first the slots of that
+       kind (up to eight each), then the empty slots (the kind is stored); the flag bits 0x30000 of field14 are set for each slot
+       that holds goods. Then the flags are updated by HasWork and the byte +0x13D (see the code). Returns the amount left over. */
+    int AddGoods(int kind, int amount);
+
+    /* 0x461730 (thiscall, two arguments: the kind and the amount; ret 8): takes up to the amount from the slots of that kind (a slot
+       that becomes empty loses its kind), then the flags are updated. Returns the amount that was not taken. */
+    int RemoveGoods(int kind, int amount);
+
+    /* 0x4617A0 (thiscall, one argument: the kind; ret 4): true when a slot is empty or a slot of that kind has room. */
+    bool CanAcceptGoods(int kind) const;
+
+    /* 0x4617E0 (thiscall, one argument: the kind; ret 4): the room (8 minus the count) of the slots of that kind. */
+    int CountRoomFor(int kind) const;
+
+    /* 0x461820 (thiscall, no arguments; ret 0): eight for each empty slot. */
+    int EmptyGoodsCapacity() const;
+
+    /* 0x461840 (thiscall, no arguments; ret 0): true when every slot has a kind and is full. */
+    bool AllGoodsSlotsFull() const;
+
+    /* 0x461870 (thiscall, no arguments; ret 0): the work predicate. True when a slot holds goods, or a garrison plan has a positive
+       word2, or a garrison slot has a non-zero flag4 byte (the byte value is returned, as the original does). */
+    uint8_t HasWork() const;
 
     /* the fields, by the original's offsets; the ObjectBase part is inherited (size 0x24) */
     uint8_t  pad24[0x44 - 0x24];
@@ -41,11 +94,18 @@ public:
     uint8_t  pad45[0xB0 - 0x45];
     game::garrison::CGarrisonSlotList garrisonSlots; /* +0xB0: the slots (alloc byte, first +0xB4, last +0xB8, end +0xBC) */
     game::garrison::CGarrisonPlanList garrisonPlans; /* +0xC0: the plans (first +0xC4, last +0xC8, end +0xCC) */
+    uint8_t  padD0[0xE0 - 0xD0];
+    CartGoodsSlot goods[kGoodsSlotCount]; /* +0xE0: the six goods slots (0x48 bytes, to +0x128) */
+    uint8_t  pad128[0x13D - 0x128];       /* +0x128 to +0x13C: flags and ids, read by the notify 0x461930 (not rebuilt yet) */
+    uint8_t  flag13D;                     /* +0x13D: a byte that AddGoods reads (its meaning is not known) */
+    uint8_t  pad13E[0x140 - 0x13E];
 };
 
 static_assert(offsetof(CCart, heading) == 0x44, "heading");
 static_assert(offsetof(CCart, garrisonSlots) == 0xB0, "garrisonSlots");
 static_assert(offsetof(CCart, garrisonPlans) == 0xC0, "garrisonPlans");
+static_assert(offsetof(CCart, goods) == 0xE0, "goods");
+static_assert(sizeof(CCart) == 0x140, "the cart object is 0x140 bytes");
 
 }
 
@@ -53,5 +113,15 @@ static_assert(offsetof(CCart, garrisonPlans) == 0xC0, "garrisonPlans");
 void CC_THISCALL S4R_CCart_TakeDamage(game::simulation::CCart *self, int amount);
 void CC_THISCALL S4R_CCart_ReleaseGarrison(game::simulation::CCart *self);
 bool CC_THISCALL S4R_CCart_DepositGarrisonPlans(game::simulation::CCart *self);
+bool CC_THISCALL S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_ReleaseCargo(game::simulation::CCart *self);
+int CC_THISCALL S4R_CCart_CountGoods(game::simulation::CCart *self, int kind);
+int CC_THISCALL S4R_CCart_AddGoods(game::simulation::CCart *self, int kind, int amount);
+int CC_THISCALL S4R_CCart_RemoveGoods(game::simulation::CCart *self, int kind, int amount);
+bool CC_THISCALL S4R_CCart_CanAcceptGoods(game::simulation::CCart *self, int kind);
+int CC_THISCALL S4R_CCart_CountRoomFor(game::simulation::CCart *self, int kind);
+int CC_THISCALL S4R_CCart_EmptyGoodsCapacity(game::simulation::CCart *self);
+bool CC_THISCALL S4R_CCart_AllGoodsSlotsFull(game::simulation::CCart *self);
+uint8_t CC_THISCALL S4R_CCart_HasWork(game::simulation::CCart *self);
 
 #endif
