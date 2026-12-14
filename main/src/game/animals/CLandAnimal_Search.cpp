@@ -5,7 +5,7 @@
 #include "s4.h"
 #include "game/MapPosition.hpp"
 #include "game/animals/CLandAnimal.hpp"
-#include "game/animals/CAnimalKind.hpp"
+#include "game/animals/AnimalKind.hpp"
 
 namespace game {
 namespace animals {

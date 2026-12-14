@@ -15,7 +15,7 @@
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "game/animals/CAnimal.hpp"
-#include "game/animals/CAnimalKind.hpp"
+#include "game/animals/AnimalKind.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/MovingEntity.hpp"

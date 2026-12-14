@@ -1,5 +1,5 @@
 /*
- * game/movement/ship/ShipRegistryLeaves.cpp - the leaf routines of the ship registry (CShipRegistryLeaves): 0x5265A0 (FindFreeSlot),
+ * game/movement/ship/CShipRegistryLeaves.cpp - the leaf routines of the ship registry (CShipRegistryLeaves): 0x5265A0 (FindFreeSlot),
  * 0x526660 (RemoveCell), 0x526580 (RegisterCell), 0x5264B0 (ListAppend, thiscall: the list's count at +0, its items at +4),
  * and 0x5264D0 (CollectNear, thiscall: list, row, column, target; returns the number of leading occupied slots).
  *
@@ -9,7 +9,7 @@
  * at -16 (0x9F90B0 and 0x9F8CB0) and +16 (0x9F90D0 and 0x9F94D0), and its own bucket's overflow at 0x9F8CC0 and 0x9F94C0.
  */
 #include "s4.h"
-#include "game/movement/ship/ShipRegistryLeaves.hpp"
+#include "game/movement/ship/CShipRegistryLeaves.hpp"
 #include "util/HexDistance.hpp"
 #include "game/MapPosition.hpp"
 

@@ -1,7 +1,7 @@
-/* game/movement/ship/ShipCoastMap.hpp - the ship coast map: the temporary buffer of the map initializer 0x526790 and its border
-   routines 0x526710 (FillRow) and 0x526750 (FillColumn). See ShipCoastMap.cpp. */
-#ifndef S4R_SHIPCOASTMAP_HPP
-#define S4R_SHIPCOASTMAP_HPP
+/* game/movement/ship/CShipCoastMap.hpp - the ship coast map: the temporary buffer of the map initializer 0x526790 and its border
+   routines 0x526710 (FillRow) and 0x526750 (FillColumn). See CShipCoastMap.cpp. */
+#ifndef S4R_GAME_MOVEMENT_SHIP_CSHIPCOASTMAP_HPP
+#define S4R_GAME_MOVEMENT_SHIP_CSHIPCOASTMAP_HPP
 
 #include "msvc6.h"
 
@@ -15,7 +15,7 @@ public:
     static void FillRow(uint8_t *buffer, int row);
     /* 0x526750 (cdecl, buffer and start; ret 0): the s cells of one column, from start with step s */
     static void FillColumn(uint8_t *buffer, int start);
-    /* 0x526790 (cdecl, no arguments; ret 0): the map initializer, see ShipCoastMap.cpp */
+    /* 0x526790 (cdecl, no arguments; ret 0): the map initializer, see CShipCoastMap.cpp */
     static void Build();
 };
 

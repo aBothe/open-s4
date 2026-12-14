@@ -23,7 +23,7 @@
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/AnimalCreate.hpp"
 #include "game/animals/AnimalSpots.hpp"
-#include "game/animals/CAnimalKind.hpp"
+#include "game/animals/AnimalKind.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/objects/ObjectKind.hpp"

@@ -14,7 +14,7 @@
 #include "game/Landscape.hpp"
 #include "game/animals/CLandAnimal.hpp"
 #include "game/animals/CAnimalManager.hpp"
-#include "game/animals/CAnimalKind.hpp"
+#include "game/animals/AnimalKind.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/animals/RingNode.hpp"

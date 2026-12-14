@@ -7,7 +7,7 @@
  */
 #include "s4.h"
 #include "game/animals/CLandAnimal.hpp"
-#include "game/animals/CAnimalKind.hpp"
+#include "game/animals/AnimalKind.hpp"
 #include "game/animals/CAnimalManager.hpp"
 
 namespace game {

@@ -1,8 +1,9 @@
-/* game/movement/ship/ShipMark.hpp - the cell marking of the ship word table (see ShipMark.cpp) */
-#ifndef S4R_SHIPMARK_HPP
-#define S4R_SHIPMARK_HPP
+/* game/movement/ship/CShipMark.hpp - the cell marking of the ship word table (see CShipMark.cpp) */
+#ifndef S4R_GAME_MOVEMENT_SHIP_CSHIPMARK_HPP
+#define S4R_GAME_MOVEMENT_SHIP_CSHIPMARK_HPP
 
 #include "msvc6.h"
+#include "game/MapPosition.hpp"
 
 namespace game {
 namespace movement {

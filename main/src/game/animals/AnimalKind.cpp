@@ -1,15 +1,15 @@
 /**
- * @file CAnimalKind.cpp
+ * @file AnimalKind.cpp
  * @brief animal kinds and effects (guess: 0x28-byte entries, kinds at 0x68C9A0, effects at 0x68CC78)
  * @details
  *   0x415300 (`FindKind`), 0x4152E0 (`KindFlag`: the HUNTABLE byte) and the name lookup 0x4F31C0 (`KindName`, the section of a kind or effect). Checked: 1228 neighbour tests in a Romans 1 run, identical traces; the loader fills these entries (see the next row).
  */
 
 /*
- * CAnimalKind.cpp - the kind table of the animals (CAnimalKind.hpp): 0x415300, 0x4152E0 and the name lookup 0x4F31C0.
+ * AnimalKind.cpp - the kind table of the animals (AnimalKind.hpp): 0x415300, 0x4152E0 and the name lookup 0x4F31C0.
  */
 #include "s4.h"
-#include "game/animals/CAnimalKind.hpp"
+#include "game/animals/AnimalKind.hpp"
 
 namespace game {
 namespace animals {

@@ -1,6 +1,6 @@
-/* game/movement/ship/ShipRegistry.hpp - the small routines of the ship registry (see ShipRegistry.cpp) */
-#ifndef S4R_SHIPREGISTRY_HPP
-#define S4R_SHIPREGISTRY_HPP
+/* game/movement/ship/CShipRegistry.hpp - the small routines of the ship registry (see CShipRegistry.cpp) */
+#ifndef S4R_GAME_MOVEMENT_SHIP_CSHIPREGISTRY_HPP
+#define S4R_GAME_MOVEMENT_SHIP_CSHIPREGISTRY_HPP
 
 #include "msvc6.h"
 

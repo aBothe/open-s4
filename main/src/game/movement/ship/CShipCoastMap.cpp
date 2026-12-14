@@ -1,5 +1,5 @@
 /*
- * game/movement/ship/ShipCoastMap.cpp - the border routines of the ship coast map (CShipCoastMap, see ShipCoastMap.hpp):
+ * game/movement/ship/CShipCoastMap.cpp - the border routines of the ship coast map (CShipCoastMap, see CShipCoastMap.hpp):
  * 0x526710 (cdecl: buffer, row; ret 0) and 0x526750 (cdecl: buffer, start; ret 0). Both work on the temporary byte
  * buffer of the map initializer 0x526790 (not yet rebuilt), with the row length s = W + 4 (W = the row width at 0x6829A8).
  *
@@ -11,7 +11,7 @@
 #include "s4.h"
 #include "game/Landscape.hpp"
 #include "game/MapCell.hpp"
-#include "game/movement/ship/ShipCoastMap.hpp"
+#include "game/movement/ship/CShipCoastMap.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/CellIndex.hpp"
 #include "game/CellKind.hpp"

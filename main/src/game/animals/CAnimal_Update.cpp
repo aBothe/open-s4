@@ -8,7 +8,7 @@
  */
 #include "s4.h"
 #include "game/animals/CAnimal.hpp"
-#include "game/animals/CAnimalKind.hpp"
+#include "game/animals/AnimalKind.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"

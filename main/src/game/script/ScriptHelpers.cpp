@@ -16,6 +16,7 @@
 
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/SLuaHolder.hpp"
+#include "game/script/SScriptRegEntry.hpp"
 
 #define g_luaState          GAME_VAR(void *, 0x00A340E4)                                      /* the current Lua state */
 #define lua_pushcclosure    ((void (CC_CDECL *)(void *, int))0x005A3CD0)                    /* (function, upvalues) */

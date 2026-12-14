@@ -18,7 +18,7 @@
 #include "s4.h"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimalQuotas.hpp"
-#include "game/animals/CAnimalKind.hpp"
+#include "game/animals/AnimalKind.hpp"
 #include "game/animals/AnimalSpots.hpp"
 #include "util/DwordVector.hpp"
 #include "game/objects/ObjectBase.hpp"

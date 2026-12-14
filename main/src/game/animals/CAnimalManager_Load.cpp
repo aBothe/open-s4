@@ -19,7 +19,7 @@
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "game/animals/CAnimalManager.hpp"
-#include "game/animals/CAnimalKind.hpp"
+#include "game/animals/AnimalKind.hpp"
 #include "util/DwordVector.hpp"
 
 namespace game {

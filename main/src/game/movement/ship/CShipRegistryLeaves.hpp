@@ -1,6 +1,6 @@
-/* game/movement/ship/ShipRegistryLeaves.hpp - the leaf routines of the ship registry (see ShipRegistryLeaves.cpp) */
-#ifndef S4R_SHIPREGISTRYLEAVES_HPP
-#define S4R_SHIPREGISTRYLEAVES_HPP
+/* game/movement/ship/CShipRegistryLeaves.hpp - the leaf routines of the ship registry (see CShipRegistryLeaves.cpp) */
+#ifndef S4R_GAME_MOVEMENT_SHIP_CSHIPREGISTRYLEAVES_HPP
+#define S4R_GAME_MOVEMENT_SHIP_CSHIPREGISTRYLEAVES_HPP
 
 #include "msvc6.h"
 #include "game/MapPosition.hpp"

@@ -1,6 +1,6 @@
-/* game/movement/ship/ShipSearch.hpp - the ship's path search and its checks (see ShipSearch.cpp) */
-#ifndef S4R_SHIPSEARCH_HPP
-#define S4R_SHIPSEARCH_HPP
+/* game/movement/ship/CShipSearch.hpp - the ship's path search and its checks (see CShipSearch.cpp) */
+#ifndef S4R_GAME_MOVEMENT_SHIP_CSHIPSEARCH_HPP
+#define S4R_GAME_MOVEMENT_SHIP_CSHIPSEARCH_HPP
 
 #include "msvc6.h"
 #include "game/movement/CWalking.hpp"

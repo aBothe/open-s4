@@ -1,7 +1,7 @@
-/* game/animals/CAnimalKind.hpp - the animal kinds and the effects (0x28-byte entries; the kinds at 0x68C9A0 (18), the
+/* game/animals/AnimalKind.hpp - the animal kinds and the effects (0x28-byte entries; the kinds at 0x68C9A0 (18), the
    effects at 0x68CC78 (8); no RTTI, a guess), see s4.h. The values come from the animal config (LoadAnimalData). */
-#ifndef S4R_CANIMALKIND_HPP
-#define S4R_CANIMALKIND_HPP
+#ifndef S4R_GAME_ANIMALS_ANIMALKIND_HPP
+#define S4R_GAME_ANIMALS_ANIMALKIND_HPP
 
 #include "msvc6.h"
 

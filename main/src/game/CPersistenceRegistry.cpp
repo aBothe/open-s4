@@ -14,6 +14,7 @@
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "game/CPersistenceRegistry.hpp"
+#include "game/PersistenceRegistryNode.hpp"
 
 using game::simulation::PersistenceRegistryNode;
 

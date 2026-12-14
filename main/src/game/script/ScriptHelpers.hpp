@@ -4,6 +4,7 @@
 
 #include "msvc6.h"
 #include "game/script/CGameScriptManager.hpp"
+#include "game/script/SScriptRegEntry.hpp"
 
 /* small functions of the script code, used by CScriptManager (they call the linked Lua API, which stays original).
  * Each takes the Lua holder in ECX, as the original member-like functions do. */
@@ -16,10 +17,6 @@ bool CC_THISCALL S4R_LuaEqualValues(SLuaHolder *holder, int a, int b);
 void CC_THISCALL S4R_LuaCheckArg(SLuaHolder *holder, int index);
 /* 0x47f460: registers every {name, function} entry of a table (the list ends with a null function); the executable has no
    references to it, so it is dead code of the original */
-struct SScriptRegEntry {
-    const char *name;
-    void       *fn;
-};
 void CC_THISCALL S4R_RegisterFunctionTable(SLuaHolder *holder, const SScriptRegEntry *table);
 
 /* the command libraries (ScriptLibraries.cpp): the entry layouts are those of the original tables */

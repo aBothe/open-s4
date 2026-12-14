@@ -12,7 +12,7 @@
 #include "game/animals/AnimalCreate.hpp"
 #include "game/animals/AnimalPool.hpp"
 #include "game/animals/CLandAnimal.hpp"
-#include "game/animals/CAnimalKind.hpp"
+#include "game/animals/AnimalKind.hpp"
 #include "game/ObjectIds.hpp"
 
 namespace game {

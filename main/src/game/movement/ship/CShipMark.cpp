@@ -1,5 +1,5 @@
 /*
- * game/movement/ship/ShipMark.cpp - CShipMark::MarkCell (0x526AE0, cdecl, one argument: the packed cell; ret 0). Marks a cell of
+ * game/movement/ship/CShipMark.cpp - CShipMark::MarkCell (0x526AE0, cdecl, one argument: the packed cell; ret 0). Marks a cell of
  * the ship word table (0xA094C8) with bit 11, then updates the low byte of each neighbour that already has bits 14 and 15
  * set. The neighbours are the 271 offsets of the table at 0x681E58 (dwords); each neighbour gets a code from the byte table
  * at 0x5F8132 (stride 4, entry k) and the low nibble b and the high nibble h of its byte:
@@ -11,7 +11,7 @@
 #include "s4.h"
 #include "game/Landscape.hpp"
 #include "game/MapCell.hpp"
-#include "game/movement/ship/ShipMark.hpp"
+#include "game/movement/ship/CShipMark.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/CellIndex.hpp"
 #include "game/CellKind.hpp"

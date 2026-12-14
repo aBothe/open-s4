@@ -1,5 +1,5 @@
 /*
- * game/movement/ship/ShipCoast.cpp - CShipCoast::Recompute (0x526BB0, cdecl, one argument: the packed cell; ret 0).
+ * game/movement/ship/CShipCoast.cpp - CShipCoast::Recompute (0x526BB0, cdecl, one argument: the packed cell; ret 0).
  * Recomputes the coast of a cell of the ship word table (0xA094C8):
  *  - nothing when the cell's kind (byte +1 of the 4-byte cell record at 0x6829A0) is above 8, i.e. not water;
  *  - CollectAround (0x526260) on a local list (no effect outside the call);
@@ -12,9 +12,9 @@
 #include "s4.h"
 #include "game/Landscape.hpp"
 #include "game/MapCell.hpp"
-#include "game/movement/ship/ShipCoast.hpp"
+#include "game/movement/ship/CShipCoast.hpp"
 #include "game/movement/WalkTables.hpp"
-#include "game/movement/ship/ShipRegistryLeaves.hpp"
+#include "game/movement/ship/CShipRegistryLeaves.hpp"
 #include "game/MapPosition.hpp"
 #include "game/CellIndex.hpp"
 #include "game/CellKind.hpp"

@@ -3,7 +3,7 @@
    Landscape (Landscape.hpp).
    Fields, as far as the code shows:
      +0  height: the low byte is the cell's height (CGameRun, CStatistic read the dword's low byte)
-     +1  kind: the terrain kind, see CellKind. The ship code (ShipCoast, ShipMark, ShipCoastMap) skips land kinds, so ships
+     +1  kind: the terrain kind, see CellKind. The ship code (CShipCoast, CShipMark, CShipCoastMap) skips land kinds, so ships
          only mark water. The AI tests the kind for Rock (MapCellIsRock).
          CLogic and CStateGame_Render call it the ground type, and CLandAnimal reads its high nibble (0xF0) as a type.
      +2  word2: not known; no reader found yet. */

@@ -1,5 +1,5 @@
 /*
- * game/movement/ship/ShipSearch.cpp - the ship's path search and its checks (CShipSearch):
+ * game/movement/ship/CShipSearch.cpp - the ship's path search and its checks (CShipSearch):
  *  - RemoveAndRecompute (0x526D90, cdecl, the cell): when the registry removes the cell (CShipRegistryLeaves::RemoveCell),
  *    the coast is recomputed (CShipCoast::Recompute, 0x526BB0); the result is 1 then, else 0. The original ignores this
  *    result in the search (its bl is overwritten), so the search does not use it.
@@ -13,11 +13,11 @@
  */
 #include "game/Landscape.hpp"
 #include "s4.h"
-#include "game/movement/ship/ShipSearch.hpp"
+#include "game/movement/ship/CShipSearch.hpp"
 #include "game/movement/WalkTables.hpp"
-#include "game/movement/ship/ShipRegistryLeaves.hpp"
-#include "game/movement/ship/ShipCoast.hpp"
-#include "game/movement/ship/ShipMark.hpp"
+#include "game/movement/ship/CShipRegistryLeaves.hpp"
+#include "game/movement/ship/CShipCoast.hpp"
+#include "game/movement/ship/CShipMark.hpp"
 #include "game/movement/CAStar64Ship.hpp"
 
 namespace game {

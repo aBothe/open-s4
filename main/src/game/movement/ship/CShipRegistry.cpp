@@ -1,5 +1,5 @@
 /*
- * game/movement/ship/ShipRegistry.cpp - the small routines of the ship registry (CShipRegistry, see ShipRegistry.hpp):
+ * game/movement/ship/CShipRegistry.cpp - the small routines of the ship registry (CShipRegistry, see CShipRegistry.hpp):
  * 0x526550 (ClearTable), 0x526570 (ClearFlagB8), 0x526AD0 (ResetWords), 0x526AA0 (Init, cdecl with the ship word array),
  * 0x526C80 (IncCounter, fastcall: returns its argument), 0x526C90 (DecCounter), 0x526CD0 (CleanUp), 0x526CA0 (Begin, cdecl
  * with the ship word array). The globals: 0xA094B8 (flag set by ClearTable, cleared by ClearFlagB8), 0xA094BC (counter),
@@ -7,8 +7,8 @@
  * word array, set by Init, cleared by ResetWords); the table cleared by ClearTable is the registry table B at 0x9F8CB4.
  */
 #include "s4.h"
-#include "game/movement/ship/ShipRegistry.hpp"
-#include "game/movement/ship/ShipCoastMap.hpp"
+#include "game/movement/ship/CShipRegistry.hpp"
+#include "game/movement/ship/CShipCoastMap.hpp"
 
 namespace game {
 namespace movement {

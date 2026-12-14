@@ -45,7 +45,7 @@ hooked, and the Ship scan is rebuilt. Left original, listed as the gap: the ship
 ## Status (latest)
 
 All walker functions are rebuilt and hooked, the dump 0x525A00 included (`CWalking_Dump.cpp`; no test save reaches it). The ship search 0x525490 and
-its checks 0x526D90 and 0x526CF0 are rebuilt (CShipSearch, ShipSearch.cpp), with the registry (CShipRegistry,
+its checks 0x526D90 and 0x526CF0 are rebuilt (CShipSearch, CShipSearch.cpp), with the registry (CShipRegistry,
 CShipRegistryLeaves, CShipCoastMap, CShipMark, CShipCoast). Decided and kept: 0x5261B0 uses 10 for the empty list, and
 0x526BB0 takes its list as empty (a bug of the original: the list count is the caller's saved EBP). No test reaches the
 registry code or the ship search's registry branches; those are verified by reading only (see docs/ship-registry-map.md).
