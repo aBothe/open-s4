@@ -41,6 +41,11 @@ public:
     int Kind();
 
     /* 0x45EA60 (virtual slot 3, thiscall, one argument: the settler; ret 4): empty in the original */
+    /* 0x45E990 (virtual slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The base dump (0x458920) runs
+       first, then " 1 " (the version), then the bytes +0x2C to +0x2F as ints and the dword +0x30 as unsigned, each
+       surrounded by spaces. */
+    void Dump(msvc6::OStream &stream);
+
     void Slot3(game::simulation::ObjectBase *settler);
 
     /* 0x45EA70 (virtual slot 11, thiscall, one argument: the settler; ret 4): the reset. The role's word +0x12 takes the
@@ -86,6 +91,7 @@ int CC_THISCALL S4R_CTowerSoldier_Kind(game::roles::settlers::CTowerSoldier *sel
 uint8_t CC_THISCALL S4R_CTowerSoldier_Release(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler, int value);
 void CC_THISCALL S4R_CTowerSoldier_Slot17(game::roles::settlers::CTowerSoldier *self, int unused);
 void CC_THISCALL S4R_CTowerSoldier_ReleaseStep(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CTowerSoldier_Dump(game::roles::settlers::CTowerSoldier *self, void *stream);
 void CC_THISCALL S4R_CTowerSoldier_Slot3(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CTowerSoldier_Reset(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 game::movement::CWalking *CC_THISCALL S4R_CTowerSoldier_CreateWalk(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);

@@ -149,6 +149,29 @@ CC_THISCALL void S4R_CTowerSoldier_Slot7(game::roles::settlers::CTowerSoldier *s
     S4R_NO_TAIL_JUMP();
 }
 
+#define ORIG_458920  ((void (CC_THISCALL *)(void *, void *))0x00458920)
+
+/* 0x45E990 (virtual slot 1; thiscall, one argument: the stream; ret 4): the base dump, then " 1 ", then the bytes +0x2C to
+   +0x2F as ints and the dword +0x30 as unsigned, each surrounded by spaces. */
+void game::roles::settlers::CTowerSoldier::Dump(msvc6::OStream &stream)
+{
+    ORIG_458920(this, &stream);
+    msvc6::OStream &s = stream;
+    s << (char)(' ') << (unsigned)(1) << (char)(' ');
+    s << (char)(' ') << (int)(byte2C) << (char)(' ');
+    s << (char)(' ') << (int)(RawByte(0x2D)) << (char)(' ');
+    s << (char)(' ') << (int)(RawByte(0x2E)) << (char)(' ');
+    s << (char)(' ') << (int)(RawByte(0x2F)) << (char)(' ');
+    s << (char)(' ') << (unsigned)(field30) << (char)(' ');
+}
+
+/* hook entry: 0x45E990 (see Dump) */
+CC_THISCALL void S4R_CTowerSoldier_Dump(game::roles::settlers::CTowerSoldier *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* hook entry: 0x45EEF0 (see Release) */
 CC_THISCALL uint8_t S4R_CTowerSoldier_Release(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler, int value)
 {
