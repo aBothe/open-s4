@@ -191,11 +191,10 @@ ISettlerRole &ISettlerRole::Load(msvc6::IStream &stream)
 #define ORIG_42A3C0(self, v) ((void (CC_THISCALL *)(void *, int))0x0042A3C0)(self, v)
 
 /* the settler's fields by offset: ObjectBase is 0x24 bytes, the rest belongs to the settler's object (not in the
-   struct yet): +0x24 and +0x26 are the task's step and word, +0x44 the priority, +0x45 the task flag (their names
-   follow the use in the cursor copy; CFleeRole also writes +0x46). */
+   struct yet): +0x24 and +0x26 are the task's step and word, +0x45 the task flag (their names follow the use in the
+   cursor copy; CFleeRole also writes +0x46). */
 #define SETTLER_TASK_STEP        0x24
 #define SETTLER_TASK_WORD        0x26
-#define SETTLER_TASK_PRIORITY    0x44
 #define SETTLER_TASK_FLAG        0x45
 
 /* settler flag bits used by the cursor copy: 0x800 is set for the record kinds listed in CursorKindFlagged (its meaning is
@@ -222,7 +221,7 @@ static uint16_t CursorWord(const uint8_t *record, int offset)
 
 /* 0x459020 (thiscall, two arguments: the settler, the cursor record; ret 8): the base pre-step of the logic. Copies the
    record into the role (state +4, byte +5 = 0x48, byte +6 and +7 from the record's +7 and +8, the target of the walk) and
-   into the settler (the 0x800 and 0x100 flags, the priority +0x44, the task step +0x24 and word +0x26). The record's
+   into the settler (the 0x800 and 0x100 flags, the heading, the task step +0x24 and word +0x26). The record's
    object (its byte +9, a kind id) is passed to the original helper when that object is of kind 8. */
 void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const uint8_t *record)
 {
@@ -237,9 +236,9 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const uint8_
     short0E = (int16_t)CursorWord(record, 0x0A);
     short10 = (int16_t)CursorWord(record, 0x0C);
 
-    /* the priority, when the record's +6 is not negative (signed compare, as the original's jl) */
+    /* the heading, when the record's +6 is not negative (signed compare, as the original's jl) */
     if ((int8_t)record[6] >= 0)
-        s[SETTLER_TASK_PRIORITY] = record[6];
+        static_cast<game::simulation::MovingEntity *>(settler)->heading = static_cast<game::Heading>(record[6]);
 
     /* the 0x100 flag of the settler, by the record's byte +0x14 */
     if (record[0x14] != 0)

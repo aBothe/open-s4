@@ -44,6 +44,9 @@ using game::simulation::CStatistic;
 using game::simulation::ObjectBase;
 #include "util/Ftol.hpp"
 #include "game/CObjectList.hpp"
+#include "game/objects/MovingEntity.hpp"
+
+using game::Heading;
 
 using game::simulation::CObjectList;
 
@@ -247,7 +250,8 @@ void CC_CDECL S4R_UpdateCamera()
         ViewOnStoredCell();
         return;
     }
-    char *moving = (char *)RTDynamicCast(obj, 0, TD_IEntity, TD_IMovingEntity, 0);
+    game::simulation::MovingEntity *moving =
+        static_cast<game::simulation::MovingEntity *>(RTDynamicCast(obj, 0, TD_IEntity, TD_IMovingEntity, 0));
     int   h      = RenderHeightAt(pos.FineX(), pos.FineY());
     g_viewCellX  = obj->pos.FineX();
     g_viewCellY  = obj->pos.FineY();
@@ -267,15 +271,15 @@ void CC_CDECL S4R_UpdateCamera()
         pos   = obj->pos;
         int x = pos.FineX(), y = pos.FineY();
         ObjectCellToView(&x, &y, &h, &vx, &vy);
-        int progress = *(uint8_t *)(moving + 0x45); /* of the step to the next cell, 0-255 */
+        int progress = moving->byte45; /* of the step to the next cell, 0-255 */
         if (progress) {
-            switch (*(int8_t *)(moving + 0x44)) { /* direction */
-            case 0: x--; break;
-            case 1: x--; y--; break;
-            case 2: y--; break;
-            case 3: x++; break;
-            case 4: x++; y++; break;
-            case 5: y++; break;
+            switch (moving->heading) { /* the cell the step started from: one step against the heading */
+            case Heading::PlusX:        x--; break;
+            case Heading::PlusXPlusY:   x--; y--; break;
+            case Heading::PlusY:        y--; break;
+            case Heading::MinusX:       x++; break;
+            case Heading::MinusXMinusY: x++; y++; break;
+            case Heading::MinusY:       y++; break;
             }
             int h2 = RenderHeightAt(x, y);
             int tx, ty;
