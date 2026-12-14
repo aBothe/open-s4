@@ -10,6 +10,8 @@
 #include "s4.h"
 #include "game/InstallationCheck.hpp"
 #include "game/info/CInstallationInfo.hpp"
+#include "game/SConfigFileEntry.hpp"
+#include "game/SGfxFileEntry.hpp"
 
 /* the file routine of the original (cdecl, the path and the flags; returns the accumulated result): not rebuilt */
 #define FUN_004E0F60_FileRoutine  ((uint32_t (CC_CDECL *)(const char *, uint32_t))0x004E0F60)

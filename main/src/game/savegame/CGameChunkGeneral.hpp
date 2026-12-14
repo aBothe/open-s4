@@ -19,19 +19,9 @@
 
 #include "msvc6.h"
 #include "io/CMapFile.hpp"
+#include "game/savegame/GeneralEntry.hpp"
 
 namespace game::savegame {
-
-/* one of the eight entries at +0x188 (0x54 bytes each; 3 bytes of padding at the end) */
-struct GeneralEntry {
-    uint32_t tag;        /* +0x00 */
-    wchar_t  text[32];   /* +0x04: 0x40 bytes */
-    uint32_t d44;        /* +0x44 */
-    uint32_t d48;        /* +0x48 */
-    uint32_t d4c;        /* +0x4C */
-    uint8_t  b50;        /* +0x50 */
-    uint8_t  pad[3];
-};
 
 class CGameChunkGeneral {
 public:
@@ -69,7 +59,6 @@ public:
     uint32_t    f854;            /* +0x854 */
 };
 
-static_assert(sizeof(GeneralEntry) == 0x54, "GeneralEntry");
 static_assert(__builtin_offsetof(CGameChunkGeneral, flags) == 0x004, "flags");
 static_assert(__builtin_offsetof(CGameChunkGeneral, f20) == 0x020, "f20");
 static_assert(__builtin_offsetof(CGameChunkGeneral, name) == 0x024, "name");

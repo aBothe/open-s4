@@ -3,39 +3,11 @@
 #define S4R_CGAMESCRIPTMANAGER_HPP
 
 #include "msvc6.h"
+#include "game/script/SLuaHolder.hpp"
+#include "game/script/SScriptRefs.hpp"
+#include "game/script/SScriptHandlers.hpp"
 
 /* CGameScriptManager.cpp */
-
-/* the Lua state the script manager works with (a pointer to a holder of the lua_State, as the original keeps it) */
-namespace game::script {
-struct SLuaHolder {
-    void *L;
-};
-}
-
-/* the references of the script's functions in the Lua registry (this + 0x10): the state and one reference per
-   function the game's scripts defined */
-namespace game::script {
-struct SScriptRefs {
-    int         pad0;
-    SLuaHolder *state; /* +0x04 */
-    int         pad8;
-    int         ref[256]; /* +0x0C: Lua references of the script functions, by id */
-};
-}
-
-/* the functions of the script that handle one game event: up to 0x40 function ids (0xFF: unused) */
-namespace game::script {
-struct SScriptHandlers {
-    int     count;
-    uint8_t ids[0x40];
-    int  Find(int fn);     /* 0x47d5e0 (ret 4): the index of fn in ids, -1 */
-    void Add(int fn);      /* 0x47d620 (ret 4): fn goes into the first free slot, or to the end; a present fn is not added twice */
-    void Remove(int fn);   /* 0x47d690 (ret 4): fn's slot is freed, the count is trimmed past the free slots at its end */
-    void Load(void *s);    /* 0x47d6c0 (ret 4): the list from the save stream */
-    void Save(void *s);    /* 0x47d700 (ret 4): the list to the save stream */
-};
-}
 
 /* CGameScriptManager (RTTI, vtable 0x5CC810; the object at *0x7792A0): the game's scripts run on a statically
    linked Lua (the functions at 0x5A3xxx-0x5A4xxx stay original). The game calls the scripts' event handlers
@@ -103,10 +75,6 @@ public:
     void           (*callback)();                            /* +0x638: replaces the 8-tick events when set */
 };
 }
-
-int  CC_THISCALL S4R_SScriptHandlers_Find(game::script::SScriptHandlers *self, int fn);
-void CC_THISCALL S4R_SScriptHandlers_Add(game::script::SScriptHandlers *self, int fn);
-void CC_THISCALL S4R_SScriptHandlers_Remove(game::script::SScriptHandlers *self, int fn);
 
 void CC_THISCALL S4R_CGameScriptManager_FireEvent0(game::script::CGameScriptManager *self, int ev);
 void CC_THISCALL S4R_CGameScriptManager_FireEvent1(game::script::CGameScriptManager *self, int ev, int a);

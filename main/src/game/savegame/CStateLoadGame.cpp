@@ -18,6 +18,7 @@
 #include "engine/IGfxEngine.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/savegame/CStateLoadGame.hpp"
+#include "game/savegame/SaveEntry.hpp"
 
 using engine::CEvn_Event;
 using engine::IGuiEngine;

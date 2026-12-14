@@ -15,6 +15,7 @@
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/CAIAgentMovingHome.hpp"
+#include "game/CellIndex.hpp"
 
 using game::ai::CAIAgentMovingHome;
 

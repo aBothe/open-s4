@@ -12,6 +12,7 @@
 #include "game/Landscape.hpp"
 #include "game/CFogging.hpp"
 #include "util/GameHeap.hpp"
+#include "game/FogRule.hpp"
 using game::CFogging;
 using game::FogCell;
 using game::FogRule;

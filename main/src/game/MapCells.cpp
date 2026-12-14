@@ -14,6 +14,7 @@
 #include "game/MapCells.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/Landscape.hpp"
+#include "game/CellIndex.hpp"
 
 namespace game::simulation {
 

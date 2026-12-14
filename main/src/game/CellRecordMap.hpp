@@ -9,11 +9,6 @@
 
 namespace game::simulation {
 
-struct CellRecordPair {
-    uint32_t key;    /* +0: the key; 0 ends the record */
-    uint32_t value;  /* +4: the value that the key maps to */
-};
-
 class CellRecordMap {
 public:
     /* 0x41B9D0 (stdcall, two arguments; ret 8): the value of the first pair of record `index` whose key is `key`, or `key`

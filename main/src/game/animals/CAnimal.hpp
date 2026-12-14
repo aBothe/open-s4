@@ -5,6 +5,7 @@
 
 #include "msvc6.h"
 #include "game/objects/MovingEntity.hpp"
+#include "game/animals/RingNode.hpp"
 
 namespace game {
 namespace animals {
@@ -14,13 +15,6 @@ struct AnimalKind;
 
 namespace game {
 namespace animals {
-
-/* a node of the animal's ring list (0x20 bytes from the pool-less allocator; the first two dwords link it) */
-struct RingNode {
-    RingNode *next;   /* +0x00 */
-    RingNode *prev;   /* +0x04 */
-    uint8_t   pad[0x20 - 8];
-};
 
 class CAnimal : public game::simulation::MovingEntity {
 public:
@@ -111,30 +105,6 @@ static_assert(offsetof(CAnimal, fieldA4) == 0xA4, "fieldA4");
 static_assert(offsetof(CAnimal, byte74) == 0x74, "byte74");
 static_assert(offsetof(CAnimal, byte78) == 0x78, "byte78");
 
-/* a task of the animal (RTTI CEntityTask, vtable 0x5C3018): the payload of a ring node, from node+8. Its fields are
-   those of the record the registration builds (0x416D10). */
-struct EntityTask {
-    void     *vtbl;     /* +0x00 */
-    uint8_t   type;     /* +0x04: 0x11, 0x10, 6 or 0x1B */
-    uint8_t   a5;       /* +0x05: 0 */
-    uint8_t   a6;       /* +0x06: 0xFF */
-    uint8_t   a7;       /* +0x07: 0xFF */
-    uint8_t   value;    /* +0x08: the graphics job count of the id (0x586120), 1 for the first task */
-    uint8_t   a9;       /* +0x09: 0 */
-    uint16_t  w0A;      /* +0x0A: 0 */
-    uint16_t  w0C;      /* +0x0C: 0 */
-    uint16_t  id;       /* +0x0E: the kind or the job id */
-    uint16_t  w10;      /* +0x10: 0 */
-    uint16_t  w12;      /* +0x12: 0 */
-    uint8_t   b14;      /* +0x14: 1 */
-    uint8_t   b15;      /* +0x15: 1 */
-};
-
-static_assert(offsetof(EntityTask, type) == 0x04, "type");
-static_assert(offsetof(EntityTask, value) == 0x08, "value");
-static_assert(offsetof(EntityTask, id) == 0x0E, "id");
-static_assert(sizeof(EntityTask) == 0x18, "task size");
-
 /* 0x416D10 (cdecl, two arguments: the animal, the kind): the tasks of the kind are appended to the animal's ring
    (the list object at field58). The kinds 1..0x11 have their own job ids; the default case uses the animal's pointer
    as the job id (kept as in the original). */
@@ -170,8 +140,6 @@ uint8_t CC_THISCALL S4R_CAnimal_ReturnFalse(game::animals::CAnimal *self);
 uint32_t CC_THISCALL S4R_CAnimal_FillRecord(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_UpdateCounterOrMove(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_UpdateByState(game::animals::CAnimal *self);
-/* 0x413E30 (cdecl, the destination and the source of an EntityTask): game/animals/EntityTask.cpp */
-void CC_CDECL S4R_EntityTask_Copy(void *dst, const void *src);
 
 namespace game {
 namespace animals {

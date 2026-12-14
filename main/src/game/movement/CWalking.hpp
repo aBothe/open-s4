@@ -5,6 +5,7 @@
 #include "msvc6.h"
 #include "game/ObjectProperties.hpp"
 #include "game/MapPosition.hpp"
+#include "game/CellIndex.hpp"
 
 /* CWalking.cpp */
 

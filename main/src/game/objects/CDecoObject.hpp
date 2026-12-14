@@ -14,6 +14,7 @@
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
+#include "game/objects/BuildOverRule.hpp"
 
 namespace game::simulation {
 
@@ -22,11 +23,6 @@ void DecoPoolFree(void *block);
 /* 0x40DCD0 (cdecl, one argument: the size; ret 0): the deco pool's alloc (CDecoObject_Pool.cpp) */
 void *DecoPoolAlloc(int size);
 
-/* whether a building can be placed over a deco object (the byte at +0x44; the deco chunk writes it as a bool) */
-enum class BuildOverRule : uint8_t {
-    TooBig = 0,         /* too big to build over (the cell word of the object is cleared when it is destroyed) */
-    CanBuildOver = 1,   /* a building can be placed over it */
-};
 class CDecoObject : public ObjectBase {
 public:
     /* 0x40DB30 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626AD0 */

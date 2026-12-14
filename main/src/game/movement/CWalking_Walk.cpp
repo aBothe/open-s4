@@ -29,6 +29,7 @@
 #include "game/movement/WalkFrame.hpp"
 #include "game/movement/WalkKinds.hpp"
 #include "game/astar/AStarTiling.hpp"
+#include "game/CellIndex.hpp"
 
 namespace game {
 namespace movement {

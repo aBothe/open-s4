@@ -8,17 +8,9 @@
 #define S4R_SAISQUADTABLE_HPP
 
 #include "msvc6.h"
+#include "game/ai/SAISquadTableEntry.hpp"
 
 namespace game::ai {
-struct SAISquadTableEntry {
-    uint16_t id;          /* +0: the object id (a word) */
-    uint8_t  flags;       /* +2: bit 0 set by SetFlag (the table lookup of a node); bit 1 set by the tick for an order */
-    uint8_t  reserved3;   /* +3 */
-    uint32_t a;           /* +4: the first value (Add's second argument, kept as the larger of the two) */
-    uint32_t b;           /* +8: the second value (Add's third argument) */
-    uint32_t c;           /* +0xC: the third value (Add's fourth argument) */
-    void    *d;           /* +0x10: the node or object the tick stores for the entry */
-};
 
 struct SAISquadTable {
     uint32_t             count;          /* +0x00: the entries in use (at most 48) */
@@ -39,9 +31,6 @@ struct SAISquadTable {
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(game::ai::SAISquadTable, entry) == 0x04, "SAISquadTable layout");
-static_assert(sizeof(game::ai::SAISquadTableEntry) == 20, "SAISquadTable entry size");
-static_assert(offsetof(game::ai::SAISquadTableEntry, flags) == 0x02, "SAISquadTable layout");
-static_assert(offsetof(game::ai::SAISquadTableEntry, d) == 0x10, "SAISquadTable layout");
 static_assert(sizeof(game::ai::SAISquadTable) == 4 + 48 * 20, "SAISquadTable size");
 #pragma clang diagnostic pop
 

@@ -22,6 +22,8 @@
 
 #define ISETTLER_VTABLE 0x005C67A8   /* the vtable of ISettlerRole (RTTI), stored at +0x00 by the constructor */
 #include "game/ecosector/CEcoSector.hpp"
+#include "game/roles/EntityListNode.hpp"
+#include "game/animals/EntityTask.hpp"
 
 /* original functions called by the base release (the shared layer does not include the family headers, so they are
    spelled here; the stack cleanup as in the disassembly) */

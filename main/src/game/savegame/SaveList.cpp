@@ -18,6 +18,8 @@
 #include "game/savegame/CStateLoadGame.hpp"
 #include "io/CMapFile.hpp"
 #include "game/CMapHeader.hpp"
+#include "game/savegame/SaveHeader.hpp"
+#include "game/savegame/SaveEntry.hpp"
 
 using addons::IExtraCD;
 using engine::IGuiEngine;

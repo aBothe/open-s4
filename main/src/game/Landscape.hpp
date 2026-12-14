@@ -6,6 +6,7 @@
 #include "msvc6.h"
 #include "game/MapCell.hpp"
 #include "game/MapPosition.hpp"
+#include "game/CellIndex.hpp"
 
 namespace game {
 

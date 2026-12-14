@@ -11,6 +11,7 @@
 #include "msvc6.h"
 #include "game/CPersistence.hpp"
 #include "game/animals/CAnimal.hpp"
+#include "game/animals/EntityTask.hpp"
 
 #define VTBL_ENTITYTASK ((const void *)0x005C3018)
 

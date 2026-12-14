@@ -27,6 +27,7 @@
 #include "msvc6_stream.h"
 #include "msvc6_vector.h"
 #include "game/objects/ObjectBase.hpp"
+#include "game/objects/CEntityEvent.hpp"
 
 namespace game {
 namespace roles {
@@ -35,13 +36,6 @@ class IBuildingRole;
 }
 
 namespace game::simulation {
-
-/* one record of a building's event vector: 0x18 bytes, the vtable 0x5C2524 at +0; the rest of the record is not known */
-struct CEntityEvent {
-    void   *vtbl;     /* +0x00 */
-    uint8_t body[0x14];
-};
-static_assert(sizeof(CEntityEvent) == 0x18, "CEntityEvent is 0x18 bytes");
 
 class CBuilding : public ObjectBase {
 public:

@@ -33,16 +33,8 @@ bool CC_THISCALL S4R_CStateLoadGame_HandleEvent(::game::states::menus::CStateLoa
 void CC_THISCALL S4R_CStateLoadGame_Open(::game::states::menus::CStateLoadGame *self);
 
 /* the save list (globals at 0x7B65F0..0x7B660C and the table at 0x7B6618) */
-namespace game::states::menus {
-struct SaveEntry {    /* 0x30 bytes */
-    msvc6::MsvcString file;  /* "<name>.exe" as found in Save\ */
-    msvc6::MsvcString name;  /* the file name up to ".exe": what the list shows and what is loaded */
-    msvc6::MsvcString text;  /* the text stored in the save's header */
-};
-}
 void CC_CDECL     S4R_BuildSaveList(int saveType, int subType, int unused);                     /* 0x4cb080 */
 void CC_CDECL     S4R_FreeSaveList();                                                           /* 0x4cb520 */
-void CC_THISCALL  S4R_SaveEntry_dtor(::game::states::menus::SaveEntry *self);                          /* 0x4cb560 */
 bool CC_CDECL     S4R_ReadSaveHeader(const char *path, int saveType, int unused, msvc6::MsvcString *text); /* 0x4cb600 */
 void CC_CDECL     S4R_ReadSaveSettings(msvc6::MsvcString *path, ::game::CGameSettings *gs, void *header);   /* 0x4e69f0: settings from a save header */
 bool CC_CDECL     S4R_LoadSave(msvc6::MsvcString name);                                         /* 0x4d5c50: the loader, destroys name */

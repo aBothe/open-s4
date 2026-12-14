@@ -26,6 +26,7 @@
 #include "game/movement/WalkKinds.hpp"
 #include "util/HexDistance.hpp"
 #include "game/astar/AStarTiling.hpp"
+#include "game/movement/WalkRegistry.hpp"
 
 namespace game {
 namespace movement {

@@ -25,6 +25,7 @@
 #include "addons/CMissionCD2.hpp"
 #include "addons/CMissionCD3.hpp"
 #include "io/CFile.hpp"
+#include "game/MapFlag.hpp"
 using io::CFile;
 #include "game/CGameSettings.hpp"
 using game::CGameSettings;

@@ -24,6 +24,7 @@
 #include "game/ai/CAIAgent.hpp"
 #include "game/ai/CAIAgentGlobalSuicideMission.hpp"
 #include "game/CObjectLists.hpp"
+#include "game/CellIndex.hpp"
 
 using game::ai::CAIAgent;
 using game::ai::CAIAgentGlobalSuicideMission;

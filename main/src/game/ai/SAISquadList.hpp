@@ -7,13 +7,9 @@
 #define S4R_SAISQUADLIST_HPP
 
 #include "msvc6.h"
+#include "game/ai/SAISquadListEntry.hpp"
 
 namespace game::ai {
-struct SAISquadListEntry {
-    uint32_t id;      /* +0: the object id (its value is read by 0x508230) */
-    uint32_t value;   /* +4: the value stored with the entry; the refresh removes the entry when the id's value differs */
-    uint32_t third;   /* +8: a count the squad tick reads (and stores as the table entry's +8 in the first pass) */
-};
 
 struct SAISquadList {
     uint32_t             reserved00;      /* +0x00: not read */
@@ -34,7 +30,6 @@ struct SAISquadList {
 static_assert(offsetof(game::ai::SAISquadList, count) == 0x04, "SAISquadList layout");
 static_assert(offsetof(game::ai::SAISquadList, entry) == 0x08, "SAISquadList layout");
 static_assert(offsetof(game::ai::SAISquadList, time) == 0x188, "SAISquadList layout");
-static_assert(sizeof(game::ai::SAISquadListEntry) == 12, "SAISquadList entry size");
 static_assert(sizeof(game::ai::SAISquadList) == 0x18C, "SAISquadList size");
 #pragma clang diagnostic pop
 

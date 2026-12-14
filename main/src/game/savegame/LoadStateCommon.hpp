@@ -9,6 +9,7 @@
 #include "engine/IGfxEngine.hpp"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/savegame/MsvcFindData.hpp"
 
 #define DLG_LOAD_TYPE 5
 #define DLG_LOAD_GAME 6
@@ -41,9 +42,6 @@
 #define g_briefingSubtitle        (*(msvc6::MsvcString *)0x007B43FC) /* control 0x815 of the briefing, CStateLocalType.cpp */
 
 /* MSVCRT, through the game's IAT */
-namespace msvc6 {
-struct MsvcFindData { unsigned attrib; int32_t timeCreate, timeAccess, timeWrite; uint32_t size; char name[260]; };
-}
 #define crt_findfirst   ((intptr_t (CC_CDECL *)(const char *, msvc6::MsvcFindData *))IAT_PTR(0x005C1724))
 #define crt_findnext    ((int (CC_CDECL *)(intptr_t, msvc6::MsvcFindData *))IAT_PTR(0x005C171C))
 #define crt_mbsstr      ((unsigned char *(CC_CDECL *)(const unsigned char *, const unsigned char *))IAT_PTR(0x005C1734))
@@ -86,21 +84,6 @@ static inline void RenderMenu(uint8_t &init, DWORD &last)
 static inline void SetTooltip(int param) { engine::IGuiEngine::Current()->SetTooltip(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
 static inline void SetTooltipExt(int param) { engine::IGuiEngine::Current()->SetTooltipExt(param == -1 ? g_emptyText : resources::CTextManager::Current()->GetText(param)); }
 
-
-/* the header of a map or save game (chunk 0x82), read by S4R_MapAddOnsAvailable; 0x858 bytes */
-namespace game::savegame {
-struct SaveHeader {
-    const void *vtable;   /* 0x5D91B0: vfunc 0 reads it from the archive */
-    uint32_t    flags;    /* +4: version and the add-ons needed (CExtraCD.cpp) */
-    int         campaign; /* +8: 0 = no campaign; 5..10 need the Mission CD */
-    int         unk0C;
-    int         kind;     /* +0x10: the game kind (game::CGameSettings +0x290) */
-    uint8_t     unk14[0x164 - 0x14];
-    char        text[0x42C - 0x164]; /* +0x164: the text shown in the list */
-    char        subtitle[0x858 - 0x42C]; /* +0x42C: the text the loader keeps for the screen */
-};
-}
-#define VTBL_SaveHeader ((const void *)0x005D91B0)
 #define VTBL_CUserLogoChunk ((const void *)0x005D9914)
 
 #endif

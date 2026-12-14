@@ -26,6 +26,7 @@
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/CAIAgentGeologists.hpp"
+#include "game/CellIndex.hpp"
 
 using game::ai::CAIAgentGeologists;
 

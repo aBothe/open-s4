@@ -16,6 +16,7 @@
 #include "io/CMapFile.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/CMapHeader.hpp"
+#include "game/savegame/SaveHeader.hpp"
 
 using game::CGameSettings;
 using game::CGameStateHandler;

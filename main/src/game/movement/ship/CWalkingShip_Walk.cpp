@@ -8,6 +8,7 @@
 #include "game/movement/CWalking.hpp"
 #include "game/movement/WalkFrame.hpp"
 #include "game/movement/ship/CWalkingShip.hpp"
+#include "game/CellIndex.hpp"
 
 /* the word per cell the ship reads (a pointer at 0xA094C8; its owner is not known) */
 #define WALK_SHIP_CELL_WORD  (*(uint16_t **)0x00A094C8)

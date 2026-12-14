@@ -1,5 +1,6 @@
 /* game/CellRecordMap.cpp - see CellRecordMap.hpp */
 #include "game/CellRecordMap.hpp"
+#include "game/CellRecordPair.hpp"
 
 namespace game::simulation {
 

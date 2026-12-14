@@ -334,6 +334,9 @@
 #include "util/DwordVector.hpp"
 #include "util/StaticRegistry.hpp"
 #include "io/stream/CMemStream.hpp"
+#include "game/savegame/SaveEntry.hpp"
+#include "game/CellIndex.hpp"
+#include "game/animals/EntityTask.hpp"
 
 using game::CGameStateHandler;
 using game::CTextMsgHandler;

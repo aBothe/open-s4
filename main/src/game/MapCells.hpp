@@ -3,7 +3,7 @@
 #define S4R_MAPCELLS_HPP
 
 #include "msvc6.h"
-#include "game/MapPosition.hpp"
+#include "game/CellIndex.hpp"
 
 namespace game::simulation {
 

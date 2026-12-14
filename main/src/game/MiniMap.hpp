@@ -7,20 +7,10 @@
 
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
+#include "game/MiniMapColor.hpp"
+#include "game/MiniMapCategory.hpp"
 
 namespace game {
-
-/* one colour as the graphics engine reads it: three dwords */
-struct MiniMapColor {
-    uint32_t c[3];
-};
-
-/* the categories of an object on the minimap. The layer switch of a category is at the index of the category (0x7D1508).
-   Other values exist, but their meaning is not known, so they are not named. */
-enum class MiniMapCategory : int {
-    PlayerColour = 1, /* drawn in the colour of the owner (or of the local player for the flag 0x10000000) */
-    Territories = 3,  /* the territories' ground colour: the layer that switches the ground */
-};
 
 /* the object key used for a settler that has a role (the flags & 0xF test), not an object kind of the table: a key of the category table */
 constexpr simulation::ObjectKind kSettlerWithRoleKey = static_cast<simulation::ObjectKind>(0x16);

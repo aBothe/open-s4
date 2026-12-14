@@ -14,6 +14,7 @@
 #include "game/CObjectManager.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/ObjectProperties.hpp"
+#include "game/movement/WalkRegistry.hpp"
 
 namespace game::simulation {
 

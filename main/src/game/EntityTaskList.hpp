@@ -10,15 +10,9 @@
 
 #include "msvc6.h"
 #include "game/EntityTask.hpp"
+#include "game/EntityTaskNode.hpp"
 
 namespace game::simulation {
-
-struct EntityTaskNode {
-    EntityTaskNode *next;   /* +0x00 */
-    EntityTaskNode *prev;   /* +0x04 */
-    EntityTask task;        /* +0x08 */
-};
-static_assert(sizeof(EntityTaskNode) == 0x20, "EntityTaskNode is 0x20 bytes");
 
 struct EntityTaskList {
     char head[8];          /* +0x00: the links of the list head (not used by these functions) */

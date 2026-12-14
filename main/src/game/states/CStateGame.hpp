@@ -4,6 +4,7 @@
 
 #include "msvc6.h"
 #include "game/states/CGameState.hpp"
+#include "game/states/SGameOptions.hpp"
 
 /* The chat cheats are on: a byte of CStateGame at +0xDA, toggled by the chat line "!incubation2" (CStateGame_Input.cpp). */
 #define CSTATEGAME_CHEATS_ACTIVE_OFFSET 0xDA
@@ -12,66 +13,9 @@
    rebuilt code only reads it in CStateGame::HandleEvent (not checked against every sender in the original). */
 #define EVENT_GAME_RESULT 0x37
 
+namespace game::states::game {
 /* The running game (state factory 0x4C4850, vtable 0x5D8FB0). Still original except the function that
  * ends the game (CStateGame_Run.cpp); the members are reached through their offsets. Never constructed here. */
-/* The in-game options as the options panels show them (CStateGame + 0xE4): FillOptions copies the settings
-   (GAMESETTINGS.cfg, the globals at 0x7B8xxx) in, ApplyOptions writes the panel's values back. */
-namespace game::states::game {
-struct SPlayerOption {
-    msvc6::MsvcString name;      /* +0x00: the player's name (multibyte) */
-    int        color;     /* +0x10 */
-    int        kind;      /* +0x14: 2 human, 3 / 4 computer */
-    uint8_t    chatOn;    /* +0x18: the player's chat lines are shown (humans) */
-    uint8_t    otherTeam; /* +0x19: not in the local player's team */
-    uint8_t    pad[2];
-};
-}
-namespace game::states::game {
-struct SGameOptions {
-    int     f00;              /* +0xE4: 0 */
-    int     screenMode;       /* +0xE8: Screenmode */
-    int     f08;              /* +0xEC: the value of 0x7B8E74 */
-    int     textureQuality;   /* +0xF0 */
-    uint8_t c0f4, c0f5;       /* +0xF4: control enable flags */
-    uint8_t padF6[2];
-    int     landscapeHardware; /* +0xF8 */
-    uint8_t c0fc, c0fd;       /* +0xFC */
-    uint8_t padFE[2];
-    int     objectHardware;   /* +0x100 */
-    uint8_t c104, c105;       /* +0x104 */
-    uint8_t pad106[2];
-    int     filtering;        /* +0x108 */
-    uint8_t objectHardwareOn; /* +0x10C */
-    uint8_t c10d;             /* +0x10D */
-    uint8_t pad10E[2];
-    int     f110;             /* +0x110: 1 */
-    int     soundFXVolume;    /* +0x114 */
-    int     musicVolume;      /* +0x118 */
-    int     voiceChatVolume;  /* +0x11C */
-    int     voiceChatMicro;   /* +0x120 */
-    uint8_t musicEnabled;     /* +0x124 */
-    uint8_t soundFXEnabled;   /* +0x125 */
-    uint8_t voiceChatEnabled; /* +0x126 */
-    uint8_t mp3UserFolder;    /* +0x127 */
-    int     f128;             /* +0x128: 2 */
-    int     extendedTooltip;  /* +0x12C */
-    uint8_t borderScroll;     /* +0x130 */
-    uint8_t pad131[3];
-    int     scrollStep;       /* +0x134 */
-    uint8_t popupAllMsgs;     /* +0x138 */
-    uint8_t pad139[3];
-    int     f13c;             /* +0x13C: 3 */
-    int     msgLevelMask;     /* +0x140 */
-    int     msgHistory;       /* +0x144 */
-    int     f148;             /* +0x148: 4 */
-    int     pad14C;
-    int     f150;             /* +0x150: the game settings' +0x58 (the number of players) */
-    int     localPlayer0;     /* +0x154: the local player, 0-based */
-    SPlayerOption players[8]; /* +0x158: index = player number - 1 */
-};
-}
-
-namespace game::states::game {
 class CStateGame : public CGameState {
 public:
     static CStateGame *&Current() { return GAME_VAR(CStateGame *, 0x00A32A04); } /* the pointer at 0xA32A04 (g_pGame, g_pGameClock): NULL in the menus */

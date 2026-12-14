@@ -15,14 +15,10 @@
 #define S4R_GAME_BLOCKLIST_HPP
 
 #include "msvc6.h"
+#include "game/BlockCell.hpp"
 
 namespace game {
 namespace map {
-
-struct BlockCell {
-    int32_t x;
-    int32_t y;
-};
 
 class BlockList {
 public:

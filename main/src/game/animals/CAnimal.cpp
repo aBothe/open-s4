@@ -20,6 +20,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/animals/EntityTask.hpp"
 
 namespace game {
 namespace animals {

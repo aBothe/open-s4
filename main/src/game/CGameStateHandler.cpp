@@ -28,6 +28,7 @@
 #include "game/CSystemEventHandler.hpp"
 #include "game/StateList.hpp"
 #include "game/net/CNetGame.hpp"
+#include "game/savegame/SaveEntry.hpp"
 using game::states::CGameState;
 using game::states::menus::SaveEntry;
 using engine::IGuiEngine;
