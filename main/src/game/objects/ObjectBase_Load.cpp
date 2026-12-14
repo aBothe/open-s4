@@ -55,7 +55,7 @@ ObjectBase *ObjectBase::Load(void *streamPtr)
     stream >> &field14;
     stream >> &serial;
     field10 = 0;
-    S4R_CObjectList_Register(static_cast<int>(id), this, 0);
+    CObjectList::Instance().Register(static_cast<int>(id), this, false);
     return this;
 }
 

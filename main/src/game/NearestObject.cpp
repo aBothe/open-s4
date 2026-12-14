@@ -1,11 +1,12 @@
 /* game/NearestObject.cpp - 0x4BB900 (see the header). Unverified in the original, recorded here and in the README row: when the chain
-   reaches a null id or an object of the wrong kind, the original reads the +0x2A link of address 0 (or of the object before the
+   reaches a null id or an object of the wrong kind, the original reads the link (+0x2A) of address 0 (or of the object before the
    check) and would fault; this rebuild stops the search there and returns the best candidate so far. */
 #include "game/Landscape.hpp"
 #include "msvc6.h"
 #include "util/HexDistance.hpp"
 #include "game/Table67.hpp"
-#include "game/objects/ObjectBase.hpp"
+#include "game/objects/MovingEntity.hpp"
+#include "game/objects/ObjectKind.hpp"
 #include "game/NearestObject.hpp"
 #include "game/CObjectList.hpp"
 
@@ -13,9 +14,13 @@ namespace game::simulation {
 
 namespace {
 
-uint8_t KindByte(const ObjectBase *obj)
+/* the kinds the chain may hold: settlers in mode 1, vehicles otherwise. Both are moving entities (RTTI: CSettler and
+   CVehicle derive from IMovingEntity), so their chain link is MovingEntity::nextSectorListId. */
+bool WantedKind(int mode, const ObjectBase *obj)
 {
-    return *(reinterpret_cast<const uint8_t *>(obj) + 0x0A);
+    if (mode == 1)
+        return obj->kind == ObjectKind::Settler;
+    return obj->kind == ObjectKind::Vehicle || obj->kind == ObjectKind::VehicleAlt;
 }
 
 bool Predicate(ObjectBase *obj)
@@ -38,7 +43,6 @@ ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, i
 
     uint32_t id = 0;
     ObjectBase *cur = nullptr;
-    const uint8_t wantA = (mode == 1) ? 1 : 0;
 
     if (mode == 1) {
         /* Table67Lookup(this, first, second) with first = arg3 and second = arg2, as the original pushes them */
@@ -51,8 +55,7 @@ ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, i
     cur = CObjectList::Instance()[id];
     if (cur == nullptr)
         return nullptr;
-    const uint8_t kind = KindByte(cur);
-    if (mode == 1 ? (kind != wantA) : (kind != 2 && kind != 4))
+    if (!WantedKind(mode, cur))
         return nullptr;
 
     int32_t best = 0xFFFF;
@@ -78,15 +81,12 @@ ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, i
             }
         }
 
-        /* the next object of the chain: the +0x2A link of cur */
-        const uint16_t next = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(cur) + 0x2A);
+        /* the next object of the chain */
+        const uint16_t next = static_cast<const MovingEntity *>(cur)->nextSectorListId;
         if (next == 0)
             break;
         cur = CObjectList::Instance()[next];
-        if (cur == nullptr)
-            break;
-        const uint8_t nextKind = KindByte(cur);
-        if (mode == 1 ? (nextKind != wantA) : (nextKind != 2 && nextKind != 4))
+        if (cur == nullptr || !WantedKind(mode, cur))
             break;
         id = next;
     }
