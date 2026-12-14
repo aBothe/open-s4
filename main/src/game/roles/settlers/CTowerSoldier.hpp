@@ -1,0 +1,47 @@
+/* game/roles/settlers/CTowerSoldier.hpp - the tower soldier's settler role (RTTI CTowerSoldier, vtable 0x5C9A1C).
+   Derives from ISettlerRole (0x30 bytes). The stream constructor reads four bytes (+0x2C to +0x2F) and a dword (+0x30). Rebuilt: the stream constructor 0x45E8B0 (Load) and the scalar deleting destructor 0x45E880.
+   The other CTowerSoldier functions (0x45E850 to 0x45F580) are not rebuilt yet. */
+#ifndef S4R_CTOWERSOLDIER_HPP
+#define S4R_CTOWERSOLDIER_HPP
+
+#include "msvc6.h"
+#include "msvc6_stream.h"
+#include "game/roles/ISettlerRole.hpp"
+
+/* CTowerSoldier.cpp */
+
+namespace game {
+namespace roles {
+namespace settlers {
+
+class CTowerSoldier : public ISettlerRole {
+public:
+    /* 0x45E8B0 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor. ISettlerRole::Load
+       (0x458710) first, then the vtable 0x5C9A1C at +0x00; the version (unsigned) must be 1, else the settler exception
+       (ThrowSettlerLoadError); then the bytes +0x2C, +0x2D, +0x2E and +0x2F (each a 16-bit read, low byte kept) and the
+       dword +0x30 (unsigned). */
+    CTowerSoldier &Load(msvc6::IStream &stream);
+
+    /* 0x45E880 (thiscall, one argument: the flags; ret 4; returns this): the scalar deleting destructor. The base
+       destructor 0x45E8A0 stores the ISettlerRole vtable (0x5C67A8) at +0x00; with bit 0 of the flags the object is
+       freed with game_delete. */
+    CTowerSoldier *ScalarDelete(unsigned flags);
+
+    /* the byte at +0x2C is ISettlerRole::byte2C; +0x2D to +0x2F lie in the base's walkStepX storage and are used as raw bytes */
+    uint8_t &RawByte(unsigned offset) { return reinterpret_cast<uint8_t *>(this)[offset]; }
+
+    uint32_t field30;   /* +0x30 (the first field of the class itself; the base is 0x30 bytes): unsigned, read by the stream constructor */
+};
+
+static_assert(sizeof(ISettlerRole) == 0x30, "the base is 0x30 bytes");
+static_assert(offsetof(CTowerSoldier, field30) == 0x30, "CTowerSoldier field30");
+
+} /* namespace settlers */
+} /* namespace roles */
+} /* namespace game */
+
+/* hook thunks (dllmain.cpp) */
+game::roles::settlers::CTowerSoldier *CC_THISCALL S4R_CTowerSoldier_ScalarDelete(game::roles::settlers::CTowerSoldier *self, unsigned flags);
+void *CC_THISCALL S4R_CTowerSoldier_Load(game::roles::settlers::CTowerSoldier *self, void *stream);
+
+#endif /* S4R_CTOWERSOLDIER_HPP */

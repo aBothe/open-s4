@@ -272,6 +272,7 @@
 #include "game/roles/piles/CProductionPileRole.hpp"
 #include "game/roles/piles/CStoragePileRole.hpp"
 #include "game/roles/settlers/CSlaveRole.hpp"
+#include "game/roles/settlers/CTowerSoldier.hpp"
 #include "game/IFlyingEntity.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
@@ -2086,6 +2087,8 @@ static const hooks::Hook kHooks[] = {
     {0x0045C550, {0x55, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CShamanRole_AdvanceJob, "CShamanRole::AdvanceJob (slot 9)"},
     {0x0045A270, {0x56, 0x8B, 0xF1, 0xE8, 0x48}, (void *)S4R_CSlaveRole_Ctor, "CSlaveRole::Ctor"},
     {0x0045A2F0, {0x6A, 0xFF, 0x68, 0x68, 0x3B}, (void *)S4R_CSlaveRole_Load, "CSlaveRole::Load"},
+    {0x0045E8B0, {0x6A, 0xFF, 0x68, 0x28, 0x3C}, (void *)S4R_CTowerSoldier_Load, "CTowerSoldier::Load"},
+    {0x0045E880, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CTowerSoldier_ScalarDelete, "CTowerSoldier::ScalarDelete"},
     {0x0045A390, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CSlaveRole_Dump, "CSlaveRole::Dump"},
     {0x0045A4A0, {0x56, 0x8B, 0xF1, 0x57, 0x0F}, (void *)S4R_CSlaveRole_StateSwitch, "CSlaveRole::StateSwitch"},
     {0x0045A570, {0x0F, 0xBE, 0x41, 0x04, 0x83}, (void *)S4R_CSlaveRole_CounterStep, "CSlaveRole::CounterStep"},
