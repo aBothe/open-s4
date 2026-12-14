@@ -628,7 +628,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         const int32_t targetPos = jobObject->pos;
         const int32_t dx = (targetPos & 0xFFFF) - (settlerPos & 0xFFFF);
         const int32_t dy = (targetPos >> 16) - (settlerPos >> 16);
-        TakeJobField<uint8_t>(settler, 0x44) = static_cast<uint8_t>(S4R_HexDirection(dx, dy));
+        static_cast<game::simulation::MovingEntity *>(settler)->heading = static_cast<game::Heading>(S4R_HexDirection(dx, dy));
         break;
     }
     case 17: {

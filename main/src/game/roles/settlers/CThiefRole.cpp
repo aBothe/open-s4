@@ -37,6 +37,7 @@
 #include "game/CPileManager.hpp"
 #include "util/HexDistance.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
+#include "game/objects/MovingEntity.hpp"
 
 using game::simulation::CObjectList;
 
@@ -331,7 +332,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word14];
         int dx = obj->pos.FineX() - settler->pos.FineX();
         int dy = obj->pos.FineY() - settler->pos.FineY();
-        At<uint8_t>(settler, 0x44) = S4R_HexDirection(dx, dy);
+        static_cast<game::simulation::MovingEntity *>(settler)->heading = static_cast<game::Heading>(S4R_HexDirection(dx, dy));
         At<uint8_t>(settler, 0x46) = 0xA;
         settler->SetTaskByManager(HalfOfByte6Thief((int8_t)byte6) - 1);
         return;

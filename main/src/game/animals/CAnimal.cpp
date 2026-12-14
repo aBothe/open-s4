@@ -102,7 +102,7 @@ void CAnimal::SetKind(AnimalKind *kind)
     field60 = 0;
 
     /* a random direction 0..5 from the running game's generator */
-    heading = static_cast<uint8_t>(game::CGameType::Running().random.Next() % 6);
+    heading = static_cast<game::Heading>(game::CGameType::Running().random.Next() % 6);
 
     SetRecord(1); /* virtual slot 32 (0x413950) */
 }

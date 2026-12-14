@@ -438,9 +438,9 @@ static void PostTask(ObjectBase *entity, EntityTask *task)
 
 /* the position one hex step from pos (as UnloadPassengers, IFlyingEntity.cpp): the low word gets dx, the high word gets dy, and the
    low word is not wrapped. The step is (heading + 3) % 6 with a signed heading (idiv truncates). */
-static int HexStepPosition(int pos, uint8_t heading)
+static int HexStepPosition(int pos, game::Heading heading)
 {
-    const int index = ((int)(int8_t)heading + 3) % 6;
+    const int index = (static_cast<int8_t>(heading) + 3) % 6;
     const int8_t *step = HEX_STEP_TABLE + index * 4;
     const int dx = step[0];
     const int dy = step[1];

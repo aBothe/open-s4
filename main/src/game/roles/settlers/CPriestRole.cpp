@@ -28,6 +28,7 @@
 #include "game/CSelection.hpp"
 #include "util/HexDistance.hpp"
 #include "game/CGameType.hpp"
+#include "game/objects/MovingEntity.hpp"
 
 using game::simulation::CObjectList;
 
@@ -249,7 +250,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
             game::MapPosition here(targetPos);
             int dx = here.FineX() - settler->pos.FineX();
             int dy = here.FineY() - settler->pos.FineY();
-            At<uint8_t>(settler, 0x44) = ORIG_51BAC0(dx, dy);
+            static_cast<game::simulation::MovingEntity *>(settler)->heading = static_cast<game::Heading>(ORIG_51BAC0(dx, dy));
         } else {
             game::roles::GoalTable::SendOwnGoal(settler);
         }

@@ -90,7 +90,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
     kind = ObjectKind::Settler;
     word0C = (uint16_t)subType;
 
-    heading = static_cast<uint8_t>(game::CGameType::Current()->random.Next() % 6);
+    heading = static_cast<game::Heading>(game::CGameType::Current()->random.Next() % 6);
 
     uint8_t b20 = (uint8_t)(player << 4) | (uint8_t)(byte20 & 0x0F);
     byte20 = b20;

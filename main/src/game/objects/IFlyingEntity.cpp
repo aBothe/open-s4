@@ -90,7 +90,7 @@ void IFlyingEntity::UnloadPassengers()
         ObjectBase *settler = CObjectList::Instance()[entry.id];
         if (settler != nullptr && settler->kind == ObjectKind::Settler && (uint32_t)settler->serial == entry.serial) {
             /* the step: (heading + 3) % 6 with a signed heading (idiv truncates), an index of the table at 0x66E70C */
-            const int index = ((int)heading + 3) % 6;
+            const int index = (static_cast<int8_t>(heading) + 3) % 6;
             const int8_t *step = reinterpret_cast<const int8_t *>(FLYING_STEP_TABLE) + index * 4;
             const int dx = step[0];
             const int dy = step[1];

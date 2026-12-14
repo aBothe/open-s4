@@ -6,6 +6,7 @@
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/Heading.hpp"
 
 namespace game::simulation {
 
@@ -34,7 +35,7 @@ public:
     uint32_t  dword38;    /* +0x38 */
     uint32_t  dword3C;    /* +0x3C */
     uint32_t  dword40;    /* +0x40 */
-    uint8_t   heading;    /* +0x44: a signed hex direction, 0 to 5 (the roles set it from HexDirection, the cart steps by it) */
+    game::Heading heading; /* +0x44: where the entity faces (the cart unloads by it) */
     uint8_t   byte45;     /* +0x45 */
     uint8_t   byte46;     /* +0x46 */
     uint8_t   pad47[0x50 - 0x47];

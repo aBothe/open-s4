@@ -21,6 +21,7 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/AlertSlots.hpp"
 #include "game/CGameType.hpp"
+#include "game/objects/MovingEntity.hpp"
 
 using game::simulation::CObjectList;
 
@@ -267,7 +268,7 @@ bool CTowerSoldier::FindWalkerTarget(game::simulation::ObjectBase *settler, game
     word22 = static_cast<uint16_t>(id > 0 ? IdWhenKindOne(id) : 0);
 
     const game::MapPosition from(*reinterpret_cast<const int *>(raw + 0x18));
-    raw[0x44] = static_cast<uint8_t>(util::HexSector(cx - from.FineX(), cy - from.FineY()));
+    static_cast<game::simulation::MovingEntity *>(settler)->heading = static_cast<game::Heading>(util::HexSector(cx - from.FineX(), cy - from.FineY()));
     return true;
 }
 
@@ -322,7 +323,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         const game::MapPosition target(*reinterpret_cast<const int *>(
             reinterpret_cast<const uint8_t *>(CObjectList::Instance()[word22]) + 0x18));
         const game::MapPosition from(*reinterpret_cast<const int *>(raw + 0x18));
-        raw[0x44] = static_cast<uint8_t>(util::HexSector(target.FineX() - from.FineX(), target.FineY() - from.FineY()));
+        static_cast<game::simulation::MovingEntity *>(settler)->heading = static_cast<game::Heading>(util::HexSector(target.FineX() - from.FineX(), target.FineY() - from.FineY()));
         return;
     } else if (kind == 2) {
         /* event 25: the walker report for the event's position */
@@ -470,7 +471,7 @@ static void CaseNeighbour(CTowerSoldier &self, game::simulation::ObjectBase *set
     const uint8_t cl = SettlerGoalByte(s);
     self.word22 = static_cast<uint16_t>(found);
     self.RawByte(0x2F) = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x00731E30) + cl);
-    s[0x44] = self.RawByte(0x2E);
+    static_cast<game::simulation::MovingEntity *>(settler)->heading = static_cast<game::Heading>(self.RawByte(0x2E));
     game::roles::GoalTable::SendIndexed(settler, 2);
     if ((*reinterpret_cast<const uint32_t *>(s + 0x14) & 0xF) == 3)
         SendToSender(self, settler, object, 5);
@@ -482,8 +483,7 @@ static void CaseNeighbour(CTowerSoldier &self, game::simulation::ObjectBase *set
    settler's own goal */
 static void DefaultTask(CTowerSoldier &self, game::simulation::ObjectBase *settler)
 {
-    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
-    s[0x44] = self.RawByte(0x2E);
+    static_cast<game::simulation::MovingEntity *>(settler)->heading = static_cast<game::Heading>(self.RawByte(0x2E));
     self.word22 = 0;
     if (self.state != 0x11) {
         game::roles::GoalTable::SendOwnGoal(settler);
@@ -523,7 +523,7 @@ static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settl
 
     const uint32_t settlerPos = *reinterpret_cast<const uint32_t *>(s + 0x18);
     const uint32_t targetPos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(CObjectList::Instance()[found]) + 0x18);
-    s[0x44] = static_cast<uint8_t>(util::HexDirection(PosX(targetPos) - PosX(settlerPos), PosY(targetPos) - PosY(settlerPos)));
+    static_cast<game::simulation::MovingEntity *>(settler)->heading = static_cast<game::Heading>(util::HexDirection(PosX(targetPos) - PosX(settlerPos), PosY(targetPos) - PosY(settlerPos)));
 
     if (flag) {
         game::roles::GoalTable::SendIndexed(settler, 3);
