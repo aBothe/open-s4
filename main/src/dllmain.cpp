@@ -2721,6 +2721,67 @@ static void DumpHitCounts()
             S4R_Log("hits %u %s", (unsigned)g_hitCounts[i], kHooks[i].name);
 }
 
+/* Assumed-unused hooks (hooks_assumed_unused.inc, from the static analysis of the callers): the trampoline logs the
+   first call of each hook and counts all calls; the counts are logged at detach. Logging only: no message box. The
+   trampoline saves the flags and all registers, so the arguments, ECX of a thiscall and the stack are unchanged
+   when it jumps to the next target (the count stub or the rebuilt function). S4REBUILD_TRAP=0 leaves them out. */
+#include "hooks_assumed_unused.inc"
+
+static volatile uint32_t g_trapCounts[HOOK_COUNT];
+static BYTE             *g_trapStubs;
+static bool              g_trapping;
+
+static bool IsAssumedUnused(uintptr_t addr)
+{
+    for (size_t k = 0; k < ASSUMED_UNUSED_COUNT; k++)
+        if (kAssumedUnused[k] == addr)
+            return true;
+    return false;
+}
+
+static void CC_CDECL TrapHit(uint32_t idx)
+{
+    if (g_trapCounts[idx]++ == 0)
+        S4R_Log("ASSUMED UNUSED HOOK CALLED: %08X %s", (unsigned)kHooks[idx].original, kHooks[idx].name);
+}
+
+static bool MakeTrapStub(size_t i, const void *next, void **stub)
+{
+    BYTE    *at = g_trapStubs + 32 * i;
+    uint32_t idx = (uint32_t)i;
+    int32_t  relCall, relJmp;
+
+    at[0] = 0x9C;                       /* pushfd */
+    at[1] = 0x60;                       /* pushad */
+    at[2] = 0x68;                       /* push idx */
+    memcpy(at + 3, &idx, 4);
+    at[7] = 0xE8;                       /* call TrapHit (returns to offset 12) */
+    relCall = (int32_t)((uintptr_t)&TrapHit - ((uintptr_t)at + 12));
+    memcpy(at + 8, &relCall, 4);
+    at[12] = 0x83;                      /* add esp, 4 */
+    at[13] = 0xC4;
+    at[14] = 0x04;
+    at[15] = 0x61;                      /* popad */
+    at[16] = 0x9D;                      /* popfd */
+    at[17] = 0xE9;                      /* jmp next */
+    relJmp = (int32_t)((uintptr_t)next - ((uintptr_t)at + 22));
+    memcpy(at + 18, &relJmp, 4);
+    *stub = at;
+    return true;
+}
+
+static void DumpTrapCounts()
+{
+    unsigned called = 0;
+    for (size_t i = 0; i < HOOK_COUNT; i++)
+        if (g_trapCounts[i] != 0) {
+            called++;
+            S4R_Log("assumed unused hook called %u times: %08X %s", (unsigned)g_trapCounts[i],
+                    (unsigned)kHooks[i].original, kHooks[i].name);
+        }
+    S4R_Log("assumed unused hooks: %u in the table, %u called in this run", (unsigned)ASSUMED_UNUSED_COUNT, called);
+}
+
 static void InstallHooks()
 {
     char flag[8];
@@ -2745,7 +2806,16 @@ static void InstallHooks()
             g_counting = false;
         }
     }
-    unsigned ok = 0, skipped = 0;
+    char trap[8] = "";
+    g_trapping = !GetEnvironmentVariableA("S4REBUILD_TRAP", trap, sizeof trap) || trap[0] != '0';
+    if (g_trapping) {
+        g_trapStubs = (BYTE *)VirtualAlloc(NULL, 32 * HOOK_COUNT, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+        if (!g_trapStubs) {
+            S4R_Log("assumed unused hooks: no memory for the trap stubs, not trapped");
+            g_trapping = false;
+        }
+    }
+    unsigned ok = 0, skipped = 0, trapped = 0;
     for (size_t i = 0; i < HOOK_COUNT; i++) {
         if (IsListed(skip, kHooks[i].name)) {
             skipped++;
@@ -2757,12 +2827,20 @@ static void InstallHooks()
             MakeCountStub(i, kHooks[i].rebuilt, &stub);
             target = stub;
         }
+        if (g_trapping && IsAssumedUnused(kHooks[i].original)) {
+            void *stub;
+            MakeTrapStub(i, target, &stub);
+            target = stub;
+            trapped++;
+        }
         if (Patch(kHooks[i].original, target))
             ok++;
         else
             S4R_Log("FAILED to install %s at %08X", kHooks[i].name, (unsigned)kHooks[i].original);
     }
     S4R_Log("%u of %u rebuilt functions installed", ok, (unsigned)HOOK_COUNT);
+    if (g_trapping)
+        S4R_Log("%u assumed unused hooks trapped (logging only)", trapped);
     if (skipped)
         S4R_Log("%u left out by S4REBUILD_SKIP=%s", skipped, skip);
 }
@@ -2848,6 +2926,8 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE hDll, DWORD reason, void *reserved)
     if (reason == DLL_PROCESS_DETACH) {
         if (g_counting)
             DumpHitCounts();
+        if (g_trapping)
+            DumpTrapCounts();
         return TRUE;
     }
     if (reason != DLL_PROCESS_ATTACH)
