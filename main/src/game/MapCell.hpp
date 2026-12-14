@@ -2,10 +2,10 @@
    the cell index is the record's index, see MapPosition.hpp for the index).
    Fields, as far as the code shows:
      +0  height: the low byte is the cell's height (CGameRun, CStatistic read the dword's low byte)
-     +1  kind: the ground byte. The AI reads it as the kind (rock is 0x20, see game/ai/AICellKinds.hpp). Other subsystems
-         read the same byte differently: CLogic and CStateGame_Render call it the ground type, CLandAnimal reads its high
-         nibble (0xF0) as the type, and the ship code (ShipCoast, ShipMark) reads it as the level. The meaning is not settled,
-         so it is named by its raw value here.
+     +1  level: the byte the ship code compares with 8 (ShipCoast, ShipMark, ShipCoastMap). The AI reads the same byte as a
+         kind and tests it for 0x20, rock (see game/ai/AICellKinds.hpp, MapCellIsRock). CLogic and CStateGame_Render call it
+         the ground type, and CLandAnimal reads its high nibble (0xF0) as a type. The readers differ, so the field is named by
+         the ship code's use and the others still read the byte directly.
      +2  word2: not known; no reader found yet.
    The array is read through the pointer each time (the original's pointer can be replaced when a map is loaded). */
 #ifndef S4R_GAME_MAPCELL_HPP
@@ -18,7 +18,7 @@ namespace game {
 
 struct MapCell {
     uint8_t height; /* +0: the low byte of the cell's dword */
-    uint8_t kind;   /* +1: the ground byte (see the header comment) */
+    uint8_t level;  /* +1: the level byte (see the header comment) */
     uint16_t word2; /* +2: not known */
 };
 

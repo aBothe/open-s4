@@ -79,7 +79,7 @@ void CShipCoastMap::Build()
     }
 
     uint8_t *flags = *(uint8_t **)0x00681CF0;
-    const uint8_t *level = game::Landscape::Get().Bytes();   /* the cell records: a byte at +1 of 4 bytes per cell */
+    const game::Landscape land = game::Landscape::Get();     /* the cell records: the level is the byte at +1 (MapCell::level) */
 
     /* 2. the interior: level and flags of each cell */
     for (int r = 0; r < W; r++) {
@@ -87,7 +87,7 @@ void CShipCoastMap::Build()
             int c = r * W + k;
             int B = (r + 2) * s + (k + 2);
             uint8_t v;
-            if (level[c * 4 + 1] > 8)
+            if (land.At(game::CellIndex((uint32_t)c)).level > 8)
                 v = (flags[c] & 1) ? 0xC2 : 0x42;
             else
                 v = (flags[c] & 2) ? 0xC5 : 0x81;

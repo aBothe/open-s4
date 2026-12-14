@@ -27,9 +27,8 @@ void CShipCoast::Recompute(game::MapPosition pos)
 {
     int W = game::Landscape::Get().Size();
     int c = (int)pos.y * W + (int)pos.x;                 /* the unsigned words, as the original's logical shift */
-    uint8_t *level = game::Landscape::Get().Bytes();
     uint16_t *words = *(uint16_t **)0x00A094C8;
-    if (level[c * 4 + 1] > 8)
+    if (game::Landscape::Get().At(game::CellIndex((uint32_t)c)).level > 8)
         return;
     uint32_t local[64];                                  /* the collected list: no effect outside the call */
     local[0] = 0;

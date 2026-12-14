@@ -25,9 +25,8 @@ void CShipMark::MarkCell(game::MapPosition cell)
 {
     int W = game::Landscape::Get().Size();
     int c = (int)cell.y * W + (int)cell.x;
-    uint8_t *level = game::Landscape::Get().Bytes();
     uint16_t *words = *(uint16_t **)0x00A094C8;
-    if (level[c * 4 + 1] > 8)
+    if (game::Landscape::Get().At(game::CellIndex((uint32_t)c)).level > 8)
         return;
     words[c] |= 0x0800;                                   /* the byte at +1 gets 8: bit 11 */
     for (int k = 0; k < 271; k++) {
