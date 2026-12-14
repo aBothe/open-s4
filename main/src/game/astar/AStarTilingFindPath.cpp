@@ -71,6 +71,13 @@ inline void Log(const char *message)
 /* the mode block of AStarTiling::FindPath (0x518845 to 0x518A44), moved out verbatim: it sets and reads the registers
    eax, ecx, edx, edi and ebp, which are passed in and returned, so the code after the call sees the same values as before.
    The block's gotos stay inside it: the cases jump to the labels of the common tails. */
+/* the callbacks are stored as the rebuilt functions' own addresses (not the original ones), so no call of the
+   path finder goes through the original entry, and the hooks of the distance functions are not needed for it */
+inline uint32_t CostFnAddress(int (CC_FASTCALL *fn)(unsigned, unsigned))
+{
+    return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(fn));
+}
+
 struct TileModeRegs {
     uint32_t eax, ecx, edx, edi, ebp;
 };
@@ -79,10 +86,10 @@ static TileModeRegs SelectTileMode(uint32_t eax, uint32_t ecx, uint32_t edx, uin
 {
     /* 0x518845: the heuristic and the mode */
     eax = FR32(A4);
-    ecx = 0x518F20;
+    ecx = CostFnAddress(S4R_AStarTiling_DistanceFast);
     if ((eax & 0x20) != 0) {
         edx = eax & 0xF;
-        ecx = 0x518F80;
+        ecx = CostFnAddress(S4R_AStarTiling_DistanceScaled);
         G32(0x0081FE0C) = G32(0x008076DC + edx * 4);
     }
     G32(0x0081FE24) = ecx;
@@ -142,7 +149,7 @@ static TileModeRegs SelectTileMode(uint32_t eax, uint32_t ecx, uint32_t edx, uin
             G32(0x0081FE08) = 0x005193C0;
             G32(0x0081FE18) = edi;
             G32(0x0081FE20) = ebp;
-            G32(0x0081FE24) = 0x00518FF0;
+            G32(0x0081FE24) = CostFnAddress(S4R_AStarTiling_DistanceMode);
             G32(0x0081FE30) = ecx;
             goto l_after_mode_518A24;
         case 6:   /* 0x51898D */
@@ -156,7 +163,7 @@ static TileModeRegs SelectTileMode(uint32_t eax, uint32_t ecx, uint32_t edx, uin
             ecx = G32(0x00807724 + ecx);
             G32(0x0081FE18) = edi;
             G32(0x0081FE20) = ebp;
-            G32(0x0081FE24) = 0x00519050;
+            G32(0x0081FE24) = CostFnAddress(S4R_AStarTiling_DistanceQuarter);
             G32(0x0081FE14) = edx;
             G32(0x0081FE30) = ecx;
             goto l_after_mode_518A24;

@@ -109,7 +109,11 @@ while True:
     if not 0x401000 <= orig < 0x5C0000:
         break
     rebuilt, namep = struct.unpack_from('<II', dimg, pos + 12)
-    name = dimg[namep - dbase:dimg.index(b'\0', namep - dbase)].decode()
+    # the table ends where the rebuilt pointer leaves the DLL's code (data after the table, e.g. kAssumedUnused, is not a hook)
+    dtext = next(s for s in dll.sections if s.Name.startswith(b'.text'))
+    if not dbase + dtext.VirtualAddress <= rebuilt < dbase + dtext.VirtualAddress + dtext.Misc_VirtualSize:
+        break
+    name =dimg[namep - dbase:dimg.index(b'\0', namep - dbase)].decode()
     o, r = original_rets(orig), rebuilt_rets(rebuilt)
     # a tail jump through a pointer ('jmp', or 'jmp <operand>' in the DLL) is the same case on both sides: the callee decides
     o = {'jmp' if isinstance(x, str) and x.startswith('jmp') else x for x in o}
