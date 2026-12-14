@@ -34,10 +34,15 @@ using resources::CGfxManager;
 using engine::IGfxEngine;
 #include "engine/IGfxEngine.hpp"
 #include "engine/IEventEngine.hpp"
+#include "game/PlayerTable.hpp"
 using engine::SGfxRenderConfiguration;
 using engine::CEvn_Event;
 
-#define g_renderCfg      GAME_VAR(SGfxRenderConfiguration, 0x007B9398)
+/* the graphics configuration the engine was created with (0x7B9398), read on each use */
+static SGfxRenderConfiguration &RenderConfig()
+{
+    return *reinterpret_cast<SGfxRenderConfiguration *>(0x007B9398u);
+}
 namespace game {
 struct Resolution { int width, height; };
 }
@@ -65,9 +70,6 @@ static void GfxLoadIfNotLoaded(int set, int a)
 
 /* the map as GfxEngine reads it (CLogic.cpp has the same globals) */
 
-/* players: 0x30 bytes each from 0x7D19B4 (+0 race, +0x10 owner id), the local player at 0x7D2080 */
-#define g_localPlayerIdx GAME_VAR(int, 0x007D2080)
-#define PLAYER_INT(i, off) GAME_VAR(int, 0x007D19B4 + (i) * 0x30 + (off))
 
 /* minimap colours (12 bytes each) and switches */
 
@@ -88,7 +90,7 @@ bool CC_CDECL S4R_InitGfxEngine()
     }
     /* the GfxEngine hooks (the constructor too) are in place before the engine object is made */
     engine::S4R_GfxInstallSurfacePatch();
-    memset(&g_renderCfg, 0, sizeof(SGfxRenderConfiguration));
+    memset(&RenderConfig(), 0, sizeof(SGfxRenderConfiguration));
     void *mem      = game_new(0x28);
     engine::IGfxEngine::Current()   = mem ? IGfxEngine_ctor(mem) : NULL;
     crt_controlfp(0xA031F, 0x30F031F); /* 53-bit precision, round to nearest, exceptions masked */
@@ -97,8 +99,8 @@ bool CC_CDECL S4R_InitGfxEngine()
     engine::IGfxEngine::Current()->SetScrollOffsets(0, 0);
     engine::IGfxEngine::Current()->EnableMiniMap(true, 0xF, 8, NULL);
     if (S4R_SetupRenderConfig(false, true)) {
-        S4R_Log("gfx engine created, %dx%d, mode %d, flags %02X", g_renderCfg.width, g_renderCfg.height,
-                g_renderCfg.mode, g_renderCfg.flags);
+        S4R_Log("gfx engine created, %dx%d, mode %d, flags %02X", RenderConfig().width, RenderConfig().height,
+                RenderConfig().mode, RenderConfig().flags);
         return true;
     }
     IGfxEngine *engine = engine::IGfxEngine::Current();
@@ -123,7 +125,7 @@ static bool IsDirectXError(int e) { return e > 0 && (e <= 4 || e == 6); }
    allowGuiMode: the menus run in 800x600 (the configured resolution is kept for the game) */
 bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
 {
-    SGfxRenderConfiguration &cfg = g_renderCfg;
+    SGfxRenderConfiguration &cfg = RenderConfig();
     POINT origin = {0, 0};
     RECT  rc     = {0, 0, 0, 0};
 
@@ -230,7 +232,7 @@ bool CC_CDECL S4R_SetupRenderConfig(bool rebuild, bool allowGuiMode)
 /* 0x4ED2B0 */
 void CC_CDECL S4R_SetWindowStyles()
 {
-    const SGfxRenderConfiguration &cfg = g_renderCfg;
+    const SGfxRenderConfiguration &cfg = RenderConfig();
     LONG style = GetWindowLongA(g_hMainWnd, GWL_STYLE);
     if (cfg.guiMode && !cfg.fullscreen) {
         style = (style & ~(WS_MAXIMIZEBOX | WS_MINIMIZEBOX | WS_THICKFRAME | WS_SYSMENU)) | WS_CAPTION;
@@ -308,7 +310,7 @@ bool CC_CDECL S4R_InitGfxManager()
 /* 0x4ECBC0: is resolution `mode` possible with the current configuration? */
 bool CC_CDECL S4R_CheckGfxMode(int mode)
 {
-    SGfxRenderConfiguration cfg = g_renderCfg;
+    SGfxRenderConfiguration cfg = RenderConfig();
     cfg.mode                    = mode;
     return engine::IGfxEngine::Current()->CheckRenderConfiguration(cfg);
 }
@@ -318,14 +320,14 @@ bool CC_CDECL S4R_CheckGfxMode(int mode)
 bool CC_CDECL S4R_SetGuiGfxMode(int mode)
 {
     bool                    noGame = g_pGame == NULL;
-    SGfxRenderConfiguration old    = g_renderCfg;
+    SGfxRenderConfiguration old    = RenderConfig();
     if (engine::IEventEngine::Current())
         engine::IEventEngine::Current()->InputBlocked() = 1;
     if (mode != -1)
-        g_renderCfg.mode = mode;
+        RenderConfig().mode = mode;
     bool ok = S4R_SetupRenderConfig(true, true);
     if (mode != -1)
-        g_renderCfg.mode = old.mode;
+        RenderConfig().mode = old.mode;
     if (!ok) {
         if (engine::IEventEngine::Current())
             engine::IEventEngine::Current()->InputBlocked() = 0;
@@ -338,19 +340,19 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
         GetWindowRect(g_hMainWnd, &rc);
     else
         GetClientRect(g_hMainWnd, &rc);
-    if (!g_renderCfg.fullscreen && old.fullscreen) {
+    if (!RenderConfig().fullscreen && old.fullscreen) {
         /* from fullscreen to a window */
         S4R_SetWindowStyles();
         GetClientRect(g_hMainWnd, &rc);
         POINT origin = {0, 0};
         ClientToScreen(g_hMainWnd, &origin);
-        g_renderCfg.height = rc.bottom - rc.top;
-        g_renderCfg.width  = rc.right - rc.left;
-        g_renderCfg.y      = origin.y;
-        g_renderCfg.x      = origin.x;
-        engine::IGfxEngine::Current()->RebuildRenderEnvironment(g_renderCfg);
+        RenderConfig().height = rc.bottom - rc.top;
+        RenderConfig().width  = rc.right - rc.left;
+        RenderConfig().y      = origin.y;
+        RenderConfig().x      = origin.x;
+        engine::IGfxEngine::Current()->RebuildRenderEnvironment(RenderConfig());
     }
-    if (((old.flags & GFX_CFG_OBJECT_HW) != 0) != ((g_renderCfg.flags & GFX_CFG_OBJECT_HW) != 0)) {
+    if (((old.flags & GFX_CFG_OBJECT_HW) != 0) != ((RenderConfig().flags & GFX_CFG_OBJECT_HW) != 0)) {
         resources::CGfxManager::Current()->DisableGfxFile(-1);
         resources::CGfxManager::Current()->Init();
     }
@@ -363,7 +365,7 @@ bool CC_CDECL S4R_SetGuiGfxMode(int mode)
             GfxUnloadIfLoaded(set);
         GfxLoadIfNotLoaded(0, 9);
     } else {
-        int race = PLAYER_INT(g_localPlayerIdx, 0);
+        int race = ::game::PlayerTable::Get().Field(::game::PlayerTable::Get().LocalPlayer(), 0);
         if (race == 1) { /* Vikings */
             static const int unload[] = {0x1C, 0x12, 0, 9, 0x1D, 0x27, 0x28};
             for (int set : unload)

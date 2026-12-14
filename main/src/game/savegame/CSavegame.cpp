@@ -19,6 +19,7 @@
  * frames (msvc6.h, CATCH_TYPE_TRY); the objects the original destroys while unwinding (the chunk file
  * and the traders' list) are destroyed by hand before the catch body, in the same order.
  */
+#include "game/MapVisibility.hpp"
 #include "s4.h"
 #include "io/CMapFile.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
@@ -41,7 +42,6 @@ using msvc6::MsvcString;
 #define g_pMapObjects     GAME_VAR(void *, 0x00A32A2C)
 #define g_pScript         GAME_VAR(void *, 0x007792A0)
 #define g_pGroups         GAME_VAR(void *, 0x0062C8DC)
-#define g_pMapVisibility  GAME_VAR(void *, 0x0066063C)
 #define g_pGameSettingsObj GAME_VAR(char *, 0x007B65C0) /* +0x290: game kind, 2 = network */
 #define g_pNetGame        GAME_VAR(void *, 0x00A32A38)
 #define g_saveProgress    GAME_VAR(int, 0x006548CC)
@@ -104,7 +104,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.WriteObject(0xA7, 0, l->traders, "TRADERS", 0);
     l->logo = VTBL_CUserLogoChunk;
     w.WriteObject(0x88, 0, (void *)&l->logo, "LOGO", 0);
-    w.WriteObject(0x87, 0, g_pMapVisibility, "FOG", 0);
+    w.WriteObject(0x87, 0, ::game::MapVisibilityObject(), "FOG", 0);
     BBSupportTracePrintF(1, "Closing file...");
     f->Close();
     BBSupportTracePrintF(1, "All done.");

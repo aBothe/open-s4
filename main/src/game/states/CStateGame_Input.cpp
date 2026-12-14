@@ -12,6 +12,7 @@
  * leaving, the random seed, results). Event types 0x191-0x1E8 and 0x1389-0x13BC go to the GUI
  * controller at this+0xB0. The game logic the cases call (selection, orders, view) is still original.
  */
+#include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "util/Ftol.hpp"
@@ -69,7 +70,6 @@ using ::game::states::game::PlayerInfo;
 static_assert(sizeof(PlayerInfo) == 0x30, "PlayerInfo");
 #define g_players          ((PlayerInfo *)0x007D19B8)
 #define g_playerCount      GAME_VAR(int, 0x007D207C)
-#define g_localPlayer      GAME_VAR(int, 0x007D2080)
 #define g_playerTeam(n)    GAME_VAR(int, 0x008076DC + 4 * (n))
 #define g_pResultSound     GAME_VAR(void *, 0x0066063C)
 
@@ -124,8 +124,8 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
         return;
     engine::IGuiEngine::Current()->SelectControl(0, 0x263, true);
     engine::IGuiEngine::Current()->SelectControl(8, 0x3A2, true);
-    unsigned color = g_players[g_localPlayer].color;
-    if ((unsigned)g_playerTeam(g_localPlayer) == ev->wParam) {
+    unsigned color = g_players[::game::PlayerTable::Get().LocalPlayer()].color;
+    if ((unsigned)g_playerTeam(::game::PlayerTable::Get().LocalPlayer()) == ev->wParam) {
         ((void (CC_THISCALL *)(void *, int))VFUNC(g_pResultSound, 10))(g_pResultSound, 1);
         S4R_SendCommand(0x261, 1);
         unsigned text = ev->lParam;
@@ -153,7 +153,7 @@ static void OnGameResult(CStateGame *self, const CEvn_Event *ev)
 static void OnPlayerLeft(const CEvn_Event *ev)
 {
     int p = (int)ev->wParam;
-    if (p == g_localPlayer) {
+    if (p == ::game::PlayerTable::Get().LocalPlayer()) {
         CTextMsgHandler::ShowMessage(0x8CE, g_players[p].color, 1);
     } else {
         char name[0x10]; /* the original's buffer: 16 bytes */
@@ -345,7 +345,7 @@ static void OnLeftUp(CStateGame *self, const CEvn_Event *ev)
     }
     if (g_selRect.top + g_selRect.right + g_selRect.bottom + g_selRect.left == 0 && type == 0x1DE)
         return;
-    self->SendOrder(type, a, b, g_localPlayer, 0, 0);
+    self->SendOrder(type, a, b, ::game::PlayerTable::Get().LocalPlayer(), 0, 0);
     g_selRect.top = g_selRect.right = g_selRect.bottom = g_selRect.left = 0;
 }
 
@@ -407,7 +407,7 @@ static void OnMouseMove(CStateGame *self, const CEvn_Event *ev)
         int      mapX, mapY;
         unsigned from = MapPointAt(SG_INT(0x90), SG_INT(0x94), mapX, mapY);
         unsigned to   = MapPointAt(x, y, mapX, mapY);
-        self->SendOrder(0x1DF, to, from, g_localPlayer, 0, 0);
+        self->SendOrder(0x1DF, to, from, ::game::PlayerTable::Get().LocalPlayer(), 0, 0);
         return;
     }
     if (SG_BYTE(0xA9)) {
@@ -477,7 +477,7 @@ static bool OnRightDown(CStateGame *self, const CEvn_Event *ev)
         int my = (int)((unsigned)(map[1] * k) / 160) / scale;
         if (!(mx > 0 && my > 0))
             mx = my = 0;
-        self->SendOrder(0x1E0, ev->wParam, (unsigned)(my & 0xFFFF) << 16 | (mx & 0xFFFF), g_localPlayer, 0, 0);
+        self->SendOrder(0x1E0, ev->wParam, (unsigned)(my & 0xFFFF) << 16 | (mx & 0xFFFF), ::game::PlayerTable::Get().LocalPlayer(), 0, 0);
         /* bug of the original kept: handled, but reported as not handled */
         return false;
     }
@@ -546,7 +546,7 @@ static void OnRightUp(CStateGame *self, const CEvn_Event *ev)
     unsigned flags = ev->wParam;
     if (flags == 0x18)
         flags = 0x10;
-    self->SendOrder(0x1E0, flags, (unsigned)(mapY & 0xFFFF) << 16 | (mapX & 0xFFFF), g_localPlayer, 0, 0);
+    self->SendOrder(0x1E0, flags, (unsigned)(mapY & 0xFFFF) << 16 | (mapX & 0xFFFF), ::game::PlayerTable::Get().LocalPlayer(), 0, 0);
 }
 
 /* 0x28: rebuild the list of the saves of this kind of game (cursor shape 4 meanwhile), then tell the GUI */
@@ -605,9 +605,9 @@ static void OnChatRecipients(CStateGame *self, const CEvn_Event *ev)
 {
     char *me     = (char *)self;
     int   mask   = 0;
-    int   myTeam = g_playerTeam(g_localPlayer);
+    int   myTeam = g_playerTeam(::game::PlayerTable::Get().LocalPlayer());
     for (int p = 1; p <= g_playerCount; p++) {
-        if (g_localPlayer == p || g_players[p].type == 2 || g_players[p].type == 3)
+        if (::game::PlayerTable::Get().LocalPlayer() == p || g_players[p].type == 2 || g_players[p].type == 3)
             continue;
         bool to;
         switch (ev->wParam) {
@@ -631,10 +631,10 @@ static void SendChat(const MsvcString *text)
     char buf[0x764];
     strcpy(buf, text->CStr());
     unsigned   len = (unsigned)strlen(buf) + 1;
-    CEvn_Logic ev(0xFA5, 0, (uint8_t)g_localPlayer);
+    CEvn_Logic ev(0xFA5, 0, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
     ev.logic18 = (unsigned)(uintptr_t)buf;
     ev.logic1c = (uint16_t)len;
-    CNetGame::Current()->SendTo(&ev, (uint8_t)(1 << (g_localPlayer - 1) | g_chatMask));
+    CNetGame::Current()->SendTo(&ev, (uint8_t)(1 << (::game::PlayerTable::Get().LocalPlayer() - 1) | g_chatMask));
 }
 
 /* 0x26: a line typed into the chat; wParam = std::string *. Lines starting with '!' are cheats */
@@ -657,9 +657,9 @@ static void OnChatText(CStateGame *self, const CEvn_Event *ev)
         bool allowed = g_cheatsAllowed >= 0 ? g_cheatsAllowed > 0
                                             : ::game::simulation::CHJBMgr::Current()->Validate();
         if (allowed &&
-            ::game::simulation::CHJBMgr::Current()->IsSecretName((const MsvcWString *)(g_gameSettings + (g_localPlayer + 0x37) * 16)) &&
+            ::game::simulation::CHJBMgr::Current()->IsSecretName((const MsvcWString *)(g_gameSettings + (::game::PlayerTable::Get().LocalPlayer() + 0x37) * 16)) &&
             !((CGameType *)(me + 0x20))->Flag67()) {
-            self->SendOrder(0x1E8, 0, 0, g_localPlayer, 0, 0);
+            self->SendOrder(0x1E8, 0, 0, ::game::PlayerTable::Get().LocalPlayer(), 0, 0);
             return;
         }
         SG_BYTE(CSTATEGAME_CHEATS_ACTIVE_OFFSET) = 0;
@@ -696,8 +696,8 @@ static void OnChatLeave(CEvn_Event *ev)
 {
     CEvn_Logic *lev = (CEvn_Logic *)ev;
     lev->type       = 0xFA4;
-    lev->player     = (uint8_t)g_localPlayer;
-    CNetGame::Current()->SendTo(lev, (uint8_t)~(1 << (g_localPlayer - 1)));
+    lev->player     = (uint8_t)::game::PlayerTable::Get().LocalPlayer();
+    CNetGame::Current()->SendTo(lev, (uint8_t)~(1 << (::game::PlayerTable::Get().LocalPlayer() - 1)));
 }
 
 /* an event with the "handled" flag set, as some cases send it */
@@ -711,13 +711,13 @@ static void SendHandled(unsigned type)
 /* a CEvn_Logic of the local player through the event engine */
 static void SendLogic(unsigned type, unsigned wParam, unsigned lParam = 0)
 {
-    CEvn_Logic ev(type, wParam, (uint8_t)g_localPlayer);
+    CEvn_Logic ev(type, wParam, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
     ev.lParam = lParam;
     engine::IEventEngine::Current()->SendAMessage(ev);
 }
 
 /* the start position of the local player */
-static void SendGoHome() { S4R_SendCommand(0x13, (unsigned)g_players[g_localPlayer].f04, (unsigned)g_players[g_localPlayer].f00); }
+static void SendGoHome() { S4R_SendCommand(0x13, (unsigned)g_players[::game::PlayerTable::Get().LocalPlayer()].f04, (unsigned)g_players[::game::PlayerTable::Get().LocalPlayer()].f00); }
 
 #define g_gameSpeed              GAME_VAR(int, 0x00652250)
 #define g_pGameClock             GAME_VAR(void *, 0x00A32A04)
@@ -798,7 +798,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
         self->UpdateView();
         return TabOrUnhandled(ev);
     case VK_BACK:
-        self->SendOrder(0x19F, (ev->lParam >> 2 & 1) != 0, 0, g_localPlayer, 0, 0);
+        self->SendOrder(0x19F, (ev->lParam >> 2 & 1) != 0, 0, ::game::PlayerTable::Get().LocalPlayer(), 0, 0);
         return TabOrUnhandled(ev);
     case VK_DELETE:
         /* with cheats on: ctrl+Delete ends the game */
@@ -885,7 +885,7 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
 /* both sides still in the game? (the sender of the event and the local player) */
 static bool BothActive(const CEvn_Event *ev)
 {
-    return g_players[((const CEvn_Logic *)ev)->player].active && g_players[g_localPlayer].active;
+    return g_players[((const CEvn_Logic *)ev)->player].active && g_players[::game::PlayerTable::Get().LocalPlayer()].active;
 }
 
 /* 0xFA3 / 0xFA6: a checksum of another player; the first one seen is kept, a different one later

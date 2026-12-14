@@ -12,6 +12,7 @@
  * players into the options panels' data (CStateGame + 0xE4); ApplyOptions writes the panels' values back
  * and saves the file after nearly every one; ApplySoundOptions puts the sound settings into effect.
  */
+#include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CSoundManager.hpp"
@@ -31,7 +32,6 @@ using ::game::states::game::SGameOptions;
 using ::game::states::game::SPlayerOption;
 
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
-#define g_localPlayer GAME_VAR(int, 0x007D2080)
 #define g_playerTeam(p) GAME_VAR(int, 0x008076DC + 4 * (p))
 #define g_pGameType   GAME_VAR(char *, 0x00A326C0)
 #define g_guiController GAME_VAR(void *, 0x00A32A30)
@@ -146,10 +146,10 @@ void CStateGame::FillOptions()
     o->popupAllMsgs      = cfg_PopupAllMsgs != 0;
     o->f148              = 4;
     o->f150              = *(int *)(GAME_VAR(char *, 0x007B65C0) + 0x58);
-    o->localPlayer0      = g_localPlayer - 1;
+    o->localPlayer0      = ::game::PlayerTable::Get().LocalPlayer() - 1;
 
     unsigned filter = (unsigned)cfg_ChatMessageFilter;
-    int      myTeam = g_playerTeam(g_localPlayer);
+    int      myTeam = g_playerTeam(::game::PlayerTable::Get().LocalPlayer());
     unsigned bits   = 0;
     for (int p = 1; p <= g_numPlayers; p++) {
         SPlayerOption &e = o->players[p - 1];
@@ -255,7 +255,7 @@ void CStateGame::ApplySoundOptions()
         resources::CSoundManager::Current()->PlayMusicDir("Snd\\User");
         return;
     }
-    int        race = *(int *)(0x007D19B4 + 0x30 * g_localPlayer);
+    int        race = ::game::PlayerTable::Get().Field(::game::PlayerTable::Get().LocalPlayer(), 0);
     MsvcString found;
     found.allocator = 0;
     found.ptr       = NULL;
@@ -272,7 +272,7 @@ void CStateGame::CheatCommand(MsvcString text)
 {
     bool win = MSVCP60_EqCStr(&text, "!win");
     if (win) {
-        CEvn_Event ev(EVENT_GAME_RESULT, (unsigned)g_playerTeam(g_localPlayer), 0);
+        CEvn_Event ev(EVENT_GAME_RESULT, (unsigned)g_playerTeam(::game::PlayerTable::Get().LocalPlayer()), 0);
         engine::IEventEngine::Current()->SendAMessage(ev);
     }
     text.Free();

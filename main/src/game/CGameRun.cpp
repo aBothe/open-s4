@@ -16,6 +16,8 @@
  * loops). The logic is in CLogic.cpp, the sound in CSoundManager.cpp; AI, tiling, script and animals are
  * still original; the eco sectors are in CEcoSectorManager.cpp.
  */
+#include "game/PlayerTable.hpp"
+#include "game/MapVisibility.hpp"
 #include "s4.h"
 #include "game/MapCell.hpp"
 #include "util/SoldierWatch.hpp"
@@ -79,9 +81,7 @@ static void Trace(const char *format)
 #define g_ecoSectors  ((void *)0x00779890) /* CEcoSectorManager */
 
 #define g_pGameClock  GAME_VAR(char *, 0x00A32A04) /* +0x20: current tick */
-#define g_localPlayer GAME_VAR(int, 0x007D2080)
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
-#define g_pMapVisibility GAME_VAR(void *, 0x0066063C)
 
 
 /* ------------------------------------------------------------------------ */
@@ -251,7 +251,7 @@ void CC_CDECL S4R_UpdateCamera()
     g_viewCellX  = obj->pos.FineX();
     g_viewCellY  = obj->pos.FineY();
     pos          = obj->pos;
-    if (!((bool (CC_THISCALL *)(void *, int, int))VFUNC(g_pMapVisibility, 8))(g_pMapVisibility, pos.FineX(), pos.FineY())) {
+    if (!((bool (CC_THISCALL *)(void *, int, int))VFUNC(::game::MapVisibilityObject(), 8))(::game::MapVisibilityObject(), pos.FineX(), pos.FineY())) {
         /* the cell is not visible: stop following */
         g_viewCellX = obj->pos.FineX();
         g_viewCellY = obj->pos.FineY();
@@ -309,7 +309,7 @@ bool CC_CDECL S4R_CheckPlayTimeReminder()
                      : "edx", "ecx", "st", "memory");
     if (g_lastReminder + 1800 < sec) {
         g_lastReminder = sec;
-        CTextMsgHandler::ShowPlayerMessage(0x1BD, g_localPlayer);
+        CTextMsgHandler::ShowPlayerMessage(0x1BD, ::game::PlayerTable::Get().LocalPlayer());
     }
     return true;
 }
@@ -328,14 +328,14 @@ bool CC_CDECL S4R_CheckPlayTimeReminder()
 
 void CC_CDECL S4R_UpdatePlayerColors()
 {
-    int team = g_playerTeam(g_localPlayer);
+    int team = g_playerTeam(::game::PlayerTable::Get().LocalPlayer());
     int n    = g_numPlayers;
     if (n < 1)
         return;
     int enemy2 = g_enemyColors[2]; /* read once, before the loop */
     for (int p = 1; p <= n; p++) {
         int *c = g_playerColors(p);
-        if (p == g_localPlayer) {
+        if (p == ::game::PlayerTable::Get().LocalPlayer()) {
             c[0] = g_ownColors[0], c[1] = g_ownColors[1], c[2] = g_ownColors[2];
         } else if (g_playerTeam(p) == team) {
             c[0] = g_allyColors[0], c[1] = g_allyColors[1], c[2] = g_allyColors[2];

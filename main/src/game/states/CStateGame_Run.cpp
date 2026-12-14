@@ -16,6 +16,7 @@
  * (this+0xDB) on event 0x17, and its Run (0x4C54A0) calls the end function in the next game tick.
  * The "Extras" button of the in-game toolbar (0x563F2D, inside a larger original function) opens 0x56F1D0.
  */
+#include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "resources/CTextManager.hpp"
@@ -68,7 +69,6 @@ using msvc6::MsvcString;
 #define g_extrasEconomyGame     GAME_VAR(uint8_t, 0x00A30E38) /* set when dialog 8 opens */
 #define g_briefingSubtitleStr   ((const MsvcString *)0x007B43FC) /* see CStateLocalType.cpp */
 
-#define g_localPlayer           GAME_VAR(int, 0x007D2080)
 #define g_playerTeam(n)         GAME_VAR(int, 0x008076DC + 4 * (n))
 #define g_statistic             ((const char *)0x00795938) /* the statistics of the running game, 0x9A70 bytes */
 
@@ -227,14 +227,14 @@ void CStateGame::OnGameEnd()
         CGameStateHandler::PushState(*(int *)(g_pGameType + 0x50) == 3 ? STATE_ECO_STATISTIC : STATE_END_STATISTIC, 0);
 
     CEvn_Logic ended(0);
-    CEvn_Logic::FromImport(&ended, CMD_GAME_ENDED, 0, (uint8_t)g_localPlayer);
+    CEvn_Logic::FromImport(&ended, CMD_GAME_ENDED, 0, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
     FUN_0057c980_Session_Send(g_pNetGame, &ended);
     EndRequested() = 0;
     char *net = (char *)g_pNetGame;
     FUN_00579de0(*(void **)(net + 8));
     net[6] = 0;
 
-    bool won = ResultTeam() == g_playerTeam(g_localPlayer);
+    bool won = ResultTeam() == g_playerTeam(::game::PlayerTable::Get().LocalPlayer());
     int  menu;
     if (((CGameType *)Session20())->IsType4()) {
         menu = 3;
@@ -420,7 +420,7 @@ bool CStateGame::Run()
                     }
                     if (SendFA8()) {
                         CEvn_Logic ev(0);
-                        CEvn_Logic::FromImport(&ev, CMD_FA8, 1, (uint8_t)g_localPlayer);
+                        CEvn_Logic::FromImport(&ev, CMD_FA8, 1, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
                         FUN_0057c980_Session_Send(g_pNetGame, &ev);
                         Tick0xDC() = tick;
                         SendFA8()  = 0;
@@ -433,13 +433,13 @@ bool CStateGame::Run()
                             seed[1]++;
                             seed[0] = seed[0] * 0x6C078965 + 1;
                             if (!(g_syncPlayerMask & EventTarget())) {
-                                CEvn_Logic ev(CMD_RANDOM_SEED, seed[0] >> 16, (uint8_t)g_localPlayer);
+                                CEvn_Logic ev(CMD_RANDOM_SEED, seed[0] >> 16, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
                                 FUN_0057c980_Session_Send(g_pNetGame, &ev);
                                 SeedSyncTick() = *(unsigned *)(g_pGameClock + 0x20);
                             }
                         }
                         if (low == 0 && !(g_syncPlayerMask & EventTarget())) {
-                            CEvn_Logic ev(CMD_SYNC_FA6, g_value_62C980, (uint8_t)g_localPlayer);
+                            CEvn_Logic ev(CMD_SYNC_FA6, g_value_62C980, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
                             FUN_0057c980_Session_Send(g_pNetGame, &ev);
                         }
                     }

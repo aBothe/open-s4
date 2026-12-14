@@ -19,6 +19,7 @@
  *  - the sub-object at +0x22C is constructed by 0x488090 (sub-object size 0x14, up to +0x240); the destructor
  *    calls 0x49E120 with this+0x230, which is the sub-object's own member +4 (see CEcoSector_Dtor.cpp).
  */
+#include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "game/ecosector/CEcoSector_Ctor.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
@@ -173,7 +174,7 @@ static_assert(offsetof(S4R_EcoSectorCtorLayout, zero3B8) == 0x3B8, "CEcoSector l
 /* the kind table at 0x7D19B4 (stride 48): the first dword of the entry selected by the byte argument */
 uint32_t KindOf(uint8_t kindByte)
 {
-    return *(uint32_t *)(uintptr_t)(0x007D19B4u + (uint32_t)kindByte * 48u);
+    return static_cast<uint32_t>(::game::PlayerTable::Get().Field(kindByte, 0));
 }
 
 /* a row of the 70384-byte-stride tables at 0x691890 and 0x691540: base + kind * 4399 * 16 (0x112F0). The row holds

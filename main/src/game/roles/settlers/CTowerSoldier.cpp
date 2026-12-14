@@ -6,6 +6,7 @@
    Checked: checkrets, the romans1 seed trace (identical with the two hooks left out), random-map.ps1. Not logged in
    any test run, so the functions are verified by reading and the gates only. */
 
+#include "game/PlayerTable.hpp"
 #include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CTowerSoldier.hpp"
@@ -572,7 +573,7 @@ void CTowerSoldier::Slot6(game::simulation::ObjectBase *settler)
             const int value = static_cast<int>(tableValue * RawByte(0x2F) + 0x7F) >> 8;
             uint8_t *t = reinterpret_cast<uint8_t *>(target);
             const uint32_t targetOwner = t[0x20] >> 4;
-            if (targetOwner == *reinterpret_cast<const uint32_t *>(0x007D2080)) {
+            if (targetOwner == static_cast<uint32_t>(::game::PlayerTable::Get().LocalPlayer())) {
                 const uint32_t pos = *reinterpret_cast<const uint32_t *>(t + 0x18);
                 reinterpret_cast<game::simulation::AlertSlots *>(0x007792F8)->Add(PosX(pos), PosY(pos));
             }

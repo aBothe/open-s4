@@ -7,6 +7,7 @@
 
 /* CEcoSectorManager.cpp - CEcoSectorManager (CEcoSectorManager.hpp): every 32nd tick it brings, per player, the vector of
    settler ids it holds to the size the player's value asks for */
+#include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "game/ecosector/CEcoSector.hpp"
@@ -66,7 +67,7 @@ int CEcoSectorManager::Value(int p)
 {
     if (p < 1 || p > 8)
         return 0;
-    unsigned rec = *(unsigned *)(0x007D19B4 + 0x30 * p) * 70384u;
+    unsigned rec = static_cast<unsigned>(::game::PlayerTable::Get().Field(p, 0)) * 70384u;
     void *counts = (void *)0x006E4F80;
     int a = FUN_004261d0_BuildingCount(counts, p, 0x2A, 1) * *(int *)(0x00695CC0 + rec);
     int b = FUN_004261d0_BuildingCount(counts, p, 0x29, 1) * *(int *)(0x00695970 + rec);

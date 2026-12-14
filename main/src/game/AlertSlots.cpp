@@ -1,4 +1,5 @@
 /* game/AlertSlots.cpp - the alert slot table at 0x7792F8 (see AlertSlots.hpp) */
+#include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "game/AlertSlots.hpp"
 #include "util/HexDistance.hpp"
@@ -54,7 +55,7 @@ void AlertSlots::Add(int x, int y)
 
     /* the event 0x4F5E80 (cdecl: event, the local player, x, y) is the original code, called at its address */
     using SendFn = int(CC_CDECL *)(int, int, int, int);
-    const int player = GAME_VAR(int, 0x007D2080);
+    const int player = ::game::PlayerTable::Get().LocalPlayer();
     reinterpret_cast<SendFn>(0x004F5E80)(EVENT_ALERT, player, x, y);
 }
 

@@ -14,6 +14,7 @@
  * destructor 0x453470 (slot 2) and the settler pool's free 0x4536B0. The creation constructor 0x453180, the Save (slot 1,
  * 0x4538D0) and the getter (slot 0, 0x453440) stay original.
  */
+#include "game/PlayerTable.hpp"
 #include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/CSettler.hpp"
@@ -93,7 +94,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
 
     uint8_t b20 = (uint8_t)(player << 4) | (uint8_t)(byte20 & 0x0F);
     byte20 = b20;
-    unsigned table = *(unsigned *)(0x007D19B4 + player * 0x30);
+    unsigned table = static_cast<unsigned>(::game::PlayerTable::Get().Field(player, 0));
     byte20 = (uint8_t)((byte20 & 0xF0) | (uint8_t)table);
     unsigned nibble = byte20 & 0x0F;
 
@@ -165,7 +166,7 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
     kind = ObjectKind::Settler;
     word0C = 0x45;
     byte20 = al;
-    unsigned table = *(unsigned *)(0x007D19B4 + typeIndex * 0x30);
+    unsigned table = static_cast<unsigned>(::game::PlayerTable::Get().Field(typeIndex, 0));
     al = (uint8_t)((al & 0xF0) | (uint8_t)table);
     field14 = (int)(((unsigned)field14 & 0xFFFDD6FF) | 0x201000D);
     byte20 = al;

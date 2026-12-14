@@ -9,6 +9,8 @@
  * CStatistic.cpp - CStatistic (the statistics of the running game, at 0x795938): construction, copy and the
  * update every game tick (0x4BA120 and its parts), with the per-player statistic (0x4B9CE0)
  */
+#include "game/PlayerTable.hpp"
+#include "game/MapVisibility.hpp"
 #include "s4.h"
 #include "game/CStatistic.hpp"
 #include "game/ai/CAIMain.hpp"
@@ -20,12 +22,10 @@ using game::CGameType;
 using game::simulation::CObjectLists;
 using game::simulation::CStatistic;
 
-#define g_localPlayer GAME_VAR(int, 0x007D2080)
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
 #define g_playerTeam(p) GAME_VAR(int, 0x008076DC + 4 * (p))
 #define g_pTiling     GAME_VAR(void *, 0x005F916C) /* virtual Update = slot 2 */
 #define g_ecoSectors  ((void *)0x00779890) /* CEcoSectorManager */
-#define g_pMapVisibility GAME_VAR(void *, 0x0066063C)
 
 static_assert(sizeof(CStatistic) == 0x9A70, "CStatistic layout");
 

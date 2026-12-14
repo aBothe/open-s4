@@ -15,6 +15,7 @@
  * original. Everything here is part of the synchronised simulation, so the random numbers are drawn
  * exactly as the original draws them.
  */
+#include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "game/MapCell.hpp"
 #include "msvc6_vector.h"
@@ -33,7 +34,6 @@ using game::simulation::CLogic;
 /* game data                                                                 */
 /* ------------------------------------------------------------------------ */
 
-#define g_localPlayer      GAME_VAR(int, 0x007D2080)
 #define g_playerActive(n)  GAME_VAR(uint8_t, 0x007D19DC + 0x30 * (n))
 #define g_pGameClock       GAME_VAR(char *, 0x00A32A04) /* +0x20: current tick */
 
@@ -270,7 +270,7 @@ void CLogic::UpdateAmbientSound()
 void CLogic::Update()
 {
     /* a player who has left the game loses the selection */
-    if (!g_playerActive(g_localPlayer) && g_selectionBegin && (g_selectionEnd - g_selectionBegin) != 0)
+    if (!g_playerActive(::game::PlayerTable::Get().LocalPlayer()) && g_selectionBegin && (g_selectionEnd - g_selectionBegin) != 0)
         FUN_004b02f0(g_selection);
     FUN_004aaa80_Selection_Update(g_selection);
     FUN_00476470(GAME_VAR(void *, 0x00A32A2C));

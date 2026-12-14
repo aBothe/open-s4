@@ -30,6 +30,7 @@
  * Not rebuilt: 0x4F3660 (a looping GUI sound), 0x4F4520 (cross-fade), 0x4F45C0 (fade a sound in),
  * 0x4F4660 (fade), 0x4F4AE0 (pause): nothing calls them.
  */
+#include "game/MapVisibility.hpp"
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "util/MessageBox.hpp"
@@ -97,7 +98,6 @@ struct AmbientSlot {
 
 /* object at *0x66063C: vfunc 8 (x, y) is false for map positions the sound manager has to keep silent
    (presumably the fog of war of the local player) */
-#define g_pMapVisibility   GAME_VAR(void *, 0x0066063C)
 #define g_pGameView        GAME_VAR(void *, 0x00A32A04) /* 0x4C60E0: zoom of the view, returned in st(0) */
 
 
@@ -305,7 +305,7 @@ int CSoundManager::CalcVolume(int a, int b, int c)
 /* 0x4F4B20: volume (0..127) and pan (0 left .. 127 right) of a sound at map position x, y */
 void CSoundManager::CalcPosition(int x, int y, int *volume, int *pan)
 {
-    if (!((bool (CC_THISCALL *)(void *, int, int))VFUNC(g_pMapVisibility, 8))(g_pMapVisibility, x, y)) {
+    if (!((bool (CC_THISCALL *)(void *, int, int))VFUNC(::game::MapVisibilityObject(), 8))(::game::MapVisibilityObject(), x, y)) {
         *volume = 0;
         *pan    = 0x7F;
         return;

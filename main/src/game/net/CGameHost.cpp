@@ -9,6 +9,7 @@
  * CGameHost.cpp - the network session of a game: CGameHost (at *(g_pNetGame + 8)), with the database report
  * ("GameHost.cpp" of the original). Not exercised in a test: it needs a multiplayer game.
  */
+#include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CGameHost.hpp"
@@ -23,7 +24,6 @@ using game::net::CMessageStacks;
 using msvc6::MsvcString;
 
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
-#define g_localPlayer GAME_VAR(int, 0x007D2080)
 #define g_pSettings   ((char *)game::CGameSettings::Current()) /* the CGameSettings of the game (byte offsets, see GS_I) */
 #define g_pBBGC       GAME_VAR(void *, 0x00A31AF0) /* the game database connection, or NULL */
 #define g_aiLevel     GAME_VAR(int, 0x007B8DF8)
@@ -103,7 +103,7 @@ void CGameHost::SendAsyncMessage(CEvn_Logic *ev, uint8_t mask_)
         if (senderType != 2 && senderType != 3) {
             for (int p = 1; p <= g_numPlayers; p++) {
                 int type = PLAYER_TYPE(p);
-                if (type == 2 || type == 3 || p == g_localPlayer || !(mask & (1u << (p - 1))))
+                if (type == 2 || type == 3 || p == ::game::PlayerTable::Get().LocalPlayer() || !(mask & (1u << (p - 1))))
                     continue;
                 char     buf[0x400];
                 unsigned len = ev->logic1c;
@@ -115,7 +115,7 @@ void CGameHost::SendAsyncMessage(CEvn_Logic *ev, uint8_t mask_)
             }
         }
     }
-    if (mask & (1u << (g_localPlayer - 1))) {
+    if (mask & (1u << (::game::PlayerTable::Get().LocalPlayer() - 1))) {
         CEvn_Logic local(ev->type, ev->wParam, ev->player);
         local.lParam  = ev->lParam;
         local.logic18 = ev->logic18;
