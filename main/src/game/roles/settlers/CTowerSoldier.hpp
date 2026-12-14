@@ -7,6 +7,7 @@
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/movement/CWalking.hpp"
 
 /* CTowerSoldier.cpp */
 
@@ -39,6 +40,17 @@ public:
     /* 0x45E860 (virtual slot 18, thiscall, no arguments; ret 0): the kind, the constant 0x16 */
     int Kind();
 
+    /* 0x45EA60 (virtual slot 3, thiscall, one argument: the settler; ret 4): empty in the original */
+    void Slot3(game::simulation::ObjectBase *settler);
+
+    /* 0x45EA70 (virtual slot 11, thiscall, one argument: the settler; ret 4): the reset. The role's word +0x12 takes the
+       settler's id (+0x08), the settler's byte +0x46 becomes 10, and the role's bytes +0x2C, +0x2D and +0x2E become 0 */
+    void Reset(game::simulation::ObjectBase *settler);
+
+    /* 0x45EA90 (virtual slot 5, thiscall, one argument: the settler; ret 4; returns the walk): a new walk of the settler's
+       kind (byte +0x20 >> 4), positioned at (-1, 0). The same as CSlaveRole::CreateWalk. */
+    game::movement::CWalking *CreateWalk(game::simulation::ObjectBase *settler);
+
     uint32_t field30;   /* +0x30 (the first field of the class itself; the base is 0x30 bytes): unsigned, read by the stream constructor */
 };
 
@@ -55,5 +67,8 @@ void *CC_THISCALL S4R_CTowerSoldier_Load(game::roles::settlers::CTowerSoldier *s
 int CC_THISCALL S4R_CTowerSoldier_TypeId(game::roles::settlers::CTowerSoldier *self);
 void CC_THISCALL S4R_CTowerSoldier_Slot7(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *target);
 int CC_THISCALL S4R_CTowerSoldier_Kind(game::roles::settlers::CTowerSoldier *self);
+void CC_THISCALL S4R_CTowerSoldier_Slot3(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CTowerSoldier_Reset(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
+game::movement::CWalking *CC_THISCALL S4R_CTowerSoldier_CreateWalk(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 
 #endif /* S4R_CTOWERSOLDIER_HPP */

@@ -67,6 +67,31 @@ int CTowerSoldier::Kind()
     return 0x16;
 }
 
+/* 0x45EA60 (virtual slot 3; thiscall, one argument; ret 4): the original is a bare return */
+void CTowerSoldier::Slot3(game::simulation::ObjectBase *settler)
+{
+    (void)settler;
+}
+
+/* 0x45EA70 (virtual slot 11; thiscall, one argument; ret 4) */
+void CTowerSoldier::Reset(game::simulation::ObjectBase *settler)
+{
+    word12 = settler->id;
+    reinterpret_cast<uint8_t *>(settler)[0x46] = 10;
+    byte2C = 0;
+    RawByte(0x2D) = 0;
+    RawByte(0x2E) = 0;
+}
+
+/* 0x45EA90 (virtual slot 5; thiscall, one argument; ret 4; returns the walk). The same as CSlaveRole::CreateWalk. */
+game::movement::CWalking *CTowerSoldier::CreateWalk(game::simulation::ObjectBase *settler)
+{
+    const int kind = (uint8_t)settler->byte20 >> 4;
+    game::movement::CWalking *walk = game::movement::CWalking::Create(0, kind);
+    walk->SetPosition(-1, 0);
+    return walk;
+}
+
 } /* namespace settlers */
 } /* namespace roles */
 } /* namespace game */
@@ -84,6 +109,28 @@ CC_THISCALL void S4R_CTowerSoldier_Slot7(game::roles::settlers::CTowerSoldier *s
 {
     self->Slot7(target);
     S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x45EA60 (see Slot3) */
+CC_THISCALL void S4R_CTowerSoldier_Slot3(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler)
+{
+    self->Slot3(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x45EA70 (see Reset) */
+CC_THISCALL void S4R_CTowerSoldier_Reset(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler)
+{
+    self->Reset(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x45EA90 (see CreateWalk) */
+CC_THISCALL game::movement::CWalking *S4R_CTowerSoldier_CreateWalk(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler)
+{
+    game::movement::CWalking *walk = self->CreateWalk(settler);
+    S4R_NO_TAIL_JUMP();
+    return walk;
 }
 
 /* hook entry: 0x45E860 (see Kind) */
