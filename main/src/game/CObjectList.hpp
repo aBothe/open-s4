@@ -17,9 +17,9 @@ public:
 
     static CObjectList &Instance() { return *reinterpret_cast<CObjectList *>(0x00738A4C); }
 
-    /* 0x778A50: the highest id in use. Register raises it, the original's release (0x4763F0) lowers it. */
+    /* 0x778A50: the highest id in use. Register raises it, Delete lowers it. */
     static int &LastId() { return *reinterpret_cast<int *>(0x00778A50); }
-    /* 0x778A54: the highest id ever registered (the release leaves it) */
+    /* 0x778A54: the highest id ever registered (Delete leaves it) */
     static int &PeakId() { return *reinterpret_cast<int *>(0x00778A54); }
     /* 0x62C97C: the serial number of the next object registered with one */
     static int &NextSerial() { return *reinterpret_cast<int *>(0x0062C97C); }
@@ -36,6 +36,11 @@ public:
        starts at 0xFFFF). Both cases write a line into the trace ring. */
     int AllocId();
 
+    /* 0x4763F0 (one argument: the id; ret 4; `this` is not read, the callers load the object manager at 0xA32A2C): the
+       object of the id, when there is one, is deleted (virtual slot 2 with flag 1) and its entry cleared; SearchStart
+       drops to the id when that is lower, and LastId drops past the empty entries at the end */
+    void Delete(int id);
+
     ObjectBase *entries[CAPACITY];
 };
 
@@ -46,5 +51,6 @@ static_assert(sizeof(CObjectList) == 0x40000, "one pointer per 16-bit id");
 /* the hook entries */
 void CC_CDECL S4R_CObjectList_Register(int id, game::simulation::ObjectBase *obj, int serial);
 int CC_CDECL S4R_CObjectList_AllocId();
+void CC_STDCALL S4R_CObjectList_Delete(int id);
 
 #endif

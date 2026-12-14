@@ -2,7 +2,7 @@
  * @file CObjectList.cpp
  * @brief the ids of the shared object list (CObjectList.hpp)
  * @details
- *   the registration 0x475FE0 (`Register`: serial number at +4 when asked, LastId 0x778A50 and PeakId 0x778A54, the list entry) and the id allocator 0x475F50 (`AllocId`: the first free entry from the last search position; -1 and 0xFFFF as the next search position when there is none; both write a trace entry). The original's trace lines name its class CMapObjectMgr. Checked: Romans 1 seed trace identical with and without the hooks; 4545 allocations and 664 registrations in a Romans 1 start (temporary counters, removed).
+ *   the registration 0x475FE0 (`Register`: serial number at +4 when asked, LastId 0x778A50 and PeakId 0x778A54, the list entry) and the id allocator 0x475F50 (`AllocId`: the first free entry from the last search position; -1 and 0xFFFF as the next search position when there is none; both write a trace entry) and the release 0x4763F0 (`Delete`: the object is deleted, its entry cleared, the search start and LastId lowered). The original's trace lines name its class CMapObjectMgr. Checked: Romans 1 seed trace identical with and without the hooks; 4545 allocations and 664 registrations in a Romans 1 start (temporary counters, removed).
  */
 #include "s4.h"
 #include "game/CObjectList.hpp"
@@ -62,6 +62,21 @@ int CObjectList::AllocId()
     return -1;
 }
 
+/* 0x4763F0 (ret 4) */
+void CObjectList::Delete(int id)
+{
+    ObjectBase *obj = entries[id];
+    if (obj != nullptr)
+        reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, unsigned)>(VFUNC(obj, 2))(obj, 1);
+    entries[id] = nullptr;
+    if (id < SearchStart())
+        SearchStart() = id;
+    int last = LastId();
+    while (last > 0 && entries[last] == nullptr)
+        --last;
+    LastId() = last;
+}
+
 }
 
 /* the hook entries */
@@ -73,4 +88,9 @@ void CC_CDECL S4R_CObjectList_Register(int id, game::simulation::ObjectBase *obj
 int CC_CDECL S4R_CObjectList_AllocId()
 {
     return game::simulation::CObjectList::Instance().AllocId();
+}
+
+void CC_STDCALL S4R_CObjectList_Delete(int id)
+{
+    game::simulation::CObjectList::Instance().Delete(id);
 }
