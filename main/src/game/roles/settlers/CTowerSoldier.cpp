@@ -94,7 +94,7 @@ void CTowerSoldier::Slot3(game::simulation::ObjectBase *settler)
 void CTowerSoldier::Reset(game::simulation::ObjectBase *settler)
 {
     word12 = settler->id;
-    reinterpret_cast<uint8_t *>(settler)[0x46] = 10;
+    MovingOf(settler).byte46 = 10;
     byte2C = 0;
     RawByte(0x2D) = 0;
     RawByte(0x2E) = 0;
@@ -298,7 +298,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
             return;
         uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
         state = (state & ~0x8000u) | 0x2000u;
-        *reinterpret_cast<uint32_t *>(raw + 0x14) = state;
+        MovingOf(settler).field14 = state;
         const uint16_t wordC = MovingOf(settler).word0C;
         SendGoalToSettler(settler, MovingOf(settler).byte20 & 0xF, wordC);
     } else if (kind == 1) {
@@ -310,7 +310,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         ((void(CC_CDECL *)(void *))0x00526010)(settler);
         uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
         state = (state & 0xFFFF7FFDu) | 0x1010Du;
-        *reinterpret_cast<uint32_t *>(raw + 0x14) = state;
+        MovingOf(settler).field14 = state;
 
         const int owner = MovingOf(settler).byte20 & 0xF;
         const uint32_t k = MovingOf(settler).word0C + 70u * static_cast<uint32_t>(owner);
@@ -332,7 +332,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         ((void(CC_CDECL *)(void *))0x00526010)(settler);
         uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
         state = (state & ~0x8000u) | 0x2100u;
-        *reinterpret_cast<uint32_t *>(raw + 0x14) = state;
+        MovingOf(settler).field14 = state;
         RawByte(4) = 0x1B;
     } else {
         /* other events: nothing when the settler's state bit 29 is set; otherwise the log and the settler's task 1 */

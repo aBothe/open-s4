@@ -482,7 +482,7 @@ void CSlaveRole::ReleaseTarget(game::simulation::ObjectBase *settler)
 void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 {
     state = SLAVE_STATE_AFTER_WALK;
-    reinterpret_cast<uint8_t *>(settler)[0x46] = SLAVE_ACTION_WALK;
+    MovingOf(settler).byte46 = SLAVE_ACTION_WALK;
     ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, settler);
 }
 

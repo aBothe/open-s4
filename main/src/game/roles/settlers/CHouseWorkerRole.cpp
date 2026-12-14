@@ -76,7 +76,7 @@ void SendGoal(game::simulation::ObjectBase *settler, unsigned kind, uint16_t wor
 /* 0x44F3D0 (thiscall, one argument: the settler; ret 4) */
 void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
-    *(int *)((char *)settler + SETTLER_OFF_2C) = *(int *)(HOUSE_GLOBAL + 0x20);
+    MovingOf(settler).dword2C = *(int *)(HOUSE_GLOBAL + 0x20);
     game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(*(int *)((char *)settler + SETTLER_QUEUE_NODE) + 8));
 
     /* the state indexes the jump table directly (the original has no -7 here: `movsx eax, [esi+4]; cmp eax, 0x18`) */
@@ -110,26 +110,26 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         if (!CheckGoal(settler))
             return;
         if (st == HOUSE_STATE_HALF)
-            *((uint8_t *)settler + SETTLER_OFF_24) = (uint8_t)(byte7 - 1);   /* the role's byte at +7 */
+            MovingOf(settler).byte24 = (uint8_t)(byte7 - 1);   /* the role's byte at +7 */
         int v = (int8_t)byte6;
         settler->SetTaskByManager((v - (v >> 31)) >> 1);   /* signed division by 2, rounded toward zero */
         return;
     }
 
     case HOUSE_STATE_STEP_OFF: {           /* 0xA (0x44F618): one walk step by the stored offsets */
-        *((uint8_t *)settler + SETTLER_OFF_24) = 1;
+        MovingOf(settler).byte24 = 1;
         int p = targetPos;
         int newp = (p & 0xFFFF) + ((((p >> 16) + (int)short10) << 16) + (int)short0E);
         targetPos = newp;
         game::roles::ISettlerRole::WalkSettler(settler, newp, 0);
         state = 6;
-        *((uint8_t *)settler + SETTLER_OFF_46) = 5;
+        MovingOf(settler).byte46 = 5;
         BaseStep(settler);
         return;
     }
 
     case HOUSE_STATE_RANDOM: {
-        *((uint8_t *)settler + SETTLER_OFF_46) = 0;
+        MovingOf(settler).byte46 = 0;
         settler->SetTaskByManager((int)((game::CGameType::Running().random.Next() & 3) + 1));
         return;
     }
@@ -137,8 +137,8 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case HOUSE_STATE_OBJECT: {
         if (!CheckGoal(settler))
             return;
-        *(uint32_t *)((char *)settler + 0x14) &= ~0x100u;   /* and bh, 0xfe: bit 0x100 of the settler's flags */
-        *((uint8_t *)settler + SETTLER_OFF_46) = 0x0A;
+        MovingOf(settler).field14 &= ~0x100u;   /* and bh, 0xfe: bit 0x100 of the settler's flags */
+        MovingOf(settler).byte46 = 0x0A;
         walkX = 0.0f;
         walkY = 0.0f;
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
@@ -159,7 +159,7 @@ void CHouseWorkerRole::WalkTarget(game::simulation::ObjectBase *settler)
 {
     if (!CheckGoal(settler))
         return;
-    *((uint8_t *)settler + SETTLER_OFF_46) = 0x0A;
+    MovingOf(settler).byte46 = 0x0A;
 
     double y = (double)(int)short10;
     double x = (double)(int)short0E;
@@ -441,7 +441,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
     }
 
     case 6:                            /* 0x44F0DA: clears the settler's byte +0x45 and runs the base step */
-        *((uint8_t *)settler + 0x45) = 0;
+        MovingOf(settler).byte45 = 0;
         BaseStep(settler);
         return;
 

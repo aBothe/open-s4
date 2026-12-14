@@ -161,15 +161,15 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
 void CCarrierRole::WalkStep(game::simulation::ObjectBase *settler)
 {
     if (byte2C != 0)
-        *(uint16_t *)((char *)settler + 0x26) = (uint16_t)(*(uint16_t *)((char *)settler + 0x26) + byte2C);
-    *((uint8_t *)settler + 0x24) = 1;
+        MovingOf(settler).word26 = (uint16_t)(MovingOf(settler).word26 + byte2C);
+    MovingOf(settler).byte24 = 1;
     int p = targetPos;
     int newp = (p & 0xFFFF) + ((((p >> 16) + (int)short10) << 16) + (int)short0E);
     int flag = (state == 0x25) ? 0x2000 : 0;
     targetPos = newp;
     game::roles::ISettlerRole::WalkSettler(settler, newp, flag);
     state = 6;
-    *((uint8_t *)settler + 0x46) = 5;
+    MovingOf(settler).byte46 = 5;
     BaseStep(settler);
 }
 
@@ -259,7 +259,7 @@ enum class CarrierState : int {
 /* 0x445880 (thiscall, one argument: the settler; ret 4) */
 void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
-    *(uint32_t *)((char *)settler + 0x14) &= 0xFFEFFFFFu;   /* clears the 0x100000 flag */
+    MovingOf(settler).field14 &= 0xFFEFFFFFu;   /* clears the 0x100000 flag */
     game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(*(int *)((char *)settler + 0x5C) + 8));
 
     int st = (int8_t)state;
@@ -273,13 +273,13 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
         return;
 
     case CarrierState::TaskFromByte6:                             /* 0x445906: the task from the role's byte +6, the settler's +0x24 zeroed */
-        *((uint8_t *)settler + 0x46) = 0x0A;
-        *((uint8_t *)settler + 0x24) = 0;
+        MovingOf(settler).byte46 = 0x0A;
+        MovingOf(settler).byte24 = 0;
         settler->SetTaskByManager((int)(int8_t)byte6);
         return;
 
     case CarrierState::RandomTask: {                           /* 0x4458D9: a random task of 1 to 4 */
-        *((uint8_t *)settler + 0x46) = 0;
+        MovingOf(settler).byte46 = 0;
         settler->SetTaskByManager((int)((game::CGameType::Running().random.Next() & 3) + 1));
         return;
     }
@@ -294,7 +294,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
         *(int *)((char *)this + 0x1C) = settler->pos;
         game::roles::ISettlerRole::WalkSettler(settler, target->pos, 0x1000);
         state = 6;
-        *((uint8_t *)settler + 0x46) = 5;
+        MovingOf(settler).byte46 = 5;
         BaseStep(settler);
         return;
     }
@@ -305,39 +305,39 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
             Release(settler);
             return;
         }
-        *(uint16_t *)((char *)settler + 0x26) = (uint16_t)(*(uint16_t *)((char *)settler + 0x26) + byte2C);
+        MovingOf(settler).word26 = (uint16_t)(MovingOf(settler).word26 + byte2C);
         game::simulation::ObjectBase *target = CObjectList::Instance()[w2e];
         game::roles::ISettlerRole::WalkSettler(settler, target->pos, 0x1000);
         state = 6;
-        *((uint8_t *)settler + 0x46) = 5;
+        MovingOf(settler).byte46 = 5;
         BaseStep(settler);
         return;
     }
 
     case CarrierState::HalfByte6Minus1:
     case CarrierState::HalfByte6MinusOne:                             /* 0x44595D: half of the byte +6, minus 1 */
-        *((uint8_t *)settler + 0x46) = 0x0A;
+        MovingOf(settler).byte46 = 0x0A;
         settler->SetTaskByManager(HalfOfByte6((int)(int8_t)byte6) - 1);
         return;
 
     case CarrierState::Byte7MinusOneTask: {                           /* 0x445918: the settler's +0x24 is byte +7 minus 1 (0 when byte +7 is 0) */
-        *((uint8_t *)settler + 0x46) = 0x0A;
+        MovingOf(settler).byte46 = 0x0A;
         uint8_t b7 = (uint8_t)byte7;
-        *((uint8_t *)settler + 0x24) = (b7 != 0) ? (uint8_t)(b7 - 1) : 0;
+        MovingOf(settler).byte24 = (b7 != 0) ? (uint8_t)(b7 - 1) : 0;
         settler->SetTaskByManager(HalfOfByte6((int)(int8_t)byte6));
         return;
     }
 
     case CarrierState::Byte6Task:                             /* 0x44594F: the task is byte +6 */
-        *((uint8_t *)settler + 0x46) = 0x0A;
+        MovingOf(settler).byte46 = 0x0A;
         settler->SetTaskByManager((int)(int8_t)byte6);
         return;
 
     case CarrierState::CarryToObject: {                           /* 0x445AFE: the object of the role's word +0x20 gets the settler (kinds 8 and 4) */
         if (word20 == 0)
             return;
-        *(uint32_t *)((char *)settler + 0x14) &= ~0x100u;
-        *((uint8_t *)settler + 0x46) = 0x0A;
+        MovingOf(settler).field14 &= ~0x100u;
+        MovingOf(settler).byte46 = 0x0A;
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
         if (obj == NULL)
             return;

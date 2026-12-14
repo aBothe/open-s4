@@ -17,6 +17,7 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/roles/MovingOf.hpp"
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
 
@@ -78,7 +79,7 @@ void CFleeRole::LogicStep(game::simulation::ObjectBase *settler)
     int cursor = *reinterpret_cast<int *>(reinterpret_cast<char *>(settler) + 0x5C);
     game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(cursor + 8));
     if (state == FLEE_STATE_LOGIC_END)
-        *(reinterpret_cast<uint8_t *>(settler) + 0x46) = 0;
+        MovingOf(settler).byte46 = 0;
 }
 
 /* 0x44A0F0 (thiscall, two arguments: the settler, the event; ret 8) */

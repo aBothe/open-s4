@@ -22,6 +22,7 @@
 #include "game/roles/CCallReport.hpp"
 #include "game/roles/CEventHelper.hpp"
 #include "game/CSelection.hpp"
+#include "game/roles/MovingOf.hpp"
 
 using game::simulation::CObjectList;
 
@@ -139,22 +140,22 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     switch (st) {
     case PIONEER_STATE_START:
-        *(uint8_t *)((char *)settler + 0x24) = 1;
+        MovingOf(settler).byte24 = 1;
         if (short0E > 0 || short10 > 0)
             game::roles::ISettlerRole::SetTargetPos(settler, (int)short0E, (int)short10);
         game::roles::ISettlerRole::WalkSettler(settler, targetPos, 0);
         state = 6;
-        *(uint8_t *)((char *)settler + 0x46) = 5;
+        MovingOf(settler).byte46 = 5;
         BaseStep(settler);
         return;
 
     case PIONEER_STATE_MOVE:
     case PIONEER_STATE_MOVE2:
-        *(uint8_t *)((char *)settler + 0x24) = 1;
+        MovingOf(settler).byte24 = 1;
         bl = bl || (st == PIONEER_STATE_MOVE2);
         game::roles::ISettlerRole::WalkSettler(settler, targetPos, bl ? SETTLER_FLAG_GOAL : 0);
         state = 6;
-        *(uint8_t *)((char *)settler + 0x46) = 5;
+        MovingOf(settler).byte46 = 5;
         BaseStep(settler);
         return;
 
@@ -172,12 +173,12 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         return;
 
     case PIONEER_STATE_DONE:
-        *(uint8_t *)((char *)settler + 0x46) = 0x0A;
+        MovingOf(settler).byte46 = 0x0A;
         settler->SetTaskByManager((int8_t)byte6);
         return;
 
     case PIONEER_STATE_IDLE:
-        *(uint8_t *)((char *)settler + 0x46) = 0;
+        MovingOf(settler).byte46 = 0;
         settler->SetTaskByManager(1);
         return;
 
@@ -192,7 +193,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case PIONEER_STATE_FIND: {
         int p = settler->pos;   /* the settler's position (edi), not the role's */
         if (ORIG_451BA0(this, p & 0xFFFF, p >> 16, settler, 0)) {
-            *(uint8_t *)((char *)settler + 0x46) = 0x0A;
+            MovingOf(settler).byte46 = 0x0A;
             settler->SetTaskByManager((int8_t)byte6);
             return;
         }

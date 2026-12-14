@@ -226,7 +226,6 @@ static uint16_t CursorWord(const uint8_t *record, int offset)
    object (its byte +9, a kind id) is passed to the original helper when that object is of kind 8. */
 void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const uint8_t *record)
 {
-    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
 
     /* the 0x800 flag of the settler, by the record's kind */
     if (CursorKindFlagged(record[4]))
@@ -264,7 +263,7 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const uint8_
     if (record[5] != 0)
         byteB = record[5];
     MovingOf(settler).byte24 = 0;
-    *reinterpret_cast<uint16_t *>(s + SETTLER_TASK_WORD) = CursorWord(record, 0x0E);
+    MovingOf(settler).word26 = CursorWord(record, 0x0E);
     byteA = record[0x15];
     /* the step is the role's byte +7 minus one when the record's byte +0x15 is zero, else 0 */
     MovingOf(settler).byte24 = (record[0x15] == 0) ? (uint8_t)(byte7 - 1) : 0;
@@ -508,11 +507,10 @@ void ISettlerRole::LookupWalkRecord(unsigned index, WalkRecord *out)
    Bugs of the original kept: the divisors (byte +7 in every case, byte +6 in B) are not checked: a zero divides by zero. */
 void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
 {
-    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
     uint32_t now = *(uint32_t *)(ROLE_GAME_STATE_PTR + 0x20);
     uint32_t lastStep = MovingOf(settler).dword2C;   /* the settler's last walk step (not in ObjectBase) */
     word8 = (uint16_t)(now - lastStep);
-    *(uint32_t *)(s + 0x2C) = now;
+    MovingOf(settler).dword2C = now;
     if (word8 == 0)
         return;
 

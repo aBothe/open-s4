@@ -16,6 +16,7 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/roles/MovingOf.hpp"
 
 using game::simulation::CObjectList;
 
@@ -87,7 +88,7 @@ int CMushroomFarmerRole::TypeId()
 void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
 {
     if (state == 6) {
-        reinterpret_cast<uint8_t *>(settler)[0x45] = 0;
+        MovingOf(settler).byte45 = 0;
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
         return;
     }
