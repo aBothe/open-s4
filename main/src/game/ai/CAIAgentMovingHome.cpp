@@ -33,8 +33,13 @@ CAIAgentMovingHome *CC_THISCALL S4R_CAIAgentMovingHome_DeletingDtor(CAIAgentMovi
 }
 
 /* ---- the tick (slot 1, 0x506580) ----
-   Original, the boundary: 0x514760 (the entry's state, thiscall on the entry with 5), 0x513E90 (thiscall on the owner with the
-   entry), and the entry's vtable slots 2, 5 and 8 (the entry's class is not rebuilt). */
+   The tick is the "go home" check of the owner's groups: an entry (a group of units, kind 3) whose chain of members is not on
+   the owner's cell (the owner's position at +0xF8/+0xFC, compared by the cell's high word) is sent home: 0x513E90 sets the
+   entry's state to 3 (0x514760), orders its slot 8 to the owner's packed position, and sets the owner's timer. An entry whose
+   members are all on the cell gets state 5 (0x514760) and its slot 8 with no position. Slot 5 of the entry is called with the
+   first mismatching member. What makes a member leave the cell (the losses, as the owner sees them) is not checked yet.
+   Original, the boundary: 0x514760 (the entry's state), 0x513E90 (the owner's send-home notify) and the entry's vtable slots
+   2, 5 and 8 (the entry's class is not rebuilt). */
 #define FUN_00514760_EntryState ((void (CC_THISCALL *)(void *entry, uint32_t value))0x00514760)
 #define FUN_00513E90_OwnerNotify ((void (CC_THISCALL *)(void *owner, void *entry))0x00513E90)
 
