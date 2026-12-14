@@ -284,6 +284,7 @@
 #include "game/TaskOwnerFields.hpp"
 #include "game/ObjectTaskNoOp.hpp"
 #include "game/ObjectTaskRelease.hpp"
+#include "game/KeyPairCount.hpp"
 #include "game/IFlyingEntity.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
@@ -1661,6 +1662,7 @@ static const hooks::Hook kHooks[] = {
     {0x00441140, {0x8B, 0x44, 0x24, 0x04, 0x6A}, (void *)S4R_ObjectTaskRelease_RemovePairThree, "game::simulation::RemoveTaskPairThree (0x441140)"},
     {0x00440B30, {0x8B, 0x81, 0x90, 0x02, 0x00}, (void *)S4R_ObjectTaskArm_PendingOrCellIdFour, "game::simulation::PendingOrCellIdFour (0x440B30)"},
     {0x00440B10, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_ObjectTaskArm_HasPendingOrCellIdFour, "game::simulation::HasPendingOrCellIdFour (0x440B10)"},
+    {0x0043D330, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)S4R_KeyPairCount, "game::simulation::KeyPairCount (0x43D330)"},
     {0x00468BE0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectByteFields_SetByteB4, "game::simulation::SetByteB4 (0x468BE0)"},
     {0x00468BF0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectByteFields_SetByteB5, "game::simulation::SetByteB5 (0x468BF0)"},
     {0x0046AAD0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CVehicle_TakeDamage, "game::simulation::CVehicle::TakeDamage (slot 8)"},
