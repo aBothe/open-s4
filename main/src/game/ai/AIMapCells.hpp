@@ -1,0 +1,32 @@
+/* game/ai/AIMapCells.hpp - the map cell readers of the AI (cdecl, one cell index argument, the cell index is
+   y * stride + x with the stride in 0x7D8948). Their originals are 0x5080F0, 0x508110, 0x508140, 0x508160 and 0x508180.
+   The tables: table A (pointer at 0x9A4124, one word per cell) and table B (pointer at 0x9A4128, one word per cell) index
+   the 20-byte records at 0x9040FC; the cell flag bytes are at the pointer 0x681CF0 (one byte per cell); the cell records
+   (4 bytes per cell) are at the pointer 0x6829A0, the kind byte at +1.
+   The names are guesses from what the readers return; the original names are not known. Namespace game::ai. */
+#ifndef S4R_AIMAPCELLS_HPP
+#define S4R_AIMAPCELLS_HPP
+
+#include "msvc6.h"
+
+namespace game::ai {
+/* 0x5080F0: the low word of the record of the cell's table A entry (the cell value the suicide mission compares) */
+uint32_t MapCellRecordLow(uint32_t cell);
+/* 0x508140: the high word of the same record */
+uint32_t MapCellRecordHigh(uint32_t cell);
+/* 0x508110: table B's word of the cell; a word of 0x8000 or more counts as 0; then the record's low word */
+uint32_t MapCellRecordLowFromB(uint32_t cell);
+/* 0x508160: the cell's flag byte, bit 0 */
+uint32_t MapCellFlagBit0(uint32_t cell);
+/* 0x508180: 1 when the cell record's kind byte (+1) is 0x20, else 0 */
+uint32_t MapCellKindIs20(uint32_t cell);
+}
+
+/* hook entry points (cdecl; the rebuilt code of AIMapCells.cpp) */
+uint32_t CC_CDECL S4R_AIMapCell_RecordLow(uint32_t cell);     /* 0x5080F0 */
+uint32_t CC_CDECL S4R_AIMapCell_RecordHigh(uint32_t cell);    /* 0x508140 */
+uint32_t CC_CDECL S4R_AIMapCell_RecordLowFromB(uint32_t cell); /* 0x508110 */
+uint32_t CC_CDECL S4R_AIMapCell_FlagBit0(uint32_t cell);      /* 0x508160 */
+uint32_t CC_CDECL S4R_AIMapCell_KindIs20(uint32_t cell);      /* 0x508180 */
+
+#endif

@@ -18,6 +18,7 @@
  */
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
+#include "game/ai/AIMapCells.hpp"
 #include "game/ai/AIStreamCalls.hpp"
 #include "game/ai/CAIAgent.hpp"
 #include "game/ai/CAIAgentGlobalSuicideMission.hpp"
@@ -45,7 +46,6 @@ using game::ai::stream::StreamWriteTag;
 #define g_cellStride GAME_VAR(uint32_t, 0x007D8948)
 
 /* the original's functions called by the rebuilt code (not rebuilt; the stack order of the call is the order here) */
-#define FUN_005080F0_Cell        ((uint32_t (CC_CDECL *)(uint32_t cell))0x005080F0)
 #define FUN_005080A0_Dist        ((int32_t (CC_CDECL *)(int32_t dx, int32_t dy))0x005080A0)
 #define FUN_00508AB0_Pos         ((uint32_t (CC_CDECL *)(uint32_t id))0x00508AB0)   /* packed position: x low word, y high word */
 #define FUN_00508360_Check       ((uint8_t (CC_CDECL *)(uint32_t id, uint32_t arg))0x00508360)
@@ -132,7 +132,7 @@ void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Save(CAIAgentGlobalSuicideMissi
 uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uint32_t kind, int32_t x, int32_t y)
 {
     (void)flag;
-    uint32_t reference = FUN_005080F0_Cell(g_cellStride * static_cast<uint32_t>(y) + static_cast<uint32_t>(x));
+    uint32_t reference = game::ai::MapCellRecordLow(g_cellStride * static_cast<uint32_t>(y) + static_cast<uint32_t>(x));
     uint32_t bestId = 0;
     int32_t bestDist = 0x4000;
     uint32_t id = S4R_CObjectLists_FirstObject(reinterpret_cast<game::simulation::CObjectLists *>(G_426020_OBJECT), static_cast<int>(kind), static_cast<int>(x));
@@ -144,7 +144,7 @@ uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uin
         uint32_t packed = AIField<uint32_t>(obj, 0x4C);
         int32_t x2 = static_cast<int32_t>(packed & 0xFFFF);
         int32_t y2 = static_cast<int32_t>(packed) >> 16;
-        uint32_t cell = FUN_005080F0_Cell(g_cellStride * static_cast<uint32_t>(y2) + static_cast<uint32_t>(x2));
+        uint32_t cell = game::ai::MapCellRecordLow(g_cellStride * static_cast<uint32_t>(y2) + static_cast<uint32_t>(x2));
         if ((AIField<uint32_t>(obj, 0x14) & 0x2000000) && cell == reference) {
             int32_t dist = FUN_005080A0_Dist(x2 - x, y2 - y);
             if (dist < bestDist) {
@@ -194,7 +194,7 @@ uint32_t CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Tick(CAIAgentGlobalSuicide
     int32_t y = 0;
     FUN_00514A30_Position(target, &x, &y);
     uint32_t cell = g_cellStride * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
-    FUN_005080F0_Cell(cell);
+    game::ai::MapCellRecordLow(cell);
 
     uint32_t found = 0;
     int32_t limit = 0x4000;
