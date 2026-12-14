@@ -682,8 +682,12 @@ void game::simulation::CCart::ReleaseAndNotifyBuilding()
 {
     if (objectIdB != 0) {
         ObjectBase *building = g_objects[static_cast<uint32_t>(objectIdB)];
-        if (building != nullptr && building->kind == ObjectKind::Building)
-            ((void (CC_STDCALL *)(uint32_t, uint32_t))0x0043C6B0)(static_cast<uint32_t>(this->id), 2u);
+        if (building != nullptr && building->kind == ObjectKind::Building) {
+            /* 0x43C6B0 is thiscall (ret 8): its `this` is the building's +0x58 value (the original loads it into ecx), and its
+               callees use that ecx as their object. */
+            void *owner = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(building) + 0x58);
+            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0043C6B0)(owner, static_cast<uint32_t>(this->id), 2u);
+        }
     }
 
     if ((static_cast<uint32_t>(field14) & 0x8000u) != 0)
