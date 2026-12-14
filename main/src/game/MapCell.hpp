@@ -88,6 +88,33 @@ public:
         return Cells()[static_cast<uint32_t>(cell)];
     }
 
+    /* the object store: a pointer at 0x6829A4 to one word per cell, the id of the object on the cell (the index of the object
+       table). Used by the minimap callback and by the cell queries (MapCells.cpp, CDecoObject). */
+    uint16_t *ObjectStore() const
+    {
+        return *reinterpret_cast<uint16_t *const *>(0x006829A4);
+    }
+
+    /* the cell words: a pointer at 0x681E08 to one word per cell. Read as the object id of a cell by the render and the
+       object code, and as a cost or flag word by the walkers and the pathfinder (the same table has both uses). */
+    uint16_t *CellWords() const
+    {
+        return *reinterpret_cast<uint16_t *const *>(0x00681E08);
+    }
+
+    /* the territory of a cell: a pointer at 0x9A4124 to one word per cell, an index into the territory records */
+    uint16_t *TerritoryIndex() const
+    {
+        return *reinterpret_cast<uint16_t *const *>(0x009A4124);
+    }
+
+    /* the player slot that owns a cell's territory: the low nibble of the first dword of its 0x14-byte record (table at 0x9040F8) */
+    unsigned OwnerSlot(unsigned cell) const
+    {
+        const uint8_t *territories = reinterpret_cast<const uint8_t *>(0x009040F8);
+        return *reinterpret_cast<const uint32_t *>(territories + TerritoryIndex()[cell] * 0x14) & 0xF;
+    }
+
     /* the index of the CELL a position lies in: the cell coordinates (fine >> 4), row-major with the map width */
     CellIndex Cell(MapPosition p) const
     {
