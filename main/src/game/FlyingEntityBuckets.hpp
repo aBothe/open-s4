@@ -1,0 +1,36 @@
+/* game/FlyingEntityBuckets.hpp - the flying entities by owner and sub-kind (the object at 0x732BC0; the name is a guess from the
+   use: the save writes it as the flying entity chunk, SaveGameWriter::SaveFlyingEntities).
+
+   Layout: 18 buckets. The head of bucket i (an object id, 0 = none) is the dword at +4 + 4 * i; its count is the dword at
+   +0x4C + 4 * i (the count is decremented by 0x46F540, not rebuilt). The bucket of an entity is word +0x0C + 2 * owner, where
+   the owner is the high nibble of the byte at +0x20. Each object's next id in its bucket is the word at +0x2A. */
+#ifndef S4R_GAME_FLYINGENTITYBUCKETS_HPP
+#define S4R_GAME_FLYINGENTITYBUCKETS_HPP
+
+#include "msvc6.h"
+
+namespace game {
+namespace simulation {
+
+class FlyingEntityBuckets {
+public:
+    uint32_t unknown0;   /* +0: not read by the rebuilt functions */
+    uint32_t heads[18];  /* +4 */
+    uint32_t counts[18]; /* +0x4C */
+
+    /* 0x46F4C0 (thiscall: this is the list; five stack arguments: owner, sub, x, y, mask; ret 0x14): the nearest object of
+       the bucket (owner + 2 * sub, see the header) to the position (x, y): the distance is util::HexDistance of the
+       differences to the object's position (the low word of +0x18 is x, the high word y). An object is taken when its
+       flags word (+0x50) has a bit of the mask, or when the mask is 0. A nearer object wins; equal distances keep the first.
+       Returns the id of the nearest object, or 0 when the bucket is empty or no object is taken. */
+    int FindNearest(int owner, int sub, int x, int y, unsigned mask);
+};
+
+}
+}
+
+/* the hook entry: thiscall, the list in ecx, five stack arguments (ret 0x14) */
+int CC_THISCALL S4R_FlyingEntityBuckets_FindNearest(game::simulation::FlyingEntityBuckets *self, int owner, int sub, int x, int y,
+                                                    unsigned mask);
+
+#endif
