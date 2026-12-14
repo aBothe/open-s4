@@ -11,6 +11,9 @@
 #include "game/ObjectIds.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "game/movement/CWalkingCells.hpp"
+#include "game/FlyingEntityBuckets.hpp"
+#include "util/HexDistance.hpp"
 
 /* the vtable the stream constructor stores after the base load */
 #define TOWER_SOLDIER_VTABLE   0x005C9A1C
@@ -144,6 +147,90 @@ int FindNeighbourBuilding(int player, uint32_t pos)
     return 0;
 }
 
+/* 0x45F320 (cdecl, two arguments: the group, the position; ret 0). Three searches, in this order:
+   1. When no block within 20 holds walkers of another group (CWalkingCells::HasOtherGroupNear), the result is 0.
+   2. The nearest flying entity within 20 among the players of kind 3 (the record's dword at +0; the 1-based 0x30-byte
+      records at 0x7D19E4 with the count 0x7D207C) of another team than the group's: the bucket (player, sub 1) of
+      FlyingEntityBuckets, the entity must have the flag 0x2000000 (at +0x14). Ties keep the first one found.
+   3. Otherwise the first cell of the ring of offsets (the neighbour table at 0x66E6EC + 4n, n from the low word of the dword at
+      0x66E5C0 to the word at 0x66E60E) within hex distance 20 that passes the test of FindNeighbourBuilding with the group's team
+      (blocked cells, the object of another team, the type bits 0x2020000, not 0x8000000, the tile of the team or none).
+   Returns the object id, or 0. The name is a guess from the use. Kept: no map-edge check; the object table is read
+   without a null check (as the original). */
+int FindRivalTarget(int group, uint32_t pos)
+{
+    const int x = static_cast<int>(pos & 0xFFFF);
+    const int y = static_cast<int>(static_cast<int16_t>(pos >> 16));
+    if (!game::movement::CWalkingCells::HasOtherGroupNear(x, y, 20, group))
+        return 0;
+
+    const uint32_t value = AI_PLAYER_TEAM_TABLE[group];
+    const int count = GAME_VAR(int, 0x007D207C);
+    int bestId = -1;
+    int bestDistance = 20;
+    for (int player = 1; player <= count; ++player) {
+        const int kind = *reinterpret_cast<const int *>(0x007D19E4 + 0x30 * (player - 1));
+        if (kind != 3)
+            continue;
+        if (AI_PLAYER_TEAM_TABLE[player] == value)
+            continue;
+        const int id = reinterpret_cast<game::simulation::FlyingEntityBuckets *>(0x00732BC0)->FindNearest(player, 1, x, y, 0);
+        if (id == 0)
+            continue;
+        const uint8_t *object = reinterpret_cast<const uint8_t *>(g_objects[id]);
+        if ((*reinterpret_cast<const uint32_t *>(object + 0x14) & 0x2000000) == 0)
+            continue;
+        const uint32_t pos2 = *reinterpret_cast<const uint32_t *>(object + 0x18);
+        const int objX = static_cast<int>(pos2 & 0xFFFF);
+        const int objY = static_cast<int>(static_cast<int16_t>(pos2 >> 16));
+        const int distance = util::HexDistance(objX - x, objY - y);
+        if (distance < bestDistance) {
+            bestDistance = distance;
+            bestId = id;
+        }
+    }
+    if (bestId != -1)
+        return bestId;
+
+    const uint32_t first = GAME_VAR(uint32_t, 0x0066E5C0) & 0xFFFF;
+    const uint32_t last = GAME_VAR(uint16_t, 0x0066E60E);
+    if (first > last)
+        return 0;
+    const int width = GAME_VAR(int, 0x006829A8);
+    const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
+    const uint16_t *cellIds = GAME_VAR(uint16_t *, 0x00681E08);
+    const uint16_t *cellTiles = GAME_VAR(uint16_t *, 0x009A4124);
+    for (uint32_t n = first; n <= last; ++n) {
+        const int dx = *reinterpret_cast<const int8_t *>(0x0066E6EC + 4 * n);
+        const int dy = *reinterpret_cast<const int8_t *>(0x0066E6ED + 4 * n);
+        if (util::HexDistance(dx, dy) > 20)
+            continue;
+        const int cell = (x + dx) + (y + dy) * width;
+        if (flags[cell] & 1)
+            continue;
+        const uint16_t id = cellIds[cell];
+        if (id == 0)
+            continue;
+        const uint8_t *object = reinterpret_cast<const uint8_t *>(g_objects[id]);
+        const uint32_t state = *reinterpret_cast<const uint32_t *>(object + 0x14);
+        if ((state & 0xF) == 0)
+            continue;
+        const uint32_t owner = object[0x20] >> 4;
+        if (AI_PLAYER_TEAM_TABLE[owner] == value)
+            continue;
+        if ((state & 0x3020000) != 0x2020000)
+            continue;
+        if (state & 0x8000000)
+            continue;
+        const uint32_t tile = cellTiles[cell];
+        const uint32_t recordOwner = *reinterpret_cast<const uint32_t *>(0x009040F8 + tile * 20) & 0xF;
+        const uint32_t recordTeam = AI_PLAYER_TEAM_TABLE[recordOwner];
+        if (recordTeam == value || recordTeam == 0)
+            return id;
+    }
+    return 0;
+}
+
 /* 0x45EAC0 (virtual slot 10; thiscall, one argument: the settler; ret 4): the cursor at +0x5C plus 8 goes to SetCursor.
    Then the state +0x04 selects: 16 sets the settler's task to the role's byte +0x06, 17 sets it to 1; other states do
    nothing. */
@@ -238,6 +325,14 @@ CC_THISCALL void S4R_CTowerSoldier_Dump(game::roles::settlers::CTowerSoldier *se
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x45F320 (see FindRivalTarget) */
+int CC_CDECL S4R_FindRivalTarget(int group, uint32_t pos)
+{
+    const int result = game::roles::settlers::FindRivalTarget(group, pos);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* hook entry: 0x45F230 (see FindNeighbourBuilding) */

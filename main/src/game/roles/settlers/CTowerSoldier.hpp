@@ -87,6 +87,10 @@ static_assert(offsetof(CTowerSoldier, field30) == 0x30, "CTowerSoldier field30")
    the use. */
 int FindNeighbourBuilding(int player, uint32_t pos);
 
+/* 0x45F320 (cdecl, two arguments: the group, the position (x low word, y high word, signed); ret 0): the target of the
+   tower soldiers for a group (see the source for the three searches). The name is a guess from the use. */
+int FindRivalTarget(int group, uint32_t pos);
+
 } /* namespace settlers */
 } /* namespace roles */
 } /* namespace game */
@@ -101,6 +105,7 @@ uint8_t CC_THISCALL S4R_CTowerSoldier_Release(game::roles::settlers::CTowerSoldi
 void CC_THISCALL S4R_CTowerSoldier_Slot17(game::roles::settlers::CTowerSoldier *self, int unused);
 void CC_THISCALL S4R_CTowerSoldier_ReleaseStep(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 int CC_CDECL S4R_FindNeighbourBuilding(int player, uint32_t pos);
+int CC_CDECL S4R_FindRivalTarget(int group, uint32_t pos);
 void CC_THISCALL S4R_CTowerSoldier_Dump(game::roles::settlers::CTowerSoldier *self, void *stream);
 void CC_THISCALL S4R_CTowerSoldier_LogicStep(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CTowerSoldier_Slot3(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
