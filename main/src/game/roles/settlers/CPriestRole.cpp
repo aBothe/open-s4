@@ -3,7 +3,7 @@
  * @brief CPriestRole (RTTI, vtable 0x5C7E0C, role id 9 = PRIEST), derived from ISelectableSettlerRole (the base was ISettlerRole in the header; the layout is the same, 0x30 bytes)
  * @details
  *   `src/game/roles/settlers/CPriestRole.cpp` (with `CPriestRole.hpp`)
- *   Load (0x451EC0, stream constructor: ISelectableSettlerRole::Load first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the list sentinel at +0x34, the count +0x38 = 0, the target +0x3C = -1, the vtable, the version (1, or 2 with the target int; else the settler exception), the count, the entries via `ReadEntityObject` and `PushBackEntity` (+0x38 counts them); hooked). Not rebuilt: the EH cleanup frame of 0x451EC0 (0x5B3634). The other functions are rebuilt earlier (see the file header). Checked: build clean, checkrets 2159 hooks, 0 mismatches. No game run for this change; the loader is not run in any test.
+ *   Load (0x451EC0, stream constructor: ISelectableSettlerRole::Load first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the list sentinel at +0x34, the count +0x38 = 0, the target +0x3C = -1, the vtable, the version (1, or 2 with the target int; else the settler exception), the count, the entries via `ReadEntityObject` and `EntityTaskList::PushBack`; hooked). Not rebuilt: the EH cleanup frame of 0x451EC0 (0x5B3634). The other functions are rebuilt earlier (see the file header). Checked: build clean, checkrets 2159 hooks, 0 mismatches. No game run for this change; the loader is not run in any test.
  */
 
 /* CPriestRole.cpp - CPriestRole (CPriestRole.hpp): 0x452490 (QueueStep, slot 9), 0x4521E0 (LogicStep, slot 10),

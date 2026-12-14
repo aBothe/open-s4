@@ -33,7 +33,7 @@ MovingEntity *MovingEntity::Construct(int id)
     dword40 = 0;
     byte50 = 0;
     walker = 0;
-    heading = game::Heading::PlusX;
+    heading = game::Heading::East;
     stepRemaining = 0;
     action = game::EntityAction::None;
     vtbl = MOVING_ENTITY_VTBL;

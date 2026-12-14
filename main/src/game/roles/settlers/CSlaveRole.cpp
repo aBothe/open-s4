@@ -399,7 +399,7 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
     case SLAVE_STATE_TASK_WAIT:
         /* 0x45A648 */
         if (Dword2C() >= 0) {
-            walker->heading = game::Heading::MinusY;
+            walker->heading = game::Heading::NorthEast;
             MovingOf(settler).action = game::EntityAction::InPlace;
             settler->SetTaskByManager(SLAVE_TASK_WAIT);
         } else {

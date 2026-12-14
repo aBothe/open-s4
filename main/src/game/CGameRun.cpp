@@ -274,12 +274,12 @@ void CC_CDECL S4R_UpdateCamera()
         int progress = moving->stepRemaining; /* of the step to the next cell, 0-255 */
         if (progress) {
             switch (moving->heading) { /* the cell the step started from: one step against the heading */
-            case Heading::PlusX:        x--; break;
-            case Heading::PlusXPlusY:   x--; y--; break;
-            case Heading::PlusY:        y--; break;
-            case Heading::MinusX:       x++; break;
-            case Heading::MinusXMinusY: x++; y++; break;
-            case Heading::MinusY:       y++; break;
+            case Heading::East:        x--; break;
+            case Heading::SouthEast:   x--; y--; break;
+            case Heading::SouthWest:        y--; break;
+            case Heading::West:       x++; break;
+            case Heading::NorthWest: x++; y++; break;
+            case Heading::NorthEast:       y++; break;
             }
             int h2 = RenderHeightAt(x, y);
             int tx, ty;
