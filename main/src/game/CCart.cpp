@@ -40,9 +40,17 @@
 
 namespace game::simulation {
 
-/* the nested original helper of the damage path, not rebuilt yet: the notify after the release (it reads the ids at +0x130 and +0x134
-   and the flags at +0x128 and +0x13D; the state changes it makes are not traced) */
-#define FUN_00461930_CartNotify    ((void(CC_THISCALL *)(void *))0x00461930)
+/* the original functions outside the cart that the state helpers call (not rebuilt): the role of a building (its pointer at +0x58) gets
+   a task with the cart's id and the value 3 (0x43D230, 0x43C630, 0x43C670; ret 8), or the same with a third argument (0x43CFC0, ret 0xC);
+   0x46AB60 gets the cart's (x, y) and 0 (ret 0xC) */
+#define FUN_0043D230_RoleTask  ((void(CC_THISCALL *)(void *, uint32_t, int))0x0043D230)
+#define FUN_0043C630_RoleTask  ((void(CC_THISCALL *)(void *, uint32_t, int))0x0043C630)
+#define FUN_0043C670_RoleTask  ((void(CC_THISCALL *)(void *, uint32_t, int))0x0043C670)
+#define FUN_0043CFC0_RoleTask  ((void(CC_THISCALL *)(void *, uint32_t, int, int))0x0043CFC0)
+#define FUN_0046AB60_Notify    ((void(CC_THISCALL *)(void *, int, int, int))0x0046AB60)
+
+/* the map width in cells (a dword in the original; the cell index is width * y + x) */
+#define MAP_WIDTH_CELLS GAME_VAR(int32_t, 0x006829A8)
 
 /* the flag bits of the cleared pair at the cart's +0x14 (field14) */
 #define CART_FLAG_CLEAR_MASK 0xFFFCFFFFu
@@ -64,7 +72,7 @@ void CCart::TakeDamage(int amount)
     if (HasWork()) {
         ReleaseCargo();
         field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
-        FUN_00461930_CartNotify(this);
+        Notify();
     } else {
         field14 = static_cast<int>(static_cast<uint32_t>(field14) & CART_FLAG_CLEAR_MASK);
     }
@@ -290,6 +298,133 @@ void CCart::SetPending138(int32_t value)
 int32_t CCart::GetPending138() const
 {
     return pending138;
+}
+
+/* the object of an id when it is a building (kind 8, ObjectKind::Building), else null: the original's test of the table entry */
+static ObjectBase *BuildingOf(int32_t id)
+{
+    ObjectBase *obj = g_objects[static_cast<uint32_t>(id)];
+    if (obj != nullptr && obj->kind == ObjectKind::Building)
+        return obj;
+    return nullptr;
+}
+
+/* the role of a building (the pointer at +0x58). The original reads it without a check: a null object crashes here too. */
+static void *RoleOf(ObjectBase *obj)
+{
+    return *reinterpret_cast<void *const *>(reinterpret_cast<const uint8_t *>(obj) + 0x58);
+}
+
+/* 0x460AD0 (ret 0): ReleaseCargo when HasWork. */
+void CCart::ReleaseIfWork()
+{
+    if (HasWork())
+        ReleaseCargo();
+}
+
+/* 0x460B60 (ret 0): see CCart.hpp. The cell of (x, y) gives its slot index; the cart's own cell gives another; the sector records of
+   both (the high word of the first dword) decide the branch. */
+void CCart::RefreshSectorLink()
+{
+    int32_t x;
+    int32_t y;
+    if (field12C > 0) {
+        x = field12C & 0xFFFF;
+        y = field12C >> 16;
+    } else {
+        x = pos.FineX();
+        y = pos.FineY();
+    }
+    const int32_t index = MAP_WIDTH_CELLS * y + x;
+    const uint16_t slotAtXY = CELL_SLOT_INDEX[index];
+    const unsigned cell = CellIndex();
+    const uint16_t slotHere = CELL_SLOT_INDEX[cell];
+    const uint32_t recordHere = *reinterpret_cast<const uint32_t *>(SECTOR_RECORDS + 20 * (unsigned)slotHere);
+    const uint32_t recordAtXY = *reinterpret_cast<const uint32_t *>(SECTOR_RECORDS + 20 * (unsigned)slotAtXY);
+    if (((recordHere ^ recordAtXY) & 0xFFFF0000u) == 0) {
+        ReleaseIfWork();
+        FUN_0046AB60_Notify(this, x, y, 0);
+        SetFlag128(0);
+        SetFlag12A(0);
+        SetObjectIdA(0);
+        SetObjectIdB(0);
+    } else {
+        FUN_0046AB60_Notify(this, x, y, 0);
+        field12C = -1;
+    }
+}
+
+/* 0x461A20 (ret 0): see CCart.hpp. The old objectIdB is read before it is cleared. */
+void CCart::ReleaseObjectB()
+{
+    const int32_t old = objectIdB;
+    SetObjectIdB(0);
+    if (flag128 == 0)
+        return;
+    ObjectBase *building = BuildingOf(old);
+    FUN_0043D230_RoleTask(RoleOf(building), id, 3);
+    SetPending138(0);
+    RefreshSectorLink();
+}
+
+/* 0x461A80 (ret 0): see CCart.hpp. The three gates are read as the original reads them: flag128, then flag12A (which also gates the
+   objectIdB task after the objectIdA one). */
+void CCart::NotifyBuildings()
+{
+    if (flag128 != 0 && objectIdB != 0) {
+        if (ObjectBase *building = BuildingOf(objectIdB))
+            FUN_0043C630_RoleTask(RoleOf(building), id, 3);
+    }
+    if (flag12A == 0)
+        return;
+    if (objectIdA != 0) {
+        if (ObjectBase *building = BuildingOf(objectIdA)) {
+            FUN_0043C630_RoleTask(RoleOf(building), id, 3);
+            SetFlag12A(0);
+        }
+    }
+    if (objectIdB != 0) {
+        if (ObjectBase *building = BuildingOf(objectIdB))
+            FUN_0043C670_RoleTask(RoleOf(building), id, 3);
+    }
+}
+
+/* 0x461B30 (ret 0): see CCart.hpp. */
+void CCart::ApplyObjectA()
+{
+    if (objectIdA == 0)
+        return;
+    ObjectBase *building = BuildingOf(objectIdA);
+    const uint32_t value = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(building) + 0x4C);
+    SetFlag128(0);
+    SetFlag12A(1);
+    FUN_0046AB60_Notify(this, static_cast<int32_t>(value & 0xFFFFu), static_cast<int32_t>(value) >> 16, 0);
+}
+
+/* 0x461930 (ret 0): see CCart.hpp. */
+void CCart::Notify()
+{
+    if (objectIdA != 0) {
+        ObjectBase *building = BuildingOf(objectIdA);
+        FUN_0043D230_RoleTask(RoleOf(building), id, 3);
+    }
+    SetObjectIdA(0);
+    if (objectIdB != 0) {
+        const int32_t old = objectIdB;
+        ObjectBase *building = BuildingOf(old);
+        if (flag12A != 0)
+            SetFlag12A(0);
+        SetObjectIdB(0);
+        SetObjectIdA(old);
+        if (building != nullptr) {
+            FUN_0043CFC0_RoleTask(RoleOf(building), id, 3, flag13D);
+            ApplyObjectA();
+            return;
+        }
+        ReleaseIfWork();
+    }
+    SetPending138(0);
+    RefreshSectorLink();
 }
 
 /* the task of an entity: its vtable slot 20 (0x50) takes the task record by pointer (thiscall, one argument) */
@@ -527,4 +662,40 @@ CC_THISCALL int32_t S4R_CCart_GetPending138(game::simulation::CCart *self)
     const int32_t result = self->GetPending138();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CCart_ReleaseIfWork(game::simulation::CCart *self)
+{
+    self->ReleaseIfWork();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_RefreshSectorLink(game::simulation::CCart *self)
+{
+    self->RefreshSectorLink();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_ReleaseObjectB(game::simulation::CCart *self)
+{
+    self->ReleaseObjectB();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_NotifyBuildings(game::simulation::CCart *self)
+{
+    self->NotifyBuildings();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_ApplyObjectA(game::simulation::CCart *self)
+{
+    self->ApplyObjectA();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_Notify(game::simulation::CCart *self)
+{
+    self->Notify();
+    S4R_NO_TAIL_JUMP();
 }

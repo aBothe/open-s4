@@ -106,6 +106,33 @@ public:
     /* 0x461BB0 (thiscall, no arguments; ret 0): the value at +0x138 */
     int32_t GetPending138() const;
 
+    /* 0x460AD0 (thiscall, no arguments; ret 0): ReleaseCargo when HasWork is true. */
+    void ReleaseIfWork();
+
+    /* 0x460B60 (thiscall, no arguments; ret 0): the cart's cell is looked up (x and y from field12C when it is positive, else from the
+       position). When the cell's sector record and the cart's own cell's record have the same sector (the high word), ReleaseIfWork,
+       the notify 0x46AB60 (x, y, 0) and the four setters run (flag128 and flag12A to 0, objectIdA and objectIdB to 0); otherwise
+       0x46AB60 runs and field12C becomes -1. The name is a guess. */
+    void RefreshSectorLink();
+
+    /* 0x461A20 (thiscall, no arguments; ret 0): objectIdB is cleared; when flag128 is set, the role of the building that had that id
+       gets the task of 0x43D230 (id, 3), then SetPending138(0) and RefreshSectorLink. */
+    void ReleaseObjectB();
+
+    /* 0x461A80 (thiscall, no arguments; ret 0): the buildings of objectIdB (when flag128 is set) and of objectIdA and objectIdB (when
+       flag12A is set) get the tasks of 0x43C630 / 0x43C670 (id, 3); the flag12A is cleared after the objectIdA task. */
+    void NotifyBuildings();
+
+    /* 0x461B30 (thiscall, no arguments; ret 0): when objectIdA is set, the building's word at +0x4C gives x (low word) and y (high
+       word); flag128 is cleared, flag12A is set, and 0x46AB60 (x, y, 0) runs. The original reads the word without a check of the
+       building (a null building crashes there, as before). */
+    void ApplyObjectA();
+
+    /* 0x461930 (thiscall, no arguments; ret 0): the notify after a cart's release (TakeDamage calls it). It sets objectIdA from the
+       old objectIdB (the building of the old objectIdB gets 0x43CFC0 with (id, 3, flag13D) and ApplyObjectA), or, without a building,
+       ReleaseIfWork; then SetPending138(0) and RefreshSectorLink. */
+    void Notify();
+
     /* the fields, by the original's offsets; the ObjectBase part is inherited (size 0x24) */
     uint8_t  pad24[0x44 - 0x24];
     uint8_t  heading;          /* +0x44: a signed hex direction (as IFlyingEntity::heading); the step index is (heading + 3) % 6 */
@@ -157,5 +184,11 @@ void CC_THISCALL S4R_CCart_SetObjectIdB(game::simulation::CCart *self, int32_t i
 int32_t CC_THISCALL S4R_CCart_GetObjectIdB(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_SetPending138(game::simulation::CCart *self, int32_t value);
 int32_t CC_THISCALL S4R_CCart_GetPending138(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_ReleaseIfWork(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_RefreshSectorLink(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_ReleaseObjectB(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_NotifyBuildings(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_ApplyObjectA(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_Notify(game::simulation::CCart *self);
 
 #endif
