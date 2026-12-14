@@ -139,6 +139,7 @@
 #include "game/ai/CAIEntityInfoEx.hpp"
 #include "game/ai/CAIEntityInfoTower.hpp"
 #include "game/ai/CAIAgentGardeners.hpp"
+#include "game/ai/CAIAgentMovingHome.hpp"
 #include "game/ai/CAITaskForce.hpp"
 #include "game/ai/CAITaskForceGroup.hpp"
 #include "game/info/CMilitaryBuildingInfo.hpp"
@@ -2551,6 +2552,9 @@ static const hooks::Hook kHooks[] = {
     {0x00512C00, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentGardeners_DeletingDtor, "CAIAgentGardeners deleting destructor"},
     {0x00512C20, {0xE9, 0xCB, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentGardeners_DtorBody, "CAIAgentGardeners destructor body"},
     {0x00505800, {0x33, 0xC0, 0xC2, 0x08, 0x00}, (void *)S4R_CAIAgentGardeners_Tick, "CAIAgentGardeners::Tick (slot 1)"},
+    /* CAIAgentMovingHome: the deleting destructor and the body (the tick 0x506580 is still original) */
+    {0x00512BD0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentMovingHome_DeletingDtor, "CAIAgentMovingHome deleting destructor"},
+    {0x00512BF0, {0xE9, 0xFB, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentMovingHome_DtorBody, "CAIAgentMovingHome destructor body"},
 
     /* task forces, group A-C of the remaining classes: CAITaskForce base (game/ai/CAITaskForce.cpp) and the
        CAITaskForceGroup lists (game/ai/CAITaskForceGroup.cpp); the derived task forces are not hooked */
