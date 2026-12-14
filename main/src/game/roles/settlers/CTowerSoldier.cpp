@@ -8,6 +8,7 @@
 
 #include "s4.h"
 #include "game/roles/settlers/CTowerSoldier.hpp"
+#include "game/ObjectIds.hpp"
 
 /* the vtable the stream constructor stores after the base load */
 #define TOWER_SOLDIER_VTABLE   0x005C9A1C
@@ -83,6 +84,27 @@ void CTowerSoldier::Reset(game::simulation::ObjectBase *settler)
     RawByte(0x2E) = 0;
 }
 
+/* 0x45EEF0 (virtual slot 16; thiscall, two arguments; ret 8; returns false) */
+uint8_t CTowerSoldier::Release(game::simulation::ObjectBase *settler, int value)
+{
+    (void)value;
+    if (word20 != 0) {
+        game::simulation::ObjectBase *target = g_objects[word20];
+        void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(target) + 0x58);
+        ((void (CC_THISCALL *)(void *, unsigned))VFUNC(role, 20))(role, settler->id);
+        word20 = 0;
+    }
+    return 0;
+}
+
+/* 0x45F580 (virtual slot 17; thiscall, one argument; ret 4) */
+void CTowerSoldier::Slot17(int unused)
+{
+    (void)unused;
+    const uint8_t *object = GAME_VAR(uint8_t *, 0x00A32A04);
+    field30 = *reinterpret_cast<const uint32_t *>(object + 0x20);
+}
+
 /* 0x45EEA0 (virtual slot 9; thiscall, one argument; ret 4). The same as CSlaveRole::ReleaseStep. */
 void CTowerSoldier::ReleaseStep(game::simulation::ObjectBase *settler)
 {
@@ -124,6 +146,21 @@ CC_THISCALL int S4R_CTowerSoldier_TypeId(game::roles::settlers::CTowerSoldier *s
 CC_THISCALL void S4R_CTowerSoldier_Slot7(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *target)
 {
     self->Slot7(target);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x45EEF0 (see Release) */
+CC_THISCALL uint8_t S4R_CTowerSoldier_Release(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler, int value)
+{
+    const uint8_t result = self->Release(settler, value);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* hook entry: 0x45F580 (see Slot17) */
+CC_THISCALL void S4R_CTowerSoldier_Slot17(game::roles::settlers::CTowerSoldier *self, int unused)
+{
+    self->Slot17(unused);
     S4R_NO_TAIL_JUMP();
 }
 

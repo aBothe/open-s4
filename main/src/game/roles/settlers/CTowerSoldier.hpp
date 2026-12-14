@@ -47,6 +47,16 @@ public:
        settler's id (+0x08), the settler's byte +0x46 becomes 10, and the role's bytes +0x2C, +0x2D and +0x2E become 0 */
     void Reset(game::simulation::ObjectBase *settler);
 
+    /* 0x45EEF0 (virtual slot 16, thiscall, two arguments: the settler, the value; ret 8; returns false): when the role's
+       word +0x20 (the target object's id) is not 0, the target's role (its +0x58 pointer) gets the settler's id through its
+       virtual slot 20, then the word +0x20 becomes 0. The value is not read. Bug of the original kept: a target id without
+       an object crashes (the role is read from a null object). */
+    uint8_t Release(game::simulation::ObjectBase *settler, int value);
+
+    /* 0x45F580 (virtual slot 17, thiscall, one argument; ret 4): the dword +0x20 of the object at the global 0xA32A04 is
+       copied to the role's +0x30 (field30). The argument is not read. */
+    void Slot17(int unused);
+
     /* 0x45EEA0 (virtual slot 9, thiscall, one argument: the settler; ret 4): the release step on the settler's +0x5C
        cursor (the same as CSlaveRole::ReleaseStep): the cursor moves to the next node; when that equals the node at the
        record's +4, the cursor is set to the node after it (0 when the settler's record at +0x58 is 0); then the logic step
@@ -73,6 +83,8 @@ void *CC_THISCALL S4R_CTowerSoldier_Load(game::roles::settlers::CTowerSoldier *s
 int CC_THISCALL S4R_CTowerSoldier_TypeId(game::roles::settlers::CTowerSoldier *self);
 void CC_THISCALL S4R_CTowerSoldier_Slot7(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *target);
 int CC_THISCALL S4R_CTowerSoldier_Kind(game::roles::settlers::CTowerSoldier *self);
+uint8_t CC_THISCALL S4R_CTowerSoldier_Release(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler, int value);
+void CC_THISCALL S4R_CTowerSoldier_Slot17(game::roles::settlers::CTowerSoldier *self, int unused);
 void CC_THISCALL S4R_CTowerSoldier_ReleaseStep(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CTowerSoldier_Slot3(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CTowerSoldier_Reset(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
