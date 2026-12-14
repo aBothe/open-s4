@@ -38,6 +38,8 @@ def original_rets(v):
             funclet = prev is not None and prev.mnemonic == 'mov' and prev.op_str.startswith('eax, 0x') \
                 and lo <= int(prev.op_str[4:], 16) < hi
             prev = ins
+            if m == 'call' and ins.op_str.startswith('0x') and int(ins.op_str, 16) == 0x5B0280:
+                break  # _CxxThrowException (stdcall) never returns: the bytes after it are not this function's
             if m == 'ret':
                 if not funclet:
                     rets.add(int(ins.op_str, 16) if ins.op_str else 0)
