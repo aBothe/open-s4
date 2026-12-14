@@ -16,9 +16,10 @@ void CC_THISCALL S4R_DequeIteratorInit(msvc6::DequeIterator<uint16_t> *self, uin
     self->Init(elem, slot);
 }
 
-/* 0x478260 (cdecl, three stack arguments: first, last, out; ret 0): copies the uint16 range [first, last) to out and returns
-   the end of the copy (the original leaves the out pointer in eax) */
-uint16_t *CC_CDECL S4R_DequeCopyRange(const uint16_t *first, const uint16_t *last, uint16_t *out)
+/* 0x478260 (cdecl, three stack arguments: first, last, out; ret 0): copies the dword range [first, last) (4-byte map
+   entries, i.e. the block pointers of a deque map) to out and returns the end of the copy (the original leaves the out
+   pointer in eax). */
+void **CC_CDECL S4R_DequeCopyRange(void *const *first, void *const *last, void **out)
 {
     for (; first != last; ++first, ++out)
         *out = *first;

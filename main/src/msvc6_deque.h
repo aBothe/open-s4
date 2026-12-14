@@ -222,7 +222,7 @@ void CC_THISCALL S4R_DequeIncrement(msvc6::DequeIterator<uint16_t> *self);
 void CC_THISCALL S4R_DequeDecrement(msvc6::DequeIterator<uint16_t> *self);
 void CC_THISCALL S4R_DequeAdd(msvc6::DequeIterator<uint16_t> *self, int n);
 void CC_THISCALL S4R_DequeIteratorInit(msvc6::DequeIterator<uint16_t> *self, uint16_t *elem, uint16_t **slot);
-uint16_t *CC_CDECL S4R_DequeCopyRange(const uint16_t *first, const uint16_t *last, uint16_t *out);
+void **CC_CDECL S4R_DequeCopyRange(void *const *first, void *const *last, void **out);
 void CC_THISCALL S4R_DequePopFront(msvc6::DequeRecord<uint16_t> *self);
 void CC_THISCALL S4R_DequePopBack(msvc6::DequeRecord<uint16_t> *self);
 void CC_THISCALL S4R_DequeErase(msvc6::DequeRecord<uint16_t> *self, msvc6::DequeIterator<uint16_t> *result,

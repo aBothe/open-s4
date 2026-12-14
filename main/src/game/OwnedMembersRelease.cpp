@@ -12,7 +12,7 @@ void ReleaseOwnedMembers(void *self)
     /* +0x08: the object's virtual slot 0x18 with self as argument; then the member is zeroed */
     void *first = members[2];
     if (first) {
-        ((void (CC_THISCALL *)(void *, void *))VFUNC(first, 0x18))(first, self);
+        ((void (CC_THISCALL *)(void *, void *))VFUNC(first, 6))(first, self); /* [eax+0x18] = slot 6 */
         members[2] = nullptr;
     }
 

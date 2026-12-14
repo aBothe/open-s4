@@ -289,6 +289,7 @@
 #include "game/Table67.hpp"
 #include "game/MapCellRelease.hpp"
 #include "game/OwnedMembersRelease.hpp"
+#include "game/MapObjectMgrKill.hpp"
 #include "game/IFlyingEntity.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
@@ -1455,6 +1456,7 @@ static const hooks::Hook kHooks[] = {
     {0x004781F0, {0x8B, 0x41, 0x08, 0x8B, 0x54}, (void *)S4R_DequeAdd, "msvc6::DequeAdd"},
     {0x004781C0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_DequeIteratorInit, "msvc6::DequeIterator::Init (0x4781C0)"},
     {0x00478260, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_DequeCopyRange, "msvc6::DequeCopyRange (0x478260)"},
+    {0x00476070, {0x83, 0xEC, 0x14, 0x8B, 0x44}, (void *)S4R_MapObjectMgrKill, "game::KillObjectMgr (0x476070, CMapObjectMgr::Kill)"},
     {0x00477D70, {0x8B, 0xC1, 0x8B, 0x48, 0x08}, (void *)S4R_DequeIncrement, "msvc6::DequeIncrement"},
     {0x00478A40, {0x8B, 0xC1, 0x8B, 0x48, 0x08}, (void *)S4R_DequeDecrement, "msvc6::DequeDecrement"},
     {0x004780A0, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_DequePopFront, "msvc6::DequePopFront"},
