@@ -19,6 +19,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 namespace game::simulation {
 

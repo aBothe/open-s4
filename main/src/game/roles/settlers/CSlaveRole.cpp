@@ -35,6 +35,7 @@
 #include "game/CLogic.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/roles/CCallReport.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_45A2E0  ((void (CC_THISCALL *)(void *))0x0045A2E0)   /* ret 0: the ISettlerRole destructor body (vtable 0x5C67A8) */

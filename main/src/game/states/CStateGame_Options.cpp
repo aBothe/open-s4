@@ -22,6 +22,8 @@
 #include "game/CGameType.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/CEndStatistic.hpp"
+#include "game/states/SPlayerOption.hpp"
+#include "game/states/SGameOptions.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameType;

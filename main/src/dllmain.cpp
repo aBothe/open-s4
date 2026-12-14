@@ -337,6 +337,7 @@
 #include "game/savegame/SaveEntry.hpp"
 #include "game/CellIndex.hpp"
 #include "game/animals/EntityTask.hpp"
+#include "game/GameState.hpp"
 
 using game::CGameStateHandler;
 using game::CTextMsgHandler;

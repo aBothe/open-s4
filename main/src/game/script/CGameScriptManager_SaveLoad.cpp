@@ -9,6 +9,7 @@
 #include "s4.h"
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/ScriptLoader.hpp"
+#include "game/script/SScriptHandlers.hpp"
 
 #define g_luaState       GAME_VAR(void *, 0x00A340E4) /* the current Lua state */
 #define lua_getglobal    ((int (CC_CDECL *)(const char *))0x005A3870)

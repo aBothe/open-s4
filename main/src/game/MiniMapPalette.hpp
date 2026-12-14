@@ -1,9 +1,9 @@
-/* game/MiniMap.hpp - the minimap palette: the colours of the players, the other objects and the ground, the layer switches and the
+/* game/MiniMapPalette.hpp - the minimap palette: the colours of the players, the other objects and the ground, the layer switches and the
    category of each object kind. Read through the accessor each time (the globals are fixed addresses in the game's data).
    Colour slots: a player's colour is the slot of its player index (0 to 11); the slot 12 is the colour of the other objects.
    The ground colour is by the player slot of the territory. */
-#ifndef S4R_GAME_MINIMAP_HPP
-#define S4R_GAME_MINIMAP_HPP
+#ifndef S4R_GAME_MINIMAPPALETTE_HPP
+#define S4R_GAME_MINIMAPPALETTE_HPP
 
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"

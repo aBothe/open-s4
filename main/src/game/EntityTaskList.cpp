@@ -5,6 +5,7 @@
 
 #include "s4.h"
 #include "game/EntityTaskList.hpp"
+#include "game/EntityTaskNode.hpp"
 
 namespace game::simulation {
 

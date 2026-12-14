@@ -5,6 +5,7 @@
 #include "s4.h"
 #include "game/objects/CStone.hpp"
 #include "game/objects/CDecoObject.hpp"
+#include "game/objects/BuildOverRule.hpp"
 
 namespace game::simulation {
 

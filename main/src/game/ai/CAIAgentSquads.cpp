@@ -41,6 +41,8 @@
 #include "game/ai/SAIOwnerNode.hpp"
 #include "game/ai/SAISquadList.hpp"
 #include "game/ai/SAISquadTable.hpp"
+#include "game/ai/SAISquadTableEntry.hpp"
+#include "game/ai/SAISquadListEntry.hpp"
 
 using game::ai::CAIAgent;
 using game::ai::CAIAgentAttack;

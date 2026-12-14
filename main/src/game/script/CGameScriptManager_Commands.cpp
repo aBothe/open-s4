@@ -16,6 +16,7 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/CScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
+#include "game/script/SLuaHolder.hpp"
 
 using game::script::CGameScriptManager;
 

@@ -16,6 +16,7 @@
  */
 #include "s4.h"
 #include "game/ecosector/CSupplyKindMap.hpp"
+#include "game/ecosector/SupplyKindMapNil.hpp"
 using game::ecosector::CSupplyKindMap;
 
 namespace game::ecosector {

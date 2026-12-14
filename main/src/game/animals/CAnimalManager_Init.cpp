@@ -22,6 +22,7 @@
 #include "game/animals/AnimalSpots.hpp"
 #include "util/DwordVector.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 namespace game {
 namespace animals {

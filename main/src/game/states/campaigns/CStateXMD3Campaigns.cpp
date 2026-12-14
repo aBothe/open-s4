@@ -22,6 +22,7 @@
 #include "game/StateList.hpp"
 #include "game/states/campaigns/CStateXMD3Campaigns.hpp"
 #include "resources/CTextManager.hpp"
+#include "game/GameState.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;

@@ -29,6 +29,7 @@
 #include "game/states/campaigns/CStateMDBriefing.hpp"
 #include "game/states/campaigns/CStateMDCampaigns.hpp"
 #include "io/CFileSystem.hpp"
+#include "game/GameState.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameSettings;

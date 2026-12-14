@@ -13,6 +13,7 @@
 #include "game/script/ScriptHelpers.hpp"
 
 #include "game/script/CGameScriptManager.hpp"
+#include "game/script/SLuaHolder.hpp"
 
 #define g_luaState          GAME_VAR(void *, 0x00A340E4)      /* the current Lua state (CGameScriptManager.cpp) */
 

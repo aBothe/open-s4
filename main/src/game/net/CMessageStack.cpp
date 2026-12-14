@@ -11,6 +11,7 @@
 /* CMessageStack.cpp - CMessageStack (CMessageStack.hpp) */
 #include "s4.h"
 #include "game/net/CMessageStack.hpp"
+#include "game/net/SMsgNode.hpp"
 using game::net::CMessageStack;
 using game::net::SMsgNode;
 

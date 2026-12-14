@@ -22,6 +22,13 @@ enum class CellKind : uint8_t {
     Rock = 0x20,
 };
 
+/* the ship code's land test: kinds above the eighth water level are not water (the original compares the byte with 8 as an
+   unsigned value, so kind 0 is not land) */
+inline bool IsLandKind(CellKind kind)
+{
+    return static_cast<uint8_t>(kind) > static_cast<uint8_t>(CellKind::WaterLevel8);
+}
+
 } /* namespace game */
 
 #endif

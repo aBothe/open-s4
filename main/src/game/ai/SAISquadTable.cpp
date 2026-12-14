@@ -12,6 +12,7 @@
  */
 #include "s4.h"
 #include "game/ai/SAISquadTable.hpp"
+#include "game/ai/SAISquadTableEntry.hpp"
 
 using game::ai::SAISquadTable;
 

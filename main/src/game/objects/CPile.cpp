@@ -21,6 +21,7 @@
 #include "game/animals/AnimalPool.hpp"
 #include "game/CStatistic.hpp"
 #include "game/ecosector/CEcoSector.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 namespace game::simulation {
 

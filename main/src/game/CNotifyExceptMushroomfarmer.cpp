@@ -10,6 +10,7 @@
  */
 #include "s4.h"
 #include "game/CNotifyExceptMushroomfarmer.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 namespace game::simulation {
 

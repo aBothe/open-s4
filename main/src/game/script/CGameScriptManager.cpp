@@ -20,6 +20,9 @@
 #include "game/script/CScriptManager.hpp"
 #include "game/script/ScriptHelpers.hpp"
 #include "game/script/ScriptLoader.hpp"
+#include "game/script/SLuaHolder.hpp"
+#include "game/script/SScriptRefs.hpp"
+#include "game/script/SScriptHandlers.hpp"
 
 using game::script::CGameScriptManager;
 using game::script::SScriptHandlers;

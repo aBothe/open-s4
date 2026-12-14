@@ -26,6 +26,7 @@
 #include "game/animals/CAnimalKind.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/ObjectIds.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 namespace game {
 namespace animals {

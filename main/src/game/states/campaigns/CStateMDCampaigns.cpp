@@ -24,6 +24,7 @@
 #include "game/states/campaigns/CStateMDCampaignsEcoConflict.hpp"
 #include "resources/CTextManager.hpp"
 #include "game/StateList.hpp"
+#include "game/GameState.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;

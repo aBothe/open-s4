@@ -25,6 +25,7 @@
 #include "util/CTraceRing.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/animals/AnimalPool.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 namespace game::simulation {
 

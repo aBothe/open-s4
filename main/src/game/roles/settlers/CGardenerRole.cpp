@@ -17,6 +17,7 @@
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 #define GARDENER_START_FLAGS   0x32000    /* the settler flags Start sets (the original's `or edx, 0x32000`) */
 

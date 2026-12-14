@@ -17,6 +17,7 @@
 #include "game/animals/CAnimalKind.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "game/objects/MovingEntity.hpp"
+#include "game/animals/RingNode.hpp"
 
 namespace game {
 namespace animals {

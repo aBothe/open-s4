@@ -16,6 +16,7 @@
 
 #include "game/script/CGameScriptManager.hpp"
 #include "game/script/IScriptFile.hpp"
+#include "game/script/SLuaHolder.hpp"
 
 using msvc6::CatchTypeFrame;
 

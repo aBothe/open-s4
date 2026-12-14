@@ -23,6 +23,8 @@
 #include "game/states/campaigns/CStateAOCampaigns.hpp"
 #include "game/states/campaigns/AOCampaignCommon.hpp"
 #include "game/StateList.hpp"
+#include "game/states/campaigns/ScreenLayout.hpp"
+#include "game/GameState.hpp"
 
 using engine::CEvn_Event;
 using ::game::CGameStateHandler;

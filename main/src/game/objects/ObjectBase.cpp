@@ -15,6 +15,7 @@
 #include "game/movement/CWalking.hpp"
 #include "game/ObjectProperties.hpp"
 #include "game/movement/WalkRegistry.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 namespace game::simulation {
 

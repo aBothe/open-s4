@@ -48,7 +48,8 @@ namespace game::roles {}
 namespace engine { void S4R_GfxInstallSurfacePatch(); }
 
 #include "msvc6.h"
-#include "game/savegame/SaveEntry.hpp"
+
+namespace game::states::menus { struct SaveEntry; }
 
 /* Forward declarations of the types the declarations below use by pointer or reference (their headers are
  * included by the .cpp files that use them). GuiDialogProc is the typedef of engine/IGuiEngine.hpp. */

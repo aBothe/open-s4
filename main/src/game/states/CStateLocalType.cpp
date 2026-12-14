@@ -16,6 +16,7 @@
 #include "game/states/CGameState.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/states/CStateLocalType.hpp"
+#include "game/GameState.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;

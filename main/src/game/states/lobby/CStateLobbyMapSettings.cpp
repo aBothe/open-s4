@@ -25,6 +25,7 @@
 #include "game/CGameSettings.hpp"
 #include "game/states/lobby/LobbyCommon.hpp"
 #include "game/states/lobby/CStateLobbyMapSettings.hpp"
+#include "game/states/lobby/CMapEntry.hpp"
 
 using ::game::states::CGameState;
 using ::game::states::lobby::CMapEntry;

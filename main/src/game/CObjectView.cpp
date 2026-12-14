@@ -8,6 +8,7 @@
 /* CObjectView.cpp - CObjectView (CObjectView.hpp): read-only walks of the shared object table */
 #include "s4.h"
 #include "game/CObjectView.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 #define OBJECT_TABLE ((void **)0x00738A4C)
 #define OBJECT_LAST  GAME_VAR(int, 0x00778A50)

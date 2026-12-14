@@ -15,6 +15,7 @@
 #include "game/ObjectIds.hpp"
 #include "game/Landscape.hpp"
 #include "game/CellIndex.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 namespace game::simulation {
 

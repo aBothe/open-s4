@@ -12,6 +12,7 @@
 #include "game/ObjectIds.hpp"
 #include "game/CObjectManager.hpp"
 #include "util/CTraceRing.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 namespace game::simulation {
 

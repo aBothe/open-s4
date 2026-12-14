@@ -24,6 +24,8 @@
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/roles/EntityListNode.hpp"
 #include "game/animals/EntityTask.hpp"
+#include "game/objects/ObjectKind.hpp"
+#include "game/EntityTaskNode.hpp"
 
 /* original functions called by the base release (the shared layer does not include the family headers, so they are
    spelled here; the stack cleanup as in the disassembly) */

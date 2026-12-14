@@ -16,6 +16,8 @@
 #include "game/movement/WalkTables.hpp"
 #include "game/movement/ship/ShipRegistryLeaves.hpp"
 #include "game/MapPosition.hpp"
+#include "game/CellIndex.hpp"
+#include "game/CellKind.hpp"
 
 namespace game {
 namespace movement {

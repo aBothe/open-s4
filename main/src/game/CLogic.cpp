@@ -26,6 +26,7 @@
 #include "game/CStatistic.hpp"
 #include "game/MapCells.hpp"
 #include "game/states/CStateGame.hpp"
+#include "game/objects/ObjectKind.hpp"
 using game::CGameType;
 using game::simulation::CStatistic;
 using game::simulation::CLogic;

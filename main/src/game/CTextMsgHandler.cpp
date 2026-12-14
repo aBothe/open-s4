@@ -18,6 +18,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/SMessageVector.hpp"
+#include "game/SGameMessage.hpp"
 using config::CConfigManager;
 using engine::CEvn_Event;
 using engine::IEventEngine;

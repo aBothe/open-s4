@@ -13,6 +13,8 @@
 #include "game/CFogging.hpp"
 #include "util/GameHeap.hpp"
 #include "game/FogRule.hpp"
+#include "game/FogCell.hpp"
+#include "game/FogRevealNode.hpp"
 using game::CFogging;
 using game::FogCell;
 using game::FogRule;

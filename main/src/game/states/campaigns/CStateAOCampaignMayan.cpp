@@ -18,6 +18,9 @@
 #include "game/states/CGameState.hpp"
 #include "game/states/campaigns/AOCampaignCommon.hpp"
 #include "game/states/campaigns/CStateAOCampaignMayan.hpp"
+#include "game/states/campaigns/ButtonText.hpp"
+#include "game/states/campaigns/ButtonEnable.hpp"
+#include "game/states/campaigns/ScreenLayout.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;

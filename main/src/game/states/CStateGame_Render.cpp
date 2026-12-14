@@ -19,12 +19,15 @@
  */
 #include "s4.h"
 #include "game/Landscape.hpp"
-#include "game/MiniMap.hpp"
+#include "game/MiniMapPalette.hpp"
 #include "game/PlayerTable.hpp"
 #include "game/MapVisibility.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "engine/IGfxEngine.hpp"
+#include "game/MiniMapColor.hpp"
+#include "game/MiniMapCategory.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 using ::game::states::game::CStateGame;
 using ::game::simulation::ObjectBase;

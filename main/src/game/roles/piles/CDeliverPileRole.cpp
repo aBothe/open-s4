@@ -11,6 +11,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
 #include "game/roles/RoleConstants.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 /* game globals */
 #define DELIVER_TYPE_ID        GAME_VAR(int, 0x0062772C)                  /* the role's type id (slot 0) */

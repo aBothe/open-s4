@@ -39,6 +39,8 @@
 #include "game/CPileManager.hpp"
 #include "game/MapPosition.hpp"
 #include "game/RecordListRelease.hpp"
+#include "game/objects/ObjectKind.hpp"
+#include "game/objects/CartGoodsSlot.hpp"
 
 namespace game::simulation {
 

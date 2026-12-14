@@ -23,6 +23,7 @@
 #include "game/CGameStateHandler.hpp"
 #include "game/states/campaigns/CStateAOCampaigns.hpp"
 #include "game/StateList.hpp"
+#include "game/GameState.hpp"
 
 using engine::CEvn_Event;
 using ::game::states::CGameState;

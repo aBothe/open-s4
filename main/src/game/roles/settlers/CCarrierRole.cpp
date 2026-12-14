@@ -23,6 +23,7 @@
 #include "game/ObjectIds.hpp"
 #include "game/CPileManager.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 #define CARRIER_CELL_OBJECTS GAME_VAR(uint16_t *, 0x00681DFC)    /* cell -> object id (neighbours of the search) */
 #define CARRIER_START_CELLS  GAME_VAR(uint16_t *, 0x009A4124)    /* cell -> object id (the settler's cell) */

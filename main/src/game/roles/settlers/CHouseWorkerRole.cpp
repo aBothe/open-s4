@@ -18,6 +18,7 @@
 #include "game/movement/CWalking.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 #define HOUSE_GLOBAL  GAME_VAR(uint8_t *, 0x00A32A04)    /* the random generator object (seed at +0x4C, counter at +0x50) */
 

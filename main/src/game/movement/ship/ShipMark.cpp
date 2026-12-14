@@ -13,6 +13,8 @@
 #include "game/MapCell.hpp"
 #include "game/movement/ship/ShipMark.hpp"
 #include "game/movement/WalkTables.hpp"
+#include "game/CellIndex.hpp"
+#include "game/CellKind.hpp"
 
 namespace game {
 namespace movement {

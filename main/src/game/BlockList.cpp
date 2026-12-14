@@ -3,6 +3,7 @@
 #include "s4.h"
 #include "game/BlockList.hpp"
 #include "util/HexDistance.hpp"
+#include "game/BlockCell.hpp"
 
 namespace game {
 namespace map {

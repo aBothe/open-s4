@@ -19,6 +19,8 @@
 #include "game/EntityLoad.hpp"
 #include "util/CTraceRing.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/objects/ObjectKind.hpp"
+#include "game/objects/CEntityEvent.hpp"
 
 namespace game::simulation {
 

@@ -18,6 +18,7 @@
 #include "game/EntityLoad.hpp"
 #include "game/ObjectIds.hpp"
 #include "msvc6_stream.h"
+#include "game/objects/ObjectKind.hpp"
 
 namespace game::simulation {
 

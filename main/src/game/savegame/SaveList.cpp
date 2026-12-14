@@ -20,6 +20,7 @@
 #include "game/CMapHeader.hpp"
 #include "game/savegame/SaveHeader.hpp"
 #include "game/savegame/SaveEntry.hpp"
+#include "game/savegame/MsvcFindData.hpp"
 
 using addons::IExtraCD;
 using engine::IGuiEngine;

@@ -26,6 +26,7 @@
 #include "game/StateList.hpp"
 #include "game/states/lobby/CStateLobbyConnect.hpp"
 #include "game/net/CNetGame.hpp"
+#include "game/states/lobby/CLobbySession.hpp"
 
 using ::game::states::CGameState;
 using ::game::states::lobby::CLobbySession;

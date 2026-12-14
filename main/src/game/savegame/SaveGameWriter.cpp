@@ -11,6 +11,7 @@
 
 #include "game/savegame/CGameChunkGeneral.hpp"
 #include "io/CMapFile.hpp"
+#include "game/savegame/GeneralEntry.hpp"
 
 using msvc6::MsvcString;
 

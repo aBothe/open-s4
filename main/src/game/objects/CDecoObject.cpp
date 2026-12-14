@@ -7,6 +7,8 @@
 #include "msvc6_stream.h"
 #include "game/objects/CDecoObject.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/objects/ObjectKind.hpp"
+#include "game/objects/BuildOverRule.hpp"
 
 namespace game::simulation {
 

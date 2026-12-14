@@ -42,6 +42,7 @@
 #include "io/stream/COStrStream.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
 #include "game/CObjectView.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 namespace game {
 namespace savegame {

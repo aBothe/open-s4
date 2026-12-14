@@ -49,6 +49,7 @@
 #include "game/StateList.hpp"
 #include "game/net/CNetGame.hpp"
 #include "io/CFileSystem.hpp"
+#include "game/GameState.hpp"
 
 using engine::CEvn_Event;
 using io::CFile;

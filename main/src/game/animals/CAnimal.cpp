@@ -21,6 +21,8 @@
 #include "game/objects/MovingEntity.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/animals/EntityTask.hpp"
+#include "game/animals/RingNode.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 namespace game {
 namespace animals {

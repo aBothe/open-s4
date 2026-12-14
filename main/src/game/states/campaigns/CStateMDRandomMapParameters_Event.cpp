@@ -20,6 +20,7 @@
 #include "game/states/campaigns/CStateMDRandomMapParameters.hpp"
 #include "resources/CTextManager.hpp"
 #include "msvc6.h"
+#include "game/GameState.hpp"
 
 using ::game::StateList;
 using ::game::states::addons::CStateMDRandomMapParameters;

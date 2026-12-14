@@ -16,6 +16,7 @@
 #include "util/GameHeap.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/StateList.hpp"
+#include "game/GameState.hpp"
 
 namespace game {
 

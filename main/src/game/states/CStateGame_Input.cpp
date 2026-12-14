@@ -32,6 +32,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/CEndStatistic.hpp"
 #include "game/savegame/CStateLoadGame.hpp"
+#include "game/objects/ObjectKind.hpp"
 
 using ::game::simulation::CBuilding;
 using engine::CEvn_Event;

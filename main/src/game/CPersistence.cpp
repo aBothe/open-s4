@@ -14,6 +14,7 @@
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "game/CPersistence.hpp"
+#include "game/PersistenceMapNil.hpp"
 
 namespace game::simulation {
 

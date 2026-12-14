@@ -14,6 +14,7 @@
 #include "game/ai/AIMapCells.hpp"
 #include "game/Landscape.hpp"
 #include "game/MapCell.hpp"
+#include "game/CellKind.hpp"
 
 namespace game::ai {
 

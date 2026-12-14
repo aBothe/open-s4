@@ -19,6 +19,7 @@
  */
 #include "s4.h"
 #include "game/savegame/CGameChunkGeneral.hpp"
+#include "game/savegame/GeneralEntry.hpp"
 
 using game::savegame::CGameChunkGeneral;
 using game::savegame::GeneralEntry;
