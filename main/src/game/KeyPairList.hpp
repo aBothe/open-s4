@@ -1,0 +1,21 @@
+/* game/KeyPairList.hpp - a table of 12-byte records (a key, a value and a third word) at the owner's +0x2A0 (begin) and
+   +0x2A4 (end). The owner class is not named yet, so the functions take the owner as void *. Both are thiscall with
+   two stack arguments (ret 8). */
+#pragma once
+
+#include "msvc6.h"
+
+namespace game::simulation {
+
+/* 0x43CF50 (thiscall, the key and the value; ret 8; bool): true when a record has both the key (its first word) and the
+   value (its second word). */
+bool KeyPairContains(void *self, unsigned key, unsigned value);
+
+/* 0x43D230 (thiscall, the key and the value; ret 8; bool): when KeyPairContains finds the pair, the first record with the
+   key is overwritten by the last record and the table shrinks by one record; true. Otherwise false. */
+bool KeyPairRemove(void *self, unsigned key, unsigned value);
+
+}
+
+CC_THISCALL bool S4R_KeyPairList_Contains(void *self, unsigned key, unsigned value);
+CC_THISCALL bool S4R_KeyPairList_Remove(void *self, unsigned key, unsigned value);

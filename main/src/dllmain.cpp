@@ -278,6 +278,7 @@
 #include "game/roles/settlers/CTowerSoldier.hpp"
 #include "game/EntityTaskList.hpp"
 #include "game/ObjectTaskDispatch.hpp"
+#include "game/KeyPairList.hpp"
 #include "game/IFlyingEntity.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
@@ -1629,6 +1630,8 @@ static const hooks::Hook kHooks[] = {
     {0x00459260, {0x83, 0xEC, 0x1C, 0x53, 0x56}, (void *)S4R_ISettlerRole_StartWalkTasks, "game::roles::ISettlerRole::StartWalkTasks"},
     {0x0043C630, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_DispatchTaskKindA, "game::simulation::DispatchTaskKindA (0x43C630)"},
     {0x0043C670, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_DispatchTaskKindB, "game::simulation::DispatchTaskKindB (0x43C670)"},
+    {0x0043CF50, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_KeyPairList_Contains, "game::simulation::KeyPairContains (0x43CF50)"},
+    {0x0043D230, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_KeyPairList_Remove, "game::simulation::KeyPairRemove (0x43D230)"},
     {0x0046AAD0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CVehicle_TakeDamage, "game::simulation::CVehicle::TakeDamage (slot 8)"},
     {0x0046FE90, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CManakopter_TakeDamage, "game::simulation::CManakopter::TakeDamage (slot 8)"},
     {0x00461220, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CCart_TakeDamage, "game::simulation::CCart::TakeDamage (slot 8)"},
