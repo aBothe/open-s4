@@ -2098,6 +2098,7 @@ static const hooks::Hook kHooks[] = {
     {0x0045E990, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CTowerSoldier_Dump, "CTowerSoldier::Dump"},
     {0x0045F230, {0x8B, 0x44, 0x24, 0x08, 0x53}, (void *)S4R_FindNeighbourBuilding, "FindNeighbourBuilding"},
     {0x0051C3E0, {0x83, 0xEC, 0x0C, 0x8B, 0x15}, (void *)S4R_BlockList_Collect, "game::map::BlockList::Collect"},
+    {0x0051CA50, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_CWalkingCells_HasOtherGroupNear, "CWalkingCells::HasOtherGroupNear"},
     {0x0045EAC0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CTowerSoldier_LogicStep, "CTowerSoldier::LogicStep"},
     {0x0045EEF0, {0x56, 0x8B, 0xF1, 0x66, 0x8B}, (void *)S4R_CTowerSoldier_Release, "CTowerSoldier::Release"},
     {0x0045F580, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_CTowerSoldier_Slot17, "CTowerSoldier::Slot17"},

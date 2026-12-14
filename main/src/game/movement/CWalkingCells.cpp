@@ -8,6 +8,7 @@
 /* CWalkingCells.cpp - CWalkingCells (CWalkingCells.hpp): 0x51BE00 */
 #include "s4.h"
 #include "game/movement/CWalkingCells.hpp"
+#include "game/BlockList.hpp"
 
 namespace game {
 namespace movement {
@@ -46,7 +47,32 @@ void CWalkingCells::Add(int x, int y, int group, int delta)
     }
 }
 
+/* 0x51CA50 (cdecl; ret 0): see the header. The blocks come from BlockList::Collect; the group's value (from 0x8076DC)
+   is the index of the second entry of each block (nine shorts per block, the block index is x + 64 * y). */
+bool CWalkingCells::HasOtherGroupNear(int x, int y, int radius, int group)
+{
+    const int value = WALK_GROUP_VALUE[group];
+    game::map::BlockList blocks;
+    blocks.Collect(x, y, radius);
+    for (uint32_t i = 0; i < blocks.count; ++i) {
+        const int cell = blocks.cells[i].x + blocks.cells[i].y * 0x40;
+        const int total = static_cast<uint16_t>(WALK_CELL_SHORTS[cell * 9]);
+        const int own = static_cast<uint16_t>(WALK_CELL_SHORTS[cell * 9 + value]);
+        if (total - own > 0)
+            return true;
+    }
+    return false;
 }
+
+}
+}
+
+/* hook entry: 0x51CA50 (see HasOtherGroupNear) */
+bool CC_CDECL S4R_CWalkingCells_HasOtherGroupNear(int x, int y, int radius, int group)
+{
+    const bool result = game::movement::CWalkingCells::HasOtherGroupNear(x, y, radius, group);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 void CC_CDECL S4R_CWalkingCells_Add(int x, int y, int group, int delta) { game::movement::CWalkingCells::Add(x, y, group, delta); }
