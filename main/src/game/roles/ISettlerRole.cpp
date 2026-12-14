@@ -684,9 +684,9 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::s
     {
         game::simulation::EntityTaskNode *cursor = MovingOf(settler).task;
         if (typeOf(cursor) == 0x11 || !(flags & 2))
-            game::simulation::EraseTaskRange(walk, nextOf(headOf()), headOf());
+            walk->EraseRange(nextOf(headOf()), headOf());
         else if (typeOf(prevOf(headOf())) == 0x11)
-            game::simulation::EraseTask(walk, prevOf(headOf()));
+            walk->Erase(prevOf(headOf()));
     }
 
     /* the Gfx sequence: the first job of the settler's race and sequence word, then its frame count */
@@ -707,13 +707,13 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::s
     rec.gfxJob = static_cast<uint16_t>(first);
     rec.visible = 1;
     rec.forward = 1;
-    game::simulation::InsertTaskBefore(walk, headOf(), &rec);
+    walk->InsertBefore(headOf(), &rec);
 
     /* the second record (type 0x11): the same record, with flags & 1 as x and 0 as y */
     rec.type = 0x11;
     rec.x = static_cast<uint16_t>(flags & 1);
     rec.y = 0;
-    game::simulation::InsertTaskBefore(walk, headOf(), &rec);
+    walk->InsertBefore(headOf(), &rec);
 
     /* the settler's task list and its word */
     MovingOf(settler).taskList = walk;

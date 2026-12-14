@@ -482,9 +482,6 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 
 /* the globals of the event switch (addresses from the disassembly; the names are guesses, see the comments) */
 #define GOAL_FINDER_PTR        0x0064F0C0  /* the goal finder (a pointer; no RTTI class): slot 6 gives the object of a kind, slot 2 a goal */
-#define RELEASE_LIST_HEAD      0x00731DE8  /* the head sentinel of the release list; the release record is inserted before it (guess) */
-#define RELEASE_LIST_TAIL      0x00731DEC  /* the list's last node, passed to the insert (guess) */
-#define RELEASE_LIST_BUSY      0x00731DF0  /* the busy flag of the release list: a record is added only while it is 0 (guess) */
 #define CELL_FLAG_BASE_PTR     0x00681CF0  /* a pointer to the cell flag bytes (0x45B090 reads it as a pointer) */
 #define CELL_RECORD_TABLE      0x00681DFC  /* uint16 per cell: the record index (DEP_CELL_REC) */
 #define OBJECT_RECORD_TABLE    0x009040FC  /* dwords, 5 per record, compared by their low word (OBJECT_RECORDS) */
@@ -546,12 +543,13 @@ static void FinderFallback(game::simulation::ObjectBase *settler, bool notifyOnM
     game::simulation::ReleaseObjectInCell(settler);
 }
 
-/* the release record of event type 9 (0x18 bytes, a CEntityTask), inserted into the release list by 0x447470 (the list
-   insert of the loaders, ecx = the head) when the list is not busy. The original writes only the bytes below; the other bytes
+/* the release record of event type 9 (0x18 bytes, a CEntityTask), put on the release list (0x447470,
+   EntityTaskList::InsertBefore) while the list is empty. The original writes only the bytes below; the other bytes
    are zero here (the two bytes at +0x16 are not written by the original, so their value there is stack garbage). */
 static void AddReleaseRecord()
 {
-    if (*reinterpret_cast<int32_t *>(RELEASE_LIST_BUSY) != 0)
+    game::simulation::EntityTaskList &list = CSlaveRole::ReleaseList();
+    if (list.size != 0)
         return;
     game::simulation::CEntityTask record = {};
     record.vtbl = reinterpret_cast<void *>(ENTITY_TASK_VTABLE);
@@ -562,13 +560,7 @@ static void AddReleaseRecord()
     record.gfxJob = 0x145;
     record.visible = 1;
     record.forward = 1;
-    void *head = reinterpret_cast<void *>(RELEASE_LIST_HEAD);
-    void *tail = *reinterpret_cast<void **>(RELEASE_LIST_TAIL);
-    /* 0x447470: thiscall (ecx = the head), three stack arguments, ret 0xC: the output (the new node's iterator, always
-       written: `mov [arg1], esi` at its end), the position node (arg2) and the entry (arg3). The output must be a real
-       slot; a null one is written through and crashes. */
-    void *newNode = nullptr;
-    ((void (CC_THISCALL *)(void *, void **, void *, const void *))0x00447470)(head, &newNode, tail, &record);
+    list.InsertBefore(list.sentinel, &record);
 }
 
 /* 0x45B090 (thiscall, no arguments; ret 0): when the role's x (+0x2C, the dword Dword2C) is not negative, the cell flag bit 0x20
@@ -733,7 +725,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
         ReleaseVirtual(settler, -1);
         AddReleaseRecord();
         if (static_cast<int32_t>(event->entity) > 0) {
-            ((void (CC_THISCALL *)(void *, void *, int))VFUNC(settler, 28))(settler, reinterpret_cast<void *>(RELEASE_LIST_HEAD), -1);
+            ((void (CC_THISCALL *)(void *, void *, int))VFUNC(settler, 28))(settler, &ReleaseList(), -1);
             MovingOf(settler).action = game::EntityAction::InPlace;
             game::simulation::CLogic *logic = game::simulation::CLogic::Current();
             void *callee = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(logic) + 0x20);

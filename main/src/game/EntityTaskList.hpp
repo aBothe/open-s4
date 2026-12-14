@@ -15,21 +15,23 @@
 namespace game::simulation {
 
 struct EntityTaskList {
+    /* 0x447470 (thiscall: out, where, value; ret 0xC): a new node with a copy of value goes before where (a node or
+       the sentinel); returns it */
+    EntityTaskNode *InsertBefore(EntityTaskNode *where, const CEntityTask *value);
+
+    /* 0x447500 (thiscall: out, where; ret 8): the node is unlinked and freed; returns the node after it */
+    EntityTaskNode *Erase(EntityTaskNode *where);
+
+    /* 0x4598A0 (thiscall: out, first, last; ret 0xC): the nodes from first up to last (not included) are erased;
+       returns last */
+    EntityTaskNode *EraseRange(EntityTaskNode *first, EntityTaskNode *last);
+
     uint32_t allocator;       /* +0x00: the MSVC6 std::list's allocator (not used) */
     EntityTaskNode *sentinel; /* +0x04: its head node: next is the first task, prev the last */
     uint32_t size;         /* +0x08 */
 };
 static_assert(offsetof(EntityTaskList, sentinel) == 4, "EntityTaskList sentinel at +4");
 static_assert(offsetof(EntityTaskList, size) == 8, "EntityTaskList size at +8");
-
-/* the insert before `where` (where must be a node): the new node takes the task (copied after the links are set) */
-EntityTaskNode *InsertTaskBefore(EntityTaskList *self, EntityTaskNode *where, const CEntityTask *value);
-
-/* the erase of one node: its neighbours are linked to each other, the node is freed; returns the node after it */
-EntityTaskNode *EraseTask(EntityTaskList *self, EntityTaskNode *where);
-
-/* the erase of the nodes from first up to last (not included); returns last */
-EntityTaskNode *EraseTaskRange(EntityTaskList *self, EntityTaskNode *first, EntityTaskNode *last);
 
 }
 
