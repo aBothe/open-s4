@@ -35,7 +35,6 @@ using game::ecosector::CEcoSectorManager;
 #include "game/CTextMsgHandler.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/animals/CAnimalManager.hpp"
-using util::CTraceRing;
 using util::STraceEntry;
 using game::simulation::CLogic;
 using game::CTextMsgHandler;
@@ -50,29 +49,13 @@ using game::Heading;
 
 using game::simulation::CObjectList;
 
-/* trace ring at *0x65D588: int next (negative = off), then 0x800 entries of 0x18 bytes */
-typedef STraceEntry TraceEntry; /* CTraceRing.hpp */
-typedef CTraceRing  TraceRing;
-#define g_pTraceRing   GAME_VAR(TraceRing *, 0x0065D588)
-
-/* 0x41EDD0: the next entry, or NULL when tracing is off */
-static TraceEntry *TraceNext()
-{
-    TraceRing *ring = g_pTraceRing;
-    int        i    = ring->next;
-    if (i < 0)
-        return NULL;
-    ring->next = (i + 1) & 0x7FF;
-    return &ring->entries[i];
-}
-
 /* g_pGameType (0xA326C0): +0 current tick, +0x2c random seed, +0x30 random counter */
 #define GT_INT(off) (*(unsigned *)((uint8_t *)CGameType::Current() + (off)))
 
 static void Trace(const char *format)
 {
     unsigned counter = GT_INT(0x30), seed = GT_INT(0x2C);
-    if (TraceEntry *e = TraceNext()) {
+    if (STraceEntry *e = util::CTraceRing::Instance().Next()) {
         e->format = format;
         e->a      = seed;
         e->b      = counter;
@@ -385,7 +368,7 @@ bool CC_CDECL S4R_GameRun_Run()
 {
     {
         unsigned counter = GT_INT(0x30), tick = GT_INT(0), seed = GT_INT(0x2C);
-        if (TraceEntry *e = TraceNext()) {
+        if (STraceEntry *e = util::CTraceRing::Instance().Next()) {
             e->format = (const char *)0x00654C14; /* "==> GameRun::Run(): tick %u, seed 0x%08x, counter %u" */
             e->a      = tick;
             e->b      = seed;

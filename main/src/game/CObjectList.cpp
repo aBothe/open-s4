@@ -10,19 +10,6 @@
 
 namespace game::simulation {
 
-#define TRACE_RING_PTR  (*(util::CTraceRing **)0x0065D588)
-
-/* the next trace entry, NULL when tracing is off (the same as CGameRun's helper) */
-static util::STraceEntry *TraceNextEntry()
-{
-    util::CTraceRing *ring = TRACE_RING_PTR;
-    int i = ring->next;
-    if (i < 0)
-        return 0;
-    ring->next = (i + 1) & 0x7FF;
-    return &ring->entries[i];
-}
-
 /* 0x475FE0 (cdecl, three arguments) */
 void CObjectList::Register(int id, ObjectBase *obj, bool serial)
 {
@@ -46,7 +33,7 @@ int CObjectList::AllocId()
         for (int i = SearchStart(); i < static_cast<int>(CAPACITY) - 1; i++) {
             if (entries[i] == nullptr) {
                 SearchStart() = i;
-                util::STraceEntry *e = TraceNextEntry();
+                util::STraceEntry *e = util::CTraceRing::Instance().Next();
                 if (e != 0) {
                     e->format = (const char *)0x0062C998; /* "CMapObjectMgr::GetFreeSlot() : Next free slot %d" */
                     e->a = (unsigned)i;
@@ -56,7 +43,7 @@ int CObjectList::AllocId()
         }
     }
     SearchStart() = 0xFFFF;
-    util::STraceEntry *e = TraceNextEntry();
+    util::STraceEntry *e = util::CTraceRing::Instance().Next();
     if (e != 0)
         e->format = (const char *)0x0062C9C8; /* "CMapObjectMgr::GetFreeSlot() : No free slot" */
     return -1;

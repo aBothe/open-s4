@@ -28,7 +28,6 @@ namespace game::simulation {
 #define BUILDING_TRACE_FORMAT ((const char *)0x006281A0) /* "CBuilding::CBuilding(): entity id %u, player %u, building type %u, position (%i, %i)" */
 #define BUILDING_TABLE_BASE   0x0068CFB0               /* the footprint table: 0x350-byte records by (type, low nibble of byte20) */
 #define BUILDING_PLAYER_TABLE 0x007D19B4               /* a dword per player (stride 0x30): its low byte goes into byte20 */
-#define TRACE_RING            GAME_VAR(util::CTraceRing *, 0x0065D588)   /* the sync trace ring (CTraceRing.hpp) */
 
 /* The calls to the original helpers, each with its original address and convention (the base load is in EntityConstants.hpp). */
 /* 0x47A340 (thiscall, one argument: the stream; ret 4): the load of the list at +0x5C */
@@ -37,8 +36,6 @@ namespace game::simulation {
 #define CALL_LIST_INIT(list, ref)         ((void (CC_THISCALL *)(void *, const void *))0x004204B0)((list), (ref))
 /* 0x420500 (thiscall, two arguments: the out pointer, the node; ret 8): erases one node of the list (the next pointer goes to out) */
 #define CALL_LIST_ERASE(list, out, node)  ((void (CC_THISCALL *)(void *, void **, void *))0x00420500)((list), (out), (node))
-/* 0x41EDD0 (thiscall, no arguments; ret 0; the ring in ecx): the next trace entry, NULL when tracing is off */
-#define CALL_TRACE_NEXT(ring)             ((util::STraceEntry *(CC_THISCALL *)(void *))0x0041EDD0)((ring))
 /* 0x426310 and 0x426340 (cdecl, one argument: the building type; ret 0): two tests of the building type (meaning not known) */
 #define CALL_TYPE_TEST_A(type)            ((bool (CC_CDECL *)(unsigned))0x00426310)((type))
 #define CALL_TYPE_TEST_B(type)            ((bool (CC_CDECL *)(unsigned))0x00426340)((type))
@@ -49,12 +46,6 @@ namespace game::simulation {
 #define CALL_AFTER_LOAD(self)             ((void (CC_THISCALL *)(void *))0x0041F880)((self))
 /* 0x425A40 (cdecl, two arguments: the stream, the building type; ret 0): the building role factory (type -> role object, or NULL) */
 #define CALL_ROLE_FACTORY(stream, type)   ((game::roles::IBuildingRole *(CC_CDECL *)(void *, unsigned))0x00425A40)((stream), (type))
-
-/* 0x41EDD0 through the ring: the next entry, or NULL when tracing is off */
-static util::STraceEntry *TraceNextEntry()
-{
-    return CALL_TRACE_NEXT(TRACE_RING);
-}
 
 /* 0x41EBB0 (thiscall, seven arguments; ret 0x1C): the creation constructor (see CBuilding.hpp). The original's order is kept
    except for the vtable, which is stored right after the base construct (no virtual call runs in between). The id is passed by
@@ -86,7 +77,7 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
     point4C = 0;
     point50 = 0;
 
-    if (util::STraceEntry *entry = TraceNextEntry()) {
+    if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
         entry->format = BUILDING_TRACE_FORMAT;
         entry->a = (unsigned)id;
         entry->b = (unsigned)player;

@@ -906,10 +906,10 @@ static void CheckSync(unsigned *kept, const CEvn_Event *ev, DWORD *time, const c
     CTextMsgHandler::ShowText((const char *)0x00652350 /* "DESYNC: Game not synchronized anymore!" */, 0, 0, 0, 1);
     BBSupportTracePrintF(3, trace);
     if (BBSupportIsDevelopmentMachine()) {
-        GAME_VAR(CTraceRing *, 0x0065D588)->Dump(0x80000001, 0);
+        CTraceRing::Instance().Dump(0x80000001, 0);
         GAME_VAR(CTraceRing *, 0x0065D58C)->Dump(0x80000001, 0);
     }
-    GAME_VAR(CTraceRing *, 0x0065D588)->Stop();
+    CTraceRing::Instance().Stop();
     GAME_VAR(CTraceRing *, 0x0065D58C)->Stop();
     S4R_Stub_00476CF0(GAME_VAR(void *, 0x00A32A2C), 0x80000003);
 }

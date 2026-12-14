@@ -13,7 +13,6 @@
 
 #include "msvc6.h"
 #include "util/CRandom.hpp"
-#include "util/CTraceRing.hpp"
 
 /* the AI's random generator: a pointer to it at 0x7D894C */
 static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x007D894C); }
@@ -48,9 +47,6 @@ static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x00
 /* the fields of an object of the object list (CObjectList): the value at +4 (0x508230), the
    nibble of +0x20 (0x5083A0), the flags at +0x14 with 0x3000000 (0x508330), the packed position at +0x18 (0x5082E0) and
    at +0x4C (0x508AB0, whose type byte at +0xA is 8) */
-
-/* the sync trace ring (CTraceRing.hpp): the attack's trace lines are written into it (0x65D588) */
-#define AI_TRACE_RING            GAME_VAR(util::CTraceRing *, 0x0065D588)
 
 /* the owner's fields (the player's AI object; read by offset): its player object at +4 (its index at +0xC), the
    limit base at +0xA0 (the candidate limit of 0x503B00), the list base at +0x5C (the iterator list 2 is at +0xCC, the

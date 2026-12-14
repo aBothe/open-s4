@@ -22,6 +22,9 @@ struct CTraceRing {
     int         stopped; /* where it was when it was stopped, negative: it was not */
     util::STraceEntry entries[0x800];
 
+    /* the game's sync trace ring: the one the pointer at 0x65D588 points to */
+    static CTraceRing &Instance() { return **reinterpret_cast<CTraceRing **>(0x0065D588); }
+
     util::STraceEntry *Next();          /* 0x41edd0 (ret 0): the entry at next, which then advances modulo 0x800; null when off */
     void Stop();                        /* 0x4f0710: stop writing and remember the position */
     void Dump(unsigned level, int unused); /* 0x4f0720: print the entries in order to the trace (ret 8) */

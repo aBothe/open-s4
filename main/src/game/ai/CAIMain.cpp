@@ -24,7 +24,7 @@ using game::ai::CAIAgent;
 using game::ai::CAIMain;
 
 #define g_playerCount  GAME_VAR(int, 0x007D207C)       /* number of players (the AI loop runs over them) */
-/* the sync trace ring (AI_TRACE_RING) and the AI's game tick (AI_GAME_TICK, written by 0x5085E0 from the object at
+/* the sync trace ring (CTraceRing) and the AI's game tick (AI_GAME_TICK, written by 0x5085E0 from the object at
    [0xA32A04] + 0x20) are in AIConstants.hpp */
 
 /* vtables: the interface IAIMain is stored first by the constructor, the class's own vtable last */
@@ -236,11 +236,7 @@ static void AIEventBroadcast(CAIMain *self, int type, int a, int b, int c)
 
 void CC_THISCALL S4R_CAIMain_Event(CAIMain *self, int type, int a, int b, int c)
 {
-    util::CTraceRing *ring = AI_TRACE_RING;
-    if (ring->next >= 0) {
-        int i = ring->next;
-        ring->next = (i + 1) & 0x7FF;
-        util::STraceEntry *e = &ring->entries[i];
+    if (util::STraceEntry *e = util::CTraceRing::Instance().Next()) {
         e->format = (const char *)0x0065F050;   /* 'CAIMain::PostAIEvent(): type %i, data %i, %i, %i' */
         e->a = (unsigned)type;
         e->b = (unsigned)a;

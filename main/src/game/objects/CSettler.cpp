@@ -55,7 +55,6 @@ CSettler *CSettler::ConstructForLoad(uint16_t word0C, int id)
 
 /* calls kept original in this function (their addresses; the names are not known) */
 #define CSETTLER_TRACE_FORMAT     ((const char *)0x0062A060)                                              /* the trace line's format */
-#define CSETTLER_TRACE_NEXT(ring) ((util::STraceEntry *(CC_THISCALL *)(void *))0x0041EDD0)((ring))        /* 0x41EDD0, ret 0 */
 #define CSETTLER_SECTOR_SETUP(sector, slot) \
     ((void (CC_THISCALL *)(void *, unsigned, unsigned))0x0049A910)((sector), (slot), 1u)               /* 0x49A910, ret 8 */
 
@@ -76,7 +75,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
     role = newRole;
     vtbl = CSETTLER_VTBL;
 
-    util::STraceEntry *entry = CSETTLER_TRACE_NEXT(GAME_VAR(util::CTraceRing *, 0x0065D588));
+    util::STraceEntry *entry = util::CTraceRing::Instance().Next();
     if (entry != nullptr) {
         entry->format = CSETTLER_TRACE_FORMAT;
         entry->a = (unsigned)id;

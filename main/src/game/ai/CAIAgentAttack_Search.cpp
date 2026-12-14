@@ -15,7 +15,7 @@
  * that are not rebuilt here (the boundary of the target lookups): 0x508230 (the value of an id, 0 when none), 0x508AB0
  * (the packed position of an id: x in the low word, y in the high, -1 when none), 0x5083A0 (the nibble of the id's kind),
  * 0x508330 (the id's flag check), 0x51DA40 (the search for objects near a position, see AIAgentGlobalSuicideMission),
- * the trace ring's next entry (0x41EDD0), AssignAttackers (0x503B00, kept original: BUGS.md 111, called through
+ * AssignAttackers (0x503B00, kept original: BUGS.md 111, called through
  * FUN_00503B00_AssignAttackers in AIConstants.hpp) and the scheduler's SetKey (0x503370, rebuilt in CAIScheduler.cpp).
  *
  * The trace lines are written into the sync ring at 0x65D588 (CTraceRing). They are the original's texts.
@@ -33,7 +33,6 @@ using game::ai::CAIAgentAttack;
 #define FUN_00508AB0_Packed      ((uint32_t (CC_CDECL *)(int32_t id))0x00508AB0)
 #define FUN_005083A0_Kind        ((uint8_t (CC_CDECL *)(int32_t id))0x005083A0)
 #define FUN_00508330_Check       ((uint8_t (CC_CDECL *)(uint32_t id, uint32_t arg))0x00508330)
-#define FUN_0041EDD0_TraceNext   ((util::STraceEntry *(CC_THISCALL *)(void *ring))0x0041EDD0)
 
 /* the trace texts (the original's strings, in the order of their use) */
 #define AI_ATTACK_TRACE_START    ((const char *)0x0065E5E8)  /* 'CheckStrengthAndFindAnyTarget(): TargetPlayerId %u, Mode %u' */
@@ -73,12 +72,6 @@ static int32_t SearchKindStrength(uint32_t kind)
 static int32_t SearchKindBit(uint32_t kind)
 {
     return static_cast<int32_t>(1u << (kind & 0x1F)) >> 1;
-}
-
-/* the trace ring's next entry (0x41EDD0): the entry, or null when the trace is off */
-static util::STraceEntry *SearchTraceNext()
-{
-    return FUN_0041EDD0_TraceNext(AI_TRACE_RING);
 }
 
 /* 0x503730 (ret 8, thiscall, two arguments): SetCounters. The step (+0x2C) and the strength needed (+0x30) are set. */
@@ -142,7 +135,7 @@ uint8_t CC_THISCALL S4R_CAIAgentAttack_SetTarget(CAIAgentAttack *self, uint32_t 
    when a target was set. */
 uint8_t CC_THISCALL S4R_CAIAgentAttack_FindTarget(CAIAgentAttack *self, uint32_t targetPlayerId, uint32_t mode)
 {
-    util::STraceEntry *entry = SearchTraceNext();
+    util::STraceEntry *entry = util::CTraceRing::Instance().Next();
     if (entry != nullptr) {
         entry->format = AI_ATTACK_TRACE_START;
         entry->a = targetPlayerId;
@@ -187,7 +180,7 @@ uint8_t CC_THISCALL S4R_CAIAgentAttack_FindTarget(CAIAgentAttack *self, uint32_t
                 }
             }
             if (candidate && S4R_CAIAgentAttack_SetTarget(self, id)) {
-                entry = SearchTraceNext();
+                entry = util::CTraceRing::Instance().Next();
                 if (entry != nullptr) {
                     entry->format = AI_ATTACK_TRACE_TARGET;
                     entry->a = id;
@@ -197,7 +190,7 @@ uint8_t CC_THISCALL S4R_CAIAgentAttack_FindTarget(CAIAgentAttack *self, uint32_t
         }
     }
 
-    entry = SearchTraceNext();
+    entry = util::CTraceRing::Instance().Next();
     if (entry != nullptr)
         entry->format = AI_ATTACK_TRACE_NONE;
     return 0;
