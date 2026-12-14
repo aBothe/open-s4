@@ -280,6 +280,7 @@
 #include "game/ObjectTaskDispatch.hpp"
 #include "game/KeyPairList.hpp"
 #include "game/ObjectByteFields.hpp"
+#include "game/ObjectTaskArm.hpp"
 #include "game/IFlyingEntity.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
@@ -1634,6 +1635,9 @@ static const hooks::Hook kHooks[] = {
     {0x0043CF50, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_KeyPairList_Contains, "game::simulation::KeyPairContains (0x43CF50)"},
     {0x0043D230, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_KeyPairList_Remove, "game::simulation::KeyPairRemove (0x43D230)"},
     {0x00468BD0, {0x8B, 0x81, 0xB8, 0x00, 0x00}, (void *)S4R_ObjectByteFields_GetDwordB8, "game::simulation::GetDwordB8 (0x468BD0)"},
+    {0x00468BC0, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_ObjectByteFields_SetDwordB8, "game::simulation::SetDwordB8 (0x468BC0)"},
+    {0x0043F7C0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectTaskArm_A, "game::simulation::ArmObjectTaskA (0x43F7C0)"},
+    {0x0043F810, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectTaskArm_B, "game::simulation::ArmObjectTaskB (0x43F810)"},
     {0x00468BE0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectByteFields_SetByteB4, "game::simulation::SetByteB4 (0x468BE0)"},
     {0x00468BF0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectByteFields_SetByteB5, "game::simulation::SetByteB5 (0x468BF0)"},
     {0x0046AAD0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CVehicle_TakeDamage, "game::simulation::CVehicle::TakeDamage (slot 8)"},

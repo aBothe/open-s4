@@ -11,6 +11,12 @@ uint32_t GetDwordB8(void *self)
     return *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0xB8);
 }
 
+/* 0x468BC0 (thiscall, one argument; ret 4) */
+void SetDwordB8(void *self, uint32_t value)
+{
+    *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0xB8) = value;
+}
+
 /* 0x468BE0 (thiscall, one argument; ret 4) */
 void SetByteB4(void *self, uint8_t value)
 {
@@ -28,6 +34,11 @@ void SetByteB5(void *self, uint8_t value)
 CC_THISCALL uint32_t S4R_ObjectByteFields_GetDwordB8(void *self)
 {
     return game::simulation::GetDwordB8(self);
+}
+
+CC_THISCALL void S4R_ObjectByteFields_SetDwordB8(void *self, unsigned value)
+{
+    game::simulation::SetDwordB8(self, value);
 }
 
 CC_THISCALL void S4R_ObjectByteFields_SetByteB4(void *self, unsigned value)
