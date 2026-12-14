@@ -51,6 +51,12 @@ public:
        goes to SetCursor; state 16 sets the settler's task to byte +0x06, state 17 to 1. */
     void LogicStep(game::simulation::ObjectBase *settler);
 
+    /* 0x45EF60 (thiscall, two arguments: the settler, the position of the settler; ret 8): the nearest walker cell of
+       the settler's owner around pos (0x51D150, the original). When there is one, word +0x22 gets the id of the object
+       there when its kind (+0x0A) is 1 (else 0) and the settler's byte +0x44 gets the direction of the cell from the
+       settler (HexSector). Returns true when a cell was found. */
+    bool FindWalkerTarget(game::simulation::ObjectBase *settler, game::MapPosition pos);
+
     void Slot3(game::simulation::ObjectBase *settler);
 
     /* 0x45EA70 (virtual slot 11, thiscall, one argument: the settler; ret 4): the reset. The role's word +0x12 takes the
@@ -109,6 +115,7 @@ int CC_CDECL S4R_FindNeighbourBuilding(int player, uint32_t pos);
 int CC_CDECL S4R_FindRivalTarget(int group, uint32_t pos);
 void CC_THISCALL S4R_CTowerSoldier_Dump(game::roles::settlers::CTowerSoldier *self, void *stream);
 void CC_THISCALL S4R_CTowerSoldier_LogicStep(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
+uint8_t CC_THISCALL S4R_CTowerSoldier_FindWalkerTarget(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler, int pos);
 void CC_THISCALL S4R_CTowerSoldier_Slot3(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CTowerSoldier_Reset(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 game::movement::CWalking *CC_THISCALL S4R_CTowerSoldier_CreateWalk(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);

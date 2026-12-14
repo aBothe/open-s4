@@ -231,6 +231,37 @@ int FindRivalTarget(int group, MapPosition pos)
     return 0;
 }
 
+/* 0x402D70 (cdecl, the id; ret 0): the id when the object's kind byte (+0x0A) is 1, else 0 */
+static int IdWhenKindOne(int id)
+{
+    const uint8_t *object = reinterpret_cast<const uint8_t *>(g_objects[id]);
+    if (object != nullptr && object[0x0A] == 1)
+        return id;
+    return 0;
+}
+
+/* 0x45EF60 (thiscall, the settler and its position; ret 8). See the header. */
+bool CTowerSoldier::FindWalkerTarget(game::simulation::ObjectBase *settler, game::MapPosition pos)
+{
+    using FindCellFn = int(CC_CDECL *)(int, int, int, int);
+    uint8_t *raw = reinterpret_cast<uint8_t *>(settler);
+    const int owner = raw[0x20] >> 4;
+    /* 0x51D150 (original): the packed cell position of the nearest walker cell (x, y, radius 3, owner), or -1 */
+    const int found = reinterpret_cast<FindCellFn>(0x0051D150)(pos.FineX(), pos.FineY(), 3, owner);
+    if (found == -1)
+        return false;
+
+    const game::MapPosition cell(found);
+    const int cx = cell.FineX();
+    const int cy = cell.FineY();
+    const uint16_t id = GAME_VAR(uint16_t *, 0x00681E08)[cy * GAME_VAR(int, 0x006829A8) + cx];
+    word22 = static_cast<uint16_t>(id > 0 ? IdWhenKindOne(id) : 0);
+
+    const game::MapPosition from(*reinterpret_cast<const int *>(raw + 0x18));
+    raw[0x44] = static_cast<uint8_t>(util::HexSector(cx - from.FineX(), cy - from.FineY()));
+    return true;
+}
+
 /* 0x45EAC0 (virtual slot 10; thiscall, one argument: the settler; ret 4): the cursor at +0x5C plus 8 goes to SetCursor.
    Then the state +0x04 selects: 16 sets the settler's task to the role's byte +0x06, 17 sets it to 1; other states do
    nothing. */
@@ -414,6 +445,14 @@ CC_THISCALL void *S4R_CTowerSoldier_Load(game::roles::settlers::CTowerSoldier *s
 CC_THISCALL game::roles::settlers::CTowerSoldier *S4R_CTowerSoldier_ScalarDelete(game::roles::settlers::CTowerSoldier *self, unsigned flags)
 {
     game::roles::settlers::CTowerSoldier *result = self->ScalarDelete(flags);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* hook entry: 0x45EF60 (see CTowerSoldier::FindWalkerTarget) */
+uint8_t CC_THISCALL S4R_CTowerSoldier_FindWalkerTarget(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler, int pos)
+{
+    const uint8_t result = self->FindWalkerTarget(settler, game::MapPosition(pos)) ? 1 : 0;
     S4R_NO_TAIL_JUMP();
     return result;
 }
