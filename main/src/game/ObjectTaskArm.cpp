@@ -3,6 +3,7 @@
 #include "s4.h"
 #include "game/ObjectTaskArm.hpp"
 #include "game/ObjectByteFields.hpp"
+#include "game/KeyPairList.hpp"
 
 namespace {
 
@@ -43,6 +44,26 @@ void ArmObjectTaskB(void *self, unsigned id)
     SetDwordB8(TaskTargetOf(ObjectOf(id)), 3);
 }
 
+/* 0x43FEE0 (thiscall, the id; ret 4). The original calls the getter 0x468BD0 twice (for the value-2 test and, when that fails,
+   for the value-1 test). The getter has no side effects and nothing writes +0xB8 in between, so one read gives the same result. */
+void HandleKindOne(void *self, unsigned id)
+{
+    void *target = TaskTargetOf(ObjectOf(id));
+    KeyPairRemove(self, id, 1);
+    uint32_t state = GetDwordB8(target);
+    if (state == 2)
+    {
+        uint8_t *t = static_cast<uint8_t *>(target);
+        if (*(t + 0xBD) != 0 && *reinterpret_cast<uint32_t *>(t + 0x120) == 2)
+            --*reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0x2B0);
+        ArmObjectTaskA(self, id);
+    }
+    else if (state == 1)
+    {
+        ArmObjectTaskB(self, id);
+    }
+}
+
 }
 
 CC_THISCALL void S4R_ObjectTaskArm_A(void *self, unsigned id)
@@ -53,4 +74,9 @@ CC_THISCALL void S4R_ObjectTaskArm_A(void *self, unsigned id)
 CC_THISCALL void S4R_ObjectTaskArm_B(void *self, unsigned id)
 {
     game::simulation::ArmObjectTaskB(self, id);
+}
+
+CC_THISCALL void S4R_ObjectTaskHandler_KindOne(void *self, unsigned id)
+{
+    game::simulation::HandleKindOne(self, id);
 }

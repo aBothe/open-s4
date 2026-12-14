@@ -1638,6 +1638,7 @@ static const hooks::Hook kHooks[] = {
     {0x00468BC0, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_ObjectByteFields_SetDwordB8, "game::simulation::SetDwordB8 (0x468BC0)"},
     {0x0043F7C0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectTaskArm_A, "game::simulation::ArmObjectTaskA (0x43F7C0)"},
     {0x0043F810, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectTaskArm_B, "game::simulation::ArmObjectTaskB (0x43F810)"},
+    {0x0043FEE0, {0x55, 0x8B, 0x6C, 0x24, 0x08}, (void *)S4R_ObjectTaskHandler_KindOne, "game::simulation::HandleKindOne (0x43FEE0)"},
     {0x00468BE0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectByteFields_SetByteB4, "game::simulation::SetByteB4 (0x468BE0)"},
     {0x00468BF0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectByteFields_SetByteB5, "game::simulation::SetByteB5 (0x468BF0)"},
     {0x0046AAD0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CVehicle_TakeDamage, "game::simulation::CVehicle::TakeDamage (slot 8)"},
