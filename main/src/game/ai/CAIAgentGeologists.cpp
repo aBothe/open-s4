@@ -19,7 +19,7 @@
  *
  * Boundary (kept as calls to the originals): 0x514910, 0x514870, 0x5055D0, 0x505620, 0x5085F0.
  * Rebuilt leaves used: game::ai::ObjectWordC, ObjectListKindIs11, ObjectPackedPosition, MapCellRecordLow, MapCellRecordNibble,
- * MapCellKindIs20.
+ * MapCellIsRock.
  */
 #include "s4.h"
 #include "game/MapPosition.hpp"
@@ -47,11 +47,6 @@ struct GeoRecord {
 #define FUN_005085F0_Create ((void (CC_CDECL *)(uint32_t id, uint32_t x, uint32_t y, uint32_t flag))0x005085F0)
 
 /* the game's map stride (the cell index is y * stride + x) and the game time */
-uint32_t CellStride()
-{
-    return GAME_VAR(uint32_t, 0x007D8948);
-}
-
 uint8_t *Ptr(uint8_t *base, uint32_t offset)
 {
     return *reinterpret_cast<uint8_t **>(base + offset);
@@ -93,7 +88,7 @@ uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(CAIAgentGeologists *self, uint3
     int32_t        used = 0;
     const uint32_t playerValue = Dword(Ptr(owner, 4), 0xC);
     const uint32_t T = GAME_VAR(uint32_t, 0x00807724 + playerValue * 4);
-    const uint32_t stride = CellStride();
+    const uint32_t stride = game::CellStride();
 
     while (node != nullptr && used < 10) {
         uint32_t id = *reinterpret_cast<uint16_t *>(node);
@@ -121,8 +116,8 @@ uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(CAIAgentGeologists *self, uint3
                     created = true;
                     break;
                 }
-                uint32_t cell = static_cast<uint32_t>(game::GridIndex(static_cast<int>(x1), static_cast<int>(y1), stride));
-                if (game::ai::MapCellKindIs20(cell) == 0)
+                uint32_t cell = game::GridIndex(x1, y1, stride);
+                if (game::ai::MapCellIsRock(cell) == 0)
                     continue;
                 if (game::ai::MapCellRecordLow(cell) == T) {
                     uint32_t n = game::ai::MapCellRecordNibble(cell);
@@ -138,8 +133,8 @@ uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(CAIAgentGeologists *self, uint3
                     limit = stride - 1;
                 bool found = false;
                 for (uint32_t x = x1 + 1; x <= limit; ++x) {
-                    uint32_t c2 = static_cast<uint32_t>(game::GridIndex(static_cast<int>(x), static_cast<int>(y1), stride));
-                    if (game::ai::MapCellKindIs20(c2) == 0)
+                    uint32_t c2 = game::GridIndex(x, y1, stride);
+                    if (game::ai::MapCellIsRock(c2) == 0)
                         continue;
                     if (game::ai::MapCellRecordLow(c2) != T)
                         continue;

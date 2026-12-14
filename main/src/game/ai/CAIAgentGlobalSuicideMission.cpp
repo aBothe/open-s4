@@ -43,8 +43,6 @@ using game::ai::stream::StreamWriteTag;
 #define AI_OWNER_TARGET_COUNT    0x248   /* the count of the mission (the tick does nothing when it is not positive) */
 #define AI_OWNER_TARGET          0x23C   /* the target record (SAIGlobalSuicideTarget) */
 
-/* the cell index of the map: index = y * stride + x (the stride is the dword at 0x7D8948) */
-#define g_cellStride GAME_VAR(uint32_t, 0x007D8948)
 
 /* the original's functions called by the rebuilt code (not rebuilt; the stack order of the call is the order here) */
 #define FUN_005080A0_Dist        ((int32_t (CC_CDECL *)(int32_t dx, int32_t dy))0x005080A0)
@@ -133,7 +131,7 @@ void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Save(CAIAgentGlobalSuicideMissi
 uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uint32_t kind, int32_t x, int32_t y)
 {
     (void)flag;
-    uint32_t reference = game::ai::MapCellRecordLow(static_cast<uint32_t>(game::GridIndex(x, y, g_cellStride)));
+    uint32_t reference = game::ai::MapCellRecordLow(game::GridIndex(x, y));
     uint32_t bestId = 0;
     int32_t bestDist = 0x4000;
     uint32_t id = S4R_CObjectLists_FirstObject(reinterpret_cast<game::simulation::CObjectLists *>(G_426020_OBJECT), static_cast<int>(kind), static_cast<int>(x));
@@ -145,7 +143,7 @@ uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uin
         uint32_t packed = AIField<uint32_t>(obj, 0x4C);
         int32_t x2 = static_cast<int32_t>(packed & 0xFFFF);
         int32_t y2 = static_cast<int32_t>(packed) >> 16;
-        uint32_t cell = game::ai::MapCellRecordLow(static_cast<uint32_t>(game::FineIndex(game::MapPosition(static_cast<int>(packed)), g_cellStride)));
+        uint32_t cell = game::ai::MapCellRecordLow(game::FineIndex(game::MapPosition(static_cast<int>(packed))));
         if ((AIField<uint32_t>(obj, 0x14) & 0x2000000) && cell == reference) {
             int32_t dist = FUN_005080A0_Dist(x2 - x, y2 - y);
             if (dist < bestDist) {
@@ -194,7 +192,7 @@ uint32_t CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Tick(CAIAgentGlobalSuicide
     int32_t x = 0;
     int32_t y = 0;
     FUN_00514A30_Position(target, &x, &y);
-    uint32_t cell = static_cast<uint32_t>(game::GridIndex(x, y, g_cellStride));
+    uint32_t cell = game::GridIndex(x, y);
     game::ai::MapCellRecordLow(cell);
 
     uint32_t found = 0;

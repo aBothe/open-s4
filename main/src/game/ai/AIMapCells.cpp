@@ -77,7 +77,7 @@ uint32_t MapCellRecordNibble(uint32_t cell)
 }
 
 /* 0x508180 (cdecl): the cell record at 0x6829A0 (4 bytes per cell), its kind byte (+1) equal to 0x20 */
-uint32_t MapCellKindIs20(uint32_t cell)
+uint32_t MapCellIsRock(uint32_t cell)
 {
     const uint8_t *records = *reinterpret_cast<const uint8_t *const *>(0x006829A0);
     return records[cell * 4 + 1] == static_cast<uint8_t>(CellKind::Rock) ? 1 : 0;
@@ -110,7 +110,7 @@ uint32_t CC_CDECL S4R_AIMapCell_RecordNibble(uint32_t cell)
     return game::ai::MapCellRecordNibble(cell);
 }
 
-uint32_t CC_CDECL S4R_AIMapCell_KindIs20(uint32_t cell)
+uint32_t CC_CDECL S4R_AIMapCell_IsRock(uint32_t cell)
 {
-    return game::ai::MapCellKindIs20(cell);
+    return game::ai::MapCellIsRock(cell);
 }

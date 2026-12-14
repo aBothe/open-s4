@@ -56,9 +56,8 @@ T &MHField(void *base, uint32_t offset)
 /* the cell index of a packed position (x low word, y high word) on the grid of 0x7D8948 */
 uint32_t PackedCell(uint32_t packed)
 {
-    const uint32_t stride = GAME_VAR(uint32_t, 0x007D8948);
     /* fine coordinates, as the original (0x5065F1..0x506992) reads them: x = low word, y = high word, no shift */
-    return static_cast<uint32_t>(game::FineIndex(game::MapPosition(static_cast<int>(packed)), stride));
+    return game::FineIndex(game::MapPosition(static_cast<int>(packed)));
 }
 
 } /* namespace */
