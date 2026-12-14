@@ -12,6 +12,7 @@
  */
 #include "s4.h"
 #include "game/ai/AIMapCells.hpp"
+#include "game/ai/AICellKinds.hpp"
 
 namespace game::ai {
 
@@ -79,7 +80,7 @@ uint32_t MapCellRecordNibble(uint32_t cell)
 uint32_t MapCellKindIs20(uint32_t cell)
 {
     const uint8_t *records = *reinterpret_cast<const uint8_t *const *>(0x006829A0);
-    return records[cell * 4 + 1] == 0x20 ? 1 : 0;
+    return records[cell * 4 + 1] == static_cast<uint8_t>(CellKind::Rock) ? 1 : 0;
 }
 
 } /* namespace game::ai */
