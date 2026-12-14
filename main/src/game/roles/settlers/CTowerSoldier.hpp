@@ -57,6 +57,14 @@ public:
        settler (HexSector). Returns true when a cell was found. */
     bool FindWalkerTarget(game::simulation::ObjectBase *settler, game::MapPosition pos);
 
+    /* 0x45F030 (virtual slot 14, thiscall, two arguments: the settler and the event (the event id at +4, its position at
+       +0x10); ret 8): converts the event into a goal. The event id minus 7 selects a case through the byte table at
+       0x45F21C (events 7 and 9: the goal of the settler's kind; 15: the walker cell found by FindWalkerTarget, else the
+       role state is kept and the function returns; 25: the walker report; other events: the settler's task unless its
+       state bit 29 is set, after the log 0x4F69B0). Sends: 0x4F69B0 (the log), settler virtual slot 28 (the goal), the
+       dispatcher's virtual slot 11 at 0x65F01C (the common tail), all at their original addresses. */
+    void ConvertEventIntoGoal(game::simulation::ObjectBase *settler, const uint8_t *event);
+
     void Slot3(game::simulation::ObjectBase *settler);
 
     /* 0x45EA70 (virtual slot 11, thiscall, one argument: the settler; ret 4): the reset. The role's word +0x12 takes the
@@ -115,6 +123,7 @@ int CC_CDECL S4R_FindNeighbourBuilding(int player, uint32_t pos);
 int CC_CDECL S4R_FindRivalTarget(int group, uint32_t pos);
 void CC_THISCALL S4R_CTowerSoldier_Dump(game::roles::settlers::CTowerSoldier *self, void *stream);
 void CC_THISCALL S4R_CTowerSoldier_LogicStep(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CTowerSoldier_Slot14(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler, const uint8_t *event);
 uint8_t CC_THISCALL S4R_CTowerSoldier_FindWalkerTarget(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler, int pos);
 void CC_THISCALL S4R_CTowerSoldier_Slot3(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CTowerSoldier_Reset(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);

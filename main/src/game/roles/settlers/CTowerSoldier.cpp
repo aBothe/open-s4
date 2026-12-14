@@ -14,6 +14,9 @@
 #include "game/movement/CWalkingCells.hpp"
 #include "game/FlyingEntityBuckets.hpp"
 #include "util/HexDistance.hpp"
+#include "game/roles/GoalTable.hpp"
+#include "game/roles/CCallReport.hpp"
+#include "game/roles/RoleConstants.hpp"
 
 /* the vtable the stream constructor stores after the base load */
 #define TOWER_SOLDIER_VTABLE   0x005C9A1C
@@ -262,6 +265,86 @@ bool CTowerSoldier::FindWalkerTarget(game::simulation::ObjectBase *settler, game
     return true;
 }
 
+/* the case table at 0x45F21C: the case of event (id - 7); 0 = events 7 and 9, 1 = event 15, 2 = event 25, 3 = the default */
+static const uint8_t kEventCase[19] = {0, 3, 0, 3, 3, 3, 3, 3, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2};
+
+/* the goal of the settler for (kind, word) (GoalTable::Lookup, the goal object at ROLE_GOAL_OBJECT) and the settler's
+   virtual slot 28 with it (the original's call, thiscall with two arguments) */
+static void SendGoalToSettler(game::simulation::ObjectBase *settler, int kind, int word)
+{
+    const int goal = game::roles::GoalTable::Lookup((game::roles::GoalTable *)ROLE_GOAL_OBJECT, kind, word);
+    ((void(CC_THISCALL *)(void *, int, int))VFUNC(settler, 28))(settler, goal, word);
+}
+
+/* 0x45F030 (virtual slot 14). See the header. The three cases and the default; the tail (0x45F0D3) is shared by the
+   first and the third case. */
+void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, const uint8_t *event)
+{
+    uint8_t *raw = reinterpret_cast<uint8_t *>(settler);
+    const uint32_t id = *reinterpret_cast<const uint32_t *>(event + 4);
+    const uint32_t index = id - 7;
+    const uint8_t kind = index <= 0x12 ? kEventCase[index] : 3;
+
+    if (kind == 0) {
+        /* events 7 and 9: the role must have a target (word +0x20 non-zero) */
+        if (word20 == 0)
+            return;
+        uint32_t state = *reinterpret_cast<const uint32_t *>(raw + 0x14);
+        state = (state & ~0x8000u) | 0x2000u;
+        *reinterpret_cast<uint32_t *>(raw + 0x14) = state;
+        const uint16_t wordC = *reinterpret_cast<const uint16_t *>(raw + 0x0C);
+        SendGoalToSettler(settler, raw[0x20] & 0xF, wordC);
+    } else if (kind == 1) {
+        /* event 15: a walker cell for the event's position; the settler walks there */
+        const game::MapPosition pos(*reinterpret_cast<const int *>(event + 0x10));
+        if (!FindWalkerTarget(settler, pos))
+            return;
+        CCallReport::Instance()->Report(*reinterpret_cast<const uint16_t *>(raw + 8), pos.FineX(), pos.FineY());
+        ((void(CC_CDECL *)(void *))0x00526010)(settler);
+        uint32_t state = *reinterpret_cast<const uint32_t *>(raw + 0x14);
+        state = (state & 0xFFFF7FFDu) | 0x1010Du;
+        *reinterpret_cast<uint32_t *>(raw + 0x14) = state;
+
+        const int owner = raw[0x20] & 0xF;
+        const uint32_t k = *reinterpret_cast<const uint16_t *>(raw + 0x0C) + 70u * static_cast<uint32_t>(owner);
+        const uint8_t *entry = reinterpret_cast<const uint8_t *>(0x0072E148 + 44 * k);
+        const uint8_t *table = *reinterpret_cast<const uint8_t *const *>(entry + 0x1C);
+        const uint16_t p = *reinterpret_cast<const uint16_t *>(table + 2);
+        SendGoalToSettler(settler, owner, p);
+
+        /* the direction to the target object (word +0x22) */
+        const game::MapPosition target(*reinterpret_cast<const int *>(
+            reinterpret_cast<const uint8_t *>(g_objects[word22]) + 0x18));
+        const game::MapPosition from(*reinterpret_cast<const int *>(raw + 0x18));
+        raw[0x44] = static_cast<uint8_t>(util::HexSector(target.FineX() - from.FineX(), target.FineY() - from.FineY()));
+        return;
+    } else if (kind == 2) {
+        /* event 25: the walker report for the event's position */
+        const game::MapPosition pos(*reinterpret_cast<const int *>(event + 0x10));
+        CCallReport::Instance()->Report(*reinterpret_cast<const uint16_t *>(raw + 8), pos.FineX(), pos.FineY());
+        ((void(CC_CDECL *)(void *))0x00526010)(settler);
+        uint32_t state = *reinterpret_cast<const uint32_t *>(raw + 0x14);
+        state = (state & ~0x8000u) | 0x2100u;
+        *reinterpret_cast<uint32_t *>(raw + 0x14) = state;
+        RawByte(4) = 0x1B;
+    } else {
+        /* other events: nothing when the settler's state bit 29 is set; otherwise the log and the settler's task 1 */
+        const uint32_t state = *reinterpret_cast<const uint32_t *>(raw + 0x14);
+        if ((state & 0x20000000u) != 0)
+            return;
+        ((int(CC_CDECL *)(const char *, int))0x004F69B0)(reinterpret_cast<const char *>(0x0062C004), static_cast<int>(id));
+        settler->SetTaskByManager(1);
+        return;
+    }
+
+    /* the common tail (0x45F0D3): the dispatcher's virtual slot 11 with the event 0x15, the owner, the settler's word +8
+       and the role's word +0x20; then the role's word +0x20 is cleared */
+    void *dispatcher = GAME_VAR(void *, 0x0065F01C);
+    ((void(CC_THISCALL *)(void *, int, int, int, int))VFUNC(dispatcher, 11))(dispatcher, 0x15, raw[0x20] >> 4,
+                                                                             *reinterpret_cast<const uint16_t *>(raw + 8), word20);
+    word20 = 0;
+}
+
 /* 0x45EAC0 (virtual slot 10; thiscall, one argument: the settler; ret 4): the cursor at +0x5C plus 8 goes to SetCursor.
    Then the state +0x04 selects: 16 sets the settler's task to the role's byte +0x06, 17 sets it to 1; other states do
    nothing. */
@@ -455,4 +538,11 @@ uint8_t CC_THISCALL S4R_CTowerSoldier_FindWalkerTarget(game::roles::settlers::CT
     const uint8_t result = self->FindWalkerTarget(settler, game::MapPosition(pos)) ? 1 : 0;
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* hook entry: 0x45F030 (see CTowerSoldier::ConvertEventIntoGoal) */
+void CC_THISCALL S4R_CTowerSoldier_Slot14(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler, const uint8_t *event)
+{
+    self->ConvertEventIntoGoal(settler, event);
+    S4R_NO_TAIL_JUMP();
 }
