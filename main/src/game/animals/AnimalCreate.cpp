@@ -13,7 +13,7 @@
 #include "game/animals/AnimalPool.hpp"
 #include "game/animals/CLandAnimal.hpp"
 #include "game/animals/AnimalKind.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game {
 namespace animals {
@@ -21,7 +21,7 @@ namespace animals {
 /* 0x417240 (cdecl, three arguments) */
 int CreateAnimal(int x, int y, int kind)
 {
-    int id = game::simulation::AllocObjectId();
+    int id = game::simulation::CObjectList::Instance().AllocId();
     void *block = AllocBlock(0xAC);
     CLandAnimal *animal = 0;
     if (block != 0)

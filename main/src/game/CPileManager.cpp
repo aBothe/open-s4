@@ -3,7 +3,7 @@
  * @brief CPileManager (namespace game::simulation; the object at 0x68CF60, a guess from the source name PileMgr.cpp; its first part is the pile pool, the creation counter at +0x18), PileRoleOwner (the owned role pair, a guess), the free function game::roles::piles::CreatePileRole
  * @details
  *   `src/game/CPileManager.cpp` (with `CPileManager.hpp`, `PileRoleOwner.hpp/.cpp`, `game/roles/piles/PileRoleFactory.hpp/.cpp`)
- *   the creation 0x41B1D0 (nine arguments, ret 0x24: the counter with its cap 0x4E20, the role factory 0x41B2D0, AllocObjectId 0x475F50, the pool block 0x41A080 (CPile::AllocBlock, in CPile.cpp, the twin of FreeBlock), the ownership move 0x41BA20, the constructor 0x419AD0, the owned role's slot 19 only when no pile took it); the role factory 0x41B2D0 (six kinds, the internal error with int3 for any other kind). Not reproduced: the EH frames of 0x41B1D0 (handler 0x5B2063) and 0x41B2D0 (handler 0x5B207B), so an exception does not free the owned role. Still original: the load factory 0x41B4D0 (CPile.cpp), the 19 direct callers of 0x41B1D0 (in other subsystems, they call it at the fixed address). Boundary: operator new 0x5B0242 (game_new), _CxxThrowException 0x5B0280, the BBSupportDbgReport import (0x5C1054), RefillPool 0x5888A0 and MarkBlock 0x5888E0 (rebuilt with the animals). Checked: checkrets (0 mismatches), the build; the game was not run.
+ *   the creation 0x41B1D0 (nine arguments, ret 0x24: the counter with its cap 0x4E20, the role factory 0x41B2D0, CObjectList::AllocId 0x475F50, the pool block 0x41A080 (CPile::AllocBlock, in CPile.cpp, the twin of FreeBlock), the ownership move 0x41BA20, the constructor 0x419AD0, the owned role's slot 19 only when no pile took it); the role factory 0x41B2D0 (six kinds, the internal error with int3 for any other kind). Not reproduced: the EH frames of 0x41B1D0 (handler 0x5B2063) and 0x41B2D0 (handler 0x5B207B), so an exception does not free the owned role. Still original: the load factory 0x41B4D0 (CPile.cpp), the 19 direct callers of 0x41B1D0 (in other subsystems, they call it at the fixed address). Boundary: operator new 0x5B0242 (game_new), _CxxThrowException 0x5B0280, the BBSupportDbgReport import (0x5C1054), RefillPool 0x5888A0 and MarkBlock 0x5888E0 (rebuilt with the animals). Checked: checkrets (0 mismatches), the build; the game was not run.
  */
 
 /*
@@ -12,7 +12,7 @@
 #include "s4.h"
 #include "game/CPileManager.hpp"
 #include "game/objects/CPile.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/PileRoleOwner.hpp"
 #include "game/roles/IPileRole.hpp"
 #include "game/roles/piles/PileRoleFactory.hpp"
@@ -40,8 +40,8 @@ int CPileManager::Create(int x, int y, uint8_t pileKind, int amount, unsigned ro
     ownedRole.role = game::roles::piles::CreatePileRole(roleKind);
     ownedRole.owned = ownedRole.role != nullptr ? 1 : 0;
 
-    int id = AllocObjectId();
-    /* bug of the original kept: the id is not checked; AllocObjectId returns -1 when no id is free, and the pile is then made
+    int id = CObjectList::Instance().AllocId();
+    /* bug of the original kept: the id is not checked; AllocId returns -1 when no id is free, and the pile is then made
        with that id anyway. The id of a pile that is not made (no block below) is returned and never released. */
     void *block = CPile::AllocBlock(kPileBlockSize);
     if (block != nullptr) {

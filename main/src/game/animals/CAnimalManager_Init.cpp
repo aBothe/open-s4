@@ -31,7 +31,6 @@ namespace game {
 namespace animals {
 
 
-#define OBJECT_LAST      (*(int *)0x00778A50)
 
 #define TILING_OBJECT_I  (*(void **)0x005F916C)
 #define CONFIG_OBJECT_I  (*(void **)0x00A32A34)
@@ -127,7 +126,7 @@ void CAnimalManager::Initialise()
     }
 
     /* the animal objects: those of the animal flag (0x80) and not of the flag 0x4000000 */
-    for (int k = 0; k < OBJECT_LAST; k++) {
+    for (int k = 0; k < game::simulation::CObjectList::LastId(); k++) {
         game::simulation::ObjectBase *obj = CObjectList::Instance()[k + 1];   /* the table from index 1 */
         if (obj == 0)
             continue;

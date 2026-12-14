@@ -16,7 +16,7 @@
 #include "s4.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/EntityLoad.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "msvc6_stream.h"
 #include "game/objects/ObjectKind.hpp"
 
@@ -55,7 +55,7 @@ ObjectBase *ObjectBase::Load(void *streamPtr)
     stream >> &field14;
     stream >> &serial;
     field10 = 0;
-    S4R_RegisterObject(static_cast<int>(id), this, 0);
+    S4R_CObjectList_Register(static_cast<int>(id), this, 0);
     return this;
 }
 

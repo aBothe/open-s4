@@ -44,6 +44,7 @@
 #include "game/savegame/SaveGameWriter.hpp"
 #include "game/CObjectView.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game {
 namespace savegame {
@@ -288,10 +289,10 @@ void SaveGameWriter::SaveMapObjects(void *manager)
     io::stream::COStrStream s;
     uint32_t oldMask = s.Construct(0x40100);
     BlockUint(s, 1);
-    BlockInt(s, GAME_VAR(int, 0x0062C978));
-    BlockInt(s, GAME_VAR(int, 0x00778A50));
-    BlockInt(s, GAME_VAR(int, 0x00778A54));
-    BlockInt(s, GAME_VAR(int, 0x0062C97C));
+    BlockInt(s, game::simulation::CObjectList::SearchStart());
+    BlockInt(s, game::simulation::CObjectList::LastId());
+    BlockInt(s, game::simulation::CObjectList::PeakId());
+    BlockInt(s, game::simulation::CObjectList::NextSerial());
     BlockUint(s, GAME_VAR(uint32_t, 0x0062C980));
     BlockUint(s, *(uint32_t *)((char *)manager + 0x10));
     BlockUint(s, 0x20);

@@ -8,7 +8,7 @@
    These properties are the first member of ObjectBase (settlers, animals, buildings: the objects of the object table)
    and of CWalking (the walkers). Both classes overlay their own named fields on the same bytes (a union), so the
    registry can take either one. The bytes are the same, the meaning is not:
-     +0x04  ObjectBase: serial (int, written by RegisterObject)     CWalking: kind (int)
+     +0x04  ObjectBase: serial (int, written by CObjectList::Register)     CWalking: kind (int)
      +0x0A  ObjectBase: kind (ObjectKind: 0x01 settler, 0x02 vehicle, 0x0A building)
             CWalking: flag (third byte of the job state; list group, influence, registration gate)
      +0x10  ObjectBase: field10                                      CWalking: goal (int, -1 for none)

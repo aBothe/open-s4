@@ -385,7 +385,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
             return;
         }
         /* state 3, the rest: the object of the work place (word22) gets the role's byte +0xB when its kind is 2 or 4 */
-        uint32_t maxId = GAME_VAR(uint32_t, 0x00778A54);
+        uint32_t maxId = static_cast<uint32_t>(CObjectList::PeakId());
         if ((uint32_t)word22 > maxId) {
             ReleaseStep(settler);
             return;

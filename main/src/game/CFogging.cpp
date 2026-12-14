@@ -773,7 +773,7 @@ void CFogging::ObjectSightPass(int arg)
         ? ((1u << (local & 31)) >> 1)
         : GAME_VAR(uint32_t, 0x00807700 + 4u * (uint32_t)local);
 
-    const uint32_t count = GAME_VAR(uint32_t, 0x00778A50);
+    const uint32_t count = static_cast<uint32_t>(CObjectList::LastId());
     uint32_t limit = ((count + 31u) >> 5) * ((uint32_t)arg + 1u);
     if (limit > count)
         limit = count;

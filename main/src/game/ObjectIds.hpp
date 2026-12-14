@@ -1,4 +1,4 @@
-/* game/ObjectIds.hpp - the ids of the shared object list (CObjectList.hpp): registration and allocation */
+/* game/ObjectIds.hpp - lookups by id in the shared object list (CObjectList.hpp) */
 #ifndef S4R_OBJECTIDS_HPP
 #define S4R_OBJECTIDS_HPP
 
@@ -6,14 +6,6 @@
 #include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
-
-/* 0x475FE0 (cdecl, three arguments): puts obj at the id; when serial is set, the object gets the next serial number
-   (+4); the highest ids are kept (0x778A50 and 0x778A54) */
-void RegisterObject(int id, void *obj, bool serial);
-
-/* 0x475F50 (cdecl, no arguments): the first free id from the last search position on; -1 when there is none (the
-   search then starts at 0xFFFF). Both cases write a line into the trace ring. */
-int AllocObjectId();
 
 /* 0x46F3D0 (one argument: the id; ret 4; not cdecl): the object of the id when its kind (+0x0A) is FlyingEntity, else null.
    Used by the logic step of CSlaveRole (0x45A600). */
@@ -27,8 +19,6 @@ void ReleaseObjectInCell(ObjectBase *obj);
 }
 
 /* the hook entries */
-void CC_CDECL S4R_RegisterObject(int id, void *obj, int serial);
-int CC_CDECL S4R_AllocObjectId();
 void *CC_STDCALL S4R_FlyingEntityOfId(int id);
 void CC_STDCALL S4R_ReleaseObjectInCell(game::simulation::ObjectBase *obj);
 

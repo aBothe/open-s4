@@ -19,8 +19,6 @@ using game::simulation::CObjectList;
 
 namespace game::jobs {
 
-/* the object table (one ObjectBase pointer per id; 0 = none) and its last index (0x778A50, s4.h / ObjectIds) */
-#define JOB_LAST_INDEX    (*(uint32_t *)0x00778A50)
 
 /* 0x466C10 (thiscall; ret 8) */
 bool CJobGate::CanAdd(unsigned kind, unsigned word)
@@ -43,7 +41,7 @@ bool CJobGate::CanAdd(unsigned kind, unsigned word)
 /* 0x466350 (thiscall; ret 4) */
 bool CJobGate::Assign(unsigned index)
 {
-    if (index > JOB_LAST_INDEX)
+    if (index > static_cast<uint32_t>(CObjectList::LastId()))
         return false;
     game::simulation::ObjectBase *obj = CObjectList::Instance()[index];
     if (obj == nullptr)

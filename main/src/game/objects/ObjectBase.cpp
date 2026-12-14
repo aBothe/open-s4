@@ -2,7 +2,7 @@
  * @file ObjectBase.cpp
  * @brief ObjectBase (guess: the base of the shared object table entries, vtable 0x5CBEE0)
  * @details
- *   the constructor 0x4724C0 (`Construct`): the fields (serial -1 until registered, id, flag, word at +0xC, position at +0x18, 0xFFFF at +0x1C), then `RegisterObject`. Checked: 657 calls in a Romans 1 start (all object kinds share it; temporary counter, removed). The task helpers 0x470C70 (`SetTaskByManager`, the manager's 0x4767E0 into +0x30) and 0x470CA0 (`ClearTaskByManager`, the manager's 0x476940 releases +0x30 and the id, then +0x30 = -1; the manager stays original, a boundary). Hooked; romans1 seed trace identical with it skipped and on (7 / 7 lines), but a temporary log showed the release is not reached in romans1 without input; it waits for a catapult or ship fight (the user's map).
+ *   the constructor 0x4724C0 (`Construct`): the fields (serial -1 until registered, id, flag, word at +0xC, position at +0x18, 0xFFFF at +0x1C), then `CObjectList::Register`. Checked: 657 calls in a Romans 1 start (all object kinds share it; temporary counter, removed). The task helpers 0x470C70 (`SetTaskByManager`, the manager's 0x4767E0 into +0x30) and 0x470CA0 (`ClearTaskByManager`, the manager's 0x476940 releases +0x30 and the id, then +0x30 = -1; the manager stays original, a boundary). Hooked; romans1 seed trace identical with it skipped and on (7 / 7 lines), but a temporary log showed the release is not reached in romans1 without input; it waits for a catapult or ship fight (the user's map).
  */
 
 /*
@@ -10,7 +10,7 @@
  */
 #include "s4.h"
 #include "game/objects/ObjectBase.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/CObjectManager.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/ObjectProperties.hpp"
@@ -36,7 +36,7 @@ ObjectBase *ObjectBase::Construct(int id)
     byte20 = 0;
     health = 0;
     vtbl = OBJECT_BASE_VTBL;
-    RegisterObject(id, this, true);
+    CObjectList::Instance().Register(id, this, true);
     return this;
 }
 

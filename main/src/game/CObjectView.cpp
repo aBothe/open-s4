@@ -11,7 +11,6 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/CObjectList.hpp"
 
-#define OBJECT_LAST  GAME_VAR(int, 0x00778A50)
 
 namespace game::simulation {
 
@@ -33,7 +32,7 @@ bool CObjectView::Matches(uint8_t kindByte, ObjectKind kind)
 unsigned CObjectView::Count(ObjectKind kind, int first)
 {
     unsigned count = 0;
-    int last = OBJECT_LAST;
+    int last = CObjectList::LastId();
     for (int i = first; i <= last; i++) {
         ObjectBase *p = CObjectList::Instance()[i];
         if (p != 0 && Matches(static_cast<uint8_t>(p->kind), kind))
@@ -44,7 +43,7 @@ unsigned CObjectView::Count(ObjectKind kind, int first)
 
 void CObjectView::ForEach(ObjectKind kind, void (*fn)(void *object, void *ctx), void *ctx, int first)
 {
-    int last = OBJECT_LAST;
+    int last = CObjectList::LastId();
     for (int i = first; i <= last; i++) {
         ObjectBase *p = CObjectList::Instance()[i];
         if (p != 0 && Matches(static_cast<uint8_t>(p->kind), kind))

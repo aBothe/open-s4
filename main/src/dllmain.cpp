@@ -16,6 +16,7 @@
  * MSVC-ABI C++ initializer table (.CRT$XCU) is not run by the MinGW DLL startup.
  */
 #include "s4.h"
+#include "game/CObjectList.hpp"
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/ai/CAIAgent.hpp"
@@ -1470,8 +1471,8 @@ static const hooks::Hook kHooks[] = {
     {0x00413CE0, {0x56, 0x8B, 0xF1, 0x6A, 0x01}, (void *)S4R_CAnimal_SetState4, "CAnimal::SetState4", true},
     {0x00413D10, {0x8A, 0x41, 0x78, 0x84, 0xC0}, (void *)S4R_CAnimal_SetState5, "CAnimal::SetState5", true},
     {0x00415340, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CAnimalManager_Initialise, "CAnimalManager::Initialise"},
-    {0x00475FE0, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_RegisterObject, "game::RegisterObject", true},
-    {0x00475F50, {0xA1, 0x78, 0xC9, 0x62, 0x00}, (void *)S4R_AllocObjectId, "game::AllocObjectId"},
+    {0x00475FE0, {0x8A, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_CObjectList_Register, "CObjectList::Register", true},
+    {0x00475F50, {0xA1, 0x78, 0xC9, 0x62, 0x00}, (void *)S4R_CObjectList_AllocId, "CObjectList::AllocId"},
     {0x0046F3D0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_FlyingEntityOfId, "game::FlyingEntityOfId"},
     {0x0045B000, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_ReleaseObjectInCell, "game::ReleaseObjectInCell"},
     {0x00476940, {0x83, 0xEC, 0x34, 0x53, 0x8B}, (void *)S4R_CObjectManager_RemoveFromTask, "CObjectManager::RemoveFromTask"},
