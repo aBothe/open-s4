@@ -47,8 +47,8 @@ void CShipCoastMap::FillColumn(uint8_t *buffer, int start)
    Passes, as in the listing:
      1. the spiral offsets (61 entries, dy * s + dx) from the table at 0x5F8130; the first two and the last two rows and
         the first and last two columns of the buffer are set to 0x81 (the border);
-     2. each interior cell gets 0x81 or 0xC5 (cell level <= 8: bit 1 of the flags at 0x681CF0 chooses 0xC5) or 0x42 or 0xC2
-        (level above 8: bit 0 chooses 0xC2);
+     2. each interior cell gets 0x81 or 0xC5 (water, kind <= 8: bit 1 of the flags at 0x681CF0 chooses 0xC5) or 0x42 or 0xC2
+        (land, kind above 8: bit 0 chooses 0xC2);
      3. the cells whose byte has no bit of 0x0E get 0x48 when one of the 18 nearer neighbours has a bit of 0x06;
      4. the same with mask 0x0E and value 0x50;
      5. the rings: rows 2, 3, W and W + 1 and columns 2, 3, W and W + 1 (FillRow and FillColumn);
@@ -81,7 +81,7 @@ void CShipCoastMap::Build()
     uint8_t *flags = *(uint8_t **)0x00681CF0;
     const game::Landscape land = game::Landscape::Get();     /* the cell records: the kind is the byte at +1 (MapCell::kind) */
 
-    /* 2. the interior: level and flags of each cell */
+    /* 2. the interior: kind and flags of each cell */
     for (int r = 0; r < W; r++) {
         for (int k = 0; k < W; k++) {
             int c = r * W + k;

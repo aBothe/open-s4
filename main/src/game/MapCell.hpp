@@ -2,8 +2,8 @@
    the cell index is the record's index, see MapPosition.hpp for the index).
    Fields, as far as the code shows:
      +0  height: the low byte is the cell's height (CGameRun, CStatistic read the dword's low byte)
-     +1  kind: the terrain kind. The map editor offers eight water kinds, and the ship code (ShipCoast, ShipMark, ShipCoastMap)
-         treats kinds above 8 as land. The AI tests the kind for 0x20, rock (see game/ai/AICellKinds.hpp, MapCellIsRock).
+     +1  kind: the terrain kind. Kinds 1 to 8 are the eight water levels of the map editor; higher kinds are other terrain.
+         The ship code (ShipCoast, ShipMark, ShipCoastMap) skips cells above 8, so ships only mark water. The AI tests the kind for 0x20, rock (see game/ai/AICellKinds.hpp, MapCellIsRock).
          CLogic and CStateGame_Render call it the ground type, and CLandAnimal reads its high nibble (0xF0) as a type.
      +2  word2: not known; no reader found yet.
    The array is read through the pointer each time (the original's pointer can be replaced when a map is loaded). */

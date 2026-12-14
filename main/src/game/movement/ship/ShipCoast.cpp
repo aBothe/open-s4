@@ -1,7 +1,7 @@
 /*
  * game/movement/ship/ShipCoast.cpp - CShipCoast::Recompute (0x526BB0, cdecl, one argument: the packed cell; ret 0).
  * Recomputes the coast of a cell of the ship word table (0xA094C8):
- *  - nothing when the cell's level (byte +1 of the 4-byte cell record at 0x6829A0) is above 8;
+ *  - nothing when the cell's kind (byte +1 of the 4-byte cell record at 0x6829A0) is above 8, i.e. not water;
  *  - CollectAround (0x526260) on a local list (no effect outside the call);
  *  - bit 11 of the cell's word is cleared;
  *  - each of the 271 neighbours (offsets at 0x681E58) whose word is at least 0xC000 gets its low byte set to the

@@ -5,8 +5,8 @@
  * at 0x5F8132 (stride 4, entry k) and the low nibble b and the high nibble h of its byte:
  *   a = 10 - code; if a >= b the byte becomes (b << 4) | a;
  *   else if a < h the byte stays; else the byte becomes (a << 4) | b.
- * The cell itself is only marked when its level (byte +1 of the 4-byte cell record at 0x6829A0) is 8 or below.
- * Names are by use: the level, the ship word, the code table; verified by reading only.
+ * The cell itself is only marked when its kind (byte +1 of the 4-byte cell record at 0x6829A0) is 8 or below, i.e. water.
+ * Names are by use: the kind, the ship word, the code table; verified by reading only.
  */
 #include "s4.h"
 #include "game/MapCell.hpp"
