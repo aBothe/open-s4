@@ -7,6 +7,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/Heading.hpp"
+#include "game/EntityAction.hpp"
 
 namespace game::simulation {
 
@@ -23,9 +24,9 @@ public:
     /* 0x479FD0 (thiscall, two arguments: pos, flags; ret 8): the goal of the walker at +0x54, through its virtual slot 2 */
     void WalkTo(int pos, int flags);
 
-    uint8_t   byte24;     /* +0x24 */
+    uint8_t frame; /* +0x24: the animation frame of gfxJob (GetSettlerImage / GetAnimalImage) */
     uint8_t   byte25;     /* +0x25 */
-    uint16_t  word26;     /* +0x26 (the kind's count, set by the animal constructor) */
+    uint16_t gfxJob; /* +0x26: the graphics job the entity is drawn with */
     uint16_t  previousSectorListId;     /* +0x28 */
     uint16_t  nextSectorListId;     /* +0x2A */
     uint32_t  dword2C;    /* +0x2C */
@@ -36,22 +37,22 @@ public:
     uint32_t  dword3C;    /* +0x3C */
     uint32_t  dword40;    /* +0x40 */
     game::Heading heading; /* +0x44: where the entity faces (the cart unloads by it) */
-    uint8_t   byte45;     /* +0x45 */
-    uint8_t   byte46;     /* +0x46 */
+    uint8_t stepRemaining; /* +0x45: the part of the step from the previous cell still to go, 0xFF to 0 */
+    game::EntityAction action; /* +0x46: what it is doing */
     uint8_t   pad47[0x50 - 0x47];
     uint8_t   byte50;     /* +0x50 */
     uint8_t   pad51[0x54 - 0x51];
     game::movement::CWalking *walker; /* +0x54: the walker of the entity */
 };
 
-static_assert(offsetof(MovingEntity, byte24) == 0x24, "byte24");
-static_assert(offsetof(MovingEntity, word26) == 0x26, "word26");
+static_assert(offsetof(MovingEntity, frame) == 0x24, "frame");
+static_assert(offsetof(MovingEntity, gfxJob) == 0x26, "gfxJob");
 static_assert(offsetof(MovingEntity, dword2C) == 0x2C, "dword2C");
 static_assert(offsetof(MovingEntity, dword30) == 0x30, "dword30");
 static_assert(offsetof(MovingEntity, dword38) == 0x38, "dword38");
 static_assert(offsetof(MovingEntity, dword3C) == 0x3C, "dword3C");
-static_assert(offsetof(MovingEntity, byte45) == 0x45, "byte45");
-static_assert(offsetof(MovingEntity, byte46) == 0x46, "byte46");
+static_assert(offsetof(MovingEntity, stepRemaining) == 0x45, "stepRemaining");
+static_assert(offsetof(MovingEntity, action) == 0x46, "action");
 static_assert(offsetof(MovingEntity, previousSectorListId) == 0x28, "previousSectorListId: the sector list's previous id");
 static_assert(offsetof(MovingEntity, nextSectorListId) == 0x2A, "nextSectorListId: the sector list's next id");
 static_assert(offsetof(MovingEntity, byte34) == 0x34, "byte34");

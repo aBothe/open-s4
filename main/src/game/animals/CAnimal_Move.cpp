@@ -54,7 +54,7 @@ void CAnimal::Move(unsigned arg)
     MOVE_CELL_OBJ[newCell] = id;
     pos = newPos;
     heading = static_cast<game::Heading>(dir);
-    byte45 = 0xFF;                       /* 0x47A030 */
+    stepRemaining = 0xFF;                       /* 0x47A030 */
     MOVE_MAP_UPDATE(this, (int)oldPos);
     byte74 = (uint8_t)arg;
 }
@@ -87,7 +87,7 @@ void CAnimal::SetPendingAndTask(int arg)
 /* 0x47A030 (MovingEntity, thiscall, no arguments): byte +0x45 = 0xFF */
 void CAnimal::ClearByte45()
 {
-    byte45 = 0xFF;
+    stepRemaining = 0xFF;
 }
 
 }
@@ -98,4 +98,4 @@ void CC_THISCALL S4R_CAnimal_Move(game::animals::CAnimal *self, unsigned arg) { 
 void CC_THISCALL S4R_CAnimal_MoveTo(game::animals::CAnimal *self, unsigned arg) { self->MoveTo(arg); }
 void CC_THISCALL S4R_CAnimal_SetState2AndMoveTo(game::animals::CAnimal *self, unsigned arg) { self->SetState2AndMoveTo(arg); }
 void CC_THISCALL S4R_CAnimal_SetPendingAndTask(game::animals::CAnimal *self, int arg) { self->SetPendingAndTask(arg); }
-void CC_THISCALL S4R_MovingEntity_ClearByte45(game::simulation::MovingEntity *self) { self->byte45 = 0xFF; }
+void CC_THISCALL S4R_MovingEntity_ClearByte45(game::simulation::MovingEntity *self) { self->stepRemaining = 0xFF; }

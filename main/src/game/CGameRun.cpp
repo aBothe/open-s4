@@ -271,7 +271,7 @@ void CC_CDECL S4R_UpdateCamera()
         pos   = obj->pos;
         int x = pos.FineX(), y = pos.FineY();
         ObjectCellToView(&x, &y, &h, &vx, &vy);
-        int progress = moving->byte45; /* of the step to the next cell, 0-255 */
+        int progress = moving->stepRemaining; /* of the step to the next cell, 0-255 */
         if (progress) {
             switch (moving->heading) { /* the cell the step started from: one step against the heading */
             case Heading::PlusX:        x--; break;

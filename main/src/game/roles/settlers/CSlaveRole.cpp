@@ -37,6 +37,7 @@
 #include "game/roles/RoleEvent.hpp"
 #include "game/roles/CCallReport.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/EntityAction.hpp"
 
 using game::simulation::CObjectList;
 
@@ -324,17 +325,17 @@ void CSlaveRole::CounterStep(game::simulation::ObjectBase *settler)
     const int state8 = state;
     if (state8 == 13 || state8 == 16) {
         /* 0x45A58D: (word +8 + byte +0x24) modulo byte +7 */
-        int sum = static_cast<int>(word8) + MovingOf(settler).byte24;
-        MovingOf(settler).byte24 = static_cast<uint8_t>(sum % static_cast<int>(byte7 & 0xFF));
+        int sum = static_cast<int>(word8) + MovingOf(settler).frame;
+        MovingOf(settler).frame = static_cast<uint8_t>(sum % static_cast<int>(byte7 & 0xFF));
     } else if (state8 == 21) {
         /* 0x45A5AE: byte +0x24 minus the low byte of word +8 */
-        MovingOf(settler).byte24 = static_cast<uint8_t>(MovingOf(settler).byte24 - (word8 & 0xFF));
+        MovingOf(settler).frame = static_cast<uint8_t>(MovingOf(settler).frame - (word8 & 0xFF));
     } else if (state8 == 22) {
         /* 0x45A5BD: byte +0x24 plus the low byte of word +8; reaching byte +7 sets it to 0 */
-        uint8_t sum = static_cast<uint8_t>(MovingOf(settler).byte24 + (word8 & 0xFF));
-        MovingOf(settler).byte24 = sum;
+        uint8_t sum = static_cast<uint8_t>(MovingOf(settler).frame + (word8 & 0xFF));
+        MovingOf(settler).frame = sum;
         if (sum >= static_cast<uint8_t>(byte7))
-            MovingOf(settler).byte24 = 0;
+            MovingOf(settler).frame = 0;
     }
 }
 
@@ -365,7 +366,6 @@ void CSlaveRole::ReleaseStep(game::simulation::ObjectBase *settler)
 #define SLAVE_STATE_WALK_FLAGS  0x21  /* 33: the walk of state 7 with the flags 0x2000 */
 #define SLAVE_WALK_FLAGS_ALT    0x2000
 #define SLAVE_STATE_AFTER_WALK  6     /* the role's state after a walk */
-#define SLAVE_ACTION_WALK       5     /* the settler's byte +0x46 after a walk */
 #define SLAVE_TASK_WAIT         0x1F  /* the object task of a waiting settler (SetTaskByManager) */
 #define SLAVE_TASK_IDLE         1
 #define SLAVE_VT_RECORD_CLEAN   19    /* slot 19 of the record at a building target's +0x58: two arguments (target, settler id) */
@@ -389,7 +389,7 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
     case SLAVE_STATE_WALK:
     case SLAVE_STATE_WALK_FLAGS: {
         /* 0x45A6C8: the position moves by the role's (short 0x0E, short 0x10); pos is packed as (y << 16) | x */
-        walker->byte24 = 1;
+        walker->frame = 1;
         const game::MapPosition at(targetPos);
         targetPos = game::MapPosition::Pack(at.FineX() + short0E, at.FineY() + short10);
         int flags = (stateValue == SLAVE_STATE_WALK_FLAGS) ? SLAVE_WALK_FLAGS_ALT : 0;
@@ -399,7 +399,7 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
     }
     case SLAVE_STATE_WALK_BACK:
         /* 0x45A702: the walk to the previous position with no flags */
-        walker->byte24 = 1;
+        walker->frame = 1;
         walker->WalkTo(prevPos, 0);
         FinishWalk(settler);
         break;
@@ -407,7 +407,7 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
         /* 0x45A648 */
         if (Dword2C() >= 0) {
             walker->heading = game::Heading::MinusY;
-            MovingOf(settler).byte46 = 0xA;
+            MovingOf(settler).action = game::EntityAction::InPlace;
             settler->SetTaskByManager(SLAVE_TASK_WAIT);
         } else {
             settler->SetTaskByManager(SLAVE_TASK_IDLE);
@@ -415,7 +415,7 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
         break;
     case SLAVE_STATE_TASK_IDLE:
         /* 0x45A635 */
-        MovingOf(settler).byte46 = 0;
+        MovingOf(settler).action = game::EntityAction::None;
         settler->SetTaskByManager(SLAVE_TASK_WAIT);
         break;
     case SLAVE_STATE_RELEASE:
@@ -447,7 +447,7 @@ void CSlaveRole::ReleaseTarget(game::simulation::ObjectBase *settler)
     targetPos = 0;
     walkX = 0.0f; /* +0x24: the dword is cleared (0.0f has the same bits) */
     walkY = 0.0f; /* +0x28: the same */
-    MovingOf(settler).byte46 = 0xA;
+    MovingOf(settler).action = game::EntityAction::InPlace;
     int32_t task = MovingOf(settler).dword30; /* +0x30: the settler's task dword (not named in MovingEntity) */
     static_cast<game::simulation::CObjectManager *>(game::simulation::CObjectManager::Current())
         ->RemoveFromTask(task, settler->id);
@@ -481,7 +481,7 @@ void CSlaveRole::ReleaseTarget(game::simulation::ObjectBase *settler)
 void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 {
     state = SLAVE_STATE_AFTER_WALK;
-    MovingOf(settler).byte46 = SLAVE_ACTION_WALK;
+    MovingOf(settler).action = game::EntityAction::Walk;
     ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 4))(this, settler);
 }
 
@@ -744,7 +744,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
         AddReleaseRecord();
         if (static_cast<int32_t>(event->entity) > 0) {
             ((void (CC_THISCALL *)(void *, void *, int))VFUNC(settler, 28))(settler, reinterpret_cast<void *>(RELEASE_LIST_HEAD), -1);
-            MovingOf(settler).byte46 = 0xA;
+            MovingOf(settler).action = game::EntityAction::InPlace;
             game::simulation::CLogic *logic = game::simulation::CLogic::Current();
             void *callee = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(logic) + 0x20);
             ((void (CC_THISCALL *)(void *, int, int, int, int, int))VFUNC(callee, 3))(

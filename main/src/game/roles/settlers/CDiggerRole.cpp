@@ -10,6 +10,7 @@
 #include "game/roles/RoleEvent.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/EntityAction.hpp"
 
 using game::simulation::CObjectList;
 
@@ -121,7 +122,7 @@ game::movement::CWalking *CDiggerRole::CreateWalk(game::simulation::ObjectBase *
 void CDiggerRole::GetJob(game::simulation::ObjectBase *settler)
 {
     if (state == DIGGER_STATE_GOAL_WALK) {
-        MovingOf(settler).byte45 = 0;
+        MovingOf(settler).stepRemaining = 0;
         BaseStep(settler);
         return;
     }
@@ -162,10 +163,10 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     switch (state) {
     case DIGGER_STATE_WALK_START:
     case DIGGER_STATE_WALK_NEXT:
-        MovingOf(settler).byte24 = 1;
+        MovingOf(settler).frame = 1;
         game::roles::ISettlerRole::WalkSettler(settler, targetPos, 0);
         state = DIGGER_STATE_GOAL_WALK;
-        MovingOf(settler).byte46 = 5;
+        MovingOf(settler).action = game::EntityAction::Walk;
         BaseStep(settler);
         return;
 
@@ -187,21 +188,21 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         int index = rows * 1025 + (x2 - x1) * 32 + y2 - y1;
         Word2C() = DIGGER_CELL_TABLE[index];
         if (ORIG_447D70(this, settler)) {
-            MovingOf(settler).byte46 = 0xA;
+            MovingOf(settler).action = game::EntityAction::InPlace;
             settler->SetTaskByManager(byte6);
         }
         return;
     }
 
     case DIGGER_STATE_RELEASED:
-        MovingOf(settler).byte46 = 0;
+        MovingOf(settler).action = game::EntityAction::None;
         settler->SetTaskByManager(1);
         return;
 
     case DIGGER_STATE_GOAL: {
         game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
         void *manager = ManagerOf(target);
-        MovingOf(settler).byte46 = 0xA;
+        MovingOf(settler).action = game::EntityAction::InPlace;
         /* the manager's slot 19 gets the target and the settler's id (the call order of the original) */
         ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(manager, 19))(manager, target, settler->id);
         GoalTable::Send(settler, settler->byte20 & 0xF, DIGGER_GOAL_WORD_CELL);

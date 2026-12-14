@@ -22,6 +22,7 @@
 #include "game/AlertSlots.hpp"
 #include "game/CGameType.hpp"
 #include "game/objects/MovingEntity.hpp"
+#include "game/EntityAction.hpp"
 
 using game::simulation::CObjectList;
 
@@ -93,7 +94,7 @@ void CTowerSoldier::Slot3(game::simulation::ObjectBase *settler)
 void CTowerSoldier::Reset(game::simulation::ObjectBase *settler)
 {
     word12 = settler->id;
-    MovingOf(settler).byte46 = 10;
+    MovingOf(settler).action = game::EntityAction::InPlace;
     byte2C = 0;
     RawByte(0x2D) = 0;
     RawByte(0x2E) = 0;

@@ -25,6 +25,7 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CGameType.hpp"
+#include "game/EntityAction.hpp"
 
 using game::simulation::CObjectList;
 
@@ -160,15 +161,15 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
 void CCarrierRole::WalkStep(game::simulation::ObjectBase *settler)
 {
     if (byte2C != 0)
-        MovingOf(settler).word26 = (uint16_t)(MovingOf(settler).word26 + byte2C);
-    MovingOf(settler).byte24 = 1;
+        MovingOf(settler).gfxJob = (uint16_t)(MovingOf(settler).gfxJob + byte2C);
+    MovingOf(settler).frame = 1;
     int p = targetPos;
     int newp = (p & 0xFFFF) + ((((p >> 16) + (int)short10) << 16) + (int)short0E);
     int flag = (state == 0x25) ? 0x2000 : 0;
     targetPos = newp;
     game::roles::ISettlerRole::WalkSettler(settler, newp, flag);
     state = 6;
-    MovingOf(settler).byte46 = 5;
+    MovingOf(settler).action = game::EntityAction::Walk;
     BaseStep(settler);
 }
 
@@ -272,13 +273,13 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
         return;
 
     case CarrierState::TaskFromByte6:                             /* 0x445906: the task from the role's byte +6, the settler's +0x24 zeroed */
-        MovingOf(settler).byte46 = 0x0A;
-        MovingOf(settler).byte24 = 0;
+        MovingOf(settler).action = game::EntityAction::InPlace;
+        MovingOf(settler).frame = 0;
         settler->SetTaskByManager((int)(int8_t)byte6);
         return;
 
     case CarrierState::RandomTask: {                           /* 0x4458D9: a random task of 1 to 4 */
-        MovingOf(settler).byte46 = 0;
+        MovingOf(settler).action = game::EntityAction::None;
         settler->SetTaskByManager((int)((game::CGameType::Running().random.Next() & 3) + 1));
         return;
     }
@@ -293,7 +294,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
         *(int *)((char *)this + 0x1C) = settler->pos;
         game::roles::ISettlerRole::WalkSettler(settler, target->pos, 0x1000);
         state = 6;
-        MovingOf(settler).byte46 = 5;
+        MovingOf(settler).action = game::EntityAction::Walk;
         BaseStep(settler);
         return;
     }
@@ -304,31 +305,31 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
             Release(settler);
             return;
         }
-        MovingOf(settler).word26 = (uint16_t)(MovingOf(settler).word26 + byte2C);
+        MovingOf(settler).gfxJob = (uint16_t)(MovingOf(settler).gfxJob + byte2C);
         game::simulation::ObjectBase *target = CObjectList::Instance()[w2e];
         game::roles::ISettlerRole::WalkSettler(settler, target->pos, 0x1000);
         state = 6;
-        MovingOf(settler).byte46 = 5;
+        MovingOf(settler).action = game::EntityAction::Walk;
         BaseStep(settler);
         return;
     }
 
     case CarrierState::HalfByte6Minus1:
     case CarrierState::HalfByte6MinusOne:                             /* 0x44595D: half of the byte +6, minus 1 */
-        MovingOf(settler).byte46 = 0x0A;
+        MovingOf(settler).action = game::EntityAction::InPlace;
         settler->SetTaskByManager(HalfOfByte6((int)(int8_t)byte6) - 1);
         return;
 
     case CarrierState::Byte7MinusOneTask: {                           /* 0x445918: the settler's +0x24 is byte +7 minus 1 (0 when byte +7 is 0) */
-        MovingOf(settler).byte46 = 0x0A;
+        MovingOf(settler).action = game::EntityAction::InPlace;
         uint8_t b7 = (uint8_t)byte7;
-        MovingOf(settler).byte24 = (b7 != 0) ? (uint8_t)(b7 - 1) : 0;
+        MovingOf(settler).frame = (b7 != 0) ? (uint8_t)(b7 - 1) : 0;
         settler->SetTaskByManager(HalfOfByte6((int)(int8_t)byte6));
         return;
     }
 
     case CarrierState::Byte6Task:                             /* 0x44594F: the task is byte +6 */
-        MovingOf(settler).byte46 = 0x0A;
+        MovingOf(settler).action = game::EntityAction::InPlace;
         settler->SetTaskByManager((int)(int8_t)byte6);
         return;
 
@@ -336,7 +337,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
         if (word20 == 0)
             return;
         MovingOf(settler).field14 &= ~0x100u;
-        MovingOf(settler).byte46 = 0x0A;
+        MovingOf(settler).action = game::EntityAction::InPlace;
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
         if (obj == NULL)
             return;

@@ -29,6 +29,7 @@
 #include "util/HexDistance.hpp"
 #include "game/CGameType.hpp"
 #include "game/objects/MovingEntity.hpp"
+#include "game/EntityAction.hpp"
 
 using game::simulation::CObjectList;
 
@@ -181,25 +182,25 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
     switch (state) {
     case PRIEST_STATE_START: {
         /* 0x4522F5: walk to the stored target when it is set, then the base step */
-        MovingOf(settler).byte24 = 1;
+        MovingOf(settler).frame = 1;
         if (short0E > 0 || short10 > 0)
             game::roles::ISettlerRole::SetTargetPos(settler, short0E, short10);
         game::roles::ISettlerRole::WalkSettler(settler, targetPos, 0);
         state = 6;
-        MovingOf(settler).byte46 = 5;
+        MovingOf(settler).action = game::EntityAction::Walk;
         BaseStep(settler);
         return;
     }
 
     case PRIEST_STATE_WALK: {
         /* 0x45233F: the walk on: the position moves by the (x, y) offset of the role; then the distance check */
-        MovingOf(settler).byte24 = 1;
+        MovingOf(settler).frame = 1;
         const game::MapPosition at(targetPos);
         int newPos = game::MapPosition::Pack(at.FineX() + short0E, at.FineY() + short10);
         targetPos = newPos;
         game::roles::ISettlerRole::WalkSettler(settler, newPos, 0);
         state = 6;
-        MovingOf(settler).byte46 = 5;
+        MovingOf(settler).action = game::EntityAction::Walk;
 
         if (target3C != -1) {
             int threshold = ORIG_4B6D30(settler->byte20 & 0xF, target3C);
@@ -226,10 +227,10 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
 
     case PRIEST_STATE_HALT: {
         /* 0x452408: back to the stored previous position, the target is cleared, the base step */
-        MovingOf(settler).byte24 = 1;
+        MovingOf(settler).frame = 1;
         game::roles::ISettlerRole::WalkSettler(settler, prevPos, 0);
         state = 6;
-        MovingOf(settler).byte46 = 5;
+        MovingOf(settler).action = game::EntityAction::Walk;
         target3C = -1;
         BaseStep(settler);
         return;
@@ -245,7 +246,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         }
         target3C = -1;
         if (ok) {
-            MovingOf(settler).byte46 = 0xA;
+            MovingOf(settler).action = game::EntityAction::InPlace;
             settler->SetTaskByManager((int)(uint8_t)byte7);
             game::MapPosition here(targetPos);
             int dx = here.FineX() - settler->pos.FineX();
@@ -259,7 +260,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
 
     case PRIEST_STATE_RANDOM: {
         /* 0x452225: a random step of 1 to 16 (the RNG seed), the settler's byte 0x46 cleared */
-        MovingOf(settler).byte46 = 0;
+        MovingOf(settler).action = game::EntityAction::None;
         unsigned seed = NextSeed();
         settler->SetTaskByManager((int)(((seed >> 16) & 0xF) + 1));
         return;

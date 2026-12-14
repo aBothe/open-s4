@@ -10,6 +10,7 @@
  */
 #include "s4.h"
 #include "game/objects/MovingEntity.hpp"
+#include "game/EntityAction.hpp"
 
 namespace game::simulation {
 
@@ -19,9 +20,9 @@ namespace game::simulation {
 MovingEntity *MovingEntity::Construct(int id)
 {
     ObjectBase::Construct(id);
-    byte24 = 0;
+    frame = 0;
     byte25 = 0;
-    word26 = 0;
+    gfxJob = 0;
     previousSectorListId = 0;
     nextSectorListId = 0;
     dword2C = 0;
@@ -33,8 +34,8 @@ MovingEntity *MovingEntity::Construct(int id)
     byte50 = 0;
     walker = 0;
     heading = game::Heading::PlusX;
-    byte45 = 0;
-    byte46 = 0;
+    stepRemaining = 0;
+    action = game::EntityAction::None;
     vtbl = MOVING_ENTITY_VTBL;
     return this;
 }

@@ -3,6 +3,8 @@
 #include "s4.h"
 #include "game/TaskOwnerFields.hpp"
 #include "game/CObjectList.hpp"
+#include "game/EntityAction.hpp"
+#include "game/objects/MovingEntity.hpp"
 
 using game::simulation::CObjectList;
 
@@ -53,13 +55,11 @@ void SetOwnerValue(void *self, uint32_t value)
     {
         if (*reinterpret_cast<uint32_t *>(s + 0x34) != 0)
             SetPtrAt34(self, value);
-        uint8_t *target = static_cast<uint8_t *>(KindOneOf(*reinterpret_cast<uint32_t *>(s + 0x30)));
-        target[0x46] = 5;
+        static_cast<MovingEntity *>(KindOneOf(*reinterpret_cast<uint32_t *>(s + 0x30)))->action = game::EntityAction::Walk;
     }
     else if (value == 3 || value == 4)
     {
-        uint8_t *target = static_cast<uint8_t *>(KindOneOf(*reinterpret_cast<uint32_t *>(s + 0x30)));
-        target[0x46] = 10;
+        static_cast<MovingEntity *>(KindOneOf(*reinterpret_cast<uint32_t *>(s + 0x30)))->action = game::EntityAction::InPlace;
     }
     *reinterpret_cast<uint32_t *>(s + 0x40) = value;
 }

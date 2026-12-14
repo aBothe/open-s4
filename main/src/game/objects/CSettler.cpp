@@ -26,6 +26,7 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "util/BlockPool.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/EntityAction.hpp"
 
 namespace game::simulation {
 
@@ -43,11 +44,11 @@ CSettler *CSettler::ConstructForLoad(uint16_t word0C, int id)
     MovingEntity::Construct(id);
     roleOwned = 0;
     role = 0;
-    byte45 = 0;
+    stepRemaining = 0;
     kind = ObjectKind::None;
     field14 &= 0xFFFCD6FF;
     this->word0C = word0C;
-    byte46 = 5;
+    action = game::EntityAction::Walk;
     vtbl = CSETTLER_VTBL;
     return this;
 }
@@ -85,7 +86,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
         entry->e = y;
     }
 
-    byte45 = 0;
+    stepRemaining = 0;
     pos = game::MapPosition::Pack(x, y);
     kind = ObjectKind::Settler;
     word0C = (uint16_t)subType;
@@ -123,7 +124,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
 
     int width = game::Landscape::Get().Size();
     ((int16_t *)*(void **)0x00681E08)[width * (int)y + (int)x] = (int16_t)this->id;
-    byte46 = 0;
+    action = game::EntityAction::None;
 
     void *newWalker = ((void *(CC_THISCALL *)(void *, CSettler *))VFUNC(role, 5))(role, this);
     bool ownsWalker = newWalker != nullptr;
@@ -157,7 +158,7 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
     roleOwned = owned;
     role = newRole;
     vtbl = CSETTLER_VTBL;
-    byte45 = 0;
+    stepRemaining = 0;
     pos = game::MapPosition::Pack(x, y);
     int width = game::Landscape::Get().Size();
     ((int16_t *)*(void **)0x00681E08)[width * (int)y + (int)x] = (int16_t)id;
@@ -170,7 +171,7 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
     al = (uint8_t)((al & 0xF0) | (uint8_t)table);
     field14 = (int)(((unsigned)field14 & 0xFFFDD6FF) | 0x201000D);
     byte20 = al;
-    byte46 = 0x0A;
+    action = game::EntityAction::InPlace;
 
     Reregister();
 

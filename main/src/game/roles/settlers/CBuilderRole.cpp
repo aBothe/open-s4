@@ -11,6 +11,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/MovingEntity.hpp"
+#include "game/EntityAction.hpp"
 
 using game::simulation::CObjectList;
 
@@ -127,7 +128,7 @@ game::movement::CWalking *CBuilderRole::CreateWalk(game::simulation::ObjectBase 
 void CBuilderRole::GetJob(game::simulation::ObjectBase *settler)
 {
     if (state == BUILDER_STATE_GOAL_WALK) {
-        MovingOf(settler).byte45 = 0;
+        MovingOf(settler).stepRemaining = 0;
         BaseStep(settler);
         return;
     }
@@ -179,10 +180,10 @@ void CBuilderRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     switch (state) {
     case BUILDER_STATE_WALK_START:
-        MovingOf(settler).byte24 = 1;
+        MovingOf(settler).frame = 1;
         game::roles::ISettlerRole::WalkSettler(settler, targetPos, 0);
         state = BUILDER_STATE_GOAL_WALK;
-        MovingOf(settler).byte46 = 5;
+        MovingOf(settler).action = game::EntityAction::Walk;
         BaseStep(settler);
         return;
 
@@ -193,7 +194,7 @@ void CBuilderRole::LogicUpdate(game::simulation::ObjectBase *settler)
         void *manager = ManagerOf(target);
         /* the manager's slot 19 gets the target and the settler's id (the call order of the original) */
         ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(manager, 19))(manager, target, settler->id);
-        MovingOf(settler).byte46 = 0xA;
+        MovingOf(settler).action = game::EntityAction::InPlace;
         settler->SetTaskByManager(byte7);
         MovingOf(settler).heading = static_cast<game::Heading>(byte2C);
         Byte2D() = 1;
@@ -201,7 +202,7 @@ void CBuilderRole::LogicUpdate(game::simulation::ObjectBase *settler)
     }
 
     case BUILDER_STATE_RELEASED:
-        MovingOf(settler).byte46 = 0;
+        MovingOf(settler).action = game::EntityAction::None;
         settler->SetTaskByManager(1);
         return;
 
@@ -261,13 +262,13 @@ uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
         return 1;
 
     if (wasOne && ((uint8_t (CC_THISCALL *)(void *, game::simulation::ObjectBase *, int))VFUNC(this, 30))(this, settler, 3)) {
-        MovingOf(settler).byte24 = 1;
+        MovingOf(settler).frame = 1;
         game::roles::ISettlerRole::WalkSettler(settler, prevPos, BUILDER_SETTLER_FLAG_GOAL);
         state = BUILDER_STATE_GOAL_WALK;
-        MovingOf(settler).byte46 = 5;
+        MovingOf(settler).action = game::EntityAction::Walk;
         return 0;
     }
-    MovingOf(settler).byte24 = 1;
+    MovingOf(settler).frame = 1;
     state = BUILDER_STATE_RELEASED;
     return 0;
 }

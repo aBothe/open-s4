@@ -87,7 +87,7 @@ int CMushroomFarmerRole::TypeId()
 void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
 {
     if (state == 6) {
-        MovingOf(settler).byte45 = 0;
+        MovingOf(settler).stepRemaining = 0;
         ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 4))(this, settler);
         return;
     }

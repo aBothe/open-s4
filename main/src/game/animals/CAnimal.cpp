@@ -24,6 +24,7 @@
 #include "game/animals/RingNode.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CGameType.hpp"
+#include "game/EntityAction.hpp"
 
 namespace game {
 namespace animals {
@@ -56,11 +57,11 @@ CAnimal *CAnimal::Construct(int x, int y, int kind, int id)
     this->game::simulation::ObjectBase::kind = game::simulation::ObjectKind::Animal;   /* the parameter `kind` is the animal's kind index, not this byte */
     word0C = (uint16_t)kind;
     field60 = 0;
-    byte45 = 0;
+    stepRemaining = 0;
     byte75 = 10;
     field7C = 0;
     field80 = -1;
-    word26 = (uint16_t)KindTableCount(GAME_OBJECT, kind);
+    gfxJob = (uint16_t)KindTableCount(GAME_OBJECT, kind);
     return this;
 }
 
@@ -71,7 +72,7 @@ void CAnimal::SetKind(AnimalKind *kind)
     uint32_t f = (uint32_t)field14;
     f |= kind->huntable == 0 ? 0x2000100u : 0x2020100u;
     field14 = (int)f;
-    byte46 = 0;
+    action = game::EntityAction::None;
 
     /* the walker: a new CWalkingNormal (kind 0); the one held before is deleted when it is not the same */
     game::movement::CWalking *walker = game::movement::CWalking::Create(0, 0);

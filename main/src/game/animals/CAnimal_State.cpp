@@ -15,6 +15,7 @@
 #include "s4.h"
 #include "game/animals/CAnimal.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/EntityAction.hpp"
 
 namespace game {
 namespace animals {
@@ -29,7 +30,7 @@ namespace animals {
 static const uint8_t kSubStateCase[22] = {0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2};
 
 /* 0x413950 (thiscall, one argument: the flag). The record at +0x5C (its byte 4..8, its byte 6 to +0x44 when it is not
-   negative, its word at 0x0E to the word26) is loaded into the fields; the sub-state byte goes to the object manager
+   negative, its word at 0x0E to the gfxJob) is loaded into the fields; the sub-state byte goes to the object manager
    by a table (case 0: the byte 8; case 2: the byte 8 minus 1, or 1; cases 1 and 3, and out of the table: 1). */
 void CAnimal::SetRecord(int flag)
 {
@@ -45,11 +46,11 @@ void CAnimal::SetRecord(int flag)
     byte76 = rec[4];
     byte77 = rec[7];
     byte78 = rec[8];
-    byte45 = 0;
-    byte24 = 0;
-    word26 = *(uint16_t *)(rec + 0x0E);
+    stepRemaining = 0;
+    frame = 0;
+    gfxJob = *(uint16_t *)(rec + 0x0E);
     byte74 = 0x48;
-    byte46 = 0;
+    action = game::EntityAction::None;
     if (flag == 0)
         return;
 
@@ -152,7 +153,7 @@ void CAnimal::SetState4()
     field5C = (int)value;
     field60 = 4;
     SetRecord(1);
-    byte46 = 10;
+    action = game::EntityAction::InPlace;
 }
 
 /* 0x413D10 (thiscall, no arguments): the state 5. The speed byte +0x78 gives the sub-state (its value minus 1, or 0 when
@@ -160,7 +161,7 @@ void CAnimal::SetState4()
 void CAnimal::SetState5()
 {
     uint8_t al = byte78;
-    byte24 = (uint8_t)(al == 0 ? 0 : (uint32_t)al - 1);
+    frame = (uint8_t)(al == 0 ? 0 : (uint32_t)al - 1);
     field60 = 5;
     field7C = 0;
     OBJECT_SUBSTATE(this, 1);
