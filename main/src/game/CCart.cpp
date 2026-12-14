@@ -241,6 +241,57 @@ bool CCart::ReleaseGarrisonAndPlans()
     return true;
 }
 
+/* 0x461BC0 (ret 4): stores the byte argument at +0x128. */
+void CCart::SetFlag128(uint8_t value)
+{
+    flag128 = value;
+}
+
+/* 0x461BD0 (ret 4): stores the byte argument at +0x12A. */
+void CCart::SetFlag12A(uint8_t value)
+{
+    flag12A = value;
+}
+
+/* 0x461910 (ret 4): stores the id at +0x130. */
+void CCart::SetObjectIdA(int32_t id)
+{
+    objectIdA = id;
+}
+
+/* 0x461920 (ret 0): the id at +0x130. */
+int32_t CCart::GetObjectIdA() const
+{
+    return objectIdA;
+}
+
+/* 0x461A00 (ret 4): stores the id at +0x134. */
+void CCart::SetObjectIdB(int32_t id)
+{
+    objectIdB = id;
+}
+
+/* 0x461A10 (ret 0): the id at +0x134. */
+int32_t CCart::GetObjectIdB() const
+{
+    return objectIdB;
+}
+
+/* 0x461B80 (ret 4): when the value is zero and the id at +0x130 is set, that id is cleared through SetObjectIdA (the original calls
+   0x461910 with zero); then the value is stored at +0x138. */
+void CCart::SetPending138(int32_t value)
+{
+    if (value == 0 && objectIdA != 0)
+        SetObjectIdA(0);
+    pending138 = value;
+}
+
+/* 0x461BB0 (ret 0): the value at +0x138. */
+int32_t CCart::GetPending138() const
+{
+    return pending138;
+}
+
 /* the task of an entity: its vtable slot 20 (0x50) takes the task record by pointer (thiscall, one argument) */
 static void PostTask(ObjectBase *entity, EntityTask *task)
 {
@@ -423,6 +474,57 @@ CC_THISCALL bool S4R_CCart_AllGoodsSlotsFull(game::simulation::CCart *self)
 CC_THISCALL uint8_t S4R_CCart_HasWork(game::simulation::CCart *self)
 {
     const uint8_t result = self->HasWork();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CCart_SetFlag128(game::simulation::CCart *self, uint8_t value)
+{
+    self->SetFlag128(value);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_SetFlag12A(game::simulation::CCart *self, uint8_t value)
+{
+    self->SetFlag12A(value);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_SetObjectIdA(game::simulation::CCart *self, int32_t id)
+{
+    self->SetObjectIdA(id);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL int32_t S4R_CCart_GetObjectIdA(game::simulation::CCart *self)
+{
+    const int32_t result = self->GetObjectIdA();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CCart_SetObjectIdB(game::simulation::CCart *self, int32_t id)
+{
+    self->SetObjectIdB(id);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL int32_t S4R_CCart_GetObjectIdB(game::simulation::CCart *self)
+{
+    const int32_t result = self->GetObjectIdB();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CCart_SetPending138(game::simulation::CCart *self, int32_t value)
+{
+    self->SetPending138(value);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL int32_t S4R_CCart_GetPending138(game::simulation::CCart *self)
+{
+    const int32_t result = self->GetPending138();
     S4R_NO_TAIL_JUMP();
     return result;
 }

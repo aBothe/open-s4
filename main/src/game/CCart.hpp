@@ -88,6 +88,24 @@ public:
        word2, or a garrison slot has a non-zero flag4 byte (the byte value is returned, as the original does). */
     uint8_t HasWork() const;
 
+    /* the small accessors of the cart's state (the names are guesses from their use; the notify 0x461930 calls them by address) */
+    /* 0x461BC0 (thiscall, one argument; ret 4): the byte at +0x128 */
+    void SetFlag128(uint8_t value);
+    /* 0x461BD0 (thiscall, one argument; ret 4): the byte at +0x12A */
+    void SetFlag12A(uint8_t value);
+    /* 0x461910 (thiscall, one argument; ret 4): the object id at +0x130 */
+    void SetObjectIdA(int32_t id);
+    /* 0x461920 (thiscall, no arguments; ret 0): the object id at +0x130 */
+    int32_t GetObjectIdA() const;
+    /* 0x461A00 (thiscall, one argument; ret 4): the object id at +0x134 */
+    void SetObjectIdB(int32_t id);
+    /* 0x461A10 (thiscall, no arguments; ret 0): the object id at +0x134 */
+    int32_t GetObjectIdB() const;
+    /* 0x461B80 (thiscall, one argument; ret 4): stores the value at +0x138; a zero value also clears the id at +0x130 when that id is set */
+    void SetPending138(int32_t value);
+    /* 0x461BB0 (thiscall, no arguments; ret 0): the value at +0x138 */
+    int32_t GetPending138() const;
+
     /* the fields, by the original's offsets; the ObjectBase part is inherited (size 0x24) */
     uint8_t  pad24[0x44 - 0x24];
     uint8_t  heading;          /* +0x44: a signed hex direction (as IFlyingEntity::heading); the step index is (heading + 3) % 6 */
@@ -96,8 +114,16 @@ public:
     game::garrison::CGarrisonPlanList garrisonPlans; /* +0xC0: the plans (first +0xC4, last +0xC8, end +0xCC) */
     uint8_t  padD0[0xE0 - 0xD0];
     CartGoodsSlot goods[kGoodsSlotCount]; /* +0xE0: the six goods slots (0x48 bytes, to +0x128) */
-    uint8_t  pad128[0x13D - 0x128];       /* +0x128 to +0x13C: flags and ids, read by the notify 0x461930 (not rebuilt yet) */
-    uint8_t  flag13D;                     /* +0x13D: a byte that AddGoods reads (its meaning is not known) */
+    uint8_t  flag128;        /* +0x128: a byte set by SetFlag128 (0x461BC0); read by the notify 0x461930 (not rebuilt yet) */
+    uint8_t  pad129;
+    uint8_t  flag12A;        /* +0x12A: a byte set by SetFlag12A (0x461BD0) */
+    uint8_t  pad12B[0x12C - 0x12B];
+    int32_t  field12C;       /* +0x12C: a signed word (set to -1 by 0x460C1C, not rebuilt) */
+    int32_t  objectIdA;      /* +0x130: an object id (the table 0x738A4C); set by SetObjectIdA (0x461910), read by SetPending138 */
+    int32_t  objectIdB;      /* +0x134: an object id (the table 0x738A4C); set by SetObjectIdB (0x461A00) */
+    int32_t  pending138;     /* +0x138: a value set by SetPending138 (0x461B80) and read by GetPending138 (0x461BB0) */
+    uint8_t  pad13C[0x13D - 0x13C];
+    uint8_t  flag13D;        /* +0x13D: a byte that AddGoods reads (its meaning is not known) */
     uint8_t  pad13E[0x140 - 0x13E];
 };
 
@@ -123,5 +149,13 @@ int CC_THISCALL S4R_CCart_CountRoomFor(game::simulation::CCart *self, int kind);
 int CC_THISCALL S4R_CCart_EmptyGoodsCapacity(game::simulation::CCart *self);
 bool CC_THISCALL S4R_CCart_AllGoodsSlotsFull(game::simulation::CCart *self);
 uint8_t CC_THISCALL S4R_CCart_HasWork(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_SetFlag128(game::simulation::CCart *self, uint8_t value);
+void CC_THISCALL S4R_CCart_SetFlag12A(game::simulation::CCart *self, uint8_t value);
+void CC_THISCALL S4R_CCart_SetObjectIdA(game::simulation::CCart *self, int32_t id);
+int32_t CC_THISCALL S4R_CCart_GetObjectIdA(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_SetObjectIdB(game::simulation::CCart *self, int32_t id);
+int32_t CC_THISCALL S4R_CCart_GetObjectIdB(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_SetPending138(game::simulation::CCart *self, int32_t value);
+int32_t CC_THISCALL S4R_CCart_GetPending138(game::simulation::CCart *self);
 
 #endif
