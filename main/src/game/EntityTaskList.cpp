@@ -1,4 +1,4 @@
-/* game/EntityTaskList.cpp - the EntityTask list functions (EntityTaskList.hpp): insert before a node (0x447470), erase one
+/* game/EntityTaskList.cpp - the task list functions (EntityTaskList.hpp): insert before a node (0x447470), erase one
    (0x447500) and erase a range (0x4598A0). Rebuilt here; checked by reading the disassembly, checkrets and the romans1 seed
    trace (see the README row). The original's order of the link stores is kept (the insert stores the node's own next last
    when the node has no previous one). */
@@ -10,7 +10,7 @@
 namespace game::simulation {
 
 /* 0x5B0242 (cdecl, the size; returns the block: operator new), 0x5AFEF6 (cdecl, the block: operator delete) and 0x413E30
-   (cdecl, the destination and the source: EntityTask::Copy) are the original's; they are called at their addresses. */
+   (cdecl, the destination and the source: CEntityTask::Copy) are the original's; they are called at their addresses. */
 static EntityTaskNode *AllocateNode()
 {
     using AllocFn = void *(CC_CDECL *)(size_t);
@@ -30,7 +30,7 @@ static void CopyTask(void *destination, const void *source)
 }
 
 /* 0x447470 */
-EntityTaskNode *InsertTaskBefore(EntityTaskList *self, EntityTaskNode *where, const EntityTask *value)
+EntityTaskNode *InsertTaskBefore(EntityTaskList *self, EntityTaskNode *where, const CEntityTask *value)
 {
     EntityTaskNode *before = where->prev;
     EntityTaskNode *node = AllocateNode();
@@ -38,7 +38,7 @@ EntityTaskNode *InsertTaskBefore(EntityTaskList *self, EntityTaskNode *where, co
     node->prev = (before != nullptr) ? before : node;
     where->prev = node;
     node->prev->next = node;
-    CopyTask(&node->task, value);
+    CopyTask(&node->record, value);
     self->size += 1;
     return node;
 }
@@ -74,7 +74,7 @@ EntityTaskNode *EraseTaskRange(EntityTaskList *self, EntityTaskNode *first, Enti
 } /* namespace game::simulation */
 
 /* hook entry: 0x447470 (thiscall; out, where, value; ret 0xC; returns out) */
-game::simulation::EntityTaskNode **CC_THISCALL S4R_EntityTaskList_Insert(game::simulation::EntityTaskList *self, game::simulation::EntityTaskNode **out, game::simulation::EntityTaskNode *where, const game::simulation::EntityTask *value)
+game::simulation::EntityTaskNode **CC_THISCALL S4R_EntityTaskList_Insert(game::simulation::EntityTaskList *self, game::simulation::EntityTaskNode **out, game::simulation::EntityTaskNode *where, const game::simulation::CEntityTask *value)
 {
     *out = game::simulation::InsertTaskBefore(self, where, value);
     S4R_NO_TAIL_JUMP();

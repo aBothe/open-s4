@@ -129,7 +129,7 @@ void CDiggerRole::GetJob(game::simulation::ObjectBase *settler)
     if (state != DIGGER_STATE_FIND_CELL)
         return;
 
-    uint8_t job = ByteAt(MovingOf(settler).task, 0x10);
+    uint8_t job = MovingOf(settler).task->record.frames;
     byte7 = job;
     if (!ORIG_447D70(this, settler))
         return;
@@ -157,7 +157,7 @@ void CDiggerRole::QueueStep(game::simulation::ObjectBase *settler)
 /* 0x4477F0 (thiscall, one argument: the settler; ret 4) */
 void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
-    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
+    game::roles::ISettlerRole::SetCursor(settler, MovingOf(settler).task->record);
 
     switch (state) {
     case DIGGER_STATE_WALK_START:

@@ -357,7 +357,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
    nothing. */
 void CTowerSoldier::LogicStep(game::simulation::ObjectBase *settler)
 {
-    SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
+    SetCursor(settler, MovingOf(settler).task->record);
 
     switch (state) {
     case 16:

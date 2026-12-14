@@ -9,6 +9,7 @@
 #include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/EntityTaskList.hpp"
+#include "game/CEntityTask.hpp"
 #include "game/objects/MovingEntity.hpp"
 
 /* ISettlerRole.cpp */
@@ -32,7 +33,7 @@ public:
 
     /* 0x459020 (thiscall, two arguments: the settler, the cursor record (the settler's queue node + 8); ret 8): the base
        pre-step of the logic. Copies the record's fields into the role and the settler (see ISettlerRole.cpp). */
-    void SetCursor(game::simulation::ObjectBase *settler, const uint8_t *record);
+    void SetCursor(game::simulation::ObjectBase *settler, const game::simulation::CEntityTask &record);
 
     /* 0x459000 (thiscall, four arguments: the settler, x, y and a flag the original never reads; ret 0x10): the target
        position from two values, the same as SetTarget with the value (y << 16) + x */
@@ -214,7 +215,7 @@ void ThrowSettlerLoadError();
 uint8_t ReadByteField(msvc6::IStream &stream);
 
 /* one entry of a loaded entity list: the persistence registry reads an object of the stream (0x4088D0, cdecl) and the RTTI
-   cast to CEntityTask (0x5B03B0) gives its EntityTask (the type descriptors 0x626890 and 0x626D38). */
+   cast to CEntityTask (0x5B03B0) gives its CEntityTask (the type descriptors 0x626890 and 0x626D38). */
 void *ReadEntityObject(msvc6::IStream &stream);
 
 /* 0x447470 (the list insert of the loaders, std::list::push_back on the head sentinel): a node is added before head (at the
@@ -228,7 +229,7 @@ void PushBackEntity(void *head, const void *entity);
 void CC_THISCALL S4R_ISettlerRole_Construct(game::roles::ISettlerRole *self);
 void *CC_THISCALL S4R_ISettlerRole_Load(game::roles::ISettlerRole *self, void *stream);
 void CC_THISCALL S4R_ISettlerRole_SetTargetPos(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int x, int y, int unused);
-void CC_THISCALL S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const uint8_t *record);
+void CC_THISCALL S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const game::simulation::CEntityTask *record);
 void CC_THISCALL S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused);
 void CC_THISCALL S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int value);
 uint8_t CC_THISCALL S4R_ISettlerRole_FindCellNear(game::roles::ISettlerRole *self, const game::simulation::ObjectBase *from, int index);

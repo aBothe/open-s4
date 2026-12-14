@@ -177,7 +177,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
 {
     if (WalkCheck(settler))
         return;
-    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
+    game::roles::ISettlerRole::SetCursor(settler, MovingOf(settler).task->record);
 
     switch (state) {
     case PRIEST_STATE_START: {

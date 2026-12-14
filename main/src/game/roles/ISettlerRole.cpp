@@ -23,7 +23,7 @@
 #define ISETTLER_VTABLE 0x005C67A8   /* the vtable of ISettlerRole (RTTI), stored at +0x00 by the constructor */
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/roles/EntityListNode.hpp"
-#include "game/animals/EntityTask.hpp"
+#include "game/CEntityTask.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/EntityTaskNode.hpp"
 #include "game/EntityAction.hpp"
@@ -113,7 +113,7 @@ void *ReadEntityObject(msvc6::IStream &stream)
 
 /* the list insert of the loaders (0x447470, std::list::push_back on the head sentinel): the new node goes before head, so it is
    the last one. Its _Next is head, its _Prev is the old last node; the old last node's _Next and head's _Prev point to it.
-   The entry is copied from the entity (S4R_EntityTask_Copy). The caller counts the entry. */
+   The entry is copied from the entity (S4R_CEntityTask_Copy). The caller counts the entry. */
 void PushBackEntity(void *headPtr, const void *entity)
 {
     EntityListNode *head = (EntityListNode *)headPtr;
@@ -122,7 +122,7 @@ void PushBackEntity(void *headPtr, const void *entity)
     node->prev = head->prev;
     head->prev = node;
     ((EntityListNode *)node->prev)->next = node;
-    S4R_EntityTask_Copy(node->entry, entity);
+    S4R_CEntityTask_Copy(node->entry, entity);
 }
 
 namespace {
@@ -212,40 +212,33 @@ static bool CursorKindFlagged(uint8_t kind)
     }
 }
 
-/* the cursor record's fields (offsets of the record, the queue entry of the settler's queue node + 8) */
-static uint16_t CursorWord(const uint8_t *record, int offset)
-{
-    return *reinterpret_cast<const uint16_t *>(record + offset);
-}
-
 /* 0x459020 (thiscall, two arguments: the settler, the cursor record; ret 8): the base pre-step of the logic. Copies the
    record into the role (state +4, byte +5 = 0x48, byte +6 and +7 from the record's +7 and +8, the target of the walk) and
    into the settler (the 0x800 and 0x100 flags, the heading, the task step +0x24 and word +0x26). The record's
    object (its byte +9, a kind id) is passed to the original helper when that object is of kind 8. */
-void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const uint8_t *record)
+void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const game::simulation::CEntityTask &record)
 {
-
     /* the 0x800 flag of the settler, by the record's kind */
-    if (CursorKindFlagged(record[4]))
+    if (CursorKindFlagged(record.type))
         settler->field14 |= SETTLER_FLAG_0800;
     else
         settler->field14 &= ~SETTLER_FLAG_0800;
     MovingOf(settler).stepRemaining = 0;
-    short0E = (int16_t)CursorWord(record, 0x0A);
-    short10 = (int16_t)CursorWord(record, 0x0C);
+    short0E = (int16_t)record.x;
+    short10 = (int16_t)record.y;
 
     /* the heading, when the record's +6 is not negative (signed compare, as the original's jl) */
-    if ((int8_t)record[6] >= 0)
-        MovingOf(settler).heading = static_cast<game::Heading>(record[6]);
+    if ((int8_t)record.dir >= 0)
+        MovingOf(settler).heading = static_cast<game::Heading>(record.dir);
 
     /* the 0x100 flag of the settler, by the record's byte +0x14 */
-    if (record[0x14] != 0)
+    if (record.visible != 0)
         settler->field14 |= SETTLER_FLAG_0100;
     else
         settler->field14 &= ~SETTLER_FLAG_0100;
 
     /* the object of the role's target (word +0x20): when the record has an object of its own and the object is of kind 8 */
-    uint8_t kindObj = record[9];
+    uint8_t kindObj = record.trigger;
     if (kindObj != 0 && word20 != 0) {
         uint8_t *obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[word20]);
         if (obj != nullptr && obj[0x0A] == 8)
@@ -253,18 +246,18 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const uint8_
     }
 
     byte5 = 0x48;
-    state = (int8_t)record[4];
-    byte6 = (int8_t)record[7];
-    byte7 = (int8_t)record[8];
-    if (CursorWord(record, 0x10) != 0)
-        word22 = CursorWord(record, 0x10);
-    if (record[5] != 0)
-        byteB = record[5];
+    state = (int8_t)record.type;
+    byte6 = (int8_t)record.duration;
+    byte7 = (int8_t)record.frames;
+    if (record.word10 != 0)
+        word22 = record.word10;
+    if (record.entity != 0)
+        byteB = record.entity;
     MovingOf(settler).frame = 0;
-    MovingOf(settler).gfxJob = CursorWord(record, 0x0E);
-    byteA = record[0x15];
+    MovingOf(settler).gfxJob = record.gfxJob;
+    byteA = record.forward;
     /* the step is the role's byte +7 minus one when the record's byte +0x15 is zero, else 0 */
-    MovingOf(settler).frame = (record[0x15] == 0) ? (uint8_t)(byte7 - 1) : 0;
+    MovingOf(settler).frame = (record.forward == 0) ? (uint8_t)(byte7 - 1) : 0;
 }
 
 /* 0x459000 (thiscall, four arguments: the settler, x, y, the flag (unused); ret 0x10). The position is (y << 16) + x. */
@@ -349,8 +342,8 @@ bool ISettlerRole::CheckGoal(game::simulation::ObjectBase *settler)
    the object gets the task 1 (SetTaskByManager); otherwise the role's base step (virtual slot 4) runs. Returns true. */
 bool ISettlerRole::WalkCheck(game::simulation::ObjectBase *settler)
 {
-    const uint8_t *record = reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task);
-    if (record[4] != 7)
+    const game::simulation::CEntityTask &record = MovingOf(settler).task->record;
+    if (record.type != 7)
         return false;
 
     uint32_t oldWord26 = MovingOf(settler).gfxJob;
@@ -609,9 +602,9 @@ CC_THISCALL void S4R_ISettlerRole_SetTargetPos(game::roles::ISettlerRole *self, 
     self->SetTargetPos(settler, x, y);
 }
 
-CC_THISCALL void S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const uint8_t *record)
+CC_THISCALL void S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const game::simulation::CEntityTask *record)
 {
-    self->SetCursor(settler, record);
+    self->SetCursor(settler, *record);
 }
 
 CC_THISCALL void S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused)
@@ -684,7 +677,7 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::s
     auto headOf = [w]() { return *reinterpret_cast<game::simulation::EntityTaskNode **>(w + 4); };
     auto nextOf = [](game::simulation::EntityTaskNode *n) { return *reinterpret_cast<game::simulation::EntityTaskNode **>(n); };
     auto prevOf = [](game::simulation::EntityTaskNode *n) { return *reinterpret_cast<game::simulation::EntityTaskNode **>(reinterpret_cast<uint8_t *>(n) + 4); };
-    auto typeOf = [](game::simulation::EntityTaskNode *n) { return *(reinterpret_cast<uint8_t *>(n) + 0xC); };
+    auto typeOf = [](game::simulation::EntityTaskNode *n) { return n->record.type; };
 
     /* the list is not empty: the cursor is the first task, or the last one is the walk's own (type 0x11) */
     if (*reinterpret_cast<uint32_t *>(w + 8) != 0)
@@ -702,30 +695,25 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::s
     unsigned first = S4R_GfxSettlerFirstJob(gfx, race, MovingOf(settler).word0C);
     unsigned frames = S4R_GfxSettlerFrames(gfx, race, static_cast<int>(first), 2);
 
-    /* the first record (type 7): the stack record at offset 0 of the array, the layout of the original's 18 bytes */
-    alignas(4) uint8_t rec[0x18];
-    for (unsigned i = 0; i < sizeof(rec); i++)
-        rec[i] = 0;
-    *reinterpret_cast<uint32_t *>(rec) = 0x005C3018;
-    rec[4] = 7;
-    rec[5] = 0;
-    rec[6] = 0xFF;
-    rec[7] = 0xFF;
-    rec[8] = static_cast<uint8_t>(frames);
-    rec[9] = 0;
-    *reinterpret_cast<uint16_t *>(rec + 0xA) = static_cast<uint16_t>(wordA);
-    *reinterpret_cast<uint16_t *>(rec + 0xC) = static_cast<uint16_t>(wordB);
-    *reinterpret_cast<uint16_t *>(rec + 0xE) = static_cast<uint16_t>(first);
-    rec[0x14] = 1;
-    rec[0x15] = 1;
-    game::simulation::InsertTaskBefore(walk, headOf(), reinterpret_cast<const game::simulation::EntityTask *>(rec));
+    /* the first record (type 7), the rest of it zero */
+    game::simulation::CEntityTask rec = {};
+    rec.vtbl = reinterpret_cast<void *>(0x005C3018);
+    rec.type = 7;
+    rec.dir = 0xFF;
+    rec.duration = 0xFF;
+    rec.frames = static_cast<uint8_t>(frames);
+    rec.x = static_cast<uint16_t>(wordA);
+    rec.y = static_cast<uint16_t>(wordB);
+    rec.gfxJob = static_cast<uint16_t>(first);
+    rec.visible = 1;
+    rec.forward = 1;
+    game::simulation::InsertTaskBefore(walk, headOf(), &rec);
 
-    /* the second record (type 0x11): the same record, with flags & 1 as its first word and 0 as the second one */
-    rec[4] = 0x11;
-    rec[9] = 0;
-    *reinterpret_cast<uint16_t *>(rec + 0xA) = static_cast<uint16_t>(flags & 1);
-    *reinterpret_cast<uint16_t *>(rec + 0xC) = 0;
-    game::simulation::InsertTaskBefore(walk, headOf(), reinterpret_cast<const game::simulation::EntityTask *>(rec));
+    /* the second record (type 0x11): the same record, with flags & 1 as x and 0 as y */
+    rec.type = 0x11;
+    rec.x = static_cast<uint16_t>(flags & 1);
+    rec.y = 0;
+    game::simulation::InsertTaskBefore(walk, headOf(), &rec);
 
     /* the settler's task list and its word */
     MovingOf(settler).taskList = walk;

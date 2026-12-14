@@ -56,7 +56,7 @@ CGardenerRole *CGardenerRole::Construct()
    3. The queue: the sentinel of 0x20 bytes (the original's 0x4474D0 with two null arguments), the count +0x38 = 0.
    4. The vtable 0x5C72C8.
    5. The version (unsigned) must be 1, else the settler exception (ThrowSettlerLoadError).
-   6. The count (unsigned): for each entry, the object of the persistence registry as an EntityTask, inserted after the
+   6. The count (unsigned): for each entry, the object of the persistence registry as a CEntityTask, inserted after the
       sentinel (0x447470, the same as the thief's list), the count +0x38 goes up by one.
    7. The byte +0x0C (byteC) is a 16-bit value (its low byte).
    8. The ints +0x3C, +0x40, +0x44, +0x48, +0x4C and +0x50 (targetX, targetY, cellX, cellY, dword4C, dword50). */

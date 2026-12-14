@@ -113,7 +113,7 @@ CThiefRole *CThiefRole::Construct()
    3. The version (unsigned) must be 1, else the settler exception (ThrowSettlerLoadError).
    4. The carry +0x40 is a 16-bit value (its low byte).
    5. The count (unsigned). For each entry: the persistence registry reads an object (S4R_PersistenceRegistry_ReadObject),
-      the object is cast to CEntityTask (__RTDynamicCast), and a node is inserted after the sentinel with its EntityTask
+      the object is cast to CEntityTask (__RTDynamicCast), and a node is inserted after the sentinel with its CEntityTask
       copy at +8; the count +0x38 goes up by one per entry.
    6. The byte +0x0C (byteC) is a 16-bit value (its low byte). */
 CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
@@ -243,7 +243,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
 
     uint16_t oldWord26 = MovingOf(settler).gfxJob;
     uint8_t oldByte24 = MovingOf(settler).frame;
-    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
+    game::roles::ISettlerRole::SetCursor(settler, MovingOf(settler).task->record);
     if (MovingOf(settler).gfxJob == THIEF_WORD26_WAIT && carry40 != 0)
         MovingOf(settler).gfxJob = THIEF_WORD26_CARRY;
 

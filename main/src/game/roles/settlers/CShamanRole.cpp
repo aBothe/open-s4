@@ -556,7 +556,7 @@ void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase
         return;
     }
 
-    const uint8_t fromInfo = reinterpret_cast<uint8_t *>(MovingOf(settler).task)[0x10];
+    const uint8_t fromInfo = MovingOf(settler).task->record.frames;
     byte7 = static_cast<int8_t>(fromInfo);
     MovingOf(settler).frame = 0;
     MovingOf(settler).stepRemaining = 0xFF;
@@ -577,9 +577,9 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     game::simulation::MovingEntity *mover = static_cast<game::simulation::MovingEntity *>(settler);
     const uint16_t origWord26 = MovingOf(settler).gfxJob;
     const uint8_t origByte24 = mover->frame;
-    const int32_t argument = field50 != 0 ? field50 : static_cast<int32_t>(reinterpret_cast<uintptr_t>(&MovingOf(settler).task->task));
+    const int32_t argument = field50 != 0 ? field50 : static_cast<int32_t>(reinterpret_cast<uintptr_t>(&MovingOf(settler).task->record));
     S4R_ISettlerRole_SetCursor(static_cast<game::roles::ISettlerRole *>(this), settler,
-                               reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(argument)));
+                               reinterpret_cast<const game::simulation::CEntityTask *>(static_cast<uintptr_t>(argument)));
 
     switch (state) {
     case 7:
@@ -692,8 +692,8 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
 void game::roles::settlers::CShamanRole::AdvanceJob(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity &mover = MovingOf(settler);
-    uint8_t *current = reinterpret_cast<uint8_t *>(mover.task);
-    if (current[0xC] == SHAMAN_JOB_KIND) {
+    game::simulation::EntityTaskNode *current = mover.task;
+    if (current->record.type == SHAMAN_JOB_KIND) {
         if (field50 != 0) {
             field50 = 0;
             void **vtbl = *reinterpret_cast<void ***>(this);
@@ -701,18 +701,18 @@ void game::roles::settlers::CShamanRole::AdvanceJob(game::simulation::ObjectBase
         }
         return;
     }
-    const int curX = *reinterpret_cast<int16_t *>(current + 0x12);
-    const int curY = *reinterpret_cast<int16_t *>(current + 0x14);
-    uint8_t *next = *reinterpret_cast<uint8_t **>(current);
-    mover.task = reinterpret_cast<game::simulation::EntityTaskNode *>(next);
+    const int curX = static_cast<int16_t>(current->record.x);
+    const int curY = static_cast<int16_t>(current->record.y);
+    game::simulation::EntityTaskNode *next = current->next;
+    mover.task = next;
     game::simulation::EntityTaskList *head = mover.taskList;
-    if (next[0xC] == SHAMAN_JOB_KIND && (next[0x12] & 1) != 0 && head->size > 2) {
+    if (next->record.type == SHAMAN_JOB_KIND && (next->record.x & 1) != 0 && head->size > 2) {
         /* the first entry of the task list */
-        uint8_t *entry = reinterpret_cast<uint8_t *>(head->sentinel->next);
-        const int dx = *reinterpret_cast<int16_t *>(entry + 0x12) - curX;
-        const int dy = *reinterpret_cast<int16_t *>(entry + 0x14) - curY;
+        game::simulation::EntityTaskNode *entry = head->sentinel->next;
+        const int dx = static_cast<int16_t>(entry->record.x) - curX;
+        const int dy = static_cast<int16_t>(entry->record.y) - curY;
         if (S4R_HexDistance(dx, dy) > 3)
-            mover.task = reinterpret_cast<game::simulation::EntityTaskNode *>(entry);
+            mover.task = entry;
     }
     field50 = 0;
     void **vtbl = *reinterpret_cast<void ***>(this);

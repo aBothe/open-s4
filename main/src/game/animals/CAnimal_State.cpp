@@ -35,21 +35,21 @@ static const uint8_t kSubStateCase[22] = {0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 1, 3,
    by a table (case 0: the byte 8; case 2: the byte 8 minus 1, or 1; cases 1 and 3, and out of the table: 1). */
 void CAnimal::SetRecord(int flag)
 {
-    uint8_t *rec = reinterpret_cast<uint8_t *>(&task->task);
-    if ((int8_t)rec[6] >= 0)
-        heading = static_cast<game::Heading>(rec[6]);
+    const game::simulation::CEntityTask &rec = task->record;
+    if ((int8_t)rec.dir >= 0)
+        heading = static_cast<game::Heading>(rec.dir);
     uint32_t f14 = (uint32_t)field14;
-    if (rec[0x14] != 0)
+    if (rec.visible != 0)
         f14 |= 0x100u;
     else
         f14 &= ~0x100u;
     field14 = (int)f14;
-    byte76 = rec[4];
-    byte77 = rec[7];
-    byte78 = rec[8];
+    byte76 = rec.type;
+    byte77 = rec.duration;
+    byte78 = rec.frames;
     stepRemaining = 0;
     frame = 0;
-    gfxJob = *(uint16_t *)(rec + 0x0E);
+    gfxJob = rec.gfxJob;
     byte74 = 0x48;
     action = game::EntityAction::None;
     if (flag == 0)

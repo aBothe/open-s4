@@ -1,7 +1,7 @@
 /* game/TaskEntryList.cpp - see the header (0x41BB60, 0x41BBA0, 0x41BBF0, 0x41A790). The owner's slot calls are callee-pop thiscalls
    (the original emits no cleanup after them and nothing consumes a leftover argument there). */
 #include "msvc6.h"
-#include "game/EntityTask.hpp"
+#include "game/CEntityEvent.hpp"
 #include "game/TaskEntryList.hpp"
 #include "game/CObjectList.hpp"
 
@@ -71,7 +71,7 @@ void ReleaseTaskLists(void *self)
 {
     uint8_t *owner = static_cast<uint8_t *>(self);
 
-    EntityTask task{};
+    CEntityEvent task{};
     task.vtbl = reinterpret_cast<void *>(0x005C2524);
     task.type = 9;
     task.sub = 0;

@@ -132,7 +132,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     if (WalkCheck(settler))
         return;
-    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
+    game::roles::ISettlerRole::SetCursor(settler, MovingOf(settler).task->record);
 
     int st = (int8_t)state;
     if ((unsigned)(st - 7) > 0x1E)

@@ -138,7 +138,7 @@ void CBuilderRole::GetJob(game::simulation::ObjectBase *settler)
         return;
 
     /* the job of the settler's queue entry (+0x5C, its byte +0x10) goes to the settler and to this role */
-    uint8_t job = ByteAt(MovingOf(settler).task, 0x10);
+    uint8_t job = MovingOf(settler).task->record.frames;
     byte7 = job;
     settler->SetTaskByManager(job);
     byte7 = 1;
@@ -146,7 +146,7 @@ void CBuilderRole::GetJob(game::simulation::ObjectBase *settler)
     game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
     void *manager = ManagerOf(target);
     if (ORIG_42C740(manager)) {
-        job = ByteAt(MovingOf(settler).task, 0x10);
+        job = MovingOf(settler).task->record.frames;
         byte7 = job;
         ORIG_42BB50(manager, job);
         return;
@@ -175,7 +175,7 @@ void CBuilderRole::QueueStep(game::simulation::ObjectBase *settler)
 /* 0x444DB0 (thiscall, one argument: the settler; ret 4) */
 void CBuilderRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
-    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
+    game::roles::ISettlerRole::SetCursor(settler, MovingOf(settler).task->record);
 
     switch (state) {
     case BUILDER_STATE_WALK_START:

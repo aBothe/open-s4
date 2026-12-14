@@ -12,7 +12,7 @@ namespace game::simulation {
    or its +0x138 is set. Refuses unless AStarTiling::FindPath finds a path from chosen to target or from target to second.
    Then: KeyPairAdd(self, chosen's id, 3, flag); chosen: SetObjectIdB(target's id), SetObjectIdA(second's id), SetPending138(2).
    Pending: SetFlag128(0), NotifyBuildings, SetFlag13D(flag). Otherwise: +0x12C = chosen's position, SetFlag128(1), SetFlag12A(0),
-   the EntityTask {vtable 0x5C2524, type 0x11, sub 0xD, value 0, position of target, 0} through chosen's vtable slot 20, then
+   the CEntityEvent {vtable 0x5C2524, type 0x11, sub 0xD, value 0, position of target, 0} through chosen's vtable slot 20, then
    SetFlag13D(flag). Returns true. The original's SEH frame is not reproduced: the body has no destructor calls. */
 bool ArmTask(void *self, void *target, void *second, uint8_t flag);
 

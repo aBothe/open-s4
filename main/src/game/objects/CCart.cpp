@@ -32,7 +32,7 @@
 #include "s4.h"
 #include "game/objects/CCart.hpp"
 #include "game/EntityConstants.hpp"
-#include "game/EntityTask.hpp"
+#include "game/CEntityEvent.hpp"
 #include "game/CObjectList.hpp"
 #include "game/CObjectManager.hpp"
 #include "game/ecosector/CEcoSector.hpp"
@@ -431,7 +431,7 @@ void CCart::Notify()
 }
 
 /* the task of an entity: its vtable slot 20 (0x50) takes the task record by pointer (thiscall, one argument) */
-static void PostTask(ObjectBase *entity, EntityTask *task)
+static void PostTask(ObjectBase *entity, CEntityEvent *task)
 {
     ((void(CC_THISCALL *)(void *, void *))VFUNC(entity, 20))(entity, task);
 }
@@ -510,13 +510,13 @@ void CCart::ReleaseGarrison()
         if (slot.flag4 != 0) {
             /* two tasks one hex step from the cart: a leave (type 0x19) and a carry (type 0x11, sub-type 0xD) */
             const int target = HexStepPosition(pos, heading);
-            EntityTask leave = {ENTITY_EVENT_VTBL, 0x19, 0, 0, target, 0};
-            EntityTask carry = {ENTITY_EVENT_VTBL, 0x11, 0xD, 0, target, 0};
+            CEntityEvent leave = {ENTITY_EVENT_VTBL, 0x19, 0, 0, target, 0};
+            CEntityEvent carry = {ENTITY_EVENT_VTBL, 0x11, 0xD, 0, target, 0};
             PostTask(entity, &leave);
             PostTask(entity, &carry);
         } else {
             /* one task of type 9 with the cart's id (the word at +8) */
-            EntityTask release = {ENTITY_EVENT_VTBL, 9, 0, id, 0, 0};
+            CEntityEvent release = {ENTITY_EVENT_VTBL, 9, 0, id, 0, 0};
             PostTask(entity, &release);
             if (entity->word0C == 1)
                 PushOrReleaseEntity(this, entity);

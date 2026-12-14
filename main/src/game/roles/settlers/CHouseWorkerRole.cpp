@@ -74,7 +74,7 @@ void SendGoal(game::simulation::ObjectBase *settler, unsigned kind, uint16_t wor
 void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
     MovingOf(settler).dword2C = *(int *)(HOUSE_GLOBAL + 0x20);
-    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
+    game::roles::ISettlerRole::SetCursor(settler, MovingOf(settler).task->record);
 
     /* the state indexes the jump table directly (the original has no -7 here: `movsx eax, [esi+4]; cmp eax, 0x18`) */
     int st = (int8_t)state;
@@ -362,7 +362,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
         byte6 = (int8_t)rest;
         if ((int8_t)rest > 0) {
             if (st == 3) {
-                byte7 = (int8_t)reinterpret_cast<uint8_t *>(MovingOf(settler).task)[0x10];
+                byte7 = (int8_t)MovingOf(settler).task->record.frames;
             }
             settler->SetTaskByManager((int)m);
             return;

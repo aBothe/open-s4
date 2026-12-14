@@ -20,7 +20,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "resources/CGfxManager.hpp"
-#include "game/animals/EntityTask.hpp"
+#include "game/CEntityTask.hpp"
 #include "game/animals/RingNode.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CGameType.hpp"
@@ -115,7 +115,7 @@ static uint8_t JobCount(int index)
 
 /* 0x413D40 (thiscall, with the record): the new node at the tail of the ring (the list object at taskList: the
    sentinel at +4, the count at +8); the payload is the task */
-static void AppendTask(CAnimal *animal, const EntityTask *task)
+static void AppendTask(CAnimal *animal, const game::simulation::CEntityTask *task)
 {
     uint8_t *list = (uint8_t *)animal->taskList;
     RingNode *sentinel = *(RingNode **)(list + 4);
@@ -127,30 +127,30 @@ static void AppendTask(CAnimal *animal, const EntityTask *task)
     node->prev = tail;
     sentinel->prev = node;
     node->prev->next = node;
-    EntityTask *payload = (EntityTask *)((uint8_t *)node + 8);
+    game::simulation::CEntityTask *payload = (game::simulation::CEntityTask *)((uint8_t *)node + 8);
     *payload = *task;
     payload->vtbl = (void *)0x005C3018;
     *(int *)(list + 8) = *(int *)(list + 8) + 1;
 }
 
 /* the task of a kind: every field at its default, then the given type, value and id */
-static EntityTask MakeTask(uint8_t type, uint8_t value, uint16_t id)
+static game::simulation::CEntityTask MakeTask(uint8_t type, uint8_t value, uint16_t id)
 {
-    EntityTask t;
+    game::simulation::CEntityTask t;
     t.vtbl = (void *)0x005C3018;
     t.type = type;
-    t.a5 = 0;
-    t.a6 = 0xFF;
-    t.a7 = 0xFF;
-    t.value = value;
-    t.a9 = 0;
-    t.w0A = 0;
-    t.w0C = 0;
-    t.id = id;
-    t.w10 = 0;
-    t.w12 = 0;
-    t.b14 = 1;
-    t.b15 = 1;
+    t.entity = 0;
+    t.dir = 0xFF;
+    t.duration = 0xFF;
+    t.frames = value;
+    t.trigger = 0;
+    t.x = 0;
+    t.y = 0;
+    t.gfxJob = id;
+    t.word10 = 0;
+    t.word12 = 0;
+    t.visible = 1;
+    t.forward = 1;
     return t;
 }
 
@@ -183,7 +183,7 @@ void AddKindTasks(CAnimal *animal, int kind)
         break;
     }
 
-    EntityTask t = MakeTask(0x11, 1, uVar1);
+    game::simulation::CEntityTask t = MakeTask(0x11, 1, uVar1);
     AppendTask(animal, &t);
 
     uint8_t v = JobCount(p1);

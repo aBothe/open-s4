@@ -1,6 +1,6 @@
 /* game/ReleaseObjectTasks.cpp - see the header (0x469C70). The SEH frame of the original is not reproduced. */
 #include "msvc6.h"
-#include "game/EntityTask.hpp"
+#include "game/CEntityEvent.hpp"
 #include "game/ObjectIdList.hpp"
 #include "game/RemoveFromOwnerBucket.hpp"
 #include "game/ReleaseObjectTasks.hpp"
@@ -33,7 +33,7 @@ void ReleaseObjectTasks(void *self)
 
     const uint16_t id = *reinterpret_cast<uint16_t *>(obj + 0x08);
 
-    EntityTask task{};
+    CEntityEvent task{};
     task.vtbl = reinterpret_cast<void *>(0x005C2524);
     task.type = 9;
     task.sub = 0;

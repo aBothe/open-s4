@@ -76,7 +76,7 @@ void CFleeRole::QueueStep(game::simulation::ObjectBase *settler)
 /* 0x44A090 (thiscall, one argument: the settler; ret 4) */
 void CFleeRole::LogicStep(game::simulation::ObjectBase *settler)
 {
-    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
+    game::roles::ISettlerRole::SetCursor(settler, MovingOf(settler).task->record);
     if (state == FLEE_STATE_LOGIC_END)
         MovingOf(settler).action = game::EntityAction::None;
 }

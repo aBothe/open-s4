@@ -23,6 +23,7 @@
 #include "game/ObjectIds.hpp"
 #include "game/CObjectList.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/CEntityTask.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/MovingEntity.hpp"
@@ -373,7 +374,7 @@ void CSlaveRole::ReleaseStep(game::simulation::ObjectBase *settler)
    states outside 7..33, trace "SlaveRole - TakeJob unknown task". */
 void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
 {
-    SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
+    SetCursor(settler, MovingOf(settler).task->record);
 
     game::simulation::MovingEntity *walker = static_cast<game::simulation::MovingEntity *>(settler);
     const int stateValue = state;
@@ -488,8 +489,7 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 #define CELL_RECORD_TABLE      0x00681DFC  /* uint16 per cell: the record index (DEP_CELL_REC) */
 #define OBJECT_RECORD_TABLE    0x009040FC  /* dwords, 5 per record, compared by their low word (OBJECT_RECORDS) */
 #define RELEASE_MANAGER        0x0062C8DC  /* the object release manager (OBJECT_RELEASE_MANAGER): slot 7 takes an object id */
-#define ENTITY_TASK_VTABLE     0x005C3018  /* the vtable stored at +0x00 of the release record (EntityTask) */
-#define RELEASE_RECORD_SIZE    0x18        /* the release record: 0x18 bytes */
+#define ENTITY_TASK_VTABLE     0x005C3018  /* the vtable stored at +0x00 of the release record (CEntityTask) */
 #define SLAVE_TEXT_DIES        "SlaveRole: Target %i dies for %i"  /* the trace text of event type 9 (the same text as the game's) */
 
 #define SLAVE_STATE_CALLED     0x11        /* the role's state of a called settler: type 5 needs it, type 25 sets it */
@@ -546,29 +546,29 @@ static void FinderFallback(game::simulation::ObjectBase *settler, bool notifyOnM
     game::simulation::ReleaseObjectInCell(settler);
 }
 
-/* the release record of event type 9 (0x18 bytes, an EntityTask copy), inserted into the release list by 0x447470 (the list
+/* the release record of event type 9 (0x18 bytes, a CEntityTask), inserted into the release list by 0x447470 (the list
    insert of the loaders, ecx = the head) when the list is not busy. The original writes only the bytes below; the other bytes
    are zero here (the two bytes at +0x16 are not written by the original, so their value there is stack garbage). */
 static void AddReleaseRecord()
 {
     if (*reinterpret_cast<int32_t *>(RELEASE_LIST_BUSY) != 0)
         return;
-    uint8_t record[RELEASE_RECORD_SIZE] = {};
-    *reinterpret_cast<uint32_t *>(record + 0x00) = ENTITY_TASK_VTABLE;
-    record[0x04] = 0x1B;
-    record[0x06] = 0xFF;
-    record[0x07] = 0xFF;
-    record[0x08] = 1;
-    *reinterpret_cast<uint16_t *>(record + 0x0E) = 0x145;
-    record[0x14] = 1;
-    record[0x15] = 1;
+    game::simulation::CEntityTask record = {};
+    record.vtbl = reinterpret_cast<void *>(ENTITY_TASK_VTABLE);
+    record.type = 0x1B;
+    record.dir = 0xFF;
+    record.duration = 0xFF;
+    record.frames = 1;
+    record.gfxJob = 0x145;
+    record.visible = 1;
+    record.forward = 1;
     void *head = reinterpret_cast<void *>(RELEASE_LIST_HEAD);
     void *tail = *reinterpret_cast<void **>(RELEASE_LIST_TAIL);
     /* 0x447470: thiscall (ecx = the head), three stack arguments, ret 0xC: the output (the new node's iterator, always
        written: `mov [arg1], esi` at its end), the position node (arg2) and the entry (arg3). The output must be a real
        slot; a null one is written through and crashes. */
     void *newNode = nullptr;
-    ((void (CC_THISCALL *)(void *, void **, void *, const void *))0x00447470)(head, &newNode, tail, record);
+    ((void (CC_THISCALL *)(void *, void **, void *, const void *))0x00447470)(head, &newNode, tail, &record);
 }
 
 /* 0x45B090 (thiscall, no arguments; ret 0): when the role's x (+0x2C, the dword Dword2C) is not negative, the cell flag bit 0x20

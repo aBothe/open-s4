@@ -3,7 +3,7 @@
 #include "msvc6.h"
 #include "game/ArmTask.hpp"
 #include "game/objects/CCart.hpp"
-#include "game/EntityTask.hpp"
+#include "game/CEntityEvent.hpp"
 #include "game/KeyPairCount.hpp"
 #include "game/KeyPairList.hpp"
 #include "game/MapPosition.hpp"
@@ -79,7 +79,7 @@ bool ArmTask(void *self, void *target, void *second, uint8_t flag)
     chosen->SetFlag128(1);
     chosen->SetFlag12A(0);
 
-    EntityTask task{};
+    CEntityEvent task{};
     task.vtbl = reinterpret_cast<void *>(kEntityEventVtbl);
     task.type = 0x11;
     task.sub = 0x0D;
@@ -87,7 +87,7 @@ bool ArmTask(void *self, void *target, void *second, uint8_t flag)
     task.pos = *reinterpret_cast<int32_t *>(t + 0x4C);
     task.tail = 0;
     void **vtbl = *reinterpret_cast<void ***>(chosen);
-    ((void (CC_THISCALL *)(void *, EntityTask *))vtbl[20])(chosen, &task);
+    ((void (CC_THISCALL *)(void *, CEntityEvent *))vtbl[20])(chosen, &task);
 
     SetFlag13D(chosen, flag);
     return true;
