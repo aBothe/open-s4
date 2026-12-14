@@ -30,6 +30,15 @@ public:
     /* the byte at +0x2C is ISettlerRole::byte2C; +0x2D to +0x2F lie in the base's walkStepX storage and are used as raw bytes */
     uint8_t &RawByte(unsigned offset) { return reinterpret_cast<uint8_t *>(this)[offset]; }
 
+    /* 0x45E870 (virtual slot 0, thiscall, no arguments; ret 0): the type id, the global at 0x62C0C0 (read at each call) */
+    int TypeId();
+
+    /* 0x45E850 (virtual slot 7, thiscall, one argument: the target object; ret 4): empty in the original (a bare ret 4) */
+    void Slot7(game::simulation::ObjectBase *target);
+
+    /* 0x45E860 (virtual slot 18, thiscall, no arguments; ret 0): the kind, the constant 0x16 */
+    int Kind();
+
     uint32_t field30;   /* +0x30 (the first field of the class itself; the base is 0x30 bytes): unsigned, read by the stream constructor */
 };
 
@@ -43,5 +52,8 @@ static_assert(offsetof(CTowerSoldier, field30) == 0x30, "CTowerSoldier field30")
 /* hook thunks (dllmain.cpp) */
 game::roles::settlers::CTowerSoldier *CC_THISCALL S4R_CTowerSoldier_ScalarDelete(game::roles::settlers::CTowerSoldier *self, unsigned flags);
 void *CC_THISCALL S4R_CTowerSoldier_Load(game::roles::settlers::CTowerSoldier *self, void *stream);
+int CC_THISCALL S4R_CTowerSoldier_TypeId(game::roles::settlers::CTowerSoldier *self);
+void CC_THISCALL S4R_CTowerSoldier_Slot7(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *target);
+int CC_THISCALL S4R_CTowerSoldier_Kind(game::roles::settlers::CTowerSoldier *self);
 
 #endif /* S4R_CTOWERSOLDIER_HPP */

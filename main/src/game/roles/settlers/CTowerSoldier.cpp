@@ -46,9 +46,53 @@ CTowerSoldier *CTowerSoldier::ScalarDelete(unsigned flags)
     return this;
 }
 
+/* the type id global of the class (0x62C0C0; nothing in this tree writes it) */
+#define TOWER_SOLDIER_TYPE_ID  GAME_VAR(int, 0x0062C0C0)
+
+/* 0x45E870 (virtual slot 0; thiscall; ret 0) */
+int CTowerSoldier::TypeId()
+{
+    return TOWER_SOLDIER_TYPE_ID;
+}
+
+/* 0x45E850 (virtual slot 7; thiscall, one argument; ret 4): the original is a bare return */
+void CTowerSoldier::Slot7(game::simulation::ObjectBase *target)
+{
+    (void)target;
+}
+
+/* 0x45E860 (virtual slot 18; thiscall; ret 0) */
+int CTowerSoldier::Kind()
+{
+    return 0x16;
+}
+
 } /* namespace settlers */
 } /* namespace roles */
 } /* namespace game */
+
+/* hook entry: 0x45E870 (see TypeId) */
+CC_THISCALL int S4R_CTowerSoldier_TypeId(game::roles::settlers::CTowerSoldier *self)
+{
+    const int result = self->TypeId();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* hook entry: 0x45E850 (see Slot7) */
+CC_THISCALL void S4R_CTowerSoldier_Slot7(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *target)
+{
+    self->Slot7(target);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x45E860 (see Kind) */
+CC_THISCALL int S4R_CTowerSoldier_Kind(game::roles::settlers::CTowerSoldier *self)
+{
+    const int result = self->Kind();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
 
 /* hook entry: 0x45E8B0 (thiscall, one argument: the stream; ret 4); returns the role */
 CC_THISCALL void *S4R_CTowerSoldier_Load(game::roles::settlers::CTowerSoldier *self, void *stream)
