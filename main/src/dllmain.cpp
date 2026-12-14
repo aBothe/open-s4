@@ -300,6 +300,7 @@
 #include "game/ReleaseObjectTasks.hpp"
 #include "game/KeyPairRemoveKindOne.hpp"
 #include "game/CellObjectList.hpp"
+#include "game/TaskEntryList.hpp"
 #include "game/IFlyingEntity.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
@@ -1670,7 +1671,11 @@ static const hooks::Hook kHooks[] = {
     {0x004BB900, {0x83, 0xEC, 0x08, 0x8B, 0x44}, (void *)S4R_FindNearestObject, "game::simulation::FindNearestObject (0x4BB900)"},
     {0x00440920, {0x6A, 0xFF, 0x68, 0x88, 0x30}, (void *)S4R_ArmTask, "game::simulation::ArmTask (0x440920)"},
     {0x0046C480, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_UnlinkFromBucket, "game::simulation::UnlinkFromBucket (0x46C480)"},
-    {0x0041A690, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_AddToCellList, "game::simulation::AddToCellList (0x41A690)"},
+    {0x0041A790, {0x6A, 0xFF, 0x68, 0xA8, 0x1F}, (void *)S4R_ReleaseTaskLists, "game::simulation::ReleaseTaskLists (0x41A790)"},
+    {0x0041BB60, {0x33, 0xC0, 0x8A, 0x41, 0x20}, (void *)S4R_VisitEntriesSlot20, "game::simulation::VisitEntriesSlot20 (0x41BB60)"},
+    {0x0041BBA0, {0x53, 0x8B, 0xD9, 0x33, 0xC0}, (void *)S4R_VisitEntriesSlot17, "game::simulation::VisitEntriesSlot17 (0x41BBA0)"},
+    {0x0041BBF0, {0x8B, 0xD1, 0x57, 0xB9, 0x08}, (void *)S4R_ClearEntries, "game::simulation::ClearEntries (0x41BBF0)"},
+    {0x0041A690, {0x8B, 0x44, 0x24, 0x08, 0x56},(void *)S4R_AddToCellList, "game::simulation::AddToCellList (0x41A690)"},
     {0x0041A6F0, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_RemoveFromCellList, "game::simulation::RemoveFromCellList (0x41A6F0)"},
     {0x0041AA50, {0x8B, 0x41, 0x14, 0xC1, 0xE8}, (void *)S4R_RemoveIfListed, "game::simulation::RemoveIfListed (0x41AA50)"},
     {0x0049A9C0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CellListInsertHead, "game::simulation::CellListInsertHead (0x49A9C0)"},
