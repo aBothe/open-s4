@@ -73,7 +73,8 @@ inline void Log(const char *message)
    The block's gotos stay inside it: the cases jump to the labels of the common tails. */
 /* the callbacks are stored as the rebuilt functions' own addresses (not the original ones), so no call of the
    path finder goes through the original entry, and the hooks of the distance functions are not needed for it */
-inline uint32_t CostFnAddress(int (CC_FASTCALL *fn)(unsigned, unsigned))
+template <typename Fn>
+inline uint32_t CostFnAddress(Fn fn)
 {
     return static_cast<uint32_t>(reinterpret_cast<uintptr_t>(fn));
 }
@@ -128,25 +129,25 @@ static TileModeRegs SelectTileMode(uint32_t eax, uint32_t ecx, uint32_t edx, uin
             G32(0x0081FE1C) = edx;
             goto l_common_518A04;
         case 3:   /* 0x5188FE */
-            edi = 0x00519340;
-            G32(0x0081FE08) = 0x005193D0;
+            edi = CostFnAddress(S4R_AStarTiling_PathCoastConstruct);
+            G32(0x0081FE08) = CostFnAddress(S4R_AStarTiling_KindCost);
             G32(0x0081FE18) = edi;
             ebp = 0x005F7C70;
             goto l_common_518A1E;
         case 4:   /* 0x51891D */
-            edi = 0x005192E0;
-            G32(0x0081FE08) = 0x00519400;
+            edi = CostFnAddress(S4R_AStarTiling_PathSkipFlagged);
+            G32(0x0081FE08) = CostFnAddress(S4R_AStarTiling_DirectionCost);
             G32(0x0081FE18) = edi;
             ebp = 0x005F7C90;
             goto l_common_518A1E;
         case 5:   /* 0x51893C */
             ecx = eax & 0xF;
-            edi = 0x005192A0;
+            edi = CostFnAddress(S4R_AStarTiling_PathGoalOnly);
             ebp = 0x0081FE1C;
             G32(0x0081FE28) = ecx;
             G32(0x0081FE1C) = 0x2C000000;
             ecx = G32(0x00807724 + ecx * 4);
-            G32(0x0081FE08) = 0x005193C0;
+            G32(0x0081FE08) = CostFnAddress(S4R_AStarTiling_ZeroCost);
             G32(0x0081FE18) = edi;
             G32(0x0081FE20) = ebp;
             G32(0x0081FE24) = CostFnAddress(S4R_AStarTiling_DistanceMode);
@@ -154,11 +155,11 @@ static TileModeRegs SelectTileMode(uint32_t eax, uint32_t ecx, uint32_t edx, uin
             goto l_after_mode_518A24;
         case 6:   /* 0x51898D */
             ecx = eax & 0xF;
-            edi = 0x005192A0;
+            edi = CostFnAddress(S4R_AStarTiling_PathGoalOnly);
             ebp = 0x0081FE1C;
             ecx <<= 2;
             G32(0x0081FE1C) = 0x2C000000;
-            G32(0x0081FE08) = 0x005193C0;
+            G32(0x0081FE08) = CostFnAddress(S4R_AStarTiling_ZeroCost);
             edx = G32(0x00807700 + ecx);
             ecx = G32(0x00807724 + ecx);
             G32(0x0081FE18) = edi;
@@ -178,19 +179,19 @@ static TileModeRegs SelectTileMode(uint32_t eax, uint32_t ecx, uint32_t edx, uin
     G32(0x0081FE1C) = ecx;
 
 l_common_518A04:
-    edi = 0x00519090;
-    G32(0x0081FE08) = 0x005193C0;
+    edi = CostFnAddress(S4R_AStarTiling_PathDefaultConstruct);
+    G32(0x0081FE08) = CostFnAddress(S4R_AStarTiling_ZeroCost);
     G32(0x0081FE18) = edi;
     ebp = 0x0081FE1C;
 l_common_518A1E:
     G32(0x0081FE20) = ebp;
 l_after_mode_518A24:
     /* 0x518A24: the tile-type callback for the end-of-search check */
-    edx = (edi == 0x00519090) ? 1u : 0u;
+    edx = (edi == CostFnAddress(S4R_AStarTiling_PathDefaultConstruct)) ? 1u : 0u;
     ecx = eax;
     ecx = (ecx >> 7) & 1;
     if ((ecx & edx) != 0)
-        G32(0x0081FE18) = 0x00519160;
+        G32(0x0081FE18) = CostFnAddress(S4R_AStarTiling_PathBudgetConstruct);
 
     return TileModeRegs{eax, ecx, edx, edi, ebp};
 }
