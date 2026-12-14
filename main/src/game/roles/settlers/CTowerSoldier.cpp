@@ -17,6 +17,7 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/CCallReport.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/AlertSlots.hpp"
 
 /* the vtable the stream constructor stores after the base load */
 #define TOWER_SOLDIER_VTABLE   0x005C9A1C
@@ -399,6 +400,207 @@ game::movement::CWalking *CTowerSoldier::CreateWalk(game::simulation::ObjectBase
     return walk;
 }
 
+/* 0x45EF30 (thiscall, one argument: the settler; ret 4). See the header. */
+void CTowerSoldier::NotifyTargetRole(game::simulation::ObjectBase *settler)
+{
+    word22 = 0;
+    game::simulation::ObjectBase *object = g_objects[word20];
+    void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(object) + 0x58);
+    const uint16_t settlerWord8 = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(settler) + 8);
+    ((void(CC_THISCALL *)(void *, void *, unsigned))VFUNC(role, 19))(role, object, settlerWord8);
+}
+
+/* the packed position's x (the low word, unsigned) and y (the high word, signed), as the original reads them */
+static int PosX(uint32_t pos) { return static_cast<int>(pos & 0xFFFF); }
+static int PosY(uint32_t pos) { return static_cast<int16_t>(pos >> 16); }
+
+/* the goal index of a settler: k = wordC + 70 * the low nibble of its +0x20; the goal byte is at 0x72E14B + 44 k */
+static uint32_t SettlerGoalIndex(const uint8_t *s)
+{
+    return *reinterpret_cast<const uint16_t *>(s + 0x0C) + 70u * (s[0x20] & 0xF);
+}
+
+static uint8_t SettlerGoalByte(const uint8_t *s)
+{
+    return *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E14Bu + 44u * SettlerGoalIndex(s)));
+}
+
+/* the sender block of the state machine (0x45EC3C; 0x45ED4D): the building-table values for the target's and the settler's
+   types go to the sender's virtual slot 6 with the kind, the settler's position and the target's position */
+static void SendToSender(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object, int kind)
+{
+    const uint8_t *s = reinterpret_cast<const uint8_t *>(settler);
+    const uint8_t *o = reinterpret_cast<const uint8_t *>(object);
+    const uint32_t n = s[0x20] & 0xF;
+    const uint32_t c = *reinterpret_cast<const uint16_t *>(o + 0x0C) + 83u * n;
+    const uint32_t m = self.RawByte(0x2C);
+    /* the building-type table: 0x350-byte records, the index c */
+    const uint8_t *p = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0068CFB0u + 848u * c));
+    const uint32_t valueA = *reinterpret_cast<const uint32_t *>(p + 4 * (3 * m + 57));
+    const uint32_t valueB = *reinterpret_cast<const uint32_t *>(p + 4 * (3 * m) + 0xE0);
+
+    void *logic = GAME_VAR(void *, 0x00A32A28);
+    void *sender = *reinterpret_cast<void **>(static_cast<uint8_t *>(logic) + 0x24);
+    const uint32_t settlerPos = *reinterpret_cast<const uint32_t *>(s + 0x18);
+    const uint32_t targetPos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(g_objects[self.word22]) + 0x18);
+    ((void(CC_THISCALL *)(void *, int, uint32_t, uint32_t, int, uint32_t, uint32_t))VFUNC(sender, 6))(
+        sender, kind, settlerPos, targetPos, 0xF, valueB, valueA);
+}
+
+/* the neighbour case (0x45EBD3): the building found (nb > 0) takes the goal of the settler's kind; the settler's
+   direction byte takes the role's byte +0x2E; then the walker's goal (index 2) and, for the settler's state 3, the sender block */
+static void CaseNeighbour(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object, int found)
+{
+    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
+    const uint8_t cl = SettlerGoalByte(s);
+    self.word22 = static_cast<uint16_t>(found);
+    self.RawByte(0x2F) = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x00731E30) + cl);
+    s[0x44] = self.RawByte(0x2E);
+    game::roles::GoalTable::SendIndexed(settler, 2);
+    if ((*reinterpret_cast<const uint32_t *>(s + 0x14) & 0xF) == 3)
+        SendToSender(self, settler, object, 5);
+    (void)object;
+}
+
+/* the default (0x45EE27): the role's word +0x22 and the settler's direction byte (the role's byte +0x2E) are cleared, then
+   a random task (state 17, from the clock's generator at 0xA32A04 +0x4C, the seed steps as seed * 0x6C078965 + 1) or the
+   settler's own goal */
+static void DefaultTask(CTowerSoldier &self, game::simulation::ObjectBase *settler)
+{
+    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
+    s[0x44] = self.RawByte(0x2E);
+    self.word22 = 0;
+    if (self.state != 0x11) {
+        game::roles::GoalTable::SendOwnGoal(settler);
+        return;
+    }
+    uint8_t *clock = reinterpret_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A04));
+    uint32_t seed = *reinterpret_cast<uint32_t *>(clock + 0x4C);
+    const uint32_t counter = *reinterpret_cast<uint32_t *>(clock + 0x50);
+    seed = seed * 0x6C078965u + 1;
+    *reinterpret_cast<uint32_t *>(clock + 0x50) = counter + 1;
+    *reinterpret_cast<uint32_t *>(clock + 0x4C) = seed;
+    const uint32_t draw = (seed >> 16) & 3;
+    const int value = 4 + (self.RawByte(0x2D) != 3 ? 0x1B : 0) - static_cast<int>(draw);
+    settler->SetTaskByManager(value);
+}
+
+/* the rival case (0x45ECAB): the rival target of the settler's owner group at the settler's position; a target (word +0x22)
+   takes the goal, the direction and, when the settler's state is 3, the sender block; without one, the default */
+static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object,
+                        int found, uint32_t base, bool flag);
+
+static void CaseRival(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object)
+{
+    const uint8_t *s = reinterpret_cast<const uint8_t *>(settler);
+    const int rival = FindRivalTarget(s[0x20] >> 4, game::MapPosition(static_cast<int>(*reinterpret_cast<const uint32_t *>(s + 0x18))));
+    if (rival <= 0) {
+        DefaultTask(self, settler);
+        return;
+    }
+    AttachFound(self, settler, object, rival, 0x00731E40u, false);
+}
+
+/* the found object (0x45ECCE, shared by the rival and the neighbour-with-delay cases): the goal byte and the direction
+   (HexDirection of the target minus the settler), then the goal (index 3 when the flag is set, else index 1 and, for the
+   settler's state 3, the sender block) */
+static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object,
+                        int found, uint32_t base, bool flag)
+{
+    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
+    const uint8_t cl = SettlerGoalByte(s);
+    self.word22 = static_cast<uint16_t>(found);
+    self.RawByte(0x2F) = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(base)) + cl);
+
+    const uint32_t settlerPos = *reinterpret_cast<const uint32_t *>(s + 0x18);
+    const uint32_t targetPos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(g_objects[found]) + 0x18);
+    s[0x44] = static_cast<uint8_t>(util::HexDirection(PosX(targetPos) - PosX(settlerPos), PosY(targetPos) - PosY(settlerPos)));
+
+    if (flag) {
+        game::roles::GoalTable::SendIndexed(settler, 3);
+        return;
+    }
+    game::roles::GoalTable::SendIndexed(settler, 1);
+    if ((*reinterpret_cast<const uint32_t *>(s + 0x14) & 0xF) == 3)
+        SendToSender(self, settler, object, 0);
+    (void)object;
+}
+
+/* the third case (0x45EDBC): a neighbour building (the team table entry 0x731E50); the flag is set when the settler's
+   kind byte at 0x72E0B4 is 3; without a building, the tick delay (field30 + 45) decides between the default and the
+   notification of the role */
+static void CaseThird(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object)
+{
+    const uint8_t *s = reinterpret_cast<const uint8_t *>(settler);
+    const int nb = FindNeighbourBuilding(s[0x20] >> 4, *reinterpret_cast<const uint32_t *>(s + 0x18));
+    const uint16_t wordC = *reinterpret_cast<const uint16_t *>(s + 0x0C);
+    const bool flag = *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E0B4u + wordC)) == 3;
+    if (nb > 0) {
+        AttachFound(self, settler, object, nb, 0x00731E50u, flag);
+        return;
+    }
+    const uint32_t threshold = self.field30 + 0x2D;
+    const uint8_t *clock = reinterpret_cast<const uint8_t *>(GAME_VAR(void *, 0x00A32A04));
+    if (*reinterpret_cast<const uint32_t *>(clock + 0x20) < threshold) {
+        DefaultTask(self, settler);
+        return;
+    }
+    self.NotifyTargetRole(settler);
+}
+
+/* 0x45EB00 (virtual slot 6; thiscall, one argument: the settler; ret 4). See the header. */
+void CTowerSoldier::Slot6(game::simulation::ObjectBase *settler)
+{
+    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
+    if (state == 16) {
+        /* state 16 with a target: the target's value and, for the local player's target, an alert; then the tick */
+        game::simulation::ObjectBase *target = g_objects[word22];
+        if (target != nullptr && (*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(target) + 0x14) & 0x2000000) != 0) {
+            const uint32_t owner = s[0x20] >> 4;
+            const uint32_t tableValue = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x007964F8u + 4392u * owner));
+            const int value = static_cast<int>(tableValue * RawByte(0x2F) + 0x7F) >> 8;
+            uint8_t *t = reinterpret_cast<uint8_t *>(target);
+            const uint32_t targetOwner = t[0x20] >> 4;
+            if (targetOwner == *reinterpret_cast<const uint32_t *>(0x007D2080)) {
+                const uint32_t pos = *reinterpret_cast<const uint32_t *>(t + 0x18);
+                reinterpret_cast<game::simulation::AlertSlots *>(0x007792F8)->Add(PosX(pos), PosY(pos));
+            }
+            ((void(CC_THISCALL *)(void *, int, int))VFUNC(target, 7))(target, value, static_cast<int>(owner));
+            field30 = *reinterpret_cast<const uint32_t *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x20);
+        }
+    } else if (state != 17) {
+        return;
+    }
+
+    /* the switch on the byte +0x2D */
+    game::simulation::ObjectBase *object = g_objects[word20];
+    const uint8_t sub = RawByte(0x2D);
+    if (sub > 3) {
+        DefaultTask(*this, settler);
+        return;
+    }
+    switch (sub) {
+    case 0:
+        return;
+    case 1: {
+        /* a neighbour building of the role's object (+0x48 as the position); none: the rival case */
+        const uint8_t *o = reinterpret_cast<const uint8_t *>(object);
+        const int nb = FindNeighbourBuilding(o[0x20] >> 4, *reinterpret_cast<const uint32_t *>(o + 0x48));
+        if (nb > 0)
+            CaseNeighbour(*this, settler, object, nb);
+        else
+            CaseRival(*this, settler, object);
+        return;
+    }
+    case 2:
+        CaseRival(*this, settler, object);
+        return;
+    default:
+        CaseThird(*this, settler, object);
+        return;
+    }
+}
+
 } /* namespace settlers */
 } /* namespace roles */
 } /* namespace game */
@@ -530,6 +732,20 @@ CC_THISCALL game::roles::settlers::CTowerSoldier *S4R_CTowerSoldier_ScalarDelete
     game::roles::settlers::CTowerSoldier *result = self->ScalarDelete(flags);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* hook entry: 0x45EB00 (see Slot6) */
+CC_THISCALL void S4R_CTowerSoldier_Slot6(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler)
+{
+    self->Slot6(settler);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x45EF30 (see NotifyTargetRole) */
+CC_THISCALL void S4R_CTowerSoldier_NotifyTargetRole(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler)
+{
+    self->NotifyTargetRole(settler);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* hook entry: 0x45EF60 (see CTowerSoldier::FindWalkerTarget) */

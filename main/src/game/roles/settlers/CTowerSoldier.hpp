@@ -91,6 +91,19 @@ public:
        kind (byte +0x20 >> 4), positioned at (-1, 0). The same as CSlaveRole::CreateWalk. */
     game::movement::CWalking *CreateWalk(game::simulation::ObjectBase *settler);
 
+    /* 0x45EB00 (virtual slot 6, thiscall, one argument: the settler; ret 4): the state machine of the role. State 16 with a
+       target (word +0x22, flag 0x2000000 at its +0x14) sends the value of the settler's building table to the target
+       (virtual slot 7) and, when the target belongs to the local player, adds an alert (AlertSlots::Add), then stores the
+       tick in +0x30. State 16 and 17 switch on the byte +0x2D: 0 does nothing, 1 takes a neighbour building (else the
+       rival case), 2 takes a rival target, 3 takes a building or a walker cell after a delay (field30 + 45 ticks). Other
+       values, and the default, send the settler its own goal (state 16) or a random task (state 17). Bug of the original
+       kept: the object of word +0x20 is read without a null check. */
+    void Slot6(game::simulation::ObjectBase *settler);
+
+    /* 0x45EF30 (thiscall, one argument: the settler; ret 4): word +0x22 is cleared, then the role of the object at word
+       +0x20 (its +0x58 pointer) gets the settler's word +8 through its virtual slot 19. */
+    void NotifyTargetRole(game::simulation::ObjectBase *settler);
+
     uint32_t field30;   /* +0x30 (the first field of the class itself; the base is 0x30 bytes): unsigned, read by the stream constructor */
 };
 
@@ -128,5 +141,7 @@ uint8_t CC_THISCALL S4R_CTowerSoldier_FindWalkerTarget(game::roles::settlers::CT
 void CC_THISCALL S4R_CTowerSoldier_Slot3(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CTowerSoldier_Reset(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 game::movement::CWalking *CC_THISCALL S4R_CTowerSoldier_CreateWalk(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CTowerSoldier_Slot6(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
+void CC_THISCALL S4R_CTowerSoldier_NotifyTargetRole(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 
 #endif /* S4R_CTOWERSOLDIER_HPP */

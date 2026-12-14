@@ -2103,6 +2103,8 @@ static const hooks::Hook kHooks[] = {
     {0x0045F320, {0x83, 0xEC, 0x0C, 0x8B, 0x44}, (void *)S4R_FindRivalTarget, "FindRivalTarget"},
     {0x0045EF60, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CTowerSoldier_FindWalkerTarget, "CTowerSoldier::FindWalkerTarget"},
     {0x0045F030, {0x8B, 0x44, 0x24, 0x08, 0x53}, (void *)S4R_CTowerSoldier_Slot14, "CTowerSoldier::ConvertEventIntoGoal"},
+    {0x0045EB00, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CTowerSoldier_Slot6, "CTowerSoldier::Slot6"},
+    {0x0045EF30, {0x33, 0xC0, 0x56, 0x66, 0x8B}, (void *)S4R_CTowerSoldier_NotifyTargetRole, "CTowerSoldier::NotifyTargetRole"},
     {0x00487F60, {0x83, 0xEC, 0x08, 0xA1, 0x04}, (void *)S4R_AlertSlots_Add, "AlertSlots::Add"},
     {0x0051C3E0, {0x83, 0xEC, 0x0C, 0x8B, 0x15}, (void *)S4R_BlockList_Collect, "game::map::BlockList::Collect"},
     {0x0051CA50, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_CWalkingCells_HasOtherGroupNear, "CWalkingCells::HasOtherGroupNear"},
