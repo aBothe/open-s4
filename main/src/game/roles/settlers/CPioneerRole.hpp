@@ -8,6 +8,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
+#include "game/EntityTaskList.hpp"
 
 /* CPioneerRole.cpp */
 
@@ -25,7 +26,7 @@ public:
     /* 0x450F80 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor (the save load).
        ISelectableSettlerRole::Load (0x452CC0) first, the byte +0x40 from the stale stream slot (BUGS.md row 140), the list
        sentinel at +0x44, the dword +0x48 = 0, the vtable 0x5C7CB0, the version 1 check (settler exception), the ints +0x30
-       to +0x3C, the entries via ReadEntityObject and PushBackEntity (ISettlerRole.hpp; +0x48 counts them), byteC.
+       to +0x3C, the entries via ReadEntityObject and EntityTaskList::PushBack (the list counts them), byteC.
        The EH cleanup frame of the original (0x5B35E3) is not rebuilt. */
     CPioneerRole &Load(msvc6::IStream &stream);
 
@@ -42,16 +43,12 @@ public:
     int      dword34;    /* +0x34: the y of the work place */
     int      dword38;    /* +0x38: a counter of the 0xD state (limit 0x1C) */
     int      dword3C;    /* +0x3C: the tiles walked by the counter (added 0x20 per step) */
-    uint8_t  byte40;     /* +0x40: copied from an unwritten frame byte by the constructor (BUGS.md row 138); 0 */
-    void    *list44;     /* +0x44: the list sentinel of the constructor (game_new(0x20), the element points to itself) */
-    int      dword48;    /* +0x48: zero from the constructor */
+    game::simulation::EntityTaskList queue; /* +0x40: the role's task list */
 };
 
 static_assert(offsetof(CPioneerRole, dword30) == 0x30, "dword30");
 static_assert(offsetof(CPioneerRole, dword3C) == 0x3C, "dword3C");
-static_assert(offsetof(CPioneerRole, byte40) == 0x40, "byte40");
-static_assert(offsetof(CPioneerRole, list44) == 0x44, "list44");
-static_assert(offsetof(CPioneerRole, dword48) == 0x48, "dword48");
+static_assert(offsetof(CPioneerRole, queue) == 0x40, "queue");
 
 }
 }

@@ -59,10 +59,10 @@ CPioneerRole *CPioneerRole::Construct()
     char *s = reinterpret_cast<char *>(this);
     /* the original copies the byte [esp+0x0B] of its frame into +0x40; no instruction writes that slot, so the value is
        undefined (BUGS.md row 138). The rebuild stores 0. */
-    *(uint8_t *)(s + 0x40) = 0;
+    queue.allocator = 0;
     void *sentinel = InitListSentinel(game_new(0x20));
-    *(void **)(s + 0x44) = sentinel;
-    *(uint32_t *)(s + 0x48) = 0;
+    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(sentinel);
+    queue.size = 0;
     *(int32_t *)(s + 0x30) = -1;
     *(int32_t *)(s + 0x34) = -1;
     *(uint32_t *)(s + 0x38) = 0;
@@ -78,10 +78,10 @@ CPioneerRole *CPioneerRole::Construct()
 CPioneerRole &CPioneerRole::Load(msvc6::IStream &stream)
 {
     ISelectableSettlerRole::Load(stream);
-    byte40 = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
+    queue.allocator = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
 
-    list44 = InitListSentinel(game_new(0x20));
-    dword48 = 0;
+    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
+    queue.size = 0;
     *reinterpret_cast<void **>(this) = (void *)0x005C7CB0;
 
     unsigned version = 0;
@@ -97,9 +97,8 @@ CPioneerRole &CPioneerRole::Load(msvc6::IStream &stream)
     unsigned count = 0;
     stream >> &count;
     for (unsigned i = 0; i < count; ++i) {
-        void *entity = game::roles::ReadEntityObject(stream);
-        game::roles::PushBackEntity(list44, entity);
-        ++dword48;
+        game::simulation::CEntityTask *entity = game::roles::ReadEntityObject(stream);
+        queue.PushBack(entity);
     }
 
     byteC = game::roles::ReadByteField(stream);

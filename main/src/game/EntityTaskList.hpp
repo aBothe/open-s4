@@ -19,6 +19,9 @@ struct EntityTaskList {
        the sentinel); returns it */
     EntityTaskNode *InsertBefore(EntityTaskNode *where, const CEntityTask *value);
 
+    /* InsertBefore the sentinel: the new node is the last one (as the settler roles' loaders do) */
+    void PushBack(const CEntityTask *value) { InsertBefore(sentinel, value); }
+
     /* 0x447500 (thiscall: out, where; ret 8): the node is unlinked and freed; returns the node after it */
     EntityTaskNode *Erase(EntityTaskNode *where);
 
@@ -26,7 +29,9 @@ struct EntityTaskList {
        returns last */
     EntityTaskNode *EraseRange(EntityTaskNode *first, EntityTaskNode *last);
 
-    uint32_t allocator;       /* +0x00: the MSVC6 std::list's allocator (not used) */
+    uint8_t allocator;        /* +0x00: the MSVC6 std::list's allocator, a byte of no use (the original often leaves it
+                                 unset, BUGS.md rows 138 and 140) */
+    uint8_t pad01[3];
     EntityTaskNode *sentinel; /* +0x04: its head node: next is the first task, prev the last */
     uint32_t size;         /* +0x08 */
 };

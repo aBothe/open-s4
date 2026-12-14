@@ -216,11 +216,8 @@ uint8_t ReadByteField(msvc6::IStream &stream);
 
 /* one entry of a loaded entity list: the persistence registry reads an object of the stream (0x4088D0, cdecl) and the RTTI
    cast to CEntityTask (0x5B03B0) gives its CEntityTask (the type descriptors 0x626890 and 0x626D38). */
-void *ReadEntityObject(msvc6::IStream &stream);
+game::simulation::CEntityTask *ReadEntityObject(msvc6::IStream &stream);
 
-/* 0x447470 (the list insert of the loaders, std::list::push_back on the head sentinel): a node is added before head (at the
-   end of the list), its entry is the copy of entity. The caller counts the entry. */
-void PushBackEntity(void *head, const void *entity);
 
 }
 }

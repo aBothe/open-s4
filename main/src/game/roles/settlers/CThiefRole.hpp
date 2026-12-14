@@ -19,6 +19,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
+#include "game/EntityTaskList.hpp"
 
 /* CThiefRole.cpp */
 
@@ -26,7 +27,7 @@ namespace game {
 namespace roles {
 namespace settlers {
 
-/* the thief's list (list34) uses the entity list node of game::roles (EntityListNode, ISettlerRole.hpp) */
+/* the thief's list (queue) is an EntityTaskList */
 
 class CThiefRole : public ISelectableSettlerRole {
 public:
@@ -101,10 +102,7 @@ public:
     void HandleEvent(game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 
     /* the role's own fields (from +0x30) */
-    uint8_t  kind30;     /* +0x30: the kind byte (the loader constructor takes it from its argument; the default constructor leaves it 0, BUGS.md row 138) */
-    uint8_t  pad31[3];   /* +0x31 to +0x33 */
-    void    *list34;     /* +0x34: the list head (a 0x20-byte node with self pointers) */
-    uint32_t count38;    /* +0x38: the number of entries of the list */
+    game::simulation::EntityTaskList queue; /* +0x30: the role's task list */
     int      count3C;    /* +0x3C: a counter of the thief (0 after the constructor and the assign; the walk uses it) */
     uint8_t  carry40;    /* +0x40: the carry flag: the cell mark of the release is set while it is non-zero */
 };
@@ -112,9 +110,7 @@ public:
 /* the class adds fields to ISettlerRole (which has fields), so it is not standard layout; the offsets are the original's */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
-static_assert(offsetof(CThiefRole, kind30) == 0x30, "kind30");
-static_assert(offsetof(CThiefRole, list34) == 0x34, "list34");
-static_assert(offsetof(CThiefRole, count38) == 0x38, "count38");
+static_assert(offsetof(CThiefRole, queue) == 0x30, "queue");
 static_assert(offsetof(CThiefRole, count3C) == 0x3C, "count3C");
 static_assert(offsetof(CThiefRole, carry40) == 0x40, "carry40");
 #pragma clang diagnostic pop

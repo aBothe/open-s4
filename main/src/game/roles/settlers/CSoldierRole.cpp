@@ -16,6 +16,7 @@
 #include "s4.h"
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "game/roles/CWarriorBehavior.hpp"
+#include "game/EntityTaskList.hpp"
 
 /* the soldier's type id (slot 0, 0x45B2A0 reads it) */
 #define SOLDIER_TYPE_ID  GAME_VAR(int, 0x0062BF80)
@@ -24,6 +25,7 @@
 /* the byte copied into +0x49 by the constructor (the owner is not known) */
 #define SOLDIER_FLAG_49  GAME_VAR(uint8_t, 0x00731E18)
 /* the vtables of the soldier: the primary one at +0, the ISettlerRole part at +0x30 (RTTI offset 48) */
+#define SOLDIER_LIST_OFFSET 0x54 /* the soldier's task list (EntityTaskList) */
 #define SOLDIER_VTABLE_PRIMARY    0x005C967C
 #define SOLDIER_VTABLE_SECONDARY  0x005C9664
 /* the offset of the warrior behaviour mixin in the soldier */
@@ -41,10 +43,10 @@ CSoldierRole *CSoldierRole::Construct()
     game::roles::ISelectableSettlerRole::Construct();
     char *s = reinterpret_cast<char *>(this);
     reinterpret_cast<game::roles::CWarriorBehavior *>(s + SOLDIER_MIXIN_OFFSET)->Construct();
-    *(uint8_t *)(s + 0x54) = 0;
-    void *sentinel = InitListSentinel(game_new(0x20));
-    *(void **)(s + 0x58) = sentinel;
-    *(uint32_t *)(s + 0x5C) = 0;
+    game::simulation::EntityTaskList &queue = *reinterpret_cast<game::simulation::EntityTaskList *>(s + SOLDIER_LIST_OFFSET);
+    queue.allocator = 0;
+    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
+    queue.size = 0;
     *(void **)s = (void *)SOLDIER_VTABLE_PRIMARY;
     *(void **)(s + SOLDIER_MIXIN_OFFSET) = (void *)SOLDIER_VTABLE_SECONDARY;
     *(uint8_t *)(s + 0x48) = 0;
@@ -72,11 +74,11 @@ CSoldierRole &CSoldierRole::Load(msvc6::IStream &stream)
     char *s = reinterpret_cast<char *>(this);
     game::roles::ISelectableSettlerRole::Load(stream);
     reinterpret_cast<game::roles::CWarriorBehavior *>(s + SOLDIER_MIXIN_OFFSET)->Construct();
-    *(uint8_t *)(s + 0x54) = (uint8_t)(uintptr_t)&stream;
+    game::simulation::EntityTaskList &queue = *reinterpret_cast<game::simulation::EntityTaskList *>(s + SOLDIER_LIST_OFFSET);
+    queue.allocator = (uint8_t)(uintptr_t)&stream;
 
-    void *head = InitListSentinel(game_new(0x20));
-    *(void **)(s + 0x58) = head;
-    *(uint32_t *)(s + 0x5C) = 0;
+    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
+    queue.size = 0;
     *(void **)s = (void *)SOLDIER_VTABLE_PRIMARY;
     *(void **)(s + SOLDIER_MIXIN_OFFSET) = (void *)SOLDIER_VTABLE_SECONDARY;
     *(uint32_t *)(s + 0x50) = 0;
@@ -92,9 +94,8 @@ CSoldierRole &CSoldierRole::Load(msvc6::IStream &stream)
     unsigned count = 0;
     stream >> &count;
     for (unsigned i = 0; i < count; ++i) {
-        void *entity = game::roles::ReadEntityObject(stream);
-        game::roles::PushBackEntity(*(void **)(s + 0x58), entity); /* at the end of the list, before the sentinel */
-        ++*(uint32_t *)(s + 0x5C);
+        game::simulation::CEntityTask *entity = game::roles::ReadEntityObject(stream);
+        queue.PushBack(entity); /* at the end of the list */
     }
 
     *(uint8_t *)(s + 0x0C) = game::roles::ReadByteField(stream);

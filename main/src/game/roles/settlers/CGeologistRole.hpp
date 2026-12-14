@@ -11,6 +11,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
+#include "game/EntityTaskList.hpp"
 
 /* CGeologistRole.cpp */
 
@@ -28,7 +29,7 @@ public:
     /* 0x44CA90 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor (the save load).
        ISelectableSettlerRole::Load (0x452CC0) first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the list
        sentinel, the vtable 0x5C7424, the version 1 check (settler exception), the entries via ReadEntityObject and
-       PushBackEntity (ISettlerRole.hpp), byteC, and the ints +0x3C to +0x4C (not +0x50, which only BeginWalk sets). */
+       EntityTaskList::PushBack, byteC, and the ints +0x3C to +0x4C (not +0x50, which only BeginWalk sets). */
     CGeologistRole &Load(msvc6::IStream &stream);
 
     /* 0x44C950 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x629B9C) */
@@ -62,9 +63,7 @@ public:
     uint16_t &Word2C();
 
     /* the fields after the settler role's 0x30 bytes (constructor 0x44C8D0, the save 0x44CBD0) */
-    uint8_t  byte30;        /* +0x30: copied from an unwritten frame byte by the constructor (BUGS.md row 138); 0 */
-    void    *listHead;      /* +0x34: the list of the geologist's entries (the sentinel node, original) */
-    int      listCount;     /* +0x38: the number of list entries (the destructor clears it) */
+    game::simulation::EntityTaskList queue; /* +0x30: the role's task list */
     int      field3C;       /* +0x3C: cleared by BeginWalk, written by the walk (original) */
     int      field40;       /* +0x40: cleared by BeginWalk */
     int      field44;       /* +0x44: cleared by BeginWalk */
@@ -76,9 +75,7 @@ public:
 /* the class adds fields to ISettlerRole (which has fields), so it is not standard layout; the offsets are the original's */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
-static_assert(offsetof(CGeologistRole, byte30) == 0x30, "byte30");
-static_assert(offsetof(CGeologistRole, listHead) == 0x34, "listHead");
-static_assert(offsetof(CGeologistRole, listCount) == 0x38, "listCount");
+static_assert(offsetof(CGeologistRole, queue) == 0x30, "queue");
 static_assert(offsetof(CGeologistRole, field3C) == 0x3C, "field3C");
 static_assert(offsetof(CGeologistRole, field40) == 0x40, "field40");
 static_assert(offsetof(CGeologistRole, field44) == 0x44, "field44");

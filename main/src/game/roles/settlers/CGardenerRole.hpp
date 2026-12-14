@@ -11,6 +11,7 @@
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
+#include "game/EntityTaskList.hpp"
 
 /* CGardenerRole.cpp */
 
@@ -28,7 +29,7 @@ public:
     /* 0x44B730 (thiscall, one argument: the stream; ret 4; returns this): the stream constructor. ISelectableSettlerRole::Load
        (0x452CC0) first; then the byte +0x30 from the stream argument's stack slot (BUGS.md row 140: the low byte of the stream
        pointer); the queue sentinel at +0x34; the count +0x38 = 0; the vtable 0x5C72C8; the version (unsigned) must be 1, else
-       the settler exception; the count (unsigned) of the entries (each: ReadEntityObject, PushBackEntity); the byte +0x0C
+       the settler exception; the count (unsigned) of the entries (each: ReadEntityObject, EntityTaskList::PushBack); the byte +0x0C
        (byteC, a 16-bit value); the ints +0x3C, +0x40, +0x44, +0x48, +0x4C, +0x50. The EH cleanup frame of the original
        (0x5B3413) is not rebuilt: it only frees a partly read queue when a read throws (see README). */
     CGardenerRole &Load(msvc6::IStream &stream);
@@ -61,9 +62,7 @@ public:
     struct Fields {
         /* the queue of the role: a list of the settler's walk (the settler's +0x58 points to this struct, its +0x5C is the
            current node) */
-        uint8_t queueFlag;  /* +0x30: the flag byte of the queue (copied from an unwritten frame byte by the constructor, BUGS.md row 138; 0) */
-        void   *queueList;  /* +0x34: the sentinel node of the list (node[0] = next, node[1] = prev) */
-        int     queueCount; /* +0x38: the number of entries of the list */
+        game::simulation::EntityTaskList queue; /* +0x30: the role's task list */
         int     targetX;    /* +0x3C: the target cell x (set by the handler, zeroed by Start) */
         int     targetY;    /* +0x40: the target cell y (set by the handler, zeroed by Start) */
         int     cellX;      /* +0x44: the cell mark x (-1 = none); the release clears its bit (ROLE_CELL_BIT_RELEASE) */
@@ -76,9 +75,7 @@ public:
 };
 
 static_assert(sizeof(CGardenerRole::Fields) == 0x24, "the fields are 0x24 bytes: +0x30 to +0x54");
-static_assert(offsetof(CGardenerRole::Fields, queueFlag) == 0x00, "queueFlag at +0x30");
-static_assert(offsetof(CGardenerRole::Fields, queueList) == 0x04, "queueList at +0x34");
-static_assert(offsetof(CGardenerRole::Fields, queueCount) == 0x08, "queueCount at +0x38");
+static_assert(offsetof(CGardenerRole::Fields, queue) == 0x00, "queue at +0x30");
 static_assert(offsetof(CGardenerRole::Fields, targetX) == 0x0C, "targetX at +0x3C");
 static_assert(offsetof(CGardenerRole::Fields, targetY) == 0x10, "targetY at +0x40");
 static_assert(offsetof(CGardenerRole::Fields, cellX) == 0x14, "cellX at +0x44");

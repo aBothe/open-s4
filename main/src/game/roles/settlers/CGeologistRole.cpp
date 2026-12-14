@@ -35,10 +35,10 @@ CGeologistRole *CGeologistRole::Construct()
     char *s = reinterpret_cast<char *>(this);
     /* the original copies the byte [esp+0x07] of its own frame into +0x30; no instruction writes that slot, so the value is
        undefined (BUGS.md row 138). The rebuild stores 0. */
-    *(uint8_t *)(s + 0x30) = 0;
+    queue.allocator = 0;
     void *sentinel = InitListSentinel(game_new(0x20));
-    *(void **)(s + 0x34) = sentinel;
-    *(int32_t *)(s + 0x38) = 0;
+    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(sentinel);
+    queue.size = 0;
     *(void **)s = (void *)0x005C7424;
     return this;
 }
@@ -49,10 +49,10 @@ CGeologistRole *CGeologistRole::Construct()
 CGeologistRole &CGeologistRole::Load(msvc6::IStream &stream)
 {
     ISelectableSettlerRole::Load(stream);
-    byte30 = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
+    queue.allocator = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
 
-    listHead = InitListSentinel(game_new(0x20));
-    listCount = 0;
+    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
+    queue.size = 0;
     *reinterpret_cast<void **>(this) = (void *)0x005C7424;
 
     unsigned version = 0;
@@ -63,9 +63,8 @@ CGeologistRole &CGeologistRole::Load(msvc6::IStream &stream)
     unsigned count = 0;
     stream >> &count;
     for (unsigned i = 0; i < count; ++i) {
-        void *entity = game::roles::ReadEntityObject(stream);
-        game::roles::PushBackEntity(listHead, entity);
-        ++listCount;
+        game::simulation::CEntityTask *entity = game::roles::ReadEntityObject(stream);
+        queue.PushBack(entity);
     }
 
     byteC = game::roles::ReadByteField(stream);

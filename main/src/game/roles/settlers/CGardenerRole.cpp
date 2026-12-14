@@ -41,10 +41,9 @@ CGardenerRole *CGardenerRole::Construct()
     char *s = reinterpret_cast<char *>(this);
     /* the original copies the byte [esp+0x07] of its own frame into +0x30; no instruction writes that slot, so the value is
        undefined (BUGS.md row 138). The rebuild stores 0. */
-    fields.queueFlag = 0;
-    void *sentinel = InitListSentinel(game_new(0x20));
-    fields.queueList = sentinel;
-    fields.queueCount = 0;
+    fields.queue.allocator = 0;
+    fields.queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
+    fields.queue.size = 0;
     *(void **)s = (void *)0x005C72C8;
     return this;
 }
@@ -63,10 +62,10 @@ CGardenerRole *CGardenerRole::Construct()
 CGardenerRole &CGardenerRole::Load(msvc6::IStream &stream)
 {
     ISelectableSettlerRole::Load(stream);
-    fields.queueFlag = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
+    fields.queue.allocator = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
 
-    fields.queueList = InitListSentinel(game_new(0x20));
-    fields.queueCount = 0;
+    fields.queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
+    fields.queue.size = 0;
     *reinterpret_cast<void **>(this) = (void *)0x005C72C8;
 
     unsigned version = 0;
@@ -77,9 +76,8 @@ CGardenerRole &CGardenerRole::Load(msvc6::IStream &stream)
     unsigned count = 0;
     stream >> &count;
     for (unsigned i = 0; i < count; ++i) {
-        void *entity = game::roles::ReadEntityObject(stream);
-        game::roles::PushBackEntity(fields.queueList, entity);
-        ++fields.queueCount;
+        game::simulation::CEntityTask *entity = game::roles::ReadEntityObject(stream);
+        fields.queue.PushBack(entity);
     }
 
     byteC = game::roles::ReadByteField(stream);
@@ -121,9 +119,9 @@ void CGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
     char *s = reinterpret_cast<char *>(settler);
     settler->Reregister();
 
-    if (fields.queueCount != 0) {
+    if (fields.queue.size != 0) {
         *reinterpret_cast<uint16_t *>(s + SETTLER_MARK_WORD) = 0xFFFF;
-        MovingOf(settler).taskList = reinterpret_cast<game::simulation::EntityTaskList *>(&fields.queueFlag);
+        MovingOf(settler).taskList = &fields.queue;
     }
 
     game::simulation::EntityTaskList *ref = MovingOf(settler).taskList;

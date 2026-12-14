@@ -106,10 +106,10 @@ CPriestRole *CPriestRole::ScalarDelete(unsigned flags)
 CPriestRole &CPriestRole::Load(msvc6::IStream &stream)
 {
     ISelectableSettlerRole::Load(stream);
-    kind30 = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
+    queue.allocator = (uint8_t)(uintptr_t)&stream; /* bug of the original kept (BUGS.md row 140) */
 
-    list34 = InitListSentinel(game_new(0x20));
-    count38 = 0;
+    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(InitListSentinel(game_new(0x20)));
+    queue.size = 0;
     target3C = -1;
     *reinterpret_cast<void **>(this) = (void *)0x005C7E0C;
 
@@ -123,9 +123,8 @@ CPriestRole &CPriestRole::Load(msvc6::IStream &stream)
     unsigned count = 0;
     stream >> &count;
     for (unsigned i = 0; i < count; ++i) {
-        void *entity = game::roles::ReadEntityObject(stream);
-        game::roles::PushBackEntity(list34, entity);
-        ++count38;
+        game::simulation::CEntityTask *entity = game::roles::ReadEntityObject(stream);
+        queue.PushBack(entity);
     }
     return *this;
 }

@@ -13,6 +13,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
+#include "game/EntityTaskList.hpp"
 
 /* CPriestRole.cpp */
 
@@ -33,7 +34,7 @@ public:
        ISelectableSettlerRole::Load (0x452CC0) first, the byte +0x30 from the stale stream slot (BUGS.md row 140), the list
        sentinel at +0x34, the count +0x38 = 0, the target +0x3C = -1, the vtable 0x5C7E0C. The version (unsigned) must be 1 or
        2, else the settler exception; version 2 reads the target (int) into +0x3C. Then the count (unsigned) and the entries
-       via ReadEntityObject and PushBackEntity (ISettlerRole.hpp; +0x38 counts them). The EH cleanup frame of the original
+       via ReadEntityObject and EntityTaskList::PushBack (the list counts them). The EH cleanup frame of the original
        (0x5B3634) is not rebuilt. */
     CPriestRole &Load(msvc6::IStream &stream);
 
@@ -64,19 +65,14 @@ public:
     uint32_t Slot0Value() const;
 
     /* the role's own fields (from +0x30; +0x18 to +0x2C are the ISettlerRole fields) */
-    uint8_t  kind30;     /* +0x30: the kind byte given by the factory (the argument of the constructor 0x451EC0 and 0x456170) */
-    uint8_t  pad31[3];   /* +0x31 to +0x33 */
-    void    *list34;     /* +0x34: the list head of the constructor (a 0x20-byte node with self pointers) */
-    uint32_t count38;    /* +0x38: the number of entries of the list (0 in the constructor) */
+    game::simulation::EntityTaskList queue; /* +0x30: the role's task list */
     int      target3C;   /* +0x3C: the index of the current target; -1 = none (the constructor sets -1) */
 };
 
 /* the class adds fields to ISettlerRole (which has fields), so it is not standard layout; the offsets are the original's */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
-static_assert(offsetof(CPriestRole, kind30) == 0x30, "kind30");
-static_assert(offsetof(CPriestRole, list34) == 0x34, "list34");
-static_assert(offsetof(CPriestRole, count38) == 0x38, "count38");
+static_assert(offsetof(CPriestRole, queue) == 0x30, "queue");
 static_assert(offsetof(CPriestRole, target3C) == 0x3C, "target3C");
 #pragma clang diagnostic pop
 static_assert(sizeof(CPriestRole) == 0x40, "the priest role object is allocated with 0x40 bytes (push 0x40 in 0x45614F)");

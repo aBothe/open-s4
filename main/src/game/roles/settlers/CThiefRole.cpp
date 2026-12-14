@@ -95,10 +95,10 @@ CThiefRole *CThiefRole::Construct()
     char *s = reinterpret_cast<char *>(this);
     /* the original copies the byte [esp+0x0B] of its own frame into +0x30; no instruction writes that slot, so the value is
        undefined (BUGS.md row 138). The rebuild stores 0. */
-    kind30 = 0;
+    queue.allocator = 0;
     void *sentinel = InitListSentinel(game_new(0x20));
-    list34 = sentinel;
-    count38 = 0;
+    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(sentinel);
+    queue.size = 0;
     *(void **)s = (void *)0x005C98C0;
     count3C = 0;
     carry40 = 0;
@@ -119,12 +119,12 @@ CThiefRole *CThiefRole::Construct()
 CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
 {
     ISelectableSettlerRole::Load(stream);
-    kind30 = (uint8_t)(uintptr_t)&stream; /* bug of the original kept: an unwritten stack byte (BUGS.md row 140) */
+    queue.allocator = (uint8_t)(uintptr_t)&stream; /* bug of the original kept: an unwritten stack byte (BUGS.md row 140) */
 
     /* the list: a sentinel node that points to itself */
     void *sentinel = InitListSentinel(game_new(0x20));
-    list34 = sentinel;
-    count38 = 0;
+    queue.sentinel = static_cast<game::simulation::EntityTaskNode *>(sentinel);
+    queue.size = 0;
     *reinterpret_cast<void **>(this) = (void *)0x005C98C0;
 
     unsigned version = 0;
@@ -137,9 +137,8 @@ CThiefRole &CThiefRole::Load(msvc6::IStream &stream)
     unsigned count = 0;
     stream >> &count;
     for (unsigned i = 0; i < count; ++i) {
-        void *entity = game::roles::ReadEntityObject(stream);
-        game::roles::PushBackEntity(list34, entity); /* at the end of the list (before the sentinel head) */
-        ++count38;
+        game::simulation::CEntityTask *entity = game::roles::ReadEntityObject(stream);
+        queue.PushBack(entity);
     }
 
     byteC = game::roles::ReadByteField(stream);
@@ -153,9 +152,9 @@ void CThiefRole::ResetQueue(game::simulation::ObjectBase *settler)
 {
     settler->Reregister();
 
-    if (count38 != 0) {
+    if (queue.size != 0) {
         At<uint16_t>(settler, 0x48) = 0xFFFF;   /* the settler's mark word (not named further) */
-        MovingOf(settler).taskList = reinterpret_cast<game::simulation::EntityTaskList *>(&kind30); /* this role's list fields */
+        MovingOf(settler).taskList = &queue;
     }
 
     if (MovingOf(settler).taskList != nullptr) {

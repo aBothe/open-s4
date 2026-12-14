@@ -22,7 +22,6 @@
 
 #define ISETTLER_VTABLE 0x005C67A8   /* the vtable of ISettlerRole (RTTI), stored at +0x00 by the constructor */
 #include "game/ecosector/CEcoSector.hpp"
-#include "game/roles/EntityListNode.hpp"
 #include "game/CEntityTask.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/EntityTaskNode.hpp"
@@ -104,25 +103,11 @@ uint8_t ReadByteField(msvc6::IStream &stream)
 
 /* one entry of an entity list: the persistence registry's reader (0x4088D0), then the RTTI cast of the game (0x5B03B0, cdecl,
    five arguments: the object, the offset 0, the source and destination type descriptors, the isReference flag) */
-void *ReadEntityObject(msvc6::IStream &stream)
+game::simulation::CEntityTask *ReadEntityObject(msvc6::IStream &stream)
 {
     void *obj = S4R_PersistenceRegistry_ReadObject(&stream);
-    return ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)(
+    return ((game::simulation::CEntityTask *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)(
         obj, 0, (const void *)0x00626890 /* CPersistence type info */, (const void *)0x00626D38 /* CEntityTask type info */, 1);
-}
-
-/* the list insert of the loaders (0x447470, std::list::push_back on the head sentinel): the new node goes before head, so it is
-   the last one. Its _Next is head, its _Prev is the old last node; the old last node's _Next and head's _Prev point to it.
-   The entry is copied from the entity (S4R_CEntityTask_Copy). The caller counts the entry. */
-void PushBackEntity(void *headPtr, const void *entity)
-{
-    EntityListNode *head = (EntityListNode *)headPtr;
-    EntityListNode *node = (EntityListNode *)game_new(0x20);
-    node->next = head;
-    node->prev = head->prev;
-    head->prev = node;
-    ((EntityListNode *)node->prev)->next = node;
-    S4R_CEntityTask_Copy(node->entry, entity);
 }
 
 namespace {
