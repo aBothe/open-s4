@@ -18,5 +18,6 @@ class CAIAgentMovingHome : public CAIAgent {
 /* hook entry points (the rebuilt code of CAIAgentMovingHome.cpp; thiscall) */
 game::ai::CAIAgentMovingHome *CC_THISCALL S4R_CAIAgentMovingHome_DeletingDtor(game::ai::CAIAgentMovingHome *self, uint32_t flags); /* 0x512BD0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentMovingHome_DtorBody(game::ai::CAIAgentMovingHome *self);                                              /* 0x512BF0 (ret 0) */
+uint32_t CC_THISCALL S4R_CAIAgentMovingHome_Tick(game::ai::CAIAgentMovingHome *self, uint32_t arg1, uint32_t arg2);              /* 0x506580 (slot 1, ret 8) */
 
 #endif

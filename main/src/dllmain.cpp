@@ -41,6 +41,7 @@
 #include "game/ai/CAIAgentDarkTribeShamans.hpp"
 #include "game/ai/CAIAgentDarkTribeSquadManager.hpp"
 #include "game/ai/AIMapCells.hpp"
+#include "game/ai/AIObjectTable.hpp"
 #include "io/PackedDecoder.hpp"
 #include "msvc6/MsvcListNode.hpp"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
@@ -2555,6 +2556,8 @@ static const hooks::Hook kHooks[] = {
     /* CAIAgentMovingHome: the deleting destructor and the body (the tick 0x506580 is still original) */
     {0x00512BD0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentMovingHome_DeletingDtor, "CAIAgentMovingHome deleting destructor"},
     {0x00512BF0, {0xE9, 0xFB, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentMovingHome_DtorBody, "CAIAgentMovingHome destructor body"},
+    {0x00506580, {0x83, 0xEC, 0x08, 0x8B, 0x41}, (void *)S4R_CAIAgentMovingHome_Tick, "CAIAgentMovingHome::Tick (slot 1)"},
+    {0x005082E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_PackedPosition, "game::ai::ObjectPackedPosition (0x5082E0)"},
 
     /* task forces, group A-C of the remaining classes: CAITaskForce base (game/ai/CAITaskForce.cpp) and the
        CAITaskForceGroup lists (game/ai/CAITaskForceGroup.cpp); the derived task forces are not hooked */

@@ -11,6 +11,8 @@
  */
 #include "s4.h"
 #include "game/ai/CAIAgent.hpp"
+#include "game/ai/AIMapCells.hpp"
+#include "game/ai/AIObjectTable.hpp"
 #include "game/ai/CAIAgentMovingHome.hpp"
 
 using game::ai::CAIAgentMovingHome;
@@ -28,4 +30,77 @@ CAIAgentMovingHome *CC_THISCALL S4R_CAIAgentMovingHome_DeletingDtor(CAIAgentMovi
     if (flags & 1)
         game_delete(self);
     return self;
+}
+
+/* ---- the tick (slot 1, 0x506580) ----
+   Original, the boundary: 0x514760 (the entry's state, thiscall on the entry with 5), 0x513E90 (thiscall on the owner with the
+   entry), and the entry's vtable slots 2, 5 and 8 (the entry's class is not rebuilt). */
+#define FUN_00514760_EntryState ((void (CC_THISCALL *)(void *entry, uint32_t value))0x00514760)
+#define FUN_00513E90_OwnerNotify ((void (CC_THISCALL *)(void *owner, void *entry))0x00513E90)
+
+namespace {
+
+/* the agent's fields (base CAIAgent): the owner at +0x24, the agent's own value at +8 */
+template <typename T>
+T &MHField(void *base, uint32_t offset)
+{
+    return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
+}
+
+/* the cell index of a packed position (x low word, y high word) on the grid of 0x7D8948 */
+uint32_t PackedCell(uint32_t packed)
+{
+    const uint32_t stride = GAME_VAR(uint32_t, 0x007D8948);
+    const int32_t  y = static_cast<int32_t>(packed) >> 16;
+    return static_cast<uint32_t>(y) * stride + (packed & 0xFFFF);
+}
+
+} /* namespace */
+
+/* 0x506580 (ret 8): slot 1, the tick. Returns 0 after the list walk; with no owner count it returns ((+8) * 5 << 13) | 1. */
+uint32_t CC_THISCALL S4R_CAIAgentMovingHome_Tick(CAIAgentMovingHome *self, uint32_t arg1, uint32_t arg2)
+{
+    (void)arg1;
+    (void)arg2;
+    uint8_t *owner = MHField<uint8_t *>(self, 0x24);
+    if (MHField<uint32_t>(owner, 0x98) == 0)
+        return ((MHField<uint32_t>(self, 8) * 5) << 13) | 1;
+
+    uint8_t *entry = MHField<uint8_t *>(owner, 0xCC);
+    if (entry == nullptr)
+        return 0;
+    while (entry != nullptr) {
+        uint8_t *next = MHField<uint8_t *>(entry, 0x24);
+        if (MHField<uint32_t>(entry, 8) == 3) {
+            if (MHField<uint32_t>(entry, 0xC) > 0) {
+                /* the owner's position (+0xF8 and +0xFC) and the cell's high word */
+                const uint32_t ownerPacked = (MHField<uint32_t>(owner, 0xFC) << 16) + MHField<uint32_t>(owner, 0xF8);
+                const uint32_t cellValue = game::ai::MapCellRecordHigh(PackedCell(ownerPacked));
+                /* the chain at +0x14 of the entry: each node's id (a word at +0) and the next node (+0xC) */
+                uint8_t *node = MHField<uint8_t *>(entry, 0x14);
+                uint8_t *mismatch = nullptr;
+                while (node != nullptr) {
+                    const uint32_t id = MHField<uint16_t>(node, 0);
+                    const uint32_t nodeValue =
+                        game::ai::MapCellRecordHigh(PackedCell(game::ai::ObjectPackedPosition(id)));
+                    if (nodeValue != cellValue) {
+                        mismatch = node;
+                        break;
+                    }
+                    node = MHField<uint8_t *>(node, 0xC);
+                }
+                if (mismatch == nullptr) {
+                    FUN_00514760_EntryState(entry, 5);
+                    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))VFUNC(entry, 8))(entry, 0, 0, 0);
+                } else {
+                    ((void (CC_THISCALL *)(void *, void *, uint32_t))VFUNC(entry, 5))(entry, mismatch, 2);
+                    FUN_00513E90_OwnerNotify(owner, entry);
+                }
+            } else if (entry != nullptr) {
+                ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(entry, 2))(entry, 1);
+            }
+        }
+        entry = next;
+    }
+    return 0;
 }
