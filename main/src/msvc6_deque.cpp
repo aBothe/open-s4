@@ -41,6 +41,7 @@ void CC_THISCALL S4R_DequeAdd(msvc6::DequeIterator<uint16_t> *self, int n)  /* 0
     self->Add(n);
 }
 
+void CC_THISCALL S4R_DequeBuyFront(msvc6::DequeRecord<uint16_t> *self) { self->BuyFront(); }
 void CC_THISCALL S4R_DequePopFront(msvc6::DequeRecord<uint16_t> *self)      /* 0x4780A0 */
 {
     self->PopFront();

@@ -20,7 +20,6 @@
 namespace game::simulation {
 
 #define OBJECT_BASE_VTBL ((void *)0x005CBEE0)
-#define OBJECT_MANAGER   GAME_VAR(void *, 0x00A32A2C)   /* CMapObjectMgr (the object system, 0x4767E0 is its method) */
 
 /* 0x4724C0 (thiscall, one argument) */
 ObjectBase *ObjectBase::Construct(int id)
@@ -40,19 +39,18 @@ ObjectBase *ObjectBase::Construct(int id)
     return this;
 }
 
-/* 0x470C70 (thiscall, one argument; ret 4): the result of the object manager's 0x4767E0 (arg, the object's id) goes to
+/* 0x470C70 (thiscall, one argument; ret 4): the slot CMapObjectMgr::RegisterForLogicUpdate answers goes to
    the dword at +0x30 (MovingEntity's logicUpdateSlot) */
 void ObjectBase::RegisterForLogicUpdate(int arg)
 {
-    int result = ((int (CC_THISCALL *)(void *, int, int))0x004767E0)(OBJECT_MANAGER, arg, (int)id);
-    *(int *)((char *)this + 0x30) = result;
+    *(int *)((char *)this + 0x30) = CMapObjectMgr::Current()->RegisterForLogicUpdate(arg, (int)id);
 }
 
 /* 0x470CA0 (thiscall, no arguments; ret 0): the object manager's 0x476940 gets the task at +0x30 and the id; then +0x30 = -1.
    Name a guess from the call (the release partner of RegisterForLogicUpdate). */
 void ObjectBase::UnregisterFromLogicUpdate()
 {
-    S4R_CMapObjectMgr_UnregisterFromLogicUpdate(reinterpret_cast<game::simulation::CMapObjectMgr *>(OBJECT_MANAGER), *(int *)((char *)this + 0x30), (int)id);
+    S4R_CMapObjectMgr_UnregisterFromLogicUpdate(CMapObjectMgr::Current(), *(int *)((char *)this + 0x30), (int)id);
     *(int *)((char *)this + 0x30) = -1;
 }
 

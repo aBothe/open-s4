@@ -16,8 +16,8 @@
  * lists): the begin iterator at +4, the end iterator at +0x14, the map at +0x24 and its slot count at +0x28, the element
  * count at +0x2C.
  *
- * The operator delete of the game (0x5AFEF6, cdecl, one argument) frees blocks and the map. It is called through its
- * address: it is the game's own allocator, a boundary.
+ * The operator new and delete of the game (0x5B0242 and 0x5AFEF6, cdecl, one argument) allocate and free blocks and the
+ * map. They are called through their addresses: the game's own allocator, a boundary.
  */
 #ifndef S4R_MSVC6_DEQUE_H
 #define S4R_MSVC6_DEQUE_H
@@ -33,6 +33,12 @@ namespace msvc6 {
 inline void DequeFree(void *p)
 {
     ((void (CC_CDECL *)(void *))0x005AFEF6)(p);
+}
+
+/* operator new of the game (0x5B0242): the same boundary */
+inline void *DequeAlloc(uint32_t bytes)
+{
+    return ((void *(CC_CDECL *)(uint32_t))0x005B0242)(bytes);
 }
 
 template <class T> struct DequeIterator {
@@ -116,6 +122,65 @@ template <class T> struct DequeRecord {
     {
         return (int)(b.node - a.node) * DequeIterator<T>::BlockElems + (int)(b.cur - b.blockFirst)
              - (int)(a.cur - a.blockFirst);
+    }
+
+    /* 0x477F00 (_Buyfront, thiscall, no arguments; ret 0): a new block in front; begin.cur is left one past the place of the
+       next element. Cases, as the original branches:
+         count == 0                        the block and a map of two slots; both iterators at the block's element 0x401;
+         a free map slot before begin      the new block takes it;
+         one block only and no room        the block moves to the next slot, the new one takes its place;
+         otherwise                         a map of twice the used slots, the used ones copied to its middle. */
+    void BuyFront()
+    {
+        T *block = static_cast<T *>(DequeAlloc(MSVC_DEQUE_BLOCK_BYTES));
+        if (count == 0) {
+            mapSize = 2;
+            map = static_cast<T **>(DequeAlloc(2 * sizeof(T *)));
+            map[1] = block;
+            DequeIterator<T> middle;
+            middle.Init(block + DequeIterator<T>::BlockElems / 2 + 1, &map[1]);
+            begin = middle;
+            end = middle;
+            return;
+        }
+        T **front;
+        if (map < begin.node) {
+            front = begin.node - 1;
+        } else if (end.node == begin.node) {
+            end.node = begin.node + 1;
+            begin.node[1] = *begin.node;
+            front = begin.node;
+        } else {
+            const int used = static_cast<int>(end.node - begin.node) + 1;
+            T **grown = static_cast<T **>(DequeAlloc(static_cast<uint32_t>(2 * used) * sizeof(T *)));
+            T **copied = grown + used / 2;
+            for (int i = 0; i < used; i++)
+                copied[i] = begin.node[i];
+            DequeFree(map);
+            map = grown;
+            mapSize = static_cast<uint32_t>(2 * used);
+            front = copied - 1;
+            *front = block;
+            DequeIterator<T> last;
+            last.Init(end.cur, front + used);
+            end = last;
+        }
+        *front = block;
+        DequeIterator<T> first;
+        first.Init(block + DequeIterator<T>::BlockElems, front);
+        begin = first;
+    }
+
+    /* push_front, inlined in the original: a new block when the deque is empty or begin is at its block's start */
+    void PushFront(T value)
+    {
+        if (count == 0 || begin.cur == begin.blockFirst)
+            BuyFront();
+        T *place = begin.cur - 1;
+        begin.cur = place;
+        if (place)
+            *place = value;
+        count++;
     }
 
     /* 0x4780A0 (pop_front, thiscall, ret 0): the first block is freed; begin moves to the next block. When the deque is
@@ -223,6 +288,7 @@ void CC_THISCALL S4R_DequeDecrement(msvc6::DequeIterator<uint16_t> *self);
 void CC_THISCALL S4R_DequeAdd(msvc6::DequeIterator<uint16_t> *self, int n);
 void CC_THISCALL S4R_DequeIteratorInit(msvc6::DequeIterator<uint16_t> *self, uint16_t *elem, uint16_t **slot);
 void **CC_CDECL S4R_DequeCopyRange(void *const *first, void *const *last, void **out);
+void CC_THISCALL S4R_DequeBuyFront(msvc6::DequeRecord<uint16_t> *self);
 void CC_THISCALL S4R_DequePopFront(msvc6::DequeRecord<uint16_t> *self);
 void CC_THISCALL S4R_DequePopBack(msvc6::DequeRecord<uint16_t> *self);
 void CC_THISCALL S4R_DequeErase(msvc6::DequeRecord<uint16_t> *self, msvc6::DequeIterator<uint16_t> *result,

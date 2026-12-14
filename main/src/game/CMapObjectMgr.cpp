@@ -2,15 +2,59 @@
  * @file CMapObjectMgr.cpp
  * @brief CMapObjectMgr (CMapObjectMgr.hpp): the release path
  * @details
- *   `ReleaseId` (0x455550, Kill of an id without an attacker) and `UnregisterFromLogicUpdate` (0x476940, thiscall, ret 8: the id is erased from the slot's update list, then the object's flag 0x20000000 is cleared). Checked: checkrets 0 mismatches (2179 hooks).
+ *   `RegisterForLogicUpdate` (0x4767E0, thiscall, ret 8), `ReleaseId` (0x455550, Kill of an id without an attacker) and `UnregisterFromLogicUpdate` (0x476940, thiscall, ret 8: the id is erased from the slot's update list, then the object's flag 0x20000000 is cleared). Checked: checkrets 0 mismatches (2179 hooks).
  */
 
 /* game/CMapObjectMgr.cpp - the object manager's calls of the release path (see CMapObjectMgr.hpp). */
 #include "msvc6.h"
 #include "game/CMapObjectMgr.hpp"
 #include "game/CObjectList.hpp"
+#include "util/CTraceRing.hpp"
 
 namespace game::simulation {
+
+/* 0x4767E0 (thiscall, delta and id; ret 8). The trace texts are the game's (they name the two functions). */
+int CMapObjectMgr::RegisterForLogicUpdate(int delta, int id)
+{
+    if (delta <= 0)
+        delta = 1;
+    else if (delta >= 0x20)
+        delta = 0x1F;
+    const int slot = (currentSlot + delta) & 0x1F;
+
+    util::CTraceRing &ring = util::CTraceRing::Instance();
+    ObjectBase *object = CObjectList::Instance()[id];
+    const unsigned kind = static_cast<uint8_t>(object->kind);
+    const unsigned word = object->word0C;
+
+    /* when the last trace line is the logic update of this id, it is replaced by one that says both */
+    const char *format = reinterpret_cast<const char *>(0x0062CA7C); /* "RegisterForLogicUpdate(): id %u, type %u / %u, delta ticks %u" */
+    if (ring.next >= 0) {
+        const int last = (ring.next - 1) & 0x7FF;
+        const util::STraceEntry &entry = ring.entries[last];
+        if (entry.format == reinterpret_cast<const char *>(0x005CC398) /* "LogicUpdate(): id %u, type %u / %u" */
+            && entry.a == static_cast<unsigned>(id)) {
+            ring.next = last;
+            format = reinterpret_cast<const char *>(0x0062CABC); /* "LogicUpdate() + RegisterForLogicUpdate(): ..." */
+        }
+    }
+    if (util::STraceEntry *entry = ring.Next()) {
+        entry->format = format;
+        entry->a = static_cast<unsigned>(id);
+        entry->b = kind;
+        entry->c = word;
+        entry->d = static_cast<unsigned>(delta);
+    }
+
+    /* +0x30: the slot the object is in, -1 for none (MovingEntity::logicUpdateSlot; buildings have it at the same place) */
+    const int old = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(object) + 0x30);
+    if (old != -1 && old != currentSlot)
+        UnregisterFromLogicUpdate(old, id);
+
+    updateLists[slot].PushFront(static_cast<uint16_t>(id));
+    object->field14 |= 0x20000000;
+    return slot;
+}
 
 /* 0x455550 */
 void CMapObjectMgr::ReleaseId(int id)
@@ -40,6 +84,11 @@ void CMapObjectMgr::UnregisterFromLogicUpdate(int slot, int id)
     }
 }
 
+}
+
+int CC_THISCALL S4R_CMapObjectMgr_RegisterForLogicUpdate(game::simulation::CMapObjectMgr *self, int delta, int id)
+{
+    return self->RegisterForLogicUpdate(delta, id);
 }
 
 void CC_THISCALL S4R_CMapObjectMgr_ReleaseId(void *unusedEcx, int id)
