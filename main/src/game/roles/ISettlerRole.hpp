@@ -46,6 +46,14 @@ public:
        otherwise the release of the settler through the role's virtual slot 16 (the -1 event) and false */
     bool CheckGoal(game::simulation::ObjectBase *settler);
 
+    /* 0x459630 (thiscall, two arguments: an object whose position (+0x18) is the start, and an index into the ring table; ret 8):
+       the ring search. The index selects a range [low, high] of the neighbour offsets (the words at 0x66E5B8 and 0x66E5BE, 4 bytes
+       a step); the offsets are tried from high down to low (the pairs of signed bytes at 0x66E6EC / 0x66E6ED, 4 bytes a step). A
+       neighbour cell inside the map (both coordinates below the width at 0x6829A8), in the start cell's sector (the high word of the
+       sector record) and with no bit 0x77 in its flag byte (0x681CF0 + cell) is taken: its position (y high word, x low word) is
+       stored at +0x1C (prevPos) and true is returned. Otherwise false, and +0x1C is not written. The name is a guess from the use. */
+    bool FindCellNear(const game::simulation::ObjectBase *from, int index);
+
     /* 0x452F40 (thiscall, the settler; ret 4): the walk check of the settler roles (CPioneerRole, CPriestRole, CThiefRole).
        False at once when the byte at the settler's queue node + 0x0C is not 7; otherwise true, after the walk (see
        ISettlerRole.cpp) */
@@ -217,6 +225,7 @@ void CC_THISCALL S4R_ISettlerRole_SetTargetPos(game::roles::ISettlerRole *self, 
 void CC_THISCALL S4R_ISettlerRole_SetCursor(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, const uint8_t *record);
 void CC_THISCALL S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value, int unused);
 void CC_THISCALL S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int value);
+uint8_t CC_THISCALL S4R_ISettlerRole_FindCellNear(game::roles::ISettlerRole *self, const game::simulation::ObjectBase *from, int index);
 uint8_t CC_THISCALL S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
 uint8_t CC_THISCALL S4R_ISettlerRole_WalkCheck(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_ISettlerRole_ReleaseKind(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int kind, int flag);

@@ -1210,6 +1210,7 @@ static const hooks::Hook kHooks[] = {
     {0x00467020, {0x83, 0xEC, 0x0C, 0x8B, 0x51}, (void *)S4R_CJobRecordList_InsertN, "CJobRecordList::InsertN"},
     {0x004672F0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CJobRecord_CopyFrom, "CJobRecord::CopyFrom"},
     {0x00444AA0, {0x66, 0x8B, 0x44, 0x24, 0x04}, (void *)S4R_ISettlerRole_SetWord22, "ISettlerRole::SetWord22"},
+    {0x00459630, {0x83, 0xEC, 0x10, 0x8B, 0x44}, (void *)S4R_ISettlerRole_FindCellNear, "ISettlerRole::FindCellNear"},
     {0x00459750, {0x66, 0x83, 0x79, 0x20, 0x00}, (void *)S4R_ISettlerRole_CheckGoal, "ISettlerRole::CheckGoal"},
     {0x00452F40, {0x55, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_ISettlerRole_WalkCheck, "ISettlerRole::WalkCheck"},
     {0x00458CE0, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_ISettlerRole_WalkStep, "ISettlerRole::WalkStep"},

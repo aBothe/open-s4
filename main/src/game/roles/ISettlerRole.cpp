@@ -290,6 +290,45 @@ void ISettlerRole::SetWord22(uint16_t value)
 
 /* 0x459750 (thiscall, one argument: the settler; ret 4). The release goes through the virtual slot 16 of the role
    (0x450460 for the hunter), so the derived class's release runs. */
+/* 0x459630 (thiscall, the object and the index; ret 8). The ring search of a settler role: the index selects the range
+   [low, high] (words at 0x66E5B8 and 0x66E5BE, 4 bytes a step). The neighbour offsets (int8 pairs, dx at 0x66E6EC + 4*n,
+   dy at 0x66E6ED + 4*n) are tried from high down to low. A neighbour inside the map (both coordinates unsigned below the
+   width), in the same sector as the start cell (the high word of the 20-byte records at 0x9040FC) and with no bit 0x77 in
+   its flag byte is taken: +0x1C gets (ny << 16) + nx and the result is true. Otherwise false, and +0x1C is not written. */
+bool ISettlerRole::FindCellNear(const game::simulation::ObjectBase *from, int index)
+{
+    const MapPosition at = from->pos;
+    const int startX = (uint16_t)at.FineX();
+    const int startY = at.FineY();
+    const int width = SETTLER_MAP_WIDTH;
+    const int low = *(const uint16_t *)(0x0066E5B8 + index * 4);
+    const int high = *(const uint16_t *)(0x0066E5BE + index * 4);
+    const uint32_t *records = (const uint32_t *)0x009040FC;
+
+    for (int n = high; n >= low; --n)
+    {
+        const int dx = *(const int8_t *)(0x0066E6EC + n * 4);
+        const int dy = *(const int8_t *)(0x0066E6ED + n * 4);
+        const int nx = startX + dx;
+        const int ny = startY + dy;
+        if ((unsigned)nx >= (unsigned)width || (unsigned)ny >= (unsigned)width)
+            continue;
+
+        const int startCell = startY * width + startX;
+        const int cell = ny * width + nx;
+        const uint32_t startRecord = records[5 * SETTLER_CELL_IDS[startCell]];
+        const uint32_t neighRecord = records[5 * SETTLER_CELL_IDS[cell]];
+        if (((startRecord ^ neighRecord) & 0xFFFF0000u) != 0)
+            continue;
+        if (SETTLER_CELL_FLAGS[cell] & 0x77)
+            continue;
+
+        prevPos = (ny << 16) + nx;
+        return true;
+    }
+    return false;
+}
+
 bool ISettlerRole::CheckGoal(game::simulation::ObjectBase *settler)
 {
     if (word20 != 0)
@@ -582,6 +621,13 @@ CC_THISCALL void S4R_ISettlerRole_SetTarget(game::roles::ISettlerRole *self, gam
 CC_THISCALL void S4R_ISettlerRole_SetWord22(game::roles::ISettlerRole *self, int value)
 {
     self->SetWord22((uint16_t)value);
+}
+
+CC_THISCALL uint8_t S4R_ISettlerRole_FindCellNear(game::roles::ISettlerRole *self, const game::simulation::ObjectBase *from, int index)
+{
+    const uint8_t found = self->FindCellNear(from, index) ? 1 : 0;
+    S4R_NO_TAIL_JUMP();
+    return found;
 }
 
 CC_THISCALL uint8_t S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler)

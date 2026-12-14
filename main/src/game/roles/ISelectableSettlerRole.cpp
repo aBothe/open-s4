@@ -9,7 +9,7 @@
 /* ISelectableSettlerRole.cpp - ISelectableSettlerRole (ISelectableSettlerRole.hpp): 0x444A90, 0x444AC0, 0x444AD0,
    0x452D90, 0x452DA0, 0x452DB0, 0x452DD0 (flag word), 0x452DF0 (goal check), 0x459410, 0x459440, 0x452CB0, 0x452C90.
    0x452CC0 (the stream constructor, Load). Not rebuilt (original code): 0x452D30 (the output
-   of the flag word), 0x458C10, 0x4597F0, 0x459260, 0x459630, 0x459860,
+   of the flag word), 0x458C10, 0x4597F0, 0x459260, 0x459860,
    0x459870, 0x459890, 0x459470 (ISettlerRole's base release), 0x40C510 (returns the global 0x6829F0). */
 #include "s4.h"
 #include "game/roles/ISelectableSettlerRole.hpp"
