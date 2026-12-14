@@ -37,7 +37,6 @@
 #include "game/roles/RoleEvent.hpp"
 #include "game/roles/CCallReport.hpp"
 #include "game/objects/ObjectKind.hpp"
-#include "game/roles/MovingOf.hpp"
 
 using game::simulation::CObjectList;
 

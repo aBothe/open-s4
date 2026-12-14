@@ -11,7 +11,6 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/MovingEntity.hpp"
-#include "game/roles/MovingOf.hpp"
 
 using game::simulation::CObjectList;
 

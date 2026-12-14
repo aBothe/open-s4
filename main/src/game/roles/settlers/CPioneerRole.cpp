@@ -22,7 +22,6 @@
 #include "game/roles/CCallReport.hpp"
 #include "game/roles/CEventHelper.hpp"
 #include "game/CSelection.hpp"
-#include "game/roles/MovingOf.hpp"
 
 using game::simulation::CObjectList;
 

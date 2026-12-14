@@ -22,7 +22,6 @@
 #include "game/AlertSlots.hpp"
 #include "game/CGameType.hpp"
 #include "game/objects/MovingEntity.hpp"
-#include "game/roles/MovingOf.hpp"
 
 using game::simulation::CObjectList;
 
@@ -446,7 +445,7 @@ static uint8_t SettlerGoalByte(const uint8_t *s)
 static void SendToSender(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object, int kind)
 {
     const uint8_t *o = reinterpret_cast<const uint8_t *>(object);
-    const uint32_t n = MovingOf(settler).byte20 & 0xF;
+    const uint32_t n = ISettlerRole::MovingOf(settler).byte20 & 0xF;
     const uint32_t c = *reinterpret_cast<const uint16_t *>(o + 0x0C) + 83u * n;
     const uint32_t m = self.RawByte(0x2C);
     /* the building-type table: 0x350-byte records, the index c */
@@ -456,7 +455,7 @@ static void SendToSender(CTowerSoldier &self, game::simulation::ObjectBase *sett
 
     void *logic = GAME_VAR(void *, 0x00A32A28);
     void *sender = *reinterpret_cast<void **>(static_cast<uint8_t *>(logic) + 0x24);
-    const uint32_t settlerPos = static_cast<uint32_t>(static_cast<int>(MovingOf(settler).pos));
+    const uint32_t settlerPos = static_cast<uint32_t>(static_cast<int>(ISettlerRole::MovingOf(settler).pos));
     const uint32_t targetPos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(CObjectList::Instance()[self.word22]) + 0x18);
     ((void(CC_THISCALL *)(void *, int, uint32_t, uint32_t, int, uint32_t, uint32_t))VFUNC(sender, 6))(
         sender, kind, settlerPos, targetPos, 0xF, valueB, valueA);
@@ -470,9 +469,9 @@ static void CaseNeighbour(CTowerSoldier &self, game::simulation::ObjectBase *set
     const uint8_t cl = SettlerGoalByte(s);
     self.word22 = static_cast<uint16_t>(found);
     self.RawByte(0x2F) = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x00731E30) + cl);
-    MovingOf(settler).heading = static_cast<game::Heading>(self.RawByte(0x2E));
+    ISettlerRole::MovingOf(settler).heading = static_cast<game::Heading>(self.RawByte(0x2E));
     game::roles::GoalTable::SendIndexed(settler, 2);
-    if ((static_cast<uint32_t>(MovingOf(settler).field14) & 0xF) == 3)
+    if ((static_cast<uint32_t>(ISettlerRole::MovingOf(settler).field14) & 0xF) == 3)
         SendToSender(self, settler, object, 5);
     (void)object;
 }
@@ -482,7 +481,7 @@ static void CaseNeighbour(CTowerSoldier &self, game::simulation::ObjectBase *set
    settler's own goal */
 static void DefaultTask(CTowerSoldier &self, game::simulation::ObjectBase *settler)
 {
-    MovingOf(settler).heading = static_cast<game::Heading>(self.RawByte(0x2E));
+    ISettlerRole::MovingOf(settler).heading = static_cast<game::Heading>(self.RawByte(0x2E));
     self.word22 = 0;
     if (self.state != 0x11) {
         game::roles::GoalTable::SendOwnGoal(settler);
@@ -500,7 +499,7 @@ static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settl
 
 static void CaseRival(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object)
 {
-    const int rival = FindRivalTarget(MovingOf(settler).byte20 >> 4, game::MapPosition(static_cast<int>(static_cast<uint32_t>(static_cast<int>(MovingOf(settler).pos)))));
+    const int rival = FindRivalTarget(ISettlerRole::MovingOf(settler).byte20 >> 4, game::MapPosition(static_cast<int>(static_cast<uint32_t>(static_cast<int>(ISettlerRole::MovingOf(settler).pos)))));
     if (rival <= 0) {
         DefaultTask(self, settler);
         return;
@@ -519,16 +518,16 @@ static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settl
     self.word22 = static_cast<uint16_t>(found);
     self.RawByte(0x2F) = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(base)) + cl);
 
-    const uint32_t settlerPos = static_cast<uint32_t>(static_cast<int>(MovingOf(settler).pos));
+    const uint32_t settlerPos = static_cast<uint32_t>(static_cast<int>(ISettlerRole::MovingOf(settler).pos));
     const uint32_t targetPos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(CObjectList::Instance()[found]) + 0x18);
-    MovingOf(settler).heading = static_cast<game::Heading>(util::HexDirection(PosX(targetPos) - PosX(settlerPos), PosY(targetPos) - PosY(settlerPos)));
+    ISettlerRole::MovingOf(settler).heading = static_cast<game::Heading>(util::HexDirection(PosX(targetPos) - PosX(settlerPos), PosY(targetPos) - PosY(settlerPos)));
 
     if (flag) {
         game::roles::GoalTable::SendIndexed(settler, 3);
         return;
     }
     game::roles::GoalTable::SendIndexed(settler, 1);
-    if ((static_cast<uint32_t>(MovingOf(settler).field14) & 0xF) == 3)
+    if ((static_cast<uint32_t>(ISettlerRole::MovingOf(settler).field14) & 0xF) == 3)
         SendToSender(self, settler, object, 0);
     (void)object;
 }
@@ -538,8 +537,8 @@ static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settl
    notification of the role */
 static void CaseThird(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object)
 {
-    const int nb = FindNeighbourBuilding(MovingOf(settler).byte20 >> 4, static_cast<uint32_t>(static_cast<int>(MovingOf(settler).pos)));
-    const uint16_t wordC = MovingOf(settler).word0C;
+    const int nb = FindNeighbourBuilding(ISettlerRole::MovingOf(settler).byte20 >> 4, static_cast<uint32_t>(static_cast<int>(ISettlerRole::MovingOf(settler).pos)));
+    const uint16_t wordC = ISettlerRole::MovingOf(settler).word0C;
     const bool flag = *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E0B4u + wordC)) == 3;
     if (nb > 0) {
         AttachFound(self, settler, object, nb, 0x00731E50u, flag);

@@ -34,7 +34,6 @@
 #include "util/HexDistance.hpp"
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/CGameType.hpp"
-#include "game/roles/MovingOf.hpp"
 
 using game::simulation::CObjectList;
 

@@ -26,7 +26,6 @@
 #include "game/animals/EntityTask.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/EntityTaskNode.hpp"
-#include "game/roles/MovingOf.hpp"
 
 using game::simulation::CObjectList;
 

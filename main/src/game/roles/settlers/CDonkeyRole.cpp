@@ -15,7 +15,6 @@
 #include "game/roles/settlers/CDonkeyRole.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
-#include "game/roles/MovingOf.hpp"
 
 /* the role id of the donkey (the value of slot 18) */
 

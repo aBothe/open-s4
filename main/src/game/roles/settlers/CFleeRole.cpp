@@ -17,7 +17,6 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
-#include "game/roles/MovingOf.hpp"
 
 /* original functions still called (their calling convention and stack cleanup as in the disassembly) */
 

@@ -9,6 +9,7 @@
 #include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/EntityTaskList.hpp"
+#include "game/objects/MovingEntity.hpp"
 
 /* ISettlerRole.cpp */
 
@@ -36,6 +37,13 @@ public:
     /* 0x459000 (thiscall, four arguments: the settler, x, y and a flag the original never reads; ret 0x10): the target
        position from two values, the same as SetTarget with the value (y << 16) + x */
     void SetTargetPos(game::simulation::ObjectBase *settler, int x, int y);
+
+    /* The settler of a role call as the moving entity it is. The roles get it as an ObjectBase or an untyped pointer; it
+       is a CSettler, so a MovingEntity (RTTI: CSettler derives from IMovingEntity). The role keeps no settler itself. */
+    static game::simulation::MovingEntity &MovingOf(void *settler)
+    {
+        return *static_cast<game::simulation::MovingEntity *>(settler);
+    }
 
     /* 0x479FD0 as the roles call it: the settler's walker goes to pos with flags (MovingEntity::WalkTo) */
     static void WalkSettler(game::simulation::ObjectBase *settler, int pos, int flags);

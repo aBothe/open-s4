@@ -38,7 +38,6 @@
 #include "util/HexDistance.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/objects/MovingEntity.hpp"
-#include "game/roles/MovingOf.hpp"
 
 using game::simulation::CObjectList;
 
