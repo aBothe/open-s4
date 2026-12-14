@@ -109,7 +109,7 @@ while True:
     if not 0x401000 <= orig < 0x5C0000:
         break
     rebuilt, namep = struct.unpack_from('<II', dimg, pos + 12)
-    # the table ends where the rebuilt pointer leaves the DLL's code (data after the table, e.g. kAssumedUnused, is not a hook)
+    # the table ends where the rebuilt pointer leaves the DLL's code (data after the table is not a hook)
     dtext = next(s for s in dll.sections if s.Name.startswith(b'.text'))
     if not dbase + dtext.VirtualAddress <= rebuilt < dbase + dtext.VirtualAddress + dtext.Misc_VirtualSize:
         break
@@ -124,6 +124,6 @@ while True:
         print('%-8s %06X %-40s original %-10s rebuilt %s' % ('ok' if ok else 'MISMATCH', orig, name, sorted(o, key=str), sorted(r, key=str)))
     bad += not ok
     n += 1
-    pos += 20
+    pos += 24  # sizeof(hooks::Hook): original, expected[5] (padded), rebuilt, name, assumedUnused (padded)
 print('%d hooks checked, %d mismatches' % (n, bad))
 sys.exit(1 if bad else 0)
