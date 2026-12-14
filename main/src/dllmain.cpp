@@ -295,6 +295,7 @@
 #include "game/NearestObject.hpp"
 #include "game/ArmTask.hpp"
 #include "game/ObjectIdList.hpp"
+#include "game/BucketUnlink.hpp"
 #include "game/IFlyingEntity.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
@@ -1664,6 +1665,7 @@ static const hooks::Hook kHooks[] = {
     {0x0046E0D0, {0x56, 0x8B, 0xF1, 0x8B, 0x86}, (void *)S4R_NotifyOwnerObject, "game::simulation::NotifyOwnerObject (0x46E0D0)"},
     {0x004BB900, {0x83, 0xEC, 0x08, 0x8B, 0x44}, (void *)S4R_FindNearestObject, "game::simulation::FindNearestObject (0x4BB900)"},
     {0x00440920, {0x6A, 0xFF, 0x68, 0x88, 0x30}, (void *)S4R_ArmTask, "game::simulation::ArmTask (0x440920)"},
+    {0x0046C480, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_UnlinkFromBucket, "game::simulation::UnlinkFromBucket (0x46C480)"},
     {0x0047A240, {0x56, 0x57, 0x8B, 0x79, 0x04}, (void *)S4R_NotifyObjectIdsSlot20, "game::simulation::NotifyObjectIdsSlot20 (0x47A240)"},
     {0x0047A160, {0x53, 0x8B, 0xD9, 0x56, 0x57}, (void *)S4R_NotifyObjectIdsAndClear, "game::simulation::NotifyObjectIdsAndClear (0x47A160)"},
     {0x00468BD0, {0x8B, 0x81, 0xB8, 0x00, 0x00}, (void *)S4R_ObjectByteFields_GetDwordB8, "game::simulation::GetDwordB8 (0x468BD0)"},
