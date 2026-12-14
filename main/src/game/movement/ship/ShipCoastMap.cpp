@@ -87,7 +87,7 @@ void CShipCoastMap::Build()
             int c = r * W + k;
             int B = (r + 2) * s + (k + 2);
             uint8_t v;
-            if (land.At(game::CellIndex((uint32_t)c)).kind > 8)
+            if (game::IsLandKind(land.At(game::CellIndex((uint32_t)c)).kind))
                 v = (flags[c] & 1) ? 0xC2 : 0x42;
             else
                 v = (flags[c] & 2) ? 0xC5 : 0x81;
