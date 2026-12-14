@@ -24,13 +24,13 @@
 #include "game/ecosector/CEcoSector.hpp"
 #include "util/CTraceRing.hpp"
 #include "game/roles/ISettlerRole.hpp"
-#include "game/animals/AnimalPool.hpp"
+#include "util/BlockPool.hpp"
 #include "game/objects/ObjectKind.hpp"
 
 namespace game::simulation {
 
 #define CSETTLER_VTBL     ((void *)0x005C8238)   /* CSettler */
-#define SETTLER_POOL      ((game::animals::AnimalPool *)(uintptr_t)0x0072C450)   /* the settler block pool */
+#define SETTLER_POOL      ((util::BlockPool *)(uintptr_t)0x0072C450)   /* the settler block pool */
 
 /* 0x588910 (thiscall, one argument: the address of the block pointer; ret 4): the debug check and unmark of a block being
    freed (not rebuilt; it may change the pointer, so the caller reads it back from its argument slot) */
@@ -249,18 +249,18 @@ namespace game::simulation {
 /* 0x453640 (cdecl, one argument: the size; ret 0; returns the block): the settler pool's alloc, the same as the animal
    pool's AllocBlock on the pool at 0x72C450. The original throws "Sizes mismatch." when the size is larger than the block
    size; that check is not reproduced (as in the animal pool: the settler objects fit the block). An empty free list is
-   refilled, the head is taken, and in debug mode the block is marked (MarkBlock returns the pointer after the mark). */
+   refilled, the head is taken, and in debug mode the block is marked (BlockPool::Mark returns the pointer after the mark). */
 void *CSettler::AllocBlock(int size)
 {
-    game::animals::AnimalPool *pool = SETTLER_POOL;
+    util::BlockPool *pool = SETTLER_POOL;
     (void)size;
     if (pool->freeHead == nullptr)
-        game::animals::RefillPool(pool);
+        pool->Refill();
     void *block = pool->freeHead;
     pool->freeHead = *(void **)block;
     if (pool->debug != 0) {
         void *local = block;
-        return (void *)(intptr_t)game::animals::MarkBlock(pool, &local);
+        return (void *)(intptr_t)pool->Mark(&local);
     }
     return block;
 }

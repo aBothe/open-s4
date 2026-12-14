@@ -33,7 +33,7 @@ namespace buildings {
 class CBuildingSiteRole : public IBuildingRole {
 public:
     /* 0x42A800 (thiscall, no arguments; ret 0; returns the object): the default constructor. Calls the base constructor
-       0x428D10 (original), stores the vptr 0x5C50E0 and zeroes the fields of the site; cell180 = -1 and field1C0 = 1 */
+       0x428D10 (original), stores the vptr 0x5C50E0 and zeroes the fields of the site; gridSlot = -1 and field1C0 = 1 */
     CBuildingSiteRole *Construct();
 
     /* 0x42A960 (thiscall, one argument: the stream; ret 4; returns the object): the stream constructor (the save load).
@@ -80,7 +80,7 @@ public:
     /* the fields (the base IBuildingRole ends at 0x178; the fields of the site start at 0x17C) */
     char      pad178[0x17C - sizeof(IBuildingRole)];
     int32_t   field17C;        /* +0x17C: read by the stream constructor, zeroed by the default one; printed by the dump */
-    int32_t   cell180;         /* +0x180: a cell index of the site (-1 after the default constructor; slot 11 uses it as a base) */
+    int32_t   gridSlot;         /* +0x180: the site's slot in CBuildingLists::siteGrids[player] (-1: none) */
     int32_t   field184;        /* +0x184: zeroed by the default constructor; read by the stream constructor; printed by the dump */
     int32_t   field188;        /* +0x188: zeroed by the default constructor; read by the stream constructor; printed by the dump */
     uint8_t   mode18C;         /* +0x18C: the site's mode (slot 11 tests 2, slot 7 tests 5); read by the stream constructor */
@@ -116,7 +116,7 @@ public:
 };
 
 static_assert(offsetof(CBuildingSiteRole, field17C) == 0x17C, "field17C");
-static_assert(offsetof(CBuildingSiteRole, cell180) == 0x180, "cell180");
+static_assert(offsetof(CBuildingSiteRole, gridSlot) == 0x180, "gridSlot");
 static_assert(offsetof(CBuildingSiteRole, field184) == 0x184, "field184");
 static_assert(offsetof(CBuildingSiteRole, field188) == 0x188, "field188");
 static_assert(offsetof(CBuildingSiteRole, mode18C) == 0x18C, "mode18C");

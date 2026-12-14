@@ -3,18 +3,41 @@
 #define S4R_CBUILDINGLISTS_HPP
 
 #include "msvc6.h"
+#include "util/BlockPool.hpp"
+#include "game/BuildingCount.hpp"
+#include "game/BuildingSiteGrid.hpp"
+#include "game/MapPosition.hpp"
 
 /* CBuildingLists.cpp */
 
 /* The buildings of each player, listed by building type (the object at 0x6E4F80; the name is ours: the class has no
-   RTTI). Entries are object ids; the first building of a player and type is at +0x1C + 4 * (type + 83 * player), and
-   the next one is CBuilding::nextInList. 0x4261D0 (original) counts them. The savegame writes this object as
-   "BUILDINGS".
-   The first 0x1C bytes are the block pool of the building objects (the layout of game::animals::AnimalPool: the block size
-   at +0, the free head at +0x10, the debug flag at +0x14). AllocBlock and FreeBlock are the pool's alloc and free. */
+   RTTI). Constructed by 0x423E30, cleared by 0x423EA0, saved by 0x423F30 as "BUILDINGS", loaded by 0x424360.
+   A list is doubly linked through the buildings: it starts at first[player][type] and goes on with CBuilding::nextInList
+   and prevInList (object ids; 0 ends it). 0x426100 puts a building at the head, 0x426150 takes it out.
+   AllocBlock and FreeBlock are the alloc and free of the pool (blocks of 0x68 bytes, sizeof(CBuilding)). */
 namespace game::simulation {
 struct CBuildingLists {
     static CBuildingLists &Instance() { return GAME_VAR(CBuildingLists, 0x006E4F80); } /* the object at 0x6E4F80 */
+
+    static constexpr int kPlayers = 9;            /* player 0 is none */
+    static constexpr int kBuildingTypes = 83;
+    static constexpr int kSitesPerPlayer = 30;
+    static constexpr int kHallsPerPlayer = 20;
+
+    util::BlockPool  pool;                                    /* +0x00: the pool of the building objects */
+    int32_t          buildingCount;                           /* +0x18: all buildings (0x424750 allows 4000) */
+    uint32_t         first[kPlayers][kBuildingTypes];         /* +0x1C: object id of the first building, 0 none */
+    BuildingCount    counts[kPlayers][kBuildingTypes];        /* +0xBC8 */
+    uint32_t         cursor[kPlayers][kBuildingTypes];        /* +0x2320: the building 0x426090 returned last (round robin) */
+    uint8_t          flag2ECC;                                /* +0x2ECC: 1 while 0x426AD0 runs; read at 0x43247F */
+    BuildingSiteGrid siteGrids[kPlayers][kSitesPerPlayer];    /* +0x2ECD */
+    uint8_t          scratchHeights[32][32];                  /* +0x467DB: the wanted heights of a new site (0x426D90) */
+    uint8_t          scratchMarks[32][32];                    /* +0x46BDB: the marks of the same square (0x426D90; 0x64 or 0) */
+    uint8_t          pad46FDB;
+    game::MapPosition manakopterHalls[kPlayers][kHallsPerPlayer]; /* +0x46FDC: added by 0x428B90 */
+    int32_t          manakopterHallCount[kPlayers];           /* +0x472AC */
+    int32_t          manakopterHallTime[kPlayers];            /* +0x472D0: the game's +0x20 value, set by 0x425D50 for a hall */
+
     int FirstObject(int player, int kind); /* 0x426020 (ret 8) */
 
     /* 0x41EF40 (cdecl, one argument: the size; ret 0): a block of the building pool. A nonzero size larger than the block size
@@ -26,6 +49,19 @@ struct CBuildingLists {
        (0x588910, kept original); the block goes to the head of the free list. */
     static void FreeBlock(void *block);
 };
+
+static_assert(offsetof(CBuildingLists, buildingCount) == 0x18, "buildingCount");
+static_assert(offsetof(CBuildingLists, first) == 0x1C, "first");
+static_assert(offsetof(CBuildingLists, counts) == 0xBC8, "counts");
+static_assert(offsetof(CBuildingLists, cursor) == 0x2320, "cursor");
+static_assert(offsetof(CBuildingLists, flag2ECC) == 0x2ECC, "flag2ECC");
+static_assert(offsetof(CBuildingLists, siteGrids) == 0x2ECD, "siteGrids");
+static_assert(offsetof(CBuildingLists, scratchHeights) == 0x467DB, "scratchHeights");
+static_assert(offsetof(CBuildingLists, scratchMarks) == 0x46BDB, "scratchMarks");
+static_assert(offsetof(CBuildingLists, manakopterHalls) == 0x46FDC, "manakopterHalls");
+static_assert(offsetof(CBuildingLists, manakopterHallCount) == 0x472AC, "manakopterHallCount");
+static_assert(offsetof(CBuildingLists, manakopterHallTime) == 0x472D0, "manakopterHallTime");
+static_assert(sizeof(CBuildingLists) == 0x472F4, "CBuildingLists size");
 }
 int CC_THISCALL S4R_CBuildingLists_FirstObject(game::simulation::CBuildingLists *self, int player, int kind);
 void *CC_CDECL S4R_CBuildingLists_AllocBlock(int size);

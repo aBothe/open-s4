@@ -52,7 +52,6 @@ using game::ai::stream::StreamWriteTag;
 #define FUN_0051DA40_Search      ((uint8_t (CC_CDECL *)(int32_t *out, int32_t x, int32_t y, int32_t range, uint32_t mask))0x0051DA40)
 #define FUN_005149F0_Flag        ((uint8_t (CC_THISCALL *)(void *obj, uint32_t arg))0x005149F0)
 #define FUN_00514A30_Position    ((void (CC_THISCALL *)(void *obj, int32_t *x, int32_t *y))0x00514A30)
-#define G_426020_OBJECT          ((void *)0x006E4F80)     /* the object of 0x426020 (its ecx) */
 
 namespace game::ai {
 /* the target record at the owner's +0x23C (not an agent): its vtable (slot 8 is called by the tick), the flags word at +0x38
@@ -135,7 +134,7 @@ uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uin
     uint32_t reference = game::ai::MapCellRecordLow(game::GridIndex(x, y));
     uint32_t bestId = 0;
     int32_t bestDist = 0x4000;
-    uint32_t id = S4R_CBuildingLists_FirstObject(reinterpret_cast<game::simulation::CBuildingLists *>(G_426020_OBJECT), static_cast<int>(kind), static_cast<int>(x));
+    uint32_t id = S4R_CBuildingLists_FirstObject(&game::simulation::CBuildingLists::Instance(), static_cast<int>(kind), static_cast<int>(x));
     if (id == 0)
         return 0;
     do {

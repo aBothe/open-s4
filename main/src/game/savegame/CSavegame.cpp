@@ -24,6 +24,7 @@
 #include "io/CMapFile.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "game/CBuildingLists.hpp"
 
 using msvc6::CatchTypeFrame;
 using msvc6::MsvcString;
@@ -85,7 +86,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.WriteSection("PILES", 0);
     w.SavePiles((void *)0x0068CF60);
     w.WriteSection("BUILDINGS", 0);
-    w.SaveBuildings((void *)0x006E4F80);
+    w.SaveBuildings(::game::simulation::CBuildingLists::Instance());
     w.WriteSection("SETTLERS", 0);
     w.SaveSettlers((void *)0x0072C450);
     w.WriteSection("VEHICLES", 0);

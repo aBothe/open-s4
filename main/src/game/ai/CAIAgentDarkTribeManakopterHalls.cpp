@@ -23,6 +23,7 @@
 #include "game/ai/AIStreamCalls.hpp"
 #include "game/ai/CAIAgent.hpp"
 #include "game/ai/CAIAgentDarkTribeManakopterHalls.hpp"
+#include "game/CBuildingLists.hpp"
 
 using game::ai::CAIAgent;
 using game::ai::CAIAgentDarkTribeManakopterHalls;
@@ -37,7 +38,6 @@ using game::ai::stream::StreamWriteTag;
 #define AI_DT_HALLS_TAG_VALUE  0xA59F1005u   /* before the one dword */
 #define AI_DT_HALLS_TAG_END    0xA59F1004u   /* the end of the part */
 
-#define AI_DT_HALLS_BUILDINGS   ((void *)0x006E4F80)          /* the table object of the halls lookup (0x426040 is thiscall on it) */
 #define AI_DT_HALLS_KIND        0x50                          /* the building kind the lookup asks for */
 #define AI_DT_HALLS_FLAG        0x2000000                     /* the building's flag at +0x14 (must be set) */
 #define AI_DT_HALLS_PLAYER_TABLE ((const uint32_t *)0x00732C10) /* per player (stride 8): the dword at p * 8 (must be zero) */
@@ -68,7 +68,7 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_Tick(CAIAgentDarkTribe
         return 0;
     void *owner = self->owner;
     uint32_t p = AIOwnerPlayerIndex(owner);
-    void *building = FUN_00426040_Find(AI_DT_HALLS_BUILDINGS, p, AI_DT_HALLS_KIND);
+    void *building = FUN_00426040_Find(&game::simulation::CBuildingLists::Instance(), p, AI_DT_HALLS_KIND);
     if (building == nullptr)
         return 0;
     if (!(*reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(building) + 0x14) & AI_DT_HALLS_FLAG))

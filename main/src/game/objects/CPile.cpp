@@ -3,7 +3,7 @@
  * @brief CPile (namespace game::simulation, a subtype of ObjectBase through the IAnimatedEntity part 0x5C2530; vtable 0x5C3A80; kind 0x10)
  * @details
  *   `src/game/objects/CPile.cpp` (with `CPile.hpp`, `EntityConstants.hpp`, `EntityLoad.hpp`)
- *   the creation constructor 0x419AD0 (eleven arguments, ret 0x2C; base construct, the record fields, the sub-object 0x41BBF0, the cell words, the statistics 0x41AAE0, the role's slot 9), the load constructor 0x419D30 (base load, the sub-object load 0x41BC40, the version 1 check, eleven values read as shorts and a bool, the role from the factory 0x41B4D0 by the byte at +0x48), the destructor body 0x419C70 (the owned role's slot 19 with 1, the CEntityEvent records, ObjectBase::Destruct), the scalar deleting destructor 0x419C50 (slot 2) and the pile pool's free 0x41A0F0 (pool 0x68CF60, AnimalPool layout), the amount helpers AddAmount 0x41A500 (the house worker's call) and CountAmount 0x41AAE0, with their nested CEcoSector::AddStock 0x49DA10 (CEcoSector.cpp) and CStatistic::Add 0x4B8E30 and Subtract 0x4B8EA0 (CStatistic.cpp). The version error is the invalid-map exception (vtable 0x5C1B88, info 0x60C650) through `EntityLoad.hpp`, shared with CBuilding. Still original: the Save (slot 1, 0x419EF0, a debug dump), the getter (slot 0, 0x419C40, returns the global 0x627750), the sub-object at +0x5C (0x41BBF0, 0x41BC40, 0x41BCF0; class not known), the role factory 0x41B4D0 (the roles family), the cell helper 0x401C40 and the cell index 0x472930 (map), the zeroing 0x588910 (the pool's debug check), and the other vtable slots (3 to 24). Checked: build, checkrets (1159 hooks, 0 mismatches), Romans 1 seed trace identical with the five hooks left out (7 of 7 lines), a mutant (position + 1 in the constructor) differs in all 7 lines, a temporary hit log in Romans 1 (70 piles constructed, 70 destructor bodies and 70 pool frees at the end of the mission, amounts 0 to 8), a save of Romans 1 (`savetest.ps1 -Name saveP`) loaded back (`loadtest.ps1 -Save saveP`): the load constructor ran 70 times with no exception line; the random map (`random-map.ps1`) starts and renders (the screenshot shows terrain, settlers and buildings). Not checked: whether the owned role's slot 19 ran (no log line in the role path), the version error path (no bad save made), and the pile role's own slots (the roles family).
+ *   the creation constructor 0x419AD0 (eleven arguments, ret 0x2C; base construct, the record fields, the sub-object 0x41BBF0, the cell words, the statistics 0x41AAE0, the role's slot 9), the load constructor 0x419D30 (base load, the sub-object load 0x41BC40, the version 1 check, eleven values read as shorts and a bool, the role from the factory 0x41B4D0 by the byte at +0x48), the destructor body 0x419C70 (the owned role's slot 19 with 1, the CEntityEvent records, ObjectBase::Destruct), the scalar deleting destructor 0x419C50 (slot 2) and the pile pool's free 0x41A0F0 (pool 0x68CF60, util::BlockPool), the amount helpers AddAmount 0x41A500 (the house worker's call) and CountAmount 0x41AAE0, with their nested CEcoSector::AddStock 0x49DA10 (CEcoSector.cpp) and CStatistic::Add 0x4B8E30 and Subtract 0x4B8EA0 (CStatistic.cpp). The version error is the invalid-map exception (vtable 0x5C1B88, info 0x60C650) through `EntityLoad.hpp`, shared with CBuilding. Still original: the Save (slot 1, 0x419EF0, a debug dump), the getter (slot 0, 0x419C40, returns the global 0x627750), the sub-object at +0x5C (0x41BBF0, 0x41BC40, 0x41BCF0; class not known), the role factory 0x41B4D0 (the roles family), the cell helper 0x401C40 and the cell index 0x472930 (map), the zeroing 0x588910 (the pool's debug check), and the other vtable slots (3 to 24). Checked: build, checkrets (1159 hooks, 0 mismatches), Romans 1 seed trace identical with the five hooks left out (7 of 7 lines), a mutant (position + 1 in the constructor) differs in all 7 lines, a temporary hit log in Romans 1 (70 piles constructed, 70 destructor bodies and 70 pool frees at the end of the mission, amounts 0 to 8), a save of Romans 1 (`savetest.ps1 -Name saveP`) loaded back (`loadtest.ps1 -Save saveP`): the load constructor ran 70 times with no exception line; the random map (`random-map.ps1`) starts and renders (the screenshot shows terrain, settlers and buildings). Not checked: whether the owned role's slot 19 ran (no log line in the role path), the version error path (no bad save made), and the pile role's own slots (the roles family).
  */
 
 /*
@@ -18,7 +18,7 @@
 #include "game/EntityConstants.hpp"
 #include "game/EntityLoad.hpp"
 #include "msvc6_stream.h"
-#include "game/animals/AnimalPool.hpp"
+#include "util/BlockPool.hpp"
 #include "game/CStatistic.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/objects/ObjectKind.hpp"
@@ -30,7 +30,7 @@ namespace game::simulation {
 #define CELL_OBJECT_IDS       GAME_VAR(uint16_t *, 0x009A4124)   /* the object id of each cell (a pointer at 0x9A4124) */
 #define OBJECT_RECORDS        ((uint32_t *)0x009040FC)           /* records of 20 bytes per object id; the high word is the sector index */
 #define PILE_CAPACITY         8                                  /* the most items a pile holds */
-#define PILE_POOL             ((game::animals::AnimalPool *)(uintptr_t)0x0068CF60)   /* the pile block pool (AnimalPool layout) */
+#define PILE_POOL             ((util::BlockPool *)(uintptr_t)0x0068CF60)   /* the pile block pool (util::BlockPool) */
 /* the cell arrays the constructor marks (the original's 0x681E04 and 0x681CF0 are byte arrays by the cell index; their names
    are not known) and the cells per row (0x6829A8) */
 #define CELL_FLAGS_681E04     GAME_VAR(uint8_t *, 0x00681E04)
@@ -246,21 +246,21 @@ static void __attribute__((noinline)) ThrowPoolSizesMismatch()
 }
 
 /* 0x41A080 (cdecl, one argument: the size; ret 0): the pile pool's alloc. A nonzero size larger than the block size throws
-   "Sizes mismatch."; an empty free list is refilled (0x5888A0, the animals' RefillPool, the same pool code); the head block is
-   taken; with the debug flag it is marked (0x5888E0, MarkBlock) and the marked pointer is returned. The original's
+   "Sizes mismatch."; an empty free list is refilled (0x5888A0, BlockPool::Refill, the same pool code); the head block is
+   taken; with the debug flag it is marked (0x5888E0, BlockPool::Mark) and the marked pointer is returned. The original's
    unwinding around the throw is not reproduced. */
 void *CPile::AllocBlock(int size)
 {
-    game::animals::AnimalPool *pool = PILE_POOL;
+    util::BlockPool *pool = PILE_POOL;
     if (size != 0 && (uint32_t)pool->blockSize < (uint32_t)size)
         ThrowPoolSizesMismatch();
     if (pool->freeHead == 0)
-        game::animals::RefillPool(pool);
+        pool->Refill();
     void *block = pool->freeHead;
     pool->freeHead = *(void **)block;
     if (pool->debug != 0) {
         void *local = block;
-        return (void *)(intptr_t)game::animals::MarkBlock(pool, &local);
+        return (void *)(intptr_t)pool->Mark(&local);
     }
     return block;
 }

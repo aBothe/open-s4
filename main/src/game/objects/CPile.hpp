@@ -14,7 +14,7 @@
    a 0x21-byte sub-object of the original (constructor 0x41BBF0, load 0x41BC40, save 0x41BCF0), whose class is not known.
 
    Rebuilt here: the creation constructor 0x419AD0, the load constructor 0x419D30, the destructor body 0x419C70, the scalar
-   deleting destructor 0x419C50 (slot 2), the pile pool's alloc 0x41A080 (AllocBlock) and free 0x41A0F0 (the pool at 0x68CF60, the AnimalPool layout).
+   deleting destructor 0x419C50 (slot 2), the pile pool's alloc 0x41A080 (AllocBlock) and free 0x41A0F0 (the pool at 0x68CF60, a util::BlockPool).
    Kept original: the save (slot 1, 0x419EF0, a text dump), the getter (slot 0, 0x419C40), slots 3 to 24 (their own
    addresses in the vtable), the sub-object helpers 0x41BBF0, 0x41BC40, 0x41BCF0, the role factory 0x41B4D0, the cell
    helper 0x401C40 (the cell word), and the cell index 0x472930. The amount helpers 0x41A500 (AddAmount) and 0x41AAE0
@@ -73,7 +73,7 @@ public:
        statistics of the sector's owner get the amount: CStatistic::Add for a positive amount, Subtract of -amount otherwise. */
     void CountAmount(int amount, int sector);
 
-    /* 0x41A0F0 (cdecl, one argument: the block; ret 0): the pile pool's free. The pool at 0x68CF60 has the AnimalPool layout
+    /* 0x41A0F0 (cdecl, one argument: the block; ret 0): the pile pool's free. The pool at 0x68CF60 has a util::BlockPool
        (the free head at +0x10, the debug flag at +0x14); with its debug flag the block is checked first (0x588910, kept
        original), then it goes to the free head. */
     static void FreeBlock(void *block);

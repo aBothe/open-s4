@@ -52,7 +52,7 @@ public:
        cleared on every path, so no cleanup runs and it is not reproduced. */
     void AssignFleeRole(unsigned ownsArg, game::roles::ISettlerRole *roleArg);
 
-    /* 0x4536B0 (cdecl, one argument: the block; ret 0): the settler pool's free. The pool at 0x72C450 has the AnimalPool
+    /* 0x4536B0 (cdecl, one argument: the block; ret 0): the settler pool's free. The pool at 0x72C450 has the BlockPool
        layout; with its debug flag the block is checked first (0x588910, kept original), then it goes to the free head. */
     static void FreeBlock(void *block);
 

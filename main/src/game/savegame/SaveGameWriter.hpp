@@ -9,6 +9,8 @@
 #include "io/CMapFile.hpp"
 #include "game/CObjectView.hpp"
 
+namespace game::simulation { struct CBuildingLists; }
+
 namespace game {
 namespace savegame {
 
@@ -29,7 +31,7 @@ public:
     void SaveDecoObjects(void *manager);                          /* 0x40E120: chunk 0xA4 */
     void SaveSettlers(void *manager);                             /* 0x454B30: chunk 0xA1 */
     void SaveFlyingEntities(void *manager);                       /* 0x46EE00: chunk 0xA8 */
-    void SaveBuildings(void *manager);                            /* 0x423F30: chunks 0xA2 and 0xB6 */
+    void SaveBuildings(const game::simulation::CBuildingLists &lists);                           /* 0x423F30: chunks 0xA2 and 0xB6 */
     void SaveMapObjects(void *manager);                           /* 0x475610: chunk 0xAA */
     void SaveEcoSectors(void *manager);                           /* 0x4A0140: chunk 0xB4 */
 

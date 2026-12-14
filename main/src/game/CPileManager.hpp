@@ -1,5 +1,5 @@
 /* game/CPileManager.hpp - the pile manager at 0x68CF60 (a guess: the original's source file is MapObjects\Pile\PileMgr.cpp and the
-   log line is "Load PileMgr"; there is no RTTI). Its first part is the pile block pool (the AnimalPool layout, see CPile.cpp:
+   log line is "Load PileMgr"; there is no RTTI). Its first part is the pile block pool (a util::BlockPool, see CPile.cpp:
    the free head at +0x10, the debug flag at +0x14). The creation counter at +0x18 lies in the pool's padding: the pool code
    does not read or write it. The callers pass this object as ecx (the global at 0x68CF60; two callers pass a pointer that they
    were given, so the method takes any object of this layout).
@@ -38,7 +38,7 @@ public:
        carried goods). A count of 0 does nothing. The original's writes to the cells and piles are kept as they are. */
     void DepositNear(int x, int y, int value, int count);
 
-    /* +0x00..+0x17: the pile block pool (game::animals::AnimalPool layout, see CPile.cpp; not a member of this class) */
+    /* +0x00..+0x17: the pile block pool (util::BlockPool, see CPile.cpp; not a member of this class) */
     uint8_t  poolBytes[0x18];
     /* +0x18: the number of piles created so far (the counter of Create, capped at kPileCreationCap; a signed compare in the original) */
     int      creations;

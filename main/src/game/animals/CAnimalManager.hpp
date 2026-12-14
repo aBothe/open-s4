@@ -6,7 +6,7 @@
 #include "msvc6.h"
 #include "util/DwordVector.hpp"
 #include "game/animals/CAnimalQuotas.hpp"
-#include "game/animals/AnimalPool.hpp"
+#include "util/BlockPool.hpp"
 
 namespace game {
 namespace animals {
@@ -61,7 +61,8 @@ public:
        kind's table count and the virtual method at slot 8 of CEffects (0x4A38F0, not rebuilt). Returns its result */
     int PlaceKind(int x, int y, int n, int kind);
 
-    AnimalPool      pool;               /* +0x00: the block pool of the animal objects (AnimalPool.hpp) */
+    util::BlockPool pool;               /* +0x00: the block pool of the animal objects */
+    uint8_t         pad18[0x60 - 0x18]; /* +0x18: not named by the rebuilt code */
     /* the lists of the kinds (+0x60) and of the effects (+0xA4) by land type; 17 entries each (vectors of dwords) */
     util::DwordVector *tableA[17];      /* +0x60 */
     util::DwordVector *tableB[17];      /* +0xA4 */

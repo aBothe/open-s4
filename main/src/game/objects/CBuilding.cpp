@@ -65,7 +65,7 @@ CBuilding *CBuilding::Construct(int x, int y, int type, int player, uint8_t role
     byte24 = 0;
     byte25 = 0;
     word26 = 0;
-    word28 = 0;
+    prevInList = 0;
     nextInList = 0;
     dword2C = 0;
     managerAnswer = -1;

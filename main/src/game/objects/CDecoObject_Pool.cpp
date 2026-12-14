@@ -1,24 +1,24 @@
 /**
  * @file CDecoObject_Pool.cpp
- * @brief game (the deco pool at 0x682A38, the AnimalPool layout; no class of its own)
+ * @brief game (the deco pool at 0x682A38, a util::BlockPool; no class of its own)
  * @details
- *   the deco pool's alloc 0x40DCD0 (`DecoPoolAlloc`: "Sizes mismatch." check, refill and debug mark through the animals' RefillPool and MarkBlock) and free 0x40DD40 (`DecoPoolFree`): the debug check 0x588910 (kept original, boundary) when the flag at +0x14 is set, then the block goes to the head of the free list.
+ *   the deco pool's alloc 0x40DCD0 (`DecoPoolAlloc`: "Sizes mismatch." check, refill and debug mark through BlockPool::Refill and BlockPool::Mark) and free 0x40DD40 (`DecoPoolFree`): the debug check 0x588910 (kept original, boundary) when the flag at +0x14 is set, then the block goes to the head of the free list.
  */
 
 /*
  * game/objects/CDecoObject_Pool.cpp - the free of the deco pool (0x40DD40, cdecl, one argument: the block; ret 0). The pool at 0x682A38
- * has the layout of the block pool AnimalPool (block size +0, free head +0x10, debug flag +0x14; the same allocator, not a
+ * has the layout of the block pool BlockPool (block size +0, free head +0x10, debug flag +0x14; the same allocator, not a
  * deco class of its own). The debug check of a block being freed (0x588910, thiscall) is kept original: it throws
- * "Block tail / header has been overrun." when the marks are wrong. The alloc (0x40DCD0) uses the animals' RefillPool
- * and MarkBlock (AnimalPool.cpp, rebuilt).
+ * "Block tail / header has been overrun." when the marks are wrong. The alloc (0x40DCD0) uses BlockPool::Refill
+ * and BlockPool::Mark (BlockPool.cpp, rebuilt).
  */
 #include "s4.h"
 #include "game/objects/CDecoObject.hpp"
-#include "game/animals/AnimalPool.hpp"
+#include "util/BlockPool.hpp"
 
 namespace game::simulation {
 
-#define DECO_POOL ((game::animals::AnimalPool *)(uintptr_t)0x00682A38)   /* the deco pool (AnimalPool's layout) */
+#define DECO_POOL ((util::BlockPool *)(uintptr_t)0x00682A38)   /* the deco pool (a util::BlockPool) */
 
 /* 0x588910 (thiscall, one argument: the block pointer's address; ret 4): the debug check and unmark of a block being freed;
    it moves the pointer back to the block's header (not rebuilt) */
@@ -46,20 +46,20 @@ static void __attribute__((noinline)) ThrowSizesMismatch()
 }
 
 /* 0x40DCD0 (cdecl, one argument: the size; ret 0): a block of the deco pool. A nonzero size larger than the block size throws
-   "Sizes mismatch."; an empty free list is refilled (the animals' RefillPool, 0x5888A0, the same pool code); the block is
-   taken from the head; with the debug flag it is marked (the animals' MarkBlock, 0x5888E0) and the marked pointer is returned. */
+   "Sizes mismatch."; an empty free list is refilled (BlockPool::Refill, 0x5888A0, the same pool code); the block is
+   taken from the head; with the debug flag it is marked (BlockPool::Mark, 0x5888E0) and the marked pointer is returned. */
 void *DecoPoolAlloc(int size)
 {
-    game::animals::AnimalPool *pool = DECO_POOL;
+    util::BlockPool *pool = DECO_POOL;
     if (size != 0 && (uint32_t)pool->blockSize < (uint32_t)size)
         ThrowSizesMismatch();
     if (pool->freeHead == 0)
-        game::animals::RefillPool(pool);
+        pool->Refill();
     void *block = pool->freeHead;
     pool->freeHead = *(void **)block;
     if (pool->debug != 0) {
         void *local = block;
-        return (void *)(intptr_t)game::animals::MarkBlock(pool, &local);
+        return (void *)(intptr_t)pool->Mark(&local);
     }
     return block;
 }

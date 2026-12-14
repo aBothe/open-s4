@@ -1,0 +1,39 @@
+/* util/BlockPool.hpp - the game's fixed block pool (no RTTI: the name is ours). It is the first member of the objects that
+   hand out game objects: the animals (CAnimalManager, 0x68CDB8), the buildings (CBuildingLists, 0x6E4F80), the piles
+   (0x68CF60), the settlers (0x72C450) and the deco objects (0x682A38). 0x588820 constructs it (block size, blocks per
+   chunk). The alloc and free of each pool are functions of their own in the original. */
+#ifndef S4R_UTIL_BLOCKPOOL_HPP
+#define S4R_UTIL_BLOCKPOOL_HPP
+
+#include "msvc6.h"
+
+namespace util {
+
+struct BlockPool {
+    int      blockSize;   /* +0x00: the size of a block (an allocation may not be larger) */
+    int      tailOffset;  /* +0x04: the distance from a marked block to its tail mark (read by Mark) */
+    int      perChunk;    /* +0x08: the blocks of a new chunk */
+    void    *chunks;      /* +0x0C: the chunks (each starts with the link to the one before) */
+    void    *freeHead;    /* +0x10: the free blocks (each starts with the link to the next) */
+    uint8_t  debug;       /* +0x14: nonzero: the blocks are marked when they are taken */
+    uint8_t  pad15[3];
+
+    /* 0x5888A0 (fastcall): a new chunk of perChunk blocks, linked into the free list */
+    void Refill();
+
+    /* 0x5888E0 (thiscall, one argument): the debug mark of a taken block: 0xBBBBBBBB at its first dword, 0x55555555 at
+       the dword tailOffset bytes after the next one; returns the pointer after the first dword */
+    int Mark(void **local);
+};
+
+static_assert(sizeof(BlockPool) == 0x18, "pool size");
+static_assert(offsetof(BlockPool, freeHead) == 0x10, "freeHead");
+static_assert(offsetof(BlockPool, debug) == 0x14, "debug");
+
+} /* namespace util */
+
+/* the hook entries */
+void CC_FASTCALL S4R_BlockPool_Refill(util::BlockPool *self);
+int CC_THISCALL S4R_BlockPool_Mark(util::BlockPool *self, void **local);
+
+#endif

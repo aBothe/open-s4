@@ -16,6 +16,7 @@
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/objects/CMapObject.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "game/CBuildingLists.hpp"
 using engine::CEvn_Event;
 using game::ecosector::CEcoSector;
 using game::ecosector::CEcoSectorIterator;
@@ -68,7 +69,7 @@ int CEcoSectorManager::Value(int p)
     if (p < 1 || p > 8)
         return 0;
     unsigned rec = static_cast<unsigned>(::game::PlayerTable::Get().Field(p, 0)) * 70384u;
-    void *counts = (void *)0x006E4F80;
+    void *counts = &::game::simulation::CBuildingLists::Instance();
     int a = FUN_004261d0_BuildingCount(counts, p, 0x2A, 1) * *(int *)(0x00695CC0 + rec);
     int b = FUN_004261d0_BuildingCount(counts, p, 0x29, 1) * *(int *)(0x00695970 + rec);
     int c = FUN_004261d0_BuildingCount(counts, p, 0x28, 1) * *(int *)(0x00695620 + rec);

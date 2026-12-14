@@ -98,7 +98,7 @@ CBuildingSiteRole *CBuildingSiteRole::Construct()
     ORIG_BASE_DEFAULT_CTOR(this);
     vtable = SITE_VTABLE;
     field17C = 0;
-    cell180 = -1;
+    gridSlot = -1;
     field184 = 0;
     field188 = 0;
     mode18C = 0;
@@ -145,7 +145,7 @@ CBuildingSiteRole *CBuildingSiteRole::ConstructFromStream(msvc6::IStream &stream
     if (version != 1)
         ThrowSiteVersion();
     stream >> (&field17C);
-    stream >> (&cell180);
+    stream >> (&gridSlot);
     stream >> (&field184);
     stream >> (&field188);
     ReadByteField(stream, &mode18C);

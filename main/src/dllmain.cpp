@@ -187,6 +187,7 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/StateList.hpp"
 #include "game/animals/AnimalPool.hpp"
+#include "util/BlockPool.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/animals/CAnimalManager.hpp"
@@ -1485,14 +1486,14 @@ static const hooks::Hook kHooks[] = {
     {0x004780A0, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_DequePopFront, "msvc6::DequePopFront"},
     {0x00478130, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_DequePopBack, "msvc6::DequePopBack"},
     {0x004184C0, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_AllocAnimalBlock, "animals::AllocBlock"},
-    {0x005888A0, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_AnimalPool_Refill, "animals::RefillPool"},
+    {0x005888A0, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_BlockPool_Refill, "util::BlockPool::Refill"},
     {0x004724C0, {0x6A, 0xFF, 0x68, 0xDB, 0x45}, (void *)S4R_ObjectBase_Construct, "game::ObjectBase::Construct"},
     {0x00479C50, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_MovingEntity_Construct, "game::MovingEntity::Construct"},
     {0x00413310, {0x6A, 0xFF, 0x68, 0x63, 0x1C}, (void *)S4R_CAnimal_Construct, "animals::CAnimal::Construct", true},
     {0x00417F30, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_CLandAnimal_Construct, "animals::CLandAnimal::Construct", true},
     {0x00586050, {0x8B, 0x81, 0x7C, 0x07, 0x00}, (void *)S4R_KindTableCount, "animals::KindTableCount", true},
     {0x00416D10, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_AddKindTasks, "animals::AddKindTasks"},
-    {0x005888E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AnimalPool_Mark, "animals::MarkBlock"},
+    {0x005888E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_BlockPool_Mark, "util::BlockPool::Mark"},
     {0x004141F0, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CAnimalQuotas_CountRandomKind, "CAnimalQuotas::CountRandomKind"},
     {0x004177B0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CellIsFree, "animals::CellIsFree"},
     {0x00417760, {0x8B, 0x4C, 0x24, 0x08, 0x8B}, (void *)S4R_CountCellGroups, "animals::CountCellGroups", true},

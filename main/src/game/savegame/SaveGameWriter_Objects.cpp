@@ -35,6 +35,7 @@
  */
 #include "game/Landscape.hpp"
 #include "s4.h"
+#include "game/CBuildingLists.hpp"
 #include "msvc6_stream.h"
 #include "util/GameHeap.hpp"
 #include "io/CMapFile.hpp"
@@ -202,34 +203,33 @@ void SaveGameWriter::SaveFlyingEntities(void *manager)
 
 /* ---------- the buildings (0x423F30, chunks 0xA2 and 0xB6) ---------- */
 
-void SaveGameWriter::SaveBuildings(void *manager)
+void SaveGameWriter::SaveBuildings(const game::simulation::CBuildingLists &lists)
 {
+    using game::simulation::CBuildingLists;
     io::stream::COStrStream s;
     uint32_t oldMask = s.Construct();
-    char *m = (char *)manager;
     s.Stream() << (char)(' ') << (unsigned)(2) << (char)(' ');
-    for (int i = 0; i < 9; i++) {
-        s.Stream() << (char)(' ') << (int)(*(int *)(m + 0x472D0 + 4 * i)) << (char)(' ') << (char)(' ') << (int)(*(int *)(m + 0x472AC + 4 * i)) << (char)(' ');
-        for (int k = 0; k < 0x14; k++) {
-            s.Stream() << (char)(' ') << (int)(*(int *)(m + 0x46FDC + (k + i * 0x14) * 4)) << (char)(' ');
+    for (int i = 0; i < CBuildingLists::kPlayers; i++) {
+        s.Stream() << (char)(' ') << (int)(lists.manakopterHallTime[i]) << (char)(' ') << (char)(' ') << (int)(lists.manakopterHallCount[i]) << (char)(' ');
+        for (int k = 0; k < CBuildingLists::kHallsPerPlayer; k++) {
+            s.Stream() << (char)(' ') << (int)(lists.manakopterHalls[i][k]) << (char)(' ');
         }
     }
-    s.Stream() << (char)(' ') << (int)(*(int *)(m + 0x18)) << (char)(' ');
-    for (int i = 0; i < 9; i++) {
-        for (int k = 0; k < 0x53; k++) {
-            s.Stream() << (char)(' ') << (unsigned)(*(uint32_t *)(m + 0x1C + (k + i * 0x53) * 4)) << (char)(' ');
+    s.Stream() << (char)(' ') << (int)(lists.buildingCount) << (char)(' ');
+    for (int i = 0; i < CBuildingLists::kPlayers; i++) {
+        for (int k = 0; k < CBuildingLists::kBuildingTypes; k++) {
+            s.Stream() << (char)(' ') << (unsigned)(lists.first[i][k]) << (char)(' ');
         }
     }
-    for (int i = 0; i < 9; i++) {
-        for (int k = 0; k < 0x53; k++) {
-            for (int j = 0; j < 2; j++) {
-                s.Stream() << (char)(' ') << (unsigned)(*(uint32_t *)(m + (j + 0x2F2 + (k + i * 0x53) * 2) * 4)) << (char)(' ');
-            }
+    for (int i = 0; i < CBuildingLists::kPlayers; i++) {
+        for (int k = 0; k < CBuildingLists::kBuildingTypes; k++) {
+            s.Stream() << (char)(' ') << (unsigned)(lists.counts[i][k].underConstruction) << (char)(' ');
+            s.Stream() << (char)(' ') << (unsigned)(lists.counts[i][k].finished) << (char)(' ');
         }
     }
-    for (int i = 0; i < 9; i++) {
-        for (int k = 0; k < 0x53; k++) {
-            s.Stream() << (char)(' ') << (int)(*(int *)(m + 0x2320 + (k + i * 0x53) * 4)) << (char)(' ');
+    for (int i = 0; i < CBuildingLists::kPlayers; i++) {
+        for (int k = 0; k < CBuildingLists::kBuildingTypes; k++) {
+            s.Stream() << (char)(' ') << (int)(lists.cursor[i][k]) << (char)(' ');
         }
     }
     unsigned count = game::simulation::CObjectView::Count(game::simulation::ObjectKind::Building);
@@ -243,15 +243,14 @@ void SaveGameWriter::SaveBuildings(void *manager)
     s.Freeze(false);
     s.RestoreMask(oldMask);
 
-    /* the binary chunk 0xB6 (0x44112 bytes): a word, the 0x400 bytes at +0x467DB and at +0x46BDB, 0x4390C bytes at
-     * +0x2ECD, a word from +0x467D9, and the word 0x5115 at the end */
+    /* the binary chunk 0xB6 (0x44112 bytes): a word, the two scratch grids, the site grids, and the word 0x5115 at the end */
     const unsigned size = 0x44112;
     uint8_t *buf = util::NewBytes<uint8_t>(size);
     *(uint16_t *)(buf + 0) = 0x3443;
-    CopyBytes(buf + 0x002, m + 0x467DB, 0x400);
-    CopyBytes(buf + 0x402, m + 0x46BDB, 0x400);
-    CopyBytes(buf + 0x802, m + 0x2ECD, 0x10E43 * 4);
-    *(uint16_t *)(buf + 0x4410E) = *(const uint16_t *)(m + 0x467D9);
+    CopyBytes(buf + 0x002, lists.scratchHeights, sizeof(lists.scratchHeights));
+    CopyBytes(buf + 0x402, lists.scratchMarks, sizeof(lists.scratchMarks));
+    CopyBytes(buf + 0x802, lists.siteGrids, sizeof(lists.siteGrids));
+    static_assert(0x802 + sizeof(lists.siteGrids) == 0x44110, "the site grids end where the end word starts");
     *(uint16_t *)(buf + 0x44110) = 0x5115;
     file_->WriteChunk(0xB6, 0, size, buf, 0);
     game_delete(buf);
@@ -436,7 +435,7 @@ void CC_THISCALL S4R_FlyingEntities_Save(void *self, io::CMapFile *f)
 
 void CC_THISCALL S4R_Buildings_Save(void *self, io::CMapFile *f)
 {
-    game::savegame::SaveGameWriter(f).SaveBuildings(self);
+    game::savegame::SaveGameWriter(f).SaveBuildings(*static_cast<const game::simulation::CBuildingLists *>(self));
 }
 
 void CC_THISCALL S4R_MapObjects_Save(void *self, io::CMapFile *f)

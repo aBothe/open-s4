@@ -70,8 +70,8 @@ public:
     uint8_t  byte24;                 /* +0x24: zeroed by the constructor (not read elsewhere in the rebuilt code) */
     uint8_t  byte25;                 /* +0x25: zeroed by the constructor */
     uint16_t word26;                 /* +0x26: zeroed by the constructor */
-    uint16_t word28;                 /* +0x28: zeroed by the constructor */
-    uint16_t nextInList;             /* +0x2A: the next object of the per player list (CStateGame_Input walks it) */
+    uint16_t prevInList;             /* +0x28: the previous building of the same player and type (CBuildingLists), 0 none */
+    uint16_t nextInList;             /* +0x2A: the next building of the same player and type (CBuildingLists) */
     uint32_t dword2C;                /* +0x2C: zeroed by the constructor */
     int      managerAnswer;          /* +0x30: the object manager's answer (ObjectBase::SetTaskByManager); -1 at construction */
     msvc6::Vector<CEntityEvent> events; /* +0x34: the CEntityEvent records; events.alloc is the allocator byte (not read) */
@@ -89,6 +89,7 @@ public:
 };
 
 static_assert(sizeof(CBuilding) == 0x68, "CBuilding size");
+static_assert(offsetof(CBuilding, prevInList) == 0x28, "prevInList");
 static_assert(offsetof(CBuilding, nextInList) == 0x2A, "nextInList");
 static_assert(offsetof(CBuilding, managerAnswer) == 0x30, "managerAnswer");
 static_assert(offsetof(CBuilding, events) == 0x34, "events (alloc +0x34, first +0x38, last +0x3C, end +0x40)");
