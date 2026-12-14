@@ -21,7 +21,7 @@ void ReleaseFlaggedRecords(void *self)
 
         uint8_t *rec = begin + i * 0x10;
         if (rec[4] != 0) {
-            /* CObjectManager::ReleaseId (0x455550): the manager is the global one, the ecx of the call is not used */
+            /* CMapObjectMgr::ReleaseId (0x455550): the manager is the global one, the ecx of the call is not used */
             uint32_t id = *reinterpret_cast<uint32_t *>(rec + 8);
             ((void (CC_THISCALL *)(void *, uint32_t))0x00455550)((void *)0x0072C450, id);
         }

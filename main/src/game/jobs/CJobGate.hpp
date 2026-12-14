@@ -6,7 +6,7 @@
      CJobRecordList insert  0x467020 (CJobRecordList.cpp)
      CJobRecord copy        0x4672F0 (CJobRecord.cpp)
      ObjectBase::UnregisterUnlessHeld 0x4729F0 (ObjectBase.cpp)
-     ObjectBase::ClearTaskByManager   0x470CA0 (ObjectBase.cpp, hooked earlier)
+     ObjectBase::UnregisterFromLogicUpdate   0x470CA0 (ObjectBase.cpp, hooked earlier)
      GoalTable::SendOwnGoal           0x454010 (hooked earlier) */
 #ifndef S4R_JOBGATE_HPP
 #define S4R_JOBGATE_HPP

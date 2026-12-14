@@ -47,7 +47,7 @@ public:
     /* 0x434AF0 (thiscall, one argument, unused; ret 4): virtual slot 13, returns zero */
     int ReturnZero(int unused);
 
-    /* 0x435540 (thiscall, one argument, unused; ret 4): virtual slot 17, the owner's object gets the task 0x10 (SetTaskByManager,
+    /* 0x435540 (thiscall, one argument, unused; ret 4): virtual slot 17, the owner's object gets the task 0x10 (RegisterForLogicUpdate,
        0x470C70) unless its flags (+0x14) have bit 0x20000000 */
     void EnsureOwnerTask(int unused);
 

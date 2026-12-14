@@ -56,7 +56,7 @@ uint32_t CAnimal::FillRecord()
 
 /* 0x4138E0 (thiscall, no arguments; ret 0): virtual slot 25. Unless the base check (0x470CD0) holds: in state 5 without
    flag bit 26, the counter +0x7C gains 15; at 0x1C2 or more the animal leaves the manager (0x415970), else the object
-   manager gets 15 (SetTaskByManager). In the other states the walker (+0x54, slot 4) gives a move: bit 3 of its answer
+   manager gets 15 (RegisterForLogicUpdate). In the other states the walker (+0x54, slot 4) gives a move: bit 3 of its answer
    calls slot 31 (the lifecycle), otherwise SetState2AndMoveTo with the answer. */
 void CAnimal::UpdateCounterOrMove()
 {
@@ -70,7 +70,7 @@ void CAnimal::UpdateCounterOrMove()
             CAnimalManager::Instance().Remove(id);
             return;
         }
-        SetTaskByManager(0xF);
+        RegisterForLogicUpdate(0xF);
         return;
     }
     void *walker = this->walker;

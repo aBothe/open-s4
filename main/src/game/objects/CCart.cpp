@@ -18,7 +18,7 @@
  *   table 0x738A4C) gets tasks through its vtable slot 20 (0x50): a flagged slot two tasks (types 0x19 and 0x11 / sub 0xD) one hex
  *   step from the cart (the step table 0x66E70C, index (heading + 3) % 6); an unflagged slot one task of type 9 with the cart's
  *   id, and when the entity's word0C is 1 it is pushed to its eco sector (slot 1, the sector table 0x7798A4) or, when the cell's
- *   sector is 0, its id is released (CObjectManager::ReleaseId 0x455550). The slot list is emptied at the end (the copy 0x4632A0
+ *   sector is 0, its id is released (CMapObjectMgr::ReleaseId 0x455550). The slot list is emptied at the end (the copy 0x4632A0
  *   of an empty range, then last = first).
  *   CCart::DepositGarrisonPlans (0x4625E0, thiscall, ret 0, returns true): each plan with word2 and a count places its goods
  *   around the cart (CPileManager::DepositNear, 0x41B6F0, rebuilt; chunks of up to eight), the count is zeroed, the plan list is
@@ -34,7 +34,7 @@
 #include "game/EntityConstants.hpp"
 #include "game/CEntityEvent.hpp"
 #include "game/CObjectList.hpp"
-#include "game/CObjectManager.hpp"
+#include "game/CMapObjectMgr.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/CPileManager.hpp"
 #include "game/MapPosition.hpp"
@@ -460,7 +460,7 @@ static void PushOrReleaseEntity(CCart *cart, ObjectBase *entity)
     const uint32_t record = *reinterpret_cast<const uint32_t *>(SECTOR_RECORDS + 20 * (unsigned)CELL_SLOT_INDEX[cell]);
     const unsigned sector = record >> 16;
     if (sector == 0) {
-        CObjectManager::ReleaseId(entity->id); /* 0x455550 */
+        CMapObjectMgr::ReleaseId(entity->id); /* 0x455550 */
         return;
     }
     game::ecosector::CEcoSector *ecoSector = ECO_SECTOR_TABLE[sector];

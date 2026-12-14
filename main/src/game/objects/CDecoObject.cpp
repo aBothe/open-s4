@@ -194,7 +194,7 @@ int CDecoObject::LookupWord0C(bool first)
 CDecoObject *CDecoObject::InterfaceConstruct(const uint8_t *record, int id, int x, int y)
 {
     Construct(id);
-    dword30 = -1;
+    logicUpdateSlot = -1;
     byte24 = 0;
     byte25 = 0;
     word26 = 0;

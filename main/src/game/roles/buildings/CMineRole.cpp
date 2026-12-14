@@ -82,7 +82,7 @@ void CMineRole::EnsureOwnerTask(int unused)
 {
     game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
     if ((owner->field14 & MINE_OWNER_FLAG) == 0)
-        owner->SetTaskByManager(MINE_TASK_10);
+        owner->RegisterForLogicUpdate(MINE_TASK_10);
 }
 
 }

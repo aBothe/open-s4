@@ -81,11 +81,11 @@ bool CJobGate::Assign(unsigned index)
     if (settler != nullptr) {
         game::roles::GoalTable::SendOwnGoal(settler);
         ((void (CC_THISCALL *)(void *))VFUNC(settler, 14))(settler);   /* UnregisterAndHold, the subclass's slot */
-        settler->ClearTaskByManager();
+        settler->UnregisterFromLogicUpdate();
         settler->field14 = (int)((uint32_t)settler->field14 & 0xFFFFDEFFu);
     } else {
         vehicle->UnregisterUnlessHeld();
-        vehicle->ClearTaskByManager();
+        vehicle->UnregisterFromLogicUpdate();
         vehicle->field14 = (int)((uint32_t)vehicle->field14 & 0xFFFFDEFFu);
     }
     return true;

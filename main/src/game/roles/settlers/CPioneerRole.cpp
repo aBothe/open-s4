@@ -166,19 +166,19 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         dword3C += 0x20;
         dword38 += 1;
         if (dword38 <= 0x1C)
-            settler->SetTaskByManager(1);
+            settler->RegisterForLogicUpdate(1);
         else
             ORIG_451960(this, settler);
         return;
 
     case PIONEER_STATE_DONE:
         MovingOf(settler).action = game::EntityAction::InPlace;
-        settler->SetTaskByManager((int8_t)byte6);
+        settler->RegisterForLogicUpdate((int8_t)byte6);
         return;
 
     case PIONEER_STATE_IDLE:
         MovingOf(settler).action = game::EntityAction::None;
-        settler->SetTaskByManager(1);
+        settler->RegisterForLogicUpdate(1);
         return;
 
     case PIONEER_STATE_OBJECT: {
@@ -193,7 +193,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         int p = settler->pos;   /* the settler's position (edi), not the role's */
         if (ORIG_451BA0(this, p & 0xFFFF, p >> 16, settler, 0)) {
             MovingOf(settler).action = game::EntityAction::InPlace;
-            settler->SetTaskByManager((int8_t)byte6);
+            settler->RegisterForLogicUpdate((int8_t)byte6);
             return;
         }
         ReleaseRolePos(this);
@@ -284,7 +284,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
 
     default:
         if ((settler->field14 & SETTLER_FLAG_HANDLED) == 0)
-            settler->SetTaskByManager(1);
+            settler->RegisterForLogicUpdate(1);
         return;
     }
 }

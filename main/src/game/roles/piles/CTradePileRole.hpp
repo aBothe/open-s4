@@ -76,7 +76,7 @@ public:
     void Slot16(game::simulation::CPile *pile);
 
     /* 0x41CA00 (thiscall, one argument: the pile; ret 4): virtual slot 17. pile->0x41A790(); in state 1 with flag50 set:
-       pile->0x41A6F0(GetHealth, 0) and flag50 = 0; then pile->SetTaskByManager(1) */
+       pile->0x41A6F0(GetHealth, 0) and flag50 = 0; then pile->RegisterForLogicUpdate(1) */
     void Slot17(game::simulation::CPile *pile);
 
     /* 0x41C4B0 (thiscall, one argument: the flags; ret 4): virtual slot 19, the scalar deleting destructor. The vtable becomes the

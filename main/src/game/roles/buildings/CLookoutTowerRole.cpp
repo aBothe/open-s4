@@ -23,7 +23,7 @@ using game::simulation::CObjectList;
 #define LOOKOUT_ALERT_KIND     GAME_VAR(int, 0x007D2080)   /* the kind that shows the text message of RunState (name not known) */
 #define LOOKOUT_GFX()          static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))   /* the graphics manager */
 
-#define LOOKOUT_TASK_IDLE         0x1F                     /* the task number passed to SetTaskByManager on the idle path */
+#define LOOKOUT_TICKS_IDLE         0x1F                     /* the task number passed to RegisterForLogicUpdate on the idle path */
 #define LOOKOUT_TEXT_ID           0x992                    /* the text shown by RunState when the alert kind matches */
 
 #define ORIG_ROLE_BASE_INIT  ((void (CC_THISCALL *)(void *, void *))0x0042A160)              /* thiscall(role, object), ret 4 */
@@ -97,13 +97,13 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
             active = 3;
             return;
         }
-        obj->SetTaskByManager(LOOKOUT_TASK_IDLE);
+        obj->RegisterForLogicUpdate(LOOKOUT_TICKS_IDLE);
         return;
     }
 
     if (state == 3) {
         if (byte1D == 0) {
-            obj->SetTaskByManager(LOOKOUT_TASK_IDLE);
+            obj->RegisterForLogicUpdate(LOOKOUT_TICKS_IDLE);
             return;
         }
         int x = obj->pos.FineX();
@@ -111,11 +111,11 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
         int kind = obj->byte20 >> 4;
         if (!ORIG_AREA_CHECK(x, y, 0x20, 0x3C, kind)) {
             flag17C = 0;
-            obj->SetTaskByManager(LOOKOUT_TASK_IDLE);
+            obj->RegisterForLogicUpdate(LOOKOUT_TICKS_IDLE);
             return;
         }
         if (flag17C != 0) {
-            obj->SetTaskByManager(LOOKOUT_TASK_IDLE);
+            obj->RegisterForLogicUpdate(LOOKOUT_TICKS_IDLE);
             return;
         }
         /* the owner's manager (the owner's field at +0x58) gets the value 0x10 (0x42A3C0) */
@@ -125,13 +125,13 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
         if (kind == LOOKOUT_ALERT_KIND)
             game::CTextMsgHandler::ShowMessageAt(LOOKOUT_TEXT_ID, kind, x, y);
         flag17C = 1;
-        obj->SetTaskByManager(LOOKOUT_TASK_IDLE);
+        obj->RegisterForLogicUpdate(LOOKOUT_TICKS_IDLE);
         return;
     }
 
     /* other states: state 3, then the task */
     active = 3;
-    obj->SetTaskByManager(LOOKOUT_TASK_IDLE);
+    obj->RegisterForLogicUpdate(LOOKOUT_TICKS_IDLE);
 }
 
 /* 0x430F30 (thiscall, two arguments: the object and a value; ret 8): virtual slot 5 */
@@ -149,7 +149,7 @@ void CLookoutTowerRole::Start(game::simulation::ObjectBase *obj)
 {
     ORIG_ROLE_BASE_INIT(this, obj);                                       /* 0x42A160 */
     active = 1;
-    obj->SetTaskByManager(2);
+    obj->RegisterForLogicUpdate(2);
     flag17C = 0;
     if ((obj->field14 & 0x200) != 0)
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
@@ -167,7 +167,7 @@ bool CLookoutTowerRole::StartTask(game::simulation::ObjectBase *obj, int unused)
     (void)unused;
     byte1D = 1;
     active = 3;
-    obj->SetTaskByManager(LOOKOUT_TASK_IDLE);
+    obj->RegisterForLogicUpdate(LOOKOUT_TICKS_IDLE);
     return true;
 }
 

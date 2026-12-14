@@ -26,7 +26,7 @@ MovingEntity *MovingEntity::Construct(int id)
     previousSectorListId = 0;
     nextSectorListId = 0;
     dword2C = 0;
-    dword30 = -1;
+    logicUpdateSlot = -1;
     byte34 = (uint8_t)id;
     dword38 = 0;
     dword3C = 0;

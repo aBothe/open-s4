@@ -35,11 +35,11 @@ public:
 
     /* 0x4194D0 (thiscall, one argument: the pile; ret 4): virtual slot 9, the attach of an any-where role to its pile.
        Calls the interface attach, the pile's slot 26, sets the pile's field14 bit 0x100 and roleType 3 and flag50 1, then
-       asks the pile's slot 10: nonzero -> pile->0x41A690(-1, 0) and SetTaskByManager(0x1F); zero -> the pool lookup
+       asks the pile's slot 10: nonzero -> pile->0x41A690(-1, 0) and RegisterForLogicUpdate(0x1F); zero -> the pool lookup
        0x41B5E0 of this role's word at +0x04 (the result is not used). */
     void Attach(game::simulation::CPile *pile);
 
-    /* 0x419530 (thiscall, one argument: the pile; ret 4): virtual slot 10. pile->0x41AA00(), then SetTaskByManager(0x1F) */
+    /* 0x419530 (thiscall, one argument: the pile; ret 4): virtual slot 10. pile->0x41AA00(), then RegisterForLogicUpdate(0x1F) */
     void Slot10(game::simulation::CPile *pile);
 
     /* 0x419570 (thiscall, two arguments: the pile, the value; ret 8): virtual slot 12. pile->0x41A690(-1, value) */

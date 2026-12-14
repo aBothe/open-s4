@@ -36,7 +36,7 @@ public:
     int TypeId();
 
     /* 0x43A3D0 (thiscall, one argument: the object; ret 4): virtual slot 3. When the object's flag word at +0x14 has bit 0x200,
-       the role's slot 22 runs with (object, 1); then the object gets the task 14 (SetTaskByManager). */
+       the role's slot 22 runs with (object, 1); then the object gets the task 14 (RegisterForLogicUpdate). */
     void StartObjectTask(game::simulation::ObjectBase *object);
 
     /* 0x439DC0 (thiscall, no arguments; ret 0): virtual slot 10, returns true */

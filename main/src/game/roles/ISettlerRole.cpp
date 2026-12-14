@@ -324,7 +324,7 @@ bool ISettlerRole::CheckGoal(game::simulation::ObjectBase *settler)
    word +0x26 did not change during the copy, it is 1 when it did (the original's order). The settler walks to the role's
    target (+0x18), its byte +0x46 becomes 5 and the role's state 6. Then, when the word +0x38 is not 0 and the difference
    +0x3C - +0x38 is 24 or more (the original divides it by 24; the test is "non-zero"), the role's byte +5 becomes 0x88 and
-   the object gets the task 1 (SetTaskByManager); otherwise the role's base step (virtual slot 4) runs. Returns true. */
+   the object gets the task 1 (RegisterForLogicUpdate); otherwise the role's base step (virtual slot 4) runs. Returns true. */
 bool ISettlerRole::WalkCheck(game::simulation::ObjectBase *settler)
 {
     const game::simulation::CEntityTask &record = MovingOf(settler).task->record;
@@ -348,7 +348,7 @@ bool ISettlerRole::WalkCheck(game::simulation::ObjectBase *settler)
         int span = (int)(MovingOf(settler).dword3C - start);
         if (span / 24 != 0) {    /* the original's divisor is 24 (imul 0x2AAAAAAB, sar 2), checked against the compiler's /24 */
             byte5 = (int8_t)0x88;
-            settler->SetTaskByManager(1);
+            settler->RegisterForLogicUpdate(1);
             return true;
         }
     }

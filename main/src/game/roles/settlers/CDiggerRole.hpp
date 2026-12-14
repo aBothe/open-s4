@@ -57,7 +57,7 @@ public:
     void QueueStep(game::simulation::ObjectBase *settler);
 
     /* 0x447980 (thiscall, two arguments: the settler, the event; ret 8): virtual slot 14, the events: type 1 (object goal
-       with the 0x1000 flag of the target), types 7 and 9 (release with the event's value), others (SetTaskByManager(1)) */
+       with the 0x1000 flag of the target), types 7 and 9 (release with the event's value), others (RegisterForLogicUpdate(1)) */
     void HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev);
 
     /* 0x447A60 (thiscall, two arguments: the settler, the value; ret 8; returns the base release's result): virtual slot 16,

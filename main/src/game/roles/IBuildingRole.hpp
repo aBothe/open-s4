@@ -73,7 +73,7 @@ public:
     void BaseStep(game::simulation::CBuilding *building);
 
     /* 0x42A630 (thiscall, one argument, unused; ret 4): virtual slot 20, the init. Sets active = 1, flag05 = 0 and targetId = 0,
-       calls SetTaskByManager(1) on the object of ownerId, then byte1D = 0. */
+       calls RegisterForLogicUpdate(1) on the object of ownerId, then byte1D = 0. */
     void Init();
 
     /* 0x4297D0 (thiscall, one argument: n; ret 4): virtual slot 27. 0 for n <= 0, else (n - 5) / 2 when that is positive, else 1 */

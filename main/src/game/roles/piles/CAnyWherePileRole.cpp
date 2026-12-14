@@ -14,7 +14,7 @@
 #define ANYWHERE_TYPE_ID     GAME_VAR(int, 0x006276C4)   /* the role's type id (slot 0) */
 #define ANYWHERE_POOL        ((void *)0x0068CF60)        /* the pile pool (the object of 0x41B5E0, see CPile.hpp) */
 #define PILEROLE_DELETE_FLAG 0x01                        /* bit 0 of the scalar deleting destructor: free the block */
-#define PILE_TASK_ANYWHERE   0x1F                        /* the SetTaskByManager argument of the any-where role */
+#define PILE_TICKS_ANYWHERE   0x1F                        /* the RegisterForLogicUpdate argument of the any-where role */
 
 #define ORIG_41AA00(p)        ((void (CC_THISCALL *)(void *))0x00041AA00)(p)        /* ret 0 */
 #define ORIG_41B5E0(p, a)     ((uint32_t (CC_THISCALL *)(void *, unsigned))0x0041B5E0)(p, a) /* ret 4 */
@@ -52,7 +52,7 @@ void CAnyWherePileRole::Attach(game::simulation::CPile *pile)
     pile->flag50 = 1;
     if (PILE_VT_GETBYTE21(pile) != 0) {
         ORIG_41A690(pile, -1, 0);
-        pile->SetTaskByManager(PILE_TASK_ANYWHERE);
+        pile->RegisterForLogicUpdate(PILE_TICKS_ANYWHERE);
     } else {
         /* the pool lookup of this role's word at +0x04 (the result is not used) */
         ORIG_41B5E0(ANYWHERE_POOL, savedWord);
@@ -63,7 +63,7 @@ void CAnyWherePileRole::Attach(game::simulation::CPile *pile)
 void CAnyWherePileRole::Slot10(game::simulation::CPile *pile)
 {
     ORIG_41AA00(pile);
-    pile->SetTaskByManager(PILE_TASK_ANYWHERE);
+    pile->RegisterForLogicUpdate(PILE_TICKS_ANYWHERE);
 }
 
 /* 0x419570 (thiscall, two arguments: the pile, the value; ret 8): virtual slot 12 */

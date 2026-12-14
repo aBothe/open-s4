@@ -340,7 +340,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         if ((state & 0x20000000u) != 0)
             return;
         ((int(CC_CDECL *)(const char *, int))0x004F69B0)(reinterpret_cast<const char *>(0x0062C004), static_cast<int>(id));
-        settler->SetTaskByManager(1);
+        settler->RegisterForLogicUpdate(1);
         return;
     }
 
@@ -361,10 +361,10 @@ void CTowerSoldier::LogicStep(game::simulation::ObjectBase *settler)
 
     switch (state) {
     case 16:
-        settler->SetTaskByManager(byte6);
+        settler->RegisterForLogicUpdate(byte6);
         break;
     case 17:
-        settler->SetTaskByManager(1);
+        settler->RegisterForLogicUpdate(1);
         break;
     default:
         break;
@@ -484,7 +484,7 @@ static void DefaultTask(CTowerSoldier &self, game::simulation::ObjectBase *settl
     }
     const uint32_t draw = game::CGameType::Running().random.Next() & 3;
     const int value = 4 + (self.RawByte(0x2D) != 3 ? 0x1B : 0) - static_cast<int>(draw);
-    settler->SetTaskByManager(value);
+    settler->RegisterForLogicUpdate(value);
 }
 
 /* the rival case (0x45ECAB): the rival target of the settler's owner group at the settler's position; a target (word +0x22)

@@ -63,7 +63,7 @@ void CFleeRole::Begin(game::simulation::ObjectBase *settler)
     settler->Reregister();
     CreateTask(settler);
     game::roles::GoalTable::SendOwnGoal(settler);
-    settler->SetTaskByManager(1);
+    settler->RegisterForLogicUpdate(1);
     byte6 = 1;
 }
 
@@ -86,7 +86,7 @@ void CFleeRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles::
 {
     (void)ev;
     if ((settler->field14 & FLEE_SETTLER_FLAG_HANDLED) == 0)
-        settler->SetTaskByManager(1);
+        settler->RegisterForLogicUpdate(1);
 }
 
 }

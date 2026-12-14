@@ -65,7 +65,7 @@ void CProductionPileRole::Attach(game::simulation::CPile *pile)
     pile->roleType = 0;
     pile->flag50 = 1;
     ORIG_41A690(pile, -1, 0);
-    pile->SetTaskByManager(0x1F);
+    pile->RegisterForLogicUpdate(0x1F);
 }
 
 /* 0x41C1D0 (thiscall, one argument: the pile; ret 4): slot 10, the produce step. When the amount byte (+0x45) minus the byte at
@@ -79,7 +79,7 @@ void CProductionPileRole::ProduceStep(game::simulation::CPile *pile)
         void *target = PileTargetOf(PileTargetIndex(id));
         ORIG_PRODUCE_TARGET(target, pile);
     }
-    pile->SetTaskByManager(0x1F);
+    pile->RegisterForLogicUpdate(0x1F);
 }
 
 /* 0x41C230 (thiscall, two arguments: an unused int, the pointer; ret 8): slot 11. The int is halved (C division: the original's

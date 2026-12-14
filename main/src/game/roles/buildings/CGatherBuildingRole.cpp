@@ -67,10 +67,10 @@ bool CGatherBuildingRole::Start(game::simulation::ObjectBase *building, int id)
     uint8_t kindCount = *(reinterpret_cast<uint8_t *>(typeEntry) + GATHER_TYPE_COUNT_OFFSET);
     if (kindCount != 0) {
         flag05 = 0;
-        building->SetTaskByManager(0x0E);
+        building->RegisterForLogicUpdate(0x0E);
         active = 2;
     } else {
-        building->SetTaskByManager(0x1F);
+        building->RegisterForLogicUpdate(0x1F);
     }
     return true;
 }

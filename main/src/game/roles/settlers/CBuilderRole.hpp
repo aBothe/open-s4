@@ -52,11 +52,11 @@ public:
     void QueueStep(game::simulation::ObjectBase *settler);
 
     /* 0x444DB0 (thiscall, one argument: the settler; ret 4): virtual slot 10, the logic step. States 7 (walk to the
-       role's position, then state 6), 16 (the goal of the job: manager slot 19 and SetTaskByManager) and 17 */
+       role's position, then state 6), 16 (the goal of the job: manager slot 19 and RegisterForLogicUpdate) and 17 */
     void LogicUpdate(game::simulation::ObjectBase *settler);
 
     /* 0x444F70 (thiscall, two arguments: the settler, the event; ret 8): virtual slot 14, the events: type 1 (object goal,
-       the target's walk position), types 7 and 9 (release with the event's value), others (SetTaskByManager(1)) */
+       the target's walk position), types 7 and 9 (release with the event's value), others (RegisterForLogicUpdate(1)) */
     void HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *ev);
 
     /* 0x444EB0 (thiscall, two arguments: the settler, the value; ret 8; returns true when the base release did): virtual

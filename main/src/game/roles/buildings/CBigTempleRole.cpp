@@ -21,8 +21,8 @@
 #define BIGTEMPLE_CELL_FLAGS   GAME_VAR(uint8_t *, 0x00681CF0)    /* the table of the cell flags (a pointer, bit 1 = blocked) */
 #define BIGTEMPLE_CELL_WORDS   GAME_VAR(uint16_t *, 0x00681E08)   /* the table of the cell words (nonzero = taken) */
 
-#define BIGTEMPLE_TASK_IDLE    0x1F                        /* the task number of the idle path (SetTaskByManager) */
-#define BIGTEMPLE_TASK_NEXT    0x0E                        /* the task number when an order is set */
+#define BIGTEMPLE_TICKS_IDLE    0x1F                        /* the task number of the idle path (RegisterForLogicUpdate) */
+#define BIGTEMPLE_TICKS_NEXT    0x0E                        /* the task number when an order is set */
 
 #define ORIG_ROLE_BASE_INIT  ((void (CC_THISCALL *)(void *, void *))0x0042A160)              /* thiscall(role, object), ret 4 */
 #define ORIG_KIND_CALL       ((void (CC_CDECL *)(unsigned))0x004B7480)                        /* cdecl(kind), ret 0 */
@@ -94,11 +94,11 @@ void CBigTempleRole::RunState(game::simulation::ObjectBase *obj)
         if (flag05 > limit) {
             flag05 = 0;
             active = 3;
-            obj->SetTaskByManager(1);
+            obj->RegisterForLogicUpdate(1);
             return;
         }
         flag05 = (uint8_t)(flag05 + 1);
-        obj->SetTaskByManager(BIGTEMPLE_TASK_NEXT);
+        obj->RegisterForLogicUpdate(BIGTEMPLE_TICKS_NEXT);
         return;
     }
     if (state != 3)
@@ -111,10 +111,10 @@ void CBigTempleRole::RunState(game::simulation::ObjectBase *obj)
     if (entry[0x1E0] != 0) {
         flag05 = 0;
         active = 2;
-        obj->SetTaskByManager(BIGTEMPLE_TASK_NEXT);
+        obj->RegisterForLogicUpdate(BIGTEMPLE_TICKS_NEXT);
         return;
     }
-    obj->SetTaskByManager(BIGTEMPLE_TASK_IDLE);
+    obj->RegisterForLogicUpdate(BIGTEMPLE_TICKS_IDLE);
 }
 
 /* 0x41E9E0 (thiscall, two arguments: the object and a value; ret 8): virtual slot 5 */
@@ -134,7 +134,7 @@ void CBigTempleRole::Start(game::simulation::ObjectBase *obj)
     ORIG_KIND_CALL(obj->byte20 >> 4);                                     /* 0x4B7480 */
     if ((obj->field14 & 0x200) != 0)
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, 22))(this, obj, 0);
-    obj->SetTaskByManager(BIGTEMPLE_TASK_IDLE);
+    obj->RegisterForLogicUpdate(BIGTEMPLE_TICKS_IDLE);
 }
 
 /* 0x41E830 (thiscall, one argument: the object; ret 4): virtual slot 7 */

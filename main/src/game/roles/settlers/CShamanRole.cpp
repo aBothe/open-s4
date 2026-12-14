@@ -28,7 +28,7 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"
 #include "msvc6_stream.h"
-#include "game/CObjectManager.hpp"
+#include "game/CMapObjectMgr.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "resources/CGfxManager.hpp"
 #include "util/HexDistance.hpp"
@@ -42,7 +42,6 @@ using game::simulation::CObjectList;
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_45B2D0  ((void (CC_THISCALL *)(void *))0x0045B2D0)   /* ret 0: the second base's destructor body (the original's tail jump) */
 #define ORIG_45B590  ((void (CC_THISCALL *)(void *, void *))0x0045B590)   /* ret 4: the base's debug dump (not rebuilt) */
-#define ORIG_476070  ((void (CC_THISCALL *)(void *, int, int))0x00476070) /* ret 8: a goal update of the manager at 0xA32A2C (not rebuilt) */
 #define ORIG_420290  ((int (CC_THISCALL *)(void *))0x00420290)           /* ret 0: a cell index of an object (not rebuilt) */
 #define ORIG_4B6E50  ((int (CC_CDECL *)(int, int, int, int, int, int))0x004B6E50) /* ret 0, cdecl: six values (kind, tag, x, y, flags, id); not rebuilt */
 #define ORIG_47B780  ((void (CC_THISCALL *)(void *, void *, int, int))0x0047B780) /* ret 0xC: a step of the second base (not rebuilt) */
@@ -154,7 +153,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
         void **vtbl = *reinterpret_cast<void ***>(this);
         reinterpret_cast<void (CC_THISCALL *)(void *, void *)>(vtbl[10])(this, settler);
         if ((settler->field14 & 0x20000000) == 0)
-            S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
+            S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
         return;
     }
 
@@ -242,7 +241,7 @@ void CShamanRole::GoalEvent(void *object, int *event)
         const game::MapPosition goal(event[3]);
         pos = goal;
         ORIG_45BF10(this, object, goal.FineX(), goal.FineY(), 4);
-        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(object), 1);
+        S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(object), 1);
         return;
     }
     if (type == 0x1C) {
@@ -281,7 +280,7 @@ int CShamanRole::CheckFlyingGoal(game::simulation::ObjectBase *settler)
     void **vtbl = *reinterpret_cast<void ***>(manager);
     void *obj = reinterpret_cast<void *(CC_THISCALL *)(void *, int)>(vtbl[6])(manager, settler->byte20 >> 4);
     if (obj == nullptr) {
-        ORIG_476070(*reinterpret_cast<void **>(0x00A32A2C), settler->id, 0);
+        game::simulation::CMapObjectMgr::Current()->Kill(settler->id, 0);
         return 2;
     }
 
@@ -299,7 +298,7 @@ int CShamanRole::CheckFlyingGoal(game::simulation::ObjectBase *settler)
     uint32_t b = records[objectRegion * 5];
     if (((a ^ b) & 0xFFFF) == 0)
         return 1;
-    ORIG_476070(*reinterpret_cast<void **>(0x00A32A2C), settler->id, 0);
+    game::simulation::CMapObjectMgr::Current()->Kill(settler->id, 0);
     return 2;
 }
 
@@ -552,7 +551,7 @@ void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase
     if ((low & 0xF) >= 6) {
         MovingOf(settler).frame = 0;
         const int value = static_cast<int>(game::CGameType::Running().random.Next() & 3) + 1;
-        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), value);
+        S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), value);
         return;
     }
 
@@ -561,9 +560,9 @@ void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase
     MovingOf(settler).frame = 0;
     MovingOf(settler).stepRemaining = 0xFF;
     if (fromInfo > 1) {
-        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), fromInfo - 1);
+        S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), fromInfo - 1);
     } else {
-        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
+        S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
     }
 }
 
@@ -614,7 +613,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     case 10: {
         state = ROLE_STATE_1B;
         MovingOf(settler).action = game::EntityAction::Walk;
-        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
+        S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
         mover->frame = 1;
         byte5 = 1;
         /* the original ends in the same way (byte5 is 1) whatever the lookup returns, so only the call is kept */
@@ -624,7 +623,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     case 16:
     case 34: {
         MovingOf(settler).action = game::EntityAction::InPlace;
-        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), static_cast<int8_t>(byte6));
+        S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), static_cast<int8_t>(byte6));
         const int32_t settlerPos = settler->pos;
         game::simulation::ObjectBase *jobObject = CObjectList::Instance()[static_cast<uint16_t>(word22)];
         const int32_t targetPos = jobObject->pos;
@@ -636,7 +635,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     case 17: {
         state = ROLE_STATE_1B;
         MovingOf(settler).action = game::EntityAction::None;
-        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
+        S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
         void *secondary = SecondaryBase();
         void **svtbl = *reinterpret_cast<void ***>(secondary);
         reinterpret_cast<void (CC_THISCALL *)(void *, void *, int, int)>(svtbl[0])(secondary, settler, -1, 0);
@@ -644,7 +643,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     }
     case 24: {
         MovingOf(settler).action = game::EntityAction::InPlace;
-        S4R_CObjectManager_RemoveFromTask(reinterpret_cast<game::simulation::CObjectManager *>(GAME_VAR(void *, 0x00A32A2C)), MovingOf(settler).dword30, settler->id);
+        S4R_CMapObjectMgr_UnregisterFromLogicUpdate(reinterpret_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C)), MovingOf(settler).logicUpdateSlot, settler->id);
         S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(settler));
         const uint32_t cell = settler->CellIndex();
         GAME_VAR(uint16_t *, 0x00681E08)[cell] = 0;

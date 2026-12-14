@@ -261,7 +261,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         state = 6;
         MovingOf(settler).action = game::EntityAction::Walk;
         byte5 = (int8_t)0x88;
-        settler->SetTaskByManager(1);
+        settler->RegisterForLogicUpdate(1);
         return;
     }
 
@@ -288,11 +288,11 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
             state = 6;
             MovingOf(settler).action = game::EntityAction::Walk;
             byte5 = (int8_t)0x88;
-            settler->SetTaskByManager(1);
+            settler->RegisterForLogicUpdate(1);
             return;
         }
         state = THIEF_STATE_IDLE;
-        settler->SetTaskByManager(1);
+        settler->RegisterForLogicUpdate(1);
         return;
     }
 
@@ -309,7 +309,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
     case THIEF_STATE_IDLE: {
         /* 0x45DED6 */
         MovingOf(settler).action = game::EntityAction::None;
-        settler->SetTaskByManager(1);
+        settler->RegisterForLogicUpdate(1);
         return;
     }
 
@@ -317,7 +317,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         /* 0x45DEEA: the settler's byte +0x24 takes byte +7 minus 1 (dl); the value is the half of byte +6 */
         MovingOf(settler).action = game::EntityAction::InPlace;
         MovingOf(settler).frame = (uint8_t)(byte7 - 1);
-        settler->SetTaskByManager(HalfOfByte6Thief((int8_t)byte6));
+        settler->RegisterForLogicUpdate(HalfOfByte6Thief((int8_t)byte6));
         return;
     }
 
@@ -333,7 +333,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         int dy = obj->pos.FineY() - settler->pos.FineY();
         MovingOf(settler).heading = static_cast<game::Heading>(S4R_HexDirection(dx, dy));
         MovingOf(settler).action = game::EntityAction::InPlace;
-        settler->SetTaskByManager(HalfOfByte6Thief((int8_t)byte6) - 1);
+        settler->RegisterForLogicUpdate(HalfOfByte6Thief((int8_t)byte6) - 1);
         return;
     }
 
@@ -384,7 +384,7 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
         int x = settler->pos.FineX();
         int y = settler->pos.FineY();
         game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)carry40, 1);
-        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), half - 1);
+        S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), half - 1);
         carry40 = 0;
         byteB = carry40;
         return;
@@ -404,7 +404,7 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word14];
         carry40 = ((uint8_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);   /* slot 15 (0x3C) of the object */
         ORIG_41A8C0(CObjectList::Instance()[word14], (int)MovingOf(settler).id);
-        S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), half);
+        S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), half);
         byteB = carry40;
         return;
     }
@@ -612,7 +612,7 @@ unsigned OwnerOf(const game::simulation::ObjectBase *settler)
 /* the event type 9: the settler's task by the manager (0x470C70 with 1) */
 void CaseType9(game::simulation::ObjectBase *settler)
 {
-    settler->SetTaskByManager(1);
+    settler->RegisterForLogicUpdate(1);
 }
 
 /* any other event (the default of the jump table, 0x45E48F): logged unless the settler's flag 0x20000000 is set */
@@ -622,7 +622,7 @@ void UnknownEvent(game::simulation::ObjectBase *settler, uint32_t type)
         return;
     }
     S4R_Trace("ConvertEventIntoGoal ThiefRole - unknown event %u", type);
-    settler->SetTaskByManager(1);
+    settler->RegisterForLogicUpdate(1);
 }
 
 }

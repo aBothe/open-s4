@@ -17,10 +17,10 @@ public:
     ObjectBase *Construct(int id);
 
     /* 0x470C70 (thiscall, one argument; ret 4): the dword at +0x30 gets the object manager's answer for (arg, id) */
-    void SetTaskByManager(int arg);
+    void RegisterForLogicUpdate(int arg);
 
     /* 0x470CA0 (thiscall, no arguments): the object manager's 0x476940 releases the task at +0x30, then +0x30 = -1 */
-    void ClearTaskByManager();
+    void UnregisterFromLogicUpdate();
 
     /* 0x4729F0 (fastcall: the object in ecx; ret 0): the object's slot 14 (UnregisterAndHold) unless its flag 0x8000
        (the dword at +0x14) is set */
@@ -113,8 +113,8 @@ static_assert(offsetof(ObjectBase, hdr) == 0, "hdr is the first member");
 
 /* the hook entry (thiscall, one argument) */
 game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_Construct(game::simulation::ObjectBase *self, int id);
-void CC_THISCALL S4R_ObjectBase_SetTaskByManager(game::simulation::ObjectBase *self, int arg);
-void CC_THISCALL S4R_ObjectBase_ClearTaskByManager(game::simulation::ObjectBase *self);
+void CC_THISCALL S4R_ObjectBase_RegisterForLogicUpdate(game::simulation::ObjectBase *self, int arg);
+void CC_THISCALL S4R_ObjectBase_UnregisterFromLogicUpdate(game::simulation::ObjectBase *self);
 void CC_THISCALL S4R_ObjectBase_UnregisterUnlessHeld(game::simulation::ObjectBase *self);
 unsigned CC_THISCALL S4R_ObjectBase_CellIndex(game::simulation::ObjectBase *self);
 void CC_THISCALL S4R_ObjectBase_Save(game::simulation::ObjectBase *self, void *stream);

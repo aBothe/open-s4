@@ -80,7 +80,7 @@ int CMushroomFarmerRole::TypeId()
 /* 0x450700 (thiscall, one argument: the settler; ret 4). Virtual slot 7: the work step (name from its use). State 6: the
    settler's byte at +0x45 is cleared and the base step (slot 4, 0x458F20) runs. States 0x10 and 0x19: the amount is the
    counter at +0x06 (signed) or the byte at +0x07 (unsigned), whichever is smaller; the counter drops by it. While the counter
-   stays above 0 the settler's SetTaskByManager gets the amount. At 0: state 0x10 damages the object of the id at +0x22 (its
+   stays above 0 the settler's RegisterForLogicUpdate gets the amount. At 0: state 0x10 damages the object of the id at +0x22 (its
    slot 8 with 1, which is SubHealth), state 0x19 calls the deco pool (0x40E9A0, not rebuilt) with the position, and the dword
    at +0x2C is cleared. The queue step (slot 9) runs last. Other states return at once. */
 void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
@@ -99,7 +99,7 @@ void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
     int8_t left = static_cast<int8_t>(counter - take);
     byte6 = left;
     if (left > 0) {
-        settler->SetTaskByManager(take);
+        settler->RegisterForLogicUpdate(take);
         return;
     }
 

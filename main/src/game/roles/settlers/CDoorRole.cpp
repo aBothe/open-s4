@@ -30,7 +30,7 @@ using game::simulation::CObjectList;
 #define DOOR_GLOBAL_VALUE     GAME_VAR(int, 0x006296F8)
 
 /* the settler flag bit set by the goal events (SETTLER_FLAG_HANDLED in RoleConstants.hpp) and the manager task of a door */
-#define DOOR_TASK_MANAGER     0xF
+#define DOOR_TICKS_MANAGER     0xF
 
 /* original functions still called */
 
@@ -124,7 +124,7 @@ int CDoorRole::CheckTask(int value)
     if (value > 0) {
         game::simulation::ObjectBase *target = CObjectList::Instance()[word12];
         if ((target->field14 & SETTLER_FLAG_HANDLED) == 0)
-            target->SetTaskByManager(DOOR_TASK_MANAGER);
+            target->RegisterForLogicUpdate(DOOR_TICKS_MANAGER);
     }
     return value;
 }
@@ -141,7 +141,7 @@ void CDoorRole::CountGoal(game::simulation::ObjectBase *settler)
     if (count < entry[2]) {
         if (count < DOOR_LIMIT_GLOBAL)
             settler->health = (uint8_t)(settler->health + 1);
-        settler->SetTaskByManager(DOOR_TASK_MANAGER);
+        settler->RegisterForLogicUpdate(DOOR_TICKS_MANAGER);
     }
 }
 

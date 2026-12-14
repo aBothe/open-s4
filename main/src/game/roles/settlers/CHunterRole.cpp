@@ -3,7 +3,7 @@
  * @brief CHunterRole (RTTI, vtable 0x5C79F8), RoleEvent (guess)
  * @details
  *   `src/game/roles/CHunterRole.cpp` (class CHunterRole, `game/roles/RoleEvent.hpp`)
- *   the hunter's settler role: HandleEvent (0x4502B0, slot 14: the goal events of a settler: type 1 an object goal, type 5 GATHER, type 9 release, other events logged and passed on through the settler's flags 0x20000000 and 0x470C70) and Release (0x450460, slot 16: the cell mark of the settler's position through 0x41B6F0, then the role's base release 0x459470). The goal table at 0x72E148 (44-byte entries, 70 per settler kind, the pointer at +0x1C). The settler is an ObjectBase (no CSettler class yet). Rebuilt with it (own hooks, see the rows below): ISettlerRole::SetTarget (0x458FE0), ISettlerRole::SetWord22 (0x444AA0), ISettlerRole::CheckGoal (0x459750), GoalTable::Lookup (0x4742F0), ObjectBase::SetTaskByManager (0x470C70). Boundary (original): 0x459470 (the role's base release, with its own EH frame), 0x41B6F0 (cell marks), 0x4767E0 (the object manager), the settler's slot 0x70 (0x453FB0), and the trace printf 0x4F69B0. Checked: `checkrets.py` 0 mismatches of 882 hooks; the hunt test map (`seedrun.ps1 -Mission hunt -Fast`, `S4REBUILD_TICKMS=10`, 70 s): 421 of 421 trace lines identical with and without the two hooks; temporary logs showed the rebuilt code running one object goal (type 1) and five GATHER events (type 5). Not reached by the test: the release (type 9, so Release is checked by reading only), the unknown-event path.
+ *   the hunter's settler role: HandleEvent (0x4502B0, slot 14: the goal events of a settler: type 1 an object goal, type 5 GATHER, type 9 release, other events logged and passed on through the settler's flags 0x20000000 and 0x470C70) and Release (0x450460, slot 16: the cell mark of the settler's position through 0x41B6F0, then the role's base release 0x459470). The goal table at 0x72E148 (44-byte entries, 70 per settler kind, the pointer at +0x1C). The settler is an ObjectBase (no CSettler class yet). Rebuilt with it (own hooks, see the rows below): ISettlerRole::SetTarget (0x458FE0), ISettlerRole::SetWord22 (0x444AA0), ISettlerRole::CheckGoal (0x459750), GoalTable::Lookup (0x4742F0), ObjectBase::RegisterForLogicUpdate (0x470C70). Boundary (original): 0x459470 (the role's base release, with its own EH frame), 0x41B6F0 (cell marks), 0x4767E0 (the object manager), the settler's slot 0x70 (0x453FB0), and the trace printf 0x4F69B0. Checked: `checkrets.py` 0 mismatches of 882 hooks; the hunt test map (`seedrun.ps1 -Mission hunt -Fast`, `S4REBUILD_TICKMS=10`, 70 s): 421 of 421 trace lines identical with and without the two hooks; temporary logs showed the rebuilt code running one object goal (type 1) and five GATHER events (type 5). Not reached by the test: the release (type 9, so Release is checked by reading only), the unknown-event path.
  */
 
 /* CHunterRole.cpp - CHunterRole (CHunterRole.hpp): 0x4502B0 (HandleEvent) and 0x450460 (Release) */
@@ -89,7 +89,7 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
         return;
     if ((settler->field14 & SETTLER_FLAG_HANDLED) == 0) {
         S4R_Trace(TEXT_UNKNOWN_EVENT, ev->type);
-        settler->SetTaskByManager(1);
+        settler->RegisterForLogicUpdate(1);
     }
 }
 

@@ -85,7 +85,7 @@ void CDeliverPileRole::DeliverStep(game::simulation::CPile *pile)
         int value = ((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
         ORIG_TARGET_DELIVER(target, word52, value);
     }
-    pile->SetTaskByManager(0x1F);
+    pile->RegisterForLogicUpdate(0x1F);
 }
 
 /* 0x419960 (thiscall, one argument: the pile; ret 4): slot 16. The pile's cleanup, the flag at +0x50 is set, then the pile's
@@ -104,7 +104,7 @@ void CDeliverPileRole::Restart(game::simulation::CPile *pile)
     ORIG_41A790(pile);
     ORIG_41AA50(pile, 0);
     pile->flag50 = 0;
-    pile->SetTaskByManager(0x1F);
+    pile->RegisterForLogicUpdate(0x1F);
 }
 
 /* 0x4198E0 (thiscall, one argument: the flags; ret 4): slot 19, the scalar deleting destructor */

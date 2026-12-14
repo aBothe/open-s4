@@ -216,7 +216,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
             int32_t count = (int32_t)(MovingOf(settler).dword3C - MovingOf(settler).dword38);
             if (count / 12 != 0) {
                 byte5 = (int8_t)0x88;
-                settler->SetTaskByManager(1);
+                settler->RegisterForLogicUpdate(1);
                 return;
             }
         }
@@ -246,7 +246,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         target3C = -1;
         if (ok) {
             MovingOf(settler).action = game::EntityAction::InPlace;
-            settler->SetTaskByManager((int)(uint8_t)byte7);
+            settler->RegisterForLogicUpdate((int)(uint8_t)byte7);
             game::MapPosition here(targetPos);
             int dx = here.FineX() - settler->pos.FineX();
             int dy = here.FineY() - settler->pos.FineY();
@@ -261,7 +261,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         /* 0x452225: a random step of 1 to 16 (the RNG seed), the settler's byte 0x46 cleared */
         MovingOf(settler).action = game::EntityAction::None;
         unsigned seed = NextSeed();
-        settler->SetTaskByManager((int)(((seed >> 16) & 0xF) + 1));
+        settler->RegisterForLogicUpdate((int)(((seed >> 16) & 0xF) + 1));
         return;
     }
 

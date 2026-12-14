@@ -15,6 +15,7 @@
 #include "game/animals/AnimalKind.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/CObjectList.hpp"
+#include "game/CMapObjectMgr.hpp"
 
 using game::simulation::CObjectList;
 
@@ -23,7 +24,6 @@ namespace animals {
 
 
 #define REMOVE_KIND_RECORDS ((uint8_t *)0x0068C9A4)     /* the kinds: 0x28-byte records (count at +0x10, limit at +0x18) */
-#define OBJECT_MANAGER      GAME_VAR(void *, 0x00A32A2C) /* CMapObjectMgr (its Kill is 0x476070) */
 
 /* 0x415970 (thiscall, one argument: the object id). An id of 0 does nothing. The kind's record (the kind of the object
    at +0x0C) gives the non-huntable counts: a kind that is not huntable (KindFlag 0) lowers the non-huntable count, and
@@ -41,7 +41,7 @@ void CAnimalManager::Remove(int id)
         if (*(int *)(k + 0x10) >= 0)
             *(int *)(k + 0x18) = *(int *)(k + 0x18) - 1;
     }
-    ((void (CC_THISCALL *)(void *, int, int))0x00476070)(OBJECT_MANAGER, id, 0);
+    game::simulation::CMapObjectMgr::Current()->Kill(id, 0);
 }
 
 }

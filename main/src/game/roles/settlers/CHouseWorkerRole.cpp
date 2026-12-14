@@ -90,7 +90,7 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case 3:
         if (!CheckGoal(settler))
             return;
-        settler->SetTaskByManager((int)(uint8_t)(byte7 - 1));
+        settler->RegisterForLogicUpdate((int)(uint8_t)(byte7 - 1));
         return;
 
     case HOUSE_STATE_STEP:                 /* 2 (0x44F570): the task from the role's byte at +6, capped at 0x1F */
@@ -98,7 +98,7 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         if (!CheckGoal(settler))
             return;
         uint8_t b = (uint8_t)byte6;
-        settler->SetTaskByManager(b > 0x1F ? 0x1F : (int)(int8_t)b);
+        settler->RegisterForLogicUpdate(b > 0x1F ? 0x1F : (int)(int8_t)b);
         return;
     }
 
@@ -109,7 +109,7 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         if (st == HOUSE_STATE_HALF)
             MovingOf(settler).frame = (uint8_t)(byte7 - 1);   /* the role's byte at +7 */
         int v = (int8_t)byte6;
-        settler->SetTaskByManager((v - (v >> 31)) >> 1);   /* signed division by 2, rounded toward zero */
+        settler->RegisterForLogicUpdate((v - (v >> 31)) >> 1);   /* signed division by 2, rounded toward zero */
         return;
     }
 
@@ -127,7 +127,7 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     case HOUSE_STATE_RANDOM: {
         MovingOf(settler).action = game::EntityAction::None;
-        settler->SetTaskByManager((int)((game::CGameType::Running().random.Next() & 3) + 1));
+        settler->RegisterForLogicUpdate((int)((game::CGameType::Running().random.Next() & 3) + 1));
         return;
     }
 
@@ -187,14 +187,14 @@ void CHouseWorkerRole::WalkTarget(game::simulation::ObjectBase *settler)
     if (n <= 0) {
         walkStepX = 0.0f;
         walkStepY = 0.0f;
-        settler->SetTaskByManager(1);
+        settler->RegisterForLogicUpdate(1);
         return;
     }
 
     double T = 1.0 / (double)n;
     walkStepX = (float)(T * (double)X1);
     walkStepY = (float)(T * Y1);
-    settler->SetTaskByManager(9);
+    settler->RegisterForLogicUpdate(9);
 }
 
 /* 0x44F720 (thiscall, two arguments: the settler, the event; ret 8) */
@@ -237,7 +237,7 @@ void CHouseWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEv
         /* other events: the settler is passed on unless it was already converted into a goal */
         if ((settler->field14 & SETTLER_FLAG_HANDLED) == 0) {
             S4R_Trace(TEXT_UNKNOWN_EVENT, ev->type);
-            settler->SetTaskByManager(1);
+            settler->RegisterForLogicUpdate(1);
         }
         return;
     }
@@ -347,7 +347,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
         uint8_t b = (uint8_t)(byte6 + 0xF7);
         byte6 = (int8_t)b;
         if ((int8_t)b > 0)
-            settler->SetTaskByManager(9);
+            settler->RegisterForLogicUpdate(9);
         else
             ReleaseStep(settler);
         return;
@@ -364,7 +364,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
             if (st == 3) {
                 byte7 = (int8_t)MovingOf(settler).task->record.frames;
             }
-            settler->SetTaskByManager((int)m);
+            settler->RegisterForLogicUpdate((int)m);
             return;
         }
         if (st == 1) {
@@ -400,7 +400,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
             ReleaseStep(settler);
             return;
         }
-        settler->SetTaskByManager(b > 0x1F ? 0x1F : (int)(int8_t)b);
+        settler->RegisterForLogicUpdate(b > 0x1F ? 0x1F : (int)(int8_t)b);
         return;
     }
 
@@ -426,10 +426,10 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
             static_cast<game::simulation::CPile *>(target)->AddAmount(1);
             int v = (int)half - 1;
             byteB = 0;
-            settler->SetTaskByManager(v);
+            settler->RegisterForLogicUpdate(v);
         } else {
             ORIG_41A560(target, 1);
-            settler->SetTaskByManager((int)half);
+            settler->RegisterForLogicUpdate((int)half);
         }
         return;
     }

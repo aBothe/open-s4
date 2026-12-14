@@ -1,4 +1,4 @@
-/* game/MapObjectMgrKill.cpp - 0x476070 (CMapObjectMgr::Kill). Transcribed from the disassembly block by block:
+/* game/CMapObjectMgr_Kill.cpp - 0x476070 (CMapObjectMgr::Kill). Transcribed from the disassembly block by block:
      0x476070-0x4760B7 prologue and trace entry; 0x4760BA-0x4761B7 the flags, the cell release, 0x4AF230, the object's
      virtual calls, the statistics and the owned release; 0x4761BE-0x4763DA the record push (PushFrontRecord below).
    Not verified in the game: the record push paths (map growth in particular) and the statistics for attacker > 0. */
@@ -8,12 +8,11 @@
 #include "game/CStatistic.hpp"
 #include "game/MapCellRelease.hpp"
 #include "game/OwnedMembersRelease.hpp"
-#include "game/MapObjectMgrKill.hpp"
+#include "game/CMapObjectMgr.hpp"
 #include "game/CObjectList.hpp"
 
-using game::simulation::CObjectList;
 
-namespace game {
+namespace game::simulation {
 
 namespace {
 
@@ -95,7 +94,7 @@ void PushFrontRecord(Record16 *R, uint16_t id)
 }
 
 /* 0x476070 (thiscall, two stack arguments; ret 8) */
-void KillObjectMgr(void *mgr, uint32_t id, int attacker)
+void CMapObjectMgr::Kill(uint32_t id, int attacker)
 {
     uint8_t *o = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
     uint32_t kind = o[0xA];
@@ -126,7 +125,7 @@ void KillObjectMgr(void *mgr, uint32_t id, int attacker)
     *(uint32_t *)(o + 0x14) = v;
 
     if (*(uint32_t *)(o + 0x1C) != 0xFFFF)
-        game::simulation::ReleaseMapCell(o);
+        ReleaseMapCell(o);
 
     if (*(uint32_t *)(o + 0x14) & 0x600)
         ((void (CC_THISCALL *)(void *, uint32_t))0x004AF230)((void *)0x00794B98, *(uint16_t *)(o + 8));
@@ -140,11 +139,11 @@ void KillObjectMgr(void *mgr, uint32_t id, int attacker)
     if (attacker > 0) {
         uint32_t ownerNibble = (uint32_t)(*(uint8_t *)(o + 0x20) >> 4);
         if (kind == 1) {
-            game::simulation::CStatistic::Instance().CountKindTable1(attacker, (int)type);
-            game::simulation::CStatistic::Instance().CountKindTable2((int)ownerNibble, (int)type);
+            CStatistic::Instance().CountKindTable1(attacker, (int)type);
+            CStatistic::Instance().CountKindTable2((int)ownerNibble, (int)type);
         } else if (kind == 2 || kind == 4) {
-            game::simulation::CStatistic::Instance().CountKindTable3(attacker, (int)type);
-            game::simulation::CStatistic::Instance().CountKindTable4((int)ownerNibble, (int)type);
+            CStatistic::Instance().CountKindTable3(attacker, (int)type);
+            CStatistic::Instance().CountKindTable4((int)ownerNibble, (int)type);
         }
     }
 
@@ -158,16 +157,15 @@ void KillObjectMgr(void *mgr, uint32_t id, int attacker)
     /* the object's virtual slot 4 ([eax+0x10]) */
     ((void (CC_THISCALL *)(void *))VFUNC(static_cast<void *>(o), 4))(o);
 
-    /* the record push: the ring of 32 records of 0x30 bytes at mgr+0x18, the index is (mgr+0x10 - 1) & 0x1F */
-    uint8_t *m = (uint8_t *)mgr;
-    int32_t index = (*(int32_t *)(m + 0x10) - 1) & 0x1F;
-    Record16 *R = (Record16 *)(*(uint8_t **)(m + 0x18) + index * 0x30);
+    /* the record push: the id goes on the killed list before the current slot's */
+    int32_t index = (currentSlot - 1) & 0x1F;
+    Record16 *R = killedLists + index;
     PushFrontRecord(R, (uint16_t)id);
 }
 
 }
 
-void CC_THISCALL S4R_MapObjectMgrKill(void *mgr, uint32_t id, int attacker)
+void CC_THISCALL S4R_CMapObjectMgr_Kill(game::simulation::CMapObjectMgr *self, uint32_t id, int attacker)
 {
-    game::KillObjectMgr(mgr, id, attacker);
+    self->Kill(id, attacker);
 }

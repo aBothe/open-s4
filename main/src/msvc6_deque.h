@@ -12,7 +12,7 @@
  *   +0x0C node        the map slot of the current block (a pointer to the block pointer)
  * A walk moves to the next block by node += 1 and blockFirst = *node.
  *
- * DequeRecord<T> (0x30 bytes): one record of the object lists (the eco sector manager's lists, CObjectManager's task
+ * DequeRecord<T> (0x30 bytes): one record of the object lists (the eco sector manager's lists, CMapObjectMgr's task
  * lists): the begin iterator at +4, the end iterator at +0x14, the map at +0x24 and its slot count at +0x28, the element
  * count at +0x2C.
  *

@@ -3,7 +3,7 @@
  * @brief CSlaveRole (RTTI, vtable 0x5C9504), derived from ISettlerRole
  * @details
  *   `src/game/roles/settlers/CSlaveRole.cpp` (with `CSlaveRole.hpp`)
- *   Construct (0x45A270), Load (0x45A2F0: ISettlerRole::Load 0x458710 first, the vtable, the version (unsigned) must be 1 (else ThrowSettlerLoadError), then the ints +0x2C, +0x30, +0x34; hooked), ScalarDelete (0x45A2C0), TypeId (0x45A2B0), Kind (0x45A2A0), CleanWalk (0x45A420), CreateWalk (0x45A470), Reset (0x45A430), Slot15 (0x45B050), Release (0x45AFA0), IsFree (0x45AD90), Dump (0x45A390, slot 1: the base dump 0x458920 called as it is, then " 1 ", +0x2C, +0x30 and +0x34 as ints, each with spaces; hooked), StateSwitch (0x45A4A0, slot 7: the switch on the state +0x04, states 2, 6 and 16; calls ReleaseCellFlag (0x45B090) and slots 4, 9, 10 and 33; hooked), CounterStep (0x45A570, slot 8: the jump table of the states 13..22 on the settler's byte +0x24; hooked), ReleaseStep (0x45A840, slot 9: the +0x5C cursor of the settler, then slot 10; hooked), LogicStep (0x45A600, slot 10: SetCursor with the cursor +0x5C plus 8, then the state +0x04 selects: 7 and 33 walk (WalkTo with the role's pos moved by short +0x0E and +0x10, flags 0x2000 for 33), 14 walks back to the role's prevPos, then FinishWalk (state 6, byte +0x46 = 5, slot 4); 16 and 17 set the task; 24 is ReleaseTarget (word +0x20 0 releases, else the walk fields clear, CObjectManager::RemoveFromTask, a building's slot 19 record at +0x58, a flying entity within hex distance 3 and not kept goes to the original 0x470230, else the release (ReleaseObjectInCell)); 28 is GoalTable::SendIndexed with index 2; other states trace "TakeJob unknown task"; hooked). **Boundary:** 0x470230 (thiscall, one argument, ret 4: the flying entity's task for the settler id; SEH, not rebuilt yet) is called through its original address. EventSwitch (0x45A890, slot 14: the event switch on the event type: 1 object goal, 2 second object goal (no null check, kept), 3 goal with flags, 5 gather, 9 target dies (the release record into the list at 0x731DE8 when not busy, then the settler's goal or the goal finder), 25 call report, 28 flying entity; other types set the flag 0x80000000; hooked) and ReleaseCellFlag (0x45B090: clears the cell flag bit 0x20 and sets the role's +0x2C and +0x30 to -1; hooked) are rebuilt too. SpiralStep (0x45ADB0, slot 33: the spiral search for a building's site, the cursor +0x34, the site's callback and a random draw; hooked) and ReserveCell (0x45B060, the mirror of ReleaseCellFlag: sets +0x2C, +0x30 and the cell flag 0x20; hooked) are rebuilt too. Original: none left in this class; the flying entity case calls IFlyingEntity::AddPassenger (0x470230, `game/objects/IFlyingEntity.cpp`), which is rebuilt too. The random generator is now `CGameType::NextRandom` (CGameType +0x2C seed, +0x30 counter), also used by CLogic. Checked: checkrets 2184 hooks, 0 mismatches; a direct load of 5-load-settlers (10 s): 2184 of 2184 rebuilt functions installed, normal exit, no exception other than the 25 file probes, 0 `TakeJob unknown task` lines. SpiralStep and ReserveCell did not log in that save, so they are verified by the stack check and by reading only. The LogicStep branches (walk, task, release, goal) and the EventSwitch and ReleaseCellFlag branches did not log in that save (no `dies for` or `Freeing` line either), so they are verified by the stack check and by reading only. The Load, Dump and StateSwitch thunks did not log in that save either (a load does not dump, and the state switch writes no log line).
+ *   Construct (0x45A270), Load (0x45A2F0: ISettlerRole::Load 0x458710 first, the vtable, the version (unsigned) must be 1 (else ThrowSettlerLoadError), then the ints +0x2C, +0x30, +0x34; hooked), ScalarDelete (0x45A2C0), TypeId (0x45A2B0), Kind (0x45A2A0), CleanWalk (0x45A420), CreateWalk (0x45A470), Reset (0x45A430), Slot15 (0x45B050), Release (0x45AFA0), IsFree (0x45AD90), Dump (0x45A390, slot 1: the base dump 0x458920 called as it is, then " 1 ", +0x2C, +0x30 and +0x34 as ints, each with spaces; hooked), StateSwitch (0x45A4A0, slot 7: the switch on the state +0x04, states 2, 6 and 16; calls ReleaseCellFlag (0x45B090) and slots 4, 9, 10 and 33; hooked), CounterStep (0x45A570, slot 8: the jump table of the states 13..22 on the settler's byte +0x24; hooked), ReleaseStep (0x45A840, slot 9: the +0x5C cursor of the settler, then slot 10; hooked), LogicStep (0x45A600, slot 10: SetCursor with the cursor +0x5C plus 8, then the state +0x04 selects: 7 and 33 walk (WalkTo with the role's pos moved by short +0x0E and +0x10, flags 0x2000 for 33), 14 walks back to the role's prevPos, then FinishWalk (state 6, byte +0x46 = 5, slot 4); 16 and 17 set the task; 24 is ReleaseTarget (word +0x20 0 releases, else the walk fields clear, CMapObjectMgr::UnregisterFromLogicUpdate, a building's slot 19 record at +0x58, a flying entity within hex distance 3 and not kept goes to the original 0x470230, else the release (ReleaseObjectInCell)); 28 is GoalTable::SendIndexed with index 2; other states trace "TakeJob unknown task"; hooked). **Boundary:** 0x470230 (thiscall, one argument, ret 4: the flying entity's task for the settler id; SEH, not rebuilt yet) is called through its original address. EventSwitch (0x45A890, slot 14: the event switch on the event type: 1 object goal, 2 second object goal (no null check, kept), 3 goal with flags, 5 gather, 9 target dies (the release record into the list at 0x731DE8 when not busy, then the settler's goal or the goal finder), 25 call report, 28 flying entity; other types set the flag 0x80000000; hooked) and ReleaseCellFlag (0x45B090: clears the cell flag bit 0x20 and sets the role's +0x2C and +0x30 to -1; hooked) are rebuilt too. SpiralStep (0x45ADB0, slot 33: the spiral search for a building's site, the cursor +0x34, the site's callback and a random draw; hooked) and ReserveCell (0x45B060, the mirror of ReleaseCellFlag: sets +0x2C, +0x30 and the cell flag 0x20; hooked) are rebuilt too. Original: none left in this class; the flying entity case calls IFlyingEntity::AddPassenger (0x470230, `game/objects/IFlyingEntity.cpp`), which is rebuilt too. The random generator is now `CGameType::NextRandom` (CGameType +0x2C seed, +0x30 counter), also used by CLogic. Checked: checkrets 2184 hooks, 0 mismatches; a direct load of 5-load-settlers (10 s): 2184 of 2184 rebuilt functions installed, normal exit, no exception other than the 25 file probes, 0 `TakeJob unknown task` lines. SpiralStep and ReserveCell did not log in that save, so they are verified by the stack check and by reading only. The LogicStep branches (walk, task, release, goal) and the EventSwitch and ReleaseCellFlag branches did not log in that save (no `dies for` or `Freeing` line either), so they are verified by the stack check and by reading only. The Load, Dump and StateSwitch thunks did not log in that save either (a load does not dump, and the state switch writes no log line).
  */
 
 /* CSlaveRole.cpp - CSlaveRole (CSlaveRole.hpp): 0x45A270 (Construct), 0x45A2C0 (ScalarDelete), 0x45A2B0 (TypeId),
@@ -27,7 +27,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/MovingEntity.hpp"
-#include "game/CObjectManager.hpp"
+#include "game/CMapObjectMgr.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "util/HexDistance.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -293,7 +293,7 @@ void CSlaveRole::StateSwitch(game::simulation::ObjectBase *target)
             }
             ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, target);
         } else {
-            target->SetTaskByManager(0x1F);
+            target->RegisterForLogicUpdate(0x1F);
         }
         return;
     case 6: /* 0x45A4FE */
@@ -307,7 +307,7 @@ void CSlaveRole::StateSwitch(game::simulation::ObjectBase *target)
             ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 9))(this, target);
         } else {
             ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 9))(this, target);
-            target->SetTaskByManager(1);
+            target->RegisterForLogicUpdate(1);
         }
         return;
     default:
@@ -361,8 +361,8 @@ void CSlaveRole::ReleaseStep(game::simulation::ObjectBase *settler)
 #define SLAVE_STATE_WALK_FLAGS  0x21  /* 33: the walk of state 7 with the flags 0x2000 */
 #define SLAVE_WALK_FLAGS_ALT    0x2000
 #define SLAVE_STATE_AFTER_WALK  6     /* the role's state after a walk */
-#define SLAVE_TASK_WAIT         0x1F  /* the object task of a waiting settler (SetTaskByManager) */
-#define SLAVE_TASK_IDLE         1
+#define SLAVE_TICKS_WAIT         0x1F  /* the object task of a waiting settler (RegisterForLogicUpdate) */
+#define SLAVE_TICKS_IDLE         1
 #define SLAVE_VT_RECORD_CLEAN   19    /* slot 19 of the record at a building target's +0x58: two arguments (target, settler id) */
 #define SLAVE_TEXT_TASK_UNKNOWN ((const char *)0x0062BF18)  /* "SlaveRole - TakeJob unknown task" */
 #define SLAVE_NEAR_DISTANCE     4     /* a flying entity at this hex distance or more is not taken */
@@ -401,15 +401,15 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
         if (Dword2C() >= 0) {
             walker->heading = game::Heading::NorthEast;
             MovingOf(settler).action = game::EntityAction::InPlace;
-            settler->SetTaskByManager(SLAVE_TASK_WAIT);
+            settler->RegisterForLogicUpdate(SLAVE_TICKS_WAIT);
         } else {
-            settler->SetTaskByManager(SLAVE_TASK_IDLE);
+            settler->RegisterForLogicUpdate(SLAVE_TICKS_IDLE);
         }
         break;
     case SLAVE_STATE_TASK_IDLE:
         /* 0x45A635 */
         MovingOf(settler).action = game::EntityAction::None;
-        settler->SetTaskByManager(SLAVE_TASK_WAIT);
+        settler->RegisterForLogicUpdate(SLAVE_TICKS_WAIT);
         break;
     case SLAVE_STATE_RELEASE:
         /* 0x45A729 */
@@ -427,7 +427,7 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
 
 /* 0x45A729 (thiscall, one argument: the settler; the state 24 part of slot 10). The role's word +0x20 names the target (0 =
    none, then the settler is released). Else the role's +0x18, +0x24 and +0x28 are cleared, the settler's byte +0x46 becomes
-   0xA, and the settler leaves its task (CObjectManager::RemoveFromTask with the task dword at +0x30 and the settler id). The
+   0xA, and the settler leaves its task (CMapObjectMgr::UnregisterFromLogicUpdate with the task dword at +0x30 and the settler id). The
    target's kind decides: a building (kind 8) gets slot 19 of the record at its +0x58 (target, settler id); a flying entity
    (kind 0x40) that is within the hex distance and not kept (flag 0x4000000 of +0x14) gets the original 0x470230 (SEH, not
    rebuilt yet); other kinds do nothing. A missing target, or a flying entity that is too far or kept, releases the settler. */
@@ -441,9 +441,9 @@ void CSlaveRole::ReleaseTarget(game::simulation::ObjectBase *settler)
     walkX = 0.0f; /* +0x24: the dword is cleared (0.0f has the same bits) */
     walkY = 0.0f; /* +0x28: the same */
     MovingOf(settler).action = game::EntityAction::InPlace;
-    int32_t task = MovingOf(settler).dword30; /* +0x30: the settler's task dword (not named in MovingEntity) */
-    static_cast<game::simulation::CObjectManager *>(game::simulation::CObjectManager::Current())
-        ->RemoveFromTask(task, settler->id);
+    int32_t task = MovingOf(settler).logicUpdateSlot; /* +0x30: the settler's task dword (not named in MovingEntity) */
+    static_cast<game::simulation::CMapObjectMgr *>(game::simulation::CMapObjectMgr::Current())
+        ->UnregisterFromLogicUpdate(task, settler->id);
 
     game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
     if (target == nullptr) {
@@ -716,7 +716,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
             }
             ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, settler);
         }
-        settler->SetTaskByManager(SLAVE_TASK_IDLE);
+        settler->RegisterForLogicUpdate(SLAVE_TICKS_IDLE);
         break;
 
     case 9: /* 0x45A8B9: the target dies. The release record goes to the list; with an entity the settler is sent on, else the

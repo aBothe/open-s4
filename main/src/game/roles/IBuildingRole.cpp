@@ -160,7 +160,7 @@ void IBuildingRole::Init()
     active = 1;
     flag05 = 0;
     targetId = 0;
-    CObjectList::Instance()[owner]->SetTaskByManager(1); /* 0x470C70 */
+    CObjectList::Instance()[owner]->RegisterForLogicUpdate(1); /* 0x470C70 */
     byte1D = 0;
 }
 

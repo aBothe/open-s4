@@ -12,11 +12,11 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/OwnedMembersRelease.hpp"
+#include "game/CMapObjectMgr.hpp"
 
 namespace game::simulation {
 
 #define OBJ_VTBL          ((void *)0x005CBEE0)
-#define OBJ_MANAGER       GAME_VAR(void *, 0x00A32A2C)       /* the object manager (0x476070) */
 #define OBJ_NOTIFY_VALUE  GAME_VAR(int, 0x00732F68)          /* the value passed to slot 8 by NotifyWithValue */
 #define OBJ_STAMP         GAME_VAR(int, 0x006829F0)          /* the global returned by slot 0 */
 #define OBJ_CELL_WORDS    GAME_VAR(uint16_t *, 0x00681E08)   /* one word per cell (the object id of the cell) */
@@ -24,7 +24,6 @@ namespace game::simulation {
 #define OBJ_DESTROY_FIELD10(p) game::ReleaseOwnedMembers((p))
 #define OBJ_LINK_DTOR(p)       (((void (CC_THISCALL *)(void *))0x00525CD0)((p)))
 #define OBJ_TABLE_UNREGISTER(p) S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(p)) /* 0x526040 */
-#define OBJ_MANAGER_UPDATE(mgr, id, value) (((void (CC_THISCALL *)(void *, int, int))0x00476070)((mgr), (id), (value)))
 #define OBJ_NOTIFY_SLOT(self, value) (((void (CC_THISCALL *)(void *, int))VFUNC((self), 8))((self), (value)))
 
 /* the cell of an encoded position (x in the low word, y in the high word) */
@@ -122,7 +121,7 @@ void ObjectBase::SubHealth(int amount)
         return;
     }
     health = 0;
-    OBJ_MANAGER_UPDATE(OBJ_MANAGER, (int)id, OBJ_NOTIFY_VALUE);
+    game::simulation::CMapObjectMgr::Current()->Kill((int)id, OBJ_NOTIFY_VALUE);
 }
 
 /* 0x40D6E0 (thiscall, one argument; ret 4): virtual slot 9. Nothing (a shared stub) */

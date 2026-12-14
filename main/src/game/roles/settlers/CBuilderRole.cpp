@@ -19,7 +19,7 @@ using game::simulation::CObjectList;
 #define BUILDER_STATE_GOAL_WALK   6     /* the walk to the goal is done; the base step runs */
 #define BUILDER_STATE_WALK_START  7     /* start of the walk to the role's position (LogicUpdate) */
 #define BUILDER_STATE_GET_JOB     16    /* the job is taken from the queue entry (GetJob, LogicUpdate) */
-#define BUILDER_STATE_RELEASED    17    /* the release state: SetTaskByManager(1) (LogicUpdate) or the failed base release */
+#define BUILDER_STATE_RELEASED    17    /* the release state: RegisterForLogicUpdate(1) (LogicUpdate) or the failed base release */
 
 /* event types of the role (the event's +0x04) */
 #define BUILDER_EVENT_OBJECT      1     /* goal on an object (object id at +0x0C) */
@@ -140,7 +140,7 @@ void CBuilderRole::GetJob(game::simulation::ObjectBase *settler)
     /* the job of the settler's queue entry (+0x5C, its byte +0x10) goes to the settler and to this role */
     uint8_t job = MovingOf(settler).task->record.frames;
     byte7 = job;
-    settler->SetTaskByManager(job);
+    settler->RegisterForLogicUpdate(job);
     byte7 = 1;
 
     game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
@@ -194,7 +194,7 @@ void CBuilderRole::LogicUpdate(game::simulation::ObjectBase *settler)
         /* the manager's slot 19 gets the target and the settler's id (the call order of the original) */
         ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(manager, 19))(manager, target, settler->id);
         MovingOf(settler).action = game::EntityAction::InPlace;
-        settler->SetTaskByManager(byte7);
+        settler->RegisterForLogicUpdate(byte7);
         MovingOf(settler).heading = static_cast<game::Heading>(byte2C);
         Byte2D() = 1;
         return;
@@ -202,7 +202,7 @@ void CBuilderRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     case BUILDER_STATE_RELEASED:
         MovingOf(settler).action = game::EntityAction::None;
-        settler->SetTaskByManager(1);
+        settler->RegisterForLogicUpdate(1);
         return;
 
     default:
@@ -240,7 +240,7 @@ void CBuilderRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
     default:
         if (settler->field14 & 0x20000000)
             return;
-        settler->SetTaskByManager(1);
+        settler->RegisterForLogicUpdate(1);
         return;
     }
 }

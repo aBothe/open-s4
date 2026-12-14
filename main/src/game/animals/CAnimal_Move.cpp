@@ -2,7 +2,7 @@
  * game/animals/CAnimal_Move.cpp - the move of an animal one cell (CAnimal::Move, 0x413A50), its two wrappers that
  * also tell the object manager (MoveTo 0x413B20, SetState2AndMoveTo 0x413B60, SetPendingAndTask 0x413B80), and the
  * byte +0x45 store of MovingEntity (0x47A030). Not rebuilt here: 0x526060 (the map's cell update of the object system,
- * cdecl: animal, old position) and 0x470C70 (the object manager, ObjectBase::SetTaskByManager, rebuilt).
+ * cdecl: animal, old position) and 0x470C70 (the object manager, ObjectBase::RegisterForLogicUpdate, rebuilt).
  */
 #include "game/Landscape.hpp"
 #include "s4.h"
@@ -65,9 +65,9 @@ void CAnimal::MoveTo(unsigned arg)
 {
     Move(arg);
     if ((byte74 & 0xF) < 6)
-        SetTaskByManager((int)byte75);
+        RegisterForLogicUpdate((int)byte75);
     else
-        SetTaskByManager(1);
+        RegisterForLogicUpdate(1);
 }
 
 /* 0x413B60 (thiscall, one argument; ret 4): SetState2(0), then MoveTo(arg) */
@@ -81,7 +81,7 @@ void CAnimal::SetState2AndMoveTo(unsigned arg)
 void CAnimal::SetPendingAndTask(int arg)
 {
     SetPending(0);
-    SetTaskByManager(arg);
+    RegisterForLogicUpdate(arg);
 }
 
 /* 0x47A030 (MovingEntity, thiscall, no arguments): byte +0x45 = 0xFF */

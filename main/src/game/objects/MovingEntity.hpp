@@ -31,7 +31,7 @@ public:
     uint16_t  previousSectorListId;     /* +0x28 */
     uint16_t  nextSectorListId;     /* +0x2A */
     uint32_t  dword2C;    /* +0x2C */
-    int       dword30;    /* +0x30: -1 */
+    int       logicUpdateSlot; /* +0x30: the update list of CMapObjectMgr it is in, -1 for none */
     uint8_t   byte34;     /* +0x34: the id's low byte */
     uint8_t   pad35[0x38 - 0x35];
     uint32_t  dword38;    /* +0x38 */
@@ -51,7 +51,7 @@ public:
 static_assert(offsetof(MovingEntity, frame) == 0x24, "frame");
 static_assert(offsetof(MovingEntity, gfxJob) == 0x26, "gfxJob");
 static_assert(offsetof(MovingEntity, dword2C) == 0x2C, "dword2C");
-static_assert(offsetof(MovingEntity, dword30) == 0x30, "dword30");
+static_assert(offsetof(MovingEntity, logicUpdateSlot) == 0x30, "logicUpdateSlot");
 static_assert(offsetof(MovingEntity, dword38) == 0x38, "dword38");
 static_assert(offsetof(MovingEntity, dword3C) == 0x3C, "dword3C");
 static_assert(offsetof(MovingEntity, stepRemaining) == 0x45, "stepRemaining");

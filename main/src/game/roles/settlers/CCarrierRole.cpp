@@ -273,12 +273,12 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case CarrierState::TaskFromByte6:                             /* 0x445906: the task from the role's byte +6, the settler's +0x24 zeroed */
         MovingOf(settler).action = game::EntityAction::InPlace;
         MovingOf(settler).frame = 0;
-        settler->SetTaskByManager((int)(int8_t)byte6);
+        settler->RegisterForLogicUpdate((int)(int8_t)byte6);
         return;
 
     case CarrierState::RandomTask: {                           /* 0x4458D9: a random task of 1 to 4 */
         MovingOf(settler).action = game::EntityAction::None;
-        settler->SetTaskByManager((int)((game::CGameType::Running().random.Next() & 3) + 1));
+        settler->RegisterForLogicUpdate((int)((game::CGameType::Running().random.Next() & 3) + 1));
         return;
     }
 
@@ -315,20 +315,20 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case CarrierState::HalfByte6Minus1:
     case CarrierState::HalfByte6MinusOne:                             /* 0x44595D: half of the byte +6, minus 1 */
         MovingOf(settler).action = game::EntityAction::InPlace;
-        settler->SetTaskByManager(HalfOfByte6((int)(int8_t)byte6) - 1);
+        settler->RegisterForLogicUpdate(HalfOfByte6((int)(int8_t)byte6) - 1);
         return;
 
     case CarrierState::Byte7MinusOneTask: {                           /* 0x445918: the settler's +0x24 is byte +7 minus 1 (0 when byte +7 is 0) */
         MovingOf(settler).action = game::EntityAction::InPlace;
         uint8_t b7 = (uint8_t)byte7;
         MovingOf(settler).frame = (b7 != 0) ? (uint8_t)(b7 - 1) : 0;
-        settler->SetTaskByManager(HalfOfByte6((int)(int8_t)byte6));
+        settler->RegisterForLogicUpdate(HalfOfByte6((int)(int8_t)byte6));
         return;
     }
 
     case CarrierState::Byte6Task:                             /* 0x44594F: the task is byte +6 */
         MovingOf(settler).action = game::EntityAction::InPlace;
-        settler->SetTaskByManager((int)(int8_t)byte6);
+        settler->RegisterForLogicUpdate((int)(int8_t)byte6);
         return;
 
     case CarrierState::CarryToObject: {                           /* 0x445AFE: the object of the role's word +0x20 gets the settler (kinds 8 and 4) */

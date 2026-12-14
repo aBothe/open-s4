@@ -73,7 +73,7 @@ public:
     uint16_t prevInList;             /* +0x28: the previous building of the same player and type (CBuildingLists), 0 none */
     uint16_t nextInList;             /* +0x2A: the next building of the same player and type (CBuildingLists) */
     uint32_t dword2C;                /* +0x2C: zeroed by the constructor */
-    int      managerAnswer;          /* +0x30: the object manager's answer (ObjectBase::SetTaskByManager); -1 at construction */
+    int      managerAnswer;          /* +0x30: the object manager's answer (ObjectBase::RegisterForLogicUpdate); -1 at construction */
     msvc6::Vector<CEntityEvent> events; /* +0x34: the CEntityEvent records; events.alloc is the allocator byte (not read) */
     uint8_t  buildingType;           /* +0x44: the building type (the byte of the type argument; the save writes it) */
     uint8_t  byte45;                 /* +0x45: zeroed by the constructor */

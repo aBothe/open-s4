@@ -4,6 +4,7 @@
 #include "game/ObjectIdList.hpp"
 #include "game/RemoveFromOwnerBucket.hpp"
 #include "game/ReleaseObjectTasks.hpp"
+#include "game/CMapObjectMgr.hpp"
 
 namespace game::simulation {
 
@@ -44,10 +45,8 @@ void ReleaseObjectTasks(void *self)
     NotifyObjectIdsSlot20(obj + 0x98, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&task)));
     NotifyObjectIdsAndClear(obj + 0x98);
 
-    const int32_t taskIndex = *reinterpret_cast<int32_t *>(obj + 0x30);
-    /* 0x476940 (CObjectManager::RemoveFromTask) on the object manager at 0xA32A2C: called at its address (thiscall, two arguments: task, id) */
-    void *manager = *reinterpret_cast<void **>(0x00A32A2C);
-    ((void (CC_THISCALL *)(void *, int32_t, int32_t))0x00476940)(manager, taskIndex, static_cast<int32_t>(id));
+    const int32_t slot = *reinterpret_cast<int32_t *>(obj + 0x30);
+    CMapObjectMgr::Current()->UnregisterFromLogicUpdate(slot, static_cast<int32_t>(id));
 
     RemoveFromOwnerBucket(reinterpret_cast<void *>(0x00731EF8), id);
 

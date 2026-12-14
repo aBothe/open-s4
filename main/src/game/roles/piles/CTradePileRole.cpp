@@ -188,7 +188,7 @@ void CTradePileRole::Slot17(game::simulation::CPile *pile)
         ORIG_41A6F0(pile, static_cast<int>(PILE_VT_GETBYTE21(pile)), 0);
         pile->flag50 = 0;
     }
-    pile->SetTaskByManager(1);
+    pile->RegisterForLogicUpdate(1);
 }
 
 /* 0x41C4B0 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor (see CAnyWherePileRole.cpp) */

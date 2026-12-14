@@ -49,7 +49,7 @@ void CStorageBuildingRole::StartObjectTask(game::simulation::ObjectBase *object)
 {
     if ((object->field14 & STORAGE_TASK_FLAG) != 0)
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(this, STORAGE_TASK_SLOT22))(this, object, 1);
-    object->SetTaskByManager(STORAGE_OBJECT_TASK); /* 0x470C70 */
+    object->RegisterForLogicUpdate(STORAGE_OBJECT_TASK); /* 0x470C70 */
 }
 
 /* 0x439DC0 (thiscall, no arguments; ret 0): virtual slot 10 */

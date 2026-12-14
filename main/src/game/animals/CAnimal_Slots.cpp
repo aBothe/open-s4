@@ -28,7 +28,7 @@ uint32_t CAnimal::CallObjectUpdateAndGetFlags()
     }
     if (((uint32_t)field14 & 0x20000000u) != 0) {               /* test [esi+0x14],0x20000000 */
         void *mgr = SLOT4_MANAGER;                              /* 0xA32A2C */
-        eax = ((uint32_t (CC_THISCALL *)(void *, int, int))0x00476940)(mgr, dword30, (int)id);   /* ret 8 */
+        eax = ((uint32_t (CC_THISCALL *)(void *, int, int))0x00476940)(mgr, logicUpdateSlot, (int)id);   /* ret 8 */
     }
     return eax;
 }

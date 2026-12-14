@@ -7,7 +7,7 @@
 
 namespace game {
 /* 0x462CA0: the list is the record array from the pointer at +0xB4 (begin) to the pointer at +0xB8 (end). Each record is
-   0x10 bytes: a byte flag at +4 and an id dword at +8. Every flagged record's id is released through CObjectManager::ReleaseId
+   0x10 bytes: a byte flag at +4 and an id dword at +8. Every flagged record's id is released through CMapObjectMgr::ReleaseId
    (0x455550). Then end := begin. The original's compaction loop after the walk is unreachable (its compare is against the same
    value), so it is not written. */
 void ReleaseFlaggedRecords(void *self);

@@ -2,7 +2,7 @@
  * @file ObjectBase.cpp
  * @brief ObjectBase (guess: the base of the shared object table entries, vtable 0x5CBEE0)
  * @details
- *   the constructor 0x4724C0 (`Construct`): the fields (serial -1 until registered, id, flag, word at +0xC, position at +0x18, 0xFFFF at +0x1C), then `CObjectList::Register`. Checked: 657 calls in a Romans 1 start (all object kinds share it; temporary counter, removed). The task helpers 0x470C70 (`SetTaskByManager`, the manager's 0x4767E0 into +0x30) and 0x470CA0 (`ClearTaskByManager`, the manager's 0x476940 releases +0x30 and the id, then +0x30 = -1; the manager stays original, a boundary). Hooked; romans1 seed trace identical with it skipped and on (7 / 7 lines), but a temporary log showed the release is not reached in romans1 without input; it waits for a catapult or ship fight (the user's map).
+ *   the constructor 0x4724C0 (`Construct`): the fields (serial -1 until registered, id, flag, word at +0xC, position at +0x18, 0xFFFF at +0x1C), then `CObjectList::Register`. Checked: 657 calls in a Romans 1 start (all object kinds share it; temporary counter, removed). The task helpers 0x470C70 (`RegisterForLogicUpdate`, the manager's 0x4767E0 into +0x30) and 0x470CA0 (`UnregisterFromLogicUpdate`, the manager's 0x476940 releases +0x30 and the id, then +0x30 = -1; the manager stays original, a boundary). Hooked; romans1 seed trace identical with it skipped and on (7 / 7 lines), but a temporary log showed the release is not reached in romans1 without input; it waits for a catapult or ship fight (the user's map).
  */
 
 /*
@@ -11,7 +11,7 @@
 #include "s4.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/CObjectList.hpp"
-#include "game/CObjectManager.hpp"
+#include "game/CMapObjectMgr.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/ObjectProperties.hpp"
 #include "game/movement/WalkRegistry.hpp"
@@ -41,18 +41,18 @@ ObjectBase *ObjectBase::Construct(int id)
 }
 
 /* 0x470C70 (thiscall, one argument; ret 4): the result of the object manager's 0x4767E0 (arg, the object's id) goes to
-   the dword at +0x30 (MovingEntity's dword30) */
-void ObjectBase::SetTaskByManager(int arg)
+   the dword at +0x30 (MovingEntity's logicUpdateSlot) */
+void ObjectBase::RegisterForLogicUpdate(int arg)
 {
     int result = ((int (CC_THISCALL *)(void *, int, int))0x004767E0)(OBJECT_MANAGER, arg, (int)id);
     *(int *)((char *)this + 0x30) = result;
 }
 
 /* 0x470CA0 (thiscall, no arguments; ret 0): the object manager's 0x476940 gets the task at +0x30 and the id; then +0x30 = -1.
-   Name a guess from the call (the release partner of SetTaskByManager). */
-void ObjectBase::ClearTaskByManager()
+   Name a guess from the call (the release partner of RegisterForLogicUpdate). */
+void ObjectBase::UnregisterFromLogicUpdate()
 {
-    S4R_CObjectManager_RemoveFromTask(reinterpret_cast<game::simulation::CObjectManager *>(OBJECT_MANAGER), *(int *)((char *)this + 0x30), (int)id);
+    S4R_CMapObjectMgr_UnregisterFromLogicUpdate(reinterpret_cast<game::simulation::CMapObjectMgr *>(OBJECT_MANAGER), *(int *)((char *)this + 0x30), (int)id);
     *(int *)((char *)this + 0x30) = -1;
 }
 
@@ -69,9 +69,9 @@ void ObjectBase::UnregisterUnlessHeld()
 /* the hook entries */
 game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_Construct(game::simulation::ObjectBase *self, int id) { return self->Construct(id); }
 
-void CC_THISCALL S4R_ObjectBase_SetTaskByManager(game::simulation::ObjectBase *self, int arg) { self->SetTaskByManager(arg); }
+void CC_THISCALL S4R_ObjectBase_RegisterForLogicUpdate(game::simulation::ObjectBase *self, int arg) { self->RegisterForLogicUpdate(arg); }
 
-void CC_THISCALL S4R_ObjectBase_ClearTaskByManager(game::simulation::ObjectBase *self) { self->ClearTaskByManager(); }
+void CC_THISCALL S4R_ObjectBase_UnregisterFromLogicUpdate(game::simulation::ObjectBase *self) { self->UnregisterFromLogicUpdate(); }
 
 void CC_THISCALL S4R_ObjectBase_UnregisterUnlessHeld(game::simulation::ObjectBase *self) { self->UnregisterUnlessHeld(); }
 

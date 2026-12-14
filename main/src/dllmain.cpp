@@ -233,7 +233,7 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "game/jobs/CJobGate.hpp"
 #include "game/objects/CBuilding.hpp"
-#include "game/CObjectManager.hpp"
+#include "game/CMapObjectMgr.hpp"
 #include "game/CSettlerCensus.hpp"
 #include "game/garrison/CGarrisonSlot.hpp"
 #include "game/garrison/CGarrisonPlan.hpp"
@@ -297,7 +297,6 @@
 #include "game/Table67.hpp"
 #include "game/MapCellRelease.hpp"
 #include "game/OwnedMembersRelease.hpp"
-#include "game/MapObjectMgrKill.hpp"
 #include "game/RecordListRelease.hpp"
 #include "game/OwnerNotify.hpp"
 #include "game/NearestObject.hpp"
@@ -1235,11 +1234,11 @@ static const hooks::Hook kHooks[] = {
     {0x00413E30, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CEntityTask_Copy, "CEntityTask::Copy"},
     {0x004095F0, {0x8B, 0x41, 0x04, 0x8B, 0x15}, (void *)S4R_PersistenceRegistry_LowerBound, "PersistenceRegistry::LowerBound", true},
     {0x004088D0, {0x83, 0xEC, 0x08, 0x8D, 0x44}, (void *)S4R_PersistenceRegistry_ReadObject, "PersistenceRegistry::ReadObject"},
-    {0x00470C70, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_ObjectBase_SetTaskByManager, "ObjectBase::SetTaskByManager"},
-    {0x00470CA0, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_ObjectBase_ClearTaskByManager, "ObjectBase::ClearTaskByManager"},
+    {0x00470C70, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_ObjectBase_RegisterForLogicUpdate, "ObjectBase::RegisterForLogicUpdate"},
+    {0x00470CA0, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_ObjectBase_UnregisterFromLogicUpdate, "ObjectBase::UnregisterFromLogicUpdate"},
     {0x004729F0, {0x8B, 0x41, 0x14, 0xF6, 0xC4}, (void *)S4R_ObjectBase_UnregisterUnlessHeld, "ObjectBase::UnregisterUnlessHeld"},
     {0x00462AE0, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CBuilding_ReleaseSettler, "CBuilding::ReleaseSettler"},
-    {0x00455550, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CObjectManager_ReleaseId, "CObjectManager::ReleaseId"},
+    {0x00455550, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CMapObjectMgr_ReleaseId, "CMapObjectMgr::ReleaseId"},
     {0x004632A0, {0x8B, 0x54, 0x24, 0x08, 0x56}, (void *)S4R_CGarrisonSlotList_CopyDown, "CGarrisonSlotList::CopyDown"},
     {0x00449C20, {0x56, 0x8B, 0xF1, 0xE8, 0x98}, (void *)S4R_CFleeRole_Construct, "CFleeRole::Construct"},
     {0x004580B0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_CLookupResult_TakeFrom, "CLookupResult::TakeFrom"},
@@ -1478,12 +1477,12 @@ static const hooks::Hook kHooks[] = {
     {0x004533C0, {0x8B, 0x41, 0x04, 0x40, 0x89}, (void *)S4R_CRandom_Next, "util::CRandom::Next"},
     {0x0046F3D0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_FlyingEntityOfId, "game::FlyingEntityOfId"},
     {0x0045B000, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_ReleaseObjectInCell, "game::ReleaseObjectInCell"},
-    {0x00476940, {0x83, 0xEC, 0x34, 0x53, 0x8B}, (void *)S4R_CObjectManager_RemoveFromTask, "CObjectManager::RemoveFromTask"},
+    {0x00476940, {0x83, 0xEC, 0x34, 0x53, 0x8B}, (void *)S4R_CMapObjectMgr_UnregisterFromLogicUpdate, "CMapObjectMgr::UnregisterFromLogicUpdate"},
     {0x00477A30, {0x83, 0xEC, 0x30, 0x53, 0x8B}, (void *)S4R_DequeErase, "msvc6::DequeErase"},
     {0x004781F0, {0x8B, 0x41, 0x08, 0x8B, 0x54}, (void *)S4R_DequeAdd, "msvc6::DequeAdd"},
     {0x004781C0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_DequeIteratorInit, "msvc6::DequeIterator::Init (0x4781C0)"},
     {0x00478260, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_DequeCopyRange, "msvc6::DequeCopyRange (0x478260)"},
-    {0x00476070, {0x83, 0xEC, 0x14, 0x8B, 0x44}, (void *)S4R_MapObjectMgrKill, "game::KillObjectMgr (0x476070, CMapObjectMgr::Kill)"},
+    {0x00476070, {0x83, 0xEC, 0x14, 0x8B, 0x44}, (void *)S4R_CMapObjectMgr_Kill, "CMapObjectMgr::Kill"},
     {0x00462CA0, {0x51, 0x53, 0x56, 0x57, 0x33}, (void *)S4R_ReleaseFlaggedRecords, "game::ReleaseFlaggedRecords (0x462CA0)", true},
     {0x00477D70, {0x8B, 0xC1, 0x8B, 0x48, 0x08}, (void *)S4R_DequeIncrement, "msvc6::DequeIncrement"},
     {0x00478A40, {0x8B, 0xC1, 0x8B, 0x48, 0x08}, (void *)S4R_DequeDecrement, "msvc6::DequeDecrement"},

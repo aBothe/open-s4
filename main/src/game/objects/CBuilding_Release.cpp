@@ -3,18 +3,18 @@
  * @brief CBuilding (the building object, RTTI)
  * @details
  *   `src/game/objects/CBuilding_Release.cpp` (with `CBuilding.hpp`)
- *   `CBuilding::ReleaseSettler` (0x462AE0): a building gives back one settler of its table index: the settler's cell word is cleared, its flags get bit 15, the selection removal 0x4AF230 (original) runs when bit 9 is set, the task is cleared, the settler pool update (`CObjectManager::ReleaseId`) runs, the building's flags lose bits 16 and 17, and its update 0x469AF0 (original) runs. Checked: checkrets 0 mismatches (2111 hooks); romans1 seed trace identical with the two hooks skipped and on (7 of 7). Not reached in game: its only caller is 0x448F20 (not run in the tests).
+ *   `CBuilding::ReleaseSettler` (0x462AE0): a building gives back one settler of its table index: the settler's cell word is cleared, its flags get bit 15, the selection removal 0x4AF230 (original) runs when bit 9 is set, the task is cleared, the settler pool update (`CMapObjectMgr::ReleaseId`) runs, the building's flags lose bits 16 and 17, and its update 0x469AF0 (original) runs. Checked: checkrets 0 mismatches (2111 hooks); romans1 seed trace identical with the two hooks skipped and on (7 of 7). Not reached in game: its only caller is 0x448F20 (not run in the tests).
  */
 
 /* game/objects/CBuilding_Release.cpp - CBuilding::ReleaseSettler (0x462AE0): a building gives one of its settlers back.
    The settler is the object of the table at the index. Its flags and task are released; the settler leaves the
    selection (0x4AF230, kept original: the selection list is outside this group) and the settler pool (0x455550, rebuilt
-   as CObjectManager::ReleaseId); the building's flags are cleared and its update 0x469AF0 runs (kept original: the
+   as CMapObjectMgr::ReleaseId); the building's flags are cleared and its update 0x469AF0 runs (kept original: the
    building role's update, outside this group). */
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CBuilding.hpp"
-#include "game/CObjectManager.hpp"
+#include "game/CMapObjectMgr.hpp"
 #include "game/CSelection.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/CObjectList.hpp"
@@ -43,10 +43,10 @@ void CBuilding::ReleaseSettler(unsigned index)
 
     /* the call above may have changed the flags of the settler: they are read again (the original does the same) */
     settler->field14 = (int)((uint32_t)settler->field14 & 0xFFFFFEFFu);
-    settler->ClearTaskByManager();
+    settler->UnregisterFromLogicUpdate();
 
     /* the settler leaves the settler pool: the object manager's update of the index with 0 */
-    CObjectManager::ReleaseId((int)index);
+    CMapObjectMgr::ReleaseId((int)index);
 
     /* this building: bits 16 and 17 of its flags are cleared, then its update runs (0x469AF0, fastcall, original) */
     field14 = (int)((uint32_t)field14 & 0xFFFCFFFFu);

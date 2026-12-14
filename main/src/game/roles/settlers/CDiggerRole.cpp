@@ -19,7 +19,7 @@ using game::simulation::CObjectList;
 #define DIGGER_STATE_WALK_START   7     /* start of the walk to the role's position */
 #define DIGGER_STATE_WALK_NEXT    10    /* the same walk start as state 7 (the jump table shares the case) */
 #define DIGGER_STATE_FIND_CELL    16    /* the cell of the goal is searched (the walk table at 0x6E803D) */
-#define DIGGER_STATE_RELEASED     17    /* SetTaskByManager(1) */
+#define DIGGER_STATE_RELEASED     17    /* RegisterForLogicUpdate(1) */
 #define DIGGER_STATE_GOAL         24    /* the goal of the target object: the manager's slot 19 and the goal lookup */
 
 /* event types of the role (the event's +0x04) */
@@ -133,7 +133,7 @@ void CDiggerRole::GetJob(game::simulation::ObjectBase *settler)
     byte7 = job;
     if (!ORIG_447D70(this, settler))
         return;
-    settler->SetTaskByManager(byte7);
+    settler->RegisterForLogicUpdate(byte7);
 }
 
 /* 0x447A10 (thiscall, one argument: the settler; ret 4). The list at +0x58 is circular: its sentinel is at +0x04 of the
@@ -188,14 +188,14 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         Word2C() = DIGGER_CELL_TABLE[index];
         if (ORIG_447D70(this, settler)) {
             MovingOf(settler).action = game::EntityAction::InPlace;
-            settler->SetTaskByManager(byte6);
+            settler->RegisterForLogicUpdate(byte6);
         }
         return;
     }
 
     case DIGGER_STATE_RELEASED:
         MovingOf(settler).action = game::EntityAction::None;
-        settler->SetTaskByManager(1);
+        settler->RegisterForLogicUpdate(1);
         return;
 
     case DIGGER_STATE_GOAL: {
@@ -235,7 +235,7 @@ void CDiggerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
     default:
         if (settler->field14 & 0x20000000)
             return;
-        settler->SetTaskByManager(1);
+        settler->RegisterForLogicUpdate(1);
         return;
     }
 }

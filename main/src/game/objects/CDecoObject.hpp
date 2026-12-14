@@ -83,7 +83,7 @@ public:
     uint16_t word28;     /* +0x28: zeroed by the interface's constructor */
     uint16_t word2A;     /* +0x2A: zeroed by the interface's constructor */
     uint32_t dword2C;    /* +0x2C: zeroed by the interface's constructor */
-    int      dword30;    /* +0x30: -1 when constructed (the object manager's answer, see ObjectBase::SetTaskByManager) */
+    int      logicUpdateSlot;    /* +0x30: -1 when constructed (the object manager's answer, see ObjectBase::RegisterForLogicUpdate) */
     uint8_t  byte34;     /* +0x34: the low byte of the id given to the constructor */
     uint8_t  pad35[0x38 - 0x35];
     uint32_t elementsBegin;   /* +0x38: the element array (0x18 bytes each, vtable 0x5C2524), freed by DestructInterface */
@@ -104,7 +104,7 @@ static_assert(offsetof(CDecoObject, word26) == 0x26, "word26");
 static_assert(offsetof(CDecoObject, word28) == 0x28, "word28");
 static_assert(offsetof(CDecoObject, word2A) == 0x2A, "word2A");
 static_assert(offsetof(CDecoObject, dword2C) == 0x2C, "dword2C");
-static_assert(offsetof(CDecoObject, dword30) == 0x30, "dword30");
+static_assert(offsetof(CDecoObject, logicUpdateSlot) == 0x30, "logicUpdateSlot");
 static_assert(offsetof(CDecoObject, byte34) == 0x34, "byte34");
 static_assert(offsetof(CDecoObject, elementsBegin) == 0x38, "elementsBegin");
 static_assert(offsetof(CDecoObject, elementsEnd) == 0x3C, "elementsEnd");
