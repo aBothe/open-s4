@@ -291,6 +291,7 @@
 #include "game/OwnedMembersRelease.hpp"
 #include "game/MapObjectMgrKill.hpp"
 #include "game/RecordListRelease.hpp"
+#include "game/OwnerNotify.hpp"
 #include "game/IFlyingEntity.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
@@ -1657,6 +1658,7 @@ static const hooks::Hook kHooks[] = {
     {0x0043D230, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_KeyPairList_Remove, "game::simulation::KeyPairRemove (0x43D230)"},
     {0x0043CFC0, {0x83, 0xEC, 0x0C, 0x53, 0x8B}, (void *)S4R_KeyPairList_Add, "game::simulation::KeyPairAdd (0x43CFC0)"},
     {0x0043C6B0, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_KeyPairList_RemoveKind, "game::simulation::RemoveKindPair (0x43C6B0)"},
+    {0x0046E0D0, {0x56, 0x8B, 0xF1, 0x8B, 0x86}, (void *)S4R_NotifyOwnerObject, "game::simulation::NotifyOwnerObject (0x46E0D0)"},
     {0x00468BD0, {0x8B, 0x81, 0xB8, 0x00, 0x00}, (void *)S4R_ObjectByteFields_GetDwordB8, "game::simulation::GetDwordB8 (0x468BD0)"},
     {0x00468BC0, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_ObjectByteFields_SetDwordB8, "game::simulation::SetDwordB8 (0x468BC0)"},
     {0x0043F7C0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectTaskArm_A, "game::simulation::ArmObjectTaskA (0x43F7C0)"},
