@@ -19,7 +19,7 @@
  * The initialiser 0x415340 is still original.
  */
 #include "s4.h"
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/AnimalCreate.hpp"
 #include "game/animals/AnimalSpots.hpp"

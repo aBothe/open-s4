@@ -1,5 +1,5 @@
 /* CWalkingCatapult.cpp - CWalkingCatapult (CWalking.hpp): 0x524F00, its overrides 0x524F40, 0x524F80, 0x524FA0, 0x525040, 0x525070 */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "game/movement/CWalkingCatapult.hpp"
 #include "game/movement/WalkTables.hpp"

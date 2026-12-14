@@ -28,7 +28,7 @@
  *   cleanups only store the task vtable (no destructor work), so the rebuilt function has no frame. A null entity (object id 0)
  *   is dereferenced as the original does.
  */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "game/objects/CCart.hpp"
 #include "game/EntityConstants.hpp"

@@ -11,7 +11,7 @@
 /*
  * CAnimal.cpp - CAnimal (CAnimal.hpp): the constructor 0x413310, and the kind table count 0x586050.
  */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "game/animals/CAnimal.hpp"

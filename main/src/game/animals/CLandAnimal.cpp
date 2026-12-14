@@ -11,7 +11,7 @@
  * CLandAnimal.cpp - CLandAnimal (CLandAnimal.hpp): the constructor 0x417F30.
  */
 #include "s4.h"
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "game/animals/CLandAnimal.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimalKind.hpp"

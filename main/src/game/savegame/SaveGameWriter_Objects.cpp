@@ -33,7 +33,7 @@
  * The shared object list is at 0x738A4C (last index at 0x778A50). The objects' own Save functions are their classes'
  * (still original).
  */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "msvc6_stream.h"
 #include "util/GameHeap.hpp"

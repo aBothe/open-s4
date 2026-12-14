@@ -12,7 +12,7 @@
  * The neighbour loop is the part BUGS row 131 refers to; the search itself is game::astar::CAStar64::Search (rebuilt, hooked).
  * The original's start cell is computed from the packed start position as y * W + x.
  */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/CWalkingCatapult.hpp"

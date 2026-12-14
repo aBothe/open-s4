@@ -13,6 +13,7 @@
 #include "s4.h"
 #include "game/MapCells.hpp"
 #include "game/ObjectIds.hpp"
+#include "game/Landscape.hpp"
 
 namespace game::simulation {
 

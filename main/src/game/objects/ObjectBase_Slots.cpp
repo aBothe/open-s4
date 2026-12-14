@@ -7,7 +7,7 @@
  * +0x1C), 0x526010 and 0x526040 (the object table's register and unregister, cdecl), 0x476070 (the object manager's
  * update, thiscall, two arguments), 0x5AFEF6 (the free, as game_delete).
  */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"

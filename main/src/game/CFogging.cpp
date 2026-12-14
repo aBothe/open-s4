@@ -9,7 +9,7 @@
 /* CFogging.cpp - the rebuilt methods of CFogging (CFogging.hpp) */
 #include "game/PlayerTable.hpp"
 #include "s4.h"
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "game/CFogging.hpp"
 #include "util/GameHeap.hpp"
 using game::CFogging;

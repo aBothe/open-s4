@@ -16,7 +16,7 @@
    Rebuilt also: slot 33 0x45ADB0 (SpiralStep, the spiral search for a building's site) and its helper 0x45B060 (ReserveCell).
    The flying entity case of ReleaseTarget calls IFlyingEntity::AddPassenger (0x470230, game/objects/IFlyingEntity.cpp).
    The base constructor 0x4586C0 and the base destructor 0x45A2E0 (ISettlerRole) are called as they are. */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "msvc6_stream.h"
 #include "game/roles/settlers/CSlaveRole.hpp"

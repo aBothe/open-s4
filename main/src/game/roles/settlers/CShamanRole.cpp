@@ -17,7 +17,7 @@
    0x452DA0, 0x452DB0, 0x452DD0), and slot 17 0x452DF0 (shared with CGeologistRole, not rebuilt).
    The original base constructor 0x45B200, the second base's destructor body 0x45B2D0 and the second base's slot 0
    (0x47B350, ret 0xC, thiscall) are called as they are. */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/ObjectIds.hpp"

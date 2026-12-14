@@ -9,6 +9,7 @@
  * Names are by use: the kind, the ship word, the code table; verified by reading only.
  */
 #include "s4.h"
+#include "game/Landscape.hpp"
 #include "game/MapCell.hpp"
 #include "game/movement/ship/ShipMark.hpp"
 #include "game/movement/WalkTables.hpp"

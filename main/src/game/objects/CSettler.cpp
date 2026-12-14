@@ -15,7 +15,7 @@
  * 0x4538D0) and the getter (slot 0, 0x453440) stay original.
  */
 #include "game/PlayerTable.hpp"
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "game/objects/CSettler.hpp"
 #include "game/roles/GoalTable.hpp"

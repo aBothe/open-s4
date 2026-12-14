@@ -13,7 +13,7 @@
  * The map: the cells at 0x6829A0 (a pointer, four bytes per cell; the flag byte at +1), the width at 0x6829A8.
  */
 #include "s4.h"
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "game/animals/AnimalSpots.hpp"
 
 namespace game {

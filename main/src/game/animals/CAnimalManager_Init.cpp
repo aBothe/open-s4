@@ -14,7 +14,7 @@
  * same way). Tests 2, 7 and 0xD list the block in cells144 and cells154.
  * The original's SEH frame is not reproduced: nothing in the function throws.
  */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimalQuotas.hpp"

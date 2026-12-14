@@ -9,6 +9,7 @@
  * "push edi; push esi" gives (buffer, start edi).
  */
 #include "s4.h"
+#include "game/Landscape.hpp"
 #include "game/MapCell.hpp"
 #include "game/movement/ship/ShipCoastMap.hpp"
 #include "game/movement/WalkTables.hpp"

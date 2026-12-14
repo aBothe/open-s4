@@ -7,7 +7,7 @@
    any test run, so the functions are verified by reading and the gates only. */
 
 #include "game/PlayerTable.hpp"
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CTowerSoldier.hpp"
 #include "game/ObjectIds.hpp"

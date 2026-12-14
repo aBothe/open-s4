@@ -10,7 +10,7 @@
 #ifndef S4R_CASTAR64_HPP
 #define S4R_CASTAR64_HPP
 
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "msvc6.h"
 #include "game/MapPosition.hpp"
 #include "util/MinHeap.hpp"

@@ -26,7 +26,7 @@
  * whose result changes nothing but the generator's state; the flag 0x20000 branch of DEFAULT compares against 2, which
  * the classes never hold, so that branch is dead in practice (kept as written).
  */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "util/HexDistance.hpp"
 #include "game/movement/CWalking.hpp"

@@ -19,7 +19,7 @@
  * the cost dword, the parent word at +4, the closed byte at +6, the cost byte at +7), 0x50 the popped tile, A1..A4 the
  * arguments. The original's push instructions shift its esp-relative operands by 4; the offsets here are the frame's own.
  */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "game/astar/AStarTiling.hpp"
 #include "util/MinHeap.hpp"

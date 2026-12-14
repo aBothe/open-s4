@@ -4,7 +4,7 @@
  * byte +0x45 store of MovingEntity (0x47A030). Not rebuilt here: 0x526060 (the map's cell update of the object system,
  * cdecl: animal, old position) and 0x470C70 (the object manager, ObjectBase::SetTaskByManager, rebuilt).
  */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "game/animals/CAnimal.hpp"
 #include "game/objects/MovingEntity.hpp"

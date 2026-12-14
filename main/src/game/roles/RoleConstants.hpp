@@ -6,7 +6,7 @@
 #ifndef S4R_ROLECONSTANTS_HPP
 #define S4R_ROLECONSTANTS_HPP
 
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 

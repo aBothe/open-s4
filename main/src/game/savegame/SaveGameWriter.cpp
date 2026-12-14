@@ -5,7 +5,7 @@
  * CURRENT and WORLD parts.
  */
 #include "s4.h"
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "util/GameHeap.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
 

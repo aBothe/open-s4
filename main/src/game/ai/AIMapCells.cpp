@@ -12,6 +12,7 @@
  */
 #include "s4.h"
 #include "game/ai/AIMapCells.hpp"
+#include "game/Landscape.hpp"
 #include "game/MapCell.hpp"
 
 namespace game::ai {

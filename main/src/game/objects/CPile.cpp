@@ -11,7 +11,7 @@
  * 0x419C70, the scalar deleting destructor 0x419C50 (slot 2) and the pile pool's free 0x41A0F0. The save (slot 1, 0x419EF0),
  * the getter (slot 0, 0x419C40) and the helpers that the bodies call by address (see the macros below) stay original.
  */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "game/objects/CPile.hpp"
 #include "game/ObjectIds.hpp"

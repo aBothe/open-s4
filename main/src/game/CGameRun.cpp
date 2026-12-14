@@ -19,7 +19,7 @@
 #include "game/PlayerTable.hpp"
 #include "game/MapVisibility.hpp"
 #include "s4.h"
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "util/SoldierWatch.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CSoundManager.hpp"

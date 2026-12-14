@@ -18,7 +18,7 @@
  * PlayerTable (the local player and the player fields), MapVisibilityObject (the fog object).
  */
 #include "s4.h"
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "game/MiniMap.hpp"
 #include "game/PlayerTable.hpp"
 #include "game/MapVisibility.hpp"

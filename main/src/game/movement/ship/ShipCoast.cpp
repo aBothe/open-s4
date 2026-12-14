@@ -10,6 +10,7 @@
  *    code is 10 - 10); the low byte becomes 0. This is a bug of the original, kept as decided (keep the empty-list case).
  */
 #include "s4.h"
+#include "game/Landscape.hpp"
 #include "game/MapCell.hpp"
 #include "game/movement/ship/ShipCoast.hpp"
 #include "game/movement/WalkTables.hpp"

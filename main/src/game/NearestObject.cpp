@@ -1,7 +1,7 @@
 /* game/NearestObject.cpp - 0x4BB900 (see the header). Unverified in the original, recorded here and in the README row: when the chain
    reaches a null id or an object of the wrong kind, the original reads the +0x2A link of address 0 (or of the object before the
    check) and would fault; this rebuild stops the search there and returns the best candidate so far. */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "msvc6.h"
 #include "util/HexDistance.hpp"
 #include "game/Table67.hpp"

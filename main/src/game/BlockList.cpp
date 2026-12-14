@@ -1,5 +1,5 @@
 /* game/BlockList.cpp - the list of the 16 x 16 blocks near a position (see BlockList.hpp) */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "game/BlockList.hpp"
 #include "util/HexDistance.hpp"

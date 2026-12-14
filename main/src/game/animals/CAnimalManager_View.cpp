@@ -5,7 +5,7 @@
  * their own generator (the object's +0x17C seed and +0x180 counter, not the game's). The names of the last three are
  * guesses (no RTTI). The order of the draws is the original's: the seed trace of a mission depends on it.
  */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "engine/IGfxEngine.hpp"
 #include "game/animals/CAnimalManager.hpp"

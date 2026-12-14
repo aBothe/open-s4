@@ -11,7 +11,7 @@
  *    search's result.
  * Names are by use; verified by reading only (the walk save does not reach the ship search's registry branches).
  */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "game/movement/ship/ShipSearch.hpp"
 #include "game/movement/WalkTables.hpp"

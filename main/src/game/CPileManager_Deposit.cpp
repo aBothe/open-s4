@@ -7,7 +7,7 @@
  * the goods to a pile of that kind with room; the second part, for the cursors from 0x66E6ED on, at cursor (dy) and cursor - 1
  * (dx) creates a new pile on a free cell. The walk stops when the count is used up or the spiral ends.
  */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "game/CPileManager.hpp"
 #include "game/objects/CPile.hpp"

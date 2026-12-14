@@ -20,7 +20,7 @@
  *   8  FindPath from the position to the goal; the result is the path ring; then state 9
  *   9  takes the next position of the path ring, or searches (slot 17) for a path to it
  */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "util/HexDistance.hpp"
 #include "game/MapPosition.hpp"

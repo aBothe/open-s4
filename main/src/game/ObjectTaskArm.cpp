@@ -1,7 +1,7 @@
 /* game/ObjectTaskArm.cpp - the task arming functions and the kind handlers (see the header). The object is g_objects[id] (the
    table at 0x738A4C). The original reads the fields of a null object when the table entry is missing or of the wrong kind;
    that is kept as the original's behaviour (unverified in the game, see the README rows). */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "game/ObjectTaskArm.hpp"
 #include "game/ObjectByteFields.hpp"

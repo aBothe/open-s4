@@ -21,7 +21,7 @@
  *
  * The target (+0x1C) and the flags (+0x30, bit 0x20000) are used as in CWalkingBase::Scan (CWalking_Scan.cpp).
  */
-#include "game/MapCell.hpp"
+#include "game/Landscape.hpp"
 #include "s4.h"
 #include "util/HexDistance.hpp"
 #include "game/movement/CWalking.hpp"
