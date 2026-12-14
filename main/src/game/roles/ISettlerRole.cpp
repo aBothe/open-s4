@@ -17,6 +17,7 @@
 #include "game/CPersistenceRegistry.hpp"
 #include "game/animals/CAnimal.hpp"
 #include "resources/CSoundManager.hpp"
+#include "resources/CGfxManager.hpp"
 
 #define ISETTLER_VTABLE 0x005C67A8   /* the vtable of ISettlerRole (RTTI), stored at +0x00 by the constructor */
 #include "game/ecosector/CEcoSector.hpp"
@@ -658,6 +659,92 @@ CC_THISCALL void S4R_ISettlerRole_WalkStep(game::roles::ISettlerRole *self, game
 CC_CDECL void S4R_ISettlerRole_LookupWalkRecord(unsigned index, game::roles::ISettlerRole::WalkRecord *out)
 {
     game::roles::ISettlerRole::LookupWalkRecord(index, out);
+}
+
+namespace game {
+namespace roles {
+
+/* 0x459260 (thiscall, five stack arguments: the settler, the walk list, two words, the flags; ret 0x14; void).
+   Puts two walk tasks in front of the list's head: type 7 and then type 0x11, both with the first job of the settler's
+   Gfx sequence and its frame count (the record bytes are the original's, see the offsets below). The settler's walk chain
+   becomes the list (+0x58) and +0x48 becomes 0xFFFF. When the list then holds exactly two tasks, the settler's cursor
+   (+0x5C) is the list's first node and the role's slot 10 runs with the settler.
+   The original's Gfx sequence is read from the settler (byte +0x20 low nibble = race, word +0xC = the sequence); the two
+   words of the arguments and the flags go into the records (the second record gets flags & 1 in its first word).
+   Two things of the original are not reproduced: the EH frame (it guards the stack records only), and the uninitialised
+   bytes 0x16 and 0x17 of the records (zeroed here). The original's `esi == 0` branch cannot run (the list was read before),
+   and so it is not reproduced. */
+void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::simulation::EntityTaskList *walk,
+                                  unsigned wordA, unsigned wordB, unsigned flags)
+{
+    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
+    uint8_t *w = reinterpret_cast<uint8_t *>(walk);
+
+    auto headOf = [w]() { return *reinterpret_cast<game::simulation::EntityTaskNode **>(w + 4); };
+    auto nextOf = [](game::simulation::EntityTaskNode *n) { return *reinterpret_cast<game::simulation::EntityTaskNode **>(n); };
+    auto prevOf = [](game::simulation::EntityTaskNode *n) { return *reinterpret_cast<game::simulation::EntityTaskNode **>(reinterpret_cast<uint8_t *>(n) + 4); };
+    auto typeOf = [](game::simulation::EntityTaskNode *n) { return *(reinterpret_cast<uint8_t *>(n) + 0xC); };
+
+    /* the list is not empty: the cursor is the first task, or the last one is the walk's own (type 0x11) */
+    if (*reinterpret_cast<uint32_t *>(w + 8) != 0)
+    {
+        game::simulation::EntityTaskNode *cursor = *reinterpret_cast<game::simulation::EntityTaskNode **>(s + 0x5C);
+        if (typeOf(cursor) == 0x11 || !(flags & 2))
+            game::simulation::EraseTaskRange(walk, nextOf(headOf()), headOf());
+        else if (typeOf(prevOf(headOf())) == 0x11)
+            game::simulation::EraseTask(walk, prevOf(headOf()));
+    }
+
+    /* the Gfx sequence: the first job of the settler's race and sequence word, then its frame count */
+    resources::CGfxManager *gfx = reinterpret_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C));
+    int race = s[0x20] & 0xF;
+    unsigned first = S4R_GfxSettlerFirstJob(gfx, race, *reinterpret_cast<uint16_t *>(s + 0xC));
+    unsigned frames = S4R_GfxSettlerFrames(gfx, race, static_cast<int>(first), 2);
+
+    /* the first record (type 7): the stack record at offset 0 of the array, the layout of the original's 18 bytes */
+    alignas(4) uint8_t rec[0x18];
+    for (unsigned i = 0; i < sizeof(rec); i++)
+        rec[i] = 0;
+    *reinterpret_cast<uint32_t *>(rec) = 0x005C3018;
+    rec[4] = 7;
+    rec[5] = 0;
+    rec[6] = 0xFF;
+    rec[7] = 0xFF;
+    rec[8] = static_cast<uint8_t>(frames);
+    rec[9] = 0;
+    *reinterpret_cast<uint16_t *>(rec + 0xA) = static_cast<uint16_t>(wordA);
+    *reinterpret_cast<uint16_t *>(rec + 0xC) = static_cast<uint16_t>(wordB);
+    *reinterpret_cast<uint16_t *>(rec + 0xE) = static_cast<uint16_t>(first);
+    rec[0x14] = 1;
+    rec[0x15] = 1;
+    game::simulation::InsertTaskBefore(walk, headOf(), reinterpret_cast<const game::simulation::EntityTask *>(rec));
+
+    /* the second record (type 0x11): the same record, with flags & 1 as its first word and 0 as the second one */
+    rec[4] = 0x11;
+    rec[9] = 0;
+    *reinterpret_cast<uint16_t *>(rec + 0xA) = static_cast<uint16_t>(flags & 1);
+    *reinterpret_cast<uint16_t *>(rec + 0xC) = 0;
+    game::simulation::InsertTaskBefore(walk, headOf(), reinterpret_cast<const game::simulation::EntityTask *>(rec));
+
+    /* the settler's walk chain and its word */
+    *reinterpret_cast<void **>(s + 0x58) = walk;
+    *reinterpret_cast<uint16_t *>(s + 0x48) = 0xFFFF;
+
+    /* a list of exactly two tasks: the cursor is its first task and the role's slot 10 runs with the settler */
+    if (*reinterpret_cast<uint32_t *>(w + 8) == 2)
+    {
+        *reinterpret_cast<game::simulation::EntityTaskNode **>(s + 0x5C) = nextOf(headOf());
+        ((void(CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, settler);
+    }
+}
+
+}
+}
+
+CC_THISCALL void S4R_ISettlerRole_StartWalkTasks(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler,
+                                                 game::simulation::EntityTaskList *walk, unsigned wordA, unsigned wordB, unsigned flags)
+{
+    self->StartWalkTasks(settler, walk, wordA, wordB, flags);
 }
 
 namespace game {

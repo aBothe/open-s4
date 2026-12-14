@@ -8,6 +8,7 @@
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "game/ObjectBase.hpp"
+#include "game/EntityTaskList.hpp"
 
 /* ISettlerRole.cpp */
 
@@ -83,6 +84,13 @@ public:
     /* 0x459470 (thiscall, two arguments: the settler, the value; ret 8): the base release of the role. The value is never
        read. Returns 1 when the settler was turned into a flee role (0x453AF0), else 0 (after 0x454010). */
     uint8_t ReleaseBase(game::simulation::ObjectBase *settler, int value);
+
+    /* 0x459260 (thiscall, five stack arguments: the settler, the walk list, two words, the flags; ret 0x14; void): puts
+       two walk tasks (types 7 and 0x11) in front of the list's head, sets the settler's walk chain (+0x58) to the list and
+       +0x48 to 0xFFFF; with a list of exactly two tasks the cursor (+0x5C) is the first one and the role's slot 10 runs.
+       The EH frame of the original is not reproduced (see ISettlerRole.cpp). */
+    void StartWalkTasks(game::simulation::ObjectBase *settler, game::simulation::EntityTaskList *walk,
+                        unsigned wordA, unsigned wordB, unsigned flags);
 
     /* The role's virtual slots: each call dispatches through the object's vtable (the role classes have their own
        functions behind the slots). The slots are the same in the vtables of the five role classes (ISettlerRole
@@ -230,6 +238,8 @@ uint8_t CC_THISCALL S4R_ISettlerRole_CheckGoal(game::roles::ISettlerRole *self, 
 uint8_t CC_THISCALL S4R_ISettlerRole_WalkCheck(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_ISettlerRole_ReleaseKind(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int kind, int flag);
 uint8_t CC_THISCALL S4R_ISettlerRole_ReleaseBase(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler, int value);
+void CC_THISCALL S4R_ISettlerRole_StartWalkTasks(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler,
+                                                 game::simulation::EntityTaskList *walk, unsigned wordA, unsigned wordB, unsigned flags);
 void CC_THISCALL S4R_ISettlerRole_WalkStep(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
 void CC_CDECL S4R_ISettlerRole_LookupWalkRecord(unsigned index, game::roles::ISettlerRole::WalkRecord *out);
 int CC_THISCALL S4R_ISettlerRole_BaseReturnOne(game::roles::ISettlerRole *self, int unused);

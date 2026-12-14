@@ -1625,6 +1625,7 @@ static const hooks::Hook kHooks[] = {
     {0x004536B0, {0x8A, 0x0D, 0x64, 0xC4, 0x72}, (void *)S4R_CSettler_FreeBlock, "game::simulation::CSettler::FreeBlock"},
     {0x00454790, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CSettler_TakeDamage, "game::simulation::CSettler::TakeDamage (slot 8)"},
     {0x00453AF0, {0x6A, 0xFF, 0x68, 0x40, 0x37}, (void *)S4R_CSettler_AssignFleeRole, "game::simulation::CSettler::AssignFleeRole"},
+    {0x00459260, {0x83, 0xEC, 0x1C, 0x53, 0x56}, (void *)S4R_ISettlerRole_StartWalkTasks, "game::roles::ISettlerRole::StartWalkTasks"},
     {0x0046AAD0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CVehicle_TakeDamage, "game::simulation::CVehicle::TakeDamage (slot 8)"},
     {0x0046FE90, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CManakopter_TakeDamage, "game::simulation::CManakopter::TakeDamage (slot 8)"},
     {0x00461220, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CCart_TakeDamage, "game::simulation::CCart::TakeDamage (slot 8)"},
