@@ -103,6 +103,8 @@ public:
 
 static_assert(sizeof(ObjectBase) == 0x24, "object base size");
 static_assert(offsetof(ObjectBase, id) == 0x08, "id");
+static_assert(offsetof(ObjectBase, kind) == 0x0A, "kind");
+static_assert(offsetof(ObjectBase, word0C) == 0x0C, "word0C");
 static_assert(offsetof(ObjectBase, pos) == 0x18, "pos");
 /* the properties (ObjectProperties.hpp) is the first member: the named fields overlap its fields */
 static_assert(offsetof(ObjectBase, hdr) == 0, "hdr is the first member");
