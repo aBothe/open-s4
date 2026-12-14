@@ -1,52 +1,52 @@
 /* game/ObjectTaskDispatch.cpp - the kind dispatchers 0x43C630 and 0x43C670 (see the header). The handlers are the original
-   functions at their addresses (not rebuilt here): each is stdcall with one stack argument, as the call sites show (no
-   stack cleanup after the call; the handler's ret 4 pops it). */
+   functions at their addresses (not rebuilt here). The handlers are thiscall with one argument (ret 4) and read ecx as
+   their object, so each call passes the dispatcher's own ecx through. */
 #include "s4.h"
 #include "game/ObjectTaskDispatch.hpp"
 
 namespace {
 
-using Handler = void(CC_STDCALL *)(unsigned);
+using Handler = void(CC_THISCALL *)(void *, unsigned);
 
-Handler AsHandler(uintptr_t address)
+void CallHandler(uintptr_t address, void *self, unsigned id)
 {
-    return reinterpret_cast<Handler>(address);
+    reinterpret_cast<Handler>(address)(self, id);
 }
 
 }
 
 namespace game::simulation {
 
-/* 0x43C630 (stdcall, the id and the kind; ret 8) */
-void DispatchTaskKindA(unsigned id, unsigned kind)
+/* 0x43C630 (thiscall, the id and the kind; ret 8) */
+void DispatchTaskKindA(void *self, unsigned id, unsigned kind)
 {
     if (kind == 1)
-        AsHandler(0x0043FEE0)(id);
+        CallHandler(0x0043FEE0, self, id);
     else if (kind == 2)
-        AsHandler(0x00440850)(id);
+        CallHandler(0x00440850, self, id);
     else if (kind == 3)
-        AsHandler(0x004410C0)(id);
+        CallHandler(0x004410C0, self, id);
 }
 
-/* 0x43C670 (stdcall, the id and the kind; ret 8) */
-void DispatchTaskKindB(unsigned id, unsigned kind)
+/* 0x43C670 (thiscall, the id and the kind; ret 8) */
+void DispatchTaskKindB(void *self, unsigned id, unsigned kind)
 {
     if (kind == 1)
-        AsHandler(0x0043FF70)(id);
+        CallHandler(0x0043FF70, self, id);
     else if (kind == 2)
-        AsHandler(0x004408E0)(id);
+        CallHandler(0x004408E0, self, id);
     else if (kind == 3)
-        AsHandler(0x00441130)(id);
+        CallHandler(0x00441130, self, id);
 }
 
 }
 
-CC_STDCALL void S4R_DispatchTaskKindA(unsigned id, unsigned kind)
+CC_THISCALL void S4R_DispatchTaskKindA(void *self, unsigned id, unsigned kind)
 {
-    game::simulation::DispatchTaskKindA(id, kind);
+    game::simulation::DispatchTaskKindA(self, id, kind);
 }
 
-CC_STDCALL void S4R_DispatchTaskKindB(unsigned id, unsigned kind)
+CC_THISCALL void S4R_DispatchTaskKindB(void *self, unsigned id, unsigned kind)
 {
-    game::simulation::DispatchTaskKindB(id, kind);
+    game::simulation::DispatchTaskKindB(self, id, kind);
 }
