@@ -18,6 +18,8 @@ uint32_t MapCellRecordHigh(uint32_t cell);
 uint32_t MapCellRecordLowFromB(uint32_t cell);
 /* 0x508160: the cell's flag byte, bit 0 */
 uint32_t MapCellFlagBit0(uint32_t cell);
+/* 0x5080D0: the low nibble of the table-A record's first dword (at 0x9040F8 + 20 * value), of the cell */
+uint32_t MapCellRecordNibble(uint32_t cell);
 /* 0x508180: 1 when the cell record's kind byte (+1) is 0x20, else 0 */
 uint32_t MapCellKindIs20(uint32_t cell);
 }
@@ -27,6 +29,7 @@ uint32_t CC_CDECL S4R_AIMapCell_RecordLow(uint32_t cell);     /* 0x5080F0 */
 uint32_t CC_CDECL S4R_AIMapCell_RecordHigh(uint32_t cell);    /* 0x508140 */
 uint32_t CC_CDECL S4R_AIMapCell_RecordLowFromB(uint32_t cell); /* 0x508110 */
 uint32_t CC_CDECL S4R_AIMapCell_FlagBit0(uint32_t cell);      /* 0x508160 */
+uint32_t CC_CDECL S4R_AIMapCell_RecordNibble(uint32_t cell);  /* 0x5080D0 */
 uint32_t CC_CDECL S4R_AIMapCell_KindIs20(uint32_t cell);      /* 0x508180 */
 
 #endif

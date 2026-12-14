@@ -7,11 +7,17 @@
 #include "msvc6.h"
 
 namespace game::ai {
+/* 0x5082C0: the word at +0xC of the object with the given id (its kind, as the callers read it) */
+uint32_t ObjectWordC(uint32_t id);
+/* 0x508940: 1 when the object's list (the pointer at +0x5C) has the byte 0x11 at +0xC, else 0 */
+uint32_t ObjectListKindIs11(uint32_t id);
 /* 0x5082E0: the packed position (+0x18) of the object with the given id; no check of the id or the pointer */
 uint32_t ObjectPackedPosition(uint32_t id);
 }
 
 /* hook entry point (cdecl; the rebuilt code of AIObjectTable.cpp) */
-uint32_t CC_CDECL S4R_AIObjectTable_PackedPosition(uint32_t id); /* 0x5082E0 */
+uint32_t CC_CDECL S4R_AIObjectTable_WordC(uint32_t id);            /* 0x5082C0 */
+uint32_t CC_CDECL S4R_AIObjectTable_ListKindIs11(uint32_t id);     /* 0x508940 */
+uint32_t CC_CDECL S4R_AIObjectTable_PackedPosition(uint32_t id);   /* 0x5082E0 */
 
 #endif

@@ -1597,6 +1597,7 @@ static const hooks::Hook kHooks[] = {
     {0x00508110, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_AIMapCell_RecordLowFromB, "game::ai::MapCellRecordLowFromB (0x508110)"},
     {0x00508140, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_AIMapCell_RecordHigh, "game::ai::MapCellRecordHigh (0x508140)"},
     {0x00508160, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIMapCell_FlagBit0, "game::ai::MapCellFlagBit0 (0x508160)"},
+    {0x005080D0, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_AIMapCell_RecordNibble, "game::ai::MapCellRecordNibble (0x5080D0)"},
     {0x00508180, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_AIMapCell_KindIs20, "game::ai::MapCellKindIs20 (0x508180)"},
     {0x00512BA0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentSuicideMissions_DeletingDtor, "CAIAgentSuicideMissions deleting destructor"},
     {0x00512BC0, {0xE9, 0x2B, 0x05, 0xFF, 0xFF}, (void *)S4R_CAIAgentSuicideMissions_DtorBody, "CAIAgentSuicideMissions destructor body"},
@@ -2557,6 +2558,8 @@ static const hooks::Hook kHooks[] = {
     {0x00512BD0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentMovingHome_DeletingDtor, "CAIAgentMovingHome deleting destructor"},
     {0x00512BF0, {0xE9, 0xFB, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentMovingHome_DtorBody, "CAIAgentMovingHome destructor body"},
     {0x00506580, {0x83, 0xEC, 0x08, 0x8B, 0x41}, (void *)S4R_CAIAgentMovingHome_Tick, "CAIAgentMovingHome::Tick (slot 1)"},
+    {0x005082C0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_WordC, "game::ai::ObjectWordC (0x5082C0)"},
+    {0x00508940, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_ListKindIs11, "game::ai::ObjectListKindIs11 (0x508940)"},
     {0x005082E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_PackedPosition, "game::ai::ObjectPackedPosition (0x5082E0)"},
 
     /* task forces, group A-C of the remaining classes: CAITaskForce base (game/ai/CAITaskForce.cpp) and the

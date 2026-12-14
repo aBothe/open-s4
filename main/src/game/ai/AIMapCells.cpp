@@ -68,6 +68,13 @@ uint32_t MapCellFlagBit0(uint32_t cell)
     return flags[cell] & 1;
 }
 
+/* 0x5080D0 (cdecl): the low nibble of the first dword of the table-A record (the record starts 4 bytes before 0x9040FC) */
+uint32_t MapCellRecordNibble(uint32_t cell)
+{
+    const uint32_t value = TableAWord(cell);
+    return *reinterpret_cast<const uint32_t *>(0x009040F8 + value * 20) & 0xF;
+}
+
 /* 0x508180 (cdecl): the cell record at 0x6829A0 (4 bytes per cell), its kind byte (+1) equal to 0x20 */
 uint32_t MapCellKindIs20(uint32_t cell)
 {
@@ -95,6 +102,11 @@ uint32_t CC_CDECL S4R_AIMapCell_RecordLowFromB(uint32_t cell)
 uint32_t CC_CDECL S4R_AIMapCell_FlagBit0(uint32_t cell)
 {
     return game::ai::MapCellFlagBit0(cell);
+}
+
+uint32_t CC_CDECL S4R_AIMapCell_RecordNibble(uint32_t cell)
+{
+    return game::ai::MapCellRecordNibble(cell);
 }
 
 uint32_t CC_CDECL S4R_AIMapCell_KindIs20(uint32_t cell)
