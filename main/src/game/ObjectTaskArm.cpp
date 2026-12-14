@@ -164,6 +164,32 @@ void HandleKindTwo(void *self, unsigned id)
     }
 }
 
+/* 0x440B30 (thiscall, one argument; ret 4) */
+uint32_t PendingOrCellIdFour(void *self, void *object)
+{
+    const uint32_t pending = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0x290);
+    if (pending != 0)
+        return pending;
+    const uint32_t position = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(object) + 0x4C);
+    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
+    const uint16_t *cells = GAME_VAR(const uint16_t *, 0x00681E08);
+    const int32_t row = static_cast<int32_t>(position) >> 16;
+    const int32_t column = static_cast<int32_t>(position & 0xFFFF);
+    const uint32_t id = cells[width * row + column];
+    if (id == 0)
+        return 0;
+    const uint8_t *found = static_cast<const uint8_t *>(ObjectOf(id));
+    if (found[0xA] != 4 || *reinterpret_cast<const uint16_t *>(found + 0xC) != 5)
+        return 0;
+    return id;
+}
+
+/* 0x440B10 (thiscall, one argument; ret 4) */
+bool HasPendingOrCellIdFour(void *self, void *object)
+{
+    return PendingOrCellIdFour(self, object) != 0;
+}
+
 /* 0x4410C0 (thiscall, the id; ret 4) */
 void HandleKindThree(void *self, unsigned id)
 {
@@ -180,6 +206,16 @@ void HandleKindThree(void *self, unsigned id)
     }
 }
 
+}
+
+CC_THISCALL uint32_t S4R_ObjectTaskArm_PendingOrCellIdFour(void *self, void *object)
+{
+    return game::simulation::PendingOrCellIdFour(self, object);
+}
+
+CC_THISCALL bool S4R_ObjectTaskArm_HasPendingOrCellIdFour(void *self, void *object)
+{
+    return game::simulation::HasPendingOrCellIdFour(self, object);
 }
 
 CC_THISCALL void S4R_ObjectTaskArm_A(void *self, unsigned id)

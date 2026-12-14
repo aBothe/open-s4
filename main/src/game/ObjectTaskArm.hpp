@@ -50,6 +50,14 @@ void HandleKindTwo(void *self, unsigned id);
    kind 2 or 4 target's pending value (CCart::GetPending138) gives ArmPendingA (2) or ArmPendingB (1). */
 void HandleKindThree(void *self, unsigned id);
 
+/* 0x440B30 (thiscall, one argument: an object; ret 4): the owner's dword +0x290 when it is nonzero; otherwise the id of the
+   object at the cell of the argument (the same cell lookup as CellObjectIdOf) when that object is of kind 4 and its type word
+   is 5, else 0. */
+uint32_t PendingOrCellIdFour(void *self, void *object);
+
+/* 0x440B10 (thiscall, one argument: an object; ret 4): true when PendingOrCellIdFour (0x440B30) is nonzero. */
+bool HasPendingOrCellIdFour(void *self, void *object);
+
 }
 
 CC_THISCALL void S4R_ObjectTaskArm_A(void *self, unsigned id);
@@ -62,3 +70,5 @@ CC_THISCALL void S4R_ObjectTaskArm_PendingB(void *self, unsigned id);
 CC_THISCALL uint32_t S4R_ObjectTaskArm_CellObjectIdOf(void *unused, void *object);
 CC_THISCALL void S4R_ObjectTaskHandler_KindTwo(void *self, unsigned id);
 CC_THISCALL void S4R_ObjectTaskHandler_KindThree(void *self, unsigned id);
+CC_THISCALL uint32_t S4R_ObjectTaskArm_PendingOrCellIdFour(void *self, void *object);
+CC_THISCALL bool S4R_ObjectTaskArm_HasPendingOrCellIdFour(void *self, void *object);
