@@ -17,6 +17,17 @@ using util::STraceEntry;
 static_assert(sizeof(STraceEntry) == 0x18, "STraceEntry");
 static_assert(offsetof(CTraceRing, entries) == 8, "CTraceRing layout");
 
+/* 0x41EDD0 (thiscall, no arguments; ret 0): the entry at next (null when next is negative, i.e. tracing is off), then next
+   advances modulo 0x800 */
+STraceEntry *CTraceRing::Next()
+{
+    const int index = next;
+    if (index < 0)
+        return nullptr;
+    next = (index + 1) & 0x7FF;
+    return &entries[index];
+}
+
 /* 0x4F0710 */
 void CTraceRing::Stop()
 {
@@ -64,5 +75,6 @@ void CTraceRing::Dump(unsigned level, int)
     }
 }
 
+STraceEntry *CC_THISCALL S4R_CTraceRing_Next(util::CTraceRing *self) { return self->Next(); }
 void CC_THISCALL S4R_CTraceRing_Stop(util::CTraceRing *self) { self->Stop(); }
 void CC_THISCALL S4R_CTraceRing_Dump(util::CTraceRing *self, unsigned level, int unused) { self->Dump(level, unused); }

@@ -22,11 +22,13 @@ struct CTraceRing {
     int         stopped; /* where it was when it was stopped, negative: it was not */
     util::STraceEntry entries[0x800];
 
+    util::STraceEntry *Next();          /* 0x41edd0 (ret 0): the entry at next, which then advances modulo 0x800; null when off */
     void Stop();                        /* 0x4f0710: stop writing and remember the position */
     void Dump(unsigned level, int unused); /* 0x4f0720: print the entries in order to the trace (ret 8) */
 };
 }
 
+util::STraceEntry *CC_THISCALL S4R_CTraceRing_Next(util::CTraceRing *self);
 void CC_THISCALL S4R_CTraceRing_Stop(util::CTraceRing *self);
 void CC_THISCALL S4R_CTraceRing_Dump(util::CTraceRing *self, unsigned level, int unused);
 
