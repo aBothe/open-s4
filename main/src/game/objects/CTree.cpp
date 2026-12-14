@@ -6,12 +6,12 @@
  */
 
 /*
- * game/CTree.cpp - the class word (0x412C30), the scalar deleting destructor (0x412C40) and the destructor helper (0x412C60)
+ * game/objects/CTree.cpp - the class word (0x412C30), the scalar deleting destructor (0x412C40) and the destructor helper (0x412C60)
  * of CTree (CTree.hpp).
  */
 #include "s4.h"
-#include "game/CTree.hpp"
-#include "game/CDecoObject.hpp"
+#include "game/objects/CTree.hpp"
+#include "game/objects/CDecoObject.hpp"
 
 namespace game::simulation {
 

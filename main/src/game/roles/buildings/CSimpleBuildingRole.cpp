@@ -7,7 +7,7 @@
 #include "msvc6.h"
 #include "game/roles/buildings/CSimpleBuildingRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
 
 /* game globals and the vtable of the base */

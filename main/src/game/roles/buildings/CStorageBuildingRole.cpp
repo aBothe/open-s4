@@ -6,7 +6,7 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CStorageBuildingRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 /* game globals and original functions */
 #define STORAGE_TYPE_ID        GAME_VAR(int, 0x006293E0)                /* the role's type id (slot 0) */

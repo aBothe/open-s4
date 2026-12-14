@@ -1,4 +1,4 @@
-/* game/CHive.hpp - a hive of the decorative objects (RTTI CHive, vtable 0x5C27C4), derived from ObjectBase.
+/* game/objects/CHive.hpp - a hive of the decorative objects (RTTI CHive, vtable 0x5C27C4), derived from ObjectBase.
    Rebuilt and hooked: the class word of slot 0 (0x410C50, ClassWord; the dword at 0x626C48), the scalar deleting destructor
    of slot 2 (0x410C60, ScalarDeleting; the pool free is the same code as DecoPoolFree, see the .cpp) and the destructor
    helper 0x410CE0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
@@ -7,7 +7,7 @@
 #define S4R_CHIVE_HPP
 
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
 

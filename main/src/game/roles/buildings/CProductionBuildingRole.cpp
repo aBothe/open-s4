@@ -10,7 +10,7 @@
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/roles/RoleConstants.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
 
 /* game globals and the constants of the type table */

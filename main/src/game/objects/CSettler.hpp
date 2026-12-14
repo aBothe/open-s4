@@ -1,4 +1,4 @@
-/* game/CSettler.hpp - the settler object (RTTI CSettler, vtable 0x5C8238), a MovingEntity with the settler's role object.
+/* game/objects/CSettler.hpp - the settler object (RTTI CSettler, vtable 0x5C8238), a MovingEntity with the settler's role object.
    The role (an ISettlerRole subclass, see game/roles/) is owned when the byte at +0x60 is set: the destructor then deletes
    it through its virtual slot 2. The walker of the settler is the MovingEntity's walker (+0x54), whose owner flag is the
    byte at +0x50. The creation constructor 0x453180 (with a trace and an SEH frame) and the save of the object stay original. */
@@ -6,7 +6,7 @@
 #define S4R_CSETTLER_HPP
 
 #include "msvc6.h"
-#include "game/MovingEntity.hpp"
+#include "game/objects/MovingEntity.hpp"
 
 namespace game {
 namespace roles {

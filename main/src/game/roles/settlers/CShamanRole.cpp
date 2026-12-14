@@ -23,15 +23,15 @@
 #include "game/ObjectIds.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
-#include "game/ObjectBase.hpp"
-#include "game/MovingEntity.hpp"
+#include "game/objects/ObjectBase.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"
 #include "msvc6_stream.h"
 #include "game/CObjectManager.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "resources/CGfxManager.hpp"
 #include "util/HexDistance.hpp"
-#include "game/IFlyingEntity.hpp"
+#include "game/objects/IFlyingEntity.hpp"
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_45B2D0  ((void (CC_THISCALL *)(void *))0x0045B2D0)   /* ret 0: the second base's destructor body (the original's tail jump) */

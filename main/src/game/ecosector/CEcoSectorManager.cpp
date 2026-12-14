@@ -14,7 +14,7 @@
 #include "game/ecosector/CEcoSectorIterator.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
-#include "game/CMapObject.hpp"
+#include "game/objects/CMapObject.hpp"
 #include "game/ai/CAIMain.hpp"
 using engine::CEvn_Event;
 using game::ecosector::CEcoSector;

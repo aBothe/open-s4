@@ -10,7 +10,7 @@
 #include "s4.h"
 #include "game/CFerrySearch.hpp"
 #include "game/roles/RoleConstants.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game {
 

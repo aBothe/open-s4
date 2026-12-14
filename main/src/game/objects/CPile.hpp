@@ -1,4 +1,4 @@
-﻿/* game/CPile.hpp - the pile object of the shared object table (RTTI CPile, vtable 0x5C3A80), a subtype of ObjectBase with the
+/* game/objects/CPile.hpp - the pile object of the shared object table (RTTI CPile, vtable 0x5C3A80), a subtype of ObjectBase with the
    kind ObjectKind::Pile (the byte at +0x0A is 0x10). Its base is the IAnimatedEntity part (vtable 0x5C2530), as CBuilding's.
    The original's constructor stores the IAnimatedEntity vtable through the base part and the pile's own vtable after its
    record fields; the destructor leaves the IAnimatedEntity vtable before ObjectBase::Destruct.
@@ -25,7 +25,7 @@
 
 #include "msvc6.h"
 #include "msvc6_stream.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game {
 namespace roles {

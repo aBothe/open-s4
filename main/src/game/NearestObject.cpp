@@ -5,7 +5,7 @@
 #include "msvc6.h"
 #include "util/HexDistance.hpp"
 #include "game/Table67.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/NearestObject.hpp"
 
 namespace game::simulation {

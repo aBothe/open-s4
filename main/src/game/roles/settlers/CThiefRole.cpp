@@ -31,7 +31,7 @@
 #include "game/CPileManager.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/CPileManager.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/CPileManager.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/CPileManager.hpp"

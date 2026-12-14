@@ -5,7 +5,7 @@
    slot 22 0x444790 (see the header). */
 #include "s4.h"
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/roles/RoleConstants.hpp"

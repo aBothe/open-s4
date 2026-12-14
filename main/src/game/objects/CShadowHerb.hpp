@@ -1,4 +1,4 @@
-/* game/CShadowHerb.hpp - a shadow herb of the decorative objects (RTTI CShadowHerb, vtable 0x5C2BA8), derived from ObjectBase.
+/* game/objects/CShadowHerb.hpp - a shadow herb of the decorative objects (RTTI CShadowHerb, vtable 0x5C2BA8), derived from ObjectBase.
    Rebuilt and hooked: the class word of slot 0 (0x4121B0, ClassWord; the dword at 0x626CA0), the scalar deleting destructor
    of slot 2 (0x4121C0, ScalarDeleting; the pool free is the same code as DecoPoolFree, see the .cpp) and the destructor
    helper 0x4121E0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
@@ -7,7 +7,7 @@
 #define S4R_CSHADOWHERB_HPP
 
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
 

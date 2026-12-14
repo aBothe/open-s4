@@ -4,7 +4,7 @@
    slot 5 0x435430, slot 6 0x434FC0, slot 14 0x435560, slot 19 0x4351A0, slot 22 0x435CA0, slot 23 0x435880 (see the header). */
 #include "s4.h"
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/roles/RoleConstants.hpp"

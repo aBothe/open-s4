@@ -10,7 +10,7 @@
    Bug of the original kept: when the old object of the list is missing or not kind 1, the original sets its local to 0 and
    then still writes the word at +0x28 of address 0 (the write goes to the address 0x28); the rebuilt code does the same. */
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/CSettlerCensus.hpp"
 
 namespace game::simulation {

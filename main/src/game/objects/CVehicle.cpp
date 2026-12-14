@@ -2,13 +2,13 @@
  * @file CVehicle.cpp
  * @brief CVehicle
  * @details
- *   `src/game/CVehicle.cpp` (with `CVehicle.hpp`)
+ *   `src/game/objects/CVehicle.cpp` (with `CVehicle.hpp`)
  *   CVehicle::TakeDamage (0x46AAD0, the shared vehicle damage slot 8). Calls ObjectBase::SubHealth (0x4728D0, rebuilt) and
  *   the health getter (vtable slot 10, ObjectBase::GetHealth, rebuilt). The event send at zero health goes to the event
  *   manager at 0xA32A28 (not rebuilt).
  */
 #include "s4.h"
-#include "game/CVehicle.hpp"
+#include "game/objects/CVehicle.hpp"
 
 namespace game::simulation {
 

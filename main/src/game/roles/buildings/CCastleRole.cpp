@@ -8,7 +8,7 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CCastleRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 /* game globals and original functions */
 #define CASTLE_TYPE_ID       GAME_VAR(int, 0x00628A1C)              /* the role's type id (slot 0) */

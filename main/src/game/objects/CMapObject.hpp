@@ -1,4 +1,4 @@
-/* game/CMapObject.hpp - part of the address map of S4_Main.exe, see s4.h */
+/* game/objects/CMapObject.hpp - part of the address map of S4_Main.exe, see s4.h */
 #ifndef S4R_CMAPOBJECT_HPP
 #define S4R_CMAPOBJECT_HPP
 

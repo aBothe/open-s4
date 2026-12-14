@@ -6,7 +6,7 @@
 #include "game/roles/piles/CStoragePileRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/roles/IPileRole.hpp"
-#include "game/CPile.hpp"
+#include "game/objects/CPile.hpp"
 #include "msvc6_stream.h"
 
 /* game globals */

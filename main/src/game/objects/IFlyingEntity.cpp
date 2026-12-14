@@ -2,7 +2,7 @@
  * @file IFlyingEntity.cpp
  * @brief IFlyingEntity (RTTI interface, vtable 0x5CB9BC; the flying entity's own part of its object: a guess for the layout, the passenger list at +0x60, the flags word at +0x50), not a class of the original's own code
  * @details
- *   `src/game/IFlyingEntity.cpp` (with `IFlyingEntity.hpp`)
+ *   `src/game/objects/IFlyingEntity.cpp` (with `IFlyingEntity.hpp`)
  *   AddPassenger (0x470230, thiscall, ret 4, bool; takes a settler on board: the list insert 0x4705E0 is `FlyingPassengerList::InsertN` (see FlyingPassengerList.hpp), the walk is released 0x526040, the cell word 0x681E08 is cleared, field14 gets 0x8000)
  *   rebuilt (hook)
  *
@@ -10,13 +10,13 @@
  *   The original's EH frame (fs:[0], handler 0x5B4538) has no try block and its one cleanup (0x46FAE0) is a bare ret, so the rebuild has no frame; an exception from the insert still propagates. Checked: checkrets 2185 hooks, 0 mismatches; a direct load (10 s): 2185 of 2185 installed, normal exit. The function did not log in that load, so it is verified by reading and the stack check only.
  */
 
-/* game/IFlyingEntity.cpp - IFlyingEntity::AddPassenger (0x470230): the flying entity takes a settler on board.
+/* game/objects/IFlyingEntity.cpp - IFlyingEntity::AddPassenger (0x470230): the flying entity takes a settler on board.
    The original has an EH frame (fs:[0], handler 0x5B4538) with no try block; its only cleanup (state 0, while the list
    inserts) is 0x46FAE0, a bare ret, so the rebuilt function has no frame. An exception from the insert still propagates. */
 #include "s4.h"
 #include "msvc6.h"
-#include "game/IFlyingEntity.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/IFlyingEntity.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/movement/CWalking.hpp"
 

@@ -1,5 +1,5 @@
 /* game/roles/IBuildingRole.hpp - the building role interface (RTTI IBuildingRole, vtable 0x5C4244), the shared layer of the building
-   roles (game/roles/buildings/ derives from it). The building object (CBuilding, game/CBuilding.hpp) holds the role at +0x58.
+   roles (game/roles/buildings/ derives from it). The building object (CBuilding, game/objects/CBuilding.hpp) holds the role at +0x58.
    The role has no C++ virtuals: the vptr at +0x00 is stored by the class (0x41CFB0), the slots are called through VFUNC.
 
    Vtable slots (index = offset / 4), the ones rebuilt here:

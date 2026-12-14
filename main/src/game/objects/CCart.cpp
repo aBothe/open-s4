@@ -2,7 +2,7 @@
  * @file CCart.cpp
  * @brief CCart
  * @details
- *   `src/game/CCart.cpp` (with `CCart.hpp`)
+ *   `src/game/objects/CCart.cpp` (with `CCart.hpp`)
  *   CCart::TakeDamage (0x461220, virtual slot 8 of 0x5C9B78). The byte at +0xD4 set: ObjectBase::SubHealth (0x4728D0, rebuilt).
  *   Clear: the predicate HasWork (0x461870, rebuilt), then ReleaseCargo (0x460AF0, rebuilt) and the notify 0x461930 (still original:
  *   it drives the cart's state with the objects of the ids at +0x130 and +0x134 and calls 0x43D230, 0x43C630, 0x461B30 and others,
@@ -30,7 +30,7 @@
  */
 #include "game/MapCell.hpp"
 #include "s4.h"
-#include "game/CCart.hpp"
+#include "game/objects/CCart.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/EntityTask.hpp"
 #include "game/ObjectIds.hpp"

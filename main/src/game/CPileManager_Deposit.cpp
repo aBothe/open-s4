@@ -10,7 +10,7 @@
 #include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/CPileManager.hpp"
-#include "game/CPile.hpp"
+#include "game/objects/CPile.hpp"
 #include "game/CellRecordMap.hpp"
 #include "game/ObjectIds.hpp"
 

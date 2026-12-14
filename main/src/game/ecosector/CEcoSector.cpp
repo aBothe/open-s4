@@ -8,8 +8,8 @@
 /* CEcoSector.cpp - CEcoSector (CEcoSector.hpp): the settlers of a sector, in lists per slot */
 #include "s4.h"
 #include "game/ecosector/CEcoSector.hpp"
-#include "game/CMapObject.hpp"
-#include "game/MovingEntity.hpp"
+#include "game/objects/CMapObject.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "game/ObjectIds.hpp"
 using game::ecosector::CEcoSector;
 using game::simulation::CMapObject;

@@ -7,7 +7,7 @@
 #include "game/ObjectByteFields.hpp"
 #include "game/KeyPairList.hpp"
 #include "game/TaskOwnerFields.hpp"
-#include "game/CCart.hpp"
+#include "game/objects/CCart.hpp"
 
 namespace {
 

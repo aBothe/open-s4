@@ -1,4 +1,4 @@
-/* game/FlyingPassenger.hpp - one record of a flying entity's passenger list (12 bytes, the element of FlyingPassengerList).
+/* game/objects/FlyingPassenger.hpp - one record of a flying entity's passenger list (12 bytes, the element of FlyingPassengerList).
    The field names come from their use in IFlyingEntity::AddPassenger and UnloadPassengers (a guess for the meaning). */
 #ifndef S4R_FLYINGPASSENGER_HPP
 #define S4R_FLYINGPASSENGER_HPP

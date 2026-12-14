@@ -4,7 +4,7 @@
 #define S4R_GOALTABLE_HPP
 
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 /* GoalTable.cpp */
 

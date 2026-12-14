@@ -16,7 +16,7 @@
 
 #include "game/roles/SettlerRoleId.hpp"
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
 

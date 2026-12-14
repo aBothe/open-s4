@@ -33,7 +33,7 @@ using game::ecosector::CEcoSectorManager;
 #include "game/CGameType.hpp"
 #include "game/CStatistic.hpp"
 #include "game/CTextMsgHandler.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/animals/CAnimalManager.hpp"
 using util::CTraceRing;
 using util::STraceEntry;

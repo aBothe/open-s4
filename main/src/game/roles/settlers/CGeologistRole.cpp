@@ -13,7 +13,7 @@
    slot 9 (0x44D1B0), slot 10 (0x44CF40), slot 14 (0x44D200), slot 17 (0x452DF0). */
 #include "s4.h"
 #include "game/roles/settlers/CGeologistRole.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/roles/ISettlerRole.hpp"
 

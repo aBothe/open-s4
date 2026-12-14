@@ -9,7 +9,7 @@
 #define S4R_CANYWHEREPILEROLE_HPP
 
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/roles/IPileRole.hpp"
 
 /* CAnyWherePileRole.cpp */

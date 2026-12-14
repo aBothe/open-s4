@@ -6,7 +6,7 @@
 #define S4R_FLYINGPASSENGERLIST_HPP
 
 #include "msvc6.h"
-#include "game/FlyingPassenger.hpp"
+#include "game/objects/FlyingPassenger.hpp"
 
 namespace game::simulation {
 

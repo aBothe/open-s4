@@ -2,7 +2,7 @@
 #include "s4.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/IPileRole.hpp"
-#include "game/CPile.hpp"
+#include "game/objects/CPile.hpp"
 
 /* original function still called (its stack cleanup as in the disassembly) */
 

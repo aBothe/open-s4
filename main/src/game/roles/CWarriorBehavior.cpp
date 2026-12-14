@@ -12,7 +12,7 @@
 /* CWarriorBehavior.cpp - CWarriorBehavior (CWarriorBehavior.hpp): 0x47B320 (the constructor), 0x47B350 (Init). */
 #include "s4.h"
 #include "game/roles/CWarriorBehavior.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "util/SoldierWatch.hpp"
 
 /* the record table: 100-byte records, one per warrior state (Init indexes it with state * 100) */

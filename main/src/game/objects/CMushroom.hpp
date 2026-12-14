@@ -1,4 +1,4 @@
-/* game/CMushroom.hpp - a mushroom of the decorative objects (RTTI CMushroom, vtable 0x5C2910), derived from ObjectBase.
+/* game/objects/CMushroom.hpp - a mushroom of the decorative objects (RTTI CMushroom, vtable 0x5C2910), derived from ObjectBase.
    Rebuilt and hooked: the class word of slot 0 (0x4114A0, ClassWord; the dword at 0x626C64), the scalar deleting destructor
    of slot 2 (0x4114B0, ScalarDeleting; the pool free is the same code as DecoPoolFree, see the .cpp) and the destructor
    helper 0x411560 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
@@ -8,7 +8,7 @@
 #define S4R_CMUSHROOM_HPP
 
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
 

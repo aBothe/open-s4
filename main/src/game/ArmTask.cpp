@@ -2,7 +2,7 @@
    the original does). The two path results are not read by the original; each call gets its own 0x58-byte result buffer. */
 #include "msvc6.h"
 #include "game/ArmTask.hpp"
-#include "game/CCart.hpp"
+#include "game/objects/CCart.hpp"
 #include "game/EntityTask.hpp"
 #include "game/KeyPairCount.hpp"
 #include "game/KeyPairList.hpp"

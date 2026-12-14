@@ -6,7 +6,7 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CBarrackRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 /* game globals and original functions */
 #define BARRACK_TYPE_ID        GAME_VAR(int, 0x00628138)                /* the role's type id (slot 0) */

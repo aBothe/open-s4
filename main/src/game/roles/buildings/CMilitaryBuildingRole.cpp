@@ -9,7 +9,7 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CMilitaryBuildingRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 /* game globals and original functions */
 #define MILITARY_TYPE_ID     GAME_VAR(int, 0x006291E4)              /* the role's type id (slot 0) */

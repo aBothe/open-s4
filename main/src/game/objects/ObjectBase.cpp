@@ -9,7 +9,7 @@
  * ObjectBase.cpp - ObjectBase (ObjectBase.hpp): the constructor 0x4724C0, and the task of 0x470C70.
  */
 #include "s4.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/CObjectManager.hpp"
 #include "game/movement/CWalking.hpp"

@@ -1,4 +1,4 @@
-/* game/CCart.hpp - the cart (RTTI CCart, vtable 0x5C9B78). The base is ObjectBase (a guess from the vtable: the damage is an
+/* game/objects/CCart.hpp - the cart (RTTI CCart, vtable 0x5C9B78). The base is ObjectBase (a guess from the vtable: the damage is an
    override of the object's slot 8). The byte at +0xD4 chooses the damage path: when it is set, the cart takes the damage
    directly (ObjectBase::SubHealth); otherwise the cart's own predicate, release and notify run (not rebuilt yet).
 
@@ -9,7 +9,7 @@
 #define S4R_CCART_HPP
 
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/garrison/CGarrisonSlot.hpp"
 #include "game/garrison/CGarrisonPlan.hpp"
 

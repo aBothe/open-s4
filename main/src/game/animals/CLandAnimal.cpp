@@ -16,7 +16,7 @@
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimalKind.hpp"
 #include "game/animals/CAnimal.hpp"
-#include "game/MovingEntity.hpp"
+#include "game/objects/MovingEntity.hpp"
 
 namespace game {
 namespace animals {

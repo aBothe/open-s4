@@ -13,7 +13,7 @@
 #define S4R_CTRADEPILEROLE_HPP
 
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/roles/IPileRole.hpp"
 
 /* CTradePileRole.cpp */

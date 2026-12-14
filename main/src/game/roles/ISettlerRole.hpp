@@ -1,4 +1,4 @@
-﻿/* game/roles/ISettlerRole.hpp - the settler role interface (RTTI ISettlerRole, vtable 0x5C67A8) and the part of it the
+/* game/roles/ISettlerRole.hpp - the settler role interface (RTTI ISettlerRole, vtable 0x5C67A8) and the part of it the
    rebuilt roles use: the target of a goal (0x458FE0), the word at +0x22 (0x444AA0) and the goal check (0x459750).
    The role object: the vtable at +0x00, the target position at +0x18 (x low word, y high word), the position the
    settler had before at +0x1C, the target object's id at +0x20, a word at +0x22 and a byte at +0x2C. See s4.h. */
@@ -7,7 +7,7 @@
 
 #include "msvc6.h"
 #include "msvc6_stream.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/EntityTaskList.hpp"
 
 /* ISettlerRole.cpp */

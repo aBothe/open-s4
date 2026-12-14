@@ -1,4 +1,4 @@
-/* game/CTree.hpp - a tree of the decorative objects (RTTI CTree, vtable 0x5C2E44), derived from ObjectBase.
+/* game/objects/CTree.hpp - a tree of the decorative objects (RTTI CTree, vtable 0x5C2E44), derived from ObjectBase.
    Rebuilt and hooked: the class word of slot 0 (0x412C30, ClassWord), the destructor helper 0x412C60 (Destruct: the vtable
    is set, then the decorative interface's destructor 0x40D800 (CDecoObject::DestructInterface) runs) and the scalar deleting
    destructor of slot 2 (0x412C40, ScalarDeleting; the pool free is the same code as CDecoObject's, 0x412EE0 = 0x40DD40).
@@ -10,7 +10,7 @@
 #define S4R_CTREE_HPP
 
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
 

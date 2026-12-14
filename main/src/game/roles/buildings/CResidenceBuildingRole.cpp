@@ -9,8 +9,8 @@
 #include "game/roles/buildings/CResidenceBuildingRole.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
-#include "game/ObjectBase.hpp"
-#include "game/CBuilding.hpp"
+#include "game/objects/ObjectBase.hpp"
+#include "game/objects/CBuilding.hpp"
 
 /* game globals and original functions */
 #define RESIDENCE_TYPE_ID    GAME_VAR(int, 0x00629220)              /* the role's type id (slot 0) */

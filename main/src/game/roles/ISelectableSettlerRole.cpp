@@ -13,7 +13,7 @@
    0x459870, 0x459890, 0x459470 (ISettlerRole's base release), 0x40C510 (returns the global 0x6829F0). */
 #include "s4.h"
 #include "game/roles/ISelectableSettlerRole.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/ObjectIds.hpp"
 
 /* the global pointer that the goal check reads (0x452DF0; not identified, no class yet): its dword at +8 is the

@@ -13,7 +13,7 @@
 #include "s4.h"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimalKind.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game {
 namespace animals {

@@ -6,7 +6,7 @@
 #define S4R_ROLES_SETTLERS_SETTLERCONSTANTS_HPP
 
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 /* the settler's queue fields (the offsets are of the settler object): +0x58 the queue struct of the role (its +4 is the list sentinel), +0x5C the current node of the queue */
 #define SETTLER_QUEUE_REF      0x58

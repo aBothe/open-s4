@@ -9,7 +9,7 @@
 /* CSelection.cpp - CSelection (CSelection.hpp, a guess): 0x4AF230 (RemoveId) */
 #include "s4.h"
 #include "game/CSelection.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game {
 

@@ -1,4 +1,4 @@
-/* game/CStone.hpp - a stone of the decorative objects (RTTI CStone, vtable 0x5C2CF4), derived from ObjectBase.
+/* game/objects/CStone.hpp - a stone of the decorative objects (RTTI CStone, vtable 0x5C2CF4), derived from ObjectBase.
    Rebuilt and hooked: the class word of slot 0 (0x412730, ClassWord; the dword at 0x626CC4), the scalar deleting destructor
    of slot 2 (0x412740, ScalarDeleting; the pool free is the same code as DecoPoolFree, see the .cpp) and the destructor
    helper 0x4127E0 (Destruct: the vtable store; when buildOver is TooBig, the terrain byte of the object's cell (the table
@@ -9,7 +9,7 @@
 #define S4R_CSTONE_HPP
 
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
 

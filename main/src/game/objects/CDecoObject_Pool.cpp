@@ -6,14 +6,14 @@
  */
 
 /*
- * game/CDecoObject_Pool.cpp - the free of the deco pool (0x40DD40, cdecl, one argument: the block; ret 0). The pool at 0x682A38
+ * game/objects/CDecoObject_Pool.cpp - the free of the deco pool (0x40DD40, cdecl, one argument: the block; ret 0). The pool at 0x682A38
  * has the layout of the block pool AnimalPool (block size +0, free head +0x10, debug flag +0x14; the same allocator, not a
  * deco class of its own). The debug check of a block being freed (0x588910, thiscall) is kept original: it throws
  * "Block tail / header has been overrun." when the marks are wrong. The alloc (0x40DCD0) uses the animals' RefillPool
  * and MarkBlock (AnimalPool.cpp, rebuilt).
  */
 #include "s4.h"
-#include "game/CDecoObject.hpp"
+#include "game/objects/CDecoObject.hpp"
 #include "game/animals/AnimalPool.hpp"
 
 namespace game::simulation {

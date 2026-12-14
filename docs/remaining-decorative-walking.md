@@ -36,7 +36,7 @@ CWalkingBase and CAStar64Normal, CAStar64Worker, CAStar64Ship, CAStar64Catapult.
 
 | Class | Functions and addresses | Status | What was checked |
 |---|---|---|---|
-| CTree (`game/CTree.cpp`, namespace `game::simulation`) | ClassWord 0x412C30, ScalarDeleting 0x412C40, Destruct 0x412C60 | rebuilt and hooked, partial class | from the earlier run; not verified in game |
+| CTree (`game/objects/CTree.cpp`, namespace `game::simulation`) | ClassWord 0x412C30, ScalarDeleting 0x412C40, Destruct 0x412C60 | rebuilt and hooked, partial class | from the earlier run; not verified in game |
 | CPlant, CMushroom, CShadowHerb, CStone, CHive (`game/<Class>.cpp`, `game::simulation`) | ClassWord 0x411AF0 / 0x4114A0 / 0x4121B0 / 0x412730 / 0x410C50; ScalarDeleting 0x411B00 / 0x4114B0 / 0x4121C0 / 0x412740 / 0x410C60; Destruct 0x411BC0 / 0x411560 / 0x4121E0 / 0x4127E0 / 0x410CE0 | rebuilt and hooked, partial classes | build 2012 of 2012 installed, checkrets 0 mismatches, romans1 seed trace identical with the 15 hooks skipped (7 of 7 lines). Not exercised in game: no test destroyed one of these objects. |
 | CTree, CPlant, CMushroom, CShadowHerb, CStone, CHive: still original | constructors, loads, saves (slot 1), the other slots (5, 6, 8, ...) | original | not rebuilt: EH frames, stream operators, or not yet read |
 | CUnique (vtable 0x5C2218) | slot 0 0x40C510 (ObjectBase::StampValue, the shared stub), slot 1 0x5B037A (_purecall); the rest is data | nothing to rebuild | the only own slot is the shared stub, already rebuilt in ObjectBase; the same vtable as CPersistence's base part (CPersistence.hpp). The data words after slot 1 are not code. |

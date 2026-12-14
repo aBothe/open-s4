@@ -23,7 +23,7 @@
 #include "game/PlayerTable.hpp"
 #include "game/MapVisibility.hpp"
 #include "game/states/CStateGame.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "engine/IGfxEngine.hpp"
 
 using ::game::states::game::CStateGame;

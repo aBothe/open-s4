@@ -8,7 +8,7 @@
 #define S4R_CRESIDENCEBUILDINGROLE_HPP
 
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
 
 /* CResidenceBuildingRole.cpp */

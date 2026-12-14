@@ -1,11 +1,11 @@
 /*
- * game/CDecoObject.cpp - the simple virtual slots of CDecoObject (CDecoObject.hpp): 0x40DB30 (slot 0), 0x40DB00 (slot 6),
+ * game/objects/CDecoObject.cpp - the simple virtual slots of CDecoObject (CDecoObject.hpp): 0x40DB30 (slot 0), 0x40DB00 (slot 6),
  * 0x40DB10 (slot 8), 0x40DB20 (slot 10) and 0x40DAF0 (slot 25).
  */
 #include "game/MapCell.hpp"
 #include "s4.h"
 #include "msvc6_stream.h"
-#include "game/CDecoObject.hpp"
+#include "game/objects/CDecoObject.hpp"
 #include "resources/CGfxManager.hpp"
 
 namespace game::simulation {

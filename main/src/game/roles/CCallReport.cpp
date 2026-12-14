@@ -11,7 +11,7 @@
 #include "game/roles/CCallReport.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/GoalTable.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game {
 namespace roles {

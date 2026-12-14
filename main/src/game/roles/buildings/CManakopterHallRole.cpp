@@ -5,7 +5,7 @@
    slot 19 0x4317E0, slot 22 0x431A90 (see the header). */
 #include "s4.h"
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/roles/buildings/CManakopterHallRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"

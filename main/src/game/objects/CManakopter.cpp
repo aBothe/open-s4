@@ -2,11 +2,11 @@
  * @file CManakopter.cpp
  * @brief CManakopter
  * @details
- *   `src/game/CManakopter.cpp` (with `CManakopter.hpp`)
+ *   `src/game/objects/CManakopter.cpp` (with `CManakopter.hpp`)
  *   CManakopter::TakeDamage (0x46FE90, virtual slot 8 of 0x5CBBE4). Calls ObjectBase::SubHealth (0x4728D0, rebuilt).
  */
 #include "s4.h"
-#include "game/CManakopter.hpp"
+#include "game/objects/CManakopter.hpp"
 
 namespace game::simulation {
 

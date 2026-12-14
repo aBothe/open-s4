@@ -1,10 +1,10 @@
 /*
- * game/CShadowHerb.cpp - the class word (0x4121B0), the scalar deleting destructor (0x4121C0) and the destructor helper
+ * game/objects/CShadowHerb.cpp - the class word (0x4121B0), the scalar deleting destructor (0x4121C0) and the destructor helper
  * (0x4121E0) of CShadowHerb (CShadowHerb.hpp).
  */
 #include "s4.h"
-#include "game/CShadowHerb.hpp"
-#include "game/CDecoObject.hpp"
+#include "game/objects/CShadowHerb.hpp"
+#include "game/objects/CDecoObject.hpp"
 
 namespace game::simulation {
 

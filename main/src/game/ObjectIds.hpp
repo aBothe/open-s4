@@ -3,7 +3,7 @@
 #define S4R_OBJECTIDS_HPP
 
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
 

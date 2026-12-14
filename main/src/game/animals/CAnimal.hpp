@@ -1,10 +1,10 @@
 /* game/animals/CAnimal.hpp - the animal object (RTTI CAnimal, vtable 0x5C2F90), 0xAC bytes from the animal pool.
-   Its base is the moving entity (game/MovingEntity.hpp). Only the fields the constructor writes are named; see s4.h. */
+   Its base is the moving entity (game/objects/MovingEntity.hpp). Only the fields the constructor writes are named; see s4.h. */
 #ifndef S4R_CANIMAL_HPP
 #define S4R_CANIMAL_HPP
 
 #include "msvc6.h"
-#include "game/MovingEntity.hpp"
+#include "game/objects/MovingEntity.hpp"
 
 namespace game {
 namespace animals {

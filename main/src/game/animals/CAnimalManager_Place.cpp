@@ -24,7 +24,7 @@
 #include "game/animals/AnimalCreate.hpp"
 #include "game/animals/AnimalSpots.hpp"
 #include "game/animals/CAnimalKind.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/ObjectIds.hpp"
 
 namespace game {

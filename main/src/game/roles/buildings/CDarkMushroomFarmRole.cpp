@@ -7,7 +7,7 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CDarkMushroomFarmRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/ObjectIds.hpp"
 
 /* game globals and original functions */

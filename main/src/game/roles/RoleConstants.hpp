@@ -8,7 +8,7 @@
 
 #include "game/MapCell.hpp"
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 /* game globals */
 #define ROLE_MAP_SIZE      (::game::Landscape::Get().Size())   /* the map is square: size x size cells */

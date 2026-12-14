@@ -1,6 +1,6 @@
 /* game/roles/IPileRole.hpp - the pile role interface (RTTI IPileRole, vtable 0x5C3708), the base of the pile roles
    (CAnyWherePileRole, CBuildingSitePileRole, CDeliverPileRole, CProductionPileRole, CStoragePileRole, CTradePileRole).
-   The role object is owned by a CPile (the role at +0x58 of the pile, see game/CPile.hpp); the pile calls the role's
+   The role object is owned by a CPile (the role at +0x58 of the pile, see game/objects/CPile.hpp); the pile calls the role's
    slot 9 when it is constructed and the role's slot 19 when an owned role is freed.
    Layout: the vtable at +0x00 (the object has no vptr member, as in ISettlerRole), the word at +0x04 that the save
    (slot 1) writes and the load (0x41BE40) reads back. The derived pile roles add their own fields after it.

@@ -1,10 +1,10 @@
 /*
- * game/CHive.cpp - the class word (0x410C50), the scalar deleting destructor (0x410C60) and the destructor helper (0x410CE0)
+ * game/objects/CHive.cpp - the class word (0x410C50), the scalar deleting destructor (0x410C60) and the destructor helper (0x410CE0)
  * of CHive (CHive.hpp).
  */
 #include "s4.h"
-#include "game/CHive.hpp"
-#include "game/CDecoObject.hpp"
+#include "game/objects/CHive.hpp"
+#include "game/objects/CDecoObject.hpp"
 
 namespace game::simulation {
 

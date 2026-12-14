@@ -16,7 +16,7 @@
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/RoleEvent.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 
 /* the role id of the door (the value of slot 18) */

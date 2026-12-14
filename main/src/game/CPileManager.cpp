@@ -11,7 +11,7 @@
  */
 #include "s4.h"
 #include "game/CPileManager.hpp"
-#include "game/CPile.hpp"
+#include "game/objects/CPile.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/PileRoleOwner.hpp"
 #include "game/roles/IPileRole.hpp"

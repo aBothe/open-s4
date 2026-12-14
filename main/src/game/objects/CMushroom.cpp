@@ -1,10 +1,10 @@
 /*
- * game/CMushroom.cpp - the class word (0x4114A0), the scalar deleting destructor (0x4114B0) and the destructor helper (0x411560)
+ * game/objects/CMushroom.cpp - the class word (0x4114A0), the scalar deleting destructor (0x4114B0) and the destructor helper (0x411560)
  * of CMushroom (CMushroom.hpp).
  */
 #include "s4.h"
-#include "game/CMushroom.hpp"
-#include "game/CDecoObject.hpp"
+#include "game/objects/CMushroom.hpp"
+#include "game/objects/CDecoObject.hpp"
 
 namespace game::simulation {
 

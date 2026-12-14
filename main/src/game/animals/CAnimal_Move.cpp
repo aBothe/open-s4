@@ -7,7 +7,7 @@
 #include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/animals/CAnimal.hpp"
-#include "game/MovingEntity.hpp"
+#include "game/objects/MovingEntity.hpp"
 
 namespace game {
 namespace animals {

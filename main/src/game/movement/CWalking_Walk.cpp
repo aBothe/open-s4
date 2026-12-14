@@ -24,7 +24,7 @@
 #include "s4.h"
 #include "util/HexDistance.hpp"
 #include "game/MapPosition.hpp"
-#include "game/MovingEntity.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/WalkFrame.hpp"
 #include "game/movement/WalkKinds.hpp"

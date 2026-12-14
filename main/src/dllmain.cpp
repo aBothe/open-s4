@@ -96,13 +96,13 @@
 #include "addons/CMissionCD3.hpp"
 #include "addons/CRegistry.hpp"
 #include "config/CConfigVar.hpp"
-#include "game/CDecoObject.hpp"
-#include "game/CTree.hpp"
-#include "game/CPlant.hpp"
-#include "game/CMushroom.hpp"
-#include "game/CShadowHerb.hpp"
-#include "game/CStone.hpp"
-#include "game/CHive.hpp"
+#include "game/objects/CDecoObject.hpp"
+#include "game/objects/CTree.hpp"
+#include "game/objects/CPlant.hpp"
+#include "game/objects/CMushroom.hpp"
+#include "game/objects/CShadowHerb.hpp"
+#include "game/objects/CStone.hpp"
+#include "game/objects/CHive.hpp"
 #include "game/CNotifyExceptMushroomfarmer.hpp"
 #include "util/MinHeap.hpp"
 #include "util/HexDistance.hpp"
@@ -124,15 +124,15 @@
 #include "game/CSystemEventHandler.hpp"
 #include "game/CTextScroller.hpp"
 #include "game/InstallationCheck.hpp"
-#include "game/CSettler.hpp"
-#include "game/CVehicle.hpp"
-#include "game/CManakopter.hpp"
-#include "game/CCart.hpp"
+#include "game/objects/CSettler.hpp"
+#include "game/objects/CVehicle.hpp"
+#include "game/objects/CManakopter.hpp"
+#include "game/objects/CCart.hpp"
 #include "game/BlockList.hpp"
 #include "game/FlyingEntityBuckets.hpp"
 #include "game/AlertSlots.hpp"
-#include "game/CBuilding.hpp"
-#include "game/CPile.hpp"
+#include "game/objects/CBuilding.hpp"
+#include "game/objects/CPile.hpp"
 #include "game/CPileManager.hpp"
 #include "game/info/CInfoRecord.hpp"
 #include "game/info/CPlayerInfo.hpp"
@@ -184,7 +184,7 @@
 #include "game/roles/piles/PileRoleFactory.hpp"
 #include "game/CellRecordMap.hpp"
 #include "game/CObjectLists.hpp"
-#include "game/MovingEntity.hpp"
+#include "game/objects/MovingEntity.hpp"
 #include "game/StateList.hpp"
 #include "game/animals/AnimalPool.hpp"
 #include "game/animals/CAnimal.hpp"
@@ -229,7 +229,7 @@
 #include "game/CPersistenceRegistry.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/jobs/CJobGate.hpp"
-#include "game/CBuilding.hpp"
+#include "game/objects/CBuilding.hpp"
 #include "game/CObjectManager.hpp"
 #include "game/CSettlerCensus.hpp"
 #include "game/garrison/CGarrisonSlot.hpp"
@@ -307,7 +307,7 @@
 #include "game/CellObjectList.hpp"
 #include "game/TaskEntryList.hpp"
 #include "game/LoadObjectByKind.hpp"
-#include "game/IFlyingEntity.hpp"
+#include "game/objects/IFlyingEntity.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "game/roles/settlers/CSquadLeaderRole.hpp"
@@ -2584,11 +2584,11 @@ static const hooks::Hook kHooks[] = {
     {0x00514D00, {0x53, 0x56, 0x57, 0x8D, 0x79}, (void *)S4R_CAITaskForceGroup_ClearAll, "CAITaskForceGroup::ClearAll"},
     {0x00514D30, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAITaskForceGroup_AddTaskForce, "CAITaskForceGroup::AddTaskForce"},
     {0x00514D80, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CAITaskForceGroup_RemoveTaskForce, "CAITaskForceGroup::RemoveTaskForce", true},
-    /* decorative entities (game/CTree.cpp): the class word, the scalar deleting destructor and the destructor helper of CTree */
+    /* decorative entities (game/objects/CTree.cpp): the class word, the scalar deleting destructor and the destructor helper of CTree */
     {0x00412C30, {0xA1, 0xE0, 0x6C, 0x62, 0x00}, (void *)S4R_CTree_ClassWord, "CTree::ClassWord"},
     {0x00412C40, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CTree_ScalarDeleting, "CTree::ScalarDeleting"},
     {0x00412C60, {0xC7, 0x01, 0x44, 0x2E, 0x5C}, (void *)S4R_CTree_Destruct, "CTree::Destruct", true},
-    /* decorative entities of the same shape (game/CPlant.cpp, CMushroom.cpp, CShadowHerb.cpp, CHive.cpp, CStone.cpp): class word,
+    /* decorative entities of the same shape (game/objects/CPlant.cpp, CMushroom.cpp, CShadowHerb.cpp, CHive.cpp, CStone.cpp): class word,
        scalar deleting destructor and destructor helper of each */
     {0x00411AF0, {0xA1, 0x80, 0x6C, 0x62, 0x00}, (void *)S4R_CPlant_ClassWord, "CPlant::ClassWord"},
     {0x00411B00, {0x56, 0x8B, 0xF1, 0xE8, 0xB8}, (void *)S4R_CPlant_ScalarDeleting, "CPlant::ScalarDeleting"},

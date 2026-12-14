@@ -1,4 +1,4 @@
-/* game/CPlant.hpp - a plant of the decorative objects (RTTI CPlant, vtable 0x5C2A5C), derived from ObjectBase.
+/* game/objects/CPlant.hpp - a plant of the decorative objects (RTTI CPlant, vtable 0x5C2A5C), derived from ObjectBase.
    Rebuilt and hooked: the class word of slot 0 (0x411AF0, ClassWord; the dword at 0x626C80), the scalar deleting destructor
    of slot 2 (0x411B00, ScalarDeleting; the pool free is the same code as DecoPoolFree, 0x40DD40, see the .cpp) and the
    destructor helper 0x411BC0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
@@ -9,7 +9,7 @@
 #define S4R_CPLANT_HPP
 
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
 

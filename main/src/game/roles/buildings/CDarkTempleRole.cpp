@@ -8,7 +8,7 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CDarkTempleRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
-#include "game/CBuilding.hpp"
+#include "game/objects/CBuilding.hpp"
 
 /* game globals and original functions */
 #define DARK_TYPE_ID        GAME_VAR(int, 0x00628AA4)   /* the role's type id (slot 0) */

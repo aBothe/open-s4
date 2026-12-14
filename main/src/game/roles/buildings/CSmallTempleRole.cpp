@@ -9,7 +9,7 @@
 #include "game/roles/buildings/CSmallTempleRole.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/roles/RoleConstants.hpp"
 
 /* game globals and the original functions still called (their stack cleanup as in the disassembly) */

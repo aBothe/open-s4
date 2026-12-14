@@ -1,4 +1,4 @@
-﻿/* game/CBuilding.hpp - the building object of the shared object table (RTTI CBuilding, vtable 0x5C464C), a subtype of ObjectBase
+/* game/objects/CBuilding.hpp - the building object of the shared object table (RTTI CBuilding, vtable 0x5C464C), a subtype of ObjectBase
    with the kind ObjectKind::Building (the byte at +0x0A is 8). It replaces the older guess game::simulation::Building (Building.hpp):
    the RTTI name is CBuilding, and the size is 0x68 (the object allocator is called with 0x68 by the load caller 0x409D40).
    The base ObjectBase is constructed first (ObjectBase::Construct, rebuilt); the intermediate vtable 0x5C2530 (the interface
@@ -26,7 +26,7 @@
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "msvc6_vector.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game {
 namespace roles {

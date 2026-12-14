@@ -15,7 +15,7 @@
 #include "game/ObjectIds.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleConstants.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 #define MUSHROOM_STATE_AT_END   0x11       /* the role state set by the queue step when the list has no next entry */
 

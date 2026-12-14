@@ -9,7 +9,7 @@
 #include "game/roles/buildings/CBigTempleRole.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "resources/CGfxManager.hpp"
 

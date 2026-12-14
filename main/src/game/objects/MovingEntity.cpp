@@ -9,7 +9,7 @@
  * MovingEntity.cpp - MovingEntity (MovingEntity.hpp): the constructor 0x479C50.
  */
 #include "s4.h"
-#include "game/MovingEntity.hpp"
+#include "game/objects/MovingEntity.hpp"
 
 namespace game::simulation {
 

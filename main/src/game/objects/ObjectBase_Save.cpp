@@ -1,11 +1,11 @@
 /*
- * game/ObjectBase_Save.cpp - ObjectBase::Save (0x472720, the object's record in a save: the virtual slot 1 that the save
+ * game/objects/ObjectBase_Save.cpp - ObjectBase::Save (0x472720, the object's record in a save: the virtual slot 1 that the save
  * writer calls for every object of the shared table). The record is text: each field is a space, the value, and a space.
  * The first part is the stamp of the object (0x408740, the object's slot 0 value), then the fields below. The write order
  * and the operators are those of the original (the stream's operator<< for char, unsigned, unsigned short and int).
  */
 #include "s4.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
 
 namespace game::simulation {

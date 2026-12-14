@@ -7,8 +7,8 @@
 #include "game/roles/piles/CBuildingSitePileRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/ObjectIds.hpp"
-#include "game/CPile.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/CPile.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 /* the game's values and original functions still called (their stack cleanup as in the disassembly) */
 #define BUILDINGSITE_TYPE_ID GAME_VAR(int, 0x00627700)   /* the role's type id (slot 0) */

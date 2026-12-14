@@ -16,7 +16,7 @@
 #include "s4.h"
 #include "engine/IGuiEngine.hpp"
 #include "util/Ftol.hpp"
-#include "game/CBuilding.hpp"
+#include "game/objects/CBuilding.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/net/CGameHost.hpp"
@@ -29,7 +29,7 @@
 #include "game/CTextMsgHandler.hpp"
 #include "util/CTraceRing.hpp"
 #include "engine/IGfxEngine.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/CEndStatistic.hpp"
 #include "game/savegame/CStateLoadGame.hpp"
 

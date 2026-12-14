@@ -7,7 +7,7 @@
 
 /* CMapObject.cpp - CMapObject (CMapObject.hpp) */
 #include "s4.h"
-#include "game/CMapObject.hpp"
+#include "game/objects/CMapObject.hpp"
 using game::simulation::CMapObject;
 
 

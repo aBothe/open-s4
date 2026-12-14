@@ -11,7 +11,7 @@
 #include "game/roles/CEventHelper.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/CFerrySearch.hpp"
 
 namespace game {

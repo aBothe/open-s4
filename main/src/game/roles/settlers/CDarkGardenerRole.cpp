@@ -6,7 +6,7 @@
 #include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleConstants.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 
 #define DARK_GARDENER_START_FLAGS 0x32000  /* the settler flags Start sets (the original's `or eax, 0x32000`) */

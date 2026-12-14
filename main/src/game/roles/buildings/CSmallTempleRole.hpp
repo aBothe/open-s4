@@ -12,7 +12,7 @@
 
 #include "msvc6.h"
 #include "msvc6_stream.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
 
 /* CSmallTempleRole.cpp */

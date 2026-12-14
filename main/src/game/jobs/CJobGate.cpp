@@ -8,7 +8,7 @@
 
 /* game/jobs/CJobGate.cpp - CJobGate::CanAdd (0x466C10, the guard) and CJobGate::Assign (0x466350, the dispatch). */
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/jobs/CJobRecord.hpp"
 #include "game/jobs/CJobRecordList.hpp"

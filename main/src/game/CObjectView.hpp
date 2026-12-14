@@ -3,7 +3,7 @@
 #define S4R_COBJECTVIEW_HPP
 
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 /* CObjectView.cpp */
 

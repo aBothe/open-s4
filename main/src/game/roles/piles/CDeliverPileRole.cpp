@@ -7,8 +7,8 @@
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/roles/IPileRole.hpp"
-#include "game/CPile.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/CPile.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
 #include "game/roles/RoleConstants.hpp"
 

@@ -1,10 +1,10 @@
-/* game/MovingEntity.hpp - the moving-entity base of the animals (vtable 0x5CC494, the interface IMovingEntity in
+/* game/objects/MovingEntity.hpp - the moving-entity base of the animals (vtable 0x5CC494, the interface IMovingEntity in
    the RTTI); the constructor 0x479C50 (thiscall, one argument: the id). See s4.h. */
 #ifndef S4R_MOVINGENTITY_HPP
 #define S4R_MOVINGENTITY_HPP
 
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 
 namespace game::simulation {

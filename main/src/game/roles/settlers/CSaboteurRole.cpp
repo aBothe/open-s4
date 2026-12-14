@@ -13,7 +13,7 @@
    0x45D060), 0x452A60, 0x452AC0, 0x452AE0 and the walk / save functions of slots 6 to 38. */
 #include "s4.h"
 #include "game/roles/settlers/CSaboteurRole.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 
 /* the vtable of the ISelectableSettlerRole part of CSaboteurRole, stored by the destructor body 0x4529A0 */

@@ -5,7 +5,7 @@
 #define S4R_ROLES_PILES_PILECONSTANTS_HPP
 
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game {
 namespace roles {

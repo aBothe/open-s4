@@ -1,4 +1,4 @@
-/* game/CVehicle.hpp - a vehicle of the map (a ship, a catapult or a cart family object): the shared damage slot 8 (0x46AAD0).
+/* game/objects/CVehicle.hpp - a vehicle of the map (a ship, a catapult or a cart family object): the shared damage slot 8 (0x46AAD0).
    The vehicle is an ObjectBase; its damage is the distance-based amount of the hit (see CVehicle::TakeDamage), taken from
    the health by ObjectBase::SubHealth. The vehicle families have their own vtables (CCatapult 0x5C9D58..., CWarShip 0x5CB250,
    CVehicle 0x5CA9AC); slot 8 of CVehicle 0x5CA9AC is this function. The other vehicle classes are not rebuilt yet. */
@@ -6,7 +6,7 @@
 #define S4R_CVEHICLE_HPP
 
 #include "msvc6.h"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
 

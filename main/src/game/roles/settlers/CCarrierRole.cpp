@@ -16,7 +16,7 @@
 #include "game/CPileManager.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/CPileManager.hpp"
-#include "game/ObjectBase.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "game/CPileManager.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
 #include "game/CPileManager.hpp"

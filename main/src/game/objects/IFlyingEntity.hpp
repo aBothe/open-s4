@@ -1,11 +1,11 @@
-/* game/IFlyingEntity.hpp - the flying entity's part of its object (the interface IFlyingEntity, RTTI vtable 0x5CB9BC; a guess
+/* game/objects/IFlyingEntity.hpp - the flying entity's part of its object (the interface IFlyingEntity, RTTI vtable 0x5CB9BC; a guess
    for the layout of the fields below, named after their use). The object is the one whose kind (+0x0A) is FlyingEntity (see
    FlyingEntityOfId). Only the fields and the method used by the rebuilt code are here. */
 #ifndef S4R_IFLYINGENTITY_HPP
 #define S4R_IFLYINGENTITY_HPP
 
 #include "msvc6.h"
-#include "game/FlyingPassenger.hpp"
+#include "game/objects/FlyingPassenger.hpp"
 #include "game/FlyingPassengerList.hpp"
 
 namespace game::simulation {
