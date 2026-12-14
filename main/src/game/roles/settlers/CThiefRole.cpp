@@ -170,7 +170,7 @@ void CThiefRole::ResetQueue(game::simulation::ObjectBase *settler)
     }
 
     count3C = 0;
-    At<uint8_t>(this, 0x0B) = carry40;   /* the role's byteB takes the carry flag */
+    At<uint8_t>(this, 0x0B) = carry40;   /* the role's entity takes the carry flag */
 }
 
 /* 0x45DC90 (thiscall, one argument: the settler; ret 4): the random walk of the stock. When the game tick (the first
@@ -216,7 +216,7 @@ void CThiefRole::Assign(game::roles::RoleEvent *ev)
     reinterpret_cast<game::movement::CWalking *>(ev)->Reregister();
     count3C = 0;
     carry40 = 0;
-    byteB = 0;
+    entity = 0;
     /* the event's value at +0x18 (beyond the fields of RoleEvent; read as a dword) goes to the role's previous position */
     prevPos = At<int>(ev, 0x18);
 }
@@ -250,12 +250,12 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
     case THIEF_STATE_START: {
         /* 0x45E054: the walk of the offset; the settler's byte +0x24 keeps its old value unless the word is unchanged
            and the old value reaches the role's byte +7 */
-        if (oldWord26 == MovingOf(settler).gfxJob && oldByte24 >= (uint8_t)byte7)
+        if (oldWord26 == MovingOf(settler).gfxJob && oldByte24 >= (uint8_t)frames)
             MovingOf(settler).frame = 1;
         else
             MovingOf(settler).frame = oldByte24;
         game::MapPosition at(targetPos);
-        int newPos = game::MapPosition::Pack(at.FineX() + short0E, at.FineY() + short10);
+        int newPos = game::MapPosition::Pack(at.FineX() + stepX, at.FineY() + stepY);
         targetPos = newPos;
         game::roles::ISettlerRole::WalkSettler(settler, newPos, 0);
         state = 6;
@@ -270,8 +270,8 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
            carry walk runs while 0x45E4F0 allows it, else the state goes to 0x11 */
         if ((settler->field14 & 0x20) != 0) {
             MovingOf(settler).frame = 1;
-            if (short0E > 0 || short10 > 0)
-                game::roles::ISettlerRole::SetTargetPos(settler, short0E, short10);
+            if (stepX > 0 || stepY > 0)
+                game::roles::ISettlerRole::SetTargetPos(settler, stepX, stepY);
             game::roles::ISettlerRole::WalkSettler(settler, targetPos, 0);
             state = 6;
             MovingOf(settler).action = game::EntityAction::Walk;
@@ -279,10 +279,10 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
             return;
         }
         if (ORIG_45E4F0(this, settler)) {
-            if (oldWord26 != MovingOf(settler).gfxJob || MovingOf(settler).frame >= (uint8_t)byte7)
+            if (oldWord26 != MovingOf(settler).gfxJob || MovingOf(settler).frame >= (uint8_t)frames)
                 MovingOf(settler).frame = 1;
             game::MapPosition at(targetPos);
-            int newPos = game::MapPosition::Pack(at.FineX() + short0E, at.FineY() + short10);
+            int newPos = game::MapPosition::Pack(at.FineX() + stepX, at.FineY() + stepY);
             targetPos = newPos;
             game::roles::ISettlerRole::WalkSettler(settler, newPos, 0x1000);
             state = 6;
@@ -316,8 +316,8 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
     case THIEF_STATE_GIVE: {
         /* 0x45DEEA: the settler's byte +0x24 takes byte +7 minus 1 (dl); the value is the half of byte +6 */
         MovingOf(settler).action = game::EntityAction::InPlace;
-        MovingOf(settler).frame = (uint8_t)(byte7 - 1);
-        settler->RegisterForLogicUpdate(HalfOfByte6Thief((int8_t)byte6));
+        MovingOf(settler).frame = (uint8_t)(frames - 1);
+        settler->RegisterForLogicUpdate(HalfOfByte6Thief((int8_t)duration));
         return;
     }
 
@@ -333,7 +333,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         int dy = obj->pos.FineY() - settler->pos.FineY();
         MovingOf(settler).heading = static_cast<game::Heading>(S4R_HexDirection(dx, dy));
         MovingOf(settler).action = game::EntityAction::InPlace;
-        settler->RegisterForLogicUpdate(HalfOfByte6Thief((int8_t)byte6) - 1);
+        settler->RegisterForLogicUpdate(HalfOfByte6Thief((int8_t)duration) - 1);
         return;
     }
 
@@ -360,9 +360,9 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
     /* byte +6 - (byte +7 >> 1) is stored in byte +6; returns whether the stored value (signed) is below the half */
     auto stepByte6 = [this](int &half) {
-        half = static_cast<uint8_t>(byte7) >> 1;
-        uint8_t stored = static_cast<uint8_t>(byte6 - half);
-        byte6 = static_cast<int8_t>(stored);
+        half = static_cast<uint8_t>(frames) >> 1;
+        uint8_t stored = static_cast<uint8_t>(duration - half);
+        duration = static_cast<int8_t>(stored);
         return static_cast<int>(static_cast<int8_t>(stored)) < half;
     };
 
@@ -370,14 +370,14 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case THIEF_STATE_MOVING:   /* 0x45DDDD */
         MovingOf(settler).stepRemaining = 0;
         BaseStep(settler);
-        byteB = carry40;
+        entity = carry40;
         return;
 
     case THIEF_STATE_GIVE: {   /* 0x45DD89 */
         int half = 0;
         if (stepByte6(half)) {
             ReleaseStep(settler);
-            byteB = carry40;
+            entity = carry40;
             return;
         }
         /* the carry is deposited at the settler's position (the same call as the release), the settler's value is half - 1 */
@@ -386,7 +386,7 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
         game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)carry40, 1);
         S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), half - 1);
         carry40 = 0;
-        byteB = carry40;
+        entity = carry40;
         return;
     }
 
@@ -394,7 +394,7 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
         int half = 0;
         if (stepByte6(half)) {
             ReleaseStep(settler);
-            byteB = carry40;
+            entity = carry40;
             return;
         }
         if (word14 == 0) {
@@ -405,13 +405,13 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
         carry40 = ((uint8_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);   /* slot 15 (0x3C) of the object */
         ORIG_41A8C0(CObjectList::Instance()[word14], (int)MovingOf(settler).id);
         S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), half);
-        byteB = carry40;
+        entity = carry40;
         return;
     }
 
     default:
         S4R_Trace(TEXT_LOGICUPDATE_WRONG);
-        byteB = carry40;
+        entity = carry40;
         return;
     }
 }
@@ -423,7 +423,7 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
 void CThiefRole::AdjustWalkValue(game::simulation::ObjectBase *settler)
 {
     if (state == THIEF_STATE_TARGET) {
-        uint32_t limit = static_cast<uint8_t>(byte7);
+        uint32_t limit = static_cast<uint8_t>(frames);
         uint32_t sum = static_cast<uint32_t>(word8) + MovingOf(settler).frame;
         if (static_cast<int>(sum) < static_cast<int>(limit)) {
             MovingOf(settler).frame = static_cast<uint8_t>(sum);

@@ -90,14 +90,14 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case 3:
         if (!CheckGoal(settler))
             return;
-        settler->RegisterForLogicUpdate((int)(uint8_t)(byte7 - 1));
+        settler->RegisterForLogicUpdate((int)(uint8_t)(frames - 1));
         return;
 
     case HOUSE_STATE_STEP:                 /* 2 (0x44F570): the task from the role's byte at +6, capped at 0x1F */
     {
         if (!CheckGoal(settler))
             return;
-        uint8_t b = (uint8_t)byte6;
+        uint8_t b = (uint8_t)duration;
         settler->RegisterForLogicUpdate(b > 0x1F ? 0x1F : (int)(int8_t)b);
         return;
     }
@@ -107,8 +107,8 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         if (!CheckGoal(settler))
             return;
         if (st == HOUSE_STATE_HALF)
-            MovingOf(settler).frame = (uint8_t)(byte7 - 1);   /* the role's byte at +7 */
-        int v = (int8_t)byte6;
+            MovingOf(settler).frame = (uint8_t)(frames - 1);   /* the role's byte at +7 */
+        int v = (int8_t)duration;
         settler->RegisterForLogicUpdate((v - (v >> 31)) >> 1);   /* signed division by 2, rounded toward zero */
         return;
     }
@@ -116,7 +116,7 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case HOUSE_STATE_STEP_OFF: {           /* 0xA (0x44F618): one walk step by the stored offsets */
         MovingOf(settler).frame = 1;
         int p = targetPos;
-        int newp = (p & 0xFFFF) + ((((p >> 16) + (int)short10) << 16) + (int)short0E);
+        int newp = (p & 0xFFFF) + ((((p >> 16) + (int)stepY) << 16) + (int)stepX);
         targetPos = newp;
         game::roles::ISettlerRole::WalkSettler(settler, newp, 0);
         state = 6;
@@ -158,8 +158,8 @@ void CHouseWorkerRole::WalkTarget(game::simulation::ObjectBase *settler)
         return;
     MovingOf(settler).action = game::EntityAction::InPlace;
 
-    double y = (double)(int)short10;
-    double x = (double)(int)short0E;
+    double y = (double)(int)stepY;
+    double x = (double)(int)stepX;
     float f24 = walkX;
     float f28 = walkY;
 
@@ -182,7 +182,7 @@ void CHouseWorkerRole::WalkTarget(game::simulation::ObjectBase *settler)
 
     int V = (R2 < R1) ? R1 : R2;
     int n = 9 * V;
-    byte6 = (uint8_t)n;
+    duration = (uint8_t)n;
 
     if (n <= 0) {
         walkStepX = 0.0f;
@@ -286,7 +286,7 @@ void CHouseWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
     unsigned count = word8;
 
     if (st == 0) {
-        unsigned b7 = byte7;
+        unsigned b7 = frames;
         unsigned rem = ((unsigned)*s24 + count) % b7;
         *s24 = (uint8_t)rem;
         if (rem == 0 && b7 > 1)
@@ -315,7 +315,7 @@ void CHouseWorkerRole::WalkAdvance(game::simulation::ObjectBase *settler)
 
     if (st == 5) {
         unsigned sum = (unsigned)*s24 + count;
-        unsigned b7 = byte7;
+        unsigned b7 = frames;
         if (sum < b7)
             *s24 = (uint8_t)sum;
         else if (b7 != 0)
@@ -344,8 +344,8 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
 
     switch (st) {
     case 0: {                          /* 0x44F2B0: byte +6 minus 9; a positive result is a task of 9, else the release step */
-        uint8_t b = (uint8_t)(byte6 + 0xF7);
-        byte6 = (int8_t)b;
+        uint8_t b = (uint8_t)(duration + 0xF7);
+        duration = (int8_t)b;
         if ((int8_t)b > 0)
             settler->RegisterForLogicUpdate(9);
         else
@@ -355,14 +355,14 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
 
     case 1:                            /* 0x44F1B3: the min of the two counters is taken off +6 and given as the task */
     case 3: {                          /* 0x44F21E: the same, with the settler's queue node byte (+0x10) to the role's +7 */
-        uint8_t byte7v = (uint8_t)byte7;
-        int b6 = (int8_t)byte6;
-        uint8_t m = (b6 > (int)byte7v) ? byte7v : (uint8_t)byte6;
-        uint8_t rest = (uint8_t)(byte6 - m);
-        byte6 = (int8_t)rest;
+        uint8_t byte7v = (uint8_t)frames;
+        int b6 = (int8_t)duration;
+        uint8_t m = (b6 > (int)byte7v) ? byte7v : (uint8_t)duration;
+        uint8_t rest = (uint8_t)(duration - m);
+        duration = (int8_t)rest;
         if ((int8_t)rest > 0) {
             if (st == 3) {
-                byte7 = (int8_t)MovingOf(settler).task->record.frames;
+                frames = (int8_t)MovingOf(settler).task->record.frames;
             }
             settler->RegisterForLogicUpdate((int)m);
             return;
@@ -386,16 +386,16 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
         if (obj != NULL) {
             game::simulation::ObjectKind kind = obj->kind;
             if (kind == game::simulation::ObjectKind::VehicleAlt || kind == game::simulation::ObjectKind::Vehicle)
-                ORIG_469AC0(obj, (int)byteB);
+                ORIG_469AC0(obj, (int)entity);
         }
-        byteB = 0;
+        entity = 0;
         ReleaseStep(settler);
         return;
     }
 
     case 2: {                          /* 0x44F0A3: byte +6 minus 0x1F; a task of at most 0x1F, else the release step */
-        uint8_t b = (uint8_t)(byte6 - 0x1F);
-        byte6 = (int8_t)b;
+        uint8_t b = (uint8_t)(duration - 0x1F);
+        duration = (int8_t)b;
         if ((int8_t)b <= 0) {
             ReleaseStep(settler);
             return;
@@ -406,9 +406,9 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
 
     case 4:                            /* 0x44F0EC: half of the counter +7 (unsigned) is taken off +6 */
     case 5: {                          /* 0x44F162: the same, with no decrement of the task */
-        uint8_t half = (uint8_t)((uint8_t)byte7 >> 1);
-        uint8_t rest = (uint8_t)(byte6 - half);
-        byte6 = (int8_t)rest;
+        uint8_t half = (uint8_t)((uint8_t)frames >> 1);
+        uint8_t rest = (uint8_t)(duration - half);
+        duration = (int8_t)rest;
         if ((int)(int8_t)rest < (int)half) {
             ReleaseStep(settler);
             return;
@@ -416,16 +416,16 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
         if (st == 4 && settler->word0C == 0xF) {
             game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
             void *mgr = *(void **)((char *)obj + 0x58);
-            byteB = *((uint8_t *)mgr + 0x17C);
+            entity = *((uint8_t *)mgr + 0x17C);
         }
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
         void *mgr = *(void **)((char *)obj + 0x58);
-        int id = ((int (CC_THISCALL *)(void *, int))VFUNC(mgr, 14))(mgr, (int)byteB);
+        int id = ((int (CC_THISCALL *)(void *, int))VFUNC(mgr, 14))(mgr, (int)entity);
         game::simulation::ObjectBase *target = CObjectList::Instance()[id];
         if (st == 4) {
             static_cast<game::simulation::CPile *>(target)->AddAmount(1);
             int v = (int)half - 1;
-            byteB = 0;
+            entity = 0;
             settler->RegisterForLogicUpdate(v);
         } else {
             ORIG_41A560(target, 1);

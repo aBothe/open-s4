@@ -27,7 +27,7 @@ namespace animals {
 /* CAnimal::SetRecord (0x413950) is virtual slot 32 of the animal vtables (0x5C2F90 and CLandAnimal 0x5C3558 agree),
    so the calls below are direct calls of the member */
 
-/* the case of SetRecord by the sub-state byte (byte76 - 6, 0..21) */
+/* the case of SetRecord by the sub-state byte (taskType - 6, 0..21) */
 static const uint8_t kSubStateCase[22] = {0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2};
 
 /* 0x413950 (thiscall, one argument: the flag). The record at +0x5C (its byte 4..8, its byte 6 to +0x44 when it is not
@@ -44,9 +44,9 @@ void CAnimal::SetRecord(int flag)
     else
         f14 &= ~0x100u;
     field14 = (int)f14;
-    byte76 = rec.type;
-    byte77 = rec.duration;
-    byte78 = rec.frames;
+    taskType = rec.type;
+    duration = rec.duration;
+    frames = rec.frames;
     stepRemaining = 0;
     frame = 0;
     gfxJob = rec.gfxJob;
@@ -55,17 +55,17 @@ void CAnimal::SetRecord(int flag)
     if (flag == 0)
         return;
 
-    uint32_t idx = (uint32_t)byte76 - 6;
+    uint32_t idx = (uint32_t)taskType - 6;
     if (idx > 0x15) {
         OBJECT_SUBSTATE(this, 1);
         return;
     }
     switch (kSubStateCase[idx]) {
     case 0:
-        OBJECT_SUBSTATE(this, (int)byte78);
+        OBJECT_SUBSTATE(this, (int)frames);
         break;
     case 2: {
-        uint32_t v = byte78;
+        uint32_t v = frames;
         OBJECT_SUBSTATE(this, v <= 1 ? 1 : (int)(v - 1));
         break;
     }
@@ -140,7 +140,7 @@ void CAnimal::SetState4()
    it is 0), which goes to the object manager with 1; the state is 5 and the field +0x7C is 0. */
 void CAnimal::SetState5()
 {
-    uint8_t al = byte78;
+    uint8_t al = frames;
     frame = (uint8_t)(al == 0 ? 0 : (uint32_t)al - 1);
     field60 = 5;
     field7C = 0;

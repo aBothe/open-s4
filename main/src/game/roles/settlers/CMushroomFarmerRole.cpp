@@ -93,11 +93,11 @@ void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
     if (state != 0x10 && state != 0x19)
         return;
 
-    int8_t counter = byte6;
-    uint8_t limit = byte7;
+    int8_t counter = duration;
+    uint8_t limit = frames;
     uint8_t take = (static_cast<int>(counter) > static_cast<int>(limit)) ? limit : static_cast<uint8_t>(counter);
     int8_t left = static_cast<int8_t>(counter - take);
-    byte6 = left;
+    duration = left;
     if (left > 0) {
         settler->RegisterForLogicUpdate(take);
         return;

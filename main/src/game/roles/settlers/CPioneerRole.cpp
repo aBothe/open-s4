@@ -140,8 +140,8 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     switch (st) {
     case PIONEER_STATE_START:
         MovingOf(settler).frame = 1;
-        if (short0E > 0 || short10 > 0)
-            game::roles::ISettlerRole::SetTargetPos(settler, (int)short0E, (int)short10);
+        if (stepX > 0 || stepY > 0)
+            game::roles::ISettlerRole::SetTargetPos(settler, (int)stepX, (int)stepY);
         game::roles::ISettlerRole::WalkSettler(settler, targetPos, 0);
         state = 6;
         MovingOf(settler).action = game::EntityAction::Walk;
@@ -173,7 +173,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     case PIONEER_STATE_DONE:
         MovingOf(settler).action = game::EntityAction::InPlace;
-        settler->RegisterForLogicUpdate((int8_t)byte6);
+        settler->RegisterForLogicUpdate((int8_t)duration);
         return;
 
     case PIONEER_STATE_IDLE:
@@ -193,7 +193,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         int p = settler->pos;   /* the settler's position (edi), not the role's */
         if (ORIG_451BA0(this, p & 0xFFFF, p >> 16, settler, 0)) {
             MovingOf(settler).action = game::EntityAction::InPlace;
-            settler->RegisterForLogicUpdate((int8_t)byte6);
+            settler->RegisterForLogicUpdate((int8_t)duration);
             return;
         }
         ReleaseRolePos(this);

@@ -142,15 +142,15 @@ public:
     void    *vtable;    /* +0x00: the vtable (0x5C67A8 for ISettlerRole; the derived roles store theirs after Construct) */
     int8_t   state;      /* +0x04: the role's state (the switch of the logic step, CPioneerRole::LogicUpdate) */
     int8_t   byte5;      /* +0x05: set by the base step 0x458F20 */
-    int8_t   byte6;      /* +0x06: the kind of the role's action (used as the argument of the job step) */
-    int8_t   byte7;      /* +0x07 */
+    int8_t   duration; /* +0x06: the task's duration (CEntityTask; the argument of the job step) */
+    int8_t   frames; /* +0x07: the task's frame count */
     uint16_t word8;     /* +0x08: a count of the walk (CHouseWorkerRole's slot 8 integrates the walk this many times) */
-    uint8_t  byteA;     /* +0x0A: the case A flag of WalkStep (non-zero: the modulo walk); the constructor sets it to 1 */
-    uint8_t  byteB;     /* +0x0B: the house worker's work place mark (CHouseWorkerRole); not used by the other roles */
+    uint8_t  forward; /* +0x0A: the task's forward flag (non-zero: the frames count up from 0); the constructor sets 1 */
+    uint8_t  entity; /* +0x0B: the task's entity byte, when not 0 (the house worker's work place mark) */
     uint8_t  byteC;     /* +0x0C: the number of queue entries ResetQueue skips (gardener, dark gardener, thief) */
     char     padD;      /* +0x0D: zeroed by the constructor, not read */
-    int16_t  short0E;    /* +0x0E: a target x (the walk of CPioneerRole) */
-    int16_t  short10;    /* +0x10: a target y (the walk of CPioneerRole) */
+    int16_t  stepX; /* +0x0E: the task's x, a signed step */
+    int16_t  stepY; /* +0x10: the task's y, a signed step */
     uint16_t word12;    /* +0x12: the carrier's settler id (CCarrierRole) */
     uint16_t word14;    /* +0x14: the carrier's flag word, tested with the settler's 0x20 bit (CCarrierRole) */
     game::MapPosition targetPos; /* +0x18: the target position (game/MapPosition.hpp: x low word, y high word) */
@@ -189,9 +189,9 @@ public:
 
 static_assert(offsetof(ISettlerRole, vtable) == 0x00, "vtable");
 static_assert(offsetof(ISettlerRole, state) == 0x04, "state");
-static_assert(offsetof(ISettlerRole, byte6) == 0x06, "byte6");
-static_assert(offsetof(ISettlerRole, short0E) == 0x0E, "short0E");
-static_assert(offsetof(ISettlerRole, short10) == 0x10, "short10");
+static_assert(offsetof(ISettlerRole, duration) == 0x06, "duration");
+static_assert(offsetof(ISettlerRole, stepX) == 0x0E, "stepX");
+static_assert(offsetof(ISettlerRole, stepY) == 0x10, "stepY");
 static_assert(offsetof(ISettlerRole, targetPos) == 0x18, "targetPos");
 static_assert(offsetof(ISettlerRole, prevPos) == 0x1C, "prevPos");
 static_assert(offsetof(ISettlerRole, word20) == 0x20, "word20");

@@ -52,21 +52,21 @@ namespace game {
 namespace roles {
 
 /* 0x4586C0 (thiscall, no arguments; ret 0). The fields are set in the original's order; the bytes +0x0A and +0x0C
-   are the bytes byteA and byteC (padD is the byte after byteC). The float walk values are zeroed as the original's dwords (0.0f is 0). */
+   are the bytes forward and byteC (padD is the byte after byteC). The float walk values are zeroed as the original's dwords (0.0f is 0). */
 void ISettlerRole::Construct()
 {
     vtable = (void *)ISETTLER_VTABLE;
     state = 0;
     byte5 = 0;
-    byte6 = 1;
-    byte7 = 1;
+    duration = 1;
+    frames = 1;
     word8 = 0;
-    byteA = 1;
-    byteB = 0;
+    forward = 1;
+    entity = 0;
     byteC = 0;
     padD = 0;
-    short0E = 0;
-    short10 = 0;
+    stepX = 0;
+    stepY = 0;
     word12 = 0;
     word14 = 0;
     targetPos = 0;
@@ -150,13 +150,13 @@ ISettlerRole &ISettlerRole::Load(msvc6::IStream &stream)
         ThrowSettlerLoadError();
     state = (int8_t)ReadByteField(stream);
     byte5 = (int8_t)ReadByteField(stream);
-    byte6 = (int8_t)ReadByteField(stream);
-    byte7 = (int8_t)ReadByteField(stream);
+    duration = (int8_t)ReadByteField(stream);
+    frames = (int8_t)ReadByteField(stream);
     stream >> &word8;
-    byteA = ReadByteField(stream);
-    byteB = ReadByteField(stream);
-    stream >> &short0E;
-    stream >> &short10;
+    forward = ReadByteField(stream);
+    entity = ReadByteField(stream);
+    stream >> &stepX;
+    stream >> &stepY;
     stream >> &word12;
     stream >> &targetPos; /* the packed int, read by msvc6's MapPosition overload */
     stream >> &prevPos;
@@ -209,8 +209,8 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const game::
     else
         settler->field14 &= ~SETTLER_FLAG_0800;
     MovingOf(settler).stepRemaining = 0;
-    short0E = (int16_t)record.x;
-    short10 = (int16_t)record.y;
+    stepX = (int16_t)record.x;
+    stepY = (int16_t)record.y;
 
     /* the heading, when the record's +6 is not negative (signed compare, as the original's jl) */
     if ((int8_t)record.dir >= 0)
@@ -232,17 +232,17 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const game::
 
     byte5 = 0x48;
     state = (int8_t)record.type;
-    byte6 = (int8_t)record.duration;
-    byte7 = (int8_t)record.frames;
+    duration = (int8_t)record.duration;
+    frames = (int8_t)record.frames;
     if (record.word10 != 0)
         word22 = record.word10;
     if (record.entity != 0)
-        byteB = record.entity;
+        entity = record.entity;
     MovingOf(settler).frame = 0;
     MovingOf(settler).gfxJob = record.gfxJob;
-    byteA = record.forward;
+    forward = record.forward;
     /* the step is the role's byte +7 minus one when the record's byte +0x15 is zero, else 0 */
-    MovingOf(settler).frame = (record.forward == 0) ? (uint8_t)(byte7 - 1) : 0;
+    MovingOf(settler).frame = (record.forward == 0) ? (uint8_t)(frames - 1) : 0;
 }
 
 /* 0x459000 (thiscall, four arguments: the settler, x, y, the flag (unused); ret 0x10). The position is (y << 16) + x. */
@@ -334,7 +334,7 @@ bool ISettlerRole::WalkCheck(game::simulation::ObjectBase *settler)
     uint32_t oldWord26 = MovingOf(settler).gfxJob;
     uint32_t oldByte24 = MovingOf(settler).frame;
     SetCursor(settler, record);
-    if (oldWord26 == MovingOf(settler).gfxJob && oldByte24 >= 1 && oldByte24 < (uint8_t)byte7)
+    if (oldWord26 == MovingOf(settler).gfxJob && oldByte24 >= 1 && oldByte24 < (uint8_t)frames)
         MovingOf(settler).frame = (uint8_t)oldByte24;
     else
         MovingOf(settler).frame = 1;
@@ -477,7 +477,7 @@ void ISettlerRole::LookupWalkRecord(unsigned index, WalkRecord *out)
       map cell (x, y) of the settler's position) plays its sound at the position. The flags check follows: when the
       settler's flag nibble (+0x14) is 2 to 5 (mask 0x3C), the logic object (0xA32A28) gets its dword +0x34 set to 1.
    Case B and C: the role's flag byte +5 with 0x08 sets the walk byte to 0 and returns. Else the walk byte becomes the
-      remainder of (word8 + walk byte) / byte7 (1 when it is 0), and the settler's move/speed (0x479FF0) gets
+      remainder of (word8 + walk byte) / frames (1 when it is 0), and the settler's move/speed (0x479FF0) gets
       (word8 << 8) / divisor, with the divisor byte +6 (B) or byte +7 - 1, at least 1 (C). Both return after that.
    Bugs of the original kept: the divisors (byte +7 in every case, byte +6 in B) are not checked: a zero divides by zero. */
 void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
@@ -499,10 +499,10 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
     }
     switch (kWalkStateCase[index]) {
     case WALK_CASE_A:
-        if (byteA != 0) {
-            walkByte = (uint8_t)(((unsigned)word8 + walkByte) % (uint8_t)byte7);
+        if (forward != 0) {
+            walkByte = (uint8_t)(((unsigned)word8 + walkByte) % (uint8_t)frames);
         } else {
-            unsigned divisor = (uint8_t)byte7;
+            unsigned divisor = (uint8_t)frames;
             unsigned rem = word8 % divisor;
             if (walkByte >= rem)
                 walkByte = (uint8_t)(walkByte - rem);
@@ -515,11 +515,11 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
             walkByte = 0;
             return;
         }
-        unsigned rem = ((unsigned)word8 + walkByte) % (uint8_t)byte7;
+        unsigned rem = ((unsigned)word8 + walkByte) % (uint8_t)frames;
         walkByte = (uint8_t)rem;
         if (rem == 0)
             walkByte = 1;
-        int speed = (int)((uint32_t)word8 << 8) / (int)byte6;
+        int speed = (int)((uint32_t)word8 << 8) / (int)duration;
         ORIG_479FF0(settler, speed);
         return;
     }
@@ -528,11 +528,11 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
             walkByte = 0;
             return;
         }
-        unsigned rem = ((unsigned)word8 + walkByte) % (uint8_t)byte7;
+        unsigned rem = ((unsigned)word8 + walkByte) % (uint8_t)frames;
         walkByte = (uint8_t)rem;
         if (rem == 0)
             walkByte = 1;
-        int divisor = (uint8_t)byte7 > 1 ? (int)(uint8_t)byte7 - 1 : 1;
+        int divisor = (uint8_t)frames > 1 ? (int)(uint8_t)frames - 1 : 1;
         int speed = (int)((uint32_t)word8 << 8) / divisor;
         ORIG_479FF0(settler, speed);
         return;

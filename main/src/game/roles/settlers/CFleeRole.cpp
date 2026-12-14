@@ -64,7 +64,7 @@ void CFleeRole::Begin(game::simulation::ObjectBase *settler)
     CreateTask(settler);
     game::roles::GoalTable::SendOwnGoal(settler);
     settler->RegisterForLogicUpdate(1);
-    byte6 = 1;
+    duration = 1;
 }
 
 /* 0x44A0C0 (thiscall, one argument: the settler; ret 4): the step after a release is the logic step (slot 10) */

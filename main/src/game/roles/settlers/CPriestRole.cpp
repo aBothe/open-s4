@@ -182,8 +182,8 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
     case PRIEST_STATE_START: {
         /* 0x4522F5: walk to the stored target when it is set, then the base step */
         MovingOf(settler).frame = 1;
-        if (short0E > 0 || short10 > 0)
-            game::roles::ISettlerRole::SetTargetPos(settler, short0E, short10);
+        if (stepX > 0 || stepY > 0)
+            game::roles::ISettlerRole::SetTargetPos(settler, stepX, stepY);
         game::roles::ISettlerRole::WalkSettler(settler, targetPos, 0);
         state = 6;
         MovingOf(settler).action = game::EntityAction::Walk;
@@ -195,7 +195,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         /* 0x45233F: the walk on: the position moves by the (x, y) offset of the role; then the distance check */
         MovingOf(settler).frame = 1;
         const game::MapPosition at(targetPos);
-        int newPos = game::MapPosition::Pack(at.FineX() + short0E, at.FineY() + short10);
+        int newPos = game::MapPosition::Pack(at.FineX() + stepX, at.FineY() + stepY);
         targetPos = newPos;
         game::roles::ISettlerRole::WalkSettler(settler, newPos, 0);
         state = 6;
@@ -246,7 +246,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         target3C = -1;
         if (ok) {
             MovingOf(settler).action = game::EntityAction::InPlace;
-            settler->RegisterForLogicUpdate((int)(uint8_t)byte7);
+            settler->RegisterForLogicUpdate((int)(uint8_t)frames);
             game::MapPosition here(targetPos);
             int dx = here.FineX() - settler->pos.FineX();
             int dy = here.FineY() - settler->pos.FineY();

@@ -410,16 +410,16 @@ int game::roles::settlers::CShamanRole::GoalWordCode(game::simulation::ObjectBas
 
 /* 0x45BE40 (slot 8, thiscall, one argument: the settler; ret 4): the job update, by the state at +0x04. The states
    JOB_STATE_MODULO_LOW and JOB_STATE_MODULO_HIGH set the settler's byte +0x24 (MovingEntity::frame) to
-   (word8 + frame) % byte7. JOB_STATE_IDLE does nothing. ROLE_STATE_1B: when byte5 has bit 8 set, frame becomes 0;
+   (word8 + frame) % frames. JOB_STATE_IDLE does nothing. ROLE_STATE_1B: when byte5 has bit 8 set, frame becomes 0;
    otherwise frame becomes the same remainder (or 1 when that is 0) and the settler step 0x479FF0 (original) runs with
-   (word8 << 8) / byte6. Any other state traces the message; the message text is the soldier's, copied by the original. */
+   (word8 << 8) / duration. Any other state traces the message; the message text is the soldier's, copied by the original. */
 void game::roles::settlers::CShamanRole::UpdateJob(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity *mover = static_cast<game::simulation::MovingEntity *>(settler);
     switch (state) {
     case JOB_STATE_MODULO_LOW:
     case JOB_STATE_MODULO_HIGH:
-        mover->frame = static_cast<uint8_t>((word8 + mover->frame) % static_cast<uint8_t>(byte7));
+        mover->frame = static_cast<uint8_t>((word8 + mover->frame) % static_cast<uint8_t>(frames));
         break;
     case JOB_STATE_IDLE:
         break;
@@ -429,9 +429,9 @@ void game::roles::settlers::CShamanRole::UpdateJob(game::simulation::ObjectBase 
             break;
         }
         {
-            const int remainder = (word8 + mover->frame) % static_cast<uint8_t>(byte7);
+            const int remainder = (word8 + mover->frame) % static_cast<uint8_t>(frames);
             mover->frame = static_cast<uint8_t>(remainder != 0 ? remainder : 1);
-            ORIG_479FF0(settler, (static_cast<int>(word8) << 8) / byte6);
+            ORIG_479FF0(settler, (static_cast<int>(word8) << 8) / duration);
         }
         break;
     default:
@@ -535,7 +535,7 @@ void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase
     }
 
     MovingOf(settler).stepRemaining = 0;
-    byte7 = 1;
+    frames = 1;
     void *walker = TakeJobField<void *>(settler, 0x54);
     void **walkerVtbl = *reinterpret_cast<void ***>(walker);
     reinterpret_cast<void (CC_THISCALL *)(void *, int, int)>(walkerVtbl[2])(walker, -1, 0);
@@ -556,7 +556,7 @@ void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase
     }
 
     const uint8_t fromInfo = MovingOf(settler).task->record.frames;
-    byte7 = static_cast<int8_t>(fromInfo);
+    frames = static_cast<int8_t>(fromInfo);
     MovingOf(settler).frame = 0;
     MovingOf(settler).stepRemaining = 0xFF;
     if (fromInfo > 1) {
@@ -588,7 +588,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         state = ROLE_STATE_1B;
         MovingOf(settler).action = game::EntityAction::Walk;
         if (origWord26 == MovingOf(settler).gfxJob && origByte24 >= 1 &&
-            origByte24 < static_cast<uint8_t>(byte7)) {
+            origByte24 < static_cast<uint8_t>(frames)) {
             mover->frame = origByte24;
         } else {
             mover->frame = 1;
@@ -623,7 +623,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     case 16:
     case 34: {
         MovingOf(settler).action = game::EntityAction::InPlace;
-        S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), static_cast<int8_t>(byte6));
+        S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), static_cast<int8_t>(duration));
         const int32_t settlerPos = settler->pos;
         game::simulation::ObjectBase *jobObject = CObjectList::Instance()[static_cast<uint16_t>(word22)];
         const int32_t targetPos = jobObject->pos;

@@ -130,10 +130,10 @@ void CDiggerRole::GetJob(game::simulation::ObjectBase *settler)
         return;
 
     uint8_t job = MovingOf(settler).task->record.frames;
-    byte7 = job;
+    frames = job;
     if (!ORIG_447D70(this, settler))
         return;
-    settler->RegisterForLogicUpdate(byte7);
+    settler->RegisterForLogicUpdate(frames);
 }
 
 /* 0x447A10 (thiscall, one argument: the settler; ret 4). The list at +0x58 is circular: its sentinel is at +0x04 of the
@@ -188,7 +188,7 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         Word2C() = DIGGER_CELL_TABLE[index];
         if (ORIG_447D70(this, settler)) {
             MovingOf(settler).action = game::EntityAction::InPlace;
-            settler->RegisterForLogicUpdate(byte6);
+            settler->RegisterForLogicUpdate(duration);
         }
         return;
     }

@@ -325,7 +325,7 @@ void CSlaveRole::CounterStep(game::simulation::ObjectBase *settler)
     if (state8 == 13 || state8 == 16) {
         /* 0x45A58D: (word +8 + byte +0x24) modulo byte +7 */
         int sum = static_cast<int>(word8) + MovingOf(settler).frame;
-        MovingOf(settler).frame = static_cast<uint8_t>(sum % static_cast<int>(byte7 & 0xFF));
+        MovingOf(settler).frame = static_cast<uint8_t>(sum % static_cast<int>(frames & 0xFF));
     } else if (state8 == 21) {
         /* 0x45A5AE: byte +0x24 minus the low byte of word +8 */
         MovingOf(settler).frame = static_cast<uint8_t>(MovingOf(settler).frame - (word8 & 0xFF));
@@ -333,7 +333,7 @@ void CSlaveRole::CounterStep(game::simulation::ObjectBase *settler)
         /* 0x45A5BD: byte +0x24 plus the low byte of word +8; reaching byte +7 sets it to 0 */
         uint8_t sum = static_cast<uint8_t>(MovingOf(settler).frame + (word8 & 0xFF));
         MovingOf(settler).frame = sum;
-        if (sum >= static_cast<uint8_t>(byte7))
+        if (sum >= static_cast<uint8_t>(frames))
             MovingOf(settler).frame = 0;
     }
 }
@@ -384,7 +384,7 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
         /* 0x45A6C8: the position moves by the role's (short 0x0E, short 0x10); pos is packed as (y << 16) | x */
         walker->frame = 1;
         const game::MapPosition at(targetPos);
-        targetPos = game::MapPosition::Pack(at.FineX() + short0E, at.FineY() + short10);
+        targetPos = game::MapPosition::Pack(at.FineX() + stepX, at.FineY() + stepY);
         int flags = (stateValue == SLAVE_STATE_WALK_FLAGS) ? SLAVE_WALK_FLAGS_ALT : 0;
         walker->WalkTo(targetPos, flags);
         FinishWalk(settler);

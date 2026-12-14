@@ -100,7 +100,7 @@ void CDonkeyRole::WalkAdvance(game::simulation::ObjectBase *settler)
         return;
     uint8_t &walkByte = MovingOf(settler).frame;
     walkByte = (uint8_t)(walkByte + (uint8_t)word8);
-    if (walkByte >= (uint8_t)byte7)
+    if (walkByte >= (uint8_t)frames)
         walkByte = 0;
 }
 

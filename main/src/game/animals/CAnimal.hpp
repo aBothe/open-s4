@@ -76,9 +76,9 @@ public:
     void     *kindEntry;  /* +0x70: the AnimalKind of the animal (set by SetKind) */
     uint8_t   byte74;     /* +0x74: 0x48 (set by SetRecord) */
     uint8_t   byte75;     /* +0x75: 10 */
-    uint8_t   byte76;     /* +0x76: the record's byte 4 (the sub-state for the animation table) */
-    uint8_t   byte77;     /* +0x77: the record's byte 7 */
-    uint8_t   byte78;     /* +0x78: the record's byte 8 */
+    uint8_t   taskType; /* +0x76: the task's type (the sub-state for the animation table) */
+    uint8_t   duration; /* +0x77: the task's duration */
+    uint8_t   frames; /* +0x78: the task's frame count */
     uint8_t   byte79;     /* +0x79: the generator's byte +0x20 minus byte2C (UpdateByState) */
     uint8_t   pad7A[2];
     int       field7C;    /* +0x7C: 0 */
@@ -101,7 +101,7 @@ static_assert(offsetof(CAnimal, byte75) == 0x75, "byte75");
 static_assert(offsetof(CAnimal, field80) == 0x80, "field80");
 static_assert(offsetof(CAnimal, fieldA4) == 0xA4, "fieldA4");
 static_assert(offsetof(CAnimal, byte74) == 0x74, "byte74");
-static_assert(offsetof(CAnimal, byte78) == 0x78, "byte78");
+static_assert(offsetof(CAnimal, frames) == 0x78, "frames");
 
 /* 0x416D10 (cdecl, two arguments: the animal, the kind): the tasks of the kind are appended to the animal's ring
    (the list object at field58). The kinds 1..0x11 have their own job ids; the default case uses the animal's pointer

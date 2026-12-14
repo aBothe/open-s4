@@ -139,15 +139,15 @@ void CBuilderRole::GetJob(game::simulation::ObjectBase *settler)
 
     /* the job of the settler's queue entry (+0x5C, its byte +0x10) goes to the settler and to this role */
     uint8_t job = MovingOf(settler).task->record.frames;
-    byte7 = job;
+    frames = job;
     settler->RegisterForLogicUpdate(job);
-    byte7 = 1;
+    frames = 1;
 
     game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
     void *manager = ManagerOf(target);
     if (ORIG_42C740(manager)) {
         job = MovingOf(settler).task->record.frames;
-        byte7 = job;
+        frames = job;
         ORIG_42BB50(manager, job);
         return;
     }
@@ -194,7 +194,7 @@ void CBuilderRole::LogicUpdate(game::simulation::ObjectBase *settler)
         /* the manager's slot 19 gets the target and the settler's id (the call order of the original) */
         ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(manager, 19))(manager, target, settler->id);
         MovingOf(settler).action = game::EntityAction::InPlace;
-        settler->RegisterForLogicUpdate(byte7);
+        settler->RegisterForLogicUpdate(frames);
         MovingOf(settler).heading = static_cast<game::Heading>(byte2C);
         Byte2D() = 1;
         return;

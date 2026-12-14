@@ -361,7 +361,7 @@ void CTowerSoldier::LogicStep(game::simulation::ObjectBase *settler)
 
     switch (state) {
     case 16:
-        settler->RegisterForLogicUpdate(byte6);
+        settler->RegisterForLogicUpdate(duration);
         break;
     case 17:
         settler->RegisterForLogicUpdate(1);

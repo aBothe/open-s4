@@ -26,7 +26,7 @@ namespace animals {
 #define UPD_RECORD_BYTE0A GAME_VAR(uint8_t, 0x00732F60)
 #define UPD_RECORD_FLAG   GAME_VAR(uint8_t, 0x00732F62)
 
-/* the case of UpdateByState for each sub-state byte (byte76 - 6, 0..21): 0 = StepMoveByRemainder, 1 = StepSoundRoll,
+/* the case of UpdateByState for each sub-state byte (taskType - 6, 0..21): 0 = StepMoveByRemainder, 1 = StepSoundRoll,
    2 = frame = 0, 3 = nothing (the jump table at 0x4138B4) */
 static const uint8_t kUpdateCase[22] = {0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1};
 
@@ -83,7 +83,7 @@ void CAnimal::UpdateCounterOrMove()
 }
 
 /* 0x413780 (thiscall, no arguments; ret 0): virtual slot 30. The sound's byte79 = (generator byte +0x20) - byte2C; zero or
-   state 5 ends it. Otherwise byte2C takes the generator's dword +0x20 and the sub-state (byte76 - 6, 0..21) selects a
+   state 5 ends it. Otherwise byte2C takes the generator's dword +0x20 and the sub-state (taskType - 6, 0..21) selects a
    handler through the jump table (A: StepMoveByRemainder, B: StepSoundRoll, C: frame = 0, else nothing). */
 void CAnimal::UpdateByState()
 {
@@ -94,7 +94,7 @@ void CAnimal::UpdateByState()
     if (field60 == 5)
         return;
     uint32_t value = *(uint32_t *)(UPD_RNG + 0x20);
-    uint32_t sub = (uint32_t)byte76 - 6;
+    uint32_t sub = (uint32_t)taskType - 6;
     dword2C = (int)value;
     if (sub > 0x15)
         return;
@@ -114,7 +114,7 @@ void CAnimal::UpdateByState()
 }
 
 /* the handler A of UpdateByState (0x4137D3): with byte74 bit 3 clear, frame becomes the remainder of (byte79 + frame) /
-   byte78, and the entity gets the quotient of (byte79 << 8) / byte75. With bit 3 set, frame = 0 */
+   frames, and the entity gets the quotient of (byte79 << 8) / byte75. With bit 3 set, frame = 0 */
 void CAnimal::StepMoveByRemainder()
 {
     if ((byte74 & 8) != 0) {
@@ -122,19 +122,19 @@ void CAnimal::StepMoveByRemainder()
         return;
     }
     int sum = (int)byte79 + (int)frame;
-    int divisor = (int)byte78;
+    int divisor = (int)frames;
     int remainder = sum % divisor;
     frame = (uint8_t)remainder;
     int speed = ((int)byte79 << 8) / (int)byte75;
     UPD_ENTITY_SPEED(this, speed);
 }
 
-/* the handler B of UpdateByState (0x41380A): frame becomes the remainder of (byte79 + frame) / byte78. With the kind's
+/* the handler B of UpdateByState (0x41380A): frame becomes the remainder of (byte79 + frame) / frames. With the kind's
    sound (not 0) and its interval: the interval 100 plays at once, otherwise (rand() % 100) + 1 must not exceed the interval */
 void CAnimal::StepSoundRoll()
 {
     int sum = (int)byte79 + (int)frame;
-    frame = (uint8_t)(sum % (int)byte78);
+    frame = (uint8_t)(sum % (int)frames);
     AnimalKind *kind = (AnimalKind *)kindEntry;
     if (kind->sound == 0)
         return;
