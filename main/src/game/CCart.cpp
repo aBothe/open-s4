@@ -37,6 +37,7 @@
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/CPileManager.hpp"
 #include "game/MapPosition.hpp"
+#include "game/RecordListRelease.hpp"
 
 namespace game::simulation {
 
@@ -673,6 +674,29 @@ CC_THISCALL void S4R_CCart_ReleaseIfWork(game::simulation::CCart *self)
 CC_THISCALL void S4R_CCart_RefreshSectorLink(game::simulation::CCart *self)
 {
     self->RefreshSectorLink();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x462970 (thiscall, no arguments; ret 0): see the header. The building test is the one of BuildingOf (objectIdB 0 is no id). */
+void game::simulation::CCart::ReleaseAndNotifyBuilding()
+{
+    if (objectIdB != 0) {
+        ObjectBase *building = g_objects[static_cast<uint32_t>(objectIdB)];
+        if (building != nullptr && building->kind == ObjectKind::Building)
+            ((void (CC_STDCALL *)(uint32_t, uint32_t))0x0043C6B0)(static_cast<uint32_t>(this->id), 2u);
+    }
+
+    if ((static_cast<uint32_t>(field14) & 0x8000u) != 0)
+        game::ReleaseFlaggedRecords(this);
+    else
+        ReleaseCargo();
+
+    ((void (CC_THISCALL *)(void *))0x0046E0D0)(this);
+}
+
+CC_THISCALL void S4R_CCart_ReleaseAndNotifyBuilding(game::simulation::CCart *self)
+{
+    self->ReleaseAndNotifyBuilding();
     S4R_NO_TAIL_JUMP();
 }
 

@@ -1711,6 +1711,7 @@ static const hooks::Hook kHooks[] = {
     {0x00461BD0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_CCart_SetFlag12A, "game::simulation::CCart::SetFlag12A"},
     {0x00460AD0, {0x56, 0x8B, 0xF1, 0xE8, 0x98}, (void *)S4R_CCart_ReleaseIfWork, "game::simulation::CCart::ReleaseIfWork"},
     {0x00460B60, {0x55, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CCart_RefreshSectorLink, "game::simulation::CCart::RefreshSectorLink"},
+    {0x00462970, {0x56, 0x8B, 0xF1, 0x8B, 0x86}, (void *)S4R_CCart_ReleaseAndNotifyBuilding, "game::simulation::CCart::ReleaseAndNotifyBuilding (0x462970)"},
     {0x00461A20, {0x56, 0x8B, 0xF1, 0x57, 0x6A}, (void *)S4R_CCart_ReleaseObjectB, "game::simulation::CCart::ReleaseObjectB"},
     {0x00461A80, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CCart_NotifyBuildings, "game::simulation::CCart::NotifyBuildings"},
     {0x00461B30, {0x57, 0x8B, 0xF9, 0x8B, 0x87}, (void *)S4R_CCart_ApplyObjectA, "game::simulation::CCart::ApplyObjectA"},

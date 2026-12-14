@@ -109,6 +109,12 @@ public:
     /* 0x460AD0 (thiscall, no arguments; ret 0): ReleaseCargo when HasWork is true. */
     void ReleaseIfWork();
 
+    /* 0x462970 (thiscall, no arguments; ret 0): when objectIdB names a building (kind 8), 0x43C6B0 is called with this cart's
+       id and kind 2 (the original's ecx for it is ignored there). Then ReleaseFlaggedRecords (0x462CA0) when bit 0x8000 of
+       field14 is set, otherwise ReleaseCargo (0x460AF0). Last, the original 0x46E0D0 with this. The name is a guess from the
+       behaviour. */
+    void ReleaseAndNotifyBuilding();
+
     /* 0x460B60 (thiscall, no arguments; ret 0): the cart's cell is looked up (x and y from field12C when it is positive, else from the
        position). When the cell's sector record and the cart's own cell's record have the same sector (the high word), ReleaseIfWork,
        the notify 0x46AB60 (x, y, 0) and the four setters run (flag128 and flag12A to 0, objectIdA and objectIdB to 0); otherwise
@@ -185,6 +191,7 @@ int32_t CC_THISCALL S4R_CCart_GetObjectIdB(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_SetPending138(game::simulation::CCart *self, int32_t value);
 int32_t CC_THISCALL S4R_CCart_GetPending138(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ReleaseIfWork(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_ReleaseAndNotifyBuilding(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_RefreshSectorLink(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ReleaseObjectB(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_NotifyBuildings(game::simulation::CCart *self);
