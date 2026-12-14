@@ -569,8 +569,11 @@ static void AddReleaseRecord()
     record[0x15] = 1;
     void *head = reinterpret_cast<void *>(RELEASE_LIST_HEAD);
     void *tail = *reinterpret_cast<void **>(RELEASE_LIST_TAIL);
-    /* 0x447470: thiscall (ecx = the head), three stack arguments, ret 0xC. The first argument is never read by it. */
-    ((void (CC_THISCALL *)(void *, void *, void *, const void *))0x00447470)(head, nullptr, tail, record);
+    /* 0x447470: thiscall (ecx = the head), three stack arguments, ret 0xC: the output (the new node's iterator, always
+       written: `mov [arg1], esi` at its end), the position node (arg2) and the entry (arg3). The output must be a real
+       slot; a null one is written through and crashes. */
+    void *newNode = nullptr;
+    ((void (CC_THISCALL *)(void *, void **, void *, const void *))0x00447470)(head, &newNode, tail, record);
 }
 
 /* 0x45B090 (thiscall, no arguments; ret 0): when the role's x (+0x2C, the dword Dword2C) is not negative, the cell flag bit 0x20
