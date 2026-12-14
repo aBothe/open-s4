@@ -76,6 +76,27 @@ struct CellIndex {
     operator int() const { return value; }
 };
 
+/* the one place the row-major index is computed: y * row width + x, in 32-bit unsigned arithmetic (the original's imul and add
+   wrap the same way). The stride is the row width of the grid the caller reads. */
+inline CellIndex GridIndex(int x, int y, uint32_t stride)
+{
+    return CellIndex(static_cast<int>(static_cast<uint32_t>(y) * stride + static_cast<uint32_t>(x)));
+}
+
+/* the index on the FINE grid of a packed position: y and x are the fine coordinates (the low and high words, no shift). The
+   original's AI code does this (0x5065F1..0x506992 and the suicide mission's FindTarget), so it is kept for those callers. */
+inline CellIndex FineIndex(MapPosition p, uint32_t stride)
+{
+    return GridIndex(p.FineX(), p.FineY(), stride);
+}
+
+/* the index of a CELL from the position: the cell coordinates (fine >> 4) and the map width. This is the transition from a
+   MapPosition to a CellIndex for callers that work on cells. */
+inline CellIndex CellIndexOf(MapPosition p, int width)
+{
+    return GridIndex(p.CellX(), p.CellY(), static_cast<uint32_t>(width));
+}
+
 }
 
 /* the stream operators: a position is stored as its packed int, so the save format is unchanged. They are in msvc6, where the

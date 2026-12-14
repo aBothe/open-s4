@@ -22,6 +22,7 @@
  * MapCellKindIs20.
  */
 #include "s4.h"
+#include "game/MapPosition.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/CAIAgentGeologists.hpp"
@@ -120,7 +121,7 @@ uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(CAIAgentGeologists *self, uint3
                     created = true;
                     break;
                 }
-                uint32_t cell = y1 * stride + x1;
+                uint32_t cell = static_cast<uint32_t>(game::GridIndex(static_cast<int>(x1), static_cast<int>(y1), stride));
                 if (game::ai::MapCellKindIs20(cell) == 0)
                     continue;
                 if (game::ai::MapCellRecordLow(cell) == T) {
@@ -137,7 +138,7 @@ uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(CAIAgentGeologists *self, uint3
                     limit = stride - 1;
                 bool found = false;
                 for (uint32_t x = x1 + 1; x <= limit; ++x) {
-                    uint32_t c2 = y1 * stride + x;
+                    uint32_t c2 = static_cast<uint32_t>(game::GridIndex(static_cast<int>(x), static_cast<int>(y1), stride));
                     if (game::ai::MapCellKindIs20(c2) == 0)
                         continue;
                     if (game::ai::MapCellRecordLow(c2) != T)

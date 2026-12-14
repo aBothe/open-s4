@@ -10,6 +10,7 @@
  * the deleting destructor (0x512BD0) and the body (0x512BF0). The constructor and the tick are original.
  */
 #include "s4.h"
+#include "game/MapPosition.hpp"
 #include "game/ai/CAIAgent.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/AIObjectTable.hpp"
@@ -56,8 +57,8 @@ T &MHField(void *base, uint32_t offset)
 uint32_t PackedCell(uint32_t packed)
 {
     const uint32_t stride = GAME_VAR(uint32_t, 0x007D8948);
-    const int32_t  y = static_cast<int32_t>(packed) >> 16;
-    return static_cast<uint32_t>(y) * stride + (packed & 0xFFFF);
+    /* fine coordinates, as the original (0x5065F1..0x506992) reads them: x = low word, y = high word, no shift */
+    return static_cast<uint32_t>(game::FineIndex(game::MapPosition(static_cast<int>(packed)), stride));
 }
 
 } /* namespace */

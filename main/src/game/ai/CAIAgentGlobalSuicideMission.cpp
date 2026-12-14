@@ -17,6 +17,7 @@
  * sub-object at owner+0x23C (a target record, SAIGlobalSuicideTarget) has its own vtable, and its slot 8 is called.
  */
 #include "s4.h"
+#include "game/MapPosition.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/AIStreamCalls.hpp"
@@ -132,7 +133,7 @@ void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Save(CAIAgentGlobalSuicideMissi
 uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uint32_t kind, int32_t x, int32_t y)
 {
     (void)flag;
-    uint32_t reference = game::ai::MapCellRecordLow(g_cellStride * static_cast<uint32_t>(y) + static_cast<uint32_t>(x));
+    uint32_t reference = game::ai::MapCellRecordLow(static_cast<uint32_t>(game::GridIndex(x, y, g_cellStride)));
     uint32_t bestId = 0;
     int32_t bestDist = 0x4000;
     uint32_t id = S4R_CObjectLists_FirstObject(reinterpret_cast<game::simulation::CObjectLists *>(G_426020_OBJECT), static_cast<int>(kind), static_cast<int>(x));
@@ -144,7 +145,7 @@ uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uin
         uint32_t packed = AIField<uint32_t>(obj, 0x4C);
         int32_t x2 = static_cast<int32_t>(packed & 0xFFFF);
         int32_t y2 = static_cast<int32_t>(packed) >> 16;
-        uint32_t cell = game::ai::MapCellRecordLow(g_cellStride * static_cast<uint32_t>(y2) + static_cast<uint32_t>(x2));
+        uint32_t cell = game::ai::MapCellRecordLow(static_cast<uint32_t>(game::FineIndex(game::MapPosition(static_cast<int>(packed)), g_cellStride)));
         if ((AIField<uint32_t>(obj, 0x14) & 0x2000000) && cell == reference) {
             int32_t dist = FUN_005080A0_Dist(x2 - x, y2 - y);
             if (dist < bestDist) {
@@ -193,7 +194,7 @@ uint32_t CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Tick(CAIAgentGlobalSuicide
     int32_t x = 0;
     int32_t y = 0;
     FUN_00514A30_Position(target, &x, &y);
-    uint32_t cell = g_cellStride * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
+    uint32_t cell = static_cast<uint32_t>(game::GridIndex(x, y, g_cellStride));
     game::ai::MapCellRecordLow(cell);
 
     uint32_t found = 0;
