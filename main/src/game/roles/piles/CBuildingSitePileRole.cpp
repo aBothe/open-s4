@@ -6,9 +6,11 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/piles/CBuildingSitePileRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectBase.hpp"
+
+using game::simulation::CObjectList;
 
 /* the game's values and original functions still called (their stack cleanup as in the disassembly) */
 #define BUILDINGSITE_TYPE_ID GAME_VAR(int, 0x00627700)   /* the role's type id (slot 0) */
@@ -35,7 +37,7 @@ int CBuildingSitePileRole::TypeId()
 void CBuildingSitePileRole::Slot2(game::simulation::CPile *pile, void *unused)
 {
     (void)unused;
-    void *entry = g_objects[pile->word52];
+    void *entry = CObjectList::Instance()[pile->word52];
     unsigned value = PILE_VT_RETURNZERO15(pile);
     ORIG_420300(entry, value);
 }

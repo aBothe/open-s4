@@ -4,12 +4,14 @@
 #include "s4.h"
 #include "game/roles/settlers/CBuilderRole.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
+
+using game::simulation::CObjectList;
 
 /* role states (the state byte +0x04 of the role) */
 #define BUILDER_STATE_GOAL_WALK   6     /* the walk to the goal is done; the base step runs */
@@ -139,7 +141,7 @@ void CBuilderRole::GetJob(game::simulation::ObjectBase *settler)
     settler->SetTaskByManager(job);
     byte7 = 1;
 
-    game::simulation::ObjectBase *target = g_objects[word20];
+    game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
     void *manager = ManagerOf(target);
     if (ORIG_42C740(manager)) {
         job = ByteAt(PtrAt(settler, 0x5C), 0x10);
@@ -186,7 +188,7 @@ void CBuilderRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case BUILDER_STATE_GET_JOB: {
         if (!CheckGoal(settler))
             return;
-        game::simulation::ObjectBase *target = g_objects[word20];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
         void *manager = ManagerOf(target);
         /* the manager's slot 19 gets the target and the settler's id (the call order of the original) */
         ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(manager, 19))(manager, target, settler->id);
@@ -213,7 +215,7 @@ void CBuilderRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
     switch (ev->type) {
     case BUILDER_EVENT_OBJECT: {
         Byte2D() = 0;
-        game::simulation::ObjectBase *target = g_objects[ev->objectId];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         if ((target->field14 & BUILDER_OBJECT_FLAG_1000) == 0 || word20 == 0) {
             ReleaseVirtual(settler, -1);
             return;
@@ -246,7 +248,7 @@ void CBuilderRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
 uint8_t CBuilderRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     if (word20 != 0) {
-        game::simulation::ObjectBase *target = g_objects[word20];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
         void *manager = ManagerOf(target);
         void *cast = ORIG_RTDYNAMICCAST(manager, BUILDER_TI_MANAGER_SRC, BUILDER_TI_MANAGER_DST);
         if (cast != 0)

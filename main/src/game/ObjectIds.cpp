@@ -1,15 +1,16 @@
 /**
  * @file ObjectIds.cpp
- * @brief the shared object table (0x738A4C, one pointer per id; guess: not a class)
+ * @brief the ids of the shared object list (CObjectList, 0x738A4C)
  * @details
- *   the registration 0x475FE0 (`RegisterObject`: serial number at +4 when asked, the highest ids at 0x778A50 and 0x778A54, the table slot) and the id allocator 0x475F50 (`AllocObjectId`: the first free slot from the last search position; -1 and 0xFFFF as the next search position when there is none; both write a trace entry), and `FlyingEntityOfId` 0x46F3D0 (stdcall, one argument, ret 4: the object of the id when its `kind` is `ObjectKind::FlyingEntity`, else null; used by the logic step of CSlaveRole 0x45A600). Checked: Romans 1 seed trace identical with and without the hooks; 4545 allocations and 664 registrations in a Romans 1 start (temporary counters, removed); stack check 2171 hooks, 0 mismatches; a direct load of 5-load-settlers (10 s): normal exit, 0 non-probe exceptions. FlyingEntityOfId did not log in that save: verified by the stack check and by reading only. `ReleaseObjectInCell` 0x45B000 (stdcall, one argument, ret 4; a guess of its job: sets flag 0x100 at +0x14 when the flag 0x8000 is clear and the cell word is the object's id, then `CObjectManager::Update(id, 0)`; callers 0x45A7EA in the logic step of CSlaveRole and 0x45ACBD). Checked: stack check 2172 hooks, 0 mismatches; a direct load of 5-load-settlers (10 s): normal exit, 0 non-probe exceptions; not logged in that save, verified by stack check and reading only.
+ *   the registration 0x475FE0 (`RegisterObject`: serial number at +4 when asked, the highest ids at 0x778A50 and 0x778A54, the list entry) and the id allocator 0x475F50 (`AllocObjectId`: the first free slot from the last search position; -1 and 0xFFFF as the next search position when there is none; both write a trace entry), and `FlyingEntityOfId` 0x46F3D0 (stdcall, one argument, ret 4: the object of the id when its `kind` is `ObjectKind::FlyingEntity`, else null; used by the logic step of CSlaveRole 0x45A600). Checked: Romans 1 seed trace identical with and without the hooks; 4545 allocations and 664 registrations in a Romans 1 start (temporary counters, removed); stack check 2171 hooks, 0 mismatches; a direct load of 5-load-settlers (10 s): normal exit, 0 non-probe exceptions. FlyingEntityOfId did not log in that save: verified by the stack check and by reading only. `ReleaseObjectInCell` 0x45B000 (stdcall, one argument, ret 4; a guess of its job: sets flag 0x100 at +0x14 when the flag 0x8000 is clear and the cell word is the object's id, then `CObjectManager::Update(id, 0)`; callers 0x45A7EA in the logic step of CSlaveRole and 0x45ACBD). Checked: stack check 2172 hooks, 0 mismatches; a direct load of 5-load-settlers (10 s): normal exit, 0 non-probe exceptions; not logged in that save, verified by stack check and reading only.
  */
 
 /*
- * ObjectIds.cpp - the shared object table (ObjectIds.hpp): the registration 0x475FE0 and the id allocator 0x475F50.
+ * ObjectIds.cpp - the ids of the shared object list (ObjectIds.hpp): the registration 0x475FE0 and the id allocator 0x475F50.
  */
 #include "s4.h"
 #include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/CObjectManager.hpp"
 #include "util/CTraceRing.hpp"
 #include "game/objects/ObjectKind.hpp"
@@ -20,7 +21,6 @@ namespace game::simulation {
 #define OBJ_SEARCH      (*(int *)0x0062C978)
 #define OBJ_MAX_ID      (*(int *)0x00778A50)
 #define OBJ_MAX_ID2     (*(int *)0x00778A54)
-#define OBJ_TABLE       ((void **)0x00738A4C)
 #define TRACE_RING_PTR  (*(util::CTraceRing **)0x0065D588)
 
 /* the next trace entry, NULL when tracing is off (the same as CGameRun's helper) */
@@ -45,13 +45,13 @@ void RegisterObject(int id, void *obj, bool serial)
         OBJ_MAX_ID = id;
         OBJ_MAX_ID2 = id;   /* 0x475FFA-0x476021: stored unconditionally (the original compares with the old max) */
     }
-    OBJ_TABLE[id] = obj;
+    CObjectList::Instance()[id] = static_cast<ObjectBase *>(obj);
 }
 
 /* 0x46F3D0 (one argument: the id; ret 4). The object of the table at the id, when its kind byte (+0x0A) is FlyingEntity */
 ObjectBase *FlyingEntityOfId(int id)
 {
-    ObjectBase *obj = g_objects[id];
+    ObjectBase *obj = CObjectList::Instance()[id];
     if (obj != nullptr && obj->kind == ObjectKind::FlyingEntity)
         return obj;
     return nullptr;
@@ -72,9 +72,9 @@ void ReleaseObjectInCell(ObjectBase *obj)
 int AllocObjectId()
 {
     if (OBJ_SEARCH < 0xFFFF) {
-        int i = OBJ_SEARCH;
-        for (void **slot = &OBJ_TABLE[OBJ_SEARCH]; (int)slot < 0x00778A48; slot++, i++) {
-            if (*slot == 0) {
+        /* the last entry (id 0xFFFF) is never handed out (the original's end address is that entry's) */
+        for (int i = OBJ_SEARCH; i < static_cast<int>(CObjectList::CAPACITY) - 1; i++) {
+            if (CObjectList::Instance()[i] == nullptr) {
                 OBJ_SEARCH = i;
                 util::STraceEntry *e = TraceNextEntry();
                 if (e != 0) {

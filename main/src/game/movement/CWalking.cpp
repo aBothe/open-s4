@@ -27,11 +27,13 @@
 #include "util/HexDistance.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/movement/WalkRegistry.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 namespace game {
 namespace movement {
 
-#define WALK_OBJECTS   ((simulation::ObjectProperties **)0x00738A4C)  /* the object table: the registered objects (walkers, settlers, animals) */
 #define WALK_ID_POS    ((game::MapPosition *)0x009B8CAC)  /* by id: the position; the dword -1 (x and y 0xFFFF) when not registered */
 #define WALK_TABLE_A   ((int *)0x009A4174)  /* by word at +0x0C, for flags with bit 2 or 6 */
 #define WALK_TABLE_B   ((int *)0x009B8B90)  /* by word at +0x0C, for flags with bit 0 */
@@ -166,7 +168,7 @@ void WalkRegistry::Register(simulation::ObjectProperties &w, game::MapPosition p
     w.nextId = old;
     WALK_CELL_LISTS[idx].head = w.id;
     if (old != 0)
-        WALK_OBJECTS[old]->prevId = w.id;
+        CObjectList::Instance()[old]->hdr.prevId = w.id;
     WALK_CELL_LISTS[idx].count = (int16_t)(WALK_CELL_LISTS[idx].count + 1);
 }
 
@@ -191,9 +193,9 @@ void WalkRegistry::Unregister(simulation::ObjectProperties &w, game::MapPosition
     if (w.prevId == 0)
         WALK_CELL_LISTS[idx].head = w.nextId;
     else
-        WALK_OBJECTS[w.prevId]->nextId = w.nextId;
+        CObjectList::Instance()[w.prevId]->hdr.nextId = w.nextId;
     if (w.nextId != 0)
-        WALK_OBJECTS[w.nextId]->prevId = w.prevId;
+        CObjectList::Instance()[w.nextId]->hdr.prevId = w.prevId;
     w.prevId = 0xFFFF; /* not listed */
     w.nextId = 0;
 }

@@ -17,6 +17,7 @@
 #include "game/objects/CMapObject.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/CBuildingLists.hpp"
+#include "game/CObjectList.hpp"
 using engine::CEvn_Event;
 using game::ecosector::CEcoSector;
 using game::ecosector::CEcoSectorIterator;
@@ -28,7 +29,6 @@ using util::SUShortVector;
 #define g_ecoSectorObjects ((CEcoSector **)0x007798A4) /* sectors by id */
 #define g_ecoIterators     ((CEcoSectorIterator *)0x007D1BF0) /* per player, from player 1 */
 #define g_slotIndexTable   GAME_VAR(uint16_t *, 0x00681DFC)
-#define g_objectTable      ((void **)0x00738A4C)           /* objects by id (type byte at +0xA) */
 
 /* original helpers called through their addresses (boundary of the rebuilt manager code) */
 #define FUN_00497EA0_CEcoSectorDtor S4R_CEcoSector_Destruct  /* ~CEcoSector, ret 0 (0x497EA0) */
@@ -321,8 +321,8 @@ int CEcoSectorManager::CountTakenIn(int sector)
         uint16_t *first = ids[owner].first;
         for (int i = 0; i < total; i++) {
             unsigned id  = first[i];
-            char    *obj = (char *)g_objectTable[id];
-            if (obj && (unsigned char)obj[0xA] != 1)
+            game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
+            if (obj && obj->kind != game::simulation::ObjectKind::Settler)
                 obj = nullptr;
             unsigned cell = FUN_00472930_CellIndex(obj);
             unsigned rec  = *(unsigned *)(0x009040FC + 20 * (unsigned)g_slotIndexTable[cell]);

@@ -25,6 +25,7 @@
 #include "game/ai/CAIAgentGlobalSuicideMission.hpp"
 #include "game/CBuildingLists.hpp"
 #include "game/CellIndex.hpp"
+#include "game/CObjectList.hpp"
 
 using game::ai::CAIAgent;
 using game::ai::CAIAgentGlobalSuicideMission;
@@ -139,7 +140,7 @@ uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uin
         return 0;
     do {
         /* the object of the id (the table at 0x738A4C) and its packed position at +0x4C */
-        uint8_t *obj = reinterpret_cast<uint8_t *>(GAME_VAR(uint32_t, 0x00738A4C + id * 4));
+        uint8_t *obj = reinterpret_cast<uint8_t *>(game::simulation::CObjectList::Instance()[id]);
         uint32_t packed = AIField<uint32_t>(obj, 0x4C);
         int32_t x2 = static_cast<int32_t>(packed & 0xFFFF);
         int32_t y2 = static_cast<int32_t>(packed) >> 16;

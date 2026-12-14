@@ -11,7 +11,7 @@
 #include "game/roles/settlers/CPioneerRole.hpp"
 #include "game/roles/settlers/SettlerHelpers.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -22,6 +22,8 @@
 #include "game/roles/CCallReport.hpp"
 #include "game/roles/CEventHelper.hpp"
 #include "game/CSelection.hpp"
+
+using game::simulation::CObjectList;
 
 /* states of the role (its byte at +0x04). The numbers are the case labels of the original; the names are guesses. */
 #define PIONEER_STATE_START  7      /* start of a work walk: walk to the stored position */
@@ -182,7 +184,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
     case PIONEER_STATE_OBJECT: {
         if (word20 == 0)
             return;
-        game::simulation::ObjectBase *obj = g_objects[word20];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj, OBJECT_VT_STATE))(obj, (int)settler->id);
         return;
     }
@@ -250,7 +252,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
     }
 
     case PIONEER_EVENT_GOAL: {
-        game::simulation::ObjectBase *target = g_objects[ev->objectId];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         uint8_t *entry = GoalTable::Entry(kind, word0C);
         int r = ((int (CC_THISCALL *)(void *, int, int))VFUNC(target, OBJECT_VT_CHECK))(target, (int)settler->kind, (int)settler->id);
         if (r != 0 && (target->field14 & 0x3000000)) {

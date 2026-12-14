@@ -14,7 +14,9 @@
 #include "s4.h"
 #include "game/roles/ISelectableSettlerRole.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 /* the global pointer that the goal check reads (0x452DF0; not identified, no class yet): its dword at +8 is the
    factor that scales the value when the goal object's flag 0x200000 is set */
@@ -130,7 +132,7 @@ int ISelectableSettlerRole::AdjustForGoal(int value)
 {
     if (value <= 0)
         return 0;
-    game::simulation::ObjectBase *goal = g_objects[word12];
+    game::simulation::ObjectBase *goal = CObjectList::Instance()[word12];
     if (goal == nullptr)
         return value;
     if (static_cast<uint32_t>(goal->serial) & 0x20000000u)

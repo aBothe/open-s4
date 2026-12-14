@@ -9,10 +9,9 @@
 #include "s4.h"
 #include "game/CObjectView.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/CObjectList.hpp"
 
-#define OBJECT_TABLE ((void **)0x00738A4C)
 #define OBJECT_LAST  GAME_VAR(int, 0x00778A50)
-#define OBJECT_FLAG  0x0A /* the kind byte of an object */
 
 namespace game::simulation {
 
@@ -36,8 +35,8 @@ unsigned CObjectView::Count(ObjectKind kind, int first)
     unsigned count = 0;
     int last = OBJECT_LAST;
     for (int i = first; i <= last; i++) {
-        uint8_t *p = (uint8_t *)OBJECT_TABLE[i];
-        if (p != 0 && Matches(p[OBJECT_FLAG], kind))
+        ObjectBase *p = CObjectList::Instance()[i];
+        if (p != 0 && Matches(static_cast<uint8_t>(p->kind), kind))
             count++;
     }
     return count;
@@ -47,8 +46,8 @@ void CObjectView::ForEach(ObjectKind kind, void (*fn)(void *object, void *ctx), 
 {
     int last = OBJECT_LAST;
     for (int i = first; i <= last; i++) {
-        uint8_t *p = (uint8_t *)OBJECT_TABLE[i];
-        if (p != 0 && Matches(p[OBJECT_FLAG], kind))
+        ObjectBase *p = CObjectList::Instance()[i];
+        if (p != 0 && Matches(static_cast<uint8_t>(p->kind), kind))
             fn(p, ctx);
     }
 }

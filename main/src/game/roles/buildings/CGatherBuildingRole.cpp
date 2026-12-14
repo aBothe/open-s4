@@ -6,11 +6,13 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CGatherBuildingRole.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
+
+using game::simulation::CObjectList;
 
 /* game globals and the vtable of the base */
 #define GATHER_TYPE_ID        GAME_VAR(int, 0x00628AB0)   /* the role's type id (slot 0) */
@@ -60,7 +62,7 @@ bool CGatherBuildingRole::Start(game::simulation::ObjectBase *building, int id)
 {
     byte1D = 1;
     targetId = (uint16_t)id;
-    game::simulation::ObjectBase *target = g_objects[id];
+    game::simulation::ObjectBase *target = CObjectList::Instance()[id];
     target->field14 &= ~0x100;
     uint8_t kindCount = *(reinterpret_cast<uint8_t *>(typeEntry) + GATHER_TYPE_COUNT_OFFSET);
     if (kindCount != 0) {

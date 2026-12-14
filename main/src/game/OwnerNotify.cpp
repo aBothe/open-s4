@@ -1,6 +1,7 @@
 /* game/OwnerNotify.cpp - 0x46E0D0 (see the header). */
 #include "msvc6.h"
 #include "game/OwnerNotify.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
@@ -10,7 +11,7 @@ void NotifyOwnerObject(void *self)
     uint8_t *o = static_cast<uint8_t *>(self);
     const int32_t index = *reinterpret_cast<int32_t *>(o + 0xA8);
     if (index > 0) {
-        void *obj = reinterpret_cast<void *const *>(0x00738A4C)[static_cast<uint32_t>(index)];
+        void *obj = CObjectList::Instance()[static_cast<uint32_t>(index)];
         if (obj != nullptr) {
             void **vtbl = *reinterpret_cast<void ***>(obj);
             const uint32_t id = *reinterpret_cast<uint16_t *>(o + 8);

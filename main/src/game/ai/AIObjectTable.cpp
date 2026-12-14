@@ -11,20 +11,22 @@
  */
 #include "s4.h"
 #include "game/ai/AIObjectTable.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 namespace game::ai {
 
 /* 0x5082C0 (cdecl): the word at +0xC of the object */
 uint32_t ObjectWordC(uint32_t id)
 {
-    const uint8_t *object = reinterpret_cast<const uint8_t *>(GAME_VAR(uint32_t, 0x00738A4C + id * 4));
-    return *reinterpret_cast<const uint16_t *>(object + 0x0C);
+    return CObjectList::Instance()[id]->word0C;
 }
 
 /* 0x508940 (cdecl): the object's list pointer (+0x5C), its byte at +0xC is 0x11 */
 uint32_t ObjectListKindIs11(uint32_t id)
 {
-    const uint8_t *object = reinterpret_cast<const uint8_t *>(GAME_VAR(uint32_t, 0x00738A4C + id * 4));
+    const uint8_t *object = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[id]);
     const uint8_t *list = *reinterpret_cast<const uint8_t *const *>(object + 0x5C);
     return list[0x0C] == 0x11 ? 1 : 0;
 }
@@ -32,8 +34,7 @@ uint32_t ObjectListKindIs11(uint32_t id)
 /* 0x5082E0 (cdecl) */
 uint32_t ObjectPackedPosition(uint32_t id)
 {
-    const uint8_t *object = reinterpret_cast<const uint8_t *>(GAME_VAR(uint32_t, 0x00738A4C + id * 4));
-    return *reinterpret_cast<const uint32_t *>(object + 0x18);
+    return static_cast<uint32_t>(static_cast<int>(CObjectList::Instance()[id]->pos));
 }
 
 } /* namespace game::ai */

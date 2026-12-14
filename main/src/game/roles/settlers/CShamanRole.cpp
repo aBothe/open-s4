@@ -21,6 +21,7 @@
 #include "s4.h"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -32,6 +33,8 @@
 #include "resources/CGfxManager.hpp"
 #include "util/HexDistance.hpp"
 #include "game/objects/IFlyingEntity.hpp"
+
+using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_45B2D0  ((void (CC_THISCALL *)(void *))0x0045B2D0)   /* ret 0: the second base's destructor body (the original's tail jump) */
@@ -53,7 +56,6 @@
 #define SHAMAN_GOAL_STEP_A     GAME_VAR(int, 0x00731DA8)  /* subtracted from the goal state for the tag 2 (meaning not known) */
 #define SHAMAN_GOAL_STEP_B     GAME_VAR(int, 0x00731DB8)  /* subtracted from the goal state for the tag 7 (meaning not known) */
 #define SHAMAN_CELL_FLAGS      GAME_VAR(uint8_t *, 0x00681CF0) /* one flag byte per cell (bit 4 resets the goal state) */
-#define SHAMAN_OBJECT_TABLE    ((game::simulation::ObjectBase *const *)0x00738A4C) /* the object pointers by id */
 #define SHAMAN_MANAGER         GAME_VAR(void *, 0x0065FE28)   /* the manager of the goal positions (vtable slot 3) */
 #define SHAMAN_SECONDARY_NEXT  GAME_VAR(void *, 0x00A32A04)   /* the global whose +0x20 is passed to the second base's step */
 
@@ -161,7 +163,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
             int y = pos.FineY();
             int width = game::Landscape::Get().Size();
             uint16_t cell = ::game::Landscape::Get().ObjectStore()[y * width + x];
-            game::simulation::ObjectBase *obj = cell != 0 ? SHAMAN_OBJECT_TABLE[cell] : nullptr;
+            game::simulation::ObjectBase *obj = cell != 0 ? CObjectList::Instance()[cell] : nullptr;
             int tag = 0;
             bool manager = true;
             if (obj != nullptr && static_cast<uint8_t>(obj->kind) == 0x10) {
@@ -243,7 +245,7 @@ void CShamanRole::GoalEvent(void *object, int *event)
     if (type == 0x1C) {
         int id = event[3];
         goalFlyingId = id;
-        game::simulation::ObjectBase *obj = SHAMAN_OBJECT_TABLE[id];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[id];
         if (obj != nullptr && (obj->field14 & 0x4000000) == 0) {
             goalFlyingSerial = obj->serial;
             pos = 0;
@@ -356,7 +358,7 @@ uint8_t CShamanRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     (void)value;
     if (word20 != 0) {
-        game::simulation::ObjectBase *target = g_objects[word20];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
         if (target != nullptr)
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_RELEASE))(target, (int)settler->id);
     }
@@ -487,9 +489,6 @@ static T &TakeJobField(void *base, unsigned offset)
 {
     return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
 }
-
-/* the object table at 0x738A4C: the goal object of a word index (TakeJob reads it by the job word and by word +0x20) */
-static void *const *const kGoalObjectTable = reinterpret_cast<void *const *>(0x00738A4C);
 
 /* 0x4597F0 (slot 15, thiscall, one argument: the settler; ret 4; always returns 0): asks the own slot 16 (0x45D010)
    whether the settler is to be left alone (-1); when it is not, the settler's cell gives its record (the table at
@@ -628,8 +627,8 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         TakeJobField<uint8_t>(settler, 0x46) = 0xA;
         S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), static_cast<int8_t>(byte6));
         const int32_t settlerPos = settler->pos;
-        void *jobObject = kGoalObjectTable[static_cast<uint16_t>(word22)];
-        const int32_t targetPos = reinterpret_cast<game::simulation::ObjectBase *>(jobObject)->pos;
+        game::simulation::ObjectBase *jobObject = CObjectList::Instance()[static_cast<uint16_t>(word22)];
+        const int32_t targetPos = jobObject->pos;
         const int32_t dx = (targetPos & 0xFFFF) - (settlerPos & 0xFFFF);
         const int32_t dy = (targetPos >> 16) - (settlerPos >> 16);
         TakeJobField<uint8_t>(settler, 0x44) = static_cast<uint8_t>(S4R_HexDirection(dx, dy));
@@ -651,13 +650,13 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         const uint32_t cell = settler->CellIndex();
         GAME_VAR(uint16_t *, 0x00681E08)[cell] = 0;
         settler->field14 |= 0x8000;
-        void *object = kGoalObjectTable[static_cast<uint16_t>(word20)];
+        game::simulation::ObjectBase *object = CObjectList::Instance()[static_cast<uint16_t>(word20)];
         if (object == nullptr) {
             void **roleVtbl = *reinterpret_cast<void ***>(this);
             reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(roleVtbl[16])(this, settler, -1);
             break;
         }
-        switch (static_cast<uint8_t>(reinterpret_cast<game::simulation::ObjectBase *>(object)->kind)) {
+        switch (static_cast<uint8_t>(object->kind)) {
         case 2:
         case 4: {
             void **objVtbl = *reinterpret_cast<void ***>(object);
@@ -665,7 +664,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
             break;
         }
         case 8: {
-            void *sub = *reinterpret_cast<void **>(static_cast<uint8_t *>(object) + 0x58);
+            void *sub = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(object) + 0x58);
             void **subVtbl = *reinterpret_cast<void ***>(sub);
             reinterpret_cast<void (CC_THISCALL *)(void *, void *, int)>(subVtbl[19])(sub, object, settler->id);
             break;

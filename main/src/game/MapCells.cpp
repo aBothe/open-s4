@@ -12,7 +12,7 @@
  */
 #include "s4.h"
 #include "game/MapCells.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/Landscape.hpp"
 #include "game/CellIndex.hpp"
 #include "game/objects/ObjectKind.hpp"
@@ -24,7 +24,7 @@ ObjectBase *ObjectOnCell(CellIndex cell)
     uint16_t id = Landscape::Get().ObjectStore()[static_cast<uint32_t>(cell)];
     if (id == 0)
         return nullptr;
-    return g_objects[id];
+    return CObjectList::Instance()[id];
 }
 
 /* 0x40fc80 */

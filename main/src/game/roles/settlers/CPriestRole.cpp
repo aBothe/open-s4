@@ -14,7 +14,7 @@
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/roles/settlers/SettlerHelpers.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/RoleEvent.hpp"
@@ -27,6 +27,8 @@
 #include "game/roles/CEventHelper.hpp"
 #include "game/CSelection.hpp"
 #include "util/HexDistance.hpp"
+
+using game::simulation::CObjectList;
 
 /* event types of the priest (the event's +0x04) */
 #define PRIEST_EVENT_GOAL_CHECK  3     /* goal of an object: the settler goes to the event's flags, goal 0xC3 */
@@ -270,7 +272,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
 
     case PRIEST_STATE_OBJECT: {
         /* 0x452436: the object of the role (word at +0x20) is told the settler's id (slot 32); the target is cleared */
-        game::simulation::ObjectBase *target = g_objects[word20];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_STATE))(target, (int)settler->id);
         target3C = -1;
         return;
@@ -333,7 +335,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
         /* 0x4525CC: the goal of an object; when the object refuses, the settler gets the goal of its word 0C */
         int kind = settler->byte20 & 0xF;
         uint8_t *entry = GoalTable::Entry(kind, settler->word0C);
-        game::simulation::ObjectBase *target = g_objects[ev->objectId];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         int result = ((int (CC_THISCALL *)(void *, int, int))VFUNC(target, OBJECT_VT_CHECK))(target, 1, (int)settler->id);
         bool ok = result != 0 && (target->field14 & SETTLER_FLAG_0x3000000) != 0;
         if (!ok) {

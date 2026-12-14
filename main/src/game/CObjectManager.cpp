@@ -9,7 +9,7 @@
 /* game/CObjectManager.cpp - the object manager's calls of the release path (see CObjectManager.hpp). */
 #include "msvc6.h"
 #include "game/CObjectManager.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
@@ -47,7 +47,7 @@ void CObjectManager::RemoveFromTask(int task, int id)
             last.Add(1);
             msvc6::DequeIterator<uint16_t> removed;
             list->Erase(&removed, it, last);
-            g_objects[id]->field14 &= ~0x20000000;
+            CObjectList::Instance()[id]->field14 &= ~0x20000000;
             return;
         }
         it.Increment();

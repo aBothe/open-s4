@@ -15,6 +15,9 @@
 #include "game/FogRule.hpp"
 #include "game/FogCell.hpp"
 #include "game/FogRevealNode.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 using game::CFogging;
 using game::FogCell;
 using game::FogRule;
@@ -781,7 +784,7 @@ void CFogging::ObjectSightPass(int arg)
         return;
     }
     for (uint32_t i = cursor; i <= limit; i++) {
-        uint8_t *obj = (uint8_t *)GAME_VAR(uint32_t, 0x00738A4C + 4u * i);
+        uint8_t *obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[i]);
         if (obj != NULL)
             ObjectSight(obj, owner);
     }

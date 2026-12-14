@@ -11,17 +11,13 @@
 #include "game/ObjectFlag13D.hpp"
 #include "game/ObjectTaskArm.hpp"
 #include "game/astar/AStarTiling.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
 namespace {
 
 constexpr uintptr_t kEntityEventVtbl = 0x005C2524;
-
-ObjectBase *ObjectAt(uint32_t id)
-{
-    return reinterpret_cast<ObjectBase *const *>(0x00738A4C)[id];
-}
 
 }
 
@@ -47,7 +43,7 @@ bool ArmTask(void *self, void *target, void *second, uint8_t flag)
         chosen = reinterpret_cast<CCart *>(FindNearestObject(4, 5, nibble, col, row));
     } else {
         const uint32_t id = PendingOrCellIdFour(self, target);
-        chosen = (id != 0) ? reinterpret_cast<CCart *>(ObjectAt(id)) : reinterpret_cast<CCart *>(self);
+        chosen = (id != 0) ? reinterpret_cast<CCart *>(CObjectList::Instance()[id]) : reinterpret_cast<CCart *>(self);
     }
     if (chosen == nullptr)
         return false;

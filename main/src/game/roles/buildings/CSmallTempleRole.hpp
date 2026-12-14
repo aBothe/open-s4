@@ -64,7 +64,7 @@ public:
 
     /* the fields after the building role's 0x178 bytes */
     uint8_t  *entry;      /* +0x178: the building-type entry of the object, set by SetEntry (table 0x68CFB0, 0x350 bytes each) */
-    uint16_t  word17C;    /* +0x17C: the id of the object the role serves (the table index of ROLE_OBJECT_TABLE), set by the state code */
+    uint16_t  word17C;    /* +0x17C: the id of the object the role serves (its index in CObjectList), set by the state code */
     uint32_t  dword180;   /* +0x180: printed by the dump; written by the original state code (not rebuilt) */
 };
 

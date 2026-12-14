@@ -11,6 +11,9 @@
 #include "game/CFerrySearch.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 namespace game {
 
@@ -46,7 +49,7 @@ void *CFerrySearch::Find(int x, int y)
         if (id == 0) {
             continue;
         }
-        game::simulation::ObjectBase *obj = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4C)[id];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[id];
         /* the first occupied cell decides: the cast result is returned even when it is null */
         return FERRY_RTDYNAMICCAST(obj, 0, FERRY_SRC_TYPE, FERRY_DST_TYPE, 0);
     }

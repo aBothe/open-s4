@@ -22,6 +22,7 @@
 #include "game/roles/settlers/CSlaveRole.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
@@ -36,6 +37,8 @@
 #include "game/roles/RoleEvent.hpp"
 #include "game/roles/CCallReport.hpp"
 #include "game/objects/ObjectKind.hpp"
+
+using game::simulation::CObjectList;
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define ORIG_45A2E0  ((void (CC_THISCALL *)(void *))0x0045A2E0)   /* ret 0: the ISettlerRole destructor body (vtable 0x5C67A8) */
@@ -173,7 +176,7 @@ uint8_t CSlaveRole::Release(game::simulation::ObjectBase *settler, int value)
     ReleaseCellFlag();
     if (word20 != 0) {
         S4R_Trace(SLAVE_TEXT_FREEING, (int)settler->id, (int)word20);
-        game::simulation::ObjectBase *target = g_objects[word20];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
         if (target != nullptr)
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_RELEASE))(target, (int)settler->id);
     }
@@ -451,7 +454,7 @@ void CSlaveRole::ReleaseTarget(game::simulation::ObjectBase *settler)
     static_cast<game::simulation::CObjectManager *>(game::simulation::CObjectManager::Current())
         ->RemoveFromTask(task, settler->id);
 
-    game::simulation::ObjectBase *target = g_objects[word20];
+    game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
     if (target == nullptr) {
         game::simulation::ReleaseObjectInCell(settler);
         return;
@@ -621,7 +624,7 @@ bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
     uint16_t targetId = word20;
     if (targetId == 0)
         return false;
-    game::simulation::ObjectBase *building = g_objects[targetId];
+    game::simulation::ObjectBase *building = CObjectList::Instance()[targetId];
     if (building == nullptr || building->kind != game::simulation::ObjectKind::Building || building->word0C != BUILDING_TYPE_SPIRAL)
         return false;
     game::simulation::CBuilding *bld = static_cast<game::simulation::CBuilding *>(building);
@@ -691,7 +694,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
     case 1: /* 0x45AA12: an object goal; a building target gives the settler its goal 1 */
         ReleaseCellFlag();
         if (word20 != 0) {
-            game::simulation::ObjectBase *target = g_objects[word20];
+            game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
             if (target == nullptr || target->kind != game::simulation::ObjectKind::Building)
                 break;
             SetTarget(settler, static_cast<int>(*reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(target) + 0x50)));
@@ -703,7 +706,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
 
     case 2: /* 0x45AA7D: a second object goal. Bug of the original kept: the object is used without a null or a kind check. */
         if (word20 != 0) {
-            game::simulation::ObjectBase *target = g_objects[word20];
+            game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
             SetTarget(settler, static_cast<int>(*reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(target) + 0x48)));
             game::roles::GoalTable::SendIndexed(settler, 0);
         } else {

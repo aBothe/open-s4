@@ -1,7 +1,7 @@
 /* game/FlyingEntityBuckets.cpp - the flying entities by owner and sub-kind (see FlyingEntityBuckets.hpp) */
 #include "s4.h"
 #include "game/FlyingEntityBuckets.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "util/HexDistance.hpp"
 
 namespace game {
@@ -16,7 +16,7 @@ int FlyingEntityBuckets::FindNearest(int owner, int sub, int x, int y, unsigned 
     if (id == 0)
         return 0;
     do {
-        ObjectBase *object = g_objects[id];
+        ObjectBase *object = CObjectList::Instance()[id];
         const uint32_t pos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(object) + 0x18);
         const int objX = static_cast<int>(pos & 0xFFFF);
         const int objY = static_cast<int>(static_cast<int16_t>(pos >> 16));

@@ -6,7 +6,7 @@
 
 namespace game::simulation {
 
-/* 0x47A240 (thiscall, one argument; ret 4): for each node in order, the object of its id (g_objects) gets its virtual slot 20
+/* 0x47A240 (thiscall, one argument; ret 4): for each node in order, the object of its id (CObjectList) gets its virtual slot 20
    (+0x50) called with the argument. There is no null check on the object (the original dereferences it). */
 void NotifyObjectIdsSlot20(void *list, uint32_t arg);
 

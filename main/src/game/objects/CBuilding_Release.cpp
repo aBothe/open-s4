@@ -17,17 +17,17 @@
 #include "game/CObjectManager.hpp"
 #include "game/CSelection.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
-#define RELEASE_OBJECT_TABLE   ((ObjectBase **)0x00738A4C)
 #define RELEASE_CELL_WORDS     (*(uint16_t **)0x00681E08)     /* one word per cell: the object id of the cell */
 #define RELEASE_SELECTION      ((void *)0x00794B98)           /* the selection object (CLogic.cpp g_selection) */
 
 /* 0x462AE0 (thiscall, one stack argument: the table index; ret 4) */
 void CBuilding::ReleaseSettler(unsigned index)
 {
-    ObjectBase *settler = RELEASE_OBJECT_TABLE[index];
+    ObjectBase *settler = CObjectList::Instance()[index];
 
     /* 0x526040 (cdecl, the settler as the argument): CWalking::UnregisterIfListed, rebuilt and hooked elsewhere */
     S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(settler));

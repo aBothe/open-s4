@@ -6,12 +6,14 @@
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/buildings/CProductionBuildingRole.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
+
+using game::simulation::CObjectList;
 
 /* game globals and the constants of the type table */
 #define PRODUCTION_TYPE_ID    GAME_VAR(int, 0x0062921C)   /* the role's type id (slot 0) */
@@ -136,7 +138,7 @@ uint32_t CProductionBuildingRole::FindInSecondList(int kind)
         return 0;
     unsigned count = WordCount(listB, listBEnd);
     for (unsigned i = 0; i < count; i++) {
-        game::simulation::ObjectBase *obj = g_objects[listB[i]];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[listB[i]];
         if (((int (CC_THISCALL *)(void *))VFUNC(obj, PRODUCTION_VCALL_KIND_SLOT))(obj) == kind)
             return listB[i];
     }
@@ -149,7 +151,7 @@ uint32_t CProductionBuildingRole::FindInEitherList(int kind)
     if (listB != nullptr) {
         unsigned count = WordCount(listB, listBEnd);
         for (unsigned i = 0; i < count; i++) {
-            game::simulation::ObjectBase *obj = g_objects[listB[i]];
+            game::simulation::ObjectBase *obj = CObjectList::Instance()[listB[i]];
             if (((int (CC_THISCALL *)(void *))VFUNC(obj, PRODUCTION_VCALL_KIND_SLOT))(obj) == kind)
                 return listB[i];
         }
@@ -157,7 +159,7 @@ uint32_t CProductionBuildingRole::FindInEitherList(int kind)
     if (listA != nullptr) {
         unsigned count = WordCount(listA, listAEnd);
         for (unsigned i = 0; i < count; i++) {
-            game::simulation::ObjectBase *obj = g_objects[listA[i]];
+            game::simulation::ObjectBase *obj = CObjectList::Instance()[listA[i]];
             if (((int (CC_THISCALL *)(void *))VFUNC(obj, PRODUCTION_VCALL_KIND_SLOT))(obj) == kind)
                 return listA[i];
         }
@@ -172,7 +174,7 @@ void CProductionBuildingRole::SetListMarks(int unused, bool set)
     if (listA != nullptr) {
         unsigned count = WordCount(listA, listAEnd);
         for (unsigned i = 0; i < count; i++) {
-            game::simulation::ObjectBase *obj = g_objects[listA[i]];
+            game::simulation::ObjectBase *obj = CObjectList::Instance()[listA[i]];
             if (set)
                 obj->field14 |= PRODUCTION_OBJECT_FLAG_MARK;
             else
@@ -182,7 +184,7 @@ void CProductionBuildingRole::SetListMarks(int unused, bool set)
     if (listB != nullptr) {
         unsigned count = WordCount(listB, listBEnd);
         for (unsigned i = 0; i < count; i++) {
-            game::simulation::ObjectBase *obj = g_objects[listB[i]];
+            game::simulation::ObjectBase *obj = CObjectList::Instance()[listB[i]];
             if (set)
                 obj->field14 |= PRODUCTION_OBJECT_FLAG_MARK;
             else

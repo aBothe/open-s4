@@ -17,7 +17,7 @@
 #include "msvc6.h"
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/ObjectKind.hpp"
 
@@ -42,7 +42,7 @@ static_assert(sizeof(PassengerTask) == 0x18, "PassengerTask is 0x18 bytes");
 /* 0x470230 (thiscall; see IFlyingEntity.hpp) */
 bool IFlyingEntity::AddPassenger(uint32_t id)
 {
-    ObjectBase *settler = g_objects[id];
+    ObjectBase *settler = CObjectList::Instance()[id];
     if (settler == nullptr || settler->kind != ObjectKind::Settler || ((uint32_t)settler->field14 & 0x4000000u) != 0)
         return false;
 
@@ -87,7 +87,7 @@ void IFlyingEntity::UnloadPassengers()
 
     while (passengers.Size() != 0) {
         const FlyingPassenger entry = passengers.last[-1];
-        ObjectBase *settler = g_objects[entry.id];
+        ObjectBase *settler = CObjectList::Instance()[entry.id];
         if (settler != nullptr && settler->kind == ObjectKind::Settler && (uint32_t)settler->serial == entry.serial) {
             /* the step: (heading + 3) % 6 with a signed heading (idiv truncates), an index of the table at 0x66E70C */
             const int index = ((int)heading + 3) % 6;

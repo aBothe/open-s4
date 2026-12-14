@@ -9,6 +9,9 @@
 #include "game/MapCellRelease.hpp"
 #include "game/OwnedMembersRelease.hpp"
 #include "game/MapObjectMgrKill.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 namespace game {
 
@@ -94,7 +97,7 @@ void PushFrontRecord(Record16 *R, uint16_t id)
 /* 0x476070 (thiscall, two stack arguments; ret 8) */
 void KillObjectMgr(void *mgr, uint32_t id, int attacker)
 {
-    uint8_t *o = ((uint8_t *const *)0x00738A4C)[id];
+    uint8_t *o = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
     uint32_t kind = o[0xA];
     uint32_t type = *(uint16_t *)(o + 0xC);
 

@@ -5,12 +5,14 @@
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/IBuildingRole.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
+
+using game::simulation::CObjectList;
 
 /* game globals */
 #define ROLE_TICK_PTR     GAME_VAR(int *, 0x00A326C0)     /* the game type object: its first field is the tick */
@@ -158,7 +160,7 @@ void IBuildingRole::Init()
     active = 1;
     flag05 = 0;
     targetId = 0;
-    g_objects[owner]->SetTaskByManager(1); /* 0x470C70 */
+    CObjectList::Instance()[owner]->SetTaskByManager(1); /* 0x470C70 */
     byte1D = 0;
 }
 

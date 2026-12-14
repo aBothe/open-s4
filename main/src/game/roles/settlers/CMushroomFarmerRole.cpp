@@ -12,10 +12,12 @@
 #include "s4.h"
 #include "game/roles/settlers/CMushroomFarmerRole.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
+
+using game::simulation::CObjectList;
 
 #define MUSHROOM_STATE_AT_END   0x11       /* the role state set by the queue step when the list has no next entry */
 
@@ -63,7 +65,7 @@ uint8_t CMushroomFarmerRole::Release(game::simulation::ObjectBase *settler, int 
 {
     (void)value; /* the original never reads the value */
     if (word20 != 0) {
-        game::simulation::ObjectBase *target = g_objects[word20];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, 16))(target, settler->id);
     }
     ((void (CC_THISCALL *)(void *))VFUNC(settler, SETTLER_VT_RELEASE_CALLBACK))(settler);
@@ -104,7 +106,7 @@ void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
 
     if (state == 0x10) {
         if (word22 != 0) {
-            game::simulation::ObjectBase *target = g_objects[word22];
+            game::simulation::ObjectBase *target = CObjectList::Instance()[word22];
             ((void (CC_THISCALL *)(void *, int))VFUNC(target, 8))(target, 1); /* SubHealth(1) */
         }
     } else {

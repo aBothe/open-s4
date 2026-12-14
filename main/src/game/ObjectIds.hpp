@@ -1,20 +1,9 @@
-/* game/ObjectIds.hpp - the ids of the shared object table (0x738A4C, one pointer per id), see s4.h */
+/* game/ObjectIds.hpp - the ids of the shared object list (CObjectList.hpp): registration and allocation */
 #ifndef S4R_OBJECTIDS_HPP
 #define S4R_OBJECTIDS_HPP
 
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
-
-namespace game::simulation {
-
-/* the shared object table: one ObjectBase pointer per object id (ids are 16-bit), 0 = no object. It is at 0x738A4C; the
-   highest ids are kept after it, at 0x778A50 and 0x778A54 (RegisterObject). Code that reads a kind's fields by offset casts
-   the element to a byte pointer. */
-typedef ObjectBase *ObjectTable[0x10000];
-
-}
-
-#define g_objects (*(game::simulation::ObjectTable *)0x00738A4C)
 
 namespace game::simulation {
 

@@ -27,6 +27,9 @@
 #include "game/MapCells.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 using game::CGameType;
 using game::simulation::CStatistic;
 using game::simulation::CLogic;
@@ -185,7 +188,7 @@ void CLogic::UpdateCursor()
             engine::IGfxEngine::Current()->SetCursorShape(true, 0);
         return;
     }
-    ObjectBase *obj = g_objects[*first];
+    ObjectBase *obj = CObjectList::Instance()[*first];
     if (!obj) {
         if (engine::IGfxEngine::Current()->GetCursorShape() != 0)
             engine::IGfxEngine::Current()->SetCursorShape(true, 0);
@@ -218,7 +221,7 @@ void CLogic::UpdateCursor()
         return;
     }
     /* another object: the cursor of the object it refers to (+8) if that is of kind 2 or 4 */
-    if (ObjectBase *target = g_objects[obj->id]) {
+    if (ObjectBase *target = CObjectList::Instance()[obj->id]) {
         if (target->kind == ObjectKind::VehicleAlt || target->kind == ObjectKind::Vehicle) {
             unsigned flags = (unsigned)target->field14;
             if (flags & 0x4000)

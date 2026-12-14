@@ -12,12 +12,14 @@
 #include "s4.h"
 #include "game/roles/settlers/CGardenerRole.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/ObjectKind.hpp"
+
+using game::simulation::CObjectList;
 
 #define GARDENER_START_FLAGS   0x32000    /* the settler flags Start sets (the original's `or edx, 0x32000`) */
 
@@ -174,7 +176,7 @@ void *CGardenerRole::NewTask(game::simulation::ObjectBase *settler)
 void CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     if (word22 != 0) {
-        game::simulation::ObjectBase *obj = g_objects[word22];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[word22];
         if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject &&
             *(reinterpret_cast<uint8_t *>(obj) + 0x44) == 0) {
             int x = obj->pos.FineX();

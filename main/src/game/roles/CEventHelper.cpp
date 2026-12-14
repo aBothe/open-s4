@@ -13,6 +13,9 @@
 #include "game/roles/RoleEvent.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/CFerrySearch.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 namespace game {
 namespace roles {
@@ -26,7 +29,6 @@ namespace {
 /* 0x466840 (thiscall on the ferry, one argument: the settler's id; ret 4): the check that takes the event */
 #define HELPER_CHECK_466840  ((int (CC_THISCALL *)(void *, int))0x00466840)
 /* the object table: ObjectBase pointers indexed by id */
-#define HELPER_OBJECTS       ((game::simulation::ObjectBase *const *)0x00738A4C)
 
 }
 
@@ -51,7 +53,7 @@ bool CEventHelper::Take(ISettlerRole *self, game::simulation::ObjectBase *settle
     if (self->word20 == 0) {
         return false;
     }
-    void *target = HELPER_RTDYNAMICCAST(HELPER_OBJECTS[self->word20], 0, HELPER_SRC_TYPE, HELPER_DST_TYPE, 0);
+    void *target = HELPER_RTDYNAMICCAST(CObjectList::Instance()[self->word20], 0, HELPER_SRC_TYPE, HELPER_DST_TYPE, 0);
     if (target != nullptr) {
         ((void(CC_THISCALL *)(void *, int))VFUNC(target, 31))(target, settler->id);
         ((void(CC_THISCALL *)(void *, int))VFUNC(target, 16))(target, settler->id);

@@ -2,6 +2,7 @@
 #include "msvc6.h"
 #include "util/GameHeap.hpp"
 #include "game/ObjectIdList.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
@@ -24,11 +25,6 @@ IdList *AsList(void *list)
     return static_cast<IdList *>(list);
 }
 
-void *ObjectOf(uint32_t id)
-{
-    return reinterpret_cast<void *const *>(0x00738A4C)[id];
-}
-
 }
 
 /* 0x47A240 (thiscall, one argument; ret 4) */
@@ -37,7 +33,7 @@ void NotifyObjectIdsSlot20(void *list, uint32_t arg)
     IdList *l = AsList(list);
     IdNode *end = l->head;
     for (IdNode *n = end->next; n != end; n = n->next) {
-        void *obj = ObjectOf(n->id);
+        void *obj = CObjectList::Instance()[n->id];
         void **vtbl = *reinterpret_cast<void ***>(obj);
         ((void (CC_THISCALL *)(void *, uint32_t))vtbl[20])(obj, arg);
     }
@@ -50,7 +46,7 @@ void NotifyObjectIdsAndClear(void *list)
     IdNode *head = l->head;
     for (IdNode *n = head->next; n != head; n = n->next) {
         const int32_t id = static_cast<int32_t>(n->id);
-        void *obj = (id > 0) ? ObjectOf(static_cast<uint32_t>(id)) : nullptr;
+        void *obj = (id > 0) ? CObjectList::Instance()[static_cast<uint32_t>(id)] : nullptr;
         if (obj != nullptr) {
             void **vtbl = *reinterpret_cast<void ***>(obj);
             ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))vtbl[17])(obj, 0u, 0u);

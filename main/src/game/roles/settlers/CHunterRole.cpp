@@ -13,7 +13,7 @@
 #include "game/CPileManager.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/CPileManager.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/CPileManager.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/CPileManager.hpp"
@@ -23,6 +23,8 @@
 #include "game/CPileManager.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/CPileManager.hpp"
+
+using game::simulation::CObjectList;
 
 
 /* event types of the role (the event's +0x04) */
@@ -49,7 +51,7 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
 
     if (ev->type == ROLE_EVENT_OBJECT) {
         uint8_t *entry = GoalTable::Entry(kind, word0C);
-        game::simulation::ObjectBase *target = g_objects[ev->objectId];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         word20 = target->id;
         if (!CheckGoal(settler))
             return;

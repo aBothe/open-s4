@@ -23,6 +23,9 @@
 #include "util/DwordVector.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 namespace game {
 namespace animals {
@@ -91,7 +94,7 @@ void CAnimalManager::Initialise()
                         uint16_t id = ::game::Landscape::Get().ObjectStore()[cy * width + cx];
                         if (id == 0)
                             continue;
-                        game::simulation::ObjectBase *obj = g_objects[id];
+                        game::simulation::ObjectBase *obj = CObjectList::Instance()[id];
                         if (obj == 0)
                             continue;
                         uint16_t type = obj->word0C;
@@ -125,7 +128,7 @@ void CAnimalManager::Initialise()
 
     /* the animal objects: those of the animal flag (0x80) and not of the flag 0x4000000 */
     for (int k = 0; k < OBJECT_LAST; k++) {
-        game::simulation::ObjectBase *obj = g_objects[k + 1];   /* the table from index 1 */
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[k + 1];   /* the table from index 1 */
         if (obj == 0)
             continue;
         if (obj->kind != game::simulation::ObjectKind::Animal)

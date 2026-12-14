@@ -45,10 +45,9 @@
 #define AI_KIND_RECORD_TABLE     0x007D89B0
 #define AI_KIND_RECORD_STRIDE    0x58
 
-/* the object table by id (0x738A4C, a pointer per id; id 0 is none) and its fields: the value at +4 (0x508230), the
+/* the fields of an object of the object list (CObjectList): the value at +4 (0x508230), the
    nibble of +0x20 (0x5083A0), the flags at +0x14 with 0x3000000 (0x508330), the packed position at +0x18 (0x5082E0) and
    at +0x4C (0x508AB0, whose type byte at +0xA is 8) */
-#define AI_OBJECT_TABLE          0x00738A4C
 
 /* the sync trace ring (CTraceRing.hpp): the attack's trace lines are written into it (0x65D588) */
 #define AI_TRACE_RING            GAME_VAR(util::CTraceRing *, 0x0065D588)

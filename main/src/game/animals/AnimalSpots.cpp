@@ -15,6 +15,9 @@
 #include "s4.h"
 #include "game/Landscape.hpp"
 #include "game/animals/AnimalSpots.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 namespace game {
 namespace animals {
@@ -98,8 +101,8 @@ bool MatchesCell(int test, int x, int y)
             for (int row = 0; row < 0x10; row++) {
                 int mapIdx = (row + y * 0x10) * game::Landscape::Get().Size() + col + x * 0x10;
                 unsigned id = ::game::Landscape::Get().ObjectStore()[mapIdx];
-                if (id != 0 && g_objects[id] != 0) {
-                    uint16_t type = g_objects[id]->word0C;
+                if (id != 0 && CObjectList::Instance()[id] != 0) {
+                    uint16_t type = CObjectList::Instance()[id]->word0C;
                     if (IsAnimalTypeId(type))
                         return true;
                 }

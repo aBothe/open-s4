@@ -33,7 +33,7 @@
 #include "game/objects/CCart.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/EntityTask.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/CObjectManager.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/CPileManager.hpp"
@@ -306,7 +306,7 @@ int32_t CCart::GetPending138() const
 /* the object of an id when it is a building (kind 8, ObjectKind::Building), else null: the original's test of the table entry */
 static ObjectBase *BuildingOf(int32_t id)
 {
-    ObjectBase *obj = g_objects[static_cast<uint32_t>(id)];
+    ObjectBase *obj = CObjectList::Instance()[static_cast<uint32_t>(id)];
     if (obj != nullptr && obj->kind == ObjectKind::Building)
         return obj;
     return nullptr;
@@ -505,7 +505,7 @@ void CCart::ReleaseGarrison()
         if (garrisonSlots.first == nullptr || index >= garrisonSlots.Size())
             break;
         const game::garrison::CGarrisonSlot &slot = garrisonSlots.first[index];
-        ObjectBase *entity = g_objects[slot.word8];
+        ObjectBase *entity = CObjectList::Instance()[slot.word8];
 
         if (slot.flag4 != 0) {
             /* two tasks one hex step from the cart: a leave (type 0x19) and a carry (type 0x11, sub-type 0xD) */
@@ -683,7 +683,7 @@ CC_THISCALL void S4R_CCart_RefreshSectorLink(game::simulation::CCart *self)
 void game::simulation::CCart::ReleaseAndNotifyBuilding()
 {
     if (objectIdB != 0) {
-        ObjectBase *building = g_objects[static_cast<uint32_t>(objectIdB)];
+        ObjectBase *building = CObjectList::Instance()[static_cast<uint32_t>(objectIdB)];
         if (building != nullptr && building->kind == ObjectKind::Building) {
             /* 0x43C6B0 is thiscall (ret 8): its `this` is the building's +0x58 value (the original loads it into ecx), and its
                callees use that ecx as their object. */

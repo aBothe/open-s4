@@ -13,11 +13,13 @@
 #include "game/jobs/CJobRecord.hpp"
 #include "game/jobs/CJobRecordList.hpp"
 #include "game/jobs/CJobGate.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 namespace game::jobs {
 
 /* the object table (one ObjectBase pointer per id; 0 = none) and its last index (0x778A50, s4.h / ObjectIds) */
-#define JOB_OBJECT_TABLE  ((game::simulation::ObjectBase **)0x00738A4C)
 #define JOB_LAST_INDEX    (*(uint32_t *)0x00778A50)
 
 /* 0x466C10 (thiscall; ret 8) */
@@ -43,7 +45,7 @@ bool CJobGate::Assign(unsigned index)
 {
     if (index > JOB_LAST_INDEX)
         return false;
-    game::simulation::ObjectBase *obj = JOB_OBJECT_TABLE[index];
+    game::simulation::ObjectBase *obj = CObjectList::Instance()[index];
     if (obj == nullptr)
         return false;
 

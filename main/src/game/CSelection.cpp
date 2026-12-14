@@ -10,6 +10,9 @@
 #include "s4.h"
 #include "game/CSelection.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 namespace game {
 
@@ -19,7 +22,7 @@ void CSelection::RemoveId(int id)
     if (id <= 0) {
         return;
     }
-    simulation::ObjectBase *obj = reinterpret_cast<simulation::ObjectBase *const *>(0x00738A4C)[id];
+    simulation::ObjectBase *obj = CObjectList::Instance()[id];
     if (obj != nullptr) {
         obj->field14 &= ~0x600;
     }

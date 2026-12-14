@@ -4,12 +4,14 @@
 #include "s4.h"
 #include "game/roles/settlers/CDiggerRole.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
+
+using game::simulation::CObjectList;
 
 /* role states (the state byte +0x04 of the role; LogicUpdate's jump table: 7, 10, 16, 17, 24 run, the others return) */
 #define DIGGER_STATE_GOAL_WALK    6     /* the walk to the goal is done; the base step runs (GetJob) */
@@ -169,7 +171,7 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     case DIGGER_STATE_FIND_CELL: {
         Byte2E() = 1;
-        game::simulation::ObjectBase *target = g_objects[word20];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
         void *manager = ManagerOf(target);
         int c1 = target->CellIndex();
         int size = ROLE_MAP_SIZE;
@@ -197,7 +199,7 @@ void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         return;
 
     case DIGGER_STATE_GOAL: {
-        game::simulation::ObjectBase *target = g_objects[word20];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
         void *manager = ManagerOf(target);
         ByteAt(settler, 0x46) = 0xA;
         /* the manager's slot 19 gets the target and the settler's id (the call order of the original) */
@@ -217,7 +219,7 @@ void CDiggerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
     switch (ev->type) {
     case DIGGER_EVENT_OBJECT: {
         Byte2E() = 0;
-        game::simulation::ObjectBase *target = g_objects[ev->objectId];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         if ((target->field14 & DIGGER_OBJECT_FLAG_1000) == 0)
             return;
         SetTarget(settler, target->pos);
@@ -242,7 +244,7 @@ void CDiggerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
 uint8_t CDiggerRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     if (word20 != 0) {
-        game::simulation::ObjectBase *target = g_objects[word20];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
         void *manager = ManagerOf(target);
         if (((int (CC_THISCALL *)(void *))VFUNC(manager, 28))(manager) == 0)
             ORIG_42C3B0(manager, settler->id);

@@ -43,6 +43,9 @@ using game::CGameType;
 using game::simulation::CStatistic;
 using game::simulation::ObjectBase;
 #include "util/Ftol.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 /* trace ring at *0x65D588: int next (negative = off), then 0x800 entries of 0x18 bytes */
 typedef STraceEntry TraceEntry; /* CTraceRing.hpp */
@@ -233,7 +236,7 @@ static void ViewOnStoredCell()
 
 void CC_CDECL S4R_UpdateCamera()
 {
-    ObjectBase *obj = g_objects[g_followId];
+    ObjectBase *obj = CObjectList::Instance()[g_followId];
     int   tag = obj ? obj->serial : 0;
     if (tag != g_followTag || !obj || !obj->serial) {
         ViewOnStoredCell();

@@ -30,12 +30,14 @@
 #include "game/movement/WalkKinds.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/CellIndex.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 namespace game {
 namespace movement {
 
 /* the tables of the cells and of the objects (the same addresses as in CWalking.cpp) */
-#define WALK_OBJECT_TABLE ((void *const *)0x00738A4C)  /* by the cost word of a cell: the object (MovingEntity) */
 #define WALK_CELL_FLAGS_TABLE (*(uint8_t **)0x00681CF0)
 #define WALK_CELL_COST_TABLE  (*(uint16_t **)0x00681E08)
 #define WALK_CELL_RECORD_TABLE (*(uint16_t **)0x00681DFC)
@@ -96,7 +98,7 @@ static bool WaypointNear(CWalking *w, game::MapPosition arg)
     int cost = WALK_CELL_COST_TABLE[cell];
     if (cost == 0)
         return false;
-    game::simulation::MovingEntity *entity = reinterpret_cast<game::simulation::MovingEntity *>(WALK_OBJECT_TABLE[cost]);
+    game::simulation::MovingEntity *entity = static_cast<game::simulation::MovingEntity *>(CObjectList::Instance()[cost]);
     if (entity == 0)
         return false;
     CWalking *other = entity->walker;

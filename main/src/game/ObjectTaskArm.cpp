@@ -1,4 +1,4 @@
-/* game/ObjectTaskArm.cpp - the task arming functions and the kind handlers (see the header). The object is g_objects[id] (the
+/* game/ObjectTaskArm.cpp - the task arming functions and the kind handlers (see the header). The object is CObjectList::Instance()[id] (the
    table at 0x738A4C). The original reads the fields of a null object when the table entry is missing or of the wrong kind;
    that is kept as the original's behaviour (unverified in the game, see the README rows). */
 #include "game/Landscape.hpp"
@@ -8,14 +8,11 @@
 #include "game/KeyPairList.hpp"
 #include "game/TaskOwnerFields.hpp"
 #include "game/objects/CCart.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 namespace {
-
-/* the object table: the object pointer of an id (0x738A4C) */
-void *ObjectOf(unsigned id)
-{
-    return reinterpret_cast<void *const *>(0x00738A4C)[id];
-}
 
 /* the object that gets the value: the object of the id when its kind (byte +0xA) is 2 or 4, else null */
 void *TaskTargetOf(void *object)
@@ -29,7 +26,7 @@ void *TaskTargetOf(void *object)
 /* the kind-1 object of an id, else null */
 void *KindOneOf(unsigned id)
 {
-    void *object = ObjectOf(id);
+    void *object = CObjectList::Instance()[id];
     if (object == nullptr)
         return nullptr;
     return (*(static_cast<uint8_t *>(object) + 0xA) == 1) ? object : nullptr;
@@ -38,7 +35,7 @@ void *KindOneOf(unsigned id)
 /* the kind-8 object of an id, else null */
 void *KindEightOf(unsigned id)
 {
-    void *object = ObjectOf(id);
+    void *object = CObjectList::Instance()[id];
     if (object == nullptr)
         return nullptr;
     return (*(static_cast<uint8_t *>(object) + 0xA) == 8) ? object : nullptr;
@@ -61,7 +58,7 @@ void ArmObjectTaskA(void *self, unsigned id)
     uint8_t *s = static_cast<uint8_t *>(self);
     s[0x27C] = 1;
     *reinterpret_cast<uint32_t *>(s + 0x278) = id;
-    SetDwordB8(TaskTargetOf(ObjectOf(id)), 4);
+    SetDwordB8(TaskTargetOf(CObjectList::Instance()[id]), 4);
 }
 
 /* 0x43F810 (thiscall, the id; ret 4) */
@@ -70,14 +67,14 @@ void ArmObjectTaskB(void *self, unsigned id)
     uint8_t *s = static_cast<uint8_t *>(self);
     s[0x27D] = 1;
     *reinterpret_cast<uint32_t *>(s + 0x280) = id;
-    SetDwordB8(TaskTargetOf(ObjectOf(id)), 3);
+    SetDwordB8(TaskTargetOf(CObjectList::Instance()[id]), 3);
 }
 
 /* 0x43FEE0 (thiscall, the id; ret 4). The original calls the getter 0x468BD0 twice (for the value-2 test and, when that fails,
    for the value-1 test). The getter has no side effects and nothing writes +0xB8 in between, so one read gives the same result. */
 void HandleKindOne(void *self, unsigned id)
 {
-    void *target = TaskTargetOf(ObjectOf(id));
+    void *target = TaskTargetOf(CObjectList::Instance()[id]);
     KeyPairRemove(self, id, 1);
     uint32_t state = GetDwordB8(target);
     if (state == 2)
@@ -117,7 +114,7 @@ void ArmPendingA(void *self, unsigned id)
     uint8_t *s = static_cast<uint8_t *>(self);
     s[0x294] = 1;
     *reinterpret_cast<uint32_t *>(s + 0x290) = id;
-    reinterpret_cast<CCart *>(TaskTargetOf(ObjectOf(id)))->SetPending138(4);
+    reinterpret_cast<CCart *>(TaskTargetOf(CObjectList::Instance()[id]))->SetPending138(4);
 }
 
 /* 0x440C10 (thiscall, the id; ret 4) */
@@ -126,7 +123,7 @@ void ArmPendingB(void *self, unsigned id)
     uint8_t *s = static_cast<uint8_t *>(self);
     s[0x295] = 1;
     *reinterpret_cast<uint32_t *>(s + 0x298) = id;
-    reinterpret_cast<CCart *>(TaskTargetOf(ObjectOf(id)))->SetPending138(3);
+    reinterpret_cast<CCart *>(TaskTargetOf(CObjectList::Instance()[id]))->SetPending138(3);
 }
 
 /* 0x4401A0 (thiscall, one argument; ret 4) */
@@ -140,7 +137,7 @@ uint32_t CellObjectIdOf(void *object)
     const uint32_t id = cells[width * row + column];
     if (id == 0)
         return 0;
-    const uint8_t *found = static_cast<const uint8_t *>(ObjectOf(id));
+    const uint8_t *found = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[id]);
     if (found[0xA] != 1 || *reinterpret_cast<const uint16_t *>(found + 0xC) != 0x3C)
         return 0;
     return id;
@@ -179,7 +176,7 @@ uint32_t PendingOrCellIdFour(void *self, void *object)
     const uint32_t id = cells[width * row + column];
     if (id == 0)
         return 0;
-    const uint8_t *found = static_cast<const uint8_t *>(ObjectOf(id));
+    const uint8_t *found = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[id]);
     if (found[0xA] != 4 || *reinterpret_cast<const uint16_t *>(found + 0xC) != 5)
         return 0;
     return id;
@@ -194,7 +191,7 @@ bool HasPendingOrCellIdFour(void *self, void *object)
 /* 0x4410C0 (thiscall, the id; ret 4) */
 void HandleKindThree(void *self, unsigned id)
 {
-    void *target = TaskTargetOf(ObjectOf(id));
+    void *target = TaskTargetOf(CObjectList::Instance()[id]);
     KeyPairRemove(self, id, 3);
     const int32_t state = reinterpret_cast<CCart *>(target)->GetPending138();
     if (state == 2)

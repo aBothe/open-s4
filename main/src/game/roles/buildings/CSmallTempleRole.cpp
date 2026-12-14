@@ -7,10 +7,12 @@
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CSmallTempleRole.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/RoleConstants.hpp"
+
+using game::simulation::CObjectList;
 
 /* game globals and the original functions still called (their stack cleanup as in the disassembly) */
 #define SMALLTEMPLE_TYPE_ID    GAME_VAR(int, 0x006293DC)   /* the role's type id (slot 0) */
@@ -79,7 +81,7 @@ void CSmallTempleRole::SetEntry(game::simulation::ObjectBase *obj)
 void CSmallTempleRole::SetFlag10(int unused, bool on)
 {
     (void)unused;
-    game::simulation::ObjectBase *target = g_objects[word17C];
+    game::simulation::ObjectBase *target = CObjectList::Instance()[word17C];
     if (on)
         target->field14 |= 0x10;
     else

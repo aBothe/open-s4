@@ -10,7 +10,9 @@
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/objects/CMapObject.hpp"
 #include "game/objects/MovingEntity.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 using game::ecosector::CEcoSector;
 using game::simulation::CMapObject;
 using game::simulation::MovingEntity;
@@ -33,7 +35,7 @@ void CEcoSector::Push(int slot, unsigned id)
     obj->previousSectorListId = 0;
     unsigned head = slotHead[slot];
     if (head)
-        ((game::simulation::MovingEntity *)g_objects[head])->previousSectorListId = (uint16_t)id;
+        ((game::simulation::MovingEntity *)CObjectList::Instance()[head])->previousSectorListId = (uint16_t)id;
     obj->nextSectorListId = (uint16_t)head;
     slotHead[slot] = (uint16_t)id;
     obj->field14 = (int)((uint32_t)obj->field14 | 0x40u);
@@ -42,14 +44,14 @@ void CEcoSector::Push(int slot, unsigned id)
 /* 0x49A7E0 (ret 4) */
 void CEcoSector::Remove(unsigned id)
 {
-    game::simulation::MovingEntity *obj = (game::simulation::MovingEntity *)g_objects[id];
+    game::simulation::MovingEntity *obj = (game::simulation::MovingEntity *)CObjectList::Instance()[id];
     uint16_t prev = obj->previousSectorListId, next = obj->nextSectorListId;
     if (prev)
-        ((game::simulation::MovingEntity *)g_objects[prev])->nextSectorListId = next;
+        ((game::simulation::MovingEntity *)CObjectList::Instance()[prev])->nextSectorListId = next;
     else
         slotHead[obj->word0C] = next;
     if (next)
-        ((game::simulation::MovingEntity *)g_objects[next])->previousSectorListId = prev;
+        ((game::simulation::MovingEntity *)CObjectList::Instance()[next])->previousSectorListId = prev;
     obj->nextSectorListId = 0;
     obj->previousSectorListId = 0;
     obj->field14 = (int)((uint32_t)obj->field14 & ~0x40u);

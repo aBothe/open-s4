@@ -15,6 +15,7 @@
 #include "game/MapPosition.hpp"
 #include "game/astar/CAStar64.hpp"
 #include "util/HexDistance.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::astar {
 
@@ -29,12 +30,6 @@ const int CAStar64::kTurnCost[6] = { 0, 1, 2, 3, 3, 2 };
 static unsigned SettlerIdOf(unsigned id)
 {
     return reinterpret_cast<unsigned(CC_CDECL *)(unsigned)>(0x00402D70)(id);
-}
-
-/* the object table (ObjectBase pointers by id, 0x738A4C) */
-static const uint8_t *ObjectById(unsigned id)
-{
-    return *reinterpret_cast<const uint8_t *const *>(0x00738A4C + id * 4);
 }
 
 /* the open list helpers: a push writes the item at count + 1 and sifts it up (the inline loop of the original is SiftUp) */
@@ -189,7 +184,7 @@ int CAStar64::StepCost(unsigned cell, unsigned dir, unsigned mask, unsigned orBi
         if (w != 0) {
             unsigned id = SettlerIdOf(w);
             if (id != 0) {
-                const uint8_t *object = ObjectById(id);
+                const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
                 uint8_t shift = object[0x46];
                 uint32_t value = 1u << (shift & 0x1F);
                 value >>= (dir >> 1);

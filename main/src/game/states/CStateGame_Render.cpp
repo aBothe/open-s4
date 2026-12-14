@@ -28,6 +28,9 @@
 #include "game/MiniMapColor.hpp"
 #include "game/MiniMapCategory.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 using ::game::states::game::CStateGame;
 using ::game::simulation::ObjectBase;
@@ -69,7 +72,7 @@ void CStateGame::SetupMapLayers()
 /* 0x476D00: what GfxEngine draws for an object: the object's vfunc 5 */
 SGfxObjectInfo *CC_FASTCALL S4R_GfxObjectInfo(unsigned id, int unused)
 {
-    void *obj = g_objects[id];
+    void *obj = CObjectList::Instance()[id];
     return ((SGfxObjectInfo * (CC_THISCALL *)(void *)) VFUNC(obj, 5))(obj);
 }
 
@@ -88,7 +91,7 @@ SGfxColor *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell)
     const int localPlayer = ::game::PlayerTable::Get().LocalPlayer();
     unsigned id = land.CellWords()[cell];
     const ::game::simulation::ObjectBase *obj;
-    if (id != 0 && (obj = g_objects[id]) != NULL && (obj->byte20 & 0xF0) != 0) {
+    if (id != 0 && (obj = CObjectList::Instance()[id]) != NULL && (obj->byte20 & 0xF0) != 0) {
         uint32_t flags = (uint32_t)obj->field14;
         if (flags & 0x10000000) {
             ::game::MiniMapCategory category = palette.CategoryOf(obj->kind);

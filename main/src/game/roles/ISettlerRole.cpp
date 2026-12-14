@@ -11,7 +11,7 @@
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/CLogic.hpp"
@@ -26,6 +26,8 @@
 #include "game/animals/EntityTask.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/EntityTaskNode.hpp"
+
+using game::simulation::CObjectList;
 
 /* original functions called by the base release (the shared layer does not include the family headers, so they are
    spelled here; the stack cleanup as in the disassembly) */
@@ -248,7 +250,7 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const uint8_
     /* the object of the role's target (word +0x20): when the record has an object of its own and the object is of kind 8 */
     uint8_t kindObj = record[9];
     if (kindObj != 0 && word20 != 0) {
-        uint8_t *obj = reinterpret_cast<uint8_t *>(g_objects[word20]);
+        uint8_t *obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[word20]);
         if (obj != nullptr && obj[0x0A] == 8)
             ORIG_42A3C0(*reinterpret_cast<void **>(obj + 0x58), kindObj);
     }
@@ -392,7 +394,7 @@ void ISettlerRole::ReleaseKind(game::simulation::ObjectBase *settler, int kind, 
     if (id == 0)
         return;
     if (id != 0xFFFF) {
-        game::simulation::ObjectBase *obj = g_objects[id];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[id];
         if (flag != 0)
             ORIG_41A8C0(obj, settler->id);
         else
@@ -422,11 +424,11 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
     ReleaseKind(settler, 4, 0);
 
     if (word20 != 0) {
-        if (g_objects[word20]->kind == game::simulation::ObjectKind::Building) {
-            void *sub = *(void **)((uint8_t *)g_objects[word20] + 0x58);
+        if (CObjectList::Instance()[word20]->kind == game::simulation::ObjectKind::Building) {
+            void *sub = *(void **)((uint8_t *)CObjectList::Instance()[word20] + 0x58);
             ((void (CC_THISCALL *)(void *, int))VFUNC(sub, 20))(sub, settler->id);
         }
-        game::simulation::ObjectBase *obj = g_objects[word20];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
         ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 16))(obj, settler->id);
         word20 = 0;
     }

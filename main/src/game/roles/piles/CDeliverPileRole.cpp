@@ -5,13 +5,15 @@
 #include "msvc6.h"
 #include "game/roles/piles/CDeliverPileRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/roles/IPileRole.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectKind.hpp"
+
+using game::simulation::CObjectList;
 
 /* game globals */
 #define DELIVER_TYPE_ID        GAME_VAR(int, 0x0062772C)                  /* the role's type id (slot 0) */
@@ -49,7 +51,7 @@ void CDeliverPileRole::ReleaseTarget(game::simulation::CPile *pile, int unused)
 {
     (void)unused;
     unsigned id = pile->word52;
-    game::simulation::ObjectBase *building = g_objects[id];
+    game::simulation::ObjectBase *building = CObjectList::Instance()[id];
     if (building != nullptr && building->kind == game::simulation::ObjectKind::Building) {
         int value = ((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
         ORIG_BUILDING_RELEASE(building, value);

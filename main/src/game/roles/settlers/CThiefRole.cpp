@@ -25,7 +25,7 @@
 #include "game/CPileManager.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/CPileManager.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/CPileManager.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/CPileManager.hpp"
@@ -37,6 +37,8 @@
 #include "game/CPileManager.hpp"
 #include "util/HexDistance.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
+
+using game::simulation::CObjectList;
 
 /* states of the thief's logic step (the role's byte +4); the numbers are the case labels of the original */
 #define THIEF_STATE_START     7      /* walk: the position moves by the role's offset; the flag 0x20 path runs the walk to the target */
@@ -326,7 +328,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
             ReleaseVirtual(settler, -1);
             return;
         }
-        game::simulation::ObjectBase *obj = g_objects[word14];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[word14];
         int dx = obj->pos.FineX() - settler->pos.FineX();
         int dy = obj->pos.FineY() - settler->pos.FineY();
         At<uint8_t>(settler, 0x44) = S4R_HexDirection(dx, dy);
@@ -340,7 +342,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         uint16_t objId = word20;
         if (objId == 0)
             return;
-        game::simulation::ObjectBase *target = g_objects[objId];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[objId];
         ((void (CC_THISCALL *)(void *, int))VFUNC(target, OBJECT_VT_STATE))(target, (int)settler->id);
         return;
     }
@@ -399,9 +401,9 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
             ReleaseVirtual(settler, -1);
             return;
         }
-        game::simulation::ObjectBase *obj = g_objects[word14];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[word14];
         carry40 = ((uint8_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj);   /* slot 15 (0x3C) of the object */
-        ORIG_41A8C0(g_objects[word14], (int)At<uint16_t>(settler, 0x08));
+        ORIG_41A8C0(CObjectList::Instance()[word14], (int)At<uint16_t>(settler, 0x08));
         S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), half);
         byteB = carry40;
         return;
@@ -684,7 +686,7 @@ void CThiefRole_Event24(CThiefRole *self, game::simulation::ObjectBase *settler,
 {
     unsigned kind = settler->byte20 & 0xF;
     uint8_t *entry = game::roles::GoalTable::Entry(kind, settler->word0C);
-    game::simulation::ObjectBase *obj = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4C)[ev->objectId];
+    game::simulation::ObjectBase *obj = CObjectList::Instance()[ev->objectId];
     int result = ((int(CC_THISCALL *)(void *, int, int))VFUNC(obj, 35))(obj, static_cast<uint8_t>(settler->kind), settler->id);
     if (result == 0 || (settler->field14 & 0x3000000) == 0) {
         settler->field14 |= 0x2000;

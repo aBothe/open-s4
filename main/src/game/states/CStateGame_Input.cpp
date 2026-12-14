@@ -33,6 +33,9 @@
 #include "game/CEndStatistic.hpp"
 #include "game/savegame/CStateLoadGame.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 using ::game::simulation::CBuilding;
 using engine::CEvn_Event;
@@ -105,7 +108,7 @@ static size_t PlayerNameAnsi(char *buf, int player)
 /* the object of the table if it is a building (ObjectKind::Building), else NULL */
 static ::game::simulation::CBuilding *ObjectIfBuilding(int id)
 {
-    ::game::simulation::ObjectBase *o = g_objects[id];
+    ::game::simulation::ObjectBase *o = CObjectList::Instance()[id];
     return o && o->kind == ::game::simulation::ObjectKind::Building ? (::game::simulation::CBuilding *)o : NULL;
 }
 

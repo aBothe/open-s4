@@ -1,6 +1,7 @@
 /* game/CellObjectList.cpp - see the header (0x41A690, 0x41A6F0, 0x41AA50, 0x49A9C0, 0x49AA20). */
 #include "msvc6.h"
 #include "game/CellObjectList.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
@@ -8,7 +9,7 @@ namespace {
 
 uint8_t *ObjectAt(uint32_t id)
 {
-    return reinterpret_cast<uint8_t *const *>(0x00738A4C)[id];
+    return reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
 }
 
 /* virtual slot 15 of the object, called as the original does: `this` in ecx, the id pushed as the one stack argument. The slot does

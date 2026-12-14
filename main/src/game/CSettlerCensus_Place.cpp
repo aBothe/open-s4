@@ -12,10 +12,9 @@
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/CSettlerCensus.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::simulation {
-
-#define PLACE_OBJECT_TABLE  ((ObjectBase **)0x00738A4C)
 
 /* 0x455740 (thiscall, the settler as the stack argument; ret 4) */
 void CSettlerCensus::PlaceSettler(void *settler)
@@ -39,7 +38,7 @@ void CSettlerCensus::PlaceSettler(void *settler)
     *(int16_t *)(s + 0x2A) = (int16_t)old;
 
     if (old != 0) {
-        ObjectBase *o = PLACE_OBJECT_TABLE[old];
+        ObjectBase *o = CObjectList::Instance()[old];
         if (o == nullptr || (uint8_t)o->kind != 1)
             o = nullptr;
         /* bug of the original kept: with o null the write below goes to address 0x28 */

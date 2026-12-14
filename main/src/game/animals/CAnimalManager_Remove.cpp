@@ -14,6 +14,9 @@
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 namespace game {
 namespace animals {
@@ -30,7 +33,7 @@ void CAnimalManager::Remove(int id)
     if (id == 0)
         return;
     animalCount = animalCount - 1;
-    game::simulation::ObjectBase *obj = g_objects[id];
+    game::simulation::ObjectBase *obj = CObjectList::Instance()[id];
     int kind = obj->word0C;
     if (KindFlag(kind) == 0) {
         nonHuntCount = nonHuntCount - 1;

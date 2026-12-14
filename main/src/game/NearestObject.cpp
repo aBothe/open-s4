@@ -7,15 +7,11 @@
 #include "game/Table67.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/NearestObject.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
 namespace {
-
-ObjectBase *ObjectAt(uint32_t id)
-{
-    return reinterpret_cast<ObjectBase *const *>(0x00738A4C)[id];
-}
 
 uint8_t KindByte(const ObjectBase *obj)
 {
@@ -52,7 +48,7 @@ ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, i
     }
     if (id == 0)
         return nullptr;
-    cur = ObjectAt(id);
+    cur = CObjectList::Instance()[id];
     if (cur == nullptr)
         return nullptr;
     const uint8_t kind = KindByte(cur);
@@ -86,7 +82,7 @@ ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, i
         const uint16_t next = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(cur) + 0x2A);
         if (next == 0)
             break;
-        cur = ObjectAt(next);
+        cur = CObjectList::Instance()[next];
         if (cur == nullptr)
             break;
         const uint8_t nextKind = KindByte(cur);
@@ -96,7 +92,7 @@ ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, i
     }
 
     if (static_cast<int32_t>(bestId) > 0)
-        return ObjectAt(bestId);
+        return CObjectList::Instance()[bestId];
     return nullptr;
 }
 

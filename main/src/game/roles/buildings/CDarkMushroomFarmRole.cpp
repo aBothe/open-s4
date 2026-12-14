@@ -8,7 +8,9 @@
 #include "game/roles/buildings/CDarkMushroomFarmRole.hpp"
 #include "game/roles/IBuildingRole.hpp"
 #include "game/objects/ObjectBase.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 /* game globals and original functions */
 #define DARK_MUSHROOM_TYPE_ID     GAME_VAR(int, 0x00628A20)                /* the role's type id (slot 0) */
@@ -71,7 +73,7 @@ bool CDarkMushroomFarmRole::SetTarget(int unused, unsigned id)
 {
     (void)unused;
     targetId = (uint16_t)id;
-    g_objects[id]->field14 &= ~(int)DARK_MUSHROOM_FLAG_BIT;
+    CObjectList::Instance()[id]->field14 &= ~(int)DARK_MUSHROOM_FLAG_BIT;
     byte1D = 1;
     return false;
 }

@@ -12,7 +12,7 @@
 #include "game/CPileManager.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/CellRecordMap.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
@@ -71,7 +71,7 @@ void CPileManager::DepositNear(int x, int y, int value, int count)
             if (pileId != 0) {
                 uint32_t rec = DEP_RECORDS + DEP_CELL_REC[cell] * 20u;
                 uint32_t v = MappedValue((uint32_t)value, *reinterpret_cast<const uint32_t *>(rec) & 0xF);
-                ObjectBase *obj = g_objects[pileId];
+                ObjectBase *obj = CObjectList::Instance()[pileId];
                 CPile *pile = static_cast<CPile *>(obj);
                 if (((uint32_t (CC_THISCALL *)(void *))VFUNC(obj, 15))(obj) == v && pile->roleType == 3) {
                     int stored = pile->byte47;

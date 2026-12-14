@@ -2,19 +2,16 @@
    header). The thunks take the byte and dword arguments as unsigned and store the low byte where the original does. */
 #include "s4.h"
 #include "game/TaskOwnerFields.hpp"
+#include "game/CObjectList.hpp"
+
+using game::simulation::CObjectList;
 
 namespace {
-
-/* the object table: the object pointer of an id (0x738A4C) */
-void *ObjectOf(unsigned id)
-{
-    return reinterpret_cast<void *const *>(0x00738A4C)[id];
-}
 
 /* the kind-1 object of an id, else null (the original's test: byte +0xA equal to 1) */
 void *KindOneOf(unsigned id)
 {
-    void *object = ObjectOf(id);
+    void *object = CObjectList::Instance()[id];
     if (object == nullptr)
         return nullptr;
     return (*(static_cast<uint8_t *>(object) + 0xA) == 1) ? object : nullptr;

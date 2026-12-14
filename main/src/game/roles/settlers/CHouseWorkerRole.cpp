@@ -11,7 +11,7 @@
 #include "s4.h"
 #include "game/roles/settlers/CHouseWorkerRole.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -19,6 +19,8 @@
 #include "game/roles/RoleEvent.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectKind.hpp"
+
+using game::simulation::CObjectList;
 
 #define HOUSE_GLOBAL  GAME_VAR(uint8_t *, 0x00A32A04)    /* the random generator object (seed at +0x4C, counter at +0x50) */
 
@@ -141,7 +143,7 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         *((uint8_t *)settler + SETTLER_OFF_46) = 0x0A;
         walkX = 0.0f;
         walkY = 0.0f;
-        game::simulation::ObjectBase *obj = g_objects[word20];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
         void *manager = *(void **)((char *)obj + 0x58);
         ((void (CC_THISCALL *)(void *, void *, int))VFUNC(manager, 19))(manager, obj, (int)settler->id);
         return;
@@ -211,7 +213,7 @@ void CHouseWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEv
         if (!CheckGoal(settler))
             return;
         uint8_t *entry = GoalTable::Entry(kind, word0C);
-        game::simulation::ObjectBase *target = g_objects[ev->objectId];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[ev->objectId];
         word20 = target->id;
         SetTarget(settler, *(int *)((uint8_t *)target + 0x48));
         SendGoal(settler, kind, GoalTable::Word(entry, 0));
@@ -375,7 +377,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
         }
         if (st == 1) {
             if (settler->word0C == 0x14) {
-                game::simulation::ObjectBase *obj = g_objects[word22];
+                game::simulation::ObjectBase *obj = CObjectList::Instance()[word22];
                 if (obj != NULL && obj->kind == game::simulation::ObjectKind::Settler)
                     ((void (CC_THISCALL *)(void *, int))VFUNC(obj, 6))(obj, -1);
             }
@@ -388,7 +390,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
             ReleaseStep(settler);
             return;
         }
-        game::simulation::ObjectBase *obj = g_objects[word22];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[word22];
         if (obj != NULL) {
             game::simulation::ObjectKind kind = obj->kind;
             if (kind == game::simulation::ObjectKind::VehicleAlt || kind == game::simulation::ObjectKind::Vehicle)
@@ -420,14 +422,14 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
             return;
         }
         if (st == 4 && settler->word0C == 0xF) {
-            game::simulation::ObjectBase *obj = g_objects[word20];
+            game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
             void *mgr = *(void **)((char *)obj + 0x58);
             byteB = *((uint8_t *)mgr + 0x17C);
         }
-        game::simulation::ObjectBase *obj = g_objects[word20];
+        game::simulation::ObjectBase *obj = CObjectList::Instance()[word20];
         void *mgr = *(void **)((char *)obj + 0x58);
         int id = ((int (CC_THISCALL *)(void *, int))VFUNC(mgr, 14))(mgr, (int)byteB);
-        game::simulation::ObjectBase *target = g_objects[id];
+        game::simulation::ObjectBase *target = CObjectList::Instance()[id];
         if (st == 4) {
             static_cast<game::simulation::CPile *>(target)->AddAmount(1);
             int v = (int)half - 1;

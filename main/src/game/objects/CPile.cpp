@@ -14,7 +14,7 @@
 #include "game/Landscape.hpp"
 #include "s4.h"
 #include "game/objects/CPile.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/EntityLoad.hpp"
 #include "msvc6_stream.h"
@@ -268,7 +268,7 @@ void *CPile::AllocBlock(int size)
 /* 0x402DB0 (cdecl, one argument; ret 0): the id if the object at the id is a pile, else 0 */
 unsigned CPile::IdIfPile(unsigned id)
 {
-    ObjectBase *obj = g_objects[id];
+    ObjectBase *obj = CObjectList::Instance()[id];
     if (obj && obj->kind == ObjectKind::Pile)
         return id;
     return 0;

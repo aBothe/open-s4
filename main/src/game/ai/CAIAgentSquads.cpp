@@ -43,6 +43,7 @@
 #include "game/ai/SAISquadTable.hpp"
 #include "game/ai/SAISquadTableEntry.hpp"
 #include "game/ai/SAISquadListEntry.hpp"
+#include "game/CObjectList.hpp"
 
 using game::ai::CAIAgent;
 using game::ai::CAIAgentAttack;
@@ -362,8 +363,8 @@ uint32_t CC_THISCALL S4R_CAIAgentSquads_Tick(CAIAgentSquads *self, uint32_t arg1
                 if (SquadsField<uint32_t>(n2, 0x08) == 5 && SquadsField<int32_t>(n2, 0x0C) < limit2) {
                     uint32_t flags = SquadsField<uint32_t>(n2, 0x38);
                     uint32_t id2 = (flags & 0x1000) ? SquadsField<uint32_t>(n2, 0x3C) : 0;
-                    void *obj2 = reinterpret_cast<void *const *>(AI_OBJECT_TABLE)[id2];
-                    uint32_t v = SquadsField<uint32_t>(obj2, 0x18);
+                    game::simulation::ObjectBase *obj2 = game::simulation::CObjectList::Instance()[id2];
+                    uint32_t v = static_cast<uint32_t>(static_cast<int>(obj2->pos));
                     FUN_00510E90_Assign(owner, n2, v, static_cast<uint32_t>(q));
                     AI_NODE_ORDER(n2, 2, id2, 0);
                 }

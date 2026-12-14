@@ -9,9 +9,11 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/piles/CTradePileRole.hpp"
 #include "game/roles/piles/PileConstants.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectBase.hpp"
+
+using game::simulation::CObjectList;
 
 /* the game's values and original functions still called (their stack cleanup as in the disassembly) */
 #define TRADE_TYPE_ID        GAME_VAR(int, 0x00627AD8)   /* the role's type id (slot 0) */
@@ -70,7 +72,7 @@ void CTradePileRole::Slot4(game::simulation::CPile *pile)
     pile->pileKind = 0;                     /* mov byte [edi+0x44], 0 (the pile's kind byte is cleared here, see CPile.hpp) */
     if (index <= 0)
         return;
-    game::simulation::ObjectBase *entry = reinterpret_cast<game::simulation::ObjectBase *>(g_objects[index]);
+    game::simulation::ObjectBase *entry = reinterpret_cast<game::simulation::ObjectBase *>(CObjectList::Instance()[index]);
     if (entry->word0C != TRADE_ENTRY_KIND_WORD)
         return;
     uint32_t sectorIndex = ORIG_4202D0(entry);

@@ -5,7 +5,7 @@
 #include "msvc6.h"
 
 namespace game {
-/* 0x476070: marks the object g_objects[id] as killed and records the event (the trace line, the statistics when the attacker
+/* 0x476070: marks the object CObjectList::Instance()[id] as killed and records the event (the trace line, the statistics when the attacker
    is set, the owned members released) and pushes the id onto the event record of the manager's ring. */
 void KillObjectMgr(void *mgr, uint32_t id, int attacker);
 }

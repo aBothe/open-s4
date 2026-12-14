@@ -6,10 +6,12 @@
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/buildings/CMineRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
+
+using game::simulation::CObjectList;
 
 /* game globals and constants */
 #define MINE_TYPE_ID          GAME_VAR(int, 0x00629218)   /* the role's type id (slot 0) */
@@ -78,7 +80,7 @@ int CMineRole::ReturnZero(int unused)
 /* 0x435540 (thiscall, one argument, unused; ret 4) */
 void CMineRole::EnsureOwnerTask(int unused)
 {
-    game::simulation::ObjectBase *owner = g_objects[ownerId];
+    game::simulation::ObjectBase *owner = CObjectList::Instance()[ownerId];
     if ((owner->field14 & MINE_OWNER_FLAG) == 0)
         owner->SetTaskByManager(MINE_TASK_10);
 }

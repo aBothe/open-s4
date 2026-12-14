@@ -2,6 +2,7 @@
 #include "msvc6.h"
 #include "game/BucketUnlink.hpp"
 #include "game/RemoveFromOwnerBucket.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
@@ -9,7 +10,7 @@ namespace {
 
 uint8_t *ObjectAt(uint32_t id)
 {
-    return reinterpret_cast<uint8_t *const *>(0x00738A4C)[id];
+    return reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
 }
 
 }

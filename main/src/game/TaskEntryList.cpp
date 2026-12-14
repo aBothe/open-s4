@@ -3,6 +3,7 @@
 #include "msvc6.h"
 #include "game/EntityTask.hpp"
 #include "game/TaskEntryList.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
@@ -25,11 +26,6 @@ EntryList *AsList(void *p)
     return static_cast<EntryList *>(p);
 }
 
-void *ObjectAt(uint32_t id)
-{
-    return reinterpret_cast<void *const *>(0x00738A4C)[id];
-}
-
 }
 
 /* 0x41BB60 (thiscall, one argument; ret 4) */
@@ -38,7 +34,7 @@ void VisitEntriesSlot20(void *list, uint32_t arg)
     EntryList *l = AsList(list);
     for (uint32_t i = 0; i < l->count; i++) {
         const uint16_t id = l->entries[i].id;
-        void *obj = (id != 0) ? ObjectAt(id) : nullptr;
+        void *obj = (id != 0) ? CObjectList::Instance()[id] : nullptr;
         if (obj != nullptr) {
             void **vtbl = *reinterpret_cast<void ***>(obj);
             ((void (CC_THISCALL *)(void *, uint32_t))vtbl[20])(obj, arg);
@@ -61,7 +57,7 @@ void VisitEntriesSlot17(void *list)
     EntryList *l = AsList(list);
     for (uint32_t i = 0; i < l->count; i++) {
         const uint16_t id = l->entries[i].id;
-        void *obj = (id != 0) ? ObjectAt(id) : nullptr;
+        void *obj = (id != 0) ? CObjectList::Instance()[id] : nullptr;
         if (obj != nullptr) {
             void **vtbl = *reinterpret_cast<void ***>(obj);
             ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))vtbl[17])(obj, l->entries[i].b, 0u);

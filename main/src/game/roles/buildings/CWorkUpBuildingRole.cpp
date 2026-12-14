@@ -7,10 +7,12 @@
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/IBuildingRole.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/roles/buildings/CWorkUpBuildingRole.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
+
+using game::simulation::CObjectList;
 
 /* game globals and constants */
 #define WORKUP_TYPE_ID        GAME_VAR(int, 0x00629478)   /* the role's type id (slot 0) */
@@ -102,7 +104,7 @@ int CWorkUpBuildingRole::FindIdWithValue(int value)
 {
     int i = 0;
     while (i < ListCount()) {
-        game::simulation::ObjectBase *object = g_objects[idsBegin[i]];
+        game::simulation::ObjectBase *object = CObjectList::Instance()[idsBegin[i]];
         int answer = ((int (CC_THISCALL *)(void *))VFUNC(object, WORKUP_OBJECT_VSLOT_15))(object);
         if (answer == value)
             break;
@@ -117,7 +119,7 @@ int CWorkUpBuildingRole::FindIdWithValue(int value)
 void CWorkUpBuildingRole::SetFlag10ForAll(uint8_t set, int unused)
 {
     for (int i = 0; i < ListCount(); ++i) {
-        game::simulation::ObjectBase *object = g_objects[idsBegin[i]];
+        game::simulation::ObjectBase *object = CObjectList::Instance()[idsBegin[i]];
         if (set)
             object->field14 |= WORKUP_FLAG_10;
         else

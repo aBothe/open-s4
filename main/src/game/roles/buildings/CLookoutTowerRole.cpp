@@ -8,12 +8,14 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CLookoutTowerRole.hpp"
 #include "game/roles/buildings/BuildingConstants.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "resources/CGfxManager.hpp"
+
+using game::simulation::CObjectList;
 
 /* game globals and the original functions still called (their stack cleanup as in the disassembly) */
 #define LOOKOUT_TYPE_ID        GAME_VAR(int, 0x00628AB4)   /* the role's type id (slot 0) */
@@ -117,7 +119,7 @@ void CLookoutTowerRole::RunState(game::simulation::ObjectBase *obj)
             return;
         }
         /* the owner's manager (the owner's field at +0x58) gets the value 0x10 (0x42A3C0) */
-        void *owner = g_objects[ownerId];
+        void *owner = CObjectList::Instance()[ownerId];
         void *manager = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(owner) + 0x58);
         ORIG_OWNER_CALL(manager, 0x10);
         if (kind == LOOKOUT_ALERT_KIND)

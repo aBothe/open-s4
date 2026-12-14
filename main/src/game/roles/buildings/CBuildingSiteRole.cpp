@@ -7,8 +7,10 @@
 #include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
 #include "game/roles/buildings/CBuildingSiteRole.hpp"
-#include "game/ObjectIds.hpp"
+#include "game/CObjectList.hpp"
 #include "game/roles/RoleConstants.hpp"
+
+using game::simulation::CObjectList;
 
 /* game globals and originals */
 #define SITE_VTABLE            ((void *)0x005C50E0)            /* the vptr of CBuildingSiteRole */
@@ -86,7 +88,7 @@ float ReadFloatToken(msvc6::IStream &stream)
 /* the amount a pile holds: its virtual slot 10 (no arguments, the result in eax) */
 int PileAmount(uint16_t pileId)
 {
-    void *pile = g_objects[pileId];
+    void *pile = CObjectList::Instance()[pileId];
     return ((int (CC_THISCALL *)(void *))VFUNC(pile, SITE_PILE_AMOUNT_SLOT))(pile);
 }
 
