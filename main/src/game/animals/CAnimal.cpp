@@ -105,7 +105,7 @@ void CAnimal::SetKind(AnimalKind *kind)
     *(int *)(gen + 0x50) = *(int *)(gen + 0x50) + 1;
     uint32_t state = *(uint32_t *)(gen + 0x4C) * 0x6C078965u + 1;
     *(uint32_t *)(gen + 0x4C) = state;
-    byte44 = (uint8_t)((state >> 16) % 6);
+    heading = (uint8_t)((state >> 16) % 6);
 
     SetRecord(1); /* virtual slot 32 (0x413950) */
 }

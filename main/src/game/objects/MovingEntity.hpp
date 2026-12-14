@@ -34,7 +34,7 @@ public:
     uint32_t  dword38;    /* +0x38 */
     uint32_t  dword3C;    /* +0x3C */
     uint32_t  dword40;    /* +0x40 */
-    uint8_t   byte44;     /* +0x44 */
+    uint8_t   heading;    /* +0x44: a signed hex direction, 0 to 5 (the roles set it from HexDirection, the cart steps by it) */
     uint8_t   byte45;     /* +0x45 */
     uint8_t   byte46;     /* +0x46 */
     uint8_t   pad47[0x50 - 0x47];
@@ -47,7 +47,7 @@ static_assert(offsetof(MovingEntity, byte24) == 0x24, "byte24");
 static_assert(offsetof(MovingEntity, previousSectorListId) == 0x28, "previousSectorListId: the sector list's previous id");
 static_assert(offsetof(MovingEntity, nextSectorListId) == 0x2A, "nextSectorListId: the sector list's next id");
 static_assert(offsetof(MovingEntity, byte34) == 0x34, "byte34");
-static_assert(offsetof(MovingEntity, byte44) == 0x44, "byte44");
+static_assert(offsetof(MovingEntity, heading) == 0x44, "heading");
 static_assert(offsetof(MovingEntity, byte50) == 0x50, "byte50");
 static_assert(offsetof(MovingEntity, walker) == 0x54, "walker");
 

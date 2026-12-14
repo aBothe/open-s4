@@ -46,8 +46,8 @@ static const uint8_t kUpdateCase[22] = {0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 3, 3
 uint32_t CAnimal::FillRecord()
 {
     UpdateByState(); /* virtual slot 30 (0x413780) */
-    UPD_RECORD_UPDATE(UPD_RECORD_OBJ, UPD_RECORD_TABLE, (int)word26, (int)(int8_t)byte44, (int)byte24);
-    UPD_RECORD_BYTE44 = byte44;
+    UPD_RECORD_UPDATE(UPD_RECORD_OBJ, UPD_RECORD_TABLE, (int)word26, (int)(int8_t)heading, (int)byte24);
+    UPD_RECORD_BYTE44 = heading;
     UPD_RECORD_BYTE45 = byte45;
     UPD_RECORD_BYTE0A = (uint8_t)kind;
     UPD_RECORD_FLAG = ((uint32_t)field14 & 0x80100u) == 0x100u ? 1 : 0;

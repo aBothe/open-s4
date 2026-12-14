@@ -35,7 +35,7 @@ void CAnimal::SetRecord(int flag)
 {
     uint8_t *rec = (uint8_t *)(uintptr_t)field5C + 8;
     if ((int8_t)rec[6] >= 0)
-        byte44 = rec[6];
+        heading = rec[6];
     uint32_t f14 = (uint32_t)field14;
     if (rec[0x14] != 0)
         f14 |= 0x100u;

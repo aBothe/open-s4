@@ -237,7 +237,7 @@ int CLandAnimal::TargetSearch()
     }
 
     if (dir == -1)
-        dir = (int)(int8_t)byte44;
+        dir = (int)(int8_t)heading;
 
     int prev = (dir == 0) ? 5 : dir - 1;
     int next = (dir == 5) ? 0 : dir + 1;

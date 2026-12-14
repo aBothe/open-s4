@@ -32,7 +32,7 @@ MovingEntity *MovingEntity::Construct(int id)
     dword40 = 0;
     byte50 = 0;
     walker = 0;
-    byte44 = 0;
+    heading = 0;
     byte45 = 0;
     byte46 = 0;
     vtbl = MOVING_ENTITY_VTBL;

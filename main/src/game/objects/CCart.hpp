@@ -1,5 +1,6 @@
-/* game/objects/CCart.hpp - the cart (RTTI CCart, vtable 0x5C9B78). The base is ObjectBase (a guess from the vtable: the damage is an
-   override of the object's slot 8). The byte at +0xD4 chooses the damage path: when it is set, the cart takes the damage
+/* game/objects/CCart.hpp - the cart (RTTI CCart, vtable 0x5C9B78). The base is CVehicle (RTTI: CCart derives from CWheeler, which
+   derives from CVehicle; CWheeler is not rebuilt). The damage is an override of the object's slot 8. The byte at +0xD4
+   chooses the damage path: when it is set, the cart takes the damage
    directly (ObjectBase::SubHealth); otherwise the cart's own predicate, release and notify run (not rebuilt yet).
 
    The garrison: the cart is allocated with 0x140 bytes (0x46C135, the constructor 0x45F860 sets the fields +0xB0 to +0xDC
@@ -9,14 +10,14 @@
 #define S4R_CCART_HPP
 
 #include "msvc6.h"
-#include "game/objects/ObjectBase.hpp"
+#include "game/objects/CVehicle.hpp"
 #include "game/garrison/CGarrisonSlot.hpp"
 #include "game/garrison/CGarrisonPlan.hpp"
 #include "game/objects/CartGoodsSlot.hpp"
 
 namespace game::simulation {
 
-class CCart : public ObjectBase {
+class CCart : public CVehicle {
 public:
     /* the number of goods slots and the most goods one slot holds */
     static constexpr unsigned kGoodsSlotCount = 6;
@@ -130,10 +131,8 @@ public:
        ReleaseIfWork; then SetPending138(0) and RefreshSectorLink. */
     void Notify();
 
-    /* the fields, by the original's offsets; the ObjectBase part is inherited (size 0x24) */
-    uint8_t  pad24[0x44 - 0x24];
-    uint8_t  heading;          /* +0x44: a signed hex direction (as IFlyingEntity::heading); the step index is (heading + 3) % 6 */
-    uint8_t  pad45[0xB0 - 0x45];
+    /* the fields, by the original's offsets; the CVehicle part is inherited (size 0x68, with heading at +0x44) */
+    uint8_t  pad68[0xB0 - 0x68];
     game::garrison::CGarrisonSlotList garrisonSlots; /* +0xB0: the slots (alloc byte, first +0xB4, last +0xB8, end +0xBC) */
     game::garrison::CGarrisonPlanList garrisonPlans; /* +0xC0: the plans (first +0xC4, last +0xC8, end +0xCC) */
     uint8_t  padD0[0xE0 - 0xD0];
