@@ -430,7 +430,7 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
     if (targetPos != 0) {
         /* the cell index: the signed y times the map width, plus x (the low word) */
         game::MapPosition at(targetPos);
-        int cell = at.FineY() * game::Landscape::Get().Size() + at.FineX();
+        int cell = game::Landscape::Get().Fine(at);
         SETTLER_CELL_FLAGS[cell] &= 0xDF;
     }
 

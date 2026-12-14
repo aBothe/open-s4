@@ -51,7 +51,7 @@ static const char kWalkStateText[] = "### CWalkingBase::Walk(): STATE_EX_GOAL_CH
 /* the cell of a packed position (x in the low word, y in the high word): y * row width + x */
 game::CellIndex CWalking::CellOf(game::MapPosition at)
 {
-    return game::CellIndex(at.FineY() * game::Landscape::Get().Size() + at.FineX());
+    return game::Landscape::Get().Fine(at);
 }
 
 /* the virtual slots (the vtables differ in their overrides, so every call goes through the vtable) */

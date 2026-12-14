@@ -215,7 +215,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
 
     /* the tail (0x459E74): the settler's cell flag 4 resets the goal state */
     const game::MapPosition spos(settler->pos);
-    int cellIndex = spos.FineX() + spos.FineY() * game::Landscape::Get().Size();
+    int cellIndex = game::Landscape::Get().Fine(spos);
     if (SHAMAN_CELL_FLAGS[cellIndex] & 4)
         goalState = SHAMAN_INIT_6C;
     if (settler->field14 & 0x8000)
@@ -504,7 +504,7 @@ uint8_t game::roles::settlers::CShamanRole::StepSectorOfSettler(game::simulation
         return 0;
     }
 
-    const int32_t cell = settler->pos.FineY() * game::Landscape::Get().Size() + settler->pos.FineX();
+    const int32_t cell = game::Landscape::Get().Fine(settler->pos);
     const uint16_t record = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
     const uint32_t entry = reinterpret_cast<uint32_t *>(0x009040FC)[5 * record];
     void *sector = reinterpret_cast<void **>(0x007798A4)[entry >> 16];

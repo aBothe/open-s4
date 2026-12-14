@@ -322,7 +322,7 @@ void CWalking::SetPosition(game::MapPosition goalPos, int flags)
     const int raw = static_cast<int>(goalPos);
     if (raw >= 0) {
         goal = goalPos;
-        cell20 = goalPos.FineY() * game::Landscape::Get().Size() + goalPos.FineX();
+        cell20 = game::Landscape::Get().Fine(goalPos);
         SetState(8);
     } else {
         goal = game::MapPosition::None();
@@ -517,8 +517,8 @@ game::MapPosition CWalking::NextStep(int from, int to)
 {
     const game::MapPosition fromAt(from);
     const game::MapPosition toAt(to);
-    int cellFrom = (fromAt.FineY() * game::Landscape::Get().Size()) + fromAt.FineX();
-    int cellTo = (toAt.FineY() * game::Landscape::Get().Size()) + toAt.FineX();
+    int cellFrom = game::Landscape::Get().Fine(fromAt);
+    int cellTo = game::Landscape::Get().Fine(toAt);
     int valueFrom = VirtRecordValue(this, cellFrom);
     int valueTo = VirtRecordValue(this, cellTo);
     if (valueTo != valueFrom && valueFrom != 0) {

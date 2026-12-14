@@ -65,6 +65,19 @@ public:
     {
         return Cells()[static_cast<uint32_t>(cell)];
     }
+
+    /* the index of the CELL a position lies in: the cell coordinates (fine >> 4), row-major with the map width */
+    CellIndex Cell(MapPosition p) const
+    {
+        return GridIndex(static_cast<uint32_t>(p.CellX()), static_cast<uint32_t>(p.CellY()), static_cast<uint32_t>(Size()));
+    }
+
+    /* the index on the FINE grid of a position: the fine coordinates with no shift, row-major with the map width. This is what
+       the walker and the role code compute as y * width + x on the fine values. */
+    CellIndex Fine(MapPosition p) const
+    {
+        return GridIndex(static_cast<uint32_t>(p.FineX()), static_cast<uint32_t>(p.FineY()), static_cast<uint32_t>(Size()));
+    }
 };
 
 } /* namespace game */
