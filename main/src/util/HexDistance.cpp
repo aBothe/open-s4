@@ -34,7 +34,23 @@ int HexDirection(int dx, int dy)
     return *reinterpret_cast<const uint8_t *>(0x005F8000 + (d1 * 4 + e * 2 + f));
 }
 
+/* 0x51BAC0 (cdecl, two arguments; ret 0). With s = dx + dy and d = dx - dy: the flag is (s == 0 and d < 0) or s < 0; when
+   it is set, d and s are negated. The result is (2d <= -s) + (2d <= s) + 3 * flag, all signed comparisons. */
+int HexSector(int dx, int dy)
+{
+    int s = dx + dy;
+    int d = dx - dy;
+    const int flag = ((s == 0) && (d < 0)) || (s < 0) ? 1 : 0;
+    if (flag) {
+        d = -d;
+        s = -s;
+    }
+    const int twice = 2 * d;
+    return (twice <= -s ? 1 : 0) + (twice <= s ? 1 : 0) + 3 * flag;
+}
+
 }
 
 int CC_FASTCALL S4R_HexDistance(int dx, int dy) { return util::HexDistance(dx, dy); }
 int CC_CDECL S4R_HexDirection(int dx, int dy) { return util::HexDirection(dx, dy); }
+int CC_CDECL S4R_HexSector(int dx, int dy) { return util::HexSector(dx, dy); }

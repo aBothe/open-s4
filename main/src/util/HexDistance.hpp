@@ -17,10 +17,16 @@ int HexDistance(int dx, int dy);
    0x5F8000 has eight entries; the index is three signed comparisons of dx and dy, see HexDistance.cpp) */
 int HexDirection(int dx, int dy);
 
+/* 0x51BAC0 (cdecl, two arguments: dx, dy; ret 0): a sector index 0..5 of the offset (dx, dy), from the sums and the
+   differences of dx and dy (the name is a guess from the use: the caller stores it as the settler's direction, see the
+   source) */
+int HexSector(int dx, int dy);
+
 }
 
 /* the hook entries (fastcall, dx in ecx, dy in edx; and cdecl) */
 int CC_FASTCALL S4R_HexDistance(int dx, int dy);
 int CC_CDECL S4R_HexDirection(int dx, int dy);
+int CC_CDECL S4R_HexSector(int dx, int dy);
 
 #endif
