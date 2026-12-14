@@ -19,8 +19,13 @@ bool KeyPairRemove(void *self, unsigned key, unsigned value);
    record {key, value, flag} is appended to the vector at +0x29C and true is returned. */
 bool KeyPairAdd(void *self, unsigned key, unsigned value, unsigned flag);
 
+/* 0x43C6B0 (thiscall, the id and the kind; ret 8): kinds 1, 2 and 3 call KeyPairRemove with (id, kind); kind 2 then zeroes the
+   dword at +0x284, the byte at +0x288 and the dword at +0x28C. Other kinds do nothing. */
+void RemoveKindPair(void *self, uint32_t id, uint32_t kind);
+
 }
 
 CC_THISCALL bool S4R_KeyPairList_Contains(void *self, unsigned key, unsigned value);
 CC_THISCALL bool S4R_KeyPairList_Remove(void *self, unsigned key, unsigned value);
 CC_THISCALL bool S4R_KeyPairList_Add(void *self, unsigned key, unsigned value, unsigned flag);
+CC_THISCALL void S4R_KeyPairList_RemoveKind(void *self, uint32_t id, uint32_t kind);

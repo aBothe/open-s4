@@ -82,6 +82,21 @@ bool KeyPairAdd(void *self, unsigned key, unsigned value, unsigned flag)
     return true;
 }
 
+/* 0x43C6B0 (thiscall, the id and the kind; ret 8). The original's 0x43FF80, 0x4408F0 and 0x441140 are inlined: each calls
+   0x43D230 (KeyPairRemove) with ecx = this. Kind 2 also zeroes the three words after the table (+0x284, +0x288 byte, +0x28C). */
+void RemoveKindPair(void *self, uint32_t id, uint32_t kind)
+{
+    if (kind < 1 || kind > 3)
+        return;
+    KeyPairRemove(self, id, kind);
+    if (kind == 2) {
+        uint8_t *o = static_cast<uint8_t *>(self);
+        *reinterpret_cast<uint32_t *>(o + 0x284) = 0;
+        *(o + 0x288) = 0;
+        *reinterpret_cast<uint32_t *>(o + 0x28C) = 0;
+    }
+}
+
 }
 
 CC_THISCALL bool S4R_KeyPairList_Contains(void *self, unsigned key, unsigned value)
@@ -92,6 +107,11 @@ CC_THISCALL bool S4R_KeyPairList_Contains(void *self, unsigned key, unsigned val
 CC_THISCALL bool S4R_KeyPairList_Add(void *self, unsigned key, unsigned value, unsigned flag)
 {
     return game::simulation::KeyPairAdd(self, key, value, flag);
+}
+
+CC_THISCALL void S4R_KeyPairList_RemoveKind(void *self, uint32_t id, uint32_t kind)
+{
+    game::simulation::RemoveKindPair(self, id, kind);
 }
 
 CC_THISCALL bool S4R_KeyPairList_Remove(void *self, unsigned key, unsigned value)
