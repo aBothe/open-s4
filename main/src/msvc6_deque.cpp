@@ -11,6 +11,20 @@
 #include "msvc6.h"
 #include "msvc6_deque.h"
 
+void CC_THISCALL S4R_DequeIteratorInit(msvc6::DequeIterator<uint16_t> *self, uint16_t *elem, uint16_t **slot)  /* 0x4781C0 */
+{
+    self->Init(elem, slot);
+}
+
+/* 0x478260 (cdecl, three stack arguments: first, last, out; ret 0): copies the uint16 range [first, last) to out and returns
+   the end of the copy (the original leaves the out pointer in eax) */
+uint16_t *CC_CDECL S4R_DequeCopyRange(const uint16_t *first, const uint16_t *last, uint16_t *out)
+{
+    for (; first != last; ++first, ++out)
+        *out = *first;
+    return out;
+}
+
 void CC_THISCALL S4R_DequeIncrement(msvc6::DequeIterator<uint16_t> *self)   /* 0x477D70 */
 {
     self->Increment();

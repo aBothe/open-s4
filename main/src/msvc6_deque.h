@@ -48,6 +48,16 @@ template <class T> struct DequeIterator {
     /* the next block of the map (the walk of a save: the current element was the last of its block) */
     void NextBlock() { node++; EnterBlock(); }
 
+    /* 0x4781C0 (constructor from an element and its map slot, thiscall, two stack arguments; ret 8): the iterator takes
+       the block that node points to and the element cur in it. */
+    void Init(T *elem, T **slot)
+    {
+        node = slot;
+        blockFirst = *slot;
+        blockEnd = blockFirst + BlockElems;
+        cur = elem;
+    }
+
     /* 0x477D70 (operator++): the next element; at the end of the block the next block's first element */
     void Increment()
     {
@@ -211,6 +221,8 @@ static_assert(offsetof(DequeRecord<uint16_t>, count) == 0x2C, "DequeRecord::coun
 void CC_THISCALL S4R_DequeIncrement(msvc6::DequeIterator<uint16_t> *self);
 void CC_THISCALL S4R_DequeDecrement(msvc6::DequeIterator<uint16_t> *self);
 void CC_THISCALL S4R_DequeAdd(msvc6::DequeIterator<uint16_t> *self, int n);
+void CC_THISCALL S4R_DequeIteratorInit(msvc6::DequeIterator<uint16_t> *self, uint16_t *elem, uint16_t **slot);
+uint16_t *CC_CDECL S4R_DequeCopyRange(const uint16_t *first, const uint16_t *last, uint16_t *out);
 void CC_THISCALL S4R_DequePopFront(msvc6::DequeRecord<uint16_t> *self);
 void CC_THISCALL S4R_DequePopBack(msvc6::DequeRecord<uint16_t> *self);
 void CC_THISCALL S4R_DequeErase(msvc6::DequeRecord<uint16_t> *self, msvc6::DequeIterator<uint16_t> *result,
