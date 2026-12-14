@@ -66,7 +66,7 @@ bool SaveGameWriter::SaveCurrent()
  * through; this rebuild does not, so it leaks on a failed write (as WriteObjectChunk does). */
 bool SaveGameWriter::SaveWorld()
 {
-    unsigned size  = GAME_VAR(unsigned, 0x006829A8);
+    unsigned size  = (unsigned)game::Landscape::Get().Size();
     unsigned cells = size * size;
     unsigned char *flags = util::NewBytes<unsigned char>(cells);
     memset(flags, 0, cells);

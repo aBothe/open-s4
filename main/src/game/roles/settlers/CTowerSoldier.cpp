@@ -6,6 +6,7 @@
    Checked: checkrets, the romans1 seed trace (identical with the two hooks left out), random-map.ps1. Not logged in
    any test run, so the functions are verified by reading and the gates only. */
 
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CTowerSoldier.hpp"
 #include "game/ObjectIds.hpp"
@@ -122,7 +123,7 @@ int FindNeighbourBuilding(int player, uint32_t pos)
     const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
     const uint16_t *cellIds = GAME_VAR(uint16_t *, 0x00681E08);
     const uint16_t *cellTiles = GAME_VAR(uint16_t *, 0x009A4124);
-    const int width = GAME_VAR(int, 0x006829A8);
+    const int width = game::Landscape::Get().Size();
 
     for (int i = 0; i < 6; ++i) {
         const int dx = *reinterpret_cast<const int8_t *>(0x0066E6F0 + i * 4);
@@ -200,7 +201,7 @@ int FindRivalTarget(int group, MapPosition pos)
     const uint32_t last = GAME_VAR(uint16_t, 0x0066E60E);
     if (first > last)
         return 0;
-    const int width = GAME_VAR(int, 0x006829A8);
+    const int width = game::Landscape::Get().Size();
     const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
     const uint16_t *cellIds = GAME_VAR(uint16_t *, 0x00681E08);
     const uint16_t *cellTiles = GAME_VAR(uint16_t *, 0x009A4124);
@@ -258,7 +259,7 @@ bool CTowerSoldier::FindWalkerTarget(game::simulation::ObjectBase *settler, game
     const game::MapPosition cell(found);
     const int cx = cell.FineX();
     const int cy = cell.FineY();
-    const uint16_t id = GAME_VAR(uint16_t *, 0x00681E08)[cy * GAME_VAR(int, 0x006829A8) + cx];
+    const uint16_t id = GAME_VAR(uint16_t *, 0x00681E08)[cy * game::Landscape::Get().Size() + cx];
     word22 = static_cast<uint16_t>(id > 0 ? IdWhenKindOne(id) : 0);
 
     const game::MapPosition from(*reinterpret_cast<const int *>(raw + 0x18));

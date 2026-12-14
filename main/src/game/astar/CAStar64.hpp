@@ -10,6 +10,7 @@
 #ifndef S4R_CASTAR64_HPP
 #define S4R_CASTAR64_HPP
 
+#include "game/MapCell.hpp"
 #include "msvc6.h"
 #include "game/MapPosition.hpp"
 #include "util/MinHeap.hpp"
@@ -65,7 +66,7 @@ public:
     static uint8_t *BlockedBytes() { return *reinterpret_cast<uint8_t **>(0x00681CF0); }
     static uint16_t *CostWords() { return *reinterpret_cast<uint16_t **>(0x00681E08); }
     static uint8_t *LevelBytes() { return *reinterpret_cast<uint8_t **>(0x00681E04); }
-    static int MapWidth() { return *reinterpret_cast<int *>(0x006829A8); }
+    static int MapWidth() { return game::Landscape::Get().Size(); }
 
     /* the 6 neighbour offsets in packed form (the table repeats, so index 6 to 11 are the same); the back-step uses the
        same table three entries on (the opposite direction); the turn costs by the difference of two directions */

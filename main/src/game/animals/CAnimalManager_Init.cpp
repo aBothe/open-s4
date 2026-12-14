@@ -14,6 +14,7 @@
  * same way). Tests 2, 7 and 0xD list the block in cells144 and cells154.
  * The original's SEH frame is not reproduced: nothing in the function throws.
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimalQuotas.hpp"
@@ -25,7 +26,6 @@
 namespace game {
 namespace animals {
 
-#define MAP_WIDTH        (*(int *)0x006829A8)
 #define MAP_OBJECT_IDS   (*(uint16_t **)0x006829A4)  /* the object id of each map cell, MAP_WIDTH cells per row */
 
 #define OBJECT_LAST      (*(int *)0x00778A50)
@@ -48,7 +48,7 @@ static uint32_t Packed(int x, int y)
 /* 0x415340 (fastcall) */
 void CAnimalManager::Initialise()
 {
-    int width = MAP_WIDTH;
+    int width = game::Landscape::Get().Size();
     cellsX = width >> 4;
     cellsY = width >> 4;
     counter174 = 0;

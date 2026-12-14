@@ -33,6 +33,7 @@
  * The shared object list is at 0x738A4C (last index at 0x778A50). The objects' own Save functions are their classes'
  * (still original).
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "msvc6_stream.h"
 #include "util/GameHeap.hpp"
@@ -317,7 +318,7 @@ void SaveGameWriter::SaveMapObjects(void *manager)
 void SaveGameWriter::PrepareEcoSectors(void *manager)
 {
     int32_t *m = (int32_t *)manager;
-    const int size = GAME_VAR(int, 0x006829A8);
+    const int size = game::Landscape::Get().Size();
     const int rows = size >> 4;
     static int32_t table[0x4000];
     for (int k = 0; k < 0x4000; k++)

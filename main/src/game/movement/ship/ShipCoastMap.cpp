@@ -26,7 +26,7 @@ static uint8_t CoastByte(uint8_t old)
 /* 0x526710 (cdecl, buffer and row; ret 0): the s cells of the row (row * s) */
 void CShipCoastMap::FillRow(uint8_t *buffer, int row)
 {
-    int s = WALK_ROW_WIDTH + 4;
+    int s = game::Landscape::Get().Size() + 4;
     int first = s * row;
     int last = first + s - 1;
     for (int c = first; c <= last; c++)
@@ -36,7 +36,7 @@ void CShipCoastMap::FillRow(uint8_t *buffer, int row)
 /* 0x526750 (cdecl, buffer and start; ret 0): the s cells of a column, from start with step s */
 void CShipCoastMap::FillColumn(uint8_t *buffer, int start)
 {
-    int s = WALK_ROW_WIDTH + 4;
+    int s = game::Landscape::Get().Size() + 4;
     int last = start + (s - 1) * s;
     for (int c = start; c <= last; c += s)
         buffer[c] = CoastByte(buffer[c]);
@@ -57,7 +57,7 @@ void CShipCoastMap::FillColumn(uint8_t *buffer, int start)
         else 0xC100. */
 void CShipCoastMap::Build()
 {
-    const int W = WALK_ROW_WIDTH;
+    const int W = game::Landscape::Get().Size();
     const int s = W + 4;
     int off[61];
     for (int k = 0; k < 61; k++) {

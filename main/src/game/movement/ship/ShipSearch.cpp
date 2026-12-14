@@ -11,6 +11,7 @@
  *    search's result.
  * Names are by use; verified by reading only (the walk save does not reach the ship search's registry branches).
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/movement/ship/ShipSearch.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -35,7 +36,7 @@ int CShipSearch::RemoveAndRecompute(game::MapPosition cell)
 /* 0x526CF0 */
 int CShipSearch::RegisterAndMark(game::MapPosition cell)
 {
-    int W = WALK_ROW_WIDTH;
+    int W = game::Landscape::Get().Size();
     int c = (int)cell.y * W + (int)cell.x;
     uint16_t *words = *(uint16_t **)0x00A094C8;
     if ((words[c] & 0xCB00) != 0xC000)

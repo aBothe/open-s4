@@ -21,6 +21,7 @@
  *
  * The target (+0x1C) and the flags (+0x30, bit 0x20000) are used as in CWalkingBase::Scan (CWalking_Scan.cpp).
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "util/HexDistance.hpp"
 #include "game/movement/CWalking.hpp"
@@ -74,7 +75,7 @@ int CatBlockBits(int cell)
 int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
 {
     (void)b;
-    const int W = WALK_ROW_WIDTH;
+    const int W = game::Landscape::Get().Size();
     game::MapPosition at(pos);
     int x0 = at.FineX();
     int y0 = at.FineY();

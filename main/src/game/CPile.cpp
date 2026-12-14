@@ -11,6 +11,7 @@
  * 0x419C70, the scalar deleting destructor 0x419C50 (slot 2) and the pile pool's free 0x41A0F0. The save (slot 1, 0x419EF0),
  * the getter (slot 0, 0x419C40) and the helpers that the bodies call by address (see the macros below) stay original.
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/CPile.hpp"
 #include "game/ObjectIds.hpp"
@@ -33,7 +34,6 @@ namespace game::simulation {
    are not known) and the cells per row (0x6829A8) */
 #define CELL_FLAGS_681E04     GAME_VAR(uint8_t *, 0x00681E04)
 #define CELL_FLAGS_681CF0     GAME_VAR(uint8_t *, 0x00681CF0)
-#define CELL_WIDTH            GAME_VAR(int, 0x006829A8)
 
 /* The calls to the original helpers, each with its original address and convention. */
 /* 0x41BBF0 (thiscall, no arguments; ret 0): the sub-object at +0x5C (0x21 bytes zeroed) */
@@ -85,7 +85,7 @@ CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t r
     field14 = (field14 & 0xDFFFFFFF) | 0x1100;
 
     /* the position: x in the low word, y in the high word; the cell index is x + y * width */
-    unsigned cellIndex = (unsigned)(CELL_WIDTH * y + x);
+    unsigned cellIndex = (unsigned)(game::Landscape::Get().Size() * y + x);
     pos = game::MapPosition::Pack(x, y);
     unsigned cell = CellIndex();
     CALL_SET_CELL_WORD(cell, id);

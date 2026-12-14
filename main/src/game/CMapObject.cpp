@@ -10,7 +10,6 @@
 #include "game/CMapObject.hpp"
 using game::simulation::CMapObject;
 
-#define g_mapSize GAME_VAR(int, 0x006829A8)
 
 /* the object of an id if it is a valid one (type byte at +0xA is 1), else NULL */
 CMapObject *CMapObject::Valid(unsigned id)

@@ -1,4 +1,5 @@
 /* game/BlockList.cpp - the list of the 16 x 16 blocks near a position (see BlockList.hpp) */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/BlockList.hpp"
 #include "util/HexDistance.hpp"
@@ -17,7 +18,7 @@ void BlockList::Collect(int x, int y, int radius)
     const int by = y >> 4;
     const int fx = x & 0xF;
     const int fy = y & 0xF;
-    const int w = GAME_VAR(int, 0x006829A8) >> 4;
+    const int w = game::Landscape::Get().Size() >> 4;
 
     uint32_t bits = 0;
 

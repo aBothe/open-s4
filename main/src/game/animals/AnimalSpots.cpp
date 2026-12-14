@@ -19,13 +19,12 @@
 namespace game {
 namespace animals {
 
-#define MAP_WIDTH  GAME_VAR(int, 0x006829A8)
 #define NEIGHBOUR_OFFSETS ((const int8_t *)0x0066E708) /* twelve (dx, dy) pairs, four bytes each */
 
 /* the flag byte of a cell (+1 of its four bytes) */
 static uint8_t CellFlags(int x, int y)
 {
-    return game::Landscape::Get().Bytes()[(MAP_WIDTH * y + x) * 4 + 1];
+    return game::Landscape::Get().Bytes()[(game::Landscape::Get().Size() * y + x) * 4 + 1];
 }
 
 /* 0x416110 (stdcall, two arguments) */
@@ -40,7 +39,7 @@ bool HasNeighbourCell10(int x, int y)
     if (!IsCell10(x, y))
         return false;
     for (const int8_t *p = NEIGHBOUR_OFFSETS; p < NEIGHBOUR_OFFSETS + 12 * 4; p += 4) {
-        int idx = (int)p[0] + x + ((int)p[1] + y) * MAP_WIDTH;
+        int idx = (int)p[0] + x + ((int)p[1] + y) * game::Landscape::Get().Size();
         if ((game::Landscape::Get().Bytes()[idx * 4 + 1] & 0xF0) == 0x10)
             return true;
     }
@@ -66,7 +65,6 @@ bool IsAnimalTypeId(int id)
 #define THRESH_A       (*(int *)0x00805E38)
 #define THRESH_B       (*(int *)0x00805E48)
 #define THRESH_C       (*(int *)0x00805E70)
-#define MAP_WIDTH_CELLS (*(int *)0x006829A8)
 
 static uint16_t CellValue(int idx) { return *(uint16_t *)(CELL_RECORDS + idx * 0x2A + 0x0E); }
 static uint8_t CellFlags(int idx)  { return CELL_RECORDS[idx * 0x2A + 0x27]; }
@@ -99,7 +97,7 @@ bool MatchesCell(int test, int x, int y)
         /* any cell of the 16x16 block of (x, y) with an animal object on it */
         for (int col = 0; col < 0x10; col++) {
             for (int row = 0; row < 0x10; row++) {
-                int mapIdx = (row + y * 0x10) * MAP_WIDTH_CELLS + col + x * 0x10;
+                int mapIdx = (row + y * 0x10) * game::Landscape::Get().Size() + col + x * 0x10;
                 unsigned id = CELL_OBJECTS[mapIdx];
                 if (id != 0 && g_objects[id] != 0) {
                     uint16_t type = g_objects[id]->word0C;

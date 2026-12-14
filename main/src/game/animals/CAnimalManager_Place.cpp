@@ -58,7 +58,7 @@ bool CAnimalManager::HasNearCell(int test, int x, int y)
 /* 0x415890 (thiscall, three arguments) */
 int CAnimalManager::PlaceAnimal(int x, int y, int kind)
 {
-    int W = *(int *)0x006829A8;
+    int W = game::Landscape::Get().Size();
     if (!CellIsFree(W * y + x))
         return 0;
     /* the creation stays the original's (0x417240): it is not rebuilt yet */
@@ -77,7 +77,7 @@ int CAnimalManager::PlaceAnimal(int x, int y, int kind)
    (flag bit 2 set, free, the id table empty) takes the animal */
 void CAnimalManager::PlaceInBlock(int kind, int blockX, int blockY)
 {
-    int W = *(int *)0x006829A8;
+    int W = game::Landscape::Get().Size();
     int base = (W * blockY + blockX) * 0x10 + 1 + W;
     for (int row = 1; row <= 14; row++) {
         for (int col = 1; col <= 14; col++) {
@@ -94,7 +94,7 @@ void CAnimalManager::PlaceInBlock(int kind, int blockX, int blockY)
 /* 0x4159E0 (thiscall, three arguments) */
 void CAnimalManager::PlaceRandomInBlock(int kind, int blockX, int blockY)
 {
-    int W = *(int *)0x006829A8;
+    int W = game::Landscape::Get().Size();
     int base = (W * blockY + blockX) * 0x10;
     uint8_t *gen = *(uint8_t **)0x00A32A04;
 
@@ -144,7 +144,7 @@ void CAnimalManager::PlaceRandomInBlock(int kind, int blockX, int blockY)
 /* 0x415D50 (thiscall, three arguments) */
 void CAnimalManager::PlaceNearObjects(int kind, int x, int y)
 {
-    int W = *(int *)0x006829A8;
+    int W = game::Landscape::Get().Size();
     if (CountCellGroups(x, y) <= 2)
         return;
     uint16_t *records = (uint16_t *)0x009A4698; /* 0x14 bytes per cell; the id is the first short */

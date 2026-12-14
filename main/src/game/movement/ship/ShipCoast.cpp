@@ -25,7 +25,7 @@ namespace ship {
 
 void CShipCoast::Recompute(game::MapPosition pos)
 {
-    int W = WALK_ROW_WIDTH;
+    int W = game::Landscape::Get().Size();
     int c = (int)pos.y * W + (int)pos.x;                 /* the unsigned words, as the original's logical shift */
     uint8_t *level = game::Landscape::Get().Bytes();
     uint16_t *words = *(uint16_t **)0x00A094C8;

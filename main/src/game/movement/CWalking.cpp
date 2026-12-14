@@ -13,6 +13,7 @@
  * registered), the cell lists 0x9A4690 (per cell and group: a head id and a count, 5 groups per cell, 64 cells
  * per row), and the groups' influence through CWalkingCells (0x51BE00).
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/movement/CWalking.hpp"
 #include "game/ObjectProperties.hpp"
@@ -321,7 +322,7 @@ void CWalking::SetPosition(game::MapPosition goalPos, int flags)
     const int raw = static_cast<int>(goalPos);
     if (raw >= 0) {
         goal = goalPos;
-        cell20 = goalPos.FineY() * (*(int *)0x006829A8) + goalPos.FineX();
+        cell20 = goalPos.FineY() * game::Landscape::Get().Size() + goalPos.FineX();
         SetState(8);
     } else {
         goal = game::MapPosition::None();
@@ -360,7 +361,7 @@ void CWalking::SpreadJob(int center, int flags)
     const game::MapPosition centerAt(center);
     int x0 = centerAt.FineX();
     int y0 = centerAt.FineY();
-    int width = WALK_ROW_WIDTH;
+    int width = game::Landscape::Get().Size();
     int value0 = CellRecordValue(y0 * width + x0);
     if (value0 == 0)
         return;
@@ -394,7 +395,7 @@ void CWalking::GoalCheck(game::MapPosition pos)
 {
     int x = pos.FineX();
     int y = pos.FineY();
-    int width = WALK_ROW_WIDTH;
+    int width = game::Landscape::Get().Size();
     int cell = y * width + x;
     int v = VirtRecordValue(this, cell);
     if (v == 0) {
@@ -516,8 +517,8 @@ game::MapPosition CWalking::NextStep(int from, int to)
 {
     const game::MapPosition fromAt(from);
     const game::MapPosition toAt(to);
-    int cellFrom = (fromAt.FineY() * WALK_ROW_WIDTH) + fromAt.FineX();
-    int cellTo = (toAt.FineY() * WALK_ROW_WIDTH) + toAt.FineX();
+    int cellFrom = (fromAt.FineY() * game::Landscape::Get().Size()) + fromAt.FineX();
+    int cellTo = (toAt.FineY() * game::Landscape::Get().Size()) + toAt.FineX();
     int valueFrom = VirtRecordValue(this, cellFrom);
     int valueTo = VirtRecordValue(this, cellTo);
     if (valueTo != valueFrom && valueFrom != 0) {

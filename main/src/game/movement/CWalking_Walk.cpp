@@ -20,6 +20,7 @@
  *   8  FindPath from the position to the goal; the result is the path ring; then state 9
  *   9  takes the next position of the path ring, or searches (slot 17) for a path to it
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "util/HexDistance.hpp"
 #include "game/MapPosition.hpp"
@@ -40,7 +41,6 @@ namespace movement {
 #define WALK_RECORD_BASE  ((uint8_t *)0x009040F8)
 #define WALK_RECORD_LISTS ((uint8_t *)0x00904108)   /* +0x10 of a record (20 bytes): a pointer to a list of words */
 #define WALK_CELL_WORD    (*(uint16_t **)0x00A094C8)   /* a word per cell (the ship word of game::movement::CAStar64Ship) */
-#define WALK_ROW_WIDTH    (*(int *)0x006829A8)
 #define WALK_GOAL_STEPS   ((int *)0x005F7FC8)          /* the six packed steps (y << 16 | x) of a direction */
 
 /* the texts of the original's traces (0x660990 and 0x660938) */
@@ -51,7 +51,7 @@ static const char kWalkStateText[] = "### CWalkingBase::Walk(): STATE_EX_GOAL_CH
 /* the cell of a packed position (x in the low word, y in the high word): y * row width + x */
 game::CellIndex CWalking::CellOf(game::MapPosition at)
 {
-    return game::CellIndex(at.FineY() * WALK_ROW_WIDTH + at.FineX());
+    return game::CellIndex(at.FineY() * game::Landscape::Get().Size() + at.FineX());
 }
 
 /* the virtual slots (the vtables differ in their overrides, so every call goes through the vtable) */

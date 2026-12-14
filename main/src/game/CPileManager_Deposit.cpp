@@ -7,6 +7,7 @@
  * the goods to a pile of that kind with room; the second part, for the cursors from 0x66E6ED on, at cursor (dy) and cursor - 1
  * (dx) creates a new pile on a free cell. The walk stops when the count is used up or the spiral ends.
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/CPileManager.hpp"
 #include "game/CPile.hpp"
@@ -25,7 +26,6 @@ const uintptr_t kSpiralEnd   = 0x00678261;
 const uintptr_t kSecondPartStart = 0x0066E6ED;
 
 /* the map width (cells per row; the map is square) and the per-cell tables (pointer variables, one word or byte per cell) */
-#define DEP_MAP_WIDTH   GAME_VAR(int, 0x006829A8)
 #define DEP_CELL_OBJ    GAME_VAR(uint16_t *, 0x006829A4)  /* the object id of each cell (the id table) */
 #define DEP_CELL_REC    GAME_VAR(uint16_t *, 0x00681DFC)  /* the record index of each cell (SETTLER_CELL_IDS) */
 #define DEP_CELL_FLAGS  GAME_VAR(uint8_t *, 0x00681CF0)   /* the flag byte of each cell; 0x39 is the blocking mask */
@@ -58,7 +58,7 @@ void CPileManager::DepositNear(int x, int y, int value, int count)
 {
     if (count == 0)
         return;
-    const int width = DEP_MAP_WIDTH;
+    const int width = game::Landscape::Get().Size();
     int remaining = count;
     uintptr_t cursor = kSpiralStart;
     do {

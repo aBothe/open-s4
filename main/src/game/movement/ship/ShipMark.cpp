@@ -23,7 +23,7 @@ namespace ship {
 
 void CShipMark::MarkCell(game::MapPosition cell)
 {
-    int W = WALK_ROW_WIDTH;
+    int W = game::Landscape::Get().Size();
     int c = (int)cell.y * W + (int)cell.x;
     uint8_t *level = game::Landscape::Get().Bytes();
     uint16_t *words = *(uint16_t **)0x00A094C8;

@@ -28,6 +28,7 @@
  *   cleanups only store the task vtable (no destructor work), so the rebuilt function has no frame. A null entity (object id 0)
  *   is dereferenced as the original does.
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/CCart.hpp"
 #include "game/EntityConstants.hpp"
@@ -51,7 +52,6 @@ namespace game::simulation {
 #define FUN_0046AB60_Notify    ((void(CC_THISCALL *)(void *, int, int, int))0x0046AB60)
 
 /* the map width in cells (a dword in the original; the cell index is width * y + x) */
-#define MAP_WIDTH_CELLS GAME_VAR(int32_t, 0x006829A8)
 
 /* the flag bits of the cleared pair at the cart's +0x14 (field14) */
 #define CART_FLAG_CLEAR_MASK 0xFFFCFFFFu
@@ -336,7 +336,7 @@ void CCart::RefreshSectorLink()
         x = pos.FineX();
         y = pos.FineY();
     }
-    const int32_t index = MAP_WIDTH_CELLS * y + x;
+    const int32_t index = game::Landscape::Get().Size() * y + x;
     const uint16_t slotAtXY = CELL_SLOT_INDEX[index];
     const unsigned cell = CellIndex();
     const uint16_t slotHere = CELL_SLOT_INDEX[cell];

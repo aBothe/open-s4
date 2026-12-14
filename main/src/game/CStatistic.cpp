@@ -25,7 +25,6 @@ using game::simulation::CStatistic;
 #define g_playerTeam(p) GAME_VAR(int, 0x008076DC + 4 * (p))
 #define g_pTiling     GAME_VAR(void *, 0x005F916C) /* virtual Update = slot 2 */
 #define g_ecoSectors  ((void *)0x00779890) /* CEcoSectorManager */
-#define g_mapSize     GAME_VAR(int, 0x006829A8)
 #define g_pMapVisibility GAME_VAR(void *, 0x0066063C)
 
 static_assert(sizeof(CStatistic) == 0x9A70, "CStatistic layout");

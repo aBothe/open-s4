@@ -16,6 +16,5 @@
 #define WALK_INDEX_RECORD (*(uint16_t **)0x009A4124)
 #define WALK_RECORDS      ((uint8_t *)0x009040F8)
 /* the width of a row of the cell tables (in cells) */
-#define WALK_ROW_WIDTH    (*(int *)0x006829A8)
 
 #endif

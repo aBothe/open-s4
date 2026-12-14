@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file ISettlerRole.cpp
  * @brief ISettlerRole (RTTI, vtable 0x5C67A8)
  * @details
@@ -7,6 +7,7 @@
  */
 
 /* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40 */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/ObjectBase.hpp"
@@ -39,7 +40,6 @@
 /* the eco sectors by index (CEcoSectorManager's g_ecoSectorObjects) */
 #define SETTLER_SECTORS          ((game::ecosector::CEcoSector **)0x007798A4)
 #define SETTLER_CELL_FLAGS       GAME_VAR(uint8_t *, 0x00681CF0)   /* one flag byte per cell; 0x20 = marked */
-#define SETTLER_MAP_WIDTH        GAME_VAR(int, 0x006829A8)
 
 namespace game {
 namespace roles {
@@ -301,7 +301,7 @@ bool ISettlerRole::FindCellNear(const game::simulation::ObjectBase *from, int in
     const MapPosition at = from->pos;
     const int startX = (uint16_t)at.FineX();
     const int startY = at.FineY();
-    const int width = SETTLER_MAP_WIDTH;
+    const int width = game::Landscape::Get().Size();
     const int low = *(const uint16_t *)(0x0066E5B8 + index * 4);
     const int high = *(const uint16_t *)(0x0066E5BE + index * 4);
     const uint32_t *records = (const uint32_t *)0x009040FC;
@@ -430,7 +430,7 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
     if (targetPos != 0) {
         /* the cell index: the signed y times the map width, plus x (the low word) */
         game::MapPosition at(targetPos);
-        int cell = at.FineY() * SETTLER_MAP_WIDTH + at.FineX();
+        int cell = at.FineY() * game::Landscape::Get().Size() + at.FineX();
         SETTLER_CELL_FLAGS[cell] &= 0xDF;
     }
 

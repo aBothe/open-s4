@@ -81,7 +81,6 @@ static void Trace(const char *format)
 #define g_pGameClock  GAME_VAR(char *, 0x00A32A04) /* +0x20: current tick */
 #define g_localPlayer GAME_VAR(int, 0x007D2080)
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
-#define g_mapSize     GAME_VAR(int, 0x006829A8)
 #define g_pMapVisibility GAME_VAR(void *, 0x0066063C)
 
 
@@ -224,7 +223,7 @@ static void StepTowards(const int *progress, const int *dx, const int *dy, int *
 static int RenderHeightAt(int x, int y)
 {
     /* a dword per cell, low byte = height */
-    return engine::IGfxEngine::Current()->GetRenderHeight((uint8_t)game::Landscape::Get().Dwords()[y * g_mapSize + x]);
+    return engine::IGfxEngine::Current()->GetRenderHeight((uint8_t)game::Landscape::Get().Dwords()[y * game::Landscape::Get().Size() + x]);
 }
 
 static void ViewOnStoredCell()
@@ -358,7 +357,7 @@ static void TraceSeed()
     unsigned tick = GT_INT(0);
     if (every <= 0 || tick % (unsigned)every != 0)
         return;
-    unsigned size = GAME_VAR(unsigned, 0x006829A8), cells = size * size;
+    unsigned size = (unsigned)game::Landscape::Get().Size(), cells = size * size;
     const uint8_t  *level = GAME_VAR(const uint8_t *, 0x00681E0C);
     const uint16_t *word  = GAME_VAR(const uint16_t *, 0x006829A4);
     unsigned        sumLevel = 0, sumWord = 0;

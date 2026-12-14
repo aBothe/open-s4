@@ -7,6 +7,7 @@
  */
 
 /* CCarrierRole.cpp - CCarrierRole (CCarrierRole.hpp): 0x445DC0 (QueueStep, slot 9), 0x445880 (LogicUpdate, slot 10) */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/CPileManager.hpp"
 #include "game/roles/settlers/CCarrierRole.hpp"
@@ -23,7 +24,6 @@
 #include "game/CPileManager.hpp"
 #include "game/roles/ISettlerRole.hpp"
 
-#define CARRIER_MAP_SIZE     GAME_VAR(int, 0x006829A8)
 #define CARRIER_CELL_OBJECTS GAME_VAR(uint16_t *, 0x00681DFC)    /* cell -> object id (neighbours of the search) */
 #define CARRIER_START_CELLS  GAME_VAR(uint16_t *, 0x009A4124)    /* cell -> object id (the settler's cell) */
 #define CARRIER_KIND_RECORDS ((uint32_t *)0x009040FC)            /* records of 20 bytes, the low word is the kind */
@@ -206,14 +206,14 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
 
     /* the start kind: the object on the settler's cell (table at 0x9A4124, kind of the record) */
     unsigned cell = (unsigned)settler->pos;
-    unsigned startCell = ((unsigned)(cell >> 16) * (unsigned)CARRIER_MAP_SIZE) + (cell & 0xFFFF);
+    unsigned startCell = ((unsigned)(cell >> 16) * (unsigned)game::Landscape::Get().Size()) + (cell & 0xFFFF);
     unsigned startId = CARRIER_START_CELLS[startCell];
     unsigned startKind = CARRIER_KIND_RECORDS[startId * 5] & 0xFFFF;
 
     int x0 = (int)(*(uint32_t *)((char *)obj + 0x50) & 0xFFFF);
     int y0 = (int)(*(uint32_t *)((char *)obj + 0x50) >> 16);
     int count = (int)CARRIER_SEARCH_COUNT;
-    int size = CARRIER_MAP_SIZE;
+    int size = game::Landscape::Get().Size();
     for (int i = 0; i <= count; ++i) {
         int dx = (int8_t)*(uint8_t *)(CARRIER_SEARCH_TABLE - 1 + 4 * i);
         int dy = (int8_t)*(uint8_t *)(CARRIER_SEARCH_TABLE + 4 * i);

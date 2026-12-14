@@ -5,6 +5,7 @@
  * their own generator (the object's +0x17C seed and +0x180 counter, not the game's). The names of the last three are
  * guesses (no RTTI). The order of the draws is the original's: the seed trace of a mission depends on it.
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "engine/IGfxEngine.hpp"
 #include "game/animals/CAnimalManager.hpp"
@@ -28,7 +29,6 @@ namespace animals {
 #define EFFECTS_SLOT        8             /* the virtual method of the effects object that places the kind */
 
 /* the map */
-#define MAP_WIDTH_VAR       (*(int *)0x006829A8)           /* the map width in cells */
 #define MAP_LEVEL           ((uint8_t *)0x0086ADBC)        /* a byte per cell: above MAP_LEVEL_LIMIT takes a view spawn */
 #define BLOCK_WORDS         GAME_VAR(uint16_t *, 0x00A094C8) /* a word per cell */
 #define CELL_FLAGS_VAR      GAME_VAR(uint8_t *, 0x00681CF0)  /* the cell flag bytes */
@@ -72,7 +72,7 @@ void CAnimalManager::ViewSpawnCells()
    nibble is above the fish minimum and that has no CELL_FLAG_BLOCKED gets PlaceKind (BLOCK_KIND, n = its draw). */
 void CAnimalManager::ViewSpawnBlock()
 {
-    int W = MAP_WIDTH_VAR;
+    int W = game::Landscape::Get().Size();
     int halfH = engine::IGfxEngine::Current()->GetOutputHeight() / 2;
     int halfW = engine::IGfxEngine::Current()->GetOutputWidth() / 2;
     int mapX = 0, mapY = 0;
@@ -119,7 +119,7 @@ void CAnimalManager::ViewSpawnBlock()
    PlaceKind (the block's cell times 16 plus the offset plus 2). */
 void CAnimalManager::SpawnKindAt(int x, int y)
 {
-    int W = MAP_WIDTH_VAR;
+    int W = game::Landscape::Get().Size();
     int cnt = viewCounter + 1;
     uint32_t s1 = viewSeed * LCG_MUL + 1;
     viewCounter = cnt;
@@ -182,7 +182,7 @@ void CAnimalManager::SpawnKindAt(int x, int y)
    result. */
 int CAnimalManager::PlaceKind(int x, int y, int n, int kind)
 {
-    int W = MAP_WIDTH_VAR;
+    int W = game::Landscape::Get().Size();
     if (!((unsigned)x < (unsigned)W && (unsigned)y < (unsigned)W))
         return 0;
     uint32_t count = KindTableCount(OBJECT_MANAGER_VAR, kind);

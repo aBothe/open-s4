@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file CSettler.cpp
  * @brief CSettler
  * @details
@@ -14,6 +14,7 @@
  * destructor 0x453470 (slot 2) and the settler pool's free 0x4536B0. The creation constructor 0x453180, the Save (slot 1,
  * 0x4538D0) and the getter (slot 0, 0x453440) stay original.
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/CSettler.hpp"
 #include "game/roles/GoalTable.hpp"
@@ -119,7 +120,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
         }
     }
 
-    int width = *(int *)0x006829A8;
+    int width = game::Landscape::Get().Size();
     ((int16_t *)*(void **)0x00681E08)[width * (int)y + (int)x] = (int16_t)this->id;
     byte46 = 0;
 
@@ -157,7 +158,7 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
     vtbl = CSETTLER_VTBL;
     byte45 = 0;
     pos = game::MapPosition::Pack(x, y);
-    int width = *(int *)0x006829A8;
+    int width = game::Landscape::Get().Size();
     ((int16_t *)*(void **)0x00681E08)[width * (int)y + (int)x] = (int16_t)id;
 
     uint8_t al = (uint8_t)(typeIndex << 4) | (uint8_t)(byte20 & 0xF);

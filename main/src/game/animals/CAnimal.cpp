@@ -11,6 +11,7 @@
 /*
  * CAnimal.cpp - CAnimal (CAnimal.hpp): the constructor 0x413310, and the kind table count 0x586050.
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "game/animals/CAnimal.hpp"
@@ -85,7 +86,7 @@ void CAnimal::SetKind(AnimalKind *kind)
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(walker, 2))(walker, -1, 0);
 
     /* the cell entry: the animal's id at the position's cell (the id table at 0x681E08, MAP_WIDTH cells per row) */
-    int W = *(int *)0x006829A8;
+    int W = game::Landscape::Get().Size();
     int cell = W * pos.FineY() + pos.FineX();
     GAME_VAR(int16_t *, 0x00681E08)[cell] = (int16_t)id;  /* a pointer variable: the table is at the address it holds */
 

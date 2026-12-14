@@ -4,6 +4,7 @@
  * byte +0x45 store of MovingEntity (0x47A030). Not rebuilt here: 0x526060 (the map's cell update of the object system,
  * cdecl: animal, old position) and 0x470C70 (the object manager, ObjectBase::SetTaskByManager, rebuilt).
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/animals/CAnimal.hpp"
 #include "game/MovingEntity.hpp"
@@ -14,7 +15,6 @@ namespace animals {
 /* the six encoded direction deltas (dy << 16 | dx), the object id word of each cell, the map width */
 #define MOVE_DIR_DELTA   ((uint32_t *)0x005F7FC8)
 #define MOVE_CELL_OBJ    GAME_VAR(uint16_t *, 0x00681E08)
-#define MOVE_GRID_W      GAME_VAR(int, 0x006829A8)
 
 /* the map's cell update of the object system (cdecl, two arguments: the animal, the old position; ret 0; not rebuilt) */
 #define MOVE_MAP_UPDATE(self, oldPos) (((void (CC_CDECL *)(void *, int))0x00526060)((self), (oldPos)))
@@ -22,7 +22,7 @@ namespace animals {
 /* the cell index of an encoded position (the same as CMapObject::CellIndex, 0x472930) */
 static unsigned MoveCellOf(game::MapPosition p)
 {
-    return (unsigned)p.y * (unsigned)MOVE_GRID_W + p.x;
+    return (unsigned)p.y * (unsigned)game::Landscape::Get().Size() + p.x;
 }
 
 /* 0x413A50 (thiscall, one argument; ret 4). The low four bits are the direction. A direction of six or more only stores the

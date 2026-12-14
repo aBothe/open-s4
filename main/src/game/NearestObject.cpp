@@ -1,6 +1,7 @@
 /* game/NearestObject.cpp - 0x4BB900 (see the header). Unverified in the original, recorded here and in the README row: when the chain
    reaches a null id or an object of the wrong kind, the original reads the +0x2A link of address 0 (or of the object before the
    check) and would fault; this rebuild stops the search there and returns the best candidate so far. */
+#include "game/MapCell.hpp"
 #include "msvc6.h"
 #include "util/HexDistance.hpp"
 #include "game/Table67.hpp"
@@ -32,7 +33,7 @@ bool Predicate(ObjectBase *obj)
 /* 0x4BB900 (cdecl, five arguments; ret 0) */
 ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, int row)
 {
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const int32_t width = game::Landscape::Get().Size();
     const uint16_t *cells = *reinterpret_cast<uint16_t *const *>(0x00681DFC);
 
     /* the query cell's key: the low word of the 20-byte record of its cell word */

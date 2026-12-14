@@ -27,6 +27,7 @@
  * is always reset (the kept target never happens). And the choice divides by the running total, which is 0 when no
  * class equals the minimum; the listing then raises a divide error, the rebuild returns 8 instead (see the comment there).
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "util/HexDistance.hpp"
 #include "game/movement/CWalking.hpp"
@@ -116,7 +117,7 @@ int ShipChoice(CWalking *self, int *cls, int mn)
 int CWalkingShip::Scan(CWalking *self, int pos, int b)
 {
     (void)b;
-    const int W = WALK_ROW_WIDTH;
+    const int W = game::Landscape::Get().Size();
     game::MapPosition at(pos);
     int y0 = at.FineY();                                  /* signed: the original's sar */
     int x0 = at.FineX();

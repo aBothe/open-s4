@@ -15,7 +15,7 @@ using game::CFogging;
 using game::FogCell;
 using game::FogRule;
 
-#define MAP_WIDTH GAME_VAR(int, 0x006829A8) /* the map width in cells (the map is square) */
+#define MAP_WIDTH (::game::Landscape::Get().Size()) /* the map width in cells (the map is square) */
 
 /* the game's free (cdecl, one argument), see CAIAgent.cpp */
 static void GameFree(void *p)

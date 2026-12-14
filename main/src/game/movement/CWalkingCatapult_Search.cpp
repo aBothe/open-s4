@@ -1,4 +1,4 @@
-﻿/*
+/*
  * game/movement/CWalkingCatapult_Search.cpp - CWalkingCatapult::Search (0x525090, slot 17 of the catapult vtable 0x5F9460;
  * thiscall, three arguments: start, goal, out; ret 0xC). The catapult's path search.
  *
@@ -12,6 +12,7 @@
  * The neighbour loop is the part BUGS row 131 refers to; the search itself is game::astar::CAStar64::Search (rebuilt, hooked).
  * The original's start cell is computed from the packed start position as y * W + x.
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/CWalkingCatapult.hpp"
@@ -31,7 +32,7 @@ namespace movement {
 int CC_THISCALL S4R_CWalkingCatapult_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out)
 {
     (void)self;
-    const int W = WALK_ROW_WIDTH;
+    const int W = game::Landscape::Get().Size();
     int cell0 = (start >> 16) * W + (start & 0xFFFF);     /* 0x52509C: y * W + x of the start position */
 
     /* 0x5250C5 to 0x525114: the neighbour k (k = 0 to 5) with cost k + 1 is marked and closed for the search */

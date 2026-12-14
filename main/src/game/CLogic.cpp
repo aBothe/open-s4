@@ -46,7 +46,6 @@ using game::simulation::CLogic;
 #define g_selectionEnd     (g_selectionIds.last)
 
 /* the map: size x size cells */
-#define g_mapSize          GAME_VAR(int, 0x006829A8)
 #define g_mapLevel         GAME_VAR(uint8_t *, 0x00681E0C) /* high nibble set: fixed; low nibble: level */
 #define g_mapFlags         GAME_VAR(uint8_t *, 0x00681CF0) /* bit 2: music playlist 3 (DARK; presumably dark land) */
 #define g_mapWord          GAME_VAR(uint16_t *, 0x006829A4)
@@ -113,7 +112,7 @@ int CC_CDECL S4R_RandomDirection() { return (int)((NextRandom() >> 16 & 0xFF) % 
    then the cell may lose its word value and gets the call 0x40FCC0, both by chance */
 void CLogic::SpreadLevels()
 {
-    int size = g_mapSize;
+    int size = game::Landscape::Get().Size();
     int n    = size * size / 2000;
     for (; n > 0; n--) {
         LG_INT(0x28) += 13;
@@ -123,14 +122,14 @@ void CLogic::SpreadLevels()
             if (LG_INT(0x2C) >= size)
                 LG_INT(0x2C) -= size;
         }
-        int cell = LG_INT(0x2C) * g_mapSize + LG_INT(0x28);
+        int cell = LG_INT(0x2C) * game::Landscape::Get().Size() + LG_INT(0x28);
         FUN_00401ad0(cell);
         uint8_t level = g_mapLevel[cell];
         if (!(level & 0xF0) && (level & 0x0F) > 0) {
             int dir = S4R_RandomDirection();
             int nx  = S4R_NeighbourX(LG_INT(0x28), dir);
             int ny  = S4R_NeighbourY(LG_INT(0x2C), dir);
-            int w   = g_mapSize;
+            int w   = game::Landscape::Get().Size();
             int nb  = ny * w + nx;
             if ((unsigned)ny < (unsigned)w && (unsigned)nx < (unsigned)w && game::Landscape::Get().Bytes()[nb * 4 + 1] <= 8) {
                 uint8_t other = g_mapLevel[nb];
@@ -257,7 +256,7 @@ void CLogic::UpdateAmbientSound()
     }
     int x, y;
     FUN_004ca970_ViewCentre(g_pGameClock, &x, &y);
-    unsigned size = (unsigned)g_mapSize;
+    unsigned size = (unsigned)game::Landscape::Get().Size();
     if (!((unsigned)x < size && (unsigned)y < size))
         return;
     int sound = (g_mapFlags[size * y + x] & 4) ? 3 : 0;

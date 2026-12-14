@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file AStarTilingFindPath.cpp
  * @brief AStarTiling::FindPath (0x518730, cdecl, four arguments, namespace game::astar)
  * @details
@@ -19,6 +19,7 @@
  * the cost dword, the parent word at +4, the closed byte at +6, the cost byte at +7), 0x50 the popped tile, A1..A4 the
  * arguments. The original's push instructions shift its esp-relative operands by 4; the offsets here are the frame's own.
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/astar/AStarTiling.hpp"
 #include "util/MinHeap.hpp"
@@ -45,7 +46,7 @@ uint8_t g_frame[0x81080];
 
 typedef uint32_t(CC_FASTCALL *CostFn)(uint32_t ecx, uint32_t edx);
 
-inline int MapWidth() { return *reinterpret_cast<int *>(0x006829A8); }
+inline int MapWidth() { return game::Landscape::Get().Size(); }
 inline uint32_t TilePos(uint32_t tile) { return G32(0x00904100 + tile * 20); }
 
 /* The heap object is at frame 0x4105C (its count at +0 is the list count, the items at +4 + 8i: key 0x41060 + 8i, value

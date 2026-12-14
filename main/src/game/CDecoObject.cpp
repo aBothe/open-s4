@@ -2,6 +2,7 @@
  * game/CDecoObject.cpp - the simple virtual slots of CDecoObject (CDecoObject.hpp): 0x40DB30 (slot 0), 0x40DB00 (slot 6),
  * 0x40DB10 (slot 8), 0x40DB20 (slot 10) and 0x40DAF0 (slot 25).
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "msvc6_stream.h"
 #include "game/CDecoObject.hpp"
@@ -46,7 +47,6 @@ void CDecoObject::NoOpSlot25()
 #define DECO_ELEMENT_INNER_VTBL ((void *)0x005C2530)  /* the vtable the destructor leaves while it frees the array */
 #define DECO_ELEMENT_VTBL      ((void *)0x005C2524)   /* the vtable of each 0x18-byte element */
 #define DECO_CELL_WORDS        GAME_VAR(uint16_t *, 0x006829A4)   /* one word per cell (the object id) */
-#define DECO_CELL_WIDTH        GAME_VAR(int, 0x006829A8)          /* the cells per row (the cell index is x + y * width) */
 
 /* 0x40DB40 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor */
 CDecoObject *CDecoObject::ScalarDeleting(unsigned flags)
@@ -210,7 +210,7 @@ CDecoObject *CDecoObject::InterfaceConstruct(const uint8_t *record, int id, int 
     word0C = *(const uint16_t *)(record + 0x0C);
     field14 |= 0x100;
     pos = game::MapPosition::Pack(x, y);
-    DECO_CELL_WORDS[x + y * DECO_CELL_WIDTH] = (uint16_t)id;
+    DECO_CELL_WORDS[x + y * game::Landscape::Get().Size()] = (uint16_t)id; /* the cells per row (x + y * width) */
     return this;
 }
 

@@ -7,6 +7,7 @@
  * +0x1C), 0x526010 and 0x526040 (the object table's register and unregister, cdecl), 0x476070 (the object manager's
  * update, thiscall, two arguments), 0x5AFEF6 (the free, as game_delete).
  */
+#include "game/MapCell.hpp"
 #include "s4.h"
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
@@ -19,7 +20,6 @@ namespace game::simulation {
 #define OBJ_NOTIFY_VALUE  GAME_VAR(int, 0x00732F68)          /* the value passed to slot 8 by NotifyWithValue */
 #define OBJ_STAMP         GAME_VAR(int, 0x006829F0)          /* the global returned by slot 0 */
 #define OBJ_CELL_WORDS    GAME_VAR(uint16_t *, 0x00681E08)   /* one word per cell (the object id of the cell) */
-#define OBJ_GRID_W        GAME_VAR(int, 0x006829A8)          /* the map width */
 
 #define OBJ_DESTROY_FIELD10(p) game::ReleaseOwnedMembers((p))
 #define OBJ_LINK_DTOR(p)       (((void (CC_THISCALL *)(void *))0x00525CD0)((p)))
@@ -30,7 +30,7 @@ namespace game::simulation {
 /* the cell of an encoded position (x in the low word, y in the high word) */
 static int ObjCellOf(int p)
 {
-    return (p >> 16) * OBJ_GRID_W + (p & 0xFFFF);
+    return (p >> 16) * game::Landscape::Get().Size() + (p & 0xFFFF);
 }
 
 /* 0x472930 (thiscall, no arguments; ret 0): the cell index of the position (+0x18) */
