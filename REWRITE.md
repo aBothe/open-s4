@@ -1,6 +1,6 @@
 # State of the rewrite
 
-As of 2026-12-10. What of S4_Main.exe (V2.50.1516) runs as rebuilt C++, and what is still to rewrite. The
+As of 2026-12-14 (coverage figures; the narrative sections keep their own dates). What of S4_Main.exe (V2.50.1516) runs as rebuilt C++, and what is still to rewrite. The
 details of each part (addresses, quirks of the original) are in `README.md`.
 
 ## Coverage
@@ -8,11 +8,13 @@ details of each part (addresses, quirks of the original) are in `README.md`.
 | | |
 |---|---|
 | code in S4_Main.exe | 7443 functions, 1,123,435 bytes (Ghidra) |
-| rebuilt | 214,546 bytes of original code, **19.1 %** (882 functions by entry; the config thunks add no bytes here) |
-| hooks | 1285 hook addresses: the entries of `kHooks` (`src/dllmain.cpp`) and the 219 static initializers of the config variables |
+| rebuilt | 297,929 bytes of original code, **26.5 %** (1425 functions by entry; the config thunks add no bytes here) |
+| hooks | 2153 entries in `kHooks` (`src/dllmain.cpp`), 2152 distinct addresses |
 
-Measured with `tools/ghidra.ps1 Funcs.java <out> 0x401000 0x5A0000` (function sizes), summed over the
-addresses in `kHooks` (`src/dllmain.cpp`). Inlined code that the rebuild replaces together with its caller
+Measured 2026-12-14 with `tools/ghidra.ps1 Funcs.java <log> <out> 0x401000 0x5A0000` (function sizes; the sum of the
+function bytes is 1,123,435, the 7443 functions above), summed over the distinct addresses in `kHooks`
+(`src/dllmain.cpp`) that are a function entry. 727 hook addresses have no function in Ghidra's table and add no bytes
+here (not checked one by one), so the share is a lower bound. Inlined code that the rebuild replaces together with its caller
 is not counted, so the real share is a little higher. Ghidra has no functions for some members of the load
 states and for the dialog procedures at 0x53xxxx; their sizes were taken from the listing (up to the next
 function, jump tables included).
@@ -41,21 +43,21 @@ Original bytes replaced, per file (measured 2026-12-06, not measured again; the 
 | `CSavegame.cpp` | 1 | 1.5 K | writing a save game |
 | `CExtraCD.cpp` | 18 | 1.2 K | add-on detection |
 
-## Class coverage (2026-12-11)
+## Class coverage (2026-12-14)
 
 Measured from the binary's RTTI (`tools\rtti.py ..\..\S4_Main.exe`, 338 distinct class names) and the source tree
 (`class` or `struct` declarations under `main\src`). Approximate: the RTTI also lists library and template classes
 (MSVC runtime, BaseLib and the CRT helpers, for example `CRingBuffer`, `TSparseMap`, `BadClassID`), which are not game
-classes and are counted in the 131 below.
+classes and are counted in the 114 below.
 
 | | classes |
 |---|---:|
 | distinct class names in the binary (RTTI) | 338 |
-| declared in the source (rebuilt, or declared for a rebuilt function) | 207 |
-| named in a hook (`kHooks`) | 197 |
-| not declared in the source (the rest: library classes, and game classes not rebuilt yet) | 131 |
+| declared in the source (rebuilt, or declared for a rebuilt function) | 224 |
+| named in a hook (`kHooks`) | 214 |
+| not declared in the source (the rest: library classes, and game classes not rebuilt yet) | 114 |
 
-The per-class list, with each class's status, is in `docs/class-coverage.md` (196 declared and hooked, 11 declared only, 131 not declared, of 338 distinct names).
+The per-class list, with each class's status, is in `docs/class-coverage.md` (213 declared and hooked, 11 declared only, 114 not declared, of 338 distinct names).
 
 By family (the RTTI counts of game classes): menu states 41, of which 36 have hooks; AI classes 59, of which the
 manager, the base, the evaluation, attack, Squads and Dark Tribe families are declared (see the AI item above); entities
@@ -166,5 +168,5 @@ machine) before it is called done.
 are rebuilt, see the README CWalking rows; CAStar64*); network (CSimpleNet, CGameHost, CClient, about 20 KB, needs
 multiplayer tests); the in-game GUI dialog procedures (about 130 KB, 7.5 KB done).
 
-Coverage numbers above were measured on 2026-12-11 with `tools\gen_class_coverage.py` (the RTTI names, the source declarations and the kHooks names; it writes docs\class-coverage.md). The earlier figures of 2026-12-10 came from Ghidra Funcs.java. The per-file table
+Coverage numbers above were measured on 2026-12-14: the class counts with `tools\gen_class_coverage.py` (the RTTI names, the source declarations and the kHooks names; it writes docs\class-coverage.md), the byte and function counts with `Funcs.java`. The earlier figures of 2026-12-10 and 2026-12-11 came from the same tools. The per-file table
 is the 2026-12-06 measure.

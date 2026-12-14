@@ -40,7 +40,7 @@ for name in sorted(classes, key=lambda s: s.lower()):
         status = "not declared"; nd += 1
     rows.append(f"| {name} | {vt} | {status} | {d} | {h} |")
 total = len(classes)
-head = ["# Class coverage (RTTI classes of S4_Main.exe, 2026-12-11)", "",
+head = ["# Class coverage (RTTI classes of S4_Main.exe, 2026-12-14)", "",
         'Generated from `tools\\rtti.py` (the binary\'s RTTI names) and the source tree: "declared" = a `class` or `struct` declaration under `main\\src`; "hook entries" = the hook-table entries whose name mentions the class. Library and template classes (MSVC runtime, BaseLib, CRT) are listed too and show as not declared. Approximate, see REWRITE.md.', "",
         "| class | vtable | status | declared in | hook entries |", "|---|---|---|---|---:|"]
 print("\n".join(head + rows))
