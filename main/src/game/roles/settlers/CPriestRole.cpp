@@ -27,6 +27,7 @@
 #include "game/roles/CEventHelper.hpp"
 #include "game/CSelection.hpp"
 #include "util/HexDistance.hpp"
+#include "game/CGameType.hpp"
 
 using game::simulation::CObjectList;
 
@@ -60,7 +61,6 @@ using game::simulation::CObjectList;
 #define ORIG_4B6E50(kind, index, x, y, flag, id) ((int (*)(int, int, int, int, int, int))0x004B6E50)(kind, index, x, y, flag, id) /* cdecl, 6 arguments */
 #define ORIG_51BAC0(dx, dy) ((uint8_t (*)(int, int))0x0051BAC0)(dx, dy)                                 /* cdecl: the direction of (dx, dy) */
 
-#define ROLE_RNG         GAME_VAR(uint8_t *, 0x00A326C0)     /* the random generator object: seed at +0x2C, count at +0x30 */
 namespace game {
 namespace roles {
 namespace settlers {
@@ -81,16 +81,10 @@ void NotifyManagerSlot7(int id)
     ((void (CC_THISCALL *)(void *, int))VFUNC(mgr, GUI_VT_OBJECT))(mgr, id);
 }
 
-/* the seed step of the random generator: the new seed (seed * 0x6C078965 + 1) and the count +1; returns the new seed */
+/* one step of the random generator of CGameType::Current(); returns the whole new seed */
 unsigned NextSeed()
 {
-    uint8_t *rng = ROLE_RNG;
-    uint32_t seed = *reinterpret_cast<uint32_t *>(rng + 0x2C);
-    uint32_t count = *reinterpret_cast<uint32_t *>(rng + 0x30);
-    seed = seed * 0x6C078965u + 1;
-    *reinterpret_cast<uint32_t *>(rng + 0x2C) = seed;
-    *reinterpret_cast<uint32_t *>(rng + 0x30) = count + 1;
-    return seed;
+    return game::CGameType::Current()->random.Step();
 }
 
 }

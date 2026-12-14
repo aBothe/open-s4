@@ -31,6 +31,7 @@
 #include "util/HexDistance.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/WalkTables.hpp"
+#include "game/CGameType.hpp"
 
 namespace game {
 namespace movement {
@@ -41,7 +42,6 @@ namespace movement {
 #define SCAN_CELL_LIMIT   (*(int *)0x006829AC)          /* the count of cells: a second-ring cell at or above it is not checked */
 #define SCAN_SPIRAL_BEGIN 0x005F8131u                   /* the spiral: 466 entries of 4 bytes, dx at -1 and dy at +0 (signed) */
 #define SCAN_SPIRAL_END   0x005F8C75u
-#define SCAN_RNG_OBJECT   (*(uint8_t **)0x00A32A04)     /* the game's generator: seed dword at +0x4C, counter dword at +0x50 */
 #define SCAN_FLAG_KEEP    0x20000                       /* +0x30: the target is kept (set by a choice, cleared by a miss) */
 
 /* the walker's target dword at +0x1C (a packed position or -1) */
@@ -78,15 +78,10 @@ static int BlockBits(int cell)
     return SCAN_BLOCK_FLAGS[cell] & 7;
 }
 
-/* one draw of the game's generator: the counter (+0x50) goes up and the seed (+0x4C) takes the step seed * 0x6C078965 + 1;
-   returns the new seed */
+/* one draw of the running game's generator; returns the whole new seed */
 static uint32_t ScanDraw()
 {
-    uint8_t *gen = SCAN_RNG_OBJECT;
-    *(int *)(gen + 0x50) += 1;
-    uint32_t seed = *(uint32_t *)(gen + 0x4C) * 0x6C078965u + 1u;
-    *(uint32_t *)(gen + 0x4C) = seed;
-    return seed;
+    return game::CGameType::Running().random.Step();
 }
 
 /* 0x5249E7: the default choice, reached when the neighbour counts or the position's own cell do not allow the candidate

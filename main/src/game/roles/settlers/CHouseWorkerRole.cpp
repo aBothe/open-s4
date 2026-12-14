@@ -19,10 +19,11 @@
 #include "game/roles/RoleEvent.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/CGameType.hpp"
 
 using game::simulation::CObjectList;
 
-#define HOUSE_GLOBAL  GAME_VAR(uint8_t *, 0x00A32A04)    /* the random generator object (seed at +0x4C, counter at +0x50) */
+#define HOUSE_GLOBAL  GAME_VAR(uint8_t *, 0x00A32A04)    /* the running game (its tick at +0x20) */
 
 /* states of the role (its byte at +0x04): the case labels of the original; the names are guesses */
 #define HOUSE_STATE_WALK      0      /* walk: target from the walk computation (0x44F449) */
@@ -128,11 +129,7 @@ void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     case HOUSE_STATE_RANDOM: {
         *((uint8_t *)settler + SETTLER_OFF_46) = 0;
-        uint32_t counter = *(uint32_t *)(HOUSE_GLOBAL + 0x50) + 1;
-        *(uint32_t *)(HOUSE_GLOBAL + 0x50) = counter;
-        uint32_t seed = *(uint32_t *)(HOUSE_GLOBAL + 0x4C) * 0x6C078965u + 1;
-        *(uint32_t *)(HOUSE_GLOBAL + 0x4C) = seed;
-        settler->SetTaskByManager((int)(((seed >> 16) & 3) + 1));
+        settler->SetTaskByManager((int)((game::CGameType::Running().random.Next() & 3) + 1));
         return;
     }
 

@@ -23,14 +23,12 @@ namespace animals {
    zeroed (the original does not touch +0x2C .. +0x37) */
 CAnimalQuotas *CAnimalQuotas::Construct()
 {
-    uint32_t *block = util::NewBytes<uint32_t>(8);
-    if (block == 0) {
-        random = 0;
-    } else {
-        block[0] = 0x12CC2A5;
-        block[1] = 0;
-        random = block;
+    util::CRandom *block = util::NewBytes<util::CRandom>(sizeof(util::CRandom));
+    if (block != 0) {
+        block->seed = 0x12CC2A5;
+        block->counter = 0;
     }
+    random = block;
     uint32_t *w = (uint32_t *)this;
     for (int i = 1; i <= 10; i++)
         w[i] = 0;
@@ -80,11 +78,7 @@ static void CountInTriple(int *triple, bool allowed)
 /* 0x4141F0 (thiscall, two arguments): the draw of the random block (state, then count) picks the rule */
 void CAnimalQuotas::CountRandomKind(int x, int y)
 {
-    uint32_t *block = (uint32_t *)random;
-    uint32_t state = block[0] * 0x6C078965 + 1;
-    block[1]++;
-    block[0] = state;
-    int rule = (int)(((state >> 16) % 3) + 0xB);
+    int rule = (int)((random->Next() % 3) + 0xB);
     CountInTriple(&limit1, AnimalRuleAllows(rule, x, y));
 }
 

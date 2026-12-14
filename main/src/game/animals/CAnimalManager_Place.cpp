@@ -27,6 +27,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/CObjectList.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/CGameType.hpp"
 
 using game::simulation::CObjectList;
 
@@ -99,17 +100,10 @@ void CAnimalManager::PlaceRandomInBlock(int kind, int blockX, int blockY)
 {
     int W = game::Landscape::Get().Size();
     int base = (W * blockY + blockX) * 0x10;
-    uint8_t *gen = *(uint8_t **)0x00A32A04;
 
     /* two draws (each one counts) give the start column and row */
-    *(int *)(gen + 0x50) = *(int *)(gen + 0x50) + 1;
-    uint32_t s1 = *(uint32_t *)(gen + 0x4C) * 0x6C078965u + 1;
-    *(uint32_t *)(gen + 0x4C) = s1;
-    int uc = (int)((s1 >> 16) & 0xF);
-    *(int *)(gen + 0x50) = *(int *)(gen + 0x50) + 1;
-    uint32_t s2 = *(uint32_t *)(gen + 0x4C) * 0x6C078965u + 1;
-    *(uint32_t *)(gen + 0x4C) = s2;
-    int ur = (int)((s2 >> 16) & 0xF);
+    int uc = (int)(game::CGameType::Running().random.Next() & 0xF);
+    int ur = (int)(game::CGameType::Running().random.Next() & 0xF);
 
     uint8_t *terrain = GAME_VAR(uint8_t *, 0x00681E0C); /* a pointer variable (the map's level bytes, see CLogic g_mapLevel) */
     for (int r = 0; r < 14; r++) {

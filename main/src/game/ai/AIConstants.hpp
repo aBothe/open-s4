@@ -12,11 +12,11 @@
 #define S4R_AICONSTANTS_HPP
 
 #include "msvc6.h"
+#include "util/CRandom.hpp"
 #include "util/CTraceRing.hpp"
 
-/* the AI's random generator (the same block as in CAIAgentAttack.cpp and the other agents): a pointer at 0x7D894C to two
-   dwords, the seed (+0) and the counter (+4). A draw counts up and steps the seed as seed = seed * 0x6C078965 + 1. */
-#define AI_RANDOM_BLOCK     GAME_VAR(uint32_t *, 0x007D894C)
+/* the AI's random generator: a pointer to it at 0x7D894C */
+static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x007D894C); }
 /* the game tick of the AI (0x7D8950; the tick value every agent compares its times with) */
 #define AI_GAME_TICK        GAME_VAR(uint32_t, 0x007D8950)
 
@@ -126,14 +126,10 @@ static inline uint32_t AIOwnerPlayerIndex(void *owner)
 }
 
 
-/* the AI generator's draw of the Dark Tribe ticks: the counter goes up, the seed steps (seed * 0x6C078965 + 1), and the
-   result is bits 16 and up of the new seed under the mask */
+/* the AI generator's draw of the Dark Tribe ticks: the upper half of the new seed under the mask */
 static inline uint32_t AIDrawBits(uint32_t mask)
 {
-    uint32_t *gen = AI_RANDOM_BLOCK;
-    gen[1] += 1;
-    gen[0] = gen[0] * 0x6C078965u + 1;
-    return (gen[0] >> 16) & mask;
+    return AIRandom().Next() & mask;
 }
 
 #endif

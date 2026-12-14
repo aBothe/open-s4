@@ -6,6 +6,7 @@
 #include "game/MapPosition.hpp"
 #include "game/animals/CLandAnimal.hpp"
 #include "game/animals/AnimalKind.hpp"
+#include "game/CGameType.hpp"
 
 namespace game {
 namespace animals {
@@ -14,7 +15,6 @@ namespace animals {
 #define SEARCH_DIR_ENCODED   ((uint32_t *)0x005F7FC8)     /* six encoded deltas (dy << 16 | dx) */
 #define SEARCH_CELL_OBJ      GAME_VAR(uint16_t *, 0x00681E08)   /* a word per cell (object id) */
 #define SEARCH_CELL_FLAGS    GAME_VAR(uint8_t *, 0x00681CF0)    /* flags per cell: bit 0, bit 2, bit 4 */
-#define SEARCH_RANDOM        GAME_VAR(uint8_t *, 0x00A32A04)    /* the generator object: seed +0x4C, counter +0x50 */
 #define SEARCH_RECORDS       ((uint8_t *)0x007DB3A8)            /* 42-byte records, index = y * 64 + x */
 #define SEARCH_RECORD_WORDS  ((uint16_t *)0x009A4698)           /* 20-byte entries, index = cell */
 
@@ -27,12 +27,7 @@ struct SearchList {
 
 uint32_t AnimalNextRandom()
 {
-    uint8_t *g = SEARCH_RANDOM;
-    uint32_t counter = *(uint32_t *)(g + 0x50) + 1;
-    *(uint32_t *)(g + 0x50) = counter;
-    uint32_t seed = *(uint32_t *)(g + 0x4C) * 0x6C078965u + 1;
-    *(uint32_t *)(g + 0x4C) = seed;
-    return seed >> 16;
+    return game::CGameType::Running().random.Next();
 }
 
 /* 0x418B90 (thiscall, ecx = the list; ret 0): the list is empty */

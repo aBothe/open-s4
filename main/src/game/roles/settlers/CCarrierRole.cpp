@@ -24,6 +24,7 @@
 #include "game/CPileManager.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/CGameType.hpp"
 
 using game::simulation::CObjectList;
 
@@ -32,7 +33,6 @@ using game::simulation::CObjectList;
 #define CARRIER_KIND_RECORDS ((uint32_t *)0x009040FC)            /* records of 20 bytes, the low word is the kind */
 #define CARRIER_SEARCH_COUNT GAME_VAR(uint16_t, 0x0066E5FA)      /* the number of search offsets minus one */
 #define CARRIER_SEARCH_TABLE 0x0066E6ED                          /* (dx, dy) pairs, 4 bytes per step */
-#define CARRIER_RANDOM       GAME_VAR(uint8_t *, 0x00A32A04)     /* the random generator object */
 
 /* the task of a carry: vtable 0x5C2524 (guess: CEntityTask), type 0x11, sub-type 0xD (the pile search) or 0 (the object) */
 #define CARRIER_TASK_VTABLE  ((void *)0x005C2524)
@@ -65,8 +65,7 @@ int HalfOfByte6(int v)
 
 /* 0x4450E0 (thiscall, no arguments; ret 0; returns this): the base constructor (ISettlerRole::Construct, 0x4586C0), then
    the carrier's vtable (0x5C6904) at +0, the bytes +0x2C and +0x2D and the words +0x2E, +0x30, +0x32 and +0x34 cleared, and
-   the word +0x36 set to 300 + (seed >> 16) % 300, the seed of the random generator at *0xA32A04 (its counter at +0x50 is
-   stepped, its seed at +0x4C takes the LCG step seed * 0x6C078965 + 1). */
+   the word +0x36 set to 300 + a draw % 300 from the running game's generator. */
 CCarrierRole *CCarrierRole::Construct()
 {
     ISettlerRole::Construct();
@@ -77,11 +76,7 @@ CCarrierRole *CCarrierRole::Construct()
     word30 = 0;
     word32 = 0;
     word34 = 0;
-    uint8_t *rng = CARRIER_RANDOM;
-    *(uint32_t *)(rng + 0x50) += 1;
-    uint32_t seed = *(uint32_t *)(rng + 0x4C) * 0x6C078965u + 1;
-    *(uint32_t *)(rng + 0x4C) = seed;
-    word36 = (uint16_t)(300 + (seed >> 16) % 300);
+    word36 = (uint16_t)(300 + game::CGameType::Running().random.Next() % 300);
     return this;
 }
 
@@ -284,11 +279,7 @@ void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     case CarrierState::RandomTask: {                           /* 0x4458D9: a random task of 1 to 4 */
         *((uint8_t *)settler + 0x46) = 0;
-        uint32_t counter = *(uint32_t *)(CARRIER_RANDOM + 0x50) + 1;
-        *(uint32_t *)(CARRIER_RANDOM + 0x50) = counter;
-        uint32_t seed = *(uint32_t *)(CARRIER_RANDOM + 0x4C) * 0x6C078965u + 1;
-        *(uint32_t *)(CARRIER_RANDOM + 0x4C) = seed;
-        settler->SetTaskByManager((int)(((seed >> 16) & 3) + 1));
+        settler->SetTaskByManager((int)((game::CGameType::Running().random.Next() & 3) + 1));
         return;
     }
 

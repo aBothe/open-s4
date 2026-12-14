@@ -99,10 +99,7 @@ void CC_THISCALL S4R_CAIAgentDarkTribeAttack_Init(CAIAgentDarkTribeAttack *self)
     uint32_t p = DarkAttackPlayerIndex(owner);
     uint32_t *rec = *reinterpret_cast<uint32_t **>(static_cast<uintptr_t>(AI_PLAYER_RECORD_TABLE) + p * AI_PLAYER_RECORD_STRIDE);
     uint32_t factor = DarkAttackField<uint32_t>(rec, AI_DT_ATTACK_RECORD_FACTOR);
-    uint32_t *gen = AI_RANDOM_BLOCK;
-    gen[1] += 1;                          /* the counter */
-    gen[0] = gen[0] * 0x6C078965u + 1;    /* the seed */
-    uint32_t draw = (gen[0] >> 16) & 0xFF;
+    uint32_t draw = AIRandom().Next() & 0xFF;
     self->nextTime = AI_GAME_TICK + factor * AI_PLAYER_TIME_FACTOR + draw;
 }
 

@@ -20,6 +20,7 @@
 #include "game/roles/CCallReport.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/AlertSlots.hpp"
+#include "game/CGameType.hpp"
 
 using game::simulation::CObjectList;
 
@@ -477,7 +478,7 @@ static void CaseNeighbour(CTowerSoldier &self, game::simulation::ObjectBase *set
 }
 
 /* the default (0x45EE27): the role's word +0x22 and the settler's direction byte (the role's byte +0x2E) are cleared, then
-   a random task (state 17, from the clock's generator at 0xA32A04 +0x4C, the seed steps as seed * 0x6C078965 + 1) or the
+   a random task (state 17, drawn from the running game's generator) or the
    settler's own goal */
 static void DefaultTask(CTowerSoldier &self, game::simulation::ObjectBase *settler)
 {
@@ -488,13 +489,7 @@ static void DefaultTask(CTowerSoldier &self, game::simulation::ObjectBase *settl
         game::roles::GoalTable::SendOwnGoal(settler);
         return;
     }
-    uint8_t *clock = reinterpret_cast<uint8_t *>(GAME_VAR(void *, 0x00A32A04));
-    uint32_t seed = *reinterpret_cast<uint32_t *>(clock + 0x4C);
-    const uint32_t counter = *reinterpret_cast<uint32_t *>(clock + 0x50);
-    seed = seed * 0x6C078965u + 1;
-    *reinterpret_cast<uint32_t *>(clock + 0x50) = counter + 1;
-    *reinterpret_cast<uint32_t *>(clock + 0x4C) = seed;
-    const uint32_t draw = (seed >> 16) & 3;
+    const uint32_t draw = game::CGameType::Running().random.Next() & 3;
     const int value = 4 + (self.RawByte(0x2D) != 3 ? 0x1B : 0) - static_cast<int>(draw);
     settler->SetTaskByManager(value);
 }

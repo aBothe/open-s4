@@ -7,6 +7,7 @@
 #define S4R_CANIMALQUOTAS_HPP
 
 #include "msvc6.h"
+#include "util/CRandom.hpp"
 
 namespace game {
 namespace animals {
@@ -29,7 +30,7 @@ public:
     void CountKind15(int x, int y);
     void CountKind17(int x, int y);
 
-    void    *random;         /* +0x00 */
+    util::CRandom *random;   /* +0x00: the quotas' own generator */
     int      pad04;          /* +0x04: not used */
     int      limit1;         /* +0x08 */
     int      count1;         /* +0x0C */

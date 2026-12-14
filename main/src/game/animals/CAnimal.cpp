@@ -23,6 +23,7 @@
 #include "game/animals/EntityTask.hpp"
 #include "game/animals/RingNode.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/CGameType.hpp"
 
 namespace game {
 namespace animals {
@@ -100,12 +101,8 @@ void CAnimal::SetKind(AnimalKind *kind)
     field5C = (int)(intptr_t)sentinel->next;
     field60 = 0;
 
-    /* a random direction 0..5 from the game's generator (state at +0x4C, draws at +0x50 of the object at 0xA32A04) */
-    uint8_t *gen = *(uint8_t **)0x00A32A04;
-    *(int *)(gen + 0x50) = *(int *)(gen + 0x50) + 1;
-    uint32_t state = *(uint32_t *)(gen + 0x4C) * 0x6C078965u + 1;
-    *(uint32_t *)(gen + 0x4C) = state;
-    heading = (uint8_t)((state >> 16) % 6);
+    /* a random direction 0..5 from the running game's generator */
+    heading = static_cast<uint8_t>(game::CGameType::Running().random.Next() % 6);
 
     SetRecord(1); /* virtual slot 32 (0x413950) */
 }

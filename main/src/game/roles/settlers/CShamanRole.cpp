@@ -33,6 +33,7 @@
 #include "resources/CGfxManager.hpp"
 #include "util/HexDistance.hpp"
 #include "game/objects/IFlyingEntity.hpp"
+#include "game/CGameType.hpp"
 
 using game::simulation::CObjectList;
 
@@ -548,11 +549,7 @@ void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase
 
     if ((low & 0xF) >= 6) {
         TakeJobField<uint8_t>(settler, 0x24) = 0;
-        /* the game's random generator: the counter at +4 goes up, the seed at +0 steps as seed * 0x6C078965 + 1 */
-        uint32_t *generator = reinterpret_cast<uint32_t *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x4C);
-        generator[1] += 1;
-        generator[0] = generator[0] * 0x6C078965u + 1;
-        const int value = static_cast<int>((generator[0] >> 16) & 3) + 1;
+        const int value = static_cast<int>(game::CGameType::Running().random.Next() & 3) + 1;
         S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), value);
         return;
     }

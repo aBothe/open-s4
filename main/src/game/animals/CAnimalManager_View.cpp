@@ -16,7 +16,6 @@ namespace game {
 namespace animals {
 
 /* the game's values (the others are the original's arithmetic, kept as numbers) */
-#define LCG_MUL             0x6C078965u   /* the generator's multiplier: seed * LCG_MUL + 1 */
 #define SPECIAL_CHANCE      0x028F0000u   /* a high word of a seed below this: the rare kind (about 1 in 100) */
 #define SPECIAL_KIND        11            /* the rare kind of SpawnKindAt (also the low nibble a block word may have) */
 #define SPECIAL_KIND_N      2             /* its count argument */
@@ -50,16 +49,9 @@ void CAnimalManager::ViewSpawnCells()
     int mapX = 0, mapY = 0;
     engine::IGfxEngine::Current()->GetClosestMapPoint(halfW, halfH, mapX, mapY);
 
-    int      cnt   = viewCounter + 1;
-    uint32_t seed1 = viewSeed * LCG_MUL + 1;
-    viewSeed       = seed1;
-    viewCounter    = cnt;
-    int x = (mapX >> 4) + (int)((seed1 >> 16) & 7) - 4;
+    int x = (mapX >> 4) + (int)(viewRandom.Next() & 7) - 4;
 
-    uint32_t seed2 = seed1 * LCG_MUL + 1;
-    viewSeed       = seed2;
-    viewCounter    = cnt + 1;
-    int y = (mapY >> 4) + (int)((seed2 >> 16) & 7) - 4;
+    int y = (mapY >> 4) + (int)(viewRandom.Next() & 7) - 4;
 
     if (x < 0 || x >= cellsX || y < 0 || y >= cellsY)
         return;
@@ -78,16 +70,9 @@ void CAnimalManager::ViewSpawnBlock()
     int mapX = 0, mapY = 0;
     engine::IGfxEngine::Current()->GetClosestMapPoint(halfW, halfH, mapX, mapY);
 
-    int      cnt0  = viewCounter;
-    uint32_t seed1 = viewSeed * LCG_MUL + 1;
-    viewSeed       = seed1;
-    viewCounter    = cnt0 + 1;
-    int bx = (mapX >> 4) + (int)((seed1 >> 16) & 3) - 2;
+    int bx = (mapX >> 4) + (int)(viewRandom.Next() & 3) - 2;
 
-    uint32_t seed2 = seed1 * LCG_MUL + 1;
-    viewSeed       = seed2;
-    viewCounter    = cnt0 + 2;
-    int by = (mapY >> 4) + (int)((seed2 >> 16) & 3) - 2;
+    int by = (mapY >> 4) + (int)(viewRandom.Next() & 3) - 2;
 
     if (bx < 0 || bx >= cellsX || by < 0 || by >= cellsY)
         return;
@@ -98,10 +83,7 @@ void CAnimalManager::ViewSpawnBlock()
     for (int k = 0; k < 16; k++) {
         for (int j = 0; j < 16; j++) {
             int idx = base + k * W + j;
-            uint32_t s = viewSeed * LCG_MUL + 1;
-            viewSeed = s;
-            viewCounter = viewCounter + 1;
-            int r6 = (int)((s >> 16) % 6);
+            int r6 = (int)(viewRandom.Next() % 6);
             uint8_t al = TERRAIN_VAR[idx];
             int t = (al & 0xF0) ? 0 : (al & 0xF);
             if (t > fishMin && (CELL_FLAGS_VAR[idx] & CELL_FLAG_BLOCKED) == 0) {
@@ -120,17 +102,13 @@ void CAnimalManager::ViewSpawnBlock()
 void CAnimalManager::SpawnKindAt(int x, int y)
 {
     int W = game::Landscape::Get().Size();
-    int cnt = viewCounter + 1;
-    uint32_t s1 = viewSeed * LCG_MUL + 1;
-    viewCounter = cnt;
-    viewSeed    = s1;
+    const uint32_t s1 = viewRandom.Step();
 
     int kind, n;
     if ((s1 & 0xFFFF0000u) < SPECIAL_CHANCE) {
         kind = SPECIAL_KIND;
         n = SPECIAL_KIND_N;
     } else {
-        int c = viewCounter;   /* cnt, one more than the start of the spawn */
         util::DwordVector *list = tableA[VIEW_LIST];
         if (list->first == 0)
             return;
@@ -138,26 +116,12 @@ void CAnimalManager::SpawnKindAt(int x, int y)
         if (size == 0)
             return;
 
-        uint32_t s2 = viewSeed * LCG_MUL + 1;
-        viewCounter = c + 1;
-        viewSeed    = s2;
-        kind = (int)list->first[(s2 >> 16) % (uint32_t)size];
-
-        uint32_t s3 = s2 * LCG_MUL + 1;
-        viewCounter = c + 2;
-        viewSeed    = s3;
-        n = (int)((s3 >> 16) % 6);
+        kind = (int)list->first[viewRandom.Next() % (uint32_t)size];
+        n = (int)(viewRandom.Next() % 6);
     }
 
-    int cc = viewCounter;
-    viewCounter = cc + 1;
-    uint32_t s4 = viewSeed * LCG_MUL + 1;
-    viewSeed    = s4;
-    int dx = (int)((s4 >> 16) & 0xF);
-    viewCounter = cc + 2;
-    uint32_t s5 = viewSeed * LCG_MUL + 1;
-    viewSeed    = s5;
-    int yy = (int)((s5 >> 16) & 0xF);
+    int dx = (int)(viewRandom.Next() & 0xF);
+    int yy = (int)(viewRandom.Next() & 0xF);
 
     uint16_t *p = BLOCK_WORDS + ((y * W + x) * 16 + yy * W + dx);
     for (int r = 0; r < 5; r++) {

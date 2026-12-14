@@ -7,6 +7,7 @@
 #include "util/DwordVector.hpp"
 #include "game/animals/CAnimalQuotas.hpp"
 #include "util/BlockPool.hpp"
+#include "util/CRandom.hpp"
 
 namespace game {
 namespace animals {
@@ -88,8 +89,7 @@ public:
     util::DwordVector cells164;         /* +0x164: not filled by the initialiser */
     int             counter174;         /* +0x174: the animal update's counter (set to 0 here) */
     int             fishMin;            /* +0x178 */
-    uint32_t        viewSeed;           /* +0x17C: the generator of the view spawns (its own seed, not the game's) */
-    int             viewCounter;        /* +0x180: its draw counter */
+    util::CRandom   viewRandom;         /* +0x17C: the generator of the view spawns (its own, not the game's) */
     CAnimalQuotas  *quotas;             /* +0x184 */
 };
 

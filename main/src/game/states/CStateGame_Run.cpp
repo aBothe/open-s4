@@ -429,11 +429,10 @@ bool CStateGame::Run()
                         unsigned low = tick & 0xFF;
                         if (low == 0x80) {
                             /* every 256 ticks: advance the shared random seed and send it */
-                            unsigned *seed = (unsigned *)(g_pGameType + 0x2C);
-                            seed[1]++;
-                            seed[0] = seed[0] * 0x6C078965 + 1;
+                            util::CRandom &random = ::game::CGameType::Current()->random;
+                            random.Step();
                             if (!(g_syncPlayerMask & EventTarget())) {
-                                CEvn_Logic ev(CMD_RANDOM_SEED, seed[0] >> 16, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
+                                CEvn_Logic ev(CMD_RANDOM_SEED, random.seed >> 16, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
                                 FUN_0057c980_Session_Send(g_pNetGame, &ev);
                                 SeedSyncTick() = *(unsigned *)(g_pGameClock + 0x20);
                             }

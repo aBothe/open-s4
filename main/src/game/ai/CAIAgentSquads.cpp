@@ -407,10 +407,8 @@ uint32_t CC_THISCALL S4R_CAIAgentSquads_Tick(CAIAgentSquads *self, uint32_t arg1
             uint32_t t = SquadsField<uint32_t>(nd, 0x48) - AI_GAME_TICK;
             if (t <= 0x4B)
                 continue;
-            uint32_t *gen = AI_RANDOM_BLOCK;
-            gen[1] += 1;
-            gen[0] = gen[0] * 0x6C078965u + 1;
-            int32_t v = static_cast<int32_t>(((gen[0] >> 16) + e.a + e.b) & 0xFF);
+            const uint32_t draw = AIRandom().Next();
+            int32_t v = static_cast<int32_t>((draw + e.a + e.b) & 0xFF);
             if (!(minV < v)) {
                 minV = v;
                 pick1 = i;
@@ -429,10 +427,8 @@ uint32_t CC_THISCALL S4R_CAIAgentSquads_Tick(CAIAgentSquads *self, uint32_t arg1
                 int32_t dLo = static_cast<int32_t>(pi & 0xFFFF) - static_cast<int32_t>(posC & 0xFFFF);
                 if (FUN_005080A0_Distance(dLo, dHi) >= 100)
                     continue;
-                uint32_t *gen = AI_RANDOM_BLOCK;
-                gen[1] += 1;
-                gen[0] = gen[0] * 0x6C078965u + 1;
-                int32_t v = static_cast<int32_t>(((gen[0] >> 16) + e.a + e.b) & 0xFF);
+                const uint32_t draw = AIRandom().Next();
+                int32_t v = static_cast<int32_t>((draw + e.a + e.b) & 0xFF);
                 if (maxVal < v) {
                     maxVal = v;
                     pick2 = i;
@@ -516,10 +512,8 @@ uint32_t CC_THISCALL S4R_CAIAgentSquads_Tick(CAIAgentSquads *self, uint32_t arg1
     if (recCount != 1 && Y > 10) {
         int32_t t8 = (X + Y) / 8;
         if (sumK4 < t8) {
-            uint32_t *gen = AI_RANDOM_BLOCK;
-            gen[1] += 1;
-            gen[0] = gen[0] * 0x6C078965u + 1;
-            nUnder = static_cast<int32_t>((gen[0] >> 16) & 3) + 1;
+            const uint32_t draw = AIRandom().Next();
+            nUnder = static_cast<int32_t>(draw & 3) + 1;
         }
     }
 

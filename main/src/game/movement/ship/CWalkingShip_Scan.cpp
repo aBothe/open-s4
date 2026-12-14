@@ -33,6 +33,7 @@
 #include "game/movement/CWalking.hpp"
 #include "game/movement/ship/CWalkingShip.hpp"
 #include "game/movement/WalkTables.hpp"
+#include "game/CGameType.hpp"
 
 namespace game {
 namespace movement {
@@ -44,7 +45,6 @@ namespace ship {
 #define SHIP_SPIRAL_END   0x005F8C75u
 #define SHIP_DIRECTION    ((const int *)0x005F7F68)     /* per direction (stride 8): dx at 2 * dir, dy at 2 * dir + 1 */
 #define SHIP_FLAG_KEEP    0x20000                       /* +0x30: the target is kept */
-#define SHIP_RNG_OBJECT   (*(uint8_t **)0x00A32A04)     /* the game's generator: seed +0x4C, counter +0x50 */
 
 namespace {
 
@@ -68,14 +68,10 @@ int ShipSlotRecord(CWalking *w, int cell)
     return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 7))(w, cell);
 }
 
-/* one draw of the game's generator (counter +0x50 up, seed +0x4C takes the LCG step); returns the new seed */
+/* one draw of the running game's generator; returns the whole new seed */
 uint32_t ShipDraw()
 {
-    uint8_t *gen = SHIP_RNG_OBJECT;
-    *(int *)(gen + 0x50) += 1;
-    uint32_t seed = *(uint32_t *)(gen + 0x4C) * 0x6C078965u + 1u;
-    *(uint32_t *)(gen + 0x4C) = seed;
-    return seed;
+    return game::CGameType::Running().random.Step();
 }
 
 /* 0x52575C to 0x5257D8: the choice. cls: the six classes and the copy of cls[0] at [6]; mn: the minimum class.

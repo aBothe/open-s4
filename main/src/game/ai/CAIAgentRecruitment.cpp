@@ -12,6 +12,7 @@
 #include "s4.h"
 #include "game/ai/CAIAgent.hpp"
 #include "game/ai/CAIAgentRecruitment.hpp"
+#include "game/ai/AIConstants.hpp"
 
 using game::ai::CAIAgentRecruitment;
 
@@ -64,13 +65,8 @@ uint32_t CC_THISCALL S4R_CAIAgentRecruitment_Tick(CAIAgentRecruitment *self, uin
 
     int32_t count = FUN_00508AF0_Count(playerValue, 0x18);
 
-    /* the LCG of the game: seed = seed * 0x6C078965 + 1, the counter is incremented; bl is bit 16 of the new seed */
-    uint32_t *rng = GAME_VAR(uint32_t *, 0x007D894C);
-    uint32_t  seed = rng[0];
-    rng[1] += 1;
-    seed = seed * 0x6C078965u + 1;
-    rng[0] = seed;
-    bool bl = ((seed >> 16) & 1) != 0;
+    /* bl is bit 16 of the new seed of the AI's generator */
+    bool bl = (AIRandom().Next() & 1) != 0;
 
     while (count > 0) {
         if (FUN_005089C0_Pred(count, ownerField)) {

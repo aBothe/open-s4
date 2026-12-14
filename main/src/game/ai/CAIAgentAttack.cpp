@@ -73,11 +73,9 @@ void CC_THISCALL S4R_CAIAgentAttack_Init(CAIAgentAttack *self)
     self->state = 0;
     self->step = 0;
     self->strengthNeeded = 0;
-    uint32_t *gen = AI_RANDOM_BLOCK;
-    gen[1] += 1;                          /* the counter */
-    gen[0] = gen[0] * 0x6C078965u + 1;    /* the seed */
+    const uint32_t draw = AIRandom().Next();
     self->chance = 0x51E;
-    self->nextTime = ((gen[0] >> 16) & 0x7F) + 0x200 + AI_GAME_TICK;
+    self->nextTime = (draw & 0x7F) + 0x200 + AI_GAME_TICK;
     S4R_CAIAgentAttack_Reset(self);
 }
 
@@ -181,14 +179,10 @@ uint32_t CC_THISCALL S4R_CAIAgentAttack_Tick(CAIAgentAttack *self, uint32_t now,
             return 0;
         if (AI_GAME_TICK <= rec[AI_PLAYER_REC_TIME] * AI_PLAYER_TIME_FACTOR)
             return 0;
-        uint32_t *gen = AI_RANDOM_BLOCK;
-        gen[1] += 1;
-        gen[0] = gen[0] * 0x6C078965u + 1;
-        if ((gen[0] >> 16) < self->chance) {
-            gen[1] += 1;
-            gen[0] = gen[0] * 0x6C078965u + 1;
+        if (AIRandom().Next() < self->chance) {
+            const uint32_t draw = AIRandom().Next();
             uint32_t threshold = (rec[AI_PLAYER_REC_CHANCE] << 16) / 100u;
-            uint32_t kind = ((gen[0] >> 16) < threshold) ? 1u : 2u;
+            uint32_t kind = (draw < threshold) ? 1u : 2u;
             if ((kind == 1 || count > 1) && S4R_CAIAgentAttack_FindTarget(self, 0, kind) &&
                 FUN_00503B00_AssignAttackers(self, kind == 1)) {
                 self->state = 1;
@@ -197,10 +191,7 @@ uint32_t CC_THISCALL S4R_CAIAgentAttack_Tick(CAIAgentAttack *self, uint32_t now,
         }
         if (self->chance < 0x28F5)
             self->chance += 0x51E;
-        gen = AI_RANDOM_BLOCK;
-        gen[1] += 1;
-        gen[0] = gen[0] * 0x6C078965u + 1;
-        return ((gen[0] >> 4) & 0x100000u) + 0x200000u;
+        return ((AIRandom().Step() >> 4) & 0x100000u) + 0x200000u;
     }
     case 1:
         if (S4R_CAIAgentAttack_CheckTarget(self, 1)) {

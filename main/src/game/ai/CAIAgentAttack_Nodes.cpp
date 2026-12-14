@@ -170,10 +170,7 @@ int32_t CC_THISCALL S4R_CAIAgentAttack_ProcessNodes(CAIAgentAttack *self)
         int32_t y = 0;
         FUN_00514A30_Position(node, &x, &y);
         if (node->kind37 == AI_NODE_KIND_DRAWN) {
-            uint32_t *gen = AI_RANDOM_BLOCK;
-            gen[1] += 1;
-            gen[0] = gen[0] * 0x6C078965u + 1;
-            uint32_t draw = (gen[0] >> 16) & 0x7F;
+            uint32_t draw = AIRandom().Next() & 0x7F;
             if (draw + node->lastTime + AI_NODE_DRAW_BASE >= now)
                 continue;
         }

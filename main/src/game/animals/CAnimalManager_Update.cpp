@@ -15,12 +15,12 @@
 #include "s4.h"
 #include "game/animals/CAnimalManager.hpp"
 #include "util/DwordVector.hpp"
+#include "game/CGameType.hpp"
 
 namespace game {
 namespace animals {
 
 /* the game's values */
-#define LCG_MUL               0x6C078965u     /* the generator's multiplier: seed * LCG_MUL + 1 */
 #define MAP_LEVEL_LIMIT       100             /* a cell's level above this (with no object) takes MODE_IN_BLOCK */
 #define LAND_POP_SCALE        100             /* the object count times this against the land population */
 #define NEAR_OBJECT_KIND      9               /* a kind 9 becomes KIND_REPLACEMENT half of the time */
@@ -36,20 +36,10 @@ namespace animals {
 #define MODE_IN_BLOCK         8               /* PlaceInBlock */
 #define MODE_NEAR_OBJECTS     9               /* PlaceNearObjects */
 
-/* the game's random state (the generator object at 0xA32A04), the cell tables and the kinds */
-#define RANDOM_GEN()          (*(uint8_t **)0x00A32A04)
+/* the cell tables and the kinds */
 #define CELL_RECORDS          ((uint8_t *)0x007DB3A8)  /* the cell records (0x2A bytes each), see AnimalSpots.cpp */
 #define CELL_IDS_9A4          ((uint16_t *)0x009A4698) /* the 0x14-byte entries per cell; the object id is the first short */
 #define KIND_RECORDS          ((uint8_t *)0x0068C9A4)  /* the animal kinds (0x28 bytes each) */
-
-/* one step of the game's random generator: the draw counter goes up, the seed moves on; returns the new seed */
-static uint32_t DrawSeed(uint8_t *gen)
-{
-    *(uint32_t *)(gen + 0x50) += 1;
-    uint32_t seed = *(uint32_t *)(gen + 0x4C) * LCG_MUL + 1;
-    *(uint32_t *)(gen + 0x4C) = seed;
-    return seed;
-}
 
 /* 0x415E80 (thiscall, no arguments): the step of one tick. Every tick the counter goes up; while the animals are
    below the maximum, two draws give a cell (x in the map's width in blocks, y in its height) and Spawn is run for it;
@@ -58,9 +48,8 @@ void CAnimalManager::Update()
 {
     counter174 = counter174 + 1;
     if (animalCount < maxAnimals) {
-        uint8_t *gen = RANDOM_GEN();
-        int x = (int)((DrawSeed(gen) >> 16) % (uint32_t)cellsX);
-        int y = (int)((DrawSeed(gen) >> 16) % (uint32_t)cellsY);
+        int x = (int)(game::CGameType::Running().random.Next() % (uint32_t)cellsX);
+        int y = (int)(game::CGameType::Running().random.Next() % (uint32_t)cellsY);
         Spawn(x, y);
     }
     if (counter174 > TICKS_PER_VIEW_CELLS) {
@@ -111,11 +100,10 @@ void CAnimalManager::Spawn(int x, int y)
     if (n == 0)
         return;
 
-    uint8_t *gen = RANDOM_GEN();
-    int kind = (int)list->first[(DrawSeed(gen) >> 16) % (uint32_t)n];
+    int kind = (int)list->first[game::CGameType::Running().random.Next() % (uint32_t)n];
     if (kind == NEAR_OBJECT_KIND) {
         /* the kind becomes KIND_REPLACEMENT when a draw of 0..9 gives 0..4 */
-        uint32_t r = (DrawSeed(gen) >> 16) % 10;
+        uint32_t r = game::CGameType::Running().random.Next() % 10;
         if (r < 5)
             kind = KIND_REPLACEMENT;
     }
