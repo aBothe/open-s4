@@ -83,6 +83,22 @@ void CTowerSoldier::Reset(game::simulation::ObjectBase *settler)
     RawByte(0x2E) = 0;
 }
 
+/* 0x45EEA0 (virtual slot 9; thiscall, one argument; ret 4). The same as CSlaveRole::ReleaseStep. */
+void CTowerSoldier::ReleaseStep(game::simulation::ObjectBase *settler)
+{
+    auto deref = [](uint32_t address) -> uint32_t {
+        return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(address));
+    };
+    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
+    uint32_t *cursor = reinterpret_cast<uint32_t *>(s + 0x5C);
+    *cursor = deref(*cursor);
+    uint32_t record = *reinterpret_cast<uint32_t *>(s + 0x58);
+    uint32_t next = deref(record + 4);
+    if (*cursor == next)
+        *cursor = (record != 0) ? deref(next) : 0;
+    ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, settler);
+}
+
 /* 0x45EA90 (virtual slot 5; thiscall, one argument; ret 4; returns the walk). The same as CSlaveRole::CreateWalk. */
 game::movement::CWalking *CTowerSoldier::CreateWalk(game::simulation::ObjectBase *settler)
 {
@@ -108,6 +124,13 @@ CC_THISCALL int S4R_CTowerSoldier_TypeId(game::roles::settlers::CTowerSoldier *s
 CC_THISCALL void S4R_CTowerSoldier_Slot7(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *target)
 {
     self->Slot7(target);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x45EEA0 (see ReleaseStep) */
+CC_THISCALL void S4R_CTowerSoldier_ReleaseStep(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler)
+{
+    self->ReleaseStep(settler);
     S4R_NO_TAIL_JUMP();
 }
 

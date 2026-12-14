@@ -47,6 +47,12 @@ public:
        settler's id (+0x08), the settler's byte +0x46 becomes 10, and the role's bytes +0x2C, +0x2D and +0x2E become 0 */
     void Reset(game::simulation::ObjectBase *settler);
 
+    /* 0x45EEA0 (virtual slot 9, thiscall, one argument: the settler; ret 4): the release step on the settler's +0x5C
+       cursor (the same as CSlaveRole::ReleaseStep): the cursor moves to the next node; when that equals the node at the
+       record's +4, the cursor is set to the node after it (0 when the settler's record at +0x58 is 0); then the logic step
+       (virtual slot 10) runs */
+    void ReleaseStep(game::simulation::ObjectBase *settler);
+
     /* 0x45EA90 (virtual slot 5, thiscall, one argument: the settler; ret 4; returns the walk): a new walk of the settler's
        kind (byte +0x20 >> 4), positioned at (-1, 0). The same as CSlaveRole::CreateWalk. */
     game::movement::CWalking *CreateWalk(game::simulation::ObjectBase *settler);
@@ -67,6 +73,7 @@ void *CC_THISCALL S4R_CTowerSoldier_Load(game::roles::settlers::CTowerSoldier *s
 int CC_THISCALL S4R_CTowerSoldier_TypeId(game::roles::settlers::CTowerSoldier *self);
 void CC_THISCALL S4R_CTowerSoldier_Slot7(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *target);
 int CC_THISCALL S4R_CTowerSoldier_Kind(game::roles::settlers::CTowerSoldier *self);
+void CC_THISCALL S4R_CTowerSoldier_ReleaseStep(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CTowerSoldier_Slot3(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CTowerSoldier_Reset(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 game::movement::CWalking *CC_THISCALL S4R_CTowerSoldier_CreateWalk(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
