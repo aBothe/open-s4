@@ -24,6 +24,9 @@ struct CTraceRing {
 
     /* the game's sync trace ring: the one the pointer at 0x65D588 points to */
     static CTraceRing &Instance() { return **reinterpret_cast<CTraceRing **>(0x0065D588); }
+    /* the second ring, the one the pointer at 0x65D58C points to; the AI's player evaluation writes into it (the name
+       is a guess from that use) */
+    static CTraceRing &Evaluation() { return **reinterpret_cast<CTraceRing **>(0x0065D58C); }
 
     util::STraceEntry *Next();          /* 0x41edd0 (ret 0): the entry at next, which then advances modulo 0x800; null when off */
     void Stop();                        /* 0x4f0710: stop writing and remember the position */

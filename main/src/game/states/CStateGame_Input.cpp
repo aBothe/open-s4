@@ -907,10 +907,10 @@ static void CheckSync(unsigned *kept, const CEvn_Event *ev, DWORD *time, const c
     BBSupportTracePrintF(3, trace);
     if (BBSupportIsDevelopmentMachine()) {
         CTraceRing::Instance().Dump(0x80000001, 0);
-        GAME_VAR(CTraceRing *, 0x0065D58C)->Dump(0x80000001, 0);
+        CTraceRing::Evaluation().Dump(0x80000001, 0);
     }
     CTraceRing::Instance().Stop();
-    GAME_VAR(CTraceRing *, 0x0065D58C)->Stop();
+    CTraceRing::Evaluation().Stop();
     S4R_Stub_00476CF0(GAME_VAR(void *, 0x00A32A2C), 0x80000003);
 }
 

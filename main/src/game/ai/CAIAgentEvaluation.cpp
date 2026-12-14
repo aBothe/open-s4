@@ -25,7 +25,6 @@ using game::ai::CAIAgentEvaluation;
 #define AI_EVAL_TRACE_FORMAT         ((const char *)0x0065E748)   /* 'Evaluating player %i' */
 
 #define g_evalPlayerLast  GAME_VAR(int, 0x008076D0)              /* the last player of the cycle (the save writes the same count) */
-#define g_pEvalTraceRing  GAME_VAR(util::CTraceRing *, 0x0065D58C)  /* the second sync trace ring (the manager's events use 0x65D588) */
 
 /* 0x50A4E0 (ret 4, thiscall: this = the player's entry, one argument: the player index): the per-player evaluation, not rebuilt */
 #define FUN_0050A4E0_EvaluatePlayer ((void (CC_THISCALL *)(void *, uint32_t))0x0050A4E0)
@@ -71,11 +70,7 @@ uint32_t CC_THISCALL S4R_CAIAgentEvaluation_Tick(CAIAgentEvaluation *self, uint3
     /* the entry of the player: entries + 0x58 * index (the original computes it as base + 11 * index * 8) */
     FUN_0050A4E0_EvaluatePlayer(self->entries + 0x58 * self->index, self->index);
 
-    util::CTraceRing *ring = g_pEvalTraceRing;
-    if (ring->next >= 0) {
-        int i = ring->next;
-        ring->next = (i + 1) & 0x7FF;
-        util::STraceEntry *e = &ring->entries[i];
+    if (util::STraceEntry *e = util::CTraceRing::Evaluation().Next()) {
         e->format = AI_EVAL_TRACE_FORMAT;
         e->a = self->index;
     }
