@@ -2,6 +2,7 @@
    The original's element count is (end - begin) / 12, and it is 0 when begin is null. The loops of the original stop at that
    count, so they read only the records that exist. */
 #include "s4.h"
+#include "msvc6_vector.h"
 #include "game/KeyPairList.hpp"
 
 namespace {
@@ -66,11 +67,31 @@ bool KeyPairRemove(void *self, unsigned key, unsigned value)
     return true;
 }
 
+/* 0x43CFC0 (thiscall, the key, the value and the flag; ret 0xC; bool). When the pair is not in the table yet, a record
+   {key, value, flag} is appended to the vector at +0x29C (the VC6 push_back, msvc6::Vector<KeyPair>: first +0x2A0, last +0x2A4,
+   end +0x2A8). The original stores the flag's low byte only and leaves the upper bytes of the third word as stack residue; this
+   rebuild stores the flag zero-extended (the readers of that word read a byte). */
+bool KeyPairAdd(void *self, unsigned key, unsigned value, unsigned flag)
+{
+    if (KeyPairContains(self, key, value))
+        return false;
+
+    auto *vec = reinterpret_cast<msvc6::Vector<KeyPair> *>(static_cast<uint8_t *>(self) + 0x29C);
+    KeyPair rec{key, value, flag & 0xFF};
+    vec->PushBack(rec);
+    return true;
+}
+
 }
 
 CC_THISCALL bool S4R_KeyPairList_Contains(void *self, unsigned key, unsigned value)
 {
     return game::simulation::KeyPairContains(self, key, value);
+}
+
+CC_THISCALL bool S4R_KeyPairList_Add(void *self, unsigned key, unsigned value, unsigned flag)
+{
+    return game::simulation::KeyPairAdd(self, key, value, flag);
 }
 
 CC_THISCALL bool S4R_KeyPairList_Remove(void *self, unsigned key, unsigned value)

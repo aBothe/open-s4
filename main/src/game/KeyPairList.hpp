@@ -15,7 +15,12 @@ bool KeyPairContains(void *self, unsigned key, unsigned value);
    key is overwritten by the last record and the table shrinks by one record; true. Otherwise false. */
 bool KeyPairRemove(void *self, unsigned key, unsigned value);
 
+/* 0x43CFC0 (thiscall, the key, the value and the flag; ret 0xC; bool): false when the pair is already there; otherwise the
+   record {key, value, flag} is appended to the vector at +0x29C and true is returned. */
+bool KeyPairAdd(void *self, unsigned key, unsigned value, unsigned flag);
+
 }
 
 CC_THISCALL bool S4R_KeyPairList_Contains(void *self, unsigned key, unsigned value);
 CC_THISCALL bool S4R_KeyPairList_Remove(void *self, unsigned key, unsigned value);
+CC_THISCALL bool S4R_KeyPairList_Add(void *self, unsigned key, unsigned value, unsigned flag);
