@@ -55,7 +55,6 @@ CSettler *CSettler::ConstructForLoad(uint16_t word0C, int id)
 /* calls kept original in this function (their addresses; the names are not known) */
 #define CSETTLER_TRACE_FORMAT     ((const char *)0x0062A060)                                              /* the trace line's format */
 #define CSETTLER_TRACE_NEXT(ring) ((util::STraceEntry *(CC_THISCALL *)(void *))0x0041EDD0)((ring))        /* 0x41EDD0, ret 0 */
-#define CSETTLER_RANDOM(seed)     ((unsigned (CC_THISCALL *)(void *))0x004533C0)((seed))                  /* 0x4533C0, ret 0 */
 #define CSETTLER_SECTOR_SETUP(sector, slot) \
     ((void (CC_THISCALL *)(void *, unsigned, unsigned))0x0049A910)((sector), (slot), 1u)               /* 0x49A910, ret 8 */
 
@@ -91,7 +90,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
     kind = ObjectKind::Settler;
     word0C = (uint16_t)subType;
 
-    heading = (uint8_t)(CSETTLER_RANDOM((uint8_t *)game::CGameType::Current() + 0x2C) % 6);
+    heading = static_cast<uint8_t>(game::CGameType::Current()->random.Next() % 6);
 
     uint8_t b20 = (uint8_t)(player << 4) | (uint8_t)(byte20 & 0x0F);
     byte20 = b20;
