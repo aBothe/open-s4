@@ -282,6 +282,7 @@
 #include "game/ObjectByteFields.hpp"
 #include "game/ObjectTaskArm.hpp"
 #include "game/TaskOwnerFields.hpp"
+#include "game/ObjectTaskNoOp.hpp"
 #include "game/IFlyingEntity.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
@@ -1652,6 +1653,9 @@ static const hooks::Hook kHooks[] = {
     {0x004401A0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ObjectTaskArm_CellObjectIdOf, "game::simulation::CellObjectIdOf (0x4401A0)"},
     {0x00440850, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_ObjectTaskHandler_KindTwo, "game::simulation::HandleKindTwo (0x440850)"},
     {0x004410C0, {0x55, 0x8B, 0x6C, 0x24, 0x08}, (void *)S4R_ObjectTaskHandler_KindThree, "game::simulation::HandleKindThree (0x4410C0)"},
+    {0x0043FF70, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_ObjectTaskNoOp_KindOneB, "game::simulation::TaskKindOneB (0x43FF70)"},
+    {0x004408E0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_ObjectTaskNoOp_KindTwoB, "game::simulation::TaskKindTwoB (0x4408E0)"},
+    {0x00441130, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_ObjectTaskNoOp_KindThreeB, "game::simulation::TaskKindThreeB (0x441130)"},
     {0x00468BE0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectByteFields_SetByteB4, "game::simulation::SetByteB4 (0x468BE0)"},
     {0x00468BF0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectByteFields_SetByteB5, "game::simulation::SetByteB5 (0x468BF0)"},
     {0x0046AAD0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CVehicle_TakeDamage, "game::simulation::CVehicle::TakeDamage (slot 8)"},
