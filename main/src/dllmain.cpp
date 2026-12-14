@@ -2095,6 +2095,7 @@ static const hooks::Hook kHooks[] = {
     {0x0045EA60, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CTowerSoldier_Slot3, "CTowerSoldier::Slot3"},
     {0x0045EEA0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CTowerSoldier_ReleaseStep, "CTowerSoldier::ReleaseStep"},
     {0x0045E990, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CTowerSoldier_Dump, "CTowerSoldier::Dump"},
+    {0x0045F230, {0x8B, 0x44, 0x24, 0x08, 0x53}, (void *)S4R_FindNeighbourBuilding, "FindNeighbourBuilding"},
     {0x0045EAC0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CTowerSoldier_LogicStep, "CTowerSoldier::LogicStep"},
     {0x0045EEF0, {0x56, 0x8B, 0xF1, 0x66, 0x8B}, (void *)S4R_CTowerSoldier_Release, "CTowerSoldier::Release"},
     {0x0045F580, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_CTowerSoldier_Slot17, "CTowerSoldier::Slot17"},

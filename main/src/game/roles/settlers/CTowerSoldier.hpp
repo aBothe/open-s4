@@ -82,6 +82,11 @@ public:
 static_assert(sizeof(ISettlerRole) == 0x30, "the base is 0x30 bytes");
 static_assert(offsetof(CTowerSoldier, field30) == 0x30, "CTowerSoldier field30");
 
+/* 0x45F230 (cdecl, two arguments: the player index, the position (x in the low word, y in the high word, signed); ret: the
+   id of the object found, or 0). Used by the tower soldier's state machine (slot 6) and slot 14. The name is a guess from
+   the use. */
+int FindNeighbourBuilding(int player, uint32_t pos);
+
 } /* namespace settlers */
 } /* namespace roles */
 } /* namespace game */
@@ -95,6 +100,7 @@ int CC_THISCALL S4R_CTowerSoldier_Kind(game::roles::settlers::CTowerSoldier *sel
 uint8_t CC_THISCALL S4R_CTowerSoldier_Release(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler, int value);
 void CC_THISCALL S4R_CTowerSoldier_Slot17(game::roles::settlers::CTowerSoldier *self, int unused);
 void CC_THISCALL S4R_CTowerSoldier_ReleaseStep(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
+int CC_CDECL S4R_FindNeighbourBuilding(int player, uint32_t pos);
 void CC_THISCALL S4R_CTowerSoldier_Dump(game::roles::settlers::CTowerSoldier *self, void *stream);
 void CC_THISCALL S4R_CTowerSoldier_LogicStep(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CTowerSoldier_Slot3(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler);

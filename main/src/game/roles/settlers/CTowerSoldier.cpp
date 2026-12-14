@@ -10,6 +10,7 @@
 #include "game/roles/settlers/CTowerSoldier.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/roles/settlers/SettlerConstants.hpp"
+#include "game/ai/AIConstants.hpp"
 
 /* the vtable the stream constructor stores after the base load */
 #define TOWER_SOLDIER_VTABLE   0x005C9A1C
@@ -94,6 +95,51 @@ uint8_t CTowerSoldier::Release(game::simulation::ObjectBase *settler, int value)
         void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(target) + 0x58);
         ((void (CC_THISCALL *)(void *, unsigned))VFUNC(role, 20))(role, settler->id);
         word20 = 0;
+    }
+    return 0;
+}
+
+/* 0x45F230 (cdecl; two arguments: the player index, the position (x in the low word, y in the high word, signed); ret: the
+   id of the object found, or 0). The six neighbours of the position are tried in order (the offsets at 0x66E6F0, dx then dy
+   as int8). A neighbour is skipped when the cell's flags have bit 0 set (blocked), when its object id is 0, when the
+   object's low nibble at +0x14 is 0, when the object's team (its owner's team in 0x8076DC) equals the player's team, or
+   when the object's type bits (+0x14 and 0x3020000) are not 0x2020000. A neighbour is taken when the tile record of its
+   cell (the tile index word at 0x9A4124, the record at 0x9040F8 + tile * 20, owner in its low nibble) belongs to the
+   player's team or to no team. Bug of the original kept: no map-edge check, and an object id without an object (a null
+   object) is read. */
+int FindNeighbourBuilding(int player, uint32_t pos)
+{
+    const int x = static_cast<int>(pos & 0xFFFF);
+    const int y = static_cast<int>(static_cast<int16_t>(pos >> 16));
+    const uint32_t playerTeam = AI_PLAYER_TEAM_TABLE[player];
+    const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
+    const uint16_t *cellIds = GAME_VAR(uint16_t *, 0x00681E08);
+    const uint16_t *cellTiles = GAME_VAR(uint16_t *, 0x009A4124);
+    const int width = GAME_VAR(int, 0x006829A8);
+
+    for (int i = 0; i < 6; ++i) {
+        const int dx = *reinterpret_cast<const int8_t *>(0x0066E6F0 + i * 4);
+        const int dy = *reinterpret_cast<const int8_t *>(0x0066E6F1 + i * 4);
+        const int cell = x + (y + dy) * width + dx;
+        if (flags[cell] & 1)
+            continue;
+        const uint16_t id = cellIds[cell];
+        if (id == 0)
+            continue;
+        const uint8_t *object = reinterpret_cast<const uint8_t *>(g_objects[id]);
+        const uint32_t state = *reinterpret_cast<const uint32_t *>(object + 0x14);
+        if ((state & 0xF) == 0)
+            continue;
+        const uint32_t owner = object[0x20] >> 4;
+        if (AI_PLAYER_TEAM_TABLE[owner] == playerTeam)
+            continue;
+        if ((state & 0x3020000) != 0x2020000)
+            continue;
+        const uint32_t tile = cellTiles[cell];
+        const uint32_t recordOwner = *reinterpret_cast<const uint32_t *>(0x009040F8 + tile * 20) & 0xF;
+        const uint32_t recordTeam = AI_PLAYER_TEAM_TABLE[recordOwner];
+        if (recordTeam == playerTeam || recordTeam == 0)
+            return id;
     }
     return 0;
 }
@@ -192,6 +238,14 @@ CC_THISCALL void S4R_CTowerSoldier_Dump(game::roles::settlers::CTowerSoldier *se
 {
     self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x45F230 (see FindNeighbourBuilding) */
+int CC_CDECL S4R_FindNeighbourBuilding(int player, uint32_t pos)
+{
+    const int result = game::roles::settlers::FindNeighbourBuilding(player, pos);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 /* hook entry: 0x45EAC0 (see LogicStep) */
