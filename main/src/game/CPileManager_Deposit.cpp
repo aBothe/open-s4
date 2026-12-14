@@ -26,7 +26,6 @@ const uintptr_t kSpiralEnd   = 0x00678261;
 const uintptr_t kSecondPartStart = 0x0066E6ED;
 
 /* the map width (cells per row; the map is square) and the per-cell tables (pointer variables, one word or byte per cell) */
-#define DEP_CELL_OBJ    GAME_VAR(uint16_t *, 0x006829A4)  /* the object id of each cell (the id table) */
 #define DEP_CELL_REC    GAME_VAR(uint16_t *, 0x00681DFC)  /* the record index of each cell (SETTLER_CELL_IDS) */
 #define DEP_CELL_FLAGS  GAME_VAR(uint8_t *, 0x00681CF0)   /* the flag byte of each cell; 0x39 is the blocking mask */
 #define DEP_CELL_WORDS  GAME_VAR(uint16_t *, 0x00681E08)  /* the object id word of each cell (OBJ_CELL_WORDS) */
@@ -67,7 +66,7 @@ void CPileManager::DepositNear(int x, int y, int value, int count)
         int tx = x + SpiralByte(cursor + 0xC7);
         if ((unsigned)ty < (unsigned)width && (unsigned)tx < (unsigned)width) {
             int cell = ty * width + tx;
-            uint16_t objWord = DEP_CELL_OBJ[cell];
+            uint16_t objWord = ::game::Landscape::Get().ObjectStore()[cell];
             unsigned pileId = objWord != 0 ? CPile::IdIfPile(objWord) : 0;
             if (pileId != 0) {
                 uint32_t rec = DEP_RECORDS + DEP_CELL_REC[cell] * 20u;
@@ -93,7 +92,7 @@ void CPileManager::DepositNear(int x, int y, int value, int count)
             int tx2 = x + SpiralByte(cursor - 1);
             if ((unsigned)ty2 < (unsigned)width && (unsigned)tx2 < (unsigned)width) {
                 int cell = ty2 * width + tx2;
-                if ((DEP_CELL_FLAGS[cell] & 0x39) == 0 && DEP_CELL_OBJ[cell] == 0 && DEP_CELL_WORDS[cell] == 0) {
+                if ((DEP_CELL_FLAGS[cell] & 0x39) == 0 && ::game::Landscape::Get().ObjectStore()[cell] == 0 && DEP_CELL_WORDS[cell] == 0) {
                     uint32_t rec = DEP_RECORDS + DEP_CELL_REC[cell] * 20u;
                     if (*reinterpret_cast<const uint16_t *>(rec + 4) != 0) {
                         uint32_t v = MappedValue((uint32_t)value, *reinterpret_cast<const uint32_t *>(rec) & 0xF);

@@ -26,7 +26,6 @@
 namespace game {
 namespace animals {
 
-#define MAP_OBJECT_IDS   (*(uint16_t **)0x006829A4)  /* the object id of each map cell, MAP_WIDTH cells per row */
 
 #define OBJECT_LAST      (*(int *)0x00778A50)
 
@@ -88,7 +87,7 @@ void CAnimalManager::Initialise()
                     for (int j = 0; j < 0x10; j++) {
                         int cx = x * 0x10 + i;
                         int cy = y * 0x10 + j;
-                        uint16_t id = MAP_OBJECT_IDS[cy * width + cx];
+                        uint16_t id = ::game::Landscape::Get().ObjectStore()[cy * width + cx];
                         if (id == 0)
                             continue;
                         game::simulation::ObjectBase *obj = g_objects[id];

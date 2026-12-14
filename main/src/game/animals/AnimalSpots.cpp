@@ -60,7 +60,6 @@ bool IsAnimalTypeId(int id)
 #define CELL_RECORDS   ((uint8_t *)0x007DB3A8)
 #define CELL_FLAG_BYTES (GAME_VAR(uint8_t *, 0x00681CF0))    /* pointer variables: the tables are where they point */
 #define CELL_SHORT_681E08 (GAME_VAR(int16_t *, 0x00681E08))
-#define CELL_OBJECTS   (*(uint16_t **)0x006829A4) /* the object id of a map cell (a pointer variable) */
 
 #define THRESH_A       (*(int *)0x00805E38)
 #define THRESH_B       (*(int *)0x00805E48)
@@ -98,7 +97,7 @@ bool MatchesCell(int test, int x, int y)
         for (int col = 0; col < 0x10; col++) {
             for (int row = 0; row < 0x10; row++) {
                 int mapIdx = (row + y * 0x10) * game::Landscape::Get().Size() + col + x * 0x10;
-                unsigned id = CELL_OBJECTS[mapIdx];
+                unsigned id = ::game::Landscape::Get().ObjectStore()[mapIdx];
                 if (id != 0 && g_objects[id] != 0) {
                     uint16_t type = g_objects[id]->word0C;
                     if (IsAnimalTypeId(type))
@@ -127,7 +126,7 @@ bool MatchesCell(int test, int x, int y)
    on it (the id table at 0x6829A4) and the short at 0x681E08 is zero */
 bool CellIsFree(int idx)
 {
-    return (CELL_FLAG_BYTES[idx] & 1) == 0 && CELL_OBJECTS[idx] == 0 && CELL_SHORT_681E08[idx] == 0;
+    return (CELL_FLAG_BYTES[idx] & 1) == 0 && ::game::Landscape::Get().ObjectStore()[idx] == 0 && CELL_SHORT_681E08[idx] == 0;
 }
 
 /* 0x417760 (stdcall, two arguments): the cell (x, y) and the two cells after it (the records of 0x14 bytes at

@@ -12,7 +12,6 @@ namespace animals {
 
 #define SEARCH_DIR_PAIRS     ((int *)0x005F7F68)          /* six (dx, dy) pairs, 8 bytes each */
 #define SEARCH_DIR_ENCODED   ((uint32_t *)0x005F7FC8)     /* six encoded deltas (dy << 16 | dx) */
-#define SEARCH_CELL_WORDS    GAME_VAR(uint16_t *, 0x006829A4)   /* a word per cell (object of the cell) */
 #define SEARCH_CELL_OBJ      GAME_VAR(uint16_t *, 0x00681E08)   /* a word per cell (object id) */
 #define SEARCH_CELL_FLAGS    GAME_VAR(uint8_t *, 0x00681CF0)    /* flags per cell: bit 0, bit 2, bit 4 */
 #define SEARCH_RANDOM        GAME_VAR(uint8_t *, 0x00A32A04)    /* the generator object: seed +0x4C, counter +0x50 */
@@ -59,7 +58,7 @@ bool CLandAnimal::CellFree(unsigned cell)
 {
     if (SEARCH_CELL_FLAGS[cell] & 1)
         return false;
-    if (SEARCH_CELL_WORDS[cell] != 0)
+    if (::game::Landscape::Get().ObjectStore()[cell] != 0)
         return false;
     if (SEARCH_CELL_OBJ[cell] != 0)
         return false;

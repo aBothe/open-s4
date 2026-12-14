@@ -46,7 +46,6 @@ void CDecoObject::NoOpSlot25()
 #define DECO_INTERFACE_VTBL    ((void *)0x005C24AC)   /* IDecoObject */
 #define DECO_ELEMENT_INNER_VTBL ((void *)0x005C2530)  /* the vtable the destructor leaves while it frees the array */
 #define DECO_ELEMENT_VTBL      ((void *)0x005C2524)   /* the vtable of each 0x18-byte element */
-#define DECO_CELL_WORDS        GAME_VAR(uint16_t *, 0x006829A4)   /* one word per cell (the object id) */
 
 /* 0x40DB40 (thiscall, one argument: the flags; ret 4): the scalar deleting destructor */
 CDecoObject *CDecoObject::ScalarDeleting(unsigned flags)
@@ -70,7 +69,7 @@ void CDecoObject::DestructInterface()
     vtbl = DECO_INTERFACE_VTBL;
     if (buildOver == BuildOverRule::TooBig) {
         int cell = (int)CellIndex();
-        DECO_CELL_WORDS[cell] = 0;
+        ::game::Landscape::Get().ObjectStore()[cell] = 0;
     }
     vtbl = DECO_ELEMENT_INNER_VTBL;
     uint8_t *element = (uint8_t *)(uintptr_t)elementsBegin;
@@ -210,7 +209,7 @@ CDecoObject *CDecoObject::InterfaceConstruct(const uint8_t *record, int id, int 
     word0C = *(const uint16_t *)(record + 0x0C);
     field14 |= 0x100;
     pos = game::MapPosition::Pack(x, y);
-    DECO_CELL_WORDS[x + y * game::Landscape::Get().Size()] = (uint16_t)id; /* the cells per row (x + y * width) */
+    ::game::Landscape::Get().ObjectStore()[x + y * game::Landscape::Get().Size()] = (uint16_t)id; /* the cells per row (x + y * width) */
     return this;
 }
 

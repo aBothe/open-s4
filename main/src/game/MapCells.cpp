@@ -2,28 +2,37 @@
  * @file MapCells.cpp
  * @brief game
  * @details
- *   queries of the map cells: S4R_CellObjectInRange (0x40FC80, stdcall): the object on a cell (through the cell word table at 0x6829A4 and the object table at 0x738A4C) is of type 0x20 with its word at +0x0C in 0xC1..0xD0; the meaning of that range is not known. Checked: Romans 1 seed trace identical.
+ *   queries of the map cells: S4R_CellObjectInRange (0x40FC80, stdcall): the object on a cell (through the object store and the
+ *   object table) is a deco object (kind 0x20) with its word at +0x0C in 0xC1..0xD0; the meaning of that range is not known.
+ *   Checked: Romans 1 seed trace identical.
  */
 
 /*
- * MapCells.cpp - queries of the map cells (the object table, the cell word table at 0x6829A4)
+ * MapCells.cpp - queries of the map cells (the object store and the object table)
  */
 #include "s4.h"
 #include "game/MapCells.hpp"
+#include "game/ObjectIds.hpp"
 
 namespace game::simulation {
+
+ObjectBase *ObjectOnCell(CellIndex cell)
+{
+    uint16_t id = Landscape::Get().ObjectStore()[static_cast<uint32_t>(cell)];
+    if (id == 0)
+        return nullptr;
+    return g_objects[id];
+}
 
 /* 0x40fc80 */
 bool CC_STDCALL S4R_CellObjectInRange(int cell)
 {
-    uint16_t index = GAME_VAR(uint16_t *, 0x006829A4)[cell];
-    if (index == 0)
+    ObjectBase *obj = ObjectOnCell(CellIndex(static_cast<uint32_t>(cell)));
+    if (obj == nullptr)
         return false;
-    uint8_t *obj = (uint8_t *)((void **)0x00738A4C)[index];
-    if (obj[0x0A] != 0x20)
+    if (obj->kind != ObjectKind::DecoObject)
         return false;
-    uint16_t w = *(uint16_t *)(obj + 0x0C);
-    return w >= 0xC1 && w <= 0xD0;
+    return obj->word0C >= 0xC1 && obj->word0C <= 0xD0;
 }
 
 }

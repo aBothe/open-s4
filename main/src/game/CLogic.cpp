@@ -48,7 +48,6 @@ using game::simulation::CLogic;
 /* the map: size x size cells */
 #define g_mapLevel         GAME_VAR(uint8_t *, 0x00681E0C) /* high nibble set: fixed; low nibble: level */
 #define g_mapFlags         GAME_VAR(uint8_t *, 0x00681CF0) /* bit 2: music playlist 3 (DARK; presumably dark land) */
-#define g_mapWord          GAME_VAR(uint16_t *, 0x006829A4)
 #define g_mapCellObjects   ((void *)0x00682A38)
 
 #define g_noAmbientSound   GAME_VAR(int, 0x007B8BA0)
@@ -142,7 +141,7 @@ void CLogic::SpreadLevels()
         }
         unsigned r = NextRandom() >> 16;
         if (r < 0x11EB && S4R_CellObjectInRange(cell))
-            g_mapWord[cell] = 0;
+            ::game::Landscape::Get().ObjectStore()[cell] = 0;
         if (r < 0x1EB8)
             FUN_0040fcc0(g_mapCellObjects, cell, 0);
     }

@@ -53,7 +53,6 @@
 #define SHAMAN_GOAL_STEP_A     GAME_VAR(int, 0x00731DA8)  /* subtracted from the goal state for the tag 2 (meaning not known) */
 #define SHAMAN_GOAL_STEP_B     GAME_VAR(int, 0x00731DB8)  /* subtracted from the goal state for the tag 7 (meaning not known) */
 #define SHAMAN_CELL_FLAGS      GAME_VAR(uint8_t *, 0x00681CF0) /* one flag byte per cell (bit 4 resets the goal state) */
-#define SHAMAN_CELL_TABLE      GAME_VAR(uint16_t *, 0x006829A4) /* the object id per cell (word) */
 #define SHAMAN_OBJECT_TABLE    ((game::simulation::ObjectBase *const *)0x00738A4C) /* the object pointers by id */
 #define SHAMAN_MANAGER         GAME_VAR(void *, 0x0065FE28)   /* the manager of the goal positions (vtable slot 3) */
 #define SHAMAN_SECONDARY_NEXT  GAME_VAR(void *, 0x00A32A04)   /* the global whose +0x20 is passed to the second base's step */
@@ -161,7 +160,7 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
             int x = pos.FineX();
             int y = pos.FineY();
             int width = game::Landscape::Get().Size();
-            uint16_t cell = SHAMAN_CELL_TABLE[y * width + x];
+            uint16_t cell = ::game::Landscape::Get().ObjectStore()[y * width + x];
             game::simulation::ObjectBase *obj = cell != 0 ? SHAMAN_OBJECT_TABLE[cell] : nullptr;
             int tag = 0;
             bool manager = true;

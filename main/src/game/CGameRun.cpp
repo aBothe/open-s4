@@ -359,7 +359,7 @@ static void TraceSeed()
         return;
     unsigned size = (unsigned)game::Landscape::Get().Size(), cells = size * size;
     const uint8_t  *level = GAME_VAR(const uint8_t *, 0x00681E0C);
-    const uint16_t *word  = GAME_VAR(const uint16_t *, 0x006829A4);
+    const uint16_t *word  = ::game::Landscape::Get().ObjectStore();
     unsigned        sumLevel = 0, sumWord = 0;
     for (unsigned i = 0; i < cells; i++) {
         sumLevel = sumLevel * 31 + level[i];
