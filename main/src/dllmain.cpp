@@ -281,6 +281,7 @@
 #include "game/KeyPairList.hpp"
 #include "game/ObjectByteFields.hpp"
 #include "game/ObjectTaskArm.hpp"
+#include "game/TaskOwnerFields.hpp"
 #include "game/IFlyingEntity.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
@@ -1639,6 +1640,9 @@ static const hooks::Hook kHooks[] = {
     {0x0043F7C0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectTaskArm_A, "game::simulation::ArmObjectTaskA (0x43F7C0)"},
     {0x0043F810, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_ObjectTaskArm_B, "game::simulation::ArmObjectTaskB (0x43F810)"},
     {0x0043FEE0, {0x55, 0x8B, 0x6C, 0x24, 0x08}, (void *)S4R_ObjectTaskHandler_KindOne, "game::simulation::HandleKindOne (0x43FEE0)"},
+    {0x00449340, {0x8B, 0x41, 0x40, 0xC3, 0x90}, (void *)S4R_TaskOwnerFields_GetDwordAt40, "game::simulation::GetDwordAt40 (0x449340)"},
+    {0x00449350, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_TaskOwnerFields_SetByteAt2E, "game::simulation::SetByteAt2E (0x449350)"},
+    {0x00449360, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_TaskOwnerFields_SetByteAt2F, "game::simulation::SetByteAt2F (0x449360)"},
     {0x00468BE0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectByteFields_SetByteB4, "game::simulation::SetByteB4 (0x468BE0)"},
     {0x00468BF0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectByteFields_SetByteB5, "game::simulation::SetByteB5 (0x468BF0)"},
     {0x0046AAD0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CVehicle_TakeDamage, "game::simulation::CVehicle::TakeDamage (slot 8)"},
