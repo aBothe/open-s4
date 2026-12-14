@@ -12,6 +12,7 @@
  */
 #include "s4.h"
 #include "game/ObjectBase.hpp"
+#include "game/OwnedMembersRelease.hpp"
 
 namespace game::simulation {
 
@@ -19,7 +20,7 @@ namespace game::simulation {
 #define OBJECT_RELEASE_MANAGER GAME_VAR(void *, 0x0062C8DC)
 /* 0x507EE0 (thiscall, no arguments; ret 0): releases the content of an owned object (the field10 owner's body). Other
    subsystem, kept original. */
-#define OBJECT_RELEASE_FIELD10(p) (((void (CC_THISCALL *)(void *))0x00507EE0)((p)))
+#define OBJECT_RELEASE_FIELD10(p) game::ReleaseOwnedMembers((p))
 
 /* 0x472850 (thiscall, one argument; ret 4): when field10 holds an object it is released (0x507EE0) and freed (game_delete),
    then field10 takes the argument (also when it was empty) */

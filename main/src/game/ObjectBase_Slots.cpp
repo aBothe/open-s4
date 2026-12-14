@@ -10,6 +10,7 @@
 #include "s4.h"
 #include "game/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/OwnedMembersRelease.hpp"
 
 namespace game::simulation {
 
@@ -20,7 +21,7 @@ namespace game::simulation {
 #define OBJ_CELL_WORDS    GAME_VAR(uint16_t *, 0x00681E08)   /* one word per cell (the object id of the cell) */
 #define OBJ_GRID_W        GAME_VAR(int, 0x006829A8)          /* the map width */
 
-#define OBJ_DESTROY_FIELD10(p) (((void (CC_THISCALL *)(void *))0x00507EE0)((p)))
+#define OBJ_DESTROY_FIELD10(p) game::ReleaseOwnedMembers((p))
 #define OBJ_LINK_DTOR(p)       (((void (CC_THISCALL *)(void *))0x00525CD0)((p)))
 #define OBJ_TABLE_UNREGISTER(p) S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(p)) /* 0x526040 */
 #define OBJ_MANAGER_UPDATE(mgr, id, value) (((void (CC_THISCALL *)(void *, int, int))0x00476070)((mgr), (id), (value)))
