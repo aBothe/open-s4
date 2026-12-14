@@ -9,6 +9,7 @@
 #include "s4.h"
 #include "game/roles/settlers/CTowerSoldier.hpp"
 #include "game/ObjectIds.hpp"
+#include "game/roles/settlers/SettlerConstants.hpp"
 
 /* the vtable the stream constructor stores after the base load */
 #define TOWER_SOLDIER_VTABLE   0x005C9A1C
@@ -97,6 +98,27 @@ uint8_t CTowerSoldier::Release(game::simulation::ObjectBase *settler, int value)
     return 0;
 }
 
+/* 0x45EAC0 (virtual slot 10; thiscall, one argument: the settler; ret 4): the cursor at +0x5C plus 8 goes to SetCursor.
+   Then the state +0x04 selects: 16 sets the settler's task to the role's byte +0x06, 17 sets it to 1; other states do
+   nothing. */
+void CTowerSoldier::LogicStep(game::simulation::ObjectBase *settler)
+{
+    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
+    uint32_t cursor = *reinterpret_cast<uint32_t *>(s + SETTLER_QUEUE_NODE);
+    SetCursor(settler, reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(cursor + 8)));
+
+    switch (state) {
+    case 16:
+        settler->SetTaskByManager(byte6);
+        break;
+    case 17:
+        settler->SetTaskByManager(1);
+        break;
+    default:
+        break;
+    }
+}
+
 /* 0x45F580 (virtual slot 17; thiscall, one argument; ret 4) */
 void CTowerSoldier::Slot17(int unused)
 {
@@ -169,6 +191,13 @@ void game::roles::settlers::CTowerSoldier::Dump(msvc6::OStream &stream)
 CC_THISCALL void S4R_CTowerSoldier_Dump(game::roles::settlers::CTowerSoldier *self, void *stream)
 {
     self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* hook entry: 0x45EAC0 (see LogicStep) */
+CC_THISCALL void S4R_CTowerSoldier_LogicStep(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler)
+{
+    self->LogicStep(settler);
     S4R_NO_TAIL_JUMP();
 }
 
