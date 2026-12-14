@@ -10,7 +10,6 @@
    0x44F6F0 (PopAndUpdate), and the walk of the state 7 (WalkTarget, 0x44F449) */
 #include "s4.h"
 #include "game/roles/settlers/CHouseWorkerRole.hpp"
-#include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
@@ -21,6 +20,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/CGameType.hpp"
 #include "game/EntityAction.hpp"
+#include "game/EntityTaskList.hpp"
 
 using game::simulation::CObjectList;
 
@@ -74,7 +74,7 @@ void SendGoal(game::simulation::ObjectBase *settler, unsigned kind, uint16_t wor
 void CHouseWorkerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
     MovingOf(settler).dword2C = *(int *)(HOUSE_GLOBAL + 0x20);
-    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(*(int *)((char *)settler + SETTLER_QUEUE_NODE) + 8));
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
 
     /* the state indexes the jump table directly (the original has no -7 here: `movsx eax, [esi+4]; cmp eax, 0x18`) */
     int st = (int8_t)state;
@@ -246,11 +246,9 @@ void CHouseWorkerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEv
 /* 0x44F6F0 (thiscall, one argument: the settler; ret 4) */
 void CHouseWorkerRole::PopAndUpdate(game::simulation::ObjectBase *settler)
 {
-    uint32_t *node = *(uint32_t **)((char *)settler + SETTLER_QUEUE_NODE);
-    *(uint32_t *)((char *)settler + SETTLER_QUEUE_NODE) = *node;
-    uint32_t *head = *(uint32_t **)((char *)settler + SETTLER_QUEUE_REF);
-    uint32_t cur = *(uint32_t *)((char *)settler + SETTLER_QUEUE_NODE);
-    if (cur != head[1]) {
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    mover.task = mover.task->next;
+    if (mover.task != mover.taskList->sentinel) {
         LogicStep(settler);   /* the logic step (slot 10) */
     } else {
         state = 0x11;
@@ -364,8 +362,7 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
         byte6 = (int8_t)rest;
         if ((int8_t)rest > 0) {
             if (st == 3) {
-                uint32_t *node = *(uint32_t **)((char *)settler + SETTLER_QUEUE_NODE);
-                byte7 = (int8_t)*((uint8_t *)node + 0x10);
+                byte7 = (int8_t)reinterpret_cast<uint8_t *>(MovingOf(settler).task)[0x10];
             }
             settler->SetTaskByManager((int)m);
             return;

@@ -1,6 +1,6 @@
 /**
  * @file CAnimal_State.cpp
- * @brief CAnimal::SetRecord (0x413950, virtual slot 32 of the animal classes: loads the animation record, the sub-state for the object manager), SetPending (0x413BC0), SetState2 (0x413C60), SetState3 (0x413CA0), SetState4 (0x413CE0), SetState5 (0x413D10): the state setters, each reading the record through the chain at +0x58
+ * @brief CAnimal::SetRecord (0x413950, virtual slot 32 of the animal classes: loads the animation record, the sub-state for the object manager), SetPending (0x413BC0), SetState2 (0x413C60), SetState3 (0x413CA0), SetState4 (0x413CE0), SetState5 (0x413D10): the state setters, each reading the record through taskList (+0x58)
  * @details
  *   Boundary: the object manager's 0x470C70 (called by SetRecord and SetState5). Checked: `checkrets.py` 0 mismatches of 869 hooks; the hunt test map (`seedrun.ps1 -Mission hunt -Skip` the six): 62 of 62 trace lines identical; with the rebuilt setters the calls were: SetRecord 146, SetState2 47, SetPending 69, SetState3 2, SetState4 1, SetState5 1 (temporary logs, removed).
  */
@@ -16,6 +16,7 @@
 #include "game/animals/CAnimal.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/EntityAction.hpp"
+#include "game/EntityTaskList.hpp"
 
 namespace game {
 namespace animals {
@@ -34,7 +35,7 @@ static const uint8_t kSubStateCase[22] = {0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 1, 3,
    by a table (case 0: the byte 8; case 2: the byte 8 minus 1, or 1; cases 1 and 3, and out of the table: 1). */
 void CAnimal::SetRecord(int flag)
 {
-    uint8_t *rec = (uint8_t *)(uintptr_t)field5C + 8;
+    uint8_t *rec = reinterpret_cast<uint8_t *>(&task->task);
     if ((int8_t)rec[6] >= 0)
         heading = static_cast<game::Heading>(rec[6]);
     uint32_t f14 = (uint32_t)field14;
@@ -79,11 +80,9 @@ void CAnimal::SetRecord(int flag)
    when the flag's low byte is set. The state (field60) becomes 0. */
 void CAnimal::SetPending(int flag)
 {
-    void *a = field58;
-    void *b = *(void **)((uint8_t *)a + 4);
-    uint32_t value = *(uint32_t *)b;
-    if ((uint32_t)field5C != value) {
-        field5C = (int)value;
+    game::simulation::EntityTaskNode *value = taskList->sentinel->next;
+    if (task != value) {
+        task = value;
         SetRecord(flag);
     } else if ((uint8_t)flag != 0) {
         SetRecord(1);
@@ -95,12 +94,9 @@ void CAnimal::SetPending(int flag)
    it differs and slot 32 gets the flag; otherwise slot 32 gets 1 when the flag's low byte is set. The state is 1. */
 void CAnimal::SetState1(int flag)
 {
-    void *a = field58;
-    void *b = *(void **)((uint8_t *)a + 4);
-    void *c = *(void **)b;
-    uint32_t value = *(uint32_t *)c;
-    if ((uint32_t)field5C != value) {
-        field5C = (int)value;
+    game::simulation::EntityTaskNode *value = taskList->sentinel->next->next;
+    if (task != value) {
+        task = value;
         SetRecord(flag);
     } else if ((uint8_t)flag != 0) {
         SetRecord(1);
@@ -112,13 +108,9 @@ void CAnimal::SetState1(int flag)
    stored when it differs; slot 32 gets the flag; the state is 2. */
 void CAnimal::SetState2(int flag)
 {
-    void *a = field58;
-    void *b = *(void **)((uint8_t *)a + 4);
-    void *c = *(void **)b;
-    void *d = *(void **)c;
-    uint32_t value = *(uint32_t *)d;
-    if ((uint32_t)field5C != value)
-        field5C = (int)value;
+    game::simulation::EntityTaskNode *value = taskList->sentinel->next->next->next;
+    if (task != value)
+        task = value;
     SetRecord(flag);
     field60 = 2;
 }
@@ -127,14 +119,9 @@ void CAnimal::SetState2(int flag)
    state is 3. */
 void CAnimal::SetState3(int flag)
 {
-    void *a = field58;
-    void *b = *(void **)((uint8_t *)a + 4);
-    void *c = *(void **)b;
-    void *d = *(void **)c;
-    void *e = *(void **)d;
-    uint32_t value = *(uint32_t *)e;
-    if ((uint32_t)field5C != value)
-        field5C = (int)value;
+    game::simulation::EntityTaskNode *value = taskList->sentinel->next->next->next->next;
+    if (task != value)
+        task = value;
     SetRecord(flag);
     field60 = 3;
 }
@@ -143,14 +130,7 @@ void CAnimal::SetState3(int flag)
    unconditionally; the state is 4; slot 32 gets 1; the byte +0x46 becomes 10. */
 void CAnimal::SetState4()
 {
-    void *a = field58;
-    void *b = *(void **)((uint8_t *)a + 4);
-    void *c = *(void **)b;
-    void *d = *(void **)c;
-    void *e = *(void **)d;
-    void *f = *(void **)e;
-    uint32_t value = *(uint32_t *)f;
-    field5C = (int)value;
+    task = taskList->sentinel->next->next->next->next->next;
     field60 = 4;
     SetRecord(1);
     action = game::EntityAction::InPlace;

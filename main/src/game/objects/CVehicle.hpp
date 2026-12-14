@@ -18,7 +18,6 @@ public:
        0xA32A28 (its +0x24 object, slot 4; the event's meaning is not named yet). */
     void TakeDamage(int amount);
 
-    uint8_t pad58[0x60 - 0x58];        /* +0x58..+0x5F: not named here (the vehicle's own fields) */
     void *typeData;                    /* +0x60: the vehicle type's data; its int at +0x34 is the damage cap (the type struct is not named) */
     uint8_t pad64[0x67 - 0x64];        /* +0x64..+0x66 */
     uint8_t kindByte;                  /* +0x67: the vehicle's state byte (0x11 and 0 are read by 0x46AA00) */

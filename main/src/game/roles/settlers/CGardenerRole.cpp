@@ -11,13 +11,13 @@
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CGardenerRole.hpp"
-#include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/CObjectList.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/EntityTaskList.hpp"
 
 using game::simulation::CObjectList;
 
@@ -96,21 +96,20 @@ CGardenerRole &CGardenerRole::Load(msvc6::IStream &stream)
    end of the list the node becomes the last one's next (or 0 without a list), then the logic step runs in both cases. */
 void CGardenerRole::QueueStep(game::simulation::ObjectBase *settler)
 {
-    char *s = reinterpret_cast<char *>(settler);
 
-    uint32_t *node = *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE);
-    uint32_t *next = reinterpret_cast<uint32_t *>(node[0]);
-    *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE) = next;
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    game::simulation::EntityTaskNode *next = mover.task->next;
+    mover.task = next;
 
-    uint32_t *queue = *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_REF);
-    uint32_t *tail = reinterpret_cast<uint32_t *>(queue[1]); /* the list sentinel (queueList) */
+    game::simulation::EntityTaskList *queue = mover.taskList;
+    game::simulation::EntityTaskNode *tail = queue->sentinel; /* the list sentinel */
     if (next == tail) {
-        /* bug of the original kept: the queue pointer is dereferenced above (queue[1]), so the null test below can never
-           be false: a settler without a queue crashes in the read of queue[1] */
+        /* bug of the original kept: the queue pointer is dereferenced above (queue->sentinel), so the null test below can never
+           be false: a settler without a queue crashes in the read of queue->sentinel */
         if (queue != nullptr)
-            *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE) = reinterpret_cast<uint32_t *>(tail[0]);
+            mover.task = tail->next;
         else
-            *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE) = nullptr;
+            mover.task = nullptr;
     }
     LogicStep(settler);
 }
@@ -124,21 +123,19 @@ void CGardenerRole::ResetQueue(game::simulation::ObjectBase *settler)
 
     if (fields.queueCount != 0) {
         *reinterpret_cast<uint16_t *>(s + SETTLER_MARK_WORD) = 0xFFFF;
-        *reinterpret_cast<uint8_t **>(s + SETTLER_QUEUE_REF) = &fields.queueFlag;
+        MovingOf(settler).taskList = reinterpret_cast<game::simulation::EntityTaskList *>(&fields.queueFlag);
     }
 
-    void *ref = *reinterpret_cast<void **>(s + SETTLER_QUEUE_REF);
+    game::simulation::EntityTaskList *ref = MovingOf(settler).taskList;
     if (ref != nullptr) {
-        uint32_t *sentinel = *reinterpret_cast<uint32_t **>(reinterpret_cast<char *>(ref) + 4);
-        *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE) = reinterpret_cast<uint32_t *>(sentinel[0]);
+        MovingOf(settler).task = ref->sentinel->next;
     } else {
-        *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE) = nullptr;
+        MovingOf(settler).task = nullptr;
     }
 
     uint8_t *skip = reinterpret_cast<uint8_t *>(this) + ROLE_BYTE_SKIP;
     while (*skip != 0) {
-        uint32_t *node = *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE);
-        *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE) = reinterpret_cast<uint32_t *>(node[0]);
+        MovingOf(settler).task = MovingOf(settler).task->next;
         *skip = static_cast<uint8_t>(*skip - 1);
     }
 }

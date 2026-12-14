@@ -1,6 +1,6 @@
 /* game/roles/RoleConstants.hpp - constants shared by the role layer (ISettlerRole, ISelectableSettlerRole, IBuildingRole,
    IPileRole, GoalTable) and by more than one role family: game addresses, vtable slots (index = offset / 4), settler flag
-   bits and the goal table layout. Constants that only one family uses are in settlers/SettlerConstants.hpp,
+   bits and the goal table layout. Constants that only one family uses are with that family,
    buildings/BuildingConstants.hpp, buildings/BuildingTypeTable.hpp and piles/PileConstants.hpp. The names of a single
    role's event types and states stay in that role's .cpp. */
 #ifndef S4R_ROLECONSTANTS_HPP

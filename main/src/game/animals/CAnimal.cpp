@@ -25,6 +25,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/CGameType.hpp"
 #include "game/EntityAction.hpp"
+#include "game/EntityTaskList.hpp"
 
 namespace game {
 namespace animals {
@@ -97,9 +98,7 @@ void CAnimal::SetKind(AnimalKind *kind)
 
     ((game::movement::CWalking *)this)->Reregister();
     posCopy = pos;
-    uint8_t *ringList = (uint8_t *)field58;
-    RingNode *sentinel = *(RingNode **)(ringList + 4);
-    field5C = (int)(intptr_t)sentinel->next;
+    task = taskList->sentinel->next;
     field60 = 0;
 
     /* a random direction 0..5 from the running game's generator */
@@ -114,11 +113,11 @@ static uint8_t JobCount(int index)
     return (uint8_t)S4R_GfxAnimalFrames(static_cast<resources::CGfxManager *>(GAME_OBJECT), index);
 }
 
-/* 0x413D40 (thiscall, with the record): the new node at the tail of the ring (the list object at field58: the
+/* 0x413D40 (thiscall, with the record): the new node at the tail of the ring (the list object at taskList: the
    sentinel at +4, the count at +8); the payload is the task */
 static void AppendTask(CAnimal *animal, const EntityTask *task)
 {
-    uint8_t *list = (uint8_t *)animal->field58;
+    uint8_t *list = (uint8_t *)animal->taskList;
     RingNode *sentinel = *(RingNode **)(list + 4);
     RingNode *tail = sentinel->prev;
     RingNode *node = util::NewBytes<RingNode>(0x20);

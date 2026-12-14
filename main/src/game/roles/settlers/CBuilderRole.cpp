@@ -3,7 +3,6 @@
    (0x444B90) and the base functions (ISettlerRole.hpp, base release 0x459470, base step 0x458F20). */
 #include "s4.h"
 #include "game/roles/settlers/CBuilderRole.hpp"
-#include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
@@ -12,6 +11,7 @@
 #include "game/movement/CWalking.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
+#include "game/EntityTaskList.hpp"
 
 using game::simulation::CObjectList;
 
@@ -138,7 +138,7 @@ void CBuilderRole::GetJob(game::simulation::ObjectBase *settler)
         return;
 
     /* the job of the settler's queue entry (+0x5C, its byte +0x10) goes to the settler and to this role */
-    uint8_t job = ByteAt(PtrAt(settler, 0x5C), 0x10);
+    uint8_t job = ByteAt(MovingOf(settler).task, 0x10);
     byte7 = job;
     settler->SetTaskByManager(job);
     byte7 = 1;
@@ -146,7 +146,7 @@ void CBuilderRole::GetJob(game::simulation::ObjectBase *settler)
     game::simulation::ObjectBase *target = CObjectList::Instance()[word20];
     void *manager = ManagerOf(target);
     if (ORIG_42C740(manager)) {
-        job = ByteAt(PtrAt(settler, 0x5C), 0x10);
+        job = ByteAt(MovingOf(settler).task, 0x10);
         byte7 = job;
         ORIG_42BB50(manager, job);
         return;
@@ -158,17 +158,16 @@ void CBuilderRole::GetJob(game::simulation::ObjectBase *settler)
    list head. */
 void CBuilderRole::QueueStep(game::simulation::ObjectBase *settler)
 {
-    void *next = *(void **)PtrAt(settler, 0x5C);
-    PtrAt(settler, 0x5C) = next;
-    void *owner = PtrAt(settler, 0x58);
-    void *current = PtrAt(settler, 0x5C);
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    mover.task = mover.task->next;
+    game::simulation::EntityTaskList *owner = mover.taskList;
     /* bug of the original kept: the sentinel is read (owner + 4) before the test of the owner for null */
-    void *sentinel = *(void **)((char *)owner + 4);
-    if (current == sentinel) {
+    game::simulation::EntityTaskNode *sentinel = owner->sentinel;
+    if (mover.task == sentinel) {
         if (owner != 0)
-            PtrAt(settler, 0x5C) = *(void **)sentinel;
+            mover.task = sentinel->next;
         else
-            PtrAt(settler, 0x5C) = 0;
+            mover.task = 0;
     }
     LogicStep(settler);
 }
@@ -176,7 +175,7 @@ void CBuilderRole::QueueStep(game::simulation::ObjectBase *settler)
 /* 0x444DB0 (thiscall, one argument: the settler; ret 4) */
 void CBuilderRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
-    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(*(int *)((char *)settler + 0x5C) + 8));
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
 
     switch (state) {
     case BUILDER_STATE_WALK_START:

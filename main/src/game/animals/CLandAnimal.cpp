@@ -18,6 +18,7 @@
 #include "game/animals/CAnimal.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/animals/RingNode.hpp"
+#include "game/EntityTaskList.hpp"
 
 namespace game {
 namespace animals {
@@ -51,7 +52,7 @@ CLandAnimal *CLandAnimal::Construct(int x, int y, int kind, int id)
     field94 = 0;
     field98 = 0;
     field9C = 0;
-    field58 = (uint8_t *)this + 0x64;
+    taskList = reinterpret_cast<game::simulation::EntityTaskList *>((uint8_t *)this + 0x64);
     fieldA4 = -1;
     return this;
 }

@@ -10,7 +10,6 @@
 #include "s4.h"
 #include "game/roles/settlers/CPioneerRole.hpp"
 #include "game/roles/settlers/SettlerHelpers.hpp"
-#include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
@@ -23,6 +22,7 @@
 #include "game/roles/CEventHelper.hpp"
 #include "game/CSelection.hpp"
 #include "game/EntityAction.hpp"
+#include "game/EntityTaskList.hpp"
 
 using game::simulation::CObjectList;
 
@@ -132,7 +132,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 
     if (WalkCheck(settler))
         return;
-    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(*(int *)((char *)settler + 0x5C) + 8));
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
 
     int st = (int8_t)state;
     if ((unsigned)(st - 7) > 0x1E)
@@ -199,8 +199,7 @@ void CPioneerRole::LogicUpdate(game::simulation::ObjectBase *settler)
         }
         ReleaseRolePos(this);
         /* the settler's list entry at +0x5C is popped */
-        uint32_t *node = *(uint32_t **)((char *)settler + 0x5C);
-        *(uint32_t *)((char *)settler + 0x5C) = *(uint32_t *)node;
+        MovingOf(settler).task = MovingOf(settler).task->next;
         ReleaseStep(settler);
         return;
     }

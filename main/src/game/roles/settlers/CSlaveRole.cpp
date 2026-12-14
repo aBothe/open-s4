@@ -20,7 +20,6 @@
 #include "s4.h"
 #include "msvc6_stream.h"
 #include "game/roles/settlers/CSlaveRole.hpp"
-#include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/CObjectList.hpp"
 #include "game/roles/RoleConstants.hpp"
@@ -38,6 +37,7 @@
 #include "game/roles/CCallReport.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/EntityAction.hpp"
+#include "game/EntityTaskList.hpp"
 
 using game::simulation::CObjectList;
 
@@ -284,12 +284,11 @@ void CSlaveRole::StateSwitch(game::simulation::ObjectBase *target)
     switch (state) {
     case 2: /* 0x45A513 */
         if (((uint8_t (CC_THISCALL *)(void *, void *))VFUNC(this, 33))(this, target) != 0) {
-            void *record = *reinterpret_cast<void **>(t + 0x58);
+            game::simulation::EntityTaskList *record = MovingOf(target).taskList;
             if (record != nullptr) {
-                void *inner = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(record) + 4);
-                *reinterpret_cast<uint32_t *>(t + 0x5C) = *reinterpret_cast<uint32_t *>(inner);
+                MovingOf(target).task = record->sentinel->next;
             } else {
-                *reinterpret_cast<uint32_t *>(t + 0x5C) = 0;
+                MovingOf(target).task = nullptr;
             }
             ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, target);
         } else {
@@ -303,8 +302,7 @@ void CSlaveRole::StateSwitch(game::simulation::ObjectBase *target)
     case 16: /* 0x45A4BB */
         ReleaseCellFlag();
         if (((uint8_t (CC_THISCALL *)(void *, void *))VFUNC(this, 33))(this, target) != 0) {
-            void *pointer = *reinterpret_cast<void **>(t + 0x5C);
-            *reinterpret_cast<uint32_t *>(t + 0x5C) = *reinterpret_cast<uint32_t *>(pointer);
+            MovingOf(target).task = MovingOf(target).task->next;
             ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 9))(this, target);
         } else {
             ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 9))(this, target);
@@ -343,16 +341,12 @@ void CSlaveRole::CounterStep(game::simulation::ObjectBase *settler)
    A null record (+0x58) faults on its +4 read, as the original does. */
 void CSlaveRole::ReleaseStep(game::simulation::ObjectBase *settler)
 {
-    auto deref = [](uint32_t address) -> uint32_t {
-        return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(address));
-    };
-    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
-    uint32_t *cursor = reinterpret_cast<uint32_t *>(s + 0x5C);
-    *cursor = deref(*cursor);
-    uint32_t record = *reinterpret_cast<uint32_t *>(s + 0x58);
-    uint32_t next = deref(record + 4);
-    if (*cursor == next)
-        *cursor = (record != 0) ? deref(next) : 0;
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    mover.task = mover.task->next;
+    game::simulation::EntityTaskList *record = mover.taskList;
+    game::simulation::EntityTaskNode *next = record->sentinel;
+    if (mover.task == next)
+        mover.task = (record != 0) ? next->next : 0;
     ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, settler);
 }
 
@@ -379,9 +373,7 @@ void CSlaveRole::ReleaseStep(game::simulation::ObjectBase *settler)
    states outside 7..33, trace "SlaveRole - TakeJob unknown task". */
 void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
 {
-    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
-    uint32_t cursor = *reinterpret_cast<uint32_t *>(s + SETTLER_QUEUE_NODE);
-    SetCursor(settler, reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(cursor + 8)));
+    SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
 
     game::simulation::MovingEntity *walker = static_cast<game::simulation::MovingEntity *>(settler);
     const int stateValue = state;
@@ -687,7 +679,6 @@ bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
    flying entity. Any other type sets the settler's flag 0x80000000 (0x45AD30). */
 void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles::RoleEvent *event)
 {
-    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
     switch (event->type) {
     case 1: /* 0x45AA12: an object goal; a building target gives the settler its goal 1 */
         ReleaseCellFlag();
@@ -725,12 +716,11 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
     case 5: /* 0x45AB44: the gather. A called settler (state 0x11) that slot 33 accepts takes its cursor and runs slot 10. */
         if (state == SLAVE_STATE_CALLED &&
             ((uint8_t (CC_THISCALL *)(void *, void *))VFUNC(this, 33))(this, settler) != 0) {
-            void *record = *reinterpret_cast<void **>(s + 0x58);
+            game::simulation::EntityTaskList *record = MovingOf(settler).taskList;
             if (record != nullptr) {
-                void *inner = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(record) + 4);
-                *reinterpret_cast<uint32_t *>(s + 0x5C) = *reinterpret_cast<uint32_t *>(inner);
+                MovingOf(settler).task = record->sentinel->next;
             } else {
-                *reinterpret_cast<uint32_t *>(s + 0x5C) = 0;
+                MovingOf(settler).task = nullptr;
             }
             ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, settler);
         }

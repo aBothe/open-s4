@@ -3,7 +3,6 @@
    the cell check 0x447D70 (boundary: the digger's search of a free cell) and the base functions. */
 #include "s4.h"
 #include "game/roles/settlers/CDiggerRole.hpp"
-#include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
@@ -11,6 +10,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/EntityAction.hpp"
+#include "game/EntityTaskList.hpp"
 
 using game::simulation::CObjectList;
 
@@ -129,7 +129,7 @@ void CDiggerRole::GetJob(game::simulation::ObjectBase *settler)
     if (state != DIGGER_STATE_FIND_CELL)
         return;
 
-    uint8_t job = ByteAt(PtrAt(settler, 0x5C), 0x10);
+    uint8_t job = ByteAt(MovingOf(settler).task, 0x10);
     byte7 = job;
     if (!ORIG_447D70(this, settler))
         return;
@@ -140,17 +140,16 @@ void CDiggerRole::GetJob(game::simulation::ObjectBase *settler)
    list head. */
 void CDiggerRole::QueueStep(game::simulation::ObjectBase *settler)
 {
-    void *next = *(void **)PtrAt(settler, 0x5C);
-    PtrAt(settler, 0x5C) = next;
-    void *owner = PtrAt(settler, 0x58);
-    void *current = PtrAt(settler, 0x5C);
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    mover.task = mover.task->next;
+    game::simulation::EntityTaskList *owner = mover.taskList;
     /* bug of the original kept: the sentinel is read (owner + 4) before the test of the owner for null */
-    void *sentinel = *(void **)((char *)owner + 4);
-    if (current == sentinel) {
+    game::simulation::EntityTaskNode *sentinel = owner->sentinel;
+    if (mover.task == sentinel) {
         if (owner != 0)
-            PtrAt(settler, 0x5C) = *(void **)sentinel;
+            mover.task = sentinel->next;
         else
-            PtrAt(settler, 0x5C) = 0;
+            mover.task = 0;
     }
     LogicStep(settler);
 }
@@ -158,7 +157,7 @@ void CDiggerRole::QueueStep(game::simulation::ObjectBase *settler)
 /* 0x4477F0 (thiscall, one argument: the settler; ret 4) */
 void CDiggerRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
-    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(*(int *)((char *)settler + 0x5C) + 8));
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
 
     switch (state) {
     case DIGGER_STATE_WALK_START:

@@ -1365,7 +1365,7 @@ static const hooks::Hook kHooks[] = {
     {0x0040D9A0, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CDecoObject_SaveInterface, "CDecoObject::SaveInterface"},
     {0x0040DC20, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CDecoObject_Save, "CDecoObject::Save"},
     {0x00479CD0, {0x6A, 0xFF, 0x68, 0xE8, 0x48}, (void *)S4R_MovingEntity_Destruct, "MovingEntity::Destruct"},
-    {0x00479FB0, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_MovingEntity_SetWalkerChain, "MovingEntity::SetWalkerChain"},
+    {0x00479FB0, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_MovingEntity_SetTaskList, "MovingEntity::SetTaskList"},
     {0x0040D740, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_MovingEntity_NoOp4d, "MovingEntity::NoOp4d"},
     {0x0044EED0, {0x56, 0x8B, 0xF1, 0xE8, 0x98}, (void *)S4R_CHouseWorkerRole_ScalarDeleting, "CHouseWorkerRole::ScalarDeleting"},
     {0x00524F00, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CWalkingCatapult_Construct, "CWalkingCatapult::ctor"},

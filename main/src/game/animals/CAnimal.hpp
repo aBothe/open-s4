@@ -69,8 +69,6 @@ public:
     /* 0x4133C0 (thiscall, no arguments; ret 0): virtual slot 29. Always false */
     bool ReturnFalse();
 
-    void     *field58;    /* +0x58: this + 0x64 (set by the land animal constructor) */
-    int       field5C;    /* +0x5C */
     int       field60;    /* +0x60: 0 */
     uint8_t   pad64[4];
     RingNode *ring;       /* +0x68: the sentinel of the ring list (the nodes are freed by the land animal) */

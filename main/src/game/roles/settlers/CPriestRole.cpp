@@ -13,7 +13,6 @@
 #include "game/EntityConstants.hpp"
 #include "game/roles/settlers/CPriestRole.hpp"
 #include "game/roles/settlers/SettlerHelpers.hpp"
-#include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
@@ -30,6 +29,7 @@
 #include "game/CGameType.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
+#include "game/EntityTaskList.hpp"
 
 using game::simulation::CObjectList;
 
@@ -135,14 +135,14 @@ CPriestRole &CPriestRole::Load(msvc6::IStream &stream)
    and runs the logic step; otherwise the cursor moves on, and the logic step runs unless it is at the end now. */
 void CPriestRole::QueueStep(game::simulation::ObjectBase *settler)
 {
-    void *head = At<void *>(settler, 0x58);
-    const uint32_t *headNodes = reinterpret_cast<const uint32_t *>(head);
-    uint32_t endNode = head ? headNodes[1] : 0;
-    uint32_t cur = At<uint32_t>(settler, 0x5C);
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    game::simulation::EntityTaskList *head = mover.taskList;
+    game::simulation::EntityTaskNode *endNode = head ? head->sentinel : nullptr;
+    game::simulation::EntityTaskNode *cur = mover.task;
 
     if (cur != endNode) {
-        uint32_t next = *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(cur));
-        At<uint32_t>(settler, 0x5C) = next;
+        game::simulation::EntityTaskNode *next = cur->next;
+        mover.task = next;
         if (next != endNode) {
             LogicStep(settler);
             return;
@@ -151,9 +151,9 @@ void CPriestRole::QueueStep(game::simulation::ObjectBase *settler)
 
     /* the end of the queue: the cursor goes to the first node of the list (0 without a list) and the target is cleared */
     if (head != nullptr)
-        At<uint32_t>(settler, 0x5C) = *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(endNode));
+        mover.task = endNode->next;
     else
-        At<uint32_t>(settler, 0x5C) = 0;
+        mover.task = nullptr;
     target3C = -1;
     LogicStep(settler);
 }
@@ -177,7 +177,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
 {
     if (WalkCheck(settler))
         return;
-    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(At<int>(settler, 0x5C) + 8));
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
 
     switch (state) {
     case PRIEST_STATE_START: {

@@ -8,6 +8,7 @@
 #include "game/movement/CWalking.hpp"
 #include "game/Heading.hpp"
 #include "game/EntityAction.hpp"
+#include "game/EntityTaskList.hpp"
 
 namespace game::simulation {
 
@@ -19,7 +20,7 @@ public:
     /* the virtual slots and the destructor (MovingEntity_Slots.cpp); slot 1 is the object's Save, kept original */
     void Destruct();                                    /* 0x479CD0, the destructor body */
     MovingEntity *ScalarDeleting(unsigned flags);       /* 0x479CB0, slot 2 */
-    void SetWalkerChain(void *head, int unused);        /* 0x479FB0, slot 28 */
+    void SetTaskList(game::simulation::EntityTaskList *list, int unused); /* 0x479FB0, slot 28 */
     void NoOp4d(int unused);                            /* 0x40D740, slot 27 */
     /* 0x479FD0 (thiscall, two arguments: pos, flags; ret 8): the goal of the walker at +0x54, through its virtual slot 2 */
     void WalkTo(int pos, int flags);
@@ -43,6 +44,8 @@ public:
     uint8_t   byte50;     /* +0x50 */
     uint8_t   pad51[0x54 - 0x51];
     game::movement::CWalking *walker; /* +0x54: the walker of the entity */
+    EntityTaskList *taskList; /* +0x58: the list of its tasks (a role's or, for an animal, its own) */
+    EntityTaskNode *task;     /* +0x5C: the task it is on; the record the roles and SetRecord read is task->task */
 };
 
 static_assert(offsetof(MovingEntity, frame) == 0x24, "frame");
@@ -59,6 +62,8 @@ static_assert(offsetof(MovingEntity, byte34) == 0x34, "byte34");
 static_assert(offsetof(MovingEntity, heading) == 0x44, "heading");
 static_assert(offsetof(MovingEntity, byte50) == 0x50, "byte50");
 static_assert(offsetof(MovingEntity, walker) == 0x54, "walker");
+static_assert(offsetof(MovingEntity, taskList) == 0x58, "taskList");
+static_assert(offsetof(MovingEntity, task) == 0x5C, "task");
 
 }
 
@@ -66,7 +71,7 @@ static_assert(offsetof(MovingEntity, walker) == 0x54, "walker");
 game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_Construct(game::simulation::MovingEntity *self, int id);
 void CC_THISCALL S4R_MovingEntity_Destruct(game::simulation::MovingEntity *self);
 game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_ScalarDeleting(game::simulation::MovingEntity *self, unsigned flags);
-void CC_THISCALL S4R_MovingEntity_SetWalkerChain(game::simulation::MovingEntity *self, void *head, int unused);
+void CC_THISCALL S4R_MovingEntity_SetTaskList(game::simulation::MovingEntity *self, game::simulation::EntityTaskList *list, int unused);
 void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, int unused);
 void CC_THISCALL S4R_MovingEntity_WalkTo(game::simulation::MovingEntity *self, int pos, int flags);
 

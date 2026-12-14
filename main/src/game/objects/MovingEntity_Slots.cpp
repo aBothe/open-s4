@@ -7,6 +7,7 @@
  */
 #include "s4.h"
 #include "game/objects/MovingEntity.hpp"
+#include "game/EntityTaskList.hpp"
 
 namespace game::simulation {
 
@@ -50,14 +51,13 @@ MovingEntity *MovingEntity::ScalarDeleting(unsigned flags)
     return this;
 }
 
-/* 0x479FB0 (thiscall, two arguments; ret 8): virtual slot 28. The first argument becomes the walker chain's head (+0x58);
-   the dword that its second link holds ([[A+4]]) goes to +0x5C. The second argument is not used. */
-void MovingEntity::SetWalkerChain(void *head, int unused)
+/* 0x479FB0 (thiscall, two arguments; ret 8): virtual slot 28. The entity takes the task list and starts at its first
+   task. The second argument is not used. */
+void MovingEntity::SetTaskList(EntityTaskList *list, int unused)
 {
     (void)unused;
-    *(void **)((uint8_t *)this + 0x58) = head;
-    void *second = *(void **)((uint8_t *)head + 4);
-    *(uint32_t *)((uint8_t *)this + 0x5C) = *(uint32_t *)second;
+    taskList = list;
+    task = list->sentinel->next;
 }
 
 /* 0x479FD0 (thiscall, two arguments: pos, flags; ret 8): the walker at +0x54 gets the goal through its virtual slot 2
@@ -91,9 +91,9 @@ game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_ScalarDeleting(game
 
 void CC_THISCALL S4R_MovingEntity_Destruct(game::simulation::MovingEntity *self) { self->Destruct(); }
 
-void CC_THISCALL S4R_MovingEntity_SetWalkerChain(game::simulation::MovingEntity *self, void *head, int unused)
+void CC_THISCALL S4R_MovingEntity_SetTaskList(game::simulation::MovingEntity *self, game::simulation::EntityTaskList *list, int unused)
 {
-    self->SetWalkerChain(head, unused);
+    self->SetTaskList(list, unused);
 }
 
 void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, int unused) { self->NoOp4d(unused); }

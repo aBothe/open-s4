@@ -11,7 +11,6 @@
 #include "game/CPileManager.hpp"
 #include "game/roles/settlers/CHunterRole.hpp"
 #include "game/CPileManager.hpp"
-#include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/CPileManager.hpp"
 #include "game/CObjectList.hpp"
 #include "game/CPileManager.hpp"

@@ -11,7 +11,6 @@
 #include "s4.h"
 #include "game/roles/settlers/CTowerSoldier.hpp"
 #include "game/CObjectList.hpp"
-#include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/FlyingEntityBuckets.hpp"
@@ -23,6 +22,7 @@
 #include "game/CGameType.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
+#include "game/EntityTaskList.hpp"
 
 using game::simulation::CObjectList;
 
@@ -357,9 +357,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
    nothing. */
 void CTowerSoldier::LogicStep(game::simulation::ObjectBase *settler)
 {
-    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
-    uint32_t cursor = *reinterpret_cast<uint32_t *>(s + SETTLER_QUEUE_NODE);
-    SetCursor(settler, reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(cursor + 8)));
+    SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
 
     switch (state) {
     case 16:
@@ -384,16 +382,12 @@ void CTowerSoldier::Slot17(int unused)
 /* 0x45EEA0 (virtual slot 9; thiscall, one argument; ret 4). The same as CSlaveRole::ReleaseStep. */
 void CTowerSoldier::ReleaseStep(game::simulation::ObjectBase *settler)
 {
-    auto deref = [](uint32_t address) -> uint32_t {
-        return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(address));
-    };
-    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
-    uint32_t *cursor = reinterpret_cast<uint32_t *>(s + 0x5C);
-    *cursor = deref(*cursor);
-    uint32_t record = *reinterpret_cast<uint32_t *>(s + 0x58);
-    uint32_t next = deref(record + 4);
-    if (*cursor == next)
-        *cursor = (record != 0) ? deref(next) : 0;
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    mover.task = mover.task->next;
+    game::simulation::EntityTaskList *record = mover.taskList;
+    game::simulation::EntityTaskNode *next = record->sentinel;
+    if (mover.task == next)
+        mover.task = (record != 0) ? next->next : 0;
     ((void (CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, settler);
 }
 

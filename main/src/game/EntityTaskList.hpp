@@ -15,9 +15,11 @@
 namespace game::simulation {
 
 struct EntityTaskList {
-    char head[8];          /* +0x00: the links of the list head (not used by these functions) */
+    uint32_t allocator;       /* +0x00: the MSVC6 std::list's allocator (not used) */
+    EntityTaskNode *sentinel; /* +0x04: its head node: next is the first task, prev the last */
     uint32_t size;         /* +0x08 */
 };
+static_assert(offsetof(EntityTaskList, sentinel) == 4, "EntityTaskList sentinel at +4");
 static_assert(offsetof(EntityTaskList, size) == 8, "EntityTaskList size at +8");
 
 /* the insert before `where` (where must be a node): the new node takes the task (copied after the links are set) */

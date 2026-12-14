@@ -11,11 +11,11 @@
 #include "game/roles/SettlerRoleId.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CMushroomFarmerRole.hpp"
-#include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/CObjectList.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/EntityTaskList.hpp"
 
 using game::simulation::CObjectList;
 
@@ -43,14 +43,13 @@ CMushroomFarmerRole *CMushroomFarmerRole::Construct()
    end of the list the role's state becomes 0x11, otherwise the logic step runs. No null test of the queue struct. */
 void CMushroomFarmerRole::QueueStep(game::simulation::ObjectBase *settler)
 {
-    char *s = reinterpret_cast<char *>(settler);
 
-    uint32_t *node = *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE);
-    uint32_t *next = reinterpret_cast<uint32_t *>(node[0]);
-    *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_NODE) = next;
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    game::simulation::EntityTaskNode *next = mover.task->next;
+    mover.task = next;
 
-    uint32_t *queue = *reinterpret_cast<uint32_t **>(s + SETTLER_QUEUE_REF);
-    uint32_t *tail = reinterpret_cast<uint32_t *>(queue[1]); /* the list sentinel */
+    game::simulation::EntityTaskList *queue = mover.taskList;
+    game::simulation::EntityTaskNode *tail = queue->sentinel; /* the list sentinel */
     if (next == tail) {
         state = MUSHROOM_STATE_AT_END;
         return;

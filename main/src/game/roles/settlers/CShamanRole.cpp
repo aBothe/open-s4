@@ -35,6 +35,7 @@
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/CGameType.hpp"
 #include "game/EntityAction.hpp"
+#include "game/EntityTaskList.hpp"
 
 using game::simulation::CObjectList;
 
@@ -555,7 +556,7 @@ void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase
         return;
     }
 
-    const uint8_t fromInfo = TakeJobField<uint8_t *>(settler, 0x5C)[0x10];
+    const uint8_t fromInfo = reinterpret_cast<uint8_t *>(MovingOf(settler).task)[0x10];
     byte7 = static_cast<int8_t>(fromInfo);
     MovingOf(settler).frame = 0;
     MovingOf(settler).stepRemaining = 0xFF;
@@ -576,7 +577,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     game::simulation::MovingEntity *mover = static_cast<game::simulation::MovingEntity *>(settler);
     const uint16_t origWord26 = MovingOf(settler).gfxJob;
     const uint8_t origByte24 = mover->frame;
-    const int32_t argument = field50 != 0 ? field50 : TakeJobField<int32_t>(settler, 0x5C) + 8;
+    const int32_t argument = field50 != 0 ? field50 : static_cast<int32_t>(reinterpret_cast<uintptr_t>(&MovingOf(settler).task->task));
     S4R_ISettlerRole_SetCursor(static_cast<game::roles::ISettlerRole *>(this), settler,
                                reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(argument)));
 
@@ -690,8 +691,8 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
    it is within distance 3 of the old entry (S4R_HexDistance, 0x51BCA0, is the original's distance). Then field50 is cleared and slot 10 runs. */
 void game::roles::settlers::CShamanRole::AdvanceJob(game::simulation::ObjectBase *settler)
 {
-    uint8_t *settlerBytes = reinterpret_cast<uint8_t *>(settler);
-    uint8_t *current = *reinterpret_cast<uint8_t **>(settlerBytes + 0x5C);
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    uint8_t *current = reinterpret_cast<uint8_t *>(mover.task);
     if (current[0xC] == SHAMAN_JOB_KIND) {
         if (field50 != 0) {
             field50 = 0;
@@ -703,15 +704,15 @@ void game::roles::settlers::CShamanRole::AdvanceJob(game::simulation::ObjectBase
     const int curX = *reinterpret_cast<int16_t *>(current + 0x12);
     const int curY = *reinterpret_cast<int16_t *>(current + 0x14);
     uint8_t *next = *reinterpret_cast<uint8_t **>(current);
-    *reinterpret_cast<uint8_t **>(settlerBytes + 0x5C) = next;
-    uint8_t *head = *reinterpret_cast<uint8_t **>(settlerBytes + 0x58);
-    if (next[0xC] == SHAMAN_JOB_KIND && (next[0x12] & 1) != 0 && *reinterpret_cast<uint32_t *>(head + 8) > 2) {
-        /* the first entry of the job list: the pointer at +4 of the head points at the entry pointer */
-        uint8_t *entry = *reinterpret_cast<uint8_t **>(*reinterpret_cast<uint8_t **>(head + 4));
+    mover.task = reinterpret_cast<game::simulation::EntityTaskNode *>(next);
+    game::simulation::EntityTaskList *head = mover.taskList;
+    if (next[0xC] == SHAMAN_JOB_KIND && (next[0x12] & 1) != 0 && head->size > 2) {
+        /* the first entry of the task list */
+        uint8_t *entry = reinterpret_cast<uint8_t *>(head->sentinel->next);
         const int dx = *reinterpret_cast<int16_t *>(entry + 0x12) - curX;
         const int dy = *reinterpret_cast<int16_t *>(entry + 0x14) - curY;
         if (S4R_HexDistance(dx, dy) > 3)
-            *reinterpret_cast<uint8_t **>(settlerBytes + 0x5C) = entry;
+            mover.task = reinterpret_cast<game::simulation::EntityTaskNode *>(entry);
     }
     field50 = 0;
     void **vtbl = *reinterpret_cast<void ***>(this);

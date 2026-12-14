@@ -27,6 +27,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/EntityTaskNode.hpp"
 #include "game/EntityAction.hpp"
+#include "game/EntityTaskList.hpp"
 
 using game::simulation::CObjectList;
 
@@ -348,8 +349,7 @@ bool ISettlerRole::CheckGoal(game::simulation::ObjectBase *settler)
    the object gets the task 1 (SetTaskByManager); otherwise the role's base step (virtual slot 4) runs. Returns true. */
 bool ISettlerRole::WalkCheck(game::simulation::ObjectBase *settler)
 {
-    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
-    const uint8_t *record = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(*(uint32_t *)(s + 0x5C)) + 8);
+    const uint8_t *record = reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task);
     if (record[4] != 7)
         return false;
 
@@ -689,7 +689,7 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::s
     /* the list is not empty: the cursor is the first task, or the last one is the walk's own (type 0x11) */
     if (*reinterpret_cast<uint32_t *>(w + 8) != 0)
     {
-        game::simulation::EntityTaskNode *cursor = *reinterpret_cast<game::simulation::EntityTaskNode **>(s + 0x5C);
+        game::simulation::EntityTaskNode *cursor = MovingOf(settler).task;
         if (typeOf(cursor) == 0x11 || !(flags & 2))
             game::simulation::EraseTaskRange(walk, nextOf(headOf()), headOf());
         else if (typeOf(prevOf(headOf())) == 0x11)
@@ -727,14 +727,14 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::s
     *reinterpret_cast<uint16_t *>(rec + 0xC) = 0;
     game::simulation::InsertTaskBefore(walk, headOf(), reinterpret_cast<const game::simulation::EntityTask *>(rec));
 
-    /* the settler's walk chain and its word */
-    *reinterpret_cast<void **>(s + 0x58) = walk;
+    /* the settler's task list and its word */
+    MovingOf(settler).taskList = walk;
     *reinterpret_cast<uint16_t *>(s + 0x48) = 0xFFFF;
 
     /* a list of exactly two tasks: the cursor is its first task and the role's slot 10 runs with the settler */
     if (*reinterpret_cast<uint32_t *>(w + 8) == 2)
     {
-        *reinterpret_cast<game::simulation::EntityTaskNode **>(s + 0x5C) = nextOf(headOf());
+        MovingOf(settler).task = nextOf(headOf());
         ((void(CC_THISCALL *)(void *, void *))VFUNC(this, 10))(this, settler);
     }
 }

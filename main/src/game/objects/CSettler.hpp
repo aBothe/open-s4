@@ -60,7 +60,6 @@ public:
        original is not reproduced; see CSettler.cpp) */
     static void *AllocBlock(int size);
 
-    uint8_t pad58[0x60 - 0x58];        /* +0x58, +0x5C: the walker chain head and word (MovingEntity::SetWalkerChain, not named here) */
     uint8_t roleOwned;                 /* +0x60: nonzero when the role object belongs to the settler (freed with it) */
     game::roles::ISettlerRole *role;   /* +0x64: the settler's role object (its vtable is the role's class) */
 };

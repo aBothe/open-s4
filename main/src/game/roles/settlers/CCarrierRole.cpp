@@ -12,7 +12,6 @@
 #include "game/CPileManager.hpp"
 #include "game/roles/settlers/CCarrierRole.hpp"
 #include "game/CPileManager.hpp"
-#include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/CPileManager.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/CPileManager.hpp"
@@ -26,6 +25,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/CGameType.hpp"
 #include "game/EntityAction.hpp"
+#include "game/EntityTaskList.hpp"
 
 using game::simulation::CObjectList;
 
@@ -84,11 +84,9 @@ CCarrierRole *CCarrierRole::Construct()
 /* 0x445DC0 (thiscall, one argument: the settler; ret 4) */
 void CCarrierRole::QueueStep(game::simulation::ObjectBase *settler)
 {
-    uint32_t *node = *(uint32_t **)((char *)settler + 0x5C);
-    *(uint32_t *)((char *)settler + 0x5C) = *node;
-    uint32_t *head = *(uint32_t **)((char *)settler + 0x58);
-    uint32_t cur = *(uint32_t *)((char *)settler + 0x5C);
-    if (cur != head[1]) {
+    game::simulation::MovingEntity &mover = MovingOf(settler);
+    mover.task = mover.task->next;
+    if (mover.task != mover.taskList->sentinel) {
         LogicStep(settler);
     } else {
         Release(settler);
@@ -260,7 +258,7 @@ enum class CarrierState : int {
 void CCarrierRole::LogicUpdate(game::simulation::ObjectBase *settler)
 {
     MovingOf(settler).field14 &= 0xFFEFFFFFu;   /* clears the 0x100000 flag */
-    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(*(int *)((char *)settler + 0x5C) + 8));
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
 
     int st = (int8_t)state;
     if ((unsigned)(st - 10) > 0x1D)

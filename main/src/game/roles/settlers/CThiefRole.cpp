@@ -23,7 +23,6 @@
 #include "game/roles/CCallReport.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/CPileManager.hpp"
-#include "game/roles/settlers/SettlerConstants.hpp"
 #include "game/CPileManager.hpp"
 #include "game/CObjectList.hpp"
 #include "game/CPileManager.hpp"
@@ -39,6 +38,7 @@
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
+#include "game/EntityTaskList.hpp"
 
 using game::simulation::CObjectList;
 
@@ -155,19 +155,18 @@ void CThiefRole::ResetQueue(game::simulation::ObjectBase *settler)
 
     if (count38 != 0) {
         At<uint16_t>(settler, 0x48) = 0xFFFF;   /* the settler's mark word (not named further) */
-        At<void *>(settler, 0x58) = &kind30;    /* the settler's queue ref: this role's list fields */
+        MovingOf(settler).taskList = reinterpret_cast<game::simulation::EntityTaskList *>(&kind30); /* this role's list fields */
     }
 
-    if (At<void *>(settler, 0x58) != nullptr) {
-        uint32_t *ref = reinterpret_cast<uint32_t *>(At<void *>(settler, 0x58));
-        At<uint32_t>(settler, 0x5C) = *reinterpret_cast<uint32_t *>(ref[1]);
+    if (MovingOf(settler).taskList != nullptr) {
+        MovingOf(settler).task = MovingOf(settler).taskList->sentinel->next;
     } else {
-        At<uint32_t>(settler, 0x5C) = 0;
+        MovingOf(settler).task = nullptr;
     }
 
     if (At<uint8_t>(this, 0x0C) != 0) {
         do {
-            At<uint32_t>(settler, 0x5C) = *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(At<uint32_t>(settler, 0x5C)));
+            MovingOf(settler).task = MovingOf(settler).task->next;
         } while (--At<uint8_t>(this, 0x0C) != 0);
     }
 
@@ -226,9 +225,9 @@ void CThiefRole::Assign(game::roles::RoleEvent *ev)
 /* 0x45E160 (thiscall, one argument: the settler; ret 4): the cursor moves on; at the end of the queue the state is 0x11 */
 void CThiefRole::QueueStep(game::simulation::ObjectBase *settler)
 {
-    uint32_t next = *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(At<uint32_t>(settler, 0x5C)));
-    At<uint32_t>(settler, 0x5C) = next;
-    uint32_t endNode = reinterpret_cast<const uint32_t *>(At<void *>(settler, 0x58))[1];
+    game::simulation::EntityTaskNode *next = MovingOf(settler).task->next;
+    MovingOf(settler).task = next;
+    game::simulation::EntityTaskNode *endNode = MovingOf(settler).taskList->sentinel;
     if (next == endNode) {
         state = THIEF_STATE_IDLE;
         return;
@@ -244,7 +243,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
 
     uint16_t oldWord26 = MovingOf(settler).gfxJob;
     uint8_t oldByte24 = MovingOf(settler).frame;
-    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(At<int>(settler, 0x5C) + 8));
+    game::roles::ISettlerRole::SetCursor(settler, reinterpret_cast<const uint8_t *>(&MovingOf(settler).task->task));
     if (MovingOf(settler).gfxJob == THIEF_WORD26_WAIT && carry40 != 0)
         MovingOf(settler).gfxJob = THIEF_WORD26_CARRY;
 
