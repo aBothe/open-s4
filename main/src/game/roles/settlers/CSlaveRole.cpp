@@ -37,6 +37,7 @@
 #include "game/roles/RoleEvent.hpp"
 #include "game/roles/CCallReport.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/roles/MovingOf.hpp"
 
 using game::simulation::CObjectList;
 
@@ -321,21 +322,20 @@ void CSlaveRole::StateSwitch(game::simulation::ObjectBase *target)
    as the original's idiv does. */
 void CSlaveRole::CounterStep(game::simulation::ObjectBase *settler)
 {
-    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
     const int state8 = state;
     if (state8 == 13 || state8 == 16) {
         /* 0x45A58D: (word +8 + byte +0x24) modulo byte +7 */
-        int sum = static_cast<int>(word8) + s[0x24];
-        s[0x24] = static_cast<uint8_t>(sum % static_cast<int>(byte7 & 0xFF));
+        int sum = static_cast<int>(word8) + MovingOf(settler).byte24;
+        MovingOf(settler).byte24 = static_cast<uint8_t>(sum % static_cast<int>(byte7 & 0xFF));
     } else if (state8 == 21) {
         /* 0x45A5AE: byte +0x24 minus the low byte of word +8 */
-        s[0x24] = static_cast<uint8_t>(s[0x24] - (word8 & 0xFF));
+        MovingOf(settler).byte24 = static_cast<uint8_t>(MovingOf(settler).byte24 - (word8 & 0xFF));
     } else if (state8 == 22) {
         /* 0x45A5BD: byte +0x24 plus the low byte of word +8; reaching byte +7 sets it to 0 */
-        uint8_t sum = static_cast<uint8_t>(s[0x24] + (word8 & 0xFF));
-        s[0x24] = sum;
+        uint8_t sum = static_cast<uint8_t>(MovingOf(settler).byte24 + (word8 & 0xFF));
+        MovingOf(settler).byte24 = sum;
         if (sum >= static_cast<uint8_t>(byte7))
-            s[0x24] = 0;
+            MovingOf(settler).byte24 = 0;
     }
 }
 
@@ -408,7 +408,7 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
         /* 0x45A648 */
         if (Dword2C() >= 0) {
             walker->heading = game::Heading::MinusY;
-            s[0x46] = 0xA;
+            MovingOf(settler).byte46 = 0xA;
             settler->SetTaskByManager(SLAVE_TASK_WAIT);
         } else {
             settler->SetTaskByManager(SLAVE_TASK_IDLE);
@@ -416,7 +416,7 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
         break;
     case SLAVE_STATE_TASK_IDLE:
         /* 0x45A635 */
-        s[0x46] = 0;
+        MovingOf(settler).byte46 = 0;
         settler->SetTaskByManager(SLAVE_TASK_WAIT);
         break;
     case SLAVE_STATE_RELEASE:
@@ -441,7 +441,6 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
    rebuilt yet); other kinds do nothing. A missing target, or a flying entity that is too far or kept, releases the settler. */
 void CSlaveRole::ReleaseTarget(game::simulation::ObjectBase *settler)
 {
-    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
     if (word20 == 0) {
         game::simulation::ReleaseObjectInCell(settler);
         return;
@@ -449,8 +448,8 @@ void CSlaveRole::ReleaseTarget(game::simulation::ObjectBase *settler)
     targetPos = 0;
     walkX = 0.0f; /* +0x24: the dword is cleared (0.0f has the same bits) */
     walkY = 0.0f; /* +0x28: the same */
-    s[0x46] = 0xA;
-    int32_t task = *reinterpret_cast<int32_t *>(s + 0x30); /* +0x30: the settler's task dword (not named in MovingEntity) */
+    MovingOf(settler).byte46 = 0xA;
+    int32_t task = MovingOf(settler).dword30; /* +0x30: the settler's task dword (not named in MovingEntity) */
     static_cast<game::simulation::CObjectManager *>(game::simulation::CObjectManager::Current())
         ->RemoveFromTask(task, settler->id);
 
@@ -746,7 +745,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
         AddReleaseRecord();
         if (static_cast<int32_t>(event->entity) > 0) {
             ((void (CC_THISCALL *)(void *, void *, int))VFUNC(settler, 28))(settler, reinterpret_cast<void *>(RELEASE_LIST_HEAD), -1);
-            s[0x46] = 0xA;
+            MovingOf(settler).byte46 = 0xA;
             game::simulation::CLogic *logic = game::simulation::CLogic::Current();
             void *callee = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(logic) + 0x20);
             ((void (CC_THISCALL *)(void *, int, int, int, int, int))VFUNC(callee, 3))(

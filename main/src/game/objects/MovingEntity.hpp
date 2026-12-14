@@ -45,6 +45,13 @@ public:
 };
 
 static_assert(offsetof(MovingEntity, byte24) == 0x24, "byte24");
+static_assert(offsetof(MovingEntity, word26) == 0x26, "word26");
+static_assert(offsetof(MovingEntity, dword2C) == 0x2C, "dword2C");
+static_assert(offsetof(MovingEntity, dword30) == 0x30, "dword30");
+static_assert(offsetof(MovingEntity, dword38) == 0x38, "dword38");
+static_assert(offsetof(MovingEntity, dword3C) == 0x3C, "dword3C");
+static_assert(offsetof(MovingEntity, byte45) == 0x45, "byte45");
+static_assert(offsetof(MovingEntity, byte46) == 0x46, "byte46");
 static_assert(offsetof(MovingEntity, previousSectorListId) == 0x28, "previousSectorListId: the sector list's previous id");
 static_assert(offsetof(MovingEntity, nextSectorListId) == 0x2A, "nextSectorListId: the sector list's next id");
 static_assert(offsetof(MovingEntity, byte34) == 0x34, "byte34");

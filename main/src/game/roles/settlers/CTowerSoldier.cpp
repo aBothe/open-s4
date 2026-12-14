@@ -22,6 +22,7 @@
 #include "game/AlertSlots.hpp"
 #include "game/CGameType.hpp"
 #include "game/objects/MovingEntity.hpp"
+#include "game/roles/MovingOf.hpp"
 
 using game::simulation::CObjectList;
 
@@ -254,8 +255,7 @@ static int IdWhenKindOne(int id)
 bool CTowerSoldier::FindWalkerTarget(game::simulation::ObjectBase *settler, game::MapPosition pos)
 {
     using FindCellFn = int(CC_CDECL *)(int, int, int, int);
-    uint8_t *raw = reinterpret_cast<uint8_t *>(settler);
-    const int owner = raw[0x20] >> 4;
+    const int owner = MovingOf(settler).byte20 >> 4;
     /* 0x51D150 (original): the packed cell position of the nearest walker cell (x, y, radius 3, owner), or -1 */
     const int found = reinterpret_cast<FindCellFn>(0x0051D150)(pos.FineX(), pos.FineY(), 3, owner);
     if (found == -1)
@@ -267,8 +267,8 @@ bool CTowerSoldier::FindWalkerTarget(game::simulation::ObjectBase *settler, game
     const uint16_t id = GAME_VAR(uint16_t *, 0x00681E08)[cy * game::Landscape::Get().Size() + cx];
     word22 = static_cast<uint16_t>(id > 0 ? IdWhenKindOne(id) : 0);
 
-    const game::MapPosition from(*reinterpret_cast<const int *>(raw + 0x18));
-    static_cast<game::simulation::MovingEntity *>(settler)->heading = static_cast<game::Heading>(util::HexSector(cx - from.FineX(), cy - from.FineY()));
+    const game::MapPosition from(static_cast<int>(MovingOf(settler).pos));
+    MovingOf(settler).heading = static_cast<game::Heading>(util::HexSector(cx - from.FineX(), cy - from.FineY()));
     return true;
 }
 
@@ -296,11 +296,11 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         /* events 7 and 9: the role must have a target (word +0x20 non-zero) */
         if (word20 == 0)
             return;
-        uint32_t state = *reinterpret_cast<const uint32_t *>(raw + 0x14);
+        uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
         state = (state & ~0x8000u) | 0x2000u;
         *reinterpret_cast<uint32_t *>(raw + 0x14) = state;
-        const uint16_t wordC = *reinterpret_cast<const uint16_t *>(raw + 0x0C);
-        SendGoalToSettler(settler, raw[0x20] & 0xF, wordC);
+        const uint16_t wordC = MovingOf(settler).word0C;
+        SendGoalToSettler(settler, MovingOf(settler).byte20 & 0xF, wordC);
     } else if (kind == 1) {
         /* event 15: a walker cell for the event's position; the settler walks there */
         const game::MapPosition pos(*reinterpret_cast<const int *>(event + 0x10));
@@ -308,12 +308,12 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
             return;
         CCallReport::Instance()->Report(*reinterpret_cast<const uint16_t *>(raw + 8), pos.FineX(), pos.FineY());
         ((void(CC_CDECL *)(void *))0x00526010)(settler);
-        uint32_t state = *reinterpret_cast<const uint32_t *>(raw + 0x14);
+        uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
         state = (state & 0xFFFF7FFDu) | 0x1010Du;
         *reinterpret_cast<uint32_t *>(raw + 0x14) = state;
 
-        const int owner = raw[0x20] & 0xF;
-        const uint32_t k = *reinterpret_cast<const uint16_t *>(raw + 0x0C) + 70u * static_cast<uint32_t>(owner);
+        const int owner = MovingOf(settler).byte20 & 0xF;
+        const uint32_t k = MovingOf(settler).word0C + 70u * static_cast<uint32_t>(owner);
         const uint8_t *entry = reinterpret_cast<const uint8_t *>(0x0072E148 + 44 * k);
         const uint8_t *table = *reinterpret_cast<const uint8_t *const *>(entry + 0x1C);
         const uint16_t p = *reinterpret_cast<const uint16_t *>(table + 2);
@@ -322,21 +322,21 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         /* the direction to the target object (word +0x22) */
         const game::MapPosition target(*reinterpret_cast<const int *>(
             reinterpret_cast<const uint8_t *>(CObjectList::Instance()[word22]) + 0x18));
-        const game::MapPosition from(*reinterpret_cast<const int *>(raw + 0x18));
-        static_cast<game::simulation::MovingEntity *>(settler)->heading = static_cast<game::Heading>(util::HexSector(target.FineX() - from.FineX(), target.FineY() - from.FineY()));
+        const game::MapPosition from(static_cast<int>(MovingOf(settler).pos));
+        MovingOf(settler).heading = static_cast<game::Heading>(util::HexSector(target.FineX() - from.FineX(), target.FineY() - from.FineY()));
         return;
     } else if (kind == 2) {
         /* event 25: the walker report for the event's position */
         const game::MapPosition pos(*reinterpret_cast<const int *>(event + 0x10));
         CCallReport::Instance()->Report(*reinterpret_cast<const uint16_t *>(raw + 8), pos.FineX(), pos.FineY());
         ((void(CC_CDECL *)(void *))0x00526010)(settler);
-        uint32_t state = *reinterpret_cast<const uint32_t *>(raw + 0x14);
+        uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
         state = (state & ~0x8000u) | 0x2100u;
         *reinterpret_cast<uint32_t *>(raw + 0x14) = state;
         RawByte(4) = 0x1B;
     } else {
         /* other events: nothing when the settler's state bit 29 is set; otherwise the log and the settler's task 1 */
-        const uint32_t state = *reinterpret_cast<const uint32_t *>(raw + 0x14);
+        const uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
         if ((state & 0x20000000u) != 0)
             return;
         ((int(CC_CDECL *)(const char *, int))0x004F69B0)(reinterpret_cast<const char *>(0x0062C004), static_cast<int>(id));
@@ -347,7 +347,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
     /* the common tail (0x45F0D3): the dispatcher's virtual slot 11 with the event 0x15, the owner, the settler's word +8
        and the role's word +0x20; then the role's word +0x20 is cleared */
     void *dispatcher = GAME_VAR(void *, 0x0065F01C);
-    ((void(CC_THISCALL *)(void *, int, int, int, int))VFUNC(dispatcher, 11))(dispatcher, 0x15, raw[0x20] >> 4,
+    ((void(CC_THISCALL *)(void *, int, int, int, int))VFUNC(dispatcher, 11))(dispatcher, 0x15, MovingOf(settler).byte20 >> 4,
                                                                              *reinterpret_cast<const uint16_t *>(raw + 8), word20);
     word20 = 0;
 }
@@ -419,7 +419,7 @@ void CTowerSoldier::NotifyTargetRole(game::simulation::ObjectBase *settler)
 /* 0x45F000 (thiscall, one argument: the settler; ret 4). See the header. */
 void CTowerSoldier::WalkOrNotify(game::simulation::ObjectBase *settler)
 {
-    const game::MapPosition pos(*reinterpret_cast<const int *>(reinterpret_cast<const uint8_t *>(settler) + 0x18));
+    const game::MapPosition pos(static_cast<int>(MovingOf(settler).pos));
     if (FindWalkerTarget(settler, pos))
         ((void(CC_THISCALL *)(void *, void *))VFUNC(this, 9))(this, settler);
     else
@@ -445,9 +445,8 @@ static uint8_t SettlerGoalByte(const uint8_t *s)
    types go to the sender's virtual slot 6 with the kind, the settler's position and the target's position */
 static void SendToSender(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object, int kind)
 {
-    const uint8_t *s = reinterpret_cast<const uint8_t *>(settler);
     const uint8_t *o = reinterpret_cast<const uint8_t *>(object);
-    const uint32_t n = s[0x20] & 0xF;
+    const uint32_t n = MovingOf(settler).byte20 & 0xF;
     const uint32_t c = *reinterpret_cast<const uint16_t *>(o + 0x0C) + 83u * n;
     const uint32_t m = self.RawByte(0x2C);
     /* the building-type table: 0x350-byte records, the index c */
@@ -457,7 +456,7 @@ static void SendToSender(CTowerSoldier &self, game::simulation::ObjectBase *sett
 
     void *logic = GAME_VAR(void *, 0x00A32A28);
     void *sender = *reinterpret_cast<void **>(static_cast<uint8_t *>(logic) + 0x24);
-    const uint32_t settlerPos = *reinterpret_cast<const uint32_t *>(s + 0x18);
+    const uint32_t settlerPos = static_cast<uint32_t>(static_cast<int>(MovingOf(settler).pos));
     const uint32_t targetPos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(CObjectList::Instance()[self.word22]) + 0x18);
     ((void(CC_THISCALL *)(void *, int, uint32_t, uint32_t, int, uint32_t, uint32_t))VFUNC(sender, 6))(
         sender, kind, settlerPos, targetPos, 0xF, valueB, valueA);
@@ -471,9 +470,9 @@ static void CaseNeighbour(CTowerSoldier &self, game::simulation::ObjectBase *set
     const uint8_t cl = SettlerGoalByte(s);
     self.word22 = static_cast<uint16_t>(found);
     self.RawByte(0x2F) = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x00731E30) + cl);
-    static_cast<game::simulation::MovingEntity *>(settler)->heading = static_cast<game::Heading>(self.RawByte(0x2E));
+    MovingOf(settler).heading = static_cast<game::Heading>(self.RawByte(0x2E));
     game::roles::GoalTable::SendIndexed(settler, 2);
-    if ((*reinterpret_cast<const uint32_t *>(s + 0x14) & 0xF) == 3)
+    if ((static_cast<uint32_t>(MovingOf(settler).field14) & 0xF) == 3)
         SendToSender(self, settler, object, 5);
     (void)object;
 }
@@ -483,7 +482,7 @@ static void CaseNeighbour(CTowerSoldier &self, game::simulation::ObjectBase *set
    settler's own goal */
 static void DefaultTask(CTowerSoldier &self, game::simulation::ObjectBase *settler)
 {
-    static_cast<game::simulation::MovingEntity *>(settler)->heading = static_cast<game::Heading>(self.RawByte(0x2E));
+    MovingOf(settler).heading = static_cast<game::Heading>(self.RawByte(0x2E));
     self.word22 = 0;
     if (self.state != 0x11) {
         game::roles::GoalTable::SendOwnGoal(settler);
@@ -501,8 +500,7 @@ static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settl
 
 static void CaseRival(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object)
 {
-    const uint8_t *s = reinterpret_cast<const uint8_t *>(settler);
-    const int rival = FindRivalTarget(s[0x20] >> 4, game::MapPosition(static_cast<int>(*reinterpret_cast<const uint32_t *>(s + 0x18))));
+    const int rival = FindRivalTarget(MovingOf(settler).byte20 >> 4, game::MapPosition(static_cast<int>(static_cast<uint32_t>(static_cast<int>(MovingOf(settler).pos)))));
     if (rival <= 0) {
         DefaultTask(self, settler);
         return;
@@ -521,16 +519,16 @@ static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settl
     self.word22 = static_cast<uint16_t>(found);
     self.RawByte(0x2F) = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(base)) + cl);
 
-    const uint32_t settlerPos = *reinterpret_cast<const uint32_t *>(s + 0x18);
+    const uint32_t settlerPos = static_cast<uint32_t>(static_cast<int>(MovingOf(settler).pos));
     const uint32_t targetPos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(CObjectList::Instance()[found]) + 0x18);
-    static_cast<game::simulation::MovingEntity *>(settler)->heading = static_cast<game::Heading>(util::HexDirection(PosX(targetPos) - PosX(settlerPos), PosY(targetPos) - PosY(settlerPos)));
+    MovingOf(settler).heading = static_cast<game::Heading>(util::HexDirection(PosX(targetPos) - PosX(settlerPos), PosY(targetPos) - PosY(settlerPos)));
 
     if (flag) {
         game::roles::GoalTable::SendIndexed(settler, 3);
         return;
     }
     game::roles::GoalTable::SendIndexed(settler, 1);
-    if ((*reinterpret_cast<const uint32_t *>(s + 0x14) & 0xF) == 3)
+    if ((static_cast<uint32_t>(MovingOf(settler).field14) & 0xF) == 3)
         SendToSender(self, settler, object, 0);
     (void)object;
 }
@@ -540,9 +538,8 @@ static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settl
    notification of the role */
 static void CaseThird(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object)
 {
-    const uint8_t *s = reinterpret_cast<const uint8_t *>(settler);
-    const int nb = FindNeighbourBuilding(s[0x20] >> 4, *reinterpret_cast<const uint32_t *>(s + 0x18));
-    const uint16_t wordC = *reinterpret_cast<const uint16_t *>(s + 0x0C);
+    const int nb = FindNeighbourBuilding(MovingOf(settler).byte20 >> 4, static_cast<uint32_t>(static_cast<int>(MovingOf(settler).pos)));
+    const uint16_t wordC = MovingOf(settler).word0C;
     const bool flag = *reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(0x0072E0B4u + wordC)) == 3;
     if (nb > 0) {
         AttachFound(self, settler, object, nb, 0x00731E50u, flag);
@@ -560,12 +557,11 @@ static void CaseThird(CTowerSoldier &self, game::simulation::ObjectBase *settler
 /* 0x45EB00 (virtual slot 6; thiscall, one argument: the settler; ret 4). See the header. */
 void CTowerSoldier::Slot6(game::simulation::ObjectBase *settler)
 {
-    uint8_t *s = reinterpret_cast<uint8_t *>(settler);
     if (state == 16) {
         /* state 16 with a target: the target's value and, for the local player's target, an alert; then the tick */
         game::simulation::ObjectBase *target = CObjectList::Instance()[word22];
         if (target != nullptr && (*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(target) + 0x14) & 0x2000000) != 0) {
-            const uint32_t owner = s[0x20] >> 4;
+            const uint32_t owner = MovingOf(settler).byte20 >> 4;
             const uint32_t tableValue = *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x007964F8u + 4392u * owner));
             const int value = static_cast<int>(tableValue * RawByte(0x2F) + 0x7F) >> 8;
             uint8_t *t = reinterpret_cast<uint8_t *>(target);

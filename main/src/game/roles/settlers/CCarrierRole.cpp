@@ -25,6 +25,7 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CGameType.hpp"
+#include "game/roles/MovingOf.hpp"
 
 using game::simulation::CObjectList;
 
@@ -108,7 +109,7 @@ void CCarrierRole::Release(game::simulation::ObjectBase *settler)
 void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
 {
     unsigned id = settler->id;
-    unsigned player = (unsigned)(*((uint8_t *)settler + 0x20) >> 4);
+    unsigned player = (unsigned)(MovingOf(settler).byte20 >> 4);
     S4R_CEcoSectorManager_RemoveId(reinterpret_cast<game::ecosector::CEcoSectorManager *>(STAT_OBJECT), player, (int)id);
 
     int group;
@@ -191,9 +192,9 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
     ORIG_4466C0(this, settler, 1, 0);
 
     /* the time check: (settler[+0x3C] - settler[+0x38]) / 24, rounded toward zero, must be 0 unless the start is 0 */
-    uint32_t a = *(uint32_t *)((char *)settler + 0x38);
+    uint32_t a = MovingOf(settler).dword38;
     if (a != 0) {
-        int diff = (int)(*(uint32_t *)((char *)settler + 0x3C) - a);
+        int diff = (int)(MovingOf(settler).dword3C - a);
         int64_t prod = (int64_t)diff * (int64_t)(int32_t)0x2AAAAAABu;
         int q = (int)(prod >> 32);
         q >>= 2;

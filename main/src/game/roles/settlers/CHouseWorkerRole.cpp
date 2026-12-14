@@ -20,6 +20,7 @@
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CGameType.hpp"
+#include "game/roles/MovingOf.hpp"
 
 using game::simulation::CObjectList;
 
@@ -276,7 +277,7 @@ void CHouseWorkerRole::ClearWalk(game::simulation::ObjectBase *settler)
 /* 0x44F040 (thiscall, one argument: the settler; ret 4): the walker of the settler's player; the walker's slot 2 gets (-1, 0) */
 void *CHouseWorkerRole::MakeWalker(game::simulation::ObjectBase *settler)
 {
-    int player = (int)(*((uint8_t *)settler + 0x20) >> 4);
+    int player = (int)(MovingOf(settler).byte20 >> 4);
     void *walker = S4R_CWalking_Create(1, player);
     static_cast<game::movement::CWalking *>(walker)->SetPosition(-1, 0); /* slot 2 (0x523A20), a direct call */
     return walker;

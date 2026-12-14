@@ -34,6 +34,7 @@
 #include "util/HexDistance.hpp"
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/CGameType.hpp"
+#include "game/roles/MovingOf.hpp"
 
 using game::simulation::CObjectList;
 
@@ -533,7 +534,7 @@ void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase
         return;
     }
 
-    TakeJobField<uint8_t>(settler, 0x45) = 0;
+    MovingOf(settler).byte45 = 0;
     byte7 = 1;
     void *walker = TakeJobField<void *>(settler, 0x54);
     void **walkerVtbl = *reinterpret_cast<void ***>(walker);
@@ -541,14 +542,14 @@ void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase
 
     walker = TakeJobField<void *>(settler, 0x54);
     walkerVtbl = *reinterpret_cast<void ***>(walker);
-    const int pos = TakeJobField<int32_t>(settler, 0x18);
+    const int pos = static_cast<int>(MovingOf(settler).pos);
     const int result = reinterpret_cast<int (CC_THISCALL *)(void *, int)>(walkerVtbl[3])(walker, pos);
 
     const uint8_t low = static_cast<uint8_t>(ORIG_454590(settler, result));
     byte5 = static_cast<int8_t>(low);
 
     if ((low & 0xF) >= 6) {
-        TakeJobField<uint8_t>(settler, 0x24) = 0;
+        MovingOf(settler).byte24 = 0;
         const int value = static_cast<int>(game::CGameType::Running().random.Next() & 3) + 1;
         S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), value);
         return;
@@ -556,8 +557,8 @@ void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase
 
     const uint8_t fromInfo = TakeJobField<uint8_t *>(settler, 0x5C)[0x10];
     byte7 = static_cast<int8_t>(fromInfo);
-    TakeJobField<uint8_t>(settler, 0x24) = 0;
-    TakeJobField<uint8_t>(settler, 0x45) = 0xFF;
+    MovingOf(settler).byte24 = 0;
+    MovingOf(settler).byte45 = 0xFF;
     if (fromInfo > 1) {
         S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), fromInfo - 1);
     } else {
@@ -573,7 +574,7 @@ void game::roles::settlers::CShamanRole::StepTarget(game::simulation::ObjectBase
 void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *settler)
 {
     game::simulation::MovingEntity *mover = static_cast<game::simulation::MovingEntity *>(settler);
-    const uint16_t origWord26 = TakeJobField<uint16_t>(settler, 0x26);
+    const uint16_t origWord26 = MovingOf(settler).word26;
     const uint8_t origByte24 = mover->byte24;
     const int32_t argument = field50 != 0 ? field50 : TakeJobField<int32_t>(settler, 0x5C) + 8;
     S4R_ISettlerRole_SetCursor(static_cast<game::roles::ISettlerRole *>(this), settler,
@@ -585,8 +586,8 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     case 9: {
         const int32_t localArg = state == 9 ? 0x500000 : (state == 8 ? 0x200000 : 0x100000);
         state = ROLE_STATE_1B;
-        TakeJobField<uint8_t>(settler, 0x46) = 5;
-        if (origWord26 == TakeJobField<uint16_t>(settler, 0x26) && origByte24 >= 1 &&
+        MovingOf(settler).byte46 = 5;
+        if (origWord26 == MovingOf(settler).word26 && origByte24 >= 1 &&
             origByte24 < static_cast<uint8_t>(byte7)) {
             mover->byte24 = origByte24;
         } else {
@@ -611,7 +612,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     }
     case 10: {
         state = ROLE_STATE_1B;
-        TakeJobField<uint8_t>(settler, 0x46) = 5;
+        MovingOf(settler).byte46 = 5;
         S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
         mover->byte24 = 1;
         byte5 = 1;
@@ -621,19 +622,19 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
     }
     case 16:
     case 34: {
-        TakeJobField<uint8_t>(settler, 0x46) = 0xA;
+        MovingOf(settler).byte46 = 0xA;
         S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), static_cast<int8_t>(byte6));
         const int32_t settlerPos = settler->pos;
         game::simulation::ObjectBase *jobObject = CObjectList::Instance()[static_cast<uint16_t>(word22)];
         const int32_t targetPos = jobObject->pos;
         const int32_t dx = (targetPos & 0xFFFF) - (settlerPos & 0xFFFF);
         const int32_t dy = (targetPos >> 16) - (settlerPos >> 16);
-        static_cast<game::simulation::MovingEntity *>(settler)->heading = static_cast<game::Heading>(S4R_HexDirection(dx, dy));
+        MovingOf(settler).heading = static_cast<game::Heading>(S4R_HexDirection(dx, dy));
         break;
     }
     case 17: {
         state = ROLE_STATE_1B;
-        TakeJobField<uint8_t>(settler, 0x46) = 0;
+        MovingOf(settler).byte46 = 0;
         S4R_ObjectBase_SetTaskByManager(reinterpret_cast<game::simulation::ObjectBase *>(settler), 1);
         void *secondary = SecondaryBase();
         void **svtbl = *reinterpret_cast<void ***>(secondary);
@@ -641,8 +642,8 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         break;
     }
     case 24: {
-        TakeJobField<uint8_t>(settler, 0x46) = 0xA;
-        S4R_CObjectManager_RemoveFromTask(reinterpret_cast<game::simulation::CObjectManager *>(GAME_VAR(void *, 0x00A32A2C)), TakeJobField<int32_t>(settler, 0x30), settler->id);
+        MovingOf(settler).byte46 = 0xA;
+        S4R_CObjectManager_RemoveFromTask(reinterpret_cast<game::simulation::CObjectManager *>(GAME_VAR(void *, 0x00A32A2C)), MovingOf(settler).dword30, settler->id);
         S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(settler));
         const uint32_t cell = settler->CellIndex();
         GAME_VAR(uint16_t *, 0x00681E08)[cell] = 0;

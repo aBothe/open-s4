@@ -26,6 +26,7 @@
 #include "game/animals/EntityTask.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/EntityTaskNode.hpp"
+#include "game/roles/MovingOf.hpp"
 
 using game::simulation::CObjectList;
 
@@ -232,13 +233,13 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const uint8_
         settler->field14 |= SETTLER_FLAG_0800;
     else
         settler->field14 &= ~SETTLER_FLAG_0800;
-    s[SETTLER_TASK_FLAG] = 0;
+    MovingOf(settler).byte45 = 0;
     short0E = (int16_t)CursorWord(record, 0x0A);
     short10 = (int16_t)CursorWord(record, 0x0C);
 
     /* the heading, when the record's +6 is not negative (signed compare, as the original's jl) */
     if ((int8_t)record[6] >= 0)
-        static_cast<game::simulation::MovingEntity *>(settler)->heading = static_cast<game::Heading>(record[6]);
+        MovingOf(settler).heading = static_cast<game::Heading>(record[6]);
 
     /* the 0x100 flag of the settler, by the record's byte +0x14 */
     if (record[0x14] != 0)
@@ -262,11 +263,11 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const uint8_
         word22 = CursorWord(record, 0x10);
     if (record[5] != 0)
         byteB = record[5];
-    s[SETTLER_TASK_STEP] = 0;
+    MovingOf(settler).byte24 = 0;
     *reinterpret_cast<uint16_t *>(s + SETTLER_TASK_WORD) = CursorWord(record, 0x0E);
     byteA = record[0x15];
     /* the step is the role's byte +7 minus one when the record's byte +0x15 is zero, else 0 */
-    s[SETTLER_TASK_STEP] = (record[0x15] == 0) ? (uint8_t)(byte7 - 1) : 0;
+    MovingOf(settler).byte24 = (record[0x15] == 0) ? (uint8_t)(byte7 - 1) : 0;
 }
 
 /* 0x459000 (thiscall, four arguments: the settler, x, y, the flag (unused); ret 0x10). The position is (y << 16) + x. */
@@ -278,7 +279,7 @@ void ISettlerRole::SetTargetPos(game::simulation::ObjectBase *settler, int x, in
 /* the settler's walk (0x479FD0): the settler is a MovingEntity, its walker is at +0x54 */
 void ISettlerRole::WalkSettler(game::simulation::ObjectBase *settler, int pos, int flags)
 {
-    static_cast<game::simulation::MovingEntity *>(settler)->WalkTo(pos, flags);
+    MovingOf(settler).WalkTo(pos, flags);
 }
 
 /* 0x458FE0 (thiscall, two arguments: the settler, the value; ret 0xC) */
@@ -356,21 +357,21 @@ bool ISettlerRole::WalkCheck(game::simulation::ObjectBase *settler)
     if (record[4] != 7)
         return false;
 
-    uint32_t oldWord26 = *(uint16_t *)(s + 0x26);
-    uint32_t oldByte24 = s[0x24];
+    uint32_t oldWord26 = MovingOf(settler).word26;
+    uint32_t oldByte24 = MovingOf(settler).byte24;
     SetCursor(settler, record);
-    if (oldWord26 == *(uint16_t *)(s + 0x26) && oldByte24 >= 1 && oldByte24 < (uint8_t)byte7)
-        s[0x24] = (uint8_t)oldByte24;
+    if (oldWord26 == MovingOf(settler).word26 && oldByte24 >= 1 && oldByte24 < (uint8_t)byte7)
+        MovingOf(settler).byte24 = (uint8_t)oldByte24;
     else
-        s[0x24] = 1;
+        MovingOf(settler).byte24 = 1;
 
     WalkSettler(settler, targetPos, 0);
-    s[0x46] = 5;
+    MovingOf(settler).byte46 = 5;
     state = 6;
 
-    uint32_t start = *(uint32_t *)(s + 0x38);
+    uint32_t start = MovingOf(settler).dword38;
     if (start != 0) {
-        int span = (int)(*(uint32_t *)(s + 0x3C) - start);
+        int span = (int)(MovingOf(settler).dword3C - start);
         if (span / 24 != 0) {    /* the original's divisor is 24 (imul 0x2AAAAAAB, sar 2), checked against the compiler's /24 */
             byte5 = (int8_t)0x88;
             settler->SetTaskByManager(1);
@@ -509,14 +510,14 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
 {
     uint8_t *s = reinterpret_cast<uint8_t *>(settler);
     uint32_t now = *(uint32_t *)(ROLE_GAME_STATE_PTR + 0x20);
-    uint32_t lastStep = *(uint32_t *)(s + 0x2C);   /* the settler's last walk step (not in ObjectBase) */
+    uint32_t lastStep = MovingOf(settler).dword2C;   /* the settler's last walk step (not in ObjectBase) */
     word8 = (uint16_t)(now - lastStep);
     *(uint32_t *)(s + 0x2C) = now;
     if (word8 == 0)
         return;
 
-    uint8_t &walkByte = s[0x24];                   /* the settler's walk byte (ObjectBase pad22, not named) */
-    uint16_t walkIndex = *(uint16_t *)(s + 0x26);  /* the walk record index (the settler's word +0x26) */
+    uint8_t &walkByte = MovingOf(settler).byte24;                   /* the settler's walk byte (ObjectBase pad22, not named) */
+    uint16_t walkIndex = MovingOf(settler).word26;  /* the walk record index (the settler's word +0x26) */
 
     int index = (int)state - 1;
     if ((unsigned)index > 0x1E) {
@@ -702,8 +703,8 @@ void ISettlerRole::StartWalkTasks(game::simulation::ObjectBase *settler, game::s
 
     /* the Gfx sequence: the first job of the settler's race and sequence word, then its frame count */
     resources::CGfxManager *gfx = reinterpret_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C));
-    int race = s[0x20] & 0xF;
-    unsigned first = S4R_GfxSettlerFirstJob(gfx, race, *reinterpret_cast<uint16_t *>(s + 0xC));
+    int race = MovingOf(settler).byte20 & 0xF;
+    unsigned first = S4R_GfxSettlerFirstJob(gfx, race, MovingOf(settler).word0C);
     unsigned frames = S4R_GfxSettlerFrames(gfx, race, static_cast<int>(first), 2);
 
     /* the first record (type 7): the stack record at offset 0 of the array, the layout of the original's 18 bytes */
