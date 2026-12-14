@@ -80,7 +80,7 @@ uint32_t MapCellRecordNibble(uint32_t cell)
 /* 0x508180 (cdecl): the cell record's kind byte (+1, game::MapCell::kind) equal to the rock kind, 0x20 */
 uint32_t MapCellIsRock(uint32_t cell)
 {
-    return game::MapCellAt(game::CellIndex(cell)).kind == static_cast<uint8_t>(CellKind::Rock) ? 1 : 0;
+    return game::Landscape::Get().At(game::CellIndex(cell)).kind == static_cast<uint8_t>(CellKind::Rock) ? 1 : 0;
 }
 
 } /* namespace game::ai */

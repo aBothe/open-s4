@@ -8,6 +8,7 @@
 
 /* CFogging.cpp - the rebuilt methods of CFogging (CFogging.hpp) */
 #include "s4.h"
+#include "game/MapCell.hpp"
 #include "game/CFogging.hpp"
 #include "util/GameHeap.hpp"
 using game::CFogging;
@@ -242,7 +243,7 @@ bool CFogging::ScanSector(int col, int row)
     const int T = (0xB - radius) * 16;
     const int limit = T > 0x50 ? 0x50 : T;
 
-    const uint8_t *landscape = GAME_VAR(uint8_t *, 0x006829A0); /* 4 bytes per cell, byte 1 = ground type */
+    const uint8_t *landscape = game::Landscape::Get().Bytes(); /* 4 bytes per cell, byte 1 = ground type */
     const uint8_t *flags     = GAME_VAR(uint8_t *, 0x00681CF0); /* bit 0 of a cell's flag byte */
     int count = 0;
     for (int y = row * 16; y < row * 16 + 16; y++) {

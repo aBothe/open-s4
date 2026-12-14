@@ -10,6 +10,7 @@
  *    code is 10 - 10); the low byte becomes 0. This is a bug of the original, kept as decided (keep the empty-list case).
  */
 #include "s4.h"
+#include "game/MapCell.hpp"
 #include "game/movement/ship/ShipCoast.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/movement/ship/ShipRegistryLeaves.hpp"
@@ -26,7 +27,7 @@ void CShipCoast::Recompute(game::MapPosition pos)
 {
     int W = WALK_ROW_WIDTH;
     int c = (int)pos.y * W + (int)pos.x;                 /* the unsigned words, as the original's logical shift */
-    uint8_t *level = *(uint8_t **)0x006829A0;
+    uint8_t *level = game::Landscape::Get().Bytes();
     uint16_t *words = *(uint16_t **)0x00A094C8;
     if (level[c * 4 + 1] > 8)
         return;

@@ -9,6 +9,7 @@
  * "push edi; push esi" gives (buffer, start edi).
  */
 #include "s4.h"
+#include "game/MapCell.hpp"
 #include "game/movement/ship/ShipCoastMap.hpp"
 #include "game/movement/WalkTables.hpp"
 
@@ -78,7 +79,7 @@ void CShipCoastMap::Build()
     }
 
     uint8_t *flags = *(uint8_t **)0x00681CF0;
-    const uint8_t *level = *(const uint8_t **)0x006829A0;   /* the cell records: a byte at +1 of 4 bytes per cell */
+    const uint8_t *level = game::Landscape::Get().Bytes();   /* the cell records: a byte at +1 of 4 bytes per cell */
 
     /* 2. the interior: level and flags of each cell */
     for (int r = 0; r < W; r++) {

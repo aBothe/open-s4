@@ -16,6 +16,7 @@
  * The per-object vfunc 5 that build an SGfxObjectInfo stay original.
  */
 #include "s4.h"
+#include "game/MapCell.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/ObjectBase.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -27,7 +28,6 @@ using engine::SGfxRenderConfiguration;
 
 #define g_renderCfg      GAME_VAR(SGfxRenderConfiguration, 0x007B9398)
 #define g_mapSize        GAME_VAR(int, 0x006829A8)
-#define g_mapLandscape   GAME_VAR(void *, 0x006829A0)
 #define g_mapLayer2      GAME_VAR(uint16_t *, 0x006829A4)
 #define g_mapObjectIds   GAME_VAR(uint16_t *, 0x00681E08)  /* object id per cell */
 #define g_mapTerritory   GAME_VAR(uint16_t *, 0x009A4124)  /* per cell: index into g_territories */
@@ -72,7 +72,7 @@ bool CStateGame::DrawGame()
 /* 0x4C64B0 */
 void CStateGame::SetupMapLayers()
 {
-    engine::IGfxEngine::Current()->SetGfxLayerAccess(g_mapSize, g_mapLandscape);
+    engine::IGfxEngine::Current()->SetGfxLayerAccess(g_mapSize, ::game::Landscape::Get().Bytes());
     engine::IGfxEngine::Current()->SetObjectLayerAccess(S4R_GfxObjectInfo, g_mapObjectIds, g_mapLayer2);
     engine::IGfxEngine::Current()->SetMiniMapColorCallback(S4R_GfxMiniMapColor);
     engine::IGfxEngine::Current()->SetIconCallbacks(S4R_GfxIconSelect, S4R_GfxIconGet);

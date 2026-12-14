@@ -17,6 +17,7 @@
  * still original; the eco sectors are in CEcoSectorManager.cpp.
  */
 #include "s4.h"
+#include "game/MapCell.hpp"
 #include "util/SoldierWatch.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CSoundManager.hpp"
@@ -81,7 +82,6 @@ static void Trace(const char *format)
 #define g_localPlayer GAME_VAR(int, 0x007D2080)
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
 #define g_mapSize     GAME_VAR(int, 0x006829A8)
-#define g_mapCells    GAME_VAR(uint32_t *, 0x006829A0) /* a dword per cell, low byte = height */
 #define g_pMapVisibility GAME_VAR(void *, 0x0066063C)
 
 
@@ -223,7 +223,8 @@ static void StepTowards(const int *progress, const int *dx, const int *dy, int *
 
 static int RenderHeightAt(int x, int y)
 {
-    return engine::IGfxEngine::Current()->GetRenderHeight((uint8_t)g_mapCells[y * g_mapSize + x]);
+    /* a dword per cell, low byte = height */
+    return engine::IGfxEngine::Current()->GetRenderHeight((uint8_t)game::Landscape::Get().Dwords()[y * g_mapSize + x]);
 }
 
 static void ViewOnStoredCell()

@@ -24,17 +24,48 @@ struct MapCell {
 
 static_assert(sizeof(MapCell) == 4, "a map cell is four bytes");
 
-/* the first record of the cell array (the pointer at 0x6829A0) */
-inline const MapCell *MapCells()
-{
-    return *reinterpret_cast<const MapCell *const *>(0x006829A0);
-}
+/* The landscape: the cell array at the pointer 0x6829A0. One static instance (Landscape::Get()); it holds no state of its own,
+   because the array pointer is read from its global on every call (the original replaces the pointer when a map loads).
+   Every access to the array goes through here, so the address is named in one place. The byte and dword views are the same
+   memory as the records. */
+class Landscape {
+public:
+    /* the landscape: a view with no data members, so Get() is free; each accessor reads the globals when it is called */
+    static Landscape Get()
+    {
+        return Landscape();
+    }
 
-/* the record of a cell */
-inline const MapCell &MapCellAt(CellIndex cell)
-{
-    return MapCells()[static_cast<uint32_t>(cell)];
-}
+    /* the map size in cells: the map is square, so this is both the width (the row stride) and the height (the global at
+       0x6829A8, read on every call) */
+    int Size() const
+    {
+        return *reinterpret_cast<const int *>(0x006829A8);
+    }
+
+    /* the array of records */
+    MapCell *Cells() const
+    {
+        return *reinterpret_cast<MapCell *const *>(0x006829A0);
+    }
+
+    /* the same array as bytes (record * 4 + byte) and as dwords (one per cell) */
+    uint8_t *Bytes() const
+    {
+        return reinterpret_cast<uint8_t *>(Cells());
+    }
+
+    uint32_t *Dwords() const
+    {
+        return reinterpret_cast<uint32_t *>(Cells());
+    }
+
+    /* the record of a cell */
+    MapCell &At(CellIndex cell) const
+    {
+        return Cells()[static_cast<uint32_t>(cell)];
+    }
+};
 
 } /* namespace game */
 

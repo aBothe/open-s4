@@ -5,6 +5,7 @@
  * CURRENT and WORLD parts.
  */
 #include "s4.h"
+#include "game/MapCell.hpp"
 #include "util/GameHeap.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
 
@@ -80,7 +81,7 @@ bool SaveGameWriter::SaveWorld()
         game_delete(flags);
 
     void *arr;
-    if ((arr = GAME_VAR(void *, 0x006829A0)) != 0)
+    if ((arr = game::Landscape::Get().Bytes()) != 0)
         file_->WriteChunk(0xC8, 0, cells * 4, arr, 0);
     if ((arr = GAME_VAR(void *, 0x00681CF0)) != 0)
         file_->WriteChunk(0xCD, 0, cells, arr, 0);

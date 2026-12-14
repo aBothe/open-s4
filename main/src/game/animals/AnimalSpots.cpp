@@ -13,19 +13,19 @@
  * The map: the cells at 0x6829A0 (a pointer, four bytes per cell; the flag byte at +1), the width at 0x6829A8.
  */
 #include "s4.h"
+#include "game/MapCell.hpp"
 #include "game/animals/AnimalSpots.hpp"
 
 namespace game {
 namespace animals {
 
-#define MAP_CELLS  GAME_VAR(uint8_t *, 0x006829A0)
 #define MAP_WIDTH  GAME_VAR(int, 0x006829A8)
 #define NEIGHBOUR_OFFSETS ((const int8_t *)0x0066E708) /* twelve (dx, dy) pairs, four bytes each */
 
 /* the flag byte of a cell (+1 of its four bytes) */
 static uint8_t CellFlags(int x, int y)
 {
-    return MAP_CELLS[(MAP_WIDTH * y + x) * 4 + 1];
+    return game::Landscape::Get().Bytes()[(MAP_WIDTH * y + x) * 4 + 1];
 }
 
 /* 0x416110 (stdcall, two arguments) */
@@ -41,7 +41,7 @@ bool HasNeighbourCell10(int x, int y)
         return false;
     for (const int8_t *p = NEIGHBOUR_OFFSETS; p < NEIGHBOUR_OFFSETS + 12 * 4; p += 4) {
         int idx = (int)p[0] + x + ((int)p[1] + y) * MAP_WIDTH;
-        if ((MAP_CELLS[idx * 4 + 1] & 0xF0) == 0x10)
+        if ((game::Landscape::Get().Bytes()[idx * 4 + 1] & 0xF0) == 0x10)
             return true;
     }
     return false;

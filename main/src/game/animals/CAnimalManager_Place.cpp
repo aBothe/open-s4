@@ -19,6 +19,7 @@
  * The initialiser 0x415340 is still original.
  */
 #include "s4.h"
+#include "game/MapCell.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/AnimalCreate.hpp"
 #include "game/animals/AnimalSpots.hpp"
@@ -175,7 +176,7 @@ void CAnimalManager::PlaceNearObjects(int kind, int x, int y)
     int mx = x1 + (x2 - x1) / 2;
     int my = y1 + (y2 - y1) / 2;
     int cell = W * my + mx;
-    uint8_t *terrain = *(uint8_t **)0x006829A0; /* the map's cells (a pointer variable) */
+    uint8_t *terrain = game::Landscape::Get().Bytes(); /* the map's cells */
     if (CellIsFree(cell) && (terrain[cell * 4 + 1] & 0xF0) == 0x10 && (CELL_FLAGS(cell) & 5) == 0 &&
         CELL_IDS_681E08(cell) == 0)
         PlaceAnimal(mx, my, kind);

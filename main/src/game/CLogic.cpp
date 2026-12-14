@@ -16,6 +16,7 @@
  * exactly as the original draws them.
  */
 #include "s4.h"
+#include "game/MapCell.hpp"
 #include "msvc6_vector.h"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CSoundManager.hpp"
@@ -46,7 +47,6 @@ using game::simulation::CLogic;
 
 /* the map: size x size cells */
 #define g_mapSize          GAME_VAR(int, 0x006829A8)
-#define g_mapLandscape     GAME_VAR(uint8_t *, 0x006829A0) /* 4 bytes per cell, byte 1 = ground type */
 #define g_mapLevel         GAME_VAR(uint8_t *, 0x00681E0C) /* high nibble set: fixed; low nibble: level */
 #define g_mapFlags         GAME_VAR(uint8_t *, 0x00681CF0) /* bit 2: music playlist 3 (DARK; presumably dark land) */
 #define g_mapWord          GAME_VAR(uint16_t *, 0x006829A4)
@@ -132,7 +132,7 @@ void CLogic::SpreadLevels()
             int ny  = S4R_NeighbourY(LG_INT(0x2C), dir);
             int w   = g_mapSize;
             int nb  = ny * w + nx;
-            if ((unsigned)ny < (unsigned)w && (unsigned)nx < (unsigned)w && g_mapLandscape[nb * 4 + 1] <= 8) {
+            if ((unsigned)ny < (unsigned)w && (unsigned)nx < (unsigned)w && game::Landscape::Get().Bytes()[nb * 4 + 1] <= 8) {
                 uint8_t other = g_mapLevel[nb];
                 if (!(other & 0xF0) && (other & 0x0F) > 0) {
                     g_mapLevel[nb]   = (uint8_t)((other & 0x0F) + 1);

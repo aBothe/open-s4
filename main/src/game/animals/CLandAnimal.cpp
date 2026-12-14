@@ -11,6 +11,7 @@
  * CLandAnimal.cpp - CLandAnimal (CLandAnimal.hpp): the constructor 0x417F30.
  */
 #include "s4.h"
+#include "game/MapCell.hpp"
 #include "game/animals/CLandAnimal.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimalKind.hpp"
@@ -65,7 +66,6 @@ void CLandAnimal::RemoveFromManager(int unused)
 #define ANIMAL_PLAYER_RECORDS  ((uint8_t *)0x007D19B4)   /* the player records, 0x30 bytes each, index 1..count */
 #define ANIMAL_PLAYER_COUNT    GAME_VAR(int, 0x007D207C)
 #define ANIMAL_SEARCH_CELL     ((int (CC_CDECL *)(int, int, int, int, int))0x0051CAE0)   /* cdecl, five arguments */
-#define ANIMAL_CELL_TABLE      GAME_VAR(uint32_t *, 0x006829A0)   /* 4 bytes per cell; byte +1 is the type nibble (0xF0) */
 #define ANIMAL_CELL_FLAGS      GAME_VAR(uint8_t *, 0x00681CF0)    /* one byte per cell; bit 2 and bit 4 are used */
 
 /* 0x418F90 (thiscall, no arguments; ret 0) */
@@ -95,7 +95,7 @@ bool CLandAnimal::StateLookup(unsigned cell)
 {
     AnimalKind *kind = (AnimalKind *)kindEntry;
     unsigned type = (unsigned)kind->landType - 1;
-    bool typeNibble = (((ANIMAL_CELL_TABLE[cell] >> 8) & 0xF0) == 0x10);   /* byte +1 of the cell entry */
+    bool typeNibble = (((game::Landscape::Get().Dwords()[cell] >> 8) & 0xF0) == 0x10);   /* byte +1 of the cell entry: the type nibble (0xF0) */
     if (type > 8)
         return typeNibble;
     switch (type) {
