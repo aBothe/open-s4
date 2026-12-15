@@ -41,7 +41,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAIAgentTowerOccupation | 5F7354 | covered (declared, hooked) | game/ai/CAIAgentTowerOccupation.hpp | 3 |
 | CAIConfigInt | 5C5A14 | not declared |  | 0 |
 | CAIConfigIntEx | 5F6F4C | not declared |  | 0 |
-| CAIDarkTribe | 5F5790 | not declared |  | 0 |
+| CAIDarkTribe | 5F5790 | not declared |  | 1 |
 | CAIDarkTribePlayerAI | 5F6A90 | covered (declared, hooked) | game/ai/CAIDarkTribePlayerAI.hpp | 2 |
 | CAIDarkTribeSectorAI | 5F7178 | covered (declared, hooked) | game/ai/CAIDarkTribeSectorAI.hpp | 2 |
 | CAIEcoSectorAIEx | 5F6108 | covered (declared, hooked) | game/ai/CAIEcoSectorAIEx.hpp | 2 |
@@ -56,7 +56,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAIScheduler | 5F59A8 | covered (declared, hooked) | game/ai/CAIAgent.hpp | 4 |
 | CAIScripting | 5F6F78 | not declared |  | 0 |
 | CAISectorAI | 5F7060 | covered (declared, hooked) | game/ai/CAISectorAI.hpp | 6 |
-| CAIShaman | 5F74DC | covered (declared, hooked) | game/ai/CAIShaman.hpp | 6 |
+| CAIShaman | 5F74DC | covered (declared, hooked) | game/ai/CAIShaman.hpp | 7 |
 | CAITaskForce | 5F75FC | covered (declared, hooked) | game/ai/CAITaskForce.hpp | 12 |
 | CAITaskForceDarkGardeners | 5F76A0 | not declared |  | 0 |
 | CAITaskForceEx | 5F6988 | not declared |  | 10 |

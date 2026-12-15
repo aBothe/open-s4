@@ -41,4 +41,8 @@ int32_t CC_THISCALL S4R_CAIShaman_BlockScore(void *self, int32_t x, int32_t y); 
 uint32_t CC_THISCALL S4R_CAIShaman_FindNearby(void *self, int32_t *xp, int32_t *yp, uint32_t kind);                /* 0x5144C0 (slot 3, ret 0xC) */
 void CC_THISCALL S4R_CAIShaman_ScanChain(void *self, uint32_t kind, uint32_t key, int32_t *xOut, int32_t *yOut, int32_t *bestScore, uint32_t anyCell); /* 0x514070 (ret 0x18) */
 
+/* the callees the searches used to reach through FUN macros, now rebuilt (CAIShaman.cpp) */
+uint16_t CC_THISCALL S4R_AINode_KindLink(void *node, uint32_t kind);  /* 0x49A9A0 (ret 4) */
+uint32_t CC_THISCALL S4R_CAIShaman_SubKindScore(void *obj);           /* 0x431AF0 (ret 0) */
+
 #endif

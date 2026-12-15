@@ -158,6 +158,7 @@
 #include "game/ai/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/CAITaskForce.hpp"
 #include "game/ai/CAIShaman.hpp"
+#include "game/ai/CAIDarkTribe.hpp"
 #include "game/ai/CAITaskForceGroup.hpp"
 #include "game/info/CMilitaryBuildingInfo.hpp"
 #include "game/info/CPortGoodsOutBarInfo.hpp"
@@ -2693,6 +2694,9 @@ static const hooks::Hook kHooks[] = {
     {0x00514070, {0x8B, 0x44, 0x24, 0x08, 0x53}, (void *)S4R_CAIShaman_ScanChain, "CAIShaman::ScanChain (0x514070)"},
     {0x005144C0, {0x83, 0xEC, 0x18, 0x8B, 0x44}, (void *)S4R_CAIShaman_FindNearby, "CAIShaman::FindNearby (slot 3)"},
     {0x00514100, {0x83, 0xEC, 0x14, 0x53, 0x55}, (void *)S4R_CAIShaman_Slot0, "CAIShaman::Slot0 (0x514100)"},
+    {0x004FF3B0, {0x83, 0x7C, 0x24, 0x08, 0x31}, (void *)S4R_CAIDarkTribe_Slot4, "CAIDarkTribe::Slot4 (0x4FF3B0)"},
+    {0x0049A9A0, {0x8B, 0x54, 0x24, 0x04, 0x33}, (void *)S4R_AINode_KindLink, "AINode::KindLink (0x49A9A0)"},
+    {0x00431AF0, {0xA1, 0x68, 0xC3, 0x72, 0x00}, (void *)S4R_CAIShaman_SubKindScore, "CAIShaman::SubKindScore (0x431AF0)"},
     {0x00514DE0, {0x51, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CAITaskForceGroup_Load, "CAITaskForceGroup::Load (slot 0)"},
     {0x00514ED0, {0x51, 0x53, 0x56, 0x8B, 0x74}, (void *)S4R_CAITaskForceGroup_Save, "CAITaskForceGroup::Save (slot 1)"},
     /* decorative entities (game/objects/CTree.cpp): the class word, the scalar deleting destructor and the destructor helper of CTree */
