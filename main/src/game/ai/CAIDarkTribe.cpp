@@ -306,3 +306,35 @@ void CC_STDCALL S4R_CAIDarkTribe_VectorRemoveAt_5004D0(void *self, int32_t index
     vec.last -= 1;
 }
 
+/* 0x501720 (stdcall-style, ret 8): empty stub; the teardown calls it and it does nothing */
+void CC_THISCALL S4R_CAIDarkTribe_ListStub_501720(void *self, uint32_t unusedA, uint32_t unusedB)
+{
+    (void)self;
+    (void)unusedA;
+    (void)unusedB;
+}
+
+/* 0x501730 (ret 8): unlinks node from a list object (next at +0, prev at +4, count at +8 of self), frees the node and
+ * stores the old next in *outNext. Argument order as the caller pushes it: outNext first, then node. */
+void CC_THISCALL S4R_CAIDarkTribe_ListErase_501730(void *self, uint32_t *outNext, uint32_t *node)
+{
+    uint32_t next = node[0];
+    uint32_t prev = node[1];
+    *reinterpret_cast<uint32_t *>(prev) = next;
+    *reinterpret_cast<uint32_t *>(next + 4) = prev;
+    game_delete(node);
+    uint32_t *count = reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(self) + 8);
+    *count -= 1;
+    *outNext = next;
+}
+
+/* 0x501770 (ret 8): pops the front of the list whose head slot is self; the popped node goes to *outNode. The second
+ * stack argument is not read. */
+void CC_THISCALL S4R_CAIDarkTribe_ListPopFront_501770(uint32_t *headSlot, uint32_t *outNode, uint32_t unused)
+{
+    (void)unused;
+    uint32_t node = *headSlot;
+    *headSlot = *reinterpret_cast<uint32_t *>(node);
+    *outNode = node;
+}
+
