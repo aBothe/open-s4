@@ -17,27 +17,33 @@
 
 using game::ai::CAIAgentThieves;
 
+namespace game::ai {
 /* 0x512CB0 (ret 0): the body. The original jumps to the base body (0x5030F0). */
-void CC_THISCALL S4R_CAIAgentThieves_DtorBody(CAIAgentThieves *self)
+void CAIAgentThieves::DtorBody()
 {
-    S4R_CAIAgent_DtorBody(self);
+    CAIAgent::DtorBody();
 }
 
 /* 0x512C90 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentThieves *CC_THISCALL S4R_CAIAgentThieves_DeletingDtor(CAIAgentThieves *self, uint32_t flags)
+CAIAgentThieves *CAIAgentThieves::DeletingDtor(uint32_t flags)
 {
-    S4R_CAIAgentThieves_DtorBody(self);
+    DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
 }
 
 /* 0x506440 (ret 8): slot 1, the tick. The original is a stub: it returns 0 and does nothing (BUGS.md 109). The two stack
    arguments are not read by the original. */
-uint32_t CC_THISCALL S4R_CAIAgentThieves_Tick(CAIAgentThieves *self, uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentThieves::Tick(uint32_t arg1, uint32_t arg2)
 {
-    (void)self;
     (void)arg1;
     (void)arg2;
     return 0;
 }
+} /* namespace game::ai */
+
+/* hook entry points: thin thunks to the members */
+void CC_THISCALL S4R_CAIAgentThieves_DtorBody(CAIAgentThieves *self) { self->DtorBody(); }
+CAIAgentThieves *CC_THISCALL S4R_CAIAgentThieves_DeletingDtor(CAIAgentThieves *self, uint32_t flags) { return self->DeletingDtor(flags); }
+uint32_t CC_THISCALL S4R_CAIAgentThieves_Tick(CAIAgentThieves *self, uint32_t arg1, uint32_t arg2) { return self->Tick(arg1, arg2); }

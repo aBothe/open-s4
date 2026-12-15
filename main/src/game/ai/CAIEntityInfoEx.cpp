@@ -23,10 +23,21 @@ void CC_THISCALL S4R_CAIEntityInfoEx_DtorBody(game::ai::CAIEntityInfoEx *self) {
     self->DtorBody();
 }
 
+namespace game::ai {
+
 /* 0x508000 (slot 0): the vtable is stored, then the object is freed when bit 0 of the flag argument is set; returns this */
-game::ai::CAIEntityInfoEx *CC_THISCALL S4R_CAIEntityInfoEx_ScalarDtor(game::ai::CAIEntityInfoEx *self, uint32_t flags) {
-    self->DtorBody();
+CAIEntityInfoEx *CAIEntityInfoEx::ScalarDtor(uint32_t flags)
+{
+    this->DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
+}
+
+} /* namespace game::ai */
+
+/* 0x508000: thunk to CAIEntityInfoEx::ScalarDtor */
+game::ai::CAIEntityInfoEx * CC_THISCALL S4R_CAIEntityInfoEx_ScalarDtor(game::ai::CAIEntityInfoEx *self, uint32_t flags)
+{
+    return self->ScalarDtor(flags);
 }

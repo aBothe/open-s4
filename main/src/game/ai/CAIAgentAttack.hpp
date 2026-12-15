@@ -25,6 +25,25 @@ public:
     uint32_t        field44;         /* +0x44: the team or kind of the target (0x5083A0 of it); cleared by Reset and saved */
     uint32_t        countLo;         /* +0x48: the low word of the count (countLo + countHi * 0x10000); cleared by Reset; saved */
     uint32_t        countHi;         /* +0x4C: the high word of the count; cleared by Reset; saved */
+
+    /* the rebuilt members; the hook thunks S4R_CAIAgentAttack_* below call these */
+    CAIAgentAttack *Ctor();  /* 0x503540 (ret 0) */
+    void DtorBody();  /* 0x5035C0 (ret 0) */
+    CAIAgentAttack *DeletingDtor(uint32_t flags);  /* 0x5035A0 (slot 0, ret 4) */
+    void Init();  /* 0x5037D0 (ret 0) */
+    void Reset();  /* 0x503820 (ret 0) */
+    void Load(void *stream);  /* 0x5035D0 (slot 3, ret 8) */
+    void Save(void *stream);  /* 0x503680 (slot 4, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t arg2);  /* 0x504020 (slot 1, ret 8) */
+    int32_t CountMode3Nodes();  /* 0x503CF0 (ret 0) */
+    void RemoveNodesOfMode(uint32_t mode);  /* 0x503D50 (ret 4) */
+    int32_t NotifyMode3Nodes();  /* 0x503DB0 (ret 0) */
+    int32_t ProcessNodes();  /* 0x503EE0 (ret 0) */
+    void SetCounters(uint32_t step, uint32_t strength);  /* 0x503730 (ret 8) */
+    uint8_t StartAttack(uint32_t kind, uint32_t arg);  /* 0x503750 (ret 8) */
+    uint8_t SetTarget(uint32_t id);  /* 0x503840 (ret 4) */
+    uint8_t FindTarget(uint32_t targetPlayerId, uint32_t mode);  /* 0x5038E0 (ret 8) */
+    uint8_t CheckTarget(uint8_t flag);  /* 0x503A90 (ret 4) */
 };
 }
 

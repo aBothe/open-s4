@@ -12,6 +12,11 @@ namespace game::ai {
 class CAIAgentSuicideMissions : public CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object (set by the owner's constructor) */
+
+    /* the functions; the hook thunks S4R_CAIAgentSuicideMissions_* below call these */
+    void DtorBody();  /* 0x512BC0 (ret 0) */
+    CAIAgentSuicideMissions *DeletingDtor(uint32_t flags);  /* 0x512BA0 (slot 0, ret 4) */
+    uint32_t Tick(uint32_t now, uint32_t arg2);  /* 0x5064D0 (slot 1, ret 8) */
 };
 }
 

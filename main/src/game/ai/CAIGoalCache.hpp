@@ -15,6 +15,10 @@ public:
     uint32_t vptr;          /* +0x00: the vtable 0x5F73FC (set by the constructor; not read by the rebuilt slots) */
     uint32_t value4;        /* +0x04: the dword saved between the check values (0x20 and 0) */
     uint8_t  block[0x180];  /* +0x08: the 0x180 bytes saved after the dword */
+
+    /* the functions; the hook thunks S4R_CAIGoalCache_* below call these */
+    void Load(void *stream);  /* 0x50B720 (slot 0) */
+    void Save(void *stream);  /* 0x50B770 (slot 1) */
 };
 }
 

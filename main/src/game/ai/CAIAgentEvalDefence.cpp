@@ -36,62 +36,104 @@ using game::ai::stream::StreamWriteTag;
 /* 0x5123B0 (ret 0, thiscall: this = the owner, the player's AI object): the defence evaluation, not rebuilt */
 #define FUN_005123B0_DefenceEvaluation ((void (CC_THISCALL *)(void *))0x005123B0)
 
+namespace game::ai {
 /* 0x5056C0 (ret 0): the constructor (thiscall, no arguments). The base constructor stores the base vtable first, so this
    one stores its own vtable after it (the original's order). The owner and the value start at zero. */
+CAIAgentEvalDefence *CAIAgentEvalDefence::Ctor()
+{
+    S4R_CAIAgent_Ctor(this, AI_EVALDEF_NAME);
+    this->vtable = AI_VTABLE_CAIAGENTEVALDEFENCE;
+    this->owner = nullptr;
+    this->value = 0;
+    return this;
+}
+} /* namespace game::ai */
+
 CAIAgentEvalDefence *CC_THISCALL S4R_CAIAgentEvalDefence_Ctor(CAIAgentEvalDefence *self)
 {
-    S4R_CAIAgent_Ctor(self, AI_EVALDEF_NAME);
-    self->vtable = AI_VTABLE_CAIAGENTEVALDEFENCE;
-    self->owner = nullptr;
-    self->value = 0;
-    return self;
+    return self->Ctor();
 }
 
+namespace game::ai {
 /* 0x505700 (ret 0): the body. The original jumps to the base body (0x5030F0). */
+void CAIAgentEvalDefence::DtorBody()
+{
+    S4R_CAIAgent_DtorBody(this);
+}
+} /* namespace game::ai */
+
 void CC_THISCALL S4R_CAIAgentEvalDefence_DtorBody(CAIAgentEvalDefence *self)
 {
-    S4R_CAIAgent_DtorBody(self);
+    self->DtorBody();
 }
 
+namespace game::ai {
 /* 0x5056E0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
+CAIAgentEvalDefence *CAIAgentEvalDefence::DeletingDtor(uint32_t flags)
+{
+    DtorBody();
+    if (flags & 1)
+        game_delete(this);
+    return this;
+}
+} /* namespace game::ai */
+
 CAIAgentEvalDefence *CC_THISCALL S4R_CAIAgentEvalDefence_DeletingDtor(CAIAgentEvalDefence *self, uint32_t flags)
 {
-    S4R_CAIAgentEvalDefence_DtorBody(self);
-    if (flags & 1)
-        game_delete(self);
-    return self;
+    return self->DeletingDtor(flags);
 }
 
+namespace game::ai {
 /* 0x505710 (ret 8): slot 1, the tick. Runs the defence evaluation of the owner (0x5123B0) and returns 0. The two
    stack arguments are not read by the original. */
-uint32_t CC_THISCALL S4R_CAIAgentEvalDefence_Tick(CAIAgentEvalDefence *self, uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentEvalDefence::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    FUN_005123B0_DefenceEvaluation(self->owner);
+    FUN_005123B0_DefenceEvaluation(this->owner);
     return 0;
 }
+} /* namespace game::ai */
 
+uint32_t CC_THISCALL S4R_CAIAgentEvalDefence_Tick(CAIAgentEvalDefence *self, uint32_t arg1, uint32_t arg2)
+{
+    return self->Tick(arg1, arg2);
+}
+
+namespace game::ai {
 /* 0x505720 (ret 8): slot 3, the load (stdcall: the agent, the stream). The tag 0xA59F5000, the index (1, min 1, max 1),
    the base's part (0x503110), the tag 0xA59F5002, the value (into +0x28), the tag 0xA59F5001. */
-void CC_STDCALL S4R_CAIAgentEvalDefence_Load(CAIAgentEvalDefence *self, void *stream)
+void CAIAgentEvalDefence::Load(void *stream)
 {
     StreamReadDwordExpect(stream, AI_EVALDEF_TAG_BEGIN);
     StreamReadIndex(stream, 1, 1);
-    S4R_CAIAgent_Load(self, stream);
+    S4R_CAIAgent_Load(this, stream);
     StreamReadDwordExpect(stream, AI_EVALDEF_TAG_VALUE);
-    self->value = StreamReadDword(stream);
+    this->value = StreamReadDword(stream);
     StreamReadDwordExpect(stream, AI_EVALDEF_TAG_END);
 }
+} /* namespace game::ai */
 
+void CC_STDCALL S4R_CAIAgentEvalDefence_Load(CAIAgentEvalDefence *self, void *stream)
+{
+    self->Load(stream);
+}
+
+namespace game::ai {
 /* 0x505770 (ret 8): slot 4, the save (stdcall: the agent, the stream). The tag 0xA59F5000, the index 1, the base's part
    (0x503160), the tag 0xA59F5002, the value, the tag 0xA59F5001. */
-void CC_STDCALL S4R_CAIAgentEvalDefence_Save(CAIAgentEvalDefence *self, void *stream)
+void CAIAgentEvalDefence::Save(void *stream)
 {
     StreamWriteTag(stream, AI_EVALDEF_TAG_BEGIN);
     StreamWriteDword(stream, 1);
-    S4R_CAIAgent_Save(self, stream);
+    S4R_CAIAgent_Save(this, stream);
     StreamWriteTag(stream, AI_EVALDEF_TAG_VALUE);
-    StreamWriteDword(stream, self->value);
+    StreamWriteDword(stream, this->value);
     StreamWriteTag(stream, AI_EVALDEF_TAG_END);
+}
+} /* namespace game::ai */
+
+void CC_STDCALL S4R_CAIAgentEvalDefence_Save(CAIAgentEvalDefence *self, void *stream)
+{
+    self->Save(stream);
 }

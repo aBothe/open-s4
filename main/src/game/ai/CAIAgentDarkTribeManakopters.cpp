@@ -21,26 +21,46 @@
 using game::ai::CAIAgent;
 using game::ai::CAIAgentDarkTribeManakopters;
 
+namespace game::ai {
+
 /* 0x5114B0 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
-void CC_THISCALL S4R_CAIAgentDarkTribeManakopters_DtorBody(CAIAgentDarkTribeManakopters *self)
+void CAIAgentDarkTribeManakopters::DtorBody()
 {
-    S4R_CAIAgent_DtorBody(self);
+    S4R_CAIAgent_DtorBody(this);
 }
 
 /* 0x511490 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentDarkTribeManakopters *CC_THISCALL S4R_CAIAgentDarkTribeManakopters_DeletingDtor(CAIAgentDarkTribeManakopters *self, uint32_t flags)
+CAIAgentDarkTribeManakopters *CAIAgentDarkTribeManakopters::DeletingDtor(uint32_t flags)
 {
-    S4R_CAIAgentDarkTribeManakopters_DtorBody(self);
+    DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
 }
 
 /* 0x511480 (slot 1, ret 8, thiscall): the original stub, mov eax, 1; ret 8. The arguments are not read. */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopters_Tick(CAIAgentDarkTribeManakopters *self, uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentDarkTribeManakopters::Tick(uint32_t arg1, uint32_t arg2)
 {
-    (void)self;
+    (void)this;
     (void)arg1;
     (void)arg2;
     return 1;
+}
+
+} /* namespace game::ai */
+
+/* the hook thunks: the entry points keep their names and calling conventions and call the members */
+void CC_THISCALL S4R_CAIAgentDarkTribeManakopters_DtorBody(CAIAgentDarkTribeManakopters *self)
+{
+    self->DtorBody();
+}
+
+CAIAgentDarkTribeManakopters *CC_THISCALL S4R_CAIAgentDarkTribeManakopters_DeletingDtor(CAIAgentDarkTribeManakopters *self, uint32_t flags)
+{
+    return self->DeletingDtor(flags);
+}
+
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopters_Tick(CAIAgentDarkTribeManakopters *self, uint32_t arg1, uint32_t arg2)
+{
+    return self->Tick(arg1, arg2);
 }

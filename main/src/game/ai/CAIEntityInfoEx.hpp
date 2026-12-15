@@ -16,6 +16,9 @@ namespace game::ai {
 
 class CAIEntityInfoEx {
 public:
+    /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
+    CAIEntityInfoEx *ScalarDtor(uint32_t flags);                        /* 0x508000 (slot 0, ret 4) */
+
     const void *vtable;     /* +0x00: VTBL_CAIEntityInfoEx; the base body stores it, the derived constructor stores its own */
 
     /* 0x507FF0 (thiscall, no arguments; ret 0): the base body: stores the vtable. Used as the destructor body of the tower info. */

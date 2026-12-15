@@ -21,27 +21,48 @@ using game::ai::CAIAgentEvalOffence;
 /* 0x512530 (ret 0, thiscall: this = the owner, the player's AI object): the offence evaluation, not rebuilt */
 #define FUN_00512530_OffenceEvaluation ((void (CC_THISCALL *)(void *))0x00512530)
 
+namespace game::ai {
 /* 0x512C80 (ret 0): the body. The original jumps to the base body (0x5030F0). */
+void CAIAgentEvalOffence::DtorBody()
+{
+    S4R_CAIAgent_DtorBody(this);
+}
+} /* namespace game::ai */
+
 void CC_THISCALL S4R_CAIAgentEvalOffence_DtorBody(CAIAgentEvalOffence *self)
 {
-    S4R_CAIAgent_DtorBody(self);
+    self->DtorBody();
 }
 
+namespace game::ai {
 /* 0x512C60 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
+CAIAgentEvalOffence *CAIAgentEvalOffence::DeletingDtor(uint32_t flags)
+{
+    DtorBody();
+    if (flags & 1)
+        game_delete(this);
+    return this;
+}
+} /* namespace game::ai */
+
 CAIAgentEvalOffence *CC_THISCALL S4R_CAIAgentEvalOffence_DeletingDtor(CAIAgentEvalOffence *self, uint32_t flags)
 {
-    S4R_CAIAgentEvalOffence_DtorBody(self);
-    if (flags & 1)
-        game_delete(self);
-    return self;
+    return self->DeletingDtor(flags);
 }
 
+namespace game::ai {
 /* 0x5057C0 (ret 8): slot 1, the tick. Runs the offence evaluation of the owner (0x512530) and returns 0. The two
    stack arguments are not read by the original. */
-uint32_t CC_THISCALL S4R_CAIAgentEvalOffence_Tick(CAIAgentEvalOffence *self, uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentEvalOffence::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    FUN_00512530_OffenceEvaluation(self->owner);
+    FUN_00512530_OffenceEvaluation(this->owner);
     return 0;
+}
+} /* namespace game::ai */
+
+uint32_t CC_THISCALL S4R_CAIAgentEvalOffence_Tick(CAIAgentEvalOffence *self, uint32_t arg1, uint32_t arg2)
+{
+    return self->Tick(arg1, arg2);
 }

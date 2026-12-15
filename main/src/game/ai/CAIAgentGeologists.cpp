@@ -60,12 +60,13 @@ uint32_t Dword(const uint8_t *base, uint32_t offset)
 
 } /* namespace */
 
+namespace game::ai {
 /* 0x505810 (ret 8): slot 1, the tick. Returns 0x80 when the candidate list is empty, else 0. */
-uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(CAIAgentGeologists *self, uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    uint8_t *owner = Ptr(reinterpret_cast<uint8_t *>(self), 0x24);
+    uint8_t *owner = Ptr(reinterpret_cast<uint8_t *>(this), 0x24);
     uint8_t *list = Ptr(owner, 0x3C);
     uint8_t *candidates = owner + 0x914;
 
@@ -159,3 +160,7 @@ uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(CAIAgentGeologists *self, uint3
     }
     return 0;
 }
+} /* namespace game::ai */
+
+/* hook entry points: thin thunks to the members */
+uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(CAIAgentGeologists *self, uint32_t arg1, uint32_t arg2) { return self->Tick(arg1, arg2); }

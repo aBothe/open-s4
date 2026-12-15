@@ -41,79 +41,131 @@ uint8_t *EntryAt(CAIWatchTowers *self, uint32_t index)
 
 } /* namespace */
 
+namespace game::ai {
+
 /* 0x518180 (ret 0): slot 0, Init. Resets the entry array, then the flag, used, top and the cursor and counter. */
-void CC_THISCALL S4R_CAIWatchTowers_Init(CAIWatchTowers *self)
+void CAIWatchTowers::Init()
 {
-    FUN_00517FF0_Reset(self->entries);
-    self->flag = 1;
-    self->used = 0;
-    self->top = 0;
-    self->cursor = 0;
-    self->counter = 0;
+    FUN_00517FF0_Reset(this->entries);
+    this->flag = 1;
+    this->used = 0;
+    this->top = 0;
+    this->cursor = 0;
+    this->counter = 0;
 }
 
 /* 0x5181B0 (ret 0): slot 1. Clears the flag when it is set. */
-void CC_THISCALL S4R_CAIWatchTowers_ClearFlag(CAIWatchTowers *self)
+void CAIWatchTowers::ClearFlag()
 {
-    if (self->flag != 0)
-        self->flag = 0;
+    if (this->flag != 0)
+        this->flag = 0;
 }
 
 /* 0x5182C0 (ret 4): slot 2. A non-zero argument clears the callback; zero sets the no-op. */
-void CC_THISCALL S4R_CAIWatchTowers_SetCallbackSuppressed(CAIWatchTowers *self, uint32_t suppressed)
+void CAIWatchTowers::SetCallbackSuppressed(uint32_t suppressed)
 {
-    self->callback = suppressed != 0 ? 0 : kNoOpCallback;
+    this->callback = suppressed != 0 ? 0 : kNoOpCallback;
 }
 
 /* 0x5182F0 (ret 0): slot 3. Sets the callback to the no-op. */
-void CC_THISCALL S4R_CAIWatchTowers_ResetCallback(CAIWatchTowers *self)
+void CAIWatchTowers::ResetCallback()
 {
-    self->callback = kNoOpCallback;
+    this->callback = kNoOpCallback;
 }
 
 /* 0x5181C0 (ret 0xC): slot 4. Allocates a new top entry, sets it from the three arguments and returns its index. */
-uint32_t CC_THISCALL S4R_CAIWatchTowers_Allocate(CAIWatchTowers *self, uint32_t a, uint32_t b, uint32_t c)
+uint32_t CAIWatchTowers::Allocate(uint32_t a, uint32_t b, uint32_t c)
 {
-    const uint32_t index = FUN_00518110_Allocate(self);
-    FUN_00517FD0_SetEntry(EntryAt(self, index), a, b, c);
+    const uint32_t index = FUN_00518110_Allocate(this);
+    FUN_00517FD0_SetEntry(EntryAt(this, index), a, b, c);
     return index;
 }
 
 /* 0x5181F0 (ret 4): slot 5. Releases the entry when the index is in use and the entry is not free. */
-void CC_THISCALL S4R_CAIWatchTowers_Remove(CAIWatchTowers *self, uint32_t index)
+void CAIWatchTowers::Remove(uint32_t index)
 {
-    if (!FUN_00518150_InUse(self, index))
+    if (!FUN_00518150_InUse(this, index))
         return;
-    if (*reinterpret_cast<const int32_t *>(EntryAt(self, index)) == -1)
+    if (*reinterpret_cast<const int32_t *>(EntryAt(this, index)) == -1)
         return;
-    FUN_00518120_Release(self, index);
+    FUN_00518120_Release(this, index);
 }
 
 /* 0x518220 (ret 0): slot 6, the time-sliced tick. The counter goes down by used; while it is below zero, it goes up by 15,
    the cursor moves to the next entry in use, that entry is updated, and the callback is called when its flags have bit 1. */
-void CC_THISCALL S4R_CAIWatchTowers_Tick(CAIWatchTowers *self)
+void CAIWatchTowers::Tick()
 {
-    self->counter -= self->used;
-    if (self->counter >= 0)
+    this->counter -= this->used;
+    if (this->counter >= 0)
         return;
     do {
-        self->counter += 0xF;
-        const uint32_t next = FUN_005180C0_NextUsed(self, static_cast<uint32_t>(self->cursor));
-        self->cursor = static_cast<int32_t>(next);
-        const uint32_t flags = FUN_00518000_Update(EntryAt(self, next));
+        this->counter += 0xF;
+        const uint32_t next = FUN_005180C0_NextUsed(this, static_cast<uint32_t>(this->cursor));
+        this->cursor = static_cast<int32_t>(next);
+        const uint32_t flags = FUN_00518000_Update(EntryAt(this, next));
         if ((flags & 2) != 0) {
             /* the callback: stdcall, (index, flags) */
-            reinterpret_cast<void (CC_STDCALL *)(uint32_t, uint32_t)>(self->callback)(next, flags);
+            reinterpret_cast<void (CC_STDCALL *)(uint32_t, uint32_t)>(this->callback)(next, flags);
         }
-    } while (self->counter < 0);
+    } while (this->counter < 0);
 }
 
 /* 0x518280 (ret 0): slot 7. Updates every entry from 1 to top that is not free. */
-void CC_THISCALL S4R_CAIWatchTowers_UpdateEntries(CAIWatchTowers *self)
+void CAIWatchTowers::UpdateEntries()
 {
-    for (int32_t i = 1; i <= self->top; ++i) {
-        uint8_t *entry = EntryAt(self, static_cast<uint32_t>(i));
+    for (int32_t i = 1; i <= this->top; ++i) {
+        uint8_t *entry = EntryAt(this, static_cast<uint32_t>(i));
         if (*reinterpret_cast<const int32_t *>(entry) != -1)
             FUN_00518000_Update(entry);
     }
+}
+
+} /* namespace game::ai */
+
+/* 0x518180: thunk to CAIWatchTowers::Init */
+void CC_THISCALL S4R_CAIWatchTowers_Init(CAIWatchTowers *self)
+{
+    self->Init();
+}
+
+/* 0x5181B0: thunk to CAIWatchTowers::ClearFlag */
+void CC_THISCALL S4R_CAIWatchTowers_ClearFlag(CAIWatchTowers *self)
+{
+    self->ClearFlag();
+}
+
+/* 0x5182C0: thunk to CAIWatchTowers::SetCallbackSuppressed */
+void CC_THISCALL S4R_CAIWatchTowers_SetCallbackSuppressed(CAIWatchTowers *self, uint32_t suppressed)
+{
+    self->SetCallbackSuppressed(suppressed);
+}
+
+/* 0x5182F0: thunk to CAIWatchTowers::ResetCallback */
+void CC_THISCALL S4R_CAIWatchTowers_ResetCallback(CAIWatchTowers *self)
+{
+    self->ResetCallback();
+}
+
+/* 0x5181C0: thunk to CAIWatchTowers::Allocate */
+uint32_t CC_THISCALL S4R_CAIWatchTowers_Allocate(CAIWatchTowers *self, uint32_t a, uint32_t b, uint32_t c)
+{
+    return self->Allocate(a, b, c);
+}
+
+/* 0x5181F0: thunk to CAIWatchTowers::Remove */
+void CC_THISCALL S4R_CAIWatchTowers_Remove(CAIWatchTowers *self, uint32_t index)
+{
+    self->Remove(index);
+}
+
+/* 0x518220: thunk to CAIWatchTowers::Tick */
+void CC_THISCALL S4R_CAIWatchTowers_Tick(CAIWatchTowers *self)
+{
+    self->Tick();
+}
+
+/* 0x518280: thunk to CAIWatchTowers::UpdateEntries */
+void CC_THISCALL S4R_CAIWatchTowers_UpdateEntries(CAIWatchTowers *self)
+{
+    self->UpdateEntries();
 }

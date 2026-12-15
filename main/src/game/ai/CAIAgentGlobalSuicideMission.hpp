@@ -15,6 +15,13 @@ namespace game::ai {
 class CAIAgentGlobalSuicideMission : public CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object (set by the owner's constructor to 0, then by the owner) */
+
+    /* the functions; the hook thunks S4R_CAIAgentGlobalSuicideMission_* below call these */
+    void DtorBody();  /* 0x50CAE0 (ret 0) */
+    CAIAgentGlobalSuicideMission *DeletingDtor(uint32_t flags);  /* 0x50CAC0 (slot 0, ret 4) */
+    void Load(void *stream);  /* 0x506BE0 (slot 3, ret 8) */
+    void Save(void *stream);  /* 0x506C20 (slot 4, ret 8) */
+    uint32_t Tick(uint32_t now, uint32_t arg2);  /* 0x506A00 (slot 1, ret 8) */
 };
 }
 

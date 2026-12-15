@@ -56,10 +56,12 @@ static __attribute__((noinline)) void ThrowAiLoadError()
     ORIG_EXC_THROW(ex, AI_EXC_INFO);
 }
 
+namespace game::ai {
+
 /* 0x50B240 (ret 8): slot 0, the load. Start (slot 3) runs before the version is read, as the original does. */
-void CC_STDCALL S4R_CAIMain_Load(CAIMain *self, void *stream)
+void CAIMain::Load(void *stream)
 {
-    ((void (CC_THISCALL *)(void *))VFUNC(self, 3))(self);      /* Start, through the vtable (slot 3) */
+    ((void (CC_THISCALL *)(void *))VFUNC(this, 3))(this);      /* Start, through the vtable (slot 3) */
     FUN_0050AAA0_Init7D8978(AI_OBJ_7D8978);
 
     uint32_t version = StreamReadDword(stream);
@@ -78,14 +80,14 @@ void CC_STDCALL S4R_CAIMain_Load(CAIMain *self, void *stream)
     StreamReadIndex(stream, (uint32_t)count, (uint32_t)count);   /* the player count, checked against the game */
     int player = (int)StreamReadIndex(stream, 1, (uint32_t)count + 1);
     while (player <= count) {
-        S4R_CAIMain_CreatePlayer(self, player, stream);
+        S4R_CAIMain_CreatePlayer(this, player, stream);
         player = (int)StreamReadIndex(stream, (uint32_t)player + 1, (uint32_t)count + 1);
     }
     StreamReadDwordExpect(stream, AI_SAVE_TAG_END);
 }
 
 /* 0x50B320 (ret 8): slot 1, the save. The order and the tags are those of the original (see the file comment). */
-void CC_STDCALL S4R_CAIMain_Save(CAIMain *self, void *stream)
+void CAIMain::Save(void *stream)
 {
     StreamWriteTag(stream, AI_SAVE_VERSION);
     StreamWriteDword(stream, 1);
@@ -97,7 +99,7 @@ void CC_STDCALL S4R_CAIMain_Save(CAIMain *self, void *stream)
     int count = g_aiSaveCount;
     StreamWriteDword(stream, (uint32_t)count);
     for (int player = 1; player <= count; player++) {
-        void *obj = self->players[player];
+        void *obj = this->players[player];
         if (!obj)
             continue;
         StreamWriteDword(stream, (uint32_t)player);
@@ -107,4 +109,18 @@ void CC_STDCALL S4R_CAIMain_Save(CAIMain *self, void *stream)
     }
     StreamWriteDword(stream, (uint32_t)count + 1);
     StreamWriteTag(stream, AI_SAVE_TAG_END);
+}
+
+} /* namespace game::ai */
+
+/* 0x50B240: thunk to CAIMain::Load */
+void CC_STDCALL S4R_CAIMain_Load(CAIMain *self, void *stream)
+{
+    self->Load(stream);
+}
+
+/* 0x50B320: thunk to CAIMain::Save */
+void CC_STDCALL S4R_CAIMain_Save(CAIMain *self, void *stream)
+{
+    self->Save(stream);
 }

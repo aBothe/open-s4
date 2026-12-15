@@ -28,6 +28,8 @@ using game::ai::CAIAgent;
 using game::ai::CAIAgentDarkTribeShamans;
 using game::ai::SAIOwnerNode;
 
+namespace game::ai {
+
 #define AI_DT_SHAMANS_MODE_SHIFT 4             /* the mode is (flags >> 4) & 0xFF */
 #define AI_DT_SHAMANS_FLAG_BUSY  0x20000000    /* the node is not used (flag at +0x38) */
 #define AI_DT_SHAMANS_FLAG_WAIT  0x4000000     /* the node waits: its draw is not taken and the flag is cleared */
@@ -37,25 +39,25 @@ using game::ai::SAIOwnerNode;
 #define AI_DT_SHAMANS_DRAW_BASE  0xC8          /* 200: added to lastTime with the draw */
 
 /* 0x511470 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
-void CC_THISCALL S4R_CAIAgentDarkTribeShamans_DtorBody(CAIAgentDarkTribeShamans *self)
+void CAIAgentDarkTribeShamans::DtorBody()
 {
-    S4R_CAIAgent_DtorBody(self);
+    S4R_CAIAgent_DtorBody(this);
 }
 
 /* 0x511450 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentDarkTribeShamans *CC_THISCALL S4R_CAIAgentDarkTribeShamans_DeletingDtor(CAIAgentDarkTribeShamans *self, uint32_t flags)
+CAIAgentDarkTribeShamans *CAIAgentDarkTribeShamans::DeletingDtor(uint32_t flags)
 {
-    S4R_CAIAgentDarkTribeShamans_DtorBody(self);
+    DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
 }
 
 /* 0x504E10 (slot 1, ret 8, thiscall; arg1 is the game time T, arg2 is not read). Returns 0 (see the header). */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeShamans_Tick(CAIAgentDarkTribeShamans *self, uint32_t time, uint32_t arg2)
+uint32_t CAIAgentDarkTribeShamans::Tick(uint32_t time, uint32_t arg2)
 {
     (void)arg2;
-    void *owner = self->owner;
+    void *owner = this->owner;
     SAIOwnerNode *node = *reinterpret_cast<SAIOwnerNode **>(static_cast<uint8_t *>(owner) + AI_OWNER_LIST_SHAMANS);
     while (node != nullptr) {
         SAIOwnerNode *next = node->next;
@@ -87,4 +89,22 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeShamans_Tick(CAIAgentDarkTribeShamans 
         node = next;
     }
     return 0;
+}
+
+} /* namespace game::ai */
+
+/* the hook thunks: the entry points keep their names and calling conventions and call the members */
+void CC_THISCALL S4R_CAIAgentDarkTribeShamans_DtorBody(CAIAgentDarkTribeShamans *self)
+{
+    self->DtorBody();
+}
+
+CAIAgentDarkTribeShamans *CC_THISCALL S4R_CAIAgentDarkTribeShamans_DeletingDtor(CAIAgentDarkTribeShamans *self, uint32_t flags)
+{
+    return self->DeletingDtor(flags);
+}
+
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeShamans_Tick(CAIAgentDarkTribeShamans *self, uint32_t time, uint32_t arg2)
+{
+    return self->Tick(time, arg2);
 }

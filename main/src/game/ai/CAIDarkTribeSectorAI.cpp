@@ -47,19 +47,21 @@ Fn VtableSlot(void *obj, uint32_t byteOffset)
 
 } /* namespace */
 
+namespace game::ai {
+
 /* 0x5116B0 (ret 8): slot 5, Load. The tag, a check (1, 1; not used), the base's Load, the tag 2, the eight sub-objects
    (slot 3), the end tag. */
-void CC_STDCALL S4R_CAIDarkTribeSectorAI_Load(CAIDarkTribeSectorAI *self, void *stream)
+void CAIDarkTribeSectorAI::Load(void *stream)
 {
     StreamTagFn readTag = VtableSlot<StreamTagFn>(stream, 0x0C);
     StreamCheckFn check = VtableSlot<StreamCheckFn>(stream, 0x04);
 
     readTag(stream, kTagBegin);
     check(stream, 1, 1);
-    FUN_005101D0_BaseLoad(self, stream);
+    FUN_005101D0_BaseLoad(this, stream);
     readTag(stream, kTagBase);
 
-    char *base = reinterpret_cast<char *>(self);
+    char *base = reinterpret_cast<char *>(this);
     for (uint32_t off : kParts) {
         void *part = base + off;
         VtableSlot<PartStreamFn>(part, 0x0C)(part, stream);
@@ -70,21 +72,35 @@ void CC_STDCALL S4R_CAIDarkTribeSectorAI_Load(CAIDarkTribeSectorAI *self, void *
 
 /* 0x511780 (ret 8): slot 6, Save. The tag, the dword 1, the base's Save, the tag 2, the eight sub-objects (slot 4), the end
    tag. */
-void CC_STDCALL S4R_CAIDarkTribeSectorAI_Save(CAIDarkTribeSectorAI *self, void *stream)
+void CAIDarkTribeSectorAI::Save(void *stream)
 {
     StreamTagFn writeTag = VtableSlot<StreamTagFn>(stream, 0x18);
     StreamWriteDwordFn writeDword = VtableSlot<StreamWriteDwordFn>(stream, 0x14);
 
     writeTag(stream, kTagBegin);
     writeDword(stream, 1);
-    FUN_00510270_BaseSave(self, stream);
+    FUN_00510270_BaseSave(this, stream);
     writeTag(stream, kTagBase);
 
-    char *base = reinterpret_cast<char *>(self);
+    char *base = reinterpret_cast<char *>(this);
     for (uint32_t off : kParts) {
         void *part = base + off;
         VtableSlot<PartStreamFn>(part, 0x10)(part, stream);
     }
 
     writeTag(stream, kTagEnd);
+}
+
+} /* namespace game::ai */
+
+/* 0x5116B0: thunk to CAIDarkTribeSectorAI::Load */
+void CC_STDCALL S4R_CAIDarkTribeSectorAI_Load(CAIDarkTribeSectorAI *self, void *stream)
+{
+    self->Load(stream);
+}
+
+/* 0x511780: thunk to CAIDarkTribeSectorAI::Save */
+void CC_STDCALL S4R_CAIDarkTribeSectorAI_Save(CAIDarkTribeSectorAI *self, void *stream)
+{
+    self->Save(stream);
 }

@@ -33,6 +33,8 @@ using game::ai::stream::StreamReadDwordExpect;
 using game::ai::stream::StreamWriteDword;
 using game::ai::stream::StreamWriteTag;
 
+namespace game::ai {
+
 /* the tags of the halls part, after the base's part (the original's values) */
 #define AI_DT_HALLS_TAG_BEGIN  0xA59F1003u   /* before the version (1) */
 #define AI_DT_HALLS_TAG_VALUE  0xA59F1005u   /* before the one dword */
@@ -45,28 +47,28 @@ using game::ai::stream::StreamWriteTag;
 #define AI_DT_HALLS_TIME_DIVISOR 14u                          /* the time quotient: (+0x20) / 14 */
 
 /* 0x511510 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
-void CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DtorBody(CAIAgentDarkTribeManakopterHalls *self)
+void CAIAgentDarkTribeManakopterHalls::DtorBody()
 {
-    S4R_CAIAgent_DtorBody(self);
+    S4R_CAIAgent_DtorBody(this);
 }
 
 /* 0x5114F0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentDarkTribeManakopterHalls *CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DeletingDtor(CAIAgentDarkTribeManakopterHalls *self, uint32_t flags)
+CAIAgentDarkTribeManakopterHalls *CAIAgentDarkTribeManakopterHalls::DeletingDtor(uint32_t flags)
 {
-    S4R_CAIAgentDarkTribeManakopterHalls_DtorBody(self);
+    DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
 }
 
 /* 0x505250 (slot 1, ret 8, thiscall; arg1 is the game time T, arg2 is not read). Returns 0, or 7 * P+0x50 << 13 when a hall
    was counted (see the header of this file). A zero time returns 0 at once. */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_Tick(CAIAgentDarkTribeManakopterHalls *self, uint32_t time, uint32_t arg2)
+uint32_t CAIAgentDarkTribeManakopterHalls::Tick(uint32_t time, uint32_t arg2)
 {
     (void)arg2;
     if (time == 0)
         return 0;
-    void *owner = self->owner;
+    void *owner = this->owner;
     uint32_t p = AIOwnerPlayerIndex(owner);
     void *building = FUN_00426040_Find(&game::simulation::CBuildingLists::Instance(), p, AI_DT_HALLS_KIND);
     if (building == nullptr)
@@ -78,7 +80,7 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_Tick(CAIAgentDarkTribe
     uint32_t timeValue = *reinterpret_cast<uint32_t *>(AI_DT_HALLS_TIME_OBJECT + 0x20);
     uint32_t q = timeValue / AI_DT_HALLS_TIME_DIVISOR;
     uint8_t *record = AIPlayerRecord(p);
-    int32_t diff = static_cast<int32_t>(q) - static_cast<int32_t>(self->stamp);
+    int32_t diff = static_cast<int32_t>(q) - static_cast<int32_t>(this->stamp);
     if (diff <= *reinterpret_cast<int32_t *>(record + 0x50))
         return 0;
     void *role = *reinterpret_cast<void **>(static_cast<uint8_t *>(building) + 0x58);
@@ -86,31 +88,59 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_Tick(CAIAgentDarkTribe
         FUN_00431C00_Other(role, building);
         return 0;
     }
-    self->stamp = q;
+    this->stamp = q;
     uint32_t p50 = *reinterpret_cast<uint32_t *>(record + 0x50);
     return (p50 * 7u) << 13;
 }
 
 /* 0x505320 (ret 8): slot 3, the load (stdcall: the agent, the stream). The original reads the tag 0xA59F1003, the version
    (1, min 1, max 1), the base's part (0x503110), the tag 0xA59F1005, one dword into +0x28 and the tag 0xA59F1004. */
-void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Load(CAIAgentDarkTribeManakopterHalls *self, void *stream)
+void CAIAgentDarkTribeManakopterHalls::Load(void *stream)
 {
     StreamReadDwordExpect(stream, AI_DT_HALLS_TAG_BEGIN);
     StreamReadIndex(stream, 1, 1);
-    S4R_CAIAgent_Load(self, stream);
+    S4R_CAIAgent_Load(this, stream);
     StreamReadDwordExpect(stream, AI_DT_HALLS_TAG_VALUE);
-    self->stamp = StreamReadDword(stream);
+    this->stamp = StreamReadDword(stream);
     StreamReadDwordExpect(stream, AI_DT_HALLS_TAG_END);
 }
 
 /* 0x505370 (ret 8): slot 4, the save (stdcall: the agent, the stream). Writes the tag 0xA59F1003, the version 1, the base's
    part (0x503160), the tag 0xA59F1005, the dword of +0x28 and the tag 0xA59F1004. */
-void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Save(CAIAgentDarkTribeManakopterHalls *self, void *stream)
+void CAIAgentDarkTribeManakopterHalls::Save(void *stream)
 {
     StreamWriteTag(stream, AI_DT_HALLS_TAG_BEGIN);
     StreamWriteDword(stream, 1);
-    S4R_CAIAgent_Save(self, stream);
+    S4R_CAIAgent_Save(this, stream);
     StreamWriteTag(stream, AI_DT_HALLS_TAG_VALUE);
-    StreamWriteDword(stream, self->stamp);
+    StreamWriteDword(stream, this->stamp);
     StreamWriteTag(stream, AI_DT_HALLS_TAG_END);
+}
+
+} /* namespace game::ai */
+
+/* the hook thunks: the entry points keep their names and calling conventions and call the members */
+void CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DtorBody(CAIAgentDarkTribeManakopterHalls *self)
+{
+    self->DtorBody();
+}
+
+CAIAgentDarkTribeManakopterHalls *CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DeletingDtor(CAIAgentDarkTribeManakopterHalls *self, uint32_t flags)
+{
+    return self->DeletingDtor(flags);
+}
+
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_Tick(CAIAgentDarkTribeManakopterHalls *self, uint32_t time, uint32_t arg2)
+{
+    return self->Tick(time, arg2);
+}
+
+void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Load(CAIAgentDarkTribeManakopterHalls *self, void *stream)
+{
+    self->Load(stream);
+}
+
+void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Save(CAIAgentDarkTribeManakopterHalls *self, void *stream)
+{
+    self->Save(stream);
 }

@@ -37,6 +37,8 @@ using game::ai::CAIAgentDarkTribeAttack;
 using game::ai::SAIOwnerIterator;
 using game::ai::SAIOwnerNode;
 
+namespace game::ai {
+
 /* the trace texts of the transitions (the original's strings; the argument is the player index) */
 #define AI_DT_ATTACK_TRACE_IDLE_CHECK       ((const char *)0x0065E4D0)  /* 'DarkAttack %i: IDLE -> CHECK' */
 #define AI_DT_ATTACK_TRACE_MK_CHECK_WAIT    ((const char *)0x0065E4AC)  /* 'DarkAttack %i: MK: CHECK -> WAIT' */
@@ -81,11 +83,11 @@ using game::ai::SAIOwnerNode;
 #define AI_DT_ATTACK_FINDER_CALL(obj, p, kind, x, y, flag) \
     ((uint8_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t *, uint32_t *, uint32_t))VFUNC((obj), 0))((obj), (p), (kind), (x), (y), (flag))
 
-/* the state's reset (0x502740 and Init 0x501CE0), the end of the failed transitions */
-static uint32_t ResetAttack(CAIAgentDarkTribeAttack *self)
+/* the state's reset (0x502740 and Init 0x501CE0), the end of the failed transitions (private member of the agent) */
+uint32_t CAIAgentDarkTribeAttack::Reset()
 {
-    S4R_CAIAgentDarkTribeAttack_ClearFlags(self);
-    S4R_CAIAgentDarkTribeAttack_Init(self);
+    ClearFlags();
+    Init();
     return 0;
 }
 
@@ -123,15 +125,15 @@ static bool AttackGateOff(void)
 }
 
 /* 0x502BC0 (slot 1, ret 8, thiscall): the attack tick. The arguments are not read. See the file header for the states. */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Tick(CAIAgentDarkTribeAttack *self, uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    void *owner = self->owner;
+    void *owner = this->owner;
     uint32_t p = AIOwnerPlayerIndex(owner);
-    uint32_t state = self->state;
+    uint32_t state = this->state;
     if (state > AI_DT_ATTACK_STATE_FINISHED)
-        return ResetAttack(self);
+        return Reset();
 
     switch (state) {
     case AI_DT_ATTACK_STATE_IDLE: {
@@ -139,7 +141,7 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Tick(CAIAgentDarkTribeAttack *s
         if (*reinterpret_cast<int32_t *>(record + AI_DT_ATTACK_RECORD_ATTACKS * 4) <= 0)
             return 0;
         uint32_t now = AI_GAME_TICK;
-        uint32_t nextGate = self->nextTime;
+        uint32_t nextGate = this->nextTime;
         int32_t limit = *reinterpret_cast<int32_t *>(record + AI_DT_ATTACK_RECORD_TIME * 4) * AI_PLAYER_TIME_FACTOR;
         if (uint32_t divisor = AttackGateDivisor()) {
             /* test switch only (S4REBUILD_ATTACK_GATE_DIV): both gates, the next time and the record's time, are divided */
@@ -154,121 +156,121 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Tick(CAIAgentDarkTribeAttack *s
             return 0;
         if (static_cast<int32_t>(now) <= limit)
             return 0;
-        if (!S4R_CAIAgentDarkTribeAttack_HasCountedNode(self))
+        if (!HasCountedNode())
             return 0;
         S4R_Trace(AI_DT_ATTACK_TRACE_IDLE_CHECK, p);
-        S4R_CAIAgentDarkTribeAttack_SetCandidate(self, 0, 1, 0);
+        SetCandidate(0, 1, 0);
         return AI_DT_ATTACK_RESULT_START;
     }
     case AI_DT_ATTACK_STATE_CHECK: {
         /* the original stores this flag as a byte and passes it to the finder as a dword, whose upper bytes it never writes
            (BUGS.md 115); the rebuild passes a clean 0 or 1, not the stale upper bytes */
-        uint32_t flag = S4R_CAIAgentDarkTribeAttack_HasKindNode(self, 0) ? 1u : 0u;
-        if (!S4R_CAIAgentDarkTribeAttack_HasCountedNode(self))
+        uint32_t flag = HasKindNode(0) ? 1u : 0u;
+        if (!HasCountedNode())
             return 0;
-        self->posX = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xF8);
-        self->posY = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xFC);
-        if (!AI_DT_ATTACK_FINDER_CALL(AI_DT_ATTACK_FINDER, p, self->valueA, &self->posX, &self->posY, flag))
+        this->posX = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xF8);
+        this->posY = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xFC);
+        if (!AI_DT_ATTACK_FINDER_CALL(AI_DT_ATTACK_FINDER, p, this->valueA, &this->posX, &this->posY, flag))
             return 0;
         if (flag != 0) {
-            if (!S4R_CAIAgentDarkTribeAttack_BucketsReady(self))
+            if (!BucketsReady())
                 return 0;
-            self->targets = static_cast<uint32_t>(FUN_005020F0_Targets(self, 1));
-            if (static_cast<int32_t>(self->targets) <= 0)
+            this->targets = static_cast<uint32_t>(FUN_005020F0_Targets(this, 1));
+            if (static_cast<int32_t>(this->targets) <= 0)
                 return 0;
             S4R_Trace(AI_DT_ATTACK_TRACE_MK_CHECK_WAIT, p);
-            self->state = AI_DT_ATTACK_STATE_WAIT;
+            this->state = AI_DT_ATTACK_STATE_WAIT;
             return 0;
         }
-        if (static_cast<int32_t>(S4R_CAIAgentDarkTribeAttack_OrderLinked(self)) <= 0) {
+        if (static_cast<int32_t>(OrderLinked()) <= 0) {
             S4R_Trace(AI_DT_ATTACK_TRACE_CHECK_ABORTED, p);
-            return ResetAttack(self);
+            return Reset();
         }
         S4R_Trace(AI_DT_ATTACK_TRACE_CHECK_WAIT, p);
-        S4R_CAIAgentDarkTribeAttack_SetFlagByMode(self, AI_DT_ATTACK_MODE_THREE);
-        self->state = AI_DT_ATTACK_STATE_WAIT;
+        SetFlagByMode(AI_DT_ATTACK_MODE_THREE);
+        this->state = AI_DT_ATTACK_STATE_WAIT;
         return 0;
     }
     case AI_DT_ATTACK_STATE_WAIT: {
-        if (static_cast<int32_t>(self->targets) > 0 && S4R_CAIAgentDarkTribeAttack_HasKindNode(self, 0)) {
-            if (!S4R_CAIAgentDarkTribeAttack_NodesReady(self))
+        if (static_cast<int32_t>(this->targets) > 0 && HasKindNode(0)) {
+            if (!NodesReady())
                 return 0;
-            S4R_CAIAgentDarkTribeAttack_CountMode8(self, 1);
+            CountMode8(1);
             S4R_Trace(AI_DT_ATTACK_TRACE_MK_WAIT_INIT, p);
-            self->state = AI_DT_ATTACK_STATE_INIT_ATTACK;
+            this->state = AI_DT_ATTACK_STATE_INIT_ATTACK;
             return AI_DT_ATTACK_RESULT_STEP;
         }
-        int32_t flagged = S4R_CAIAgentDarkTribeAttack_CountFlagged(self);
+        int32_t flagged = CountFlagged();
         if (flagged < 0)
             return 0;
-        if (flagged > 0 && S4R_CAIAgentDarkTribeAttack_OrderNine(self) != 0) {
+        if (flagged > 0 && OrderNine() != 0) {
             S4R_Trace(AI_DT_ATTACK_TRACE_WAIT_ATTACK, p);
-            self->state = AI_DT_ATTACK_STATE_ATTACK;
+            this->state = AI_DT_ATTACK_STATE_ATTACK;
             return 0;
         }
         S4R_Trace(AI_DT_ATTACK_TRACE_WAIT_ABORTED, p);
-        return ResetAttack(self);
+        return Reset();
     }
     case AI_DT_ATTACK_STATE_INIT_ATTACK:
-        S4R_CAIAgentDarkTribeAttack_OrderFlagged(self);
+        OrderFlagged();
         S4R_Trace(AI_DT_ATTACK_TRACE_MK_INIT_ATTACK, p);
-        self->state = AI_DT_ATTACK_STATE_ATTACK;
+        this->state = AI_DT_ATTACK_STATE_ATTACK;
         return 0;
     case AI_DT_ATTACK_STATE_ATTACK: {
-        if (static_cast<int32_t>(self->targets) > 0 && S4R_CAIAgentDarkTribeAttack_HasKindNode(self, 0)) {
-            if (FUN_00502840_Check(self) > 0)
+        if (static_cast<int32_t>(this->targets) > 0 && HasKindNode(0)) {
+            if (FUN_00502840_Check(this) > 0)
                 return 0;
-            FUN_005023F0_Original(self, 0, 1);
+            FUN_005023F0_Original(this, 0, 1);
             S4R_Trace(AI_DT_ATTACK_TRACE_MK_ATTACK_WAIT, p);
-            self->state = AI_DT_ATTACK_STATE_WAIT_RETURN;
+            this->state = AI_DT_ATTACK_STATE_WAIT_RETURN;
             return 0;
         }
-        self->targets = 0;
-        if (FUN_00502840_Check(self) > 0)
+        this->targets = 0;
+        if (FUN_00502840_Check(this) > 0)
             return 0;
         S4R_Trace(AI_DT_ATTACK_TRACE_ATTACK_RETURN, p);
-        self->state = AI_DT_ATTACK_STATE_RETURN;
+        this->state = AI_DT_ATTACK_STATE_RETURN;
         return 0;
     }
     case AI_DT_ATTACK_STATE_WAIT_RETURN: {
-        if (static_cast<int32_t>(self->targets) <= 0)
+        if (static_cast<int32_t>(this->targets) <= 0)
             return 0;
-        if (!S4R_CAIAgentDarkTribeAttack_BucketsReady(self))
+        if (!BucketsReady())
             return 0;
-        self->posX = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xF8);
-        self->posY = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xFC);
-        if (FUN_005020F0_Targets(self, 0) != 0) {
+        this->posX = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xF8);
+        this->posY = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xFC);
+        if (FUN_005020F0_Targets(this, 0) != 0) {
             S4R_Trace(AI_DT_ATTACK_TRACE_MK_WAIT_RETURN, p);
         } else {
-            S4R_CAIAgentDarkTribeAttack_OrderMode(self, AI_DT_ATTACK_MODE_TEN);
+            OrderMode(AI_DT_ATTACK_MODE_TEN);
             S4R_Trace(AI_DT_ATTACK_TRACE_WAIT_RETURN_FOOT, p);
         }
-        self->state = AI_DT_ATTACK_STATE_RETURN;
+        this->state = AI_DT_ATTACK_STATE_RETURN;
         return 0;
     }
     case AI_DT_ATTACK_STATE_RETURN: {
-        if (static_cast<int32_t>(self->targets) > 0) {
-            if (!S4R_CAIAgentDarkTribeAttack_NodesReady(self))
+        if (static_cast<int32_t>(this->targets) > 0) {
+            if (!NodesReady())
                 return 0;
             S4R_Trace(AI_DT_ATTACK_TRACE_MK_FINISHED, p);
-            S4R_CAIAgentDarkTribeAttack_CountMode8(self, 0);
-            self->state = AI_DT_ATTACK_STATE_FINISHED;
+            CountMode8(0);
+            this->state = AI_DT_ATTACK_STATE_FINISHED;
             return AI_DT_ATTACK_RESULT_STEP;
         }
-        if (S4R_CAIAgentDarkTribeAttack_CountFlagged(self) < 0)
+        if (CountFlagged() < 0)
             return 0;
         S4R_Trace(AI_DT_ATTACK_TRACE_FINISHED_FOOT, p);
-        return ResetAttack(self);
+        return Reset();
     }
     default:
         break;
     }
 
     /* state 7 (Finished): the reset, then the orders of the mode 0xA nodes (and of their links) */
-    S4R_CAIAgentDarkTribeAttack_ClearFlags(self);
-    S4R_CAIAgentDarkTribeAttack_Init(self);
-    self->posX = 0;
-    self->posY = 0;
+    ClearFlags();
+    Init();
+    this->posX = 0;
+    this->posY = 0;
     SAIOwnerIterator it;
     it.Begin(static_cast<uint8_t *>(owner) + AI_OWNER_LIST_BASE, AI_DT_ATTACK_ORDER_BUCKET);
     while (it.Next()) {
@@ -283,4 +285,12 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Tick(CAIAgentDarkTribeAttack *s
         }
     }
     return 0;
+}
+
+} /* namespace game::ai */
+
+/* the hook thunks: the entry points keep their names and calling conventions and call the members */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Tick(CAIAgentDarkTribeAttack *self, uint32_t arg1, uint32_t arg2)
+{
+    return self->Tick(arg1, arg2);
 }

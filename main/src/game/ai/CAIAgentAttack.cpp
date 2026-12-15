@@ -37,100 +37,149 @@ using game::ai::stream::StreamWriteTag;
 #define AI_ATTACK_TAG_FIELDS 0xA59F4002u   /* before the nine counters and the ten dwords of the fields */
 #define AI_ATTACK_TAG_END    0xA59F4001u   /* the end of the part */
 
+namespace game::ai {
 /* 0x503540 (ret 0): the constructor (thiscall, no arguments; the original's EH frame for the Init call is not
    reproduced: Init cannot throw). The base constructor stores the base vtable first, so this one stores its own
    vtable next (the vptr rule), then the owner and the start values. */
+CAIAgentAttack *CAIAgentAttack::Ctor()
+{
+    S4R_CAIAgent_Ctor(this, AI_ATTACK_NAME);
+    this->vtable = AI_VTABLE_CAIAGENTATTACK;
+    this->owner = nullptr;
+    Init();
+    return this;
+}
+} /* namespace game::ai */
+
 CAIAgentAttack *CC_THISCALL S4R_CAIAgentAttack_Ctor(CAIAgentAttack *self)
 {
-    S4R_CAIAgent_Ctor(self, AI_ATTACK_NAME);
-    self->vtable = AI_VTABLE_CAIAGENTATTACK;
-    self->owner = nullptr;
-    S4R_CAIAgentAttack_Init(self);
-    return self;
+    return self->Ctor();
 }
 
+namespace game::ai {
 /* 0x5035C0 (ret 0): the body. The original jumps to the base body (0x5030F0), which sets the base vtable and leaves
    the scheduler's list; the same call here. */
+void CAIAgentAttack::DtorBody()
+{
+    S4R_CAIAgent_DtorBody(this);
+}
+} /* namespace game::ai */
+
 void CC_THISCALL S4R_CAIAgentAttack_DtorBody(CAIAgentAttack *self)
 {
-    S4R_CAIAgent_DtorBody(self);
+    self->DtorBody();
 }
 
+namespace game::ai {
 /* 0x5035A0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
+CAIAgentAttack *CAIAgentAttack::DeletingDtor(uint32_t flags)
+{
+    DtorBody();
+    if (flags & 1)
+        game_delete(this);
+    return this;
+}
+} /* namespace game::ai */
+
 CAIAgentAttack *CC_THISCALL S4R_CAIAgentAttack_DeletingDtor(CAIAgentAttack *self, uint32_t flags)
 {
-    S4R_CAIAgentAttack_DtorBody(self);
-    if (flags & 1)
-        game_delete(self);
-    return self;
+    return self->DeletingDtor(flags);
 }
 
+namespace game::ai {
 /* 0x5037D0 (ret 0, thiscall: this = the agent): Init. The state, the step and the strength start at zero; one draw of
    the AI's generator gives the next time (g_aiTickValue + 0x200 + 0 to 127) and the chance is 0x51E; the reset of the
    target and the count (0x503820) ends it (the original's tail jump). */
+void CAIAgentAttack::Init()
+{
+    this->state = 0;
+    this->step = 0;
+    this->strengthNeeded = 0;
+    const uint32_t draw = AIRandom().Next();
+    this->chance = 0x51E;
+    this->nextTime = (draw & 0x7F) + 0x200 + AI_GAME_TICK;
+    Reset();
+}
+} /* namespace game::ai */
+
 void CC_THISCALL S4R_CAIAgentAttack_Init(CAIAgentAttack *self)
 {
-    self->state = 0;
-    self->step = 0;
-    self->strengthNeeded = 0;
-    const uint32_t draw = AIRandom().Next();
-    self->chance = 0x51E;
-    self->nextTime = (draw & 0x7F) + 0x200 + AI_GAME_TICK;
-    S4R_CAIAgentAttack_Reset(self);
+    self->Init();
 }
 
+namespace game::ai {
 /* 0x503820 (ret 0, thiscall): Reset. The target player, the second target and the field 0x44 and the count are zeroed. */
+void CAIAgentAttack::Reset()
+{
+    this->targetPlayer = 0;
+    this->targetB = 0;
+    this->field44 = 0;
+    this->countLo = 0;
+    this->countHi = 0;
+}
+} /* namespace game::ai */
+
 void CC_THISCALL S4R_CAIAgentAttack_Reset(CAIAgentAttack *self)
 {
-    self->targetPlayer = 0;
-    self->targetB = 0;
-    self->field44 = 0;
-    self->countLo = 0;
-    self->countHi = 0;
+    self->Reset();
 }
 
+namespace game::ai {
 /* 0x5035D0 (ret 8): slot 3, the load (stdcall: the agent, the stream). The original first runs Init (0x5037D0), then
    reads the tag 0xA59F4000, the index (1, min 1, max 1), the base's part (0x503110), the tag 0xA59F4002, the state (an
    index from 0 to 3), nine dwords into +0x2C to +0x4C, and the tag 0xA59F4001. */
-void CC_STDCALL S4R_CAIAgentAttack_Load(CAIAgentAttack *self, void *stream)
+void CAIAgentAttack::Load(void *stream)
 {
-    S4R_CAIAgentAttack_Init(self);
+    Init();
     StreamReadDwordExpect(stream, AI_ATTACK_TAG_BEGIN);
     StreamReadIndex(stream, 1, 1);
-    S4R_CAIAgent_Load(self, stream);
+    S4R_CAIAgent_Load(this, stream);
     StreamReadDwordExpect(stream, AI_ATTACK_TAG_FIELDS);
-    self->state = StreamReadIndex(stream, 0, 3);
-    self->step = StreamReadDword(stream);
-    self->strengthNeeded = StreamReadDword(stream);
-    self->nextTime = StreamReadDword(stream);
-    self->chance = StreamReadDword(stream);
-    self->targetPlayer = StreamReadDword(stream);
-    self->targetB = StreamReadDword(stream);
-    self->field44 = StreamReadDword(stream);
-    self->countLo = StreamReadDword(stream);
-    self->countHi = StreamReadDword(stream);
+    this->state = StreamReadIndex(stream, 0, 3);
+    this->step = StreamReadDword(stream);
+    this->strengthNeeded = StreamReadDword(stream);
+    this->nextTime = StreamReadDword(stream);
+    this->chance = StreamReadDword(stream);
+    this->targetPlayer = StreamReadDword(stream);
+    this->targetB = StreamReadDword(stream);
+    this->field44 = StreamReadDword(stream);
+    this->countLo = StreamReadDword(stream);
+    this->countHi = StreamReadDword(stream);
     StreamReadDwordExpect(stream, AI_ATTACK_TAG_END);
 }
+} /* namespace game::ai */
 
+void CC_STDCALL S4R_CAIAgentAttack_Load(CAIAgentAttack *self, void *stream)
+{
+    self->Load(stream);
+}
+
+namespace game::ai {
 /* 0x503680 (ret 8): slot 4, the save (stdcall: the agent, the stream). Writes the tag 0xA59F4000, the value 1, the base's
    part (0x503160), the tag 0xA59F4002, the state and the nine fields (ten dwords in all), and the tag 0xA59F4001. */
-void CC_STDCALL S4R_CAIAgentAttack_Save(CAIAgentAttack *self, void *stream)
+void CAIAgentAttack::Save(void *stream)
 {
     StreamWriteTag(stream, AI_ATTACK_TAG_BEGIN);
     StreamWriteDword(stream, 1);
-    S4R_CAIAgent_Save(self, stream);
+    S4R_CAIAgent_Save(this, stream);
     StreamWriteTag(stream, AI_ATTACK_TAG_FIELDS);
-    StreamWriteDword(stream, self->state);
-    StreamWriteDword(stream, self->step);
-    StreamWriteDword(stream, self->strengthNeeded);
-    StreamWriteDword(stream, self->nextTime);
-    StreamWriteDword(stream, self->chance);
-    StreamWriteDword(stream, self->targetPlayer);
-    StreamWriteDword(stream, self->targetB);
-    StreamWriteDword(stream, self->field44);
-    StreamWriteDword(stream, self->countLo);
-    StreamWriteDword(stream, self->countHi);
+    StreamWriteDword(stream, this->state);
+    StreamWriteDword(stream, this->step);
+    StreamWriteDword(stream, this->strengthNeeded);
+    StreamWriteDword(stream, this->nextTime);
+    StreamWriteDword(stream, this->chance);
+    StreamWriteDword(stream, this->targetPlayer);
+    StreamWriteDword(stream, this->targetB);
+    StreamWriteDword(stream, this->field44);
+    StreamWriteDword(stream, this->countLo);
+    StreamWriteDword(stream, this->countHi);
     StreamWriteTag(stream, AI_ATTACK_TAG_END);
+}
+} /* namespace game::ai */
+
+void CC_STDCALL S4R_CAIAgentAttack_Save(CAIAgentAttack *self, void *stream)
+{
+    self->Save(stream);
 }
 
 /* a field of an object at a byte offset (the owner and the player object are not rebuilt types) */
@@ -153,6 +202,7 @@ static uint32_t *PlayerRecordOf(uint32_t p)
     return *reinterpret_cast<uint32_t **>(static_cast<uintptr_t>(AI_PLAYER_RECORD_TABLE) + p * AI_PLAYER_RECORD_STRIDE);
 }
 
+namespace game::ai {
 /* 0x504020 (slot 1, ret 8, thiscall; the two stack arguments are not read: the tick reads the game tick itself). The
    state machine of the attack, by the state of the agent:
    - 0 (wait): the record P of the player must have a count above 0; the game tick must be above nextTime and above
@@ -164,65 +214,71 @@ static uint32_t *PlayerRecordOf(uint32_t p)
    - 2: CheckTarget(1), ProcessNodes: above 0 stays; otherwise the mode 4 nodes are removed and the agent inits.
    - 3: CheckTarget(1) and NotifyMode3Nodes above 0 goes to state 2; otherwise the mode 3 nodes are removed and it inits.
    - other states: Init. */
-uint32_t CC_THISCALL S4R_CAIAgentAttack_Tick(CAIAgentAttack *self, uint32_t now, uint32_t arg2)
+uint32_t CAIAgentAttack::Tick(uint32_t now, uint32_t arg2)
 {
     (void)now;
     (void)arg2;
-    uint32_t p = OwnerPlayerIndex(self->owner);
+    uint32_t p = OwnerPlayerIndex(this->owner);
     uint32_t *rec = PlayerRecordOf(p);
-    switch (self->state) {
+    switch (this->state) {
     case 0: {
         int32_t count = static_cast<int32_t>(rec[AI_PLAYER_REC_COUNT]);
         if (count < 1)
             return 0;
-        if (AI_GAME_TICK <= self->nextTime)
+        if (AI_GAME_TICK <= this->nextTime)
             return 0;
         if (AI_GAME_TICK <= rec[AI_PLAYER_REC_TIME] * AI_PLAYER_TIME_FACTOR)
             return 0;
-        if (AIRandom().Next() < self->chance) {
+        if (AIRandom().Next() < this->chance) {
             const uint32_t draw = AIRandom().Next();
             uint32_t threshold = (rec[AI_PLAYER_REC_CHANCE] << 16) / 100u;
             uint32_t kind = (draw < threshold) ? 1u : 2u;
-            if ((kind == 1 || count > 1) && S4R_CAIAgentAttack_FindTarget(self, 0, kind) &&
-                FUN_00503B00_AssignAttackers(self, kind == 1)) {
-                self->state = 1;
+            if ((kind == 1 || count > 1) && FindTarget(0, kind) &&
+                FUN_00503B00_AssignAttackers(this, kind == 1)) {
+                this->state = 1;
                 return 0;
             }
         }
-        if (self->chance < 0x28F5)
-            self->chance += 0x51E;
+        if (this->chance < 0x28F5)
+            this->chance += 0x51E;
         return ((AIRandom().Step() >> 4) & 0x100000u) + 0x200000u;
     }
     case 1:
-        if (S4R_CAIAgentAttack_CheckTarget(self, 1)) {
-            int32_t r = S4R_CAIAgentAttack_CountMode3Nodes(self);
+        if (CheckTarget(1)) {
+            int32_t r = CountMode3Nodes();
             if (r != 0) {
                 if (r < 0)
                     return 0;
-                self->state = 3;
+                this->state = 3;
                 return 0;
             }
         }
         break;
     case 2:
-        S4R_CAIAgentAttack_CheckTarget(self, 1);
-        if (S4R_CAIAgentAttack_ProcessNodes(self) > 0)
+        CheckTarget(1);
+        if (ProcessNodes() > 0)
             return 0;
-        S4R_CAIAgentAttack_RemoveNodesOfMode(self, 4);
-        S4R_CAIAgentAttack_Init(self);
+        RemoveNodesOfMode(4);
+        Init();
         return 0;
     case 3:
-        if (S4R_CAIAgentAttack_CheckTarget(self, 1) && S4R_CAIAgentAttack_NotifyMode3Nodes(self) > 0) {
-            self->state = 2;
+        if (CheckTarget(1) && NotifyMode3Nodes() > 0) {
+            this->state = 2;
             return 0;
         }
         break;
     default:
-        S4R_CAIAgentAttack_Init(self);
+        Init();
         return 0;
     }
     /* the break of states 1 and 3: the mode 3 nodes are removed, then the agent inits */
-    S4R_CAIAgentAttack_RemoveNodesOfMode(self, 3);
-    S4R_CAIAgentAttack_Init(self);
+    RemoveNodesOfMode(3);
+    Init();
     return 0;
+}
+} /* namespace game::ai */
+
+uint32_t CC_THISCALL S4R_CAIAgentAttack_Tick(CAIAgentAttack *self, uint32_t now, uint32_t arg2)
+{
+    return self->Tick(now, arg2);
 }

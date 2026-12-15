@@ -14,6 +14,14 @@ class CAIAgentDarkTribeSquadManager : public CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object; set by 0x511040 */
     uint32_t        phase;           /* +0x28: 0 to 7; the tick switches on it (1, 3, 5, 6) and adds one each tick (and 0x7) */
+
+    /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */
+    void DtorBody();  /* 0x5114E0 (ret 0) */
+    CAIAgentDarkTribeSquadManager *DeletingDtor(uint32_t flags);  /* 0x5114C0 (slot 0, ret 4) */
+    void AttachMembers(uint32_t slot, uint32_t typeArg, uint32_t limit);  /* 0x5049A0 (ret 0xC) */
+    void LinkNodes(uint32_t slot);  /* 0x504A80 (ret 4) */
+    void MarkObjects(uint32_t kind, uint32_t slot);  /* 0x504B00 (ret 8) */
+    uint32_t Tick(uint32_t time, uint32_t arg2);  /* 0x504B80 (slot 1, ret 8) */
 };
 }
 

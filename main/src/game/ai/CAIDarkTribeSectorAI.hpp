@@ -13,6 +13,10 @@
 namespace game::ai {
 class CAIDarkTribeSectorAI {
 public:
+    /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
+    void Load(void *stream);                                             /* 0x5116B0 (slot 5), ret 8 */
+    void Save(void *stream);                                             /* 0x511780 (slot 6), ret 8 */
+
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer); Load uses vtable slot 3 and
        Save uses slot 4 for each of them */
     enum : uint32_t {

@@ -13,6 +13,10 @@
 namespace game::ai {
 class CAIDarkTribePlayerAI {
 public:
+    /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
+    void Load(void *stream);                                             /* 0x50D790 (slot 0), ret 8 */
+    void Save(void *stream);                                             /* 0x50D840 (slot 1), ret 8 */
+
     uint32_t vptr;          /* +0x00: the vtable 0x5F6A90 */
     uint8_t  base04[0x40];  /* +0x04: the base's fields as far as the rebuilt code does not use them */
     int32_t  count;         /* +0x44: the number of list objects */

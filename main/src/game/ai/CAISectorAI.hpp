@@ -13,6 +13,14 @@
 namespace game::ai {
 class CAISectorAI {
 public:
+    /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
+    void Load(void *stream);                                             /* 0x5101D0 (slot 5), ret 8 */
+    void Save(void *stream);                                             /* 0x510270 (slot 6), ret 8 */
+    void Slot2(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t *out); /* 0x5104C0 (slot 2, ret 0x14) */
+    uint32_t Slot3(uint32_t a, uint32_t b, uint32_t c);                  /* 0x5104E0 (slot 3, ret 0xC) */
+    static void Slot0(void *p);                                          /* 0x510410 (slot 0, ret 4): deleting helper, calls p->vtable[4](1) when p is not null */
+    CAISectorAI *ScalarDtor(uint32_t flags);                            /* 0x5101B0 (slot 4, ret 4) */
+
     uint32_t vptr;          /* +0x00: the vtable 0x5F7060 */
     uint8_t  pad04[0x4];    /* +0x04: not used by the rebuilt code */
     uint8_t  sub08[0x18];   /* +0x08: an embedded sub-object (its own vptr at +0x08; its vt slot 0 is Load's call, slot 1 Save's) */

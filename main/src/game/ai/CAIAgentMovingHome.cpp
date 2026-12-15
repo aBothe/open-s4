@@ -19,20 +19,22 @@
 
 using game::ai::CAIAgentMovingHome;
 
+namespace game::ai {
 /* 0x512BF0 (ret 0): the body. The original jumps to the base body (0x5030F0). */
-void CC_THISCALL S4R_CAIAgentMovingHome_DtorBody(CAIAgentMovingHome *self)
+void CAIAgentMovingHome::DtorBody()
 {
-    S4R_CAIAgent_DtorBody(self);
+    CAIAgent::DtorBody();
 }
 
 /* 0x512BD0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentMovingHome *CC_THISCALL S4R_CAIAgentMovingHome_DeletingDtor(CAIAgentMovingHome *self, uint32_t flags)
+CAIAgentMovingHome *CAIAgentMovingHome::DeletingDtor(uint32_t flags)
 {
-    S4R_CAIAgentMovingHome_DtorBody(self);
+    DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
 }
+} /* namespace game::ai */
 
 /* ---- the tick (slot 1, 0x506580) ----
    The tick is the "go home" check of the owner's groups: an entry (a group of units, kind 3) whose chain of members is not on
@@ -63,14 +65,15 @@ uint32_t PackedCell(uint32_t packed)
 
 } /* namespace */
 
+namespace game::ai {
 /* 0x506580 (ret 8): slot 1, the tick. Returns 0 after the list walk; with no owner count it returns ((+8) * 5 << 13) | 1. */
-uint32_t CC_THISCALL S4R_CAIAgentMovingHome_Tick(CAIAgentMovingHome *self, uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentMovingHome::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    uint8_t *owner = MHField<uint8_t *>(self, 0x24);
+    uint8_t *owner = MHField<uint8_t *>(this, 0x24);
     if (MHField<uint32_t>(owner, 0x98) == 0)
-        return ((MHField<uint32_t>(self, 8) * 5) << 13) | 1;
+        return ((MHField<uint32_t>(this, 8) * 5) << 13) | 1;
 
     uint8_t *entry = MHField<uint8_t *>(owner, 0xCC);
     if (entry == nullptr)
@@ -110,3 +113,9 @@ uint32_t CC_THISCALL S4R_CAIAgentMovingHome_Tick(CAIAgentMovingHome *self, uint3
     }
     return 0;
 }
+} /* namespace game::ai */
+
+/* hook entry points: thin thunks to the members */
+void CC_THISCALL S4R_CAIAgentMovingHome_DtorBody(CAIAgentMovingHome *self) { self->DtorBody(); }
+CAIAgentMovingHome *CC_THISCALL S4R_CAIAgentMovingHome_DeletingDtor(CAIAgentMovingHome *self, uint32_t flags) { return self->DeletingDtor(flags); }
+uint32_t CC_THISCALL S4R_CAIAgentMovingHome_Tick(CAIAgentMovingHome *self, uint32_t arg1, uint32_t arg2) { return self->Tick(arg1, arg2); }

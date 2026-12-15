@@ -13,6 +13,13 @@ namespace game::ai {
 class CAIAgentDarkTribeRecruitment : public CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object (its player index at owner+4 -> +0xC); set by 0x511040 */
+
+    /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */
+    void DtorBody();  /* 0x511440 (ret 0) */
+    CAIAgentDarkTribeRecruitment *DeletingDtor(uint32_t flags);  /* 0x511420 (slot 0, ret 4) */
+    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x504640 (slot 1, ret 8) */
+    /* 0x5048E0 (cdecl, six arguments, ret 0): the scale of the recruitment (no use of the object) */
+    static int32_t Scale(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6);
 };
 }
 

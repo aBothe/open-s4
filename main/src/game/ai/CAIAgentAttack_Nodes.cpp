@@ -64,13 +64,14 @@ static void RemoveOwnerNode(void *owner, SAIOwnerNode *node)
     FUN_00513E90_RemoveNode(owner, node);
 }
 
+namespace game::ai {
 /* 0x503CF0 (ret 0, thiscall): CountMode3Nodes. Counts the nodes of the owner's list with the mode 3 (flags & 0xFF0 == 0x30).
    A counted node whose +0x37 is 2 gives -1 at once; otherwise the count is the result. */
-int32_t CC_THISCALL S4R_CAIAgentAttack_CountMode3Nodes(CAIAgentAttack *self)
+int32_t CAIAgentAttack::CountMode3Nodes()
 {
     int32_t count = 0;
     SAIOwnerIterator it;
-    BeginOwnerList(&it, self->owner);
+    BeginOwnerList(&it, this->owner);
     while (it.Next()) {
         while ((it.cur->flags & AI_NODE_MODE_MASK) != AI_NODE_MODE_MODE3) {
             if (!it.Next())
@@ -82,12 +83,19 @@ int32_t CC_THISCALL S4R_CAIAgentAttack_CountMode3Nodes(CAIAgentAttack *self)
     }
     return count;
 }
+} /* namespace game::ai */
 
+int32_t CC_THISCALL S4R_CAIAgentAttack_CountMode3Nodes(CAIAgentAttack *self)
+{
+    return self->CountMode3Nodes();
+}
+
+namespace game::ai {
 /* 0x503D50 (ret 4, thiscall, one argument: the mode): RemoveNodesOfMode. Every node of the owner's list whose mode
    ((flags >> 4) & 0xFF) is the argument is removed from the list (0x513E90, this = the owner). */
-void CC_THISCALL S4R_CAIAgentAttack_RemoveNodesOfMode(CAIAgentAttack *self, uint32_t mode)
+void CAIAgentAttack::RemoveNodesOfMode(uint32_t mode)
 {
-    void *owner = self->owner;
+    void *owner = this->owner;
     SAIOwnerIterator it;
     BeginOwnerList(&it, owner);
     while (it.Next()) {
@@ -98,23 +106,36 @@ void CC_THISCALL S4R_CAIAgentAttack_RemoveNodesOfMode(CAIAgentAttack *self, uint
         RemoveOwnerNode(owner, it.cur);
     }
 }
+} /* namespace game::ai */
 
+void CC_THISCALL S4R_CAIAgentAttack_RemoveNodesOfMode(CAIAgentAttack *self, uint32_t mode)
+{
+    self->RemoveNodesOfMode(mode);
+}
+
+namespace game::ai {
 /* 0x503DB0 (ret 0, thiscall): NotifyMode3Nodes. Every node with the mode 3 is counted and its order (slot 8, 4, the
    agent's target player, 0) is given. Returns the count. */
-int32_t CC_THISCALL S4R_CAIAgentAttack_NotifyMode3Nodes(CAIAgentAttack *self)
+int32_t CAIAgentAttack::NotifyMode3Nodes()
 {
     int32_t count = 0;
     SAIOwnerIterator it;
-    BeginOwnerList(&it, self->owner);
+    BeginOwnerList(&it, this->owner);
     while (it.Next()) {
         while ((it.cur->flags & AI_NODE_MODE_MASK) != AI_NODE_MODE_MODE3) {
             if (!it.Next())
                 return count;
         }
         ++count;
-        AI_NODE_ORDER(it.cur, AI_NODE_ORDER_NOTIFY, self->targetPlayer, 0);
+        AI_NODE_ORDER(it.cur, AI_NODE_ORDER_NOTIFY, this->targetPlayer, 0);
     }
     return count;
+}
+} /* namespace game::ai */
+
+int32_t CC_THISCALL S4R_CAIAgentAttack_NotifyMode3Nodes(CAIAgentAttack *self)
+{
+    return self->NotifyMode3Nodes();
 }
 
 /* 0x503E60 (stdcall, three arguments: the node, the range and the out pointer; ret 0xC): FindNodeNear. The out value is
@@ -137,6 +158,7 @@ uint8_t CC_STDCALL S4R_CAIAgentAttack_FindNodeNear(void *node, uint32_t range, i
     return *out > 0 ? 1 : 0;
 }
 
+namespace game::ai {
 /* 0x503EE0 (ret 0, thiscall): ProcessNodes. Walks the owner's list (+0xCC); the nodes with the mode 4 whose key (slot 4
    with 2) is above 0 are handled, the others are removed. A handled node with its +0x37 of 2 is drawn against the game
    tick (one draw: its value (0x7F range) plus its last time plus 0xB9 must be below the tick, else it is skipped). Its
@@ -144,10 +166,10 @@ uint8_t CC_STDCALL S4R_CAIAgentAttack_FindNodeNear(void *node, uint32_t range, i
    removes the node. Otherwise its order (slot 8, 4, target, 0) is given unless the node already holds the target with
    the mode 4, no bit 0x4000000 and a last time less than 1000 ticks before. The result is the number of nodes handled
    (the removed ones are not counted). */
-int32_t CC_THISCALL S4R_CAIAgentAttack_ProcessNodes(CAIAgentAttack *self)
+int32_t CAIAgentAttack::ProcessNodes()
 {
     uint32_t now = AI_GAME_TICK;
-    void *owner = self->owner;
+    void *owner = this->owner;
     SAIOwnerIterator it;
     BeginOwnerList(&it, owner);
     int32_t handled = 0;
@@ -177,7 +199,7 @@ int32_t CC_THISCALL S4R_CAIAgentAttack_ProcessNodes(CAIAgentAttack *self)
 
         int32_t found = 0;
         int32_t target = S4R_CAIAgentAttack_FindNodeNear(node, AI_FIND_RANGE, &found) ? found
-                                                                    : static_cast<int32_t>(self->targetPlayer);
+                                                                    : static_cast<int32_t>(this->targetPlayer);
         if (target <= 0) {
             --handled;
             RemoveOwnerNode(owner, node);
@@ -190,4 +212,10 @@ int32_t CC_THISCALL S4R_CAIAgentAttack_ProcessNodes(CAIAgentAttack *self)
         if (!notified)
             AI_NODE_ORDER(node, AI_NODE_ORDER_NOTIFY, static_cast<uint32_t>(target), 0);
     }
+}
+} /* namespace game::ai */
+
+int32_t CC_THISCALL S4R_CAIAgentAttack_ProcessNodes(CAIAgentAttack *self)
+{
+    return self->ProcessNodes();
 }

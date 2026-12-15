@@ -130,39 +130,61 @@ static T &AIField(void *base, uint32_t offset)
     return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
 }
 
+namespace game::ai {
 /* 0x505A60 (ret 0): the constructor (thiscall, no arguments). The base constructor stores the base vtable first, so this
    one stores its own vtable next; the owner and the field at +0x28 start at zero. */
+CAIAgentIntruderCombat *CAIAgentIntruderCombat::Ctor()
+{
+    S4R_CAIAgent_Ctor(this, AI_INTRUDER_NAME);
+    this->vtable = AI_VTABLE_CAIAGENTINTRUDERCOMBAT;
+    this->owner = nullptr;
+    this->kindIndex = 0;
+    return this;
+}
+} /* namespace game::ai */
+
 CAIAgentIntruderCombat *CC_THISCALL S4R_CAIAgentIntruderCombat_Ctor(CAIAgentIntruderCombat *self)
 {
-    S4R_CAIAgent_Ctor(self, AI_INTRUDER_NAME);
-    self->vtable = AI_VTABLE_CAIAGENTINTRUDERCOMBAT;
-    self->owner = nullptr;
-    self->kindIndex = 0;
-    return self;
+    return self->Ctor();
 }
 
+namespace game::ai {
 /* 0x505AA0 (ret 0): the body. The original jumps to the base body (0x5030F0). */
+void CAIAgentIntruderCombat::DtorBody()
+{
+    S4R_CAIAgent_DtorBody(this);
+}
+} /* namespace game::ai */
+
 void CC_THISCALL S4R_CAIAgentIntruderCombat_DtorBody(CAIAgentIntruderCombat *self)
 {
-    S4R_CAIAgent_DtorBody(self);
+    self->DtorBody();
 }
 
+namespace game::ai {
 /* 0x505A80 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
+CAIAgentIntruderCombat *CAIAgentIntruderCombat::DeletingDtor(uint32_t flags)
+{
+    DtorBody();
+    if (flags & 1)
+        game_delete(this);
+    return this;
+}
+} /* namespace game::ai */
+
 CAIAgentIntruderCombat *CC_THISCALL S4R_CAIAgentIntruderCombat_DeletingDtor(CAIAgentIntruderCombat *self, uint32_t flags)
 {
-    S4R_CAIAgentIntruderCombat_DtorBody(self);
-    if (flags & 1)
-        game_delete(self);
-    return self;
+    return self->DeletingDtor(flags);
 }
 
+namespace game::ai {
 /* 0x505BE0 (ret 4): sends the object 'id' to a free place near its own position (the default place of the owner, +0xF8
    and +0xFC, is used when the search finds nothing). The search 0x51DA40 looks for free places around the object's
    position with the player's bit as the mask; the place it finds is 0x508AB0 of the first result. The object is then
    placed by 0x5085F0 with the flag 0. Called by the tick for each slot without a flag. */
-void CC_THISCALL S4R_CAIAgentIntruderCombat_SendToFreePlace(CAIAgentIntruderCombat *self, uint32_t id)
+void CAIAgentIntruderCombat::SendToFreePlace(uint32_t id)
 {
-    uint8_t *owner = static_cast<uint8_t *>(self->owner);
+    uint8_t *owner = static_cast<uint8_t *>(this->owner);
     uint32_t playerId = AIField<uint32_t>(AIField<void *>(owner, AI_OWNER_PLAYER_DATA), AI_PLAYER_INDEX);
     uint32_t x = AIField<uint32_t>(owner, AI_OWNER_DEFAULT_X);
     int32_t y = AIField<int32_t>(owner, AI_OWNER_DEFAULT_Y);
@@ -178,19 +200,33 @@ void CC_THISCALL S4R_CAIAgentIntruderCombat_SendToFreePlace(CAIAgentIntruderComb
     }
     FUN_005085F0_Place(id, static_cast<int32_t>(x), y, 0);
 }
+} /* namespace game::ai */
 
-/* 0x505C70 (ret 0): the next kind of the scan. The index (+0x28) counts up to 5 and wraps to 0; the kind is read from the
-   table at 0x65E760, and the scan (ScanKind) runs with it. Its result is the number of attacks of that scan. */
-uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_NextScan(CAIAgentIntruderCombat *self)
+void CC_THISCALL S4R_CAIAgentIntruderCombat_SendToFreePlace(CAIAgentIntruderCombat *self, uint32_t id)
 {
-    uint32_t index = self->kindIndex + 1;
-    self->kindIndex = index;
-    if (index > 5) {
-        self->kindIndex = 0;
-    }
-    return S4R_CAIAgentIntruderCombat_ScanKind(self, AI_INTRUDER_KIND_TABLE[self->kindIndex]);
+    self->SendToFreePlace(id);
 }
 
+namespace game::ai {
+/* 0x505C70 (ret 0): the next kind of the scan. The index (+0x28) counts up to 5 and wraps to 0; the kind is read from the
+   table at 0x65E760, and the scan (ScanKind) runs with it. Its result is the number of attacks of that scan. */
+uint32_t CAIAgentIntruderCombat::NextScan()
+{
+    uint32_t index = this->kindIndex + 1;
+    this->kindIndex = index;
+    if (index > 5) {
+        this->kindIndex = 0;
+    }
+    return ScanKind(AI_INTRUDER_KIND_TABLE[this->kindIndex]);
+}
+} /* namespace game::ai */
+
+uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_NextScan(CAIAgentIntruderCombat *self)
+{
+    return self->NextScan();
+}
+
+namespace game::ai {
 /* 0x505CA0 (ret 4): the scan of one kind. An iterator over the units of 'kind' of the player (0x509A40 and 0x509A90) gives
    each unit 'id' with its position (0x5082E0). When the position is valid for the player (0x51DD10 >= 0):
    - the nearest slot without a flag is found (its distance 0x5080A0; the list is the slot list of the owner, +0x964);
@@ -201,9 +237,9 @@ uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_NextScan(CAIAgentIntruderCombat 
      searched for the nearest member of type 2 (0x5084E0 gives its type and position; a member closer than 0x1E or the fifth
      member ends the group); the nearest is added to the slot list (0x514870 with mode 1) and updated as above.
    The result is the number of counted attacks. */
-uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_ScanKind(CAIAgentIntruderCombat *self, uint32_t kind)
+uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
 {
-    uint8_t *owner = static_cast<uint8_t *>(self->owner);
+    uint8_t *owner = static_cast<uint8_t *>(this->owner);
     SAIIntruderSlotList *slots = reinterpret_cast<SAIIntruderSlotList *>(owner + AI_OWNER_SLOTS);
     uint32_t playerId = AIField<uint32_t>(AIField<void *>(owner, AI_OWNER_PLAYER_DATA), AI_PLAYER_INDEX);
 
@@ -298,18 +334,25 @@ uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_ScanKind(CAIAgentIntruderCombat 
     } while (FUN_00509A90_IterNext(&iter, &unitId));
     return attacked;
 }
+} /* namespace game::ai */
 
+uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_ScanKind(CAIAgentIntruderCombat *self, uint32_t kind)
+{
+    return self->ScanKind(kind);
+}
+
+namespace game::ai {
 /* 0x505AB0 (ret 8): slot 1, the tick. Pass 1: each intruder entry (the owner's list at +0x978) with a count that is still
    valid for the player (0x5082F0) and placed (0x51DD10 >= 0) is placed by 0x5085F0 with flag 1 and skipped. Every other
    entry clears its count (when it had one) and is added to the slot list (0x514870 with mode 2); the counter of these is
    taken. Then the counter is reduced by three scan results (NextScan, 0x505C70). Pass 2, when the counter is positive:
    every slot of the slot list with a zero flag is sent to a free place (SendToFreePlace), and the owner is told its id and
    value (0x5084C0, then 0x510460). The result is always 0. */
-uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_Tick(CAIAgentIntruderCombat *self, uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentIntruderCombat::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    uint8_t *owner = static_cast<uint8_t *>(self->owner);
+    uint8_t *owner = static_cast<uint8_t *>(this->owner);
     uint32_t playerId = AIField<uint32_t>(AIField<void *>(owner, AI_OWNER_PLAYER_DATA), AI_PLAYER_INDEX);
     SAIIntruderSlotList *slots = reinterpret_cast<SAIIntruderSlotList *>(owner + AI_OWNER_SLOTS);
 
@@ -336,15 +379,15 @@ uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_Tick(CAIAgentIntruderCombat *sel
         entry = next;
     }
 
-    counter -= S4R_CAIAgentIntruderCombat_NextScan(self);
-    counter -= S4R_CAIAgentIntruderCombat_NextScan(self);
-    counter -= S4R_CAIAgentIntruderCombat_NextScan(self);
+    counter -= NextScan();
+    counter -= NextScan();
+    counter -= NextScan();
 
     if (static_cast<int32_t>(counter) > 0) {
         for (SAIIntruderSlot *slot = slots->head; slot;) {
             SAIIntruderSlot *next = slot->next;
             if (slot->flag == 0) {
-                S4R_CAIAgentIntruderCombat_SendToFreePlace(self, slot->id);
+                SendToFreePlace(slot->id);
                 uint32_t value = FUN_005084C0_Value(slot->id);
                 FUN_00510460_Notify(owner, slot->id, value);
             }
@@ -352,4 +395,10 @@ uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_Tick(CAIAgentIntruderCombat *sel
         }
     }
     return 0;
+}
+} /* namespace game::ai */
+
+uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_Tick(CAIAgentIntruderCombat *self, uint32_t arg1, uint32_t arg2)
+{
+    return self->Tick(arg1, arg2);
 }

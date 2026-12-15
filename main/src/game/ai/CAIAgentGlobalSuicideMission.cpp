@@ -86,42 +86,44 @@ static T &AIField(void *base, uint32_t offset)
 #define AI_CALL_SLOT8(obj, a, b, c) \
     ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))VFUNC(obj, 8))((obj), (a), (b), (c))
 
+namespace game::ai {
 /* 0x50CAE0 (ret 0): the body. The original jumps to the base body (0x5030F0). */
-void CC_THISCALL S4R_CAIAgentGlobalSuicideMission_DtorBody(CAIAgentGlobalSuicideMission *self)
+void CAIAgentGlobalSuicideMission::DtorBody()
 {
-    S4R_CAIAgent_DtorBody(self);
+    CAIAgent::DtorBody();
 }
 
 /* 0x50CAC0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentGlobalSuicideMission *CC_THISCALL S4R_CAIAgentGlobalSuicideMission_DeletingDtor(CAIAgentGlobalSuicideMission *self, uint32_t flags)
+CAIAgentGlobalSuicideMission *CAIAgentGlobalSuicideMission::DeletingDtor(uint32_t flags)
 {
-    S4R_CAIAgentGlobalSuicideMission_DtorBody(self);
+    DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
 }
 
 /* 0x506BE0 (ret 8): slot 3, the load (stdcall: the agent, the stream). The tag 0xA59F8000, the index (1, min 1, max 1),
    the base's part (0x503110), the tag 0xA59F8002 and the tag 0xA59F8001. */
-void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Load(CAIAgentGlobalSuicideMission *self, void *stream)
+void CAIAgentGlobalSuicideMission::Load(void *stream)
 {
     StreamReadDwordExpect(stream, AI_GSUICIDE_TAG_BEGIN);
     StreamReadIndex(stream, 1, 1);
-    S4R_CAIAgent_Load(self, stream);
+    CAIAgent::Load(stream);
     StreamReadDwordExpect(stream, AI_GSUICIDE_TAG_MID);
     StreamReadDwordExpect(stream, AI_GSUICIDE_TAG_END);
 }
 
 /* 0x506C20 (ret 8): slot 4, the save (stdcall: the agent, the stream). The tag 0xA59F8000, the value 1, the base's part
    (0x503160), the tag 0xA59F8002 and the tag 0xA59F8001. */
-void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Save(CAIAgentGlobalSuicideMission *self, void *stream)
+void CAIAgentGlobalSuicideMission::Save(void *stream)
 {
     StreamWriteTag(stream, AI_GSUICIDE_TAG_BEGIN);
     StreamWriteDword(stream, 1);
-    S4R_CAIAgent_Save(self, stream);
+    CAIAgent::Save(stream);
     StreamWriteTag(stream, AI_GSUICIDE_TAG_MID);
     StreamWriteTag(stream, AI_GSUICIDE_TAG_END);
 }
+} /* namespace game::ai */
 
 /* 0x506930 (ret 0, cdecl, four arguments: the flag (unused by the original), the kind, x and y): the nearest target of the
    kind around the cell (x, y). The cell's value (0x5080F0) is the reference; the search 0x426020 gives the first object of
@@ -168,6 +170,7 @@ static void S4R_CAIAgentGlobalSuicideMission_NotifyTarget(SAIGlobalSuicideTarget
         AI_CALL_SLOT8(target, 4, found, 0);
 }
 
+namespace game::ai {
 /* 0x506A00 (ret 8): slot 1, the tick (thiscall; the two stack arguments: the time now and one more; now is read). When the
    owner's count (+0x248) is not positive, the result is the packed value ((+0x08 of the agent) * 5 << 13) | 1. Otherwise
    the owner's target record (+0x23C) gives a position (0x514A30); the search for a target is:
@@ -180,11 +183,11 @@ static void S4R_CAIAgentGlobalSuicideMission_NotifyTarget(SAIGlobalSuicideTarget
    - with no candidate, the position's packed value is given to the vtable slot 8 (1, packed, 0) instead.
    The flag byte of the original (set to 0, then read when the candidate came from the first test) is 0 in every run, so the
    result is 0 on that path and (value | 0x200) otherwise. */
-uint32_t CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Tick(CAIAgentGlobalSuicideMission *self, uint32_t now, uint32_t arg2)
+uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
 {
     (void)arg2;
-    uint8_t *owner = static_cast<uint8_t *>(self->owner);
-    uint32_t agentValue = self->reserved08[0];   /* +0x08 of the agent, read by the tick */
+    uint8_t *owner = static_cast<uint8_t *>(this->owner);
+    uint32_t agentValue = this->reserved08[0];   /* +0x08 of the agent, read by the tick */
     uint32_t packedValue = (agentValue * 5) << 13;
     if (static_cast<int32_t>(AIField<uint32_t>(owner, AI_OWNER_TARGET_COUNT)) <= 0)
         return packedValue | 1;
@@ -238,3 +241,11 @@ uint32_t CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Tick(CAIAgentGlobalSuicide
     }
     return packedValue | 0x200;
 }
+} /* namespace game::ai */
+
+/* hook entry points: thin thunks to the members */
+void CC_THISCALL S4R_CAIAgentGlobalSuicideMission_DtorBody(CAIAgentGlobalSuicideMission *self) { self->DtorBody(); }
+CAIAgentGlobalSuicideMission *CC_THISCALL S4R_CAIAgentGlobalSuicideMission_DeletingDtor(CAIAgentGlobalSuicideMission *self, uint32_t flags) { return self->DeletingDtor(flags); }
+void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Load(CAIAgentGlobalSuicideMission *self, void *stream) { self->Load(stream); }
+void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Save(CAIAgentGlobalSuicideMission *self, void *stream) { self->Save(stream); }
+uint32_t CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Tick(CAIAgentGlobalSuicideMission *self, uint32_t now, uint32_t arg2) { return self->Tick(now, arg2); }

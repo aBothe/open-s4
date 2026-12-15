@@ -3,7 +3,7 @@
  * @brief CAIMain
  * @details
  *   `src/game/ai/CAIMain.cpp` (with `CAIMain.hpp`)
- *   the AI manager, the static object at 0x7D8FE0 (`g_pAI` at 0x65F01C holds its address; `CAIMain::Current()`, `Instance()`, namespace game::ai). Rebuilt: the constructor (0x50AE30: the interface vtable 0x5F6668 first, then the scheduler and the sub-object at +0x5C, then the class vtable 0x5F6628), the destructor body (0x50ADE0, run at the game's exit), Start (slot 3, 0x50AED0), Stop (slot 5, 0x50AF40), IsActive (slot 4, 0x50AF30), the tick Update (slot 6, 0x50AFC0), PlayerAdded (slot 7, 0x50B020), PlayerRemoved (slot 8, 0x50B050: deletes the player's object through slot 0 and clears its bit), RemoveAllPlayers (slot 9, 0x50B0A0), HasPlayer (slot 10, 0x50B0C0) and CreatePlayer (0x50AF80: the player's object from 0x50C740; its second argument is the load stream, or 0). Callers use the named methods, which call the original entries (so S4REBUILD_SKIP works). The event (slot 11, 0x50B0F0; used by the eco sector manager and the pioneer role) is rebuilt too: the trace entry, then the switch over the event types (the byte table 0x50B220 and the jump table 0x50B208 written as cases), the player route and the broadcast; its callees 0x50E9A0, 0x515490, 0x50EAC0 and the player's event 0x50C520 stay original (the boundary of the event). The load (slot 0, 0x50B240) and the save (slot 1, 0x50B320) are rebuilt in `CAIMain_Save.cpp` (the same stream calls in the same order; the load calls Start before it checks the version id, as the original does). The scheduler (`CAIScheduler.cpp`) and the agent base (`CAIAgent.cpp`) are rows of their own below; the evaluation sub-object (CAIAgentEvaluation, a member at +0x5C, rebuilt in `CAIAgentEvaluation.cpp`: its constructor 0x505440 is called by the rebuilt constructor directly) has its index at +0x80, which Start sets to 1 (the row of the earlier "started" flag, now withdrawn: BUGS.md 108), and the base body 0x5030F0 (`S4R_CAIAgent_DtorBody`) is called through the agent base. Still original, the boundary: the calls 0x50AA80, 0x50AAA0, 0x50AC10, 0x50F590, 0x50ACA0, 0x50AC50, 0x50F630, 0x50F5B0, 0x50C740, 0x508590, 0x50E280, 0x515010, 0x508FF0, 0x515030, 0x50E880, 0x5085C0, 0x5085E0, 0x50E890, 0x5153F0 (the static objects 0x7D8978, 0x7D8C90 and 0x805F48 are not rebuilt), and the player objects' slots 0 and 1 (0x50C890, 0x50D4C0). Checked: checkrets (0 mismatches); the Romans 1 seed trace identical with the eight new hooks left out (7 of 7 lines); the mutation of CreatePlayer (no bit set in flags) changes all 7 lines; the mutation of IsActive (always false) changes no line; temporary logs in the game showed Start, Stop, CreatePlayer, RemoveAllPlayers, HasPlayer, IsActive and the destructor body running; the random map runs. Event (checked 2026-12-10): the Romans 1 seed trace identical with the event hook left out (7 of 7 lines); the mutation of the player route (no call) changed no seed line, so the seed trace does not see it; in game, Romans 1 ran the types 12 (no-op, about 12,800 calls in 5 s), 13 and 22 (the player route; player 2 has an AI object), with 1133 of 1133 installed and no exceptions; random-map.ps1 went through. Save and load (checked 2026-12-10): the Romans 1 seed trace identical with the two hooks left out (7 of 7 lines; the seed run does not save or load). Save format: the AI chunk (0x96, 9004 bytes, dumped with a temporary log in WriteObjectChunk, removed again) of the rebuilt save is byte-identical to the chunk of an original run with the save hook left out; two original runs differ in 58 of 282 dump lines (the noise floor: random numbers and time). Cross-loads: the rebuilt save loads in the original (`loadtest.ps1 -Save saveR -Original`, the in-game screen shows); the original's save loads in the rebuilt game (log: loading save, start screens GUI set loaded, no failure line; the screen shows the mission). Earlier load run: the first rebuilt load skipped the 0xA5901030 tag read and failed with "It was not possible to start the game"; fixed and checked with the loads above. Romans 1 menu run: 1135 of 1135 installed, the mission starts, no exception line; random-map.ps1 went through. Not run: a mutation of the save or load (the seed does not reach them), the error path of the load (a bad version id). Not run: the branches of types 2, 3, 19, 29 and the broadcast (with a == 9 or other types). Earlier checks: the creator ran once in the run (its caller, PlayerAdded or the load, was not separated); PlayerAdded was not logged on its own
+ *   the AI manager, the static object at 0x7D8FE0 (`g_pAI` at 0x65F01C holds its address; `CAIMain::Current()`, `Instance()`, namespace game::ai). Rebuilt: the constructor (0x50AE30: the interface vtable 0x5F6668 first, then the scheduler and the sub-object at +0x5C, then the class vtable 0x5F6628), the destructor body (0x50ADE0, run at the game's exit), Start (slot 3, 0x50AED0), Stop (slot 5, 0x50AF40), IsActive (slot 4, 0x50AF30), the tick Update (slot 6, 0x50AFC0), PlayerAdded (slot 7, 0x50B020), PlayerRemoved (slot 8, 0x50B050: deletes the player's object through slot 0 and clears its bit), RemoveAllPlayers (slot 9, 0x50B0A0), HasPlayer (slot 10, 0x50B0C0) and CreatePlayer (0x50AF80: the player's object from 0x50C740; its second argument is the load stream, or 0). The logic is in the members of CAIMain; each `S4R_CAIMain_*` hook entry is a thin thunk to its member (the callers' named methods run the members directly). The event (slot 11, 0x50B0F0; used by the eco sector manager and the pioneer role) is rebuilt too: the trace entry, then the switch over the event types (the byte table 0x50B220 and the jump table 0x50B208 written as cases), the player route and the broadcast; its callees 0x50E9A0, 0x515490, 0x50EAC0 and the player's event 0x50C520 stay original (the boundary of the event). The load (slot 0, 0x50B240) and the save (slot 1, 0x50B320) are rebuilt in `CAIMain_Save.cpp` (the same stream calls in the same order; the load calls Start before it checks the version id, as the original does). The scheduler (`CAIScheduler.cpp`) and the agent base (`CAIAgent.cpp`) are rows of their own below; the evaluation sub-object (CAIAgentEvaluation, a member at +0x5C, rebuilt in `CAIAgentEvaluation.cpp`: its constructor 0x505440 is called by the rebuilt constructor directly) has its index at +0x80, which Start sets to 1 (the row of the earlier "started" flag, now withdrawn: BUGS.md 108), and the base body 0x5030F0 (`S4R_CAIAgent_DtorBody`) is called through the agent base. Still original, the boundary: the calls 0x50AA80, 0x50AAA0, 0x50AC10, 0x50F590, 0x50ACA0, 0x50AC50, 0x50F630, 0x50F5B0, 0x50C740, 0x508590, 0x50E280, 0x515010, 0x508FF0, 0x515030, 0x50E880, 0x5085C0, 0x5085E0, 0x50E890, 0x5153F0 (the static objects 0x7D8978, 0x7D8C90 and 0x805F48 are not rebuilt), and the player objects' slots 0 and 1 (0x50C890, 0x50D4C0). Checked: checkrets (0 mismatches); the Romans 1 seed trace identical with the eight new hooks left out (7 of 7 lines); the mutation of CreatePlayer (no bit set in flags) changes all 7 lines; the mutation of IsActive (always false) changes no line; temporary logs in the game showed Start, Stop, CreatePlayer, RemoveAllPlayers, HasPlayer, IsActive and the destructor body running; the random map runs. Event (checked 2026-12-10): the Romans 1 seed trace identical with the event hook left out (7 of 7 lines); the mutation of the player route (no call) changed no seed line, so the seed trace does not see it; in game, Romans 1 ran the types 12 (no-op, about 12,800 calls in 5 s), 13 and 22 (the player route; player 2 has an AI object), with 1133 of 1133 installed and no exceptions; random-map.ps1 went through. Save and load (checked 2026-12-10): the Romans 1 seed trace identical with the two hooks left out (7 of 7 lines; the seed run does not save or load). Save format: the AI chunk (0x96, 9004 bytes, dumped with a temporary log in WriteObjectChunk, removed again) of the rebuilt save is byte-identical to the chunk of an original run with the save hook left out; two original runs differ in 58 of 282 dump lines (the noise floor: random numbers and time). Cross-loads: the rebuilt save loads in the original (`loadtest.ps1 -Save saveR -Original`, the in-game screen shows); the original's save loads in the rebuilt game (log: loading save, start screens GUI set loaded, no failure line; the screen shows the mission). Earlier load run: the first rebuilt load skipped the 0xA5901030 tag read and failed with "It was not possible to start the game"; fixed and checked with the loads above. Romans 1 menu run: 1135 of 1135 installed, the mission starts, no exception line; random-map.ps1 went through. Not run: a mutation of the save or load (the seed does not reach them), the error path of the load (a bad version id). Not run: the branches of types 2, 3, 19, 29 and the broadcast (with a == 9 or other types). Earlier checks: the creator ran once in the run (its caller, PlayerAdded or the load, was not separated); PlayerAdded was not logged on its own
  */
 
 /*
@@ -56,145 +56,149 @@ using game::ai::CAIMain;
 #define FUN_0050E890_Step         ((void (CC_CDECL *)(void))0x0050E890)  /* ret 0 */
 #define FUN_005153F0_Step         ((void (CC_CDECL *)(void))0x005153F0)  /* ret 0 */
 
+namespace game::ai {
+
 /* 0x50AE30 (ret 0): the constructor (thiscall, returns this in eax). The interface vtable is stored first, then the
    scheduler and the sub-object are built, then the class vtable, the active flag and the flags are cleared. */
-CAIMain *CC_THISCALL S4R_CAIMain_Ctor(CAIMain *self)
+CAIMain *CAIMain::Construct()
 {
-    self->vtable = AI_VTABLE_IAIMAIN;
-    FUN_005031B0_SchedulerCtor(self->Scheduler());
-    S4R_CAIAgentEvaluation_Ctor(&self->evaluation, AI_OBJ_7D8978);   /* the evaluation sub-object (0x505440, rebuilt) */
-    FUN_00503240_SchedulerInit(self->Scheduler(), self->SubObject(), 0x0F, 0x100, 8);
-    self->vtable = AI_VTABLE_CAIMAIN;
-    self->active = 0;
-    self->flags = 0;
-    return self;
+    this->vtable = AI_VTABLE_IAIMAIN;
+    FUN_005031B0_SchedulerCtor(this->Scheduler());
+    S4R_CAIAgentEvaluation_Ctor(&this->evaluation, AI_OBJ_7D8978);   /* the evaluation sub-object (0x505440, rebuilt) */
+    FUN_00503240_SchedulerInit(this->Scheduler(), this->SubObject(), 0x0F, 0x100, 8);
+    this->vtable = AI_VTABLE_CAIMAIN;
+    this->active = 0;
+    this->flags = 0;
+    return this;
 }
 
 /* 0x50ADE0 (ret 0): the destructor body, run at exit (the static's atexit entry 0x50ADD0). The sub-object and the
    scheduler are destroyed; the vtable is not changed. */
-void CC_THISCALL S4R_CAIMain_DtorBody(CAIMain *self)
+void CAIMain::DtorBody()
 {
-    S4R_CAIAgent_DtorBody(self->SubObject());   /* the sub-object's base body (0x5030F0), as the original's chain does */
-    FUN_005031F0_SchedulerDtor(self->Scheduler());
+    S4R_CAIAgent_DtorBody(this->SubObject());   /* the sub-object's base body (0x5030F0), as the original's chain does */
+    FUN_005031F0_SchedulerDtor(this->Scheduler());
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the scheduler's destructor) */
 }
 
 /* 0x50AED0 (ret 0): slot 3, Start. Stops a running manager, clears the players, starts the parts and sets the
    active flag (+4) and the evaluation sub-object's index (+0x80, set to 1). The flags (+8) are not cleared here (Stop
    removes the players). */
-void CC_THISCALL S4R_CAIMain_Start(CAIMain *self)
+void CAIMain::Start()
 {
-    S4R_CAIMain_Stop(self);
+    Stop();
     for (int i = 0; i < 9; i++)
-        self->players[i] = nullptr;
+        this->players[i] = nullptr;
     FUN_0050AA80_Start7D8978(AI_OBJ_7D8978);
     FUN_0050AC10_Init7D8C90(AI_OBJ_7D8C90);
     FUN_0050F590_Init805F48(AI_OBJ_805F48);
     FUN_00508590_Start();
     FUN_0050E280_Start();
     FUN_00515010_Start();
-    self->evaluation.index = 1;   /* the evaluation sub-object's index (the byte the original reads as "started" is this one) */
-    self->active = 1;
+    this->evaluation.index = 1;   /* the evaluation sub-object's index (the byte the original reads as "started" is this one) */
+    this->active = 1;
     FUN_00508FF0_Start();
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
 }
 
 /* 0x50AF40 (ret 0): slot 5, Stop. When the manager is active: all players are removed (slot 9), the parts stop,
    and the active flag is cleared. */
-void CC_THISCALL S4R_CAIMain_Stop(CAIMain *self)
+void CAIMain::Stop()
 {
-    if (!self->active)
+    if (!this->active)
         return;
-    S4R_CAIMain_RemoveAllPlayers(self);
+    RemoveAllPlayers();
     FUN_00515030_Stop();
     FUN_0050E880_Stop();
     FUN_005085C0_Stop();
-    self->active = 0;
+    this->active = 0;
 }
 
 /* 0x50AF30 (ret 0): slot 4, the active flag (0 or 1) */
-bool CC_THISCALL S4R_CAIMain_IsActive(CAIMain *self)
+bool CAIMain::IsActive()
 {
-    return self->active != 0;
+    return this->active != 0;
 }
 
 /* 0x50AF80 (ret 8): the player's object (creator, thiscall with the player and the arg). The arg is the load
    stream, or 0 when a player is added at run time. The first player of the manager also starts the 0x7D8978 part
    (0x50AF70, a thunk that sets ecx and jumps to 0x50AAA0). The object (0x50C740, cdecl (player, arg), not
    rebuilt) is stored in players[player] and the player's bit is set in flags. */
-void CC_THISCALL S4R_CAIMain_CreatePlayer(CAIMain *self, int player, void *arg)
+void CAIMain::CreatePlayer(int player, void *arg)
 {
-    if (self->flags == 0)
+    if (this->flags == 0)
         FUN_0050AAA0_Init7D8978(AI_OBJ_7D8978);
     void *obj = FUN_0050C740_CreatePlayer(player, arg);
-    self->players[player] = obj;
-    self->flags |= 1u << player;
+    this->players[player] = obj;
+    this->flags |= 1u << player;
 }
 
 /* 0x50AFC0 (ret 0): the AI tick. The eco and scheduler steps run only when a player has an AI object (flags != 0). */
-void CC_THISCALL S4R_CAIMain_Update(CAIMain *self)
+void CAIMain::Update()
 {
     FUN_005085E0_SetTickValue();
     FUN_0050E890_Step();
-    if (self->flags == 0)
+    if (this->flags == 0)
         return;
     int tick = static_cast<int>(AI_GAME_TICK);
     FUN_005153F0_Step();
     /* the scheduler's slot 1 (0x5033A0, ret 8) with the tick and 0x1FF */
-    void *sched = self->Scheduler();
+    void *sched = this->Scheduler();
     ((void (CC_THISCALL *)(void *, int, int))VFUNC(sched, 1))(sched, tick, 0x1FF);
     /* each player's AI object, slot 1 (stdcall, ret 4, the object as its only argument) */
     int count = g_playerCount;
     for (int i = 0; i < count; i++) {
-        void *obj = self->players[1 + i];
+        void *obj = this->players[1 + i];
         if (obj)
             ((void (CC_STDCALL *)(void *))VFUNC(obj, 1))(obj);
     }
 }
 
 /* 0x50B020 (ret 4): slot 7, an AI player takes over (player 1..8). Creates the player's object when it has none. */
-void CC_THISCALL S4R_CAIMain_PlayerAdded(CAIMain *self, int player)
+void CAIMain::PlayerAdded(int player)
 {
-    if (!self->active)
+    if (!this->active)
         return;
     if ((unsigned)(player - 1) > 7)
         return;
-    if (self->players[player] == nullptr)
-        S4R_CAIMain_CreatePlayer(self, player, nullptr);
+    if (this->players[player] == nullptr)
+        CreatePlayer(player, nullptr);
 }
 
 /* 0x50B050 (ret 4): slot 8, a player leaves (player 1..8). Deletes its object through slot 0 (the deleting
    destructor, stdcall), clears the slot and the player's bit in flags. */
-void CC_THISCALL S4R_CAIMain_PlayerRemoved(CAIMain *self, int player)
+void CAIMain::PlayerRemoved(int player)
 {
-    if (!self->active)
+    if (!this->active)
         return;
     if ((unsigned)(player - 1) > 7)
         return;
-    void *obj = self->players[player];
+    void *obj = this->players[player];
     if (!obj)
         return;
     ((void (CC_STDCALL *)(void *))VFUNC(obj, 0))(obj);
-    self->players[player] = nullptr;
-    self->flags &= ~(1u << player);
+    this->players[player] = nullptr;
+    this->flags &= ~(1u << player);
 }
 
 /* 0x50B0A0 (ret 0): slot 9, PlayerRemoved for the players 1..8 (through slot 8, as the original) */
-void CC_THISCALL S4R_CAIMain_RemoveAllPlayers(CAIMain *self)
+void CAIMain::RemoveAllPlayers()
 {
     for (int player = 1; player <= 8; player++)
-        ((void (CC_THISCALL *)(void *, int))VFUNC(self, 8))(self, player);
+        ((void (CC_THISCALL *)(void *, int))VFUNC(this, 8))(this, player);
 }
 
 /* 0x50B0C0 (ret 4): slot 10, the manager is active and the player (1..8) has an AI object */
-bool CC_THISCALL S4R_CAIMain_HasPlayer(CAIMain *self, int player)
+bool CAIMain::HasPlayer(int player)
 {
-    if (!self->active)
+    if (!this->active)
         return false;
     if ((unsigned)(player - 1) > 7)
         return false;
-    return self->players[player] != nullptr;
+    return this->players[player] != nullptr;
 }
+
+} /* namespace game::ai */
 
 /* Event (slot 11, 0x50B0F0, ret 0x10): the event call of the GUI, the eco sectors and the roles. Arguments: the type, and
    a, b, c (the original's names). The event is first written to the trace ring (the trace of AI events, on while the ring's
@@ -234,7 +238,9 @@ static void AIEventBroadcast(CAIMain *self, int type, int a, int b, int c)
     }
 }
 
-void CC_THISCALL S4R_CAIMain_Event(CAIMain *self, int type, int a, int b, int c)
+namespace game::ai {
+
+void CAIMain::Event(int type, int a, int b, int c)
 {
     if (util::STraceEntry *e = util::CTraceRing::Instance().Next()) {
         e->format = (const char *)0x0065F050;   /* 'CAIMain::PostAIEvent(): type %i, data %i, %i, %i' */
@@ -251,82 +257,102 @@ void CC_THISCALL S4R_CAIMain_Event(CAIMain *self, int type, int a, int b, int c)
         return;
     case 3: case 19:
         FUN_00515490_Event(b);
-        AIEventBroadcast(self, type, a, b, c);
+        AIEventBroadcast(this, type, a, b, c);
         return;
     case 4: case 5: case 6: case 17: case 18: case 22: case 23: case 24:
         FUN_00515490_Event(b);
         if (a == 9)
-            AIEventBroadcast(self, type, a, b, c);
+            AIEventBroadcast(this, type, a, b, c);
         else
-            AIEventToPlayer(self, type, a, b, c);
+            AIEventToPlayer(this, type, a, b, c);
         return;
     case 7: case 8: case 9: case 10: case 11: case 13: case 14: case 15: case 16:
     case 20: case 21: case 25: case 26: case 27: case 28:
         if (a == 9)
-            AIEventBroadcast(self, type, a, b, c);
+            AIEventBroadcast(this, type, a, b, c);
         else
-            AIEventToPlayer(self, type, a, b, c);
+            AIEventToPlayer(this, type, a, b, c);
         return;
     case 29:
         FUN_0050EAC0_Event(a, b, c != 0);
-        AIEventBroadcast(self, type, a, b, c);
+        AIEventBroadcast(this, type, a, b, c);
         return;
     default:
-        AIEventBroadcast(self, type, a, b, c);
+        AIEventBroadcast(this, type, a, b, c);
         return;
     }
 }
 
-/* the named methods call the original entries: the DLL patches each entry to the rebuilt function (or leaves it
-   original with S4REBUILD_SKIP), so the callers behave as they did through the vtable */
-void CAIMain::Start()
+} /* namespace game::ai */
+
+/* 0x50AE30: thunk to CAIMain::Construct */
+CAIMain * CC_THISCALL S4R_CAIMain_Ctor(CAIMain *self)
 {
-    S4R_CAIMain_Start(this);
+    return self->Construct();
 }
 
-void CAIMain::Stop()
+/* 0x50ADE0: thunk to CAIMain::DtorBody */
+void CC_THISCALL S4R_CAIMain_DtorBody(CAIMain *self)
 {
-    S4R_CAIMain_Stop(this);
+    self->DtorBody();
 }
 
-void CAIMain::Update()
+/* 0x50AED0: thunk to CAIMain::Start */
+void CC_THISCALL S4R_CAIMain_Start(CAIMain *self)
 {
-    S4R_CAIMain_Update(this);
+    self->Start();
 }
 
-void CAIMain::PlayerAdded(int player)
+/* 0x50AF40: thunk to CAIMain::Stop */
+void CC_THISCALL S4R_CAIMain_Stop(CAIMain *self)
 {
-    S4R_CAIMain_PlayerAdded(this, player);
+    self->Stop();
 }
 
-void CAIMain::PlayerRemoved(int player)
+/* 0x50AF30: thunk to CAIMain::IsActive */
+bool CC_THISCALL S4R_CAIMain_IsActive(CAIMain *self)
 {
-    S4R_CAIMain_PlayerRemoved(this, player);
+    return self->IsActive();
 }
 
-void CAIMain::RemoveAllPlayers()
+/* 0x50AF80: thunk to CAIMain::CreatePlayer */
+void CC_THISCALL S4R_CAIMain_CreatePlayer(CAIMain *self, int player, void *arg)
 {
-    S4R_CAIMain_RemoveAllPlayers(this);
+    self->CreatePlayer(player, arg);
 }
 
-bool CAIMain::HasPlayer(int player)
+/* 0x50AFC0: thunk to CAIMain::Update */
+void CC_THISCALL S4R_CAIMain_Update(CAIMain *self)
 {
-    return S4R_CAIMain_HasPlayer(this, player);
+    self->Update();
 }
 
-bool CAIMain::IsActive()
+/* 0x50B020: thunk to CAIMain::PlayerAdded */
+void CC_THISCALL S4R_CAIMain_PlayerAdded(CAIMain *self, int player)
 {
-    return S4R_CAIMain_IsActive(this);
+    self->PlayerAdded(player);
 }
 
-void CAIMain::CreatePlayer(int player, void *arg)
+/* 0x50B050: thunk to CAIMain::PlayerRemoved */
+void CC_THISCALL S4R_CAIMain_PlayerRemoved(CAIMain *self, int player)
 {
-    S4R_CAIMain_CreatePlayer(this, player, arg);
+    self->PlayerRemoved(player);
 }
 
-/* slot 11 (0x50B0F0, ret 0x10, rebuilt as S4R_CAIMain_Event): the event call; the eco sector manager and the roles send
-   their events here */
-void CAIMain::Event(int code, int a, int b, int c)
+/* 0x50B0A0: thunk to CAIMain::RemoveAllPlayers */
+void CC_THISCALL S4R_CAIMain_RemoveAllPlayers(CAIMain *self)
 {
-    ((void (CC_THISCALL *)(void *, int, int, int, int))VFUNC(this, 11))(this, code, a, b, c);
+    self->RemoveAllPlayers();
+}
+
+/* 0x50B0C0: thunk to CAIMain::HasPlayer */
+bool CC_THISCALL S4R_CAIMain_HasPlayer(CAIMain *self, int player)
+{
+    return self->HasPlayer(player);
+}
+
+/* 0x50B0F0: thunk to CAIMain::Event */
+void CC_THISCALL S4R_CAIMain_Event(CAIMain *self, int type, int a, int b, int c)
+{
+    self->Event(type, a, b, c);
 }

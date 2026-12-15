@@ -13,6 +13,10 @@
 namespace game::ai {
 class CAIPlayerAI {
 public:
+    /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
+    void Load(void *stream);                                             /* 0x50D520 (slot 0), ret 8 */
+    void Save(void *stream);                                             /* 0x50D5E0 (slot 1), ret 8 */
+
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer) */
     enum : uint32_t {
         kPartA = 0x068,

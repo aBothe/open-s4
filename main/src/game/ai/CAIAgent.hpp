@@ -23,6 +23,14 @@ public:
     CAIAgent       *prev;            /* +0x18: the previous agent of the list */
     CAIAgent       *next;            /* +0x1C: the next agent of the list */
     const char     *name;            /* +0x20: the name given to the constructor (the scheduler's is "Scheduler", the evaluation's "player evaluation") */
+
+    /* the base's functions; the hook thunks S4R_CAIAgent_* below call these */
+    CAIAgent *Construct(const char *nm);     /* 0x5030A0 (ret 4) */
+    CAIAgent *DeletingDtor(uint32_t flags);  /* 0x5030D0 (slot 0, ret 4) */
+    void DtorBody();                         /* 0x5030F0 (ret 0) */
+    void Virtual2(uint32_t arg);             /* 0x501B50 (slot 2, ret 4, no-op) */
+    void Load(void *stream);                 /* 0x503110 (slot 3, ret 8) */
+    void Save(void *stream);                 /* 0x503160 (slot 4, ret 8) */
 };
 }
 

@@ -11,6 +11,12 @@
 
 namespace game::ai {
 class CAIAgentDarkTribeManakopters : public CAIAgent {
+public:
+
+    /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */
+    void DtorBody();  /* 0x5114B0 (ret 0) */
+    CAIAgentDarkTribeManakopters *DeletingDtor(uint32_t flags);  /* 0x511490 (slot 0, ret 4) */
+    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x511480 (slot 1, ret 8, stub) */
 };
 }
 

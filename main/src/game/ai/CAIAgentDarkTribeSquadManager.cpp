@@ -36,6 +36,8 @@ using game::ai::CAIAgent;
 using game::ai::CAIAgentDarkTribeSquadManager;
 using game::ai::SAIOwnerNode;
 
+namespace game::ai {
+
 #define AI_DT_SQUAD_TYPE_TABLE  ((const uint32_t *)0x005F75C0)  /* the chain index of a type argument (the squad family's table) */
 #define AI_DT_SQUAD_OWNER_CHAIN 0xC4                            /* owner+0xC4 + 4 * index: the node chain of the type */
 #define AI_DT_SQUAD_OWNER_SLOT  0x20                            /* owner+0x20 + 4 * slot: the slot object (its entries at +0x10) */
@@ -52,7 +54,6 @@ using game::ai::SAIOwnerNode;
 #define AI_DT_SQUAD_DRAW_BASE   0x1F4                           /* 500: added to the node's lastTime with the draw */
 #define AI_DT_SQUAD_MINCOUNT    0x10000                         /* the start of the minimum search */
 
-namespace game::ai {
 /* the object iterator of MarkObjects (0x50BBC0 fills it: kind at +0, the current object at +4, the player at +8; the
    iterator 0x50BBE0 / 0x50BC00 move the current object) */
 struct SAIKindIterator {
@@ -60,9 +61,8 @@ struct SAIKindIterator {
     void *current;
     uint32_t player;
 };
-}
 static_assert(sizeof(game::ai::SAIKindIterator) == 12, "SAIKindIterator size");
-using game::ai::SAIKindIterator;
+
 
 /* the owner's field at a byte offset (the owner is not a rebuilt type) */
 template <typename T>
@@ -72,18 +72,18 @@ static T &SquadManagerField(void *base, uint32_t offset)
 }
 
 /* 0x5114E0 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
-void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_DtorBody(CAIAgentDarkTribeSquadManager *self)
+void CAIAgentDarkTribeSquadManager::DtorBody()
 {
-    S4R_CAIAgent_DtorBody(self);
+    S4R_CAIAgent_DtorBody(this);
 }
 
 /* 0x5114C0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentDarkTribeSquadManager *CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_DeletingDtor(CAIAgentDarkTribeSquadManager *self, uint32_t flags)
+CAIAgentDarkTribeSquadManager *CAIAgentDarkTribeSquadManager::DeletingDtor(uint32_t flags)
 {
-    S4R_CAIAgentDarkTribeSquadManager_DtorBody(self);
+    DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
 }
 
 /* 0x5049A0 (ret 0xC, thiscall; arguments: the slot, the type argument and the limit). The chain of the type (owner+0xC4 +
@@ -92,9 +92,9 @@ CAIAgentDarkTribeSquadManager *CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_Del
    below the limit and whose flag 0x20000000 is clear; that node gets the entry's id (0x514870 with 0), and the search goes on
    from the same node. When the chain runs out, each remaining entry goes to the bucket of the type (0x514CD0 at owner+0x5C)
    unless the current node is below the limit. */
-void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_AttachMembers(CAIAgentDarkTribeSquadManager *self, uint32_t slot, uint32_t typeArg, uint32_t limit)
+void CAIAgentDarkTribeSquadManager::AttachMembers(uint32_t slot, uint32_t typeArg, uint32_t limit)
 {
-    void *owner = self->owner;
+    void *owner = this->owner;
     uint32_t index = AI_DT_SQUAD_TYPE_TABLE[typeArg];
     FUN_00510710_Set(owner, index);
     void *slotObj = SquadManagerField<void *>(owner, AI_DT_SQUAD_OWNER_SLOT + 4 * slot);
@@ -134,9 +134,9 @@ void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_AttachMembers(CAIAgentDarkTri
    are paired: a chain node with no link (+0x2C clear) and flag 0x20000000 clear, and a list node with no link, are linked
    (0x514970: the list node is the one linked), and the list node gets order 6 with (-1, 0). The searches go on from the nodes
    reached, and the pass repeats until one of them runs out. */
-void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_LinkNodes(CAIAgentDarkTribeSquadManager *self, uint32_t slot)
+void CAIAgentDarkTribeSquadManager::LinkNodes(uint32_t slot)
 {
-    void *owner = self->owner;
+    void *owner = this->owner;
     SAIOwnerNode *chain = SquadManagerField<SAIOwnerNode *>(owner, AI_DT_SQUAD_OWNER_CHAIN + 4 * slot);
     SAIOwnerNode *list = SquadManagerField<SAIOwnerNode *>(owner, AI_DT_SQUAD_OWNER_LIST);
     for (;;) {
@@ -154,9 +154,9 @@ void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_LinkNodes(CAIAgentDarkTribeSq
 /* 0x504B00 (ret 8, thiscall; the kind and the slot index): the objects of the kind for this player (the iterator 0x50BBC0 with
    the player p) each get a lookup (0x508400 with 0); an object whose lookup is empty or has a zero word at +8 is set into the
    owner's slot (owner+0x20 + 4 * slot, 0x514870 with 0). At most 10000 objects. */
-void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_MarkObjects(CAIAgentDarkTribeSquadManager *self, uint32_t kind, uint32_t slot)
+void CAIAgentDarkTribeSquadManager::MarkObjects(uint32_t kind, uint32_t slot)
 {
-    void *owner = self->owner;
+    void *owner = this->owner;
     void *slotObj = SquadManagerField<void *>(owner, AI_DT_SQUAD_OWNER_SLOT + 4 * slot);
     if (slotObj == nullptr)
         return;
@@ -179,31 +179,31 @@ void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_MarkObjects(CAIAgentDarkTribe
 /* 0x504B80 (slot 1, ret 8, thiscall; arg1 is the game time T, arg2 is not read). Returns 0. The phase, the node list and the
    draws are described in the file header. The node list's counts are the original's; the list's sum and its type-2 sum are not
    used by the tick (they are not kept). */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_Tick(CAIAgentDarkTribeSquadManager *self, uint32_t time, uint32_t arg2)
+uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
 {
     (void)arg2;
-    void *owner = self->owner;
-    uint32_t phase = self->phase;
+    void *owner = this->owner;
+    uint32_t phase = this->phase;
     switch (phase) {
     case 1:
-        S4R_CAIAgentDarkTribeSquadManager_MarkObjects(self, 0x1D, 2);
+        MarkObjects(0x1D, 2);
         break;
     case 3:
-        S4R_CAIAgentDarkTribeSquadManager_MarkObjects(self, 0x20, 3);
+        MarkObjects(0x20, 3);
         break;
     case 5:
-        S4R_CAIAgentDarkTribeSquadManager_MarkObjects(self, 0x34, 7);
+        MarkObjects(0x34, 7);
         break;
     case 6:
-        S4R_CAIAgentDarkTribeSquadManager_MarkObjects(self, 0x36, 4);
+        MarkObjects(0x36, 4);
         break;
     default:
         break;
     }
-    self->phase = (phase + 1) & 7;
-    S4R_CAIAgentDarkTribeSquadManager_AttachMembers(self, 7, 0xB, 3);
-    S4R_CAIAgentDarkTribeSquadManager_AttachMembers(self, 4, 0xC, 3);
-    S4R_CAIAgentDarkTribeSquadManager_AttachMembers(self, 9, 0xD, 1);
+    this->phase = (phase + 1) & 7;
+    AttachMembers(7, 0xB, 3);
+    AttachMembers(4, 0xC, 3);
+    AttachMembers(9, 0xD, 1);
     FUN_00510710_Set(owner, 2);
 
     SAIOwnerNode *best = nullptr;
@@ -245,8 +245,8 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_Tick(CAIAgentDarkTribeSqu
     uint32_t p = AIOwnerPlayerIndex(owner);
     if (AIPlayerSlotFlags(p) & AI_DT_SQUAD_RECORD_BIT)
         return 0;
-    S4R_CAIAgentDarkTribeSquadManager_LinkNodes(self, 6);
-    S4R_CAIAgentDarkTribeSquadManager_LinkNodes(self, 7);
+    LinkNodes(6);
+    LinkNodes(7);
 
     SAIOwnerNode *node = SquadManagerField<SAIOwnerNode *>(owner, AI_DT_SQUAD_OWNER_LIST);
     while (node != nullptr) {
@@ -269,4 +269,37 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_Tick(CAIAgentDarkTribeSqu
         node = next;
     }
     return 0;
+}
+
+} /* namespace game::ai */
+
+/* the hook thunks: the entry points keep their names and calling conventions and call the members */
+void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_DtorBody(CAIAgentDarkTribeSquadManager *self)
+{
+    self->DtorBody();
+}
+
+CAIAgentDarkTribeSquadManager *CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_DeletingDtor(CAIAgentDarkTribeSquadManager *self, uint32_t flags)
+{
+    return self->DeletingDtor(flags);
+}
+
+void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_AttachMembers(CAIAgentDarkTribeSquadManager *self, uint32_t slot, uint32_t typeArg, uint32_t limit)
+{
+    self->AttachMembers(slot, typeArg, limit);
+}
+
+void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_LinkNodes(CAIAgentDarkTribeSquadManager *self, uint32_t slot)
+{
+    self->LinkNodes(slot);
+}
+
+void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_MarkObjects(CAIAgentDarkTribeSquadManager *self, uint32_t kind, uint32_t slot)
+{
+    self->MarkObjects(kind, slot);
+}
+
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_Tick(CAIAgentDarkTribeSquadManager *self, uint32_t time, uint32_t arg2)
+{
+    return self->Tick(time, arg2);
 }

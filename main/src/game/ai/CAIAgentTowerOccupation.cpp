@@ -17,9 +17,9 @@
 
 using game::ai::CAIAgentTowerOccupation;
 
+namespace game::ai {
 /* an entry of the owner's tower list (the owner at +0xA14 holds its head). Guess from the walk of the tick: the word at +0
    is the entry's id, the word at +2 its count (the key of the lookup 0x508400), the next entry at +0x10. */
-namespace game::ai {
 struct SAITowerEntry {
     uint16_t        id;              /* +0x00 */
     uint16_t        count;           /* +0x02 */
@@ -41,19 +41,20 @@ using game::ai::SAITowerEntry;
 /* 0x510440 (ret 4, thiscall: this = the owner, one argument: the id of the entry); not rebuilt */
 #define FUN_00510440_TowerNotify ((void (CC_THISCALL *)(void *owner, uint32_t id))0x00510440)
 
+namespace game::ai {
 /* 0x512B90 (ret 0): the body. The original jumps to the base body (0x5030F0). */
-void CC_THISCALL S4R_CAIAgentTowerOccupation_DtorBody(CAIAgentTowerOccupation *self)
+void CAIAgentTowerOccupation::DtorBody()
 {
-    S4R_CAIAgent_DtorBody(self);
+    CAIAgent::DtorBody();
 }
 
 /* 0x512B70 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentTowerOccupation *CC_THISCALL S4R_CAIAgentTowerOccupation_DeletingDtor(CAIAgentTowerOccupation *self, uint32_t flags)
+CAIAgentTowerOccupation *CAIAgentTowerOccupation::DeletingDtor(uint32_t flags)
 {
-    S4R_CAIAgentTowerOccupation_DtorBody(self);
+    DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
 }
 
 /* 0x506460 (ret 8): slot 1, the tick. If the owner's tower list is empty, the result is 0x20; otherwise every entry is
@@ -62,11 +63,11 @@ CAIAgentTowerOccupation *CC_THISCALL S4R_CAIAgentTowerOccupation_DeletingDtor(CA
    arguments are not read by the original.
    Suspicious comparison kept (BUGS.md 110): the test compares the found entry's word at +2 with the visited entry's word at +0
    (the id); the intent was not checked. */
-uint32_t CC_THISCALL S4R_CAIAgentTowerOccupation_Tick(CAIAgentTowerOccupation *self, uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentTowerOccupation::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    uint8_t *owner = static_cast<uint8_t *>(self->owner);
+    uint8_t *owner = static_cast<uint8_t *>(this->owner);
     SAITowerEntry *node = *reinterpret_cast<SAITowerEntry **>(owner + AI_TOWER_OWNER_LIST);
     if (!node)
         return 0x20;
@@ -84,3 +85,9 @@ uint32_t CC_THISCALL S4R_CAIAgentTowerOccupation_Tick(CAIAgentTowerOccupation *s
     }
     return 0;
 }
+} /* namespace game::ai */
+
+/* hook entry points: thin thunks to the members */
+void CC_THISCALL S4R_CAIAgentTowerOccupation_DtorBody(CAIAgentTowerOccupation *self) { self->DtorBody(); }
+CAIAgentTowerOccupation *CC_THISCALL S4R_CAIAgentTowerOccupation_DeletingDtor(CAIAgentTowerOccupation *self, uint32_t flags) { return self->DeletingDtor(flags); }
+uint32_t CC_THISCALL S4R_CAIAgentTowerOccupation_Tick(CAIAgentTowerOccupation *self, uint32_t arg1, uint32_t arg2) { return self->Tick(arg1, arg2); }

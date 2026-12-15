@@ -16,6 +16,12 @@ class CAIScheduler : public CAIAgent {
 public:
     uint32_t        count;           /* +0x24: the number of agents on the list (Unlink decrements, InsertSorted increments) */
     CAIAgent       *head;            /* +0x28: the first agent of the list (its prev is null) */
+
+    /* the functions; the hook thunks S4R_CAIScheduler_* below call these */
+    void Detach(CAIAgent *node);  /* 0x5032E0 (ret 4) */
+    void Unlink(CAIAgent *node);  /* 0x503300 (ret 4) */
+    void InsertSorted(CAIAgent *node);  /* 0x503280 (ret 4) */
+    void SetKey(CAIAgent *node, uint32_t key);  /* 0x503370 (ret 8) */
 };
 }
 

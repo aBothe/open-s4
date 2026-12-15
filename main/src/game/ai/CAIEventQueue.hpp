@@ -33,6 +33,11 @@ public:
     int32_t  head;         /* +0x04: the read index of the next item */
     Items    items;        /* +0x08 */
 
+    /* the functions; the hook thunks S4R_CAIEventQueue_* below call these */
+    bool Front(Item *out, uint8_t consume);  /* 0x509D20 (slot 2, ret 0xC) */
+    void Save(void *stream);                 /* 0x50A0D0 (slot 1, ret 8) */
+    void Load(void *stream);                 /* 0x509E60 (slot 0, ret 8) */
+
     /* the number of items: (last - first) / 16, zero when there is no storage */
     int32_t Count() const
     {

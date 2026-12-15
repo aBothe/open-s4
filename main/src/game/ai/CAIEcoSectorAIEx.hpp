@@ -15,6 +15,10 @@
 namespace game::ai {
 class CAIEcoSectorAIEx {
 public:
+    /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
+    static void DeletingDtor(CAIEcoSectorAIEx *self);                    /* 0x507DA0 (slot 0), ret 4 */
+    void Execute();                                                      /* 0x507C60 (slot 1), ret 4 */
+
     uint32_t vptr;          /* +0x00: the vtable 0x5F6108 (the body sets it) */
     int32_t  sector;        /* +0x04: the eco sector id (an index of the table at 0x7798A4, below 0x4000) */
     int32_t  player;        /* +0x08: the player index (the sector's owner is checked against it) */

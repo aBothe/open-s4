@@ -25,6 +25,33 @@ public:
     uint32_t        posY;            /* +0x38: the owner's y position for the attack checks (set by the tick; 0 at the finish); saved */
     uint32_t        nextTime;        /* +0x3C: the game tick of the next check: at Init the tick + the record's +0x58 * 840 + a draw (0 without an owner); saved from version 2 on */
     uint32_t        targets;         /* +0x40: the count of the targets found by 0x5020F0 (set by the CHECK and WAIT_FOR_RETURN states); 0 at Init; saved */
+
+    /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */
+    CAIAgentDarkTribeAttack *Ctor();  /* 0x501B00 (ret 0) */
+    void DtorBody();  /* 0x501B90 (ret 0) */
+    CAIAgentDarkTribeAttack *DeletingDtor(uint32_t flags);  /* 0x501B70 (slot 0, ret 4) */
+    void Init();  /* 0x501CE0 (ret 0) */
+    void Load(void *stream);  /* 0x501BA0 (slot 3, ret 8) */
+    void Save(void *stream);  /* 0x501C50 (slot 4, ret 8) */
+    uint8_t HasCountedNode();  /* 0x501D50 (ret 0) */
+    uint8_t HasKindNode(uint32_t wanted);  /* 0x501D80 (ret 4) */
+    uint8_t Locate();  /* 0x501DC0 (ret 0) */
+    uint8_t NodesReady();  /* 0x501DE0 (ret 0) */
+    uint8_t BucketsReady();  /* 0x501E40 (ret 0) */
+    void OrderMode(uint32_t mode);  /* 0x501EF0 (ret 4) */
+    uint32_t OrderLinked();  /* 0x501F60 (ret 0) */
+    uint32_t OrderNine();  /* 0x501FE0 (ret 0) */
+    uint32_t OrderFlagged();  /* 0x502070 (ret 0) */
+    uint32_t CountMode8(uint32_t flag);  /* 0x5025A0 (ret 4) */
+    int32_t CountFlagged();  /* 0x502620 (ret 0) */
+    uint8_t FlaggedAreTen();  /* 0x502680 (ret 0) */
+    void SetFlagByMode(uint32_t mode);  /* 0x5026D0 (ret 4) */
+    void ClearFlags();  /* 0x502740 (ret 0) */
+    void SetCandidate(uint32_t kind, uint32_t rank, uint32_t urgent);  /* 0x5027A0 (ret 0xC) */
+    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x502BC0 (slot 1, ret 8) */
+
+private:
+    uint32_t Reset();  /* the state's reset (ClearFlags, Init; returns 0), used by the tick (not a hooked function) */
 };
 }
 

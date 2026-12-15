@@ -128,9 +128,11 @@ Fn GroupVtableSlot(void *obj, uint32_t byteOffset)
     return reinterpret_cast<Fn>(*reinterpret_cast<void **>(reinterpret_cast<char *>(vtable) + byteOffset));
 }
 
-} /* namespace */
+} namespace game::ai {
 
-void CC_STDCALL S4R_CAITaskForceGroup_Save(game::ai::CAITaskForceGroup *self, void *stream)
+/* namespace */
+
+void CAITaskForceGroup::Save(void *stream)
 {
     GroupWriteTagFn writeTag = GroupVtableSlot<GroupWriteTagFn>(stream, 0x18);
     GroupWriteDwordFn writeDword = GroupVtableSlot<GroupWriteDwordFn>(stream, 0x14);
@@ -138,10 +140,10 @@ void CC_STDCALL S4R_CAITaskForceGroup_Save(game::ai::CAITaskForceGroup *self, vo
     writeTag(stream, 0xA59E0000);
     writeDword(stream, 1);
     writeTag(stream, 0xA59E0002);
-    writeDword(stream, self->arg);
+    writeDword(stream, this->arg);
     writeTag(stream, 0xA59E0003);
 
-    char *base = reinterpret_cast<char *>(self);
+    char *base = reinterpret_cast<char *>(this);
     game::ai::CAITaskForce **lists = reinterpret_cast<game::ai::CAITaskForce **>(base + 0x6C);
 
     /* number the members in list order (+0x30 of each member), counting them */
@@ -164,7 +166,7 @@ void CC_STDCALL S4R_CAITaskForceGroup_Save(game::ai::CAITaskForceGroup *self, vo
 
             int32_t partnerIndex = -1;
             game::ai::CAITaskForce *partner = tf->partner;
-            if (partner && partner->owner == self) {
+            if (partner && partner->owner == this) {
                 int32_t index = *reinterpret_cast<int32_t *>(reinterpret_cast<char *>(partner) + 0x30);
                 if (index < static_cast<int32_t>(count))
                     partnerIndex = index;
@@ -175,6 +177,8 @@ void CC_STDCALL S4R_CAITaskForceGroup_Save(game::ai::CAITaskForceGroup *self, vo
 
     writeTag(stream, 0xA59E0001);
 }
+
+} /* namespace game::ai */
 
 /*
  * 0x514DE0 (slot 0, stdcall, ret 8): the group's load, the mirror of the save. Clears the lists (ClearAll), reads tag
@@ -200,19 +204,21 @@ Fn GroupLoadSlot(void *obj, uint32_t byteOffset)
     return reinterpret_cast<Fn>(*reinterpret_cast<void **>(reinterpret_cast<char *>(vtable) + byteOffset));
 }
 
-} /* namespace */
+} namespace game::ai {
 
-void CC_STDCALL S4R_CAITaskForceGroup_Load(game::ai::CAITaskForceGroup *self, void *stream)
+/* namespace */
+
+void CAITaskForceGroup::Load(void *stream)
 {
     GroupReadTagFn readTag = GroupLoadSlot<GroupReadTagFn>(stream, 0x0C);
     GroupCheckFn check = GroupLoadSlot<GroupCheckFn>(stream, 0x04);
     GroupReadDwordFn readDword = GroupLoadSlot<GroupReadDwordFn>(stream, 0x08);
 
-    self->ClearAll();
+    this->ClearAll();
     readTag(stream, 0xA59E0000);
     check(stream, 1, 1);
     readTag(stream, 0xA59E0002);
-    check(stream, self->arg, self->arg);
+    check(stream, this->arg, this->arg);
     readTag(stream, 0xA59E0003);
 
     int32_t count = static_cast<int32_t>(readDword(stream));
@@ -221,7 +227,7 @@ void CC_STDCALL S4R_CAITaskForceGroup_Load(game::ai::CAITaskForceGroup *self, vo
         for (int32_t i = 0; i < count; ++i) {
             uint32_t type = check(stream, 0xD, 0);
             readDword(stream); /* read, not used */
-            game::ai::CAITaskForce *tf = static_cast<game::ai::CAITaskForce *>(FUN_00514CD0_Bucket(self, type));
+            game::ai::CAITaskForce *tf = static_cast<game::ai::CAITaskForce *>(FUN_00514CD0_Bucket(this, type));
             members[i] = tf;
             GroupMemberLoadFn memberLoad = GroupLoadSlot<GroupMemberLoadFn>(tf, 0x00);
             memberLoad(tf, stream);
@@ -238,4 +244,18 @@ void CC_STDCALL S4R_CAITaskForceGroup_Load(game::ai::CAITaskForceGroup *self, vo
     }
 
     readTag(stream, 0xA59E0001);
+}
+
+} /* namespace game::ai */
+
+/* 0x514DE0: thunk to CAITaskForceGroup::Load */
+void CC_STDCALL S4R_CAITaskForceGroup_Load(game::ai::CAITaskForceGroup *self, void *stream)
+{
+    self->Load(stream);
+}
+
+/* 0x514ED0: thunk to CAITaskForceGroup::Save */
+void CC_STDCALL S4R_CAITaskForceGroup_Save(game::ai::CAITaskForceGroup *self, void *stream)
+{
+    self->Save(stream);
 }

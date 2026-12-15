@@ -25,6 +25,10 @@ constexpr int kTaskForceSubtypeCount = 14;
 
 class CAITaskForceGroup {
 public:
+    /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
+    void Load(void *stream);                                             /* 0x514DE0 (slot 0, ret 8) */
+    void Save(void *stream);                                             /* 0x514ED0 (slot 1, ret 8) */
+
     const void *vtable;                                  /* +0x00: VTBL_CAITaskForceGroup */
     uint32_t arg;                                        /* +0x04: the constructor's argument (passed to the factory 0x515060) */
     int32_t count;                                       /* +0x08: all task forces in the lists */

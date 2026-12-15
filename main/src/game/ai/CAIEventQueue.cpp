@@ -36,24 +36,25 @@ Fn StreamSlot(void *stream, uint32_t byteOffset)
 
 } /* namespace */
 
+namespace game::ai {
 /* 0x509D20 (ret 0xC): slot 2, Front. When the head is inside the items, the item at the head is copied to out; with
    consume set, the head moves on, and when it reaches the count the vector is emptied (last = first, head = 0). Returns
    false when there is no item at the head. */
-bool CC_STDCALL S4R_CAIEventQueue_Front(CAIEventQueue *self, CAIEventQueue::Item *out, uint8_t consume)
+bool CAIEventQueue::Front(CAIEventQueue::Item *out, uint8_t consume)
 {
-    const int32_t count = self->Count();
-    if (static_cast<uint32_t>(self->head) >= static_cast<uint32_t>(count))
+    const int32_t count = this->Count();
+    if (static_cast<uint32_t>(this->head) >= static_cast<uint32_t>(count))
         return false;
 
-    const CAIEventQueue::Item *item = self->items.first + self->head;
+    const CAIEventQueue::Item *item = this->items.first + this->head;
     for (int i = 0; i < 4; ++i)
         out->w[i] = item->w[i];
 
     if (consume != 0) {
-        self->head += 1;
-        if (self->head == count) {
-            self->items.last = self->items.first;
-            self->head = 0;
+        this->head += 1;
+        if (this->head == count) {
+            this->items.last = this->items.first;
+            this->head = 0;
         }
     }
     return true;
@@ -61,22 +62,23 @@ bool CC_STDCALL S4R_CAIEventQueue_Front(CAIEventQueue *self, CAIEventQueue::Item
 
 /* 0x50A0D0 (ret 8): slot 1, Save. The stream gets the tag 0x221AE300, the head, the count, each item (16 bytes), and
    the tag 0x221AE301. */
-void CC_STDCALL S4R_CAIEventQueue_Save(CAIEventQueue *self, void *stream)
+void CAIEventQueue::Save(void *stream)
 {
     StreamWriteTagFn writeTag = StreamSlot<StreamWriteTagFn>(stream, 0x18);
     StreamWriteDwordFn writeDword = StreamSlot<StreamWriteDwordFn>(stream, 0x14);
     StreamWriteBytesFn writeBytes = StreamSlot<StreamWriteBytesFn>(stream, 0x10);
 
     writeTag(stream, kSaveTagBegin);
-    writeDword(stream, static_cast<uint32_t>(self->head));
+    writeDword(stream, static_cast<uint32_t>(this->head));
 
-    const int32_t count = self->Count();
+    const int32_t count = this->Count();
     writeDword(stream, static_cast<uint32_t>(count));
     for (int32_t i = 0; i < count; ++i)
-        writeBytes(stream, self->items.first + i, 0x10);
+        writeBytes(stream, this->items.first + i, 0x10);
 
     writeTag(stream, kSaveTagEnd);
 }
+} /* namespace game::ai */
 
 /*
  * 0x509E60 (slot 0, stdcall (self, stream), ret 8): the load, the mirror of the save. The vector is emptied (last = first) and
@@ -106,7 +108,8 @@ Fn QueueLoadSlot(void *obj, uint32_t byteOffset)
 
 } /* namespace */
 
-void CC_STDCALL S4R_CAIEventQueue_Load(game::ai::CAIEventQueue *self, void *stream)
+namespace game::ai {
+void CAIEventQueue::Load(void *stream)
 {
     using Item = game::ai::CAIEventQueue::Item;
     QueueReadTagFn readTag = QueueLoadSlot<QueueReadTagFn>(stream, 0x0C);
@@ -114,13 +117,13 @@ void CC_STDCALL S4R_CAIEventQueue_Load(game::ai::CAIEventQueue *self, void *stre
     QueueReadDwordFn readDword = QueueLoadSlot<QueueReadDwordFn>(stream, 0x08);
     QueueReadBytesFn readBytes = QueueLoadSlot<QueueReadBytesFn>(stream, 0x00);
 
-    game::ai::CAIEventQueue::Items &v = self->items;
+    game::ai::CAIEventQueue::Items &v = this->items;
     v.last = v.first;
-    self->head = 0;
+    this->head = 0;
 
     readTag(stream, 0x221AE300);
     check(stream, 0x10, 0x10);
-    self->head = static_cast<int32_t>(readDword(stream));
+    this->head = static_cast<int32_t>(readDword(stream));
     int32_t count = static_cast<int32_t>(readDword(stream));
 
     Item temp = {{0, 0, 0, 0}};
@@ -155,3 +158,9 @@ void CC_STDCALL S4R_CAIEventQueue_Load(game::ai::CAIEventQueue *self, void *stre
 
     readTag(stream, 0x221AE301);
 }
+} /* namespace game::ai */
+
+/* hook entry points: thin thunks to the members */
+bool CC_STDCALL S4R_CAIEventQueue_Front(CAIEventQueue *self, CAIEventQueue::Item *out, uint8_t consume) { return self->Front(out, consume); }
+void CC_STDCALL S4R_CAIEventQueue_Save(CAIEventQueue *self, void *stream) { self->Save(stream); }
+void CC_STDCALL S4R_CAIEventQueue_Load(CAIEventQueue *self, void *stream) { self->Load(stream); }

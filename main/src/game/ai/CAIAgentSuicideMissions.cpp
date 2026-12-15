@@ -18,9 +18,9 @@
 
 using game::ai::CAIAgentSuicideMissions;
 
+namespace game::ai {
 /* an entry of the owner's mission list (the owner at +0xCC holds its head, the owner's count at +0x9C). The fields are
    the ones the tick reads (the entry's class is not rebuilt; the calls on it are virtual). */
-namespace game::ai {
 struct SAIMissionNode {
     const void     *vtable;          /* +0x00: the entry's vtable (the virtual calls, slots 2 and 8, are not rebuilt) */
     uint32_t        reserved04;      /* +0x04 */
@@ -54,19 +54,20 @@ using game::ai::SAIMissionNode;
 /* 0x513E90 (ret 4, thiscall: this = the owner, one argument: the entry); not rebuilt */
 #define FUN_00513E90_MissionDrop  ((void (CC_THISCALL *)(void *owner, void *node))0x00513E90)
 
+namespace game::ai {
 /* 0x512BC0 (ret 0): the body. The original jumps to the base body (0x5030F0). */
-void CC_THISCALL S4R_CAIAgentSuicideMissions_DtorBody(CAIAgentSuicideMissions *self)
+void CAIAgentSuicideMissions::DtorBody()
 {
-    S4R_CAIAgent_DtorBody(self);
+    CAIAgent::DtorBody();
 }
 
 /* 0x512BA0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentSuicideMissions *CC_THISCALL S4R_CAIAgentSuicideMissions_DeletingDtor(CAIAgentSuicideMissions *self, uint32_t flags)
+CAIAgentSuicideMissions *CAIAgentSuicideMissions::DeletingDtor(uint32_t flags)
 {
-    S4R_CAIAgentSuicideMissions_DtorBody(self);
+    DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
 }
 
 /* 0x5064D0 (ret 8): slot 1, the tick (the first argument is the time: it is compared with the entries' times). If the
@@ -75,12 +76,12 @@ CAIAgentSuicideMissions *CC_THISCALL S4R_CAIAgentSuicideMissions_DeletingDtor(CA
    (0x513CC0) and, when the check is positive, given the virtual call of slot 8 (4, the check result, 0) unless the
    entry's flags and target match and its time is less than 1000 ticks old; a negative check drops the entry (0x513E90);
    an entry without a count gets the virtual call of slot 2 (1). The result is 0 then. */
-uint32_t CC_THISCALL S4R_CAIAgentSuicideMissions_Tick(CAIAgentSuicideMissions *self, uint32_t now, uint32_t arg2)
+uint32_t CAIAgentSuicideMissions::Tick(uint32_t now, uint32_t arg2)
 {
     (void)arg2;
-    uint8_t *owner = static_cast<uint8_t *>(self->owner);
+    uint8_t *owner = static_cast<uint8_t *>(this->owner);
     if (*reinterpret_cast<uint32_t *>(owner + AI_MISSION_OWNER_COUNT) == 0)
-        return ((self->reserved08[0] * 5u) << 13) | 1u;
+        return ((this->reserved08[0] * 5u) << 13) | 1u;
     SAIMissionNode *node = *reinterpret_cast<SAIMissionNode **>(owner + AI_MISSION_OWNER_LIST);
     while (node) {
         SAIMissionNode *next = node->next;
@@ -103,3 +104,9 @@ uint32_t CC_THISCALL S4R_CAIAgentSuicideMissions_Tick(CAIAgentSuicideMissions *s
     }
     return 0;
 }
+} /* namespace game::ai */
+
+/* hook entry points: thin thunks to the members */
+void CC_THISCALL S4R_CAIAgentSuicideMissions_DtorBody(CAIAgentSuicideMissions *self) { self->DtorBody(); }
+CAIAgentSuicideMissions *CC_THISCALL S4R_CAIAgentSuicideMissions_DeletingDtor(CAIAgentSuicideMissions *self, uint32_t flags) { return self->DeletingDtor(flags); }
+uint32_t CC_THISCALL S4R_CAIAgentSuicideMissions_Tick(CAIAgentSuicideMissions *self, uint32_t now, uint32_t arg2) { return self->Tick(now, arg2); }

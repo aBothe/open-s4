@@ -16,20 +16,22 @@
 
 using game::ai::CAIAgentRecruitment;
 
+namespace game::ai {
 /* 0x5066E0 (ret 0): the body. The original jumps to the base body (0x5030F0). */
-void CC_THISCALL S4R_CAIAgentRecruitment_DtorBody(CAIAgentRecruitment *self)
+void CAIAgentRecruitment::DtorBody()
 {
-    S4R_CAIAgent_DtorBody(self);
+    CAIAgent::DtorBody();
 }
 
 /* 0x5066C0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentRecruitment *CC_THISCALL S4R_CAIAgentRecruitment_DeletingDtor(CAIAgentRecruitment *self, uint32_t flags)
+CAIAgentRecruitment *CAIAgentRecruitment::DeletingDtor(uint32_t flags)
 {
-    S4R_CAIAgentRecruitment_DtorBody(self);
+    DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
 }
+} /* namespace game::ai */
 
 /* ---- the tick (slot 1, 0x5066F0) ----
    Boundary (original, called as they are): 0x508AF0 (count of candidates for the owner's record at esi, with 0x18),
@@ -50,13 +52,14 @@ uint32_t PlayerKindTable(uint32_t index)
 
 } /* namespace */
 
+namespace game::ai {
 /* 0x5066F0 (ret 8): slot 1, the tick. Returns 0. The switch on the player's value at +0x10 posts the second group of events;
    the case value 3 posts nothing. */
-uint32_t CC_THISCALL S4R_CAIAgentRecruitment_Tick(CAIAgentRecruitment *self, uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentRecruitment::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    uint8_t *owner = *reinterpret_cast<uint8_t **>(reinterpret_cast<uint8_t *>(self) + 0x24);
+    uint8_t *owner = *reinterpret_cast<uint8_t **>(reinterpret_cast<uint8_t *>(this) + 0x24);
     uint8_t *player = *reinterpret_cast<uint8_t **>(owner + 4);
     uint32_t ownerField = *reinterpret_cast<uint32_t *>(owner + 0x104);
     uint32_t playerValue = *reinterpret_cast<uint32_t *>(player + 0xC);
@@ -85,8 +88,8 @@ uint32_t CC_THISCALL S4R_CAIAgentRecruitment_Tick(CAIAgentRecruitment *self, uin
                     FUN_005096E0_Post(playerValue, count, 0x21, 2);
                 }
                 switch (playerKind) {
-                case 0: /* the owner's count at self+0x28 gates three posts */
-                    if (*reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(self) + 0x28) > 0) {
+                case 0: /* the owner's count at this+0x28 gates three posts */
+                    if (*reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(this) + 0x28) > 0) {
                         FUN_005096E0_Post(playerValue, count, 0x23, 1);
                         FUN_005096E0_Post(playerValue, count, 0x24, 1);
                         FUN_005096E0_Post(playerValue, count, 0x25, 1);
@@ -114,3 +117,9 @@ uint32_t CC_THISCALL S4R_CAIAgentRecruitment_Tick(CAIAgentRecruitment *self, uin
     }
     return 0;
 }
+} /* namespace game::ai */
+
+/* hook entry points: thin thunks to the members */
+void CC_THISCALL S4R_CAIAgentRecruitment_DtorBody(CAIAgentRecruitment *self) { self->DtorBody(); }
+CAIAgentRecruitment *CC_THISCALL S4R_CAIAgentRecruitment_DeletingDtor(CAIAgentRecruitment *self, uint32_t flags) { return self->DeletingDtor(flags); }
+uint32_t CC_THISCALL S4R_CAIAgentRecruitment_Tick(CAIAgentRecruitment *self, uint32_t arg1, uint32_t arg2) { return self->Tick(arg1, arg2); }

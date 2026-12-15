@@ -13,6 +13,11 @@ namespace game::ai {
 class CAIAgentDarkTribeDarkGardeners : public CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object; set by 0x511040 */
+
+    /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */
+    void DtorBody();  /* 0x5113E0 (ret 0) */
+    CAIAgentDarkTribeDarkGardeners *DeletingDtor(uint32_t flags);  /* 0x5113C0 (slot 0, ret 4) */
+    uint32_t Tick(uint32_t time, uint32_t arg2);  /* 0x504F40 (slot 1, ret 8) */
 };
 }
 

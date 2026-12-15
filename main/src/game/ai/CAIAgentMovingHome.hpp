@@ -12,6 +12,12 @@
 
 namespace game::ai {
 class CAIAgentMovingHome : public CAIAgent {
+public:
+
+    /* the functions; the hook thunks S4R_CAIAgentMovingHome_* below call these */
+    void DtorBody();  /* 0x512BF0 (ret 0) */
+    CAIAgentMovingHome *DeletingDtor(uint32_t flags);  /* 0x512BD0 (slot 0, ret 4) */
+    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x506580 (slot 1, ret 8) */
 };
 }
 

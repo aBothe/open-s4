@@ -14,6 +14,15 @@ class CAIAgentIntruderCombat : public CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object; zeroed by the constructor */
     uint32_t        kindIndex;       /* +0x28: the index (0 to 5) of the kind the next scan uses (NextScan, 0x505C70); zeroed by the constructor */
+
+    /* the rebuilt members; the hook thunks S4R_CAIAgentIntruderCombat_* below call these */
+    CAIAgentIntruderCombat *Ctor();  /* 0x505A60 (ret 0) */
+    void DtorBody();  /* 0x505AA0 (ret 0) */
+    CAIAgentIntruderCombat *DeletingDtor(uint32_t flags);  /* 0x505A80 (slot 0, ret 4) */
+    void SendToFreePlace(uint32_t id);  /* 0x505BE0 (ret 4) */
+    uint32_t NextScan();  /* 0x505C70 (ret 0) */
+    uint32_t ScanKind(uint32_t kind);  /* 0x505CA0 (ret 4) */
+    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x505AB0 (slot 1, ret 8: returns 0) */
 };
 }
 

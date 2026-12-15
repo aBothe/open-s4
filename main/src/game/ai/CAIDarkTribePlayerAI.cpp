@@ -51,10 +51,12 @@ Fn VtableSlot(void *obj, uint32_t byteOffset)
 
 } /* namespace */
 
+namespace game::ai {
+
 /* 0x50D790 (ret 8): slot 0, Load. The tag, a version (check 0..2). For a version other than 0 the base is loaded, a tag,
    two dwords (+0x2A8, +0x2AC). For version 2 or more a check (0..1) decides whether one list object is made by the factory
    and loaded. Then the end tag. The secondary base's release runs unless a list object was loaded. */
-void CC_STDCALL S4R_CAIDarkTribePlayerAI_Load(CAIDarkTribePlayerAI *self, void *stream)
+void CAIDarkTribePlayerAI::Load(void *stream)
 {
     StreamTagFn readTag = VtableSlot<StreamTagFn>(stream, 0x0C);
     StreamCheckFn check = VtableSlot<StreamCheckFn>(stream, 0x04);
@@ -65,17 +67,17 @@ void CC_STDCALL S4R_CAIDarkTribePlayerAI_Load(CAIDarkTribePlayerAI *self, void *
     bool releaseSecondary = true;
 
     if (version != 0) {
-        FUN_0050D520_BaseLoad(self, stream);
+        FUN_0050D520_BaseLoad(this, stream);
         readTag(stream, kTagVersion2);
-        self->value2A8 = readDword(stream);
-        self->value2AC = readDword(stream);
+        this->value2A8 = readDword(stream);
+        this->value2AC = readDword(stream);
 
         if (version != 1 && check(stream, 0, 1) != 0) {
             /* one list object: the secondary base at this-4 is the factory's argument, with the value at +0x2A8 */
-            void *secondary = reinterpret_cast<char *>(self) - 4;
-            void *object = FUN_005103A0_Create(secondary, self->value2A8);
-            self->items[self->count] = object;
-            self->count += 1;
+            void *secondary = reinterpret_cast<char *>(this) - 4;
+            void *object = FUN_005103A0_Create(secondary, this->value2A8);
+            this->items[this->count] = object;
+            this->count += 1;
             PartStreamFn loadObject = VtableSlot<PartStreamFn>(object, 0x14);
             loadObject(object, stream);
             releaseSecondary = false;
@@ -85,7 +87,7 @@ void CC_STDCALL S4R_CAIDarkTribePlayerAI_Load(CAIDarkTribePlayerAI *self, void *
     readTag(stream, kTagEnd);
 
     if (releaseSecondary) {
-        void *secondary = reinterpret_cast<char *>(self) - 4;
+        void *secondary = reinterpret_cast<char *>(this) - 4;
         ReleaseFn release = VtableSlot<ReleaseFn>(secondary, 0x08);
         release(secondary);
     }
@@ -94,21 +96,21 @@ void CC_STDCALL S4R_CAIDarkTribePlayerAI_Load(CAIDarkTribePlayerAI *self, void *
 /* 0x50D840 (ret 8): slot 1, Save. The tag, the dword 2, the base's Save, a tag, the two dwords (+0x2A8, +0x2AC). When the
    first dword and the count are both above zero: the dword 1 and the first list object's save (vtable +0x18); otherwise the
    dword 0. Then the end tag. */
-void CC_STDCALL S4R_CAIDarkTribePlayerAI_Save(CAIDarkTribePlayerAI *self, void *stream)
+void CAIDarkTribePlayerAI::Save(void *stream)
 {
     StreamTagFn writeTag = VtableSlot<StreamTagFn>(stream, 0x18);
     StreamWriteDwordFn writeDword = VtableSlot<StreamWriteDwordFn>(stream, 0x14);
 
     writeTag(stream, kTagBegin);
     writeDword(stream, 2);
-    FUN_0050D5E0_BaseSave(self, stream);
+    FUN_0050D5E0_BaseSave(this, stream);
     writeTag(stream, kTagVersion2);
-    writeDword(stream, self->value2A8);
-    writeDword(stream, self->value2AC);
+    writeDword(stream, this->value2A8);
+    writeDword(stream, this->value2AC);
 
-    if (static_cast<int32_t>(self->value2A8) > 0 && self->count > 0) {
+    if (static_cast<int32_t>(this->value2A8) > 0 && this->count > 0) {
         writeDword(stream, 1);
-        void *object = self->items[0];
+        void *object = this->items[0];
         PartStreamFn saveObject = VtableSlot<PartStreamFn>(object, 0x18);
         saveObject(object, stream);
     } else {
@@ -116,4 +118,18 @@ void CC_STDCALL S4R_CAIDarkTribePlayerAI_Save(CAIDarkTribePlayerAI *self, void *
     }
 
     writeTag(stream, kTagEnd);
+}
+
+} /* namespace game::ai */
+
+/* 0x50D790: thunk to CAIDarkTribePlayerAI::Load */
+void CC_STDCALL S4R_CAIDarkTribePlayerAI_Load(CAIDarkTribePlayerAI *self, void *stream)
+{
+    self->Load(stream);
+}
+
+/* 0x50D840: thunk to CAIDarkTribePlayerAI::Save */
+void CC_STDCALL S4R_CAIDarkTribePlayerAI_Save(CAIDarkTribePlayerAI *self, void *stream)
+{
+    self->Save(stream);
 }

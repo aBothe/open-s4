@@ -50,19 +50,21 @@ Fn VtableSlot(void *obj, uint32_t byteOffset)
 
 } /* namespace */
 
+namespace game::ai {
+
 /* 0x512E80 (ret 8): slot 5, Load. The tag, a check (1, 1; not used), the base's Load, the tag 2, the group 1 sub-objects
    (slot 0), the group 2 sub-objects (slot 3), the end tag. */
-void CC_STDCALL S4R_CAINormalSectorAI_Load(CAINormalSectorAI *self, void *stream)
+void CAINormalSectorAI::Load(void *stream)
 {
     StreamTagFn readTag = VtableSlot<StreamTagFn>(stream, 0x0C);
     StreamCheckFn check = VtableSlot<StreamCheckFn>(stream, 0x04);
 
     readTag(stream, kTagBegin);
     check(stream, 1, 1);
-    FUN_005101D0_BaseLoad(self, stream);
+    FUN_005101D0_BaseLoad(this, stream);
     readTag(stream, kTagBase);
 
-    char *base = reinterpret_cast<char *>(self);
+    char *base = reinterpret_cast<char *>(this);
     for (uint32_t off : kGroup1) {
         void *part = base + off;
         VtableSlot<PartStreamFn>(part, 0x00)(part, stream);
@@ -77,17 +79,17 @@ void CC_STDCALL S4R_CAINormalSectorAI_Load(CAINormalSectorAI *self, void *stream
 
 /* 0x513070 (ret 8): slot 6, Save. The tag, the dword 1, the base's Save, the tag 2, the group 1 sub-objects (slot 1), the
    group 2 sub-objects (slot 4), the end tag. */
-void CC_STDCALL S4R_CAINormalSectorAI_Save(CAINormalSectorAI *self, void *stream)
+void CAINormalSectorAI::Save(void *stream)
 {
     StreamTagFn writeTag = VtableSlot<StreamTagFn>(stream, 0x18);
     StreamWriteDwordFn writeDword = VtableSlot<StreamWriteDwordFn>(stream, 0x14);
 
     writeTag(stream, kTagBegin);
     writeDword(stream, 1);
-    FUN_00510270_BaseSave(self, stream);
+    FUN_00510270_BaseSave(this, stream);
     writeTag(stream, kTagBase);
 
-    char *base = reinterpret_cast<char *>(self);
+    char *base = reinterpret_cast<char *>(this);
     for (uint32_t off : kGroup1) {
         void *part = base + off;
         VtableSlot<PartStreamFn>(part, 0x04)(part, stream);
@@ -98,4 +100,18 @@ void CC_STDCALL S4R_CAINormalSectorAI_Save(CAINormalSectorAI *self, void *stream
     }
 
     writeTag(stream, kTagEnd);
+}
+
+} /* namespace game::ai */
+
+/* 0x512E80: thunk to CAINormalSectorAI::Load */
+void CC_STDCALL S4R_CAINormalSectorAI_Load(CAINormalSectorAI *self, void *stream)
+{
+    self->Load(stream);
+}
+
+/* 0x513070: thunk to CAINormalSectorAI::Save */
+void CC_STDCALL S4R_CAINormalSectorAI_Save(CAINormalSectorAI *self, void *stream)
+{
+    self->Save(stream);
 }

@@ -50,10 +50,12 @@ Fn VtableSlot(void *obj, uint32_t byteOffset)
 
 } /* namespace */
 
+namespace game::ai {
+
 /* 0x50DBA0 (ret 8): slot 0, Load. The tag, then a check (0, 1): when it is above zero the base is loaded, a tag, a
    dword n, and n list objects (each made by the factory and loaded); then the end tag. When the check is zero, the
    secondary base's vtable +8 runs and only the end tag follows. */
-void CC_STDCALL S4R_CAINormalPlayerAI_Load(CAINormalPlayerAI *self, void *stream)
+void CAINormalPlayerAI::Load(void *stream)
 {
     StreamTagFn readTag = VtableSlot<StreamTagFn>(stream, 0x0C);
     StreamCheckFn check = VtableSlot<StreamCheckFn>(stream, 0x04);
@@ -62,24 +64,24 @@ void CC_STDCALL S4R_CAINormalPlayerAI_Load(CAINormalPlayerAI *self, void *stream
     const uint32_t present = check(stream, 0, 1);
 
     if (present > 0) {
-        FUN_0050D520_BaseLoad(self, stream);
+        FUN_0050D520_BaseLoad(this, stream);
         readTag(stream, kTagListBegin);
 
         StreamReadDwordFn readDword = VtableSlot<StreamReadDwordFn>(stream, 0x08);
         const uint32_t listCount = readDword(stream);
         for (uint32_t i = 0; i < listCount; ++i) {
             /* the secondary base at this-4 is the factory's argument; the new object is loaded and listed */
-            void *secondary = reinterpret_cast<char *>(self) - 4;
+            void *secondary = reinterpret_cast<char *>(this) - 4;
             void *object = FUN_00510330_Create(secondary, 0);
             PartStreamFn loadObject = VtableSlot<PartStreamFn>(object, 0x14);
             loadObject(object, stream);
-            self->items[self->count] = object;
-            self->count += 1;
+            this->items[this->count] = object;
+            this->count += 1;
         }
         readTag(stream, kTagEnd);
     } else {
         /* the secondary base's vtable +8, with ecx = this-4 (a thiscall with no arguments) */
-        void *secondary = reinterpret_cast<char *>(self) - 4;
+        void *secondary = reinterpret_cast<char *>(this) - 4;
         void (CC_THISCALL *release)(void *self) = VtableSlot<void (CC_THISCALL *)(void *)>(secondary, 0x08);
         release(secondary);
         readTag(stream, kTagEnd);
@@ -88,22 +90,36 @@ void CC_STDCALL S4R_CAINormalPlayerAI_Load(CAINormalPlayerAI *self, void *stream
 
 /* 0x50DC40 (ret 8): slot 1, Save. The dword 1, the base's Save, a tag, the count, each list object's save (vtable +0x18),
    then the end tag. */
-void CC_STDCALL S4R_CAINormalPlayerAI_Save(CAINormalPlayerAI *self, void *stream)
+void CAINormalPlayerAI::Save(void *stream)
 {
     StreamTagFn writeTag = VtableSlot<StreamTagFn>(stream, 0x18);
     StreamWriteDwordFn writeDword = VtableSlot<StreamWriteDwordFn>(stream, 0x14);
 
     writeTag(stream, kTagLoadBegin);
     writeDword(stream, 1);
-    FUN_0050D5E0_BaseSave(self, stream);
+    FUN_0050D5E0_BaseSave(this, stream);
     writeTag(stream, kTagListBegin);
 
-    writeDword(stream, static_cast<uint32_t>(self->count));
-    for (int32_t i = 0; i < self->count; ++i) {
-        void *object = self->items[i];
+    writeDword(stream, static_cast<uint32_t>(this->count));
+    for (int32_t i = 0; i < this->count; ++i) {
+        void *object = this->items[i];
         PartStreamFn saveObject = VtableSlot<PartStreamFn>(object, 0x18);
         saveObject(object, stream);
     }
 
     writeTag(stream, kTagEnd);
+}
+
+} /* namespace game::ai */
+
+/* 0x50DBA0: thunk to CAINormalPlayerAI::Load */
+void CC_STDCALL S4R_CAINormalPlayerAI_Load(CAINormalPlayerAI *self, void *stream)
+{
+    self->Load(stream);
+}
+
+/* 0x50DC40: thunk to CAINormalPlayerAI::Save */
+void CC_STDCALL S4R_CAINormalPlayerAI_Save(CAINormalPlayerAI *self, void *stream)
+{
+    self->Save(stream);
 }

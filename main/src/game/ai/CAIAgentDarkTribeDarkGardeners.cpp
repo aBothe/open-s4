@@ -32,6 +32,8 @@ using game::ai::CAIAgent;
 using game::ai::CAIAgentDarkTribeDarkGardeners;
 using game::ai::SAIOwnerNode;
 
+namespace game::ai {
+
 #define AI_DT_GARDENERS_OBJECT      0x414       /* owner+0x414: the object asked for the values (stdcall virtuals: slot 2 with the id, slot 3) */
 #define AI_DT_GARDENERS_FLAG_WAIT   0x4000000   /* the node's flag 0x4000000 (cleared by the reset path) */
 #define AI_DT_GARDENERS_KIND        0x50        /* the flags' 0xFF0 part an eligible node has */
@@ -43,18 +45,18 @@ using game::ai::SAIOwnerNode;
 #define AI_DT_GARDENERS_ORDER_KIND  5           /* the order's mode (slot 8) */
 
 /* 0x5113E0 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
-void CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_DtorBody(CAIAgentDarkTribeDarkGardeners *self)
+void CAIAgentDarkTribeDarkGardeners::DtorBody()
 {
-    S4R_CAIAgent_DtorBody(self);
+    S4R_CAIAgent_DtorBody(this);
 }
 
 /* 0x5113C0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentDarkTribeDarkGardeners *CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_DeletingDtor(CAIAgentDarkTribeDarkGardeners *self, uint32_t flags)
+CAIAgentDarkTribeDarkGardeners *CAIAgentDarkTribeDarkGardeners::DeletingDtor(uint32_t flags)
 {
-    S4R_CAIAgentDarkTribeDarkGardeners_DtorBody(self);
+    DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
 }
 
 /* the object's virtual calls (stdcall: the object is the first argument; slot 2 takes an id, slot 3 takes nothing more) */
@@ -88,10 +90,10 @@ static void GardenersReset(SAIOwnerNode *node, void *owner, uint32_t time, uint3
 }
 
 /* 0x504F40 (slot 1, ret 8, thiscall; arg1 is the game time T, arg2 is not read). Returns 0. */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_Tick(CAIAgentDarkTribeDarkGardeners *self, uint32_t time, uint32_t arg2)
+uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t arg2)
 {
     (void)arg2;
-    void *owner = self->owner;
+    void *owner = this->owner;
     SAIOwnerNode *node = *reinterpret_cast<SAIOwnerNode **>(static_cast<uint8_t *>(owner) + AI_OWNER_LIST_GARDENERS);
     while (node != nullptr) {
         SAIOwnerNode *next = node->next;
@@ -137,4 +139,22 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_Tick(CAIAgentDarkTribeDa
         node = next;
     }
     return 0;
+}
+
+} /* namespace game::ai */
+
+/* the hook thunks: the entry points keep their names and calling conventions and call the members */
+void CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_DtorBody(CAIAgentDarkTribeDarkGardeners *self)
+{
+    self->DtorBody();
+}
+
+CAIAgentDarkTribeDarkGardeners *CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_DeletingDtor(CAIAgentDarkTribeDarkGardeners *self, uint32_t flags)
+{
+    return self->DeletingDtor(flags);
+}
+
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_Tick(CAIAgentDarkTribeDarkGardeners *self, uint32_t time, uint32_t arg2)
+{
+    return self->Tick(time, arg2);
 }

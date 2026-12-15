@@ -103,33 +103,34 @@ uint32_t PlayerOf(uint8_t *owner)
 
 } /* namespace */
 
+namespace game::ai {
 /* 0x505F60 (ret 0): the body. The original jumps to the base body (0x5030F0). */
-void CC_THISCALL S4R_CAIAgentPioneers_DtorBody(CAIAgentPioneers *self)
+void CAIAgentPioneers::DtorBody()
 {
-    S4R_CAIAgent_DtorBody(self);
+    CAIAgent::DtorBody();
 }
 
 /* 0x505F40 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentPioneers *CC_THISCALL S4R_CAIAgentPioneers_DeletingDtor(CAIAgentPioneers *self, uint32_t flags)
+CAIAgentPioneers *CAIAgentPioneers::DeletingDtor(uint32_t flags)
 {
-    S4R_CAIAgentPioneers_DtorBody(self);
+    DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
 }
 
 /* 0x5061A0 (ret 8): slot 1, the tick. See the file comment for the steps. */
-uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(CAIAgentPioneers *self, uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    uint8_t *owner = reinterpret_cast<uint8_t *>(self->owner);
+    uint8_t *owner = reinterpret_cast<uint8_t *>(this->owner);
     const uint32_t player = PlayerOf(owner);
 
     /* step 1: the player record's count (P+0x48) */
     uint8_t *record = AIPlayerRecord(player);
     if (static_cast<int32_t>(Dword(record, 0x48)) <= 0)
-        return (self->reserved08[0] << 14) | 1;
+        return (this->reserved08[0] << 14) | 1;
 
     /* step 2: pass 1 over the owner's list (kind 0x2F) */
     uint8_t *list = Ptr(owner, 0x3C);
@@ -146,9 +147,9 @@ uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(CAIAgentPioneers *self, uint32_t 
 
     /* step 3: an empty candidate list zeroes the cache and returns 0x80 */
     if (static_cast<int32_t>(Dword(candidates, 0xC)) <= 0) {
-        self->cacheX = 0;
-        self->cacheY = 0;
-        self->cacheStamp = 0;
+        this->cacheX = 0;
+        this->cacheY = 0;
+        this->cacheStamp = 0;
         return 0x80;
     }
 
@@ -157,23 +158,23 @@ uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(CAIAgentPioneers *self, uint32_t 
     /* step 4: the cache, the neighbour walk, or the refresh */
     bool refreshed = false;
     bool keepCache = false;
-    const bool cacheValid = self->cacheX > 0 && self->cacheY > 0 && self->cacheStamp != 0 &&
-                            self->cacheStamp + 0x578 > time;
+    const bool cacheValid = this->cacheX > 0 && this->cacheY > 0 && this->cacheStamp != 0 &&
+                            this->cacheStamp + 0x578 > time;
     if (cacheValid) {
         NeighbourWalk walk = {};
         walk.index = 0;
-        walk.baseX = self->cacheX;
-        walk.baseY = self->cacheY;
+        walk.baseX = this->cacheX;
+        walk.baseY = this->cacheY;
         walk.end = NeighbourEnd();
         walk.key = Dword(owner, 0x104);
 
         const uint32_t stride = static_cast<uint32_t>(game::map::Landscape::Get().Size());
         for (;;) {
-            const uint32_t cell = stride * static_cast<uint32_t>(self->cacheY) + static_cast<uint32_t>(self->cacheX);
+            const uint32_t cell = stride * static_cast<uint32_t>(this->cacheY) + static_cast<uint32_t>(this->cacheX);
             if (CellRecordLow(cell) == walk.key) {
                 /* the block test: the block's word 0 minus the word at the team index of the player */
                 const uint32_t team = AI_PLAYER_TEAM_TABLE[player];
-                const uint32_t block = BlockOf(self->cacheX, self->cacheY) * 9;
+                const uint32_t block = BlockOf(this->cacheX, this->cacheY) * 9;
                 const int32_t difference = static_cast<int32_t>(BlockWord(block)) -
                                            static_cast<int32_t>(BlockWord(team + block));
                 if (difference >= 0x10) {
@@ -183,7 +184,7 @@ uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(CAIAgentPioneers *self, uint32_t 
                 }
                 break;
             }
-            if (!FUN_00434140_Step(&walk, &self->cacheX, &self->cacheY))
+            if (!FUN_00434140_Step(&walk, &this->cacheX, &this->cacheY))
                 break;
         }
     }
@@ -191,11 +192,11 @@ uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(CAIAgentPioneers *self, uint32_t 
     if (!keepCache) {
         /* the refresh: the owner's position, through 0x506010 */
         refreshed = true;
-        self->cacheStamp = 0;
-        self->cacheX = static_cast<int32_t>(Dword(owner, 0xF8));
-        self->cacheY = static_cast<int32_t>(Dword(owner, 0xFC));
-        if (FUN_00506010_Refresh(self, &self->cacheX, &self->cacheY)) {
-            self->cacheStamp = time;
+        this->cacheStamp = 0;
+        this->cacheX = static_cast<int32_t>(Dword(owner, 0xF8));
+        this->cacheY = static_cast<int32_t>(Dword(owner, 0xFC));
+        if (FUN_00506010_Refresh(this, &this->cacheX, &this->cacheY)) {
+            this->cacheStamp = time;
         } else {
             /* the fallback: the first candidate's packed position, in locals */
             uint8_t *head = Ptr(candidates, 0x10);
@@ -204,10 +205,10 @@ uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(CAIAgentPioneers *self, uint32_t 
                 const uint32_t packed = game::ai::ObjectPackedPosition(id);
                 int32_t x = static_cast<int32_t>(packed & 0xFFFF);
                 int32_t y = static_cast<int32_t>(packed) >> 16;
-                if (FUN_00506010_Refresh(self, &x, &y)) {
-                    self->cacheX = x;
-                    self->cacheY = y;
-                    self->cacheStamp = time;
+                if (FUN_00506010_Refresh(this, &x, &y)) {
+                    this->cacheX = x;
+                    this->cacheY = y;
+                    this->cacheStamp = time;
                 }
             }
         }
@@ -221,9 +222,15 @@ uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(CAIAgentPioneers *self, uint32_t 
             take = false;
         if (take) {
             *reinterpret_cast<uint32_t *>(node + 4) = time;
-            FUN_005085F0_Create(id, self->cacheX, self->cacheY, 1);
+            FUN_005085F0_Create(id, this->cacheX, this->cacheY, 1);
         }
         node = Ptr(node, 0x10);
     }
     return 0;
 }
+} /* namespace game::ai */
+
+/* hook entry points: thin thunks to the members */
+void CC_THISCALL S4R_CAIAgentPioneers_DtorBody(CAIAgentPioneers *self) { self->DtorBody(); }
+CAIAgentPioneers *CC_THISCALL S4R_CAIAgentPioneers_DeletingDtor(CAIAgentPioneers *self, uint32_t flags) { return self->DeletingDtor(flags); }
+uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(CAIAgentPioneers *self, uint32_t arg1, uint32_t arg2) { return self->Tick(arg1, arg2); }

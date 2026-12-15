@@ -12,6 +12,11 @@ namespace game::ai {
 class CAIAgentThieves : public CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object (set by the owner's constructor) */
+
+    /* the functions; the hook thunks S4R_CAIAgentThieves_* below call these */
+    void DtorBody();  /* 0x512CB0 (ret 0) */
+    CAIAgentThieves *DeletingDtor(uint32_t flags);  /* 0x512C90 (slot 0, ret 4) */
+    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x506440 (slot 1, ret 8: returns 0) */
 };
 }
 

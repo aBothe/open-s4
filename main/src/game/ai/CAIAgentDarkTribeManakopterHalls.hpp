@@ -14,6 +14,13 @@ class CAIAgentDarkTribeManakopterHalls : public CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object; set by 0x511040 */
     uint32_t        stamp;           /* +0x28: the game's time stamp of the last hall count (0x505250 writes it when it counts a hall; saved by Save) */
+
+    /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */
+    void DtorBody();  /* 0x511510 (ret 0) */
+    CAIAgentDarkTribeManakopterHalls *DeletingDtor(uint32_t flags);  /* 0x5114F0 (slot 0, ret 4) */
+    uint32_t Tick(uint32_t time, uint32_t arg2);  /* 0x505250 (slot 1, ret 8) */
+    void Load(void *stream);  /* 0x505320 (slot 3, ret 8) */
+    void Save(void *stream);  /* 0x505370 (slot 4, ret 8) */
 };
 }
 

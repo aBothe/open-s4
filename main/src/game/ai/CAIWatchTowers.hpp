@@ -14,6 +14,16 @@
 namespace game::ai {
 class CAIWatchTowers {
 public:
+    /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
+    void Init();                                                         /* 0x518180 (slot 0, ret 0) */
+    void ClearFlag();                                                    /* 0x5181B0 (slot 1, ret 0) */
+    void SetCallbackSuppressed(uint32_t suppressed);                     /* 0x5182C0 (slot 2, ret 4) */
+    void ResetCallback();                                                /* 0x5182F0 (slot 3, ret 0) */
+    uint32_t Allocate(uint32_t a, uint32_t b, uint32_t c);               /* 0x5181C0 (slot 4, ret 0xC) */
+    void Remove(uint32_t index);                                         /* 0x5181F0 (slot 5, ret 4) */
+    void Tick();                                                         /* 0x518220 (slot 6, ret 0) */
+    void UpdateEntries();                                                /* 0x518280 (slot 7, ret 0) */
+
     uint32_t vptr;          /* +0x00: the vtable 0x5F7A48 (set by the constructor; not read by the rebuilt slots) */
     uint8_t  flag;          /* +0x04: set by Init, cleared by ClearFlag */
     uint8_t  pad05[3];

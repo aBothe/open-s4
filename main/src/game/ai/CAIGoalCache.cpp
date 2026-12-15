@@ -34,9 +34,10 @@ const uint32_t kBlockSize = 0x180;
 
 } /* namespace */
 
+namespace game::ai {
 /* 0x50B720 (ret 8): slot 0, Load. The stream's checks are (1, 1), (0x20, 0x20) and (0xC, 0xC); the dword is read with
    (0x20, 0) into +4, then the block of 0x180 bytes is read into +8. */
-void CC_STDCALL S4R_CAIGoalCache_Load(CAIGoalCache *self, void *stream)
+void CAIGoalCache::Load(void *stream)
 {
     StreamCheckFn check = StreamSlot<StreamCheckFn>(stream, 0x04);
     StreamReadBytesFn readBytes = StreamSlot<StreamReadBytesFn>(stream, 0x00);
@@ -44,13 +45,13 @@ void CC_STDCALL S4R_CAIGoalCache_Load(CAIGoalCache *self, void *stream)
     check(stream, 1, 1);
     check(stream, 0x20, 0x20);
     check(stream, 0xC, 0xC);
-    self->value4 = check(stream, 0x20, 0);
-    readBytes(stream, self->block, kBlockSize);
+    this->value4 = check(stream, 0x20, 0);
+    readBytes(stream, this->block, kBlockSize);
 }
 
 /* 0x50B770 (ret 8): slot 1, Save. The stream gets the values 1, 0x20, 0xC and the dword at +4, then the block of 0x180
    bytes from +8. */
-void CC_STDCALL S4R_CAIGoalCache_Save(CAIGoalCache *self, void *stream)
+void CAIGoalCache::Save(void *stream)
 {
     StreamWriteDwordFn writeDword = StreamSlot<StreamWriteDwordFn>(stream, 0x14);
     StreamWriteBytesFn writeBytes = StreamSlot<StreamWriteBytesFn>(stream, 0x10);
@@ -58,6 +59,11 @@ void CC_STDCALL S4R_CAIGoalCache_Save(CAIGoalCache *self, void *stream)
     writeDword(stream, 1);
     writeDword(stream, 0x20);
     writeDword(stream, 0xC);
-    writeDword(stream, self->value4);
-    writeBytes(stream, self->block, kBlockSize);
+    writeDword(stream, this->value4);
+    writeBytes(stream, this->block, kBlockSize);
 }
+} /* namespace game::ai */
+
+/* hook entry points: thin thunks to the members */
+void CC_STDCALL S4R_CAIGoalCache_Load(CAIGoalCache *self, void *stream) { self->Load(stream); }
+void CC_STDCALL S4R_CAIGoalCache_Save(CAIGoalCache *self, void *stream) { self->Save(stream); }

@@ -16,27 +16,33 @@
 
 using game::ai::CAIAgentGardeners;
 
+namespace game::ai {
 /* 0x512C20 (ret 0): the body. The original jumps to the base body (0x5030F0). */
-void CC_THISCALL S4R_CAIAgentGardeners_DtorBody(CAIAgentGardeners *self)
+void CAIAgentGardeners::DtorBody()
 {
-    S4R_CAIAgent_DtorBody(self);
+    CAIAgent::DtorBody();
 }
 
 /* 0x512C00 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentGardeners *CC_THISCALL S4R_CAIAgentGardeners_DeletingDtor(CAIAgentGardeners *self, uint32_t flags)
+CAIAgentGardeners *CAIAgentGardeners::DeletingDtor(uint32_t flags)
 {
-    S4R_CAIAgentGardeners_DtorBody(self);
+    DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
 }
 
 /* 0x505800 (ret 8): slot 1, the tick. The original is a stub: it returns 0 and does nothing. The two stack arguments
    are not read by the original. */
-uint32_t CC_THISCALL S4R_CAIAgentGardeners_Tick(CAIAgentGardeners *self, uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentGardeners::Tick(uint32_t arg1, uint32_t arg2)
 {
-    (void)self;
     (void)arg1;
     (void)arg2;
     return 0;
 }
+} /* namespace game::ai */
+
+/* hook entry points: thin thunks to the members */
+void CC_THISCALL S4R_CAIAgentGardeners_DtorBody(CAIAgentGardeners *self) { self->DtorBody(); }
+CAIAgentGardeners *CC_THISCALL S4R_CAIAgentGardeners_DeletingDtor(CAIAgentGardeners *self, uint32_t flags) { return self->DeletingDtor(flags); }
+uint32_t CC_THISCALL S4R_CAIAgentGardeners_Tick(CAIAgentGardeners *self, uint32_t arg1, uint32_t arg2) { return self->Tick(arg1, arg2); }

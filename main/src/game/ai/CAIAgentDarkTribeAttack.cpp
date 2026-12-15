@@ -29,6 +29,8 @@ using game::ai::stream::StreamReadDwordExpect;
 using game::ai::stream::StreamWriteDword;
 using game::ai::stream::StreamWriteTag;
 
+namespace game::ai {
+
 #define AI_VTABLE_DARKTRIBEATTACK ((const void *)0x005F58A4)
 #define AI_DARKTRIBEATTACK_NAME   ((const char *)0x0065E2C8)   /* 'dark attack' */
 
@@ -57,90 +59,123 @@ static uint32_t DarkAttackPlayerIndex(void *owner)
 /* 0x501B00 (ret 0): the constructor (thiscall, no arguments). The base constructor stores the base vtable first, so this
    one stores its own vtable next (the vptr rule), then zeroes the owner (the original zeroes it before the vtable; the
    order of the two stores is not observable) and runs Init. */
-CAIAgentDarkTribeAttack *CC_THISCALL S4R_CAIAgentDarkTribeAttack_Ctor(CAIAgentDarkTribeAttack *self)
+CAIAgentDarkTribeAttack *CAIAgentDarkTribeAttack::Ctor()
 {
-    S4R_CAIAgent_Ctor(self, AI_DARKTRIBEATTACK_NAME);
-    self->vtable = AI_VTABLE_DARKTRIBEATTACK;
-    self->owner = nullptr;
-    S4R_CAIAgentDarkTribeAttack_Init(self);
-    return self;
+    S4R_CAIAgent_Ctor(this, AI_DARKTRIBEATTACK_NAME);
+    this->vtable = AI_VTABLE_DARKTRIBEATTACK;
+    this->owner = nullptr;
+    Init();
+    return this;
 }
 
 /* 0x501B90 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
-void CC_THISCALL S4R_CAIAgentDarkTribeAttack_DtorBody(CAIAgentDarkTribeAttack *self)
+void CAIAgentDarkTribeAttack::DtorBody()
 {
-    S4R_CAIAgent_DtorBody(self);
+    S4R_CAIAgent_DtorBody(this);
 }
 
 /* 0x501B70 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentDarkTribeAttack *CC_THISCALL S4R_CAIAgentDarkTribeAttack_DeletingDtor(CAIAgentDarkTribeAttack *self, uint32_t flags)
+CAIAgentDarkTribeAttack *CAIAgentDarkTribeAttack::DeletingDtor(uint32_t flags)
 {
-    S4R_CAIAgentDarkTribeAttack_DtorBody(self);
+    DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
 }
 
 /* 0x501CE0 (ret 0, thiscall): Init. The kind, valueA and valueE start at zero and valueB at -1. Without an owner the
    nextTime is zero. With an owner, the record P of the owner's player (AI_PLAYER_RECORD_TABLE + index * 0x17C) gives the
    factor at P+0x58, and one draw of the AI's generator adds the low byte of its seed's second word (bits 16 to 23) to
    tick + factor * 840 (the tick is AI_GAME_TICK). The valueC and valueD fields are not set here. */
-void CC_THISCALL S4R_CAIAgentDarkTribeAttack_Init(CAIAgentDarkTribeAttack *self)
+void CAIAgentDarkTribeAttack::Init()
 {
-    self->state = 0;
-    self->valueA = 0;
-    self->valueB = 0xFFFFFFFFu;
-    self->targets = 0;
-    void *owner = self->owner;
+    this->state = 0;
+    this->valueA = 0;
+    this->valueB = 0xFFFFFFFFu;
+    this->targets = 0;
+    void *owner = this->owner;
     if (owner == nullptr) {
-        self->nextTime = 0;
+        this->nextTime = 0;
         return;
     }
     uint32_t p = DarkAttackPlayerIndex(owner);
     uint32_t *rec = *reinterpret_cast<uint32_t **>(static_cast<uintptr_t>(AI_PLAYER_RECORD_TABLE) + p * AI_PLAYER_RECORD_STRIDE);
     uint32_t factor = DarkAttackField<uint32_t>(rec, AI_DT_ATTACK_RECORD_FACTOR);
     uint32_t draw = AIRandom().Next() & 0xFF;
-    self->nextTime = AI_GAME_TICK + factor * AI_PLAYER_TIME_FACTOR + draw;
+    this->nextTime = AI_GAME_TICK + factor * AI_PLAYER_TIME_FACTOR + draw;
 }
 
 /* 0x501BA0 (ret 8): slot 3, the load (stdcall: the agent, the stream). The original first runs Init (0x501CE0), then reads
    the tag 0xA59F1000, the version (1 or 2), the base's part (0x503110), the tag 0xA59F1002, the kind (an index 0 to 7), the
    dwords valueA, valueB, valueC, valueD and valueE, the nextTime only when the version is above 1 (otherwise zero), and the
    tag 0xA59F1001. */
-void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Load(CAIAgentDarkTribeAttack *self, void *stream)
+void CAIAgentDarkTribeAttack::Load(void *stream)
 {
-    S4R_CAIAgentDarkTribeAttack_Init(self);
+    Init();
     StreamReadDwordExpect(stream, AI_DT_ATTACK_TAG_BEGIN);
     uint32_t version = StreamReadIndex(stream, 1, 2);
-    S4R_CAIAgent_Load(self, stream);
+    S4R_CAIAgent_Load(this, stream);
     StreamReadDwordExpect(stream, AI_DT_ATTACK_TAG_FIELDS);
-    self->state = StreamReadIndex(stream, 0, 7);
-    self->valueA = StreamReadDword(stream);
-    self->valueB = StreamReadDword(stream);
-    self->posX = StreamReadDword(stream);
-    self->posY = StreamReadDword(stream);
-    self->targets = StreamReadDword(stream);
+    this->state = StreamReadIndex(stream, 0, 7);
+    this->valueA = StreamReadDword(stream);
+    this->valueB = StreamReadDword(stream);
+    this->posX = StreamReadDword(stream);
+    this->posY = StreamReadDword(stream);
+    this->targets = StreamReadDword(stream);
     if (version > 1)
-        self->nextTime = StreamReadDword(stream);
+        this->nextTime = StreamReadDword(stream);
     else
-        self->nextTime = 0;
+        this->nextTime = 0;
     StreamReadDwordExpect(stream, AI_DT_ATTACK_TAG_END);
 }
 
 /* 0x501C50 (ret 8): slot 4, the save (stdcall: the agent, the stream). Writes the tag 0xA59F1000, the version 2, the base's
    part (0x503160), the tag 0xA59F1002, the kind, valueA to valueE, nextTime, and the tag 0xA59F1001. */
-void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Save(CAIAgentDarkTribeAttack *self, void *stream)
+void CAIAgentDarkTribeAttack::Save(void *stream)
 {
     StreamWriteTag(stream, AI_DT_ATTACK_TAG_BEGIN);
     StreamWriteDword(stream, 2);
-    S4R_CAIAgent_Save(self, stream);
+    S4R_CAIAgent_Save(this, stream);
     StreamWriteTag(stream, AI_DT_ATTACK_TAG_FIELDS);
-    StreamWriteDword(stream, self->state);
-    StreamWriteDword(stream, self->valueA);
-    StreamWriteDword(stream, self->valueB);
-    StreamWriteDword(stream, self->posX);
-    StreamWriteDword(stream, self->posY);
-    StreamWriteDword(stream, self->targets);
-    StreamWriteDword(stream, self->nextTime);
+    StreamWriteDword(stream, this->state);
+    StreamWriteDword(stream, this->valueA);
+    StreamWriteDword(stream, this->valueB);
+    StreamWriteDword(stream, this->posX);
+    StreamWriteDword(stream, this->posY);
+    StreamWriteDword(stream, this->targets);
+    StreamWriteDword(stream, this->nextTime);
     StreamWriteTag(stream, AI_DT_ATTACK_TAG_END);
+}
+
+} /* namespace game::ai */
+
+/* the hook thunks: the entry points keep their names and calling conventions and call the members */
+CAIAgentDarkTribeAttack *CC_THISCALL S4R_CAIAgentDarkTribeAttack_Ctor(CAIAgentDarkTribeAttack *self)
+{
+    return self->Ctor();
+}
+
+void CC_THISCALL S4R_CAIAgentDarkTribeAttack_DtorBody(CAIAgentDarkTribeAttack *self)
+{
+    self->DtorBody();
+}
+
+CAIAgentDarkTribeAttack *CC_THISCALL S4R_CAIAgentDarkTribeAttack_DeletingDtor(CAIAgentDarkTribeAttack *self, uint32_t flags)
+{
+    return self->DeletingDtor(flags);
+}
+
+void CC_THISCALL S4R_CAIAgentDarkTribeAttack_Init(CAIAgentDarkTribeAttack *self)
+{
+    self->Init();
+}
+
+void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Load(CAIAgentDarkTribeAttack *self, void *stream)
+{
+    self->Load(stream);
+}
+
+void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Save(CAIAgentDarkTribeAttack *self, void *stream)
+{
+    self->Save(stream);
 }

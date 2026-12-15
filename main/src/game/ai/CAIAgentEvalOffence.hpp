@@ -13,6 +13,11 @@ namespace game::ai {
 class CAIAgentEvalOffence : public CAIAgent {
 public:
     void           *owner;           /* +0x24: the object the offence evaluation runs on (the player's AI object, CAIPlayerAI, not rebuilt); the tick passes it as the this of 0x512530 */
+
+    /* the rebuilt members; the hook thunks S4R_CAIAgentEvalOffence_* below call these */
+    void DtorBody();  /* 0x512C80 (ret 0) */
+    CAIAgentEvalOffence *DeletingDtor(uint32_t flags);  /* 0x512C60 (slot 0, ret 4) */
+    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x5057C0 (slot 1, ret 8) */
 };
 }
 

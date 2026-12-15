@@ -27,6 +27,8 @@
 using game::ai::CAIAgent;
 using game::ai::CAIAgentDarkTribeMushroomFarms;
 
+namespace game::ai {
+
 #define AI_DT_MUSHROOM_OWNER_VALUE  0xF4        /* owner+0xF4: the value the validity test reads (0x5082F0) */
 #define AI_DT_MUSHROOM_OBJECT       0x414       /* owner+0x414: the object with the kind tests (stdcall virtuals, slots 4 and 5) */
 #define AI_DT_MUSHROOM_KIND         0x31        /* the kind of the count and of the object tests */
@@ -36,18 +38,18 @@ using game::ai::CAIAgentDarkTribeMushroomFarms;
 #define AI_DT_MUSHROOM_DRAW_MASK    0x7F        /* the draw: bits 16 to 22 of the seed */
 
 /* 0x511410 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
-void CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_DtorBody(CAIAgentDarkTribeMushroomFarms *self)
+void CAIAgentDarkTribeMushroomFarms::DtorBody()
 {
-    S4R_CAIAgent_DtorBody(self);
+    S4R_CAIAgent_DtorBody(this);
 }
 
 /* 0x5113F0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentDarkTribeMushroomFarms *CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_DeletingDtor(CAIAgentDarkTribeMushroomFarms *self, uint32_t flags)
+CAIAgentDarkTribeMushroomFarms *CAIAgentDarkTribeMushroomFarms::DeletingDtor(uint32_t flags)
 {
-    S4R_CAIAgentDarkTribeMushroomFarms_DtorBody(self);
+    DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
 }
 
 /* the object's kind tests (stdcall: the object first, then the kind; slots 4 and 5) */
@@ -61,12 +63,12 @@ static uint8_t MushroomTestSlot5(void *obj, uint32_t kind)
 }
 
 /* 0x505130 (slot 1, ret 8, thiscall; arg1 is the game time T, arg2 is not read). Returns a time (see the header). */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_Tick(CAIAgentDarkTribeMushroomFarms *self, uint32_t time, uint32_t arg2)
+uint32_t CAIAgentDarkTribeMushroomFarms::Tick(uint32_t time, uint32_t arg2)
 {
     (void)arg2;
     if (time == 0)
         return 0;
-    void *owner = self->owner;
+    void *owner = this->owner;
     uint32_t value = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + AI_DT_MUSHROOM_OWNER_VALUE);
     if (!FUN_005082F0_Valid(value))
         return 0;
@@ -98,4 +100,22 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_Tick(CAIAgentDarkTribeMu
         G = 0xE10;
     uint32_t draw = AIDrawBits(AI_DT_MUSHROOM_DRAW_MASK);
     return (draw + static_cast<uint32_t>(G) * 14u) << 12;
+}
+
+} /* namespace game::ai */
+
+/* the hook thunks: the entry points keep their names and calling conventions and call the members */
+void CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_DtorBody(CAIAgentDarkTribeMushroomFarms *self)
+{
+    self->DtorBody();
+}
+
+CAIAgentDarkTribeMushroomFarms *CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_DeletingDtor(CAIAgentDarkTribeMushroomFarms *self, uint32_t flags)
+{
+    return self->DeletingDtor(flags);
+}
+
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_Tick(CAIAgentDarkTribeMushroomFarms *self, uint32_t time, uint32_t arg2)
+{
+    return self->Tick(time, arg2);
 }

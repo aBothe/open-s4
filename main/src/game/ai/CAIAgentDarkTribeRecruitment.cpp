@@ -23,19 +23,21 @@
 using game::ai::CAIAgent;
 using game::ai::CAIAgentDarkTribeRecruitment;
 
+namespace game::ai {
+
 /* 0x511440 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
-void CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_DtorBody(CAIAgentDarkTribeRecruitment *self)
+void CAIAgentDarkTribeRecruitment::DtorBody()
 {
-    S4R_CAIAgent_DtorBody(self);
+    S4R_CAIAgent_DtorBody(this);
 }
 
 /* 0x511420 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
-CAIAgentDarkTribeRecruitment *CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_DeletingDtor(CAIAgentDarkTribeRecruitment *self, uint32_t flags)
+CAIAgentDarkTribeRecruitment *CAIAgentDarkTribeRecruitment::DeletingDtor(uint32_t flags)
 {
-    S4R_CAIAgentDarkTribeRecruitment_DtorBody(self);
+    DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
 }
 
 /* clamp of the original's range checks (signed): the value is kept between lo and hi */
@@ -51,7 +53,7 @@ static int32_t RecruitClamp(int32_t v, int32_t lo, int32_t hi)
 /* 0x5048E0 (cdecl, six arguments, ret 0): the scale of the recruitment. A and B are ((x * a1) >> 8) + y, where x = a2 (for A)
    or a4 (for B) is clamped to +-0x1000 and y = a3 (for A) or a5 (for B) to +-0x400; C is a6 clamped to 0..0x400; the result
    is min(min(A, B), C). */
-int32_t CC_CDECL S4R_CAIAgentDarkTribeRecruitment_Scale(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
+int32_t CAIAgentDarkTribeRecruitment::Scale(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
 {
     int32_t x = RecruitClamp(a2, -0x1000, 0x1000);
     int32_t y = RecruitClamp(a3, -0x400, 0x400);
@@ -87,11 +89,11 @@ int32_t CC_CDECL S4R_CAIAgentDarkTribeRecruitment_Scale(int32_t a1, int32_t a2, 
    (W * c1d + 0x80) >> 8 against c20 gives the values u (kind 0x20) and v (kind 0x1D). Then 0x509730 sets the kind 0x34 (Ra) and
    0x36 (Rb); when S is below the record's P+0x14, the tail adds 4 to v and (W * 4 + 0x80) >> 8 to u (from 50 units) and sets
    the kinds 0x1D (v) and 0x20 (u). */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_Tick(CAIAgentDarkTribeRecruitment *self, uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    void *owner = self->owner;
+    void *owner = this->owner;
     uint32_t p = AIOwnerPlayerIndex(owner);
     uint32_t count = FUN_00509690_Count(p);
     if (count < AI_RECRUIT_PLAYER_MIN)
@@ -110,13 +112,13 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_Tick(CAIAgentDarkTribeRecr
     int32_t Rb = 0;
     if (S >= RecruitClamp(AI_RECRUIT_FLOOR, 0, 0x3E8)) {
         if (!(flags & (1u << 28))) {
-            int32_t r = S4R_CAIAgentDarkTribeRecruitment_Scale(S, AI_RECRUIT_A_LIMIT, AI_RECRUIT_A_Y, AI_RECRUIT_A_X2,
-                                                               AI_RECRUIT_A_Y2, AI_RECRUIT_A_CAP);
+            int32_t r = Scale(S, AI_RECRUIT_A_LIMIT, AI_RECRUIT_A_Y, AI_RECRUIT_A_X2,
+                         AI_RECRUIT_A_Y2, AI_RECRUIT_A_CAP);
             Ra = RecruitClamp(r - static_cast<int32_t>(c34), 0, 5);
         }
         if (!(flags & (1u << 29))) {
-            int32_t r = S4R_CAIAgentDarkTribeRecruitment_Scale(S, AI_RECRUIT_B_LIMIT, AI_RECRUIT_B_Y, AI_RECRUIT_B_X2,
-                                                               AI_RECRUIT_B_Y2, AI_RECRUIT_B_CAP);
+            int32_t r = Scale(S, AI_RECRUIT_B_LIMIT, AI_RECRUIT_B_Y, AI_RECRUIT_B_X2,
+                         AI_RECRUIT_B_Y2, AI_RECRUIT_B_CAP);
             Rb = RecruitClamp(r - static_cast<int32_t>(c36), 0, 5);
         }
     }
@@ -151,4 +153,27 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_Tick(CAIAgentDarkTribeRecr
     FUN_00509730_Set4(p, X, 0x1D, static_cast<uint32_t>(v));
     FUN_00509730_Set4(p, X, 0x20, static_cast<uint32_t>(u));
     return 0;
+}
+
+} /* namespace game::ai */
+
+/* the hook thunks: the entry points keep their names and calling conventions and call the members */
+void CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_DtorBody(CAIAgentDarkTribeRecruitment *self)
+{
+    self->DtorBody();
+}
+
+CAIAgentDarkTribeRecruitment *CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_DeletingDtor(CAIAgentDarkTribeRecruitment *self, uint32_t flags)
+{
+    return self->DeletingDtor(flags);
+}
+
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_Tick(CAIAgentDarkTribeRecruitment *self, uint32_t arg1, uint32_t arg2)
+{
+    return self->Tick(arg1, arg2);
+}
+
+int32_t CC_CDECL S4R_CAIAgentDarkTribeRecruitment_Scale(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
+{
+    return CAIAgentDarkTribeRecruitment::Scale(a1, a2, a3, a4, a5, a6);
 }

@@ -13,6 +13,14 @@ class CAIAgentEvalDefence : public CAIAgent {
 public:
     void           *owner;           /* +0x24: the object the defence evaluation runs on: the tick passes it as the this of 0x5123B0 (the player's AI object, CAIPlayerAI, not rebuilt). Zero when built; set by the original code (the setter 0x5057D0 is not traced) */
     uint32_t        value;           /* +0x28: a value of the evaluation, zero when built; Load reads it after the tag 0xA59F5002 and Save writes it. Its meaning is not known, named after its use */
+
+    /* the rebuilt members; the hook thunks S4R_CAIAgentEvalDefence_* below call these */
+    CAIAgentEvalDefence *Ctor();  /* 0x5056C0 (ret 0) */
+    void DtorBody();  /* 0x505700 (ret 0) */
+    CAIAgentEvalDefence *DeletingDtor(uint32_t flags);  /* 0x5056E0 (slot 0, ret 4) */
+    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x505710 (slot 1, ret 8) */
+    void Load(void *stream);  /* 0x505720 (slot 3, ret 8) */
+    void Save(void *stream);  /* 0x505770 (slot 4, ret 8) */
 };
 }
 

@@ -104,43 +104,65 @@ static int32_t PlayerRecordWord(uint32_t player, uint32_t off)
     return *reinterpret_cast<int32_t *>(AI_SQUADS_PLAYER_RECORD + AI_SQUADS_PLAYER_STRIDE * player + off);
 }
 
+namespace game::ai {
 /* 0x506DD0 (ret 0): the constructor (thiscall, no arguments). The base constructor stores the base vtable first, so this
    one stores its own vtable next; the owner starts at zero. */
+CAIAgentSquads *CAIAgentSquads::Ctor()
+{
+    S4R_CAIAgent_Ctor(this, AI_SQUADS_NAME);
+    this->vtable = AI_VTABLE_CAIAGENTSQUADS;
+    this->owner = nullptr;
+    return this;
+}
+} /* namespace game::ai */
+
 CAIAgentSquads *CC_THISCALL S4R_CAIAgentSquads_Ctor(CAIAgentSquads *self)
 {
-    S4R_CAIAgent_Ctor(self, AI_SQUADS_NAME);
-    self->vtable = AI_VTABLE_CAIAGENTSQUADS;
-    self->owner = nullptr;
-    return self;
+    return self->Ctor();
 }
 
+namespace game::ai {
 /* 0x506E10 (ret 0): the body. The original jumps to the base body (0x5030F0). */
+void CAIAgentSquads::DtorBody()
+{
+    S4R_CAIAgent_DtorBody(this);
+}
+} /* namespace game::ai */
+
 void CC_THISCALL S4R_CAIAgentSquads_DtorBody(CAIAgentSquads *self)
 {
-    S4R_CAIAgent_DtorBody(self);
+    self->DtorBody();
 }
 
+namespace game::ai {
 /* 0x506DF0 (ret 4): the deleting destructor (slot 0): the body, then the free (0x5AFEF6) when the flag's bit 0 is set. */
+CAIAgentSquads *CAIAgentSquads::DeletingDtor(uint32_t flags)
+{
+    DtorBody();
+    if (flags & 1)
+        game_delete(this);
+    return this;
+}
+} /* namespace game::ai */
+
 CAIAgentSquads *CC_THISCALL S4R_CAIAgentSquads_DeletingDtor(CAIAgentSquads *self, uint32_t flags)
 {
-    S4R_CAIAgentSquads_DtorBody(self);
-    if (flags & 1)
-        game_delete(self);
-    return self;
+    return self->DeletingDtor(flags);
 }
 
+namespace game::ai {
 /* 0x506E20 (ret 12, thiscall; arguments: the slot a1, the type argument a2, the limit a3). AttachMembers. The chain of the
    type (owner+0xC4 + 4 * index, index = 0x5F75C0[a2]) is matched against the entries of the slot (owner+0x20 + 4 * a1,
    its entry chain at +0x10, each entry linked by its id as the word at +0). For an entry, the chain is scanned from its
    current node for a node of type a2 whose +0x0C is below a3 and whose +0x2C link is clear or of type 5; the node gets the
    entry's id (0x514870 with 0). The scan keeps the node for the next entry. When the chain runs out, each remaining entry
    goes to the bucket of type a2 (0x514CD0 at owner+0x5C) unless the current bucket node is below a3. */
-void CC_THISCALL S4R_CAIAgentSquads_AttachMembers(CAIAgentSquads *self, uint32_t slot, uint32_t typeArg, uint32_t limit)
+void CAIAgentSquads::AttachMembers(uint32_t slot, uint32_t typeArg, uint32_t limit)
 {
-    void *owner = self->owner;
+    void *owner = this->owner;
     uint32_t index = AI_SQUADS_TYPE_TABLE[typeArg];
     FUN_00510710_Set(owner, index);
-    owner = self->owner;
+    owner = this->owner;
     void *slotObj = SquadsField<void *>(owner, AI_SQUADS_OWNER_SLOTS + 4 * slot);
     void *node = SquadsField<void *>(owner, AI_SQUADS_OWNER_CHAINS + 4 * index);
     void *entry = SquadsField<void *>(slotObj, 0x10);
@@ -177,13 +199,20 @@ void CC_THISCALL S4R_CAIAgentSquads_AttachMembers(CAIAgentSquads *self, uint32_t
         entry = nextEntry;
     } while (entry != nullptr);
 }
+} /* namespace game::ai */
 
+void CC_THISCALL S4R_CAIAgentSquads_AttachMembers(CAIAgentSquads *self, uint32_t slot, uint32_t typeArg, uint32_t limit)
+{
+    self->AttachMembers(slot, typeArg, limit);
+}
+
+namespace game::ai {
 /* 0x506F00 (ret 4, thiscall, one argument: the slot a1). LinkNodes. The first node of the chain (owner+0xC4 + 4 * a1)
    whose +0x2C link is clear and the first type 5 node of the owner's list (+0xCC) with a clear link are linked (0x514970);
    the chain's node gets order 6 with the value -1 (slot 8: 6, -1, 0). The two searches continue from the nodes reached. */
-void CC_THISCALL S4R_CAIAgentSquads_LinkNodes(CAIAgentSquads *self, uint32_t slot)
+void CAIAgentSquads::LinkNodes(uint32_t slot)
 {
-    void *owner = self->owner;
+    void *owner = this->owner;
     void *node = SquadsField<void *>(owner, AI_SQUADS_OWNER_CHAINS + 4 * slot);
     void *head = SquadsField<void *>(owner, AI_SQUADS_OWNER_NODES);
     for (;;) {
@@ -200,15 +229,22 @@ void CC_THISCALL S4R_CAIAgentSquads_LinkNodes(CAIAgentSquads *self, uint32_t slo
         AI_NODE_ORDER(node, 6, 0xFFFFFFFFu, 0);
     }
 }
+} /* namespace game::ai */
 
+void CC_THISCALL S4R_CAIAgentSquads_LinkNodes(CAIAgentSquads *self, uint32_t slot)
+{
+    self->LinkNodes(slot);
+}
+
+namespace game::ai {
 /* 0x506F80 (slot 1, ret 8, thiscall): the squad tick (see the frame at the top of this file). Returns 0x5000 on the early
    exit (the node with the largest active value is removed and its slot 2 called), else 0xA000 when the sum of the owner's
    two counts (+0x28 and +0x2C) is above 10, else 0. */
-uint32_t CC_THISCALL S4R_CAIAgentSquads_Tick(CAIAgentSquads *self, uint32_t arg1, uint32_t arg2)
+uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    void *owner = self->owner;
+    void *owner = this->owner;
     void *playerObj = SquadsField<void *>(owner, AI_SQUADS_OWNER_PLAYER);
     uint32_t p = SquadsField<uint32_t>(playerObj, 0x0C);
 
@@ -461,8 +497,8 @@ uint32_t CC_THISCALL S4R_CAIAgentSquads_Tick(CAIAgentSquads *self, uint32_t arg1
     }
 
     /* OUT: the two helpers of the tick (AttachMembers slot 6, type 8, limit 2; LinkNodes slot 3) */
-    S4R_CAIAgentSquads_AttachMembers(self, 6, 8, 2);
-    S4R_CAIAgentSquads_LinkNodes(self, 3);
+    AttachMembers(6, 8, 2);
+    LinkNodes(3);
 
     /* the total T of the sums, and the attack agent's counters (step T, strength v) from the player's record */
     int32_t T = sumK5 + sumK4 + X + Y;
@@ -583,4 +619,10 @@ uint32_t CC_THISCALL S4R_CAIAgentSquads_Tick(CAIAgentSquads *self, uint32_t arg1
     int32_t Sf = SquadsField<int32_t>(SquadsField<void *>(owner, 0x28), 0x0C) +
                  SquadsField<int32_t>(SquadsField<void *>(owner, 0x2C), 0x0C);
     return (Sf <= 10) ? 0u : 0xA000u;
+}
+} /* namespace game::ai */
+
+uint32_t CC_THISCALL S4R_CAIAgentSquads_Tick(CAIAgentSquads *self, uint32_t arg1, uint32_t arg2)
+{
+    return self->Tick(arg1, arg2);
 }

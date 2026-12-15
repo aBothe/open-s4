@@ -32,73 +32,84 @@ using game::ai::stream::StreamWriteTag;
 #define AI_AGENT_TAG_KEY    0xA59F0102u   /* before the sort key */
 #define AI_AGENT_TAG_END    0xA59F0101u   /* the end of the part */
 
+namespace game::ai {
+
 /* 0x5030A0 (ret 4): the constructor (thiscall, returns this in eax), with the name (a string of the caller).
    The original stores the name first and clears the links after the vtable; the fields are disjoint, so the vtable
    is stored first here (the vptr rule) and the name last. */
-CAIAgent *CC_THISCALL S4R_CAIAgent_Ctor(CAIAgent *self, const char *name)
+CAIAgent *CAIAgent::Construct(const char *nm)
 {
-    self->vtable = AI_VTABLE_CAIAGENT;
-    self->key1 = 0;
-    self->reserved08[0] = 0;
-    self->reserved08[1] = 0;
-    self->key2 = 0;
-    self->parent = nullptr;
-    self->prev = nullptr;
-    self->next = nullptr;
-    self->name = name;
-    return self;
+    vtable = AI_VTABLE_CAIAGENT;
+    key1 = 0;
+    reserved08[0] = 0;
+    reserved08[1] = 0;
+    key2 = 0;
+    parent = nullptr;
+    prev = nullptr;
+    next = nullptr;
+    this->name = nm;
+    return this;
 }
 
 /* 0x5030F0 (ret 0): the destructor body. Sets the vtable, then leaves the scheduler's list when the agent is on one
    (the parent's Detach, 0x5032E0). The call is the last one, so the barrier keeps the ret 0 (no tail jump). */
-void CC_THISCALL S4R_CAIAgent_DtorBody(CAIAgent *self)
+void CAIAgent::DtorBody()
 {
-    self->vtable = AI_VTABLE_CAIAGENT;
-    if (self->parent)
-        S4R_CAIScheduler_Detach(self->parent, self);
+    vtable = AI_VTABLE_CAIAGENT;
+    if (parent)
+        S4R_CAIScheduler_Detach(parent, this);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to Detach) */
 }
 
 /* 0x5030D0 (ret 4): the deleting destructor (slot 0 of the base). The body runs, then the object is freed through
    the game's free (0x5AFEF6) when the flag's bit 0 is set. Every agent overrides slot 0, so this one is only reached
    by an object of the exact class CAIAgent (none is traced). */
-CAIAgent *CC_THISCALL S4R_CAIAgent_DeletingDtor(CAIAgent *self, uint32_t flags)
+CAIAgent *CAIAgent::DeletingDtor(uint32_t flags)
 {
-    S4R_CAIAgent_DtorBody(self);
+    DtorBody();
     if (flags & 1)
-        game_delete(self);
-    return self;
+        game_delete(this);
+    return this;
 }
 
 /* 0x501B50 (ret 4): slot 2 of the base, a no-op with one argument (the original is a bare ret 4). Every agent inherits
    it, none overrides it (the caller and its argument are not traced). */
-void CC_THISCALL S4R_CAIAgent_Virtual2(CAIAgent *self, uint32_t arg)
+void CAIAgent::Virtual2(uint32_t arg)
 {
-    (void)self;
     (void)arg;
 }
 
 /* 0x503110 (ret 8): slot 3, the load of the agent (stdcall: the agent, the stream). The tags: expect 0xA59F0100, read
    an index of 1 (min 1, max 1, the value not used), expect 0xA59F0102, read the sort key; when the agent is on a list
    and the key is not 0, the list places it again (SetKey); then expect 0xA59F0101. */
-void CC_STDCALL S4R_CAIAgent_Load(CAIAgent *self, void *stream)
+void CAIAgent::Load(void *stream)
 {
     StreamReadDwordExpect(stream, AI_AGENT_TAG_BEGIN);
     StreamReadIndex(stream, 1, 1);
     StreamReadDwordExpect(stream, AI_AGENT_TAG_KEY);
     uint32_t key = StreamReadDword(stream);
-    if (self->parent && key)
-        S4R_CAIScheduler_SetKey(self->parent, self, key);
+    if (parent && key)
+        S4R_CAIScheduler_SetKey(parent, this, key);
     StreamReadDwordExpect(stream, AI_AGENT_TAG_END);
 }
 
 /* 0x503160 (ret 8): slot 4, the save of the agent (stdcall: the agent, the stream). Writes the tag 0xA59F0100, the
    value 1, the tag 0xA59F0102, the sort key (0 when the agent is not on a list) and the tag 0xA59F0101. */
-void CC_STDCALL S4R_CAIAgent_Save(CAIAgent *self, void *stream)
+void CAIAgent::Save(void *stream)
 {
     StreamWriteTag(stream, AI_AGENT_TAG_BEGIN);
     StreamWriteDword(stream, 1);
     StreamWriteTag(stream, AI_AGENT_TAG_KEY);
-    StreamWriteDword(stream, self->parent ? self->key1 : 0);
+    StreamWriteDword(stream, parent ? key1 : 0);
     StreamWriteTag(stream, AI_AGENT_TAG_END);
 }
+
+} /* namespace game::ai */
+
+/* hook entry points: thin thunks to the members */
+CAIAgent *CC_THISCALL S4R_CAIAgent_Ctor(CAIAgent *self, const char *name) { return self->Construct(name); }
+CAIAgent *CC_THISCALL S4R_CAIAgent_DeletingDtor(CAIAgent *self, uint32_t flags) { return self->DeletingDtor(flags); }
+void CC_THISCALL S4R_CAIAgent_DtorBody(CAIAgent *self) { self->DtorBody(); }
+void CC_THISCALL S4R_CAIAgent_Virtual2(CAIAgent *self, uint32_t arg) { self->Virtual2(arg); }
+void CC_STDCALL S4R_CAIAgent_Load(CAIAgent *self, void *stream) { self->Load(stream); }
+void CC_STDCALL S4R_CAIAgent_Save(CAIAgent *self, void *stream) { self->Save(stream); }

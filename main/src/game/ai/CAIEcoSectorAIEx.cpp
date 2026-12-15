@@ -63,10 +63,12 @@ int32_t *PoolNode(int32_t n)
 
 } /* namespace */
 
+namespace game::ai {
+
 /* 0x507DA0 (ret 4): slot 0, the deleting destructor. The object's body runs, then its slot is put back on the free list:
    the index n is (object - base - 4) / 24 (signed); the node gets prev -1 and next = the old head; the old head's +4 is n;
    the head is n. A null object does nothing. */
-void CC_STDCALL S4R_CAIEcoSectorAIEx_DeletingDtor(CAIEcoSectorAIEx *self)
+void CAIEcoSectorAIEx::DeletingDtor(CAIEcoSectorAIEx *self)
 {
     if (self == nullptr)
         return;
@@ -85,18 +87,32 @@ void CC_STDCALL S4R_CAIEcoSectorAIEx_DeletingDtor(CAIEcoSectorAIEx *self)
 /* 0x507C60 (ret 4): slot 1, Execute. Does nothing without the object at +0x2C or when the sector does not belong to the
    player. Otherwise it writes the trace line with the sector and the random counter, runs the object at +0x2C (its
    vtable slot 1, stdcall with the object on the stack), and writes the trace line with the counter again. */
-void CC_STDCALL S4R_CAIEcoSectorAIEx_Execute(CAIEcoSectorAIEx *self)
+void CAIEcoSectorAIEx::Execute()
 {
-    if (self->ownedB == nullptr)
+    if (this->ownedB == nullptr)
         return;
-    if (!FUN_00509790_Owns(self->sector, self->player))
+    if (!FUN_00509790_Owns(this->sector, this->player))
         return;
 
-    TraceBefore(self, AIRandom().counter);
+    TraceBefore(this, AIRandom().counter);
 
-    void *object = self->ownedB;
+    void *object = this->ownedB;
     void **vtable = *reinterpret_cast<void ***>(object);
     reinterpret_cast<void (CC_STDCALL *)(void *)>(vtable[1])(object);
 
     TraceAfter(AIRandom().counter);
+}
+
+} /* namespace game::ai */
+
+/* 0x507DA0: thunk to CAIEcoSectorAIEx::DeletingDtor */
+void CC_STDCALL S4R_CAIEcoSectorAIEx_DeletingDtor(CAIEcoSectorAIEx *self)
+{
+    CAIEcoSectorAIEx::DeletingDtor(self);
+}
+
+/* 0x507C60: thunk to CAIEcoSectorAIEx::Execute */
+void CC_STDCALL S4R_CAIEcoSectorAIEx_Execute(CAIEcoSectorAIEx *self)
+{
+    self->Execute();
 }

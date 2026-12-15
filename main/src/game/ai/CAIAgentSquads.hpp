@@ -23,6 +23,12 @@ public:
        owner's list at +0xCC (also +0x2C clear): each pair is linked (0x514970) and the first gets order 6 (value -1). Rebuilt;
        the name is a guess from its use. */
     void LinkNodes(uint32_t slot);
+
+    /* the rebuilt members; the hook thunks S4R_CAIAgentSquads_* below call these */
+    CAIAgentSquads *Ctor();  /* 0x506DD0 (ret 0) */
+    void DtorBody();  /* 0x506E10 (ret 0) */
+    CAIAgentSquads *DeletingDtor(uint32_t flags);  /* 0x506DF0 (slot 0, ret 4) */
+    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x506F80 (slot 1, ret 8) */
 };
 }
 

@@ -21,6 +21,11 @@ public:
     int32_t   cacheX;       /* +0x28: the cached target cell x (kept while the stamp is recent) */
     int32_t   cacheY;       /* +0x2C: the cached target cell y */
     uint32_t  cacheStamp;   /* +0x30: the game time the cache was set; 0 when it is not set */
+
+    /* the functions; the hook thunks S4R_CAIAgentPioneers_* below call these */
+    void DtorBody();  /* 0x505F60 (ret 0) */
+    CAIAgentPioneers *DeletingDtor(uint32_t flags);  /* 0x505F40 (slot 0, ret 4) */
+    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x5061A0 (slot 1, ret 8) */
 };
 }
 

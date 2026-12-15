@@ -11,6 +11,10 @@
 
 namespace game::ai {
 class CAIAgentGeologists : public CAIAgent {
+public:
+
+    /* the functions; the hook thunks S4R_CAIAgentGeologists_* below call these */
+    uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x505810 (slot 1, ret 8) */
 };
 }
 

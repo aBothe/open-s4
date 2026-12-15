@@ -14,6 +14,10 @@
 namespace game::ai {
 class CAINormalPlayerAI {
 public:
+    /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
+    void Load(void *stream);                                             /* 0x50DBA0 (slot 0), ret 8 */
+    void Save(void *stream);                                             /* 0x50DC40 (slot 1), ret 8 */
+
     uint32_t vptr;          /* +0x00: the vtable 0x5F6B80 (the derived class's; the base's own vptr is the same field) */
     uint8_t  base04[0x40];  /* +0x04: the base CAIPlayerAI's fields and the sub-objects (their layout is not known here) */
     int32_t  count;         /* +0x44: the number of list objects */
