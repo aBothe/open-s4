@@ -1,7 +1,8 @@
 /* game/ai/taskforce/CAITaskForceManakopters.hpp - CAITaskForceManakopters (vtable 0x5F7638): the manakopter task force, derived
-   from CAITaskForce. Its vtable slot 8 (0x517E20, AssignKindManakopters) overrides the base's slot 8 (0x50CB00); slot 11 is the
-   shared SetCurrent (0x516130). Its slot 10 is 0x517D60, not the derived families' 0x516DD0, so it does not derive from
-   CAITaskForceDerived. Namespace game::ai::taskforce. */
+   from CAITaskForce. Its vtable slot 8 (0x517E20, AssignKindManakopters) overrides the base's slot 8 (0x50CB00); slot 10
+   (0x517D60, StepState) is its own; slot 11 is the shared SetCurrent (0x516130). It does not derive from CAITaskForceDerived:
+   its slot 10 is not 0x516DD0. The members of the child list are flying entities by id (see FlyingEntityOfId, 0x46F3D0).
+   Namespace game::ai::taskforce. */
 #ifndef S4R_CAITASKFORCEMANAKOPTERS_HPP
 #define S4R_CAITASKFORCEMANAKOPTERS_HPP
 
@@ -19,11 +20,28 @@ public:
        (0..12, else false) selects: 0 returns true; 1 SetFlag2000, slot 11 with id, byte35 0x6D, byte36 0, SetState(8), true;
        11 byte35 0x6E, byte36 0, SetState(1), true; 12 byte35 0x6E, byte36 0, SetState(0xA), true. */
     uint8_t AssignKindManakopters(uint32_t kind, uint32_t id, uint32_t bits);
+
+    /* 0x517D60 (vtable slot 10, thiscall, no arguments, ret 0): byte34 = 8, then byte35 selects a step. 0x67: the first member's
+       flying entity is checked (0x508780); when it is not ready, byte35 and byte36 are 0 and SetState(1). 0x6D: when objectId is
+       positive, every member is sent to the position position50 (0x508750), and byte35 becomes 0x67. 0x6E: every member's
+       flying entity unloads its passengers (0x508730), and byte35 becomes 0. Any other byte35 does nothing. */
+    void StepState();
+
+    /* 0x508730 (cdecl, one argument: the id; ret 0): the flying entity of the id (FlyingEntityOfId) unloads its passengers. */
+    static void UnloadPassengersOf(uint32_t id);
+    /* 0x508750 (cdecl, three arguments (id, x, y); ret 0): the flying entity of the id is sent to the position (SetTarget, 0x46EC00). */
+    static void SetTargetOf(uint32_t id, int32_t x, int32_t y);
+    /* 0x508780 (cdecl, one argument: the id; ret 0; returns a bool): the flying entity of the id exists and its flags have bit 0x0001. */
+    static bool IsReadyOf(uint32_t id);
 };
 
 } /* namespace game::ai::taskforce */
 
-/* hook entry point (CAITaskForceManakopters.cpp) */
+/* hook entry points (CAITaskForceManakopters.cpp) */
 uint8_t CC_THISCALL S4R_CAITaskForceManakopters_AssignKind_517E20(game::ai::taskforce::CAITaskForceManakopters *self, uint32_t kind, uint32_t id, uint32_t bits); /* 0x517E20 (thiscall, ret 0xC) */
+void CC_THISCALL S4R_CAITaskForceManakopters_StepState_517D60(game::ai::taskforce::CAITaskForceManakopters *self);                                          /* 0x517D60 (thiscall, ret 0) */
+void CC_CDECL S4R_CAITaskForceManakopters_UnloadPassengersOf_508730(uint32_t id);                                                                            /* 0x508730 (cdecl, ret 0) */
+void CC_CDECL S4R_CAITaskForceManakopters_SetTargetOf_508750(uint32_t id, int32_t x, int32_t y);                                                             /* 0x508750 (cdecl, ret 0) */
+uint8_t CC_CDECL S4R_CAITaskForceManakopters_IsReadyOf_508780(uint32_t id);                                                                                  /* 0x508780 (cdecl, ret 0) */
 
 #endif

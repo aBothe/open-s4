@@ -9,7 +9,7 @@
    are rebuilt. The helpers 0x514870, 0x514910 and 0x514A30
    (they call 0x508400, 0x508230, 0x5082E0, 0x508330 and 0x5082F0, which are not analysed yet).
    Fields: the layout comes from the code of the functions above; the derived classes add their fields after the
-   base. The base is at least 0x50 bytes (the save function writes up to +0x4C); the exact size is not known.
+   base. The base is 0x54 bytes: position50 at +0x50 is its last field (the save function writes up to +0x4C).
    Member nodes of the child list (+0x10 head, +0x14 tail) have no class of their own yet, so they are raw
    pointers: a member node has owner at +0x08, the previous member at +0x0C and the next one at +0x10.
    Namespace game::ai. */
@@ -62,6 +62,8 @@ public:
     uint32_t objectDword;            /* +0x40: the object dword read by 0x5149D0 */
     uint32_t flagsStamp;             /* +0x44: the AI clock (0x7D8950) at the last SetObjectFlags (0x514C50) */
     uint32_t stateStamp;             /* +0x48: the AI clock (0x7D8950) at the last change of state */
+    uint8_t unknown4C[4];            /* +0x4C: not known */
+    int32_t position50;              /* +0x50: the current position, packed (x << 16 | y); SetCurrent (0x516130) stores it; the derived, squad and manakopter families read it */
 
     /* 0x514720 (thiscall, ret 0): the destructor body: stores the vtable, unlinks the partner, removes the task force
        from its owner, clears the child list and unlinks it from the global list. The derived destructors call it. */
@@ -132,6 +134,8 @@ static_assert(offsetof(CAITaskForce, flags) == 0x38, "CAITaskForce::flags");
 static_assert(offsetof(CAITaskForce, objectId) == 0x3C, "CAITaskForce::objectId");
 static_assert(offsetof(CAITaskForce, objectDword) == 0x40, "CAITaskForce::objectDword");
 static_assert(offsetof(CAITaskForce, stateStamp) == 0x48, "CAITaskForce::stateStamp");
+static_assert(offsetof(CAITaskForce, unknown4C) == 0x4C, "CAITaskForce::unknown4C");
+static_assert(offsetof(CAITaskForce, position50) == 0x50, "CAITaskForce::position50");
 
 } /* namespace game::ai::taskforce */
 

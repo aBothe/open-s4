@@ -56,9 +56,7 @@ namespace game::ai::taskforce {
 
 class CAITaskForceSquad : public CAITaskForce {
 public:
-    /* the base is 0x4C bytes long (its last field, stateStamp, ends there); the counters start at +0x60 */
-    uint8_t unknown4C[4];            /* +0x4C: not known */
-    int32_t position50;              /* +0x50: the current position, packed (x << 16 | y); the tail of RunSubState compares it */
+    /* the base is 0x54 bytes long (position50 at +0x50 ends it); the counters start at +0x60 */
     int32_t target[3];               /* +0x54..+0x5C: the queued targets, packed; -1 when empty (0x515C30 clears them, 0x515C40 pops) */
     int32_t kindCount[AI_TF_SQUAD_KIND_COUNT]; /* +0x60..+0x6C: the members by kind 2..5 */
 
@@ -97,8 +95,6 @@ public:
     void Tick();
 };
 
-static_assert(offsetof(CAITaskForceSquad, unknown4C) == 0x4C, "CAITaskForceSquad::unknown4C");
-static_assert(offsetof(CAITaskForceSquad, position50) == 0x50, "CAITaskForceSquad::position50");
 static_assert(offsetof(CAITaskForceSquad, target) == 0x54, "CAITaskForceSquad::target");
 static_assert(offsetof(CAITaskForceSquad, kindCount) == 0x60, "CAITaskForceSquad::kindCount");
 static_assert(sizeof(CAITaskForceSquad) == 0x70, "CAITaskForceSquad size");
