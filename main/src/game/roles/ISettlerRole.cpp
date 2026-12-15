@@ -818,3 +818,84 @@ CC_THISCALL uint32_t S4R_ISettlerRole_BaseReturnZero26(game::roles::ISettlerRole
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+namespace game {
+namespace roles {
+
+/* 0x444AB0 (thiscall, one argument; ret 4) */
+int ISettlerRole::BaseReturnArg(int value)
+{
+    return value;
+}
+
+/* 0x444B70 (thiscall, one argument: the flags; ret 4) */
+ISettlerRole *ISettlerRole::ScalarDeleting(unsigned flags)
+{
+    vtable = (void *)ISETTLER_VTABLE;
+    if (flags & 1)
+        game_delete(this);
+    return this;
+}
+
+/* 0x454550 (thiscall, no arguments; ret 0): the settler's goal check (boundary: MovingEntity, not rebuilt); the answer's bits
+   are the step flags, its low nibble a direction (0 to 5) */
+#define ORIG_454550(s)          ((uint8_t (CC_THISCALL *)(void *))0x00454550)(s)
+/* the cell flag bytes of the walk jobs (one per cell; the low 3 bits are tested) */
+#define SETTLER_STEP_CELLS      GAME_VAR(uint8_t *, 0x00681E04)
+#define STEP_FLAG_RELEASE_STEP  0x20   /* slot 9 */
+#define STEP_FLAG_RELEASE       0x40   /* slot 16 with -1 */
+#define STEP_JOB_WALK_A         1      /* the settler jobs (word +0x0C) whose duration depends on the cell */
+#define STEP_JOB_WALK_B         0x3C
+
+void ISettlerRole::BaseStepBody(game::simulation::ObjectBase *settler)
+{
+    const uint8_t answer = ORIG_454550(settler);
+    byte5 = (int8_t)answer;
+    if (answer & STEP_FLAG_RELEASE_STEP) {
+        ReleaseStep(settler);
+        return;
+    }
+    if (answer & STEP_FLAG_RELEASE) {
+        ReleaseVirtual(settler, -1);
+        return;
+    }
+    if ((answer & 0xF) >= 6) {
+        settler->RegisterForLogicUpdate(1);
+        return;
+    }
+    MovingOf(settler).stepRemaining = 0xFF;
+    duration = 9;
+    if (settler->word0C == STEP_JOB_WALK_A || settler->word0C == STEP_JOB_WALK_B) {
+        const game::MapPosition at(settler->pos);
+        const int cell = at.FineY() * game::Landscape::Get().Size() + (uint16_t)at.FineX();
+        const unsigned kind = SETTLER_STEP_CELLS[cell] & 7;
+        if (kind == 1) {
+            duration = 8;
+            settler->RegisterForLogicUpdate(8);
+            return;
+        }
+        if (kind == 0)
+            duration = 7;
+    }
+    settler->RegisterForLogicUpdate(duration);
+}
+
+}
+}
+
+CC_THISCALL int S4R_ISettlerRole_BaseReturnArg(game::roles::ISettlerRole *self, int value)
+{
+    int result = self->BaseReturnArg(value);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL game::roles::ISettlerRole *S4R_ISettlerRole_ScalarDeleting(game::roles::ISettlerRole *self, unsigned flags)
+{
+    return self->ScalarDeleting(flags);
+}
+
+CC_THISCALL void S4R_ISettlerRole_BaseStepBody(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->BaseStepBody(settler);
+}

@@ -185,6 +185,20 @@ public:
 
     /* 0x444B10 (thiscall, one argument; ret 4): virtual slot 26, returns 0 (the argument is not used) */
     uint32_t BaseReturnZero26(int unused);
+
+    /* 0x444AB0 (thiscall, one argument; ret 4): virtual slot 17, returns its argument */
+    int BaseReturnArg(int value);
+
+    /* 0x444B70 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Stores the vtable
+       0x5C67A8 back and frees the object (0x5AFEF6) when bit 0 of the flags is set. Returns the object. */
+    ISettlerRole *ScalarDeleting(unsigned flags);
+
+    /* 0x458F20 (thiscall, one argument: the settler; ret 4): the body of virtual slot 4 (BaseStep dispatches to it). Asks the
+       settler's goal check 0x454550 (original, a MovingEntity function: the boundary), stores the answer at +0x05 and acts on
+       its bits: 0x20 runs slot 9, 0x40 slot 16 with -1; a low nibble of 6 or more registers the settler (1); otherwise the
+       settler's step byte +0x45 is set to 0xFF and the duration (+0x06) is 9, or 8 / 7 by the cell flag for the walk jobs 1
+       and 0x3C, and the settler is registered with it. */
+    void BaseStepBody(game::simulation::ObjectBase *settler);
 };
 
 static_assert(offsetof(ISettlerRole, vtable) == 0x00, "vtable");
@@ -245,5 +259,8 @@ uint32_t CC_THISCALL S4R_ISettlerRole_BaseReturnZero23(game::roles::ISettlerRole
 uint32_t CC_THISCALL S4R_ISettlerRole_BaseReturnZero24(game::roles::ISettlerRole *self, int unused);
 uint32_t CC_THISCALL S4R_ISettlerRole_BaseReturnZero25(game::roles::ISettlerRole *self, int unused);
 uint32_t CC_THISCALL S4R_ISettlerRole_BaseReturnZero26(game::roles::ISettlerRole *self, int unused);
+int CC_THISCALL S4R_ISettlerRole_BaseReturnArg(game::roles::ISettlerRole *self, int value);
+game::roles::ISettlerRole *CC_THISCALL S4R_ISettlerRole_ScalarDeleting(game::roles::ISettlerRole *self, unsigned flags);
+void CC_THISCALL S4R_ISettlerRole_BaseStepBody(game::roles::ISettlerRole *self, game::simulation::ObjectBase *settler);
 
 #endif
