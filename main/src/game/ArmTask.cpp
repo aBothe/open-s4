@@ -81,11 +81,11 @@ bool ArmTask(void *self, void *target, void *second, uint8_t flag)
 
     CEntityEvent task{};
     task.vtbl = reinterpret_cast<void *>(kEntityEventVtbl);
-    task.type = 0x11;
-    task.sub = 0x0D;
-    task.value = 0;
-    task.pos = *reinterpret_cast<int32_t *>(t + 0x4C);
-    task.tail = 0;
+    task.event = 0x11;
+    task.type = 0x0D;
+    task.data0 = 0;
+    task.data1 = *reinterpret_cast<int32_t *>(t + 0x4C);
+    task.data2 = 0;
     void **vtbl = *reinterpret_cast<void ***>(chosen);
     ((void (CC_THISCALL *)(void *, CEntityEvent *))vtbl[20])(chosen, &task);
 

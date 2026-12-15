@@ -212,13 +212,11 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
             }
         }
 
-        if (MovingOf(settler).dword38 != 0) {
-            int32_t count = (int32_t)(MovingOf(settler).dword3C - MovingOf(settler).dword38);
-            if (count / 12 != 0) {
-                byte5 = (int8_t)0x88;
-                settler->RegisterForLogicUpdate(1);
-                return;
-            }
+        /* the original divides the byte span of the event vector by 12, not 24: the same truth for whole records */
+        if (MovingOf(settler).events.Size() != 0) {
+            byte5 = (int8_t)0x88;
+            settler->RegisterForLogicUpdate(1);
+            return;
         }
         BaseStep(settler);
         return;

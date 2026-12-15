@@ -1,6 +1,7 @@
 /* game/CEntityEvent.hpp - the event that the simulation posts to an entity (RTTI CEntityEvent, vtable 0x5C2524, 0x18 bytes).
-   A guess for its fields from its uses (IFlyingEntity::UnloadPassengers, CCart::ReleaseGarrison): the type (0x19, 0x11, 9),
-   a sub-type (0xD with 0x11), a value and the position (+0x10). The entity gets it through its vtable slot 20 (0x50). */
+   The field names are the game's own (the trace line "ConvertEventIntoGoal(): event %u, type %u, data %u, %u, %u", 0x62C6C0); the
+   meaning of the data words is a guess from the uses (IFlyingEntity::UnloadPassengers, CCart::ReleaseGarrison). The entity gets
+   it through its vtable slot 20 (0x50) or, from its event vector (+0x34), through slot 27 (MovingEntity::ConvertEventIntoGoal). */
 #ifndef S4R_CENTITYEVENT_HPP
 #define S4R_CENTITYEVENT_HPP
 
@@ -10,11 +11,11 @@ namespace game::simulation {
 
 struct CEntityEvent {
     void *vtbl;   /* +0x00: the vtable 0x5C2524 (ENTITY_EVENT_VTBL) */
-    int type;     /* +0x04 */
-    int sub;      /* +0x08 */
-    int value;    /* +0x0C */
-    int pos;      /* +0x10: a position word (x in the low word, y in the high word) */
-    int tail;     /* +0x14 */
+    int event;    /* +0x04: the event number (0x19, 0x11, 9 ...; "event" in the game's trace line of ConvertEventIntoGoal) */
+    int type;     /* +0x08: its type (0xD with 0x11; "type" in the trace line) */
+    int data0;    /* +0x0C: the data words of the trace line; the arm and release events put a value here ... */
+    int data1;    /* +0x10: ... and a position word here (x in the low word, y in the high word) */
+    int data2;    /* +0x14 */
 };
 
 static_assert(sizeof(CEntityEvent) == 0x18, "CEntityEvent is 0x18 bytes");

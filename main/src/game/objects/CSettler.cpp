@@ -270,6 +270,27 @@ void *CC_CDECL S4R_CSettler_AllocBlock(int size) { return game::simulation::CSet
 
 namespace game::simulation {
 
+#define SETTLER_FLAG_SKIP_LOGIC  0x4000000u  /* field14 bit 26: no logic work this tick */
+#define SETTLER_FLAG_ROLE_FIRST  0x80u       /* field14 bit 7: the role's slot 15 runs first, once */
+#define SETTLER_ROLE_SLOT_FIRST  15          /* the role's slot 15: takes the settler; a nonzero answer ends the tick */
+#define SETTLER_ROLE_SLOT_STEP   6           /* the role's slot 6: the role's step of the tick */
+
+/* 0x454510 */
+void CSettler::LogicUpdate()
+{
+    uint32_t flags = static_cast<uint32_t>(field14);
+    if ((flags & SETTLER_FLAG_SKIP_LOGIC) != 0)
+        return;
+    if ((flags & SETTLER_FLAG_ROLE_FIRST) != 0) {
+        field14 = static_cast<int>(flags & ~SETTLER_FLAG_ROLE_FIRST);
+        if (((uint8_t (CC_THISCALL *)(void *, CSettler *))VFUNC(role, SETTLER_ROLE_SLOT_FIRST))(role, this) != 0)
+            return;
+    }
+    if (ConvertEventIntoGoal())
+        return;
+    ((void (CC_THISCALL *)(void *, CSettler *))VFUNC(role, SETTLER_ROLE_SLOT_STEP))(role, this);
+}
+
 /* 0x454790: the role's slot 17 (the role is the settler's +0x64) gives the damage for the amount; SubHealth takes it */
 void CSettler::TakeDamage(int amount)
 {
@@ -277,6 +298,11 @@ void CSettler::TakeDamage(int amount)
     SubHealth(damage);
 }
 
+}
+
+void CC_THISCALL S4R_CSettler_LogicUpdate(game::simulation::CSettler *self)
+{
+    self->LogicUpdate();
 }
 
 void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int amount)

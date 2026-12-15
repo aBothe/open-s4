@@ -9,6 +9,8 @@
 #include "game/Heading.hpp"
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
+#include "game/CEntityEvent.hpp"
+#include "msvc6_vector.h"
 
 namespace game::simulation {
 
@@ -21,7 +23,10 @@ public:
     void Destruct();                                    /* 0x479CD0, the destructor body */
     MovingEntity *ScalarDeleting(unsigned flags);       /* 0x479CB0, slot 2 */
     void SetTaskList(game::simulation::EntityTaskList *list, int unused); /* 0x479FB0, slot 28 */
-    void NoOp4d(int unused);                            /* 0x40D740, slot 27 */
+    void NoOp4d(int unused);                            /* 0x40D740, slot 27 (HandleEvent: the default takes the event and does nothing) */
+    /* 0x470CD0 (thiscall, no arguments; ret 0): each event of the vector is taken off the front, bit 31 of field14 cleared, the
+       trace line written and slot 27 called with the event; true when the last handler left bit 31 clear. MovingEntity_Events.cpp */
+    bool ConvertEventIntoGoal();
     /* 0x479FD0 (thiscall, two arguments: pos, flags; ret 8): the goal of the walker at +0x54, through its virtual slot 2 */
     void WalkTo(int pos, int flags);
 
@@ -32,11 +37,9 @@ public:
     uint16_t  nextSectorListId;     /* +0x2A */
     uint32_t  dword2C;    /* +0x2C */
     int       logicUpdateSlot; /* +0x30: the update list of CMapObjectMgr it is in, -1 for none */
-    uint8_t   byte34;     /* +0x34: the id's low byte */
-    uint8_t   pad35[0x38 - 0x35];
-    uint32_t  dword38;    /* +0x38 */
-    uint32_t  dword3C;    /* +0x3C */
-    uint32_t  dword40;    /* +0x40 */
+    /* +0x34: the events waiting for the entity, a msvc6::Vector of 0x18-byte CEntityEvent records (alloc is the allocator byte:
+       the constructor leaves the id's low byte there). ConvertEventIntoGoal hands them to slot 27 one by one. */
+    msvc6::Vector<CEntityEvent> events;
     game::Heading heading; /* +0x44: where the entity faces (the cart unloads by it) */
     uint8_t stepRemaining; /* +0x45: the part of the step from the previous cell still to go, 0xFF to 0 */
     game::EntityAction action; /* +0x46: what it is doing */
@@ -52,13 +55,13 @@ static_assert(offsetof(MovingEntity, frame) == 0x24, "frame");
 static_assert(offsetof(MovingEntity, gfxJob) == 0x26, "gfxJob");
 static_assert(offsetof(MovingEntity, dword2C) == 0x2C, "dword2C");
 static_assert(offsetof(MovingEntity, logicUpdateSlot) == 0x30, "logicUpdateSlot");
-static_assert(offsetof(MovingEntity, dword38) == 0x38, "dword38");
-static_assert(offsetof(MovingEntity, dword3C) == 0x3C, "dword3C");
+static_assert(offsetof(MovingEntity, events) == 0x34, "events");
+static_assert(offsetof(MovingEntity, events.first) == 0x38, "events.first");
+static_assert(offsetof(MovingEntity, events.last) == 0x3C, "events.last");
 static_assert(offsetof(MovingEntity, stepRemaining) == 0x45, "stepRemaining");
 static_assert(offsetof(MovingEntity, action) == 0x46, "action");
 static_assert(offsetof(MovingEntity, previousSectorListId) == 0x28, "previousSectorListId: the sector list's previous id");
 static_assert(offsetof(MovingEntity, nextSectorListId) == 0x2A, "nextSectorListId: the sector list's next id");
-static_assert(offsetof(MovingEntity, byte34) == 0x34, "byte34");
 static_assert(offsetof(MovingEntity, heading) == 0x44, "heading");
 static_assert(offsetof(MovingEntity, byte50) == 0x50, "byte50");
 static_assert(offsetof(MovingEntity, walker) == 0x54, "walker");
@@ -72,6 +75,7 @@ game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_Construct(game::sim
 void CC_THISCALL S4R_MovingEntity_Destruct(game::simulation::MovingEntity *self);
 game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_ScalarDeleting(game::simulation::MovingEntity *self, unsigned flags);
 void CC_THISCALL S4R_MovingEntity_SetTaskList(game::simulation::MovingEntity *self, game::simulation::EntityTaskList *list, int unused);
+uint8_t CC_THISCALL S4R_MovingEntity_ConvertEventIntoGoal(game::simulation::MovingEntity *self);
 void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, int unused);
 void CC_THISCALL S4R_MovingEntity_WalkTo(game::simulation::MovingEntity *self, int pos, int flags);
 

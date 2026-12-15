@@ -73,11 +73,11 @@ void ReleaseTaskLists(void *self)
 
     CEntityEvent task{};
     task.vtbl = reinterpret_cast<void *>(0x005C2524);
-    task.type = 9;
-    task.sub = 0;
-    task.value = static_cast<int>(*reinterpret_cast<uint16_t *>(owner + 0x08));
-    task.pos = 0;
-    task.tail = 0;
+    task.event = 9;
+    task.type = 0;
+    task.data0 = static_cast<int>(*reinterpret_cast<uint16_t *>(owner + 0x08));
+    task.data1 = 0;
+    task.data2 = 0;
 
     void *list = owner + 0x5C;
     VisitEntriesSlot20(list, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&task)));

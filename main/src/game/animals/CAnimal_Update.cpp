@@ -1,6 +1,6 @@
 /*
  * game/animals/CAnimal_Update.cpp - three virtual slots of the land animal (vtable 0x5C3558) that update the animal's
- * sound and its record: slot 5 (0x413710, FillRecord), slot 25 (0x4138E0, UpdateCounterOrMove) and slot 30 (0x413780,
+ * sound and its record: slot 5 (0x413710, FillRecord), slot 25 (0x4138E0, LogicUpdate) and slot 30 (0x413780,
  * UpdateByState, with the handlers of its jump table at 0x4138B4). Names of the handlers are guesses from what they do.
  * Not rebuilt (other subsystems): 0x470CD0 (object base check, ret 0), 0x479FF0 (move/speed of the entity, ret 4),
  * 0x4F4B00 (sound is playing, ret 4), 0x4F35F0 (play a sound, ret 0x10), 0x5866B0 (record table, ret 0x10),
@@ -30,8 +30,6 @@ namespace animals {
    2 = frame = 0, 3 = nothing (the jump table at 0x4138B4) */
 static const uint8_t kUpdateCase[22] = {0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1};
 
-/* the object base check (0x470CD0, thiscall, no arguments; ret 0; not rebuilt) */
-#define UPD_BASE_CHECK(self)   (((uint8_t (CC_THISCALL *)(void *))0x00470CD0)((self)))
 /* the entity's move/speed (0x479FF0, thiscall, one argument; ret 4; not rebuilt) */
 #define UPD_ENTITY_SPEED(self, v) (((void (CC_THISCALL *)(void *, int))0x00479FF0)((self), (v)))
 /* the sound is playing (0x4F4B00, thiscall with the sound object, one argument; ret 4; not rebuilt) */
@@ -54,13 +52,13 @@ uint32_t CAnimal::FillRecord()
     return UPD_RECORD_TABLE;
 }
 
-/* 0x4138E0 (thiscall, no arguments; ret 0): virtual slot 25. Unless the base check (0x470CD0) holds: in state 5 without
+/* 0x4138E0 (thiscall, no arguments; ret 0): virtual slot 25. Unless an event was handled (ConvertEventIntoGoal, 0x470CD0): in state 5 without
    flag bit 26, the counter +0x7C gains 15; at 0x1C2 or more the animal leaves the manager (0x415970), else the object
    manager gets 15 (RegisterForLogicUpdate). In the other states the walker (+0x54, slot 4) gives a move: bit 3 of its answer
    calls slot 31 (the lifecycle), otherwise SetState2AndMoveTo with the answer. */
-void CAnimal::UpdateCounterOrMove()
+void CAnimal::LogicUpdate()
 {
-    if (UPD_BASE_CHECK(this) != 0)
+    if (ConvertEventIntoGoal())
         return;
     if (field60 == 5) {
         if ((uint32_t)field14 & 0x4000000u)
@@ -166,5 +164,5 @@ void CAnimal::PlaySoundAtPosition(int sound)
 
 /* the hook entries (thiscall) */
 uint32_t CC_THISCALL S4R_CAnimal_FillRecord(game::animals::CAnimal *self) { return self->FillRecord(); }
-void CC_THISCALL S4R_CAnimal_UpdateCounterOrMove(game::animals::CAnimal *self) { self->UpdateCounterOrMove(); }
+void CC_THISCALL S4R_CAnimal_LogicUpdate(game::animals::CAnimal *self) { self->LogicUpdate(); }
 void CC_THISCALL S4R_CAnimal_UpdateByState(game::animals::CAnimal *self) { self->UpdateByState(); }

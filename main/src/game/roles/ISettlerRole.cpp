@@ -343,14 +343,10 @@ bool ISettlerRole::WalkCheck(game::simulation::ObjectBase *settler)
     MovingOf(settler).action = game::EntityAction::Walk;
     state = 6;
 
-    uint32_t start = MovingOf(settler).dword38;
-    if (start != 0) {
-        int span = (int)(MovingOf(settler).dword3C - start);
-        if (span / 24 != 0) {    /* the original's divisor is 24 (imul 0x2AAAAAAB, sar 2), checked against the compiler's /24 */
-            byte5 = (int8_t)0x88;
-            settler->RegisterForLogicUpdate(1);
-            return true;
-        }
+    if (MovingOf(settler).events.Size() != 0) {    /* the original divides the byte span by 24 (imul 0x2AAAAAAB, sar 2) */
+        byte5 = (int8_t)0x88;
+        settler->RegisterForLogicUpdate(1);
+        return true;
     }
     BaseStep(settler);
     return true;

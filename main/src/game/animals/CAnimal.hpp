@@ -59,7 +59,7 @@ public:
     /* 0x413710 (thiscall, no arguments): virtual slot 5. Runs UpdateByState, fills the record table (0x732C98), returns it */
     uint32_t FillRecord();
     /* 0x4138E0 (thiscall, no arguments; ret 0): virtual slot 25. The counter of state 5, or the move of the walker's answer */
-    void UpdateCounterOrMove();
+    void LogicUpdate();
     /* 0x413780 (thiscall, no arguments; ret 0): virtual slot 30. The sound and sub-state update (CAnimal_Update.cpp) */
     void UpdateByState();
     /* the handlers of UpdateByState's jump table (guessed names): A (0x4137D3), B (0x41380A), and the sound at the end of B */
@@ -136,7 +136,7 @@ uint32_t CC_THISCALL S4R_CAnimal_CallObjectUpdateAndGetFlags(game::animals::CAni
 void CC_THISCALL S4R_CAnimal_SetFlagBit31(game::animals::CAnimal *self, int unused);
 uint8_t CC_THISCALL S4R_CAnimal_ReturnFalse(game::animals::CAnimal *self);
 uint32_t CC_THISCALL S4R_CAnimal_FillRecord(game::animals::CAnimal *self);
-void CC_THISCALL S4R_CAnimal_UpdateCounterOrMove(game::animals::CAnimal *self);
+void CC_THISCALL S4R_CAnimal_LogicUpdate(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_UpdateByState(game::animals::CAnimal *self);
 
 namespace game {

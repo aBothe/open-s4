@@ -27,16 +27,12 @@ void MovingEntity::Destruct()
         ((void (CC_THISCALL *)(void *, int))VFUNC(w, 14))(w, 1);
     }
     vtbl = MOV_INNER_VTBL;
-    uint8_t *element = (uint8_t *)(uintptr_t)dword38;
-    uint8_t *end = (uint8_t *)(uintptr_t)dword3C;
-    while (element != end) {
-        *(void **)element = MOV_ELEMENT_VTBL;
-        element += 0x18;
-    }
-    game_delete((void *)(uintptr_t)dword38);
-    dword38 = 0;
-    dword3C = 0;
-    dword40 = 0;
+    for (CEntityEvent *element = events.first; element != events.last; ++element)
+        element->vtbl = MOV_ELEMENT_VTBL;
+    game_delete(events.first);
+    events.first = nullptr;
+    events.last = nullptr;
+    events.end = nullptr;
     ObjectBase::Destruct();
     S4R_NO_TAIL_JUMP();   /* keeps the base destructor's ret 0 in this function (no tail jump) */
 }

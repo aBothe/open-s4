@@ -36,11 +36,11 @@ void ReleaseObjectTasks(void *self)
 
     CEntityEvent task{};
     task.vtbl = reinterpret_cast<void *>(0x005C2524);
-    task.type = 9;
-    task.sub = 0;
-    task.value = static_cast<int>(id);
-    task.pos = obj[0x25];
-    task.tail = 0;
+    task.event = 9;
+    task.type = 0;
+    task.data0 = static_cast<int>(id);
+    task.data1 = obj[0x25];
+    task.data2 = 0;
 
     NotifyObjectIdsSlot20(obj + 0x98, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&task)));
     NotifyObjectIdsAndClear(obj + 0x98);

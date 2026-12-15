@@ -15,7 +15,6 @@
 namespace game::simulation {
 
 #define LOGIC_UPDATE_FLAG        0x20000000u  /* ObjectBase::field14: the object is on an update list */
-#define LOGIC_UPDATE_SLOT        25           /* the virtual slot that runs an object's tick */
 #define LOGIC_CRC_CHUNK_ELEMS    0x400u       /* the ids go into the checksum 0x400 at a time (0x800 bytes) */
 #define LOGIC_LIST_COUNT         0x20         /* the lists of the ring */
 
@@ -92,7 +91,7 @@ void CMapObjectMgr::LogicUpdate()
             entry->b = static_cast<uint8_t>(object->kind);
             entry->c = object->word0C;
         }
-        reinterpret_cast<void (CC_THISCALL *)(ObjectBase *)>(VFUNC(object, LOGIC_UPDATE_SLOT))(object);
+        object->RunLogicUpdate();
     }
 
     /* the objects killed one ring turn ago go now (Kill put them on the list before the current one) */

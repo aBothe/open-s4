@@ -27,10 +27,10 @@ MovingEntity *MovingEntity::Construct(int id)
     nextSectorListId = 0;
     dword2C = 0;
     logicUpdateSlot = -1;
-    byte34 = (uint8_t)id;
-    dword38 = 0;
-    dword3C = 0;
-    dword40 = 0;
+    events.alloc = (uint8_t)id;
+    events.first = nullptr;
+    events.last = nullptr;
+    events.end = nullptr;
     byte50 = 0;
     walker = 0;
     heading = game::Heading::East;

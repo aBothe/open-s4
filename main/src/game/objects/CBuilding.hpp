@@ -27,7 +27,7 @@
 #include "msvc6_stream.h"
 #include "msvc6_vector.h"
 #include "game/objects/ObjectBase.hpp"
-#include "game/objects/CEntityEvent.hpp"
+#include "game/CEntityEvent.hpp"
 
 namespace game {
 namespace roles {

@@ -40,7 +40,7 @@ int CDecoObject::ReturnOne()
 }
 
 /* 0x40DAF0 (thiscall, no arguments; ret 0): virtual slot 25 */
-void CDecoObject::NoOpSlot25()
+void CDecoObject::LogicUpdate()
 {
 }
 
@@ -290,7 +290,7 @@ uint32_t CC_THISCALL S4R_CDecoObject_ClassWord(game::simulation::CDecoObject *se
 int CC_THISCALL S4R_CDecoObject_ReturnOneArg(game::simulation::CDecoObject *self, int unused) { return self->ReturnOneArg(unused); }
 void CC_THISCALL S4R_CDecoObject_NoOpArg(game::simulation::CDecoObject *self, int unused) { self->NoOpArg(unused); }
 int CC_THISCALL S4R_CDecoObject_ReturnOne(game::simulation::CDecoObject *self) { return self->ReturnOne(); }
-void CC_THISCALL S4R_CDecoObject_NoOpSlot25(game::simulation::CDecoObject *self) { self->NoOpSlot25(); }
+void CC_THISCALL S4R_CDecoObject_LogicUpdate(game::simulation::CDecoObject *self) { self->LogicUpdate(); }
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ScalarDeleting(game::simulation::CDecoObject *self, unsigned flags) { return self->ScalarDeleting(flags); }
 void CC_THISCALL S4R_CDecoObject_Destruct(game::simulation::CDecoObject *self) { self->Destruct(); }
 void CC_THISCALL S4R_CDecoObject_DestructInterface(game::simulation::CDecoObject *self) { self->DestructInterface(); }

@@ -189,17 +189,9 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
     S4R_ISettlerRole_ReleaseKind(reinterpret_cast<game::roles::ISettlerRole *>(this), settler, 4, 1);
     ORIG_4466C0(this, settler, 1, 0);
 
-    /* the time check: (settler[+0x3C] - settler[+0x38]) / 24, rounded toward zero, must be 0 unless the start is 0 */
-    uint32_t a = MovingOf(settler).dword38;
-    if (a != 0) {
-        int diff = (int)(MovingOf(settler).dword3C - a);
-        int64_t prod = (int64_t)diff * (int64_t)(int32_t)0x2AAAAAABu;
-        int q = (int)(prod >> 32);
-        q >>= 2;
-        q += ((unsigned)q >> 31);
-        if (q != 0)
-            return;
-    }
+    /* an event is waiting (the original divides the byte span of the event vector by 24: imul 0x2AAAAAAB, sar 2) */
+    if (MovingOf(settler).events.Size() != 0)
+        return;
 
     /* the start kind: the object on the settler's cell (table at 0x9A4124, kind of the record) */
     unsigned cell = (unsigned)settler->pos;

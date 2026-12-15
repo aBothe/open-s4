@@ -73,6 +73,11 @@ public:
     unsigned ReturnZero22(int unused);                  /* 0x40D710, slot 22 */
     unsigned ReturnZero23(int unused);                  /* 0x40D720, slot 23 */
     unsigned ReturnZero24(int unused);                  /* 0x40D730, slot 24 */
+    /* slot 25, LogicUpdate (the game's trace says so): the object's work of one tick. ObjectBase has none (the slot is pure in
+       IMovingEntity); CMapObjectMgr::LogicUpdate calls it for each object on the tick's list. The classes: CAnimal 0x4138E0,
+       CDecoObject 0x40DAF0 (nothing), CSettler 0x454510, CBuilding 0x4203B0, the vehicles 0x46A1C0, CManakopter 0x46FEC0, CPile
+       0x419D10, CStone 0x412A00, CTree 0x412FB0. */
+    void RunLogicUpdate() { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 25))(this); }
 
     /* The fields. The registry view (hdr, ObjectProperties.hpp) and the named fields are the same bytes: the union puts
        (ObjectProperties.hpp lists which of these bytes CWalking uses for another meaning: SHARED BY TWO TYPES)

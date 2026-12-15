@@ -40,6 +40,11 @@ public:
        bit 0 of the flags the block goes back to the settler pool (FreeBlock). Returns the object. */
     CSettler *ScalarDeleting(unsigned flags);
 
+    /* 0x454510 (thiscall, no arguments; ret 0): virtual slot 25, the settler's work of one tick. Unless flag bit 26 (0x4000000)
+       is set: with flag bit 7 set (cleared first) the role's slot 15 gets the settler and its answer ends the tick; then, when
+       no event was handled (ConvertEventIntoGoal), the role's slot 6 gets the settler. */
+    void LogicUpdate();
+
     /* 0x454790 (thiscall, one argument: the amount of the hit; ret 4): virtual slot 8, the settler's damage. The role's
        virtual slot 17 (ISelectableSettlerRole::AdjustForGoal, 0x452DF0) turns the amount into the damage, which
        ObjectBase::SubHealth takes from the settler's health. Called by the fight (the caller is not rebuilt yet). */
@@ -76,6 +81,7 @@ game::simulation::CSettler *CC_THISCALL S4R_CSettler_ScalarDeleting(game::simula
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_Create(game::simulation::CSettler *self, unsigned x, unsigned y, unsigned typeIndex, unsigned owned, game::roles::ISettlerRole *role, int id);
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_CreateAndPlace(game::simulation::CSettler *self, unsigned x, unsigned y, unsigned subType, unsigned player, unsigned owned, game::roles::ISettlerRole *role, int id);
 void CC_CDECL S4R_CSettler_FreeBlock(void *block);
+void CC_THISCALL S4R_CSettler_LogicUpdate(game::simulation::CSettler *self);
 void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int amount);
 void CC_THISCALL S4R_CSettler_AssignFleeRole(game::simulation::CSettler *self, unsigned ownsArg, game::roles::ISettlerRole *roleArg);
 void *CC_CDECL S4R_CSettler_AllocBlock(int size);

@@ -34,7 +34,7 @@ public:
     /* 0x40DB20 (thiscall, no arguments; ret 0): virtual slot 10. Always 1 */
     int ReturnOne();
     /* 0x40DAF0 (thiscall, no arguments; ret 0): virtual slot 25. Nothing */
-    void NoOpSlot25();
+    void LogicUpdate();
 
         /* 0x40DB40 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
        of the flags the object goes back to the deco pool (DecoPoolFree). Returns the object. */
@@ -121,7 +121,7 @@ uint32_t CC_THISCALL S4R_CDecoObject_ClassWord(game::simulation::CDecoObject *se
 int CC_THISCALL S4R_CDecoObject_ReturnOneArg(game::simulation::CDecoObject *self, int unused);
 void CC_THISCALL S4R_CDecoObject_NoOpArg(game::simulation::CDecoObject *self, int unused);
 int CC_THISCALL S4R_CDecoObject_ReturnOne(game::simulation::CDecoObject *self);
-void CC_THISCALL S4R_CDecoObject_NoOpSlot25(game::simulation::CDecoObject *self);
+void CC_THISCALL S4R_CDecoObject_LogicUpdate(game::simulation::CDecoObject *self);
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_ScalarDeleting(game::simulation::CDecoObject *self, unsigned flags);
 void CC_THISCALL S4R_CDecoObject_Destruct(game::simulation::CDecoObject *self);
 void CC_THISCALL S4R_CDecoObject_DestructInterface(game::simulation::CDecoObject *self);
