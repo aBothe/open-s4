@@ -104,9 +104,9 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
 
         if (!skip) {
             *reinterpret_cast<uint32_t *>(node + 4) = time;
-            uint32_t position = game::ai::ObjectPackedPosition(id);
+            const game::map::MapPosition position = game::ai::ObjectPackedPosition(id);
             GeoRecord rec = {};
-            FUN_005055D0_Record(&rec, position, 0xC, 0x32);
+            FUN_005055D0_Record(&rec, static_cast<uint32_t>(static_cast<int>(position)), 0xC, 0x32);
 
             bool created = false;
             for (;;) {

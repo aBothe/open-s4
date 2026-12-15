@@ -43,9 +43,9 @@ uint32_t ObjectDword4(int32_t id)
 }
 
 /* 0x5082E0 (cdecl) */
-uint32_t ObjectPackedPosition(uint32_t id)
+game::map::MapPosition ObjectPackedPosition(uint32_t id)
 {
-    return static_cast<uint32_t>(static_cast<int>(CObjectList::Instance()[id]->pos));
+    return CObjectList::Instance()[id]->pos;
 }
 
 } /* namespace game::ai */
@@ -62,7 +62,7 @@ uint32_t CC_CDECL S4R_AIObjectTable_ListKindIs11(uint32_t id)
 
 uint32_t CC_CDECL S4R_AIObjectTable_PackedPosition(uint32_t id)
 {
-    return game::ai::ObjectPackedPosition(id);
+    return static_cast<uint32_t>(static_cast<int>(game::ai::ObjectPackedPosition(id)));
 }
 
 uint32_t CC_CDECL S4R_AIObjectTable_Dword4(int32_t id)

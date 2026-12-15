@@ -155,9 +155,9 @@ uint32_t CAIShaman::NearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind)
         cur = nullptr;
 
     while (cur) {
-        uint32_t pos = *reinterpret_cast<const uint32_t *>(cur + 0x18);
-        int32_t dx = static_cast<int32_t>(pos & 0xFFFF) - x0;
-        int32_t dy = (static_cast<int32_t>(pos) >> 16) - y0;
+        const game::map::MapPosition pos = *reinterpret_cast<const game::map::MapPosition *>(cur + 0x18);
+        int32_t dx = pos.FineX() - x0;
+        int32_t dy = pos.FineY() - y0;
         int32_t distance = game::map::HexDistance(dx, dy);
         if (distance < bestDistance && cur[0x45] > cur[0x46]) {
             bestDistance = distance;
@@ -174,9 +174,9 @@ uint32_t CAIShaman::NearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind)
     uint8_t *obj = AI_SHAMAN_OBJECTS[found];
     if (!obj || obj[0xA] != 0x10)
         return 0;
-    uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x18);
-    *x0p = static_cast<int32_t>(pos & 0xFFFF);
-    *y0p = static_cast<int32_t>(pos) >> 16;
+    const game::map::MapPosition pos = *reinterpret_cast<const game::map::MapPosition *>(obj + 0x18);
+    *x0p = pos.FineX();
+    *y0p = pos.FineY();
     return found;
 }
 
@@ -216,9 +216,9 @@ void CAIShaman::ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *y
 
     uint8_t *obj = AI_SHAMAN_OBJECTS[id];
     for (;;) {
-        uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x4C);
-        int32_t x = static_cast<int32_t>(pos & 0xFFFF);
-        int32_t y = static_cast<int32_t>(pos) >> 16;
+        const game::map::MapPosition pos = *reinterpret_cast<const game::map::MapPosition *>(obj + 0x4C);
+        int32_t x = pos.FineX();
+        int32_t y = pos.FineY();
         const game::map::CellIndex cell = game::map::GridIndex(static_cast<uint32_t>(x), static_cast<uint32_t>(y), static_cast<uint32_t>(AI_SHAMAN_CELL_WIDTH));
         int32_t record = static_cast<int32_t>(game::ai::MapCellRecordLow(cell));
 

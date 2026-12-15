@@ -27,6 +27,8 @@
  * The owner-side calls are kept (see AIConstants.hpp). Namespace game::ai.
  */
 #include "s4.h"
+#include "game/ai/AIObjectTable.hpp"
+#include "game/map/MapPosition.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeSquadManager.hpp"
@@ -236,7 +238,7 @@ uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
             FUN_00510D90_Assign(owner, fresh, packed, 3, 5);
         } else if (best != nullptr) {
             uint32_t id = SquadManagerField<uint16_t>(SquadManagerField<void *>(best, 0x10), 0);
-            uint32_t pos = FUN_005082E0_Position(id);
+            const uint32_t pos = static_cast<uint32_t>(static_cast<int>(game::ai::ObjectPackedPosition(id)));
             FUN_00510D90_Assign(owner, best, pos, 2, 10);
             FUN_00510D90_Assign(owner, best, pos, 3, 5);
         }

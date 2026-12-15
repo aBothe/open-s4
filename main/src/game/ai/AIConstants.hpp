@@ -71,7 +71,6 @@ static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x00
 #define FUN_00514870_Set        ((void (CC_THISCALL *)(void *obj, uint32_t id, uint32_t zero))0x00514870) /* ret 8 */
 #define FUN_00514970_Link       ((void (CC_THISCALL *)(void *node, void *head))0x00514970)               /* ret 4 */
 #define FUN_00514CD0_Bucket     ((void *(CC_THISCALL *)(void *base, uint32_t bucket))0x00514CD0)         /* ret 4 */
-#define FUN_005082E0_Position   ((uint32_t (CC_CDECL *)(uint32_t id))0x005082E0)                        /* ret 0 */
 #define FUN_005080A0_Distance   ((int32_t (CC_CDECL *)(int32_t x, int32_t y))0x005080A0)                /* ret 0 */
 #define FUN_00509690_Count      ((uint32_t (CC_CDECL *)(uint32_t p))0x00509690)                          /* ret 0 */
 #define FUN_00508EE0_Count      ((uint32_t (CC_CDECL *)(uint32_t p, uint32_t kind))0x00508EE0)           /* ret 0 */

@@ -34,6 +34,8 @@
  * (pick D), the draws of the unflagged entries within distance 100 (pick E), and the 1..4 draw of nUnder.
  */
 #include "s4.h"
+#include "game/ai/AIObjectTable.hpp"
+#include "game/map/MapPosition.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"
@@ -452,15 +454,15 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
         }
         if (pick1 >= 0) {
             /* E: the unflagged entries within distance 100 of pick1's position: the largest draw is pick2 */
-            uint32_t posC = FUN_005082E0_Position(table.entry[pick1].id);
+            const game::map::MapPosition posC = game::ai::ObjectPackedPosition(table.entry[pick1].id);
             int32_t maxVal = static_cast<int32_t>(0x80000000u);
             for (int32_t i = 0; i < cnt; ++i) {
                 const SAISquadTableEntry &e = table.entry[i];
                 if (e.flags & 3)
                     continue;
-                uint32_t pi = FUN_005082E0_Position(e.id);
-                int32_t dHi = static_cast<int32_t>(pi >> 16) - static_cast<int32_t>(posC >> 16);
-                int32_t dLo = static_cast<int32_t>(pi & 0xFFFF) - static_cast<int32_t>(posC & 0xFFFF);
+                const game::map::MapPosition pi = game::ai::ObjectPackedPosition(e.id);
+                int32_t dHi = pi.FineY() - posC.FineY();
+                int32_t dLo = pi.FineX() - posC.FineX();
                 if (FUN_005080A0_Distance(dLo, dHi) >= 100)
                     continue;
                 const uint32_t draw = AIRandom().Next();

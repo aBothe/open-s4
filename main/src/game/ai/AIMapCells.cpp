@@ -171,9 +171,9 @@ int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radiu
                     const int32_t shift = obj[0x20] >> 4;
                     const int32_t bit = (1 << shift) >> 1;
                     if ((static_cast<uint32_t>(bit) & mask) != 0) {
-                        const uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x18);
-                        const int32_t x2 = static_cast<int32_t>(pos & 0xFFFF);
-                        const int32_t y2 = static_cast<int32_t>(pos) >> 16;
+                        const game::map::MapPosition pos = *reinterpret_cast<const game::map::MapPosition *>(obj + 0x18);
+                        const int32_t x2 = pos.FineX();
+                        const int32_t y2 = pos.FineY();
                         const uint32_t cw2 = cellWords[y2 * width + x2];
                         const int32_t n2 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FC + cw2 * 20) & 0xFFFF);
                         if (n2 == n) {
@@ -217,13 +217,13 @@ int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radiu
             if ((kindMask & (1u << (kind & 0xF))) != 0) {
                 const uint32_t bit = static_cast<uint32_t>((1 << (obj[0x20] >> 4)) >> 1);
                 if ((flagMask & bit) != 0) {
-                    const uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x18);
-                    const int32_t ox = static_cast<int32_t>(pos & 0xFFFF);
-                    const int32_t oy = static_cast<int32_t>(pos) >> 16;
+                    const game::map::MapPosition pos = *reinterpret_cast<const game::map::MapPosition *>(obj + 0x18);
+                    const int32_t ox = pos.FineX();
+                    const int32_t oy = pos.FineY();
                     const int32_t dist = game::map::HexDistance(ox - x, oy - y);
                     if (dist < bestDist) {
                         bestDist = dist;
-                        bestPos = static_cast<int32_t>(pos);
+                        bestPos = static_cast<int32_t>(static_cast<int>(pos));
                     }
                 }
             }
@@ -322,9 +322,9 @@ int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y
                 const int32_t shift = obj[0x20] >> 4;
                 const int32_t bit = (1 << shift) >> 1;
                 if ((static_cast<uint32_t>(bit) & mask) != 0) {
-                    const uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x4C);
-                    const int32_t x2 = static_cast<int32_t>(pos & 0xFFFF);
-                    const int32_t y2 = static_cast<int32_t>(pos) >> 16;
+                    const game::map::MapPosition pos = *reinterpret_cast<const game::map::MapPosition *>(obj + 0x4C);
+                    const int32_t x2 = pos.FineX();
+                    const int32_t y2 = pos.FineY();
                     const uint32_t cw2 = cellWords[y2 * width + x2];
                     const int32_t n2 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FC + cw2 * 20) & 0xFFFF);
                     if (n2 == n) {

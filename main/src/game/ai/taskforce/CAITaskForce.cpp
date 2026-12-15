@@ -161,9 +161,9 @@ uint8_t CAITaskForce::FirstMemberPosition(uint32_t *xOut, int32_t *yOut) {
         return 0;
     }
     uint32_t id = *reinterpret_cast<uint16_t *>(member);
-    uint32_t packed = ObjectPackedPosition(id);
-    *xOut = packed & 0xFFFFu;
-    *yOut = static_cast<int32_t>(packed) >> 16;
+    const game::map::MapPosition packed = ObjectPackedPosition(id);
+    *xOut = static_cast<uint32_t>(packed.FineX());
+    *yOut = packed.FineY();
     return 1;
 }
 
@@ -432,7 +432,7 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(void *self)
     uint8_t *member = *reinterpret_cast<uint8_t **>(o + 0x10);
     if (member == nullptr)
         return false;
-    const uint32_t goal = game::ai::ObjectPackedPosition(*reinterpret_cast<const uint16_t *>(member));
+    const game::map::MapPosition goal = game::ai::ObjectPackedPosition(*reinterpret_cast<const uint16_t *>(member));
     const uint32_t start = *reinterpret_cast<const uint32_t *>(o + 0x3C);
     const uint32_t flags = (*reinterpret_cast<const uint32_t *>(o + 0x38) & 0xFu) | 0xA0u;
     uint8_t result[0x58];

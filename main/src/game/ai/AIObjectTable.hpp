@@ -1,18 +1,19 @@
-/* game/ai/AIObjectTable.hpp - the AI's object table by id (0x738A4C, a pointer per id; id 0 is none). The packed position
-   of an object is the dword at its +0x18 (x in the low word, y in the high word). Original: 0x5082E0 (cdecl, one id).
+/* game/ai/AIObjectTable.hpp - the AI's object table by id (0x738A4C, a pointer per id; id 0 is none). The position
+   of an object (MapPosition) is the dword at its +0x18 (x in the low word, y in the high word, fine coordinates). Original: 0x5082E0 (cdecl, one id).
    Namespace game::ai. */
 #ifndef S4R_AIOBJECTTABLE_HPP
 #define S4R_AIOBJECTTABLE_HPP
 
 #include "msvc6.h"
+#include "game/map/MapPosition.hpp"
 
 namespace game::ai {
 /* 0x5082C0: the word at +0xC of the object with the given id (its kind, as the callers read it) */
 uint32_t ObjectWordC(uint32_t id);
 /* 0x508940: 1 when the object's list (the pointer at +0x5C) has the byte 0x11 at +0xC, else 0 */
 uint32_t ObjectListKindIs11(uint32_t id);
-/* 0x5082E0: the packed position (+0x18) of the object with the given id; no check of the id or the pointer */
-uint32_t ObjectPackedPosition(uint32_t id);
+/* 0x5082E0: the position (+0x18) of the object with the given id; no check of the id or the pointer */
+game::map::MapPosition ObjectPackedPosition(uint32_t id);
 /* 0x508230: 0 when the id is not positive or the object is missing, else the dword at +4 of the object */
 uint32_t ObjectDword4(int32_t id);
 }

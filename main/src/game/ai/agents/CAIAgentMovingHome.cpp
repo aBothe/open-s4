@@ -57,10 +57,10 @@ T &MHField(void *base, uint32_t offset)
 }
 
 /* the cell index of a packed position (x low word, y high word) on the grid of 0x7D8948 */
-game::map::CellIndex PackedCell(uint32_t packed)
+game::map::CellIndex PackedCell(game::map::MapPosition packed)
 {
     /* fine coordinates, as the original (0x5065F1..0x506992) reads them: x = low word, y = high word, no shift */
-    return game::map::FineIndex(game::map::MapPosition(static_cast<int>(packed)));
+    return game::map::FineIndex(packed);
 }
 
 } /* namespace */
@@ -84,7 +84,7 @@ uint32_t CAIAgentMovingHome::Tick(uint32_t arg1, uint32_t arg2)
             if (MHField<uint32_t>(entry, 0xC) > 0) {
                 /* the owner's position (+0xF8 and +0xFC) and the cell's high word */
                 const uint32_t ownerPacked = (MHField<uint32_t>(owner, 0xFC) << 16) + MHField<uint32_t>(owner, 0xF8);
-                const uint32_t cellValue = game::ai::MapCellRecordHigh(PackedCell(ownerPacked));
+                const uint32_t cellValue = game::ai::MapCellRecordHigh(PackedCell(game::map::MapPosition(static_cast<int>(ownerPacked))));
                 /* the chain at +0x14 of the entry: each node's id (a word at +0) and the next node (+0xC) */
                 uint8_t *node = MHField<uint8_t *>(entry, 0x14);
                 uint8_t *mismatch = nullptr;

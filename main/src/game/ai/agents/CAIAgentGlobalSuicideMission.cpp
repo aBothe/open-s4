@@ -143,10 +143,10 @@ uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uin
     do {
         /* the object of the id (the table at 0x738A4C) and its packed position at +0x4C */
         uint8_t *obj = reinterpret_cast<uint8_t *>(game::simulation::CObjectList::Instance()[id]);
-        uint32_t packed = AIField<uint32_t>(obj, 0x4C);
-        int32_t x2 = static_cast<int32_t>(packed & 0xFFFF);
-        int32_t y2 = static_cast<int32_t>(packed) >> 16;
-        uint32_t cell = game::ai::MapCellRecordLow(game::map::FineIndex(game::map::MapPosition(static_cast<int>(packed))));
+        const game::map::MapPosition packed = AIField<game::map::MapPosition>(obj, 0x4C);
+        int32_t x2 = packed.FineX();
+        int32_t y2 = packed.FineY();
+        uint32_t cell = game::ai::MapCellRecordLow(game::map::FineIndex(packed));
         if ((AIField<uint32_t>(obj, 0x14) & 0x2000000) && cell == reference) {
             int32_t dist = FUN_005080A0_Dist(x2 - x, y2 - y);
             if (dist < bestDist) {
