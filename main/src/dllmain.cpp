@@ -158,6 +158,7 @@
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForceSquad.hpp"
 #include "game/ai/darktribe/CAIShaman.hpp"
 #include "game/ai/darktribe/CAIDarkTribe.hpp"
 #include "game/ai/taskforce/CAITaskForceGroup.hpp"
@@ -2703,6 +2704,10 @@ static const hooks::Hook kHooks[] = {
     {0x00514A80, {0x8B, 0x41, 0x38, 0x80, 0xCC}, (void *)S4R_CAITaskForce_SetFlag2000, "taskforce::CAITaskForce::SetFlag2000 (0x514A80)"},
     {0x005149D0, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CAITaskForce_SetObjectDword40, "taskforce::CAITaskForce::SetObjectDword40 (0x5149D0)"},
     {0x00508230, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)S4R_AIObjectTable_Dword4, "AIObjectTable::Dword4 (0x508230)"},
+    {0x005084C0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_KindNibble, "AIObjectTable::KindNibble (0x5084C0)"},
+    {0x005164E0, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CAITaskForceSquad_KindCount, "taskforce::CAITaskForceSquad::KindCount (slot 4, 0x5164E0)"},
+    {0x005165B0, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CAITaskForceSquad_RemoveMember, "taskforce::CAITaskForceSquad::RemoveMember (slot 6, 0x5165B0)"},
+    {0x00516630, {0x56, 0x8B, 0xF1, 0xE8, 0x08}, (void *)S4R_CAITaskForceSquad_ClearMembers, "taskforce::CAITaskForceSquad::ClearMembers (slot 7, 0x516630)"},
     {0x00516D20, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_CAITaskForceDerived_Slot8, "CAITaskForceDerived::Slot8 (0x516D20)"},
     {0x005149B0, {0x8B, 0x41, 0x2C, 0x33, 0xD2}, (void *)S4R_CAITaskForce_UnlinkPartner, "taskforce::CAITaskForce::UnlinkPartner"},
     {0x00515530, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CAITaskForce_UnlinkGlobal, "taskforce::CAITaskForce::UnlinkGlobal", true},

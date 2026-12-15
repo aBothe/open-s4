@@ -16,6 +16,8 @@ uint32_t ObjectListKindIs11(uint32_t id);
 game::map::MapPosition ObjectPackedPosition(uint32_t id);
 /* 0x508230: 0 when the id is not positive or the object is missing, else the dword at +4 of the object */
 uint32_t ObjectDword4(int32_t id);
+/* 0x5084C0 (cdecl, one id): the kind nibble of the object, the low 4 bits of its field14 (+0x14); no check of the id */
+uint32_t ObjectKindNibble(uint32_t id);
 }
 
 /* hook entry point (cdecl; the rebuilt code of AIObjectTable.cpp) */
@@ -23,6 +25,7 @@ uint32_t CC_CDECL S4R_AIObjectTable_WordC(uint32_t id);            /* 0x5082C0 *
 uint32_t CC_CDECL S4R_AIObjectTable_ListKindIs11(uint32_t id);     /* 0x508940 */
 uint32_t CC_CDECL S4R_AIObjectTable_PackedPosition(uint32_t id);   /* 0x5082E0 */
 uint32_t CC_CDECL S4R_AIObjectTable_Dword4(int32_t id);            /* 0x508230 */
+uint32_t CC_CDECL S4R_AIObjectTable_KindNibble(uint32_t id);      /* 0x5084C0 */
 
 uint32_t CC_CDECL S4R_AIObjectTable_Dword4C_508AB0(uint32_t id);  /* 0x508AB0 */
 #endif

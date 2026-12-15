@@ -48,7 +48,18 @@ game::map::MapPosition ObjectPackedPosition(uint32_t id)
     return CObjectList::Instance()[id]->pos;
 }
 
+/* 0x5084C0 (cdecl, one id): the kind nibble, the low 4 bits of field14 (+0x14) of the object */
+uint32_t ObjectKindNibble(uint32_t id)
+{
+    return static_cast<uint32_t>(CObjectList::Instance()[id]->field14) & 0xFu;
+}
+
 } /* namespace game::ai */
+
+uint32_t CC_CDECL S4R_AIObjectTable_KindNibble(uint32_t id)
+{
+    return game::ai::ObjectKindNibble(id);
+}
 
 uint32_t CC_CDECL S4R_AIObjectTable_WordC(uint32_t id)
 {
