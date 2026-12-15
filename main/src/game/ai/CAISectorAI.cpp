@@ -116,3 +116,25 @@ void CC_STDCALL S4R_CAISectorAI_Save(CAISectorAI *self, void *stream)
     writeBytes(stream, self->block0E8, 0x20);
     writeTag(stream, kTagEnd);
 }
+
+/* 0x5104C0 (ret 0x14): slot 2. Writes the pair 0 and 0x20 through the last argument (the arguments before it are not read). */
+void CC_THISCALL S4R_CAISectorAI_Slot2(CAISectorAI *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t *out)
+{
+    (void)self;
+    (void)a1;
+    (void)a2;
+    (void)a3;
+    (void)a4;
+    out[0] = 0;
+    out[1] = 0x20;
+}
+
+/* 0x5104E0 (ret 0xC): slot 3. Returns 0; the arguments are not read. */
+uint32_t CC_THISCALL S4R_CAISectorAI_Slot3(CAISectorAI *self, uint32_t a, uint32_t b, uint32_t c)
+{
+    (void)self;
+    (void)a;
+    (void)b;
+    (void)c;
+    return 0;
+}

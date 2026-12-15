@@ -1,7 +1,8 @@
 /* game/ai/CAISectorAI.hpp - CAISectorAI (vtable 0x5F7060): the AI of one sector. Its vtable has seven code slots: 0 (0x510410,
    the deleting helper), 1 (a pure-virtual stub at 0x5B037A), 2 (0x5104C0), 3 (0x5104E0), 4 (the deleting destructor 0x5101B0),
    5 (Load, 0x5101D0) and 6 (Save, 0x510270). The other slots are pure-virtual stubs. Rebuilt: Load (slot 5) and Save (slot 6),
-   both stdcall with the object and the stream (ret 8). The object holds an embedded sub-object at +0x08, fifteen item pointers
+   both stdcall with the object and the stream (ret 8). Slot 2 (0x5104C0, writes the pair 0, 0x20 to its last argument) and
+   slot 3 (0x5104E0, returns 0) are rebuilt as thiscall functions. The object holds an embedded sub-object at +0x08, fifteen item pointers
    at +0x20, an embedded sub-object at +0x5C and a 0x20-byte block at +0xE8. The sub-objects' own code and the items' code stay
    original. The field names are guesses from the code; the spans are only those the rebuilt code uses. Namespace game::ai. */
 #ifndef S4R_CAISECTORAI_HPP
@@ -30,5 +31,7 @@ static_assert(offsetof(game::ai::CAISectorAI, block0E8) == 0xE8, "CAISectorAI la
 /* hook entry points (the rebuilt code of CAISectorAI.cpp; stdcall with the object and the stream, ret 8) */
 void CC_STDCALL S4R_CAISectorAI_Load(game::ai::CAISectorAI *self, void *stream); /* 0x5101D0 (slot 5) */
 void CC_STDCALL S4R_CAISectorAI_Save(game::ai::CAISectorAI *self, void *stream); /* 0x510270 (slot 6) */
+void CC_THISCALL S4R_CAISectorAI_Slot2(game::ai::CAISectorAI *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t *out); /* 0x5104C0 (slot 2, ret 0x14) */
+uint32_t CC_THISCALL S4R_CAISectorAI_Slot3(game::ai::CAISectorAI *self, uint32_t a, uint32_t b, uint32_t c); /* 0x5104E0 (slot 3, ret 0xC) */
 
 #endif
