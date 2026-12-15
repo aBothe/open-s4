@@ -12,6 +12,7 @@ int AIDiffCellPicks();
 int AIDiffWrappersAndDerived(int32_t width);
 int AIDiffVisitTests();
 int AIDiffSlotTests();
+int AIDiffDistance5080A0();
 
 } /* namespace game::ai */
 

@@ -86,7 +86,27 @@ uint32_t MapCellIsRock(uint32_t cell)
     return game::Landscape::Get().At(game::CellIndex(cell)).kind == game::CellKind::Rock ? 1 : 0;
 }
 
+/* 0x5080A0 (cdecl): the absolute values are taken with the sign mask (xor, then subtract), so a = INT_MIN keeps the
+   bit pattern 0x80000000 as the original does; the sum is taken when the signs differ, else the signed larger value */
+int32_t MapCellDistance(int32_t a, int32_t b)
+{
+    const uint32_t ua = static_cast<uint32_t>(a);
+    const uint32_t ub = static_cast<uint32_t>(b);
+    const uint32_t ma = a < 0 ? 0xFFFFFFFFu : 0u;
+    const uint32_t mb = b < 0 ? 0xFFFFFFFFu : 0u;
+    const int32_t absA = static_cast<int32_t>((ua ^ ma) - ma);
+    const int32_t absB = static_cast<int32_t>((ub ^ mb) - mb);
+    if (((ua ^ ub) & 0x80000000u) != 0)
+        return static_cast<int32_t>(static_cast<uint32_t>(absA) + static_cast<uint32_t>(absB));
+    return absA < absB ? absB : absA;
+}
+
 } /* namespace game::ai */
+
+int32_t CC_CDECL S4R_AIMapCell_Distance_5080A0(int32_t a, int32_t b)
+{
+    return game::ai::MapCellDistance(a, b);
+}
 
 uint32_t CC_CDECL S4R_AIMapCell_RecordLow(uint32_t cell)
 {

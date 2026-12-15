@@ -22,6 +22,8 @@ uint32_t MapCellFlagBit0(uint32_t cell);
 uint32_t MapCellRecordNibble(uint32_t cell);
 /* 0x508180: 1 when the cell record's kind byte (+1) is 0x20 (the rock kind), else 0 */
 uint32_t MapCellIsRock(uint32_t cell);
+/* 0x5080A0 (cdecl, two signed offsets): |a| + |b| when a and b have opposite signs, else the larger of |a| and |b| (the compare is signed) */
+int32_t MapCellDistance(int32_t a, int32_t b);
 }
 
 /* hook entry points (cdecl; the rebuilt code of AIMapCells.cpp) */
@@ -31,6 +33,7 @@ uint32_t CC_CDECL S4R_AIMapCell_RecordLowFromB(uint32_t cell); /* 0x508110 */
 uint32_t CC_CDECL S4R_AIMapCell_FlagBit0(uint32_t cell);      /* 0x508160 */
 uint32_t CC_CDECL S4R_AIMapCell_RecordNibble(uint32_t cell);  /* 0x5080D0 */
 uint32_t CC_CDECL S4R_AIMapCell_IsRock(uint32_t cell);       /* 0x508180 */
+int32_t CC_CDECL S4R_AIMapCell_Distance_5080A0(int32_t a, int32_t b); /* 0x5080A0 (cdecl, plain ret) */
 int32_t CC_CDECL S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radius, uint32_t mask, uint32_t *best); /* 0x51D1E0 (cdecl) */
 int32_t CC_CDECL S4R_AIMapCell_FindUnflaggedOffset_509370(int32_t *x, int32_t *y); /* 0x509370 (cdecl, two pointer arguments) */
 

@@ -805,6 +805,46 @@ int AIDiffWrappersAndDerived(int32_t width)
     return failures;
 }
 
+/* 0x5080A0 (cdecl, two arguments): the rebuilt distance against the original's, on 200 random pairs and on every pair of
+   the edge values (signs, zero, the 16-bit limits and INT_MIN); the result is a full 32-bit value, so eax is compared */
+int AIDiffDistance5080A0()
+{
+    using Fn = int32_t(CC_CDECL *)(int32_t, int32_t);
+    static const uint8_t bytes[5] = {0x8B, 0x44, 0x24, 0x04, 0x56};
+    static const int32_t edge[] = {0, 1, -1, 2, -2, 255, -256, 65535, -65535, 0x7FFFFFFF,
+                                   static_cast<int32_t>(0x80000000u), static_cast<int32_t>(0x80000001u)};
+    const int32_t n = static_cast<int32_t>(sizeof edge / sizeof edge[0]);
+    const int randomTrials = 200;
+    const int total = randomTrials + n * n;
+    int mismatches = 0;
+    int opposite = 0;
+    for (int t = 0; t < total; ++t) {
+        int32_t a = 0, b = 0;
+        if (t < randomTrials) {
+            a = (t & 1) ? static_cast<int32_t>(NextRandom()) : static_cast<int32_t>(NextRandom() % 131072u) - 65536;
+            b = (t & 2) ? static_cast<int32_t>(NextRandom()) : static_cast<int32_t>(NextRandom() % 131072u) - 65536;
+        } else {
+            a = edge[(t - randomTrials) / n];
+            b = edge[(t - randomTrials) % n];
+        }
+        if (((static_cast<uint32_t>(a) ^ static_cast<uint32_t>(b)) & 0x80000000u) != 0)
+            ++opposite;
+        const int32_t r = S4R_AIMapCell_Distance_5080A0(a, b);
+        int32_t o = 0;
+        {
+            OriginalBytes swap(0x005080A0u, bytes);
+            o = reinterpret_cast<Fn>(0x005080A0u)(a, b);
+        }
+        if (r != o) {
+            if (mismatches++ == 0)
+                S4R_Log("aidiff: 0x5080A0 first mismatch at (%d,%d): rebuilt %d original %d", (int)a, (int)b, (int)r, (int)o);
+        }
+    }
+    S4R_Log("aidiff: 0x5080A0 %d trials (%d random, %d edge pairs, %d with opposite signs), %d mismatches", total,
+            randomTrials, n * n, opposite, mismatches);
+    return mismatches;
+}
+
 } /* namespace game::ai */
 
 #endif
