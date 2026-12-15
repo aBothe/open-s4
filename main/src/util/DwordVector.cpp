@@ -29,6 +29,13 @@ uint32_t *CopyDwords(const uint32_t *first, const uint32_t *last, uint32_t *dest
 }
 
 /* the hook entries */
+/* 0x42F6E0 (thiscall, pos, count and value as stack arguments, ret 0xC): the fill insert of 0x410860 for dword vectors of
+ * another caller; the same generic algorithm, so the same code path */
+void CC_THISCALL S4R_DwordVector_InsertN_42F6E0(util::DwordVector *self, uint32_t *pos, uint32_t count, const uint32_t *value)
+{
+    self->InsertN(pos, count, value);
+}
+
 void CC_THISCALL S4R_DwordVector_InsertN(util::DwordVector *self, uint32_t *pos, uint32_t count, const uint32_t *value)
 {
     self->InsertN(pos, count, value);

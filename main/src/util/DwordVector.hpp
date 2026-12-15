@@ -22,6 +22,7 @@ static_assert(sizeof(util::DwordVector) == 0x10, "util::DwordVector size");
 
 /* the hook entries */
 void CC_THISCALL S4R_DwordVector_InsertN(util::DwordVector *self, uint32_t *pos, uint32_t count, const uint32_t *value);
+void CC_THISCALL S4R_DwordVector_InsertN_42F6E0(util::DwordVector *self, uint32_t *pos, uint32_t count, const uint32_t *value); /* 0x42F6E0 (thiscall, ret 0xC): the same fill insert for another dword vector (the caller of 0x500AA0) */
 uint32_t *CC_CDECL S4R_CopyDwords(const uint32_t *first, const uint32_t *last, uint32_t *dest);
 
 #endif
