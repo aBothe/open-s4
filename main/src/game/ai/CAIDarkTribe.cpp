@@ -451,6 +451,12 @@ bool CC_STDCALL S4R_CAIDarkTribe_CellHasWord_500310(void *self, uint32_t pos)
     return S4R_CAIDarkTribe_CellWordMinus1_500330(self, pos) != -1;
 }
 
+/* 0x501640 (thiscall, no arguments, plain ret): the element count of the 8-byte record vector at +0x2028 (0 when its first is null) */
+uint32_t CC_THISCALL S4R_CAIDarkTribe_RecordCount_501640(CellRecordVector *self)
+{
+    return static_cast<uint32_t>(self->Size());
+}
+
 /* 0x500560 (stdcall, ret 8): the index of value in the dword vector at self+0x2058 (the vector's first is at +0x205C and its
  * last at +0x2060), -1 when absent or when the vector is empty. The search is the generic msvc6::Vector::IndexOf. */
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfVectorValue_500560(void *self, uint32_t value)

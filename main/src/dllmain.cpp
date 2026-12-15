@@ -2738,6 +2738,7 @@ static const hooks::Hook kHooks[] = {
     {0x00500560, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIDarkTribe_IndexOfVectorValue_500560, "CAIDarkTribe::IndexOfVectorValue (0x500560)"},
     {0x00500330, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CAIDarkTribe_CellWordMinus1_500330, "CAIDarkTribe::CellWordMinus1 (0x500330)"},
     {0x00500310, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CAIDarkTribe_CellHasWord_500310, "CAIDarkTribe::CellHasWord (0x500310)"},
+    {0x00501640, {0x8B, 0x51, 0x04, 0x85, 0xD2}, (void *)S4R_CAIDarkTribe_RecordCount_501640, "CAIDarkTribe::RecordCount (0x501640)"},
     {0x00500460, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIDarkTribe_IndexOfValue, "CAIDarkTribe::IndexOfValue (0x500460)"},
     {0x00501350, {0x8B, 0x44, 0x24, 0x08, 0xF6}, (void *)S4R_CAIDarkTribe_EntryFlagged, "CAIDarkTribe::EntryFlagged (0x501350)"},
     {0x005005D0, {0x8B, 0x4C, 0x24, 0x08, 0x85}, (void *)S4R_CAIDarkTribe_ListIdAt, "CAIDarkTribe::ListIdAt (0x5005D0)"},

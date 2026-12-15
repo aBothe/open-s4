@@ -438,6 +438,34 @@ static int TestCellWord500330()
     return mismatches;
 }
 
+/* the record count 0x501640 (thiscall, ecx = the vector at +0x2028; no arguments): random record vectors of 0..6 elements */
+static int TestRecordCount501640()
+{
+    using Fn = uint32_t(CC_THISCALL *)(void *);
+    static const uint8_t bytes[5] = {0x8B, 0x51, 0x04, 0x85, 0xD2};
+    int mismatches = 0;
+    for (int t = 0; t < 200; ++t) {
+        uint64_t recs[6] = {};
+        const uint32_t n = NextRandom() % 7u;
+        uint8_t vec[0x10];
+        memset(vec, 0, sizeof vec);
+        *reinterpret_cast<uint32_t *>(vec + 4) = n ? static_cast<uint32_t>(reinterpret_cast<uintptr_t>(recs)) : 0u;
+        *reinterpret_cast<uint32_t *>(vec + 8) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(recs + n));
+        const uint32_t r = S4R_CAIDarkTribe_RecordCount_501640(reinterpret_cast<CellRecordVector *>(vec));
+        uint32_t o = 0;
+        {
+            OriginalBytes swap(0x00501640u, bytes);
+            o = reinterpret_cast<Fn>(0x00501640u)(vec);
+        }
+        if (r != o) {
+            if (mismatches++ == 0)
+                S4R_Log("aidiff: 0x501640 first mismatch: rebuilt %u original %u", (unsigned)r, (unsigned)o);
+        }
+    }
+    S4R_Log("aidiff: 0x501640 200 trials, %d mismatches", mismatches);
+    return mismatches;
+}
+
 static int TestWrappersAndDerived(int32_t width)
 {
     static const uint8_t b150[5] = {0x8B, 0x44, 0x24, 0x10, 0x8B};
@@ -449,7 +477,7 @@ static int TestWrappersAndDerived(int32_t width)
     static const uint8_t b5B0[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
     static const uint8_t b490[5] = {0x8B, 0x44, 0x24, 0x04, 0x56};
     static const uint8_t b650[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
-    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560() + TestCellWord500330();
+    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560() + TestCellWord500330() + TestRecordCount501640();
     const WrapperCase wrappers[] = {
         {"0x51D150", 0x0051D150u, b150, S4R_AIMapCell_SearchTable807724_51D150},
         {"0x51D180", 0x0051D180u, b180, S4R_AIMapCell_SearchShiftedBit_51D180},

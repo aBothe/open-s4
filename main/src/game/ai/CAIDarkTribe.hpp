@@ -9,6 +9,10 @@
 
 #define VTBL_CAIDarkTribe ((const void *)0x005F5790)
 
+/* the 8-byte records at +0x2028 (two dwords each, the first the position, the second the flag word): VC6 layout of
+ * msvc6::Vector over a 64-bit element. Not a named type: the rebuilt code reads the two dwords by their offsets. */
+using CellRecordVector = msvc6::Vector<uint64_t>;
+
 /* hook entry points (CAIDarkTribe.cpp) */
 bool CC_STDCALL S4R_CAIDarkTribe_Slot4(void *self, uint32_t kind); /* 0x4FF3B0 (slot 4, stdcall, ret 8) */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot3(void *self); /* 0x4FF320 (slot 3, stdcall, ret 4: removes the entries of the first id) */
@@ -35,6 +39,7 @@ bool CC_STDCALL S4R_CAIDarkTribe_ScanBlockCells_500AA0(uint32_t a1, uint32_t blo
 
 int32_t CC_STDCALL S4R_CAIDarkTribe_CellWordMinus1_500330(void *self, uint32_t pos); /* 0x500330 (stdcall, ret 8: the cell word minus 1) */
 bool CC_STDCALL S4R_CAIDarkTribe_CellHasWord_500310(void *self, uint32_t pos); /* 0x500310 (stdcall, ret 8: the cell word is not -1) */
+uint32_t CC_THISCALL S4R_CAIDarkTribe_RecordCount_501640(CellRecordVector *self); /* 0x501640 (thiscall, no arguments: the element count of the vector at +0x2028) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfVectorValue_500560(void *self, uint32_t value); /* 0x500560 (stdcall, ret 8) */
 
 #endif
