@@ -44,7 +44,7 @@ void CC_THISCALL S4R_CAIConfigInt_SetValue(CAIConfigInt *self, int32_t value)
  * runs, then the object is deleted when flags bit 0 is set (test byte [esp+8], 1; call 0x5AFEF6). Returns the object. */
 CAIConfigInt *CC_THISCALL S4R_CAIConfigInt_DeletingDestructor(CAIConfigInt *self, int32_t flags)
 {
-    S4R_CConfigVar_DtorBody(reinterpret_cast<config::CConfigVar *>(self));
+    reinterpret_cast<config::CConfigVar *>(self)->DtorBody();
     if (flags & 1)
         operator delete(self);
     return self;

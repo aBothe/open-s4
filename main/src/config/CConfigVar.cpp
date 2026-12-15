@@ -117,9 +117,31 @@ void CC_THISCALL S4R_CConfigVar_NoOpSlot8(CConfigVar *, uint32_t)
 }
 
 /* 0x50ED20: mov dword ptr [ecx], 0x5C5A40; ret (the base destructor body) */
+void CConfigVar::DtorBody()
+{
+    m_vptr = VTBL_ConfigVar;
+}
+
+/* 0x431350 (slot 9): the scalar deleting destructor. The base body runs first; the object is deleted when bit 0 of flags is set. */
+CConfigVar *CConfigVar::DeletingDestructor(uint32_t flags)
+{
+    DtorBody();
+    if (flags & 1)
+        operator delete(this);
+    return this;
+}
+
 void CC_THISCALL S4R_CConfigVar_DtorBody(CConfigVar *self)
 {
-    self->m_vptr = VTBL_ConfigVar;
+    self->DtorBody();
+}
+
+CConfigVar *CC_THISCALL S4R_CConfigVar_DeletingDestructor(CConfigVar *self, uint32_t flags)
+{
+    CConfigVar *r = self->DeletingDestructor(flags);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
 }
 
 /* The static initializers. Per variable the original has four little functions:

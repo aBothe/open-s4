@@ -15,6 +15,12 @@ public:
     uint8_t     m_valid;         /* +4: set to 1 by the constructor */
     uint8_t     m_flag5, m_flag6; /* +5, +6: constructor arguments, both 1 for every variable of the game */
     uint8_t     m_flag7;         /* +7: 0 */
+
+    /* 0x50ED20: the base destructor body; stores the vtable 0x5C5A40 (mov [ecx], 0x5C5A40; ret). Called by the derived destructors. */
+    void DtorBody();
+    /* 0x431350 (slot 9 of 0x5C5A40, thiscall, ret 4): the scalar deleting destructor. Runs DtorBody, then deletes the object when
+     * flags bit 0 is set (test byte [esp+4], 1; call 0x5AFEF6). Returns this. */
+    CConfigVar *DeletingDestructor(uint32_t flags);
 };
 }
 namespace config {
@@ -40,8 +46,9 @@ void CC_THISCALL S4R_CConfigVar_NoOpSlot5(config::CConfigVar *self, uint32_t arg
 void CC_THISCALL S4R_CConfigVar_NoOpSlot6(config::CConfigVar *self, uint32_t arg); /* 0x431270 (slot 6, ret 4) */
 void CC_THISCALL S4R_CConfigVar_NoOpSlot7(config::CConfigVar *self, uint32_t arg); /* 0x431340 (slot 7, ret 4) */
 void CC_THISCALL S4R_CConfigVar_NoOpSlot8(config::CConfigVar *self, uint32_t arg); /* 0x431330 (slot 8, ret 4) */
-/* 0x50ED20: the base destructor body; stores the vtable 0x5C5A40 (mov [ecx], 0x5C5A40; ret). Called by the derived destructors. */
+/* Hook thunks of the members above: the base destructor body (0x50ED20) and the deleting destructor (0x431350). */
 void CC_THISCALL S4R_CConfigVar_DtorBody(config::CConfigVar *self);
+config::CConfigVar *CC_THISCALL S4R_CConfigVar_DeletingDestructor(config::CConfigVar *self, uint32_t flags);
 #define VTBL_StaticConfigVarInt ((const void *)0x005C6E78) /* CStaticConfigVarInt (CConfigVar<int>) */
 #define VTBL_ConfigVarBase      ((const void *)0x00604F5C) /* base class during construction */
 #define VTBL_ConfigVar          ((const void *)0x005C5A40) /* CConfigVar: set by the destructor */

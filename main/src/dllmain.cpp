@@ -2672,6 +2672,7 @@ static const hooks::Hook kHooks[] = {
     {0x00431270, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CConfigVar_NoOpSlot6, "config::CConfigVar::NoOp (slot 6)"},
     {0x00431340, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CConfigVar_NoOpSlot7, "config::CConfigVar::NoOp (slot 7)"},
     {0x00431330, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CConfigVar_NoOpSlot8, "config::CConfigVar::NoOp (slot 8)"},
+    {0x00431350, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CConfigVar_DeletingDestructor, "config::CConfigVar deleting destructor (slot 9)"},
     {0x0050ED20, {0xC7, 0x01, 0x40, 0x5A, 0x5C}, (void *)S4R_CConfigVar_DtorBody, "config::CConfigVar destructor body"},
     /* CAIConfigInt (vtable 0x5C5A14): slots 0, 1, 7, 8, 9 rebuilt (slots 3 to 6 are the CConfigVar defaults above); the constructor
      * 0x431150 and slot 2 (0x431180) stay original */
