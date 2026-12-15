@@ -11,7 +11,6 @@
 #include "game/EntityTaskList.hpp"
 #include "game/CEntityEvent.hpp"
 #include "msvc6_vector.h"
-#include "game/objects/EntityEvents.hpp"
 
 namespace game::simulation {
 
@@ -25,8 +24,6 @@ public:
     MovingEntity *ScalarDeleting(unsigned flags);       /* 0x479CB0, slot 2 */
     void SetTaskList(game::simulation::EntityTaskList *list, int unused); /* 0x479FB0, slot 28 */
     void NoOp4d(int unused);                            /* 0x40D740, slot 27 (HandleEvent: the default takes the event and does nothing) */
-    /* 0x470CD0: the events of the vector go to slot 27 one by one (EntityEvents.hpp); true when the last handler left bit 31 clear */
-    bool ConvertEventIntoGoal() { return game::simulation::ConvertEventIntoGoal(this, events); }
     /* 0x479FD0 (thiscall, two arguments: pos, flags; ret 8): the goal of the walker at +0x54, through its virtual slot 2 */
     void WalkTo(int pos, int flags);
 

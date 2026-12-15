@@ -21,7 +21,6 @@
 #include "game/movement/CWalking.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CEntityEvent.hpp"
-#include "game/objects/EntityEvents.hpp"
 
 namespace game::simulation {
 
@@ -233,7 +232,7 @@ namespace game::simulation {
 /* 0x4203B0 */
 void CBuilding::LogicUpdate()
 {
-    if (!ConvertEventIntoGoal(this, events))
+    if (!ConvertEventIntoGoal())
         ((void (CC_THISCALL *)(void *, CBuilding *))VFUNC(role, BUILDING_ROLE_SLOT_STEP))(role, this);
 }
 

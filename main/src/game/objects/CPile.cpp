@@ -17,7 +17,6 @@
 #include "game/CObjectList.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/EntityLoad.hpp"
-#include "game/objects/EntityEvents.hpp"
 #include "msvc6_stream.h"
 #include "util/BlockPool.hpp"
 #include "game/CStatistic.hpp"
@@ -318,8 +317,7 @@ namespace game::simulation {
 void CPile::LogicUpdate()
 {
     /* the event vector is at +0x34 (its allocator byte is amountLow, which the loop does not touch) */
-    msvc6::Vector<CEntityEvent> &events = *reinterpret_cast<msvc6::Vector<CEntityEvent> *>(&amountLow);
-    if (!ConvertEventIntoGoal(this, events))
+    if (!ConvertEventIntoGoal())
         ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, PILE_ROLE_SLOT_STEP))(role, this);
 }
 

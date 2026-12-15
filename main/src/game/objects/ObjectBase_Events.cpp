@@ -1,17 +1,18 @@
 /**
- * @file EntityEvents.cpp
- * @brief ConvertEventIntoGoal (EntityEvents.hpp): the entity's pending events
+ * @file ObjectBase_Events.cpp
+ * @brief ObjectBase::ConvertEventIntoGoal (ObjectBase.hpp): the entity's pending events
  * @details
  *   `ConvertEventIntoGoal` (0x470CD0, thiscall, ret 0): takes the events off the front of the entity's event vector (+0x34: the animated entities, MovingEntity, CBuilding and CPile, all have it) one by one and gives each to the virtual slot 27 (HandleEvent). The original's EH frame (handler 0x5B4598) guards only the event copy on its stack, which has a trivial destructor; it is not reproduced.
  */
 
-/* game/objects/EntityEvents.cpp - see EntityEvents.hpp. */
+/* game/objects/ObjectBase_Events.cpp - see ObjectBase.hpp. */
 #include "msvc6.h"
-#include "game/objects/EntityEvents.hpp"
+#include "game/objects/ObjectBase.hpp"
 #include "util/CTraceRing.hpp"
 
 namespace game::simulation {
 
+#define EVENT_VECTOR_OFFSET    0x34                  /* the vector of MovingEntity, CBuilding and CPile (not part of ObjectBase) */
 #define EVENT_VTBL             ((void *)0x005C2524)  /* CEntityEvent */
 #define ENTITY_EVENT_PENDING   0x80000000u           /* ObjectBase::field14: set by an event's handler while the object keeps working on it */
 #define ENTITY_SLOT_HANDLE_EVENT 27                  /* the virtual slot that takes an event (the entity's default is a no-op, 0x40D740) */
@@ -19,8 +20,10 @@ namespace game::simulation {
 /* 0x470CD0: while an event is waiting, the first one is copied and taken off (the others move up), bit 31 of field14 is
    cleared, the trace line is written and the entity's slot 27 gets the copy. Returns true when the last event's handler left
    bit 31 clear; false when there was no event. */
-bool ConvertEventIntoGoal(ObjectBase *entity, msvc6::Vector<CEntityEvent> &events)
+bool ObjectBase::ConvertEventIntoGoal()
 {
+    ObjectBase *entity = this;
+    msvc6::Vector<CEntityEvent> &events = *reinterpret_cast<msvc6::Vector<CEntityEvent> *>(reinterpret_cast<uint8_t *>(this) + EVENT_VECTOR_OFFSET);
     bool done = false;
     while (events.Size() != 0) {
         CEntityEvent event;
@@ -59,9 +62,7 @@ bool ConvertEventIntoGoal(ObjectBase *entity, msvc6::Vector<CEntityEvent> &event
 
 }
 
-/* the hook entry: the original takes only the entity, whose event vector is at +0x34 */
-uint8_t CC_THISCALL S4R_ConvertEventIntoGoal(game::simulation::ObjectBase *self)
+uint8_t CC_THISCALL S4R_ObjectBase_ConvertEventIntoGoal(game::simulation::ObjectBase *self)
 {
-    using EventVector = msvc6::Vector<game::simulation::CEntityEvent>;
-    return game::simulation::ConvertEventIntoGoal(self, *reinterpret_cast<EventVector *>(reinterpret_cast<uint8_t *>(self) + 0x34)) ? 1 : 0;
+    return self->game::simulation::ObjectBase::ConvertEventIntoGoal() ? 1 : 0;
 }

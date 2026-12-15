@@ -7,6 +7,8 @@
 #include "msvc6_stream.h"
 #include "game/ObjectProperties.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "msvc6_vector.h"
+#include "game/CEntityEvent.hpp"
 
 namespace game::simulation {
 
@@ -79,6 +81,13 @@ public:
        0x419D10, CStone 0x412A00, CTree 0x412FB0. */
     void RunLogicUpdate() { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 25))(this); }
 
+    /* 0x470CD0 (thiscall, no arguments; ret 0; named after the game's trace line): the events of the event vector are taken off
+       the front one by one, bit 31 of field14 is cleared, the trace line is written and slot 27 (HandleEvent) gets the event.
+       True when the last handler left bit 31 clear; false when there was no event. The vector is at +0x34 in MovingEntity
+       (`events`), CBuilding (`events`) and CPile (whose first byte is its amountLow); ObjectBase itself ends at 0x24, so the
+       function reads it by that offset, as the original does for all three. ObjectBase_Events.cpp */
+    bool ConvertEventIntoGoal();
+
     /* The fields. The registry view (hdr, ObjectProperties.hpp) and the named fields are the same bytes: the union puts
        (ObjectProperties.hpp lists which of these bytes CWalking uses for another meaning: SHARED BY TWO TYPES)
        them at the same offsets, so a settler or an animal can be handed to the registry as its header. */
@@ -118,6 +127,7 @@ static_assert(offsetof(ObjectBase, hdr) == 0, "hdr is the first member");
 
 /* the hook entry (thiscall, one argument) */
 game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_Construct(game::simulation::ObjectBase *self, int id);
+uint8_t CC_THISCALL S4R_ObjectBase_ConvertEventIntoGoal(game::simulation::ObjectBase *self);
 void CC_THISCALL S4R_ObjectBase_RegisterForLogicUpdate(game::simulation::ObjectBase *self, int arg);
 void CC_THISCALL S4R_ObjectBase_UnregisterFromLogicUpdate(game::simulation::ObjectBase *self);
 void CC_THISCALL S4R_ObjectBase_UnregisterUnlessHeld(game::simulation::ObjectBase *self);
