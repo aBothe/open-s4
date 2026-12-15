@@ -8,14 +8,12 @@
 #include "game/objects/CSettler.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
+#include "game/ai/AIObjectTable.hpp"
 
 namespace game::ai::taskforce {
 
-/* Not rebuilt yet, called by address (as TimedRetarget does for its callees). What it does is not analysed; the
-   step only uses its result as described here:
-   0x508390 (cdecl, (id), ret 0): returns the dword at +0x14 of the object of the id; the step tests its bit 0x8000.
+/* Not rebuilt yet, called by address (as TimedRetarget does for its callees). What it does is not analysed:
    0x516260 (thiscall, ret 0): RunSubState, the state machine of the family (see CAITaskForceSquad). */
-#define FUN_00508390_Dword ((uint32_t(__cdecl *)(uint32_t))0x00508390)
 #define FUN_00516260_RunSubState ((void(CC_THISCALL *)(void *))0x00516260)
 
 /* the original's __RTDynamicCast import (0x5B03B0) and its type descriptors: the object table entry is cast from IEntity to
@@ -120,7 +118,7 @@ void CAITaskForceShamans::StepState() {
             return;
         }
         for (uint8_t *node = childHead; node != nullptr; node = *reinterpret_cast<uint8_t **>(node + AI_TF_CHILD_NEXT_OFF)) {
-            if ((FUN_00508390_Dword(*reinterpret_cast<uint16_t *>(node)) & 0x8000) == 0) {
+            if ((game::ai::ObjectField14(*reinterpret_cast<uint16_t *>(node)) & 0x8000) == 0) {
                 return;
             }
         }
