@@ -13,11 +13,14 @@ uint32_t ObjectWordC(uint32_t id);
 uint32_t ObjectListKindIs11(uint32_t id);
 /* 0x5082E0: the packed position (+0x18) of the object with the given id; no check of the id or the pointer */
 uint32_t ObjectPackedPosition(uint32_t id);
+/* 0x508230: 0 when the id is not positive or the object is missing, else the dword at +4 of the object */
+uint32_t ObjectDword4(int32_t id);
 }
 
 /* hook entry point (cdecl; the rebuilt code of AIObjectTable.cpp) */
 uint32_t CC_CDECL S4R_AIObjectTable_WordC(uint32_t id);            /* 0x5082C0 */
 uint32_t CC_CDECL S4R_AIObjectTable_ListKindIs11(uint32_t id);     /* 0x508940 */
 uint32_t CC_CDECL S4R_AIObjectTable_PackedPosition(uint32_t id);   /* 0x5082E0 */
+uint32_t CC_CDECL S4R_AIObjectTable_Dword4(int32_t id);            /* 0x508230 */
 
 #endif

@@ -8,6 +8,7 @@
 /* game/ai/CAITaskForce.cpp - CAITaskForce: destructors, the child list, the partner and the global list */
 #include "s4.h"
 #include "game/ai/CAITaskForce.hpp"
+#include "game/ai/AIObjectTable.hpp"
 #include "game/ai/CAITaskForceGroup.hpp"
 
 namespace game::ai {
@@ -186,6 +187,32 @@ uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(void *self, uint32_t kind, uin
         *reinterpret_cast<uint32_t *>(o + 0x48) = *now;
     }
     return 1;
+}
+
+/* 0x5167D0 (thiscall, one stack argument, ret 4): sets the state byte at +0x37 to the argument, and when it changes stamps the time at +0x48 */
+void CC_THISCALL S4R_CAITaskForce_SetState37(CAITaskForce *self, uint32_t v)
+{
+    uint8_t *o = reinterpret_cast<uint8_t *>(self);
+    if (static_cast<uint32_t>(o[0x37]) != v) {
+        o[0x37] = static_cast<uint8_t>(v);
+        *reinterpret_cast<uint32_t *>(o + 0x48) = *reinterpret_cast<uint32_t *>(0x007D8950);
+    }
+}
+
+/* 0x514A80 (thiscall, ret 0): sets bit 0x2000 of the flags at +0x38 */
+void CC_THISCALL S4R_CAITaskForce_SetFlag2000(CAITaskForce *self)
+{
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(self) + 0x38) |= 0x2000;
+}
+
+/* 0x5149D0 (thiscall, ret 0): the dword at +0x40 becomes the object dword at +4 of the id at +0x3C (game::ai::ObjectDword4), and bit 0x1000 is set in the flags at +0x38 */
+void CC_THISCALL S4R_CAITaskForce_SetObjectDword40(CAITaskForce *self)
+{
+    uint8_t *o = reinterpret_cast<uint8_t *>(self);
+    uint32_t value = game::ai::ObjectDword4(static_cast<int32_t>(*reinterpret_cast<uint32_t *>(o + 0x3C)));
+    uint32_t flags = *reinterpret_cast<uint32_t *>(o + 0x38) | 0x1000;
+    *reinterpret_cast<uint32_t *>(o + 0x40) = value;
+    *reinterpret_cast<uint32_t *>(o + 0x38) = flags;
 }
 
 /* 0x514750 (slot 3, ret 0): if (this) this->vtable[2](1), the scalar destructor that frees it */

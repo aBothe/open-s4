@@ -31,6 +31,17 @@ uint32_t ObjectListKindIs11(uint32_t id)
     return list[0x0C] == 0x11 ? 1 : 0;
 }
 
+/* 0x508230 (cdecl, one id): 0 when the id is not positive or the object is missing, else the dword at +4 of the object */
+uint32_t ObjectDword4(int32_t id)
+{
+    if (id <= 0)
+        return 0;
+    const uint8_t *object = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[static_cast<uint32_t>(id)]);
+    if (!object)
+        return 0;
+    return *reinterpret_cast<const uint32_t *>(object + 4);
+}
+
 /* 0x5082E0 (cdecl) */
 uint32_t ObjectPackedPosition(uint32_t id)
 {
@@ -52,4 +63,9 @@ uint32_t CC_CDECL S4R_AIObjectTable_ListKindIs11(uint32_t id)
 uint32_t CC_CDECL S4R_AIObjectTable_PackedPosition(uint32_t id)
 {
     return game::ai::ObjectPackedPosition(id);
+}
+
+uint32_t CC_CDECL S4R_AIObjectTable_Dword4(int32_t id)
+{
+    return game::ai::ObjectDword4(id);
 }
