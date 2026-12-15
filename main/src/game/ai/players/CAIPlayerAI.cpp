@@ -16,9 +16,9 @@
  * Save's: +4 for the parts A to F and H, +0x10 for G.
  */
 #include "s4.h"
-#include "game/ai/CAIPlayerAI.hpp"
+#include "game/ai/players/CAIPlayerAI.hpp"
 
-using game::ai::CAIPlayerAI;
+using game::ai::players::CAIPlayerAI;
 
 namespace {
 
@@ -47,7 +47,7 @@ void *Part(CAIPlayerAI *self, uint32_t offset)
 
 } /* namespace */
 
-namespace game::ai {
+namespace game::ai::players {
 
 /* 0x50D520 (ret 8): slot 0, Load. Tag, version (1 or 2), tag, the parts A to F (vtable +0), and, for version 2 or more,
    the parts G (vtable +0xC) and H (vtable +0); then the end tag. */
@@ -105,7 +105,7 @@ void CAIPlayerAI::Save(void *stream)
     writeTag(stream, kTagEnd);
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::players */
 
 /* 0x50D520: thunk to CAIPlayerAI::Load */
 void CC_STDCALL S4R_CAIPlayerAI_Load(CAIPlayerAI *self, void *stream)

@@ -10,7 +10,7 @@
 
 #include "msvc6.h"
 
-namespace game::ai {
+namespace game::ai::players {
 class CAIDarkTribePlayerAI {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
@@ -27,14 +27,14 @@ public:
 };
 }
 
-static_assert(offsetof(game::ai::CAIDarkTribePlayerAI, vptr) == 0x00, "CAIDarkTribePlayerAI layout");
-static_assert(offsetof(game::ai::CAIDarkTribePlayerAI, count) == 0x44, "CAIDarkTribePlayerAI layout");
-static_assert(offsetof(game::ai::CAIDarkTribePlayerAI, items) == 0x48, "CAIDarkTribePlayerAI layout");
-static_assert(offsetof(game::ai::CAIDarkTribePlayerAI, value2A8) == 0x2A8, "CAIDarkTribePlayerAI layout");
-static_assert(offsetof(game::ai::CAIDarkTribePlayerAI, value2AC) == 0x2AC, "CAIDarkTribePlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, vptr) == 0x00, "CAIDarkTribePlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, count) == 0x44, "CAIDarkTribePlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, items) == 0x48, "CAIDarkTribePlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, value2A8) == 0x2A8, "CAIDarkTribePlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, value2AC) == 0x2AC, "CAIDarkTribePlayerAI layout");
 
 /* hook entry points (the rebuilt code of CAIDarkTribePlayerAI.cpp; stdcall with the object and the stream, ret 8) */
-void CC_STDCALL S4R_CAIDarkTribePlayerAI_Load(game::ai::CAIDarkTribePlayerAI *self, void *stream); /* 0x50D790 (slot 0) */
-void CC_STDCALL S4R_CAIDarkTribePlayerAI_Save(game::ai::CAIDarkTribePlayerAI *self, void *stream); /* 0x50D840 (slot 1) */
+void CC_STDCALL S4R_CAIDarkTribePlayerAI_Load(game::ai::players::CAIDarkTribePlayerAI *self, void *stream); /* 0x50D790 (slot 0) */
+void CC_STDCALL S4R_CAIDarkTribePlayerAI_Save(game::ai::players::CAIDarkTribePlayerAI *self, void *stream); /* 0x50D840 (slot 1) */
 
 #endif

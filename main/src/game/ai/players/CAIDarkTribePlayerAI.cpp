@@ -19,9 +19,9 @@
  * called with ecx = this-4 (a thiscall with no arguments) when no list object is loaded.
  */
 #include "s4.h"
-#include "game/ai/CAIDarkTribePlayerAI.hpp"
+#include "game/ai/players/CAIDarkTribePlayerAI.hpp"
 
-using game::ai::CAIDarkTribePlayerAI;
+using game::ai::players::CAIDarkTribePlayerAI;
 
 namespace {
 
@@ -51,7 +51,7 @@ Fn VtableSlot(void *obj, uint32_t byteOffset)
 
 } /* namespace */
 
-namespace game::ai {
+namespace game::ai::players {
 
 /* 0x50D790 (ret 8): slot 0, Load. The tag, a version (check 0..2). For a version other than 0 the base is loaded, a tag,
    two dwords (+0x2A8, +0x2AC). For version 2 or more a check (0..1) decides whether one list object is made by the factory
@@ -120,7 +120,7 @@ void CAIDarkTribePlayerAI::Save(void *stream)
     writeTag(stream, kTagEnd);
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::players */
 
 /* 0x50D790: thunk to CAIDarkTribePlayerAI::Load */
 void CC_STDCALL S4R_CAIDarkTribePlayerAI_Load(CAIDarkTribePlayerAI *self, void *stream)

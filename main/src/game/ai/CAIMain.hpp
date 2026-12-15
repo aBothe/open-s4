@@ -1,7 +1,7 @@
 /* game/ai/CAIMain.hpp - CAIMain (RTTI name, vtable 0x5F6628, interface IAIMain at 0x5F6668): the AI manager of the game.
    The object is the static one at 0x7D8FE0 (the .data initializer of g_pAI, 0x65F01C, holds its address, and the
    static constructor 0x50ADB0 -> 0x50AE30 sets its vtable). It keeps one AI player object per player (players 1..8, a
-   pointer each; the object's class is CAIPlayerAI or a subclass, not rebuilt yet), a bit per player in `flags`, the
+   pointer each; the object's class is players::CAIPlayerAI or a subclass, not rebuilt yet), a bit per player in `flags`, the
    scheduler at +0x30 (agents::CAIScheduler, an agent with the child list; the list helpers are rebuilt, the ctor and tick are not),
    a sub-object at +0x5C (agents::CAIAgentEvaluation, see SubObject) and the active flag at +4. The same pointer is also used by the event
    code of the eco sector manager and the roles (vtable slot 11). */

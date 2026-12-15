@@ -19,9 +19,9 @@
  * called with ecx = this-4 when the list is empty on load.
  */
 #include "s4.h"
-#include "game/ai/CAINormalPlayerAI.hpp"
+#include "game/ai/players/CAINormalPlayerAI.hpp"
 
-using game::ai::CAINormalPlayerAI;
+using game::ai::players::CAINormalPlayerAI;
 
 namespace {
 
@@ -50,7 +50,7 @@ Fn VtableSlot(void *obj, uint32_t byteOffset)
 
 } /* namespace */
 
-namespace game::ai {
+namespace game::ai::players {
 
 /* 0x50DBA0 (ret 8): slot 0, Load. The tag, then a check (0, 1): when it is above zero the base is loaded, a tag, a
    dword n, and n list objects (each made by the factory and loaded); then the end tag. When the check is zero, the
@@ -110,7 +110,7 @@ void CAINormalPlayerAI::Save(void *stream)
     writeTag(stream, kTagEnd);
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::players */
 
 /* 0x50DBA0: thunk to CAINormalPlayerAI::Load */
 void CC_STDCALL S4R_CAINormalPlayerAI_Load(CAINormalPlayerAI *self, void *stream)

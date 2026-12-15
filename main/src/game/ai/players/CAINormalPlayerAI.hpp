@@ -11,7 +11,7 @@
 
 #include "msvc6.h"
 
-namespace game::ai {
+namespace game::ai::players {
 class CAINormalPlayerAI {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
@@ -25,12 +25,12 @@ public:
 };
 }
 
-static_assert(offsetof(game::ai::CAINormalPlayerAI, vptr) == 0x00, "CAINormalPlayerAI layout");
-static_assert(offsetof(game::ai::CAINormalPlayerAI, count) == 0x44, "CAINormalPlayerAI layout");
-static_assert(offsetof(game::ai::CAINormalPlayerAI, items) == 0x48, "CAINormalPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAINormalPlayerAI, vptr) == 0x00, "CAINormalPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAINormalPlayerAI, count) == 0x44, "CAINormalPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAINormalPlayerAI, items) == 0x48, "CAINormalPlayerAI layout");
 
 /* hook entry points (the rebuilt code of CAINormalPlayerAI.cpp; stdcall with the object and the stream, ret 8) */
-void CC_STDCALL S4R_CAINormalPlayerAI_Load(game::ai::CAINormalPlayerAI *self, void *stream); /* 0x50DBA0 (slot 0) */
-void CC_STDCALL S4R_CAINormalPlayerAI_Save(game::ai::CAINormalPlayerAI *self, void *stream); /* 0x50DC40 (slot 1) */
+void CC_STDCALL S4R_CAINormalPlayerAI_Load(game::ai::players::CAINormalPlayerAI *self, void *stream); /* 0x50DBA0 (slot 0) */
+void CC_STDCALL S4R_CAINormalPlayerAI_Save(game::ai::players::CAINormalPlayerAI *self, void *stream); /* 0x50DC40 (slot 1) */
 
 #endif

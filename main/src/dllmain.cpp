@@ -151,9 +151,9 @@
 #include "game/ai/CAIEcoSectorAIEx.hpp"
 #include "game/ai/CAIEventQueue.hpp"
 #include "game/ai/CAIGoalCache.hpp"
-#include "game/ai/CAIPlayerAI.hpp"
-#include "game/ai/CAINormalPlayerAI.hpp"
-#include "game/ai/CAIDarkTribePlayerAI.hpp"
+#include "game/ai/players/CAIPlayerAI.hpp"
+#include "game/ai/players/CAINormalPlayerAI.hpp"
+#include "game/ai/players/CAIDarkTribePlayerAI.hpp"
 #include "game/ai/CAISectorAI.hpp"
 #include "game/ai/CAINormalSectorAI.hpp"
 #include "game/ai/CAIDarkTribeSectorAI.hpp"
@@ -2652,14 +2652,14 @@ static const hooks::Hook kHooks[] = {
     {0x0050B720, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIGoalCache_Load, "CAIGoalCache::Load (slot 0)"},
     {0x0050B770, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIGoalCache_Save, "CAIGoalCache::Save (slot 1)"},
     /* CAIPlayerAI: Load (slot 0) and Save (slot 1); the eight sub-objects' own code stays original */
-    {0x0050D520, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIPlayerAI_Load, "CAIPlayerAI::Load (slot 0)"},
-    {0x0050D5E0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIPlayerAI_Save, "CAIPlayerAI::Save (slot 1)"},
+    {0x0050D520, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIPlayerAI_Load, "players::CAIPlayerAI::Load (slot 0)"},
+    {0x0050D5E0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIPlayerAI_Save, "players::CAIPlayerAI::Save (slot 1)"},
     /* CAINormalPlayerAI: Load (slot 0) and Save (slot 1); the base's and the list objects' own code stays original */
-    {0x0050DBA0, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CAINormalPlayerAI_Load, "CAINormalPlayerAI::Load (slot 0)"},
-    {0x0050DC40, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAINormalPlayerAI_Save, "CAINormalPlayerAI::Save (slot 1)"},
+    {0x0050DBA0, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CAINormalPlayerAI_Load, "players::CAINormalPlayerAI::Load (slot 0)"},
+    {0x0050DC40, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAINormalPlayerAI_Save, "players::CAINormalPlayerAI::Save (slot 1)"},
     /* CAIDarkTribePlayerAI: Load (slot 0) and Save (slot 1); the base's and the list object's own code stays original */
-    {0x0050D790, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CAIDarkTribePlayerAI_Load, "CAIDarkTribePlayerAI::Load (slot 0)"},
-    {0x0050D840, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIDarkTribePlayerAI_Save, "CAIDarkTribePlayerAI::Save (slot 1)"},
+    {0x0050D790, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CAIDarkTribePlayerAI_Load, "players::CAIDarkTribePlayerAI::Load (slot 0)"},
+    {0x0050D840, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIDarkTribePlayerAI_Save, "players::CAIDarkTribePlayerAI::Save (slot 1)"},
     /* CAISectorAI: Load (slot 5) and Save (slot 6); the sub-objects and the items' own code stays original */
     {0x005101D0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAISectorAI_Load, "CAISectorAI::Load (slot 5)"},
     {0x00510270, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CAISectorAI_Save, "CAISectorAI::Save (slot 6)"},

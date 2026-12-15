@@ -10,7 +10,7 @@
 
 #include "msvc6.h"
 
-namespace game::ai {
+namespace game::ai::players {
 class CAIPlayerAI {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
@@ -33,10 +33,10 @@ public:
 };
 }
 
-static_assert(offsetof(game::ai::CAIPlayerAI, vptr) == 0x00, "CAIPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIPlayerAI, vptr) == 0x00, "CAIPlayerAI layout");
 
 /* hook entry points (the rebuilt code of CAIPlayerAI.cpp; stdcall with the object and the stream, ret 8) */
-void CC_STDCALL S4R_CAIPlayerAI_Load(game::ai::CAIPlayerAI *self, void *stream); /* 0x50D520 (slot 0) */
-void CC_STDCALL S4R_CAIPlayerAI_Save(game::ai::CAIPlayerAI *self, void *stream); /* 0x50D5E0 (slot 1) */
+void CC_STDCALL S4R_CAIPlayerAI_Load(game::ai::players::CAIPlayerAI *self, void *stream); /* 0x50D520 (slot 0) */
+void CC_STDCALL S4R_CAIPlayerAI_Save(game::ai::players::CAIPlayerAI *self, void *stream); /* 0x50D5E0 (slot 1) */
 
 #endif
