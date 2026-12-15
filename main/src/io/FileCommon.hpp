@@ -57,6 +57,8 @@ static inline io::MsvcFile *&FileFp(io::CFile *f) { return *(io::MsvcFile **)&f-
 static inline void __attribute__((noinline)) ThrowFileException(int code, const char *name)
 {
     alignas(8) uint8_t exc[CBBFILEEXCEPTION_SIZE];
+    if (code == 2) /* open failed; often caught by the caller, which then tries another file */
+        S4R_Log("file could not be loaded: %s", name);
     CBBFileException_ctor(exc, code, name);
     game_CxxThrowException(exc, TI_CBBFileException);
     /* not marked noreturn, so the callers keep their own ret N (tools/checkrets.py) */

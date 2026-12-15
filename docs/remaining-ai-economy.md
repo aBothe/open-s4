@@ -41,7 +41,6 @@ Verification gaps that remain open:
 - The positive-count loop of 0x515C60 is not exercised; the self-test calls FindPath before any path state exists.
 - The callers of the CAIDarkTribe slot 6 are not identified.
 - The slot 2 mutation results in README.md (line 224) were run cumulatively, not one mutation at a time; they need rerunning with each mutation isolated.
-- The CRASH exception 0xE06D7363 lines in the log at mission start are from before the ports and are not traced.
 
 Earlier round (2026-12-15, first list): only CAIAgentGardeners was rebuilt in that round; the other classes are listed
 in (d). The in-game tests were not run in that round.
