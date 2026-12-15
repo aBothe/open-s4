@@ -88,6 +88,9 @@ uint32_t CC_THISCALL S4R_CAITaskForce_RemoveChild(game::ai::CAITaskForce *self, 
 void CC_THISCALL S4R_CAITaskForce_ClearChildren(game::ai::CAITaskForce *self);                                    /* 0x514940 (slot 7, ret 0) */
 uint32_t CC_THISCALL S4R_CAITaskForce_Slot8(game::ai::CAITaskForce *self, uint32_t a, uint32_t b, uint32_t c); /* 0x50CB00 (slot 8, ret 0xC): returns false */
 uint32_t CC_THISCALL S4R_CAITaskForce_Slot9(game::ai::CAITaskForce *self, uint32_t a);                                          /* 0x50CB10 (slot 9, ret 4): returns true */
+game::ai::CAITaskForce *CC_THISCALL S4R_CAITaskForceReservoir_ScalarDtor(game::ai::CAITaskForce *self, uint32_t flags); /* 0x50CB30 (slot 2, ret 4) */
+game::ai::CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtor(game::ai::CAITaskForce *self, uint32_t flags);        /* 0x50CB70 (slot 2, ret 4) */
+void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(game::ai::CAITaskForce *self);                                         /* 0x50CB20 (slot 10, ret 0) */
 void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(game::ai::CAITaskForce *self);                                    /* 0x5149B0 (ret 0) */
 void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(game::ai::CAITaskForce *tf);                                          /* 0x515530 (cdecl, ret 0) */
 /* the persistence shared by the eleven derived task force vtables (their class is not named yet; see CAITaskForce.cpp) */

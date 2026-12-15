@@ -2656,6 +2656,9 @@ static const hooks::Hook kHooks[] = {
     {0x00514940, {0x8B, 0x41, 0x10, 0x56, 0x33}, (void *)S4R_CAITaskForce_ClearChildren, "CAITaskForce::ClearChildren"},
     {0x0050CB00, {0x32, 0xC0, 0xC2, 0x0C, 0x00}, (void *)S4R_CAITaskForce_Slot8, "CAITaskForce::Slot8 (0x50CB00)"},
     {0x0050CB10, {0xB0, 0x01, 0xC2, 0x04, 0x00}, (void *)S4R_CAITaskForce_Slot9, "CAITaskForce::Slot9 (0x50CB10)"},
+    {0x0050CB30, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAITaskForceReservoir_ScalarDtor, "CAITaskForceReservoir::ScalarDtor (0x50CB30)"},
+    {0x0050CB70, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAITaskForceEx_ScalarDtor, "CAITaskForceEx::ScalarDtor (0x50CB70)"},
+    {0x0050CB20, {0xC3, 0x90, 0x90, 0x90, 0x90}, (void *)S4R_CAITaskForceReservoir_Slot10, "CAITaskForceReservoir::Slot10 (0x50CB20)"},
     {0x005149B0, {0x8B, 0x41, 0x2C, 0x33, 0xD2}, (void *)S4R_CAITaskForce_UnlinkPartner, "CAITaskForce::UnlinkPartner"},
     {0x00515530, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CAITaskForce_UnlinkGlobal, "CAITaskForce::UnlinkGlobal", true},
     /* the persistence shared by the derived task force vtables (slots 0 and 1); the base's save and load stay original */
