@@ -398,7 +398,7 @@ static int TestRecordCount501640()
         memset(vec, 0, sizeof vec);
         *reinterpret_cast<uint32_t *>(vec + 4) = n ? static_cast<uint32_t>(reinterpret_cast<uintptr_t>(recs)) : 0u;
         *reinterpret_cast<uint32_t *>(vec + 8) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(recs + n));
-        const uint32_t r = S4R_CAIDarkTribe_RecordCount_501640(reinterpret_cast<CellRecordVector *>(vec));
+        const uint32_t r = S4R_CAIDarkTribe_RecordCount_501640(reinterpret_cast<game::ai::CAIDarkTribe::CellRecordVector *>(vec));
         uint32_t o = 0;
         {
             OriginalBytes swap(0x00501640u, bytes);

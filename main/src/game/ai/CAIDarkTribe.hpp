@@ -1,6 +1,9 @@
-/* game/ai/CAIDarkTribe.hpp - CAIDarkTribe (vtable 0x5F5790, the Dark Tribe's AI owner). Rebuilt hook entries; the object's
-   layout is not modelled yet (the fields are read by their offsets in CAIDarkTribe.cpp): the list head at +0x206C (nodes:
-   next +0, prev +4, id +8), the count at +0x2070 and a flag byte at +0x24. */
+/* game/ai/CAIDarkTribe.hpp - CAIDarkTribe (vtable 0x5F5790, the Dark Tribe's AI owner), namespace game::ai.
+   The object (at least 0x4084 bytes) holds a map area (width +8, height +0xC), a table of cell words (one uint16 per cell,
+   (y << 6) + x, 64 x 64), a vector of 8-byte cell records, the block vectors (ids, counts, search), a list of nodes and
+   the cell vector. The fields are named after their use; the names are guesses (the original has none).
+   The member functions are the rebuilt functions of the class (the original address in each comment); the hooks
+   enter through the free S4R_CAIDarkTribe_* thunks below (stdcall / thiscall as the original), which call them. */
 #ifndef S4R_CAIDARKTRIBE_HPP
 #define S4R_CAIDARKTRIBE_HPP
 
@@ -9,47 +12,162 @@
 
 #define VTBL_CAIDarkTribe ((const void *)0x005F5790)
 
-/* the 8-byte records at +0x2028 (two dwords each, the first the position, the second the flag word): VC6 layout of
- * msvc6::Vector over a 64-bit element. Not a named type: the rebuilt code reads the two dwords by their offsets. */
-using CellRecordVector = msvc6::Vector<uint64_t>;
+namespace game::ai {
 
-/* hook entry points (CAIDarkTribe.cpp) */
+class CAIDarkTribe {
+public:
+    /* the 8-byte records at +0x2028 (the position, then the flag word): VC6 layout of msvc6::Vector over a 64-bit element */
+    using CellRecordVector = msvc6::Vector<uint64_t>;
+
+    /* a node of the id list (the circular list's sentinel is the head) */
+    struct ListNode {
+        ListNode *next; /* +0 */
+        ListNode *prev; /* +4 */
+        uint32_t  id;   /* +8 */
+    };
+
+    /* the list object at +0x2068 (VC6 std::list: allocator, the sentinel, the count) */
+    struct NodeList {
+        uint32_t  alloc; /* +0 */
+        ListNode *head;  /* +4: the sentinel node */
+        int32_t   count; /* +8 */
+
+        /* 0x501720 (ret 8): empty stub that the teardown calls */
+        static void Stub();
+        /* 0x501730 (ret 8): unlinks the node, frees it and stores the old next in *outNext */
+        void Erase(ListNode **outNext, ListNode *node);
+        /* 0x501770 (ret 8): pops the front of the list whose cursor slot is given; the popped node goes to *outNode */
+        static void PopFront(ListNode **cursor, ListNode **outNode);
+    };
+
+    uint32_t vptr;                 /* +0x00: the vtable 0x5F5790 */
+    uint8_t  pad04[4];             /* +0x04 */
+    int32_t  width;                /* +0x08: the area's width (exclusive bound) */
+    int32_t  height;               /* +0x0C: the area's height (exclusive bound) */
+    uint32_t position;             /* +0x10: the packed position (y << 16 | x) the nearest search measures from */
+    uint8_t  pad14[8];             /* +0x14 */
+    int32_t  cursor;               /* +0x1C: the nearest search's cursor in the search vector */
+    uint32_t threshold;            /* +0x20: the nearest search's distance threshold */
+    uint8_t  fewListEntries;       /* +0x24: set when the list has fewer than 10 nodes */
+    uint8_t  cellChanged;          /* +0x25: set after a cell visit (name from its use) */
+    uint8_t  pad26[2];             /* +0x26 */
+    uint16_t cellWords[0x1000];    /* +0x28: per cell (y << 6) + x the record index + 1, 0 when none */
+    CellRecordVector records;      /* +0x2028 */
+    util::DwordVector blocks;      /* +0x2038: the block ids (packed block position) */
+    util::DwordVector blockCounts; /* +0x2048: one count per block */
+    util::DwordVector search;      /* +0x2058: the search vector of the nearest search */
+    NodeList          list;        /* +0x2068 */
+    util::DwordVector cells;       /* +0x2074: the recorded cells (the first, last and end at +0x2078, +0x207C, +0x2080) */
+    uint16_t cellSlots[0x1000];    /* +0x2084: per cell the index in `cells` + 1, 0 when none */
+
+    /* the entry points of the object's vtable (slots 0, 2, 3, 4, 6) */
+    void Destroy();                                                  /* 0x4FEED0 (slot 0): deleting destructor */
+    uint32_t Slot2(uint32_t packed);                                 /* 0x4FF040 (slot 2) */
+    uint32_t Slot3();                                                /* 0x4FF320 (slot 3): removes the entries of the first id */
+    bool Slot4(uint32_t kind) const;                                 /* 0x4FF3B0 (slot 4) */
+    uint64_t Slot6(int32_t x, int32_t y, uint32_t flagArg);          /* 0x4FEF10 (slot 6): the list removal and the block visit */
+
+    void Teardown();                                                 /* 0x4FECF0 */
+    void BaseReset();                                                /* 0x4FF920: zeroes the tables and clears four vectors */
+
+    /* the cell visits */
+    void VisitCell(uint32_t packed);                                 /* 0x4FFC90: visits the cell and records its neighbours */
+    uint64_t VisitFlagged(uint32_t packed, uint32_t flagArg);        /* 0x4FFA10: the flagged or unflagged visit */
+    bool HasMarkedNeighbour(int32_t x, int32_t y) const;             /* 0x5012D0 */
+
+    /* the cell word and the records */
+    int32_t CellWordMinus1(uint32_t pos) const;                      /* 0x500330 */
+    bool CellHasWord(uint32_t pos) const;                            /* 0x500310 */
+    void AppendRecord(const uint64_t *record);                       /* 0x500180 */
+    bool SetRecord(int32_t index, const uint8_t *record);            /* 0x5001D0 */
+    void RemoveRecord(int32_t index);                                /* 0x500260 */
+
+    /* the id list */
+    uint32_t ListIdAt(int32_t index) const;                          /* 0x5005D0 */
+    int32_t IndexOfId(uint32_t value) const;                         /* 0x500600 */
+    void RemoveKeyed(uint32_t key);                                  /* 0x500640 */
+    void RemoveIndex(int32_t index);                                 /* 0x500360 */
+
+    /* the vectors */
+    int32_t IndexOfValue(uint32_t value) const;                      /* 0x500460: in the block vector */
+    int32_t IndexOfVectorValue(uint32_t value) const;                /* 0x500560: in the search vector */
+    void VectorRemoveAt(int32_t index);                              /* 0x5004D0: the search vector */
+    int32_t NearestEntry();                                          /* 0x500910 */
+
+    /* helpers without the object's state */
+    static bool EntryFlagged(const void *entry);                     /* 0x501350 */
+    static uint32_t EntryByteSum(const uint8_t *entry);              /* 0x501380 */
+    static uint32_t NeighbourFlagCount(int32_t x, int32_t y);        /* 0x5013A0 */
+    static bool IsNeighbourOffset(int32_t x, int32_t y, int32_t tx, int32_t ty); /* 0x501410 */
+    static bool ScanBlockCells(uint32_t blockX, uint32_t blockY, util::DwordVector *vec); /* 0x500AA0 */
+    static uint32_t RecordCount(const CellRecordVector *records);    /* 0x501640 */
+    static void CopyTail(void *vector, uint32_t *dest, uint32_t *begin); /* 0x5016E0 */
+
+private:
+    uint32_t Slot2Search(uint32_t packed, util::DwordVector &vec);
+    void VisitSetRecord(int32_t index, uint32_t key, uint16_t value);
+    bool VisitNeighbourMarked(uint32_t pos) const;
+    void VisitFlaggedInsert(uint32_t packed);
+    void VisitNeighbours(uint32_t packed, uint32_t x, int32_t y);
+    void RemoveListNodesWithId(uint32_t id);
+};
+
+}
+
+static_assert(offsetof(game::ai::CAIDarkTribe, width) == 0x08, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::CAIDarkTribe, height) == 0x0C, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::CAIDarkTribe, position) == 0x10, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::CAIDarkTribe, cursor) == 0x1C, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::CAIDarkTribe, threshold) == 0x20, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::CAIDarkTribe, fewListEntries) == 0x24, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::CAIDarkTribe, cellChanged) == 0x25, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::CAIDarkTribe, cellWords) == 0x28, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::CAIDarkTribe, records) == 0x2028, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::CAIDarkTribe, blocks) == 0x2038, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::CAIDarkTribe, blockCounts) == 0x2048, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::CAIDarkTribe, search) == 0x2058, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::CAIDarkTribe, list) == 0x2068, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::CAIDarkTribe, cells) == 0x2074, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::CAIDarkTribe, cellSlots) == 0x2084, "CAIDarkTribe layout");
+static_assert(sizeof(game::ai::CAIDarkTribe::NodeList) == 0xC, "CAIDarkTribe::NodeList size");
+static_assert(sizeof(game::ai::CAIDarkTribe::ListNode) == 0xC, "CAIDarkTribe::ListNode size");
+
+/* hook entry points (CAIDarkTribe.cpp): the calling conventions of the originals; each calls the member above */
 bool CC_STDCALL S4R_CAIDarkTribe_Slot4(void *self, uint32_t kind); /* 0x4FF3B0 (slot 4, stdcall, ret 8) */
-uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot3(void *self); /* 0x4FF320 (slot 3, stdcall, ret 4: removes the entries of the first id) */
-uint32_t CC_STDCALL S4R_CAIDarkTribe_ListIdAt(void *self, int32_t index); /* 0x5005D0 (stdcall, ret 8: the id at an index, 0 when out of range) */
-int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfValue(void *self, uint32_t value); /* 0x500460 (stdcall, ret 8: the index of the value in the vector at +0x203C, -1 when absent) */
-bool CC_STDCALL S4R_CAIDarkTribe_EntryFlagged(void *self, const void *entry); /* 0x501350 (stdcall, ret 8: entry byte +0x27 bit 0, and one of bytes +0x21..+0x23) */
+uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot3(void *self); /* 0x4FF320 (slot 3, stdcall, ret 4) */
+uint32_t CC_STDCALL S4R_CAIDarkTribe_ListIdAt(void *self, int32_t index); /* 0x5005D0 (stdcall, ret 8) */
+int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfValue(void *self, uint32_t value); /* 0x500460 (stdcall, ret 8) */
+bool CC_STDCALL S4R_CAIDarkTribe_EntryFlagged(void *self, const void *entry); /* 0x501350 (stdcall, ret 8; self unused) */
 uint32_t *CC_CDECL S4R_DwordCopy_5019D0(const uint32_t *first, const uint32_t *last, uint32_t *dest); /* 0x5019D0 (cdecl, returns the end of dest) */
 void CC_THISCALL S4R_Vector_417E10(void *self, uint32_t a, uint32_t b); /* 0x417E10 (thiscall, ret 8: does nothing) */
-bool CC_STDCALL S4R_CAIDarkTribe_HasMarkedNeighbour_5012D0(void *area, int32_t x, int32_t y); /* 0x5012D0 (stdcall, ret 0xC: one of the six neighbours of (x, y) inside the area is not flagged and has byte +0x20 set) */
-void CC_STDCALL S4R_CAIDarkTribe_Visit_4FFC90(void *self, uint32_t packed); /* 0x4FFC90 (stdcall, ret 8): visits the cell at the packed position and records its neighbours */
-uint64_t CC_STDCALL S4R_CAIDarkTribe_Visit_4FFA10(void *self, uint32_t packed, uint32_t flagArg); /* 0x4FFA10 (stdcall, ret 0xC): the flagged or unflagged visit; the record of the cell below in edx:eax on one exit, 0 on the others */
-uint64_t CC_STDCALL S4R_CAIDarkTribe_Slot6_4FEF10(void *self, int32_t x, int32_t y, uint32_t flagArg); /* 0x4FEF10 (slot 6, stdcall, ret 0x10): the list removal and the block visit; the visit record in edx:eax, see CAIDarkTribe.cpp */
-uint32_t CC_STDCALL S4R_CAIDarkTribe_NeighbourFlagCount(uint32_t unused, int32_t x, int32_t y); /* 0x5013A0 (stdcall, ret 0xC: the six neighbours of (x, y) with cell flag bit 4) */
+bool CC_STDCALL S4R_CAIDarkTribe_HasMarkedNeighbour_5012D0(void *area, int32_t x, int32_t y); /* 0x5012D0 (stdcall, ret 0xC) */
+void CC_STDCALL S4R_CAIDarkTribe_Visit_4FFC90(void *self, uint32_t packed); /* 0x4FFC90 (stdcall, ret 8) */
+uint64_t CC_STDCALL S4R_CAIDarkTribe_Visit_4FFA10(void *self, uint32_t packed, uint32_t flagArg); /* 0x4FFA10 (stdcall, ret 0xC; the record in edx:eax) */
+uint64_t CC_STDCALL S4R_CAIDarkTribe_Slot6_4FEF10(void *self, int32_t x, int32_t y, uint32_t flagArg); /* 0x4FEF10 (slot 6, stdcall, ret 0x10) */
+uint32_t CC_STDCALL S4R_CAIDarkTribe_NeighbourFlagCount(uint32_t unused, int32_t x, int32_t y); /* 0x5013A0 (stdcall, ret 0xC) */
 void CC_CDECL S4R_CopyDwordIfSet_501A00(uint32_t *dst, const uint32_t *src); /* 0x501A00 (cdecl: if dst, *dst = *src) */
-void CC_STDCALL S4R_CAIDarkTribe_VectorRemoveAt_5004D0(void *self, int32_t index);
+void CC_STDCALL S4R_CAIDarkTribe_VectorRemoveAt_5004D0(void *self, int32_t index); /* 0x5004D0 (stdcall, ret 8) */
 void CC_THISCALL S4R_CAIDarkTribe_ListStub_501720(void *self, uint32_t unusedA, uint32_t unusedB); /* 0x501720 (ret 8, empty) */
 void CC_THISCALL S4R_CAIDarkTribe_ListErase_501730(void *self, uint32_t *outNext, uint32_t *node); /* 0x501730 (ret 8) */
 void CC_THISCALL S4R_CAIDarkTribe_ListPopFront_501770(uint32_t *headSlot, uint32_t *outNode, uint32_t unused); /* 0x501770 (ret 8) */
-void CC_STDCALL S4R_CAIDarkTribe_BaseReset_4FF920(void *self);
-void CC_THISCALL S4R_CAIDarkTribe_Teardown_4FECF0(void *self); /* 0x4FECF0 (thiscall, ret 0): teardown (no SEH frame) */
-void CC_STDCALL S4R_CAIDarkTribe_Slot0_4FEED0(void *self); /* 0x4FEED0 (slot 0, stdcall, ret 4): deleting destructor */
+void CC_STDCALL S4R_CAIDarkTribe_BaseReset_4FF920(void *self); /* 0x4FF920 (stdcall, ret 4) */
+void CC_THISCALL S4R_CAIDarkTribe_Teardown_4FECF0(void *self); /* 0x4FECF0 (thiscall, ret 0) */
+void CC_STDCALL S4R_CAIDarkTribe_Slot0_4FEED0(void *self); /* 0x4FEED0 (slot 0, stdcall, ret 4) */
 void CC_THISCALL S4R_CAIDarkTribe_CopyTail_5016E0(void *self, uint32_t *dest, uint32_t *begin); /* 0x5016E0 (thiscall, ret 8) */
-bool CC_STDCALL S4R_CAIDarkTribe_IsNeighbourOffset_501410(uint32_t unusedA, int32_t x, int32_t y, int32_t tx, int32_t ty); /* 0x501410 (stdcall, ret 0x14) */ /* 0x4FF920 (stdcall, ret 4): zeroes the tables and clears four vectors */ /* 0x5004D0 (stdcall, ret 8: moves the last entry into index and shrinks the vector at +0x2058) */
+bool CC_STDCALL S4R_CAIDarkTribe_IsNeighbourOffset_501410(uint32_t unusedA, int32_t x, int32_t y, int32_t tx, int32_t ty); /* 0x501410 (stdcall, ret 0x14) */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_EntryByteSum(void *unused, const uint8_t *entry); /* 0x501380 (stdcall, ret 8) */
-int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfId(void *self, uint32_t value); /* 0x500600 (stdcall, ret 8: the index of value in the list, -1 when absent) */
-int32_t CC_STDCALL S4R_CAIDarkTribe_NearestEntry(void *self); /* 0x500910 (stdcall, ret 4: the cursor search of the vector at +0x2058) */
+int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfId(void *self, uint32_t value); /* 0x500600 (stdcall, ret 8) */
+int32_t CC_STDCALL S4R_CAIDarkTribe_NearestEntry(void *self); /* 0x500910 (stdcall, ret 4) */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot2_4FF040(void *self, uint32_t packed); /* 0x4FF040 (slot 2, stdcall, ret 8) */
 bool CC_STDCALL S4R_CAIDarkTribe_ScanBlockCells_500AA0(uint32_t a1, uint32_t blockX, uint32_t blockY, uint32_t unusedArg4, util::DwordVector *vec); /* 0x500AA0 (stdcall, ret 0x14) */
-
-int32_t CC_STDCALL S4R_CAIDarkTribe_CellWordMinus1_500330(void *self, uint32_t pos); /* 0x500330 (stdcall, ret 8: the cell word minus 1) */
-bool CC_STDCALL S4R_CAIDarkTribe_CellHasWord_500310(void *self, uint32_t pos); /* 0x500310 (stdcall, ret 8: the cell word is not -1) */
-uint32_t CC_THISCALL S4R_CAIDarkTribe_RecordCount_501640(CellRecordVector *self); /* 0x501640 (thiscall, no arguments: the element count of the vector at +0x2028) */
-void CC_STDCALL S4R_CAIDarkTribe_RemoveKeyed_500640(void *self, uint32_t key); /* 0x500640 (stdcall, ret 8: removes the list nodes of the entries whose key equals key) */
-bool CC_STDCALL S4R_CAIDarkTribe_SetRecord_5001D0(void *self, int32_t index, const uint8_t *record); /* 0x5001D0 (stdcall, ret 0xC: replaces the record at index by the 6 bytes at record; returns false when index is outside) */
-void CC_THISCALL S4R_CAIDarkTribe_AppendRecord_500180(void *self, const uint64_t *record); /* 0x500180 (thiscall, one stack argument, ret 4: appends the 8-byte record at the vector at +0x2028 and sets its cell word to the new count) */
-void CC_STDCALL S4R_CAIDarkTribe_RemoveRecord_500260(void *self, int32_t index); /* 0x500260 (stdcall, ret 8: removes the record at index of the vector at +0x2028; the last one takes its place) */
-void CC_STDCALL S4R_CAIDarkTribe_RemoveIndex_500360(void *self, int32_t index); /* 0x500360 (stdcall, ret 8: removes the entry at index from the two dword vectors and the list) */
+int32_t CC_STDCALL S4R_CAIDarkTribe_CellWordMinus1_500330(void *self, uint32_t pos); /* 0x500330 (stdcall, ret 8) */
+bool CC_STDCALL S4R_CAIDarkTribe_CellHasWord_500310(void *self, uint32_t pos); /* 0x500310 (stdcall, ret 8) */
+uint32_t CC_THISCALL S4R_CAIDarkTribe_RecordCount_501640(game::ai::CAIDarkTribe::CellRecordVector *self); /* 0x501640 (thiscall, no arguments) */
+void CC_STDCALL S4R_CAIDarkTribe_RemoveKeyed_500640(void *self, uint32_t key); /* 0x500640 (stdcall, ret 8) */
+bool CC_STDCALL S4R_CAIDarkTribe_SetRecord_5001D0(void *self, int32_t index, const uint8_t *record); /* 0x5001D0 (stdcall, ret 0xC) */
+void CC_THISCALL S4R_CAIDarkTribe_AppendRecord_500180(void *self, const uint64_t *record); /* 0x500180 (thiscall, ret 4) */
+void CC_STDCALL S4R_CAIDarkTribe_RemoveRecord_500260(void *self, int32_t index); /* 0x500260 (stdcall, ret 8) */
+void CC_STDCALL S4R_CAIDarkTribe_RemoveIndex_500360(void *self, int32_t index); /* 0x500360 (stdcall, ret 8) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfVectorValue_500560(void *self, uint32_t value); /* 0x500560 (stdcall, ret 8) */
 
 #endif
