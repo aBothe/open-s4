@@ -23,7 +23,7 @@ namespace animals {
 #define LIFE_MAX_SAME    0x96
 
 /* the message of a removed animal (type 0x40, subtype 0x45, the position, three zeros) to the logic object's sub-object */
-static void LifeSendRemoved(game::MapPosition pos)
+static void LifeSendRemoved(game::map::MapPosition pos)
 {
     void *logic = LIFE_LOGIC;
     void *sub = *(void **)((uint8_t *)logic + 0x24);

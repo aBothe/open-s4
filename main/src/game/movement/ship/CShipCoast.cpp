@@ -10,14 +10,14 @@
  *    code is 10 - 10); the low byte becomes 0. This is a bug of the original, kept as decided (keep the empty-list case).
  */
 #include "s4.h"
-#include "game/Landscape.hpp"
-#include "game/MapCell.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/map/MapCell.hpp"
 #include "game/movement/ship/CShipCoast.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/movement/ship/CShipRegistryLeaves.hpp"
-#include "game/MapPosition.hpp"
-#include "game/CellIndex.hpp"
-#include "game/CellKind.hpp"
+#include "game/map/MapPosition.hpp"
+#include "game/map/CellIndex.hpp"
+#include "game/map/CellKind.hpp"
 
 namespace game {
 namespace movement {
@@ -26,12 +26,12 @@ namespace ship {
 #define COAST_RING   ((const int *)0x00681E58)    /* 271 neighbour offsets (dwords) */
 #define COAST_LIMIT  (*(int *)0x006829AC)         /* the cell count */
 
-void CShipCoast::Recompute(game::MapPosition pos)
+void CShipCoast::Recompute(game::map::MapPosition pos)
 {
-    int W = game::Landscape::Get().Size();
+    int W = game::map::Landscape::Get().Size();
     int c = (int)pos.y * W + (int)pos.x;                 /* the unsigned words, as the original's logical shift */
     uint16_t *words = *(uint16_t **)0x00A094C8;
-    if (game::IsLandKind(game::Landscape::Get().At(game::CellIndex((uint32_t)c)).kind))
+    if (game::map::IsLandKind(game::map::Landscape::Get().At(game::map::CellIndex((uint32_t)c)).kind))
         return;
     uint32_t local[64];                                  /* the collected list: no effect outside the call */
     local[0] = 0;
@@ -54,5 +54,5 @@ void CShipCoast::Recompute(game::MapPosition pos)
 
 void CC_CDECL S4R_ShipCoast_Recompute(uint32_t pos)
 {
-    game::movement::ship::CShipCoast::Recompute(game::MapPosition(pos));
+    game::movement::ship::CShipCoast::Recompute(game::map::MapPosition(pos));
 }

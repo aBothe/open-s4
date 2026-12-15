@@ -4,11 +4,11 @@
  * CWalkingShip::RegisterKind (WalkKinds.hpp); the parent no longer names the kind.
  */
 #include "s4.h"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/WalkFrame.hpp"
 #include "game/movement/ship/CWalkingShip.hpp"
-#include "game/CellIndex.hpp"
+#include "game/map/CellIndex.hpp"
 
 /* the word per cell the ship reads (a pointer at 0xA094C8; its owner is not known) */
 #define WALK_SHIP_CELL_WORD  (*(uint16_t **)0x00A094C8)
@@ -19,7 +19,7 @@ namespace ship {
 /* the ship's end of state 6 (0x5245A7): the kind 4 walker has its own checks of the cell's nibble */
 bool CWalkingShip::WalkEnd(CWalking *w, WalkFrame &f, int &ret, int dir)
 {
-    const game::CellIndex cell = CWalking::CellOf(w->waypoint);
+    const game::map::CellIndex cell = CWalking::CellOf(w->waypoint);
     if (w->CallCellFlagClear(cell) == 0) {
         w->SetState(1);                  /* 0x5246A0 */
         ret = 0x48;
@@ -35,7 +35,7 @@ bool CWalkingShip::WalkEnd(CWalking *w, WalkFrame &f, int &ret, int dir)
         return true;
     }
     /* 0x52462B: the goal's distance (the original's "lea edx,[ebp+2]; cmp; jl" is always taken here) */
-    int d = util::HexDistance((w->goal & 0xFFFF) - (f.arg & 0xFFFF), (w->goal >> 16) - (f.arg >> 16));
+    int d = game::map::HexDistance((w->goal & 0xFFFF) - (f.arg & 0xFFFF), (w->goal >> 16) - (f.arg >> 16));
     if (d <= 3) {
         w->SetState(3);                  /* 0x524652 */
         ret = 0x28;

@@ -11,9 +11,9 @@
  * position (0x81FE2C) and the start tile (0x81FE38). The tile positions and flags are the map's tables (AStarTilingCosts.cpp).
  */
 #include "s4.h"
-#include "game/MapPosition.hpp"
+#include "game/map/MapPosition.hpp"
 #include "game/astar/AStarTiling.hpp"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 
 namespace game::astar {
 
@@ -23,15 +23,15 @@ inline uint32_t &O32(uint8_t *out, unsigned off) { return *reinterpret_cast<uint
 inline uint8_t &O8(uint8_t *out, unsigned off) { return *(out + off); }
 inline uint32_t Global(uint32_t addr) { return *reinterpret_cast<uint32_t *>(addr); }
 
-inline game::MapPosition TilePosAt(unsigned tile)
+inline game::map::MapPosition TilePosAt(unsigned tile)
 {
-    return game::MapPosition(static_cast<int>(*reinterpret_cast<uint32_t *>(0x00904100 + tile * 20)));
+    return game::map::MapPosition(static_cast<int>(*reinterpret_cast<uint32_t *>(0x00904100 + tile * 20)));
 }
 inline uint32_t TileFlagsAt(unsigned tile) { return *reinterpret_cast<uint32_t *>(0x009040F8 + tile * 20); }
 inline unsigned ParentOf(uint8_t *cand, unsigned tile) { return *reinterpret_cast<uint16_t *>(cand + tile * 8 + 4); }
 
 /* the ring entry of a step: count, then the position */
-inline void RingAdd(uint8_t *out, game::MapPosition pos)
+inline void RingAdd(uint8_t *out, game::map::MapPosition pos)
 {
     O8(out, 0x54) = O32(out, 0xC) < 0x10 ? 1 : 0;
     O32(out, 8) = O32(out, 8) + 1;
@@ -71,7 +71,7 @@ int CC_FASTCALL PathDefaultConstruct(uint8_t *cand, uint8_t *out)
         return 1;
     uint32_t counter = 0x8000;
     for (;;) {
-        const game::MapPosition pos = TilePosAt(edi);
+        const game::map::MapPosition pos = TilePosAt(edi);
         RingAdd(out, pos);
         counter--;
         edi = ParentOf(cand, edi);
@@ -166,11 +166,11 @@ int CC_FASTCALL PathBudgetConstruct(uint8_t *cand, uint8_t *out)
     uint32_t counter = 0x8000;
     uint32_t budget = 0;
     while (edi != start) {
-        const game::MapPosition pos = TilePosAt(edi);
-        const game::MapPosition goalAt(static_cast<int>(goalPos));
+        const game::map::MapPosition pos = TilePosAt(edi);
+        const game::map::MapPosition goalAt(static_cast<int>(goalPos));
         int dx = pos.FineX() - goalAt.FineX();
         int dy = pos.FineY() - goalAt.FineY();
-        budget += static_cast<uint32_t>(util::HexDistance(dx, dy));
+        budget += static_cast<uint32_t>(game::map::HexDistance(dx, dy));
         if (static_cast<int>(budget) > 0x28) {
             budget = 0;
             RingAdd(out, pos);

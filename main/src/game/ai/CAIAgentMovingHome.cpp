@@ -10,12 +10,12 @@
  * the deleting destructor (0x512BD0) and the body (0x512BF0). The constructor and the tick are original.
  */
 #include "s4.h"
-#include "game/MapPosition.hpp"
+#include "game/map/MapPosition.hpp"
 #include "game/ai/CAIAgent.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/CAIAgentMovingHome.hpp"
-#include "game/CellIndex.hpp"
+#include "game/map/CellIndex.hpp"
 
 using game::ai::CAIAgentMovingHome;
 
@@ -58,7 +58,7 @@ T &MHField(void *base, uint32_t offset)
 uint32_t PackedCell(uint32_t packed)
 {
     /* fine coordinates, as the original (0x5065F1..0x506992) reads them: x = low word, y = high word, no shift */
-    return game::FineIndex(game::MapPosition(static_cast<int>(packed)));
+    return game::map::FineIndex(game::map::MapPosition(static_cast<int>(packed)));
 }
 
 } /* namespace */

@@ -1,9 +1,9 @@
 /* CLandAnimal_Search.cpp - CLandAnimal (CLandAnimal.hpp): the search helpers of the land animal's target search (0x418BD0):
    0x418B90, 0x418BA0 (the direction list), 0x4190D0, 0x4190A0 (cell tests), 0x4191C0 (neighbour object test), 0x419010
    (direction of a target), 0x4187D0 (feasibility of a cell for the kind), 0x4187B0, 0x418860, 0x418A70 (direction choice). */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
-#include "game/MapPosition.hpp"
+#include "game/map/MapPosition.hpp"
 #include "game/animals/CLandAnimal.hpp"
 #include "game/animals/AnimalKind.hpp"
 #include "game/CGameType.hpp"
@@ -53,7 +53,7 @@ bool CLandAnimal::CellFree(unsigned cell)
 {
     if (SEARCH_CELL_FLAGS[cell] & 1)
         return false;
-    if (::game::Landscape::Get().ObjectStore()[cell] != 0)
+    if (::game::map::Landscape::Get().ObjectStore()[cell] != 0)
         return false;
     if (SEARCH_CELL_OBJ[cell] != 0)
         return false;
@@ -86,7 +86,7 @@ bool CLandAnimal::NeighbourHasObject(unsigned encPos)
    by the signs of the differences, 3 for (-1, +1), 0 for (+1, -1), otherwise the index of the pair; -1 when none */
 int CLandAnimal::TargetDirection(unsigned target)
 {
-    const game::MapPosition targetAt(static_cast<int>(target));
+    const game::map::MapPosition targetAt(static_cast<int>(target));
     int ax = pos.FineX();
     int ay = pos.FineY();
     int tx = targetAt.FineX();
@@ -263,7 +263,7 @@ int CLandAnimal::TargetSearch()
         int ay = pos.FineY();
         for (int s = 0; s < 3; ++s) {
             d = (d == 5) ? 0 : d + 1;
-            unsigned c = (unsigned)((ay + SEARCH_DIR_PAIRS[2 * d + 1]) * game::Landscape::Get().Size() + (ax + SEARCH_DIR_PAIRS[2 * d]));
+            unsigned c = (unsigned)((ay + SEARCH_DIR_PAIRS[2 * d + 1]) * game::map::Landscape::Get().Size() + (ax + SEARCH_DIR_PAIRS[2 * d]));
             if (CellFreeAndState(c))
                 SearchListAdd(&list, d);
         }
@@ -271,7 +271,7 @@ int CLandAnimal::TargetSearch()
             /* the second pass: the six cells that are free and have an object of the animal's object list (slots 5 and 6) */
             void *objs = *(void **)((char *)this + 0x54);
             for (int k = 0; k < 6; ++k) {
-                unsigned c = (unsigned)((ay + SEARCH_DIR_PAIRS[2 * k + 1]) * game::Landscape::Get().Size() + (ax + SEARCH_DIR_PAIRS[2 * k]));
+                unsigned c = (unsigned)((ay + SEARCH_DIR_PAIRS[2 * k + 1]) * game::map::Landscape::Get().Size() + (ax + SEARCH_DIR_PAIRS[2 * k]));
                 if (!CellFree(c))
                     continue;
                 bool a = ((bool (CC_THISCALL *)(void *, int))VFUNC(objs, 5))(objs, (int)c);
@@ -299,8 +299,8 @@ int CLandAnimal::TargetSearch()
 /* the cell index of an encoded position (x low word, y high word), the grid is SEARCH_GRID wide */
 unsigned CLandAnimal::EncodedToCell(unsigned encPos)
 {
-    const game::MapPosition at(static_cast<int>(encPos));
-    return (unsigned)at.y * (unsigned)game::Landscape::Get().Size() + at.x;
+    const game::map::MapPosition at(static_cast<int>(encPos));
+    return (unsigned)at.y * (unsigned)game::map::Landscape::Get().Size() + at.x;
 }
 
 }

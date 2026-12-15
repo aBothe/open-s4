@@ -9,12 +9,12 @@
  * Names are by use: the kind, the ship word, the code table; verified by reading only.
  */
 #include "s4.h"
-#include "game/Landscape.hpp"
-#include "game/MapCell.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/map/MapCell.hpp"
 #include "game/movement/ship/CShipMark.hpp"
 #include "game/movement/WalkTables.hpp"
-#include "game/CellIndex.hpp"
-#include "game/CellKind.hpp"
+#include "game/map/CellIndex.hpp"
+#include "game/map/CellKind.hpp"
 
 namespace game {
 namespace movement {
@@ -24,12 +24,12 @@ namespace ship {
 #define MARK_CODE     ((const uint8_t *)0x005F8132)      /* the code of entry k at +4k */
 #define MARK_LIMIT    (*(int *)0x006829AC)               /* the cell count: a neighbour at or above it is skipped */
 
-void CShipMark::MarkCell(game::MapPosition cell)
+void CShipMark::MarkCell(game::map::MapPosition cell)
 {
-    int W = game::Landscape::Get().Size();
+    int W = game::map::Landscape::Get().Size();
     int c = (int)cell.y * W + (int)cell.x;
     uint16_t *words = *(uint16_t **)0x00A094C8;
-    if (game::IsLandKind(game::Landscape::Get().At(game::CellIndex((uint32_t)c)).kind))
+    if (game::map::IsLandKind(game::map::Landscape::Get().At(game::map::CellIndex((uint32_t)c)).kind))
         return;
     words[c] |= 0x0800;                                   /* the byte at +1 gets 8: bit 11 */
     for (int k = 0; k < 271; k++) {
@@ -62,5 +62,5 @@ void CShipMark::MarkCell(game::MapPosition cell)
 
 void CC_CDECL S4R_ShipMark_MarkCell(uint32_t cell)
 {
-    game::movement::ship::CShipMark::MarkCell(game::MapPosition(cell));
+    game::movement::ship::CShipMark::MarkCell(game::map::MapPosition(cell));
 }

@@ -9,7 +9,7 @@
 #include "ai/AIDiffShared.hpp"
 #include "ai/OriginalBytes.hpp"
 #include "game/ai/AIMapCells.hpp"
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/CAITaskForce.hpp"
 #include "game/ai/CAIDarkTribe.hpp"

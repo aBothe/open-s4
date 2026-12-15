@@ -18,7 +18,7 @@
  * PlayerTable (the local player and the player fields), MapVisibilityObject (the fog object).
  */
 #include "s4.h"
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "game/MiniMapPalette.hpp"
 #include "game/PlayerTable.hpp"
 #include "game/MapVisibility.hpp"
@@ -59,7 +59,7 @@ bool CStateGame::DrawGame()
 /* 0x4C64B0 */
 void CStateGame::SetupMapLayers()
 {
-    const ::game::Landscape land = ::game::Landscape::Get();
+    const ::game::map::Landscape land = ::game::map::Landscape::Get();
     engine::IGfxEngine::Current()->SetGfxLayerAccess(land.Size(), land.Bytes());
     engine::IGfxEngine::Current()->SetObjectLayerAccess(S4R_GfxObjectInfo, land.CellWords(), land.ObjectStore());
     engine::IGfxEngine::Current()->SetMiniMapColorCallback(S4R_GfxMiniMapColor);
@@ -87,7 +87,7 @@ static SGfxColor *SetMiniMapColor(const ::game::MiniMapColor &c)
 SGfxColor *CC_FASTCALL S4R_GfxMiniMapColor(unsigned cell)
 {
     const ::game::MiniMapPalette palette = ::game::MiniMapPalette::Get();
-    const ::game::Landscape      land    = ::game::Landscape::Get();
+    const ::game::map::Landscape      land    = ::game::map::Landscape::Get();
     const int localPlayer = ::game::PlayerTable::Get().LocalPlayer();
     unsigned id = land.CellWords()[cell];
     const ::game::simulation::ObjectBase *obj;
@@ -140,7 +140,7 @@ uint8_t CC_FASTCALL S4R_GfxIconGet(unsigned key)
 /* 0x402F90: owner id of a cell's territory (player slot + 1 of the player table) */
 int CC_FASTCALL S4R_GfxOwnerId(int cell)
 {
-    const unsigned slot = ::game::Landscape::Get().OwnerSlot(cell);
+    const unsigned slot = ::game::map::Landscape::Get().OwnerSlot(cell);
     return ::game::PlayerTable::Get().Field(slot, 0x10) + 1;
 }
 

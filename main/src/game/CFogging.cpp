@@ -9,7 +9,7 @@
 /* CFogging.cpp - the rebuilt methods of CFogging (CFogging.hpp) */
 #include "game/PlayerTable.hpp"
 #include "s4.h"
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "game/CFogging.hpp"
 #include "util/GameHeap.hpp"
 #include "game/FogRule.hpp"
@@ -22,7 +22,7 @@ using game::CFogging;
 using game::FogCell;
 using game::FogRule;
 
-#define MAP_WIDTH (::game::Landscape::Get().Size()) /* the map width in cells (the map is square) */
+#define MAP_WIDTH (::game::map::Landscape::Get().Size()) /* the map width in cells (the map is square) */
 
 /* the game's free (cdecl, one argument), see CAIAgent.cpp */
 static void GameFree(void *p)
@@ -250,7 +250,7 @@ bool CFogging::ScanSector(int col, int row)
     const int T = (0xB - radius) * 16;
     const int limit = T > 0x50 ? 0x50 : T;
 
-    const uint8_t *landscape = game::Landscape::Get().Bytes(); /* 4 bytes per cell, byte 1 = ground type */
+    const uint8_t *landscape = game::map::Landscape::Get().Bytes(); /* 4 bytes per cell, byte 1 = ground type */
     const uint8_t *flags     = GAME_VAR(uint8_t *, 0x00681CF0); /* bit 0 of a cell's flag byte */
     int count = 0;
     for (int y = row * 16; y < row * 16 + 16; y++) {
@@ -803,7 +803,7 @@ void CFogging::ObjectSight(uint8_t *obj, uint32_t owner)
     const uint16_t word = *(uint16_t *)(obj + 0x0C);
     const uint32_t flag14 = *(uint32_t *)(obj + 0x14);
     const uint32_t pos = *(uint32_t *)(obj + 0x18);
-    const game::MapPosition at((int)pos);
+    const game::map::MapPosition at((int)pos);
     const int posX = at.FineX();
     const int posY = at.FineY();
 

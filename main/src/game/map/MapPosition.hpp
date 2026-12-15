@@ -1,4 +1,4 @@
-/* game/MapPosition.hpp - a map position of an object (the +0x18 `pos` of ObjectBase and ObjectProperties, and the goal of a walker).
+/* game/map/MapPosition.hpp - a map position of an object (the +0x18 `pos` of ObjectBase and ObjectProperties, and the goal of a walker).
    Layout, verified in the game (Romans 1, the walker registry's log, and the original registry's shifts 0x525E0B, 0x525E0E, 0x525E11):
    the position is two 16-bit fine coordinates in units of 1/16 cell. x is the low word and y the high word. The cell is the
    upper 12 bits of each word (x >> 4, y >> 4) and the low 4 bits are the sub-cell offset (x & 0xF, y & 0xF). There are no flags in it.
@@ -11,7 +11,7 @@
 #include "msvc6.h"
 #include "msvc6_stream.h"
 
-namespace game {
+namespace game::map {
 
 /* alignas(4): the original's position is an int, so the struct keeps its 4-byte alignment (the neighbouring words of ObjectProperties
    depend on it: the size is 0x24) */
@@ -74,15 +74,15 @@ static_assert(sizeof(MapPosition) == 4, "a map position is one int");
    stream overloads are, so the calls `stream >> &pos` and `stream << pos` find them by the stream's namespace. */
 namespace msvc6 {
 
-inline IStream &operator>>(IStream &s, game::MapPosition *p)
+inline IStream &operator>>(IStream &s, game::map::MapPosition *p)
 {
     int raw = 0;
     s >> &raw;
-    *p = game::MapPosition(raw);
+    *p = game::map::MapPosition(raw);
     return s;
 }
 
-inline OStream &operator<<(OStream &s, game::MapPosition v)
+inline OStream &operator<<(OStream &s, game::map::MapPosition v)
 {
     return s << static_cast<int>(v);
 }

@@ -12,11 +12,11 @@
  */
 #include "s4.h"
 #include "game/ai/AIMapCells.hpp"
-#include "game/BlockList.hpp"
-#include "util/HexDistance.hpp"
-#include "game/Landscape.hpp"
-#include "game/MapCell.hpp"
-#include "game/CellKind.hpp"
+#include "game/map/BlockList.hpp"
+#include "game/map/HexDistance.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/map/MapCell.hpp"
+#include "game/map/CellKind.hpp"
 
 namespace game::ai {
 
@@ -80,10 +80,10 @@ uint32_t MapCellRecordNibble(uint32_t cell)
     return *reinterpret_cast<const uint32_t *>(0x009040F8 + value * 20) & 0xF;
 }
 
-/* 0x508180 (cdecl): the cell record's kind byte (+1, game::MapCell::kind) equal to the rock kind, 0x20 */
+/* 0x508180 (cdecl): the cell record's kind byte (+1, game::map::MapCell::kind) equal to the rock kind, 0x20 */
 uint32_t MapCellIsRock(uint32_t cell)
 {
-    return game::Landscape::Get().At(game::CellIndex(cell)).kind == game::CellKind::Rock ? 1 : 0;
+    return game::map::Landscape::Get().At(game::map::CellIndex(cell)).kind == game::map::CellKind::Rock ? 1 : 0;
 }
 
 /* 0x5080A0 (cdecl): the absolute values are taken with the sign mask (xor, then subtract), so a = INT_MIN keeps the
@@ -147,7 +147,7 @@ uint32_t CC_CDECL S4R_AIMapCell_IsRock(uint32_t cell)
  * tie) is written to *best as its packed position (y << 16 | x; -1 when none). */
 int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radius, uint32_t mask, uint32_t *best)
 {
-    const int32_t width = game::Landscape::Get().Size();
+    const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t *cellWords = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);
     const uint32_t cellWord = cellWords[y * width + x];
     const int32_t n = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FC + cellWord * 20) & 0xFFFF);
@@ -178,7 +178,7 @@ int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radiu
                         const int32_t n2 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FC + cw2 * 20) & 0xFFFF);
                         if (n2 == n) {
                             ++counter;
-                            const int32_t dist = util::HexDistance(x2 - x, y2 - y);
+                            const int32_t dist = game::map::HexDistance(x2 - x, y2 - y);
                             if (dist < bestDist) {
                                 bestDist = dist;
                                 bestPos = pos;
@@ -220,7 +220,7 @@ int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radiu
                     const uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x18);
                     const int32_t ox = static_cast<int32_t>(pos & 0xFFFF);
                     const int32_t oy = static_cast<int32_t>(pos) >> 16;
-                    const int32_t dist = util::HexDistance(ox - x, oy - y);
+                    const int32_t dist = game::map::HexDistance(ox - x, oy - y);
                     if (dist < bestDist) {
                         bestDist = dist;
                         bestPos = static_cast<int32_t>(pos);
@@ -300,7 +300,7 @@ int32_t CC_CDECL S4R_AIMapCell_SearchTable807700_51D1B0(int32_t a1, int32_t a2, 
  * This is not the same chain head as 0x51D1E0 (0x9A4690); the table field differs. */
 int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y, int32_t radius, uint32_t mask)
 {
-    const int32_t width = game::Landscape::Get().Size();
+    const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t *cellWords = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);
     const uint32_t cellWord = cellWords[y * width + x];
     const int32_t n = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FC + cellWord * 20) & 0xFFFF);
@@ -328,7 +328,7 @@ int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y
                     const uint32_t cw2 = cellWords[y2 * width + x2];
                     const int32_t n2 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FC + cw2 * 20) & 0xFFFF);
                     if (n2 == n) {
-                        const int32_t dist = util::HexDistance(x2 - x, y2 - y);
+                        const int32_t dist = game::map::HexDistance(x2 - x, y2 - y);
                         if (dist < bestDist) {
                             bestDist = dist;
                             bestId = static_cast<int32_t>(oid);

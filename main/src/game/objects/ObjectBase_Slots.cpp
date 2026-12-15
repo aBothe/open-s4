@@ -7,7 +7,7 @@
  * +0x1C), 0x526010 and 0x526040 (the object table's register and unregister, cdecl), 0x476070 (the object manager's
  * update, thiscall, two arguments), 0x5AFEF6 (the free, as game_delete).
  */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
@@ -29,7 +29,7 @@ namespace game::simulation {
 /* the cell of an encoded position (x in the low word, y in the high word) */
 static int ObjCellOf(int p)
 {
-    return (p >> 16) * game::Landscape::Get().Size() + (p & 0xFFFF);
+    return (p >> 16) * game::map::Landscape::Get().Size() + (p & 0xFFFF);
 }
 
 /* 0x472930 (thiscall, no arguments; ret 0): the cell index of the position (+0x18) */

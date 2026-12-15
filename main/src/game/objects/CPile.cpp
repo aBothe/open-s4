@@ -11,7 +11,7 @@
  * 0x419C70, the scalar deleting destructor 0x419C50 (slot 2) and the pile pool's free 0x41A0F0. The save (slot 1, 0x419EF0),
  * the getter (slot 0, 0x419C40) and the helpers that the bodies call by address (see the macros below) stay original.
  */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/objects/CPile.hpp"
 #include "game/CObjectList.hpp"
@@ -83,8 +83,8 @@ CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t r
     field14 = (field14 & 0xDFFFFFFF) | 0x1100;
 
     /* the position: x in the low word, y in the high word; the cell index is x + y * width */
-    unsigned cellIndex = (unsigned)(game::Landscape::Get().Size() * y + x);
-    pos = game::MapPosition::Pack(x, y);
+    unsigned cellIndex = (unsigned)(game::map::Landscape::Get().Size() * y + x);
+    pos = game::map::MapPosition::Pack(x, y);
     unsigned cell = CellIndex();
     CALL_SET_CELL_WORD(cell, id);
     CELL_FLAGS_681E04[cellIndex] = (uint8_t)(CELL_FLAGS_681E04[cellIndex] | 7);

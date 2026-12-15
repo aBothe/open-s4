@@ -108,7 +108,7 @@
 #include "game/objects/CHive.hpp"
 #include "game/CNotifyExceptMushroomfarmer.hpp"
 #include "util/MinHeap.hpp"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/astar/CAStar64.hpp"
 #include "game/movement/CAStar64Normal.hpp"
 #include "game/movement/CAStar64Worker.hpp"
@@ -131,7 +131,7 @@
 #include "game/objects/CVehicle.hpp"
 #include "game/objects/CManakopter.hpp"
 #include "game/objects/CCart.hpp"
-#include "game/BlockList.hpp"
+#include "game/map/BlockList.hpp"
 #include "game/FlyingEntityBuckets.hpp"
 #include "game/AlertSlots.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -226,7 +226,7 @@
 #include "game/movement/ship/CShipMark.hpp"
 #include "game/movement/ship/CShipCoast.hpp"
 #include "game/movement/ship/CShipSearch.hpp"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/movement/CWalkingWorker.hpp"
 #include "game/net/CClient.hpp"
 #include "game/net/CClientList.hpp"
@@ -353,7 +353,7 @@
 #include "util/StaticRegistry.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/savegame/SaveEntry.hpp"
-#include "game/CellIndex.hpp"
+#include "game/map/CellIndex.hpp"
 #include "game/CEntityTask.hpp"
 #include "game/GameState.hpp"
 
@@ -2806,7 +2806,7 @@ static const hooks::Hook kHooks[] = {
     {0x00519920, {0x83, 0xEC, 0x08, 0x8B, 0x4C}, (void *)S4R_CAStar64_SetupWindow, "CAStar64::SetupWindow", true},
     {0x00519B70, {0x57, 0x8B, 0x7C, 0x24, 0x08}, (void *)S4R_CAStar64_VisitedTest, "CAStar64::VisitedTest", true},
     {0x00519B10, {0x56, 0x8B, 0x35, 0xE8, 0xF9}, (void *)S4R_CAStar64_BackStep, "CAStar64::BackStep", true},
-    {0x0051BCA0, {0x56, 0x57, 0x8B, 0xC1, 0x8B}, (void *)S4R_HexDistance, "util::HexDistance"},
+    {0x0051BCA0, {0x56, 0x57, 0x8B, 0xC1, 0x8B}, (void *)S4R_HexDistance, "game::map::HexDistance"},
     /* the path-building callbacks of AStarTiling::FindPath (game/astar/AStarTilingPaths.cpp) */
     {0x00519090, {0xA1, 0x10, 0xFE, 0x81, 0x00}, (void *)S4R_AStarTiling_PathDefaultConstruct, "AStarTiling::PathDefaultConstruct", true},
     {0x005192A0, {0xA1, 0x10, 0xFE, 0x81, 0x00}, (void *)S4R_AStarTiling_PathGoalOnly, "AStarTiling::PathGoalOnly"},

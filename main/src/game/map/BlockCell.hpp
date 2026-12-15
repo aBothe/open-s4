@@ -1,4 +1,4 @@
-/* game/BlockCell.hpp - BlockCell */
+/* game/map/BlockCell.hpp - BlockCell */
 #ifndef S4R_GAME_BLOCKCELL_HPP
 #define S4R_GAME_BLOCKCELL_HPP
 

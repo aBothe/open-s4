@@ -64,7 +64,7 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
         SetTarget(settler, (int)ev->flags);
 
         /* the cell of the role loses the bit (the cell byte at mapFlags[y * size + x]) */
-        game::MapPosition at(targetPos);
+        game::map::MapPosition at(targetPos);
         unsigned x = at.FineX();
         int y = at.FineY();
         uint8_t *cell = ROLE_MAP_FLAGS + (unsigned)(ROLE_MAP_SIZE * y) + x;

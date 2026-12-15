@@ -1,6 +1,6 @@
 /* game/ai/CAIShaman.hpp - CAIShaman (vtable 0x5F74DC, namespace game::ai): the shaman's searches.
    Rebuilt: slot 1 (0x514360, thiscall with four stack arguments, ret 0x10: the search by the mask of a kind, see CAIShaman.cpp).
-   Rebuilt: slot 2 (0x5143C0, the nearest object of a kind to a position; thiscall, three stack arguments, ret 0xC; it uses util::HexDistance).
+   Rebuilt: slot 2 (0x5143C0, the nearest object of a kind to a position; thiscall, three stack arguments, ret 0xC; it uses game::map::HexDistance).
    Rebuilt: slot 0 (0x514100, the search for a kind: thiscall with five stack arguments, ret 0x14, see CAIShaman.cpp), slot 3 (0x5144C0, FindNearby). */
 #ifndef S4R_CAISHAMAN_HPP
 #define S4R_CAISHAMAN_HPP

@@ -13,7 +13,7 @@
  * The map: the cells at 0x6829A0 (a pointer, four bytes per cell; the flag byte at +1), the width at 0x6829A8.
  */
 #include "s4.h"
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "game/animals/AnimalSpots.hpp"
 #include "game/CObjectList.hpp"
 
@@ -27,7 +27,7 @@ namespace animals {
 /* the flag byte of a cell (+1 of its four bytes) */
 static uint8_t CellFlags(int x, int y)
 {
-    return game::Landscape::Get().Bytes()[(game::Landscape::Get().Size() * y + x) * 4 + 1];
+    return game::map::Landscape::Get().Bytes()[(game::map::Landscape::Get().Size() * y + x) * 4 + 1];
 }
 
 /* 0x416110 (stdcall, two arguments) */
@@ -42,8 +42,8 @@ bool HasNeighbourCell10(int x, int y)
     if (!IsCell10(x, y))
         return false;
     for (const int8_t *p = NEIGHBOUR_OFFSETS; p < NEIGHBOUR_OFFSETS + 12 * 4; p += 4) {
-        int idx = (int)p[0] + x + ((int)p[1] + y) * game::Landscape::Get().Size();
-        if ((game::Landscape::Get().Bytes()[idx * 4 + 1] & 0xF0) == 0x10)
+        int idx = (int)p[0] + x + ((int)p[1] + y) * game::map::Landscape::Get().Size();
+        if ((game::map::Landscape::Get().Bytes()[idx * 4 + 1] & 0xF0) == 0x10)
             return true;
     }
     return false;
@@ -99,8 +99,8 @@ bool MatchesCell(int test, int x, int y)
         /* any cell of the 16x16 block of (x, y) with an animal object on it */
         for (int col = 0; col < 0x10; col++) {
             for (int row = 0; row < 0x10; row++) {
-                int mapIdx = (row + y * 0x10) * game::Landscape::Get().Size() + col + x * 0x10;
-                unsigned id = ::game::Landscape::Get().ObjectStore()[mapIdx];
+                int mapIdx = (row + y * 0x10) * game::map::Landscape::Get().Size() + col + x * 0x10;
+                unsigned id = ::game::map::Landscape::Get().ObjectStore()[mapIdx];
                 if (id != 0 && CObjectList::Instance()[id] != 0) {
                     uint16_t type = CObjectList::Instance()[id]->word0C;
                     if (IsAnimalTypeId(type))
@@ -129,7 +129,7 @@ bool MatchesCell(int test, int x, int y)
    on it (the id table at 0x6829A4) and the short at 0x681E08 is zero */
 bool CellIsFree(int idx)
 {
-    return (CELL_FLAG_BYTES[idx] & 1) == 0 && ::game::Landscape::Get().ObjectStore()[idx] == 0 && CELL_SHORT_681E08[idx] == 0;
+    return (CELL_FLAG_BYTES[idx] & 1) == 0 && ::game::map::Landscape::Get().ObjectStore()[idx] == 0 && CELL_SHORT_681E08[idx] == 0;
 }
 
 /* 0x417760 (stdcall, two arguments): the cell (x, y) and the two cells after it (the records of 0x14 bytes at

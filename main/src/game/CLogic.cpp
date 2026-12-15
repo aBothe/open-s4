@@ -17,7 +17,7 @@
  */
 #include "game/PlayerTable.hpp"
 #include "s4.h"
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "msvc6_vector.h"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CSoundManager.hpp"
@@ -114,7 +114,7 @@ int CC_CDECL S4R_RandomDirection() { return (int)((NextRandom() >> 16 & 0xFF) % 
    then the cell may lose its word value and gets the call 0x40FCC0, both by chance */
 void CLogic::SpreadLevels()
 {
-    int size = game::Landscape::Get().Size();
+    int size = game::map::Landscape::Get().Size();
     int n    = size * size / 2000;
     for (; n > 0; n--) {
         LG_INT(0x28) += 13;
@@ -124,16 +124,16 @@ void CLogic::SpreadLevels()
             if (LG_INT(0x2C) >= size)
                 LG_INT(0x2C) -= size;
         }
-        int cell = LG_INT(0x2C) * game::Landscape::Get().Size() + LG_INT(0x28);
+        int cell = LG_INT(0x2C) * game::map::Landscape::Get().Size() + LG_INT(0x28);
         FUN_00401ad0(cell);
         uint8_t level = g_mapLevel[cell];
         if (!(level & 0xF0) && (level & 0x0F) > 0) {
             int dir = S4R_RandomDirection();
             int nx  = S4R_NeighbourX(LG_INT(0x28), dir);
             int ny  = S4R_NeighbourY(LG_INT(0x2C), dir);
-            int w   = game::Landscape::Get().Size();
+            int w   = game::map::Landscape::Get().Size();
             int nb  = ny * w + nx;
-            if ((unsigned)ny < (unsigned)w && (unsigned)nx < (unsigned)w && game::Landscape::Get().Bytes()[nb * 4 + 1] <= 8) {
+            if ((unsigned)ny < (unsigned)w && (unsigned)nx < (unsigned)w && game::map::Landscape::Get().Bytes()[nb * 4 + 1] <= 8) {
                 uint8_t other = g_mapLevel[nb];
                 if (!(other & 0xF0) && (other & 0x0F) > 0) {
                     g_mapLevel[nb]   = (uint8_t)((other & 0x0F) + 1);
@@ -144,7 +144,7 @@ void CLogic::SpreadLevels()
         }
         unsigned r = NextRandom() >> 16;
         if (r < 0x11EB && S4R_CellObjectInRange(cell))
-            ::game::Landscape::Get().ObjectStore()[cell] = 0;
+            ::game::map::Landscape::Get().ObjectStore()[cell] = 0;
         if (r < 0x1EB8)
             CDecoObjects::Instance().UpdateCell(cell, 0);
     }
@@ -258,7 +258,7 @@ void CLogic::UpdateAmbientSound()
     }
     int x, y;
     FUN_004ca970_ViewCentre(g_pGameClock, &x, &y);
-    unsigned size = (unsigned)game::Landscape::Get().Size();
+    unsigned size = (unsigned)game::map::Landscape::Get().Size();
     if (!((unsigned)x < size && (unsigned)y < size))
         return;
     int sound = (g_mapFlags[size * y + x] & 4) ? 3 : 0;

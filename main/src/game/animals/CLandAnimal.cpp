@@ -11,7 +11,7 @@
  * CLandAnimal.cpp - CLandAnimal (CLandAnimal.hpp): the constructor 0x417F30.
  */
 #include "s4.h"
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "game/animals/CLandAnimal.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/AnimalKind.hpp"
@@ -97,7 +97,7 @@ bool CLandAnimal::StateLookup(unsigned cell)
 {
     AnimalKind *kind = (AnimalKind *)kindEntry;
     unsigned type = (unsigned)kind->landType - 1;
-    bool typeNibble = (((game::Landscape::Get().Dwords()[cell] >> 8) & 0xF0) == 0x10);   /* byte +1 of the cell entry: the type nibble (0xF0) */
+    bool typeNibble = (((game::map::Landscape::Get().Dwords()[cell] >> 8) & 0xF0) == 0x10);   /* byte +1 of the cell entry: the type nibble (0xF0) */
     if (type > 8)
         return typeNibble;
     switch (type) {

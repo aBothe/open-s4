@@ -2,7 +2,7 @@
 #include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "game/AlertSlots.hpp"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 
 namespace game {
 namespace simulation {
@@ -17,7 +17,7 @@ int AlertSlots::CurrentTick()
 /* 0x487F00: an active slot within RANGE of (x, y) (the hex distance of the differences) */
 bool AlertSlots::NearActive(const Slot &slot, int x, int y) const
 {
-    return util::HexDistance(x - slot.x, y - slot.y) <= RANGE;
+    return game::map::HexDistance(x - slot.x, y - slot.y) <= RANGE;
 }
 
 /* 0x487F60 (thiscall on the table; ret 8). See the header. The free index is the first slot that is unused or expired

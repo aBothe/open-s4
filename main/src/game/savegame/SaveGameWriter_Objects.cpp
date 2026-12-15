@@ -33,7 +33,7 @@
  * The shared object list is at 0x738A4C (last index at 0x778A50). The objects' own Save functions are their classes'
  * (still original).
  */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/CBuildingLists.hpp"
 #include "msvc6_stream.h"
@@ -319,7 +319,7 @@ void SaveGameWriter::SaveMapObjects(void *manager)
 void SaveGameWriter::PrepareEcoSectors(void *manager)
 {
     int32_t *m = (int32_t *)manager;
-    const int size = game::Landscape::Get().Size();
+    const int size = game::map::Landscape::Get().Size();
     const int rows = size >> 4;
     static int32_t table[0x4000];
     for (int k = 0; k < 0x4000; k++)
@@ -332,7 +332,7 @@ void SaveGameWriter::PrepareEcoSectors(void *manager)
                 uint32_t s = *(const uint32_t *)(rec + 4) >> 16;
                 if (s > 0 && s < 0x4000 && table[s] < 0) {
                     uint32_t pos = *(const uint32_t *)(rec + 8);
-                    const game::MapPosition at((int)pos);
+                    const game::map::MapPosition at((int)pos);
                     table[s] = at.FineY() * size + at.FineX();
                 }
                 id = *(const uint16_t *)(rec + 0xE);

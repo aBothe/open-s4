@@ -1,11 +1,11 @@
-/* game/CellIndex.hpp - CellIndex */
+/* game/map/CellIndex.hpp - CellIndex */
 #ifndef S4R_GAME_CELLINDEX_HPP
 #define S4R_GAME_CELLINDEX_HPP
 
 #include "msvc6.h"
-#include "game/MapPosition.hpp"
+#include "game/map/MapPosition.hpp"
 
-namespace game {
+namespace game::map {
 
 /* the index of a cell of the walker grid: y * the row width + x. Built only explicitly; it reads as an int, so the
    tables are indexed with it directly. */
@@ -53,6 +53,6 @@ inline CellIndex CellIndexOf(MapPosition p, int width)
     return GridIndex(p.CellX(), p.CellY(), static_cast<uint32_t>(width));
 }
 
-} /* namespace game */
+} /* namespace game::map */
 
 #endif

@@ -20,16 +20,16 @@
  *   8  FindPath from the position to the goal; the result is the path ring; then state 9
  *   9  takes the next position of the path ring, or searches (slot 17) for a path to it
  */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
-#include "util/HexDistance.hpp"
-#include "game/MapPosition.hpp"
+#include "game/map/HexDistance.hpp"
+#include "game/map/MapPosition.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/WalkFrame.hpp"
 #include "game/movement/WalkKinds.hpp"
 #include "game/astar/AStarTiling.hpp"
-#include "game/CellIndex.hpp"
+#include "game/map/CellIndex.hpp"
 #include "game/CObjectList.hpp"
 
 using game::simulation::CObjectList;
@@ -52,9 +52,9 @@ static const char kWalkStateText[] = "### CWalkingBase::Walk(): STATE_EX_GOAL_CH
 
 
 /* the cell of a packed position (x in the low word, y in the high word): y * row width + x */
-game::CellIndex CWalking::CellOf(game::MapPosition at)
+game::map::CellIndex CWalking::CellOf(game::map::MapPosition at)
 {
-    return game::Landscape::Get().Fine(at);
+    return game::map::Landscape::Get().Fine(at);
 }
 
 /* the virtual slots (the vtables differ in their overrides, so every call goes through the vtable) */
@@ -85,14 +85,14 @@ static int VCallSearch(CWalking *w, int start, int goal, uint8_t *out)   /* slot
 
 /* the waypoint is one step away and the walker on the next cell is entitled to it (0x523F9C to 0x523FFF): true when
    the state becomes 9 (the caller stops the step); false when the waypoint check failed */
-static bool WaypointNear(CWalking *w, game::MapPosition arg)
+static bool WaypointNear(CWalking *w, game::map::MapPosition arg)
 {
-    const game::MapPosition wpAt(w->waypoint);
-    const game::MapPosition argAt(arg);
-    int d = util::HexDistance(wpAt.FineX() - argAt.FineX(), wpAt.FineY() - argAt.FineY());
+    const game::map::MapPosition wpAt(w->waypoint);
+    const game::map::MapPosition argAt(arg);
+    int d = game::map::HexDistance(wpAt.FineX() - argAt.FineX(), wpAt.FineY() - argAt.FineY());
     if (d != 1)
         return false;
-    const game::CellIndex cell = CWalking::CellOf(w->waypoint);
+    const game::map::CellIndex cell = CWalking::CellOf(w->waypoint);
     if ((WALK_CELL_FLAGS_TABLE[cell] & 1) != 0)
         return false;
     int cost = WALK_CELL_COST_TABLE[cell];
@@ -119,7 +119,7 @@ static bool WalkCommon(CWalking *w, WalkFrame &f, int &ret, int dir)
 {
     if (WalkEndHandler walkEnd = WalkKinds::WalkEnd(w->kind))   /* 0x5240CA: the kind's own end of state 6 (the ship's is 0x5245A7) */
         return walkEnd(w, f, ret, dir);
-    const game::CellIndex cell = CWalking::CellOf(w->waypoint);
+    const game::map::CellIndex cell = CWalking::CellOf(w->waypoint);
     if (w->CallCellFlagClear(cell) != 0) {   /* 0x5240F4: the waypoint is free: return the direction */
         ret = dir;
         return true;
@@ -137,15 +137,15 @@ static bool WalkCommon(CWalking *w, WalkFrame &f, int &ret, int dir)
 /* the walker is not at its waypoint (0x52407B): the direction from the position to the waypoint, if one step */
 static bool WalkAway(CWalking *w, WalkFrame &f, int &ret)
 {
-    const game::MapPosition wpAt(w->waypoint);
-    const game::MapPosition argAt(f.arg);
+    const game::map::MapPosition wpAt(w->waypoint);
+    const game::map::MapPosition argAt(f.arg);
     int dx = wpAt.FineX() - argAt.FineX();
     int dy = wpAt.FineY() - argAt.FineY();
-    if (util::HexDistance(dx, dy) != 1) {
+    if (game::map::HexDistance(dx, dy) != 1) {
         w->SetState(9);                  /* 0x5240A1 */
         return false;
     }
-    int dir = static_cast<int>(util::HexDirection(dx, dy)); /* 0x5240AD */
+    int dir = static_cast<int>(game::map::HexDirection(dx, dy)); /* 0x5240AD */
     return WalkCommon(w, f, ret, dir);
 }
 
@@ -187,9 +187,9 @@ static bool State6(CWalking *w, WalkFrame &f, int &ret)
         } else {
             /* 0x523F56: the goal's distance: state 3 when the flag bit 0x2000 is set and the distance is 3 or less,
                else state 9 */
-            const game::MapPosition goalAt(w->goal);
-            const game::MapPosition argAt(f.arg);
-            int d = util::HexDistance(goalAt.FineX() - argAt.FineX(), goalAt.FineY() - argAt.FineY());
+            const game::map::MapPosition goalAt(w->goal);
+            const game::map::MapPosition argAt(f.arg);
+            int d = game::map::HexDistance(goalAt.FineX() - argAt.FineX(), goalAt.FineY() - argAt.FineY());
             int t = ((w->stateFlags >> 13) & 1) != 0 && d <= 3;
             w->SetState(t ? 3 : 9);
             return false;
@@ -210,12 +210,12 @@ static bool State8(CWalking *w, WalkFrame &f, int &ret)
     int flagBit = (w->stateFlags >> 6) & 1;
     if (r < 0 && flagBit != 0) {         /* 0x52418C: the goal is the path's first position */
         int g = w->pathGoal;
-        w->goal = game::MapPosition(g);
-        w->goal14 = game::MapPosition(g);
-        w->cell20 = CWalking::CellOf(game::MapPosition(g));
+        w->goal = game::map::MapPosition(g);
+        w->goal14 = game::map::MapPosition(g);
+        w->cell20 = CWalking::CellOf(game::map::MapPosition(g));
     }
     /* 0x5241AA: the next position is the path ring's entry at the index; the ring's count and index step back */
-    w->nextPos = game::MapPosition(w->pathRing[w->pathIndex]);
+    w->nextPos = game::map::MapPosition(w->pathRing[w->pathIndex]);
     if (w->pathCount > 0) {
         w->pathCount = w->pathCount - 1;
         w->pathIndex = (w->pathIndex - 1) & 0xF;
@@ -228,7 +228,7 @@ static bool State8(CWalking *w, WalkFrame &f, int &ret)
    the spread of the job list and state 6, or state 7 at the first failure and state 1 at the second */
 static bool WalkSearch(CWalking *w, WalkFrame &f, int &ret)
 {
-    const game::MapPosition target = (static_cast<int>(w->nextPos) == static_cast<int>(w->goal14)) ? w->goal : w->nextPos;   /* 0x5243A6 */
+    const game::map::MapPosition target = (static_cast<int>(w->nextPos) == static_cast<int>(w->goal14)) ? w->goal : w->nextPos;   /* 0x5243A6 */
     int ok = VCallSearch(w, f.arg, target, &w->backCount) & 0xFF;     /* 0x5243C4 */
     if (ok == 0) {                       /* 0x524466 */
         if (f.noPathOnce) {              /* 0x524480 */
@@ -266,9 +266,9 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
         if (w->linkPrev == 0 && w->linkNext != 0) {   /* 0x5241FA */
             bool skipCount = false;
             if (w->word44 >= 0) {        /* 0x524202: the distance of the argument from word44 */
-                const game::MapPosition wordAt(w->word44);
-                const game::MapPosition argAt(f.arg);
-                int d = util::HexDistance(argAt.FineX() - wordAt.FineX(), argAt.FineY() - wordAt.FineY());
+                const game::map::MapPosition wordAt(w->word44);
+                const game::map::MapPosition argAt(f.arg);
+                int d = game::map::HexDistance(argAt.FineX() - wordAt.FineX(), argAt.FineY() - wordAt.FineY());
                 if (d > 2)
                     skipCount = true;    /* 0x52426D */
             }
@@ -302,10 +302,10 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
         return false;
     }
     /* 0x5242A3: the records of the argument's cell and of the next position's cell */
-    const game::CellIndex argCell = CWalking::CellOf(f.arg);
+    const game::map::CellIndex argCell = CWalking::CellOf(f.arg);
     int v1 = VCallRecordValue(w, argCell);      /* slot 7 */
     int v2 = VCallRecordIndex(w, argCell);      /* slot 16 */
-    const game::CellIndex nextCell = CWalking::CellOf(w->nextPos);
+    const game::map::CellIndex nextCell = CWalking::CellOf(w->nextPos);
     int v16 = VCallRecordIndex(w, nextCell);
     if (VCallRecordValue(w, nextCell) != v1) {  /* 0x5242F8 */
         w->SetState(8);
@@ -333,7 +333,7 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
                 return WalkSearch(w, f, ret);
         }
         /* 0x524339: the next position of the path ring, the ring steps back */
-        w->nextPos = game::MapPosition(w->pathRing[w->pathIndex]);
+        w->nextPos = game::map::MapPosition(w->pathRing[w->pathIndex]);
         if (w->pathCount > 0) {
             w->pathCount = w->pathCount - 1;
             w->pathIndex = (w->pathIndex - 1) & 0xF;
@@ -345,7 +345,7 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
             w->SetState(8);
             return false;
         }
-        const game::CellIndex nc = CWalking::CellOf(w->nextPos);
+        const game::map::CellIndex nc = CWalking::CellOf(w->nextPos);
         v16 = VCallRecordIndex(w, nc);
         if (VCallRecordValue(w, nc) != v1) {
             w->SetState(8);
@@ -420,7 +420,7 @@ static bool WalkStep(CWalking *w, WalkFrame &f, int &ret)
 }
 
 /* 0x523EA0 (thiscall, one argument; ret 4) */
-int CWalking::Walk(game::MapPosition pos)
+int CWalking::Walk(game::map::MapPosition pos)
 {
     WalkFrame f;
     f.arg = pos;
@@ -450,5 +450,5 @@ int CWalking::Walk(game::MapPosition pos)
 
 int CC_THISCALL S4R_CWalkingBase_Walk(game::movement::CWalking *self, int pos)
 {
-    return self->Walk(game::MapPosition(pos));
+    return self->Walk(game::map::MapPosition(pos));
 }

@@ -6,7 +6,7 @@
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
-#include "game/Heading.hpp"
+#include "game/map/Heading.hpp"
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
 #include "game/CEntityEvent.hpp"
@@ -37,7 +37,7 @@ public:
     /* +0x34: the events waiting for the entity, a msvc6::Vector of 0x18-byte CEntityEvent records (alloc is the allocator byte:
        the constructor leaves the id's low byte there). ConvertEventIntoGoal hands them to slot 27 one by one. */
     msvc6::Vector<CEntityEvent> events;
-    game::Heading heading; /* +0x44: where the entity faces (the cart unloads by it) */
+    game::map::Heading heading; /* +0x44: where the entity faces (the cart unloads by it) */
     uint8_t stepRemaining; /* +0x45: the part of the step from the previous cell still to go, 0xFF to 0 */
     game::EntityAction action; /* +0x46: what it is doing */
     uint8_t   pad47[0x50 - 0x47];

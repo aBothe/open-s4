@@ -1,10 +1,10 @@
-/* game/MapFlag.hpp - MapFlag */
+/* game/map/MapFlag.hpp - MapFlag */
 #ifndef S4R_GAME_MAPFLAG_HPP
 #define S4R_GAME_MAPFLAG_HPP
 
 #include "msvc6.h"
 
-namespace game {
+namespace game::map {
 
 /* The bits of the map flags (the third value of MA_GetMapData, read in CGameSettings::LoadMap). Each one is named
  * after the field it sets; the meaning of the bit is known only where the field's use is known. The test maps have
@@ -22,6 +22,6 @@ enum MapFlag : unsigned {
     MAP_FLAG_4B1        = 0x200, /* m_4b1 (the savegame header keeps it in bit 21) */
 };
 
-} /* namespace game */
+} /* namespace game::map */
 
 #endif

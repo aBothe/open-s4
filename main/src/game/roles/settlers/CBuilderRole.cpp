@@ -195,7 +195,7 @@ void CBuilderRole::LogicUpdate(game::simulation::ObjectBase *settler)
         ((void (CC_THISCALL *)(void *, void *, unsigned))VFUNC(manager, 19))(manager, target, settler->id);
         MovingOf(settler).action = game::EntityAction::InPlace;
         settler->RegisterForLogicUpdate(frames);
-        MovingOf(settler).heading = static_cast<game::Heading>(byte2C);
+        MovingOf(settler).heading = static_cast<game::map::Heading>(byte2C);
         Byte2D() = 1;
         return;
     }

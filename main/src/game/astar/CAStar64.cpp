@@ -2,7 +2,7 @@
  * @file CAStar64.cpp
  * @brief CAStar64 (base, namespace game::astar; the four classes CAStar64Normal, CAStar64Worker, CAStar64Catapult and CAStar64Ship are in `src/game/movement/` (walker policies, namespace game::movement); the four classes CAStar64Normal 0x5F7CCC, CAStar64Worker 0x5F7CD4, CAStar64Catapult 0x5F7CDC, CAStar64Ship 0x5F7CE4, one file each)
  * @details
- *   The 64x64 window search: Search 0x5194B0 (thiscall, ret 0xC), SetupWindow 0x519920, VisitedTest 0x519B70, BackStep 0x519B10 and the shared step cost (StepCost, 0x519CB0 and 0x519DE0). The four objects are at 0x81FE00, 0x81FDF0, 0x81FE04 and 0x8079D8 (vtable only); their constructors 0x5186C0, 0x5186E0, 0x518700, 0x518720 and setups 0x519C80, 0x519D50, 0x519E80, 0x519F20 (slot 0) and the eight callbacks (0x519CA0 to 0x519F60) are rebuilt. Shared: util::HexDistance (0x51BCA0, many callers), util::MinHeap (open list at 0x8079E0). Boundaries (original, outside the family): 0x402D70 (the settler id of an object id, object table); the caller of the window search is CWalkingBase (0x523A14, 0x524EF4, 0x52512A, 0x5254AF). Not part of this class: AStarTiling::FindPath 0x518730 and its wrapper 0x519F80 (their own heaps 0x51A010 and 0x51A060; a separate non-RTTI class, not rebuilt here). Checked: 2036 hooks, checkrets 0 mismatches; romans1 seed trace identical with the family's hooks on and off (7 of 7 lines), and the search is called in romans1 (checked with a temporary counter, removed). Self-test on a synthetic map (`S4REBUILD_SELFTEST=astar`, game/movement/CAStar64SelfTest.cpp): 18 of 18 checks ok: an open map and its replay for each of the four classes, a wall detour and its replay, a blocked goal accepted as in the original, a span of 68 refused, and the step costs of Ship, Catapult and Normal and the Worker passable test against values worked out from the disassembly. Not reached by the self-test: the object-table lookup (0x402D70, original) that the cost of a cell with a settler word uses.
+ *   The 64x64 window search: Search 0x5194B0 (thiscall, ret 0xC), SetupWindow 0x519920, VisitedTest 0x519B70, BackStep 0x519B10 and the shared step cost (StepCost, 0x519CB0 and 0x519DE0). The four objects are at 0x81FE00, 0x81FDF0, 0x81FE04 and 0x8079D8 (vtable only); their constructors 0x5186C0, 0x5186E0, 0x518700, 0x518720 and setups 0x519C80, 0x519D50, 0x519E80, 0x519F20 (slot 0) and the eight callbacks (0x519CA0 to 0x519F60) are rebuilt. Shared: game::map::HexDistance (0x51BCA0, many callers), util::MinHeap (open list at 0x8079E0). Boundaries (original, outside the family): 0x402D70 (the settler id of an object id, object table); the caller of the window search is CWalkingBase (0x523A14, 0x524EF4, 0x52512A, 0x5254AF). Not part of this class: AStarTiling::FindPath 0x518730 and its wrapper 0x519F80 (their own heaps 0x51A010 and 0x51A060; a separate non-RTTI class, not rebuilt here). Checked: 2036 hooks, checkrets 0 mismatches; romans1 seed trace identical with the family's hooks on and off (7 of 7 lines), and the search is called in romans1 (checked with a temporary counter, removed). Self-test on a synthetic map (`S4REBUILD_SELFTEST=astar`, game/movement/CAStar64SelfTest.cpp): 18 of 18 checks ok: an open map and its replay for each of the four classes, a wall detour and its replay, a blocked goal accepted as in the original, a span of 68 refused, and the step costs of Ship, Catapult and Normal and the Worker passable test against values worked out from the disassembly. Not reached by the self-test: the object-table lookup (0x402D70, original) that the cost of a cell with a settler word uses.
  */
 
 /*
@@ -12,9 +12,9 @@
  * are the same, cell by cell.
  */
 #include "s4.h"
-#include "game/MapPosition.hpp"
+#include "game/map/MapPosition.hpp"
 #include "game/astar/CAStar64.hpp"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/CObjectList.hpp"
 
 namespace game::astar {
@@ -62,7 +62,7 @@ static inline int RowOf(unsigned cell) { return static_cast<int>(cell >> 7); }
 static inline int ColOf(unsigned cell) { return static_cast<int>(cell & 0x3F); }
 
 /* 0x519920 (cdecl, two arguments: start and goal packed positions, x in the low word, y in the high word; ret 0) */
-bool CAStar64::SetupWindow(game::MapPosition start, game::MapPosition goal)
+bool CAStar64::SetupWindow(game::map::MapPosition start, game::map::MapPosition goal)
 {
     const unsigned startRaw = start;
     const unsigned goalRaw = goal;
@@ -100,7 +100,7 @@ bool CAStar64::SetupWindow(game::MapPosition start, game::MapPosition goal)
     VisitedBits()[startPacked >> 5] |= 1u << (startPacked & 0x1F);
     Records()[startPacked] = 8;
 
-    int dist = util::HexDistance(ColOf(goalPacked) - ColOf(startPacked), RowOf(goalPacked) - RowOf(startPacked));
+    int dist = game::map::HexDistance(ColOf(goalPacked) - ColOf(startPacked), RowOf(goalPacked) - RowOf(startPacked));
     Open().count = 0;
     unsigned key = (static_cast<unsigned>(dist) << 15) | (startPacked >> 8);
     unsigned value = startPacked << 24;
@@ -201,7 +201,7 @@ int CAStar64::StepCost(unsigned cell, unsigned dir, unsigned mask, unsigned orBi
 
 /* 0x5194B0 (thiscall, three arguments; ret 0xC): the search. The loop body is the same for the six neighbours of the start
    (the entry, which pushes without the visited test) and for the three neighbours of each popped cell (the step). */
-bool CAStar64::Search(game::MapPosition start, game::MapPosition goal, uint8_t *path)
+bool CAStar64::Search(game::map::MapPosition start, game::map::MapPosition goal, uint8_t *path)
 {
     path[0] = 0;
     path[1] = 0x0F;
@@ -232,7 +232,7 @@ bool CAStar64::Search(game::MapPosition start, game::MapPosition goal, uint8_t *
         unsigned newCost = (0u /* the start's cost base */) + static_cast<unsigned>(cost) * 8 + 1;
         VisitedBits()[cand >> 5] |= 1u << (cand & 0x1F);
         Records()[cand] = (newCost << 8) | k;
-        int dist = util::HexDistance(ColOf(GoalCell()) - col, RowOf(GoalCell()) - row);
+        int dist = game::map::HexDistance(ColOf(GoalCell()) - col, RowOf(GoalCell()) - row);
         unsigned pushKey = ((static_cast<unsigned>(dist) << 7) + newCost) << 8 | (cand >> 8);
         unsigned pushValue = (cand << 24) | newCost;
         OpenPush(pushKey, pushValue);
@@ -273,7 +273,7 @@ bool CAStar64::Search(game::MapPosition start, game::MapPosition goal, uint8_t *
                     if (VisitedTest(cand, newCost)) {
                         VisitedBits()[cand >> 5] |= 1u << (cand & 0x1F);
                         Records()[cand] = (newCost << 8) | static_cast<unsigned>(ebp);
-                        int dist = util::HexDistance(ColOf(GoalCell()) - col, RowOf(GoalCell()) - row);
+                        int dist = game::map::HexDistance(ColOf(GoalCell()) - col, RowOf(GoalCell()) - row);
                         unsigned pushKey = ((static_cast<unsigned>(dist) << 7) + newCost) << 8 | (cand >> 8);
                         unsigned pushValue = (cand << 24) | newCost;
                         OpenPush(pushKey, pushValue);
@@ -291,12 +291,12 @@ bool CAStar64::Search(game::MapPosition start, game::MapPosition goal, uint8_t *
 /* the hook entries */
 bool CC_THISCALL S4R_CAStar64_Search(game::astar::CAStar64 *self, unsigned start, unsigned goal, uint8_t *path)
 {
-    return self->Search(game::MapPosition(static_cast<int>(start)), game::MapPosition(static_cast<int>(goal)), path);
+    return self->Search(game::map::MapPosition(static_cast<int>(start)), game::map::MapPosition(static_cast<int>(goal)), path);
 }
 bool CC_CDECL S4R_CAStar64_SetupWindow(unsigned start, unsigned goal)
 {
-    return game::astar::CAStar64::SetupWindow(game::MapPosition(static_cast<int>(start)),
-                                              game::MapPosition(static_cast<int>(goal)));
+    return game::astar::CAStar64::SetupWindow(game::map::MapPosition(static_cast<int>(start)),
+                                              game::map::MapPosition(static_cast<int>(goal)));
 }
 bool CC_CDECL S4R_CAStar64_VisitedTest(unsigned cell, unsigned newCost) { return game::astar::CAStar64::VisitedTest(cell, newCost); }
 void CC_CDECL S4R_CAStar64_BackStep(uint8_t *path) { game::astar::CAStar64::BackStep(path); }

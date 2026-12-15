@@ -7,7 +7,7 @@
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "game/roles/ISettlerRole.hpp"
-#include "game/MapPosition.hpp"
+#include "game/map/MapPosition.hpp"
 #include "game/movement/CWalking.hpp"
 
 /* CTowerSoldier.cpp */
@@ -55,7 +55,7 @@ public:
        the settler's owner around pos (0x51D150, the original). When there is one, word +0x22 gets the id of the object
        there when its kind (+0x0A) is 1 (else 0) and the settler's byte +0x44 gets the direction of the cell from the
        settler (HexSector). Returns true when a cell was found. */
-    bool FindWalkerTarget(game::simulation::ObjectBase *settler, game::MapPosition pos);
+    bool FindWalkerTarget(game::simulation::ObjectBase *settler, game::map::MapPosition pos);
 
     /* 0x45F030 (virtual slot 14, thiscall, two arguments: the settler and the event (the event id at +4, its position at
        +0x10); ret 8): converts the event into a goal. The event id minus 7 selects a case through the byte table at
@@ -121,7 +121,7 @@ int FindNeighbourBuilding(int player, uint32_t pos);
 
 /* 0x45F320 (cdecl, two arguments: the group, the position (x low word, y high word, signed); ret 0): the target of the
    tower soldiers for a group (see the source for the three searches). The name is a guess from the use. */
-int FindRivalTarget(int group, MapPosition pos);
+int FindRivalTarget(int group, map::MapPosition pos);
 
 } /* namespace settlers */
 } /* namespace roles */

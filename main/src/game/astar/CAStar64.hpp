@@ -10,9 +10,9 @@
 #ifndef S4R_CASTAR64_HPP
 #define S4R_CASTAR64_HPP
 
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "msvc6.h"
-#include "game/MapPosition.hpp"
+#include "game/map/MapPosition.hpp"
 #include "util/MinHeap.hpp"
 
 namespace game::astar {
@@ -31,11 +31,11 @@ public:
     /* 0x5194B0 (thiscall, three arguments: the start and the goal packed positions, the path buffer; ret 0xC): the search.
        The path buffer gets its count at [0], a ring index at [1] and up to 16 directions from [2]. Returns true when the goal
        is reached. */
-    bool Search(game::MapPosition start, game::MapPosition goal, uint8_t *path);
+    bool Search(game::map::MapPosition start, game::map::MapPosition goal, uint8_t *path);
 
     /* 0x519920 (cdecl, two arguments: start, goal; ret 0): the 64x64 window of the two positions; sets the window base, the
        goal in window coordinates, clears the visited bitmap and pushes the start. Returns false when the two are too far apart. */
-    static bool SetupWindow(game::MapPosition start, game::MapPosition goal);
+    static bool SetupWindow(game::map::MapPosition start, game::map::MapPosition goal);
 
     /* 0x519B70 (cdecl, two arguments: the cell, the new cost; ret 0): the visited test. Returns true when the cell is accepted
        with that cost (new, or cheaper than before); an open item of the cell is removed from the open list then. */
@@ -66,7 +66,7 @@ public:
     static uint8_t *BlockedBytes() { return *reinterpret_cast<uint8_t **>(0x00681CF0); }
     static uint16_t *CostWords() { return *reinterpret_cast<uint16_t **>(0x00681E08); }
     static uint8_t *LevelBytes() { return *reinterpret_cast<uint8_t **>(0x00681E04); }
-    static int MapWidth() { return game::Landscape::Get().Size(); }
+    static int MapWidth() { return game::map::Landscape::Get().Size(); }
 
     /* the 6 neighbour offsets in packed form (the table repeats, so index 6 to 11 are the same); the back-step uses the
        same table three entries on (the opposite direction); the turn costs by the difference of two directions */

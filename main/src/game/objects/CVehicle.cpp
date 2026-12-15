@@ -37,7 +37,7 @@ void CVehicle::TakeDamage(int amount)
         damage = (amount - cap) >> 1;
     }
     /* the position is read before the damage, as the original does */
-    const game::MapPosition pos0 = pos;
+    const game::map::MapPosition pos0 = pos;
     SubHealth(damage);
     if (((unsigned(CC_THISCALL *)(void *))VFUNC(this, VEHICLE_GET_HEALTH_SLOT))(this) != 0) {
         return;

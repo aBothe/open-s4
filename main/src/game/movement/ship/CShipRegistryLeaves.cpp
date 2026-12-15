@@ -10,8 +10,8 @@
  */
 #include "s4.h"
 #include "game/movement/ship/CShipRegistryLeaves.hpp"
-#include "util/HexDistance.hpp"
-#include "game/MapPosition.hpp"
+#include "game/map/HexDistance.hpp"
+#include "game/map/MapPosition.hpp"
 
 namespace game {
 namespace movement {
@@ -21,7 +21,7 @@ namespace ship {
 
 /* the bucket of a position: the cell number (y * 0x40 + x, the cell of game/MapPosition.hpp), 16 bytes each. The cell words are
    unsigned here, as the original's logical shifts read them. */
-static uint32_t BucketOffset(game::MapPosition p)
+static uint32_t BucketOffset(game::map::MapPosition p)
 {
     uint32_t b = ((uint32_t)(p.y >> 4) << 6) + (uint32_t)(p.x >> 4);
     return b << 4;
@@ -34,7 +34,7 @@ static uint32_t &Dword(uint32_t addr)
 
 /* 0x5265A0 (cdecl, the position; returns the free slot's address or 0): the first free of the four slots of the bucket; when
    the bucket's overflow slot is taken, or the overflow of a neighbour in x is taken, there is no slot */
-uint32_t *CShipRegistryLeaves::FindFreeSlot(game::MapPosition pos)
+uint32_t *CShipRegistryLeaves::FindFreeSlot(game::map::MapPosition pos)
 {
     uint32_t off = BucketOffset(pos);
     uint32_t base = 0x009F90B4u + off;
@@ -65,7 +65,7 @@ uint32_t *CShipRegistryLeaves::FindFreeSlot(game::MapPosition pos)
 }
 
 /* 0x526660 (cdecl, the cell id; returns 1 when removed, else 0): finds the id in its bucket; the slots after it move up */
-int CShipRegistryLeaves::RemoveCell(game::MapPosition cell)
+int CShipRegistryLeaves::RemoveCell(game::map::MapPosition cell)
 {
     uint32_t base = 0x009F90B4u + BucketOffset(cell);
     for (int slot = 0; slot < 4; slot++) {
@@ -89,7 +89,7 @@ int CShipRegistryLeaves::RemoveCell(game::MapPosition cell)
 }
 
 /* 0x526580 (cdecl, the cell id; returns 1 when registered, else 0): stores the id in the free slot the search gives */
-int CShipRegistryLeaves::RegisterCell(game::MapPosition cell)
+int CShipRegistryLeaves::RegisterCell(game::map::MapPosition cell)
 {
     uint32_t *slot = FindFreeSlot(cell);
     if (slot == nullptr)
@@ -120,7 +120,7 @@ int CShipRegistryLeaves::CollectNear(uint32_t *list, uint32_t x, uint32_t y, uin
             break;
         int dy = (int)((target >> 16) - (cell >> 16));
         int dx = (int)((target & 0xFFFF) - (cell & 0xFFFF));
-        if (util::HexDistance(dx, dy) <= 0x12)
+        if (game::map::HexDistance(dx, dy) <= 0x12)
             ListAppend(list, cell);
     }
     return i;
@@ -139,7 +139,7 @@ int CShipRegistryLeaves::MinDistanceCode(uint32_t *list, uint32_t target)
         uint32_t cell = list[i + 1];
         int dx = (int)((cell & 0xFFFF) - (target & 0xFFFF));
         int dy = (int)((cell >> 16) - (target >> 16));
-        int d = util::HexDistance(dx, dy);
+        int d = game::map::HexDistance(dx, dy);
         if (d >= 10)
             continue;
         if (d >= first) {
@@ -165,7 +165,7 @@ static int CollectFromBucket(uint32_t *list, uint32_t base, uint32_t p)
             break;
         int dy = (int)((p >> 16) - (cell >> 16));
         int dx = (int)((p & 0xFFFF) - (cell & 0xFFFF));
-        if (util::HexDistance(dx, dy) <= 0x12)
+        if (game::map::HexDistance(dx, dy) <= 0x12)
             CShipRegistryLeaves::ListAppend(list, cell);
     }
     return 0;
@@ -198,15 +198,15 @@ int CShipRegistryLeaves::CollectAround(uint32_t *list, uint32_t p)
 
 uint32_t CC_CDECL S4R_ShipRegistry_FindFreeSlot(uint32_t pos)
 {
-    return (uint32_t)(uintptr_t)game::movement::ship::CShipRegistryLeaves::FindFreeSlot(game::MapPosition(pos));
+    return (uint32_t)(uintptr_t)game::movement::ship::CShipRegistryLeaves::FindFreeSlot(game::map::MapPosition(pos));
 }
 int CC_CDECL S4R_ShipRegistry_RemoveCell(uint32_t cell)
 {
-    return game::movement::ship::CShipRegistryLeaves::RemoveCell(game::MapPosition(cell));
+    return game::movement::ship::CShipRegistryLeaves::RemoveCell(game::map::MapPosition(cell));
 }
 int CC_CDECL S4R_ShipRegistry_RegisterCell(uint32_t cell)
 {
-    return game::movement::ship::CShipRegistryLeaves::RegisterCell(game::MapPosition(cell));
+    return game::movement::ship::CShipRegistryLeaves::RegisterCell(game::map::MapPosition(cell));
 }
 
 /* thunks: the hook entries (the thiscall ones take the list in ECX) */

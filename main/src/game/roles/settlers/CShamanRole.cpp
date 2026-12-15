@@ -17,7 +17,7 @@
    0x452DA0, 0x452DB0, 0x452DD0), and slot 17 0x452DF0 (shared with CGeologistRole, not rebuilt).
    The original base constructor 0x45B200, the second base's destructor body 0x45B2D0 and the second base's slot 0
    (0x47B350, ret 0xC, thiscall) are called as they are. */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/ObjectIds.hpp"
@@ -31,7 +31,7 @@
 #include "game/CMapObjectMgr.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
 #include "resources/CGfxManager.hpp"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/CGameType.hpp"
 #include "game/EntityAction.hpp"
@@ -163,8 +163,8 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
         } else {
             int x = pos.FineX();
             int y = pos.FineY();
-            int width = game::Landscape::Get().Size();
-            uint16_t cell = ::game::Landscape::Get().ObjectStore()[y * width + x];
+            int width = game::map::Landscape::Get().Size();
+            uint16_t cell = ::game::map::Landscape::Get().ObjectStore()[y * width + x];
             game::simulation::ObjectBase *obj = cell != 0 ? CObjectList::Instance()[cell] : nullptr;
             int tag = 0;
             bool manager = true;
@@ -217,8 +217,8 @@ void CShamanRole::GoalStep(game::simulation::ObjectBase *settler)
     }
 
     /* the tail (0x459E74): the settler's cell flag 4 resets the goal state */
-    const game::MapPosition spos(settler->pos);
-    int cellIndex = game::Landscape::Get().Fine(spos);
+    const game::map::MapPosition spos(settler->pos);
+    int cellIndex = game::map::Landscape::Get().Fine(spos);
     if (SHAMAN_CELL_FLAGS[cellIndex] & 4)
         goalState = SHAMAN_INIT_6C;
     if (settler->field14 & 0x8000)
@@ -238,7 +238,7 @@ void CShamanRole::GoalEvent(void *object, int *event)
 {
     int type = event[1];
     if (type == 3) {
-        const game::MapPosition goal(event[3]);
+        const game::map::MapPosition goal(event[3]);
         pos = goal;
         ORIG_45BF10(this, object, goal.FineX(), goal.FineY(), 4);
         S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(object), 1);
@@ -288,7 +288,7 @@ int CShamanRole::CheckFlyingGoal(game::simulation::ObjectBase *settler)
     const uint16_t *cells = *reinterpret_cast<const uint16_t **>(0x00681DFC);
     uint16_t objectRegion = cells[cellOfObject];
 
-    int width = game::Landscape::Get().Size();
+    int width = game::map::Landscape::Get().Size();
     int x = settler->pos.FineX();
     int y = settler->pos.FineY();
     uint16_t positionRegion = cells[y * width + x];
@@ -452,8 +452,8 @@ void game::roles::settlers::CShamanRole::SetGoalEntry(game::simulation::ObjectBa
     settler->CellIndex();
     const int pos = settler->pos;
     if (pos != 0) {
-        const unsigned width = static_cast<unsigned>(game::Landscape::Get().Size());
-        const game::MapPosition at(pos);
+        const unsigned width = static_cast<unsigned>(game::map::Landscape::Get().Size());
+        const game::map::MapPosition at(pos);
         const unsigned x = static_cast<unsigned>(at.FineX());
         const unsigned y = static_cast<unsigned>(at.FineY());
         if (x < width && y < width && (settler->field14 & 0x8000) == 0) {
@@ -504,7 +504,7 @@ uint8_t game::roles::settlers::CShamanRole::StepSectorOfSettler(game::simulation
         return 0;
     }
 
-    const int32_t cell = game::Landscape::Get().Fine(settler->pos);
+    const int32_t cell = game::map::Landscape::Get().Fine(settler->pos);
     const uint16_t record = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
     const uint32_t entry = reinterpret_cast<uint32_t *>(0x009040FC)[5 * record];
     void *sector = reinterpret_cast<void **>(0x007798A4)[entry >> 16];
@@ -629,7 +629,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         const int32_t targetPos = jobObject->pos;
         const int32_t dx = (targetPos & 0xFFFF) - (settlerPos & 0xFFFF);
         const int32_t dy = (targetPos >> 16) - (settlerPos >> 16);
-        MovingOf(settler).heading = util::HexDirection(dx, dy);
+        MovingOf(settler).heading = game::map::HexDirection(dx, dy);
         break;
     }
     case 17: {

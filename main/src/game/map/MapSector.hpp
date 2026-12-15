@@ -1,4 +1,4 @@
-/* game/MapSector.hpp - one sector of the map: the 0x2A-byte records of the table at 0x7DB3A8, 64 x 64 of them, index
+/* game/map/MapSector.hpp - one sector of the map: the 0x2A-byte records of the table at 0x7DB3A8, 64 x 64 of them, index
    (y << 6) + x (a sector is a 16 x 16 block of cells). The names are by use (CAIDarkTribe, CSoundManager, AnimalSpots read them);
    the bytes not listed are not named yet. */
 #ifndef S4R_GAME_MAPSECTOR_HPP
@@ -6,7 +6,7 @@
 
 #include "msvc6.h"
 
-namespace game {
+namespace game::map {
 
 struct MapSector {
     uint8_t pad00[0x20];
@@ -30,6 +30,6 @@ static_assert(offsetof(MapSector, marked) == 0x20, "MapSector layout");
 static_assert(offsetof(MapSector, weight) == 0x21, "MapSector layout");
 static_assert(offsetof(MapSector, flags) == 0x27, "MapSector layout");
 
-} /* namespace game */
+} /* namespace game::map */
 
 #endif

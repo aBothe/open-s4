@@ -10,23 +10,23 @@
  * y (high word, signed); the table index of a position is CellX() + (CellY() << 6), see LevelIndex.
  */
 #include "s4.h"
-#include "game/MapPosition.hpp"
+#include "game/map/MapPosition.hpp"
 #include "game/astar/AStarTiling.hpp"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 
 namespace game::astar {
 
 namespace {
 
-inline game::MapPosition TilePos(unsigned tile)
+inline game::map::MapPosition TilePos(unsigned tile)
 {
-    return game::MapPosition(static_cast<int>(*reinterpret_cast<uint32_t *>(0x00904100 + tile * 20)));
+    return game::map::MapPosition(static_cast<int>(*reinterpret_cast<uint32_t *>(0x00904100 + tile * 20)));
 }
 
 /* the level-bit position word of a tile's record (+8 of the tile's flags record) */
-inline game::MapPosition TileRecordPos(unsigned tile)
+inline game::map::MapPosition TileRecordPos(unsigned tile)
 {
-    return game::MapPosition(static_cast<int>(*reinterpret_cast<uint32_t *>(0x009040F8 + tile * 20 + 8)));
+    return game::map::MapPosition(static_cast<int>(*reinterpret_cast<uint32_t *>(0x009040F8 + tile * 20 + 8)));
 }
 
 inline uint32_t TileFlags(unsigned tile)
@@ -36,7 +36,7 @@ inline uint32_t TileFlags(unsigned tile)
 
 /* the position's cell index in the level-bit table: CellX() plus CellY() times 64 (the x part is bits 4..15 of the
    packed position, the signed y part bits 20 and up) */
-inline uint32_t LevelIndex(game::MapPosition pos)
+inline uint32_t LevelIndex(game::map::MapPosition pos)
 {
     uint32_t edx = static_cast<uint32_t>(pos.CellX());
     uint32_t ecx = static_cast<uint32_t>(pos.CellY()) << 6;
@@ -44,7 +44,7 @@ inline uint32_t LevelIndex(game::MapPosition pos)
 }
 
 /* the level-bit test of a tile position with the mode mask (0x81FE30) */
-inline bool LevelBitSet(game::MapPosition pos)
+inline bool LevelBitSet(game::map::MapPosition pos)
 {
     uint8_t mask = *reinterpret_cast<uint8_t *>(0x0081FE30);
     return (*reinterpret_cast<uint8_t *>(0x00832829 + LevelIndex(pos) * 2) & mask) != 0;
@@ -54,11 +54,11 @@ inline bool LevelBitSet(game::MapPosition pos)
 int TileDistance(unsigned a, unsigned b)
 {
     uint32_t shift = ((TileFlags(b) >> 30) & 1) + 1;
-    const game::MapPosition posA = TilePos(a);
-    const game::MapPosition posB = TilePos(b);
+    const game::map::MapPosition posA = TilePos(a);
+    const game::map::MapPosition posB = TilePos(b);
     int dx = posB.FineX() - posA.FineX();
     int dy = posB.FineY() - posA.FineY();
-    int d = util::HexDistance(dx, dy);
+    int d = game::map::HexDistance(dx, dy);
     int r = d << (shift & 31);
     if (r > 1)
         return r >> 1;
@@ -77,7 +77,7 @@ int CC_FASTCALL TileDistanceFast(unsigned a, unsigned b)
 int CC_FASTCALL TileDistanceScaled(unsigned a, unsigned b)
 {
     int d = TileDistance(a, b);
-    const game::MapPosition pos = TilePos(a);
+    const game::map::MapPosition pos = TilePos(a);
     uint32_t index = LevelIndex(pos);
     uint32_t base = *reinterpret_cast<uint32_t *>(0x0081FE0C);
     uint32_t esi = index + base + index * 8;   /* lea ecx,[ecx+eax*8]; esi += ecx */

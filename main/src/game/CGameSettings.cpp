@@ -25,7 +25,7 @@
 #include "addons/CMissionCD2.hpp"
 #include "addons/CMissionCD3.hpp"
 #include "io/CFile.hpp"
-#include "game/MapFlag.hpp"
+#include "game/map/MapFlag.hpp"
 using io::CFile;
 #include "game/CGameSettings.hpp"
 using game::CGameSettings;
@@ -495,13 +495,13 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int arg2c, int pr
 
         MA_GetNumberOfSetups(&m_setupCount);
         MA_GetNumberOfPlayers(&m_playerCount);
-        m_316 = (flags & MAP_FLAG_316) && m_mapData24 == 1;
-        m_317 = (flags & MAP_FLAG_317) != 0;
-        m_318 = !(flags & MAP_FLAG_318) && m_mapData24 == 1;
-        m_315 = !(flags & MAP_FLAG_NO_PREVIEW);
-        m_4af = (flags & MAP_FLAG_4AF) != 0; /* quirk of the original kept: overwrites map property 2 read above */
-        m_4b0 = (flags & MAP_FLAG_4B0) != 0;
-        m_4b1 = (flags & MAP_FLAG_4B1) != 0;
+        m_316 = (flags & map::MAP_FLAG_316) && m_mapData24 == 1;
+        m_317 = (flags & map::MAP_FLAG_317) != 0;
+        m_318 = !(flags & map::MAP_FLAG_318) && m_mapData24 == 1;
+        m_315 = !(flags & map::MAP_FLAG_NO_PREVIEW);
+        m_4af = (flags & map::MAP_FLAG_4AF) != 0; /* quirk of the original kept: overwrites map property 2 read above */
+        m_4b0 = (flags & map::MAP_FLAG_4B0) != 0;
+        m_4b1 = (flags & map::MAP_FLAG_4B1) != 0;
 
         bool openSlots = false; /* a player other than the first is neither free nor a computer */
         int  humans    = 0;
@@ -567,8 +567,8 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int arg2c, int pr
             if (m_team[i] < 9)
                 m_teamSize[m_team[i]]++;
         if (m_teamCount != 1) {
-            m_310 = (flags & MAP_FLAG_310) != 0;
-            m_311 = (flags & MAP_FLAG_311) != 0;
+            m_310 = (flags & map::MAP_FLAG_310) != 0;
+            m_311 = (flags & map::MAP_FLAG_311) != 0;
         } else {
             m_313 = 0;
         }
@@ -616,7 +616,7 @@ bool CGameSettings::LoadMap(msvc6::MsvcString name, int human, int arg2c, int pr
     if (m_teamCount == 1 || (m_318 && m_317 && !m_campaignMap && m_2ac))
         m_312 = 1;
     if (!m_313 && m_312 && !m_314) {
-        if (mode == 8 || (flags & MAP_FLAG_80)) {
+        if (mode == 8 || (flags & map::MAP_FLAG_80)) {
             m_30c = 1;
             m_313 = 1;
             m_312 = 0;

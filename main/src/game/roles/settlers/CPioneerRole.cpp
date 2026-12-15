@@ -111,7 +111,7 @@ namespace {
 void ReleaseRolePos(CPioneerRole *self)
 {
     if (self->targetPos != 0) {
-        game::MapPosition at(self->targetPos);
+        game::map::MapPosition at(self->targetPos);
         unsigned x = at.FineX();
         int y = at.FineY();
         uint8_t *cell = ROLE_MAP_FLAGS + (unsigned)(ROLE_MAP_SIZE * y) + x;

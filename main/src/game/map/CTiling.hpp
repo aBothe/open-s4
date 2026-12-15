@@ -1,11 +1,11 @@
-/* game/CTiling.hpp - the game's tiling object, the pointer at 0x5F916C (named CTiling in the notes of CGameRun and the
+/* game/map/CTiling.hpp - the game's tiling object, the pointer at 0x5F916C (named CTiling in the notes of CGameRun and the
    dark tribe; no RTTI check yet, the name is a guess). Used here only for its vtable slot 8 (0x522F50), the neighbour test. */
 #ifndef S4R_GAME_CTILING_HPP
 #define S4R_GAME_CTILING_HPP
 
 #include "msvc6.h"
 
-namespace game {
+namespace game::map {
 
 class CTiling {
 public:
@@ -20,6 +20,6 @@ public:
     }
 };
 
-} /* namespace game */
+} /* namespace game::map */
 
 #endif

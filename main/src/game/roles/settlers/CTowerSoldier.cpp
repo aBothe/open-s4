@@ -7,14 +7,14 @@
    any test run, so the functions are verified by reading and the gates only. */
 
 #include "game/PlayerTable.hpp"
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CTowerSoldier.hpp"
 #include "game/CObjectList.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/movement/CWalkingCells.hpp"
 #include "game/FlyingEntityBuckets.hpp"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/CSettlers.hpp"
 #include "game/roles/RoleConstants.hpp"
@@ -129,7 +129,7 @@ int FindNeighbourBuilding(int player, uint32_t pos)
     const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
     const uint16_t *cellIds = GAME_VAR(uint16_t *, 0x00681E08);
     const uint16_t *cellTiles = GAME_VAR(uint16_t *, 0x009A4124);
-    const int width = game::Landscape::Get().Size();
+    const int width = game::map::Landscape::Get().Size();
 
     for (int i = 0; i < 6; ++i) {
         const int dx = *reinterpret_cast<const int8_t *>(0x0066E6F0 + i * 4);
@@ -168,7 +168,7 @@ int FindNeighbourBuilding(int player, uint32_t pos)
       (blocked cells, the object of another team, the type bits 0x2020000, not 0x8000000, the tile of the team or none).
    Returns the object id, or 0. The name is a guess from the use. Kept: no map-edge check; the object table is read
    without a null check (as the original). */
-int FindRivalTarget(int group, MapPosition pos)
+int FindRivalTarget(int group, map::MapPosition pos)
 {
     const int x = pos.FineX();
     const int y = pos.FineY();
@@ -191,10 +191,10 @@ int FindRivalTarget(int group, MapPosition pos)
         const uint8_t *object = reinterpret_cast<const uint8_t *>(CObjectList::Instance()[id]);
         if ((*reinterpret_cast<const uint32_t *>(object + 0x14) & 0x2000000) == 0)
             continue;
-        const MapPosition objPos(*reinterpret_cast<const int *>(object + 0x18));
+        const map::MapPosition objPos(*reinterpret_cast<const int *>(object + 0x18));
         const int objX = objPos.FineX();
         const int objY = objPos.FineY();
-        const int distance = util::HexDistance(objX - x, objY - y);
+        const int distance = game::map::HexDistance(objX - x, objY - y);
         if (distance < bestDistance) {
             bestDistance = distance;
             bestId = id;
@@ -207,14 +207,14 @@ int FindRivalTarget(int group, MapPosition pos)
     const uint32_t last = GAME_VAR(uint16_t, 0x0066E60E);
     if (first > last)
         return 0;
-    const int width = game::Landscape::Get().Size();
+    const int width = game::map::Landscape::Get().Size();
     const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
     const uint16_t *cellIds = GAME_VAR(uint16_t *, 0x00681E08);
     const uint16_t *cellTiles = GAME_VAR(uint16_t *, 0x009A4124);
     for (uint32_t n = first; n <= last; ++n) {
         const int dx = *reinterpret_cast<const int8_t *>(0x0066E6EC + 4 * n);
         const int dy = *reinterpret_cast<const int8_t *>(0x0066E6ED + 4 * n);
-        if (util::HexDistance(dx, dy) > 20)
+        if (game::map::HexDistance(dx, dy) > 20)
             continue;
         const int cell = (x + dx) + (y + dy) * width;
         if (flags[cell] & 1)
@@ -252,7 +252,7 @@ static int IdWhenKindOne(int id)
 }
 
 /* 0x45EF60 (thiscall, the settler and its position; ret 8). See the header. */
-bool CTowerSoldier::FindWalkerTarget(game::simulation::ObjectBase *settler, game::MapPosition pos)
+bool CTowerSoldier::FindWalkerTarget(game::simulation::ObjectBase *settler, game::map::MapPosition pos)
 {
     using FindCellFn = int(CC_CDECL *)(int, int, int, int);
     const int owner = MovingOf(settler).byte20 >> 4;
@@ -261,14 +261,14 @@ bool CTowerSoldier::FindWalkerTarget(game::simulation::ObjectBase *settler, game
     if (found == -1)
         return false;
 
-    const game::MapPosition cell(found);
+    const game::map::MapPosition cell(found);
     const int cx = cell.FineX();
     const int cy = cell.FineY();
-    const uint16_t id = GAME_VAR(uint16_t *, 0x00681E08)[cy * game::Landscape::Get().Size() + cx];
+    const uint16_t id = GAME_VAR(uint16_t *, 0x00681E08)[cy * game::map::Landscape::Get().Size() + cx];
     word22 = static_cast<uint16_t>(id > 0 ? IdWhenKindOne(id) : 0);
 
-    const game::MapPosition from(static_cast<int>(MovingOf(settler).pos));
-    MovingOf(settler).heading = static_cast<game::Heading>(util::HexSector(cx - from.FineX(), cy - from.FineY()));
+    const game::map::MapPosition from(static_cast<int>(MovingOf(settler).pos));
+    MovingOf(settler).heading = static_cast<game::map::Heading>(game::map::HexSector(cx - from.FineX(), cy - from.FineY()));
     return true;
 }
 
@@ -303,7 +303,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         SendGoalToSettler(settler, MovingOf(settler).byte20 & 0xF, wordC);
     } else if (kind == 1) {
         /* event 15: a walker cell for the event's position; the settler walks there */
-        const game::MapPosition pos(*reinterpret_cast<const int *>(event + 0x10));
+        const game::map::MapPosition pos(*reinterpret_cast<const int *>(event + 0x10));
         if (!FindWalkerTarget(settler, pos))
             return;
         game::simulation::CSettlers::Instance().Report(*reinterpret_cast<const uint16_t *>(raw + 8), pos.FineX(), pos.FineY());
@@ -320,14 +320,14 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         SendGoalToSettler(settler, owner, p);
 
         /* the direction to the target object (word +0x22) */
-        const game::MapPosition target(*reinterpret_cast<const int *>(
+        const game::map::MapPosition target(*reinterpret_cast<const int *>(
             reinterpret_cast<const uint8_t *>(CObjectList::Instance()[word22]) + 0x18));
-        const game::MapPosition from(static_cast<int>(MovingOf(settler).pos));
-        MovingOf(settler).heading = static_cast<game::Heading>(util::HexSector(target.FineX() - from.FineX(), target.FineY() - from.FineY()));
+        const game::map::MapPosition from(static_cast<int>(MovingOf(settler).pos));
+        MovingOf(settler).heading = static_cast<game::map::Heading>(game::map::HexSector(target.FineX() - from.FineX(), target.FineY() - from.FineY()));
         return;
     } else if (kind == 2) {
         /* event 25: the walker report for the event's position */
-        const game::MapPosition pos(*reinterpret_cast<const int *>(event + 0x10));
+        const game::map::MapPosition pos(*reinterpret_cast<const int *>(event + 0x10));
         game::simulation::CSettlers::Instance().Report(*reinterpret_cast<const uint16_t *>(raw + 8), pos.FineX(), pos.FineY());
         ((void(CC_CDECL *)(void *))0x00526010)(settler);
         uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
@@ -413,7 +413,7 @@ void CTowerSoldier::NotifyTargetRole(game::simulation::ObjectBase *settler)
 /* 0x45F000 (thiscall, one argument: the settler; ret 4). See the header. */
 void CTowerSoldier::WalkOrNotify(game::simulation::ObjectBase *settler)
 {
-    const game::MapPosition pos(static_cast<int>(MovingOf(settler).pos));
+    const game::map::MapPosition pos(static_cast<int>(MovingOf(settler).pos));
     if (FindWalkerTarget(settler, pos))
         ((void(CC_THISCALL *)(void *, void *))VFUNC(this, 9))(this, settler);
     else
@@ -464,7 +464,7 @@ static void CaseNeighbour(CTowerSoldier &self, game::simulation::ObjectBase *set
     const uint8_t cl = SettlerGoalByte(s);
     self.word22 = static_cast<uint16_t>(found);
     self.RawByte(0x2F) = static_cast<uint8_t>(*reinterpret_cast<const uint32_t *>(0x00731E30) + cl);
-    ISettlerRole::MovingOf(settler).heading = static_cast<game::Heading>(self.RawByte(0x2E));
+    ISettlerRole::MovingOf(settler).heading = static_cast<game::map::Heading>(self.RawByte(0x2E));
     game::roles::GoalTable::SendIndexed(settler, 2);
     if ((static_cast<uint32_t>(ISettlerRole::MovingOf(settler).field14) & 0xF) == 3)
         SendToSender(self, settler, object, 5);
@@ -476,7 +476,7 @@ static void CaseNeighbour(CTowerSoldier &self, game::simulation::ObjectBase *set
    settler's own goal */
 static void DefaultTask(CTowerSoldier &self, game::simulation::ObjectBase *settler)
 {
-    ISettlerRole::MovingOf(settler).heading = static_cast<game::Heading>(self.RawByte(0x2E));
+    ISettlerRole::MovingOf(settler).heading = static_cast<game::map::Heading>(self.RawByte(0x2E));
     self.word22 = 0;
     if (self.state != 0x11) {
         game::roles::GoalTable::SendOwnGoal(settler);
@@ -494,7 +494,7 @@ static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settl
 
 static void CaseRival(CTowerSoldier &self, game::simulation::ObjectBase *settler, game::simulation::ObjectBase *object)
 {
-    const int rival = FindRivalTarget(ISettlerRole::MovingOf(settler).byte20 >> 4, game::MapPosition(static_cast<int>(static_cast<uint32_t>(static_cast<int>(ISettlerRole::MovingOf(settler).pos)))));
+    const int rival = FindRivalTarget(ISettlerRole::MovingOf(settler).byte20 >> 4, game::map::MapPosition(static_cast<int>(static_cast<uint32_t>(static_cast<int>(ISettlerRole::MovingOf(settler).pos)))));
     if (rival <= 0) {
         DefaultTask(self, settler);
         return;
@@ -515,7 +515,7 @@ static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settl
 
     const uint32_t settlerPos = static_cast<uint32_t>(static_cast<int>(ISettlerRole::MovingOf(settler).pos));
     const uint32_t targetPos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(CObjectList::Instance()[found]) + 0x18);
-    ISettlerRole::MovingOf(settler).heading = util::HexDirection(PosX(targetPos) - PosX(settlerPos), PosY(targetPos) - PosY(settlerPos));
+    ISettlerRole::MovingOf(settler).heading = game::map::HexDirection(PosX(targetPos) - PosX(settlerPos), PosY(targetPos) - PosY(settlerPos));
 
     if (flag) {
         game::roles::GoalTable::SendIndexed(settler, 3);
@@ -645,7 +645,7 @@ CC_THISCALL void S4R_CTowerSoldier_Dump(game::roles::settlers::CTowerSoldier *se
 /* hook entry: 0x45F320 (see FindRivalTarget) */
 int CC_CDECL S4R_FindRivalTarget(int group, uint32_t pos)
 {
-    const int result = game::roles::settlers::FindRivalTarget(group, game::MapPosition(static_cast<int>(pos)));
+    const int result = game::roles::settlers::FindRivalTarget(group, game::map::MapPosition(static_cast<int>(pos)));
     S4R_NO_TAIL_JUMP();
     return result;
 }
@@ -757,7 +757,7 @@ CC_THISCALL void S4R_CTowerSoldier_WalkOrNotify(game::roles::settlers::CTowerSol
 /* hook entry: 0x45EF60 (see CTowerSoldier::FindWalkerTarget) */
 uint8_t CC_THISCALL S4R_CTowerSoldier_FindWalkerTarget(game::roles::settlers::CTowerSoldier *self, game::simulation::ObjectBase *settler, int pos)
 {
-    const uint8_t result = self->FindWalkerTarget(settler, game::MapPosition(pos)) ? 1 : 0;
+    const uint8_t result = self->FindWalkerTarget(settler, game::map::MapPosition(pos)) ? 1 : 0;
     S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -1,7 +1,7 @@
 /* game/ObjectTaskArm.cpp - the task arming functions and the kind handlers (see the header). The object is CObjectList::Instance()[id] (the
    table at 0x738A4C). The original reads the fields of a null object when the table entry is missing or of the wrong kind;
    that is kept as the original's behaviour (unverified in the game, see the README rows). */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/ObjectTaskArm.hpp"
 #include "game/ObjectByteFields.hpp"
@@ -130,7 +130,7 @@ void ArmPendingB(void *self, unsigned id)
 uint32_t CellObjectIdOf(void *object)
 {
     const uint32_t position = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(object) + 0x4C);
-    const int32_t width = game::Landscape::Get().Size();
+    const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t *cells = GAME_VAR(const uint16_t *, 0x00681E08);
     const int32_t row = static_cast<int32_t>(position) >> 16;
     const int32_t column = static_cast<int32_t>(position & 0xFFFF);
@@ -169,7 +169,7 @@ uint32_t PendingOrCellIdFour(void *self, void *object)
     if (pending != 0)
         return pending;
     const uint32_t position = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(object) + 0x4C);
-    const int32_t width = game::Landscape::Get().Size();
+    const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t *cells = GAME_VAR(const uint16_t *, 0x00681E08);
     const int32_t row = static_cast<int32_t>(position) >> 16;
     const int32_t column = static_cast<int32_t>(position & 0xFFFF);

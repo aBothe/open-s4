@@ -7,7 +7,7 @@
  * Until FindPath (0x518730) is rebuilt it is called at its address.
  */
 #include "s4.h"
-#include "game/MapPosition.hpp"
+#include "game/map/MapPosition.hpp"
 #include "game/astar/AStarTiling.hpp"
 
 namespace game::astar {
@@ -21,7 +21,7 @@ typedef void(CC_STDCALL *PositionProc)(int x, int y);
 }
 
 /* 0x519F80 (cdecl, four arguments: the start, the goal, the callback and the flags; ret 0) */
-int EnumeratePath(game::MapPosition start, game::MapPosition goal, void *callback, unsigned flags)
+int EnumeratePath(game::map::MapPosition start, game::map::MapPosition goal, void *callback, unsigned flags)
 {
     uint8_t buffer[0x58];
     FindPathProc findPath = S4R_AStarTiling_FindPath;
@@ -30,7 +30,7 @@ int EnumeratePath(game::MapPosition start, game::MapPosition goal, void *callbac
         return 0;
 
     PositionProc position = reinterpret_cast<PositionProc>(callback);
-    const game::MapPosition startAt = start;
+    const game::map::MapPosition startAt = start;
     position(startAt.FineX(), startAt.FineY());
     int count = *reinterpret_cast<int *>(buffer + 0xC);
     int ring = *reinterpret_cast<int *>(buffer + 0x10);
@@ -40,7 +40,7 @@ int EnumeratePath(game::MapPosition start, game::MapPosition goal, void *callbac
         ring = (ring - 1) & 0xF;
         *reinterpret_cast<int *>(buffer + 0xC) = count;
         *reinterpret_cast<int *>(buffer + 0x10) = ring;
-        const game::MapPosition entryAt(static_cast<int>(entry));
+        const game::map::MapPosition entryAt(static_cast<int>(entry));
         position(entryAt.FineX(), entryAt.FineY());
     }
     return 1;
@@ -50,5 +50,5 @@ int EnumeratePath(game::MapPosition start, game::MapPosition goal, void *callbac
 
 int CC_CDECL S4R_EnumeratePath(unsigned start, unsigned goal, void *callback, unsigned flags)
 {
-    return game::astar::EnumeratePath(game::MapPosition(static_cast<int>(start)), game::MapPosition(static_cast<int>(goal)), callback, flags);
+    return game::astar::EnumeratePath(game::map::MapPosition(static_cast<int>(start)), game::map::MapPosition(static_cast<int>(goal)), callback, flags);
 }

@@ -21,9 +21,9 @@
  *
  * The target (+0x1C) and the flags (+0x30, bit 0x20000) are used as in CWalkingBase::Scan (CWalking_Scan.cpp).
  */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/CWalkingCatapult.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -64,8 +64,8 @@ int CatBlockBits(int cell)
 int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
 {
     (void)b;
-    const int W = game::Landscape::Get().Size();
-    game::MapPosition at(pos);
+    const int W = game::map::Landscape::Get().Size();
+    game::map::MapPosition at(pos);
     int x0 = at.FineX();
     int y0 = at.FineY();
 
@@ -88,7 +88,7 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
         }
     }
     if (!candidate) {
-        self->scanTarget = game::MapPosition::None();                          /* 0x5251F6 */
+        self->scanTarget = game::map::MapPosition::None();                          /* 0x5251F6 */
         return 8;
     }
 
@@ -96,11 +96,11 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
     int rec0 = CatSlotRecord(self, cell0);
     int flags = self->stateFlags;
     if ((flags & CAT_FLAG_KEEP) == 0)                  /* 0x525220 */
-        self->scanTarget = game::MapPosition::None();
+        self->scanTarget = game::map::MapPosition::None();
     self->stateFlags = flags & ~CAT_FLAG_KEEP;         /* 0x52522E */
 
     /* 0x525231 to 0x525285: the target is kept when it is a valid cell, has the record value rec0, and its flags are below 7 */
-    const game::MapPosition cand = self->scanTarget;
+    const game::map::MapPosition cand = self->scanTarget;
     int cy = cand.FineY();
     int cx = cand.FineX();
     bool keep = false;
@@ -110,7 +110,7 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
         keep = CatBlockBits(c) != 7 && rec > 0 && rec == rec0;
     }
     if (!keep)
-        self->scanTarget = game::MapPosition::None();                          /* 0x525285 */
+        self->scanTarget = game::map::MapPosition::None();                          /* 0x525285 */
 
     /* 0x52528C: no target: the spiral search */
     if (self->scanTarget.FineY() < 0) {
@@ -139,7 +139,7 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
             }
             if (!ringOk)
                 continue;
-            self->scanTarget = game::MapPosition::Pack(nx, ny);         /* 0x52534F */
+            self->scanTarget = game::map::MapPosition::Pack(nx, ny);         /* 0x52534F */
             found = true;
             break;
         }
@@ -148,8 +148,8 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
     }
 
     /* 0x525367: the direction of the target, and the neighbour in that direction */
-    const game::MapPosition tgt = self->scanTarget;
-    const game::Heading heading = util::HexDirection(tgt.FineX() - x0, tgt.FineY() - y0);
+    const game::map::MapPosition tgt = self->scanTarget;
+    const game::map::Heading heading = game::map::HexDirection(tgt.FineX() - x0, tgt.FineY() - y0);
     const int dir = static_cast<int>(heading);   /* 0x52537A */
     int dirCell = (y0 + CAT_DIRECTION[2 * dir + 1]) * W + CAT_DIRECTION[2 * dir] + x0;   /* 0x525386 */
     if (self->CallCellFlagClear(dirCell) != 0)          /* 0x5253A4 */

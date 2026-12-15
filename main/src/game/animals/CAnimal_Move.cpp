@@ -4,7 +4,7 @@
  * byte +0x45 store of MovingEntity (0x47A030). Not rebuilt here: 0x526060 (the map's cell update of the object system,
  * cdecl: animal, old position) and 0x470C70 (the object manager, ObjectBase::RegisterForLogicUpdate, rebuilt).
  */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/animals/CAnimal.hpp"
 #include "game/objects/MovingEntity.hpp"
@@ -20,9 +20,9 @@ namespace animals {
 #define MOVE_MAP_UPDATE(self, oldPos) (((void (CC_CDECL *)(void *, int))0x00526060)((self), (oldPos)))
 
 /* the cell index of an encoded position (the same as CMapObject::CellIndex, 0x472930) */
-static unsigned MoveCellOf(game::MapPosition p)
+static unsigned MoveCellOf(game::map::MapPosition p)
 {
-    return (unsigned)p.y * (unsigned)game::Landscape::Get().Size() + p.x;
+    return (unsigned)p.y * (unsigned)game::map::Landscape::Get().Size() + p.x;
 }
 
 /* 0x413A50 (thiscall, one argument; ret 4). The low four bits are the direction. A direction of six or more only stores the
@@ -38,9 +38,9 @@ void CAnimal::Move(unsigned arg)
         return;
     }
 
-    const game::MapPosition oldPos = pos;
+    const game::map::MapPosition oldPos = pos;
     unsigned oldCell = MoveCellOf(oldPos);
-    const game::MapPosition newPos = oldPos.Plus(MOVE_DIR_DELTA[dir]);
+    const game::map::MapPosition newPos = oldPos.Plus(MOVE_DIR_DELTA[dir]);
     unsigned newCell = MoveCellOf(newPos);
 
     void *walker = this->walker;
@@ -53,7 +53,7 @@ void CAnimal::Move(unsigned arg)
     MOVE_CELL_OBJ[oldCell] = 0;
     MOVE_CELL_OBJ[newCell] = id;
     pos = newPos;
-    heading = static_cast<game::Heading>(dir);
+    heading = static_cast<game::map::Heading>(dir);
     stepRemaining = 0xFF;                       /* 0x47A030 */
     MOVE_MAP_UPDATE(this, (int)oldPos);
     byte74 = (uint8_t)arg;

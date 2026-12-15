@@ -22,11 +22,11 @@
  * MapCellIsRock.
  */
 #include "s4.h"
-#include "game/MapPosition.hpp"
+#include "game/map/MapPosition.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/CAIAgentGeologists.hpp"
-#include "game/CellIndex.hpp"
+#include "game/map/CellIndex.hpp"
 
 using game::ai::CAIAgentGeologists;
 
@@ -89,7 +89,7 @@ uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(CAIAgentGeologists *self, uint3
     int32_t        used = 0;
     const uint32_t playerValue = Dword(Ptr(owner, 4), 0xC);
     const uint32_t T = GAME_VAR(uint32_t, 0x00807724 + playerValue * 4);
-    const uint32_t stride = game::CellStride();
+    const uint32_t stride = game::map::CellStride();
 
     while (node != nullptr && used < 10) {
         uint32_t id = *reinterpret_cast<uint16_t *>(node);
@@ -117,7 +117,7 @@ uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(CAIAgentGeologists *self, uint3
                     created = true;
                     break;
                 }
-                uint32_t cell = game::GridIndex(x1, y1, stride);
+                uint32_t cell = game::map::GridIndex(x1, y1, stride);
                 if (game::ai::MapCellIsRock(cell) == 0)
                     continue;
                 if (game::ai::MapCellRecordLow(cell) == T) {
@@ -134,7 +134,7 @@ uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(CAIAgentGeologists *self, uint3
                     limit = stride - 1;
                 bool found = false;
                 for (uint32_t x = x1 + 1; x <= limit; ++x) {
-                    uint32_t c2 = game::GridIndex(x, y1, stride);
+                    uint32_t c2 = game::map::GridIndex(x, y1, stride);
                     if (game::ai::MapCellIsRock(c2) == 0)
                         continue;
                     if (game::ai::MapCellRecordLow(c2) != T)

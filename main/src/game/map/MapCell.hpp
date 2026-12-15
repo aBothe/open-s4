@@ -1,5 +1,5 @@
-/* game/MapCell.hpp - one cell of the map: the 4-byte record of the cell array at the pointer 0x6829A0 (one record per cell,
-   the cell index is the record's index, see MapPosition.hpp for the index). The array itself is read through
+/* game/map/MapCell.hpp - one cell of the map: the 4-byte record of the cell array at the pointer 0x6829A0 (one record per cell,
+   the cell index is the record's index, see map::MapPosition.hpp for the index). The array itself is read through
    Landscape (Landscape.hpp).
    Fields, as far as the code shows:
      +0  height: the low byte is the cell's height (CGameRun, CStatistic read the dword's low byte)
@@ -11,9 +11,9 @@
 #define S4R_GAME_MAPCELL_HPP
 
 #include "msvc6.h"
-#include "game/CellKind.hpp"
+#include "game/map/CellKind.hpp"
 
-namespace game {
+namespace game::map {
 
 struct MapCell {
     uint8_t height;  /* +0: the low byte of the cell's dword */
@@ -23,6 +23,6 @@ struct MapCell {
 
 static_assert(sizeof(MapCell) == 4, "a map cell is four bytes");
 
-} /* namespace game */
+} /* namespace game::map */
 
 #endif

@@ -150,7 +150,7 @@ void CAnimal::PlaySoundAtPosition(int sound)
 {
     if (UPD_SOUND_BUSY(UPD_SOUND_OBJ, field80) != 0)
         return;
-    const game::MapPosition at(static_cast<int>(static_cast<unsigned>(pos)));
+    const game::map::MapPosition at(static_cast<int>(static_cast<unsigned>(pos)));
     int x = at.FineX();
     int y = at.FineY();
     void *view = UPD_VIEW_OBJ;

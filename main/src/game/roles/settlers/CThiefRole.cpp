@@ -9,7 +9,7 @@
 /* CThiefRole.cpp - CThiefRole (CThiefRole.hpp): 0x45D7F0 (Construct), 0x45E160 (QueueStep, slot 9), 0x45DE70 (LogicStep, slot 10),
    0x45DC40 (Release, slot 16), 0x45DBD0 (Assign, slot 11), 0x45DC10 (CreateTask, slot 5), 0x45D880 (ScalarDelete, slot 2),
    0x45D870 (Slot0Value, slot 0), 0x45D860 (RoleId, slot 18) */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/CPileManager.hpp"
 #include "game/EntityConstants.hpp"
@@ -34,7 +34,7 @@
 #include "game/CPileManager.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/CPileManager.hpp"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
@@ -254,8 +254,8 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
             MovingOf(settler).frame = 1;
         else
             MovingOf(settler).frame = oldByte24;
-        game::MapPosition at(targetPos);
-        int newPos = game::MapPosition::Pack(at.FineX() + stepX, at.FineY() + stepY);
+        game::map::MapPosition at(targetPos);
+        int newPos = game::map::MapPosition::Pack(at.FineX() + stepX, at.FineY() + stepY);
         targetPos = newPos;
         game::roles::ISettlerRole::WalkSettler(settler, newPos, 0);
         state = 6;
@@ -281,8 +281,8 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         if (ORIG_45E4F0(this, settler)) {
             if (oldWord26 != MovingOf(settler).gfxJob || MovingOf(settler).frame >= (uint8_t)frames)
                 MovingOf(settler).frame = 1;
-            game::MapPosition at(targetPos);
-            int newPos = game::MapPosition::Pack(at.FineX() + stepX, at.FineY() + stepY);
+            game::map::MapPosition at(targetPos);
+            int newPos = game::map::MapPosition::Pack(at.FineX() + stepX, at.FineY() + stepY);
             targetPos = newPos;
             game::roles::ISettlerRole::WalkSettler(settler, newPos, 0x1000);
             state = 6;
@@ -331,7 +331,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word14];
         int dx = obj->pos.FineX() - settler->pos.FineX();
         int dy = obj->pos.FineY() - settler->pos.FineY();
-        MovingOf(settler).heading = util::HexDirection(dx, dy);
+        MovingOf(settler).heading = game::map::HexDirection(dx, dy);
         MovingOf(settler).action = game::EntityAction::InPlace;
         settler->RegisterForLogicUpdate(HalfOfByte6Thief((int8_t)duration) - 1);
         return;
@@ -444,9 +444,9 @@ void CThiefRole::AdjustWalkValue(game::simulation::ObjectBase *settler)
 /* 0x45E660 (stdcall, two arguments: the settler, the packed position; ret 8). The cell index is y * width + x (the width at
    0x6829A8, y = the high word as signed); the cell's word from 0x681DFC gives the record (20 bytes at 0x9040F8). The
    record's low nibble is compared with the team table entry (0x8076DC) of the settler's owner (byte +0x20 >> 4). */
-bool CThiefRole::CellOfOwnerTeam(game::simulation::ObjectBase *settler, game::MapPosition pos)
+bool CThiefRole::CellOfOwnerTeam(game::simulation::ObjectBase *settler, game::map::MapPosition pos)
 {
-    int width = game::Landscape::Get().Size();
+    int width = game::map::Landscape::Get().Size();
     int x = pos.FineX();
     int y = pos.FineY();
     int cell = y * width + x;
@@ -514,7 +514,7 @@ CC_THISCALL void S4R_CThiefRole_AdjustWalkValue(game::roles::settlers::CThiefRol
 
 CC_STDCALL bool S4R_CThiefRole_CellOfOwnerTeam(game::simulation::ObjectBase *settler, uint32_t pos)
 {
-    bool result = game::roles::settlers::CThiefRole::CellOfOwnerTeam(settler, game::MapPosition(pos));
+    bool result = game::roles::settlers::CThiefRole::CellOfOwnerTeam(settler, game::map::MapPosition(pos));
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
     return result;
 }
@@ -640,7 +640,7 @@ void CThiefRole_Event17(CThiefRole *self, game::simulation::ObjectBase *settler,
         return;
     }
     uint32_t objectId = ev->objectId;
-    const game::MapPosition entity(static_cast<int>(ev->entity));
+    const game::map::MapPosition entity(static_cast<int>(ev->entity));
     if (CThiefRole::CellOfOwnerTeam(settler, settler->pos)) {
         self->prevPos = settler->pos;
     } else if (self->prevPos == 0) {

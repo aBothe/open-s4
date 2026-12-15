@@ -16,7 +16,7 @@
    Rebuilt also: slot 33 0x45ADB0 (SpiralStep, the spiral search for a building's site) and its helper 0x45B060 (ReserveCell).
    The flying entity case of ReleaseTarget calls IFlyingEntity::AddPassenger (0x470230, game/objects/IFlyingEntity.cpp).
    The base constructor 0x4586C0 and the base destructor 0x45A2E0 (ISettlerRole) are called as they are. */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "msvc6_stream.h"
 #include "game/roles/settlers/CSlaveRole.hpp"
@@ -29,7 +29,7 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/CMapObjectMgr.hpp"
 #include "game/roles/GoalTable.hpp"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/objects/CBuilding.hpp"
 #include "game/CGameType.hpp"
 #include "game/objects/IFlyingEntity.hpp"
@@ -383,8 +383,8 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
     case SLAVE_STATE_WALK_FLAGS: {
         /* 0x45A6C8: the position moves by the role's (short 0x0E, short 0x10); pos is packed as (y << 16) | x */
         walker->frame = 1;
-        const game::MapPosition at(targetPos);
-        targetPos = game::MapPosition::Pack(at.FineX() + stepX, at.FineY() + stepY);
+        const game::map::MapPosition at(targetPos);
+        targetPos = game::map::MapPosition::Pack(at.FineX() + stepX, at.FineY() + stepY);
         int flags = (stateValue == SLAVE_STATE_WALK_FLAGS) ? SLAVE_WALK_FLAGS_ALT : 0;
         walker->WalkTo(targetPos, flags);
         FinishWalk(settler);
@@ -399,7 +399,7 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
     case SLAVE_STATE_TASK_WAIT:
         /* 0x45A648 */
         if (Dword2C() >= 0) {
-            walker->heading = game::Heading::NorthEast;
+            walker->heading = game::map::Heading::NorthEast;
             MovingOf(settler).action = game::EntityAction::InPlace;
             settler->RegisterForLogicUpdate(SLAVE_TICKS_WAIT);
         } else {
@@ -461,7 +461,7 @@ void CSlaveRole::ReleaseTarget(game::simulation::ObjectBase *settler)
         int32_t settlerPos = settler->pos;
         int dx = (flying->pos & 0xFFFF) - (settlerPos & 0xFFFF);
         int dy = (flying->pos >> 16) - (settlerPos >> 16);
-        if (util::HexDistance(dx, dy) >= SLAVE_NEAR_DISTANCE || (flying->field14 & SLAVE_FLAG_NOT_TAKEN) != 0) {
+        if (game::map::HexDistance(dx, dy) >= SLAVE_NEAR_DISTANCE || (flying->field14 & SLAVE_FLAG_NOT_TAKEN) != 0) {
             game::simulation::ReleaseObjectInCell(settler);
             return;
         }
@@ -509,7 +509,7 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 /* the cell index of a packed position (y << 16 | x): y * the map width + x; the width is the global at 0x6829A8 */
 static int CellOfPos(int32_t pos)
 {
-    return (pos >> 16) * game::Landscape::Get().Size() + (pos & 0xFFFF);
+    return (pos >> 16) * game::map::Landscape::Get().Size() + (pos & 0xFFFF);
 }
 
 /* true when the object and the settler have the same cell record (the low words of their two object records match).
@@ -573,7 +573,7 @@ void CSlaveRole::ReleaseCellFlag()
         return;
     int32_t y = field30;
     uint8_t *cells = *reinterpret_cast<uint8_t **>(CELL_FLAG_BASE_PTR);
-    uint8_t *cell = cells + game::Landscape::Get().Size() * y + x;
+    uint8_t *cell = cells + game::map::Landscape::Get().Size() * y + x;
     *cell &= CELL_FLAG_CLEAR_20;
     Dword2C() = -1;
     field30 = -1;
@@ -586,7 +586,7 @@ void CSlaveRole::ReserveCell(int x, int y)
     Dword2C() = x;
     field30 = y;
     uint8_t *cells = *reinterpret_cast<uint8_t **>(CELL_FLAG_BASE_PTR);
-    cells[game::Landscape::Get().Size() * y + x] |= 0x20;
+    cells[game::map::Landscape::Get().Size() * y + x] |= 0x20;
 }
 
 /* 0x45ADB0 (slot 33, thiscall, one argument: the centre object, whose position is where the spiral starts; ret 4; returns bool).
@@ -639,10 +639,10 @@ bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
         int dy = reinterpret_cast<const int8_t *>(SPIRAL_DX_DY_TABLE)[4 * cursor + 1];
         int x = centreX + dx;
         int y = centreY + dy;
-        uint32_t w = static_cast<uint32_t>(game::Landscape::Get().Size());
+        uint32_t w = static_cast<uint32_t>(game::map::Landscape::Get().Size());
         bool ok = static_cast<uint32_t>(x) < w && static_cast<uint32_t>(y) < w && static_cast<uint32_t>(y + 1) < w;
         if (ok)
-            ok = util::HexDistance(x - bX, y - bY) <= radius;
+            ok = game::map::HexDistance(x - bX, y - bY) <= radius;
         if (ok) {
             uint8_t *cells = *reinterpret_cast<uint8_t **>(CELL_FLAG_BASE_PTR);
             ok = (cells[static_cast<int>(w) * (y + 1) + x] & 0x20) == 0;

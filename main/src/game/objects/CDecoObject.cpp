@@ -2,7 +2,7 @@
  * game/objects/CDecoObject.cpp - the simple virtual slots of CDecoObject (CDecoObject.hpp): 0x40DB30 (slot 0), 0x40DB00 (slot 6),
  * 0x40DB10 (slot 8), 0x40DB20 (slot 10) and 0x40DAF0 (slot 25).
  */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "msvc6_stream.h"
 #include "game/objects/CDecoObject.hpp"
@@ -72,7 +72,7 @@ void CDecoObject::DestructInterface()
     vtbl = DECO_INTERFACE_VTBL;
     if (buildOver == BuildOverRule::TooBig) {
         int cell = (int)CellIndex();
-        ::game::Landscape::Get().ObjectStore()[cell] = 0;
+        ::game::map::Landscape::Get().ObjectStore()[cell] = 0;
     }
     vtbl = DECO_ELEMENT_INNER_VTBL;
     uint8_t *element = (uint8_t *)(uintptr_t)elementsBegin;
@@ -211,8 +211,8 @@ CDecoObject *CDecoObject::InterfaceConstruct(const uint8_t *record, int id, int 
     kind = ObjectKind::DecoObject;
     word0C = *(const uint16_t *)(record + 0x0C);
     field14 |= 0x100;
-    pos = game::MapPosition::Pack(x, y);
-    ::game::Landscape::Get().ObjectStore()[x + y * game::Landscape::Get().Size()] = (uint16_t)id; /* the cells per row (x + y * width) */
+    pos = game::map::MapPosition::Pack(x, y);
+    ::game::map::Landscape::Get().ObjectStore()[x + y * game::map::Landscape::Get().Size()] = (uint16_t)id; /* the cells per row (x + y * width) */
     return this;
 }
 

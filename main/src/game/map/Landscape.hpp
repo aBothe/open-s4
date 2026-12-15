@@ -1,14 +1,14 @@
-/* game/Landscape.hpp - the map's per-cell tables: the cell array (MapCell.hpp) and the word tables beside it, read through
+/* game/map/Landscape.hpp - the map's per-cell tables: the cell array (MapCell.hpp) and the word tables beside it, read through
    their pointer globals each time (the original's pointers can be replaced when a map is loaded). */
 #ifndef S4R_GAME_LANDSCAPE_HPP
 #define S4R_GAME_LANDSCAPE_HPP
 
 #include "msvc6.h"
-#include "game/MapCell.hpp"
-#include "game/MapPosition.hpp"
-#include "game/CellIndex.hpp"
+#include "game/map/MapCell.hpp"
+#include "game/map/MapPosition.hpp"
+#include "game/map/CellIndex.hpp"
 
-namespace game {
+namespace game::map {
 
 /* The landscape: the cell array at the pointer 0x6829A0. One static instance (Landscape::Get()); it holds no state of its own,
    because the array pointer is read from its global on every call (the original replaces the pointer when a map loads).
@@ -47,7 +47,7 @@ public:
     }
 
     /* the record of a cell */
-    MapCell &At(CellIndex cell) const
+    MapCell &At(map::CellIndex cell) const
     {
         return Cells()[static_cast<uint32_t>(cell)];
     }
@@ -87,19 +87,19 @@ public:
     }
 
     /* the index of the CELL a position lies in: the cell coordinates (fine >> 4), row-major with the map width */
-    CellIndex Cell(MapPosition p) const
+    map::CellIndex Cell(map::MapPosition p) const
     {
-        return GridIndex(static_cast<uint32_t>(p.CellX()), static_cast<uint32_t>(p.CellY()), static_cast<uint32_t>(Size()));
+        return map::GridIndex(static_cast<uint32_t>(p.CellX()), static_cast<uint32_t>(p.CellY()), static_cast<uint32_t>(Size()));
     }
 
     /* the index on the FINE grid of a position: the fine coordinates with no shift, row-major with the map width. This is what
        the walker and the role code compute as y * width + x on the fine values. */
-    CellIndex Fine(MapPosition p) const
+    map::CellIndex Fine(map::MapPosition p) const
     {
-        return GridIndex(static_cast<uint32_t>(p.FineX()), static_cast<uint32_t>(p.FineY()), static_cast<uint32_t>(Size()));
+        return map::GridIndex(static_cast<uint32_t>(p.FineX()), static_cast<uint32_t>(p.FineY()), static_cast<uint32_t>(Size()));
     }
 };
 
-} /* namespace game */
+} /* namespace game::map */
 
 #endif

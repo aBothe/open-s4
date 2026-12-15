@@ -6,7 +6,7 @@
 #include "game/CEntityEvent.hpp"
 #include "game/KeyPairCount.hpp"
 #include "game/KeyPairList.hpp"
-#include "game/MapPosition.hpp"
+#include "game/map/MapPosition.hpp"
 #include "game/NearestObject.hpp"
 #include "game/ObjectFlag13D.hpp"
 #include "game/ObjectTaskArm.hpp"
@@ -57,8 +57,8 @@ bool ArmTask(void *self, void *target, void *second, uint8_t flag)
 
     uint8_t resultA[0x58];
     uint8_t resultB[0x58];
-    const int foundA = game::astar::AStarTiling::FindPath(game::MapPosition(posChosen), game::MapPosition(posTarget), resultA, 2u);
-    const int foundB = game::astar::AStarTiling::FindPath(game::MapPosition(posTarget), game::MapPosition(posSecond), resultB, 2u);
+    const int foundA = game::astar::AStarTiling::FindPath(game::map::MapPosition(posChosen), game::map::MapPosition(posTarget), resultA, 2u);
+    const int foundB = game::astar::AStarTiling::FindPath(game::map::MapPosition(posTarget), game::map::MapPosition(posSecond), resultB, 2u);
     if (foundA == 0 && foundB == 0)
         return false;
 

@@ -28,7 +28,7 @@
  *   cleanups only store the task vtable (no destructor work), so the rebuilt function has no frame. A null entity (object id 0)
  *   is dereferenced as the original does.
  */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/objects/CCart.hpp"
 #include "game/EntityConstants.hpp"
@@ -37,7 +37,7 @@
 #include "game/CMapObjectMgr.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/CPileManager.hpp"
-#include "game/MapPosition.hpp"
+#include "game/map/MapPosition.hpp"
 #include "game/RecordListRelease.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/objects/CartGoodsSlot.hpp"
@@ -338,7 +338,7 @@ void CCart::RefreshSectorLink()
         x = pos.FineX();
         y = pos.FineY();
     }
-    const int32_t index = game::Landscape::Get().Size() * y + x;
+    const int32_t index = game::map::Landscape::Get().Size() * y + x;
     const uint16_t slotAtXY = CELL_SLOT_INDEX[index];
     const unsigned cell = CellIndex();
     const uint16_t slotHere = CELL_SLOT_INDEX[cell];
@@ -438,13 +438,13 @@ static void PostTask(ObjectBase *entity, CEntityEvent *task)
 
 /* the position one hex step from pos (as UnloadPassengers, IFlyingEntity.cpp): the low word gets dx, the high word gets dy, and the
    low word is not wrapped. The step is (heading + 3) % 6 with a signed heading (idiv truncates). */
-static int HexStepPosition(int pos, game::Heading heading)
+static int HexStepPosition(int pos, game::map::Heading heading)
 {
     const int index = (static_cast<int8_t>(heading) + 3) % 6;
     const int8_t *step = HEX_STEP_TABLE + index * 4;
     const int dx = step[0];
     const int dy = step[1];
-    const game::MapPosition at(pos);
+    const game::map::MapPosition at(pos);
     const int lo = at.FineX();
     const int hi = at.FineY();
     uint32_t value = (uint32_t)(hi + dy) << 16;
@@ -453,7 +453,7 @@ static int HexStepPosition(int pos, game::Heading heading)
 }
 
 /* the entity's cell of the cart: its sector (the high word of the record of the cell) gets the entity at the front of slot 1; a cell
-   without a sector releases the entity's id. The cell is the cart's cell (CellIndex, 0x472930). */
+   without a sector releases the entity's id. The cell is the cart's cell (map::CellIndex, 0x472930). */
 static void PushOrReleaseEntity(CCart *cart, ObjectBase *entity)
 {
     const unsigned cell = cart->CellIndex();
@@ -482,7 +482,7 @@ bool CCart::DepositGarrisonPlans()
                 int chunk = (int32_t)plan.word0 - done;
                 if (chunk > 8)
                     chunk = 8;
-                const game::MapPosition at(pos);
+                const game::map::MapPosition at(pos);
                 const int x = at.FineX();
                 const int y = at.FineY();
                 game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)plan.word1, chunk); /* 0x41B6F0 */

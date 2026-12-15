@@ -15,7 +15,7 @@
  * 0x4538D0) and the getter (slot 0, 0x453440) stay original.
  */
 #include "game/PlayerTable.hpp"
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/objects/CSettler.hpp"
 #include "game/roles/GoalTable.hpp"
@@ -82,11 +82,11 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
     }
 
     stepRemaining = 0;
-    pos = game::MapPosition::Pack(x, y);
+    pos = game::map::MapPosition::Pack(x, y);
     kind = ObjectKind::Settler;
     word0C = (uint16_t)subType;
 
-    heading = static_cast<game::Heading>(game::CGameType::Current()->random.Next() % 6);
+    heading = static_cast<game::map::Heading>(game::CGameType::Current()->random.Next() % 6);
 
     uint8_t b20 = (uint8_t)(player << 4) | (uint8_t)(byte20 & 0x0F);
     byte20 = b20;
@@ -117,7 +117,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
         }
     }
 
-    int width = game::Landscape::Get().Size();
+    int width = game::map::Landscape::Get().Size();
     ((int16_t *)*(void **)0x00681E08)[width * (int)y + (int)x] = (int16_t)this->id;
     action = game::EntityAction::None;
 
@@ -154,8 +154,8 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
     role = newRole;
     vtbl = CSETTLER_VTBL;
     stepRemaining = 0;
-    pos = game::MapPosition::Pack(x, y);
-    int width = game::Landscape::Get().Size();
+    pos = game::map::MapPosition::Pack(x, y);
+    int width = game::map::Landscape::Get().Size();
     ((int16_t *)*(void **)0x00681E08)[width * (int)y + (int)x] = (int16_t)id;
 
     uint8_t al = (uint8_t)(typeIndex << 4) | (uint8_t)(byte20 & 0xF);

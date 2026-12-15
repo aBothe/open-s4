@@ -19,7 +19,7 @@
  * The initialiser 0x415340 is still original.
  */
 #include "s4.h"
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/AnimalCreate.hpp"
 #include "game/animals/AnimalSpots.hpp"
@@ -62,7 +62,7 @@ bool CAnimalManager::HasNearCell(int test, int x, int y)
 /* 0x415890 (thiscall, three arguments) */
 int CAnimalManager::PlaceAnimal(int x, int y, int kind)
 {
-    int W = game::Landscape::Get().Size();
+    int W = game::map::Landscape::Get().Size();
     if (!CellIsFree(W * y + x))
         return 0;
     /* the creation stays the original's (0x417240): it is not rebuilt yet */
@@ -81,7 +81,7 @@ int CAnimalManager::PlaceAnimal(int x, int y, int kind)
    (flag bit 2 set, free, the id table empty) takes the animal */
 void CAnimalManager::PlaceInBlock(int kind, int blockX, int blockY)
 {
-    int W = game::Landscape::Get().Size();
+    int W = game::map::Landscape::Get().Size();
     int base = (W * blockY + blockX) * 0x10 + 1 + W;
     for (int row = 1; row <= 14; row++) {
         for (int col = 1; col <= 14; col++) {
@@ -98,7 +98,7 @@ void CAnimalManager::PlaceInBlock(int kind, int blockX, int blockY)
 /* 0x4159E0 (thiscall, three arguments) */
 void CAnimalManager::PlaceRandomInBlock(int kind, int blockX, int blockY)
 {
-    int W = game::Landscape::Get().Size();
+    int W = game::map::Landscape::Get().Size();
     int base = (W * blockY + blockX) * 0x10;
 
     /* two draws (each one counts) give the start column and row */
@@ -141,7 +141,7 @@ void CAnimalManager::PlaceRandomInBlock(int kind, int blockX, int blockY)
 /* 0x415D50 (thiscall, three arguments) */
 void CAnimalManager::PlaceNearObjects(int kind, int x, int y)
 {
-    int W = game::Landscape::Get().Size();
+    int W = game::map::Landscape::Get().Size();
     if (CountCellGroups(x, y) <= 2)
         return;
     uint16_t *records = (uint16_t *)0x009A4698; /* 0x14 bytes per cell; the id is the first short */
@@ -173,7 +173,7 @@ void CAnimalManager::PlaceNearObjects(int kind, int x, int y)
     int mx = x1 + (x2 - x1) / 2;
     int my = y1 + (y2 - y1) / 2;
     int cell = W * my + mx;
-    uint8_t *terrain = game::Landscape::Get().Bytes(); /* the map's cells */
+    uint8_t *terrain = game::map::Landscape::Get().Bytes(); /* the map's cells */
     if (CellIsFree(cell) && (terrain[cell * 4 + 1] & 0xF0) == 0x10 && (CELL_FLAGS(cell) & 5) == 0 &&
         CELL_IDS_681E08(cell) == 0)
         PlaceAnimal(mx, my, kind);

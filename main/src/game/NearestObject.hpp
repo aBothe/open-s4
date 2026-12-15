@@ -12,7 +12,7 @@ class ObjectBase;
    first object is the id at 0x732058 + 2 * (arg2 + 6 * arg3) and must have kind 2 or 4. The chain runs through MovingEntity::nextSectorListId (+0x2A)
    of each object. An object is a candidate when the low word of its record at 0x9040FC (by its cell word) equals the one of the
    query cell (col + row * width, the width at 0x6829A8), its predicate (vtable slot 29) is true, and, for mode 1, bit 12 of
-   field14 is set and the predicate is true again. The distance is util::HexDistance(col - x, row - y) from the object's
+   field14 is set and the predicate is true again. The distance is game::map::HexDistance(col - x, row - y) from the object's
    position; the nearest wins (the first one on a tie is kept, initial best 0xFFFF). Returns the object of the best id, or null. */
 ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, int row);
 

@@ -8,7 +8,7 @@
 /* CWalkingCells.cpp - CWalkingCells (CWalkingCells.hpp): 0x51BE00 */
 #include "s4.h"
 #include "game/movement/CWalkingCells.hpp"
-#include "game/BlockList.hpp"
+#include "game/map/BlockList.hpp"
 
 namespace game {
 namespace movement {

@@ -74,7 +74,7 @@ public:
        whether the low nibble of the first dword of the cell's record (the record index of the cell from 0x681DFC, 20 bytes
        each at 0x9040F8) equals the team table value (0x8076DC) at the settler's owner (byte +0x20 >> 4). Only the handler
        (slot 14) calls it. The settler's owner comes from the byte; the comparison is the original's (not checked further). */
-    static bool CellOfOwnerTeam(game::simulation::ObjectBase *settler, game::MapPosition pos);
+    static bool CellOfOwnerTeam(game::simulation::ObjectBase *settler, game::map::MapPosition pos);
 
     /* 0x45DC10 (slot 5, thiscall, one argument: the settler; ret 4): creates the thief task object of the settler's kind
        (0x5257F0 with (0, kind)) and calls its slot 2 with (-1, 0). Returns the object. */

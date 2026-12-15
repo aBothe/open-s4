@@ -1,9 +1,9 @@
-/* game/BlockList.cpp - the list of the 16 x 16 blocks near a position (see BlockList.hpp) */
-#include "game/Landscape.hpp"
+/* game/map/BlockList.cpp - the list of the 16 x 16 blocks near a position (see BlockList.hpp) */
+#include "game/map/Landscape.hpp"
 #include "s4.h"
-#include "game/BlockList.hpp"
-#include "util/HexDistance.hpp"
-#include "game/BlockCell.hpp"
+#include "game/map/BlockList.hpp"
+#include "game/map/HexDistance.hpp"
+#include "game/map/BlockCell.hpp"
 
 namespace game {
 namespace map {
@@ -19,7 +19,7 @@ void BlockList::Collect(int x, int y, int radius)
     const int by = y >> 4;
     const int fx = x & 0xF;
     const int fy = y & 0xF;
-    const int w = game::Landscape::Get().Size() >> 4;
+    const int w = game::map::Landscape::Get().Size() >> 4;
 
     uint32_t bits = 0;
 
@@ -43,7 +43,7 @@ void BlockList::Collect(int x, int y, int radius)
             /* the fine offset of the block's centre from the position, in one axis */
             const int ox = dx == 0 ? fx : (dx > 0 ? dx * 16 : dx * 16 + 15);
             const int oy = dy == 0 ? fy : (dy > 0 ? dy * 16 : dy * 16 + 15);
-            const int distance = util::HexDistance(ox - fx, oy - fy);
+            const int distance = game::map::HexDistance(ox - fx, oy - fy);
             if (distance > radius)
                 bits |= bit;
             if (bits & bit)

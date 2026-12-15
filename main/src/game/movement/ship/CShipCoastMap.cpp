@@ -9,12 +9,12 @@
  * "push edi; push esi" gives (buffer, start edi).
  */
 #include "s4.h"
-#include "game/Landscape.hpp"
-#include "game/MapCell.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/map/MapCell.hpp"
 #include "game/movement/ship/CShipCoastMap.hpp"
 #include "game/movement/WalkTables.hpp"
-#include "game/CellIndex.hpp"
-#include "game/CellKind.hpp"
+#include "game/map/CellIndex.hpp"
+#include "game/map/CellKind.hpp"
 
 namespace game {
 namespace movement {
@@ -29,7 +29,7 @@ static uint8_t CoastByte(uint8_t old)
 /* 0x526710 (cdecl, buffer and row; ret 0): the s cells of the row (row * s) */
 void CShipCoastMap::FillRow(uint8_t *buffer, int row)
 {
-    int s = game::Landscape::Get().Size() + 4;
+    int s = game::map::Landscape::Get().Size() + 4;
     int first = s * row;
     int last = first + s - 1;
     for (int c = first; c <= last; c++)
@@ -39,7 +39,7 @@ void CShipCoastMap::FillRow(uint8_t *buffer, int row)
 /* 0x526750 (cdecl, buffer and start; ret 0): the s cells of a column, from start with step s */
 void CShipCoastMap::FillColumn(uint8_t *buffer, int start)
 {
-    int s = game::Landscape::Get().Size() + 4;
+    int s = game::map::Landscape::Get().Size() + 4;
     int last = start + (s - 1) * s;
     for (int c = start; c <= last; c += s)
         buffer[c] = CoastByte(buffer[c]);
@@ -60,7 +60,7 @@ void CShipCoastMap::FillColumn(uint8_t *buffer, int start)
         else 0xC100. */
 void CShipCoastMap::Build()
 {
-    const int W = game::Landscape::Get().Size();
+    const int W = game::map::Landscape::Get().Size();
     const int s = W + 4;
     int off[61];
     for (int k = 0; k < 61; k++) {
@@ -82,7 +82,7 @@ void CShipCoastMap::Build()
     }
 
     uint8_t *flags = *(uint8_t **)0x00681CF0;
-    const game::Landscape land = game::Landscape::Get();     /* the cell records: the kind is the byte at +1 (MapCell::kind) */
+    const game::map::Landscape land = game::map::Landscape::Get();     /* the cell records: the kind is the byte at +1 (MapCell::kind) */
 
     /* 2. the interior: kind and flags of each cell */
     for (int r = 0; r < W; r++) {
@@ -90,7 +90,7 @@ void CShipCoastMap::Build()
             int c = r * W + k;
             int B = (r + 2) * s + (k + 2);
             uint8_t v;
-            if (game::IsLandKind(land.At(game::CellIndex((uint32_t)c)).kind))
+            if (game::map::IsLandKind(land.At(game::map::CellIndex((uint32_t)c)).kind))
                 v = (flags[c] & 1) ? 0xC2 : 0x42;
             else
                 v = (flags[c] & 2) ? 0xC5 : 0x81;

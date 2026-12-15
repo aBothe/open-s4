@@ -19,7 +19,7 @@
 #include "game/PlayerTable.hpp"
 #include "game/MapVisibility.hpp"
 #include "s4.h"
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "util/SoldierWatch.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CSoundManager.hpp"
@@ -45,7 +45,7 @@ using game::simulation::ObjectBase;
 #include "game/CObjectList.hpp"
 #include "game/objects/MovingEntity.hpp"
 
-using game::Heading;
+using game::map::Heading;
 
 using game::simulation::CObjectList;
 
@@ -210,7 +210,7 @@ static void StepTowards(const int *progress, const int *dx, const int *dy, int *
 static int RenderHeightAt(int x, int y)
 {
     /* a dword per cell, low byte = height */
-    return engine::IGfxEngine::Current()->GetRenderHeight((uint8_t)game::Landscape::Get().Dwords()[y * game::Landscape::Get().Size() + x]);
+    return engine::IGfxEngine::Current()->GetRenderHeight((uint8_t)game::map::Landscape::Get().Dwords()[y * game::map::Landscape::Get().Size() + x]);
 }
 
 static void ViewOnStoredCell()
@@ -228,7 +228,7 @@ void CC_CDECL S4R_UpdateCamera()
         ViewOnStoredCell();
         return;
     }
-    game::MapPosition pos = obj->pos; /* x in the low word, y in the high word */
+    game::map::MapPosition pos = obj->pos; /* x in the low word, y in the high word */
     if (((unsigned)obj->field14 & 0x8000) || !pos) {
         ViewOnStoredCell();
         return;
@@ -257,12 +257,12 @@ void CC_CDECL S4R_UpdateCamera()
         int progress = moving->stepRemaining; /* of the step to the next cell, 0-255 */
         if (progress) {
             switch (moving->heading) { /* the cell the step started from: one step against the heading */
-            case Heading::East:        x--; break;
-            case Heading::SouthEast:   x--; y--; break;
-            case Heading::SouthWest:        y--; break;
-            case Heading::West:       x++; break;
-            case Heading::NorthWest: x++; y++; break;
-            case Heading::NorthEast:       y++; break;
+            case game::map::Heading::East:        x--; break;
+            case game::map::Heading::SouthEast:   x--; y--; break;
+            case game::map::Heading::SouthWest:        y--; break;
+            case game::map::Heading::West:       x++; break;
+            case game::map::Heading::NorthWest: x++; y++; break;
+            case game::map::Heading::NorthEast:       y++; break;
             }
             int h2 = RenderHeightAt(x, y);
             int tx, ty;
@@ -345,9 +345,9 @@ static void TraceSeed()
     unsigned tick = GT_INT(0);
     if (every <= 0 || tick % (unsigned)every != 0)
         return;
-    unsigned size = (unsigned)game::Landscape::Get().Size(), cells = size * size;
+    unsigned size = (unsigned)game::map::Landscape::Get().Size(), cells = size * size;
     const uint8_t  *level = GAME_VAR(const uint8_t *, 0x00681E0C);
-    const uint16_t *word  = ::game::Landscape::Get().ObjectStore();
+    const uint16_t *word  = ::game::map::Landscape::Get().ObjectStore();
     unsigned        sumLevel = 0, sumWord = 0;
     for (unsigned i = 0; i < cells; i++) {
         sumLevel = sumLevel * 31 + level[i];

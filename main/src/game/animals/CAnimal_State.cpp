@@ -37,7 +37,7 @@ void CAnimal::SetRecord(int flag)
 {
     const game::simulation::CEntityTask &rec = task->record;
     if ((int8_t)rec.dir >= 0)
-        heading = static_cast<game::Heading>(rec.dir);
+        heading = static_cast<game::map::Heading>(rec.dir);
     uint32_t f14 = (uint32_t)field14;
     if (rec.visible != 0)
         f14 |= 0x100u;

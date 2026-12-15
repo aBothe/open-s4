@@ -2,7 +2,7 @@
 #include "s4.h"
 #include "game/FlyingEntityBuckets.hpp"
 #include "game/CObjectList.hpp"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 
 namespace game {
 namespace simulation {
@@ -20,7 +20,7 @@ int FlyingEntityBuckets::FindNearest(int owner, int sub, int x, int y, unsigned 
         const uint32_t pos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(object) + 0x18);
         const int objX = static_cast<int>(pos & 0xFFFF);
         const int objY = static_cast<int>(static_cast<int16_t>(pos >> 16));
-        const unsigned distance = static_cast<unsigned>(util::HexDistance(x - objX, y - objY));
+        const unsigned distance = static_cast<unsigned>(game::map::HexDistance(x - objX, y - objY));
         if (distance < bestDistance) {
             const int flags = *reinterpret_cast<const int16_t *>(reinterpret_cast<const uint8_t *>(object) + 0x50);
             if (mask == 0 || (static_cast<int>(mask) & flags) != 0) {

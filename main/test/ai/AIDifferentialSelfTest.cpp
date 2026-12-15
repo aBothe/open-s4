@@ -9,7 +9,7 @@
 #include "s4.h"
 #include "ai/AIDifferentialSelfTest.hpp"
 #include "game/ai/AIMapCells.hpp"
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/CAITaskForce.hpp"
 #include "game/ai/CAIDarkTribe.hpp"
@@ -34,7 +34,7 @@ using Fn51DA40 = int32_t(CC_CDECL *)(int32_t *, int32_t, int32_t, int32_t, uint3
 
 int AIDifferentialSelfTest()
 {
-    const int32_t width = game::Landscape::Get().Size();
+    const int32_t width = game::map::Landscape::Get().Size();
     int failures = 0;
     failures += AIDiffCellPicks();
     failures += AIDiffVisitTests();

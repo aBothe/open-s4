@@ -96,7 +96,7 @@ void IFlyingEntity::UnloadPassengers()
             const int dy = step[1];
 
             /* the new position: the low word gets dx, the high word gets dy, and the low word is not wrapped */
-            const game::MapPosition at(pos);
+            const game::map::MapPosition at(pos);
             const int hi = at.FineY();
             const int lo = at.FineX();
             uint32_t newPos = (uint32_t)(hi + dy) << 16;

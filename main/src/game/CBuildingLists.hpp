@@ -6,7 +6,7 @@
 #include "util/BlockPool.hpp"
 #include "game/BuildingCount.hpp"
 #include "game/BuildingSiteGrid.hpp"
-#include "game/MapPosition.hpp"
+#include "game/map/MapPosition.hpp"
 
 /* CBuildingLists.cpp */
 
@@ -34,7 +34,7 @@ struct CBuildingLists {
     uint8_t          scratchHeights[32][32];                  /* +0x467DB: the wanted heights of a new site (0x426D90) */
     uint8_t          scratchMarks[32][32];                    /* +0x46BDB: the marks of the same square (0x426D90; 0x64 or 0) */
     uint8_t          pad46FDB;
-    game::MapPosition manakopterHalls[kPlayers][kHallsPerPlayer]; /* +0x46FDC: added by 0x428B90 */
+    game::map::MapPosition manakopterHalls[kPlayers][kHallsPerPlayer]; /* +0x46FDC: added by 0x428B90 */
     int32_t          manakopterHallCount[kPlayers];           /* +0x472AC */
     int32_t          manakopterHallTime[kPlayers];            /* +0x472D0: the game's +0x20 value, set by 0x425D50 for a hall */
 

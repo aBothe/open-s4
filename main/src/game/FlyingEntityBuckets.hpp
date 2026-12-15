@@ -19,7 +19,7 @@ public:
     uint32_t counts[18]; /* +0x4C */
 
     /* 0x46F4C0 (thiscall: this is the list; five stack arguments: owner, sub, x, y, mask; ret 0x14): the nearest object of
-       the bucket (owner + 2 * sub, see the header) to the position (x, y): the distance is util::HexDistance of the
+       the bucket (owner + 2 * sub, see the header) to the position (x, y): the distance is game::map::HexDistance of the
        differences to the object's position (the low word of +0x18 is x, the high word y). An object is taken when its
        flags word (+0x50) has a bit of the mask, or when the mask is 0. A nearer object wins; equal distances keep the first.
        Returns the id of the nearest object, or 0 when the bucket is empty or no object is taken. */

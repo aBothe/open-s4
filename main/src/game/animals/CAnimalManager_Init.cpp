@@ -14,7 +14,7 @@
  * same way). Tests 2, 7 and 0xD list the block in cells144 and cells154.
  * The original's SEH frame is not reproduced: nothing in the function throws.
  */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimalQuotas.hpp"
@@ -50,7 +50,7 @@ static uint32_t Packed(int x, int y)
 /* 0x415340 (fastcall) */
 void CAnimalManager::Initialise()
 {
-    int width = game::Landscape::Get().Size();
+    int width = game::map::Landscape::Get().Size();
     cellsX = width >> 4;
     cellsY = width >> 4;
     counter174 = 0;
@@ -90,7 +90,7 @@ void CAnimalManager::Initialise()
                     for (int j = 0; j < 0x10; j++) {
                         int cx = x * 0x10 + i;
                         int cy = y * 0x10 + j;
-                        uint16_t id = ::game::Landscape::Get().ObjectStore()[cy * width + cx];
+                        uint16_t id = ::game::map::Landscape::Get().ObjectStore()[cy * width + cx];
                         if (id == 0)
                             continue;
                         game::simulation::ObjectBase *obj = CObjectList::Instance()[id];

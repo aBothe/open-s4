@@ -19,11 +19,11 @@
  * the cost dword, the parent word at +4, the closed byte at +6, the cost byte at +7), 0x50 the popped tile, A1..A4 the
  * arguments. The original's push instructions shift its esp-relative operands by 4; the offsets here are the frame's own.
  */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/astar/AStarTiling.hpp"
 #include "util/MinHeap.hpp"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 
 namespace game::astar {
 
@@ -46,7 +46,7 @@ uint8_t g_frame[0x81080];
 
 typedef uint32_t(CC_FASTCALL *CostFn)(uint32_t ecx, uint32_t edx);
 
-inline int MapWidth() { return game::Landscape::Get().Size(); }
+inline int MapWidth() { return game::map::Landscape::Get().Size(); }
 inline uint32_t TilePos(uint32_t tile) { return G32(0x00904100 + tile * 20); }
 
 /* The heap object is at frame 0x4105C (its count at +0 is the list count, the items at +4 + 8i: key 0x41060 + 8i, value
@@ -197,7 +197,7 @@ l_after_mode_518A24:
     return TileModeRegs{eax, ecx, edx, edi, ebp};
 }
 
-int AStarTiling::FindPath(game::MapPosition start, game::MapPosition goal, uint8_t *result, unsigned flags)
+int AStarTiling::FindPath(game::map::MapPosition start, game::map::MapPosition goal, uint8_t *result, unsigned flags)
 {
     /* the arguments in the frame: A1 = start, A2 = goal, A3 = result buffer, A4 = flags (the original reads the goal from
        the second argument and the flags from the fourth: see the listing at 0x518760 and 0x518790) */
@@ -332,7 +332,7 @@ int AStarTiling::FindPath(game::MapPosition start, game::MapPosition goal, uint8
     edx -= ecx;
     ecx = FR32(0x18);
     ecx -= eax;
-    dist = static_cast<uint32_t>(util::HexDistance(static_cast<int>(ecx), static_cast<int>(edx)));
+    dist = static_cast<uint32_t>(game::map::HexDistance(static_cast<int>(ecx), static_cast<int>(edx)));
     edx = FR32(0x4105C);
     ecx = G32(0x0081FE38);
     eax = dist << 16;
@@ -458,7 +458,7 @@ l_inner_518BDF:
     edx -= ecx;
     ecx = FR32(0x18);
     ecx -= eax;
-    eax = static_cast<uint32_t>(util::HexDistance(static_cast<int>(ecx), static_cast<int>(edx)));
+    eax = static_cast<uint32_t>(game::map::HexDistance(static_cast<int>(ecx), static_cast<int>(edx)));
     if (static_cast<int32_t>(eax) < static_cast<int32_t>(FR32(0x10))) {
         FR32(0x24) = esi;
         FR32(0x10) = eax;
@@ -583,5 +583,5 @@ l_goal_518EB0:
 
 int CC_CDECL S4R_AStarTiling_FindPath(unsigned start, unsigned goal, uint8_t *result, unsigned flags)
 {
-    return game::astar::AStarTiling::FindPath(game::MapPosition(static_cast<int>(start)), game::MapPosition(static_cast<int>(goal)), result, flags);
+    return game::astar::AStarTiling::FindPath(game::map::MapPosition(static_cast<int>(start)), game::map::MapPosition(static_cast<int>(goal)), result, flags);
 }

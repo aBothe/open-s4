@@ -29,7 +29,7 @@
  * Rebuilt leaves used: game::ai::ObjectWordC, ObjectListKindIs11, ObjectPackedPosition; Landscape::Size() (the width at 0x6829A8).
  */
 #include "s4.h"
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/CAIAgent.hpp"
@@ -167,7 +167,7 @@ uint32_t CC_THISCALL S4R_CAIAgentPioneers_Tick(CAIAgentPioneers *self, uint32_t 
         walk.end = NeighbourEnd();
         walk.key = Dword(owner, 0x104);
 
-        const uint32_t stride = static_cast<uint32_t>(game::Landscape::Get().Size());
+        const uint32_t stride = static_cast<uint32_t>(game::map::Landscape::Get().Size());
         for (;;) {
             const uint32_t cell = stride * static_cast<uint32_t>(self->cacheY) + static_cast<uint32_t>(self->cacheX);
             if (CellRecordLow(cell) == walk.key) {

@@ -7,7 +7,7 @@
  * the goods to a pile of that kind with room; the second part, for the cursors from 0x66E6ED on, at cursor (dy) and cursor - 1
  * (dx) creates a new pile on a free cell. The walk stops when the count is used up or the spiral ends.
  */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/CPileManager.hpp"
 #include "game/objects/CPile.hpp"
@@ -57,7 +57,7 @@ void CPileManager::DepositNear(int x, int y, int value, int count)
 {
     if (count == 0)
         return;
-    const int width = game::Landscape::Get().Size();
+    const int width = game::map::Landscape::Get().Size();
     int remaining = count;
     uintptr_t cursor = kSpiralStart;
     do {
@@ -66,7 +66,7 @@ void CPileManager::DepositNear(int x, int y, int value, int count)
         int tx = x + SpiralByte(cursor + 0xC7);
         if ((unsigned)ty < (unsigned)width && (unsigned)tx < (unsigned)width) {
             int cell = ty * width + tx;
-            uint16_t objWord = ::game::Landscape::Get().ObjectStore()[cell];
+            uint16_t objWord = ::game::map::Landscape::Get().ObjectStore()[cell];
             unsigned pileId = objWord != 0 ? CPile::IdIfPile(objWord) : 0;
             if (pileId != 0) {
                 uint32_t rec = DEP_RECORDS + DEP_CELL_REC[cell] * 20u;
@@ -92,7 +92,7 @@ void CPileManager::DepositNear(int x, int y, int value, int count)
             int tx2 = x + SpiralByte(cursor - 1);
             if ((unsigned)ty2 < (unsigned)width && (unsigned)tx2 < (unsigned)width) {
                 int cell = ty2 * width + tx2;
-                if ((DEP_CELL_FLAGS[cell] & 0x39) == 0 && ::game::Landscape::Get().ObjectStore()[cell] == 0 && DEP_CELL_WORDS[cell] == 0) {
+                if ((DEP_CELL_FLAGS[cell] & 0x39) == 0 && ::game::map::Landscape::Get().ObjectStore()[cell] == 0 && DEP_CELL_WORDS[cell] == 0) {
                     uint32_t rec = DEP_RECORDS + DEP_CELL_REC[cell] * 20u;
                     if (*reinterpret_cast<const uint16_t *>(rec + 4) != 0) {
                         uint32_t v = MappedValue((uint32_t)value, *reinterpret_cast<const uint32_t *>(rec) & 0xF);

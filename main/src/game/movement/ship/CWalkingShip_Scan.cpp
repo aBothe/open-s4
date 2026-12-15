@@ -27,9 +27,9 @@
  * is always reset (the kept target never happens). And the choice divides by the running total, which is 0 when no
  * class equals the minimum; the listing then raises a divide error, the rebuild returns 8 instead (see the comment there).
  */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/ship/CWalkingShip.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -85,7 +85,7 @@ int ShipChoice(CWalking *self, int *cls, int mn)
     uint32_t seed = ShipDraw();
     if (running <= 0) {
         /* the listing divides by the running total here (a divide error when it is 0); the rebuild does not raise it */
-        self->scanTarget = game::MapPosition::None();
+        self->scanTarget = game::map::MapPosition::None();
         return 8;
     }
     uint32_t r = (seed >> 16) % (uint32_t)running;        /* 0x5257C9: div esi */
@@ -93,7 +93,7 @@ int ShipChoice(CWalking *self, int *cls, int mn)
         if ((int)r < cls[k])
             return k;
     }
-    self->scanTarget = game::MapPosition::None();                                /* 0x5257DA */
+    self->scanTarget = game::map::MapPosition::None();                                /* 0x5257DA */
     return 8;
 }
 
@@ -103,8 +103,8 @@ int ShipChoice(CWalking *self, int *cls, int mn)
 int CWalkingShip::Scan(CWalking *self, int pos, int b)
 {
     (void)b;
-    const int W = game::Landscape::Get().Size();
-    game::MapPosition at(pos);
+    const int W = game::map::Landscape::Get().Size();
+    game::map::MapPosition at(pos);
     int y0 = at.FineY();                                  /* signed: the original's sar */
     int x0 = at.FineX();
     int cell0 = y0 * W + x0;
@@ -135,17 +135,17 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
 
     /* 0x525583 to 0x5255A2: with a minimum below the maximum (and a maximum above 0) the call goes to the choice */
     if (minV < maxV && maxV > 0) {
-        self->scanTarget = game::MapPosition::None();                            /* 0x52559B */
+        self->scanTarget = game::map::MapPosition::None();                            /* 0x52559B */
         return ShipChoice(self, cls, minV);
     }
     /* 0x5255A7: the own cell must have bit 12, else no target and no choice */
     if ((SHIP_WORD[cell0] & 0x1000) == 0) {
-        self->scanTarget = game::MapPosition::None();                            /* 0x5255CC, then 0x5257DA */
+        self->scanTarget = game::map::MapPosition::None();                            /* 0x5255CC, then 0x5257DA */
         return 8;
     }
     /* 0x5255B4: fewer than 6 of (blocked + bit 11) neighbours, else no target and no choice */
     if (blocked + bit11 >= 6) {
-        self->scanTarget = game::MapPosition::None();
+        self->scanTarget = game::map::MapPosition::None();
         return 8;
     }
 
@@ -153,10 +153,10 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
     int rec0 = ShipSlotRecord(self, cell0);
     int flags = self->stateFlags;
     if ((flags & SHIP_FLAG_KEEP) == 0)                    /* 0x5255E8 */
-        self->scanTarget = game::MapPosition::None();
+        self->scanTarget = game::map::MapPosition::None();
     self->stateFlags = flags & ~SHIP_FLAG_KEEP;
 
-    const game::MapPosition cand = self->scanTarget;
+    const game::map::MapPosition cand = self->scanTarget;
     int cy = cand.FineY();
     int cx = cand.FineX();
     bool keep = false;
@@ -167,7 +167,7 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
         keep = (SHIP_WORD[cell0] & 0x1000) == 0 && rec > 0 && rec == rec0;
     }
     if (!keep)
-        self->scanTarget = game::MapPosition::None();                            /* 0x525650 */
+        self->scanTarget = game::map::MapPosition::None();                            /* 0x525650 */
 
     /* 0x525657: the spiral search when there is no target */
     if (self->scanTarget.FineY() < 0) {
@@ -194,7 +194,7 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
             }
             if (!ok)
                 continue;
-            self->scanTarget = game::MapPosition::Pack(nx, ny);           /* 0x5256F4 */
+            self->scanTarget = game::map::MapPosition::Pack(nx, ny);           /* 0x5256F4 */
             found = true;
             break;
         }
@@ -203,8 +203,8 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
     }
 
     /* 0x5256FC: the direction of the target; the neighbour in that direction passes slot 5 */
-    const game::MapPosition tgt = self->scanTarget;
-    const game::Heading heading = util::HexDirection(tgt.FineX() - x0, tgt.FineY() - y0);
+    const game::map::MapPosition tgt = self->scanTarget;
+    const game::map::Heading heading = game::map::HexDirection(tgt.FineX() - x0, tgt.FineY() - y0);
     const int dir = static_cast<int>(heading);
     int dirCell = (y0 + SHIP_DIRECTION[2 * dir + 1]) * W + SHIP_DIRECTION[2 * dir] + x0;
     if (self->CallCellFlagClear(dirCell) != 0) {          /* 0x52573E */

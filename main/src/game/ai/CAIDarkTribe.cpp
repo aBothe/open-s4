@@ -17,12 +17,12 @@
 /* game/ai/CAIDarkTribe.cpp - CAIDarkTribe */
 #include "s4.h"
 #include "game/ai/CAIDarkTribe.hpp"
-#include "game/Landscape.hpp"
-#include "game/HexOffset.hpp"
-#include "game/MapSector.hpp"
-#include "game/CTiling.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/map/HexOffset.hpp"
+#include "game/map/MapSector.hpp"
+#include "game/map/CTiling.hpp"
 #include "util/DwordVector.hpp"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 
 using game::ai::CAIDarkTribe;
 
@@ -108,7 +108,7 @@ int32_t CAIDarkTribe::IndexOfValue(uint32_t value) const
 }
 
 /* 0x501350: the entry is flagged when bit 0 of byte +0x27 is set and one of bytes +0x21 to +0x23 is set */
-bool CAIDarkTribe::EntryFlagged(const MapSector *entry)
+bool CAIDarkTribe::EntryFlagged(const map::MapSector *entry)
 {
     if ((entry->flags & 1) == 0)
         return false;
@@ -124,11 +124,11 @@ bool CAIDarkTribe::HasMarkedNeighbour(int32_t x, int32_t y) const
     const int32_t maxX = width;
     const int32_t maxY = height;
     for (int i = 0; i < 6; ++i) {
-        const int32_t cx = x + HexOffset::Neighbours()[i].dx;
-        const int32_t cy = y + HexOffset::Neighbours()[i].dy;
+        const int32_t cx = x + map::HexOffset::Neighbours()[i].dx;
+        const int32_t cy = y + map::HexOffset::Neighbours()[i].dy;
         if (cy < 0 || cy > maxY || cx < 0 || cx > maxX)
             continue;
-        const MapSector *entry = MapSector::Table() + ((cy << 6) + cx);
+        const map::MapSector *entry = map::MapSector::Table() + ((cy << 6) + cx);
         if (!EntryFlagged(entry) && entry->marked != 0)
             return true;
     }
@@ -139,12 +139,12 @@ bool CAIDarkTribe::HasMarkedNeighbour(int32_t x, int32_t y) const
  * has bit 4 set in its cell flag byte (index = y * width + x) */
 uint32_t CAIDarkTribe::NeighbourFlagCount(int32_t x, int32_t y)
 {
-    const uint32_t mapWidth = static_cast<uint32_t>(game::Landscape::Get().Size());
-    const uint8_t *flags = game::Landscape::Get().CellFlags();
+    const uint32_t mapWidth = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uint8_t *flags = game::map::Landscape::Get().CellFlags();
     uint32_t count = 0;
     for (int i = 0; i < 6; ++i) {
-        int32_t dx = HexOffset::Neighbours()[i].dx;
-        int32_t dy = HexOffset::Neighbours()[i].dy;
+        int32_t dx = map::HexOffset::Neighbours()[i].dx;
+        int32_t dy = map::HexOffset::Neighbours()[i].dy;
         uint32_t cx = static_cast<uint32_t>(x + dx);
         uint32_t cy = static_cast<uint32_t>(y + dy);
         if (cx < mapWidth && cy < mapWidth && (flags[cy * mapWidth + cx] & 4) != 0)
@@ -163,8 +163,8 @@ bool CAIDarkTribe::ScanBlockCells(uint32_t blockX, uint32_t blockY, util::DwordV
 
     const uint32_t x0 = blockX * 16;
     const uint32_t y0 = blockY * 16;
-    const uint32_t mapWidth = static_cast<uint32_t>(game::Landscape::Get().Size());
-    const uint8_t *flags = game::Landscape::Get().CellFlags();
+    const uint32_t mapWidth = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uint8_t *flags = game::map::Landscape::Get().CellFlags();
 
     for (int pass = 0; pass < 2; ++pass) {
         for (uint32_t j = 0; j < 16; ++j) {
@@ -186,7 +186,7 @@ bool CAIDarkTribe::ScanBlockCells(uint32_t blockX, uint32_t blockY, util::DwordV
 }
 
 /* 0x501380: the sum of the bytes at +0x21, +0x22 and +0x23 of the entry */
-uint32_t CAIDarkTribe::EntryByteSum(const MapSector *entry)
+uint32_t CAIDarkTribe::EntryByteSum(const map::MapSector *entry)
 {
     return entry->weight[2] + entry->weight[1] + entry->weight[0];
 }
@@ -393,8 +393,8 @@ void CAIDarkTribe::CopyTail(void *vector, uint32_t *dest, uint32_t *begin)
 /* 0x501410 (stdcall, ret 0x14; the first argument is unused): true when (tx, ty) is one of the six neighbour offsets of (x, y) */
 bool CAIDarkTribe::IsNeighbourOffset(int32_t x, int32_t y, int32_t tx, int32_t ty)
 {
-    const HexOffset *offsets = HexOffset::Neighbours();
-    for (int i = 0; i < HexOffset::kNeighbourCount; ++i) {
+    const map::HexOffset *offsets = map::HexOffset::Neighbours();
+    for (int i = 0; i < map::HexOffset::kNeighbourCount; ++i) {
         if (x + offsets[i].dx == tx && y + offsets[i].dy == ty)
             return true;
     }
@@ -600,7 +600,7 @@ void CAIDarkTribe::VisitCell(uint32_t packed)
     const int32_t y = static_cast<int32_t>(packed) >> 16;
     if (static_cast<int32_t>(x) >= width || y < 0 || y >= height)
         return;
-    MapSector *cell = MapSector::At(x, static_cast<uint32_t>(y));
+    map::MapSector *cell = map::MapSector::At(x, static_cast<uint32_t>(y));
     if (cell->marked != 0) {
         if (!CellHasWord(packed)) {
             const uint64_t record = packed;
@@ -638,7 +638,7 @@ uint64_t CAIDarkTribe::VisitFlagged(uint32_t packed, uint32_t flagArg)
     const int32_t y = static_cast<int32_t>(packed) >> 16;
     if (x >= width || y < 0 || y >= height)
         return 0;
-    MapSector *cell = MapSector::At(static_cast<uint32_t>(x), static_cast<uint32_t>(y));
+    map::MapSector *cell = map::MapSector::At(static_cast<uint32_t>(x), static_cast<uint32_t>(y));
 
     if (static_cast<uint8_t>(flagArg) == 0) {
         if (!CellHasWord(packed) || cell->marked != 0)
@@ -669,11 +669,11 @@ uint64_t CAIDarkTribe::VisitFlagged(uint32_t packed, uint32_t flagArg)
 
     /* the six neighbours, in the table order (dx, dy pairs), both bounds inclusive */
     for (uint32_t k = 0; k < 6; ++k) {
-        const int32_t nx = HexOffset::Neighbours()[k].dx + x;
-        const int32_t ny = HexOffset::Neighbours()[k].dy + y;
+        const int32_t nx = map::HexOffset::Neighbours()[k].dx + x;
+        const int32_t ny = map::HexOffset::Neighbours()[k].dy + y;
         if (ny < 0 || ny > height || nx < 0 || nx > width)
             continue;
-        if (CTiling::Current()->AcceptsNeighbour(x, y, nx, ny))
+        if (map::CTiling::Current()->AcceptsNeighbour(x, y, nx, ny))
             VisitCell((static_cast<uint32_t>(ny) << 16) + static_cast<uint32_t>(nx));
     }
 
@@ -727,7 +727,7 @@ uint32_t CAIDarkTribe::Slot2Search(uint32_t packed, util::DwordVector &vec)
         }
     }
 
-    MapSector *cell = MapSector::At(static_cast<uint32_t>(cx), static_cast<uint32_t>(cy));
+    map::MapSector *cell = map::MapSector::At(static_cast<uint32_t>(cx), static_cast<uint32_t>(cy));
     if (EntryByteSum(cell) != 0 && ScanBlockCells(static_cast<uint32_t>(cx), static_cast<uint32_t>(cy), &vec)) {
         for (uint32_t *p = vec.first; p != nullptr && p != vec.last; ++p) {
             const uint32_t cand = *p;
@@ -746,7 +746,7 @@ uint32_t CAIDarkTribe::Slot2Search(uint32_t packed, util::DwordVector &vec)
         const int32_t by = static_cast<int32_t>(b) >> 16;
         if (!IsNeighbourOffset(cx, cy, static_cast<int32_t>(bx), by))
             continue;
-        MapSector *entry = MapSector::At(bx, static_cast<uint32_t>(by));
+        map::MapSector *entry = map::MapSector::At(bx, static_cast<uint32_t>(by));
         if (EntryByteSum(entry) == 0)
             continue;
         if (!ScanBlockCells(bx, static_cast<uint32_t>(by), &vec))
@@ -820,7 +820,7 @@ uint64_t CAIDarkTribe::Slot6(int32_t x, int32_t y, uint32_t flagArg)
     if (static_cast<int32_t>(counts[index]) > 0x10)
         return VisitFlagged(block, flagArg);
 
-    const MapSector *cell = MapSector::At(static_cast<uint32_t>(cx), static_cast<uint32_t>(cy));
+    const map::MapSector *cell = map::MapSector::At(static_cast<uint32_t>(cx), static_cast<uint32_t>(cy));
     if (EntryFlagged(cell))
         return static_cast<uint64_t>((static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cell)) & 0xFFFFFF00u) | 1u);
     return VisitFlagged(block, flagArg);
@@ -842,7 +842,7 @@ int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfValue(void *self, uint32_t value) { r
 bool CC_STDCALL S4R_CAIDarkTribe_EntryFlagged(void *self, const void *entry)
 {
     (void)self;
-    return CAIDarkTribe::EntryFlagged(static_cast<const game::MapSector *>(entry));
+    return CAIDarkTribe::EntryFlagged(static_cast<const game::map::MapSector *>(entry));
 }
 
 /* 0x5019D0 (cdecl, three arguments first, last, dest): copies the dwords of [first, last) to dest; returns the end of the copy */
@@ -923,7 +923,7 @@ bool CC_STDCALL S4R_CAIDarkTribe_IsNeighbourOffset_501410(uint32_t unusedA, int3
 uint32_t CC_STDCALL S4R_CAIDarkTribe_EntryByteSum(void *unused, const uint8_t *entry)
 {
     (void)unused;
-    return CAIDarkTribe::EntryByteSum(reinterpret_cast<const game::MapSector *>(entry));
+    return CAIDarkTribe::EntryByteSum(reinterpret_cast<const game::map::MapSector *>(entry));
 }
 
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfId(void *self, uint32_t value) { return Tribe(self)->IndexOfId(value); }

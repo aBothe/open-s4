@@ -1,9 +1,9 @@
 /* game/NearestObject.cpp - 0x4BB900 (see the header). Unverified in the original, recorded here and in the README row: when the chain
    reaches a null id or an object of the wrong kind, the original reads the link (+0x2A) of address 0 (or of the object before the
    check) and would fault; this rebuild stops the search there and returns the best candidate so far. */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "msvc6.h"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/CSettlers.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/objects/ObjectKind.hpp"
@@ -34,7 +34,7 @@ bool Predicate(ObjectBase *obj)
 /* 0x4BB900 (cdecl, five arguments; ret 0) */
 ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, int row)
 {
-    const int32_t width = game::Landscape::Get().Size();
+    const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t *cells = *reinterpret_cast<uint16_t *const *>(0x00681DFC);
 
     /* the query cell's key: the low word of the 20-byte record of its cell word */
@@ -73,7 +73,7 @@ ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, i
             if (accept) {
                 const int32_t x = static_cast<int32_t>(cur->pos.x);
                 const int32_t y = static_cast<int32_t>(cur->pos.y);
-                const int32_t d = util::HexDistance(col - x, row - y);
+                const int32_t d = game::map::HexDistance(col - x, row - y);
                 if (d < best) {
                     best = d;
                     bestId = id;

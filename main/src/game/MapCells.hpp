@@ -3,7 +3,7 @@
 #define S4R_MAPCELLS_HPP
 
 #include "msvc6.h"
-#include "game/CellIndex.hpp"
+#include "game/map/CellIndex.hpp"
 
 namespace game::simulation {
 
@@ -11,7 +11,7 @@ class ObjectBase;
 
 /* the object on a cell: the cell's id in the object store (Landscape::ObjectStore) indexes the object table (0x738A4C).
    Returns null when the cell has no object (id 0). */
-ObjectBase *ObjectOnCell(CellIndex cell);
+ObjectBase *ObjectOnCell(map::CellIndex cell);
 
 /* 0x40fc80: whether the object on a map cell is a deco object (kind DecoObject, 0x20) with its word at +0x0C in 0xC1..0xD0
  * (the meaning of the range is not known). */

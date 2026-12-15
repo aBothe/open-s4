@@ -6,12 +6,12 @@
 #ifndef S4R_ROLECONSTANTS_HPP
 #define S4R_ROLECONSTANTS_HPP
 
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 
 /* game globals */
-#define ROLE_MAP_SIZE      (::game::Landscape::Get().Size())   /* the map is square: size x size cells */
+#define ROLE_MAP_SIZE      (::game::map::Landscape::Get().Size())   /* the map is square: size x size cells */
 #define ROLE_MAP_FLAGS     GAME_VAR(uint8_t *, 0x00681CF0)     /* one byte per cell, index = y * Landscape::Size() + x */
 #define ROLE_GOAL_OBJECT   GAME_VAR(void *, 0x00A32A24)        /* the GoalTable object (0x4742F0's ecx) */
 #define ROLE_MANAGER_OBJ   GAME_VAR(void *, 0x0062C8DC)        /* the manager whose slot 7 is called on a pioneer's goal */

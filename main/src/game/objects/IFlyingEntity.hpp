@@ -7,7 +7,7 @@
 #include "msvc6.h"
 #include "game/objects/FlyingPassenger.hpp"
 #include "game/FlyingPassengerList.hpp"
-#include "game/Heading.hpp"
+#include "game/map/Heading.hpp"
 
 namespace game::simulation {
 
@@ -19,7 +19,7 @@ public:
     char pad1C[0x34];                           /* +0x1C */
     uint16_t flags;                             /* +0x50: flags word; AddPassenger clears 0x02, sets 0x04, and sets 0x08 when the
                                                    three words below are zero */
-    game::Heading heading;                      /* +0x52: where it faces (UnloadPassengers: (heading + 3) % 6, the byte signed) */
+    game::map::Heading heading;                      /* +0x52: where it faces (UnloadPassengers: (heading + 3) % 6, the byte signed) */
     char pad53[0x0D];                           /* +0x53 */
     FlyingPassengerList passengers;             /* +0x60: the passenger list (the allocator byte at +0x60, _First at +0x64) */
     char pad70[0x08];                           /* +0x70 */

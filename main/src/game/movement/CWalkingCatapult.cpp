@@ -1,5 +1,5 @@
 /* CWalkingCatapult.cpp - CWalkingCatapult (CWalking.hpp): 0x524F00, its overrides 0x524F40, 0x524F80, 0x524FA0, 0x525040, 0x525070 */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/movement/CWalkingCatapult.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -48,7 +48,7 @@ int CWalkingCatapult::CellClosed(CWalking *self, int cell)
 {
     (void)self;
     uint32_t c = (uint32_t)cell;
-    uint32_t w = (uint32_t)game::Landscape::Get().Size();
+    uint32_t w = (uint32_t)game::map::Landscape::Get().Size();
     uint32_t cells[7] = { c, c + 1, c + w + 1, c + w, c - 1, c - w - 1, c - w };
     for (int i = 0; i < 7; i++) {
         uint32_t x = cells[i];

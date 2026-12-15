@@ -25,7 +25,7 @@ namespace movement {
 static int SearchOn(uintptr_t object, int start, int goal, uint8_t *out)
 {
     game::astar::CAStar64 *search = reinterpret_cast<game::astar::CAStar64 *>(object);
-    return search->Search(game::MapPosition(start), game::MapPosition(goal), out) ? 1 : 0;
+    return search->Search(game::map::MapPosition(start), game::map::MapPosition(goal), out) ? 1 : 0;
 }
 
 }

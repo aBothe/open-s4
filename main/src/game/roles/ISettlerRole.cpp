@@ -7,7 +7,7 @@
  */
 
 /* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40 */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/objects/ObjectBase.hpp"
@@ -214,7 +214,7 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const game::
 
     /* the heading, when the record's +6 is not negative (signed compare, as the original's jl) */
     if ((int8_t)record.dir >= 0)
-        MovingOf(settler).heading = static_cast<game::Heading>(record.dir);
+        MovingOf(settler).heading = static_cast<game::map::Heading>(record.dir);
 
     /* the 0x100 flag of the settler, by the record's byte +0x14 */
     if (record.visible != 0)
@@ -248,7 +248,7 @@ void ISettlerRole::SetCursor(game::simulation::ObjectBase *settler, const game::
 /* 0x459000 (thiscall, four arguments: the settler, x, y, the flag (unused); ret 0x10). The position is (y << 16) + x. */
 void ISettlerRole::SetTargetPos(game::simulation::ObjectBase *settler, int x, int y)
 {
-    SetTarget(settler, game::MapPosition::Pack(x, y));
+    SetTarget(settler, game::map::MapPosition::Pack(x, y));
 }
 
 /* the settler's walk (0x479FD0): the settler is a MovingEntity, its walker is at +0x54 */
@@ -279,10 +279,10 @@ void ISettlerRole::SetWord22(uint16_t value)
    its flag byte is taken: +0x1C gets (ny << 16) + nx and the result is true. Otherwise false, and +0x1C is not written. */
 bool ISettlerRole::FindCellNear(const game::simulation::ObjectBase *from, int index)
 {
-    const MapPosition at = from->pos;
+    const map::MapPosition at = from->pos;
     const int startX = (uint16_t)at.FineX();
     const int startY = at.FineY();
-    const int width = game::Landscape::Get().Size();
+    const int width = game::map::Landscape::Get().Size();
     const int low = *(const uint16_t *)(0x0066E5B8 + index * 4);
     const int high = *(const uint16_t *)(0x0066E5BE + index * 4);
     const uint32_t *records = (const uint32_t *)0x009040FC;
@@ -405,8 +405,8 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
 
     if (targetPos != 0) {
         /* the cell index: the signed y times the map width, plus x (the low word) */
-        game::MapPosition at(targetPos);
-        int cell = game::Landscape::Get().Fine(at);
+        game::map::MapPosition at(targetPos);
+        int cell = game::map::Landscape::Get().Fine(at);
         SETTLER_CELL_FLAGS[cell] &= 0xDF;
     }
 
@@ -544,7 +544,7 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
     if (rec.value > 0 && rec.flag == walkByte) {
         /* the chance: 100 always, else the roll must not be above the chance (IBuildingRole's ChanceHit) */
         if (rec.kind == 100 || !((int)rec.kind < crt_rand() % 100)) {
-            game::MapPosition at(settler->pos);
+            game::map::MapPosition at(settler->pos);
             int x = at.FineX();
             int y = at.FineY();
             void *view = ROLE_VIEW_OBJ;
@@ -866,8 +866,8 @@ void ISettlerRole::BaseStepBody(game::simulation::ObjectBase *settler)
     MovingOf(settler).stepRemaining = 0xFF;
     duration = 9;
     if (settler->word0C == STEP_JOB_WALK_A || settler->word0C == STEP_JOB_WALK_B) {
-        const game::MapPosition at(settler->pos);
-        const int cell = at.FineY() * game::Landscape::Get().Size() + (uint16_t)at.FineX();
+        const game::map::MapPosition at(settler->pos);
+        const int cell = at.FineY() * game::map::Landscape::Get().Size() + (uint16_t)at.FineX();
         const unsigned kind = SETTLER_STEP_CELLS[cell] & 7;
         if (kind == 1) {
             duration = 8;

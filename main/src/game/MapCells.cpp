@@ -13,15 +13,15 @@
 #include "s4.h"
 #include "game/MapCells.hpp"
 #include "game/CObjectList.hpp"
-#include "game/Landscape.hpp"
-#include "game/CellIndex.hpp"
+#include "game/map/Landscape.hpp"
+#include "game/map/CellIndex.hpp"
 #include "game/objects/ObjectKind.hpp"
 
 namespace game::simulation {
 
-ObjectBase *ObjectOnCell(CellIndex cell)
+ObjectBase *ObjectOnCell(map::CellIndex cell)
 {
-    uint16_t id = Landscape::Get().ObjectStore()[static_cast<uint32_t>(cell)];
+    uint16_t id = map::Landscape::Get().ObjectStore()[static_cast<uint32_t>(cell)];
     if (id == 0)
         return nullptr;
     return CObjectList::Instance()[id];
@@ -30,7 +30,7 @@ ObjectBase *ObjectOnCell(CellIndex cell)
 /* 0x40fc80 */
 bool CC_STDCALL S4R_CellObjectInRange(int cell)
 {
-    ObjectBase *obj = ObjectOnCell(CellIndex(static_cast<uint32_t>(cell)));
+    ObjectBase *obj = ObjectOnCell(map::CellIndex(static_cast<uint32_t>(cell)));
     if (obj == nullptr)
         return false;
     if (obj->kind != ObjectKind::DecoObject)

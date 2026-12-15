@@ -26,9 +26,9 @@
  * whose result changes nothing but the generator's state; the flag 0x20000 branch of DEFAULT compares against 2, which
  * the classes never hold, so that branch is dead in practice (kept as written).
  */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/WalkTables.hpp"
 #include "game/CGameType.hpp"
@@ -169,10 +169,10 @@ static int ScanDefault(CWalking *w, int *cls, int nC4, int nC1, int nB, int b, i
 }
 
 /* 0x524700 (thiscall, two arguments: pos, b; ret 8) */
-int CWalking::Scan(game::MapPosition pos, int b)
+int CWalking::Scan(game::map::MapPosition pos, int b)
 {
-    const int W = game::Landscape::Get().Size();
-    game::MapPosition at(pos);
+    const int W = game::map::Landscape::Get().Size();
+    game::map::MapPosition at(pos);
     int x0 = at.FineX();
     int y0 = at.FineY();                                  /* signed: the original's sar */
     int cell0 = y0 * W + x0;
@@ -257,7 +257,7 @@ int CWalking::Scan(game::MapPosition pos, int b)
     int tgt = ScanTarget(this);
     int tx = tgt & 0xFFFF;
     int ty = tgt >> 16;
-    int dir = static_cast<int>(util::HexDirection(tx - x0, ty - y0));
+    int dir = static_cast<int>(game::map::HexDirection(tx - x0, ty - y0));
     int prevIdx = dir == 0 ? 5 : dir - 1;                 /* the ring index before dir */
     int idx;
     if (cls[dir] < cls[prevIdx]) {                        /* 0x524981 */
@@ -277,5 +277,5 @@ int CWalking::Scan(game::MapPosition pos, int b)
 
 int CC_THISCALL S4R_CWalkingBase_Scan(game::movement::CWalking *self, int pos, int b)
 {
-    return self->Scan(game::MapPosition(pos), b);
+    return self->Scan(game::map::MapPosition(pos), b);
 }

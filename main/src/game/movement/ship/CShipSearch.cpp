@@ -11,7 +11,7 @@
  *    search's result.
  * Names are by use; verified by reading only (the walk save does not reach the ship search's registry branches).
  */
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/movement/ship/CShipSearch.hpp"
 #include "game/movement/WalkTables.hpp"
@@ -25,7 +25,7 @@ namespace movement {
 namespace ship {
 
 /* 0x526D90 */
-int CShipSearch::RemoveAndRecompute(game::MapPosition cell)
+int CShipSearch::RemoveAndRecompute(game::map::MapPosition cell)
 {
     if (CShipRegistryLeaves::RemoveCell(cell) == 0)
         return 0;
@@ -34,9 +34,9 @@ int CShipSearch::RemoveAndRecompute(game::MapPosition cell)
 }
 
 /* 0x526CF0 */
-int CShipSearch::RegisterAndMark(game::MapPosition cell)
+int CShipSearch::RegisterAndMark(game::map::MapPosition cell)
 {
-    int W = game::Landscape::Get().Size();
+    int W = game::map::Landscape::Get().Size();
     int c = (int)cell.y * W + (int)cell.x;
     uint16_t *words = *(uint16_t **)0x00A094C8;
     if ((words[c] & 0xCB00) != 0xC000)
@@ -48,7 +48,7 @@ int CShipSearch::RegisterAndMark(game::MapPosition cell)
 }
 
 /* 0x525490 */
-int CShipSearch::Search(game::MapPosition start, game::MapPosition goal, uint8_t *out)
+int CShipSearch::Search(game::map::MapPosition start, game::map::MapPosition goal, uint8_t *out)
 {
     RemoveAndRecompute(start);
     int ok = CAStar64Ship::Instance().Search(start, goal, out) ? 1 : 0;
@@ -63,14 +63,14 @@ int CShipSearch::Search(game::MapPosition start, game::MapPosition goal, uint8_t
 int CC_THISCALL S4R_CWalkingShip_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out)
 {
     (void)self;
-    return game::movement::ship::CShipSearch::Search(game::MapPosition(start), game::MapPosition(goal), out);
+    return game::movement::ship::CShipSearch::Search(game::map::MapPosition(start), game::map::MapPosition(goal), out);
 }
 
 int CC_CDECL S4R_ShipSearch_RemoveAndRecompute(uint32_t cell)
 {
-    return game::movement::ship::CShipSearch::RemoveAndRecompute(game::MapPosition(cell));
+    return game::movement::ship::CShipSearch::RemoveAndRecompute(game::map::MapPosition(cell));
 }
 int CC_CDECL S4R_ShipSearch_RegisterAndMark(uint32_t cell)
 {
-    return game::movement::ship::CShipSearch::RegisterAndMark(game::MapPosition(cell));
+    return game::movement::ship::CShipSearch::RegisterAndMark(game::map::MapPosition(cell));
 }

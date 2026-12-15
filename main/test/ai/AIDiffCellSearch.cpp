@@ -10,9 +10,9 @@
 #include "ai/OriginalBytes.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/AIConstants.hpp"
-#include "game/BlockList.hpp"
+#include "game/map/BlockList.hpp"
 #include "game/CObjectList.hpp"
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game::ai {
 
@@ -41,7 +41,7 @@ int ChainHeadPositions(uint32_t *out, int max)
 
 int TestCellSearch51CAE0()
 {
-    const int32_t width = game::Landscape::Get().Size();
+    const int32_t width = game::map::Landscape::Get().Size();
     uint32_t positions[256];
     const int live = ChainHeadPositions(positions, 256);
 

@@ -17,7 +17,7 @@
 /* game/ai/CAIShaman.cpp - CAIShaman: the shaman's searches (slots 0 to 3) */
 #include "s4.h"
 #include "game/ai/CAIShaman.hpp"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 #include "util/CRandom.hpp"
 #include "game/CBuildingLists.hpp"
 #include "game/ai/AIMapCells.hpp"
@@ -100,7 +100,7 @@ bool CC_THISCALL S4R_CAIShaman_SearchByMask(void *self, uint32_t kind, uint32_t 
  * 0x5143C0 (slot 2, thiscall with three stack arguments, ret 0xC; the object is not read): the nearest object of a kind to
  * the position (*x0, *y0). The first object is the first id of the cell's record, its node's link for the kind (0x49A9A0), and
  * it must be of type 0x10 (byte +0xA). The chain runs through the id at +0x2A of each object. For each object: its distance
- * from the position is util::HexDistance of its x (low word of +0x18) and y (high word, signed) differences; the object is kept
+ * from the position is game::map::HexDistance of its x (low word of +0x18) and y (high word, signed) differences; the object is kept
  * when that distance is below the best (initially 0xFFFFFF) and its byte +0x45 is above its byte +0x46; the kept object's id
  * is the id at +8. When an id was kept, its position is written to *x0 (low word) and *y0 (high word, signed) and the id is
  * returned; otherwise 0 is returned and nothing is written.
@@ -132,7 +132,7 @@ uint32_t CC_THISCALL S4R_CAIShaman_NearestObject(void *self, int32_t *x0p, int32
         uint32_t pos = *reinterpret_cast<const uint32_t *>(cur + 0x18);
         int32_t dx = static_cast<int32_t>(pos & 0xFFFF) - x0;
         int32_t dy = (static_cast<int32_t>(pos) >> 16) - y0;
-        int32_t distance = util::HexDistance(dx, dy);
+        int32_t distance = game::map::HexDistance(dx, dy);
         if (distance < bestDistance && cur[0x45] > cur[0x46]) {
             bestDistance = distance;
             found = *reinterpret_cast<const uint16_t *>(cur + 8);

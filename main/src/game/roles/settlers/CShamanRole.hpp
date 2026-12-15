@@ -112,7 +112,7 @@ public:
     int32_t  goalFlyingId;    /* +0x64: the id of the goal flying entity (0 when none); set to 0 by the constructor */
     int32_t  goalFlyingSerial;/* +0x68: the serial the goal entity had when it was chosen; set to 0 by the constructor */
     int32_t  goalState;       /* +0x6C: -1 when no goal; set to the global at 0x731DD8 by the constructor */
-    game::MapPosition pos;     /* +0x70: the goal position (game/MapPosition.hpp); set to 0 by the constructor. Hides ISettlerRole::pos (+0x18) inside this class */
+    game::map::MapPosition pos;     /* +0x70: the goal position (game/MapPosition.hpp); set to 0 by the constructor. Hides ISettlerRole::pos (+0x18) inside this class */
 };
 
 static_assert(sizeof(CShamanRole) == 0x74, "the shaman object is 0x74 bytes");

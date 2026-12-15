@@ -5,7 +5,7 @@
  * CURRENT and WORLD parts.
  */
 #include "s4.h"
-#include "game/Landscape.hpp"
+#include "game/map/Landscape.hpp"
 #include "util/GameHeap.hpp"
 #include "game/savegame/SaveGameWriter.hpp"
 
@@ -67,7 +67,7 @@ bool SaveGameWriter::SaveCurrent()
  * through; this rebuild does not, so it leaks on a failed write (as WriteObjectChunk does). */
 bool SaveGameWriter::SaveWorld()
 {
-    unsigned size  = (unsigned)game::Landscape::Get().Size();
+    unsigned size  = (unsigned)game::map::Landscape::Get().Size();
     unsigned cells = size * size;
     unsigned char *flags = util::NewBytes<unsigned char>(cells);
     memset(flags, 0, cells);
@@ -82,13 +82,13 @@ bool SaveGameWriter::SaveWorld()
         game_delete(flags);
 
     void *arr;
-    if ((arr = game::Landscape::Get().Bytes()) != 0)
+    if ((arr = game::map::Landscape::Get().Bytes()) != 0)
         file_->WriteChunk(0xC8, 0, cells * 4, arr, 0);
     if ((arr = GAME_VAR(void *, 0x00681CF0)) != 0)
         file_->WriteChunk(0xCD, 0, cells, arr, 0);
     if ((arr = GAME_VAR(void *, 0x00681E08)) != 0)
         file_->WriteChunk(0xCA, 0, cells * 2, arr, 0);
-    if ((arr = ::game::Landscape::Get().ObjectStore()) != 0)
+    if ((arr = ::game::map::Landscape::Get().ObjectStore()) != 0)
         file_->WriteChunk(0xC9, 0, cells * 2, arr, 0);
     if ((arr = GAME_VAR(void *, 0x00681E0C)) != 0)
         file_->WriteChunk(0xCF, 0, cells, arr, 0);

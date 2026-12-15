@@ -25,7 +25,7 @@
 #include "game/CSettlers.hpp"
 #include "game/roles/CEventHelper.hpp"
 #include "game/CSelection.hpp"
-#include "util/HexDistance.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/CGameType.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
@@ -194,8 +194,8 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
     case PRIEST_STATE_WALK: {
         /* 0x45233F: the walk on: the position moves by the (x, y) offset of the role; then the distance check */
         MovingOf(settler).frame = 1;
-        const game::MapPosition at(targetPos);
-        int newPos = game::MapPosition::Pack(at.FineX() + stepX, at.FineY() + stepY);
+        const game::map::MapPosition at(targetPos);
+        int newPos = game::map::MapPosition::Pack(at.FineX() + stepX, at.FineY() + stepY);
         targetPos = newPos;
         game::roles::ISettlerRole::WalkSettler(settler, newPos, 0);
         state = 6;
@@ -203,7 +203,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
 
         if (target3C != -1) {
             int threshold = ORIG_4B6D30(settler->byte20 & 0xF, target3C);
-            game::MapPosition here(targetPos);
+            game::map::MapPosition here(targetPos);
             int dx = here.FineX() - settler->pos.FineX();
             int dy = here.FineY() - settler->pos.FineY();
             if (S4R_HexDistance(dx, dy) <= threshold) {
@@ -245,10 +245,10 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         if (ok) {
             MovingOf(settler).action = game::EntityAction::InPlace;
             settler->RegisterForLogicUpdate((int)(uint8_t)frames);
-            game::MapPosition here(targetPos);
+            game::map::MapPosition here(targetPos);
             int dx = here.FineX() - settler->pos.FineX();
             int dy = here.FineY() - settler->pos.FineY();
-            MovingOf(settler).heading = static_cast<game::Heading>(ORIG_51BAC0(dx, dy));
+            MovingOf(settler).heading = static_cast<game::map::Heading>(ORIG_51BAC0(dx, dy));
         } else {
             game::roles::GoalTable::SendOwnGoal(settler);
         }

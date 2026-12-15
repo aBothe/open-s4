@@ -12,11 +12,11 @@ namespace ship {
 class CShipSearch {
 public:
     /* 0x526D90 (cdecl; returns 1 when the cell was removed and its coast recomputed) */
-    static int RemoveAndRecompute(game::MapPosition cell);
+    static int RemoveAndRecompute(game::map::MapPosition cell);
     /* 0x526CF0 (cdecl; returns 1 when the cell was registered and marked) */
-    static int RegisterAndMark(game::MapPosition cell);
+    static int RegisterAndMark(game::map::MapPosition cell);
     /* 0x525490 (the search; returns 1 when a path is found) */
-    static int Search(game::MapPosition start, game::MapPosition goal, uint8_t *out);
+    static int Search(game::map::MapPosition start, game::map::MapPosition goal, uint8_t *out);
 };
 
 }
