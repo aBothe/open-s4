@@ -1,8 +1,8 @@
 /* game/ai/CAIPlayerSlotTable.hpp - the AI's player slots, the static object at 0x805F48: 9 slots of 0x17C bytes, each with
    a kind (0..3), a dword and four rows of 23 dwords; the slot points at the row of its kind. The defaults of the rows are
    the table at 0x806DA0. No RTTI: the class name is a guess from its job. Rebuilt: the reset of all slots (0x50F590) and of
-   one (0x50F430), the load (0x50F5B0) with the load of one slot (0x50F470), and the save (0x50F630) with the save of one
-   slot (0x50F540). */
+   one (0x50F430), the load (0x50F5B0) with the load of one slot (0x50F470), the save (0x50F630) with the save of one
+   slot (0x50F540), and the initialisation of the default rows (0x50FE40, InitDefaultRows). */
 #ifndef S4R_CAIPLAYERSLOTTABLE_HPP
 #define S4R_CAIPLAYERSLOTTABLE_HPP
 
@@ -38,6 +38,10 @@ public:
     void Reset();                               /* 0x50F590 (ret 0) */
     void Load(io::stream::CMemStream &stream);  /* 0x50F5B0 (ret 4) */
     void Save(io::stream::CMemStream &stream);  /* 0x50F630 (ret 4) */
+
+    /* 0x50FE40 (ret 0): fills the default rows at 0x806DA0 from the 23 columns of the table at 0x5F6D48 (see the .cpp).
+       Only CAIScripting slot 0 calls it. */
+    static void InitDefaultRows();
 };
 
 static_assert(offsetof(CAIPlayerSlotTable::Slot, current) == 0x08, "CAIPlayerSlotTable::Slot layout");
@@ -51,6 +55,7 @@ void CC_THISCALL S4R_CAIPlayerSlotTable_SlotSave(CAIPlayerSlotTable::Slot *self,
 void CC_THISCALL S4R_CAIPlayerSlotTable_Reset(CAIPlayerSlotTable *self);                                           /* 0x50F590 */
 void CC_THISCALL S4R_CAIPlayerSlotTable_Load(CAIPlayerSlotTable *self, io::stream::CMemStream *stream);            /* 0x50F5B0 */
 void CC_THISCALL S4R_CAIPlayerSlotTable_Save(CAIPlayerSlotTable *self, io::stream::CMemStream *stream);            /* 0x50F630 */
+void CC_CDECL S4R_CAIPlayerSlotTable_InitDefaultRows(void);                                                       /* 0x50FE40 */
 
 }
 

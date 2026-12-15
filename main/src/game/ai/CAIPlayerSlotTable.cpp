@@ -12,9 +12,37 @@ constexpr uintptr_t kDefaultRows = 0x00806DA0; /* 4 rows of 23 dwords: what a re
 constexpr uint32_t  kDefaultKind = 2;
 constexpr uint32_t  kSaveTag = 0xA5967720;
 
+constexpr uintptr_t kColumnTable = 0x005F6D48; /* 23 columns of {source, min, max}, 12 bytes each */
+
+/* one column of the table at 0x5F6D48: source is a Source (0 for none), the values are clamped to [min, max] */
+struct Column {
+    uint32_t source;
+    int32_t  min;
+    int32_t  max;
+};
+
+/* what a column's source holds: +0x00 and +0x04 are not read by the defaults */
+struct Source {
+    uint32_t pad00;
+    uint32_t pad04;
+    int32_t  row1;  /* +0x08 */
+    int32_t  row2;  /* +0x0C */
+    int32_t  row3;  /* +0x10 */
+};
+
 const uint32_t *DefaultRow(int row)
 {
     return reinterpret_cast<const uint32_t *>(kDefaultRows) + row * game::ai::CAIPlayerSlotTable::kRowLength;
+}
+
+/* the value clamped to [min, max]: below min is min, else above max is max (the order of the original) */
+int32_t Clamp(int32_t value, int32_t min, int32_t max)
+{
+    if (value < min)
+        return min;
+    if (value > max)
+        return max;
+    return value;
 }
 }
 
@@ -62,6 +90,27 @@ void CAIPlayerSlotTable::Slot::Save(CMemStream &stream)
     }
 }
 
+/* 0x50FE40 (ret 0): the default rows. Column i of the four rows comes from entry i of the table at 0x5F6D48. Row 0 is
+   always 0. Rows 1..3 take the source's values at +0x08, +0x0C and +0x10, clamped to the column's [min, max]. A column
+   without a source is 0 in every row. The loop is over the 23 columns (the original's bound is inclusive). */
+void CAIPlayerSlotTable::InitDefaultRows()
+{
+    const Column *columns = reinterpret_cast<const Column *>(kColumnTable);
+    uint32_t *rows = reinterpret_cast<uint32_t *>(kDefaultRows);
+    for (int i = 0; i < kRowLength; i++) {
+        const Column &column = columns[i];
+        int32_t values[kRowCount] = {0, 0, 0, 0};
+        if (column.source != 0) {
+            const Source *source = reinterpret_cast<const Source *>(column.source);
+            values[1] = Clamp(source->row1, column.min, column.max);
+            values[2] = Clamp(source->row2, column.min, column.max);
+            values[3] = Clamp(source->row3, column.min, column.max);
+        }
+        for (int row = 0; row < kRowCount; row++)
+            rows[row * kRowLength + i] = static_cast<uint32_t>(values[row]);
+    }
+}
+
 /* 0x50F590 */
 void CAIPlayerSlotTable::Reset()
 {
@@ -96,5 +145,6 @@ void CC_THISCALL S4R_CAIPlayerSlotTable_SlotSave(CAIPlayerSlotTable::Slot *self,
 void CC_THISCALL S4R_CAIPlayerSlotTable_Reset(CAIPlayerSlotTable *self) { self->Reset(); }
 void CC_THISCALL S4R_CAIPlayerSlotTable_Load(CAIPlayerSlotTable *self, CMemStream *stream) { self->Load(*stream); }
 void CC_THISCALL S4R_CAIPlayerSlotTable_Save(CAIPlayerSlotTable *self, CMemStream *stream) { self->Save(*stream); }
+void CC_CDECL S4R_CAIPlayerSlotTable_InitDefaultRows(void) { CAIPlayerSlotTable::InitDefaultRows(); }
 
 }

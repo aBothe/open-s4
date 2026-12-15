@@ -2675,7 +2675,8 @@ static const hooks::Hook kHooks[] = {
     /* CAIEcoSectorAIEx: the deleting destructor (slot 0) and Execute (slot 1); the body 0x507BA0 and the check 0x509790 stay original */
     {0x00507DA0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_DeletingDtor, "sectors::CAIEcoSectorAIEx deleting destructor (slot 0)"},
     {0x00507C60, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_Execute, "sectors::CAIEcoSectorAIEx::Execute (slot 1)"},
-    /* CAIScripting (vtable 0x5F6F78): the no-op slots 1 and 2 and the checksum slot 3; slot 0 (0x50FEC0) stays original */
+    /* CAIScripting (vtable 0x5F6F78): slot 0 (the Lua library "AI"), the no-op slots 1 and 2 and the checksum slot 3 */
+    {0x0050FEC0, {0x56, 0x57, 0xE8, 0x79, 0xFF}, (void *)S4R_CAIScripting_Slot0, "game::ai::CAIScripting (slot 0)"},
     {0x0050FFD0, {0x6A, 0xFF, 0x68, 0x98, 0xA7}, (void *)S4R_CAIScripting_Slot3, "game::ai::CAIScripting (slot 3)"},
     {0x0050FFB0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CAIScripting_Slot1, "game::ai::CAIScripting (slot 1)"},
     {0x0050FFC0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CAIScripting_Slot2, "game::ai::CAIScripting (slot 2)"},
@@ -2709,6 +2710,7 @@ static const hooks::Hook kHooks[] = {
     {0x0050F590, {0x56, 0x57, 0x8B, 0xF1, 0xBF}, (void *)game::ai::S4R_CAIPlayerSlotTable_Reset, "CAIPlayerSlotTable::Reset"},
     {0x0050F5B0, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)game::ai::S4R_CAIPlayerSlotTable_Load, "CAIPlayerSlotTable::Load"},
     {0x0050F630, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)game::ai::S4R_CAIPlayerSlotTable_Save, "CAIPlayerSlotTable::Save"},
+    {0x0050FE40, {0x53, 0x55, 0x56, 0x57, 0xB9}, (void *)game::ai::S4R_CAIPlayerSlotTable_InitDefaultRows, "CAIPlayerSlotTable::InitDefaultRows"},
     /* CAIGoalCache: Load (slot 0) and Save (slot 1); the stream calls are the stream's own vtable entries */
     {0x0050B720, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIGoalCache_Load, "CAIGoalCache::Load (slot 0)"},
     {0x0050B770, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIGoalCache_Save, "CAIGoalCache::Save (slot 1)"},
