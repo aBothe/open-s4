@@ -15,10 +15,10 @@
  * well, so the agent does nothing and returns 1 (unlike the thieves' tick, which returns 0; see BUGS.md).
  */
 #include "s4.h"
-#include "game/ai/CAIAgent.hpp"
+#include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeManakopters.hpp"
 
-using game::ai::CAIAgent;
+using game::ai::agents::CAIAgent;
 using game::ai::darktribe::CAIAgentDarkTribeManakopters;
 
 namespace game::ai::darktribe {

@@ -12,9 +12,9 @@
  */
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
-#include "game/ai/CAIAgent.hpp"
+#include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
-#include "game/ai/CAIScheduler.hpp"
+#include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/SAIOwnerIterator.hpp"
 #include "game/ai/SAIOwnerNode.hpp"
 

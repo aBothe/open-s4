@@ -1,6 +1,6 @@
 /* game/ai/AIStreamCalls.hpp - the calls the AI's save and load make on the stream (io::stream::CMemStream, its vtable
    slots: 1 ReadIndex, 2 ReadDword, 3 ReadDwordExpect, 5 WriteDword, 6 WriteTag; io/stream/CMemStream.hpp). Shared by
-   CAIMain_Save.cpp (the manager's save and load) and CAIAgent.cpp (the agents' save and load). All are stdcall on the stream. */
+   CAIMain_Save.cpp (the manager's save and load) and agents::CAIAgent.cpp (the agents' save and load). All are stdcall on the stream. */
 #ifndef S4R_AISTREAMCALLS_HPP
 #define S4R_AISTREAMCALLS_HPP
 

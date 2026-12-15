@@ -7,10 +7,10 @@
 #define S4R_CAIAGENTDARKTRIBEMANAKOPTERHALLS_HPP
 
 #include "msvc6.h"
-#include "game/ai/CAIAgent.hpp"
+#include "game/ai/agents/CAIAgent.hpp"
 
 namespace game::ai::darktribe {
-class CAIAgentDarkTribeManakopterHalls : public CAIAgent {
+class CAIAgentDarkTribeManakopterHalls : public agents::CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object; set by 0x511040 */
     uint32_t        stamp;           /* +0x28: the game's time stamp of the last hall count (0x505250 writes it when it counts a hall; saved by Save) */

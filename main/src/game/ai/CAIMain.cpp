@@ -16,11 +16,11 @@
  */
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
-#include "game/ai/CAIAgent.hpp"
-#include "game/ai/CAIAgentEvaluation.hpp"
+#include "game/ai/agents/CAIAgent.hpp"
+#include "game/ai/agents/CAIAgentEvaluation.hpp"
 #include "util/CTraceRing.hpp"
 #include "game/ai/AIConstants.hpp"
-using game::ai::CAIAgent;
+using game::ai::agents::CAIAgent;
 using game::ai::CAIMain;
 
 #define g_playerCount  GAME_VAR(int, 0x007D207C)       /* number of players (the AI loop runs over them) */

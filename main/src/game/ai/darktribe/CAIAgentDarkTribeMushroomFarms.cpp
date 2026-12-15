@@ -21,10 +21,10 @@
  */
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
-#include "game/ai/CAIAgent.hpp"
+#include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeMushroomFarms.hpp"
 
-using game::ai::CAIAgent;
+using game::ai::agents::CAIAgent;
 using game::ai::darktribe::CAIAgentDarkTribeMushroomFarms;
 
 namespace game::ai::darktribe {

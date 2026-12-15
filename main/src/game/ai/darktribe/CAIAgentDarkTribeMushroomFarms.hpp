@@ -6,10 +6,10 @@
 #define S4R_CAIAGENTDARKTRIBEMUSHROOMFARMS_HPP
 
 #include "msvc6.h"
-#include "game/ai/CAIAgent.hpp"
+#include "game/ai/agents/CAIAgent.hpp"
 
 namespace game::ai::darktribe {
-class CAIAgentDarkTribeMushroomFarms : public CAIAgent {
+class CAIAgentDarkTribeMushroomFarms : public agents::CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object; set by 0x511040 */
 

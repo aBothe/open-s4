@@ -7,10 +7,10 @@
 #define S4R_CAIAGENTDARKTRIBERECRUITMENT_HPP
 
 #include "msvc6.h"
-#include "game/ai/CAIAgent.hpp"
+#include "game/ai/agents/CAIAgent.hpp"
 
 namespace game::ai::darktribe {
-class CAIAgentDarkTribeRecruitment : public CAIAgent {
+class CAIAgentDarkTribeRecruitment : public agents::CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object (its player index at owner+4 -> +0xC); set by 0x511040 */
 

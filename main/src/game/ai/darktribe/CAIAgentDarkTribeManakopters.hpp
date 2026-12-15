@@ -7,10 +7,10 @@
 #define S4R_CAIAGENTDARKTRIBEMANAKOPTERS_HPP
 
 #include "msvc6.h"
-#include "game/ai/CAIAgent.hpp"
+#include "game/ai/agents/CAIAgent.hpp"
 
 namespace game::ai::darktribe {
-class CAIAgentDarkTribeManakopters : public CAIAgent {
+class CAIAgentDarkTribeManakopters : public agents::CAIAgent {
 public:
 
     /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */

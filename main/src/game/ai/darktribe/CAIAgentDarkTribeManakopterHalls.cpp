@@ -21,11 +21,11 @@
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIStreamCalls.hpp"
-#include "game/ai/CAIAgent.hpp"
+#include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeManakopterHalls.hpp"
 #include "game/CBuildingLists.hpp"
 
-using game::ai::CAIAgent;
+using game::ai::agents::CAIAgent;
 using game::ai::darktribe::CAIAgentDarkTribeManakopterHalls;
 using game::ai::stream::StreamReadDword;
 using game::ai::stream::StreamReadIndex;

@@ -20,20 +20,20 @@
 #include "util/CRandom.hpp"
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/ai/CAIMain.hpp"
-#include "game/ai/CAIAgent.hpp"
-#include "game/ai/CAIScheduler.hpp"
-#include "game/ai/CAIAgentEvaluation.hpp"
-#include "game/ai/CAIAgentEvalDefence.hpp"
-#include "game/ai/CAIAgentEvalOffence.hpp"
-#include "game/ai/CAIAgentAttack.hpp"
-#include "game/ai/CAIAgentIntruderCombat.hpp"
-#include "game/ai/CAIAgentSquads.hpp"
-#include "game/ai/SAISquadList.hpp"
-#include "game/ai/SAISquadTable.hpp"
-#include "game/ai/CAIAgentGlobalSuicideMission.hpp"
-#include "game/ai/CAIAgentSuicideMissions.hpp"
-#include "game/ai/CAIAgentThieves.hpp"
-#include "game/ai/CAIAgentTowerOccupation.hpp"
+#include "game/ai/agents/CAIAgent.hpp"
+#include "game/ai/agents/CAIScheduler.hpp"
+#include "game/ai/agents/CAIAgentEvaluation.hpp"
+#include "game/ai/agents/CAIAgentEvalDefence.hpp"
+#include "game/ai/agents/CAIAgentEvalOffence.hpp"
+#include "game/ai/agents/CAIAgentAttack.hpp"
+#include "game/ai/agents/CAIAgentIntruderCombat.hpp"
+#include "game/ai/agents/CAIAgentSquads.hpp"
+#include "game/ai/agents/SAISquadList.hpp"
+#include "game/ai/agents/SAISquadTable.hpp"
+#include "game/ai/agents/CAIAgentGlobalSuicideMission.hpp"
+#include "game/ai/agents/CAIAgentSuicideMissions.hpp"
+#include "game/ai/agents/CAIAgentThieves.hpp"
+#include "game/ai/agents/CAIAgentTowerOccupation.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeDarkGardeners.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeManakopterHalls.hpp"
@@ -142,11 +142,11 @@
 #include "game/info/CInstallationInfo.hpp"
 #include "game/ai/CAIEntityInfoEx.hpp"
 #include "game/ai/CAIEntityInfoTower.hpp"
-#include "game/ai/CAIAgentGardeners.hpp"
-#include "game/ai/CAIAgentMovingHome.hpp"
-#include "game/ai/CAIAgentRecruitment.hpp"
-#include "game/ai/CAIAgentGeologists.hpp"
-#include "game/ai/CAIAgentPioneers.hpp"
+#include "game/ai/agents/CAIAgentGardeners.hpp"
+#include "game/ai/agents/CAIAgentMovingHome.hpp"
+#include "game/ai/agents/CAIAgentRecruitment.hpp"
+#include "game/ai/agents/CAIAgentGeologists.hpp"
+#include "game/ai/agents/CAIAgentPioneers.hpp"
 #include "game/ai/CAIWatchTowers.hpp"
 #include "game/ai/CAIEcoSectorAIEx.hpp"
 #include "game/ai/CAIEventQueue.hpp"
@@ -1558,77 +1558,77 @@ static const hooks::Hook kHooks[] = {
     {0x0050B0F0, {0x8B, 0x15, 0x88, 0xD5, 0x65}, (void *)S4R_CAIMain_Event, "CAIMain::Event"},
     {0x0050B240, {0x8B, 0x4C, 0x24, 0x04, 0x56}, (void *)S4R_CAIMain_Load, "CAIMain::Load"},
     {0x0050B320, {0x55, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIMain_Save, "CAIMain::Save"},
-    {0x005030A0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_CAIAgent_Ctor, "CAIAgent constructor"},
-    {0x005030D0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgent_DeletingDtor, "CAIAgent deleting destructor"},
-    {0x005030F0, {0x8B, 0xC1, 0x8B, 0x48, 0x14}, (void *)S4R_CAIAgent_DtorBody, "CAIAgent destructor body"},
-    {0x00501B50, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CAIAgent_Virtual2, "CAIAgent::Virtual2 (slot 2)"},
-    {0x00503110, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgent_Load, "CAIAgent::Load"},
-    {0x00503160, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgent_Save, "CAIAgent::Save"},
-    {0x005032E0, {0x8B, 0x44, 0x24, 0x04, 0x39}, (void *)S4R_CAIScheduler_Detach, "CAIScheduler::Detach"},
-    {0x00503300, {0x8B, 0x44, 0x24, 0x04, 0x57}, (void *)S4R_CAIScheduler_Unlink, "CAIScheduler::Unlink"},
-    {0x00503280, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_CAIScheduler_InsertSorted, "CAIScheduler::InsertSorted"},
-    {0x00503370, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIScheduler_SetKey, "CAIScheduler::SetKey"},
+    {0x005030A0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_CAIAgent_Ctor, "agents::CAIAgent constructor"},
+    {0x005030D0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgent_DeletingDtor, "agents::CAIAgent deleting destructor"},
+    {0x005030F0, {0x8B, 0xC1, 0x8B, 0x48, 0x14}, (void *)S4R_CAIAgent_DtorBody, "agents::CAIAgent destructor body"},
+    {0x00501B50, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CAIAgent_Virtual2, "agents::CAIAgent::Virtual2 (slot 2)"},
+    {0x00503110, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgent_Load, "agents::CAIAgent::Load"},
+    {0x00503160, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgent_Save, "agents::CAIAgent::Save"},
+    {0x005032E0, {0x8B, 0x44, 0x24, 0x04, 0x39}, (void *)S4R_CAIScheduler_Detach, "agents::CAIScheduler::Detach"},
+    {0x00503300, {0x8B, 0x44, 0x24, 0x04, 0x57}, (void *)S4R_CAIScheduler_Unlink, "agents::CAIScheduler::Unlink"},
+    {0x00503280, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_CAIScheduler_InsertSorted, "agents::CAIScheduler::InsertSorted"},
+    {0x00503370, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIScheduler_SetKey, "agents::CAIScheduler::SetKey"},
     /* the evaluation agents (CAIAgentEvaluation, CAIAgentEvalDefence, CAIAgentEvalOffence) */
-    {0x00505440, {0x56, 0x8B, 0xF1, 0x68, 0x34}, (void *)S4R_CAIAgentEvaluation_Ctor, "CAIAgentEvaluation constructor", true},
-    {0x00505470, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentEvaluation_DeletingDtor, "CAIAgentEvaluation deleting destructor"},
-    {0x00505490, {0xE9, 0x5B, 0xDC, 0xFF, 0xFF}, (void *)S4R_CAIAgentEvaluation_DtorBody, "CAIAgentEvaluation destructor body"},
-    {0x005054A0, {0x56, 0x8B, 0xF1, 0x8B, 0x56}, (void *)S4R_CAIAgentEvaluation_Tick, "CAIAgentEvaluation::Tick (slot 1)"},
-    {0x005056C0, {0x56, 0x8B, 0xF1, 0x68, 0x3C}, (void *)S4R_CAIAgentEvalDefence_Ctor, "CAIAgentEvalDefence constructor"},
-    {0x005056E0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentEvalDefence_DeletingDtor, "CAIAgentEvalDefence deleting destructor"},
-    {0x00505700, {0xE9, 0xEB, 0xD9, 0xFF, 0xFF}, (void *)S4R_CAIAgentEvalDefence_DtorBody, "CAIAgentEvalDefence destructor body"},
-    {0x00505710, {0x8B, 0x49, 0x24, 0xE8, 0x98}, (void *)S4R_CAIAgentEvalDefence_Tick, "CAIAgentEvalDefence::Tick (slot 1)"},
-    {0x00505720, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentEvalDefence_Load, "CAIAgentEvalDefence::Load (slot 3)"},
-    {0x00505770, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentEvalDefence_Save, "CAIAgentEvalDefence::Save (slot 4)"},
-    {0x00512C60, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentEvalOffence_DeletingDtor, "CAIAgentEvalOffence deleting destructor"},
-    {0x00512C80, {0xE9, 0x6B, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentEvalOffence_DtorBody, "CAIAgentEvalOffence destructor body"},
-    {0x005057C0, {0x8B, 0x49, 0x24, 0xE8, 0x68}, (void *)S4R_CAIAgentEvalOffence_Tick, "CAIAgentEvalOffence::Tick (slot 1)"},
+    {0x00505440, {0x56, 0x8B, 0xF1, 0x68, 0x34}, (void *)S4R_CAIAgentEvaluation_Ctor, "agents::CAIAgentEvaluation constructor", true},
+    {0x00505470, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentEvaluation_DeletingDtor, "agents::CAIAgentEvaluation deleting destructor"},
+    {0x00505490, {0xE9, 0x5B, 0xDC, 0xFF, 0xFF}, (void *)S4R_CAIAgentEvaluation_DtorBody, "agents::CAIAgentEvaluation destructor body"},
+    {0x005054A0, {0x56, 0x8B, 0xF1, 0x8B, 0x56}, (void *)S4R_CAIAgentEvaluation_Tick, "agents::CAIAgentEvaluation::Tick (slot 1)"},
+    {0x005056C0, {0x56, 0x8B, 0xF1, 0x68, 0x3C}, (void *)S4R_CAIAgentEvalDefence_Ctor, "agents::CAIAgentEvalDefence constructor"},
+    {0x005056E0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentEvalDefence_DeletingDtor, "agents::CAIAgentEvalDefence deleting destructor"},
+    {0x00505700, {0xE9, 0xEB, 0xD9, 0xFF, 0xFF}, (void *)S4R_CAIAgentEvalDefence_DtorBody, "agents::CAIAgentEvalDefence destructor body"},
+    {0x00505710, {0x8B, 0x49, 0x24, 0xE8, 0x98}, (void *)S4R_CAIAgentEvalDefence_Tick, "agents::CAIAgentEvalDefence::Tick (slot 1)"},
+    {0x00505720, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentEvalDefence_Load, "agents::CAIAgentEvalDefence::Load (slot 3)"},
+    {0x00505770, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentEvalDefence_Save, "agents::CAIAgentEvalDefence::Save (slot 4)"},
+    {0x00512C60, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentEvalOffence_DeletingDtor, "agents::CAIAgentEvalOffence deleting destructor"},
+    {0x00512C80, {0xE9, 0x6B, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentEvalOffence_DtorBody, "agents::CAIAgentEvalOffence destructor body"},
+    {0x005057C0, {0x8B, 0x49, 0x24, 0xE8, 0x68}, (void *)S4R_CAIAgentEvalOffence_Tick, "agents::CAIAgentEvalOffence::Tick (slot 1)"},
     /* the attack agents (CAIAgentAttack, CAIAgentIntruderCombat, CAIAgentSquads, CAIAgentGlobalSuicideMission,
-       CAIAgentSuicideMissions, CAIAgentThieves, CAIAgentTowerOccupation): the lifecycle, and the save and load of
+       agents::CAIAgentSuicideMissions, agents::CAIAgentThieves, agents::CAIAgentTowerOccupation): the lifecycle, and the save and load of
        Attack and GlobalSuicideMission. The three constructors inline in the owner's (0x512650) are not hooked */
-    {0x00503540, {0x6A, 0xFF, 0x68, 0x98, 0xA4}, (void *)S4R_CAIAgentAttack_Ctor, "CAIAgentAttack constructor"},
-    {0x005035A0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentAttack_DeletingDtor, "CAIAgentAttack deleting destructor"},
-    {0x005035C0, {0xE9, 0x2B, 0xFB, 0xFF, 0xFF}, (void *)S4R_CAIAgentAttack_DtorBody, "CAIAgentAttack destructor body"},
-    {0x005035D0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CAIAgentAttack_Load, "CAIAgentAttack::Load (slot 3)"},
-    {0x00503680, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentAttack_Save, "CAIAgentAttack::Save (slot 4)"},
-    {0x005037D0, {0x33, 0xC0, 0x89, 0x41, 0x28}, (void *)S4R_CAIAgentAttack_Init, "CAIAgentAttack::Init", true},
-    {0x00503820, {0x33, 0xC0, 0x89, 0x41, 0x3C}, (void *)S4R_CAIAgentAttack_Reset, "CAIAgentAttack::Reset", true},
+    {0x00503540, {0x6A, 0xFF, 0x68, 0x98, 0xA4}, (void *)S4R_CAIAgentAttack_Ctor, "agents::CAIAgentAttack constructor"},
+    {0x005035A0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentAttack_DeletingDtor, "agents::CAIAgentAttack deleting destructor"},
+    {0x005035C0, {0xE9, 0x2B, 0xFB, 0xFF, 0xFF}, (void *)S4R_CAIAgentAttack_DtorBody, "agents::CAIAgentAttack destructor body"},
+    {0x005035D0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CAIAgentAttack_Load, "agents::CAIAgentAttack::Load (slot 3)"},
+    {0x00503680, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentAttack_Save, "agents::CAIAgentAttack::Save (slot 4)"},
+    {0x005037D0, {0x33, 0xC0, 0x89, 0x41, 0x28}, (void *)S4R_CAIAgentAttack_Init, "agents::CAIAgentAttack::Init", true},
+    {0x00503820, {0x33, 0xC0, 0x89, 0x41, 0x3C}, (void *)S4R_CAIAgentAttack_Reset, "agents::CAIAgentAttack::Reset", true},
     /* the attack tick and its helpers (CAIAgentAttack.cpp, CAIAgentAttack_Search.cpp, CAIAgentAttack_Nodes.cpp) */
-    {0x00504020, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CAIAgentAttack_Tick, "CAIAgentAttack::Tick (slot 1)"},
-    {0x00503730, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CAIAgentAttack_SetCounters, "CAIAgentAttack::SetCounters", true},
-    {0x00503750, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_CAIAgentAttack_StartAttack, "CAIAgentAttack::StartAttack"},
-    {0x00503840, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CAIAgentAttack_SetTarget, "CAIAgentAttack::SetTarget", true},
-    {0x005038E0, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_CAIAgentAttack_FindTarget, "CAIAgentAttack::FindTarget"},
-    {0x00503A90, {0x53, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_CAIAgentAttack_CheckTarget, "CAIAgentAttack::CheckTarget"},
-    {0x00503CF0, {0x8B, 0x41, 0x24, 0x83, 0xEC}, (void *)S4R_CAIAgentAttack_CountMode3Nodes, "CAIAgentAttack::CountMode3Nodes"},
-    {0x00503D50, {0x83, 0xEC, 0x08, 0x56, 0x57}, (void *)S4R_CAIAgentAttack_RemoveNodesOfMode, "CAIAgentAttack::RemoveNodesOfMode"},
-    {0x00503DB0, {0x83, 0xEC, 0x08, 0x56, 0x8B}, (void *)S4R_CAIAgentAttack_NotifyMode3Nodes, "CAIAgentAttack::NotifyMode3Nodes"},
-    {0x00503E60, {0x83, 0xEC, 0x08, 0x8D, 0x44}, (void *)S4R_CAIAgentAttack_FindNodeNear, "CAIAgentAttack::FindNodeNear", true},
-    {0x00503EE0, {0x83, 0xEC, 0x14, 0x53, 0x55}, (void *)S4R_CAIAgentAttack_ProcessNodes, "CAIAgentAttack::ProcessNodes"},
-    {0x00505A60, {0x56, 0x8B, 0xF1, 0x68, 0x78}, (void *)S4R_CAIAgentIntruderCombat_Ctor, "CAIAgentIntruderCombat constructor"},
-    {0x00505A80, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentIntruderCombat_DeletingDtor, "CAIAgentIntruderCombat deleting destructor"},
-    {0x00505AA0, {0xE9, 0x4B, 0xD6, 0xFF, 0xFF}, (void *)S4R_CAIAgentIntruderCombat_DtorBody, "CAIAgentIntruderCombat destructor body"},
-    {0x00505AB0, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)S4R_CAIAgentIntruderCombat_Tick, "CAIAgentIntruderCombat::Tick (slot 1)"},
-    {0x00505BE0, {0x8B, 0x41, 0x24, 0x83, 0xEC}, (void *)S4R_CAIAgentIntruderCombat_SendToFreePlace, "CAIAgentIntruderCombat::SendToFreePlace", true},
-    {0x00505C70, {0x8B, 0x51, 0x28, 0x42, 0x8B}, (void *)S4R_CAIAgentIntruderCombat_NextScan, "CAIAgentIntruderCombat::NextScan", true},
-    {0x00505CA0, {0x83, 0xEC, 0x40, 0x8B, 0x41}, (void *)S4R_CAIAgentIntruderCombat_ScanKind, "CAIAgentIntruderCombat::ScanKind", true},
-    {0x00506DD0, {0x56, 0x8B, 0xF1, 0x68, 0x50}, (void *)S4R_CAIAgentSquads_Ctor, "CAIAgentSquads constructor"},
-    {0x00506DF0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentSquads_DeletingDtor, "CAIAgentSquads deleting destructor"},
-    {0x00506E10, {0xE9, 0xDB, 0xC2, 0xFF, 0xFF}, (void *)S4R_CAIAgentSquads_DtorBody, "CAIAgentSquads destructor body"},
-    {0x00506F80, {0x81, 0xEC, 0x10, 0x04, 0x00}, (void *)S4R_CAIAgentSquads_Tick, "CAIAgentSquads::Tick (slot 1)"},
-    {0x00506E20, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CAIAgentSquads_AttachMembers, "CAIAgentSquads::AttachMembers", true},
-    {0x00506F00, {0x8B, 0x41, 0x24, 0x8B, 0x4C}, (void *)S4R_CAIAgentSquads_LinkNodes, "CAIAgentSquads::LinkNodes", true},
-    {0x0050B6A0, {0x53, 0x8B, 0xD9, 0x57, 0xBF}, (void *)S4R_SAISquadList_Refresh, "SAISquadList::Refresh"},
-    {0x0050B560, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_SAISquadList_RemoveEntry, "SAISquadList::RemoveEntry"},
-    {0x0050B960, {0x8B, 0x11, 0x33, 0xC0, 0x56}, (void *)S4R_SAISquadTable_Find, "SAISquadTable::Find", true},
-    {0x0050B990, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_SAISquadTable_Add, "SAISquadTable::Add", true},
-    {0x0050BA20, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_SAISquadTable_SetFlag, "SAISquadTable::SetFlag", true},
-    {0x0050BA50, {0x8B, 0x11, 0x8B, 0x44, 0x24}, (void *)S4R_SAISquadTable_FirstUnflagged, "SAISquadTable::FirstUnflagged", true},
-    {0x0050CAC0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentGlobalSuicideMission_DeletingDtor, "CAIAgentGlobalSuicideMission deleting destructor"},
-    {0x0050CAE0, {0xE9, 0x0B, 0x66, 0xFF, 0xFF}, (void *)S4R_CAIAgentGlobalSuicideMission_DtorBody, "CAIAgentGlobalSuicideMission destructor body"},
-    {0x00506BE0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentGlobalSuicideMission_Load, "CAIAgentGlobalSuicideMission::Load (slot 3)"},
-    {0x00506C20, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentGlobalSuicideMission_Save, "CAIAgentGlobalSuicideMission::Save (slot 4)"},
-    {0x00506A00, {0x83, 0xEC, 0x18, 0x53, 0x8B}, (void *)S4R_CAIAgentGlobalSuicideMission_Tick, "CAIAgentGlobalSuicideMission::Tick (slot 1)"},
-    {0x00506930, {0x83, 0xEC, 0x0C, 0xA1, 0x48}, (void *)S4R_CAIAgentGlobalSuicideMission_FindTarget, "CAIAgentGlobalSuicideMission::FindTarget", true},
+    {0x00504020, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CAIAgentAttack_Tick, "agents::CAIAgentAttack::Tick (slot 1)"},
+    {0x00503730, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CAIAgentAttack_SetCounters, "agents::CAIAgentAttack::SetCounters", true},
+    {0x00503750, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_CAIAgentAttack_StartAttack, "agents::CAIAgentAttack::StartAttack"},
+    {0x00503840, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CAIAgentAttack_SetTarget, "agents::CAIAgentAttack::SetTarget", true},
+    {0x005038E0, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)S4R_CAIAgentAttack_FindTarget, "agents::CAIAgentAttack::FindTarget"},
+    {0x00503A90, {0x53, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_CAIAgentAttack_CheckTarget, "agents::CAIAgentAttack::CheckTarget"},
+    {0x00503CF0, {0x8B, 0x41, 0x24, 0x83, 0xEC}, (void *)S4R_CAIAgentAttack_CountMode3Nodes, "agents::CAIAgentAttack::CountMode3Nodes"},
+    {0x00503D50, {0x83, 0xEC, 0x08, 0x56, 0x57}, (void *)S4R_CAIAgentAttack_RemoveNodesOfMode, "agents::CAIAgentAttack::RemoveNodesOfMode"},
+    {0x00503DB0, {0x83, 0xEC, 0x08, 0x56, 0x8B}, (void *)S4R_CAIAgentAttack_NotifyMode3Nodes, "agents::CAIAgentAttack::NotifyMode3Nodes"},
+    {0x00503E60, {0x83, 0xEC, 0x08, 0x8D, 0x44}, (void *)S4R_CAIAgentAttack_FindNodeNear, "agents::CAIAgentAttack::FindNodeNear", true},
+    {0x00503EE0, {0x83, 0xEC, 0x14, 0x53, 0x55}, (void *)S4R_CAIAgentAttack_ProcessNodes, "agents::CAIAgentAttack::ProcessNodes"},
+    {0x00505A60, {0x56, 0x8B, 0xF1, 0x68, 0x78}, (void *)S4R_CAIAgentIntruderCombat_Ctor, "agents::CAIAgentIntruderCombat constructor"},
+    {0x00505A80, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentIntruderCombat_DeletingDtor, "agents::CAIAgentIntruderCombat deleting destructor"},
+    {0x00505AA0, {0xE9, 0x4B, 0xD6, 0xFF, 0xFF}, (void *)S4R_CAIAgentIntruderCombat_DtorBody, "agents::CAIAgentIntruderCombat destructor body"},
+    {0x00505AB0, {0x83, 0xEC, 0x10, 0x53, 0x55}, (void *)S4R_CAIAgentIntruderCombat_Tick, "agents::CAIAgentIntruderCombat::Tick (slot 1)"},
+    {0x00505BE0, {0x8B, 0x41, 0x24, 0x83, 0xEC}, (void *)S4R_CAIAgentIntruderCombat_SendToFreePlace, "agents::CAIAgentIntruderCombat::SendToFreePlace", true},
+    {0x00505C70, {0x8B, 0x51, 0x28, 0x42, 0x8B}, (void *)S4R_CAIAgentIntruderCombat_NextScan, "agents::CAIAgentIntruderCombat::NextScan", true},
+    {0x00505CA0, {0x83, 0xEC, 0x40, 0x8B, 0x41}, (void *)S4R_CAIAgentIntruderCombat_ScanKind, "agents::CAIAgentIntruderCombat::ScanKind", true},
+    {0x00506DD0, {0x56, 0x8B, 0xF1, 0x68, 0x50}, (void *)S4R_CAIAgentSquads_Ctor, "agents::CAIAgentSquads constructor"},
+    {0x00506DF0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentSquads_DeletingDtor, "agents::CAIAgentSquads deleting destructor"},
+    {0x00506E10, {0xE9, 0xDB, 0xC2, 0xFF, 0xFF}, (void *)S4R_CAIAgentSquads_DtorBody, "agents::CAIAgentSquads destructor body"},
+    {0x00506F80, {0x81, 0xEC, 0x10, 0x04, 0x00}, (void *)S4R_CAIAgentSquads_Tick, "agents::CAIAgentSquads::Tick (slot 1)"},
+    {0x00506E20, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CAIAgentSquads_AttachMembers, "agents::CAIAgentSquads::AttachMembers", true},
+    {0x00506F00, {0x8B, 0x41, 0x24, 0x8B, 0x4C}, (void *)S4R_CAIAgentSquads_LinkNodes, "agents::CAIAgentSquads::LinkNodes", true},
+    {0x0050B6A0, {0x53, 0x8B, 0xD9, 0x57, 0xBF}, (void *)S4R_SAISquadList_Refresh, "agents::SAISquadList::Refresh"},
+    {0x0050B560, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_SAISquadList_RemoveEntry, "agents::SAISquadList::RemoveEntry"},
+    {0x0050B960, {0x8B, 0x11, 0x33, 0xC0, 0x56}, (void *)S4R_SAISquadTable_Find, "agents::SAISquadTable::Find", true},
+    {0x0050B990, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_SAISquadTable_Add, "agents::SAISquadTable::Add", true},
+    {0x0050BA20, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_SAISquadTable_SetFlag, "agents::SAISquadTable::SetFlag", true},
+    {0x0050BA50, {0x8B, 0x11, 0x8B, 0x44, 0x24}, (void *)S4R_SAISquadTable_FirstUnflagged, "agents::SAISquadTable::FirstUnflagged", true},
+    {0x0050CAC0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentGlobalSuicideMission_DeletingDtor, "agents::CAIAgentGlobalSuicideMission deleting destructor"},
+    {0x0050CAE0, {0xE9, 0x0B, 0x66, 0xFF, 0xFF}, (void *)S4R_CAIAgentGlobalSuicideMission_DtorBody, "agents::CAIAgentGlobalSuicideMission destructor body"},
+    {0x00506BE0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentGlobalSuicideMission_Load, "agents::CAIAgentGlobalSuicideMission::Load (slot 3)"},
+    {0x00506C20, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgentGlobalSuicideMission_Save, "agents::CAIAgentGlobalSuicideMission::Save (slot 4)"},
+    {0x00506A00, {0x83, 0xEC, 0x18, 0x53, 0x8B}, (void *)S4R_CAIAgentGlobalSuicideMission_Tick, "agents::CAIAgentGlobalSuicideMission::Tick (slot 1)"},
+    {0x00506930, {0x83, 0xEC, 0x0C, 0xA1, 0x48}, (void *)S4R_CAIAgentGlobalSuicideMission_FindTarget, "agents::CAIAgentGlobalSuicideMission::FindTarget", true},
     {0x005080F0, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_AIMapCell_RecordLow, "game::ai::MapCellRecordLow (0x5080F0)"},
     {0x00508110, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_AIMapCell_RecordLowFromB, "game::ai::MapCellRecordLowFromB (0x508110)"},
     {0x00508140, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_AIMapCell_RecordHigh, "game::ai::MapCellRecordHigh (0x508140)"},
@@ -1636,15 +1636,15 @@ static const hooks::Hook kHooks[] = {
     {0x005080D0, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_AIMapCell_RecordNibble, "game::ai::MapCellRecordNibble (0x5080D0)"},
     {0x005080A0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_AIMapCell_Distance_5080A0, "game::ai::MapCellDistance (0x5080A0)"},
     {0x00508180, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_AIMapCell_IsRock, "game::ai::MapCellIsRock (0x508180)"},
-    {0x00512BA0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentSuicideMissions_DeletingDtor, "CAIAgentSuicideMissions deleting destructor"},
-    {0x00512BC0, {0xE9, 0x2B, 0x05, 0xFF, 0xFF}, (void *)S4R_CAIAgentSuicideMissions_DtorBody, "CAIAgentSuicideMissions destructor body"},
-    {0x00512C90, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentThieves_DeletingDtor, "CAIAgentThieves deleting destructor"},
-    {0x00512CB0, {0xE9, 0x3B, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentThieves_DtorBody, "CAIAgentThieves destructor body"},
-    {0x00512B70, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentTowerOccupation_DeletingDtor, "CAIAgentTowerOccupation deleting destructor"},
-    {0x00512B90, {0xE9, 0x5B, 0x05, 0xFF, 0xFF}, (void *)S4R_CAIAgentTowerOccupation_DtorBody, "CAIAgentTowerOccupation destructor body"},
-    {0x00506460, {0x53, 0x55, 0x8B, 0xE9, 0x33}, (void *)S4R_CAIAgentTowerOccupation_Tick, "CAIAgentTowerOccupation::Tick (slot 1)"},
-    {0x005064D0, {0x53, 0x8B, 0xD9, 0x8B, 0x43}, (void *)S4R_CAIAgentSuicideMissions_Tick, "CAIAgentSuicideMissions::Tick (slot 1)"},
-    {0x00506440, {0x33, 0xC0, 0xC2, 0x08, 0x00}, (void *)S4R_CAIAgentThieves_Tick, "CAIAgentThieves::Tick (slot 1)"},
+    {0x00512BA0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentSuicideMissions_DeletingDtor, "agents::CAIAgentSuicideMissions deleting destructor"},
+    {0x00512BC0, {0xE9, 0x2B, 0x05, 0xFF, 0xFF}, (void *)S4R_CAIAgentSuicideMissions_DtorBody, "agents::CAIAgentSuicideMissions destructor body"},
+    {0x00512C90, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentThieves_DeletingDtor, "agents::CAIAgentThieves deleting destructor"},
+    {0x00512CB0, {0xE9, 0x3B, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentThieves_DtorBody, "agents::CAIAgentThieves destructor body"},
+    {0x00512B70, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentTowerOccupation_DeletingDtor, "agents::CAIAgentTowerOccupation deleting destructor"},
+    {0x00512B90, {0xE9, 0x5B, 0x05, 0xFF, 0xFF}, (void *)S4R_CAIAgentTowerOccupation_DtorBody, "agents::CAIAgentTowerOccupation destructor body"},
+    {0x00506460, {0x53, 0x55, 0x8B, 0xE9, 0x33}, (void *)S4R_CAIAgentTowerOccupation_Tick, "agents::CAIAgentTowerOccupation::Tick (slot 1)"},
+    {0x005064D0, {0x53, 0x8B, 0xD9, 0x8B, 0x43}, (void *)S4R_CAIAgentSuicideMissions_Tick, "agents::CAIAgentSuicideMissions::Tick (slot 1)"},
+    {0x00506440, {0x33, 0xC0, 0xC2, 0x08, 0x00}, (void *)S4R_CAIAgentThieves_Tick, "agents::CAIAgentThieves::Tick (slot 1)"},
     /* the Dark Tribe's agents (CAIAgentDarkTribe*.cpp), milestone 1: the lifecycle of the eight classes; the constructors of
        the seven small ones are inline in 0x511040 (original), so only the destructors and bodies are hooked there */
     {0x00501B00, {0x6A, 0xFF, 0x68, 0x58, 0xA4}, (void *)S4R_CAIAgentDarkTribeAttack_Ctor, "darktribe::CAIAgentDarkTribeAttack constructor"},
@@ -2615,23 +2615,23 @@ static const hooks::Hook kHooks[] = {
     {0x00444970, {0x53, 0x8A, 0x5C, 0x24, 0x0C}, (void *)S4R_CWorkUpBuildingRole_SetFlag10ForAll, "CWorkUpBuildingRole::SetFlag10ForAll"},
     {0x004449D0, {0xB0, 0x01, 0xC3, 0x90, 0x90}, (void *)S4R_CWorkUpBuildingRole_ReturnTrue11, "CWorkUpBuildingRole::ReturnTrue11"},
     /* remaining AI agents, group "remaining-ai-economy" (CAIAgentGardeners): the deleting destructor, the body and the stub tick */
-    {0x00512C00, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentGardeners_DeletingDtor, "CAIAgentGardeners deleting destructor"},
-    {0x00512C20, {0xE9, 0xCB, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentGardeners_DtorBody, "CAIAgentGardeners destructor body"},
-    {0x00505800, {0x33, 0xC0, 0xC2, 0x08, 0x00}, (void *)S4R_CAIAgentGardeners_Tick, "CAIAgentGardeners::Tick (slot 1)"},
+    {0x00512C00, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentGardeners_DeletingDtor, "agents::CAIAgentGardeners deleting destructor"},
+    {0x00512C20, {0xE9, 0xCB, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentGardeners_DtorBody, "agents::CAIAgentGardeners destructor body"},
+    {0x00505800, {0x33, 0xC0, 0xC2, 0x08, 0x00}, (void *)S4R_CAIAgentGardeners_Tick, "agents::CAIAgentGardeners::Tick (slot 1)"},
     /* CAIAgentMovingHome: the deleting destructor and the body (the tick 0x506580 is still original) */
-    {0x00512BD0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentMovingHome_DeletingDtor, "CAIAgentMovingHome deleting destructor"},
-    {0x00512BF0, {0xE9, 0xFB, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentMovingHome_DtorBody, "CAIAgentMovingHome destructor body"},
-    {0x00506580, {0x83, 0xEC, 0x08, 0x8B, 0x41}, (void *)S4R_CAIAgentMovingHome_Tick, "CAIAgentMovingHome::Tick (slot 1)"},
+    {0x00512BD0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentMovingHome_DeletingDtor, "agents::CAIAgentMovingHome deleting destructor"},
+    {0x00512BF0, {0xE9, 0xFB, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentMovingHome_DtorBody, "agents::CAIAgentMovingHome destructor body"},
+    {0x00506580, {0x83, 0xEC, 0x08, 0x8B, 0x41}, (void *)S4R_CAIAgentMovingHome_Tick, "agents::CAIAgentMovingHome::Tick (slot 1)"},
     /* CAIAgentRecruitment: the deleting destructor and the body (the tick 0x5066F0 is still original) */
-    {0x005066C0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentRecruitment_DeletingDtor, "CAIAgentRecruitment deleting destructor"},
-    {0x005066E0, {0xE9, 0x0B, 0xCA, 0xFF, 0xFF}, (void *)S4R_CAIAgentRecruitment_DtorBody, "CAIAgentRecruitment destructor body"},
-    {0x005066F0, {0x83, 0xEC, 0x0C, 0x8B, 0x41}, (void *)S4R_CAIAgentRecruitment_Tick, "CAIAgentRecruitment::Tick (slot 1)"},
+    {0x005066C0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentRecruitment_DeletingDtor, "agents::CAIAgentRecruitment deleting destructor"},
+    {0x005066E0, {0xE9, 0x0B, 0xCA, 0xFF, 0xFF}, (void *)S4R_CAIAgentRecruitment_DtorBody, "agents::CAIAgentRecruitment destructor body"},
+    {0x005066F0, {0x83, 0xEC, 0x0C, 0x8B, 0x41}, (void *)S4R_CAIAgentRecruitment_Tick, "agents::CAIAgentRecruitment::Tick (slot 1)"},
     /* CAIAgentGeologists: the tick (its helpers 0x514910, 0x514870, 0x5055D0, 0x505620, 0x5085F0 stay original) */
-    {0x00505810, {0x83, 0xEC, 0x2C, 0x8B, 0x41}, (void *)S4R_CAIAgentGeologists_Tick, "CAIAgentGeologists::Tick (slot 1)"},
+    {0x00505810, {0x83, 0xEC, 0x2C, 0x8B, 0x41}, (void *)S4R_CAIAgentGeologists_Tick, "agents::CAIAgentGeologists::Tick (slot 1)"},
     /* CAIAgentPioneers: the deleting destructor, the body and the tick (its helpers 0x514910, 0x514870, 0x434140, 0x506010, 0x5085F0 stay original) */
-    {0x00505F40, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentPioneers_DeletingDtor, "CAIAgentPioneers deleting destructor"},
-    {0x00505F60, {0xE9, 0x8B, 0xD1, 0xFF, 0xFF}, (void *)S4R_CAIAgentPioneers_DtorBody, "CAIAgentPioneers destructor body"},
-    {0x005061A0, {0x83, 0xEC, 0x28, 0x53, 0x55}, (void *)S4R_CAIAgentPioneers_Tick, "CAIAgentPioneers::Tick (slot 1)"},
+    {0x00505F40, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentPioneers_DeletingDtor, "agents::CAIAgentPioneers deleting destructor"},
+    {0x00505F60, {0xE9, 0x8B, 0xD1, 0xFF, 0xFF}, (void *)S4R_CAIAgentPioneers_DtorBody, "agents::CAIAgentPioneers destructor body"},
+    {0x005061A0, {0x83, 0xEC, 0x28, 0x53, 0x55}, (void *)S4R_CAIAgentPioneers_Tick, "agents::CAIAgentPioneers::Tick (slot 1)"},
     /* CAIWatchTowers: the eight virtual slots (the helpers 0x517FF0, 0x517FD0, 0x518110, 0x518120, 0x518150, 0x5180C0 and 0x518000 stay original) */
     {0x00518180, {0x56, 0x8B, 0xF1, 0x8D, 0x4E}, (void *)S4R_CAIWatchTowers_Init, "CAIWatchTowers::Init (slot 0)"},
     {0x005181B0, {0x8A, 0x41, 0x04, 0x84, 0xC0}, (void *)S4R_CAIWatchTowers_ClearFlag, "CAIWatchTowers::ClearFlag (slot 1)"},

@@ -7,10 +7,10 @@
 #define S4R_CAIAGENTDARKTRIBEDARKGARDENERS_HPP
 
 #include "msvc6.h"
-#include "game/ai/CAIAgent.hpp"
+#include "game/ai/agents/CAIAgent.hpp"
 
 namespace game::ai::darktribe {
-class CAIAgentDarkTribeDarkGardeners : public CAIAgent {
+class CAIAgentDarkTribeDarkGardeners : public agents::CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object; set by 0x511040 */
 

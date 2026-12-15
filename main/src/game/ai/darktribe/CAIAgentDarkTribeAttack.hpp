@@ -12,10 +12,10 @@
 #define S4R_CAIAGENTDARKTRIBEATTACK_HPP
 
 #include "msvc6.h"
-#include "game/ai/CAIAgent.hpp"
+#include "game/ai/agents/CAIAgent.hpp"
 
 namespace game::ai::darktribe {
-class CAIAgentDarkTribeAttack : public CAIAgent {
+class CAIAgentDarkTribeAttack : public agents::CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object (its player index at owner->+4->+0xC); zeroed by the constructor */
     uint32_t        state;           /* +0x28: the state of the tick (0 to 7, see above); 0 at Init; Load and Save write it as an index from 0 to 7 */

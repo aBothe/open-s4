@@ -7,10 +7,10 @@
 #define S4R_CAIAGENTDARKTRIBESQUADMANAGER_HPP
 
 #include "msvc6.h"
-#include "game/ai/CAIAgent.hpp"
+#include "game/ai/agents/CAIAgent.hpp"
 
 namespace game::ai::darktribe {
-class CAIAgentDarkTribeSquadManager : public CAIAgent {
+class CAIAgentDarkTribeSquadManager : public agents::CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object; set by 0x511040 */
     uint32_t        phase;           /* +0x28: 0 to 7; the tick switches on it (1, 3, 5, 6) and adds one each tick (and 0x7) */

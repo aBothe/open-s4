@@ -2,15 +2,15 @@
    The object is the static one at 0x7D8FE0 (the .data initializer of g_pAI, 0x65F01C, holds its address, and the
    static constructor 0x50ADB0 -> 0x50AE30 sets its vtable). It keeps one AI player object per player (players 1..8, a
    pointer each; the object's class is CAIPlayerAI or a subclass, not rebuilt yet), a bit per player in `flags`, the
-   scheduler at +0x30 (CAIScheduler, an agent with the child list; the list helpers are rebuilt, the ctor and tick are not),
-   a sub-object at +0x5C (CAIAgentEvaluation, see SubObject) and the active flag at +4. The same pointer is also used by the event
+   scheduler at +0x30 (agents::CAIScheduler, an agent with the child list; the list helpers are rebuilt, the ctor and tick are not),
+   a sub-object at +0x5C (agents::CAIAgentEvaluation, see SubObject) and the active flag at +4. The same pointer is also used by the event
    code of the eco sector manager and the roles (vtable slot 11). */
 #ifndef S4R_CAIMAIN_HPP
 #define S4R_CAIMAIN_HPP
 
 #include "msvc6.h"
-#include "game/ai/CAIScheduler.hpp"
-#include "game/ai/CAIAgentEvaluation.hpp"
+#include "game/ai/agents/CAIScheduler.hpp"
+#include "game/ai/agents/CAIAgentEvaluation.hpp"
 
 namespace game::ai {
 class CAIMain {
@@ -44,14 +44,14 @@ public:
     uint8_t     scheduler[0x2C];                     /* +0x30: the scheduler (CAIScheduler.hpp, 0x2C bytes; typed by Scheduler()) */
 
     /* the scheduler object: a CAIScheduler (its list helpers are rebuilt; the byte array keeps CAIMain standard-layout) */
-    CAIScheduler *Scheduler() { return reinterpret_cast<CAIScheduler *>(scheduler); }
+    agents::CAIScheduler *Scheduler() { return reinterpret_cast<agents::CAIScheduler *>(scheduler); }
     /* +0x5C: the evaluation sub-object, a CAIAgentEvaluation (CAIAgentEvaluation.hpp, 0x2C bytes: its CAIAgent part,
        then its index at +0x80 and its entries pointer at +0x84). Its index is the dword that Start sets to 1 (the
        original's "started" is this field; see BUGS.md row 108). */
-    CAIAgentEvaluation evaluation;
+    agents::CAIAgentEvaluation evaluation;
 
     /* the sub-object as its CAIAgent base (the scheduler's Init and the base's body take an agent) */
-    CAIAgent *SubObject() { return &evaluation; }
+    agents::CAIAgent *SubObject() { return &evaluation; }
 };
 }
 
