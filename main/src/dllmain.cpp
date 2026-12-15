@@ -147,6 +147,7 @@
 #include "game/ai/agents/CAIAgentRecruitment.hpp"
 #include "game/ai/agents/CAIAgentGeologists.hpp"
 #include "game/ai/agents/CAIAgentPioneers.hpp"
+#include "game/ai/config/CAIConfigInt.hpp"
 #include "game/ai/entities/CAIWatchTowers.hpp"
 #include "game/ai/sectors/CAIEcoSectorAIEx.hpp"
 #include "game/ai/CAIEventQueue.hpp"
@@ -2642,6 +2643,16 @@ static const hooks::Hook kHooks[] = {
     {0x005181F0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CAIWatchTowers_Remove, "entities::CAIWatchTowers::Remove (slot 5)"},
     {0x00518220, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CAIWatchTowers_Tick, "entities::CAIWatchTowers::Tick (slot 6)"},
     {0x00518280, {0x53, 0x8B, 0xD9, 0x57, 0xBF}, (void *)S4R_CAIWatchTowers_UpdateEntries, "entities::CAIWatchTowers::UpdateEntries (slot 7)"},
+    /* CAIConfigInt (vtable 0x5C5A14): slots 0, 1, 3 to 9 rebuilt; the constructor 0x431150 and slot 2 (0x431180, empty std::string) stay original */
+    {0x00431290, {0x8B, 0x41, 0x08, 0xC3, 0x90}, (void *)S4R_CAIConfigInt_GetValue, "config::CAIConfigInt::GetValue (slot 0)"},
+    {0x004312A0, {0xDB, 0x41, 0x08, 0xC3, 0x90}, (void *)S4R_CAIConfigInt_GetFloat, "config::CAIConfigInt::GetFloat (slot 1)"},
+    {0x00431260, {0x33, 0xC0, 0xC3, 0x90, 0x90}, (void *)S4R_CAIConfigInt_ReturnZeroSlot3, "config::CAIConfigInt::ReturnZero (slot 3)"},
+    {0x00431250, {0x33, 0xC0, 0xC3, 0x90, 0x90}, (void *)S4R_CAIConfigInt_ReturnZeroSlot4, "config::CAIConfigInt::ReturnZero (slot 4)"},
+    {0x00431280, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CAIConfigInt_NoOpSlot5, "config::CAIConfigInt::NoOp (slot 5)"},
+    {0x00431270, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CAIConfigInt_NoOpSlot6, "config::CAIConfigInt::NoOp (slot 6)"},
+    {0x004312C0, {0xD9, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIConfigInt_SetFromFloat, "config::CAIConfigInt::SetFromFloat (slot 7)"},
+    {0x004312B0, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CAIConfigInt_SetValue, "config::CAIConfigInt::SetValue (slot 8)"},
+    {0x004312E0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIConfigInt_DeletingDestructor, "config::CAIConfigInt deleting destructor (slot 9)"},
     /* CAIEcoSectorAIEx: the deleting destructor (slot 0) and Execute (slot 1); the body 0x507BA0 and the check 0x509790 stay original */
     {0x00507DA0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_DeletingDtor, "sectors::CAIEcoSectorAIEx deleting destructor (slot 0)"},
     {0x00507C60, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_Execute, "sectors::CAIEcoSectorAIEx::Execute (slot 1)"},

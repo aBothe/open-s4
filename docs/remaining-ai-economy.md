@@ -79,7 +79,7 @@ remaining-ai-economy (CAIAgentGardeners)".
 - CAIEcoSectorAIEx (vtable 0x5F6108): rebuilt on 2026-12-15 (`CAIEcoSectorAIEx.cpp`: the deleting destructor and Execute; the body 0x507BA0 stays original; see README.md).
 - CAIWatchTowers (vtable 0x5F7A48): rebuilt on 2026-12-15 (`CAIWatchTowers.cpp`: all eight virtual slots; the hook entries are checked by checkrets, but no test run reached them; see README.md).
 - CAIAgentRecruitment (vtable 0x5F5D88): the tick (slot 1, 0x5066F0) is rebuilt and hooked (CAIAgentRecruitment.cpp; see the Recruitment helpers below).
-- CAIConfigInt (vtable 0x5C5A14): the constructor is 0x431150 (ret 8; the key and the default; it calls the CConfigVar base
+- CAIConfigInt (vtable 0x5C5A14): rebuilt in `game/ai/config/CAIConfigInt.cpp` (slots 0, 1, 3 to 9; checkrets 0 mismatches; romans1 seed A/B identical, which shows the hooks are installed but not that the AI called them). Slot 2 (0x431180, empty std::string) and the constructor stay original. The earlier notes below still describe the layout. The constructor is 0x431150 (ret 8; the key and the default; it calls the CConfigVar base
   constructor 0x599320, which is S4R_ConfigVarBase_ctor, with section 0x628DAC and the key; the default is stored at +8). The
   deleting destructor is 0x4312E0 (ret 4) and its body 0x431300 stores the base vtable 0x5C5A40. Slots: 0 0x431290 (returns
   the value at +8), 1 0x4312A0 (`fild [ecx+8]`, a float return on the x87 stack), 2 0x431180 (returns an empty std::string

@@ -39,7 +39,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAIAgentSuicideMissions | 5F7384 | covered (declared, hooked) | game/ai/agents/CAIAgentSuicideMissions.hpp | 3 |
 | CAIAgentThieves | 5F736C | covered (declared, hooked) | game/ai/agents/CAIAgentThieves.hpp | 3 |
 | CAIAgentTowerOccupation | 5F7354 | covered (declared, hooked) | game/ai/agents/CAIAgentTowerOccupation.hpp | 3 |
-| CAIConfigInt | 5C5A14 | not declared |  | 0 |
+| CAIConfigInt | 5C5A14 | partly covered (declared, 9 of 10 slots hooked; slot 2 and the constructor stay original) | game/ai/config/CAIConfigInt.hpp | 9 |
 | CAIConfigIntEx | 5F6F4C | not declared |  | 0 |
 | CAIDarkTribe | 5F5790 | not declared |  | 19 |
 | CAIDarkTribePlayerAI | 5F6A90 | covered (declared, hooked) | game/ai/players/CAIDarkTribePlayerAI.hpp | 2 |
