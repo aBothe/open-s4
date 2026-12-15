@@ -178,6 +178,14 @@ function calling a nested original that could be rewritten.
    make it a `static` member when it belongs to the class's job, and declare it in the class header. Use a free function
    only when no class owns it, and say so in the file's header comment. Adding a member to an existing class is the
    default; a new class is only needed when no class fits.
+   **Members by symbol rule:** always try to add class members and methods, so that rebuilt code reaches an object's data
+   through code symbols, never through raw offsets. When the original reads or writes a field at a fixed offset of an
+   object (`mov eax, [ecx + 0x20]`), declare the field as a named member of the class (with its offset and size in a
+   comment, and a `static_assert` on `offsetof` where the layout is known) and access it by that name; when the field is
+   read through a call or needs a check, add a getter or setter method and use that. Object layout that is still unknown
+   is recorded in the class header's comment, not hidden in a numeric literal in the function body. Table constants
+   (a global array, a stride) may stay as named constants in the `.cpp`'s anonymous namespace, but the object they index
+   gets a type.
    **File naming rule:** a `.cpp` is named after the class it contains (`CEcoSector.cpp`, next to `CEcoSector.hpp`), one class
    per `.cpp` and per `.hpp`; never put several classes in one file, and extract the class of a new function into its own
    file when its file holds another class. A large class may be split as `<Class>_<Part>.cpp` (`CStateGame_Input.cpp`).
