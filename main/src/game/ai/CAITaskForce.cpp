@@ -10,6 +10,7 @@
 #include "game/ai/CAITaskForce.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/CAITaskForceGroup.hpp"
+#include "game/ai/AIMapCells.hpp"
 
 namespace game::ai {
 
@@ -356,5 +357,38 @@ void CC_THISCALL S4R_CAITaskForceDerived_ClearTargets_515C30(void *self)
     *reinterpret_cast<int32_t *>(o + 0x54) = -1;
     *reinterpret_cast<int32_t *>(o + 0x58) = -1;
     *reinterpret_cast<int32_t *>(o + 0x5C) = -1;
+}
+
+/* 0x515FD0 (thiscall, plain ret; returns a bool): the derived task force's target resolve. When the flag bit 0x2000 of +0x38
+ * is clear it returns true. Otherwise the current position (+0x50) is taken from the target (+0x3C) when it is negative; a
+ * negative position returns false. The stride is 0x7D8948 and the cell's flag bit 0 (0x508160) decides: an unflagged cell
+ * returns true; a flagged one searches the nearest unflagged cell (0x509370) and, when it lies within 16, stores it as the
+ * current position (true); otherwise the current position becomes the target and the result is false. */
+bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(void *self)
+{
+    uint8_t *o = reinterpret_cast<uint8_t *>(self);
+    if ((*reinterpret_cast<uint32_t *>(o + 0x38) & 0x2000) == 0)
+        return true;
+    int32_t current = *reinterpret_cast<int32_t *>(o + 0x50);
+    if (current < 0) {
+        current = *reinterpret_cast<int32_t *>(o + 0x3C);
+        *reinterpret_cast<int32_t *>(o + 0x50) = current;
+    }
+    if (current < 0)
+        return false;
+    const int32_t stride = *reinterpret_cast<const int32_t *>(0x007D8948);
+    const uint32_t cell = static_cast<uint32_t>(current >> 16) * static_cast<uint32_t>(stride) + (static_cast<uint32_t>(current) & 0xFFFF);
+    if (S4R_AIMapCell_FlagBit0(cell) == 0)
+        return true;
+    const int32_t target = *reinterpret_cast<int32_t *>(o + 0x3C);
+    int32_t y = target >> 16;
+    int32_t x = target & 0xFFFF;
+    const int32_t dist = S4R_AIMapCell_FindUnflaggedOffset_509370(&x, &y);
+    if (dist >= 0 && dist < 16) {
+        *reinterpret_cast<int32_t *>(o + 0x50) = (y << 16) + x;
+        return true;
+    }
+    *reinterpret_cast<int32_t *>(o + 0x50) = target;
+    return false;
 }
 

@@ -68,6 +68,7 @@ Slot 12 for 0x5F78BC (0x517380, thiscall, one stack argument = mask, ret 8): rea
 - The flag word at +0x38 of CAITaskForce (bit 0x2000 set by 0x514A80, the bits set by 0x514C50 with the global
   0x7D8950 AI tick) is not named; those functions are not rebuilt.
 
+0x515FD0 (derived task force: resolve the current position from the target when the flag 0x2000 at +0x38 is set; uses 0x508160 and 0x509370): ported (hook 0x515FD0). Checkrets 0 mismatches; seed runs identical with it skipped; the specialist run hit it 29 times.
 0x515C30 (derived task force: the three targets at +0x54, +0x58, +0x5C set to -1; thiscall, no arguments, plain ret) is ported (hook 0x515C30): checkrets 0 mismatches, seed runs identical with it skipped, specialist run 95 hits.
 0x515C60 (blocks derived slot 8 at 0x516650; not ported): sub 0x68 frame, thiscall, no arguments, returns a bool. It runs the state step (vtable slot 11 with -1), reads the first member at +0x10 (a list of 16-bit ids; its word is the object id), then calls 0x5082E0 (ObjectPackedPosition, rebuilt), 0x518730 (a placement search that takes the flags from +0x38 & 0xF | 0xA0, the position, the id and a result buffer; not decoded), 0x5080A0 (a distance between two cells), 0x5080D0 (MapCellRecordNibble, hooked), 0x5080F0 (AIMapCells, rebuilt) and 0x514A30 (FirstMemberPosition, rebuilt in 2026-12-15). A loop over up to 0x2D steps tests the mask bits from the table at 0x807724. So 0x515C60 needs only 0x518730 decoded first.
 
