@@ -866,10 +866,12 @@ static void DrawVisitPlan(VisitPlan &p, int t)
     int x = 0;
     int y = 0;
     if (sc == 0) {
-        const uint32_t v = NextRandom() % 3u;
+        const uint32_t v = NextRandom() % 4u;
         x = static_cast<int>(NextRandom() % 16u);
         if (v == 0)
             x = 16;
+        else if (v == 3)
+            x = 0xFFFF;
         else
             y = (v == 1) ? -1 : 16;
     } else {
