@@ -155,6 +155,7 @@
 #include "game/ai/CAIDarkTribePlayerAI.hpp"
 #include "game/ai/CAISectorAI.hpp"
 #include "game/ai/CAINormalSectorAI.hpp"
+#include "game/ai/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/CAITaskForce.hpp"
 #include "game/ai/CAITaskForceGroup.hpp"
 #include "game/info/CMilitaryBuildingInfo.hpp"
@@ -2635,6 +2636,9 @@ static const hooks::Hook kHooks[] = {
     /* CAINormalSectorAI: Load (slot 5) and Save (slot 6); the sub-objects' and the other slots' code stays original */
     {0x00512E80, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAINormalSectorAI_Load, "CAINormalSectorAI::Load (slot 5)"},
     {0x00513070, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAINormalSectorAI_Save, "CAINormalSectorAI::Save (slot 6)"},
+    /* CAIDarkTribeSectorAI: Load (slot 5) and Save (slot 6); the sub-objects' and the other slots' code stays original */
+    {0x005116B0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIDarkTribeSectorAI_Load, "CAIDarkTribeSectorAI::Load (slot 5)"},
+    {0x00511780, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIDarkTribeSectorAI_Save, "CAIDarkTribeSectorAI::Save (slot 6)"},
     {0x005082C0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_WordC, "game::ai::ObjectWordC (0x5082C0)"},
     {0x00508940, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_ListKindIs11, "game::ai::ObjectListKindIs11 (0x508940)"},
     {0x005082E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_PackedPosition, "game::ai::ObjectPackedPosition (0x5082E0)"},
