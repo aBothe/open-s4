@@ -61,7 +61,7 @@ remaining-ai-economy (CAIAgentGardeners)".
 - CAIPlayerAI (vtable 0x5F6924): Load and Save rebuilt on 2026-12-15 (`CAIPlayerAI.cpp`; the eight sub-objects stay original; not run in game).
 - CAIGoalCache (vtable 0x5F73FC): rebuilt on 2026-12-15 (both slots, Load and Save; not run in game, see README.md). Earlier note: its slots 0 and 1 are 0x50B720 and 0x50B770, which take
   stack arguments; the vtable stores are inside the owner's code at 0x512688 to 0x5126CC), CAIScripting (vtable 0x5F6F78),
-  CAIShaman (vtable 0x5F74DC): not started in this run; left out. (CAIEcoSectorAIEx is rebuilt, see above.)
+  CAIShaman (vtable 0x5F74DC): slot 1 (the search by mask, 0x514360) rebuilt in game/ai/CAIShaman.cpp; slots 0, 2 (nearest object: calls 0x49A9A0 and 0x51BCA0) and 3 are still original. (CAIEcoSectorAIEx is rebuilt, see above.)
 - Pioneers (vtable 0x5F5D70, stores at 0x505F21) and Recruitment (vtable 0x5F5D88, stores at 0x5066B1) have their own
   constructors, which are not analysed here.
 
