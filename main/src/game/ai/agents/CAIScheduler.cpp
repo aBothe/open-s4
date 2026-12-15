@@ -86,6 +86,30 @@ void CAIScheduler::SetKey(CAIAgent *node, uint32_t key)
     node->key1 = key;
     InsertSorted(node);
 }
+/* 0x503350 (ret 0): ClearChildren. Detaches the head until the list is empty. */
+void CAIScheduler::ClearChildren()
+{
+    while (head != nullptr)
+        Detach(head);
+}
+
+/* 0x5031F0 (ret 0): the scheduler body. Stores the scheduler vtable, clears the children, then runs the agent body.
+   The original SEH frame (fs:[0]) around this body is not modelled: nothing in this path throws. */
+void CAIScheduler::DtorBody()
+{
+    *reinterpret_cast<uint32_t *>(this) = 0x005F59A8;
+    ClearChildren();
+    CAIAgent::DtorBody();
+}
+
+/* 0x5031D0 (slot 0, thiscall, flags, ret 4): the deleting destructor. Frees the object when bit 0 of flags is set. */
+CAIScheduler *CAIScheduler::ScalarDtor(uint32_t flags)
+{
+    DtorBody();
+    if (flags & 1)
+        game_delete(this);
+    return this;
+}
 } /* namespace game::ai::agents */
 
 /* hook entry points: thin thunks to the members */
@@ -93,3 +117,11 @@ void CC_THISCALL S4R_CAIScheduler_Detach(CAIScheduler *self, CAIAgent *node) { s
 void CC_THISCALL S4R_CAIScheduler_Unlink(CAIScheduler *self, CAIAgent *node) { self->Unlink(node); }
 void CC_THISCALL S4R_CAIScheduler_InsertSorted(CAIScheduler *self, CAIAgent *node) { self->InsertSorted(node); }
 void CC_THISCALL S4R_CAIScheduler_SetKey(CAIScheduler *self, CAIAgent *node, uint32_t key) { self->SetKey(node, key); }
+void CC_THISCALL S4R_CAIScheduler_ClearChildren(CAIScheduler *self) { self->ClearChildren(); }
+void CC_THISCALL S4R_CAIScheduler_DtorBody(CAIScheduler *self) { self->DtorBody(); }
+CAIScheduler *CC_THISCALL S4R_CAIScheduler_ScalarDtor(CAIScheduler *self, uint32_t flags) {
+    CAIScheduler *r = self->ScalarDtor(flags);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
+}

@@ -1584,6 +1584,9 @@ static const hooks::Hook kHooks[] = {
     {0x00503300, {0x8B, 0x44, 0x24, 0x04, 0x57}, (void *)S4R_CAIScheduler_Unlink, "agents::CAIScheduler::Unlink"},
     {0x00503280, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_CAIScheduler_InsertSorted, "agents::CAIScheduler::InsertSorted"},
     {0x00503370, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIScheduler_SetKey, "agents::CAIScheduler::SetKey"},
+    {0x005031D0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIScheduler_ScalarDtor, "agents::CAIScheduler::ScalarDtor (0x5031D0)"},
+    {0x005031F0, {0x6A, 0xFF, 0x68, 0x78, 0xA4}, (void *)S4R_CAIScheduler_DtorBody, "agents::CAIScheduler::DtorBody (0x5031F0)"},
+    {0x00503350, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CAIScheduler_ClearChildren, "agents::CAIScheduler::ClearChildren (0x503350)"},
     /* the evaluation agents (CAIAgentEvaluation, CAIAgentEvalDefence, CAIAgentEvalOffence) */
     {0x00505440, {0x56, 0x8B, 0xF1, 0x68, 0x34}, (void *)S4R_CAIAgentEvaluation_Ctor, "agents::CAIAgentEvaluation constructor", true},
     {0x00505470, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentEvaluation_DeletingDtor, "agents::CAIAgentEvaluation deleting destructor"},
