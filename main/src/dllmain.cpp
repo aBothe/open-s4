@@ -168,6 +168,7 @@
 #include "game/ai/taskforce/CAITaskForcePriests.hpp"
 #include "game/ai/taskforce/CAITaskForceDerived.hpp"
 #include "game/ai/taskforce/CAITaskForceManakopters.hpp"
+#include "game/ai/taskforce/CAITaskForceShamans.hpp"
 #include "game/ai/taskforce/CAITaskForceReservoir.hpp"
 #include "game/ai/darktribe/CAIShaman.hpp"
 #include "game/ai/darktribe/CAIDarkTribe.hpp"
@@ -2791,6 +2792,7 @@ static const hooks::Hook kHooks[] = {
     {0x00508730, {0x8B, 0x44, 0x24, 0x04, 0xB9}, (void *)S4R_CAITaskForceManakopters_UnloadPassengersOf_508730, "taskforce::CAITaskForceManakopters::UnloadPassengersOf (0x508730)"},
     {0x00508750, {0x8B, 0x44, 0x24, 0x04, 0xB9}, (void *)S4R_CAITaskForceManakopters_SetTargetOf_508750, "taskforce::CAITaskForceManakopters::SetTargetOf (0x508750)"},
     {0x00508780, {0x8B, 0x44, 0x24, 0x04, 0xB9}, (void *)S4R_CAITaskForceManakopters_IsReadyOf_508780, "taskforce::CAITaskForceManakopters::IsReadyOf (0x508780)"},
+    {0x00517AB0, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_CAITaskForceShamans_StepState_517AB0, "taskforce::CAITaskForceShamans::StepState (0x517AB0)"},
     {0x00508360, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_KindNibbleFlagged, "AIObjectTable::KindNibbleFlagged (0x508360)"},
     {0x00508390, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_Field14, "AIObjectTable::Field14 (0x508390)"},
     {0x00514C50, {0x8B, 0x41, 0x38, 0x8B, 0x54}, (void *)S4R_CAITaskForce_SetObjectFlags, "taskforce::CAITaskForce::SetObjectFlags (0x514C50)"},
