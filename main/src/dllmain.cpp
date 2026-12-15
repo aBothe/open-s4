@@ -2261,6 +2261,7 @@ static const hooks::Hook kHooks[] = {
     {0x0051D150, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_AIMapCell_SearchTable807724_51D150, "AIMapCell::SearchTable807724 (0x51D150)"},
     {0x0051D180, {0x8B, 0x4C, 0x24, 0x10, 0xB8}, (void *)S4R_AIMapCell_SearchShiftedBit_51D180, "AIMapCell::SearchShiftedBit (0x51D180)"},
     {0x0051D1B0, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_AIMapCell_SearchTable807700_51D1B0, "AIMapCell::SearchTable807700 (0x51D1B0)"},
+    {0x00517580, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAITaskForceDerived_Pick_517580, "CAITaskForceDerived::Pick (0x517580)"},
     {0x00517380, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAITaskForceDerived_Pick_517380, "CAITaskForceDerived::Pick (0x517380)"},
     {0x00516F40, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAITaskForceDerived_Pick_516F40, "CAITaskForceDerived::Pick (0x516F40)"},
     {0x005171B0, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CAITaskForceDerived_Pick_5171B0, "CAITaskForceDerived::Pick (0x5171B0)"},

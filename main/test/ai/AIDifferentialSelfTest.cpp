@@ -330,6 +330,43 @@ static int TestPick517380()
     return mismatches;
 }
 
+/* the candidate roll 0x517580 (stdcall, two arguments): +0x10 equals +0x14 on a quarter of the trials, so the equality gate runs */
+static int TestPick517580()
+{
+    using Fn = int32_t(CC_STDCALL *)(void *, uint32_t);
+    static const uint8_t bytes[5] = {0x53, 0x56, 0x8B, 0x74, 0x24};
+    util::CRandom &rng = AIRandom();
+    int mismatches = 0;
+    for (int t = 0; t < 200; ++t) {
+        uint8_t self[0x20];
+        for (size_t i = 0; i < sizeof self; ++i)
+            self[i] = static_cast<uint8_t>(NextRandom());
+        const int32_t count = static_cast<int32_t>(NextRandom() % 13u) - 2;
+        *reinterpret_cast<int32_t *>(self + 0x14) = count;
+        *reinterpret_cast<int32_t *>(self + 0x10) = (NextRandom() % 4u == 0) ? count : static_cast<int32_t>(NextRandom() % 13u) - 2;
+        const uint32_t flags = NextRandom();
+        uint8_t selfCopy[0x20];
+        memcpy(selfCopy, self, sizeof self);
+        const uint32_t seed0 = rng.seed;
+        const uint32_t count0 = rng.counter;
+        const int32_t r = S4R_CAITaskForceDerived_Pick_517580(self, flags);
+        const uint32_t seedR = rng.seed, countR = rng.counter;
+        rng.seed = seed0;
+        rng.counter = count0;
+        int32_t o = 0;
+        {
+            OriginalBytes swap(0x00517580u, bytes);
+            o = reinterpret_cast<Fn>(0x00517580u)(selfCopy, flags);
+        }
+        if (r != o || rng.seed != seedR || rng.counter != countR) {
+            if (mismatches++ == 0)
+                S4R_Log("aidiff: 0x517580 first mismatch: rebuilt %d original %d", (int)r, (int)o);
+        }
+    }
+    S4R_Log("aidiff: 0x517580 200 trials, %d mismatches", mismatches);
+    return mismatches;
+}
+
 static int TestWrappersAndDerived(int32_t width)
 {
     static const uint8_t b150[5] = {0x8B, 0x44, 0x24, 0x10, 0x8B};
@@ -341,7 +378,7 @@ static int TestWrappersAndDerived(int32_t width)
     static const uint8_t b5B0[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
     static const uint8_t b490[5] = {0x8B, 0x44, 0x24, 0x04, 0x56};
     static const uint8_t b650[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
-    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380();
+    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580();
     const WrapperCase wrappers[] = {
         {"0x51D150", 0x0051D150u, b150, S4R_AIMapCell_SearchTable807724_51D150},
         {"0x51D180", 0x0051D180u, b180, S4R_AIMapCell_SearchShiftedBit_51D180},

@@ -115,4 +115,5 @@ int32_t CC_CDECL S4R_CAITaskForceDerived_PickFromFour_517000(int32_t idx0, int32
 int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(void *self, uint32_t flags); /* 0x5171B0 (stdcall, ret 8; vtable slot 0) */
 int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_516F40(void *self, uint32_t flags); /* 0x516F40 (stdcall, ret 8; vtable slot 15) */
 int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517380(void *self, uint32_t flags); /* 0x517380 (stdcall, ret 8) */
+int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517580(void *self, uint32_t flags); /* 0x517580 (stdcall, ret 8) */
 #endif

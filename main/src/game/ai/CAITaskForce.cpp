@@ -651,3 +651,36 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517380(void *self, uint32_t flag
         *reinterpret_cast<const int32_t *>(0x00807308u), *reinterpret_cast<const int32_t *>(0x00807328u), mask);
 }
 
+/* 0x517580 (stdcall, ret 8; a derived task force virtual function, slot not yet identified): a candidate roll. self+0x14
+ * (count) must be positive; below 5 a draw must be under count * 13107. When self+0x10 equals count, flags bit 0x10 is
+ * cleared. When count is below 10, a draw clears flags bit 0x40 when it is at least count * 13107 - 65535 (32-bit).
+ * Then flags & 0x70 must be set, or the result is -1. Otherwise the result is S4R_CAITaskForceDerived_PickFromFour_517000
+ * with indices 4, 6 and 5, weights from 0x807348, 0x807368, the constant 0 and the fourth from 0x8072B8, and mask = flags. */
+int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517580(void *self, uint32_t flags)
+{
+    util::CRandom &rng = AIRandom();
+    const uint8_t *tf = static_cast<const uint8_t *>(self);
+    uint32_t mask = flags;
+    const int32_t count = *reinterpret_cast<const int32_t *>(tf + 0x14);
+    if (count <= 0)
+        return -1;
+    if (count < 5) {
+        const uint32_t seed = rng.Step();
+        if ((seed >> 16) >= static_cast<uint32_t>(count) * 13107u)
+            return -1;
+    }
+    const int32_t v = *reinterpret_cast<const int32_t *>(tf + 0x10);
+    if (count == v)
+        mask &= ~0x10u;
+    if (count < 10) {
+        const uint32_t seed = rng.Step();
+        if ((seed >> 16) >= static_cast<uint32_t>(count) * 13107u - 65535u)
+            mask &= ~0x40u;
+    }
+    if ((mask & 0x70u) == 0)
+        return -1;
+    return S4R_CAITaskForceDerived_PickFromFour_517000(
+        4, *reinterpret_cast<const int32_t *>(0x00807348u), 6, *reinterpret_cast<const int32_t *>(0x00807368u), 5, 0,
+        *reinterpret_cast<const int32_t *>(0x008072B8u), mask);
+}
+
