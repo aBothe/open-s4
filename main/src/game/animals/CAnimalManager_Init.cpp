@@ -16,6 +16,7 @@
  */
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/map/CTiling.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimalQuotas.hpp"
 #include "game/animals/AnimalKind.hpp"
@@ -32,7 +33,6 @@ namespace animals {
 
 
 
-#define TILING_OBJECT_I  (*(void **)0x005F916C)
 #define CONFIG_OBJECT_I  (*(void **)0x00A32A34)
 
 static int InitConfigInt(const char *key, int def)
@@ -61,8 +61,7 @@ void CAnimalManager::Initialise()
     LoadAnimalData();
 
     /* the factor: the tiling value times 100 over the square of the map width (at least 1) */
-    void *tiling = TILING_OBJECT_I;
-    int tilingValue = ((int (CC_THISCALL *)(void *))VFUNC(tiling, 13))(tiling);
+    int tilingValue = game::map::CTiling::Current()->LandTotal();
     int factor = (tilingValue * 100) / (width * width);
     if (factor == 0)
         factor = 1;

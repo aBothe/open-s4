@@ -17,6 +17,7 @@
  */
 #include "game/PlayerTable.hpp"
 #include "s4.h"
+#include "game/map/CTiling.hpp"
 #include "util/GameHeap.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/AnimalKind.hpp"
@@ -26,7 +27,6 @@ namespace game {
 namespace animals {
 
 #define CONFIG_OBJECT    (*(void **)0x00A32A34)
-#define TILING_OBJECT    (*(void **)0x005F916C)
 #define RACE_RULE_COUNT  (*(int *)0x007D207C)
 #define EFFECT_NAMES     ((const char **)0x005C322C)  /* name pointers, eight bytes apart */
 #define ANIMAL_KINDS_TAB ((AnimalKind *)0x0068C9A0)
@@ -143,7 +143,7 @@ void CAnimalManager::LoadAnimalData()
     amountSeagull = ConfigInt(ANIMAL_SECTION, "AMOUNT_SEAGULL", 0);
     amountDuck = ConfigInt(ANIMAL_SECTION, "AMOUNT_DUCK", 0);
 
-    int scale = ((int (CC_THISCALL *)(void *))VFUNC(TILING_OBJECT, 13))(TILING_OBJECT) / 0x6400;
+    int scale = game::map::CTiling::Current()->LandTotal() / 0x6400;
     if (scale == 0)
         scale = 1;
     amountButterfly *= scale;

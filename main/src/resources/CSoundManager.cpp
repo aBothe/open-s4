@@ -32,6 +32,7 @@
  */
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
+#include "game/map/MapSector.hpp"
 #include "util/GameHeap.hpp"
 #include "util/MessageBox.hpp"
 #include "util/Ftol.hpp"
@@ -91,7 +92,6 @@ struct AmbientSlot {
 #define g_ambientSound     ((const unsigned *)0x0065D7D0)
 #define g_ambientSlots     ((AmbientSlot *)0x0065D7E8)
 #define AMBIENT_SLOTS      6
-#define g_mapSectors       ((const uint8_t *)0x007DB3A8) /* 64 x 64 sectors of 16 x 16 cells, 0x2A bytes each; +0x27 ambient flags */
 
 /* the six sounds of GUI events, see S4R_GuiSound */
 #define g_guiSounds        ((const unsigned *)0x00661980)
@@ -661,14 +661,14 @@ void CSoundManager::Update()
     int h = engine::IGfxEngine::Current()->GetOutputHeight();
     int w = engine::IGfxEngine::Current()->GetOutputWidth();
     engine::IGfxEngine::Current()->GetClosestMapPoint(w >> 1, h >> 1, mapX, mapY);
-    const uint8_t *sector = g_mapSectors + ((mapY >> 4) * 64 + (mapX >> 4)) * 0x2A;
+    const game::map::MapSector *sector = game::map::MapSector::At(static_cast<uint32_t>(mapX >> 4), static_cast<uint32_t>(mapY >> 4));
     int            volume, pan;
     CalcPosition(mapX, mapY, &volume, &pan);
     if (volume < 5)
         volume = 0;
     for (int i = 0; i < AMBIENT_SLOTS; i++) {
         AmbientSlot &slot = g_ambientSlots[i];
-        if (sector[0x27] & (uint8_t)g_ambientMask[i]) {
+        if (sector->flags & (uint8_t)g_ambientMask[i]) {
             if (!engine::ISoundEngine::Current()->IsRunning(slot.handle)) {
                 /* start silent and fade in over 0.5 s */
                 unsigned handle = PlaySoundFX(g_ambientSound[i], 0, pan, 100, 1);

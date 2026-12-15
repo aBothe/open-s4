@@ -29,6 +29,7 @@
  */
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/map/HexOffset.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/ship/CWalkingShip.hpp"
@@ -43,7 +44,6 @@ namespace ship {
 #define SHIP_WORD         (*(uint16_t **)0x00A094C8)    /* the ship word of each cell */
 #define SHIP_SPIRAL_BEGIN 0x005F8131u                   /* the spiral: 466 entries of 4 bytes, dx at -1 and dy at 0 */
 #define SHIP_SPIRAL_END   0x005F8C75u
-#define SHIP_DIRECTION    ((const int *)0x005F7F68)     /* per direction (stride 8): dx at 2 * dir, dy at 2 * dir + 1 */
 #define SHIP_FLAG_KEEP    0x20000                       /* +0x30: the target is kept */
 
 namespace {
@@ -206,7 +206,7 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
     const game::map::MapPosition tgt = self->scanTarget;
     const game::map::Heading heading = game::map::HexDirection(tgt.X() - x0, tgt.Y() - y0);
     const int dir = static_cast<int>(heading);
-    int dirCell = (y0 + SHIP_DIRECTION[2 * dir + 1]) * W + SHIP_DIRECTION[2 * dir] + x0;
+    int dirCell = (y0 + game::map::HexOffset::Neighbours()[dir].dy) * W + game::map::HexOffset::Neighbours()[dir].dx + x0;
     if (self->CallCellFlagClear(dirCell) != 0) {          /* 0x52573E */
         self->stateFlags |= SHIP_FLAG_KEEP;               /* 0x525749 */
         return dir;

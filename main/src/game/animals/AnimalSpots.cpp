@@ -13,6 +13,7 @@
  * The map: the cells at 0x6829A0 (a pointer, four bytes per cell; the flag byte at +1), the width at 0x6829A8.
  */
 #include "s4.h"
+#include "game/map/MapSector.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/animals/AnimalSpots.hpp"
 #include "game/CObjectList.hpp"
@@ -60,7 +61,6 @@ bool IsAnimalTypeId(int id)
    The cell records are 0x2A bytes each at 0x7DB3A8 (the value at +0x0E, the flags at +0x27, bytes at +0x20 and +0x21);
    tests 1..4 compare the value with three thresholds (0x805E38, 0x805E48, 0x805E70), 9 is a map object at 0x9A4698,
    12 looks at the 16x16 block of the cell for an animal object (type 0xB8..0xBC). Cells outside 0..63 are false. */
-#define CELL_RECORDS   ((uint8_t *)0x007DB3A8)
 #define CELL_FLAG_BYTES (GAME_VAR(uint8_t *, 0x00681CF0))    /* pointer variables: the tables are where they point */
 #define CELL_SHORT_681E08 (GAME_VAR(int16_t *, 0x00681E08))
 
@@ -68,8 +68,8 @@ bool IsAnimalTypeId(int id)
 #define THRESH_B       (*(int *)0x00805E48)
 #define THRESH_C       (*(int *)0x00805E70)
 
-static uint16_t CellValue(int idx) { return *(uint16_t *)(CELL_RECORDS + idx * 0x2A + 0x0E); }
-static uint8_t CellFlags(int idx)  { return CELL_RECORDS[idx * 0x2A + 0x27]; }
+static uint16_t CellValue(int idx) { return game::map::MapSector::Table()[idx].value; }
+static uint8_t CellFlags(int idx)  { return game::map::MapSector::Table()[idx].flags; }
 
 bool MatchesCell(int test, int x, int y)
 {
@@ -92,7 +92,7 @@ bool MatchesCell(int test, int x, int y)
     case 7:
         return (CellFlags(idx) & 0x02) != 0;
     case 8:
-        return CELL_RECORDS[idx * 0x2A + 0x20] > 100;
+        return game::map::MapSector::Table()[idx].level > 100;
     case 9:
         return *(int16_t *)(0x009A4698 + idx * 0x14) != 0;
     case 0xC: {
@@ -111,7 +111,7 @@ bool MatchesCell(int test, int x, int y)
         return false;
     }
     case 0xD:
-        return (CellFlags(idx) & 0x02) != 0 && CELL_RECORDS[idx * 0x2A + 0x21] != 0;
+        return (CellFlags(idx) & 0x02) != 0 && game::map::MapSector::Table()[idx].weight[0] != 0;
     case 0xE:
         return (CellFlags(idx) & 0x04) != 0;
     case 0xF:

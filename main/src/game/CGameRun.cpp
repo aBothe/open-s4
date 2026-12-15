@@ -19,6 +19,7 @@
 #include "game/PlayerTable.hpp"
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
+#include "game/map/CTiling.hpp"
 #include "game/map/Landscape.hpp"
 #include "util/SoldierWatch.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -63,7 +64,6 @@ static void Trace(const char *format)
 }
 
 
-#define g_pTiling    GAME_VAR(void *, 0x005F916C) /* virtual Update = slot 2 */
 #define g_pScript     GAME_VAR(void *, 0x007792A0)
 #define g_ecoSectors  ((void *)0x00779890) /* CEcoSectorManager */
 
@@ -384,7 +384,7 @@ bool CC_CDECL S4R_GameRun_Run()
     Trace((const char *)0x00654BB8); /* "--> AI::Update()" */
     game::ai::CAIMain::Current()->Update(); /* 0x50AFC0, the AI manager's slot 6 */
     Trace((const char *)0x00654B88); /* "--> Tiling::Update()" */
-    ((void (CC_THISCALL *)(void *))VFUNC(g_pTiling, 2))(g_pTiling);
+    game::map::CTiling::Current()->Update();
     Trace((const char *)0x00654B58); /* "--> Script::Update()" */
     ((CGameScriptManager *)g_pScript)->Update(GT_INT(0));
     Trace((const char *)0x00654B28); /* "--> Animal::Update()" */

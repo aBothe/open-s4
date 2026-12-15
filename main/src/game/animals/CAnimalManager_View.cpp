@@ -7,6 +7,7 @@
  */
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/map/MapSector.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/CAnimal.hpp"
@@ -32,8 +33,7 @@ namespace animals {
 #define BLOCK_WORDS         GAME_VAR(uint16_t *, 0x00A094C8) /* a word per cell */
 #define CELL_FLAGS_VAR      GAME_VAR(uint8_t *, 0x00681CF0)  /* the cell flag bytes */
 #define TERRAIN_VAR         GAME_VAR(uint8_t *, 0x00681E0C)  /* the terrain byte per cell */
-#define CELL_RECORDS        ((uint8_t *)0x007DB3A8)         /* the cell records */
-#define CELL_RECORD_WORD0(idx) (*(uint16_t *)(CELL_RECORDS + (idx) * 42))
+#define CELL_RECORD_WORD0(idx) (game::map::MapSector::Table()[(idx)].word0)
 
 /* the effects object (CEffects, the object at +0x24 of the logic object) */
 #define LOGIC_VAR           GAME_VAR(void *, 0x00A32A28)

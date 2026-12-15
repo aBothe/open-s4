@@ -23,6 +23,7 @@
  */
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/map/HexOffset.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/movement/CWalkingCatapult.hpp"
@@ -37,7 +38,6 @@ namespace movement {
 #define CAT_BIT8_681CF0  (*(uint8_t **)0x00681CF0)     /* the cell byte whose bit 8 marks a cell for the catapult */
 #define CAT_SPIRAL_BEGIN 0x005F8131u                   /* the spiral: 466 entries of 4 bytes, dx at -1 and dy at 0 */
 #define CAT_SPIRAL_END   0x005F8C75u
-#define CAT_DIRECTION    ((const int *)0x005F7F68)     /* per direction (stride 8): dx at 2 * dir, dy at 2 * dir + 1 */
 #define CAT_FLAG_KEEP    0x20000                       /* +0x30: the target is kept */
 
 namespace {
@@ -151,7 +151,7 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
     const game::map::MapPosition tgt = self->scanTarget;
     const game::map::Heading heading = game::map::HexDirection(tgt.X() - x0, tgt.Y() - y0);
     const int dir = static_cast<int>(heading);   /* 0x52537A */
-    int dirCell = (y0 + CAT_DIRECTION[2 * dir + 1]) * W + CAT_DIRECTION[2 * dir] + x0;   /* 0x525386 */
+    int dirCell = (y0 + game::map::HexOffset::Neighbours()[dir].dy) * W + game::map::HexOffset::Neighbours()[dir].dx + x0;   /* 0x525386 */
     if (self->CallCellFlagClear(dirCell) != 0)          /* 0x5253A4 */
         return dir;
     return 8;                                          /* 0x5253AB */

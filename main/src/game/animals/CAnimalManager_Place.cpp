@@ -19,6 +19,7 @@
  * The initialiser 0x415340 is still original.
  */
 #include "s4.h"
+#include "game/map/HexOffset.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "game/animals/AnimalCreate.hpp"
@@ -46,10 +47,10 @@ namespace animals {
    the original's: y against cellsX, x against cellsY, both inclusive. */
 bool CAnimalManager::HasNearCell(int test, int x, int y)
 {
-    const int *offsets = (const int *)0x005F7F68;
-    for (int p = 0; p < 6; p++) {
-        int dx = offsets[p * 2];
-        int dy = offsets[p * 2 + 1];
+    const game::map::HexOffset *offsets = game::map::HexOffset::Neighbours();
+    for (int p = 0; p < game::map::HexOffset::kNeighbourCount; p++) {
+        int dx = offsets[p].dx;
+        int dy = offsets[p].dy;
         int cx = x + dx;
         int cy = y + dy;
         if (cy >= 0 && cy <= cellsX && cx >= 0 && cx <= cellsY && MatchesCell(test, cx, cy))
@@ -152,10 +153,10 @@ void CAnimalManager::PlaceNearObjects(int kind, int x, int y)
         return;
     uint16_t nextId = (uint16_t)(first->field1C >> 16);   /* the high half of field1C: the next object's id */
     if (nextId == 0) {
-        const int *offsets = (const int *)0x005F7F68;
-        for (int p = 0; p < 6; p++) {
-            int dx = offsets[p * 2];
-            int dy = offsets[p * 2 + 1];
+        const game::map::HexOffset *offsets = game::map::HexOffset::Neighbours();
+        for (int p = 0; p < game::map::HexOffset::kNeighbourCount; p++) {
+            int dx = offsets[p].dx;
+            int dy = offsets[p].dy;
             nextId = records[((dy + y) * 0x40 + dx + x) * 0x14 / 2];
             if (nextId != 0)
                 break;

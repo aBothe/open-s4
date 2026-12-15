@@ -12,6 +12,7 @@
 #include "game/PlayerTable.hpp"
 #include "game/map/MapVisibility.hpp"
 #include "s4.h"
+#include "game/map/CTiling.hpp"
 #include "game/CStatistic.hpp"
 #include "game/ai/CAIMain.hpp"
 #include "game/CGameSettings.hpp"
@@ -24,7 +25,6 @@ using game::simulation::CStatistic;
 
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
 #define g_playerTeam(p) GAME_VAR(int, 0x008076DC + 4 * (p))
-#define g_pTiling     GAME_VAR(void *, 0x005F916C) /* virtual Update = slot 2 */
 #define g_ecoSectors  ((void *)0x00779890) /* CEcoSectorManager */
 
 static_assert(sizeof(CStatistic) == 0x9A70, "CStatistic layout");
@@ -119,8 +119,8 @@ void CC_THISCALL S4R_Statistic_UpdateLand(char *self)
     for (int p = 1; p <= n; p++) {
         int *share = (int *)((char *)self + 0x1CC8 + 0x1128 * (p - 1));
         int *best  = (int *)((char *)self + 0x2198 + 0x1128 * (p - 1));
-        *share     = ((int (CC_THISCALL *)(void *, int))VFUNC(g_pTiling, 15))(g_pTiling, p);
-        int total  = ((int (CC_THISCALL *)(void *))VFUNC(g_pTiling, 13))(g_pTiling);
+        *share     = game::map::CTiling::Current()->PlayerLand(p);
+        int total  = game::map::CTiling::Current()->LandTotal();
         int v      = *share * 100 / total;
         *share     = v;
         *best      = *best > v ? *best : v;

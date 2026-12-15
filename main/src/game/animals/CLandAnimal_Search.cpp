@@ -3,6 +3,8 @@
    (direction of a target), 0x4187D0 (feasibility of a cell for the kind), 0x4187B0, 0x418860, 0x418A70 (direction choice). */
 #include "game/map/Landscape.hpp"
 #include "s4.h"
+#include "game/map/HexOffset.hpp"
+#include "game/map/MapSector.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/animals/CLandAnimal.hpp"
 #include "game/animals/AnimalKind.hpp"
@@ -11,11 +13,9 @@
 namespace game {
 namespace animals {
 
-#define SEARCH_DIR_PAIRS     ((int *)0x005F7F68)          /* six (dx, dy) pairs, 8 bytes each */
 #define SEARCH_DIR_ENCODED   ((uint32_t *)0x005F7FC8)     /* six encoded deltas (dy << 16 | dx) */
 #define SEARCH_CELL_OBJ      GAME_VAR(uint16_t *, 0x00681E08)   /* a word per cell (object id) */
 #define SEARCH_CELL_FLAGS    GAME_VAR(uint8_t *, 0x00681CF0)    /* flags per cell: bit 0, bit 2, bit 4 */
-#define SEARCH_RECORDS       ((uint8_t *)0x007DB3A8)            /* 42-byte records, index = y * 64 + x */
 #define SEARCH_RECORD_WORDS  ((uint16_t *)0x009A4698)           /* 20-byte entries, index = cell */
 
 /* the direction list of the search (0x418B90 clears it, 0x418BA0 appends a direction once) */
@@ -98,7 +98,7 @@ int CLandAnimal::TargetDirection(unsigned target)
     if (dx == 1 && dy == -1)
         return 0;
     for (int i = 0; i < 6; ++i) {
-        if (SEARCH_DIR_PAIRS[2 * i] == dx && SEARCH_DIR_PAIRS[2 * i + 1] == dy)
+        if (game::map::HexOffset::Neighbours()[i].dx == dx && game::map::HexOffset::Neighbours()[i].dy == dy)
             return i;
     }
     return -1;
@@ -110,22 +110,22 @@ int CLandAnimal::TargetDirection(unsigned target)
 bool CLandAnimal::Feasible(int x, int y)
 {
     int index = x + (y << 6);
-    uint8_t *rec = SEARCH_RECORDS + 42 * index;
+    const game::map::MapSector *rec = &game::map::MapSector::Table()[index];
     AnimalKind *kind = (AnimalKind *)kindEntry;
     int landType = kind->landType;
     if (landType == 9) {
         bool word = SEARCH_RECORD_WORDS[index * 10] > 0;   /* lea ecx,[edx+edx*4]; cmp word [ecx*4+0x9a4698]: 20 bytes */
-        return word && (rec[0x20] == 0);
+        return word && (rec->level == 0);
     }
     int rangeA = kind->rangeA;
     if (rangeA > 0) {
-        int w = *(uint16_t *)(rec + 0x0E);
+        int w = rec->value;
         if (w < rangeA || w >= kind->rangeB)
             return false;
     }
     if (landType == 8)
-        return rec[0x20] > 0x78;
-    return rec[0x21] > 0x78;
+        return rec->level > 0x78;
+    return rec->weight[0] > 0x78;
 }
 
 /* 0x4187B0 (thiscall, no arguments; ret 0): the feasibility of the animal's own cell, (x = (pos >> 4) & 0xFFF, y = pos >> 20) */
@@ -145,8 +145,8 @@ int CLandAnimal::ChooseFeasible()
     int ax = pos.BlockX();
     int ay = pos.BlockY();
     for (int k = 0; k < 6; ++k) {
-        int nx = SEARCH_DIR_PAIRS[2 * k] + ax;
-        int ny = SEARCH_DIR_PAIRS[2 * k + 1] + ay;
+        int nx = game::map::HexOffset::Neighbours()[k].dx + ax;
+        int ny = game::map::HexOffset::Neighbours()[k].dy + ay;
         if (Feasible(nx, ny)) {
             list.items[list.count] = k;
             list.count++;
@@ -263,7 +263,7 @@ int CLandAnimal::TargetSearch()
         int ay = pos.Y();
         for (int s = 0; s < 3; ++s) {
             d = (d == 5) ? 0 : d + 1;
-            unsigned c = (unsigned)((ay + SEARCH_DIR_PAIRS[2 * d + 1]) * game::map::Landscape::Get().Size() + (ax + SEARCH_DIR_PAIRS[2 * d]));
+            unsigned c = (unsigned)((ay + game::map::HexOffset::Neighbours()[d].dy) * game::map::Landscape::Get().Size() + (ax + game::map::HexOffset::Neighbours()[d].dx));
             if (CellFreeAndState(c))
                 SearchListAdd(&list, d);
         }
@@ -271,7 +271,7 @@ int CLandAnimal::TargetSearch()
             /* the second pass: the six cells that are free and have an object of the animal's object list (slots 5 and 6) */
             void *objs = *(void **)((char *)this + 0x54);
             for (int k = 0; k < 6; ++k) {
-                unsigned c = (unsigned)((ay + SEARCH_DIR_PAIRS[2 * k + 1]) * game::map::Landscape::Get().Size() + (ax + SEARCH_DIR_PAIRS[2 * k]));
+                unsigned c = (unsigned)((ay + game::map::HexOffset::Neighbours()[k].dy) * game::map::Landscape::Get().Size() + (ax + game::map::HexOffset::Neighbours()[k].dx));
                 if (!CellFree(c))
                     continue;
                 bool a = ((bool (CC_THISCALL *)(void *, int))VFUNC(objs, 5))(objs, (int)c);

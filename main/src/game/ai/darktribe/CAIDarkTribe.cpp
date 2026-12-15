@@ -131,7 +131,7 @@ bool CAIDarkTribe::HasMarkedNeighbour(int32_t x, int32_t y) const
         if (cy < 0 || cy > maxY || cx < 0 || cx > maxX)
             continue;
         const map::MapSector *entry = map::MapSector::Table() + ((cy << 6) + cx);
-        if (!EntryFlagged(entry) && entry->marked != 0)
+        if (!EntryFlagged(entry) && entry->level != 0)
             return true;
     }
     return false;
@@ -602,7 +602,7 @@ void CAIDarkTribe::VisitCell(uint32_t packed)
     if (static_cast<int32_t>(x) >= width || y < 0 || y >= height)
         return;
     map::MapSector *cell = map::MapSector::At(x, static_cast<uint32_t>(y));
-    if (cell->marked != 0) {
+    if (cell->level != 0) {
         if (!CellHasWord(at)) {
             const uint64_t record = packed;
             AppendRecord(&record);
@@ -643,7 +643,7 @@ uint64_t CAIDarkTribe::VisitFlagged(uint32_t packed, uint32_t flagArg)
     map::MapSector *cell = map::MapSector::At(static_cast<uint32_t>(x), static_cast<uint32_t>(y));
 
     if (static_cast<uint8_t>(flagArg) == 0) {
-        if (!CellHasWord(at) || cell->marked != 0)
+        if (!CellHasWord(at) || cell->level != 0)
             return 0;
         RemoveRecord(CellWordMinus1(at));
         RemoveIndex(IndexOfValue(packed));

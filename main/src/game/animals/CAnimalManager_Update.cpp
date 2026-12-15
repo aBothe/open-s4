@@ -13,6 +13,7 @@
  * their order: the seed trace of a mission depends on them.
  */
 #include "s4.h"
+#include "game/map/MapSector.hpp"
 #include "game/animals/CAnimalManager.hpp"
 #include "util/DwordVector.hpp"
 #include "game/CGameType.hpp"
@@ -37,7 +38,6 @@ namespace animals {
 #define MODE_NEAR_OBJECTS     9               /* PlaceNearObjects */
 
 /* the cell tables and the kinds */
-#define CELL_RECORDS          ((uint8_t *)0x007DB3A8)  /* the cell records (0x2A bytes each), see AnimalSpots.cpp */
 #define CELL_IDS_9A4          ((uint16_t *)0x009A4698) /* the 0x14-byte entries per cell; the object id is the first short */
 #define KIND_RECORDS          ((uint8_t *)0x0068C9A4)  /* the animal kinds (0x28 bytes each) */
 
@@ -75,16 +75,16 @@ void CAnimalManager::Spawn(int x, int y)
     if (count * LAND_POP_SCALE > landPop)
         return;
 
-    uint8_t *rec = CELL_RECORDS + cell * 42;
+    const game::map::MapSector *rec = &game::map::MapSector::Table()[cell];
     int mode;
     if (CELL_IDS_9A4[cell * 10] != 0) {
         mode = MODE_NEAR_OBJECTS;
-    } else if (rec[0x20] > MAP_LEVEL_LIMIT) {
+    } else if (rec->level > MAP_LEVEL_LIMIT) {
         mode = MODE_IN_BLOCK;
-    } else if (rec[0x21] <= MAP_LEVEL_LIMIT) {
+    } else if (rec->weight[0] <= MAP_LEVEL_LIMIT) {
         return;
     } else {
-        int trees = *(uint16_t *)(rec + 0x0E);
+        int trees = rec->value;
         if (trees >= deepTrees)
             mode = MODE_TREES_DEEP;
         else if (trees >= lightTrees)
