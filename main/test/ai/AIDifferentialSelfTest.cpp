@@ -1679,8 +1679,11 @@ static int TestSlot2_4FF040()
         memset(&lp, 0, sizeof lp);
         const uint32_t bx = 1u + NextRandom() % bMax;
         const uint32_t by = 1u + NextRandom() % bMax;
-        const int32_t x = static_cast<int32_t>(16u * bx + NextRandom() % 16u);
-        const int32_t y = static_cast<int32_t>(16u * by + NextRandom() % 16u);
+        /* half the trials put the query on a block edge, so the neighbouring blocks hold cells next to it */
+        const uint32_t ox = (NextRandom() % 2u) ? (NextRandom() % 2u ? 0u : 15u) : NextRandom() % 16u;
+        const uint32_t oy = (NextRandom() % 2u) ? (NextRandom() % 2u ? 0u : 15u) : NextRandom() % 16u;
+        const int32_t x = static_cast<int32_t>(16u * bx + ox);
+        const int32_t y = static_cast<int32_t>(16u * by + oy);
         const int32_t cx = x >> 4;
         const int32_t cy = y >> 4;
         const uint32_t block = SlotBlock(x, y);
