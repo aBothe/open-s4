@@ -93,6 +93,7 @@ int AIDifferentialSelfTest()
     S4R_Log("aidiff: 0x51DA40 300 trials (%d found), %d mismatches", found51DA40, mismatches51DA40);
     failures += mismatches51DA40;
     failures += AIDiffDistance5080A0();
+    failures += AIDiffPath515C60();
     return failures;
 }
 

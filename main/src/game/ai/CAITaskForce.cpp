@@ -13,6 +13,7 @@
 #include "game/ai/AIMapCells.hpp"
 #include "TestSwitches.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "game/astar/AStarTiling.hpp"
 
 namespace game::ai {
 
@@ -393,6 +394,67 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(void *self)
     }
     *reinterpret_cast<int32_t *>(o + 0x50) = target;
     return false;
+}
+
+/* 0x515C60 (thiscall, plain ret; returns a bool): the derived task force's path scan. Slot 11 is called first with -1. When the
+ * first member (+0x10) is missing it returns false. Otherwise the member's object id gives the goal (ObjectPackedPosition),
+ * and FindPath(start = +0x3C, goal, result, (+0x38 & 0xF) | 0xA0) fills the result: count at +0xC (must be positive), index at
+ * +0x10 and a 16-entry ring at +0x14 walked backwards, one cell per pass. A pass takes the cell's distance from the previous cell
+ * (MapCellDistance of the signed coordinate differences) into an accumulator, then tests the cell's record nibble (0x5080D0)
+ * against the mask word 0x807724[flags & 0xF]: a set bit continues; the first unmasked cell only raises a flag byte; a later
+ * unmasked cell with the accumulator above 0x2D stops the walk. Slot 11 is then called with the stopping cell, and the result is
+ * true, when the accumulator is positive; otherwise false. The mask word comes from the table, not from the result. */
+bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(void *self)
+{
+    uint8_t *o = reinterpret_cast<uint8_t *>(self);
+    using Slot11 = void(CC_THISCALL *)(void *, int32_t);
+    reinterpret_cast<Slot11>((*reinterpret_cast<void ***>(o))[11])(self, -1);
+    uint8_t *member = *reinterpret_cast<uint8_t **>(o + 0x10);
+    if (member == nullptr)
+        return false;
+    const uint32_t goal = game::ai::ObjectPackedPosition(*reinterpret_cast<const uint16_t *>(member));
+    const uint32_t start = *reinterpret_cast<const uint32_t *>(o + 0x3C);
+    const uint32_t flags = (*reinterpret_cast<const uint32_t *>(o + 0x38) & 0xFu) | 0xA0u;
+    uint8_t result[0x58];
+    if (S4R_AStarTiling_FindPath(start, goal, result, flags) == 0)
+        return false;
+    const uint32_t mask = AI_SEARCH_MASK_TABLE[flags & 0xFu];
+    int32_t count = *reinterpret_cast<const int32_t *>(result + 0xC);
+    if (count <= 0)
+        return false;
+    int32_t index = *reinterpret_cast<const int32_t *>(result + 0x10);
+    const uint32_t *ring = reinterpret_cast<const uint32_t *>(result + 0x14);
+    const int32_t stride = *reinterpret_cast<const int32_t *>(0x007D8948);
+    int32_t acc = 0;
+    bool flagged = false;
+    uint32_t prev = start;
+    uint32_t cur = 0;
+    do {
+        cur = ring[index];
+        if (count > 0) {
+            --count;
+            index = (index - 1) & 0xF;
+        }
+        const int32_t curY = static_cast<int32_t>(cur) >> 16;
+        const int32_t curX = static_cast<int32_t>(cur & 0xFFFFu);
+        const int32_t prevY = static_cast<int32_t>(prev) >> 16;
+        const int32_t prevX = static_cast<int32_t>(prev & 0xFFFFu);
+        acc += game::ai::MapCellDistance(curX - prevX, curY - prevY);
+        const uint32_t cell = static_cast<uint32_t>(curY) * static_cast<uint32_t>(stride) + static_cast<uint32_t>(curX);
+        prev = cur;
+        const uint32_t nibble = game::ai::MapCellRecordNibble(cell);
+        const int32_t bit = static_cast<int32_t>(1u << (nibble & 31u)) >> 1;
+        if ((mask & static_cast<uint32_t>(bit)) == 0) {
+            if (!flagged)
+                flagged = true;
+            else if (acc > 0x2D)
+                break;
+        }
+    } while (count > 0);
+    if (acc <= 0)
+        return false;
+    reinterpret_cast<Slot11>((*reinterpret_cast<void ***>(o))[11])(self, static_cast<int32_t>(cur));
+    return true;
 }
 
 /* 0x517120 (thiscall, ret 0x10; the fourth dword is never read): the derived task force's kind search. Type 4 runs the cell
