@@ -42,6 +42,10 @@ public:
        id and the flags), the statistics of the amount (CountAmount, 0x41AAE0), and the role's slot 9 with this. x and y are
        the position, pileKind the kind (+0x44), amount the amount (its low byte at +0x34 and +0x45), roleOwned the owned flag
        (+0x54), role the pile role (+0x58), id the entity id; the four last arguments are stored at +0x4A, +0x49, +0x4C and +0x4E. */
+    /* 0x419D10 (thiscall, no arguments; ret 0): virtual slot 25, the pile's work of one tick: when no event was handled
+       (ConvertEventIntoGoal), the role's slot 10 gets the pile. */
+    void LogicUpdate();
+
     CPile *Construct(int x, int y, uint8_t pileKind, int amount, uint8_t roleOwned, game::roles::IPileRole *role, int id,
                      uint8_t byte4A, uint8_t byte49, uint16_t word4C, uint16_t word4E);
 
@@ -142,6 +146,7 @@ game::simulation::CPile *CC_THISCALL S4R_CPile_Construct(game::simulation::CPile
                                                          uint8_t roleOwned, game::roles::IPileRole *role, int id, uint8_t byte4A,
                                                          uint8_t byte49, uint16_t word4C, uint16_t word4E);
 game::simulation::CPile *CC_THISCALL S4R_CPile_ConstructForLoad(game::simulation::CPile *self, void *stream);
+void CC_THISCALL S4R_CPile_LogicUpdate(game::simulation::CPile *self);
 void CC_THISCALL S4R_CPile_Destruct(game::simulation::CPile *self);
 game::simulation::CPile *CC_THISCALL S4R_CPile_ScalarDeleting(game::simulation::CPile *self, unsigned flags);
 void CC_CDECL S4R_CPile_FreeBlock(void *block);

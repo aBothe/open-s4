@@ -11,6 +11,7 @@
 #include "game/EntityTaskList.hpp"
 #include "game/CEntityEvent.hpp"
 #include "msvc6_vector.h"
+#include "game/objects/EntityEvents.hpp"
 
 namespace game::simulation {
 
@@ -24,9 +25,8 @@ public:
     MovingEntity *ScalarDeleting(unsigned flags);       /* 0x479CB0, slot 2 */
     void SetTaskList(game::simulation::EntityTaskList *list, int unused); /* 0x479FB0, slot 28 */
     void NoOp4d(int unused);                            /* 0x40D740, slot 27 (HandleEvent: the default takes the event and does nothing) */
-    /* 0x470CD0 (thiscall, no arguments; ret 0): each event of the vector is taken off the front, bit 31 of field14 cleared, the
-       trace line written and slot 27 called with the event; true when the last handler left bit 31 clear. MovingEntity_Events.cpp */
-    bool ConvertEventIntoGoal();
+    /* 0x470CD0: the events of the vector go to slot 27 one by one (EntityEvents.hpp); true when the last handler left bit 31 clear */
+    bool ConvertEventIntoGoal() { return game::simulation::ConvertEventIntoGoal(this, events); }
     /* 0x479FD0 (thiscall, two arguments: pos, flags; ret 8): the goal of the walker at +0x54, through its virtual slot 2 */
     void WalkTo(int pos, int flags);
 
@@ -75,7 +75,6 @@ game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_Construct(game::sim
 void CC_THISCALL S4R_MovingEntity_Destruct(game::simulation::MovingEntity *self);
 game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_ScalarDeleting(game::simulation::MovingEntity *self, unsigned flags);
 void CC_THISCALL S4R_MovingEntity_SetTaskList(game::simulation::MovingEntity *self, game::simulation::EntityTaskList *list, int unused);
-uint8_t CC_THISCALL S4R_MovingEntity_ConvertEventIntoGoal(game::simulation::MovingEntity *self);
 void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, int unused);
 void CC_THISCALL S4R_MovingEntity_WalkTo(game::simulation::MovingEntity *self, int pos, int flags);
 

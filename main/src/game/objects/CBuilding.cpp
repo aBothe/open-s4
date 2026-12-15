@@ -21,6 +21,7 @@
 #include "game/movement/CWalking.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CEntityEvent.hpp"
+#include "game/objects/EntityEvents.hpp"
 
 namespace game::simulation {
 
@@ -223,4 +224,22 @@ void CC_THISCALL S4R_CBuilding_Destruct(game::simulation::CBuilding *self) { sel
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ScalarDeleting(game::simulation::CBuilding *self, unsigned flags)
 {
     return self->ScalarDeleting(flags);
+}
+
+namespace game::simulation {
+
+#define BUILDING_ROLE_SLOT_STEP 3   /* the building role's slot 3: the role's step of the tick */
+
+/* 0x4203B0 */
+void CBuilding::LogicUpdate()
+{
+    if (!ConvertEventIntoGoal(this, events))
+        ((void (CC_THISCALL *)(void *, CBuilding *))VFUNC(role, BUILDING_ROLE_SLOT_STEP))(role, this);
+}
+
+}
+
+void CC_THISCALL S4R_CBuilding_LogicUpdate(game::simulation::CBuilding *self)
+{
+    self->LogicUpdate();
 }

@@ -17,6 +17,7 @@
 #include "game/CObjectList.hpp"
 #include "game/EntityConstants.hpp"
 #include "game/EntityLoad.hpp"
+#include "game/objects/EntityEvents.hpp"
 #include "msvc6_stream.h"
 #include "util/BlockPool.hpp"
 #include "game/CStatistic.hpp"
@@ -307,4 +308,24 @@ int CC_THISCALL S4R_CPile_AddAmount(game::simulation::CPile *self, int count) { 
 void CC_THISCALL S4R_CPile_CountAmount(game::simulation::CPile *self, int amount, int sector)
 {
     self->CountAmount(amount, sector);
+}
+
+namespace game::simulation {
+
+#define PILE_ROLE_SLOT_STEP 10   /* the pile role's slot 10: the role's step of the tick */
+
+/* 0x419D10 */
+void CPile::LogicUpdate()
+{
+    /* the event vector is at +0x34 (its allocator byte is amountLow, which the loop does not touch) */
+    msvc6::Vector<CEntityEvent> &events = *reinterpret_cast<msvc6::Vector<CEntityEvent> *>(&amountLow);
+    if (!ConvertEventIntoGoal(this, events))
+        ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, PILE_ROLE_SLOT_STEP))(role, this);
+}
+
+}
+
+void CC_THISCALL S4R_CPile_LogicUpdate(game::simulation::CPile *self)
+{
+    self->LogicUpdate();
 }

@@ -43,6 +43,10 @@ public:
        then the object's own fields, the vtable, the footprint from the table at 0x68CFB0, the trace line (0x41EDD0 for the
        entry), and the role's slot 6 with this. x and y are the position, type the building type, player the owner, roleOwned
        the byte at +0x54, role the building role (+0x58), id the entity id. Returns the object. */
+    /* 0x4203B0 (thiscall, no arguments; ret 0): virtual slot 25, the building's work of one tick: when no event was handled
+       (ConvertEventIntoGoal), the role's slot 3 gets the building. */
+    void LogicUpdate();
+
     CBuilding *Construct(int x, int y, int type, int player, uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
 
     /* 0x41EFF0 (thiscall, one argument: the stream; ret 4): the load constructor of a building from a save. The base load 0x4709C0
@@ -109,6 +113,7 @@ static_assert(offsetof(CBuilding, listSize) == 0x64, "listSize");
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_Construct(game::simulation::CBuilding *self, int x, int y, int type, int player,
                                                                  uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ConstructForLoad(game::simulation::CBuilding *self, void *stream);
+void CC_THISCALL S4R_CBuilding_LogicUpdate(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_Destruct(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_ReleaseSettler(game::simulation::CBuilding *self, unsigned index);
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ScalarDeleting(game::simulation::CBuilding *self, unsigned flags);

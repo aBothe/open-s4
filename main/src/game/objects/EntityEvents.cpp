@@ -1,14 +1,13 @@
 /**
- * @file MovingEntity_Events.cpp
- * @brief MovingEntity::ConvertEventIntoGoal (MovingEntity.hpp): the entity's pending events
+ * @file EntityEvents.cpp
+ * @brief ConvertEventIntoGoal (EntityEvents.hpp): the entity's pending events
  * @details
- *   `ConvertEventIntoGoal` (0x470CD0, thiscall, ret 0): takes the events off the front of the entity's event vector one by one and gives each to the virtual slot 27 (HandleEvent). The original's EH frame (handler 0x5B4598) guards only the event copy on its stack, which has a trivial destructor; it is not reproduced.
+ *   `ConvertEventIntoGoal` (0x470CD0, thiscall, ret 0): takes the events off the front of the entity's event vector (+0x34: the animated entities, MovingEntity, CBuilding and CPile, all have it) one by one and gives each to the virtual slot 27 (HandleEvent). The original's EH frame (handler 0x5B4598) guards only the event copy on its stack, which has a trivial destructor; it is not reproduced.
  */
 
-/* game/objects/MovingEntity_Events.cpp - see MovingEntity.hpp. */
+/* game/objects/EntityEvents.cpp - see EntityEvents.hpp. */
 #include "msvc6.h"
-#include "game/objects/MovingEntity.hpp"
-#include "game/CEntityEvent.hpp"
+#include "game/objects/EntityEvents.hpp"
 #include "util/CTraceRing.hpp"
 
 namespace game::simulation {
@@ -20,7 +19,7 @@ namespace game::simulation {
 /* 0x470CD0: while an event is waiting, the first one is copied and taken off (the others move up), bit 31 of field14 is
    cleared, the trace line is written and the entity's slot 27 gets the copy. Returns true when the last event's handler left
    bit 31 clear; false when there was no event. */
-bool MovingEntity::ConvertEventIntoGoal()
+bool ConvertEventIntoGoal(ObjectBase *entity, msvc6::Vector<CEntityEvent> &events)
 {
     bool done = false;
     while (events.Size() != 0) {
@@ -43,7 +42,7 @@ bool MovingEntity::ConvertEventIntoGoal()
         events.last[-1].vtbl = EVENT_VTBL;
         events.last -= 1;
 
-        field14 &= ~ENTITY_EVENT_PENDING;
+        entity->field14 &= ~ENTITY_EVENT_PENDING;
         if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
             entry->format = reinterpret_cast<const char *>(0x0062C6C0); /* "ConvertEventIntoGoal(): event %u, type %u, data %u, %u, %u" */
             entry->a = static_cast<unsigned>(event.event);
@@ -52,15 +51,17 @@ bool MovingEntity::ConvertEventIntoGoal()
             entry->d = static_cast<unsigned>(event.data1);
             entry->e = static_cast<unsigned>(event.data2);
         }
-        reinterpret_cast<void (CC_THISCALL *)(MovingEntity *, CEntityEvent *)>(VFUNC(this, ENTITY_SLOT_HANDLE_EVENT))(this, &event);
-        done = (static_cast<uint32_t>(field14) & ENTITY_EVENT_PENDING) == 0;
+        reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, CEntityEvent *)>(VFUNC(entity, ENTITY_SLOT_HANDLE_EVENT))(entity, &event);
+        done = (static_cast<uint32_t>(entity->field14) & ENTITY_EVENT_PENDING) == 0;
     }
     return done;
 }
 
 }
 
-uint8_t CC_THISCALL S4R_MovingEntity_ConvertEventIntoGoal(game::simulation::MovingEntity *self)
+/* the hook entry: the original takes only the entity, whose event vector is at +0x34 */
+uint8_t CC_THISCALL S4R_ConvertEventIntoGoal(game::simulation::ObjectBase *self)
 {
-    return self->ConvertEventIntoGoal() ? 1 : 0;
+    using EventVector = msvc6::Vector<game::simulation::CEntityEvent>;
+    return game::simulation::ConvertEventIntoGoal(self, *reinterpret_cast<EventVector *>(reinterpret_cast<uint8_t *>(self) + 0x34)) ? 1 : 0;
 }
