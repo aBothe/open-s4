@@ -46,6 +46,16 @@ public:
     CAITaskForce *listNext;          /* +0x24: next task force in the owner's per-type list */
     CAITaskForceGroup *owner;        /* +0x28: the group that holds this task force (0 when none) */
     CAITaskForce *partner;           /* +0x2C: the task force linked with this one (both sides are cleared together) */
+    uint8_t unknown30[4];            /* +0x30: not known */
+    uint8_t byte34;                  /* +0x34: cleared by the restart of the derived task forces (0x516D20) */
+    uint8_t byte35;                  /* +0x35: a counter or sub-state (names are guesses), cleared by the restart */
+    uint8_t byte36;                  /* +0x36: cleared by the restart */
+    uint8_t state;                   /* +0x37: the state; a change stamps stateStamp (0x5167D0) */
+    uint32_t flags;                  /* +0x38: flag bits (0x1000 and 0x2000 are set by 0x5149D0 and 0x514A80) */
+    uint32_t objectId;               /* +0x3C: an object id (its dword at +4 goes to objectDword) */
+    uint32_t objectDword;            /* +0x40: the object dword read by 0x5149D0 */
+    uint8_t unknown44[4];            /* +0x44: not known */
+    uint32_t stateStamp;             /* +0x48: the AI clock (0x7D8950) at the last change of state */
 
     /* 0x514720 (thiscall, ret 0): the destructor body: stores the vtable, unlinks the partner, removes the task force
        from its owner, clears the child list and unlinks it from the global list. The derived destructors call it. */
@@ -56,6 +66,22 @@ public:
     void ClearChildren();
     /* 0x5148A0 (thiscall, one argument, ret 4): removes a member from the child list; returns one of the AI_TF_REMOVE_*. */
     uint32_t RemoveChild(uint8_t *member);
+
+    /* 0x514700 (slot 2, thiscall, ret 4): the destructor body, then the object is freed when bit 0 of flags is set; returns this. */
+    CAITaskForce *ScalarDtor(uint32_t flags);
+    /* 0x514750 (slot 3, ret 0): frees the object through the scalar destructor (slot 2). */
+    void Delete();
+    /* 0x5167D0 (thiscall, ret 4): sets the state; when it changes, the time is stamped. */
+    void SetState(uint32_t v);
+    /* 0x514A80 (thiscall, ret 0): sets flag bit 0x2000. */
+    void SetFlag2000();
+    /* 0x5149D0 (thiscall, ret 0): objectDword = the object dword of objectId; sets flag bit 0x1000. */
+    void SetObjectDword();
+    /* 0x514A30 (thiscall, ret 8): the position of the first member; false (and -1, -1) without a member. */
+    uint8_t FirstMemberPosition(uint32_t *xOut, int32_t *yOut);
+    /* 0x50CB00 (slot 8, ret 0xC) and 0x50CB10 (slot 9, ret 4): the base answers, false and true. */
+    uint32_t Slot8(uint32_t a, uint32_t b, uint32_t c);
+    uint32_t Slot9(uint32_t a);
 
     /* the global list of all task forces (globals of the binary: head 0x807078, tail 0x80707C, count 0x807070) */
     static CAITaskForce *&GlobalHead();
@@ -77,6 +103,12 @@ static_assert(offsetof(CAITaskForce, listPrev) == 0x20, "CAITaskForce::listPrev"
 static_assert(offsetof(CAITaskForce, listNext) == 0x24, "CAITaskForce::listNext");
 static_assert(offsetof(CAITaskForce, owner) == 0x28, "CAITaskForce::owner");
 static_assert(offsetof(CAITaskForce, partner) == 0x2C, "CAITaskForce::partner");
+static_assert(offsetof(CAITaskForce, byte34) == 0x34, "CAITaskForce::byte34");
+static_assert(offsetof(CAITaskForce, state) == 0x37, "CAITaskForce::state");
+static_assert(offsetof(CAITaskForce, flags) == 0x38, "CAITaskForce::flags");
+static_assert(offsetof(CAITaskForce, objectId) == 0x3C, "CAITaskForce::objectId");
+static_assert(offsetof(CAITaskForce, objectDword) == 0x40, "CAITaskForce::objectDword");
+static_assert(offsetof(CAITaskForce, stateStamp) == 0x48, "CAITaskForce::stateStamp");
 
 } /* namespace game::ai */
 

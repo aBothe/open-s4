@@ -17,6 +17,10 @@
 
 namespace game::ai {
 
+/* the flag bits of the task force */
+#define AI_TF_FLAG_1000  0x1000u
+#define AI_TF_FLAG_2000  0x2000u
+
 namespace {
 
 /* the member's links (class unknown, see the header) */
@@ -111,16 +115,79 @@ void CAITaskForce::DtorBody() {
     UnlinkGlobal(this);
 }
 
+/* 0x514700 (slot 2, thiscall, one argument, ret 4): the destructor body, then the object is freed when bit 0 is set */
+CAITaskForce *CAITaskForce::ScalarDtor(uint32_t flags) {
+    DtorBody();
+    if (flags & 1)
+        game_delete(this);
+    return this;
+}
+
+/* 0x514750 (slot 3, ret 0): this->vtable[2](1), the scalar destructor that frees the object (the caller checks for null) */
+void CAITaskForce::Delete() {
+    using ScalarDtorFn = CAITaskForce *(CC_THISCALL *)(CAITaskForce *, uint32_t);
+    reinterpret_cast<ScalarDtorFn>(VFUNC(this, 2))(this, 1);
+}
+
+/* 0x5167D0 (thiscall, one stack argument, ret 4): sets the state byte to the argument, and when it changes stamps the time */
+void CAITaskForce::SetState(uint32_t v) {
+    if (static_cast<uint32_t>(state) != v) {
+        state = static_cast<uint8_t>(v);
+        stateStamp = AI_GAME_TICK;
+    }
+}
+
+/* 0x514A80 (thiscall, ret 0): sets bit 0x2000 of the flags */
+void CAITaskForce::SetFlag2000() {
+    flags |= AI_TF_FLAG_2000;
+}
+
+/* 0x5149D0 (thiscall, ret 0): the object dword becomes the object dword at +4 of the object id (ObjectDword4), and bit 0x1000 is set in the flags */
+void CAITaskForce::SetObjectDword() {
+    uint32_t value = ObjectDword4(static_cast<int32_t>(objectId));
+    uint32_t newFlags = flags | AI_TF_FLAG_1000;
+    objectDword = value;
+    flags = newFlags;
+}
+
+/* 0x514A30 (thiscall, two stack arguments, ret 8): the first member's id gives its packed position; the x (low word) goes to
+   the first output and the y (high word, signed) to the second, returns true. With no member both outputs are -1 and the
+   result is false. */
+uint8_t CAITaskForce::FirstMemberPosition(uint32_t *xOut, int32_t *yOut) {
+    uint8_t *member = childHead;
+    if (!member) {
+        *xOut = 0xFFFFFFFFu;
+        *yOut = -1;
+        return 0;
+    }
+    uint32_t id = *reinterpret_cast<uint16_t *>(member);
+    uint32_t packed = ObjectPackedPosition(id);
+    *xOut = packed & 0xFFFFu;
+    *yOut = static_cast<int32_t>(packed) >> 16;
+    return 1;
+}
+
+/* 0x50CB00 (slot 8, ret 0xC): the base answer, false; the arguments are not read */
+uint32_t CAITaskForce::Slot8(uint32_t a, uint32_t b, uint32_t c) {
+    (void)a;
+    (void)b;
+    (void)c;
+    return 0;
+}
+
+/* 0x50CB10 (slot 9, ret 4): the base answer, true */
+uint32_t CAITaskForce::Slot9(uint32_t a) {
+    (void)a;
+    return 1;
+}
+
 } /* namespace game::ai */
 
 using game::ai::CAITaskForce;
 
-/* 0x514700 (slot 2, thiscall, one argument, ret 4): the destructor body, then the object is freed when bit 0 is set */
+/* 0x514700 (slot 2) */
 CAITaskForce *CC_THISCALL S4R_CAITaskForce_ScalarDtor(CAITaskForce *self, uint32_t flags) {
-    self->DtorBody();
-    if (flags & 1)
-        game_delete(self);
-    return self;
+    return self->ScalarDtor(flags);
 }
 
 /* 0x514720 */
@@ -193,57 +260,22 @@ uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(void *self, uint32_t kind, uin
     return 1;
 }
 
-/* 0x5167D0 (thiscall, one stack argument, ret 4): sets the state byte at +0x37 to the argument, and when it changes stamps the time at +0x48 */
-void CC_THISCALL S4R_CAITaskForce_SetState37(CAITaskForce *self, uint32_t v)
-{
-    uint8_t *o = reinterpret_cast<uint8_t *>(self);
-    if (static_cast<uint32_t>(o[0x37]) != v) {
-        o[0x37] = static_cast<uint8_t>(v);
-        *reinterpret_cast<uint32_t *>(o + 0x48) = *reinterpret_cast<uint32_t *>(0x007D8950);
-    }
-}
+/* 0x5167D0 */
+void CC_THISCALL S4R_CAITaskForce_SetState37(CAITaskForce *self, uint32_t v) { self->SetState(v); }
 
-/* 0x514A80 (thiscall, ret 0): sets bit 0x2000 of the flags at +0x38 */
-void CC_THISCALL S4R_CAITaskForce_SetFlag2000(CAITaskForce *self)
-{
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(self) + 0x38) |= 0x2000;
-}
+/* 0x514A80 */
+void CC_THISCALL S4R_CAITaskForce_SetFlag2000(CAITaskForce *self) { self->SetFlag2000(); }
 
-/* 0x5149D0 (thiscall, ret 0): the dword at +0x40 becomes the object dword at +4 of the id at +0x3C (game::ai::ObjectDword4), and bit 0x1000 is set in the flags at +0x38 */
-void CC_THISCALL S4R_CAITaskForce_SetObjectDword40(CAITaskForce *self)
-{
-    uint8_t *o = reinterpret_cast<uint8_t *>(self);
-    uint32_t value = game::ai::ObjectDword4(static_cast<int32_t>(*reinterpret_cast<uint32_t *>(o + 0x3C)));
-    uint32_t flags = *reinterpret_cast<uint32_t *>(o + 0x38) | 0x1000;
-    *reinterpret_cast<uint32_t *>(o + 0x40) = value;
-    *reinterpret_cast<uint32_t *>(o + 0x38) = flags;
-}
+/* 0x5149D0 */
+void CC_THISCALL S4R_CAITaskForce_SetObjectDword40(CAITaskForce *self) { self->SetObjectDword(); }
 
-/* 0x514A30 (thiscall, two stack arguments, ret 8): the first member's id at +0x10 gives its packed position; the x
-   (low word) goes to the first output and the y (high word, signed) to the second, returns true. With no member both
-   outputs are -1 and the result is false. */
-uint8_t CC_THISCALL S4R_CAITaskForce_FirstMemberPosition(CAITaskForce *self, uint32_t *xOut, int32_t *yOut)
-{
-    uint8_t *o = reinterpret_cast<uint8_t *>(self);
-    uint8_t *member = *reinterpret_cast<uint8_t **>(o + 0x10);
-    if (!member) {
-        *xOut = 0xFFFFFFFFu;
-        *yOut = -1;
-        return 0;
-    }
-    uint32_t id = *reinterpret_cast<uint16_t *>(member);
-    uint32_t packed = game::ai::ObjectPackedPosition(id);
-    *xOut = packed & 0xFFFFu;
-    *yOut = static_cast<int32_t>(packed) >> 16;
-    return 1;
-}
+/* 0x514A30 */
+uint8_t CC_THISCALL S4R_CAITaskForce_FirstMemberPosition(CAITaskForce *self, uint32_t *xOut, int32_t *yOut) { return self->FirstMemberPosition(xOut, yOut); }
 
-/* 0x514750 (slot 3, ret 0): if (this) this->vtable[2](1), the scalar destructor that frees it */
+/* 0x514750 (slot 3): the original does nothing for a null object */
 void CC_THISCALL S4R_CAITaskForce_Delete(CAITaskForce *self) {
-    if (!self)
-        return;
-    using ScalarDtorFn = CAITaskForce *(CC_THISCALL *)(CAITaskForce *, uint32_t);
-    reinterpret_cast<ScalarDtorFn>(VFUNC(self, 2))(self, 1);
+    if (self)
+        self->Delete();
 }
 
 /* 0x5148A0 (slot 6) */
@@ -334,23 +366,11 @@ void CC_STDCALL S4R_TaskForceFields_Save(void *self, void *stream)
     writeTag(stream, kTagFieldsEnd);
 }
 
-/* 0x50CB00 (ret 0xC): slot 8. Returns false; the arguments are not read. */
-uint32_t CC_THISCALL S4R_CAITaskForce_Slot8(game::ai::CAITaskForce *self, uint32_t a, uint32_t b, uint32_t c)
-{
-    (void)self;
-    (void)a;
-    (void)b;
-    (void)c;
-    return 0;
-}
+/* 0x50CB00 (slot 8) */
+uint32_t CC_THISCALL S4R_CAITaskForce_Slot8(game::ai::CAITaskForce *self, uint32_t a, uint32_t b, uint32_t c) { return self->Slot8(a, b, c); }
 
-/* 0x50CB10 (ret 4): slot 9. Returns true. */
-uint32_t CC_THISCALL S4R_CAITaskForce_Slot9(game::ai::CAITaskForce *self, uint32_t a)
-{
-    (void)self;
-    (void)a;
-    return 1;
-}
+/* 0x50CB10 (slot 9) */
+uint32_t CC_THISCALL S4R_CAITaskForce_Slot9(game::ai::CAITaskForce *self, uint32_t a) { return self->Slot9(a); }
 
 /* 0x515C30 (thiscall, no arguments, plain ret): the three target fields of a derived task force (+0x54, +0x58, +0x5C) are
  * set to -1 (no target). Used by the derived slot 8 path (0x516650). */
