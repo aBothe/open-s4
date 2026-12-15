@@ -90,6 +90,8 @@ uint32_t CC_THISCALL S4R_CAITaskForce_Slot8(game::ai::CAITaskForce *self, uint32
 uint32_t CC_THISCALL S4R_CAITaskForce_Slot9(game::ai::CAITaskForce *self, uint32_t a);                                          /* 0x50CB10 (slot 9, ret 4): returns true */
 game::ai::CAITaskForce *CC_THISCALL S4R_CAITaskForceReservoir_ScalarDtor(game::ai::CAITaskForce *self, uint32_t flags); /* 0x50CB30 (slot 2, ret 4) */
 game::ai::CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtor(game::ai::CAITaskForce *self, uint32_t flags);        /* 0x50CB70 (slot 2, ret 4) */
+game::ai::CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtorAlt1(game::ai::CAITaskForce *self, uint32_t flags); /* 0x515360 (0x5F76A0 slot 2, ret 4) */
+game::ai::CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtorAlt2(game::ai::CAITaskForce *self, uint32_t flags); /* 0x515390 (0x5F766C slot 2, ret 4) */
 void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(game::ai::CAITaskForce *self);                                         /* 0x50CB20 (slot 10, ret 0) */
 uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(void *self, uint32_t kind, uint32_t b, uint32_t c); /* 0x516D20 (slot 8, ret 0xC) */
 void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(game::ai::CAITaskForce *self);                                    /* 0x5149B0 (ret 0) */

@@ -131,13 +131,23 @@ CAITaskForce *CC_THISCALL S4R_CAITaskForceReservoir_ScalarDtor(CAITaskForce *sel
     return self;
 }
 
-/* 0x50CB70 (CAITaskForceEx slot 2, ret 4): as above, after storing the Ex vtable (0x50CB90) */
+/* 0x50CB70 (CAITaskForceEx slot 2, ret 4), also 0x515360 (0x5F76A0 slot 2) and 0x515390 (0x5F766C slot 2): the same body */
 CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtor(CAITaskForce *self, uint32_t flags) {
     *reinterpret_cast<uint32_t *>(self) = 0x5F6988;
     self->DtorBody();
     if (flags & 1)
         game_delete(self);
     return self;
+}
+
+/* 0x515360 (0x5F76A0 slot 2, ret 4): same body as 0x50CB70 */
+CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtorAlt1(CAITaskForce *self, uint32_t flags) {
+    return S4R_CAITaskForceEx_ScalarDtor(self, flags);
+}
+
+/* 0x515390 (0x5F766C slot 2, ret 4): same body as 0x50CB70 */
+CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtorAlt2(CAITaskForce *self, uint32_t flags) {
+    return S4R_CAITaskForceEx_ScalarDtor(self, flags);
 }
 
 /* 0x50CB20 (CAITaskForceReservoir slot 10, ret 0): empty */
