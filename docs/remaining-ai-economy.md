@@ -113,3 +113,7 @@ Test-only probe (`main/test/ai/AIProbe.cpp`, `S4REBUILD_SELFTEST=probe`): counts
 
 0x517580 (`S4R_CAITaskForceDerived_Pick_517580`, stdcall ret 8; the virtual slot is not identified). A candidate roll: count at self+0x14 gates as before (below 5 a draw under count * 13107); when self+0x10 equals count, flags bit 0x10 is cleared; below 10 a draw clears flags bit 0x40 when it is at least count * 13107 - 65535. Then flags & 0x70 must be set, else -1; otherwise the result is 0x517000 with indices 4, 6, 5, weights from 0x807348, 0x807368, the constant 0 and 0x8072B8, and mask = flags. Checked by the differential self-test: 200 trials, 0 mismatches, AI random state compared. Not reached in game. romans1 and dark-test seed runs identical with the hook enabled.
 
+Cleanup: two addresses were registered twice in `dllmain.cpp` with two implementations each. 0x5005D0 kept `S4R_CAIDarkTribe_ListIdAt` (the one the rest of the file uses) and dropped `ListIdAt_5005D0`; 0x501730 kept `S4R_CAIDarkTribe_ListErase_501730` (its argument order is the binary's, outNext then node) and dropped `ListRemove`. Both kept versions match the disassembly. checkrets now reports 2513 hooks, 0 mismatches. romans1 and dark-test seed runs identical.
+
+CAIDarkTribe slot 6 (0x4FEF10) and its helpers: 0x500600 (IndexOfId), 0x500460 (IndexOfValue), 0x501730 (ListErase), 0x501770 (ListPopFront) and 0x5005D0 (ListIdAt) are already ported. Still unported: slot 6 itself and 0x4FFA10.
+

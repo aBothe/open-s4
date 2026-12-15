@@ -110,21 +110,6 @@ bool CC_STDCALL S4R_CAIDarkTribe_EntryFlagged(void *self, const void *entry)
     return e[0x21] != 0 || e[0x22] != 0 || e[0x23] != 0;
 }
 
-/*
- * 0x501730 (thiscall on the list object (its count at +8), two stack arguments out and node; ret 8): the node is unlinked
- * (prev->next = next, next->prev = prev), deleted, the count goes down by one, and *out becomes its next pointer.
- */
-void CC_THISCALL S4R_CAIDarkTribe_ListRemove(void *list, uint32_t *out, uint8_t *node)
-{
-    uint8_t *next = *reinterpret_cast<uint8_t **>(node);
-    uint8_t *prev = *reinterpret_cast<uint8_t **>(node + 4);
-    *reinterpret_cast<uint8_t **>(prev) = next;
-    *reinterpret_cast<uint8_t **>(next + 4) = prev;
-    game_delete(node);
-    *reinterpret_cast<int32_t *>(static_cast<uint8_t *>(list) + 8) -= 1;
-    *out = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(next));
-}
-
 /* 0x5019D0 (cdecl, three arguments first, last, dest): copies the dwords of [first, last) to dest; returns the end of the copy */
 uint32_t *CC_CDECL S4R_DwordCopy_5019D0(const uint32_t *first, const uint32_t *last, uint32_t *dest)
 {
@@ -422,19 +407,6 @@ void CC_STDCALL S4R_CAIDarkTribe_Slot0_4FEED0(void *self)
         return;
     S4R_CAIDarkTribe_Teardown_4FECF0(self);
     game_delete(self);
-}
-
-/* 0x5005D0 (stdcall, ret 8): the id of the list node at index (0 when the index is negative or past the count at +0x2070).
- * The list head is the sentinel at +0x206C; its first node is the sentinel's next. */
-uint32_t CC_STDCALL S4R_CAIDarkTribe_ListIdAt_5005D0(void *self, int32_t index)
-{
-    uint8_t *o = reinterpret_cast<uint8_t *>(self);
-    if (index < 0 || index >= static_cast<int32_t>(*reinterpret_cast<uint32_t *>(o + 0x2070)))
-        return 0;
-    uint32_t node = *reinterpret_cast<uint32_t *>(*reinterpret_cast<uint32_t *>(o + 0x206C));
-    for (int32_t i = 0; i < index; ++i)
-        node = *reinterpret_cast<uint32_t *>(node);
-    return *reinterpret_cast<uint32_t *>(node + 8);
 }
 
 /* 0x5016E0 (thiscall, ret 8): copies the dwords from begin up to the end pointer (+8 of self) into dest, then sets the
