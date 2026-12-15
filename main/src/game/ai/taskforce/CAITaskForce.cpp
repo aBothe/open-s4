@@ -262,6 +262,55 @@ uint8_t CAITaskForce::AssignKind(uint32_t kind, uint32_t id, uint32_t bits) {
     return 0;
 }
 
+/* 0x517C10 (thiscall, three stack arguments, ret 0xC; returns a bool): the kind table (see the header). */
+uint8_t CAITaskForce::AssignKindTable(uint32_t kind, uint32_t id, uint32_t bits) {
+    /* the case of each kind 0..14 (the index table at 0x517D50); the jump table at 0x517D38 has six cases */
+    static const uint8_t kKindCase[15] = {0, 1, 5, 2, 5, 5, 5, 1, 5, 3, 4, 5, 5, 5, 3};
+    SetObjectFlags(kind, id, bits);
+    using SlotFn = void(CC_THISCALL *)(void *, int32_t);
+    reinterpret_cast<SlotFn>(VFUNC(this, 11))(this, -1);
+    byte35 = 0;
+    byte36 = 0;
+    SetState(1);
+    byte34 = 0;
+    if (kind > 0xE) {
+        return 0;
+    }
+    switch (kKindCase[kind]) {
+    case 0:
+        return 1;
+    case 1:
+        SetFlag2000();
+        reinterpret_cast<SlotFn>(VFUNC(this, 11))(this, static_cast<int32_t>(id));
+        byte35 = 0x66;
+        byte36 = 0;
+        SetState(2);
+        return 1;
+    case 2:
+        SetFlag2000();
+        if (!S4R_CAITaskForceDerived_ScanPath_515C60(this)) {
+            return 0;
+        }
+        byte35 = 0x66;
+        byte36 = 0;
+        SetState(2);
+        return 1;
+    case 3:
+        SetFlag2000();
+        byte35 = 0x70;
+        byte36 = 0;
+        SetState(6);
+        return 1;
+    case 4:
+        byte35 = 0x6B;
+        byte36 = 0;
+        SetState(9);
+        return 1;
+    default:
+        return 0;
+    }
+}
+
 } /* namespace game::ai::taskforce */
 
 using game::ai::taskforce::CAITaskForce;
@@ -358,6 +407,12 @@ void CC_THISCALL S4R_CAITaskForce_SetObjectFlags(CAITaskForce *self, uint32_t ki
 uint8_t CC_THISCALL S4R_CAITaskForce_AssignKind_517A20(CAITaskForce *self, uint32_t kind, uint32_t id, uint32_t bits) {
     uint8_t r = self->AssignKind(kind, id, bits);
     /* not a tail call: a jump at the end would hide this slot's ret 0xC from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
+}
+
+uint8_t CC_THISCALL S4R_CAITaskForce_AssignKindTable_517C10(CAITaskForce *self, uint32_t kind, uint32_t id, uint32_t bits) {
+    uint8_t r = self->AssignKindTable(kind, id, bits);
     __asm__ __volatile__("" ::: "memory");
     return r;
 }
