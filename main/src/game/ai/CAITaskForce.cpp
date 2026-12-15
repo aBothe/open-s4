@@ -467,3 +467,25 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_RandomSpot_517490(void *self, int32_
     return -1;
 }
 
+/* 0x5172B0 (thiscall, ret 0x10; the fourth dword is never read): the derived task force's type search. Type 4 and type 6 use
+ * S4R_AIMapCell_SearchTable807724_51D150 (a2, a3, 0x14, flags); type 5 uses S4R_AIMapCell_SearchShiftedBit_51D180. Type 7
+ * runs the nearest same-count search 0x51DA40 with the mask at 0x807724 + 4*flags; when it finds nothing the result is -1,
+ * otherwise the +0x4C dword of the found object (0x508AB0). Other types return -1. flags = +0x38 & 0xF. */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_TypeSearch_5172B0(void *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
+{
+    (void)unused;
+    const uint32_t flags = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(self) + 0x38) & 0xFu;
+    if (type == 4 || type == 6)
+        return S4R_AIMapCell_SearchTable807724_51D150(a2, a3, 0x14, static_cast<int32_t>(flags));
+    if (type == 5)
+        return S4R_AIMapCell_SearchShiftedBit_51D180(a2, a3, 0x14, static_cast<int32_t>(flags));
+    if (type == 7) {
+        const uint32_t mask = *reinterpret_cast<const uint32_t *>(0x00807724u + 4u * flags);
+        int32_t out[2] = {0, 0};
+        if (S4R_AIMapCell_NearestSameCount_51DA40(out, a2, a3, 0x14, mask) == 0)
+            return -1;
+        return static_cast<int32_t>(S4R_AIObjectTable_Dword4C_508AB0(static_cast<uint32_t>(out[0])));
+    }
+    return -1;
+}
+

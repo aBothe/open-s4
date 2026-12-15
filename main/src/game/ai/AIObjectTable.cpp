@@ -69,3 +69,14 @@ uint32_t CC_CDECL S4R_AIObjectTable_Dword4(int32_t id)
 {
     return game::ai::ObjectDword4(id);
 }
+
+/* 0x508AB0 (cdecl, one argument, plain ret): the dword at +0x4C of object id when its type byte (+0xA) is 8, else -1 (also -1
+ * for an empty id). Read straight from the object table at 0x738A4C. */
+uint32_t CC_CDECL S4R_AIObjectTable_Dword4C_508AB0(uint32_t id)
+{
+    const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * id);
+    if (obj == nullptr || obj[0xA] != 8)
+        return 0xFFFFFFFFu;
+    return *reinterpret_cast<const uint32_t *>(obj + 0x4C);
+}
+

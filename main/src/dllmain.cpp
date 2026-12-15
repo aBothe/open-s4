@@ -2265,6 +2265,8 @@ static const hooks::Hook kHooks[] = {
     {0x0051DA40, {0x81, 0xEC, 0xF4, 0x00, 0x00}, (void *)S4R_AIMapCell_NearestSameCount_51DA40, "AIMapCell::NearestSameCount (0x51DA40)"},
     {0x00517650, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CAITaskForceDerived_NearestObject_517650, "CAITaskForceDerived::NearestObject (0x517650)"},
     {0x00517490, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAITaskForceDerived_RandomSpot_517490, "CAITaskForceDerived::RandomSpot (0x517490)"},
+    {0x005172B0, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CAITaskForceDerived_TypeSearch_5172B0, "CAITaskForceDerived::TypeSearch (0x5172B0)"},
+    {0x00508AB0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_Dword4C_508AB0, "AIObjectTable::Dword4C (0x508AB0)"},
     {0x0051D0F0, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_AIMapCell_SearchTable807724_Radius8_51D0F0, "AIMapCell::SearchTable807724Radius8 (0x51D0F0)"},
     {0x0051D120, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_AIMapCell_SearchTable807724_Radius4_51D120, "AIMapCell::SearchTable807724Radius4 (0x51D120)"},
     {0x00515FD0, {0x83, 0xEC, 0x08, 0x56, 0x8B}, (void *)S4R_CAITaskForceDerived_ResolveTarget_515FD0, "CAITaskForceDerived::ResolveTarget (0x515FD0)"},

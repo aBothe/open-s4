@@ -23,4 +23,5 @@ uint32_t CC_CDECL S4R_AIObjectTable_ListKindIs11(uint32_t id);     /* 0x508940 *
 uint32_t CC_CDECL S4R_AIObjectTable_PackedPosition(uint32_t id);   /* 0x5082E0 */
 uint32_t CC_CDECL S4R_AIObjectTable_Dword4(int32_t id);            /* 0x508230 */
 
+uint32_t CC_CDECL S4R_AIObjectTable_Dword4C_508AB0(uint32_t id);  /* 0x508AB0 */
 #endif
