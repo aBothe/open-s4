@@ -168,9 +168,9 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
         uint32_t flag = HasKindNode(0) ? 1u : 0u;
         if (!HasCountedNode())
             return 0;
-        this->posX = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xF8);
-        this->posY = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xFC);
-        if (!AI_DT_ATTACK_FINDER_CALL(AI_DT_ATTACK_FINDER, p, this->valueA, &this->posX, &this->posY, flag))
+        this->pos.x = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xF8);
+        this->pos.y = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xFC);
+        if (!AI_DT_ATTACK_FINDER_CALL(AI_DT_ATTACK_FINDER, p, this->valueA, &this->pos.x, &this->pos.y, flag))
             return 0;
         if (flag != 0) {
             if (!BucketsReady())
@@ -237,8 +237,8 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
             return 0;
         if (!BucketsReady())
             return 0;
-        this->posX = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xF8);
-        this->posY = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xFC);
+        this->pos.x = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xF8);
+        this->pos.y = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xFC);
         if (FUN_005020F0_Targets(this, 0) != 0) {
             S4R_Trace(AI_DT_ATTACK_TRACE_MK_WAIT_RETURN, p);
         } else {
@@ -269,8 +269,8 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
     /* state 7 (Finished): the reset, then the orders of the mode 0xA nodes (and of their links) */
     ClearFlags();
     Init();
-    this->posX = 0;
-    this->posY = 0;
+    this->pos.x = 0;
+    this->pos.y = 0;
     SAIOwnerIterator it;
     it.Begin(static_cast<uint8_t *>(owner) + AI_OWNER_LIST_BASE, AI_DT_ATTACK_ORDER_BUCKET);
     while (it.Next()) {

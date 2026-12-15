@@ -48,7 +48,7 @@ static SAIOwnerNode *AttackListHead(void *owner, uint32_t offset)
 /* the packed position of the attack's order: y in the high word, x in the low word (the owner's position of the state) */
 static uint32_t AttackPacked(CAIAgentDarkTribeAttack *self)
 {
-    return (self->posY << 16) + self->posX;
+    return static_cast<uint32_t>(static_cast<int>(self->pos.Packed()));
 }
 
 /* 0x501D50 (ret 0, thiscall): the shamans' list (owner+0xE0) has a node with a count above zero and a link (+0x2C). */
@@ -85,7 +85,7 @@ uint8_t CAIAgentDarkTribeAttack::HasKindNode(uint32_t wanted)
 uint8_t CAIAgentDarkTribeAttack::Locate()
 {
     uint32_t value = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(this->owner) + 0x104);
-    return FUN_00508C90_Locate(&this->posX, &this->posY, value, AI_DT_ATTACK_KIND_RANGE);
+    return FUN_00508C90_Locate(&this->pos.x, &this->pos.y, value, AI_DT_ATTACK_KIND_RANGE);
 }
 
 /* 0x501DE0 (ret 0, thiscall): the nodes of bucket 8 whose mode is 1 (flags & 0xFF0 == 0x10) must have kind 1 (+0x37); returns

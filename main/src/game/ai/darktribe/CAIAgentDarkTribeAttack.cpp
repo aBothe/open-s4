@@ -119,8 +119,8 @@ void CAIAgentDarkTribeAttack::Load(void *stream)
     this->state = StreamReadIndex(stream, 0, 7);
     this->valueA = StreamReadDword(stream);
     this->valueB = StreamReadDword(stream);
-    this->posX = StreamReadDword(stream);
-    this->posY = StreamReadDword(stream);
+    this->pos.x = StreamReadDword(stream);
+    this->pos.y = StreamReadDword(stream);
     this->targets = StreamReadDword(stream);
     if (version > 1)
         this->nextTime = StreamReadDword(stream);
@@ -140,8 +140,8 @@ void CAIAgentDarkTribeAttack::Save(void *stream)
     StreamWriteDword(stream, this->state);
     StreamWriteDword(stream, this->valueA);
     StreamWriteDword(stream, this->valueB);
-    StreamWriteDword(stream, this->posX);
-    StreamWriteDword(stream, this->posY);
+    StreamWriteDword(stream, this->pos.x);
+    StreamWriteDword(stream, this->pos.y);
     StreamWriteDword(stream, this->targets);
     StreamWriteDword(stream, this->nextTime);
     StreamWriteTag(stream, AI_DT_ATTACK_TAG_END);

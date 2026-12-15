@@ -13,6 +13,7 @@
 
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
+#include "game/map/CellCoord.hpp"
 
 namespace game::ai::darktribe {
 class CAIAgentDarkTribeAttack : public agents::CAIAgent {
@@ -21,8 +22,7 @@ public:
     uint32_t        state;           /* +0x28: the state of the tick (0 to 7, see above); 0 at Init; Load and Save write it as an index from 0 to 7 */
     uint32_t        valueA;          /* +0x2C: the candidate's kind (0x17 set by 0x5027A0 when the state is IDLE; the target's id at the checks); saved */
     uint32_t        valueB;          /* +0x30: the candidate's rank (-1 at Init; 0x5027A0 keeps the smaller rank); saved */
-    uint32_t        posX;            /* +0x34: the owner's x position for the attack checks (set by the tick; 0 at the finish); saved */
-    uint32_t        posY;            /* +0x38: the owner's y position for the attack checks (set by the tick; 0 at the finish); saved */
+    game::map::CellCoord pos;        /* +0x34 (x), +0x38 (y): the owner's cell position for the attack checks (set by the tick; 0 at the finish); saved as two dwords */
     uint32_t        nextTime;        /* +0x3C: the game tick of the next check: at Init the tick + the record's +0x58 * 840 + a draw (0 without an owner); saved from version 2 on */
     uint32_t        targets;         /* +0x40: the count of the targets found by 0x5020F0 (set by the CHECK and WAIT_FOR_RETURN states); 0 at Init; saved */
 
@@ -62,8 +62,8 @@ static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeAttack, owner) == 0
 static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeAttack, state) == 0x28, "CAIAgentDarkTribeAttack layout");
 static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeAttack, valueA) == 0x2C, "CAIAgentDarkTribeAttack layout");
 static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeAttack, valueB) == 0x30, "CAIAgentDarkTribeAttack layout");
-static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeAttack, posX) == 0x34, "CAIAgentDarkTribeAttack layout");
-static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeAttack, posY) == 0x38, "CAIAgentDarkTribeAttack layout");
+static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeAttack, pos) == 0x34, "CAIAgentDarkTribeAttack layout");
+static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeAttack, nextTime) - offsetof(game::ai::darktribe::CAIAgentDarkTribeAttack, pos) == 8, "CAIAgentDarkTribeAttack layout");
 static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeAttack, nextTime) == 0x3C, "CAIAgentDarkTribeAttack layout");
 static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeAttack, targets) == 0x40, "CAIAgentDarkTribeAttack layout");
 #pragma clang diagnostic pop
