@@ -22,12 +22,12 @@
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/CAIAgent.hpp"
-#include "game/ai/CAIAgentDarkTribeMushroomFarms.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeMushroomFarms.hpp"
 
 using game::ai::CAIAgent;
-using game::ai::CAIAgentDarkTribeMushroomFarms;
+using game::ai::darktribe::CAIAgentDarkTribeMushroomFarms;
 
-namespace game::ai {
+namespace game::ai::darktribe {
 
 #define AI_DT_MUSHROOM_OWNER_VALUE  0xF4        /* owner+0xF4: the value the validity test reads (0x5082F0) */
 #define AI_DT_MUSHROOM_OBJECT       0x414       /* owner+0x414: the object with the kind tests (stdcall virtuals, slots 4 and 5) */
@@ -102,7 +102,7 @@ uint32_t CAIAgentDarkTribeMushroomFarms::Tick(uint32_t time, uint32_t arg2)
     return (draw + static_cast<uint32_t>(G) * 14u) << 12;
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::darktribe */
 
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
 void CC_THISCALL S4R_CAIAgentDarkTribeMushroomFarms_DtorBody(CAIAgentDarkTribeMushroomFarms *self)

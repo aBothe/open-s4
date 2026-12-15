@@ -16,7 +16,7 @@
 
 /* game/ai/CAIDarkTribe.cpp - CAIDarkTribe */
 #include "s4.h"
-#include "game/ai/CAIDarkTribe.hpp"
+#include "game/ai/darktribe/CAIDarkTribe.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/HexOffset.hpp"
 #include "game/map/MapSector.hpp"
@@ -24,7 +24,7 @@
 #include "util/DwordVector.hpp"
 #include "game/map/HexDistance.hpp"
 
-using game::ai::CAIDarkTribe;
+using game::ai::darktribe::CAIDarkTribe;
 
 namespace {
 
@@ -38,7 +38,7 @@ uint32_t CellOf(uint32_t key)
 
 } /* namespace */
 
-namespace game::ai {
+namespace game::ai::darktribe {
 
 /* 0x4FF3B0 (slot 4) */
 bool CAIDarkTribe::Slot4(uint32_t kind) const
@@ -825,7 +825,7 @@ uint64_t CAIDarkTribe::Slot6(int32_t x, int32_t y, uint32_t flagArg)
     return VisitFlagged(block, flagArg);
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::darktribe */
 
 /* ---- hook entry points: the originals' calling conventions, each forwards to the member ---- */
 

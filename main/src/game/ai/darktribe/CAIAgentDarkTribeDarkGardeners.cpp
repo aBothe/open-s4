@@ -25,14 +25,14 @@
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/CAIAgent.hpp"
-#include "game/ai/CAIAgentDarkTribeDarkGardeners.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeDarkGardeners.hpp"
 #include "game/ai/SAIOwnerNode.hpp"
 
 using game::ai::CAIAgent;
-using game::ai::CAIAgentDarkTribeDarkGardeners;
+using game::ai::darktribe::CAIAgentDarkTribeDarkGardeners;
 using game::ai::SAIOwnerNode;
 
-namespace game::ai {
+namespace game::ai::darktribe {
 
 #define AI_DT_GARDENERS_OBJECT      0x414       /* owner+0x414: the object asked for the values (stdcall virtuals: slot 2 with the id, slot 3) */
 #define AI_DT_GARDENERS_FLAG_WAIT   0x4000000   /* the node's flag 0x4000000 (cleared by the reset path) */
@@ -141,7 +141,7 @@ uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t arg2)
     return 0;
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::darktribe */
 
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
 void CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_DtorBody(CAIAgentDarkTribeDarkGardeners *self)

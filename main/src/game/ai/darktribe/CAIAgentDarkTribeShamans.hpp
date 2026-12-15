@@ -8,7 +8,7 @@
 #include "msvc6.h"
 #include "game/ai/CAIAgent.hpp"
 
-namespace game::ai {
+namespace game::ai::darktribe {
 class CAIAgentDarkTribeShamans : public CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object; set by 0x511040 */
@@ -22,12 +22,12 @@ public:
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
-static_assert(offsetof(game::ai::CAIAgentDarkTribeShamans, owner) == 0x24, "CAIAgentDarkTribeShamans layout");
+static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeShamans, owner) == 0x24, "CAIAgentDarkTribeShamans layout");
 #pragma clang diagnostic pop
 
 /* hook entry points (CAIAgentDarkTribeShamans.cpp; thiscall) */
-game::ai::CAIAgentDarkTribeShamans *CC_THISCALL S4R_CAIAgentDarkTribeShamans_DeletingDtor(game::ai::CAIAgentDarkTribeShamans *self, uint32_t flags); /* 0x511450 (slot 0, ret 4) */
-void CC_THISCALL S4R_CAIAgentDarkTribeShamans_DtorBody(game::ai::CAIAgentDarkTribeShamans *self);                                           /* 0x511470 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeShamans_Tick(game::ai::CAIAgentDarkTribeShamans *self, uint32_t time, uint32_t arg2); /* 0x504E10 (slot 1, ret 8) */
+game::ai::darktribe::CAIAgentDarkTribeShamans *CC_THISCALL S4R_CAIAgentDarkTribeShamans_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeShamans *self, uint32_t flags); /* 0x511450 (slot 0, ret 4) */
+void CC_THISCALL S4R_CAIAgentDarkTribeShamans_DtorBody(game::ai::darktribe::CAIAgentDarkTribeShamans *self);                                           /* 0x511470 (ret 0) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeShamans_Tick(game::ai::darktribe::CAIAgentDarkTribeShamans *self, uint32_t time, uint32_t arg2); /* 0x504E10 (slot 1, ret 8) */
 
 #endif

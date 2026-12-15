@@ -19,17 +19,17 @@
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIStreamCalls.hpp"
 #include "game/ai/CAIAgent.hpp"
-#include "game/ai/CAIAgentDarkTribeAttack.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
 
 using game::ai::CAIAgent;
-using game::ai::CAIAgentDarkTribeAttack;
+using game::ai::darktribe::CAIAgentDarkTribeAttack;
 using game::ai::stream::StreamReadDword;
 using game::ai::stream::StreamReadIndex;
 using game::ai::stream::StreamReadDwordExpect;
 using game::ai::stream::StreamWriteDword;
 using game::ai::stream::StreamWriteTag;
 
-namespace game::ai {
+namespace game::ai::darktribe {
 
 #define AI_VTABLE_DARKTRIBEATTACK ((const void *)0x005F58A4)
 #define AI_DARKTRIBEATTACK_NAME   ((const char *)0x0065E2C8)   /* 'dark attack' */
@@ -147,7 +147,7 @@ void CAIAgentDarkTribeAttack::Save(void *stream)
     StreamWriteTag(stream, AI_DT_ATTACK_TAG_END);
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::darktribe */
 
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
 CAIAgentDarkTribeAttack *CC_THISCALL S4R_CAIAgentDarkTribeAttack_Ctor(CAIAgentDarkTribeAttack *self)

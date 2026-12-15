@@ -29,14 +29,14 @@
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/CAIAgent.hpp"
-#include "game/ai/CAIAgentDarkTribeSquadManager.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeSquadManager.hpp"
 #include "game/ai/SAIOwnerNode.hpp"
 
 using game::ai::CAIAgent;
-using game::ai::CAIAgentDarkTribeSquadManager;
+using game::ai::darktribe::CAIAgentDarkTribeSquadManager;
 using game::ai::SAIOwnerNode;
 
-namespace game::ai {
+namespace game::ai::darktribe {
 
 #define AI_DT_SQUAD_TYPE_TABLE  ((const uint32_t *)0x005F75C0)  /* the chain index of a type argument (the squad family's table) */
 #define AI_DT_SQUAD_OWNER_CHAIN 0xC4                            /* owner+0xC4 + 4 * index: the node chain of the type */
@@ -61,7 +61,7 @@ struct SAIKindIterator {
     void *current;
     uint32_t player;
 };
-static_assert(sizeof(game::ai::SAIKindIterator) == 12, "SAIKindIterator size");
+static_assert(sizeof(SAIKindIterator) == 12, "SAIKindIterator size");
 
 
 /* the owner's field at a byte offset (the owner is not a rebuilt type) */
@@ -271,7 +271,7 @@ uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
     return 0;
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::darktribe */
 
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
 void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_DtorBody(CAIAgentDarkTribeSquadManager *self)

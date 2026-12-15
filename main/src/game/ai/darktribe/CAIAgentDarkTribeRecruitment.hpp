@@ -9,7 +9,7 @@
 #include "msvc6.h"
 #include "game/ai/CAIAgent.hpp"
 
-namespace game::ai {
+namespace game::ai::darktribe {
 class CAIAgentDarkTribeRecruitment : public CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object (its player index at owner+4 -> +0xC); set by 0x511040 */
@@ -25,13 +25,13 @@ public:
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
-static_assert(offsetof(game::ai::CAIAgentDarkTribeRecruitment, owner) == 0x24, "CAIAgentDarkTribeRecruitment layout");
+static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeRecruitment, owner) == 0x24, "CAIAgentDarkTribeRecruitment layout");
 #pragma clang diagnostic pop
 
 /* hook entry points (CAIAgentDarkTribeRecruitment.cpp) */
-game::ai::CAIAgentDarkTribeRecruitment *CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_DeletingDtor(game::ai::CAIAgentDarkTribeRecruitment *self, uint32_t flags); /* 0x511420 (slot 0, ret 4) */
-void CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_DtorBody(game::ai::CAIAgentDarkTribeRecruitment *self);                  /* 0x511440 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_Tick(game::ai::CAIAgentDarkTribeRecruitment *self, uint32_t arg1, uint32_t arg2); /* 0x504640 (slot 1, ret 8) */
+game::ai::darktribe::CAIAgentDarkTribeRecruitment *CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeRecruitment *self, uint32_t flags); /* 0x511420 (slot 0, ret 4) */
+void CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_DtorBody(game::ai::darktribe::CAIAgentDarkTribeRecruitment *self);                  /* 0x511440 (ret 0) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_Tick(game::ai::darktribe::CAIAgentDarkTribeRecruitment *self, uint32_t arg1, uint32_t arg2); /* 0x504640 (slot 1, ret 8) */
 int32_t CC_CDECL S4R_CAIAgentDarkTribeRecruitment_Scale(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6); /* 0x5048E0 (ret 0) */
 
 #endif

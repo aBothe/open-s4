@@ -22,18 +22,18 @@
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIStreamCalls.hpp"
 #include "game/ai/CAIAgent.hpp"
-#include "game/ai/CAIAgentDarkTribeManakopterHalls.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeManakopterHalls.hpp"
 #include "game/CBuildingLists.hpp"
 
 using game::ai::CAIAgent;
-using game::ai::CAIAgentDarkTribeManakopterHalls;
+using game::ai::darktribe::CAIAgentDarkTribeManakopterHalls;
 using game::ai::stream::StreamReadDword;
 using game::ai::stream::StreamReadIndex;
 using game::ai::stream::StreamReadDwordExpect;
 using game::ai::stream::StreamWriteDword;
 using game::ai::stream::StreamWriteTag;
 
-namespace game::ai {
+namespace game::ai::darktribe {
 
 /* the tags of the halls part, after the base's part (the original's values) */
 #define AI_DT_HALLS_TAG_BEGIN  0xA59F1003u   /* before the version (1) */
@@ -117,7 +117,7 @@ void CAIAgentDarkTribeManakopterHalls::Save(void *stream)
     StreamWriteTag(stream, AI_DT_HALLS_TAG_END);
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::darktribe */
 
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
 void CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DtorBody(CAIAgentDarkTribeManakopterHalls *self)

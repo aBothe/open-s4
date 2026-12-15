@@ -13,7 +13,7 @@
 
 #define VTBL_CAIDarkTribe ((const void *)0x005F5790)
 
-namespace game::ai {
+namespace game::ai::darktribe {
 
 class CAIDarkTribe {
 public:
@@ -119,23 +119,23 @@ private:
 
 }
 
-static_assert(offsetof(game::ai::CAIDarkTribe, width) == 0x08, "CAIDarkTribe layout");
-static_assert(offsetof(game::ai::CAIDarkTribe, height) == 0x0C, "CAIDarkTribe layout");
-static_assert(offsetof(game::ai::CAIDarkTribe, position) == 0x10, "CAIDarkTribe layout");
-static_assert(offsetof(game::ai::CAIDarkTribe, cursor) == 0x1C, "CAIDarkTribe layout");
-static_assert(offsetof(game::ai::CAIDarkTribe, threshold) == 0x20, "CAIDarkTribe layout");
-static_assert(offsetof(game::ai::CAIDarkTribe, fewListEntries) == 0x24, "CAIDarkTribe layout");
-static_assert(offsetof(game::ai::CAIDarkTribe, cellChanged) == 0x25, "CAIDarkTribe layout");
-static_assert(offsetof(game::ai::CAIDarkTribe, cellWords) == 0x28, "CAIDarkTribe layout");
-static_assert(offsetof(game::ai::CAIDarkTribe, records) == 0x2028, "CAIDarkTribe layout");
-static_assert(offsetof(game::ai::CAIDarkTribe, blocks) == 0x2038, "CAIDarkTribe layout");
-static_assert(offsetof(game::ai::CAIDarkTribe, blockCounts) == 0x2048, "CAIDarkTribe layout");
-static_assert(offsetof(game::ai::CAIDarkTribe, search) == 0x2058, "CAIDarkTribe layout");
-static_assert(offsetof(game::ai::CAIDarkTribe, list) == 0x2068, "CAIDarkTribe layout");
-static_assert(offsetof(game::ai::CAIDarkTribe, cells) == 0x2074, "CAIDarkTribe layout");
-static_assert(offsetof(game::ai::CAIDarkTribe, cellSlots) == 0x2084, "CAIDarkTribe layout");
-static_assert(sizeof(game::ai::CAIDarkTribe::NodeList) == 0xC, "CAIDarkTribe::NodeList size");
-static_assert(sizeof(game::ai::CAIDarkTribe::ListNode) == 0xC, "CAIDarkTribe::ListNode size");
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, width) == 0x08, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, height) == 0x0C, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, position) == 0x10, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, cursor) == 0x1C, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, threshold) == 0x20, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, fewListEntries) == 0x24, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, cellChanged) == 0x25, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, cellWords) == 0x28, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, records) == 0x2028, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, blocks) == 0x2038, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, blockCounts) == 0x2048, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, search) == 0x2058, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, list) == 0x2068, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, cells) == 0x2074, "CAIDarkTribe layout");
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, cellSlots) == 0x2084, "CAIDarkTribe layout");
+static_assert(sizeof(game::ai::darktribe::CAIDarkTribe::NodeList) == 0xC, "CAIDarkTribe::NodeList size");
+static_assert(sizeof(game::ai::darktribe::CAIDarkTribe::ListNode) == 0xC, "CAIDarkTribe::ListNode size");
 
 /* hook entry points (CAIDarkTribe.cpp): the calling conventions of the originals; each calls the member above */
 bool CC_STDCALL S4R_CAIDarkTribe_Slot4(void *self, uint32_t kind); /* 0x4FF3B0 (slot 4, stdcall, ret 8) */
@@ -167,7 +167,7 @@ uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot2_4FF040(void *self, uint32_t packed); 
 bool CC_STDCALL S4R_CAIDarkTribe_ScanBlockCells_500AA0(uint32_t a1, uint32_t blockX, uint32_t blockY, uint32_t unusedArg4, util::DwordVector *vec); /* 0x500AA0 (stdcall, ret 0x14) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_CellWordMinus1_500330(void *self, uint32_t pos); /* 0x500330 (stdcall, ret 8) */
 bool CC_STDCALL S4R_CAIDarkTribe_CellHasWord_500310(void *self, uint32_t pos); /* 0x500310 (stdcall, ret 8) */
-uint32_t CC_THISCALL S4R_CAIDarkTribe_RecordCount_501640(game::ai::CAIDarkTribe::CellRecordVector *self); /* 0x501640 (thiscall, no arguments) */
+uint32_t CC_THISCALL S4R_CAIDarkTribe_RecordCount_501640(game::ai::darktribe::CAIDarkTribe::CellRecordVector *self); /* 0x501640 (thiscall, no arguments) */
 void CC_STDCALL S4R_CAIDarkTribe_RemoveKeyed_500640(void *self, uint32_t key); /* 0x500640 (stdcall, ret 8) */
 bool CC_STDCALL S4R_CAIDarkTribe_SetRecord_5001D0(void *self, int32_t index, const uint8_t *record); /* 0x5001D0 (stdcall, ret 0xC) */
 void CC_THISCALL S4R_CAIDarkTribe_AppendRecord_500180(void *self, const uint64_t *record); /* 0x500180 (thiscall, ret 4) */

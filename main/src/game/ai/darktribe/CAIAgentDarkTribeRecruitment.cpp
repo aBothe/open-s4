@@ -18,12 +18,12 @@
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/CAIAgent.hpp"
-#include "game/ai/CAIAgentDarkTribeRecruitment.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeRecruitment.hpp"
 
 using game::ai::CAIAgent;
-using game::ai::CAIAgentDarkTribeRecruitment;
+using game::ai::darktribe::CAIAgentDarkTribeRecruitment;
 
-namespace game::ai {
+namespace game::ai::darktribe {
 
 /* 0x511440 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
 void CAIAgentDarkTribeRecruitment::DtorBody()
@@ -155,7 +155,7 @@ uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t arg1, uint32_t arg2)
     return 0;
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::darktribe */
 
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
 void CC_THISCALL S4R_CAIAgentDarkTribeRecruitment_DtorBody(CAIAgentDarkTribeRecruitment *self)

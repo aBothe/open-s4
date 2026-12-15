@@ -16,12 +16,12 @@
  */
 #include "s4.h"
 #include "game/ai/CAIAgent.hpp"
-#include "game/ai/CAIAgentDarkTribeManakopters.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeManakopters.hpp"
 
 using game::ai::CAIAgent;
-using game::ai::CAIAgentDarkTribeManakopters;
+using game::ai::darktribe::CAIAgentDarkTribeManakopters;
 
-namespace game::ai {
+namespace game::ai::darktribe {
 
 /* 0x5114B0 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
 void CAIAgentDarkTribeManakopters::DtorBody()
@@ -47,7 +47,7 @@ uint32_t CAIAgentDarkTribeManakopters::Tick(uint32_t arg1, uint32_t arg2)
     return 1;
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::darktribe */
 
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
 void CC_THISCALL S4R_CAIAgentDarkTribeManakopters_DtorBody(CAIAgentDarkTribeManakopters *self)

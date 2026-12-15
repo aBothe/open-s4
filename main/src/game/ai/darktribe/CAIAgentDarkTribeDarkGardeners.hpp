@@ -9,7 +9,7 @@
 #include "msvc6.h"
 #include "game/ai/CAIAgent.hpp"
 
-namespace game::ai {
+namespace game::ai::darktribe {
 class CAIAgentDarkTribeDarkGardeners : public CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object; set by 0x511040 */
@@ -23,12 +23,12 @@ public:
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
-static_assert(offsetof(game::ai::CAIAgentDarkTribeDarkGardeners, owner) == 0x24, "CAIAgentDarkTribeDarkGardeners layout");
+static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeDarkGardeners, owner) == 0x24, "CAIAgentDarkTribeDarkGardeners layout");
 #pragma clang diagnostic pop
 
 /* hook entry points (CAIAgentDarkTribeDarkGardeners.cpp; thiscall) */
-game::ai::CAIAgentDarkTribeDarkGardeners *CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_DeletingDtor(game::ai::CAIAgentDarkTribeDarkGardeners *self, uint32_t flags); /* 0x5113C0 (slot 0, ret 4) */
-void CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_DtorBody(game::ai::CAIAgentDarkTribeDarkGardeners *self);                  /* 0x5113E0 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_Tick(game::ai::CAIAgentDarkTribeDarkGardeners *self, uint32_t time, uint32_t arg2); /* 0x504F40 (slot 1, ret 8) */
+game::ai::darktribe::CAIAgentDarkTribeDarkGardeners *CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeDarkGardeners *self, uint32_t flags); /* 0x5113C0 (slot 0, ret 4) */
+void CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_DtorBody(game::ai::darktribe::CAIAgentDarkTribeDarkGardeners *self);                  /* 0x5113E0 (ret 0) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeDarkGardeners_Tick(game::ai::darktribe::CAIAgentDarkTribeDarkGardeners *self, uint32_t time, uint32_t arg2); /* 0x504F40 (slot 1, ret 8) */
 
 #endif

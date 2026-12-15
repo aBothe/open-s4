@@ -16,7 +16,7 @@
 
 /* game/ai/CAIShaman.cpp - CAIShaman: the shaman's searches (slots 0 to 3) */
 #include "s4.h"
-#include "game/ai/CAIShaman.hpp"
+#include "game/ai/darktribe/CAIShaman.hpp"
 #include "game/map/HexDistance.hpp"
 #include "util/CRandom.hpp"
 #include "game/CBuildingLists.hpp"
@@ -108,7 +108,7 @@ int32_t ChooseSubKind(uint32_t kind)
 
 } /* namespace */
 
-namespace game::ai {
+namespace game::ai::darktribe {
 
 /* 0x514360 */
 bool CAIShaman::SearchByMask(uint32_t kind, uint32_t radius, int32_t *x, int32_t *y)
@@ -359,10 +359,10 @@ bool CAIShaman::Search(uint32_t kind, uint32_t flags, int32_t *xp, int32_t *yp, 
     return true;
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::darktribe */
 
 /* hook entry points: the original calling conventions, the logic is in the members */
-using game::ai::CAIShaman;
+using game::ai::darktribe::CAIShaman;
 static CAIShaman *Shaman(void *self) { return static_cast<CAIShaman *>(self); }
 
 bool CC_THISCALL S4R_CAIShaman_Slot0(void *self, uint32_t kind, uint32_t flags, int32_t *xp, int32_t *yp, uint32_t anyCell) { return Shaman(self)->Search(kind, flags, xp, yp, anyCell); }

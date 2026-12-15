@@ -9,7 +9,7 @@
 #include "msvc6.h"
 #include "game/ai/CAIAgent.hpp"
 
-namespace game::ai {
+namespace game::ai::darktribe {
 class CAIAgentDarkTribeSquadManager : public CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object; set by 0x511040 */
@@ -27,16 +27,16 @@ public:
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
-static_assert(offsetof(game::ai::CAIAgentDarkTribeSquadManager, owner) == 0x24, "CAIAgentDarkTribeSquadManager layout");
-static_assert(offsetof(game::ai::CAIAgentDarkTribeSquadManager, phase) == 0x28, "CAIAgentDarkTribeSquadManager layout");
+static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeSquadManager, owner) == 0x24, "CAIAgentDarkTribeSquadManager layout");
+static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeSquadManager, phase) == 0x28, "CAIAgentDarkTribeSquadManager layout");
 #pragma clang diagnostic pop
 
 /* hook entry points (CAIAgentDarkTribeSquadManager.cpp; thiscall unless noted) */
-game::ai::CAIAgentDarkTribeSquadManager *CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_DeletingDtor(game::ai::CAIAgentDarkTribeSquadManager *self, uint32_t flags); /* 0x5114C0 (slot 0, ret 4) */
-void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_DtorBody(game::ai::CAIAgentDarkTribeSquadManager *self);                                              /* 0x5114E0 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_Tick(game::ai::CAIAgentDarkTribeSquadManager *self, uint32_t time, uint32_t arg2); /* 0x504B80 (slot 1, ret 8) */
-void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_AttachMembers(game::ai::CAIAgentDarkTribeSquadManager *self, uint32_t slot, uint32_t typeArg, uint32_t limit); /* 0x5049A0 (ret 0xC) */
-void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_LinkNodes(game::ai::CAIAgentDarkTribeSquadManager *self, uint32_t slot); /* 0x504A80 (ret 4) */
-void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_MarkObjects(game::ai::CAIAgentDarkTribeSquadManager *self, uint32_t kind, uint32_t slot); /* 0x504B00 (ret 8) */
+game::ai::darktribe::CAIAgentDarkTribeSquadManager *CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self, uint32_t flags); /* 0x5114C0 (slot 0, ret 4) */
+void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_DtorBody(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self);                                              /* 0x5114E0 (ret 0) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_Tick(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self, uint32_t time, uint32_t arg2); /* 0x504B80 (slot 1, ret 8) */
+void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_AttachMembers(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self, uint32_t slot, uint32_t typeArg, uint32_t limit); /* 0x5049A0 (ret 0xC) */
+void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_LinkNodes(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self, uint32_t slot); /* 0x504A80 (ret 4) */
+void CC_THISCALL S4R_CAIAgentDarkTribeSquadManager_MarkObjects(game::ai::darktribe::CAIAgentDarkTribeSquadManager *self, uint32_t kind, uint32_t slot); /* 0x504B00 (ret 8) */
 
 #endif

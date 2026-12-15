@@ -12,7 +12,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
-#include "game/ai/CAIDarkTribe.hpp"
+#include "game/ai/darktribe/CAIDarkTribe.hpp"
 #include "util/CRandom.hpp"
 #include <string.h>
 
@@ -398,7 +398,7 @@ static int TestRecordCount501640()
         memset(vec, 0, sizeof vec);
         *reinterpret_cast<uint32_t *>(vec + 4) = n ? static_cast<uint32_t>(reinterpret_cast<uintptr_t>(recs)) : 0u;
         *reinterpret_cast<uint32_t *>(vec + 8) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(recs + n));
-        const uint32_t r = S4R_CAIDarkTribe_RecordCount_501640(reinterpret_cast<game::ai::CAIDarkTribe::CellRecordVector *>(vec));
+        const uint32_t r = S4R_CAIDarkTribe_RecordCount_501640(reinterpret_cast<game::ai::darktribe::CAIDarkTribe::CellRecordVector *>(vec));
         uint32_t o = 0;
         {
             OriginalBytes swap(0x00501640u, bytes);

@@ -7,7 +7,7 @@
 
 #include "msvc6.h"
 
-namespace game::ai {
+namespace game::ai::darktribe {
 
 #define VTBL_CAIShaman  ((const void *)0x005F74DC)
 
@@ -43,7 +43,7 @@ static_assert(offsetof(CAIShaman, startX) == 0x10, "CAIShaman::startX");
 static_assert(offsetof(CAIShaman, startY) == 0x14, "CAIShaman::startY");
 static_assert(offsetof(CAIShaman, startCell) == 0x18, "CAIShaman::startCell");
 
-} /* namespace game::ai */
+} /* namespace game::ai::darktribe */
 
 /* hook entry points (CAIShaman.cpp) */
 bool CC_THISCALL S4R_CAIShaman_Slot0(void *self, uint32_t kind, uint32_t flags, int32_t *xp, int32_t *yp, uint32_t anyCell); /* 0x514100 (slot 0, ret 0x14) */

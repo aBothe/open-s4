@@ -29,15 +29,15 @@
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/CAIAgent.hpp"
-#include "game/ai/CAIAgentDarkTribeAttack.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
 #include "game/ai/SAIOwnerIterator.hpp"
 #include "game/ai/SAIOwnerNode.hpp"
 
-using game::ai::CAIAgentDarkTribeAttack;
+using game::ai::darktribe::CAIAgentDarkTribeAttack;
 using game::ai::SAIOwnerIterator;
 using game::ai::SAIOwnerNode;
 
-namespace game::ai {
+namespace game::ai::darktribe {
 
 /* the trace texts of the transitions (the original's strings; the argument is the player index) */
 #define AI_DT_ATTACK_TRACE_IDLE_CHECK       ((const char *)0x0065E4D0)  /* 'DarkAttack %i: IDLE -> CHECK' */
@@ -287,7 +287,7 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
     return 0;
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::darktribe */
 
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Tick(CAIAgentDarkTribeAttack *self, uint32_t arg1, uint32_t arg2)

@@ -1,5 +1,5 @@
 /* game/map/MapSector.hpp - one sector of the map: the 0x2A-byte records of the table at 0x7DB3A8, 64 x 64 of them, index
-   (y << 6) + x (a sector is a 16 x 16 block of cells). The names are by use (CAIDarkTribe, CSoundManager, AnimalSpots read them);
+   (y << 6) + x (a sector is a 16 x 16 block of cells). The names are by use (darktribe::CAIDarkTribe, CSoundManager, AnimalSpots read them);
    the bytes not listed are not named yet. */
 #ifndef S4R_GAME_MAPSECTOR_HPP
 #define S4R_GAME_MAPSECTOR_HPP

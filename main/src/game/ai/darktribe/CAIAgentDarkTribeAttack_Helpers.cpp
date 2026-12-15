@@ -13,16 +13,16 @@
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/CAIAgent.hpp"
-#include "game/ai/CAIAgentDarkTribeAttack.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
 #include "game/ai/CAIScheduler.hpp"
 #include "game/ai/SAIOwnerIterator.hpp"
 #include "game/ai/SAIOwnerNode.hpp"
 
-using game::ai::CAIAgentDarkTribeAttack;
+using game::ai::darktribe::CAIAgentDarkTribeAttack;
 using game::ai::SAIOwnerIterator;
 using game::ai::SAIOwnerNode;
 
-namespace game::ai {
+namespace game::ai::darktribe {
 
 #define AI_DT_ATTACK_FLAG_SET   0x20000000    /* the node flag of the attack (set by 0x5026D0, read by most helpers) */
 #define AI_DT_ATTACK_FLAGS_MASK 0xFF0         /* the mode bits of a node's flags (mode = (flags & 0xFF0) >> 4) */
@@ -325,7 +325,7 @@ void CAIAgentDarkTribeAttack::SetCandidate(uint32_t kind, uint32_t rank, uint32_
     this->state = 1;
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::darktribe */
 
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
 uint8_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_HasCountedNode(CAIAgentDarkTribeAttack *self)

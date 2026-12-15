@@ -9,7 +9,7 @@
 #include "msvc6.h"
 #include "game/ai/CAIAgent.hpp"
 
-namespace game::ai {
+namespace game::ai::darktribe {
 class CAIAgentDarkTribeManakopterHalls : public CAIAgent {
 public:
     void           *owner;           /* +0x24: the player's AI object; set by 0x511040 */
@@ -26,15 +26,15 @@ public:
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
-static_assert(offsetof(game::ai::CAIAgentDarkTribeManakopterHalls, owner) == 0x24, "CAIAgentDarkTribeManakopterHalls layout");
-static_assert(offsetof(game::ai::CAIAgentDarkTribeManakopterHalls, stamp) == 0x28, "CAIAgentDarkTribeManakopterHalls layout");
+static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls, owner) == 0x24, "CAIAgentDarkTribeManakopterHalls layout");
+static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls, stamp) == 0x28, "CAIAgentDarkTribeManakopterHalls layout");
 #pragma clang diagnostic pop
 
 /* hook entry points (CAIAgentDarkTribeManakopterHalls.cpp) */
-game::ai::CAIAgentDarkTribeManakopterHalls *CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DeletingDtor(game::ai::CAIAgentDarkTribeManakopterHalls *self, uint32_t flags); /* 0x5114F0 (slot 0, ret 4) */
-void CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DtorBody(game::ai::CAIAgentDarkTribeManakopterHalls *self);                  /* 0x511510 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_Tick(game::ai::CAIAgentDarkTribeManakopterHalls *self, uint32_t time, uint32_t arg2); /* 0x505250 (slot 1, ret 8) */
-void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Load(game::ai::CAIAgentDarkTribeManakopterHalls *self, void *stream);       /* 0x505320 (slot 3, ret 8) */
-void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Save(game::ai::CAIAgentDarkTribeManakopterHalls *self, void *stream);       /* 0x505370 (slot 4, ret 8) */
+game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *self, uint32_t flags); /* 0x5114F0 (slot 0, ret 4) */
+void CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_DtorBody(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *self);                  /* 0x511510 (ret 0) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_Tick(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *self, uint32_t time, uint32_t arg2); /* 0x505250 (slot 1, ret 8) */
+void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Load(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *self, void *stream);       /* 0x505320 (slot 3, ret 8) */
+void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Save(game::ai::darktribe::CAIAgentDarkTribeManakopterHalls *self, void *stream);       /* 0x505370 (slot 4, ret 8) */
 
 #endif

@@ -12,7 +12,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
-#include "game/ai/CAIDarkTribe.hpp"
+#include "game/ai/darktribe/CAIDarkTribe.hpp"
 #include "util/CRandom.hpp"
 #include <string.h>
 #include "ai/AIDiffGroups.hpp"

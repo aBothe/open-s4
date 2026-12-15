@@ -9,7 +9,7 @@
 #include "msvc6.h"
 #include "game/ai/CAIAgent.hpp"
 
-namespace game::ai {
+namespace game::ai::darktribe {
 class CAIAgentDarkTribeManakopters : public CAIAgent {
 public:
 
@@ -21,8 +21,8 @@ public:
 }
 
 /* hook entry points (CAIAgentDarkTribeManakopters.cpp; thiscall) */
-game::ai::CAIAgentDarkTribeManakopters *CC_THISCALL S4R_CAIAgentDarkTribeManakopters_DeletingDtor(game::ai::CAIAgentDarkTribeManakopters *self, uint32_t flags); /* 0x511490 (slot 0, ret 4) */
-void CC_THISCALL S4R_CAIAgentDarkTribeManakopters_DtorBody(game::ai::CAIAgentDarkTribeManakopters *self);                                              /* 0x5114B0 (ret 0) */
-uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopters_Tick(game::ai::CAIAgentDarkTribeManakopters *self, uint32_t arg1, uint32_t arg2); /* 0x511480 (slot 1, ret 8, stub) */
+game::ai::darktribe::CAIAgentDarkTribeManakopters *CC_THISCALL S4R_CAIAgentDarkTribeManakopters_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeManakopters *self, uint32_t flags); /* 0x511490 (slot 0, ret 4) */
+void CC_THISCALL S4R_CAIAgentDarkTribeManakopters_DtorBody(game::ai::darktribe::CAIAgentDarkTribeManakopters *self);                                              /* 0x5114B0 (ret 0) */
+uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopters_Tick(game::ai::darktribe::CAIAgentDarkTribeManakopters *self, uint32_t arg1, uint32_t arg2); /* 0x511480 (slot 1, ret 8, stub) */
 
 #endif

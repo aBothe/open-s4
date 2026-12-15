@@ -21,14 +21,14 @@
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/CAIAgent.hpp"
-#include "game/ai/CAIAgentDarkTribeShamans.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeShamans.hpp"
 #include "game/ai/SAIOwnerNode.hpp"
 
 using game::ai::CAIAgent;
-using game::ai::CAIAgentDarkTribeShamans;
+using game::ai::darktribe::CAIAgentDarkTribeShamans;
 using game::ai::SAIOwnerNode;
 
-namespace game::ai {
+namespace game::ai::darktribe {
 
 #define AI_DT_SHAMANS_MODE_SHIFT 4             /* the mode is (flags >> 4) & 0xFF */
 #define AI_DT_SHAMANS_FLAG_BUSY  0x20000000    /* the node is not used (flag at +0x38) */
@@ -91,7 +91,7 @@ uint32_t CAIAgentDarkTribeShamans::Tick(uint32_t time, uint32_t arg2)
     return 0;
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::darktribe */
 
 /* the hook thunks: the entry points keep their names and calling conventions and call the members */
 void CC_THISCALL S4R_CAIAgentDarkTribeShamans_DtorBody(CAIAgentDarkTribeShamans *self)
