@@ -58,7 +58,70 @@ void CAITaskForceSquad::ClearMembers()
         kindCount[i] = 0;
 }
 
+/* 0x516650 (thiscall, three stack arguments, ret 0xC): the object flags, the slot 11 call with -1, the state reset and a
+   dispatch on the kind (0..10; the cases are described in the header) */
+uint8_t CAITaskForceSquad::Assign(uint32_t kind, uint32_t id, uint32_t bits)
+{
+    using Slot11Fn = void(CC_THISCALL *)(void *, int32_t);
+    SetObjectFlags(kind, id, bits);
+    reinterpret_cast<Slot11Fn>(VFUNC(this, 11))(this, -1);
+    byte35 = 0;
+    byte36 = 0;
+    SetState(1);
+    byte34 = 0;
+    if (kind > 10)
+        return 0;
+    switch (kind) {
+    case 0:
+        return 1;
+    case 1:
+        SetFlag2000();
+        reinterpret_cast<Slot11Fn>(VFUNC(this, 11))(this, static_cast<int32_t>(id));
+        byte35 = 0x66;
+        byte36 = 0;
+        SetState(2);
+        return 1;
+    case 2:
+        SetObjectDword();
+        byte35 = 1;
+        byte36 = 0;
+        SetState(2);
+        return 1;
+    case 3:
+        SetFlag2000();
+        if (!S4R_CAITaskForceDerived_ScanPath_515C60(this))
+            return 0;
+        byte35 = 0x66;
+        byte36 = 6;
+        SetState(2);
+        return 1;
+    case 4:
+        SetObjectDword();
+        byte35 = 3;
+        byte36 = 0;
+        SetState(1);
+        return 1;
+    case 6:
+        byte35 = 0x6A;
+        byte36 = 0;
+        SetState(7);
+        return 1;
+    case 10:
+        byte35 = 0x6B;
+        byte36 = 0;
+        SetState(2);
+        return 1;
+    default: /* 5, 7, 8, 9 */
+        return 0;
+    }
+}
+
 } /* namespace game::ai::taskforce */
+
+uint8_t CC_THISCALL S4R_CAITaskForceSquad_Assign(game::ai::taskforce::CAITaskForceSquad *self, uint32_t kind, uint32_t id, uint32_t bits)
+{
+    return self->Assign(kind, id, bits);
+}
 
 int32_t CC_THISCALL S4R_CAITaskForceSquad_KindCount(game::ai::taskforce::CAITaskForceSquad *self, int32_t kind)
 {

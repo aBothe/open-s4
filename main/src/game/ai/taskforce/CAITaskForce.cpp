@@ -197,6 +197,16 @@ void CAITaskForce::SetObjectDword() {
     flags = newFlags;
 }
 
+/* 0x514C50 (thiscall, three stack arguments, ret 0xC): the kind goes to flags bits 4 and up (the bits 4..15 and 26, 27 are
+   cleared first, the low bits and the others are kept), the bits are or-ed in; the id goes to +0x3C, the object dword to 0,
+   and the AI clock to +0x44 */
+void CAITaskForce::SetObjectFlags(uint32_t kind, uint32_t id, uint32_t bits) {
+    flags = (flags & 0xF3FF000Fu) | (kind << 4) | bits;
+    objectDword = 0;
+    objectId = id;
+    flagsStamp = AI_GAME_TICK;
+}
+
 /* 0x514A30 (thiscall, two stack arguments, ret 8): the first member's id gives its packed position; the x (low word) goes to
    the first output and the y (high word, signed) to the second, returns true. With no member both outputs are -1 and the
    result is false. */
@@ -315,6 +325,11 @@ void CC_THISCALL S4R_CAITaskForce_SetFlag2000(CAITaskForce *self) { self->SetFla
 
 /* 0x5149D0 */
 void CC_THISCALL S4R_CAITaskForce_SetObjectDword40(CAITaskForce *self) { self->SetObjectDword(); }
+
+/* 0x514C50 */
+void CC_THISCALL S4R_CAITaskForce_SetObjectFlags(CAITaskForce *self, uint32_t kind, uint32_t id, uint32_t bits) {
+    self->SetObjectFlags(kind, id, bits);
+}
 
 /* 0x514A30 */
 uint8_t CC_THISCALL S4R_CAITaskForce_FirstMemberPosition(CAITaskForce *self, uint32_t *xOut, int32_t *yOut) { return self->FirstMemberPosition(xOut, yOut); }

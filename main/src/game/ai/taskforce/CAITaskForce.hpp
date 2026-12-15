@@ -54,7 +54,7 @@ public:
     uint32_t flags;                  /* +0x38: flag bits (0x1000 and 0x2000 are set by 0x5149D0 and 0x514A80) */
     uint32_t objectId;               /* +0x3C: an object id (its dword at +4 goes to objectDword) */
     uint32_t objectDword;            /* +0x40: the object dword read by 0x5149D0 */
-    uint8_t unknown44[4];            /* +0x44: not known */
+    uint32_t flagsStamp;             /* +0x44: the AI clock (0x7D8950) at the last SetObjectFlags (0x514C50) */
     uint32_t stateStamp;             /* +0x48: the AI clock (0x7D8950) at the last change of state */
 
     /* 0x514720 (thiscall, ret 0): the destructor body: stores the vtable, unlinks the partner, removes the task force
@@ -81,6 +81,9 @@ public:
     void SetFlag2000();
     /* 0x5149D0 (thiscall, ret 0): objectDword = the object dword of objectId; sets flag bit 0x1000. */
     void SetObjectDword();
+    /* 0x514C50 (thiscall, three stack arguments, ret 0xC): flags = (flags & 0xF3FF000F) | (kind << 4) | bits; objectId = id;
+       objectDword = 0; flagsStamp = the AI clock. */
+    void SetObjectFlags(uint32_t kind, uint32_t id, uint32_t bits);
     /* 0x514A30 (thiscall, ret 8): the position of the first member; false (and -1, -1) without a member. */
     uint8_t FirstMemberPosition(uint32_t *xOut, int32_t *yOut);
     /* 0x50CB00 (slot 8, ret 0xC) and 0x50CB10 (slot 9, ret 4): the base answers, false and true. */
@@ -132,6 +135,7 @@ game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtorAlt2
 void CC_THISCALL S4R_CAITaskForce_SetState37(game::ai::taskforce::CAITaskForce *self, uint32_t v);       /* 0x5167D0 (thiscall, one stack argument, ret 4) */
 void CC_THISCALL S4R_CAITaskForce_SetFlag2000(game::ai::taskforce::CAITaskForce *self);                       /* 0x514A80 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAITaskForce_SetObjectDword40(game::ai::taskforce::CAITaskForce *self);                  /* 0x5149D0 (thiscall, ret 0) */
+void CC_THISCALL S4R_CAITaskForce_SetObjectFlags(game::ai::taskforce::CAITaskForce *self, uint32_t kind, uint32_t id, uint32_t bits); /* 0x514C50 (thiscall, ret 0xC) */
 uint8_t CC_THISCALL S4R_CAITaskForce_FirstMemberPosition(game::ai::taskforce::CAITaskForce *self, uint32_t *xOut, int32_t *yOut); /* 0x514A30 (thiscall, two stack arguments, ret 8) */
 void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(game::ai::taskforce::CAITaskForce *self);                                         /* 0x50CB20 (slot 10, ret 0) */
 uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(void *self, uint32_t kind, uint32_t b, uint32_t c); /* 0x516D20 (slot 8, ret 0xC) */
