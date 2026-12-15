@@ -810,6 +810,98 @@ uint64_t CC_STDCALL S4R_CAIDarkTribe_Visit_4FFA10(void *self, uint32_t packed, u
     return (static_cast<uint64_t>(rec[0]) << 32) | rec[1];
 }
 
+/* The cell entry of (x, y) is 42 bytes at 0x7DB3A8, indexed (y << 6) + x (32-bit wrap as in the binary). */
+static uint8_t *CAIDarkTribeCellEntry(uint32_t x, uint32_t y)
+{
+    const uint32_t index = (y << 6) + x;
+    return reinterpret_cast<uint8_t *>(static_cast<uintptr_t>(0x007DB3A8u + index * 42u));
+}
+
+/* The search of slot 2 (0x4FF040). Every exit returns its result here; the caller frees the local vector. In order:
+ *  1. the list (0x5005D0): when the block of a node is this block and the node is a neighbour of (x, y), return its id;
+ *  2. the own cell, when its entry byte sum (0x501380) is nonzero and the block scan (0x500AA0) of the cell fills the
+ *     vector: the first vector cell that is a neighbour of (x, y) is returned at once;
+ *  3. the block vector at +0x203C, last hit wins: for each block that is a neighbour of (cx, cy), with a nonzero byte
+ *     sum and a nonempty block scan, the first vector cell that neighbours (x, y) becomes the result and sets the found
+ *     flag, and the loop continues. A block with no neighbouring cell returns vec[0] at once when no block has been
+ *     found yet, and otherwise the loop continues. The result is 0 when nothing matched. */
+static uint32_t CAIDarkTribeSlot2Search(void *self, uint32_t packed, util::DwordVector &vec)
+{
+    const uint32_t x = packed & 0xFFFFu;
+    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const int32_t cx = static_cast<int32_t>(x) >> 4;
+    const int32_t cy = y >> 4;
+    const uint32_t block = (static_cast<uint32_t>(cy) << 16) + static_cast<uint32_t>(cx);
+    const uint32_t self32 = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(self));
+    const int32_t xi = static_cast<int32_t>(x);
+
+    if (S4R_CAIDarkTribe_IndexOfValue(self, block) != -1) {
+        const int32_t count = static_cast<int32_t>(CAIDarkTribeField32(self, 0x2070));
+        for (int32_t i = 0; i < count; ++i) {
+            const uint32_t id = S4R_CAIDarkTribe_ListIdAt(self, i);
+            const uint32_t tx = id & 0xFFFFu;
+            const int32_t ty = static_cast<int32_t>(id) >> 16;
+            const uint32_t tblock = (static_cast<uint32_t>(ty >> 4) << 16) + (tx >> 4);
+            if (tblock == block && S4R_CAIDarkTribe_IsNeighbourOffset_501410(self32, xi, y, static_cast<int32_t>(tx), ty))
+                return id;
+        }
+    }
+
+    uint8_t *cell = CAIDarkTribeCellEntry(static_cast<uint32_t>(cx), static_cast<uint32_t>(cy));
+    const uint32_t cellAddr = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(cell));
+    if (S4R_CAIDarkTribe_EntryByteSum(nullptr, cell) != 0
+        && S4R_CAIDarkTribe_ScanBlockCells_500AA0(self32, static_cast<uint32_t>(cx), static_cast<uint32_t>(cy), cellAddr, &vec)) {
+        for (uint32_t *p = vec.first; p != nullptr && p != vec.last; ++p) {
+            const uint32_t cand = *p;
+            if (S4R_CAIDarkTribe_IsNeighbourOffset_501410(self32, xi, y, static_cast<int32_t>(cand & 0xFFFFu), static_cast<int32_t>(cand) >> 16))
+                return cand;
+        }
+    }
+
+    uint32_t ret = 0;
+    bool found = false;
+    uint32_t *begin = *reinterpret_cast<uint32_t **>(static_cast<uint8_t *>(self) + 0x203C);
+    uint32_t *endp = *reinterpret_cast<uint32_t **>(static_cast<uint8_t *>(self) + 0x2040);
+    const int32_t blockCount = begin ? static_cast<int32_t>(endp - begin) : 0;
+    for (int32_t i = 0; i < blockCount; ++i) {
+        const uint32_t b = begin[i];
+        const uint32_t bx = b & 0xFFFFu;
+        const int32_t by = static_cast<int32_t>(b) >> 16;
+        if (!S4R_CAIDarkTribe_IsNeighbourOffset_501410(self32, cx, cy, static_cast<int32_t>(bx), by))
+            continue;
+        uint8_t *entry = CAIDarkTribeCellEntry(bx, static_cast<uint32_t>(by));
+        const uint32_t entryAddr = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(entry));
+        if (S4R_CAIDarkTribe_EntryByteSum(nullptr, entry) == 0)
+            continue;
+        if (!S4R_CAIDarkTribe_ScanBlockCells_500AA0(self32, bx, static_cast<uint32_t>(by), entryAddr, &vec))
+            continue;
+        bool hit = false;
+        for (uint32_t *p = vec.first; p != nullptr && p != vec.last; ++p) {
+            const uint32_t cand = *p;
+            if (S4R_CAIDarkTribe_IsNeighbourOffset_501410(self32, xi, y, static_cast<int32_t>(cand & 0xFFFFu), static_cast<int32_t>(cand) >> 16)) {
+                ret = cand;
+                found = true;
+                hit = true;
+                break;
+            }
+        }
+        if (!hit && !found) {
+            ret = *vec.first;
+            return ret;
+        }
+    }
+    return ret;
+}
+
+/* 0x4FF040 (slot 2, stdcall, ret 8: self, packed). The local vector is freed on every exit (0x5AFEF6 in the binary). */
+uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot2_4FF040(void *self, uint32_t packed)
+{
+    util::DwordVector vec{};
+    const uint32_t result = CAIDarkTribeSlot2Search(self, packed, vec);
+    game_delete(vec.first);
+    return result;
+}
+
 /* 0x4FEF10 (slot 6, stdcall, ret 0x10: self, x, y, flagArg). The id (y << 16) + x is searched in the list; when it is found,
  * every node with that id is removed (the cursor is advanced by 0x501770 before 0x501730 frees the node), and the flag at
  * +0x24 is set when fewer than 10 nodes are left. Then the block position ((y >> 4) << 16) + (x >> 4) is looked up in the

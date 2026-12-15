@@ -1155,6 +1155,7 @@ static int TestHasMarkedNeighbour5012D0()
 
 static int TestVisit4FFA10();
 static int TestSlot6_4FEF10();
+static int TestSlot2_4FF040();
 static int TestWrappersAndDerived(int32_t width)
 {
     static const uint8_t b150[5] = {0x8B, 0x44, 0x24, 0x10, 0x8B};
@@ -1166,7 +1167,7 @@ static int TestWrappersAndDerived(int32_t width)
     static const uint8_t b5B0[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
     static const uint8_t b490[5] = {0x8B, 0x44, 0x24, 0x04, 0x56};
     static const uint8_t b650[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
-    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560() + TestCellWord500330() + TestRecordCount501640() + TestRemoveKeyed500640() + TestRemoveIndex500360() + TestSetRecord5001D0() + TestRemoveRecord500260() + TestAppendRecord500180() + TestHasMarkedNeighbour5012D0() + TestVisit4FFC90() + TestVisit4FFA10() + TestSlot6_4FEF10();
+    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560() + TestCellWord500330() + TestRecordCount501640() + TestRemoveKeyed500640() + TestRemoveIndex500360() + TestSetRecord5001D0() + TestRemoveRecord500260() + TestAppendRecord500180() + TestHasMarkedNeighbour5012D0() + TestVisit4FFC90() + TestVisit4FFA10() + TestSlot6_4FEF10() + TestSlot2_4FF040();
     const WrapperCase wrappers[] = {
         {"0x51D150", 0x0051D150u, b150, S4R_AIMapCell_SearchTable807724_51D150},
         {"0x51D180", 0x0051D180u, b180, S4R_AIMapCell_SearchShiftedBit_51D180},
@@ -1609,6 +1610,137 @@ static int TestSlot6_4FEF10()
     return mismatches;
 }
 
+/* 0x4FF040 (slot 2): the list, the own cell and the block vector are built with the same helpers as slot 6. The flag map
+ * (0x681CF0) is set in the 3x3 blocks around the query, at random per trial, so the block scans (0x500AA0) and the
+ * neighbour counts (0x5013A0) have candidates; the region is restored afterwards. Classes: list-hit (a list node in the
+ * block that neighbours the query), list-miss, block-absent (the block is not in the vector: the own cell and the block
+ * loop still run), block-present (the block is in the vector too). Observed outcomes are counted from the results. */
+static int TestSlot2_4FF040()
+{
+    static const uint8_t bytes[5] = {0x6A, 0xFF, 0x68, 0xB8, 0xA3};
+    using Fn = uint32_t(CC_STDCALL *)(void *, uint32_t);
+    enum { kListHit, kListMiss, kBlockAbsent, kBlockPresent, kClasses };
+    const uint32_t width = static_cast<uint32_t>(*reinterpret_cast<const int32_t *>(0x006829A8u));
+    uint8_t *flags = *reinterpret_cast<uint8_t **>(0x00681CF0u);
+    const uint32_t bMax = width / 16u >= 2u + 2u ? (width / 16u - 2u < 14u ? width / 16u - 2u : 14u) : 0u;
+    if (flags == nullptr || bMax < 2u) {
+        S4R_Log("aidiff: 0x004FF040 skipped: the map is too small for the flag region (width %u)", width);
+        return 0;
+    }
+    const uint32_t side = 16u * (bMax + 2u);
+    static uint8_t savedFlags[256 * 256];
+    for (uint32_t yy = 0; yy < side; ++yy)
+        memcpy(savedFlags + yy * 256u, flags + yy * width, side);
+    static const uint8_t flagChoices[8] = {0x00, 0x10, 0x04, 0x08, 0x20, 0x00, 0x04, 0x10};
+    const int32_t *offs = reinterpret_cast<const int32_t *>(0x005F7F68u);
+
+    int exits[kClasses] = {};
+    int observedZero = 0;
+    int observedList = 0;
+    int observedOther = 0;
+    int mismatches = 0;
+    const int trials = 400;
+    struct Run {
+        VisitState s;
+        SlotListSnap l;
+        uint32_t ret;
+    };
+    static Run r[2];
+    for (int t = 0; t < trials; ++t) {
+        const int kind = t % kClasses;
+        VisitPlan p;
+        DrawVisitPlan(p, t);
+        SlotListPlan lp;
+        memset(&lp, 0, sizeof lp);
+        const uint32_t bx = 1u + NextRandom() % bMax;
+        const uint32_t by = 1u + NextRandom() % bMax;
+        const int32_t x = static_cast<int32_t>(16u * bx + NextRandom() % 16u);
+        const int32_t y = static_cast<int32_t>(16u * by + NextRandom() % 16u);
+        const int32_t cx = x >> 4;
+        const int32_t cy = y >> 4;
+        const uint32_t block = SlotBlock(x, y);
+        const uint32_t packed = SlotPosId(x, y);
+
+        for (uint32_t yy = 16u * (by - 1u); yy < 16u * (by + 2u); ++yy)
+            for (uint32_t xx = 16u * (bx - 1u); xx < 16u * (bx + 2u); ++xx)
+                flags[yy * width + xx] = flagChoices[NextRandom() % 8u];
+
+        lp.count = NextRandom() % 5u;
+        for (uint32_t i = 0; i < lp.count; ++i)
+            lp.ids[i] = (NextRandom() % 256u) | ((NextRandom() % 256u) << 16);
+        if (kind == kListHit) {
+            const uint32_t start = NextRandom() % 6u;
+            for (uint32_t k = 0; k < 6u; ++k) {
+                const uint32_t j = (start + k) % 6u;
+                const int32_t tx = x + offs[2 * j];
+                const int32_t ty = y + offs[2 * j + 1];
+                if (SlotBlock(tx, ty) == block && tx >= 0 && ty >= 0) {
+                    lp.ids[lp.count++] = SlotPosId(tx, ty);
+                    break;
+                }
+            }
+        }
+
+        /* the block vector: one neighbour block of the query block (for the block loop), random others, and the own block
+         * at index 0 for the block-present kinds only */
+        lp.blockN = 2u + NextRandom() % 3u;
+        for (uint32_t i = 0; i < lp.blockN; ++i) {
+            lp.blocks[i] = (NextRandom() % 16u) | ((NextRandom() % 16u) << 16);
+            lp.counts[i] = NextRandom() % 9u;
+        }
+        const uint32_t j = NextRandom() % 6u;
+        lp.blocks[1] = SlotBlock(16 * (cx + offs[2 * j]), 16 * (cy + offs[2 * j + 1]));
+        if (kind == kBlockPresent || kind == kListHit || kind == kListMiss)
+            lp.blocks[0] = block;
+        for (uint32_t i = 0; i < lp.blockN; ++i)
+            if (!(i == 0 && kind != kBlockAbsent) && lp.blocks[i] == block)
+                lp.blocks[i] += 1;
+
+        for (int run = 0; run < 2; ++run) {
+            uint8_t self[0x4100];
+            BuildSlotState(self, p, lp);
+            if (run == 0) {
+                r[0].ret = S4R_CAIDarkTribe_Slot2_4FF040(self, packed);
+            } else {
+                OriginalBytes swap(0x004FF040u, bytes);
+                r[1].ret = reinterpret_cast<Fn>(0x004FF040u)(self, packed);
+            }
+            CollectVisitState(self, r[run].s);
+            SnapshotSlotList(self, r[run].l);
+            FreeVisitVectors(self);
+        }
+
+        const bool stateDiffers = memcmp(&r[0].s, &r[1].s, sizeof(VisitState)) != 0;
+        const bool listDiffers = r[0].l.count != r[1].l.count || r[0].l.n != r[1].l.n ||
+                                 memcmp(r[0].l.ids, r[1].l.ids, sizeof(r[0].l.ids)) != 0;
+        const bool retBad = r[0].ret != r[1].ret;
+        if (r[0].ret == 0) {
+            ++observedZero;
+        } else {
+            bool isListId = false;
+            for (uint32_t i = 0; i < lp.count; ++i)
+                if (lp.ids[i] == r[0].ret)
+                    isListId = true;
+            if (isListId)
+                ++observedList;
+            else
+                ++observedOther;
+        }
+        ++exits[kind];
+        if (stateDiffers || listDiffers || retBad) {
+            if (mismatches == 0)
+                S4R_Log("aidiff: 0x004FF040 first mismatch at trial %d kind %d x %d y %d: state %d list %d ret %d",
+                        t, kind, x, y, stateDiffers ? 1 : 0, listDiffers ? 1 : 0, retBad ? 1 : 0);
+            ++mismatches;
+        }
+    }
+    for (uint32_t yy = 0; yy < side; ++yy)
+        memcpy(flags + yy * width, savedFlags + yy * 256u, side);
+    S4R_Log("aidiff: 0x004FF040 %d trials, %d mismatches; constructed classes: list-hit %d, list-miss %d, block-absent %d, block-present %d; observed: zero %d, list ids %d, other nonzero %d",
+            trials, mismatches, exits[kListHit], exits[kListMiss], exits[kBlockAbsent], exits[kBlockPresent],
+            observedZero, observedList, observedOther);
+    return mismatches;
+}
 
 int AIDifferentialSelfTest()
 {
