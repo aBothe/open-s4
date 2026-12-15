@@ -18,11 +18,19 @@ class CAITaskForceShamans : public CAITaskForce {
 public:
     /* 0x517AB0 (vtable slot 10, thiscall, no arguments, ret 0): byte34 = 8, then byte35 selects a step (see the .cpp). */
     void StepState();
+
+    /* 0x5086A0 (cdecl, (id, data0), ret 0): sends the event 0x1C (data0) to the object of the id, when it is an animated entity */
+    static void SendEvent1C(uint32_t id, int32_t data0);
+    /* 0x508800 (cdecl, (id, data0), returns a bool): sends the event 3 (data0) when the object of the id is an animated entity
+       whose kind word is 0x36; the result is true when it was sent */
+    static bool SendEvent3IfKind36(uint32_t id, int32_t data0);
 };
 
 } /* namespace game::ai::taskforce */
 
 /* hook entry points (CAITaskForceShamans.cpp) */
 void CC_THISCALL S4R_CAITaskForceShamans_StepState_517AB0(game::ai::taskforce::CAITaskForceShamans *self); /* 0x517AB0 (thiscall, ret 0) */
+void CC_CDECL S4R_CAITaskForceShamans_SendEvent1C_5086A0(uint32_t id, int32_t data0);                       /* 0x5086A0 (cdecl, ret 0) */
+uint8_t CC_CDECL S4R_CAITaskForceShamans_SendEvent3IfKind36_508800(uint32_t id, int32_t data0);             /* 0x508800 (cdecl, ret 0) */
 
 #endif

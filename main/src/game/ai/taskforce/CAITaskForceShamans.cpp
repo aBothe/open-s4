@@ -1,22 +1,31 @@
 /* game/ai/taskforce/CAITaskForceShamans.cpp - CAITaskForceShamans (see CAITaskForceShamans.hpp). */
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForceShamans.hpp"
+#include "game/CEntityEvent.hpp"
+#include "game/CObjectList.hpp"
+#include "game/EntityConstants.hpp"
 
 namespace game::ai::taskforce {
 
 /* Not rebuilt yet, called by address (as TimedRetarget does for its callees). What they do is not analysed; the
    step only uses their results as described here:
-   0x5086A0 (cdecl, (id, objectId), ret 0): the result is not used.
    0x508390 (cdecl, (id), ret 0): returns the dword at +0x14 of the object of the id; the step tests its bit 0x8000.
    0x5087D0 (cdecl, (id), ret 0; returns a bool): true when the object of the id has kind byte +0x0A == 1, the type word
             +0x0C == 0x36 and the counter at +0x6C of the object at +0x64 is at most 0 (read from the disassembly).
-   0x508800 (cdecl, (id, objectId), ret 0; returns a bool): the result is tested for true.
    0x516260 (thiscall, ret 0): RunSubState, the state machine of the family (see CAITaskForceSquad). */
-#define FUN_005086A0_Message ((void(__cdecl *)(uint32_t, int32_t))0x005086A0)
 #define FUN_00508390_Dword ((uint32_t(__cdecl *)(uint32_t))0x00508390)
 #define FUN_005087D0_Check ((uint8_t(__cdecl *)(uint32_t))0x005087D0)
-#define FUN_00508800_Check ((uint8_t(__cdecl *)(uint32_t, int32_t))0x00508800)
 #define FUN_00516260_RunSubState ((void(CC_THISCALL *)(void *))0x00516260)
+
+/* the original's __RTDynamicCast import (0x5B03B0) and its type descriptors: the object table entry is cast from IEntity to
+   IAnimatedEntity */
+#define SHAMANS_RTDYNAMICCAST ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)
+#define SHAMANS_TD_IENTITY ((const void *)0x00626AD8)
+#define SHAMANS_TD_IANIMATEDENTITY ((const void *)0x00626AF0)
+/* the vtable slot that takes a CEntityEvent (IAnimatedEntity, the slot 0x50 of the original) */
+#define SHAMANS_ENTITY_EVENT_SLOT 20
+/* the word at +0x0C of the animated-entity part, the kind word of the object (the same offset as ObjectBase::word0C) */
+#define SHAMANS_ANIMATED_KIND_OFF 0x0C
 
 /* byte35 values (the state step) */
 #define AI_TF_SHAMANS_STEP_A 0x6B
@@ -28,6 +37,48 @@ namespace game::ai::taskforce {
 #define AI_TF_SHAMANS_STATE_A 9
 #define AI_TF_SHAMANS_STATE_B 8
 #define AI_TF_SHAMANS_STATE_C 0xA
+
+/* 0x5086A0 (cdecl, (id, data0), ret 0): the entry of the object table for the id, cast to IAnimatedEntity; when it is not
+   null, the event 0x1C with type 0 and data0 goes to its vtable slot 20. The other data words are 0. */
+void CAITaskForceShamans::SendEvent1C(uint32_t id, int32_t data0) {
+    void *obj = game::simulation::CObjectList::Instance()[id];
+    void *animated = SHAMANS_RTDYNAMICCAST(obj, 0, SHAMANS_TD_IENTITY, SHAMANS_TD_IANIMATEDENTITY, 0);
+    if (animated == nullptr) {
+        return;
+    }
+    game::simulation::CEntityEvent event{};
+    event.vtbl = reinterpret_cast<void *>(ENTITY_EVENT_VTBL);
+    event.event = 0x1C;
+    event.type = 0;
+    event.data0 = data0;
+    event.data1 = 0;
+    event.data2 = 0;
+    void **vtbl = *reinterpret_cast<void ***>(animated);
+    ((void(CC_THISCALL *)(void *, game::simulation::CEntityEvent *))vtbl[SHAMANS_ENTITY_EVENT_SLOT])(animated, &event);
+}
+
+/* 0x508800 (cdecl, (id, data0), returns a bool): the same cast as SendEvent1C; when the object is an animated entity whose
+   kind word (+0x0C) is 0x36, the event 3 with data0 goes to its slot 20 and the result is true, else false. */
+bool CAITaskForceShamans::SendEvent3IfKind36(uint32_t id, int32_t data0) {
+    void *obj = game::simulation::CObjectList::Instance()[id];
+    void *animated = SHAMANS_RTDYNAMICCAST(obj, 0, SHAMANS_TD_IENTITY, SHAMANS_TD_IANIMATEDENTITY, 0);
+    if (animated == nullptr) {
+        return false;
+    }
+    if (*reinterpret_cast<const uint16_t *>(static_cast<const uint8_t *>(animated) + SHAMANS_ANIMATED_KIND_OFF) != 0x36) {
+        return false;
+    }
+    game::simulation::CEntityEvent event{};
+    event.vtbl = reinterpret_cast<void *>(ENTITY_EVENT_VTBL);
+    event.event = 3;
+    event.type = 0;
+    event.data0 = data0;
+    event.data1 = 0;
+    event.data2 = 0;
+    void **vtbl = *reinterpret_cast<void ***>(animated);
+    ((void(CC_THISCALL *)(void *, game::simulation::CEntityEvent *))vtbl[SHAMANS_ENTITY_EVENT_SLOT])(animated, &event);
+    return true;
+}
 
 /* 0x517AB0 (vtable slot 10, thiscall, ret 0): the shaman step. byte34 is set to 8 first. The values 0x6D, 0x6E and every
    value outside 0x6B..0x70 go to RunSubState (0x516260). */
@@ -41,7 +92,7 @@ void CAITaskForceShamans::StepState() {
             return;
         }
         for (uint8_t *node = childHead; node != nullptr; node = *reinterpret_cast<uint8_t **>(node + AI_TF_CHILD_NEXT_OFF)) {
-            FUN_005086A0_Message(*reinterpret_cast<uint16_t *>(node), static_cast<int32_t>(objectId));
+            SendEvent1C(*reinterpret_cast<uint16_t *>(node), static_cast<int32_t>(objectId));
         }
         byte35 = 0x6C;
         byte36 = 0;
@@ -84,7 +135,7 @@ void CAITaskForceShamans::StepState() {
             return;
         }
         for (uint8_t *node = childHead; node != nullptr; node = *reinterpret_cast<uint8_t **>(node + AI_TF_CHILD_NEXT_OFF)) {
-            if (FUN_00508800_Check(*reinterpret_cast<uint16_t *>(node), static_cast<int32_t>(objectId)) == 0) {
+            if (!SendEvent3IfKind36(*reinterpret_cast<uint16_t *>(node), static_cast<int32_t>(objectId))) {
                 return;
             }
         }
@@ -104,4 +155,16 @@ void CC_THISCALL S4R_CAITaskForceShamans_StepState_517AB0(game::ai::taskforce::C
     self->StepState();
     /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
+}
+
+void CC_CDECL S4R_CAITaskForceShamans_SendEvent1C_5086A0(uint32_t id, int32_t data0) {
+    game::ai::taskforce::CAITaskForceShamans::SendEvent1C(id, data0);
+    /* not a tail call: a jump at the end would hide this function's ret 0 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+}
+
+uint8_t CC_CDECL S4R_CAITaskForceShamans_SendEvent3IfKind36_508800(uint32_t id, int32_t data0) {
+    const bool sent = game::ai::taskforce::CAITaskForceShamans::SendEvent3IfKind36(id, data0);
+    __asm__ __volatile__("" ::: "memory");
+    return sent ? 1 : 0;
 }
