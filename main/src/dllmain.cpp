@@ -152,6 +152,7 @@
 #include "game/ai/entities/CAIWatchTowers.hpp"
 #include "game/ai/sectors/CAIEcoSectorAIEx.hpp"
 #include "game/ai/CAIEventQueue.hpp"
+#include "game/ai/CAIScripting.hpp"
 #include "game/ai/CAIGoalCache.hpp"
 #include "game/ai/CAIAreaTable.hpp"
 #include "game/ai/CAIEvaluationTable.hpp"
@@ -2673,6 +2674,9 @@ static const hooks::Hook kHooks[] = {
     /* CAIEcoSectorAIEx: the deleting destructor (slot 0) and Execute (slot 1); the body 0x507BA0 and the check 0x509790 stay original */
     {0x00507DA0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_DeletingDtor, "sectors::CAIEcoSectorAIEx deleting destructor (slot 0)"},
     {0x00507C60, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_Execute, "sectors::CAIEcoSectorAIEx::Execute (slot 1)"},
+    /* CAIScripting (vtable 0x5F6F78): the no-op slots 1 and 2; slot 0 (0x50FEC0) and slot 3 (0x50FFD0) stay original */
+    {0x0050FFB0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CAIScripting_Slot1, "game::ai::CAIScripting (slot 1)"},
+    {0x0050FFC0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CAIScripting_Slot2, "game::ai::CAIScripting (slot 2)"},
     /* CAIEventQueue: Save (slot 1), Front (slot 2) and Load (slot 0, 0x509E60) */
     {0x00509E60, {0x83, 0xEC, 0x14, 0x53, 0x55}, (void *)S4R_CAIEventQueue_Load, "CAIEventQueue::Load (slot 0)"},
     {0x0050A0D0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CAIEventQueue_Save, "CAIEventQueue::Save (slot 1)"},
