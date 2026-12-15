@@ -12,6 +12,7 @@
  */
 #include "s4.h"
 #include "game/ai/AIMapCells.hpp"
+#include "util/HexDistance.hpp"
 #include "game/Landscape.hpp"
 #include "game/MapCell.hpp"
 #include "game/CellKind.hpp"
@@ -115,3 +116,65 @@ uint32_t CC_CDECL S4R_AIMapCell_IsRock(uint32_t cell)
 {
     return game::ai::MapCellIsRock(cell);
 }
+
+/*
+ * 0x51C3E0 (thiscall: out in ecx; x, y, radius as stack arguments; ret 0xC). Cells are 16 x 16 blocks; (bx, by) is the
+ * block of (x, y) and (ox, oy) the cell's offset in it. The mask has bit 5 + s for the window cell s = 5 * (dy + 2) + (dx + 2):
+ * a block that is off the map (or past the map's last block column or row, the map is square) has its bit set before the
+ * loop; a block whose nearest point (the offset's side of the block) is beyond radius of (ox, oy) gets its bit set in the
+ * loop. Every other window block (within radius, on the map) is appended to the output. The low five bits of the mask are the count.
+ */
+void CC_THISCALL S4R_AIMapCell_BlockRing(uint32_t *out, int32_t x, int32_t y, int32_t radius)
+{
+    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const int32_t wb = width >> 4;
+    const int32_t bx = x >> 4;
+    const int32_t by = y >> 4;
+    const int32_t ox = x & 0xF;
+    const int32_t oy = y & 0xF;
+
+    uint32_t mask = 0;
+    /* column edges: the first block column (and the one before it), and the last two columns */
+    if (bx <= 1) {
+        mask |= (bx == 1) ? 0x02108420u : 0x06318C60u;
+    } else {
+        const int32_t edge = wb - 2;
+        if (bx == edge)
+            mask |= 0x21084200u;
+        else if (bx > edge)
+            mask |= 0x318C6300u;
+    }
+    /* row edges, the same way */
+    if (by <= 1) {
+        mask |= (by == 1) ? 0x000003E0u : 0x00007FE0u;
+    } else {
+        const int32_t edge = wb - 2;
+        if (by == edge)
+            mask |= 0x3E000000u;
+        else if (by > edge)
+            mask |= 0x3FF00000u;
+    }
+
+    for (int32_t dy = -2; dy <= 2; ++dy) {
+        for (int32_t dx = -2; dx <= 2; ++dx) {
+            /* the representative point of the window block: the cell of the offset, or the nearest cell of the block */
+            int32_t repX = (dx == 0) ? ox : (dx > 0 ? dx * 16 : dx * 16 + 15);
+            int32_t repY = (dy == 0) ? oy : (dy > 0 ? dy * 16 : dy * 16 + 15);
+            uint32_t bit = 0x20u << (5 * dy + 12 + dx);
+            if (S4R_HexDistance(repX - ox, repY - oy) > radius)
+                mask |= bit;
+            if ((mask & bit) == 0) {
+                uint32_t k = mask & 0x1F;
+                out[2 + 2 * k] = static_cast<uint32_t>(bx + dx);
+                out[3 + 2 * k] = static_cast<uint32_t>(by + dy);
+                mask += 1;
+            }
+        }
+    }
+
+    uint32_t count = mask & 0x1F;
+    out[0] = count;
+    out[2 + 2 * count] = 0xFFFFFFFFu;
+    out[3 + 2 * count] = 0xFFFFFFFFu;
+}
+
