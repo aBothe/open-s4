@@ -2,10 +2,9 @@
    namespace game::ai::taskforce, derived from CAITaskForce.
    Rebuilt here (disassembly): slot 4 (0x50CAF0, Unused: returns -1, stdcall with one argument, ret 4). It uses no fields, so
    it is a static member.
-   Already rebuilt elsewhere: slot 2 (0x50CB30, the derived scalar destructor, S4R_CAITaskForceReservoir_ScalarDtor in
-   CAITaskForce.cpp) and slot 10 (0x50CB20, empty); slot 3 (0x514750) is the base CAITaskForce::Delete.
-   Not rebuilt: slot 0 (0x514A90, the save: it writes the task force's fields through the stream's virtual calls) and slot 1
-   (0x514B70, the load of the same fields), and slot 5 (0x5147B0, the list add that CAITaskForceSquad's AddMember also calls). */
+   The other slots are rebuilt in the base and derived task-force code (CAITaskForce.cpp): slot 0 (0x514A90) and slot 1
+   (0x514B70) are the base load and save, slot 2 (0x50CB30) the derived scalar destructor, slot 3 (0x514750) the base
+   Delete, slot 5 (0x5147B0) the base AddChild, and slot 10 (0x50CB20) an empty function. */
 #ifndef S4R_CAITASKFORCERESERVOIR_HPP
 #define S4R_CAITASKFORCERESERVOIR_HPP
 

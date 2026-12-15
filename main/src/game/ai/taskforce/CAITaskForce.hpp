@@ -3,9 +3,10 @@
    called by the destructors of the derived task forces), slot 3 (0x514750: deletes this when it is not null), slot 6
    (0x5148A0: removes a member from the child list), slot 7 (0x514940: clears the child list), the partner unlink
    (0x5149B0) and the global list unlink (0x515530, cdecl).
-   Rebuilt, load not verified at runtime: slots 0 and 1 (the save and load of the task force, 0x514A90 and 0x514B70).
-   Not rebuilt (still original): slots 4, 5
-   (0x50CAF0, 0x5147B0), slot 10 (0x5B037A). Slots 8 (0x50CB00, returns false) and 9 (0x50CB10, returns true) are rebuilt., and the helpers 0x514870, 0x514910 and 0x514A30
+   Rebuilt, load not verified at runtime: slots 0 and 1 (the load and save of the task force, 0x514A90 and 0x514B70).
+   Slot 5 (0x5147B0, AddChild) is rebuilt too. Slot 4 (0x50CAF0) is the Reservoir's own Unused, a static member of
+   CAITaskForceReservoir. Slot 10 (0x5B037A) is not rebuilt. Slots 8 (0x50CB00, returns false) and 9 (0x50CB10, returns true)
+   are rebuilt. The helpers 0x514870, 0x514910 and 0x514A30
    (they call 0x508400, 0x508230, 0x5082E0, 0x508330 and 0x5082F0, which are not analysed yet).
    Fields: the layout comes from the code of the functions above; the derived classes add their fields after the
    base. The base is at least 0x50 bytes (the save function writes up to +0x4C); the exact size is not known.
