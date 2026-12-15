@@ -69,6 +69,7 @@ Each source file documents itself in a Doxygen block at its top: `@file` names t
 Conventions (the full rules are in `.claude/skills/s4-rebuild/SKILL.md`):
 - Globals are owned by their class: a class that is a game global has an `Instance()` accessor at its fixed
   address in its own header. Non-class globals are declared with their owner. `s4.h` keeps only what no owner exists for yet.
+- A `MapPosition` is a position in whole cells (x in the low word, y in the high word; checked in the game on object positions), not 1/16-cell fine coordinates: `X()`, `Y()` are the cell, `BlockX()`, `BlockY()` the 16 by 16 block it lies in (the 64 by 64 registry and table grids), `Landscape::Index` the row-major cell index.
 - Map and coordinate types live in `src/game/map/` (namespace `game::map`): the arithmetic (`MapPosition`, `CellIndex`, `HexOffset`, `Heading`, `HexDistance`),
   the map classes (`Landscape`, `MapCell`, `CellKind`, `MapSector`, `CTiling`, `MapFlag`, `BlockList`, `BlockCell`, `CellRecordMap`, `CellObjectList`, `MapCellRelease`,
   `MapCells`) and the fog and visibility classes (`CFogging`, `FogCell`, `FogMask`, `FogLevel`, `FogRule`, `FogRevealNode`, `MapVisibility`).
