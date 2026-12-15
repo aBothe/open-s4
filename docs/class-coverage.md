@@ -1,4 +1,4 @@
-﻿# Class coverage (RTTI classes of S4_Main.exe, 2026-12-14)
+# Class coverage (RTTI classes of S4_Main.exe, 2026-12-14)
 
 Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "declared" = a `class` or `struct` declaration under `main\src`; "hook entries" = the hook-table entries whose name mentions the class. Library and template classes (MSVC runtime, BaseLib, CRT) are listed too and show as not declared. Approximate, see REWRITE.md.
 
@@ -67,7 +67,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAITaskForcePriestsRoman | 5F7934 | not declared |  | 0 |
 | CAITaskForcePriestsTrojan | 5F7880 | not declared |  | 0 |
 | CAITaskForcePriestsViking | 5F78F8 | not declared |  | 0 |
-| CAITaskForceReservoir | 5F6958 | covered (declared, hooked) | game/ai/taskforce/CAITaskForceReservoir.hpp | 4 |
+| CAITaskForceReservoir | 5F6958 | covered (declared, hooked) | game/ai/taskforce/CAITaskForceReservoir.hpp | 3 |
 | CAITaskForceShamans | 5F766C | not declared |  | 0 |
 | CAITaskForceSquad | 5F7810 | covered (declared, hooked) | game/ai/taskforce/CAITaskForceSquad.hpp | 7 |
 | CAIWatchTowers | 5F7A48 | covered (declared, hooked) | game/ai/entities/CAIWatchTowers.hpp | 8 |
