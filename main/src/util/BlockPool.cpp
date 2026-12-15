@@ -1,4 +1,4 @@
-/* util/BlockPool.cpp - BlockPool::Refill (0x5888A0) and BlockPool::Mark (0x5888E0), see BlockPool.hpp. */
+/* util/BlockPool.cpp - BlockPool::Refill (0x5888A0), BlockPool::Mark (0x5888E0) and BlockPool::Unmark (0x588910), see BlockPool.hpp. */
 #include "s4.h"
 #include "util/BlockPool.hpp"
 #include "util/GameHeap.hpp"
@@ -35,8 +35,39 @@ int BlockPool::Mark(void **local)
     return (int)(intptr_t)*local;
 }
 
+namespace {
+
+#define BLOCK_TAIL_MARK   0x55555555u
+#define BLOCK_HEAD_MARK   0xBBBBBBBBu
+#define EXC_TAIL_OVERRUN  ((const char *)0x0066676C)   /* "Block tail has been overrun." */
+#define EXC_HEAD_OVERRUN  ((const char *)0x0066674C)   /* "Block header has been overrun." */
+
+/* the exception is a const char * (throw info 0x60C4C8), thrown through the game's _CxxThrowException (stdcall, no return) */
+void __attribute__((noinline)) ThrowOverrun(const char *text)
+{
+    const char *message = text;
+    ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&message, (const void *)0x0060C4C8);
+    for (;;) {
+    } /* not reached */
+}
+
+}
+
+/* 0x588910 (thiscall, one argument) */
+void BlockPool::Unmark(void **local)
+{
+    uint8_t *user = static_cast<uint8_t *>(*local);
+    uint8_t *header = user - 4;
+    *local = header;
+    if (*reinterpret_cast<uint32_t *>(user + tailOffset) != BLOCK_TAIL_MARK)
+        ThrowOverrun(EXC_TAIL_OVERRUN);
+    if (*reinterpret_cast<uint32_t *>(header) != BLOCK_HEAD_MARK)
+        ThrowOverrun(EXC_HEAD_OVERRUN);
+}
+
 } /* namespace util */
 
 /* the hook entries */
 void CC_FASTCALL S4R_BlockPool_Refill(util::BlockPool *self) { self->Refill(); }
 int CC_THISCALL S4R_BlockPool_Mark(util::BlockPool *self, void **local) { return self->Mark(local); }
+void CC_THISCALL S4R_BlockPool_Unmark(util::BlockPool *self, void **local) { self->Unmark(local); }

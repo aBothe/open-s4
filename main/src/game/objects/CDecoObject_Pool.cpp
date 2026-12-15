@@ -20,10 +20,6 @@ namespace game::simulation {
 
 #define DECO_POOL ((util::BlockPool *)(uintptr_t)0x00682A38)   /* the deco pool (a util::BlockPool) */
 
-/* 0x588910 (thiscall, one argument: the block pointer's address; ret 4): the debug check and unmark of a block being freed;
-   it moves the pointer back to the block's header (not rebuilt) */
-#define DECO_POOL_UNMARK(pool, local) (((void (CC_THISCALL *)(void *, void **))0x00588910)((pool), (local)))
-
 /* 0x40DD40 (cdecl, one argument: the block; ret 0): the deco pool's free. With the debug flag the block is checked first
    (the check may change the pointer, so the original reads it back from its argument slot); the block goes to the head of
    the free list. */
@@ -31,7 +27,7 @@ void DecoPoolFree(void *block)
 {
     void *local = block;
     if (DECO_POOL->debug != 0)
-        DECO_POOL_UNMARK(DECO_POOL, &local);
+        DECO_POOL->Unmark(&local);
     *(void **)local = DECO_POOL->freeHead;
     DECO_POOL->freeHead = local;
 }

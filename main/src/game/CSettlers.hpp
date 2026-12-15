@@ -21,6 +21,13 @@ public:
     /* +0x1C, +0x988, +0x12F4: three tables of 9 rows x 67 columns (Lookup reads the first; the save writes all three) */
     uint32_t grids[3][9 * 67];
 
+    /* 0x453640 / 0x4536B0 (CSettler::AllocBlock / FreeBlock): the pool discipline of the settler blocks. Take: an empty free list
+       is refilled, the head is taken, and with the pool's debug flag the block is marked (BlockPool::Mark, the returned pointer
+       is after the mark). Give: with the debug flag the block is checked first (BlockPool::Unmark moves the pointer back to the
+       header), then it goes to the head of the free list (its first dword is the link to the next). */
+    void *AllocBlock();
+    void FreeBlock(void *block);
+
     /* 0x455660 (thiscall, three arguments: the settler's id, x, y; ret 0xC): searches the cells around (x, y) for a free cell with a
        record (the neighbour offset table 0x66E6ED..0x66F68D: pairs of signed bytes, x then y). In the first free cell the id is
        stored in the cell word table (0x681E08); the settler's position (+0x18) is set to the cell's packed value and the settler

@@ -24,6 +24,12 @@ struct BlockPool {
     /* 0x5888E0 (thiscall, one argument): the debug mark of a taken block: 0xBBBBBBBB at its first dword, 0x55555555 at
        the dword tailOffset bytes after the next one; returns the pointer after the first dword */
     int Mark(void **local);
+
+    /* 0x588910 (thiscall, one argument: the address of the block pointer; ret 4): the debug check of a block being freed. The
+       pointer is moved back by 4 to the block's header; the dword at the old pointer + tailOffset must be 0x55555555 (else the
+       game throws the const char * "Block tail has been overrun.", throw info 0x60C4C8) and the header dword 0xBBBBBBBB (else
+       "Block header has been overrun."). The twin of Mark. */
+    void Unmark(void **local);
 };
 
 static_assert(sizeof(BlockPool) == 0x18, "pool size");
@@ -35,5 +41,6 @@ static_assert(offsetof(BlockPool, debug) == 0x14, "debug");
 /* the hook entries */
 void CC_FASTCALL S4R_BlockPool_Refill(util::BlockPool *self);
 int CC_THISCALL S4R_BlockPool_Mark(util::BlockPool *self, void **local);
+void CC_THISCALL S4R_BlockPool_Unmark(util::BlockPool *self, void **local);
 
 #endif

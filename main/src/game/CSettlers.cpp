@@ -29,6 +29,30 @@ namespace {
 
 }
 
+/* the settler block pool's take (see the header) */
+void *CSettlers::AllocBlock()
+{
+    if (pool.freeHead == nullptr)
+        pool.Refill();
+    void *block = pool.freeHead;
+    pool.freeHead = *static_cast<void **>(block);
+    if (pool.debug != 0) {
+        void *local = block;
+        return reinterpret_cast<void *>(static_cast<intptr_t>(pool.Mark(&local)));
+    }
+    return block;
+}
+
+/* the settler block pool's give (see the header) */
+void CSettlers::FreeBlock(void *block)
+{
+    void *local = block;
+    if (pool.debug != 0)
+        pool.Unmark(&local);
+    *static_cast<void **>(local) = pool.freeHead;
+    pool.freeHead = local;
+}
+
 /* 0x455660 (thiscall, three arguments; ret 0xC) */
 bool CSettlers::Report(int id, int x, int y)
 {

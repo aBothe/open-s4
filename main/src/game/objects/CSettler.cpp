@@ -33,10 +33,6 @@ namespace game::simulation {
 
 #define CSETTLER_VTBL     ((void *)0x005C8238)   /* CSettler */
 
-/* 0x588910 (thiscall, one argument: the address of the block pointer; ret 4): the debug check and unmark of a block being
-   freed (not rebuilt; it may change the pointer, so the caller reads it back from its argument slot) */
-#define SETTLER_POOL_UNMARK(pool, local) (((void (CC_THISCALL *)(void *, void **))0x00588910)((pool), (local)))
-
 /* 0x453490 (thiscall, two arguments: the word, the id; ret 8): the load constructor. MovingEntity::Construct, then the
    settler's own fields, then the vtable. The word goes to +0x0C (ObjectBase::word0C). */
 CSettler *CSettler::ConstructForLoad(uint16_t word0C, int id)
@@ -209,11 +205,7 @@ CSettler *CSettler::ScalarDeleting(unsigned flags)
    head of the free list (the next pointer is the block's first dword). */
 void CSettler::FreeBlock(void *block)
 {
-    void *local = block;
-    if (CSettlers::Instance().pool.debug != 0)
-        SETTLER_POOL_UNMARK(&CSettlers::Instance().pool, &local);
-    *(void **)local = CSettlers::Instance().pool.freeHead;
-    CSettlers::Instance().pool.freeHead = local;
+    CSettlers::Instance().FreeBlock(block);
 }
 
 }
@@ -251,17 +243,8 @@ namespace game::simulation {
    refilled, the head is taken, and in debug mode the block is marked (BlockPool::Mark returns the pointer after the mark). */
 void *CSettler::AllocBlock(int size)
 {
-    util::BlockPool *pool = &CSettlers::Instance().pool;
     (void)size;
-    if (pool->freeHead == nullptr)
-        pool->Refill();
-    void *block = pool->freeHead;
-    pool->freeHead = *(void **)block;
-    if (pool->debug != 0) {
-        void *local = block;
-        return (void *)(intptr_t)pool->Mark(&local);
-    }
-    return block;
+    return CSettlers::Instance().AllocBlock();
 }
 
 }

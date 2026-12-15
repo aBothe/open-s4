@@ -45,9 +45,6 @@ namespace game::simulation {
 #define CALL_ROLE_FACTORY(stream, type)     ((game::roles::IPileRole *(CC_CDECL *)(void *, unsigned))0x0041B4D0)((stream), (type))
 /* 0x401C40 (cdecl, two arguments: the cell, the id; ret 0): the id of the object in the cell's word (map boundary, kept original) */
 #define CALL_SET_CELL_WORD(cell, id)        ((void (CC_CDECL *)(unsigned, int))0x00401C40)((cell), (id))
-/* 0x588910 (thiscall, one argument: the address of the block pointer; ret 4): the debug check and unmark of a block being
-   freed (not rebuilt; it may change the pointer, so the caller reads it back from its argument slot) */
-#define PILE_POOL_UNMARK(pool, local)       (((void (CC_THISCALL *)(void *, void **))0x00588910)((pool), (local)))
 
 /* 0x419AD0 (thiscall, eleven arguments; ret 0x2C): the creation constructor (see CPile.hpp). The original's trace-less order
    is kept: the base, the record fields, the sub-object, the kind and position, the cell words, the statistics and the role's
@@ -231,7 +228,7 @@ void CPile::FreeBlock(void *block)
 {
     void *local = block;
     if (PILE_POOL->debug != 0)
-        PILE_POOL_UNMARK(PILE_POOL, &local);
+        PILE_POOL->Unmark(&local);
     *(void **)local = PILE_POOL->freeHead;
     PILE_POOL->freeHead = local;
 }

@@ -11,13 +11,6 @@
 #include "game/CBuildingLists.hpp"
 using game::simulation::CBuildingLists;
 
-/* 0x588910 (thiscall, one argument: the address of the block pointer; ret 4): the debug check and unmark of a block being
-   freed (not rebuilt; it may change the pointer, so the caller reads it back from its argument slot) */
-static void UnmarkBlock(util::BlockPool *pool, void **block)
-{
-    reinterpret_cast<void (CC_THISCALL *)(void *, void **)>(0x00588910)(pool, block);
-}
-
 /* 0x426020 */
 int CBuildingLists::FirstObject(int player, int kind)
 {
@@ -58,7 +51,7 @@ void CBuildingLists::FreeBlock(void *block)
     void *local = block;
     util::BlockPool *pool = &Instance().pool;
     if (pool->debug != 0)
-        UnmarkBlock(pool, &local);
+        pool->Unmark(&local);
     *(void **)local = pool->freeHead;
     pool->freeHead = local;
 }
