@@ -145,7 +145,7 @@ static bool WalkAway(CWalking *w, WalkFrame &f, int &ret)
         w->SetState(9);                  /* 0x5240A1 */
         return false;
     }
-    int dir = util::HexDirection(dx, dy); /* 0x5240AD */
+    int dir = static_cast<int>(util::HexDirection(dx, dy)); /* 0x5240AD */
     return WalkCommon(w, f, ret, dir);
 }
 

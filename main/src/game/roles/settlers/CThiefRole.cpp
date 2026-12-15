@@ -331,7 +331,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word14];
         int dx = obj->pos.FineX() - settler->pos.FineX();
         int dy = obj->pos.FineY() - settler->pos.FineY();
-        MovingOf(settler).heading = static_cast<game::Heading>(S4R_HexDirection(dx, dy));
+        MovingOf(settler).heading = util::HexDirection(dx, dy);
         MovingOf(settler).action = game::EntityAction::InPlace;
         settler->RegisterForLogicUpdate(HalfOfByte6Thief((int8_t)duration) - 1);
         return;

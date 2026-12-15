@@ -515,7 +515,7 @@ static void AttachFound(CTowerSoldier &self, game::simulation::ObjectBase *settl
 
     const uint32_t settlerPos = static_cast<uint32_t>(static_cast<int>(ISettlerRole::MovingOf(settler).pos));
     const uint32_t targetPos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(CObjectList::Instance()[found]) + 0x18);
-    ISettlerRole::MovingOf(settler).heading = static_cast<game::Heading>(util::HexDirection(PosX(targetPos) - PosX(settlerPos), PosY(targetPos) - PosY(settlerPos)));
+    ISettlerRole::MovingOf(settler).heading = util::HexDirection(PosX(targetPos) - PosX(settlerPos), PosY(targetPos) - PosY(settlerPos));
 
     if (flag) {
         game::roles::GoalTable::SendIndexed(settler, 3);

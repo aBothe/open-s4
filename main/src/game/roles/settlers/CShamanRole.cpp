@@ -629,7 +629,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         const int32_t targetPos = jobObject->pos;
         const int32_t dx = (targetPos & 0xFFFF) - (settlerPos & 0xFFFF);
         const int32_t dy = (targetPos >> 16) - (settlerPos >> 16);
-        MovingOf(settler).heading = static_cast<game::Heading>(S4R_HexDirection(dx, dy));
+        MovingOf(settler).heading = util::HexDirection(dx, dy);
         break;
     }
     case 17: {

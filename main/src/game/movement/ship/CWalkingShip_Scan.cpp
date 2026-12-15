@@ -214,7 +214,7 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
 
     /* 0x5256FC: the direction of the target; the neighbour in that direction passes slot 5 */
     int tgt = ShipTarget(self);
-    int dir = util::HexDirection((tgt & 0xFFFF) - x0, (tgt >> 16) - y0);
+    int dir = static_cast<int>(util::HexDirection((tgt & 0xFFFF) - x0, (tgt >> 16) - y0));
     int dirCell = (y0 + SHIP_DIRECTION[2 * dir + 1]) * W + SHIP_DIRECTION[2 * dir] + x0;
     if (ShipSlotFlagClear(self, dirCell) != 0) {          /* 0x52573E */
         self->stateFlags |= SHIP_FLAG_KEEP;               /* 0x525749 */

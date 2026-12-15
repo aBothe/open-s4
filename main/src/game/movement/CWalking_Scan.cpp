@@ -257,7 +257,7 @@ int CWalking::Scan(game::MapPosition pos, int b)
     int tgt = ScanTarget(this);
     int tx = tgt & 0xFFFF;
     int ty = tgt >> 16;
-    int dir = util::HexDirection(tx - x0, ty - y0);
+    int dir = static_cast<int>(util::HexDirection(tx - x0, ty - y0));
     int prevIdx = dir == 0 ? 5 : dir - 1;                 /* the ring index before dir */
     int idx;
     if (cls[dir] < cls[prevIdx]) {                        /* 0x524981 */

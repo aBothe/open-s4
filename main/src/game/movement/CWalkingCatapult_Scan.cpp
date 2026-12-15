@@ -160,7 +160,7 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
 
     /* 0x525367: the direction of the target, and the neighbour in that direction */
     int tgt = CatTarget(self);
-    int dir = util::HexDirection((tgt & 0xFFFF) - x0, (tgt >> 16) - y0);   /* 0x52537A */
+    int dir = static_cast<int>(util::HexDirection((tgt & 0xFFFF) - x0, (tgt >> 16) - y0));   /* 0x52537A */
     int dirCell = (y0 + CAT_DIRECTION[2 * dir + 1]) * W + CAT_DIRECTION[2 * dir] + x0;   /* 0x525386 */
     if (CatSlotFlagClear(self, dirCell) != 0)          /* 0x5253A4 */
         return dir;

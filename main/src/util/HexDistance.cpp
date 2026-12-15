@@ -26,12 +26,12 @@ int HexDistance(int dx, int dy)
 
 /* 0x51BBE0 (cdecl, two arguments; ret 0). The index is d1 * 4 + e * 2 + f, with d1 = (dx < -dy), e = (2 dx <= dy) and
    f = (dx <= 2 dy), all signed; the byte is read from the table at 0x5F8000. */
-int HexDirection(int dx, int dy)
+game::Heading HexDirection(int dx, int dy)
 {
     int d1 = dx < -dy;
     int e = (2 * dx) <= dy;
     int f = dx <= (2 * dy);
-    return *reinterpret_cast<const uint8_t *>(0x005F8000 + (d1 * 4 + e * 2 + f));
+    return static_cast<game::Heading>(*reinterpret_cast<const uint8_t *>(0x005F8000 + (d1 * 4 + e * 2 + f)));
 }
 
 /* 0x51BAC0 (cdecl, two arguments; ret 0). With s = dx + dy and d = dx - dy: the flag is (s == 0 and d < 0) or s < 0; when
@@ -52,5 +52,5 @@ int HexSector(int dx, int dy)
 }
 
 int CC_FASTCALL S4R_HexDistance(int dx, int dy) { return util::HexDistance(dx, dy); }
-int CC_CDECL S4R_HexDirection(int dx, int dy) { return util::HexDirection(dx, dy); }
+int CC_CDECL S4R_HexDirection(int dx, int dy) { return static_cast<uint8_t>(util::HexDirection(dx, dy)); }
 int CC_CDECL S4R_HexSector(int dx, int dy) { return util::HexSector(dx, dy); }
