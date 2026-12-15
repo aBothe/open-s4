@@ -28,7 +28,6 @@ using game::ai::CAIDarkTribe;
 
 namespace {
 
-constexpr uintptr_t kDarkTribeGlobal = 0x007D2814; /* a global the teardown clears (its owner is not known) */
 
 
 /* the cell index of a packed key (x in the low word, y in the high word) */
@@ -325,7 +324,7 @@ void CAIDarkTribe::Teardown()
 {
     vptr = 0x005F5790;
     BaseReset();
-    *reinterpret_cast<uint32_t *>(kDarkTribeGlobal) = 0;
+    Current() = nullptr;
 
     game_delete(cells.first);
     cells.first = nullptr;

@@ -17,6 +17,10 @@ namespace game::ai {
 
 class CAIDarkTribe {
 public:
+    /* 0x7D2814: the pointer to the live dark tribe AI object. The constructor (0x4FEAA3) stores `this` there, the teardown
+     * (0x4FECF0) clears it, and 0x581260 (a dispatcher of the in-game state) checks it for null before calling 0x4FF4D0. */
+    static CAIDarkTribe *&Current() { return *reinterpret_cast<CAIDarkTribe **>(0x007D2814); }
+
     /* the 8-byte records at +0x2028 (the position, then the flag word): VC6 layout of msvc6::Vector over a 64-bit element */
     using CellRecordVector = msvc6::Vector<uint64_t>;
 
