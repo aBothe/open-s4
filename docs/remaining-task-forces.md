@@ -54,9 +54,9 @@ No other bug was found in the rebuilt functions.
   functions are not analysed yet. Their destructors call the rebuilt base body 0x514720.
 - CAITaskForce slots 0 and 1 (save and load, 0x514A90, 0x514B70): they use the stream object's vtable with the
   chunk ids; the stream class is not identified yet.
-- CAITaskForce slots 4, 5, 8, 9, 10 (0x50CAF0, 0x5147B0, 0x50CB00, 0x50CB10, 0x5B037A): slots 4, 8 and 9 are shared
-  stubs of several classes (they appear in other vtables too); slot 5 (0x5147B0) is a search with a mode argument
+- CAITaskForce slots 4, 5, 10 (0x50CAF0, 0x5147B0, 0x5B037A): slot 5 (0x5147B0) is a search with a mode argument
   that is not analysed yet; slot 10 (0x5B037A) is not a task force function (not yet checked whether it is _purecall).
+  Slots 8 (0x50CB00, returns false) and 9 (0x50CB10, returns true) are rebuilt; they are shared stubs of several classes.
 - Helpers 0x514870, 0x514910, 0x514A30: they call 0x508400, 0x508230, 0x5082E0, 0x508330 and 0x5082F0, which are not
   analysed (the AI entity lookup of the info records). They stay original.
 - CAITaskForceGroup::CreateTaskForce 0x514CD0: calls the factory 0x515060 (not analysed).

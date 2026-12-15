@@ -218,3 +218,21 @@ void CC_STDCALL S4R_TaskForceFields_Save(void *self, void *stream)
     writeBytes(stream, reinterpret_cast<char *>(self) + 0x54, 0xC);
     writeTag(stream, kTagFieldsEnd);
 }
+
+/* 0x50CB00 (ret 0xC): slot 8. Returns false; the arguments are not read. */
+uint32_t CC_THISCALL S4R_CAITaskForce_Slot8(game::ai::CAITaskForce *self, uint32_t a, uint32_t b, uint32_t c)
+{
+    (void)self;
+    (void)a;
+    (void)b;
+    (void)c;
+    return 0;
+}
+
+/* 0x50CB10 (ret 4): slot 9. Returns true. */
+uint32_t CC_THISCALL S4R_CAITaskForce_Slot9(game::ai::CAITaskForce *self, uint32_t a)
+{
+    (void)self;
+    (void)a;
+    return 1;
+}
