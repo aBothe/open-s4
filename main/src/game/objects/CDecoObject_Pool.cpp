@@ -25,20 +25,7 @@ namespace game::simulation {
    the free list. */
 void DecoPoolFree(void *block)
 {
-    void *local = block;
-    if (DECO_POOL->debug != 0)
-        DECO_POOL->Unmark(&local);
-    *(void **)local = DECO_POOL->freeHead;
-    DECO_POOL->freeHead = local;
-}
-
-/* the exception of a size larger than the block: a const char * ("Sizes mismatch.", throw info 0x60C4C8, as the original) */
-static void __attribute__((noinline)) ThrowSizesMismatch()
-{
-    const char *message = (const char *)0x00626550;
-    ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&message, (const void *)0x0060C4C8);
-    for (;;) {
-    } /* not reached: _CxxThrowException does not return */
+    DECO_POOL->FreeBlock(block);
 }
 
 /* 0x40DCD0 (cdecl, one argument: the size; ret 0): a block of the deco pool. A nonzero size larger than the block size throws
@@ -46,18 +33,7 @@ static void __attribute__((noinline)) ThrowSizesMismatch()
    taken from the head; with the debug flag it is marked (BlockPool::Mark, 0x5888E0) and the marked pointer is returned. */
 void *DecoPoolAlloc(int size)
 {
-    util::BlockPool *pool = DECO_POOL;
-    if (size != 0 && (uint32_t)pool->blockSize < (uint32_t)size)
-        ThrowSizesMismatch();
-    if (pool->freeHead == 0)
-        pool->Refill();
-    void *block = pool->freeHead;
-    pool->freeHead = *(void **)block;
-    if (pool->debug != 0) {
-        void *local = block;
-        return (void *)(intptr_t)pool->Mark(&local);
-    }
-    return block;
+    return DECO_POOL->AllocBlock(size);
 }
 
 }

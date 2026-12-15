@@ -8,8 +8,8 @@
 namespace game {
 namespace animals {
 
-/* 0x4184C0 (cdecl, one argument): a block for an animal object; the original throws "Sizes mismatch." when the
-   size is larger than the block size (not reproduced: the animal objects fit) */
+/* 0x4184C0 (cdecl, one argument): a block for an animal object; util::BlockPool::AllocBlock on the animal pool (throws
+   "Sizes mismatch." when the size is larger than the block size, as the original) */
 void *AllocBlock(int size);
 
 }

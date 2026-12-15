@@ -10,17 +10,7 @@ namespace animals {
 /* 0x4184C0 (cdecl, one argument) */
 void *AllocBlock(int size)
 {
-    util::BlockPool *pool = &CAnimalManager::Instance().pool;
-    /* bug of the original kept: nothing checks the size against the block size here; the original throws */
-    if (pool->freeHead == 0)
-        pool->Refill();
-    void *block = pool->freeHead;
-    pool->freeHead = *(void **)block;
-    if (pool->debug != 0) {
-        void *local = block;
-        return (void *)(intptr_t)pool->Mark(&local);
-    }
-    return block;
+    return CAnimalManager::Instance().pool.AllocBlock(size);
 }
 
 }

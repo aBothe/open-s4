@@ -17,43 +17,18 @@ int CBuildingLists::FirstObject(int player, int kind)
     return (int)first[player][kind];
 }
 
-/* the exception of a size larger than the block: a const char * ("Sizes mismatch.", throw info 0x60C4C8, as the original) */
-static void __attribute__((noinline)) ThrowBuildingSizesMismatch()
-{
-    const char *message = (const char *)0x00626550;
-    ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&message, (const void *)0x0060C4C8);
-    for (;;) {
-    } /* not reached: _CxxThrowException does not return */
-}
-
 /* 0x41EF40 (cdecl, one argument: the size; ret 0): see CBuildingLists.hpp. The debug mark returns the pointer that
    BlockPool::Mark gives back, as the original does. */
 void *CBuildingLists::AllocBlock(int size)
 {
-    util::BlockPool *pool = &Instance().pool;
-    if (size != 0 && (uint32_t)pool->blockSize < (uint32_t)size)
-        ThrowBuildingSizesMismatch();
-    if (pool->freeHead == 0)
-        pool->Refill();
-    void *block = pool->freeHead;
-    pool->freeHead = *(void **)block;
-    if (pool->debug != 0) {
-        void *local = block;
-        return (void *)(intptr_t)pool->Mark(&local);
-    }
-    return block;
+    return Instance().pool.AllocBlock(size);
 }
 
 /* 0x41EFB0 (cdecl, one argument: the block; ret 0): see CBuildingLists.hpp. The block goes to the head of the free list; the next
    pointer is the block's first dword. */
 void CBuildingLists::FreeBlock(void *block)
 {
-    void *local = block;
-    util::BlockPool *pool = &Instance().pool;
-    if (pool->debug != 0)
-        pool->Unmark(&local);
-    *(void **)local = pool->freeHead;
-    pool->freeHead = local;
+    Instance().pool.FreeBlock(block);
 }
 
 int CC_THISCALL S4R_CBuildingLists_FirstObject(CBuildingLists *self, int player, int kind) { return self->FirstObject(player, kind); }

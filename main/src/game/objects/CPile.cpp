@@ -226,20 +226,7 @@ CPile *CPile::ScalarDeleting(unsigned flags)
    flag is set, then the block is put at the head of the free list (its first dword is the link to the next free block). */
 void CPile::FreeBlock(void *block)
 {
-    void *local = block;
-    if (PILE_POOL->debug != 0)
-        PILE_POOL->Unmark(&local);
-    *(void **)local = PILE_POOL->freeHead;
-    PILE_POOL->freeHead = local;
-}
-
-/* the exception of a size larger than the block: a const char * ("Sizes mismatch.", throw info 0x60C4C8, as the original) */
-static void __attribute__((noinline)) ThrowPoolSizesMismatch()
-{
-    const char *message = (const char *)0x00626550;
-    /* _CxxThrowException (0x5B0280) does not return; the helper is not marked noreturn, so the caller keeps its normal code
-       after the call (the checkrets tool follows the code linearly) */
-    ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&message, (const void *)0x0060C4C8);
+    PILE_POOL->FreeBlock(block);
 }
 
 /* 0x41A080 (cdecl, one argument: the size; ret 0): the pile pool's alloc. A nonzero size larger than the block size throws
@@ -248,18 +235,7 @@ static void __attribute__((noinline)) ThrowPoolSizesMismatch()
    unwinding around the throw is not reproduced. */
 void *CPile::AllocBlock(int size)
 {
-    util::BlockPool *pool = PILE_POOL;
-    if (size != 0 && (uint32_t)pool->blockSize < (uint32_t)size)
-        ThrowPoolSizesMismatch();
-    if (pool->freeHead == 0)
-        pool->Refill();
-    void *block = pool->freeHead;
-    pool->freeHead = *(void **)block;
-    if (pool->debug != 0) {
-        void *local = block;
-        return (void *)(intptr_t)pool->Mark(&local);
-    }
-    return block;
+    return PILE_POOL->AllocBlock(size);
 }
 
 /* 0x402DB0 (cdecl, one argument; ret 0): the id if the object at the id is a pile, else 0 */

@@ -25,6 +25,16 @@ struct BlockPool {
        the dword tailOffset bytes after the next one; returns the pointer after the first dword */
     int Mark(void **local);
 
+    /* The alloc of the pools (the settlers' 0x453640, the animals' 0x4184C0, the piles' 0x41A080, the buildings' 0x41EF40, the deco
+       objects' 0x40DCD0 are this code on their own pool): a nonzero size larger than blockSize throws the const char *
+       "Sizes mismatch." (throw info 0x60C4C8); an empty free list is refilled; the head block is taken; with the debug flag it is
+       marked (Mark) and the pointer after the mark is returned. */
+    void *AllocBlock(int size);
+
+    /* The free of the pools (0x4536B0, 0x41A0F0, 0x41EFB0, 0x40DD40 on their own pool): with the debug flag the block is checked first
+       (Unmark moves the pointer back to the header); the block goes to the head of the free list (its first dword is the link). */
+    void FreeBlock(void *block);
+
     /* 0x588910 (thiscall, one argument: the address of the block pointer; ret 4): the debug check of a block being freed. The
        pointer is moved back by 4 to the block's header; the dword at the old pointer + tailOffset must be 0x55555555 (else the
        game throws the const char * "Block tail has been overrun.", throw info 0x60C4C8) and the header dword 0xBBBBBBBB (else

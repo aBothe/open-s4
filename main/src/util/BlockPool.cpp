@@ -53,6 +53,41 @@ void __attribute__((noinline)) ThrowOverrun(const char *text)
 
 }
 
+/* the exception of a size larger than the block: a const char * ("Sizes mismatch.", throw info 0x60C4C8, as the original) */
+namespace {
+void __attribute__((noinline)) ThrowSizesMismatch()
+{
+    const char *message = (const char *)0x00626550;
+    ((void (CC_STDCALL *)(void *, const void *))0x005B0280)(&message, (const void *)0x0060C4C8);
+    for (;;) {
+    } /* not reached: _CxxThrowException does not return */
+}
+}
+
+void *BlockPool::AllocBlock(int size)
+{
+    if (size != 0 && static_cast<uint32_t>(blockSize) < static_cast<uint32_t>(size))
+        ThrowSizesMismatch();
+    if (freeHead == nullptr)
+        Refill();
+    void *block = freeHead;
+    freeHead = *static_cast<void **>(block);
+    if (debug != 0) {
+        void *local = block;
+        return reinterpret_cast<void *>(static_cast<intptr_t>(Mark(&local)));
+    }
+    return block;
+}
+
+void BlockPool::FreeBlock(void *block)
+{
+    void *local = block;
+    if (debug != 0)
+        Unmark(&local);
+    *static_cast<void **>(local) = freeHead;
+    freeHead = local;
+}
+
 /* 0x588910 (thiscall, one argument) */
 void BlockPool::Unmark(void **local)
 {
