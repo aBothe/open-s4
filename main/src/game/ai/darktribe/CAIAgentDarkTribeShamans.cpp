@@ -74,13 +74,10 @@ uint32_t CAIAgentDarkTribeShamans::Tick(uint32_t time, uint32_t arg2)
             }
             if (!skip) {
                 node->flags = node->flags & ~AI_DT_SHAMANS_FLAG_WAIT;
-                uint32_t a = 0;
-                uint32_t b = 0;
-                if (FUN_00514A30_Position(node, &a, &b)) {
-                    uint32_t pa = a;
-                    uint32_t pb = b;
-                    if (FUN_00511B50_Assign(owner, &pa, &pb, 15, 120)) {
-                        uint32_t packed = (pb << 16) + pa;
+                game::map::CellCoord at = {0, 0};
+                if (FUN_00514A30_Position(node, &at.x, &at.y)) {
+                    if (FUN_00511B50_Assign(owner, &at.x, &at.y, 15, 120)) {
+                        uint32_t packed = static_cast<uint32_t>(static_cast<int>(at.Packed()));
                         AI_NODE_ORDER(node, 1, packed, 0);
                     }
                 }

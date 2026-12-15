@@ -13,6 +13,7 @@
 
 #include "msvc6.h"
 #include "util/CRandom.hpp"
+#include "game/map/CellCoord.hpp"
 
 /* the AI's random generator: a pointer to it at 0x7D894C */
 static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x007D894C); }
@@ -78,8 +79,8 @@ static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x00
 #define FUN_00509730_Set4       ((void (CC_CDECL *)(uint32_t p, uint32_t key, uint32_t kind, uint32_t value))0x00509730) /* ret 0 */
 #define FUN_005093F0_Unpack     ((uint32_t (CC_CDECL *)(uint32_t *x, uint32_t *y, uint32_t range))0x005093F0) /* ret 0 */
 #define FUN_005082F0_Valid      ((uint8_t (CC_CDECL *)(uint32_t x))0x005082F0)                           /* ret 0 */
-#define FUN_00514A30_Position   ((uint8_t (CC_THISCALL *)(void *node, uint32_t *a, uint32_t *b))0x00514A30) /* ret 8 */
-#define FUN_00511B50_Assign     ((uint8_t (CC_THISCALL *)(void *owner, uint32_t *a, uint32_t *b, uint32_t a3, uint32_t a4))0x00511B50) /* ret 0x10 */
+#define FUN_00514A30_Position   ((uint8_t (CC_THISCALL *)(void *node, uint32_t *x, uint32_t *y))0x00514A30) /* ret 8 */
+#define FUN_00511B50_Assign     ((uint8_t (CC_THISCALL *)(void *owner, uint32_t *x, uint32_t *y, uint32_t a3, uint32_t a4))0x00511B50) /* ret 0x10 */
 #define FUN_00510D90_Assign     ((void (CC_THISCALL *)(void *owner, void *node, uint32_t pos, uint32_t kind, uint32_t value))0x00510D90) /* ret 0x10 */
 #define FUN_00426040_Find       ((void *(CC_THISCALL *)(void *table, uint32_t p, uint32_t kind))0x00426040) /* ret 8 (table 0x6E4F80) */
 #define FUN_00431B90_Check      ((uint8_t (CC_THISCALL *)(void *role, void *building))0x00431B90)        /* ret 4 */

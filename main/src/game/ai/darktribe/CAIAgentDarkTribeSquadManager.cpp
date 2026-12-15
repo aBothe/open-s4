@@ -256,13 +256,10 @@ uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
         if (node->squadLink == nullptr) {
             uint32_t d = AIDrawBits(AI_DT_SQUAD_DRAW_MASK);
             if (static_cast<uint32_t>(node->lastTime + AI_DT_SQUAD_DRAW_BASE + d) <= time) {
-                uint32_t x8 = 0;
-                uint32_t x4 = 0;
-                if (FUN_00514A30_Position(node, &x8, &x4)) {
-                    uint32_t pa = x8;
-                    uint32_t pb = x4;
-                    if (FUN_00511B50_Assign(owner, &pa, &pb, 15, 50)) {
-                        uint32_t packed = (pb << 16) + pa;
+                game::map::CellCoord at = {0, 0};
+                if (FUN_00514A30_Position(node, &at.x, &at.y)) {
+                    if (FUN_00511B50_Assign(owner, &at.x, &at.y, 15, 50)) {
+                        uint32_t packed = static_cast<uint32_t>(static_cast<int>(at.Packed()));
                         AI_NODE_ORDER(node, 1, packed, 0);
                     }
                 }

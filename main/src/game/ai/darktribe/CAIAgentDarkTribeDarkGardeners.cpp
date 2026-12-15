@@ -72,7 +72,7 @@ static uint32_t GardenersValueOfObject(void *obj)
 /* the reset path (0x50507F): the flag 0x4000000 is cleared, waitTime is the time, and the object's value (slot 3) gives the
    order when it is above zero: the value's low word and high word go through 0x5093F0 and the distance to the node's position
    (the 0x514A30 pair pa, pb) moves waitTime. The order is (5, value, 0). */
-static void GardenersReset(SAIOwnerNode *node, void *owner, uint32_t time, uint32_t pa, uint32_t pb)
+static void GardenersReset(SAIOwnerNode *node, void *owner, uint32_t time, const game::map::CellCoord &at)
 {
     node->flags = node->flags & ~AI_DT_GARDENERS_FLAG_WAIT;
     node->waitTime = time;
@@ -83,7 +83,7 @@ static void GardenersReset(SAIOwnerNode *node, void *owner, uint32_t time, uint3
     uint32_t x = value & 0xFFFF;
     uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(value) >> 16);
     FUN_005093F0_Unpack(&x, &y, AI_DT_GARDENERS_RANGE);
-    int32_t dist = FUN_005080A0_Distance(static_cast<int32_t>(x - pa), static_cast<int32_t>(y - pb));
+    int32_t dist = FUN_005080A0_Distance(static_cast<int32_t>(x - at.x), static_cast<int32_t>(y - at.y));
     if (dist > AI_DT_GARDENERS_DIST_LIMIT)
         node->waitTime = time + AI_DT_GARDENERS_DIST_STEP * static_cast<uint32_t>(dist);
     AI_NODE_ORDER(node, AI_DT_GARDENERS_ORDER_KIND, value, 0);
@@ -102,15 +102,14 @@ uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t arg2)
             node = next;
             continue;
         }
-        uint32_t pa = 0;
-        uint32_t pb = 0;
-        FUN_00514A30_Position(node, &pa, &pb);   /* the result is not used by the original */
+        game::map::CellCoord at = {0, 0};
+        FUN_00514A30_Position(node, &at.x, &at.y);   /* the result is not used by the original */
 
         bool eligible = !(node->flags & AI_DT_GARDENERS_FLAG_WAIT) && node->waitTime != 0 &&
                         (node->waitTime + AI_DT_GARDENERS_WAIT_BASE) > time &&
                         (node->flags & 0xFF0) == AI_DT_GARDENERS_KIND;
         if (!eligible) {
-            GardenersReset(node, owner, time, pa, pb);
+            GardenersReset(node, owner, time, at);
             node = next;
             continue;
         }
@@ -128,7 +127,7 @@ uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t arg2)
             void *obj = *reinterpret_cast<void **>(static_cast<uint8_t *>(owner) + AI_DT_GARDENERS_OBJECT);
             uint32_t value = GardenersValueOfId(obj, id);
             if (static_cast<int32_t>(value) <= 0) {
-                GardenersReset(node, owner, time, pa, pb);
+                GardenersReset(node, owner, time, at);
             } else {
                 uint32_t x2 = value & 0xFFFF;
                 uint32_t y2 = static_cast<uint32_t>(static_cast<int32_t>(value) >> 16);

@@ -52,7 +52,6 @@ using game::ai::stream::StreamWriteTag;
 #define FUN_00508360_Check       ((uint8_t (CC_CDECL *)(uint32_t id, uint32_t arg))0x00508360)
 #define FUN_0051DA40_Search      ((uint8_t (CC_CDECL *)(int32_t *out, int32_t x, int32_t y, int32_t range, uint32_t mask))0x0051DA40)
 #define FUN_005149F0_Flag        ((uint8_t (CC_THISCALL *)(void *obj, uint32_t arg))0x005149F0)
-#define FUN_00514A30_Position    ((void (CC_THISCALL *)(void *obj, int32_t *x, int32_t *y))0x00514A30)
 
 namespace game::ai::agents {
 /* the target record at the owner's +0x23C (not an agent): its vtable (slot 8 is called by the tick), the flags word at +0x38
@@ -193,9 +192,10 @@ uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
         return packedValue | 1;
 
     SAIGlobalSuicideTarget *target = reinterpret_cast<SAIGlobalSuicideTarget *>(owner + AI_OWNER_TARGET);
-    int32_t x = 0;
-    int32_t y = 0;
-    FUN_00514A30_Position(target, &x, &y);
+    game::map::CellCoord at = {0, 0};
+    FUN_00514A30_Position(target, &at.x, &at.y);
+    const int32_t x = static_cast<int32_t>(at.x);
+    const int32_t y = static_cast<int32_t>(at.y);
     const game::map::CellIndex cell = game::map::GridIndex(x, y);
     game::ai::MapCellRecordLow(cell);
 

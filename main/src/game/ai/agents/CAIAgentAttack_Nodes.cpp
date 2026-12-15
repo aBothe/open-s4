@@ -30,7 +30,6 @@ using game::ai::SAIOwnerNode;
 
 /* the original's functions called here (see the header comment) */
 #define FUN_00513E90_RemoveNode  ((void (CC_THISCALL *)(void *owner, void *node))0x00513E90)
-#define FUN_00514A30_Position    ((uint8_t (CC_THISCALL *)(void *node, int32_t *x, int32_t *y))0x00514A30)
 #define FUN_0051DA40_Search      ((uint8_t (CC_CDECL *)(int32_t *out, int32_t x, int32_t y, int32_t range, uint32_t mask))0x0051DA40)
 
 /* the node kinds and flags of the lists (the original's values) */
@@ -147,13 +146,12 @@ uint8_t CC_STDCALL S4R_CAIAgentAttack_FindNodeNear(void *node, uint32_t range, i
 {
     (void)range;
     *out = 0;
-    int32_t x = 0;
-    int32_t y = 0;
-    if (!FUN_00514A30_Position(node, &x, &y))
+    game::map::CellCoord at = {0, 0};
+    if (!FUN_00514A30_Position(node, &at.x, &at.y))
         return 0;
     uint32_t mask = AI_SEARCH_MASK_TABLE[NodesField<uint32_t>(node, 0x38) & 0xF];
     int32_t found[2] = {0, 0};
-    if (FUN_0051DA40_Search(found, x, y, AI_FIND_RANGE, mask))
+    if (FUN_0051DA40_Search(found, static_cast<int32_t>(at.x), static_cast<int32_t>(at.y), AI_FIND_RANGE, mask))
         *out = found[0];
     return *out > 0 ? 1 : 0;
 }
@@ -188,9 +186,8 @@ int32_t CAIAgentAttack::ProcessNodes()
         }
 
         ++handled;
-        int32_t x = 0;
-        int32_t y = 0;
-        FUN_00514A30_Position(node, &x, &y);
+        game::map::CellCoord at = {0, 0};
+        FUN_00514A30_Position(node, &at.x, &at.y);
         if (node->kind37 == AI_NODE_KIND_DRAWN) {
             uint32_t draw = AIRandom().Next() & 0x7F;
             if (draw + node->lastTime + AI_NODE_DRAW_BASE >= now)
