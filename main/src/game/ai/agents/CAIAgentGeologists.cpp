@@ -118,7 +118,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
                     created = true;
                     break;
                 }
-                uint32_t cell = game::map::GridIndex(x1, y1, stride);
+                const game::map::CellIndex cell = game::map::GridIndex(x1, y1, stride);
                 if (game::ai::MapCellIsRock(cell) == 0)
                     continue;
                 if (game::ai::MapCellRecordLow(cell) == T) {
@@ -135,7 +135,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
                     limit = stride - 1;
                 bool found = false;
                 for (uint32_t x = x1 + 1; x <= limit; ++x) {
-                    uint32_t c2 = game::map::GridIndex(x, y1, stride);
+                    const game::map::CellIndex c2 = game::map::GridIndex(x, y1, stride);
                     if (game::ai::MapCellIsRock(c2) == 0)
                         continue;
                     if (game::ai::MapCellRecordLow(c2) != T)

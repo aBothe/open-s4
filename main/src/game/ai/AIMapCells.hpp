@@ -8,20 +8,21 @@
 #define S4R_AIMAPCELLS_HPP
 
 #include "msvc6.h"
+#include "game/map/CellIndex.hpp"
 
 namespace game::ai {
 /* 0x5080F0: the low word of the record of the cell's table A entry (the cell value the suicide mission compares) */
-uint32_t MapCellRecordLow(uint32_t cell);
+uint32_t MapCellRecordLow(game::map::CellIndex cell);
 /* 0x508140: the high word of the same record */
-uint32_t MapCellRecordHigh(uint32_t cell);
+uint32_t MapCellRecordHigh(game::map::CellIndex cell);
 /* 0x508110: table B's word of the cell; a word of 0x8000 or more counts as 0; then the record's low word */
-uint32_t MapCellRecordLowFromB(uint32_t cell);
+uint32_t MapCellRecordLowFromB(game::map::CellIndex cell);
 /* 0x508160: the cell's flag byte, bit 0 */
-uint32_t MapCellFlagBit0(uint32_t cell);
+uint32_t MapCellFlagBit0(game::map::CellIndex cell);
 /* 0x5080D0: the low nibble of the table-A record's first dword (at 0x9040F8 + 20 * value), of the cell */
-uint32_t MapCellRecordNibble(uint32_t cell);
+uint32_t MapCellRecordNibble(game::map::CellIndex cell);
 /* 0x508180: 1 when the cell record's kind byte (+1) is 0x20 (the rock kind), else 0 */
-uint32_t MapCellIsRock(uint32_t cell);
+uint32_t MapCellIsRock(game::map::CellIndex cell);
 /* 0x5080A0 (cdecl, two signed offsets): |a| + |b| when a and b have opposite signs, else the larger of |a| and |b| (the compare is signed) */
 int32_t MapCellDistance(int32_t a, int32_t b);
 }

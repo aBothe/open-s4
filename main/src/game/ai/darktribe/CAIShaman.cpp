@@ -17,6 +17,7 @@
 /* game/ai/CAIShaman.cpp - CAIShaman: the shaman's searches (slots 0 to 3) */
 #include "s4.h"
 #include "game/ai/darktribe/CAIShaman.hpp"
+#include "game/map/CellIndex.hpp"
 #include "game/map/HexDistance.hpp"
 #include "util/CRandom.hpp"
 #include "game/CBuildingLists.hpp"
@@ -218,8 +219,8 @@ void CAIShaman::ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *y
         uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x4C);
         int32_t x = static_cast<int32_t>(pos & 0xFFFF);
         int32_t y = static_cast<int32_t>(pos) >> 16;
-        uint32_t cell = static_cast<uint32_t>(y * AI_SHAMAN_CELL_WIDTH + x);
-        int32_t record = static_cast<int32_t>(S4R_AIMapCell_RecordLow(cell));
+        const game::map::CellIndex cell = game::map::GridIndex(static_cast<uint32_t>(x), static_cast<uint32_t>(y), static_cast<uint32_t>(AI_SHAMAN_CELL_WIDTH));
+        int32_t record = static_cast<int32_t>(game::ai::MapCellRecordLow(cell));
 
         if (record == startCell || anyCellFlag) {
             int32_t score = BlockScore(x, y);
@@ -342,8 +343,8 @@ bool CAIShaman::Search(uint32_t kind, uint32_t flags, int32_t *xp, int32_t *yp, 
     s->mask = AI_SHAMAN_MASK_TABLE[kind];
     s->startX = *xp;
     s->startY = *yp;
-    uint32_t cell = static_cast<uint32_t>(AI_SHAMAN_CELL_WIDTH) * static_cast<uint32_t>(*yp) + static_cast<uint32_t>(*xp);
-    s->startCell = static_cast<int32_t>(S4R_AIMapCell_RecordLow(cell));
+    const game::map::CellIndex cell = game::map::GridIndex(static_cast<uint32_t>(*xp), static_cast<uint32_t>(*yp), static_cast<uint32_t>(AI_SHAMAN_CELL_WIDTH));
+    s->startCell = static_cast<int32_t>(game::ai::MapCellRecordLow(cell));
 
     int32_t sel = ChooseSubKind(kind);
     if (s->startCell <= 0)

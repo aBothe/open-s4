@@ -196,7 +196,7 @@ uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
     int32_t x = 0;
     int32_t y = 0;
     FUN_00514A30_Position(target, &x, &y);
-    uint32_t cell = game::map::GridIndex(x, y);
+    const game::map::CellIndex cell = game::map::GridIndex(x, y);
     game::ai::MapCellRecordLow(cell);
 
     uint32_t found = 0;

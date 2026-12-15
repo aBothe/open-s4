@@ -29,6 +29,7 @@
  * Rebuilt leaves used: game::ai::ObjectWordC, ObjectListKindIs11, ObjectPackedPosition; Landscape::Size() (the width at 0x6829A8).
  */
 #include "s4.h"
+#include "game/map/CellIndex.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIObjectTable.hpp"
@@ -76,7 +77,7 @@ uint32_t Dword(const uint8_t *base, uint32_t offset)
 
 /* the cell's record: the word of the cell at 0x681DFC (a pointer to one word per cell: the record index), then the low word of
    the 20-byte record at 0x9040FC (its dword at +0) */
-uint32_t CellRecordLow(uint32_t cell)
+uint32_t CellRecordLow(game::map::CellIndex cell)
 {
     const uint16_t *recordIds = GAME_VAR(uint16_t *, 0x00681DFC);
     const uint32_t record = recordIds[cell];
@@ -170,7 +171,7 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
 
         const uint32_t stride = static_cast<uint32_t>(game::map::Landscape::Get().Size());
         for (;;) {
-            const uint32_t cell = stride * static_cast<uint32_t>(this->cacheY) + static_cast<uint32_t>(this->cacheX);
+            const game::map::CellIndex cell = game::map::GridIndex(static_cast<uint32_t>(this->cacheX), static_cast<uint32_t>(this->cacheY), stride);
             if (CellRecordLow(cell) == walk.key) {
                 /* the block test: the block's word 0 minus the word at the team index of the player */
                 const uint32_t team = AI_PLAYER_TEAM_TABLE[player];

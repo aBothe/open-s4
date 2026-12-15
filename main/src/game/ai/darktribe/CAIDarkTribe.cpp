@@ -17,6 +17,7 @@
 /* game/ai/CAIDarkTribe.cpp - CAIDarkTribe */
 #include "s4.h"
 #include "game/ai/darktribe/CAIDarkTribe.hpp"
+#include "game/map/CellIndex.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/HexOffset.hpp"
 #include "game/map/MapSector.hpp"
@@ -31,9 +32,9 @@ namespace {
 
 
 /* the cell index of a packed key (x in the low word, y in the high word) */
-uint32_t CellOf(uint32_t key)
+game::map::CellIndex CellOf(uint32_t key)
 {
-    return (static_cast<uint32_t>(static_cast<int32_t>(key) >> 16) << 6) + (key & 0xFFFFu);
+    return game::map::CellIndex((static_cast<uint32_t>(static_cast<int32_t>(key) >> 16) << 6) + (key & 0xFFFFu));
 }
 
 } /* namespace */
@@ -406,7 +407,7 @@ int32_t CAIDarkTribe::CellWordMinus1(uint32_t pos) const
 {
     const uint32_t x = pos & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(pos) >> 16;
-    const uint32_t cell = (static_cast<uint32_t>(y) << 6) + x;
+    const game::map::CellIndex cell((static_cast<uint32_t>(y) << 6) + x);
     return static_cast<int32_t>(static_cast<uint32_t>(cellWords[cell]) - 1u);
 }
 

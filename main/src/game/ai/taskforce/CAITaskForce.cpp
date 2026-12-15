@@ -460,7 +460,7 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(void *self)
         const int32_t prevY = static_cast<int32_t>(prev) >> 16;
         const int32_t prevX = static_cast<int32_t>(prev & 0xFFFFu);
         acc += game::ai::MapCellDistance(curX - prevX, curY - prevY);
-        const uint32_t cell = static_cast<uint32_t>(curY) * static_cast<uint32_t>(stride) + static_cast<uint32_t>(curX);
+        const game::map::CellIndex cell = game::map::GridIndex(static_cast<uint32_t>(curX), static_cast<uint32_t>(curY), static_cast<uint32_t>(stride));
         prev = cur;
         const uint32_t nibble = game::ai::MapCellRecordNibble(cell);
         const int32_t bit = static_cast<int32_t>(1u << (nibble & 31u)) >> 1;
