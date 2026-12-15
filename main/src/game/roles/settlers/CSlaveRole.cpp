@@ -35,7 +35,7 @@
 #include "game/objects/IFlyingEntity.hpp"
 #include "game/CLogic.hpp"
 #include "game/roles/RoleEvent.hpp"
-#include "game/roles/CCallReport.hpp"
+#include "game/CSettlers.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
@@ -739,7 +739,7 @@ void CSlaveRole::EventSwitch(game::simulation::ObjectBase *settler, game::roles:
     case 25: /* 0x45ACCC: the call report: the cell search of the report (x low word, y high word of the entity) */
     {
         uint32_t count = event->entity;
-        game::roles::CCallReport::Instance()->Report(settler->id, static_cast<int>(count & 0xFFFF), static_cast<int>(count >> 16));
+        game::simulation::CSettlers::Instance().Report(settler->id, static_cast<int>(count & 0xFFFF), static_cast<int>(count >> 16));
         reinterpret_cast<game::movement::CWalking *>(settler)->Reregister();
         settler->field14 = (settler->field14 & ~SLAVE_FLAG_WALK_STOP) | SLAVE_FLAGS_CALL;
         ReleaseVirtual(settler, -1);

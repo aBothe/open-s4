@@ -2,6 +2,7 @@
    set again after the call, so the value the original leaves in ecx is not read. */
 #include "msvc6.h"
 #include "game/RecordListRelease.hpp"
+#include "game/CMapObjectMgr.hpp"
 
 namespace game {
 
@@ -23,7 +24,7 @@ void ReleaseFlaggedRecords(void *self)
         if (rec[4] != 0) {
             /* CMapObjectMgr::ReleaseId (0x455550): the manager is the global one, the ecx of the call is not used */
             uint32_t id = *reinterpret_cast<uint32_t *>(rec + 8);
-            ((void (CC_THISCALL *)(void *, uint32_t))0x00455550)((void *)0x0072C450, id);
+            game::simulation::CMapObjectMgr::ReleaseId(static_cast<int>(id));
         }
     }
 

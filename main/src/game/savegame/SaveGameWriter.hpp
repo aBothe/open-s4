@@ -8,6 +8,7 @@
 #include "msvc6.h"
 #include "io/CMapFile.hpp"
 #include "game/CObjectView.hpp"
+#include "game/CSettlers.hpp"
 
 namespace game::simulation { struct CBuildingLists; }
 
@@ -29,7 +30,7 @@ public:
     void SavePiles(void *manager);                                /* 0x41AD60: chunk 0xA3 */
     void SaveVehicles(void *manager);                             /* 0x46B7A0: chunk 0xA6 */
     void SaveDecoObjects(void *manager);                          /* 0x40E120: chunk 0xA4 */
-    void SaveSettlers(void *manager);                             /* 0x454B30: chunk 0xA1 */
+    void SaveSettlers(game::simulation::CSettlers *manager);                             /* 0x454B30: chunk 0xA1 */
     void SaveFlyingEntities(void *manager);                       /* 0x46EE00: chunk 0xA8 */
     void SaveBuildings(const game::simulation::CBuildingLists &lists);                           /* 0x423F30: chunks 0xA2 and 0xB6 */
     void SaveMapObjects(void *manager);                           /* 0x475610: chunk 0xAA */

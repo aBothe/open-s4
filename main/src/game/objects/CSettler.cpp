@@ -26,12 +26,12 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "util/BlockPool.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/CSettlers.hpp"
 #include "game/EntityAction.hpp"
 
 namespace game::simulation {
 
 #define CSETTLER_VTBL     ((void *)0x005C8238)   /* CSettler */
-#define SETTLER_POOL      ((util::BlockPool *)(uintptr_t)0x0072C450)   /* the settler block pool */
 
 /* 0x588910 (thiscall, one argument: the address of the block pointer; ret 4): the debug check and unmark of a block being
    freed (not rebuilt; it may change the pointer, so the caller reads it back from its argument slot) */
@@ -210,10 +210,10 @@ CSettler *CSettler::ScalarDeleting(unsigned flags)
 void CSettler::FreeBlock(void *block)
 {
     void *local = block;
-    if (SETTLER_POOL->debug != 0)
-        SETTLER_POOL_UNMARK(SETTLER_POOL, &local);
-    *(void **)local = SETTLER_POOL->freeHead;
-    SETTLER_POOL->freeHead = local;
+    if (CSettlers::Instance().pool.debug != 0)
+        SETTLER_POOL_UNMARK(&CSettlers::Instance().pool, &local);
+    *(void **)local = CSettlers::Instance().pool.freeHead;
+    CSettlers::Instance().pool.freeHead = local;
 }
 
 }
@@ -251,7 +251,7 @@ namespace game::simulation {
    refilled, the head is taken, and in debug mode the block is marked (BlockPool::Mark returns the pointer after the mark). */
 void *CSettler::AllocBlock(int size)
 {
-    util::BlockPool *pool = SETTLER_POOL;
+    util::BlockPool *pool = &CSettlers::Instance().pool;
     (void)size;
     if (pool->freeHead == nullptr)
         pool->Refill();

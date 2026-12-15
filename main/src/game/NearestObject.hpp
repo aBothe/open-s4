@@ -8,7 +8,7 @@ namespace game::simulation {
 
 class ObjectBase;
 
-/* 0x4BB900. mode 1: the first object is the id Table67Lookup(0x72C450, arg3, arg2) and must have kind 1; any other mode: the
+/* 0x4BB900. mode 1: the first object is the id CSettlers::Instance().Lookup(arg3, arg2) and must have kind 1; any other mode: the
    first object is the id at 0x732058 + 2 * (arg2 + 6 * arg3) and must have kind 2 or 4. The chain runs through MovingEntity::nextSectorListId (+0x2A)
    of each object. An object is a candidate when the low word of its record at 0x9040FC (by its cell word) equals the one of the
    query cell (col + row * width, the width at 0x6829A8), its predicate (vtable slot 29) is true, and, for mode 1, bit 12 of

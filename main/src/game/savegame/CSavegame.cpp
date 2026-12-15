@@ -89,7 +89,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.WriteSection("BUILDINGS", 0);
     w.SaveBuildings(::game::simulation::CBuildingLists::Instance());
     w.WriteSection("SETTLERS", 0);
-    w.SaveSettlers((void *)0x0072C450);
+    w.SaveSettlers(&game::simulation::CSettlers::Instance());
     w.WriteSection("VEHICLES", 0);
     w.SaveVehicles((void *)0x00731EF8);
     w.WriteSection("FLYINGENTITIES", 0);

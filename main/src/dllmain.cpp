@@ -226,7 +226,7 @@
 #include "game/roles/settlers/CPioneerRole.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/CSelection.hpp"
-#include "game/roles/CCallReport.hpp"
+#include "game/CSettlers.hpp"
 #include "game/CFerrySearch.hpp"
 #include "game/roles/CEventHelper.hpp"
 #include "game/CPersistenceRegistry.hpp"
@@ -295,7 +295,6 @@
 #include "game/ObjectTaskRelease.hpp"
 #include "game/KeyPairCount.hpp"
 #include "game/ObjectFlag13D.hpp"
-#include "game/Table67.hpp"
 #include "game/MapCellRelease.hpp"
 #include "game/OwnedMembersRelease.hpp"
 #include "game/RecordListRelease.hpp"
@@ -1230,7 +1229,7 @@ static const hooks::Hook kHooks[] = {
     {0x00454040, {0x56, 0x8B, 0xF1, 0x33, 0xC9}, (void *)S4R_GoalTable_SendIndexed, "GoalTable::SendIndexed"},
     {0x0045E190, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CThiefRole_HandleEvent, "CThiefRole::HandleEvent"},
     {0x004AF230, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CSelection_RemoveId, "CSelection::RemoveId"},
-    {0x00455660, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CCallReport_Report, "CCallReport::Report"},
+    {0x00455660, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CSettlers_Report, "CSettlers::Report"},
     {0x0046C610, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CFerrySearch_Find, "CFerrySearch::Find"},
     {0x00452E80, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CEventHelper_Take, "CEventHelper::Take"},
     {0x00413E30, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CEntityTask_Copy, "CEntityTask::Copy"},
@@ -1745,7 +1744,7 @@ static const hooks::Hook kHooks[] = {
     {0x0043D330, {0x51, 0x53, 0x8B, 0x5C, 0x24}, (void *)S4R_KeyPairCount, "game::simulation::KeyPairCount (0x43D330)"},
     {0x00462C80, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectFlag13D_Set, "game::simulation::SetFlag13D (0x462C80)", true},
     {0x00462C90, {0xC6, 0x81, 0x3D, 0x01, 0x00}, (void *)S4R_ObjectFlag13D_Clear, "game::simulation::ClearFlag13D (0x462C90)"},
-    {0x00455720, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_Table67Lookup, "game::simulation::Table67Lookup (0x455720)"},
+    {0x00455720, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CSettlers_Lookup, "CSettlers::Lookup"},
     {0x00468BE0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectByteFields_SetByteB4, "game::simulation::SetByteB4 (0x468BE0)"},
     {0x00468BF0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectByteFields_SetByteB5, "game::simulation::SetByteB5 (0x468BF0)"},
     {0x0046AAD0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CVehicle_TakeDamage, "game::simulation::CVehicle::TakeDamage (slot 8)"},

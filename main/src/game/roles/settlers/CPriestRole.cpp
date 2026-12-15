@@ -22,7 +22,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/ai/CAIMain.hpp"
-#include "game/roles/CCallReport.hpp"
+#include "game/CSettlers.hpp"
 #include "game/roles/CEventHelper.hpp"
 #include "game/CSelection.hpp"
 #include "util/HexDistance.hpp"
@@ -351,7 +351,7 @@ void CPriestRole::HandleEvent(game::simulation::ObjectBase *settler, game::roles
 
     case PRIEST_EVENT_WALK: {
         /* 0x452717: the walk to the position (x, y in the event's object id) */
-        S4R_CCallReport_Report(reinterpret_cast<game::roles::CCallReport *>(ROLE_STAT_OBJECT), (int)settler->id, (int)(ev->objectId & 0xFFFF), (int)(ev->objectId >> 16));
+        game::simulation::CSettlers::Instance().Report((int)settler->id, (int)(ev->objectId & 0xFFFF), (int)(ev->objectId >> 16));
         settler->Reregister();
         settler->field14 = (settler->field14 & ~SETTLER_FLAG_0x8000) | (SETTLER_FLAG_WALK | 0x2000);
         state = 0x1B;

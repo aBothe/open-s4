@@ -16,7 +16,7 @@
 #include "game/FlyingEntityBuckets.hpp"
 #include "util/HexDistance.hpp"
 #include "game/roles/GoalTable.hpp"
-#include "game/roles/CCallReport.hpp"
+#include "game/CSettlers.hpp"
 #include "game/roles/RoleConstants.hpp"
 #include "game/AlertSlots.hpp"
 #include "game/CGameType.hpp"
@@ -306,7 +306,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         const game::MapPosition pos(*reinterpret_cast<const int *>(event + 0x10));
         if (!FindWalkerTarget(settler, pos))
             return;
-        CCallReport::Instance()->Report(*reinterpret_cast<const uint16_t *>(raw + 8), pos.FineX(), pos.FineY());
+        game::simulation::CSettlers::Instance().Report(*reinterpret_cast<const uint16_t *>(raw + 8), pos.FineX(), pos.FineY());
         ((void(CC_CDECL *)(void *))0x00526010)(settler);
         uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
         state = (state & 0xFFFF7FFDu) | 0x1010Du;
@@ -328,7 +328,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
     } else if (kind == 2) {
         /* event 25: the walker report for the event's position */
         const game::MapPosition pos(*reinterpret_cast<const int *>(event + 0x10));
-        CCallReport::Instance()->Report(*reinterpret_cast<const uint16_t *>(raw + 8), pos.FineX(), pos.FineY());
+        game::simulation::CSettlers::Instance().Report(*reinterpret_cast<const uint16_t *>(raw + 8), pos.FineX(), pos.FineY());
         ((void(CC_CDECL *)(void *))0x00526010)(settler);
         uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
         state = (state & ~0x8000u) | 0x2100u;

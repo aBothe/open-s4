@@ -156,7 +156,7 @@ void SaveGameWriter::SaveDecoObjects(void *manager)
 
 /* ---------- the settlers (0x454B30, chunk 0xA1) ---------- */
 
-void SaveGameWriter::SaveSettlers(void *manager)
+void SaveGameWriter::SaveSettlers(game::simulation::CSettlers *manager)
 {
     io::stream::COStrStream s;
     s.Construct();
@@ -164,10 +164,9 @@ void SaveGameWriter::SaveSettlers(void *manager)
     unsigned count = game::simulation::CObjectView::Count(game::simulation::ObjectKind::Settler, 1);
     s.Stream() << (char)(' ') << (unsigned)(count) << (char)(' ');
     game::simulation::CObjectView::ForEach(game::simulation::ObjectKind::Settler, SaveObjectCallback, &s, 1);
-    static const uint32_t tableOffsets[3] = {0x1C, 0x988, 0x12F4};
     for (int t = 0; t < 3; t++) {
         for (int k = 0; k < 9 * 0x43; k++) {
-            s.Stream() << (char)(' ') << (int)(*(int *)((char *)manager + tableOffsets[t] + 4 * k)) << (char)(' ');
+            s.Stream() << (char)(' ') << (int)(manager->grids[t][k]) << (char)(' ');
         }
     }
     s.Stream().OutPut('\0');
@@ -427,7 +426,7 @@ void CC_THISCALL S4R_DecoObjects_Save(void *self, io::CMapFile *f)
 
 void CC_THISCALL S4R_Settlers_Save(void *self, io::CMapFile *f)
 {
-    game::savegame::SaveGameWriter(f).SaveSettlers(self);
+    game::savegame::SaveGameWriter(f).SaveSettlers(static_cast<game::simulation::CSettlers *>(self));
 }
 
 void CC_THISCALL S4R_FlyingEntities_Save(void *self, io::CMapFile *f)

@@ -4,7 +4,7 @@
 #include "game/Landscape.hpp"
 #include "msvc6.h"
 #include "util/HexDistance.hpp"
-#include "game/Table67.hpp"
+#include "game/CSettlers.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/NearestObject.hpp"
@@ -45,8 +45,8 @@ ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, i
     ObjectBase *cur = nullptr;
 
     if (mode == 1) {
-        /* Table67Lookup(this, first, second) with first = arg3 and second = arg2, as the original pushes them */
-        id = Table67Lookup(reinterpret_cast<void *>(0x0072C450), arg3, arg2);
+        /* CSettlers::Lookup(first, second) with first = arg3 and second = arg2, as the original pushes them */
+        id = CSettlers::Instance().Lookup(arg3, arg2);
     } else {
         id = *reinterpret_cast<const uint16_t *>(0x00732058 + 2u * (arg2 + 6u * arg3));
     }

@@ -18,7 +18,7 @@
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
 #include "game/ai/CAIMain.hpp"
-#include "game/roles/CCallReport.hpp"
+#include "game/CSettlers.hpp"
 #include "game/roles/CEventHelper.hpp"
 #include "game/CSelection.hpp"
 #include "game/EntityAction.hpp"
@@ -274,7 +274,7 @@ void CPioneerRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent 
 
     case PIONEER_EVENT_CALL: {
         unsigned value = ev->entity;
-        S4R_CCallReport_Report(reinterpret_cast<game::roles::CCallReport *>(ROLE_STAT_OBJECT), (int)settler->id, (int)(value & 0xFFFF), (int)value >> 16);
+        game::simulation::CSettlers::Instance().Report((int)settler->id, (int)(value & 0xFFFF), (int)value >> 16);
         settler->Reregister();
         settler->field14 = (settler->field14 & ~0x8000) | 0x2100;
         game::roles::GoalTable::SendOwnGoal(settler);

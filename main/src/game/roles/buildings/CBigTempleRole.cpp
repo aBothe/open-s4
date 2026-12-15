@@ -11,13 +11,13 @@
 #include "game/roles/buildings/BuildingTypeTable.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/CSettlers.hpp"
 #include "resources/CGfxManager.hpp"
 
 /* game globals and the original functions still called (their stack cleanup as in the disassembly) */
 #define BIGTEMPLE_TYPE_ID      GAME_VAR(int, 0x0062815C)   /* the role's type id (slot 0) */
 #define BIGTEMPLE_KIND         0x11                         /* the big temple's kind number (slot 28) */
 #define BIGTEMPLE_GFX()        static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))   /* the graphics manager */
-#define BIGTEMPLE_PLACER       ((void *)0x0072C450)        /* the object of the placement call (0x455370, its global) */
 #define BIGTEMPLE_CELL_FLAGS   GAME_VAR(uint8_t *, 0x00681CF0)    /* the table of the cell flags (a pointer, bit 1 = blocked) */
 #define BIGTEMPLE_CELL_WORDS   GAME_VAR(uint16_t *, 0x00681E08)   /* the table of the cell words (nonzero = taken) */
 
@@ -27,7 +27,6 @@
 #define ORIG_ROLE_BASE_INIT  ((void (CC_THISCALL *)(void *, void *))0x0042A160)              /* thiscall(role, object), ret 4 */
 #define ORIG_KIND_CALL       ((void (CC_CDECL *)(unsigned))0x004B7480)                        /* cdecl(kind), ret 0 */
 #define ORIG_MAP_INDEX       ((unsigned (CC_THISCALL *)(void *))0x004202B0)                   /* thiscall(object), ret 0: the cell index */
-#define ORIG_PLACE_ORDER     ((void (CC_THISCALL *)(void *, int, int, int, int, int, int))0x00455370)  /* thiscall, ret 0x18 */
 
 /* the dump (the MSVC6 operator<< overloads, the IAT addresses as in IBuildingRole.cpp) */
 
@@ -161,7 +160,7 @@ void CBigTempleRole::StartPlacement(game::simulation::ObjectBase *obj)
     int y = (int)((int32_t)target >> 16);
     int kind = obj->byte20 >> 4;
     int entryValue = static_cast<int8_t>(entry[0x1DE]);
-    ORIG_PLACE_ORDER(BIGTEMPLE_PLACER, x, y, kind, entryValue, 1, 2);
+    game::simulation::CSettlers::Instance().PlaceOrder(x, y, kind, entryValue, 1, 2); /* 0x455370, original */
     orders17C = (uint8_t)(orders17C + 1);
 }
 

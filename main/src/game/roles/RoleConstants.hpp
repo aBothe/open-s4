@@ -16,7 +16,6 @@
 #define ROLE_GOAL_OBJECT   GAME_VAR(void *, 0x00A32A24)        /* the GoalTable object (0x4742F0's ecx) */
 #define ROLE_MANAGER_OBJ   GAME_VAR(void *, 0x0062C8DC)        /* the manager whose slot 7 is called on a pioneer's goal */
 #define ROLE_PLAYER        GAME_VAR(int, 0x007D2080)           /* the human player's number */
-#define ROLE_STAT_OBJECT   ((void *)0x0072C450)                /* the object of 0x455660 (report of the call event) */
 #define ROLE_TAIL_OBJECT   ((void *)0x00794B98)                /* the object of 0x4AF230 */
 
 /* the goal table at 0x72E148 (guess: no RTTI): 70 entries per settler kind, 44 bytes each; the pointer at +0x1C of an
