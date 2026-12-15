@@ -3,8 +3,48 @@
 Group: CAIAgentGardeners, CAIAgentGeologists, CAIAgentMovingHome, CAIAgentPioneers, CAIAgentRecruitment, CAIConfigInt,
 CAIConfigIntEx, CAIDarkTribe, CAIEventQueue, CAIGoalCache, CAIScripting, CAIWatchTowers, CAIShaman, CAIEcoSectorAIEx.
 
-Only CAIAgentGardeners is rebuilt. The other classes are left out (see (d)). The in-game tests are still to be done:
-the game was not run in this run (other agents share the game folder and Config\).
+This file tracks the rebuild of the AI economy classes. The progress log below is the current state; sections (a) to (d)
+are the detail of the first round, and some of their "left out" notes are now stale (see the log).
+
+## Progress log (2026-12-15)
+
+Milestones, one commit each, all on main and pushed to origin/main:
+
+| commit | function | what it does | verification |
+|---|---|---|---|
+| 92ede47 | CAIDarkTribe 0x500360 | removal at an index | self-test |
+| b576727 | CAIDarkTribe 0x5001D0 | record replacement | self-test |
+| 9f29190 | CAIDarkTribe 0x500260 | record removal | self-test |
+| e3ae953 | CAIDarkTribe 0x500180 | record append | self-test |
+| 4232b5c | CAIDarkTribe 0x5012D0 | neighbour search | self-test |
+| c0eb4f6 | CAIDarkTribe 0x4FFC90 | visit (four vectors, 64 x 64 table) | self-test (x == 0xFFFF covered in 0a8a4e8) |
+| 3d276f6 | CAIDarkTribe visit with flag 0x4FFA10 | visit with the flag | self-test (91a7177) |
+| 610a460 | CAIDarkTribe slot 2 0x4FF040 | per-slot search | self-test; mutation tests (328d8cc, 6486161) |
+| 0c6d734 | CAIDarkTribe slot 6 0x4FEF10 | flagged and list-removal exits | 600 trials, 0 mismatches; eax from the flagged exit checked |
+| b2930a3 | msvc6::Vector IndexOf | generic search used by 0x500560 | builds; 0x500560 wrapper self-test |
+| 3aea160 | test switches | test-only entry points in main\src | builds in both modes |
+| 6ec3614, 5c24ca6 | AI differential tests | split into five files for compile speed | 31 aidiff lines identical to the single-file baseline |
+| 493e85f | 0x5080A0 | map cell distance | self-test |
+| c92d3ae | CAITaskForceDerived::ScanPath 0x515C60 | path scan | self-test; the positive-count loop is not exercised |
+| d8833bb | AIRandomTable lookup 0x4B7280 | table lookup | self-test |
+| d11a940 | AIMapCell cell search 0x51CAE0 | nearest candidate in the 5 x 5 block window | 400 trials, 0 mismatches (156 found, 244 -1); checkrets 2531 hooks, 0 mismatches; romans1 14/14 and dark-test 13/13 identical with the hook skipped; random map renders |
+
+Status of the CAIDarkTribe vtable (0x5F5790): slot 0 and its teardown 0x4FECF0 (hooked), slot 2 (ported), slot 6 (ported);
+slots 3 (0x4FF320) and 4 (0x4FF3B0) are hooked (in dllmain.cpp; their notes are in the (d) section of the first round); slot 1 (0x4FEEF0) is blocked on 0x500700; slot 5 (0x4FF3E0) needs the EventEngine layout.
+Slot 10 (0x516DD0) is blocked on 0x5081A0 (a message class with an unknown layout), 0x516260 (a state machine with a jump
+table) and 0x51D380 (a per-cell search). The sibling functions 0x51CC30 and 0x51CDB0 are separate and not ported.
+
+Verification gaps that remain open:
+- The seed runs (romans1, dark-test, random map) do not reach CAIDarkTribe, so the CAIDarkTribe ports are checked only by
+  their self-tests and checkrets, not by a mission. The 0x51CAE0 port is reached by the wrappers 0x517120 and 0x51D0F0 to 0x51D1B0.
+- Reallocation exits of the CAIDarkTribe record vectors are not counted separately.
+- The positive-count loop of 0x515C60 is not exercised; the self-test calls FindPath before any path state exists.
+- The callers of the CAIDarkTribe slot 6 are not identified.
+- The slot 2 mutation results in README.md (line 224) were run cumulatively, not one mutation at a time; they need rerunning with each mutation isolated.
+- The CRASH exception 0xE06D7363 lines in the log at mission start are from before the ports and are not traced.
+
+Earlier round (2026-12-15, first list): only CAIAgentGardeners was rebuilt in that round; the other classes are listed
+in (d). The in-game tests were not run in that round.
 
 ## (a) README rows
 
