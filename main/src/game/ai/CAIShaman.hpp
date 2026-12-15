@@ -37,5 +37,6 @@ static_assert(offsetof(CAIShaman, startCell) == 0x18, "CAIShaman::startCell");
 bool CC_THISCALL S4R_CAIShaman_SearchByMask(void *self, uint32_t kind, uint32_t radius, int32_t *x, int32_t *y); /* 0x514360 (slot 1, ret 0x10) */
 uint32_t CC_THISCALL S4R_CAIShaman_NearestObject(void *self, int32_t *x0p, int32_t *y0p, uint32_t kind);             /* 0x5143C0 (slot 2, ret 0xC) */
 int32_t CC_THISCALL S4R_CAIShaman_BlockScore(void *self, int32_t x, int32_t y);                                    /* 0x514000 (ret 8) */
+void CC_THISCALL S4R_CAIShaman_ScanChain(void *self, uint32_t kind, uint32_t key, int32_t *xOut, int32_t *yOut, int32_t *bestScore, uint32_t anyCell); /* 0x514070 (ret 0x18) */
 
 #endif

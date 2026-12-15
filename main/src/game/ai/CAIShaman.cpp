@@ -29,6 +29,12 @@ namespace {
 #define AI_SHAMAN_NODES        ((void *const *)0x007798A4)
 #define AI_SHAMAN_OBJECTS      ((uint8_t *const *)0x00738A4C)
 #define FUN_0049A9A0_Link      ((uint16_t (CC_THISCALL *)(void *node, uint32_t kind))0x0049A9A0)
+/* the first object of a kind of the building lists (thiscall on 0x6E4F80, two stack arguments, ret 8), the cell record low word
+   of a cell index (cdecl, one argument), and the map width used for the cell index (a variable at 0x7D8948) */
+#define FUN_00426020_FirstObject ((uint32_t (CC_THISCALL *)(void *lists, uint32_t a, uint32_t b))0x00426020)
+#define FUN_005080F0_RecordLow   ((uint32_t (CC_CDECL *)(uint32_t cell))0x005080F0)
+#define AI_SHAMAN_CELL_WIDTH     (*reinterpret_cast<const int32_t *>(0x007D8948))
+#define AI_SHAMAN_BUILDING_LISTS ((void *)0x006E4F80)
 
 } /* namespace */
 
@@ -120,4 +126,45 @@ int32_t CC_THISCALL S4R_CAIShaman_BlockScore(void *self, int32_t x, int32_t y)
     int32_t count = FUN_0051D1E0_Search(x, y, 0x18, shaman->mask, nullptr);
     int32_t bonus = (count > 0) ? 100 : 0;
     return bonus + count * 8 - (w1 - w2);
+}
+
+/*
+ * 0x514070 (thiscall, six stack arguments, ret 0x18): walks the objects of a kind (the first is FirstObject(kind, kind) of the
+ * building lists, then the chain through the id at +0x2A). Each object's position is its packed word at +0x4C (x = low word,
+ * y = high word, signed). Its cell is y * width + x (the width at 0x7D8948) and its record low word (0x5080F0) is compared with
+ * the start cell (this->startCell): when it is equal, or the flag (the low byte of the sixth argument) is set, the block score
+ * of the position (0x514000) is taken; when that score is above *bestScore, *bestScore, *xOut (x) and *yOut (y) are set.
+ * The second argument is the second key of FirstObject (not the kind).
+ */
+void CC_THISCALL S4R_CAIShaman_ScanChain(void *self, uint32_t kind, uint32_t key, int32_t *xOut, int32_t *yOut, int32_t *bestScore, uint32_t anyCell)
+{
+    game::ai::CAIShaman *shaman = static_cast<game::ai::CAIShaman *>(self);
+    bool anyCellFlag = (static_cast<uint8_t>(anyCell) != 0);
+
+    uint32_t id = FUN_00426020_FirstObject(AI_SHAMAN_BUILDING_LISTS, kind, key);
+    if (id == 0)
+        return;
+
+    uint8_t *obj = AI_SHAMAN_OBJECTS[id];
+    for (;;) {
+        uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x4C);
+        int32_t x = static_cast<int32_t>(pos & 0xFFFF);
+        int32_t y = static_cast<int32_t>(pos) >> 16;
+        uint32_t cell = static_cast<uint32_t>(y * AI_SHAMAN_CELL_WIDTH + x);
+        int32_t record = static_cast<int32_t>(FUN_005080F0_RecordLow(cell));
+
+        if (record == shaman->startCell || anyCellFlag) {
+            int32_t score = S4R_CAIShaman_BlockScore(self, x, y);
+            if (score > *bestScore) {
+                *bestScore = score;
+                *xOut = x;
+                *yOut = y;
+            }
+        }
+
+        uint16_t next = *reinterpret_cast<const uint16_t *>(obj + 0x2A);
+        if (next == 0)
+            break;
+        obj = AI_SHAMAN_OBJECTS[next];
+    }
 }
