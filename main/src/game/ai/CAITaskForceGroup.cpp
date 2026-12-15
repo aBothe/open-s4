@@ -2,7 +2,7 @@
  * @file CAITaskForceGroup.cpp
  * @brief CAITaskForceGroup (namespace game::ai)
  * @details
- *   the owner of the task-force lists: Construct 0x514C90, DtorBody 0x514CC0, ClearAll 0x514D00, AddTaskForce 0x514D30, RemoveTaskForce 0x514D80. CreateTaskForce 0x514CD0 and slots 0 and 1 stay original.
+ *   the owner of the task-force lists: Construct 0x514C90, DtorBody 0x514CC0, ClearAll 0x514D00, AddTaskForce 0x514D30, RemoveTaskForce 0x514D80. CreateTaskForce 0x514CD0 and slot 0 (0x514DE0) stay original; slot 1 (the save, 0x514ED0) is rebuilt at the end of this file.
  */
 
 /* game/ai/CAITaskForceGroup.cpp - CAITaskForceGroup: constructor, destructor body, the per-type lists */
@@ -104,4 +104,73 @@ void CC_THISCALL S4R_CAITaskForceGroup_AddTaskForce(CAITaskForceGroup *self, CAI
 /* 0x514D80 */
 void CC_THISCALL S4R_CAITaskForceGroup_RemoveTaskForce(CAITaskForceGroup *self, CAITaskForce *tf) {
     self->RemoveTaskForce(tf);
+}
+
+/*
+ * 0x514ED0 (slot 1, stdcall, ret 8): the group's save. Writes tag 0xA59E0000, the dword 1, tag 0xA59E0002 and the
+ * argument (+0x04), tag 0xA59E0003, then numbers the members of the lists and writes the count. Then, per list, each
+ * member: its subtype (+0x08), a dword 0, its own save (its vtable slot 1, stdcall (member, stream)), and the index of its
+ * partner (or -1 when there is none, or the partner belongs to another group). Ends with tag 0xA59E0001.
+ * The lists are walked from +0x6C, eight of them (the binary does not walk the list at +0x68; see the header).
+ * The member index (+0x30) is not a named field yet, so it is read by offset.
+ */
+namespace {
+
+typedef void (CC_STDCALL *GroupWriteDwordFn)(void *stream, uint32_t value);
+typedef void (CC_STDCALL *GroupWriteTagFn)(void *stream, uint32_t tag);
+typedef void (CC_STDCALL *GroupMemberSaveFn)(void *member, void *stream);
+
+template <typename Fn>
+Fn GroupVtableSlot(void *obj, uint32_t byteOffset)
+{
+    void **vtable = *reinterpret_cast<void ***>(obj);
+    return reinterpret_cast<Fn>(*reinterpret_cast<void **>(reinterpret_cast<char *>(vtable) + byteOffset));
+}
+
+} /* namespace */
+
+void CC_STDCALL S4R_CAITaskForceGroup_Save(game::ai::CAITaskForceGroup *self, void *stream)
+{
+    GroupWriteTagFn writeTag = GroupVtableSlot<GroupWriteTagFn>(stream, 0x18);
+    GroupWriteDwordFn writeDword = GroupVtableSlot<GroupWriteDwordFn>(stream, 0x14);
+
+    writeTag(stream, 0xA59E0000);
+    writeDword(stream, 1);
+    writeTag(stream, 0xA59E0002);
+    writeDword(stream, self->arg);
+    writeTag(stream, 0xA59E0003);
+
+    char *base = reinterpret_cast<char *>(self);
+    game::ai::CAITaskForce **lists = reinterpret_cast<game::ai::CAITaskForce **>(base + 0x6C);
+
+    /* number the members in list order (+0x30 of each member), counting them */
+    uint32_t count = 0;
+    for (int list = 0; list < 8; ++list) {
+        for (game::ai::CAITaskForce *tf = lists[list]; tf; tf = tf->listNext) {
+            *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(tf) + 0x30) = count;
+            ++count;
+        }
+    }
+    writeDword(stream, count);
+
+    /* each member: subtype, 0, its own save, and its partner's index (or -1) */
+    for (int list = 0; list < 8; ++list) {
+        for (game::ai::CAITaskForce *tf = lists[list]; tf; tf = tf->listNext) {
+            writeDword(stream, static_cast<uint32_t>(tf->subtype));
+            writeDword(stream, 0);
+            GroupMemberSaveFn memberSave = GroupVtableSlot<GroupMemberSaveFn>(tf, 0x04);
+            memberSave(tf, stream);
+
+            int32_t partnerIndex = -1;
+            game::ai::CAITaskForce *partner = tf->partner;
+            if (partner && partner->owner == self) {
+                int32_t index = *reinterpret_cast<int32_t *>(reinterpret_cast<char *>(partner) + 0x30);
+                if (index < static_cast<int32_t>(count))
+                    partnerIndex = index;
+            }
+            writeDword(stream, static_cast<uint32_t>(partnerIndex));
+        }
+    }
+
+    writeTag(stream, 0xA59E0001);
 }
