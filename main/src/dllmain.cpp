@@ -150,6 +150,7 @@
 #include "game/ai/CAIEcoSectorAIEx.hpp"
 #include "game/ai/CAIEventQueue.hpp"
 #include "game/ai/CAIGoalCache.hpp"
+#include "game/ai/CAIPlayerAI.hpp"
 #include "game/ai/CAITaskForce.hpp"
 #include "game/ai/CAITaskForceGroup.hpp"
 #include "game/info/CMilitaryBuildingInfo.hpp"
@@ -2615,6 +2616,9 @@ static const hooks::Hook kHooks[] = {
     /* CAIGoalCache: Load (slot 0) and Save (slot 1); the stream calls are the stream's own vtable entries */
     {0x0050B720, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIGoalCache_Load, "CAIGoalCache::Load (slot 0)"},
     {0x0050B770, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIGoalCache_Save, "CAIGoalCache::Save (slot 1)"},
+    /* CAIPlayerAI: Load (slot 0) and Save (slot 1); the eight sub-objects' own code stays original */
+    {0x0050D520, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIPlayerAI_Load, "CAIPlayerAI::Load (slot 0)"},
+    {0x0050D5E0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIPlayerAI_Save, "CAIPlayerAI::Save (slot 1)"},
     {0x005082C0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_WordC, "game::ai::ObjectWordC (0x5082C0)"},
     {0x00508940, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_ListKindIs11, "game::ai::ObjectListKindIs11 (0x508940)"},
     {0x005082E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_PackedPosition, "game::ai::ObjectPackedPosition (0x5082E0)"},
