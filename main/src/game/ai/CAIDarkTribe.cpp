@@ -116,3 +116,41 @@ void CC_THISCALL S4R_CAIDarkTribe_ListRemove(void *list, uint32_t *out, uint8_t 
     *reinterpret_cast<int32_t *>(static_cast<uint8_t *>(list) + 8) -= 1;
     *out = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(next));
 }
+
+/* 0x5019D0 (cdecl, three arguments first, last, dest): copies the dwords of [first, last) to dest; returns the end of the copy */
+uint32_t *CC_CDECL S4R_DwordCopy_5019D0(const uint32_t *first, const uint32_t *last, uint32_t *dest)
+{
+    while (first != last)
+        *dest++ = *first++;
+    return dest;
+}
+
+/* 0x417E10 (thiscall with two stack arguments, ret 8): an empty function of the vector code (the original is `ret 8`) */
+void CC_THISCALL S4R_Vector_417E10(void *self, uint32_t a, uint32_t b)
+{
+    (void)self;
+    (void)a;
+    (void)b;
+}
+
+/*
+ * 0x5013A0 (stdcall with three arguments, ret 0xC; the first argument is not read): counts the six hex neighbours of
+ * (x, y) whose cell is on the map (both coordinates below the width at 0x6829A8, unsigned) and has bit 4 set in its cell
+ * flag byte (the flag table at 0x681CF0, index = y * width + x). The offsets are the pairs at 0x5F7F68 (x, y), 8 bytes each.
+ */
+uint32_t CC_STDCALL S4R_CAIDarkTribe_NeighbourFlagCount(uint32_t unused, int32_t x, int32_t y)
+{
+    (void)unused;
+    const uint32_t width = static_cast<uint32_t>(*reinterpret_cast<const int32_t *>(0x006829A8));
+    const uint8_t *flags = *reinterpret_cast<uint8_t *const *>(0x00681CF0);
+    uint32_t count = 0;
+    for (int i = 0; i < 6; ++i) {
+        int32_t dx = *reinterpret_cast<const int32_t *>(0x005F7F68 + 8 * i);
+        int32_t dy = *reinterpret_cast<const int32_t *>(0x005F7F6C + 8 * i);
+        uint32_t cx = static_cast<uint32_t>(x + dx);
+        uint32_t cy = static_cast<uint32_t>(y + dy);
+        if (cx < width && cy < width && (flags[cy * width + cx] & 4) != 0)
+            ++count;
+    }
+    return count;
+}
