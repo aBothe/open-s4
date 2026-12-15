@@ -48,7 +48,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAIEntityInfoEx | 5F61FC | covered (declared, hooked) | game/ai/CAIEntityInfoEx.hpp | 1 |
 | CAIEntityInfoTower | 5F61F4 | covered (declared, hooked) | game/ai/CAIEntityInfoTower.hpp | 2 |
 | CAIEventQueue | 5F6470 | covered (declared, hooked) | game/ai/CAIEventQueue.hpp | 2 |
-| CAIGoalCache | 5F73FC | not declared |  | 0 |
+| CAIGoalCache | 5F73FC | covered (declared, hooked) | game/ai/CAIGoalCache.hpp | 2 |
 | CAIMain | 5F6628 | covered (declared, hooked) | game/ai/CAIMain.hpp | 13 |
 | CAINormalPlayerAI | 5F6B80 | not declared |  | 0 |
 | CAINormalSectorAI | 5F7324 | not declared |  | 0 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 220, declared only 12, not declared 106, of 338 distinct names.
+Totals: covered 221, declared only 12, not declared 105, of 338 distinct names.
