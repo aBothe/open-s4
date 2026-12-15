@@ -78,6 +78,53 @@ uint32_t CAITaskForce::RemoveChild(uint8_t *member) {
     return AI_TF_REMOVE_DONE;
 }
 
+/* 0x5147B0 (slot 5, thiscall, two stack arguments, ret 8): the member is linked in; mode 1 puts it at the front.
+   A member already at the place of the mode is kept (returns 1). Else it leaves its old owner through the owner's
+   slot 6 (the RemoveChild of the owner's class) and is linked at the place (returns 3). Null: returns 0. */
+uint32_t CAITaskForce::AddChild(uint8_t *member, uint32_t mode) {
+    if (!member)
+        return 0;
+    if (ChildOwner(member) == reinterpret_cast<uint8_t *>(this)) {
+        if (mode == 1) {
+            if (childHead == member)
+                return 1;
+        } else if (mode == 2) {
+            if (childTail == member)
+                return 1;
+        } else {
+            return 1;
+        }
+    }
+    if (uint8_t *oldOwner = ChildOwner(member)) {
+        using ChildSlot6Fn = uint32_t (CC_THISCALL *)(CAITaskForce *, uint8_t *);
+        reinterpret_cast<ChildSlot6Fn>(VFUNC(oldOwner, 6))(reinterpret_cast<CAITaskForce *>(oldOwner), member);
+    }
+    ChildOwner(member) = reinterpret_cast<uint8_t *>(this);
+    if (mode == 1) {
+        uint8_t *head = childHead;
+        ChildPrev(member) = nullptr;
+        ChildNext(member) = head;
+        if (head)
+            ChildPrev(head) = member;
+        else
+            childTail = member;
+        childHead = member;
+    } else {
+        uint8_t *tail = childTail;
+        ChildPrev(member) = tail;
+        ChildNext(member) = nullptr;
+        if (tail)
+            ChildNext(tail) = member;
+        else
+            childHead = member;
+        childTail = member;
+    }
+    *reinterpret_cast<uint32_t *>(member + 4) = 0;
+    ++childCount;
+    flags |= 0x0C000000u;
+    return 3;
+}
+
 CAITaskForce *&CAITaskForce::GlobalHead() { return GAME_VAR(CAITaskForce *, 0x00807078); }
 CAITaskForce *&CAITaskForce::GlobalTail() { return GAME_VAR(CAITaskForce *, 0x0080707C); }
 int32_t &CAITaskForce::GlobalCount() { return GAME_VAR(int32_t, 0x00807070); }
@@ -281,6 +328,11 @@ void CC_THISCALL S4R_CAITaskForce_Delete(CAITaskForce *self) {
 /* 0x5148A0 (slot 6) */
 uint32_t CC_THISCALL S4R_CAITaskForce_RemoveChild(CAITaskForce *self, uint8_t *member) {
     return self->RemoveChild(member);
+}
+
+/* 0x5147B0 (slot 5) */
+uint32_t CC_THISCALL S4R_CAITaskForce_AddChild(CAITaskForce *self, uint8_t *member, uint32_t mode) {
+    return self->AddChild(member, mode);
 }
 
 /* 0x514940 (slot 7) */

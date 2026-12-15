@@ -66,6 +66,10 @@ public:
     void ClearChildren();
     /* 0x5148A0 (thiscall, one argument, ret 4): removes a member from the child list; returns one of the AI_TF_REMOVE_*. */
     uint32_t RemoveChild(uint8_t *member);
+    /* 0x5147B0 (slot 5, thiscall, two stack arguments (the member, the mode), ret 8): links a member into the child list;
+       mode 1 puts it at the front, any other mode at the back. A member already in place is kept (0x5147B0 returns 1).
+       Otherwise it leaves its old owner through the owner's slot 6, then it is linked, and 3 is returned (0 for no member). */
+    uint32_t AddChild(uint8_t *member, uint32_t mode);
 
     /* 0x514700 (slot 2, thiscall, ret 4): the destructor body, then the object is freed when bit 0 of flags is set; returns this. */
     CAITaskForce *ScalarDtor(uint32_t flags);
@@ -117,6 +121,7 @@ game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForce_ScalarDtor(game:
 void CC_THISCALL S4R_CAITaskForce_DtorBody(game::ai::taskforce::CAITaskForce *self);                                         /* 0x514720 (ret 0) */
 void CC_THISCALL S4R_CAITaskForce_Delete(game::ai::taskforce::CAITaskForce *self);                                           /* 0x514750 (slot 3, ret 0) */
 uint32_t CC_THISCALL S4R_CAITaskForce_RemoveChild(game::ai::taskforce::CAITaskForce *self, uint8_t *member);                 /* 0x5148A0 (slot 6, ret 4) */
+uint32_t CC_THISCALL S4R_CAITaskForce_AddChild(game::ai::taskforce::CAITaskForce *self, uint8_t *member, uint32_t mode); /* 0x5147B0 (slot 5, ret 8) */
 void CC_THISCALL S4R_CAITaskForce_ClearChildren(game::ai::taskforce::CAITaskForce *self);                                    /* 0x514940 (slot 7, ret 0) */
 uint32_t CC_THISCALL S4R_CAITaskForce_Slot8(game::ai::taskforce::CAITaskForce *self, uint32_t a, uint32_t b, uint32_t c); /* 0x50CB00 (slot 8, ret 0xC): returns false */
 uint32_t CC_THISCALL S4R_CAITaskForce_Slot9(game::ai::taskforce::CAITaskForce *self, uint32_t a);                                          /* 0x50CB10 (slot 9, ret 4): returns true */
