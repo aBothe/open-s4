@@ -232,3 +232,56 @@ int32_t CC_CDECL S4R_AIMapCell_SearchTable807700_51D1B0(int32_t a1, int32_t a2, 
     return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, static_cast<int32_t>(kCellSearchRadius), mask);
 }
 
+/* 0x51DA40 (cdecl, plain ret; returns 1 when the best id is positive, else 0): the nearest object of the origin cell's kind.
+ * It always collects the blocks around (x, y) with the given radius (BlockList::Collect, 0x51C3E0). For each block the sector
+ * word at 0x9A4698 + 20 * (by * 64 + bx) starts a chain of objects (the id is the word, the next id is the word at +0x1E).
+ * An object counts when its flags have the type 0xC (low nibble) and bit 25, its kind (+0x20 high nibble) passes the mask,
+ * and its cell (the packed position at +0x4C) has the same cell record count n as the origin cell. The nearest such object by
+ * HexDistance (strictly less wins, first found) is written to out[0] (its id) and out[1] (its distance, 0x4000 when none).
+ * This is not the same chain head as 0x51D1E0 (0x9A4690); the table field differs. */
+int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y, int32_t radius, uint32_t mask)
+{
+    const int32_t width = game::Landscape::Get().Size();
+    const uint16_t *cellWords = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);
+    const uint32_t cellWord = cellWords[y * width + x];
+    const int32_t n = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FC + cellWord * 20) & 0xFFFF);
+
+    int32_t bestId = 0;
+    int32_t bestDist = 0x4000;
+    game::map::BlockList list;
+    list.Collect(x, y, radius);
+    const int32_t count = static_cast<int32_t>(list.count);
+    for (int32_t k = 0; k < count; ++k) {
+        const int32_t bx = list.cells[k].x;
+        const int32_t by = list.cells[k].y;
+        const int32_t sector = by * 64 + bx;
+        uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4698 + 20 * sector);
+        while (oid != 0) {
+            const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * oid);
+            const uint32_t flags = *reinterpret_cast<const uint32_t *>(obj + 0x14);
+            if ((flags & 0xF) == 0xC && (flags & 0x2000000) != 0) {
+                const int32_t shift = obj[0x20] >> 4;
+                const int32_t bit = (1 << shift) >> 1;
+                if ((static_cast<uint32_t>(bit) & mask) != 0) {
+                    const uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x4C);
+                    const int32_t x2 = static_cast<int32_t>(pos & 0xFFFF);
+                    const int32_t y2 = static_cast<int32_t>(pos) >> 16;
+                    const uint32_t cw2 = cellWords[y2 * width + x2];
+                    const int32_t n2 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FC + cw2 * 20) & 0xFFFF);
+                    if (n2 == n) {
+                        const int32_t dist = util::HexDistance(x2 - x, y2 - y);
+                        if (dist < bestDist) {
+                            bestDist = dist;
+                            bestId = static_cast<int32_t>(oid);
+                        }
+                    }
+                }
+            }
+            oid = *reinterpret_cast<const uint16_t *>(obj + 0x1E);
+        }
+    }
+    out[0] = bestId;
+    out[1] = bestDist;
+    return bestId > 0 ? 1 : 0;
+}
+
