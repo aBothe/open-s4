@@ -102,7 +102,7 @@ static int CellNumber(int x, int y)
    position's cell x and y (game/map::MapPosition.hpp); the sub-cell bits are not used by the registry */
 static int ListIndex(game::map::MapPosition pos, uint8_t flag)
 {
-    return ListGroup(flag) + CellNumber(pos.CellX(), pos.CellY()) * 5;
+    return ListGroup(flag) + CellNumber(pos.BlockX(), pos.BlockY()) * 5;
 }
 
 /* the influence of a walker: 0 when it adds none, else the value for CWalkingCells::Add. The walker's own
@@ -158,7 +158,7 @@ void WalkRegistry::Register(simulation::ObjectProperties &w, game::map::MapPosit
     if ((w.byte14 & 0xF) != 0) {
         int value;
         if (InfluenceValue(w, &value))
-            CWalkingCells::Add(pos.CellX(), pos.CellY(), w.byte20 >> 4, value);
+            CWalkingCells::Add(pos.BlockX(), pos.BlockY(), w.byte20 >> 4, value);
     }
 
     int idx = ListIndex(pos, w.flag);
@@ -185,7 +185,7 @@ void WalkRegistry::Unregister(simulation::ObjectProperties &w, game::map::MapPos
     if ((w.byte14 & 0xF) != 0) {
         int value;
         if (InfluenceValue(w, &value))
-            CWalkingCells::Add(pos.CellX(), pos.CellY(), w.byte20 >> 4, -value);
+            CWalkingCells::Add(pos.BlockX(), pos.BlockY(), w.byte20 >> 4, -value);
     }
 
     int idx = ListIndex(pos, w.flag);
@@ -325,7 +325,7 @@ void CWalking::SetPosition(game::map::MapPosition goalPos, int flags)
     const int raw = static_cast<int>(goalPos);
     if (raw >= 0) {
         goal = goalPos;
-        cell20 = game::map::Landscape::Get().Fine(goalPos);
+        cell20 = game::map::Landscape::Get().Index(goalPos);
         SetState(8);
     } else {
         goal = game::map::MapPosition::None();
@@ -362,8 +362,8 @@ void CWalking::SetState(int value)
 void CWalking::SpreadJob(int center, int flags)
 {
     const game::map::MapPosition centerAt(center);
-    int x0 = centerAt.FineX();
-    int y0 = centerAt.FineY();
+    int x0 = centerAt.X();
+    int y0 = centerAt.Y();
     int width = game::map::Landscape::Get().Size();
     int value0 = CellRecordValue(y0 * width + x0);
     if (value0 == 0)
@@ -396,8 +396,8 @@ void CWalking::SpreadJob(int center, int flags)
    test (HexDistance of the goal's offset, 0x51BCA0). A cell with no record value (0) is traced and sets state 1. */
 void CWalking::GoalCheck(game::map::MapPosition pos)
 {
-    int x = pos.FineX();
-    int y = pos.FineY();
+    int x = pos.X();
+    int y = pos.Y();
     int width = game::map::Landscape::Get().Size();
     int cell = y * width + x;
     int v = VirtRecordValue(this, cell);
@@ -426,8 +426,8 @@ void CWalking::GoalCheck(game::map::MapPosition pos)
         SetState(1);
         return;
     }
-    int dx = goal.FineX() - x;
-    int dy = goal.FineY() - y;
+    int dx = goal.X() - x;
+    int dy = goal.Y() - y;
     if (game::map::HexDistance(dx, dy) <= 1) {
         SetState(3);
         return;
@@ -437,7 +437,7 @@ void CWalking::GoalCheck(game::map::MapPosition pos)
         return;
     }
     const game::map::MapPosition g14 = goal14;
-    int cell14 = g14.FineY() * width + g14.FineX();
+    int cell14 = g14.Y() * width + g14.X();
     if (v == VirtRecordValue(this, cell14))
         return;
     for (int k = 0; k < 6; k++) {
@@ -520,8 +520,8 @@ game::map::MapPosition CWalking::NextStep(int from, int to)
 {
     const game::map::MapPosition fromAt(from);
     const game::map::MapPosition toAt(to);
-    int cellFrom = game::map::Landscape::Get().Fine(fromAt);
-    int cellTo = game::map::Landscape::Get().Fine(toAt);
+    int cellFrom = game::map::Landscape::Get().Index(fromAt);
+    int cellTo = game::map::Landscape::Get().Index(toAt);
     int valueFrom = VirtRecordValue(this, cellFrom);
     int valueTo = VirtRecordValue(this, cellTo);
     if (valueTo != valueFrom && valueFrom != 0) {
@@ -538,8 +538,8 @@ game::map::MapPosition CWalking::NextStep(int from, int to)
    and the high word; the x difference is taken from the low words) */
 static int PriorityDistance(game::map::MapPosition at, game::map::MapPosition goalAt)
 {
-    int dx = at.FineX() - goalAt.FineX();
-    int dy = at.FineY() - goalAt.FineY();
+    int dx = at.X() - goalAt.X();
+    int dy = at.Y() - goalAt.Y();
     int d = game::map::HexDistance(dx, dy);
     return d > 14 ? 15 : d + 1;
 }

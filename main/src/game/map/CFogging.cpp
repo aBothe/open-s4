@@ -804,8 +804,8 @@ void CFogging::ObjectSight(uint8_t *obj, uint32_t owner)
     const uint32_t flag14 = *(uint32_t *)(obj + 0x14);
     const uint32_t pos = *(uint32_t *)(obj + 0x18);
     const game::map::MapPosition at((int)pos);
-    const int posX = at.FineX();
-    const int posY = at.FineY();
+    const int posX = at.X();
+    const int posY = at.Y();
 
     if (type == 8 && (word == 0x32 || word == 0x33)) {
         if ((flag14 & 0x200000u) == 0)

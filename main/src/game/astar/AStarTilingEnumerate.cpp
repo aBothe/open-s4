@@ -31,7 +31,7 @@ int EnumeratePath(game::map::MapPosition start, game::map::MapPosition goal, voi
 
     PositionProc position = reinterpret_cast<PositionProc>(callback);
     const game::map::MapPosition startAt = start;
-    position(startAt.FineX(), startAt.FineY());
+    position(startAt.X(), startAt.Y());
     int count = *reinterpret_cast<int *>(buffer + 0xC);
     int ring = *reinterpret_cast<int *>(buffer + 0x10);
     while (count > 0) {
@@ -41,7 +41,7 @@ int EnumeratePath(game::map::MapPosition start, game::map::MapPosition goal, voi
         *reinterpret_cast<int *>(buffer + 0xC) = count;
         *reinterpret_cast<int *>(buffer + 0x10) = ring;
         const game::map::MapPosition entryAt(static_cast<int>(entry));
-        position(entryAt.FineX(), entryAt.FineY());
+        position(entryAt.X(), entryAt.Y());
     }
     return 1;
 }

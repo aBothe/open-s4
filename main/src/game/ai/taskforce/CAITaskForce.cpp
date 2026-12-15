@@ -162,8 +162,8 @@ uint8_t CAITaskForce::FirstMemberPosition(uint32_t *xOut, int32_t *yOut) {
     }
     uint32_t id = *reinterpret_cast<uint16_t *>(member);
     const game::map::MapPosition packed = ObjectPackedPosition(id);
-    *xOut = static_cast<uint32_t>(packed.FineX());
-    *yOut = packed.FineY();
+    *xOut = static_cast<uint32_t>(packed.X());
+    *yOut = packed.Y();
     return 1;
 }
 

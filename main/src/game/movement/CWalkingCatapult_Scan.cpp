@@ -66,8 +66,8 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
     (void)b;
     const int W = game::map::Landscape::Get().Size();
     game::map::MapPosition at(pos);
-    int x0 = at.FineX();
-    int y0 = at.FineY();
+    int x0 = at.X();
+    int y0 = at.Y();
 
     /* 0x525175 to 0x5251A8: the position must be inside the map (x and y from 1 to W - 2) */
     if (!((unsigned)(y0 - 1) < (unsigned)(W - 2) && (unsigned)(x0 - 1) < (unsigned)(W - 2)))
@@ -101,8 +101,8 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
 
     /* 0x525231 to 0x525285: the target is kept when it is a valid cell, has the record value rec0, and its flags are below 7 */
     const game::map::MapPosition cand = self->scanTarget;
-    int cy = cand.FineY();
-    int cx = cand.FineX();
+    int cy = cand.Y();
+    int cx = cand.X();
     bool keep = false;
     if ((unsigned)cy < (unsigned)W && (unsigned)cx < (unsigned)W) {
         int c = cy * W + cx;
@@ -113,7 +113,7 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
         self->scanTarget = game::map::MapPosition::None();                          /* 0x525285 */
 
     /* 0x52528C: no target: the spiral search */
-    if (self->scanTarget.FineY() < 0) {
+    if (self->scanTarget.Y() < 0) {
         bool found = false;
         for (uint32_t a = CAT_SPIRAL_BEGIN; a < CAT_SPIRAL_END; a += 4) {   /* 0x525297 */
             const int8_t *p = (const int8_t *)(uintptr_t)a;
@@ -149,7 +149,7 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
 
     /* 0x525367: the direction of the target, and the neighbour in that direction */
     const game::map::MapPosition tgt = self->scanTarget;
-    const game::map::Heading heading = game::map::HexDirection(tgt.FineX() - x0, tgt.FineY() - y0);
+    const game::map::Heading heading = game::map::HexDirection(tgt.X() - x0, tgt.Y() - y0);
     const int dir = static_cast<int>(heading);   /* 0x52537A */
     int dirCell = (y0 + CAT_DIRECTION[2 * dir + 1]) * W + CAT_DIRECTION[2 * dir] + x0;   /* 0x525386 */
     if (self->CallCellFlagClear(dirCell) != 0)          /* 0x5253A4 */

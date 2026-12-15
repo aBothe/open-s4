@@ -384,7 +384,7 @@ void CSlaveRole::LogicStep(game::simulation::ObjectBase *settler)
         /* 0x45A6C8: the position moves by the role's (short 0x0E, short 0x10); pos is packed as (y << 16) | x */
         walker->frame = 1;
         const game::map::MapPosition at(targetPos);
-        targetPos = game::map::MapPosition::Pack(at.FineX() + stepX, at.FineY() + stepY);
+        targetPos = game::map::MapPosition::Pack(at.X() + stepX, at.Y() + stepY);
         int flags = (stateValue == SLAVE_STATE_WALK_FLAGS) ? SLAVE_WALK_FLAGS_ALT : 0;
         walker->WalkTo(targetPos, flags);
         FinishWalk(settler);
@@ -625,8 +625,8 @@ bool CSlaveRole::SpiralStep(game::simulation::ObjectBase *center)
     int32_t end = static_cast<int32_t>(static_cast<uint32_t>(startCursor) + SPIRAL_STEPS);
     if (startCursor >= end)
         return false; /* kept from 0x45ADB0: only true when the cursor wraps */
-    int centreX = center->pos.FineX();
-    int centreY = center->pos.FineY();
+    int centreX = center->pos.X();
+    int centreY = center->pos.Y();
     int32_t cursor = startCursor;
     for (;;) {
         ++cursor;

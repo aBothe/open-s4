@@ -170,8 +170,8 @@ int FindNeighbourBuilding(int player, uint32_t pos)
    without a null check (as the original). */
 int FindRivalTarget(int group, map::MapPosition pos)
 {
-    const int x = pos.FineX();
-    const int y = pos.FineY();
+    const int x = pos.X();
+    const int y = pos.Y();
     if (!game::movement::CWalkingCells::HasOtherGroupNear(x, y, 20, group))
         return 0;
 
@@ -192,8 +192,8 @@ int FindRivalTarget(int group, map::MapPosition pos)
         if ((*reinterpret_cast<const uint32_t *>(object + 0x14) & 0x2000000) == 0)
             continue;
         const map::MapPosition objPos(*reinterpret_cast<const int *>(object + 0x18));
-        const int objX = objPos.FineX();
-        const int objY = objPos.FineY();
+        const int objX = objPos.X();
+        const int objY = objPos.Y();
         const int distance = game::map::HexDistance(objX - x, objY - y);
         if (distance < bestDistance) {
             bestDistance = distance;
@@ -257,18 +257,18 @@ bool CTowerSoldier::FindWalkerTarget(game::simulation::ObjectBase *settler, game
     using FindCellFn = int(CC_CDECL *)(int, int, int, int);
     const int owner = MovingOf(settler).byte20 >> 4;
     /* 0x51D150 (original): the packed cell position of the nearest walker cell (x, y, radius 3, owner), or -1 */
-    const int found = reinterpret_cast<FindCellFn>(0x0051D150)(pos.FineX(), pos.FineY(), 3, owner);
+    const int found = reinterpret_cast<FindCellFn>(0x0051D150)(pos.X(), pos.Y(), 3, owner);
     if (found == -1)
         return false;
 
     const game::map::MapPosition cell(found);
-    const int cx = cell.FineX();
-    const int cy = cell.FineY();
+    const int cx = cell.X();
+    const int cy = cell.Y();
     const uint16_t id = GAME_VAR(uint16_t *, 0x00681E08)[cy * game::map::Landscape::Get().Size() + cx];
     word22 = static_cast<uint16_t>(id > 0 ? IdWhenKindOne(id) : 0);
 
     const game::map::MapPosition from(static_cast<int>(MovingOf(settler).pos));
-    MovingOf(settler).heading = static_cast<game::map::Heading>(game::map::HexSector(cx - from.FineX(), cy - from.FineY()));
+    MovingOf(settler).heading = static_cast<game::map::Heading>(game::map::HexSector(cx - from.X(), cy - from.Y()));
     return true;
 }
 
@@ -306,7 +306,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         const game::map::MapPosition pos(*reinterpret_cast<const int *>(event + 0x10));
         if (!FindWalkerTarget(settler, pos))
             return;
-        game::simulation::CSettlers::Instance().Report(*reinterpret_cast<const uint16_t *>(raw + 8), pos.FineX(), pos.FineY());
+        game::simulation::CSettlers::Instance().Report(*reinterpret_cast<const uint16_t *>(raw + 8), pos.X(), pos.Y());
         ((void(CC_CDECL *)(void *))0x00526010)(settler);
         uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
         state = (state & 0xFFFF7FFDu) | 0x1010Du;
@@ -323,12 +323,12 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         const game::map::MapPosition target(*reinterpret_cast<const int *>(
             reinterpret_cast<const uint8_t *>(CObjectList::Instance()[word22]) + 0x18));
         const game::map::MapPosition from(static_cast<int>(MovingOf(settler).pos));
-        MovingOf(settler).heading = static_cast<game::map::Heading>(game::map::HexSector(target.FineX() - from.FineX(), target.FineY() - from.FineY()));
+        MovingOf(settler).heading = static_cast<game::map::Heading>(game::map::HexSector(target.X() - from.X(), target.Y() - from.Y()));
         return;
     } else if (kind == 2) {
         /* event 25: the walker report for the event's position */
         const game::map::MapPosition pos(*reinterpret_cast<const int *>(event + 0x10));
-        game::simulation::CSettlers::Instance().Report(*reinterpret_cast<const uint16_t *>(raw + 8), pos.FineX(), pos.FineY());
+        game::simulation::CSettlers::Instance().Report(*reinterpret_cast<const uint16_t *>(raw + 8), pos.X(), pos.Y());
         ((void(CC_CDECL *)(void *))0x00526010)(settler);
         uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
         state = (state & ~0x8000u) | 0x2100u;

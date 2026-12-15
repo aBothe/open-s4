@@ -105,8 +105,8 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
     (void)b;
     const int W = game::map::Landscape::Get().Size();
     game::map::MapPosition at(pos);
-    int y0 = at.FineY();                                  /* signed: the original's sar */
-    int x0 = at.FineX();
+    int y0 = at.Y();                                  /* signed: the original's sar */
+    int x0 = at.X();
     int cell0 = y0 * W + x0;
 
     /* 0x525511 to 0x525575: the six neighbours */
@@ -157,8 +157,8 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
     self->stateFlags = flags & ~SHIP_FLAG_KEEP;
 
     const game::map::MapPosition cand = self->scanTarget;
-    int cy = cand.FineY();
-    int cx = cand.FineX();
+    int cy = cand.Y();
+    int cx = cand.X();
     bool keep = false;
     if ((unsigned)cy < (unsigned)W && (unsigned)cx < (unsigned)W) {   /* 0x525601 */
         int c = cy * W + cx;
@@ -170,7 +170,7 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
         self->scanTarget = game::map::MapPosition::None();                            /* 0x525650 */
 
     /* 0x525657: the spiral search when there is no target */
-    if (self->scanTarget.FineY() < 0) {
+    if (self->scanTarget.Y() < 0) {
         bool found = false;
         for (uint32_t a = SHIP_SPIRAL_BEGIN; a < SHIP_SPIRAL_END; a += 4) {   /* 0x525662 */
             const int8_t *p = (const int8_t *)(uintptr_t)a;
@@ -204,7 +204,7 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
 
     /* 0x5256FC: the direction of the target; the neighbour in that direction passes slot 5 */
     const game::map::MapPosition tgt = self->scanTarget;
-    const game::map::Heading heading = game::map::HexDirection(tgt.FineX() - x0, tgt.FineY() - y0);
+    const game::map::Heading heading = game::map::HexDirection(tgt.X() - x0, tgt.Y() - y0);
     const int dir = static_cast<int>(heading);
     int dirCell = (y0 + SHIP_DIRECTION[2 * dir + 1]) * W + SHIP_DIRECTION[2 * dir] + x0;
     if (self->CallCellFlagClear(dirCell) != 0) {          /* 0x52573E */

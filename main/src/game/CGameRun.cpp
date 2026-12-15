@@ -235,14 +235,14 @@ void CC_CDECL S4R_UpdateCamera()
     }
     game::simulation::MovingEntity *moving =
         static_cast<game::simulation::MovingEntity *>(RTDynamicCast(obj, 0, TD_IEntity, TD_IMovingEntity, 0));
-    int   h      = RenderHeightAt(pos.FineX(), pos.FineY());
-    g_viewCellX  = obj->pos.FineX();
-    g_viewCellY  = obj->pos.FineY();
+    int   h      = RenderHeightAt(pos.X(), pos.Y());
+    g_viewCellX  = obj->pos.X();
+    g_viewCellY  = obj->pos.Y();
     pos          = obj->pos;
-    if (!((bool (CC_THISCALL *)(void *, int, int))VFUNC(::game::map::MapVisibilityObject(), 8))(::game::map::MapVisibilityObject(), pos.FineX(), pos.FineY())) {
+    if (!((bool (CC_THISCALL *)(void *, int, int))VFUNC(::game::map::MapVisibilityObject(), 8))(::game::map::MapVisibilityObject(), pos.X(), pos.Y())) {
         /* the cell is not visible: stop following */
-        g_viewCellX = obj->pos.FineX();
-        g_viewCellY = obj->pos.FineY();
+        g_viewCellX = obj->pos.X();
+        g_viewCellY = obj->pos.Y();
         g_followId  = 0;
         g_followTag = 0;
         ViewOnStoredCell();
@@ -252,7 +252,7 @@ void CC_CDECL S4R_UpdateCamera()
     /* quirk of the original kept: an object that is no IMovingEntity puts the view at (0, 0) */
     if (moving) {
         pos   = obj->pos;
-        int x = pos.FineX(), y = pos.FineY();
+        int x = pos.X(), y = pos.Y();
         ObjectCellToView(&x, &y, &h, &vx, &vy);
         int progress = moving->stepRemaining; /* of the step to the next cell, 0-255 */
         if (progress) {

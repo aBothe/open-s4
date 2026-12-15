@@ -87,9 +87,9 @@ bool CLandAnimal::NeighbourHasObject(unsigned encPos)
 int CLandAnimal::TargetDirection(unsigned target)
 {
     const game::map::MapPosition targetAt(static_cast<int>(target));
-    int ax = pos.FineX();
-    int ay = pos.FineY();
-    int tx = targetAt.FineX();
+    int ax = pos.X();
+    int ay = pos.Y();
+    int tx = targetAt.X();
     int ty = targetAt.y;   /* the target is unsigned, so its y word is not sign-extended */
     int dx = (tx < ax) ? -1 : ((tx > ax) ? 1 : 0);
     int dy = (ty < ay) ? -1 : ((ty > ay) ? 1 : 0);
@@ -131,8 +131,8 @@ bool CLandAnimal::Feasible(int x, int y)
 /* 0x4187B0 (thiscall, no arguments; ret 0): the feasibility of the animal's own cell, (x = (pos >> 4) & 0xFFF, y = pos >> 20) */
 bool CLandAnimal::FeasibleHere()
 {
-    int x = pos.CellX();
-    int y = pos.CellY();
+    int x = pos.BlockX();
+    int y = pos.BlockY();
     return Feasible(x, y);
 }
 
@@ -142,8 +142,8 @@ int CLandAnimal::ChooseFeasible()
 {
     SearchList list;
     SearchListClear(&list);
-    int ax = pos.CellX();
-    int ay = pos.CellY();
+    int ax = pos.BlockX();
+    int ay = pos.BlockY();
     for (int k = 0; k < 6; ++k) {
         int nx = SEARCH_DIR_PAIRS[2 * k] + ax;
         int ny = SEARCH_DIR_PAIRS[2 * k + 1] + ay;
@@ -259,8 +259,8 @@ int CLandAnimal::TargetSearch()
     if (list.count == 0) {
         /* three steps of the ring from the next direction: free cells are listed */
         int d = next;
-        int ax = pos.FineX();
-        int ay = pos.FineY();
+        int ax = pos.X();
+        int ay = pos.Y();
         for (int s = 0; s < 3; ++s) {
             d = (d == 5) ? 0 : d + 1;
             unsigned c = (unsigned)((ay + SEARCH_DIR_PAIRS[2 * d + 1]) * game::map::Landscape::Get().Size() + (ax + SEARCH_DIR_PAIRS[2 * d]));

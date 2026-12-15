@@ -54,7 +54,7 @@ static const char kWalkStateText[] = "### CWalkingBase::Walk(): STATE_EX_GOAL_CH
 /* the cell of a packed position (x in the low word, y in the high word): y * row width + x */
 game::map::CellIndex CWalking::CellOf(game::map::MapPosition at)
 {
-    return game::map::Landscape::Get().Fine(at);
+    return game::map::Landscape::Get().Index(at);
 }
 
 /* the virtual slots (the vtables differ in their overrides, so every call goes through the vtable) */
@@ -89,7 +89,7 @@ static bool WaypointNear(CWalking *w, game::map::MapPosition arg)
 {
     const game::map::MapPosition wpAt(w->waypoint);
     const game::map::MapPosition argAt(arg);
-    int d = game::map::HexDistance(wpAt.FineX() - argAt.FineX(), wpAt.FineY() - argAt.FineY());
+    int d = game::map::HexDistance(wpAt.X() - argAt.X(), wpAt.Y() - argAt.Y());
     if (d != 1)
         return false;
     const game::map::CellIndex cell = CWalking::CellOf(w->waypoint);
@@ -139,8 +139,8 @@ static bool WalkAway(CWalking *w, WalkFrame &f, int &ret)
 {
     const game::map::MapPosition wpAt(w->waypoint);
     const game::map::MapPosition argAt(f.arg);
-    int dx = wpAt.FineX() - argAt.FineX();
-    int dy = wpAt.FineY() - argAt.FineY();
+    int dx = wpAt.X() - argAt.X();
+    int dy = wpAt.Y() - argAt.Y();
     if (game::map::HexDistance(dx, dy) != 1) {
         w->SetState(9);                  /* 0x5240A1 */
         return false;
@@ -189,7 +189,7 @@ static bool State6(CWalking *w, WalkFrame &f, int &ret)
                else state 9 */
             const game::map::MapPosition goalAt(w->goal);
             const game::map::MapPosition argAt(f.arg);
-            int d = game::map::HexDistance(goalAt.FineX() - argAt.FineX(), goalAt.FineY() - argAt.FineY());
+            int d = game::map::HexDistance(goalAt.X() - argAt.X(), goalAt.Y() - argAt.Y());
             int t = ((w->stateFlags >> 13) & 1) != 0 && d <= 3;
             w->SetState(t ? 3 : 9);
             return false;
@@ -268,7 +268,7 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
             if (w->word44 >= 0) {        /* 0x524202: the distance of the argument from word44 */
                 const game::map::MapPosition wordAt(w->word44);
                 const game::map::MapPosition argAt(f.arg);
-                int d = game::map::HexDistance(argAt.FineX() - wordAt.FineX(), argAt.FineY() - wordAt.FineY());
+                int d = game::map::HexDistance(argAt.X() - wordAt.X(), argAt.Y() - wordAt.Y());
                 if (d > 2)
                     skipCount = true;    /* 0x52426D */
             }

@@ -195,7 +195,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         /* 0x45233F: the walk on: the position moves by the (x, y) offset of the role; then the distance check */
         MovingOf(settler).frame = 1;
         const game::map::MapPosition at(targetPos);
-        int newPos = game::map::MapPosition::Pack(at.FineX() + stepX, at.FineY() + stepY);
+        int newPos = game::map::MapPosition::Pack(at.X() + stepX, at.Y() + stepY);
         targetPos = newPos;
         game::roles::ISettlerRole::WalkSettler(settler, newPos, 0);
         state = 6;
@@ -204,8 +204,8 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         if (target3C != -1) {
             int threshold = ORIG_4B6D30(settler->byte20 & 0xF, target3C);
             game::map::MapPosition here(targetPos);
-            int dx = here.FineX() - settler->pos.FineX();
-            int dy = here.FineY() - settler->pos.FineY();
+            int dx = here.X() - settler->pos.X();
+            int dy = here.Y() - settler->pos.Y();
             if (S4R_HexDistance(dx, dy) <= threshold) {
                 ReleaseStep(settler);
                 return;
@@ -238,7 +238,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
         bool ok = false;
         if (target3C >= 0 && target3C < 8) {
             int kind = settler->byte20 >> 4;
-            ok = ORIG_4B6E50(kind, target3C, targetPos.FineX(), targetPos.FineY(), 0x10000000,
+            ok = ORIG_4B6E50(kind, target3C, targetPos.X(), targetPos.Y(), 0x10000000,
                              (int)settler->id) > 0;
         }
         target3C = -1;
@@ -246,8 +246,8 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
             MovingOf(settler).action = game::EntityAction::InPlace;
             settler->RegisterForLogicUpdate((int)(uint8_t)frames);
             game::map::MapPosition here(targetPos);
-            int dx = here.FineX() - settler->pos.FineX();
-            int dy = here.FineY() - settler->pos.FineY();
+            int dx = here.X() - settler->pos.X();
+            int dy = here.Y() - settler->pos.Y();
             MovingOf(settler).heading = static_cast<game::map::Heading>(ORIG_51BAC0(dx, dy));
         } else {
             game::roles::GoalTable::SendOwnGoal(settler);

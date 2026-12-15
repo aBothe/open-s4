@@ -174,8 +174,8 @@ void CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word22];
         if (obj != nullptr && obj->kind == game::simulation::ObjectKind::DecoObject &&
             *(reinterpret_cast<uint8_t *>(obj) + 0x44) == 0) {
-            int x = obj->pos.FineX();
-            int y = obj->pos.FineY();
+            int x = obj->pos.X();
+            int y = obj->pos.Y();
             int result = ((int (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
             game::simulation::CDecoObjects::Instance().SetCellMarks(x, y, obj->word0C, result);
         }

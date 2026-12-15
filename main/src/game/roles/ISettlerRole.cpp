@@ -280,8 +280,8 @@ void ISettlerRole::SetWord22(uint16_t value)
 bool ISettlerRole::FindCellNear(const game::simulation::ObjectBase *from, int index)
 {
     const map::MapPosition at = from->pos;
-    const int startX = (uint16_t)at.FineX();
-    const int startY = at.FineY();
+    const int startX = (uint16_t)at.X();
+    const int startY = at.Y();
     const int width = game::map::Landscape::Get().Size();
     const int low = *(const uint16_t *)(0x0066E5B8 + index * 4);
     const int high = *(const uint16_t *)(0x0066E5BE + index * 4);
@@ -406,7 +406,7 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
     if (targetPos != 0) {
         /* the cell index: the signed y times the map width, plus x (the low word) */
         game::map::MapPosition at(targetPos);
-        int cell = game::map::Landscape::Get().Fine(at);
+        int cell = game::map::Landscape::Get().Index(at);
         SETTLER_CELL_FLAGS[cell] &= 0xDF;
     }
 
@@ -545,8 +545,8 @@ void ISettlerRole::WalkStep(game::simulation::ObjectBase *settler)
         /* the chance: 100 always, else the roll must not be above the chance (IBuildingRole's ChanceHit) */
         if (rec.kind == 100 || !((int)rec.kind < crt_rand() % 100)) {
             game::map::MapPosition at(settler->pos);
-            int x = at.FineX();
-            int y = at.FineY();
+            int x = at.X();
+            int y = at.Y();
             void *view = ROLE_VIEW_OBJ;
             if (((uint8_t (CC_THISCALL *)(void *, int, int))VFUNC(view, 8))(view, x, y))
                 S4R_CSoundManager_PlaySoundFXAt(ROLE_SOUND(), (unsigned)rec.value, x, y, 0); /* 0x4F35F0 */
@@ -867,7 +867,7 @@ void ISettlerRole::BaseStepBody(game::simulation::ObjectBase *settler)
     duration = 9;
     if (settler->word0C == STEP_JOB_WALK_A || settler->word0C == STEP_JOB_WALK_B) {
         const game::map::MapPosition at(settler->pos);
-        const int cell = at.FineY() * game::map::Landscape::Get().Size() + (uint16_t)at.FineX();
+        const int cell = at.Y() * game::map::Landscape::Get().Size() + (uint16_t)at.X();
         const unsigned kind = SETTLER_STEP_CELLS[cell] & 7;
         if (kind == 1) {
             duration = 8;

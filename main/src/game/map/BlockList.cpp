@@ -40,7 +40,7 @@ void BlockList::Collect(int x, int y, int radius)
     for (int dy = -2; dy <= 2; ++dy) {
         for (int dx = -2; dx <= 2; ++dx) {
             const uint32_t bit = 1u << (5 + 5 * (dy + 2) + (dx + 2));
-            /* the fine offset of the block's centre from the position, in one axis */
+            /* the offset (in cells) of the block's centre from the position, in one axis */
             const int ox = dx == 0 ? fx : (dx > 0 ? dx * 16 : dx * 16 + 15);
             const int oy = dy == 0 ? fy : (dy > 0 ? dy * 16 : dy * 16 + 15);
             const int distance = game::map::HexDistance(ox - fx, oy - fy);

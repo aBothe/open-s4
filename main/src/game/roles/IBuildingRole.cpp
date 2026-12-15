@@ -52,8 +52,8 @@ bool ChanceHit(uint8_t chance)
 void PlaySoundAt(uint32_t id, int pos)
 {
     game::map::MapPosition at(pos);
-    int x = at.FineX();
-    int y = at.FineY();
+    int x = at.X();
+    int y = at.Y();
     S4R_CSoundManager_PlaySoundFXAt(ROLE_SOUND(), id, x, y, 0); /* 0x4F35F0, loop 0 */
 }
 

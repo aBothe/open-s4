@@ -47,7 +47,7 @@ void CVehicle::TakeDamage(int amount)
     void *sender = *(void **)((uint8_t *)manager + VEHICLE_EVENT_SENDER_OFFSET);
     /* seven arguments: the original pushes 0, 0, 0 and then the position words, the event and its first argument */
     ((void (CC_THISCALL *)(void *, int, int, int, int, int, int, int))VFUNC(sender, VEHICLE_EVENT_SEND_SLOT))(
-        sender, VEHICLE_ZERO_HEALTH_EVENT_ARG, VEHICLE_ZERO_HEALTH_EVENT, pos0.FineX(), pos0.FineY(), 0, 0, 0);
+        sender, VEHICLE_ZERO_HEALTH_EVENT_ARG, VEHICLE_ZERO_HEALTH_EVENT, pos0.X(), pos0.Y(), 0, 0, 0);
 }
 
 }

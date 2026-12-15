@@ -59,8 +59,8 @@ T &MHField(void *base, uint32_t offset)
 /* the cell index of a packed position (x low word, y high word) on the grid of 0x7D8948 */
 game::map::CellIndex PackedCell(game::map::MapPosition packed)
 {
-    /* fine coordinates, as the original (0x5065F1..0x506992) reads them: x = low word, y = high word, no shift */
-    return game::map::FineIndex(packed);
+    /* whole cells, as the original (0x5065F1..0x506992) reads them: x = low word, y = high word, no shift */
+    return game::map::PositionIndex(packed);
 }
 
 } /* namespace */

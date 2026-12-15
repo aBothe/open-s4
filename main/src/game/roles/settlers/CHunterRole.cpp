@@ -65,8 +65,8 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
 
         /* the cell of the role loses the bit (the cell byte at mapFlags[y * size + x]) */
         game::map::MapPosition at(targetPos);
-        unsigned x = at.FineX();
-        int y = at.FineY();
+        unsigned x = at.X();
+        int y = at.Y();
         uint8_t *cell = ROLE_MAP_FLAGS + (unsigned)(ROLE_MAP_SIZE * y) + x;
         *cell &= ROLE_CELL_BIT_RELEASE;
 
@@ -98,8 +98,8 @@ void CHunterRole::HandleEvent(game::simulation::ObjectBase *settler, RoleEvent *
 __attribute__((always_inline)) void CHunterRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     if (byte2C != 0) {
-        int x = settler->pos.FineX();
-        int y = settler->pos.FineY();
+        int x = settler->pos.X();
+        int y = settler->pos.Y();
         game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)byte2C, 1);
     }
     ReleaseBase(settler, value);

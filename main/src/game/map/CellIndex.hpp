@@ -34,23 +34,16 @@ inline CellIndex GridIndex(uint32_t x, uint32_t y)
     return GridIndex(x, y, CellStride());
 }
 
-/* the index on the FINE grid of a packed position: y and x are the fine coordinates (the low and high words, no shift). The
-   original's AI code does this (0x5065F1..0x506992 and the suicide mission's FindTarget), so it is kept for those callers. */
-inline CellIndex FineIndex(MapPosition p, uint32_t stride)
+/* the index of the cell at a position (whole cells: the low and high words, no shift): y * stride + x. The AI code does this
+   (0x5065F1..0x506992 and the suicide mission's FindTarget). */
+inline CellIndex PositionIndex(MapPosition p, uint32_t stride)
 {
-    return GridIndex(p.FineX(), p.FineY(), stride);
+    return GridIndex(p.X(), p.Y(), stride);
 }
 
-inline CellIndex FineIndex(MapPosition p)
+inline CellIndex PositionIndex(MapPosition p)
 {
-    return FineIndex(p, CellStride());
-}
-
-/* the index of a CELL from the position: the cell coordinates (fine >> 4) and the map width. This is the transition from a
-   MapPosition to a CellIndex for callers that work on cells. */
-inline CellIndex CellIndexOf(MapPosition p, int width)
-{
-    return GridIndex(p.CellX(), p.CellY(), static_cast<uint32_t>(width));
+    return PositionIndex(p, CellStride());
 }
 
 } /* namespace game::map */

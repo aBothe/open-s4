@@ -7,7 +7,7 @@
 
    The original works with a 5 x 5 window of blocks around the position's block (dx and dy from -2 to 2). A block is
    skipped when it is outside the map (the map width in blocks is used for the rows too, the map is square) or when its
-   centre is farther than the radius (game::map::HexDistance of the fine offsets of the block and the position). The window is
+   centre is farther than the radius (game::map::HexDistance of the cell offsets of the block and the position). The window is
    scanned in the order dy outer, dx inner; the found blocks keep that order.
 
    The name is a guess from the use. */

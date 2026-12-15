@@ -7,7 +7,7 @@
  * Tables of the map (not owned here): the tile positions (20 bytes per tile, the packed position is the first dword at
  * 0x904100), the tile flags (0x9040F8), the tile-level bits (0x832829, one byte per 2 cells), the cell pointer at 0x81FE0C,
  * the tile-table words at 0x820324 and the mode values at 0x81FE28 and 0x81FE30. The packed position is x (low word) and
- * y (high word, signed); the table index of a position is CellX() + (CellY() << 6), see LevelIndex.
+ * y (high word, signed); the table index of a position is BlockX() + (BlockY() << 6), see LevelIndex.
  */
 #include "s4.h"
 #include "game/map/MapPosition.hpp"
@@ -34,12 +34,12 @@ inline uint32_t TileFlags(unsigned tile)
     return *reinterpret_cast<uint32_t *>(0x009040F8 + tile * 20);
 }
 
-/* the position's cell index in the level-bit table: CellX() plus CellY() times 64 (the x part is bits 4..15 of the
+/* the position's cell index in the level-bit table: BlockX() plus BlockY() times 64 (the x part is bits 4..15 of the
    packed position, the signed y part bits 20 and up) */
 inline uint32_t LevelIndex(game::map::MapPosition pos)
 {
-    uint32_t edx = static_cast<uint32_t>(pos.CellX());
-    uint32_t ecx = static_cast<uint32_t>(pos.CellY()) << 6;
+    uint32_t edx = static_cast<uint32_t>(pos.BlockX());
+    uint32_t ecx = static_cast<uint32_t>(pos.BlockY()) << 6;
     return edx + ecx;
 }
 
@@ -56,8 +56,8 @@ int TileDistance(unsigned a, unsigned b)
     uint32_t shift = ((TileFlags(b) >> 30) & 1) + 1;
     const game::map::MapPosition posA = TilePos(a);
     const game::map::MapPosition posB = TilePos(b);
-    int dx = posB.FineX() - posA.FineX();
-    int dy = posB.FineY() - posA.FineY();
+    int dx = posB.X() - posA.X();
+    int dy = posB.Y() - posA.Y();
     int d = game::map::HexDistance(dx, dy);
     int r = d << (shift & 31);
     if (r > 1)

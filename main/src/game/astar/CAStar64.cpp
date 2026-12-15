@@ -66,10 +66,10 @@ bool CAStar64::SetupWindow(game::map::MapPosition start, game::map::MapPosition 
 {
     const unsigned startRaw = start;
     const unsigned goalRaw = goal;
-    int sx = start.FineX();
-    int gx = goal.FineX();
-    int sy = start.FineY();
-    int gy = goal.FineY();
+    int sx = start.X();
+    int gx = goal.X();
+    int sy = start.Y();
+    int gy = goal.Y();
     int dx = gx - sx;
     int dy = gy - sy;
     int adx = dx < 0 ? -dx : dx;

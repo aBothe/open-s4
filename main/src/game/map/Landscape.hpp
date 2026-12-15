@@ -86,17 +86,11 @@ public:
         return *reinterpret_cast<const uint32_t *>(territories + TerritoryIndex()[cell] * 0x14) & 0xF;
     }
 
-    /* the index of the CELL a position lies in: the cell coordinates (fine >> 4), row-major with the map width */
-    map::CellIndex Cell(map::MapPosition p) const
+    /* the index of the cell at a position: y * the map width + x (the position is in whole cells). This is what the walker and the
+       role code compute as y * width + x. */
+    map::CellIndex Index(map::MapPosition p) const
     {
-        return map::GridIndex(static_cast<uint32_t>(p.CellX()), static_cast<uint32_t>(p.CellY()), static_cast<uint32_t>(Size()));
-    }
-
-    /* the index on the FINE grid of a position: the fine coordinates with no shift, row-major with the map width. This is what
-       the walker and the role code compute as y * width + x on the fine values. */
-    map::CellIndex Fine(map::MapPosition p) const
-    {
-        return map::GridIndex(static_cast<uint32_t>(p.FineX()), static_cast<uint32_t>(p.FineY()), static_cast<uint32_t>(Size()));
+        return map::GridIndex(static_cast<uint32_t>(p.X()), static_cast<uint32_t>(p.Y()), static_cast<uint32_t>(Size()));
     }
 };
 

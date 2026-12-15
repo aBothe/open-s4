@@ -204,8 +204,8 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
             if (head != nullptr) {
                 const uint32_t id = *reinterpret_cast<uint16_t *>(head);
                 const game::map::MapPosition packed = game::ai::ObjectPackedPosition(id);
-                int32_t x = packed.FineX();
-                int32_t y = packed.FineY();
+                int32_t x = packed.X();
+                int32_t y = packed.Y();
                 if (FUN_00506010_Refresh(this, &x, &y)) {
                     this->cacheX = x;
                     this->cacheY = y;

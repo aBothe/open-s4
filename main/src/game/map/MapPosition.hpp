@@ -1,10 +1,13 @@
-/* game/map/MapPosition.hpp - a map position of an object (the +0x18 `pos` of ObjectBase and ObjectProperties, and the goal of a walker).
-   Layout, verified in the game (Romans 1, the walker registry's log, and the original registry's shifts 0x525E0B, 0x525E0E, 0x525E11):
-   the position is two 16-bit fine coordinates in units of 1/16 cell. x is the low word and y the high word. The cell is the
-   upper 12 bits of each word (x >> 4, y >> 4) and the low 4 bits are the sub-cell offset (x & 0xF, y & 0xF). There are no flags in it.
-   The int value is (y << 16) + x, which is how the writers pack it (CSettler, CPile, CBuilding, the spiral of CWalking).
-   The conversions to and from int are implicit for now, so existing code that still reads the position as an int compiles unchanged;
-   the bit operations on the int are to be replaced by these accessors one file at a time. */
+/* game/map/MapPosition.hpp - a position on the map in WHOLE CELLS, packed into one dword: x in the low word, y in the high word
+   (the +0x18 `pos` of ObjectBase and ObjectProperties, the goal of a walker, the keys of the AI's vectors).
+   Checked in the game (Romans 1 on a 448-wide map: 653 objects, the largest x at +0x18 is 324; dark-test, 256 wide: 121 objects,
+   the largest x is 209; settlers, buildings and every other kind alike): x and y are the cell numbers themselves, so the index of the
+   cell is y * the map width + x (Landscape::Index). They are NOT 1/16 cell fine coordinates, as this header first said.
+   The bits 4..15 of each word (x >> 4, y >> 4) are the BLOCK the cell lies in, a block being 16 by 16 cells (the 64 x 64 grids of the
+   walker registry, the level-bit table and the AI's sector table are indexed by block), and the low 4 bits are the cell inside its
+   block. There are no flags in the dword. The int value is (y << 16) + x, which is how the writers pack it (CSettler, CPile,
+   CBuilding, the spiral of CWalking). The conversions to and from int are implicit for now, so existing code that still reads the
+   position as an int compiles unchanged. */
 #ifndef S4R_GAME_MAPPOSITION_HPP
 #define S4R_GAME_MAPPOSITION_HPP
 
@@ -16,8 +19,8 @@ namespace game::map {
 /* alignas(4): the original's position is an int, so the struct keeps its 4-byte alignment (the neighbouring words of ObjectProperties
    depend on it: the size is 0x24) */
 struct alignas(4) MapPosition {
-    uint16_t x; /* the fine x: cell x in bits 4..15, sub-cell x in bits 0..3 */
-    uint16_t y; /* the fine y: cell y in bits 4..15 of the word, sub-cell y in bits 0..3 */
+    uint16_t x; /* the cell x (block x in bits 4..15, the cell inside the block in bits 0..3) */
+    uint16_t y; /* the cell y (the same split) */
 
     MapPosition() : x(0), y(0) {}
     MapPosition(int raw) : x(static_cast<uint16_t>(static_cast<uint32_t>(raw) & 0xFFFFu)),
@@ -32,18 +35,18 @@ struct alignas(4) MapPosition {
         return MapPosition(static_cast<int>(static_cast<uint32_t>(static_cast<int>(*this)) + delta));
     }
 
-    /* the fine coordinates as the original reads them: x is `pos & 0xFFFF` (unsigned), y is `pos >> 16` (an arithmetic shift, signed) */
-    int FineX() const { return x; }
-    int FineY() const { return static_cast<int16_t>(y); }
+    /* the cell coordinates as the original reads them: x is `pos & 0xFFFF` (unsigned), y is `pos >> 16` (an arithmetic shift, signed) */
+    int X() const { return x; }
+    int Y() const { return static_cast<int16_t>(y); }
 
-    /* the cell (12 bits of each word) and the sub-cell offset (4 bits). CellY is signed like the original's `pos >> 20`
-       (an arithmetic shift of the packed int), so a y word with bit 15 set gives the same negative value. */
-    int CellX() const { return static_cast<int>(x >> 4); }
-    int CellY() const { return static_cast<int16_t>(y) >> 4; }
-    unsigned SubX() const { return x & 0xF; }
-    unsigned SubY() const { return y & 0xF; }
+    /* the block of 16 by 16 cells the cell lies in (12 bits of each word) and the cell inside the block (4 bits). BlockY is signed
+       like the original's `pos >> 20` (an arithmetic shift of the packed int), so a y word with bit 15 set gives the same negative
+       value. */
+    int BlockX() const { return static_cast<int>(x >> 4); }
+    int BlockY() const { return static_cast<int16_t>(y) >> 4; }
+    unsigned InBlockX() const { return x & 0xF; }
+    unsigned InBlockY() const { return y & 0xF; }
 
-    /* the position of a cell's centre-less origin (sub-cell 0) */
     /* packs (x, y) into the position exactly as the writers' arithmetic does: the int (y << 16) + x, so a negative x borrows
        from the high word the same way. Use this where the original writes (y << 16) + x. */
     static MapPosition Pack(int x, int y)
@@ -57,11 +60,12 @@ struct alignas(4) MapPosition {
         return MapPosition(-1);
     }
 
-    static MapPosition FromCell(unsigned cellX, unsigned cellY)
+    /* the first cell of a block (the cell inside the block 0, 0) */
+    static MapPosition FromBlock(unsigned blockX, unsigned blockY)
     {
         MapPosition p;
-        p.x = static_cast<uint16_t>(cellX << 4);
-        p.y = static_cast<uint16_t>(cellY << 4);
+        p.x = static_cast<uint16_t>(blockX << 4);
+        p.y = static_cast<uint16_t>(blockY << 4);
         return p;
     }
 };

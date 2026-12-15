@@ -9,7 +9,7 @@
 
 #include "msvc6.h"
 #include "util/DwordVector.hpp"
-#include "game/map/CellPosition.hpp"
+#include "game/map/MapPosition.hpp"
 #include "game/map/MapSector.hpp"
 
 #define VTBL_CAIDarkTribe ((const void *)0x005F5790)
@@ -50,7 +50,7 @@ public:
     uint8_t  pad04[4];             /* +0x04 */
     int32_t  width;                /* +0x08: the area's width (exclusive bound) */
     int32_t  height;               /* +0x0C: the area's height (exclusive bound) */
-    game::map::CellPosition position; /* +0x10: the cell position (y << 16 | x) the nearest search measures from */
+    game::map::MapPosition position; /* +0x10: the cell position (y << 16 | x) the nearest search measures from */
     uint8_t  pad14[8];             /* +0x14 */
     int32_t  cursor;               /* +0x1C: the nearest search's cursor in the search vector */
     uint32_t threshold;            /* +0x20: the nearest search's distance threshold */
@@ -82,8 +82,8 @@ public:
     bool HasMarkedNeighbour(int32_t x, int32_t y) const;             /* 0x5012D0 */
 
     /* the cell word and the records */
-    int32_t CellWordMinus1(game::map::CellPosition pos) const;                      /* 0x500330 */
-    bool CellHasWord(game::map::CellPosition pos) const;                            /* 0x500310 */
+    int32_t CellWordMinus1(game::map::MapPosition pos) const;                      /* 0x500330 */
+    bool CellHasWord(game::map::MapPosition pos) const;                            /* 0x500310 */
     void AppendRecord(const uint64_t *record);                       /* 0x500180 */
     bool SetRecord(int32_t index, const uint8_t *record);            /* 0x5001D0 */
     void RemoveRecord(int32_t index);                                /* 0x500260 */
@@ -112,7 +112,7 @@ public:
 private:
     uint32_t Slot2Search(uint32_t packed, util::DwordVector &vec);
     void VisitSetRecord(int32_t index, uint32_t key, uint16_t value);
-    bool VisitNeighbourMarked(game::map::CellPosition pos) const;
+    bool VisitNeighbourMarked(game::map::MapPosition pos) const;
     void VisitFlaggedInsert(uint32_t packed);
     void VisitNeighbours(uint32_t packed, uint32_t x, int32_t y);
     void RemoveListNodesWithId(uint32_t id);

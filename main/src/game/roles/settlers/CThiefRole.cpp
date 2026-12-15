@@ -255,7 +255,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
         else
             MovingOf(settler).frame = oldByte24;
         game::map::MapPosition at(targetPos);
-        int newPos = game::map::MapPosition::Pack(at.FineX() + stepX, at.FineY() + stepY);
+        int newPos = game::map::MapPosition::Pack(at.X() + stepX, at.Y() + stepY);
         targetPos = newPos;
         game::roles::ISettlerRole::WalkSettler(settler, newPos, 0);
         state = 6;
@@ -282,7 +282,7 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
             if (oldWord26 != MovingOf(settler).gfxJob || MovingOf(settler).frame >= (uint8_t)frames)
                 MovingOf(settler).frame = 1;
             game::map::MapPosition at(targetPos);
-            int newPos = game::map::MapPosition::Pack(at.FineX() + stepX, at.FineY() + stepY);
+            int newPos = game::map::MapPosition::Pack(at.X() + stepX, at.Y() + stepY);
             targetPos = newPos;
             game::roles::ISettlerRole::WalkSettler(settler, newPos, 0x1000);
             state = 6;
@@ -329,8 +329,8 @@ void CThiefRole::LogicStep(game::simulation::ObjectBase *settler)
             return;
         }
         game::simulation::ObjectBase *obj = CObjectList::Instance()[word14];
-        int dx = obj->pos.FineX() - settler->pos.FineX();
-        int dy = obj->pos.FineY() - settler->pos.FineY();
+        int dx = obj->pos.X() - settler->pos.X();
+        int dy = obj->pos.Y() - settler->pos.Y();
         MovingOf(settler).heading = game::map::HexDirection(dx, dy);
         MovingOf(settler).action = game::EntityAction::InPlace;
         settler->RegisterForLogicUpdate(HalfOfByte6Thief((int8_t)duration) - 1);
@@ -381,8 +381,8 @@ void CThiefRole::LogicUpdate(game::simulation::ObjectBase *settler)
             return;
         }
         /* the carry is deposited at the settler's position (the same call as the release), the settler's value is half - 1 */
-        int x = settler->pos.FineX();
-        int y = settler->pos.FineY();
+        int x = settler->pos.X();
+        int y = settler->pos.Y();
         game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)carry40, 1);
         S4R_ObjectBase_RegisterForLogicUpdate(reinterpret_cast<game::simulation::ObjectBase *>(settler), half - 1);
         carry40 = 0;
@@ -447,8 +447,8 @@ void CThiefRole::AdjustWalkValue(game::simulation::ObjectBase *settler)
 bool CThiefRole::CellOfOwnerTeam(game::simulation::ObjectBase *settler, game::map::MapPosition pos)
 {
     int width = game::map::Landscape::Get().Size();
-    int x = pos.FineX();
-    int y = pos.FineY();
+    int x = pos.X();
+    int y = pos.Y();
     int cell = y * width + x;
     uint16_t record = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
     uint32_t flags = *reinterpret_cast<uint32_t *>(0x009040F8 + record * 20);
@@ -463,8 +463,8 @@ bool CThiefRole::Release(game::simulation::ObjectBase *settler, int value)
 {
     (void)value;
     if (carry40 != 0) {
-        int x = settler->pos.FineX();
-        int y = settler->pos.FineY();
+        int x = settler->pos.X();
+        int y = settler->pos.Y();
         game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)carry40, 1);
         carry40 = 0;
     }
@@ -657,7 +657,7 @@ void CThiefRole_Event17(CThiefRole *self, game::simulation::ObjectBase *settler,
             return;
         }
     } else if (self->carry40 != 0) {
-        game::simulation::CPileManager::Instance()->DepositNear(settler->pos.FineX(), settler->pos.FineY(), self->carry40, 1);
+        game::simulation::CPileManager::Instance()->DepositNear(settler->pos.X(), settler->pos.Y(), self->carry40, 1);
         self->carry40 = 0;
     }
     SendGoal(settler, 0xE1);

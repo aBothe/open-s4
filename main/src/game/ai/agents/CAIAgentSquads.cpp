@@ -461,8 +461,8 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
                 if (e.flags & 3)
                     continue;
                 const game::map::MapPosition pi = game::ai::ObjectPackedPosition(e.id);
-                int32_t dHi = pi.FineY() - posC.FineY();
-                int32_t dLo = pi.FineX() - posC.FineX();
+                int32_t dHi = pi.Y() - posC.Y();
+                int32_t dLo = pi.X() - posC.X();
                 if (FUN_005080A0_Distance(dLo, dHi) >= 100)
                     continue;
                 const uint32_t draw = AIRandom().Next();

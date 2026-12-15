@@ -173,8 +173,8 @@ int CWalking::Scan(game::map::MapPosition pos, int b)
 {
     const int W = game::map::Landscape::Get().Size();
     game::map::MapPosition at(pos);
-    int x0 = at.FineX();
-    int y0 = at.FineY();                                  /* signed: the original's sar */
+    int x0 = at.X();
+    int y0 = at.Y();                                  /* signed: the original's sar */
     int cell0 = y0 * W + x0;
 
     /* the six neighbours (0x524738 to 0x5247C3) */

@@ -101,7 +101,7 @@ public:
             uint16_t  word0C;     /* +0x0C */
             int       field10;    /* +0x10 */
             int       field14;    /* +0x14 */
-            map::MapPosition pos;      /* +0x18: the fine position (game/MapPosition.hpp) */
+            map::MapPosition pos;      /* +0x18: the position in whole cells (game/map/MapPosition.hpp) */
             uint32_t  field1C;    /* +0x1C: 0xFFFF when not listed */
             uint8_t   byte20;     /* +0x20 */
             /* +0x21: health. A unit's current health. Settlers are capped by the per-type table at 0x72E14A (the

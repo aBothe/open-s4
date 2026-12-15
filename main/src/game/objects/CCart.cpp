@@ -228,8 +228,8 @@ uint8_t CCart::HasWork() const
    eight are deposited around the cart's position (the low word x, the high word y) and removed from the slots. */
 void CCart::ReleaseCargo()
 {
-    const int x = pos.FineX();  /* the low word (and 0xFFFF) */
-    const int y = pos.FineY();  /* the high word, signed (sar 16) */
+    const int x = pos.X();  /* the low word (and 0xFFFF) */
+    const int y = pos.Y();  /* the high word, signed (sar 16) */
     for (int kind = 0; kind < kCargoKindCount; kind++) {
         int count = CountGoods(kind);
         while (count != 0) {
@@ -335,8 +335,8 @@ void CCart::RefreshSectorLink()
         x = field12C & 0xFFFF;
         y = field12C >> 16;
     } else {
-        x = pos.FineX();
-        y = pos.FineY();
+        x = pos.X();
+        y = pos.Y();
     }
     const int32_t index = game::map::Landscape::Get().Size() * y + x;
     const uint16_t slotAtXY = CELL_SLOT_INDEX[index];
@@ -445,8 +445,8 @@ static int HexStepPosition(int pos, game::map::Heading heading)
     const int dx = step[0];
     const int dy = step[1];
     const game::map::MapPosition at(pos);
-    const int lo = at.FineX();
-    const int hi = at.FineY();
+    const int lo = at.X();
+    const int hi = at.Y();
     uint32_t value = (uint32_t)(hi + dy) << 16;
     value += (uint32_t)(lo + dx);
     return (int)value;
@@ -483,8 +483,8 @@ bool CCart::DepositGarrisonPlans()
                 if (chunk > 8)
                     chunk = 8;
                 const game::map::MapPosition at(pos);
-                const int x = at.FineX();
-                const int y = at.FineY();
+                const int x = at.X();
+                const int y = at.Y();
                 game::simulation::CPileManager::Instance()->DepositNear(x, y, (int)plan.word1, chunk); /* 0x41B6F0 */
                 done += chunk;
             }

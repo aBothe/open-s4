@@ -168,8 +168,8 @@ int CC_FASTCALL PathBudgetConstruct(uint8_t *cand, uint8_t *out)
     while (edi != start) {
         const game::map::MapPosition pos = TilePosAt(edi);
         const game::map::MapPosition goalAt(static_cast<int>(goalPos));
-        int dx = pos.FineX() - goalAt.FineX();
-        int dy = pos.FineY() - goalAt.FineY();
+        int dx = pos.X() - goalAt.X();
+        int dy = pos.Y() - goalAt.Y();
         budget += static_cast<uint32_t>(game::map::HexDistance(dx, dy));
         if (static_cast<int>(budget) > 0x28) {
             budget = 0;

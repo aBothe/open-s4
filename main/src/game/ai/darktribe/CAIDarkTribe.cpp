@@ -18,7 +18,7 @@
 #include "s4.h"
 #include "game/ai/darktribe/CAIDarkTribe.hpp"
 #include "game/map/CellIndex.hpp"
-#include "game/map/CellPosition.hpp"
+#include "game/map/MapPosition.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/HexOffset.hpp"
 #include "game/map/MapSector.hpp"
@@ -35,7 +35,7 @@ namespace {
 /* the cell index of a packed key (x in the low word, y in the high word) */
 game::map::CellIndex CellOf(uint32_t key)
 {
-    const game::map::CellPosition p(key);
+    const game::map::MapPosition p(static_cast<int>(key));
     return game::map::CellIndex((static_cast<uint32_t>(p.Y()) << 6) + static_cast<uint32_t>(p.X()));
 }
 
@@ -226,7 +226,7 @@ int32_t CAIDarkTribe::NearestEntry()
     /* the element at index i (0 outside the vector), measured from (x, y) */
     auto distanceAt = [&](int32_t i) -> int32_t {
         uint32_t elem = (i >= 0 && i < count) ? vec.first[i] : 0;
-        const game::map::CellPosition e(elem);
+        const game::map::MapPosition e(static_cast<int>(elem));
         int32_t ex = e.X();
         int32_t ey = e.Y();
         return S4R_HexDistance(x - ex, y - ey);
@@ -405,14 +405,14 @@ bool CAIDarkTribe::IsNeighbourOffset(int32_t x, int32_t y, int32_t tx, int32_t t
 
 /* 0x500330: the cell word at pos minus 1. pos packs x in its low word and y in its high word, the cell is (y << 6) + x (a stored
  * 0 gives -1). */
-int32_t CAIDarkTribe::CellWordMinus1(game::map::CellPosition pos) const
+int32_t CAIDarkTribe::CellWordMinus1(game::map::MapPosition pos) const
 {
     const game::map::CellIndex cell((static_cast<uint32_t>(pos.Y()) << 6) + static_cast<uint32_t>(pos.X()));
     return static_cast<int32_t>(static_cast<uint32_t>(cellWords[cell]) - 1u);
 }
 
 /* 0x500310: true when the cell word at pos (CellWordMinus1) is not -1, i.e. the cell has a stored value */
-bool CAIDarkTribe::CellHasWord(game::map::CellPosition pos) const
+bool CAIDarkTribe::CellHasWord(game::map::MapPosition pos) const
 {
     return CellWordMinus1(pos) != -1;
 }
@@ -529,7 +529,7 @@ void CAIDarkTribe::VisitSetRecord(int32_t index, uint32_t key, uint16_t value)
 }
 
 /* true when the record at the cell word of pos has value word 1 or 2 (0x4FFC90's neighbour probes; -1 and out of range give false) */
-bool CAIDarkTribe::VisitNeighbourMarked(game::map::CellPosition pos) const
+bool CAIDarkTribe::VisitNeighbourMarked(game::map::MapPosition pos) const
 {
     const int32_t index = CellWordMinus1(pos);
     if (index < 0)
@@ -561,7 +561,7 @@ void CAIDarkTribe::VisitFlaggedInsert(uint32_t packed)
  * with its count plus one in the slot table */
 void CAIDarkTribe::VisitNeighbours(uint32_t packed, uint32_t x, int32_t y)
 {
-    const int32_t index = CellWordMinus1(game::map::CellPosition(packed));
+    const int32_t index = CellWordMinus1(game::map::MapPosition(static_cast<int>(packed)));
     if (index == -1)
         return;
     uint32_t key = 0;
@@ -572,8 +572,8 @@ void CAIDarkTribe::VisitNeighbours(uint32_t packed, uint32_t x, int32_t y)
     }
     if (static_cast<uint16_t>(value) != 0)
         return;
-    const bool upFlag = y > 0 && VisitNeighbourMarked(game::map::CellPosition::Pack(static_cast<int32_t>(x), y - 1));
-    const bool downFlag = y < height && VisitNeighbourMarked(game::map::CellPosition::Pack(static_cast<int32_t>(x), y + 1));
+    const bool upFlag = y > 0 && VisitNeighbourMarked(game::map::MapPosition::Pack(static_cast<int32_t>(x), y - 1));
+    const bool downFlag = y < height && VisitNeighbourMarked(game::map::MapPosition::Pack(static_cast<int32_t>(x), y + 1));
     if (upFlag) {
         VisitSetRecord(index, key, 4);
         return;
@@ -596,7 +596,7 @@ void CAIDarkTribe::VisitNeighbours(uint32_t packed, uint32_t x, int32_t y)
  * branch above. The original's callers do not read a result. */
 void CAIDarkTribe::VisitCell(uint32_t packed)
 {
-    const game::map::CellPosition at(packed);
+    const game::map::MapPosition at(static_cast<int>(packed));
     const uint32_t x = static_cast<uint32_t>(at.X());
     const int32_t y = at.Y();
     if (static_cast<int32_t>(x) >= width || y < 0 || y >= height)
@@ -635,7 +635,7 @@ void CAIDarkTribe::VisitCell(uint32_t packed)
  * Its return value is read only at that exit. The out-record writes of the original land in its own locals and are dead. */
 uint64_t CAIDarkTribe::VisitFlagged(uint32_t packed, uint32_t flagArg)
 {
-    const game::map::CellPosition at(packed);
+    const game::map::MapPosition at(static_cast<int>(packed));
     const int32_t x = at.X();
     const int32_t y = at.Y();
     if (x >= width || y < 0 || y >= height)
@@ -688,7 +688,7 @@ uint64_t CAIDarkTribe::VisitFlagged(uint32_t packed, uint32_t flagArg)
 
     /* the word of the cell below (x, y + 1) gives the index of the record to return */
     const uint32_t below = (static_cast<uint32_t>(y + 1) << 16) + static_cast<uint32_t>(x);
-    const int32_t t = CellWordMinus1(game::map::CellPosition(below));
+    const int32_t t = CellWordMinus1(game::map::MapPosition(static_cast<int>(below)));
     if (t < 0)
         return 0;
     const uint32_t begin = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(records.first));
@@ -710,7 +710,7 @@ uint64_t CAIDarkTribe::VisitFlagged(uint32_t packed, uint32_t flagArg)
  *     loop continues. The result is 0 when nothing matched. */
 uint32_t CAIDarkTribe::Slot2Search(uint32_t packed, util::DwordVector &vec)
 {
-    const game::map::CellPosition at(packed);
+    const game::map::MapPosition at(static_cast<int>(packed));
     const uint32_t x = static_cast<uint32_t>(at.X());
     const int32_t y = at.Y();
     const int32_t cx = static_cast<int32_t>(x) >> 4;
@@ -722,7 +722,7 @@ uint32_t CAIDarkTribe::Slot2Search(uint32_t packed, util::DwordVector &vec)
         const int32_t count = list.count;
         for (int32_t i = 0; i < count; ++i) {
             const uint32_t id = ListIdAt(i);
-            const game::map::CellPosition t(id);
+            const game::map::MapPosition t(static_cast<int>(id));
             const uint32_t tx = static_cast<uint32_t>(t.X());
             const int32_t ty = t.Y();
             const uint32_t tblock = (static_cast<uint32_t>(ty >> 4) << 16) + (tx >> 4);
@@ -735,7 +735,7 @@ uint32_t CAIDarkTribe::Slot2Search(uint32_t packed, util::DwordVector &vec)
     if (EntryByteSum(cell) != 0 && ScanBlockCells(static_cast<uint32_t>(cx), static_cast<uint32_t>(cy), &vec)) {
         for (uint32_t *p = vec.first; p != nullptr && p != vec.last; ++p) {
             const uint32_t cand = *p;
-            if (IsNeighbourOffset(xi, y, game::map::CellPosition(cand).X(), game::map::CellPosition(cand).Y()))
+            if (IsNeighbourOffset(xi, y, game::map::MapPosition(static_cast<int>(cand)).X(), game::map::MapPosition(static_cast<int>(cand)).Y()))
                 return cand;
         }
     }
@@ -746,7 +746,7 @@ uint32_t CAIDarkTribe::Slot2Search(uint32_t packed, util::DwordVector &vec)
     const int32_t blockCount = begin ? static_cast<int32_t>(blocks.last - begin) : 0;
     for (int32_t i = 0; i < blockCount; ++i) {
         const uint32_t b = begin[i];
-        const game::map::CellPosition bp(b);
+        const game::map::MapPosition bp(static_cast<int>(b));
         const uint32_t bx = static_cast<uint32_t>(bp.X());
         const int32_t by = bp.Y();
         if (!IsNeighbourOffset(cx, cy, static_cast<int32_t>(bx), by))
@@ -759,7 +759,7 @@ uint32_t CAIDarkTribe::Slot2Search(uint32_t packed, util::DwordVector &vec)
         bool hit = false;
         for (uint32_t *p = vec.first; p != nullptr && p != vec.last; ++p) {
             const uint32_t cand = *p;
-            if (IsNeighbourOffset(xi, y, game::map::CellPosition(cand).X(), game::map::CellPosition(cand).Y())) {
+            if (IsNeighbourOffset(xi, y, game::map::MapPosition(static_cast<int>(cand)).X(), game::map::MapPosition(static_cast<int>(cand)).Y())) {
                 ret = cand;
                 found = true;
                 hit = true;
@@ -942,8 +942,8 @@ bool CC_STDCALL S4R_CAIDarkTribe_ScanBlockCells_500AA0(uint32_t a1, uint32_t blo
     return CAIDarkTribe::ScanBlockCells(blockX, blockY, vec);
 }
 
-int32_t CC_STDCALL S4R_CAIDarkTribe_CellWordMinus1_500330(void *self, uint32_t pos) { return Tribe(self)->CellWordMinus1(game::map::CellPosition(pos)); }
-bool CC_STDCALL S4R_CAIDarkTribe_CellHasWord_500310(void *self, uint32_t pos) { return Tribe(self)->CellHasWord(game::map::CellPosition(pos)); }
+int32_t CC_STDCALL S4R_CAIDarkTribe_CellWordMinus1_500330(void *self, uint32_t pos) { return Tribe(self)->CellWordMinus1(game::map::MapPosition(static_cast<int>(pos))); }
+bool CC_STDCALL S4R_CAIDarkTribe_CellHasWord_500310(void *self, uint32_t pos) { return Tribe(self)->CellHasWord(game::map::MapPosition(static_cast<int>(pos))); }
 uint32_t CC_THISCALL S4R_CAIDarkTribe_RecordCount_501640(CAIDarkTribe::CellRecordVector *self) { return CAIDarkTribe::RecordCount(self); }
 void CC_STDCALL S4R_CAIDarkTribe_RemoveKeyed_500640(void *self, uint32_t key) { Tribe(self)->RemoveKeyed(key); }
 bool CC_STDCALL S4R_CAIDarkTribe_SetRecord_5001D0(void *self, int32_t index, const uint8_t *record) { return Tribe(self)->SetRecord(index, record); }

@@ -85,8 +85,8 @@ bool CLandAnimal::ScanPlayers()
             mask = (mask << 1) | (playerRace != race ? 1u : 0u);
         }
     }
-    int x = pos.FineX();
-    int y = pos.FineY();
+    int x = pos.X();
+    int y = pos.Y();
     int result = ANIMAL_SEARCH_CELL(x, y, kind->searchRad, 0xFF, (int)mask);
     field9C = result;
     return result != -1;

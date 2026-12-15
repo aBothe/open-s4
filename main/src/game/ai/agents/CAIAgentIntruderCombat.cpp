@@ -193,7 +193,7 @@ void CAIAgentIntruderCombat::SendToFreePlace(uint32_t id)
     const game::map::MapPosition pos = game::ai::ObjectPackedPosition(id);
     int32_t searchOut[2] = {0, 0};
     int32_t mask = (1 << (playerId & 0x1F)) >> 1;
-    FUN_0051DA40_Search(searchOut, pos.FineX(), pos.FineY(), 0x20, mask);
+    FUN_0051DA40_Search(searchOut, pos.X(), pos.Y(), 0x20, mask);
     if (searchOut[0] > 0) {
         uint32_t found = FUN_00508AB0_Pos(searchOut[0]);
         x = found & 0xFFFF;
@@ -253,8 +253,8 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
 
     do {
         const game::map::MapPosition pos = game::ai::ObjectPackedPosition(unitId);
-        int32_t x = pos.FineX();
-        int32_t y = pos.FineY();
+        int32_t x = pos.X();
+        int32_t y = pos.Y();
         if (FUN_0051DD10_Check(playerId, x, y) >= 0) {
             /* the nearest slot without a flag (best, bestDist); a slot whose flag is the unit's id ends the loop */
             uint32_t best = 0;
@@ -264,7 +264,7 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
             for (SAIIntruderSlot *slot = slots->head; slot; slot = slot->next) {
                 if (slot->flag == 0) {
                     const game::map::MapPosition slotPos = game::ai::ObjectPackedPosition(slot->id);
-                    int32_t dist = FUN_005080A0_Dist(x - slotPos.FineX(), y - slotPos.FineY());
+                    int32_t dist = FUN_005080A0_Dist(x - slotPos.X(), y - slotPos.Y());
                     if (dist < bestDist) {
                         bestDist = dist;
                         best = slot->id;
@@ -363,8 +363,8 @@ uint32_t CAIAgentIntruderCombat::Tick(uint32_t arg1, uint32_t arg2)
         bool handled = false;
         if (count != 0 && FUN_005082F0_IsEntry(count)) {
             const game::map::MapPosition pos = game::ai::ObjectPackedPosition(count);
-            int32_t x = pos.FineX();
-            int32_t y = pos.FineY();
+            int32_t x = pos.X();
+            int32_t y = pos.Y();
             if (FUN_0051DD10_Check(playerId, x, y) >= 0) {
                 FUN_005085F0_Place(entry->id, x, y, 1);
                 handled = true;

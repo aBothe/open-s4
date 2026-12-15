@@ -27,8 +27,8 @@ static void LifeSendRemoved(game::map::MapPosition pos)
 {
     void *logic = LIFE_LOGIC;
     void *sub = *(void **)((uint8_t *)logic + 0x24);
-    int x = pos.FineX();
-    int y = pos.FineY();
+    int x = pos.X();
+    int y = pos.Y();
     ((void (CC_THISCALL *)(void *, int, int, int, int, int, int, int))VFUNC(sub, 4))(sub, 0x40, 0x45, x, y, 0, 0, 0);
 }
 

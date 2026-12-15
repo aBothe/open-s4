@@ -112,8 +112,8 @@ void ReleaseRolePos(CPioneerRole *self)
 {
     if (self->targetPos != 0) {
         game::map::MapPosition at(self->targetPos);
-        unsigned x = at.FineX();
-        int y = at.FineY();
+        unsigned x = at.X();
+        int y = at.Y();
         uint8_t *cell = ROLE_MAP_FLAGS + (unsigned)(ROLE_MAP_SIZE * y) + x;
         *cell &= ROLE_CELL_BIT_RELEASE;
         self->targetPos = 0;
