@@ -434,6 +434,23 @@ bool CC_STDCALL S4R_CAIDarkTribe_IsNeighbourOffset_501410(uint32_t unusedA, int3
     return false;
 }
 
+/* 0x500330 (stdcall, ret 8): the cell word at pos minus 1. pos packs x in its low word and y in its high word, the cell is
+ * (y << 6) + x, and the word is read from the table at self+0x28 (a stored 0 gives -1). */
+int32_t CC_STDCALL S4R_CAIDarkTribe_CellWordMinus1_500330(void *self, uint32_t pos)
+{
+    const uint32_t x = pos & 0xFFFFu;
+    const int32_t y = static_cast<int32_t>(pos) >> 16;
+    const uint32_t cell = (static_cast<uint32_t>(y) << 6) + x;
+    const uint16_t *table = reinterpret_cast<const uint16_t *>(static_cast<const uint8_t *>(self) + 0x28);
+    return static_cast<int32_t>(static_cast<uint32_t>(table[cell]) - 1u);
+}
+
+/* 0x500310 (stdcall, ret 8): true when the cell word at pos (0x500330) is not -1, i.e. the cell has a stored value */
+bool CC_STDCALL S4R_CAIDarkTribe_CellHasWord_500310(void *self, uint32_t pos)
+{
+    return S4R_CAIDarkTribe_CellWordMinus1_500330(self, pos) != -1;
+}
+
 /* 0x500560 (stdcall, ret 8): the index of value in the dword vector at self+0x2058 (the vector's first is at +0x205C and its
  * last at +0x2060), -1 when absent or when the vector is empty. The search is the generic msvc6::Vector::IndexOf. */
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfVectorValue_500560(void *self, uint32_t value)

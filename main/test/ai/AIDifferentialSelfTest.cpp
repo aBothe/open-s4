@@ -399,6 +399,45 @@ static int TestVectorSearch500560()
     return mismatches;
 }
 
+/* the cell word 0x500330 (stdcall, self and a packed position; ret 8) and its bool wrapper 0x500310: random words over
+ * a small table, positions with x in 0..63 and y in 0..3 (inside the table), so the reads stay in the buffer */
+static int TestCellWord500330()
+{
+    using FnWord = int32_t(CC_STDCALL *)(void *, uint32_t);
+    using FnBool = uint8_t(CC_STDCALL *)(void *, uint32_t);
+    static const uint8_t bytes[5] = {0x8B, 0x44, 0x24, 0x08, 0x8B};
+    int mismatches = 0;
+    for (int t = 0; t < 200; ++t) {
+        uint8_t self[0x40 + 0x200 * 2];
+        memset(self, 0, sizeof self);
+        uint16_t *table = reinterpret_cast<uint16_t *>(self + 0x28);
+        for (int i = 0; i < 0x200; ++i)
+            table[i] = static_cast<uint16_t>(NextRandom() % 4u);
+        const uint32_t x = NextRandom() % 64u;
+        const uint32_t y = NextRandom() % 4u;
+        const uint32_t pos = (y << 16) | x;
+        const int32_t r = S4R_CAIDarkTribe_CellWordMinus1_500330(self, pos);
+        const int32_t rb = S4R_CAIDarkTribe_CellHasWord_500310(self, pos) ? 1 : 0;
+        int32_t o = 0;
+        int32_t ob = 0;
+        {
+            OriginalBytes swap(0x00500330u, bytes);
+            o = reinterpret_cast<FnWord>(0x00500330u)(self, pos);
+        }
+        {
+            static const uint8_t bytes310[5] = {0x8B, 0x44, 0x24, 0x08, 0x8B};
+            OriginalBytes swap(0x00500310u, bytes310);
+            ob = reinterpret_cast<FnBool>(0x00500310u)(self, pos) ? 1 : 0;
+        }
+        if (r != o || rb != ob) {
+            if (mismatches++ == 0)
+                S4R_Log("aidiff: 0x500330/0x500310 first mismatch: rebuilt %d/%d original %d/%d", (int)r, (int)rb, (int)o, (int)ob);
+        }
+    }
+    S4R_Log("aidiff: 0x500330 and 0x500310 200 trials, %d mismatches", mismatches);
+    return mismatches;
+}
+
 static int TestWrappersAndDerived(int32_t width)
 {
     static const uint8_t b150[5] = {0x8B, 0x44, 0x24, 0x10, 0x8B};
@@ -410,7 +449,7 @@ static int TestWrappersAndDerived(int32_t width)
     static const uint8_t b5B0[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
     static const uint8_t b490[5] = {0x8B, 0x44, 0x24, 0x04, 0x56};
     static const uint8_t b650[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
-    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560();
+    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560() + TestCellWord500330();
     const WrapperCase wrappers[] = {
         {"0x51D150", 0x0051D150u, b150, S4R_AIMapCell_SearchTable807724_51D150},
         {"0x51D180", 0x0051D180u, b180, S4R_AIMapCell_SearchShiftedBit_51D180},
