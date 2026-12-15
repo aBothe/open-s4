@@ -112,4 +112,5 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_RandomSpot_517490(void *self, int32_
 int32_t CC_THISCALL S4R_CAITaskForceDerived_TypeSearch_5172B0(void *self, int32_t type, int32_t a2, int32_t a3, int32_t unused); /* 0x5172B0 (thiscall, ret 0x10) */
 int32_t CC_CDECL S4R_AIWeightedPick_5170A0(const int32_t *values, const int32_t *weights, int32_t count); /* 0x5170A0 (cdecl, plain ret) */
 int32_t CC_CDECL S4R_CAITaskForceDerived_PickFromFour_517000(int32_t idx0, int32_t w0, int32_t idx1, int32_t w1, int32_t idx2, int32_t w2, int32_t w3, uint32_t mask); /* 0x517000 (cdecl, plain ret) */
+int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(void *self, uint32_t flags); /* 0x5171B0 (stdcall, ret 8; vtable slot 0) */
 #endif

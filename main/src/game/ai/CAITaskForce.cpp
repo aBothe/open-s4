@@ -537,3 +537,44 @@ int32_t CC_CDECL S4R_CAITaskForceDerived_PickFromFour_517000(int32_t idx0, int32
     return S4R_AIWeightedPick_5170A0(values, weights, 4);
 }
 
+/* 0x5171B0 (stdcall, ret 8; vtable slot 0 of the derived task forces): the candidate roll. self = the task force, flags =
+ * the second argument. Three gates, each with one draw from the AI generator:
+ *  - flags bit 0x80: a draw r16 = Step() >> 16 must reach the threshold ((0x8072C8 << 16) / 100, computed as the original
+ *    does with a 64-bit multiply by 0x51EB851F), otherwise the result is 7;
+ *  - self+0x14 (count) must be positive; when it is below 5, a draw must be below count * 13107, otherwise -1;
+ *  - self+0xC, when below 10 (signed), takes a draw that clears flags bit 0x20 when the draw is at least c * 0x1999.
+ * Then flags & 0x70 must be set, or the result is -1. Otherwise the result is S4R_CAITaskForceDerived_PickFromFour_517000
+ * with indices 4, 5 and 6, weights from 0x807298, 0x807378, 0x8072A8 and the fourth from 0x807288, and mask = flags. */
+int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(void *self, uint32_t flags)
+{
+    util::CRandom &rng = AIRandom();
+    const uint8_t *tf = static_cast<const uint8_t *>(self);
+    uint32_t ebx = flags;
+    if (ebx & 0x80u) {
+        const uint32_t seed = rng.Step();
+        const uint32_t v = *reinterpret_cast<const uint32_t *>(0x008072C8u);
+        const uint32_t hi = static_cast<uint32_t>((static_cast<uint64_t>(0x51EB851Fu) * static_cast<uint32_t>(v << 16)) >> 32);
+        if ((seed >> 16) < (hi >> 5))
+            return 7;
+    }
+    const int32_t count = *reinterpret_cast<const int32_t *>(tf + 0x14);
+    if (count <= 0)
+        return -1;
+    if (count < 5) {
+        const uint32_t seed = rng.Step();
+        if ((seed >> 16) >= static_cast<uint32_t>(count) * 13107u)
+            return -1;
+    }
+    const int32_t c = *reinterpret_cast<const int32_t *>(tf + 0xC);
+    if (c < 10) {
+        const uint32_t seed = rng.Step();
+        if ((seed >> 16) >= static_cast<uint32_t>(c) * 0x1999u)
+            ebx &= ~0x20u;
+    }
+    if ((ebx & 0x70u) == 0)
+        return -1;
+    return S4R_CAITaskForceDerived_PickFromFour_517000(
+        4, *reinterpret_cast<const int32_t *>(0x00807298u), 5, *reinterpret_cast<const int32_t *>(0x00807378u), 6,
+        *reinterpret_cast<const int32_t *>(0x008072A8u), *reinterpret_cast<const int32_t *>(0x00807288u), ebx);
+}
+
