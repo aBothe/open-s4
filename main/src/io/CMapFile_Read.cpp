@@ -30,10 +30,10 @@ bool CMapFile::ReadChunk(unsigned id, unsigned a, void *dst, unsigned optional)
     uint8_t *data  = FUN_004043e0_CMapFile_FindChunk(this, id, a, &extra, &size);
     if ((int32_t)size > 0 && data) {
         io::stream::CMemStream stream;
-        io::stream::S4R_CMemStream_InitDefault(&stream);
-        io::stream::S4R_CMemStream_InitWrap(&stream, data, size);
+        stream.InitDefault();
+        stream.InitWrap(data, size);
         ((void (CC_STDCALL *)(void *, void *))VFUNC(dst, 0))(dst, &stream);
-        io::stream::S4R_CMemStream_Dtor(&stream);
+        stream.Dtor();
         return true;
     }
     if (optional == 0)
