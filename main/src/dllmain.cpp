@@ -2740,6 +2740,7 @@ static const hooks::Hook kHooks[] = {
     {0x00500310, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CAIDarkTribe_CellHasWord_500310, "CAIDarkTribe::CellHasWord (0x500310)"},
     {0x00501640, {0x8B, 0x51, 0x04, 0x85, 0xD2}, (void *)S4R_CAIDarkTribe_RecordCount_501640, "CAIDarkTribe::RecordCount (0x501640)"},
     {0x00500640, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CAIDarkTribe_RemoveKeyed_500640, "CAIDarkTribe::RemoveKeyed (0x500640)"},
+    {0x005001D0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIDarkTribe_SetRecord_5001D0, "CAIDarkTribe::SetRecord (0x5001D0)"},
     {0x00500360, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CAIDarkTribe_RemoveIndex_500360, "CAIDarkTribe::RemoveIndex (0x500360)"},
     {0x00500460, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIDarkTribe_IndexOfValue, "CAIDarkTribe::IndexOfValue (0x500460)"},
     {0x00501350, {0x8B, 0x44, 0x24, 0x08, 0xF6}, (void *)S4R_CAIDarkTribe_EntryFlagged, "CAIDarkTribe::EntryFlagged (0x501350)"},

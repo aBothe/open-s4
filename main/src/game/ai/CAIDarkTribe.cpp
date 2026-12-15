@@ -496,6 +496,30 @@ void CC_STDCALL S4R_CAIDarkTribe_RemoveKeyed_500640(void *self, uint32_t key)
     } while (index < bound);
 }
 
+/* 0x5001D0 (stdcall, ret 0xC): the 8-byte record at index of the record vector at +0x2028 (first +0x202C) is replaced by the
+ * 6 bytes at record (a dword key, then a word). The cell word of the old key (table at +0x28, cell (y << 6) + x, the key being
+ * (y << 16) + x) is cleared; the cell word of the new key is set to index + 1 (its low 16 bits). Returns false when index is
+ * negative or past the end (nothing changes). */
+bool CC_STDCALL S4R_CAIDarkTribe_SetRecord_5001D0(void *self, int32_t index, const uint8_t *record)
+{
+    uint8_t *o = static_cast<uint8_t *>(self);
+    if (index < 0)
+        return false;
+    CellRecordVector *records = reinterpret_cast<CellRecordVector *>(o + 0x2028);
+    if (index >= static_cast<int32_t>(records->Size()))
+        return false;
+    uint8_t *rec = reinterpret_cast<uint8_t *>(records->first + index);
+    const uint32_t oldKey = *reinterpret_cast<uint32_t *>(rec);
+    const uint32_t oldCell = (static_cast<uint32_t>(static_cast<int32_t>(oldKey) >> 16) << 6) + (oldKey & 0xFFFFu);
+    *reinterpret_cast<uint16_t *>(o + 0x28 + oldCell * 2) = 0;
+    *reinterpret_cast<uint32_t *>(rec) = *reinterpret_cast<const uint32_t *>(record);
+    *reinterpret_cast<uint16_t *>(rec + 4) = *reinterpret_cast<const uint16_t *>(record + 4);
+    const uint32_t newKey = *reinterpret_cast<const uint32_t *>(record);
+    const uint32_t newCell = (static_cast<uint32_t>(static_cast<int32_t>(newKey) >> 16) << 6) + (newKey & 0xFFFFu);
+    *reinterpret_cast<uint16_t *>(o + 0x28 + newCell * 2) = static_cast<uint16_t>(index + 1);
+    return true;
+}
+
 /* 0x500360 (stdcall, ret 8): the entry at index (the id vector at +0x2038, the second dword vector at +0x2048). Its key (the id
  * vector's element at index) removes the list nodes with 0x500640; then in each vector the element at index is replaced by
  * the last one and the vector shrinks by one (the original's copy loop runs over an empty range, so nothing else moves). An
