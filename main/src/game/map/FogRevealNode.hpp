@@ -4,7 +4,7 @@
 
 #include "msvc6.h"
 
-namespace game {
+namespace game::map {
 
 /* One record of CFogging::revealList (24 bytes, the game's heap). The payload is what the append at 0x51b6c0 stores
    and the save writes: three dwords and a byte. The three dwords are the first three arguments of the append. */
@@ -19,6 +19,6 @@ struct FogRevealNode {
 static_assert(offsetof(FogRevealNode, value1) == 0x08, "FogRevealNode::value1");
 static_assert(offsetof(FogRevealNode, level) == 0x14, "FogRevealNode::level");
 
-} /* namespace game */
+} /* namespace game::map */
 
 #endif

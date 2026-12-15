@@ -10,7 +10,7 @@
  * update every game tick (0x4BA120 and its parts), with the per-player statistic (0x4B9CE0)
  */
 #include "game/PlayerTable.hpp"
-#include "game/MapVisibility.hpp"
+#include "game/map/MapVisibility.hpp"
 #include "s4.h"
 #include "game/CStatistic.hpp"
 #include "game/ai/CAIMain.hpp"

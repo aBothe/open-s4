@@ -10,17 +10,17 @@
 #include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
-#include "game/CFogging.hpp"
+#include "game/map/CFogging.hpp"
 #include "util/GameHeap.hpp"
-#include "game/FogRule.hpp"
-#include "game/FogCell.hpp"
-#include "game/FogRevealNode.hpp"
+#include "game/map/FogRule.hpp"
+#include "game/map/FogCell.hpp"
+#include "game/map/FogRevealNode.hpp"
 #include "game/CObjectList.hpp"
 
 using game::simulation::CObjectList;
-using game::CFogging;
-using game::FogCell;
-using game::FogRule;
+using game::map::CFogging;
+using game::map::FogCell;
+using game::map::FogRule;
 
 #define MAP_WIDTH (::game::map::Landscape::Get().Size()) /* the map width in cells (the map is square) */
 
@@ -992,7 +992,7 @@ void CFogging::Update()
     SetByte34(0);
 }
 
-void CC_THISCALL S4R_CFogging_AttachGrid(CFogging *self, game::FogCell *grid, uint8_t *levels) { self->AttachGrid(grid, levels); }
+void CC_THISCALL S4R_CFogging_AttachGrid(CFogging *self, FogCell *grid, uint8_t *levels) { self->AttachGrid(grid, levels); }
 void CC_THISCALL S4R_CFogging_RefreshRows(CFogging *self, int startRow, int endRow) { self->RefreshRows(startRow, endRow); }
 void CC_THISCALL S4R_CFogging_SwitchMode(CFogging *self) { self->SwitchMode(); }
 void CC_THISCALL S4R_CFogging_SweepSectors(CFogging *self) { self->SweepSectors(); }

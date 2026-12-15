@@ -4,7 +4,7 @@
 
 #include "msvc6.h"
 
-namespace game {
+namespace game::map {
 
 /* The bit masks of a fog byte. */
 enum FogMask {
@@ -13,6 +13,6 @@ enum FogMask {
     FogMaskKept = 0xC0,      /* bits 6-7, kept by the writers */
 };
 
-} /* namespace game */
+} /* namespace game::map */
 
 #endif

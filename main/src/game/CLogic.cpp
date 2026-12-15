@@ -24,7 +24,7 @@
 #include "game/CLogic.hpp"
 #include "game/CGameType.hpp"
 #include "game/CStatistic.hpp"
-#include "game/MapCells.hpp"
+#include "game/map/MapCells.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CObjectList.hpp"
@@ -143,7 +143,7 @@ void CLogic::SpreadLevels()
             }
         }
         unsigned r = NextRandom() >> 16;
-        if (r < 0x11EB && S4R_CellObjectInRange(cell))
+        if (r < 0x11EB && map::S4R_CellObjectInRange(cell))
             ::game::map::Landscape::Get().ObjectStore()[cell] = 0;
         if (r < 0x1EB8)
             CDecoObjects::Instance().UpdateCell(cell, 0);

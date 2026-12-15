@@ -30,7 +30,7 @@
  * Not rebuilt: 0x4F3660 (a looping GUI sound), 0x4F4520 (cross-fade), 0x4F45C0 (fade a sound in),
  * 0x4F4660 (fade), 0x4F4AE0 (pause): nothing calls them.
  */
-#include "game/MapVisibility.hpp"
+#include "game/map/MapVisibility.hpp"
 #include "s4.h"
 #include "util/GameHeap.hpp"
 #include "util/MessageBox.hpp"
@@ -305,7 +305,7 @@ int CSoundManager::CalcVolume(int a, int b, int c)
 /* 0x4F4B20: volume (0..127) and pan (0 left .. 127 right) of a sound at map position x, y */
 void CSoundManager::CalcPosition(int x, int y, int *volume, int *pan)
 {
-    if (!((bool (CC_THISCALL *)(void *, int, int))VFUNC(::game::MapVisibilityObject(), 8))(::game::MapVisibilityObject(), x, y)) {
+    if (!((bool (CC_THISCALL *)(void *, int, int))VFUNC(::game::map::MapVisibilityObject(), 8))(::game::map::MapVisibilityObject(), x, y)) {
         *volume = 0;
         *pan    = 0x7F;
         return;

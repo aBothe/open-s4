@@ -3,9 +3,9 @@
 #define S4R_GAME_FOGCELL_HPP
 
 #include "msvc6.h"
-#include "game/FogMask.hpp"
+#include "game/map/FogMask.hpp"
 
-namespace game {
+namespace game::map {
 
 /* One map cell of the fog grid (four bytes). Only the state byte is read by the cell test.
  *
@@ -24,6 +24,6 @@ struct FogCell {
 static_assert(sizeof(FogCell) == 4, "FogCell size");
 static_assert(offsetof(FogCell, state) == 3, "FogCell::state");
 
-} /* namespace game */
+} /* namespace game::map */
 
 #endif

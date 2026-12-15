@@ -122,7 +122,7 @@ struct MsvcTm { int sec, min, hour, mday, mon, year, wday, yday, isdst; };
 
 
 #include "game/script/ScriptFileChecks.hpp"
-#include "game/MapCells.hpp"
+#include "game/map/MapCells.hpp"
 #include "game/ecosector/SectorTables.hpp"
 #include "game/script/ScriptLoader.hpp"
 #include "game/animals/AnimalSpots.hpp"

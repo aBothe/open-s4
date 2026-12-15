@@ -17,7 +17,7 @@
  * still original; the eco sectors are in CEcoSectorManager.cpp.
  */
 #include "game/PlayerTable.hpp"
-#include "game/MapVisibility.hpp"
+#include "game/map/MapVisibility.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "util/SoldierWatch.hpp"
@@ -239,7 +239,7 @@ void CC_CDECL S4R_UpdateCamera()
     g_viewCellX  = obj->pos.FineX();
     g_viewCellY  = obj->pos.FineY();
     pos          = obj->pos;
-    if (!((bool (CC_THISCALL *)(void *, int, int))VFUNC(::game::MapVisibilityObject(), 8))(::game::MapVisibilityObject(), pos.FineX(), pos.FineY())) {
+    if (!((bool (CC_THISCALL *)(void *, int, int))VFUNC(::game::map::MapVisibilityObject(), 8))(::game::map::MapVisibilityObject(), pos.FineX(), pos.FineY())) {
         /* the cell is not visible: stop following */
         g_viewCellX = obj->pos.FineX();
         g_viewCellY = obj->pos.FineY();

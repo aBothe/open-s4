@@ -5,13 +5,13 @@
 
 #include "msvc6.h"
 
-namespace game {
+namespace game::map {
 
 inline void *MapVisibilityObject()
 {
     return *reinterpret_cast<void *const *>(0x0066063Cu);
 }
 
-} /* namespace game */
+} /* namespace game::map */
 
 #endif

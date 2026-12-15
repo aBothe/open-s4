@@ -6,12 +6,12 @@
 #define S4R_CFOGGING_HPP
 
 #include "msvc6.h"
-#include "game/FogCell.hpp"
-#include "game/FogRevealNode.hpp"
+#include "game/map/FogCell.hpp"
+#include "game/map/FogRevealNode.hpp"
 
 /* CFogging.cpp */
 
-namespace game {
+namespace game::map {
 
 struct CFogging {
     static CFogging *&Current() { return GAME_VAR(CFogging *, 0x0066063C); } /* the pointer at 0x66063C */
@@ -163,39 +163,39 @@ static_assert(offsetof(CFogging, revealList) == 0x44, "CFogging::revealList");
 static_assert(offsetof(CFogging, revealCount) == 0x48, "CFogging::revealCount");
 }
 
-void CC_THISCALL S4R_CFogging_Reset(game::CFogging *self);
-void CC_THISCALL S4R_CFogging_AttachGrid(game::CFogging *self, game::FogCell *grid, uint8_t *levels);
-void CC_THISCALL S4R_CFogging_RefreshRows(game::CFogging *self, int startRow, int endRow);
-void CC_THISCALL S4R_CFogging_SwitchMode(game::CFogging *self);
-void CC_THISCALL S4R_CFogging_SweepSectors(game::CFogging *self);
-bool CC_THISCALL S4R_CFogging_ScanSector(game::CFogging *self, int col, int row);
-void CC_THISCALL S4R_CFogging_ClearSecondaryRows(game::CFogging *self, int startRow, int endRow);
-void CC_STDCALL S4R_CFogging_ReadState(game::CFogging *self, void *stream);
-void CC_STDCALL S4R_CFogging_WriteState(game::CFogging *self, void *stream);
-game::CFogging *CC_THISCALL S4R_CFogging_ctor(game::CFogging *self);
+void CC_THISCALL S4R_CFogging_Reset(game::map::CFogging *self);
+void CC_THISCALL S4R_CFogging_AttachGrid(game::map::CFogging *self, game::map::FogCell *grid, uint8_t *levels);
+void CC_THISCALL S4R_CFogging_RefreshRows(game::map::CFogging *self, int startRow, int endRow);
+void CC_THISCALL S4R_CFogging_SwitchMode(game::map::CFogging *self);
+void CC_THISCALL S4R_CFogging_SweepSectors(game::map::CFogging *self);
+bool CC_THISCALL S4R_CFogging_ScanSector(game::map::CFogging *self, int col, int row);
+void CC_THISCALL S4R_CFogging_ClearSecondaryRows(game::map::CFogging *self, int startRow, int endRow);
+void CC_STDCALL S4R_CFogging_ReadState(game::map::CFogging *self, void *stream);
+void CC_STDCALL S4R_CFogging_WriteState(game::map::CFogging *self, void *stream);
+game::map::CFogging *CC_THISCALL S4R_CFogging_ctor(game::map::CFogging *self);
 /* 0x51a6a0 (stdcall, ret 0x10): the row slice helper of the mode switch (see SliceRows in CFogging.cpp) */
 void CC_STDCALL S4R_CFogging_SliceRows(int index, int count, int *start, int *end);
-void CC_THISCALL S4R_CFogging_Destruct(game::CFogging *self);
-bool CC_THISCALL S4R_CFogging_IsCellVisible(game::CFogging *self, int x, int y);
-void CC_THISCALL S4R_CFogging_FillLevels(game::CFogging *self, int arg);
-uint32_t CC_THISCALL S4R_CFogging_CellLevelsPrimary(game::CFogging *self, int index);
-uint32_t CC_THISCALL S4R_CFogging_CellLevelsSecondary(game::CFogging *self, int index);
-uint32_t CC_THISCALL S4R_CFogging_GridPrimary(game::CFogging *self, int index);
-uint32_t CC_THISCALL S4R_CFogging_GridSecondary(game::CFogging *self, int index);
-bool CC_THISCALL S4R_CFogging_HeapBlock28Ready(game::CFogging *self);
-void CC_THISCALL S4R_CFogging_StoreHeapBlock28Key(game::CFogging *self, uint32_t seed);
-void CC_THISCALL S4R_CFogging_SetFlag4D(game::CFogging *self, uint32_t value);
-void CC_THISCALL S4R_CFogging_CommitFlag4D(game::CFogging *self);
-void CC_THISCALL S4R_CFogging_SetByte34(game::CFogging *self, uint32_t value);
-bool CC_THISCALL S4R_CFogging_SectorRowsDone(game::CFogging *self);
-void CC_THISCALL S4R_CFogging_AddRevealRecord(game::CFogging *self, uint32_t value1, uint32_t value2, uint32_t value3, uint32_t level);
-void CC_THISCALL S4R_CFogging_Spread(game::CFogging *self, int x, int y);
-void CC_THISCALL S4R_CFogging_Stamp(game::CFogging *self, int x, int y, uint32_t level);
-void CC_THISCALL S4R_CFogging_SightRing(game::CFogging *self, int x, int y, uint32_t ring);
-void CC_THISCALL S4R_CFogging_ObjectSightPass(game::CFogging *self, int arg);
-void CC_THISCALL S4R_CFogging_ClearSectorLevels(game::CFogging *self);
-void CC_THISCALL S4R_CFogging_CopyLevelRows(game::CFogging *self, int start, int end);
-void CC_THISCALL S4R_CFogging_CopyLevelsToGrid(game::CFogging *self);
-void CC_THISCALL S4R_CFogging_Update(game::CFogging *self);
+void CC_THISCALL S4R_CFogging_Destruct(game::map::CFogging *self);
+bool CC_THISCALL S4R_CFogging_IsCellVisible(game::map::CFogging *self, int x, int y);
+void CC_THISCALL S4R_CFogging_FillLevels(game::map::CFogging *self, int arg);
+uint32_t CC_THISCALL S4R_CFogging_CellLevelsPrimary(game::map::CFogging *self, int index);
+uint32_t CC_THISCALL S4R_CFogging_CellLevelsSecondary(game::map::CFogging *self, int index);
+uint32_t CC_THISCALL S4R_CFogging_GridPrimary(game::map::CFogging *self, int index);
+uint32_t CC_THISCALL S4R_CFogging_GridSecondary(game::map::CFogging *self, int index);
+bool CC_THISCALL S4R_CFogging_HeapBlock28Ready(game::map::CFogging *self);
+void CC_THISCALL S4R_CFogging_StoreHeapBlock28Key(game::map::CFogging *self, uint32_t seed);
+void CC_THISCALL S4R_CFogging_SetFlag4D(game::map::CFogging *self, uint32_t value);
+void CC_THISCALL S4R_CFogging_CommitFlag4D(game::map::CFogging *self);
+void CC_THISCALL S4R_CFogging_SetByte34(game::map::CFogging *self, uint32_t value);
+bool CC_THISCALL S4R_CFogging_SectorRowsDone(game::map::CFogging *self);
+void CC_THISCALL S4R_CFogging_AddRevealRecord(game::map::CFogging *self, uint32_t value1, uint32_t value2, uint32_t value3, uint32_t level);
+void CC_THISCALL S4R_CFogging_Spread(game::map::CFogging *self, int x, int y);
+void CC_THISCALL S4R_CFogging_Stamp(game::map::CFogging *self, int x, int y, uint32_t level);
+void CC_THISCALL S4R_CFogging_SightRing(game::map::CFogging *self, int x, int y, uint32_t ring);
+void CC_THISCALL S4R_CFogging_ObjectSightPass(game::map::CFogging *self, int arg);
+void CC_THISCALL S4R_CFogging_ClearSectorLevels(game::map::CFogging *self);
+void CC_THISCALL S4R_CFogging_CopyLevelRows(game::map::CFogging *self, int start, int end);
+void CC_THISCALL S4R_CFogging_CopyLevelsToGrid(game::map::CFogging *self);
+void CC_THISCALL S4R_CFogging_Update(game::map::CFogging *self);
 
 #endif

@@ -4,7 +4,7 @@
 
 #include "msvc6.h"
 
-namespace game {
+namespace game::map {
 
 /* The 3-bit levels of a fog byte. Only the values used by the rebuilt code are named: 0 is what the fill gives for a
    nonzero argument, 7 what it gives for zero (FillLevels), 3 what the stamp sets, and a level below 3 is visible
@@ -15,6 +15,6 @@ enum FogLevel {
     FogLevelMax = 7,
 };
 
-} /* namespace game */
+} /* namespace game::map */
 
 #endif

@@ -4,7 +4,7 @@
 
 #include "msvc6.h"
 
-namespace game {
+namespace game::map {
 
 /* The fog rule of CFogging::ruleMode. */
 enum FogRule {
@@ -13,6 +13,6 @@ enum FogRule {
     FogRuleSwitchOnRow = 2,  /* the secondary level applies to rows below switchRow */
 };
 
-} /* namespace game */
+} /* namespace game::map */
 
 #endif

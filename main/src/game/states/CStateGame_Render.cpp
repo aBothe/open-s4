@@ -21,7 +21,7 @@
 #include "game/map/Landscape.hpp"
 #include "game/MiniMapPalette.hpp"
 #include "game/PlayerTable.hpp"
-#include "game/MapVisibility.hpp"
+#include "game/map/MapVisibility.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "engine/IGfxEngine.hpp"
@@ -65,7 +65,7 @@ void CStateGame::SetupMapLayers()
     engine::IGfxEngine::Current()->SetMiniMapColorCallback(S4R_GfxMiniMapColor);
     engine::IGfxEngine::Current()->SetIconCallbacks(S4R_GfxIconSelect, S4R_GfxIconGet);
     engine::IGfxEngine::Current()->EnableIconLayer(false);
-    void *visibility = ::game::MapVisibilityObject();
+    void *visibility = ::game::map::MapVisibilityObject();
     ((void (CC_THISCALL *)(void *))VFUNC(visibility, 4))(visibility);
 }
 
