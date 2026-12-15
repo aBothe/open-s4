@@ -94,6 +94,7 @@ int AIDifferentialSelfTest()
     failures += mismatches51DA40;
     failures += AIDiffDistance5080A0();
     failures += AIDiffPath515C60();
+    failures += AIDiffRandomTable4B7280();
     return failures;
 }
 
