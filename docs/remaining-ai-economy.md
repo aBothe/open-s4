@@ -61,8 +61,8 @@ remaining-ai-economy (CAIAgentGardeners)".
 - CAIPlayerAI (vtable 0x5F6924): Load and Save rebuilt on 2026-12-15 (`CAIPlayerAI.cpp`; the eight sub-objects stay original; not run in game).
 - CAIGoalCache (vtable 0x5F73FC): rebuilt on 2026-12-15 (both slots, Load and Save; not run in game, see README.md). Earlier note: its slots 0 and 1 are 0x50B720 and 0x50B770, which take
   stack arguments; the vtable stores are inside the owner's code at 0x512688 to 0x5126CC), CAIScripting (vtable 0x5F6F78),
-  CAIShaman (vtable 0x5F74DC): slots 1 (the search by mask, 0x514360) and 2 (the nearest object, 0x5143C0) rebuilt in game/ai/CAIShaman.cpp, the block score helper 0x514000 and the chain scan helper 0x514070; slot 3 (0x5144C0, FindNearby) rebuilt too; slot 0 (0x514100) is still original.
-  - Slot 0 (0x514100) calls 0x431AF0 on the sub-object at +0x58 of the first building object (its owner class is not identified yet). Decoded: a = [0x72C368] - self+0x180, b = [0x72C378] - self+0x184; the result is (max(a, b) > 0) ? ((a <= b) ? 0x14 : 7) : 0 (thiscall, no stack arguments). Slot 0 then sets kind 2 for 0x14, kind 1 for 7, or samples the LCG at 0x7D894C. (CAIEcoSectorAIEx is rebuilt, see above.)
+  CAIShaman (vtable 0x5F74DC): slots 1 (the search by mask, 0x514360) and 2 (the nearest object, 0x5143C0) rebuilt in game/ai/CAIShaman.cpp, the block score helper 0x514000 and the chain scan helper 0x514070; slot 3 (0x5144C0, FindNearby) rebuilt too; slot 0 (0x514100, the search for a kind, `S4R_CAIShaman_Slot0`) rebuilt as well.
+  - Slot 0 (0x514100) is rebuilt (CAIShaman.cpp). It calls 0x431AF0 on the sub-object at +0x58 of the first building object (its owner class is not identified yet). Decoded: a = [0x72C368] - self+0x180, b = [0x72C378] - self+0x184; the result is (max(a, b) > 0) ? ((a <= b) ? 0x14 : 7) : 0 (thiscall, no stack arguments). Slot 0 then sets kind 2 for 0x14, kind 1 for 7, or samples the LCG at 0x7D894C. (CAIEcoSectorAIEx is rebuilt, see above.)
 - Pioneers (vtable 0x5F5D70, stores at 0x505F21) and Recruitment (vtable 0x5F5D88, stores at 0x5066B1) have their own
   constructors, which are not analysed here.
 
