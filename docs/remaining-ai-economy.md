@@ -73,7 +73,7 @@ remaining-ai-economy (CAIAgentGardeners)".
 
 - CAIAgentGeologists (vtable 0x5F73CC): the tick (slot 1, 0x505810) is a large function (the economy logic with many helper
   calls, e.g. 0x5082C0, 0x508940, 0x5055D0, 0x5080F0, 0x514870, 0x514910). Not finished in this run; left out.
-- CAIAgentMovingHome (vtable 0x5F739C): the tick (slot 1, 0x506580) is a real function (it reads the owner's fields and the
+- CAIAgentMovingHome (vtable 0x5F739C): the tick (slot 1, 0x506580) is rebuilt and hooked (the earlier note was stale); it was a real function (it reads the owner's fields and the
   sector tables). Left out.
 - CAIAgentPioneers (vtable 0x5F5D70): rebuilt on 2026-12-15 (`CAIAgentPioneers.cpp`: the deleting destructor, the body and the tick 0x5061A0). Its A/B and branch results are in README.md.
 - CAIEcoSectorAIEx (vtable 0x5F6108): rebuilt on 2026-12-15 (`CAIEcoSectorAIEx.cpp`: the deleting destructor and Execute; the body 0x507BA0 stays original; see README.md).
@@ -179,3 +179,5 @@ CAIDarkTribe slots 2 and 6 (0x4FF040, 0x4FEF10) and their helpers: 0x500600 (Ind
 
 
 CAITaskForceSquad (vtable 0x5F7810, `game/ai/taskforce/CAITaskForceSquad.hpp`, derived from CAITaskForce; the base is 0x4C bytes, the counters are at +0x60..+0x6C). Rebuilt: slot 4 (0x5164E0, KindCount: the counter of kind 2..5, else -1), slot 6 (0x5165B0, RemoveMember: the base RemoveChild, then the counter of the member's kind goes down when it was removed) and slot 7 (0x516630, ClearMembers: the base ClearChildren, then the four counters are 0), with the kind helper 0x5084C0 (`AIObjectTable::ObjectKindNibble`, field14 & 0xF). Left original: slot 5 (0x516530), whose callee is the base slot 5 at 0x5147B0 (branchy, not rebuilt); slot 8 (0x516650) and slot 10 (0x5167F0, the large state machine). Checked: build, checkrets (2535 hooks, 0 mismatches), romans1 run (2535 of 2535 installed, no crash beyond the C++ throws). The three slots were not seen to fire; seed A/B not run.
+
+AIObjectTable helper 0x5089A0 (`BuildingWord2AOrZero`, cdecl, one id): the word at +0x2A of a building (kind 0x08), else 0. Rebuilt and hooked; installed 2536 of 2536 in the romans1 run, no hit observed. Its caller 0x5089C0 (building check plus the map cell lookup through 0x9A4124 and the map width 0x7D8948) is not a leaf and is not rebuilt yet; the Recruitment tick (0x5066F0) calls it along with 0x5089A0, 0x508AF0 (calls 0x426020) and 0x5096E0 (calls 0x57C880).

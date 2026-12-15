@@ -54,11 +54,25 @@ uint32_t ObjectKindNibble(uint32_t id)
     return static_cast<uint32_t>(CObjectList::Instance()[id]->field14) & 0xFu;
 }
 
+/* 0x5089A0 (cdecl, one id): the word at +0x2A of a building (kind 0x08); 0 for no object or another kind */
+uint32_t BuildingWord2AOrZero(uint32_t id)
+{
+    const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
+    if (!object || object->kind != game::simulation::ObjectKind::Building)
+        return 0;
+    return *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(object) + 0x2A);
+}
+
 } /* namespace game::ai */
 
 uint32_t CC_CDECL S4R_AIObjectTable_KindNibble(uint32_t id)
 {
     return game::ai::ObjectKindNibble(id);
+}
+
+uint32_t CC_CDECL S4R_AIObjectTable_BuildingWord2A(uint32_t id)
+{
+    return game::ai::BuildingWord2AOrZero(id);
 }
 
 uint32_t CC_CDECL S4R_AIObjectTable_WordC(uint32_t id)
