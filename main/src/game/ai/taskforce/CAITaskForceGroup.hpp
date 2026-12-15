@@ -12,7 +12,7 @@
 
 #include "msvc6.h"
 
-namespace game::ai {
+namespace game::ai::taskforce {
 
 class CAITaskForce;
 
@@ -56,15 +56,15 @@ static_assert(offsetof(CAITaskForceGroup, typeCounts) == 0x0C, "CAITaskForceGrou
 static_assert(offsetof(CAITaskForceGroup, subtypeCounts) == 0x30, "CAITaskForceGroup::subtypeCounts");
 static_assert(offsetof(CAITaskForceGroup, lists) == 0x68, "CAITaskForceGroup::lists");
 
-} /* namespace game::ai */
+} /* namespace game::ai::taskforce */
 
 /* hook entry points (CAITaskForceGroup.cpp) */
-game::ai::CAITaskForceGroup *CC_THISCALL S4R_CAITaskForceGroup_Construct(game::ai::CAITaskForceGroup *self, uint32_t argument); /* 0x514C90 (ret 4) */
-void CC_THISCALL S4R_CAITaskForceGroup_DtorBody(game::ai::CAITaskForceGroup *self);                                           /* 0x514CC0 (ret 0) */
-void CC_THISCALL S4R_CAITaskForceGroup_ClearAll(game::ai::CAITaskForceGroup *self);                                           /* 0x514D00 (ret 0) */
-void CC_THISCALL S4R_CAITaskForceGroup_AddTaskForce(game::ai::CAITaskForceGroup *self, game::ai::CAITaskForce *tf);          /* 0x514D30 (ret 4) */
-void CC_THISCALL S4R_CAITaskForceGroup_RemoveTaskForce(game::ai::CAITaskForceGroup *self, game::ai::CAITaskForce *tf);       /* 0x514D80 (ret 4) */
-void CC_STDCALL S4R_CAITaskForceGroup_Save(game::ai::CAITaskForceGroup *self, void *stream);                             /* 0x514ED0 (slot 1, ret 8) */
-void CC_STDCALL S4R_CAITaskForceGroup_Load(game::ai::CAITaskForceGroup *self, void *stream);                             /* 0x514DE0 (slot 0, ret 8) */
+game::ai::taskforce::CAITaskForceGroup *CC_THISCALL S4R_CAITaskForceGroup_Construct(game::ai::taskforce::CAITaskForceGroup *self, uint32_t argument); /* 0x514C90 (ret 4) */
+void CC_THISCALL S4R_CAITaskForceGroup_DtorBody(game::ai::taskforce::CAITaskForceGroup *self);                                           /* 0x514CC0 (ret 0) */
+void CC_THISCALL S4R_CAITaskForceGroup_ClearAll(game::ai::taskforce::CAITaskForceGroup *self);                                           /* 0x514D00 (ret 0) */
+void CC_THISCALL S4R_CAITaskForceGroup_AddTaskForce(game::ai::taskforce::CAITaskForceGroup *self, game::ai::taskforce::CAITaskForce *tf);          /* 0x514D30 (ret 4) */
+void CC_THISCALL S4R_CAITaskForceGroup_RemoveTaskForce(game::ai::taskforce::CAITaskForceGroup *self, game::ai::taskforce::CAITaskForce *tf);       /* 0x514D80 (ret 4) */
+void CC_STDCALL S4R_CAITaskForceGroup_Save(game::ai::taskforce::CAITaskForceGroup *self, void *stream);                             /* 0x514ED0 (slot 1, ret 8) */
+void CC_STDCALL S4R_CAITaskForceGroup_Load(game::ai::taskforce::CAITaskForceGroup *self, void *stream);                             /* 0x514DE0 (slot 0, ret 8) */
 
 #endif

@@ -157,10 +157,10 @@
 #include "game/ai/CAISectorAI.hpp"
 #include "game/ai/CAINormalSectorAI.hpp"
 #include "game/ai/CAIDarkTribeSectorAI.hpp"
-#include "game/ai/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/CAIShaman.hpp"
 #include "game/ai/CAIDarkTribe.hpp"
-#include "game/ai/CAITaskForceGroup.hpp"
+#include "game/ai/taskforce/CAITaskForceGroup.hpp"
 #include "game/info/CMilitaryBuildingInfo.hpp"
 #include "game/info/CPortGoodsOutBarInfo.hpp"
 #include "game/info/CPortGoodsTradeBarInfo.hpp"
@@ -2678,14 +2678,14 @@ static const hooks::Hook kHooks[] = {
     {0x005082E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_PackedPosition, "game::ai::ObjectPackedPosition (0x5082E0)"},
 
     /* task forces, group A-C of the remaining classes: CAITaskForce base (game/ai/CAITaskForce.cpp) and the
-       CAITaskForceGroup lists (game/ai/CAITaskForceGroup.cpp); the derived task forces are not hooked */
-    {0x00514700, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAITaskForce_ScalarDtor, "CAITaskForce::ScalarDtor"},
-    {0x00514720, {0x56, 0x8B, 0xF1, 0xC7, 0x06}, (void *)S4R_CAITaskForce_DtorBody, "CAITaskForce::DtorBody"},
-    {0x00514750, {0x85, 0xC9, 0x74, 0x07, 0x8B}, (void *)S4R_CAITaskForce_Delete, "CAITaskForce::Delete"},
-    {0x005148A0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CAITaskForce_RemoveChild, "CAITaskForce::RemoveChild"},
-    {0x00514940, {0x8B, 0x41, 0x10, 0x56, 0x33}, (void *)S4R_CAITaskForce_ClearChildren, "CAITaskForce::ClearChildren"},
-    {0x0050CB00, {0x32, 0xC0, 0xC2, 0x0C, 0x00}, (void *)S4R_CAITaskForce_Slot8, "CAITaskForce::Slot8 (0x50CB00)"},
-    {0x0050CB10, {0xB0, 0x01, 0xC2, 0x04, 0x00}, (void *)S4R_CAITaskForce_Slot9, "CAITaskForce::Slot9 (0x50CB10)"},
+       taskforce::CAITaskForceGroup lists (game/ai/taskforce::CAITaskForceGroup.cpp); the derived task forces are not hooked */
+    {0x00514700, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAITaskForce_ScalarDtor, "taskforce::CAITaskForce::ScalarDtor"},
+    {0x00514720, {0x56, 0x8B, 0xF1, 0xC7, 0x06}, (void *)S4R_CAITaskForce_DtorBody, "taskforce::CAITaskForce::DtorBody"},
+    {0x00514750, {0x85, 0xC9, 0x74, 0x07, 0x8B}, (void *)S4R_CAITaskForce_Delete, "taskforce::CAITaskForce::Delete"},
+    {0x005148A0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CAITaskForce_RemoveChild, "taskforce::CAITaskForce::RemoveChild"},
+    {0x00514940, {0x8B, 0x41, 0x10, 0x56, 0x33}, (void *)S4R_CAITaskForce_ClearChildren, "taskforce::CAITaskForce::ClearChildren"},
+    {0x0050CB00, {0x32, 0xC0, 0xC2, 0x0C, 0x00}, (void *)S4R_CAITaskForce_Slot8, "taskforce::CAITaskForce::Slot8 (0x50CB00)"},
+    {0x0050CB10, {0xB0, 0x01, 0xC2, 0x04, 0x00}, (void *)S4R_CAITaskForce_Slot9, "taskforce::CAITaskForce::Slot9 (0x50CB10)"},
     {0x0050CB30, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAITaskForceReservoir_ScalarDtor, "CAITaskForceReservoir::ScalarDtor (0x50CB30)"},
     {0x0050CB70, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAITaskForceEx_ScalarDtor, "CAITaskForceEx::ScalarDtor (0x50CB70)"},
     {0x00515360, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAITaskForceEx_ScalarDtorAlt1, "CAITaskForceEx::ScalarDtor (0x515360)"},
@@ -2697,23 +2697,23 @@ static const hooks::Hook kHooks[] = {
     {0x00516C60, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAITaskForceEx_ScalarDtor, "CAITaskForceEx::ScalarDtor (0x00516C60, vtable 0x5F7934)"},
     {0x00516CF0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAITaskForceEx_ScalarDtor, "CAITaskForceEx::ScalarDtor (0x00516CF0, vtable 0x5F7880)"},
     {0x00516C90, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAITaskForceEx_ScalarDtor, "CAITaskForceEx::ScalarDtor (0x00516C90, vtable 0x5F78F8)"},
-    {0x00514A30, {0x8B, 0x49, 0x10, 0x85, 0xC9}, (void *)S4R_CAITaskForce_FirstMemberPosition, "CAITaskForce::FirstMemberPosition (0x514A30)"},
+    {0x00514A30, {0x8B, 0x49, 0x10, 0x85, 0xC9}, (void *)S4R_CAITaskForce_FirstMemberPosition, "taskforce::CAITaskForce::FirstMemberPosition (0x514A30)"},
     {0x0050CB20, {0xC3, 0x90, 0x90, 0x90, 0x90}, (void *)S4R_CAITaskForceReservoir_Slot10, "CAITaskForceReservoir::Slot10 (0x50CB20)"},
-    {0x005167D0, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CAITaskForce_SetState37, "CAITaskForce::SetState37 (0x5167D0)"},
-    {0x00514A80, {0x8B, 0x41, 0x38, 0x80, 0xCC}, (void *)S4R_CAITaskForce_SetFlag2000, "CAITaskForce::SetFlag2000 (0x514A80)"},
-    {0x005149D0, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CAITaskForce_SetObjectDword40, "CAITaskForce::SetObjectDword40 (0x5149D0)"},
+    {0x005167D0, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CAITaskForce_SetState37, "taskforce::CAITaskForce::SetState37 (0x5167D0)"},
+    {0x00514A80, {0x8B, 0x41, 0x38, 0x80, 0xCC}, (void *)S4R_CAITaskForce_SetFlag2000, "taskforce::CAITaskForce::SetFlag2000 (0x514A80)"},
+    {0x005149D0, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CAITaskForce_SetObjectDword40, "taskforce::CAITaskForce::SetObjectDword40 (0x5149D0)"},
     {0x00508230, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)S4R_AIObjectTable_Dword4, "AIObjectTable::Dword4 (0x508230)"},
     {0x00516D20, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_CAITaskForceDerived_Slot8, "CAITaskForceDerived::Slot8 (0x516D20)"},
-    {0x005149B0, {0x8B, 0x41, 0x2C, 0x33, 0xD2}, (void *)S4R_CAITaskForce_UnlinkPartner, "CAITaskForce::UnlinkPartner"},
-    {0x00515530, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CAITaskForce_UnlinkGlobal, "CAITaskForce::UnlinkGlobal", true},
+    {0x005149B0, {0x8B, 0x41, 0x2C, 0x33, 0xD2}, (void *)S4R_CAITaskForce_UnlinkPartner, "taskforce::CAITaskForce::UnlinkPartner"},
+    {0x00515530, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CAITaskForce_UnlinkGlobal, "taskforce::CAITaskForce::UnlinkGlobal", true},
     /* the persistence shared by the derived task force vtables (slots 0 and 1); the base's save and load stay original */
     {0x00515B70, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_TaskForceFields_Load, "TaskForceFields::Load (slot 0)"},
     {0x00515BD0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_TaskForceFields_Save, "TaskForceFields::Save (slot 1)"},
-    {0x00514C90, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CAITaskForceGroup_Construct, "CAITaskForceGroup::Construct"},
-    {0x00514CC0, {0xC7, 0x01, 0x2C, 0x76, 0x5F}, (void *)S4R_CAITaskForceGroup_DtorBody, "CAITaskForceGroup::DtorBody"},
-    {0x00514D00, {0x53, 0x56, 0x57, 0x8D, 0x79}, (void *)S4R_CAITaskForceGroup_ClearAll, "CAITaskForceGroup::ClearAll"},
-    {0x00514D30, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAITaskForceGroup_AddTaskForce, "CAITaskForceGroup::AddTaskForce"},
-    {0x00514D80, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CAITaskForceGroup_RemoveTaskForce, "CAITaskForceGroup::RemoveTaskForce", true},
+    {0x00514C90, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CAITaskForceGroup_Construct, "taskforce::CAITaskForceGroup::Construct"},
+    {0x00514CC0, {0xC7, 0x01, 0x2C, 0x76, 0x5F}, (void *)S4R_CAITaskForceGroup_DtorBody, "taskforce::CAITaskForceGroup::DtorBody"},
+    {0x00514D00, {0x53, 0x56, 0x57, 0x8D, 0x79}, (void *)S4R_CAITaskForceGroup_ClearAll, "taskforce::CAITaskForceGroup::ClearAll"},
+    {0x00514D30, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAITaskForceGroup_AddTaskForce, "taskforce::CAITaskForceGroup::AddTaskForce"},
+    {0x00514D80, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CAITaskForceGroup_RemoveTaskForce, "taskforce::CAITaskForceGroup::RemoveTaskForce", true},
     /* CAIShaman: the search by mask (slot 1); the object is not read */
     {0x00514360, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CAIShaman_SearchByMask, "CAIShaman::SearchByMask (slot 1)"},
     {0x005143C0, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CAIShaman_NearestObject, "CAIShaman::NearestObject (slot 2)"},
@@ -2759,8 +2759,8 @@ static const hooks::Hook kHooks[] = {
     {0x005005D0, {0x8B, 0x4C, 0x24, 0x08, 0x85}, (void *)S4R_CAIDarkTribe_ListIdAt, "CAIDarkTribe::ListIdAt (0x5005D0)"},
     {0x0049A9A0, {0x8B, 0x54, 0x24, 0x04, 0x33}, (void *)S4R_AINode_KindLink, "AINode::KindLink (0x49A9A0)"},
     {0x00431AF0, {0xA1, 0x68, 0xC3, 0x72, 0x00}, (void *)S4R_CAIShaman_SubKindScore, "CAIShaman::SubKindScore (0x431AF0)"},
-    {0x00514DE0, {0x51, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CAITaskForceGroup_Load, "CAITaskForceGroup::Load (slot 0)"},
-    {0x00514ED0, {0x51, 0x53, 0x56, 0x8B, 0x74}, (void *)S4R_CAITaskForceGroup_Save, "CAITaskForceGroup::Save (slot 1)"},
+    {0x00514DE0, {0x51, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CAITaskForceGroup_Load, "taskforce::CAITaskForceGroup::Load (slot 0)"},
+    {0x00514ED0, {0x51, 0x53, 0x56, 0x8B, 0x74}, (void *)S4R_CAITaskForceGroup_Save, "taskforce::CAITaskForceGroup::Save (slot 1)"},
     /* decorative entities (game/objects/CTree.cpp): the class word, the scalar deleting destructor and the destructor helper of CTree */
     {0x00412C30, {0xA1, 0xE0, 0x6C, 0x62, 0x00}, (void *)S4R_CTree_ClassWord, "CTree::ClassWord"},
     {0x00412C40, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CTree_ScalarDeleting, "CTree::ScalarDeleting"},

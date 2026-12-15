@@ -11,7 +11,7 @@
 #include "game/ai/AIMapCells.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/ai/AIConstants.hpp"
-#include "game/ai/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/CAIDarkTribe.hpp"
 #include "util/CRandom.hpp"
 #include <string.h>

@@ -10,7 +10,7 @@
 #include "ai/OriginalBytes.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/AIObjectTable.hpp"
-#include "game/ai/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/astar/AStarTiling.hpp"
 #include "game/CObjectList.hpp"
 #include <string.h>

@@ -16,7 +16,7 @@
 
 #include "msvc6.h"
 
-namespace game::ai {
+namespace game::ai::taskforce {
 
 class CAITaskForceGroup;
 
@@ -110,28 +110,28 @@ static_assert(offsetof(CAITaskForce, objectId) == 0x3C, "CAITaskForce::objectId"
 static_assert(offsetof(CAITaskForce, objectDword) == 0x40, "CAITaskForce::objectDword");
 static_assert(offsetof(CAITaskForce, stateStamp) == 0x48, "CAITaskForce::stateStamp");
 
-} /* namespace game::ai */
+} /* namespace game::ai::taskforce */
 
 /* hook entry points (CAITaskForce.cpp) */
-game::ai::CAITaskForce *CC_THISCALL S4R_CAITaskForce_ScalarDtor(game::ai::CAITaskForce *self, uint32_t flags); /* 0x514700 (slot 2, ret 4) */
-void CC_THISCALL S4R_CAITaskForce_DtorBody(game::ai::CAITaskForce *self);                                         /* 0x514720 (ret 0) */
-void CC_THISCALL S4R_CAITaskForce_Delete(game::ai::CAITaskForce *self);                                           /* 0x514750 (slot 3, ret 0) */
-uint32_t CC_THISCALL S4R_CAITaskForce_RemoveChild(game::ai::CAITaskForce *self, uint8_t *member);                 /* 0x5148A0 (slot 6, ret 4) */
-void CC_THISCALL S4R_CAITaskForce_ClearChildren(game::ai::CAITaskForce *self);                                    /* 0x514940 (slot 7, ret 0) */
-uint32_t CC_THISCALL S4R_CAITaskForce_Slot8(game::ai::CAITaskForce *self, uint32_t a, uint32_t b, uint32_t c); /* 0x50CB00 (slot 8, ret 0xC): returns false */
-uint32_t CC_THISCALL S4R_CAITaskForce_Slot9(game::ai::CAITaskForce *self, uint32_t a);                                          /* 0x50CB10 (slot 9, ret 4): returns true */
-game::ai::CAITaskForce *CC_THISCALL S4R_CAITaskForceReservoir_ScalarDtor(game::ai::CAITaskForce *self, uint32_t flags); /* 0x50CB30 (slot 2, ret 4) */
-game::ai::CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtor(game::ai::CAITaskForce *self, uint32_t flags);        /* 0x50CB70 (slot 2, ret 4) */
-game::ai::CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtorAlt1(game::ai::CAITaskForce *self, uint32_t flags); /* 0x515360 (0x5F76A0 slot 2, ret 4) */
-game::ai::CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtorAlt2(game::ai::CAITaskForce *self, uint32_t flags); /* 0x515390 (0x5F766C slot 2, ret 4) */
-void CC_THISCALL S4R_CAITaskForce_SetState37(game::ai::CAITaskForce *self, uint32_t v);       /* 0x5167D0 (thiscall, one stack argument, ret 4) */
-void CC_THISCALL S4R_CAITaskForce_SetFlag2000(game::ai::CAITaskForce *self);                       /* 0x514A80 (thiscall, ret 0) */
-void CC_THISCALL S4R_CAITaskForce_SetObjectDword40(game::ai::CAITaskForce *self);                  /* 0x5149D0 (thiscall, ret 0) */
-uint8_t CC_THISCALL S4R_CAITaskForce_FirstMemberPosition(game::ai::CAITaskForce *self, uint32_t *xOut, int32_t *yOut); /* 0x514A30 (thiscall, two stack arguments, ret 8) */
-void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(game::ai::CAITaskForce *self);                                         /* 0x50CB20 (slot 10, ret 0) */
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForce_ScalarDtor(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x514700 (slot 2, ret 4) */
+void CC_THISCALL S4R_CAITaskForce_DtorBody(game::ai::taskforce::CAITaskForce *self);                                         /* 0x514720 (ret 0) */
+void CC_THISCALL S4R_CAITaskForce_Delete(game::ai::taskforce::CAITaskForce *self);                                           /* 0x514750 (slot 3, ret 0) */
+uint32_t CC_THISCALL S4R_CAITaskForce_RemoveChild(game::ai::taskforce::CAITaskForce *self, uint8_t *member);                 /* 0x5148A0 (slot 6, ret 4) */
+void CC_THISCALL S4R_CAITaskForce_ClearChildren(game::ai::taskforce::CAITaskForce *self);                                    /* 0x514940 (slot 7, ret 0) */
+uint32_t CC_THISCALL S4R_CAITaskForce_Slot8(game::ai::taskforce::CAITaskForce *self, uint32_t a, uint32_t b, uint32_t c); /* 0x50CB00 (slot 8, ret 0xC): returns false */
+uint32_t CC_THISCALL S4R_CAITaskForce_Slot9(game::ai::taskforce::CAITaskForce *self, uint32_t a);                                          /* 0x50CB10 (slot 9, ret 4): returns true */
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceReservoir_ScalarDtor(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x50CB30 (slot 2, ret 4) */
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtor(game::ai::taskforce::CAITaskForce *self, uint32_t flags);        /* 0x50CB70 (slot 2, ret 4) */
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtorAlt1(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x515360 (0x5F76A0 slot 2, ret 4) */
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtorAlt2(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x515390 (0x5F766C slot 2, ret 4) */
+void CC_THISCALL S4R_CAITaskForce_SetState37(game::ai::taskforce::CAITaskForce *self, uint32_t v);       /* 0x5167D0 (thiscall, one stack argument, ret 4) */
+void CC_THISCALL S4R_CAITaskForce_SetFlag2000(game::ai::taskforce::CAITaskForce *self);                       /* 0x514A80 (thiscall, ret 0) */
+void CC_THISCALL S4R_CAITaskForce_SetObjectDword40(game::ai::taskforce::CAITaskForce *self);                  /* 0x5149D0 (thiscall, ret 0) */
+uint8_t CC_THISCALL S4R_CAITaskForce_FirstMemberPosition(game::ai::taskforce::CAITaskForce *self, uint32_t *xOut, int32_t *yOut); /* 0x514A30 (thiscall, two stack arguments, ret 8) */
+void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(game::ai::taskforce::CAITaskForce *self);                                         /* 0x50CB20 (slot 10, ret 0) */
 uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(void *self, uint32_t kind, uint32_t b, uint32_t c); /* 0x516D20 (slot 8, ret 0xC) */
-void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(game::ai::CAITaskForce *self);                                    /* 0x5149B0 (ret 0) */
-void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(game::ai::CAITaskForce *tf);                                          /* 0x515530 (cdecl, ret 0) */
+void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(game::ai::taskforce::CAITaskForce *self);                                    /* 0x5149B0 (ret 0) */
+void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(game::ai::taskforce::CAITaskForce *tf);                                          /* 0x515530 (cdecl, ret 0) */
 /* the persistence shared by the eleven derived task force vtables (their class is not named yet; see CAITaskForce.cpp) */
 void CC_STDCALL S4R_TaskForceFields_Load(void *self, void *stream);                                               /* 0x515B70 (slot 0, ret 8) */
 void CC_STDCALL S4R_TaskForceFields_Save(void *self, void *stream);                                               /* 0x515BD0 (slot 1, ret 8) */

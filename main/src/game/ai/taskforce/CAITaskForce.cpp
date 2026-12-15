@@ -7,15 +7,15 @@
 
 /* game/ai/CAITaskForce.cpp - CAITaskForce: destructors, the child list, the partner and the global list */
 #include "s4.h"
-#include "game/ai/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/AIObjectTable.hpp"
-#include "game/ai/CAITaskForceGroup.hpp"
+#include "game/ai/taskforce/CAITaskForceGroup.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "TestSwitches.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/astar/AStarTiling.hpp"
 
-namespace game::ai {
+namespace game::ai::taskforce {
 
 /* the flag bits of the task force */
 #define AI_TF_FLAG_1000  0x1000u
@@ -181,9 +181,9 @@ uint32_t CAITaskForce::Slot9(uint32_t a) {
     return 1;
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::taskforce */
 
-using game::ai::CAITaskForce;
+using game::ai::taskforce::CAITaskForce;
 
 /* 0x514700 (slot 2) */
 CAITaskForce *CC_THISCALL S4R_CAITaskForce_ScalarDtor(CAITaskForce *self, uint32_t flags) {
@@ -367,10 +367,10 @@ void CC_STDCALL S4R_TaskForceFields_Save(void *self, void *stream)
 }
 
 /* 0x50CB00 (slot 8) */
-uint32_t CC_THISCALL S4R_CAITaskForce_Slot8(game::ai::CAITaskForce *self, uint32_t a, uint32_t b, uint32_t c) { return self->Slot8(a, b, c); }
+uint32_t CC_THISCALL S4R_CAITaskForce_Slot8(game::ai::taskforce::CAITaskForce *self, uint32_t a, uint32_t b, uint32_t c) { return self->Slot8(a, b, c); }
 
 /* 0x50CB10 (slot 9) */
-uint32_t CC_THISCALL S4R_CAITaskForce_Slot9(game::ai::CAITaskForce *self, uint32_t a) { return self->Slot9(a); }
+uint32_t CC_THISCALL S4R_CAITaskForce_Slot9(game::ai::taskforce::CAITaskForce *self, uint32_t a) { return self->Slot9(a); }
 
 /* 0x515C30 (thiscall, no arguments, plain ret): the three target fields of a derived task force (+0x54, +0x58, +0x5C) are
  * set to -1 (no target). Used by the derived slot 8 path (0x516650). */
