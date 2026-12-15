@@ -2743,6 +2743,7 @@ static const hooks::Hook kHooks[] = {
     /* CAIDarkTribePlayerAI: Load (slot 0) and Save (slot 1); the base's and the list object's own code stays original */
     {0x0050D790, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CAIDarkTribePlayerAI_Load, "players::CAIDarkTribePlayerAI::Load (slot 0)"},
     {0x0050D840, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIDarkTribePlayerAI_Save, "players::CAIDarkTribePlayerAI::Save (slot 1)"},
+    {0x0050DA20, {0x56, 0x8B, 0xF1, 0xE8, 0xE8}, (void *)S4R_CAIDarkTribePlayerAI_Slot5, "players::CAIDarkTribePlayerAI::Slot5 (slot 5)"},
     /* CAISectorAI: Load (slot 5) and Save (slot 6); the sub-objects and the items' own code stays original */
     {0x005101D0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAISectorAI_Load, "sectors::CAISectorAI::Load (slot 5)"},
     {0x00510270, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CAISectorAI_Save, "sectors::CAISectorAI::Save (slot 6)"},

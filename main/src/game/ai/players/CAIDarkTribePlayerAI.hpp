@@ -20,14 +20,22 @@ public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
     void Load(io::stream::CMemStream &stream);                                             /* 0x50D790 (slot 0), ret 8 */
     void Save(io::stream::CMemStream &stream);                                             /* 0x50D840 (slot 1), ret 8 */
+    /* slot 5 (0x50DA20, thiscall, ret 0): the base no-op (0x50D510), the helper 0x50D380 on this, then the value at +0x0C
+     * through 0x508AF0 (cdecl, with 0x32, else 0x33). The result goes to +0x2AC and the flag to +0x2B0, and when the result
+     * is not zero one object from the factory 0x5103A0 is appended to the list. The list here uses count +0x48 and items from
+     * +0x4C (kSlot5Count, kSlot5Items): this differs from the count +0x44 that Load and Save use, which is still open. */
+    void Slot5();
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F6A90 */
-    uint8_t  base04[0x40];  /* +0x04: the base's fields as far as the rebuilt code does not use them */
+    uint8_t  base04[0x08];  /* +0x04: the base's fields as far as the rebuilt code does not use them */
+uint32_t value0C;       /* +0x0C: the value slot 5 passes to 0x508AF0 */
+uint8_t  base10[0x34];  /* +0x10: the base's fields as far as the rebuilt code does not use them */
     int32_t  count;         /* +0x44: the number of list objects */
     void    *items[0x20];   /* +0x48: the list objects (the Save reads only the first; the capacity is not known) */
     uint8_t  pad0C8[0x2A8 - 0xC8];
     uint32_t value2A8;      /* +0x2A8: the first dword read by Load (the factory's argument, and the list's gate on Save) */
     uint32_t value2AC;      /* +0x2AC: the second dword read by Load and written by Save */
+uint32_t value2B0;      /* +0x2B0: the flag of slot 5: 0x32, 0x33 or 0 */
 };
 }
 
@@ -36,9 +44,12 @@ static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, count) == 0x44, 
 static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, items) == 0x48, "CAIDarkTribePlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, value2A8) == 0x2A8, "CAIDarkTribePlayerAI layout");
 static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, value2AC) == 0x2AC, "CAIDarkTribePlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, value2B0) == 0x2B0, "CAIDarkTribePlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, value0C) == 0x0C, "CAIDarkTribePlayerAI layout");
 
 /* hook entry points (the rebuilt code of CAIDarkTribePlayerAI.cpp; stdcall with the object and the stream, ret 8) */
 void CC_STDCALL S4R_CAIDarkTribePlayerAI_Load(game::ai::players::CAIDarkTribePlayerAI *self, io::stream::CMemStream *stream); /* 0x50D790 (slot 0) */
 void CC_STDCALL S4R_CAIDarkTribePlayerAI_Save(game::ai::players::CAIDarkTribePlayerAI *self, io::stream::CMemStream *stream); /* 0x50D840 (slot 1) */
+void CC_THISCALL S4R_CAIDarkTribePlayerAI_Slot5(game::ai::players::CAIDarkTribePlayerAI *self);                              /* 0x50DA20 (slot 5, ret 0) */
 
 #endif

@@ -20,6 +20,7 @@
  */
 #include "s4.h"
 #include "game/ai/players/CAIDarkTribePlayerAI.hpp"
+#include "game/ai/players/CAIPlayerAI.hpp"
 #include "io/stream/CMemStream.hpp"
 
 using game::ai::players::CAIDarkTribePlayerAI;
@@ -113,12 +114,51 @@ void CAIDarkTribePlayerAI::Save(io::stream::CMemStream &stream)
 } /* namespace game::ai::players */
 
 /* 0x50D790: thunk to CAIDarkTribePlayerAI::Load */
+/* 0x50DA20 (slot 5). The list offsets are those of the original code (see the header): count +0x48, items from +0x4C. */
+namespace {
+const uint32_t kSlot5Count = 0x48;
+const uint32_t kSlot5Items = 0x4C;
+}
+
+void game::ai::players::CAIDarkTribePlayerAI::Slot5()
+{
+    reinterpret_cast<CAIPlayerAI *>(this)->NoOpSlot5();
+    ((void (CC_THISCALL *)(void *))0x0050D380)(this);
+
+    const uint32_t arg = value0C;
+    uint32_t result = ((uint32_t (CC_CDECL *)(uint32_t, uint32_t))0x00508AF0)(arg, 0x32);
+    value2AC = result;
+    if (result != 0) {
+        value2B0 = 0x32;
+    } else {
+        result = ((uint32_t (CC_CDECL *)(uint32_t, uint32_t))0x00508AF0)(arg, 0x33);
+        value2AC = result;
+        value2B0 = (result != 0) ? 0x33 : 0;
+    }
+
+    if (value2AC != 0) {
+        void *obj = ((void *(CC_CDECL *)(void *, uint32_t))0x005103A0)(this, value2AC);
+        char *base = reinterpret_cast<char *>(this);
+        const uint32_t index = *reinterpret_cast<uint32_t *>(base + kSlot5Count);
+        *reinterpret_cast<void **>(base + kSlot5Items + index * 4) = obj;
+        *reinterpret_cast<uint32_t *>(base + kSlot5Count) = index + 1;
+    }
+}
+
 void CC_STDCALL S4R_CAIDarkTribePlayerAI_Load(CAIDarkTribePlayerAI *self, io::stream::CMemStream *stream)
 {
     self->Load(*stream);
 }
 
 /* 0x50D840: thunk to CAIDarkTribePlayerAI::Save */
+/* 0x50DA20 (slot 5): thunk to CAIDarkTribePlayerAI::Slot5 (thiscall, ret 0) */
+void CC_THISCALL S4R_CAIDarkTribePlayerAI_Slot5(CAIDarkTribePlayerAI *self)
+{
+    self->Slot5();
+    /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+}
+
 void CC_STDCALL S4R_CAIDarkTribePlayerAI_Save(CAIDarkTribePlayerAI *self, io::stream::CMemStream *stream)
 {
     self->Save(*stream);
