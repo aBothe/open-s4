@@ -24,6 +24,8 @@ public:
     /* 0x508800 (cdecl, (id, data0), returns a bool): sends the event 3 (data0) when the object of the id is an animated entity
        whose kind word is 0x36; the result is true when it was sent */
     static bool SendEvent3IfKind36(uint32_t id, int32_t data0);
+    /* 0x5087D0 (cdecl, (id), returns a bool): the object of the id is a settler of type 0x36 whose shaman role's goalState is at most 0 */
+    static bool IsShamanGoalStateAtMostZero(uint32_t id);
 };
 
 } /* namespace game::ai::taskforce */
@@ -32,5 +34,6 @@ public:
 void CC_THISCALL S4R_CAITaskForceShamans_StepState_517AB0(game::ai::taskforce::CAITaskForceShamans *self); /* 0x517AB0 (thiscall, ret 0) */
 void CC_CDECL S4R_CAITaskForceShamans_SendEvent1C_5086A0(uint32_t id, int32_t data0);                       /* 0x5086A0 (cdecl, ret 0) */
 uint8_t CC_CDECL S4R_CAITaskForceShamans_SendEvent3IfKind36_508800(uint32_t id, int32_t data0);             /* 0x508800 (cdecl, ret 0) */
+uint8_t CC_CDECL S4R_CAITaskForceShamans_IsShamanGoalStateAtMostZero_5087D0(uint32_t id);                  /* 0x5087D0 (cdecl, ret 0) */
 
 #endif

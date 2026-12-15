@@ -4,17 +4,18 @@
 #include "game/CEntityEvent.hpp"
 #include "game/CObjectList.hpp"
 #include "game/EntityConstants.hpp"
+#include "game/CObjectList.hpp"
+#include "game/objects/CSettler.hpp"
+#include "game/objects/ObjectKind.hpp"
+#include "game/roles/settlers/CShamanRole.hpp"
 
 namespace game::ai::taskforce {
 
-/* Not rebuilt yet, called by address (as TimedRetarget does for its callees). What they do is not analysed; the
-   step only uses their results as described here:
+/* Not rebuilt yet, called by address (as TimedRetarget does for its callees). What it does is not analysed; the
+   step only uses its result as described here:
    0x508390 (cdecl, (id), ret 0): returns the dword at +0x14 of the object of the id; the step tests its bit 0x8000.
-   0x5087D0 (cdecl, (id), ret 0; returns a bool): true when the object of the id has kind byte +0x0A == 1, the type word
-            +0x0C == 0x36 and the counter at +0x6C of the object at +0x64 is at most 0 (read from the disassembly).
    0x516260 (thiscall, ret 0): RunSubState, the state machine of the family (see CAITaskForceSquad). */
 #define FUN_00508390_Dword ((uint32_t(__cdecl *)(uint32_t))0x00508390)
-#define FUN_005087D0_Check ((uint8_t(__cdecl *)(uint32_t))0x005087D0)
 #define FUN_00516260_RunSubState ((void(CC_THISCALL *)(void *))0x00516260)
 
 /* the original's __RTDynamicCast import (0x5B03B0) and its type descriptors: the object table entry is cast from IEntity to
@@ -80,6 +81,20 @@ bool CAITaskForceShamans::SendEvent3IfKind36(uint32_t id, int32_t data0) {
     return true;
 }
 
+/* 0x5087D0 (cdecl, (id), ret 0; returns a bool): the object of the id must be a settler (kind 1) whose type word (+0x0C) is
+   0x36; then its role's goal state (CShamanRole::goalState, -1 when there is no goal) must be at most 0. The role is read
+   without a null check, as the original does. */
+bool CAITaskForceShamans::IsShamanGoalStateAtMostZero(uint32_t id) {
+    game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
+    if (obj == nullptr || static_cast<uint8_t>(obj->kind) != static_cast<uint8_t>(game::simulation::ObjectKind::Settler) ||
+        obj->word0C != 0x36) {
+        return false;
+    }
+    const auto *settler = reinterpret_cast<const game::simulation::CSettler *>(obj);
+    const auto *role = reinterpret_cast<const game::roles::settlers::CShamanRole *>(settler->role);
+    return role->goalState <= 0;
+}
+
 /* 0x517AB0 (vtable slot 10, thiscall, ret 0): the shaman step. byte34 is set to 8 first. The values 0x6D, 0x6E and every
    value outside 0x6B..0x70 go to RunSubState (0x516260). */
 void CAITaskForceShamans::StepState() {
@@ -119,7 +134,7 @@ void CAITaskForceShamans::StepState() {
         }
         bool all = true;
         for (uint8_t *node = childHead; node != nullptr; node = *reinterpret_cast<uint8_t **>(node + AI_TF_CHILD_NEXT_OFF)) {
-            if (FUN_005087D0_Check(*reinterpret_cast<uint16_t *>(node)) == 0) {
+            if (!IsShamanGoalStateAtMostZero(*reinterpret_cast<uint16_t *>(node))) {
                 all = false;
             }
         }
@@ -167,4 +182,10 @@ uint8_t CC_CDECL S4R_CAITaskForceShamans_SendEvent3IfKind36_508800(uint32_t id, 
     const bool sent = game::ai::taskforce::CAITaskForceShamans::SendEvent3IfKind36(id, data0);
     __asm__ __volatile__("" ::: "memory");
     return sent ? 1 : 0;
+}
+
+uint8_t CC_CDECL S4R_CAITaskForceShamans_IsShamanGoalStateAtMostZero_5087D0(uint32_t id) {
+    const bool r = game::ai::taskforce::CAITaskForceShamans::IsShamanGoalStateAtMostZero(id);
+    __asm__ __volatile__("" ::: "memory");
+    return r ? 1 : 0;
 }
