@@ -157,6 +157,7 @@ remaining-ai-economy (CAIAgentGardeners)".
 - CAIDarkTribePlayerAI (vtable 0x5F6A90): Load and Save rebuilt on 2026-12-15 (`CAIDarkTribePlayerAI.cpp`; the base's code and the list object stay original; not run in game).
 - CAINormalPlayerAI (vtable 0x5F6B80): Load and Save rebuilt on 2026-12-15 (`CAINormalPlayerAI.cpp`; the base CAIPlayerAI's code and the list objects stay original; not run in game).
 - CAIPlayerAI (vtable 0x5F6924): Load and Save rebuilt on 2026-12-15 (`CAIPlayerAI.cpp`; the eight sub-objects stay original; not run in game).
+- CAIPlayerAI slots 4 (Tick, 0x50D4C0) and 5 (NoOpSlot5, 0x50D510) rebuilt (`CAIPlayerAI.cpp`); slot 4 reached in romans1 (69 hits), slot 5 once; the helpers 0x50CF40, 0x50D0D0, 0x50D470 are still original.
 - CAIGoalCache (vtable 0x5F73FC): rebuilt on 2026-12-15 (both slots, Load and Save; not run in game, see README.md). Earlier note: its slots 0 and 1 are 0x50B720 and 0x50B770, which take
   stack arguments; the vtable stores are inside the owner's code at 0x512688 to 0x5126CC), CAIScripting (vtable 0x5F6F78),
   CAIShaman (vtable 0x5F74DC): slots 1 (the search by mask, 0x514360) and 2 (the nearest object, 0x5143C0) rebuilt in game/ai/darktribe/CAIShaman.cpp, the block score helper 0x514000 and the chain scan helper 0x514070; slot 3 (0x5144C0, FindNearby) rebuilt too; slot 0 (0x514100, the search for a kind, `S4R_CAIShaman_Slot0`) rebuilt as well.

@@ -20,6 +20,20 @@ public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
     void Load(io::stream::CMemStream &stream);                                             /* 0x50D520 (slot 0), ret 8 */
     void Save(io::stream::CMemStream &stream);                                             /* 0x50D5E0 (slot 1), ret 8 */
+    /* slot 4 (0x50D4C0, stdcall: the object is the first stack argument, ret 4). The base tick of the player: three helpers on
+     * this (0x50CF40, 0x50D0D0, 0x50D470), slot 1 of the embedded object at kTickPart with (the game tick, 0x1FF), then slot 1
+     * of each pointer of the list (kListCount dwords count, the pointers from kListItems), each called with the element as its
+     * stdcall argument. */
+    void Tick();
+    /* slot 5 (0x50D510, thiscall, ret 0): a no-op. */
+    void NoOpSlot5();
+
+    /* the offsets of the tick: the embedded object whose slot 1 is the tick part, and the list of the base tick */
+    enum : uint32_t {
+        kTickPart = 0x01C,
+        kListCount = 0x048,
+        kListItems = 0x04C
+    };
 
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer) */
     enum : uint32_t {
@@ -42,5 +56,7 @@ static_assert(offsetof(game::ai::players::CAIPlayerAI, vptr) == 0x00, "CAIPlayer
 /* hook entry points (the rebuilt code of CAIPlayerAI.cpp; stdcall with the object and the stream, ret 8) */
 void CC_STDCALL S4R_CAIPlayerAI_Load(game::ai::players::CAIPlayerAI *self, io::stream::CMemStream *stream); /* 0x50D520 (slot 0) */
 void CC_STDCALL S4R_CAIPlayerAI_Save(game::ai::players::CAIPlayerAI *self, io::stream::CMemStream *stream); /* 0x50D5E0 (slot 1) */
+void CC_STDCALL S4R_CAIPlayerAI_Tick(game::ai::players::CAIPlayerAI *self);                                  /* 0x50D4C0 (slot 4, ret 4) */
+void CC_THISCALL S4R_CAIPlayerAI_NoOpSlot5(game::ai::players::CAIPlayerAI *self);                             /* 0x50D510 (slot 5, ret 0) */
 
 #endif

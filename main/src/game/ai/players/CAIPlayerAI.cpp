@@ -18,6 +18,7 @@
 #include "s4.h"
 #include "game/ai/players/CAIPlayerAI.hpp"
 #include "io/stream/CMemStream.hpp"
+#include "game/ai/AIConstants.hpp"
 
 using game::ai::players::CAIPlayerAI;
 
@@ -97,7 +98,47 @@ void CAIPlayerAI::Save(io::stream::CMemStream &stream)
     stream.WriteTag(kTagEnd);
 }
 
+/* 0x50D4C0 (slot 4): the base tick. The three helpers 0x50CF40, 0x50D0D0 and 0x50D470 are called on this with no arguments
+   (thiscall, not rebuilt). The embedded object at kTickPart gets (the game tick, 0x1FF) through its slot 1, then each pointer of
+   the list is called through its slot 1 with the element as its stdcall argument. */
+void CAIPlayerAI::Tick()
+{
+    const uint32_t tick = AI_GAME_TICK;
+    ((void (CC_THISCALL *)(void *))0x0050CF40)(this);
+    ((void (CC_THISCALL *)(void *))0x0050D0D0)(this);
+    ((void (CC_THISCALL *)(void *))0x0050D470)(this);
+
+    void *tickPart = reinterpret_cast<char *>(this) + kTickPart;
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(tickPart, 1))(tickPart, tick, 0x1FF);
+
+    const int32_t count = *reinterpret_cast<int32_t *>(reinterpret_cast<char *>(this) + kListCount);
+    void **items = reinterpret_cast<void **>(reinterpret_cast<char *>(this) + kListItems);
+    for (int32_t i = 0; i < count; ++i) {
+        void *item = items[i];
+        ((void (CC_STDCALL *)(void *))VFUNC(item, 1))(item);
+    }
+}
+
+/* 0x50D510 (slot 5): ret, no body. */
+void CAIPlayerAI::NoOpSlot5()
+{
+}
+
 } /* namespace game::ai::players */
+
+/* 0x50D4C0 (slot 4): thunk to CAIPlayerAI::Tick. The object is the first stack argument (stdcall, ret 4). */
+void CC_STDCALL S4R_CAIPlayerAI_Tick(CAIPlayerAI *self)
+{
+    self->Tick();
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+}
+
+/* 0x50D510 (slot 5): thunk to CAIPlayerAI::NoOpSlot5 (thiscall, ret 0) */
+void CC_THISCALL S4R_CAIPlayerAI_NoOpSlot5(CAIPlayerAI *self)
+{
+    self->NoOpSlot5();
+}
 
 /* 0x50D520: thunk to CAIPlayerAI::Load */
 void CC_STDCALL S4R_CAIPlayerAI_Load(CAIPlayerAI *self, io::stream::CMemStream *stream)
