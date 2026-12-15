@@ -1,0 +1,34 @@
+/* game/ai/CAISectorAI.hpp - CAISectorAI (vtable 0x5F7060): the AI of one sector. Its vtable has seven code slots: 0 (0x510410,
+   the deleting helper), 1 (a pure-virtual stub at 0x5B037A), 2 (0x5104C0), 3 (0x5104E0), 4 (the deleting destructor 0x5101B0),
+   5 (Load, 0x5101D0) and 6 (Save, 0x510270). The other slots are pure-virtual stubs. Rebuilt: Load (slot 5) and Save (slot 6),
+   both stdcall with the object and the stream (ret 8). The object holds an embedded sub-object at +0x08, fifteen item pointers
+   at +0x20, an embedded sub-object at +0x5C and a 0x20-byte block at +0xE8. The sub-objects' own code and the items' code stay
+   original. The field names are guesses from the code; the spans are only those the rebuilt code uses. Namespace game::ai. */
+#ifndef S4R_CAISECTORAI_HPP
+#define S4R_CAISECTORAI_HPP
+
+#include "msvc6.h"
+
+namespace game::ai {
+class CAISectorAI {
+public:
+    uint32_t vptr;          /* +0x00: the vtable 0x5F7060 */
+    uint8_t  pad04[0x4];    /* +0x04: not used by the rebuilt code */
+    uint8_t  sub08[0x18];   /* +0x08: an embedded sub-object (its own vptr at +0x08; its vt slot 0 is Load's call, slot 1 Save's) */
+    void    *items[0xF];    /* +0x20: fifteen item pointers (each item's vt slot 0 loads it, slot 1 saves it; item +0xC is an int) */
+    uint8_t  sub5C[0x8C];   /* +0x5C: an embedded sub-object (vt slot 0 loads it with the stream, slot 1 saves it) */
+    uint8_t  block0E8[0x20];/* +0xE8: a 0x20-byte block, read and written as raw bytes */
+};
+}
+
+static_assert(offsetof(game::ai::CAISectorAI, vptr) == 0x00, "CAISectorAI layout");
+static_assert(offsetof(game::ai::CAISectorAI, sub08) == 0x08, "CAISectorAI layout");
+static_assert(offsetof(game::ai::CAISectorAI, items) == 0x20, "CAISectorAI layout");
+static_assert(offsetof(game::ai::CAISectorAI, sub5C) == 0x5C, "CAISectorAI layout");
+static_assert(offsetof(game::ai::CAISectorAI, block0E8) == 0xE8, "CAISectorAI layout");
+
+/* hook entry points (the rebuilt code of CAISectorAI.cpp; stdcall with the object and the stream, ret 8) */
+void CC_STDCALL S4R_CAISectorAI_Load(game::ai::CAISectorAI *self, void *stream); /* 0x5101D0 (slot 5) */
+void CC_STDCALL S4R_CAISectorAI_Save(game::ai::CAISectorAI *self, void *stream); /* 0x510270 (slot 6) */
+
+#endif
