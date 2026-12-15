@@ -52,7 +52,8 @@ remaining-ai-economy (CAIAgentGardeners)".
   4 0x510090, 5 0x431280, 6 0x431270, 7 0x431340, 8 0x431330, 9 0x50ED00 (deleting destructor). Its constructor is inside
   the store near 0x50ECE3, not read. Left out with the same x87 questions as CAIConfigInt.
 - CAIDarkTribe (vtable 0x5F5790): a large owner object (its constructor 0x4FEED0 and the ticks are big). Left out.
-- CAIEventQueue (vtable 0x5F6470), CAIGoalCache (vtable 0x5F73FC; its slots 0 and 1 are 0x50B720 and 0x50B770, which take
+- CAIEventQueue (vtable 0x5F6470): partly rebuilt on 2026-12-15 (Front and Save; Load, slot 0, still original; see README.md).
+- CAIGoalCache (vtable 0x5F73FC; its slots 0 and 1 are 0x50B720 and 0x50B770, which take
   stack arguments; the vtable stores are inside the owner's code at 0x512688 to 0x5126CC), CAIScripting (vtable 0x5F6F78),
   CAIShaman (vtable 0x5F74DC): not started in this run; left out. (CAIEcoSectorAIEx is rebuilt, see above.)
 - Pioneers (vtable 0x5F5D70, stores at 0x505F21) and Recruitment (vtable 0x5F5D88, stores at 0x5066B1) have their own
