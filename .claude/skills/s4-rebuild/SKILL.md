@@ -171,6 +171,13 @@ function calling a nested original that could be rewritten.
    known owner), the class may stay unnamed in the original. Give it a name after its job (a guess), mark it as a guess
    in the header comment with the vtable or the constructor it comes from, and rename it when the real name is known.
    Such a class is still a class in a namespace, with its own file pair, and its functions are not free `S4R_` functions.
+   **Member functions rule:** always try to make a rebuilt function a member of its class, not a free function. A
+   function that takes `this`, reads or writes the object's fields, or is a vtable slot or called with the object's
+   `this` is a member (its hook thunk is `S4R_<Class>_<Name>`, and the member is declared in the class header). When
+   the function does not use `this` (a static helper, a table lookup, a thunk over a global), still try the class first:
+   make it a `static` member when it belongs to the class's job, and declare it in the class header. Use a free function
+   only when no class owns it, and say so in the file's header comment. Adding a member to an existing class is the
+   default; a new class is only needed when no class fits.
    **File naming rule:** a `.cpp` is named after the class it contains (`CEcoSector.cpp`, next to `CEcoSector.hpp`), one class
    per `.cpp` and per `.hpp`; never put several classes in one file, and extract the class of a new function into its own
    file when its file holds another class. A large class may be split as `<Class>_<Part>.cpp` (`CStateGame_Input.cpp`).
