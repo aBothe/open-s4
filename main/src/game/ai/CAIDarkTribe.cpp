@@ -77,3 +77,42 @@ uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot3(void *self)
         o[0x24] = 1;
     return first;
 }
+
+/* 0x500460 */
+int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfValue(void *self, uint32_t value)
+{
+    uint8_t *o = static_cast<uint8_t *>(self);
+    uint32_t *begin = *reinterpret_cast<uint32_t **>(o + 0x203C);
+    uint32_t *end = *reinterpret_cast<uint32_t **>(o + 0x2040);
+    int32_t count = begin ? static_cast<int32_t>(end - begin) : 0;
+    for (int32_t i = 0; i < count; ++i) {
+        if (begin[i] == value)
+            return i;
+    }
+    return -1;
+}
+
+/* 0x501350: the entry (its second argument) is flagged when bit 0 of byte +0x27 is set and one of bytes +0x21 to +0x23 is set */
+bool CC_STDCALL S4R_CAIDarkTribe_EntryFlagged(void *self, const void *entry)
+{
+    (void)self;
+    const uint8_t *e = static_cast<const uint8_t *>(entry);
+    if ((e[0x27] & 1) == 0)
+        return false;
+    return e[0x21] != 0 || e[0x22] != 0 || e[0x23] != 0;
+}
+
+/*
+ * 0x501730 (thiscall on the list object (its count at +8), two stack arguments out and node; ret 8): the node is unlinked
+ * (prev->next = next, next->prev = prev), deleted, the count goes down by one, and *out becomes its next pointer.
+ */
+void CC_THISCALL S4R_CAIDarkTribe_ListRemove(void *list, uint32_t *out, uint8_t *node)
+{
+    uint8_t *next = *reinterpret_cast<uint8_t **>(node);
+    uint8_t *prev = *reinterpret_cast<uint8_t **>(node + 4);
+    *reinterpret_cast<uint8_t **>(prev) = next;
+    *reinterpret_cast<uint8_t **>(next + 4) = prev;
+    game_delete(node);
+    *reinterpret_cast<int32_t *>(static_cast<uint8_t *>(list) + 8) -= 1;
+    *out = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(next));
+}

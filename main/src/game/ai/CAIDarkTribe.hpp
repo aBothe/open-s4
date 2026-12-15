@@ -12,5 +12,8 @@
 bool CC_STDCALL S4R_CAIDarkTribe_Slot4(void *self, uint32_t kind); /* 0x4FF3B0 (slot 4, stdcall, ret 8) */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot3(void *self); /* 0x4FF320 (slot 3, stdcall, ret 4: removes the entries of the first id) */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_ListIdAt(void *self, int32_t index); /* 0x5005D0 (stdcall, ret 8: the id at an index, 0 when out of range) */
+int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfValue(void *self, uint32_t value); /* 0x500460 (stdcall, ret 8: the index of the value in the vector at +0x203C, -1 when absent) */
+bool CC_STDCALL S4R_CAIDarkTribe_EntryFlagged(void *self, const void *entry); /* 0x501350 (stdcall, ret 8: entry byte +0x27 bit 0, and one of bytes +0x21..+0x23) */
+void CC_THISCALL S4R_CAIDarkTribe_ListRemove(void *list, uint32_t *out, uint8_t *node); /* 0x501730 (thiscall, ret 8: unlinks and deletes the node, count at list+8 down by one, *out = its next) */
 
 #endif
