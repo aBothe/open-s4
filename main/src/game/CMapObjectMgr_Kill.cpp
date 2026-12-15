@@ -6,7 +6,7 @@
 #include "msvc6_deque.h"
 #include "util/CTraceRing.hpp"
 #include "game/CStatistic.hpp"
-#include "game/MapCellRelease.hpp"
+#include "game/map/MapCellRelease.hpp"
 #include "game/OwnedMembersRelease.hpp"
 #include "game/CMapObjectMgr.hpp"
 #include "game/CObjectList.hpp"
@@ -48,7 +48,7 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
     *(uint32_t *)(o + 0x14) = v;
 
     if (*(uint32_t *)(o + 0x1C) != 0xFFFF)
-        ReleaseMapCell(o);
+        map::ReleaseMapCell(o);
 
     if (*(uint32_t *)(o + 0x14) & 0x600)
         ((void (CC_THISCALL *)(void *, uint32_t))0x004AF230)((void *)0x00794B98, *(uint16_t *)(o + 8));

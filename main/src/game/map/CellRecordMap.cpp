@@ -1,8 +1,8 @@
 /* game/CellRecordMap.cpp - see CellRecordMap.hpp */
-#include "game/CellRecordMap.hpp"
-#include "game/CellRecordPair.hpp"
+#include "game/map/CellRecordMap.hpp"
+#include "game/map/CellRecordPair.hpp"
 
-namespace game::simulation {
+namespace game::map {
 
 /* 0x41B9D0: the record of `index` starts at 0x627770 + index * 120 (fifteen pairs) */
 uint32_t CellRecordMap::Find(uint32_t key, uint32_t index)
@@ -21,4 +21,4 @@ uint32_t CellRecordMap::Find(uint32_t key, uint32_t index)
 }
 
 /* the hook entry */
-uint32_t CC_STDCALL S4R_CellRecordMap_Find(uint32_t key, uint32_t index) { return game::simulation::CellRecordMap::Find(key, index); }
+uint32_t CC_STDCALL S4R_CellRecordMap_Find(uint32_t key, uint32_t index) { return game::map::CellRecordMap::Find(key, index); }

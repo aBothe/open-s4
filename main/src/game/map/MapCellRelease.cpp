@@ -1,9 +1,9 @@
 /* game/MapCellRelease.cpp - 0x526040 (see the header). The cell release 0x525ED0 is an original function (cdecl, two arguments:
    the object and its dword +0x18), called at its address. */
 #include "s4.h"
-#include "game/MapCellRelease.hpp"
+#include "game/map/MapCellRelease.hpp"
 
-namespace game::simulation {
+namespace game::map {
 
 /* 0x526040 (cdecl, one argument; ret 0) */
 void ReleaseMapCell(void *object)
@@ -19,5 +19,5 @@ void ReleaseMapCell(void *object)
 
 void CC_CDECL S4R_ReleaseMapCell(void *object)
 {
-    game::simulation::ReleaseMapCell(object);
+    game::map::ReleaseMapCell(object);
 }

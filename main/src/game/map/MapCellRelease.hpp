@@ -5,7 +5,7 @@
 
 #include "msvc6.h"
 
-namespace game::simulation {
+namespace game::map {
 
 /* 0x526040 */
 void ReleaseMapCell(void *object);

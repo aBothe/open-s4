@@ -6,7 +6,7 @@
 
 #include "msvc6.h"
 
-namespace game::simulation {
+namespace game::map {
 
 /* 0x41A690 (thiscall, two stack arguments: an ignored value and the cell; ret 8). A cell of 0 is the object's own cell (CellIndex).
    When the cell's record has a nonzero high word, the object is put at the head of the list chosen by that count. */

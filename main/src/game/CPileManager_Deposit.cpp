@@ -11,7 +11,7 @@
 #include "s4.h"
 #include "game/CPileManager.hpp"
 #include "game/objects/CPile.hpp"
-#include "game/CellRecordMap.hpp"
+#include "game/map/CellRecordMap.hpp"
 #include "game/CObjectList.hpp"
 
 namespace game::simulation {
@@ -46,7 +46,7 @@ uint32_t MappedValue(uint32_t value, uint32_t kind)
     if (kind == 0)
         return value;
     uint32_t index = *reinterpret_cast<const uint32_t *>(DEP_KIND_TABLE + kind * 48);
-    return CellRecordMap::Find(value, index);
+    return map::CellRecordMap::Find(value, index);
 }
 
 }

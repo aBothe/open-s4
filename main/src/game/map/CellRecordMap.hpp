@@ -7,7 +7,7 @@
 
 #include "msvc6.h"
 
-namespace game::simulation {
+namespace game::map {
 
 class CellRecordMap {
 public:

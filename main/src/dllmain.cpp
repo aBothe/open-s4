@@ -198,7 +198,7 @@
 #include "game/info/CMagicSpellSideBarInfo.hpp"
 #include "game/PileRoleOwner.hpp"
 #include "game/roles/piles/PileRoleFactory.hpp"
-#include "game/CellRecordMap.hpp"
+#include "game/map/CellRecordMap.hpp"
 #include "game/CBuildingLists.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/StateList.hpp"
@@ -310,7 +310,7 @@
 #include "game/ObjectTaskRelease.hpp"
 #include "game/KeyPairCount.hpp"
 #include "game/ObjectFlag13D.hpp"
-#include "game/MapCellRelease.hpp"
+#include "game/map/MapCellRelease.hpp"
 #include "game/OwnedMembersRelease.hpp"
 #include "game/RecordListRelease.hpp"
 #include "game/OwnerNotify.hpp"
@@ -321,7 +321,7 @@
 #include "game/RemoveFromOwnerBucket.hpp"
 #include "game/ReleaseObjectTasks.hpp"
 #include "game/KeyPairRemoveKindOne.hpp"
-#include "game/CellObjectList.hpp"
+#include "game/map/CellObjectList.hpp"
 #include "game/TaskEntryList.hpp"
 #include "game/LoadObjectByKind.hpp"
 #include "game/objects/IFlyingEntity.hpp"
@@ -996,7 +996,7 @@ static const hooks::Hook kHooks[] = {
     {0x00583A00, {0x8B, 0x51, 0x3C, 0x33, 0xC0}, (void *)S4R_CGameType_IsType3, "CGameType::IsType3"},
     {0x00583A10, {0x8A, 0x41, 0x67, 0xC3, 0x90}, (void *)S4R_CGameType_Flag67, "CGameType::Flag67"},
     {0x0041EDD0, {0x8B, 0x11, 0x33, 0xC0, 0x85}, (void *)S4R_CTraceRing_Next, "util::CTraceRing::Next (0x41EDD0)"},
-    {0x00526040, {0x8B, 0x44, 0x24, 0x04, 0x81}, (void *)S4R_ReleaseMapCell, "game::simulation::ReleaseMapCell (0x526040)"},
+    {0x00526040, {0x8B, 0x44, 0x24, 0x04, 0x81}, (void *)S4R_ReleaseMapCell, "game::map::ReleaseMapCell (0x526040)"},
     {0x00507EE0, {0x56, 0x8B, 0xF1, 0x8B, 0x4E}, (void *)S4R_ReleaseOwnedMembers, "game::ReleaseOwnedMembers (0x507EE0)", true},
     {0x004F0710, {0x8B, 0x01, 0x85, 0xC0, 0x7C}, (void *)S4R_CTraceRing_Stop, "CTraceRing::Stop"},
     {0x004F0720, {0x81, 0xEC, 0x14, 0x04, 0x00}, (void *)S4R_CTraceRing_Dump, "CTraceRing::Dump"},
@@ -1724,11 +1724,11 @@ static const hooks::Hook kHooks[] = {
     {0x0041BB60, {0x33, 0xC0, 0x8A, 0x41, 0x20}, (void *)S4R_VisitEntriesSlot20, "game::simulation::VisitEntriesSlot20 (0x41BB60)"},
     {0x0041BBA0, {0x53, 0x8B, 0xD9, 0x33, 0xC0}, (void *)S4R_VisitEntriesSlot17, "game::simulation::VisitEntriesSlot17 (0x41BBA0)"},
     {0x0041BBF0, {0x8B, 0xD1, 0x57, 0xB9, 0x08}, (void *)S4R_ClearEntries, "game::simulation::ClearEntries (0x41BBF0)"},
-    {0x0041A690, {0x8B, 0x44, 0x24, 0x08, 0x56},(void *)S4R_AddToCellList, "game::simulation::AddToCellList (0x41A690)"},
-    {0x0041A6F0, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_RemoveFromCellList, "game::simulation::RemoveFromCellList (0x41A6F0)"},
-    {0x0041AA50, {0x8B, 0x41, 0x14, 0xC1, 0xE8}, (void *)S4R_RemoveIfListed, "game::simulation::RemoveIfListed (0x41AA50)"},
-    {0x0049A9C0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CellListInsertHead, "game::simulation::CellListInsertHead (0x49A9C0)"},
-    {0x0049AA20, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CellListRemove, "game::simulation::CellListRemove (0x49AA20)", true},
+    {0x0041A690, {0x8B, 0x44, 0x24, 0x08, 0x56},(void *)S4R_AddToCellList, "game::map::AddToCellList (0x41A690)"},
+    {0x0041A6F0, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_RemoveFromCellList, "game::map::RemoveFromCellList (0x41A6F0)"},
+    {0x0041AA50, {0x8B, 0x41, 0x14, 0xC1, 0xE8}, (void *)S4R_RemoveIfListed, "game::map::RemoveIfListed (0x41AA50)"},
+    {0x0049A9C0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CellListInsertHead, "game::map::CellListInsertHead (0x49A9C0)"},
+    {0x0049AA20, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CellListRemove, "game::map::CellListRemove (0x49AA20)", true},
     {0x0043FF80, {0x8B, 0x44, 0x24, 0x04, 0x6A},(void *)S4R_KeyPairRemoveKindOne, "game::simulation::KeyPairRemoveKindOne (0x43FF80)", true},
     {0x00469C70, {0x64, 0xA1, 0x00, 0x00, 0x00},(void *)S4R_ReleaseObjectTasks, "game::simulation::ReleaseObjectTasks (0x469C70)"},
     {0x0046C3A0, {0x8B, 0x44, 0x24, 0x04, 0x53},(void *)S4R_RemoveFromOwnerBucket, "game::simulation::RemoveFromOwnerBucket (0x46C3A0)", true},
@@ -1916,7 +1916,7 @@ static const hooks::Hook kHooks[] = {
     {0x00419C50, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CPile_ScalarDeleting, "game::simulation::CPile::ScalarDeleting"},
     {0x0041A0F0, {0x8A, 0x0D, 0x74, 0xCF, 0x68}, (void *)S4R_CPile_FreeBlock, "game::simulation::CPile::FreeBlock"},
     {0x00402DB0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CPile_IdIfPile, "game::simulation::CPile::IdIfPile"},
-    {0x0041B9D0, {0x8B, 0x4C, 0x24, 0x08, 0x53}, (void *)S4R_CellRecordMap_Find, "game::simulation::CellRecordMap::Find"},
+    {0x0041B9D0, {0x8B, 0x4C, 0x24, 0x08, 0x53}, (void *)S4R_CellRecordMap_Find, "game::map::CellRecordMap::Find"},
     {0x0041B6F0, {0x83, 0xEC, 0x08, 0x8B, 0x44}, (void *)S4R_CPileManager_DepositNear, "game::simulation::CPileManager::DepositNear"},
     /* pile creation (CPileManager.cpp, PileRoleFactory.cpp, PileRoleOwner.cpp): the pool alloc, the role factory, the owned pair's move */
     {0x0041B1D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CPileManager_Create, "game::simulation::CPileManager::Create"},

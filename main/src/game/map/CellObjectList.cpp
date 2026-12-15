@@ -1,15 +1,15 @@
 /* game/CellObjectList.cpp - see the header (0x41A690, 0x41A6F0, 0x41AA50, 0x49A9C0, 0x49AA20). */
 #include "msvc6.h"
-#include "game/CellObjectList.hpp"
+#include "game/map/CellObjectList.hpp"
 #include "game/CObjectList.hpp"
 
-namespace game::simulation {
+namespace game::map {
 
 namespace {
 
 uint8_t *ObjectAt(uint32_t id)
 {
-    return reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
+    return reinterpret_cast<uint8_t *>(simulation::CObjectList::Instance()[id]);
 }
 
 /* virtual slot 15 of the object, called as the original does: `this` in ecx, the id pushed as the one stack argument. The slot does
@@ -130,30 +130,30 @@ void CellListRemove(void *table, uint32_t index, uint32_t id)
 
 CC_THISCALL void S4R_AddToCellList(void *self, uint32_t ignored, uint32_t cell)
 {
-    game::simulation::AddToCellList(self, ignored, cell);
+    game::map::AddToCellList(self, ignored, cell);
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_RemoveFromCellList(void *self, uint32_t ignored, uint32_t cell)
 {
-    game::simulation::RemoveFromCellList(self, ignored, cell);
+    game::map::RemoveFromCellList(self, ignored, cell);
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_RemoveIfListed(void *self, uint32_t cell)
 {
-    game::simulation::RemoveIfListed(self, cell);
+    game::map::RemoveIfListed(self, cell);
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CellListInsertHead(void *table, uint32_t index, uint32_t id)
 {
-    game::simulation::CellListInsertHead(table, index, id);
+    game::map::CellListInsertHead(table, index, id);
     S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CellListRemove(void *table, uint32_t index, uint32_t id)
 {
-    game::simulation::CellListRemove(table, index, id);
+    game::map::CellListRemove(table, index, id);
     S4R_NO_TAIL_JUMP();
 }
