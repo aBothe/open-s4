@@ -1,0 +1,47 @@
+/* game/ai/CAIWatchTowers.hpp - CAIWatchTowers (vtable 0x5F7A48; the RTTI name "CAIWatchTowers" is in the exe): the AI's list of
+   watch towers. It keeps up to 100 entries of 8 bytes (+0x10 + 8 * i; an entry whose first dword is -1 is free) and a time-sliced
+   walk over them: each tick takes the entry count of live entries as its step and visits entries from a cursor, calling the
+   callback at +0x330 (stdcall: the entry index, the flags of the entry's update) when the update asks for it (flags bit 1).
+   Rebuilt: all eight virtual slots (0x518180 Init, 0x5181B0 ClearFlag, 0x5182C0 SetCallbackSuppressed, 0x5182F0 ResetCallback,
+   0x5181C0 Allocate, 0x5181F0 Remove, 0x518220 Tick, 0x518280 UpdateEntries). The helpers they call stay original.
+   The field names are guesses from the code: +8 is the live count (Allocate adds one, Remove takes one), +0xC the top index.
+   The class has no base. Namespace game::ai. */
+#ifndef S4R_CAIWATCHTOWERS_HPP
+#define S4R_CAIWATCHTOWERS_HPP
+
+#include "msvc6.h"
+
+namespace game::ai {
+class CAIWatchTowers {
+public:
+    uint32_t vptr;          /* +0x00: the vtable 0x5F7A48 (set by the constructor; not read by the rebuilt slots) */
+    uint8_t  flag;          /* +0x04: set by Init, cleared by ClearFlag */
+    uint8_t  pad05[3];
+    int32_t  used;          /* +0x08: the live entries (Allocate adds one, Remove takes one); the tick's step */
+    int32_t  top;           /* +0x0C: the top index in use (entries are 1 to top) */
+    uint8_t  entries[0x320];/* +0x10: entry i (8 bytes) at +0x10 + 8 * i; its first dword -1 is free */
+    uint32_t callback;      /* +0x330: the stdcall callback (index, flags); 0x5182B0 is the no-op */
+    int32_t  cursor;        /* +0x334: the entry the tick is at */
+    int32_t  counter;       /* +0x338: the tick's time slice (minus the step each tick, plus 15 per entry) */
+};
+}
+
+static_assert(offsetof(game::ai::CAIWatchTowers, flag) == 0x04, "CAIWatchTowers layout");
+static_assert(offsetof(game::ai::CAIWatchTowers, used) == 0x08, "CAIWatchTowers layout");
+static_assert(offsetof(game::ai::CAIWatchTowers, top) == 0x0C, "CAIWatchTowers layout");
+static_assert(offsetof(game::ai::CAIWatchTowers, entries) == 0x10, "CAIWatchTowers layout");
+static_assert(offsetof(game::ai::CAIWatchTowers, callback) == 0x330, "CAIWatchTowers layout");
+static_assert(offsetof(game::ai::CAIWatchTowers, cursor) == 0x334, "CAIWatchTowers layout");
+static_assert(offsetof(game::ai::CAIWatchTowers, counter) == 0x338, "CAIWatchTowers layout");
+
+/* hook entry points (the rebuilt code of CAIWatchTowers.cpp; thiscall, with the stack arguments of each slot) */
+void CC_THISCALL S4R_CAIWatchTowers_Init(game::ai::CAIWatchTowers *self);                                          /* 0x518180 (slot 0, ret 0) */
+void CC_THISCALL S4R_CAIWatchTowers_ClearFlag(game::ai::CAIWatchTowers *self);                                     /* 0x5181B0 (slot 1, ret 0) */
+void CC_THISCALL S4R_CAIWatchTowers_SetCallbackSuppressed(game::ai::CAIWatchTowers *self, uint32_t suppressed);    /* 0x5182C0 (slot 2, ret 4) */
+void CC_THISCALL S4R_CAIWatchTowers_ResetCallback(game::ai::CAIWatchTowers *self);                                 /* 0x5182F0 (slot 3, ret 0) */
+uint32_t CC_THISCALL S4R_CAIWatchTowers_Allocate(game::ai::CAIWatchTowers *self, uint32_t a, uint32_t b, uint32_t c); /* 0x5181C0 (slot 4, ret 0xC) */
+void CC_THISCALL S4R_CAIWatchTowers_Remove(game::ai::CAIWatchTowers *self, uint32_t index);                        /* 0x5181F0 (slot 5, ret 4) */
+void CC_THISCALL S4R_CAIWatchTowers_Tick(game::ai::CAIWatchTowers *self);                                          /* 0x518220 (slot 6, ret 0) */
+void CC_THISCALL S4R_CAIWatchTowers_UpdateEntries(game::ai::CAIWatchTowers *self);                                 /* 0x518280 (slot 7, ret 0) */
+
+#endif

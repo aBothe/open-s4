@@ -146,6 +146,7 @@
 #include "game/ai/CAIAgentRecruitment.hpp"
 #include "game/ai/CAIAgentGeologists.hpp"
 #include "game/ai/CAIAgentPioneers.hpp"
+#include "game/ai/CAIWatchTowers.hpp"
 #include "game/ai/CAITaskForce.hpp"
 #include "game/ai/CAITaskForceGroup.hpp"
 #include "game/info/CMilitaryBuildingInfo.hpp"
@@ -2593,6 +2594,15 @@ static const hooks::Hook kHooks[] = {
     {0x00505F40, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentPioneers_DeletingDtor, "CAIAgentPioneers deleting destructor"},
     {0x00505F60, {0xE9, 0x8B, 0xD1, 0xFF, 0xFF}, (void *)S4R_CAIAgentPioneers_DtorBody, "CAIAgentPioneers destructor body"},
     {0x005061A0, {0x83, 0xEC, 0x28, 0x53, 0x55}, (void *)S4R_CAIAgentPioneers_Tick, "CAIAgentPioneers::Tick (slot 1)"},
+    /* CAIWatchTowers: the eight virtual slots (the helpers 0x517FF0, 0x517FD0, 0x518110, 0x518120, 0x518150, 0x5180C0 and 0x518000 stay original) */
+    {0x00518180, {0x56, 0x8B, 0xF1, 0x8D, 0x4E}, (void *)S4R_CAIWatchTowers_Init, "CAIWatchTowers::Init (slot 0)"},
+    {0x005181B0, {0x8A, 0x41, 0x04, 0x84, 0xC0}, (void *)S4R_CAIWatchTowers_ClearFlag, "CAIWatchTowers::ClearFlag (slot 1)"},
+    {0x005182C0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CAIWatchTowers_SetCallbackSuppressed, "CAIWatchTowers::SetCallbackSuppressed (slot 2)"},
+    {0x005182F0, {0xC7, 0x81, 0x30, 0x03, 0x00}, (void *)S4R_CAIWatchTowers_ResetCallback, "CAIWatchTowers::ResetCallback (slot 3)"},
+    {0x005181C0, {0x56, 0x57, 0x8B, 0xF1, 0xE8}, (void *)S4R_CAIWatchTowers_Allocate, "CAIWatchTowers::Allocate (slot 4)"},
+    {0x005181F0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CAIWatchTowers_Remove, "CAIWatchTowers::Remove (slot 5)"},
+    {0x00518220, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CAIWatchTowers_Tick, "CAIWatchTowers::Tick (slot 6)"},
+    {0x00518280, {0x53, 0x8B, 0xD9, 0x57, 0xBF}, (void *)S4R_CAIWatchTowers_UpdateEntries, "CAIWatchTowers::UpdateEntries (slot 7)"},
     {0x005082C0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_WordC, "game::ai::ObjectWordC (0x5082C0)"},
     {0x00508940, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_ListKindIs11, "game::ai::ObjectListKindIs11 (0x508940)"},
     {0x005082E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_PackedPosition, "game::ai::ObjectPackedPosition (0x5082E0)"},
