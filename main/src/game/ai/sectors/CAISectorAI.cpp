@@ -65,7 +65,7 @@ void CAISectorAI::Load(void *stream)
     readTag(stream, kTagVersion2);
 
     void *sub08 = reinterpret_cast<char *>(this) + 0x08;
-    VtableSlot<ObjectFn>(sub08, 0)(sub08);
+    VtableSlot<PartStreamFn>(sub08, 0)(sub08, stream);
 
     const int32_t count = static_cast<int32_t>(check(stream, 0, kItemCount));
     for (int32_t i = 0; i < count; ++i) {
