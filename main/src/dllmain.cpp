@@ -2819,6 +2819,7 @@ static const hooks::Hook kHooks[] = {
     {0x004FF920, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CAIDarkTribe_BaseReset_4FF920, "darktribe::CAIDarkTribe::BaseReset (0x4FF920)"},
     {0x004FECF0, {0x6A, 0xFF, 0x68, 0x83, 0xA3}, (void *)S4R_CAIDarkTribe_Teardown_4FECF0, "darktribe::CAIDarkTribe::Teardown (0x4FECF0)"},
     {0x004FEED0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIDarkTribe_Slot0_4FEED0, "darktribe::CAIDarkTribe::Slot0 (0x4FEED0)"},
+    {0x004FEEF0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIDarkTribe_Slot1_4FEEF0, "darktribe::CAIDarkTribe::Slot1 (0x4FEEF0)"},
     {0x005016E0, {0x8B, 0x54, 0x24, 0x08, 0x8B}, (void *)S4R_CAIDarkTribe_CopyTail_5016E0, "darktribe::CAIDarkTribe::CopyTail (0x5016E0)"},
     {0x00501410, {0x8B, 0x4C, 0x24, 0x14, 0x8B}, (void *)S4R_CAIDarkTribe_IsNeighbourOffset_501410, "darktribe::CAIDarkTribe::IsNeighbourOffset (0x501410)"},
     {0x00500600, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CAIDarkTribe_IndexOfId, "darktribe::CAIDarkTribe::IndexOfId (0x500600)"},

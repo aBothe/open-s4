@@ -159,6 +159,7 @@ void CC_THISCALL S4R_CAIDarkTribe_ListPopFront_501770(uint32_t *headSlot, uint32
 void CC_STDCALL S4R_CAIDarkTribe_BaseReset_4FF920(void *self); /* 0x4FF920 (stdcall, ret 4) */
 void CC_THISCALL S4R_CAIDarkTribe_Teardown_4FECF0(void *self); /* 0x4FECF0 (thiscall, ret 0) */
 void CC_STDCALL S4R_CAIDarkTribe_Slot0_4FEED0(void *self); /* 0x4FEED0 (slot 0, stdcall, ret 4) */
+void CC_STDCALL S4R_CAIDarkTribe_Slot1_4FEEF0(void *self); /* 0x4FEEF0 (slot 1, stdcall, ret 4): the teardown wrapper */
 void CC_THISCALL S4R_CAIDarkTribe_CopyTail_5016E0(void *self, uint32_t *dest, uint32_t *begin); /* 0x5016E0 (thiscall, ret 8) */
 bool CC_STDCALL S4R_CAIDarkTribe_IsNeighbourOffset_501410(uint32_t unusedA, int32_t x, int32_t y, int32_t tx, int32_t ty); /* 0x501410 (stdcall, ret 0x14) */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_EntryByteSum(void *unused, const uint8_t *entry); /* 0x501380 (stdcall, ret 8) */

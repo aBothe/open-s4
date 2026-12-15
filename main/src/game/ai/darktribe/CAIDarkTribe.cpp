@@ -917,6 +917,23 @@ void CC_STDCALL S4R_CAIDarkTribe_Slot0_4FEED0(void *self)
     Tribe(self)->Destroy();
 }
 
+namespace {
+/* a stdcall function with the object as its one argument and ret 4 */
+typedef void (CC_STDCALL *ObjectStdcallFn)(void *self);
+}
+
+/* 0x4FEEF0 (slot 1, stdcall, ret 4): the teardown wrapper. It calls three helpers with the object, in this order: 0x5014D0
+   (an event post; its layout is not rebuilt), 0x500700 (a drain of the list and vectors; not rebuilt yet) and 0x500F30 (not
+   rebuilt). All three are stdcall with ret 4, so they are called at their original addresses. */
+void CC_STDCALL S4R_CAIDarkTribe_Slot1_4FEEF0(void *self)
+{
+    ((ObjectStdcallFn)0x005014D0)(self);
+    ((ObjectStdcallFn)0x00500700)(self);
+    ((ObjectStdcallFn)0x00500F30)(self);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+}
+
 void CC_THISCALL S4R_CAIDarkTribe_CopyTail_5016E0(void *self, uint32_t *dest, uint32_t *begin) { CAIDarkTribe::CopyTail(self, dest, begin); }
 
 bool CC_STDCALL S4R_CAIDarkTribe_IsNeighbourOffset_501410(uint32_t unusedA, int32_t x, int32_t y, int32_t tx, int32_t ty)
