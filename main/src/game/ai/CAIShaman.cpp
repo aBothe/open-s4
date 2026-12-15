@@ -12,6 +12,7 @@
 /* game/ai/CAIShaman.cpp - CAIShaman: the search by mask (slot 1) */
 #include "s4.h"
 #include "game/ai/CAIShaman.hpp"
+#include "util/HexDistance.hpp"
 
 namespace {
 
@@ -19,6 +20,15 @@ namespace {
 #define AI_SHAMAN_MASK_TABLE   ((const uint32_t *)0x00807724)
 /* the search (cdecl, five arguments: x, y, radius, mask, &result; returns the count, > 0 when it found something) */
 #define FUN_0051D1E0_Search    ((int32_t (CC_CDECL *)(int32_t, int32_t, uint32_t, uint32_t, int32_t *))0x0051D1E0)
+
+/* the cell word of each cell (a pointer at 0x681DFC, indexed by y * width + x), the cell records (20 bytes, the first object id
+   of the cell at +2), the node table (id to node), the object table (id to object) and the link of a node for a kind (0x49A9A0) */
+#define AI_SHAMAN_CELL_WORDS   (*reinterpret_cast<const uint16_t *const *>(0x00681DFC))
+#define AI_SHAMAN_WIDTH        (*reinterpret_cast<const int32_t *>(0x006829A8))
+#define AI_SHAMAN_CELL_RECORDS ((const uint8_t *)0x009040FC)
+#define AI_SHAMAN_NODES        ((void *const *)0x007798A4)
+#define AI_SHAMAN_OBJECTS      ((uint8_t *const *)0x00738A4C)
+#define FUN_0049A9A0_Link      ((uint16_t (CC_THISCALL *)(void *node, uint32_t kind))0x0049A9A0)
 
 } /* namespace */
 
@@ -33,4 +43,62 @@ bool CC_THISCALL S4R_CAIShaman_SearchByMask(void *self, uint32_t kind, uint32_t 
     *x = static_cast<int32_t>(static_cast<uint32_t>(result) & 0xFFFF);
     *y = result >> 16;
     return true;
+}
+
+/*
+ * 0x5143C0 (slot 2, thiscall with three stack arguments, ret 0xC; the object is not read): the nearest object of a kind to
+ * the position (*x0, *y0). The first object is the first id of the cell's record, its node's link for the kind (0x49A9A0), and
+ * it must be of type 0x10 (byte +0xA). The chain runs through the id at +0x2A of each object. For each object: its distance
+ * from the position is util::HexDistance of its x (low word of +0x18) and y (high word, signed) differences; the object is kept
+ * when that distance is below the best (initially 0xFFFFFF) and its byte +0x45 is above its byte +0x46; the kept object's id
+ * is the id at +8. When an id was kept, its position is written to *x0 (low word) and *y0 (high word, signed) and the id is
+ * returned; otherwise 0 is returned and nothing is written.
+ * Not reproduced: when the kept id has no object of type 0x10, the original reads the position at address 0x18 (no valid
+ * id does that); the port returns 0.
+ */
+uint32_t CC_THISCALL S4R_CAIShaman_NearestObject(void *self, int32_t *x0p, int32_t *y0p, uint32_t kind)
+{
+    (void)self;
+    int32_t x0 = *x0p;
+    int32_t y0 = *y0p;
+    uint32_t found = 0;
+    int32_t bestDistance = 0xFFFFFF;
+
+    uint16_t cell = AI_SHAMAN_CELL_WORDS[y0 * AI_SHAMAN_WIDTH + x0];
+    const uint8_t *record = AI_SHAMAN_CELL_RECORDS + static_cast<uint32_t>(cell) * 20;
+    uint16_t firstId = *reinterpret_cast<const uint16_t *>(record + 2);
+    if (firstId == 0)
+        return 0;
+    void *node = AI_SHAMAN_NODES[firstId];
+    if (!node)
+        return 0;
+    uint16_t candidateId = FUN_0049A9A0_Link(node, kind);
+    uint8_t *cur = AI_SHAMAN_OBJECTS[candidateId];
+    if (cur && cur[0xA] != 0x10)
+        cur = nullptr;
+
+    while (cur) {
+        uint32_t pos = *reinterpret_cast<const uint32_t *>(cur + 0x18);
+        int32_t dx = static_cast<int32_t>(pos & 0xFFFF) - x0;
+        int32_t dy = (static_cast<int32_t>(pos) >> 16) - y0;
+        int32_t distance = util::HexDistance(dx, dy);
+        if (distance < bestDistance && cur[0x45] > cur[0x46]) {
+            bestDistance = distance;
+            found = *reinterpret_cast<const uint16_t *>(cur + 8);
+        }
+        uint16_t next = *reinterpret_cast<const uint16_t *>(cur + 0x2A);
+        cur = AI_SHAMAN_OBJECTS[next];
+        if (cur && cur[0xA] != 0x10)
+            cur = nullptr;
+    }
+
+    if (found == 0)
+        return 0;
+    uint8_t *obj = AI_SHAMAN_OBJECTS[found];
+    if (!obj || obj[0xA] != 0x10)
+        return 0;
+    uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x18);
+    *x0p = static_cast<int32_t>(pos & 0xFFFF);
+    *y0p = static_cast<int32_t>(pos) >> 16;
+    return found;
 }

@@ -2664,6 +2664,7 @@ static const hooks::Hook kHooks[] = {
     {0x00514D80, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CAITaskForceGroup_RemoveTaskForce, "CAITaskForceGroup::RemoveTaskForce", true},
     /* CAIShaman: the search by mask (slot 1); the object is not read */
     {0x00514360, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CAIShaman_SearchByMask, "CAIShaman::SearchByMask (slot 1)"},
+    {0x005143C0, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CAIShaman_NearestObject, "CAIShaman::NearestObject (slot 2)"},
     {0x00514DE0, {0x51, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CAITaskForceGroup_Load, "CAITaskForceGroup::Load (slot 0)"},
     {0x00514ED0, {0x51, 0x53, 0x56, 0x8B, 0x74}, (void *)S4R_CAITaskForceGroup_Save, "CAITaskForceGroup::Save (slot 1)"},
     /* decorative entities (game/objects/CTree.cpp): the class word, the scalar deleting destructor and the destructor helper of CTree */
