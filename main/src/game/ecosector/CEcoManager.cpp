@@ -9,13 +9,12 @@
  */
 #include "s4.h"
 #include "game/ecosector/CEcoManager.hpp"
+#include "game/CGameClock.hpp"
 
 using game::ecosector::CEcoManager;
 
 namespace {
 
-/* the global pointer to an object whose dword at +0x20 slot 73 returns */
-const uint32_t kGlobalObjectPointer = 0x00A32A04;
 /* the word table of slot 74 (stride 4) and the byte table of slot 75 (stride 4, the second byte at +1) */
 const uint32_t kWordTable = 0x0066E5C0;
 const uint32_t kByteTable = 0x0066E6EC;
@@ -71,11 +70,10 @@ int32_t CEcoManager::Field8Of(const uint8_t *entry)
     return *reinterpret_cast<const int32_t *>(entry + 8);
 }
 
-/* 0x4FAE40 (slot 73): mov eax, [0xA32A04]; mov eax, [eax + 0x20]; ret 4 */
+/* 0x4FAE40 (slot 73): mov eax, [0xA32A04]; mov eax, [eax + 0x20]; ret 4: the game tick, read through game::CGameClock */
 int32_t CEcoManager::Field20OfGlobalObject()
 {
-    const uint8_t *object = *reinterpret_cast<const uint8_t *const *>(kGlobalObjectPointer);
-    return *reinterpret_cast<const int32_t *>(object + 0x20);
+    return game::CGameClock::Tick();
 }
 
 /* 0x4FAE50 (slot 74): the word at 0x66E5C0 + index * 4 (zero extended), minus one (dec eax); ret 4 */
