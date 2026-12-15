@@ -347,3 +347,14 @@ uint32_t CC_THISCALL S4R_CAITaskForce_Slot9(game::ai::CAITaskForce *self, uint32
     (void)a;
     return 1;
 }
+
+/* 0x515C30 (thiscall, no arguments, plain ret): the three target fields of a derived task force (+0x54, +0x58, +0x5C) are
+ * set to -1 (no target). Used by the derived slot 8 path (0x516650). */
+void CC_THISCALL S4R_CAITaskForceDerived_ClearTargets_515C30(void *self)
+{
+    uint8_t *o = reinterpret_cast<uint8_t *>(self);
+    *reinterpret_cast<int32_t *>(o + 0x54) = -1;
+    *reinterpret_cast<int32_t *>(o + 0x58) = -1;
+    *reinterpret_cast<int32_t *>(o + 0x5C) = -1;
+}
+
