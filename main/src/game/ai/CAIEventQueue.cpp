@@ -77,3 +77,81 @@ void CC_STDCALL S4R_CAIEventQueue_Save(CAIEventQueue *self, void *stream)
 
     writeTag(stream, kSaveTagEnd);
 }
+
+/*
+ * 0x509E60 (slot 0, stdcall (self, stream), ret 8): the load, the mirror of the save. The vector is emptied (last = first) and
+ * the head is cleared; tag 0x221AE300, a check (0x10, 0x10), the head (a dword), the count (a dword). Each item is read as
+ * 16 bytes and pushed at the end: when there is room (end - last >= 1 item) it is stored at last; otherwise the vector grows.
+ * Growth: a new block of size + grow items (grow = 1 when there is no storage, or when the size is 0 or 1; otherwise grow =
+ * size), the items are copied, the new item is stored after them, the old block is freed (0x5AFEF6) and first, last and end
+ * are set. Ends with tag 0x221AE301. The original's first copy loop of the old items (which the compiled code never runs,
+ * because it compares the same value with itself) is left out.
+ */
+namespace {
+
+#define FUN_005B0242_Alloc ((void *(CC_CDECL *)(uint32_t))0x005B0242)
+#define FUN_005AFEF6_Delete ((void (CC_CDECL *)(void *))0x005AFEF6)
+
+typedef uint32_t (CC_STDCALL *QueueCheckFn)(void *stream, uint32_t a, uint32_t b);
+typedef uint32_t (CC_STDCALL *QueueReadDwordFn)(void *stream);
+typedef void (CC_STDCALL *QueueReadTagFn)(void *stream, uint32_t tag);
+typedef void (CC_STDCALL *QueueReadBytesFn)(void *stream, void *data, uint32_t size);
+
+template <typename Fn>
+Fn QueueLoadSlot(void *obj, uint32_t byteOffset)
+{
+    void **vtable = *reinterpret_cast<void ***>(obj);
+    return reinterpret_cast<Fn>(*reinterpret_cast<void **>(reinterpret_cast<char *>(vtable) + byteOffset));
+}
+
+} /* namespace */
+
+void CC_STDCALL S4R_CAIEventQueue_Load(game::ai::CAIEventQueue *self, void *stream)
+{
+    using Item = game::ai::CAIEventQueue::Item;
+    QueueReadTagFn readTag = QueueLoadSlot<QueueReadTagFn>(stream, 0x0C);
+    QueueCheckFn check = QueueLoadSlot<QueueCheckFn>(stream, 0x04);
+    QueueReadDwordFn readDword = QueueLoadSlot<QueueReadDwordFn>(stream, 0x08);
+    QueueReadBytesFn readBytes = QueueLoadSlot<QueueReadBytesFn>(stream, 0x00);
+
+    game::ai::CAIEventQueue::Items &v = self->items;
+    v.last = v.first;
+    self->head = 0;
+
+    readTag(stream, 0x221AE300);
+    check(stream, 0x10, 0x10);
+    self->head = static_cast<int32_t>(readDword(stream));
+    int32_t count = static_cast<int32_t>(readDword(stream));
+
+    Item temp = {{0, 0, 0, 0}};
+    for (; count > 0; --count) {
+        readBytes(stream, &temp, sizeof(Item));
+
+        if (v.end - v.last >= 1) {
+            /* room: the item goes at the end */
+            *v.last = temp;
+            ++v.last;
+            continue;
+        }
+
+        /* no room: grow the storage */
+        int32_t size = (v.first == nullptr) ? 0 : static_cast<int32_t>(v.last - v.first);
+        int32_t grow = 1;
+        if (v.first != nullptr && size > 1)
+            grow = size;
+        int32_t newCount = size + grow;
+
+        Item *block = static_cast<Item *>(FUN_005B0242_Alloc(static_cast<uint32_t>(newCount) * sizeof(Item)));
+        Item *dst = block;
+        for (Item *p = v.first; p != v.last; ++p, ++dst)
+            *dst = *p;
+        *dst = temp;
+
+        FUN_005AFEF6_Delete(v.first);
+        v.first = block;
+        v.end = block + newCount;
+        v.last = block + size + 1;
+    }
+
+    readTag(stream, 0x221AE301);
+}

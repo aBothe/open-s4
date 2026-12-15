@@ -4,7 +4,7 @@
    head reaches the size, the vector is emptied (last = first) and the head goes back to 0.
    Rebuilt: slot 2 (0x509D20, Front: copies the item at the head to the caller's buffer and, when the flag is set, takes it)
    and slot 1 (0x50A0D0, Save: a chunk with the tag 0x221AE300, the head, the count, the items, and the end tag 0x221AE301).
-   Slot 0 (0x509E60, Load) is still the original code: it grows the vector with the helpers 0x50A1A0 and 0x50A1F0.
+   Slot 0 (0x509E60, Load) is rebuilt too: it empties the vector, reads the items and grows the storage when it is full.
    Both rebuilt slots are stdcall with the object as the first stack argument (ret 0xC and ret 8). The stream's calls are
    stdcall with the stream as the first argument. The field names are guesses from the code. The class has no base.
    Namespace game::ai. */
@@ -51,6 +51,7 @@ static_assert(sizeof(game::ai::CAIEventQueue::Items) == 0x10, "the vector header
 
 /* hook entry points (the rebuilt code of CAIEventQueue.cpp; stdcall with the object as the first argument) */
 bool CC_STDCALL S4R_CAIEventQueue_Front(game::ai::CAIEventQueue *self, game::ai::CAIEventQueue::Item *out, uint8_t consume); /* 0x509D20 (slot 2, ret 0xC) */
+void CC_STDCALL S4R_CAIEventQueue_Load(game::ai::CAIEventQueue *self, void *stream);                                         /* 0x509E60 (slot 0, ret 8) */
 void CC_STDCALL S4R_CAIEventQueue_Save(game::ai::CAIEventQueue *self, void *stream);                                         /* 0x50A0D0 (slot 1, ret 8) */
 
 #endif

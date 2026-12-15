@@ -52,7 +52,7 @@ remaining-ai-economy (CAIAgentGardeners)".
   4 0x510090, 5 0x431280, 6 0x431270, 7 0x431340, 8 0x431330, 9 0x50ED00 (deleting destructor). Its constructor is inside
   the store near 0x50ECE3, not read. Left out with the same x87 questions as CAIConfigInt.
 - CAIDarkTribe (vtable 0x5F5790): a large owner object (its constructor 0x4FEED0 and the ticks are big). Left out.
-- CAIEventQueue (vtable 0x5F6470): partly rebuilt on 2026-12-15 (Front and Save; Load, slot 0, still original; see README.md).
+- CAIEventQueue (vtable 0x5F6470): partly rebuilt on 2026-12-15 (Front, Save and Load; see README.md).
 - CAIDarkTribeSectorAI (vtable 0x5F7178): Load (slot 5) and Save (slot 6) rebuilt on 2026-12-15 (`CAIDarkTribeSectorAI.cpp`; slots 0 to 4 and 7 to 10 stay original; not run in game).
 - CAINormalSectorAI (vtable 0x5F7324): Load (slot 5) and Save (slot 6) rebuilt on 2026-12-15 (`CAINormalSectorAI.cpp`; slots 0 to 4 and 7 to 10 stay original; not run in game).
 - CAISectorAI (vtable 0x5F7060): Load (slot 5) and Save (slot 6) rebuilt on 2026-12-15 (`CAISectorAI.cpp`; slots 0, 2, 3 and 4 stay original; not run in game).

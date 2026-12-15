@@ -47,7 +47,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAIEcoSectorAIEx | 5F6108 | covered (declared, hooked) | game/ai/CAIEcoSectorAIEx.hpp | 2 |
 | CAIEntityInfoEx | 5F61FC | covered (declared, hooked) | game/ai/CAIEntityInfoEx.hpp | 1 |
 | CAIEntityInfoTower | 5F61F4 | covered (declared, hooked) | game/ai/CAIEntityInfoTower.hpp | 2 |
-| CAIEventQueue | 5F6470 | covered (declared, hooked) | game/ai/CAIEventQueue.hpp | 2 |
+| CAIEventQueue | 5F6470 | covered (declared, hooked) | game/ai/CAIEventQueue.hpp | 3 |
 | CAIGoalCache | 5F73FC | covered (declared, hooked) | game/ai/CAIGoalCache.hpp | 2 |
 | CAIMain | 5F6628 | covered (declared, hooked) | game/ai/CAIMain.hpp | 13 |
 | CAINormalPlayerAI | 5F6B80 | covered (declared, hooked) | game/ai/CAINormalPlayerAI.hpp | 2 |

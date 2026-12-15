@@ -2615,7 +2615,8 @@ static const hooks::Hook kHooks[] = {
     /* CAIEcoSectorAIEx: the deleting destructor (slot 0) and Execute (slot 1); the body 0x507BA0 and the check 0x509790 stay original */
     {0x00507DA0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_DeletingDtor, "CAIEcoSectorAIEx deleting destructor (slot 0)"},
     {0x00507C60, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_Execute, "CAIEcoSectorAIEx::Execute (slot 1)"},
-    /* CAIEventQueue: Save (slot 1) and Front (slot 2); Load (slot 0, 0x509E60) stays original, the vector helpers 0x50A1A0 and 0x50A1F0 too */
+    /* CAIEventQueue: Save (slot 1), Front (slot 2) and Load (slot 0, 0x509E60) */
+    {0x00509E60, {0x83, 0xEC, 0x14, 0x53, 0x55}, (void *)S4R_CAIEventQueue_Load, "CAIEventQueue::Load (slot 0)"},
     {0x0050A0D0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CAIEventQueue_Save, "CAIEventQueue::Save (slot 1)"},
     {0x00509D20, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CAIEventQueue_Front, "CAIEventQueue::Front (slot 2)"},
     /* CAIGoalCache: Load (slot 0) and Save (slot 1); the stream calls are the stream's own vtable entries */
