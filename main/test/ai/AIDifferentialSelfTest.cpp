@@ -1153,6 +1153,7 @@ static int TestHasMarkedNeighbour5012D0()
     return mismatches;
 }
 
+static int TestVisit4FFA10();
 static int TestWrappersAndDerived(int32_t width)
 {
     static const uint8_t b150[5] = {0x8B, 0x44, 0x24, 0x10, 0x8B};
@@ -1164,7 +1165,7 @@ static int TestWrappersAndDerived(int32_t width)
     static const uint8_t b5B0[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
     static const uint8_t b490[5] = {0x8B, 0x44, 0x24, 0x04, 0x56};
     static const uint8_t b650[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
-    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560() + TestCellWord500330() + TestRecordCount501640() + TestRemoveKeyed500640() + TestRemoveIndex500360() + TestSetRecord5001D0() + TestRemoveRecord500260() + TestAppendRecord500180() + TestHasMarkedNeighbour5012D0() + TestVisit4FFC90();
+    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560() + TestCellWord500330() + TestRecordCount501640() + TestRemoveKeyed500640() + TestRemoveIndex500360() + TestSetRecord5001D0() + TestRemoveRecord500260() + TestAppendRecord500180() + TestHasMarkedNeighbour5012D0() + TestVisit4FFC90() + TestVisit4FFA10();
     const WrapperCase wrappers[] = {
         {"0x51D150", 0x0051D150u, b150, S4R_AIMapCell_SearchTable807724_51D150},
         {"0x51D180", 0x0051D180u, b180, S4R_AIMapCell_SearchShiftedBit_51D180},
@@ -1183,6 +1184,147 @@ static int TestWrappersAndDerived(int32_t width)
     for (const DerivedCase &d : derived)
         failures += TestDerived(d, width);
     return failures;
+}
+
+/* 0x4FFA10 self-test. The tiling object at 0x5F916C is replaced by a fake whose slot 8 answers from a hash of the neighbour
+ * position and a per-trial mask, so both predicate outcomes occur. Both runs see the same answers, and the fake records the call
+ * count, the answers and a checksum of the arguments. The returned record is compared on the success exit only, because the
+ * original leaves edx:eax undefined on the other exits. */
+static uint32_t g_tilingMask = 0;
+static uint32_t g_tilingCalls = 0;
+static uint32_t g_tilingTrue = 0;
+static uint32_t g_tilingSum = 0;
+static void *g_fakeVtbl[9];
+static void *g_fakeObject[1];
+
+static bool CC_THISCALL FakeTilingSlot8(void *, int32_t x, int32_t y, int32_t nx, int32_t ny)
+{
+    const uint32_t key = static_cast<uint32_t>(x) * 131u + static_cast<uint32_t>(y) * 31u
+                       + static_cast<uint32_t>(nx) * 7u + static_cast<uint32_t>(ny) * 3u;
+    const bool answer = ((g_tilingMask >> (key & 31u)) & 1u) != 0;
+    ++g_tilingCalls;
+    if (answer)
+        ++g_tilingTrue;
+    g_tilingSum = g_tilingSum * 1000003u + key;
+    return answer;
+}
+
+static uint32_t PackVisit(int32_t x, int32_t y)
+{
+    return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
+}
+
+/* 0x5F916C holds the CTiling object pointer in read-only data: the page is made writable for the write and restored after */
+static void SetTilingObject(void *obj)
+{
+    DWORD old = 0;
+    VirtualProtect(reinterpret_cast<LPVOID>(0x005F916Cu), sizeof(void *), PAGE_READWRITE, &old);
+    *reinterpret_cast<void **>(0x005F916Cu) = obj;
+    VirtualProtect(reinterpret_cast<LPVOID>(0x005F916Cu), sizeof(void *), old, &old);
+}
+
+static int TestVisit4FFA10()
+{
+    static const uint8_t bytes[5] = {0x83, 0xEC, 0x0C, 0x8B, 0x54};
+    using Fn = uint64_t(CC_STDCALL *)(void *, uint32_t, uint32_t);
+    static uint8_t saved[18][18][42];
+    for (int yy = 0; yy < 18; ++yy)
+        for (int xx = 0; xx < 18; ++xx)
+            memcpy(saved[yy][xx], VisitCell(xx, yy), 42);
+    void *savedTiling = *reinterpret_cast<void **>(0x005F916Cu);
+    g_fakeVtbl[8] = reinterpret_cast<void *>(&FakeTilingSlot8);
+    g_fakeObject[0] = g_fakeVtbl;
+    SetTilingObject(g_fakeObject);
+
+    /* exits: 0 bounds, 1 unflagged early, 2 unflagged removal, 3 flagged entry test, 4 success, 5 success miss */
+    int exits[6] = {};
+    int neighbourTrials = 0;
+    int mismatches = 0;
+    for (int t = 0; t < 400; ++t) {
+        VisitPlan p;
+        DrawVisitPlan(p, t);
+        int32_t x = static_cast<int32_t>(NextRandom() % 16u);
+        int32_t y = static_cast<int32_t>(NextRandom() % 16u);
+        uint32_t flagArg = NextRandom();
+        const uint32_t kind = static_cast<uint32_t>(t % 10);
+        if (kind == 0) {
+            if (NextRandom() & 1u)
+                x = 16 + static_cast<int32_t>(NextRandom() % 2u);
+            else
+                y = (NextRandom() & 1u) ? -1 : 16;
+        } else if (kind == 1 || kind == 2) {
+            /* forced success: the cell below holds a record index inside the record count */
+            flagArg |= 1u;
+            p.recN = 2 + NextRandom() % 2u;
+            p.word[y + 1][x] = static_cast<uint16_t>(1 + NextRandom() % 2u);
+        } else if (kind == 3) {
+            /* unflagged removal: a word at the cell and a zero byte at +0x20 */
+            flagArg &= ~0xFFu;
+            p.word[y][x] = static_cast<uint16_t>(1 + NextRandom() % 2u);
+            p.cell[y][x][0] = 0;
+            if (p.recN == 0)
+                p.recN = 1;
+        }
+        p.packed = PackVisit(x, y);
+        g_tilingMask = NextRandom();
+
+        struct Run {
+            VisitState s;
+            uint64_t ret;
+            uint32_t calls, trues, sum;
+        };
+        static Run r[2];
+        for (int run = 0; run < 2; ++run) {
+            uint8_t self[0x4100];
+            BuildVisitState(self, p);
+            g_tilingCalls = g_tilingTrue = g_tilingSum = 0;
+            if (run == 0) {
+                r[0].ret = S4R_CAIDarkTribe_Visit_4FFA10(self, p.packed, flagArg);
+            } else {
+                OriginalBytes swap(0x004FFA10u, bytes);
+                r[1].ret = reinterpret_cast<Fn>(0x004FFA10u)(self, p.packed, flagArg);
+            }
+            r[run].calls = g_tilingCalls;
+            r[run].trues = g_tilingTrue;
+            r[run].sum = g_tilingSum;
+            CollectVisitState(self, r[run].s);
+            FreeVisitVectors(self);
+        }
+
+        const bool inside = x >= 0 && x < 16 && y >= 0 && y < 16;
+        if (!inside)
+            ++exits[0];
+        else if ((flagArg & 0xFFu) == 0)
+            ++exits[r[0].s.head[0x25] ? 2 : 1];
+        else if (!r[0].s.head[0x25])
+            ++exits[3];
+        else if (r[0].ret != 0)
+            ++exits[4];
+        else
+            ++exits[5];
+        if (inside && (flagArg & 0xFFu) && r[0].s.head[0x25] && r[0].trues)
+            ++neighbourTrials;
+
+        const bool success = inside && (flagArg & 0xFFu) && r[0].s.head[0x25] && r[0].ret != 0;
+        const bool stateDiffers = memcmp(&r[0].s, &r[1].s, sizeof(VisitState)) != 0;
+        const bool callsDiffer = r[0].calls != r[1].calls || r[0].trues != r[1].trues || r[0].sum != r[1].sum;
+        const bool retDiffers = success && r[0].ret != r[1].ret;
+        if (stateDiffers || callsDiffer || retDiffers) {
+            if (mismatches == 0)
+                S4R_Log("aidiff: 0x004FFA10 first mismatch at trial %d packed 0x%08X flag 0x%08X: state %d calls %d/%d ret %d",
+                        t, (unsigned)p.packed, (unsigned)flagArg, stateDiffers ? 1 : 0, (int)r[0].calls, (int)r[1].calls,
+                        retDiffers ? 1 : 0);
+            ++mismatches;
+        }
+    }
+
+    for (int yy = 0; yy < 18; ++yy)
+        for (int xx = 0; xx < 18; ++xx)
+            memcpy(VisitCell(xx, yy), saved[yy][xx], 42);
+    SetTilingObject(savedTiling);
+    S4R_Log("aidiff: 0x004FFA10 400 trials, %d mismatches; exits: bounds %d, unflagged-early %d, unflagged-removal %d, flagged-entry %d, success %d, success-miss %d; neighbour-visit trials %d",
+            mismatches, exits[0], exits[1], exits[2], exits[3], exits[4], exits[5], neighbourTrials);
+    return mismatches;
 }
 
 int AIDifferentialSelfTest()

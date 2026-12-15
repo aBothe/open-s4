@@ -720,3 +720,92 @@ void CC_STDCALL S4R_CAIDarkTribe_Visit_4FFC90(void *self, uint32_t packed)
     }
     Visit_FlaggedInsert(self, packed);
 }
+
+/* 0x4FFA10 (stdcall, ret 0xC): the visit of one cell with a flag byte (the low byte of the third argument). The original's
+ * branches, in order: the bounds (x below the width, y inside the height; x is the low word and never negative). Unflagged: a
+ * cell with a word and a zero byte at +0x20 loses its record, index and vector entries, is visited again, and gets its flag
+ * byte set; anything else returns. Flagged: a cell without a word is visited, the packed position goes to the search vector
+ * (and, when absent from the id vector, to the id and second vectors with 0), and the cell's entry test 0x501350 ends the call
+ * when it passes. Otherwise the flag byte is set and each of the six neighbours that lie inside (both bounds inclusive) and
+ * that CTiling slot 8 accepts is visited. Last, the entries are removed from the search and id vectors, and the record of the
+ * cell below (word minus 1 in the table) is returned.
+ *
+ * Result: the original returns that record in edx (first dword) and eax (second dword), and the port returns it as a 64-bit
+ * value with the first dword in the high half. Every other exit leaves edx:eax undefined in the original, and the port
+ * returns 0. The only caller, CAIDarkTribe slot 6 (0x4FEF10), passes edx:eax through, so only the success value is a contract.
+ * Its return value is read only at that exit. The out-record writes of the original land in its own locals and are dead. */
+typedef bool (CC_THISCALL *TilingNeighbourFn)(void *self, int32_t x, int32_t y, int32_t nx, int32_t ny);
+
+uint64_t CC_STDCALL S4R_CAIDarkTribe_Visit_4FFA10(void *self, uint32_t packed, uint32_t flagArg)
+{
+    uint8_t *o = static_cast<uint8_t *>(self);
+    const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const int32_t width = *reinterpret_cast<int32_t *>(o + 8);
+    const int32_t height = *reinterpret_cast<int32_t *>(o + 0xC);
+    if (x >= width || y < 0 || y >= height)
+        return 0;
+    uint8_t *cell = reinterpret_cast<uint8_t *>(0x007DB3A8u) + 42u * ((static_cast<uint32_t>(y) << 6) + static_cast<uint32_t>(x));
+
+    if (static_cast<uint8_t>(flagArg) == 0) {
+        if (!S4R_CAIDarkTribe_CellHasWord_500310(self, packed) || cell[0x20] != 0)
+            return 0;
+        S4R_CAIDarkTribe_RemoveRecord_500260(self, S4R_CAIDarkTribe_CellWordMinus1_500330(self, packed));
+        S4R_CAIDarkTribe_RemoveIndex_500360(self, S4R_CAIDarkTribe_IndexOfValue(self, packed));
+        S4R_CAIDarkTribe_VectorRemoveAt_5004D0(self, S4R_CAIDarkTribe_IndexOfVectorValue_500560(self, packed));
+        S4R_CAIDarkTribe_Visit_4FFC90(self, packed);
+        o[0x25] = 1;
+        return 0;
+    }
+
+    if (!S4R_CAIDarkTribe_CellHasWord_500310(self, packed))
+        S4R_CAIDarkTribe_Visit_4FFC90(self, packed);
+    if (S4R_CAIDarkTribe_IndexOfVectorValue_500560(self, packed) == -1) {
+        util::DwordVector *search = reinterpret_cast<util::DwordVector *>(o + 0x2058);
+        const uint32_t value = packed;
+        S4R_DwordVector_InsertN_42F6E0(search, search->last, 1, &value);
+    }
+    if (S4R_CAIDarkTribe_IndexOfValue(self, packed) == -1) {
+        util::DwordVector *ids = reinterpret_cast<util::DwordVector *>(o + 0x2038);
+        const uint32_t key = packed;
+        S4R_DwordVector_InsertN_42F6E0(ids, ids->last, 1, &key);
+        util::DwordVector *second = reinterpret_cast<util::DwordVector *>(o + 0x2048);
+        const uint32_t zero = 0;
+        S4R_DwordVector_InsertN_42F6E0(second, second->last, 1, &zero);
+    }
+    if (S4R_CAIDarkTribe_EntryFlagged(self, cell))
+        return 0;
+    o[0x25] = 1;
+
+    /* the six neighbours, in the table order of 0x5F7F68 (dx, dy pairs), both bounds inclusive */
+    for (uint32_t k = 0; k < 6; ++k) {
+        const int32_t nx = *reinterpret_cast<const int32_t *>(0x005F7F68 + 8 * k) + x;
+        const int32_t ny = *reinterpret_cast<const int32_t *>(0x005F7F6C + 8 * k) + y;
+        if (ny < 0 || ny > height || nx < 0 || nx > width)
+            continue;
+        void *tiling = *reinterpret_cast<void *const *>(0x005F916Cu);
+        void *const *vtbl = *reinterpret_cast<void *const *const *>(tiling);
+        if (reinterpret_cast<TilingNeighbourFn>(vtbl[8])(tiling, x, y, nx, ny))
+            S4R_CAIDarkTribe_Visit_4FFC90(self, (static_cast<uint32_t>(ny) << 16) + static_cast<uint32_t>(nx));
+    }
+
+    const int32_t searchAt = S4R_CAIDarkTribe_IndexOfVectorValue_500560(self, packed);
+    if (searchAt != -1)
+        S4R_CAIDarkTribe_VectorRemoveAt_5004D0(self, searchAt);
+    const int32_t idsAt = S4R_CAIDarkTribe_IndexOfValue(self, packed);
+    if (idsAt != -1)
+        S4R_CAIDarkTribe_RemoveIndex_500360(self, idsAt);
+
+    /* the word of the cell below (x, y + 1) gives the index of the record to return */
+    const uint32_t below = (static_cast<uint32_t>(y + 1) << 16) + static_cast<uint32_t>(x);
+    const int32_t t = S4R_CAIDarkTribe_CellWordMinus1_500330(self, below);
+    if (t < 0)
+        return 0;
+    const uint32_t begin = *reinterpret_cast<const uint32_t *>(o + 0x202C);
+    const uint32_t end = *reinterpret_cast<const uint32_t *>(o + 0x2030);
+    const int32_t count = begin ? static_cast<int32_t>(end - begin) >> 3 : 0;
+    if (t >= count)
+        return 0;
+    const uint32_t *rec = reinterpret_cast<const uint32_t *>(begin + 8u * static_cast<uint32_t>(t));
+    return (static_cast<uint64_t>(rec[0]) << 32) | rec[1];
+}
