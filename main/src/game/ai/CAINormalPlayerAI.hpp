@@ -3,7 +3,9 @@
    +0x48. Each listed object is made by the factory 0x510330 (cdecl: the secondary base at this-4 and a flag, 0) and loaded or
    saved through its own vtable. Rebuilt: Load (slot 0, 0x50DBA0) and Save (slot 1, 0x50DC40), both stdcall with the object and
    the stream (ret 8). The base's and the list objects' own code stays original. The size of the object and the capacity of the
-   list are not known, so only the offsets used by the rebuilt code are declared. Namespace game::ai. */
+   list are not known, so only the offsets used by the rebuilt code are declared. Open question: the calls show the base's
+   Load and Save on the same object, but the list at +0x44 lies inside the range the base CAIPlayerAI header calls its own
+   fields, so the inheritance is not settled; the layout here is taken from this code only. Namespace game::ai. */
 #ifndef S4R_CAINORMALPLAYERAI_HPP
 #define S4R_CAINORMALPLAYERAI_HPP
 
