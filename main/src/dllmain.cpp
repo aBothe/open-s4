@@ -2270,6 +2270,7 @@ static const hooks::Hook kHooks[] = {
     {0x0051CAE0, {0x81, 0xEC, 0xF0, 0x00, 0x00}, (void *)S4R_AIMapCell_Search_51CAE0, "AIMapCell::Search (0x51CAE0)"},
     {0x0051D1E0, {0x81, 0xEC, 0xF4, 0x00, 0x00}, (void *)S4R_AIMapCell_CandidateSearch_51D1E0, "AIMapCell::CandidateSearch (0x51D1E0)"},
     {0x00515C30, {0x83, 0xC8, 0xFF, 0x89, 0x41}, (void *)S4R_CAITaskForceDerived_ClearTargets_515C30, "CAITaskForceDerived::ClearTargets (0x515C30)"},
+    {0x00516130, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CAITaskForceDerived_SetCurrent_516130, "CAITaskForceDerived::SetCurrent (slot 11 at 0x516130)"},
     {0x00509370, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_AIMapCell_FindUnflaggedOffset_509370, "AIMapCell::FindUnflaggedOffset (0x509370)"},
     {0x0051D150, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_AIMapCell_SearchTable807724_51D150, "AIMapCell::SearchTable807724 (0x51D150)"},
     {0x0051D180, {0x8B, 0x4C, 0x24, 0x10, 0xB8}, (void *)S4R_AIMapCell_SearchShiftedBit_51D180, "AIMapCell::SearchShiftedBit (0x51D180)"},

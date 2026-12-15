@@ -511,6 +511,17 @@ void CC_THISCALL S4R_CAITaskForceDerived_ClearTargets_515C30(void *self)
     *reinterpret_cast<int32_t *>(o + 0x5C) = -1;
 }
 
+/* 0x516130 (slot 11, thiscall, one argument, ret 4; returns true): the current position (+0x50) is set to the argument, then the
+ * targets are cleared (0x515C30). ScanPath calls slot 11 first with -1. */
+bool CC_THISCALL S4R_CAITaskForceDerived_SetCurrent_516130(void *self, int32_t value)
+{
+    *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(self) + 0x50) = value;
+    S4R_CAITaskForceDerived_ClearTargets_515C30(self);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return true;
+}
+
 /* 0x515FD0 (thiscall, plain ret; returns a bool): the derived task force's target resolve. When the flag bit 0x2000 of +0x38
  * is clear it returns true. Otherwise the current position (+0x50) is taken from the target (+0x3C) when it is negative; a
  * negative position returns false. The stride is 0x7D8948 and the cell's flag bit 0 (0x508160) decides: an unflagged cell
