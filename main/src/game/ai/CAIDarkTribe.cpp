@@ -282,3 +282,27 @@ int32_t CC_STDCALL S4R_CAIDarkTribe_NearestEntry(void *self)
     return best;
 }
 
+/* 0x501A00 (cdecl): if dst is not null, *dst = *src */
+void CC_CDECL S4R_CopyDwordIfSet_501A00(uint32_t *dst, const uint32_t *src)
+{
+    if (dst != nullptr)
+        *dst = *src;
+}
+
+/*
+ * 0x5004D0 (stdcall, ret 8): removes the entry at index from the vector at +0x2058 by moving the last entry into its place
+ * and shrinking last by one. A negative index or one not below the size does nothing. (The original also runs a move loop
+ * over an empty range; it is left out.)
+ */
+void CC_STDCALL S4R_CAIDarkTribe_VectorRemoveAt_5004D0(void *self, int32_t index)
+{
+    util::DwordVector &vec = *reinterpret_cast<util::DwordVector *>(static_cast<uint8_t *>(self) + 0x2058);
+    if (index < 0)
+        return;
+    int32_t size = static_cast<int32_t>(vec.Size());
+    if (index >= size)
+        return;
+    vec.first[index] = vec.first[size - 1];
+    vec.last -= 1;
+}
+

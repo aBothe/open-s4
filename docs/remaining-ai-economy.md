@@ -61,6 +61,8 @@ remaining-ai-economy (CAIAgentGardeners)".
   - Ported: 0x42F6E0 is the fill insert of a dword vector (the same algorithm as 0x410860, the generic msvc6::Vector InsertN); it is hooked as S4R_DwordVector_InsertN_42F6E0 and is hit 1755 times in the specialist run. Seed runs identical with it skipped.
   - Ported: 0x500AA0 (the 16 x 16 block scan of the 0x500700 chain, stdcall with five stack arguments, ret 0x14; hooked as S4R_CAIDarkTribe_ScanBlockCells_500AA0). Not hit in the 20 s specialist run (the teardown path is not reached); seed runs identical with it skipped. Its behaviour is checked by reading only.
   - Ported: 0x501380 (entry byte sum), 0x500600 (index of an id in the list), 0x500910 (the nearest-entry cursor search). Not hit in the 20 s specialist run; seed runs identical with them skipped; read-only check.
+  - Ported: 0x501A00 (cdecl, if dst: *dst = *src) and 0x5004D0 (stdcall, unordered erase: last entry moved into index, last shrunk by one). Not hit in the 20 s specialist run; seed runs identical with them skipped; read-only check.
+  - 0x500700 itself is not ported: its prologue reads the stdcall argument twice (as the object pointer in esi and as its low byte, stored at a local), and the locals it reuses (the value pointers at esp+0x14, +0x18, +0x1C, +0x28 and the flag at +0x38) are not yet pinned down, so the teardown loop cannot be written with confidence.
   - Sizes: 0x417DE0 (vector size, 4 instructions after the first load), 0x501A00 (7), 0x5004D0 (45), 0x500AA0 (131), 0x500910 (about 100), 0x500700 (311). Nothing of these has been ported yet.
   - Ported leaves of slot 6: 0x500460, 0x501350, 0x501730 (see README.md).
 - CAIEventQueue (vtable 0x5F6470): partly rebuilt on 2026-12-15 (Front, Save and Load; see README.md).
