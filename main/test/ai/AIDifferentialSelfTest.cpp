@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @file AIDifferentialSelfTest.cpp
  * @brief differential self-test of the rebuilt cell searches 0x509370 and 0x51DA40 against the original code
  * @details
@@ -10,6 +10,10 @@
 #include "ai/AIDifferentialSelfTest.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/Landscape.hpp"
+#include "game/ai/AIConstants.hpp"
+#include "game/ai/CAITaskForce.hpp"
+#include "util/CRandom.hpp"
+#include <string.h>
 
 namespace game::ai {
 
@@ -67,10 +71,131 @@ private:
 
 } /* namespace */
 
+
+/* the cell-search wrappers (cdecl, four arguments): the rebuilt one and the original, on random cells, radii and table indices */
+struct WrapperCase {
+    const char *name;
+    uintptr_t   addr;
+    const uint8_t *bytes;
+    int32_t (CC_CDECL *rebuilt)(int32_t, int32_t, int32_t, uint32_t);
+};
+
+static int TestWrapper(const WrapperCase &c, int32_t width)
+{
+    using Fn = int32_t(CC_CDECL *)(int32_t, int32_t, int32_t, uint32_t);
+    int mismatches = 0;
+    for (int t = 0; t < 200; ++t) {
+        const int32_t x = static_cast<int32_t>(NextRandom() % static_cast<uint32_t>(width));
+        const int32_t y = static_cast<int32_t>(NextRandom() % static_cast<uint32_t>(width));
+        const int32_t z = static_cast<int32_t>(NextRandom() % 64u);
+        const uint32_t idx = NextRandom() % 16u;
+        const int32_t r = c.rebuilt(x, y, z, idx);
+        int32_t o = 0;
+        {
+            OriginalBytes swap(c.addr, c.bytes);
+            o = reinterpret_cast<Fn>(c.addr)(x, y, z, idx);
+        }
+        if (r != o) {
+            if (mismatches++ == 0)
+                S4R_Log("aidiff: %s first mismatch at (%d,%d,%d) index %u: rebuilt %d original %d", c.name, (int)x, (int)y,
+                        (int)z, (unsigned)idx, (int)r, (int)o);
+        }
+    }
+    S4R_Log("aidiff: %s 200 trials, %d mismatches", c.name, mismatches);
+    return mismatches;
+}
+
+/* the derived dispatchers (thiscall, four arguments after this): a local fake object with the flags at +0x38 */
+struct DerivedCase {
+    const char *name;
+    uintptr_t   addr;
+    const uint8_t *bytes;
+    int32_t (CC_THISCALL *rebuilt)(void *, int32_t, int32_t, int32_t, int32_t);
+    bool        usesRandom;
+};
+
+static int TestDerived(const DerivedCase &c, int32_t width)
+{
+    using Fn = int32_t(CC_THISCALL *)(void *, int32_t, int32_t, int32_t, int32_t);
+    static const int32_t kTypes[6] = {4, 5, 6, 7, 3, 8};
+    int mismatches = 0;
+    for (int t = 0; t < 200; ++t) {
+        uint8_t self[0x80];
+        for (size_t i = 0; i < sizeof self; ++i)
+            self[i] = static_cast<uint8_t>(NextRandom());
+        const int32_t type = kTypes[NextRandom() % 6u];
+        const int32_t a2 = static_cast<int32_t>(NextRandom() % static_cast<uint32_t>(width));
+        const int32_t a3 = static_cast<int32_t>(NextRandom() % static_cast<uint32_t>(width));
+        uint8_t selfCopy[0x80];
+        memcpy(selfCopy, self, sizeof self);
+        util::CRandom *rng = c.usesRandom ? &AIRandom() : nullptr;
+        const uint32_t seed0 = rng ? rng->seed : 0;
+        const uint32_t count0 = rng ? rng->counter : 0;
+        const int32_t r = c.rebuilt(self, type, a2, a3, 0);
+        const uint32_t seedR = rng ? rng->seed : 0;
+        const uint32_t countR = rng ? rng->counter : 0;
+        if (rng) {
+            rng->seed = seed0;
+            rng->counter = count0;
+        }
+        int32_t o = 0;
+        {
+            OriginalBytes swap(c.addr, c.bytes);
+            o = reinterpret_cast<Fn>(c.addr)(selfCopy, type, a2, a3, 0);
+        }
+        bool bad = (r != o);
+        if (rng) {
+            /* the original's final state is kept; the rebuilt one must have produced the same */
+            if (rng->seed != seedR || rng->counter != countR)
+                bad = true;
+        }
+        if (bad) {
+            if (mismatches++ == 0)
+                S4R_Log("aidiff: %s first mismatch at type %d (%d,%d): rebuilt %d original %d", c.name, (int)type, (int)a2,
+                        (int)a3, (int)r, (int)o);
+        }
+    }
+    S4R_Log("aidiff: %s 200 trials, %d mismatches", c.name, mismatches);
+    return mismatches;
+}
+
+static int TestWrappersAndDerived(int32_t width)
+{
+    static const uint8_t b150[5] = {0x8B, 0x44, 0x24, 0x10, 0x8B};
+    static const uint8_t b180[5] = {0x8B, 0x4C, 0x24, 0x10, 0xB8};
+    static const uint8_t b0F0[5] = {0x8B, 0x44, 0x24, 0x10, 0x8B};
+    static const uint8_t b120[5] = {0x8B, 0x44, 0x24, 0x10, 0x8B};
+    static const uint8_t b1B0[5] = {0x8B, 0x44, 0x24, 0x10, 0x8B};
+    static const uint8_t b120c[5] = {0x8B, 0x44, 0x24, 0x04, 0x53};
+    static const uint8_t b5B0[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
+    static const uint8_t b490[5] = {0x8B, 0x44, 0x24, 0x04, 0x56};
+    static const uint8_t b650[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
+    int failures = 0;
+    const WrapperCase wrappers[] = {
+        {"0x51D150", 0x0051D150u, b150, S4R_AIMapCell_SearchTable807724_51D150},
+        {"0x51D180", 0x0051D180u, b180, S4R_AIMapCell_SearchShiftedBit_51D180},
+        {"0x51D1B0", 0x0051D1B0u, b1B0, S4R_AIMapCell_SearchTable807700_51D1B0},
+        {"0x51D0F0", 0x0051D0F0u, b0F0, S4R_AIMapCell_SearchTable807724_Radius8_51D0F0},
+        {"0x51D120", 0x0051D120u, b120, S4R_AIMapCell_SearchTable807724_Radius4_51D120},
+    };
+    for (const WrapperCase &w : wrappers)
+        failures += TestWrapper(w, width);
+    const DerivedCase derived[] = {
+        {"0x517120", 0x00517120u, b120c, S4R_CAITaskForceDerived_KindSearch_517120, false},
+        {"0x5172B0", 0x005172B0u, b5B0, S4R_CAITaskForceDerived_TypeSearch_5172B0, false},
+        {"0x517650", 0x00517650u, b650, S4R_CAITaskForceDerived_NearestObject_517650, false},
+        {"0x517490", 0x00517490u, b490, S4R_CAITaskForceDerived_RandomSpot_517490, true},
+    };
+    for (const DerivedCase &d : derived)
+        failures += TestDerived(d, width);
+    return failures;
+}
+
 int AIDifferentialSelfTest()
 {
     const int32_t width = game::Landscape::Get().Size();
     int failures = 0;
+    failures += TestWrappersAndDerived(width);
 
     /* 0x509370: the unflagged-cell search from a random cell */
     int mismatches509370 = 0;
