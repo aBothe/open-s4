@@ -413,3 +413,25 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_KindSearch_517120(void *self, int32_
     return -1;
 }
 
+/* 0x517650 (thiscall, ret 0x10; the fourth dword is never read): the derived task force's nearest-object search. Type 4 runs
+ * S4R_AIMapCell_NearestSameCount_51DA40 (a2, a3, radius 0x14, mask (1 << flags) >> 1, flags = +0x38 & 0xF) into a local pair;
+ * when its id is zero the result is -1, otherwise the object's packed position (+0x18). Type 6 uses
+ * S4R_AIMapCell_SearchTable807724_51D150 (a2, a3, 0x14, flags). Types 5 and any other type return -1. */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_NearestObject_517650(void *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
+{
+    (void)unused;
+    const uint32_t flags = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(self) + 0x38) & 0xFu;
+    if (type == 4) {
+        const int32_t mask = static_cast<int32_t>((1u << flags) >> 1);
+        int32_t out[2] = {0, 0};
+        S4R_AIMapCell_NearestSameCount_51DA40(out, a2, a3, 0x14, static_cast<uint32_t>(mask));
+        if (out[0] == 0)
+            return -1;
+        const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * out[0]);
+        return *reinterpret_cast<const int32_t *>(obj + 0x18);
+    }
+    if (type == 6)
+        return S4R_AIMapCell_SearchTable807724_51D150(a2, a3, 0x14, static_cast<int32_t>(flags));
+    return -1;
+}
+

@@ -2263,6 +2263,7 @@ static const hooks::Hook kHooks[] = {
     {0x0051D1B0, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_AIMapCell_SearchTable807700_51D1B0, "AIMapCell::SearchTable807700 (0x51D1B0)"},
     {0x00517120, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CAITaskForceDerived_KindSearch_517120, "CAITaskForceDerived::KindSearch (0x517120)"},
     {0x0051DA40, {0x81, 0xEC, 0xF4, 0x00, 0x00}, (void *)S4R_AIMapCell_NearestSameCount_51DA40, "AIMapCell::NearestSameCount (0x51DA40)"},
+    {0x00517650, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CAITaskForceDerived_NearestObject_517650, "CAITaskForceDerived::NearestObject (0x517650)"},
     {0x00515FD0, {0x83, 0xEC, 0x08, 0x56, 0x8B}, (void *)S4R_CAITaskForceDerived_ResolveTarget_515FD0, "CAITaskForceDerived::ResolveTarget (0x515FD0)"},
     {0x0051CA50, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_CWalkingCells_HasOtherGroupNear, "CWalkingCells::HasOtherGroupNear", true},
     {0x0046F4C0, {0x51, 0x8B, 0x54, 0x24, 0x0C}, (void *)S4R_FlyingEntityBuckets_FindNearest, "FlyingEntityBuckets::FindNearest"},
