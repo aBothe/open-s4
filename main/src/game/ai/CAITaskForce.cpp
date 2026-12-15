@@ -11,6 +11,7 @@
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/CAITaskForceGroup.hpp"
 #include "game/ai/AIMapCells.hpp"
+#include "game/ai/AIConstants.hpp"
 
 namespace game::ai {
 
@@ -432,6 +433,37 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_NearestObject_517650(void *self, int
     }
     if (type == 6)
         return S4R_AIMapCell_SearchTable807724_51D150(a2, a3, 0x14, static_cast<int32_t>(flags));
+    return -1;
+}
+
+/* 0x517490 (thiscall, ret 0x10; the fourth dword is never read): the derived task force's spot search. Type 4 draws up to five
+ * points: x and y are 0x10 + (draw % span) with span = the global at 0x7D8948 minus 0x20 (each draw is one AI generator step,
+ * the high word of the new seed). For each point S4R_AIMapCell_FindUnflaggedOffset_509370 looks for an unflagged cell; the
+ * first found is returned packed as (y << 16) + x. None found, or span <= 0, returns -1. Type 5 uses
+ * S4R_AIMapCell_SearchTable807724_Radius8_51D0F0 (a2, a3, 0x14, flags); type 6 uses S4R_AIMapCell_SearchShiftedBit_51D180;
+ * other types return -1. */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_RandomSpot_517490(void *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
+{
+    (void)unused;
+    if (type == 4) {
+        const int32_t span = *reinterpret_cast<const int32_t *>(0x007D8948) - 0x20;
+        if (span <= 0)
+            return -1;
+        for (int32_t tries = 0; tries < 5; ++tries) {
+            const uint32_t sx = AIRandom().Step();
+            int32_t x = static_cast<int32_t>((sx >> 16) % static_cast<uint32_t>(span)) + 0x10;
+            const uint32_t sy = AIRandom().Step();
+            int32_t y = static_cast<int32_t>((sy >> 16) % static_cast<uint32_t>(span)) + 0x10;
+            if (S4R_AIMapCell_FindUnflaggedOffset_509370(&x, &y) >= 0)
+                return static_cast<int32_t>(static_cast<uint32_t>(y) << 16) + x;
+        }
+        return -1;
+    }
+    const uint32_t flags = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(self) + 0x38) & 0xFu;
+    if (type == 5)
+        return S4R_AIMapCell_SearchTable807724_Radius8_51D0F0(a2, a3, 0x14, static_cast<int32_t>(flags));
+    if (type == 6)
+        return S4R_AIMapCell_SearchShiftedBit_51D180(a2, a3, 0x14, static_cast<int32_t>(flags));
     return -1;
 }
 

@@ -108,4 +108,5 @@ void CC_THISCALL S4R_CAITaskForceDerived_ClearTargets_515C30(void *self); /* 0x5
 bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(void *self); /* 0x515FD0 (thiscall, plain ret, bool) */
 int32_t CC_THISCALL S4R_CAITaskForceDerived_KindSearch_517120(void *self, int32_t type, int32_t a2, int32_t a3, int32_t unused); /* 0x517120 (thiscall, ret 0x10) */
 int32_t CC_THISCALL S4R_CAITaskForceDerived_NearestObject_517650(void *self, int32_t type, int32_t a2, int32_t a3, int32_t unused); /* 0x517650 (thiscall, ret 0x10) */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_RandomSpot_517490(void *self, int32_t type, int32_t a2, int32_t a3, int32_t unused); /* 0x517490 (thiscall, ret 0x10) */
 #endif

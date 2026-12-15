@@ -38,4 +38,6 @@ int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_51D150(int32_t a1, int32_t a2, 
 int32_t CC_CDECL S4R_AIMapCell_SearchShiftedBit_51D180(int32_t a1, int32_t a2, int32_t a3, uint32_t a4); /* 0x51D180 (cdecl, four arguments) */
 int32_t CC_CDECL S4R_AIMapCell_SearchTable807700_51D1B0(int32_t a1, int32_t a2, int32_t a3, uint32_t a4); /* 0x51D1B0 (cdecl, four arguments) */
 int32_t CC_CDECL S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y, int32_t radius, uint32_t mask); /* 0x51DA40 (cdecl, plain ret) */
+int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius8_51D0F0(int32_t a1, int32_t a2, int32_t a3, uint32_t a4); /* 0x51D0F0 (cdecl, four arguments) */
+int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius4_51D120(int32_t a1, int32_t a2, int32_t a3, uint32_t a4); /* 0x51D120 (cdecl, four arguments) */
 #endif

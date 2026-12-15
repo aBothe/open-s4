@@ -285,3 +285,17 @@ int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y
     return bestId > 0 ? 1 : 0;
 }
 
+/* 0x51D0F0 and 0x51D120 (cdecl, four arguments): the same wrappers as 0x51D150, with the radius 8 (0x51D0F0) or 4 (0x51D120)
+ * instead of 0x3C; the mask is the dword at 0x807724 + 4*a4. They call the original 0x51CAE0. */
+int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius8_51D0F0(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
+{
+    const int32_t mask = *reinterpret_cast<const int32_t *>(0x00807724u + 4u * a4);
+    return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, 8, mask);
+}
+
+int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius4_51D120(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
+{
+    const int32_t mask = *reinterpret_cast<const int32_t *>(0x00807724u + 4u * a4);
+    return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, 4, mask);
+}
+
