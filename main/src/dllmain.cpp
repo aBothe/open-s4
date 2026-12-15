@@ -2261,6 +2261,8 @@ static const hooks::Hook kHooks[] = {
     {0x0051D150, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_AIMapCell_SearchTable807724_51D150, "AIMapCell::SearchTable807724 (0x51D150)"},
     {0x0051D180, {0x8B, 0x4C, 0x24, 0x10, 0xB8}, (void *)S4R_AIMapCell_SearchShiftedBit_51D180, "AIMapCell::SearchShiftedBit (0x51D180)"},
     {0x0051D1B0, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_AIMapCell_SearchTable807700_51D1B0, "AIMapCell::SearchTable807700 (0x51D1B0)"},
+    {0x005170A0, {0x83, 0xEC, 0x40, 0x56, 0x57}, (void *)S4R_AIWeightedPick_5170A0, "AIWeightedPick (0x5170A0)"},
+    {0x00517000, {0x83, 0xEC, 0x20, 0x8B, 0x44}, (void *)S4R_CAITaskForceDerived_PickFromFour_517000, "CAITaskForceDerived::PickFromFour (0x517000)"},
     {0x00517120, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CAITaskForceDerived_KindSearch_517120, "CAITaskForceDerived::KindSearch (0x517120)"},
     {0x0051DA40, {0x81, 0xEC, 0xF4, 0x00, 0x00}, (void *)S4R_AIMapCell_NearestSameCount_51DA40, "AIMapCell::NearestSameCount (0x51DA40)"},
     {0x00517650, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CAITaskForceDerived_NearestObject_517650, "CAITaskForceDerived::NearestObject (0x517650)"},

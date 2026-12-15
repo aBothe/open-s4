@@ -159,6 +159,67 @@ static int TestDerived(const DerivedCase &c, int32_t width)
     return mismatches;
 }
 
+/* the weighted pick 0x5170A0 and its four-argument caller 0x517000: random weights (some <= 0), random masks and indices; the
+   AI random state is snapshotted and restored, so the original runs on the same draw, and the state after the call must match */
+static int TestPickers()
+{
+    using Pick = int32_t(CC_CDECL *)(const int32_t *, const int32_t *, int32_t);
+    using Pick4 = int32_t(CC_CDECL *)(int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, uint32_t);
+    static const uint8_t bPick[5] = {0x83, 0xEC, 0x40, 0x56, 0x57};
+    static const uint8_t bPick4[5] = {0x83, 0xEC, 0x20, 0x8B, 0x44};
+    int mismatchPick = 0;
+    int mismatchPick4 = 0;
+    util::CRandom &rng = AIRandom();
+    for (int t = 0; t < 200; ++t) {
+        int32_t values[4];
+        int32_t weights[4];
+        for (int i = 0; i < 4; ++i) {
+            values[i] = static_cast<int32_t>(NextRandom());
+            weights[i] = static_cast<int32_t>(NextRandom() % 24u) - 4;
+        }
+        const uint32_t seed0 = rng.seed;
+        const uint32_t count0 = rng.counter;
+        const int32_t r = S4R_AIWeightedPick_5170A0(values, weights, 4);
+        const uint32_t seedR = rng.seed, countR = rng.counter;
+        rng.seed = seed0;
+        rng.counter = count0;
+        int32_t o = 0;
+        {
+            OriginalBytes swap(0x005170A0u, bPick);
+            o = reinterpret_cast<Pick>(0x005170A0u)(values, weights, 4);
+        }
+        if (r != o || rng.seed != seedR || rng.counter != countR) {
+            if (mismatchPick++ == 0)
+                S4R_Log("aidiff: 0x5170A0 first mismatch: rebuilt %d original %d", (int)r, (int)o);
+        }
+    }
+    S4R_Log("aidiff: 0x5170A0 200 trials, %d mismatches", mismatchPick);
+    for (int t = 0; t < 200; ++t) {
+        const int32_t a[7] = {static_cast<int32_t>(NextRandom()), static_cast<int32_t>(NextRandom() % 24u) - 4,
+                              static_cast<int32_t>(NextRandom()), static_cast<int32_t>(NextRandom() % 24u) - 4,
+                              static_cast<int32_t>(NextRandom()), static_cast<int32_t>(NextRandom() % 24u) - 4,
+                              static_cast<int32_t>(NextRandom() % 24u) - 4};
+        const uint32_t mask = NextRandom();
+        const uint32_t seed0 = rng.seed;
+        const uint32_t count0 = rng.counter;
+        const int32_t r = S4R_CAITaskForceDerived_PickFromFour_517000(a[0], a[1], a[2], a[3], a[4], a[5], a[6], mask);
+        const uint32_t seedR = rng.seed, countR = rng.counter;
+        rng.seed = seed0;
+        rng.counter = count0;
+        int32_t o = 0;
+        {
+            OriginalBytes swap(0x00517000u, bPick4);
+            o = reinterpret_cast<Pick4>(0x00517000u)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], mask);
+        }
+        if (r != o || rng.seed != seedR || rng.counter != countR) {
+            if (mismatchPick4++ == 0)
+                S4R_Log("aidiff: 0x517000 first mismatch: rebuilt %d original %d", (int)r, (int)o);
+        }
+    }
+    S4R_Log("aidiff: 0x517000 200 trials, %d mismatches", mismatchPick4);
+    return mismatchPick + mismatchPick4;
+}
+
 static int TestWrappersAndDerived(int32_t width)
 {
     static const uint8_t b150[5] = {0x8B, 0x44, 0x24, 0x10, 0x8B};
@@ -170,7 +231,7 @@ static int TestWrappersAndDerived(int32_t width)
     static const uint8_t b5B0[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
     static const uint8_t b490[5] = {0x8B, 0x44, 0x24, 0x04, 0x56};
     static const uint8_t b650[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
-    int failures = 0;
+    int failures = TestPickers();
     const WrapperCase wrappers[] = {
         {"0x51D150", 0x0051D150u, b150, S4R_AIMapCell_SearchTable807724_51D150},
         {"0x51D180", 0x0051D180u, b180, S4R_AIMapCell_SearchShiftedBit_51D180},

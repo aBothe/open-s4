@@ -497,3 +497,43 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_TypeSearch_5172B0(void *self, int32_
     return -1;
 }
 
+/* 0x5170A0 (cdecl, plain ret): weighted pick among count entries. Positive weights are summed into prefix sums (a weight
+ * <= 0 adds nothing but its prefix is still stored). Returns -1 when count <= 0 or the total is 0; otherwise draws one value
+ * from the AI generator (Step() >> 16, taken modulo the total) and returns values[i] for the first i whose prefix sum is
+ * greater than the draw. The original keeps the prefix sums on the stack; the port uses a fixed array, and its only caller
+ * passes count 4. */
+int32_t CC_CDECL S4R_AIWeightedPick_5170A0(const int32_t *values, const int32_t *weights, int32_t count)
+{
+    if (count <= 0 || count > 4)
+        return -1;
+    uint32_t prefix[4] = {0, 0, 0, 0};
+    uint32_t total = 0;
+    for (int32_t i = 0; i < count; ++i) {
+        if (weights[i] > 0)
+            total += static_cast<uint32_t>(weights[i]);
+        prefix[i] = total;
+    }
+    if (total == 0)
+        return -1;
+    const uint32_t draw = (AIRandom().Step() >> 16) % total;
+    int32_t i = 0;
+    while (i + 1 < count && prefix[i] <= draw)
+        ++i;
+    return values[i];
+}
+
+/* 0x517000 (cdecl, plain ret, eight arguments): builds two four-entry arrays and returns the weighted pick between them.
+ * Values are {idx0, idx1, idx2, -1}. Weights are {w0, w1, w2, w3}, where w0, w1 and w2 count only when bit idx0, idx1 or
+ * idx2 is set in mask (the shift count is taken modulo 32, as the x86 shl does). w3 is used as it is. */
+int32_t CC_CDECL S4R_CAITaskForceDerived_PickFromFour_517000(int32_t idx0, int32_t w0, int32_t idx1, int32_t w1, int32_t idx2, int32_t w2, int32_t w3, uint32_t mask)
+{
+    const int32_t weights[4] = {
+        (mask & (1u << (static_cast<uint32_t>(idx0) & 31u))) ? w0 : 0,
+        (mask & (1u << (static_cast<uint32_t>(idx1) & 31u))) ? w1 : 0,
+        (mask & (1u << (static_cast<uint32_t>(idx2) & 31u))) ? w2 : 0,
+        w3,
+    };
+    const int32_t values[4] = {idx0, idx1, idx2, -1};
+    return S4R_AIWeightedPick_5170A0(values, weights, 4);
+}
+
