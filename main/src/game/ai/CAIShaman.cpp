@@ -83,10 +83,36 @@ uint32_t CC_THISCALL S4R_CAIShaman_SubKindScore(void *obj)
     return (best > 0) ? kind : 0u;
 }
 
-/* 0x514360 */
-bool CC_THISCALL S4R_CAIShaman_SearchByMask(void *self, uint32_t kind, uint32_t radius, int32_t *x, int32_t *y)
+namespace {
+
+/* the sub-kind of a slot 0 search: 1 or 2 when the first building's object scores 7 or 0x14 (no draw is taken), otherwise
+   3 when one draw of the generator at 0x7D894C has its high word below SHAMAN_RANDOM_LIMIT, otherwise the kind itself */
+int32_t ChooseSubKind(uint32_t kind)
 {
-    (void)self;
+    uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(AI_SHAMAN_BUILDING_LISTS, static_cast<int>(kind), static_cast<int>(SHAMAN_PLAYER_KIND)));
+    if (first != 0) {
+        uint8_t *obj = AI_SHAMAN_OBJECTS[first];
+        if ((*reinterpret_cast<uint32_t *>(obj + 0x14) & SHAMAN_OBJECT_FLAG) != 0) {
+            uint32_t score = S4R_CAIShaman_SubKindScore(*reinterpret_cast<void **>(obj + 0x58));
+            if (score == SHAMAN_SCORE_SUB1)
+                return 1;
+            if (score == SHAMAN_SCORE_SUB2)
+                return 2;
+        }
+    }
+    util::CRandom *rng = *reinterpret_cast<util::CRandom **>(0x007D894C);
+    if ((rng->Step() & 0xFFFF0000u) < SHAMAN_RANDOM_LIMIT)
+        return 3;
+    return static_cast<int32_t>(kind);
+}
+
+} /* namespace */
+
+namespace game::ai {
+
+/* 0x514360 */
+bool CAIShaman::SearchByMask(uint32_t kind, uint32_t radius, int32_t *x, int32_t *y)
+{
     int32_t result = -1;
     int32_t count = FUN_0051D1E0_Search(*x, *y, radius, AI_SHAMAN_MASK_TABLE[kind], &result);
     if (count <= 0)
@@ -107,9 +133,8 @@ bool CC_THISCALL S4R_CAIShaman_SearchByMask(void *self, uint32_t kind, uint32_t 
  * Not reproduced: when the kept id has no object of type 0x10, the original reads the position at address 0x18 (no valid
  * id does that); the port returns 0.
  */
-uint32_t CC_THISCALL S4R_CAIShaman_NearestObject(void *self, int32_t *x0p, int32_t *y0p, uint32_t kind)
+uint32_t CAIShaman::NearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind)
 {
-    (void)self;
     int32_t x0 = *x0p;
     int32_t y0 = *y0p;
     uint32_t found = 0;
@@ -160,15 +185,14 @@ uint32_t CC_THISCALL S4R_CAIShaman_NearestObject(void *self, int32_t *x0p, int32
  * (+0x08) plus 9 * block, and w2 at 9 * block. The search 0x51D1E0 is called with (x, y, 24, mask, null) (the count only).
  * The score is (count > 0 ? 100 : 0) + 8 * count - (w1 - w2).
  */
-int32_t CC_THISCALL S4R_CAIShaman_BlockScore(void *self, int32_t x, int32_t y)
+int32_t CAIShaman::BlockScore(int32_t x, int32_t y)
 {
-    game::ai::CAIShaman *shaman = static_cast<game::ai::CAIShaman *>(self);
     const uint16_t *blockWords = reinterpret_cast<const uint16_t *>(0x00820324);
 
     uint32_t block = static_cast<uint32_t>(((y >> 4) << 6) + (x >> 4));
-    int32_t w1 = blockWords[shaman->team + block * 9];
+    int32_t w1 = blockWords[team + block * 9];
     int32_t w2 = blockWords[block * 9];
-    int32_t count = FUN_0051D1E0_Search(x, y, 0x18, shaman->mask, nullptr);
+    int32_t count = FUN_0051D1E0_Search(x, y, 0x18, mask, nullptr);
     int32_t bonus = (count > 0) ? 100 : 0;
     return bonus + count * 8 - (w1 - w2);
 }
@@ -181,9 +205,8 @@ int32_t CC_THISCALL S4R_CAIShaman_BlockScore(void *self, int32_t x, int32_t y)
  * of the position (0x514000) is taken; when that score is above *bestScore, *bestScore, *xOut (x) and *yOut (y) are set.
  * The argument kind is the player of FirstObject and key its kind.
  */
-void CC_THISCALL S4R_CAIShaman_ScanChain(void *self, uint32_t kind, uint32_t key, int32_t *xOut, int32_t *yOut, int32_t *bestScore, uint32_t anyCell)
+void CAIShaman::ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *yOut, int32_t *bestScore, uint32_t anyCell)
 {
-    game::ai::CAIShaman *shaman = static_cast<game::ai::CAIShaman *>(self);
     bool anyCellFlag = (static_cast<uint8_t>(anyCell) != 0);
 
     uint32_t id = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(AI_SHAMAN_BUILDING_LISTS, static_cast<int>(kind), static_cast<int>(key)));
@@ -198,8 +221,8 @@ void CC_THISCALL S4R_CAIShaman_ScanChain(void *self, uint32_t kind, uint32_t key
         uint32_t cell = static_cast<uint32_t>(y * AI_SHAMAN_CELL_WIDTH + x);
         int32_t record = static_cast<int32_t>(S4R_AIMapCell_RecordLow(cell));
 
-        if (record == shaman->startCell || anyCellFlag) {
-            int32_t score = S4R_CAIShaman_BlockScore(self, x, y);
+        if (record == startCell || anyCellFlag) {
+            int32_t score = BlockScore(x, y);
             if (score > *bestScore) {
                 *bestScore = score;
                 *xOut = x;
@@ -223,9 +246,8 @@ void CC_THISCALL S4R_CAIShaman_ScanChain(void *self, uint32_t kind, uint32_t key
  * when another in-range cell comes after it, or when the ring is exhausted. Object ids come from the word table at
  * 0x6829A4 (indexed by y * width + x) and the object table at 0x738A4C.
  */
-uint32_t CC_THISCALL S4R_CAIShaman_FindNearby(void *self, int32_t *xp, int32_t *yp, uint32_t kind)
+uint32_t CAIShaman::FindNearby(int32_t *xp, int32_t *yp, uint32_t kind)
 {
-    (void)self;
     const int8_t *pairs = reinterpret_cast<const int8_t *>(0x0066E6EC);
     const uint8_t *dispatch = reinterpret_cast<const uint8_t *>(0x005145B8);
     const uint16_t *cellIds = *reinterpret_cast<const uint16_t *const *>(0x006829A4);
@@ -261,33 +283,10 @@ uint32_t CC_THISCALL S4R_CAIShaman_FindNearby(void *self, int32_t *xp, int32_t *
     return found;
 }
 
-namespace {
-
-/* the sub-kind of a slot 0 search: 1 or 2 when the first building's object scores 7 or 0x14 (no draw is taken), otherwise
-   3 when one draw of the generator at 0x7D894C has its high word below SHAMAN_RANDOM_LIMIT, otherwise the kind itself */
-int32_t ChooseSubKind(uint32_t kind)
-{
-    uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(AI_SHAMAN_BUILDING_LISTS, static_cast<int>(kind), static_cast<int>(SHAMAN_PLAYER_KIND)));
-    if (first != 0) {
-        uint8_t *obj = AI_SHAMAN_OBJECTS[first];
-        if ((*reinterpret_cast<uint32_t *>(obj + 0x14) & SHAMAN_OBJECT_FLAG) != 0) {
-            uint32_t score = S4R_CAIShaman_SubKindScore(*reinterpret_cast<void **>(obj + 0x58));
-            if (score == SHAMAN_SCORE_SUB1)
-                return 1;
-            if (score == SHAMAN_SCORE_SUB2)
-                return 2;
-        }
-    }
-    util::CRandom *rng = *reinterpret_cast<util::CRandom **>(0x007D894C);
-    if ((rng->Step() & 0xFFFF0000u) < SHAMAN_RANDOM_LIMIT)
-        return 3;
-    return static_cast<int32_t>(kind);
-}
-
 /* the cell-count steps of a search: for each bit of flags (step 1 to the limit at 0x8076D0), the chain scans of the step's
    keys: count - 1 keys from the draw's index upwards, then the key before the draw's index. The draw comes from the game
    state's generator (+0x4C). Returns true as soon as a scan has a best score above 0; (x, y) is then the scan's position. */
-bool SearchSteps(void *self, int32_t sel, uint32_t flags, uint32_t anyCell, int32_t &x, int32_t &y)
+bool CAIShaman::SearchSteps(int32_t sel, uint32_t flags, uint32_t anyCell, int32_t &x, int32_t &y)
 {
     uint32_t count = AI_SHAMAN_COUNT_TABLE[sel];
     util::CRandom *stateRng = reinterpret_cast<util::CRandom *>(
@@ -303,12 +302,12 @@ bool SearchSteps(void *self, int32_t sel, uint32_t flags, uint32_t anyCell, int3
             continue;
         for (int32_t i = 0; i < cnt - 1; ++i) {
             int32_t rem = (r + i) % cnt;
-            S4R_CAIShaman_ScanChain(self, static_cast<uint32_t>(step), AI_SHAMAN_KEY_TABLE[rem + 4 * sel], &x, &y, &best, anyCell);
+            ScanChain(static_cast<uint32_t>(step), AI_SHAMAN_KEY_TABLE[rem + 4 * sel], &x, &y, &best, anyCell);
         }
         if (best > 0)
             return true;
         int32_t rem = (r + cnt - 1) % cnt;
-        S4R_CAIShaman_ScanChain(self, static_cast<uint32_t>(step), AI_SHAMAN_KEY_TABLE[rem + 4 * sel], &x, &y, &best, anyCell);
+        ScanChain(static_cast<uint32_t>(step), AI_SHAMAN_KEY_TABLE[rem + 4 * sel], &x, &y, &best, anyCell);
         if (best > 0)
             return true;
     }
@@ -317,18 +316,16 @@ bool SearchSteps(void *self, int32_t sel, uint32_t flags, uint32_t anyCell, int3
 
 /* the nearest object of the sub-kind, looked up through the object's own vtable: slot 2 for sub-kinds 1 (kind 7) and 2
    (kind 0x14), slot 3 for sub-kind 3 (kind 0x19); (x, y) is read and written by the search */
-void NearestOfSubKind(void *self, int32_t sel, int32_t &x, int32_t &y)
+void CAIShaman::NearestOfSubKind(int32_t sel, int32_t &x, int32_t &y)
 {
     typedef uint32_t (CC_THISCALL *NearestFn)(void *, int32_t *, int32_t *, uint32_t);
     if (sel == 1 || sel == 2) {
         uint32_t k = (sel == 1) ? SHAMAN_FIND_KIND_SUB1 : SHAMAN_FIND_KIND_SUB2;
-        reinterpret_cast<NearestFn>(VFUNC(self, 2))(self, &x, &y, k);
+        reinterpret_cast<NearestFn>(VFUNC(this, 2))(this, &x, &y, k);
     } else if (sel == 3) {
-        reinterpret_cast<NearestFn>(VFUNC(self, 3))(self, &x, &y, SHAMAN_FIND_KIND_SUB3);
+        reinterpret_cast<NearestFn>(VFUNC(this, 3))(this, &x, &y, SHAMAN_FIND_KIND_SUB3);
     }
 }
-
-} /* namespace */
 
 /*
  * 0x514100 (slot 0, thiscall with five stack arguments: kind, flags, xp, yp, anyCell; ret 0x14): the search for a kind near
@@ -337,9 +334,9 @@ void NearestOfSubKind(void *self, int32_t sel, int32_t &x, int32_t &y)
  * steps of SearchSteps look for a best score; when one is found the nearest object of the sub-kind is looked up
  * (NearestOfSubKind) and the position becomes the result. Otherwise the function returns false and writes no result.
  */
-bool CC_THISCALL S4R_CAIShaman_Slot0(void *self, uint32_t kind, uint32_t flags, int32_t *xp, int32_t *yp, uint32_t anyCell)
+bool CAIShaman::Search(uint32_t kind, uint32_t flags, int32_t *xp, int32_t *yp, uint32_t anyCell)
 {
-    game::ai::CAIShaman *s = static_cast<game::ai::CAIShaman *>(self);
+    CAIShaman *s = this;
     s->kind = static_cast<int32_t>(kind);
     s->team = AI_SHAMAN_TEAM_TABLE[kind];
     s->mask = AI_SHAMAN_MASK_TABLE[kind];
@@ -354,10 +351,23 @@ bool CC_THISCALL S4R_CAIShaman_Slot0(void *self, uint32_t kind, uint32_t flags, 
 
     int32_t x = 0;
     int32_t y = 0;
-    if (!SearchSteps(self, sel, flags, anyCell, x, y))
+    if (!SearchSteps(sel, flags, anyCell, x, y))
         return false;
-    NearestOfSubKind(self, sel, x, y);
+    NearestOfSubKind(sel, x, y);
     *xp = x;
     *yp = y;
     return true;
 }
+
+} /* namespace game::ai */
+
+/* hook entry points: the original calling conventions, the logic is in the members */
+using game::ai::CAIShaman;
+static CAIShaman *Shaman(void *self) { return static_cast<CAIShaman *>(self); }
+
+bool CC_THISCALL S4R_CAIShaman_Slot0(void *self, uint32_t kind, uint32_t flags, int32_t *xp, int32_t *yp, uint32_t anyCell) { return Shaman(self)->Search(kind, flags, xp, yp, anyCell); }
+bool CC_THISCALL S4R_CAIShaman_SearchByMask(void *self, uint32_t kind, uint32_t radius, int32_t *x, int32_t *y) { return Shaman(self)->SearchByMask(kind, radius, x, y); }
+uint32_t CC_THISCALL S4R_CAIShaman_NearestObject(void *self, int32_t *x0p, int32_t *y0p, uint32_t kind) { return Shaman(self)->NearestObject(x0p, y0p, kind); }
+int32_t CC_THISCALL S4R_CAIShaman_BlockScore(void *self, int32_t x, int32_t y) { return Shaman(self)->BlockScore(x, y); }
+uint32_t CC_THISCALL S4R_CAIShaman_FindNearby(void *self, int32_t *xp, int32_t *yp, uint32_t kind) { return Shaman(self)->FindNearby(xp, yp, kind); }
+void CC_THISCALL S4R_CAIShaman_ScanChain(void *self, uint32_t kind, uint32_t key, int32_t *xOut, int32_t *yOut, int32_t *bestScore, uint32_t anyCell) { Shaman(self)->ScanChain(kind, key, xOut, yOut, bestScore, anyCell); }

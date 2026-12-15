@@ -21,6 +21,18 @@ public:
     int32_t startX;          /* +0x10: the start position x (read from the caller) */
     int32_t startY;          /* +0x14: the start position y */
     int32_t startCell;       /* +0x18: the cell record low word of the start position (0x5080F0) */
+
+    /* the searches (vtable slots 0 to 3 and two helpers); the hook thunks S4R_CAIShaman_* below call these */
+    bool Search(uint32_t kind, uint32_t flags, int32_t *xp, int32_t *yp, uint32_t anyCell);       /* 0x514100 (slot 0, ret 0x14) */
+    bool SearchByMask(uint32_t kind, uint32_t radius, int32_t *x, int32_t *y);                    /* 0x514360 (slot 1, ret 0x10; the object is not read) */
+    uint32_t NearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind);                            /* 0x5143C0 (slot 2, ret 0xC; the object is not read) */
+    uint32_t FindNearby(int32_t *xp, int32_t *yp, uint32_t kind);                                 /* 0x5144C0 (slot 3, ret 0xC; the object is not read) */
+    int32_t BlockScore(int32_t x, int32_t y);                                                     /* 0x514000 (ret 8) */
+    void ScanChain(uint32_t kind, uint32_t key, int32_t *xOut, int32_t *yOut, int32_t *bestScore, uint32_t anyCell); /* 0x514070 (ret 0x18) */
+
+private:
+    bool SearchSteps(int32_t sel, uint32_t flags, uint32_t anyCell, int32_t &x, int32_t &y);      /* part of 0x514100 */
+    void NearestOfSubKind(int32_t sel, int32_t &x, int32_t &y);                                   /* part of 0x514100 */
 };
 
 static_assert(offsetof(CAIShaman, vtable) == 0x00, "CAIShaman::vtable");
