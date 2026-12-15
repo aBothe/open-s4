@@ -3,8 +3,10 @@
    kind of a member is the nibble at +0x14 of its object (0x5084C0). The counters are raised by the member add (slot 5)
    and lowered when a member leaves (slot 6).
    Rebuilt here (disassembly): slot 4 (0x5164E0, KindCount), slot 6 (0x5165B0, RemoveMember) and slot 7 (0x516630,
-   ClearMembers), slot 5 (0x516530, AddMember: the base add 0x5147B0, then the counter) and slot 8 (0x516650, Assign).
-   Not rebuilt: slot 10 (0x5167F0) and the vtable's other slots (which are the base's).
+   ClearMembers), slot 5 (0x516530, AddMember: the base add 0x5147B0, then the counter), slot 8 (0x516650, Assign) and
+   slot 10 (0x5167F0, StepState: the state machine by byte35).
+   Not rebuilt: the state function 0x516260 and the RTTI-style test 0x5086A0, which StepState calls at their addresses.
+   The vtable's other slots are the base's.
    Namespace game::ai::taskforce. */
 #ifndef S4R_CAITASKFORCESQUAD_HPP
 #define S4R_CAITASKFORCESQUAD_HPP
@@ -19,6 +21,18 @@ namespace game::ai::taskforce {
 /* the kinds that the counters hold: kind 2 is the first counter, kind 5 the last */
 #define AI_TF_SQUAD_KIND_FIRST  2
 #define AI_TF_SQUAD_KIND_COUNT  4
+
+/* the object kind that StepState checks (0x508360 with 0xC; the meaning of the kind is not known) */
+#define AI_TF_SLOT10_KIND       0xC
+/* the values of byte35 (the sub-state) that StepState switches on (the names are by the value; the meanings are not known) */
+#define AI_TF_SUB_1             0x01
+#define AI_TF_SUB_2             0x02
+#define AI_TF_SUB_3             0x03
+#define AI_TF_SUB_4             0x04
+#define AI_TF_SUB_6             0x06
+#define AI_TF_SUB_66            0x66
+#define AI_TF_SUB_6B            0x6B
+#define AI_TF_SUB_6C            0x6C
 
 class CAITaskForceSquad : public CAITaskForce {
 public:
@@ -44,6 +58,11 @@ public:
        5, 7, 8, 9 return 0; 6 byte35 0x6A, byte36 0, SetState(7), returns 1; 10 byte35 0x6B, byte36 0, SetState(2), returns 1.
        Returns the bool as a byte. */
     uint8_t Assign(uint32_t kind, uint32_t id, uint32_t bits);
+    /* 0x5167F0 (thiscall, ret 0), vtable slot 10: sets byte34 to 1, then switches on byte35. The cases 1, 3 and 4 check the
+       object (0x508360 with AI_TF_SLOT10_KIND) and pass its Dword4C (0x508AB0) to vtable slot 11. The cases 1 and 3 call the
+       state function 0x516260 on success. The cases 0x6B and 0x6C loop over the child list (0x5086A0 and 0x508390). The other
+       values, and 0 and the values above 0x6C, go to 0x516260 alone. */
+    void StepState();
 };
 
 static_assert(offsetof(CAITaskForceSquad, kindCount) == 0x60, "CAITaskForceSquad::kindCount");
@@ -57,5 +76,6 @@ uint32_t CC_THISCALL S4R_CAITaskForceSquad_AddMember(game::ai::taskforce::CAITas
 uint32_t CC_THISCALL S4R_CAITaskForceSquad_RemoveMember(game::ai::taskforce::CAITaskForceSquad *self, uint8_t *member); /* 0x5165B0 (ret 4) */
 void CC_THISCALL S4R_CAITaskForceSquad_ClearMembers(game::ai::taskforce::CAITaskForceSquad *self);                   /* 0x516630 (ret 0) */
 uint8_t CC_THISCALL S4R_CAITaskForceSquad_Assign(game::ai::taskforce::CAITaskForceSquad *self, uint32_t kind, uint32_t id, uint32_t bits); /* 0x516650 (ret 0xC) */
+void CC_THISCALL S4R_CAITaskForceSquad_StepState(game::ai::taskforce::CAITaskForceSquad *self);                         /* 0x5167F0 (ret 0) */
 
 #endif

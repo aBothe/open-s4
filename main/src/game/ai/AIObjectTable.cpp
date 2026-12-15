@@ -63,6 +63,23 @@ uint32_t BuildingWord2AOrZero(uint32_t id)
     return *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(object) + 0x2A);
 }
 
+/* 0x508360 (cdecl, two arguments, plain ret): the object exists, its kind nibble is the kind, and field14 has bit 24 or 25 */
+bool ObjectKindNibbleFlagged(uint32_t id, uint32_t kind)
+{
+    const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
+    if (!object)
+        return false;
+    const uint32_t field14 = static_cast<uint32_t>(object->field14);
+    return (field14 & 0xFu) == kind && (field14 & 0x3000000u) != 0;
+}
+
+/* 0x508390 (cdecl, one id, plain ret): field14 of the object */
+uint32_t ObjectField14(uint32_t id)
+{
+    /* bug of the original kept: no check of the object pointer; an empty id reads field14 from address 0x14 (see BUGS.md) */
+    return static_cast<uint32_t>(CObjectList::Instance()[id]->field14);
+}
+
 } /* namespace game::ai */
 
 uint32_t CC_CDECL S4R_AIObjectTable_KindNibble(uint32_t id)
@@ -73,6 +90,16 @@ uint32_t CC_CDECL S4R_AIObjectTable_KindNibble(uint32_t id)
 uint32_t CC_CDECL S4R_AIObjectTable_BuildingWord2A(uint32_t id)
 {
     return game::ai::BuildingWord2AOrZero(id);
+}
+
+bool CC_CDECL S4R_AIObjectTable_KindNibbleFlagged(uint32_t id, uint32_t kind)
+{
+    return game::ai::ObjectKindNibbleFlagged(id, kind);
+}
+
+uint32_t CC_CDECL S4R_AIObjectTable_Field14(uint32_t id)
+{
+    return game::ai::ObjectField14(id);
 }
 
 uint32_t CC_CDECL S4R_AIObjectTable_WordC(uint32_t id)
