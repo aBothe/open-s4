@@ -18,7 +18,7 @@ Added later (persistence shared by the eleven derived task force vtables, slots 
 class is not named yet, see CAITaskForce.cpp): rebuilt, on top of the base's save and load, which stay original. Hook
 names "TaskForceFields::Load (slot 0)" and "TaskForceFields::Save (slot 1)".
 
-Added: CAITaskForceGroup slot 1, the save (0x514ED0), rebuilt. It walks the eight lists from +0x6C; the list at +0x68 is never saved by the binary (the header of the class shows nine lists, ClearAll walks nine). Kept as found, to be checked when the load (0x514DE0) is ported.
+Added: CAITaskForceGroup slot 1, the save (0x514ED0), rebuilt. It walks the eight lists from +0x6C; the list at +0x68 is never saved by the binary (the header of the class shows nine lists, ClearAll walks nine). Kept as found; the load (0x514DE0, slot 0) is rebuilt too, and it does not read the list at +0x68 either, so the gap is consistent in both directions. Its helper 0x514CD0 is the bucket getter of the other agents; the group takes the members from it.
 
 Left out of this pass (not finished with confidence): the save and load of a task force (CAITaskForce slots 0 and 1,
 0x514A90 and 0x514B70: they write and read chunk ids 0xA59E0100-0xA59E0103 through the stream object's vtable), the

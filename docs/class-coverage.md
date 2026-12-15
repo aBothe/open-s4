@@ -60,7 +60,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAITaskForce | 5F75FC | covered (declared, hooked) | game/ai/CAITaskForce.hpp | 6 |
 | CAITaskForceDarkGardeners | 5F76A0 | not declared |  | 0 |
 | CAITaskForceEx | 5F6988 | not declared |  | 0 |
-| CAITaskForceGroup | 5F762C | covered (declared, hooked) | game/ai/CAITaskForce.hpp | 5 |
+| CAITaskForceGroup | 5F762C | covered (declared, hooked) | game/ai/CAITaskForce.hpp | 6 |
 | CAITaskForceManakopters | 5F7638 | not declared |  | 0 |
 | CAITaskForcePriests | 5F7844 | not declared |  | 0 |
 | CAITaskForcePriestsMaya | 5F78BC | not declared |  | 0 |

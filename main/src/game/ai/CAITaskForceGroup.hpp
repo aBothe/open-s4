@@ -4,7 +4,7 @@
    Verified here (disassembly): the constructor (0x514C90, stores the vtable, zeroes the body and keeps its argument at
    +0x04), the destructor body (0x514CC0, which stores the vtable and clears the lists), the clearing of the lists
    (0x514D00: each task force is deleted through its slot 2), AddTaskForce (0x514D30) and RemoveTaskForce (0x514D80).
-   Rebuilt: slot 1, the save (0x514ED0; it walks eight lists from +0x6C, so the list at +0x68 is not saved; see the .cpp). Not rebuilt: slot 0, the load (0x514DE0: not analysed yet), CreateTaskForce (0x514CD0, which calls the
+   Rebuilt: slot 1, the save (0x514ED0; it walks eight lists from +0x6C, so the list at +0x68 is not saved; see the .cpp). Rebuilt: slot 0, the load (0x514DE0, which takes its members from the bucket 0x514CD0). Not rebuilt: CreateTaskForce (0x514CD0 is the bucket getter, see AIConstants.hpp); the factory 0x515060 is not analysed yet, which
    factory 0x515060, not analysed yet). The binary's size of the object is 0x8C (the constructor zeroes up to there).
    Namespace game::ai. */
 #ifndef S4R_CAITASKFORCEGROUP_HPP
@@ -61,5 +61,6 @@ void CC_THISCALL S4R_CAITaskForceGroup_ClearAll(game::ai::CAITaskForceGroup *sel
 void CC_THISCALL S4R_CAITaskForceGroup_AddTaskForce(game::ai::CAITaskForceGroup *self, game::ai::CAITaskForce *tf);          /* 0x514D30 (ret 4) */
 void CC_THISCALL S4R_CAITaskForceGroup_RemoveTaskForce(game::ai::CAITaskForceGroup *self, game::ai::CAITaskForce *tf);       /* 0x514D80 (ret 4) */
 void CC_STDCALL S4R_CAITaskForceGroup_Save(game::ai::CAITaskForceGroup *self, void *stream);                             /* 0x514ED0 (slot 1, ret 8) */
+void CC_STDCALL S4R_CAITaskForceGroup_Load(game::ai::CAITaskForceGroup *self, void *stream);                             /* 0x514DE0 (slot 0, ret 8) */
 
 #endif

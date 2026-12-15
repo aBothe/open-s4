@@ -2,13 +2,14 @@
  * @file CAITaskForceGroup.cpp
  * @brief CAITaskForceGroup (namespace game::ai)
  * @details
- *   the owner of the task-force lists: Construct 0x514C90, DtorBody 0x514CC0, ClearAll 0x514D00, AddTaskForce 0x514D30, RemoveTaskForce 0x514D80. CreateTaskForce 0x514CD0 and slot 0 (0x514DE0) stay original; slot 1 (the save, 0x514ED0) is rebuilt at the end of this file.
+ *   the owner of the task-force lists: Construct 0x514C90, DtorBody 0x514CC0, ClearAll 0x514D00, AddTaskForce 0x514D30, RemoveTaskForce 0x514D80. CreateTaskForce 0x514CD0 and slots 0 and 1 (the load 0x514DE0 and the save 0x514ED0) are rebuilt at the end of this file.
  */
 
 /* game/ai/CAITaskForceGroup.cpp - CAITaskForceGroup: constructor, destructor body, the per-type lists */
 #include "s4.h"
 #include "game/ai/CAITaskForce.hpp"
 #include "game/ai/CAITaskForceGroup.hpp"
+#include "game/ai/AIConstants.hpp"
 
 namespace game::ai {
 
@@ -173,4 +174,68 @@ void CC_STDCALL S4R_CAITaskForceGroup_Save(game::ai::CAITaskForceGroup *self, vo
     }
 
     writeTag(stream, 0xA59E0001);
+}
+
+/*
+ * 0x514DE0 (slot 0, stdcall, ret 8): the group's load, the mirror of the save. Clears the lists (ClearAll), reads tag
+ * 0xA59E0000, the check (1, 1), tag 0xA59E0002, the check on the argument (+0x04), tag 0xA59E0003, then the count. For each
+ * member: a check (0xD, 0) gives its type, a dword is read and not used, the member is taken from the bucket 0x514CD0
+ * (AIConstants.hpp names it FUN_00514CD0_Bucket; the same address is the bucket getter of the other agents), its own load
+ * (its vtable slot 0, stdcall (member, stream)), and a dword gives the index of its partner, which is linked when it is
+ * an earlier member. Ends with tag 0xA59E0001. The temporary array of members is not freed (the binary does not free it).
+ */
+namespace {
+
+#define FUN_005B0242_Alloc ((void *(CC_CDECL *)(uint32_t))0x005B0242)
+
+typedef uint32_t (CC_STDCALL *GroupCheckFn)(void *stream, uint32_t a, uint32_t b);
+typedef uint32_t (CC_STDCALL *GroupReadDwordFn)(void *stream);
+typedef void (CC_STDCALL *GroupReadTagFn)(void *stream, uint32_t tag);
+typedef void (CC_STDCALL *GroupMemberLoadFn)(void *member, void *stream);
+
+template <typename Fn>
+Fn GroupLoadSlot(void *obj, uint32_t byteOffset)
+{
+    void **vtable = *reinterpret_cast<void ***>(obj);
+    return reinterpret_cast<Fn>(*reinterpret_cast<void **>(reinterpret_cast<char *>(vtable) + byteOffset));
+}
+
+} /* namespace */
+
+void CC_STDCALL S4R_CAITaskForceGroup_Load(game::ai::CAITaskForceGroup *self, void *stream)
+{
+    GroupReadTagFn readTag = GroupLoadSlot<GroupReadTagFn>(stream, 0x0C);
+    GroupCheckFn check = GroupLoadSlot<GroupCheckFn>(stream, 0x04);
+    GroupReadDwordFn readDword = GroupLoadSlot<GroupReadDwordFn>(stream, 0x08);
+
+    self->ClearAll();
+    readTag(stream, 0xA59E0000);
+    check(stream, 1, 1);
+    readTag(stream, 0xA59E0002);
+    check(stream, self->arg, self->arg);
+    readTag(stream, 0xA59E0003);
+
+    int32_t count = static_cast<int32_t>(readDword(stream));
+    if (count > 0) {
+        game::ai::CAITaskForce **members = static_cast<game::ai::CAITaskForce **>(FUN_005B0242_Alloc(static_cast<uint32_t>(count) * 4));
+        for (int32_t i = 0; i < count; ++i) {
+            uint32_t type = check(stream, 0xD, 0);
+            readDword(stream); /* read, not used */
+            game::ai::CAITaskForce *tf = static_cast<game::ai::CAITaskForce *>(FUN_00514CD0_Bucket(self, type));
+            members[i] = tf;
+            GroupMemberLoadFn memberLoad = GroupLoadSlot<GroupMemberLoadFn>(tf, 0x00);
+            memberLoad(tf, stream);
+
+            int32_t partnerIndex = static_cast<int32_t>(readDword(stream));
+            if (partnerIndex >= 0 && partnerIndex < i) {
+                game::ai::CAITaskForce *partner = members[partnerIndex];
+                if (partner) {
+                    tf->partner = partner;
+                    partner->partner = tf;
+                }
+            }
+        }
+    }
+
+    readTag(stream, 0xA59E0001);
 }
