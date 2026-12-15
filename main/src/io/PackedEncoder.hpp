@@ -69,7 +69,5 @@ void CC_FASTCALL S4R_PackedEncoder_Destruct(io::PackedEncoder *self);           
 unsigned CC_CDECL S4R_PackedBlock(io::PackedEncoder *self, uint8_t *out, const uint8_t *in, unsigned n); /* 0x5891f0 */
 unsigned CC_THISCALL S4R_PackedEncoder_Block(io::PackedEncoder *self, uint8_t *out, const uint8_t *in, unsigned n); /* 0x59f410 */
 
-/* the test of the encoder against the original (main/test/io/PackedEncoderTest.cpp, S4REBUILD_ENCTEST=1) */
-void S4R_PackedEncoderSelfTest();
 
 #endif

@@ -5,7 +5,7 @@ rem then linked with zig's MinGW tools (no Visual Studio or Windows SDK needed).
 rem Needs "zig" on PATH, or the "ziglang" Python package (pip install ziglang).
 rem Overrides: ZIG (command that runs zig), ZIGLIB (zig's lib folder), PYTHON (python with ziglang).
 rem build.cmd        the product DLL (main\src only)
-rem build.cmd test   the same plus the test switches (main\test, S4R_TESTS): the tests run from the game when
+rem build.cmd test   the same plus the tests in main\test (S4R_TESTS, added per file by tools\compile.ps1; the main\src objects are shared with the product): the tests run from the game when
 rem                  their env var is set (S4REBUILD_ENCTEST=1, ...); see tools\test\ for the scripts that run them
 setlocal
 cd /d "%~dp0"
@@ -31,7 +31,6 @@ if not exist build\obj mkdir build\obj
 set CXXFLAGS=--target=i686-pc-windows-msvc -std=c++17 -O2 -g0 -Wall -Wextra -Wno-unused-parameter ^
  -fno-exceptions -fno-rtti -nostdinc++ -fno-ms-compatibility -fms-extensions -D_X86_ -I main\src ^
  -resource-dir "%ZIGLIB%" -isystem "%ZIGLIB%\libc\include\any-windows-any" -isystem "%ZIGLIB%\libc\include\generic-mingw"
-if "%TESTS%"=="1" set CXXFLAGS=%CXXFLAGS% -DS4R_TESTS -I main\test
 set LDFLAGS=-target x86-windows-gnu
 
 rem every .cpp under main\src (and main\test with "build.cmd test"), several at a time: tools\compile.ps1

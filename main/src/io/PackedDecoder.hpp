@@ -43,8 +43,6 @@ static_assert(sizeof(io::PackedDecoder) == 0x98, "io::PackedDecoder");
 unsigned CC_STDCALL S4R_PackedDecodeDriver(uint8_t *dst, unsigned size, const uint8_t *src, unsigned srcLen, unsigned archive); /* 0x59dd00 */
 int CC_CDECL S4R_PackedDecoder_Core(io::PackedDecoder *self, uint8_t *dst, int *outLen, const uint8_t *in, int *inLen); /* 0x589250 (the wrapper of 0x5a0ce0) */
 
-/* the test of the decoder against the original (main/test/io/PackedDecoderTest.cpp, S4REBUILD_DECTEST=1) */
-void S4R_PackedDecoderSelfTest();
 io::PackedDecoder *CC_CDECL S4R_PackedDecoder_New();                                  /* 0x589230 */
 void CC_CDECL S4R_PackedDecoder_Delete(io::PackedDecoder *self);                      /* 0x589270 */
 

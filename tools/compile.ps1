@@ -72,7 +72,10 @@ foreach ($f in $files) {
     # Remove the old object first: a failed compilation must not leave it looking current.
     Remove-Item -LiteralPath $obj, "$obj.d" -Force -ErrorAction SilentlyContinue
     while (@($running | Where-Object { -not $_.Process.HasExited }).Count -ge $max) { Start-Sleep -Milliseconds 30 }
-    $cmd = "$Zig clang $flags -MD -MF `"$obj.d`" -c `"$f`" -o `"$obj`""
+    # The test sources get the test switches and their include folder here, not in the flags, so main\src objects are
+    # the same in both builds and switching between them recompiles nothing.
+    $extra = if ($rel.StartsWith("main\test\")) { " -DS4R_TESTS -I main\test" } else { "" }
+    $cmd = "$Zig clang $flags$extra -MD -MF `"$obj.d`" -c `"$f`" -o `"$obj`""
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = "cmd.exe"
     $psi.Arguments = "/d /c " + $cmd

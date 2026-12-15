@@ -4,7 +4,8 @@ These are C++ rewrites of functions of *The Settlers IV* (S4_Main.exe V2.50.1516
 
 ## Use
 1. Run `build.cmd`. It needs `zig` on PATH, or the Python package `ziglang`. `build.cmd test` also compiles the tests
-   in `main/test` (the test switches, `S4R_TESTS`); they run only with their environment variable set.
+   in `main/test` (the test switches, `S4R_TESTS`, added per file); they run only with their environment variable set.
+   Both builds share the objects of `main/src`, so switching between them recompiles only the test objects (about 10 s).
 2. Copy `build\S4Rebuild.exe` and `build\S4Rebuild.dll` next to `S4_Main.exe`.
 3. Start `S4Rebuild.exe`. Command-line arguments are passed on to the game.
 

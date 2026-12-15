@@ -22,9 +22,7 @@
  * __CxxFrameHandler does, and resumes in the catch code with __builtin_longjmp.
  */
 #include "s4.h"
-#ifdef S4R_TESTS
-#include "astar/CAStar64SelfTest.hpp"
-#endif
+#include "TestSwitches.hpp"
 #include "util/MessageBox.hpp"
 #include "engine/IEventEngine.hpp"
 #include "resources/CTextManager.hpp"
@@ -235,21 +233,7 @@ static int WinMainTryBody(HINSTANCE hInstance)
     }
     *(HWND *)((char *)engine::IEventEngine::Current() + 0x0C) = g_hMainWnd;
     S4R_Log("initialization complete, entering main loop");
-#ifdef S4R_TESTS
-    /* test switch (not part of the original, only in "build.cmd test"): S4REBUILD_ENCTEST=1 runs the packed encoder
-     * comparison */
-    {
-        char flag[8];
-        if (GetEnvironmentVariableA("S4REBUILD_ENCTEST", flag, sizeof flag) && flag[0] == '1')
-            S4R_PackedEncoderSelfTest();
-        /* S4REBUILD_DECTEST=1: the packed decoder against the original's (main/test/io/PackedDecoderTest.cpp) */
-        if (GetEnvironmentVariableA("S4REBUILD_DECTEST", flag, sizeof flag) && flag[0] == '1')
-            S4R_PackedDecoderSelfTest();
-        /* S4REBUILD_SELFTEST=astar: the path search's self-test on a synthetic map (main/test/movement/astar) */
-        if (GetEnvironmentVariableA("S4REBUILD_SELFTEST", flag, sizeof flag) && lstrcmpA(flag, "astar") == 0)
-            game::astar::CAStar64SelfTest();
-    }
-#endif
+    S4R_TestSwitchLoop(); /* test builds only: the self-tests named by the environment (TestSwitches.hpp) */
 
     MSG msg; /* never filled: the loop pumps messages inside the event engine */
     memset(&msg, 0, sizeof msg);
