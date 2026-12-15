@@ -183,7 +183,7 @@ void CAITaskForceGroup::Save(void *stream)
 /*
  * 0x514DE0 (slot 0, stdcall, ret 8): the group's load, the mirror of the save. Clears the lists (ClearAll), reads tag
  * 0xA59E0000, the check (1, 1), tag 0xA59E0002, the check on the argument (+0x04), tag 0xA59E0003, then the count. For each
- * member: a check (0xD, 0) gives its type, a dword is read and not used, the member is taken from the bucket 0x514CD0
+ * member: a check (0, 0xD) gives its type, a dword is read and not used, the member is taken from the bucket 0x514CD0
  * (AIConstants.hpp names it FUN_00514CD0_Bucket; the same address is the bucket getter of the other agents), its own load
  * (its vtable slot 0, stdcall (member, stream)), and a dword gives the index of its partner, which is linked when it is
  * an earlier member. Ends with tag 0xA59E0001. The temporary array of members is not freed (the binary does not free it).
@@ -225,7 +225,7 @@ void CAITaskForceGroup::Load(void *stream)
     if (count > 0) {
         game::ai::taskforce::CAITaskForce **members = static_cast<game::ai::taskforce::CAITaskForce **>(FUN_005B0242_Alloc(static_cast<uint32_t>(count) * 4));
         for (int32_t i = 0; i < count; ++i) {
-            uint32_t type = check(stream, 0xD, 0);
+            uint32_t type = check(stream, 0, 0xD); /* the original pushes 0xD then 0: stack arguments (0, 0xD) */
             readDword(stream); /* read, not used */
             game::ai::taskforce::CAITaskForce *tf = static_cast<game::ai::taskforce::CAITaskForce *>(FUN_00514CD0_Bucket(this, type));
             members[i] = tf;

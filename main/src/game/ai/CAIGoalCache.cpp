@@ -36,7 +36,8 @@ const uint32_t kBlockSize = 0x180;
 
 namespace game::ai {
 /* 0x50B720 (ret 8): slot 0, Load. The stream's checks are (1, 1), (0x20, 0x20) and (0xC, 0xC); the dword is read with
-   (0x20, 0) into +4, then the block of 0x180 bytes is read into +8. */
+   (0, 0x20) into +4 (the original pushes 0x20, then 0, so the stack arguments are 0 then 0x20), then the block of 0x180
+   bytes is read into +8. */
 void CAIGoalCache::Load(void *stream)
 {
     StreamCheckFn check = StreamSlot<StreamCheckFn>(stream, 0x04);
@@ -45,7 +46,7 @@ void CAIGoalCache::Load(void *stream)
     check(stream, 1, 1);
     check(stream, 0x20, 0x20);
     check(stream, 0xC, 0xC);
-    this->value4 = check(stream, 0x20, 0);
+    this->value4 = check(stream, 0, 0x20);
     readBytes(stream, this->block, kBlockSize);
 }
 
