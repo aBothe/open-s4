@@ -41,6 +41,7 @@ int32_t CC_STDCALL S4R_CAIDarkTribe_CellWordMinus1_500330(void *self, uint32_t p
 bool CC_STDCALL S4R_CAIDarkTribe_CellHasWord_500310(void *self, uint32_t pos); /* 0x500310 (stdcall, ret 8: the cell word is not -1) */
 uint32_t CC_THISCALL S4R_CAIDarkTribe_RecordCount_501640(CellRecordVector *self); /* 0x501640 (thiscall, no arguments: the element count of the vector at +0x2028) */
 void CC_STDCALL S4R_CAIDarkTribe_RemoveKeyed_500640(void *self, uint32_t key); /* 0x500640 (stdcall, ret 8: removes the list nodes of the entries whose key equals key) */
+void CC_STDCALL S4R_CAIDarkTribe_RemoveIndex_500360(void *self, int32_t index); /* 0x500360 (stdcall, ret 8: removes the entry at index from the two dword vectors and the list) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfVectorValue_500560(void *self, uint32_t value); /* 0x500560 (stdcall, ret 8) */
 
 #endif

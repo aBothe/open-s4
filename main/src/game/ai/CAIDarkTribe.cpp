@@ -496,6 +496,28 @@ void CC_STDCALL S4R_CAIDarkTribe_RemoveKeyed_500640(void *self, uint32_t key)
     } while (index < bound);
 }
 
+/* 0x500360 (stdcall, ret 8): the entry at index (the id vector at +0x2038, the second dword vector at +0x2048). Its key (the id
+ * vector's element at index) removes the list nodes with 0x500640; then in each vector the element at index is replaced by
+ * the last one and the vector shrinks by one (the original's copy loop runs over an empty range, so nothing else moves). An
+ * index outside the id vector does nothing. */
+void CC_STDCALL S4R_CAIDarkTribe_RemoveIndex_500360(void *self, int32_t index)
+{
+    uint8_t *o = static_cast<uint8_t *>(self);
+    if (index < 0)
+        return;
+    util::DwordVector *ids = reinterpret_cast<util::DwordVector *>(o + 0x2038);
+    if (index >= static_cast<int32_t>(ids->Size()))
+        return;
+    S4R_CAIDarkTribe_RemoveKeyed_500640(self, ids->first[index]);
+    /* the id vector, then the second vector: the last element takes the place of the removed one (the second vector is
+     * assumed to be the same size, as the original assumes) */
+    ids->first[index] = ids->first[ids->Size() - 1];
+    ids->last -= 1;
+    util::DwordVector *second = reinterpret_cast<util::DwordVector *>(o + 0x2048);
+    second->first[index] = second->first[second->Size() - 1];
+    second->last -= 1;
+}
+
 /* 0x500560 (stdcall, ret 8): the index of value in the dword vector at self+0x2058 (the vector's first is at +0x205C and its
  * last at +0x2060), -1 when absent or when the vector is empty. The search is the generic msvc6::Vector::IndexOf. */
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfVectorValue_500560(void *self, uint32_t value)

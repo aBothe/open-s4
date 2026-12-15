@@ -529,6 +529,99 @@ static int TestRemoveKeyed500640()
     return mismatches;
 }
 
+/* the removal at an index 0x500360 (stdcall, the object and the index; ret 8). Each trial builds the same state twice (the list
+ * nodes and the two dword vectors, the storage from game_new since the function frees the nodes), runs the original and
+ * the rebuilt code, and compares the list order, the count, the flag at +0x24 and both vectors. Indices outside the vector
+ * (negative or past the end) are included: they must do nothing. */
+static int TestRemoveIndex500360()
+{
+    using Fn = void(CC_STDCALL *)(void *, int32_t);
+    static const uint8_t bytes[5] = {0x56, 0x57, 0x8B, 0x7C, 0x24};
+    static const uint32_t idPool[] = {0x00u, 0x10u, 0x20u, 0x30u, 0x100000u, 0x110000u};
+    static const uint32_t keyPool[] = {0u, 1u, 2u, 3u, 0x10000u};
+    int mismatches = 0;
+    for (int t = 0; t < 200; ++t) {
+        const uint32_t n = NextRandom() % 6u;
+        uint32_t ids[5], vec1[5], vec2[5];
+        for (uint32_t i = 0; i < n; ++i) {
+            ids[i] = idPool[NextRandom() % 6u];
+            vec1[i] = keyPool[NextRandom() % 5u];
+            vec2[i] = NextRandom();
+        }
+        const int32_t index = static_cast<int32_t>(NextRandom() % (n + 3u)) - 1;
+        uint32_t listOut[2][8] = {}, vec1Out[2][8] = {}, vec2Out[2][8] = {};
+        int32_t counts[2] = {0, 0};
+        uint8_t flags[2] = {0, 0};
+        uint32_t sizes[2][2] = {};
+        for (int run = 0; run < 2; ++run) {
+            uint8_t self[0x2080];
+            memset(self, 0, sizeof self);
+            uint8_t *head = static_cast<uint8_t *>(game_new(12));
+            *reinterpret_cast<uint8_t **>(head) = head;
+            *reinterpret_cast<uint8_t **>(head + 4) = head;
+            for (uint32_t i = 0; i < n; ++i) {
+                uint8_t *node = static_cast<uint8_t *>(game_new(12));
+                *reinterpret_cast<uint32_t *>(node + 8) = ids[i];
+                uint8_t *prev = *reinterpret_cast<uint8_t **>(head + 4);
+                *reinterpret_cast<uint8_t **>(node) = head;
+                *reinterpret_cast<uint8_t **>(node + 4) = prev;
+                *reinterpret_cast<uint8_t **>(prev) = node;
+                *reinterpret_cast<uint8_t **>(head + 4) = node;
+            }
+            *reinterpret_cast<uint8_t **>(self + 0x206C) = head;
+            *reinterpret_cast<int32_t *>(self + 0x2070) = static_cast<int32_t>(n);
+            /* the two dword vectors: the base at +0x2038 (first +0x203C, last +0x2040) and at +0x2048 (first +0x204C, last +0x2050) */
+            uint32_t *store1 = n ? static_cast<uint32_t *>(game_new(4 * n)) : nullptr;
+            uint32_t *store2 = n ? static_cast<uint32_t *>(game_new(4 * n)) : nullptr;
+            for (uint32_t i = 0; i < n; ++i) {
+                store1[i] = vec1[i];
+                store2[i] = vec2[i];
+            }
+            *reinterpret_cast<uint32_t **>(self + 0x203C) = store1;
+            *reinterpret_cast<uint32_t **>(self + 0x2040) = store1 + n;
+            *reinterpret_cast<uint32_t **>(self + 0x2044) = store1 + n;
+            *reinterpret_cast<uint32_t **>(self + 0x204C) = store2;
+            *reinterpret_cast<uint32_t **>(self + 0x2050) = store2 + n;
+            *reinterpret_cast<uint32_t **>(self + 0x2054) = store2 + n;
+            if (run == 0) {
+                S4R_CAIDarkTribe_RemoveIndex_500360(self, index);
+            } else {
+                OriginalBytes swap(0x00500360u, bytes);
+                reinterpret_cast<Fn>(0x00500360u)(self, index);
+            }
+            counts[run] = *reinterpret_cast<int32_t *>(self + 0x2070);
+            flags[run] = self[0x24];
+            int idx = 0;
+            for (uint8_t *node = *reinterpret_cast<uint8_t **>(head); node != head; node = *reinterpret_cast<uint8_t **>(node))
+                if (idx < 8) listOut[run][idx++] = *reinterpret_cast<uint32_t *>(node + 8);
+            uint32_t *f1 = *reinterpret_cast<uint32_t **>(self + 0x203C), *l1 = *reinterpret_cast<uint32_t **>(self + 0x2040);
+            uint32_t *f2 = *reinterpret_cast<uint32_t **>(self + 0x204C), *l2 = *reinterpret_cast<uint32_t **>(self + 0x2050);
+            sizes[run][0] = static_cast<uint32_t>(l1 - f1);
+            sizes[run][1] = static_cast<uint32_t>(l2 - f2);
+            for (uint32_t i = 0; i < sizes[run][0] && i < 8; ++i) vec1Out[run][i] = f1[i];
+            for (uint32_t i = 0; i < sizes[run][1] && i < 8; ++i) vec2Out[run][i] = f2[i];
+            for (uint8_t *node = *reinterpret_cast<uint8_t **>(head); node != head;) {
+                uint8_t *next = *reinterpret_cast<uint8_t **>(node);
+                game_delete(node);
+                node = next;
+            }
+            game_delete(head);
+            if (store1) game_delete(store1);
+            if (store2) game_delete(store2);
+        }
+        if (counts[0] != counts[1] || flags[0] != flags[1] || sizes[0][0] != sizes[1][0] || sizes[0][1] != sizes[1][1] ||
+            memcmp(listOut[0], listOut[1], sizeof listOut[0]) != 0 || memcmp(vec1Out[0], vec1Out[1], sizeof vec1Out[0]) != 0 ||
+            memcmp(vec2Out[0], vec2Out[1], sizeof vec2Out[0]) != 0) {
+            if (mismatches++ == 0)
+                S4R_Log("aidiff: 0x500360 first mismatch (n %u index %d): rebuilt count %d sizes %u/%u, original count %d sizes %u/%u",
+                        (unsigned)n, (int)index, (int)counts[0], (unsigned)sizes[0][0], (unsigned)sizes[0][1], (int)counts[1],
+                        (unsigned)sizes[1][0], (unsigned)sizes[1][1]);
+        }
+    }
+    S4R_Log("aidiff: 0x500360 200 trials, %d mismatches", mismatches);
+    return mismatches;
+}
+
 static int TestWrappersAndDerived(int32_t width)
 {
     static const uint8_t b150[5] = {0x8B, 0x44, 0x24, 0x10, 0x8B};
@@ -540,7 +633,7 @@ static int TestWrappersAndDerived(int32_t width)
     static const uint8_t b5B0[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
     static const uint8_t b490[5] = {0x8B, 0x44, 0x24, 0x04, 0x56};
     static const uint8_t b650[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
-    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560() + TestCellWord500330() + TestRecordCount501640() + TestRemoveKeyed500640();
+    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560() + TestCellWord500330() + TestRecordCount501640() + TestRemoveKeyed500640() + TestRemoveIndex500360();
     const WrapperCase wrappers[] = {
         {"0x51D150", 0x0051D150u, b150, S4R_AIMapCell_SearchTable807724_51D150},
         {"0x51D180", 0x0051D180u, b180, S4R_AIMapCell_SearchShiftedBit_51D180},
