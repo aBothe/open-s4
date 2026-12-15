@@ -2678,7 +2678,10 @@ static const hooks::Hook kHooks[] = {
     /* CAIScripting (vtable 0x5F6F78): the no-op slots 1 and 2; slot 0 (0x50FEC0) and slot 3 (0x50FFD0) stay original */
     {0x0050FFB0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CAIScripting_Slot1, "game::ai::CAIScripting (slot 1)"},
     {0x0050FFC0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CAIScripting_Slot2, "game::ai::CAIScripting (slot 2)"},
-    /* CEcoManager (vtable 0x5F5264): the three slots that do not use the object, 73 to 75; slots 71 and 72 stay original */
+    /* CEcoManager (vtable 0x5F5264): the slots that do not use the object: 0, 32, 33 and 73 to 75; the others stay original */
+    {0x004F7790, {0xB8, 0x02, 0x00, 0x00, 0x00}, (void *)S4R_CEcoManager_Slot0, "game::ecosector::CEcoManager (slot 0)"},
+    {0x004F77A0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoManager_Slot33, "game::ecosector::CEcoManager (slot 33)"},
+    {0x004FBB60, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoManager_Slot32, "game::ecosector::CEcoManager (slot 32)"},
     {0x004FAE40, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_CEcoManager_Slot73, "game::ecosector::CEcoManager (slot 73)"},
     {0x004FAE50, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)S4R_CEcoManager_Slot74, "game::ecosector::CEcoManager (slot 74)"},
     {0x004FAE70, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoManager_Slot75, "game::ecosector::CEcoManager (slot 75)"},

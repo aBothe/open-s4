@@ -1,6 +1,6 @@
 /**
  * @file CEcoManager.cpp
- * @brief CEcoManager (namespace game::ecosector): the three vtable slots 73 to 75 that do not use the object.
+ * @brief CEcoManager (namespace game::ecosector): the vtable slots 0, 32, 33 and 73 to 75 that do not use the object.
  */
 
 /*
@@ -20,6 +20,24 @@ const uint32_t kGlobalObjectPointer = 0x00A32A04;
 const uint32_t kWordTable = 0x0066E5C0;
 const uint32_t kByteTable = 0x0066E6EC;
 
+}
+
+/* 0x4F7790 (slot 0): mov eax, 2; ret 4 */
+int32_t CEcoManager::Constant2()
+{
+    return 2;
+}
+
+/* 0x4F77A0 (slot 33): mov eax, [esp + 4]; mov eax, [eax + 4]; ret 4 (the entry's dword at +4; the entry type is a guess) */
+int32_t CEcoManager::Field4Of(const uint8_t *entry)
+{
+    return *reinterpret_cast<const int32_t *>(entry + 4);
+}
+
+/* 0x4FBB60 (slot 32): mov eax, [esp + 4]; mov eax, [eax + 8]; ret 4 (the entry's dword at +8) */
+int32_t CEcoManager::Field8Of(const uint8_t *entry)
+{
+    return *reinterpret_cast<const int32_t *>(entry + 8);
 }
 
 /* 0x4FAE40 (slot 73): mov eax, [0xA32A04]; mov eax, [eax + 0x20]; ret 4 */
@@ -44,7 +62,22 @@ void CEcoManager::ByteTablePair(uint32_t index, int32_t *first, int32_t *second)
     *second = static_cast<int32_t>(entry[1]);
 }
 
-/* the thiscall thunks of the three slots; the object is not used */
+/* the thiscall thunks of the rebuilt slots; the object is not used */
+int32_t CC_THISCALL S4R_CEcoManager_Slot0(CEcoManager *, uint32_t)
+{
+    return CEcoManager::Constant2();
+}
+
+int32_t CC_THISCALL S4R_CEcoManager_Slot32(CEcoManager *, const uint8_t *entry)
+{
+    return CEcoManager::Field8Of(entry);
+}
+
+int32_t CC_THISCALL S4R_CEcoManager_Slot33(CEcoManager *, const uint8_t *entry)
+{
+    return CEcoManager::Field4Of(entry);
+}
+
 int32_t CC_THISCALL S4R_CEcoManager_Slot73(CEcoManager *, uint32_t)
 {
     return CEcoManager::Field20OfGlobalObject();
