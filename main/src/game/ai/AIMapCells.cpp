@@ -203,3 +203,32 @@ int32_t S4R_AIMapCell_FindUnflaggedOffset_509370(int32_t *x, int32_t *y)
     return -1;
 }
 
+/* The three wrappers around the cell search 0x51CAE0 (original, cdecl, five arguments: x, y, z, radius, mask). Each takes the
+ * same three leading arguments (a1, a2, a3) and a fourth index (a4), and passes the radius 0x3C and a mask chosen from a4:
+ *   0x51D150: mask = the dword at 0x807724 + 4*a4;
+ *   0x51D180: mask = (1 << a4) >> 1 (a4 is the shift count);
+ *   0x51D1B0: mask = the dword at 0x807700 + 4*a4.
+ * 0x51CAE0 is not rebuilt yet; the wrappers call it at its original address. */
+namespace {
+using CellSearchFn = int32_t(CC_CDECL *)(int32_t, int32_t, int32_t, int32_t, int32_t);
+constexpr uint32_t kCellSearchRadius = 0x3C;
+}
+
+int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_51D150(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
+{
+    const int32_t mask = *reinterpret_cast<const int32_t *>(0x00807724u + 4u * a4);
+    return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, static_cast<int32_t>(kCellSearchRadius), mask);
+}
+
+int32_t CC_CDECL S4R_AIMapCell_SearchShiftedBit_51D180(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
+{
+    const int32_t mask = static_cast<int32_t>((1u << (a4 & 31u)) >> 1);
+    return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, static_cast<int32_t>(kCellSearchRadius), mask);
+}
+
+int32_t CC_CDECL S4R_AIMapCell_SearchTable807700_51D1B0(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
+{
+    const int32_t mask = *reinterpret_cast<const int32_t *>(0x00807700u + 4u * a4);
+    return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, static_cast<int32_t>(kCellSearchRadius), mask);
+}
+
