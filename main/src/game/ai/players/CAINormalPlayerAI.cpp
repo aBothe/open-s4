@@ -20,6 +20,7 @@
  */
 #include "s4.h"
 #include "game/ai/players/CAINormalPlayerAI.hpp"
+#include "game/ai/players/CAIPlayerAI.hpp"
 #include "io/stream/CMemStream.hpp"
 
 using game::ai::players::CAINormalPlayerAI;
@@ -103,6 +104,15 @@ void CAINormalPlayerAI::Save(io::stream::CMemStream &stream)
 } /* namespace game::ai::players */
 
 /* 0x50DBA0: thunk to CAINormalPlayerAI::Load */
+/* 0x50DCB0 (slot 5): the base no-op (0x50D510, called as CAIPlayerAI::NoOpSlot5 on this; the vptr is at offset 0 in both
+   classes), then the helpers 0x50D380 and 0x50CCE0, thiscall on this, called by address. */
+void game::ai::players::CAINormalPlayerAI::Slot5()
+{
+    reinterpret_cast<CAIPlayerAI *>(this)->NoOpSlot5();
+    ((void (CC_THISCALL *)(void *))0x0050D380)(this);
+    ((void (CC_THISCALL *)(void *))0x0050CCE0)(this);
+}
+
 void CC_STDCALL S4R_CAINormalPlayerAI_Load(CAINormalPlayerAI *self, io::stream::CMemStream *stream)
 {
     self->Load(*stream);
@@ -112,4 +122,12 @@ void CC_STDCALL S4R_CAINormalPlayerAI_Load(CAINormalPlayerAI *self, io::stream::
 void CC_STDCALL S4R_CAINormalPlayerAI_Save(CAINormalPlayerAI *self, io::stream::CMemStream *stream)
 {
     self->Save(*stream);
+}
+
+/* 0x50DCB0 (slot 5): thunk to CAINormalPlayerAI::Slot5 (thiscall, ret 0) */
+void CC_THISCALL S4R_CAINormalPlayerAI_Slot5(CAINormalPlayerAI *self)
+{
+    self->Slot5();
+    /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
 }

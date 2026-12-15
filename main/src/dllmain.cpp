@@ -2738,6 +2738,7 @@ static const hooks::Hook kHooks[] = {
     {0x0050D5E0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIPlayerAI_Save, "players::CAIPlayerAI::Save (slot 1)"},
     /* CAINormalPlayerAI: Load (slot 0) and Save (slot 1); the base's and the list objects' own code stays original */
     {0x0050DBA0, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CAINormalPlayerAI_Load, "players::CAINormalPlayerAI::Load (slot 0)"},
+    {0x0050DCB0, {0x56, 0x8B, 0xF1, 0xE8, 0x58}, (void *)S4R_CAINormalPlayerAI_Slot5, "players::CAINormalPlayerAI::Slot5 (slot 5)"},
     {0x0050DC40, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAINormalPlayerAI_Save, "players::CAINormalPlayerAI::Save (slot 1)"},
     /* CAIDarkTribePlayerAI: Load (slot 0) and Save (slot 1); the base's and the list object's own code stays original */
     {0x0050D790, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CAIDarkTribePlayerAI_Load, "players::CAIDarkTribePlayerAI::Load (slot 0)"},
