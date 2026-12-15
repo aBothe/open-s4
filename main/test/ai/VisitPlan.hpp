@@ -7,13 +7,7 @@
 
 namespace game::ai {
 
-/* 0x4FFC90 (stdcall, ret 8): the visit of one cell by packed position (x low word, y high word). Ten scenarios cycle through the
- * 200 trials: 0 position outside the area; 1 unflagged cell, no marked neighbour; 2 unflagged cell, marked neighbour (flag test
- * on the cell itself); 3 flagged cell with a word; 4 unflagged, marked neighbour above; 5 unflagged, marked neighbour below;
- * 6 unflagged, no cell word (the append 0x500180 sets the word to the new record, and the visit goes on to the neighbour branch); 7 unflagged, record value nonzero; 8 unflagged, no marks, table entry zero;
- * 9 unflagged, no marks, table entry nonzero. Both runs build identical state (the same plan), the rebuilt call runs first and the
- * original second, and every observable part of the state is compared: the head bytes, the +0x28 and +0x2084 tables, the records
- * (6 bytes each), and the id, second, search and cell vectors. The effect of each call is counted per kind. */
+/* the visit plan of one 0x4FFC90 trial; the scenarios are described above TestVisit4FFC90 in AIDiffVisit.cpp. */
 struct VisitPlan {
     uint32_t packed;
     uint8_t cell[18][18][5];   /* +0x20, +0x21, +0x22, +0x23, +0x27 of the global cell records at 0x7DB3A8 */

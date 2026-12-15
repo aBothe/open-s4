@@ -19,9 +19,13 @@
 
 namespace game::ai {
 
-/* the neighbour test 0x5012D0 (stdcall, the area, x and y; ret 0xC). Each trial takes a random area (maxima 0 to 63) and a random
- * centre (0 to 63). One of the six neighbours is set up inside the live cell table (byte +0x20 random, the flag bytes random) so
- * both outcomes occur; its 42 bytes are saved first and restored after both runs. Both runs must return the same boolean. */
+/* 0x4FFC90 (stdcall, ret 8): the visit of one cell by packed position (x low word, y high word). Ten scenarios cycle through the
+ * 200 trials: 0 position outside the area; 1 unflagged cell, no marked neighbour; 2 unflagged cell, marked neighbour (flag test
+ * on the cell itself); 3 flagged cell with a word; 4 unflagged, marked neighbour above; 5 unflagged, marked neighbour below;
+ * 6 unflagged, no cell word (the append 0x500180 sets the word to the new record, and the visit goes on to the neighbour branch); 7 unflagged, record value nonzero; 8 unflagged, no marks, table entry zero;
+ * 9 unflagged, no marks, table entry nonzero. Both runs build identical state (the same plan), the rebuilt call runs first and the
+ * original second, and every observable part of the state is compared: the head bytes, the +0x28 and +0x2084 tables, the records
+ * (6 bytes each), and the id, second, search and cell vectors. The effect of each call is counted per kind. */
 static int TestVisit4FFC90()
 {
     static const uint8_t bytes[5] = {0x83, 0xEC, 0x14, 0x8B, 0x54};
@@ -65,6 +69,9 @@ static int TestVisit4FFC90()
     return mismatches;
 }
 
+/* the neighbour test 0x5012D0 (stdcall, the area, x and y; ret 0xC). Each trial takes a random area (maxima 0 to 63) and a random
+ * centre (0 to 63). One of the six neighbours is set up inside the live cell table (byte +0x20 random, the flag bytes random) so
+ * both outcomes occur; its 42 bytes are saved first and restored after both runs. Both runs must return the same boolean. */
 static int TestHasMarkedNeighbour5012D0()
 {
     static const uint8_t bytes[5] = {0x53, 0x8B, 0x5C, 0x24, 0x08};
