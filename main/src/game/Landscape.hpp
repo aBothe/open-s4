@@ -66,6 +66,13 @@ public:
         return *reinterpret_cast<uint16_t *const *>(0x00681E08);
     }
 
+    /* the cell flags: a pointer at 0x681CF0 to one byte per cell (the cell index is y * Size() + x; bit 0 blocked, bit 2 and
+       bit 4 are used by the AI and the animals; the readers name the bits) */
+    uint8_t *CellFlags() const
+    {
+        return *reinterpret_cast<uint8_t *const *>(0x00681CF0);
+    }
+
     /* the territory of a cell: a pointer at 0x9A4124 to one word per cell, an index into the territory records */
     uint16_t *TerritoryIndex() const
     {

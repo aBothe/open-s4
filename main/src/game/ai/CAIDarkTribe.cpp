@@ -17,6 +17,7 @@
 /* game/ai/CAIDarkTribe.cpp - CAIDarkTribe */
 #include "s4.h"
 #include "game/ai/CAIDarkTribe.hpp"
+#include "game/Landscape.hpp"
 #include "util/DwordVector.hpp"
 #include "util/HexDistance.hpp"
 
@@ -26,8 +27,7 @@ namespace {
 
 constexpr uintptr_t kCellTable = 0x007DB3A8;        /* the 42-byte cell entries, index (y << 6) + x */
 constexpr uintptr_t kNeighbourOffsets = 0x005F7F68; /* six (dx, dy) dword pairs of the hex neighbours */
-constexpr uintptr_t kMapWidth = 0x006829A8;         /* the map width (the flag table's row length) */
-constexpr uintptr_t kMapFlags = 0x00681CF0;         /* the cell flag table, index y * width + x */
+constexpr uintptr_t kDarkTribeGlobal = 0x007D2814; /* a global the teardown clears (its owner is not known) */
 constexpr uintptr_t kTilingPtr = 0x005F916C;        /* the CTiling object (vtable slot 8: the neighbour test) */
 
 /* The cell entry of (x, y) is 42 bytes at kCellTable, indexed (y << 6) + x (32-bit wrap as in the binary). */
@@ -148,8 +148,8 @@ bool CAIDarkTribe::HasMarkedNeighbour(int32_t x, int32_t y) const
  * has bit 4 set in its cell flag byte (index = y * width + x) */
 uint32_t CAIDarkTribe::NeighbourFlagCount(int32_t x, int32_t y)
 {
-    const uint32_t mapWidth = static_cast<uint32_t>(*reinterpret_cast<const int32_t *>(kMapWidth));
-    const uint8_t *flags = *reinterpret_cast<uint8_t *const *>(kMapFlags);
+    const uint32_t mapWidth = static_cast<uint32_t>(game::Landscape::Get().Size());
+    const uint8_t *flags = game::Landscape::Get().CellFlags();
     uint32_t count = 0;
     for (int i = 0; i < 6; ++i) {
         int32_t dx = *reinterpret_cast<const int32_t *>(kNeighbourOffsets + 8 * i);
@@ -172,8 +172,8 @@ bool CAIDarkTribe::ScanBlockCells(uint32_t blockX, uint32_t blockY, util::DwordV
 
     const uint32_t x0 = blockX * 16;
     const uint32_t y0 = blockY * 16;
-    const uint32_t mapWidth = static_cast<uint32_t>(*reinterpret_cast<const int32_t *>(kMapWidth));
-    const uint8_t *flags = *reinterpret_cast<const uint8_t *const *>(kMapFlags);
+    const uint32_t mapWidth = static_cast<uint32_t>(game::Landscape::Get().Size());
+    const uint8_t *flags = game::Landscape::Get().CellFlags();
 
     for (int pass = 0; pass < 2; ++pass) {
         for (uint32_t j = 0; j < 16; ++j) {
@@ -334,7 +334,7 @@ void CAIDarkTribe::Teardown()
 {
     vptr = 0x005F5790;
     BaseReset();
-    *reinterpret_cast<uint32_t *>(0x007D2814) = 0;
+    *reinterpret_cast<uint32_t *>(kDarkTribeGlobal) = 0;
 
     game_delete(cells.first);
     cells.first = nullptr;
