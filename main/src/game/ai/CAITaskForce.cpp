@@ -13,6 +13,7 @@
 #include "game/ai/AIMapCells.hpp"
 #ifdef S4R_TESTS
 #include "ai/AIDifferentialSelfTest.hpp"
+#include "ai/AIProbe.hpp"
 #endif
 #include "game/ai/AIConstants.hpp"
 
@@ -360,6 +361,7 @@ void CC_THISCALL S4R_CAITaskForceDerived_ClearTargets_515C30(void *self)
     uint8_t *o = reinterpret_cast<uint8_t *>(self);
 #ifdef S4R_TESTS
     game::ai::AIDifferentialRunOnce(); /* test switch: S4REBUILD_SELFTEST=aidiff, once */
+    game::ai::AIProbeRunOnce(); /* test switch: S4REBUILD_SELFTEST=probe, once */
 #endif
     *reinterpret_cast<int32_t *>(o + 0x54) = -1;
     *reinterpret_cast<int32_t *>(o + 0x58) = -1;

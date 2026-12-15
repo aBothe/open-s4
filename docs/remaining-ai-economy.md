@@ -100,3 +100,5 @@ remaining-ai-economy (CAIAgentGardeners)".
 
 The vtable slots that are the base's (0x501B50, 0x503110, 0x503160) are the CAIAgent functions already rebuilt in
 `CAIAgent.cpp`, so they are not hooked again.
+
+Test-only probe (`main/test/ai/AIProbe.cpp`, `S4REBUILD_SELFTEST=probe`): counts the calls of the unported originals 0x5171B0 (five bytes) and 0x517000 (seven bytes) by a copied-instruction stub. In game, 20 s specialist run: 99 derived ClearTargets hits, 0 calls to either probe, so neither is reached in that run. The result is not proof that they are never reached; a longer run would be needed to say so.
