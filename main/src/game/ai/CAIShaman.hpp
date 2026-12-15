@@ -11,10 +11,31 @@ namespace game::ai {
 
 #define VTBL_CAIShaman  ((const void *)0x005F74DC)
 
+/* the fields the rebuilt functions use (partial: the size of the object is not known yet; the names are guesses from the code) */
+class CAIShaman {
+public:
+    const void *vtable;      /* +0x00 */
+    int32_t kind;            /* +0x04: the kind of the last search (slot 0, 0x514100) */
+    uint32_t team;           /* +0x08: the team table entry of the kind (0x8076DC) */
+    uint32_t mask;           /* +0x0C: the search mask of the kind (0x807724) */
+    int32_t startX;          /* +0x10: the start position x (read from the caller) */
+    int32_t startY;          /* +0x14: the start position y */
+    int32_t startCell;       /* +0x18: the cell record low word of the start position (0x5080F0) */
+};
+
+static_assert(offsetof(CAIShaman, vtable) == 0x00, "CAIShaman::vtable");
+static_assert(offsetof(CAIShaman, kind) == 0x04, "CAIShaman::kind");
+static_assert(offsetof(CAIShaman, team) == 0x08, "CAIShaman::team");
+static_assert(offsetof(CAIShaman, mask) == 0x0C, "CAIShaman::mask");
+static_assert(offsetof(CAIShaman, startX) == 0x10, "CAIShaman::startX");
+static_assert(offsetof(CAIShaman, startY) == 0x14, "CAIShaman::startY");
+static_assert(offsetof(CAIShaman, startCell) == 0x18, "CAIShaman::startCell");
+
 } /* namespace game::ai */
 
 /* hook entry points (CAIShaman.cpp) */
 bool CC_THISCALL S4R_CAIShaman_SearchByMask(void *self, uint32_t kind, uint32_t radius, int32_t *x, int32_t *y); /* 0x514360 (slot 1, ret 0x10) */
 uint32_t CC_THISCALL S4R_CAIShaman_NearestObject(void *self, int32_t *x0p, int32_t *y0p, uint32_t kind);             /* 0x5143C0 (slot 2, ret 0xC) */
+int32_t CC_THISCALL S4R_CAIShaman_BlockScore(void *self, int32_t x, int32_t y);                                    /* 0x514000 (ret 8) */
 
 #endif

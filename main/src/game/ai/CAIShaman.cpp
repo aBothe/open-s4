@@ -102,3 +102,22 @@ uint32_t CC_THISCALL S4R_CAIShaman_NearestObject(void *self, int32_t *x0p, int32
     *y0p = static_cast<int32_t>(pos) >> 16;
     return found;
 }
+
+/*
+ * 0x514000 (thiscall, two stack arguments x and y, ret 8): the score of the 16 x 16 block of (x, y). The block is
+ * (y >> 4) * 64 + (x >> 4). Two words of the block table (0x820324, 9 words per block) are read: w1 at the team entry
+ * (+0x08) plus 9 * block, and w2 at 9 * block. The search 0x51D1E0 is called with (x, y, 24, mask, null) (the count only).
+ * The score is (count > 0 ? 100 : 0) + 8 * count - (w1 - w2).
+ */
+int32_t CC_THISCALL S4R_CAIShaman_BlockScore(void *self, int32_t x, int32_t y)
+{
+    game::ai::CAIShaman *shaman = static_cast<game::ai::CAIShaman *>(self);
+    const uint16_t *blockWords = reinterpret_cast<const uint16_t *>(0x00820324);
+
+    uint32_t block = static_cast<uint32_t>(((y >> 4) << 6) + (x >> 4));
+    int32_t w1 = blockWords[shaman->team + block * 9];
+    int32_t w2 = blockWords[block * 9];
+    int32_t count = FUN_0051D1E0_Search(x, y, 0x18, shaman->mask, nullptr);
+    int32_t bonus = (count > 0) ? 100 : 0;
+    return bonus + count * 8 - (w1 - w2);
+}
