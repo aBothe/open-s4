@@ -29,6 +29,19 @@ config::CConfigVar *CC_THISCALL S4R_ConfigVarBase_ctor(config::CConfigVar *self,
 config::CStaticConfigVarInt *CC_THISCALL S4R_ConfigVar_ctor(config::CStaticConfigVarInt *self, const char *section, const char *key, int def);
 config::CStaticConfigVarInt *CC_THISCALL S4R_ConfigVar_DeletingDtor(config::CStaticConfigVarInt *self, int flags);
 void CC_THISCALL S4R_ConfigVar_dtor(config::CStaticConfigVarInt *self);
+
+/* The slots of CConfigVar's own vtable (0x5C5A40) that the derived vtables inherit: the defaults of every configuration variable.
+ * Entry points of the hooks (thiscall, the stack arguments of each slot). */
+int32_t CC_THISCALL S4R_CConfigVar_ReturnZeroSlot0(config::CConfigVar *self);   /* 0x431310 (slot 0, ret 0) */
+float CC_THISCALL S4R_CConfigVar_ReturnZeroFloatSlot1(config::CConfigVar *self); /* 0x431320 (slot 1, ret 0; x87 return of 0.0) */
+uint32_t CC_THISCALL S4R_CConfigVar_ReturnZeroSlot3(config::CConfigVar *self);  /* 0x431260 (slot 3, ret 0) */
+uint32_t CC_THISCALL S4R_CConfigVar_ReturnZeroSlot4(config::CConfigVar *self);  /* 0x431250 (slot 4, ret 0) */
+void CC_THISCALL S4R_CConfigVar_NoOpSlot5(config::CConfigVar *self, uint32_t arg); /* 0x431280 (slot 5, ret 4) */
+void CC_THISCALL S4R_CConfigVar_NoOpSlot6(config::CConfigVar *self, uint32_t arg); /* 0x431270 (slot 6, ret 4) */
+void CC_THISCALL S4R_CConfigVar_NoOpSlot7(config::CConfigVar *self, uint32_t arg); /* 0x431340 (slot 7, ret 4) */
+void CC_THISCALL S4R_CConfigVar_NoOpSlot8(config::CConfigVar *self, uint32_t arg); /* 0x431330 (slot 8, ret 4) */
+/* 0x50ED20: the base destructor body; stores the vtable 0x5C5A40 (mov [ecx], 0x5C5A40; ret). Called by the derived destructors. */
+void CC_THISCALL S4R_CConfigVar_DtorBody(config::CConfigVar *self);
 #define VTBL_StaticConfigVarInt ((const void *)0x005C6E78) /* CStaticConfigVarInt (CConfigVar<int>) */
 #define VTBL_ConfigVarBase      ((const void *)0x00604F5C) /* base class during construction */
 #define VTBL_ConfigVar          ((const void *)0x005C5A40) /* CConfigVar: set by the destructor */

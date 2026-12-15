@@ -65,6 +65,63 @@ CStaticConfigVarInt *CC_THISCALL S4R_ConfigVar_DeletingDtor(CStaticConfigVarInt 
     return self;
 }
 
+/* ------------------------------------------------------------------------ */
+/* CConfigVar's own vtable slots (0x5C5A40): the defaults of every variable */
+/* ------------------------------------------------------------------------ */
+
+/* 0x431310 (slot 0): xor eax, eax; ret */
+int32_t CC_THISCALL S4R_CConfigVar_ReturnZeroSlot0(CConfigVar *)
+{
+    return 0;
+}
+
+/* the float constant that slot 1 loads (fld dword ptr [0x5C5168]; the file holds 0.0) */
+static const float *const kZeroFloat = reinterpret_cast<const float *>(0x005C5168);
+
+/* 0x431320 (slot 1): fld dword ptr [0x5C5168]; ret (a float return on the x87 stack) */
+float CC_THISCALL S4R_CConfigVar_ReturnZeroFloatSlot1(CConfigVar *)
+{
+    return *kZeroFloat;
+}
+
+/* 0x431260 (slot 3): xor eax, eax; ret */
+uint32_t CC_THISCALL S4R_CConfigVar_ReturnZeroSlot3(CConfigVar *)
+{
+    return 0;
+}
+
+/* 0x431250 (slot 4): xor eax, eax; ret */
+uint32_t CC_THISCALL S4R_CConfigVar_ReturnZeroSlot4(CConfigVar *)
+{
+    return 0;
+}
+
+/* 0x431280 (slot 5): ret 4, no body */
+void CC_THISCALL S4R_CConfigVar_NoOpSlot5(CConfigVar *, uint32_t)
+{
+}
+
+/* 0x431270 (slot 6): ret 4, no body */
+void CC_THISCALL S4R_CConfigVar_NoOpSlot6(CConfigVar *, uint32_t)
+{
+}
+
+/* 0x431340 (slot 7): ret 4, no body */
+void CC_THISCALL S4R_CConfigVar_NoOpSlot7(CConfigVar *, uint32_t)
+{
+}
+
+/* 0x431330 (slot 8): ret 4, no body */
+void CC_THISCALL S4R_CConfigVar_NoOpSlot8(CConfigVar *, uint32_t)
+{
+}
+
+/* 0x50ED20: mov dword ptr [ecx], 0x5C5A40; ret (the base destructor body) */
+void CC_THISCALL S4R_CConfigVar_DtorBody(CConfigVar *self)
+{
+    self->m_vptr = VTBL_ConfigVar;
+}
+
 /* The static initializers. Per variable the original has four little functions:
  *   thunk:  call init; jmp register          (called by the CRT before WinMain)
  *   init:   var.CStaticConfigVarInt(section, key, default)

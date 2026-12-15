@@ -78,18 +78,23 @@ remaining-ai-economy (CAIAgentGardeners)".
 - CAIEcoSectorAIEx (vtable 0x5F6108): rebuilt on 2026-12-15 (`CAIEcoSectorAIEx.cpp`: the deleting destructor and Execute; the body 0x507BA0 stays original; see README.md).
 - CAIWatchTowers (vtable 0x5F7A48): rebuilt on 2026-12-15 (`CAIWatchTowers.cpp`: all eight virtual slots; the hook entries are checked by checkrets, but no test run reached them; see README.md).
 - CAIAgentRecruitment (vtable 0x5F5D88): the tick (slot 1, 0x5066F0) is rebuilt and hooked (CAIAgentRecruitment.cpp; see the Recruitment helpers below).
-- CAIConfigInt (vtable 0x5C5A14): rebuilt in `game/ai/config/CAIConfigInt.cpp` (slots 0, 1, 3 to 9; checkrets 0 mismatches; romans1 seed A/B identical, which shows the hooks are installed but not that the AI called them). Slot 2 (0x431180, empty std::string) and the constructor stay original. The earlier notes below still describe the layout. The constructor is 0x431150 (ret 8; the key and the default; it calls the CConfigVar base
+- CAIConfigInt (vtable 0x5C5A14): rebuilt in `game/ai/config/CAIConfigInt.cpp` (slots 0, 1, 7, 8, 9; slots 3 to 6 are the CConfigVar defaults, see below; checkrets 0 mismatches; romans1 and dark-test seed A/B identical, which shows the hooks are installed but not that the AI called them). Slot 2 (0x431180, empty std::string) and the constructor stay original. The earlier notes below still describe the layout. The constructor is 0x431150 (ret 8; the key and the default; it calls the CConfigVar base
   constructor 0x599320, which is S4R_ConfigVarBase_ctor, with section 0x628DAC and the key; the default is stored at +8). The
   deleting destructor is 0x4312E0 (ret 4) and its body 0x431300 stores the base vtable 0x5C5A40. Slots: 0 0x431290 (returns
   the value at +8), 1 0x4312A0 (`fild [ecx+8]`, a float return on the x87 stack), 2 0x431180 (returns an empty std::string
   through the hidden pointer; the same address as in CAIConfigIntEx), 3 0x431260 and 4 0x431250 (return 0), 5 0x431280 and
   6 0x431270 (ret 4), 7 0x4312C0 (a float argument converted with `_ftol` through the import 0x5B043E, stored at +8), 8
-  0x4312B0 (stores the int argument at +8), 9 0x4312E0. Left out: the float slots 1 and 7 need a capstone diff of the x87
-  code and a conversion that matches `_ftol`, which was not done; the whole class is left out rather than half done.
+  0x4312B0 (stores the int argument at +8), 9 0x4312E0. Slot 7 uses the plain (int) cast, which is the truncation of `_ftol`
+  (NaN and out-of-range inputs are not checked; no game path reaches them). Slots 3 to 6 are not CAIConfigInt's own: the same
+  functions are the defaults of CConfigVar (vtable 0x5C5A40), rebuilt in `config/CConfigVar.cpp` and hooked under the CConfigVar
+  names, each address once (the installed count gate needs unique addresses). The destructor body 0x50ED20 (stores 0x5C5A40)
+  is rebuilt as `S4R_CConfigVar_DtorBody` and called by the rebuilt deleting destructor.
   Static initializers that call 0x431150 (e.g. 0x431130, which tail-jumps through 0x431120 to 0x431370) stay original.
-- CAIConfigIntEx (vtable 0x5F6F4C): slots 0 0x431310, 1 0x431320 (`fld` of a float constant), 2 0x431180, 3 0x5100A0,
-  4 0x510090, 5 0x431280, 6 0x431270, 7 0x431340, 8 0x431330, 9 0x50ED00 (deleting destructor). Its constructor is inside
-  the store near 0x50ECE3, not read. Left out with the same x87 questions as CAIConfigInt.
+- CAIConfigIntEx (vtable 0x5F6F4C): rebuilt in `game/ai/config/CAIConfigIntEx.cpp` (2026-12-15): slot 3 (0x5100A0) and slot 4
+  (0x510090) return the address of the value (`lea eax, [ecx+8]`), slot 9 (0x50ED00) is the deleting destructor. Slots 0, 1,
+  5 to 8 are the CConfigVar defaults (0x431310, 0x431320, 0x431280, 0x431270, 0x431340, 0x431330), so this class has only three
+  own slots. Slot 2 (0x431180) stays original. Its constructor is inside the store near 0x50ECE3, not read, so the class
+  layout (flags at +4, value at +8) is inferred from these functions and the constructor is not rebuilt.
 - CAIDarkTribe (vtable 0x5F5790): a large owner object (its constructor 0x4FEED0 and the ticks are big). Left out.
   Decoded in the 2026-12-15 round (not all ported):
   - Slot 0 (0x4FEED0) is a stdcall delete wrapper (one argument; if non-null: body 0x4FECF0 with the object as this, then delete). The body 0x4FECF0 is 98 instructions with 5 calls; not ported.
