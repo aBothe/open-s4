@@ -15,6 +15,7 @@ int AIDiffSlotTests();
 int AIDiffDistance5080A0();
 int AIDiffPath515C60();
 int AIDiffRandomTable4B7280();
+int AIDiffCellSearch51CAE0();
 
 } /* namespace game::ai */
 

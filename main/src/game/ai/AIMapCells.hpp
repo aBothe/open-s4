@@ -35,6 +35,7 @@ uint32_t CC_CDECL S4R_AIMapCell_RecordNibble(uint32_t cell);  /* 0x5080D0 */
 uint32_t CC_CDECL S4R_AIMapCell_IsRock(uint32_t cell);       /* 0x508180 */
 int32_t CC_CDECL S4R_AIMapCell_Distance_5080A0(int32_t a, int32_t b); /* 0x5080A0 (cdecl, plain ret) */
 int32_t CC_CDECL S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radius, uint32_t mask, uint32_t *best); /* 0x51D1E0 (cdecl) */
+int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radius, uint32_t kindMask, uint32_t flagMask); /* 0x51CAE0 (cdecl, five arguments) */
 int32_t CC_CDECL S4R_AIMapCell_FindUnflaggedOffset_509370(int32_t *x, int32_t *y); /* 0x509370 (cdecl, two pointer arguments) */
 
 int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_51D150(int32_t a1, int32_t a2, int32_t a3, uint32_t a4); /* 0x51D150 (cdecl, four arguments) */

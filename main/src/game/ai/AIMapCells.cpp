@@ -195,6 +195,44 @@ int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radiu
     return counter;
 }
 
+/* 0x51CAE0 (cdecl, five arguments: x, y, radius, kindMask, flagMask; plain ret): the nearest candidate object near (x, y).
+ * BlockList::Collect (0x51C3E0) gives the blocks of the 5 x 5 window around the position. For each block the sector word at
+ * 0x9A4690 + 20 * (by * 64 + bx) starts a chain of objects (the table at 0x738A4C, the next id at +0x1E). An object is a
+ * candidate when bit (dword at +0x14 & 0xF) of kindMask is set and the bit ((1 << (byte at +0x20 >> 4)) >> 1) of flagMask is
+ * set. The nearest candidate by HexDistance (the first on a tie; the initial best is 0x4000) gives its packed position
+ * (y << 16 | x) when its distance is at most the radius; otherwise the result is -1. */
+int32_t CC_CDECL S4R_AIMapCell_Search_51CAE0(int32_t x, int32_t y, int32_t radius, uint32_t kindMask, uint32_t flagMask)
+{
+    game::map::BlockList list;
+    list.Collect(x, y, radius);
+    const int32_t count = static_cast<int32_t>(list.count);
+    int32_t bestDist = 0x4000;
+    int32_t bestPos = -1;
+    for (int32_t k = 0; k < count; ++k) {
+        const int32_t sector = list.cells[k].y * 64 + list.cells[k].x;
+        uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4690 + 20 * sector);
+        while (oid != 0) {
+            const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * oid);
+            const uint32_t kind = *reinterpret_cast<const uint32_t *>(obj + 0x14);
+            if ((kindMask & (1u << (kind & 0xF))) != 0) {
+                const uint32_t bit = static_cast<uint32_t>((1 << (obj[0x20] >> 4)) >> 1);
+                if ((flagMask & bit) != 0) {
+                    const uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x18);
+                    const int32_t ox = static_cast<int32_t>(pos & 0xFFFF);
+                    const int32_t oy = static_cast<int32_t>(pos) >> 16;
+                    const int32_t dist = util::HexDistance(ox - x, oy - y);
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        bestPos = static_cast<int32_t>(pos);
+                    }
+                }
+            }
+            oid = *reinterpret_cast<const uint16_t *>(obj + 0x1E);
+        }
+    }
+    return bestDist <= radius ? bestPos : -1;
+}
+
 /* 0x509370 (cdecl, two pointer arguments): the search for an unflagged cell near (*x, *y). The offsets are signed byte pairs
  * (ox at 0x66E6EC + 4k, oy at 0x66E6ED + 4k) for k while the address is below 0x681CB1. The first offset whose cell is on the
  * map (both coordinates below the width, unsigned compare) and has flag bit 0 clear (the flag byte table at 0x681CF0) is the
@@ -223,33 +261,34 @@ int32_t S4R_AIMapCell_FindUnflaggedOffset_509370(int32_t *x, int32_t *y)
     return -1;
 }
 
-/* The three wrappers around the cell search 0x51CAE0 (original, cdecl, five arguments: x, y, z, radius, mask). Each takes the
- * same three leading arguments (a1, a2, a3) and a fourth index (a4), and passes the radius 0x3C and a mask chosen from a4:
- *   0x51D150: mask = the dword at 0x807724 + 4*a4;
- *   0x51D180: mask = (1 << a4) >> 1 (a4 is the shift count);
- *   0x51D1B0: mask = the dword at 0x807700 + 4*a4.
- * 0x51CAE0 is not rebuilt yet; the wrappers call it at its original address. */
+/* The three wrappers around the cell search 0x51CAE0 (cdecl, five arguments: x, y, radius, kindMask, flagMask). Each takes the
+ * same three leading arguments (a1, a2, a3, the third being the radius) and a fourth index (a4), and passes the kind mask 0x3C
+ * and a flag mask chosen from a4:
+ *   0x51D150: flag mask = the dword at 0x807724 + 4*a4;
+ *   0x51D180: flag mask = (1 << a4) >> 1 (a4 is the shift count);
+ *   0x51D1B0: flag mask = the dword at 0x807700 + 4*a4.
+ * The wrappers call 0x51CAE0 at its original address, which now routes to S4R_AIMapCell_Search_51CAE0. */
 namespace {
 using CellSearchFn = int32_t(CC_CDECL *)(int32_t, int32_t, int32_t, int32_t, int32_t);
-constexpr uint32_t kCellSearchRadius = 0x3C;
+constexpr uint32_t kCellSearchKindMask = 0x3C;
 }
 
 int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_51D150(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
 {
     const int32_t mask = *reinterpret_cast<const int32_t *>(0x00807724u + 4u * a4);
-    return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, static_cast<int32_t>(kCellSearchRadius), mask);
+    return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, static_cast<int32_t>(kCellSearchKindMask), mask);
 }
 
 int32_t CC_CDECL S4R_AIMapCell_SearchShiftedBit_51D180(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
 {
     const int32_t mask = static_cast<int32_t>((1u << (a4 & 31u)) >> 1);
-    return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, static_cast<int32_t>(kCellSearchRadius), mask);
+    return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, static_cast<int32_t>(kCellSearchKindMask), mask);
 }
 
 int32_t CC_CDECL S4R_AIMapCell_SearchTable807700_51D1B0(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
 {
     const int32_t mask = *reinterpret_cast<const int32_t *>(0x00807700u + 4u * a4);
-    return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, static_cast<int32_t>(kCellSearchRadius), mask);
+    return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, static_cast<int32_t>(kCellSearchKindMask), mask);
 }
 
 /* 0x51DA40 (cdecl, plain ret; returns 1 when the best id is positive, else 0): the nearest object of the origin cell's kind.
