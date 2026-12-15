@@ -56,6 +56,8 @@ No other bug was found in the rebuilt functions.
   chunk ids; the stream class is not identified yet.
 - CAITaskForce slots 4, 5, 10 (0x50CAF0, 0x5147B0, 0x5B037A): slot 5 (0x5147B0) is a search with a mode argument
   that is not analysed yet; slot 10 (0x5B037A) is not a task force function (not yet checked whether it is _purecall).
+
+Shared derived slot 10 (0x516DD0, same five vtables as slot 8): decoded, not ported. Once the retry time at +0x60 has passed it builds a mask of usable bits (0x4B7280 per bit), walks the child list at +0x10 (object id from the word at the child, position from the object's +0x18), calls 0x51D380 to fill a result buffer, then virtual slot 12 (mask) and slot 13 (idx, x, mask, 0). On success it calls 0x5081A0 and sets the next retry time to now + 0x2D + rand(0..31); otherwise now + 0x1E. It always ends with the state machine 0x516260. Not ported because the buffer size written by 0x51D380 (a 0x104-byte frame search routine) and the slot 12 and 13 contracts are not verified.
   Slots 8 (0x50CB00, returns false) and 9 (0x50CB10, returns true) are rebuilt; they are shared stubs of several classes.
 - Helpers 0x514870, 0x514910, 0x514A30: they call 0x508400, 0x508230, 0x5082E0, 0x508330 and 0x5082F0, which are not
   analysed (the AI entity lookup of the info records). They stay original.
