@@ -16,6 +16,13 @@
 #include "s4.h"
 #include "game/ai/CAIDarkTribe.hpp"
 #include "util/DwordVector.hpp"
+#include "util/HexDistance.hpp"
+
+/* the 32-bit field at an offset of the CAIDarkTribe object */
+static inline uint32_t &CAIDarkTribeField32(void *self, int offset)
+{
+    return *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + offset);
+}
 
 /* 0x4FF3B0 */
 bool CC_STDCALL S4R_CAIDarkTribe_Slot4(void *self, uint32_t kind)
@@ -192,3 +199,86 @@ bool CC_STDCALL S4R_CAIDarkTribe_ScanBlockCells_500AA0(uint32_t a1, uint32_t blo
     }
     return vec->first != nullptr && vec->last != vec->first;
 }
+
+/* 0x501380 (stdcall, ret 8; the first argument is not read): the sum of the bytes at +0x21, +0x22 and +0x23 of the entry */
+uint32_t CC_STDCALL S4R_CAIDarkTribe_EntryByteSum(void *unused, const uint8_t *entry)
+{
+    (void)unused;
+    return entry[0x23] + entry[0x22] + entry[0x21];
+}
+
+/* 0x500600 (stdcall, ret 8): the index of value among the list ids (0x5005D0), in order; -1 when it is not there */
+int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfId(void *self, uint32_t value)
+{
+    int32_t count = static_cast<int32_t>(CAIDarkTribeField32(self, 0x2070));
+    for (int32_t i = 0; i < count; ++i) {
+        if (S4R_CAIDarkTribe_ListIdAt(self, i) == value)
+            return i;
+    }
+    return -1;
+}
+
+/*
+ * 0x500910 (stdcall, ret 4): the nearest search over the vector at +0x2058 (begin +0x205C, last +0x2060) from the packed
+ * position at +0x10 ((y << 16) | x, both signed in the high and low word) and the cursor at +0x1C.
+ * Round: the cursor steps forward (wrapping to 0 at the size); the element there is measured with HexDistance; the first
+ * element within the threshold at +0x20 is returned with its index. When a round passes the start again, the threshold
+ * counter at +0x20 goes up by one; after 100 rounds the nearest element of the whole vector is returned (its index, or
+ * -1 for an empty vector). An empty vector (or one below four bytes) returns -1.
+ */
+int32_t CC_STDCALL S4R_CAIDarkTribe_NearestEntry(void *self)
+{
+    util::DwordVector &vec = *reinterpret_cast<util::DwordVector *>(static_cast<uint8_t *>(self) + 0x2058);
+    if (vec.first == nullptr || ((reinterpret_cast<uintptr_t>(vec.last) - reinterpret_cast<uintptr_t>(vec.first)) & ~static_cast<uintptr_t>(3)) == 0)
+        return -1;
+
+    const uint32_t packed = CAIDarkTribeField32(self, 0x10);
+    const int32_t x = static_cast<int32_t>(packed & 0xFFFF);
+    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const int32_t start = static_cast<int32_t>(CAIDarkTribeField32(self, 0x1C));
+    CAIDarkTribeField32(self, 0x1C) = static_cast<uint32_t>(start + 1);
+    int32_t count = static_cast<int32_t>(vec.Size());
+    if (static_cast<int32_t>(CAIDarkTribeField32(self, 0x1C)) >= count)
+        CAIDarkTribeField32(self, 0x1C) = 0;
+
+    /* the element at index i (0 outside the vector), measured from (x, y) */
+    auto distanceAt = [&](int32_t i) -> int32_t {
+        uint32_t elem = (i >= 0 && i < count) ? vec.first[i] : 0;
+        int32_t ex = static_cast<int32_t>(elem & 0xFFFF);
+        int32_t ey = static_cast<int32_t>(elem) >> 16;
+        return S4R_HexDistance(x - ex, y - ey);
+    };
+
+    for (;;) {
+        /* one round: from the cursor, until the cursor is back at its start */
+        for (;;) {
+            int32_t cur = static_cast<int32_t>(CAIDarkTribeField32(self, 0x1C));
+            if (distanceAt(cur) <= static_cast<int32_t>(CAIDarkTribeField32(self, 0x20)))
+                return cur;
+            cur = static_cast<int32_t>(CAIDarkTribeField32(self, 0x1C)) + 1;
+            CAIDarkTribeField32(self, 0x1C) = static_cast<uint32_t>(cur);
+            count = static_cast<int32_t>(vec.Size());
+            if (cur >= count)
+                CAIDarkTribeField32(self, 0x1C) = 0;
+            if (static_cast<int32_t>(CAIDarkTribeField32(self, 0x1C)) == start)
+                break;
+        }
+        uint32_t rounds = CAIDarkTribeField32(self, 0x20) + 1;
+        CAIDarkTribeField32(self, 0x20) = rounds;
+        if (rounds >= 100)
+            break;
+    }
+
+    /* fallback: the nearest element of the whole vector (the first one at the smallest distance) */
+    int32_t best = -1;
+    int32_t bestDist = 0xFFFF;
+    for (int32_t i = 0; i < count; ++i) {
+        int32_t d = distanceAt(i);
+        if (d < bestDist) {
+            bestDist = d;
+            best = i;
+        }
+    }
+    return best;
+}
+

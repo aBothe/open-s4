@@ -19,6 +19,9 @@ void CC_THISCALL S4R_CAIDarkTribe_ListRemove(void *list, uint32_t *out, uint8_t 
 uint32_t *CC_CDECL S4R_DwordCopy_5019D0(const uint32_t *first, const uint32_t *last, uint32_t *dest); /* 0x5019D0 (cdecl, returns the end of dest) */
 void CC_THISCALL S4R_Vector_417E10(void *self, uint32_t a, uint32_t b); /* 0x417E10 (thiscall, ret 8: does nothing) */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_NeighbourFlagCount(uint32_t unused, int32_t x, int32_t y); /* 0x5013A0 (stdcall, ret 0xC: the six neighbours of (x, y) with cell flag bit 4) */
+uint32_t CC_STDCALL S4R_CAIDarkTribe_EntryByteSum(void *unused, const uint8_t *entry); /* 0x501380 (stdcall, ret 8) */
+int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfId(void *self, uint32_t value); /* 0x500600 (stdcall, ret 8: the index of value in the list, -1 when absent) */
+int32_t CC_STDCALL S4R_CAIDarkTribe_NearestEntry(void *self); /* 0x500910 (stdcall, ret 4: the cursor search of the vector at +0x2058) */
 bool CC_STDCALL S4R_CAIDarkTribe_ScanBlockCells_500AA0(uint32_t a1, uint32_t blockX, uint32_t blockY, uint32_t unusedArg4, util::DwordVector *vec); /* 0x500AA0 (stdcall, ret 0x14) */
 
 #endif

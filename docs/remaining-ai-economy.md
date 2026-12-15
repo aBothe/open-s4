@@ -60,6 +60,7 @@ remaining-ai-economy (CAIAgentGardeners)".
   - Ported (helpers for that chain): 0x5019D0 (dword range copy, cdecl; hit 0 times in the specialist run), 0x417E10 (empty vector stub, ret 8; hit 5 times), 0x5013A0 (count of the six neighbours with cell flag bit 4; not hit). Seed runs romans1 and dark-test identical with the three skipped.
   - Ported: 0x42F6E0 is the fill insert of a dword vector (the same algorithm as 0x410860, the generic msvc6::Vector InsertN); it is hooked as S4R_DwordVector_InsertN_42F6E0 and is hit 1755 times in the specialist run. Seed runs identical with it skipped.
   - Ported: 0x500AA0 (the 16 x 16 block scan of the 0x500700 chain, stdcall with five stack arguments, ret 0x14; hooked as S4R_CAIDarkTribe_ScanBlockCells_500AA0). Not hit in the 20 s specialist run (the teardown path is not reached); seed runs identical with it skipped. Its behaviour is checked by reading only.
+  - Ported: 0x501380 (entry byte sum), 0x500600 (index of an id in the list), 0x500910 (the nearest-entry cursor search). Not hit in the 20 s specialist run; seed runs identical with them skipped; read-only check.
   - Sizes: 0x417DE0 (vector size, 4 instructions after the first load), 0x501A00 (7), 0x5004D0 (45), 0x500AA0 (131), 0x500910 (about 100), 0x500700 (311). Nothing of these has been ported yet.
   - Ported leaves of slot 6: 0x500460, 0x501350, 0x501730 (see README.md).
 - CAIEventQueue (vtable 0x5F6470): partly rebuilt on 2026-12-15 (Front, Save and Load; see README.md).
