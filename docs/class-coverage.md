@@ -97,7 +97,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CClient | 603B98 | covered (declared, hooked) | game/net/CClient.hpp | 1 |
 | CClientList | 603C74 | covered (declared, hooked) | game/net/CClientList.hpp | 1 |
 | CClipboard | 5DBF30 | not declared |  | 0 |
-| CConfigVar | 5C5A40 | covered (declared, hooked) | config/CConfigVar.hpp | 9 |
+| CConfigVar | 5C5A40 | covered (declared, hooked) | config/CConfigVar.hpp | 10 |
 | CDarkGardenerRole | 5C6A60 | covered (declared, hooked) | game/roles/settlers/CDarkGardenerRole.hpp | 5 |
 | CDarkMushroomFarmRole | 5C4908 | covered (declared, hooked) | game/roles/buildings/CDarkMushroomFarmRole.hpp | 10 |
 | CDarkTempleRole | 5C540C | covered (declared, hooked) | game/roles/buildings/CDarkTempleRole.hpp | 11 |
