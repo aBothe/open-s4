@@ -434,3 +434,10 @@ bool CC_STDCALL S4R_CAIDarkTribe_IsNeighbourOffset_501410(uint32_t unusedA, int3
     return false;
 }
 
+/* 0x500560 (stdcall, ret 8): the index of value in the dword vector at self+0x2058 (the vector's first is at +0x205C and its
+ * last at +0x2060), -1 when absent or when the vector is empty. The search is the generic msvc6::Vector::IndexOf. */
+int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfVectorValue_500560(void *self, uint32_t value)
+{
+    return reinterpret_cast<util::DwordVector *>(static_cast<uint8_t *>(self) + 0x2058)->IndexOf(value);
+}
+

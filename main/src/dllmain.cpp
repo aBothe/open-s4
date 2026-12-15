@@ -2735,6 +2735,7 @@ static const hooks::Hook kHooks[] = {
     {0x00501410, {0x8B, 0x4C, 0x24, 0x14, 0x8B}, (void *)S4R_CAIDarkTribe_IsNeighbourOffset_501410, "CAIDarkTribe::IsNeighbourOffset (0x501410)"},
     {0x00500600, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CAIDarkTribe_IndexOfId, "CAIDarkTribe::IndexOfId (0x500600)"},
     {0x00500910, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CAIDarkTribe_NearestEntry, "CAIDarkTribe::NearestEntry (0x500910)"},
+    {0x00500560, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIDarkTribe_IndexOfVectorValue_500560, "CAIDarkTribe::IndexOfVectorValue (0x500560)"},
     {0x00500460, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIDarkTribe_IndexOfValue, "CAIDarkTribe::IndexOfValue (0x500460)"},
     {0x00501350, {0x8B, 0x44, 0x24, 0x08, 0xF6}, (void *)S4R_CAIDarkTribe_EntryFlagged, "CAIDarkTribe::EntryFlagged (0x501350)"},
     {0x005005D0, {0x8B, 0x4C, 0x24, 0x08, 0x85}, (void *)S4R_CAIDarkTribe_ListIdAt, "CAIDarkTribe::ListIdAt (0x5005D0)"},

@@ -12,6 +12,7 @@
 #include "game/Landscape.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/CAITaskForce.hpp"
+#include "game/ai/CAIDarkTribe.hpp"
 #include "util/CRandom.hpp"
 #include <string.h>
 
@@ -367,6 +368,37 @@ static int TestPick517580()
     return mismatches;
 }
 
+/* the dword-vector search 0x500560 (stdcall, two arguments): random vectors of 0..6 values, keys taken from the vector or not */
+static int TestVectorSearch500560()
+{
+    using Fn = int32_t(CC_STDCALL *)(void *, uint32_t);
+    static const uint8_t bytes[5] = {0x53, 0x56, 0x8B, 0x74, 0x24};
+    int mismatches = 0;
+    for (int t = 0; t < 200; ++t) {
+        uint32_t vec[6];
+        const uint32_t n = NextRandom() % 7u;
+        for (uint32_t i = 0; i < n; ++i)
+            vec[i] = NextRandom() % 8u;
+        uint8_t self[0x2080];
+        memset(self, 0, sizeof self);
+        *reinterpret_cast<uint32_t *>(self + 0x205C) = n ? static_cast<uint32_t>(reinterpret_cast<uintptr_t>(vec)) : 0u;
+        *reinterpret_cast<uint32_t *>(self + 0x2060) = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(vec + n));
+        const uint32_t key = NextRandom() % 10u;
+        const int32_t r = S4R_CAIDarkTribe_IndexOfVectorValue_500560(self, key);
+        int32_t o = 0;
+        {
+            OriginalBytes swap(0x00500560u, bytes);
+            o = reinterpret_cast<Fn>(0x00500560u)(self, key);
+        }
+        if (r != o) {
+            if (mismatches++ == 0)
+                S4R_Log("aidiff: 0x500560 first mismatch: rebuilt %d original %d", (int)r, (int)o);
+        }
+    }
+    S4R_Log("aidiff: 0x500560 200 trials, %d mismatches", mismatches);
+    return mismatches;
+}
+
 static int TestWrappersAndDerived(int32_t width)
 {
     static const uint8_t b150[5] = {0x8B, 0x44, 0x24, 0x10, 0x8B};
@@ -378,7 +410,7 @@ static int TestWrappersAndDerived(int32_t width)
     static const uint8_t b5B0[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
     static const uint8_t b490[5] = {0x8B, 0x44, 0x24, 0x04, 0x56};
     static const uint8_t b650[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
-    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580();
+    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560();
     const WrapperCase wrappers[] = {
         {"0x51D150", 0x0051D150u, b150, S4R_AIMapCell_SearchTable807724_51D150},
         {"0x51D180", 0x0051D180u, b180, S4R_AIMapCell_SearchShiftedBit_51D180},

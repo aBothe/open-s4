@@ -36,6 +36,17 @@ template <class T> struct Vector {
      * (the body is below the struct). */
     void InsertN(T *pos, unsigned count, const T *value);
 
+    /* the index of the first element equal to value, -1 when there is none (a linear search over Size() elements) */
+    int32_t IndexOf(const T &value) const
+    {
+        const unsigned n = Size();
+        for (unsigned i = 0; i < n; ++i) {
+            if (first[i] == value)
+                return static_cast<int32_t>(i);
+        }
+        return -1;
+    }
+
     /* the usual push_back: insert one element at the end */
     void PushBack(const T &value) { InsertN(last, 1, &value); }
 
