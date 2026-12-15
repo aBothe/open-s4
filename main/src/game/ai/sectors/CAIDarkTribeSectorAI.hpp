@@ -10,7 +10,7 @@
 
 #include "msvc6.h"
 
-namespace game::ai {
+namespace game::ai::sectors {
 class CAIDarkTribeSectorAI {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
@@ -28,10 +28,10 @@ public:
 };
 }
 
-static_assert(offsetof(game::ai::CAIDarkTribeSectorAI, vptr) == 0x00, "CAIDarkTribeSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, vptr) == 0x00, "CAIDarkTribeSectorAI layout");
 
 /* hook entry points (the rebuilt code of CAIDarkTribeSectorAI.cpp; stdcall with the object and the stream, ret 8) */
-void CC_STDCALL S4R_CAIDarkTribeSectorAI_Load(game::ai::CAIDarkTribeSectorAI *self, void *stream); /* 0x5116B0 (slot 5) */
-void CC_STDCALL S4R_CAIDarkTribeSectorAI_Save(game::ai::CAIDarkTribeSectorAI *self, void *stream); /* 0x511780 (slot 6) */
+void CC_STDCALL S4R_CAIDarkTribeSectorAI_Load(game::ai::sectors::CAIDarkTribeSectorAI *self, void *stream); /* 0x5116B0 (slot 5) */
+void CC_STDCALL S4R_CAIDarkTribeSectorAI_Save(game::ai::sectors::CAIDarkTribeSectorAI *self, void *stream); /* 0x511780 (slot 6) */
 
 #endif

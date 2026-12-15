@@ -10,7 +10,7 @@
 
 #include "msvc6.h"
 
-namespace game::ai {
+namespace game::ai::sectors {
 class CAISectorAI {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
@@ -30,18 +30,18 @@ public:
 };
 }
 
-static_assert(offsetof(game::ai::CAISectorAI, vptr) == 0x00, "CAISectorAI layout");
-static_assert(offsetof(game::ai::CAISectorAI, sub08) == 0x08, "CAISectorAI layout");
-static_assert(offsetof(game::ai::CAISectorAI, items) == 0x20, "CAISectorAI layout");
-static_assert(offsetof(game::ai::CAISectorAI, sub5C) == 0x5C, "CAISectorAI layout");
-static_assert(offsetof(game::ai::CAISectorAI, block0E8) == 0xE8, "CAISectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAISectorAI, vptr) == 0x00, "CAISectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAISectorAI, sub08) == 0x08, "CAISectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAISectorAI, items) == 0x20, "CAISectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAISectorAI, sub5C) == 0x5C, "CAISectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAISectorAI, block0E8) == 0xE8, "CAISectorAI layout");
 
 /* hook entry points (the rebuilt code of CAISectorAI.cpp; stdcall with the object and the stream, ret 8) */
-void CC_STDCALL S4R_CAISectorAI_Load(game::ai::CAISectorAI *self, void *stream); /* 0x5101D0 (slot 5) */
-void CC_STDCALL S4R_CAISectorAI_Save(game::ai::CAISectorAI *self, void *stream); /* 0x510270 (slot 6) */
-void CC_THISCALL S4R_CAISectorAI_Slot2(game::ai::CAISectorAI *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t *out); /* 0x5104C0 (slot 2, ret 0x14) */
-uint32_t CC_THISCALL S4R_CAISectorAI_Slot3(game::ai::CAISectorAI *self, uint32_t a, uint32_t b, uint32_t c); /* 0x5104E0 (slot 3, ret 0xC) */
+void CC_STDCALL S4R_CAISectorAI_Load(game::ai::sectors::CAISectorAI *self, void *stream); /* 0x5101D0 (slot 5) */
+void CC_STDCALL S4R_CAISectorAI_Save(game::ai::sectors::CAISectorAI *self, void *stream); /* 0x510270 (slot 6) */
+void CC_THISCALL S4R_CAISectorAI_Slot2(game::ai::sectors::CAISectorAI *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t *out); /* 0x5104C0 (slot 2, ret 0x14) */
+uint32_t CC_THISCALL S4R_CAISectorAI_Slot3(game::ai::sectors::CAISectorAI *self, uint32_t a, uint32_t b, uint32_t c); /* 0x5104E0 (slot 3, ret 0xC) */
 void CC_STDCALL S4R_CAISectorAI_Slot0(void *p); /* 0x510410 (slot 0, ret 4): deleting helper, calls p->vtable[4](1) when p is not null */
-game::ai::CAISectorAI *CC_THISCALL S4R_CAISectorAI_ScalarDtor(game::ai::CAISectorAI *self, uint32_t flags); /* 0x5101B0 (slot 4, ret 4) */
+game::ai::sectors::CAISectorAI *CC_THISCALL S4R_CAISectorAI_ScalarDtor(game::ai::sectors::CAISectorAI *self, uint32_t flags); /* 0x5101B0 (slot 4, ret 4) */
 
 #endif

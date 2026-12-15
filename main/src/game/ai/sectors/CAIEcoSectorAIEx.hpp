@@ -12,7 +12,7 @@
 
 #include "msvc6.h"
 
-namespace game::ai {
+namespace game::ai::sectors {
 class CAIEcoSectorAIEx {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
@@ -33,17 +33,17 @@ public:
 };
 }
 
-static_assert(offsetof(game::ai::CAIEcoSectorAIEx, vptr) == 0x00, "CAIEcoSectorAIEx layout");
-static_assert(offsetof(game::ai::CAIEcoSectorAIEx, sector) == 0x04, "CAIEcoSectorAIEx layout");
-static_assert(offsetof(game::ai::CAIEcoSectorAIEx, player) == 0x08, "CAIEcoSectorAIEx layout");
-static_assert(offsetof(game::ai::CAIEcoSectorAIEx, unk14) == 0x14, "CAIEcoSectorAIEx layout");
-static_assert(offsetof(game::ai::CAIEcoSectorAIEx, listBegin) == 0x1C, "CAIEcoSectorAIEx layout");
-static_assert(offsetof(game::ai::CAIEcoSectorAIEx, listCap) == 0x24, "CAIEcoSectorAIEx layout");
-static_assert(offsetof(game::ai::CAIEcoSectorAIEx, ownedA) == 0x28, "CAIEcoSectorAIEx layout");
-static_assert(offsetof(game::ai::CAIEcoSectorAIEx, ownedB) == 0x2C, "CAIEcoSectorAIEx layout");
+static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, vptr) == 0x00, "CAIEcoSectorAIEx layout");
+static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, sector) == 0x04, "CAIEcoSectorAIEx layout");
+static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, player) == 0x08, "CAIEcoSectorAIEx layout");
+static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, unk14) == 0x14, "CAIEcoSectorAIEx layout");
+static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, listBegin) == 0x1C, "CAIEcoSectorAIEx layout");
+static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, listCap) == 0x24, "CAIEcoSectorAIEx layout");
+static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, ownedA) == 0x28, "CAIEcoSectorAIEx layout");
+static_assert(offsetof(game::ai::sectors::CAIEcoSectorAIEx, ownedB) == 0x2C, "CAIEcoSectorAIEx layout");
 
 /* hook entry points (the rebuilt code of CAIEcoSectorAIEx.cpp; stdcall with the object as the first argument, ret 4) */
-void CC_STDCALL S4R_CAIEcoSectorAIEx_DeletingDtor(game::ai::CAIEcoSectorAIEx *self); /* 0x507DA0 (slot 0) */
-void CC_STDCALL S4R_CAIEcoSectorAIEx_Execute(game::ai::CAIEcoSectorAIEx *self);      /* 0x507C60 (slot 1) */
+void CC_STDCALL S4R_CAIEcoSectorAIEx_DeletingDtor(game::ai::sectors::CAIEcoSectorAIEx *self); /* 0x507DA0 (slot 0) */
+void CC_STDCALL S4R_CAIEcoSectorAIEx_Execute(game::ai::sectors::CAIEcoSectorAIEx *self);      /* 0x507C60 (slot 1) */
 
 #endif

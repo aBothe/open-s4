@@ -148,15 +148,15 @@
 #include "game/ai/agents/CAIAgentGeologists.hpp"
 #include "game/ai/agents/CAIAgentPioneers.hpp"
 #include "game/ai/CAIWatchTowers.hpp"
-#include "game/ai/CAIEcoSectorAIEx.hpp"
+#include "game/ai/sectors/CAIEcoSectorAIEx.hpp"
 #include "game/ai/CAIEventQueue.hpp"
 #include "game/ai/CAIGoalCache.hpp"
 #include "game/ai/players/CAIPlayerAI.hpp"
 #include "game/ai/players/CAINormalPlayerAI.hpp"
 #include "game/ai/players/CAIDarkTribePlayerAI.hpp"
-#include "game/ai/CAISectorAI.hpp"
-#include "game/ai/CAINormalSectorAI.hpp"
-#include "game/ai/CAIDarkTribeSectorAI.hpp"
+#include "game/ai/sectors/CAISectorAI.hpp"
+#include "game/ai/sectors/CAINormalSectorAI.hpp"
+#include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/darktribe/CAIShaman.hpp"
 #include "game/ai/darktribe/CAIDarkTribe.hpp"
@@ -2642,8 +2642,8 @@ static const hooks::Hook kHooks[] = {
     {0x00518220, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CAIWatchTowers_Tick, "CAIWatchTowers::Tick (slot 6)"},
     {0x00518280, {0x53, 0x8B, 0xD9, 0x57, 0xBF}, (void *)S4R_CAIWatchTowers_UpdateEntries, "CAIWatchTowers::UpdateEntries (slot 7)"},
     /* CAIEcoSectorAIEx: the deleting destructor (slot 0) and Execute (slot 1); the body 0x507BA0 and the check 0x509790 stay original */
-    {0x00507DA0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_DeletingDtor, "CAIEcoSectorAIEx deleting destructor (slot 0)"},
-    {0x00507C60, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_Execute, "CAIEcoSectorAIEx::Execute (slot 1)"},
+    {0x00507DA0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_DeletingDtor, "sectors::CAIEcoSectorAIEx deleting destructor (slot 0)"},
+    {0x00507C60, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_Execute, "sectors::CAIEcoSectorAIEx::Execute (slot 1)"},
     /* CAIEventQueue: Save (slot 1), Front (slot 2) and Load (slot 0, 0x509E60) */
     {0x00509E60, {0x83, 0xEC, 0x14, 0x53, 0x55}, (void *)S4R_CAIEventQueue_Load, "CAIEventQueue::Load (slot 0)"},
     {0x0050A0D0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CAIEventQueue_Save, "CAIEventQueue::Save (slot 1)"},
@@ -2661,18 +2661,18 @@ static const hooks::Hook kHooks[] = {
     {0x0050D790, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CAIDarkTribePlayerAI_Load, "players::CAIDarkTribePlayerAI::Load (slot 0)"},
     {0x0050D840, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIDarkTribePlayerAI_Save, "players::CAIDarkTribePlayerAI::Save (slot 1)"},
     /* CAISectorAI: Load (slot 5) and Save (slot 6); the sub-objects and the items' own code stays original */
-    {0x005101D0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAISectorAI_Load, "CAISectorAI::Load (slot 5)"},
-    {0x00510270, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CAISectorAI_Save, "CAISectorAI::Save (slot 6)"},
-    {0x005104C0, {0x8B, 0x44, 0x24, 0x14, 0xC7}, (void *)S4R_CAISectorAI_Slot2, "CAISectorAI::Slot2 (0x5104C0)"},
-    {0x00510410, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_CAISectorAI_Slot0, "CAISectorAI::Slot0 (0x510410)"},
-    {0x005101B0, {0x56, 0x8B, 0xF1, 0xE8, 0x38}, (void *)S4R_CAISectorAI_ScalarDtor, "CAISectorAI::ScalarDtor (0x5101B0)"},
-    {0x005104E0, {0x33, 0xC0, 0xC2, 0x0C, 0x00}, (void *)S4R_CAISectorAI_Slot3, "CAISectorAI::Slot3 (0x5104E0)"},
+    {0x005101D0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAISectorAI_Load, "sectors::CAISectorAI::Load (slot 5)"},
+    {0x00510270, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CAISectorAI_Save, "sectors::CAISectorAI::Save (slot 6)"},
+    {0x005104C0, {0x8B, 0x44, 0x24, 0x14, 0xC7}, (void *)S4R_CAISectorAI_Slot2, "sectors::CAISectorAI::Slot2 (0x5104C0)"},
+    {0x00510410, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_CAISectorAI_Slot0, "sectors::CAISectorAI::Slot0 (0x510410)"},
+    {0x005101B0, {0x56, 0x8B, 0xF1, 0xE8, 0x38}, (void *)S4R_CAISectorAI_ScalarDtor, "sectors::CAISectorAI::ScalarDtor (0x5101B0)"},
+    {0x005104E0, {0x33, 0xC0, 0xC2, 0x0C, 0x00}, (void *)S4R_CAISectorAI_Slot3, "sectors::CAISectorAI::Slot3 (0x5104E0)"},
     /* CAINormalSectorAI: Load (slot 5) and Save (slot 6); the sub-objects' and the other slots' code stays original */
-    {0x00512E80, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAINormalSectorAI_Load, "CAINormalSectorAI::Load (slot 5)"},
-    {0x00513070, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAINormalSectorAI_Save, "CAINormalSectorAI::Save (slot 6)"},
+    {0x00512E80, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAINormalSectorAI_Load, "sectors::CAINormalSectorAI::Load (slot 5)"},
+    {0x00513070, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAINormalSectorAI_Save, "sectors::CAINormalSectorAI::Save (slot 6)"},
     /* CAIDarkTribeSectorAI: Load (slot 5) and Save (slot 6); the sub-objects' and the other slots' code stays original */
-    {0x005116B0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIDarkTribeSectorAI_Load, "CAIDarkTribeSectorAI::Load (slot 5)"},
-    {0x00511780, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIDarkTribeSectorAI_Save, "CAIDarkTribeSectorAI::Save (slot 6)"},
+    {0x005116B0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIDarkTribeSectorAI_Load, "sectors::CAIDarkTribeSectorAI::Load (slot 5)"},
+    {0x00511780, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIDarkTribeSectorAI_Save, "sectors::CAIDarkTribeSectorAI::Save (slot 6)"},
     {0x005082C0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_WordC, "game::ai::ObjectWordC (0x5082C0)"},
     {0x00508940, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_ListKindIs11, "game::ai::ObjectListKindIs11 (0x508940)"},
     {0x005082E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_PackedPosition, "game::ai::ObjectPackedPosition (0x5082E0)"},

@@ -12,11 +12,11 @@
  * The sync trace ring is read through util::CTraceRing (CTraceRing.cpp), the AI random counter through AIRandom().
  */
 #include "s4.h"
-#include "game/ai/CAIEcoSectorAIEx.hpp"
+#include "game/ai/sectors/CAIEcoSectorAIEx.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "util/CTraceRing.hpp"
 
-using game::ai::CAIEcoSectorAIEx;
+using game::ai::sectors::CAIEcoSectorAIEx;
 
 namespace {
 
@@ -63,7 +63,7 @@ int32_t *PoolNode(int32_t n)
 
 } /* namespace */
 
-namespace game::ai {
+namespace game::ai::sectors {
 
 /* 0x507DA0 (ret 4): slot 0, the deleting destructor. The object's body runs, then its slot is put back on the free list:
    the index n is (object - base - 4) / 24 (signed); the node gets prev -1 and next = the old head; the old head's +4 is n;
@@ -103,7 +103,7 @@ void CAIEcoSectorAIEx::Execute()
     TraceAfter(AIRandom().counter);
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::sectors */
 
 /* 0x507DA0: thunk to CAIEcoSectorAIEx::DeletingDtor */
 void CC_STDCALL S4R_CAIEcoSectorAIEx_DeletingDtor(CAIEcoSectorAIEx *self)

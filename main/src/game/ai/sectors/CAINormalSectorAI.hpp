@@ -10,7 +10,7 @@
 
 #include "msvc6.h"
 
-namespace game::ai {
+namespace game::ai::sectors {
 class CAINormalSectorAI {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
@@ -33,10 +33,10 @@ public:
 };
 }
 
-static_assert(offsetof(game::ai::CAINormalSectorAI, vptr) == 0x00, "CAINormalSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, vptr) == 0x00, "CAINormalSectorAI layout");
 
 /* hook entry points (the rebuilt code of CAINormalSectorAI.cpp; stdcall with the object and the stream, ret 8) */
-void CC_STDCALL S4R_CAINormalSectorAI_Load(game::ai::CAINormalSectorAI *self, void *stream); /* 0x512E80 (slot 5) */
-void CC_STDCALL S4R_CAINormalSectorAI_Save(game::ai::CAINormalSectorAI *self, void *stream); /* 0x513070 (slot 6) */
+void CC_STDCALL S4R_CAINormalSectorAI_Load(game::ai::sectors::CAINormalSectorAI *self, void *stream); /* 0x512E80 (slot 5) */
+void CC_STDCALL S4R_CAINormalSectorAI_Save(game::ai::sectors::CAINormalSectorAI *self, void *stream); /* 0x513070 (slot 6) */
 
 #endif

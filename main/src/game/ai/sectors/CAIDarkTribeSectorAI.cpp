@@ -15,9 +15,9 @@
  * slot 3, Save through slot 4.
  */
 #include "s4.h"
-#include "game/ai/CAIDarkTribeSectorAI.hpp"
+#include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 
-using game::ai::CAIDarkTribeSectorAI;
+using game::ai::sectors::CAIDarkTribeSectorAI;
 
 namespace {
 
@@ -47,7 +47,7 @@ Fn VtableSlot(void *obj, uint32_t byteOffset)
 
 } /* namespace */
 
-namespace game::ai {
+namespace game::ai::sectors {
 
 /* 0x5116B0 (ret 8): slot 5, Load. The tag, a check (1, 1; not used), the base's Load, the tag 2, the eight sub-objects
    (slot 3), the end tag. */
@@ -91,7 +91,7 @@ void CAIDarkTribeSectorAI::Save(void *stream)
     writeTag(stream, kTagEnd);
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::sectors */
 
 /* 0x5116B0: thunk to CAIDarkTribeSectorAI::Load */
 void CC_STDCALL S4R_CAIDarkTribeSectorAI_Load(CAIDarkTribeSectorAI *self, void *stream)

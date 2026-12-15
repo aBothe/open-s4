@@ -15,9 +15,9 @@
  * (group 1) and slot 3 (group 2); Save through slot 1 (group 1) and slot 4 (group 2).
  */
 #include "s4.h"
-#include "game/ai/CAINormalSectorAI.hpp"
+#include "game/ai/sectors/CAINormalSectorAI.hpp"
 
-using game::ai::CAINormalSectorAI;
+using game::ai::sectors::CAINormalSectorAI;
 
 namespace {
 
@@ -50,7 +50,7 @@ Fn VtableSlot(void *obj, uint32_t byteOffset)
 
 } /* namespace */
 
-namespace game::ai {
+namespace game::ai::sectors {
 
 /* 0x512E80 (ret 8): slot 5, Load. The tag, a check (1, 1; not used), the base's Load, the tag 2, the group 1 sub-objects
    (slot 0), the group 2 sub-objects (slot 3), the end tag. */
@@ -102,7 +102,7 @@ void CAINormalSectorAI::Save(void *stream)
     writeTag(stream, kTagEnd);
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::sectors */
 
 /* 0x512E80: thunk to CAINormalSectorAI::Load */
 void CC_STDCALL S4R_CAINormalSectorAI_Load(CAINormalSectorAI *self, void *stream)

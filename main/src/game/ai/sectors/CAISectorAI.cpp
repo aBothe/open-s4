@@ -18,9 +18,9 @@
  * Save).
  */
 #include "s4.h"
-#include "game/ai/CAISectorAI.hpp"
+#include "game/ai/sectors/CAISectorAI.hpp"
 
-using game::ai::CAISectorAI;
+using game::ai::sectors::CAISectorAI;
 
 namespace {
 
@@ -48,7 +48,7 @@ Fn VtableSlot(void *obj, uint32_t byteOffset)
 
 } /* namespace */
 
-namespace game::ai {
+namespace game::ai::sectors {
 
 /* 0x5101D0 (ret 8): slot 5, Load. The tag, a check (1, 1; its result is not used), the tag 2, the sub-object at +0x08 (slot
    0), a check (0, 15) giving the item count; each item reads a dword and, when it is not negative, loads (slot 0). Then the
@@ -130,12 +130,12 @@ void CAISectorAI::Slot2(uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint
     out[1] = 0x20;
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::sectors */
 
 /* 0x5104E0 (ret 0xC): slot 3. Returns 0; the arguments are not read. */
 #define FUN_005104F0_DtorBody ((void(CC_THISCALL *)(void *))0x005104F0)
 
-namespace game::ai {
+namespace game::ai::sectors {
 
 /* 0x5101B0 (slot 4, ret 4): scalar deleting destructor. Runs the base body 0x5104F0, then frees the object when bit 0 is set */
 CAISectorAI *CAISectorAI::ScalarDtor(uint32_t flags)
@@ -161,7 +161,7 @@ uint32_t CAISectorAI::Slot3(uint32_t a, uint32_t b, uint32_t c)
     return 0;
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::sectors */
 
 /* 0x5101D0: thunk to CAISectorAI::Load */
 void CC_STDCALL S4R_CAISectorAI_Load(CAISectorAI *self, void *stream)
