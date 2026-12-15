@@ -97,7 +97,7 @@ void CAISectorAI::Save(void *stream)
     writeTag(stream, kTagVersion2);
 
     void *sub08 = reinterpret_cast<char *>(this) + 0x08;
-    VtableSlot<ObjectFn>(sub08, 4)(sub08);
+    VtableSlot<PartStreamFn>(sub08, 4)(sub08, stream);
 
     writeDword(stream, kItemCount);
     for (uint32_t i = 0; i < kItemCount; ++i) {
