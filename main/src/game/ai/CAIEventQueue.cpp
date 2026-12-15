@@ -81,13 +81,6 @@ namespace {
 #define FUN_005AFEF6_Delete ((void (CC_CDECL *)(void *))0x005AFEF6)
 
 
-template <typename Fn>
-Fn QueueLoadSlot(void *obj, uint32_t byteOffset)
-{
-    void **vtable = *reinterpret_cast<void ***>(obj);
-    return reinterpret_cast<Fn>(*reinterpret_cast<void **>(reinterpret_cast<char *>(vtable) + byteOffset));
-}
-
 } /* namespace */
 
 namespace game::ai {
