@@ -33,5 +33,6 @@ void CC_STDCALL S4R_CAISectorAI_Load(game::ai::CAISectorAI *self, void *stream);
 void CC_STDCALL S4R_CAISectorAI_Save(game::ai::CAISectorAI *self, void *stream); /* 0x510270 (slot 6) */
 void CC_THISCALL S4R_CAISectorAI_Slot2(game::ai::CAISectorAI *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t *out); /* 0x5104C0 (slot 2, ret 0x14) */
 uint32_t CC_THISCALL S4R_CAISectorAI_Slot3(game::ai::CAISectorAI *self, uint32_t a, uint32_t b, uint32_t c); /* 0x5104E0 (slot 3, ret 0xC) */
+void CC_STDCALL S4R_CAISectorAI_Slot0(void *p); /* 0x510410 (slot 0, ret 4): deleting helper, calls p->vtable[4](1) when p is not null */
 
 #endif

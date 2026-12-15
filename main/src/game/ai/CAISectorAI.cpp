@@ -130,6 +130,13 @@ void CC_THISCALL S4R_CAISectorAI_Slot2(CAISectorAI *self, uint32_t a1, uint32_t 
 }
 
 /* 0x5104E0 (ret 0xC): slot 3. Returns 0; the arguments are not read. */
+/* 0x510410 (slot 0, ret 4): the deleting helper. If the pointer argument is not null, calls its vtable slot 4 with flag 1 */
+void CC_STDCALL S4R_CAISectorAI_Slot0(void *p)
+{
+    if (p)
+        reinterpret_cast<void(CC_THISCALL *)(void *, int32_t)>(VFUNC(p, 4))(p, 1);
+}
+
 uint32_t CC_THISCALL S4R_CAISectorAI_Slot3(CAISectorAI *self, uint32_t a, uint32_t b, uint32_t c)
 {
     (void)self;
