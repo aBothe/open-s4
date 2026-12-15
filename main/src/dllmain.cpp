@@ -2623,7 +2623,7 @@ static const hooks::Hook kHooks[] = {
     {0x00512BD0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentMovingHome_DeletingDtor, "agents::CAIAgentMovingHome deleting destructor"},
     {0x00512BF0, {0xE9, 0xFB, 0x04, 0xFF, 0xFF}, (void *)S4R_CAIAgentMovingHome_DtorBody, "agents::CAIAgentMovingHome destructor body"},
     {0x00506580, {0x83, 0xEC, 0x08, 0x8B, 0x41}, (void *)S4R_CAIAgentMovingHome_Tick, "agents::CAIAgentMovingHome::Tick (slot 1)"},
-    /* CAIAgentRecruitment: the deleting destructor and the body (the tick 0x5066F0 is still original) */
+    /* CAIAgentRecruitment: the deleting destructor, the body and the tick (0x5066F0) */
     {0x005066C0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentRecruitment_DeletingDtor, "agents::CAIAgentRecruitment deleting destructor"},
     {0x005066E0, {0xE9, 0x0B, 0xCA, 0xFF, 0xFF}, (void *)S4R_CAIAgentRecruitment_DtorBody, "agents::CAIAgentRecruitment destructor body"},
     {0x005066F0, {0x83, 0xEC, 0x0C, 0x8B, 0x41}, (void *)S4R_CAIAgentRecruitment_Tick, "agents::CAIAgentRecruitment::Tick (slot 1)"},
@@ -2713,6 +2713,7 @@ static const hooks::Hook kHooks[] = {
     {0x00516630, {0x56, 0x8B, 0xF1, 0xE8, 0x08}, (void *)S4R_CAITaskForceSquad_ClearMembers, "taskforce::CAITaskForceSquad::ClearMembers (slot 7 at 0x516630)"},
     {0x00516650, {0x8B, 0x44, 0x24, 0x0C, 0x53}, (void *)S4R_CAITaskForceSquad_Assign, "taskforce::CAITaskForceSquad::Assign (slot 8 at 0x516650)"},
     {0x005167F0, {0x51, 0x53, 0x56, 0x8B, 0xF1}, (void *)S4R_CAITaskForceSquad_StepState, "taskforce::CAITaskForceSquad::StepState (slot 10 at 0x5167F0)"},
+    {0x00516260, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)S4R_CAITaskForceSquad_RunSubState, "taskforce::CAITaskForceSquad::RunSubState (0x516260)"},
     {0x00508360, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_KindNibbleFlagged, "AIObjectTable::KindNibbleFlagged (0x508360)"},
     {0x00508390, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_Field14, "AIObjectTable::Field14 (0x508390)"},
     {0x00514C50, {0x8B, 0x41, 0x38, 0x8B, 0x54}, (void *)S4R_CAITaskForce_SetObjectFlags, "taskforce::CAITaskForce::SetObjectFlags (0x514C50)"},

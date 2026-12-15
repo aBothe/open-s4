@@ -1,12 +1,13 @@
-/**
+﻿/**
  * @file CAITaskForceSquad.cpp
  * @brief CAITaskForceSquad (namespace game::ai::taskforce): the member counters by kind
  * @details
  *   slot 4 (0x5164E0): the counter of a kind 2..5, else -1; slot 6 (0x5165B0): RemoveChild, then the counter of the
  *   member's kind goes down when the member was removed; slot 7 (0x516630): ClearChildren, then the four counters are 0.
  *   slot 5 (0x516530): AddChild, then the counter of the member's kind goes up when it was linked. Slot 8 (0x516650, Assign)
- *   and slot 10 (0x5167F0, StepState) are rebuilt too. The state function 0x516260 and the test 0x5086A0 are not rebuilt:
- *   they are called at their addresses.
+ *   and slot 10 (0x5167F0, StepState) are rebuilt too, and the state function 0x516260 (RunSubState) that StepState calls.
+ *   The test 0x5086A0, the member value 0x508960 and the other functions of the state machine are not rebuilt: they are
+ *   called at their addresses.
  */
 
 /* game/ai/taskforce/CAITaskForceSquad.cpp - the squad task force's counters and member removal */
@@ -60,9 +61,14 @@ void CAITaskForceSquad::ClearMembers()
         kindCount[i] = 0;
 }
 
-/* the original functions that StepState calls at their addresses (not rebuilt) */
-#define FUN_00516260_State  ((void (CC_THISCALL *)(void *self))0x00516260)
-#define FUN_005086A0_Member ((void (CC_CDECL *)(uint32_t memberId, uint32_t objectId))0x005086A0)
+/* the original functions that the squad's state machine calls at their addresses (not rebuilt) */
+#define FUN_005086A0_Member        ((void (CC_CDECL *)(uint32_t memberId, uint32_t objectId))0x005086A0)
+#define FUN_00508960_MemberValue   ((uint32_t (CC_CDECL *)(uint32_t memberId))0x00508960)
+#define FUN_00515C40_PopTarget     ((void (CC_THISCALL *)(void *self))0x00515C40)
+#define FUN_00515DA0_PartnerTest   ((bool (CC_THISCALL *)(void *self))0x00515DA0)
+#define FUN_00515F40_FirstAtTarget ((bool (CC_THISCALL *)(void *self))0x00515F40)
+#define FUN_00516080_Route         ((bool (CC_THISCALL *)(void *self))0x00516080)
+#define FUN_00516250_NotSix        ((void (CC_THISCALL *)(void *self))0x00516250)
 
 /* vtable slot 11 of a task force (thiscall, one stack argument, ret 4) */
 static void CallSlot11(CAITaskForce *tf, uint32_t value)
@@ -127,11 +133,87 @@ uint8_t CAITaskForceSquad::Assign(uint32_t kind, uint32_t id, uint32_t bits)
     }
 }
 
+/* 0x516260 (thiscall, no arguments, plain ret): the state function. byte34 is set to 8, then the switch on byte35 (the
+   index table at 0x516408 is read directly; values above 0x6A return). The cases (the original's order of the blocks):
+   0 (0x5163CC): SetState(1). 0x64 (0x516288): byte35 = byte36. 0x66 (0x516294): 0x516080 and 0x516250, flag 0x10000 cleared,
+   byte34 0x20, byte35 0x65. 0x68 (0x51636A) and 0x69 (0x51639B), the same test: when field14 of the object (0x508390)
+   lacks bit 0x2000000, byte35 = 0. 0x6A (0x5163B8): when 0x515DA0 is false, byte35 = 0.
+   0x65 (0x5162BB) and the tail (0x5162E2..0x516311): with flag 0x10000 the limit is childCount / 2 and the threshold 0x80,
+   else the limit 0 and the threshold 3. Each member whose 0x508960 value is at least the threshold adds one; the count
+   reaching the limit returns at once (so with the limit 0 the first such member returns). After the walk the flag 0x10000
+   is set. When target[0] equals position50, the queue is cleared (0x515C30) and byte35 = byte36 and return. Else the queue
+   pops (0x515C40); when 0x515F40 is false and 0x516080 is also false, byte35 = byte36 and return; else 0x516250 and
+   byte34 0x20. The walk of 0x516387 (in the 0x68 case) has no effect and is not kept. */
+void CAITaskForceSquad::RunSubState()
+{
+    byte34 = AI_TF_RUN_BYTE34_ENTRY;
+    switch (byte35) {
+    case AI_TF_SUB_0:   /* 0x5163CC */
+        SetState(1);
+        return;
+    case AI_TF_SUB_64:  /* 0x516288 */
+        byte35 = byte36;
+        return;
+    case AI_TF_SUB_65: { /* 0x5162BB and the tail */
+        int32_t limit = 0;
+        int32_t threshold = AI_TF_TAIL_THRESHOLD_NO_FLAG;
+        if ((flags & AI_TF_FLAG_10000) != 0) {
+            limit = childCount / 2;
+            threshold = AI_TF_TAIL_THRESHOLD_FLAG;
+        }
+        int32_t count = 0;
+        for (uint8_t *member = childHead; member != nullptr;
+             member = *reinterpret_cast<uint8_t *const *>(member + AI_TF_CHILD_NEXT_OFF)) {
+            int32_t value = static_cast<int32_t>(FUN_00508960_MemberValue(*reinterpret_cast<const uint16_t *>(member)));
+            if (value < threshold)
+                continue;
+            ++count;
+            if (count >= limit)
+                return;
+        }
+        flags |= AI_TF_FLAG_10000; /* stored before the compare, as the original does */
+        if (target[0] == position50) {
+            S4R_CAITaskForceDerived_ClearTargets_515C30(this);
+            byte35 = byte36;
+            return;
+        }
+        FUN_00515C40_PopTarget(this);
+        if (!FUN_00515F40_FirstAtTarget(this)) {
+            if (!FUN_00516080_Route(this)) {
+                byte35 = byte36;
+                return;
+            }
+        }
+        FUN_00516250_NotSix(this);
+        byte34 = AI_TF_RUN_BYTE34_DONE;
+        return;
+    }
+    case AI_TF_SUB_66:  /* 0x516294 */
+        FUN_00516080_Route(this);
+        FUN_00516250_NotSix(this);
+        flags &= ~AI_TF_FLAG_10000; /* read after the calls, as the original does */
+        byte34 = AI_TF_RUN_BYTE34_DONE;
+        byte35 = AI_TF_SUB_65;
+        return;
+    case AI_TF_SUB_68:  /* 0x51636A */
+    case AI_TF_SUB_69:  /* 0x51639B: the same test */
+        if ((game::ai::ObjectField14(objectId) & AI_TF_FIELD14_2000000) == 0)
+            byte35 = 0;
+        return;
+    case AI_TF_SUB_6A:  /* 0x5163B8 */
+        if (!FUN_00515DA0_PartnerTest(this))
+            byte35 = 0;
+        return;
+    default:
+        return;
+    }
+}
+
 /* 0x5167F0 (thiscall, ret 0), vtable slot 10: the state machine by the sub-state byte35. byte34 is set to 1 first. The
    cases 1, 3 and 4 check the object (0x508360 with AI_TF_SLOT10_KIND); cases 1 and 3 pass the object's Dword4C (0x508AB0)
-   to vtable slot 11 and call the state function 0x516260 on success. The cases 0x6B and 0x6C walk the child list (0x5086A0,
-   and the field14 of each member through 0x508390). Every value without a case (0, 5, 7..0x6A, above 0x6C) and case 6 with
-   the state reset call 0x516260 or return as the original does. */
+   to vtable slot 11 and call RunSubState on success. The cases 0x6B and 0x6C walk the child list (0x5086A0, and the field14
+   of each member through 0x508390). Every value without a case (0, 5, 7..0x6A, above 0x6C) and case 6 with the state reset
+   call RunSubState or return as the original does. */
 void CAITaskForceSquad::StepState()
 {
     byte34 = 1;
@@ -146,7 +228,7 @@ void CAITaskForceSquad::StepState()
         CallSlot11(this, S4R_AIObjectTable_Dword4C_508AB0(objectId));
         byte35 = AI_TF_SUB_66;
         byte36 = 2;
-        FUN_00516260_State(this);
+        RunSubState();
         return;
     }
     case AI_TF_SUB_2: /* 0x51684F */
@@ -165,7 +247,7 @@ void CAITaskForceSquad::StepState()
         CallSlot11(this, S4R_AIObjectTable_Dword4C_508AB0(objectId));
         byte35 = AI_TF_SUB_66;
         byte36 = 4;
-        FUN_00516260_State(this);
+        RunSubState();
         return;
     }
     case AI_TF_SUB_4: /* 0x5168CC */
@@ -211,7 +293,7 @@ void CAITaskForceSquad::StepState()
         return;
     }
     default: /* the state function alone */
-        FUN_00516260_State(this);
+        RunSubState();
         return;
     }
 }
@@ -246,4 +328,9 @@ void CC_THISCALL S4R_CAITaskForceSquad_ClearMembers(game::ai::taskforce::CAITask
 void CC_THISCALL S4R_CAITaskForceSquad_StepState(game::ai::taskforce::CAITaskForceSquad *self)
 {
     self->StepState();
+}
+
+void CC_THISCALL S4R_CAITaskForceSquad_RunSubState(game::ai::taskforce::CAITaskForceSquad *self)
+{
+    self->RunSubState();
 }

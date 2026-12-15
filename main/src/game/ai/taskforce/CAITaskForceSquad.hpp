@@ -4,9 +4,10 @@
    and lowered when a member leaves (slot 6).
    Rebuilt here (disassembly): slot 4 (0x5164E0, KindCount), slot 6 (0x5165B0, RemoveMember) and slot 7 (0x516630,
    ClearMembers), slot 5 (0x516530, AddMember: the base add 0x5147B0, then the counter), slot 8 (0x516650, Assign) and
-   slot 10 (0x5167F0, StepState: the state machine by byte35).
-   Not rebuilt: the state function 0x516260 and the RTTI-style test 0x5086A0, which StepState calls at their addresses.
-   The vtable's other slots are the base's.
+   slot 10 (0x5167F0, StepState: the state machine by byte35), and the state function 0x516260 (RunSubState: the switch on
+   byte35 with the shared tail).
+   Not rebuilt, called at their addresses: the RTTI-style test 0x5086A0, the member value 0x508960, the queue pop 0x515C40,
+   the tests 0x515DA0 and 0x515F40, the route 0x516080 and 0x516250. The vtable's other slots are the base's.
    Namespace game::ai::taskforce. */
 #ifndef S4R_CAITASKFORCESQUAD_HPP
 #define S4R_CAITASKFORCESQUAD_HPP
@@ -33,11 +34,28 @@ namespace game::ai::taskforce {
 #define AI_TF_SUB_66            0x66
 #define AI_TF_SUB_6B            0x6B
 #define AI_TF_SUB_6C            0x6C
+/* the further values of byte35 that RunSubState (0x516260) switches on */
+#define AI_TF_SUB_0             0x00
+#define AI_TF_SUB_64            0x64
+#define AI_TF_SUB_65            0x65
+#define AI_TF_SUB_68            0x68
+#define AI_TF_SUB_69            0x69
+#define AI_TF_SUB_6A            0x6A
+/* the state function's own constants: byte34 at entry and after case 0x66; the flag bit 0x10000 of the flags; the
+   threshold of the tail's member count (3 without the flag, 0x80 with it); bit 0x2000000 of the object's field14 */
+#define AI_TF_RUN_BYTE34_ENTRY  0x08
+#define AI_TF_RUN_BYTE34_DONE   0x20
+#define AI_TF_FLAG_10000        0x00010000u
+#define AI_TF_TAIL_THRESHOLD_NO_FLAG 3
+#define AI_TF_TAIL_THRESHOLD_FLAG    0x80
+#define AI_TF_FIELD14_2000000   0x02000000u
 
 class CAITaskForceSquad : public CAITaskForce {
 public:
     /* the base is 0x4C bytes long (its last field, stateStamp, ends there); the counters start at +0x60 */
-    uint8_t unknown4C[0x14];         /* +0x4C: not known (the rest of the base) */
+    uint8_t unknown4C[4];            /* +0x4C: not known */
+    int32_t position50;              /* +0x50: the current position, packed (x << 16 | y); the tail of RunSubState compares it */
+    int32_t target[3];               /* +0x54..+0x5C: the queued targets, packed; -1 when empty (0x515C30 clears them, 0x515C40 pops) */
     int32_t kindCount[AI_TF_SQUAD_KIND_COUNT]; /* +0x60..+0x6C: the members by kind 2..5 */
 
     /* 0x5164E0 (thiscall, one argument (the kind), ret 4): the counter of the kind, -1 when the kind is outside 2..5 */
@@ -63,8 +81,17 @@ public:
        state function 0x516260 on success. The cases 0x6B and 0x6C loop over the child list (0x5086A0 and 0x508390). The other
        values, and 0 and the values above 0x6C, go to 0x516260 alone. */
     void StepState();
+    /* 0x516260 (thiscall, no arguments, plain ret): the state function. byte34 is set to 8, then the switch on byte35 (read
+       directly through the index table at 0x516408, values 0..0x6A). The cases: 0 SetState(1); 0x64 byte35 = byte36; 0x65
+       the tail (member count against the threshold, the target queue, then 0x515C30 or 0x515C40 and 0x515F40, 0x516080,
+       0x516250); 0x66 0x516080 and 0x516250, flag 0x10000 cleared, byte34 0x20, byte35 0x65; 0x68 and 0x69 byte35 = 0 when
+       field14 of the object lacks bit 0x2000000 (0x508390); 0x6A byte35 = 0 when 0x515DA0 is false. Other values return. */
+    void RunSubState();
 };
 
+static_assert(offsetof(CAITaskForceSquad, unknown4C) == 0x4C, "CAITaskForceSquad::unknown4C");
+static_assert(offsetof(CAITaskForceSquad, position50) == 0x50, "CAITaskForceSquad::position50");
+static_assert(offsetof(CAITaskForceSquad, target) == 0x54, "CAITaskForceSquad::target");
 static_assert(offsetof(CAITaskForceSquad, kindCount) == 0x60, "CAITaskForceSquad::kindCount");
 static_assert(sizeof(CAITaskForceSquad) == 0x70, "CAITaskForceSquad size");
 
@@ -77,5 +104,6 @@ uint32_t CC_THISCALL S4R_CAITaskForceSquad_RemoveMember(game::ai::taskforce::CAI
 void CC_THISCALL S4R_CAITaskForceSquad_ClearMembers(game::ai::taskforce::CAITaskForceSquad *self);                   /* 0x516630 (ret 0) */
 uint8_t CC_THISCALL S4R_CAITaskForceSquad_Assign(game::ai::taskforce::CAITaskForceSquad *self, uint32_t kind, uint32_t id, uint32_t bits); /* 0x516650 (ret 0xC) */
 void CC_THISCALL S4R_CAITaskForceSquad_StepState(game::ai::taskforce::CAITaskForceSquad *self);                         /* 0x5167F0 (ret 0) */
+void CC_THISCALL S4R_CAITaskForceSquad_RunSubState(game::ai::taskforce::CAITaskForceSquad *self);                       /* 0x516260 (ret 0) */
 
 #endif

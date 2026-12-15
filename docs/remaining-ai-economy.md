@@ -32,7 +32,7 @@ Milestones, one commit each, all on main and pushed to origin/main:
 Status of the CAIDarkTribe vtable (0x5F5790): slot 0 and its teardown 0x4FECF0 (hooked), slot 2 (ported), slot 6 (ported);
 slots 3 (0x4FF320) and 4 (0x4FF3B0) are hooked (in dllmain.cpp; their notes are in the (d) section of the first round); slot 1 (0x4FEEF0) is blocked on 0x500700; slot 5 (0x4FF3E0) needs the EventEngine layout.
 Slot 10 (0x516DD0) is blocked on 0x5081A0 (a message class with an unknown layout), 0x516260 (a state machine with a jump
-table) and 0x51D380 (a per-cell search). The sibling functions 0x51CC30 and 0x51CDB0 are separate and not ported.
+table, now rebuilt as CAITaskForceSquad::RunSubState and hooked at its address) and 0x51D380 (a per-cell search). The sibling functions 0x51CC30 and 0x51CDB0 are separate and not ported.
 
 Verification gaps that remain open:
 - The seed runs (romans1, dark-test, random map) do not reach CAIDarkTribe, so the CAIDarkTribe ports are checked only by
@@ -78,7 +78,7 @@ remaining-ai-economy (CAIAgentGardeners)".
 - CAIAgentPioneers (vtable 0x5F5D70): rebuilt on 2026-12-15 (`CAIAgentPioneers.cpp`: the deleting destructor, the body and the tick 0x5061A0). Its A/B and branch results are in README.md.
 - CAIEcoSectorAIEx (vtable 0x5F6108): rebuilt on 2026-12-15 (`CAIEcoSectorAIEx.cpp`: the deleting destructor and Execute; the body 0x507BA0 stays original; see README.md).
 - CAIWatchTowers (vtable 0x5F7A48): rebuilt on 2026-12-15 (`CAIWatchTowers.cpp`: all eight virtual slots; the hook entries are checked by checkrets, but no test run reached them; see README.md).
-- CAIAgentRecruitment (vtable 0x5F5D88): the tick (slot 1, 0x5066F0) is a real function. Left out.
+- CAIAgentRecruitment (vtable 0x5F5D88): the tick (slot 1, 0x5066F0) is rebuilt and hooked (CAIAgentRecruitment.cpp; see the Recruitment helpers below).
 - CAIConfigInt (vtable 0x5C5A14): the constructor is 0x431150 (ret 8; the key and the default; it calls the CConfigVar base
   constructor 0x599320, which is S4R_ConfigVarBase_ctor, with section 0x628DAC and the key; the default is stored at +8). The
   deleting destructor is 0x4312E0 (ret 4) and its body 0x431300 stores the base vtable 0x5C5A40. Slots: 0 0x431290 (returns
