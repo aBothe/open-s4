@@ -168,3 +168,50 @@ void CC_THISCALL S4R_CAIShaman_ScanChain(void *self, uint32_t kind, uint32_t key
         obj = AI_SHAMAN_OBJECTS[next];
     }
 }
+
+/*
+ * 0x5144C0 (slot 3, thiscall with three stack arguments, ret 0xC; `self` unused): searches the hex ring of offsets around
+ * (*xp, *yp) for a cell whose object is of type 0x20 with a word at +0xC in 0xD1..0xFF whose dispatch byte (0x5145B8) is 0.
+ * The offsets are the pairs at 0x66E6EC (4 bytes each: dx, dy, ring, index) and the kind selects the count (word at
+ * 0x66E5BE + 4 * kind): the ring 0..count is searched. A cell is in range when both coordinates are below the map width
+ * (0x6829A8, unsigned). The first matching cell is stored into *xp and *yp and its object id is kept; the id is returned
+ * when another in-range cell comes after it, or when the ring is exhausted. Object ids come from the word table at
+ * 0x6829A4 (indexed by y * width + x) and the object table at 0x738A4C.
+ */
+uint32_t CC_THISCALL S4R_CAIShaman_FindNearby(void *self, int32_t *xp, int32_t *yp, uint32_t kind)
+{
+    (void)self;
+    const int8_t *pairs = reinterpret_cast<const int8_t *>(0x0066E6EC);
+    const uint8_t *dispatch = reinterpret_cast<const uint8_t *>(0x005145B8);
+    const uint16_t *cellIds = *reinterpret_cast<const uint16_t *const *>(0x006829A4);
+    uint8_t *const *objects = reinterpret_cast<uint8_t *const *>(0x00738A4C);
+
+    int32_t x0 = *xp;
+    int32_t y0 = *yp;
+    uint32_t count = *reinterpret_cast<const uint16_t *>(0x0066E5BE + 4 * kind);
+    uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
+    uint32_t found = 0;
+
+    for (uint32_t k = 0; k <= count; ++k) {
+        int32_t nx = x0 + pairs[4 * k];
+        int32_t ny = y0 + pairs[4 * k + 1];
+        if (!(static_cast<uint32_t>(nx) < width && static_cast<uint32_t>(ny) < width))
+            continue;
+        if (found != 0)
+            return found;
+
+        uint32_t id = cellIds[ny * width + nx];
+        uint8_t *obj = objects[id];
+        if (obj == nullptr || obj[0xA] != 0x20)
+            continue;
+
+        uint32_t t = static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(obj + 0xC)) - 0xD1;
+        if (t > 0x2E || dispatch[t] != 0)
+            continue;
+
+        found = id;
+        *xp = nx;
+        *yp = ny;
+    }
+    return found;
+}
