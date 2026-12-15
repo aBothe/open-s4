@@ -95,6 +95,7 @@ game::ai::CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtorAlt2(game::ai::
 void CC_THISCALL S4R_CAITaskForce_SetState37(game::ai::CAITaskForce *self, uint32_t v);       /* 0x5167D0 (thiscall, one stack argument, ret 4) */
 void CC_THISCALL S4R_CAITaskForce_SetFlag2000(game::ai::CAITaskForce *self);                       /* 0x514A80 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAITaskForce_SetObjectDword40(game::ai::CAITaskForce *self);                  /* 0x5149D0 (thiscall, ret 0) */
+uint8_t CC_THISCALL S4R_CAITaskForce_FirstMemberPosition(game::ai::CAITaskForce *self, uint32_t *xOut, int32_t *yOut); /* 0x514A30 (thiscall, two stack arguments, ret 8) */
 void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(game::ai::CAITaskForce *self);                                         /* 0x50CB20 (slot 10, ret 0) */
 uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(void *self, uint32_t kind, uint32_t b, uint32_t c); /* 0x516D20 (slot 8, ret 0xC) */
 void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(game::ai::CAITaskForce *self);                                    /* 0x5149B0 (ret 0) */

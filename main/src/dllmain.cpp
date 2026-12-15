@@ -2669,6 +2669,7 @@ static const hooks::Hook kHooks[] = {
     {0x00516C60, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAITaskForceEx_ScalarDtor, "CAITaskForceEx::ScalarDtor (0x00516C60, vtable 0x5F7934)"},
     {0x00516CF0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAITaskForceEx_ScalarDtor, "CAITaskForceEx::ScalarDtor (0x00516CF0, vtable 0x5F7880)"},
     {0x00516C90, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAITaskForceEx_ScalarDtor, "CAITaskForceEx::ScalarDtor (0x00516C90, vtable 0x5F78F8)"},
+    {0x00514A30, {0x8B, 0x49, 0x10, 0x85, 0xC9}, (void *)S4R_CAITaskForce_FirstMemberPosition, "CAITaskForce::FirstMemberPosition (0x514A30)"},
     {0x0050CB20, {0xC3, 0x90, 0x90, 0x90, 0x90}, (void *)S4R_CAITaskForceReservoir_Slot10, "CAITaskForceReservoir::Slot10 (0x50CB20)"},
     {0x005167D0, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CAITaskForce_SetState37, "CAITaskForce::SetState37 (0x5167D0)"},
     {0x00514A80, {0x8B, 0x41, 0x38, 0x80, 0xCC}, (void *)S4R_CAITaskForce_SetFlag2000, "CAITaskForce::SetFlag2000 (0x514A80)"},

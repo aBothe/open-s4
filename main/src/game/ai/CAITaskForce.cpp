@@ -215,6 +215,25 @@ void CC_THISCALL S4R_CAITaskForce_SetObjectDword40(CAITaskForce *self)
     *reinterpret_cast<uint32_t *>(o + 0x38) = flags;
 }
 
+/* 0x514A30 (thiscall, two stack arguments, ret 8): the first member's id at +0x10 gives its packed position; the x
+   (low word) goes to the first output and the y (high word, signed) to the second, returns true. With no member both
+   outputs are -1 and the result is false. */
+uint8_t CC_THISCALL S4R_CAITaskForce_FirstMemberPosition(CAITaskForce *self, uint32_t *xOut, int32_t *yOut)
+{
+    uint8_t *o = reinterpret_cast<uint8_t *>(self);
+    uint8_t *member = *reinterpret_cast<uint8_t **>(o + 0x10);
+    if (!member) {
+        *xOut = 0xFFFFFFFFu;
+        *yOut = -1;
+        return 0;
+    }
+    uint32_t id = *reinterpret_cast<uint16_t *>(member);
+    uint32_t packed = game::ai::ObjectPackedPosition(id);
+    *xOut = packed & 0xFFFFu;
+    *yOut = static_cast<int32_t>(packed) >> 16;
+    return 1;
+}
+
 /* 0x514750 (slot 3, ret 0): if (this) this->vtable[2](1), the scalar destructor that frees it */
 void CC_THISCALL S4R_CAITaskForce_Delete(CAITaskForce *self) {
     if (!self)
