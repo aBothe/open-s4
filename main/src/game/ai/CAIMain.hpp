@@ -39,6 +39,14 @@ public:
     bool IsActive();                                 /* 0x50AF30 (slot 4): the active flag at +4 */
     void CreatePlayer(int player, io::stream::CMemStream *arg);        /* 0x50AF80 (creator, not a slot): makes the object of a player (arg: the load stream or 0) */
     void Event(int type, int a, int b, int c);       /* slot 11 (0x50B0F0, rebuilt): the event call of the GUI and the eco sectors */
+    /* slot 12 (0x50B3C0, ret 4): forwards word 11 (+0x2C) of the record of player p to 0x5096A0 (cdecl, player and value).
+     * The record is the dword at 0x805F50 + p * 0x17C (AIConstants.hpp). Static: it does not use this. */
+    static void ForwardPlayerRecordField(int player);
+    /* slot 13 (0x50B3F0, ret 4): the static object of a kind code: kind 0x1D gives 0x7D8FA8, 0x20 gives 0x7D8F98, 0x34 gives
+     * 0x7D8968, 0x35 gives 0x7D8FC8, 0x36 gives 0x7D8FB8, every other kind gives null. Static. */
+    static void *GlobalForKind(int kind);
+    /* slot 14 (0x50B470, ret 4): a no-op with one argument. Static. */
+    static void NoOpSlot14(int arg);
 
     const void *vtable;                              /* +0x00: 0x5F6628 (set by the constructor) */
     uint8_t     active;                              /* +0x04: the manager is running (set by Start, cleared by Stop) */
@@ -83,6 +91,9 @@ void CC_THISCALL S4R_CAIMain_RemoveAllPlayers(game::ai::CAIMain *self);       /*
 bool CC_THISCALL S4R_CAIMain_HasPlayer(game::ai::CAIMain *self, int player);  /* 0x50B0C0 (slot 10) */
 void CC_THISCALL S4R_CAIMain_CreatePlayer(game::ai::CAIMain *self, int player, io::stream::CMemStream *arg); /* 0x50AF80 */
 void CC_THISCALL S4R_CAIMain_Event(game::ai::CAIMain *self, int type, int a, int b, int c); /* 0x50B0F0 (slot 11) */
+void CC_THISCALL S4R_CAIMain_ForwardPlayerRecordField(game::ai::CAIMain *self, int player); /* 0x50B3C0 (slot 12) */
+void *CC_THISCALL S4R_CAIMain_GlobalForKind(game::ai::CAIMain *self, int kind);           /* 0x50B3F0 (slot 13) */
+void CC_THISCALL S4R_CAIMain_NoOpSlot14(game::ai::CAIMain *self, int arg);                /* 0x50B470 (slot 14) */
 void CC_STDCALL S4R_CAIMain_Load(game::ai::CAIMain *self, io::stream::CMemStream *stream);                  /* 0x50B240 (slot 0, ret 8; CAIMain_Save.cpp) */
 void CC_STDCALL S4R_CAIMain_Save(game::ai::CAIMain *self, io::stream::CMemStream *stream);                  /* 0x50B320 (slot 1, ret 8; CAIMain_Save.cpp) */
 

@@ -353,3 +353,57 @@ void CC_THISCALL S4R_CAIMain_Event(CAIMain *self, int type, int a, int b, int c)
 {
     self->Event(type, a, b, c);
 }
+
+/* 0x50B3C0 (slot 12): the record P of the player (a dword at 0x805F50 + player * 0x17C, AI_PLAYER_RECORD_TABLE); its word 11
+ * (+0x2C) and the player go to 0x5096A0 (cdecl, two arguments: player, value). The field is not named yet. */
+void CAIMain::ForwardPlayerRecordField(int player)
+{
+    const uint32_t index = static_cast<uint32_t>(player);
+    const uint32_t *record = reinterpret_cast<const uint32_t *>(
+        *reinterpret_cast<const uint32_t *>(AI_PLAYER_RECORD_TABLE + index * AI_PLAYER_RECORD_STRIDE));
+    const uint32_t value = record[11];
+    reinterpret_cast<void (CC_CDECL *)(uint32_t, uint32_t)>(0x005096A0)(index, value);
+}
+
+/* 0x50B3F0 (slot 13): the kind code (kind - 0x1D, at most 0x19) selects one of five static objects through the byte table
+ * 0,5,5,1,5,...,2,3,4 and the jump table (0x50B438): code 0 gives 0x7D8FA8, 1 gives 0x7D8F98, 2 gives 0x7D8968, 3 gives 0x7D8FC8,
+ * 4 gives 0x7D8FB8; code 5 and every kind outside the table give null. */
+void *CAIMain::GlobalForKind(int kind)
+{
+    static const uint8_t kCodeOfKind[26] = {0, 5, 5, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 2, 3, 4};
+    static const uintptr_t kObjects[5] = {0x007D8FA8, 0x007D8F98, 0x007D8968, 0x007D8FC8, 0x007D8FB8};
+    const uint32_t index = static_cast<uint32_t>(kind) - 0x1D;
+    if (index > 0x19)
+        return nullptr;
+    const uint8_t code = kCodeOfKind[index];
+    return code < 5 ? reinterpret_cast<void *>(kObjects[code]) : nullptr;
+}
+
+/* 0x50B470 (slot 14): ret 4, no body. */
+void CAIMain::NoOpSlot14(int arg)
+{
+    (void)arg;
+}
+
+void CC_THISCALL S4R_CAIMain_ForwardPlayerRecordField(CAIMain *self, int player)
+{
+    (void)self;
+    CAIMain::ForwardPlayerRecordField(player);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+}
+
+void *CC_THISCALL S4R_CAIMain_GlobalForKind(CAIMain *self, int kind)
+{
+    (void)self;
+    void *r = CAIMain::GlobalForKind(kind);
+    __asm__ __volatile__("" ::: "memory");
+    return r;
+}
+
+void CC_THISCALL S4R_CAIMain_NoOpSlot14(CAIMain *self, int arg)
+{
+    (void)self;
+    CAIMain::NoOpSlot14(arg);
+    __asm__ __volatile__("" ::: "memory");
+}
