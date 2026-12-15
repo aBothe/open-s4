@@ -331,6 +331,7 @@
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
 #include "util/CTraceRing.hpp"
+#include "util/Adler32.hpp"
 #include "game/CPlayerGameData.hpp"
 #include "game/CStatisticArchive.hpp"
 #include "util/CBBObject.hpp"
@@ -1484,6 +1485,8 @@ static const hooks::Hook kHooks[] = {
     {0x004781C0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_DequeIteratorInit, "msvc6::DequeIterator::Init (0x4781C0)"},
     {0x00478260, {0x8B, 0x4C, 0x24, 0x04, 0x8B}, (void *)S4R_DequeCopyRange, "msvc6::DequeCopyRange (0x478260)"},
     {0x00476070, {0x83, 0xEC, 0x14, 0x8B, 0x44}, (void *)S4R_CMapObjectMgr_Kill, "CMapObjectMgr::Kill"},
+    {0x00476470, {0x81, 0xEC, 0xA4, 0x08, 0x00}, (void *)S4R_CMapObjectMgr_LogicUpdate, "CMapObjectMgr::LogicUpdate"},
+    {0x0058A740, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_Adler32, "util::Adler32"},
     {0x004767E0, {0x51, 0x53, 0x55, 0x8B, 0x6C}, (void *)S4R_CMapObjectMgr_RegisterForLogicUpdate, "CMapObjectMgr::RegisterForLogicUpdate"},
     {0x00477F00, {0x83, 0xEC, 0x0C, 0x53, 0x56}, (void *)S4R_DequeBuyFront, "msvc6::DequeRecord::BuyFront"},
     {0x00462CA0, {0x51, 0x53, 0x56, 0x57, 0x33}, (void *)S4R_ReleaseFlaggedRecords, "game::ReleaseFlaggedRecords (0x462CA0)", true},

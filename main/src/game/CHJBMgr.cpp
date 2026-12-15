@@ -17,6 +17,7 @@
 using io::CFile;
 using msvc6::CatchAllFrame;
 #include "game/CHJBMgr.hpp"
+#include "util/Adler32.hpp"
 using game::simulation::CHJBMgr;
 
 #define g_numPlayers   GAME_VAR(int, 0x007D207C)
@@ -28,7 +29,6 @@ using game::simulation::CHJBMgr;
 #define g_pFileSystem  GAME_VAR(void *, 0x0065380C)
 #define PLAYER_TYPE(p) (*(int *)(0x007D19B8 + 0x30 * (p) + 0x20))
 #define FUN_0057c880_NetGame_Send ((void (CC_THISCALL *)(void *, int, int, int, int))0x0057C880)
-#define FUN_0058a740_Adler32      ((unsigned (CC_STDCALL *)(const void *, unsigned, unsigned))0x0058A740)
 
 static_assert(offsetof(CHJBMgr, votes) == 8, "CHJBMgr layout");
 
@@ -179,7 +179,7 @@ bool CHJBMgr::CheckDataFile()
         S4R_CFile_Seek(&f, 0x400000, 0, FILE_H, 0);
         S4R_CFile_Read(&f, buf, 1, 0x4000, FILE_H, 0);
         S4R_CFile_Close(&f, FILE_H, 0);
-        if (FUN_0058a740_Adler32(buf, 0x4000, 1) != 0xB2E8003Au)
+        if (util::Adler32(buf, 0x4000, 1) != 0xB2E8003Au)
             ok = false;
         CatchAll_End(frame);
     } else {

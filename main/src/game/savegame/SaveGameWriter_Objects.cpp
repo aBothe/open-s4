@@ -45,6 +45,7 @@
 #include "game/CObjectView.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CObjectList.hpp"
+#include "game/CMapObjectMgr.hpp"
 
 namespace game {
 namespace savegame {
@@ -293,7 +294,7 @@ void SaveGameWriter::SaveMapObjects(void *manager)
     BlockInt(s, game::simulation::CObjectList::LastId());
     BlockInt(s, game::simulation::CObjectList::PeakId());
     BlockInt(s, game::simulation::CObjectList::NextSerial());
-    BlockUint(s, GAME_VAR(uint32_t, 0x0062C980));
+    BlockUint(s, game::simulation::CMapObjectMgr::LogicCrc());
     BlockUint(s, *(uint32_t *)((char *)manager + 0x10));
     BlockUint(s, 0x20);
     WriteDequeRecords(s, *(const char *const *)((char *)manager + 0x04));

@@ -12,15 +12,24 @@ class CMapObjectMgr {
 public:
     uint32_t pad00;                              /* +0x00: not read by the rebuilt code */
     /* +0x04: the logic update lists, 0x20 deque records of 0x30 bytes (uint16 object ids), one per tick of a 32 tick ring.
-       0x476470 (original) runs the list of the tick. */
+       LogicUpdate (0x476470) runs the list of the tick. */
     msvc6::DequeRecord<uint16_t> *updateLists;
     uint8_t  pad08[0x10 - 0x08];
     int32_t  currentSlot;                        /* +0x10: the list of the current tick */
     uint8_t  pad14[0x18 - 0x14];
     msvc6::DequeRecord<uint16_t> *killedLists;   /* +0x18: 0x20 more lists: Kill puts the id on the one before currentSlot */
 
+    /* the sync checksum of the logic: the Adler-32 that LogicUpdate continues every tick (sent with event 0xFA6, saved
+       with the objects) */
+    static unsigned &LogicCrc() { return *reinterpret_cast<unsigned *>(0x0062C980); }
+
     /* the object: the pointer stored at 0xA32A2C */
     static CMapObjectMgr *Current() { return *reinterpret_cast<CMapObjectMgr **>(0x00A32A2C); }
+
+    /* 0x476470 (thiscall, no arguments; ret 0): one tick of the objects: the checksum over the tick's update list and the
+       32 list sizes, each object of the list taken off the front and run through its virtual slot 25, the objects of the
+       killed list of the tick deleted (CObjectList::Delete), currentSlot advanced. CMapObjectMgr_LogicUpdate.cpp */
+    void LogicUpdate();
 
     /* 0x4767E0 (thiscall, two stack arguments: the delta in ticks and the id; ret 8): the object is put on the update list
        delta ticks after currentSlot (delta clamped to 1..31), after leaving the list it was on unless that is the current
@@ -45,6 +54,9 @@ public:
 static_assert(offsetof(game::simulation::CMapObjectMgr, updateLists) == 0x04, "CMapObjectMgr::updateLists");
 static_assert(offsetof(game::simulation::CMapObjectMgr, currentSlot) == 0x10, "CMapObjectMgr::currentSlot");
 static_assert(offsetof(game::simulation::CMapObjectMgr, killedLists) == 0x18, "CMapObjectMgr::killedLists");
+
+/* the hook entry for 0x476470 (thiscall; ret 0) */
+void CC_THISCALL S4R_CMapObjectMgr_LogicUpdate(game::simulation::CMapObjectMgr *self);
 
 /* the hook entry for 0x4767E0 (thiscall; ret 8) */
 int CC_THISCALL S4R_CMapObjectMgr_RegisterForLogicUpdate(game::simulation::CMapObjectMgr *self, int delta, int id);

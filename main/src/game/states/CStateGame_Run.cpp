@@ -26,6 +26,7 @@
 #include "game/net/CGameHost.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/CGameType.hpp"
+#include "game/CMapObjectMgr.hpp"
 #include "game/states/CStateGame.hpp"
 #include "game/CStatistic.hpp"
 #include "game/CTextMsgHandler.hpp"
@@ -288,7 +289,6 @@ void CStateGame::OnGameEnd()
 #define g_pGameClock            GAME_VAR(char *, 0x00A32A04)   /* +0x20 current tick, +0x24 from 0x57A2E0 */
 #define g_currentTick           GAME_VAR(unsigned, 0x00A329FC)
 #define g_syncPlayerMask        GAME_VAR(unsigned, 0x0066480C) /* tested against the event engine's target handle */
-#define g_value_62C980          GAME_VAR(unsigned, 0x0062C980) /* sent with event 0xFA6 */
 
 #define FUN_0057cb40_Session_Poll    ((void (CC_THISCALL *)(void *))0x0057CB40)
 #define FUN_00579640_TickReady       ((uint8_t (CC_THISCALL *)(void *, int))0x00579640)
@@ -438,7 +438,7 @@ bool CStateGame::Run()
                             }
                         }
                         if (low == 0 && !(g_syncPlayerMask & EventTarget())) {
-                            CEvn_Logic ev(CMD_SYNC_FA6, g_value_62C980, (uint8_t)::game::PlayerTable::Get().LocalPlayer());
+                            CEvn_Logic ev(CMD_SYNC_FA6, ::game::simulation::CMapObjectMgr::LogicCrc(), (uint8_t)::game::PlayerTable::Get().LocalPlayer());
                             FUN_0057c980_Session_Send(g_pNetGame, &ev);
                         }
                     }

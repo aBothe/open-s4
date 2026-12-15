@@ -28,6 +28,7 @@
 #include "game/states/CStateGame.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/CObjectList.hpp"
+#include "game/CMapObjectMgr.hpp"
 
 using game::simulation::CObjectList;
 using game::CGameType;
@@ -58,7 +59,6 @@ using game::simulation::CLogic;
 
 #define FUN_004b02f0                 ((void (CC_THISCALL *)(void *))0x004B02F0)
 #define FUN_004aaa80_Selection_Update ((void (CC_THISCALL *)(void *))0x004AAA80)
-#define FUN_00476470                 ((void (CC_THISCALL *)(void *))0x00476470)
 #define FUN_004ba360_Statistic       ((void (CC_THISCALL *)(void *))0x004BA360)
 #define FUN_004a0920_EcoSector       game::ecosector::S4R_SectorTable_0x4a0920 /* 0x4A0920 */
 #define FUN_004a0940_EcoSector       game::ecosector::S4R_SectorTable_0x4a0940 /* 0x4A0940 */
@@ -276,7 +276,7 @@ void CLogic::Update()
     if (!g_playerActive(::game::PlayerTable::Get().LocalPlayer()) && g_selectionBegin && (g_selectionEnd - g_selectionBegin) != 0)
         FUN_004b02f0(g_selection);
     FUN_004aaa80_Selection_Update(g_selection);
-    FUN_00476470(GAME_VAR(void *, 0x00A32A2C));
+    game::simulation::CMapObjectMgr::Current()->LogicUpdate();
 
     /* two callbacks and the statistics every 16 ticks (phase 14), the eco sectors in phase 15 */
     unsigned phase = *(unsigned *)(g_pGameClock + 0x20) & 0x0F;
