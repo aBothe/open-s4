@@ -8,10 +8,10 @@
 /* game/ai/CAIEntityInfoTower.cpp - CAIEntityInfoTower: the factory (0x507F50), the constructor (0x507FB0) and the scalar
    deleting destructor (0x507FD0) of the tower entity info */
 #include "s4.h"
-#include "game/ai/CAIEntityInfoEx.hpp"
-#include "game/ai/CAIEntityInfoTower.hpp"
+#include "game/ai/entities/CAIEntityInfoEx.hpp"
+#include "game/ai/entities/CAIEntityInfoTower.hpp"
 
-namespace game::ai {
+namespace game::ai::entities {
 
 /* 0x507FB0: mov eax, ecx; clear kind (+4) and the dwords +8, +0xC, +0x10; mov [eax], 0x5F61F4; returns this */
 CAIEntityInfoTower *CAIEntityInfoTower::Construct() {
@@ -41,19 +41,19 @@ CAIEntityInfoTower *CAIEntityInfoTower::Create(uint32_t infoKind) {
     return static_cast<CAIEntityInfoTower *>(memory)->Construct();
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::entities */
 
 /* 0x507F50 (cdecl) */
-game::ai::CAIEntityInfoTower *CC_CDECL S4R_CAIEntityInfoTower_Create(uint32_t infoKind) {
-    return game::ai::CAIEntityInfoTower::Create(infoKind);
+game::ai::entities::CAIEntityInfoTower *CC_CDECL S4R_CAIEntityInfoTower_Create(uint32_t infoKind) {
+    return game::ai::entities::CAIEntityInfoTower::Create(infoKind);
 }
 
 /* 0x507FB0 */
-game::ai::CAIEntityInfoTower *CC_THISCALL S4R_CAIEntityInfoTower_Construct(game::ai::CAIEntityInfoTower *self) {
+game::ai::entities::CAIEntityInfoTower *CC_THISCALL S4R_CAIEntityInfoTower_Construct(game::ai::entities::CAIEntityInfoTower *self) {
     return self->Construct();
 }
 
 /* 0x507FD0 */
-game::ai::CAIEntityInfoTower *CC_THISCALL S4R_CAIEntityInfoTower_ScalarDtor(game::ai::CAIEntityInfoTower *self, uint32_t flags) {
+game::ai::entities::CAIEntityInfoTower *CC_THISCALL S4R_CAIEntityInfoTower_ScalarDtor(game::ai::entities::CAIEntityInfoTower *self, uint32_t flags) {
     return self->ScalarDtor(flags);
 }

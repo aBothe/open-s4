@@ -16,9 +16,9 @@
  *   0x518000  update of one entry (ecx = entry); returns its flags (bit 1 of the result: the callback is due)
  */
 #include "s4.h"
-#include "game/ai/CAIWatchTowers.hpp"
+#include "game/ai/entities/CAIWatchTowers.hpp"
 
-using game::ai::CAIWatchTowers;
+using game::ai::entities::CAIWatchTowers;
 
 namespace {
 
@@ -41,7 +41,7 @@ uint8_t *EntryAt(CAIWatchTowers *self, uint32_t index)
 
 } /* namespace */
 
-namespace game::ai {
+namespace game::ai::entities {
 
 /* 0x518180 (ret 0): slot 0, Init. Resets the entry array, then the flag, used, top and the cursor and counter. */
 void CAIWatchTowers::Init()
@@ -120,7 +120,7 @@ void CAIWatchTowers::UpdateEntries()
     }
 }
 
-} /* namespace game::ai */
+} /* namespace game::ai::entities */
 
 /* 0x518180: thunk to CAIWatchTowers::Init */
 void CC_THISCALL S4R_CAIWatchTowers_Init(CAIWatchTowers *self)

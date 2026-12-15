@@ -16,9 +16,9 @@
 #define S4R_CAIENTITYINFOTOWER_HPP
 
 #include "msvc6.h"
-#include "game/ai/CAIEntityInfoEx.hpp"
+#include "game/ai/entities/CAIEntityInfoEx.hpp"
 
-namespace game::ai {
+namespace game::ai::entities {
 
 #define VTBL_CAIEntityInfoTower  ((const void *)0x005F61F4)
 
@@ -41,20 +41,20 @@ public:
     static CAIEntityInfoTower *Create(uint32_t infoKind);
 };
 
-} /* namespace game::ai */
+} /* namespace game::ai::entities */
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
-static_assert(sizeof(game::ai::CAIEntityInfoTower) == 0x14, "CAIEntityInfoTower is 0x14 bytes");
-static_assert(offsetof(game::ai::CAIEntityInfoTower, kind) == 0x04, "CAIEntityInfoTower::kind");
-static_assert(offsetof(game::ai::CAIEntityInfoTower, field08) == 0x08, "CAIEntityInfoTower::field08");
-static_assert(offsetof(game::ai::CAIEntityInfoTower, field0C) == 0x0C, "CAIEntityInfoTower::field0C");
-static_assert(offsetof(game::ai::CAIEntityInfoTower, field10) == 0x10, "CAIEntityInfoTower::field10");
+static_assert(sizeof(game::ai::entities::CAIEntityInfoTower) == 0x14, "CAIEntityInfoTower is 0x14 bytes");
+static_assert(offsetof(game::ai::entities::CAIEntityInfoTower, kind) == 0x04, "CAIEntityInfoTower::kind");
+static_assert(offsetof(game::ai::entities::CAIEntityInfoTower, field08) == 0x08, "CAIEntityInfoTower::field08");
+static_assert(offsetof(game::ai::entities::CAIEntityInfoTower, field0C) == 0x0C, "CAIEntityInfoTower::field0C");
+static_assert(offsetof(game::ai::entities::CAIEntityInfoTower, field10) == 0x10, "CAIEntityInfoTower::field10");
 #pragma clang diagnostic pop
 
 /* hook entry points (CAIEntityInfoTower.cpp) */
-game::ai::CAIEntityInfoTower *CC_CDECL S4R_CAIEntityInfoTower_Create(uint32_t infoKind);                             /* 0x507F50 (ret 0) */
-game::ai::CAIEntityInfoTower *CC_THISCALL S4R_CAIEntityInfoTower_Construct(game::ai::CAIEntityInfoTower *self);     /* 0x507FB0 (ret 0) */
-game::ai::CAIEntityInfoTower *CC_THISCALL S4R_CAIEntityInfoTower_ScalarDtor(game::ai::CAIEntityInfoTower *self, uint32_t flags); /* 0x507FD0 (slot 0, ret 4) */
+game::ai::entities::CAIEntityInfoTower *CC_CDECL S4R_CAIEntityInfoTower_Create(uint32_t infoKind);                             /* 0x507F50 (ret 0) */
+game::ai::entities::CAIEntityInfoTower *CC_THISCALL S4R_CAIEntityInfoTower_Construct(game::ai::entities::CAIEntityInfoTower *self);     /* 0x507FB0 (ret 0) */
+game::ai::entities::CAIEntityInfoTower *CC_THISCALL S4R_CAIEntityInfoTower_ScalarDtor(game::ai::entities::CAIEntityInfoTower *self, uint32_t flags); /* 0x507FD0 (slot 0, ret 4) */
 
 #endif

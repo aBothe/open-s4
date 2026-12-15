@@ -11,7 +11,7 @@
 
 #include "msvc6.h"
 
-namespace game::ai {
+namespace game::ai::entities {
 class CAIWatchTowers {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
@@ -36,22 +36,22 @@ public:
 };
 }
 
-static_assert(offsetof(game::ai::CAIWatchTowers, flag) == 0x04, "CAIWatchTowers layout");
-static_assert(offsetof(game::ai::CAIWatchTowers, used) == 0x08, "CAIWatchTowers layout");
-static_assert(offsetof(game::ai::CAIWatchTowers, top) == 0x0C, "CAIWatchTowers layout");
-static_assert(offsetof(game::ai::CAIWatchTowers, entries) == 0x10, "CAIWatchTowers layout");
-static_assert(offsetof(game::ai::CAIWatchTowers, callback) == 0x330, "CAIWatchTowers layout");
-static_assert(offsetof(game::ai::CAIWatchTowers, cursor) == 0x334, "CAIWatchTowers layout");
-static_assert(offsetof(game::ai::CAIWatchTowers, counter) == 0x338, "CAIWatchTowers layout");
+static_assert(offsetof(game::ai::entities::CAIWatchTowers, flag) == 0x04, "CAIWatchTowers layout");
+static_assert(offsetof(game::ai::entities::CAIWatchTowers, used) == 0x08, "CAIWatchTowers layout");
+static_assert(offsetof(game::ai::entities::CAIWatchTowers, top) == 0x0C, "CAIWatchTowers layout");
+static_assert(offsetof(game::ai::entities::CAIWatchTowers, entries) == 0x10, "CAIWatchTowers layout");
+static_assert(offsetof(game::ai::entities::CAIWatchTowers, callback) == 0x330, "CAIWatchTowers layout");
+static_assert(offsetof(game::ai::entities::CAIWatchTowers, cursor) == 0x334, "CAIWatchTowers layout");
+static_assert(offsetof(game::ai::entities::CAIWatchTowers, counter) == 0x338, "CAIWatchTowers layout");
 
 /* hook entry points (the rebuilt code of CAIWatchTowers.cpp; thiscall, with the stack arguments of each slot) */
-void CC_THISCALL S4R_CAIWatchTowers_Init(game::ai::CAIWatchTowers *self);                                          /* 0x518180 (slot 0, ret 0) */
-void CC_THISCALL S4R_CAIWatchTowers_ClearFlag(game::ai::CAIWatchTowers *self);                                     /* 0x5181B0 (slot 1, ret 0) */
-void CC_THISCALL S4R_CAIWatchTowers_SetCallbackSuppressed(game::ai::CAIWatchTowers *self, uint32_t suppressed);    /* 0x5182C0 (slot 2, ret 4) */
-void CC_THISCALL S4R_CAIWatchTowers_ResetCallback(game::ai::CAIWatchTowers *self);                                 /* 0x5182F0 (slot 3, ret 0) */
-uint32_t CC_THISCALL S4R_CAIWatchTowers_Allocate(game::ai::CAIWatchTowers *self, uint32_t a, uint32_t b, uint32_t c); /* 0x5181C0 (slot 4, ret 0xC) */
-void CC_THISCALL S4R_CAIWatchTowers_Remove(game::ai::CAIWatchTowers *self, uint32_t index);                        /* 0x5181F0 (slot 5, ret 4) */
-void CC_THISCALL S4R_CAIWatchTowers_Tick(game::ai::CAIWatchTowers *self);                                          /* 0x518220 (slot 6, ret 0) */
-void CC_THISCALL S4R_CAIWatchTowers_UpdateEntries(game::ai::CAIWatchTowers *self);                                 /* 0x518280 (slot 7, ret 0) */
+void CC_THISCALL S4R_CAIWatchTowers_Init(game::ai::entities::CAIWatchTowers *self);                                          /* 0x518180 (slot 0, ret 0) */
+void CC_THISCALL S4R_CAIWatchTowers_ClearFlag(game::ai::entities::CAIWatchTowers *self);                                     /* 0x5181B0 (slot 1, ret 0) */
+void CC_THISCALL S4R_CAIWatchTowers_SetCallbackSuppressed(game::ai::entities::CAIWatchTowers *self, uint32_t suppressed);    /* 0x5182C0 (slot 2, ret 4) */
+void CC_THISCALL S4R_CAIWatchTowers_ResetCallback(game::ai::entities::CAIWatchTowers *self);                                 /* 0x5182F0 (slot 3, ret 0) */
+uint32_t CC_THISCALL S4R_CAIWatchTowers_Allocate(game::ai::entities::CAIWatchTowers *self, uint32_t a, uint32_t b, uint32_t c); /* 0x5181C0 (slot 4, ret 0xC) */
+void CC_THISCALL S4R_CAIWatchTowers_Remove(game::ai::entities::CAIWatchTowers *self, uint32_t index);                        /* 0x5181F0 (slot 5, ret 4) */
+void CC_THISCALL S4R_CAIWatchTowers_Tick(game::ai::entities::CAIWatchTowers *self);                                          /* 0x518220 (slot 6, ret 0) */
+void CC_THISCALL S4R_CAIWatchTowers_UpdateEntries(game::ai::entities::CAIWatchTowers *self);                                 /* 0x518280 (slot 7, ret 0) */
 
 #endif

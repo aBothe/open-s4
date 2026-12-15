@@ -10,7 +10,7 @@
 
 #include "msvc6.h"
 
-namespace game::ai {
+namespace game::ai::entities {
 
 #define VTBL_CAIEntityInfoEx  ((const void *)0x005F61FC)
 
@@ -28,10 +28,10 @@ public:
 static_assert(sizeof(CAIEntityInfoEx) == 4, "CAIEntityInfoEx is the vtable pointer only (inferred, see the header comment)");
 static_assert(offsetof(CAIEntityInfoEx, vtable) == 0x00, "CAIEntityInfoEx::vtable");
 
-} /* namespace game::ai */
+} /* namespace game::ai::entities */
 
 /* hook entry points (CAIEntityInfoEx.cpp) */
-void CC_THISCALL S4R_CAIEntityInfoEx_DtorBody(game::ai::CAIEntityInfoEx *self);                                        /* 0x507FF0 (ret 0) */
-game::ai::CAIEntityInfoEx *CC_THISCALL S4R_CAIEntityInfoEx_ScalarDtor(game::ai::CAIEntityInfoEx *self, uint32_t flags); /* 0x508000 (slot 0, ret 4) */
+void CC_THISCALL S4R_CAIEntityInfoEx_DtorBody(game::ai::entities::CAIEntityInfoEx *self);                                        /* 0x507FF0 (ret 0) */
+game::ai::entities::CAIEntityInfoEx *CC_THISCALL S4R_CAIEntityInfoEx_ScalarDtor(game::ai::entities::CAIEntityInfoEx *self, uint32_t flags); /* 0x508000 (slot 0, ret 4) */
 
 #endif

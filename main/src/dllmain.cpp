@@ -140,14 +140,14 @@
 #include "game/info/CInfoRecord.hpp"
 #include "game/info/CPlayerInfo.hpp"
 #include "game/info/CInstallationInfo.hpp"
-#include "game/ai/CAIEntityInfoEx.hpp"
-#include "game/ai/CAIEntityInfoTower.hpp"
+#include "game/ai/entities/CAIEntityInfoEx.hpp"
+#include "game/ai/entities/CAIEntityInfoTower.hpp"
 #include "game/ai/agents/CAIAgentGardeners.hpp"
 #include "game/ai/agents/CAIAgentMovingHome.hpp"
 #include "game/ai/agents/CAIAgentRecruitment.hpp"
 #include "game/ai/agents/CAIAgentGeologists.hpp"
 #include "game/ai/agents/CAIAgentPioneers.hpp"
-#include "game/ai/CAIWatchTowers.hpp"
+#include "game/ai/entities/CAIWatchTowers.hpp"
 #include "game/ai/sectors/CAIEcoSectorAIEx.hpp"
 #include "game/ai/CAIEventQueue.hpp"
 #include "game/ai/CAIGoalCache.hpp"
@@ -1894,11 +1894,11 @@ static const hooks::Hook kHooks[] = {
     {0x004A9430, {0xC7, 0x05, 0x2C, 0x48, 0x79}, (void *)S4R_CWeaponSideBarInfo_Construct, "game::info::CWeaponSideBarInfo::Construct"},
     {0x004A9450, {0xB8, 0x3C, 0x00, 0x00, 0x00}, (void *)S4R_CWeaponSideBarInfo_GetSize, "game::info::CWeaponSideBarInfo::GetSize"},
     /* AI entity info classes (game/ai/CAIEntityInfoEx.cpp, CAIEntityInfoTower.cpp) */
-    {0x00507F50, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CAIEntityInfoTower_Create, "CAIEntityInfoTower::Create"},
-    {0x00507FB0, {0x8B, 0xC1, 0x33, 0xC9, 0x88}, (void *)S4R_CAIEntityInfoTower_Construct, "CAIEntityInfoTower::Construct", true},
-    {0x00507FD0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIEntityInfoTower_ScalarDtor, "CAIEntityInfoTower scalar deleting destructor"},
-    {0x00507FF0, {0xC7, 0x01, 0xFC, 0x61, 0x5F}, (void *)S4R_CAIEntityInfoEx_DtorBody, "CAIEntityInfoEx destructor body", true},
-    {0x00508000, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIEntityInfoEx_ScalarDtor, "CAIEntityInfoEx scalar deleting destructor"},
+    {0x00507F50, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CAIEntityInfoTower_Create, "entities::CAIEntityInfoTower::Create"},
+    {0x00507FB0, {0x8B, 0xC1, 0x33, 0xC9, 0x88}, (void *)S4R_CAIEntityInfoTower_Construct, "entities::CAIEntityInfoTower::Construct", true},
+    {0x00507FD0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIEntityInfoTower_ScalarDtor, "entities::CAIEntityInfoTower scalar deleting destructor"},
+    {0x00507FF0, {0xC7, 0x01, 0xFC, 0x61, 0x5F}, (void *)S4R_CAIEntityInfoEx_DtorBody, "entities::CAIEntityInfoEx destructor body", true},
+    {0x00508000, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIEntityInfoEx_ScalarDtor, "entities::CAIEntityInfoEx scalar deleting destructor"},
     /* CPlayerInfo (game/info/CPlayerInfo.cpp): Load and Save (slots 0 and 1) */
     {0x004F1160, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerInfo_Load, "CPlayerInfo::Load (slot 0)"},
     {0x004F1190, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CPlayerInfo_Save, "CPlayerInfo::Save (slot 1)"},
@@ -2633,14 +2633,14 @@ static const hooks::Hook kHooks[] = {
     {0x00505F60, {0xE9, 0x8B, 0xD1, 0xFF, 0xFF}, (void *)S4R_CAIAgentPioneers_DtorBody, "agents::CAIAgentPioneers destructor body"},
     {0x005061A0, {0x83, 0xEC, 0x28, 0x53, 0x55}, (void *)S4R_CAIAgentPioneers_Tick, "agents::CAIAgentPioneers::Tick (slot 1)"},
     /* CAIWatchTowers: the eight virtual slots (the helpers 0x517FF0, 0x517FD0, 0x518110, 0x518120, 0x518150, 0x5180C0 and 0x518000 stay original) */
-    {0x00518180, {0x56, 0x8B, 0xF1, 0x8D, 0x4E}, (void *)S4R_CAIWatchTowers_Init, "CAIWatchTowers::Init (slot 0)"},
-    {0x005181B0, {0x8A, 0x41, 0x04, 0x84, 0xC0}, (void *)S4R_CAIWatchTowers_ClearFlag, "CAIWatchTowers::ClearFlag (slot 1)"},
-    {0x005182C0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CAIWatchTowers_SetCallbackSuppressed, "CAIWatchTowers::SetCallbackSuppressed (slot 2)"},
-    {0x005182F0, {0xC7, 0x81, 0x30, 0x03, 0x00}, (void *)S4R_CAIWatchTowers_ResetCallback, "CAIWatchTowers::ResetCallback (slot 3)"},
-    {0x005181C0, {0x56, 0x57, 0x8B, 0xF1, 0xE8}, (void *)S4R_CAIWatchTowers_Allocate, "CAIWatchTowers::Allocate (slot 4)"},
-    {0x005181F0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CAIWatchTowers_Remove, "CAIWatchTowers::Remove (slot 5)"},
-    {0x00518220, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CAIWatchTowers_Tick, "CAIWatchTowers::Tick (slot 6)"},
-    {0x00518280, {0x53, 0x8B, 0xD9, 0x57, 0xBF}, (void *)S4R_CAIWatchTowers_UpdateEntries, "CAIWatchTowers::UpdateEntries (slot 7)"},
+    {0x00518180, {0x56, 0x8B, 0xF1, 0x8D, 0x4E}, (void *)S4R_CAIWatchTowers_Init, "entities::CAIWatchTowers::Init (slot 0)"},
+    {0x005181B0, {0x8A, 0x41, 0x04, 0x84, 0xC0}, (void *)S4R_CAIWatchTowers_ClearFlag, "entities::CAIWatchTowers::ClearFlag (slot 1)"},
+    {0x005182C0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CAIWatchTowers_SetCallbackSuppressed, "entities::CAIWatchTowers::SetCallbackSuppressed (slot 2)"},
+    {0x005182F0, {0xC7, 0x81, 0x30, 0x03, 0x00}, (void *)S4R_CAIWatchTowers_ResetCallback, "entities::CAIWatchTowers::ResetCallback (slot 3)"},
+    {0x005181C0, {0x56, 0x57, 0x8B, 0xF1, 0xE8}, (void *)S4R_CAIWatchTowers_Allocate, "entities::CAIWatchTowers::Allocate (slot 4)"},
+    {0x005181F0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CAIWatchTowers_Remove, "entities::CAIWatchTowers::Remove (slot 5)"},
+    {0x00518220, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CAIWatchTowers_Tick, "entities::CAIWatchTowers::Tick (slot 6)"},
+    {0x00518280, {0x53, 0x8B, 0xD9, 0x57, 0xBF}, (void *)S4R_CAIWatchTowers_UpdateEntries, "entities::CAIWatchTowers::UpdateEntries (slot 7)"},
     /* CAIEcoSectorAIEx: the deleting destructor (slot 0) and Execute (slot 1); the body 0x507BA0 and the check 0x509790 stay original */
     {0x00507DA0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_DeletingDtor, "sectors::CAIEcoSectorAIEx deleting destructor (slot 0)"},
     {0x00507C60, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_Execute, "sectors::CAIEcoSectorAIEx::Execute (slot 1)"},
