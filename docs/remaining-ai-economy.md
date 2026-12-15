@@ -52,6 +52,11 @@ remaining-ai-economy (CAIAgentGardeners)".
   4 0x510090, 5 0x431280, 6 0x431270, 7 0x431340, 8 0x431330, 9 0x50ED00 (deleting destructor). Its constructor is inside
   the store near 0x50ECE3, not read. Left out with the same x87 questions as CAIConfigInt.
 - CAIDarkTribe (vtable 0x5F5790): a large owner object (its constructor 0x4FEED0 and the ticks are big). Left out.
+  Decoded in the 2026-12-15 round (not all ported):
+  - Slot 0 (0x4FEED0) is a stdcall delete wrapper (one argument; if non-null: body 0x4FECF0 with the object as this, then delete). The body 0x4FECF0 is 98 instructions with 5 calls; not ported.
+  - Slot 1 (0x4FEEF0) is a stdcall teardown that calls 0x5014D0, 0x500700 and 0x500F30 in that order. 0x5014D0 (79 instructions) is an event post: it has an SEH frame, reads the EventEngine vtables (0x5C10A8, 0x5C10AC), the global 0xA32A10 and 0xA32A38, and calls 0x428AE0 and 0x57C980. Its event path cannot be checked with the seed or specialist runs, so it is left out. 0x500700 (311 instructions, 10 calls) and 0x500F30 (308 instructions, 6 calls) are not decoded.
+  - Slot 6 (0x4FEF10) needs 0x4FFA10 (large), 0x500310 and 0x4FFC90, which are not decoded.
+  - Ported leaves of slot 6: 0x500460, 0x501350, 0x501730 (see README.md).
 - CAIEventQueue (vtable 0x5F6470): partly rebuilt on 2026-12-15 (Front, Save and Load; see README.md).
 - CAIDarkTribeSectorAI (vtable 0x5F7178): Load (slot 5) and Save (slot 6) rebuilt on 2026-12-15 (`CAIDarkTribeSectorAI.cpp`; slots 0 to 4 and 7 to 10 stay original; not run in game).
 - CAINormalSectorAI (vtable 0x5F7324): Load (slot 5) and Save (slot 6) rebuilt on 2026-12-15 (`CAINormalSectorAI.cpp`; slots 0 to 4 and 7 to 10 stay original; not run in game).
