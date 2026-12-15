@@ -127,6 +127,30 @@ void CC_THISCALL S4R_Vector_417E10(void *self, uint32_t a, uint32_t b)
 }
 
 /*
+ * 0x5012D0 (stdcall with three arguments, ret 0xC): the area is read for its bounds, the maximum x at +8 and the maximum y at
+ * +0xC (signed). For each of the six hex neighbours (x + dx, y + dy), in the order of the offset pairs at 0x5F7F68, the cell is
+ * taken when it lies inside the area (0 to the maximum on both axes). Its 42-byte cell record (table at 0x7DB3A8, index
+ * (y << 6) + x) is checked with EntryFlagged (given the area as its first argument, as the original does): when the entry is not
+ * flagged and its byte +0x20 is set, the result is true. Otherwise the search goes on; false when none qualifies.
+ */
+bool CC_STDCALL S4R_CAIDarkTribe_HasMarkedNeighbour_5012D0(void *area, int32_t x, int32_t y)
+{
+    const uint8_t *bounds = static_cast<const uint8_t *>(area);
+    const int32_t maxX = *reinterpret_cast<const int32_t *>(bounds + 8);
+    const int32_t maxY = *reinterpret_cast<const int32_t *>(bounds + 0xC);
+    for (int i = 0; i < 6; ++i) {
+        const int32_t cx = x + *reinterpret_cast<const int32_t *>(0x005F7F68 + 8 * i);
+        const int32_t cy = y + *reinterpret_cast<const int32_t *>(0x005F7F6C + 8 * i);
+        if (cy < 0 || cy > maxY || cx < 0 || cx > maxX)
+            continue;
+        const uint8_t *entry = reinterpret_cast<const uint8_t *>(0x007DB3A8) + 42 * ((cy << 6) + cx);
+        if (!S4R_CAIDarkTribe_EntryFlagged(area, entry) && entry[0x20] != 0)
+            return true;
+    }
+    return false;
+}
+
+/*
  * 0x5013A0 (stdcall with three arguments, ret 0xC; the first argument is not read): counts the six hex neighbours of
  * (x, y) whose cell is on the map (both coordinates below the width at 0x6829A8, unsigned) and has bit 4 set in its cell
  * flag byte (the flag table at 0x681CF0, index = y * width + x). The offsets are the pairs at 0x5F7F68 (x, y), 8 bytes each.

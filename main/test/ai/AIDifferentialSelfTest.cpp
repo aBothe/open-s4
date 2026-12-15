@@ -818,6 +818,55 @@ static int TestAppendRecord500180()
     return mismatches;
 }
 
+/* the neighbour test 0x5012D0 (stdcall, the area, x and y; ret 0xC). Each trial takes a random area (maxima 0 to 63) and a random
+ * centre (0 to 63). One of the six neighbours is set up inside the live cell table (byte +0x20 random, the flag bytes random) so
+ * both outcomes occur; its 42 bytes are saved first and restored after both runs. Both runs must return the same boolean. */
+static int TestHasMarkedNeighbour5012D0()
+{
+    static const uint8_t bytes[5] = {0x53, 0x8B, 0x5C, 0x24, 0x08};
+    using Fn = bool(CC_STDCALL *)(void *, int32_t, int32_t);
+    int mismatches = 0;
+    int trues = 0;
+    for (int t = 0; t < 200; ++t) {
+        int32_t area[6] = {};
+        area[2] = static_cast<int32_t>(NextRandom() % 64u);
+        area[3] = static_cast<int32_t>(NextRandom() % 64u);
+        const int32_t x = static_cast<int32_t>(NextRandom() % 64u);
+        const int32_t y = static_cast<int32_t>(NextRandom() % 64u);
+        const uint32_t k = NextRandom() % 6u;
+        const int32_t tx = x + *reinterpret_cast<const int32_t *>(0x005F7F68 + 8 * k);
+        const int32_t ty = y + *reinterpret_cast<const int32_t *>(0x005F7F6C + 8 * k);
+        const bool inside = tx >= 0 && ty >= 0 && tx <= area[2] && ty <= area[3];
+        uint8_t saved[42] = {};
+        uint8_t *cell = nullptr;
+        if (inside) {
+            cell = reinterpret_cast<uint8_t *>(0x007DB3A8) + 42 * ((ty << 6) + tx);
+            memcpy(saved, cell, sizeof saved);
+            cell[0x20] = static_cast<uint8_t>(NextRandom() % 2u);
+            cell[0x21] = static_cast<uint8_t>(NextRandom() % 2u);
+            cell[0x22] = 0;
+            cell[0x23] = 0;
+            cell[0x27] = static_cast<uint8_t>(NextRandom());
+        }
+        const bool rebuilt = S4R_CAIDarkTribe_HasMarkedNeighbour_5012D0(area, x, y);
+        bool original = false;
+        {
+            OriginalBytes swap(0x005012D0u, bytes);
+            original = reinterpret_cast<Fn>(0x005012D0u)(area, x, y);
+        }
+        if (inside)
+            memcpy(cell, saved, sizeof saved);
+        trues += rebuilt ? 1 : 0;
+        if (rebuilt != original) {
+            if (mismatches++ == 0)
+                S4R_Log("aidiff: 0x5012D0 first mismatch (area %d x %d, at %d %d): rebuilt %d, original %d", (int)area[2],
+                        (int)area[3], (int)x, (int)y, rebuilt ? 1 : 0, original ? 1 : 0);
+        }
+    }
+    S4R_Log("aidiff: 0x5012D0 200 trials, %d mismatches (%d true)", mismatches, trues);
+    return mismatches;
+}
+
 static int TestWrappersAndDerived(int32_t width)
 {
     static const uint8_t b150[5] = {0x8B, 0x44, 0x24, 0x10, 0x8B};
@@ -829,7 +878,7 @@ static int TestWrappersAndDerived(int32_t width)
     static const uint8_t b5B0[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
     static const uint8_t b490[5] = {0x8B, 0x44, 0x24, 0x04, 0x56};
     static const uint8_t b650[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
-    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560() + TestCellWord500330() + TestRecordCount501640() + TestRemoveKeyed500640() + TestRemoveIndex500360() + TestSetRecord5001D0() + TestRemoveRecord500260() + TestAppendRecord500180();
+    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560() + TestCellWord500330() + TestRecordCount501640() + TestRemoveKeyed500640() + TestRemoveIndex500360() + TestSetRecord5001D0() + TestRemoveRecord500260() + TestAppendRecord500180() + TestHasMarkedNeighbour5012D0();
     const WrapperCase wrappers[] = {
         {"0x51D150", 0x0051D150u, b150, S4R_AIMapCell_SearchTable807724_51D150},
         {"0x51D180", 0x0051D180u, b180, S4R_AIMapCell_SearchShiftedBit_51D180},
