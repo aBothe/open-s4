@@ -276,7 +276,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CStringEngine | 5F4DAC | not declared |  | 0 |
 | CStringEngineEx | 5F4DA0 | not declared |  | 0 |
 | CTaskForceWarMachines | 5F7708 | not declared |  | 0 |
-| CTaskForceWarShips | 5F76D4 | not declared |  | 0 |
+| CTaskForceWarShips | 5F76D4 | covered (declared, hooked) | game/ai/taskforce/CTaskForceWarShips.hpp | 1 |
 | CTextMsgHandler | 5F4F04 | covered (declared, hooked) | game/CTextMsgHandler.hpp | 11 |
 | CThiefRole | 5C98C0 | covered (declared, hooked) | game/roles/settlers/CThiefRole.hpp | 16 |
 | CTiling | 5F9210 | declared only | game/map/CTiling.hpp | 0 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 239, declared only 12, not declared 87, of 338 distinct names.
+Totals: covered 240, declared only 12, not declared 86, of 338 distinct names.
