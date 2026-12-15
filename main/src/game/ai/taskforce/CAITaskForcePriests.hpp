@@ -1,11 +1,11 @@
 /* game/ai/taskforce/CAITaskForcePriests.hpp - CAITaskForcePriests (vtable 0x5F7844): the priest task force, derived from
-   CAITaskForce. Its vtable slots 9 (0x516DA0, IsAddEntityOk) and 10 (0x516DD0, not rebuilt yet) are the family's own; the rest
-   are the base's. IsAddEntityOk takes no object (no this): it is a static member. Namespace game::ai::taskforce. */
+   CAITaskForceDerived. Its vtable slot 9 (0x516DA0, IsAddEntityOk) is its own; slot 10
+   (0x516DD0, TimedRetarget) and the rest come from the base. IsAddEntityOk takes no object (no this): it is a static member. Namespace game::ai::taskforce. */
 #ifndef S4R_CAITASKFORCEPRIESTS_HPP
 #define S4R_CAITASKFORCEPRIESTS_HPP
 
 #include "msvc6.h"
-#include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForceDerived.hpp"
 
 namespace game::ai::taskforce {
 
@@ -14,7 +14,7 @@ namespace game::ai::taskforce {
 /* the object kind (the nibble from AIObjectTable) that a priest task force takes */
 #define AI_TF_PRIEST_KIND        6
 
-class CAITaskForcePriests : public CAITaskForce {
+class CAITaskForcePriests : public CAITaskForceDerived {
 public:
     /* 0x516DA0 (vtable slot 9, stdcall, one argument (the entity id), ret 4): true when the entity's kind is a priest (6);
        otherwise it logs "CAITaskForcePriests::IsAddEntityOk(): Entity %i is not a priest!" (0x508FA0) and returns false. */

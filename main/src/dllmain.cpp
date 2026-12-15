@@ -166,6 +166,7 @@
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
 #include "game/ai/taskforce/CAITaskForcePriests.hpp"
+#include "game/ai/taskforce/CAITaskForceDerived.hpp"
 #include "game/ai/taskforce/CAITaskForceReservoir.hpp"
 #include "game/ai/darktribe/CAIShaman.hpp"
 #include "game/ai/darktribe/CAIDarkTribe.hpp"
@@ -2783,6 +2784,7 @@ static const hooks::Hook kHooks[] = {
     {0x00516260, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)S4R_CAITaskForceSquad_RunSubState, "taskforce::CAITaskForceSquad::RunSubState (0x516260)"},
     {0x005179D0, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_CAITaskForceSquad_Tick_5179D0, "taskforce::CAITaskForceSquad::Tick (0x5179D0)"},
     {0x00516DA0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAITaskForcePriests_IsAddEntityOk_516DA0, "taskforce::CAITaskForcePriests::IsAddEntityOk (0x516DA0)"},
+    {0x00516DD0, {0x83, 0xEC, 0x28, 0xA1, 0x50}, (void *)S4R_CAITaskForceDerived_TimedRetarget_516DD0, "taskforce::CAITaskForceDerived::TimedRetarget (0x516DD0)"},
     {0x00508360, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_KindNibbleFlagged, "AIObjectTable::KindNibbleFlagged (0x508360)"},
     {0x00508390, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_Field14, "AIObjectTable::Field14 (0x508390)"},
     {0x00514C50, {0x8B, 0x41, 0x38, 0x8B, 0x54}, (void *)S4R_CAITaskForce_SetObjectFlags, "taskforce::CAITaskForce::SetObjectFlags (0x514C50)"},
