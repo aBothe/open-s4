@@ -88,5 +88,8 @@ uint32_t CC_THISCALL S4R_CAITaskForce_RemoveChild(game::ai::CAITaskForce *self, 
 void CC_THISCALL S4R_CAITaskForce_ClearChildren(game::ai::CAITaskForce *self);                                    /* 0x514940 (slot 7, ret 0) */
 void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(game::ai::CAITaskForce *self);                                    /* 0x5149B0 (ret 0) */
 void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(game::ai::CAITaskForce *tf);                                          /* 0x515530 (cdecl, ret 0) */
+/* the persistence shared by the eleven derived task force vtables (their class is not named yet; see CAITaskForce.cpp) */
+void CC_STDCALL S4R_TaskForceFields_Load(void *self, void *stream);                                               /* 0x515B70 (slot 0, ret 8) */
+void CC_STDCALL S4R_TaskForceFields_Save(void *self, void *stream);                                               /* 0x515BD0 (slot 1, ret 8) */
 
 #endif

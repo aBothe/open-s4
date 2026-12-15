@@ -150,3 +150,71 @@ void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(CAITaskForce *self) {
 void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(CAITaskForce *tf) {
     CAITaskForce::UnlinkGlobal(tf);
 }
+
+/*
+ * 0x515B70 (slot 0) and 0x515BD0 (slot 1): the persistence of the task force classes that add a value at +0x50 and a 12-byte
+ * block at +0x54. Their class is not named yet; the eleven derived task force vtables (0x5F6988, 0x5F6958, 0x5F766C, 0x5F76A0,
+ * 0x5F7638, 0x5F7810, 0x5F7844, 0x5F78BC, 0x5F7934, 0x5F7880, 0x5F78F8) all use these slots. The base's save and load
+ * (0x514A90, 0x514B70) stay original and are called first. Tags 0xA59E0200, 0xA59E0202 and 0xA59E0201.
+ * The stream is called through its vtable: +0x00 read bytes, +0x04 check (stream, a, b), +0x08 read dword, +0x0C read tag,
+ * +0x10 write bytes, +0x14 write dword, +0x18 write tag.
+ */
+namespace {
+
+const uint32_t kTagFieldsBegin = 0xA59E0200;
+const uint32_t kTagFieldsBase = 0xA59E0202;
+const uint32_t kTagFieldsEnd = 0xA59E0201;
+
+typedef uint32_t (CC_STDCALL *FieldsCheckFn)(void *stream, uint32_t a, uint32_t b);
+typedef uint32_t (CC_STDCALL *FieldsReadDwordFn)(void *stream);
+typedef void (CC_STDCALL *FieldsReadBytesFn)(void *stream, void *data, uint32_t size);
+typedef void (CC_STDCALL *FieldsTagFn)(void *stream, uint32_t tag);
+typedef void (CC_STDCALL *FieldsWriteDwordFn)(void *stream, uint32_t value);
+typedef void (CC_STDCALL *FieldsWriteBytesFn)(void *stream, const void *data, uint32_t size);
+typedef void (CC_STDCALL *FieldsBaseFn)(void *self, void *stream);
+
+/* the original base save and load, called on the same object */
+#define FUN_00514A90_BaseLoad ((FieldsBaseFn)0x00514A90)
+#define FUN_00514B70_BaseSave ((FieldsBaseFn)0x00514B70)
+
+template <typename Fn>
+Fn FieldsVtableSlot(void *obj, uint32_t byteOffset)
+{
+    void **vtable = *reinterpret_cast<void ***>(obj);
+    return reinterpret_cast<Fn>(*reinterpret_cast<void **>(reinterpret_cast<char *>(vtable) + byteOffset));
+}
+
+} /* namespace */
+
+void CC_STDCALL S4R_TaskForceFields_Load(void *self, void *stream)
+{
+    FieldsTagFn readTag = FieldsVtableSlot<FieldsTagFn>(stream, 0x0C);
+    FieldsCheckFn check = FieldsVtableSlot<FieldsCheckFn>(stream, 0x04);
+    FieldsReadDwordFn readDword = FieldsVtableSlot<FieldsReadDwordFn>(stream, 0x08);
+    FieldsReadBytesFn readBytes = FieldsVtableSlot<FieldsReadBytesFn>(stream, 0x00);
+
+    readTag(stream, kTagFieldsBegin);
+    check(stream, 1, 1);
+    FUN_00514A90_BaseLoad(self, stream);
+    readTag(stream, kTagFieldsBase);
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(self) + 0x50) = readDword(stream);
+    check(stream, 0xC, 0xC);
+    readBytes(stream, reinterpret_cast<char *>(self) + 0x54, 0xC);
+    readTag(stream, kTagFieldsEnd);
+}
+
+void CC_STDCALL S4R_TaskForceFields_Save(void *self, void *stream)
+{
+    FieldsTagFn writeTag = FieldsVtableSlot<FieldsTagFn>(stream, 0x18);
+    FieldsWriteDwordFn writeDword = FieldsVtableSlot<FieldsWriteDwordFn>(stream, 0x14);
+    FieldsWriteBytesFn writeBytes = FieldsVtableSlot<FieldsWriteBytesFn>(stream, 0x10);
+
+    writeTag(stream, kTagFieldsBegin);
+    writeDword(stream, 1);
+    FUN_00514B70_BaseSave(self, stream);
+    writeTag(stream, kTagFieldsBase);
+    writeDword(stream, *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(self) + 0x50));
+    writeDword(stream, 0xC);
+    writeBytes(stream, reinterpret_cast<char *>(self) + 0x54, 0xC);
+    writeTag(stream, kTagFieldsEnd);
+}

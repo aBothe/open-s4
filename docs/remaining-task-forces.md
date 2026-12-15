@@ -14,6 +14,10 @@ be done (the game was not run in this pass; the build and checkrets are the only
 | CAITaskForceEx (0x5F6988), CAITaskForceReservoir (0x5F6958), CAITaskForceShamans (0x5F766C), CAITaskForceDarkGardeners (0x5F76A0), CAITaskForceManakopters (0x5F7638), CAITaskForceSquad (0x5F7810), CAITaskForcePriests (0x5F7844), CAITaskForcePriestsMaya (0x5F78BC), CAITaskForcePriestsRoman (0x5F7934), CAITaskForcePriestsTrojan (0x5F7880), CAITaskForcePriestsViking (0x5F78F8), CTaskForceWarMachines (0x5F7708), CTaskForceWarShips (0x5F76D4) | none | original | Vtables and RTTI only. Their constructors and destructors are the 0x50xxxx-0x516Dxx functions that call the base dtor body 0x514720. Not analysed yet, so left out. |
 | CAITaskForceGroup slots 0 and 1 | 0x514DE0, 0x514ED0 | original | Not analysed. |
 
+Added later (persistence shared by the eleven derived task force vtables, slots 0 and 1 at 0x515B70 and 0x515BD0; their
+class is not named yet, see CAITaskForce.cpp): rebuilt, on top of the base's save and load, which stay original. Hook
+names "TaskForceFields::Load (slot 0)" and "TaskForceFields::Save (slot 1)".
+
 Left out of this pass (not finished with confidence): the save and load of a task force (CAITaskForce slots 0 and 1,
 0x514A90 and 0x514B70: they write and read chunk ids 0xA59E0100-0xA59E0103 through the stream object's vtable), the
 task force creation (CAITaskForceGroup::CreateTaskForce 0x514CD0, which calls the factory 0x515060), and the
