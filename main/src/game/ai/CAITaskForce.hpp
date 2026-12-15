@@ -91,6 +91,7 @@ uint32_t CC_THISCALL S4R_CAITaskForce_Slot9(game::ai::CAITaskForce *self, uint32
 game::ai::CAITaskForce *CC_THISCALL S4R_CAITaskForceReservoir_ScalarDtor(game::ai::CAITaskForce *self, uint32_t flags); /* 0x50CB30 (slot 2, ret 4) */
 game::ai::CAITaskForce *CC_THISCALL S4R_CAITaskForceEx_ScalarDtor(game::ai::CAITaskForce *self, uint32_t flags);        /* 0x50CB70 (slot 2, ret 4) */
 void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(game::ai::CAITaskForce *self);                                         /* 0x50CB20 (slot 10, ret 0) */
+uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(void *self, uint32_t kind, uint32_t b, uint32_t c); /* 0x516D20 (slot 8, ret 0xC) */
 void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(game::ai::CAITaskForce *self);                                    /* 0x5149B0 (ret 0) */
 void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(game::ai::CAITaskForce *tf);                                          /* 0x515530 (cdecl, ret 0) */
 /* the persistence shared by the eleven derived task force vtables (their class is not named yet; see CAITaskForce.cpp) */

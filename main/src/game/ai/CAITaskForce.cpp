@@ -145,6 +145,39 @@ void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(CAITaskForce *self) {
     (void)self;
 }
 
+/*
+ * 0x516D20 (slot 8, thiscall, three stack args, ret 0xC), shared by five derived vtables
+ * (0x5F7844, 0x5F78BC, 0x5F7934, 0x5F7880, 0x5F78F8): (re)start the task force for `kind`.
+ * Returns true for kind 0 and 6, false for any other kind.
+ */
+#define FUN_00514C50_Setup ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x00514C50)
+uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(void *self, uint32_t kind, uint32_t b, uint32_t c) {
+    uint8_t *o = static_cast<uint8_t *>(self);
+    uint32_t *now = reinterpret_cast<uint32_t *>(0x007D8950);
+    FUN_00514C50_Setup(self, kind, b, c);
+    using SlotFn = void(CC_THISCALL *)(void *, int32_t);
+    reinterpret_cast<SlotFn>(VFUNC(self, 11))(self, -1);
+    o[0x35] = 0;
+    o[0x36] = 0;
+    if (o[0x37] != 1) {
+        o[0x37] = 1;
+        *reinterpret_cast<uint32_t *>(o + 0x48) = *now;
+    }
+    o[0x34] = 0;
+    *reinterpret_cast<uint32_t *>(o + 0x60) = 0;
+    if (kind == 0)
+        return 1;
+    if (kind != 6)
+        return 0;
+    o[0x36] = 0;
+    o[0x35] = 0x6A;
+    if (o[0x37] != 7) {
+        o[0x37] = 7;
+        *reinterpret_cast<uint32_t *>(o + 0x48) = *now;
+    }
+    return 1;
+}
+
 /* 0x514750 (slot 3, ret 0): if (this) this->vtable[2](1), the scalar destructor that frees it */
 void CC_THISCALL S4R_CAITaskForce_Delete(CAITaskForce *self) {
     if (!self)

@@ -1,4 +1,4 @@
-﻿# Class coverage (RTTI classes of S4_Main.exe, 2026-12-15)
+# Class coverage (RTTI classes of S4_Main.exe, 2026-12-15)
 
 Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "declared" = a `class` or `struct` declaration under `main\src`; "hook entries" = the hook-table entries whose name mentions the class. Library and template classes (MSVC runtime, BaseLib, CRT) are listed too and show as not declared. Approximate, see REWRITE.md.
 

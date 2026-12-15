@@ -2659,6 +2659,7 @@ static const hooks::Hook kHooks[] = {
     {0x0050CB30, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAITaskForceReservoir_ScalarDtor, "CAITaskForceReservoir::ScalarDtor (0x50CB30)"},
     {0x0050CB70, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAITaskForceEx_ScalarDtor, "CAITaskForceEx::ScalarDtor (0x50CB70)"},
     {0x0050CB20, {0xC3, 0x90, 0x90, 0x90, 0x90}, (void *)S4R_CAITaskForceReservoir_Slot10, "CAITaskForceReservoir::Slot10 (0x50CB20)"},
+    {0x00516D20, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_CAITaskForceDerived_Slot8, "CAITaskForceDerived::Slot8 (0x516D20)"},
     {0x005149B0, {0x8B, 0x41, 0x2C, 0x33, 0xD2}, (void *)S4R_CAITaskForce_UnlinkPartner, "CAITaskForce::UnlinkPartner"},
     {0x00515530, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CAITaskForce_UnlinkGlobal, "CAITaskForce::UnlinkGlobal", true},
     /* the persistence shared by the derived task force vtables (slots 0 and 1); the base's save and load stay original */
