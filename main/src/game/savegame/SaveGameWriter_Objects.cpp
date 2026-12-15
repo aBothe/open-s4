@@ -134,12 +134,12 @@ static void SaveDecoCallback(void *object, void *ctx)
     ((void (CC_THISCALL *)(void *, void *))VFUNC(object, 1))(object, &s.Stream());
 }
 
-void SaveGameWriter::SaveDecoObjects(void *manager)
+void SaveGameWriter::SaveDecoObjects(game::simulation::CDecoObjects *manager)
 {
     io::stream::COStrStream s;
     uint32_t oldMask = s.Construct();
     s.Stream() << (char)(' ') << (unsigned)(1) << (char)(' ') << (char)(' ');
-    s.Stream().OutBoolByte(*(uint8_t *)((char *)manager + 0x1C));
+    s.Stream().OutBoolByte(manager->flag1C);
     s.Stream() << (char)(' ');
     unsigned count = game::simulation::CObjectView::Count(game::simulation::ObjectKind::DecoObject);
     s.Stream() << (char)(' ') << (unsigned)(count) << (char)(' ');
@@ -421,7 +421,7 @@ void CC_THISCALL S4R_Vehicles_Save(void *self, io::CMapFile *f)
 
 void CC_THISCALL S4R_DecoObjects_Save(void *self, io::CMapFile *f)
 {
-    game::savegame::SaveGameWriter(f).SaveDecoObjects(self);
+    game::savegame::SaveGameWriter(f).SaveDecoObjects(static_cast<game::simulation::CDecoObjects *>(self));
 }
 
 void CC_THISCALL S4R_Settlers_Save(void *self, io::CMapFile *f)

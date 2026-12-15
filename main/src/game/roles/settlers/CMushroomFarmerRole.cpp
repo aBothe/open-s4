@@ -9,6 +9,7 @@
 /* CMushroomFarmerRole.cpp - CMushroomFarmerRole (CMushroomFarmerRole.hpp): 0x450A90 (QueueStep, slot 9), 0x450CD0 (Release,
    slot 16), 0x450570 (TypeId, slot 18) */
 #include "game/roles/SettlerRoleId.hpp"
+#include "game/CDecoObjects.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CMushroomFarmerRole.hpp"
 #include "game/CObjectList.hpp"
@@ -115,8 +116,7 @@ void CMushroomFarmerRole::WorkStep(game::simulation::ObjectBase *settler)
         int x = (static_cast<int>(settler->pos) & 0xFFFF) - static_cast<int8_t>(entry[0x0D]);
         int y = (static_cast<int>(settler->pos) >> 16) - static_cast<int8_t>(entry[0x0E]);
         uint32_t old = *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x2C);
-        /* the deco pool 0x682A38, thiscall, five arguments (ret 0x14) */
-        ((int (CC_THISCALL *)(void *, int, int, uint32_t, int, int))0x0040E9A0)(reinterpret_cast<void *>(0x00682A38), x, y, old, 0, 0);
+        game::simulation::CDecoObjects::Instance().RemoveAt(x, y, old, 0, 0); /* 0x40E9A0, original */
         *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x2C) = 0;
     }
     ((void (CC_THISCALL *)(void *, game::simulation::ObjectBase *))VFUNC(this, 9))(this, settler);

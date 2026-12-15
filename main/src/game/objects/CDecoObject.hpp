@@ -18,11 +18,6 @@
 
 namespace game::simulation {
 
-/* 0x40DD40 (cdecl, one argument: the block; ret 0): the deco pool's free (CDecoObject_Pool.cpp) */
-void DecoPoolFree(void *block);
-/* 0x40DCD0 (cdecl, one argument: the size; ret 0): the deco pool's alloc (CDecoObject_Pool.cpp) */
-void *DecoPoolAlloc(int size);
-
 class CDecoObject : public ObjectBase {
 public:
     /* 0x40DB30 (thiscall, no arguments; ret 0): virtual slot 0. The dword at 0x626AD0 */
@@ -37,7 +32,7 @@ public:
     void LogicUpdate();
 
         /* 0x40DB40 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
-       of the flags the object goes back to the deco pool (DecoPoolFree). Returns the object. */
+       of the flags the object goes back to the deco pool (CDecoObjects::FreeBlock). Returns the object. */
     CDecoObject *ScalarDeleting(unsigned flags);
     /* 0x40DB60 (thiscall, no arguments): sets the vtable to CDecoObject's and runs DestructInterface */
     void Destruct();
@@ -128,8 +123,6 @@ void CC_THISCALL S4R_CDecoObject_DestructInterface(game::simulation::CDecoObject
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceScalarDeleting(game::simulation::CDecoObject *self, unsigned flags);
 void CC_THISCALL S4R_CDecoObject_SaveInterface(game::simulation::CDecoObject *self, void *stream);
 void CC_THISCALL S4R_CDecoObject_Save(game::simulation::CDecoObject *self, void *stream);
-void CC_CDECL S4R_DecoPool_Free(void *block);
-void *CC_CDECL S4R_DecoPool_Alloc(int size);
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceConstruct(game::simulation::CDecoObject *self, const uint8_t *record, int id, int x, int y);
 void CC_THISCALL S4R_CDecoObject_Load(game::simulation::CDecoObject *self, void *stream);
 game::simulation::CDecoObject *CC_THISCALL S4R_CDecoObject_InterfaceLoad(game::simulation::CDecoObject *self, void *stream);

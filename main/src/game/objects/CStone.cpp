@@ -4,6 +4,7 @@
  */
 #include "s4.h"
 #include "game/objects/CStone.hpp"
+#include "game/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
 #include "game/objects/BuildOverRule.hpp"
 
@@ -37,7 +38,7 @@ CStone *CStone::ScalarDeleting(unsigned flags)
 {
     Destruct();
     if ((flags & 1) != 0)
-        DecoPoolFree(this);
+        CDecoObjects::FreeBlock(this);
     return this;
 }
 

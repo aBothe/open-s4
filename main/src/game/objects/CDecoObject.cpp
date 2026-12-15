@@ -6,6 +6,7 @@
 #include "s4.h"
 #include "msvc6_stream.h"
 #include "game/objects/CDecoObject.hpp"
+#include "game/CDecoObjects.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/objects/BuildOverRule.hpp"
@@ -54,7 +55,7 @@ CDecoObject *CDecoObject::ScalarDeleting(unsigned flags)
 {
     Destruct();
     if ((flags & 1) != 0)
-        DecoPoolFree(this);
+        CDecoObjects::FreeBlock(this);
     return this;
 }
 

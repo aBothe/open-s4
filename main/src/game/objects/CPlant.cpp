@@ -12,6 +12,7 @@
  */
 #include "s4.h"
 #include "game/objects/CPlant.hpp"
+#include "game/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
 
 namespace game::simulation {
@@ -37,7 +38,7 @@ CPlant *CPlant::ScalarDeleting(unsigned flags)
 {
     Destruct();
     if ((flags & 1) != 0)
-        DecoPoolFree(this);
+        CDecoObjects::FreeBlock(this);
     return this;
 }
 

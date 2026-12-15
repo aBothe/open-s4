@@ -83,7 +83,7 @@ static void WriteChunks(game::savegame::SaveLocals *l, const MsvcString *path)
     w.WriteSection("MAPOBJS", 0);
     w.SaveMapObjects(g_pMapObjects);
     w.WriteSection("DECOOBJS", 0);
-    w.SaveDecoObjects((void *)0x00682A38);
+    w.SaveDecoObjects(&::game::simulation::CDecoObjects::Instance());
     w.WriteSection("PILES", 0);
     w.SavePiles((void *)0x0068CF60);
     w.WriteSection("BUILDINGS", 0);

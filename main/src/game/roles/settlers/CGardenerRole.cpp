@@ -9,6 +9,7 @@
 /* CGardenerRole.cpp - CGardenerRole (CGardenerRole.hpp): 0x44B5B0 (Construct), 0x44B730 (Load), 0x44BFF0 (QueueStep, slot 9), 0x44BA10 (ResetQueue, slot 3),
    0x44BA70 (Start, slot 11), 0x44BAC0 (NewTask, slot 5), 0x44BAF0 (Release, slot 16), 0x44B620 (TypeId, slot 18) */
 #include "game/roles/SettlerRoleId.hpp"
+#include "game/CDecoObjects.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CGardenerRole.hpp"
 #include "game/CObjectList.hpp"
@@ -28,7 +29,6 @@ using game::simulation::CObjectList;
 #define ROLE_BYTE_SKIP         0x0C       /* role +0x0C (ISettlerRole byteC): the number of queue entries ResetQueue skips */
 
 /* original functions still called (their stack cleanup as in the disassembly) */
-#define ORIG_40FC10(x, y, w, v) ((void (CC_THISCALL *)(void *, int, int, int, int))0x0040FC10)((void *)0x00682A38, x, y, w, v) /* ret 0x10: the cell marks of the object; this = 0x682A38 */
 
 namespace game {
 namespace roles {
@@ -177,7 +177,7 @@ void CGardenerRole::Release(game::simulation::ObjectBase *settler, int value)
             int x = obj->pos.FineX();
             int y = obj->pos.FineY();
             int result = ((int (CC_THISCALL *)(void *))VFUNC(obj, 10))(obj);
-            ORIG_40FC10(x, y, obj->word0C, result);
+            game::simulation::CDecoObjects::Instance().SetCellMarks(x, y, obj->word0C, result);
         }
         word22 = 0;
     }

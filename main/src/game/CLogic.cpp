@@ -29,6 +29,7 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/CObjectList.hpp"
 #include "game/CMapObjectMgr.hpp"
+#include "game/CDecoObjects.hpp"
 
 using game::simulation::CObjectList;
 using game::CGameType;
@@ -53,7 +54,6 @@ using game::simulation::CLogic;
 /* the map: size x size cells */
 #define g_mapLevel         GAME_VAR(uint8_t *, 0x00681E0C) /* high nibble set: fixed; low nibble: level */
 #define g_mapFlags         GAME_VAR(uint8_t *, 0x00681CF0) /* bit 2: music playlist 3 (DARK; presumably dark land) */
-#define g_mapCellObjects   ((void *)0x00682A38)
 
 #define g_noAmbientSound   GAME_VAR(int, 0x007B8BA0)
 
@@ -68,7 +68,6 @@ using game::simulation::CLogic;
 #define FUN_004c73f0_KeyFlags        ((uint8_t (CC_THISCALL *)(void *))0x004C73F0) /* 4 shift, 8 ctrl, 0x10 alt? */
 #define FUN_004ca970_ViewCentre      ((void (CC_THISCALL *)(void *, int *x, int *y))0x004CA970)
 #define FUN_00401ad0                 ((void (CC_CDECL *)(int cell))0x00401AD0)
-#define FUN_0040fcc0                 ((void (CC_THISCALL *)(void *, int cell, int))0x0040FCC0)
 
 #define LG_INT(off)  (*(int *)((char *)this + (off)))
 #define LG_BYTE(off) (*(uint8_t *)((char *)this + (off)))
@@ -147,7 +146,7 @@ void CLogic::SpreadLevels()
         if (r < 0x11EB && S4R_CellObjectInRange(cell))
             ::game::Landscape::Get().ObjectStore()[cell] = 0;
         if (r < 0x1EB8)
-            FUN_0040fcc0(g_mapCellObjects, cell, 0);
+            CDecoObjects::Instance().UpdateCell(cell, 0);
     }
 }
 

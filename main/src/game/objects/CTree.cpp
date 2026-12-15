@@ -11,6 +11,7 @@
  */
 #include "s4.h"
 #include "game/objects/CTree.hpp"
+#include "game/CDecoObjects.hpp"
 #include "game/objects/CDecoObject.hpp"
 
 namespace game::simulation {
@@ -37,7 +38,7 @@ CTree *CTree::ScalarDeleting(unsigned flags)
 {
     Destruct();
     if ((flags & 1) != 0)
-        DecoPoolFree(this);
+        CDecoObjects::FreeBlock(this);
     return this;
 }
 
