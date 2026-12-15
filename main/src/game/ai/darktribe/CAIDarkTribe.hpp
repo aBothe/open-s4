@@ -47,7 +47,8 @@ public:
     };
 
     uint32_t vptr;                 /* +0x00: the vtable 0x5F5790 */
-    uint8_t  pad04[4];             /* +0x04 */
+    uint8_t  player;               /* +0x04: the owner's player number; slot 5 sends it as the command's sender */
+    uint8_t  pad05[3];             /* +0x05 */
     int32_t  width;                /* +0x08: the area's width (exclusive bound) */
     int32_t  height;               /* +0x0C: the area's height (exclusive bound) */
     game::map::MapPosition position; /* +0x10: the cell position (y << 16 | x) the nearest search measures from */
@@ -71,6 +72,7 @@ public:
     uint32_t Slot2(uint32_t packed);                                 /* 0x4FF040 (slot 2) */
     uint32_t Slot3();                                                /* 0x4FF320 (slot 3): removes the entries of the first id */
     bool Slot4(uint32_t kind) const;                                 /* 0x4FF3B0 (slot 4) */
+    bool Slot5(uint32_t type);                                       /* 0x4FF3E0 (slot 5): sends a command when the cell lookup finds one */
     uint64_t Slot6(int32_t x, int32_t y, uint32_t flagArg);          /* 0x4FEF10 (slot 6): the list removal and the block visit */
 
     void Teardown();                                                 /* 0x4FECF0 */
@@ -120,6 +122,7 @@ private:
 
 }
 
+static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, player) == 0x04, "CAIDarkTribe layout");
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, width) == 0x08, "CAIDarkTribe layout");
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, height) == 0x0C, "CAIDarkTribe layout");
 static_assert(offsetof(game::ai::darktribe::CAIDarkTribe, position) == 0x10, "CAIDarkTribe layout");
@@ -140,6 +143,7 @@ static_assert(sizeof(game::ai::darktribe::CAIDarkTribe::ListNode) == 0xC, "CAIDa
 
 /* hook entry points (CAIDarkTribe.cpp): the calling conventions of the originals; each calls the member above */
 bool CC_STDCALL S4R_CAIDarkTribe_Slot4(void *self, uint32_t kind); /* 0x4FF3B0 (slot 4, stdcall, ret 8) */
+bool CC_STDCALL S4R_CAIDarkTribe_Slot5(void *self, uint32_t type); /* 0x4FF3E0 (slot 5, stdcall, ret 8) */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot3(void *self); /* 0x4FF320 (slot 3, stdcall, ret 4) */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_ListIdAt(void *self, int32_t index); /* 0x5005D0 (stdcall, ret 8) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfValue(void *self, uint32_t value); /* 0x500460 (stdcall, ret 8) */

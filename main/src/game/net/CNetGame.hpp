@@ -28,6 +28,8 @@ public:
 
     msvc6::MsvcString *AddressText(msvc6::MsvcString *out, unsigned addr); /* 0x4ca690 (ret 8) */
     void        SendTo(engine::CEvn_Event *ev, uint8_t mask);        /* 0x57ca90 (ret 8): to the players of the mask */
+    /* 0x57c980 (thiscall, ret 4): sends the event to the session (the name is not known; CStateGame_Run calls it for the game's messages) */
+    void        Send(engine::CEvn_Event *ev) { ((void (CC_THISCALL *)(CNetGame *, engine::CEvn_Event *))0x0057C980)(this, ev); }
 };
 static_assert(sizeof(CNetGame) == 0x18, "CNetGame: game_new(0x18) in the callers");
 static_assert(offsetof(CNetGame, host) == 0x08, "CNetGame::host");

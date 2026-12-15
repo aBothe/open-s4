@@ -25,6 +25,11 @@
 #include "game/map/CTiling.hpp"
 #include "util/DwordVector.hpp"
 #include "game/map/HexDistance.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/net/CNetGame.hpp"
+
+/* 0x500C20 (stdcall, ret 4): the cell lookup of slot 5; the object is the only argument, the result a dword (0 when none) */
+#define FUN_00500C20_CellLookup ((uint32_t(CC_STDCALL *)(void *))0x00500C20)
 
 using game::ai::darktribe::CAIDarkTribe;
 
@@ -53,6 +58,22 @@ bool CAIDarkTribe::Slot4(uint32_t kind) const
         return false;
     int32_t diff = static_cast<int32_t>(reinterpret_cast<uintptr_t>(cells.last)) - start;
     return (diff & ~3) > 0;
+}
+
+/* 0x4FF3E0 (slot 5, stdcall with the object and the type; ret 8). For type 0x31, when the cell lookup 0x500C20 gives a
+ * non-zero result, a command (type 0x13A1, wParam the type, lParam the result, sender the byte at +4) goes to the session
+ * at g_pNetGame, and the result is true. The original's SEH frame (fs:[0]) is not modelled. */
+bool CAIDarkTribe::Slot5(uint32_t type)
+{
+    if (type != 0x31)
+        return false;
+    uint32_t result = FUN_00500C20_CellLookup(this);
+    if (result == 0)
+        return false;
+    engine::CEvn_Logic ev(0x13A1, type, player);
+    ev.lParam = result;
+    game::net::CNetGame::Current()->Send(&ev);
+    return true;
 }
 
 /* 0x5005D0 */
@@ -840,6 +861,7 @@ inline CAIDarkTribe *Tribe(void *self) { return static_cast<CAIDarkTribe *>(self
 }
 
 bool CC_STDCALL S4R_CAIDarkTribe_Slot4(void *self, uint32_t kind) { return Tribe(self)->Slot4(kind); }
+bool CC_STDCALL S4R_CAIDarkTribe_Slot5(void *self, uint32_t type) { return Tribe(self)->Slot5(type); }
 uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot3(void *self) { return Tribe(self)->Slot3(); }
 uint32_t CC_STDCALL S4R_CAIDarkTribe_ListIdAt(void *self, int32_t index) { return Tribe(self)->ListIdAt(index); }
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfValue(void *self, uint32_t value) { return Tribe(self)->IndexOfValue(value); }
