@@ -90,6 +90,10 @@ public:
     /* 0x514C50 (thiscall, three stack arguments, ret 0xC): flags = (flags & 0xF3FF000F) | (kind << 4) | bits; objectId = id;
        objectDword = 0; flagsStamp = the AI clock. */
     void SetObjectFlags(uint32_t kind, uint32_t id, uint32_t bits);
+    /* 0x517A20 (thiscall, three stack arguments (kind, id, bits), ret 0xC; returns a bool): SetObjectFlags; vtable slot 11 with -1;
+       byte34, byte35 and byte36 are 0; SetState(1). Kind 0 returns true. Kind 5 calls SetFlag2000, slot 11 with id, byte35 0x66,
+       byte36 2, SetState(2) and returns true. Any other kind returns false. */
+    uint8_t AssignKind(uint32_t kind, uint32_t id, uint32_t bits);
     /* 0x514A30 (thiscall, ret 8): the position of the first member; false (and -1, -1) without a member. */
     uint8_t FirstMemberPosition(uint32_t *xOut, int32_t *yOut);
     /* 0x50CB00 (slot 8, ret 0xC) and 0x50CB10 (slot 9, ret 4): the base answers, false and true. */
@@ -142,6 +146,7 @@ void CC_THISCALL S4R_CAITaskForce_SetState37(game::ai::taskforce::CAITaskForce *
 void CC_THISCALL S4R_CAITaskForce_SetFlag2000(game::ai::taskforce::CAITaskForce *self);                       /* 0x514A80 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAITaskForce_SetObjectDword40(game::ai::taskforce::CAITaskForce *self);                  /* 0x5149D0 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAITaskForce_SetObjectFlags(game::ai::taskforce::CAITaskForce *self, uint32_t kind, uint32_t id, uint32_t bits); /* 0x514C50 (thiscall, ret 0xC) */
+uint8_t CC_THISCALL S4R_CAITaskForce_AssignKind_517A20(game::ai::taskforce::CAITaskForce *self, uint32_t kind, uint32_t id, uint32_t bits); /* 0x517A20 (thiscall, ret 0xC) */
 uint8_t CC_THISCALL S4R_CAITaskForce_FirstMemberPosition(game::ai::taskforce::CAITaskForce *self, uint32_t *xOut, int32_t *yOut); /* 0x514A30 (thiscall, two stack arguments, ret 8) */
 void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(game::ai::taskforce::CAITaskForce *self);                                         /* 0x50CB20 (slot 10, ret 0) */
 uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(void *self, uint32_t kind, uint32_t b, uint32_t c); /* 0x516D20 (slot 8, ret 0xC) */

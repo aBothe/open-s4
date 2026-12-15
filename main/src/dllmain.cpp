@@ -2784,6 +2784,7 @@ static const hooks::Hook kHooks[] = {
     {0x00508360, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_KindNibbleFlagged, "AIObjectTable::KindNibbleFlagged (0x508360)"},
     {0x00508390, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_Field14, "AIObjectTable::Field14 (0x508390)"},
     {0x00514C50, {0x8B, 0x41, 0x38, 0x8B, 0x54}, (void *)S4R_CAITaskForce_SetObjectFlags, "taskforce::CAITaskForce::SetObjectFlags (0x514C50)"},
+    {0x00517A20, {0x8B, 0x44, 0x24, 0x0C, 0x55}, (void *)S4R_CAITaskForce_AssignKind_517A20, "taskforce::CAITaskForce::AssignKind (0x517A20)"},
     {0x00516D20, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_CAITaskForceDerived_Slot8, "CAITaskForceDerived::Slot8 (0x516D20)"},
     {0x005149B0, {0x8B, 0x41, 0x2C, 0x33, 0xD2}, (void *)S4R_CAITaskForce_UnlinkPartner, "taskforce::CAITaskForce::UnlinkPartner"},
     {0x00515530, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CAITaskForce_UnlinkGlobal, "taskforce::CAITaskForce::UnlinkGlobal", true},

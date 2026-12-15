@@ -239,6 +239,29 @@ uint32_t CAITaskForce::Slot9(uint32_t a) {
     return 1;
 }
 
+/* 0x517A20 (thiscall, three stack arguments, ret 0xC; returns a bool): the kind assignment (see the header). */
+uint8_t CAITaskForce::AssignKind(uint32_t kind, uint32_t id, uint32_t bits) {
+    SetObjectFlags(kind, id, bits);
+    using SlotFn = void(CC_THISCALL *)(void *, int32_t);
+    reinterpret_cast<SlotFn>(VFUNC(this, 11))(this, -1);
+    byte35 = 0;
+    byte36 = 0;
+    SetState(1);
+    byte34 = 0;
+    if (kind == 0) {
+        return 1;
+    }
+    if (kind == 5) {
+        SetFlag2000();
+        reinterpret_cast<SlotFn>(VFUNC(this, 11))(this, static_cast<int32_t>(id));
+        byte35 = 0x66;
+        byte36 = 2;
+        SetState(2);
+        return 1;
+    }
+    return 0;
+}
+
 } /* namespace game::ai::taskforce */
 
 using game::ai::taskforce::CAITaskForce;
@@ -330,6 +353,13 @@ void CC_THISCALL S4R_CAITaskForce_SetObjectDword40(CAITaskForce *self) { self->S
 /* 0x514C50 */
 void CC_THISCALL S4R_CAITaskForce_SetObjectFlags(CAITaskForce *self, uint32_t kind, uint32_t id, uint32_t bits) {
     self->SetObjectFlags(kind, id, bits);
+}
+
+uint8_t CC_THISCALL S4R_CAITaskForce_AssignKind_517A20(CAITaskForce *self, uint32_t kind, uint32_t id, uint32_t bits) {
+    uint8_t r = self->AssignKind(kind, id, bits);
+    /* not a tail call: a jump at the end would hide this slot's ret 0xC from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
 }
 
 /* 0x514A30 */
