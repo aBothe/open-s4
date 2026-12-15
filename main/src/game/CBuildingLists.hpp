@@ -40,6 +40,10 @@ struct CBuildingLists {
 
     int FirstObject(int player, int kind); /* 0x426020 (ret 8) */
 
+    /* 0x428BE0 (thiscall, two stack arguments: the packed position and the player; ret 8): true when a manakopter hall of the
+       player lies within HexDistance below 25 of the position (the hall records at +0x46FDC, their count at +0x472AC). */
+    bool HasManakopterHallWithin(int packed, int player);
+
     /* 0x41EF40 (cdecl, one argument: the size; ret 0): a block of the building pool. A nonzero size larger than the block size
        throws "Sizes mismatch."; an empty free list is refilled (0x5888A0); the block is taken from the head; with the debug
        flag it is marked (0x5888E0) and the marked pointer is returned. */
@@ -64,6 +68,7 @@ static_assert(offsetof(CBuildingLists, manakopterHallTime) == 0x472D0, "manakopt
 static_assert(sizeof(CBuildingLists) == 0x472F4, "CBuildingLists size");
 }
 int CC_THISCALL S4R_CBuildingLists_FirstObject(game::simulation::CBuildingLists *self, int player, int kind);
+bool CC_THISCALL S4R_CBuildingLists_HasManakopterHallWithin(game::simulation::CBuildingLists *self, int packed, int player); /* 0x428BE0 (ret 8) */
 void *CC_CDECL S4R_CBuildingLists_AllocBlock(int size);
 void CC_CDECL S4R_CBuildingLists_FreeBlock(void *block);
 

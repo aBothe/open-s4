@@ -9,12 +9,31 @@
    The pool is the block pool at 0x6E4F80 (the same code as the deco pool, util::BlockPool, with another pool). */
 #include "s4.h"
 #include "game/CBuildingLists.hpp"
+#include "game/map/HexDistance.hpp"
 using game::simulation::CBuildingLists;
 
 /* 0x426020 */
 int CBuildingLists::FirstObject(int player, int kind)
 {
     return (int)first[player][kind];
+}
+
+/* 0x428BE0 (thiscall, two stack arguments; ret 8): the packed position is (y << 16) + x; each hall record is a MapPosition.
+   The first hall within HexDistance below 25 of the position ends the scan with true. The player index is not checked, as in the original. */
+bool CBuildingLists::HasManakopterHallWithin(int packed, int player)
+{
+    int count = manakopterHallCount[player];
+    if (count <= 0)
+        return false;
+    int px = packed & 0xFFFF;
+    int py = packed >> 16;
+    for (int i = 0; i < count; i++) {
+        const game::map::MapPosition &hall = manakopterHalls[player][i];
+        int distance = game::map::HexDistance(hall.X() - px, hall.Y() - py);
+        if (distance < 25)
+            return true;
+    }
+    return false;
 }
 
 /* 0x41EF40 (cdecl, one argument: the size; ret 0): see CBuildingLists.hpp. The debug mark returns the pointer that
@@ -32,6 +51,8 @@ void CBuildingLists::FreeBlock(void *block)
 }
 
 int CC_THISCALL S4R_CBuildingLists_FirstObject(CBuildingLists *self, int player, int kind) { return self->FirstObject(player, kind); }
+
+bool CC_THISCALL S4R_CBuildingLists_HasManakopterHallWithin(CBuildingLists *self, int packed, int player) { return self->HasManakopterHallWithin(packed, player); }
 
 void *CC_CDECL S4R_CBuildingLists_AllocBlock(int size) { return CBuildingLists::AllocBlock(size); }
 

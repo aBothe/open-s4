@@ -1011,6 +1011,7 @@ static const hooks::Hook kHooks[] = {
     {0x004F0B70, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_ApplyClassMask, "ApplyClassMask", true},
     {0x00476CF0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_Stub_00476CF0, "Stub 0x476CF0"},
     {0x00426020, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBuildingLists_FirstObject, "CBuildingLists::FirstObject"},
+    {0x00428BE0, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CBuildingLists_HasManakopterHallWithin, "CBuildingLists::HasManakopterHallWithin (0x428BE0)"},
     {0x004BA860, {0xA0, 0xC4, 0xF3, 0x79, 0x00}, (void *)S4R_CStatistic_CopyStartValues, "CStatistic::CopyStartValues"},
     {0x004C66F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateGame_FillOptions, "CStateGame::FillOptions"},
     {0x004C6CE0, {0x55, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CStateGame_ApplyOptions, "CStateGame::ApplyOptions"},
