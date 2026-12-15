@@ -31,9 +31,6 @@ uint32_t CC_CDECL S4R_AIMapCell_RecordLowFromB(uint32_t cell); /* 0x508110 */
 uint32_t CC_CDECL S4R_AIMapCell_FlagBit0(uint32_t cell);      /* 0x508160 */
 uint32_t CC_CDECL S4R_AIMapCell_RecordNibble(uint32_t cell);  /* 0x5080D0 */
 uint32_t CC_CDECL S4R_AIMapCell_IsRock(uint32_t cell);       /* 0x508180 */
-/* 0x51C3E0 (thiscall: the output in ecx; x, y and radius on the stack; ret 0xC): the blocks of the 5 x 5 window around
- * cell (x, y) that are on the map and whose nearest point lies beyond radius. out[0] = count, then count (x, y) block pairs
- * from out[2], and a (-1, -1) pair after the last one. */
-void CC_THISCALL S4R_AIMapCell_BlockRing(uint32_t *out, int32_t x, int32_t y, int32_t radius);
+int32_t CC_CDECL S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radius, uint32_t mask, uint32_t *best); /* 0x51D1E0 (cdecl) */
 
 #endif

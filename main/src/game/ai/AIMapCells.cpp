@@ -12,6 +12,7 @@
  */
 #include "s4.h"
 #include "game/ai/AIMapCells.hpp"
+#include "game/BlockList.hpp"
 #include "util/HexDistance.hpp"
 #include "game/Landscape.hpp"
 #include "game/MapCell.hpp"
@@ -117,64 +118,60 @@ uint32_t CC_CDECL S4R_AIMapCell_IsRock(uint32_t cell)
     return game::ai::MapCellIsRock(cell);
 }
 
-/*
- * 0x51C3E0 (thiscall: out in ecx; x, y, radius as stack arguments; ret 0xC). Cells are 16 x 16 blocks; (bx, by) is the
- * block of (x, y) and (ox, oy) the cell's offset in it. The mask has bit 5 + s for the window cell s = 5 * (dy + 2) + (dx + 2):
- * a block that is off the map (or past the map's last block column or row, the map is square) has its bit set before the
- * loop; a block whose nearest point (the offset's side of the block) is beyond radius of (ox, oy) gets its bit set in the
- * loop. Every other window block (within radius, on the map) is appended to the output. The low five bits of the mask are the count.
- */
-void CC_THISCALL S4R_AIMapCell_BlockRing(uint32_t *out, int32_t x, int32_t y, int32_t radius)
+/* 0x51D1E0 (cdecl, ret): the candidate search around (x, y). The cell's record count n is the low word of its record
+ * (cell word at 0x681DFC[y * width + x], record at 0x9040FC + 20 * word). The blocks of the 5 x 5 window come from
+ * BlockList::Collect (0x51C3E0, the same routine). For each block, the sector word at 0x9A4690 + 20 * (by * 64 + bx) starts
+ * a chain of objects (the table at 0x738A4C, the next id at +0x1E); an object counts when its flags have (flags & 0xF) == 0
+ * and bits 8 and 0x2000000 set, its kind bit (1 << (byte at +0x20 >> 4)) >> 1 is in the mask, and its cell's record count
+ * equals n. Each such object adds one to the count (the return value), and the nearest one by HexDistance (the first on a
+ * tie) is written to *best as its packed position (y << 16 | x; -1 when none). */
+int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radius, uint32_t mask, uint32_t *best)
 {
-    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
-    const int32_t wb = width >> 4;
-    const int32_t bx = x >> 4;
-    const int32_t by = y >> 4;
-    const int32_t ox = x & 0xF;
-    const int32_t oy = y & 0xF;
+    const int32_t width = game::Landscape::Get().Size();
+    const uint16_t *cellWords = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);
+    const uint32_t cellWord = cellWords[y * width + x];
+    const int32_t n = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FC + cellWord * 20) & 0xFFFF);
 
-    uint32_t mask = 0;
-    /* column edges: the first block column (and the one before it), and the last two columns */
-    if (bx <= 1) {
-        mask |= (bx == 1) ? 0x02108420u : 0x06318C60u;
-    } else {
-        const int32_t edge = wb - 2;
-        if (bx == edge)
-            mask |= 0x21084200u;
-        else if (bx > edge)
-            mask |= 0x318C6300u;
-    }
-    /* row edges, the same way */
-    if (by <= 1) {
-        mask |= (by == 1) ? 0x000003E0u : 0x00007FE0u;
-    } else {
-        const int32_t edge = wb - 2;
-        if (by == edge)
-            mask |= 0x3E000000u;
-        else if (by > edge)
-            mask |= 0x3FF00000u;
-    }
-
-    for (int32_t dy = -2; dy <= 2; ++dy) {
-        for (int32_t dx = -2; dx <= 2; ++dx) {
-            /* the representative point of the window block: the cell of the offset, or the nearest cell of the block */
-            int32_t repX = (dx == 0) ? ox : (dx > 0 ? dx * 16 : dx * 16 + 15);
-            int32_t repY = (dy == 0) ? oy : (dy > 0 ? dy * 16 : dy * 16 + 15);
-            uint32_t bit = 0x20u << (5 * dy + 12 + dx);
-            if (S4R_HexDistance(repX - ox, repY - oy) > radius)
-                mask |= bit;
-            if ((mask & bit) == 0) {
-                uint32_t k = mask & 0x1F;
-                out[2 + 2 * k] = static_cast<uint32_t>(bx + dx);
-                out[3 + 2 * k] = static_cast<uint32_t>(by + dy);
-                mask += 1;
+    int32_t counter = 0;
+    int32_t bestDist = 0x4000;
+    uint32_t bestPos = 0xFFFFFFFFu;
+    if (n > 0) {
+        game::map::BlockList list;
+        list.Collect(x, y, radius);
+        const int32_t count = static_cast<int32_t>(list.count);
+        for (int32_t k = 0; k < count; ++k) {
+            const int32_t bx = list.cells[k].x;
+            const int32_t by = list.cells[k].y;
+            const int32_t sector = by * 64 + bx;
+            uint32_t oid = *reinterpret_cast<const uint16_t *>(0x009A4690 + 20 * sector);
+            while (oid != 0) {
+                const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * oid);
+                const uint32_t flags = *reinterpret_cast<const uint32_t *>(obj + 0x14);
+                if ((flags & 0xF) == 0 && (flags & 0x2000100) == 0x2000100) {
+                    const int32_t shift = obj[0x20] >> 4;
+                    const int32_t bit = (1 << shift) >> 1;
+                    if ((static_cast<uint32_t>(bit) & mask) != 0) {
+                        const uint32_t pos = *reinterpret_cast<const uint32_t *>(obj + 0x18);
+                        const int32_t x2 = static_cast<int32_t>(pos & 0xFFFF);
+                        const int32_t y2 = static_cast<int32_t>(pos) >> 16;
+                        const uint32_t cw2 = cellWords[y2 * width + x2];
+                        const int32_t n2 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FC + cw2 * 20) & 0xFFFF);
+                        if (n2 == n) {
+                            ++counter;
+                            const int32_t dist = util::HexDistance(x2 - x, y2 - y);
+                            if (dist < bestDist) {
+                                bestDist = dist;
+                                bestPos = pos;
+                            }
+                        }
+                    }
+                }
+                oid = *reinterpret_cast<const uint16_t *>(obj + 0x1E);
             }
         }
     }
-
-    uint32_t count = mask & 0x1F;
-    out[0] = count;
-    out[2 + 2 * count] = 0xFFFFFFFFu;
-    out[3 + 2 * count] = 0xFFFFFFFFu;
+    if (best != nullptr)
+        *best = bestPos;
+    return counter;
 }
 
