@@ -520,6 +520,26 @@ bool CC_STDCALL S4R_CAIDarkTribe_SetRecord_5001D0(void *self, int32_t index, con
     return true;
 }
 
+/* 0x500260 (stdcall, ret 8): removes the record at index of the record vector at +0x2028 (first at +0x202C, last at +0x2030).
+ * The cell word of the last record's key (table at +0x28, cell (y << 6) + x) is cleared and the last record is dropped; when index
+ * is not the last one, the record at index is replaced by it through 0x5001D0. Negative or past-the-end indices change nothing.
+ * The original's copy loop before the drop starts at the end of the vector and never runs, so it is not ported. */
+void CC_STDCALL S4R_CAIDarkTribe_RemoveRecord_500260(void *self, int32_t index)
+{
+    uint8_t *o = static_cast<uint8_t *>(self);
+    CellRecordVector *records = reinterpret_cast<CellRecordVector *>(o + 0x2028);
+    const int32_t count = static_cast<int32_t>(records->Size());
+    if (index < 0 || index >= count)
+        return;
+    const uint64_t last = records->first[count - 1];
+    const uint32_t lastKey = static_cast<uint32_t>(last);
+    const uint32_t lastCell = (static_cast<uint32_t>(static_cast<int32_t>(lastKey) >> 16) << 6) + (lastKey & 0xFFFFu);
+    *reinterpret_cast<uint16_t *>(o + 0x28 + lastCell * 2) = 0;
+    records->last -= 1;
+    if (index < count - 1)
+        S4R_CAIDarkTribe_SetRecord_5001D0(self, index, reinterpret_cast<const uint8_t *>(&last));
+}
+
 /* 0x500360 (stdcall, ret 8): the entry at index (the id vector at +0x2038, the second dword vector at +0x2048). Its key (the id
  * vector's element at index) removes the list nodes with 0x500640; then in each vector the element at index is replaced by
  * the last one and the vector shrinks by one (the original's copy loop runs over an empty range, so nothing else moves). An
