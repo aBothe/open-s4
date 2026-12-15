@@ -60,8 +60,8 @@ bool CAIEventQueue::Front(CAIEventQueue::Item *out, uint8_t consume)
     return true;
 }
 
-/* 0x50A0D0 (ret 8): slot 1, Save. The stream gets the tag 0x221AE300, the head, the count, each item (16 bytes), and
-   the tag 0x221AE301. */
+/* 0x50A0D0 (ret 8): slot 1, Save. The stream gets the tag 0x221AE300, the item size (0x10), the head, the count, each item
+   (16 bytes), and the tag 0x221AE301. */
 void CAIEventQueue::Save(void *stream)
 {
     StreamWriteTagFn writeTag = StreamSlot<StreamWriteTagFn>(stream, 0x18);
@@ -69,6 +69,7 @@ void CAIEventQueue::Save(void *stream)
     StreamWriteBytesFn writeBytes = StreamSlot<StreamWriteBytesFn>(stream, 0x10);
 
     writeTag(stream, kSaveTagBegin);
+    writeDword(stream, 0x10); /* the item size (the original writes it at 0x50A0E4, before the head) */
     writeDword(stream, static_cast<uint32_t>(this->head));
 
     const int32_t count = this->Count();
