@@ -369,7 +369,7 @@ void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(CAITaskForce *tf) {
  * 0x515B70 (slot 0) and 0x515BD0 (slot 1): the persistence of the task force classes that add a value at +0x50 and a 12-byte
  * block at +0x54. Their class is not named yet; the eleven derived task force vtables (0x5F6988, 0x5F6958, 0x5F766C, 0x5F76A0,
  * 0x5F7638, 0x5F7810, 0x5F7844, 0x5F78BC, 0x5F7934, 0x5F7880, 0x5F78F8) all use these slots. The base's save and load
- * (0x514A90, 0x514B70) stay original and are called first. Tags 0xA59E0200, 0xA59E0202 and 0xA59E0201.
+ * (0x514A90, 0x514B70, rebuilt as S4R_CAITaskForceBase_Load and _Save) are called first. Tags 0xA59E0200, 0xA59E0202 and 0xA59E0201.
  * The stream is called through its vtable: +0x00 read bytes, +0x04 check (stream, a, b), +0x08 read dword, +0x0C read tag,
  * +0x10 write bytes, +0x14 write dword, +0x18 write tag.
  */
@@ -385,12 +385,6 @@ typedef void (CC_STDCALL *FieldsReadBytesFn)(void *stream, void *data, uint32_t 
 typedef void (CC_STDCALL *FieldsTagFn)(void *stream, uint32_t tag);
 typedef void (CC_STDCALL *FieldsWriteDwordFn)(void *stream, uint32_t value);
 typedef void (CC_STDCALL *FieldsWriteBytesFn)(void *stream, const void *data, uint32_t size);
-typedef void (CC_STDCALL *FieldsBaseFn)(void *self, void *stream);
-
-/* the original base save and load, called on the same object */
-#define FUN_00514A90_BaseLoad ((FieldsBaseFn)0x00514A90)
-#define FUN_00514B70_BaseSave ((FieldsBaseFn)0x00514B70)
-
 template <typename Fn>
 Fn FieldsVtableSlot(void *obj, uint32_t byteOffset)
 {
@@ -409,7 +403,7 @@ void CC_STDCALL S4R_TaskForceFields_Load(void *self, void *stream)
 
     readTag(stream, kTagFieldsBegin);
     check(stream, 1, 1);
-    FUN_00514A90_BaseLoad(self, stream);
+    S4R_CAITaskForceBase_Load(self, stream);
     readTag(stream, kTagFieldsBase);
     *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(self) + 0x50) = readDword(stream);
     check(stream, 0xC, 0xC);
@@ -425,12 +419,98 @@ void CC_STDCALL S4R_TaskForceFields_Save(void *self, void *stream)
 
     writeTag(stream, kTagFieldsBegin);
     writeDword(stream, 1);
-    FUN_00514B70_BaseSave(self, stream);
+    S4R_CAITaskForceBase_Save(self, stream);
     writeTag(stream, kTagFieldsBase);
     writeDword(stream, *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(self) + 0x50));
     writeDword(stream, 0xC);
     writeBytes(stream, reinterpret_cast<char *>(self) + 0x54, 0xC);
     writeTag(stream, kTagFieldsEnd);
+}
+
+/*
+ * 0x514A90 (slot 0, the base load; stdcall, two arguments, ret 8) and 0x514B70 (slot 1, the base save). The load first clears
+ * the child list through the virtual slot 7 (0x514940). Then it reads the state bytes at +0x34..+0x37 (one byte each, stored
+ * from the low byte of a dword), the dwords at +0x38, +0x3C, +0x40, +0x44, +0x48 and +0x4C, and the member count. For each
+ * member id, the id is added again with mode 2 (0x514870) when the object is present and has flag 0x3000000 (0x5082F0).
+ * The save writes the same fields, then the child count and the member ids (uint16 at the head of each member). Tags
+ * 0xA59E0100, 0xA59E0102, 0xA59E0103 and 0xA59E0101.
+ */
+namespace {
+
+const uint32_t kTagBaseBegin = 0xA59E0100;
+const uint32_t kTagBaseState = 0xA59E0102;
+const uint32_t kTagBaseMembers = 0xA59E0103;
+const uint32_t kTagBaseEnd = 0xA59E0101;
+
+typedef void (CC_THISCALL *BaseClearChildrenFn)(void *self);
+typedef uint8_t (CC_CDECL *BaseObjectPresentFn)(uint32_t id);
+typedef uint32_t (CC_THISCALL *BaseAddMemberFn)(void *self, uint32_t id, uint32_t mode);
+
+/* original helpers, called on their addresses */
+#define FUN_005082F0_ObjectPresent ((BaseObjectPresentFn)0x005082F0)
+#define FUN_00514870_AddMember ((BaseAddMemberFn)0x00514870)
+
+} /* namespace */
+
+void CC_STDCALL S4R_CAITaskForceBase_Load(void *self, void *stream)
+{
+    FieldsTagFn readTag = FieldsVtableSlot<FieldsTagFn>(stream, 0x0C);
+    FieldsCheckFn check = FieldsVtableSlot<FieldsCheckFn>(stream, 0x04);
+    FieldsReadDwordFn readDword = FieldsVtableSlot<FieldsReadDwordFn>(stream, 0x08);
+    uint8_t *o = reinterpret_cast<uint8_t *>(self);
+
+    FieldsVtableSlot<BaseClearChildrenFn>(self, 0x1C)(self);
+    readTag(stream, kTagBaseBegin);
+    check(stream, 1, 1);
+    readTag(stream, kTagBaseState);
+    o[0x34] = static_cast<uint8_t>(readDword(stream));
+    o[0x35] = static_cast<uint8_t>(readDword(stream));
+    o[0x36] = static_cast<uint8_t>(readDword(stream));
+    o[0x37] = static_cast<uint8_t>(readDword(stream));
+    *reinterpret_cast<uint32_t *>(o + 0x38) = readDword(stream);
+    *reinterpret_cast<uint32_t *>(o + 0x3C) = readDword(stream);
+    *reinterpret_cast<uint32_t *>(o + 0x40) = readDword(stream);
+    *reinterpret_cast<uint32_t *>(o + 0x44) = readDword(stream);
+    *reinterpret_cast<uint32_t *>(o + 0x48) = readDword(stream);
+    *reinterpret_cast<uint32_t *>(o + 0x4C) = readDword(stream);
+    readTag(stream, kTagBaseMembers);
+    /* signed, as the original (test eax, eax; jle skips the loop for zero and negative counts) */
+    int32_t count = static_cast<int32_t>(readDword(stream));
+    for (int32_t i = 0; i < count; ++i) {
+        uint32_t id = readDword(stream);
+        if (FUN_005082F0_ObjectPresent(id) != 0)
+            FUN_00514870_AddMember(self, id, 2);
+    }
+    readTag(stream, kTagBaseEnd);
+}
+
+void CC_STDCALL S4R_CAITaskForceBase_Save(void *self, void *stream)
+{
+    FieldsTagFn writeTag = FieldsVtableSlot<FieldsTagFn>(stream, 0x18);
+    FieldsWriteDwordFn writeDword = FieldsVtableSlot<FieldsWriteDwordFn>(stream, 0x14);
+    uint8_t *o = reinterpret_cast<uint8_t *>(self);
+
+    writeTag(stream, kTagBaseBegin);
+    writeDword(stream, 1);
+    writeTag(stream, kTagBaseState);
+    writeDword(stream, o[0x34]);
+    writeDword(stream, o[0x35]);
+    writeDword(stream, o[0x36]);
+    writeDword(stream, o[0x37]);
+    writeDword(stream, *reinterpret_cast<uint32_t *>(o + 0x38));
+    writeDword(stream, *reinterpret_cast<uint32_t *>(o + 0x3C));
+    writeDword(stream, *reinterpret_cast<uint32_t *>(o + 0x40));
+    writeDword(stream, *reinterpret_cast<uint32_t *>(o + 0x44));
+    writeDword(stream, *reinterpret_cast<uint32_t *>(o + 0x48));
+    writeDword(stream, *reinterpret_cast<uint32_t *>(o + 0x4C));
+    writeTag(stream, kTagBaseMembers);
+    writeDword(stream, *reinterpret_cast<uint32_t *>(o + 0x0C));
+    uint8_t *member = *reinterpret_cast<uint8_t **>(o + 0x10);
+    while (member != 0) {
+        writeDword(stream, *reinterpret_cast<uint16_t *>(member));
+        member = *reinterpret_cast<uint8_t **>(member + 0x10);
+    }
+    writeTag(stream, kTagBaseEnd);
 }
 
 /* 0x50CB00 (slot 8) */

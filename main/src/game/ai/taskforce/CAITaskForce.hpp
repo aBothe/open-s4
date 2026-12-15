@@ -3,7 +3,8 @@
    called by the destructors of the derived task forces), slot 3 (0x514750: deletes this when it is not null), slot 6
    (0x5148A0: removes a member from the child list), slot 7 (0x514940: clears the child list), the partner unlink
    (0x5149B0) and the global list unlink (0x515530, cdecl).
-   Not rebuilt (still original): slots 0 and 1 (the save and load of the task force, 0x514A90 and 0x514B70), slots 4, 5
+   Rebuilt, load not verified at runtime: slots 0 and 1 (the save and load of the task force, 0x514A90 and 0x514B70).
+   Not rebuilt (still original): slots 4, 5
    (0x50CAF0, 0x5147B0), slot 10 (0x5B037A). Slots 8 (0x50CB00, returns false) and 9 (0x50CB10, returns true) are rebuilt., and the helpers 0x514870, 0x514910 and 0x514A30
    (they call 0x508400, 0x508230, 0x5082E0, 0x508330 and 0x5082F0, which are not analysed yet).
    Fields: the layout comes from the code of the functions above; the derived classes add their fields after the
@@ -143,6 +144,8 @@ void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(game::ai::taskforce::CAITaskForc
 void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(game::ai::taskforce::CAITaskForce *tf);                                          /* 0x515530 (cdecl, ret 0) */
 /* the persistence shared by the eleven derived task force vtables (their class is not named yet; see CAITaskForce.cpp) */
 void CC_STDCALL S4R_TaskForceFields_Load(void *self, void *stream);                                               /* 0x515B70 (slot 0, ret 8) */
+void CC_STDCALL S4R_CAITaskForceBase_Load(void *self, void *stream);                                                            /* 0x514A90 (slot 0, ret 8) */
+void CC_STDCALL S4R_CAITaskForceBase_Save(void *self, void *stream);                                                            /* 0x514B70 (slot 1, ret 8) */
 void CC_STDCALL S4R_TaskForceFields_Save(void *self, void *stream);                                               /* 0x515BD0 (slot 1, ret 8) */
 
 void CC_THISCALL S4R_CAITaskForceDerived_ClearTargets_515C30(void *self); /* 0x515C30 (thiscall, no arguments, plain ret) */

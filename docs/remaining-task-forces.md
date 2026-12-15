@@ -15,14 +15,15 @@ be done (the game was not run in this pass; the build and checkrets are the only
 | CAITaskForceGroup slots 0 and 1 | 0x514DE0, 0x514ED0 | original | Not analysed. |
 
 Added later (persistence shared by the eleven derived task force vtables, slots 0 and 1 at 0x515B70 and 0x515BD0; their
-class is not named yet, see CAITaskForce.cpp): rebuilt, on top of the base's save and load, which stay original. Hook
+class is not named yet, see CAITaskForce.cpp): rebuilt, on top of the base's save and load, which are rebuilt too (README row 189). Hook
 names "TaskForceFields::Load (slot 0)" and "TaskForceFields::Save (slot 1)".
 
 Added: CAITaskForceGroup slot 1, the save (0x514ED0), rebuilt. It walks the eight lists from +0x6C; the list at +0x68 is never saved by the binary (the header of the class shows nine lists, ClearAll walks nine). Kept as found; the load (0x514DE0, slot 0) is rebuilt too, and it does not read the list at +0x68 either, so the gap is consistent in both directions. Its helper 0x514CD0 is the bucket getter of the other agents; the group takes the members from it.
 
-Left out of this pass (not finished with confidence): the save and load of a task force (CAITaskForce slots 0 and 1,
-0x514A90 and 0x514B70: they write and read chunk ids 0xA59E0100-0xA59E0103 through the stream object's vtable), the
-task force creation (CAITaskForceGroup::CreateTaskForce 0x514CD0, which calls the factory 0x515060), and the
+Added: CAITaskForce slots 0 and 1, the base save and load (0x514B70 and 0x514A90), rebuilt; README row 189 has the
+checks, and the load is not verified at runtime (BUGS 145, 146).
+
+Left out of this pass (not finished with confidence): the task force creation (CAITaskForceGroup::CreateTaskForce 0x514CD0, which calls the factory 0x515060), and the
 slot-5 check 0x5147B0.
 
 ## (b) BUGS rows
@@ -52,8 +53,6 @@ No other bug was found in the rebuilt functions.
 
 - All derived task forces (CAITaskForceEx and the rest in the table above): their vtables are read, but their own
   functions are not analysed yet. Their destructors call the rebuilt base body 0x514720.
-- CAITaskForce slots 0 and 1 (save and load, 0x514A90, 0x514B70): they use the stream object's vtable with the
-  chunk ids; the stream class is not identified yet.
 - CAITaskForce slots 4, 5, 10 (0x50CAF0, 0x5147B0, 0x5B037A): slot 5 (0x5147B0) is a search with a mode argument
   that is not analysed yet; slot 10 (0x5B037A) is not a task force function (not yet checked whether it is _purecall).
 

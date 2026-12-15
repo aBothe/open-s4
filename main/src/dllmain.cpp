@@ -2720,9 +2720,11 @@ static const hooks::Hook kHooks[] = {
     {0x00516D20, {0x8B, 0x44, 0x24, 0x0C, 0x56}, (void *)S4R_CAITaskForceDerived_Slot8, "CAITaskForceDerived::Slot8 (0x516D20)"},
     {0x005149B0, {0x8B, 0x41, 0x2C, 0x33, 0xD2}, (void *)S4R_CAITaskForce_UnlinkPartner, "taskforce::CAITaskForce::UnlinkPartner"},
     {0x00515530, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CAITaskForce_UnlinkGlobal, "taskforce::CAITaskForce::UnlinkGlobal", true},
-    /* the persistence shared by the derived task force vtables (slots 0 and 1); the base's save and load stay original */
+    /* the persistence shared by the derived task force vtables (slots 0 and 1); the base's save and load are hooked below */
     {0x00515B70, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_TaskForceFields_Load, "TaskForceFields::Load (slot 0)"},
     {0x00515BD0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_TaskForceFields_Save, "TaskForceFields::Save (slot 1)"},
+    {0x00514A90, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CAITaskForceBase_Load, "taskforce::CAITaskForce::Load (slot 0 at 0x514A90)"},
+    {0x00514B70, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAITaskForceBase_Save, "taskforce::CAITaskForce::Save (slot 1 at 0x514B70)"},
     {0x00514C90, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CAITaskForceGroup_Construct, "taskforce::CAITaskForceGroup::Construct"},
     {0x00514CC0, {0xC7, 0x01, 0x2C, 0x76, 0x5F}, (void *)S4R_CAITaskForceGroup_DtorBody, "taskforce::CAITaskForceGroup::DtorBody"},
     {0x00514D00, {0x53, 0x56, 0x57, 0x8D, 0x79}, (void *)S4R_CAITaskForceGroup_ClearAll, "taskforce::CAITaskForceGroup::ClearAll"},
