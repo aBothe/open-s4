@@ -201,7 +201,7 @@ CSettler *CSettler::ScalarDeleting(unsigned flags)
 }
 
 /* 0x4536B0 (cdecl, one argument: the block; ret 0): the settler pool's free. It is the same pool discipline as the deco
-   pool (CDecoObject_Pool.cpp): the debug check of the block when the pool's debug flag is set, then the block is put at the
+   pool (CDecoObjects, util::BlockPool): the debug check of the block when the pool's debug flag is set, then the block is put at the
    head of the free list (the next pointer is the block's first dword). */
 void CSettler::FreeBlock(void *block)
 {

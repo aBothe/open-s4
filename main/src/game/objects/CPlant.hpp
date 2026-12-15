@@ -1,6 +1,6 @@
 /* game/objects/CPlant.hpp - a plant of the decorative objects (RTTI CPlant, vtable 0x5C2A5C), derived from ObjectBase.
    Rebuilt and hooked: the class word of slot 0 (0x411AF0, ClassWord; the dword at 0x626C80), the scalar deleting destructor
-   of slot 2 (0x411B00, ScalarDeleting; the pool free is the same code as DecoPoolFree, 0x40DD40, see the .cpp) and the
+   of slot 2 (0x411B00, ScalarDeleting; the pool free is CDecoObjects::FreeBlock, 0x40DD40) and the
    destructor helper 0x411BC0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
    Not rebuilt (still original): the save of slot 1 (0x411CA0), the load 0x411BD0 (EH frame, stream operators) and the
    other slots (0x411960, 0x472910, ...). The layout is the decorative layout of CDecoObject, so the destructor helper

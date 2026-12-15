@@ -1,6 +1,6 @@
 /* game/objects/CHive.hpp - a hive of the decorative objects (RTTI CHive, vtable 0x5C27C4), derived from ObjectBase.
    Rebuilt and hooked: the class word of slot 0 (0x410C50, ClassWord; the dword at 0x626C48), the scalar deleting destructor
-   of slot 2 (0x410C60, ScalarDeleting; the pool free is the same code as DecoPoolFree, see the .cpp) and the destructor
+   of slot 2 (0x410C60, ScalarDeleting; the pool free is CDecoObjects::FreeBlock, 0x40DD40) and the destructor
    helper 0x410CE0 (Destruct: the vtable store, then the decorative interface's destructor 0x40D800).
    Not rebuilt (still original): the save of slot 1 (0x410DC0) and the other slots (0x410F40, 0x411260, 0x4111B0, ...). */
 #ifndef S4R_CHIVE_HPP

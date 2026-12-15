@@ -6,7 +6,7 @@
  */
 
 /* CBuildingLists.cpp - CBuildingLists (CBuildingLists.hpp): FirstObject 0x426020, and the building pool's alloc 0x41EF40 and free 0x41EFB0.
-   The pool is the block pool at 0x6E4F80 (the same code as the deco pool, CDecoObject_Pool.cpp, with another pool). */
+   The pool is the block pool at 0x6E4F80 (the same code as the deco pool, util::BlockPool, with another pool). */
 #include "s4.h"
 #include "game/CBuildingLists.hpp"
 using game::simulation::CBuildingLists;

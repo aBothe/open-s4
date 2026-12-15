@@ -3,7 +3,7 @@
    own, 0x40DD80, see below). Rebuilt and hooked: the interface (vtable 0x5C24AC) save (0x40D9A0) and its scalar deleting
    destructor (0x40D750), the object's save (slot 1, 0x40DC20), the object's load (0x40DB70) and the interface's load (0x40D910),
    the interface's constructor (0x40D770, InterfaceConstruct), the deco pool's alloc and free (0x40DCD0 and 0x40DD40,
-   CDecoObject_Pool.cpp), the word lookup 0x40DA00 (LookupWord0C; its table helpers 0x40D540 and 0x40D580 are kept original),
+   CDecoObjects.cpp), the word lookup 0x40DA00 (LookupWord0C; its table helpers 0x40D540 and 0x40D580 are kept original),
    the tick of slot 5 (0x40DD80, Tick; it calls the event 0x5864E0 and the object 0xA32A1C by address), the constructor 0x40DA30
    (ConstructDeco; the EH unwinding frame of the original is not reproduced; its helpers 0x586030 and 0x5860C0 are rebuilt and
    verified, the base constructor 0x40D640 is called by address). Nothing else of the class is original. The class name and the
