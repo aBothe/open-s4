@@ -9,6 +9,7 @@
 
 #include "msvc6.h"
 #include "util/DwordVector.hpp"
+#include "game/MapSector.hpp"
 
 #define VTBL_CAIDarkTribe ((const void *)0x005F5790)
 
@@ -95,8 +96,8 @@ public:
     int32_t NearestEntry();                                          /* 0x500910 */
 
     /* helpers without the object's state */
-    static bool EntryFlagged(const void *entry);                     /* 0x501350 */
-    static uint32_t EntryByteSum(const uint8_t *entry);              /* 0x501380 */
+    static bool EntryFlagged(const game::MapSector *entry);                     /* 0x501350 */
+    static uint32_t EntryByteSum(const game::MapSector *entry);              /* 0x501380 */
     static uint32_t NeighbourFlagCount(int32_t x, int32_t y);        /* 0x5013A0 */
     static bool IsNeighbourOffset(int32_t x, int32_t y, int32_t tx, int32_t ty); /* 0x501410 */
     static bool ScanBlockCells(uint32_t blockX, uint32_t blockY, util::DwordVector *vec); /* 0x500AA0 */
