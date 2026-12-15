@@ -752,6 +752,72 @@ static int TestRemoveRecord500260()
     return mismatches;
 }
 
+/* the record append 0x500180 (thiscall, the object and a pointer to an 8-byte record; ret 4). Each trial builds the same state twice:
+ * the cell table at +0x28 (random words), a record vector with n random records in the 16 x 16 corner (with room for one more so
+ * the append does not reallocate; on a quarter of the trials the vector starts empty) and a random record. Both runs are compared
+ * on the count, the records and the cell table. */
+static int TestAppendRecord500180()
+{
+    static const uint8_t bytes[5] = {0x53, 0x56, 0x57, 0x8B, 0xF9};
+    using Fn = void(CC_THISCALL *)(void *, const uint64_t *);
+    int mismatches = 0;
+    for (int t = 0; t < 200; ++t) {
+        const bool emptyStart = NextRandom() % 4u == 0u;
+        const uint32_t n = emptyStart ? 0u : NextRandom() % 6u;
+        uint64_t records[5];
+        uint16_t cells[16][16];
+        for (uint32_t i = 0; i < n; ++i) {
+            const uint32_t x = NextRandom() % 16u, y = NextRandom() % 16u;
+            records[i] = (static_cast<uint64_t>(NextRandom()) << 32) | ((y << 16) | x);
+        }
+        for (auto &row : cells)
+            for (auto &cell : row)
+                cell = static_cast<uint16_t>(NextRandom());
+        const uint32_t nx = NextRandom() % 16u, ny = NextRandom() % 16u;
+        const uint64_t added = (static_cast<uint64_t>(NextRandom()) << 32) | ((ny << 16) | nx);
+        uint32_t countOut[2] = {};
+        uint64_t recOut[2][6] = {};
+        uint16_t cellOut[2][16][16] = {};
+        for (int run = 0; run < 2; ++run) {
+            uint8_t self[0x2080];
+            memset(self, 0, sizeof self);
+            for (int y = 0; y < 16; ++y)
+                for (int x = 0; x < 16; ++x)
+                    *reinterpret_cast<uint16_t *>(self + 0x28 + ((y << 6) + x) * 2) = cells[y][x];
+            uint64_t *store = emptyStart ? nullptr : static_cast<uint64_t *>(game_new(8 * (n + 1)));
+            for (uint32_t i = 0; i < n; ++i)
+                store[i] = records[i];
+            *reinterpret_cast<uint64_t **>(self + 0x202C) = store;
+            *reinterpret_cast<uint64_t **>(self + 0x2030) = store ? store + n : nullptr;
+            *reinterpret_cast<uint64_t **>(self + 0x2034) = store ? store + n + 1 : nullptr;
+            if (run == 0) {
+                S4R_CAIDarkTribe_AppendRecord_500180(self, &added);
+            } else {
+                OriginalBytes swap(0x00500180u, bytes);
+                reinterpret_cast<Fn>(0x00500180u)(self, &added);
+            }
+            uint64_t *first = *reinterpret_cast<uint64_t **>(self + 0x202C);
+            uint64_t *last = *reinterpret_cast<uint64_t **>(self + 0x2030);
+            countOut[run] = first ? static_cast<uint32_t>(last - first) : 0u;
+            for (uint32_t i = 0; i < countOut[run] && i < 6; ++i)
+                recOut[run][i] = first[i];
+            for (int y = 0; y < 16; ++y)
+                for (int x = 0; x < 16; ++x)
+                    cellOut[run][y][x] = *reinterpret_cast<uint16_t *>(self + 0x28 + ((y << 6) + x) * 2);
+            if (first)
+                game_delete(first);
+        }
+        if (countOut[0] != countOut[1] || memcmp(recOut[0], recOut[1], sizeof recOut[0]) != 0 ||
+            memcmp(cellOut[0], cellOut[1], sizeof cellOut[0]) != 0) {
+            if (mismatches++ == 0)
+                S4R_Log("aidiff: 0x500180 first mismatch (n %u, empty %d): rebuilt count %u, original %u", (unsigned)n,
+                        emptyStart ? 1 : 0, (unsigned)countOut[0], (unsigned)countOut[1]);
+        }
+    }
+    S4R_Log("aidiff: 0x500180 200 trials, %d mismatches", mismatches);
+    return mismatches;
+}
+
 static int TestWrappersAndDerived(int32_t width)
 {
     static const uint8_t b150[5] = {0x8B, 0x44, 0x24, 0x10, 0x8B};
@@ -763,7 +829,7 @@ static int TestWrappersAndDerived(int32_t width)
     static const uint8_t b5B0[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
     static const uint8_t b490[5] = {0x8B, 0x44, 0x24, 0x04, 0x56};
     static const uint8_t b650[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
-    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560() + TestCellWord500330() + TestRecordCount501640() + TestRemoveKeyed500640() + TestRemoveIndex500360() + TestSetRecord5001D0() + TestRemoveRecord500260();
+    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560() + TestCellWord500330() + TestRecordCount501640() + TestRemoveKeyed500640() + TestRemoveIndex500360() + TestSetRecord5001D0() + TestRemoveRecord500260() + TestAppendRecord500180();
     const WrapperCase wrappers[] = {
         {"0x51D150", 0x0051D150u, b150, S4R_AIMapCell_SearchTable807724_51D150},
         {"0x51D180", 0x0051D180u, b180, S4R_AIMapCell_SearchShiftedBit_51D180},

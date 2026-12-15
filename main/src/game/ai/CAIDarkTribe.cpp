@@ -520,6 +520,20 @@ bool CC_STDCALL S4R_CAIDarkTribe_SetRecord_5001D0(void *self, int32_t index, con
     return true;
 }
 
+/* 0x500180 (thiscall, one stack argument, ret 4): appends the 8-byte record at the pointer to the record vector at +0x2028 (the
+ * generic InsertN at its end, the instance 0x501780), then sets the cell word of its key (table at +0x28, cell (y << 6) + x) to the
+ * new count, which is the new index + 1. */
+void CC_THISCALL S4R_CAIDarkTribe_AppendRecord_500180(void *self, const uint64_t *record)
+{
+    uint8_t *o = static_cast<uint8_t *>(self);
+    CellRecordVector *records = reinterpret_cast<CellRecordVector *>(o + 0x2028);
+    const uint32_t oldCount = records->Size();
+    records->InsertN(records->last, 1, record);
+    const uint32_t key = static_cast<uint32_t>(*record);
+    const uint32_t cell = (static_cast<uint32_t>(static_cast<int32_t>(key) >> 16) << 6) + (key & 0xFFFFu);
+    *reinterpret_cast<uint16_t *>(o + 0x28 + cell * 2) = static_cast<uint16_t>(oldCount + 1);
+}
+
 /* 0x500260 (stdcall, ret 8): removes the record at index of the record vector at +0x2028 (first at +0x202C, last at +0x2030).
  * The cell word of the last record's key (table at +0x28, cell (y << 6) + x) is cleared and the last record is dropped; when index
  * is not the last one, the record at index is replaced by it through 0x5001D0. Negative or past-the-end indices change nothing.
