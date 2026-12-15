@@ -821,6 +821,290 @@ static int TestAppendRecord500180()
 /* the neighbour test 0x5012D0 (stdcall, the area, x and y; ret 0xC). Each trial takes a random area (maxima 0 to 63) and a random
  * centre (0 to 63). One of the six neighbours is set up inside the live cell table (byte +0x20 random, the flag bytes random) so
  * both outcomes occur; its 42 bytes are saved first and restored after both runs. Both runs must return the same boolean. */
+/* 0x4FFC90 (stdcall, ret 8): the visit of one cell by packed position (x low word, y high word). Ten scenarios cycle through the
+ * 200 trials: 0 position outside the area; 1 unflagged cell, no marked neighbour; 2 unflagged cell, marked neighbour (flag test
+ * on the cell itself); 3 flagged cell with a word; 4 unflagged, marked neighbour above; 5 unflagged, marked neighbour below;
+ * 6 unflagged, no cell word (the append 0x500180 sets the word to the new record, and the visit goes on to the neighbour branch); 7 unflagged, record value nonzero; 8 unflagged, no marks, table entry zero;
+ * 9 unflagged, no marks, table entry nonzero. Both runs build identical state (the same plan), the rebuilt call runs first and the
+ * original second, and every observable part of the state is compared: the head bytes, the +0x28 and +0x2084 tables, the records
+ * (6 bytes each), and the id, second, search and cell vectors. The effect of each call is counted per kind. */
+struct VisitPlan {
+    uint32_t packed;
+    uint8_t cell[18][18][5];   /* +0x20, +0x21, +0x22, +0x23, +0x27 of the global cell records at 0x7DB3A8 */
+    uint16_t word[18][18];     /* the cell words of the table at +0x28 (stored at (y << 6) + x) */
+    uint32_t recN;
+    uint64_t rec[4];           /* the records at +0x2028: key in the low dword, value in the high dword */
+    uint32_t idsN, ids[4], searchN, search[4], cellsN, cells[4];
+    uint32_t second[4];
+    uint16_t table[4096];      /* the table at +0x2084 */
+};
+
+struct VisitState {
+    uint8_t head[0x28];
+    uint8_t words[0x2000];
+    uint32_t recCount;
+    uint64_t recs[8];
+    uint32_t idsN;
+    uint32_t ids[8];
+    uint32_t secondN;
+    uint32_t second[8];
+    uint32_t searchN;
+    uint32_t search[8];
+    uint32_t cellsN;
+    uint32_t cells[8];
+    uint8_t table2[0x2000];
+};
+
+static uint8_t *VisitCell(int x, int y)
+{
+    return reinterpret_cast<uint8_t *>(0x007DB3A8u) + 42u * ((static_cast<uint32_t>(y) << 6) + static_cast<uint32_t>(x));
+}
+
+static void DrawVisitPlan(VisitPlan &p, int t)
+{
+    const int sc = t % 10;
+    int x = 0;
+    int y = 0;
+    if (sc == 0) {
+        const uint32_t v = NextRandom() % 3u;
+        x = static_cast<int>(NextRandom() % 16u);
+        if (v == 0)
+            x = 16;
+        else
+            y = (v == 1) ? -1 : 16;
+    } else {
+        x = 1 + static_cast<int>(NextRandom() % 14u);
+        y = 1 + static_cast<int>(NextRandom() % 14u);
+    }
+    p.packed = (static_cast<uint32_t>(y) << 16) | static_cast<uint32_t>(x);
+    for (int yy = 0; yy < 18; ++yy)
+        for (int xx = 0; xx < 18; ++xx) {
+            uint8_t *c = p.cell[yy][xx];
+            for (int k = 0; k < 5; ++k)
+                c[k] = static_cast<uint8_t>(NextRandom() & 1u);
+            p.word[yy][xx] = 0;
+        }
+    p.recN = 3u + (NextRandom() & 1u);
+    for (uint32_t i = 0; i < 4; ++i) {
+        const uint32_t kx = NextRandom() % 16u, ky = NextRandom() % 16u;
+        p.rec[i] = (static_cast<uint64_t>(NextRandom() % 4u) << 32) | ((ky << 16) | kx);
+    }
+    if (sc != 0) {
+        for (int yy = 0; yy < 18; ++yy)
+            for (int xx = 0; xx < 18; ++xx) {
+                uint8_t *c = p.cell[yy][xx];
+                if (sc == 1)
+                    c[0] = 0;   /* no neighbour with an entry byte: the marked test of 0x5012D0 fails */
+                else if (sc == 2) {
+                    c[0] = 1;   /* every neighbour is marked and unflagged */
+                    c[1] = c[2] = c[3] = c[4] = 0;
+                }
+            }
+        uint8_t *probed = p.cell[y][x];
+        const bool pathB = sc == 1 || sc == 2;
+        if (pathB) {
+            probed[0] = 0;
+            probed[1] = probed[2] = probed[3] = probed[4] = 0;
+            if (sc == 2) {
+                probed[1] = 1;
+                probed[4] = 1;   /* the flagged cell goes to the id and search vectors */
+            }
+        } else {
+            const bool flagged = sc == 3;
+            probed[0] = 1;
+            probed[1] = probed[2] = probed[3] = flagged ? 1 : 0;
+            probed[4] = flagged ? 1 : 0;
+            p.word[y][x] = (sc == 6) ? 0 : 1;
+            p.rec[0] = (static_cast<uint64_t>(sc == 7 ? 2u : 0u) << 32) | p.packed;
+            p.word[y - 1][x] = (sc == 4) ? 2 : 0;
+            p.word[y + 1][x] = (sc == 5) ? 3 : 0;
+            p.rec[1] = (static_cast<uint64_t>(sc == 4 ? 1u : 0u) << 32) | (static_cast<uint32_t>(y - 1) << 16) | static_cast<uint32_t>(x);
+            p.rec[2] = (static_cast<uint64_t>(sc == 5 ? 2u : 0u) << 32) | (static_cast<uint32_t>(y + 1) << 16) | static_cast<uint32_t>(x);
+        }
+    }
+    p.idsN = NextRandom() % 4u;
+    p.searchN = NextRandom() % 4u;
+    p.cellsN = NextRandom() % 3u;
+    for (uint32_t i = 0; i < 4; ++i) {
+        p.ids[i] = (NextRandom() % 16u) | ((NextRandom() % 16u) << 16);
+        p.second[i] = NextRandom();
+        p.search[i] = (NextRandom() % 16u) | ((NextRandom() % 16u) << 16);
+        p.cells[i] = NextRandom() % 9u;
+    }
+    if (NextRandom() & 1u) {
+        p.ids[0] = p.packed;   /* the id is present: the flagged insert skips it */
+        if (p.idsN == 0)
+            p.idsN = 1;
+    }
+    if (NextRandom() & 1u) {
+        p.search[0] = p.packed;
+        if (p.searchN == 0)
+            p.searchN = 1;
+    }
+    for (uint32_t i = 0; i < 4096; ++i)
+        p.table[i] = (NextRandom() & 1u) ? static_cast<uint16_t>(1u + NextRandom() % 9u) : 0u;
+    if (sc != 0) {
+        const uint32_t idx = (static_cast<uint32_t>(y) << 6) + static_cast<uint32_t>(x);
+        p.table[idx] = (sc == 9) ? 5 : 0;
+    }
+}
+
+static const uint8_t *VisitVectorFirst(const uint8_t *self, uint32_t off)
+{
+    return *reinterpret_cast<const uint8_t *const *>(self + off + 4);
+}
+
+static uint32_t VisitVectorCount(const uint8_t *self, uint32_t off, uint32_t elem)
+{
+    const uint8_t *first = VisitVectorFirst(self, off);
+    const uint8_t *last = *reinterpret_cast<const uint8_t *const *>(self + off + 8);
+    return first ? static_cast<uint32_t>((last - first) / static_cast<long>(elem)) : 0u;
+}
+
+static void SetVisitVector(uint8_t *self, uint32_t off, const void *data, uint32_t count, uint32_t elem)
+{
+    /* two elements of room beyond the count, so the one insertion of the visit does not reallocate */
+    uint8_t *store = static_cast<uint8_t *>(game_new(elem * (count + 2u)));
+    if (count)
+        memcpy(store, data, elem * count);
+    *reinterpret_cast<uint8_t **>(self + off + 4) = store;
+    *reinterpret_cast<uint8_t **>(self + off + 8) = store + elem * count;
+    *reinterpret_cast<uint8_t **>(self + off + 12) = store + elem * (count + 2u);
+}
+
+static void BuildVisitState(uint8_t *self, const VisitPlan &p)
+{
+    memset(self, 0, 0x4100);
+    *reinterpret_cast<int32_t *>(self + 8) = 16;
+    *reinterpret_cast<int32_t *>(self + 0xC) = 16;
+    for (int yy = 0; yy < 18; ++yy)
+        for (int xx = 0; xx < 18; ++xx)
+            *reinterpret_cast<uint16_t *>(self + 0x28 + ((yy << 6) + xx) * 2) = p.word[yy][xx];
+    SetVisitVector(self, 0x2028, p.rec, p.recN, 8);
+    SetVisitVector(self, 0x2038, p.ids, p.idsN, 4);
+    SetVisitVector(self, 0x2048, p.second, p.idsN, 4);
+    SetVisitVector(self, 0x2058, p.search, p.searchN, 4);
+    SetVisitVector(self, 0x2074, p.cells, p.cellsN, 4);
+    memcpy(self + 0x2084, p.table, sizeof p.table);
+    for (int yy = 0; yy < 18; ++yy)
+        for (int xx = 0; xx < 18; ++xx) {
+            uint8_t *cell = VisitCell(xx, yy);
+            const uint8_t *c = p.cell[yy][xx];
+            cell[0x20] = c[0];
+            cell[0x21] = c[1];
+            cell[0x22] = c[2];
+            cell[0x23] = c[3];
+            cell[0x27] = c[4];
+        }
+}
+
+static void CollectVisitState(const uint8_t *self, VisitState &o)
+{
+    memset(&o, 0, sizeof o);
+    memcpy(o.head, self, sizeof o.head);
+    memcpy(o.words, self + 0x28, sizeof o.words);
+    memcpy(o.table2, self + 0x2084, sizeof o.table2);
+    o.recCount = VisitVectorCount(self, 0x2028, 8);
+    const uint64_t *recs = reinterpret_cast<const uint64_t *>(VisitVectorFirst(self, 0x2028));
+    for (uint32_t i = 0; i < o.recCount && i < 8; ++i)
+        o.recs[i] = recs[i] & 0xFFFFFFFFFFFFull;   /* the record is 6 bytes: the key and the value word */
+    o.idsN = VisitVectorCount(self, 0x2038, 4);
+    o.secondN = VisitVectorCount(self, 0x2048, 4);
+    o.searchN = VisitVectorCount(self, 0x2058, 4);
+    o.cellsN = VisitVectorCount(self, 0x2074, 4);
+    const uint32_t *ids = reinterpret_cast<const uint32_t *>(VisitVectorFirst(self, 0x2038));
+    const uint32_t *second = reinterpret_cast<const uint32_t *>(VisitVectorFirst(self, 0x2048));
+    const uint32_t *search = reinterpret_cast<const uint32_t *>(VisitVectorFirst(self, 0x2058));
+    const uint32_t *cells = reinterpret_cast<const uint32_t *>(VisitVectorFirst(self, 0x2074));
+    for (uint32_t i = 0; i < 8; ++i) {
+        if (i < o.idsN) o.ids[i] = ids[i];
+        if (i < o.secondN) o.second[i] = second[i];
+        if (i < o.searchN) o.search[i] = search[i];
+        if (i < o.cellsN) o.cells[i] = cells[i];
+    }
+}
+
+static void FreeVisitVectors(const uint8_t *self)
+{
+    static const uint32_t offs[] = {0x2028, 0x2038, 0x2048, 0x2058, 0x2074};
+    for (uint32_t off : offs)
+        if (const uint8_t *first = VisitVectorFirst(self, off))
+            game_delete(const_cast<uint8_t *>(first));
+}
+
+static void CountVisitEffects(const VisitPlan &p, const VisitState &o, int effects[9], bool &outside)
+{
+    const int32_t x = static_cast<int32_t>(p.packed & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(p.packed) >> 16;
+    outside = x >= 16 || y < 0 || y >= 16;
+    if (outside) {
+        effects[8]++;
+        return;
+    }
+    bool none = true;
+    if (o.recCount > p.recN) { effects[1]++; none = false; }
+    bool set4 = false, set1 = false;
+    for (uint32_t i = 0; i < o.recCount && i < 8; ++i) {
+        const uint64_t pre = i < p.recN ? (p.rec[i] & 0xFFFFFFFFFFFFull) : 0u;   /* an appended record starts at 0 */
+        if (o.recs[i] != pre) {
+            const uint32_t value = static_cast<uint32_t>((o.recs[i] >> 32) & 0xFFFFu);
+            if (value == 4) set4 = true;
+            else if (value == 1) set1 = true;
+        }
+    }
+    if (set4) { effects[2]++; none = false; }
+    if (set1) { effects[3]++; none = false; }
+    if (o.idsN > p.idsN) { effects[4]++; none = false; }
+    if (o.searchN > p.searchN) { effects[5]++; none = false; }
+    if (o.cellsN > p.cellsN) { effects[6]++; none = false; }
+    if (memcmp(o.table2, p.table, sizeof p.table) != 0) { effects[7]++; none = false; }
+    if (none)
+        effects[0]++;
+}
+
+static int TestVisit4FFC90()
+{
+    static const uint8_t bytes[5] = {0x83, 0xEC, 0x14, 0x8B, 0x54};
+    using Fn = void(CC_STDCALL *)(void *, uint32_t);
+    int mismatches = 0;
+    int effects[9] = {};
+    static uint8_t saved[18][18][42];
+    for (int yy = 0; yy < 18; ++yy)
+        for (int xx = 0; xx < 18; ++xx)
+            memcpy(saved[yy][xx], VisitCell(xx, yy), 42);
+    for (int t = 0; t < 200; ++t) {
+        VisitPlan p;
+        DrawVisitPlan(p, t);
+        VisitState out[2];
+        bool outside = false;
+        for (int run = 0; run < 2; ++run) {
+            uint8_t self[0x4100];
+            BuildVisitState(self, p);
+            if (run == 0) {
+                S4R_CAIDarkTribe_Visit_4FFC90(self, p.packed);
+            } else {
+                OriginalBytes swap(0x004FFC90u, bytes);
+                reinterpret_cast<Fn>(0x004FFC90u)(self, p.packed);
+            }
+            CollectVisitState(self, out[run]);
+            if (run == 0)
+                CountVisitEffects(p, out[0], effects, outside);
+            FreeVisitVectors(self);
+        }
+        if (memcmp(&out[0], &out[1], sizeof(VisitState)) != 0) {
+            if (mismatches == 0)
+                S4R_Log("aidiff: 0x004FFC90 first mismatch at trial %d (scenario %d) packed 0x%08X", t, t % 10, (unsigned)p.packed);
+            ++mismatches;
+        }
+    }
+    for (int yy = 0; yy < 18; ++yy)
+        for (int xx = 0; xx < 18; ++xx)
+            memcpy(VisitCell(xx, yy), saved[yy][xx], 42);
+    S4R_Log("aidiff: 0x004FFC90 200 trials, %d mismatches; effects: none %d, appended %d, set4 %d, set1 %d, id %d, search %d, cell %d, table %d, outside %d",
+            mismatches, effects[0], effects[1], effects[2], effects[3], effects[4], effects[5], effects[6], effects[7], effects[8]);
+    return mismatches;
+}
+
 static int TestHasMarkedNeighbour5012D0()
 {
     static const uint8_t bytes[5] = {0x53, 0x8B, 0x5C, 0x24, 0x08};
@@ -878,7 +1162,7 @@ static int TestWrappersAndDerived(int32_t width)
     static const uint8_t b5B0[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
     static const uint8_t b490[5] = {0x8B, 0x44, 0x24, 0x04, 0x56};
     static const uint8_t b650[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
-    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560() + TestCellWord500330() + TestRecordCount501640() + TestRemoveKeyed500640() + TestRemoveIndex500360() + TestSetRecord5001D0() + TestRemoveRecord500260() + TestAppendRecord500180() + TestHasMarkedNeighbour5012D0();
+    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560() + TestCellWord500330() + TestRecordCount501640() + TestRemoveKeyed500640() + TestRemoveIndex500360() + TestSetRecord5001D0() + TestRemoveRecord500260() + TestAppendRecord500180() + TestHasMarkedNeighbour5012D0() + TestVisit4FFC90();
     const WrapperCase wrappers[] = {
         {"0x51D150", 0x0051D150u, b150, S4R_AIMapCell_SearchTable807724_51D150},
         {"0x51D180", 0x0051D180u, b180, S4R_AIMapCell_SearchShiftedBit_51D180},

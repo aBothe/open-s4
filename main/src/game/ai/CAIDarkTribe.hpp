@@ -22,6 +22,7 @@ bool CC_STDCALL S4R_CAIDarkTribe_EntryFlagged(void *self, const void *entry); /*
 uint32_t *CC_CDECL S4R_DwordCopy_5019D0(const uint32_t *first, const uint32_t *last, uint32_t *dest); /* 0x5019D0 (cdecl, returns the end of dest) */
 void CC_THISCALL S4R_Vector_417E10(void *self, uint32_t a, uint32_t b); /* 0x417E10 (thiscall, ret 8: does nothing) */
 bool CC_STDCALL S4R_CAIDarkTribe_HasMarkedNeighbour_5012D0(void *area, int32_t x, int32_t y); /* 0x5012D0 (stdcall, ret 0xC: one of the six neighbours of (x, y) inside the area is not flagged and has byte +0x20 set) */
+void CC_STDCALL S4R_CAIDarkTribe_Visit_4FFC90(void *self, uint32_t packed); /* 0x4FFC90 (stdcall, ret 8): visits the cell at the packed position and records its neighbours */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_NeighbourFlagCount(uint32_t unused, int32_t x, int32_t y); /* 0x5013A0 (stdcall, ret 0xC: the six neighbours of (x, y) with cell flag bit 4) */
 void CC_CDECL S4R_CopyDwordIfSet_501A00(uint32_t *dst, const uint32_t *src); /* 0x501A00 (cdecl: if dst, *dst = *src) */
 void CC_STDCALL S4R_CAIDarkTribe_VectorRemoveAt_5004D0(void *self, int32_t index);

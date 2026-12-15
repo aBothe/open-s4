@@ -607,3 +607,116 @@ int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfVectorValue_500560(void *self, uint32
     return reinterpret_cast<util::DwordVector *>(static_cast<uint8_t *>(self) + 0x2058)->IndexOf(value);
 }
 
+
+/* 0x4FFC90 helpers. A cell record is the 8-byte entry of the vector at +0x2028: its key in the low dword and its value in the
+ * high dword (only the low word of the value is tested by the original). */
+static void Visit_SetRecord(void *self, int32_t index, uint32_t key, uint16_t value)
+{
+    uint8_t rec[6];
+    *reinterpret_cast<uint32_t *>(rec) = key;
+    *reinterpret_cast<uint16_t *>(rec + 4) = value;
+    S4R_CAIDarkTribe_SetRecord_5001D0(self, index, rec);
+}
+
+/* true when the record at the cell word of pos has value word 1 or 2 (0x4FFC90's neighbour probes; -1 and out of range give false) */
+static bool Visit_NeighbourMarked(void *self, uint32_t pos)
+{
+    const int32_t index = S4R_CAIDarkTribe_CellWordMinus1_500330(self, pos);
+    if (index < 0)
+        return false;
+    CellRecordVector *records = reinterpret_cast<CellRecordVector *>(static_cast<uint8_t *>(self) + 0x2028);
+    if (static_cast<uint32_t>(index) >= S4R_CAIDarkTribe_RecordCount_501640(records))
+        return false;
+    const uint16_t value = static_cast<uint16_t>(records->first[index] >> 32);
+    return value == 1 || value == 2;
+}
+
+/* the flagged branch of 0x4FFC90: the packed position joins the id vector (with a 0 in the second vector) when it is not an id
+ * yet, and the search vector when it is not there */
+static void Visit_FlaggedInsert(void *self, uint32_t packed)
+{
+    uint8_t *o = static_cast<uint8_t *>(self);
+    if (S4R_CAIDarkTribe_IndexOfValue(self, packed) == -1) {
+        util::DwordVector *ids = reinterpret_cast<util::DwordVector *>(o + 0x2038);
+        const uint32_t key = packed;
+        S4R_DwordVector_InsertN_42F6E0(ids, ids->last, 1, &key);
+        util::DwordVector *second = reinterpret_cast<util::DwordVector *>(o + 0x2048);
+        const uint32_t zero = 0;
+        S4R_DwordVector_InsertN_42F6E0(second, second->last, 1, &zero);
+    }
+    if (S4R_CAIDarkTribe_IndexOfVectorValue_500560(self, packed) == -1) {
+        util::DwordVector *search = reinterpret_cast<util::DwordVector *>(o + 0x2058);
+        const uint32_t value = packed;
+        S4R_DwordVector_InsertN_42F6E0(search, search->last, 1, &value);
+    }
+}
+
+/* the unflagged branch of 0x4FFC90 (after the flagged test failed): the record of the cell word is set to 4 when the cell above
+ * is a marked record, nothing when the cell below is, and otherwise to 1; a new cell is then recorded in the vector at +0x2074
+ * with its count plus one in the table at +0x2084 */
+static void Visit_Neighbours(void *self, uint32_t packed, uint32_t x, int32_t y)
+{
+    uint8_t *o = static_cast<uint8_t *>(self);
+    const int32_t index = S4R_CAIDarkTribe_CellWordMinus1_500330(self, packed);
+    if (index == -1)
+        return;
+    uint32_t key = 0;
+    uint32_t value = 0;
+    CellRecordVector *records = reinterpret_cast<CellRecordVector *>(o + 0x2028);
+    if (index >= 0 && static_cast<uint32_t>(index) < S4R_CAIDarkTribe_RecordCount_501640(records)) {
+        key = static_cast<uint32_t>(records->first[index]);
+        value = static_cast<uint32_t>(records->first[index] >> 32);
+    }
+    if (static_cast<uint16_t>(value) != 0)
+        return;
+    const int32_t height = *reinterpret_cast<int32_t *>(o + 0xC);
+    const bool upFlag = y > 0 && Visit_NeighbourMarked(self, (static_cast<uint32_t>(y - 1) << 16) + x);
+    const bool downFlag = y < height && Visit_NeighbourMarked(self, (static_cast<uint32_t>(y + 1) << 16) + x);
+    if (upFlag) {
+        Visit_SetRecord(self, index, key, 4);
+        return;
+    }
+    if (downFlag)
+        return;
+    Visit_SetRecord(self, index, key, 1);
+    const int32_t keyY = static_cast<int32_t>(key) >> 16;
+    const uint32_t keyX = key & 0xFFFFu;
+    uint16_t *slot = reinterpret_cast<uint16_t *>(o + 0x2084) + ((static_cast<uint32_t>(keyY) << 6) + keyX);
+    if (*slot != 0)
+        return;
+    util::DwordVector *cells = reinterpret_cast<util::DwordVector *>(o + 0x2074);
+    const uint32_t oldSize = cells->Size();
+    const uint32_t newKey = key;
+    S4R_DwordVector_InsertN_42F6E0(cells, cells->last, 1, &newKey);
+    *slot = static_cast<uint16_t>(oldSize + 1);
+}
+
+/* 0x4FFC90 (stdcall, ret 8): visits the cell at the packed position (x in the low word, y in the high word) inside the area
+ * given by the bounds at +8 (width, exclusive) and +0xC (height, exclusive). An unflagged cell with a marked neighbour is
+ * recorded (its record is appended when the cell has no word yet); a flagged one goes to the id and search vectors, and an
+ * unflagged one to the neighbour branch above. The original's callers do not read a result. */
+void CC_STDCALL S4R_CAIDarkTribe_Visit_4FFC90(void *self, uint32_t packed)
+{
+    uint8_t *o = static_cast<uint8_t *>(self);
+    const uint32_t x = packed & 0xFFFFu;
+    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    if (static_cast<int32_t>(x) >= *reinterpret_cast<int32_t *>(o + 8) || y < 0 || y >= *reinterpret_cast<int32_t *>(o + 0xC))
+        return;
+    uint8_t *cell = reinterpret_cast<uint8_t *>(0x007DB3A8u) + 42u * ((static_cast<uint32_t>(y) << 6) + x);
+    if (cell[0x20] != 0) {
+        if (!S4R_CAIDarkTribe_CellHasWord_500310(self, packed)) {
+            const uint64_t record = packed;
+            S4R_CAIDarkTribe_AppendRecord_500180(self, &record);
+        }
+        if (!S4R_CAIDarkTribe_EntryFlagged(self, cell)) {
+            Visit_Neighbours(self, packed, x, y);
+            return;
+        }
+    } else {
+        if (!S4R_CAIDarkTribe_HasMarkedNeighbour_5012D0(self, static_cast<int32_t>(x), y))
+            return;
+        if (!S4R_CAIDarkTribe_EntryFlagged(self, cell))
+            return;
+    }
+    Visit_FlaggedInsert(self, packed);
+}
