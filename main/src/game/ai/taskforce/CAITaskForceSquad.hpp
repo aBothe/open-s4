@@ -1,9 +1,9 @@
 /* game/ai/taskforce/CAITaskForceSquad.hpp - CAITaskForceSquad (vtable 0x5F7810): a task force of squad members, derived from
    CAITaskForce. Its own fields are four counters of the members by kind, at +0x60 (kind 2) to +0x6C (kind 5); the
-   kind of a member is the nibble at +0x14 of its object (0x5084C0). The counters are raised by the member add (not
-   rebuilt yet) and lowered when a member leaves (slot 6).
+   kind of a member is the nibble at +0x14 of its object (0x5084C0). The counters are raised by the member add (slot 5)
+   and lowered when a member leaves (slot 6).
    Rebuilt here (disassembly): slot 4 (0x5164E0, KindCount), slot 6 (0x5165B0, RemoveMember) and slot 7 (0x516630,
-   ClearMembers). Not rebuilt: slot 5 (0x516530, it calls the base slot 5 at 0x5147B0), slot 8 (0x516650), slot 10
+   ClearMembers) and slot 5 (0x516530, AddMember: the base add 0x5147B0, then the counter). Not rebuilt: slot 8 (0x516650), slot 10
    (0x5167F0) and the vtable's other slots (which are the base's).
    Namespace game::ai::taskforce. */
 #ifndef S4R_CAITASKFORCESQUAD_HPP
@@ -28,6 +28,9 @@ public:
 
     /* 0x5164E0 (thiscall, one argument (the kind), ret 4): the counter of the kind, -1 when the kind is outside 2..5 */
     int32_t KindCount(int32_t kind);
+    /* 0x516530 (thiscall, two stack arguments (the member, the mode), ret 8): the base add (CAITaskForce::AddChild,
+       0x5147B0); when it returns 3 (the member was linked), the counter of the member's kind goes up; returns the result */
+    uint32_t AddMember(uint8_t *member, uint32_t mode);
     /* 0x5165B0 (thiscall, one argument (the member), ret 4): removes the member (CAITaskForce::RemoveChild); when it is
        done, the counter of the member's kind goes down; returns the RemoveChild result */
     uint32_t RemoveMember(uint8_t *member);
@@ -42,6 +45,7 @@ static_assert(sizeof(CAITaskForceSquad) == 0x70, "CAITaskForceSquad size");
 
 /* hook entry points (CAITaskForceSquad.cpp) */
 int32_t CC_THISCALL S4R_CAITaskForceSquad_KindCount(game::ai::taskforce::CAITaskForceSquad *self, int32_t kind);   /* 0x5164E0 (ret 4) */
+uint32_t CC_THISCALL S4R_CAITaskForceSquad_AddMember(game::ai::taskforce::CAITaskForceSquad *self, uint8_t *member, uint32_t mode); /* 0x516530 (ret 8) */
 uint32_t CC_THISCALL S4R_CAITaskForceSquad_RemoveMember(game::ai::taskforce::CAITaskForceSquad *self, uint8_t *member); /* 0x5165B0 (ret 4) */
 void CC_THISCALL S4R_CAITaskForceSquad_ClearMembers(game::ai::taskforce::CAITaskForceSquad *self);                   /* 0x516630 (ret 0) */
 
