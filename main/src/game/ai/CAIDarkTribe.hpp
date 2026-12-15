@@ -24,7 +24,9 @@ void CC_STDCALL S4R_CAIDarkTribe_VectorRemoveAt_5004D0(void *self, int32_t index
 void CC_THISCALL S4R_CAIDarkTribe_ListStub_501720(void *self, uint32_t unusedA, uint32_t unusedB); /* 0x501720 (ret 8, empty) */
 void CC_THISCALL S4R_CAIDarkTribe_ListErase_501730(void *self, uint32_t *outNext, uint32_t *node); /* 0x501730 (ret 8) */
 void CC_THISCALL S4R_CAIDarkTribe_ListPopFront_501770(uint32_t *headSlot, uint32_t *outNode, uint32_t unused); /* 0x501770 (ret 8) */
-void CC_STDCALL S4R_CAIDarkTribe_BaseReset_4FF920(void *self); /* 0x4FF920 (stdcall, ret 4): zeroes the tables and clears four vectors */ /* 0x5004D0 (stdcall, ret 8: moves the last entry into index and shrinks the vector at +0x2058) */
+void CC_STDCALL S4R_CAIDarkTribe_BaseReset_4FF920(void *self);
+void CC_THISCALL S4R_CAIDarkTribe_Teardown_4FECF0(void *self); /* 0x4FECF0 (thiscall, ret 0): teardown (no SEH frame) */
+void CC_STDCALL S4R_CAIDarkTribe_Slot0_4FEED0(void *self); /* 0x4FEED0 (slot 0, stdcall, ret 4): deleting destructor */ /* 0x4FF920 (stdcall, ret 4): zeroes the tables and clears four vectors */ /* 0x5004D0 (stdcall, ret 8: moves the last entry into index and shrinks the vector at +0x2058) */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_EntryByteSum(void *unused, const uint8_t *entry); /* 0x501380 (stdcall, ret 8) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfId(void *self, uint32_t value); /* 0x500600 (stdcall, ret 8: the index of value in the list, -1 when absent) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_NearestEntry(void *self); /* 0x500910 (stdcall, ret 4: the cursor search of the vector at +0x2058) */

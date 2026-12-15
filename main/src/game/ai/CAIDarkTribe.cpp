@@ -360,3 +360,67 @@ void CC_STDCALL S4R_CAIDarkTribe_BaseReset_4FF920(void *self)
         reinterpret_cast<uint32_t *>(o + 0x2084)[i] = 0;
 }
 
+/* 0x4FECF0 (thiscall, ret 0): CAIDarkTribe teardown. Sets the vtable, runs the base reset, then frees each owned block
+ * and clears its slot. The original installs an SEH frame (fs:[0]) around this body and restores it at the end; that frame
+ * is not modelled here (nothing in this path throws), so the port has no exception frame. */
+void CC_THISCALL S4R_CAIDarkTribe_Teardown_4FECF0(void *self)
+{
+    uint8_t *o = reinterpret_cast<uint8_t *>(self);
+    auto u32 = [](uint8_t *p, uint32_t off) -> uint32_t & { return *reinterpret_cast<uint32_t *>(p + off); };
+
+    u32(o, 0) = 0x005F5790;
+    S4R_CAIDarkTribe_BaseReset_4FF920(o);
+    *reinterpret_cast<uint32_t *>(0x007D2814) = 0;
+
+    game_delete(reinterpret_cast<void *>(u32(o, 0x2078)));
+    u32(o, 0x2078) = 0;
+    u32(o, 0x207C) = 0;
+    u32(o, 0x2080) = 0;
+
+    /* list at +0x2068: sentinel at +0x206C, count at +0x2070; free every node, then the sentinel */
+    uint8_t *list = o + 0x2068;
+    uint32_t sentinel = u32(o, 0x206C);
+    uint32_t head = *reinterpret_cast<uint32_t *>(sentinel);
+    while (head != sentinel) {
+        uint32_t node = 0;
+        uint32_t nextScratch = 0;
+        S4R_CAIDarkTribe_ListPopFront_501770(&head, &node, 0);
+        S4R_CAIDarkTribe_ListErase_501730(list, &nextScratch, reinterpret_cast<uint32_t *>(node));
+    }
+    game_delete(reinterpret_cast<void *>(sentinel));
+    u32(o, 0x206C) = 0;
+    u32(o, 0x2070) = 0;
+
+    game_delete(reinterpret_cast<void *>(u32(o, 0x205C)));
+    u32(o, 0x205C) = 0;
+    u32(o, 0x2060) = 0;
+    u32(o, 0x2064) = 0;
+
+    game_delete(reinterpret_cast<void *>(u32(o, 0x204C)));
+    u32(o, 0x204C) = 0;
+    u32(o, 0x2050) = 0;
+    u32(o, 0x2054) = 0;
+
+    game_delete(reinterpret_cast<void *>(u32(o, 0x203C)));
+    u32(o, 0x203C) = 0;
+    u32(o, 0x2040) = 0;
+    u32(o, 0x2044) = 0;
+
+    S4R_CAIDarkTribe_ListStub_501720(o + 0x2028, u32(o, 0x2004), u32(o, 0x2008));
+
+    game_delete(reinterpret_cast<void *>(u32(o, 0x202C)));
+    u32(o, 0x202C) = 0;
+    u32(o, 0x2030) = 0;
+    u32(o, 0x2034) = 0;
+}
+
+/* 0x4FEED0 (slot 0, stdcall, ret 4): deleting destructor. Runs the teardown, then frees the object (unconditionally, as the
+ * binary does; the flag argument is not read). */
+void CC_STDCALL S4R_CAIDarkTribe_Slot0_4FEED0(void *self)
+{
+    if (self == nullptr)
+        return;
+    S4R_CAIDarkTribe_Teardown_4FECF0(self);
+    game_delete(self);
+}
+
