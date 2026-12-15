@@ -35,7 +35,7 @@ remaining-ai-economy (CAIAgentGardeners)".
   calls, e.g. 0x5082C0, 0x508940, 0x5055D0, 0x5080F0, 0x514870, 0x514910). Not finished in this run; left out.
 - CAIAgentMovingHome (vtable 0x5F739C): the tick (slot 1, 0x506580) is a real function (it reads the owner's fields and the
   sector tables). Left out.
-- CAIAgentPioneers (vtable 0x5F5D70): the tick (slot 1, 0x5061A0) is a real function. Left out.
+- CAIAgentPioneers (vtable 0x5F5D70): rebuilt on 2026-12-15 (`CAIAgentPioneers.cpp`: the deleting destructor, the body and the tick 0x5061A0). Its A/B and branch results are in README.md.
 - CAIAgentRecruitment (vtable 0x5F5D88): the tick (slot 1, 0x5066F0) is a real function. Left out.
 - CAIConfigInt (vtable 0x5C5A14): the constructor is 0x431150 (ret 8; the key and the default; it calls the CConfigVar base
   constructor 0x599320, which is S4R_ConfigVarBase_ctor, with section 0x628DAC and the key; the default is stored at +8). The

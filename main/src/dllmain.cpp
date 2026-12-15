@@ -145,6 +145,7 @@
 #include "game/ai/CAIAgentMovingHome.hpp"
 #include "game/ai/CAIAgentRecruitment.hpp"
 #include "game/ai/CAIAgentGeologists.hpp"
+#include "game/ai/CAIAgentPioneers.hpp"
 #include "game/ai/CAITaskForce.hpp"
 #include "game/ai/CAITaskForceGroup.hpp"
 #include "game/info/CMilitaryBuildingInfo.hpp"
@@ -2588,6 +2589,10 @@ static const hooks::Hook kHooks[] = {
     {0x005066F0, {0x83, 0xEC, 0x0C, 0x8B, 0x41}, (void *)S4R_CAIAgentRecruitment_Tick, "CAIAgentRecruitment::Tick (slot 1)"},
     /* CAIAgentGeologists: the tick (its helpers 0x514910, 0x514870, 0x5055D0, 0x505620, 0x5085F0 stay original) */
     {0x00505810, {0x83, 0xEC, 0x2C, 0x8B, 0x41}, (void *)S4R_CAIAgentGeologists_Tick, "CAIAgentGeologists::Tick (slot 1)"},
+    /* CAIAgentPioneers: the deleting destructor, the body and the tick (its helpers 0x514910, 0x514870, 0x434140, 0x506010, 0x5085F0 stay original) */
+    {0x00505F40, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentPioneers_DeletingDtor, "CAIAgentPioneers deleting destructor"},
+    {0x00505F60, {0xE9, 0x8B, 0xD1, 0xFF, 0xFF}, (void *)S4R_CAIAgentPioneers_DtorBody, "CAIAgentPioneers destructor body"},
+    {0x005061A0, {0x83, 0xEC, 0x28, 0x53, 0x55}, (void *)S4R_CAIAgentPioneers_Tick, "CAIAgentPioneers::Tick (slot 1)"},
     {0x005082C0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_WordC, "game::ai::ObjectWordC (0x5082C0)"},
     {0x00508940, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_ListKindIs11, "game::ai::ObjectListKindIs11 (0x508940)"},
     {0x005082E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_PackedPosition, "game::ai::ObjectPackedPosition (0x5082E0)"},

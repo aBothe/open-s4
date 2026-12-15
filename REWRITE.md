@@ -133,8 +133,8 @@ Mission CD campaign screens and their back buttons are rebuilt and checked again
 Not run in the latest tests: the Dark Tribe, load menus, credits, tutorial, slideshow, statistics and victory states
 (see their README rows for what was checked when).
 
-**AI** (game::ai; 59 classes in the binary): not started: the economy agents (Gardeners, Geologists, MovingHome,
-Pioneers, Recruitment), the 13 task forces (CAITaskForce*), the player AIs (CAIPlayerAI, CAINormalPlayerAI,
+**AI** (game::ai; 59 classes in the binary): the economy agents are rebuilt (Gardeners, Geologists, MovingHome,
+Recruitment, and Pioneers since 2026-12-15, `CAIAgentPioneers`); not started: the 13 task forces (CAITaskForce*), the player AIs (CAIPlayerAI, CAINormalPlayerAI,
 CAIDarkTribePlayerAI), the sector AIs (CAISectorAI, CAINormalSectorAI, CAIDarkTribeSectorAI, CAIEcoSectorAIEx), the
 config classes (CAIConfigInt, CAIConfigIntEx), and the
 singletons (CAIDarkTribe, CAIEventQueue, CAIGoalCache, CAIScripting, CAIWatchTowers, CAIShaman). The IAI interfaces
