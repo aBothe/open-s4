@@ -15,6 +15,7 @@
 /* game/ai/CAIDarkTribe.cpp - CAIDarkTribe: slot 4 */
 #include "s4.h"
 #include "game/ai/CAIDarkTribe.hpp"
+#include "util/DwordVector.hpp"
 
 /* 0x4FF3B0 */
 bool CC_STDCALL S4R_CAIDarkTribe_Slot4(void *self, uint32_t kind)
@@ -153,4 +154,41 @@ uint32_t CC_STDCALL S4R_CAIDarkTribe_NeighbourFlagCount(uint32_t unused, int32_t
             ++count;
     }
     return count;
+}
+
+/*
+ * 0x500AA0 (stdcall with five stack arguments: a1, the block x (blockX), the block y (blockY), an unused fourth argument and
+ * the vector; ret 0x14). The 16 x 16 cells of the block at (blockX * 16, blockY * 16) are scanned twice, in the order of the
+ * original (rows y, columns x). A cell is only taken when it is not flagged (flags & 5 == 0). The cell is packed as
+ * (y << 16) | x and appended with InsertN when the number of flagged neighbours is more than 4 (first pass) or at least 1
+ * (second pass). The vector is emptied first (the copy over an empty range, then last = first). Returns true when the vector
+ * is not empty.
+ */
+bool CC_STDCALL S4R_CAIDarkTribe_ScanBlockCells_500AA0(uint32_t a1, uint32_t blockX, uint32_t blockY, uint32_t unusedArg4, util::DwordVector *vec)
+{
+    (void)unusedArg4;
+    vec->last = vec->first;
+
+    const uint32_t x0 = blockX * 16;
+    const uint32_t y0 = blockY * 16;
+    const uint32_t width = static_cast<uint32_t>(*reinterpret_cast<const int32_t *>(0x006829A8));
+    const uint8_t *flags = *reinterpret_cast<const uint8_t *const *>(0x00681CF0);
+
+    for (int pass = 0; pass < 2; ++pass) {
+        for (uint32_t j = 0; j < 16; ++j) {
+            uint32_t y = y0 + j;
+            for (uint32_t i = 0; i < 16; ++i) {
+                uint32_t x = x0 + i;
+                if ((flags[y * width + x] & 5) != 0)
+                    continue;
+                uint32_t flagged = S4R_CAIDarkTribe_NeighbourFlagCount(a1, x, y);
+                bool take = (pass == 0) ? (flagged > 4) : (flagged != 0);
+                if (take) {
+                    uint32_t packed = (y << 16) + x;
+                    vec->InsertN(vec->last, 1, &packed);
+                }
+            }
+        }
+    }
+    return vec->first != nullptr && vec->last != vec->first;
 }
