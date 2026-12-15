@@ -67,7 +67,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAITaskForcePriestsRoman | 5F7934 | not declared |  | 0 |
 | CAITaskForcePriestsTrojan | 5F7880 | not declared |  | 0 |
 | CAITaskForcePriestsViking | 5F78F8 | not declared |  | 0 |
-| CAITaskForceReservoir | 5F6958 | not declared |  | 2 |
+| CAITaskForceReservoir | 5F6958 | covered (declared, hooked) | game/ai/taskforce/CAITaskForceReservoir.hpp | 4 |
 | CAITaskForceShamans | 5F766C | not declared |  | 0 |
 | CAITaskForceSquad | 5F7810 | covered (declared, hooked) | game/ai/taskforce/CAITaskForceSquad.hpp | 7 |
 | CAIWatchTowers | 5F7A48 | covered (declared, hooked) | game/ai/entities/CAIWatchTowers.hpp | 8 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 235, declared only 12, not declared 91, of 338 distinct names.
+Totals: covered 236, declared only 12, not declared 90, of 338 distinct names.
