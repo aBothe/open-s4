@@ -9,6 +9,10 @@
 
 #include "msvc6.h"
 
+namespace io::stream {
+class CMemStream;
+}
+
 namespace game::ai {
 class CAIGoalCache {
 public:
@@ -17,8 +21,8 @@ public:
     uint8_t  block[0x180];  /* +0x08: the 0x180 bytes saved after the dword */
 
     /* the functions; the hook thunks S4R_CAIGoalCache_* below call these */
-    void Load(void *stream);  /* 0x50B720 (slot 0) */
-    void Save(void *stream);  /* 0x50B770 (slot 1) */
+    void Load(io::stream::CMemStream &stream);  /* 0x50B720 (slot 0) */
+    void Save(io::stream::CMemStream &stream);  /* 0x50B770 (slot 1) */
 };
 }
 
@@ -27,7 +31,7 @@ static_assert(offsetof(game::ai::CAIGoalCache, value4) == 0x04, "CAIGoalCache la
 static_assert(offsetof(game::ai::CAIGoalCache, block) == 0x08, "CAIGoalCache layout");
 
 /* hook entry points (the rebuilt code of CAIGoalCache.cpp; stdcall with the object and the stream, ret 8) */
-void CC_STDCALL S4R_CAIGoalCache_Load(game::ai::CAIGoalCache *self, void *stream); /* 0x50B720 (slot 0) */
-void CC_STDCALL S4R_CAIGoalCache_Save(game::ai::CAIGoalCache *self, void *stream); /* 0x50B770 (slot 1) */
+void CC_STDCALL S4R_CAIGoalCache_Load(game::ai::CAIGoalCache *self, io::stream::CMemStream *stream); /* 0x50B720 (slot 0) */
+void CC_STDCALL S4R_CAIGoalCache_Save(game::ai::CAIGoalCache *self, io::stream::CMemStream *stream); /* 0x50B770 (slot 1) */
 
 #endif

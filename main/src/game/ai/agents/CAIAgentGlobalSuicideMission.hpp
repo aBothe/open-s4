@@ -11,6 +11,10 @@
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
 
+namespace io::stream {
+class CMemStream;
+}
+
 namespace game::ai::agents {
 class CAIAgentGlobalSuicideMission : public CAIAgent {
 public:
@@ -19,8 +23,8 @@ public:
     /* the functions; the hook thunks S4R_CAIAgentGlobalSuicideMission_* below call these */
     void DtorBody();  /* 0x50CAE0 (ret 0) */
     CAIAgentGlobalSuicideMission *DeletingDtor(uint32_t flags);  /* 0x50CAC0 (slot 0, ret 4) */
-    void Load(void *stream);  /* 0x506BE0 (slot 3, ret 8) */
-    void Save(void *stream);  /* 0x506C20 (slot 4, ret 8) */
+    void Load(io::stream::CMemStream &stream);  /* 0x506BE0 (slot 3, ret 8) */
+    void Save(io::stream::CMemStream &stream);  /* 0x506C20 (slot 4, ret 8) */
     uint32_t Tick(uint32_t now, uint32_t arg2);  /* 0x506A00 (slot 1, ret 8) */
 };
 }
@@ -33,8 +37,8 @@ static_assert(offsetof(game::ai::agents::CAIAgentGlobalSuicideMission, owner) ==
 /* hook entry points (the rebuilt code of CAIAgentGlobalSuicideMission.cpp; thiscall unless noted) */
 game::ai::agents::CAIAgentGlobalSuicideMission *CC_THISCALL S4R_CAIAgentGlobalSuicideMission_DeletingDtor(game::ai::agents::CAIAgentGlobalSuicideMission *self, uint32_t flags); /* 0x50CAC0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentGlobalSuicideMission_DtorBody(game::ai::agents::CAIAgentGlobalSuicideMission *self);                                                /* 0x50CAE0 (ret 0) */
-void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Load(game::ai::agents::CAIAgentGlobalSuicideMission *self, void *stream);                                       /* 0x506BE0 (slot 3, ret 8) */
-void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Save(game::ai::agents::CAIAgentGlobalSuicideMission *self, void *stream);                                       /* 0x506C20 (slot 4, ret 8) */
+void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Load(game::ai::agents::CAIAgentGlobalSuicideMission *self, io::stream::CMemStream *stream);                                       /* 0x506BE0 (slot 3, ret 8) */
+void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Save(game::ai::agents::CAIAgentGlobalSuicideMission *self, io::stream::CMemStream *stream);                                       /* 0x506C20 (slot 4, ret 8) */
 uint32_t CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Tick(game::ai::agents::CAIAgentGlobalSuicideMission *self, uint32_t now, uint32_t arg2); /* 0x506A00 (slot 1, ret 8) */
 uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uint32_t kind, int32_t x, int32_t y);                  /* 0x506930 (cdecl, ret 0) */
 

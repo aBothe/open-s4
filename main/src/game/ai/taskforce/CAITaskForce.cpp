@@ -14,6 +14,7 @@
 #include "TestSwitches.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/astar/AStarTiling.hpp"
+#include "io/stream/CMemStream.hpp"
 
 namespace game::ai::taskforce {
 
@@ -379,12 +380,6 @@ const uint32_t kTagFieldsBegin = 0xA59E0200;
 const uint32_t kTagFieldsBase = 0xA59E0202;
 const uint32_t kTagFieldsEnd = 0xA59E0201;
 
-typedef uint32_t (CC_STDCALL *FieldsCheckFn)(void *stream, uint32_t a, uint32_t b);
-typedef uint32_t (CC_STDCALL *FieldsReadDwordFn)(void *stream);
-typedef void (CC_STDCALL *FieldsReadBytesFn)(void *stream, void *data, uint32_t size);
-typedef void (CC_STDCALL *FieldsTagFn)(void *stream, uint32_t tag);
-typedef void (CC_STDCALL *FieldsWriteDwordFn)(void *stream, uint32_t value);
-typedef void (CC_STDCALL *FieldsWriteBytesFn)(void *stream, const void *data, uint32_t size);
 template <typename Fn>
 Fn FieldsVtableSlot(void *obj, uint32_t byteOffset)
 {
@@ -394,37 +389,28 @@ Fn FieldsVtableSlot(void *obj, uint32_t byteOffset)
 
 } /* namespace */
 
-void CC_STDCALL S4R_TaskForceFields_Load(void *self, void *stream)
+void CC_STDCALL S4R_TaskForceFields_Load(void *self, io::stream::CMemStream &stream)
 {
-    FieldsTagFn readTag = FieldsVtableSlot<FieldsTagFn>(stream, 0x0C);
-    FieldsCheckFn check = FieldsVtableSlot<FieldsCheckFn>(stream, 0x04);
-    FieldsReadDwordFn readDword = FieldsVtableSlot<FieldsReadDwordFn>(stream, 0x08);
-    FieldsReadBytesFn readBytes = FieldsVtableSlot<FieldsReadBytesFn>(stream, 0x00);
-
-    readTag(stream, kTagFieldsBegin);
-    check(stream, 1, 1);
+    stream.ReadDwordExpect(kTagFieldsBegin);
+    stream.ReadIndex(1, 1);
     S4R_CAITaskForceBase_Load(self, stream);
-    readTag(stream, kTagFieldsBase);
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(self) + 0x50) = readDword(stream);
-    check(stream, 0xC, 0xC);
-    readBytes(stream, reinterpret_cast<char *>(self) + 0x54, 0xC);
-    readTag(stream, kTagFieldsEnd);
+    stream.ReadDwordExpect(kTagFieldsBase);
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(self) + 0x50) = stream.ReadDword();
+    stream.ReadIndex(0xC, 0xC);
+    stream.Read(reinterpret_cast<char *>(self) + 0x54, 0xC);
+    stream.ReadDwordExpect(kTagFieldsEnd);
 }
 
-void CC_STDCALL S4R_TaskForceFields_Save(void *self, void *stream)
+void CC_STDCALL S4R_TaskForceFields_Save(void *self, io::stream::CMemStream &stream)
 {
-    FieldsTagFn writeTag = FieldsVtableSlot<FieldsTagFn>(stream, 0x18);
-    FieldsWriteDwordFn writeDword = FieldsVtableSlot<FieldsWriteDwordFn>(stream, 0x14);
-    FieldsWriteBytesFn writeBytes = FieldsVtableSlot<FieldsWriteBytesFn>(stream, 0x10);
-
-    writeTag(stream, kTagFieldsBegin);
-    writeDword(stream, 1);
+    stream.WriteTag(kTagFieldsBegin);
+    stream << 1;
     S4R_CAITaskForceBase_Save(self, stream);
-    writeTag(stream, kTagFieldsBase);
-    writeDword(stream, *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(self) + 0x50));
-    writeDword(stream, 0xC);
-    writeBytes(stream, reinterpret_cast<char *>(self) + 0x54, 0xC);
-    writeTag(stream, kTagFieldsEnd);
+    stream.WriteTag(kTagFieldsBase);
+    stream << *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(self) + 0x50);
+    stream << 0xC;
+    stream.WriteBytes(reinterpret_cast<char *>(self) + 0x54, 0xC);
+    stream.WriteTag(kTagFieldsEnd);
 }
 
 /*
@@ -452,65 +438,60 @@ typedef uint32_t (CC_THISCALL *BaseAddMemberFn)(void *self, uint32_t id, uint32_
 
 } /* namespace */
 
-void CC_STDCALL S4R_CAITaskForceBase_Load(void *self, void *stream)
+void CC_STDCALL S4R_CAITaskForceBase_Load(void *self, io::stream::CMemStream &stream)
 {
-    FieldsTagFn readTag = FieldsVtableSlot<FieldsTagFn>(stream, 0x0C);
-    FieldsCheckFn check = FieldsVtableSlot<FieldsCheckFn>(stream, 0x04);
-    FieldsReadDwordFn readDword = FieldsVtableSlot<FieldsReadDwordFn>(stream, 0x08);
     uint8_t *o = reinterpret_cast<uint8_t *>(self);
 
     FieldsVtableSlot<BaseClearChildrenFn>(self, 0x1C)(self);
-    readTag(stream, kTagBaseBegin);
-    check(stream, 1, 1);
-    readTag(stream, kTagBaseState);
-    o[0x34] = static_cast<uint8_t>(readDword(stream));
-    o[0x35] = static_cast<uint8_t>(readDword(stream));
-    o[0x36] = static_cast<uint8_t>(readDword(stream));
-    o[0x37] = static_cast<uint8_t>(readDword(stream));
-    *reinterpret_cast<uint32_t *>(o + 0x38) = readDword(stream);
-    *reinterpret_cast<uint32_t *>(o + 0x3C) = readDword(stream);
-    *reinterpret_cast<uint32_t *>(o + 0x40) = readDword(stream);
-    *reinterpret_cast<uint32_t *>(o + 0x44) = readDword(stream);
-    *reinterpret_cast<uint32_t *>(o + 0x48) = readDword(stream);
-    *reinterpret_cast<uint32_t *>(o + 0x4C) = readDword(stream);
-    readTag(stream, kTagBaseMembers);
+    stream.ReadDwordExpect(kTagBaseBegin);
+    stream.ReadIndex(1, 1);
+    stream.ReadDwordExpect(kTagBaseState);
+    o[0x34] = static_cast<uint8_t>(stream.ReadDword());
+    o[0x35] = static_cast<uint8_t>(stream.ReadDword());
+    o[0x36] = static_cast<uint8_t>(stream.ReadDword());
+    o[0x37] = static_cast<uint8_t>(stream.ReadDword());
+    *reinterpret_cast<uint32_t *>(o + 0x38) = stream.ReadDword();
+    *reinterpret_cast<uint32_t *>(o + 0x3C) = stream.ReadDword();
+    *reinterpret_cast<uint32_t *>(o + 0x40) = stream.ReadDword();
+    *reinterpret_cast<uint32_t *>(o + 0x44) = stream.ReadDword();
+    *reinterpret_cast<uint32_t *>(o + 0x48) = stream.ReadDword();
+    *reinterpret_cast<uint32_t *>(o + 0x4C) = stream.ReadDword();
+    stream.ReadDwordExpect(kTagBaseMembers);
     /* signed, as the original (test eax, eax; jle skips the loop for zero and negative counts) */
-    int32_t count = static_cast<int32_t>(readDword(stream));
+    int32_t count = static_cast<int32_t>(stream.ReadDword());
     for (int32_t i = 0; i < count; ++i) {
-        uint32_t id = readDword(stream);
+        uint32_t id = stream.ReadDword();
         if (FUN_005082F0_ObjectPresent(id) != 0)
             FUN_00514870_AddMember(self, id, 2);
     }
-    readTag(stream, kTagBaseEnd);
+    stream.ReadDwordExpect(kTagBaseEnd);
 }
 
-void CC_STDCALL S4R_CAITaskForceBase_Save(void *self, void *stream)
+void CC_STDCALL S4R_CAITaskForceBase_Save(void *self, io::stream::CMemStream &stream)
 {
-    FieldsTagFn writeTag = FieldsVtableSlot<FieldsTagFn>(stream, 0x18);
-    FieldsWriteDwordFn writeDword = FieldsVtableSlot<FieldsWriteDwordFn>(stream, 0x14);
     uint8_t *o = reinterpret_cast<uint8_t *>(self);
 
-    writeTag(stream, kTagBaseBegin);
-    writeDword(stream, 1);
-    writeTag(stream, kTagBaseState);
-    writeDword(stream, o[0x34]);
-    writeDword(stream, o[0x35]);
-    writeDword(stream, o[0x36]);
-    writeDword(stream, o[0x37]);
-    writeDword(stream, *reinterpret_cast<uint32_t *>(o + 0x38));
-    writeDword(stream, *reinterpret_cast<uint32_t *>(o + 0x3C));
-    writeDword(stream, *reinterpret_cast<uint32_t *>(o + 0x40));
-    writeDword(stream, *reinterpret_cast<uint32_t *>(o + 0x44));
-    writeDword(stream, *reinterpret_cast<uint32_t *>(o + 0x48));
-    writeDword(stream, *reinterpret_cast<uint32_t *>(o + 0x4C));
-    writeTag(stream, kTagBaseMembers);
-    writeDword(stream, *reinterpret_cast<uint32_t *>(o + 0x0C));
+    stream.WriteTag(kTagBaseBegin);
+    stream << 1;
+    stream.WriteTag(kTagBaseState);
+    stream << o[0x34];
+    stream << o[0x35];
+    stream << o[0x36];
+    stream << o[0x37];
+    stream << *reinterpret_cast<uint32_t *>(o + 0x38);
+    stream << *reinterpret_cast<uint32_t *>(o + 0x3C);
+    stream << *reinterpret_cast<uint32_t *>(o + 0x40);
+    stream << *reinterpret_cast<uint32_t *>(o + 0x44);
+    stream << *reinterpret_cast<uint32_t *>(o + 0x48);
+    stream << *reinterpret_cast<uint32_t *>(o + 0x4C);
+    stream.WriteTag(kTagBaseMembers);
+    stream << *reinterpret_cast<uint32_t *>(o + 0x0C);
     uint8_t *member = *reinterpret_cast<uint8_t **>(o + 0x10);
     while (member != 0) {
-        writeDword(stream, *reinterpret_cast<uint16_t *>(member));
+        stream << *reinterpret_cast<uint16_t *>(member);
         member = *reinterpret_cast<uint8_t **>(member + 0x10);
     }
-    writeTag(stream, kTagBaseEnd);
+    stream.WriteTag(kTagBaseEnd);
 }
 
 /* 0x50CB00 (slot 8) */

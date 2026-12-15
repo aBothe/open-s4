@@ -8,6 +8,10 @@
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
 
+namespace io::stream {
+class CMemStream;
+}
+
 namespace game::ai::agents {
 class CAIAgentEvalDefence : public CAIAgent {
 public:
@@ -19,8 +23,8 @@ public:
     void DtorBody();  /* 0x505700 (ret 0) */
     CAIAgentEvalDefence *DeletingDtor(uint32_t flags);  /* 0x5056E0 (slot 0, ret 4) */
     uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x505710 (slot 1, ret 8) */
-    void Load(void *stream);  /* 0x505720 (slot 3, ret 8) */
-    void Save(void *stream);  /* 0x505770 (slot 4, ret 8) */
+    void Load(io::stream::CMemStream &stream);  /* 0x505720 (slot 3, ret 8) */
+    void Save(io::stream::CMemStream &stream);  /* 0x505770 (slot 4, ret 8) */
 };
 }
 
@@ -37,7 +41,7 @@ game::ai::agents::CAIAgentEvalDefence *CC_THISCALL S4R_CAIAgentEvalDefence_Ctor(
 game::ai::agents::CAIAgentEvalDefence *CC_THISCALL S4R_CAIAgentEvalDefence_DeletingDtor(game::ai::agents::CAIAgentEvalDefence *self, uint32_t flags); /* 0x5056E0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentEvalDefence_DtorBody(game::ai::agents::CAIAgentEvalDefence *self);                                  /* 0x505700 (ret 0) */
 uint32_t CC_THISCALL S4R_CAIAgentEvalDefence_Tick(game::ai::agents::CAIAgentEvalDefence *self, uint32_t arg1, uint32_t arg2);  /* 0x505710 (slot 1, ret 8) */
-void CC_STDCALL S4R_CAIAgentEvalDefence_Load(game::ai::agents::CAIAgentEvalDefence *self, void *stream);                         /* 0x505720 (slot 3, ret 8) */
-void CC_STDCALL S4R_CAIAgentEvalDefence_Save(game::ai::agents::CAIAgentEvalDefence *self, void *stream);                         /* 0x505770 (slot 4, ret 8) */
+void CC_STDCALL S4R_CAIAgentEvalDefence_Load(game::ai::agents::CAIAgentEvalDefence *self, io::stream::CMemStream *stream);                         /* 0x505720 (slot 3, ret 8) */
+void CC_STDCALL S4R_CAIAgentEvalDefence_Save(game::ai::agents::CAIAgentEvalDefence *self, io::stream::CMemStream *stream);                         /* 0x505770 (slot 4, ret 8) */
 
 #endif

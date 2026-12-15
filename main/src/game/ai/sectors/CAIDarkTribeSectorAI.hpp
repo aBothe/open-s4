@@ -10,12 +10,16 @@
 
 #include "msvc6.h"
 
+namespace io::stream {
+class CMemStream;
+}
+
 namespace game::ai::sectors {
 class CAIDarkTribeSectorAI {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
-    void Load(void *stream);                                             /* 0x5116B0 (slot 5), ret 8 */
-    void Save(void *stream);                                             /* 0x511780 (slot 6), ret 8 */
+    void Load(io::stream::CMemStream &stream);                                             /* 0x5116B0 (slot 5), ret 8 */
+    void Save(io::stream::CMemStream &stream);                                             /* 0x511780 (slot 6), ret 8 */
 
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer); Load uses vtable slot 3 and
        Save uses slot 4 for each of them */
@@ -31,7 +35,7 @@ public:
 static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, vptr) == 0x00, "CAIDarkTribeSectorAI layout");
 
 /* hook entry points (the rebuilt code of CAIDarkTribeSectorAI.cpp; stdcall with the object and the stream, ret 8) */
-void CC_STDCALL S4R_CAIDarkTribeSectorAI_Load(game::ai::sectors::CAIDarkTribeSectorAI *self, void *stream); /* 0x5116B0 (slot 5) */
-void CC_STDCALL S4R_CAIDarkTribeSectorAI_Save(game::ai::sectors::CAIDarkTribeSectorAI *self, void *stream); /* 0x511780 (slot 6) */
+void CC_STDCALL S4R_CAIDarkTribeSectorAI_Load(game::ai::sectors::CAIDarkTribeSectorAI *self, io::stream::CMemStream *stream); /* 0x5116B0 (slot 5) */
+void CC_STDCALL S4R_CAIDarkTribeSectorAI_Save(game::ai::sectors::CAIDarkTribeSectorAI *self, io::stream::CMemStream *stream); /* 0x511780 (slot 6) */
 
 #endif

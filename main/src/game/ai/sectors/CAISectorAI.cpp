@@ -19,6 +19,7 @@
  */
 #include "s4.h"
 #include "game/ai/sectors/CAISectorAI.hpp"
+#include "io/stream/CMemStream.hpp"
 
 using game::ai::sectors::CAISectorAI;
 
@@ -29,14 +30,8 @@ const uint32_t kTagVersion2 = 0xA5920002;
 const uint32_t kTagEnd = 0xA5920001;
 const uint32_t kItemCount = 0xF;
 
-typedef uint32_t (CC_STDCALL *StreamCheckFn)(void *stream, uint32_t a, uint32_t b);
-typedef uint32_t (CC_STDCALL *StreamReadDwordFn)(void *stream);
-typedef void (CC_STDCALL *StreamReadBytesFn)(void *stream, void *data, uint32_t size);
-typedef void (CC_STDCALL *StreamTagFn)(void *stream, uint32_t tag);
-typedef void (CC_STDCALL *StreamWriteDwordFn)(void *stream, uint32_t value);
-typedef void (CC_STDCALL *StreamWriteBytesFn)(void *stream, const void *data, uint32_t size);
 typedef void (CC_STDCALL *ObjectFn)(void *object);
-typedef void (CC_STDCALL *PartStreamFn)(void *part, void *stream);
+typedef void (CC_STDCALL *PartStreamFn)(void *part, io::stream::CMemStream *stream);
 
 /* the vtable entry at byteOffset of obj (obj's first dword is its vtable pointer) */
 template <typename Fn>
@@ -53,70 +48,61 @@ namespace game::ai::sectors {
 /* 0x5101D0 (ret 8): slot 5, Load. The tag, a check (1, 1; its result is not used), the tag 2, the sub-object at +0x08 (slot
    0), a check (0, 15) giving the item count; each item reads a dword and, when it is not negative, loads (slot 0). Then the
    sub-object at +0x5C (slot 0 with the stream), a check (0x20, 0x20; not used), the 0x20 bytes of the block, the end tag. */
-void CAISectorAI::Load(void *stream)
+void CAISectorAI::Load(io::stream::CMemStream &stream)
 {
-    StreamTagFn readTag = VtableSlot<StreamTagFn>(stream, 0x0C);
-    StreamCheckFn check = VtableSlot<StreamCheckFn>(stream, 0x04);
-    StreamReadDwordFn readDword = VtableSlot<StreamReadDwordFn>(stream, 0x08);
-    StreamReadBytesFn readBytes = VtableSlot<StreamReadBytesFn>(stream, 0x00);
-
-    readTag(stream, kTagBegin);
-    check(stream, 1, 1);
-    readTag(stream, kTagVersion2);
+    stream.ReadDwordExpect(kTagBegin);
+    stream.ReadIndex(1, 1);
+    stream.ReadDwordExpect(kTagVersion2);
 
     void *sub08 = reinterpret_cast<char *>(this) + 0x08;
-    VtableSlot<PartStreamFn>(sub08, 0)(sub08, stream);
+    VtableSlot<PartStreamFn>(sub08, 0)(sub08, &stream);
 
-    const int32_t count = static_cast<int32_t>(check(stream, 0, kItemCount));
+    const int32_t count = static_cast<int32_t>(stream.ReadIndex(0, kItemCount));
     for (int32_t i = 0; i < count; ++i) {
-        if (static_cast<int32_t>(readDword(stream)) >= 0) {
+        if (static_cast<int32_t>(stream.ReadDword()) >= 0) {
             void *item = this->items[i];
-            VtableSlot<PartStreamFn>(item, 0)(item, stream);
+            VtableSlot<PartStreamFn>(item, 0)(item, &stream);
         }
     }
 
     void *sub5C = reinterpret_cast<char *>(this) + 0x5C;
-    VtableSlot<PartStreamFn>(sub5C, 0)(sub5C, stream);
+    VtableSlot<PartStreamFn>(sub5C, 0)(sub5C, &stream);
 
-    check(stream, 0x20, 0x20);
-    readBytes(stream, this->block0E8, 0x20);
-    readTag(stream, kTagEnd);
+    stream.ReadIndex(0x20, 0x20);
+    stream.Read(this->block0E8, 0x20);
+    stream.ReadDwordExpect(kTagEnd);
 }
 
 /* 0x510270 (ret 8): slot 6, Save. The tag, the dword 1, the tag 2, the sub-object at +0x08 (slot 1), the dword 15, then
    for each of the fifteen items: the dword max(field +0x0C, 0) and the item's save (slot 1), or the dword -1 for a null item;
    then the sub-object at +0x5C (slot 1 with the stream), the dword 0x20, the 0x20 bytes of the block, the end tag. */
-void CAISectorAI::Save(void *stream)
+void CAISectorAI::Save(io::stream::CMemStream &stream)
 {
-    StreamTagFn writeTag = VtableSlot<StreamTagFn>(stream, 0x18);
-    StreamWriteDwordFn writeDword = VtableSlot<StreamWriteDwordFn>(stream, 0x14);
-    StreamWriteBytesFn writeBytes = VtableSlot<StreamWriteBytesFn>(stream, 0x10);
-
-    writeTag(stream, kTagBegin);
-    writeDword(stream, 1);
-    writeTag(stream, kTagVersion2);
+    stream.WriteTag(kTagBegin);
+    stream << 1;
+    stream.WriteTag(kTagVersion2);
 
     void *sub08 = reinterpret_cast<char *>(this) + 0x08;
-    VtableSlot<PartStreamFn>(sub08, 4)(sub08, stream);
+    VtableSlot<PartStreamFn>(sub08, 4)(sub08, &stream);
 
-    writeDword(stream, kItemCount);
+    stream << kItemCount;
     for (uint32_t i = 0; i < kItemCount; ++i) {
         void *item = this->items[i];
         if (item != nullptr) {
             const int32_t field = *reinterpret_cast<int32_t *>(reinterpret_cast<char *>(item) + 0x0C);
-            writeDword(stream, field < 0 ? 0u : static_cast<uint32_t>(field));
-            VtableSlot<PartStreamFn>(item, 4)(item, stream);
+            stream << (field < 0 ? 0u : static_cast<uint32_t>(field));
+            VtableSlot<PartStreamFn>(item, 4)(item, &stream);
         } else {
-            writeDword(stream, 0xFFFFFFFFu);
+            stream << 0xFFFFFFFFu;
         }
     }
 
     void *sub5C = reinterpret_cast<char *>(this) + 0x5C;
-    VtableSlot<PartStreamFn>(sub5C, 4)(sub5C, stream);
+    VtableSlot<PartStreamFn>(sub5C, 4)(sub5C, &stream);
 
-    writeDword(stream, 0x20);
-    writeBytes(stream, this->block0E8, 0x20);
-    writeTag(stream, kTagEnd);
+    stream << 0x20;
+    stream.WriteBytes(this->block0E8, 0x20);
+    stream.WriteTag(kTagEnd);
 }
 
 /* 0x5104C0 (ret 0x14): slot 2. Writes the pair 0 and 0x20 through the last argument (the arguments before it are not read). */
@@ -164,15 +150,15 @@ uint32_t CAISectorAI::Slot3(uint32_t a, uint32_t b, uint32_t c)
 } /* namespace game::ai::sectors */
 
 /* 0x5101D0: thunk to CAISectorAI::Load */
-void CC_STDCALL S4R_CAISectorAI_Load(CAISectorAI *self, void *stream)
+void CC_STDCALL S4R_CAISectorAI_Load(CAISectorAI *self, io::stream::CMemStream *stream)
 {
-    self->Load(stream);
+    self->Load(*stream);
 }
 
 /* 0x510270: thunk to CAISectorAI::Save */
-void CC_STDCALL S4R_CAISectorAI_Save(CAISectorAI *self, void *stream)
+void CC_STDCALL S4R_CAISectorAI_Save(CAISectorAI *self, io::stream::CMemStream *stream)
 {
-    self->Save(stream);
+    self->Save(*stream);
 }
 
 /* 0x5104C0: thunk to CAISectorAI::Slot2 */

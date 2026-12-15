@@ -13,6 +13,7 @@
  */
 #include "s4.h"
 #include "game/ai/CAIEventQueue.hpp"
+#include "io/stream/CMemStream.hpp"
 
 using game::ai::CAIEventQueue;
 
@@ -21,18 +22,6 @@ namespace {
 /* the chunk tags of the queue (the original's values) */
 const uint32_t kSaveTagBegin = 0x221AE300;
 const uint32_t kSaveTagEnd = 0x221AE301;
-
-/* the stream's vtable entries, stdcall with the stream first */
-typedef void (CC_STDCALL *StreamWriteBytesFn)(void *stream, const void *data, uint32_t size);
-typedef void (CC_STDCALL *StreamWriteDwordFn)(void *stream, uint32_t value);
-typedef void (CC_STDCALL *StreamWriteTagFn)(void *stream, uint32_t tag);
-
-template <typename Fn>
-Fn StreamSlot(void *stream, uint32_t byteOffset)
-{
-    void **vtable = *reinterpret_cast<void ***>(stream);
-    return reinterpret_cast<Fn>(*reinterpret_cast<void **>(reinterpret_cast<char *>(vtable) + byteOffset));
-}
 
 } /* namespace */
 
@@ -62,22 +51,18 @@ bool CAIEventQueue::Front(CAIEventQueue::Item *out, uint8_t consume)
 
 /* 0x50A0D0 (ret 8): slot 1, Save. The stream gets the tag 0x221AE300, the item size (0x10), the head, the count, each item
    (16 bytes), and the tag 0x221AE301. */
-void CAIEventQueue::Save(void *stream)
+void CAIEventQueue::Save(io::stream::CMemStream &stream)
 {
-    StreamWriteTagFn writeTag = StreamSlot<StreamWriteTagFn>(stream, 0x18);
-    StreamWriteDwordFn writeDword = StreamSlot<StreamWriteDwordFn>(stream, 0x14);
-    StreamWriteBytesFn writeBytes = StreamSlot<StreamWriteBytesFn>(stream, 0x10);
-
-    writeTag(stream, kSaveTagBegin);
-    writeDword(stream, 0x10); /* the item size (the original writes it at 0x50A0E4, before the head) */
-    writeDword(stream, static_cast<uint32_t>(this->head));
+    stream.WriteTag(kSaveTagBegin);
+    stream << 0x10; /* the item size (the original writes it at 0x50A0E4, before the head) */
+    stream << static_cast<uint32_t>(this->head);
 
     const int32_t count = this->Count();
-    writeDword(stream, static_cast<uint32_t>(count));
+    stream << static_cast<uint32_t>(count);
     for (int32_t i = 0; i < count; ++i)
-        writeBytes(stream, this->items.first + i, 0x10);
+        stream.WriteBytes(this->items.first + i, 0x10);
 
-    writeTag(stream, kSaveTagEnd);
+    stream.WriteTag(kSaveTagEnd);
 }
 } /* namespace game::ai */
 
@@ -95,10 +80,6 @@ namespace {
 #define FUN_005B0242_Alloc ((void *(CC_CDECL *)(uint32_t))0x005B0242)
 #define FUN_005AFEF6_Delete ((void (CC_CDECL *)(void *))0x005AFEF6)
 
-typedef uint32_t (CC_STDCALL *QueueCheckFn)(void *stream, uint32_t a, uint32_t b);
-typedef uint32_t (CC_STDCALL *QueueReadDwordFn)(void *stream);
-typedef void (CC_STDCALL *QueueReadTagFn)(void *stream, uint32_t tag);
-typedef void (CC_STDCALL *QueueReadBytesFn)(void *stream, void *data, uint32_t size);
 
 template <typename Fn>
 Fn QueueLoadSlot(void *obj, uint32_t byteOffset)
@@ -110,26 +91,22 @@ Fn QueueLoadSlot(void *obj, uint32_t byteOffset)
 } /* namespace */
 
 namespace game::ai {
-void CAIEventQueue::Load(void *stream)
+void CAIEventQueue::Load(io::stream::CMemStream &stream)
 {
     using Item = game::ai::CAIEventQueue::Item;
-    QueueReadTagFn readTag = QueueLoadSlot<QueueReadTagFn>(stream, 0x0C);
-    QueueCheckFn check = QueueLoadSlot<QueueCheckFn>(stream, 0x04);
-    QueueReadDwordFn readDword = QueueLoadSlot<QueueReadDwordFn>(stream, 0x08);
-    QueueReadBytesFn readBytes = QueueLoadSlot<QueueReadBytesFn>(stream, 0x00);
 
     game::ai::CAIEventQueue::Items &v = this->items;
     v.last = v.first;
     this->head = 0;
 
-    readTag(stream, 0x221AE300);
-    check(stream, 0x10, 0x10);
-    this->head = static_cast<int32_t>(readDword(stream));
-    int32_t count = static_cast<int32_t>(readDword(stream));
+    stream.ReadDwordExpect(0x221AE300);
+    stream.ReadIndex(0x10, 0x10);
+    this->head = static_cast<int32_t>(stream.ReadDword());
+    int32_t count = static_cast<int32_t>(stream.ReadDword());
 
     Item temp = {{0, 0, 0, 0}};
     for (; count > 0; --count) {
-        readBytes(stream, &temp, sizeof(Item));
+        stream.Read(&temp, sizeof(Item));
 
         if (v.end - v.last >= 1) {
             /* room: the item goes at the end */
@@ -157,11 +134,11 @@ void CAIEventQueue::Load(void *stream)
         v.last = block + size + 1;
     }
 
-    readTag(stream, 0x221AE301);
+    stream.ReadDwordExpect(0x221AE301);
 }
 } /* namespace game::ai */
 
 /* hook entry points: thin thunks to the members */
 bool CC_STDCALL S4R_CAIEventQueue_Front(CAIEventQueue *self, CAIEventQueue::Item *out, uint8_t consume) { return self->Front(out, consume); }
-void CC_STDCALL S4R_CAIEventQueue_Save(CAIEventQueue *self, void *stream) { self->Save(stream); }
-void CC_STDCALL S4R_CAIEventQueue_Load(CAIEventQueue *self, void *stream) { self->Load(stream); }
+void CC_STDCALL S4R_CAIEventQueue_Save(CAIEventQueue *self, io::stream::CMemStream *stream) { self->Save(*stream); }
+void CC_STDCALL S4R_CAIEventQueue_Load(CAIEventQueue *self, io::stream::CMemStream *stream) { self->Load(*stream); }

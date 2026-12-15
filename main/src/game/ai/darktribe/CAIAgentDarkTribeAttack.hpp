@@ -15,6 +15,10 @@
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/map/CellCoord.hpp"
 
+namespace io::stream {
+class CMemStream;
+}
+
 namespace game::ai::darktribe {
 class CAIAgentDarkTribeAttack : public agents::CAIAgent {
 public:
@@ -31,8 +35,8 @@ public:
     void DtorBody();  /* 0x501B90 (ret 0) */
     CAIAgentDarkTribeAttack *DeletingDtor(uint32_t flags);  /* 0x501B70 (slot 0, ret 4) */
     void Init();  /* 0x501CE0 (ret 0) */
-    void Load(void *stream);  /* 0x501BA0 (slot 3, ret 8) */
-    void Save(void *stream);  /* 0x501C50 (slot 4, ret 8) */
+    void Load(io::stream::CMemStream &stream);  /* 0x501BA0 (slot 3, ret 8) */
+    void Save(io::stream::CMemStream &stream);  /* 0x501C50 (slot 4, ret 8) */
     uint8_t HasCountedNode();  /* 0x501D50 (ret 0) */
     uint8_t HasKindNode(uint32_t wanted);  /* 0x501D80 (ret 4) */
     uint8_t Locate();  /* 0x501DC0 (ret 0) */
@@ -72,8 +76,8 @@ static_assert(offsetof(game::ai::darktribe::CAIAgentDarkTribeAttack, targets) ==
 game::ai::darktribe::CAIAgentDarkTribeAttack *CC_THISCALL S4R_CAIAgentDarkTribeAttack_Ctor(game::ai::darktribe::CAIAgentDarkTribeAttack *self);        /* 0x501B00 (ret 0) */
 game::ai::darktribe::CAIAgentDarkTribeAttack *CC_THISCALL S4R_CAIAgentDarkTribeAttack_DeletingDtor(game::ai::darktribe::CAIAgentDarkTribeAttack *self, uint32_t flags); /* 0x501B70 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentDarkTribeAttack_DtorBody(game::ai::darktribe::CAIAgentDarkTribeAttack *self);                                  /* 0x501B90 (ret 0) */
-void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Load(game::ai::darktribe::CAIAgentDarkTribeAttack *self, void *stream);                         /* 0x501BA0 (slot 3, ret 8) */
-void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Save(game::ai::darktribe::CAIAgentDarkTribeAttack *self, void *stream);                         /* 0x501C50 (slot 4, ret 8) */
+void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Load(game::ai::darktribe::CAIAgentDarkTribeAttack *self, io::stream::CMemStream *stream);                         /* 0x501BA0 (slot 3, ret 8) */
+void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Save(game::ai::darktribe::CAIAgentDarkTribeAttack *self, io::stream::CMemStream *stream);                         /* 0x501C50 (slot 4, ret 8) */
 void CC_THISCALL S4R_CAIAgentDarkTribeAttack_Init(game::ai::darktribe::CAIAgentDarkTribeAttack *self);                                      /* 0x501CE0 (ret 0) */
 uint32_t CC_THISCALL S4R_CAIAgentDarkTribeAttack_Tick(game::ai::darktribe::CAIAgentDarkTribeAttack *self, uint32_t arg1, uint32_t arg2);   /* 0x502BC0 (slot 1, ret 8) */
 

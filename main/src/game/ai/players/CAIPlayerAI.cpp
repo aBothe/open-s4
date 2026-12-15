@@ -17,6 +17,7 @@
  */
 #include "s4.h"
 #include "game/ai/players/CAIPlayerAI.hpp"
+#include "io/stream/CMemStream.hpp"
 
 using game::ai::players::CAIPlayerAI;
 
@@ -26,10 +27,7 @@ const uint32_t kTagBegin = 0xA5910000;
 const uint32_t kTagVersion2 = 0xA5910002;
 const uint32_t kTagEnd = 0xA5910001;
 
-typedef uint32_t (CC_STDCALL *StreamCheckFn)(void *stream, uint32_t a, uint32_t b);
-typedef void (CC_STDCALL *StreamTagFn)(void *stream, uint32_t tag);
-typedef void (CC_STDCALL *StreamWriteDwordFn)(void *stream, uint32_t value);
-typedef void (CC_STDCALL *PartStreamFn)(void *part, void *stream);
+typedef void (CC_STDCALL *PartStreamFn)(void *part, io::stream::CMemStream *stream);
 
 /* the vtable entry at byteOffset of obj (obj's first dword is its vtable pointer) */
 template <typename Fn>
@@ -51,70 +49,64 @@ namespace game::ai::players {
 
 /* 0x50D520 (ret 8): slot 0, Load. Tag, version (1 or 2), tag, the parts A to F (vtable +0), and, for version 2 or more,
    the parts G (vtable +0xC) and H (vtable +0); then the end tag. */
-void CAIPlayerAI::Load(void *stream)
+void CAIPlayerAI::Load(io::stream::CMemStream &stream)
 {
-    StreamTagFn readTag = VtableSlot<StreamTagFn>(stream, 0x0C);
-    StreamCheckFn readVersion = VtableSlot<StreamCheckFn>(stream, 0x04);
-
-    readTag(stream, kTagBegin);
-    const uint32_t version = readVersion(stream, 1, 2);
-    readTag(stream, kTagVersion2);
+    stream.ReadDwordExpect(kTagBegin);
+    const uint32_t version = stream.ReadIndex(1, 2);
+    stream.ReadDwordExpect(kTagVersion2);
 
     const uint32_t partsAtoE[] = { CAIPlayerAI::kPartA, CAIPlayerAI::kPartB, CAIPlayerAI::kPartC,
                                    CAIPlayerAI::kPartD, CAIPlayerAI::kPartE };
     for (uint32_t offset : partsAtoE) {
         void *part = Part(this, offset);
-        VtableSlot<PartStreamFn>(part, 0x00)(part, stream);
+        VtableSlot<PartStreamFn>(part, 0x00)(part, &stream);
     }
 
     if (version >= 2) {
         void *partF = Part(this, CAIPlayerAI::kPartF);
-        VtableSlot<PartStreamFn>(partF, 0x00)(partF, stream);
+        VtableSlot<PartStreamFn>(partF, 0x00)(partF, &stream);
         void *partG = Part(this, CAIPlayerAI::kPartG);
-        VtableSlot<PartStreamFn>(partG, 0x0C)(partG, stream);
+        VtableSlot<PartStreamFn>(partG, 0x0C)(partG, &stream);
         void *partH = Part(this, CAIPlayerAI::kPartH);
-        VtableSlot<PartStreamFn>(partH, 0x00)(partH, stream);
+        VtableSlot<PartStreamFn>(partH, 0x00)(partH, &stream);
     }
 
-    readTag(stream, kTagEnd);
+    stream.ReadDwordExpect(kTagEnd);
 }
 
 /* 0x50D5E0 (ret 8): slot 1, Save. Tag, version 2, tag, the parts A to F, G and H (vtable +4, G with +0x10), then the end
    tag. */
-void CAIPlayerAI::Save(void *stream)
+void CAIPlayerAI::Save(io::stream::CMemStream &stream)
 {
-    StreamTagFn writeTag = VtableSlot<StreamTagFn>(stream, 0x18);
-    StreamWriteDwordFn writeDword = VtableSlot<StreamWriteDwordFn>(stream, 0x14);
-
-    writeTag(stream, kTagBegin);
-    writeDword(stream, 2);
-    writeTag(stream, kTagVersion2);
+    stream.WriteTag(kTagBegin);
+    stream << 2;
+    stream.WriteTag(kTagVersion2);
 
     const uint32_t partsA[] = { CAIPlayerAI::kPartA, CAIPlayerAI::kPartB, CAIPlayerAI::kPartC,
                                 CAIPlayerAI::kPartD, CAIPlayerAI::kPartE, CAIPlayerAI::kPartF };
     for (uint32_t offset : partsA) {
         void *part = Part(this, offset);
-        VtableSlot<PartStreamFn>(part, 0x04)(part, stream);
+        VtableSlot<PartStreamFn>(part, 0x04)(part, &stream);
     }
 
     void *partG = Part(this, CAIPlayerAI::kPartG);
-    VtableSlot<PartStreamFn>(partG, 0x10)(partG, stream);
+    VtableSlot<PartStreamFn>(partG, 0x10)(partG, &stream);
     void *partH = Part(this, CAIPlayerAI::kPartH);
-    VtableSlot<PartStreamFn>(partH, 0x04)(partH, stream);
+    VtableSlot<PartStreamFn>(partH, 0x04)(partH, &stream);
 
-    writeTag(stream, kTagEnd);
+    stream.WriteTag(kTagEnd);
 }
 
 } /* namespace game::ai::players */
 
 /* 0x50D520: thunk to CAIPlayerAI::Load */
-void CC_STDCALL S4R_CAIPlayerAI_Load(CAIPlayerAI *self, void *stream)
+void CC_STDCALL S4R_CAIPlayerAI_Load(CAIPlayerAI *self, io::stream::CMemStream *stream)
 {
-    self->Load(stream);
+    self->Load(*stream);
 }
 
 /* 0x50D5E0: thunk to CAIPlayerAI::Save */
-void CC_STDCALL S4R_CAIPlayerAI_Save(CAIPlayerAI *self, void *stream)
+void CC_STDCALL S4R_CAIPlayerAI_Save(CAIPlayerAI *self, io::stream::CMemStream *stream)
 {
-    self->Save(stream);
+    self->Save(*stream);
 }

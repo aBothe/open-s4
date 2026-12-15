@@ -17,6 +17,10 @@
 
 #include "msvc6.h"
 
+namespace io::stream {
+class CMemStream;
+}
+
 namespace game::ai::taskforce {
 
 class CAITaskForceGroup;
@@ -143,10 +147,10 @@ uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(void *self, uint32_t kind, uin
 void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(game::ai::taskforce::CAITaskForce *self);                                    /* 0x5149B0 (ret 0) */
 void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(game::ai::taskforce::CAITaskForce *tf);                                          /* 0x515530 (cdecl, ret 0) */
 /* the persistence shared by the eleven derived task force vtables (their class is not named yet; see CAITaskForce.cpp) */
-void CC_STDCALL S4R_TaskForceFields_Load(void *self, void *stream);                                               /* 0x515B70 (slot 0, ret 8) */
-void CC_STDCALL S4R_CAITaskForceBase_Load(void *self, void *stream);                                                            /* 0x514A90 (slot 0, ret 8) */
-void CC_STDCALL S4R_CAITaskForceBase_Save(void *self, void *stream);                                                            /* 0x514B70 (slot 1, ret 8) */
-void CC_STDCALL S4R_TaskForceFields_Save(void *self, void *stream);                                               /* 0x515BD0 (slot 1, ret 8) */
+void CC_STDCALL S4R_TaskForceFields_Load(void *self, io::stream::CMemStream &stream);                                               /* 0x515B70 (slot 0, ret 8) */
+void CC_STDCALL S4R_CAITaskForceBase_Load(void *self, io::stream::CMemStream &stream);                                                            /* 0x514A90 (slot 0, ret 8) */
+void CC_STDCALL S4R_CAITaskForceBase_Save(void *self, io::stream::CMemStream &stream);                                                            /* 0x514B70 (slot 1, ret 8) */
+void CC_STDCALL S4R_TaskForceFields_Save(void *self, io::stream::CMemStream &stream);                                               /* 0x515BD0 (slot 1, ret 8) */
 
 void CC_THISCALL S4R_CAITaskForceDerived_ClearTargets_515C30(void *self); /* 0x515C30 (thiscall, no arguments, plain ret) */
 bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(void *self); /* 0x515FD0 (thiscall, plain ret, bool) */

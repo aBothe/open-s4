@@ -17,17 +17,12 @@
  */
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
-#include "game/ai/AIStreamCalls.hpp"
+#include "io/stream/CMemStream.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::darktribe::CAIAgentDarkTribeAttack;
-using game::ai::stream::StreamReadDword;
-using game::ai::stream::StreamReadIndex;
-using game::ai::stream::StreamReadDwordExpect;
-using game::ai::stream::StreamWriteDword;
-using game::ai::stream::StreamWriteTag;
 
 namespace game::ai::darktribe {
 
@@ -109,42 +104,42 @@ void CAIAgentDarkTribeAttack::Init()
    the tag 0xA59F1000, the version (1 or 2), the base's part (0x503110), the tag 0xA59F1002, the kind (an index 0 to 7), the
    dwords valueA, valueB, valueC, valueD and valueE, the nextTime only when the version is above 1 (otherwise zero), and the
    tag 0xA59F1001. */
-void CAIAgentDarkTribeAttack::Load(void *stream)
+void CAIAgentDarkTribeAttack::Load(io::stream::CMemStream &stream)
 {
     Init();
-    StreamReadDwordExpect(stream, AI_DT_ATTACK_TAG_BEGIN);
-    uint32_t version = StreamReadIndex(stream, 1, 2);
-    S4R_CAIAgent_Load(this, stream);
-    StreamReadDwordExpect(stream, AI_DT_ATTACK_TAG_FIELDS);
-    this->state = StreamReadIndex(stream, 0, 7);
-    this->valueA = StreamReadDword(stream);
-    this->valueB = StreamReadDword(stream);
-    this->pos.x = StreamReadDword(stream);
-    this->pos.y = StreamReadDword(stream);
-    this->targets = StreamReadDword(stream);
+    stream.ReadDwordExpect(AI_DT_ATTACK_TAG_BEGIN);
+    uint32_t version = stream.ReadIndex(1, 2);
+    agents::CAIAgent::Load(stream);
+    stream.ReadDwordExpect(AI_DT_ATTACK_TAG_FIELDS);
+    this->state = stream.ReadIndex(0, 7);
+    stream >> this->valueA;
+    stream >> this->valueB;
+    this->pos.x = stream.ReadDword();
+    this->pos.y = stream.ReadDword();
+    stream >> this->targets;
     if (version > 1)
-        this->nextTime = StreamReadDword(stream);
+        stream >> this->nextTime;
     else
         this->nextTime = 0;
-    StreamReadDwordExpect(stream, AI_DT_ATTACK_TAG_END);
+    stream.ReadDwordExpect(AI_DT_ATTACK_TAG_END);
 }
 
 /* 0x501C50 (ret 8): slot 4, the save (stdcall: the agent, the stream). Writes the tag 0xA59F1000, the version 2, the base's
    part (0x503160), the tag 0xA59F1002, the kind, valueA to valueE, nextTime, and the tag 0xA59F1001. */
-void CAIAgentDarkTribeAttack::Save(void *stream)
+void CAIAgentDarkTribeAttack::Save(io::stream::CMemStream &stream)
 {
-    StreamWriteTag(stream, AI_DT_ATTACK_TAG_BEGIN);
-    StreamWriteDword(stream, 2);
-    S4R_CAIAgent_Save(this, stream);
-    StreamWriteTag(stream, AI_DT_ATTACK_TAG_FIELDS);
-    StreamWriteDword(stream, this->state);
-    StreamWriteDword(stream, this->valueA);
-    StreamWriteDword(stream, this->valueB);
-    StreamWriteDword(stream, this->pos.x);
-    StreamWriteDword(stream, this->pos.y);
-    StreamWriteDword(stream, this->targets);
-    StreamWriteDword(stream, this->nextTime);
-    StreamWriteTag(stream, AI_DT_ATTACK_TAG_END);
+    stream.WriteTag(AI_DT_ATTACK_TAG_BEGIN);
+    stream << 2;
+    agents::CAIAgent::Save(stream);
+    stream.WriteTag(AI_DT_ATTACK_TAG_FIELDS);
+    stream << this->state;
+    stream << this->valueA;
+    stream << this->valueB;
+    stream << this->pos.x;
+    stream << this->pos.y;
+    stream << this->targets;
+    stream << this->nextTime;
+    stream.WriteTag(AI_DT_ATTACK_TAG_END);
 }
 
 } /* namespace game::ai::darktribe */
@@ -170,12 +165,12 @@ void CC_THISCALL S4R_CAIAgentDarkTribeAttack_Init(CAIAgentDarkTribeAttack *self)
     self->Init();
 }
 
-void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Load(CAIAgentDarkTribeAttack *self, void *stream)
+void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Load(CAIAgentDarkTribeAttack *self, io::stream::CMemStream *stream)
 {
-    self->Load(stream);
+    self->Load(*stream);
 }
 
-void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Save(CAIAgentDarkTribeAttack *self, void *stream)
+void CC_STDCALL S4R_CAIAgentDarkTribeAttack_Save(CAIAgentDarkTribeAttack *self, io::stream::CMemStream *stream)
 {
-    self->Save(stream);
+    self->Save(*stream);
 }

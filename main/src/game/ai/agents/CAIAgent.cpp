@@ -2,7 +2,7 @@
  * @file CAIAgent.cpp
  * @brief CAIAgent
  * @details
- *   `src/game/ai/CAIAgent.cpp` (with `CAIAgent.hpp`, and `AIStreamCalls.hpp` for the stream calls)
+ *   `src/game/ai/agents/CAIAgent.cpp` (with `CAIAgent.hpp`; the stream is `io::stream::CMemStream`)
  *   the base class of the AI agent family (vtable 0x5F5990). It is the base itself, not a nameless one: every agent's constructor (the scheduler 0x5031B0, the evaluation 0x505440, the agents 0x5056xx to 0x5128xx) calls its constructor 0x5030A0 with a name, and their destructors end in the body 0x5030F0. Rebuilt: the constructor (0x5030A0: vtable first, the name at +0x20), the deleting destructor (0x5030D0: never reached in the checks, see below), the body (0x5030F0: leaves the scheduler's list), the no-op slot 2 (0x501B50), Load (slot 3, 0x503110: tags 0xA59F0100, 0xA59F0102 and 0xA59F0101, an index, the sort key) and Save (slot 4, 0x503160). Pure slot 1 stays `_purecall` (every agent defines it). Original, the boundary: the subclasses not yet rebuilt (the attack agents are rows below, with their ticks still original; the DarkTribe agents, the economy agents and the others, all overriding slots 0, 1, 3 and 4; the three evaluation agents are rows of their own below) and the scheduler, see its row. Checked (2026-12-10): checkrets (0 mismatches of 1145 hooks); the Romans 1 seed trace identical with the ten new hooks left out (7 of 7 lines). In game, Romans 1 with a temporary hit log: the constructor 17 times, the body 17, Detach 15 (the scheduler's list) and Unlink and InsertSorted about 50 each, Load 14 and SetKey 14 in the load run, Save 28 in the save run; the rebuilt save loads in the rebuilt game (`savetest.ps1 -Name saveai`, `loadtest.ps1 -Save saveai`, the mission shows) and in the original (`loadtest.ps1 -Save saveai -Original`, the mission shows). Not reached in these runs: the no-op slot 2 (0x501B50) and the deleting destructor (0x5030D0, no object of the exact class CAIAgent). Not checked: the bytes of the save's agent part against an original save with the hooks left out (the file sizes were not compared). The temporary log was removed again (the sources were restored before the final build).
  */
 
@@ -10,20 +10,15 @@
  * CAIAgent.cpp - CAIAgent (CAIAgent.hpp), the base of the AI agent family (vtable 0x5F5990). Rebuilt: the constructor
  * (0x5030A0), the deleting destructor (0x5030D0), the destructor body (0x5030F0), the no-op virtual slot 2 (0x501B50),
  * and the save (slot 4, 0x503160) and the load (slot 3, 0x503110) of the agent. The list helpers the agent calls are in
- * CAIScheduler.cpp. The stream calls are in AIStreamCalls.hpp. The stream tags are those of the original.
+ * CAIScheduler.cpp. The stream tags are those of the original.
  */
 #include "s4.h"
-#include "game/ai/AIStreamCalls.hpp"
+#include "io/stream/CMemStream.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIScheduler;
-using game::ai::stream::StreamReadDword;
-using game::ai::stream::StreamReadIndex;
-using game::ai::stream::StreamReadDwordExpect;
-using game::ai::stream::StreamWriteDword;
-using game::ai::stream::StreamWriteTag;
 
 #define AI_VTABLE_CAIAGENT ((const void *)0x005F5990)
 
@@ -82,26 +77,26 @@ void CAIAgent::Virtual2(uint32_t arg)
 /* 0x503110 (ret 8): slot 3, the load of the agent (stdcall: the agent, the stream). The tags: expect 0xA59F0100, read
    an index of 1 (min 1, max 1, the value not used), expect 0xA59F0102, read the sort key; when the agent is on a list
    and the key is not 0, the list places it again (SetKey); then expect 0xA59F0101. */
-void CAIAgent::Load(void *stream)
+void CAIAgent::Load(io::stream::CMemStream &stream)
 {
-    StreamReadDwordExpect(stream, AI_AGENT_TAG_BEGIN);
-    StreamReadIndex(stream, 1, 1);
-    StreamReadDwordExpect(stream, AI_AGENT_TAG_KEY);
-    uint32_t key = StreamReadDword(stream);
+    stream.ReadDwordExpect(AI_AGENT_TAG_BEGIN);
+    stream.ReadIndex(1, 1);
+    stream.ReadDwordExpect(AI_AGENT_TAG_KEY);
+    uint32_t key = stream.ReadDword();
     if (parent && key)
         S4R_CAIScheduler_SetKey(parent, this, key);
-    StreamReadDwordExpect(stream, AI_AGENT_TAG_END);
+    stream.ReadDwordExpect(AI_AGENT_TAG_END);
 }
 
 /* 0x503160 (ret 8): slot 4, the save of the agent (stdcall: the agent, the stream). Writes the tag 0xA59F0100, the
    value 1, the tag 0xA59F0102, the sort key (0 when the agent is not on a list) and the tag 0xA59F0101. */
-void CAIAgent::Save(void *stream)
+void CAIAgent::Save(io::stream::CMemStream &stream)
 {
-    StreamWriteTag(stream, AI_AGENT_TAG_BEGIN);
-    StreamWriteDword(stream, 1);
-    StreamWriteTag(stream, AI_AGENT_TAG_KEY);
-    StreamWriteDword(stream, parent ? key1 : 0);
-    StreamWriteTag(stream, AI_AGENT_TAG_END);
+    stream.WriteTag(AI_AGENT_TAG_BEGIN);
+    stream << 1;
+    stream.WriteTag(AI_AGENT_TAG_KEY);
+    stream << (parent ? key1 : 0);
+    stream.WriteTag(AI_AGENT_TAG_END);
 }
 
 } /* namespace game::ai::agents */
@@ -111,5 +106,5 @@ CAIAgent *CC_THISCALL S4R_CAIAgent_Ctor(CAIAgent *self, const char *name) { retu
 CAIAgent *CC_THISCALL S4R_CAIAgent_DeletingDtor(CAIAgent *self, uint32_t flags) { return self->DeletingDtor(flags); }
 void CC_THISCALL S4R_CAIAgent_DtorBody(CAIAgent *self) { self->DtorBody(); }
 void CC_THISCALL S4R_CAIAgent_Virtual2(CAIAgent *self, uint32_t arg) { self->Virtual2(arg); }
-void CC_STDCALL S4R_CAIAgent_Load(CAIAgent *self, void *stream) { self->Load(stream); }
-void CC_STDCALL S4R_CAIAgent_Save(CAIAgent *self, void *stream) { self->Save(stream); }
+void CC_STDCALL S4R_CAIAgent_Load(CAIAgent *self, io::stream::CMemStream *stream) { self->Load(*stream); }
+void CC_STDCALL S4R_CAIAgent_Save(CAIAgent *self, io::stream::CMemStream *stream) { self->Save(*stream); }

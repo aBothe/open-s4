@@ -12,6 +12,10 @@
 
 #include "msvc6.h"
 
+namespace io::stream {
+class CMemStream;
+}
+
 namespace game::ai::taskforce {
 
 class CAITaskForce;
@@ -26,8 +30,8 @@ constexpr int kTaskForceSubtypeCount = 14;
 class CAITaskForceGroup {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
-    void Load(void *stream);                                             /* 0x514DE0 (slot 0, ret 8) */
-    void Save(void *stream);                                             /* 0x514ED0 (slot 1, ret 8) */
+    void Load(io::stream::CMemStream &stream);                                             /* 0x514DE0 (slot 0, ret 8) */
+    void Save(io::stream::CMemStream &stream);                                             /* 0x514ED0 (slot 1, ret 8) */
 
     const void *vtable;                                  /* +0x00: VTBL_CAITaskForceGroup */
     uint32_t arg;                                        /* +0x04: the constructor's argument (passed to the factory 0x515060) */
@@ -64,7 +68,7 @@ void CC_THISCALL S4R_CAITaskForceGroup_DtorBody(game::ai::taskforce::CAITaskForc
 void CC_THISCALL S4R_CAITaskForceGroup_ClearAll(game::ai::taskforce::CAITaskForceGroup *self);                                           /* 0x514D00 (ret 0) */
 void CC_THISCALL S4R_CAITaskForceGroup_AddTaskForce(game::ai::taskforce::CAITaskForceGroup *self, game::ai::taskforce::CAITaskForce *tf);          /* 0x514D30 (ret 4) */
 void CC_THISCALL S4R_CAITaskForceGroup_RemoveTaskForce(game::ai::taskforce::CAITaskForceGroup *self, game::ai::taskforce::CAITaskForce *tf);       /* 0x514D80 (ret 4) */
-void CC_STDCALL S4R_CAITaskForceGroup_Save(game::ai::taskforce::CAITaskForceGroup *self, void *stream);                             /* 0x514ED0 (slot 1, ret 8) */
-void CC_STDCALL S4R_CAITaskForceGroup_Load(game::ai::taskforce::CAITaskForceGroup *self, void *stream);                             /* 0x514DE0 (slot 0, ret 8) */
+void CC_STDCALL S4R_CAITaskForceGroup_Save(game::ai::taskforce::CAITaskForceGroup *self, io::stream::CMemStream *stream);                             /* 0x514ED0 (slot 1, ret 8) */
+void CC_STDCALL S4R_CAITaskForceGroup_Load(game::ai::taskforce::CAITaskForceGroup *self, io::stream::CMemStream *stream);                             /* 0x514DE0 (slot 0, ret 8) */
 
 #endif

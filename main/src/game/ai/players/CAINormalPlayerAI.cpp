@@ -20,6 +20,7 @@
  */
 #include "s4.h"
 #include "game/ai/players/CAINormalPlayerAI.hpp"
+#include "io/stream/CMemStream.hpp"
 
 using game::ai::players::CAINormalPlayerAI;
 
@@ -30,15 +31,11 @@ const uint32_t kTagListBegin = 0xA5912002;
 const uint32_t kTagEnd = 0xA5912001;
 
 /* the original code of the base and the factory */
-#define FUN_0050D520_BaseLoad   ((void (CC_STDCALL *)(void *self, void *stream))0x0050D520)
-#define FUN_0050D5E0_BaseSave   ((void (CC_STDCALL *)(void *self, void *stream))0x0050D5E0)
+#define FUN_0050D520_BaseLoad   ((void (CC_STDCALL *)(void *self, io::stream::CMemStream *stream))0x0050D520)
+#define FUN_0050D5E0_BaseSave   ((void (CC_STDCALL *)(void *self, io::stream::CMemStream *stream))0x0050D5E0)
 #define FUN_00510330_Create     ((void *(CC_CDECL *)(void *secondary, uint32_t flag))0x00510330)
 
-typedef uint32_t (CC_STDCALL *StreamCheckFn)(void *stream, uint32_t a, uint32_t b);
-typedef uint32_t (CC_STDCALL *StreamReadDwordFn)(void *stream);
-typedef void (CC_STDCALL *StreamTagFn)(void *stream, uint32_t tag);
-typedef void (CC_STDCALL *StreamWriteDwordFn)(void *stream, uint32_t value);
-typedef void (CC_STDCALL *PartStreamFn)(void *part, void *stream);
+typedef void (CC_STDCALL *PartStreamFn)(void *part, io::stream::CMemStream *stream);
 
 /* the vtable entry at byteOffset of obj (obj's first dword is its vtable pointer) */
 template <typename Fn>
@@ -55,71 +52,64 @@ namespace game::ai::players {
 /* 0x50DBA0 (ret 8): slot 0, Load. The tag, then a check (0, 1): when it is above zero the base is loaded, a tag, a
    dword n, and n list objects (each made by the factory and loaded); then the end tag. When the check is zero, the
    secondary base's vtable +8 runs and only the end tag follows. */
-void CAINormalPlayerAI::Load(void *stream)
+void CAINormalPlayerAI::Load(io::stream::CMemStream &stream)
 {
-    StreamTagFn readTag = VtableSlot<StreamTagFn>(stream, 0x0C);
-    StreamCheckFn check = VtableSlot<StreamCheckFn>(stream, 0x04);
-
-    readTag(stream, kTagLoadBegin);
-    const uint32_t present = check(stream, 0, 1);
+    stream.ReadDwordExpect(kTagLoadBegin);
+    const uint32_t present = stream.ReadIndex(0, 1);
 
     if (present > 0) {
-        FUN_0050D520_BaseLoad(this, stream);
-        readTag(stream, kTagListBegin);
+        FUN_0050D520_BaseLoad(this, &stream);
+        stream.ReadDwordExpect(kTagListBegin);
 
-        StreamReadDwordFn readDword = VtableSlot<StreamReadDwordFn>(stream, 0x08);
-        const uint32_t listCount = readDword(stream);
+        const uint32_t listCount = stream.ReadDword();
         for (uint32_t i = 0; i < listCount; ++i) {
             /* the secondary base at this-4 is the factory's argument; the new object is loaded and listed */
             void *secondary = reinterpret_cast<char *>(this) - 4;
             void *object = FUN_00510330_Create(secondary, 0);
             PartStreamFn loadObject = VtableSlot<PartStreamFn>(object, 0x14);
-            loadObject(object, stream);
+            loadObject(object, &stream);
             this->items[this->count] = object;
             this->count += 1;
         }
-        readTag(stream, kTagEnd);
+        stream.ReadDwordExpect(kTagEnd);
     } else {
         /* the secondary base's vtable +8, with ecx = this-4 (a thiscall with no arguments) */
         void *secondary = reinterpret_cast<char *>(this) - 4;
         void (CC_THISCALL *release)(void *self) = VtableSlot<void (CC_THISCALL *)(void *)>(secondary, 0x08);
         release(secondary);
-        readTag(stream, kTagEnd);
+        stream.ReadDwordExpect(kTagEnd);
     }
 }
 
 /* 0x50DC40 (ret 8): slot 1, Save. The dword 1, the base's Save, a tag, the count, each list object's save (vtable +0x18),
    then the end tag. */
-void CAINormalPlayerAI::Save(void *stream)
+void CAINormalPlayerAI::Save(io::stream::CMemStream &stream)
 {
-    StreamTagFn writeTag = VtableSlot<StreamTagFn>(stream, 0x18);
-    StreamWriteDwordFn writeDword = VtableSlot<StreamWriteDwordFn>(stream, 0x14);
+    stream.WriteTag(kTagLoadBegin);
+    stream << 1;
+    FUN_0050D5E0_BaseSave(this, &stream);
+    stream.WriteTag(kTagListBegin);
 
-    writeTag(stream, kTagLoadBegin);
-    writeDword(stream, 1);
-    FUN_0050D5E0_BaseSave(this, stream);
-    writeTag(stream, kTagListBegin);
-
-    writeDword(stream, static_cast<uint32_t>(this->count));
+    stream << static_cast<uint32_t>(this->count);
     for (int32_t i = 0; i < this->count; ++i) {
         void *object = this->items[i];
         PartStreamFn saveObject = VtableSlot<PartStreamFn>(object, 0x18);
-        saveObject(object, stream);
+        saveObject(object, &stream);
     }
 
-    writeTag(stream, kTagEnd);
+    stream.WriteTag(kTagEnd);
 }
 
 } /* namespace game::ai::players */
 
 /* 0x50DBA0: thunk to CAINormalPlayerAI::Load */
-void CC_STDCALL S4R_CAINormalPlayerAI_Load(CAINormalPlayerAI *self, void *stream)
+void CC_STDCALL S4R_CAINormalPlayerAI_Load(CAINormalPlayerAI *self, io::stream::CMemStream *stream)
 {
-    self->Load(stream);
+    self->Load(*stream);
 }
 
 /* 0x50DC40: thunk to CAINormalPlayerAI::Save */
-void CC_STDCALL S4R_CAINormalPlayerAI_Save(CAINormalPlayerAI *self, void *stream)
+void CC_STDCALL S4R_CAINormalPlayerAI_Save(CAINormalPlayerAI *self, io::stream::CMemStream *stream)
 {
-    self->Save(stream);
+    self->Save(*stream);
 }

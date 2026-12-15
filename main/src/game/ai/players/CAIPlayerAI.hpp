@@ -10,12 +10,16 @@
 
 #include "msvc6.h"
 
+namespace io::stream {
+class CMemStream;
+}
+
 namespace game::ai::players {
 class CAIPlayerAI {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
-    void Load(void *stream);                                             /* 0x50D520 (slot 0), ret 8 */
-    void Save(void *stream);                                             /* 0x50D5E0 (slot 1), ret 8 */
+    void Load(io::stream::CMemStream &stream);                                             /* 0x50D520 (slot 0), ret 8 */
+    void Save(io::stream::CMemStream &stream);                                             /* 0x50D5E0 (slot 1), ret 8 */
 
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer) */
     enum : uint32_t {
@@ -36,7 +40,7 @@ public:
 static_assert(offsetof(game::ai::players::CAIPlayerAI, vptr) == 0x00, "CAIPlayerAI layout");
 
 /* hook entry points (the rebuilt code of CAIPlayerAI.cpp; stdcall with the object and the stream, ret 8) */
-void CC_STDCALL S4R_CAIPlayerAI_Load(game::ai::players::CAIPlayerAI *self, void *stream); /* 0x50D520 (slot 0) */
-void CC_STDCALL S4R_CAIPlayerAI_Save(game::ai::players::CAIPlayerAI *self, void *stream); /* 0x50D5E0 (slot 1) */
+void CC_STDCALL S4R_CAIPlayerAI_Load(game::ai::players::CAIPlayerAI *self, io::stream::CMemStream *stream); /* 0x50D520 (slot 0) */
+void CC_STDCALL S4R_CAIPlayerAI_Save(game::ai::players::CAIPlayerAI *self, io::stream::CMemStream *stream); /* 0x50D5E0 (slot 1) */
 
 #endif

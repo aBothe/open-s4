@@ -13,6 +13,10 @@
 
 #include "msvc6.h"
 
+namespace io::stream {
+class CMemStream;
+}
+
 namespace game::ai {
 class CAIEventQueue {
 public:
@@ -35,8 +39,8 @@ public:
 
     /* the functions; the hook thunks S4R_CAIEventQueue_* below call these */
     bool Front(Item *out, uint8_t consume);  /* 0x509D20 (slot 2, ret 0xC) */
-    void Save(void *stream);                 /* 0x50A0D0 (slot 1, ret 8) */
-    void Load(void *stream);                 /* 0x509E60 (slot 0, ret 8) */
+    void Save(io::stream::CMemStream &stream);                 /* 0x50A0D0 (slot 1, ret 8) */
+    void Load(io::stream::CMemStream &stream);                 /* 0x509E60 (slot 0, ret 8) */
 
     /* the number of items: (last - first) / 16, zero when there is no storage */
     int32_t Count() const
@@ -56,7 +60,7 @@ static_assert(sizeof(game::ai::CAIEventQueue::Items) == 0x10, "the vector header
 
 /* hook entry points (the rebuilt code of CAIEventQueue.cpp; stdcall with the object as the first argument) */
 bool CC_STDCALL S4R_CAIEventQueue_Front(game::ai::CAIEventQueue *self, game::ai::CAIEventQueue::Item *out, uint8_t consume); /* 0x509D20 (slot 2, ret 0xC) */
-void CC_STDCALL S4R_CAIEventQueue_Load(game::ai::CAIEventQueue *self, void *stream);                                         /* 0x509E60 (slot 0, ret 8) */
-void CC_STDCALL S4R_CAIEventQueue_Save(game::ai::CAIEventQueue *self, void *stream);                                         /* 0x50A0D0 (slot 1, ret 8) */
+void CC_STDCALL S4R_CAIEventQueue_Load(game::ai::CAIEventQueue *self, io::stream::CMemStream *stream);                                         /* 0x509E60 (slot 0, ret 8) */
+void CC_STDCALL S4R_CAIEventQueue_Save(game::ai::CAIEventQueue *self, io::stream::CMemStream *stream);                                         /* 0x50A0D0 (slot 1, ret 8) */
 
 #endif

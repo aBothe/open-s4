@@ -10,6 +10,10 @@
 
 #include "msvc6.h"
 
+namespace io::stream {
+class CMemStream;
+}
+
 namespace game::ai::agents {
 class CAIScheduler;
 
@@ -29,8 +33,8 @@ public:
     CAIAgent *DeletingDtor(uint32_t flags);  /* 0x5030D0 (slot 0, ret 4) */
     void DtorBody();                         /* 0x5030F0 (ret 0) */
     void Virtual2(uint32_t arg);             /* 0x501B50 (slot 2, ret 4, no-op) */
-    void Load(void *stream);                 /* 0x503110 (slot 3, ret 8) */
-    void Save(void *stream);                 /* 0x503160 (slot 4, ret 8) */
+    void Load(io::stream::CMemStream &stream);                 /* 0x503110 (slot 3, ret 8) */
+    void Save(io::stream::CMemStream &stream);                 /* 0x503160 (slot 4, ret 8) */
 };
 }
 
@@ -48,7 +52,7 @@ game::ai::agents::CAIAgent *CC_THISCALL S4R_CAIAgent_Ctor(game::ai::agents::CAIA
 game::ai::agents::CAIAgent *CC_THISCALL S4R_CAIAgent_DeletingDtor(game::ai::agents::CAIAgent *self, uint32_t flags); /* 0x5030D0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgent_DtorBody(game::ai::agents::CAIAgent *self);                  /* 0x5030F0 (ret 0) */
 void CC_THISCALL S4R_CAIAgent_Virtual2(game::ai::agents::CAIAgent *self, uint32_t arg);    /* 0x501B50 (slot 2, ret 4, no-op) */
-void CC_STDCALL S4R_CAIAgent_Load(game::ai::agents::CAIAgent *self, void *stream);         /* 0x503110 (slot 3, ret 8) */
-void CC_STDCALL S4R_CAIAgent_Save(game::ai::agents::CAIAgent *self, void *stream);         /* 0x503160 (slot 4, ret 8) */
+void CC_STDCALL S4R_CAIAgent_Load(game::ai::agents::CAIAgent *self, io::stream::CMemStream *stream);         /* 0x503110 (slot 3, ret 8) */
+void CC_STDCALL S4R_CAIAgent_Save(game::ai::agents::CAIAgent *self, io::stream::CMemStream *stream);         /* 0x503160 (slot 4, ret 8) */
 
 #endif

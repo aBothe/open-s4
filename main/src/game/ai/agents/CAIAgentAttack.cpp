@@ -16,18 +16,13 @@
  */
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
-#include "game/ai/AIStreamCalls.hpp"
+#include "io/stream/CMemStream.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/SAIOwnerNode.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentAttack;
-using game::ai::stream::StreamReadDword;
-using game::ai::stream::StreamReadIndex;
-using game::ai::stream::StreamReadDwordExpect;
-using game::ai::stream::StreamWriteDword;
-using game::ai::stream::StreamWriteTag;
 
 #define AI_VTABLE_CAIAGENTATTACK ((const void *)0x005F5A94)
 #define AI_ATTACK_NAME           ((const char *)0x0065E560)   /* 'attack' */
@@ -128,58 +123,58 @@ namespace game::ai::agents {
 /* 0x5035D0 (ret 8): slot 3, the load (stdcall: the agent, the stream). The original first runs Init (0x5037D0), then
    reads the tag 0xA59F4000, the index (1, min 1, max 1), the base's part (0x503110), the tag 0xA59F4002, the state (an
    index from 0 to 3), nine dwords into +0x2C to +0x4C, and the tag 0xA59F4001. */
-void CAIAgentAttack::Load(void *stream)
+void CAIAgentAttack::Load(io::stream::CMemStream &stream)
 {
     Init();
-    StreamReadDwordExpect(stream, AI_ATTACK_TAG_BEGIN);
-    StreamReadIndex(stream, 1, 1);
-    S4R_CAIAgent_Load(this, stream);
-    StreamReadDwordExpect(stream, AI_ATTACK_TAG_FIELDS);
-    this->state = StreamReadIndex(stream, 0, 3);
-    this->step = StreamReadDword(stream);
-    this->strengthNeeded = StreamReadDword(stream);
-    this->nextTime = StreamReadDword(stream);
-    this->chance = StreamReadDword(stream);
-    this->targetPlayer = StreamReadDword(stream);
-    this->targetB = StreamReadDword(stream);
-    this->field44 = StreamReadDword(stream);
-    this->countLo = StreamReadDword(stream);
-    this->countHi = StreamReadDword(stream);
-    StreamReadDwordExpect(stream, AI_ATTACK_TAG_END);
+    stream.ReadDwordExpect(AI_ATTACK_TAG_BEGIN);
+    stream.ReadIndex(1, 1);
+    CAIAgent::Load(stream);
+    stream.ReadDwordExpect(AI_ATTACK_TAG_FIELDS);
+    this->state = stream.ReadIndex(0, 3);
+    stream >> this->step;
+    stream >> this->strengthNeeded;
+    stream >> this->nextTime;
+    stream >> this->chance;
+    stream >> this->targetPlayer;
+    stream >> this->targetB;
+    stream >> this->field44;
+    stream >> this->countLo;
+    stream >> this->countHi;
+    stream.ReadDwordExpect(AI_ATTACK_TAG_END);
 }
 } /* namespace game::ai::agents */
 
-void CC_STDCALL S4R_CAIAgentAttack_Load(CAIAgentAttack *self, void *stream)
+void CC_STDCALL S4R_CAIAgentAttack_Load(CAIAgentAttack *self, io::stream::CMemStream *stream)
 {
-    self->Load(stream);
+    self->Load(*stream);
 }
 
 namespace game::ai::agents {
 /* 0x503680 (ret 8): slot 4, the save (stdcall: the agent, the stream). Writes the tag 0xA59F4000, the value 1, the base's
    part (0x503160), the tag 0xA59F4002, the state and the nine fields (ten dwords in all), and the tag 0xA59F4001. */
-void CAIAgentAttack::Save(void *stream)
+void CAIAgentAttack::Save(io::stream::CMemStream &stream)
 {
-    StreamWriteTag(stream, AI_ATTACK_TAG_BEGIN);
-    StreamWriteDword(stream, 1);
-    S4R_CAIAgent_Save(this, stream);
-    StreamWriteTag(stream, AI_ATTACK_TAG_FIELDS);
-    StreamWriteDword(stream, this->state);
-    StreamWriteDword(stream, this->step);
-    StreamWriteDword(stream, this->strengthNeeded);
-    StreamWriteDword(stream, this->nextTime);
-    StreamWriteDword(stream, this->chance);
-    StreamWriteDword(stream, this->targetPlayer);
-    StreamWriteDword(stream, this->targetB);
-    StreamWriteDword(stream, this->field44);
-    StreamWriteDword(stream, this->countLo);
-    StreamWriteDword(stream, this->countHi);
-    StreamWriteTag(stream, AI_ATTACK_TAG_END);
+    stream.WriteTag(AI_ATTACK_TAG_BEGIN);
+    stream << 1;
+    CAIAgent::Save(stream);
+    stream.WriteTag(AI_ATTACK_TAG_FIELDS);
+    stream << this->state;
+    stream << this->step;
+    stream << this->strengthNeeded;
+    stream << this->nextTime;
+    stream << this->chance;
+    stream << this->targetPlayer;
+    stream << this->targetB;
+    stream << this->field44;
+    stream << this->countLo;
+    stream << this->countHi;
+    stream.WriteTag(AI_ATTACK_TAG_END);
 }
 } /* namespace game::ai::agents */
 
-void CC_STDCALL S4R_CAIAgentAttack_Save(CAIAgentAttack *self, void *stream)
+void CC_STDCALL S4R_CAIAgentAttack_Save(CAIAgentAttack *self, io::stream::CMemStream *stream)
 {
-    self->Save(stream);
+    self->Save(*stream);
 }
 
 /* a field of an object at a byte offset (the owner and the player object are not rebuilt types) */

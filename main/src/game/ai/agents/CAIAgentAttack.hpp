@@ -11,6 +11,10 @@
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
 
+namespace io::stream {
+class CMemStream;
+}
+
 namespace game::ai::agents {
 class CAIAgentAttack : public CAIAgent {
 public:
@@ -32,8 +36,8 @@ public:
     CAIAgentAttack *DeletingDtor(uint32_t flags);  /* 0x5035A0 (slot 0, ret 4) */
     void Init();  /* 0x5037D0 (ret 0) */
     void Reset();  /* 0x503820 (ret 0) */
-    void Load(void *stream);  /* 0x5035D0 (slot 3, ret 8) */
-    void Save(void *stream);  /* 0x503680 (slot 4, ret 8) */
+    void Load(io::stream::CMemStream &stream);  /* 0x5035D0 (slot 3, ret 8) */
+    void Save(io::stream::CMemStream &stream);  /* 0x503680 (slot 4, ret 8) */
     uint32_t Tick(uint32_t now, uint32_t arg2);  /* 0x504020 (slot 1, ret 8) */
     int32_t CountMode3Nodes();  /* 0x503CF0 (ret 0) */
     void RemoveNodesOfMode(uint32_t mode);  /* 0x503D50 (ret 4) */
@@ -70,8 +74,8 @@ game::ai::agents::CAIAgentAttack *CC_THISCALL S4R_CAIAgentAttack_DeletingDtor(ga
 void CC_THISCALL S4R_CAIAgentAttack_DtorBody(game::ai::agents::CAIAgentAttack *self);                        /* 0x5035C0 (ret 0) */
 void CC_THISCALL S4R_CAIAgentAttack_Init(game::ai::agents::CAIAgentAttack *self);                            /* 0x5037D0 (ret 0) */
 void CC_THISCALL S4R_CAIAgentAttack_Reset(game::ai::agents::CAIAgentAttack *self);                           /* 0x503820 (ret 0) */
-void CC_STDCALL S4R_CAIAgentAttack_Load(game::ai::agents::CAIAgentAttack *self, void *stream);               /* 0x5035D0 (slot 3, ret 8) */
-void CC_STDCALL S4R_CAIAgentAttack_Save(game::ai::agents::CAIAgentAttack *self, void *stream);               /* 0x503680 (slot 4, ret 8) */
+void CC_STDCALL S4R_CAIAgentAttack_Load(game::ai::agents::CAIAgentAttack *self, io::stream::CMemStream *stream);               /* 0x5035D0 (slot 3, ret 8) */
+void CC_STDCALL S4R_CAIAgentAttack_Save(game::ai::agents::CAIAgentAttack *self, io::stream::CMemStream *stream);               /* 0x503680 (slot 4, ret 8) */
 uint32_t CC_THISCALL S4R_CAIAgentAttack_Tick(game::ai::agents::CAIAgentAttack *self, uint32_t now, uint32_t arg2); /* 0x504020 (slot 1, ret 8) */
 
 /* CAIAgentAttack_Search.cpp */

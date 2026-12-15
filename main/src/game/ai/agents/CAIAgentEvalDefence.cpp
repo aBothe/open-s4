@@ -13,17 +13,12 @@
  * Save (slot 4, 0x505770). The base's Load and Save are called inside them (CAIAgent.cpp).
  */
 #include "s4.h"
-#include "game/ai/AIStreamCalls.hpp"
+#include "io/stream/CMemStream.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentEvalDefence.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentEvalDefence;
-using game::ai::stream::StreamReadDword;
-using game::ai::stream::StreamReadIndex;
-using game::ai::stream::StreamReadDwordExpect;
-using game::ai::stream::StreamWriteDword;
-using game::ai::stream::StreamWriteTag;
 
 #define AI_VTABLE_CAIAGENTEVALDEFENCE ((const void *)0x005F5D40)
 #define AI_EVALDEF_NAME               ((const char *)0x0065E93C)   /* 'defence evaluation' */
@@ -103,37 +98,37 @@ uint32_t CC_THISCALL S4R_CAIAgentEvalDefence_Tick(CAIAgentEvalDefence *self, uin
 namespace game::ai::agents {
 /* 0x505720 (ret 8): slot 3, the load (stdcall: the agent, the stream). The tag 0xA59F5000, the index (1, min 1, max 1),
    the base's part (0x503110), the tag 0xA59F5002, the value (into +0x28), the tag 0xA59F5001. */
-void CAIAgentEvalDefence::Load(void *stream)
+void CAIAgentEvalDefence::Load(io::stream::CMemStream &stream)
 {
-    StreamReadDwordExpect(stream, AI_EVALDEF_TAG_BEGIN);
-    StreamReadIndex(stream, 1, 1);
-    S4R_CAIAgent_Load(this, stream);
-    StreamReadDwordExpect(stream, AI_EVALDEF_TAG_VALUE);
-    this->value = StreamReadDword(stream);
-    StreamReadDwordExpect(stream, AI_EVALDEF_TAG_END);
+    stream.ReadDwordExpect(AI_EVALDEF_TAG_BEGIN);
+    stream.ReadIndex(1, 1);
+    CAIAgent::Load(stream);
+    stream.ReadDwordExpect(AI_EVALDEF_TAG_VALUE);
+    stream >> this->value;
+    stream.ReadDwordExpect(AI_EVALDEF_TAG_END);
 }
 } /* namespace game::ai::agents */
 
-void CC_STDCALL S4R_CAIAgentEvalDefence_Load(CAIAgentEvalDefence *self, void *stream)
+void CC_STDCALL S4R_CAIAgentEvalDefence_Load(CAIAgentEvalDefence *self, io::stream::CMemStream *stream)
 {
-    self->Load(stream);
+    self->Load(*stream);
 }
 
 namespace game::ai::agents {
 /* 0x505770 (ret 8): slot 4, the save (stdcall: the agent, the stream). The tag 0xA59F5000, the index 1, the base's part
    (0x503160), the tag 0xA59F5002, the value, the tag 0xA59F5001. */
-void CAIAgentEvalDefence::Save(void *stream)
+void CAIAgentEvalDefence::Save(io::stream::CMemStream &stream)
 {
-    StreamWriteTag(stream, AI_EVALDEF_TAG_BEGIN);
-    StreamWriteDword(stream, 1);
-    S4R_CAIAgent_Save(this, stream);
-    StreamWriteTag(stream, AI_EVALDEF_TAG_VALUE);
-    StreamWriteDword(stream, this->value);
-    StreamWriteTag(stream, AI_EVALDEF_TAG_END);
+    stream.WriteTag(AI_EVALDEF_TAG_BEGIN);
+    stream << 1;
+    CAIAgent::Save(stream);
+    stream.WriteTag(AI_EVALDEF_TAG_VALUE);
+    stream << this->value;
+    stream.WriteTag(AI_EVALDEF_TAG_END);
 }
 } /* namespace game::ai::agents */
 
-void CC_STDCALL S4R_CAIAgentEvalDefence_Save(CAIAgentEvalDefence *self, void *stream)
+void CC_STDCALL S4R_CAIAgentEvalDefence_Save(CAIAgentEvalDefence *self, io::stream::CMemStream *stream)
 {
-    self->Save(stream);
+    self->Save(*stream);
 }

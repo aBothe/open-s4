@@ -10,6 +10,7 @@
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForceGroup.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "io/stream/CMemStream.hpp"
 
 namespace game::ai::taskforce {
 
@@ -117,9 +118,7 @@ void CC_THISCALL S4R_CAITaskForceGroup_RemoveTaskForce(CAITaskForceGroup *self, 
  */
 namespace {
 
-typedef void (CC_STDCALL *GroupWriteDwordFn)(void *stream, uint32_t value);
-typedef void (CC_STDCALL *GroupWriteTagFn)(void *stream, uint32_t tag);
-typedef void (CC_STDCALL *GroupMemberSaveFn)(void *member, void *stream);
+typedef void (CC_STDCALL *GroupMemberSaveFn)(void *member, io::stream::CMemStream *stream);
 
 template <typename Fn>
 Fn GroupVtableSlot(void *obj, uint32_t byteOffset)
@@ -132,16 +131,13 @@ Fn GroupVtableSlot(void *obj, uint32_t byteOffset)
 
 /* namespace */
 
-void CAITaskForceGroup::Save(void *stream)
+void CAITaskForceGroup::Save(io::stream::CMemStream &stream)
 {
-    GroupWriteTagFn writeTag = GroupVtableSlot<GroupWriteTagFn>(stream, 0x18);
-    GroupWriteDwordFn writeDword = GroupVtableSlot<GroupWriteDwordFn>(stream, 0x14);
-
-    writeTag(stream, 0xA59E0000);
-    writeDword(stream, 1);
-    writeTag(stream, 0xA59E0002);
-    writeDword(stream, this->arg);
-    writeTag(stream, 0xA59E0003);
+    stream.WriteTag(0xA59E0000);
+    stream << 1;
+    stream.WriteTag(0xA59E0002);
+    stream << this->arg;
+    stream.WriteTag(0xA59E0003);
 
     char *base = reinterpret_cast<char *>(this);
     game::ai::taskforce::CAITaskForce **lists = reinterpret_cast<game::ai::taskforce::CAITaskForce **>(base + 0x6C);
@@ -154,15 +150,15 @@ void CAITaskForceGroup::Save(void *stream)
             ++count;
         }
     }
-    writeDword(stream, count);
+    stream << count;
 
     /* each member: subtype, 0, its own save, and its partner's index (or -1) */
     for (int list = 0; list < 8; ++list) {
         for (game::ai::taskforce::CAITaskForce *tf = lists[list]; tf; tf = tf->listNext) {
-            writeDword(stream, static_cast<uint32_t>(tf->subtype));
-            writeDword(stream, 0);
+            stream << static_cast<uint32_t>(tf->subtype);
+            stream << 0;
             GroupMemberSaveFn memberSave = GroupVtableSlot<GroupMemberSaveFn>(tf, 0x04);
-            memberSave(tf, stream);
+            memberSave(tf, &stream);
 
             int32_t partnerIndex = -1;
             game::ai::taskforce::CAITaskForce *partner = tf->partner;
@@ -171,11 +167,11 @@ void CAITaskForceGroup::Save(void *stream)
                 if (index < static_cast<int32_t>(count))
                     partnerIndex = index;
             }
-            writeDword(stream, static_cast<uint32_t>(partnerIndex));
+            stream << static_cast<uint32_t>(partnerIndex);
         }
     }
 
-    writeTag(stream, 0xA59E0001);
+    stream.WriteTag(0xA59E0001);
 }
 
 } /* namespace game::ai::taskforce */
@@ -192,10 +188,7 @@ namespace {
 
 #define FUN_005B0242_Alloc ((void *(CC_CDECL *)(uint32_t))0x005B0242)
 
-typedef uint32_t (CC_STDCALL *GroupCheckFn)(void *stream, uint32_t a, uint32_t b);
-typedef uint32_t (CC_STDCALL *GroupReadDwordFn)(void *stream);
-typedef void (CC_STDCALL *GroupReadTagFn)(void *stream, uint32_t tag);
-typedef void (CC_STDCALL *GroupMemberLoadFn)(void *member, void *stream);
+typedef void (CC_STDCALL *GroupMemberLoadFn)(void *member, io::stream::CMemStream *stream);
 
 template <typename Fn>
 Fn GroupLoadSlot(void *obj, uint32_t byteOffset)
@@ -208,31 +201,27 @@ Fn GroupLoadSlot(void *obj, uint32_t byteOffset)
 
 /* namespace */
 
-void CAITaskForceGroup::Load(void *stream)
+void CAITaskForceGroup::Load(io::stream::CMemStream &stream)
 {
-    GroupReadTagFn readTag = GroupLoadSlot<GroupReadTagFn>(stream, 0x0C);
-    GroupCheckFn check = GroupLoadSlot<GroupCheckFn>(stream, 0x04);
-    GroupReadDwordFn readDword = GroupLoadSlot<GroupReadDwordFn>(stream, 0x08);
-
     this->ClearAll();
-    readTag(stream, 0xA59E0000);
-    check(stream, 1, 1);
-    readTag(stream, 0xA59E0002);
-    check(stream, this->arg, this->arg);
-    readTag(stream, 0xA59E0003);
+    stream.ReadDwordExpect(0xA59E0000);
+    stream.ReadIndex(1, 1);
+    stream.ReadDwordExpect(0xA59E0002);
+    stream.ReadIndex(this->arg, this->arg);
+    stream.ReadDwordExpect(0xA59E0003);
 
-    int32_t count = static_cast<int32_t>(readDword(stream));
+    int32_t count = static_cast<int32_t>(stream.ReadDword());
     if (count > 0) {
         game::ai::taskforce::CAITaskForce **members = static_cast<game::ai::taskforce::CAITaskForce **>(FUN_005B0242_Alloc(static_cast<uint32_t>(count) * 4));
         for (int32_t i = 0; i < count; ++i) {
-            uint32_t type = check(stream, 0, 0xD); /* the original pushes 0xD then 0: stack arguments (0, 0xD) */
-            readDword(stream); /* read, not used */
+            uint32_t type = stream.ReadIndex(0, 0xD); /* the original pushes 0xD then 0: stack arguments (0, 0xD) */
+            stream.ReadDword(); /* read, not used */
             game::ai::taskforce::CAITaskForce *tf = static_cast<game::ai::taskforce::CAITaskForce *>(FUN_00514CD0_Bucket(this, type));
             members[i] = tf;
             GroupMemberLoadFn memberLoad = GroupLoadSlot<GroupMemberLoadFn>(tf, 0x00);
-            memberLoad(tf, stream);
+            memberLoad(tf, &stream);
 
-            int32_t partnerIndex = static_cast<int32_t>(readDword(stream));
+            int32_t partnerIndex = static_cast<int32_t>(stream.ReadDword());
             if (partnerIndex >= 0 && partnerIndex < i) {
                 game::ai::taskforce::CAITaskForce *partner = members[partnerIndex];
                 if (partner) {
@@ -243,19 +232,19 @@ void CAITaskForceGroup::Load(void *stream)
         }
     }
 
-    readTag(stream, 0xA59E0001);
+    stream.ReadDwordExpect(0xA59E0001);
 }
 
 } /* namespace game::ai::taskforce */
 
 /* 0x514DE0: thunk to CAITaskForceGroup::Load */
-void CC_STDCALL S4R_CAITaskForceGroup_Load(game::ai::taskforce::CAITaskForceGroup *self, void *stream)
+void CC_STDCALL S4R_CAITaskForceGroup_Load(game::ai::taskforce::CAITaskForceGroup *self, io::stream::CMemStream *stream)
 {
-    self->Load(stream);
+    self->Load(*stream);
 }
 
 /* 0x514ED0: thunk to CAITaskForceGroup::Save */
-void CC_STDCALL S4R_CAITaskForceGroup_Save(game::ai::taskforce::CAITaskForceGroup *self, void *stream)
+void CC_STDCALL S4R_CAITaskForceGroup_Save(game::ai::taskforce::CAITaskForceGroup *self, io::stream::CMemStream *stream)
 {
-    self->Save(stream);
+    self->Save(*stream);
 }

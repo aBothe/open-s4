@@ -16,6 +16,7 @@
  */
 #include "s4.h"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
+#include "io/stream/CMemStream.hpp"
 
 using game::ai::sectors::CAIDarkTribeSectorAI;
 
@@ -29,13 +30,10 @@ const uint32_t kTagEnd = 0xA5921001;
 const uint32_t kParts[] = {0x108, 0x14C, 0x174, 0x19C, 0x1C4, 0x214, 0x1EC, 0x240};
 
 /* the original code of the base CAISectorAI (its hooks redirect these to the rebuilt code) */
-#define FUN_005101D0_BaseLoad ((void (CC_STDCALL *)(void *self, void *stream))0x005101D0)
-#define FUN_00510270_BaseSave ((void (CC_STDCALL *)(void *self, void *stream))0x00510270)
+#define FUN_005101D0_BaseLoad ((void (CC_STDCALL *)(void *self, io::stream::CMemStream *stream))0x005101D0)
+#define FUN_00510270_BaseSave ((void (CC_STDCALL *)(void *self, io::stream::CMemStream *stream))0x00510270)
 
-typedef uint32_t (CC_STDCALL *StreamCheckFn)(void *stream, uint32_t a, uint32_t b);
-typedef void (CC_STDCALL *StreamTagFn)(void *stream, uint32_t tag);
-typedef void (CC_STDCALL *StreamWriteDwordFn)(void *stream, uint32_t value);
-typedef void (CC_STDCALL *PartStreamFn)(void *part, void *stream);
+typedef void (CC_STDCALL *PartStreamFn)(void *part, io::stream::CMemStream *stream);
 
 /* the vtable entry at byteOffset of obj (obj's first dword is its vtable pointer) */
 template <typename Fn>
@@ -51,56 +49,50 @@ namespace game::ai::sectors {
 
 /* 0x5116B0 (ret 8): slot 5, Load. The tag, a check (1, 1; not used), the base's Load, the tag 2, the eight sub-objects
    (slot 3), the end tag. */
-void CAIDarkTribeSectorAI::Load(void *stream)
+void CAIDarkTribeSectorAI::Load(io::stream::CMemStream &stream)
 {
-    StreamTagFn readTag = VtableSlot<StreamTagFn>(stream, 0x0C);
-    StreamCheckFn check = VtableSlot<StreamCheckFn>(stream, 0x04);
-
-    readTag(stream, kTagBegin);
-    check(stream, 1, 1);
-    FUN_005101D0_BaseLoad(this, stream);
-    readTag(stream, kTagBase);
+    stream.ReadDwordExpect(kTagBegin);
+    stream.ReadIndex(1, 1);
+    FUN_005101D0_BaseLoad(this, &stream);
+    stream.ReadDwordExpect(kTagBase);
 
     char *base = reinterpret_cast<char *>(this);
     for (uint32_t off : kParts) {
         void *part = base + off;
-        VtableSlot<PartStreamFn>(part, 0x0C)(part, stream);
+        VtableSlot<PartStreamFn>(part, 0x0C)(part, &stream);
     }
 
-    readTag(stream, kTagEnd);
+    stream.ReadDwordExpect(kTagEnd);
 }
 
 /* 0x511780 (ret 8): slot 6, Save. The tag, the dword 1, the base's Save, the tag 2, the eight sub-objects (slot 4), the end
    tag. */
-void CAIDarkTribeSectorAI::Save(void *stream)
+void CAIDarkTribeSectorAI::Save(io::stream::CMemStream &stream)
 {
-    StreamTagFn writeTag = VtableSlot<StreamTagFn>(stream, 0x18);
-    StreamWriteDwordFn writeDword = VtableSlot<StreamWriteDwordFn>(stream, 0x14);
-
-    writeTag(stream, kTagBegin);
-    writeDword(stream, 1);
-    FUN_00510270_BaseSave(this, stream);
-    writeTag(stream, kTagBase);
+    stream.WriteTag(kTagBegin);
+    stream << 1;
+    FUN_00510270_BaseSave(this, &stream);
+    stream.WriteTag(kTagBase);
 
     char *base = reinterpret_cast<char *>(this);
     for (uint32_t off : kParts) {
         void *part = base + off;
-        VtableSlot<PartStreamFn>(part, 0x10)(part, stream);
+        VtableSlot<PartStreamFn>(part, 0x10)(part, &stream);
     }
 
-    writeTag(stream, kTagEnd);
+    stream.WriteTag(kTagEnd);
 }
 
 } /* namespace game::ai::sectors */
 
 /* 0x5116B0: thunk to CAIDarkTribeSectorAI::Load */
-void CC_STDCALL S4R_CAIDarkTribeSectorAI_Load(CAIDarkTribeSectorAI *self, void *stream)
+void CC_STDCALL S4R_CAIDarkTribeSectorAI_Load(CAIDarkTribeSectorAI *self, io::stream::CMemStream *stream)
 {
-    self->Load(stream);
+    self->Load(*stream);
 }
 
 /* 0x511780: thunk to CAIDarkTribeSectorAI::Save */
-void CC_STDCALL S4R_CAIDarkTribeSectorAI_Save(CAIDarkTribeSectorAI *self, void *stream)
+void CC_STDCALL S4R_CAIDarkTribeSectorAI_Save(CAIDarkTribeSectorAI *self, io::stream::CMemStream *stream)
 {
-    self->Save(stream);
+    self->Save(*stream);
 }

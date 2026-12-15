@@ -10,12 +10,16 @@
 
 #include "msvc6.h"
 
+namespace io::stream {
+class CMemStream;
+}
+
 namespace game::ai::sectors {
 class CAINormalSectorAI {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
-    void Load(void *stream);                                             /* 0x512E80 (slot 5), ret 8 */
-    void Save(void *stream);                                             /* 0x513070 (slot 6), ret 8 */
+    void Load(io::stream::CMemStream &stream);                                             /* 0x512E80 (slot 5), ret 8 */
+    void Save(io::stream::CMemStream &stream);                                             /* 0x513070 (slot 6), ret 8 */
 
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer): group 1 (Load through vtable
        slot 0, Save through slot 1) and group 2 (Load through slot 3, Save through slot 4) */
@@ -36,7 +40,7 @@ public:
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, vptr) == 0x00, "CAINormalSectorAI layout");
 
 /* hook entry points (the rebuilt code of CAINormalSectorAI.cpp; stdcall with the object and the stream, ret 8) */
-void CC_STDCALL S4R_CAINormalSectorAI_Load(game::ai::sectors::CAINormalSectorAI *self, void *stream); /* 0x512E80 (slot 5) */
-void CC_STDCALL S4R_CAINormalSectorAI_Save(game::ai::sectors::CAINormalSectorAI *self, void *stream); /* 0x513070 (slot 6) */
+void CC_STDCALL S4R_CAINormalSectorAI_Load(game::ai::sectors::CAINormalSectorAI *self, io::stream::CMemStream *stream); /* 0x512E80 (slot 5) */
+void CC_STDCALL S4R_CAINormalSectorAI_Save(game::ai::sectors::CAINormalSectorAI *self, io::stream::CMemStream *stream); /* 0x513070 (slot 6) */
 
 #endif

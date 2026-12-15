@@ -10,12 +10,16 @@
 
 #include "msvc6.h"
 
+namespace io::stream {
+class CMemStream;
+}
+
 namespace game::ai::players {
 class CAIDarkTribePlayerAI {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
-    void Load(void *stream);                                             /* 0x50D790 (slot 0), ret 8 */
-    void Save(void *stream);                                             /* 0x50D840 (slot 1), ret 8 */
+    void Load(io::stream::CMemStream &stream);                                             /* 0x50D790 (slot 0), ret 8 */
+    void Save(io::stream::CMemStream &stream);                                             /* 0x50D840 (slot 1), ret 8 */
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F6A90 */
     uint8_t  base04[0x40];  /* +0x04: the base's fields as far as the rebuilt code does not use them */
@@ -34,7 +38,7 @@ static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, value2A8) == 0x2
 static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, value2AC) == 0x2AC, "CAIDarkTribePlayerAI layout");
 
 /* hook entry points (the rebuilt code of CAIDarkTribePlayerAI.cpp; stdcall with the object and the stream, ret 8) */
-void CC_STDCALL S4R_CAIDarkTribePlayerAI_Load(game::ai::players::CAIDarkTribePlayerAI *self, void *stream); /* 0x50D790 (slot 0) */
-void CC_STDCALL S4R_CAIDarkTribePlayerAI_Save(game::ai::players::CAIDarkTribePlayerAI *self, void *stream); /* 0x50D840 (slot 1) */
+void CC_STDCALL S4R_CAIDarkTribePlayerAI_Load(game::ai::players::CAIDarkTribePlayerAI *self, io::stream::CMemStream *stream); /* 0x50D790 (slot 0) */
+void CC_STDCALL S4R_CAIDarkTribePlayerAI_Save(game::ai::players::CAIDarkTribePlayerAI *self, io::stream::CMemStream *stream); /* 0x50D840 (slot 1) */
 
 #endif

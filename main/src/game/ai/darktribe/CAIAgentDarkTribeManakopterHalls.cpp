@@ -20,18 +20,13 @@
  */
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
-#include "game/ai/AIStreamCalls.hpp"
+#include "io/stream/CMemStream.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeManakopterHalls.hpp"
 #include "game/CBuildingLists.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::darktribe::CAIAgentDarkTribeManakopterHalls;
-using game::ai::stream::StreamReadDword;
-using game::ai::stream::StreamReadIndex;
-using game::ai::stream::StreamReadDwordExpect;
-using game::ai::stream::StreamWriteDword;
-using game::ai::stream::StreamWriteTag;
 
 namespace game::ai::darktribe {
 
@@ -95,26 +90,26 @@ uint32_t CAIAgentDarkTribeManakopterHalls::Tick(uint32_t time, uint32_t arg2)
 
 /* 0x505320 (ret 8): slot 3, the load (stdcall: the agent, the stream). The original reads the tag 0xA59F1003, the version
    (1, min 1, max 1), the base's part (0x503110), the tag 0xA59F1005, one dword into +0x28 and the tag 0xA59F1004. */
-void CAIAgentDarkTribeManakopterHalls::Load(void *stream)
+void CAIAgentDarkTribeManakopterHalls::Load(io::stream::CMemStream &stream)
 {
-    StreamReadDwordExpect(stream, AI_DT_HALLS_TAG_BEGIN);
-    StreamReadIndex(stream, 1, 1);
-    S4R_CAIAgent_Load(this, stream);
-    StreamReadDwordExpect(stream, AI_DT_HALLS_TAG_VALUE);
-    this->stamp = StreamReadDword(stream);
-    StreamReadDwordExpect(stream, AI_DT_HALLS_TAG_END);
+    stream.ReadDwordExpect(AI_DT_HALLS_TAG_BEGIN);
+    stream.ReadIndex(1, 1);
+    agents::CAIAgent::Load(stream);
+    stream.ReadDwordExpect(AI_DT_HALLS_TAG_VALUE);
+    stream >> this->stamp;
+    stream.ReadDwordExpect(AI_DT_HALLS_TAG_END);
 }
 
 /* 0x505370 (ret 8): slot 4, the save (stdcall: the agent, the stream). Writes the tag 0xA59F1003, the version 1, the base's
    part (0x503160), the tag 0xA59F1005, the dword of +0x28 and the tag 0xA59F1004. */
-void CAIAgentDarkTribeManakopterHalls::Save(void *stream)
+void CAIAgentDarkTribeManakopterHalls::Save(io::stream::CMemStream &stream)
 {
-    StreamWriteTag(stream, AI_DT_HALLS_TAG_BEGIN);
-    StreamWriteDword(stream, 1);
-    S4R_CAIAgent_Save(this, stream);
-    StreamWriteTag(stream, AI_DT_HALLS_TAG_VALUE);
-    StreamWriteDword(stream, this->stamp);
-    StreamWriteTag(stream, AI_DT_HALLS_TAG_END);
+    stream.WriteTag(AI_DT_HALLS_TAG_BEGIN);
+    stream << 1;
+    agents::CAIAgent::Save(stream);
+    stream.WriteTag(AI_DT_HALLS_TAG_VALUE);
+    stream << this->stamp;
+    stream.WriteTag(AI_DT_HALLS_TAG_END);
 }
 
 } /* namespace game::ai::darktribe */
@@ -135,12 +130,12 @@ uint32_t CC_THISCALL S4R_CAIAgentDarkTribeManakopterHalls_Tick(CAIAgentDarkTribe
     return self->Tick(time, arg2);
 }
 
-void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Load(CAIAgentDarkTribeManakopterHalls *self, void *stream)
+void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Load(CAIAgentDarkTribeManakopterHalls *self, io::stream::CMemStream *stream)
 {
-    self->Load(stream);
+    self->Load(*stream);
 }
 
-void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Save(CAIAgentDarkTribeManakopterHalls *self, void *stream)
+void CC_STDCALL S4R_CAIAgentDarkTribeManakopterHalls_Save(CAIAgentDarkTribeManakopterHalls *self, io::stream::CMemStream *stream)
 {
-    self->Save(stream);
+    self->Save(*stream);
 }

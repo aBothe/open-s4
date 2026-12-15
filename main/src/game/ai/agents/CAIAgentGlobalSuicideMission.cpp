@@ -20,7 +20,7 @@
 #include "game/map/MapPosition.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIMapCells.hpp"
-#include "game/ai/AIStreamCalls.hpp"
+#include "io/stream/CMemStream.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentGlobalSuicideMission.hpp"
 #include "game/CBuildingLists.hpp"
@@ -29,10 +29,6 @@
 
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentGlobalSuicideMission;
-using game::ai::stream::StreamReadIndex;
-using game::ai::stream::StreamReadDwordExpect;
-using game::ai::stream::StreamWriteDword;
-using game::ai::stream::StreamWriteTag;
 
 /* the tags of the part (the original's values; the part has no field of its own) */
 #define AI_GSUICIDE_TAG_BEGIN  0xA59F8000u   /* before the one-value index */
@@ -103,24 +99,24 @@ CAIAgentGlobalSuicideMission *CAIAgentGlobalSuicideMission::DeletingDtor(uint32_
 
 /* 0x506BE0 (ret 8): slot 3, the load (stdcall: the agent, the stream). The tag 0xA59F8000, the index (1, min 1, max 1),
    the base's part (0x503110), the tag 0xA59F8002 and the tag 0xA59F8001. */
-void CAIAgentGlobalSuicideMission::Load(void *stream)
+void CAIAgentGlobalSuicideMission::Load(io::stream::CMemStream &stream)
 {
-    StreamReadDwordExpect(stream, AI_GSUICIDE_TAG_BEGIN);
-    StreamReadIndex(stream, 1, 1);
+    stream.ReadDwordExpect(AI_GSUICIDE_TAG_BEGIN);
+    stream.ReadIndex(1, 1);
     CAIAgent::Load(stream);
-    StreamReadDwordExpect(stream, AI_GSUICIDE_TAG_MID);
-    StreamReadDwordExpect(stream, AI_GSUICIDE_TAG_END);
+    stream.ReadDwordExpect(AI_GSUICIDE_TAG_MID);
+    stream.ReadDwordExpect(AI_GSUICIDE_TAG_END);
 }
 
 /* 0x506C20 (ret 8): slot 4, the save (stdcall: the agent, the stream). The tag 0xA59F8000, the value 1, the base's part
    (0x503160), the tag 0xA59F8002 and the tag 0xA59F8001. */
-void CAIAgentGlobalSuicideMission::Save(void *stream)
+void CAIAgentGlobalSuicideMission::Save(io::stream::CMemStream &stream)
 {
-    StreamWriteTag(stream, AI_GSUICIDE_TAG_BEGIN);
-    StreamWriteDword(stream, 1);
+    stream.WriteTag(AI_GSUICIDE_TAG_BEGIN);
+    stream << 1;
     CAIAgent::Save(stream);
-    StreamWriteTag(stream, AI_GSUICIDE_TAG_MID);
-    StreamWriteTag(stream, AI_GSUICIDE_TAG_END);
+    stream.WriteTag(AI_GSUICIDE_TAG_MID);
+    stream.WriteTag(AI_GSUICIDE_TAG_END);
 }
 } /* namespace game::ai::agents */
 
@@ -246,6 +242,6 @@ uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
 /* hook entry points: thin thunks to the members */
 void CC_THISCALL S4R_CAIAgentGlobalSuicideMission_DtorBody(CAIAgentGlobalSuicideMission *self) { self->DtorBody(); }
 CAIAgentGlobalSuicideMission *CC_THISCALL S4R_CAIAgentGlobalSuicideMission_DeletingDtor(CAIAgentGlobalSuicideMission *self, uint32_t flags) { return self->DeletingDtor(flags); }
-void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Load(CAIAgentGlobalSuicideMission *self, void *stream) { self->Load(stream); }
-void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Save(CAIAgentGlobalSuicideMission *self, void *stream) { self->Save(stream); }
+void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Load(CAIAgentGlobalSuicideMission *self, io::stream::CMemStream *stream) { self->Load(*stream); }
+void CC_STDCALL S4R_CAIAgentGlobalSuicideMission_Save(CAIAgentGlobalSuicideMission *self, io::stream::CMemStream *stream) { self->Save(*stream); }
 uint32_t CC_THISCALL S4R_CAIAgentGlobalSuicideMission_Tick(CAIAgentGlobalSuicideMission *self, uint32_t now, uint32_t arg2) { return self->Tick(now, arg2); }
