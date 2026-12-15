@@ -134,8 +134,13 @@ public:
             game::MapPosition goal14; /* +0x14 as a dword: SetPosition stores the goal here too */
         };
         game::MapPosition pos;   /* +0x18 */
-        uint16_t  prevId;        /* +0x1C */
-        uint16_t  nextId;        /* +0x1E */
+        union {
+            struct {
+                uint16_t prevId; /* +0x1C */
+                uint16_t nextId; /* +0x1E */
+            };
+            game::MapPosition scanTarget; /* +0x1C as a dword: the scans' target cell (-1 for none; the same bytes as the list ids) */
+        };
         union {
             uint8_t byte20;      /* +0x20: its high nibble is the group of the influence */
             int     cell20;      /* +0x20 as a dword: SetPosition stores the goal's cell index here */

@@ -48,16 +48,6 @@ namespace ship {
 
 namespace {
 
-int &ShipTarget(CWalking *w)
-{
-    return *(int *)((uint8_t *)w + 0x1C);
-}
-
-int ShipSlotFlagClear(CWalking *w, int cell)
-{
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 5))(w, cell);
-}
-
 int ShipSlotClosed(CWalking *w, int cell)
 {
     return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 6))(w, cell);
@@ -95,7 +85,7 @@ int ShipChoice(CWalking *self, int *cls, int mn)
     uint32_t seed = ShipDraw();
     if (running <= 0) {
         /* the listing divides by the running total here (a divide error when it is 0); the rebuild does not raise it */
-        ShipTarget(self) = -1;
+        self->scanTarget = game::MapPosition::None();
         return 8;
     }
     uint32_t r = (seed >> 16) % (uint32_t)running;        /* 0x5257C9: div esi */
@@ -103,7 +93,7 @@ int ShipChoice(CWalking *self, int *cls, int mn)
         if ((int)r < cls[k])
             return k;
     }
-    ShipTarget(self) = -1;                                /* 0x5257DA */
+    self->scanTarget = game::MapPosition::None();                                /* 0x5257DA */
     return 8;
 }
 
@@ -145,17 +135,17 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
 
     /* 0x525583 to 0x5255A2: with a minimum below the maximum (and a maximum above 0) the call goes to the choice */
     if (minV < maxV && maxV > 0) {
-        ShipTarget(self) = -1;                            /* 0x52559B */
+        self->scanTarget = game::MapPosition::None();                            /* 0x52559B */
         return ShipChoice(self, cls, minV);
     }
     /* 0x5255A7: the own cell must have bit 12, else no target and no choice */
     if ((SHIP_WORD[cell0] & 0x1000) == 0) {
-        ShipTarget(self) = -1;                            /* 0x5255CC, then 0x5257DA */
+        self->scanTarget = game::MapPosition::None();                            /* 0x5255CC, then 0x5257DA */
         return 8;
     }
     /* 0x5255B4: fewer than 6 of (blocked + bit 11) neighbours, else no target and no choice */
     if (blocked + bit11 >= 6) {
-        ShipTarget(self) = -1;
+        self->scanTarget = game::MapPosition::None();
         return 8;
     }
 
@@ -163,12 +153,12 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
     int rec0 = ShipSlotRecord(self, cell0);
     int flags = self->stateFlags;
     if ((flags & SHIP_FLAG_KEEP) == 0)                    /* 0x5255E8 */
-        ShipTarget(self) = -1;
+        self->scanTarget = game::MapPosition::None();
     self->stateFlags = flags & ~SHIP_FLAG_KEEP;
 
-    int cand = ShipTarget(self);
-    int cy = cand >> 16;
-    int cx = cand & 0xFFFF;
+    const game::MapPosition cand = self->scanTarget;
+    int cy = cand.FineY();
+    int cx = cand.FineX();
     bool keep = false;
     if ((unsigned)cy < (unsigned)W && (unsigned)cx < (unsigned)W) {   /* 0x525601 */
         int c = cy * W + cx;
@@ -177,10 +167,10 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
         keep = (SHIP_WORD[cell0] & 0x1000) == 0 && rec > 0 && rec == rec0;
     }
     if (!keep)
-        ShipTarget(self) = -1;                            /* 0x525650 */
+        self->scanTarget = game::MapPosition::None();                            /* 0x525650 */
 
     /* 0x525657: the spiral search when there is no target */
-    if (ShipTarget(self) < 0) {
+    if (self->scanTarget.FineY() < 0) {
         bool found = false;
         for (uint32_t a = SHIP_SPIRAL_BEGIN; a < SHIP_SPIRAL_END; a += 4) {   /* 0x525662 */
             const int8_t *p = (const int8_t *)(uintptr_t)a;
@@ -204,7 +194,7 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
             }
             if (!ok)
                 continue;
-            ShipTarget(self) = (ny << 16) + nx;           /* 0x5256F4 */
+            self->scanTarget = game::MapPosition::Pack(nx, ny);           /* 0x5256F4 */
             found = true;
             break;
         }
@@ -213,10 +203,11 @@ int CWalkingShip::Scan(CWalking *self, int pos, int b)
     }
 
     /* 0x5256FC: the direction of the target; the neighbour in that direction passes slot 5 */
-    int tgt = ShipTarget(self);
-    int dir = static_cast<int>(util::HexDirection((tgt & 0xFFFF) - x0, (tgt >> 16) - y0));
+    const game::MapPosition tgt = self->scanTarget;
+    const game::Heading heading = util::HexDirection(tgt.FineX() - x0, tgt.FineY() - y0);
+    const int dir = static_cast<int>(heading);
     int dirCell = (y0 + SHIP_DIRECTION[2 * dir + 1]) * W + SHIP_DIRECTION[2 * dir] + x0;
-    if (ShipSlotFlagClear(self, dirCell) != 0) {          /* 0x52573E */
+    if (self->CallCellFlagClear(dirCell) != 0) {          /* 0x52573E */
         self->stateFlags |= SHIP_FLAG_KEEP;               /* 0x525749 */
         return dir;
     }

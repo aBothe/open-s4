@@ -42,18 +42,7 @@ namespace movement {
 
 namespace {
 
-/* the walker's target dword at +0x1C (a packed position or -1) */
-int &CatTarget(CWalking *w)
-{
-    return *(int *)((uint8_t *)w + 0x1C);
-}
-
 /* the virtual slots of the walker: 5 CellFlagClear, 6 CellClosed, 7 RecordValue */
-int CatSlotFlagClear(CWalking *w, int cell)
-{
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 5))(w, cell);
-}
-
 int CatSlotClosed(CWalking *w, int cell)
 {
     return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 6))(w, cell);
@@ -99,7 +88,7 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
         }
     }
     if (!candidate) {
-        CatTarget(self) = -1;                          /* 0x5251F6 */
+        self->scanTarget = game::MapPosition::None();                          /* 0x5251F6 */
         return 8;
     }
 
@@ -107,13 +96,13 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
     int rec0 = CatSlotRecord(self, cell0);
     int flags = self->stateFlags;
     if ((flags & CAT_FLAG_KEEP) == 0)                  /* 0x525220 */
-        CatTarget(self) = -1;
+        self->scanTarget = game::MapPosition::None();
     self->stateFlags = flags & ~CAT_FLAG_KEEP;         /* 0x52522E */
 
     /* 0x525231 to 0x525285: the target is kept when it is a valid cell, has the record value rec0, and its flags are below 7 */
-    int cand = CatTarget(self);
-    int cy = cand >> 16;
-    int cx = cand & 0xFFFF;
+    const game::MapPosition cand = self->scanTarget;
+    int cy = cand.FineY();
+    int cx = cand.FineX();
     bool keep = false;
     if ((unsigned)cy < (unsigned)W && (unsigned)cx < (unsigned)W) {
         int c = cy * W + cx;
@@ -121,10 +110,10 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
         keep = CatBlockBits(c) != 7 && rec > 0 && rec == rec0;
     }
     if (!keep)
-        CatTarget(self) = -1;                          /* 0x525285 */
+        self->scanTarget = game::MapPosition::None();                          /* 0x525285 */
 
     /* 0x52528C: no target: the spiral search */
-    if (CatTarget(self) < 0) {
+    if (self->scanTarget.FineY() < 0) {
         bool found = false;
         for (uint32_t a = CAT_SPIRAL_BEGIN; a < CAT_SPIRAL_END; a += 4) {   /* 0x525297 */
             const int8_t *p = (const int8_t *)(uintptr_t)a;
@@ -150,7 +139,7 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
             }
             if (!ringOk)
                 continue;
-            CatTarget(self) = (ny << 16) + nx;         /* 0x52534F */
+            self->scanTarget = game::MapPosition::Pack(nx, ny);         /* 0x52534F */
             found = true;
             break;
         }
@@ -159,10 +148,11 @@ int CWalkingCatapult::Scan(CWalking *self, int pos, int b)
     }
 
     /* 0x525367: the direction of the target, and the neighbour in that direction */
-    int tgt = CatTarget(self);
-    int dir = static_cast<int>(util::HexDirection((tgt & 0xFFFF) - x0, (tgt >> 16) - y0));   /* 0x52537A */
+    const game::MapPosition tgt = self->scanTarget;
+    const game::Heading heading = util::HexDirection(tgt.FineX() - x0, tgt.FineY() - y0);
+    const int dir = static_cast<int>(heading);   /* 0x52537A */
     int dirCell = (y0 + CAT_DIRECTION[2 * dir + 1]) * W + CAT_DIRECTION[2 * dir] + x0;   /* 0x525386 */
-    if (CatSlotFlagClear(self, dirCell) != 0)          /* 0x5253A4 */
+    if (self->CallCellFlagClear(dirCell) != 0)          /* 0x5253A4 */
         return dir;
     return 8;                                          /* 0x5253AB */
 }
