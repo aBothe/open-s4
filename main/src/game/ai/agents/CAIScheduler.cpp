@@ -110,6 +110,53 @@ CAIScheduler *CAIScheduler::ScalarDtor(uint32_t flags)
         game_delete(this);
     return this;
 }
+/* 0x5033A0 (slot 1, thiscall, now and budget, ret 8): the tick of the scheduler. Each due child (key1 <= now, cost within the
+   budget) runs its slot 1 with (now, budget); the child is unlinked, re-timed and re-inserted, and the budget is spent. The return
+   packs the next due time (see CAIScheduler.hpp). The loop is the original's; it has no SEH frame. */
+uint32_t CAIScheduler::Tick(uint32_t now, uint32_t budget)
+{
+    uint32_t low = 1;   /* the low 12 bits of the result: the used units (capped at 0xFFF), 1 when nothing ran */
+    uint32_t used = 0;  /* the units spent in this tick */
+    CAIAgent *child = head;
+    while (child != nullptr) {
+        if (child->key1 > now)
+            break;
+        if (child->reserved08[1] > budget)
+            break;
+        uint32_t result = ((uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(child, 1))(child, now, budget);
+        uint32_t delay = result >> 12;
+        uint32_t units = result & 0xFFF;
+        if (delay == 0) {
+            delay = child->reserved08[0];
+            if (delay == 0)
+                delay = 1;
+        }
+        if (units == 0)
+            units = child->reserved08[1];
+        if (units < 1)
+            units = 1;
+        Unlink(child);
+        child->key1 = now + delay;
+        InsertSorted(child);
+        budget = (units >= budget) ? 0 : budget - units;
+        used += units;
+        child = head;
+    }
+    if (used > 0xFFF)
+        low = 0xFFF;
+    if (head == nullptr)
+        return low | 0xFFFFF000u;
+    uint32_t next;
+    if (head->key1 > now) {
+        next = head->key1;
+        if (next - now > 0xFFFFF)
+            next = now + 0xFFFFF;
+    } else {
+        next = now + 1;
+    }
+    key1 = next;
+    return ((((now << 20) - now) + next) << 12) | low;
+}
 } /* namespace game::ai::agents */
 
 /* hook entry points: thin thunks to the members */
@@ -119,6 +166,12 @@ void CC_THISCALL S4R_CAIScheduler_InsertSorted(CAIScheduler *self, CAIAgent *nod
 void CC_THISCALL S4R_CAIScheduler_SetKey(CAIScheduler *self, CAIAgent *node, uint32_t key) { self->SetKey(node, key); }
 void CC_THISCALL S4R_CAIScheduler_ClearChildren(CAIScheduler *self) { self->ClearChildren(); }
 void CC_THISCALL S4R_CAIScheduler_DtorBody(CAIScheduler *self) { self->DtorBody(); }
+uint32_t CC_THISCALL S4R_CAIScheduler_Tick(CAIScheduler *self, uint32_t now, uint32_t budget) {
+    uint32_t r = self->Tick(now, budget);
+    /* not a tail call: a jump at the end would hide this slot's ret 8 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
+}
 CAIScheduler *CC_THISCALL S4R_CAIScheduler_ScalarDtor(CAIScheduler *self, uint32_t flags) {
     CAIScheduler *r = self->ScalarDtor(flags);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
