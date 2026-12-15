@@ -392,3 +392,24 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(void *self)
     return false;
 }
 
+/* 0x517120 (thiscall, ret 0x10; the fourth dword is never read): the derived task force's kind search. Type 4 runs the cell
+ * search 0x51CAE0 (original; a2, a3, 15, radius 0x24, mask (1 << flags) >> 1, where flags = +0x38 & 0xF); when that result is
+ * not positive it falls back to S4R_AIMapCell_SearchShiftedBit_51D180 (a2, a3, 0x14, flags). Types 5 and 6 use
+ * S4R_AIMapCell_SearchTable807724_51D150 (a2, a3, 0x14, flags). Any other type returns -1. */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_KindSearch_517120(void *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
+{
+    (void)unused;
+    using SearchFn = int32_t(CC_CDECL *)(int32_t, int32_t, int32_t, int32_t, int32_t);
+    const uint32_t flags = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(self) + 0x38) & 0xFu;
+    if (type == 4) {
+        const int32_t mask = static_cast<int32_t>((1u << flags) >> 1);
+        const int32_t found = reinterpret_cast<SearchFn>(0x0051CAE0)(a2, a3, 0xF, 0x24, mask);
+        if (found > 0)
+            return found;
+        return S4R_AIMapCell_SearchShiftedBit_51D180(a2, a3, 0x14, static_cast<int32_t>(flags));
+    }
+    if (type == 5 || type == 6)
+        return S4R_AIMapCell_SearchTable807724_51D150(a2, a3, 0x14, static_cast<int32_t>(flags));
+    return -1;
+}
+

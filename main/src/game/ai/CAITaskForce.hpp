@@ -106,4 +106,5 @@ void CC_STDCALL S4R_TaskForceFields_Save(void *self, void *stream);             
 
 void CC_THISCALL S4R_CAITaskForceDerived_ClearTargets_515C30(void *self); /* 0x515C30 (thiscall, no arguments, plain ret) */
 bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(void *self); /* 0x515FD0 (thiscall, plain ret, bool) */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_KindSearch_517120(void *self, int32_t type, int32_t a2, int32_t a3, int32_t unused); /* 0x517120 (thiscall, ret 0x10) */
 #endif
