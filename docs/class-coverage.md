@@ -42,20 +42,20 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAIConfigInt | 5C5A14 | not declared |  | 0 |
 | CAIConfigIntEx | 5F6F4C | not declared |  | 0 |
 | CAIDarkTribe | 5F5790 | not declared |  | 19 |
-| CAIDarkTribePlayerAI | 5F6A90 | covered (declared, hooked) | game/ai/CAIDarkTribePlayerAI.hpp | 2 |
-| CAIDarkTribeSectorAI | 5F7178 | covered (declared, hooked) | game/ai/CAIDarkTribeSectorAI.hpp | 2 |
-| CAIEcoSectorAIEx | 5F6108 | covered (declared, hooked) | game/ai/CAIEcoSectorAIEx.hpp | 2 |
-| CAIEntityInfoEx | 5F61FC | covered (declared, hooked) | game/ai/CAIEntityInfoEx.hpp | 1 |
-| CAIEntityInfoTower | 5F61F4 | covered (declared, hooked) | game/ai/CAIEntityInfoTower.hpp | 2 |
+| CAIDarkTribePlayerAI | 5F6A90 | covered (declared, hooked) | game/ai/players/CAIDarkTribePlayerAI.hpp | 2 |
+| CAIDarkTribeSectorAI | 5F7178 | covered (declared, hooked) | game/ai/sectors/CAIDarkTribeSectorAI.hpp | 2 |
+| CAIEcoSectorAIEx | 5F6108 | covered (declared, hooked) | game/ai/sectors/CAIEcoSectorAIEx.hpp | 2 |
+| CAIEntityInfoEx | 5F61FC | covered (declared, hooked) | game/ai/entities/CAIEntityInfoEx.hpp | 1 |
+| CAIEntityInfoTower | 5F61F4 | covered (declared, hooked) | game/ai/entities/CAIEntityInfoTower.hpp | 2 |
 | CAIEventQueue | 5F6470 | covered (declared, hooked) | game/ai/CAIEventQueue.hpp | 3 |
 | CAIGoalCache | 5F73FC | covered (declared, hooked) | game/ai/CAIGoalCache.hpp | 2 |
 | CAIMain | 5F6628 | covered (declared, hooked) | game/ai/CAIMain.hpp | 13 |
-| CAINormalPlayerAI | 5F6B80 | covered (declared, hooked) | game/ai/CAINormalPlayerAI.hpp | 2 |
-| CAINormalSectorAI | 5F7324 | covered (declared, hooked) | game/ai/CAINormalSectorAI.hpp | 2 |
-| CAIPlayerAI | 5F6924 | covered (declared, hooked) | game/ai/CAIPlayerAI.hpp | 2 |
+| CAINormalPlayerAI | 5F6B80 | covered (declared, hooked) | game/ai/players/CAINormalPlayerAI.hpp | 2 |
+| CAINormalSectorAI | 5F7324 | covered (declared, hooked) | game/ai/sectors/CAINormalSectorAI.hpp | 2 |
+| CAIPlayerAI | 5F6924 | covered (declared, hooked) | game/ai/players/CAIPlayerAI.hpp | 2 |
 | CAIScheduler | 5F59A8 | covered (declared, hooked) | game/ai/agents/CAIAgent.hpp | 4 |
 | CAIScripting | 5F6F78 | not declared |  | 0 |
-| CAISectorAI | 5F7060 | covered (declared, hooked) | game/ai/CAISectorAI.hpp | 6 |
+| CAISectorAI | 5F7060 | covered (declared, hooked) | game/ai/sectors/CAISectorAI.hpp | 6 |
 | CAIShaman | 5F74DC | covered (declared, hooked) | game/ai/darktribe/CAIShaman.hpp | 7 |
 | CAITaskForce | 5F75FC | covered (declared, hooked) | game/ai/taskforce/CAITaskForce.hpp | 12 |
 | CAITaskForceDarkGardeners | 5F76A0 | not declared |  | 0 |
@@ -70,7 +70,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAITaskForceReservoir | 5F6958 | not declared |  | 2 |
 | CAITaskForceShamans | 5F766C | not declared |  | 0 |
 | CAITaskForceSquad | 5F7810 | not declared |  | 0 |
-| CAIWatchTowers | 5F7A48 | covered (declared, hooked) | game/ai/CAIWatchTowers.hpp | 8 |
+| CAIWatchTowers | 5F7A48 | covered (declared, hooked) | game/ai/entities/CAIWatchTowers.hpp | 8 |
 | CAnimal | 5C2F90 | covered (declared, hooked) | game/animals/CAnimal.hpp | 7 |
 | CAnimalRanchRole | 5C41C0 | covered (declared, hooked) | game/roles/buildings/CAnimalRanchRole.hpp | 3 |
 | CAnyWherePileRole | 5C36B4 | covered (declared, hooked) | game/roles/piles/CAnyWherePileRole.hpp | 11 |
