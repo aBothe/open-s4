@@ -24,6 +24,7 @@ void CC_THISCALL S4R_Vector_417E10(void *self, uint32_t a, uint32_t b); /* 0x417
 bool CC_STDCALL S4R_CAIDarkTribe_HasMarkedNeighbour_5012D0(void *area, int32_t x, int32_t y); /* 0x5012D0 (stdcall, ret 0xC: one of the six neighbours of (x, y) inside the area is not flagged and has byte +0x20 set) */
 void CC_STDCALL S4R_CAIDarkTribe_Visit_4FFC90(void *self, uint32_t packed); /* 0x4FFC90 (stdcall, ret 8): visits the cell at the packed position and records its neighbours */
 uint64_t CC_STDCALL S4R_CAIDarkTribe_Visit_4FFA10(void *self, uint32_t packed, uint32_t flagArg); /* 0x4FFA10 (stdcall, ret 0xC): the flagged or unflagged visit; the record of the cell below in edx:eax on one exit, 0 on the others */
+uint64_t CC_STDCALL S4R_CAIDarkTribe_Slot6_4FEF10(void *self, int32_t x, int32_t y, uint32_t flagArg); /* 0x4FEF10 (slot 6, stdcall, ret 0x10): the list removal and the block visit; the visit record in edx:eax, see CAIDarkTribe.cpp */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_NeighbourFlagCount(uint32_t unused, int32_t x, int32_t y); /* 0x5013A0 (stdcall, ret 0xC: the six neighbours of (x, y) with cell flag bit 4) */
 void CC_CDECL S4R_CopyDwordIfSet_501A00(uint32_t *dst, const uint32_t *src); /* 0x501A00 (cdecl: if dst, *dst = *src) */
 void CC_STDCALL S4R_CAIDarkTribe_VectorRemoveAt_5004D0(void *self, int32_t index);

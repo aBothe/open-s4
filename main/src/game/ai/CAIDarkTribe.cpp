@@ -809,3 +809,52 @@ uint64_t CC_STDCALL S4R_CAIDarkTribe_Visit_4FFA10(void *self, uint32_t packed, u
     const uint32_t *rec = reinterpret_cast<const uint32_t *>(begin + 8u * static_cast<uint32_t>(t));
     return (static_cast<uint64_t>(rec[0]) << 32) | rec[1];
 }
+
+/* 0x4FEF10 (slot 6, stdcall, ret 0x10: self, x, y, flagArg). The id (y << 16) + x is searched in the list; when it is found,
+ * every node with that id is removed (the cursor is advanced by 0x501770 before 0x501730 frees the node), and the flag at
+ * +0x24 is set when fewer than 10 nodes are left. Then the block position ((y >> 4) << 16) + (x >> 4) is looked up in the
+ * vector at +0x203C: when absent it is visited through 0x4FFA10. When present, the count at +0x2048 is incremented in place;
+ * a count above 0x10 visits, and otherwise the cell is visited unless it is flagged (0x501350). On that flagged exit the
+ * original returns the entry pointer's low byte replaced by 1 in eax (the 0x501350 result); edx is not set there. */
+uint64_t CC_STDCALL S4R_CAIDarkTribe_Slot6_4FEF10(void *self, int32_t x, int32_t y, uint32_t flagArg)
+{
+    uint8_t *o = static_cast<uint8_t *>(self);
+    const uint32_t id = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
+    const int32_t cx = x >> 4;
+    const int32_t cy = y >> 4;
+    const uint32_t block = (static_cast<uint32_t>(cy) << 16) + static_cast<uint32_t>(cx);
+
+    if (S4R_CAIDarkTribe_IndexOfId(self, id) != -1) {
+        const uint32_t sentinel = *reinterpret_cast<uint32_t *>(o + 0x206C);
+        if (*reinterpret_cast<int32_t *>(o + 0x2070) != 0) {
+            uint32_t cur = *reinterpret_cast<uint32_t *>(sentinel);
+            while (cur != sentinel) {
+                uint32_t *node = reinterpret_cast<uint32_t *>(cur);
+                if (node[2] == id) {
+                    uint32_t popped = 0;
+                    S4R_CAIDarkTribe_ListPopFront_501770(&cur, &popped, 0);
+                    uint32_t scratch = 0;
+                    S4R_CAIDarkTribe_ListErase_501730(o + 0x2068, &scratch, reinterpret_cast<uint32_t *>(popped));
+                } else {
+                    cur = node[0];
+                }
+            }
+        }
+        if (*reinterpret_cast<int32_t *>(o + 0x2070) < 10)
+            o[0x24] = 1;
+    }
+
+    const int32_t index = S4R_CAIDarkTribe_IndexOfValue(self, block);
+    if (index == -1)
+        return S4R_CAIDarkTribe_Visit_4FFA10(self, block, flagArg);
+
+    uint32_t *counts = reinterpret_cast<uint32_t *>(*reinterpret_cast<uint32_t *>(o + 0x204C));
+    counts[index] += 1;
+    if (static_cast<int32_t>(counts[index]) > 0x10)
+        return S4R_CAIDarkTribe_Visit_4FFA10(self, block, flagArg);
+
+    const uint32_t cell = 0x007DB3A8u + 42u * ((static_cast<uint32_t>(cy) << 6) + static_cast<uint32_t>(cx));
+    if (S4R_CAIDarkTribe_EntryFlagged(self, reinterpret_cast<const void *>(cell)))
+        return static_cast<uint64_t>((cell & 0xFFFFFF00u) | 1u);
+    return S4R_CAIDarkTribe_Visit_4FFA10(self, block, flagArg);
+}
