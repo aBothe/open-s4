@@ -1615,6 +1615,27 @@ static int TestSlot6_4FEF10()
  * neighbour counts (0x5013A0) have candidates; the region is restored afterwards. Classes: list-hit (a list node in the
  * block that neighbours the query), list-miss, block-absent (the block is not in the vector: the own cell and the block
  * loop still run), block-present (the block is in the vector too). Observed outcomes are counted from the results. */
+static bool SlotIsNeighbour(int32_t x, int32_t y, int32_t tx, int32_t ty)
+{
+    const int32_t *o = reinterpret_cast<const int32_t *>(0x005F7F68u);
+    for (int j = 0; j < 6; ++j)
+        if (x + o[2 * j] == tx && y + o[2 * j + 1] == ty)
+            return true;
+    return false;
+}
+
+/* a random cell inside the block (bx, by) that is, or is not, a neighbour of (x, y) */
+static bool SlotPickInBlock(uint32_t bx, uint32_t by, int32_t x, int32_t y, bool wantNeighbour, int32_t &tx, int32_t &ty)
+{
+    for (int tries = 0; tries < 64; ++tries) {
+        tx = static_cast<int32_t>(16u * bx + NextRandom() % 16u);
+        ty = static_cast<int32_t>(16u * by + NextRandom() % 16u);
+        if (SlotBlock(tx, ty) == SlotBlock(x, y) && (tx != x || ty != y) && SlotIsNeighbour(x, y, tx, ty) == wantNeighbour)
+            return true;
+    }
+    return false;
+}
+
 static int TestSlot2_4FF040()
 {
     static const uint8_t bytes[5] = {0x6A, 0xFF, 0x68, 0xB8, 0xA3};
@@ -1634,6 +1655,10 @@ static int TestSlot2_4FF040()
     static const uint8_t flagChoices[8] = {0x00, 0x10, 0x04, 0x08, 0x20, 0x00, 0x04, 0x10};
     const int32_t *offs = reinterpret_cast<const int32_t *>(0x005F7F68u);
 
+    static uint8_t savedCells[18][18][42];
+    for (int yy = 0; yy < 18; ++yy)
+        for (int xx = 0; xx < 18; ++xx)
+            memcpy(savedCells[yy][xx], VisitCell(xx, yy), 42);
     int exits[kClasses] = {};
     int observedZero = 0;
     int observedList = 0;
@@ -1665,36 +1690,72 @@ static int TestSlot2_4FF040()
             for (uint32_t xx = 16u * (bx - 1u); xx < 16u * (bx + 2u); ++xx)
                 flags[yy * width + xx] = flagChoices[NextRandom() % 8u];
 
-        lp.count = NextRandom() % 5u;
-        for (uint32_t i = 0; i < lp.count; ++i)
-            lp.ids[i] = (NextRandom() % 256u) | ((NextRandom() % 256u) << 16);
-        if (kind == kListHit) {
-            const uint32_t start = NextRandom() % 6u;
-            for (uint32_t k = 0; k < 6u; ++k) {
-                const uint32_t j = (start + k) % 6u;
-                const int32_t tx = x + offs[2 * j];
-                const int32_t ty = y + offs[2 * j + 1];
-                if (SlotBlock(tx, ty) == block && tx >= 0 && ty >= 0) {
+        const int32_t *o = offs;
+        lp.count = 0;
+        if (kind == kListHit || kind == kListMiss) {
+            /* list: an in-block non-neighbour, then (list-hit) the neighbour in the block, then another non-neighbour */
+            const uint32_t pre = 1u + NextRandom() % 2u;
+            for (uint32_t i = 0; i < pre; ++i) {
+                int32_t tx = 0, ty = 0;
+                if (SlotPickInBlock(bx, by, x, y, false, tx, ty))
                     lp.ids[lp.count++] = SlotPosId(tx, ty);
-                    break;
-                }
             }
+            if (kind == kListHit) {
+                const uint32_t start = NextRandom() % 6u;
+                for (uint32_t k = 0; k < 6u; ++k) {
+                    const uint32_t j = (start + k) % 6u;
+                    const int32_t tx = x + o[2 * j];
+                    const int32_t ty = y + o[2 * j + 1];
+                    if (tx >= 0 && ty >= 0 && SlotBlock(tx, ty) == block) {
+                        lp.ids[lp.count++] = SlotPosId(tx, ty);
+                        break;
+                    }
+                }
+                int32_t tx = 0, ty = 0;
+                if (SlotPickInBlock(bx, by, x, y, false, tx, ty))
+                    lp.ids[lp.count++] = SlotPosId(tx, ty);
+            }
+        } else {
+            lp.count = NextRandom() % 3u;
+            for (uint32_t i = 0; i < lp.count; ++i)
+                lp.ids[i] = (NextRandom() % 256u) | ((NextRandom() % 256u) << 16);
         }
 
-        /* the block vector: one neighbour block of the query block (for the block loop), random others, and the own block
-         * at index 0 for the block-present kinds only */
-        lp.blockN = 2u + NextRandom() % 3u;
-        for (uint32_t i = 0; i < lp.blockN; ++i) {
-            lp.blocks[i] = (NextRandom() % 16u) | ((NextRandom() % 16u) << 16);
-            lp.counts[i] = NextRandom() % 9u;
+        /* the block vector: 2 to 4 entries; up to three distinct neighbour blocks of the query block come first, in
+         * random order, and the rest are random blocks; the list kinds and block-present keep the own block in it */
+        uint32_t order[6];
+        for (uint32_t j = 0; j < 6u; ++j)
+            order[j] = j;
+        for (uint32_t j = 5u; j > 0u; --j) {
+            const uint32_t k = NextRandom() % (j + 1u);
+            const uint32_t tmp = order[j];
+            order[j] = order[k];
+            order[k] = tmp;
         }
-        const uint32_t j = NextRandom() % 6u;
-        lp.blocks[1] = SlotBlock(16 * (cx + offs[2 * j]), 16 * (cy + offs[2 * j + 1]));
-        if (kind == kBlockPresent || kind == kListHit || kind == kListMiss)
-            lp.blocks[0] = block;
-        for (uint32_t i = 0; i < lp.blockN; ++i)
-            if (!(i == 0 && kind != kBlockAbsent) && lp.blocks[i] == block)
-                lp.blocks[i] += 1;
+        lp.blockN = 2u + NextRandom() % 3u;
+        uint32_t filled = 0;
+        for (uint32_t k = 0; k < 6u && filled < 3u && filled < lp.blockN; ++k) {
+            const uint32_t j = order[k];
+            const uint32_t nbk = SlotBlock(static_cast<int32_t>(16 * (cx + o[2 * j])), static_cast<int32_t>(16 * (cy + o[2 * j + 1])));
+            if (nbk == block)
+                continue;
+            bool dup = false;
+            for (uint32_t i = 0; i < filled; ++i)
+                if (lp.blocks[i] == nbk)
+                    dup = true;
+            if (dup)
+                continue;
+            lp.blocks[filled++] = nbk;
+        }
+        for (; filled < lp.blockN; ++filled)
+            lp.blocks[filled] = (NextRandom() % 16u) | ((NextRandom() % 16u) << 16);
+        for (uint32_t i = 0; i < lp.blockN; ++i) {
+            lp.counts[i] = NextRandom() % 9u;
+            if (lp.blocks[i] == block)
+                lp.blocks[i] = (lp.blocks[i] + 1u) & 0xFFFFu;
+        }
+        if (kind != kBlockAbsent)
+            lp.blocks[NextRandom() % lp.blockN] = block;
 
         for (int run = 0; run < 2; ++run) {
             uint8_t self[0x4100];
@@ -1734,6 +1795,9 @@ static int TestSlot2_4FF040()
             ++mismatches;
         }
     }
+    for (int yy = 0; yy < 18; ++yy)
+        for (int xx = 0; xx < 18; ++xx)
+            memcpy(VisitCell(xx, yy), savedCells[yy][xx], 42);
     for (uint32_t yy = 0; yy < side; ++yy)
         memcpy(flags + yy * width, savedFlags + yy * 256u, side);
     S4R_Log("aidiff: 0x004FF040 %d trials, %d mismatches; constructed classes: list-hit %d, list-miss %d, block-absent %d, block-present %d; observed: zero %d, list ids %d, other nonzero %d",
