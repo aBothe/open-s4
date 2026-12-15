@@ -1,6 +1,6 @@
 /**
  * @file CEcoManager.cpp
- * @brief CEcoManager (namespace game::ecosector): the vtable slots 0, 32, 33, 34 and 73 to 75 that do not use the object.
+ * @brief CEcoManager (namespace game::ecosector): the vtable slots 0, 31 to 35 and 73 to 75 that do not use the object.
  */
 
 /*
@@ -21,6 +21,9 @@ const uint32_t kWordTable = 0x0066E5C0;
 const uint32_t kByteTable = 0x0066E6EC;
 /* the dword table of slot 34 (stride 48) */
 const uint32_t kLookupTable48 = 0x007D19B4;
+/* the dword tables of slots 31 and 35 (stride 848) */
+const uint32_t kLookupTable848Slot31 = 0x0068D19C;
+const uint32_t kLookupTable848Slot35 = 0x0068D194;
 
 }
 
@@ -40,6 +43,20 @@ int32_t CEcoManager::Lookup48(const void *object)
     const uint32_t index = static_cast<uint32_t>(
         reinterpret_cast<int32_t (CC_THISCALL *)(void *, const void *)>(slot)(vptr, object));
     return *reinterpret_cast<const int32_t *>(kLookupTable48 + index * 48u);
+}
+
+/* 0x4F9100 (slot 31) and 0x4F9160 (slot 35): mov eax, [esp + 4]; push eax; mov ecx, [eax]; call [ecx + 0x88]; then
+   r = eax, index = arg2 + r * 83, and the dword at table + index * 848 is returned (ret 8). As in slot 34, the vtable
+   pointer is passed as this and the object as the stack argument. Only the table differs: 0x68D19C for slot 31,
+   0x68D194 for slot 35. */
+int32_t CEcoManager::Lookup83(const void *object, uint32_t offset, uint32_t table)
+{
+    void *vptr = *reinterpret_cast<void *const *>(object);
+    void *const slot = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x88);
+    const uint32_t r = static_cast<uint32_t>(
+        reinterpret_cast<int32_t (CC_THISCALL *)(void *, const void *)>(slot)(vptr, object));
+    const uint32_t index = offset + r * 83u;
+    return *reinterpret_cast<const int32_t *>(table + index * 848u);
 }
 
 /* 0x4F77A0 (slot 33): mov eax, [esp + 4]; mov eax, [eax + 4]; ret 4 (the entry's dword at +4; the entry type is a guess) */
@@ -90,6 +107,16 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot32(CEcoManager *, const uint8_t *entry)
 int32_t CC_THISCALL S4R_CEcoManager_Slot34(CEcoManager *, const void *object)
 {
     return CEcoManager::Lookup48(object);
+}
+
+int32_t CC_THISCALL S4R_CEcoManager_Slot31(CEcoManager *, const void *object, uint32_t offset)
+{
+    return CEcoManager::Lookup83(object, offset, kLookupTable848Slot31);
+}
+
+int32_t CC_THISCALL S4R_CEcoManager_Slot35(CEcoManager *, const void *object, uint32_t offset)
+{
+    return CEcoManager::Lookup83(object, offset, kLookupTable848Slot35);
 }
 
 int32_t CC_THISCALL S4R_CEcoManager_Slot33(CEcoManager *, const uint8_t *entry)
