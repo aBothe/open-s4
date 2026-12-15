@@ -2675,7 +2675,8 @@ static const hooks::Hook kHooks[] = {
     /* CAIEcoSectorAIEx: the deleting destructor (slot 0) and Execute (slot 1); the body 0x507BA0 and the check 0x509790 stay original */
     {0x00507DA0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_DeletingDtor, "sectors::CAIEcoSectorAIEx deleting destructor (slot 0)"},
     {0x00507C60, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_Execute, "sectors::CAIEcoSectorAIEx::Execute (slot 1)"},
-    /* CAIScripting (vtable 0x5F6F78): the no-op slots 1 and 2; slot 0 (0x50FEC0) and slot 3 (0x50FFD0) stay original */
+    /* CAIScripting (vtable 0x5F6F78): the no-op slots 1 and 2 and the checksum slot 3; slot 0 (0x50FEC0) stays original */
+    {0x0050FFD0, {0x6A, 0xFF, 0x68, 0x98, 0xA7}, (void *)S4R_CAIScripting_Slot3, "game::ai::CAIScripting (slot 3)"},
     {0x0050FFB0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CAIScripting_Slot1, "game::ai::CAIScripting (slot 1)"},
     {0x0050FFC0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CAIScripting_Slot2, "game::ai::CAIScripting (slot 2)"},
     /* CEcoManager (vtable 0x5F5264): the slots that do not use the object: 0, 31 to 35 and 73 to 75; the others stay original */
