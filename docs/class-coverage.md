@@ -15,30 +15,30 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAddSoldierSideBarInfo | 5D74C8 | covered (declared, hooked) | game/info/CAddSoldierSideBarInfo.hpp | 2 |
 | CAddToolSideBarInfo | 5D74D4 | covered (declared, hooked) | game/info/CAddToolSideBarInfo.hpp | 2 |
 | CAddVehicleBarInfo | 5D751C | covered (declared, hooked) | game/info/CAddVehicleBarInfo.hpp | 2 |
-| CAIAgent | 5F5990 | covered (declared, hooked) | game/ai/CAIAgent.hpp | 6 |
-| CAIAgentAttack | 5F5A94 | covered (declared, hooked) | game/ai/CAIAgentAttack.hpp | 13 |
-| CAIAgentDarkTribeAttack | 5F58A4 | covered (declared, hooked) | game/ai/CAIAgentDarkTribeAttack.hpp | 21 |
-| CAIAgentDarkTribeDarkGardeners | 5F7238 | covered (declared, hooked) | game/ai/CAIAgentDarkTribeDarkGardeners.hpp | 3 |
-| CAIAgentDarkTribeManakopterHalls | 5F71A8 | covered (declared, hooked) | game/ai/CAIAgentDarkTribeManakopterHalls.hpp | 5 |
-| CAIAgentDarkTribeManakopters | 5F71D8 | covered (declared, hooked) | game/ai/CAIAgentDarkTribeManakopters.hpp | 3 |
-| CAIAgentDarkTribeMushroomFarms | 5F7220 | covered (declared, hooked) | game/ai/CAIAgentDarkTribeMushroomFarms.hpp | 3 |
-| CAIAgentDarkTribeRecruitment | 5F7208 | covered (declared, hooked) | game/ai/CAIAgentDarkTribeRecruitment.hpp | 3 |
-| CAIAgentDarkTribeShamans | 5F71F0 | covered (declared, hooked) | game/ai/CAIAgentDarkTribeShamans.hpp | 3 |
-| CAIAgentDarkTribeSquadManager | 5F71C0 | covered (declared, hooked) | game/ai/CAIAgentDarkTribeSquadManager.hpp | 3 |
-| CAIAgentEvalDefence | 5F5D40 | covered (declared, hooked) | game/ai/CAIAgentEvalDefence.hpp | 6 |
-| CAIAgentEvalOffence | 5F73E4 | covered (declared, hooked) | game/ai/CAIAgentEvalOffence.hpp | 3 |
-| CAIAgentEvaluation | 5F5C54 | covered (declared, hooked) | game/ai/CAIAgentEvaluation.hpp | 3 |
-| CAIAgentGardeners | 5F73B4 | covered (declared, hooked) | game/ai/CAIAgentGardeners.hpp | 3 |
-| CAIAgentGeologists | 5F73CC | covered (declared, hooked) | game/ai/CAIAgentGeologists.hpp | 1 |
-| CAIAgentGlobalSuicideMission | 5F6940 | covered (declared, hooked) | game/ai/CAIAgentGlobalSuicideMission.hpp | 5 |
-| CAIAgentIntruderCombat | 5F5D58 | covered (declared, hooked) | game/ai/CAIAgentIntruderCombat.hpp | 4 |
-| CAIAgentMovingHome | 5F739C | covered (declared, hooked) | game/ai/CAIAgentMovingHome.hpp | 3 |
-| CAIAgentPioneers | 5F5D70 | covered (declared, hooked) | game/ai/CAIAgentPioneers.hpp | 3 |
-| CAIAgentRecruitment | 5F5D88 | covered (declared, hooked) | game/ai/CAIAgentRecruitment.hpp | 3 |
-| CAIAgentSquads | 5F5F48 | covered (declared, hooked) | game/ai/CAIAgentSquads.hpp | 4 |
-| CAIAgentSuicideMissions | 5F7384 | covered (declared, hooked) | game/ai/CAIAgentSuicideMissions.hpp | 3 |
-| CAIAgentThieves | 5F736C | covered (declared, hooked) | game/ai/CAIAgentThieves.hpp | 3 |
-| CAIAgentTowerOccupation | 5F7354 | covered (declared, hooked) | game/ai/CAIAgentTowerOccupation.hpp | 3 |
+| CAIAgent | 5F5990 | covered (declared, hooked) | game/ai/agents/CAIAgent.hpp | 6 |
+| CAIAgentAttack | 5F5A94 | covered (declared, hooked) | game/ai/agents/CAIAgentAttack.hpp | 13 |
+| CAIAgentDarkTribeAttack | 5F58A4 | covered (declared, hooked) | game/ai/darktribe/CAIAgentDarkTribeAttack.hpp | 21 |
+| CAIAgentDarkTribeDarkGardeners | 5F7238 | covered (declared, hooked) | game/ai/darktribe/CAIAgentDarkTribeDarkGardeners.hpp | 3 |
+| CAIAgentDarkTribeManakopterHalls | 5F71A8 | covered (declared, hooked) | game/ai/darktribe/CAIAgentDarkTribeManakopterHalls.hpp | 5 |
+| CAIAgentDarkTribeManakopters | 5F71D8 | covered (declared, hooked) | game/ai/darktribe/CAIAgentDarkTribeManakopters.hpp | 3 |
+| CAIAgentDarkTribeMushroomFarms | 5F7220 | covered (declared, hooked) | game/ai/darktribe/CAIAgentDarkTribeMushroomFarms.hpp | 3 |
+| CAIAgentDarkTribeRecruitment | 5F7208 | covered (declared, hooked) | game/ai/darktribe/CAIAgentDarkTribeRecruitment.hpp | 3 |
+| CAIAgentDarkTribeShamans | 5F71F0 | covered (declared, hooked) | game/ai/darktribe/CAIAgentDarkTribeShamans.hpp | 3 |
+| CAIAgentDarkTribeSquadManager | 5F71C0 | covered (declared, hooked) | game/ai/darktribe/CAIAgentDarkTribeSquadManager.hpp | 3 |
+| CAIAgentEvalDefence | 5F5D40 | covered (declared, hooked) | game/ai/agents/CAIAgentEvalDefence.hpp | 6 |
+| CAIAgentEvalOffence | 5F73E4 | covered (declared, hooked) | game/ai/agents/CAIAgentEvalOffence.hpp | 3 |
+| CAIAgentEvaluation | 5F5C54 | covered (declared, hooked) | game/ai/agents/CAIAgentEvaluation.hpp | 3 |
+| CAIAgentGardeners | 5F73B4 | covered (declared, hooked) | game/ai/agents/CAIAgentGardeners.hpp | 3 |
+| CAIAgentGeologists | 5F73CC | covered (declared, hooked) | game/ai/agents/CAIAgentGeologists.hpp | 1 |
+| CAIAgentGlobalSuicideMission | 5F6940 | covered (declared, hooked) | game/ai/agents/CAIAgentGlobalSuicideMission.hpp | 5 |
+| CAIAgentIntruderCombat | 5F5D58 | covered (declared, hooked) | game/ai/agents/CAIAgentIntruderCombat.hpp | 4 |
+| CAIAgentMovingHome | 5F739C | covered (declared, hooked) | game/ai/agents/CAIAgentMovingHome.hpp | 3 |
+| CAIAgentPioneers | 5F5D70 | covered (declared, hooked) | game/ai/agents/CAIAgentPioneers.hpp | 3 |
+| CAIAgentRecruitment | 5F5D88 | covered (declared, hooked) | game/ai/agents/CAIAgentRecruitment.hpp | 3 |
+| CAIAgentSquads | 5F5F48 | covered (declared, hooked) | game/ai/agents/CAIAgentSquads.hpp | 4 |
+| CAIAgentSuicideMissions | 5F7384 | covered (declared, hooked) | game/ai/agents/CAIAgentSuicideMissions.hpp | 3 |
+| CAIAgentThieves | 5F736C | covered (declared, hooked) | game/ai/agents/CAIAgentThieves.hpp | 3 |
+| CAIAgentTowerOccupation | 5F7354 | covered (declared, hooked) | game/ai/agents/CAIAgentTowerOccupation.hpp | 3 |
 | CAIConfigInt | 5C5A14 | not declared |  | 0 |
 | CAIConfigIntEx | 5F6F4C | not declared |  | 0 |
 | CAIDarkTribe | 5F5790 | not declared |  | 19 |
@@ -53,14 +53,14 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAINormalPlayerAI | 5F6B80 | covered (declared, hooked) | game/ai/CAINormalPlayerAI.hpp | 2 |
 | CAINormalSectorAI | 5F7324 | covered (declared, hooked) | game/ai/CAINormalSectorAI.hpp | 2 |
 | CAIPlayerAI | 5F6924 | covered (declared, hooked) | game/ai/CAIPlayerAI.hpp | 2 |
-| CAIScheduler | 5F59A8 | covered (declared, hooked) | game/ai/CAIAgent.hpp | 4 |
+| CAIScheduler | 5F59A8 | covered (declared, hooked) | game/ai/agents/CAIAgent.hpp | 4 |
 | CAIScripting | 5F6F78 | not declared |  | 0 |
 | CAISectorAI | 5F7060 | covered (declared, hooked) | game/ai/CAISectorAI.hpp | 6 |
-| CAIShaman | 5F74DC | covered (declared, hooked) | game/ai/CAIShaman.hpp | 7 |
-| CAITaskForce | 5F75FC | covered (declared, hooked) | game/ai/CAITaskForce.hpp | 12 |
+| CAIShaman | 5F74DC | covered (declared, hooked) | game/ai/darktribe/CAIShaman.hpp | 7 |
+| CAITaskForce | 5F75FC | covered (declared, hooked) | game/ai/taskforce/CAITaskForce.hpp | 12 |
 | CAITaskForceDarkGardeners | 5F76A0 | not declared |  | 0 |
 | CAITaskForceEx | 5F6988 | not declared |  | 10 |
-| CAITaskForceGroup | 5F762C | covered (declared, hooked) | game/ai/CAITaskForce.hpp | 6 |
+| CAITaskForceGroup | 5F762C | covered (declared, hooked) | game/ai/taskforce/CAITaskForce.hpp | 6 |
 | CAITaskForceManakopters | 5F7638 | not declared |  | 0 |
 | CAITaskForcePriests | 5F7844 | not declared |  | 0 |
 | CAITaskForcePriestsMaya | 5F78BC | not declared |  | 0 |
