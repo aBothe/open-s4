@@ -457,6 +457,45 @@ uint32_t CC_THISCALL S4R_CAIDarkTribe_RecordCount_501640(CellRecordVector *self)
     return static_cast<uint32_t>(self->Size());
 }
 
+/* 0x500640 (stdcall, ret 8): walks the entries by index (0x5005D0 gives the id). An entry whose key ((id >> 4) & 0xFFFF0000
+ * plus (id >> 4) & 0xFFF) equals key has its list nodes removed (and freed with game_delete) and the count is decreased for
+ * each; the index then stays, since the next id moves into it. The flag at +0x24 is set when fewer than 10 are left. */
+void CC_STDCALL S4R_CAIDarkTribe_RemoveKeyed_500640(void *self, uint32_t key)
+{
+    uint8_t *o = static_cast<uint8_t *>(self);
+    int32_t bound = *reinterpret_cast<int32_t *>(o + 0x2070);
+    if (bound <= 0)
+        return;
+    int32_t index = 0;
+    do {
+        const uint32_t id = S4R_CAIDarkTribe_ListIdAt(self, index);
+        const int32_t shifted = static_cast<int32_t>(id) >> 4;
+        const uint32_t entryKey = (static_cast<uint32_t>(shifted) & 0xFFFF0000u) + (static_cast<uint32_t>(shifted) & 0xFFFu);
+        if (entryKey == key) {
+            if (*reinterpret_cast<int32_t *>(o + 0x2070) != 0) {
+                uint8_t *head = DarkTribeListHead(self);
+                uint8_t *node = *reinterpret_cast<uint8_t **>(head);
+                while (node != head) {
+                    uint8_t *next = *reinterpret_cast<uint8_t **>(node);
+                    if (*reinterpret_cast<uint32_t *>(node + 8) == id) {
+                        uint8_t *prev = *reinterpret_cast<uint8_t **>(node + 4);
+                        *reinterpret_cast<uint8_t **>(prev) = next;      /* prev->next = next */
+                        *reinterpret_cast<uint8_t **>(next + 4) = prev;  /* next->prev = prev */
+                        game_delete(node);
+                        *reinterpret_cast<int32_t *>(o + 0x2070) -= 1;
+                    }
+                    node = next;
+                }
+            }
+            bound = *reinterpret_cast<int32_t *>(o + 0x2070);
+            if (bound < 10)
+                o[0x24] = 1;
+        } else {
+            ++index;
+        }
+    } while (index < bound);
+}
+
 /* 0x500560 (stdcall, ret 8): the index of value in the dword vector at self+0x2058 (the vector's first is at +0x205C and its
  * last at +0x2060), -1 when absent or when the vector is empty. The search is the generic msvc6::Vector::IndexOf. */
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfVectorValue_500560(void *self, uint32_t value)

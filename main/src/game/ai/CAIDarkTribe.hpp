@@ -40,6 +40,7 @@ bool CC_STDCALL S4R_CAIDarkTribe_ScanBlockCells_500AA0(uint32_t a1, uint32_t blo
 int32_t CC_STDCALL S4R_CAIDarkTribe_CellWordMinus1_500330(void *self, uint32_t pos); /* 0x500330 (stdcall, ret 8: the cell word minus 1) */
 bool CC_STDCALL S4R_CAIDarkTribe_CellHasWord_500310(void *self, uint32_t pos); /* 0x500310 (stdcall, ret 8: the cell word is not -1) */
 uint32_t CC_THISCALL S4R_CAIDarkTribe_RecordCount_501640(CellRecordVector *self); /* 0x501640 (thiscall, no arguments: the element count of the vector at +0x2028) */
+void CC_STDCALL S4R_CAIDarkTribe_RemoveKeyed_500640(void *self, uint32_t key); /* 0x500640 (stdcall, ret 8: removes the list nodes of the entries whose key equals key) */
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfVectorValue_500560(void *self, uint32_t value); /* 0x500560 (stdcall, ret 8) */
 
 #endif

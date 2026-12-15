@@ -466,6 +466,69 @@ static int TestRecordCount501640()
     return mismatches;
 }
 
+/* the keyed removal 0x500640 (stdcall, the object and a key; ret 8). Each trial builds the same circular list twice from
+ * game_new nodes (the function frees the removed ones with game_delete), runs the original and the rebuilt code, and
+ * compares the count, the flag at +0x24 and the ids left in order. */
+static int TestRemoveKeyed500640()
+{
+    using Fn = void(CC_STDCALL *)(void *, uint32_t);
+    static const uint8_t bytes[5] = {0x53, 0x56, 0x57, 0x8B, 0x7C};
+    static const uint32_t idPool[] = {0x00u, 0x10u, 0x20u, 0x30u, 0x100000u, 0x110000u};
+    static const uint32_t keyPool[] = {0u, 1u, 2u, 3u, 0x10000u};
+    int mismatches = 0;
+    for (int t = 0; t < 200; ++t) {
+        uint32_t ids[6];
+        const uint32_t n = NextRandom() % 7u;
+        for (uint32_t i = 0; i < n; ++i)
+            ids[i] = idPool[NextRandom() % 6u];
+        const uint32_t key = keyPool[NextRandom() % 5u];
+        uint32_t result[2][8] = {};
+        int32_t counts[2] = {0, 0};
+        uint8_t flags[2] = {0, 0};
+        for (int run = 0; run < 2; ++run) {
+            uint8_t self[0x2080];
+            memset(self, 0, sizeof self);
+            uint8_t *head = static_cast<uint8_t *>(game_new(12));
+            *reinterpret_cast<uint8_t **>(head) = head;
+            *reinterpret_cast<uint8_t **>(head + 4) = head;
+            for (uint32_t i = 0; i < n; ++i) {
+                uint8_t *node = static_cast<uint8_t *>(game_new(12));
+                *reinterpret_cast<uint32_t *>(node + 8) = ids[i];
+                uint8_t *prev = *reinterpret_cast<uint8_t **>(head + 4);
+                *reinterpret_cast<uint8_t **>(node) = head;
+                *reinterpret_cast<uint8_t **>(node + 4) = prev;
+                *reinterpret_cast<uint8_t **>(prev) = node;
+                *reinterpret_cast<uint8_t **>(head + 4) = node;
+            }
+            *reinterpret_cast<uint8_t **>(self + 0x206C) = head;
+            *reinterpret_cast<int32_t *>(self + 0x2070) = static_cast<int32_t>(n);
+            if (run == 0) {
+                S4R_CAIDarkTribe_RemoveKeyed_500640(self, key);
+            } else {
+                OriginalBytes swap(0x00500640u, bytes);
+                reinterpret_cast<Fn>(0x00500640u)(self, key);
+            }
+            counts[run] = *reinterpret_cast<int32_t *>(self + 0x2070);
+            flags[run] = self[0x24];
+            int idx = 0;
+            for (uint8_t *node = *reinterpret_cast<uint8_t **>(head); node != head; node = *reinterpret_cast<uint8_t **>(node))
+                if (idx < 8) result[run][idx++] = *reinterpret_cast<uint32_t *>(node + 8);
+            for (uint8_t *node = *reinterpret_cast<uint8_t **>(head); node != head;) {
+                uint8_t *next = *reinterpret_cast<uint8_t **>(node);
+                game_delete(node);
+                node = next;
+            }
+            game_delete(head);
+        }
+        if (counts[0] != counts[1] || flags[0] != flags[1] || memcmp(result[0], result[1], sizeof result[0]) != 0) {
+            if (mismatches++ == 0)
+                S4R_Log("aidiff: 0x500640 first mismatch: rebuilt count %d flag %u, original count %d flag %u", (int)counts[0], (unsigned)flags[0], (int)counts[1], (unsigned)flags[1]);
+        }
+    }
+    S4R_Log("aidiff: 0x500640 200 trials, %d mismatches", mismatches);
+    return mismatches;
+}
+
 static int TestWrappersAndDerived(int32_t width)
 {
     static const uint8_t b150[5] = {0x8B, 0x44, 0x24, 0x10, 0x8B};
@@ -477,7 +540,7 @@ static int TestWrappersAndDerived(int32_t width)
     static const uint8_t b5B0[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
     static const uint8_t b490[5] = {0x8B, 0x44, 0x24, 0x04, 0x56};
     static const uint8_t b650[5] = {0x8B, 0x44, 0x24, 0x04, 0x83};
-    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560() + TestCellWord500330() + TestRecordCount501640();
+    int failures = TestPickers() + TestPick5171B0() + TestPick516F40() + TestPick517380() + TestPick517580() + TestVectorSearch500560() + TestCellWord500330() + TestRecordCount501640() + TestRemoveKeyed500640();
     const WrapperCase wrappers[] = {
         {"0x51D150", 0x0051D150u, b150, S4R_AIMapCell_SearchTable807724_51D150},
         {"0x51D180", 0x0051D180u, b180, S4R_AIMapCell_SearchShiftedBit_51D180},
