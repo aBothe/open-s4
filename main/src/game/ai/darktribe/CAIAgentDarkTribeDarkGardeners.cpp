@@ -80,10 +80,9 @@ static void GardenersReset(SAIOwnerNode *node, void *owner, uint32_t time, const
     uint32_t value = GardenersValueOfObject(obj);
     if (static_cast<int32_t>(value) <= 0)
         return;
-    uint32_t x = value & 0xFFFF;
-    uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(value) >> 16);
-    FUN_005093F0_Unpack(&x, &y, AI_DT_GARDENERS_RANGE);
-    int32_t dist = FUN_005080A0_Distance(static_cast<int32_t>(x - at.x), static_cast<int32_t>(y - at.y));
+    game::map::CellCoord target = game::map::CellCoord::FromPacked(value);
+    FUN_005093F0_Unpack(&target.x, &target.y, AI_DT_GARDENERS_RANGE);
+    int32_t dist = FUN_005080A0_Distance(static_cast<int32_t>(target.x - at.x), static_cast<int32_t>(target.y - at.y));
     if (dist > AI_DT_GARDENERS_DIST_LIMIT)
         node->waitTime = time + AI_DT_GARDENERS_DIST_STEP * static_cast<uint32_t>(dist);
     AI_NODE_ORDER(node, AI_DT_GARDENERS_ORDER_KIND, value, 0);
@@ -119,20 +118,18 @@ uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t arg2)
         }
 
         uint32_t id = node->id;
-        uint32_t x = id & 0xFFFF;
-        uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(id) >> 16);
-        if (FUN_005093F0_Unpack(&x, &y, AI_DT_GARDENERS_RANGE) != 0) {
-            AI_NODE_ORDER(node, AI_DT_GARDENERS_ORDER_KIND, (y << 16) + x, 0);
+        game::map::CellCoord idPos = game::map::CellCoord::FromPacked(id);
+        if (FUN_005093F0_Unpack(&idPos.x, &idPos.y, AI_DT_GARDENERS_RANGE) != 0) {
+            AI_NODE_ORDER(node, AI_DT_GARDENERS_ORDER_KIND, static_cast<uint32_t>(static_cast<int>(idPos.Packed())), 0);
         } else {
             void *obj = *reinterpret_cast<void **>(static_cast<uint8_t *>(owner) + AI_DT_GARDENERS_OBJECT);
             uint32_t value = GardenersValueOfId(obj, id);
             if (static_cast<int32_t>(value) <= 0) {
                 GardenersReset(node, owner, time, at);
             } else {
-                uint32_t x2 = value & 0xFFFF;
-                uint32_t y2 = static_cast<uint32_t>(static_cast<int32_t>(value) >> 16);
-                FUN_005093F0_Unpack(&x2, &y2, AI_DT_GARDENERS_RANGE);   /* the result is not used by the original */
-                AI_NODE_ORDER(node, AI_DT_GARDENERS_ORDER_KIND, (y << 16) + x, 0);
+                game::map::CellCoord valuePos = game::map::CellCoord::FromPacked(value);
+                FUN_005093F0_Unpack(&valuePos.x, &valuePos.y, AI_DT_GARDENERS_RANGE);   /* the result is not used by the original */
+                AI_NODE_ORDER(node, AI_DT_GARDENERS_ORDER_KIND, static_cast<uint32_t>(static_cast<int>(idPos.Packed())), 0);   /* as the original: the order takes the id's unpacked position (the value's unpacking above is not used) */
             }
         }
         node = next;
