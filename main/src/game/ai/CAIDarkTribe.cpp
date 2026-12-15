@@ -424,3 +424,41 @@ void CC_STDCALL S4R_CAIDarkTribe_Slot0_4FEED0(void *self)
     game_delete(self);
 }
 
+/* 0x5005D0 (stdcall, ret 8): the id of the list node at index (0 when the index is negative or past the count at +0x2070).
+ * The list head is the sentinel at +0x206C; its first node is the sentinel's next. */
+uint32_t CC_STDCALL S4R_CAIDarkTribe_ListIdAt_5005D0(void *self, int32_t index)
+{
+    uint8_t *o = reinterpret_cast<uint8_t *>(self);
+    if (index < 0 || index >= static_cast<int32_t>(*reinterpret_cast<uint32_t *>(o + 0x2070)))
+        return 0;
+    uint32_t node = *reinterpret_cast<uint32_t *>(*reinterpret_cast<uint32_t *>(o + 0x206C));
+    for (int32_t i = 0; i < index; ++i)
+        node = *reinterpret_cast<uint32_t *>(node);
+    return *reinterpret_cast<uint32_t *>(node + 8);
+}
+
+/* 0x5016E0 (thiscall, ret 8): copies the dwords from begin up to the end pointer (+8 of self) into dest, then sets the
+ * end pointer to the end of the copy. The binary also writes the old end into its second stack argument, which the
+ * caller never reads after the return, so the port omits that store. */
+void CC_THISCALL S4R_CAIDarkTribe_CopyTail_5016E0(void *self, uint32_t *dest, uint32_t *begin)
+{
+    uint32_t **endSlot = reinterpret_cast<uint32_t **>(reinterpret_cast<uint8_t *>(self) + 8);
+    uint32_t *end = *endSlot;
+    uint32_t *d = dest;
+    for (uint32_t *p = begin; p != end; ++p)
+        *d++ = *p;
+    *endSlot = d;
+}
+
+/* 0x501410 (stdcall, ret 0x14): true when (tx, ty) is one of the six neighbour offsets of (x, y). The offsets are the
+ * pairs of dwords at 0x5F7F68 (the first argument is unused). */
+bool CC_STDCALL S4R_CAIDarkTribe_IsNeighbourOffset_501410(uint32_t unusedA, int32_t x, int32_t y, int32_t tx, int32_t ty)
+{
+    (void)unusedA;
+    for (uint32_t *pair = reinterpret_cast<uint32_t *>(0x005F7F68); pair != reinterpret_cast<uint32_t *>(0x005F7F98); pair += 2) {
+        if (x + static_cast<int32_t>(pair[0]) == tx && y + static_cast<int32_t>(pair[1]) == ty)
+            return true;
+    }
+    return false;
+}
+
