@@ -36,6 +36,7 @@ remaining-ai-economy (CAIAgentGardeners)".
 - CAIAgentMovingHome (vtable 0x5F739C): the tick (slot 1, 0x506580) is a real function (it reads the owner's fields and the
   sector tables). Left out.
 - CAIAgentPioneers (vtable 0x5F5D70): rebuilt on 2026-12-15 (`CAIAgentPioneers.cpp`: the deleting destructor, the body and the tick 0x5061A0). Its A/B and branch results are in README.md.
+- CAIEcoSectorAIEx (vtable 0x5F6108): rebuilt on 2026-12-15 (`CAIEcoSectorAIEx.cpp`: the deleting destructor and Execute; the body 0x507BA0 stays original; see README.md).
 - CAIWatchTowers (vtable 0x5F7A48): rebuilt on 2026-12-15 (`CAIWatchTowers.cpp`: all eight virtual slots; the hook entries are checked by checkrets, but no test run reached them; see README.md).
 - CAIAgentRecruitment (vtable 0x5F5D88): the tick (slot 1, 0x5066F0) is a real function. Left out.
 - CAIConfigInt (vtable 0x5C5A14): the constructor is 0x431150 (ret 8; the key and the default; it calls the CConfigVar base
@@ -53,8 +54,7 @@ remaining-ai-economy (CAIAgentGardeners)".
 - CAIDarkTribe (vtable 0x5F5790): a large owner object (its constructor 0x4FEED0 and the ticks are big). Left out.
 - CAIEventQueue (vtable 0x5F6470), CAIGoalCache (vtable 0x5F73FC; its slots 0 and 1 are 0x50B720 and 0x50B770, which take
   stack arguments; the vtable stores are inside the owner's code at 0x512688 to 0x5126CC), CAIScripting (vtable 0x5F6F78),
-  CAIWatchTowers (vtable 0x5F7A48), CAIShaman (vtable 0x5F74DC) and CAIEcoSectorAIEx (vtable 0x5F6108): not started in this
-  run; left out.
+  CAIShaman (vtable 0x5F74DC): not started in this run; left out. (CAIEcoSectorAIEx is rebuilt, see above.)
 - Pioneers (vtable 0x5F5D70, stores at 0x505F21) and Recruitment (vtable 0x5F5D88, stores at 0x5066B1) have their own
   constructors, which are not analysed here.
 

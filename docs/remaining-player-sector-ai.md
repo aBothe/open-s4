@@ -45,7 +45,7 @@ Interfaces (boundary only, no code is needed):
 | IAIUnknown | 0x5F6114 | 2, both `_purecall` | Pure. |
 | IAIEcoManager | 0x5F53BC | slot 0 and 2 `_purecall`, slot 1 = 0x4F75B0 (62 B, ret 4) | Not purely abstract: slot 1 is a real function. The table runs into the CEcoManager range, so its own length was not established. |
 
-CAIEcoSectorAIEx (vtable 0x5F6108, 2 slots: 0x507DA0, 0x507C60) is outside the list and was not touched.
+CAIEcoSectorAIEx (vtable 0x5F6108, 2 slots: 0x507DA0, 0x507C60) is outside the list; it was rebuilt on 2026-12-15 (see README.md).
 
 Notes that will matter for the next run:
 

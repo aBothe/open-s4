@@ -147,6 +147,7 @@
 #include "game/ai/CAIAgentGeologists.hpp"
 #include "game/ai/CAIAgentPioneers.hpp"
 #include "game/ai/CAIWatchTowers.hpp"
+#include "game/ai/CAIEcoSectorAIEx.hpp"
 #include "game/ai/CAITaskForce.hpp"
 #include "game/ai/CAITaskForceGroup.hpp"
 #include "game/info/CMilitaryBuildingInfo.hpp"
@@ -2603,6 +2604,9 @@ static const hooks::Hook kHooks[] = {
     {0x005181F0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CAIWatchTowers_Remove, "CAIWatchTowers::Remove (slot 5)"},
     {0x00518220, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CAIWatchTowers_Tick, "CAIWatchTowers::Tick (slot 6)"},
     {0x00518280, {0x53, 0x8B, 0xD9, 0x57, 0xBF}, (void *)S4R_CAIWatchTowers_UpdateEntries, "CAIWatchTowers::UpdateEntries (slot 7)"},
+    /* CAIEcoSectorAIEx: the deleting destructor (slot 0) and Execute (slot 1); the body 0x507BA0 and the check 0x509790 stay original */
+    {0x00507DA0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_DeletingDtor, "CAIEcoSectorAIEx deleting destructor (slot 0)"},
+    {0x00507C60, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIEcoSectorAIEx_Execute, "CAIEcoSectorAIEx::Execute (slot 1)"},
     {0x005082C0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_WordC, "game::ai::ObjectWordC (0x5082C0)"},
     {0x00508940, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_ListKindIs11, "game::ai::ObjectListKindIs11 (0x508940)"},
     {0x005082E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_PackedPosition, "game::ai::ObjectPackedPosition (0x5082E0)"},
