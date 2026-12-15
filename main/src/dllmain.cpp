@@ -152,6 +152,9 @@
 #include "game/ai/sectors/CAIEcoSectorAIEx.hpp"
 #include "game/ai/CAIEventQueue.hpp"
 #include "game/ai/CAIGoalCache.hpp"
+#include "game/ai/CAIAreaTable.hpp"
+#include "game/ai/CAIEvaluationTable.hpp"
+#include "game/ai/CAIPlayerSlotTable.hpp"
 #include "game/ai/players/CAIPlayerAI.hpp"
 #include "game/ai/players/CAINormalPlayerAI.hpp"
 #include "game/ai/players/CAIDarkTribePlayerAI.hpp"
@@ -2660,6 +2663,22 @@ static const hooks::Hook kHooks[] = {
     {0x00509E60, {0x83, 0xEC, 0x14, 0x53, 0x55}, (void *)S4R_CAIEventQueue_Load, "CAIEventQueue::Load (slot 0)"},
     {0x0050A0D0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CAIEventQueue_Save, "CAIEventQueue::Save (slot 1)"},
     {0x00509D20, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CAIEventQueue_Front, "CAIEventQueue::Front (slot 2)"},
+    /* the static tables of the AI that CAIMain resets, saves and loads */
+    {0x0050A490, {0x33, 0xC0, 0x89, 0x01, 0x89}, (void *)game::ai::S4R_CAIEvaluationTable_EntryReset, "CAIEvaluationTable::Entry::Reset"},
+    {0x0050AA80, {0x56, 0x57, 0x8B, 0xF1, 0xBF}, (void *)game::ai::S4R_CAIEvaluationTable_Reset, "CAIEvaluationTable::Reset"},
+    {0x0050AAA0, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)game::ai::S4R_CAIEvaluationTable_EvaluateAll, "CAIEvaluationTable::EvaluateAll"},
+    {0x0050AB20, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)game::ai::S4R_CAIAreaTable_EntryLoad, "CAIAreaTable::Entry::Load"},
+    {0x0050AB50, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)game::ai::S4R_CAIAreaTable_EntrySave, "CAIAreaTable::Entry::Save"},
+    {0x0050AC10, {0x33, 0xD2, 0x8D, 0x41, 0x0C}, (void *)game::ai::S4R_CAIAreaTable_Reset, "CAIAreaTable::Reset"},
+    {0x0050AC50, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)game::ai::S4R_CAIAreaTable_Load, "CAIAreaTable::Load"},
+    {0x0050ACA0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)game::ai::S4R_CAIAreaTable_Save, "CAIAreaTable::Save"},
+    {0x0050ACF0, {0xC7, 0x01, 0x00, 0x00, 0x00}, (void *)game::ai::S4R_CAIAreaTable_Recount, "CAIAreaTable::Recount"},
+    {0x0050F430, {0x8D, 0x81, 0xC4, 0x00, 0x00}, (void *)game::ai::S4R_CAIPlayerSlotTable_SlotReset, "CAIPlayerSlotTable::Slot::Reset"},
+    {0x0050F470, {0x83, 0xEC, 0x0C, 0x53, 0x55}, (void *)game::ai::S4R_CAIPlayerSlotTable_SlotLoad, "CAIPlayerSlotTable::Slot::Load"},
+    {0x0050F540, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)game::ai::S4R_CAIPlayerSlotTable_SlotSave, "CAIPlayerSlotTable::Slot::Save"},
+    {0x0050F590, {0x56, 0x57, 0x8B, 0xF1, 0xBF}, (void *)game::ai::S4R_CAIPlayerSlotTable_Reset, "CAIPlayerSlotTable::Reset"},
+    {0x0050F5B0, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)game::ai::S4R_CAIPlayerSlotTable_Load, "CAIPlayerSlotTable::Load"},
+    {0x0050F630, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)game::ai::S4R_CAIPlayerSlotTable_Save, "CAIPlayerSlotTable::Save"},
     /* CAIGoalCache: Load (slot 0) and Save (slot 1); the stream calls are the stream's own vtable entries */
     {0x0050B720, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIGoalCache_Load, "CAIGoalCache::Load (slot 0)"},
     {0x0050B770, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIGoalCache_Save, "CAIGoalCache::Save (slot 1)"},

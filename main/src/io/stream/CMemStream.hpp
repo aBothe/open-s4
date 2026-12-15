@@ -1,8 +1,18 @@
 /* io/stream/CMemStream.hpp - the buffered memory stream of the save files (vtable 0x5C1E90). The class name is a guess
  * (no RTTI under this name). Layout: vtable, mode (+4: 1 wraps a buffer, 2 has none, 3 / 4 own a buffer; 4 is freed by
  * the destructor), size (+8), base (+0xC), cursor (+0x10), callbacks (+0x14 for bytes, +0x18 for dwords).
- * The members below hold the logic; the S4R_CMemStream_* functions at the end are the hook entry points (their
- * thunks are in CMemStream.cpp and call the members). All virtual slots are rebuilt. */
+ * The vtable (stdcall, the stream as the first argument):
+ *   slot 0 (+0x00) read bytes             -> Read(dst, n)
+ *   slot 1 (+0x04) read a dword in a range -> ReadIndex(min, max), returns the dword, throws outside [min, max]
+ *   slot 2 (+0x08) read a dword           -> ReadDword(), operator>>
+ *   slot 3 (+0x0C) read a given dword     -> ReadDwordExpect(tag), throws on any other value
+ *   slot 4 (+0x10) write bytes            -> WriteBytes(src, n)
+ *   slot 5 (+0x14) write a dword          -> WriteDword(value), operator<<
+ *   slot 6 (+0x18) write a tag            -> WriteTag(tag)
+ * Code that reads or writes a stream uses these members and operators: they dispatch through vptr, as the original
+ * callers do. The *Slot members are what the slots run, Store* / Count* are the callbacks behind the two write slots,
+ * and the S4R_CMemStream_* functions at the end are the hook entry points (thunks in CMemStream.cpp).
+ * All virtual slots are rebuilt. */
 #ifndef S4R_CMEMSTREAM_HPP
 #define S4R_CMEMSTREAM_HPP
 
@@ -28,19 +38,59 @@ public:
     void InitOwned(bool wide);                   /* 0x4081A0: owns its buffer (mode 3, or 4 when wide) */
     void Dtor();                                 /* 0x408130 + 0x4081E0: frees the owned buffer when mode is 4 */
 
-    /* helpers (the callbacks of the streams without or with an owned buffer) */
-    void AddSize(uint32_t n);                    /* 0x408410: the size grows by n */
-    void WriteBytes(const void *src, uint32_t n);/* 0x408420: writes n bytes from src at the cursor */
-    void AddFour();                              /* 0x408460: the size grows by four */
-    void WriteDword(uint32_t v);                 /* 0x408470: writes a dword at the cursor */
+    /* reading and writing: calls through the vtable */
+    void Read(void *dst, uint32_t n)
+    {
+        ((void (CC_STDCALL *)(CMemStream *, void *, uint32_t))VFUNC(this, 0))(this, dst, n);
+    }
+    uint32_t ReadIndex(uint32_t minValue, uint32_t maxValue)
+    {
+        return ((uint32_t (CC_STDCALL *)(CMemStream *, uint32_t, uint32_t))VFUNC(this, 1))(this, minValue, maxValue);
+    }
+    uint32_t ReadDword()
+    {
+        return ((uint32_t (CC_STDCALL *)(CMemStream *))VFUNC(this, 2))(this);
+    }
+    void ReadDwordExpect(uint32_t expected)
+    {
+        ((void (CC_STDCALL *)(CMemStream *, uint32_t))VFUNC(this, 3))(this, expected);
+    }
+    void WriteBytes(const void *src, uint32_t n)
+    {
+        ((void (CC_STDCALL *)(CMemStream *, const void *, uint32_t))VFUNC(this, 4))(this, src, n);
+    }
+    void WriteDword(uint32_t v)
+    {
+        ((void (CC_STDCALL *)(CMemStream *, uint32_t))VFUNC(this, 5))(this, v);
+    }
+    void WriteTag(uint32_t tag)
+    {
+        ((void (CC_STDCALL *)(CMemStream *, uint32_t))VFUNC(this, 6))(this, tag);
+    }
+    CMemStream &operator>>(uint32_t &v)
+    {
+        v = ReadDword();
+        return *this;
+    }
+    CMemStream &operator<<(uint32_t v)
+    {
+        WriteDword(v);
+        return *this;
+    }
 
-    /* virtual slot logic */
-    void Read(void *dst, uint32_t n);            /* slot 0, 0x408220 */
-    uint32_t ReadIndex(uint32_t minValue, uint32_t maxValue); /* slot 1, 0x4082C0 */
-    uint32_t ReadDword();                        /* slot 2, 0x408280 */
-    void ReadDwordExpect(uint32_t expected);     /* slot 3, 0x408340 */
-    void WriteBytesV(const void *src, uint32_t n);/* slot 4, 0x4083A0: through the callback at +0x14 */
-    void WriteDwordV(uint32_t v);                /* slots 5 and 6, 0x4083C0 / 0x4083D0: through the callback at +0x18 */
+    /* what the slots run */
+    void ReadSlot(void *dst, uint32_t n);                         /* slot 0, 0x408220 */
+    uint32_t ReadIndexSlot(uint32_t minValue, uint32_t maxValue); /* slot 1, 0x4082C0 */
+    uint32_t ReadDwordSlot();                                     /* slot 2, 0x408280 */
+    void ReadDwordExpectSlot(uint32_t expected);                  /* slot 3, 0x408340 */
+    void WriteBytesSlot(const void *src, uint32_t n);             /* slot 4, 0x4083A0: through the callback at +0x14 */
+    void WriteDwordSlot(uint32_t v);                              /* slots 5 and 6, 0x4083C0 / 0x4083D0: through the callback at +0x18 */
+
+    /* the callbacks of the streams without a buffer (Count*) or with an owned one (Store*) */
+    void CountBytes(uint32_t n);                  /* 0x408410: the size grows by n */
+    void StoreBytes(const void *src, uint32_t n); /* 0x408420: writes n bytes from src at the cursor */
+    void CountDword();                            /* 0x408460: the size grows by four */
+    void StoreDword(uint32_t v);                  /* 0x408470: writes a dword at the cursor */
 };
 
 }
@@ -56,7 +106,7 @@ static_assert(offsetof(io::stream::CMemStream, cbBytes) == 0x14, "CMemStream lay
 static_assert(offsetof(io::stream::CMemStream, cbDword) == 0x18, "CMemStream layout");
 #pragma clang diagnostic pop
 
-/* hook entry points (CMemStream.cpp): the original calling conventions, each calls the member of the same name */
+/* hook entry points (CMemStream.cpp): the original calling conventions, each calls its member */
 namespace io {
 namespace stream {
 void CC_THISCALL S4R_CMemStream_InitDefault(io::stream::CMemStream *self);                 /* 0x408100 */

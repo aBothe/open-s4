@@ -95,13 +95,13 @@ void CMemStream::Dtor()
 }
 
 /* 0x408410: the size grows by n */
-void CMemStream::AddSize(uint32_t n)
+void CMemStream::CountBytes(uint32_t n)
 {
     size += n;
 }
 
 /* 0x408420: writes n bytes from src at the cursor */
-void CMemStream::WriteBytes(const void *src, uint32_t n)
+void CMemStream::StoreBytes(const void *src, uint32_t n)
 {
     unsigned char *dst = cursor;
     const unsigned char *s = (const unsigned char *)src;
@@ -111,20 +111,20 @@ void CMemStream::WriteBytes(const void *src, uint32_t n)
 }
 
 /* 0x408460: the size grows by four */
-void CMemStream::AddFour()
+void CMemStream::CountDword()
 {
     size += 4;
 }
 
 /* 0x408470: writes a dword at the cursor */
-void CMemStream::WriteDword(uint32_t v)
+void CMemStream::StoreDword(uint32_t v)
 {
     *(uint32_t *)cursor = v;
     cursor += 4;
 }
 
 /* slot 0 (0x408220): copies n bytes from the cursor to dst; overflow of the size throws */
-void CMemStream::Read(void *dst, uint32_t n)
+void CMemStream::ReadSlot(void *dst, uint32_t n)
 {
     if ((uint32_t)(cursor - base) + n > size)
         Overflow();
@@ -136,7 +136,7 @@ void CMemStream::Read(void *dst, uint32_t n)
 }
 
 /* slot 2 (0x408280): a dword from the cursor */
-uint32_t CMemStream::ReadDword()
+uint32_t CMemStream::ReadDwordSlot()
 {
     if ((uint32_t)(cursor - base) + 4 > size)
         Overflow();
@@ -147,7 +147,7 @@ uint32_t CMemStream::ReadDword()
 
 /* slot 1 (0x4082c0): a dword from the cursor that must lie in [minValue, maxValue]; otherwise the original
  * throws (the cursor is already past the dword then) */
-uint32_t CMemStream::ReadIndex(uint32_t minValue, uint32_t maxValue)
+uint32_t CMemStream::ReadIndexSlot(uint32_t minValue, uint32_t maxValue)
 {
     if ((uint32_t)(cursor - base) + 4 > size)
         Overflow();
@@ -161,7 +161,7 @@ uint32_t CMemStream::ReadIndex(uint32_t minValue, uint32_t maxValue)
 }
 
 /* slot 3 (0x408340): a dword from the cursor that must equal expected; otherwise the original throws */
-void CMemStream::ReadDwordExpect(uint32_t expected)
+void CMemStream::ReadDwordExpectSlot(uint32_t expected)
 {
     if ((uint32_t)(cursor - base) + 4 > size)
         Overflow();
@@ -172,33 +172,33 @@ void CMemStream::ReadDwordExpect(uint32_t expected)
 }
 
 /* slot 4 (0x4083a0): the bytes go to the callback of the stream (fastcall, the count on the stack) */
-void CMemStream::WriteBytesV(const void *src, uint32_t n)
+void CMemStream::WriteBytesSlot(const void *src, uint32_t n)
 {
     ((void (CC_FASTCALL *)(CMemStream *, const void *, uint32_t))cbBytes)(this, src, n);
 }
 
 /* slots 5 and 6 (0x4083c0, 0x4083d0): the dword goes to the callback of the stream */
-void CMemStream::WriteDwordV(uint32_t v)
+void CMemStream::WriteDwordSlot(uint32_t v)
 {
     ((void (CC_FASTCALL *)(CMemStream *, uint32_t))cbDword)(this, v);
 }
 
-/* hook entry points: the original calling conventions; each calls the member of the same name */
+/* hook entry points: the original calling conventions; each calls its member */
 void CC_THISCALL S4R_CMemStream_InitDefault(CMemStream *self) { self->InitDefault(); }
 void CC_THISCALL S4R_CMemStream_InitWrap(CMemStream *self, uint8_t *buf, uint32_t bufSize) { self->InitWrap(buf, bufSize); }
 void CC_THISCALL S4R_CMemStream_InitEmpty(CMemStream *self) { self->InitEmpty(); }
 void CC_THISCALL S4R_CMemStream_InitOwned(CMemStream *self, bool wide) { self->InitOwned(wide); }
 void CC_THISCALL S4R_CMemStream_Dtor(CMemStream *self) { self->Dtor(); }
-void CC_THISCALL S4R_CMemStream_AddSize(CMemStream *self, uint32_t n) { self->AddSize(n); }
-void CC_FASTCALL S4R_CMemStream_WriteBytes(CMemStream *self, const void *src, uint32_t n) { self->WriteBytes(src, n); }
-void CC_THISCALL S4R_CMemStream_AddFour(CMemStream *self) { self->AddFour(); }
-void CC_FASTCALL S4R_CMemStream_WriteDword(CMemStream *self, uint32_t v) { self->WriteDword(v); }
-void CC_STDCALL S4R_CMemStream_Read(CMemStream *self, void *dst, uint32_t n) { self->Read(dst, n); }
-uint32_t CC_STDCALL S4R_CMemStream_ReadIndex(CMemStream *self, uint32_t minValue, uint32_t maxValue) { return self->ReadIndex(minValue, maxValue); }
-uint32_t CC_STDCALL S4R_CMemStream_ReadDword(CMemStream *self) { return self->ReadDword(); }
-void CC_STDCALL S4R_CMemStream_ReadDwordExpect(CMemStream *self, uint32_t expected) { self->ReadDwordExpect(expected); }
-void CC_STDCALL S4R_CMemStream_WriteBytesV(CMemStream *self, const void *src, uint32_t n) { self->WriteBytesV(src, n); }
-void CC_STDCALL S4R_CMemStream_WriteDwordV(CMemStream *self, uint32_t v) { self->WriteDwordV(v); }
+void CC_THISCALL S4R_CMemStream_AddSize(CMemStream *self, uint32_t n) { self->CountBytes(n); }
+void CC_FASTCALL S4R_CMemStream_WriteBytes(CMemStream *self, const void *src, uint32_t n) { self->StoreBytes(src, n); }
+void CC_THISCALL S4R_CMemStream_AddFour(CMemStream *self) { self->CountDword(); }
+void CC_FASTCALL S4R_CMemStream_WriteDword(CMemStream *self, uint32_t v) { self->StoreDword(v); }
+void CC_STDCALL S4R_CMemStream_Read(CMemStream *self, void *dst, uint32_t n) { self->ReadSlot(dst, n); }
+uint32_t CC_STDCALL S4R_CMemStream_ReadIndex(CMemStream *self, uint32_t minValue, uint32_t maxValue) { return self->ReadIndexSlot(minValue, maxValue); }
+uint32_t CC_STDCALL S4R_CMemStream_ReadDword(CMemStream *self) { return self->ReadDwordSlot(); }
+void CC_STDCALL S4R_CMemStream_ReadDwordExpect(CMemStream *self, uint32_t expected) { self->ReadDwordExpectSlot(expected); }
+void CC_STDCALL S4R_CMemStream_WriteBytesV(CMemStream *self, const void *src, uint32_t n) { self->WriteBytesSlot(src, n); }
+void CC_STDCALL S4R_CMemStream_WriteDwordV(CMemStream *self, uint32_t v) { self->WriteDwordSlot(v); }
 
 }
 }

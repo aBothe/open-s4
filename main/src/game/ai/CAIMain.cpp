@@ -3,7 +3,7 @@
  * @brief CAIMain
  * @details
  *   `src/game/ai/CAIMain.cpp` (with `CAIMain.hpp`)
- *   the AI manager, the static object at 0x7D8FE0 (`g_pAI` at 0x65F01C holds its address; `CAIMain::Current()`, `Instance()`, namespace game::ai). Rebuilt: the constructor (0x50AE30: the interface vtable 0x5F6668 first, then the scheduler and the sub-object at +0x5C, then the class vtable 0x5F6628), the destructor body (0x50ADE0, run at the game's exit), Start (slot 3, 0x50AED0), Stop (slot 5, 0x50AF40), IsActive (slot 4, 0x50AF30), the tick Update (slot 6, 0x50AFC0), PlayerAdded (slot 7, 0x50B020), PlayerRemoved (slot 8, 0x50B050: deletes the player's object through slot 0 and clears its bit), RemoveAllPlayers (slot 9, 0x50B0A0), HasPlayer (slot 10, 0x50B0C0) and CreatePlayer (0x50AF80: the player's object from 0x50C740; its second argument is the load stream, or 0). The logic is in the members of CAIMain; each `S4R_CAIMain_*` hook entry is a thin thunk to its member (the callers' named methods run the members directly). The event (slot 11, 0x50B0F0; used by the eco sector manager and the pioneer role) is rebuilt too: the trace entry, then the switch over the event types (the byte table 0x50B220 and the jump table 0x50B208 written as cases), the player route and the broadcast; its callees 0x50E9A0, 0x515490, 0x50EAC0 and the player's event 0x50C520 stay original (the boundary of the event). The load (slot 0, 0x50B240) and the save (slot 1, 0x50B320) are rebuilt in `CAIMain_Save.cpp` (the same stream calls in the same order; the load calls Start before it checks the version id, as the original does). The scheduler (`CAIScheduler.cpp`) and the agent base (`CAIAgent.cpp`) are rows of their own below; the evaluation sub-object (CAIAgentEvaluation, a member at +0x5C, rebuilt in `CAIAgentEvaluation.cpp`: its constructor 0x505440 is called by the rebuilt constructor directly) has its index at +0x80, which Start sets to 1 (the row of the earlier "started" flag, now withdrawn: BUGS.md 108), and the base body 0x5030F0 (`S4R_CAIAgent_DtorBody`) is called through the agent base. Still original, the boundary: the calls 0x50AA80, 0x50AAA0, 0x50AC10, 0x50F590, 0x50ACA0, 0x50AC50, 0x50F630, 0x50F5B0, 0x50C740, 0x508590, 0x50E280, 0x515010, 0x508FF0, 0x515030, 0x50E880, 0x5085C0, 0x5085E0, 0x50E890, 0x5153F0 (the static objects 0x7D8978, 0x7D8C90 and 0x805F48 are not rebuilt), and the player objects' slots 0 and 1 (0x50C890, 0x50D4C0). Checked: checkrets (0 mismatches); the Romans 1 seed trace identical with the eight new hooks left out (7 of 7 lines); the mutation of CreatePlayer (no bit set in flags) changes all 7 lines; the mutation of IsActive (always false) changes no line; temporary logs in the game showed Start, Stop, CreatePlayer, RemoveAllPlayers, HasPlayer, IsActive and the destructor body running; the random map runs. Event (checked 2026-12-10): the Romans 1 seed trace identical with the event hook left out (7 of 7 lines); the mutation of the player route (no call) changed no seed line, so the seed trace does not see it; in game, Romans 1 ran the types 12 (no-op, about 12,800 calls in 5 s), 13 and 22 (the player route; player 2 has an AI object), with 1133 of 1133 installed and no exceptions; random-map.ps1 went through. Save and load (checked 2026-12-10): the Romans 1 seed trace identical with the two hooks left out (7 of 7 lines; the seed run does not save or load). Save format: the AI chunk (0x96, 9004 bytes, dumped with a temporary log in WriteObjectChunk, removed again) of the rebuilt save is byte-identical to the chunk of an original run with the save hook left out; two original runs differ in 58 of 282 dump lines (the noise floor: random numbers and time). Cross-loads: the rebuilt save loads in the original (`loadtest.ps1 -Save saveR -Original`, the in-game screen shows); the original's save loads in the rebuilt game (log: loading save, start screens GUI set loaded, no failure line; the screen shows the mission). Earlier load run: the first rebuilt load skipped the 0xA5901030 tag read and failed with "It was not possible to start the game"; fixed and checked with the loads above. Romans 1 menu run: 1135 of 1135 installed, the mission starts, no exception line; random-map.ps1 went through. Not run: a mutation of the save or load (the seed does not reach them), the error path of the load (a bad version id). Not run: the branches of types 2, 3, 19, 29 and the broadcast (with a == 9 or other types). Earlier checks: the creator ran once in the run (its caller, PlayerAdded or the load, was not separated); PlayerAdded was not logged on its own
+ *   the AI manager, the static object at 0x7D8FE0 (`g_pAI` at 0x65F01C holds its address; `CAIMain::Current()`, `Instance()`, namespace game::ai). Rebuilt: the constructor (0x50AE30: the interface vtable 0x5F6668 first, then the scheduler and the sub-object at +0x5C, then the class vtable 0x5F6628), the destructor body (0x50ADE0, run at the game's exit), Start (slot 3, 0x50AED0), Stop (slot 5, 0x50AF40), IsActive (slot 4, 0x50AF30), the tick Update (slot 6, 0x50AFC0), PlayerAdded (slot 7, 0x50B020), PlayerRemoved (slot 8, 0x50B050: deletes the player's object through slot 0 and clears its bit), RemoveAllPlayers (slot 9, 0x50B0A0), HasPlayer (slot 10, 0x50B0C0) and CreatePlayer (0x50AF80: the player's object from 0x50C740; its second argument is the load stream, or 0). The logic is in the members of CAIMain; each `S4R_CAIMain_*` hook entry is a thin thunk to its member (the callers' named methods run the members directly). The event (slot 11, 0x50B0F0; used by the eco sector manager and the pioneer role) is rebuilt too: the trace entry, then the switch over the event types (the byte table 0x50B220 and the jump table 0x50B208 written as cases), the player route and the broadcast; its callees 0x50E9A0, 0x515490, 0x50EAC0 and the player's event 0x50C520 stay original (the boundary of the event). The load (slot 0, 0x50B240) and the save (slot 1, 0x50B320) are rebuilt in `CAIMain_Save.cpp` (the same stream calls in the same order; the load calls Start before it checks the version id, as the original does). The scheduler (`CAIScheduler.cpp`) and the agent base (`CAIAgent.cpp`) are rows of their own below; the evaluation sub-object (CAIAgentEvaluation, a member at +0x5C, rebuilt in `CAIAgentEvaluation.cpp`: its constructor 0x505440 is called by the rebuilt constructor directly) has its index at +0x80, which Start sets to 1 (the row of the earlier "started" flag, now withdrawn: BUGS.md 108), and the base body 0x5030F0 (`S4R_CAIAgent_DtorBody`) is called through the agent base. Still original, the boundary: the calls 0x50C740, 0x508590, 0x50E280, 0x515010, 0x508FF0, 0x515030, 0x50E880, 0x5085C0, 0x5085E0, 0x50E890, 0x5153F0 (the static objects 0x7D8978, 0x7D8C90 and 0x805F48 are `CAIEvaluationTable`, `CAIAreaTable` and `CAIPlayerSlotTable`, rebuilt with their reset, load and save; the evaluation of one player, 0x50A4E0, stays original), and the player objects' slots 0 and 1 (0x50C890, 0x50D4C0). Checked: checkrets (0 mismatches); the Romans 1 seed trace identical with the eight new hooks left out (7 of 7 lines); the mutation of CreatePlayer (no bit set in flags) changes all 7 lines; the mutation of IsActive (always false) changes no line; temporary logs in the game showed Start, Stop, CreatePlayer, RemoveAllPlayers, HasPlayer, IsActive and the destructor body running; the random map runs. Event (checked 2026-12-10): the Romans 1 seed trace identical with the event hook left out (7 of 7 lines); the mutation of the player route (no call) changed no seed line, so the seed trace does not see it; in game, Romans 1 ran the types 12 (no-op, about 12,800 calls in 5 s), 13 and 22 (the player route; player 2 has an AI object), with 1133 of 1133 installed and no exceptions; random-map.ps1 went through. Save and load (checked 2026-12-10): the Romans 1 seed trace identical with the two hooks left out (7 of 7 lines; the seed run does not save or load). Save format: the AI chunk (0x96, 9004 bytes, dumped with a temporary log in WriteObjectChunk, removed again) of the rebuilt save is byte-identical to the chunk of an original run with the save hook left out; two original runs differ in 58 of 282 dump lines (the noise floor: random numbers and time). Cross-loads: the rebuilt save loads in the original (`loadtest.ps1 -Save saveR -Original`, the in-game screen shows); the original's save loads in the rebuilt game (log: loading save, start screens GUI set loaded, no failure line; the screen shows the mission). Earlier load run: the first rebuilt load skipped the 0xA5901030 tag read and failed with "It was not possible to start the game"; fixed and checked with the loads above. Romans 1 menu run: 1135 of 1135 installed, the mission starts, no exception line; random-map.ps1 went through. Not run: a mutation of the save or load (the seed does not reach them), the error path of the load (a bad version id). Not run: the branches of types 2, 3, 19, 29 and the broadcast (with a == 9 or other types). Earlier checks: the creator ran once in the run (its caller, PlayerAdded or the load, was not separated); PlayerAdded was not logged on its own
  */
 
 /*
@@ -16,6 +16,9 @@
  */
 #include "s4.h"
 #include "game/ai/CAIMain.hpp"
+#include "game/ai/CAIAreaTable.hpp"
+#include "game/ai/CAIEvaluationTable.hpp"
+#include "game/ai/CAIPlayerSlotTable.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentEvaluation.hpp"
 #include "util/CTraceRing.hpp"
@@ -33,17 +36,11 @@ using game::ai::CAIMain;
 
 /* the static objects the manager's parts are built on (their classes are not rebuilt) */
 #define AI_OBJ_7D8978 ((void *)0x007D8978)             /* the constructor's sub-object argument; Start, Stop helpers */
-#define AI_OBJ_7D8C90 ((void *)0x007D8C90)
-#define AI_OBJ_805F48 ((void *)0x00805F48)
 
 /* original helpers called by the rebuilt code (addresses; the stack cleanup is from tools\rets.py) */
 #define FUN_005031B0_SchedulerCtor ((void (CC_THISCALL *)(void *))0x005031B0)                 /* ret 0 */
 #define FUN_00503240_SchedulerInit ((void (CC_THISCALL *)(void *, void *, int, int, int))0x00503240) /* ret 0x10 */
 #define FUN_005031F0_SchedulerDtor ((void (CC_THISCALL *)(void *))0x005031F0)                 /* ret 0 */
-#define FUN_0050AA80_Start7D8978    ((void (CC_THISCALL *)(void *))0x0050AA80)                 /* ret 0: Start's part on 0x7D8978 */
-#define FUN_0050AAA0_Init7D8978    ((void (CC_THISCALL *)(void *))0x0050AAA0)                 /* ret 0: the creator's part (via 0x50AF70) */
-#define FUN_0050AC10_Init7D8C90    ((void (CC_THISCALL *)(void *))0x0050AC10)                 /* ret 0 */
-#define FUN_0050F590_Init805F48    ((void (CC_THISCALL *)(void *))0x0050F590)                 /* ret 0 */
 #define FUN_00508590_Start         ((void (CC_CDECL *)(void))0x00508590)                      /* ret 0 */
 #define FUN_0050E280_Start         ((void (CC_CDECL *)(void))0x0050E280)                      /* ret 0 */
 #define FUN_00515010_Start         ((void (CC_CDECL *)(void))0x00515010)                      /* ret 0 */
@@ -89,9 +86,9 @@ void CAIMain::Start()
     Stop();
     for (int i = 0; i < 9; i++)
         this->players[i] = nullptr;
-    FUN_0050AA80_Start7D8978(AI_OBJ_7D8978);
-    FUN_0050AC10_Init7D8C90(AI_OBJ_7D8C90);
-    FUN_0050F590_Init805F48(AI_OBJ_805F48);
+    CAIEvaluationTable::Instance().Reset();
+    CAIAreaTable::Instance().Reset();
+    CAIPlayerSlotTable::Instance().Reset();
     FUN_00508590_Start();
     FUN_0050E280_Start();
     FUN_00515010_Start();
@@ -124,10 +121,10 @@ bool CAIMain::IsActive()
    stream, or 0 when a player is added at run time. The first player of the manager also starts the 0x7D8978 part
    (0x50AF70, a thunk that sets ecx and jumps to 0x50AAA0). The object (0x50C740, cdecl (player, arg), not
    rebuilt) is stored in players[player] and the player's bit is set in flags. */
-void CAIMain::CreatePlayer(int player, void *arg)
+void CAIMain::CreatePlayer(int player, io::stream::CMemStream *arg)
 {
     if (this->flags == 0)
-        FUN_0050AAA0_Init7D8978(AI_OBJ_7D8978);
+        CAIEvaluationTable::Instance().EvaluateAll();
     void *obj = FUN_0050C740_CreatePlayer(player, arg);
     this->players[player] = obj;
     this->flags |= 1u << player;
@@ -316,7 +313,7 @@ bool CC_THISCALL S4R_CAIMain_IsActive(CAIMain *self)
 }
 
 /* 0x50AF80: thunk to CAIMain::CreatePlayer */
-void CC_THISCALL S4R_CAIMain_CreatePlayer(CAIMain *self, int player, void *arg)
+void CC_THISCALL S4R_CAIMain_CreatePlayer(CAIMain *self, int player, io::stream::CMemStream *arg)
 {
     self->CreatePlayer(player, arg);
 }

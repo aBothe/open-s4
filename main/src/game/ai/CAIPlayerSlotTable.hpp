@@ -1,0 +1,57 @@
+/* game/ai/CAIPlayerSlotTable.hpp - the AI's player slots, the static object at 0x805F48: 9 slots of 0x17C bytes, each with
+   a kind (0..3), a dword and four rows of 23 dwords; the slot points at the row of its kind. The defaults of the rows are
+   the table at 0x806DA0. No RTTI: the class name is a guess from its job. Rebuilt: the reset of all slots (0x50F590) and of
+   one (0x50F430), the load (0x50F5B0) with the load of one slot (0x50F470), and the save (0x50F630) with the save of one
+   slot (0x50F540). */
+#ifndef S4R_CAIPLAYERSLOTTABLE_HPP
+#define S4R_CAIPLAYERSLOTTABLE_HPP
+
+#include "msvc6.h"
+
+namespace io::stream {
+class CMemStream;
+}
+
+namespace game::ai {
+
+class CAIPlayerSlotTable {
+public:
+    static constexpr int kSlotCount = 9;
+    static constexpr int kRowCount = 4;
+    static constexpr int kRowLength = 23;
+
+    struct Slot {
+        uint32_t  kind;                         /* +0x00: 0..3, the row in use */
+        uint32_t  value4;                       /* +0x04 */
+        uint32_t *current;                      /* +0x08: rows[kind] */
+        uint32_t  rows[kRowCount][kRowLength];  /* +0x0C */
+
+        void Reset();                               /* 0x50F430 (ret 0) */
+        void Load(io::stream::CMemStream &stream);  /* 0x50F470 (ret 4) */
+        void Save(io::stream::CMemStream &stream);  /* 0x50F540 (ret 4) */
+    };
+
+    Slot slots[kSlotCount];
+
+    static CAIPlayerSlotTable &Instance() { return *reinterpret_cast<CAIPlayerSlotTable *>(0x00805F48); }
+
+    void Reset();                               /* 0x50F590 (ret 0) */
+    void Load(io::stream::CMemStream &stream);  /* 0x50F5B0 (ret 4) */
+    void Save(io::stream::CMemStream &stream);  /* 0x50F630 (ret 4) */
+};
+
+static_assert(offsetof(CAIPlayerSlotTable::Slot, current) == 0x08, "CAIPlayerSlotTable::Slot layout");
+static_assert(offsetof(CAIPlayerSlotTable::Slot, rows) == 0x0C, "CAIPlayerSlotTable::Slot layout");
+static_assert(sizeof(CAIPlayerSlotTable::Slot) == 0x17C, "CAIPlayerSlotTable::Slot layout");
+
+/* hook entry points (CAIPlayerSlotTable.cpp) */
+void CC_THISCALL S4R_CAIPlayerSlotTable_SlotReset(CAIPlayerSlotTable::Slot *self);                                 /* 0x50F430 */
+void CC_THISCALL S4R_CAIPlayerSlotTable_SlotLoad(CAIPlayerSlotTable::Slot *self, io::stream::CMemStream *stream);  /* 0x50F470 */
+void CC_THISCALL S4R_CAIPlayerSlotTable_SlotSave(CAIPlayerSlotTable::Slot *self, io::stream::CMemStream *stream);  /* 0x50F540 */
+void CC_THISCALL S4R_CAIPlayerSlotTable_Reset(CAIPlayerSlotTable *self);                                           /* 0x50F590 */
+void CC_THISCALL S4R_CAIPlayerSlotTable_Load(CAIPlayerSlotTable *self, io::stream::CMemStream *stream);            /* 0x50F5B0 */
+void CC_THISCALL S4R_CAIPlayerSlotTable_Save(CAIPlayerSlotTable *self, io::stream::CMemStream *stream);            /* 0x50F630 */
+
+}
+
+#endif

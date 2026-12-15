@@ -12,6 +12,10 @@
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/agents/CAIAgentEvaluation.hpp"
 
+namespace io::stream {
+class CMemStream;
+}
+
 namespace game::ai {
 class CAIMain {
 public:
@@ -21,8 +25,8 @@ public:
     static CAIMain *&Current() { return GAME_VAR(CAIMain *, 0x0065F01C); }
 
     /* the AI manager's own methods; the S4R_ hook entries below are thunks to them */
-    void Load(void *stream);                                             /* 0x50B240 (slot 0, ret 8; CAIMain_Save.cpp) */
-    void Save(void *stream);                                             /* 0x50B320 (slot 1, ret 8; CAIMain_Save.cpp) */
+    void Load(io::stream::CMemStream &stream);                                             /* 0x50B240 (slot 0, ret 8; CAIMain_Save.cpp) */
+    void Save(io::stream::CMemStream &stream);                                             /* 0x50B320 (slot 1, ret 8; CAIMain_Save.cpp) */
     CAIMain *Construct();                                               /* 0x50AE30, ret 0 */
     void DtorBody();                                                     /* 0x50ADE0, ret 0 */
     void Start();                                    /* 0x50AED0 (slot 3): stops, clears the players, starts the parts, sets +4 and +0x80 */
@@ -33,7 +37,7 @@ public:
     void RemoveAllPlayers();                         /* 0x50B0A0 (slot 9): PlayerRemoved for players 1..8 (through slot 8) */
     bool HasPlayer(int player);                      /* 0x50B0C0 (slot 10): active and the player has an AI object */
     bool IsActive();                                 /* 0x50AF30 (slot 4): the active flag at +4 */
-    void CreatePlayer(int player, void *arg);        /* 0x50AF80 (creator, not a slot): makes the object of a player (arg: the load stream or 0) */
+    void CreatePlayer(int player, io::stream::CMemStream *arg);        /* 0x50AF80 (creator, not a slot): makes the object of a player (arg: the load stream or 0) */
     void Event(int type, int a, int b, int c);       /* slot 11 (0x50B0F0, rebuilt): the event call of the GUI and the eco sectors */
 
     const void *vtable;                              /* +0x00: 0x5F6628 (set by the constructor) */
@@ -77,9 +81,9 @@ void CC_THISCALL S4R_CAIMain_PlayerAdded(game::ai::CAIMain *self, int player);  
 void CC_THISCALL S4R_CAIMain_PlayerRemoved(game::ai::CAIMain *self, int player); /* 0x50B050 (slot 8) */
 void CC_THISCALL S4R_CAIMain_RemoveAllPlayers(game::ai::CAIMain *self);       /* 0x50B0A0 (slot 9) */
 bool CC_THISCALL S4R_CAIMain_HasPlayer(game::ai::CAIMain *self, int player);  /* 0x50B0C0 (slot 10) */
-void CC_THISCALL S4R_CAIMain_CreatePlayer(game::ai::CAIMain *self, int player, void *arg); /* 0x50AF80 */
+void CC_THISCALL S4R_CAIMain_CreatePlayer(game::ai::CAIMain *self, int player, io::stream::CMemStream *arg); /* 0x50AF80 */
 void CC_THISCALL S4R_CAIMain_Event(game::ai::CAIMain *self, int type, int a, int b, int c); /* 0x50B0F0 (slot 11) */
-void CC_STDCALL S4R_CAIMain_Load(game::ai::CAIMain *self, void *stream);                  /* 0x50B240 (slot 0, ret 8; CAIMain_Save.cpp) */
-void CC_STDCALL S4R_CAIMain_Save(game::ai::CAIMain *self, void *stream);                  /* 0x50B320 (slot 1, ret 8; CAIMain_Save.cpp) */
+void CC_STDCALL S4R_CAIMain_Load(game::ai::CAIMain *self, io::stream::CMemStream *stream);                  /* 0x50B240 (slot 0, ret 8; CAIMain_Save.cpp) */
+void CC_STDCALL S4R_CAIMain_Save(game::ai::CAIMain *self, io::stream::CMemStream *stream);                  /* 0x50B320 (slot 1, ret 8; CAIMain_Save.cpp) */
 
 #endif
