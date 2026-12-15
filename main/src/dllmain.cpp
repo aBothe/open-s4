@@ -2257,6 +2257,7 @@ static const hooks::Hook kHooks[] = {
     {0x0051C3E0, {0x83, 0xEC, 0x0C, 0x8B, 0x15}, (void *)S4R_BlockList_Collect, "game::map::BlockList::Collect"},
     {0x0051D1E0, {0x81, 0xEC, 0xF4, 0x00, 0x00}, (void *)S4R_AIMapCell_CandidateSearch_51D1E0, "AIMapCell::CandidateSearch (0x51D1E0)"},
     {0x00515C30, {0x83, 0xC8, 0xFF, 0x89, 0x41}, (void *)S4R_CAITaskForceDerived_ClearTargets_515C30, "CAITaskForceDerived::ClearTargets (0x515C30)"},
+    {0x00509370, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_AIMapCell_FindUnflaggedOffset_509370, "AIMapCell::FindUnflaggedOffset (0x509370)"},
     {0x0051CA50, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_CWalkingCells_HasOtherGroupNear, "CWalkingCells::HasOtherGroupNear", true},
     {0x0046F4C0, {0x51, 0x8B, 0x54, 0x24, 0x0C}, (void *)S4R_FlyingEntityBuckets_FindNearest, "FlyingEntityBuckets::FindNearest"},
     {0x0045EAC0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CTowerSoldier_LogicStep, "CTowerSoldier::LogicStep"},

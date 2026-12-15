@@ -175,3 +175,31 @@ int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radiu
     return counter;
 }
 
+/* 0x509370 (cdecl, two pointer arguments): the search for an unflagged cell near (*x, *y). The offsets are signed byte pairs
+ * (ox at 0x66E6EC + 4k, oy at 0x66E6ED + 4k) for k while the address is below 0x681CB1. The first offset whose cell is on the
+ * map (both coordinates below the width, unsigned compare) and has flag bit 0 clear (the flag byte table at 0x681CF0) is the
+ * result: *x and *y are set to that cell and the hex distance from (*x, *y) (the input) to it is returned. When no offset
+ * qualifies, -1 is returned and the arguments are not changed. */
+int32_t S4R_AIMapCell_FindUnflaggedOffset_509370(int32_t *x, int32_t *y)
+{
+    const uint32_t w = static_cast<uint32_t>(*reinterpret_cast<const int32_t *>(0x006829A8));
+    const uint8_t *flags = *reinterpret_cast<const uint8_t *const *>(0x00681CF0);
+    const int32_t cx = *x;
+    const int32_t cy = *y;
+    for (uintptr_t a = 0x0066E6ED; a < 0x00681CB1; a += 4) {
+        const int32_t ox = *reinterpret_cast<const int8_t *>(a - 1);
+        const int32_t oy = *reinterpret_cast<const int8_t *>(a);
+        const int32_t x2 = cx + ox;
+        const int32_t y2 = cy + oy;
+        if (static_cast<uint32_t>(x2) < w && static_cast<uint32_t>(y2) < w) {
+            if ((flags[static_cast<uint32_t>(y2) * w + static_cast<uint32_t>(x2)] & 1) == 0) {
+                const int32_t dist = S4R_HexDistance(cx - x2, cy - y2);
+                *x = x2;
+                *y = y2;
+                return dist;
+            }
+        }
+    }
+    return -1;
+}
+
