@@ -69,6 +69,7 @@ void CAITaskForceSquad::ClearMembers()
 #define FUN_00515F40_FirstAtTarget ((bool (CC_THISCALL *)(void *self))0x00515F40)
 #define FUN_00516080_Route         ((bool (CC_THISCALL *)(void *self))0x00516080)
 #define FUN_00516250_NotSix        ((void (CC_THISCALL *)(void *self))0x00516250)
+#define FUN_00516150_Arg1          ((void (CC_THISCALL *)(void *self, uint32_t v))0x00516150) /* thiscall, one stack argument, ret 4 */
 
 /* vtable slot 11 of a task force (thiscall, one stack argument, ret 4) */
 static void CallSlot11(CAITaskForce *tf, uint32_t value)
@@ -298,6 +299,25 @@ void CAITaskForceSquad::StepState()
     }
 }
 
+/* 0x5179D0 (thiscall, no arguments, ret 0): the tick. byte35 not 2: RunSubState (0x516260) and return. byte35 2: when the state is
+ * already AI_TF_STATE_SIX it returns; else the route (0x516080), 0x516150 with 1, SetState(6), then byte34 = 0xFA. */
+void CAITaskForceSquad::Tick()
+{
+    if (byte35 != AI_TF_SUB_2) {
+        RunSubState();
+        /* not a tail call: a jump at the end would hide this slot's ret from tools/checkrets.py */
+        __asm__ __volatile__("" ::: "memory");
+        return;
+    }
+    if (state == AI_TF_STATE_SIX) {
+        return;
+    }
+    FUN_00516080_Route(this);
+    FUN_00516150_Arg1(this, 1);
+    SetState(AI_TF_STATE_SIX);
+    byte34 = AI_TF_TICK_BYTE34;
+}
+
 } /* namespace game::ai::taskforce */
 
 uint8_t CC_THISCALL S4R_CAITaskForceSquad_Assign(game::ai::taskforce::CAITaskForceSquad *self, uint32_t kind, uint32_t id, uint32_t bits)
@@ -333,4 +353,9 @@ void CC_THISCALL S4R_CAITaskForceSquad_StepState(game::ai::taskforce::CAITaskFor
 void CC_THISCALL S4R_CAITaskForceSquad_RunSubState(game::ai::taskforce::CAITaskForceSquad *self)
 {
     self->RunSubState();
+}
+
+void CC_THISCALL S4R_CAITaskForceSquad_Tick_5179D0(game::ai::taskforce::CAITaskForceSquad *self)
+{
+    self->Tick();
 }

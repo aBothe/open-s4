@@ -2780,6 +2780,7 @@ static const hooks::Hook kHooks[] = {
     {0x00516650, {0x8B, 0x44, 0x24, 0x0C, 0x53}, (void *)S4R_CAITaskForceSquad_Assign, "taskforce::CAITaskForceSquad::Assign (slot 8 at 0x516650)"},
     {0x005167F0, {0x51, 0x53, 0x56, 0x8B, 0xF1}, (void *)S4R_CAITaskForceSquad_StepState, "taskforce::CAITaskForceSquad::StepState (slot 10 at 0x5167F0)"},
     {0x00516260, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)S4R_CAITaskForceSquad_RunSubState, "taskforce::CAITaskForceSquad::RunSubState (0x516260)"},
+    {0x005179D0, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_CAITaskForceSquad_Tick_5179D0, "taskforce::CAITaskForceSquad::Tick (0x5179D0)"},
     {0x00508360, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_KindNibbleFlagged, "AIObjectTable::KindNibbleFlagged (0x508360)"},
     {0x00508390, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_Field14, "AIObjectTable::Field14 (0x508390)"},
     {0x00514C50, {0x8B, 0x41, 0x38, 0x8B, 0x54}, (void *)S4R_CAITaskForce_SetObjectFlags, "taskforce::CAITaskForce::SetObjectFlags (0x514C50)"},

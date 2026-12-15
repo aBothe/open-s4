@@ -49,6 +49,10 @@ namespace game::ai::taskforce {
 #define AI_TF_TAIL_THRESHOLD_NO_FLAG 3
 #define AI_TF_TAIL_THRESHOLD_FLAG    0x80
 #define AI_TF_FIELD14_2000000   0x02000000u
+/* the state value that Tick (0x5179D0) sets when it runs the route and the sub-step (the meaning is not known) and the
+   byte34 value it writes after that */
+#define AI_TF_STATE_SIX         0x06
+#define AI_TF_TICK_BYTE34       0xFA
 
 class CAITaskForceSquad : public CAITaskForce {
 public:
@@ -87,6 +91,10 @@ public:
        0x516250); 0x66 0x516080 and 0x516250, flag 0x10000 cleared, byte34 0x20, byte35 0x65; 0x68 and 0x69 byte35 = 0 when
        field14 of the object lacks bit 0x2000000 (0x508390); 0x6A byte35 = 0 when 0x515DA0 is false. Other values return. */
     void RunSubState();
+    /* 0x5179D0 (thiscall, no arguments, ret 0): when byte35 is not AI_TF_SUB_2, RunSubState and return. Otherwise, when the state
+       is AI_TF_STATE_SIX it returns; else the route (0x516080), 0x516150 with 1, SetState(AI_TF_STATE_SIX), and byte34 is set
+       to AI_TF_TICK_BYTE34. The owning vtable is not confirmed (0x5F7810 does not list it); the name is by what it does. */
+    void Tick();
 };
 
 static_assert(offsetof(CAITaskForceSquad, unknown4C) == 0x4C, "CAITaskForceSquad::unknown4C");
@@ -105,5 +113,6 @@ void CC_THISCALL S4R_CAITaskForceSquad_ClearMembers(game::ai::taskforce::CAITask
 uint8_t CC_THISCALL S4R_CAITaskForceSquad_Assign(game::ai::taskforce::CAITaskForceSquad *self, uint32_t kind, uint32_t id, uint32_t bits); /* 0x516650 (ret 0xC) */
 void CC_THISCALL S4R_CAITaskForceSquad_StepState(game::ai::taskforce::CAITaskForceSquad *self);                         /* 0x5167F0 (ret 0) */
 void CC_THISCALL S4R_CAITaskForceSquad_RunSubState(game::ai::taskforce::CAITaskForceSquad *self);                       /* 0x516260 (ret 0) */
+void CC_THISCALL S4R_CAITaskForceSquad_Tick_5179D0(game::ai::taskforce::CAITaskForceSquad *self);                       /* 0x5179D0 (ret 0) */
 
 #endif
