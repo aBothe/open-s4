@@ -338,3 +338,25 @@ void CC_THISCALL S4R_CAIDarkTribe_ListPopFront_501770(uint32_t *headSlot, uint32
     *outNode = node;
 }
 
+/* 0x4FF920 (stdcall, ret 4): the base-class reset used by the teardown 0x4FECF0. Zeroes 0x800 dwords at +0x28 and again at
+ * +0x2084, and clears four vectors by setting last = first (the copy loops in the binary start at their own end pointer,
+ * so they never run; the port keeps only the stores that happen). Vectors: first/last at +0x202C/+0x2030, +0x204C/+0x2050,
+ * +0x203C/+0x2040 and +0x2078/+0x207C. */
+static void CAIDarkTribeClearVectorKeepStorage(uint8_t *o, uint32_t firstOff, uint32_t lastOff)
+{
+    *reinterpret_cast<uint32_t *>(o + lastOff) = *reinterpret_cast<uint32_t *>(o + firstOff);
+}
+
+void CC_STDCALL S4R_CAIDarkTribe_BaseReset_4FF920(void *self)
+{
+    uint8_t *o = reinterpret_cast<uint8_t *>(self);
+    for (uint32_t i = 0; i < 0x800; ++i)
+        reinterpret_cast<uint32_t *>(o + 0x28)[i] = 0;
+    CAIDarkTribeClearVectorKeepStorage(o, 0x202C, 0x2030);
+    CAIDarkTribeClearVectorKeepStorage(o, 0x204C, 0x2050);
+    CAIDarkTribeClearVectorKeepStorage(o, 0x203C, 0x2040);
+    CAIDarkTribeClearVectorKeepStorage(o, 0x2078, 0x207C);
+    for (uint32_t i = 0; i < 0x800; ++i)
+        reinterpret_cast<uint32_t *>(o + 0x2084)[i] = 0;
+}
+
