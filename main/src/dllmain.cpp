@@ -1992,6 +1992,8 @@ static const hooks::Hook kHooks[] = {
     {0x00462C20, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CCart_MoveTo, "game::simulation::CCart::MoveTo"},
     {0x0046E530, {0x8B, 0x54, 0x24, 0x04, 0x66}, (void *)S4R_CCart_MarkCellAndNeighbours, "game::simulation::CCart::MarkCellAndNeighbours (slot 49)"},
     {0x0046E590, {0x8B, 0x4C, 0x24, 0x04, 0x56}, (void *)S4R_CCart_ClearCellAndNeighbours, "game::simulation::CCart::ClearCellAndNeighbours (slot 50)"},
+    {0x0045FBD0, {0x8B, 0x41, 0x14, 0x83, 0xEC}, (void *)S4R_CCart_SearchFreeCell, "game::simulation::CCart::SearchFreeCell (slot 35; 0x45FBD0)"},
+    {0x0046E400, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CCart_ApplyDirection, "game::simulation::CCart::ApplyDirection (slot 54; 0x46E400)"},
     {0x00468550, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CTransportShip_SumCountsForKey, "game::simulation::CTransportShip::SumCountsForKey"},
     {0x00468610, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CTransportShip_ConsumeCountForKey, "game::simulation::CTransportShip::ConsumeCountForKey"},
     {0x00468780, {0x32, 0xC0, 0x33, 0xD2, 0x81}, (void *)S4R_CTransportShip_HasAnyCount, "game::simulation::CTransportShip::HasAnyCount"},

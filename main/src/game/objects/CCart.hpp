@@ -145,6 +145,12 @@ public:
     /* 0x46E590 (thiscall, one argument: the packed position; ret 4; CCart vtable slot 50). Clears the cell id word at y * width + x and
        the six neighbour cells (the offsets at 0x681E20). The name is a guess. */
     void ClearCellAndNeighbours(uint32_t pos);
+    /* 0x45FBD0 (thiscall, two stack arguments, neither read; ret 8; CCart vtable slot 35). Returns the packed position of the first
+       free cell in the ring around the cart's cell (see CCart.cpp), or 0. The name is a guess. */
+    uint32_t SearchFreeCell(uint32_t, uint32_t);
+    /* 0x46E400 (thiscall, one argument: the flags; ret 4; CCart vtable slot 54). Moves the cart by the direction given by the low nibble
+       of the flags (see CCart.cpp) and updates the flags byte at +0x64. The name is a guess. */
+    void ApplyDirection(uint32_t flags);
     /* 0x462C50 (thiscall, no arguments; returns bool). True when 0x46AA00 (CVehicle's kind and flag test, hooked) holds and kDirectDamageByte
        is zero. The name is a guess. */
     bool TestKindAndNoDirectDamage();
@@ -319,6 +325,8 @@ void CC_THISCALL S4R_CCart_LockGarrisonSlot(game::simulation::CCart *self, uint3
 void CC_THISCALL S4R_CCart_MoveTo(game::simulation::CCart *self, uint32_t pos);
 void CC_THISCALL S4R_CCart_MarkCellAndNeighbours(game::simulation::CCart *self, uint32_t pos);
 void CC_THISCALL S4R_CCart_ClearCellAndNeighbours(game::simulation::CCart *self, uint32_t pos);
+uint32_t CC_THISCALL S4R_CCart_SearchFreeCell(game::simulation::CCart *self, uint32_t, uint32_t);
+void CC_THISCALL S4R_CCart_ApplyDirection(game::simulation::CCart *self, uint32_t flags);
 bool CC_THISCALL S4R_CCart_TestKindAndNoDirectDamage(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_HandleEvent(game::simulation::CCart *self, game::simulation::CEntityEvent *event);
 bool CC_THISCALL S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self);

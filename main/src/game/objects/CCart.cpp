@@ -466,6 +466,102 @@ void CCart::ClearCellAndNeighbours(uint32_t packed)
         CELL_OBJECT_WORDS[index + CART_NEAR_OFFSETS[k]] = 0;
 }
 
+/* 0x45FBD0 (thiscall, two stack arguments, neither read; ret 8; CCart vtable slot 35). Returns the packed position (y << 16) + x of
+   the first cell around the cart's position (+0x18) that is free: its cell id word is zero, or its object's byte at +0xA is set.
+   The loop counter is the offset start (the signed byte at +0x44) and the loop variable is reduced modulo 6 at each step, as in the
+   original: the counter is k, the ring index q = k % 6, the offset pair is at index 2 * ((q + 3) % 6) + 8 of the table at 0x66E6EC
+   (dx at -1 of the dword, dy at 0), and the next counter is q + 1, which runs while below start + 6. For a start above zero the
+   counter never reaches the limit (the original does not terminate there), which is kept. The name is a guess. */
+uint32_t CCart::SearchFreeCell(uint32_t, uint32_t)
+{
+    const uint8_t *const base = reinterpret_cast<const uint8_t *>(this);
+    if ((*reinterpret_cast<const uint32_t *>(base + 0x14) & 0x2000000u) == 0u) {
+        return 0;
+    }
+    const int32_t start = static_cast<int8_t>(base[0x44]);
+    const int32_t limit = start + 6;
+    const uint32_t pos = *reinterpret_cast<const uint32_t *>(base + 0x18);
+    const int32_t x0 = static_cast<int32_t>(pos & 0xFFFFu);
+    const int32_t y0 = static_cast<int32_t>(pos) >> 16;
+    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    int32_t k = start;
+    for (;;) {
+        const int32_t q = k % 6;
+        const int32_t idx = 2 * ((q + 3) % 6) + 8;
+        const int32_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6ECu + 4u * static_cast<uint32_t>(idx)));
+        const int32_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * static_cast<uint32_t>(idx)));
+        const int32_t x = x0 + dx;
+        const int32_t y = y0 + dy;
+        const uint32_t id = CELL_OBJECT_WORDS[width * y + x];
+        if (id == 0u || reinterpret_cast<const uint8_t *>(OBJECT_TABLE[id])[0xA] != 0) {
+            return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
+        }
+        k = q + 1;
+        if (k >= limit) {
+            break;
+        }
+    }
+    return 0;
+}
+
+/* 0x46E400 (thiscall, one argument: the flags; ret 4; CCart vtable slot 54). The low nibble of the flags is a direction index.
+   When it is below 6, the position moves by the packed delta of the table at 0x5F7FC8, the object's vtable slots 0xC8 (old position)
+   and 0x14 and 0x18 (the cell index of the new position) are asked, and when both answer, slot 0xC4 is called with the new position,
+   0x46A0E0 with the index when it differs from the byte at +0x44, 0x47A030 is called and the position is stored, then 0x526060 is
+   called on this and the old position. Otherwise, or when a question fails, the old position is restored through slot 0xC4 and
+   the flags gain 0x88. Last, when the flags have 0x20, the object of the id at +0xA8 gets its slot 0x80 when its kind is 2 or 4 and
+   the position is the one at +0xA4. The flags byte is stored at +0x64. The cell index getter 0x472930 is not called: its result is
+   unused and it has no other effect. The name is a guess. */
+void CCart::ApplyDirection(uint32_t flags)
+{
+    using VoidArgFn = void(CC_THISCALL *)(void *, uint32_t);
+    using BoolArgFn = uint8_t(CC_THISCALL *)(void *, uint32_t);
+    using VoidNoArgFn = void(CC_THISCALL *)(void *);
+    using CdeclFn = void(CC_CDECL *)(void *, uint32_t);
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    void *const *const vtable = *reinterpret_cast<void *const *const *>(this);
+    uint32_t bits = flags;
+    const uint32_t kind = bits & 0xFu;
+    if (kind < 6u) {
+        const uint32_t oldPos = *reinterpret_cast<const uint32_t *>(base + 0x18);
+        const uint32_t newPos = *reinterpret_cast<const uint32_t *>(0x005F7FC8u + 4u * kind) + oldPos;
+        const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+        const uint32_t cell = static_cast<uint32_t>(static_cast<int32_t>(newPos) >> 16) * static_cast<uint32_t>(width)
+                              + (newPos & 0xFFFFu);
+        reinterpret_cast<VoidArgFn>(vtable[0xC8 / 4])(this, oldPos);
+        void *const object = *reinterpret_cast<void *const *>(base + 0x54);
+        void *const *const objectVtable = *reinterpret_cast<void *const *const *>(object);
+        bool ok = reinterpret_cast<BoolArgFn>(objectVtable[0x14 / 4])(object, cell) != 0;
+        if (ok) {
+            ok = reinterpret_cast<BoolArgFn>(objectVtable[0x18 / 4])(object, cell) != 0;
+        }
+        if (ok) {
+            reinterpret_cast<VoidArgFn>(vtable[0xC4 / 4])(this, newPos);
+            if (static_cast<int32_t>(kind) != static_cast<int8_t>(base[0x44])) {
+                reinterpret_cast<VoidArgFn>(static_cast<uintptr_t>(0x0046A0E0u))(this, kind);
+            }
+            *reinterpret_cast<uint32_t *>(base + 0x18) = newPos;
+            reinterpret_cast<VoidNoArgFn>(static_cast<uintptr_t>(0x0047A030u))(this);
+            reinterpret_cast<CdeclFn>(static_cast<uintptr_t>(0x00526060u))(this, oldPos);
+        } else {
+            reinterpret_cast<VoidArgFn>(vtable[0xC4 / 4])(this, oldPos);
+            bits |= 0x88u;
+        }
+    }
+    if ((bits & 0x20u) != 0u) {
+        const uint32_t index = *reinterpret_cast<const uint32_t *>(base + 0xA8);
+        if (index != 0u && *reinterpret_cast<const uint32_t *>(base + 0x18) == *reinterpret_cast<const uint32_t *>(base + 0xA4)) {
+            uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[index]);
+            if (obj != nullptr && (obj[0xA] == 4 || obj[0xA] == 2)) {
+                void *const *const objVtable = *reinterpret_cast<void *const *const *>(obj);
+                reinterpret_cast<VoidArgFn>(objVtable[0x80 / 4])(obj, static_cast<uint32_t>(*reinterpret_cast<const uint16_t *>(base + 8)));
+                *reinterpret_cast<uint32_t *>(base + 0xA8) = 0u;
+            }
+        }
+    }
+    base[0x64] = static_cast<uint8_t>(bits);
+}
+
 /* 0x462C50 (thiscall, no arguments; returns bool). See CCart.hpp. The name is a guess. */
 #define FUN_0046AA00_Stub ((bool (CC_THISCALL *)(void *))0x0046AA00)
 bool CCart::TestKindAndNoDirectDamage()
@@ -1138,6 +1234,19 @@ CC_THISCALL void S4R_CCart_MoveTo(game::simulation::CCart *self, uint32_t pos)
 CC_THISCALL void S4R_CCart_MarkCellAndNeighbours(game::simulation::CCart *self, uint32_t pos)
 {
     self->MarkCellAndNeighbours(pos);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL uint32_t S4R_CCart_SearchFreeCell(game::simulation::CCart *self, uint32_t, uint32_t)
+{
+    auto r = self->SearchFreeCell(0u, 0u);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+CC_THISCALL void S4R_CCart_ApplyDirection(game::simulation::CCart *self, uint32_t flags)
+{
+    self->ApplyDirection(flags);
     S4R_NO_TAIL_JUMP();
 }
 
