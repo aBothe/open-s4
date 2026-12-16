@@ -40,6 +40,12 @@ uint32_t CBuildingLists::CountFor(uint32_t player, uint32_t kind, uint32_t mode)
     return static_cast<uint32_t>(Instance().CountOf(static_cast<int>(player), static_cast<int>(kind), static_cast<int>(mode)));
 }
 
+/* 0x508AF0 (cdecl, two arguments; ret 0): FirstObject on the object at 0x6E4F80 */
+uint32_t CBuildingLists::FirstFor(uint32_t player, uint32_t kind)
+{
+    return static_cast<uint32_t>(Instance().FirstObject(static_cast<int>(player), static_cast<int>(kind)));
+}
+
 /* 0x428BE0 (thiscall, two stack arguments; ret 8): the packed position is (y << 16) + x; each hall record is a MapPosition.
    The first hall within HexDistance below 25 of the position ends the scan with true. The player index is not checked, as in the original. */
 bool CBuildingLists::HasManakopterHallWithin(int packed, int player)
@@ -85,3 +91,6 @@ int32_t CC_THISCALL S4R_CBuildingLists_CountOf(CBuildingLists *self, int player,
 
 /* 0x508AD0 */
 uint32_t CC_CDECL S4R_CBuildingLists_CountFor(uint32_t player, uint32_t kind, uint32_t mode) { return CBuildingLists::CountFor(player, kind, mode); }
+
+/* 0x508AF0 */
+uint32_t CC_CDECL S4R_CBuildingLists_FirstFor(uint32_t player, uint32_t kind) { return CBuildingLists::FirstFor(player, kind); }

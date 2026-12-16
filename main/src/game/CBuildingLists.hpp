@@ -49,6 +49,10 @@ struct CBuildingLists {
        The original calls 0x4261D0 with the object as this. */
     static uint32_t CountFor(uint32_t player, uint32_t kind, uint32_t mode);
 
+    /* 0x508AF0 (cdecl, two arguments: the player, the kind; ret 0): the object id of the first building of the list, from
+       FirstObject on the object at 0x6E4F80 (0 when the list is empty). */
+    static uint32_t FirstFor(uint32_t player, uint32_t kind);
+
     /* 0x428BE0 (thiscall, two stack arguments: the packed position and the player; ret 8): true when a manakopter hall of the
        player lies within HexDistance below 25 of the position (the hall records at +0x46FDC, their count at +0x472AC). */
     bool HasManakopterHallWithin(int packed, int player);
@@ -82,5 +86,6 @@ void *CC_CDECL S4R_CBuildingLists_AllocBlock(int size);
 void CC_CDECL S4R_CBuildingLists_FreeBlock(void *block);
 int32_t CC_THISCALL S4R_CBuildingLists_CountOf(game::simulation::CBuildingLists *self, int player, int kind, int mode); /* 0x4261D0 (ret 0xC) */
 uint32_t CC_CDECL S4R_CBuildingLists_CountFor(uint32_t player, uint32_t kind, uint32_t mode); /* 0x508AD0 (ret 0) */
+uint32_t CC_CDECL S4R_CBuildingLists_FirstFor(uint32_t player, uint32_t kind); /* 0x508AF0 (ret 0) */
 
 #endif
