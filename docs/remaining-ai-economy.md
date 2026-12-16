@@ -6,6 +6,49 @@ CAIConfigIntEx, CAIDarkTribe, CAIEventQueue, CAIGoalCache, CAIScripting, CAIWatc
 This file tracks the rebuild of the AI economy classes. The progress log below is the current state; sections (a) to (d)
 are the detail of the first round, and some of their "left out" notes are now stale (see the log).
 
+## Open points (as of 2026-12-16)
+
+Not done, not verified, or decided later. Each one names what would settle it.
+
+Verification gaps
+- Runtime use is unknown for the newest hooks: CAITaskForceDerived::Route (0x517750), AIMapCell::NearestKind (0x508D50),
+  CAITaskForceDerived::SubStep (0x5177D0), HeadCell (0x5177A0), PostFlagAtTarget (0x517720) and CAIMain::StopPartGlobals
+  (0x5085C0). The romans1 seed A/B only shows the traces are unchanged; it does not show these paths run. A hit counter
+  would settle it, but hit-count runs need the user's go-ahead first.
+- The slot-2 fix for CEcoManager (zeroed CEcoListItem fields, 7e868cf) may differ from the original's stack garbage in the
+  element's other fields. Settled by reading the original's element construction and comparing it with the port.
+- Several checks use the test maps only. The random map and seed runs do not reach the task-force sub-steps.
+
+Unported, with the blocker named
+- Start half of the map-cell part: 0x508590 writes the map width, the random pointer and the tick, and reads
+  [0xA32A04] + 0x4C. Needs the type of the object at 0xA32A04. 0x5085E0 (SetTickValue) reads [0xA32A04] + 0x20 for the
+  same reason.
+- 0x508960 is not a leaf: it calls 0x5B03B0 and then a virtual method (+0x34). Needs 0x5B03B0 decoded first.
+- CAITaskForceSquad::RunSubState (0x516260) and the Shamans slot 10 (0x517AB0), with the byte35 states 0x6D and 0x6E.
+- CAIDarkTribe slot 0 body (0x4FECF0) calls the base body 0x4FF920, not decoded.
+- CEcoManager slots 32 and 33 read raw offsets of their entry argument (+8 and +4); slot 73 reads +0x20 of the object at
+  0xA32A04. Needs a named entry type and the global object's type. (The same object as the 0x5085E0 point above.)
+- Counter record layout at 0x7D1B68 (144-byte stride, XOR key 0x27356334) and 0x50AEC0: not analysed.
+- 86 FUN_ macros in game/ai still have no hook (scan of the macros against dllmain.cpp). Each is still a call to an
+  original address; they are the real remaining offset calls.
+
+Structure and naming
+- The derived task-force class is unnamed (CAITaskForceDerived). Its helpers are free functions with void *self.
+- The Dark Gardeners, Shamans, Manakopters and Squad scalar-destructor wrappers are still free functions in
+  CAITaskForce.cpp. They should move to members of their classes once each class has a header.
+- 0x5086A0 is hooked as CAITaskForceShamans_SendEvent1C, but the Squad task force uses it as a member event. The name is
+  misleading; a shared helper name would fit better.
+- CAIMain::Event: only type 2 is typed by MapPosition. The other branches use a as a player id or int; decide whether
+  they should get their own types.
+
+Tooling and housekeeping
+- CAIAgentAttack_Search.cpp was committed with LF line endings where the repo uses CRLF (7452c30). Fix with a line-ending
+  commit.
+- checkrets.py fails when run as a script because tools\dis.py shadows the stdlib dis module. It runs through runpy or
+  the venv with -I. Rename the tool or fix the import.
+- S4REBUILD_SKIP no longer turns off direct symbol calls (they bypass the address hook). Seed A/B runs that skip a
+  symbol-called routine compare the same code.
+
 ## Progress log (2026-12-15)
 
 Milestones, one commit each, all on main and pushed to origin/main:
