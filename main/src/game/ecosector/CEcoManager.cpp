@@ -56,6 +56,11 @@ const uint32_t kKindEight = 0x08;
 const uint32_t kKindSixteen = 0x10;
 const uint32_t kSubObjectVtableOffset = 0x00000038;
 const uint32_t kSecondVtableOffset = 0x00000028;
+/* slot 16: the vtable offset of the sub-object's call (+0x34, one stack argument) and the three arguments it takes for value 0, 1 and 2 */
+const uint32_t kSubObjectVtableOffset34 = 0x00000034;
+const uint32_t kSlot16Argument0 = 0x07;
+const uint32_t kSlot16Argument1 = 0x20;
+const uint32_t kSlot16Argument2 = 0x0F;
 
 }
 
@@ -442,6 +447,27 @@ uint32_t CEcoManager::Slot36(const void *record, uint32_t argument)
     const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(record) + kRecordIndexOffset);
     void *const entry = reinterpret_cast<void *const *>(kEntryPointerTable)[index];
     return ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x0049A960)(entry, argument);
+}
+
+/* 0x4F8910 (slot 16, thiscall, three stack arguments, the first unused; ret 0xC): 0 unless the object id has kind 8; else the
+   sub-object's (+0x58) vtable call at +0x34 with 7 for value 0, 0x20 for value 1 and 0x0F for value 2; 0 for any other value.
+   The call goes through the vtable, as the original does: the sub-object's type is not named yet */
+uint32_t CEcoManager::Slot16(uint32_t, uint32_t id, uint32_t value)
+{
+    const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
+    if (object == 0 || object[kObjectKindByteOffset] != kKindEight)
+        return 0;
+    void *const subObject = *reinterpret_cast<void *const *>(object + kObjectSubObjectOffset);
+    void *const *const subVtable = *reinterpret_cast<void *const *const *>(subObject);
+    typedef uint32_t(CC_THISCALL * SubCall)(void *self, uint32_t argument);
+    const SubCall call = reinterpret_cast<SubCall>(subVtable[kSubObjectVtableOffset34 / 4]);
+    if (value == 0)
+        return call(subObject, kSlot16Argument0);
+    if (value == 1)
+        return call(subObject, kSlot16Argument1);
+    if (value == 2)
+        return call(subObject, kSlot16Argument2);
+    return 0;
 }
 
 /* 0x4F8840 (slot 14, thiscall, three stack arguments, the first unused; ret 0xC): 0 when the object id has no object or its
@@ -980,6 +1006,11 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot38(CEcoManager *, const void *record, u
 uint32_t CC_THISCALL S4R_CEcoManager_Slot36(CEcoManager *, const void *record, uint32_t argument)
 {
     return CEcoManager::Slot36(record, argument);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot16(CEcoManager *, uint32_t unused, uint32_t id, uint32_t value)
+{
+    return CEcoManager::Slot16(unused, id, value);
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot14(CEcoManager *, uint32_t unused, uint32_t id, uint32_t value)
