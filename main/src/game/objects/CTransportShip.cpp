@@ -106,6 +106,26 @@ void game::simulation::CTransportShip::Write(msvc6::OStream &stream)
     stream << ' ';
 }
 
+/* 0x468550 (thiscall, one argument; ret 4). See CTransportShip.hpp. The name is a guess. */
+uint32_t game::simulation::CTransportShip::SumCountsForKey(uint32_t key)
+{
+    const uint8_t *bytes = reinterpret_cast<const uint8_t *>(this);
+    uint32_t sum = 0;
+    for (uintptr_t base = 0xC0; base < 0xC0 + 8 * 0xC; base += 0xC)
+    {
+        if (*reinterpret_cast<const uint32_t *>(bytes + base) == key)
+            sum += *reinterpret_cast<const uint32_t *>(bytes + base + 4);
+    }
+    return sum;
+}
+
+uint32_t CC_THISCALL S4R_CTransportShip_SumCountsForKey(game::simulation::CTransportShip *self, uint32_t key)
+{
+    const uint32_t r = self->SumCountsForKey(key);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 void CC_THISCALL S4R_CTransportShip_Write(game::simulation::CTransportShip *self, msvc6::OStream *stream)
 {
     self->Write(*stream);
