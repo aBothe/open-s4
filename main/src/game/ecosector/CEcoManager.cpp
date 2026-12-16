@@ -9,6 +9,7 @@
  */
 #include "s4.h"
 #include "game/ecosector/CEcoManager.hpp"
+#include "game/map/HexDistance.hpp"
 #include "game/ecosector/CEcoTreeNode.hpp"
 #include "game/CGameClock.hpp"
 #include "game/map/MapPosition.hpp"
@@ -171,6 +172,44 @@ int32_t CEcoManager::Lookup48(const void *object)
     const uint32_t index = static_cast<uint32_t>(
         reinterpret_cast<int32_t (CC_THISCALL *)(void *, const void *)>(slot)(vptr, object));
     return *reinterpret_cast<const int32_t *>(kLookupTable48 + index * 48u);
+}
+
+/* 0x4F8640 (slot 10, stdcall, ret 0x14): the object's vtable slot 0x88 is called as in slot 31 (the vtable pointer as this, the
+   object as the stack argument) and its result t indexes two entries: B1 = Index(t, arg2) and B2 = Index(t, arg4), where Index
+   is the thiscall 0x4F7130 on the singleton that 0x4F70D0 returns. The singleton is fetched before each lookup, as the original
+   does. When HexDistance of the offset from pos1 to pos2 is below 5 the test is true. Otherwise it is false when one of four
+   bounds fails and true when none fails. Positions are packed: x in the low word, y in the high word (signed). The four signed
+   bytes of an entry are read at +0..+3. Both helpers are called through their original addresses; the SEH frame of 0x4F70D0
+   is not rebuilt in this file. */
+bool CEcoManager::PairBoundsTest(void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2)
+{
+    void *vptr = *reinterpret_cast<void *const *>(object);
+    void *const slot = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x88);
+    const uint32_t t = static_cast<uint32_t>(
+        reinterpret_cast<int32_t (CC_THISCALL *)(void *, const void *)>(slot)(vptr, object));
+
+    using SingletonFn = void *(CC_CDECL *)();
+    using IndexFn = uint8_t *(CC_THISCALL *)(void *, uint32_t, uint32_t);
+    const SingletonFn singleton = reinterpret_cast<SingletonFn>(0x004F70D0);
+    const IndexFn index = reinterpret_cast<IndexFn>(0x004F7130);
+    const int8_t *const b1 = reinterpret_cast<const int8_t *>(index(singleton(), t, arg2));
+    const int8_t *const b2 = reinterpret_cast<const int8_t *>(index(singleton(), t, arg4));
+
+    const int32_t x1 = static_cast<int32_t>(pos1 & 0xFFFFu);
+    const int32_t y1 = static_cast<int32_t>(pos1) >> 16;
+    const int32_t x2 = static_cast<int32_t>(pos2 & 0xFFFFu);
+    const int32_t y2 = static_cast<int32_t>(pos2) >> 16;
+    if (game::map::HexDistance(x2 - x1, y2 - y1) < 5)
+        return true;
+    if (x1 + b1[0] > x2 + b2[1])
+        return false;
+    if (x1 + b1[1] < x2 + b2[0])
+        return false;
+    if (y1 + b1[2] > y2 + b2[3])
+        return false;
+    if (y1 + b1[3] < y2 + b2[2])
+        return false;
+    return true;
 }
 
 /* 0x4F9100 (slot 31) and 0x4F9160 (slot 35): mov eax, [esp + 4]; push eax; mov ecx, [eax]; call [ecx + 0x88]; then
@@ -384,6 +423,11 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot0(CEcoManager *, uint32_t)
 int32_t CC_THISCALL S4R_CEcoManager_Slot32(CEcoManager *, const game::ecosector::CEcoEntry *entry)
 {
     return CEcoManager::Field8Of(entry);
+}
+
+bool CC_THISCALL S4R_CEcoManager_Slot10(CEcoManager *, void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2)
+{
+    return CEcoManager::PairBoundsTest(object, arg2, pos1, arg4, pos2);
 }
 
 int32_t CC_THISCALL S4R_CEcoManager_Slot34(CEcoManager *, const void *object)

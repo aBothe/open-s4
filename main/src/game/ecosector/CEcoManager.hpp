@@ -52,6 +52,7 @@ public:
     static int32_t Constant2();                                                   /* 0x4F7790 (slot 0, ret 4) */
     static int32_t Lookup48(const void *object);                                  /* 0x4F9140 (slot 34, ret 4) */
     static int32_t Lookup83(const void *object, uint32_t offset, uint32_t table); /* 0x4F9100 (slot 31), 0x4F9160 (slot 35), ret 8 */
+    static bool PairBoundsTest(void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2); /* 0x4F8640 (slot 10, ret 0x14) */
     static int32_t Field4Of(const CEcoEntry *entry);                                /* 0x4F77A0 (slot 33, ret 4) */
     static int32_t Field8Of(const CEcoEntry *entry);                                /* 0x4FBB60 (slot 32, ret 4) */
     static const uint32_t kField3FE58 = 0x3FE58;   /* dword of the object passed to slot 83 (its type is not named yet) */
@@ -94,6 +95,7 @@ bool CC_THISCALL S4R_CEcoManager_Slot5(game::ecosector::CEcoManager *self, void 
 void *CC_THISCALL S4R_CEcoManager_DeletingDtor(game::ecosector::CEcoManager *self, uint32_t flags); /* 0x4F75D0 (slot 1, ret 4) */
 bool CC_THISCALL S4R_CEcoManager_ClearPlayer(game::ecosector::CEcoManager *self, void *object, uint32_t player); /* 0x4F7B30 (slot 4, ret 8) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot34(game::ecosector::CEcoManager *self, const void *object);
+bool CC_THISCALL S4R_CEcoManager_Slot10(game::ecosector::CEcoManager *self, void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2); /* 0x4F8640 (slot 10, ret 0x14) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot31(game::ecosector::CEcoManager *self, const void *object, uint32_t offset);
 int32_t CC_THISCALL S4R_CEcoManager_Slot35(game::ecosector::CEcoManager *self, const void *object, uint32_t offset);
 int32_t CC_THISCALL S4R_CEcoManager_Slot32(game::ecosector::CEcoManager *self, const game::ecosector::CEcoEntry *entry);
