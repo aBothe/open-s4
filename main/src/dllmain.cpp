@@ -273,6 +273,7 @@
 #include "game/objects/CBuilding.hpp"
 #include "game/CMapObjectMgr.hpp"
 #include "msvc6_deque.h"
+#include "msvc6_ehvec.h"
 #include "game/CSettlerCensus.hpp"
 #include "game/garrison/CGarrisonSlot.hpp"
 #include "game/garrison/CGarrisonPlan.hpp"
@@ -2738,6 +2739,8 @@ static const hooks::Hook kHooks[] = {
     {0x004FE600, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CEcoPointerList_FindByKey, "game::ecosector::CEcoPointerList::FindByKey (0x4FE600)"},
     {0x004FE4E0, {0x53, 0x8B, 0x5C, 0x24, 0x10}, (void *)S4R_CEcoPointerList_Lookup, "game::ecosector::CEcoPointerList::Lookup (0x4FE4E0)"},
     {0x004FE580, {0x8B, 0x44, 0x24, 0x0C, 0x53}, (void *)S4R_CEcoPointerList_LookupInRange, "game::ecosector::CEcoPointerList::LookupInRange (0x4FE580)"},
+    {0x005B0286, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_EhVectorDestructorIterator, "msvc6::EhVectorDestructorIterator (0x5B0286)"},
+    {0x005B03B6, {0x55, 0x8B, 0xEC, 0x6A, 0xFF}, (void *)S4R_EhVectorConstructorIterator, "msvc6::EhVectorConstructorIterator (0x5B03B6)"},
     {0x004F6BD0, {0x8B, 0xD1, 0x57, 0x33, 0xC0}, (void *)S4R_CEcoBlockQueue_Reset, "game::ecosector::CEcoBlockQueue::Reset (0x4F6BD0)"},
     {0x004F6C70, {0x8B, 0x81, 0x08, 0x02, 0x00}, (void *)S4R_CEcoBlockQueue_IsEmpty, "game::ecosector::CEcoBlockQueue::IsEmpty (0x4F6C70)"},
     {0x004F6C00, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEcoBlockQueue_Init, "game::ecosector::CEcoBlockQueue::Init (0x4F6C00)"},
