@@ -13,6 +13,7 @@
 #include "game/ecosector/CEcoTreeNode.hpp"
 #include "game/CGameClock.hpp"
 #include "game/map/MapPosition.hpp"
+#include "game/ecosector/CEcoBlockQueue.hpp"
 
 using game::ecosector::CEcoManager;
 
@@ -549,4 +550,63 @@ void CC_THISCALL S4R_CEcoManager_Slot75(CEcoManager *, uint32_t index, int32_t *
 int32_t CC_THISCALL S4R_CEcoManager_Slot8(CEcoManager *, CEcoManager *manager, uint32_t mode, uint32_t player, game::ecosector::CEcoRecordList *records)
 {
     return CEcoManager::CollectRecords(manager, mode, player, records);
+}
+
+namespace {
+
+/* the source's owner is the dword at +4 of the object passed to slot 62; its virtual slot 61 (+0xF4) is probed */
+const uint32_t kSourceOwnerOffset = 0x4;
+const uint32_t kSourceProbeSlotIndex = 0xF4 / 4;
+
+/* the source's virtual probe (stdcall: the source, the player, x and y; the caller cleans) */
+uint32_t ProbeSource(void *source, uint32_t player, uint32_t x, uint32_t y)
+{
+    void *const vtable = *static_cast<void *const *>(source);
+    void *const probe = static_cast<void *const *>(vtable)[kSourceProbeSlotIndex];
+    return reinterpret_cast<uint32_t (CC_STDCALL *)(void *, uint32_t, uint32_t, uint32_t)>(probe)(source, player, x, y);
+}
+
+} /* namespace */
+
+/* 0x4FA350 (slot 62, stdcall: source, player and out; ret 0xC; ecx is not used). A flood fill over the cells of the source:
+   the queue (CEcoBlockQueue, a local) is reset and started from the source's owner; `out` is emptied (the original's copy
+   loop of the old elements compares a register with itself and never runs, so only end = begin takes effect). While the
+   queue has cells, the next one (x = its low byte, y = its high byte) is probed with ProbeSource; a non-zero probe probes
+   again for the value and inserts {player, value, x, y, 1} at the end of out through the original's vector insert
+   (0x4FD060, thiscall, pos, count, value; ret 0xC). The result is the element count of out (0 without storage).
+   The original's SEH frame guards only the queue, whose destructor (0x4F6BF0) is a bare ret, and there is no catch block:
+   the frame is not rebuilt. */
+int32_t CEcoManager::Slot62(void *source, uint32_t player, game::ecosector::CEcoTripleList *out)
+{
+    game::ecosector::CEcoBlockQueue queue;
+    queue.Reset();
+    out->end = out->begin;
+    queue.Init(*reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(source) + kSourceOwnerOffset));
+    while (!queue.IsEmpty()) {
+        const uint32_t cell = static_cast<uint32_t>(queue.NextCell());
+        const uint32_t x = cell & 0xFFu;
+        const uint32_t y = (cell >> 8) & 0xFFu;
+        if (ProbeSource(source, player, x, y) != 0) {
+            game::ecosector::CEcoTriple item = game::ecosector::CEcoTriple();
+            item.owner = player;
+            item.value = static_cast<uint16_t>(ProbeSource(source, player, x, y));
+            item.x = static_cast<uint16_t>(x);
+            item.y = static_cast<uint16_t>(y);
+            item.flag = 1;
+            reinterpret_cast<void (CC_THISCALL *)(game::ecosector::CEcoTripleList *, game::ecosector::CEcoTriple *, uint32_t,
+                                                  const game::ecosector::CEcoTriple *)>(0x004FD060)(out, out->end, 1u, &item);
+        }
+    }
+    if (out->begin == 0)
+        return 0;
+    return static_cast<int32_t>(out->end - out->begin);
+}
+
+int32_t CC_THISCALL S4R_CEcoManager_Slot62(game::ecosector::CEcoManager *self, void *source, uint32_t player, game::ecosector::CEcoTripleList *out)
+{
+    (void)self;
+    const int32_t count = game::ecosector::CEcoManager::Slot62(source, player, out);
+    /* the function returns the count, so the thunk keeps its own return (see the checkrets note in SKILL.md) */
+    __asm__ __volatile__("" ::: "memory");
+    return count;
 }

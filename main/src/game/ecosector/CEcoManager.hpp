@@ -13,6 +13,7 @@
 #include "game/ecosector/CEcoEntry.hpp"
 #include "game/ecosector/CEcoPointerList.hpp"
 #include "game/ecosector/CEcoRecordList.hpp"
+#include "game/ecosector/CEcoTripleList.hpp"
 
 namespace game::ecosector {
 class CEcoManager {
@@ -84,6 +85,7 @@ public:
     static int32_t WordTableMinusOne(uint32_t index);                             /* 0x4FAE50 (slot 74, ret 4) */
     static void    ByteTablePair(uint32_t index, int32_t *first, int32_t *second); /* 0x4FAE70 (slot 75, ret 0xC) */
     static CEcoPointerList *PointerListOf(const CEcoManager *manager, uint32_t player); /* the list at kDwordTable10 + player * 4 (read by slot 8) */
+    static int32_t Slot62(void *source, uint32_t player, game::ecosector::CEcoTripleList *out); /* 0x4FA350 (slot 62, ret 0xC): the flood fill into out; returns its element count */
     static int32_t CollectRecords(CEcoManager *manager, uint32_t mode, uint32_t player, CEcoRecordList *records); /* 0x4F7CB0 (slot 8, four stack arguments, ret 0x10; ecx is not read) */
 };
 }
@@ -112,6 +114,7 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot12(game::ecosector::CEcoManager *self, 
 int32_t CC_THISCALL S4R_CEcoManager_Slot73(game::ecosector::CEcoManager *self, uint32_t unused);
 int32_t CC_THISCALL S4R_CEcoManager_Slot74(game::ecosector::CEcoManager *self, uint32_t index);
 void CC_THISCALL S4R_CEcoManager_Slot75(game::ecosector::CEcoManager *self, uint32_t index, int32_t *first, int32_t *second);
+int32_t CC_THISCALL S4R_CEcoManager_Slot62(game::ecosector::CEcoManager *self, void *source, uint32_t player, game::ecosector::CEcoTripleList *out); /* 0x4FA350 (slot 62, ret 0xC) */
 void CC_THISCALL S4R_CEcoManager_DtorBody(game::ecosector::CEcoManager *self); /* 0x4F76C0 (the destructor body, ret 0) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot8(game::ecosector::CEcoManager *self, game::ecosector::CEcoManager *manager, uint32_t mode, uint32_t player, game::ecosector::CEcoRecordList *records); /* 0x4F7CB0 (slot 8, ret 0x10) */
 
