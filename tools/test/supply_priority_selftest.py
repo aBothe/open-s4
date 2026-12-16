@@ -274,6 +274,15 @@ def last_reference(m):
     return out
 
 
+def first_difference(a, b, path='result'):
+    if type(a) == type(b) and isinstance(a, (tuple, list)) and len(a) == len(b):
+        for i, (x, y) in enumerate(zip(a, b)):
+            if x != y:
+                return first_difference(x, y, '%s[%d]' % (path, i))
+    show = lambda v: hex(v) if isinstance(v, int) else repr(v)[:300]
+    return '  at %s\n  original: %s\n  rebuilt:  %s' % (path, show(a), show(b))
+
+
 def compare(name, run):
     try:
         want = run(Machine(False))
@@ -286,7 +295,7 @@ def compare(name, run):
         return False
     for a, b in zip(want, got):
         if a != b:
-            print('FAIL  %s\n  original: %r\n  rebuilt:  %r' % (name, a, b))
+            print('FAIL  %s\n%s' % (name, first_difference(a, b)))
             return False
     print('ok    %s' % name)
     return len(want) == len(got)

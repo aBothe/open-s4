@@ -20,6 +20,11 @@ struct CBuildingSupplyPriority : game::simulation::CPersistence {
     void Construct(game::simulation::TribeKind tribe);
     /* 0x488B30 (thiscall, no arguments, ret 0): the rows of the table that every tribe has */
     void InitCommon();
+    /* the tribe initializers (thiscall, no arguments, ret 0): InitCommon, then the rows of the tribe */
+    void InitRomans();    /* 0x4892A0 */
+    void InitVikings();   /* 0x489970 */
+    void InitMayans();    /* 0x48A290 */
+    void InitTrojans();   /* 0x48AAF0 */
 
     /* the map of the base (+4), as the map of maps it is in this class */
     CSupplyKindTable &Table() { return *reinterpret_cast<CSupplyKindTable *>(&map); }
