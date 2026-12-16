@@ -322,6 +322,17 @@ uint32_t CAITaskForce::AddCandidate(uint32_t id, uint32_t mode) {
     return reinterpret_cast<AddChildSlotFn>(VFUNC(this, 5))(this, member, mode);
 }
 
+/* 0x514910 (thiscall, one stack argument (the id), ret 4): the object of the id (0x508400, cdecl, flag 0) is removed
+   through the vtable slot 6 (RemoveChild); no object: returns 2. */
+uint32_t CAITaskForce::RemoveCandidate(uint32_t id) {
+    using LookupFn = void *(CC_CDECL *)(uint32_t, uint32_t);
+    uint8_t *member = static_cast<uint8_t *>(reinterpret_cast<LookupFn>(0x00508400)(id, 0));
+    if (!member)
+        return 2;
+    using RemoveChildSlotFn = uint32_t (CC_THISCALL *)(CAITaskForce *, uint8_t *);
+    return reinterpret_cast<RemoveChildSlotFn>(VFUNC(this, 6))(this, member);
+}
+
 } /* namespace game::ai::taskforce */
 
 using game::ai::taskforce::CAITaskForce;
@@ -450,6 +461,11 @@ uint32_t CC_THISCALL S4R_CAITaskForce_AddChild(CAITaskForce *self, uint8_t *memb
 /* 0x514870 (thiscall, two stack arguments, ret 8) */
 uint32_t CC_THISCALL S4R_CAITaskForce_AddCandidate(CAITaskForce *self, uint32_t id, uint32_t mode) {
     return self->AddCandidate(id, mode);
+}
+
+/* 0x514910 (thiscall, one stack argument, ret 4) */
+uint32_t CC_THISCALL S4R_CAITaskForce_RemoveCandidate(CAITaskForce *self, uint32_t id) {
+    return self->RemoveCandidate(id);
 }
 
 /* 0x514940 (slot 7) */

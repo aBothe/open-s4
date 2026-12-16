@@ -2901,6 +2901,7 @@ static const hooks::Hook kHooks[] = {
     {0x005148A0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CAITaskForce_RemoveChild, "taskforce::CAITaskForce::RemoveChild"},
     {0x005147B0, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CAITaskForce_AddChild, "taskforce::CAITaskForce::AddChild (slot 5 at 0x5147B0)"},
     {0x00514870, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAITaskForce_AddCandidate, "taskforce::CAITaskForce::AddCandidate (0x514870)"},
+    {0x00514910, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAITaskForce_RemoveCandidate, "taskforce::CAITaskForce::RemoveCandidate (0x514910)"},
     {0x00514940, {0x8B, 0x41, 0x10, 0x56, 0x33}, (void *)S4R_CAITaskForce_ClearChildren, "taskforce::CAITaskForce::ClearChildren"},
     {0x0050CB00, {0x32, 0xC0, 0xC2, 0x0C, 0x00}, (void *)S4R_CAITaskForce_Slot8, "taskforce::CAITaskForce::Slot8 (0x50CB00)"},
     {0x0050CB10, {0xB0, 0x01, 0xC2, 0x04, 0x00}, (void *)S4R_CAITaskForce_Slot9, "taskforce::CAITaskForce::Slot9 (0x50CB10)"},

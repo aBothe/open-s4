@@ -17,7 +17,7 @@
  *      the player at 0x807724, and pass the nibble test). A found cell, or the owner's own position when no cell is found,
  *      gets the object created (0x5085F0), and the candidate counts as used.
  *
- * Boundary (kept as calls to the originals): 0x514910, 0x5085F0. The candidate call 0x514870 is rebuilt as CAITaskForce::AddCandidate and reached at its address. The record fill 0x5055D0 is rebuilt
+ * Boundary (kept as calls to the originals): 0x5085F0. The owner call 0x514910 and the candidate call 0x514870 are rebuilt as CAITaskForce::RemoveCandidate and AddCandidate, reached at their addresses. The record fill 0x5055D0 is rebuilt
  * as CAIAgentGeologists::FillRecord, the cell step 0x505620 as CAIAgentGeologists::NextCell.
  * Rebuilt leaves used: game::ai::ObjectWordC, ObjectListKindIs11, ObjectPackedPosition, MapCellRecordLow, MapCellRecordNibble,
  * MapCellIsRock.
