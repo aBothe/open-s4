@@ -257,6 +257,20 @@ void game::simulation::CVehicle::NoOpSlot30(uint32_t unusedA)
     (void)unusedA;
 }
 
+/* 0x469DB0 (see CVehicle.hpp): an empty body; both arguments are ignored */
+void game::simulation::CVehicle::NoOpSlot34(uint32_t unusedA, uint32_t unusedB)
+{
+    (void)unusedA;
+    (void)unusedB;
+}
+
+/* 0x469DA0 (see CVehicle.hpp): an empty body; both arguments are ignored */
+void game::simulation::CVehicle::NoOpSlot33(uint32_t unusedA, uint32_t unusedB)
+{
+    (void)unusedA;
+    (void)unusedB;
+}
+
 /* 0x469D90 (see CVehicle.hpp): an empty body; the argument is ignored */
 void game::simulation::CVehicle::NoOpSlot32(uint32_t unusedA)
 {
@@ -607,6 +621,18 @@ void CC_THISCALL S4R_CVehicle_NoOpSlot31(game::simulation::CVehicle *self, uint3
 void CC_THISCALL S4R_CVehicle_NoOpSlot32(game::simulation::CVehicle *self, uint32_t unusedA)
 {
     self->NoOpSlot32(unusedA);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CVehicle_NoOpSlot33(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB)
+{
+    self->NoOpSlot33(unusedA, unusedB);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CVehicle_NoOpSlot34(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB)
+{
+    self->NoOpSlot34(unusedA, unusedB);
     S4R_NO_TAIL_JUMP();
 }
 

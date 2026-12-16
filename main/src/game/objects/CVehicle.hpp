@@ -107,6 +107,12 @@ public:
     /* 0x469D90 (thiscall, one stack argument; ret 4): virtual slot 32 of CVehicle. The body is empty: the argument is not read
        and nothing changes. The name only says it is a no-op; the slot's purpose is not known. */
     void NoOpSlot32(uint32_t unusedA);
+    /* 0x469DA0 (thiscall, two stack arguments; ret 8): virtual slot 33 of CVehicle. The body is empty: the arguments are not read
+       and nothing changes. The name only says it is a no-op; the slot's purpose is not known. */
+    void NoOpSlot33(uint32_t unusedA, uint32_t unusedB);
+    /* 0x469DB0 (thiscall, two stack arguments; ret 8): virtual slot 34 of CVehicle. The body is empty: the arguments are not read
+       and nothing changes. The name only says it is a no-op; the slot's purpose is not known. */
+    void NoOpSlot34(uint32_t unusedA, uint32_t unusedB);
 
     /* 0x46A0E0 (thiscall; ret 4): turns the heading (+0x44) toward the argument. A zero difference clears the distance
        (+0x65) and returns 0. Otherwise the heading is set to the low byte of the argument, the turn direction (clockwise
@@ -189,6 +195,8 @@ int CC_THISCALL S4R_CVehicle_GetPositionPacked(game::simulation::CVehicle *self,
 void CC_THISCALL S4R_CVehicle_NoOpSlot30(game::simulation::CVehicle *self, uint32_t unusedA);
 void CC_THISCALL S4R_CVehicle_NoOpSlot31(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
 void CC_THISCALL S4R_CVehicle_NoOpSlot32(game::simulation::CVehicle *self, uint32_t unusedA);
+void CC_THISCALL S4R_CVehicle_NoOpSlot33(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
+void CC_THISCALL S4R_CVehicle_NoOpSlot34(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
 unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, unsigned bits);
 unsigned CC_THISCALL S4R_CVehicle_ClearFlags6E(game::simulation::CVehicle *self, unsigned bits);
 bool CC_THISCALL S4R_CVehicle_TestKindAndFlag2000000(game::simulation::CVehicle *self);
