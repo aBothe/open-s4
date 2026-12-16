@@ -239,6 +239,18 @@ uint32_t CEcoManager::SetWord20OfIndexedEntry(int32_t value)
         const_cast<uint8_t *>(IndexedEntry()), 1, value - static_cast<int32_t>(current));
 }
 
+/* 0x4F87A0 (slot 12, ret 0xC): the cell at (x, y) is index width * y + x (unsigned) of the word grid whose pointer is at 0x681E08;
+   a nonzero id there returns the result of the cdecl helper 0x402D90 (the object of that id, or 0), and a zero id returns 0. */
+uint32_t CEcoManager::ObjectAtCell(uint32_t unusedArg, int32_t x, int32_t y)
+{
+    const uint32_t index = *reinterpret_cast<const uint32_t *>(kMapWidth) * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
+    const uint16_t *grid = *reinterpret_cast<const uint16_t *const *>(kCellIdGrid);
+    const uint32_t id = grid[index];
+    if (id == 0)
+        return 0;
+    return reinterpret_cast<uint32_t (CC_CDECL *)(uint32_t)>(kObjectOfId)(id);
+}
+
 /* 0x4F87E0 (slot 13, ret 0x10): the object table entry for id; when the object exists, its byte +0x0A is 8 and dword +0x14 has
    bit 0x4000000 clear, the low word of its packed position (dword +0x18) goes to *x and the high word, arithmetic-shifted, to *y and
    the result is 1. Otherwise both outputs are 0 and the result is 0. */
@@ -455,6 +467,12 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot80(CEcoManager *self, int32_t value)
 uint32_t CC_THISCALL S4R_CEcoManager_Slot78(CEcoManager *self, int32_t value)
 {
     return self->SetWord20OfIndexedEntry(value);
+}
+
+/* 0x4F87A0 (slot 12) */
+uint32_t CC_THISCALL S4R_CEcoManager_Slot12(CEcoManager *self, uint32_t unusedArg, int32_t x, int32_t y)
+{
+    return CEcoManager::ObjectAtCell(unusedArg, x, y);
 }
 
 /* 0x4F87E0 (slot 13) */
