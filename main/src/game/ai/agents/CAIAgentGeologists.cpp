@@ -17,7 +17,7 @@
  *      the player at 0x807724, and pass the nibble test). A found cell, or the owner's own position when no cell is found,
  *      gets the object created (0x5085F0), and the candidate counts as used.
  *
- * Boundary (kept as calls to the originals): 0x5085F0. The owner call 0x514910 and the candidate call 0x514870 are rebuilt as CAITaskForce::RemoveCandidate and AddCandidate, reached at their addresses. The record fill 0x5055D0 is rebuilt
+ * Boundary: the object creation 0x5085F0 is game::ai::PostPlaceEvent (rebuilt). The owner call 0x514910 and the candidate call 0x514870 are rebuilt as CAITaskForce::RemoveCandidate and AddCandidate, reached at their addresses. The record fill 0x5055D0 is rebuilt
  * as CAIAgentGeologists::FillRecord, the cell step 0x505620 as CAIAgentGeologists::NextCell.
  * Rebuilt leaves used: game::ai::ObjectWordC, ObjectListKindIs11, ObjectPackedPosition, MapCellRecordLow, MapCellRecordNibble,
  * MapCellIsRock.
@@ -48,7 +48,6 @@ constexpr uint32_t kCellDyTable = 0x0066E6ED;
 /* boundary calls: the originals, with their conventions (thiscall with ecx = the object; the stack arguments as the listing) */
 #define FUN_00514910_Owner ((uint32_t (CC_THISCALL *)(void *owner, uint32_t id))0x00514910)
 #define FUN_00514870_Candidate ((uint32_t (CC_THISCALL *)(void *list, uint32_t id, uint32_t arg))0x00514870)
-#define FUN_005085F0_Create ((void (CC_CDECL *)(uint32_t id, uint32_t x, uint32_t y, uint32_t flag))0x005085F0)
 
 /* the game's map stride (the cell index is y * stride + x) and the game time */
 uint8_t *Ptr(uint8_t *base, uint32_t offset)
@@ -159,7 +158,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
                 uint32_t y1 = 0;
                 if (!NextCell(&rec, &x1, &y1)) {
                     /* no cell found: the owner's own position, flag 0 */
-                    FUN_005085F0_Create(id, Dword(owner, 0xF8), Dword(owner, 0xFC), 0);
+                    game::ai::PostPlaceEvent(id, Dword(owner, 0xF8), Dword(owner, 0xFC), 0);
                     created = true;
                     break;
                 }
@@ -169,7 +168,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
                 if (game::ai::MapCellRecordLow(cell) == T) {
                     uint32_t n = game::ai::MapCellRecordNibble(cell);
                     if ((T & ((1u << n) >> 1)) == 0) {
-                        FUN_005085F0_Create(id, x1, y1, 1);
+                        game::ai::PostPlaceEvent(id, x1, y1, 1);
                         created = true;
                         break;
                     }
@@ -187,7 +186,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
                         continue;
                     uint32_t n2 = game::ai::MapCellRecordNibble(c2);
                     if ((T & ((1u << n2) >> 1)) == 0) {
-                        FUN_005085F0_Create(id, x, y1, 1);
+                        game::ai::PostPlaceEvent(id, x, y1, 1);
                         found = true;
                         break;
                     }

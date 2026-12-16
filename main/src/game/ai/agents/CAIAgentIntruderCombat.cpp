@@ -42,7 +42,6 @@ using game::ai::agents::CAIAgentIntruderCombat;
 /* the original's functions called by the rebuilt code (not rebuilt; the argument order is the stack order of the call) */
 #define FUN_005082F0_IsEntry     ((bool (CC_CDECL *)(uint32_t id))0x005082F0)
 #define FUN_0051DD10_Check       ((int32_t (CC_CDECL *)(uint32_t playerId, int32_t x, int32_t y))0x0051DD10)
-#define FUN_005085F0_Place       ((void (CC_CDECL *)(uint32_t id, int32_t x, int32_t y, uint32_t flag))0x005085F0)
 #define FUN_005080A0_Dist        ((int32_t (CC_CDECL *)(int32_t dx, int32_t dy))0x005080A0)
 #define FUN_00508400_Lookup      ((void *(CC_CDECL *)(uint32_t id, uint32_t flag))0x00508400)  /* the object of an id (0x738A4C) */
 #define FUN_00514870_SlotAdd     ((void (CC_THISCALL *)(void *slots, uint32_t id, uint32_t mode))0x00514870)
@@ -199,7 +198,7 @@ void CAIAgentIntruderCombat::SendToFreePlace(uint32_t id)
         x = found & 0xFFFF;
         y = static_cast<int32_t>(found) >> 16;
     }
-    FUN_005085F0_Place(id, static_cast<int32_t>(x), y, 0);
+    game::ai::PostPlaceEvent(id, static_cast<int32_t>(x), y, 0);
 }
 } /* namespace game::ai::agents */
 
@@ -327,7 +326,7 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
                 void *target = FUN_00508400_Lookup(updateId, 0);
                 if (target) {
                     AIField<uint16_t>(target, 2) = static_cast<uint16_t>(unitId);
-                    FUN_005085F0_Place(updateId, x, y, 1);
+                    game::ai::PostPlaceEvent(updateId, x, y, 1);
                 }
             }
         }
@@ -366,7 +365,7 @@ uint32_t CAIAgentIntruderCombat::Tick(uint32_t arg1, uint32_t arg2)
             int32_t x = pos.X();
             int32_t y = pos.Y();
             if (FUN_0051DD10_Check(playerId, x, y) >= 0) {
-                FUN_005085F0_Place(entry->id, x, y, 1);
+                game::ai::PostPlaceEvent(entry->id, x, y, 1);
                 handled = true;
             }
         }

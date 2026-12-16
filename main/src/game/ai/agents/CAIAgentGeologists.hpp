@@ -2,7 +2,7 @@
    the geologist agent of a player's AI, which sends its geologists to the mountain cells of the owner's territory.
    Rebuilt: the tick (slot 1, 0x505810), the record fill FillRecord (0x5055D0) and the cell step NextCell (0x505620). Not rebuilt
    yet: the constructor, the deleting destructor (slot 0, 0x512C30) and the owner-side helpers the tick calls (0x514910,
-   0x514870, 0x5085F0), which are kept as calls to the originals.
+   0x514870), which are kept as calls to the originals; 0x5085F0 is game::ai::PostPlaceEvent.
    Namespace game::ai. */
 #ifndef S4R_CAIAGENTGEOLOGISTS_HPP
 #define S4R_CAIAGENTGEOLOGISTS_HPP

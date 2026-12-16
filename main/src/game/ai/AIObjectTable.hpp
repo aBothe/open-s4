@@ -25,6 +25,10 @@ uint32_t BuildingWord2AOrZero(uint32_t id);
 bool ObjectKindNibbleFlagged(uint32_t id, uint32_t kind);
 /* 0x508390 (cdecl, one id, plain ret): field14 (+0x14) of the object; no check of the object pointer (see BUGS.md) */
 uint32_t ObjectField14(uint32_t id);
+/* 0x5085F0 (cdecl, four arguments: the id, x, y, flag): the object of the id, cast to IMovingEntity (nothing when the cast
+   fails), gets a CEntityEvent {vtable 0x5C2524, event 0x11, type 0xD, data0 4 when the flag's low byte is 0 else 0, data1
+   (y << 16) + x, data2 0} through its vtable slot 20. The meaning of the event (placing a unit) is a guess from the callers. */
+void PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag);
 }
 
 /* hook entry point (cdecl; the rebuilt code of AIObjectTable.cpp) */
@@ -36,6 +40,7 @@ uint32_t CC_CDECL S4R_AIObjectTable_KindNibble(uint32_t id);      /* 0x5084C0 */
 uint32_t CC_CDECL S4R_AIObjectTable_BuildingWord2A(uint32_t id);  /* 0x5089A0 */
 bool CC_CDECL S4R_AIObjectTable_KindNibbleFlagged(uint32_t id, uint32_t kind); /* 0x508360 */
 uint32_t CC_CDECL S4R_AIObjectTable_Field14(uint32_t id);         /* 0x508390 */
+void CC_CDECL S4R_AIObjectTable_PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag); /* 0x5085F0 */
 
 uint32_t CC_CDECL S4R_AIObjectTable_Dword4C_508AB0(uint32_t id);  /* 0x508AB0 */
 #endif

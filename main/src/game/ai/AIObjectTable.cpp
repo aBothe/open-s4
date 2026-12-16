@@ -12,6 +12,8 @@
 #include "s4.h"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/CObjectList.hpp"
+#include "game/CEntityEvent.hpp"
+#include "game/EntityConstants.hpp"
 
 using game::simulation::CObjectList;
 
@@ -80,6 +82,34 @@ uint32_t ObjectField14(uint32_t id)
     return static_cast<uint32_t>(CObjectList::Instance()[id]->field14);
 }
 
+/* the original's __RTDynamicCast import and the type descriptors of 0x5085F0: the object table entry, cast from IEntity
+   to IMovingEntity */
+#define PLACE_RTDYNAMICCAST ((void *(CC_CDECL *)(void *, long, const void *, const void *, int))0x005B03B0)
+#define PLACE_TD_IENTITY ((const void *)0x00626AD8)
+#define PLACE_TD_IMOVINGENTITY ((const void *)0x00626D00)
+/* the vtable slot that takes a CEntityEvent (IMovingEntity, the slot 0x50 of the original) */
+#define PLACE_ENTITY_EVENT_SLOT 20
+
+/* 0x5085F0 (cdecl, four arguments: the id, x, y, flag): the object of the id, cast to IMovingEntity (nothing when the cast
+   fails), gets a CEntityEvent {vtable 0x5C2524, event 0x11, type 0xD, data0 4 when the flag's low byte is 0 else 0, data1
+   (y << 16) + x, data2 0} through its vtable slot 20. The original's FS-based SEH frame is not reproduced: the body has no
+   destructor call. */
+void PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
+{
+    void *entity = PLACE_RTDYNAMICCAST(CObjectList::Instance()[id], 0, PLACE_TD_IENTITY, PLACE_TD_IMOVINGENTITY, 0);
+    if (entity == nullptr) {
+        return;
+    }
+    game::simulation::CEntityEvent ev;
+    ev.vtbl = ENTITY_EVENT_VTBL;
+    ev.event = 0x11;
+    ev.type = 0xD;
+    ev.data0 = (flag & 0xFFu) != 0 ? 0 : 4;
+    ev.data1 = static_cast<int>((y << 16) + x);
+    ev.data2 = 0;
+    reinterpret_cast<void(CC_THISCALL *)(void *, game::simulation::CEntityEvent *)>(VFUNC(entity, PLACE_ENTITY_EVENT_SLOT))(entity, &ev);
+}
+
 } /* namespace game::ai */
 
 uint32_t CC_CDECL S4R_AIObjectTable_KindNibble(uint32_t id)
@@ -120,6 +150,12 @@ uint32_t CC_CDECL S4R_AIObjectTable_PackedPosition(uint32_t id)
 uint32_t CC_CDECL S4R_AIObjectTable_Dword4(int32_t id)
 {
     return game::ai::ObjectDword4(id);
+}
+
+/* 0x5085F0 (cdecl, four arguments, plain ret) */
+void CC_CDECL S4R_AIObjectTable_PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
+{
+    game::ai::PostPlaceEvent(id, x, y, flag);
 }
 
 /* 0x508AB0 (cdecl, one argument, plain ret): the dword at +0x4C of object id when its type byte (+0xA) is 8, else -1 (also -1
