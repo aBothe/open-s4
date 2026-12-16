@@ -135,7 +135,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CGameChunkGeneral | 5D91B0 | declared only | game/savegame/CGameChunkGeneral.hpp | 0 |
 | CGameHost | 603F64 | covered (declared, hooked) | game/net/CGameHost.hpp | 5 |
 | CGameScriptManager | 5CC810 | covered (declared, hooked) | game/script/CGameScriptManager.hpp | 13 |
-| CGameState | 5D816C | declared only | game/states/CGameState.hpp | 0 |
+| CGameState | 5D816C | covered (declared, hooked) | game/states/CGameState.hpp | 2 |
 | CGameStateEventHandle | 5DC640 | not declared |  | 0 |
 | CGardenerRole | 5C72C8 | covered (declared, hooked) | game/roles/settlers/CGardenerRole.hpp | 8 |
 | CGatherBuildingRole | 5C4D28 | covered (declared, hooked) | game/roles/buildings/CGatherBuildingRole.hpp | 11 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 256, declared only 12, not declared 70, of 338 distinct names.
+Totals: covered 257, declared only 11, not declared 70, of 338 distinct names.

@@ -40,4 +40,9 @@ public:
     bool CC_THISCALL S4R_##C##_HandleEvent(C *self, const engine::CEvn_Event *ev) { return self->C::HandleEvent(ev); } \
     void CC_THISCALL S4R_##C##_Open(C *self) { self->C::Open(); }
 
+/* hook entry for the base virtual CGameState::Run (0x4BCA10, slot 1; thiscall, no arguments) */
+bool CC_THISCALL S4R_CGameState_Run(game::states::CGameState *self);
+/* hook entry for the base virtual CGameState::HandleEvent (0x4BCA20, slot 2; thiscall, one argument, ret 4) */
+bool CC_THISCALL S4R_CGameState_HandleEvent(game::states::CGameState *self, const engine::CEvn_Event *ev);
+
 #endif
