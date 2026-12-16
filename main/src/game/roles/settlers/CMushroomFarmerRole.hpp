@@ -20,6 +20,9 @@ namespace settlers {
 
 class CMushroomFarmerRole : public ISettlerRole {
 public:
+    /* 0x450580 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x629F40 (not named yet) */
+    int32_t ReturnGlobal629F40();
+
     /* 0x450550 (thiscall, no arguments; ret 0; returns this): the factory's constructor (type 0xF). The ISettlerRole
        constructor 0x4586C0, then the vtable 0x5C7B54 and the dword +0x2C cleared */
     CMushroomFarmerRole *Construct();
@@ -56,5 +59,6 @@ void CC_THISCALL S4R_CMushroomFarmerRole_QueueStep(game::roles::settlers::CMushr
 uint8_t CC_THISCALL S4R_CMushroomFarmerRole_Release(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler, int value);
 int CC_THISCALL S4R_CMushroomFarmerRole_TypeId(game::roles::settlers::CMushroomFarmerRole *self);
 void CC_THISCALL S4R_CMushroomFarmerRole_WorkStep(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler);
+int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnGlobal629F40(game::roles::settlers::CMushroomFarmerRole *self);
 
 #endif

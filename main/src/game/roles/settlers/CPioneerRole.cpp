@@ -327,3 +327,16 @@ int32_t CC_THISCALL S4R_CPioneerRole_ReturnEleven(game::roles::settlers::CPionee
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x450E30 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x629FC4 */
+int32_t game::roles::settlers::CPioneerRole::ReturnGlobal629FC4()
+{
+    return GAME_VAR(int32_t, 0x00629FC4);
+}
+
+int32_t CC_THISCALL S4R_CPioneerRole_ReturnGlobal629FC4(game::roles::settlers::CPioneerRole *self)
+{
+    const int32_t result = self->ReturnGlobal629FC4();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
