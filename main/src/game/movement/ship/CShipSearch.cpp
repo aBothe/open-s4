@@ -47,14 +47,16 @@ int CShipSearch::RegisterAndMark(game::map::MapPosition cell)
     return 1;
 }
 
-/* 0x526DC0 */
-bool CShipSearch::RemoveAndRegister(game::map::MapPosition cell)
+/* 0x526DC0 (cdecl, two arguments: to, from; the caller pops 8): RemoveAndRecompute(from), then RegisterAndMark(to);
+   when that fails and the removal succeeded, RegisterAndMark(from) restores the old cell. Returns true when the
+   registration of to succeeded. The name is a guess. */
+bool CShipSearch::RemoveAndRegister(game::map::MapPosition to, game::map::MapPosition from)
 {
-    const int removed = RemoveAndRecompute(cell);
-    if (RegisterAndMark(cell))
+    const int removed = RemoveAndRecompute(from);
+    if (RegisterAndMark(to))
         return true;
     if (removed)
-        RegisterAndMark(cell);
+        RegisterAndMark(from);
     return false;
 }
 
@@ -85,7 +87,7 @@ int CC_CDECL S4R_ShipSearch_RegisterAndMark(uint32_t cell)
 {
     return game::movement::ship::CShipSearch::RegisterAndMark(game::map::MapPosition(cell));
 }
-int CC_CDECL S4R_ShipSearch_RemoveAndRegister(uint32_t cell)
+int CC_CDECL S4R_ShipSearch_RemoveAndRegister(uint32_t to, uint32_t from)
 {
-    return game::movement::ship::CShipSearch::RemoveAndRegister(game::map::MapPosition(cell)) ? 1 : 0;
+    return game::movement::ship::CShipSearch::RemoveAndRegister(game::map::MapPosition(to), game::map::MapPosition(from)) ? 1 : 0;
 }
