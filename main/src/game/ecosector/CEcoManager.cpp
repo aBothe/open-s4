@@ -1,6 +1,6 @@
 /**
  * @file CEcoManager.cpp
- * @brief CEcoManager (namespace game::ecosector): the vtable slots 0, 3, 31 to 35 and 73 to 75 that do not use `this`.
+ * @brief CEcoManager (namespace game::ecosector): the vtable slots 0, 3, 5, 31 to 35 and 73 to 75 that do not use `this`.
  */
 
 /*
@@ -63,6 +63,18 @@ uint32_t CEcoManager::Slot3(void *object, uint32_t player)
     }
     callSlot4();
     return 1;
+}
+
+/* 0x4F7C80 (slot 5, ret 0xC): the object, the player and one argument (stdcall; ecx is not used). The player's dword (the
+   table at +0x10, see Slot3) is zero: the result is true. Otherwise the dword is the this of the helper 0x4FE360
+   (thiscall, the argument), whose bool is the result. */
+bool CEcoManager::Slot5(void *object, uint32_t player, uint32_t arg)
+{
+    const uint32_t value = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kDwordTable10 + player * 4u);
+    if (value == 0)
+        return true;
+    return reinterpret_cast<bool (CC_THISCALL *)(void *, uint32_t)>(0x004FE360)(
+        reinterpret_cast<void *>(static_cast<uintptr_t>(value)), arg);
 }
 
 /* 0x4F7790 (slot 0): mov eax, 2; ret 4 */
@@ -155,6 +167,13 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot31(CEcoManager *, const void *object, ui
 int32_t CC_THISCALL S4R_CEcoManager_Slot35(CEcoManager *, const void *object, uint32_t offset)
 {
     return CEcoManager::Lookup83(object, offset, kLookupTable848Slot35);
+}
+
+bool CC_THISCALL S4R_CEcoManager_Slot5(CEcoManager *, void *object, uint32_t player, uint32_t arg)
+{
+    const bool r = CEcoManager::Slot5(object, player, arg);
+    __asm__ __volatile__("" ::: "memory");   /* keeps the ret 0xC here (no tail jump to Slot5) */
+    return r;
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot3(CEcoManager *, void *object, uint32_t player)

@@ -2701,6 +2701,7 @@ static const hooks::Hook kHooks[] = {
     /* CEcoManager (vtable 0x5F5264): the slots that do not use the object: 0, 31 to 35 and 73 to 75; the others stay original */
     {0x004F7790, {0xB8, 0x02, 0x00, 0x00, 0x00}, (void *)S4R_CEcoManager_Slot0, "game::ecosector::CEcoManager (slot 0)"},
     {0x004F77B0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CEcoManager_Slot3, "game::ecosector::CEcoManager (slot 3)"},
+    {0x004F7C80, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoManager_Slot5, "game::ecosector::CEcoManager (slot 5)"},
     {0x004F77A0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoManager_Slot33, "game::ecosector::CEcoManager (slot 33)"},
     {0x004F9140, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CEcoManager_Slot34, "game::ecosector::CEcoManager (slot 34)"},
     {0x004F9100, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CEcoManager_Slot31, "game::ecosector::CEcoManager (slot 31)"},
