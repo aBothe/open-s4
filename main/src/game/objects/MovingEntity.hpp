@@ -27,6 +27,9 @@ public:
     void NoOp4d(int unused);                            /* 0x40D740, slot 27 (HandleEvent: the default takes the event and does nothing) */
     /* 0x479FD0 (thiscall, two arguments: pos, flags; ret 8): the goal of the walker at +0x54, through its virtual slot 2 */
     void WalkTo(int pos, int flags);
+    /* 0x47A040 (thiscall, one argument; ret 4): the walker at +0x54 gets the argument through its virtual slot 6 (the walker's
+       function is not documented; the name is a guess). Not checked for NULL, as in the original. */
+    void WalkerSlot6(int arg);
     /* 0x479EC0 (thiscall, one argument: the stream; ret 4; slot 1 of the vtable, the object's Save): the moving record.
        The base record (0x470B10, not rebuilt) first, then ' ' 1 ' ', then the fields as ' ' value ' ': the heading (signed byte
        +0x44), the byte +0x45, the action (byte +0x46), the dword +0x4C, and whether the walker +0x54 is set; the walker's
@@ -92,6 +95,7 @@ game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_ScalarDeleting(game
 void CC_THISCALL S4R_MovingEntity_SetTaskList(game::simulation::MovingEntity *self, game::simulation::EntityTaskList *list, int unused);
 void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, int unused);
 void CC_THISCALL S4R_MovingEntity_WalkTo(game::simulation::MovingEntity *self, int pos, int flags);
+void CC_THISCALL S4R_MovingEntity_WalkerSlot6(game::simulation::MovingEntity *self, int arg);
 void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, msvc6::OStream *stream);
 void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, msvc6::OStream *stream);
 void CC_THISCALL S4R_MovingEntity_RegisterLogicUpdate(game::simulation::MovingEntity *self, unsigned arg);

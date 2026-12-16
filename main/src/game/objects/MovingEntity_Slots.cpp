@@ -65,6 +65,15 @@ void MovingEntity::WalkTo(int pos, int flags)
     S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function (no tail jump; the callee pops its own two arguments) */
 }
 
+/* 0x47A040 (thiscall, one argument; ret 4): the walker at +0x54 gets the argument through its virtual slot 6 (the name is a
+   guess). The walker is not checked for NULL, as in the original. */
+void MovingEntity::WalkerSlot6(int arg)
+{
+    game::movement::CWalking *w = walker;
+    ((void (CC_THISCALL *)(void *, int))VFUNC(w, 6))(w, arg);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+}
+
 /* 0x40D740 (thiscall, one argument; ret 4): virtual slot 27. Nothing (a stub shared with other vtables) */
 void MovingEntity::NoOp4d(int unused)
 {
@@ -77,6 +86,13 @@ void MovingEntity::NoOp4d(int unused)
 void CC_THISCALL S4R_MovingEntity_WalkTo(game::simulation::MovingEntity *self, int pos, int flags)
 {
     self->WalkTo(pos, flags);
+}
+
+/* the hook entry of MovingEntity::WalkerSlot6 (0x47A040) */
+void CC_THISCALL S4R_MovingEntity_WalkerSlot6(game::simulation::MovingEntity *self, int arg)
+{
+    self->WalkerSlot6(arg);
+    S4R_NO_TAIL_JUMP();
 }
 
 /* the hook entries (thiscall) */

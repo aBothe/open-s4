@@ -51,6 +51,7 @@
 #include "game/KeyPairList.hpp"
 #include "game/ObjectTaskDispatch.hpp"
 #include "game/OwnerNotify.hpp"
+#include "resources/CGfxManager.hpp"
 
 namespace game::simulation {
 
@@ -668,6 +669,25 @@ void CCart::ReleaseGarrisonSlotAndNotify(uint32_t id)
     NotifyObjectReleased(id);
 }
 
+/* 0x460D70 (thiscall, no arguments; ret 0): virtual slot 46 of CCart; see CCart.hpp. */
+void CCart::DrawSprite()
+{
+    const uint8_t *self = reinterpret_cast<const uint8_t *>(this);
+    const uint8_t a = static_cast<uint8_t>(self[0x20] & 0x0Fu);
+    const uint8_t *type = static_cast<const uint8_t *>(typeData);
+    const uint8_t *entry = reinterpret_cast<const uint8_t *>(uintptr_t(0x005CA870)) + 20u * (self[0x66] & 0x7Fu);
+    const uint32_t word0 = *reinterpret_cast<const uint32_t *>(entry);
+    const uint32_t dir = *reinterpret_cast<const uint32_t *>(entry + 4);
+    const uint32_t frame = *reinterpret_cast<const uint32_t *>(entry + 8);
+    uint32_t job = (word0 == 0) ? *reinterpret_cast<const uint32_t *>(type + 0x1C)
+                                : *reinterpret_cast<const uint32_t *>(type + 0x20) + word0 - 1u;
+    if (!HasWork())
+        job += (word0 == 0) ? 1u : 8u;
+    resources::CGfxManager *gfx = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C));
+    S4R_GfxGetImage30(gfx, reinterpret_cast<uintptr_t *>(uintptr_t(0x00732C98)), a, job, static_cast<int>(dir), frame, 0u, 0);
+    GAME_VAR(uint32_t, 0x00732CA4) = 0;
+}
+
 /* 0x46AA40 (thiscall, one argument: the object id; ret 4): see CCart.hpp. */
 void CCart::NotifyObjectReleased(uint32_t id)
 {
@@ -1275,5 +1295,11 @@ CC_THISCALL void S4R_CCart_ApplyCurrentRecord(game::simulation::CCart *self)
 CC_THISCALL void S4R_CCart_NotifyObjectReleased(game::simulation::CCart *self, uint32_t id)
 {
     self->NotifyObjectReleased(id);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_DrawSprite(game::simulation::CCart *self)
+{
+    self->DrawSprite();
     S4R_NO_TAIL_JUMP();
 }

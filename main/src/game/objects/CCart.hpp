@@ -68,6 +68,13 @@ public:
        the list at +0x98 through 0x47A140) with the id, then virtual slot 48 (+0xC0) with the id. The name is a guess. */
     void NotifyObjectReleased(uint32_t id);
 
+    /* 0x460D70 (thiscall, no arguments; ret 0): virtual slot 46 of CCart. Draws the cart's sprite. The table at 0x5CA870 (20-byte
+       entries, indexed by the heading byte +0x66 & 0x7F) gives a word (zero: the job is the type's dword +0x1C, otherwise the type's
+       dword +0x20 plus the word minus 1), a direction and a frame. When HasWork is false the job grows by 1 (by 8 for a set word).
+       GfxGetImage30 (0x586600, rebuilt) then draws from the graphics manager at 0xA32A1C into 0x732C98 with the area's 0 arguments,
+       and the dword at 0x732CA4 is cleared. The name is a guess. */
+    void DrawSprite();
+
     /* 0x461220 (thiscall, one argument: the amount; ret 4). Virtual slot 8 of CCart. */
     void TakeDamage(int amount);
 
@@ -305,5 +312,6 @@ bool CC_THISCALL S4R_CCart_CountersWithinLimits(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ReleaseGarrisonSlotAndNotify(game::simulation::CCart *self, uint32_t id);
 void CC_THISCALL S4R_CCart_ApplyCurrentRecord(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_NotifyObjectReleased(game::simulation::CCart *self, uint32_t id);
+void CC_THISCALL S4R_CCart_DrawSprite(game::simulation::CCart *self);
 
 #endif
