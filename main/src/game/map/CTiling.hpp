@@ -48,6 +48,9 @@ public:
     /* 0x522DC0 (thiscall, one argument, ret 4; vtable slot 10): the int32 at the table 0x8F3E0C indexed by the argument when
        the argument is below 0x4000 (as unsigned), returned when it is negative, else 0; 0 for an argument of 0x4000 or more */
     int32_t NegativeOrZeroTable8F3E0C(int32_t index);
+
+    /* 0x522F20 (thiscall, no arguments; ret 0; virtual slot 14): returns the global at 0x009A40FC (not named yet) */
+    int32_t ReturnGlobal9A40FC();
 };
 
 } /* namespace game::map */
@@ -55,5 +58,6 @@ public:
 /* the hook entries (thiscall) */
 int32_t CC_THISCALL S4R_CTiling_ClampedTable849D34(game::map::CTiling *self, int32_t index);
 int32_t CC_THISCALL S4R_CTiling_NegativeOrZeroTable8F3E0C(game::map::CTiling *self, int32_t index);
+int32_t CC_THISCALL S4R_CTiling_ReturnGlobal9A40FC(game::map::CTiling *self);
 
 #endif

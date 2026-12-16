@@ -41,3 +41,16 @@ int32_t CC_THISCALL S4R_CTiling_NegativeOrZeroTable8F3E0C(game::map::CTiling *se
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x522F20 (thiscall, no arguments; ret 0; virtual slot 14): the global at 0x009A40FC */
+int32_t game::map::CTiling::ReturnGlobal9A40FC()
+{
+    return GAME_VAR(int32_t, 0x009A40FC);
+}
+
+int32_t CC_THISCALL S4R_CTiling_ReturnGlobal9A40FC(game::map::CTiling *self)
+{
+    const int32_t result = self->ReturnGlobal9A40FC();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

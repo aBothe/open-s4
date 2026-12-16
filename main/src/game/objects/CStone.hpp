@@ -20,6 +20,9 @@ public:
     /* 0x412740 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
        of the flags the object goes back to the deco pool. Returns the object. */
     CStone *ScalarDeleting(unsigned flags);
+
+    /* 0x412AB0 (thiscall, no arguments; ret 0; virtual slot 15): returns the constant 32 */
+    int32_t ReturnThirtyTwo();
     /* 0x4127E0 (thiscall, no arguments; ret 0): sets the vtable to CStone's, clears the terrain byte of the cell when the stone
        cannot be built over (buildOver TooBig), and runs the decorative interface's destructor */
     void Destruct();
@@ -30,6 +33,7 @@ public:
 /* the hook entries (thiscall) */
 int CC_THISCALL S4R_CStone_ClassWord(game::simulation::CStone *self);
 game::simulation::CStone *CC_THISCALL S4R_CStone_ScalarDeleting(game::simulation::CStone *self, unsigned flags);
+int32_t CC_THISCALL S4R_CStone_ReturnThirtyTwo(game::simulation::CStone *self);
 void CC_THISCALL S4R_CStone_Destruct(game::simulation::CStone *self);
 
 #endif

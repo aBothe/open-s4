@@ -47,3 +47,16 @@ CStone *CStone::ScalarDeleting(unsigned flags)
 int CC_THISCALL S4R_CStone_ClassWord(game::simulation::CStone *self) { return self->ClassWord(); }
 game::simulation::CStone *CC_THISCALL S4R_CStone_ScalarDeleting(game::simulation::CStone *self, unsigned flags) { return self->ScalarDeleting(flags); }
 void CC_THISCALL S4R_CStone_Destruct(game::simulation::CStone *self) { self->Destruct(); }
+
+/* 0x412AB0 (thiscall, no arguments; ret 0; virtual slot 15): the constant 32 */
+int32_t game::simulation::CStone::ReturnThirtyTwo()
+{
+    return 32;
+}
+
+int32_t CC_THISCALL S4R_CStone_ReturnThirtyTwo(game::simulation::CStone *self)
+{
+    const int32_t result = self->ReturnThirtyTwo();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
