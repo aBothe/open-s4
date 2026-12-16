@@ -1,5 +1,5 @@
 /* game/ecosector/CEcoManager.hpp - CEcoManager (vtable 0x5F5264; RTTI ".?AVCEcoManager@@"; the interface IAIEcoManager has the
-   vtable 0x5F53BC). Thirteen vtable slots are rebuilt so far (0, 1, 3, 4, 5, 31, 32, 33, 34, 35, 73, 74, 75), and none of them uses `this` (ecx): they are static
+   vtable 0x5F53BC). Thirteen vtable slots are rebuilt so far (0, 1, 3, 4, 5, 31, 32, 33, 34, 35, 73, 74, 75), and the destructor body (DtorBody, 0x4F76C0), and none of them uses `this` (ecx): they are static
    members, and the thiscall hook thunks call them. Slot 3 takes the object as its first stack argument and works on its per-player
    fields (the constants below; the layout of the object is not decoded beyond these). Slot 0 returns 2; slot 34 is a virtual call on its argument and a table lookup (the callee is not decoded); slots 32 and 33 read a field of their argument, a CEcoEntry (CEcoEntry.hpp: field8 at +0x08 and field4 at +0x04; the type's name and the rest of its layout are provisional). Slot 73 (0x4FAE40) returns a dword at +0x20 of the object that the global pointer 0xA32A04
    holds. Slot 74 (0x4FAE50) returns the word at 0x66E5C0 + index * 4, minus one. Slot 75 (0x4FAE70) stores two signed bytes of
@@ -35,6 +35,14 @@ public:
     static const uint32_t kEntryVectorHeaderStride = 0x10;
     static const uint32_t kEntry24Size = 0x24;          /* the entries of that vector */
 
+    static const uint32_t kVtable = 0x5F5264;           /* CEcoManager's vtable, written first by the destructor body */
+    static const uint32_t kBaseVtable = 0x5F53BC;       /* IAIEcoManager's vtable, written last by the destructor body */
+    static const uint32_t kPlayerCount = 0x53;          /* players: the per-player loops and the arrays of the destructor body */
+    static const uint32_t kSubArrayA = 0x34B5C;         /* 0x53 elements of 0x10 (dtor 0x4FBFC0) at this + 4 + 0x34B58 */
+    static const uint32_t kSubArrayC = 0x2FC;           /* 0x53 elements of 0xA10 (dtor 0x4F6BF0) at this + 4 + 0x2F8 */
+    static const uint32_t kSubArrayC_Size = 0xA10;
+
+    void DtorBody();                                                              /* 0x4F76C0 (the destructor body; uses this) */
     static uint32_t Slot3(void *object, uint32_t player);                         /* 0x4F77B0 (slot 3, ret 8) */
     static bool Slot5(void *object, uint32_t player, uint32_t arg);               /* 0x4F7C80 (slot 5, ret 0xC) */
     static void *DeletingDtor(void *object, uint32_t flags);                      /* 0x4F75D0 (slot 1, ret 4) */
@@ -64,5 +72,6 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot33(game::ecosector::CEcoManager *self, c
 int32_t CC_THISCALL S4R_CEcoManager_Slot73(game::ecosector::CEcoManager *self, uint32_t unused);
 int32_t CC_THISCALL S4R_CEcoManager_Slot74(game::ecosector::CEcoManager *self, uint32_t index);
 void CC_THISCALL S4R_CEcoManager_Slot75(game::ecosector::CEcoManager *self, uint32_t index, int32_t *first, int32_t *second);
+void CC_THISCALL S4R_CEcoManager_DtorBody(game::ecosector::CEcoManager *self); /* 0x4F76C0 (the destructor body, ret 0) */
 
 #endif

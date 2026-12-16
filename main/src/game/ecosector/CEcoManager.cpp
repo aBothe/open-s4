@@ -102,12 +102,40 @@ bool CEcoManager::ClearPlayer(void *object, uint32_t player)
     return true;
 }
 
-/* 0x4F75D0 (slot 1, ret 4): the deleting destructor. The object's destructor body is called at its original address (0x4F76C0,
-   thiscall: the object as ecx; not rebuilt, it has an SEH frame and a loop of slot-4 calls). If the flags' bit 0 is set, the
-   object is freed with the game's cdecl delete (0x5AFEF6). The object is returned. */
+/* 0x4F76C0 (the destructor body; ret 0): sets the vtable, clears the 0x53 players (ClearPlayer), then, when the global counter
+   0x7D2804 (decremented by 0x4FAEE0) reaches zero, frees the singleton that 0x4F70D0 returns (cleared by 0x4F70C0 and freed with
+   the cdecl delete). Then it destroys three arrays of 0x53 elements through the CRT helper 0x5B0286 (stdcall: ptr, element size,
+   count, element destructor): the entries at this + 0x34B5C (dtor 0x4FBFC0), the entry headers at this + 0x3462C (dtor 0x4FC1B0,
+   the same table ClearPlayer clears) and the 0xA10-byte elements at this + 0x2FC (dtor 0x4F6BF0). Finally it sets the base
+   vtable. The original's SEH frame is not rebuilt. */
+void CEcoManager::DtorBody()
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    *reinterpret_cast<uint32_t *>(base) = kVtable;
+    for (uint32_t player = 0; player < kPlayerCount; ++player)
+        ClearPlayer(this, player);
+    const uint32_t remaining = reinterpret_cast<uint32_t (CC_CDECL *)()>(0x004FAEE0)();
+    if (remaining == 0) {
+        void *const singleton = reinterpret_cast<void *(CC_CDECL *)()>(0x004F70D0)();
+        if (singleton != nullptr) {
+            reinterpret_cast<void (CC_CDECL *)()>(0x004F70C0)();
+            reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(singleton);
+        }
+    }
+    reinterpret_cast<void (CC_STDCALL *)(void *, uint32_t, uint32_t, void *)>(0x005B0286)(
+        base + kSubArrayA, 0x10, kPlayerCount, reinterpret_cast<void *>(0x004FBFC0));
+    reinterpret_cast<void (CC_STDCALL *)(void *, uint32_t, uint32_t, void *)>(0x005B0286)(
+        base + kEntryVectorHeader, kEntryVectorHeaderStride, kPlayerCount, reinterpret_cast<void *>(0x004FC1B0));
+    reinterpret_cast<void (CC_STDCALL *)(void *, uint32_t, uint32_t, void *)>(0x005B0286)(
+        base + kSubArrayC, kSubArrayC_Size, kPlayerCount, reinterpret_cast<void *>(0x004F6BF0));
+    *reinterpret_cast<uint32_t *>(base) = kBaseVtable;
+}
+
+/* 0x4F75D0 (slot 1, ret 4): the deleting destructor. The object's destructor body (DtorBody, 0x4F76C0) runs first. If the
+   flags' bit 0 is set, the object is freed with the game's cdecl delete (0x5AFEF6). The object is returned. */
 void *CEcoManager::DeletingDtor(void *object, uint32_t flags)
 {
-    reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F76C0)(object);
+    reinterpret_cast<CEcoManager *>(object)->DtorBody();
     if ((flags & 1) != 0)
         reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(object);
     return object;
@@ -222,6 +250,12 @@ bool CC_THISCALL S4R_CEcoManager_ClearPlayer(CEcoManager *, void *object, uint32
     const bool r = CEcoManager::ClearPlayer(object, player);
     __asm__ __volatile__("" ::: "memory");   /* keeps the ret 8 here (no tail jump to ClearPlayer) */
     return r;
+}
+
+void CC_THISCALL S4R_CEcoManager_DtorBody(CEcoManager *self)
+{
+    self->DtorBody();
+    __asm__ __volatile__("" ::: "memory");   /* keeps the ret here (no tail jump to DtorBody) */
 }
 
 void *CC_THISCALL S4R_CEcoManager_DeletingDtor(CEcoManager *self, uint32_t flags)
