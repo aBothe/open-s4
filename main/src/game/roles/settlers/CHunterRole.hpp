@@ -23,6 +23,12 @@ public:
     /* 0x450460 (thiscall, two arguments: the settler, the value; ret 8): the release of the settler's cell, then the
        role's base release (0x459470). Called for event type 9 with the value -1. */
     void Release(game::simulation::ObjectBase *settler, int value);
+
+    /* 0x44F9D0 (thiscall, no arguments; ret 0; virtual slot 18): returns 8 (the name is a guess from the value) */
+    int32_t ReturnEight();
+
+    /* 0x44F9E0 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x629D44 (not named yet) */
+    int32_t ReturnGlobal();
 };
 
 }
@@ -32,5 +38,7 @@ public:
 /* the hook entries (thiscall) */
 void CC_THISCALL S4R_CHunterRole_HandleEvent(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 void CC_THISCALL S4R_CHunterRole_Release(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler, int value);
+int32_t CC_THISCALL S4R_CHunterRole_ReturnEight(game::roles::settlers::CHunterRole *self);
+int32_t CC_THISCALL S4R_CHunterRole_ReturnGlobal(game::roles::settlers::CHunterRole *self);
 
 #endif

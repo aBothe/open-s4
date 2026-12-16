@@ -120,3 +120,29 @@ CC_THISCALL void S4R_CHunterRole_Release(game::roles::settlers::CHunterRole *sel
 {
     self->Release(settler, value);
 }
+
+/* 0x44F9D0 (thiscall, no arguments; ret 0; virtual slot 18): returns 8 */
+int32_t game::roles::settlers::CHunterRole::ReturnEight()
+{
+    return 8;
+}
+
+/* 0x44F9E0 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x629D44 */
+int32_t game::roles::settlers::CHunterRole::ReturnGlobal()
+{
+    return GAME_VAR(int32_t, 0x00629D44);
+}
+
+int32_t CC_THISCALL S4R_CHunterRole_ReturnEight(game::roles::settlers::CHunterRole *self)
+{
+    const int32_t result = self->ReturnEight();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CHunterRole_ReturnGlobal(game::roles::settlers::CHunterRole *self)
+{
+    const int32_t result = self->ReturnGlobal();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

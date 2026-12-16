@@ -19,10 +19,14 @@ public:
 
     /* 0x4F1710 (thiscall, no arguments; ret 0; virtual slot 5): returns the int32 at +0x13C (the field is not named yet) */
     int32_t ReturnField13C();
+
+    /* 0x4F1720 (thiscall, no arguments; ret 0; virtual slot 8): returns false (the name is a guess from the value) */
+    bool ReturnFalse();
 };
 
 /* the hook entries (thiscall) */
 int32_t CC_THISCALL S4R_CMapGeneratorHost_Slot0(CMapGeneratorHost *self, int32_t unused);
+bool CC_THISCALL S4R_CMapGeneratorHost_ReturnFalse(CMapGeneratorHost *self);
 int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField138(CMapGeneratorHost *self);
 int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField13C(CMapGeneratorHost *self);
 

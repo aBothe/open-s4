@@ -25,6 +25,19 @@ int32_t CMapGeneratorHost::ReturnField13C()
     return *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + 0x13C);
 }
 
+/* 0x4F1720 (thiscall, no arguments; ret 0; virtual slot 8): returns false */
+bool CMapGeneratorHost::ReturnFalse()
+{
+    return false;
+}
+
+bool CC_THISCALL S4R_CMapGeneratorHost_ReturnFalse(CMapGeneratorHost *self)
+{
+    const bool result = self->ReturnFalse();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField138(CMapGeneratorHost *self)
 {
     const int32_t result = self->ReturnField138();
