@@ -1,6 +1,6 @@
 /**
  * @file CEcoManager.cpp
- * @brief CEcoManager (namespace game::ecosector): the vtable slots 0, 3, 5, 31 to 35 and 73 to 75 that do not use `this`.
+ * @brief CEcoManager (namespace game::ecosector): the vtable slots 0, 1, 3, 5, 31 to 35 and 73 to 75 that do not use `this`.
  */
 
 /*
@@ -63,6 +63,17 @@ uint32_t CEcoManager::Slot3(void *object, uint32_t player)
     }
     callSlot4();
     return 1;
+}
+
+/* 0x4F75D0 (slot 1, ret 4): the deleting destructor. The object's destructor body is called at its original address (0x4F76C0,
+   thiscall: the object as ecx; not rebuilt, it has an SEH frame and a loop of slot-4 calls). If the flags' bit 0 is set, the
+   object is freed with the game's cdecl delete (0x5AFEF6). The object is returned. */
+void *CEcoManager::DeletingDtor(void *object, uint32_t flags)
+{
+    reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F76C0)(object);
+    if ((flags & 1) != 0)
+        reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(object);
+    return object;
 }
 
 /* 0x4F7C80 (slot 5, ret 0xC): the object, the player and one argument (stdcall; ecx is not used). The player's dword (the
@@ -167,6 +178,11 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot31(CEcoManager *, const void *object, ui
 int32_t CC_THISCALL S4R_CEcoManager_Slot35(CEcoManager *, const void *object, uint32_t offset)
 {
     return CEcoManager::Lookup83(object, offset, kLookupTable848Slot35);
+}
+
+void *CC_THISCALL S4R_CEcoManager_DeletingDtor(CEcoManager *self, uint32_t flags)
+{
+    return CEcoManager::DeletingDtor(self, flags);
 }
 
 bool CC_THISCALL S4R_CEcoManager_Slot5(CEcoManager *, void *object, uint32_t player, uint32_t arg)
