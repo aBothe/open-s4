@@ -144,6 +144,33 @@ void CFerryShip::NotifyUnflagged(uint32_t id)
     reinterpret_cast<IdFn>(vtable[31])(this, id);
 }
 
+/* 0x466F70 (thiscall, one argument: the target; ret 4): see the declaration. The count is read once, as the byte distance of the
+   two pointers divided by 24; the begin pointer and the entry are read again on each step, as the original does. */
+void CFerryShip::ReportFlaggedEntries(void *target)
+{
+    using EntryFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t);
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    uint8_t *const begin0 = *reinterpret_cast<uint8_t *const *>(base + 0xB4);
+    int32_t count = 0;
+    if (begin0 != nullptr) {
+        const int32_t bytes = static_cast<int32_t>(*reinterpret_cast<uint8_t *const *>(base + 0xB8) - begin0);
+        count = bytes / 24;
+    }
+    for (int32_t i = 0; i < count; ++i) {
+        uint8_t *const entry = *reinterpret_cast<uint8_t *const *>(base + 0xB4) + static_cast<uint32_t>(i) * 24u;
+        const uint32_t key = *reinterpret_cast<const uint32_t *>(entry + 0xC);
+        uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[key]);
+        if (obj == nullptr) {
+            continue;
+        }
+        if ((*reinterpret_cast<const uint32_t *>(obj + 0x14) & 0x3000000u) == 0u) {
+            continue;
+        }
+        void *const *const vtable = *reinterpret_cast<void *const *const *>(target);
+        reinterpret_cast<EntryFn>(vtable[0])(target, obj[0xA], *reinterpret_cast<const uint16_t *>(obj + 0xC));
+    }
+}
+
 }
 
 uint32_t CC_THISCALL S4R_CFerryShip_MarkEntry(game::simulation::CFerryShip *self, uint32_t key)
@@ -156,5 +183,11 @@ uint32_t CC_THISCALL S4R_CFerryShip_MarkEntry(game::simulation::CFerryShip *self
 void CC_THISCALL S4R_CFerryShip_NotifyUnflagged(game::simulation::CFerryShip *self, uint32_t id)
 {
     self->NotifyUnflagged(id);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CFerryShip_ReportFlaggedEntries(game::simulation::CFerryShip *self, void *target)
+{
+    self->ReportFlaggedEntries(target);
     S4R_NO_TAIL_JUMP();
 }

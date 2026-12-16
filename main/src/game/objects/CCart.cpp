@@ -453,6 +453,19 @@ void CCart::MarkCellAndNeighbours(uint32_t packed)
         CELL_OBJECT_WORDS[index + CART_NEAR_OFFSETS[k]] = static_cast<uint16_t>(k + 1);
 }
 
+/* 0x46E590 (thiscall, one argument: the packed position; ret 4; CCart vtable slot 50). Clears the cell id word at y * width + x and
+   then the six neighbour cells (the offsets at 0x681E20). The name is a guess. */
+void CCart::ClearCellAndNeighbours(uint32_t packed)
+{
+    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const int32_t index = y * width + x;
+    CELL_OBJECT_WORDS[index] = 0;
+    for (int32_t k = 0; k < 6; ++k)
+        CELL_OBJECT_WORDS[index + CART_NEAR_OFFSETS[k]] = 0;
+}
+
 /* 0x462C50 (thiscall, no arguments; returns bool). See CCart.hpp. The name is a guess. */
 #define FUN_0046AA00_Stub ((bool (CC_THISCALL *)(void *))0x0046AA00)
 bool CCart::TestKindAndNoDirectDamage()
@@ -1125,6 +1138,12 @@ CC_THISCALL void S4R_CCart_MoveTo(game::simulation::CCart *self, uint32_t pos)
 CC_THISCALL void S4R_CCart_MarkCellAndNeighbours(game::simulation::CCart *self, uint32_t pos)
 {
     self->MarkCellAndNeighbours(pos);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_ClearCellAndNeighbours(game::simulation::CCart *self, uint32_t pos)
+{
+    self->ClearCellAndNeighbours(pos);
     S4R_NO_TAIL_JUMP();
 }
 

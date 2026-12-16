@@ -142,6 +142,9 @@ public:
        id (the word at +8) into the cell id table (0x681E08) at y * width + x, then the six neighbour cells (the offsets at
        0x681E20) get the values 1 to 6 in order. The name is a guess. */
     void MarkCellAndNeighbours(uint32_t pos);
+    /* 0x46E590 (thiscall, one argument: the packed position; ret 4; CCart vtable slot 50). Clears the cell id word at y * width + x and
+       the six neighbour cells (the offsets at 0x681E20). The name is a guess. */
+    void ClearCellAndNeighbours(uint32_t pos);
     /* 0x462C50 (thiscall, no arguments; returns bool). True when 0x46AA00 (CVehicle's kind and flag test, hooked) holds and kDirectDamageByte
        is zero. The name is a guess. */
     bool TestKindAndNoDirectDamage();
@@ -315,6 +318,7 @@ void CC_THISCALL S4R_CCart_ReleaseGarrisonSlot(game::simulation::CCart *self, ui
 void CC_THISCALL S4R_CCart_LockGarrisonSlot(game::simulation::CCart *self, uint32_t id);
 void CC_THISCALL S4R_CCart_MoveTo(game::simulation::CCart *self, uint32_t pos);
 void CC_THISCALL S4R_CCart_MarkCellAndNeighbours(game::simulation::CCart *self, uint32_t pos);
+void CC_THISCALL S4R_CCart_ClearCellAndNeighbours(game::simulation::CCart *self, uint32_t pos);
 bool CC_THISCALL S4R_CCart_TestKindAndNoDirectDamage(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_HandleEvent(game::simulation::CCart *self, game::simulation::CEntityEvent *event);
 bool CC_THISCALL S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self);

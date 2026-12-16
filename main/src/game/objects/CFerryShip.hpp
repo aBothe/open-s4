@@ -37,6 +37,12 @@ public:
        (+0x7C) gets the id. The name is a guess from the flag test. */
     void NotifyUnflagged(uint32_t id);
 
+    /* 0x466F70 (thiscall, one argument: the target, an object whose virtual slot 0 is called; ret 4; CFerryShip vtable slot 45).
+       Walks the 24-byte entries between the pointers at +0xB4 and +0xB8. For each entry the object of its dword key at +0xC
+       (CObjectList) is looked up; when it exists and its dword at +0x14 has 0x3000000 set, the target's slot 0 is called with the
+       object's byte at +0xA and word at +0xC. The name is a guess. */
+    void ReportFlaggedEntries(void *target);
+
     /* 0x466E00 (thiscall, no arguments; ret 0): virtual slot 5 of CFerryShip 0x5CA328. Calls the ship step 0x467600 with this,
        then, when the state word at +0x14 has mask 0x200 set, stores the low byte of HealthFrame() at 0x732CAC. Returns 0x732C98
        (the address of a result the caller reads; its name is not known). */
@@ -52,5 +58,6 @@ void CC_THISCALL S4R_CFerryShip_BaseDestructor(game::simulation::CFerryShip *sel
 game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_DeletingDestructor(game::simulation::CFerryShip *self, uint32_t flags);
 uint32_t CC_THISCALL S4R_CFerryShip_MarkEntry(game::simulation::CFerryShip *self, uint32_t key);
 void CC_THISCALL S4R_CFerryShip_NotifyUnflagged(game::simulation::CFerryShip *self, uint32_t id);
+void CC_THISCALL S4R_CFerryShip_ReportFlaggedEntries(game::simulation::CFerryShip *self, void *target);
 
 #endif
