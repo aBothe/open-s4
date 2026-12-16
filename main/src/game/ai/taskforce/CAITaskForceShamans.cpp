@@ -1,5 +1,6 @@
 /* game/ai/taskforce/CAITaskForceShamans.cpp - CAITaskForceShamans (see CAITaskForceShamans.hpp). */
 #include "s4.h"
+#include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/taskforce/CAITaskForceShamans.hpp"
 #include "game/CEntityEvent.hpp"
 #include "game/CObjectList.hpp"
@@ -186,4 +187,22 @@ uint8_t CC_CDECL S4R_CAITaskForceShamans_IsShamanGoalStateAtMostZero_5087D0(uint
     const bool r = game::ai::taskforce::CAITaskForceShamans::IsShamanGoalStateAtMostZero(id);
     __asm__ __volatile__("" ::: "memory");
     return r ? 1 : 0;
+}
+
+namespace game::ai::taskforce {
+
+/* 0x515390 (thiscall, ret 4), vtable slot 2: the shared task-force destructor body (CAITaskForceEx). */
+CAITaskForce *CAITaskForceShamans::ScalarDtor(uint32_t flags) {
+    return S4R_CAITaskForceEx_ScalarDtor(this, flags);
+}
+
+} /* namespace game::ai::taskforce */
+
+
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceShamans_ScalarDtor_515390(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
+    game::ai::taskforce::CAITaskForceShamans *obj = static_cast<game::ai::taskforce::CAITaskForceShamans *>(self);
+    game::ai::taskforce::CAITaskForce *r = obj->ScalarDtor(flags);
+    /* not a tail call: keeps the ret 4 of this slot visible to tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
 }

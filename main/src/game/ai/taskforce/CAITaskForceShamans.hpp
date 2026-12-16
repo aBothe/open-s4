@@ -26,6 +26,10 @@ public:
     static bool SendEvent3IfKind36(uint32_t id, int32_t data0);
     /* 0x5087D0 (cdecl, (id), returns a bool): the object of the id is a settler of type 0x36 whose shaman role's goalState is at most 0 */
     static bool IsShamanGoalStateAtMostZero(uint32_t id);
+
+    /* slot 2 (thiscall, one stack argument (the flags), ret 4): the scalar deleting destructor. It stores the CAITaskForceEx
+       vtable, runs the base body (CAITaskForce::DtorBody) and frees the object when bit 0 of the flags is set. */
+    CAITaskForce *ScalarDtor(uint32_t flags);
 };
 
 } /* namespace game::ai::taskforce */
@@ -36,4 +40,5 @@ void CC_CDECL S4R_CAITaskForceShamans_SendEvent1C_5086A0(uint32_t id, int32_t da
 uint8_t CC_CDECL S4R_CAITaskForceShamans_SendEvent3IfKind36_508800(uint32_t id, int32_t data0);             /* 0x508800 (cdecl, ret 0) */
 uint8_t CC_CDECL S4R_CAITaskForceShamans_IsShamanGoalStateAtMostZero_5087D0(uint32_t id);                  /* 0x5087D0 (cdecl, ret 0) */
 
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceShamans_ScalarDtor_515390(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x515390 (slot 2, ret 4) */
 #endif

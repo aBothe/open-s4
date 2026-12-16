@@ -356,30 +356,6 @@ CAITaskForce *CC_THISCALL S4R_CAITaskForceReservoir_ScalarDtor(CAITaskForce *sel
     return self;
 }
 
-/* 0x515360 (CAITaskForceDarkGardeners slot 2, ret 4, vtable 0x5F76A0): the scalar deleting destructor of CAITaskForceDarkGardeners,
-   the shared body above */
-CAITaskForce *CC_THISCALL S4R_CAITaskForceDarkGardeners_ScalarDtor_515360(CAITaskForce *self, uint32_t flags) {
-    return S4R_CAITaskForceEx_ScalarDtor(self, flags);
-}
-
-/* 0x515390 (CAITaskForceShamans slot 2, ret 4, vtable 0x5F766C): the scalar deleting destructor of CAITaskForceShamans,
-   the shared body above */
-CAITaskForce *CC_THISCALL S4R_CAITaskForceShamans_ScalarDtor_515390(CAITaskForce *self, uint32_t flags) {
-    return S4R_CAITaskForceEx_ScalarDtor(self, flags);
-}
-
-/* 0x5153C0 (CAITaskForceManakopters slot 2, ret 4, vtable 0x5F7638): the scalar deleting destructor of CAITaskForceManakopters,
-   the shared body above */
-CAITaskForce *CC_THISCALL S4R_CAITaskForceManakopters_ScalarDtor_5153C0(CAITaskForce *self, uint32_t flags) {
-    return S4R_CAITaskForceEx_ScalarDtor(self, flags);
-}
-
-/* 0x5164C0 (CAITaskForceSquad slot 2, ret 4, vtable 0x5F7810): the scalar deleting destructor of CAITaskForceSquad,
-   the shared body above */
-CAITaskForce *CC_THISCALL S4R_CAITaskForceSquad_ScalarDtor_5164C0(CAITaskForce *self, uint32_t flags) {
-    return S4R_CAITaskForceEx_ScalarDtor(self, flags);
-}
-
 /* 0x50CB20 (CAITaskForceReservoir slot 10, ret 0): empty */
 void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(CAITaskForce *self) {
     (void)self;

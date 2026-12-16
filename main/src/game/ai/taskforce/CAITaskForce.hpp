@@ -157,10 +157,6 @@ void CC_THISCALL S4R_CAITaskForce_ClearChildren(game::ai::taskforce::CAITaskForc
 uint32_t CC_THISCALL S4R_CAITaskForce_Slot8(game::ai::taskforce::CAITaskForce *self, uint32_t a, uint32_t b, uint32_t c); /* 0x50CB00 (slot 8, ret 0xC): returns false */
 uint32_t CC_THISCALL S4R_CAITaskForce_Slot9(game::ai::taskforce::CAITaskForce *self, uint32_t a);                                          /* 0x50CB10 (slot 9, ret 4): returns true */
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceReservoir_ScalarDtor(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x50CB30 (slot 2, ret 4) */
-game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceDarkGardeners_ScalarDtor_515360(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x515360 (slot 2, ret 4, vtable 0x5F76A0) */
-game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceShamans_ScalarDtor_515390(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x515390 (slot 2, ret 4, vtable 0x5F766C) */
-game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceManakopters_ScalarDtor_5153C0(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x5153C0 (slot 2, ret 4, vtable 0x5F7638) */
-game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceSquad_ScalarDtor_5164C0(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x5164C0 (slot 2, ret 4, vtable 0x5F7810) */
 void CC_THISCALL S4R_CAITaskForce_SetState37(game::ai::taskforce::CAITaskForce *self, uint32_t v);       /* 0x5167D0 (thiscall, one stack argument, ret 4) */
 void CC_THISCALL S4R_CAITaskForce_SetFlag2000(game::ai::taskforce::CAITaskForce *self);                       /* 0x514A80 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAITaskForce_SetObjectDword40(game::ai::taskforce::CAITaskForce *self);                  /* 0x5149D0 (thiscall, ret 0) */

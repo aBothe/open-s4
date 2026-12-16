@@ -1,5 +1,6 @@
 /* game/ai/taskforce/CAITaskForceManakopters.cpp - CAITaskForceManakopters (see CAITaskForceManakopters.hpp). */
 #include "s4.h"
+#include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/taskforce/CAITaskForceManakopters.hpp"
 #include "game/ObjectIds.hpp"
 #include "game/objects/IFlyingEntity.hpp"
@@ -142,4 +143,22 @@ uint8_t CC_CDECL S4R_CAITaskForceManakopters_IsReadyOf_508780(uint32_t id) {
     const bool r = game::ai::taskforce::CAITaskForceManakopters::IsReadyOf(id);
     __asm__ __volatile__("" ::: "memory");
     return r ? 1 : 0;
+}
+
+namespace game::ai::taskforce {
+
+/* 0x5153C0 (thiscall, ret 4), vtable slot 2: the shared task-force destructor body (CAITaskForceEx). */
+CAITaskForce *CAITaskForceManakopters::ScalarDtor(uint32_t flags) {
+    return S4R_CAITaskForceEx_ScalarDtor(this, flags);
+}
+
+} /* namespace game::ai::taskforce */
+
+
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceManakopters_ScalarDtor_5153C0(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
+    game::ai::taskforce::CAITaskForceManakopters *obj = static_cast<game::ai::taskforce::CAITaskForceManakopters *>(self);
+    game::ai::taskforce::CAITaskForce *r = obj->ScalarDtor(flags);
+    /* not a tail call: keeps the ret 4 of this slot visible to tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
 }

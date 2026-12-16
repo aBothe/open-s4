@@ -1,5 +1,6 @@
 /* game/ai/taskforce/CAITaskForceDarkGardeners.cpp - CAITaskForceDarkGardeners (see CAITaskForceDarkGardeners.hpp). */
 #include "s4.h"
+#include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/taskforce/CAITaskForceDarkGardeners.hpp"
 
 namespace game::ai::taskforce {
@@ -21,6 +22,15 @@ game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceDarkGardeners_Sca
     game::ai::taskforce::CAITaskForce *r =
         static_cast<game::ai::taskforce::CAITaskForceDarkGardeners *>(self)->ScalarDtor(flags);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
+}
+
+
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceDarkGardeners_ScalarDtor_515360(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
+    game::ai::taskforce::CAITaskForceDarkGardeners *obj = static_cast<game::ai::taskforce::CAITaskForceDarkGardeners *>(self);
+    game::ai::taskforce::CAITaskForce *r = obj->ScalarDtor(flags);
+    /* not a tail call: keeps the ret 4 of this slot visible to tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
     return r;
 }

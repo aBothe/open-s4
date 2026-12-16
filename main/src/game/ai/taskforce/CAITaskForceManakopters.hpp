@@ -33,6 +33,10 @@ public:
     static void SetTargetOf(uint32_t id, int32_t x, int32_t y);
     /* 0x508780 (cdecl, one argument: the id; ret 0; returns a bool): the flying entity of the id exists and its flags have bit 0x0001. */
     static bool IsReadyOf(uint32_t id);
+
+    /* slot 2 (thiscall, one stack argument (the flags), ret 4): the scalar deleting destructor. It stores the CAITaskForceEx
+       vtable, runs the base body (CAITaskForce::DtorBody) and frees the object when bit 0 of the flags is set. */
+    CAITaskForce *ScalarDtor(uint32_t flags);
 };
 
 } /* namespace game::ai::taskforce */
@@ -44,4 +48,5 @@ void CC_CDECL S4R_CAITaskForceManakopters_UnloadPassengersOf_508730(uint32_t id)
 void CC_CDECL S4R_CAITaskForceManakopters_SetTargetOf_508750(uint32_t id, int32_t x, int32_t y);                                                             /* 0x508750 (cdecl, ret 0) */
 uint8_t CC_CDECL S4R_CAITaskForceManakopters_IsReadyOf_508780(uint32_t id);                                                                                  /* 0x508780 (cdecl, ret 0) */
 
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceManakopters_ScalarDtor_5153C0(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x5153C0 (slot 2, ret 4) */
 #endif

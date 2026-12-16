@@ -12,6 +12,7 @@
 
 /* game/ai/taskforce/CAITaskForceSquad.cpp - the squad task force's counters and member removal */
 #include "s4.h"
+#include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
 #include "game/ai/AIObjectTable.hpp"
 
@@ -358,4 +359,22 @@ void CC_THISCALL S4R_CAITaskForceSquad_RunSubState(game::ai::taskforce::CAITaskF
 void CC_THISCALL S4R_CAITaskForceSquad_Tick_5179D0(game::ai::taskforce::CAITaskForceSquad *self)
 {
     self->Tick();
+}
+
+namespace game::ai::taskforce {
+
+/* 0x5164C0 (thiscall, ret 4), vtable slot 2: the shared task-force destructor body (CAITaskForceEx). */
+CAITaskForce *CAITaskForceSquad::ScalarDtor(uint32_t flags) {
+    return S4R_CAITaskForceEx_ScalarDtor(this, flags);
+}
+
+} /* namespace game::ai::taskforce */
+
+
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceSquad_ScalarDtor_5164C0(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
+    game::ai::taskforce::CAITaskForceSquad *obj = static_cast<game::ai::taskforce::CAITaskForceSquad *>(self);
+    game::ai::taskforce::CAITaskForce *r = obj->ScalarDtor(flags);
+    /* not a tail call: keeps the ret 4 of this slot visible to tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
 }

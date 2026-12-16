@@ -93,6 +93,10 @@ public:
        is AI_TF_STATE_SIX it returns; else the route (0x516080), 0x516150 with 1, SetState(AI_TF_STATE_SIX), and byte34 is set
        to AI_TF_TICK_BYTE34. The owning vtable is not confirmed (0x5F7810 does not list it); the name is by what it does. */
     void Tick();
+
+    /* slot 2 (thiscall, one stack argument (the flags), ret 4): the scalar deleting destructor. It stores the CAITaskForceEx
+       vtable, runs the base body (CAITaskForce::DtorBody) and frees the object when bit 0 of the flags is set. */
+    CAITaskForce *ScalarDtor(uint32_t flags);
 };
 
 static_assert(offsetof(CAITaskForceSquad, target) == 0x54, "CAITaskForceSquad::target");
@@ -111,4 +115,5 @@ void CC_THISCALL S4R_CAITaskForceSquad_StepState(game::ai::taskforce::CAITaskFor
 void CC_THISCALL S4R_CAITaskForceSquad_RunSubState(game::ai::taskforce::CAITaskForceSquad *self);                       /* 0x516260 (ret 0) */
 void CC_THISCALL S4R_CAITaskForceSquad_Tick_5179D0(game::ai::taskforce::CAITaskForceSquad *self);                       /* 0x5179D0 (ret 0) */
 
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceSquad_ScalarDtor_5164C0(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x5164C0 (slot 2, ret 4) */
 #endif

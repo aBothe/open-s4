@@ -27,4 +27,5 @@ public:
 /* hook entry point (CAITaskForceDarkGardeners.cpp) */
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceDarkGardeners_ScalarDtor(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x515330 (thiscall, ret 4) */
 
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceDarkGardeners_ScalarDtor_515360(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x515360 (slot 2, ret 4) */
 #endif
