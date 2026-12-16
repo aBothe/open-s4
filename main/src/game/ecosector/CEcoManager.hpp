@@ -61,6 +61,17 @@ public:
     static uint32_t Slot20(const void *object, uint32_t id);                                      /* 0x4F89D0 (slot 20, ret 8) */
     static uint32_t Slot19(const void *object, uint32_t id);                                      /* 0x4F89A0 (slot 19, ret 8) */
     static uint32_t Slot41(const void *object, int32_t value, uint32_t x, uint32_t y);            /* 0x4F9330 (slot 41, ret 0x10) */
+    /* one element of the vector that Slot46 fills: 12 bytes, written by the original at these offsets (the pad byte is never written) */
+    struct CellRecord {
+        uint32_t value;    /* +0: the arg2 value the record was made for */
+        uint16_t result;   /* +4: the low word of the second Slot42 result */
+        uint16_t x;        /* +6: the cell's x (low byte of the packed cell) */
+        uint16_t y;        /* +8: the cell's y (high byte of the packed cell) */
+        uint8_t flag;      /* +0xA: always 1 */
+        uint8_t pad;       /* +0xB */
+    };
+    static_assert(sizeof(CellRecord) == 12, "CellRecord is 12 bytes");
+    static uint32_t Slot46(void *object, uint32_t arg2, void *vector); /* 0x4F97F0 (slot 46, stdcall, ret 0xC): the flood fill that fills the vector */
     static uint32_t Slot42(const void *object, int32_t value, uint32_t x, uint32_t y);            /* 0x4F9390 (slot 42, ret 0x10) */
     static uint32_t CellRecordWord(uint32_t tableBase, int32_t value, uint32_t x, uint32_t y);    /* shared by slots 41 and 42 */
     static bool Slot53(const void *object, uint32_t x, uint32_t y);           /* 0x4FA030 (slot 53, ret 0xC) */
@@ -231,6 +242,7 @@ uint8_t CC_THISCALL S4R_CEcoManager_Slot76(void *target, uint32_t id); /* 0x4FBC
 uint32_t CC_STDCALL S4R_CEcoManager_Slot70(void *request, uint32_t messageId, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6); /* 0x4FACA0 (slot 70, stdcall, ret 0x18) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot69(void *request, uint32_t buildingId); /* 0x4FABC0 (slot 69, stdcall, ret 8) */
 uint8_t CC_STDCALL S4R_CEcoManager_Slot43(void *object, uint32_t kind, uint32_t cellX, uint32_t cellY, int32_t *outX, int32_t *outY); /* 0x4F93F0 (slot 43, stdcall, ret 0x18) */
+uint32_t CC_STDCALL S4R_CEcoManager_Slot46(void *object, uint32_t arg2, void *vector); /* 0x4F97F0 (slot 46, stdcall, ret 0xC) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot7(void *manager, uint32_t index, const void *centre, void *vector, uint32_t radius); /* 0x4F7E00 (slot 7, stdcall, ret 0x14) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot15(game::ecosector::CEcoManager *self, void *object, uint32_t arg2, uint32_t selector); /* 0x4F8890 (slot 15, ret 0xC) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot22(game::ecosector::CEcoManager *self, void *object, uint32_t arg2); /* 0x4F8A30 (slot 22, ret 8) */

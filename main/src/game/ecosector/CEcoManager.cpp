@@ -84,6 +84,10 @@ const uint32_t kObjectChainWordOffset = 0x2A;
 const uint32_t kVectorBeginOffset = 0x4;
 const uint32_t kVectorEndOffset = 0x8;
 const uint32_t kSlot40Insert = 0x0042F6E0;
+/* slot 46: the vector insert at 0x4FCD20 (thiscall on the vector, three stack arguments: the position, the count and a pointer to
+   the value; ret 0xC) and the vtable slot at +0xA8 of the object (Slot42, stdcall, four stack arguments) */
+const uint32_t kSlot46Insert = 0x004FCD20;
+const uint32_t kObjectVtableSlot168 = 0x000000A8;
 /* slot 22: the vtable slot at +0x88 of the object (called with the vtable address as this, the object as the stack argument), and the
    table of 848-byte records at 0x68D1A0, read at the dword of the record whose index is 83 * result + arg2 */
 const uint32_t kObjectVtableSlot88 = 0x00000088;
@@ -569,6 +573,48 @@ uint32_t CEcoManager::Slot40(void *object, uint32_t arg2, void *vector)
             break;
     }
     return count;
+}
+
+/* 0x4F97F0 (slot 46, stdcall, ret 0xC: the object, arg2 and the vector). It clears the vector (end = begin), starts a CEcoBlockQueue
+   from the object's owner (the dword at kIndexField), and pops cells until the queue is empty. For each popped cell (x = low byte,
+   y = high byte) the object's vtable slot 42 is called with (object, arg2, x, y); when it is nonzero, slot 42 is called again and a
+   CellRecord {arg2, low word of that result, x, y, 1} is inserted at the end of the vector. The result is the element count, or 0
+   when the vector's begin is null. The queue's destructor (0x4F6BF0) is a bare ret, so it is not called. */
+uint32_t CEcoManager::Slot46(void *object, uint32_t arg2, void *vector)
+{
+    uint8_t *const v = static_cast<uint8_t *>(vector);
+    void *const *const slots = *reinterpret_cast<void *const *const *>(object);
+    typedef uint32_t(CC_STDCALL * Virtual)(void *object, uint32_t value, uint32_t x, uint32_t y);
+    typedef void(CC_THISCALL * Insert)(void *self, void *position, uint32_t count, const void *value);
+    const Virtual slot42 = reinterpret_cast<Virtual>(slots[kObjectVtableSlot168 / 4]);
+    *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
+    CEcoBlockQueue queue;
+    queue.Reset();
+    queue.Init(*reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kIndexField));
+    while (!queue.IsEmpty()) {
+        const uint32_t cell = static_cast<uint32_t>(queue.NextCell());
+        const uint32_t x = cell & 0xFF;
+        const uint32_t y = (cell >> 8) & 0xFF;
+        if (slot42(object, arg2, x, y) != 0) {
+            CellRecord record = {};
+            record.value = arg2;
+            record.result = static_cast<uint16_t>(slot42(object, arg2, x, y));
+            record.x = static_cast<uint16_t>(x);
+            record.y = static_cast<uint16_t>(y);
+            record.flag = 1;
+            reinterpret_cast<Insert>(kSlot46Insert)(vector, *reinterpret_cast<void **>(v + kVectorEndOffset), 1, &record);
+        }
+    }
+    const uint32_t begin = *reinterpret_cast<const uint32_t *>(v + kVectorBeginOffset);
+    if (begin == 0)
+        return 0;
+    const uint32_t end = *reinterpret_cast<const uint32_t *>(v + kVectorEndOffset);
+    return static_cast<uint32_t>(static_cast<int32_t>(end - begin) / 12);
+}
+
+uint32_t CC_STDCALL S4R_CEcoManager_Slot46(void *object, uint32_t arg2, void *vector)
+{
+    return CEcoManager::Slot46(object, arg2, vector);
 }
 
 /* the next debug log entry, or null when the ring's index is negative (the index advances by one, masked to 0x7FF) */
