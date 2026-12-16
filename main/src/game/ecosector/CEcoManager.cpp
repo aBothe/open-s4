@@ -391,6 +391,13 @@ uint32_t CEcoManager::Slot61(const void *, int32_t value, uint32_t x, uint32_t y
     return *reinterpret_cast<const uint8_t *>(0x007DB3C8 + 42 * cell + static_cast<uint32_t>(value));
 }
 
+/* 0x4FBF20 (slot 82, thiscall, one stack argument, ret 4): calls GetConfig (0x5994E0, S4R_GetConfig) and returns its result,
+   the configuration manager. The argument is not read */
+void *CEcoManager::Slot82(uint32_t)
+{
+    return S4R_GetConfig();
+}
+
 /* 0x4FA770 (slot 65, thiscall, three stack arguments, ret 0xC): scans the 16 x 16 cells (16x + 1 to 16x + 16, 16y + 1 to 16y + 16)
    for the first cell whose terrain kind has the high nibble 0x60, going from the last row and the last column backwards. Returns
    (cell y << 16) + cell x of that cell, or 0 when no cell matches. The object is not read. As in the original there is no bound
@@ -801,6 +808,11 @@ bool CC_THISCALL S4R_CEcoManager_Slot58(CEcoManager *, const void *object, uint3
 uint32_t CC_THISCALL S4R_CEcoManager_Slot61(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y)
 {
     return CEcoManager::Slot61(object, value, x, y);
+}
+
+void *CC_THISCALL S4R_CEcoManager_Slot82(CEcoManager *, uint32_t argument)
+{
+    return CEcoManager::Slot82(argument);
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot65(CEcoManager *, const void *object, uint32_t x, uint32_t y)
