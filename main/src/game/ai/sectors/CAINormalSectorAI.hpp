@@ -2,8 +2,9 @@
    CAISectorAI Load and Save (0x5101D0 and 0x510270) on the same object, which lays out the object up to +0x108, and then load
    or save twenty-five embedded sub-objects at offsets from +0x108 to +0xD28. Rebuilt: Load (slot 5, 0x512E80) and Save (slot 6,
    0x513070), both stdcall with the object and the stream (ret 8). The other slots stay original: 0 (0x510410),
-   2 (0x5104C0), 3 (0x5104E0), 4 (the deleting destructor 0x512CD0) and 7 (0x5134A0).
-   Slot 1 (0x513BF0) is rebuilt as a stdcall member with the object as its one argument (ret 4). Slot 8 (0x513DE0, a debug dump) is rebuilt as a thiscall member with no arguments. Slot 9 (0x512CC0, returns true) is rebuilt
+   2 (0x5104C0), 3 (0x5104E0), 4 (the deleting destructor 0x512CD0).
+   Slot 1 (0x513BF0) is rebuilt as a stdcall member with the object as its one argument (ret 4).    Slot 7 (0x5134A0) is rebuilt as a thiscall member with four arguments (ret 0x10): it pushes a 16-byte record onto the object's own
+   vector at +0x10 and onto each child's vector at +0x18. Slot 8 (0x513DE0, a debug dump) is rebuilt as a thiscall member with no arguments. Slot 9 (0x512CC0, returns true) is rebuilt
    as a thiscall member with no arguments. Slot 10 (0x5136E0) is rebuilt as a thiscall member with one record argument. The sub-objects' own code stays original. The inheritance is inferred from the base calls and from the object
    layout continuing after the base's block at +0xE8; it is not settled. Namespace game::ai. */
 #ifndef S4R_CAINORMALSECTORAI_HPP
@@ -24,6 +25,7 @@ public:
     bool Slot9();                                                                          /* 0x512CC0 (slot 9), ret 0: returns true */
     void Slot8();                                                                          /* 0x513DE0 (slot 8), ret 0: a debug dump */
     void Slot1();                                                                          /* 0x513BF0 (slot 1), stdcall, ret 4: a child step */
+    void Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d);                           /* 0x5134A0 (slot 7), thiscall, ret 0x10: a record push */
     bool Slot10(const uint32_t *record);                                                   /* 0x5136E0 (slot 10), ret 4: a record dispatch */
 
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer): group 1 (Load through vtable
@@ -52,28 +54,44 @@ public:
         kSectorNumber = 0x104,  /* a dword: the sector number (slot 8) */
         kReservoirs = 0x020,    /* kReservoirCount pointers to reservoirs (4 bytes each), each with its count at +0x0C */
         kReservoirCount = 15,
+        kEntries10 = 0x010,     /* a vector of Entries16 (begin +4, end +8, storage end +0xC): the object's own record list (Slot7) */
         kChildCount = 0xD98,    /* a dword: the count of the child pointers at kChildren */
         kChildren = 0xD9C       /* an array of child pointers (4 bytes each) */
     };
 
-    /* a child record of the kChildren array: only the fields Slot1 touches (the rest of the layout is not settled) */
-    struct ChildRecord {
-        uint32_t vptr;          /* +0x00: the child's vtable; its slot 1 is called with the child as its one argument */
-        uint32_t pad04[4];
-        uint32_t listCount;     /* +0x14: zeroed on the flagged path of Slot1 */
-        uint32_t pad18;
-        uint32_t listTail;      /* +0x1C: the value the list head is set to on the flagged path */
-        uint32_t listHead;      /* +0x20 */
+    /* a 16-byte record: the four dwords Slot7 pushes */
+    struct Entry16 {
+        uint32_t a;
+        uint32_t b;
+        uint32_t c;
+        uint32_t d;
     };
+    /* a vector of Entry16 (the original's std::vector layout: begin +4, end +8, storage end +0xC) */
+    struct Entries16 {
+        uint32_t pad0;
+        Entry16 *begin;
+        Entry16 *end;
+        Entry16 *cap;
+    };
+    /* a child record of the kChildren array: only the fields Slot1 and Slot7 touch (the rest of the layout is not settled) */
+    struct ChildRecord {
+        uint32_t vptr;          /* +0x00 */
+        uint32_t pad04[4];
+        uint32_t field14;       /* +0x14: zeroed on the flagged path of Slot1 */
+        Entries16 entries;      /* +0x18: the child's record vector (Slot1 empties it, Slot7 pushes to it) */
+    };
+    /* the MSVC6 vector insert at the end, for one Entry16 (static: the vector is a parameter) */
+    static void PushBack(Entries16 &v, const Entry16 &e);
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F7324 */
 };
 }
 
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, vptr) == 0x00, "CAINormalSectorAI layout");
-static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::ChildRecord, listCount) == 0x14, "ChildRecord layout");
-static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::ChildRecord, listTail) == 0x1C, "ChildRecord layout");
-static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::ChildRecord, listHead) == 0x20, "ChildRecord layout");
+static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::ChildRecord, field14) == 0x14, "ChildRecord layout");
+static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::ChildRecord, entries) == 0x18, "ChildRecord layout");
+static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::Entries16, end) == 0x08, "Entries16 layout");
+static_assert(sizeof(game::ai::sectors::CAINormalSectorAI::Entry16) == 16, "Entry16 size");
 
 /* hook entry points (the rebuilt code of CAINormalSectorAI.cpp; stdcall with the object and the stream, ret 8) */
 void CC_STDCALL S4R_CAINormalSectorAI_Load(game::ai::sectors::CAINormalSectorAI *self, io::stream::CMemStream *stream); /* 0x512E80 (slot 5) */
@@ -81,6 +99,7 @@ void CC_STDCALL S4R_CAINormalSectorAI_Save(game::ai::sectors::CAINormalSectorAI 
 void CC_THISCALL S4R_CAINormalSectorAI_Slot8(game::ai::sectors::CAINormalSectorAI *self);                                  /* 0x513DE0 (slot 8, ret 0) */
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot9(game::ai::sectors::CAINormalSectorAI *self);                                  /* 0x512CC0 (slot 9, ret 0) */
 void CC_STDCALL S4R_CAINormalSectorAI_Slot1(game::ai::sectors::CAINormalSectorAI *self);                                  /* 0x513BF0 (slot 1, ret 4) */
+void CC_THISCALL S4R_CAINormalSectorAI_Slot7(game::ai::sectors::CAINormalSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x5134A0 (slot 7, ret 0x10) */
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(game::ai::sectors::CAINormalSectorAI *self, const uint32_t *record);         /* 0x5136E0 (slot 10, ret 4) */
 
 #endif

@@ -242,10 +242,10 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
     }
 }
 
-/* 0x513BF0 (slot 1): the base step (0x510480, thiscall, no argument), then for each child in kChildren: if the sector's
-   flag bit 0 is clear, the child's vtable slot 1 with the child as its one argument (stdcall, ret 4); if it is set, the child's
-   list at +0x10 is emptied: its count at +0x14 becomes 0 and its head at +0x20 becomes its tail at +0x1C. The original also copies
-   the list from its head to its head on that path, an empty range, so the copy is not written here. */
+/* 0x513BF0 (slot 1): the base step (0x510480, thiscall, no argument), then for each child in kChildren: if the sector's flag
+   bit 0 is clear, the child's vtable slot 1 with the child as its one argument (stdcall, ret 4); if it is set, the child's
+   record vector at +0x18 is emptied (its end is set to its begin, and the dword at +0x14 is zeroed). The original also copies
+   the vector's range from its end to its end on that path, an empty range, so the copy is not written here. */
 void CAINormalSectorAI::Slot1()
 {
     ((void (CC_THISCALL *)(void *))0x00510480)(this);
@@ -262,13 +262,51 @@ void CAINormalSectorAI::Slot1()
     for (int32_t i = 0; i < count; ++i) {
         ChildRecord *child = children[i];
         if (flagged) {
-            child->listCount = 0;
-            child->listHead = child->listTail;
+            child->field14 = 0;
+            child->entries.end = child->entries.begin;
         } else {
             /* the original loads the child's vtable into ecx and calls [ecx+4] with the child as its one stack argument */
             void **vtable = *reinterpret_cast<void ***>(child);
             ((void (CC_THISCALL *)(void *, void *))vtable[1])(vtable, child);
         }
+    }
+}
+
+/* 0x511D70-style push_back: MSVC6 vector::insert(end, 1, e) for 16-byte elements. The original's inline code is followed here:
+   with spare storage the element is written at the end; otherwise the new storage is size + max(size, 1) elements, the old
+   elements are copied, the element is written after them, and the old storage is freed (game_delete). */
+void CAINormalSectorAI::PushBack(Entries16 &v, const Entry16 &e)
+{
+    if (reinterpret_cast<char *>(v.cap) - reinterpret_cast<char *>(v.end) >= 16) {
+        *v.end = e;
+        v.end += 1;
+        return;
+    }
+    const int32_t size = v.begin != nullptr ? static_cast<int32_t>(v.end - v.begin) : 0;
+    const int32_t grow = (v.begin != nullptr && size > 1) ? size : 1;
+    const int32_t newCount = size + grow;
+    Entry16 *buffer = reinterpret_cast<Entry16 *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(static_cast<uint32_t>(newCount) * 16u));
+    for (int32_t i = 0; i < size; ++i) {
+        buffer[i] = v.begin[i];
+    }
+    buffer[size] = e;
+    ((void (CC_CDECL *)(void *))0x005AFEF6)(v.begin);
+    v.cap = buffer + newCount;
+    v.begin = buffer;
+    v.end = buffer + (size + 1);
+}
+
+/* 0x5134A0 (slot 7): the object's own vector at +0x10 gets the record (MSVC6 insert at the end, through 0x511D70), then each
+   child's record vector at +0x18 gets it too, for each child in kChildren. */
+void CAINormalSectorAI::Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+    const Entry16 record = {a, b, c, d};
+    Entries16 *own = reinterpret_cast<Entries16 *>(reinterpret_cast<char *>(this) + kEntries10);
+    ((void (CC_THISCALL *)(void *, Entry16 *, uint32_t, const Entry16 *))0x00511D70)(own, own->end, 1u, &record);
+    const int32_t count = *reinterpret_cast<const int32_t *>(reinterpret_cast<char *>(this) + kChildCount);
+    ChildRecord **children = reinterpret_cast<ChildRecord **>(reinterpret_cast<char *>(this) + kChildren);
+    for (int32_t i = 0; i < count; ++i) {
+        PushBack(children[i]->entries, record);
     }
 }
 
@@ -298,6 +336,14 @@ void CC_THISCALL S4R_CAINormalSectorAI_Slot8(CAINormalSectorAI *self)
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot9(CAINormalSectorAI *self)
 {
     return self->Slot9();
+}
+
+/* 0x5134A0 (slot 7): thunk to CAINormalSectorAI::Slot7 (thiscall, four stack arguments, ret 0x10) */
+void CC_THISCALL S4R_CAINormalSectorAI_Slot7(CAINormalSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+    self->Slot7(a, b, c, d);
+    /* not a tail call: a jump at the end would hide this slot's ret 0x10 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
 }
 
 /* 0x513BF0 (slot 1): thunk to CAINormalSectorAI::Slot1 (stdcall, the object first, ret 4) */
