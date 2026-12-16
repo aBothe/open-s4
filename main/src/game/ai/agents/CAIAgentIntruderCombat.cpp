@@ -40,7 +40,6 @@ using game::ai::agents::CAIAgentIntruderCombat;
 #define AI_OWNER_DEFAULT_Y     0xFC    /* the default y of SendToFreePlace (a dword) */
 
 /* the original's functions called by the rebuilt code (not rebuilt; the argument order is the stack order of the call) */
-#define FUN_005082F0_IsEntry     ((bool (CC_CDECL *)(uint32_t id))0x005082F0)
 #define FUN_0051DD10_Check       ((int32_t (CC_CDECL *)(uint32_t playerId, int32_t x, int32_t y))0x0051DD10)
 #define FUN_005080A0_Dist        ((int32_t (CC_CDECL *)(int32_t dx, int32_t dy))0x005080A0)
 #define FUN_00508400_Lookup      ((void *(CC_CDECL *)(uint32_t id, uint32_t flag))0x00508400)  /* the object of an id (0x738A4C) */
@@ -360,7 +359,7 @@ uint32_t CAIAgentIntruderCombat::Tick(uint32_t arg1, uint32_t arg2)
         SAIIntruderEntry *next = entry->next;
         uint32_t count = entry->count;
         bool handled = false;
-        if (count != 0 && FUN_005082F0_IsEntry(count)) {
+        if (count != 0 && game::ai::ObjectFlag24Or25(count)) {
             const game::map::MapPosition pos = game::ai::ObjectPackedPosition(count);
             int32_t x = pos.X();
             int32_t y = pos.Y();

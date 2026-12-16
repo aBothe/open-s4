@@ -2892,6 +2892,8 @@ static const hooks::Hook kHooks[] = {
     {0x005082C0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_WordC, "game::ai::ObjectWordC (0x5082C0)"},
     {0x00508940, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_ListKindIs11, "game::ai::ObjectListKindIs11 (0x508940)"},
     {0x005082E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_PackedPosition, "game::ai::ObjectPackedPosition (0x5082E0)"},
+    {0x005082F0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_Flag24Or25, "game::ai::ObjectFlag24Or25 (0x5082F0)"},
+    {0x00508310, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_Flag25, "game::ai::ObjectFlag25 (0x508310)"},
 
     /* task forces, group A-C of the remaining classes: CAITaskForce base (game/ai/CAITaskForce.cpp) and the
        taskforce::CAITaskForceGroup lists (game/ai/taskforce::CAITaskForceGroup.cpp); the derived task forces are not hooked */

@@ -44,6 +44,24 @@ uint32_t ObjectDword4(int32_t id)
     return *reinterpret_cast<const uint32_t *>(object + 4);
 }
 
+/* 0x5082F0 (cdecl, one id, plain ret): the object exists and field14 has bit 24 or 25 set */
+bool ObjectFlag24Or25(uint32_t id)
+{
+    const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
+    if (!object)
+        return false;
+    return (static_cast<uint32_t>(object->field14) & 0x3000000u) != 0;
+}
+
+/* 0x508310 (cdecl, one id, plain ret): bit 25 of field14; no object gives false */
+bool ObjectFlag25(uint32_t id)
+{
+    const game::simulation::ObjectBase *object = CObjectList::Instance()[id];
+    if (!object)
+        return false;
+    return ((static_cast<uint32_t>(object->field14) >> 25) & 1u) != 0;
+}
+
 /* 0x5082E0 (cdecl) */
 game::map::MapPosition ObjectPackedPosition(uint32_t id)
 {
@@ -140,6 +158,16 @@ uint32_t CC_CDECL S4R_AIObjectTable_WordC(uint32_t id)
 uint32_t CC_CDECL S4R_AIObjectTable_ListKindIs11(uint32_t id)
 {
     return game::ai::ObjectListKindIs11(id);
+}
+
+bool CC_CDECL S4R_AIObjectTable_Flag24Or25(uint32_t id)
+{
+    return game::ai::ObjectFlag24Or25(id);
+}
+
+bool CC_CDECL S4R_AIObjectTable_Flag25(uint32_t id)
+{
+    return game::ai::ObjectFlag25(id);
 }
 
 uint32_t CC_CDECL S4R_AIObjectTable_PackedPosition(uint32_t id)
