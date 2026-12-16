@@ -21,6 +21,7 @@
 #include "game/CObjectList.hpp"
 #include "game/map/Landscape.hpp"
 #include "util/DwordVector.hpp"
+#include "game/ecosector/CEcoListItemList.hpp"
 
 using game::ecosector::CEcoManager;
 
@@ -174,9 +175,13 @@ uint32_t CEcoManager::Slot2(void *object, uint32_t player, uint32_t x, uint32_t 
                 continue;
             uint8_t *const header = base + kEntryVectorHeader + player * 0x10u;
             uint16_t pos = static_cast<uint16_t>((static_cast<uint32_t>(yy) << 8) + static_cast<uint32_t>(xx));
+            /* 0x4FC4A0 inserts 36-byte CEcoListItem elements. The original passed the address of the word pos as the value,
+               so the element copy read 34 bytes past it; here the value is a zeroed element whose key is pos. */
+            game::ecosector::CEcoListItem element = {};
+            element.key = pos;
             const uint32_t entryBegin = *reinterpret_cast<const uint32_t *>(header + 8);
-            reinterpret_cast<int32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint16_t *)>(0x004FC4A0)(
-                header, entryBegin, 1u, &pos);
+            reinterpret_cast<game::ecosector::CEcoListItemList *>(header)->Insert(
+                reinterpret_cast<game::ecosector::CEcoListItem *>(static_cast<uintptr_t>(entryBegin)), 1u, &element);
             *plane = static_cast<uint8_t>(*plane | (1u << bit));
         }
     }
