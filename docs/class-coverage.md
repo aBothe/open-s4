@@ -91,7 +91,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CBuildingSupplyPriority | 5D68D4 | covered (declared, hooked) | game/ecosector/supply/CBuildingSupplyPriority.hpp | 9 |
 | CCarrierRole | 5C6904 | covered (declared, hooked) | game/roles/settlers/CCarrierRole.hpp | 4 |
 | CCart | 5C9B78 | covered (declared, hooked) | game/objects/CCart.hpp | 53 |
-| CCastleRole | 5C4A94 | covered (declared, hooked) | game/roles/buildings/CCastleRole.hpp | 8 |
+| CCastleRole | 5C4A94 | covered (declared, hooked) | game/roles/buildings/CCastleRole.hpp | 9 |
 | CCatapult | 5C9D40 | not declared |  | 0 |
 | CCDDrive | 5DA930 | not declared |  | 0 |
 | CClient | 603B98 | covered (declared, hooked) | game/net/CClient.hpp | 1 |
@@ -166,11 +166,11 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CManakopterHallRole | 5C5A6C | covered (declared, hooked) | game/roles/buildings/CManakopterHallRole.hpp | 9 |
 | CMapCheck | 5E894C | not declared |  | 0 |
 | CMapFile | 5C1B40 | covered (declared, hooked) | io/CMapFile.hpp | 6 |
-| CMapGeneratorHost | 5E8DF8 | not declared |  | 0 |
+| CMapGeneratorHost | 5E8DF8 | covered (declared, hooked) | game/CMapGeneratorHost.hpp | 1 |
 | CMayaCatapult | 5CA04C | not declared |  | 0 |
 | CMayaWarShip | 5CB52C | not declared |  | 0 |
 | CMilitaryBuildingInfo | 5D73C0 | covered (declared, hooked) | game/info/CMilitaryBuildingInfo.hpp | 2 |
-| CMilitaryBuildingRole | 5C4B9C | covered (declared, hooked) | game/roles/buildings/CMilitaryBuildingRole.hpp | 6 |
+| CMilitaryBuildingRole | 5C4B9C | covered (declared, hooked) | game/roles/buildings/CMilitaryBuildingRole.hpp | 7 |
 | CMineRole | 5C5C98 | covered (declared, hooked) | game/roles/buildings/CMineRole.hpp | 8 |
 | CMissionCD | 5DC270 | covered (declared, hooked) | addons/CMissionCD.hpp | 2 |
 | CMissionCD2 | 5DC2A8 | covered (declared, hooked) | addons/CMissionCD2.hpp | 2 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 257, declared only 11, not declared 70, of 338 distinct names.
+Totals: covered 258, declared only 11, not declared 69, of 338 distinct names.

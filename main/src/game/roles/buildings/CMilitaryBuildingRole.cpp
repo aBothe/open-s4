@@ -80,6 +80,12 @@ int32_t CMilitaryBuildingRole::Slot14(int32_t unused)
     return 0;
 }
 
+/* 0x425360 (thiscall, one argument; ret 4; slot 17): does nothing. The argument is not read. */
+void CMilitaryBuildingRole::Slot17(int32_t unused)
+{
+    (void)unused;
+}
+
 }
 }
 }
@@ -131,4 +137,10 @@ CC_THISCALL int32_t S4R_CMilitaryBuildingRole_Slot14(game::roles::buildings::CMi
     auto result = self->Slot14(unused);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CMilitaryBuildingRole_Slot17(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused)
+{
+    self->Slot17(unused);
+    S4R_NO_TAIL_JUMP();
 }

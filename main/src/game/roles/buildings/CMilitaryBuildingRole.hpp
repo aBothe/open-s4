@@ -45,6 +45,10 @@ public:
        The name is a guess from the slot. */
     int32_t Slot14(int32_t unused);
 
+    /* 0x425360 (thiscall, one argument, ret 4): virtual slot 17, shared with CCastleRole. Does nothing; the argument is not read.
+       The name is a guess from the slot. */
+    void Slot17(int32_t unused);
+
     /* the fields after the IBuildingRole part (its size is 0x178) */
     void    *typeEntry;      /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
     uint8_t  count;          /* +0x17C: a counter of the building (its meaning is not known; the dump prints it) */
@@ -89,5 +93,6 @@ int CC_THISCALL S4R_CMilitaryBuildingRole_Kind(game::roles::buildings::CMilitary
 void CC_THISCALL S4R_CMilitaryBuildingRole_SetEntry(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot13(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot14(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
+void CC_THISCALL S4R_CMilitaryBuildingRole_Slot17(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 
 #endif
