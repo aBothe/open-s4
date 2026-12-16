@@ -268,18 +268,6 @@ struct MenuEntry { int command; int textId; uint8_t visible; uint8_t pad[3]; };
    ranges, 0x59B770 partition, 0x59B7C0; a std::sort-style routine, read only in part: the comparison was not checked).
    Kept as a direct call: the sort only orders the pointers, which the exit routine (0x59B430) frees one by one. */
 #define FUN_0059b4c0                        ((void (CC_THISCALL *)(void *))0x0059B4C0)
-/* CBuildingSupplyPriority kind initializers (CBuildingSupplyPriority.cpp): still original, the helpers the
-   initializers call (the arguments are the words of the generated code; the helper's ret N gives the count) */
-#define FUN_00488b30 ((uint32_t (CC_THISCALL *)(uint32_t))0x00488B30)
-#define FUN_0048cc50 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t, uint32_t))0x0048CC50)
-#define FUN_0048cee0 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0048CEE0)
-#define FUN_0048cb60 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0048CB60)
-#define FUN_0048c520 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0048C520)
-#define FUN_0048c9c0 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0048C9C0)
-#define FUN_0048c8c0 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t, uint32_t))0x0048C8C0)
-#define FUN_0048c370 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t))0x0048C370)
-#define FUN_0048c5d0 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t))0x0048C5D0)
-#define FUN_0048cc80 ((uint32_t (CC_THISCALL *)(uint32_t, uint32_t))0x0048CC80)
 /* CGameStateHandler */
 /* CMapFile (io/CMapFile.hpp, the save and map chunk file): 0x480 bytes, used on the stack of the callers */
 #define CHUNKFILE_SIZE                      sizeof(io::CMapFile)

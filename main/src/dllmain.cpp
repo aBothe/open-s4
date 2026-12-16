@@ -242,6 +242,8 @@
 #include "game/animals/CAnimalQuotas.hpp"
 #include "game/animals/CLandAnimal.hpp"
 #include "game/ecosector/CBuildingSupplyPriority.hpp"
+#include "game/ecosector/SupplyKindEntry.hpp"
+#include "game/ecosector/SupplyKindTableEntry.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/ecosector/CEcoSectorIterator.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
@@ -1591,6 +1593,16 @@ static const hooks::Hook kHooks[] = {
     {0x0048A290, {0x6A, 0xFF, 0x68, 0x70, 0x50}, (void *)S4R_CBuildingSupplyPriority_InitVikings, "CBuildingSupplyPriority Vikings init"},
     {0x0048AAF0, {0x6A, 0xFF, 0x68, 0x50, 0x51}, (void *)S4R_CBuildingSupplyPriority_InitTrojans, "CBuildingSupplyPriority Trojans init"},
     {0x0048C6F0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CSupplyKindMap_Destroy, "CSupplyKindMap::Destroy"},
+    {0x00488B30, {0x6A, 0xFF, 0x68, 0xD8, 0x4D}, (void *)S4R_CBuildingSupplyPriority_InitCommon, "CBuildingSupplyPriority::InitCommon"},
+    {0x0048C370, {0x6A, 0xFF, 0x68, 0x70, 0x51}, (void *)S4R_CSupplyKindTable_At, "CSupplyKindTable::At"},
+    {0x0048C520, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CSupplyKindMap_ConstructUnique, "CSupplyKindMap::ConstructUnique"},
+    {0x0048C5D0, {0x83, 0xEC, 0x28, 0x8B, 0x44}, (void *)S4R_CSupplyKindMap_At, "CSupplyKindMap::At"},
+    {0x0048C8C0, {0x51, 0x53, 0x8B, 0xD9, 0x8B}, (void *)S4R_CSupplyKindTable_Insert, "CSupplyKindTable::Insert"},
+    {0x0048C9C0, {0x83, 0xEC, 0x08, 0x8B, 0x44}, (void *)S4R_SupplyKindTableEntry_Construct, "SupplyKindTableEntry::Construct"},
+    {0x0048CB60, {0x51, 0x53, 0x8B, 0xD9, 0x8B}, (void *)S4R_CSupplyKindMap_Insert, "CSupplyKindMap::Insert"},
+    {0x0048CC50, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_CSupplyKindMap_Construct, "CSupplyKindMap::Construct"},
+    {0x0048CC80, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CSupplyKindMap_Assign, "CSupplyKindMap::Assign"},
+    {0x0048CEE0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_SupplyKindEntry_Construct, "SupplyKindEntry::Construct"},
     {0x0050AFC0, {0x56, 0x57, 0x8B, 0xF1, 0xE8}, (void *)S4R_CAIMain_Update, "CAIMain::Update"},
     {0x0050B020, {0x8A, 0x41, 0x04, 0x84, 0xC0}, (void *)S4R_CAIMain_PlayerAdded, "CAIMain::PlayerAdded"},
     {0x0050B050, {0x56, 0x8B, 0xF1, 0x57, 0x8A}, (void *)S4R_CAIMain_PlayerRemoved, "CAIMain::PlayerRemoved"},

@@ -1,0 +1,302 @@
+# usage: python -I tools\test\supply_priority_selftest.py [S4_Main.exe] [build\S4Rebuild.dll]
+# Differential selftest of the rebuilt CBuildingSupplyPriority code and its std::map helpers. Needs pefile and unicorn.
+#
+# The exe and the built DLL are mapped into a CPU emulator (no game is started). Every scenario runs twice: once on the
+# untouched exe and once with the DLL's hooks for these functions patched in, as the launcher does. Compared:
+#   - the resulting maps: keys, values, tree shape and node colours
+#   - the return values of the helpers
+#   - the number of live heap blocks and the reference counts of the two shared nil nodes
+# Every call is also checked for a balanced stack and preserved ebx/esi/edi/ebp, and every free for a live block.
+# The priority globals are filled with their own address, so a value read from the wrong global shows up.
+# Exit code 0: all scenarios identical.
+import os, random, struct, sys
+import pefile
+from unicorn import Uc, UcError, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
+from unicorn import x86_const as X
+
+here = os.path.dirname(os.path.abspath(__file__))
+repo = os.path.dirname(os.path.dirname(here))
+EXE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(repo, '..', '..', 'S4_Main.exe')
+DLL = sys.argv[2] if len(sys.argv) > 2 else os.path.join(repo, 'build', 'S4Rebuild.dll')
+
+exe, dll = pefile.PE(EXE), pefile.PE(DLL)
+eimg, dimg = bytes(exe.get_memory_mapped_image()), bytes(dll.get_memory_mapped_image())
+EBASE, DBASE = exe.OPTIONAL_HEADER.ImageBase, dll.OPTIONAL_HEADER.ImageBase
+
+FUNCS = {
+    0x488090: 'CBuildingSupplyPriority::Construct',
+    0x488B30: 'CBuildingSupplyPriority::InitCommon',
+    0x4892A0: 'CBuildingSupplyPriority::InitRomans',
+    0x489970: 'CBuildingSupplyPriority::InitMayans',
+    0x48A290: 'CBuildingSupplyPriority::InitVikings',
+    0x48AAF0: 'CBuildingSupplyPriority::InitTrojans',
+    0x48C370: 'CSupplyKindTable::At',
+    0x48C520: 'CSupplyKindMap::ConstructUnique',
+    0x48C5D0: 'CSupplyKindMap::At',
+    0x48C6F0: 'CSupplyKindMap::Destroy',
+    0x48C8C0: 'CSupplyKindTable::Insert',
+    0x48C9C0: 'SupplyKindTableEntry::Construct',
+    0x48CB60: 'CSupplyKindMap::Insert',
+    0x48CC50: 'CSupplyKindMap::Construct',
+    0x48CC80: 'CSupplyKindMap::Assign',
+    0x48CEE0: 'SupplyKindEntry::Construct',
+}
+
+
+def read_hooks():
+    """original address -> rebuilt address, from kHooks in the DLL (located as tools/checkrets.py does)"""
+    pos = dimg.find(struct.pack('<I', 0x582800) + bytes([0x55, 0x8B, 0xEC, 0x6A, 0xFF]))
+    assert pos >= 0, 'hook table not found'
+    out = {}
+    while True:
+        orig, = struct.unpack_from('<I', dimg, pos)
+        rebuilt, = struct.unpack_from('<I', dimg, pos + 12)
+        if not 0x401000 <= orig < 0x5C0000 or not DBASE < rebuilt < DBASE + len(dimg):
+            return out
+        if orig in FUNCS:
+            assert dimg[pos + 4:pos + 9] == eimg[orig - EBASE:orig - EBASE + 5], 'wrong expected bytes for %X' % orig
+            out[orig] = rebuilt
+        pos += 24
+
+
+HOOKS = read_hooks()
+HEAP, STACK, STUB, SCRATCH = 0x20000000, 0x30000000, 0x40000000, 0x50000000
+NEW, DELETE = 0x5B0242, 0x5AFEF6
+RET = STUB + 0xF00
+NIL_TABLE, REFS_TABLE, NIL_MAP, REFS_MAP = 0x77985C, 0x779858, 0x779864, 0x779860
+
+
+class Machine:
+    def __init__(self, rebuilt):
+        self.u = u = Uc(UC_ARCH_X86, UC_MODE_32)
+        page = lambda n: (n + 0xFFF) & ~0xFFF
+        u.mem_map(0, 0x1000)  # fs:[0], the SEH chain of the original code
+        u.mem_map(EBASE, page(len(eimg)))
+        u.mem_write(EBASE, eimg)
+        u.mem_map(DBASE, page(len(dimg)))
+        u.mem_write(DBASE, dimg)
+        for base, size in ((HEAP, 0x2000000), (STACK, 0x100000), (STUB, 0x1000), (SCRATCH, 0x10000)):
+            u.mem_map(base, size)
+        self.next, self.live, self.error = HEAP, {}, None
+        self.scratch = SCRATCH
+        for a in range(0x7793E0, 0x779880, 4):
+            self.w32(a, a)
+        for a in (NIL_TABLE, REFS_TABLE, NIL_MAP, REFS_MAP):
+            self.w32(a, 0)
+        u.mem_write(STUB, b'\x89\xC8\xC3')  # _Lockit ctor and dtor: mov eax, ecx; ret
+        self.w32(0x5C1538, STUB)
+        self.w32(0x5C1534, STUB)
+        u.hook_add(UC_HOOK_CODE, self.on_new, begin=NEW, end=NEW)
+        u.hook_add(UC_HOOK_CODE, self.on_delete, begin=DELETE, end=DELETE)
+        if rebuilt:
+            for orig, target in HOOKS.items():
+                u.mem_write(orig, b'\xE9' + struct.pack('<i', target - orig - 5))
+
+    def r32(self, a):
+        return struct.unpack('<I', self.u.mem_read(a, 4))[0]
+
+    def w32(self, a, v):
+        self.u.mem_write(a, struct.pack('<I', v & 0xFFFFFFFF))
+
+    def arg(self, i):
+        return self.r32(self.u.reg_read(X.UC_X86_REG_ESP) + 4 + 4 * i)
+
+    def ret(self, eax):
+        esp = self.u.reg_read(X.UC_X86_REG_ESP)
+        self.u.reg_write(X.UC_X86_REG_EAX, eax)
+        self.u.reg_write(X.UC_X86_REG_EIP, self.r32(esp))
+        self.u.reg_write(X.UC_X86_REG_ESP, esp + 4)
+
+    def on_new(self, u, address, size, _):
+        n, p = self.arg(0), self.next
+        self.next += (n + 31) & ~15
+        u.mem_write(p, b'\xCD' * n)
+        self.live[p] = n
+        self.ret(p)
+
+    def on_delete(self, u, address, size, _):
+        p = self.arg(0)
+        if p and self.live.pop(p, None) is None:
+            self.error = 'free of %08X, which is not a live block' % p
+            u.emu_stop()
+        self.ret(0)
+
+    def call(self, addr, this, *args):
+        u = self.u
+        top = STACK + 0xF0000
+        esp = top - 4 * len(args) - 4
+        u.mem_write(esp, struct.pack('<%dI' % (len(args) + 1), RET, *args))
+        saved = {X.UC_X86_REG_EBX: 0x0B0B0B0B, X.UC_X86_REG_ESI: 0x05050505,
+                 X.UC_X86_REG_EDI: 0x0D0D0D0D, X.UC_X86_REG_EBP: 0x0E0E0E0E}
+        for r, v in saved.items():
+            u.reg_write(r, v)
+        u.reg_write(X.UC_X86_REG_ESP, esp)
+        u.reg_write(X.UC_X86_REG_ECX, this)
+        try:
+            u.emu_start(addr, RET, count=50_000_000)
+        except UcError as e:
+            raise AssertionError('%s: %s at eip %08X' % (FUNCS[addr], e, u.reg_read(X.UC_X86_REG_EIP)))
+        assert not self.error, '%s: %s' % (FUNCS[addr], self.error)
+        assert u.reg_read(X.UC_X86_REG_EIP) == RET, '%s did not return' % FUNCS[addr]
+        assert u.reg_read(X.UC_X86_REG_ESP) == top, '%s left the stack unbalanced' % FUNCS[addr]
+        for r, v in saved.items():
+            assert u.reg_read(r) == v, '%s clobbered a callee-saved register' % FUNCS[addr]
+        return u.reg_read(X.UC_X86_REG_EAX)
+
+    def buf(self, *dwords, size=None):
+        a = self.scratch
+        data = struct.pack('<%dI' % len(dwords), *[d & 0xFFFFFFFF for d in dwords])
+        self.u.mem_write(a, data)
+        self.scratch += (max(size or 0, len(data)) + 15) & ~15
+        assert self.scratch < SCRATCH + 0x10000
+        return a
+
+    def tree(self, obj, nil, color_at, value):
+        """(size, nested nodes) of the tree at obj; a node is (color, key, value, left, right)"""
+        head = self.r32(obj + 4)
+        count = 0
+
+        def node(n, parent):
+            nonlocal count
+            if n == self.r32(nil):
+                return None
+            assert self.r32(n + 4) == parent, 'broken parent link'
+            count += 1
+            return (self.r32(n + color_at), self.r32(n + 0xC), value(n + 0x10), node(self.r32(n), n), node(self.r32(n + 8), n))
+
+        root = self.r32(head + 4)
+        t = node(root, head)
+        assert count == self.r32(obj + 0xC), 'size field does not match the tree'
+        lo = hi = root
+        if t is None:
+            lo = hi = head
+        else:
+            while self.r32(lo) != self.r32(nil):
+                lo = self.r32(lo)
+            while self.r32(hi + 8) != self.r32(nil):
+                hi = self.r32(hi + 8)
+        assert (self.r32(head), self.r32(head + 8)) == (lo, hi), 'header does not point at first / last'
+        return t
+
+    def kind_map(self, obj):
+        return self.tree(obj, NIL_MAP, 0x14, self.r32)
+
+    def table(self, obj):
+        return self.tree(obj, NIL_TABLE, 0x20, self.kind_map)
+
+    def counters(self):
+        return (len(self.live), self.r32(REFS_TABLE), self.r32(REFS_MAP))
+
+
+def tribes(m):
+    """the constructor with every tribe, and one value past the jump table"""
+    out = []
+    for tribe in range(6):
+        m.scratch = SCRATCH
+        obj = m.buf(size=0x20)
+        assert m.call(0x488090, obj, tribe) == obj
+        out.append((tribe, m.r32(obj), bytes(m.u.mem_read(obj + 4, 2)), m.table(obj + 4), m.counters()))
+    return out
+
+
+def helpers(m, seed):
+    """random calls of the map helpers on four maps (the last one a multimap) and a table"""
+    rng = random.Random(seed)
+    m.scratch = SCRATCH
+    obj = m.buf(size=0x20)
+    m.call(0x488090, obj, 3)  # DarkTribe: no initializer, an empty table
+    table = obj + 4
+    zero = m.buf(0)
+    maps = [m.buf(size=0x10) for _ in range(4)]
+    for i, p in enumerate(maps):
+        if i & 1:
+            assert m.call(0x48C520, p, zero, zero) == p
+        else:
+            assert m.call(0x48CC50, p, zero, int(i == 2), zero) == p
+    base = m.scratch
+    log = []
+    for step in range(500):
+        m.scratch = base
+        op = rng.randrange(6)
+        i, j = rng.randrange(4), rng.randrange(4)
+        key = m.buf(rng.randrange(-8, 40))
+        val = m.buf(rng.randrange(1000))
+        if op == 0:
+            e = m.buf(size=8)
+            assert m.call(0x48CEE0, e, key, val) == e
+            res = m.buf(size=8)
+            assert m.call(0x48CB60, maps[i], res, e) == res
+            node = m.r32(res)
+            r = ('insert', m.r32(node + 0xC), m.r32(node + 0x10), m.u.mem_read(res + 4, 1)[0])
+        elif op == 1:
+            p = m.call(0x48C5D0, maps[i], key)
+            r = ('at', m.r32(p))
+            m.w32(p, m.r32(val))
+        elif op == 2:
+            assert m.call(0x48CC80, maps[i], maps[j]) == maps[i]
+            r = ('assign', i, j)
+        elif op == 3:
+            pair = m.buf(size=0x14)
+            assert m.call(0x48C9C0, pair, key, maps[i]) == pair
+            res = m.buf(size=8)
+            assert m.call(0x48C8C0, table, res, pair) == res
+            r = ('table insert', m.r32(m.r32(res) + 0xC), m.u.mem_read(res + 4, 1)[0], m.kind_map(pair + 4))
+            m.call(0x48C6F0, pair + 4)
+        elif op == 4:
+            p = m.call(0x48C370, table, key)
+            r = ('table at', m.kind_map(p))
+            assert m.call(0x48CC80, p, maps[i]) == p
+        else:
+            m.call(0x48C6F0, maps[i])
+            if i == 2:
+                assert m.call(0x48CC50, maps[i], zero, 1, zero) == maps[i]
+            else:
+                assert m.call(0x48C520, maps[i], zero, zero) == maps[i]
+            r = ('recreate', i)
+        log.append((step, r, [m.kind_map(p) for p in maps], m.table(table), m.counters()))
+    return log
+
+
+def last_reference(m):
+    """one map alone: destroying it drops the last reference, which frees the shared nil node; then again from nothing"""
+    out = []
+    for round_ in range(2):
+        m.scratch = SCRATCH
+        zero, p = m.buf(0), m.buf(size=0x10)
+        assert m.call(0x48C520, p, zero, zero) == p
+        for k in (5, 2, 9, 7, 1):
+            m.w32(m.call(0x48C5D0, p, m.buf(k)), k * 10)
+        before = (m.kind_map(p), m.counters(), m.r32(NIL_MAP) != 0)
+        m.call(0x48C6F0, p)
+        after = (m.counters(), m.r32(NIL_MAP))
+        assert after == ((0, 0, 0), 0), 'the last Destroy left %r' % (after,)
+        out.append((round_, before, after))
+    return out
+
+
+def compare(name, run):
+    try:
+        want = run(Machine(False))
+    except AssertionError as e:
+        sys.exit('%s: the harness fails on the ORIGINAL code: %s' % (name, e))
+    try:
+        got = run(Machine(True))
+    except AssertionError as e:
+        print('FAIL  %s: %s' % (name, e))
+        return False
+    for a, b in zip(want, got):
+        if a != b:
+            print('FAIL  %s\n  original: %r\n  rebuilt:  %r' % (name, a, b))
+            return False
+    print('ok    %s' % name)
+    return len(want) == len(got)
+
+
+print('%d of %d functions hooked in this DLL' % (len(HOOKS), len(FUNCS)))
+for a in sorted(set(FUNCS) - set(HOOKS)):
+    print('      not hooked, runs original: %06X %s' % (a, FUNCS[a]))
+ok = compare('constructor, all tribes', tribes)
+ok &= compare('last reference to the nil node', last_reference)
+for seed in range(8):
+    ok &= compare('map helpers, seed %d' % seed, lambda m, s=seed: helpers(m, s))
+sys.exit(0 if ok else 1)

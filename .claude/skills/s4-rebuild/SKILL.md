@@ -229,6 +229,8 @@ config backups and copied logs to `build\test\`, which git ignores). They follow
   as `S4RLoadTest.exe`, loads it through "Spiel laden", screenshots and log copy, removes it again. `-FixedWaits` for
   runs with `S4REBUILD_SKIP` of the load states (their log lines are missing then); `-DeleteBeforeOk` removes the
   save before OK to test the loader's error path.
+- `supply_priority_selftest.py` - offline differential test of CBuildingSupplyPriority and its map helpers: the exe and the
+  built DLL in a CPU emulator (pefile, unicorn; no game is started), original against hooked. Run it after changing those files.
 - `click.ps1 -X -Y [-WaitFor text] [-Shot n]`, `input.ps1 -Seq "key:1B;wheel:-120;ldrag:x1,y1,x2,y2"`, `"down:11;key:53;up:11"` = ctrl+S (key codes
   in hex) - single inputs to the running game. `common.ps1` holds the paths, button positions, `Stop-Game`,
   `Restore-Config` and `Save-Screenshot`.
