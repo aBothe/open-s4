@@ -22,7 +22,8 @@
  * owner+0xA0 + [0x7D2908]. c28, c2C, c30, c34 are the +0xC counts of the objects at owner+0x28, +0x2C, +0x30 and +0x34;
  * X = sumK3 + c2C, Y = sumK2 + c28, S = c28 + c2C, T = sumK5 + c34 + sumK4 + c30 + X + Y.
  * The original functions that stay original (the owner side and the object table; the names are the addresses):
- *   0x508560 (the object of an id: its +0x10 count is read), 0x5082E0 (packed position of an id: x low word, y high word),
+ *   0x508560 (CAIEntityInfoTower::AttachToId, rebuilt: attaches the id's tower info and returns it; its +0x10 dword is read),
+ *   0x5082E0 (packed position of an id: x low word, y high word),
  *   0x5080A0 (distance of two offsets: x, y), 0x508230 (the value of an id), 0x510710, 0x510C90 (remove a node from the
  *   owner's list), 0x510E90 (give a node its target), 0x513290 (the owner's counts), 0x514CD0 (a bucket of the owner's
  *   lists at owner+0x5C), 0x514870 (set a member), 0x514970 (link a node to another), 0x5B043E (_ftol: the truncation).
@@ -41,6 +42,7 @@
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/agents/CAIAgentSquads.hpp"
 #include "game/ai/SAIOwnerNode.hpp"
+#include "game/ai/entities/CAIEntityInfoTower.hpp"
 #include "game/ai/agents/SAISquadList.hpp"
 #include "game/ai/agents/SAISquadTable.hpp"
 #include "game/ai/agents/SAISquadTableEntry.hpp"
@@ -91,7 +93,6 @@ using game::ai::agents::SAISquadTableEntry;
 #define FUN_00510C90_RemoveNode  ((void (CC_THISCALL *)(void *owner, void *node))0x00510C90)
 #define FUN_00510E90_Assign      ((void (CC_THISCALL *)(void *owner, void *node, uint32_t value, uint32_t count))0x00510E90)
 #define FUN_00513290_Counts      ((void (CC_THISCALL *)(void *owner, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4))0x00513290)
-#define FUN_00508560_Object      ((void *(CC_CDECL *)(uint32_t id))0x00508560)
 
 /* a field of an object at a byte offset (the owner and the other AI objects are not rebuilt types here) */
 template <typename T>
@@ -263,7 +264,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
     for (uint32_t i = 1; i <= nA; ++i) {
         uint32_t id = listA->entry[i].id;
         int32_t third = static_cast<int32_t>(listA->entry[i].third);
-        void *obj = FUN_00508560_Object(id);
+        void *obj = game::ai::entities::CAIEntityInfoTower::AttachToId(id);
         int32_t cnt = SquadsField<int32_t>(obj, 0x10);
         if (cnt > 0 || third > 0)
             S4R_SAISquadTable_Add(&table, id, 0x80000000u, static_cast<uint32_t>(third), static_cast<uint32_t>(cnt));

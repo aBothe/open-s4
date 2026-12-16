@@ -1930,6 +1930,7 @@ static const hooks::Hook kHooks[] = {
     {0x004A9450, {0xB8, 0x3C, 0x00, 0x00, 0x00}, (void *)S4R_CWeaponSideBarInfo_GetSize, "game::info::CWeaponSideBarInfo::GetSize"},
     /* AI entity info classes (game/ai/CAIEntityInfoEx.cpp, CAIEntityInfoTower.cpp) */
     {0x00507F50, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CAIEntityInfoTower_Create, "entities::CAIEntityInfoTower::Create"},
+    {0x00508560, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIEntityInfoTower_AttachToId, "entities::CAIEntityInfoTower::AttachToId (0x508560)"},
     {0x00507FB0, {0x8B, 0xC1, 0x33, 0xC9, 0x88}, (void *)S4R_CAIEntityInfoTower_Construct, "entities::CAIEntityInfoTower::Construct", true},
     {0x00507FD0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIEntityInfoTower_ScalarDtor, "entities::CAIEntityInfoTower scalar deleting destructor"},
     {0x00507FF0, {0xC7, 0x01, 0xFC, 0x61, 0x5F}, (void *)S4R_CAIEntityInfoEx_DtorBody, "entities::CAIEntityInfoEx destructor body", true},
