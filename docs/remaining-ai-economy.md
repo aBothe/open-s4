@@ -114,6 +114,7 @@ remaining-ai-economy (CAIAgentGardeners)".
 - CEcoManager slot 76 (0x4FBC70, ret 4) rebuilt: a kind-8 object sector check against the target. Not hit in the random map; verified by reading only.
 - CEcoManager slot 70 (0x4FACA0, ret 0x18) rebuilt: a SendNetMessage ring entry and an event post packed by message id. Hit once in the random map.
 - CEcoManager slot 69 (0x4FABC0, ret 8) rebuilt: the debug log ring entry, the request's vtable slot 0x80, and the event post. Not hit in the random map; verified by reading only.
+- CEcoManager slot 48 (0x4F9B10, ret 0xC) rebuilt: the grid scan over the object's bounds that fills the vector through vtable slot 42, with the visited mask from slot 32; flag 0 in the record. Not hit in the random map; verified by reading and the A/B runs only.
 - CEcoManager slot 45 (0x4F9670, ret 0xC) rebuilt: the flood fill of slot 46 with the tests through vtable slot 41; both share `FillCellVector`. Hit once in the random map (counted run); the seed A/B runs are identical with it skipped.
 - CEcoManager slot 46 (0x4F97F0, ret 0xC) rebuilt: the flood fill over CEcoBlockQueue that fills a vector of 12-byte records through the vtable slot 42 and 0x4FCD20. Not hit in the random map; verified by reading only.
 - CEcoManager slot 43 (0x4F93F0, ret 0x18) rebuilt: a 16 x 16 block walk through two vtable tests, returning the means of the accepted cells. Not hit in the random map; verified by reading only.

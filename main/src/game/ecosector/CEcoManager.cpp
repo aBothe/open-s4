@@ -89,6 +89,10 @@ const uint32_t kSlot40Insert = 0x0042F6E0;
 const uint32_t kSlot46Insert = 0x004FCD20;
 const uint32_t kObjectVtableSlot164 = 0x000000A4;
 const uint32_t kObjectVtableSlot168 = 0x000000A8;
+/* slot 48: the erase helper at 0x4FD050 (a bare ret 8, thiscall with two stack arguments: it does nothing) and the visited word per
+   cell at 0x832828 (index (y << 6) + x, two bytes each); the low byte of the word is tested against the mask */
+const uint32_t kSlot48Erase = 0x004FD050;
+const uint32_t kCellVisitedWords = 0x00832828;
 /* slot 22: the vtable slot at +0x88 of the object (called with the vtable address as this, the object as the stack argument), and the
    table of 848-byte records at 0x68D1A0, read at the dword of the record whose index is 83 * result + arg2 */
 const uint32_t kObjectVtableSlot88 = 0x00000088;
@@ -632,6 +636,67 @@ uint32_t CC_STDCALL S4R_CEcoManager_Slot46(void *object, uint32_t arg2, void *ve
 uint32_t CC_STDCALL S4R_CEcoManager_Slot45(void *object, uint32_t arg2, void *vector)
 {
     return CEcoManager::Slot45(object, arg2, vector);
+}
+
+/* 0x4F9B10 (slot 48, stdcall, ret 0xC: the object, arg2 and the vector). The vector is erased (end = begin). When the entry pointer
+   table entry for kIndexField is null, the result is 0. Otherwise the object's vtable slot 32 (Field8Of, which ignores its this)
+   gives r, and the mask is (1 << r) >> 1. For each x below the byte at kObjectMaxXOffset and each y below the byte at
+   kObjectMaxYOffset, the cell word at kCellEntryWords and the visited word at kCellVisitedWords are read. A cell is skipped when the
+   low byte of its visited word has mask bits set, when RecordChainHasOwner of its word is true, or when the slot 42 test is zero.
+   Otherwise slot 42 is called again and a CellRecord {arg2, low word of that result, x, y, 0} is inserted at the end of the vector.
+   The result is the element count, or 0 when begin is null. */
+uint32_t CEcoManager::Slot48(void *object, uint32_t arg2, void *vector)
+{
+    CEcoManager *const self = static_cast<CEcoManager *>(object);
+    uint8_t *const v = static_cast<uint8_t *>(vector);
+    void *const *const slots = *reinterpret_cast<void *const *const *>(object);
+    typedef int32_t(CC_THISCALL * Field)(void *self, const void *entry);
+    typedef uint32_t(CC_STDCALL * Virtual)(void *object, uint32_t value, uint32_t x, uint32_t y);
+    typedef void(CC_THISCALL * Erase)(void *self, void *first, void *last);
+    typedef void(CC_THISCALL * Insert)(void *self, void *position, uint32_t count, const void *value);
+
+    reinterpret_cast<Erase>(kSlot48Erase)(vector, *reinterpret_cast<void **>(v + kVectorBeginOffset), *reinterpret_cast<void **>(v + kVectorEndOffset));
+    *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
+    const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kIndexField);
+    if (*reinterpret_cast<const uint32_t *>(kEntryPointerTable + 4 * index) == 0)
+        return 0;
+    /* the original pushes the object as the one stack argument; its ecx is not used by Field8Of, so this passes the object as self too */
+    const int32_t r = reinterpret_cast<Field>(slots[kObjectVtableSlot80 / 4])(object, object);
+    const uint8_t mask = static_cast<uint8_t>((1u << (static_cast<uint32_t>(r) & 0x1F)) >> 1);
+    const uint32_t maxX = static_cast<const uint8_t *>(object)[kObjectMaxXOffset];
+    const uint32_t maxY = static_cast<const uint8_t *>(object)[kObjectMaxYOffset];
+    const Virtual test = reinterpret_cast<Virtual>(slots[kObjectVtableSlot168 / 4]);
+    for (uint32_t x = 0; x < maxX; ++x) {
+        for (uint32_t y = 0; y < maxY; ++y) {
+            const uint32_t cell = (y << 6) + x;
+            const uint32_t word = *reinterpret_cast<const uint16_t *>(CEcoManager::kCellEntryWords + 4 * cell);
+            const uint8_t visited = *reinterpret_cast<const uint8_t *>(kCellVisitedWords + 2 * cell);
+            if ((visited & mask) != 0)
+                continue;
+            if (self->RecordChainHasOwner(word))
+                continue;
+            if (test(object, arg2, x, y) == 0)
+                continue;
+            const uint32_t result = test(object, arg2, x, y);
+            CellRecord record = {};
+            record.value = arg2;
+            record.result = static_cast<uint16_t>(result);
+            record.x = static_cast<uint16_t>(x);
+            record.y = static_cast<uint16_t>(y);
+            record.flag = 0;
+            reinterpret_cast<Insert>(kSlot46Insert)(vector, *reinterpret_cast<void **>(v + kVectorEndOffset), 1, &record);
+        }
+    }
+    const uint32_t begin = *reinterpret_cast<const uint32_t *>(v + kVectorBeginOffset);
+    if (begin == 0)
+        return 0;
+    const uint32_t end = *reinterpret_cast<const uint32_t *>(v + kVectorEndOffset);
+    return static_cast<uint32_t>(static_cast<int32_t>(end - begin) / 12);
+}
+
+uint32_t CC_STDCALL S4R_CEcoManager_Slot48(void *object, uint32_t arg2, void *vector)
+{
+    return CEcoManager::Slot48(object, arg2, vector);
 }
 
 /* the next debug log entry, or null when the ring's index is negative (the index advances by one, masked to 0x7FF) */
