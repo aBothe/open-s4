@@ -1,6 +1,6 @@
 /* game/CBuildingSupplyPriority.hpp - CBuildingSupplyPriority (RTTI, vtable 0x5D68D4), derived from the persistent base
    CPersistence (CPersistence.hpp). Its constructor 0x488090 takes the tribe (TribeKind) and runs its initializer:
-   Romans -> 0x4892A0, Mayans -> 0x489970, Vikings -> 0x48A290, DarkTribe -> none, Trojans -> 0x48AAF0. Each initializer
+   Romans -> 0x4892A0, Vikings -> 0x489970, Mayans -> 0x48A290, DarkTribe -> none, Trojans -> 0x48AAF0. Each initializer
    starts with InitCommon (0x488B30) and fills the map of the base, a CSupplyKindTable (Table()).
    No fields of its own after the base are known. */
 #ifndef S4R_CBUILDINGSUPPLYPRIORITY_HPP
@@ -33,8 +33,8 @@ game::ecosector::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriorit
 
 /* the tribe initializers (fastcall: the object in ECX, no other arguments; the original is thiscall with ret 0) */
 void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(game::ecosector::CBuildingSupplyPriority *self);  /* 0x4892A0 */
-void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(game::ecosector::CBuildingSupplyPriority *self);  /* 0x489970 */
-void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(game::ecosector::CBuildingSupplyPriority *self);  /* 0x48A290 */
+void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(game::ecosector::CBuildingSupplyPriority *self);  /* 0x489970 */
+void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(game::ecosector::CBuildingSupplyPriority *self);  /* 0x48A290 */
 void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(game::ecosector::CBuildingSupplyPriority *self);  /* 0x48AAF0 */
 
 /* 0x488B30 hook entry (ret 0: the object in ECX is the only argument) */

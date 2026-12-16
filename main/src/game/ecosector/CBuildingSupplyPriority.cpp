@@ -103,8 +103,8 @@ void CBuildingSupplyPriority::Construct(game::simulation::TribeKind tribe)
 
     switch (tribe) {                                       /* 0x488150..0x488163: cmp eax, 4; ja; jmp [eax*4 + 0x4881A4] */
     case game::simulation::TribeKind::Romans: S4R_CBuildingSupplyPriority_InitRomans(this); break;                /* 0x48816A: mov ecx, esi; call 0x4892A0 */
-    case game::simulation::TribeKind::Mayans: S4R_CBuildingSupplyPriority_InitMayans(this); break;                /* 0x488173: call 0x489970 */
-    case game::simulation::TribeKind::Vikings: S4R_CBuildingSupplyPriority_InitVikings(this); break;                /* 0x48817C: call 0x48A290 */
+    case game::simulation::TribeKind::Vikings: S4R_CBuildingSupplyPriority_InitVikings(this); break;                /* 0x488173: call 0x489970 */
+    case game::simulation::TribeKind::Mayans: S4R_CBuildingSupplyPriority_InitMayans(this); break;                /* 0x48817C: call 0x48A290 */
     case game::simulation::TribeKind::DarkTribe: break;                                         /* 0x48818C: no initializer */
     case game::simulation::TribeKind::Trojans: S4R_CBuildingSupplyPriority_InitTrojans(this); break;                /* 0x488185: call 0x48AAF0 */
     default: break;                                        /* above 4: 0x48818C */
@@ -614,8 +614,8 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(game::ecosector::CBuildi
     At<CSupplyKindMap>(ecx)->Destroy();                                               /* 0x00489955 call */
 }
 
-/* 0x489970 Mayans (TribeKind 1) */
-void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(game::ecosector::CBuildingSupplyPriority *self)
+/* 0x489970 Vikings (TribeKind 1) */
+void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(game::ecosector::CBuildingSupplyPriority *self)
 {
     alignas(4) uint8_t frame[0x400];
     uint32_t eax = 0, ebx = 0, ecx = AddressOf(self), edx = 0, esi = 0, edi = 0, ebp = 0;
@@ -1258,8 +1258,8 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(game::ecosector::CBuildi
     At<CSupplyKindMap>(ecx)->Destroy();                                               /* 0x0048A270 call */
 }
 
-/* 0x48A290 Vikings (TribeKind 2) */
-void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(game::ecosector::CBuildingSupplyPriority *self)
+/* 0x48A290 Mayans (TribeKind 2) */
+void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(game::ecosector::CBuildingSupplyPriority *self)
 {
     alignas(4) uint8_t frame[0x400];
     uint32_t eax = 0, ebx = 0, ecx = AddressOf(self), edx = 0, esi = 0, edi = 0, ebp = 0;

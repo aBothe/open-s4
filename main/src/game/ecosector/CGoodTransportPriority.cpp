@@ -53,7 +53,7 @@ static const PriorityCopy kRomans[] = {
     { 0x4C, 0x793B48 },
     { 0x4E, 0x793DD8 },
 };
-static const PriorityCopy kMayans[] = {
+static const PriorityCopy kVikings[] = {
     { 0x0A, 0x793DA8 },
     { 0x0C, 0x793DC8 },
     { 0x0E, 0x793B88 },
@@ -84,7 +84,7 @@ static const PriorityCopy kMayans[] = {
     { 0x48, 0x793898 },
     { 0x4C, 0x793D58 },
 };
-static const PriorityCopy kVikings[] = {
+static const PriorityCopy kMayans[] = {
     { 0x06, 0x7938B8 },
     { 0x0A, 0x793828 },
     { 0x0C, 0x7937E8 },
@@ -151,8 +151,8 @@ static const PriorityCopy kTrojans[] = {
 
 /* the count each helper stores (+0x5C) */
 static const int kRomansCount = 0x1C; /* 0x4A5AE0 */
-static const int kMayansCount = 0x1D; /* 0x4A5C20 */
-static const int kVikingsCount = 0x1E; /* 0x4A5D70 */
+static const int kVikingsCount = 0x1D; /* 0x4A5C20 */
+static const int kMayansCount = 0x1E; /* 0x4A5D70 */
 static const int kTrojansCount = 0x1E; /* 0x4A5ED0 */
 
 /* the common part of the four helpers: the table zeroed (+4..+0x59: rep stosd of 0x15 dwords and a stosw), the
@@ -171,9 +171,9 @@ static void FillPriority(CGoodTransportPriority *self, const PriorityCopy *copie
 /* 0x4A5AE0 (thiscall, ret 0) */
 void CGoodTransportPriority::FillRomans() { FillPriority(this, kRomans, ARRAY_COUNT(kRomans), kRomansCount); }
 /* 0x4A5C20 (thiscall, ret 0) */
-void CGoodTransportPriority::FillMayans() { FillPriority(this, kMayans, ARRAY_COUNT(kMayans), kMayansCount); }
-/* 0x4A5D70 (thiscall, ret 0) */
 void CGoodTransportPriority::FillVikings() { FillPriority(this, kVikings, ARRAY_COUNT(kVikings), kVikingsCount); }
+/* 0x4A5D70 (thiscall, ret 0) */
+void CGoodTransportPriority::FillMayans() { FillPriority(this, kMayans, ARRAY_COUNT(kMayans), kMayansCount); }
 /* 0x4A5ED0 (thiscall, ret 0) */
 void CGoodTransportPriority::FillTrojans() { FillPriority(this, kTrojans, ARRAY_COUNT(kTrojans), kTrojansCount); }
 
@@ -184,8 +184,8 @@ CGoodTransportPriority *CGoodTransportPriority::Construct(game::simulation::Trib
     vtable = CGOODTRANSPORT_VTABLE;
     switch (tribe) {
     case game::simulation::TribeKind::Romans: FillRomans(); break;
-    case game::simulation::TribeKind::Mayans: FillMayans(); break;
     case game::simulation::TribeKind::Vikings: FillVikings(); break;
+    case game::simulation::TribeKind::Mayans: FillMayans(); break;
     case game::simulation::TribeKind::Trojans: FillTrojans(); break;
     default: break;   /* DarkTribe and values above 4: no table */
     }
@@ -201,6 +201,6 @@ game::ecosector::CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_
 }
 
 void CC_THISCALL S4R_CGoodTransportPriority_Romans(game::ecosector::CGoodTransportPriority *self) { self->FillRomans(); }
-void CC_THISCALL S4R_CGoodTransportPriority_Mayans(game::ecosector::CGoodTransportPriority *self) { self->FillMayans(); }
 void CC_THISCALL S4R_CGoodTransportPriority_Vikings(game::ecosector::CGoodTransportPriority *self) { self->FillVikings(); }
+void CC_THISCALL S4R_CGoodTransportPriority_Mayans(game::ecosector::CGoodTransportPriority *self) { self->FillMayans(); }
 void CC_THISCALL S4R_CGoodTransportPriority_Trojans(game::ecosector::CGoodTransportPriority *self) { self->FillTrojans(); }

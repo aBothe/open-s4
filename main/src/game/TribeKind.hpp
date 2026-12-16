@@ -10,8 +10,8 @@ namespace game::simulation {
 
 enum class TribeKind : uint8_t {
     Romans = 0,
-    Mayans = 1,
-    Vikings = 2,
+    Vikings = 1,
+    Mayans = 2,
     DarkTribe = 3,   /* AI-only: no supply priority, no transport table */
     Trojans = 4,
 };
