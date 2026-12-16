@@ -62,7 +62,14 @@ const uint32_t kSlot16Argument0 = 0x07;
 const uint32_t kSlot16Argument1 = 0x20;
 const uint32_t kSlot16Argument2 = 0x0F;
 /* slot 28: the object's word at +0xC (zero-extended), its dword at +0x50 (low word, and the high word signed), and the vtable
-   slot of the object argument that takes them (+0x6C, stdcall, the object as its first argument) */
+   slot of the object argument that takes them (+0x6C, called with the entry as this) */
+/* slots 71 and 72: the vtable slot at +0x80 of the object argument, called with the vtable address as this (ecx, as the original sets it)
+   and the object as the stack argument; then the helper at 0x4B9610 (slot 71) or 0x4B9660 (slot 72), thiscall on the global object at
+   0x795938 with the result as its one stack argument */
+const uint32_t kObjectVtableSlot80 = 0x00000080;
+const uint32_t kSlot71Helper = 0x004B9610;
+const uint32_t kSlot72Helper = 0x004B9660;
+const uint32_t kSlot7172Object = 0x00795938;
 const uint32_t kObjectWordCOffset = 0x0C;
 const uint32_t kObjectField50Offset = 0x50;
 const uint32_t kSlot28VtableOffset = 0x0000006C;
@@ -454,9 +461,31 @@ uint32_t CEcoManager::Slot36(const void *record, uint32_t argument)
     return ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x0049A960)(entry, argument);
 }
 
+/* 0x4FAE00 (slot 71, thiscall, one stack argument; ret 4) and 0x4FAE20 (slot 72): see the constants above. The vtable address is
+   the this of the vtable call, as the original passes it in ecx; the object is its stack argument; the result is the helper's */
+uint32_t CEcoManager::Slot71(void *object)
+{
+    void *const vtableAddress = *reinterpret_cast<void *const *>(object);
+    void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
+    typedef uint32_t(CC_THISCALL * Call)(void *self, void *argument);
+    const uint32_t result = reinterpret_cast<Call>(slots[kObjectVtableSlot80 / 4])(vtableAddress, object);
+    typedef uint32_t(CC_THISCALL * Helper)(void *self, uint32_t value);
+    return reinterpret_cast<Helper>(kSlot71Helper)(reinterpret_cast<void *>(kSlot7172Object), result);
+}
+
+uint32_t CEcoManager::Slot72(void *object)
+{
+    void *const vtableAddress = *reinterpret_cast<void *const *>(object);
+    void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
+    typedef uint32_t(CC_THISCALL * Call)(void *self, void *argument);
+    const uint32_t result = reinterpret_cast<Call>(slots[kObjectVtableSlot80 / 4])(vtableAddress, object);
+    typedef uint32_t(CC_THISCALL * Helper)(void *self, uint32_t value);
+    return reinterpret_cast<Helper>(kSlot72Helper)(reinterpret_cast<void *>(kSlot7172Object), result);
+}
+
 /* 0x4F8CB0 (slot 28, thiscall, two stack arguments: the object and the id; ret 8): calls the object's vtable slot at +0x6C
-   (stdcall, four arguments: the object, the entry's word at +0xC, the low word of its dword at +0x50 and the signed high word).
-   The entry is Instance()[id]. The call goes through the vtable, as the original does: the object type is not named yet */
+   with the entry Instance()[id] as this (ecx, left by the original) and four stack arguments: the object, the entry's word at +0xC,
+   the low word of its dword at +0x50 and the signed high word. The object type is not named yet */
 uint32_t CEcoManager::Slot28(void *object, uint32_t id)
 {
     void *const *const vtable = *reinterpret_cast<void *const *const *>(object);
@@ -465,8 +494,8 @@ uint32_t CEcoManager::Slot28(void *object, uint32_t id)
     const uint32_t field50 = *reinterpret_cast<const uint32_t *>(entry + kObjectField50Offset);
     const uint32_t low = field50 & 0xFFFF;
     const int32_t high = static_cast<int32_t>(field50) >> 16;
-    typedef uint32_t(CC_STDCALL * Call)(void *self, uint32_t word, uint32_t low, int32_t high);
-    return reinterpret_cast<Call>(vtable[kSlot28VtableOffset / 4])(object, wordC, low, high);
+    typedef uint32_t(CC_THISCALL * Call)(void *self, void *object, uint32_t word, uint32_t low, int32_t high);
+    return reinterpret_cast<Call>(vtable[kSlot28VtableOffset / 4])(const_cast<uint8_t *>(entry), object, wordC, low, high);
 }
 
 /* 0x4F8910 (slot 16, thiscall, three stack arguments, the first unused; ret 0xC): 0 unless the object id has kind 8; else the
@@ -1026,6 +1055,16 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot38(CEcoManager *, const void *record, u
 uint32_t CC_THISCALL S4R_CEcoManager_Slot36(CEcoManager *, const void *record, uint32_t argument)
 {
     return CEcoManager::Slot36(record, argument);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot71(CEcoManager *, void *object)
+{
+    return CEcoManager::Slot71(object);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot72(CEcoManager *, void *object)
+{
+    return CEcoManager::Slot72(object);
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot28(CEcoManager *, void *object, uint32_t id)
