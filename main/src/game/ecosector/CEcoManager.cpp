@@ -8,6 +8,7 @@
  * (0x4FAE00, 0x4FAE20) forward to 0x4B9610 and 0x4B9660 and stay original.
  */
 #include "s4.h"
+#include "msvc6_ehvec.h"
 #include "game/ecosector/CEcoManager.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/ecosector/CEcoTreeNode.hpp"
@@ -22,6 +23,11 @@
 #include "game/map/Landscape.hpp"
 #include "util/DwordVector.hpp"
 #include "game/ecosector/CEcoListItemList.hpp"
+#include "game/CBuildingLists.hpp"
+#include "game/ecosector/CEcoFlaggedPairList.hpp"
+#include "game/ecosector/CEcoPointerList.hpp"
+#include "game/ecosector/CEcoRecordList.hpp"
+#include "game/ecosector/CEcoTripleList.hpp"
 
 using game::ecosector::CEcoManager;
 
@@ -74,7 +80,6 @@ const uint32_t kSlot7172Object = 0x00795938;
 /* slot 39: the vtable call on the object (+0x80, this = the CEcoManager, as the original leaves ecx), the lookup at 0x426020 on the
    global object at 0x6E4F80 (thiscall, two stack arguments), the test at 0x4FBBB0 (thiscall on the object, one stack argument), the
    dword at +0x4 of the object compared with its result, and the word at +0x2A of the chain entry (the next id) */
-const uint32_t kSlot39Lookup = 0x00426020;
 const uint32_t kSlot39Global = 0x006E4F80;
 const uint32_t kSlot39Test = 0x004FBBB0;
 const uint32_t kSlot39CompareOffset = 0x4;
@@ -84,10 +89,8 @@ const uint32_t kObjectChainWordOffset = 0x2A;
    in the entry's field at +0x14 */
 const uint32_t kVectorBeginOffset = 0x4;
 const uint32_t kVectorEndOffset = 0x8;
-const uint32_t kSlot40Insert = 0x0042F6E0;
 /* slot 46: the vector insert at 0x4FCD20 (thiscall on the vector, three stack arguments: the position, the count and a pointer to
    the value; ret 0xC) and the vtable slot at +0xA8 of the object (Slot42, stdcall, four stack arguments) */
-const uint32_t kSlot46Insert = 0x004FCD20;
 const uint32_t kObjectVtableSlot164 = 0x000000A4;
 const uint32_t kObjectVtableSlot168 = 0x000000A8;
 /* slot 48: the erase helper at 0x4FD050 (a bare ret 8, thiscall with two stack arguments: it does nothing) and the visited word per
@@ -110,8 +113,6 @@ const uint32_t kSlot15Helper[3] = {0x004F7190, 0x004F71C0, 0x004F71F0};
    the entry, with the mode and the x and y cell coordinates, ret 0xC; it returns a 76-byte record or 0) and the vector insert helper
    0x4FC7E0 (thiscall on the vector, with the position, the count and the record address, which it copies; ret 0xC) */
 const uint32_t kSlot7TableOffset = 0x10;
-const uint32_t kSlot7Search = 0x004FE4E0;
-const uint32_t kSlot7Insert = 0x004FC7E0;
 const int32_t kSlot7RecordSize = 76;
 /* slot 43: the object's vtable slots at +0xC4 (stdcall test of a cell) and +0xEC (thiscall with the vtable as this, and the object,
    the kind and the block cell as stack arguments) */
@@ -284,12 +285,12 @@ void CEcoManager::DtorBody()
             reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(singleton);
         }
     }
-    reinterpret_cast<void (CC_STDCALL *)(void *, uint32_t, uint32_t, void *)>(0x005B0286)(
-        base + kSubArrayA, 0x10, kPlayerCount, reinterpret_cast<void *>(0x004FBFC0));
-    reinterpret_cast<void (CC_STDCALL *)(void *, uint32_t, uint32_t, void *)>(0x005B0286)(
-        base + kEntryVectorHeader, kEntryVectorHeaderStride, kPlayerCount, reinterpret_cast<void *>(0x004FC1B0));
-    reinterpret_cast<void (CC_STDCALL *)(void *, uint32_t, uint32_t, void *)>(0x005B0286)(
-        base + kSubArrayC, kSubArrayC_Size, kPlayerCount, reinterpret_cast<void *>(0x004F6BF0));
+    S4R_EhVectorDestructorIterator(
+        base + kSubArrayA, 0x10, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(&S4R_CEcoFlaggedPairList_ClearItems));
+    S4R_EhVectorDestructorIterator(
+        base + kEntryVectorHeader, kEntryVectorHeaderStride, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004FC1B0));
+    S4R_EhVectorDestructorIterator(
+        base + kSubArrayC, kSubArrayC_Size, kPlayerCount, reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F6BF0));
     *reinterpret_cast<uint32_t *>(base) = kBaseVtable;
 }
 
@@ -533,8 +534,7 @@ uint32_t CEcoManager::Slot39(void *object, uint32_t arg2)
     void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
     typedef uint32_t(CC_THISCALL * Virtual)(void *self, void *argument);
     const uint32_t index = reinterpret_cast<Virtual>(slots[kObjectVtableSlot80 / 4])(static_cast<void *>(this), object);
-    typedef uint32_t(CC_THISCALL * Lookup)(void *self, uint32_t a, uint32_t b);
-    const uint32_t first = reinterpret_cast<Lookup>(kSlot39Lookup)(reinterpret_cast<void *>(kSlot39Global), index, arg2);
+    const uint32_t first = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(reinterpret_cast<game::simulation::CBuildingLists *>(kSlot39Global), static_cast<int>(index), static_cast<int>(arg2)));
     if (first == 0)
         return 0;
     typedef uint32_t(CC_THISCALL * Test)(void *self, const void *entry);
@@ -565,19 +565,17 @@ uint32_t CEcoManager::Slot40(void *object, uint32_t arg2, void *vector)
     typedef uint32_t(CC_THISCALL * Virtual)(void *self, void *argument);
     const uint32_t index = reinterpret_cast<Virtual>(slots[kObjectVtableSlot80 / 4])(static_cast<void *>(this), object);
     *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
-    typedef uint32_t(CC_THISCALL * Lookup)(void *self, uint32_t a, uint32_t b);
-    uint32_t current = reinterpret_cast<Lookup>(kSlot39Lookup)(reinterpret_cast<void *>(kSlot39Global), index, arg2);
+    uint32_t current = static_cast<uint32_t>(S4R_CBuildingLists_FirstObject(reinterpret_cast<game::simulation::CBuildingLists *>(kSlot39Global), static_cast<int>(index), static_cast<int>(arg2)));
     if (current == 0)
         return 0;
     typedef uint32_t(CC_THISCALL * Test)(void *self, const void *entry);
-    typedef void(CC_THISCALL * Insert)(void *self, void *position, uint32_t count, const uint32_t *value);
     uint32_t count = 0;
     for (;;) {
         const uint8_t *entry = KindEightObject(current);
         if ((*reinterpret_cast<const uint32_t *>(entry + kObjectField14Offset) & kObjectField14FlagMask) != 0) {
             const uint32_t result = reinterpret_cast<Test>(kSlot39Test)(object, entry);
             if (result == *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kSlot39CompareOffset)) {
-                reinterpret_cast<Insert>(kSlot40Insert)(vector, *reinterpret_cast<void **>(v + kVectorEndOffset), 1, &current);
+                S4R_DwordVector_InsertN_42F6E0(static_cast<util::DwordVector *>(vector), *reinterpret_cast<uint32_t **>(v + kVectorEndOffset), 1, &current);
                 ++count;
             }
         }
@@ -626,7 +624,7 @@ uint32_t CEcoManager::FillCellVector(void *object, uint32_t arg2, void *vector, 
             record.x = static_cast<uint16_t>(x);
             record.y = static_cast<uint16_t>(y);
             record.flag = 1;
-            reinterpret_cast<Insert>(kSlot46Insert)(vector, *reinterpret_cast<void **>(v + kVectorEndOffset), 1, &record);
+            S4R_CEcoTripleList_Insert(static_cast<CEcoTripleList *>(vector), *reinterpret_cast<CEcoTriple **>(v + kVectorEndOffset), 1, reinterpret_cast<const CEcoTriple *>(&record));
         }
     }
     const uint32_t begin = *reinterpret_cast<const uint32_t *>(v + kVectorBeginOffset);
@@ -658,7 +656,7 @@ uint32_t CEcoManager::Slot48(void *object, uint32_t arg2, void *vector)
     const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kIndexField);
     if (*reinterpret_cast<const uint32_t *>(kEntryPointerTable + 4 * index) == 0)
         return 0;
-    return ScanCellGrid(object, arg2, vector, kObjectVtableSlot168, kSlot46Insert);
+    return ScanCellGrid(object, arg2, vector, kObjectVtableSlot168, reinterpret_cast<uint32_t>(&S4R_CEcoTripleList_Insert));
 }
 
 /* 0x4FA4B0 (slot 63, stdcall, ret 0xC): the same grid scan as slot 48 without the entry pointer check. The vector is erased by
@@ -903,8 +901,6 @@ uint32_t CEcoManager::Slot7(void *manager, uint32_t index, const void *centre, v
     const int32_t maxX = m[kObjectMaxXOffset];
     const int32_t maxY = m[kObjectMaxYOffset];
     const int32_t r = static_cast<int32_t>(radius);
-    typedef void *(CC_THISCALL * Search)(void *self, uint32_t mode, int32_t x, int32_t y);
-    typedef void(CC_THISCALL * Insert)(void *self, void *position, uint32_t count, const void *value);
     for (int32_t dx = -r; dx <= r; ++dx) {
         for (int32_t dy = -r; dy <= r; ++dy) {
             if (dx == 0 && dy == 0 && skipCentre != 0)
@@ -915,11 +911,11 @@ uint32_t CEcoManager::Slot7(void *manager, uint32_t index, const void *centre, v
             const int32_t y = centreY + dy;
             if (y < 0 || y > maxY)
                 continue;
-            void *const record = reinterpret_cast<Search>(kSlot7Search)(entry, mode, x, y);
-            if (record == nullptr)
+            const uint32_t record = S4R_CEcoPointerList_Lookup(reinterpret_cast<const CEcoPointerList *>(entry), static_cast<int32_t>(mode), x, y);
+            if (record == 0)
                 continue;
             void *const end = *reinterpret_cast<void *const *>(static_cast<uint8_t *>(vector) + kVectorEndOffset);
-            reinterpret_cast<Insert>(kSlot7Insert)(vector, end, 1, record);
+            S4R_CEcoRecordList_Insert(static_cast<CEcoRecordList *>(vector), static_cast<CEcoRecord *>(end), 1, reinterpret_cast<const CEcoRecord *>(record));
         }
     }
     const uint8_t *v = static_cast<const uint8_t *>(vector);

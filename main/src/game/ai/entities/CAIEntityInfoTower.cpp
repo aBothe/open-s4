@@ -10,10 +10,10 @@
 #include "s4.h"
 #include "game/ai/entities/CAIEntityInfoEx.hpp"
 #include "game/ai/entities/CAIEntityInfoTower.hpp"
+#include "game/ai/AIObjectTable.hpp"
 
 /* the original functions called by AttachToId (not rebuilt): 0x508400 (the holder record of an id, flag 1 attaches one) and
    0x507F10 (the holder setter, thiscall, one argument: the kind, ret 4; returns the info) */
-#define FUN_00508400_AttachRecord ((void *(CC_CDECL *)(uint32_t id, uint32_t flag))0x00508400)
 #define FUN_00507F10_SetInfo      ((game::ai::entities::CAIEntityInfoTower *(CC_THISCALL *)(void *holder, uint32_t kind))0x00507F10)
 
 namespace game::ai::entities {
@@ -49,7 +49,7 @@ CAIEntityInfoTower *CAIEntityInfoTower::Create(uint32_t infoKind) {
 /* 0x508560: the holder record of the id is attached (flag 1); with a record, the setter gives it kind 0 and its info is the
    result. NULL when there is no record (the object is missing, or already has one). */
 CAIEntityInfoTower *CAIEntityInfoTower::AttachToId(uint32_t id) {
-    void *record = FUN_00508400_AttachRecord(id, 1);
+    void *record = S4R_AIObjectTable_AttachRecord(id, 1);
     if (record == nullptr)
         return nullptr;
     return FUN_00507F10_SetInfo(record, 0);

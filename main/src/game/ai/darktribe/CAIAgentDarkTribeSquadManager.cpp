@@ -33,6 +33,7 @@
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeSquadManager.hpp"
 #include "game/ai/SAIOwnerNode.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::darktribe::CAIAgentDarkTribeSquadManager;
@@ -115,7 +116,7 @@ void CAIAgentDarkTribeSquadManager::AttachMembers(uint32_t slot, uint32_t typeAr
         if (!matched)
             break;
         uint8_t *nextEntry = SquadManagerField<uint8_t *>(entry, 0x10);
-        FUN_00514870_Set(node, SquadManagerField<uint16_t>(entry, 0), 0);
+        S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(node), SquadManagerField<uint16_t>(entry, 0), 0);
         entry = nextEntry;
     }
 
@@ -127,7 +128,7 @@ void CAIAgentDarkTribeSquadManager::AttachMembers(uint32_t slot, uint32_t typeAr
         uint8_t *nextEntry = SquadManagerField<uint8_t *>(entry, 0x10);
         if (cur == nullptr || cur->active >= static_cast<int32_t>(limit))
             cur = static_cast<SAIOwnerNode *>(FUN_00514CD0_Bucket(static_cast<uint8_t *>(owner) + AI_DT_SQUAD_OWNER_BUCKETS, typeArg));
-        FUN_00514870_Set(cur, SquadManagerField<uint16_t>(entry, 0), 0);
+        S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(cur), SquadManagerField<uint16_t>(entry, 0), 0);
         entry = nextEntry;
     } while (entry != nullptr);
 }
@@ -171,9 +172,9 @@ void CAIAgentDarkTribeSquadManager::MarkObjects(uint32_t kind, uint32_t slot)
         count += 1;
         if (count >= 10000)
             break;
-        void *entry = FUN_00508400_Lookup(obj, 0);
+        void *entry = S4R_AIObjectTable_AttachRecord(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj)), 0);
         if (entry == nullptr || SquadManagerField<uint32_t>(entry, 8) == 0)
-            FUN_00514870_Set(slotObj, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj)), 0);
+            S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(slotObj), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj)), 0);
         obj = FUN_0050BC00_IterNext(&it);
     }
 }
@@ -257,7 +258,7 @@ uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
             uint32_t d = AIDrawBits(AI_DT_SQUAD_DRAW_MASK);
             if (static_cast<uint32_t>(node->lastTime + AI_DT_SQUAD_DRAW_BASE + d) <= time) {
                 game::map::CellCoord at = {0, 0};
-                if (FUN_00514A30_Position(node, &at.x, &at.y)) {
+                if (S4R_CAITaskForce_FirstMemberPosition(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(node), &at.x, reinterpret_cast<int32_t *>(&at.y))) {
                     if (FUN_00511B50_Assign(owner, &at.x, &at.y, 15, 50)) {
                         uint32_t packed = static_cast<uint32_t>(static_cast<int>(at.Packed()));
                         AI_NODE_ORDER(node, 1, packed, 0);

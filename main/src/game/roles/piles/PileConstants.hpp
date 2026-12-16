@@ -36,12 +36,6 @@ inline void *PileTargetOf(unsigned index)
 }
 
 /* original functions of the pile roles (thiscall; the stack cleanup as in the disassembly) */
-/* 0x41A690 (the pile, two arguments; ret 8): the pile's step */
-#define ORIG_41A690(p, a, b)  ((void (CC_THISCALL *)(void *, int, int))0x0041A690)(p, a, b)
-/* 0x41A790 (the pile; ret 0): the pile's cleanup */
-#define ORIG_41A790(p)        ((void (CC_THISCALL *)(void *))0x0041A790)(p)
-/* 0x41AA50 (the pile, one argument; ret 4): the pile's reset */
-#define ORIG_41AA50(p, a)     ((void (CC_THISCALL *)(void *, int))0x0041AA50)(p, a)
 /* 0x41BE90 (the pile, the stream; ret 4): IPileRole's save */
 #define ORIG_41BE90(p, s)     ((void (CC_THISCALL *)(void *, void *))0x0041BE90)(p, s)
 

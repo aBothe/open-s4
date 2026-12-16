@@ -23,6 +23,8 @@
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeMushroomFarms.hpp"
+#include "game/CBuildingLists.hpp"
+#include "game/ai/AIObjectTable.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::darktribe::CAIAgentDarkTribeMushroomFarms;
@@ -70,10 +72,10 @@ uint32_t CAIAgentDarkTribeMushroomFarms::Tick(uint32_t time, uint32_t arg2)
         return 0;
     void *owner = this->owner;
     uint32_t value = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + AI_DT_MUSHROOM_OWNER_VALUE);
-    if (!FUN_005082F0_Valid(value))
+    if (!S4R_AIObjectTable_Flag24Or25(value))
         return 0;
     uint32_t p = AIOwnerPlayerIndex(owner);
-    uint32_t count = FUN_00508AD0_Count(p, AI_DT_MUSHROOM_KIND, 2);
+    uint32_t count = S4R_CBuildingLists_CountFor(p, AI_DT_MUSHROOM_KIND, 2);
     if (static_cast<int32_t>(count) <= 0)
         return AI_DT_MUSHROOM_EMPTY_RESULT;
 

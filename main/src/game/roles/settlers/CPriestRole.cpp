@@ -61,7 +61,6 @@ using game::simulation::CObjectList;
 #define ORIG_451D90      ((void (CC_THISCALL *)(void *))0x00451D90)                                   /* ret 0: the base destructor */
 #define ORIG_4B6D30(kind, index) ((int (*)(int, int))0x004B6D30)(kind, index)                           /* cdecl: threshold of (kind, index) */
 #define ORIG_4B6E50(kind, index, x, y, flag, id) ((int (*)(int, int, int, int, int, int))0x004B6E50)(kind, index, x, y, flag, id) /* cdecl, 6 arguments */
-#define ORIG_51BAC0(dx, dy) ((uint8_t (*)(int, int))0x0051BAC0)(dx, dy)                                 /* cdecl: the direction of (dx, dy) */
 
 namespace game {
 namespace roles {
@@ -248,7 +247,7 @@ void CPriestRole::LogicStep(game::simulation::ObjectBase *settler)
             game::map::MapPosition here(targetPos);
             int dx = here.X() - settler->pos.X();
             int dy = here.Y() - settler->pos.Y();
-            MovingOf(settler).heading = static_cast<game::map::Heading>(ORIG_51BAC0(dx, dy));
+            MovingOf(settler).heading = static_cast<game::map::Heading>(S4R_HexSector(dx, dy));
         } else {
             game::roles::GoalTable::SendOwnGoal(settler);
         }

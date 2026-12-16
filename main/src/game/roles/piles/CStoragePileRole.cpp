@@ -8,6 +8,7 @@
 #include "game/roles/IPileRole.hpp"
 #include "game/objects/CPile.hpp"
 #include "msvc6_stream.h"
+#include "game/map/CellObjectList.hpp"
 
 /* game globals */
 #define STORAGE_TYPE_ID        GAME_VAR(int, 0x00627AD4)                  /* the role's type id (slot 0) */
@@ -38,7 +39,7 @@ void CStoragePileRole::Attach(game::simulation::CPile *pile)
     IPileRole::Attach(pile);
     pile->roleType = 2;
     pile->flag50 = 1;
-    ORIG_41A690(pile, -1, 0);
+    S4R_AddToCellList(pile, static_cast<uint32_t>(-1), 0);
 }
 
 /* 0x41B4A0 (thiscall, one argument: the flags; ret 4): slot 19, the scalar deleting destructor */

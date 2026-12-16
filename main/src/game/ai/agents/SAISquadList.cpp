@@ -13,11 +13,11 @@
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/SAISquadList.hpp"
+#include "game/ai/AIObjectTable.hpp"
 
 using game::ai::agents::SAISquadList;
 
 /* the original's function called here (cdecl; the id is pushed) */
-#define FUN_00508230_Value ((int32_t (CC_CDECL *)(uint32_t id))0x00508230)
 
 /* 0x50B6A0 (ret 0, thiscall): Refresh. An empty list only takes the time. Otherwise each entry p from 1 is compared with the
    value of its id (0x508230): an entry whose stored value differs is removed (RemoveEntry, the next entry moves to p), the
@@ -30,7 +30,7 @@ void SAISquadList::Refresh()
     }
     uint32_t p = 1;
     while (p <= count) {
-        if (entry[p].value == static_cast<uint32_t>(FUN_00508230_Value(entry[p].id)))
+        if (entry[p].value == static_cast<uint32_t>(static_cast<int32_t>(S4R_AIObjectTable_Dword4(entry[p].id))))
             ++p;
         else
             RemoveEntry(p);

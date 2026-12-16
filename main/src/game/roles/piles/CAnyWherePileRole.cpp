@@ -9,6 +9,7 @@
 #include "game/roles/piles/PileConstants.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/map/CellObjectList.hpp"
 
 /* the game's values and original functions still called (their stack cleanup as in the disassembly) */
 #define ANYWHERE_TYPE_ID     GAME_VAR(int, 0x006276C4)   /* the role's type id (slot 0) */
@@ -51,7 +52,7 @@ void CAnyWherePileRole::Attach(game::simulation::CPile *pile)
     pile->roleType = 3;                     /* +0x48 of the pile: the role type of an any-where pile */
     pile->flag50 = 1;
     if (PILE_VT_GETBYTE21(pile) != 0) {
-        ORIG_41A690(pile, -1, 0);
+        S4R_AddToCellList(pile, static_cast<uint32_t>(-1), 0);
         pile->RegisterForLogicUpdate(PILE_TICKS_ANYWHERE);
     } else {
         /* the pool lookup of this role's word at +0x04 (the result is not used) */
@@ -69,13 +70,13 @@ void CAnyWherePileRole::Slot10(game::simulation::CPile *pile)
 /* 0x419570 (thiscall, two arguments: the pile, the value; ret 8): virtual slot 12 */
 void CAnyWherePileRole::Slot12(game::simulation::CPile *pile, int value)
 {
-    ORIG_41A690(pile, -1, value);
+    S4R_AddToCellList(pile, static_cast<uint32_t>(-1), static_cast<uint32_t>(value));
 }
 
 /* 0x419590 (thiscall, two arguments: the pile, the value; ret 8): virtual slot 13, returns false */
 uint8_t CAnyWherePileRole::Slot13(game::simulation::CPile *pile, int value)
 {
-    ORIG_41AA50(pile, value);
+    S4R_RemoveIfListed(pile, static_cast<uint32_t>(value));
     return 0;
 }
 

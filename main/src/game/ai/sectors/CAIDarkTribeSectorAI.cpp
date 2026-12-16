@@ -17,6 +17,10 @@
 #include "s4.h"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "io/stream/CMemStream.hpp"
+#include "game/ai/agents/CAIAgent.hpp"
+#include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
+#include "game/ai/sectors/CAISectorAI.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::sectors::CAIDarkTribeSectorAI;
 
@@ -30,8 +34,6 @@ const uint32_t kTagEnd = 0xA5921001;
 const uint32_t kParts[] = {0x108, 0x14C, 0x174, 0x19C, 0x1C4, 0x214, 0x1EC, 0x240};
 
 /* the original code of the base CAISectorAI (its hooks redirect these to the rebuilt code) */
-#define FUN_005101D0_BaseLoad ((void (CC_STDCALL *)(void *self, io::stream::CMemStream *stream))0x005101D0)
-#define FUN_00510270_BaseSave ((void (CC_STDCALL *)(void *self, io::stream::CMemStream *stream))0x00510270)
 
 typedef void (CC_STDCALL *PartStreamFn)(void *part, io::stream::CMemStream *stream);
 
@@ -53,7 +55,7 @@ void CAIDarkTribeSectorAI::Load(io::stream::CMemStream &stream)
 {
     stream.ReadDwordExpect(kTagBegin);
     stream.ReadIndex(1, 1);
-    FUN_005101D0_BaseLoad(this, &stream);
+    S4R_CAISectorAI_Load(reinterpret_cast<game::ai::sectors::CAISectorAI *>(this), &stream);
     stream.ReadDwordExpect(kTagBase);
 
     char *base = reinterpret_cast<char *>(this);
@@ -71,7 +73,7 @@ void CAIDarkTribeSectorAI::Save(io::stream::CMemStream &stream)
 {
     stream.WriteTag(kTagBegin);
     stream << 1;
-    FUN_00510270_BaseSave(this, &stream);
+    S4R_CAISectorAI_Save(reinterpret_cast<game::ai::sectors::CAISectorAI *>(this), &stream);
     stream.WriteTag(kTagBase);
 
     char *base = reinterpret_cast<char *>(this);
@@ -107,19 +109,19 @@ void CAIDarkTribeSectorAI::DtorBody()
         *reinterpret_cast<uint32_t *>(base + kPart414) = 0;
     }
     reinterpret_cast<Entries16 *>(base + kPart404)->Release();
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart3AC);
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart35C);
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart30C);
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart2BC);
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart26C);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPart240);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPart214);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPart1EC);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPart1C4);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPart19C);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPart174);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPart14C);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPart108);
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart3AC));
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart35C));
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart30C));
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart2BC));
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart26C));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart240));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart214));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart1EC));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart1C4));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart19C));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart174));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart14C));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPart108));
     ((void (CC_THISCALL *)(void *))0x005104F0)(this);
 }
 
@@ -198,7 +200,7 @@ bool game::ai::sectors::CAIDarkTribeSectorAI::Slot10(const uint32_t *record)
         const uint32_t b = record[3];
         /* the shift count is masked to 5 bits, as the x86 shl does */
         const uint32_t first = a <= 0 ? 0u : static_cast<uint32_t>(static_cast<int32_t>(1u << (a & 31)) >> 1);
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x005027A0)(reinterpret_cast<char *>(this) + kPart108, first, b, 1u);
+        S4R_CAIAgentDarkTribeAttack_SetCandidate(reinterpret_cast<game::ai::darktribe::CAIAgentDarkTribeAttack *>(reinterpret_cast<char *>(this) + kPart108), first, b, 1u);
         return true;
     }
     if (type == 0x1D) {

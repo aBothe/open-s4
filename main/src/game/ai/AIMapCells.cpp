@@ -287,19 +287,19 @@ constexpr uint32_t kCellSearchKindMask = 0x3C;
 int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_51D150(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
 {
     const int32_t mask = *reinterpret_cast<const int32_t *>(0x00807724u + 4u * a4);
-    return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, static_cast<int32_t>(kCellSearchKindMask), mask);
+    return S4R_AIMapCell_Search_51CAE0(a1, a2, a3, kCellSearchKindMask, mask);
 }
 
 int32_t CC_CDECL S4R_AIMapCell_SearchShiftedBit_51D180(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
 {
     const int32_t mask = static_cast<int32_t>((1u << (a4 & 31u)) >> 1);
-    return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, static_cast<int32_t>(kCellSearchKindMask), mask);
+    return S4R_AIMapCell_Search_51CAE0(a1, a2, a3, kCellSearchKindMask, mask);
 }
 
 int32_t CC_CDECL S4R_AIMapCell_SearchTable807700_51D1B0(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
 {
     const int32_t mask = *reinterpret_cast<const int32_t *>(0x00807700u + 4u * a4);
-    return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, static_cast<int32_t>(kCellSearchKindMask), mask);
+    return S4R_AIMapCell_Search_51CAE0(a1, a2, a3, kCellSearchKindMask, mask);
 }
 
 /* 0x51DA40 (cdecl, plain ret; returns 1 when the best id is positive, else 0): the nearest object of the origin cell's kind.
@@ -360,13 +360,13 @@ int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y
 int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius8_51D0F0(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
 {
     const int32_t mask = *reinterpret_cast<const int32_t *>(0x00807724u + 4u * a4);
-    return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, 8, mask);
+    return S4R_AIMapCell_Search_51CAE0(a1, a2, a3, 8, mask);
 }
 
 int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius4_51D120(int32_t a1, int32_t a2, int32_t a3, uint32_t a4)
 {
     const int32_t mask = *reinterpret_cast<const int32_t *>(0x00807724u + 4u * a4);
-    return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, 4, mask);
+    return S4R_AIMapCell_Search_51CAE0(a1, a2, a3, 4, mask);
 }
 
 /* 0x508D50 (cdecl, four arguments: the kind, x0, y0 and the ring index; plain ret): the offsets 0..count of the ring (see

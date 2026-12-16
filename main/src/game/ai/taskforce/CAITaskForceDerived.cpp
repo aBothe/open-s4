@@ -3,6 +3,7 @@
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIRandomTable.hpp"
 #include "game/ai/taskforce/CAITaskForceDerived.hpp"
+#include "game/ai/taskforce/CAITaskForceSquad.hpp"
 
 namespace game::ai::taskforce {
 
@@ -28,7 +29,6 @@ constexpr uint32_t kSuccessDelay = 0x2D;
 /* the helpers that stay unrebuilt, called at their original addresses (the same argument pushes as the original) */
 #define FUN_0051D380_Fill ((void (CC_CDECL *)(void *buf, uint32_t x, uint32_t y, uint32_t size, uint32_t owner))0x0051D380)
 #define FUN_005081A0_Result ((void (CC_CDECL *)(uint32_t id, int32_t a, int32_t b))0x005081A0)
-#define FUN_00516260_RunSubState ((void (CC_THISCALL *)(void *self))0x00516260)
 
 } /* namespace */
 
@@ -36,7 +36,7 @@ constexpr uint32_t kSuccessDelay = 0x2D;
 void CAITaskForceDerived::TimedRetarget() {
     const uint32_t now = AI_GAME_TICK;
     if (now < nextTime60) {
-        FUN_00516260_RunSubState(this);
+        S4R_CAITaskForceSquad_RunSubState(reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(this));
         return;
     }
 
@@ -80,7 +80,7 @@ void CAITaskForceDerived::TimedRetarget() {
                 /* the random step (the AI generator, its draw is the upper 16 bits of the new seed), low five bits */
                 const uint32_t draw = AIRandom().Next() & 0x1F;
                 nextTime60 = now + kSuccessDelay + draw;
-                FUN_00516260_RunSubState(this);
+                S4R_CAITaskForceSquad_RunSubState(reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(this));
                 return;
             }
         }
@@ -89,7 +89,7 @@ void CAITaskForceDerived::TimedRetarget() {
 
     /* no candidate */
     nextTime60 = now + kNoCandidateDelay;
-    FUN_00516260_RunSubState(this);
+    S4R_CAITaskForceSquad_RunSubState(reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(this));
 }
 
 } /* namespace game::ai::taskforce */

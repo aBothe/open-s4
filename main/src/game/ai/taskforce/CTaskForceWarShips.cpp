@@ -2,11 +2,11 @@
 #include "s4.h"
 #include "game/ai/taskforce/CTaskForceWarShips.hpp"
 #include "game/ai/AIObjectTable.hpp"
+#include "game/ai/AILog.hpp"
 
 namespace game::ai::taskforce {
 
 /* the game's printf-style log (0x508FA0, cdecl, format and arguments) */
-#define FUN_00508FA0_Log ((int (CC_CDECL *)(const char *fmt, ...))0x00508FA0)
 
 /* 0x5179A0 (stdcall, one argument, ret 4; no this): the kind of the entity must be AI_TF_WAR_SHIP_KIND. The log text is the
    game's own string at 0x6603FC. */
@@ -14,7 +14,7 @@ bool CTaskForceWarShips::IsAddEntityOk(uint32_t entity) {
     if (S4R_AIObjectTable_KindNibble(entity) == AI_TF_WAR_SHIP_KIND) {
         return true;
     }
-    FUN_00508FA0_Log("CTaskForceWarShips::IsAddEntityOk(): Entity %i is not a war ship!", entity);
+    S4R_AILog("CTaskForceWarShips::IsAddEntityOk(): Entity %i is not a war ship!", entity);
     return false;
 }
 

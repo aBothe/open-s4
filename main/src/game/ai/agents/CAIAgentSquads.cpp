@@ -49,6 +49,7 @@
 #include "game/ai/agents/SAISquadTableEntry.hpp"
 #include "game/ai/agents/SAISquadListEntry.hpp"
 #include "game/CObjectList.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentAttack;
@@ -187,7 +188,7 @@ void CAIAgentSquads::AttachMembers(uint32_t slot, uint32_t typeArg, uint32_t lim
         if (!matched)
             break;
         void *nextEntry = SquadsField<void *>(entry, 0x10);
-        FUN_00514870_Set(node, SquadsField<uint16_t>(entry, 0), 0);
+        S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(node), SquadsField<uint16_t>(entry, 0), 0);
         entry = nextEntry;
     }
 
@@ -199,7 +200,7 @@ void CAIAgentSquads::AttachMembers(uint32_t slot, uint32_t typeArg, uint32_t lim
         void *nextEntry = SquadsField<void *>(entry, 0x10);
         if (cur == nullptr || SquadsField<int32_t>(cur, 0x0C) >= static_cast<int32_t>(limit))
             cur = FUN_00514CD0_Bucket(static_cast<uint8_t *>(owner) + AI_SQUADS_OWNER_BUCKETS, typeArg);
-        FUN_00514870_Set(cur, SquadsField<uint16_t>(entry, 0), 0);
+        S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(cur), SquadsField<uint16_t>(entry, 0), 0);
         entry = nextEntry;
     } while (entry != nullptr);
 }

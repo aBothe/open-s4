@@ -70,7 +70,7 @@ int CC_CDECL S4R_GetCampaignProgress(int n)
         return 0;
 
     /* decrypted in place; the CRC is kept in bytes 3, 6, 9 and 14 */
-    FUN_004e98c0_Decrypt(g_miscData01, 16);
+    S4R_MapDecrypt(g_miscData01, 16);
     unsigned stored = g_miscData01[3] | g_miscData01[6] << 8 | g_miscData01[9] << 16 | (unsigned)g_miscData01[14] << 24;
     g_miscData01[3] = g_miscData01[6] = g_miscData01[9] = g_miscData01[14] = 0;
     if (stored != FUN_004e99d0_Crc(g_miscData01, 16)) {

@@ -9,6 +9,8 @@
 #include "game/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/TaskEntryList.hpp"
+#include "game/map/CellObjectList.hpp"
 
 using game::simulation::CObjectList;
 
@@ -53,16 +55,16 @@ void CBuildingSitePileRole::Attach(game::simulation::CPile *pile)
 /* 0x419760 (thiscall, one argument: the pile; ret 4) */
 void CBuildingSitePileRole::Slot16(game::simulation::CPile *pile)
 {
-    ORIG_41A790(pile);
+    S4R_ReleaseTaskLists(pile);
     pile->flag50 = 1;
-    ORIG_41A690(pile, -1, 0);
+    S4R_AddToCellList(pile, static_cast<uint32_t>(-1), 0);
 }
 
 /* 0x419780 (thiscall, one argument: the pile; ret 4) */
 void CBuildingSitePileRole::Slot17(game::simulation::CPile *pile)
 {
-    ORIG_41A790(pile);
-    ORIG_41AA50(pile, 0);
+    S4R_ReleaseTaskLists(pile);
+    S4R_RemoveIfListed(pile, static_cast<uint32_t>(0));
     pile->flag50 = 0;
 }
 

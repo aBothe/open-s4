@@ -32,8 +32,6 @@ const uint32_t kTagListBegin = 0xA5912002;
 const uint32_t kTagEnd = 0xA5912001;
 
 /* the original code of the base and the factory */
-#define FUN_0050D520_BaseLoad   ((void (CC_STDCALL *)(void *self, io::stream::CMemStream *stream))0x0050D520)
-#define FUN_0050D5E0_BaseSave   ((void (CC_STDCALL *)(void *self, io::stream::CMemStream *stream))0x0050D5E0)
 #define FUN_00510330_Create     ((void *(CC_CDECL *)(void *secondary, uint32_t flag))0x00510330)
 
 typedef void (CC_STDCALL *PartStreamFn)(void *part, io::stream::CMemStream *stream);
@@ -59,7 +57,7 @@ void CAINormalPlayerAI::Load(io::stream::CMemStream &stream)
     const uint32_t present = stream.ReadIndex(0, 1);
 
     if (present > 0) {
-        FUN_0050D520_BaseLoad(this, &stream);
+        S4R_CAIPlayerAI_Load(reinterpret_cast<game::ai::players::CAIPlayerAI *>(this), &stream);
         stream.ReadDwordExpect(kTagListBegin);
 
         const uint32_t listCount = stream.ReadDword();
@@ -88,7 +86,7 @@ void CAINormalPlayerAI::Save(io::stream::CMemStream &stream)
 {
     stream.WriteTag(kTagLoadBegin);
     stream << 1;
-    FUN_0050D5E0_BaseSave(this, &stream);
+    S4R_CAIPlayerAI_Save(reinterpret_cast<game::ai::players::CAIPlayerAI *>(this), &stream);
     stream.WriteTag(kTagListBegin);
 
     stream << static_cast<uint32_t>(this->count);

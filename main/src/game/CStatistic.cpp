@@ -157,7 +157,6 @@ void CC_THISCALL S4R_Statistic_UpdateValues(char *self)
 /* the record fields of the statistic of a player: STAT_I(record, offset) */
 #define STAT_I(rec, off)  (*(int *)((rec) + (off)))
 #define FUN_00507950_AiPlayerValue ((int (CC_CDECL *)(int))0x00507950)  /* the first value of an AI player (0 if none) */
-#define FUN_004261d0_BuildingsPair ((int (CC_THISCALL *)(void *, int, int, int))0x004261D0) /* a = player, b = index, c = 0 first dword, 1 second, 2 sum */
 #define g_statDivisor     GAME_VAR(int, 0x0079F3B0) /* the divisor of the statistic (1000 when not positive) */
 
 /* 0x4b9ce0: the statistic of player p (1-based) in the record at `rec` (this = the record of p, at base + 4 + 0x1128 * p).
@@ -179,9 +178,9 @@ void CC_THISCALL S4R_PlayerStat_Update(char *rec, int player)
         int c = isAi ? s1 : (STAT_I(rec, 0xBB4) + STAT_I(rec, 0xBB8) * 2 + STAT_I(rec, 0xBB0)) * 2;
 
         int div  = g_statDivisor > 0 ? g_statDivisor : 1000;
-        int least = FUN_004261d0_BuildingsPair(&CBuildingLists::Instance(), player, 0x40, 1);
+        int least = S4R_CBuildingLists_CountOf(&CBuildingLists::Instance(), player, 0x40, 1);
         for (int k = 0x41; k <= 0x4B; k++) {
-            int b = FUN_004261d0_BuildingsPair(&CBuildingLists::Instance(), player, k, 1);
+            int b = S4R_CBuildingLists_CountOf(&CBuildingLists::Instance(), player, k, 1);
             if (b < least)
                 least = b;
         }

@@ -24,6 +24,7 @@
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/SAIOwnerIterator.hpp"
 #include "game/ai/SAIOwnerNode.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::agents::CAIAgentAttack;
 using game::ai::SAIOwnerIterator;
@@ -147,7 +148,7 @@ uint8_t CC_STDCALL S4R_CAIAgentAttack_FindNodeNear(void *node, uint32_t range, i
     (void)range;
     *out = 0;
     game::map::CellCoord at = {0, 0};
-    if (!FUN_00514A30_Position(node, &at.x, &at.y))
+    if (!S4R_CAITaskForce_FirstMemberPosition(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(node), &at.x, reinterpret_cast<int32_t *>(&at.y)))
         return 0;
     uint32_t mask = AI_SEARCH_MASK_TABLE[NodesField<uint32_t>(node, 0x38) & 0xF];
     int32_t found[2] = {0, 0};
@@ -187,7 +188,7 @@ int32_t CAIAgentAttack::ProcessNodes()
 
         ++handled;
         game::map::CellCoord at = {0, 0};
-        FUN_00514A30_Position(node, &at.x, &at.y);
+        S4R_CAITaskForce_FirstMemberPosition(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(node), &at.x, reinterpret_cast<int32_t *>(&at.y));
         if (node->kind37 == AI_NODE_KIND_DRAWN) {
             uint32_t draw = AIRandom().Next() & 0x7F;
             if (draw + node->lastTime + AI_NODE_DRAW_BASE >= now)

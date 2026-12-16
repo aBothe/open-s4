@@ -29,8 +29,6 @@ using msvc6::MsvcString;
 #define SLIDE_DEMO_FILE                 "DEMO.HTM"
 #define FUN_004e1db0_CreateSlideSurface ((bool (CC_CDECL *)(int))0x004E1DB0)  /* original: GUI surface of the slides */
 #define FUN_004e1e80_CountKeyPress      ((bool (CC_CDECL *)(void))0x004E1E80) /* original: counts a key combination */
-/* original: ShellExecute of a file; the string comes by value and is freed by the callee */
-#define FUN_004ed430_OpenDocument       ((void (CC_CDECL *)(MsvcString))0x004ED430)
 
 /* 0x4DC8E0 */
 CGameState *CC_CDECL CStateSlideshow::Create(int mode) { return new CStateSlideshow(mode); }
@@ -59,8 +57,10 @@ CStateSlideshow::~CStateSlideshow()
         crt_sprintf(path, needSeparator ? "%s\\%s" : "%s%s", dir, SLIDE_DEMO_FILE);
         MsvcString file;
         file.Init(path);
-        /* the callee takes the string and frees it: no Free() here (as in the original) */
-        FUN_004ed430_OpenDocument(file);
+        /* the callee takes both strings and frees them; the parameters are empty */
+        MsvcString params;
+        params.Init("");
+        S4R_ShowHtml(file, params);
     }
 }
 

@@ -1,19 +1,9 @@
-/* game/ObjectTaskDispatch.cpp - the kind dispatchers 0x43C630 and 0x43C670 (see the header). The handlers are the original
-   functions at their addresses (not rebuilt here). The handlers are thiscall with one argument (ret 4) and read ecx as
+/* game/ObjectTaskDispatch.cpp - the kind dispatchers 0x43C630 and 0x43C670 (see the header). The handlers are rebuilt. The handlers are thiscall with one argument (ret 4) and read ecx as
    their object, so each call passes the dispatcher's own ecx through. */
 #include "s4.h"
 #include "game/ObjectTaskDispatch.hpp"
-
-namespace {
-
-using Handler = void(CC_THISCALL *)(void *, unsigned);
-
-void CallHandler(uintptr_t address, void *self, unsigned id)
-{
-    reinterpret_cast<Handler>(address)(self, id);
-}
-
-}
+#include "game/ObjectTaskArm.hpp"
+#include "game/ObjectTaskNoOp.hpp"
 
 namespace game::simulation {
 
@@ -21,22 +11,22 @@ namespace game::simulation {
 void DispatchTaskKindA(void *self, unsigned id, unsigned kind)
 {
     if (kind == 1)
-        CallHandler(0x0043FEE0, self, id);
+        S4R_ObjectTaskHandler_KindOne(self, id);
     else if (kind == 2)
-        CallHandler(0x00440850, self, id);
+        S4R_ObjectTaskHandler_KindTwo(self, id);
     else if (kind == 3)
-        CallHandler(0x004410C0, self, id);
+        S4R_ObjectTaskHandler_KindThree(self, id);
 }
 
 /* 0x43C670 (thiscall, the id and the kind; ret 8) */
 void DispatchTaskKindB(void *self, unsigned id, unsigned kind)
 {
     if (kind == 1)
-        CallHandler(0x0043FF70, self, id);
+        S4R_ObjectTaskNoOp_KindOneB(self, id);
     else if (kind == 2)
-        CallHandler(0x004408E0, self, id);
+        S4R_ObjectTaskNoOp_KindTwoB(self, id);
     else if (kind == 3)
-        CallHandler(0x00441130, self, id);
+        S4R_ObjectTaskNoOp_KindThreeB(self, id);
 }
 
 }

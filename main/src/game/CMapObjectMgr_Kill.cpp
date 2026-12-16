@@ -10,6 +10,7 @@
 #include "game/OwnedMembersRelease.hpp"
 #include "game/CMapObjectMgr.hpp"
 #include "game/CObjectList.hpp"
+#include "game/CSelection.hpp"
 
 
 namespace game::simulation {
@@ -51,7 +52,7 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
         map::ReleaseMapCell(o);
 
     if (*(uint32_t *)(o + 0x14) & 0x600)
-        ((void (CC_THISCALL *)(void *, uint32_t))0x004AF230)((void *)0x00794B98, *(uint16_t *)(o + 8));
+        S4R_CSelection_RemoveId(reinterpret_cast<game::CSelection *>(0x00794B98), *(uint16_t *)(o + 8));
 
     /* the object's virtual slot 21 ([edx+0x54]): when it reports true, the event manager's slot 7 ([eax+0x1c]) with id */
     if (((int (CC_THISCALL *)(void *))VFUNC(static_cast<void *>(o), 21))(o)) {

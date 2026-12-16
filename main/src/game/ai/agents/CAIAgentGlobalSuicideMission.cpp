@@ -26,6 +26,8 @@
 #include "game/CBuildingLists.hpp"
 #include "game/map/CellIndex.hpp"
 #include "game/CObjectList.hpp"
+#include "game/ai/AIObjectTable.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentGlobalSuicideMission;
@@ -43,9 +45,6 @@ using game::ai::agents::CAIAgentGlobalSuicideMission;
 
 
 /* the original's functions called by the rebuilt code (not rebuilt; the stack order of the call is the order here) */
-#define FUN_005080A0_Dist        ((int32_t (CC_CDECL *)(int32_t dx, int32_t dy))0x005080A0)
-#define FUN_00508AB0_Pos         ((uint32_t (CC_CDECL *)(uint32_t id))0x00508AB0)   /* packed position: x low word, y high word */
-#define FUN_00508360_Check       ((uint8_t (CC_CDECL *)(uint32_t id, uint32_t arg))0x00508360)
 #define FUN_005149F0_Flag        ((uint8_t (CC_THISCALL *)(void *obj, uint32_t arg))0x005149F0)
 
 namespace game::ai::agents {
@@ -142,7 +141,7 @@ uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uin
         int32_t y2 = packed.Y();
         uint32_t cell = game::ai::MapCellRecordLow(game::map::PositionIndex(packed));
         if ((AIField<uint32_t>(obj, 0x14) & 0x2000000) && cell == reference) {
-            int32_t dist = FUN_005080A0_Dist(x2 - x, y2 - y);
+            int32_t dist = S4R_AIMapCell_Distance_5080A0(x2 - x, y2 - y);
             if (dist < bestDist) {
                 bestDist = dist;
                 bestId = id;
@@ -188,7 +187,7 @@ uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
 
     SAIGlobalSuicideTarget *target = reinterpret_cast<SAIGlobalSuicideTarget *>(owner + AI_OWNER_TARGET);
     game::map::CellCoord at = {0, 0};
-    FUN_00514A30_Position(target, &at.x, &at.y);
+    S4R_CAITaskForce_FirstMemberPosition(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(target), &at.x, reinterpret_cast<int32_t *>(&at.y));
     const int32_t x = static_cast<int32_t>(at.x);
     const int32_t y = static_cast<int32_t>(at.y);
     const game::map::CellIndex cell = game::map::GridIndex(x, y);
@@ -199,10 +198,9 @@ uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
     bool skipSearch = false;
     if ((target->flags & 0xFF0) == 0x40 && FUN_005149F0_Flag(target, 1)) {
         found = target->id;
-        if (FUN_00508360_Check(found, 0xC)) {
-            uint32_t packed = FUN_00508AB0_Pos(found);
-            int32_t dist = FUN_005080A0_Dist(static_cast<int32_t>(packed & 0xFFFF) - x,
-                                             (static_cast<int32_t>(packed) >> 16) - y);
+        if (S4R_AIObjectTable_KindNibbleFlagged(found, 0xC)) {
+            uint32_t packed = S4R_AIObjectTable_Dword4C_508AB0(found);
+            int32_t dist = S4R_AIMapCell_Distance_5080A0(static_cast<int32_t>(packed & 0xFFFF) - x, (static_cast<int32_t>(packed) >> 16) - y);
             limit = dist;
             if (dist <= 10)
                 skipSearch = true;

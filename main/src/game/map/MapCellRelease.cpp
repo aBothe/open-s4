@@ -2,6 +2,7 @@
    the object and its dword +0x18), called at its address. */
 #include "s4.h"
 #include "game/map/MapCellRelease.hpp"
+#include "game/movement/CWalking.hpp"
 
 namespace game::map {
 
@@ -12,7 +13,7 @@ void ReleaseMapCell(void *object)
     if (*reinterpret_cast<uint16_t *>(o + 0x1C) == 0xFFFF)
         return;
     const uint32_t cell = *reinterpret_cast<uint32_t *>(o + 0x18);
-    ((void(CC_CDECL *)(void *, uint32_t))0x00525ED0)(object, cell);
+    S4R_CWalking_Unregister(reinterpret_cast<game::movement::CWalking *>(object), static_cast<int>(cell));
 }
 
 }

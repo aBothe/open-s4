@@ -35,17 +35,15 @@
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentPioneers.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::agents::CAIAgentPioneers;
 
 namespace {
 
 /* boundary calls: the originals, with their conventions (thiscall with ecx = the object; cdecl for the create) */
-#define FUN_00514910_Owner     ((uint32_t (CC_THISCALL *)(void *list, uint32_t id))0x00514910)
-#define FUN_00514870_Candidate ((uint32_t (CC_THISCALL *)(void *list, uint32_t id, uint32_t arg))0x00514870)
 #define FUN_00434140_Step      ((bool (CC_THISCALL *)(void *state, int32_t *x, int32_t *y))0x00434140)
 #define FUN_00506010_Refresh   ((bool (CC_THISCALL *)(void *self, int32_t *x, int32_t *y))0x00506010)
-#define FUN_005085F0_Create    ((void (CC_CDECL *)(uint32_t id, int32_t x, int32_t y, uint32_t flag))0x005085F0)
 
 /* the state of the neighbour walk 0x434140 (the object is its ecx): the next neighbour index, the base x and y, the end index
    (the word at 0x66E5DE) and the owner's key (owner+0x104) */
@@ -140,8 +138,8 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
         uint8_t *next = Ptr(node, 0x10); /* read before the calls, as the original does: a call may unlink the node */
         uint32_t id = *reinterpret_cast<uint16_t *>(node);
         if (game::ai::ObjectWordC(id) == 0x2F) {
-            FUN_00514910_Owner(list, id);
-            FUN_00514870_Candidate(candidates, id, 2);
+            S4R_CAITaskForce_RemoveCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(list), id);
+            S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(candidates), id, 2);
         }
         node = next;
     }
@@ -223,7 +221,7 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
             take = false;
         if (take) {
             *reinterpret_cast<uint32_t *>(node + 4) = time;
-            FUN_005085F0_Create(id, this->cacheX, this->cacheY, 1);
+            S4R_AIObjectTable_PostPlaceEvent(id, this->cacheX, this->cacheY, 1);
         }
         node = Ptr(node, 0x10);
     }

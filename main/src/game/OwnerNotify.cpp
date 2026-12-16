@@ -2,6 +2,7 @@
 #include "msvc6.h"
 #include "game/OwnerNotify.hpp"
 #include "game/CObjectList.hpp"
+#include "game/ReleaseObjectTasks.hpp"
 
 namespace game::simulation {
 
@@ -18,7 +19,7 @@ void NotifyOwnerObject(void *self)
             ((void (CC_THISCALL *)(void *, uint32_t))vtbl[31])(obj, id);
         }
     }
-    ((void (CC_THISCALL *)(void *))0x00469C70)(self);
+    S4R_ReleaseObjectTasks(self);
 }
 
 }

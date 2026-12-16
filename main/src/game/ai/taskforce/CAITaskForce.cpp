@@ -315,8 +315,7 @@ uint8_t CAITaskForce::AssignKindTable(uint32_t kind, uint32_t id, uint32_t bits)
 /* 0x514870 (thiscall, two stack arguments (the id, the mode), ret 8): the object of the id (0x508400, cdecl, flag 1) is
    linked into this list through the vtable slot 5 (AddChild) with the mode; no object: returns 0. */
 uint32_t CAITaskForce::AddCandidate(uint32_t id, uint32_t mode) {
-    using LookupFn = void *(CC_CDECL *)(uint32_t, uint32_t);
-    uint8_t *member = static_cast<uint8_t *>(reinterpret_cast<LookupFn>(0x00508400)(id, 1));
+    uint8_t *member = static_cast<uint8_t *>(S4R_AIObjectTable_AttachRecord(id, 1));
     if (!member)
         return 0;
     using AddChildSlotFn = uint32_t (CC_THISCALL *)(CAITaskForce *, uint8_t *, uint32_t);
@@ -326,8 +325,7 @@ uint32_t CAITaskForce::AddCandidate(uint32_t id, uint32_t mode) {
 /* 0x514910 (thiscall, one stack argument (the id), ret 4): the object of the id (0x508400, cdecl, flag 0) is removed
    through the vtable slot 6 (RemoveChild); no object: returns 2. */
 uint32_t CAITaskForce::RemoveCandidate(uint32_t id) {
-    using LookupFn = void *(CC_CDECL *)(uint32_t, uint32_t);
-    uint8_t *member = static_cast<uint8_t *>(reinterpret_cast<LookupFn>(0x00508400)(id, 0));
+    uint8_t *member = static_cast<uint8_t *>(S4R_AIObjectTable_AttachRecord(id, 0));
     if (!member)
         return 2;
     using RemoveChildSlotFn = uint32_t (CC_THISCALL *)(CAITaskForce *, uint8_t *);
@@ -366,11 +364,10 @@ void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(CAITaskForce *self) {
  * (0x5F7844, 0x5F78BC, 0x5F7934, 0x5F7880, 0x5F78F8): (re)start the task force for `kind`.
  * Returns true for kind 0 and 6, false for any other kind.
  */
-#define FUN_00514C50_Setup ((void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x00514C50)
 uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(void *self, uint32_t kind, uint32_t b, uint32_t c) {
     uint8_t *o = static_cast<uint8_t *>(self);
     uint32_t *now = reinterpret_cast<uint32_t *>(0x007D8950);
-    FUN_00514C50_Setup(self, kind, b, c);
+    S4R_CAITaskForce_SetObjectFlags(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(self), kind, b, c);
     using SlotFn = void(CC_THISCALL *)(void *, int32_t);
     reinterpret_cast<SlotFn>(VFUNC(self, 11))(self, -1);
     o[0x35] = 0;
@@ -528,12 +525,8 @@ const uint32_t kTagBaseMembers = 0xA59E0103;
 const uint32_t kTagBaseEnd = 0xA59E0101;
 
 typedef void (CC_THISCALL *BaseClearChildrenFn)(void *self);
-typedef uint8_t (CC_CDECL *BaseObjectPresentFn)(uint32_t id);
-typedef uint32_t (CC_THISCALL *BaseAddMemberFn)(void *self, uint32_t id, uint32_t mode);
 
 /* original helpers, called on their addresses */
-#define FUN_005082F0_ObjectPresent ((BaseObjectPresentFn)0x005082F0)
-#define FUN_00514870_AddMember ((BaseAddMemberFn)0x00514870)
 
 } /* namespace */
 
@@ -560,8 +553,8 @@ void CC_STDCALL S4R_CAITaskForceBase_Load(void *self, io::stream::CMemStream &st
     int32_t count = static_cast<int32_t>(stream.ReadDword());
     for (int32_t i = 0; i < count; ++i) {
         uint32_t id = stream.ReadDword();
-        if (FUN_005082F0_ObjectPresent(id) != 0)
-            FUN_00514870_AddMember(self, id, 2);
+        if (S4R_AIObjectTable_Flag24Or25(id) != 0)
+            S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(self), id, 2);
     }
     stream.ReadDwordExpect(kTagBaseEnd);
 }
@@ -799,7 +792,7 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_KindSearch_517120(void *self, int32_
     const uint32_t flags = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(self) + 0x38) & 0xFu;
     if (type == 4) {
         const int32_t mask = static_cast<int32_t>((1u << flags) >> 1);
-        const int32_t found = reinterpret_cast<SearchFn>(0x0051CAE0)(a2, a3, 0xF, 0x24, mask);
+        const int32_t found = S4R_AIMapCell_Search_51CAE0(a2, a3, 0xF, 0x24, mask);
         if (found > 0)
             return found;
         return S4R_AIMapCell_SearchShiftedBit_51D180(a2, a3, 0x14, static_cast<int32_t>(flags));

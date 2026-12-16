@@ -25,6 +25,7 @@
 #include "util/CTraceRing.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/map/MapSector.hpp"
+#include "game/ai/agents/CAIScheduler.hpp"
 using game::ai::agents::CAIAgent;
 using game::ai::CAIMain;
 
@@ -42,7 +43,6 @@ using game::ai::CAIMain;
 /* original helpers called by the rebuilt code (addresses; the stack cleanup is from tools\rets.py) */
 #define FUN_005031B0_SchedulerCtor ((void (CC_THISCALL *)(void *))0x005031B0)                 /* ret 0 */
 #define FUN_00503240_SchedulerInit ((void (CC_THISCALL *)(void *, void *, int, int, int))0x00503240) /* ret 0x10 */
-#define FUN_005031F0_SchedulerDtor ((void (CC_THISCALL *)(void *))0x005031F0)                 /* ret 0 */
 #define FUN_00508590_Start         ((void (CC_CDECL *)(void))0x00508590)                      /* ret 0 */
 #define FUN_00515010_Start         ((void (CC_CDECL *)(void))0x00515010)                      /* ret 0 */
 #define FUN_00508FF0_Start         ((void (CC_CDECL *)(void))0x00508FF0)                      /* ret 0 (a machine id check) */
@@ -73,7 +73,7 @@ CAIMain *CAIMain::Construct()
 void CAIMain::DtorBody()
 {
     S4R_CAIAgent_DtorBody(this->SubObject());   /* the sub-object's base body (0x5030F0), as the original's chain does */
-    FUN_005031F0_SchedulerDtor(this->Scheduler());
+    S4R_CAIScheduler_DtorBody(reinterpret_cast<game::ai::agents::CAIScheduler *>(this->Scheduler()));
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the scheduler's destructor) */
 }
 

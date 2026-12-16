@@ -23,6 +23,8 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
+#include "game/ai/AIMapCells.hpp"
+#include "game/movement/CWalking.hpp"
 
 using game::simulation::CObjectList;
 
@@ -254,10 +256,9 @@ static int IdWhenKindOne(int id)
 /* 0x45EF60 (thiscall, the settler and its position; ret 8). See the header. */
 bool CTowerSoldier::FindWalkerTarget(game::simulation::ObjectBase *settler, game::map::MapPosition pos)
 {
-    using FindCellFn = int(CC_CDECL *)(int, int, int, int);
     const int owner = MovingOf(settler).byte20 >> 4;
-    /* 0x51D150 (original): the packed cell position of the nearest walker cell (x, y, radius 3, owner), or -1 */
-    const int found = reinterpret_cast<FindCellFn>(0x0051D150)(pos.X(), pos.Y(), 3, owner);
+    /* the packed cell position of the nearest walker cell (x, y, radius 3, owner), or -1 */
+    const int found = S4R_AIMapCell_SearchTable807724_51D150(pos.X(), pos.Y(), 3, owner);
     if (found == -1)
         return false;
 
@@ -307,7 +308,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         if (!FindWalkerTarget(settler, pos))
             return;
         game::simulation::CSettlers::Instance().Report(*reinterpret_cast<const uint16_t *>(raw + 8), pos.X(), pos.Y());
-        ((void(CC_CDECL *)(void *))0x00526010)(settler);
+        S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
         uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
         state = (state & 0xFFFF7FFDu) | 0x1010Du;
         MovingOf(settler).field14 = state;
@@ -329,7 +330,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         /* event 25: the walker report for the event's position */
         const game::map::MapPosition pos(*reinterpret_cast<const int *>(event + 0x10));
         game::simulation::CSettlers::Instance().Report(*reinterpret_cast<const uint16_t *>(raw + 8), pos.X(), pos.Y());
-        ((void(CC_CDECL *)(void *))0x00526010)(settler);
+        S4R_CWalking_Reregister(reinterpret_cast<game::movement::CWalking *>(settler));
         uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
         state = (state & ~0x8000u) | 0x2100u;
         MovingOf(settler).field14 = state;
@@ -339,7 +340,7 @@ void CTowerSoldier::ConvertEventIntoGoal(game::simulation::ObjectBase *settler, 
         const uint32_t state = static_cast<uint32_t>(MovingOf(settler).field14);
         if ((state & 0x20000000u) != 0)
             return;
-        ((int(CC_CDECL *)(const char *, int))0x004F69B0)(reinterpret_cast<const char *>(0x0062C004), static_cast<int>(id));
+        S4R_Trace(reinterpret_cast<const char *>(0x0062C004), static_cast<int>(id));
         settler->RegisterForLogicUpdate(1);
         return;
     }

@@ -10,6 +10,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "msvc6_stream.h"
 #include "game/roles/RoleConstants.hpp"
+#include "game/map/CellObjectList.hpp"
 
 /* game globals */
 #define PRODUCTION_TYPE_ID     GAME_VAR(int, 0x00627AD0)                  /* the role's type id (slot 0) */
@@ -64,7 +65,7 @@ void CProductionPileRole::Attach(game::simulation::CPile *pile)
     IPileRole::Attach(pile);
     pile->roleType = 0;
     pile->flag50 = 1;
-    ORIG_41A690(pile, -1, 0);
+    S4R_AddToCellList(pile, static_cast<uint32_t>(-1), 0);
     pile->RegisterForLogicUpdate(0x1F);
 }
 

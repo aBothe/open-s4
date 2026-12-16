@@ -18,6 +18,7 @@
 #include "game/ai/CAIMain.hpp"
 #include "game/CBuildingLists.hpp"
 #include "game/CObjectList.hpp"
+#include "game/objects/ObjectBase.hpp"
 using engine::CEvn_Event;
 using game::ecosector::CEcoSector;
 using game::ecosector::CEcoSectorIterator;
@@ -25,15 +26,12 @@ using game::ecosector::CEcoSectorManager;
 using util::SUShortVector;
 
 #define g_numPlayers  GAME_VAR(int, 0x007D207C)
-#define FUN_004261d0_BuildingCount ((int (CC_THISCALL *)(void *, int, int, int))0x004261D0)
 #define g_ecoSectorObjects ((CEcoSector **)0x007798A4) /* sectors by id */
 #define g_ecoIterators     ((CEcoSectorIterator *)0x007D1BF0) /* per player, from player 1 */
 #define g_slotIndexTable   GAME_VAR(uint16_t *, 0x00681DFC)
 
 /* original helpers called through their addresses (boundary of the rebuilt manager code) */
-#define FUN_00497EA0_CEcoSectorDtor S4R_CEcoSector_Destruct  /* ~CEcoSector, ret 0 (0x497EA0) */
 #define FUN_005AFEF6_Delete         ((void (CC_CDECL *)(void *))0x005AFEF6)     /* operator delete (game_delete) */
-#define FUN_00472930_CellIndex(self) S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(self)) /* ObjectBase::CellIndex, ret 0 (0x472930) */
 #define FUN_0049DAE0_SlotEach       ((void (CC_THISCALL *)(void *))0x0049DAE0)  /* called on each slot sector, ret 0 */
 #define FUN_004A0C80_AddSector      ((int (CC_THISCALL *)(void *, int))0x004A0C80)  /* creates a sector, ret 4 */
 #define FUN_004B8B10_ListRemove     ((void (CC_THISCALL *)(void *, int))0x004B8B10) /* removes an index from an owner's list, ret 4 */
@@ -70,9 +68,9 @@ int CEcoSectorManager::Value(int p)
         return 0;
     unsigned rec = static_cast<unsigned>(::game::PlayerTable::Get().Field(p, 0)) * 70384u;
     void *counts = &::game::simulation::CBuildingLists::Instance();
-    int a = FUN_004261d0_BuildingCount(counts, p, 0x2A, 1) * *(int *)(0x00695CC0 + rec);
-    int b = FUN_004261d0_BuildingCount(counts, p, 0x29, 1) * *(int *)(0x00695970 + rec);
-    int c = FUN_004261d0_BuildingCount(counts, p, 0x28, 1) * *(int *)(0x00695620 + rec);
+    int a = S4R_CBuildingLists_CountOf(reinterpret_cast<game::simulation::CBuildingLists *>(counts), p, 0x2A, 1) * *(int *)(0x00695CC0 + rec);
+    int b = S4R_CBuildingLists_CountOf(reinterpret_cast<game::simulation::CBuildingLists *>(counts), p, 0x29, 1) * *(int *)(0x00695970 + rec);
+    int c = S4R_CBuildingLists_CountOf(reinterpret_cast<game::simulation::CBuildingLists *>(counts), p, 0x28, 1) * *(int *)(0x00695620 + rec);
     return base[p] + a + b + c;
 }
 
@@ -238,7 +236,7 @@ void CEcoSectorManager::ClearSlot(int index)
 {
     CEcoSector *sec = slots[index];
     if (sec) {
-        FUN_00497EA0_CEcoSectorDtor(sec);
+        S4R_CEcoSector_Destruct(sec);
         FUN_005AFEF6_Delete(sec);
     }
     slots[index] = nullptr;
@@ -289,7 +287,7 @@ void CEcoSectorManager::Reset()
     for (int i = 1; i <= 0x3FFF; i++) {
         CEcoSector *sec = slots[i];
         if (sec) {
-            FUN_00497EA0_CEcoSectorDtor(sec);
+            S4R_CEcoSector_Destruct(sec);
             FUN_005AFEF6_Delete(sec);
             slots[i] = nullptr;
         }
@@ -324,7 +322,7 @@ int CEcoSectorManager::CountTakenIn(int sector)
             game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[id];
             if (obj && obj->kind != game::simulation::ObjectKind::Settler)
                 obj = nullptr;
-            unsigned cell = FUN_00472930_CellIndex(obj);
+            unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(obj));
             unsigned rec  = *(unsigned *)(0x009040FC + 20 * (unsigned)g_slotIndexTable[cell]);
             if ((int)(rec >> 16) == sector)
                 n++;

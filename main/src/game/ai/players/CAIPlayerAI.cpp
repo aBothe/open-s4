@@ -19,6 +19,9 @@
 #include "game/ai/players/CAIPlayerAI.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "game/ai/agents/CAIAgent.hpp"
+#include "game/ai/agents/CAIScheduler.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::players::CAIPlayerAI;
 
@@ -132,13 +135,13 @@ void CAIPlayerAI::DtorBody()
     *reinterpret_cast<uint32_t *>(base + 0x04) = 0x005F6924;
 
     *reinterpret_cast<uint32_t *>(base + kDtorPart23C) = 0x005F6988;
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kDtorPart23C);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kDtorPart214);
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kDtorPart1C4);
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kDtorPart174);
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kDtorPart124);
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kDtorPartD4);
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kDtorPart84);
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart23C));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kDtorPart214));
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart1C4));
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart174));
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart124));
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPartD4));
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kDtorPart84));
 
     void *ptr78 = *reinterpret_cast<void **>(base + kDtorPtr78);
     ((void (CC_CDECL *)(void *))0x005AFEF6)(ptr78);
@@ -155,7 +158,7 @@ void CAIPlayerAI::DtorBody()
     }
     *reinterpret_cast<int32_t *>(base + 0x48) = 0;
 
-    ((void (CC_THISCALL *)(void *))0x005031F0)(base + kDtorScheduler);
+    S4R_CAIScheduler_DtorBody(reinterpret_cast<game::ai::agents::CAIScheduler *>(base + kDtorScheduler));
 }
 
 /* 0x50C890 (slot 3): when the player is not null, DtorBody, then the index of the player in the table at 0x7D9074 (692 bytes

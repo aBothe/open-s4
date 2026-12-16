@@ -5,11 +5,11 @@
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
+#include "game/ai/AILog.hpp"
 
 namespace game::ai::taskforce {
 
 /* the game's printf-style log (0x508FA0, cdecl, format and arguments) */
-#define FUN_00508FA0_Log ((int (CC_CDECL *)(const char *fmt, ...))0x00508FA0)
 /* the member value of a member id (0x508960, cdecl, one argument) */
 #define FUN_00508960_MemberValue ((uint32_t (CC_CDECL *)(uint32_t memberId))0x00508960)
 /* clears the target queue (0x515C30, thiscall, no arguments) */
@@ -25,10 +25,10 @@ bool CTaskForceWarMachines::IsAddEntityOk(uint32_t entity) {
         if (childCount < AI_TF_WAR_MACHINE_LIMIT) {
             return true;
         }
-        FUN_00508FA0_Log("CTaskForceWarMachines::IsAddEntityOk(): Entity limit reached!");
+        S4R_AILog("CTaskForceWarMachines::IsAddEntityOk(): Entity limit reached!");
         return false;
     }
-    FUN_00508FA0_Log("CTaskForceWarMachines::IsAddEntityOk(): Entity %i is not a war machine!", entity);
+    S4R_AILog("CTaskForceWarMachines::IsAddEntityOk(): Entity %i is not a war machine!", entity);
     return false;
 }
 

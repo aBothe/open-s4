@@ -14,6 +14,7 @@
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentRecruitment.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "game/ai/AIObjectTable.hpp"
 
 using game::ai::agents::CAIAgentRecruitment;
 
@@ -39,7 +40,6 @@ CAIAgentRecruitment *CAIAgentRecruitment::DeletingDtor(uint32_t flags)
    0x5089C0 (predicate on a candidate and the owner's field at +0x104), 0x5089A0 (next candidate), 0x5096E0 (posts an event
    for the candidate: its arguments are the player value at +0xC, the candidate, a code and a count). */
 #define FUN_005089C0_Pred ((bool (CC_CDECL *)(int32_t candidate, uint32_t ownerField))0x005089C0)
-#define FUN_005089A0_Next ((int32_t (CC_CDECL *)(int32_t candidate))0x005089A0)
 #define FUN_005096E0_Post ((void (CC_CDECL *)(uint32_t playerValue, int32_t candidate, int32_t code, int32_t count))0x005096E0)
 
 namespace {
@@ -113,7 +113,7 @@ uint32_t CAIAgentRecruitment::Tick(uint32_t arg1, uint32_t arg2)
             }
             bl = !bl;
         }
-        count = FUN_005089A0_Next(count);
+        count = static_cast<int32_t>(S4R_AIObjectTable_BuildingWord2A(count));
     }
     return 0;
 }

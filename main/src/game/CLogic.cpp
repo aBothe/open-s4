@@ -30,6 +30,7 @@
 #include "game/CObjectList.hpp"
 #include "game/CMapObjectMgr.hpp"
 #include "game/CDecoObjects.hpp"
+#include "game/ecosector/SectorTables.hpp"
 
 using game::simulation::CObjectList;
 using game::CGameType;
@@ -60,11 +61,7 @@ using game::simulation::CLogic;
 #define FUN_004b02f0                 ((void (CC_THISCALL *)(void *))0x004B02F0)
 #define FUN_004aaa80_Selection_Update ((void (CC_THISCALL *)(void *))0x004AAA80)
 #define FUN_004ba360_Statistic       ((void (CC_THISCALL *)(void *))0x004BA360)
-#define FUN_004a0920_EcoSector       game::ecosector::S4R_SectorTable_0x4a0920 /* 0x4A0920 */
-#define FUN_004a0940_EcoSector       game::ecosector::S4R_SectorTable_0x4a0940 /* 0x4A0940 */
-#define FUN_004a0960_EcoSector       game::ecosector::S4R_SectorTable_0x4a0960 /* 0x4A0960 */
 #define FUN_004babc0                 ((void (CC_THISCALL *)(void *))0x004BABC0)
-#define FUN_004c73d0_ClockRunning(self) S4R_CStateGame_ClockRunning(reinterpret_cast<game::states::game::CStateGame *>(self)) /* 0x4C73D0 */
 #define FUN_004c73f0_KeyFlags        ((uint8_t (CC_THISCALL *)(void *))0x004C73F0) /* 4 shift, 8 ctrl, 0x10 alt? */
 #define FUN_004ca970_ViewCentre      ((void (CC_THISCALL *)(void *, int *x, int *y))0x004CA970)
 #define FUN_00401ad0                 ((void (CC_CDECL *)(int cell))0x00401AD0)
@@ -160,7 +157,7 @@ static void CursorShape(int shape)
 /* 0x4B2A20: the cursor shape for the selection mode and the first selected object */
 void CLogic::UpdateCursor()
 {
-    if (!FUN_004c73d0_ClockRunning(g_pGameClock))
+    if (!S4R_CStateGame_ClockRunning(reinterpret_cast<game::states::game::CStateGame *>(g_pGameClock)))
         return;
     int mode = g_selectionMode;
     if (mode == 4 || mode == 5 || mode == 6)
@@ -289,9 +286,9 @@ void CLogic::Update()
         if (LG_BYTE(0x1C) == 1)
             FUN_004ba360_Statistic(&CStatistic::Instance());
     } else if (phase == 0x0F) {
-        FUN_004a0920_EcoSector((void *)0x00779890);
-        FUN_004a0940_EcoSector((void *)0x00779890);
-        FUN_004a0960_EcoSector((void *)0x00779890);
+        game::ecosector::S4R_SectorTable_0x4a0920((void *)0x00779890);
+        game::ecosector::S4R_SectorTable_0x4a0940((void *)0x00779890);
+        game::ecosector::S4R_SectorTable_0x4a0960((void *)0x00779890);
     }
     unsigned tick = *(unsigned *)(g_pGameClock + 0x20);
     if (tick % 0x348 == 0 || tick == 1) /* at the start and every 840 ticks */

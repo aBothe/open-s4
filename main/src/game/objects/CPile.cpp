@@ -22,6 +22,8 @@
 #include "game/CStatistic.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/LoadObjectByKind.hpp"
+#include "game/TaskEntryList.hpp"
 
 namespace game::simulation {
 
@@ -38,11 +40,9 @@ namespace game::simulation {
 
 /* The calls to the original helpers, each with its original address and convention. */
 /* 0x41BBF0 (thiscall, no arguments; ret 0): the sub-object at +0x5C (0x21 bytes zeroed) */
-#define CALL_SUBRECORD_CTOR(self)           ((void (CC_THISCALL *)(void *))0x0041BBF0)((self))
 /* 0x41BC40 (thiscall, one argument: the stream; ret 4): the sub-object's load (the version 1 record) */
 #define CALL_SUBRECORD_LOAD(self, stream)   ((void (CC_THISCALL *)(void *, void *))0x0041BC40)((self), (stream))
 /* 0x41B4D0 (cdecl, two arguments: the stream, the role type; ret 0): the pile role factory (kept original, the roles family) */
-#define CALL_ROLE_FACTORY(stream, type)     ((game::roles::IPileRole *(CC_CDECL *)(void *, unsigned))0x0041B4D0)((stream), (type))
 /* 0x401C40 (cdecl, two arguments: the cell, the id; ret 0): the id of the object in the cell's word (map boundary, kept original) */
 #define CALL_SET_CELL_WORD(cell, id)        ((void (CC_CDECL *)(unsigned, int))0x00401C40)((cell), (id))
 
@@ -69,7 +69,7 @@ CPile *CPile::Construct(int x, int y, uint8_t pileKindArg, int amount, uint8_t r
     pileKind = pileKindArg;
     roleOwned = roleOwnedArg;
     role = roleArg;
-    CALL_SUBRECORD_CTOR(subRecord);
+    S4R_ClearEntries(subRecord);
     amountByte = (uint8_t)amount;
     byte49 = byte49Arg;
     byte4A = byte4AArg;
@@ -175,7 +175,7 @@ CPile *CPile::ConstructForLoad(msvc6::IStream &stream)
     stream >> (bool *)(&flag);
     flag50 = flag ? 1 : 0;
 
-    game::roles::IPileRole *newRole = CALL_ROLE_FACTORY(&stream, (unsigned)roleType);
+    game::roles::IPileRole *newRole = static_cast<game::roles::IPileRole *>(S4R_LoadObjectByKind(&stream, (unsigned)roleType));
     game::roles::IPileRole *oldRole = role;
     bool haveRole = newRole != 0;
     if (oldRole == newRole) {

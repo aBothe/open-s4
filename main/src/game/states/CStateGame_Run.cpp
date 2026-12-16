@@ -292,7 +292,6 @@ void CStateGame::OnGameEnd()
 
 #define FUN_0057cb40_Session_Poll    ((void (CC_THISCALL *)(void *))0x0057CB40)
 #define FUN_00579640_TickReady       ((uint8_t (CC_THISCALL *)(void *, int))0x00579640)
-#define FUN_0057a2d0_GetTick(self)   ((unsigned)S4R_CGameHost_Tick2(reinterpret_cast<::game::net::CGameHost *>(self))) /* 0x57A2D0 */
 #define FUN_0057b090                 ((void (CC_THISCALL *)(void *))0x0057B090)
 
 #define CMD_RANDOM_SEED 0xFA3
@@ -411,7 +410,7 @@ bool CStateGame::Run()
                 if (FUN_00579640_TickReady(*(void **)(net + 8), 0)) {
                     net    = (char *)g_pNetGame;
                     net[6] = FUN_00579640_TickReady(*(void **)(net + 8), 1);
-                    unsigned tick = FUN_0057a2d0_GetTick(*(void **)((char *)g_pNetGame + 8));
+                    unsigned tick = static_cast<unsigned>(S4R_CGameHost_Tick2(reinterpret_cast<::game::net::CGameHost *>(*(void **)((char *)g_pNetGame + 8))));
                     *(unsigned *)(g_pGameClock + 0x20) = tick;
                     g_currentTick = tick;
                     if (EndRequested()) {

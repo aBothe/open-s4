@@ -30,8 +30,6 @@
 using game::ai::agents::CAIAgentAttack;
 
 /* the original's functions called here (cdecl unless noted; the arguments are pushed in the order of the calls) */
-#define FUN_00508230_Value       ((int32_t (CC_CDECL *)(int32_t id))0x00508230)
-#define FUN_005083A0_Kind        ((uint8_t (CC_CDECL *)(int32_t id))0x005083A0)
 
 /* the trace texts (the original's strings, in the order of their use) */
 #define AI_ATTACK_TRACE_START    ((const char *)0x0065E5E8)  /* 'CheckStrengthAndFindAnyTarget(): TargetPlayerId %u, Mode %u' */
@@ -124,7 +122,7 @@ namespace game::ai::agents {
    is reset (0x503820). Returns 1 when the target is set. */
 uint8_t CAIAgentAttack::SetTarget(uint32_t id)
 {
-    int32_t value = FUN_00508230_Value(static_cast<int32_t>(id));
+    int32_t value = static_cast<int32_t>(S4R_AIObjectTable_Dword4(static_cast<int32_t>(id)));
     int32_t packed = static_cast<int32_t>(S4R_AIObjectTable_Dword4C_508AB0(static_cast<int32_t>(id)));
     if (value < 1 || packed < 1) {
         Reset();
@@ -132,7 +130,7 @@ uint8_t CAIAgentAttack::SetTarget(uint32_t id)
     }
     this->targetPlayer = id;
     this->targetB = static_cast<uint32_t>(value);
-    this->field44 = FUN_005083A0_Kind(static_cast<int32_t>(id));
+    this->field44 = static_cast<uint8_t>(S4R_AIObjectTable_ByteNibble20(static_cast<int32_t>(id)));
     this->countLo = static_cast<uint32_t>(packed) & 0xFFFF;
     this->countHi = static_cast<uint32_t>(packed >> 16);
     return 1;
@@ -185,9 +183,9 @@ uint8_t CAIAgentAttack::FindTarget(uint32_t targetPlayerId, uint32_t mode)
             uint8_t *slot = static_cast<uint8_t *>(owner) + AI_OWNER_ENTRIES + i * AI_OWNER_ENTRY_SIZE;
             uint32_t id = *reinterpret_cast<uint32_t *>(slot);
             uint32_t want = *reinterpret_cast<uint32_t *>(slot + 4);
-            if (static_cast<uint32_t>(FUN_00508230_Value(static_cast<int32_t>(id))) != want)
+            if (static_cast<uint32_t>(static_cast<int32_t>(S4R_AIObjectTable_Dword4(static_cast<int32_t>(id)))) != want)
                 continue;
-            uint8_t kind = FUN_005083A0_Kind(static_cast<int32_t>(id));
+            uint8_t kind = static_cast<uint8_t>(S4R_AIObjectTable_ByteNibble20(static_cast<int32_t>(id)));
             int32_t bit = SearchKindBit(kind);
             if (mask & bit)
                 continue;
@@ -232,7 +230,7 @@ uint8_t CAIAgentAttack::CheckTarget(uint8_t flag)
 {
     if (game::ai::ObjectFlag24Or25AndSerial(this->targetPlayer, this->targetB)) {
         uint32_t p = SearchOwnerPlayer(this->owner);
-        uint8_t kind = FUN_005083A0_Kind(static_cast<int32_t>(this->targetPlayer));
+        uint8_t kind = static_cast<uint8_t>(S4R_AIObjectTable_ByteNibble20(static_cast<int32_t>(this->targetPlayer)));
         if (AI_PLAYER_TEAM_TABLE[p] != AI_PLAYER_TEAM_TABLE[kind])
             return 1;
     }

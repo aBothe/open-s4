@@ -22,6 +22,7 @@
 #include "game/map/MapPosition.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentIntruderCombat.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentIntruderCombat;
@@ -42,14 +43,9 @@ using game::ai::agents::CAIAgentIntruderCombat;
 
 /* the original's functions called by the rebuilt code (not rebuilt; the argument order is the stack order of the call) */
 #define FUN_0051DD10_Check       ((int32_t (CC_CDECL *)(uint32_t playerId, int32_t x, int32_t y))0x0051DD10)
-#define FUN_005080A0_Dist        ((int32_t (CC_CDECL *)(int32_t dx, int32_t dy))0x005080A0)
-#define FUN_00508400_Lookup      ((void *(CC_CDECL *)(uint32_t id, uint32_t flag))0x00508400)  /* the object of an id (0x738A4C) */
-#define FUN_00514870_SlotAdd     ((void (CC_THISCALL *)(void *slots, uint32_t id, uint32_t mode))0x00514870)
 #define FUN_005084E0_Member      ((void (CC_CDECL *)(uint32_t id, uint32_t *type, int32_t *x, int32_t *y))0x005084E0)
 #define FUN_00509A40_IterInit    ((void (CC_THISCALL *)(void *iter, uint32_t playerId, uint32_t kind, uint32_t value))0x00509A40)
 #define FUN_00509A90_IterNext    ((uint8_t (CC_THISCALL *)(void *iter, uint32_t *id))0x00509A90)
-#define FUN_00508AB0_Pos         ((uint32_t (CC_CDECL *)(int32_t count))0x00508AB0)
-#define FUN_005084C0_Value       ((uint32_t (CC_CDECL *)(uint32_t id))0x005084C0)
 #define FUN_00510460_Notify      ((void (CC_THISCALL *)(void *owner, uint32_t id, uint32_t value))0x00510460)
 
 namespace game::ai::agents {
@@ -193,7 +189,7 @@ void CAIAgentIntruderCombat::SendToFreePlace(uint32_t id)
     int32_t mask = (1 << (playerId & 0x1F)) >> 1;
     S4R_AIMapCell_NearestSameCount_51DA40(searchOut, pos.X(), pos.Y(), 0x20, mask);
     if (searchOut[0] > 0) {
-        uint32_t found = FUN_00508AB0_Pos(searchOut[0]);
+        uint32_t found = S4R_AIObjectTable_Dword4C_508AB0(searchOut[0]);
         x = found & 0xFFFF;
         y = static_cast<int32_t>(found) >> 16;
     }
@@ -262,7 +258,7 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
             for (SAIIntruderSlot *slot = slots->head; slot; slot = slot->next) {
                 if (slot->flag == 0) {
                     const game::map::MapPosition slotPos = game::ai::ObjectPackedPosition(slot->id);
-                    int32_t dist = FUN_005080A0_Dist(x - slotPos.X(), y - slotPos.Y());
+                    int32_t dist = S4R_AIMapCell_Distance_5080A0(x - slotPos.X(), y - slotPos.Y());
                     if (dist < bestDist) {
                         bestDist = dist;
                         best = slot->id;
@@ -295,7 +291,7 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
                                 int32_t my = 0;
                                 FUN_005084E0_Member(member->id, &typeOfMember, &mx, &my);
                                 if (typeOfMember == 2) {
-                                    int32_t dist = FUN_005080A0_Dist(mx - x, my - y);
+                                    int32_t dist = S4R_AIMapCell_Distance_5080A0(mx - x, my - y);
                                     if (dist < groupDist) {
                                         groupDist = dist;
                                         groupBest = member->id;
@@ -310,7 +306,7 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
                             break;
                     }
                     if (static_cast<int32_t>(groupBest) > 0) {
-                        FUN_00514870_SlotAdd(slots, groupBest, 1);
+                        S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(slots), groupBest, 1);
                         updateId = groupBest;
                         update = true;
                     }
@@ -322,7 +318,7 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
             }
 
             if (update && updateId != 0) {
-                void *target = FUN_00508400_Lookup(updateId, 0);
+                void *target = S4R_AIObjectTable_AttachRecord(updateId, 0);
                 if (target) {
                     AIField<uint16_t>(target, 2) = static_cast<uint16_t>(unitId);
                     game::ai::PostPlaceEvent(updateId, x, y, 1);
@@ -371,7 +367,7 @@ uint32_t CAIAgentIntruderCombat::Tick(uint32_t arg1, uint32_t arg2)
         if (!handled) {
             if (count != 0)
                 entry->count = 0;
-            FUN_00514870_SlotAdd(slots, entry->id, 2);
+            S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(slots), entry->id, 2);
             counter++;
         }
         entry = next;
@@ -386,7 +382,7 @@ uint32_t CAIAgentIntruderCombat::Tick(uint32_t arg1, uint32_t arg2)
             SAIIntruderSlot *next = slot->next;
             if (slot->flag == 0) {
                 SendToFreePlace(slot->id);
-                uint32_t value = FUN_005084C0_Value(slot->id);
+                uint32_t value = S4R_AIObjectTable_KindNibble(slot->id);
                 FUN_00510460_Notify(owner, slot->id, value);
             }
             slot = next;

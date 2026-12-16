@@ -41,16 +41,15 @@
 #include "game/RecordListRelease.hpp"
 #include "game/objects/ObjectKind.hpp"
 #include "game/objects/CartGoodsSlot.hpp"
+#include "game/KeyPairList.hpp"
+#include "game/ObjectTaskDispatch.hpp"
+#include "game/OwnerNotify.hpp"
 
 namespace game::simulation {
 
 /* the original functions outside the cart that the state helpers call (not rebuilt): the role of a building (its pointer at +0x58) gets
    a task with the cart's id and the value 3 (0x43D230, 0x43C630, 0x43C670; ret 8), or the same with a third argument (0x43CFC0, ret 0xC);
    0x46AB60 gets the cart's (x, y) and 0 (ret 0xC) */
-#define FUN_0043D230_RoleTask  ((void(CC_THISCALL *)(void *, uint32_t, int))0x0043D230)
-#define FUN_0043C630_RoleTask  ((void(CC_THISCALL *)(void *, uint32_t, int))0x0043C630)
-#define FUN_0043C670_RoleTask  ((void(CC_THISCALL *)(void *, uint32_t, int))0x0043C670)
-#define FUN_0043CFC0_RoleTask  ((void(CC_THISCALL *)(void *, uint32_t, int, int))0x0043CFC0)
 #define FUN_0046AB60_Notify    ((void(CC_THISCALL *)(void *, int, int, int))0x0046AB60)
 
 /* the map width in cells (a dword in the original; the cell index is width * y + x) */
@@ -365,7 +364,7 @@ void CCart::ReleaseObjectB()
     if (flag128 == 0)
         return;
     ObjectBase *building = BuildingOf(old);
-    FUN_0043D230_RoleTask(RoleOf(building), id, 3);
+    S4R_KeyPairList_Remove(RoleOf(building), id, 3);
     SetPending138(0);
     RefreshSectorLink();
 }
@@ -376,19 +375,19 @@ void CCart::NotifyBuildings()
 {
     if (flag128 != 0 && objectIdB != 0) {
         if (ObjectBase *building = BuildingOf(objectIdB))
-            FUN_0043C630_RoleTask(RoleOf(building), id, 3);
+            S4R_DispatchTaskKindA(RoleOf(building), id, 3);
     }
     if (flag12A == 0)
         return;
     if (objectIdA != 0) {
         if (ObjectBase *building = BuildingOf(objectIdA)) {
-            FUN_0043C630_RoleTask(RoleOf(building), id, 3);
+            S4R_DispatchTaskKindA(RoleOf(building), id, 3);
             SetFlag12A(0);
         }
     }
     if (objectIdB != 0) {
         if (ObjectBase *building = BuildingOf(objectIdB))
-            FUN_0043C670_RoleTask(RoleOf(building), id, 3);
+            S4R_DispatchTaskKindB(RoleOf(building), id, 3);
     }
 }
 
@@ -409,7 +408,7 @@ void CCart::Notify()
 {
     if (objectIdA != 0) {
         ObjectBase *building = BuildingOf(objectIdA);
-        FUN_0043D230_RoleTask(RoleOf(building), id, 3);
+        S4R_KeyPairList_Remove(RoleOf(building), id, 3);
     }
     SetObjectIdA(0);
     if (objectIdB != 0) {
@@ -420,7 +419,7 @@ void CCart::Notify()
         SetObjectIdB(0);
         SetObjectIdA(old);
         if (building != nullptr) {
-            FUN_0043CFC0_RoleTask(RoleOf(building), id, 3, flag13D);
+            S4R_KeyPairList_Add(RoleOf(building), id, 3, flag13D);
             ApplyObjectA();
             return;
         }
@@ -688,7 +687,7 @@ void game::simulation::CCart::ReleaseAndNotifyBuilding()
             /* 0x43C6B0 is thiscall (ret 8): its `this` is the building's +0x58 value (the original loads it into ecx), and its
                callees use that ecx as their object. */
             void *owner = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(building) + 0x58);
-            ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0043C6B0)(owner, static_cast<uint32_t>(this->id), 2u);
+            S4R_KeyPairList_RemoveKind(owner, static_cast<uint32_t>(this->id), 2u);
         }
     }
 
@@ -697,7 +696,7 @@ void game::simulation::CCart::ReleaseAndNotifyBuilding()
     else
         ReleaseCargo();
 
-    ((void (CC_THISCALL *)(void *))0x0046E0D0)(this);
+    S4R_NotifyOwnerObject(this);
 }
 
 CC_THISCALL void S4R_CCart_ReleaseAndNotifyBuilding(game::simulation::CCart *self)

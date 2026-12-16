@@ -1094,7 +1094,6 @@ void CC_STDCALL S4R_CAIDarkTribe_Slot0_4FEED0(void *self)
 
 namespace {
 /* a stdcall function with the object as its one argument and ret 4 */
-typedef void (CC_STDCALL *ObjectStdcallFn)(void *self);
 }
 
 /* 0x4FEEF0 (slot 1, stdcall, ret 4): the teardown wrapper. It calls three helpers with the object, in this order: 0x5014D0
@@ -1102,9 +1101,9 @@ typedef void (CC_STDCALL *ObjectStdcallFn)(void *self);
    record sweep, rebuilt as SweepRecords and hooked). All three are stdcall with ret 4, so they are called at their original addresses. */
 void CC_STDCALL S4R_CAIDarkTribe_Slot1_4FEEF0(void *self)
 {
-    ((ObjectStdcallFn)0x005014D0)(self);
-    ((ObjectStdcallFn)0x00500700)(self);
-    ((ObjectStdcallFn)0x00500F30)(self);
+    S4R_CAIDarkTribe_RequestManakopterHall_5014D0(self);
+    S4R_CAIDarkTribe_ExpandFrontier_500700(self);
+    S4R_CAIDarkTribe_RecordSweep_500F30(self);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
 }

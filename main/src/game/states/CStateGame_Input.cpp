@@ -882,7 +882,6 @@ static bool OnKeyDown(CStateGame *self, const CEvn_Event *ev)
 
 #define BBSupportTracePrintF          ((void (CC_CDECL *)(unsigned, const char *, ...))IAT_PTR(0x005C1064))
 #define BBSupportIsDevelopmentMachine ((bool (CC_STDCALL *)(void))IAT_PTR(0x005C1048))
-#define FUN_004f69b0_Trace            S4R_Trace   /* 0x4F69B0 */
 #define g_desyncTimeRandom            GAME_VAR(DWORD, 0x007B65E8)
 #define g_desyncTimeUpdate            GAME_VAR(DWORD, 0x007B65EC)
 
@@ -962,7 +961,7 @@ static void OnPlayerAddress(const CEvn_Event *ev)
             continue;
         MsvcString text;
         ((CNetGame *)g_pNetGame)->AddressText(&text, (unsigned)GS_INT(0xA4 + 4 * i));
-        FUN_004f69b0_Trace((const char *)0x0065229C /* "Connectionloss: Removing Player index%i, with ip %s" */, i, text.CStr());
+        S4R_Trace((const char *)0x0065229C /* "Connectionloss: Removing Player index%i, with ip %s" */, i, text.CStr());
         text.Free();
         ((CGameHost *)NetSession())->DropPlayer(GS_INT(0xA4 + 4 * i));
     }
@@ -1049,7 +1048,7 @@ static void OnSaveGame(CStateGame *self, const CEvn_Event *ev)
     }
     engine::IGuiEngine::Current()->SelectControl(0, 0x263, true);
     engine::IGuiEngine::Current()->SelectControl(8, 0x3A0, true);
-    FUN_004f69b0_Trace((const char *)0x00652280 /* "StateGameII: Saving %s" */, name.CStr());
+    S4R_Trace((const char *)0x00652280 /* "StateGameII: Saving %s" */, name.CStr());
     if (!S4R_WriteSave(&name)) {
         CTextMsgHandler::ShowMessage(0x9E4, 0, 1);
     } else {
@@ -1169,7 +1168,7 @@ bool CStateGame::HandleEvent(const CEvn_Event *cev)
     case 0xFA7:
         /* the session moves the frame time */
         NextFrameTime() += ev->wParam;
-        FUN_004f69b0_Trace((const char *)0x00652254 /* "StateGame: Time adjusted from network! %d" */, ev->wParam);
+        S4R_Trace((const char *)0x00652254 /* "StateGame: Time adjusted from network! %d" */, ev->wParam);
         return true;
     case 0xFA8: OnSaveGame(this, ev); return true;
     case 0xFA9: OnPlayerAddress(ev); return true;

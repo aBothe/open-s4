@@ -2,6 +2,7 @@
 #include "msvc6.h"
 #include "game/map/CellObjectList.hpp"
 #include "game/CObjectList.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game::map {
 
@@ -48,7 +49,7 @@ void AddToCellList(void *self, uint32_t ignored, uint32_t cell)
     (void)ignored;
     uint8_t *obj = static_cast<uint8_t *>(self);
     if (cell == 0)
-        cell = ((uint32_t (CC_THISCALL *)(void *))0x00472930)(self);
+        cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(self));
 
     uint32_t count = 0;
     void *table = ListForCell(cell, count);
@@ -65,7 +66,7 @@ void RemoveFromCellList(void *self, uint32_t ignored, uint32_t cell)
     (void)ignored;
     uint8_t *obj = static_cast<uint8_t *>(self);
     if (cell == 0)
-        cell = ((uint32_t (CC_THISCALL *)(void *))0x00472930)(self);
+        cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(self));
 
     uint32_t count = 0;
     void *table = ListForCell(cell, count);

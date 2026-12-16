@@ -19,6 +19,7 @@
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeRecruitment.hpp"
+#include "game/CBuildingLists.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::darktribe::CAIAgentDarkTribeRecruitment;
@@ -105,7 +106,7 @@ uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t arg1, uint32_t arg2)
     uint32_t c34 = FUN_00508EE0_Count(p, 0x34);
     uint32_t c36 = FUN_00508EE0_Count(p, 0x36);
     FUN_00508EE0_Count(p, 0x37);            /* the original's call, its result is not used */
-    FUN_00508AD0_Count(p, 0x31, 2);         /* the original's call, its result is not used */
+    S4R_CBuildingLists_CountFor(p, 0x31, 2);         /* the original's call, its result is not used */
     int32_t S = static_cast<int32_t>(c20 + c1d);
 
     int32_t Ra = 0;

@@ -61,19 +61,14 @@ using msvc6::MsvcWString;
 /* addresses of the original code that this handler calls or uses as factories (the boundary of README.md) */
 #define ADDR_MAP_GEN_AI          0x004D3160   /* cdecl, no arguments: the AI level (0x7B8DF8) */
 #define ADDR_MAP_GEN_ADDRESS     0x004D3170   /* thiscall (the net game), no arguments: the host address */
-#define ADDR_LOAD_MAP            0x004EE590   /* CGameSettings::LoadMap (thiscall, the name by value, nine ints) */
-#define ADDR_NET_NEW             0x0057C6B0   /* CNetGame constructor (thiscall, one byte, ret 4) */
-#define ADDR_NET_START           0x0057C730   /* CNetGame::Start (thiscall, four ints, ret 0x10) */
 #define ADDR_REFRESH             0x005478F0   /* the dialog refresh after an arrow (cdecl) */
 #define ADDR_CALLBACK_CD         0x004CD040   /* the state queued after the start (flag 1) */
 #define ADDR_CALLBACK_BACK       0x004D18F0   /* the state queued by Back (flag = the screen's flag) */
 #define ADDR_STATE_LOCAL_TYPE    0x004D4560   /* CStateLocalType factory */
 #define ADDR_STATE_LOAD_TYPE     0x004CBEF0   /* the factory for flag != 0 */
 #define ADDR_STATE_INSERT        0x004C0200   /* list node creation of the queue (thiscall, the list in ECX, ret 8) */
-#define ADDR_STATE_COPY          0x004C0230   /* GameState copy (cdecl) */
 #define ADDR_STRING_CHARS        0x004C1EB0   /* the wide string copy used by the settings name (cdecl) */
 #define ADDR_NET_ERROR_STATE     0x004F1530   /* the settings flag (thiscall, the settings in ECX) */
-#define ADDR_NET_DIALOG_OPEN     0x0057D390   /* the start's last call (cdecl, two arguments: 0x41B, 0) */
 #define ADDR_DIALOG_PROC         0x00548070   /* the screen's dialog procedure (original, not rebuilt yet) */
 #define ADDR_MAIN_SCREEN_PROC    ((uintptr_t)S4R_MainScreenDialogProc)   /* the main menu's screens (ShowMainScreen) */
 #define ADDR_ERROR_DIALOG_PROC   0x0053EF70   /* the dialog of the network error (dialog 20) */
@@ -127,7 +122,7 @@ static void QueueStateBoundary(GameStateFactory factory, int param)
         g_stateList, head, head->prev);
     head->prev = node;
     node->prev->next = node;
-    ORIG_ADDR(void (CC_CDECL *)(GameState *, const GameState *), ADDR_STATE_COPY)(&node->value, &state);
+    ::game::S4R_GameState_Copy(&node->value, &state);
     g_stateCount = g_stateCount + 1;
     g_stateListChanged = 1;
 }

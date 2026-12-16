@@ -65,12 +65,12 @@ void CC_THISCALL S4R_CFileEx_OpenC(void *base, const char *name, int mode, bool 
     FileFp(&f->file)  = fp;
     if (fp)
         return;
-    int h          = FUN_0059e010_Archive_Open(&io::archive::CLibraryArchive::Instance(), name, 0);
+    int h          = io::archive::S4R_CLibraryArchive_OpenFile(&io::archive::CLibraryArchive::Instance(), name, 0);
     FX_HANDLE(f)   = h;
     if (h == -1)
         ThrowFileException(2, name);
     FX_ARCHIVE(f) = 1;
-    FX_SIZE(f)    = FUN_0059e600_Archive_Size(&io::archive::CLibraryArchive::Instance(), FX_HANDLE(f));
+    FX_SIZE(f)    = io::archive::S4R_CLibraryArchive_SizeKey(&io::archive::CLibraryArchive::Instance(), FX_HANDLE(f));
 }
 
 /* 0x589F50: IFileEx::Open(const std::string &name, ...) through the virtual Open(const char *) */
@@ -103,7 +103,7 @@ int CC_THISCALL S4R_CFileEx_Read(void *base, void *buf, int size, int count, con
     }
     if (!FX_ARCHIVE(f))
         return (int)S4R_CFile_Read(&f->file, buf, size, count, file, line);
-    int got = FUN_0059e180_Archive_Read(&io::archive::CLibraryArchive::Instance(), FX_HANDLE(f), buf, bytes);
+    int got = io::archive::S4R_CLibraryArchive_ReadKey(&io::archive::CLibraryArchive::Instance(), FX_HANDLE(f), buf, bytes);
     if (got == -1)
         ThrowFileException(3, NULL);
     if (got != bytes)
@@ -135,11 +135,11 @@ int CC_THISCALL S4R_CFileEx_Close(void *base, const char *file, int line)
     if (FX_ARCHIVE(f)) {
         /* the archive flag and handle stay set */
         if (FX_MAPPED(f)) {
-            FUN_0059e7f0_Archive_Unmap(&io::archive::CLibraryArchive::Instance(), (uint8_t *)FX_VIEW(f));
+            io::archive::S4R_CLibraryArchive_UnmapView(&io::archive::CLibraryArchive::Instance(), (uint8_t *)FX_VIEW(f));
             FX_VIEW(f)   = 0;
             FX_MAPPED(f) = 0;
         } else {
-            FUN_0059e510_Archive_Close(&io::archive::CLibraryArchive::Instance(), FX_HANDLE(f));
+            io::archive::S4R_CLibraryArchive_CloseKey(&io::archive::CLibraryArchive::Instance(), FX_HANDLE(f));
         }
         return 0;
     }
@@ -202,7 +202,7 @@ int CC_THISCALL S4R_CFileEx_Seek(void *base, long offset, int origin, const char
         }
     }
     if (FX_ARCHIVE(f))
-        return FUN_0059e580_Archive_Seek(&io::archive::CLibraryArchive::Instance(), FX_HANDLE(f), offset, origin);
+        return io::archive::S4R_CLibraryArchive_SeekKey(&io::archive::CLibraryArchive::Instance(), FX_HANDLE(f), offset, origin);
     return S4R_CFile_Seek(&f->file, offset, origin, file, line);
 }
 
@@ -213,14 +213,14 @@ bool CC_THISCALL S4R_CFileEx_MapFile(void *base, const char *name, const char *f
     FX_ARCHIVE(f) = 0;
     HANDLE h = CreateFileA(name, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
     if (h == INVALID_HANDLE_VALUE) {
-        int ah = FUN_0059e010_Archive_Open(&io::archive::CLibraryArchive::Instance(), name, 0);
+        int ah = io::archive::S4R_CLibraryArchive_OpenFile(&io::archive::CLibraryArchive::Instance(), name, 0);
         if (ah == -1) {
             S4R_FileTrace("CFile::MapFile can't open file `%s'", file, line, name);
             ThrowFileException(2, name);
         }
-        FX_SIZE(f) = FUN_0059e600_Archive_Size(&io::archive::CLibraryArchive::Instance(), ah);
-        FX_VIEW(f) = (int)(uintptr_t)FUN_0059e6b0_Archive_Map(&io::archive::CLibraryArchive::Instance(), ah);
-        FUN_0059e510_Archive_Close(&io::archive::CLibraryArchive::Instance(), ah);
+        FX_SIZE(f) = io::archive::S4R_CLibraryArchive_SizeKey(&io::archive::CLibraryArchive::Instance(), ah);
+        FX_VIEW(f) = (int)(uintptr_t)io::archive::S4R_CLibraryArchive_MapKey(&io::archive::CLibraryArchive::Instance(), ah);
+        io::archive::S4R_CLibraryArchive_CloseKey(&io::archive::CLibraryArchive::Instance(), ah);
         FX_ARCHIVE(f) = 1;
         FX_MAPPED(f)  = 1;
         return true;

@@ -12,6 +12,8 @@
 #include "msvc6_stream.h"
 #include "game/roles/RoleConstants.hpp"
 #include "game/objects/ObjectKind.hpp"
+#include "game/TaskEntryList.hpp"
+#include "game/map/CellObjectList.hpp"
 
 using game::simulation::CObjectList;
 
@@ -92,17 +94,17 @@ void CDeliverPileRole::DeliverStep(game::simulation::CPile *pile)
    step with (-1, 0). */
 void CDeliverPileRole::Stop(game::simulation::CPile *pile)
 {
-    ORIG_41A790(pile);
+    S4R_ReleaseTaskLists(pile);
     pile->flag50 = 1;
-    ORIG_41A690(pile, -1, 0);
+    S4R_AddToCellList(pile, static_cast<uint32_t>(-1), 0);
 }
 
 /* 0x419980 (thiscall, one argument: the pile; ret 4): slot 17. The pile's cleanup, the reset with 0, the flag at +0x50 is
    cleared and the pile's task is set to 0x1F. */
 void CDeliverPileRole::Restart(game::simulation::CPile *pile)
 {
-    ORIG_41A790(pile);
-    ORIG_41AA50(pile, 0);
+    S4R_ReleaseTaskLists(pile);
+    S4R_RemoveIfListed(pile, static_cast<uint32_t>(0));
     pile->flag50 = 0;
     pile->RegisterForLogicUpdate(0x1F);
 }

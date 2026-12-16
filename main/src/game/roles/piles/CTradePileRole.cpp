@@ -12,6 +12,8 @@
 #include "game/CObjectList.hpp"
 #include "game/objects/CPile.hpp"
 #include "game/objects/ObjectBase.hpp"
+#include "game/TaskEntryList.hpp"
+#include "game/map/CellObjectList.hpp"
 
 using game::simulation::CObjectList;
 
@@ -19,7 +21,6 @@ using game::simulation::CObjectList;
 #define TRADE_TYPE_ID        GAME_VAR(int, 0x00627AD8)   /* the role's type id (slot 0) */
 #define PILEROLE_DELETE_FLAG 0x01                        /* bit 0 of the scalar deleting destructor: free the block */
 
-#define ORIG_41A6F0(p, a, b)  ((void (CC_THISCALL *)(void *, int, int))0x0041A6F0)(p, a, b)   /* ret 8 */
 #define ORIG_4202D0(e)        ((uint32_t (CC_THISCALL *)(void *))0x004202D0)(e)                /* ret 0; the entry is in ecx */
 #define ORIG_49AB10(s, a, b)  ((void (CC_THISCALL *)(void *, int, unsigned))0x0049AB10)(s, a, b) /* ret 8 */
 
@@ -64,7 +65,7 @@ void CTradePileRole::Slot4(game::simulation::CPile *pile)
     if (pile->byte47 != 0)
         return;
     if (pile->flag50 != 0) {
-        ORIG_41A6F0(pile, 0, 0);
+        S4R_RemoveFromCellList(pile, 0, 0);
         pile->flag50 = 0;
     }
     state = TRADE_STATE_0;
@@ -88,7 +89,7 @@ void CTradePileRole::Slot5(game::simulation::CPile *pile)
         return;
     if (pile->flag50 == 0)
         return;
-    ORIG_41A6F0(pile, 0, 0);
+    S4R_RemoveFromCellList(pile, 0, 0);
     pile->flag50 = 0;
 }
 
@@ -101,7 +102,7 @@ void CTradePileRole::Slot6(game::simulation::CPile *pile)
         return;
     if (pile->flag50 != 0)
         return;
-    ORIG_41A690(pile, 0, 0);
+    S4R_AddToCellList(pile, 0, 0);
     pile->flag50 = 1;
 }
 
@@ -145,7 +146,7 @@ void CTradePileRole::Slot12(game::simulation::CPile *pile, int value)
     if (pile->flag50 != 0)
         return;
     int amount = static_cast<int>(PILE_VT_GETBYTE21(pile)) - static_cast<int>(pile->byte46);
-    ORIG_41A690(pile, amount, value);
+    S4R_AddToCellList(pile, static_cast<uint32_t>(amount), static_cast<uint32_t>(value));
     pile->flag50 = 1;
 }
 
@@ -154,13 +155,13 @@ uint8_t CTradePileRole::Slot13(game::simulation::CPile *pile, int value)
 {
     if (State() == TRADE_STATE_1) {
         if (PILE_VT_GETBYTE21(pile) == pile->byte46 && pile->flag50 != 0) {
-            ORIG_41A6F0(pile, 0, 0);
+            S4R_RemoveFromCellList(pile, 0, 0);
             pile->flag50 = 0;
         }
     }
     if (State() == TRADE_STATE_2) {
         int got = static_cast<int>(PILE_VT_GETBYTE21(pile));
-        ORIG_41A6F0(pile, got, value);
+        S4R_RemoveFromCellList(pile, static_cast<uint32_t>(got), static_cast<uint32_t>(value));
         pile->flag50 = 0;
     }
     return 0;
@@ -169,23 +170,23 @@ uint8_t CTradePileRole::Slot13(game::simulation::CPile *pile, int value)
 /* 0x41C9B0 (thiscall, one argument: the pile; ret 4): slot 16 */
 void CTradePileRole::Slot16(game::simulation::CPile *pile)
 {
-    ORIG_41A790(pile);
+    S4R_ReleaseTaskLists(pile);
     if (State() != TRADE_STATE_1)
         return;
     if (static_cast<int>(PILE_VT_GETBYTE21(pile)) <= 0)
         return;
     if (pile->flag50 != 0)
         return;
-    ORIG_41A690(pile, static_cast<int>(PILE_VT_GETBYTE21(pile)), 0);
+    S4R_AddToCellList(pile, static_cast<uint32_t>(static_cast<int>(PILE_VT_GETBYTE21(pile))), 0);
     pile->flag50 = 1;
 }
 
 /* 0x41CA00 (thiscall, one argument: the pile; ret 4): slot 17 */
 void CTradePileRole::Slot17(game::simulation::CPile *pile)
 {
-    ORIG_41A790(pile);
+    S4R_ReleaseTaskLists(pile);
     if (State() == TRADE_STATE_1 && pile->flag50 != 0) {
-        ORIG_41A6F0(pile, static_cast<int>(PILE_VT_GETBYTE21(pile)), 0);
+        S4R_RemoveFromCellList(pile, static_cast<uint32_t>(static_cast<int>(PILE_VT_GETBYTE21(pile))), 0);
         pile->flag50 = 0;
     }
     pile->RegisterForLogicUpdate(1);

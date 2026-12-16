@@ -3,11 +3,11 @@
 #include "game/ai/taskforce/CAITaskForcePriests.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/AIObjectTable.hpp"
+#include "game/ai/AILog.hpp"
 
 namespace game::ai::taskforce {
 
 /* the game's printf-style log (0x508FA0, cdecl, format and arguments) */
-#define FUN_00508FA0_Log ((int (CC_CDECL *)(const char *fmt, ...))0x00508FA0)
 
 /* 0x516DA0 (stdcall, one argument, ret 4; no this): the kind of the entity must be AI_TF_PRIEST_KIND. The log text is the
    game's own string at 0x660330. */
@@ -15,7 +15,7 @@ bool CAITaskForcePriests::IsAddEntityOk(uint32_t entity) {
     if (S4R_AIObjectTable_KindNibble(entity) == AI_TF_PRIEST_KIND) {
         return true;
     }
-    FUN_00508FA0_Log("CAITaskForcePriests::IsAddEntityOk(): Entity %i is not a priest!", entity);
+    S4R_AILog("CAITaskForcePriests::IsAddEntityOk(): Entity %i is not a priest!", entity);
     return false;
 }
 

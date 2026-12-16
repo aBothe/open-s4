@@ -17,6 +17,13 @@
 #include "s4.h"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "io/stream/CMemStream.hpp"
+#include "game/ai/AILog.hpp"
+#include "game/ai/AIObjectTable.hpp"
+#include "game/ai/agents/CAIAgent.hpp"
+#include "game/ai/agents/CAIAgentAttack.hpp"
+#include "game/ai/agents/CAIScheduler.hpp"
+#include "game/ai/sectors/CAISectorAI.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::sectors::CAINormalSectorAI;
 
@@ -37,8 +44,6 @@ const uint32_t kGroup2[] = {
     0xAF4, 0xB44, 0xB70, 0xB98, 0xBC0, 0xBE8, 0xC14, 0xC3C, 0xC84, 0xCB0, 0xCD8, 0xD00, 0xD28};
 
 /* the original code of the base CAISectorAI (its hooks redirect these to the rebuilt code) */
-#define FUN_005101D0_BaseLoad ((void (CC_STDCALL *)(void *self, io::stream::CMemStream *stream))0x005101D0)
-#define FUN_00510270_BaseSave ((void (CC_STDCALL *)(void *self, io::stream::CMemStream *stream))0x00510270)
 
 typedef void (CC_STDCALL *PartStreamFn)(void *part, io::stream::CMemStream *stream);
 
@@ -66,7 +71,7 @@ void CAINormalSectorAI::Load(io::stream::CMemStream &stream)
 {
     stream.ReadDwordExpect(kTagBegin);
     stream.ReadIndex(1, 1);
-    FUN_005101D0_BaseLoad(this, &stream);
+    S4R_CAISectorAI_Load(reinterpret_cast<game::ai::sectors::CAISectorAI *>(this), &stream);
     stream.ReadDwordExpect(kTagBase);
 
     char *base = reinterpret_cast<char *>(this);
@@ -88,7 +93,7 @@ void CAINormalSectorAI::Save(io::stream::CMemStream &stream)
 {
     stream.WriteTag(kTagBegin);
     stream << 1;
-    FUN_00510270_BaseSave(this, &stream);
+    S4R_CAISectorAI_Save(reinterpret_cast<game::ai::sectors::CAISectorAI *>(this), &stream);
     stream.WriteTag(kTagBase);
 
     char *base = reinterpret_cast<char *>(this);
@@ -117,7 +122,7 @@ void CAINormalSectorAI::Slot8()
 {
     char *self = reinterpret_cast<char *>(this);
     char *sector = *reinterpret_cast<char **>(self + kSectorRef);
-    ((void (CC_CDECL *)(const char *, uint32_t, uint32_t, uint32_t, uint32_t))0x00508FA0)(
+    S4R_AILog(
         "SectorAI player %i, base ( %4i, %4i ), sector %i",
         *reinterpret_cast<uint32_t *>(sector + 0x0C),
         *reinterpret_cast<uint32_t *>(self + kBaseX),
@@ -133,7 +138,7 @@ void CAINormalSectorAI::Slot8()
     for (uint32_t i = 0; i < kReservoirCount; ++i) {
         uint32_t *reservoir = *reinterpret_cast<uint32_t **>(self + kReservoirs + i * 4);
         if (reservoir != nullptr) {
-            ((void (CC_CDECL *)(const char *, uint32_t, uint32_t))0x00508FA0)(
+            S4R_AILog(
                 "Reservoir %i: %i entities.", i, reservoir[3]);
         }
     }
@@ -183,10 +188,10 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
         return true;
     }
     case 20: /* 0x5138DD */
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00514870)(self + kPart9B4, record[2], 0u);
+        S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(self + kPart9B4), record[2], 0u);
         return true;
     case 27: /* 0x513734 */
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00503750)(self + kPartAF4, record[2], record[3]);
+        S4R_CAIAgentAttack_StartAttack(reinterpret_cast<game::ai::agents::CAIAgentAttack *>(self + kPartAF4), record[2], record[3]);
         return true;
     case 28: { /* 0x513750 */
         if (static_cast<int32_t>(*reinterpret_cast<uint32_t *>(self + kCount9C0)) <= 0) {
@@ -199,7 +204,7 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
         while (node != nullptr) {
             uint32_t *next = reinterpret_cast<uint32_t *>(node[4]);
             const uint32_t code = *reinterpret_cast<uint16_t *>(node) & 0xFFFFu;
-            const uint32_t shift = ((uint32_t (CC_CDECL *)(uint32_t))0x005084C0)(code);
+            const uint32_t shift = S4R_AIObjectTable_KindNibble(code);
             const uint32_t bit = 1u << (shift & 31u);
             if ((bit & 0x1Cu) != 0) {
                 VtableSlot<void (CC_THISCALL *)(void *, void *, uint32_t)>(obj, 0x14)(obj, node, 0u);
@@ -217,7 +222,7 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
                     const uint32_t limit = *reinterpret_cast<uint32_t *>(self + kCB4);
                     char *target = *reinterpret_cast<char **>(self + kCB0Ptr);
                     if (sum < limit && target != nullptr) {
-                        ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00503370)(target, self + kPartCB0, sum);
+                        S4R_CAIScheduler_SetKey(reinterpret_cast<game::ai::agents::CAIScheduler *>(target), reinterpret_cast<game::ai::agents::CAIAgent *>(self + kPartCB0), sum);
                     }
                     return true;
                 }
@@ -231,10 +236,10 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
         return true;
     }
     case 31: { /* 0x513707 (falls into the record type 27 call) */
-        const uint32_t ebp = ((uint32_t (CC_CDECL *)(uint32_t))0x005083A0)(record[2]);
+        const uint32_t ebp = S4R_AIObjectTable_ByteNibble20(record[2]);
         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0050B5D0)(self + kPart5AC, record[2], 0x7FFFFFFFu);
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00503750)(self + kPartAF4, ebp, 0x0Au);
-        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00503750)(self + kPartAF4, record[2], record[3]);
+        S4R_CAIAgentAttack_StartAttack(reinterpret_cast<game::ai::agents::CAIAgentAttack *>(self + kPartAF4), ebp, 0x0Au);
+        S4R_CAIAgentAttack_StartAttack(reinterpret_cast<game::ai::agents::CAIAgentAttack *>(self + kPartAF4), record[2], record[3]);
         return true;
     }
     default:
@@ -318,26 +323,26 @@ void CAINormalSectorAI::DtorBody()
 {
     char *base = reinterpret_cast<char *>(this);
     reinterpret_cast<ChildArray *>(base + kChildCount)->Destroy();
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartD28);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartD00);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartCD8);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartCB0);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartC84);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartC3C);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartC14);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartBE8);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartBC0);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartB98);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartB70);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartB44);
-    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartAF4);
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPartAA4);
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPartA54);
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPartA04);
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart9B4);
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart964);
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart914);
-    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart8C4);
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPartD28));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPartD00));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPartCD8));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPartCB0));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPartC84));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPartC3C));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPartC14));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPartBE8));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPartBC0));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPartB98));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPartB70));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPartB44));
+    S4R_CAIAgent_DtorBody(reinterpret_cast<game::ai::agents::CAIAgent *>(base + kPartAF4));
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPartAA4));
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPartA54));
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPartA04));
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart9B4));
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart964));
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart914));
+    S4R_CAITaskForce_DtorBody(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(base + kPart8C4));
     ((void (CC_THISCALL *)(void *))0x005104F0)(this);
 }
 

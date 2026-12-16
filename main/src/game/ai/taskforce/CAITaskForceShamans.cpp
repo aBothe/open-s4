@@ -10,12 +10,12 @@
 #include "game/objects/ObjectKind.hpp"
 #include "game/roles/settlers/CShamanRole.hpp"
 #include "game/ai/AIObjectTable.hpp"
+#include "game/ai/taskforce/CAITaskForceSquad.hpp"
 
 namespace game::ai::taskforce {
 
 /* Not rebuilt yet, called by address (as TimedRetarget does for its callees). What it does is not analysed:
    0x516260 (thiscall, ret 0): RunSubState, the state machine of the family (see CAITaskForceSquad). */
-#define FUN_00516260_RunSubState ((void(CC_THISCALL *)(void *))0x00516260)
 
 /* the original's __RTDynamicCast import (0x5B03B0) and its type descriptors: the object table entry is cast from IEntity to
    IAnimatedEntity */
@@ -158,7 +158,7 @@ void CAITaskForceShamans::StepState() {
     }
     default:
         /* 0x6D, 0x6E and the rest: 0x517BDF calls RunSubState */
-        FUN_00516260_RunSubState(this);
+        S4R_CAITaskForceSquad_RunSubState(reinterpret_cast<game::ai::taskforce::CAITaskForceSquad *>(this));
         return;
     }
 }

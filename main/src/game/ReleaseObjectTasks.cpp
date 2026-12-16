@@ -5,6 +5,7 @@
 #include "game/RemoveFromOwnerBucket.hpp"
 #include "game/ReleaseObjectTasks.hpp"
 #include "game/CMapObjectMgr.hpp"
+#include "game/movement/CWalking.hpp"
 
 namespace game::simulation {
 
@@ -22,8 +23,8 @@ void ReleaseObjectTasks(void *self)
 {
     uint8_t *obj = ObjectAt(self);
 
-    /* 0x526040 (cdecl, one argument): CWalking::UnregisterIfListed, called at its address */
-    ((void (*)(void *))0x00526040)(self);
+    /* 0x526040 (cdecl, one argument): CWalking::UnregisterIfListed */
+    S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(self));
 
     int32_t pending = *reinterpret_cast<int32_t *>(obj + 0x18);
     if (pending > 0) {

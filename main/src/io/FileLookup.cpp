@@ -11,7 +11,6 @@ using io::CFileEx;
 using msvc6::CatchTypeFrame;
 using io::SFileLookup;
 
-#define FUN_0059e8a0_ArchiveHasFile io::archive::S4R_CLibraryArchive_HasFile /* 0x59E8A0 */
 
 namespace io {
 
@@ -27,7 +26,7 @@ static bool __attribute__((noinline)) OpenAndMeasure(CFileEx *f, const char *nam
             out->library = 0x100;
         } else {
             /* from the archive: inside the library, and outside it when the archive has it as well */
-            bool archive = FUN_0059e8a0_ArchiveHasFile(&io::archive::CLibraryArchive::Instance(), name);
+            bool archive = io::archive::S4R_CLibraryArchive_HasFile(&io::archive::CLibraryArchive::Instance(), name);
             out->library = 1 | (archive ? 0x100u : 0u);
         }
         CatchType_End(frame);

@@ -26,6 +26,7 @@
 #include "io/stream/CMemStream.hpp"
 
 #include "game/ai/AIConstants.hpp"
+#include "game/ai/AIObjectTable.hpp"
 
 using game::ai::players::CAIDarkTribePlayerAI;
 
@@ -36,8 +37,6 @@ const uint32_t kTagVersion2 = 0xA5911002;
 const uint32_t kTagEnd = 0xA5911001;
 
 /* the original code of the base and the factory */
-#define FUN_0050D520_BaseLoad   ((void (CC_STDCALL *)(void *self, io::stream::CMemStream *stream))0x0050D520)
-#define FUN_0050D5E0_BaseSave   ((void (CC_STDCALL *)(void *self, io::stream::CMemStream *stream))0x0050D5E0)
 #define FUN_005103A0_Create     ((void *(CC_CDECL *)(void *secondary, uint32_t value))0x005103A0)
 
 typedef void (CC_STDCALL *PartStreamFn)(void *part, io::stream::CMemStream *stream);
@@ -65,7 +64,7 @@ void CAIDarkTribePlayerAI::Load(io::stream::CMemStream &stream)
     bool releaseSecondary = true;
 
     if (version != 0) {
-        FUN_0050D520_BaseLoad(this, &stream);
+        S4R_CAIPlayerAI_Load(reinterpret_cast<game::ai::players::CAIPlayerAI *>(this), &stream);
         stream.ReadDwordExpect(kTagVersion2);
         stream >> this->value2A8;
         stream >> this->value2AC;
@@ -98,7 +97,7 @@ void CAIDarkTribePlayerAI::Save(io::stream::CMemStream &stream)
 {
     stream.WriteTag(kTagBegin);
     stream << 2;
-    FUN_0050D5E0_BaseSave(this, &stream);
+    S4R_CAIPlayerAI_Save(reinterpret_cast<game::ai::players::CAIPlayerAI *>(this), &stream);
     stream.WriteTag(kTagVersion2);
     stream << this->value2A8;
     stream << this->value2AC;
@@ -193,8 +192,8 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot4()
     const uint32_t tick = AI_GAME_TICK;
     char *base = reinterpret_cast<char *>(this);
 
-    const bool ready = ((uint8_t (CC_CDECL *)(uint32_t))0x005082F0)(value2AC) != 0;
-    if (!ready || ((uint32_t (CC_CDECL *)(uint32_t))0x005083A0)(value2AC) != value0C) {
+    const bool ready = S4R_AIObjectTable_Flag24Or25(value2AC);
+    if (!ready || S4R_AIObjectTable_ByteNibble20(value2AC) != value0C) {
         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0050DAA0)(base + kSlot4Cell,
             *reinterpret_cast<uint32_t *>(base + kSlot4Arg0), *reinterpret_cast<uint32_t *>(base + kSlot4Arg1));
         *reinterpret_cast<uint32_t *>(base + kSlot4State) = 0;
@@ -212,7 +211,7 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot4()
     const bool cadence = (a > 0 || b > 0) && c > 0
         && (tick % (static_cast<uint32_t>(c) * 14u)) == 0;
     if (cadence && ((int32_t (CC_CDECL *)(uint32_t))0x00509690)(value0C) < d) {
-        const int32_t n = ((int32_t (CC_CDECL *)(uint32_t, uint32_t, uint32_t))0x00508AD0)(value0C, 0x31, 1);
+        const int32_t n = static_cast<int32_t>(S4R_CBuildingLists_CountFor(value0C, 0x31, 1));
         const int32_t f = TruncatedSqrt(n);
         const uint32_t amount = static_cast<uint32_t>(f) * static_cast<uint32_t>(b) + static_cast<uint32_t>(a);
         game::ai::CAIMain::AddToPlayerCounter(value0C, amount);

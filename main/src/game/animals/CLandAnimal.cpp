@@ -19,6 +19,7 @@
 #include "game/objects/MovingEntity.hpp"
 #include "game/animals/RingNode.hpp"
 #include "game/EntityTaskList.hpp"
+#include "game/ai/AIMapCells.hpp"
 
 namespace game {
 namespace animals {
@@ -67,7 +68,6 @@ void CLandAnimal::RemoveFromManager(int unused)
 
 #define ANIMAL_PLAYER_RECORDS  ((uint8_t *)0x007D19B4)   /* the player records, 0x30 bytes each, index 1..count */
 #define ANIMAL_PLAYER_COUNT    GAME_VAR(int, 0x007D207C)
-#define ANIMAL_SEARCH_CELL     ((int (CC_CDECL *)(int, int, int, int, int))0x0051CAE0)   /* cdecl, five arguments */
 #define ANIMAL_CELL_FLAGS      GAME_VAR(uint8_t *, 0x00681CF0)    /* one byte per cell; bit 2 and bit 4 are used */
 
 /* 0x418F90 (thiscall, no arguments; ret 0) */
@@ -87,7 +87,7 @@ bool CLandAnimal::ScanPlayers()
     }
     int x = pos.X();
     int y = pos.Y();
-    int result = ANIMAL_SEARCH_CELL(x, y, kind->searchRad, 0xFF, (int)mask);
+    int result = S4R_AIMapCell_Search_51CAE0(x, y, kind->searchRad, 0xFF, (int)mask);
     field9C = result;
     return result != -1;
 }

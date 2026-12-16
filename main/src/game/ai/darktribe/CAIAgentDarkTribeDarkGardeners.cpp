@@ -28,6 +28,7 @@
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeDarkGardeners.hpp"
 #include "game/ai/SAIOwnerNode.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::darktribe::CAIAgentDarkTribeDarkGardeners;
@@ -103,7 +104,7 @@ uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t arg2)
             continue;
         }
         game::map::CellCoord at = {0, 0};
-        FUN_00514A30_Position(node, &at.x, &at.y);   /* the result is not used by the original */
+        S4R_CAITaskForce_FirstMemberPosition(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(node), &at.x, reinterpret_cast<int32_t *>(&at.y));   /* the result is not used by the original */
 
         bool eligible = !(node->flags & AI_DT_GARDENERS_FLAG_WAIT) && node->waitTime != 0 &&
                         (node->waitTime + AI_DT_GARDENERS_WAIT_BASE) > time &&

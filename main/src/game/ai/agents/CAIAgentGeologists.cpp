@@ -28,6 +28,7 @@
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/agents/CAIAgentGeologists.hpp"
 #include "game/map/CellIndex.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::agents::CAIAgentGeologists;
 
@@ -46,8 +47,6 @@ constexpr uint32_t kCellDxTable = 0x0066E6EC;
 constexpr uint32_t kCellDyTable = 0x0066E6ED;
 
 /* boundary calls: the originals, with their conventions (thiscall with ecx = the object; the stack arguments as the listing) */
-#define FUN_00514910_Owner ((uint32_t (CC_THISCALL *)(void *owner, uint32_t id))0x00514910)
-#define FUN_00514870_Candidate ((uint32_t (CC_THISCALL *)(void *list, uint32_t id, uint32_t arg))0x00514870)
 
 /* the game's map stride (the cell index is y * stride + x) and the game time */
 uint8_t *Ptr(uint8_t *base, uint32_t offset)
@@ -119,8 +118,8 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
         uint8_t *next = Ptr(node, 0x10);
         uint32_t id = *reinterpret_cast<uint16_t *>(node);
         if (game::ai::ObjectWordC(id) == 0x31) {
-            FUN_00514910_Owner(list, id);
-            FUN_00514870_Candidate(candidates, id, 0);
+            S4R_CAITaskForce_RemoveCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(list), id);
+            S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(candidates), id, 0);
         }
         node = next;
     }

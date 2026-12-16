@@ -27,6 +27,8 @@
 #include "game/EntityTaskNode.hpp"
 #include "game/EntityAction.hpp"
 #include "game/EntityTaskList.hpp"
+#include "game/objects/CSettler.hpp"
+#include "game/roles/settlers/CFleeRole.hpp"
 
 using game::simulation::CObjectList;
 
@@ -34,10 +36,6 @@ using game::simulation::CObjectList;
    spelled here; the stack cleanup as in the disassembly) */
 /* 0x41A8C0 (thiscall, the object, one argument; ret 4): the object's queue step (the queue at its +0x5C) */
 #define ORIG_41A8C0(o, w)           ((void (CC_THISCALL *)(void *, int))0x0041A8C0)(o, w)
-/* 0x453AF0 (thiscall, the settler, two arguments: the flag and the role; ret 8): the settler's change to a flee role */
-#define ORIG_453AF0(s, f, r)        ((void (CC_THISCALL *)(void *, int, void *))0x00453AF0)(s, f, r)
-/* 0x449C20 (thiscall, the new memory of the flee role; ret 0): the flee role's constructor, returns the role */
-#define ORIG_449C20(m)              ((void *(CC_THISCALL *)(void *))0x00449C20)(m)
 
 /* game globals of the base release (the same as the piles' records, see game/roles/piles/PileConstants.hpp) */
 /* 20-byte records by object id: +0 the kind (low nibble), +4 the high word = the index into the eco sector table */
@@ -416,8 +414,8 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
         if ((*(uint32_t *)rec & 0xF) != (uint32_t)(settler->byte20 >> 4)) {
             /* mismatch: the settler becomes a flee role (the role's memory is 0x2C bytes) */
             void *mem = operator new(0x2C);
-            void *flee = mem != nullptr ? ORIG_449C20(mem) : nullptr;
-            ORIG_453AF0(settler, flee != nullptr ? 1 : 0, flee);
+            auto *flee = mem != nullptr ? S4R_CFleeRole_Construct(reinterpret_cast<game::roles::settlers::CFleeRole *>(mem)) : nullptr;
+            S4R_CSettler_AssignFleeRole(reinterpret_cast<game::simulation::CSettler *>(settler), flee != nullptr ? 1 : 0, flee);
             return 1;
         }
         uint16_t cellId = SETTLER_CELL_IDS[settler->CellIndex()];
