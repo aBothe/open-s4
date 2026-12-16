@@ -380,36 +380,6 @@ CAITaskForce *CC_THISCALL S4R_CAITaskForceSquad_ScalarDtor_5164C0(CAITaskForce *
     return S4R_CAITaskForceEx_ScalarDtor(self, flags);
 }
 
-/* 0x516AB0 (CAITaskForcePriests slot 2, ret 4, vtable 0x5F7844): the scalar deleting destructor of CAITaskForcePriests,
-   the shared body above */
-CAITaskForce *CC_THISCALL S4R_CAITaskForcePriests_ScalarDtor_516AB0(CAITaskForce *self, uint32_t flags) {
-    return S4R_CAITaskForceEx_ScalarDtor(self, flags);
-}
-
-/* 0x516C60 (CAITaskForcePriestsRoman slot 2, ret 4, vtable 0x5F7934): the scalar deleting destructor of CAITaskForcePriestsRoman,
-   the shared body above */
-CAITaskForce *CC_THISCALL S4R_CAITaskForcePriestsRoman_ScalarDtor_516C60(CAITaskForce *self, uint32_t flags) {
-    return S4R_CAITaskForceEx_ScalarDtor(self, flags);
-}
-
-/* 0x516C90 (CAITaskForcePriestsViking slot 2, ret 4, vtable 0x5F78F8): the scalar deleting destructor of CAITaskForcePriestsViking,
-   the shared body above */
-CAITaskForce *CC_THISCALL S4R_CAITaskForcePriestsViking_ScalarDtor_516C90(CAITaskForce *self, uint32_t flags) {
-    return S4R_CAITaskForceEx_ScalarDtor(self, flags);
-}
-
-/* 0x516CC0 (CAITaskForcePriestsMaya slot 2, ret 4, vtable 0x5F78BC): the scalar deleting destructor of CAITaskForcePriestsMaya,
-   the shared body above */
-CAITaskForce *CC_THISCALL S4R_CAITaskForcePriestsMaya_ScalarDtor_516CC0(CAITaskForce *self, uint32_t flags) {
-    return S4R_CAITaskForceEx_ScalarDtor(self, flags);
-}
-
-/* 0x516CF0 (CAITaskForcePriestsTrojan slot 2, ret 4, vtable 0x5F7880): the scalar deleting destructor of CAITaskForcePriestsTrojan,
-   the shared body above */
-CAITaskForce *CC_THISCALL S4R_CAITaskForcePriestsTrojan_ScalarDtor_516CF0(CAITaskForce *self, uint32_t flags) {
-    return S4R_CAITaskForceEx_ScalarDtor(self, flags);
-}
-
 /* 0x50CB20 (CAITaskForceReservoir slot 10, ret 0): empty */
 void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(CAITaskForce *self) {
     (void)self;

@@ -1,6 +1,7 @@
 /* game/ai/taskforce/CAITaskForcePriests.cpp - CAITaskForcePriests (see CAITaskForcePriests.hpp). */
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForcePriests.hpp"
+#include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/AIObjectTable.hpp"
 
 namespace game::ai::taskforce {
@@ -18,7 +19,19 @@ bool CAITaskForcePriests::IsAddEntityOk(uint32_t entity) {
     return false;
 }
 
+/* 0x516AB0 (thiscall, ret 4), vtable slot 2: the shared task-force destructor body (CAITaskForceEx). */
+CAITaskForcePriests *CAITaskForcePriests::ScalarDtor(uint32_t flags) {
+    return static_cast<CAITaskForcePriests *>(S4R_CAITaskForceEx_ScalarDtor(this, flags));
+}
+
 } /* namespace game::ai::taskforce */
+
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForcePriests_ScalarDtor_516AB0(game::ai::taskforce::CAITaskForce *self, uint32_t flags) {
+    game::ai::taskforce::CAITaskForcePriests *r = reinterpret_cast<game::ai::taskforce::CAITaskForcePriests *>(self)->ScalarDtor(flags);
+    /* not a tail call: keeps the ret 4 of this slot visible to tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
+}
 
 bool CC_STDCALL S4R_CAITaskForcePriests_IsAddEntityOk_516DA0(uint32_t entity) {
     bool r = game::ai::taskforce::CAITaskForcePriests::IsAddEntityOk(entity);

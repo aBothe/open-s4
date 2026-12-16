@@ -19,11 +19,15 @@ public:
     /* 0x516DA0 (vtable slot 9, stdcall, one argument (the entity id), ret 4): true when the entity's kind is a priest (6);
        otherwise it logs "CAITaskForcePriests::IsAddEntityOk(): Entity %i is not a priest!" (0x508FA0) and returns false. */
     static bool IsAddEntityOk(uint32_t entity);
+
+    /* 0x516AB0 (vtable slot 2, thiscall, one stack argument (the flags), ret 4): the scalar deleting destructor. */
+    CAITaskForcePriests *ScalarDtor(uint32_t flags);
 };
 
 } /* namespace game::ai::taskforce */
 
 /* hook entry point (CAITaskForcePriests.cpp) */
 bool CC_STDCALL S4R_CAITaskForcePriests_IsAddEntityOk_516DA0(uint32_t entity); /* 0x516DA0 (stdcall, ret 4) */
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForcePriests_ScalarDtor_516AB0(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x516AB0 (slot 2, ret 4) */
 
 #endif
