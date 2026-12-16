@@ -17,11 +17,18 @@ public:
     /* 0x467600 (thiscall, no arguments; ret 0): the shared ship step, virtual slot of CShip 0x5CA4E4 (not known; called by the
        ship's own slot 5). Returns 0x732C98. */
     void *Step();
+
+    /* 0x467500 (thiscall; ret 0): the destructor. The vtable is set to CShip 0x5CA4E4 by the compiler; the base destructor
+       0x469250 (CVehicle, not rebuilt) finishes the object. */
+    ~CShip();
 };
 
 }
 
-/* the hook entry (thiscall; ret 0) */
+/* the hook entries (thiscall) */
 void *CC_THISCALL S4R_CShip_Step(game::simulation::CShip *self);
+void CC_THISCALL S4R_CShip_Dtor(game::simulation::CShip *self);
+/* 0x4674E0 (thiscall, one argument: the flags, bit 0 frees the object; ret 4): the deleting destructor */
+game::simulation::CShip *CC_THISCALL S4R_CShip_DeletingDtor(game::simulation::CShip *self, int flags);
 
 #endif

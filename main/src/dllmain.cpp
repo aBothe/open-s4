@@ -1853,6 +1853,8 @@ static const hooks::Hook kHooks[] = {
     {0x00468E20, {0x56, 0x8B, 0xF1, 0xE8, 0xD8}, (void *)S4R_CTransportShip_StepAndSetFrame, "game::simulation::CTransportShip::StepAndSetFrame (slot 5)"},
     {0x00466E00, {0x56, 0x8B, 0xF1, 0xE8, 0xF8}, (void *)S4R_CFerryShip_StepAndSetFrame, "game::simulation::CFerryShip::StepAndSetFrame (slot 5)"},
     {0x00467600, {0xA0, 0x02, 0x4C, 0x79, 0x00}, (void *)S4R_CShip_Step, "game::simulation::CShip::Step"},
+    {0x004674E0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CShip_DeletingDtor, "game::simulation::CShip deleting dtor"},
+    {0x00467500, {0xC7, 0x01, 0xE4, 0xA4, 0x5C}, (void *)S4R_CShip_Dtor, "game::simulation::CShip dtor"},
     {0x0046FE90, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CManakopter_TakeDamage, "game::simulation::CManakopter::TakeDamage (slot 8)"},
     {0x00461220, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CCart_TakeDamage, "game::simulation::CCart::TakeDamage (slot 8)"},
     {0x00462140, {0x6A, 0xFF, 0x68, 0x88, 0x3D}, (void *)S4R_CCart_ReleaseGarrison, "game::simulation::CCart::ReleaseGarrison", true},

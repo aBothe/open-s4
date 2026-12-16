@@ -45,6 +45,14 @@ namespace game::simulation {
 #define SHIP_OFF_WORD7C           0x7Cu         /* word: factor of the product */
 #define SHIP_VSLOT_SPRITE         46            /* virtual slot of the speed branch (vtable +0xB8) */
 
+/* the base destructor (CVehicle, 0x469250; thiscall, ret 0; not rebuilt) */
+#define SHIP_BASE_DTOR_ADDR       0x00469250u
+
+CShip::~CShip()
+{
+    ((void (CC_THISCALL *)(void *))(uintptr_t)SHIP_BASE_DTOR_ADDR)(this);
+}
+
 void *CShip::Step()
 {
     /* the flags: either one runs the helper 0x470E50 */
@@ -105,4 +113,19 @@ void *CC_THISCALL S4R_CShip_Step(game::simulation::CShip *self)
     void *result = self->Step();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+void CC_THISCALL S4R_CShip_Dtor(game::simulation::CShip *self)
+{
+    self->~CShip();
+    S4R_NO_TAIL_JUMP();
+}
+
+game::simulation::CShip *CC_THISCALL S4R_CShip_DeletingDtor(game::simulation::CShip *self, int flags)
+{
+    self->~CShip();
+    if (flags & 1) {
+        operator delete(self);
+    }
+    return self;
 }
