@@ -2741,6 +2741,7 @@ static const hooks::Hook kHooks[] = {
     {0x4FA0F0, {0x8B, 0x4C, 0x24, 0x08, 0x8B}, (void *)S4R_CEcoManager_Slot56, "game::ecosector::CEcoManager (slot 56)"},
     {0x4FA130, {0x8B, 0x4C, 0x24, 0x08, 0x8B}, (void *)S4R_CEcoManager_Slot57, "game::ecosector::CEcoManager (slot 57)"},
     {0x4FA170, {0x8B, 0x4C, 0x24, 0x08, 0x8B}, (void *)S4R_CEcoManager_Slot58, "game::ecosector::CEcoManager (slot 58)"},
+    {0x004FA300, {0x8B, 0x4C, 0x24, 0x0C, 0x8B}, (void *)S4R_CEcoManager_Slot61, "game::ecosector::CEcoManager (slot 61)"},
     {0x004F8640, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CEcoManager_Slot10, "game::ecosector::CEcoManager (slot 10)"},
     {0x004FBB60, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoManager_Slot32, "game::ecosector::CEcoManager (slot 32)"},
     {0x004FBAD0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEcoManager_RecordChainHasOwner, "game::ecosector::CEcoManager::RecordChainHasOwner (0x4FBAD0)"},

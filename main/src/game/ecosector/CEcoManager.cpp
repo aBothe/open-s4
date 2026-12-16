@@ -380,6 +380,16 @@ bool CEcoManager::Slot58(const void *, uint32_t x, uint32_t y)
     return CellRecordBit(0x7DB3D0, 2, x, y);
 }
 
+/* 0x4FA300 (slot 61, thiscall, four stack arguments, ret 0x10): the byte at 0x7DB3C8 + 42 * cell + value, cell = (y << 6) + x;
+   0 when x or y is 0x40 or more. The object argument is not read, as in the original */
+uint32_t CEcoManager::Slot61(const void *, int32_t value, uint32_t x, uint32_t y)
+{
+    if (x >= 0x40 || y >= 0x40)
+        return 0;
+    const uint32_t cell = (y << 6) + x;
+    return *reinterpret_cast<const uint8_t *>(0x007DB3C8 + 42 * cell + static_cast<uint32_t>(value));
+}
+
 /* 0x4F8640 (slot 10, stdcall, ret 0x14): the object's vtable slot 0x88 is called as in slot 31 (the vtable pointer as this, the
    object as the stack argument) and its result t indexes two entries: B1 = Index(t, arg2) and B2 = Index(t, arg4), where Index
    is the thiscall 0x4F7130 on the singleton that 0x4F70D0 returns. The singleton is fetched before each lookup, as the original
@@ -694,6 +704,11 @@ bool CC_THISCALL S4R_CEcoManager_Slot57(CEcoManager *, const void *object, uint3
 bool CC_THISCALL S4R_CEcoManager_Slot58(CEcoManager *, const void *object, uint32_t x, uint32_t y)
 {
     return CEcoManager::Slot58(object, x, y);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot61(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y)
+{
+    return CEcoManager::Slot61(object, value, x, y);
 }
 
 bool CC_THISCALL S4R_CEcoManager_Slot10(CEcoManager *, void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2)
