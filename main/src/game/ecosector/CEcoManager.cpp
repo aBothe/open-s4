@@ -17,6 +17,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/net/CNetGame.hpp"
 #include "util/CTraceRing.hpp"
+#include "game/ai/AIObjectTable.hpp"
 #include "util/DwordVector.hpp"
 
 using game::ecosector::CEcoManager;
@@ -275,6 +276,20 @@ bool CEcoManager::Slot29(void *object, uint32_t first, uint32_t x, uint32_t y)
     ev.lParam = (y << 16) + x;
     game::net::CNetGame::Current()->Send(&ev);
     return true;
+}
+
+/* 0x4F89F0 (slot 18, thiscall, two stack arguments, ret 8): the word at +0xC of the object with the given id; the object
+   argument is not read, and the object pointer is not checked, as in the original */
+uint32_t CEcoManager::Slot18(const void *, uint32_t id)
+{
+    return game::ai::ObjectWordC(id);
+}
+
+/* 0x4F89D0 (slot 20, thiscall, two stack arguments, ret 8): bit 12 of field14 (+0x14) of the object with the given id (1 or 0);
+   the object argument is not read, and the object pointer is not checked, as in the original */
+uint32_t CEcoManager::Slot20(const void *, uint32_t id)
+{
+    return (game::ai::ObjectField14(id) >> 12) & 1;
 }
 
 /* 0x4F8640 (slot 10, stdcall, ret 0x14): the object's vtable slot 0x88 is called as in slot 31 (the vtable pointer as this, the
@@ -536,6 +551,16 @@ bool CC_THISCALL S4R_CEcoManager_Slot9(CEcoManager *, void *object, uint32_t pla
 bool CC_THISCALL S4R_CEcoManager_Slot29(CEcoManager *, void *object, uint32_t first, uint32_t x, uint32_t y)
 {
     return CEcoManager::Slot29(object, first, x, y);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot18(CEcoManager *, const void *object, uint32_t id)
+{
+    return CEcoManager::Slot18(object, id);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot20(CEcoManager *, const void *object, uint32_t id)
+{
+    return CEcoManager::Slot20(object, id);
 }
 
 bool CC_THISCALL S4R_CEcoManager_Slot10(CEcoManager *, void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2)

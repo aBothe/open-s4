@@ -1,5 +1,5 @@
 /* game/ecosector/CEcoManager.hpp - CEcoManager (vtable 0x5F5264; RTTI ".?AVCEcoManager@@"; the interface IAIEcoManager has the
-   vtable 0x5F53BC). Fifteen vtable slots are rebuilt so far (0, 1, 2, 3, 4, 5, 9, 31, 32, 33, 34, 35, 73, 74, 75), and the destructor body (DtorBody, 0x4F76C0), and none of them uses `this` (ecx): they are static
+   vtable 0x5F53BC). Thirty-three vtable slots are rebuilt so far (0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 18, 20, 29, 31, 32, 33, 34, 35, 62, 64, 67, 68, 73, 74, 75, 77, 78, 79, 80, 83, 84; slot 1 is the deleting destructor), and the destructor body (DtorBody, 0x4F76C0), and none of them uses `this` (ecx): they are static
    members, and the thiscall hook thunks call them. Slot 3 takes the object as its first stack argument and works on its per-player
    fields (the constants below; the layout of the object is not decoded beyond these). Slot 0 returns 2; slot 34 is a virtual call on its argument and a table lookup (the callee is not decoded); slots 32 and 33 read a field of their argument, a CEcoEntry (CEcoEntry.hpp: field8 at +0x08 and field4 at +0x04; the type's name and the rest of its layout are provisional). Slot 73 (0x4FAE40) returns a dword at +0x20 of the object that the global pointer 0xA32A04
    holds. Slot 74 (0x4FAE50) returns the word at 0x66E5C0 + index * 4, minus one. Slot 75 (0x4FAE70) stores two signed bytes of
@@ -57,6 +57,8 @@ public:
     static int32_t Lookup83(const void *object, uint32_t offset, uint32_t table); /* 0x4F9100 (slot 31), 0x4F9160 (slot 35), ret 8 */
     static bool PairBoundsTest(void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2); /* 0x4F8640 (slot 10, ret 0x14) */
     static bool Slot9(void *object, uint32_t player, uint32_t x, uint32_t y);                     /* 0x4F85F0 (slot 9, ret 0x10) */
+    static uint32_t Slot18(const void *object, uint32_t id);                                      /* 0x4F89F0 (slot 18, ret 8) */
+    static uint32_t Slot20(const void *object, uint32_t id);                                      /* 0x4F89D0 (slot 20, ret 8) */
     static bool Slot29(void *object, uint32_t first, uint32_t x, uint32_t y);                    /* 0x4F8CF0 (slot 29, ret 0x10): a command post, event 0x1389 */
     static int32_t Field4Of(const CEcoEntry *entry);                                /* 0x4F77A0 (slot 33, ret 4) */
     static int32_t Field8Of(const CEcoEntry *entry);                                /* 0x4FBB60 (slot 32, ret 4) */
@@ -115,6 +117,8 @@ void *CC_THISCALL S4R_CEcoManager_DeletingDtor(game::ecosector::CEcoManager *sel
 bool CC_THISCALL S4R_CEcoManager_ClearPlayer(game::ecosector::CEcoManager *self, void *object, uint32_t player); /* 0x4F7B30 (slot 4, ret 8) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot34(game::ecosector::CEcoManager *self, const void *object);
 bool CC_THISCALL S4R_CEcoManager_Slot9(game::ecosector::CEcoManager *self, void *object, uint32_t player, uint32_t x, uint32_t y); /* 0x4F85F0 (slot 9, ret 0x10) */
+uint32_t CC_THISCALL S4R_CEcoManager_Slot18(game::ecosector::CEcoManager *self, const void *object, uint32_t id); /* 0x4F89F0 (slot 18, ret 8) */
+uint32_t CC_THISCALL S4R_CEcoManager_Slot20(game::ecosector::CEcoManager *self, const void *object, uint32_t id); /* 0x4F89D0 (slot 20, ret 8) */
 bool CC_THISCALL S4R_CEcoManager_Slot29(game::ecosector::CEcoManager *self, void *object, uint32_t first, uint32_t x, uint32_t y); /* 0x4F8CF0 (slot 29, ret 0x10) */
 bool CC_THISCALL S4R_CEcoManager_Slot10(game::ecosector::CEcoManager *self, void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2); /* 0x4F8640 (slot 10, ret 0x14) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot31(game::ecosector::CEcoManager *self, const void *object, uint32_t offset);
