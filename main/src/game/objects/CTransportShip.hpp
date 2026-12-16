@@ -56,6 +56,21 @@ public:
        when the byte +0x124 was set. The name is a guess. */
     void DrainIfAnyCount();
 
+    /* 0x468D60 (virtual slot 37, one argument: the byte at +4, ret 4): the cargo notification. The byte 0x794389 is cleared and the
+       record CVehicleLoadInfo (0x794290) gets firstDword 0x16 and the eight (key, count) pairs of the elements at +0xC0 (the key at
+       record +0x08 + 12k, the count at +0x0C + 12k). Then the event 0x25C runs when the argument is nonzero, else 0x25A, with the
+       record as its lParam. The original keeps an SEH frame around the event; the event's destructor is trivial, so none is kept.
+       The name is a guess. */
+    void SendCargoEvent(bool alt);
+
+    /* 0x4687F0 (thiscall, no arguments; ret 0): the second dispatch step of the ship step (StepTimerAndWalker runs it when the byte
+       +0x64 has mask 0x40). When the id at +0xA8 is nonzero, the object of that id gets 0x43D230 with (the object's pointer at +0x58,
+       the id word at +0x08, 1); an object that is not kind 8 is treated as null, and the original's read of [null + 0x58] is kept.
+       Then 0x4687D0 runs with 0. When the id at +0xAC is nonzero: an object of kind 8 gets 0x4688A0 with 0, 0x4687D0 with the id,
+       0x43CFC0 with (+0x58 pointer, the id word, 1, the byte +0xBD), and 0x4689F0; otherwise DrainIfAnyCount runs. In both
+       cases the last steps are 0x468BC0 with 0 and 0x468AC0. The name is a guess. */
+    void RunSecondaryDispatch();
+
     /* 0x468D40 (thiscall, no arguments; ret 0; slot 47): the ship's record step. CShip::ApplyCurrentRecord (0x4677B0) runs
        first, then the kind byte at +0x67 is copied to the byte at +0xBC. The name is a guess from the two steps. */
     void ApplyCurrentRecordAndCopyKind();
@@ -97,6 +112,8 @@ uint32_t CC_THISCALL S4R_CTransportShip_ConsumeCountForKey(game::simulation::CTr
 bool CC_THISCALL S4R_CTransportShip_HasAnyCount(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_DrainAllKeys(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_DrainIfAnyCount(game::simulation::CTransportShip *self);
+void CC_THISCALL S4R_CTransportShip_SendCargoEvent(game::simulation::CTransportShip *self, bool alt);
+void CC_THISCALL S4R_CTransportShip_RunSecondaryDispatch(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_ApplyCurrentRecordAndCopyKind(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip *self, const game::simulation::CEntityEvent *ev);
 void CC_THISCALL S4R_CTransportShip_StepTimerAndWalker(game::simulation::CTransportShip *self);

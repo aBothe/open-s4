@@ -8,6 +8,8 @@
 #include "game/objects/CTransportShip.hpp"
 #include "game/ObjectByteFields.hpp"
 #include "game/ObjectTaskDispatch.hpp"
+#include "engine/IEventEngine.hpp"
+#include "game/info/CVehicleLoadInfo.hpp"
 
 namespace game::simulation {
 
@@ -203,6 +205,77 @@ void CC_THISCALL S4R_CTransportShip_DrainAllKeys(game::simulation::CTransportShi
 void CC_THISCALL S4R_CTransportShip_DrainIfAnyCount(game::simulation::CTransportShip *self)
 {
     self->DrainIfAnyCount();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x468D60 (virtual slot 37, ret 4). See CTransportShip.hpp. The name is a guess. */
+void game::simulation::CTransportShip::SendCargoEvent(bool alt)
+{
+    game::info::CVehicleLoadInfo &info = game::info::CVehicleLoadInfo::Instance();
+    uint8_t *record = reinterpret_cast<uint8_t *>(&info);
+    /* 0x794389: the byte at record +0xF9, cleared first (its name is not known) */
+    record[0xF9] = 0;
+    info.firstDword = 0x16;
+    const uint8_t *self8 = reinterpret_cast<const uint8_t *>(this);
+    for (uint32_t k = 0; k < 8; ++k)
+    {
+        *reinterpret_cast<uint32_t *>(record + 0x08 + 12 * k) = *reinterpret_cast<const uint32_t *>(self8 + 0xC0 + 12 * k);
+        *reinterpret_cast<uint32_t *>(record + 0x0C + 12 * k) = *reinterpret_cast<const uint32_t *>(self8 + 0xC4 + 12 * k);
+    }
+    engine::IEventEngine *events = engine::IEventEngine::Current();
+    engine::CEvn_Event ev(alt ? 0x25Cu : 0x25Au, 0u, static_cast<unsigned>(reinterpret_cast<uintptr_t>(&info)));
+    events->SendAMessage(ev);
+}
+
+void CC_THISCALL S4R_CTransportShip_SendCargoEvent(game::simulation::CTransportShip *self, bool alt)
+{
+    self->SendCargoEvent(alt);
+    S4R_NO_TAIL_JUMP();
+}
+
+static const uint8_t *TransportObjectOfId(uint32_t id);
+
+/* 0x4687F0 (thiscall, no arguments; ret 0). See CTransportShip.hpp. The name is a guess. */
+void game::simulation::CTransportShip::RunSecondaryDispatch()
+{
+    typedef void(CC_THISCALL *Fn0)(void *);
+    typedef void(CC_THISCALL *Fn1)(void *, uint32_t);
+    typedef void(CC_THISCALL *Fn2)(void *, uint32_t, uint32_t);
+    typedef void(CC_THISCALL *Fn3)(void *, uint32_t, uint32_t, uint32_t);
+
+    uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
+    const uint32_t id = *reinterpret_cast<uint16_t *>(self8 + 0x08);
+
+    if (*reinterpret_cast<uint32_t *>(self8 + 0xA8) != 0) {
+        const uint8_t *obj = TransportObjectOfId(*reinterpret_cast<uint32_t *>(self8 + 0xA8));
+        if (obj != nullptr && obj[0x0A] != 8)
+            obj = nullptr;
+        /* with a null object this reads [0x58] as the original does (a fault on Windows) */
+        void *target = *reinterpret_cast<void *const *>(reinterpret_cast<uintptr_t>(obj) + 0x58);
+        reinterpret_cast<Fn2>(static_cast<uintptr_t>(0x0043D230u))(target, id, 1u);
+    }
+    reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004687D0u))(this, 0u);
+
+    const uint32_t idB = *reinterpret_cast<uint32_t *>(self8 + 0xAC);
+    if (idB != 0) {
+        const uint8_t *objB = TransportObjectOfId(idB);
+        if (objB != nullptr && objB[0x0A] == 8) {
+            reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004688A0u))(this, 0u);
+            reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004687D0u))(this, idB);
+            void *target = *reinterpret_cast<void *const *>(objB + 0x58);
+            reinterpret_cast<Fn3>(static_cast<uintptr_t>(0x0043CFC0u))(target, id, 1u, static_cast<uint32_t>(self8[0xBD]));
+            reinterpret_cast<Fn0>(static_cast<uintptr_t>(0x004689F0u))(this);
+            return;
+        }
+        DrainIfAnyCount();
+    }
+    reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x00468BC0u))(this, 0u);
+    reinterpret_cast<Fn0>(static_cast<uintptr_t>(0x00468AC0u))(this);
+}
+
+void CC_THISCALL S4R_CTransportShip_RunSecondaryDispatch(game::simulation::CTransportShip *self)
+{
+    self->RunSecondaryDispatch();
     S4R_NO_TAIL_JUMP();
 }
 
