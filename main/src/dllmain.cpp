@@ -1861,6 +1861,8 @@ static const hooks::Hook kHooks[] = {
     {0x00468BF0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectByteFields_SetByteB5, "game::simulation::SetByteB5 (0x468BF0)"},
     {0x0046AAD0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CVehicle_TakeDamage, "game::simulation::CVehicle::TakeDamage (slot 8)"},
     {0x00467D30, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CVehicle_HealthFrame, "game::simulation::CVehicle::HealthFrame"},
+    {0x00467D00, {0x56, 0x8B, 0xF1, 0x8B, 0x06}, (void *)S4R_CVehicle_AddHealthStep, "game::simulation::CVehicle::AddHealthStep (0x467D00)"},
+    {0x00467C70, {0x51, 0x8B, 0x41, 0x18, 0x53}, (void *)S4R_CVehicle_FindNearbyMarkedObject, "game::simulation::CVehicle::FindNearbyMarkedObject (0x467C70)"},
     {0x0046A020, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_CVehicle_AdvanceMotion, "game::simulation::CVehicle::AdvanceMotion"},
     {0x00469250, {0x6A, 0xFF, 0x68, 0x96, 0x40}, (void *)S4R_CVehicle_DestroyBase, "game::simulation::CVehicle::DestroyBase"},
     {0x0046AA00, {0x8A, 0x41, 0x67, 0x3C, 0x11}, (void *)S4R_CVehicle_TestKindAndFlag2000000, "game::simulation::CVehicle::TestKindAndFlag2000000"},

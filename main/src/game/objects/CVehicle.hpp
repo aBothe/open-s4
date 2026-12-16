@@ -26,6 +26,15 @@ public:
        reads below the table (kept). Called by the ferry and transport step slots and by 0x467600 (the ship step). */
     int HealthFrame();
 
+    /* 0x467D00 (thiscall, one stack argument; ret 4): the id that 0x467C70 found, pushed by its callers; not read. When the
+       health (virtual slot 10) is below the dword at +0x30 of the type data, the health (+0x21) goes up by the byte at 0x731ED8.
+       See CVehicle.cpp for the null type data case. */
+    void AddHealthStep(uint32_t foundId);
+
+    /* 0x467C70 (thiscall, no arguments; ret 0): the id of the first object near the vehicle's cell (a table of 593 neighbour
+       offsets) that is of kind 8 with word0C 0x1F, or 0. The vehicle's callers push this id to AddHealthStep. See CVehicle.cpp. */
+    uint32_t FindNearbyMarkedObject();
+
     /* 0x46A020 (thiscall, no arguments; ret 0): advances the vehicle's motion by the time since the last call (the clock is
        the dword at +0x20 of the object at 0xA32A04, kept at +0x2C of the vehicle). Only the kinds 6, 16 and 17 (the byte at
        +0x67) move: kind 16 keeps the remainder of its step counter at +0x24; kinds 6 and 17 step the position through
@@ -204,6 +213,8 @@ static_assert(offsetof(CVehicle, flags6E) == 0x6E, "flags6E");
 /* the hook entry (thiscall; ret 4) */
 void CC_THISCALL S4R_CVehicle_TakeDamage(game::simulation::CVehicle *self, int amount);
 int CC_THISCALL S4R_CVehicle_HealthFrame(game::simulation::CVehicle *self);
+void CC_THISCALL S4R_CVehicle_AddHealthStep(game::simulation::CVehicle *self, unsigned foundId);
+uint32_t CC_THISCALL S4R_CVehicle_FindNearbyMarkedObject(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_AdvanceMotion(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_DestroyBase(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_Write(game::simulation::CVehicle *self, msvc6::OStream *stream);

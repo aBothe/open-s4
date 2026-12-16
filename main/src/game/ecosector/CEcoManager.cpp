@@ -1396,7 +1396,7 @@ uint32_t CEcoManager::SetWord20OfIndexedEntry(int32_t value)
 }
 
 /* 0x4F87A0 (slot 12, ret 0xC): the cell at (x, y) is index width * y + x (unsigned) of the word grid whose pointer is at 0x681E08;
-   a nonzero id there returns the result of the cdecl helper 0x402D90 (the object of that id, or 0), and a zero id returns 0. */
+   a nonzero id there returns the result of the cdecl helper 0x402D90 (that id when its object is of kind 8, else 0), and a zero id returns 0. */
 uint32_t CEcoManager::ObjectAtCell(uint32_t unusedArg, int32_t x, int32_t y)
 {
     const uint32_t index = *reinterpret_cast<const uint32_t *>(kMapWidth) * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);

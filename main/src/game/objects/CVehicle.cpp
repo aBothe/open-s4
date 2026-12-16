@@ -919,6 +919,73 @@ int CC_THISCALL S4R_CVehicle_HealthFrame(game::simulation::CVehicle *self)
     return frame;
 }
 
+/* 0x467D00 (thiscall, one stack argument, ret 4): the caller (0x467730, 0x465420, 0x468C20 and the ferry code) pushes the id that
+   0x467C70 found, and the original never reads it. The health (virtual slot 10) below the dword at +0x30 of the type data adds the
+   byte at 0x731ED8 to the health (+0x21, a byte, so the sum wraps). A null type data is dereferenced by the original; here it does
+   nothing. The name is a guess from the use. */
+void game::simulation::CVehicle::AddHealthStep(uint32_t foundId)
+{
+    (void)foundId;
+    if (typeData == nullptr) {
+        return;
+    }
+    const uint32_t divisor = *(const uint32_t *)((const uint8_t *)typeData + 0x30);
+    const uint32_t current = ((unsigned(CC_THISCALL *)(void *))VFUNC(this, VEHICLE_GET_HEALTH_SLOT))(this);
+    if (current < divisor) {
+        this->health = static_cast<uint8_t>(this->health + *reinterpret_cast<const uint8_t *>(0x00731ED8));
+    }
+}
+
+void CC_THISCALL S4R_CVehicle_AddHealthStep(game::simulation::CVehicle *self, unsigned foundId)
+{
+    self->AddHealthStep(foundId);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x467C70 (thiscall, no arguments; ret 0): the scan of the cells around the vehicle for an object of kind 8 with word0C 0x1F.
+   The packed position (+0x18, low word x, high word y, signed) is the centre. The 593 neighbours are the (dx, dy) pairs of the
+   table at 0x5F8130: dx is the signed byte at 4k, dy the signed byte at 4k + 1 (the other two bytes of an entry are not read).
+   A neighbour counts only when x + dx and y + dy are both below the map width (unsigned compares). Its cell word is the object id
+   (zero is skipped); the id is taken when the object's kind byte (+0x0A) is 8, the test of the helper 0x402D90 (inlined here),
+   and its word0C is 0x1F. Returns that id, or 0 when no neighbour matches. */
+uint32_t game::simulation::CVehicle::FindNearbyMarkedObject()
+{
+    const uint32_t packed = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x18);
+    const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
+    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
+    const int8_t *table = reinterpret_cast<const int8_t *>(0x005F8130);
+    for (uint32_t k = 0; k < 593; ++k) {
+        const int32_t dx = table[4 * k];
+        const int32_t dy = table[4 * k + 1];
+        const uint32_t nx = static_cast<uint32_t>(x + dx);
+        const uint32_t ny = static_cast<uint32_t>(y + dy);
+        if (nx >= width || ny >= width) {
+            continue;
+        }
+        const uint16_t *grid = *reinterpret_cast<const uint16_t *const *>(0x00681E08);
+        const uint32_t id = grid[width * ny + nx];
+        if (id == 0) {
+            continue;
+        }
+        const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(0x00738A4C + 4 * id);
+        if (obj == nullptr || obj[0x0A] != 8) {
+            continue;
+        }
+        if (*reinterpret_cast<const uint16_t *>(obj + 0x0C) == 0x1F) {
+            return id;
+        }
+    }
+    return 0;
+}
+
+uint32_t CC_THISCALL S4R_CVehicle_FindNearbyMarkedObject(game::simulation::CVehicle *self)
+{
+    const uint32_t id = self->FindNearbyMarkedObject();
+    S4R_NO_TAIL_JUMP();
+    return id;
+}
+
 void CC_THISCALL S4R_CVehicle_AdvanceMotion(game::simulation::CVehicle *self)
 {
     self->AdvanceMotion();
