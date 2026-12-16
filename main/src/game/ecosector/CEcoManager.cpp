@@ -217,6 +217,16 @@ uint32_t CEcoManager::Byte1EOfIndexedEntry() const
     return *(IndexedEntry() + kEntryByte1E);
 }
 
+/* 0x4FBD20 (slot 80, ret 4): mov eax, [ecx + 4]; xor edx, edx; mov ecx, [table + eax*4]; mov eax, [esp + 4]; mov dl, [ecx + 0x1E];
+   sub eax, edx; push eax; call 0x49DB70 (the setter, thiscall with the entry as ecx; it cleans its own argument); ret 4.
+   The slot returns what the setter leaves in eax: the value clamped to 0..99. */
+uint32_t CEcoManager::SetByte1EOfIndexedEntry(int32_t value)
+{
+    const uint32_t current = Byte1EOfIndexedEntry();
+    return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, int32_t)>(kEntrySetByte1E)(
+        const_cast<uint8_t *>(IndexedEntry()), value - static_cast<int32_t>(current));
+}
+
 int32_t CEcoManager::Field4Of(const CEcoEntry *entry)
 {
     return entry->field4;
@@ -331,6 +341,11 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot77(CEcoManager *self)
 uint32_t CC_THISCALL S4R_CEcoManager_Slot79(CEcoManager *self)
 {
     return self->Byte1EOfIndexedEntry();
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot80(CEcoManager *self, int32_t value)
+{
+    return self->SetByte1EOfIndexedEntry(value);
 }
 
 int32_t CC_THISCALL S4R_CEcoManager_Slot73(CEcoManager *, uint32_t)
