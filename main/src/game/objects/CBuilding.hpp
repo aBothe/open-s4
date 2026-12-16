@@ -45,6 +45,9 @@ public:
        the byte at +0x54, role the building role (+0x58), id the entity id. Returns the object. */
     /* 0x4203B0 (thiscall, no arguments; ret 0): virtual slot 25, the building's work of one tick: when no event was handled
        (ConvertEventIntoGoal), the role's slot 3 gets the building. */
+    /* 0x41EDA0 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x628180 (not named yet) */
+    int32_t ReturnGlobal628180();
+
     void LogicUpdate();
 
     CBuilding *Construct(int x, int y, int type, int player, uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
@@ -114,6 +117,7 @@ game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_Construct(game::simulatio
                                                                  uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ConstructForLoad(game::simulation::CBuilding *self, void *stream);
 void CC_THISCALL S4R_CBuilding_LogicUpdate(game::simulation::CBuilding *self);
+int32_t CC_THISCALL S4R_CBuilding_ReturnGlobal628180(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_Destruct(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_ReleaseSettler(game::simulation::CBuilding *self, unsigned index);
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ScalarDeleting(game::simulation::CBuilding *self, unsigned flags);

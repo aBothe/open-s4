@@ -242,3 +242,16 @@ void CC_THISCALL S4R_CBuilding_LogicUpdate(game::simulation::CBuilding *self)
 {
     self->LogicUpdate();
 }
+
+/* 0x41EDA0 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x628180 */
+int32_t game::simulation::CBuilding::ReturnGlobal628180()
+{
+    return GAME_VAR(int32_t, 0x00628180);
+}
+
+int32_t CC_THISCALL S4R_CBuilding_ReturnGlobal628180(game::simulation::CBuilding *self)
+{
+    const int32_t result = self->ReturnGlobal628180();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

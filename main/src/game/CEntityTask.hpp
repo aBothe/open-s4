@@ -25,6 +25,9 @@ struct CEntityTask {
     uint8_t   visible;  /* +0x14: "visible" (the settler's flag 0x100) */
     uint8_t   forward;  /* +0x15: "forward": the frames start at 0, else at the last one */
 
+    /* 0x413EB0 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x62C728 (not named yet) */
+    int32_t ReturnGlobal62C728();
+
     /* 0x472E00 (thiscall, ret 4): the element writer of a CEntityTask list (the vtable slot 1, called by CVehicle::Write):
        the base record (0x408740), then the fields as ' ' value ' ' pairs in the order of the struct */
     void Write(msvc6::OStream &stream);
@@ -44,5 +47,6 @@ void CC_CDECL S4R_CEntityTask_Copy(void *dst, const void *src);
 
 /* 0x472E00 (thiscall, ret 4): the hook thunk of CEntityTask::Write */
 void CC_THISCALL S4R_CEntityTask_Write(game::simulation::CEntityTask *self, msvc6::OStream *stream);
+int32_t CC_THISCALL S4R_CEntityTask_ReturnGlobal62C728(game::simulation::CEntityTask *self);
 
 #endif

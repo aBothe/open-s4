@@ -83,7 +83,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CBBObject | 5D6FE0 | covered (declared, hooked) | util/CBBObject.hpp | 1 |
 | CBigTempleRole | 5C44F4 | covered (declared, hooked) | game/roles/buildings/CBigTempleRole.hpp | 14 |
 | CBuilderRole | 5C6720 | covered (declared, hooked) | game/roles/settlers/CBuilderRole.hpp | 12 |
-| CBuilding | 5C464C | covered (declared, hooked) | game/objects/CBuilding.hpp | 5 |
+| CBuilding | 5C464C | covered (declared, hooked) | game/objects/CBuilding.hpp | 6 |
 | CBuildingInfoEx | 5D7390 | covered (declared, hooked) | game/info/CBuildingInfoEx.hpp | 2 |
 | CBuildingSiteInfo | 5D739C | covered (declared, hooked) | game/info/CBuildingSiteInfo.hpp | 2 |
 | CBuildingSitePileRole | 5C3830 | covered (declared, hooked) | game/roles/piles/CBuildingSitePileRole.hpp | 6 |
@@ -114,7 +114,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CEffects | 5D6F60 | covered (declared, hooked) | game/CEffects.hpp | 6 |
 | CEndStatistic | 5D70BC | covered (declared, hooked) | game/CEndStatistic.hpp | 11 |
 | CEntityEvent | 5C2524 | covered (declared, hooked) | game/CEntityEvent.hpp | 1 |
-| CEntityTask | 5C3018 | covered (declared, hooked) | game/CEntityTask.hpp | 2 |
+| CEntityTask | 5C3018 | covered (declared, hooked) | game/CEntityTask.hpp | 3 |
 | CErrorMessages | 5DC0E8 | not declared |  | 0 |
 | CEvn_Logic | 5DC46C | declared only | engine/IEventEngine.hpp | 0 |
 | CExtendedMenuInfo | 5D74A4 | covered (declared, hooked) | game/info/CExtendedMenuInfo.hpp | 2 |

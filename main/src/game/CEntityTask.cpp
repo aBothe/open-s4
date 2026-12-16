@@ -71,3 +71,16 @@ void CC_THISCALL S4R_CEntityTask_Write(game::simulation::CEntityTask *self, msvc
     self->Write(*stream);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x413EB0 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x62C728 */
+int32_t game::simulation::CEntityTask::ReturnGlobal62C728()
+{
+    return GAME_VAR(int32_t, 0x0062C728);
+}
+
+int32_t CC_THISCALL S4R_CEntityTask_ReturnGlobal62C728(game::simulation::CEntityTask *self)
+{
+    const int32_t result = self->ReturnGlobal62C728();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
