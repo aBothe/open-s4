@@ -10,6 +10,7 @@
 #include "msvc6.h"
 #include "msvc6_stream.h"
 #include "game/objects/CVehicle.hpp"
+#include "game/CEntityEvent.hpp"
 
 namespace game::simulation {
 
@@ -55,6 +56,17 @@ public:
     /* 0x4674D0 (thiscall, no arguments; ret; CShip vtable slot 38): an empty slot of the ship, the bare return that sits
        just before the deleting destructor 0x4674E0. The name is a guess. */
     void NoOp38();
+
+    /* 0x46A8F0 (thiscall, one argument: the event; ret 4; CShip vtable slot 27). Event 0xD runs the helper 0x46A520 with
+       (data1, data2, data0). Event 0x11 of type 0xD runs it with (x, y, data0), x the low word of data1 and y the high word.
+       The helper gets this in ecx, as the original does. Each result byte is ORed into the global bool 0x731EF4. Other events
+       do nothing. The name is a guess; the CEntityEvent header calls this slot ConvertEventIntoGoal, but this override returns nothing. */
+    void HandleEvent(const game::simulation::CEntityEvent *ev);
+
+    /* 0x467BC0 (thiscall, one argument: the packed position; ret 4; CShip vtable slot 49, shared with the transport ship): registers
+       the position with CShipSearch::RegisterAndMark, then stores the object's id (the word at +8) in the cell's id table (0x681E08)
+       at the index y * width + x. The name is a guess. */
+    void RegisterCellAndSetId(uint32_t pos);
 };
 
 }
@@ -68,6 +80,8 @@ void CC_THISCALL S4R_CShip_Write(game::simulation::CShip *self, msvc6::OStream *
 void CC_THISCALL S4R_CShip_Dtor(game::simulation::CShip *self);
 void CC_THISCALL S4R_CShip_NoOp37(game::simulation::CShip *self, uint32_t arg);
 void CC_THISCALL S4R_CShip_NoOp38(game::simulation::CShip *self);
+void CC_THISCALL S4R_CShip_HandleEvent(game::simulation::CShip *self, const game::simulation::CEntityEvent *ev);
+void CC_THISCALL S4R_CShip_RegisterCellAndSetId(game::simulation::CShip *self, uint32_t pos);
 /* 0x4674E0 (thiscall, one argument: the flags, bit 0 frees the object; ret 4): the deleting destructor */
 game::simulation::CShip *CC_THISCALL S4R_CShip_DeletingDtor(game::simulation::CShip *self, int flags);
 

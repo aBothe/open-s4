@@ -1909,6 +1909,8 @@ static const hooks::Hook kHooks[] = {
     {0x004675A0, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CShip_Write, "game::simulation::CShip::Write"},
     {0x004674C0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CShip_NoOp37, "game::simulation::CShip::NoOp37 (slot 37)"},
     {0x004674D0, {0xC3, 0x90, 0x90, 0x90, 0x90}, (void *)S4R_CShip_NoOp38, "game::simulation::CShip::NoOp38 (slot 38)"},
+    {0x0046A8F0, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_CShip_HandleEvent, "game::simulation::CShip::HandleEvent (slot 27)"},
+    {0x00467BC0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CShip_RegisterCellAndSetId, "game::simulation::CShip::RegisterCellAndSetId (slot 49)"},
     {0x00467ED0, {0xA1, 0x0C, 0xC3, 0x62, 0x00}, (void *)S4R_CTransportShip_ReadGlobal62C30C, "game::simulation::CTransportShip::ReadGlobal62C30C (slot 0)"},
     {0x00467EE0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CTransportShip_DeletingDestructor, "game::simulation::CTransportShip::DeletingDestructor (slot 2)"},
     {0x004682C0, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CTransportShip_Write, "game::simulation::CTransportShip::Write (slot 1)"},

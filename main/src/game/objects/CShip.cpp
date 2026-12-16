@@ -10,6 +10,7 @@
 #include "game/objects/CShip.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/EntityLoad.hpp"
+#include "game/movement/ship/CShipSearch.hpp"
 
 namespace game::simulation {
 
@@ -301,5 +302,54 @@ void CC_THISCALL S4R_CShip_NoOp37(game::simulation::CShip *self, uint32_t arg)
 void CC_THISCALL S4R_CShip_NoOp38(game::simulation::CShip *self)
 {
     self->NoOp38();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x46A520: the helper that the ship events call. It is thiscall: it reads its object from ecx (mov esi, ecx at its entry), takes
+   three stack arguments and pops them (ret 0xC), and returns a byte bool. Not rebuilt; the call goes to its address. */
+#define SHIP_EVENT_HELPER ((uint8_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))(uintptr_t)0x0046A520u)
+/* the global bool 0x731EF4, the same byte CVehicle reads after its events (VEHICLE_GLOBAL_WRITE_BOOL in CVehicle.cpp) */
+#define SHIP_EVENT_FLAG GAME_VAR(uint8_t, 0x00731EF4)
+
+/* 0x46A8F0 (slot 27): see CShip.hpp. Event 0xD passes (data1, data2, data0); event 0x11 of type 0xD passes (x, y, data0). */
+void game::simulation::CShip::HandleEvent(const CEntityEvent *ev)
+{
+    if (ev->event == 0xD) {
+        const uint8_t r = SHIP_EVENT_HELPER(this, static_cast<uint32_t>(ev->data1), static_cast<uint32_t>(ev->data2),
+                                            static_cast<uint32_t>(ev->data0));
+        SHIP_EVENT_FLAG |= r;
+        return;
+    }
+    if (ev->event == 0x11 && ev->type == 0xD) {
+        const uint32_t x = static_cast<uint32_t>(ev->data1) & 0xFFFFu;
+        const uint32_t y = static_cast<uint32_t>(ev->data1 >> 16); /* sar: the high word is signed */
+        const uint8_t r = SHIP_EVENT_HELPER(this, x, y, static_cast<uint32_t>(ev->data0));
+        SHIP_EVENT_FLAG |= r;
+    }
+}
+
+void CC_THISCALL S4R_CShip_HandleEvent(game::simulation::CShip *self, const game::simulation::CEntityEvent *ev)
+{
+    self->HandleEvent(ev);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* the map width in cells (the row stride of the cell index) and the cell's id table (one word per cell, indexed y * width + x) */
+#define SHIP_MAP_WIDTH GAME_VAR(int32_t, 0x006829A8)
+#define SHIP_CELL_IDS  GAME_VAR(uint16_t *, 0x00681E08)
+
+/* 0x467BC0 (slot 49): see CShip.hpp. The index and the id word are taken before the registration, as the original does. */
+void game::simulation::CShip::RegisterCellAndSetId(uint32_t pos)
+{
+    const uint16_t objectId = id;
+    const int32_t y = static_cast<int32_t>(pos) >> 16;
+    const int32_t index = y * SHIP_MAP_WIDTH + static_cast<int32_t>(pos & 0xFFFFu);
+    game::movement::ship::CShipSearch::RegisterAndMark(game::map::MapPosition(static_cast<int>(pos)));
+    SHIP_CELL_IDS[index] = objectId;
+}
+
+void CC_THISCALL S4R_CShip_RegisterCellAndSetId(game::simulation::CShip *self, uint32_t pos)
+{
+    self->RegisterCellAndSetId(pos);
     S4R_NO_TAIL_JUMP();
 }
