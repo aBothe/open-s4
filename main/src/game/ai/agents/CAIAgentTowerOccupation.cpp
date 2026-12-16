@@ -14,23 +14,9 @@
 #include "s4.h"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentTowerOccupation.hpp"
+#include "game/ai/agents/SAITowerEntry.hpp"
 
 using game::ai::agents::CAIAgentTowerOccupation;
-
-namespace game::ai::agents {
-/* an entry of the owner's tower list (the owner at +0xA14 holds its head). Guess from the walk of the tick: the word at +0
-   is the entry's id, the word at +2 its count (the key of the lookup 0x508400), the next entry at +0x10. */
-struct SAITowerEntry {
-    uint16_t        id;              /* +0x00 */
-    uint16_t        count;           /* +0x02 */
-    uint8_t         reserved04[0x0C];/* +0x04 to +0x0F: not read by the tick */
-    SAITowerEntry  *next;            /* +0x10 */
-};
-}
-
-static_assert(offsetof(game::ai::agents::SAITowerEntry, id) == 0x00, "SAITowerEntry layout");
-static_assert(offsetof(game::ai::agents::SAITowerEntry, count) == 0x02, "SAITowerEntry layout");
-static_assert(offsetof(game::ai::agents::SAITowerEntry, next) == 0x10, "SAITowerEntry layout");
 
 using game::ai::agents::SAITowerEntry;
 
