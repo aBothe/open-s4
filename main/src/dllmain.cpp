@@ -394,6 +394,7 @@
 #include "util/CStdCargoCounter.hpp"
 #include "game/CEffects.hpp"
 #include "game/CMapGeneratorHost.hpp"
+#include "game/map/CTiling.hpp"
 #include "game/roles/CHJBRole.hpp"
 #include "util/Adler32.hpp"
 #include "game/CPlayerGameData.hpp"
@@ -1316,6 +1317,8 @@ static const hooks::Hook kHooks[] = {
     {0x00524E00, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CWalkingWorker_Construct, "CWalkingWorker::ctor"},
     {0x004502B0, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CHunterRole_HandleEvent, "CHunterRole::HandleEvent"},
     {0x00450460, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CHunterRole_Release, "CHunterRole::Release"},
+    {0x00522DA0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CTiling_ClampedTable849D34, "CTiling::ClampedTable849D34 (slot 9; 0x522DA0; reads the table at 0x849D34; not below 0)"},
+    {0x00522DC0, {0x8B, 0x44, 0x24, 0x04, 0x3D}, (void *)S4R_CTiling_NegativeOrZeroTable8F3E0C, "CTiling::NegativeOrZeroTable8F3E0C (slot 10; 0x522DC0; reads the table at 0x8F3E0C)"},
     {0x0044FA70, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CHunterRole_ReregisterWalker, "CHunterRole::ReregisterWalker (slot 3; 0x44FA70; forwards to the registration 0x526010)"},
     {0x0044F9D0, {0xB8, 0x08, 0x00, 0x00, 0x00}, (void *)S4R_CHunterRole_ReturnEight, "CHunterRole::ReturnEight (slot 18; 0x44F9D0)"},
     {0x0044F9E0, {0xA1, 0x44, 0x9D, 0x62, 0x00}, (void *)S4R_CHunterRole_ReturnGlobal, "CHunterRole::ReturnGlobal (slot 0; 0x44F9E0; reads the global 0x629D44)"},
