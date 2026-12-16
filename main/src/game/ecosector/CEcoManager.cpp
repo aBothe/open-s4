@@ -9,6 +9,7 @@
  */
 #include "s4.h"
 #include "game/ecosector/CEcoManager.hpp"
+#include "game/ecosector/CEcoTreeNode.hpp"
 #include "game/CGameClock.hpp"
 
 using game::ecosector::CEcoManager;
@@ -260,6 +261,55 @@ void CEcoManager::ByteTablePair(uint32_t index, int32_t *first, int32_t *second)
     *second = static_cast<int32_t>(entry[1]);
 }
 
+/* the per-player list of slot 8: the dword at kDwordTable10 + player * 4 of the manager, a game::ecosector::CEcoPointerList pointer (0 when none) */
+game::ecosector::CEcoPointerList *CEcoManager::PointerListOf(const CEcoManager *manager, uint32_t player)
+{
+    const uint8_t *base = reinterpret_cast<const uint8_t *>(manager);
+    return *reinterpret_cast<game::ecosector::CEcoPointerList *const *>(base + kDwordTable10 + player * 4);
+}
+
+/* 0x4F7CB0 (slot 8, four stack arguments, ret 0x10; the ecx of the call is overwritten and not read). Player 0 and a player
+   with no list return 0. Otherwise each element of the player's list is a node: mode 0x40 pushes the element itself to the
+   records (a game::ecosector::CEcoRecord copy of its first 76 bytes); any other mode walks the node's four children; mode 0x20 pushes each
+   non-null child; any other mode pushes each non-null grandchild. The result is the size of the records (0 when empty). */
+int32_t CEcoManager::CollectRecords(CEcoManager *manager, uint32_t mode, uint32_t player, game::ecosector::CEcoRecordList *records)
+{
+    if (player == 0)
+        return 0;
+    game::ecosector::CEcoPointerList *list = PointerListOf(manager, player);
+    if (list == 0)
+        return 0;
+
+    const uint32_t count = list->Size();
+    for (uint32_t i = 0; i < count; ++i) {
+        const uint32_t item = list->At(static_cast<int32_t>(i));
+        if (mode == 0x40) {
+            records->Insert(records->end, 1, reinterpret_cast<const game::ecosector::CEcoRecord *>(static_cast<uintptr_t>(item)));
+            continue;
+        }
+
+        const game::ecosector::CEcoTreeNode *node = reinterpret_cast<const game::ecosector::CEcoTreeNode *>(static_cast<uintptr_t>(item));
+        for (int32_t j = 0; j < static_cast<int32_t>(game::ecosector::CEcoTreeNode::ChildCount()); ++j) {
+            const game::ecosector::CEcoTreeNode *child = reinterpret_cast<const game::ecosector::CEcoTreeNode *>(static_cast<uintptr_t>(node->Child(j)));
+            if (child == 0)
+                continue;
+            if (mode == 0x20) {
+                records->Insert(records->end, 1, reinterpret_cast<const game::ecosector::CEcoRecord *>(child));
+                continue;
+            }
+            for (int32_t k = 0; k < static_cast<int32_t>(game::ecosector::CEcoTreeNode::ChildCount()); ++k) {
+                const uint32_t grandchild = child->Child(k);
+                if (grandchild != 0)
+                    records->Insert(records->end, 1, reinterpret_cast<const game::ecosector::CEcoRecord *>(static_cast<uintptr_t>(grandchild)));
+            }
+        }
+    }
+
+    if (records->begin == 0)
+        return 0;
+    return static_cast<int32_t>(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(records->end) - reinterpret_cast<uintptr_t>(records->begin)) / sizeof(game::ecosector::CEcoRecord));
+}
+
 /* the thiscall thunks of the rebuilt slots; the object is not used */
 int32_t CC_THISCALL S4R_CEcoManager_Slot0(CEcoManager *, uint32_t)
 {
@@ -361,4 +411,9 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot74(CEcoManager *, uint32_t index)
 void CC_THISCALL S4R_CEcoManager_Slot75(CEcoManager *, uint32_t index, int32_t *first, int32_t *second)
 {
     CEcoManager::ByteTablePair(index, first, second);
+}
+
+int32_t CC_THISCALL S4R_CEcoManager_Slot8(CEcoManager *, CEcoManager *manager, uint32_t mode, uint32_t player, game::ecosector::CEcoRecordList *records)
+{
+    return CEcoManager::CollectRecords(manager, mode, player, records);
 }
