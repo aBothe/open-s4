@@ -73,8 +73,9 @@ namespace game::simulation {
 /* the helper 0x461BE0 of Step (thiscall, no arguments; not rebuilt yet; it has an SEH frame) */
 #define FUN_00461BE0_CartHelperA ((void (CC_THISCALL *)(void *))0x00461BE0)
 
-/* the helper 0x4615C0 of UpdateStateFlags (thiscall, no arguments; returns bool; not rebuilt yet) */
-#define FUN_004615C0_Stub ((bool (CC_THISCALL *)(void *))0x004615C0)
+/* the helper 0x46AA40 of ReleaseGarrisonSlotAndNotify (thiscall, one argument; ret 4; not rebuilt yet) */
+#define FUN_0046AA40_Stub ((void (CC_THISCALL *)(void *, uint32_t))0x0046AA40)
+
 
 /* 0x461220 (thiscall, one argument: the amount; ret 4). Virtual slot 8. */
 void CCart::TakeDamage(int amount)
@@ -660,6 +661,24 @@ void CCart::ClearStateFlags()
     field14 = static_cast<int>(state);
 }
 
+/* 0x461FF0 (thiscall, one argument: the object id; ret 4): see CCart.hpp. */
+void CCart::ReleaseGarrisonSlotAndNotify(uint32_t id)
+{
+    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 31))(this, id);
+    FUN_0046AA40_Stub(this, id);
+}
+
+/* 0x4615C0 (thiscall, no arguments; returns bool): see CCart.hpp. */
+bool CCart::CountersWithinLimits()
+{
+    if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte] == 0)
+        return true;
+    const int32_t limit = GAME_VAR(int32_t, 0x00731E98);
+    if (static_cast<int32_t>(counterD0) < limit)
+        return false;
+    return planByteD6 >= padD7[0];
+}
+
 /* 0x462B60 (thiscall, no arguments; ret 0): see CCart.hpp. */
 void CCart::UpdateStateFlags()
 {
@@ -669,7 +688,7 @@ void CCart::UpdateStateFlags()
     if ((before & 0x1000000u) != 0)
         return;
     ((void (CC_THISCALL *)(void *))VFUNC(this, 44))(this);
-    if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte] != 0 && FUN_004615C0_Stub(this) && !anyFlag
+    if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte] != 0 && CountersWithinLimits() && !anyFlag
         && *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0xA8) == 0) {
         field14 = static_cast<int>(static_cast<uint32_t>(field14) | 0x2000u);
         return;
@@ -1198,5 +1217,18 @@ CC_THISCALL void S4R_CCart_ClearStateFlags(game::simulation::CCart *self)
 CC_THISCALL void S4R_CCart_UpdateStateFlags(game::simulation::CCart *self)
 {
     self->UpdateStateFlags();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL bool S4R_CCart_CountersWithinLimits(game::simulation::CCart *self)
+{
+    const bool result = self->CountersWithinLimits();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CCart_ReleaseGarrisonSlotAndNotify(game::simulation::CCart *self, uint32_t id)
+{
+    self->ReleaseGarrisonSlotAndNotify(id);
     S4R_NO_TAIL_JUMP();
 }

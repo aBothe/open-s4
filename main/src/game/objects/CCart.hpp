@@ -45,9 +45,17 @@ public:
 
     /* 0x462B60 (thiscall, no arguments; ret 0). Virtual slot 43 of CCart. Calls virtual slot 44 (ClearStateFlags) first. Then, unless
        field14 has 0x1000000, the bit 0x4000 is set; the bit 0x2000 is set instead and the function returns when kDirectDamageByte is set,
-       0x4615C0 (not rebuilt) holds, the bytes 0x128, 0x129 and 0x12A are all zero and the dword at +0xA8 is zero. The bit 0x400 is set
+       CountersWithinLimits holds, the bytes 0x128, 0x129 and 0x12A are all zero and the dword at +0xA8 is zero. The bit 0x400 is set
        again when field14 had it before the call. The name is a guess. */
     void UpdateStateFlags();
+
+    /* 0x4615C0 (thiscall, no arguments; returns bool). True when kDirectDamageByte is zero. Otherwise true when the byte counterD0
+       (+0xD0) is at least the dword at 0x731E98 and planByteD6 (+0xD6) is at least the byte at +0xD7. The name is a guess. */
+    bool CountersWithinLimits();
+
+    /* 0x461FF0 (thiscall, one argument: the object id; ret 4). Calls virtual slot 31 (ReleaseGarrisonSlot, rebuilt) with the id, then
+       0x46AA40 (not rebuilt, called by address) with the id. The name is a guess. */
+    void ReleaseGarrisonSlotAndNotify(uint32_t id);
 
     /* 0x461220 (thiscall, one argument: the amount; ret 4). Virtual slot 8 of CCart. */
     void TakeDamage(int amount);
@@ -282,5 +290,7 @@ void CC_THISCALL S4R_CCart_Notify(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_Step(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ClearStateFlags(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_UpdateStateFlags(game::simulation::CCart *self);
+bool CC_THISCALL S4R_CCart_CountersWithinLimits(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_ReleaseGarrisonSlotAndNotify(game::simulation::CCart *self, uint32_t id);
 
 #endif
