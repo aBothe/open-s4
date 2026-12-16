@@ -22,6 +22,9 @@ namespace settlers {
 
 class CDarkGardenerRole : public ISettlerRole {
 public:
+    /* 0x446890 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x006294DC (not named yet) */
+    int32_t ReturnGlobal6294DC();
+
     /* 0x446FD0 (thiscall, one argument: the settler; ret 4). Virtual slot 9: the queue step (the same walk as the
        gardener's queue step, CGardenerRole::QueueStep) and the logic step. */
     void QueueStep(game::simulation::ObjectBase *settler);
@@ -73,5 +76,6 @@ void CC_THISCALL S4R_CDarkGardenerRole_ResetQueue(game::roles::settlers::CDarkGa
 void CC_THISCALL S4R_CDarkGardenerRole_Start(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler);
 void *CC_THISCALL S4R_CDarkGardenerRole_NewTask(game::roles::settlers::CDarkGardenerRole *self, game::simulation::ObjectBase *settler);
 int CC_THISCALL S4R_CDarkGardenerRole_TypeId(game::roles::settlers::CDarkGardenerRole *self);
+int32_t CC_THISCALL S4R_CDarkGardenerRole_ReturnGlobal6294DC(game::roles::settlers::CDarkGardenerRole *self);
 
 #endif

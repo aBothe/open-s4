@@ -98,7 +98,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CClientList | 603C74 | covered (declared, hooked) | game/net/CClientList.hpp | 1 |
 | CClipboard | 5DBF30 | not declared |  | 0 |
 | CConfigVar | 5C5A40 | covered (declared, hooked) | config/CConfigVar.hpp | 10 |
-| CDarkGardenerRole | 5C6A60 | covered (declared, hooked) | game/roles/settlers/CDarkGardenerRole.hpp | 5 |
+| CDarkGardenerRole | 5C6A60 | covered (declared, hooked) | game/roles/settlers/CDarkGardenerRole.hpp | 6 |
 | CDarkMushroomFarmRole | 5C4908 | covered (declared, hooked) | game/roles/buildings/CDarkMushroomFarmRole.hpp | 10 |
 | CDarkTempleRole | 5C540C | covered (declared, hooked) | game/roles/buildings/CDarkTempleRole.hpp | 11 |
 | CDarkTribe | 5D69E0 | not declared |  | 0 |
@@ -137,7 +137,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CGameScriptManager | 5CC810 | covered (declared, hooked) | game/script/CGameScriptManager.hpp | 13 |
 | CGameState | 5D816C | covered (declared, hooked) | game/states/CGameState.hpp | 2 |
 | CGameStateEventHandle | 5DC640 | not declared |  | 0 |
-| CGardenerRole | 5C72C8 | covered (declared, hooked) | game/roles/settlers/CGardenerRole.hpp | 8 |
+| CGardenerRole | 5C72C8 | covered (declared, hooked) | game/roles/settlers/CGardenerRole.hpp | 9 |
 | CGatherBuildingRole | 5C4D28 | covered (declared, hooked) | game/roles/buildings/CGatherBuildingRole.hpp | 11 |
 | CGeologistRole | 5C7424 | covered (declared, hooked) | game/roles/settlers/CGeologistRole.hpp | 10 |
 | CGfxManager | 604B0C | covered (declared, hooked) | resources/CGfxManager.hpp | 13 |

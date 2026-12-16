@@ -239,3 +239,16 @@ CC_THISCALL int S4R_CGardenerRole_TypeId(game::roles::settlers::CGardenerRole *s
 {
     return self->TypeId();
 }
+
+/* 0x44B630 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x006299FC */
+int32_t game::roles::settlers::CGardenerRole::ReturnGlobal6299FC()
+{
+    return GAME_VAR(int32_t, 0x006299FC);
+}
+
+int32_t CC_THISCALL S4R_CGardenerRole_ReturnGlobal6299FC(game::roles::settlers::CGardenerRole *self)
+{
+    const int32_t result = self->ReturnGlobal6299FC();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

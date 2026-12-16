@@ -21,6 +21,9 @@ namespace settlers {
 
 class CGardenerRole : public ISelectableSettlerRole {
 public:
+    /* 0x44B630 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x006299FC (not named yet) */
+    int32_t ReturnGlobal6299FC();
+
     /* 0x44B5B0 (thiscall, no arguments; ret 0; returns this): the constructor. ISelectableSettlerRole::Construct (0x452C70),
        the byte +0x30 from the frame (BUGS.md row 138; stored as 0 here), the queue sentinel of 0x20 bytes at +0x34, the
        dword +0x38 = 0, the vtable 0x5C72C8. */
@@ -97,5 +100,6 @@ void CC_THISCALL S4R_CGardenerRole_Start(game::roles::settlers::CGardenerRole *s
 void *CC_THISCALL S4R_CGardenerRole_NewTask(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CGardenerRole_Release(game::roles::settlers::CGardenerRole *self, game::simulation::ObjectBase *settler, int value);
 int CC_THISCALL S4R_CGardenerRole_TypeId(game::roles::settlers::CGardenerRole *self);
+int32_t CC_THISCALL S4R_CGardenerRole_ReturnGlobal6299FC(game::roles::settlers::CGardenerRole *self);
 
 #endif

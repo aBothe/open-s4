@@ -132,3 +132,16 @@ CC_THISCALL int S4R_CDarkGardenerRole_TypeId(game::roles::settlers::CDarkGardene
 {
     return self->TypeId();
 }
+
+/* 0x446890 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x006294DC */
+int32_t game::roles::settlers::CDarkGardenerRole::ReturnGlobal6294DC()
+{
+    return GAME_VAR(int32_t, 0x006294DC);
+}
+
+int32_t CC_THISCALL S4R_CDarkGardenerRole_ReturnGlobal6294DC(game::roles::settlers::CDarkGardenerRole *self)
+{
+    const int32_t result = self->ReturnGlobal6294DC();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
