@@ -99,6 +99,18 @@ void CAnyWherePileRole::Slot17(void *a)
     (void)a;
 }
 
+/* 0x4193A0 (thiscall, one argument, unused; ret 4): virtual slot 7. No work */
+void CAnyWherePileRole::NoOpSlot7(void *a)
+{
+    (void)a;
+}
+
+/* 0x4193B0 (thiscall, one argument, unused; ret 4): virtual slot 8. No work */
+void CAnyWherePileRole::NoOpSlot8(void *a)
+{
+    (void)a;
+}
+
 /* 0x4195B0 (thiscall, two arguments; ret 8): virtual slot 18, forwards to 0x41C050 */
 uint32_t CAnyWherePileRole::Slot18(void *a, void *b)
 {
@@ -173,6 +185,18 @@ CC_THISCALL void S4R_CAnyWherePileRole_Slot16(game::roles::piles::CAnyWherePileR
 CC_THISCALL void S4R_CAnyWherePileRole_Slot17(game::roles::piles::CAnyWherePileRole *self, void *a)
 {
     self->Slot17(a);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CAnyWherePileRole_NoOpSlot7(game::roles::piles::CAnyWherePileRole *self, void *a)
+{
+    self->NoOpSlot7(a);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CAnyWherePileRole_NoOpSlot8(game::roles::piles::CAnyWherePileRole *self, void *a)
+{
+    self->NoOpSlot8(a);
     S4R_NO_TAIL_JUMP();
 }
 

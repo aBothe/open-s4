@@ -57,6 +57,13 @@ public:
     /* 0x419450 (thiscall, one argument; ret 4): virtual slot 17, no work */
     void Slot17(void *a);
 
+    /* 0x4193A0 (thiscall, one argument, unused; ret 4): virtual slot 7, no work. The same stub as the slot 7 of the
+       deliver and building-site roles (the name is a guess from the slot) */
+    void NoOpSlot7(void *a);
+    /* 0x4193B0 (thiscall, one argument, unused; ret 4): virtual slot 8, no work. The same stub as the slot 8 of the
+       deliver and building-site roles (the name is a guess from the slot) */
+    void NoOpSlot8(void *a);
+
     /* 0x4195B0 (thiscall, two arguments; ret 8): virtual slot 18. Forwards both arguments to 0x41C050 (thiscall, ret 8) and
        returns its result (eax) */
     uint32_t Slot18(void *a, void *b);
@@ -90,6 +97,8 @@ uint8_t CC_THISCALL S4R_CAnyWherePileRole_Slot13(game::roles::piles::CAnyWherePi
 void CC_THISCALL S4R_CAnyWherePileRole_Slot15(game::roles::piles::CAnyWherePileRole *self, void *a, void *b);
 void CC_THISCALL S4R_CAnyWherePileRole_Slot16(game::roles::piles::CAnyWherePileRole *self, void *a);
 void CC_THISCALL S4R_CAnyWherePileRole_Slot17(game::roles::piles::CAnyWherePileRole *self, void *a);
+void CC_THISCALL S4R_CAnyWherePileRole_NoOpSlot7(game::roles::piles::CAnyWherePileRole *self, void *a);
+void CC_THISCALL S4R_CAnyWherePileRole_NoOpSlot8(game::roles::piles::CAnyWherePileRole *self, void *a);
 uint32_t CC_THISCALL S4R_CAnyWherePileRole_Slot18(game::roles::piles::CAnyWherePileRole *self, void *a, void *b);
 game::roles::piles::CAnyWherePileRole *CC_THISCALL S4R_CAnyWherePileRole_ScalarDeleting(game::roles::piles::CAnyWherePileRole *self, uint8_t flags);
 

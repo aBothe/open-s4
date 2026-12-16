@@ -2597,6 +2597,8 @@ static const hooks::Hook kHooks[] = {
     {0x00419430, {0xC2, 0x08, 0x00, 0x90, 0x90}, (void *)S4R_CAnyWherePileRole_Slot15, "CAnyWherePileRole::Slot15"},
     {0x00419440, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CAnyWherePileRole_Slot16, "CAnyWherePileRole::Slot16"},
     {0x00419450, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CAnyWherePileRole_Slot17, "CAnyWherePileRole::Slot17"},
+    {0x004193A0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CAnyWherePileRole_NoOpSlot7, "CAnyWherePileRole::NoOpSlot7 (slot 7; 0x4193A0)"},
+    {0x004193B0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CAnyWherePileRole_NoOpSlot8, "CAnyWherePileRole::NoOpSlot8 (slot 8; 0x4193B0)"},
     {0x00419460, {0xA1, 0xC4, 0x76, 0x62, 0x00}, (void *)S4R_CAnyWherePileRole_TypeId, "CAnyWherePileRole::TypeId"},
     {0x00419470, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAnyWherePileRole_ScalarDeleting, "CAnyWherePileRole::ScalarDeleting"},
     {0x004194D0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAnyWherePileRole_Attach, "CAnyWherePileRole::Attach"},
