@@ -3,6 +3,7 @@
 #ifndef S4R_GAME_LANDSCAPE_HPP
 #define S4R_GAME_LANDSCAPE_HPP
 
+#include "game/map/TileRecord.hpp"
 #include "msvc6.h"
 #include "game/map/MapCell.hpp"
 #include "game/map/MapPosition.hpp"
@@ -79,11 +80,10 @@ public:
         return *reinterpret_cast<uint16_t *const *>(0x009A4124);
     }
 
-    /* the player slot that owns a cell's territory: the low nibble of the first dword of its 0x14-byte record (table at 0x9040F8) */
+    /* the player slot that owns a cell's territory, from the cell's TileRecord */
     unsigned OwnerSlot(unsigned cell) const
     {
-        const uint8_t *territories = reinterpret_cast<const uint8_t *>(0x009040F8);
-        return *reinterpret_cast<const uint32_t *>(territories + TerritoryIndex()[cell] * 0x14) & 0xF;
+        return ::game::map::TileRecord::At(TerritoryIndex()[cell]).OwningPlayer();
     }
 
     /* the index of the cell at a position: y * the map width + x (the position is in whole cells). This is what the walker and the

@@ -11,6 +11,7 @@
  * 0x419C70, the scalar deleting destructor 0x419C50 (slot 2) and the pile pool's free 0x41A0F0. The save (slot 1, 0x419EF0),
  * the getter (slot 0, 0x419C40) and the helpers that the bodies call by address (see the macros below) stay original.
  */
+#include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/objects/CPile.hpp"
@@ -30,7 +31,6 @@ namespace game::simulation {
 #define CPILE_VTBL            ((void *)0x005C3A80)   /* CPile */
 #define ECO_SECTOR_TABLE      ((game::ecosector::CEcoSector **)0x007798A4)   /* the eco sectors by index (0x7798A4) */
 #define CELL_OBJECT_IDS       GAME_VAR(uint16_t *, 0x009A4124)   /* the object id of each cell (a pointer at 0x9A4124) */
-#define OBJECT_RECORDS        ((uint32_t *)0x009040FC)           /* records of 20 bytes per object id; the high word is the sector index */
 #define PILE_CAPACITY         8                                  /* the most items a pile holds */
 #define PILE_POOL             ((util::BlockPool *)(uintptr_t)0x0068CF60)   /* the pile block pool (util::BlockPool) */
 /* the cell arrays the constructor marks (the original's 0x681E04 and 0x681CF0 are byte arrays by the cell index; their names
@@ -122,7 +122,7 @@ void CPile::CountAmount(int amount, int sector)
     if (sector <= 0) {
         unsigned cell = CellIndex();
         unsigned id = CELL_OBJECT_IDS[cell];
-        sector = (int)(OBJECT_RECORDS[5 * id] >> 16); /* the record at 0x9040FC + 20 * id, its high word */
+        sector = ::game::map::TileRecord::At(id).EcoSector();
         if (sector <= 0)
             return;
     }

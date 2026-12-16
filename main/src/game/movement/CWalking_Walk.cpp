@@ -20,6 +20,7 @@
  *   8  FindPath from the position to the goal; the result is the path ring; then state 9
  *   9  takes the next position of the path ring, or searches (slot 17) for a path to it
  */
+#include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/map/HexDistance.hpp"
@@ -40,8 +41,6 @@ namespace movement {
 /* the tables of the cells and of the objects (the same addresses as in CWalking.cpp) */
 #define WALK_CELL_FLAGS_TABLE (*(uint8_t **)0x00681CF0)
 #define WALK_CELL_RECORD_TABLE (*(uint16_t **)0x00681DFC)
-#define WALK_RECORD_BASE  ((uint8_t *)0x009040F8)
-#define WALK_RECORD_LISTS ((uint8_t *)0x00904108)   /* +0x10 of a record (20 bytes): a pointer to a list of words */
 #define WALK_CELL_WORD    (*(uint16_t **)0x00A094C8)   /* a word per cell (the ship word of game::movement::CAStar64Ship) */
 #define WALK_GOAL_STEPS   ((int *)0x005F7FC8)          /* the six packed steps (y << 16 | x) of a direction */
 
@@ -315,7 +314,7 @@ static bool State9(CWalking *w, WalkFrame &f, int &ret)
         bool hit = (v16 == v2);
         if (!hit) {
             /* the list of the record v16 holds v2 (a count byte, then words); none of them: the search */
-            uint8_t *list = *reinterpret_cast<uint8_t **>(WALK_RECORD_LISTS + 20 * v16);
+            uint8_t *list = reinterpret_cast<uint8_t *>(::game::map::TileRecord::At(v16).Words());
             int count = list[0];
             if (count <= 0)
                 return WalkSearch(w, f, ret);

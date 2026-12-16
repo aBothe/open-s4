@@ -1,7 +1,7 @@
 /* game/ai/AIMapCells.hpp - the map cell readers of the AI (cdecl, one cell index argument, the cell index is
    y * stride + x with the stride in 0x7D8948). Their originals are 0x5080F0, 0x508110, 0x508140, 0x508160 and 0x508180.
    The tables: table A (pointer at 0x9A4124, one word per cell) and table B (pointer at 0x9A4128, one word per cell) index
-   the 20-byte records at 0x9040FC; the cell flag bytes are at the pointer 0x681CF0 (one byte per cell); the cell records
+   the tile records (game/map/TileRecord.hpp); the cell flag bytes are at the pointer 0x681CF0 (one byte per cell); the cell records
    (4 bytes per cell) are at the pointer 0x6829A0, the kind byte at +1.
    The names are guesses from what the readers return; the original names are not known. Namespace game::ai. */
 #ifndef S4R_AIMAPCELLS_HPP
@@ -19,7 +19,7 @@ uint32_t MapCellRecordHigh(game::map::CellIndex cell);
 uint32_t MapCellRecordLowFromB(game::map::CellIndex cell);
 /* 0x508160: the cell's flag byte, bit 0 */
 uint32_t MapCellFlagBit0(game::map::CellIndex cell);
-/* 0x5080D0: the low nibble of the table-A record's first dword (at 0x9040F8 + 20 * value), of the cell */
+/* 0x5080D0: the owning player of the cell's table-A record */
 uint32_t MapCellRecordNibble(game::map::CellIndex cell);
 /* 0x508180: 1 when the cell record's kind byte (+1) is 0x20 (the rock kind), else 0 */
 uint32_t MapCellIsRock(game::map::CellIndex cell);

@@ -7,6 +7,7 @@
  * CEcoManager.cpp - the static members of CEcoManager (CEcoManager.hpp) and their thiscall hook thunks. Slots 71 and 72
  * (0x4FAE00, 0x4FAE20) forward to 0x4B9610 and 0x4B9660 and stay original.
  */
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "msvc6_ehvec.h"
 #include "game/ecosector/CEcoManager.hpp"
@@ -1251,8 +1252,8 @@ bool CEcoManager::Slot60(const void *, int32_t value, uint32_t x, uint32_t y)
 }
 
 /* 0x4F9CD0 (slot 49, thiscall, three stack arguments, ret 0xC): false when x or y is not below the map width. Otherwise the cell
-   index y * width + x selects a word of the table at 0x681DFC, which selects the 20-byte record at kRecordChainTable; true when the
-   dword at +4 of the object equals the high word of the record's dword at +4. The object is read, not written */
+   index y * width + x selects a word of the table at 0x681DFC, which selects the TileRecord; true when the
+   dword at +4 of the object equals the record's ecoSector. The object is read, not written */
 bool CEcoManager::Slot49(const void *object, uint32_t x, uint32_t y)
 {
     const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
@@ -1260,16 +1261,14 @@ bool CEcoManager::Slot49(const void *object, uint32_t x, uint32_t y)
         return false;
     const uint16_t *words = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);  /* the pointer to the cell words */
     const uint16_t word = words[y * width + x];
-    const uint32_t record = kRecordChainTable + 20u * word;
-    const uint32_t high = *reinterpret_cast<const uint32_t *>(record + 4) >> 16;
+    const uint32_t high = ::game::map::TileRecord::At(word).EcoSector();
     return *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + 4) == high;
 }
 
 /* 0x4F9D30 (slot 50, thiscall, three stack arguments, ret 0xC): false when x or y is 0x40 or more. Otherwise the word of the cell
    (kCellEntryWords, four bytes per cell at (y << 6) + x) is a record id: false when RecordChainHasOwner(id) on the object is
    false. Else the chain is walked from that id: a record whose first dword has kRecordChainEndFlag set gives true; a record whose
-   dword at +4 (shifted right 16) differs from the object's dword at +4 gives true; otherwise the walk goes on with the word at
-   +0x0E, and an id of 0 gives false. The object is read, not written. Not the same walk as RecordChainHasOwner, which returns
+   ecoSector differs from the object's dword at +4 gives true; otherwise the walk goes on with nextId, and an id of 0 gives false. The object is read, not written. Not the same walk as RecordChainHasOwner, which returns
    the opposite results for these two tests. */
 bool CEcoManager::Slot50(const void *object, uint32_t x, uint32_t y)
 {
@@ -1278,16 +1277,15 @@ bool CEcoManager::Slot50(const void *object, uint32_t x, uint32_t y)
     const uint16_t first = *reinterpret_cast<const uint16_t *>(kCellEntryWords + 4u * ((y << 6) + x));
     if (!reinterpret_cast<const CEcoManager *>(object)->RecordChainHasOwner(first))
         return false;
-    const uint8_t *table = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(kRecordChainTable));
     const uint32_t ownerField = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kIndexField);
     uint32_t id = first;
     for (;;) {
-        const uint8_t *record = table + id * kRecordChainStride;
-        if ((*reinterpret_cast<const uint32_t *>(record) & kRecordChainEndFlag) != 0)
+        const game::map::TileRecord &record = ::game::map::TileRecord::At(id);
+        if ((record.Flags() & kRecordChainEndFlag) != 0)
             return true;
-        if ((*reinterpret_cast<const uint32_t *>(record + 4) >> 16) != ownerField)
+        if (record.EcoSector() != ownerField)
             return true;
-        id = *reinterpret_cast<const uint16_t *>(record + kRecordChainNextOffset);
+        id = record.NextId();
         if (id == 0)
             return false;
     }
@@ -2065,28 +2063,25 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot64(game::ecosector::CEcoManager *self, v
     return game::ecosector::CEcoManager::Slot64(source, out);
 }
 
-/* 0x4FBAD0 (thiscall: this is ecx, the record id is the stack argument, ret 4). Walks the chain of 20-byte records of
-   kRecordChainTable from the id: a record whose first dword has kRecordChainEndFlag set ends the walk with false; a record
-   whose dword at +4, shifted right by 16, equals this object's kIndexField gives true; otherwise the walk continues with the
-   word at +0x0E, and an id of 0 ends it with false. A zero id is false at once. */
+/* 0x4FBAD0 (thiscall: this is ecx, the record id is the stack argument, ret 4). Walks the chain of TileRecords from the id: a record whose first dword has kRecordChainEndFlag set ends the walk with false; a record
+   whose ecoSector equals this object's kIndexField gives true; otherwise the walk continues with nextId, and an id of 0 ends it with false. A zero id is false at once. */
 bool CEcoManager::RecordChainHasOwner(uint32_t recordId) const
 {
-    const uint8_t *table = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(kRecordChainTable));
     const uint32_t indexField = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + kIndexField);
     uint32_t id = recordId;
     if (id == 0) {
         return false;
     }
     for (;;) {
-        const uint8_t *record = table + id * kRecordChainStride;
-        if ((*reinterpret_cast<const uint32_t *>(record) & kRecordChainEndFlag) != 0) {
+        const game::map::TileRecord &record = ::game::map::TileRecord::At(id);
+        if ((record.Flags() & kRecordChainEndFlag) != 0) {
             return false;
         }
-        const uint32_t owner = *reinterpret_cast<const uint32_t *>(record + 4) >> 16;
+        const uint32_t owner = record.EcoSector();
         if (owner == indexField) {
             return true;
         }
-        id = *reinterpret_cast<const uint16_t *>(record + kRecordChainNextOffset);
+        id = record.NextId();
         if (id == 0) {
             return false;
         }

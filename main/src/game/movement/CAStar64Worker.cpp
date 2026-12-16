@@ -1,16 +1,11 @@
 /*
  * game/astar/CAStar64Worker.cpp - the Worker class of the window path search (see CAStar64Worker.hpp).
  */
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/movement/CAStar64Worker.hpp"
 
 namespace game::movement {
-
-/* the record table of the values (20 bytes per entry, the value in the high word of the first dword) */
-static uint32_t RecordFirstDword(unsigned value)
-{
-    return *reinterpret_cast<const uint32_t *>(0x009040FC + value * 20);
-}
 
 /* the class word of each cell of the window (0x681DFC, one word per window cell) */
 static uint16_t *WorkerCellClass()
@@ -40,9 +35,9 @@ bool CAStar64Worker::Setup()
     int col = static_cast<int>(start & 0x3F);
     int index = WindowBase() + row * MapWidth() + col;
     uint16_t value = WorkerCellClass()[index];
-    uint32_t first = RecordFirstDword(value);
-    ClassValue() = first >> 16;
-    return (first >> 16) != 0;
+    const uint32_t ecoSector = ::game::map::TileRecord::At(value).EcoSector();
+    ClassValue() = ecoSector;
+    return ecoSector != 0;
 }
 
 /* 0x519DB0 (fastcall, cell in ecx; ret 0): the cell's class word is at least 10, and its record has the class value */
@@ -51,7 +46,7 @@ int CAStar64Worker::CellPassable(unsigned cell)
     uint32_t word = MapCellClass()[cell];
     if (word < 0xA)
         return 0;
-    return (RecordFirstDword(word) >> 16) == ClassValue();
+    return ::game::map::TileRecord::At(word).EcoSector() == ClassValue();
 }
 
 /* 0x519DE0 (fastcall, cell in ecx, dir in edx; ret 0): the step cost with the level bits masked by 7 */

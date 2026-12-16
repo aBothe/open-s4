@@ -7,6 +7,7 @@
  */
 
 /* CFogging.cpp - the rebuilt methods of CFogging (CFogging.hpp) */
+#include "game/map/TileRecord.hpp"
 #include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
@@ -885,8 +886,7 @@ void CFogging::ClearSectorLevels()
                 for (int x = 16 * c; x < 16 * c + 16; x++) {
                     const int idx = W * y + x;
                     const uint32_t id = objectIds[idx];
-                    const uint32_t record = GAME_VAR(uint32_t, 0x009040F8 + 20u * id);
-                    const uint32_t bit = (1u << (record & 0xFu)) >> 1;
+                    const uint32_t bit = (1u << ::game::map::TileRecord::At(id).OwningPlayer()) >> 1;
                     if ((owner & bit) != 0)
                         levels[idx] = 0;
                 }

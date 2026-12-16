@@ -2,10 +2,11 @@
  * @file CSettlers.cpp
  * @brief CSettlers (guess: no RTTI; the settler manager at 0x72C450): Report (0x455660) and the Lookup thunk (0x455720)
  * @details
- *   Report (0x455660, thiscall, id, x, y; ret 0xC, hooked): searches the 1000-entry neighbour table at 0x66E6ED (pairs of signed bytes, x then y, 4 bytes a step) for the first free cell (inside the square map, no id in the cell word 0x681E08, the record of the cell at 0x681DFC with a non-zero low word in the record table at 0x9040FC, 20 bytes a record). The id goes into the cell, the settler (CObjectList::Instance()[id]) gets pos = (x << 16) + y, and it sends its own goal (GoalTable::SendOwnGoal, rebuilt). Boundary (original): none (the goal send is rebuilt). Note: the packed pos here is (x << 16) + y, while ObjectBase.hpp names x in bits 4..15 and y in 20..31: one of the two is wrong and is not yet settled. The x and y arguments were swapped in the first commit (fixed: nx = y + byte at ebx, ny = x + byte at ebx-1).
+ *   Report (0x455660, thiscall, id, x, y; ret 0xC, hooked): searches the 1000-entry neighbour table at 0x66E6ED (pairs of signed bytes, x then y, 4 bytes a step) for the first free cell (inside the square map, no id in the cell word 0x681E08, the record of the cell at 0x681DFC with a sector in its TileRecord). The id goes into the cell, the settler (CObjectList::Instance()[id]) gets pos = (x << 16) + y, and it sends its own goal (GoalTable::SendOwnGoal, rebuilt). Boundary (original): none (the goal send is rebuilt). Note: the packed pos here is (x << 16) + y, while ObjectBase.hpp names x in bits 4..15 and y in 20..31: one of the two is wrong and is not yet settled. The x and y arguments were swapped in the first commit (fixed: nx = y + byte at ebx, ny = x + byte at ebx-1).
  *   Lookup (0x455720, thiscall, a, b; ret 8, hooked): the dword at this + 0x1C + (67 * a + b) * 4; inline in the header, the thunk is here.
  */
 
+#include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/CSettlers.hpp"
@@ -24,8 +25,6 @@ namespace {
 /* a word per cell: the object id that occupies it (0x681E08) */
 /* a word per cell: the record index of the cell (0x681DFC) */
 #define CELL_RECORD_IDS         GAME_VAR(uint16_t *, 0x00681DFC)
-/* the record table: 20 bytes per record; its dword at +4 is the one the check reads (low 16 bits) */
-#define RECORD_TABLE_DWORD_1    ((uint32_t *)0x009040FC)
 
 }
 
@@ -46,7 +45,7 @@ bool CSettlers::Report(int id, int x, int y)
             continue;
         }
         const uint32_t record = CELL_RECORD_IDS[cell];
-        if ((RECORD_TABLE_DWORD_1[record * 5] & 0xFFFF) == 0) {
+        if (::game::map::TileRecord::At(record).Sector() == 0) {
             continue;
         }
         /* the first free cell: the id goes into the cell, the settler's position is set and it sends its goal */

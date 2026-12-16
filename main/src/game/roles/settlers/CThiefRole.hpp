@@ -71,8 +71,8 @@ public:
     void AdjustWalkValue(game::simulation::ObjectBase *settler);
 
     /* 0x45E660 (stdcall, two arguments: the settler, the packed position (x in the low word, y in the high word); ret 8):
-       whether the low nibble of the first dword of the cell's record (the record index of the cell from 0x681DFC, 20 bytes
-       each at 0x9040F8) equals the team table value (0x8076DC) at the settler's owner (byte +0x20 >> 4). Only the handler
+       whether the owning player of the cell's TileRecord (the record index of the cell from 0x681DFC)
+       equals the team table value (0x8076DC) at the settler's owner (byte +0x20 >> 4). Only the handler
        (slot 14) calls it. The settler's owner comes from the byte; the comparison is the original's (not checked further). */
     static bool CellOfOwnerTeam(game::simulation::ObjectBase *settler, game::map::MapPosition pos);
 

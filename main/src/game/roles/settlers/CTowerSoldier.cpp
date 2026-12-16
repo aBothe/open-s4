@@ -6,6 +6,7 @@
    Checked: checkrets, the romans1 seed trace (identical with the two hooks left out), random-map.ps1. Not logged in
    any test run, so the functions are verified by reading and the gates only. */
 
+#include "game/map/TileRecord.hpp"
 #include "game/PlayerTable.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
@@ -120,7 +121,7 @@ uint8_t CTowerSoldier::Release(game::simulation::ObjectBase *settler, int value)
    as int8). A neighbour is skipped when the cell's flags have bit 0 set (blocked), when its object id is 0, when the
    object's low nibble at +0x14 is 0, when the object's team (its owner's team in 0x8076DC) equals the player's team, or
    when the object's type bits (+0x14 and 0x3020000) are not 0x2020000. A neighbour is taken when the tile record of its
-   cell (the tile index word at 0x9A4124, the record at 0x9040F8 + tile * 20, owner in its low nibble) belongs to the
+   cell (the tile index word at 0x9A4124, the owning player of its TileRecord) belongs to the
    player's team or to no team. Bug of the original kept: no map-edge check, and an object id without an object (a null
    object) is read. */
 int FindNeighbourBuilding(int player, uint32_t pos)
@@ -152,7 +153,7 @@ int FindNeighbourBuilding(int player, uint32_t pos)
         if ((state & 0x3020000) != 0x2020000)
             continue;
         const uint32_t tile = cellTiles[cell];
-        const uint32_t recordOwner = *reinterpret_cast<const uint32_t *>(0x009040F8 + tile * 20) & 0xF;
+        const uint32_t recordOwner = ::game::map::TileRecord::At(tile).OwningPlayer();
         const uint32_t recordTeam = AI_PLAYER_TEAM_TABLE[recordOwner];
         if (recordTeam == playerTeam || recordTeam == 0)
             return id;
@@ -236,7 +237,7 @@ int FindRivalTarget(int group, map::MapPosition pos)
         if (state & 0x8000000)
             continue;
         const uint32_t tile = cellTiles[cell];
-        const uint32_t recordOwner = *reinterpret_cast<const uint32_t *>(0x009040F8 + tile * 20) & 0xF;
+        const uint32_t recordOwner = ::game::map::TileRecord::At(tile).OwningPlayer();
         const uint32_t recordTeam = AI_PLAYER_TEAM_TABLE[recordOwner];
         if (recordTeam == value || recordTeam == 0)
             return id;

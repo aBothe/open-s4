@@ -72,7 +72,7 @@ public:
 
     /* 0x41AAE0 (thiscall, two arguments: the amount, the sector index; ret 8): the pile's statistics of the amount. A zero amount
        does nothing. With a sector index not above 0 the sector is the one of the pile's cell: the cell's object id (the word at
-       0x9A4124[cell]) gives the record 0x9040FC + 20 * id, whose high word is the index into the sector table 0x7798A4; index 0 or
+       0x9A4124[cell]) gives the TileRecord whose ecoSector is the index into the sector table 0x7798A4; index 0 or
        less there ends the call. The sector's stock of the pile kind (CEcoSector::AddStock, 0x49DA10) gets the amount, then the
        statistics of the sector's owner get the amount: CStatistic::Add for a positive amount, Subtract of -amount otherwise. */
     void CountAmount(int amount, int sector);

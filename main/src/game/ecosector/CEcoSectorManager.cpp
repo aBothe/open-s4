@@ -7,6 +7,7 @@
 
 /* CEcoSectorManager.cpp - CEcoSectorManager (CEcoSectorManager.hpp): every 32nd tick it brings, per player, the vector of
    settler ids it holds to the size the player's value asks for */
+#include "game/map/TileRecord.hpp"
 #include "game/PlayerTable.hpp"
 #include "s4.h"
 #include "engine/IEventEngine.hpp"
@@ -100,8 +101,7 @@ void CEcoSectorManager::Step()
                     if (obj) {
                         SendEvent(obj, 0);
                         unsigned cell   = ((game::simulation::ObjectBase *)obj)->CellIndex();
-                        unsigned rec    = *(unsigned *)(0x009040FC + 20 * g_slotIndexTable[cell]);
-                        CEcoSector *sec = g_ecoSectorObjects[rec >> 16];
+                        CEcoSector *sec = g_ecoSectorObjects[::game::map::TileRecord::At(g_slotIndexTable[cell]).EcoSector()];
                         if (sec)
                             sec->Push(1, id);
                         vec->last--; /* the original also runs trivial copy / destroy helpers on ushorts */
@@ -304,8 +304,8 @@ void CEcoSectorManager::Reset()
 }
 
 /* 0x49FFA0 (ret 4): the settlers of the sector's owner (ids[owner]) that stand in the sector `sector`: each id's
-   object (NULL unless its type byte at +0xA is 1), its cell (0x472930) and the sector of that cell (the high word of
-   the record 0x9040FC + 20 * slotIndexTable[cell]). An invalid id gives NULL, and the cell call dereferences it
+   object (NULL unless its type byte at +0xA is 1), its cell (0x472930) and the sector of that cell (the ecoSector of
+   the TileRecord of slotIndexTable[cell]). An invalid id gives NULL, and the cell call dereferences it
    (kept as in the original, see BUGS.md). */
 int CEcoSectorManager::CountTakenIn(int sector)
 {
@@ -323,8 +323,7 @@ int CEcoSectorManager::CountTakenIn(int sector)
             if (obj && obj->kind != game::simulation::ObjectKind::Settler)
                 obj = nullptr;
             unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(obj));
-            unsigned rec  = *(unsigned *)(0x009040FC + 20 * (unsigned)g_slotIndexTable[cell]);
-            if ((int)(rec >> 16) == sector)
+            if ((int)::game::map::TileRecord::At(g_slotIndexTable[cell]).EcoSector() == sector)
                 n++;
         }
     }

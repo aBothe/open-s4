@@ -10,6 +10,7 @@
  * AIMapCells.cpp - the readers listed in AIMapCells.hpp. Each one reads a table of the map and returns a word, a bit or a
  * flag. The original code is a leaf with no calls (checked from the disassembly).
  */
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/ai/AIMapCells.hpp"
 #include "game/map/BlockList.hpp"
@@ -21,12 +22,6 @@
 namespace game::ai {
 
 namespace {
-
-/* the 20-byte records of the cell values at 0x9040FC */
-inline uint32_t RecordDword(uint32_t value)
-{
-    return *reinterpret_cast<const uint32_t *>(0x009040FC + value * 20);
-}
 
 /* table A: a word per cell at the pointer 0x9A4124 */
 inline uint32_t TableAWord(game::map::CellIndex cell)
@@ -55,26 +50,26 @@ inline uint32_t MapWidthCells()
 
 } /* namespace */
 
-/* 0x5080F0 (cdecl): the low word of the record that table A gives for the cell */
+/* 0x5080F0 (cdecl): the sector of the record that table A gives for the cell */
 uint32_t MapCellRecordLow(game::map::CellIndex cell)
 {
-    return RecordDword(TableAWord(cell)) & 0xFFFF;
+    return ::game::map::TileRecord::At(TableAWord(cell)).Sector();
 }
 
-/* 0x508140 (cdecl): the high word of the same record */
+/* 0x508140 (cdecl): the eco sector of the same record */
 uint32_t MapCellRecordHigh(game::map::CellIndex cell)
 {
-    return RecordDword(TableAWord(cell)) >> 16;
+    return ::game::map::TileRecord::At(TableAWord(cell)).EcoSector();
 }
 
 /* 0x508110 (cdecl): the table B word; a word of 0x8000 or more (as the original's signed compare reads it) is 0, then the
-   record's low word */
+   record's sector */
 uint32_t MapCellRecordLowFromB(game::map::CellIndex cell)
 {
     uint32_t value = TableBWord(cell);
     if (value >= 0x8000)
         value = 0;
-    return RecordDword(value) & 0xFFFF;
+    return ::game::map::TileRecord::At(value).Sector();
 }
 
 /* 0x508160 (cdecl): bit 0 of the cell's flag byte at the pointer 0x681CF0 */
@@ -84,11 +79,11 @@ uint32_t MapCellFlagBit0(game::map::CellIndex cell)
     return flags[cell] & 1;
 }
 
-/* 0x5080D0 (cdecl): the low nibble of the first dword of the table-A record (the record starts 4 bytes before 0x9040FC) */
+/* 0x5080D0 (cdecl): the owning player of the table-A record */
 uint32_t MapCellRecordNibble(game::map::CellIndex cell)
 {
     const uint32_t value = TableAWord(cell);
-    return *reinterpret_cast<const uint32_t *>(0x009040F8 + value * 20) & 0xF;
+    return ::game::map::TileRecord::At(value).OwningPlayer();
 }
 
 /* 0x508180 (cdecl): the cell record's kind byte (+1, game::map::MapCell::kind) equal to the rock kind, 0x20 */
@@ -150,7 +145,7 @@ uint32_t CC_CDECL S4R_AIMapCell_IsRock(uint32_t cell)
 }
 
 /* 0x51D1E0 (cdecl, ret): the candidate search around (x, y). The cell's record count n is the low word of its record
- * (cell word at 0x681DFC[y * width + x], record at 0x9040FC + 20 * word). The blocks of the 5 x 5 window come from
+ * (cell word at 0x681DFC[y * width + x], TileRecord of that word). The blocks of the 5 x 5 window come from
  * BlockList::Collect (0x51C3E0, the same routine). For each block, the sector word at 0x9A4690 + 20 * (by * 64 + bx) starts
  * a chain of objects (the table at 0x738A4C, the next id at +0x1E); an object counts when its flags have (flags & 0xF) == 0
  * and bits 8 and 0x2000000 set, its kind bit (1 << (byte at +0x20 >> 4)) >> 1 is in the mask, and its cell's record count
@@ -161,7 +156,7 @@ int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radiu
     const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t *cellWords = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);
     const uint32_t cellWord = cellWords[y * width + x];
-    const int32_t n = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FC + cellWord * 20) & 0xFFFF);
+    const int32_t n = ::game::map::TileRecord::At(cellWord).Sector();
 
     int32_t counter = 0;
     int32_t bestDist = 0x4000;
@@ -186,7 +181,7 @@ int32_t S4R_AIMapCell_CandidateSearch_51D1E0(int32_t x, int32_t y, int32_t radiu
                         const int32_t x2 = pos.X();
                         const int32_t y2 = pos.Y();
                         const uint32_t cw2 = cellWords[y2 * width + x2];
-                        const int32_t n2 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FC + cw2 * 20) & 0xFFFF);
+                        const int32_t n2 = ::game::map::TileRecord::At(cw2).Sector();
                         if (n2 == n) {
                             ++counter;
                             const int32_t dist = game::map::HexDistance(x2 - x, y2 - y);
@@ -314,7 +309,7 @@ int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y
     const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t *cellWords = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);
     const uint32_t cellWord = cellWords[y * width + x];
-    const int32_t n = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FC + cellWord * 20) & 0xFFFF);
+    const int32_t n = ::game::map::TileRecord::At(cellWord).Sector();
 
     int32_t bestId = 0;
     int32_t bestDist = 0x4000;
@@ -337,7 +332,7 @@ int32_t S4R_AIMapCell_NearestSameCount_51DA40(int32_t *out, int32_t x, int32_t y
                     const int32_t x2 = pos.X();
                     const int32_t y2 = pos.Y();
                     const uint32_t cw2 = cellWords[y2 * width + x2];
-                    const int32_t n2 = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FC + cw2 * 20) & 0xFFFF);
+                    const int32_t n2 = ::game::map::TileRecord::At(cw2).Sector();
                     if (n2 == n) {
                         const int32_t dist = game::map::HexDistance(x2 - x, y2 - y);
                         if (dist < bestDist) {

@@ -2,7 +2,7 @@
  * @file CWalking.cpp
  * @brief CWalking (RTTI, vtable 0x5F933C)
  * @details
- *   the walking objects: the factory 0x5257F0 (`CWalking::Create`), the cell registry 0x525DA0 (Register) and 0x525ED0 (Unregister) with 0x526040 (UnregisterIfListed) and 0x526010 (Reregister); the cell lists at 0x9A4690 (head and count per cell and group), the id to position table 0x9B8CAC. The shared movement of settlers, workers, animals and ships; the callers are the role classes (original), the animals (CAnimal, the object table) and ObjectBase_Slots: the receiver is a game object (the object table), so the name CWalking for it is a guess. Checked: Romans 1 seed trace identical with and without the hooks (7 of 7 lines); about 160 creations, 195 registrations and 130 influence changes in a short run of the mission (temporary counters, removed). Base methods of CWalkingBase (milestone M2a): the job list 0x523840 (`Detach`, fields +0xB4/+0xB8/+0xBC, saves the position in +0x10), the attach 0x5238E0 (`AttachTo`, virtual calls to slots 12 and 15; writes 8 to the target's +0x08, see BUGS.md 81), the base destructor 0x5237A0 (`DestroyBase`, without the original's SEH frame: nothing in it throws) and the deleting destructor 0x523820. Milestone 1 (base methods, shared by all five vtables, hooked): SetFlagsAndAttach 0x523AA0 (goal to none through slot 2, then AttachTo), SetCurrent 0x523AD0 (position; slot 2 when the walker is in no job list; in a job list, a state 1 to 5 walker gets goal -1 through slot 2 with flag 0x40000, 0x523AF1), CellFlagClear 0x523940, CellClosed 0x523960 (blocked, or cost word 0), RecordValue 0x5239A0, RecordIndex 0x5239D0 (slot 16), Goal 0x524BC0 (slot 11). The cell tables 0x681CF0 (blocked bytes) and 0x681E08 (cost words) and the record index 0x9A4124 are pointers that the original loads first; the 20-byte records are at 0x9040F8 (RecordValue reads +4). The field +0x10 is named `goal` (it was `savedPos`). Milestone 2 (destructors, hooked): the deleting destructors of the four subclasses, 0x524DD0 (Normal), 0x524E50 (Worker), 0x524F50 (Catapult) and 0x525410 (Ship): the same code as CWalkingBase's 0x523820 (DestroyBase through the thunks 0x524DF0, 0x524E70, 0x524F70 and 0x525430, which are no longer called), and the abstract CWalking's 0x523800 (sets its vtable 0x5F933C and frees; no detach, no instance of that type). Still original, boundary and reasons: slot 0 0x525A00 (the walker's debug dump; the same stream-library pattern as 0x44EEF0, kept by the existing decision); Milestone 4 (hooked): GoalCheck 0x523C90 (`CWalkingBase::GoalCheck`: the state from the goal and the record values of the cells; the trace text of its no-record branch is the original's; checked: 397 calls in romans1, the trace identical with it skipped (7 of 7), and a mutation that returns at once changed 6 of 7 lines; the branch "goal reached" alone was not reached), and SpreadJob 0x523B20 (the name is a guess: the walkers of the job list go to the cells of the spiral table; BUGS.md 132; not reached in romans1, so unverified). Milestone 3 (slot 2, hooked): SetPosition 0x523A20 (the goal and its cell, the state 8 at +0x08 with a goal, the flags; the calls through slot 2 in SetFlagsAndAttach and SetCurrent are now direct). The state at +0x08 is one dword: `State()` and `SetState()` read and write its bytes id (low word), flag and pad0B; the registry reads the low word as its index (see BUGS 81). Checked: 2053 hooks, 0 mismatches; romans1 seed trace identical with the hook skipped (7 of 7); SetPosition ran 2190 times in romans1 (temporary log, removed); a mutation (a goal sets state 0) changed all 7 lines. Still original: slot 3 0x523EA0 (the state machine: states 0 to 9 by a jump table at 0x5246D8; its helpers 0x523C90 and 0x523B20 are rebuilt, see Milestone 4); slot 4 0x524700 (the scan of the neighbour cells, with the other overrides); slot 8 0x524CC0 and slot 13 0x524BD0 (switches on the state); slot 9 0x524D00 (uses slot 7 of the position and 0x518730); slot 17 0x523A00 (the search wrapper: it forwards to the CAStar64 search 0x5194B0 on the object 0x81FE00, see CAStar64.cpp; the Worker wrapper 0x524EE0 has the same shape with ecx 0x81FDF0; both are still original. The Catapult slot 0x525090 and the Ship slot 0x525490 are their own functions, not wrappers: 0x525090 holds the catapult's neighbour loop, the caller of BUGS row 131; 0x525490 calls 0x526D90 and is not read yet). The subclass overrides of the slots 4 to 7 and 14 to 17 (e.g. 0x524E80, 0x524F80, 0x525440) and the kind getters 0x524DC0, 0x524E40, 0x524F40, 0x525400 (slot 15: 0, 1, 3, 4; AttachTo takes the kind from them) are original. Checked: romans1 seed trace identical with the seven base hooks skipped (6 of 6 lines) and with the destructor hooks skipped (7 of 7); a mutation (CellClosed always 0) changed all 6 compared lines. Romans 1 (menu, 4 s in game): 1144 of 1144 installed, no exception; random map: runs through. The viking ship test (`viking-ship-move.ps1`) with the base hooks on and off: 7 of 7 trace lines identical, no exception; CellFlagClear, CellClosed, RecordValue and RecordIndex ran in romans1 and the ship test; SetFlagsAndAttach, SetCurrent and Goal did not run in any test (their hooks are unverified), and neither did the destructors in romans1 (5 s); the screenshot does not confirm that the ship moved to the clicked point (not verified).
+ *   the walking objects: the factory 0x5257F0 (`CWalking::Create`), the cell registry 0x525DA0 (Register) and 0x525ED0 (Unregister) with 0x526040 (UnregisterIfListed) and 0x526010 (Reregister); the cell lists at 0x9A4690 (head and count per cell and group), the id to position table 0x9B8CAC. The shared movement of settlers, workers, animals and ships; the callers are the role classes (original), the animals (CAnimal, the object table) and ObjectBase_Slots: the receiver is a game object (the object table), so the name CWalking for it is a guess. Checked: Romans 1 seed trace identical with and without the hooks (7 of 7 lines); about 160 creations, 195 registrations and 130 influence changes in a short run of the mission (temporary counters, removed). Base methods of CWalkingBase (milestone M2a): the job list 0x523840 (`Detach`, fields +0xB4/+0xB8/+0xBC, saves the position in +0x10), the attach 0x5238E0 (`AttachTo`, virtual calls to slots 12 and 15; writes 8 to the target's +0x08, see BUGS.md 81), the base destructor 0x5237A0 (`DestroyBase`, without the original's SEH frame: nothing in it throws) and the deleting destructor 0x523820. Milestone 1 (base methods, shared by all five vtables, hooked): SetFlagsAndAttach 0x523AA0 (goal to none through slot 2, then AttachTo), SetCurrent 0x523AD0 (position; slot 2 when the walker is in no job list; in a job list, a state 1 to 5 walker gets goal -1 through slot 2 with flag 0x40000, 0x523AF1), CellFlagClear 0x523940, CellClosed 0x523960 (blocked, or cost word 0), RecordValue 0x5239A0, RecordIndex 0x5239D0 (slot 16), Goal 0x524BC0 (slot 11). The cell tables 0x681CF0 (blocked bytes) and 0x681E08 (cost words) and the record index 0x9A4124 are pointers that the original loads first; the records are game::map::TileRecord (RecordValue reads the sector). The field +0x10 is named `goal` (it was `savedPos`). Milestone 2 (destructors, hooked): the deleting destructors of the four subclasses, 0x524DD0 (Normal), 0x524E50 (Worker), 0x524F50 (Catapult) and 0x525410 (Ship): the same code as CWalkingBase's 0x523820 (DestroyBase through the thunks 0x524DF0, 0x524E70, 0x524F70 and 0x525430, which are no longer called), and the abstract CWalking's 0x523800 (sets its vtable 0x5F933C and frees; no detach, no instance of that type). Still original, boundary and reasons: slot 0 0x525A00 (the walker's debug dump; the same stream-library pattern as 0x44EEF0, kept by the existing decision); Milestone 4 (hooked): GoalCheck 0x523C90 (`CWalkingBase::GoalCheck`: the state from the goal and the record values of the cells; the trace text of its no-record branch is the original's; checked: 397 calls in romans1, the trace identical with it skipped (7 of 7), and a mutation that returns at once changed 6 of 7 lines; the branch "goal reached" alone was not reached), and SpreadJob 0x523B20 (the name is a guess: the walkers of the job list go to the cells of the spiral table; BUGS.md 132; not reached in romans1, so unverified). Milestone 3 (slot 2, hooked): SetPosition 0x523A20 (the goal and its cell, the state 8 at +0x08 with a goal, the flags; the calls through slot 2 in SetFlagsAndAttach and SetCurrent are now direct). The state at +0x08 is one dword: `State()` and `SetState()` read and write its bytes id (low word), flag and pad0B; the registry reads the low word as its index (see BUGS 81). Checked: 2053 hooks, 0 mismatches; romans1 seed trace identical with the hook skipped (7 of 7); SetPosition ran 2190 times in romans1 (temporary log, removed); a mutation (a goal sets state 0) changed all 7 lines. Still original: slot 3 0x523EA0 (the state machine: states 0 to 9 by a jump table at 0x5246D8; its helpers 0x523C90 and 0x523B20 are rebuilt, see Milestone 4); slot 4 0x524700 (the scan of the neighbour cells, with the other overrides); slot 8 0x524CC0 and slot 13 0x524BD0 (switches on the state); slot 9 0x524D00 (uses slot 7 of the position and 0x518730); slot 17 0x523A00 (the search wrapper: it forwards to the CAStar64 search 0x5194B0 on the object 0x81FE00, see CAStar64.cpp; the Worker wrapper 0x524EE0 has the same shape with ecx 0x81FDF0; both are still original. The Catapult slot 0x525090 and the Ship slot 0x525490 are their own functions, not wrappers: 0x525090 holds the catapult's neighbour loop, the caller of BUGS row 131; 0x525490 calls 0x526D90 and is not read yet). The subclass overrides of the slots 4 to 7 and 14 to 17 (e.g. 0x524E80, 0x524F80, 0x525440) and the kind getters 0x524DC0, 0x524E40, 0x524F40, 0x525400 (slot 15: 0, 1, 3, 4; AttachTo takes the kind from them) are original. Checked: romans1 seed trace identical with the seven base hooks skipped (6 of 6 lines) and with the destructor hooks skipped (7 of 7); a mutation (CellClosed always 0) changed all 6 compared lines. Romans 1 (menu, 4 s in game): 1144 of 1144 installed, no exception; random map: runs through. The viking ship test (`viking-ship-move.ps1`) with the base hooks on and off: 7 of 7 trace lines identical, no exception; CellFlagClear, CellClosed, RecordValue and RecordIndex ran in romans1 and the ship test; SetFlagsAndAttach, SetCurrent and Goal did not run in any test (their hooks are unverified), and neither did the destructors in romans1 (5 s); the screenshot does not confirm that the ship moved to the clicked point (not verified).
  */
 
 /*
@@ -13,6 +13,7 @@
  * registered), the cell lists 0x9A4690 (per cell and group: a head id and a count, 5 groups per cell, 64 cells
  * per row), and the groups' influence through CWalkingCells (0x51BE00).
  */
+#include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/movement/CWalking.hpp"
@@ -38,7 +39,7 @@ namespace movement {
 #define WALK_TABLE_A   ((int *)0x009A4174)  /* by word at +0x0C, for flags with bit 2 or 6 */
 #define WALK_TABLE_B   ((int *)0x009B8B90)  /* by word at +0x0C, for flags with bit 0 */
 /* the record number of each cell (a pointer at 0x681DFC, a word per cell), used by SpreadJob and GoalCheck.
-   The other tables (WALK_CELL_FLAGS, WALK_INDEX_RECORD, WALK_RECORDS, WALK_ROW_WIDTH) are in WalkTables.hpp. */
+   The other tables (WALK_CELL_FLAGS, WALK_INDEX_RECORD, WALK_ROW_WIDTH) are in WalkTables.hpp. */
 #define WALK_CELL_RECORD  (*(uint16_t **)0x00681DFC)
 /* the spiral of SpreadJob: entry k (1 to 0xFA0) is the step (dx, dy) as two signed bytes at 4k and 4k+1 */
 #define WALK_SPIRAL       ((int8_t *)0x0066E6EC)
@@ -49,16 +50,10 @@ namespace movement {
 /* the trace of GoalCheck for a cell without a record value (the original's text at 0x6608A0) */
 #define WALK_GOALCHECK_TRACE "### CWalkingBase::GoalCheck(): Current sector id is 0! (%i, %i), is blocked land %i, owner %i, sector %i, eco-sector %i, entity %i, not blocked %i. ###"
 
-/* a record's dword at offset 0 or 4 */
-static uint32_t RecordDword(int rec, int offset)
-{
-    return *(uint32_t *)(WALK_RECORDS + rec * 20 + offset);
-}
-
-/* the value (low word of +4) of the record of a cell */
+/* the sector of the record of a cell */
 static int CellRecordValue(int cell)
 {
-    return (int)(RecordDword(WALK_CELL_RECORD[cell], 4) & 0xFFFF);
+    return ::game::map::TileRecord::At(WALK_CELL_RECORD[cell]).Sector();
 }
 
 /* the next entry of the spiral: 1 after the last one (0xFA0) */
@@ -403,15 +398,10 @@ void CWalking::GoalCheck(game::map::MapPosition pos)
     int v = VirtRecordValue(this, cell);
     if (v == 0) {
         int blocked = WALK_CELL_FLAGS[cell] & 1;
-        int rec = WALK_CELL_RECORD[cell];
-        int kind = (int)(RecordDword(rec, 0) & 0xF);
-        /* +4 of the cell record: two ids, named as the trace text below prints them */
-        uint32_t sectorIds = RecordDword(rec, 4);
-        int sector = (int)(sectorIds & 0xFFFF);
-        int ecoSector = (int)(sectorIds >> 16);
+        const game::map::TileRecord &record = ::game::map::TileRecord::At(WALK_CELL_RECORD[cell]);
         int cost = blocked ? 0 : (int)::game::map::Landscape::Get().CellWords()[cell];
         int flag = VirtCellFlagClear(this, cell) & 0xFF;
-        S4R_Trace(WALK_GOALCHECK_TRACE, x, y, blocked, kind, sector, ecoSector, cost, flag);
+        S4R_Trace(WALK_GOALCHECK_TRACE, x, y, blocked, (int)record.OwningPlayer(), (int)record.Sector(), (int)record.EcoSector(), cost, flag);
         SetState(1);
         return;
     }
@@ -481,12 +471,12 @@ int CWalking::CellClosed(int cell)
     return ::game::map::Landscape::Get().CellWords()[cell] == 0;
 }
 
-/* 0x5239A0 (thiscall, one argument): the low word at +4 of the 20-byte record of the walker index (the record number
-   is the word at 0x9A4124[index]; the records start at 0x9040F8) */
+/* 0x5239A0 (thiscall, one argument): the sector of the TileRecord of the walker index (the record number
+   is the word at 0x9A4124[index]; game/map/TileRecord.hpp) */
 int CWalking::RecordValue(int index)
 {
     uint16_t rec = WALK_INDEX_RECORD[index];
-    return *(uint32_t *)(WALK_RECORDS + rec * 20 + 4) & 0xFFFF;
+    return game::map::TileRecord::At(rec).Sector();
 }
 
 /* 0x5239D0 (thiscall, one argument): the record number of a walker index (the word at 0x9A4124) */

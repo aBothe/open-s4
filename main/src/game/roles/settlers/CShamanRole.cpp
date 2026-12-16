@@ -17,6 +17,7 @@
    0x452DA0, 0x452DB0, 0x452DD0), and slot 17 0x452DF0 (shared with CGeologistRole, not rebuilt).
    The original base constructor 0x45B200, the second base's destructor body 0x45B2D0 and the second base's slot 0
    (0x47B350, ret 0xC, thiscall) are called as they are. */
+#include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/roles/settlers/CShamanRole.hpp"
@@ -265,7 +266,7 @@ void CShamanRole::GoalEvent(void *object, int *event)
    cleared (id and serial 0, state -1) and the settler's kind manager (0x64F0C0, vtable slot 6 with the settler's kind
    byte20 >> 4) gives an object: when there is none, the original 0x476070 runs with the settler's id and returns 2. When
    there is one, the cell of that object (0x420290) and the cell of the settler's position (the map width 0x6829A8 and the
-   cell table at 0x681DFC) are compared by the low word of their 20-byte records (table 0x9040FC): equal returns 1, otherwise
+   cell table at 0x681DFC) are compared by the sector of their TileRecords: equal returns 1, otherwise
    0x476070 runs and it returns 2. (The meaning of the tables and the manager is a guess.) */
 int CShamanRole::CheckFlyingGoal(game::simulation::ObjectBase *settler)
 {
@@ -293,10 +294,7 @@ int CShamanRole::CheckFlyingGoal(game::simulation::ObjectBase *settler)
     int y = settler->pos.Y();
     uint16_t positionRegion = cells[y * width + x];
 
-    const uint32_t *records = reinterpret_cast<const uint32_t *>(0x009040FC);
-    uint32_t a = records[positionRegion * 5];
-    uint32_t b = records[objectRegion * 5];
-    if (((a ^ b) & 0xFFFF) == 0)
+    if (::game::map::TileRecord::At(positionRegion).Sector() == ::game::map::TileRecord::At(objectRegion).Sector())
         return 1;
     game::simulation::CMapObjectMgr::Current()->Kill(settler->id, 0);
     return 2;
@@ -494,7 +492,7 @@ static T &TakeJobField(void *base, unsigned offset)
 
 /* 0x4597F0 (slot 15, thiscall, one argument: the settler; ret 4; always returns 0): asks the own slot 16 (0x45D010)
    whether the settler is to be left alone (-1); when it is not, the settler's cell gives its record (the table at
-   0x681DFC, the records of 20 bytes at 0x9040FC with the sector index in the high word) and the eco sector of that index
+   0x681DFC, the ecoSector of its TileRecord) and the eco sector of that index
    (the table at 0x7798A4). When the sector exists and its byte +0x12 equals the high nibble of the settler's byte +0x20,
    the sector's step (0x49A910) is called with the settler's word +0x0C and 1. The name follows that use. */
 uint8_t game::roles::settlers::CShamanRole::StepSectorOfSettler(game::simulation::ObjectBase *settler)
@@ -506,8 +504,7 @@ uint8_t game::roles::settlers::CShamanRole::StepSectorOfSettler(game::simulation
 
     const int32_t cell = game::map::Landscape::Get().Index(settler->pos);
     const uint16_t record = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
-    const uint32_t entry = reinterpret_cast<uint32_t *>(0x009040FC)[5 * record];
-    void *sector = reinterpret_cast<void **>(0x007798A4)[entry >> 16];
+    void *sector = reinterpret_cast<void **>(0x007798A4)[::game::map::TileRecord::At(record).EcoSector()];
     if (sector == nullptr) {
         return 0;
     }

@@ -10,10 +10,8 @@
 #define WALK_CELL_FLAGS   (*(uint8_t **)0x00681CF0)
 /* the record number by index (a pointer at 0x9A4124): RecordValue and RecordIndex read it by their argument, which
    is a walker index in the names of those methods; GoalCheck (slot 7) passes a cell index, so the table is per cell
-   as far as the listing shows. The records (20 bytes each) are a plain array at 0x9040F8: +0 a dword (low nibble:
-   kind), +4 a dword whose low word is the value */
+   as far as the listing shows. The records are game::map::TileRecord */
 #define WALK_INDEX_RECORD (*(uint16_t **)0x009A4124)
-#define WALK_RECORDS      ((uint8_t *)0x009040F8)
 /* the width of a row of the cell tables (in cells) */
 
 #endif

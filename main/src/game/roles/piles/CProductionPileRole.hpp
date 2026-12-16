@@ -39,8 +39,8 @@ public:
     void Save(msvc6::OStream &stream);
 
     /* 0x41C240 (thiscall, two arguments: the pile, the count; ret 8): virtual slot 2. The family base 0x41BF50 runs first; with a
-       positive count the pile's cell gives an object id (the table at 0x9A4124), its record's kind (low nibble of the record
-       at 0x9040F8) and the pile's slot 15 value go to the statistics object 0x795938 (0x4B8F80) with the count. */
+       positive count the pile's cell gives an object id (the table at 0x9A4124), the owning player of its TileRecord
+       and the pile's slot 15 value go to the statistics object 0x795938 (0x4B8F80) with the count. */
     void CountStatistics(game::simulation::CPile *pile, int count);
 
     /* 0x41C1A0 (thiscall, one argument: the pile; ret 4): virtual slot 9, the attach. Calls the interface's attach, then the

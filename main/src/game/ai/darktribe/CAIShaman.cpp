@@ -15,6 +15,7 @@
  */
 
 /* game/ai/CAIShaman.cpp - CAIShaman: the shaman's searches (slots 0 to 3) */
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/ai/darktribe/CAIShaman.hpp"
 #include "game/map/CellIndex.hpp"
@@ -33,7 +34,6 @@ namespace {
    of the cell at +2), the node table (id to node), the object table (id to object) and the link of a node for a kind (0x49A9A0) */
 #define AI_SHAMAN_CELL_WORDS   (*reinterpret_cast<const uint16_t *const *>(0x00681DFC))
 #define AI_SHAMAN_WIDTH        (*reinterpret_cast<const int32_t *>(0x006829A8))
-#define AI_SHAMAN_CELL_RECORDS ((const uint8_t *)0x009040FC)
 #define AI_SHAMAN_NODES        ((void *const *)0x007798A4)
 #define AI_SHAMAN_OBJECTS      ((uint8_t *const *)0x00738A4C)
 /* the first object of a kind of the building lists (thiscall on 0x6E4F80, two stack arguments, ret 8), the cell record low word
@@ -141,8 +141,7 @@ uint32_t CAIShaman::NearestObject(int32_t *x0p, int32_t *y0p, uint32_t kind)
     int32_t bestDistance = 0xFFFFFF;
 
     uint16_t cell = AI_SHAMAN_CELL_WORDS[y0 * AI_SHAMAN_WIDTH + x0];
-    const uint8_t *record = AI_SHAMAN_CELL_RECORDS + static_cast<uint32_t>(cell) * 20;
-    uint16_t firstId = *reinterpret_cast<const uint16_t *>(record + 2);
+    uint16_t firstId = ::game::map::TileRecord::At(cell).EcoSector();
     if (firstId == 0)
         return 0;
     void *node = AI_SHAMAN_NODES[firstId];

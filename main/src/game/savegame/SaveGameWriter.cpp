@@ -4,6 +4,7 @@
  * the free functions below are the hook entry points of the original's section and object writers and of the
  * CURRENT and WORLD parts.
  */
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/map/Landscape.hpp"
 #include "util/GameHeap.hpp"
@@ -58,8 +59,8 @@ bool SaveGameWriter::SaveCurrent()
     return true;
 }
 
-/* 0x4025C0: the WORLD part. The map's cells (size * size) get a flag buffer: the low nibble of a table entry
- * (0x9040F8, 20 bytes per entry) picked by a word of the list at 0x681DFC for each of the list's entries (the
+/* 0x4025C0: the WORLD part. The map's cells (size * size) get a flag buffer: the owning player of a TileRecord
+ * picked by a word of the list at 0x681DFC for each of the list's entries (the
  * rest stays zero). Then the chunks: the flags (0xD2), and the arrays at 0x6829A0 (dwords per cell, chunk 0xC8),
  * 0x681CF0 (bytes, 0xCD), 0x681E08 (words, 0xCA), 0x6829A4 (words, 0xC9), 0x681E0C (bytes, 0xCF), 0x681E04
  * (bytes, 0xD1); a null array is skipped. The object at 0x681CEC writes its part last (its Save with the file and
@@ -73,9 +74,8 @@ bool SaveGameWriter::SaveWorld()
     memset(flags, 0, cells);
     int count = GAME_VAR(int, 0x006829AC);
     const unsigned short *list = GAME_VAR(const unsigned short *, 0x00681DFC);
-    const unsigned char *table = (const unsigned char *)0x009040F8;
     for (int i = 0; i < count; i++)
-        flags[i] = table[list[i] * 20] & 0xF;
+        flags[i] = ::game::map::TileRecord::At(list[i]).OwningPlayer();
     if (flags)
         file_->WriteChunk(0xD2, 0, cells, flags, 0);
     if (flags)

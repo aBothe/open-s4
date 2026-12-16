@@ -1,6 +1,7 @@
 /* game/NearestObject.cpp - 0x4BB900 (see the header). Unverified in the original, recorded here and in the README row: when the chain
    reaches a null id or an object of the wrong kind, the original reads the link (+0x2A) of address 0 (or of the object before the
    check) and would fault; this rebuild stops the search there and returns the best candidate so far. */
+#include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "msvc6.h"
 #include "game/map/HexDistance.hpp"
@@ -37,9 +38,9 @@ ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, i
     const int32_t width = game::map::Landscape::Get().Size();
     const uint16_t *cells = *reinterpret_cast<uint16_t *const *>(0x00681DFC);
 
-    /* the query cell's key: the low word of the 20-byte record of its cell word */
+    /* the query cell's key: the sector of the TileRecord of its cell word */
     const uint16_t queryWord = cells[static_cast<uint32_t>(row * width + col)];
-    const uint32_t queryKey = *reinterpret_cast<const uint32_t *>(0x009040FC + 20u * queryWord);
+    const uint16_t querySector = ::game::map::TileRecord::At(queryWord).Sector();
 
     uint32_t id = 0;
     ObjectBase *cur = nullptr;
@@ -64,8 +65,7 @@ ObjectBase *FindNearestObject(int mode, uint32_t arg2, uint32_t arg3, int col, i
     for (;;) {
         /* the body for cur with the id of cur */
         const uint16_t objWord = cells[cur->CellIndex()];
-        const uint32_t objKey = *reinterpret_cast<const uint32_t *>(0x009040FC + 20u * objWord);
-        if (((queryKey ^ objKey) & 0xFFFFu) == 0 && Predicate(cur)) {
+        if (::game::map::TileRecord::At(objWord).Sector() == querySector && Predicate(cur)) {
             bool accept = true;
             if (mode == 1) {
                 accept = ((static_cast<uint32_t>(cur->field14) >> 12) & 1u) != 0 && Predicate(cur);

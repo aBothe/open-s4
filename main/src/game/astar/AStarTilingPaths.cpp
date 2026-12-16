@@ -10,6 +10,7 @@
  * length, [0x10] the ring index, [0x14..] the ring, [0x54] a flag byte. The globals are the goal tile (0x81FE10), the goal
  * position (0x81FE2C) and the start tile (0x81FE38). The tile positions and flags are the map's tables (AStarTilingCosts.cpp).
  */
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/map/MapPosition.hpp"
 #include "game/astar/AStarTiling.hpp"
@@ -25,9 +26,9 @@ inline uint32_t Global(uint32_t addr) { return *reinterpret_cast<uint32_t *>(add
 
 inline game::map::MapPosition TilePosAt(unsigned tile)
 {
-    return game::map::MapPosition(static_cast<int>(*reinterpret_cast<uint32_t *>(0x00904100 + tile * 20)));
+    return ::game::map::TileRecord::At(tile).Position();
 }
-inline uint32_t TileFlagsAt(unsigned tile) { return *reinterpret_cast<uint32_t *>(0x009040F8 + tile * 20); }
+inline uint32_t TileFlagsAt(unsigned tile) { return ::game::map::TileRecord::At(tile).Flags(); }
 inline unsigned ParentOf(uint8_t *cand, unsigned tile) { return *reinterpret_cast<uint16_t *>(cand + tile * 8 + 4); }
 
 /* the ring entry of a step: count, then the position */

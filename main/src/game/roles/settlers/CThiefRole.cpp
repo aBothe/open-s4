@@ -9,6 +9,7 @@
 /* CThiefRole.cpp - CThiefRole (CThiefRole.hpp): 0x45D7F0 (Construct), 0x45E160 (QueueStep, slot 9), 0x45DE70 (LogicStep, slot 10),
    0x45DC40 (Release, slot 16), 0x45DBD0 (Assign, slot 11), 0x45DC10 (CreateTask, slot 5), 0x45D880 (ScalarDelete, slot 2),
    0x45D870 (Slot0Value, slot 0), 0x45D860 (RoleId, slot 18) */
+#include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/CPileManager.hpp"
@@ -442,8 +443,8 @@ void CThiefRole::AdjustWalkValue(game::simulation::ObjectBase *settler)
 }
 
 /* 0x45E660 (stdcall, two arguments: the settler, the packed position; ret 8). The cell index is y * width + x (the width at
-   0x6829A8, y = the high word as signed); the cell's word from 0x681DFC gives the record (20 bytes at 0x9040F8). The
-   record's low nibble is compared with the team table entry (0x8076DC) of the settler's owner (byte +0x20 >> 4). */
+   0x6829A8, y = the high word as signed); the cell's word from 0x681DFC gives the TileRecord. The
+   record's owning player is compared with the team table entry (0x8076DC) of the settler's owner (byte +0x20 >> 4). */
 bool CThiefRole::CellOfOwnerTeam(game::simulation::ObjectBase *settler, game::map::MapPosition pos)
 {
     int width = game::map::Landscape::Get().Size();
@@ -451,10 +452,9 @@ bool CThiefRole::CellOfOwnerTeam(game::simulation::ObjectBase *settler, game::ma
     int y = pos.Y();
     int cell = y * width + x;
     uint16_t record = GAME_VAR(uint16_t *, 0x00681DFC)[cell];
-    uint32_t flags = *reinterpret_cast<uint32_t *>(0x009040F8 + record * 20);
     uint32_t owner = static_cast<uint8_t>(settler->byte20) >> 4;
     int team = GAME_VAR(const int *, 0x008076DC)[owner];
-    return static_cast<int>(flags & 0xF) == team;
+    return static_cast<int>(::game::map::TileRecord::At(record).OwningPlayer()) == team;
 }
 
 /* 0x45DC40 (thiscall, two arguments: the settler, the value; ret 8). The base release always gets -1 (the original's

@@ -4,11 +4,11 @@
  * (the distance with the level bit tables), 0x5193C0 (zero), 0x5193D0 (cost by kind) and 0x519400 (cost by direction).
  * They are called through the function pointers the path finder stores at 0x81FE08, 0x81FE18 and 0x81FE24 (fastcall).
  *
- * Tables of the map (not owned here): the tile positions (20 bytes per tile, the packed position is the first dword at
- * 0x904100), the tile flags (0x9040F8), the tile-level bits (0x832829, one byte per 2 cells), the cell pointer at 0x81FE0C,
+ * Tables of the map (not owned here): the tile records (game/map/TileRecord.hpp: position and flags), the tile-level bits (0x832829, one byte per 2 cells), the cell pointer at 0x81FE0C,
  * the tile-table words at 0x820324 and the mode values at 0x81FE28 and 0x81FE30. The packed position is x (low word) and
  * y (high word, signed); the table index of a position is BlockX() + (BlockY() << 6), see LevelIndex.
  */
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/map/MapPosition.hpp"
 #include "game/astar/AStarTiling.hpp"
@@ -20,18 +20,18 @@ namespace {
 
 inline game::map::MapPosition TilePos(unsigned tile)
 {
-    return game::map::MapPosition(static_cast<int>(*reinterpret_cast<uint32_t *>(0x00904100 + tile * 20)));
+    return ::game::map::TileRecord::At(tile).Position();
 }
 
 /* the level-bit position word of a tile's record (+8 of the tile's flags record) */
 inline game::map::MapPosition TileRecordPos(unsigned tile)
 {
-    return game::map::MapPosition(static_cast<int>(*reinterpret_cast<uint32_t *>(0x009040F8 + tile * 20 + 8)));
+    return ::game::map::TileRecord::At(tile).Position();
 }
 
 inline uint32_t TileFlags(unsigned tile)
 {
-    return *reinterpret_cast<uint32_t *>(0x009040F8 + tile * 20);
+    return ::game::map::TileRecord::At(tile).Flags();
 }
 
 /* the position's cell index in the level-bit table: BlockX() plus BlockY() times 64 (the x part is bits 4..15 of the
@@ -147,9 +147,7 @@ int CC_FASTCALL DirectionCost(unsigned dir, unsigned tile)
         return static_cast<int>(((TileFlags(tile) >> 26) & 1) + 3);
     case 4: {
         uint32_t goalTile = *reinterpret_cast<uint32_t *>(0x0081FE10);
-        uint32_t x = *reinterpret_cast<uint32_t *>(0x009040FC + goalTile * 20) ^
-                     *reinterpret_cast<uint32_t *>(0x009040FC + tile * 20);
-        return (x & 0xFFFF) == 0 ? 5 : 7;
+        return ::game::map::TileRecord::At(goalTile).Sector() == ::game::map::TileRecord::At(tile).Sector() ? 5 : 7;
     }
     case 5:
         return 5;

@@ -16,6 +16,7 @@
    Rebuilt also: slot 33 0x45ADB0 (SpiralStep, the spiral search for a building's site) and its helper 0x45B060 (ReserveCell).
    The flying entity case of ReleaseTarget calls IFlyingEntity::AddPassenger (0x470230, game/objects/IFlyingEntity.cpp).
    The base constructor 0x4586C0 and the base destructor 0x45A2E0 (ISettlerRole) are called as they are. */
+#include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "msvc6_stream.h"
@@ -484,7 +485,6 @@ void CSlaveRole::FinishWalk(game::simulation::ObjectBase *settler)
 #define GOAL_FINDER_PTR        0x0064F0C0  /* the goal finder (a pointer; no RTTI class): slot 6 gives the object of a kind, slot 2 a goal */
 #define CELL_FLAG_BASE_PTR     0x00681CF0  /* a pointer to the cell flag bytes (0x45B090 reads it as a pointer) */
 #define CELL_RECORD_TABLE      0x00681DFC  /* uint16 per cell: the record index (DEP_CELL_REC) */
-#define OBJECT_RECORD_TABLE    0x009040FC  /* dwords, 5 per record, compared by their low word (OBJECT_RECORDS) */
 #define RELEASE_MANAGER        0x0062C8DC  /* the object release manager (OBJECT_RELEASE_MANAGER): slot 7 takes an object id */
 #define ENTITY_TASK_VTABLE     0x005C3018  /* the vtable stored at +0x00 of the release record (CEntityTask) */
 #define SLAVE_TEXT_DIES        "SlaveRole: Target %i dies for %i"  /* the trace text of event type 9 (the same text as the game's) */
@@ -512,16 +512,14 @@ static int CellOfPos(int32_t pos)
     return (pos >> 16) * game::map::Landscape::Get().Size() + (pos & 0xFFFF);
 }
 
-/* true when the object and the settler have the same cell record (the low words of their two object records match).
+/* true when the object and the settler have the same cell record (the sectors of their two tile records match).
    The object's position is the dword at its +0x4C (not named in ObjectBase). */
 static bool SameCellRecord(game::simulation::ObjectBase *settler, game::simulation::ObjectBase *obj)
 {
     int32_t objPos = *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(obj) + 0x4C);
     uint16_t recA = reinterpret_cast<uint16_t *>(CELL_RECORD_TABLE)[CellOfPos(objPos)];
     uint16_t recB = reinterpret_cast<uint16_t *>(CELL_RECORD_TABLE)[CellOfPos(settler->pos)];
-    uint32_t a = reinterpret_cast<uint32_t *>(OBJECT_RECORD_TABLE)[5 * recA];
-    uint32_t b = reinterpret_cast<uint32_t *>(OBJECT_RECORD_TABLE)[5 * recB];
-    return ((a ^ b) & 0xFFFF) == 0;
+    return ::game::map::TileRecord::At(recA).Sector() == ::game::map::TileRecord::At(recB).Sector();
 }
 
 /* the goal finder's answer for the settler's kind (byte +0x20 >> 4). A missing object returns. An object in the settler's

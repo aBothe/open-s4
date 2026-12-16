@@ -19,6 +19,7 @@
  * the cost dword, the parent word at +4, the closed byte at +6, the cost byte at +7), 0x50 the popped tile, A1..A4 the
  * arguments. The original's push instructions shift its esp-relative operands by 4; the offsets here are the frame's own.
  */
+#include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/astar/AStarTiling.hpp"
@@ -47,7 +48,7 @@ uint8_t g_frame[0x81080];
 typedef uint32_t(CC_FASTCALL *CostFn)(uint32_t ecx, uint32_t edx);
 
 inline int MapWidth() { return game::map::Landscape::Get().Size(); }
-inline uint32_t TilePos(uint32_t tile) { return G32(0x00904100 + tile * 20); }
+inline uint32_t TilePos(uint32_t tile) { return static_cast<uint32_t>(static_cast<int>(::game::map::TileRecord::At(tile).Position())); }
 
 /* The heap object is at frame 0x4105C (its count at +0 is the list count, the items at +4 + 8i: key 0x41060 + 8i, value
    0x41064 + 8i). The original's push instructions shift the esp-relative operands by 4, so the sift calls see this base. */
@@ -292,7 +293,7 @@ int AStarTiling::FindPath(game::map::MapPosition start, game::map::MapPosition g
 
     /* 0x518A45: the start tile must pass the mode's mask */
     edx = esi * 5;
-    ecx = G32(0x009040F8 + esi * 20);
+    ecx = ::game::map::TileRecord::At(esi).Flags();
     edx = G32(ebp);
     if ((edx & ecx) != 0) {
         Log("AStarTiling::FindPath() failed: Start tile failed type check!");
@@ -370,7 +371,7 @@ l_pop_518B49:
     eax = edi * 5;
     FR32(0x30) = esi;
     FR32(0x38) = edx;
-    eax = G32(0x00904108 + eax * 4); /* the neighbour list of the tile */
+    eax = static_cast<uint32_t>(reinterpret_cast<uintptr_t>(::game::map::TileRecord::At(edi).Words())); /* the neighbour list of the tile */
     FR32(0x14) = 0;
     FR32(0x34) = eax;
     if (G8(eax) == 0)
@@ -386,7 +387,7 @@ l_inner_518BDF:
     esi = G16(FR32(0x1C));
     eax = esi * 20;
     FR32(0x28) = eax;
-    if ((G32(0x009040F8 + eax) & ecx) != 0)
+    if ((::game::map::TileRecord::At(esi).Flags() & ecx) != 0)
         goto l_next_518DD1;
 
     edx = esi;

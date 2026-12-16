@@ -1,6 +1,7 @@
 /* CProductionPileRole.cpp - CProductionPileRole (CProductionPileRole.hpp): 0x41B450 (TypeId), 0x41C170 (Save), 0x41C240
    (CountStatistics), 0x41C1A0 (Attach), 0x41C1D0 (ProduceStep), 0x41C230 (HalveCounter), 0x41B460 (ScalarDeleting), 0x41B480
    (BaseDestructor). Not rebuilt: the stream constructor 0x41C0F0 (it reads the version and throws the game's exception otherwise). */
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "game/roles/piles/CProductionPileRole.hpp"
@@ -53,9 +54,9 @@ void CProductionPileRole::CountStatistics(game::simulation::CPile *pile, int cou
     if (count > 0) {
         unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(pile));
         unsigned id = PRODUCTION_STAT_CELLS[cell];
-        unsigned kind = *reinterpret_cast<uint32_t *>(PILE_RECORDS + id * 20) & 0xF;
+        unsigned owner = ::game::map::TileRecord::At(id).OwningPlayer();
         int value = ((int (CC_THISCALL *)(void *))VFUNC(pile, 15))(pile);
-        ORIG_STAT_ADD(PRODUCTION_STATS, kind, value, count);
+        ORIG_STAT_ADD(PRODUCTION_STATS, owner, value, count);
     }
 }
 

@@ -1,4 +1,5 @@
 /* game/CellObjectList.cpp - see the header (0x41A690, 0x41A6F0, 0x41AA50, 0x49A9C0, 0x49AA20). */
+#include "game/map/TileRecord.hpp"
 #include "msvc6.h"
 #include "game/map/CellObjectList.hpp"
 #include "game/CObjectList.hpp"
@@ -34,8 +35,7 @@ void *ListForCell(uint32_t cell, uint32_t &count)
 {
     const uint16_t *cells = *reinterpret_cast<uint16_t *const *>(0x00681DFC);
     const uint16_t word = cells[cell];
-    const uint32_t record = *reinterpret_cast<const uint32_t *>(0x009040FC + 20u * word);
-    count = record >> 16;
+    count = ::game::map::TileRecord::At(word).EcoSector();
     if (count == 0)
         return nullptr;
     return *reinterpret_cast<void *const *>(0x007798A4 + 4 * count);

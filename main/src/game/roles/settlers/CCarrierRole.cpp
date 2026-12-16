@@ -7,6 +7,7 @@
  */
 
 /* CCarrierRole.cpp - CCarrierRole (CCarrierRole.hpp): 0x445DC0 (QueueStep, slot 9), 0x445880 (LogicUpdate, slot 10) */
+#include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/CPileManager.hpp"
@@ -31,7 +32,6 @@ using game::simulation::CObjectList;
 
 #define CARRIER_CELL_OBJECTS GAME_VAR(uint16_t *, 0x00681DFC)    /* cell -> object id (neighbours of the search) */
 #define CARRIER_START_CELLS  GAME_VAR(uint16_t *, 0x009A4124)    /* cell -> object id (the settler's cell) */
-#define CARRIER_KIND_RECORDS ((uint32_t *)0x009040FC)            /* records of 20 bytes, the low word is the kind */
 #define CARRIER_SEARCH_COUNT GAME_VAR(uint16_t, 0x0066E5FA)      /* the number of search offsets minus one */
 #define CARRIER_SEARCH_TABLE 0x0066E6ED                          /* (dx, dy) pairs, 4 bytes per step */
 
@@ -116,7 +116,7 @@ void CCarrierRole::Release16(game::simulation::ObjectBase *settler, int value)
     } else {
         unsigned cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(settler));
         unsigned oid = CARRIER_CELL_OBJECTS[cell];
-        group = (int)(CARRIER_KIND_RECORDS[oid * 5] >> 16);
+        group = ::game::map::TileRecord::At(oid).EcoSector();
     }
 
     uint8_t walkMark = byte2C;
@@ -197,7 +197,7 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
     unsigned cell = (unsigned)settler->pos;
     unsigned startCell = ((unsigned)(cell >> 16) * (unsigned)game::map::Landscape::Get().Size()) + (cell & 0xFFFF);
     unsigned startId = CARRIER_START_CELLS[startCell];
-    unsigned startKind = CARRIER_KIND_RECORDS[startId * 5] & 0xFFFF;
+    unsigned startSector = ::game::map::TileRecord::At(startId).Sector();
 
     int x0 = (int)(*(uint32_t *)((char *)obj + 0x50) & 0xFFFF);
     int y0 = (int)(*(uint32_t *)((char *)obj + 0x50) >> 16);
@@ -211,8 +211,8 @@ void CCarrierRole::PileSearch(game::simulation::ObjectBase *settler)
         if ((unsigned)cx >= (unsigned)size || (unsigned)cy >= (unsigned)size)
             continue;
         unsigned id = CARRIER_CELL_OBJECTS[(unsigned)cy * (unsigned)size + (unsigned)cx];
-        unsigned kind = CARRIER_KIND_RECORDS[id * 5] & 0xFFFF;
-        if (kind != startKind)
+        unsigned sector = ::game::map::TileRecord::At(id).Sector();
+        if (sector != startSector)
             continue;
 
         /* found: the carry task at this cell goes to the settler */

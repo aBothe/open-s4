@@ -15,7 +15,7 @@
  *      +0x30) and returns 0x80.
  *   4. The cache (+0x28 x, +0x2C y, +0x30 stamp) is kept when x > 0, y > 0, the stamp is not 0 and stamp + 0x578 is after
  *      the game time (0x7D8950). Then the neighbour walk 0x434140 (state: index 0, the cache x and y, the end word at
- *      0x66E5DE, the key owner+0x104) visits the cells around the cache: a cell whose record low word (0x9040FC) equals the
+ *      0x66E5DE, the key owner+0x104) visits the cells around the cache: a cell whose record's sector equals the
  *      key is the target when the block test passes (the block's word 0 minus the word at the team index, both in the
  *      0x820324 table, is 16 or more it is not kept). If no neighbour fits, or the cache is not valid, the cache is refreshed
  *      (refresh = 1, stamp 0): x, y from owner+0xF8 and owner+0xFC through the refresh 0x506010. When that fails, the candidate
@@ -28,6 +28,7 @@
  * Boundary (kept as calls to the originals): 0x514910, 0x514870, 0x434140, 0x506010, 0x5085F0.
  * Rebuilt leaves used: game::ai::ObjectWordC, ObjectListKindIs11, ObjectPackedPosition; Landscape::Size() (the width at 0x6829A8).
  */
+#include "game/map/TileRecord.hpp"
 #include "s4.h"
 #include "game/map/CellIndex.hpp"
 #include "game/map/Landscape.hpp"
@@ -69,13 +70,13 @@ uint32_t Dword(const uint8_t *base, uint32_t offset)
     return *reinterpret_cast<const uint32_t *>(base + offset);
 }
 
-/* the cell's record: the word of the cell at 0x681DFC (a pointer to one word per cell: the record index), then the low word of
-   the 20-byte record at 0x9040FC (its dword at +0) */
+/* the cell's record: the word of the cell at 0x681DFC (a pointer to one word per cell: the record index), then the sector of
+   that record */
 uint32_t CellRecordLow(game::map::CellIndex cell)
 {
     const uint16_t *recordIds = GAME_VAR(uint16_t *, 0x00681DFC);
     const uint32_t record = recordIds[cell];
-    return *reinterpret_cast<const uint32_t *>(0x009040FC + 20 * record) & 0xFFFF;
+    return ::game::map::TileRecord::At(record).Sector();
 }
 
 /* the word of the influence table (0x820324, nine words per block of 16 by 16 cells, block = (y >> 4) * 64 + (x >> 4)) */

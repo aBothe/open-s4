@@ -94,7 +94,7 @@ public:
     int CellFlagClear(int cell);
     /* 0x523960 (thiscall, one argument): 1 when the cell is blocked (bit 0 of 0x681CF0) or its word at 0x681E08 is 0 */
     int CellClosed(int cell);
-    /* 0x5239A0 (thiscall, one argument): the low word at +4 of the 20-byte record of the walker index (records at 0x9040F8,
+    /* 0x5239A0 (thiscall, one argument): the sector of the TileRecord of the walker index (
        the record number from the word at 0x9A4124) */
     int RecordValue(int index);
     /* 0x5239D0 (thiscall, one argument): the record number of a walker index (the word at 0x9A4124) */

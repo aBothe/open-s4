@@ -28,6 +28,7 @@
  *   cleanups only store the task vtable (no destructor work), so the rebuilt function has no frame. A null entity (object id 0)
  *   is dereferenced as the original does.
  */
+#include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/objects/CCart.hpp"
@@ -58,10 +59,8 @@ namespace game::simulation {
 #define CART_FLAG_CLEAR_MASK 0xFFFCFFFFu
 #define CART_FLAG_GOODS      0x00030000u
 
-/* the cell's record index (the eco sector's slot index table, 0x681DFC, one word per cell) and the sector records (20 bytes each,
-   0x9040FC: the high word of the first dword is the sector index) and the sector table (0x7798A4) */
+/* the cell's record index (the eco sector's slot index table, 0x681DFC, one word per cell) and the tile records (their ecoSector) and the sector table (0x7798A4) */
 #define CELL_SLOT_INDEX     GAME_VAR(uint16_t *, 0x00681DFC)
-#define SECTOR_RECORDS      0x009040FC
 #define ECO_SECTOR_TABLE    GAME_VAR(game::ecosector::CEcoSector **, 0x007798A4)
 
 /* 0x461220 (thiscall, one argument: the amount; ret 4). Virtual slot 8. */
@@ -341,9 +340,7 @@ void CCart::RefreshSectorLink()
     const uint16_t slotAtXY = CELL_SLOT_INDEX[index];
     const unsigned cell = CellIndex();
     const uint16_t slotHere = CELL_SLOT_INDEX[cell];
-    const uint32_t recordHere = *reinterpret_cast<const uint32_t *>(SECTOR_RECORDS + 20 * (unsigned)slotHere);
-    const uint32_t recordAtXY = *reinterpret_cast<const uint32_t *>(SECTOR_RECORDS + 20 * (unsigned)slotAtXY);
-    if (((recordHere ^ recordAtXY) & 0xFFFF0000u) == 0) {
+    if (::game::map::TileRecord::At(slotHere).EcoSector() == ::game::map::TileRecord::At(slotAtXY).EcoSector()) {
         ReleaseIfWork();
         FUN_0046AB60_Notify(this, x, y, 0);
         SetFlag128(0);
@@ -456,8 +453,7 @@ static int HexStepPosition(int pos, game::map::Heading heading)
 static void PushOrReleaseEntity(CCart *cart, ObjectBase *entity)
 {
     const unsigned cell = cart->CellIndex();
-    const uint32_t record = *reinterpret_cast<const uint32_t *>(SECTOR_RECORDS + 20 * (unsigned)CELL_SLOT_INDEX[cell]);
-    const unsigned sector = record >> 16;
+    const unsigned sector = ::game::map::TileRecord::At(CELL_SLOT_INDEX[cell]).EcoSector();
     if (sector == 0) {
         CMapObjectMgr::ReleaseId(entity->id); /* 0x455550 */
         return;

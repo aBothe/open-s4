@@ -1,14 +1,12 @@
 /* game/ecosector/CEcoBlockQueue.cpp - CEcoBlockQueue::Reset (0x4F6BD0), IsEmpty (0x4F6C70), Init (0x4F6C00), FindStart (0x4F6F00),
    OwnsEntryChain (0x4F6FC0) and NextCell (0x4F6C90), with their thunks. */
+#include "game/map/TileRecord.hpp"
 #include "game/ecosector/CEcoBlockQueue.hpp"
 
 namespace game::ecosector {
 
 namespace {
 
-/* the 20-byte entry records at 0x9040F8 (the flags dword at +0, the owner word at +4 (high half), the next index word at +0xE) */
-constexpr uint32_t kEntryRecords = 0x009040F8u;
-constexpr uint32_t kEntryRecordSize = 20u;
 constexpr uint32_t kEntryFlagLinked = 0x08000000u;
 
 /* the per-owner table at 0x7798A4 (a pointer per owner; the pointed record's byte at +0x12 is the bit shift) */
@@ -19,11 +17,6 @@ constexpr uint32_t kPassableBits = 0x00832828u;
 constexpr uint32_t kCellEntries = 0x0083DC2Cu;
 /* the map size global both block counts are read from */
 constexpr uint32_t kMapSizeGlobal = 0x006829A8u;
-
-inline const uint8_t *EntryRecord(uint32_t index)
-{
-    return reinterpret_cast<const uint8_t *>(kEntryRecords + index * kEntryRecordSize);
-}
 
 /* the passability bit of an owner: (1 << s) >> 1 for the shift s at +0x12 of the owner's table entry (the low byte of the result,
    as the tests use it). False when the owner has no entry (the original returns early there). */
@@ -93,22 +86,22 @@ void CEcoBlockQueue::FindStart()
     }
 }
 
-/* 0x4F6FC0 (thiscall, one stack argument, ret 4): walks the record chain from entry (each record's next index is its word at +0xE,
-   0 ends the chain). Returns false at a record whose flags dword has bit 0x08000000, and true at the first record whose high
-   word (dword +4 >> 16) equals the owner. */
+/* 0x4F6FC0 (thiscall, one stack argument, ret 4): walks the record chain from entry (TileRecord::nextId,
+   0 ends the chain). Returns false at a record whose flags dword has bit 0x08000000, and true at the first record whose
+   ecoSector equals the owner. */
 bool CEcoBlockQueue::OwnsEntryChain(uint32_t entry) const
 {
-    const uint8_t *record = EntryRecord(entry);
-    if (*reinterpret_cast<const uint32_t *>(record) & kEntryFlagLinked)
+    const game::map::TileRecord *record = &::game::map::TileRecord::At(entry);
+    if (record->Flags() & kEntryFlagLinked)
         return false;
     for (;;) {
-        if ((*reinterpret_cast<const uint32_t *>(record + 4) >> 16) == owner)
+        if (record->EcoSector() == owner)
             return true;
-        const uint16_t next = *reinterpret_cast<const uint16_t *>(record + 0x0E);
+        const uint16_t next = record->NextId();
         if (next == 0)
             return false;
-        record = EntryRecord(next);
-        if (*reinterpret_cast<const uint32_t *>(record) & kEntryFlagLinked)
+        record = &::game::map::TileRecord::At(next);
+        if (record->Flags() & kEntryFlagLinked)
             return false;
     }
 }

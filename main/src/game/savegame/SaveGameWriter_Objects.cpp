@@ -12,7 +12,7 @@
  *
  *   the map objects chunk (0x475610, chunk 0xAA): " 1 " and the globals 0x62C978, 0x778A50, 0x778A54, 0x62C97C, 0x62C980, the manager's +0x10 and 0x20, then 32 records of each of two lists (+4 and +0x18, 0x30 bytes each): the count at +0x2C and the elements of a deque of unsigned shorts (blocks of 0x800; the iterator at +8, +0xC, +0x10, end at +0x1C) as " <value> "; a zero character; the mask restored. The stream is constructed with a count of 0x40100. Checked: a save with it (414290 bytes) loads in the rebuilt game (the mission runs); the text is not compared with the original
  *
- *   the eco sectors chunk (0x4A0140, chunk 0xB4) with its pre-pass (0x4A1E40): the 0x4000-entry table from the grid at 0x83DC2C and the link records at 0x9040F8, the sectors' +8 values; the text of the manager's values, the sectors' Saves, nine values and nine lists of unsigned shorts; the mask restored. Checked: the pre-pass values (35674, 42189) match the original's in a trace; a save with it loads in the rebuilt game (the mission runs); the text is not compared with the original
+ *   the eco sectors chunk (0x4A0140, chunk 0xB4) with its pre-pass (0x4A1E40): the 0x4000-entry table from the grid at 0x83DC2C and the tile records, the sectors' +8 values; the text of the manager's values, the sectors' Saves, nine values and nine lists of unsigned shorts; the mask restored. Checked: the pre-pass values (35674, 42189) match the original's in a trace; a save with it loads in the rebuilt game (the mission runs); the text is not compared with the original
  *
  *   the text chunks of the shared object list (0x738A4C) that animals, piles and vehicles share: " 1 <count> ", each matching object's Save into the ostrstream (its vtable slot 1), a zero character, the text as a chunk with its length; optional restore of the exception mask (the piles' and vehicles' `EBX & 7`). Checked with the save below
  *
@@ -33,6 +33,7 @@
  * The shared object list is at 0x738A4C (last index at 0x778A50). The objects' own Save functions are their classes'
  * (still original).
  */
+#include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/CBuildingLists.hpp"
@@ -311,9 +312,8 @@ void SaveGameWriter::SaveMapObjects(void *manager)
 /* ---------- the eco sectors (0x4A0140, chunk 0xB4) ---------- */
 
 /* 0x4A1E40: the pre-pass: a table T of 0x4000 ints (all -1) from the grid at 0x83DC2C (size/16 by size/16 dwords, rows
- * 0x100 bytes apart, the low word of each the first record of a chain of link records at 0x9040F8, 20 bytes each: the
- * dword at +4 has the sector id s in its high word, the dword at +8 has the row y in its high word and the column x in
- * its low word, the word at +0xE the next id). For each record whose s has T[s] < 0: T[s] = y * size + x. Then sector i
+ * 0x100 bytes apart, the low word of each the first record of a chain of TileRecords, linked by nextId; s is a record's
+ * ecoSector). For each record whose s has T[s] < 0: T[s] = y * size + x. Then sector i
  * (1-based) of the manager gets T[i] at its +8. Known deviation: a sector id of 0x4000 or more is not stored (the
  * original writes past the table on the stack; not reachable with the game's data). */
 void SaveGameWriter::PrepareEcoSectors(void *manager)
@@ -328,14 +328,13 @@ void SaveGameWriter::PrepareEcoSectors(void *manager)
         for (int c = 0; c < rows; c++) {
             uint32_t id = *(const uint16_t *)((const uint8_t *)0x0083DC2C + r * 0x100 + c * 4);
             while (id != 0) {
-                const uint8_t *rec = (const uint8_t *)0x009040F8 + 20 * id;
-                uint32_t s = *(const uint32_t *)(rec + 4) >> 16;
+                const game::map::TileRecord &record = ::game::map::TileRecord::At(id);
+                uint32_t s = record.EcoSector();
                 if (s > 0 && s < 0x4000 && table[s] < 0) {
-                    uint32_t pos = *(const uint32_t *)(rec + 8);
-                    const game::map::MapPosition at((int)pos);
+                    const game::map::MapPosition at = record.Position();
                     table[s] = at.Y() * size + at.X();
                 }
-                id = *(const uint16_t *)(rec + 0xE);
+                id = record.NextId();
             }
         }
     }

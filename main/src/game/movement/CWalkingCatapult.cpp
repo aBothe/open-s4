@@ -1,4 +1,5 @@
 /* CWalkingCatapult.cpp - CWalkingCatapult (CWalking.hpp): 0x524F00, its overrides 0x524F40, 0x524F80, 0x524FA0, 0x525040, 0x525070 */
+#include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/movement/CWalkingCatapult.hpp"
@@ -59,12 +60,12 @@ int CWalkingCatapult::CellClosed(CWalking *self, int cell)
 }
 
 /* 0x525040 (thiscall, one argument; slot 7 of the vtable 0x5F9460): the index of the cell from 0x9A4128, zero when the
-   word is 0x8000 or more; the low word of the record's +4 */
+   word is 0x8000 or more; the record's sector */
 int CWalkingCatapult::RecordValue(CWalking *self, int index)
 {
     (void)self;
     uint32_t rec = RecordIndex(self, index);
-    return (int)(*(uint32_t *)(WALK_RECORDS + rec * 20 + 4) & 0xFFFF);
+    return ::game::map::TileRecord::At(rec).Sector();
 }
 
 /* 0x525070 (thiscall, one argument; slot 16 of the vtable 0x5F9460): the index word of the argument from 0x9A4128, or 0

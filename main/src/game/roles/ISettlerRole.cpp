@@ -7,6 +7,7 @@
  */
 
 /* ISettlerRole.cpp - ISettlerRole (ISettlerRole.hpp): 0x4586C0, 0x458FE0, 0x444AA0, 0x459750, 0x459790, 0x459470, 0x452F40 */
+#include "game/map/TileRecord.hpp"
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/roles/ISettlerRole.hpp"
@@ -38,9 +39,7 @@ using game::simulation::CObjectList;
 #define ORIG_41A8C0(o, w)           ((void (CC_THISCALL *)(void *, int))0x0041A8C0)(o, w)
 
 /* game globals of the base release (the same as the piles' records, see game/roles/piles/PileConstants.hpp) */
-/* 20-byte records by object id: +0 the kind (low nibble), +4 the high word = the index into the eco sector table */
-#define SETTLER_RECORDS          0x009040F8
-/* the object id of each map cell (index = cell) */
+/* the index of each map cell's TileRecord (index = cell) */
 #define SETTLER_CELL_IDS         GAME_VAR(uint16_t *, 0x00681DFC)
 /* the eco sectors by index (CEcoSectorManager's g_ecoSectorObjects) */
 #define SETTLER_SECTORS          ((game::ecosector::CEcoSector **)0x007798A4)
@@ -273,7 +272,7 @@ void ISettlerRole::SetWord22(uint16_t value)
 /* 0x459630 (thiscall, the object and the index; ret 8). The ring search of a settler role: the index selects the range
    [low, high] (words at 0x66E5B8 and 0x66E5BE, 4 bytes a step). The neighbour offsets (int8 pairs, dx at 0x66E6EC + 4*n,
    dy at 0x66E6ED + 4*n) are tried from high down to low. A neighbour inside the map (both coordinates unsigned below the
-   width), in the same sector as the start cell (the high word of the 20-byte records at 0x9040FC) and with no bit 0x77 in
+   width), in the same sector as the start cell (TileRecord::ecoSector) and with no bit 0x77 in
    its flag byte is taken: +0x1C gets (ny << 16) + nx and the result is true. Otherwise false, and +0x1C is not written. */
 bool ISettlerRole::FindCellNear(const game::simulation::ObjectBase *from, int index)
 {
@@ -283,8 +282,6 @@ bool ISettlerRole::FindCellNear(const game::simulation::ObjectBase *from, int in
     const int width = game::map::Landscape::Get().Size();
     const int low = *(const uint16_t *)(0x0066E5B8 + index * 4);
     const int high = *(const uint16_t *)(0x0066E5BE + index * 4);
-    const uint32_t *records = (const uint32_t *)0x009040FC;
-
     for (int n = high; n >= low; --n)
     {
         const int dx = *(const int8_t *)(0x0066E6EC + n * 4);
@@ -296,9 +293,7 @@ bool ISettlerRole::FindCellNear(const game::simulation::ObjectBase *from, int in
 
         const int startCell = startY * width + startX;
         const int cell = ny * width + nx;
-        const uint32_t startRecord = records[5 * SETTLER_CELL_IDS[startCell]];
-        const uint32_t neighRecord = records[5 * SETTLER_CELL_IDS[cell]];
-        if (((startRecord ^ neighRecord) & 0xFFFF0000u) != 0)
+        if (::game::map::TileRecord::At(SETTLER_CELL_IDS[startCell]).EcoSector() != ::game::map::TileRecord::At(SETTLER_CELL_IDS[cell]).EcoSector())
             continue;
         if (SETTLER_CELL_FLAGS[cell] & 0x77)
             continue;
@@ -410,8 +405,7 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
 
     /* the original calls ObjectBase::CellIndex here and discards the result (a pure computation: left out) */
     if ((settler->field14 & 0xF) == 0) {
-        uint32_t rec = SETTLER_RECORDS + SETTLER_CELL_IDS[settler->CellIndex()] * 20;
-        if ((*(uint32_t *)rec & 0xF) != (uint32_t)(settler->byte20 >> 4)) {
+        if (::game::map::TileRecord::At(SETTLER_CELL_IDS[settler->CellIndex()]).OwningPlayer() != (uint32_t)(settler->byte20 >> 4)) {
             /* mismatch: the settler becomes a flee role (the role's memory is 0x2C bytes) */
             void *mem = operator new(0x2C);
             auto *flee = mem != nullptr ? S4R_CFleeRole_Construct(reinterpret_cast<game::roles::settlers::CFleeRole *>(mem)) : nullptr;
@@ -420,8 +414,7 @@ uint8_t ISettlerRole::ReleaseBase(game::simulation::ObjectBase *settler, int val
         }
         uint16_t cellId = SETTLER_CELL_IDS[settler->CellIndex()];
         if ((settler->field14 & 0x40) == 0) {
-            uint32_t sectorRec = SETTLER_RECORDS + cellId * 20;
-            game::ecosector::CEcoSector *sector = SETTLER_SECTORS[*(uint32_t *)(sectorRec + 4) >> 16];
+            game::ecosector::CEcoSector *sector = SETTLER_SECTORS[::game::map::TileRecord::At(cellId).EcoSector()];
             sector->Push(settler->word0C, settler->id);
         }
     }

@@ -198,8 +198,6 @@ public:
     };
     static_assert(sizeof(SectorTarget) == 8, "a sector target is 8 bytes");
     static uint8_t Slot76(SectorTarget *target, uint32_t id); /* 0x4FBC70 (slot 76, thiscall, ret 4) */
-    /* the table of 20-byte entries (flags dword at +0, sector word at +4 high half, next id word at +0xE), indexed by id */
-    static const uint32_t kSectorChainTable = 0x009040F8;
     static const uint32_t kChainFlagMask = 0x08000000;
     static uint32_t Slot70(SectorStatusRequest *request, uint32_t messageId, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6); /* 0x4FACA0 (slot 70, stdcall, ret 0x18) */
     static int32_t Field20OfGlobalObject();                                       /* 0x4FAE40 (slot 73, ret 4) */
@@ -213,10 +211,7 @@ public:
     static int32_t Slot68(void *source, uint32_t first, uint32_t second, uint32_t third); /* 0x4FAAB0 (slot 68, ret 0x10): PostCommand with format 0x65E0F0, event 0x13B7 */
     static int32_t Slot64(void *source, util::DwordVector *out); /* 0x4FA650 (slot 64, ret 8): flood fill of the cells the source keeps into out (dwords); returns its element count */
     static int32_t CollectRecords(CEcoManager *manager, uint32_t mode, uint32_t player, CEcoRecordList *records); /* 0x4F7CB0 (slot 8, four stack arguments, ret 0x10; ecx is not read) */
-    static const uint32_t kRecordChainTable = 0x009040F8;  /* table of 20-byte records, indexed by a record id (id * 20 from the base) */
-    static const uint32_t kRecordChainStride = 20;         /* bytes per record of kRecordChainTable */
     static const uint32_t kRecordChainEndFlag = 0x08000000; /* bit in the first dword of a record: the walk stops there with false */
-    static const uint32_t kRecordChainNextOffset = 0x0E;   /* word at +0x0E of a record: the id of the next record (0 ends the walk) */
     bool RecordChainHasOwner(uint32_t recordId) const;   /* 0x4FBAD0 (thiscall: this is ecx, the id is the one stack argument, ret 4): compares the owner of the chain's records with this object's kIndexField */
     int32_t ObjectKindIsNotThree() const;                /* 0x4FBB70 (thiscall: this is ecx, ret 0): 0 when this object's vtable slot 0x88 returns 3, else 1 */
 };
