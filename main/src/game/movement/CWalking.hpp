@@ -42,6 +42,8 @@ public:
     void UnregisterIfListed();
     /* 0x526010 (cdecl): unregister if listed, then register at its own position (+0x18) */
     void Reregister();
+    /* 0x526060 (cdecl, the walker and pos): the registry follows a walker that moved (see WalkRegistry::UpdateRegistration) */
+    void UpdateRegistration(game::map::MapPosition pos);
 
     /* 0x523840 (fastcall): take the walker out of its job list; returns the list's new head (0 for none) */
     CWalking *Detach();
@@ -219,6 +221,7 @@ void CC_CDECL S4R_CWalking_Register(game::movement::CWalking *self, int pos);
 void CC_CDECL S4R_CWalking_Unregister(game::movement::CWalking *self, int pos);
 void CC_CDECL S4R_CWalking_UnregisterIfListed(game::movement::CWalking *self);
 void CC_CDECL S4R_CWalking_Reregister(game::movement::CWalking *self);
+void CC_CDECL S4R_CWalking_UpdateRegistration(game::movement::CWalking *self, int pos);
 game::movement::CWalking *CC_FASTCALL S4R_CWalkingBase_Detach(game::movement::CWalking *self);
 void CC_THISCALL S4R_CWalkingBase_AttachTo(game::movement::CWalking *self, game::movement::CWalking *target);
 void CC_FASTCALL S4R_CWalkingBase_DestroyBase(game::movement::CWalking *self);

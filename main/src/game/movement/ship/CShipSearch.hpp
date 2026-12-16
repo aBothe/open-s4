@@ -17,6 +17,9 @@ public:
     static int RegisterAndMark(game::map::MapPosition cell);
     /* 0x525490 (the search; returns 1 when a path is found) */
     static int Search(game::map::MapPosition start, game::map::MapPosition goal, uint8_t *out);
+    /* 0x526DC0 (cdecl, the cell; returns 1 when the first registration succeeds): RemoveAndRecompute runs first; then RegisterAndMark.
+       When that fails and the removal succeeded, RegisterAndMark runs once more (its result is not used). The name is a guess. */
+    static bool RemoveAndRegister(game::map::MapPosition cell);
 };
 
 }
@@ -25,6 +28,7 @@ public:
 
 int CC_CDECL S4R_ShipSearch_RemoveAndRecompute(uint32_t cell);
 int CC_CDECL S4R_ShipSearch_RegisterAndMark(uint32_t cell);
+int CC_CDECL S4R_ShipSearch_RemoveAndRegister(uint32_t cell);
 int CC_THISCALL S4R_CWalkingShip_Search(game::movement::CWalking *self, int start, int goal, uint8_t *out);
 
 #endif

@@ -210,10 +210,34 @@ void WalkRegistry::Reregister(simulation::ObjectProperties &w)
     Register(w, w.pos);
 }
 
+/* 0x526060 (cdecl, the walker and pos): the registry follows a walker that moved. A walker that is listed and
+   whose stored cell (or pos, when none is stored: then it is registered there) lies in another block (x >> 4, y >> 4)
+   is unregistered from that cell and registered at its own position; otherwise the id's stored position becomes its
+   own position. The name is a guess. */
+void WalkRegistry::UpdateRegistration(simulation::ObjectProperties &w, game::map::MapPosition pos)
+{
+    if ((w.flag & 0xDF) == 0 || w.prevId == 0xFFFF)
+        return;
+    const int stored = static_cast<int>(WALK_ID_POS[w.id]);
+    int cur = static_cast<int>(pos);
+    if (stored < 0)
+        Register(w, pos);
+    else
+        cur = stored;
+    const int own = static_cast<int>(w.pos);
+    if ((((cur >> 4) & 0xFFF) == ((own >> 4) & 0xFFF)) && ((cur >> 20) == (own >> 20))) {
+        WALK_ID_POS[w.id] = w.pos;
+        return;
+    }
+    Unregister(w, game::map::MapPosition(cur));
+    Reregister(w);
+}
+
 void CWalking::Register(game::map::MapPosition pos) { WalkRegistry::Register(hdr, pos); }
 void CWalking::Unregister(game::map::MapPosition pos) { WalkRegistry::Unregister(hdr, pos); }
 void CWalking::UnregisterIfListed() { WalkRegistry::UnregisterIfListed(hdr); }
 void CWalking::Reregister() { WalkRegistry::Reregister(hdr); }
+void CWalking::UpdateRegistration(game::map::MapPosition pos) { WalkRegistry::UpdateRegistration(hdr, pos); }
 
 /* the vtables: the base class (set while the base destructor detaches) and CWalking itself */
 #define WALK_VTBL_BASE ((void *)0x005F937C)
@@ -595,3 +619,4 @@ void CC_CDECL S4R_CWalking_Register(game::movement::CWalking *self, int pos) { s
 void CC_CDECL S4R_CWalking_Unregister(game::movement::CWalking *self, int pos) { self->Unregister(game::map::MapPosition(pos)); }
 void CC_CDECL S4R_CWalking_UnregisterIfListed(game::movement::CWalking *self) { self->UnregisterIfListed(); }
 void CC_CDECL S4R_CWalking_Reregister(game::movement::CWalking *self) { self->Reregister(); }
+void CC_CDECL S4R_CWalking_UpdateRegistration(game::movement::CWalking *self, int pos) { self->UpdateRegistration(game::map::MapPosition(pos)); }

@@ -14,6 +14,7 @@ struct WalkRegistry {
     static void Unregister(simulation::ObjectProperties &w, game::map::MapPosition pos);
     static void UnregisterIfListed(simulation::ObjectProperties &w);
     static void Reregister(simulation::ObjectProperties &w);
+    static void UpdateRegistration(simulation::ObjectProperties &w, game::map::MapPosition pos);
 };
 
 } /* namespace game::movement */

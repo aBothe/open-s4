@@ -90,7 +90,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CBuildingSiteRole | 5C50E0 | covered (declared, hooked) | game/roles/buildings/CBuildingSiteRole.hpp | 12 |
 | CBuildingSupplyPriority | 5D68D4 | covered (declared, hooked) | game/ecosector/supply/CBuildingSupplyPriority.hpp | 9 |
 | CCarrierRole | 5C6904 | covered (declared, hooked) | game/roles/settlers/CCarrierRole.hpp | 4 |
-| CCart | 5C9B78 | covered (declared, hooked) | game/objects/CCart.hpp | 41 |
+| CCart | 5C9B78 | covered (declared, hooked) | game/objects/CCart.hpp | 48 |
 | CCastleRole | 5C4A94 | covered (declared, hooked) | game/roles/buildings/CCastleRole.hpp | 6 |
 | CCatapult | 5C9D40 | not declared |  | 0 |
 | CCDDrive | 5DA930 | not declared |  | 0 |
@@ -212,7 +212,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CSettlerStatisticInfo | 5D7450 | covered (declared, hooked) | game/info/CSettlerStatisticInfo.hpp | 2 |
 | CShadowHerb | 5C2BA8 | covered (declared, hooked) | game/objects/CShadowHerb.hpp | 2 |
 | CShamanRole | 5C9390 | covered (declared, hooked) | game/roles/settlers/CShamanRole.hpp | 20 |
-| CShip | 5CA4E4 | covered (declared, hooked) | game/objects/CShip.hpp | 7 |
+| CShip | 5CA4E4 | covered (declared, hooked) | game/objects/CShip.hpp | 12 |
 | CSimpleBuildingRole | 5C4EB4 | covered (declared, hooked) | game/roles/buildings/CSimpleBuildingRole.hpp | 10 |
 | CSimpleNet | 6044AC | not declared |  | 0 |
 | CSlaveRole | 5C9504 | covered (declared, hooked) | game/roles/settlers/CSlaveRole.hpp | 19 |
@@ -285,7 +285,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CTradePileRole | 5C4098 | covered (declared, hooked) | game/roles/piles/CTradePileRole.hpp | 16 |
 | CTradingBuildingRole | 5C639C | covered (declared, hooked) | game/roles/buildings/CTradingBuildingRole.hpp | 5 |
 | CTransportpriorityInfo | 5D7480 | covered (declared, hooked) | game/info/CTransportpriorityInfo.hpp | 2 |
-| CTransportShip | 5CA698 | covered (declared, hooked) | game/objects/CTransportShip.hpp | 1 |
+| CTransportShip | 5CA698 | covered (declared, hooked) | game/objects/CTransportShip.hpp | 6 |
 | CTree | 5C2E44 | covered (declared, hooked) | game/objects/CTree.hpp | 2 |
 | CTrojanCatapult | 5CA150 | not declared |  | 0 |
 | CTrojanWarShip | 5CB628 | not declared |  | 0 |
@@ -299,7 +299,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CVehicleProductionInfo | 5D73FC | covered (declared, hooked) | game/info/CVehicleProductionInfo.hpp | 2 |
 | CVikingCatapult | 5C9F48 | not declared |  | 0 |
 | CVikingWarShip | 5CB430 | not declared |  | 0 |
-| CWalking | 5F933C | covered (declared, hooked) | game/movement/CWalking.hpp | 6 |
+| CWalking | 5F933C | covered (declared, hooked) | game/movement/CWalking.hpp | 7 |
 | CWalkingBase | 5F937C | not declared |  | 20 |
 | CWalkingCatapult | 5F9460 | covered (declared, hooked) | game/movement/CWalkingCatapult.hpp | 9 |
 | CWalkingNormal | 5F93C8 | covered (declared, hooked) | game/movement/CWalkingNormal.hpp | 3 |

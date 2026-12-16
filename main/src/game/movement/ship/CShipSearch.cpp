@@ -47,6 +47,17 @@ int CShipSearch::RegisterAndMark(game::map::MapPosition cell)
     return 1;
 }
 
+/* 0x526DC0 */
+bool CShipSearch::RemoveAndRegister(game::map::MapPosition cell)
+{
+    const int removed = RemoveAndRecompute(cell);
+    if (RegisterAndMark(cell))
+        return true;
+    if (removed)
+        RegisterAndMark(cell);
+    return false;
+}
+
 /* 0x525490 */
 int CShipSearch::Search(game::map::MapPosition start, game::map::MapPosition goal, uint8_t *out)
 {
@@ -73,4 +84,8 @@ int CC_CDECL S4R_ShipSearch_RemoveAndRecompute(uint32_t cell)
 int CC_CDECL S4R_ShipSearch_RegisterAndMark(uint32_t cell)
 {
     return game::movement::ship::CShipSearch::RegisterAndMark(game::map::MapPosition(cell));
+}
+int CC_CDECL S4R_ShipSearch_RemoveAndRegister(uint32_t cell)
+{
+    return game::movement::ship::CShipSearch::RemoveAndRegister(game::map::MapPosition(cell)) ? 1 : 0;
 }
