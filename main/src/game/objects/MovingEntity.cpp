@@ -47,15 +47,35 @@ game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_Construct(game::sim
 
 namespace game::simulation {
 
-/* the base record of the object, 0x470B10 (thiscall, one argument: the stream; not rebuilt) */
-#define MOVING_ENTITY_BASE_WRITE_ADDR 0x00470B10u
+/* 0x470B10 (thiscall, one argument: the stream; ret 4): the base part of the moving record. The object's Save
+   (ObjectBase::Save, 0x472720) first, then ' ' 1 ' ', then ' ' value ' ' for the byte +0x24 (frame), the byte +0x25, the
+   words +0x26 (gfxJob), +0x28 and +0x2A (uint16), the dword +0x2C (unsigned), the int +0x30 (the update slot). Then the count of
+   the events (the count of 0x18-byte records, zero without a begin), and each event through its virtual slot 1, from the
+   first to the last. */
+void MovingEntity::WriteBase(msvc6::OStream &stream)
+{
+    ObjectBase::Save(stream);
+    stream << ' ' << 1u << ' ';
+    stream << ' ' << static_cast<int>(frame) << ' ';
+    stream << ' ' << static_cast<int>(byte25) << ' ';
+    stream << ' ' << static_cast<uint16_t>(gfxJob) << ' ';
+    stream << ' ' << static_cast<uint16_t>(previousSectorListId) << ' ';
+    stream << ' ' << static_cast<uint16_t>(nextSectorListId) << ' ';
+    stream << ' ' << dword2C << ' ';
+    stream << ' ' << logicUpdateSlot << ' ';
+    stream << ' ' << events.Size() << ' ';
+    for (CEntityEvent *p = events.first; p != events.last; ++p) {
+        void **vtbl = *reinterpret_cast<void ***>(p);
+        ((void (CC_THISCALL *)(void *, msvc6::OStream *))vtbl[1])(p, &stream);
+    }
+}
 
 /* 0x479EC0 (thiscall, one argument: the stream; ret 4): the base record, then ' ' 1 ' ', then ' ' value ' ' for the heading (the
    signed byte +0x44), the byte +0x45, the action (byte +0x46), the dword +0x4C, and whether the walker +0x54 is set. When it is set,
    the walker writes itself through its virtual slot 0 (CWalking::Dump, the vtable's first entry). */
 void MovingEntity::Write(msvc6::OStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)MOVING_ENTITY_BASE_WRITE_ADDR)(this, &stream);
+    WriteBase(stream);
     stream << ' ' << 1u << ' ';
     stream << ' ' << static_cast<int>(static_cast<int8_t>(heading)) << ' ';
     stream << ' ' << static_cast<int>(stepRemaining) << ' ';
@@ -72,3 +92,6 @@ void MovingEntity::Write(msvc6::OStream &stream)
 
 /* the hook entry (thiscall, one argument; ret 4) */
 void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, msvc6::OStream *stream) { self->Write(*stream); S4R_NO_TAIL_JUMP(); }
+
+/* the hook entry of MovingEntity::WriteBase (0x470B10, thiscall, one argument; ret 4) */
+void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, msvc6::OStream *stream) { self->WriteBase(*stream); S4R_NO_TAIL_JUMP(); }

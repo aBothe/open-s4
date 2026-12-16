@@ -32,6 +32,10 @@ public:
        +0x44), the byte +0x45, the action (byte +0x46), the dword +0x4C, and whether the walker +0x54 is set; the walker's
        virtual slot 0 (CWalking::Dump) writes after the flag when it is set. */
     void Write(msvc6::OStream &stream);
+    /* 0x470B10 (thiscall, one argument: the stream; ret 4): the base part of the moving record, written before Write's fields:
+       ObjectBase::Save, then the frame, the byte +0x25, the words +0x26, +0x28, +0x2A, the dword +0x2C, the update slot +0x30,
+       and the count and the elements of the events list (+0x34) */
+    void WriteBase(msvc6::OStream &stream);
 
     uint8_t frame; /* +0x24: the animation frame of gfxJob (GetSettlerImage / GetAnimalImage) */
     uint8_t   byte25;     /* +0x25 */
@@ -83,5 +87,6 @@ void CC_THISCALL S4R_MovingEntity_SetTaskList(game::simulation::MovingEntity *se
 void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, int unused);
 void CC_THISCALL S4R_MovingEntity_WalkTo(game::simulation::MovingEntity *self, int pos, int flags);
 void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, msvc6::OStream *stream);
+void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, msvc6::OStream *stream);
 
 #endif

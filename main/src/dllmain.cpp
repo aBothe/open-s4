@@ -1302,6 +1302,7 @@ static const hooks::Hook kHooks[] = {
     {0x00459020, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_ISettlerRole_SetCursor, "ISettlerRole::SetCursor"},
     {0x00459000, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ISettlerRole_SetTargetPos, "ISettlerRole::SetTargetPos"},
     {0x00479FD0, {0x8B, 0x54, 0x24, 0x08, 0x8B}, (void *)S4R_MovingEntity_WalkTo, "MovingEntity::WalkTo"},
+    {0x00470B10, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_MovingEntity_WriteBase, "MovingEntity::WriteBase"},
     {0x00479EC0, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_MovingEntity_Write, "MovingEntity::Write"},
     {0x0047A480, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_WriteObjectIds, "game::simulation::WriteObjectIds"},
     {0x00458FE0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_ISettlerRole_SetTarget, "ISettlerRole::SetTarget"},
