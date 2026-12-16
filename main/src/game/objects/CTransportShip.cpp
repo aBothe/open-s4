@@ -174,6 +174,38 @@ bool CC_THISCALL S4R_CTransportShip_HasAnyCount(game::simulation::CTransportShip
     return r;
 }
 
+/* 0x468A60 (thiscall, no arguments; ret 0). See CTransportShip.hpp. The name is a guess. */
+void game::simulation::CTransportShip::DrainAllKeys()
+{
+    for (uint32_t key = 0; key < 0x2B; ++key)
+    {
+        const uint32_t total = SumCountsForKey(key);
+        if (total != 0)
+            ConsumeCountForKey(key, total);
+    }
+    uint8_t *bytes = reinterpret_cast<uint8_t *>(this);
+    *reinterpret_cast<uint32_t *>(bytes + 0x14) &= 0xFFFCFFFFu;
+}
+
+/* 0x468A40 (thiscall, no arguments; ret 0). See CTransportShip.hpp. The name is a guess. */
+void game::simulation::CTransportShip::DrainIfAnyCount()
+{
+    if (HasAnyCount())
+        DrainAllKeys();
+}
+
+void CC_THISCALL S4R_CTransportShip_DrainAllKeys(game::simulation::CTransportShip *self)
+{
+    self->DrainAllKeys();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CTransportShip_DrainIfAnyCount(game::simulation::CTransportShip *self)
+{
+    self->DrainIfAnyCount();
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_THISCALL S4R_CTransportShip_Write(game::simulation::CTransportShip *self, msvc6::OStream *stream)
 {
     self->Write(*stream);
@@ -272,8 +304,6 @@ void CC_THISCALL S4R_CTransportShip_StepTimerAndWalker(game::simulation::CTransp
     S4R_NO_TAIL_JUMP();
 }
 
-/* the flag helper of the transport (not rebuilt): thiscall, no arguments, called at its address as the original does */
-#define TRANSPORT_FLAG_HELPER_468A40 ((void(CC_THISCALL *)(void *))(uintptr_t)0x00468A40u)
 
 /* the object of an id: the table at 0x738A4C has one pointer per id (4 bytes each); an id of 0 gives no object */
 static const uint8_t *TransportObjectOfId(uint32_t id)
@@ -309,7 +339,7 @@ void game::simulation::CTransportShip::DispatchPendingTasks()
     }
     if (self8[0x124] != 0) {
         self8[0x124] = 0;
-        TRANSPORT_FLAG_HELPER_468A40(this);
+        DrainIfAnyCount();
     }
 }
 

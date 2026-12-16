@@ -40,13 +40,21 @@ public:
 
     /* 0x468610 (thiscall, two arguments: the key and the amount; ret 8): takes up to amount from each element whose key matches,
        the count at +4 going down by the taken part; an element whose count reaches 0 gets key 0. The amount left over is returned.
-       When the state word at +0x14 has bit 0x400, virtual slot 37 runs with 1. Called by the flag helper 0x468A60 (not rebuilt).
+       When the state word at +0x14 has bit 0x400, virtual slot 37 runs with 1. Called by DrainAllKeys (0x468A60).
        The name is a guess. */
     uint32_t ConsumeCountForKey(uint32_t key, uint32_t amount);
 
     /* 0x468780 (thiscall, no arguments; returns bool; ret 0): true when any of the eight elements has a nonzero count.
        The flag helper 0x468A40 runs its drain only when this is true. The name is a guess. */
     bool HasAnyCount();
+
+    /* 0x468A60 (thiscall, no arguments; ret 0): for each key from 0 to 0x2A whose SumCountsForKey is nonzero,
+       ConsumeCountForKey(key, sum) runs. Then the bits 0x30000 of the state word at +0x14 are cleared. The name is a guess. */
+    void DrainAllKeys();
+
+    /* 0x468A40 (thiscall, no arguments; ret 0): runs DrainAllKeys when HasAnyCount is true. Called from DispatchPendingTasks
+       when the byte +0x124 was set. The name is a guess. */
+    void DrainIfAnyCount();
 
     /* 0x468D40 (thiscall, no arguments; ret 0; slot 47): the ship's record step. CShip::ApplyCurrentRecord (0x4677B0) runs
        first, then the kind byte at +0x67 is copied to the byte at +0xBC. The name is a guess from the two steps. */
@@ -73,7 +81,7 @@ public:
        an object of kind 8, DispatchTaskKindA runs with that object's pointer (+0x58), the id and 1. When the byte +0xB5 is set, the
        same kind-8 test for the id at +0xA8 runs DispatchTaskKindA, and the test for the id at +0xAC runs DispatchTaskKindB. The
        ids are looked up in the table at 0x738A4C; an id of 0 is skipped. Then, when the byte +0x124 is set, it is cleared and the
-       helper 0x468A40 runs (not rebuilt; called at its address). The name is a guess. */
+       DrainIfAnyCount (0x468A40) runs. The name is a guess. */
     void DispatchPendingTasks();
 };
 
@@ -87,6 +95,8 @@ void CC_THISCALL S4R_CTransportShip_Write(game::simulation::CTransportShip *self
 uint32_t CC_THISCALL S4R_CTransportShip_SumCountsForKey(game::simulation::CTransportShip *self, uint32_t key);
 uint32_t CC_THISCALL S4R_CTransportShip_ConsumeCountForKey(game::simulation::CTransportShip *self, uint32_t key, uint32_t amount);
 bool CC_THISCALL S4R_CTransportShip_HasAnyCount(game::simulation::CTransportShip *self);
+void CC_THISCALL S4R_CTransportShip_DrainAllKeys(game::simulation::CTransportShip *self);
+void CC_THISCALL S4R_CTransportShip_DrainIfAnyCount(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_ApplyCurrentRecordAndCopyKind(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip *self, const game::simulation::CEntityEvent *ev);
 void CC_THISCALL S4R_CTransportShip_StepTimerAndWalker(game::simulation::CTransportShip *self);
