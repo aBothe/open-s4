@@ -41,6 +41,10 @@ const uint32_t kObjectMaxYOffset = 0x0003FE55;
 const uint32_t kObjectProbeSlot = 61;
 /* slot 23: the object's sub-object at +0x58 (its type is not named yet), passed as ecx to the function at 0x437670 */
 const uint32_t kObjectSubObjectOffset = 0x00000058;
+/* slot 24: the object's kind byte (+0xA, 8 for a building-like object), its field14 (+0x14) with the flag 0x04000000 */
+const uint32_t kObjectKindByteOffset = 0x0000000A;
+const uint32_t kObjectField14Offset = 0x00000014;
+const uint32_t kObjectField14FlagDisabled = 0x04000000;
 
 }
 
@@ -397,6 +401,21 @@ uint32_t CEcoManager::Slot61(const void *, int32_t value, uint32_t x, uint32_t y
         return 0;
     const uint32_t cell = (y << 6) + x;
     return *reinterpret_cast<const uint8_t *>(0x007DB3C8 + 42 * cell + static_cast<uint32_t>(value));
+}
+
+/* 0x4F8AA0 (slot 24, thiscall, two stack arguments, the first unused; ret 8): 0 when the object id has no object, when its kind
+   byte (+0xA) is not 8, or when field14 (+0x14) has the flag 0x04000000; else the result of 0x4202D0 on the object (called by
+   address, with the object in ecx as the original does) */
+uint32_t CEcoManager::Slot24(uint32_t, uint32_t id)
+{
+    const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
+    if (object == 0)
+        return 0;
+    if (object[kObjectKindByteOffset] != 8)
+        return 0;
+    if ((*reinterpret_cast<const uint32_t *>(object + kObjectField14Offset) & kObjectField14FlagDisabled) != 0)
+        return 0;
+    return ((uint32_t(CC_THISCALL *)(void *))0x004202D0)(const_cast<uint8_t *>(object));
 }
 
 /* 0x4F8A70 (slot 23, thiscall, two stack arguments, the first unused; ret 8): 0 when the kind word (ObjectBase::word0C) of
@@ -869,6 +888,11 @@ bool CC_THISCALL S4R_CEcoManager_Slot58(CEcoManager *, const void *object, uint3
 uint32_t CC_THISCALL S4R_CEcoManager_Slot61(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y)
 {
     return CEcoManager::Slot61(object, value, x, y);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot24(CEcoManager *, uint32_t unused, uint32_t id)
+{
+    return CEcoManager::Slot24(unused, id);
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot23(CEcoManager *, uint32_t unused, uint32_t id)
