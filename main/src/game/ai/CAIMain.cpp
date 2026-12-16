@@ -457,9 +457,21 @@ void CC_CDECL S4R_CAIMain_SubtractFromPlayerCounter(uint32_t player, uint32_t va
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
 }
 
+void CAIMain::UpdateAroundPosition(int x, int y)
+{
+    UpdateCellNeighbourhood(x >> 4, y >> 4);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 (no tail jump to the static body) */
+}
+
 void CC_CDECL S4R_CAIMain_UpdateCellNeighbourhood(int cellX, int cellY)
 {
     CAIMain::UpdateCellNeighbourhood(cellX, cellY);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
+}
+
+void CC_CDECL S4R_CAIMain_UpdateAroundPosition(int x, int y)
+{
+    CAIMain::UpdateAroundPosition(x, y);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
 }
 
