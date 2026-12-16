@@ -46,6 +46,18 @@ bool CAnimal::ReturnFalse()
     return false;
 }
 
+/* 0x4133D0 (thiscall, one argument, unused; ret 4): virtual slot 8. Does nothing */
+void CAnimal::NoOpSlot8(int unused)
+{
+    (void)unused;
+}
+
+/* 0x4133E0 (thiscall, one argument, unused; ret 4): virtual slot 9. Does nothing */
+void CAnimal::NoOpSlot9(int unused)
+{
+    (void)unused;
+}
+
 }
 }
 
@@ -63,4 +75,16 @@ void CC_THISCALL S4R_CAnimal_SetFlagBit31(game::animals::CAnimal *self, int unus
 uint8_t CC_THISCALL S4R_CAnimal_ReturnFalse(game::animals::CAnimal *self)
 {
     return self->ReturnFalse() ? 1 : 0;
+}
+
+void CC_THISCALL S4R_CAnimal_NoOpSlot8(game::animals::CAnimal *self, int unused)
+{
+    self->NoOpSlot8(unused);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CAnimal_NoOpSlot9(game::animals::CAnimal *self, int unused)
+{
+    self->NoOpSlot9(unused);
+    S4R_NO_TAIL_JUMP();
 }

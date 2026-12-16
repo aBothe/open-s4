@@ -68,6 +68,10 @@ public:
     void PlaySoundAtPosition(int sound);
     /* 0x4133C0 (thiscall, no arguments; ret 0): virtual slot 29. Always false */
     bool ReturnFalse();
+    /* 0x4133D0 (thiscall, one argument, unused; ret 4): virtual slot 8. Does nothing. The name is a guess from the slot. */
+    void NoOpSlot8(int unused);
+    /* 0x4133E0 (thiscall, one argument, unused; ret 4): virtual slot 9. Does nothing. The name is a guess from the slot. */
+    void NoOpSlot9(int unused);
 
     int       field60;    /* +0x60: 0 */
     uint8_t   pad64[4];
@@ -135,6 +139,8 @@ void CC_THISCALL S4R_MovingEntity_ClearByte45(game::simulation::MovingEntity *se
 uint32_t CC_THISCALL S4R_CAnimal_CallObjectUpdateAndGetFlags(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_SetFlagBit31(game::animals::CAnimal *self, int unused);
 uint8_t CC_THISCALL S4R_CAnimal_ReturnFalse(game::animals::CAnimal *self);
+void CC_THISCALL S4R_CAnimal_NoOpSlot8(game::animals::CAnimal *self, int unused);
+void CC_THISCALL S4R_CAnimal_NoOpSlot9(game::animals::CAnimal *self, int unused);
 uint32_t CC_THISCALL S4R_CAnimal_FillRecord(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_LogicUpdate(game::animals::CAnimal *self);
 void CC_THISCALL S4R_CAnimal_UpdateByState(game::animals::CAnimal *self);
