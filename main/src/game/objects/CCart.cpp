@@ -25,8 +25,10 @@
  *   emptied and the flag bits 0xFFFCFFFF of field14 are kept (the same mask as TakeDamage).
  *   CCart::Step (0x460DF0, thiscall, ret 0; virtual slot 36): sets the byte +0xD5 from the cell's eco sector owner (byte +0x20 >> 4),
  *   calls slot 43 and, with field14 bit 0x600, slot 37 with 1; then the kind arms (0x11, 0x1B, others) as CCart.hpp describes. Its
- *   helpers 0x461BE0 and 0x4623A0 stay original (called by address). Checked by the disassembly; no CCart hit in the tests.
+ *   helper 0x461BE0 stays original (called by address); 0x4623A0 is ServeGarrisonPlans. Checked by the disassembly; no CCart hit in the tests.
  *   CCart::ClearStateFlags (0x462C00, virtual slot 44): clears field14 bits 0x4400 (when 0x400 is set) or 0x2000. The name is a guess.
+ *   CCart::ServeGarrisonPlans (0x4623A0, bool, called by Step) and CCart::CreditGarrisonPlan (0x462480, virtual slot 30, two
+ *   arguments, adds to a plan's word3): both work on the garrison plan list, see their comments. Names are guesses.
  *   Checked: the disassembly and the stack check only. The garrison slots are filled by the original (0x462D50, the cart
  *   constructor's caller), so the path is not run by the test missions yet. Not reproduced: the EH frame (handler 0x5B3D88); its
  *   cleanups only store the task vtable (no destructor work), so the rebuilt function has no frame. A null entity (object id 0)
@@ -66,9 +68,8 @@ namespace game::simulation {
 #define CELL_SLOT_INDEX     GAME_VAR(uint16_t *, 0x00681DFC)
 #define ECO_SECTOR_TABLE    GAME_VAR(game::ecosector::CEcoSector **, 0x007798A4)
 
-/* the two helpers of Step (0x461BE0 and 0x4623A0; thiscall, no arguments; not rebuilt yet) */
+/* the helper 0x461BE0 of Step (thiscall, no arguments; not rebuilt yet; it has an SEH frame) */
 #define FUN_00461BE0_CartHelperA ((void (CC_THISCALL *)(void *))0x00461BE0)
-#define FUN_004623A0_CartHelperB ((void (CC_THISCALL *)(void *))0x004623A0)
 
 /* 0x461220 (thiscall, one argument: the amount; ret 4). Virtual slot 8. */
 void CCart::TakeDamage(int amount)
@@ -229,6 +230,65 @@ uint8_t CCart::HasWork() const
     return found;
 }
 
+/* 0x462480 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 30 of 0x5C9B78). The list's first is read once
+   at entry; the count (last - that first) and the element (first + index * 0x14) are re-read at each index, as the original does.
+   The first plan whose word1 is the kind gets the amount added to word3, and the walk ends there. Nothing when no plan matches.
+   The name is a guess. */
+void CCart::CreditGarrisonPlan(uint32_t kind, uint32_t amount)
+{
+    game::garrison::CGarrisonPlan *entry = garrisonPlans.first;
+    if (entry == nullptr)
+        return;
+    for (uint32_t i = 0;; i++) {
+        const int32_t count = static_cast<int32_t>(reinterpret_cast<const uint8_t *>(garrisonPlans.last)
+                                                   - reinterpret_cast<const uint8_t *>(entry)) / 20;
+        if (i >= static_cast<uint32_t>(count))
+            return;
+        game::garrison::CGarrisonPlan *plan = &garrisonPlans.first[i];
+        if (plan->word1 == kind) {
+            plan->word3 += amount;
+            return;
+        }
+    }
+}
+
+/* 0x49C5D0 (thiscall on the sector record; arguments: the object id, then the plan's word1; ret 8, as the caller leaves nothing
+   on the stack). Its meaning is not decoded. */
+#define FUN_0049C5D0_SectorDeliver ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C5D0)
+
+/* 0x4623A0 (thiscall, no arguments; ret 0; returns bool in al). The eco sector of the cart's cell (the tile record's sector, as in
+   Step) gives false when it is 0. Otherwise, for each plan of garrisonPlans in order, while word0 is above word3 the sector record
+   (ECO_SECTOR_TABLE) calls 0x49C5D0 with the object id and word1, then word4 is set to the game tick (dword +0x20 of the object at
+   0xA32A04). The list is re-read for each plan, and the bound word0 - word3 is re-read after each call, as the original does. An
+   empty list gives true. The name is a guess: the meanings of word0 to word4 are not decoded. Called by Step. */
+bool CCart::ServeGarrisonPlans()
+{
+    const uint16_t slot = CELL_SLOT_INDEX[CellIndex()];
+    const uint16_t sector = game::map::TileRecord::At(slot).EcoSector();
+    if (sector == 0)
+        return false;
+    for (uint32_t i = 0;; i++) {
+        game::garrison::CGarrisonPlan *first = garrisonPlans.first;
+        if (first == nullptr)
+            return true;
+        const int32_t count = static_cast<int32_t>(reinterpret_cast<const uint8_t *>(garrisonPlans.last)
+                                                   - reinterpret_cast<const uint8_t *>(first)) / 20;
+        if (i >= static_cast<uint32_t>(count))
+            return true;
+        game::garrison::CGarrisonPlan *plan = &first[i];
+        if (static_cast<int32_t>(plan->word0) > static_cast<int32_t>(plan->word3)) {
+            int32_t done = 0;
+            do {
+                game::ecosector::CEcoSector *record = ECO_SECTOR_TABLE[sector];
+                FUN_0049C5D0_SectorDeliver(record, static_cast<uint32_t>(id), plan->word1);
+                const uint8_t *timeObject = GAME_VAR(uint8_t *, 0x00A32A04);
+                plan->word4 = *reinterpret_cast<const uint32_t *>(timeObject + 0x20);
+                done++;
+            } while (done < static_cast<int32_t>(plan->word0) - static_cast<int32_t>(plan->word3));
+        }
+    }
+}
+
 /* 0x460AF0 (thiscall, no arguments; ret 0): see CCart.hpp. Kinds 0 to 42 in order; for each, the count is read, then chunks of up to
    eight are deposited around the cart's position (the low word x, the high word y) and removed from the slots. */
 void CCart::ReleaseCargo()
@@ -352,7 +412,7 @@ void CCart::Step()
     if (kind == 0x11) {
         if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte] != 0) {
             FUN_00461BE0_CartHelperA(this);
-            FUN_004623A0_CartHelperB(this);
+            ServeGarrisonPlans();
             RegisterLogicUpdate(0x10u);
             return;
         }
@@ -366,7 +426,7 @@ void CCart::Step()
     if (kind == 0x1B) {
         if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte] != 0) {
             FUN_00461BE0_CartHelperA(this);
-            FUN_004623A0_CartHelperB(this);
+            ServeGarrisonPlans();
             RegisterLogicUpdate(0x10u);
         }
         return;
@@ -691,6 +751,19 @@ CC_THISCALL uint8_t S4R_CCart_HasWork(game::simulation::CCart *self)
     const uint8_t result = self->HasWork();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL bool S4R_CCart_ServeGarrisonPlans(game::simulation::CCart *self)
+{
+    const bool result = self->ServeGarrisonPlans();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CCart_CreditGarrisonPlan(game::simulation::CCart *self, uint32_t kind, uint32_t amount)
+{
+    self->CreditGarrisonPlan(kind, amount);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CCart_SetFlag128(game::simulation::CCart *self, uint8_t value)

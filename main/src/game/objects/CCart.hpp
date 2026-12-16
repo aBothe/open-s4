@@ -60,6 +60,11 @@ public:
 
     /* 0x461600 (thiscall, no arguments; ret 0; returns true): ReleaseGarrison, then DepositGarrisonPlans. Its callers are not
        identified yet (the name is a guess). */
+    /* 0x4623A0 (thiscall, no arguments; ret 0; bool in al): serves the garrison plans at the cart's cell. Name is a guess. */
+    bool ServeGarrisonPlans();
+    /* 0x462480 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 30 of 0x5C9B78): adds the amount to word3
+       of the first plan whose word1 is the kind. The name is a guess. */
+    void CreditGarrisonPlan(uint32_t kind, uint32_t amount);
     bool ReleaseGarrisonAndPlans();
 
     /* 0x460AF0 (thiscall, no arguments; ret 0): the cargo is released. For each goods kind (0 to 42) the goods of the kind are
@@ -182,6 +187,8 @@ static_assert(sizeof(CCart) == 0x140, "the cart object is 0x140 bytes");
 void CC_THISCALL S4R_CCart_TakeDamage(game::simulation::CCart *self, int amount);
 void CC_THISCALL S4R_CCart_ReleaseGarrison(game::simulation::CCart *self);
 bool CC_THISCALL S4R_CCart_DepositGarrisonPlans(game::simulation::CCart *self);
+bool CC_THISCALL S4R_CCart_ServeGarrisonPlans(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_CreditGarrisonPlan(game::simulation::CCart *self, uint32_t kind, uint32_t amount);
 bool CC_THISCALL S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ReleaseCargo(game::simulation::CCart *self);
 int CC_THISCALL S4R_CCart_CountGoods(game::simulation::CCart *self, int kind);
