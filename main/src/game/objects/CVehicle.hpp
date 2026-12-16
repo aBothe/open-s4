@@ -155,6 +155,12 @@ public:
        of the argument is stored at +0x65 and returned. */
     int TurnToHeading(int dir);
 
+    /* 0x46A160 (thiscall, one argument: the amount of time; ret 4; a helper of AdvanceMotion, which still calls it by address):
+       the part of the amount that the turn distance (+0x65) has, min(amount, distance), is taken from the distance and moves
+       the turn ring (+0x66) by the same number of steps: forward when bit 0x80 is set (clockwise), backward otherwise. The
+       ring keeps its bit 0x80 and wraps in 16 steps. Returns the amount that is left over. The name is a guess. */
+    uint32_t AdvanceTurn(uint32_t amount);
+
     /* 0x46A280 (thiscall; ret 4): turns toward the object of the id (the table at 0x738A4C, its packed position at +0x18).
        The direction from this vehicle's packed position to the target's is turned to (TurnToHeading), then the speed
        value of the typeData (+0x48) plus the distance goes to the virtual slot 3 of the object at 0xA32A28 + 0x20 (the
@@ -245,6 +251,7 @@ unsigned CC_THISCALL S4R_CVehicle_ClearFlags6E(game::simulation::CVehicle *self,
 bool CC_THISCALL S4R_CVehicle_TestKindAndFlag2000000(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_SetGfxJob(game::simulation::CVehicle *self, unsigned job);
 int CC_THISCALL S4R_CVehicle_TurnToHeading(game::simulation::CVehicle *self, int dir);
+uint32_t CC_THISCALL S4R_CVehicle_AdvanceTurn(game::simulation::CVehicle *self, uint32_t amount);
 void CC_THISCALL S4R_CVehicle_TurnTowardObject(game::simulation::CVehicle *self, int id);
 void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, const uint8_t *rec);
 void CC_THISCALL S4R_CVehicle_StepRecordRing(game::simulation::CVehicle *self);

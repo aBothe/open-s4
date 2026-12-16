@@ -73,6 +73,14 @@ public:
        nibble of the byte at +0x20) is the local player (0x7D2080), shows text message 0x9A7 at the object's own position (+0x18).
        The name is a guess. */
     void UnregisterCellAndClearId(uint32_t pos);
+
+    /* 0x4678C0 (thiscall, one argument: the direction byte; ret 4; CShip vtable slot 54): moves the ship to the neighbour cell
+       in direction arg & 0xF (directions 6 and up only write the byte). The walker (+0x54) must accept the cell through its
+       virtual slots 5 and 6, and CShipSearch::RemoveAndRegister must take the move. On success the cell ids change, the
+       heading turns when it differs, the position is set, the step byte (+0x45) is cleared and the registry is updated at
+       the old position. Every failure writes the argument byte to +0x64; a refused registry move ORs 0x88 first. The name
+       is a guess. */
+    void MoveToNeighbour(uint32_t arg);
 };
 
 }
@@ -89,6 +97,7 @@ void CC_THISCALL S4R_CShip_NoOp38(game::simulation::CShip *self);
 void CC_THISCALL S4R_CShip_HandleEvent(game::simulation::CShip *self, const game::simulation::CEntityEvent *ev);
 void CC_THISCALL S4R_CShip_RegisterCellAndSetId(game::simulation::CShip *self, uint32_t pos);
 void CC_THISCALL S4R_CShip_UnregisterCellAndClearId(game::simulation::CShip *self, uint32_t pos);
+void CC_THISCALL S4R_CShip_MoveToNeighbour(game::simulation::CShip *self, uint32_t arg);
 /* 0x4674E0 (thiscall, one argument: the flags, bit 0 frees the object; ret 4): the deleting destructor */
 game::simulation::CShip *CC_THISCALL S4R_CShip_DeletingDtor(game::simulation::CShip *self, int flags);
 

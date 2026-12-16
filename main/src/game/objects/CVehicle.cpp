@@ -535,6 +535,27 @@ bool game::simulation::CVehicle::TestKindAndFlag2000000()
     return kindOk && (*(uint32_t *)(self + VEHICLE_OFF_STATE) & 0x2000000u) != 0;
 }
 
+/* 0x46A160 (see CVehicle.hpp). The original keeps the argument in its stack slot as a temporary for the bit 0x80; a local holds it here. */
+uint32_t game::simulation::CVehicle::AdvanceTurn(uint32_t amount)
+{
+    const uint8_t oldDistance = turnDistance;
+    const uint32_t part = amount > oldDistance ? oldDistance : amount;
+    const uint8_t oldRing = turnState;
+    const uint8_t clockwise = static_cast<uint8_t>(oldRing & 0x80u);
+    turnDistance = static_cast<uint8_t>(oldDistance - part);
+    const int32_t step = clockwise != 0 ? static_cast<int32_t>(part) : -static_cast<int32_t>(part);
+    const uint8_t ring = static_cast<uint8_t>(((oldRing & 0x7F) + step) & 0xF);
+    turnState = static_cast<uint8_t>(ring | clockwise);
+    return amount - part;
+}
+
+uint32_t CC_THISCALL S4R_CVehicle_AdvanceTurn(game::simulation::CVehicle *self, uint32_t amount)
+{
+    const uint32_t r = self->AdvanceTurn(amount);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 int CC_THISCALL S4R_CVehicle_TurnToHeading(game::simulation::CVehicle *self, int dir)
 {
     int r = self->TurnToHeading(dir);

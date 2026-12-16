@@ -212,7 +212,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CSettlerStatisticInfo | 5D7450 | covered (declared, hooked) | game/info/CSettlerStatisticInfo.hpp | 2 |
 | CShadowHerb | 5C2BA8 | covered (declared, hooked) | game/objects/CShadowHerb.hpp | 2 |
 | CShamanRole | 5C9390 | covered (declared, hooked) | game/roles/settlers/CShamanRole.hpp | 20 |
-| CShip | 5CA4E4 | covered (declared, hooked) | game/objects/CShip.hpp | 12 |
+| CShip | 5CA4E4 | covered (declared, hooked) | game/objects/CShip.hpp | 13 |
 | CSimpleBuildingRole | 5C4EB4 | covered (declared, hooked) | game/roles/buildings/CSimpleBuildingRole.hpp | 10 |
 | CSimpleNet | 6044AC | not declared |  | 0 |
 | CSlaveRole | 5C9504 | covered (declared, hooked) | game/roles/settlers/CSlaveRole.hpp | 19 |
@@ -292,7 +292,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CTutorial | 5D7FBC | not declared |  | 0 |
 | CUnique | 5C2218 | not declared |  | 0 |
 | CUserLogoChunk | 5D9914 | not declared |  | 0 |
-| CVehicle | 5CA9AC | covered (declared, hooked) | game/objects/CVehicle.hpp | 40 |
+| CVehicle | 5CA9AC | covered (declared, hooked) | game/objects/CVehicle.hpp | 41 |
 | CVehicleInfo | 5D7420 | covered (declared, hooked) | game/info/CVehicleInfo.hpp | 2 |
 | CVehicleInfoMgr | 5CB158 | not declared |  | 0 |
 | CVehicleLoadInfo | 5D742C | covered (declared, hooked) | game/info/CVehicleLoadInfo.hpp | 2 |

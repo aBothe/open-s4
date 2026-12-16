@@ -11,6 +11,8 @@
 #include "resources/CGfxManager.hpp"
 #include "game/EntityLoad.hpp"
 #include "game/movement/ship/CShipSearch.hpp"
+#include "game/movement/CWalking.hpp"
+#include "game/movement/WalkRegistry.hpp"
 #include "game/CTextMsgHandler.hpp"
 
 namespace game::simulation {
@@ -338,6 +340,8 @@ void CC_THISCALL S4R_CShip_HandleEvent(game::simulation::CShip *self, const game
 /* the map width in cells (the row stride of the cell index) and the cell's id table (one word per cell, indexed y * width + x) */
 #define SHIP_MAP_WIDTH GAME_VAR(int32_t, 0x006829A8)
 #define SHIP_CELL_IDS  GAME_VAR(uint16_t *, 0x00681E08)
+/* the six packed steps (y << 16 | x) of the directions, read by MoveToNeighbour */
+#define SHIP_STEP_TABLE ((int32_t *)0x005F7FC8)
 
 /* 0x467BC0 (slot 49): see CShip.hpp. The index and the id word are taken before the registration, as the original does. */
 void game::simulation::CShip::RegisterCellAndSetId(uint32_t pos)
@@ -371,6 +375,50 @@ void game::simulation::CShip::UnregisterCellAndClearId(uint32_t pos)
         const int packed = static_cast<int>(this->pos);
         game::CTextMsgHandler::ShowMessageAt(SHIP_REMOVED_TEXT, player, packed & 0xFFFF, packed >> 16);
     }
+}
+
+/* 0x4678C0 (thiscall, one argument; ret 4): see the header. The order of the writes is the original's: the old cell id is
+   cleared, the new one set, the heading turned, the position stored, the step byte cleared (MovingEntity::ClearByte, 0x47A030,
+   sets stepRemaining to 0xFF), then the registry is updated with the old position. */
+void game::simulation::CShip::MoveToNeighbour(uint32_t arg)
+{
+    const int dir = static_cast<int>(arg & 0xFu);
+    if (dir >= 6) {
+        pad64[0] = static_cast<uint8_t>(arg);
+        return;
+    }
+    const game::map::MapPosition oldPos = pos;
+    const unsigned oldCell = this->CellIndex();
+    const int32_t target = SHIP_STEP_TABLE[dir] + static_cast<int32_t>(static_cast<int>(oldPos));
+    const unsigned newCell = static_cast<unsigned>(((target >> 16) * SHIP_MAP_WIDTH) + (target & 0xFFFF));
+
+    game::movement::CWalking *w = walker;
+    if (!((uint8_t(CC_THISCALL *)(void *, int))VFUNC(w, 5))(w, static_cast<int>(newCell))) {
+        pad64[0] = static_cast<uint8_t>(arg);
+        return;
+    }
+    if (!((uint8_t(CC_THISCALL *)(void *, int))VFUNC(w, 6))(w, static_cast<int>(newCell))) {
+        pad64[0] = static_cast<uint8_t>(arg);
+        return;
+    }
+    if (!game::movement::ship::CShipSearch::RemoveAndRegister(game::map::MapPosition(target), oldPos)) {
+        pad64[0] = static_cast<uint8_t>((arg | 0x88u) & 0xFFu);
+        return;
+    }
+    SHIP_CELL_IDS[oldCell] = 0;
+    SHIP_CELL_IDS[newCell] = id;
+    if (dir != static_cast<int8_t>(heading))
+        TurnToHeading(dir);
+    pos = game::map::MapPosition(target);
+    stepRemaining = 0xFF;
+    game::movement::WalkRegistry::UpdateRegistration(hdr, oldPos);
+    pad64[0] = static_cast<uint8_t>(arg);
+}
+
+void CC_THISCALL S4R_CShip_MoveToNeighbour(game::simulation::CShip *self, uint32_t arg)
+{
+    self->MoveToNeighbour(arg);
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CShip_UnregisterCellAndClearId(game::simulation::CShip *self, uint32_t pos)
