@@ -35,6 +35,13 @@ public:
        must be 1, or ThrowInvalidEntityVersion throws; then the three ints at +0xA4, +0xA8 and +0xAC are read. Returns this. The same
        form as CShip::ConstructForLoad. */
     CWheeler *ConstructForLoad(msvc6::IStream &stream);
+
+    /* 0x4637E0 (thiscall, one argument; ret 4): virtual slot 37 of CWheeler 0x5CB800. The body is empty; the argument is ignored.
+       The caller of the slot is not identified. */
+    void Slot37(uint32_t arg);
+
+    /* 0x4637F0 (thiscall, one argument; ret 4): virtual slot 55 of CWheeler 0x5CB800. The body is empty; the argument is ignored. */
+    void Slot55(uint32_t arg);
 };
 
 } // namespace game::simulation
@@ -44,5 +51,7 @@ void *CC_THISCALL S4R_CWheeler_StepAndDraw(game::simulation::CWheeler *self);
 game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_DeletingDestructor(game::simulation::CWheeler *self, unsigned flags);
 void CC_THISCALL S4R_CWheeler_Write(game::simulation::CWheeler *self, msvc6::OStream *stream);
 game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructForLoad(game::simulation::CWheeler *self, msvc6::IStream *stream);
+void CC_THISCALL S4R_CWheeler_Slot37(game::simulation::CWheeler *self, uint32_t arg);
+void CC_THISCALL S4R_CWheeler_Slot55(game::simulation::CWheeler *self, uint32_t arg);
 
 #endif

@@ -1952,6 +1952,8 @@ static const hooks::Hook kHooks[] = {
     {0x0046DF60, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CWheeler_DeletingDestructor, "game::simulation::CWheeler::DeletingDestructor (slot 2)"},
     {0x0046E030, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CWheeler_Write, "game::simulation::CWheeler::Write (slot 1)"},
     {0x0046DF80, {0x6A, 0xFF, 0x68, 0x88, 0x43}, (void *)S4R_CWheeler_ConstructForLoad, "game::simulation::CWheeler::ConstructForLoad"},
+    {0x004637E0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CWheeler_Slot37, "game::simulation::CWheeler::Slot37 (slot 37, 0x4637E0)"},
+    {0x004637F0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CWheeler_Slot55, "game::simulation::CWheeler::Slot55 (slot 55, 0x4637F0)"},
     {0x00462C00, {0x8B, 0x41, 0x14, 0xF6, 0xC4}, (void *)S4R_CCart_ClearStateFlags, "game::simulation::CCart::ClearStateFlags (slot 44)"},
     {0x00462B60, {0x51, 0x53, 0x56, 0x8B, 0xF1}, (void *)S4R_CCart_UpdateStateFlags, "game::simulation::CCart::UpdateStateFlags (slot 43)"},
     {0x00460D70, {0x51, 0x8A, 0x41, 0x20, 0x8B}, (void *)S4R_CCart_DrawSprite, "game::simulation::CCart::DrawSprite (slot 46)"},

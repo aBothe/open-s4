@@ -131,3 +131,27 @@ game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructForLoad(game::simu
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* 0x4637E0 (thiscall, one argument; ret 4): virtual slot 37. The original body is only the return. */
+void game::simulation::CWheeler::Slot37(uint32_t arg)
+{
+    (void)arg;
+}
+
+void CC_THISCALL S4R_CWheeler_Slot37(game::simulation::CWheeler *self, uint32_t arg)
+{
+    self->Slot37(arg);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4637F0 (thiscall, one argument; ret 4): virtual slot 55. The original body is only the return. */
+void game::simulation::CWheeler::Slot55(uint32_t arg)
+{
+    (void)arg;
+}
+
+void CC_THISCALL S4R_CWheeler_Slot55(game::simulation::CWheeler *self, uint32_t arg)
+{
+    self->Slot55(arg);
+    S4R_NO_TAIL_JUMP();
+}
