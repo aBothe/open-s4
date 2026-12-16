@@ -13,6 +13,7 @@ namespace game::ecosector {
 struct CEcoRecord {
     static void CopyFrom(CEcoRecord *dst, const CEcoRecord *src);  /* 0x4FD4B0 (cdecl, 2 args, ret 0): copies src into dst; the inner items of dst are not freed first */
     void ClearItems();                                              /* 0x4F8510 (thiscall, ret 0): deletes the inner items and zeroes the vector pointers */
+    CEcoRecord &Assign(const CEcoRecord &src);                      /* 0x4FCB30 (thiscall, one argument, ret 4, returns this): operator=; copies the fields and the inner items, not field3C */
 
     uint32_t field00[4];                 /* +0x00: not known */
     uint32_t field10[7];                 /* +0x10: not known, copied as a block */
@@ -31,5 +32,6 @@ static_assert(offsetof(CEcoRecord, items) == 0x40, "CEcoRecord::items");
 
 void CC_CDECL S4R_CEcoRecord_CopyFrom(game::ecosector::CEcoRecord *dst, const game::ecosector::CEcoRecord *src);
 void CC_THISCALL S4R_CEcoRecord_ClearItems(game::ecosector::CEcoRecord *self);
+game::ecosector::CEcoRecord *CC_THISCALL S4R_CEcoRecord_Assign(game::ecosector::CEcoRecord *self, const game::ecosector::CEcoRecord *src);
 
 #endif

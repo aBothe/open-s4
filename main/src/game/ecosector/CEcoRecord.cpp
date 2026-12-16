@@ -37,6 +37,22 @@ void CEcoRecord::CopyFrom(CEcoRecord *dst, const CEcoRecord *src)
     dst->items.storageEnd = out;
 }
 
+/* 0x4FCB30 (thiscall, one argument): the original is operator=. The fixed fields are copied (not field3C), then the inner
+   items are assigned as CEcoPairList::Assign does. A self-assignment returns at once. */
+CEcoRecord &CEcoRecord::Assign(const CEcoRecord &src)
+{
+    if (this == &src)
+        return *this;
+    for (int i = 0; i < 4; ++i)
+        field00[i] = src.field00[i];
+    for (int i = 0; i < 7; ++i)
+        field10[i] = src.field10[i];
+    for (int i = 0; i < 4; ++i)
+        field2C[i] = src.field2C[i];
+    items.Assign(src.items);
+    return *this;
+}
+
 /* 0x4F8510 (thiscall, no args): deletes the inner items (even when null) and zeroes the three vector pointers. */
 void CEcoRecord::ClearItems()
 {
@@ -47,6 +63,11 @@ void CEcoRecord::ClearItems()
 }
 
 } /* namespace game::ecosector */
+
+game::ecosector::CEcoRecord *CC_THISCALL S4R_CEcoRecord_Assign(game::ecosector::CEcoRecord *self, const game::ecosector::CEcoRecord *src)
+{
+    return &self->Assign(*src);
+}
 
 void CC_CDECL S4R_CEcoRecord_CopyFrom(game::ecosector::CEcoRecord *dst, const game::ecosector::CEcoRecord *src)
 {
