@@ -80,10 +80,38 @@ OStream &OStream::OutSpace()
     return *this << (char)(' ');
 }
 
+/* 0x460900 (cdecl, ret 0): ' ', the float whose bits are given, ' '. The class of the float (_fpclass of its double, MSVCRT 0x5C178C)
+   decides first: classes 1 and 2 (NaN), 4 (-inf) and 0x200 (+inf) are written as 0. The stream's ios part is found through the
+   vbtable displacement at [vbptr + 4]; the field at +0x10 of it is saved, set to 0x12 for the float, and restored at the end. */
+OStream &OStream::OutFloatBits(uint32_t bits)
+{
+    const double value = static_cast<double>(*reinterpret_cast<const float *>(&bits));
+    const int fpclass = ((int(CC_CDECL *)(double))IAT_PTR(0x005C178C))(value);
+    if (fpclass == 1 || fpclass == 2 || fpclass == 4 || fpclass == 0x200)
+        bits = 0;
+
+    const int displacement = reinterpret_cast<const int *>(*reinterpret_cast<void *const *>(this))[1];
+    int32_t *field = reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(this) + displacement + 0x10);
+    const int32_t saved = *field;
+    *field = 0x12;
+    *this << ' ';
+    ((void *(CC_THISCALL *)(void *, uint32_t))IAT_PTR(0x005C1420))(this, bits);
+    *this << ' ';
+    *field = saved;
+    return *this;
+}
+
 /* istream::read(char *, count) */
 IStream &IStream::InRead(char *p, int n)
 {
     return *(IStream *)((void *(CC_THISCALL *)(void *, char *, int))IAT_PTR(0x005C1590))(this, p, n);
 }
 
+}
+
+/* 0x460900 (cdecl, ret 0): the hook thunk of OStream::OutFloatBits */
+void CC_CDECL S4R_OStream_OutFloatBits(msvc6::OStream *s, uint32_t bits)
+{
+    s->OutFloatBits(bits);
+    S4R_NO_TAIL_JUMP();
 }

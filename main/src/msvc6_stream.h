@@ -59,6 +59,9 @@ public:
     OStream &OutBoolByte(uint32_t v); /* operator<<(bool) with the value pushed as it is (its low byte is the bool) */
     OStream &OutPut(char c);          /* ostream::put(char) */
     OStream &OutSpace();              /* the separator of a field: a space */
+    /* 0x460900 (cdecl, the stream and the float's bits; ret 0): ' ', the float with the bits pushed as they are, ' '. NaN and the infinities
+       (_fpclass 1, 2, 4, 0x200) are written as 0. While the float is written, the field at +0x10 of the ios part is 0x12, then restored. */
+    OStream &OutFloatBits(uint32_t bits);
 };
 
 class IStream {
@@ -67,5 +70,8 @@ public:
 };
 
 }
+
+/* 0x460900 (cdecl): the hook thunk of OStream::OutFloatBits */
+void CC_CDECL S4R_OStream_OutFloatBits(msvc6::OStream *s, uint32_t bits);
 
 #endif

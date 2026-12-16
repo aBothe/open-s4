@@ -182,7 +182,6 @@ static void VehiclePutField(msvc6::OStream &s, uint16_t v) { s << ' ' << v << ' 
 
 #define VEHICLE_BASE_WRITE_MOVING_ADDR 0x00479EC0u /* the MovingEntity record (thiscall, one argument; not rebuilt) */
 #define VEHICLE_LIST_WRITE_ADDR        0x0047A480u /* the list at +0x98 (thiscall, one argument; not rebuilt) */
-#define VEHICLE_FLOAT_WRITE_ADDR       0x00460900u /* writes the float whose bits are the dword: cdecl (stream, bits); not rebuilt */
 #define VEHICLE_GLOBAL_WRITE_BOOL      0x00731EF4u /* the global bool written after the dword at +0x70 */
 
 /* 0x469610 (see CVehicle.hpp) */
@@ -202,8 +201,8 @@ void game::simulation::CVehicle::Write(msvc6::OStream &stream)
     for (int off = 0x78; off <= 0x80; off += 2)
         VehiclePutField(stream, *(uint16_t *)(self + off));
 
-    /* the float has no separators of its own: the space after the word at +0x80 and the one before the byte at +0x45 bracket it */
-    ((void (*)(void *, uint32_t))(uintptr_t)VEHICLE_FLOAT_WRITE_ADDR)(&stream, *(uint32_t *)(self + 0x84));
+    /* the float writes its own separators (' ' float ' ', msvc6::OStream::OutFloatBits) */
+    stream.OutFloatBits(*(uint32_t *)(self + 0x84));
     VehiclePutField(stream, (int)self[0x45]);
 
     /* the CEntityTask list: the count (signed (end - begin) / 0x18, zero without a begin), then each element through its

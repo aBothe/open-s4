@@ -1889,6 +1889,7 @@ static const hooks::Hook kHooks[] = {
     {0x00461B30, {0x57, 0x8B, 0xF9, 0x8B, 0x87}, (void *)S4R_CCart_ApplyObjectA, "game::simulation::CCart::ApplyObjectA"},
     {0x00461930, {0x55, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CCart_Notify, "game::simulation::CCart::Notify"},
     {0x0046AB60, {0x6A, 0xFF, 0x68, 0x08, 0x41}, (void *)S4R_CCart_PostPositionEvent, "game::simulation::CCart::PostPositionEvent"},
+    {0x00460900, {0xD9, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_OStream_OutFloatBits, "msvc6::OStream::OutFloatBits"},
     /* CBuilding (CBuilding.cpp) and the building pool of CBuildingLists (CBuildingLists.cpp) */
     {0x0041EBB0, {0x6A, 0xFF, 0x68, 0x3E, 0x22}, (void *)S4R_CBuilding_Construct, "game::simulation::CBuilding::Construct"},
     {0x0041EFF0, {0x6A, 0xFF, 0x68, 0x96, 0x22}, (void *)S4R_CBuilding_ConstructForLoad, "game::simulation::CBuilding::ConstructForLoad"},
