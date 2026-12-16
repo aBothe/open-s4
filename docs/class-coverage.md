@@ -111,7 +111,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CEcoManager | 5F5264 | covered (declared, hooked) | game/ecosector/CEcoManager.hpp | 78 |
 | CEconomyGameInfo | 5D7498 | covered (declared, hooked) | game/info/CEconomyGameInfo.hpp | 2 |
 | CEcoSector | 5D6BBC | covered (declared, hooked) | game/ecosector/CEcoSector.hpp | 11 |
-| CEffects | 5D6F60 | not declared |  | 0 |
+| CEffects | 5D6F60 | covered (declared, hooked) | game/CEffects.hpp | 2 |
 | CEndStatistic | 5D70BC | covered (declared, hooked) | game/CEndStatistic.hpp | 11 |
 | CEntityEvent | 5C2524 | declared only | game/CEntityEvent.hpp | 0 |
 | CEntityTask | 5C3018 | covered (declared, hooked) | game/CEntityTask.hpp | 2 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 259, declared only 11, not declared 68, of 338 distinct names.
+Totals: covered 260, declared only 11, not declared 67, of 338 distinct names.
