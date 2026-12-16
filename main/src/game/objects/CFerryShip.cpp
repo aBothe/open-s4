@@ -34,3 +34,43 @@ void *CC_THISCALL S4R_CFerryShip_StepAndSetFrame(game::simulation::CFerryShip *s
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x464EE0 (slot 0): mov eax, [0x62C2B8]; ret. The global is the ferry's type id. */
+namespace game::simulation {
+uint32_t CFerryShip::TypeId()
+{
+    return *reinterpret_cast<uint32_t *>(static_cast<uintptr_t>(0x0062C2B8u));
+}
+}
+
+uint32_t CC_THISCALL S4R_CFerryShip_TypeId(game::simulation::CFerryShip *self)
+{
+    auto result = self->TypeId();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x464F10 (thiscall, no arguments; ret): the ferry vtable is stored, the block at +0xB4 is freed (0x5AFEF6, cdecl), the dwords at
+   +0xB4, +0xB8 and +0xBC are cleared, and the ship base destructor 0x467500 runs at the end. The offsets are used raw because the
+   ship's own fields are not decoded yet. */
+namespace game::simulation {
+void CFerryShip::BaseDestructor()
+{
+    using FreeFn = void(CC_CDECL *)(void *);
+    using ShipBaseDtorFn = void(CC_THISCALL *)(void *);
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    *reinterpret_cast<uintptr_t *>(base) = static_cast<uintptr_t>(0x005CA328u);
+    void *const block = *reinterpret_cast<void *const *>(base + 0xB4);
+    reinterpret_cast<FreeFn>(static_cast<uintptr_t>(0x005AFEF6u))(block);
+    *reinterpret_cast<uint32_t *>(base + 0xB4) = 0;
+    *reinterpret_cast<uint32_t *>(base + 0xB8) = 0;
+    *reinterpret_cast<uint32_t *>(base + 0xBC) = 0;
+    reinterpret_cast<ShipBaseDtorFn>(static_cast<uintptr_t>(0x00467500u))(this);
+}
+}
+
+void CC_THISCALL S4R_CFerryShip_BaseDestructor(game::simulation::CFerryShip *self)
+{
+    self->BaseDestructor();
+    S4R_NO_TAIL_JUMP();
+}
