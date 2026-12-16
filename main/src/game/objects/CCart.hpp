@@ -198,6 +198,18 @@ public:
     /* 0x46E7E0 (thiscall, one argument; ret 4). Virtual slot 18 of CCart, the getter of SetValueA8. When the argument is 0 it returns
        the dword at +0xA8; otherwise 0. The name is a guess from the behaviour. */
     int32_t GetValueA8(uint32_t gate) const;
+
+    /* 0x45FA60 (thiscall, one argument, the flags; ret 4). Virtual slot 2 of CCart: the scalar deleting destructor. The destructor body
+       0x45FA90 (the CCart destructor, not rebuilt) runs first, by address. Then, when bit 1 of flags is set, the object is freed through
+       0x4609F0 (cdecl, the pool free list). It returns this. */
+    CCart *DeletingDestructor(unsigned flags);
+
+    /* 0x45FA40 (thiscall, no arguments; ret 0). Virtual slot 38 of CCart. It does nothing. The name is a guess. */
+    void NoOp38();
+    /* 0x45FA20 (thiscall, one argument; ret 4). Virtual slot 45 of CCart. It does nothing. The name is a guess. */
+    void NoOp45(uint32_t arg);
+    /* 0x45FA30 (thiscall, one argument; ret 4). Virtual slot 48 of CCart. It does nothing. The name is a guess. */
+    void NoOp48(uint32_t arg);
     /* 0x461A00 (thiscall, one argument; ret 4): the object id at +0x134 */
     void SetObjectIdB(int32_t id);
     /* 0x461A10 (thiscall, no arguments; ret 0): the object id at +0x134 */
@@ -312,6 +324,10 @@ void CC_THISCALL S4R_CCart_SetFlag12A(game::simulation::CCart *self, uint8_t val
 void CC_THISCALL S4R_CCart_SetObjectIdA(game::simulation::CCart *self, int32_t id);
 int32_t CC_THISCALL S4R_CCart_GetObjectIdA(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_SetValueA8(game::simulation::CCart *self, uint32_t gate, int32_t value);
+game::simulation::CCart *CC_THISCALL S4R_CCart_DeletingDestructor(game::simulation::CCart *self, unsigned flags);
+void CC_THISCALL S4R_CCart_NoOp38(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_NoOp45(game::simulation::CCart *self, uint32_t arg);
+void CC_THISCALL S4R_CCart_NoOp48(game::simulation::CCart *self, uint32_t arg);
 int32_t CC_THISCALL S4R_CCart_GetValueA8(game::simulation::CCart *self, uint32_t gate);
 void CC_THISCALL S4R_CCart_SetObjectIdB(game::simulation::CCart *self, int32_t id);
 int32_t CC_THISCALL S4R_CCart_GetObjectIdB(game::simulation::CCart *self);

@@ -1174,6 +1174,56 @@ CC_THISCALL void S4R_CCart_SetValueA8(game::simulation::CCart *self, uint32_t ga
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x45FA60 (virtual slot 2): the scalar deleting destructor; see CCart.hpp. The bare destructor 0x45FA90 and the cdecl free 0x4609F0
+   are called by address. */
+game::simulation::CCart *game::simulation::CCart::DeletingDestructor(unsigned flags)
+{
+    ((void(CC_THISCALL *)(void *))(uintptr_t)0x0045FA90u)(this);
+    if (flags & 1u)
+        ((void(CC_CDECL *)(void *))(uintptr_t)0x004609F0u)(this);
+    return this;
+}
+
+CC_THISCALL game::simulation::CCart *S4R_CCart_DeletingDestructor(game::simulation::CCart *self, unsigned flags)
+{
+    game::simulation::CCart *r = self->DeletingDestructor(flags);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x45FA40, 0x45FA20 and 0x45FA30 (virtual slots 38, 45 and 48): plain no-ops; see CCart.hpp. */
+void game::simulation::CCart::NoOp38()
+{
+}
+
+void game::simulation::CCart::NoOp45(uint32_t arg)
+{
+    (void)arg;
+}
+
+void game::simulation::CCart::NoOp48(uint32_t arg)
+{
+    (void)arg;
+}
+
+CC_THISCALL void S4R_CCart_NoOp38(game::simulation::CCart *self)
+{
+    self->NoOp38();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_NoOp45(game::simulation::CCart *self, uint32_t arg)
+{
+    self->NoOp45(arg);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_NoOp48(game::simulation::CCart *self, uint32_t arg)
+{
+    self->NoOp48(arg);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x46E7E0 (virtual slot 18): the getter of SetValueA8; see CCart.hpp. */
 int32_t game::simulation::CCart::GetValueA8(uint32_t gate) const
 {
