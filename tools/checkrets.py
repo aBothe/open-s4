@@ -114,6 +114,14 @@ while True:
     if not dbase + dtext.VirtualAddress <= rebuilt < dbase + dtext.VirtualAddress + dtext.Misc_VirtualSize:
         break
     name =dimg[namep - dbase:dimg.index(b'\0', namep - dbase)].decode()
+    # the 5 prologue bytes the table expects must be the bytes the exe has at the hooked address
+    # (a wrong prologue makes the DLL refuse to hook at load time: "unexpected code at ...")
+    # trailing 0x90 is padding for a function shorter than 5 bytes, so only the real prefix is compared
+    expected = bytes(dimg[pos + 4:pos + 9]).rstrip(b'\x90')
+    actual = bytes(eimg[orig - ebase:orig - ebase + 5])
+    if actual[:len(expected)] != expected:
+        print('MISMATCH %06X %-40s prologue expected %s actual %s' % (orig, name, expected.hex(' '), actual.hex(' ')))
+        bad += 1
     o, r = original_rets(orig), rebuilt_rets(rebuilt)
     # a tail jump through a pointer ('jmp', or 'jmp <operand>' in the DLL) is the same case on both sides: the callee decides
     o = {'jmp' if isinstance(x, str) and x.startswith('jmp') else x for x in o}
