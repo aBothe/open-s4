@@ -84,6 +84,11 @@ const uint32_t kObjectChainWordOffset = 0x2A;
 const uint32_t kVectorBeginOffset = 0x4;
 const uint32_t kVectorEndOffset = 0x8;
 const uint32_t kSlot40Insert = 0x0042F6E0;
+/* slot 22: the vtable slot at +0x88 of the object (called with the vtable address as this, the object as the stack argument), and the
+   table of 848-byte records at 0x68D1A0, read at the dword of the record whose index is 83 * result + arg2 */
+const uint32_t kObjectVtableSlot88 = 0x00000088;
+const uint32_t kSlot22Table = 0x0068D1A0;
+const uint32_t kSlot22Stride = 848;
 const uint32_t kObjectField14FlagMask = 0x03000000;
 const uint32_t kObjectWordCOffset = 0x0C;
 const uint32_t kObjectField50Offset = 0x50;
@@ -549,6 +554,18 @@ uint32_t CEcoManager::Slot40(void *object, uint32_t arg2, void *vector)
             break;
     }
     return count;
+}
+
+/* 0x4F8A30 (slot 22, thiscall, two stack arguments: the object and arg2; ret 8): the object's vtable slot at +0x88 gives r; the
+   result is the dword at the start of record 83 * r + arg2 of the table at 0x68D1A0 (848 bytes each) */
+uint32_t CEcoManager::Slot22(void *object, uint32_t arg2)
+{
+    void *const vtableAddress = *reinterpret_cast<void *const *>(object);
+    void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
+    typedef uint32_t(CC_THISCALL * Call)(void *self, void *argument);
+    const uint32_t r = reinterpret_cast<Call>(slots[kObjectVtableSlot88 / 4])(vtableAddress, object);
+    const uint32_t index = 83u * r + arg2;
+    return *reinterpret_cast<const uint32_t *>(kSlot22Table + index * kSlot22Stride);
 }
 
 /* 0x4FAE00 (slot 71, thiscall, one stack argument; ret 4) and 0x4FAE20 (slot 72): see the constants above. The vtable address is
@@ -1150,6 +1167,11 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot36(CEcoManager *, const void *record, u
 uint32_t CC_THISCALL S4R_CEcoManager_Slot40(CEcoManager *self, void *object, uint32_t arg2, void *vector)
 {
     return self->Slot40(object, arg2, vector);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot22(CEcoManager *, void *object, uint32_t arg2)
+{
+    return CEcoManager::Slot22(object, arg2);
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot39(CEcoManager *self, void *object, uint32_t arg2)
