@@ -393,6 +393,7 @@
 #include "util/CStringEngine.hpp"
 #include "util/CStdCargoCounter.hpp"
 #include "game/CMapGeneratorHost.hpp"
+#include "game/roles/CHJBRole.hpp"
 #include "util/Adler32.hpp"
 #include "game/CPlayerGameData.hpp"
 #include "game/CStatisticArchive.hpp"
@@ -2691,6 +2692,8 @@ static const hooks::Hook kHooks[] = {
     {0x00425350, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CMilitaryBuildingRole_Slot14, "CMilitaryBuildingRole::Slot14 (slot 14; 0x425350; shared with CCastleRole)"},
     {0x00425360, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CMilitaryBuildingRole_Slot17, "CMilitaryBuildingRole::Slot17 (slot 17; 0x425360; shared with CCastleRole)"},
     {0x004F16E0, {0xB8, 0x02, 0x00, 0x00, 0x00}, (void *)S4R_CMapGeneratorHost_Slot0, "CMapGeneratorHost::Slot0 (slot 0; 0x4F16E0)"},
+    {0x0044E4A0, {0xB0, 0x01, 0xC3, 0x90, 0x90}, (void *)S4R_CHJBRole_Slot39, "CHJBRole::Slot39 (slot 39; 0x44E4A0)"},
+    {0x0044E490, {0xA1, 0x6C, 0x9C, 0x62, 0x00}, (void *)S4R_CHJBRole_Slot6, "CHJBRole::Slot6 (slot 6; 0x44E490; reads the global 0x629C6C)"},
     {0x00425380, {0xA1, 0xE4, 0x91, 0x62, 0x00}, (void *)S4R_CMilitaryBuildingRole_TypeId, "CMilitaryBuildingRole::TypeId"},
     {0x00425390, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CMilitaryBuildingRole_ScalarDeleting, "CMilitaryBuildingRole::ScalarDeleting"},
     {0x004253B0, {0x51, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CMilitaryBuildingRole_ReleaseBuffers, "CMilitaryBuildingRole::ReleaseBuffers", true},
