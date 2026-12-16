@@ -21,6 +21,17 @@ public:
        rebuilt; called by address). The deleting destructor 0x464EF0 calls it first. */
     void BaseDestructor();
 
+    /* 0x464EF0 (thiscall, one argument: the flags; ret 4): the ferry's deleting destructor. It runs BaseDestructor, then, when bit 0
+       of the flags is set, gives the object to 0x4653A0 (cdecl; the free-list push that the allocator uses), and returns this. */
+    CFerryShip *DeletingDestructor(uint32_t flags);
+
+    /* 0x4667B0 (thiscall, one argument: the key; ret 4; CFerryShip vtable slot 32). Walks the 24-byte entries between the
+       pointers at +0xB4 and +0xB8. The last entry whose dword at +0xC equals the key gets the byte at +0x14 set to 1. If an entry
+       was found, the dword at +0xCC is read; when it is 2 or 0, or the byte at +0x67 is 0x11, 0x466140 (thiscall, not rebuilt)
+       runs, the dword at +0xCC is cleared, and the result is the call's return value. Otherwise the result is the dword at +0xCC.
+       With no entry the result is 0. The result is the leftover eax of the original; its users are not known. */
+    uint32_t MarkEntry(uint32_t key);
+
     /* 0x466E00 (thiscall, no arguments; ret 0): virtual slot 5 of CFerryShip 0x5CA328. Calls the ship step 0x467600 with this,
        then, when the state word at +0x14 has mask 0x200 set, stores the low byte of HealthFrame() at 0x732CAC. Returns 0x732C98
        (the address of a result the caller reads; its name is not known). */
@@ -33,5 +44,7 @@ public:
 void *CC_THISCALL S4R_CFerryShip_StepAndSetFrame(game::simulation::CFerryShip *self);
 uint32_t CC_THISCALL S4R_CFerryShip_TypeId(game::simulation::CFerryShip *self);
 void CC_THISCALL S4R_CFerryShip_BaseDestructor(game::simulation::CFerryShip *self);
+game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_DeletingDestructor(game::simulation::CFerryShip *self, uint32_t flags);
+uint32_t CC_THISCALL S4R_CFerryShip_MarkEntry(game::simulation::CFerryShip *self, uint32_t key);
 
 #endif

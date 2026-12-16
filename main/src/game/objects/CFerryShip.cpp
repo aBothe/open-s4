@@ -74,3 +74,64 @@ void CC_THISCALL S4R_CFerryShip_BaseDestructor(game::simulation::CFerryShip *sel
     self->BaseDestructor();
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x464EF0 (thiscall, one argument: the flags; ret 4): BaseDestructor, then the object goes to 0x4653A0 when bit 0 is set. */
+namespace game::simulation {
+CFerryShip *CFerryShip::DeletingDestructor(uint32_t flags)
+{
+    BaseDestructor();
+    if (flags & 1u) {
+        using FreeListPushFn = void(CC_CDECL *)(void *);
+        reinterpret_cast<FreeListPushFn>(static_cast<uintptr_t>(0x004653A0u))(this);
+    }
+    return this;
+}
+}
+
+game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_DeletingDestructor(game::simulation::CFerryShip *self, uint32_t flags)
+{
+    auto result = self->DeletingDestructor(flags);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4667B0 (thiscall, one argument: the key; ret 4; slot 32): see the header. The entries are 24 bytes, and the count is the byte
+   distance between the two pointers divided by 24, read again on each step as the original does. */
+namespace game::simulation {
+uint32_t CFerryShip::MarkEntry(uint32_t key)
+{
+    using CallFn = uint32_t(CC_THISCALL *)(void *);
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    uint8_t *const begin = *reinterpret_cast<uint8_t *const *>(base + 0xB4);
+    uint8_t *found = nullptr;
+    if (begin != nullptr) {
+        for (int32_t i = 0;; ++i) {
+            uint8_t *const end = *reinterpret_cast<uint8_t *const *>(base + 0xB8);
+            if (i >= static_cast<int32_t>(end - begin) / 24) {
+                break;
+            }
+            uint8_t *const entry = begin + static_cast<uint32_t>(i) * 24u;
+            if (*reinterpret_cast<const uint32_t *>(entry + 0xC) == key) {
+                found = entry;
+            }
+        }
+    }
+    if (found == nullptr) {
+        return 0u;
+    }
+    found[0x14] = 1;
+    uint32_t result = *reinterpret_cast<const uint32_t *>(base + 0xCC);
+    if (result == 2u || result == 0u || base[0x67] == 0x11) {
+        result = reinterpret_cast<CallFn>(static_cast<uintptr_t>(0x00466140u))(this);
+        *reinterpret_cast<uint32_t *>(base + 0xCC) = 0u;
+    }
+    return result;
+}
+}
+
+uint32_t CC_THISCALL S4R_CFerryShip_MarkEntry(game::simulation::CFerryShip *self, uint32_t key)
+{
+    auto result = self->MarkEntry(key);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
