@@ -70,6 +70,14 @@ const uint32_t kObjectVtableSlot80 = 0x00000080;
 const uint32_t kSlot71Helper = 0x004B9610;
 const uint32_t kSlot72Helper = 0x004B9660;
 const uint32_t kSlot7172Object = 0x00795938;
+/* slot 39: the vtable call on the object (+0x80, this = the CEcoManager, as the original leaves ecx), the lookup at 0x426020 on the
+   global object at 0x6E4F80 (thiscall, two stack arguments), the test at 0x4FBBB0 (thiscall on the object, one stack argument), the
+   dword at +0x4 of the object compared with its result, and the word at +0x2A of the chain entry (the next id) */
+const uint32_t kSlot39Lookup = 0x00426020;
+const uint32_t kSlot39Global = 0x006E4F80;
+const uint32_t kSlot39Test = 0x004FBBB0;
+const uint32_t kSlot39CompareOffset = 0x4;
+const uint32_t kObjectChainWordOffset = 0x2A;
 const uint32_t kObjectWordCOffset = 0x0C;
 const uint32_t kObjectField50Offset = 0x50;
 const uint32_t kSlot28VtableOffset = 0x0000006C;
@@ -459,6 +467,45 @@ uint32_t CEcoManager::Slot36(const void *record, uint32_t argument)
     const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(record) + kRecordIndexOffset);
     void *const entry = reinterpret_cast<void *const *>(kEntryPointerTable)[index];
     return ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x0049A960)(entry, argument);
+}
+
+/* the object of kind 8 for an id, or null: Instance()[id] when its kind byte is 8 */
+const uint8_t *CEcoManager::KindEightObject(uint32_t id)
+{
+    const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
+    if (object == 0 || object[kObjectKindByteOffset] != kKindEight)
+        return 0;
+    return object;
+}
+
+/* 0x4F9200 (slot 39, thiscall, two stack arguments: the object and arg2; ret 8): the vtable call on the object (+0x80, with this
+   = this, as the original leaves ecx) gives an index; the lookup at 0x426020 on the global object gives an id, and 0 returns 0.
+   Then the chain of kind-8 objects from that id: each entry is tested by 0x4FBBB0 on the object, and counted when its result equals
+   the object's dword at +0x4; the chain follows the word at +0x2A until it is 0. The object type is not named yet, so the calls
+   stay as the original makes them */
+uint32_t CEcoManager::Slot39(void *object, uint32_t arg2)
+{
+    void *const vtableAddress = *reinterpret_cast<void *const *>(object);
+    void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
+    typedef uint32_t(CC_THISCALL * Virtual)(void *self, void *argument);
+    const uint32_t index = reinterpret_cast<Virtual>(slots[kObjectVtableSlot80 / 4])(static_cast<void *>(this), object);
+    typedef uint32_t(CC_THISCALL * Lookup)(void *self, uint32_t a, uint32_t b);
+    const uint32_t first = reinterpret_cast<Lookup>(kSlot39Lookup)(reinterpret_cast<void *>(kSlot39Global), index, arg2);
+    if (first == 0)
+        return 0;
+    typedef uint32_t(CC_THISCALL * Test)(void *self, const void *entry);
+    const uint8_t *entry = KindEightObject(first);
+    uint32_t count = 0;
+    for (;;) {
+        const uint32_t result = reinterpret_cast<Test>(kSlot39Test)(object, entry);
+        if (result == *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kSlot39CompareOffset))
+            ++count;
+        const uint32_t next = *reinterpret_cast<const uint16_t *>(entry + kObjectChainWordOffset);
+        if (next == 0)
+            break;
+        entry = KindEightObject(next);
+    }
+    return count;
 }
 
 /* 0x4FAE00 (slot 71, thiscall, one stack argument; ret 4) and 0x4FAE20 (slot 72): see the constants above. The vtable address is
@@ -1055,6 +1102,11 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot38(CEcoManager *, const void *record, u
 uint32_t CC_THISCALL S4R_CEcoManager_Slot36(CEcoManager *, const void *record, uint32_t argument)
 {
     return CEcoManager::Slot36(record, argument);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot39(CEcoManager *self, void *object, uint32_t arg2)
+{
+    return self->Slot39(object, arg2);
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot71(CEcoManager *, void *object)
