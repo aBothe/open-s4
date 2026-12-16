@@ -1,0 +1,38 @@
+/* game/objects/ObjectIdList.hpp - a list of object ids: the walker of MovingEntity (this+0x54) and CCart (this+0x98) hold one.
+   Layout: +4 the sentinel node, +8 the count (dword). A node: +0 next, +4 prev, +8 the id (word). The list has no class of its
+   own in the original; the name is a guess from its job. */
+#ifndef S4R_OBJECTIDLIST_HPP
+#define S4R_OBJECTIDLIST_HPP
+
+#include "msvc6.h"
+
+namespace game::simulation {
+
+class ObjectIdList {
+public:
+    struct Node {
+        Node *next;  /* +0 */
+        Node *prev;  /* +4 */
+        uint16_t id; /* +8 */
+    };
+
+    uint32_t unused0; /* +0: not read by the list code */
+    Node *sentinel;   /* +4 */
+    uint32_t count;   /* +8 */
+
+    /* 0x47A2F0 (thiscall, one argument: the id; ret 4): unlinks the first node with the id, frees it (0x5AFEF6, cdecl) and
+       lowers the count. Always returns true (al = 1). */
+    bool RemoveId(uint32_t id);
+
+    /* 0x47A140 (thiscall, one argument: the id; ret 4): RemoveId(id), then virtual slot 17 (+0x44) of the object in the object
+       table at 0x738A4C[id] with two zero arguments. Called by the walker helper 0x46EC70 and by CCart::Step-side code. */
+    void RemoveIdAndNotify(uint32_t id);
+};
+
+}
+
+/* the hook entries (thiscall; ret 4) */
+bool CC_THISCALL S4R_ObjectIdList_RemoveId(game::simulation::ObjectIdList *self, uint32_t id);
+void CC_THISCALL S4R_ObjectIdList_RemoveIdAndNotify(game::simulation::ObjectIdList *self, uint32_t id);
+
+#endif

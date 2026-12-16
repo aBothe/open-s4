@@ -146,6 +146,7 @@
 #include "game/objects/CShip.hpp"
 #include "game/objects/CFerryShip.hpp"
 #include "game/objects/CManakopter.hpp"
+#include "game/objects/ObjectIdList.hpp"
 #include "game/objects/CCart.hpp"
 #include "game/objects/CWheeler.hpp"
 #include "game/map/BlockList.hpp"
@@ -1931,6 +1932,8 @@ static const hooks::Hook kHooks[] = {
     {0x0046F830, {0xA1, 0x50, 0xC6, 0x62, 0x00}, (void *)S4R_CManakopter_TypeId, "game::simulation::CManakopter::TypeId (slot 0)"},
     {0x00470590, {0x33, 0xC0, 0xC3, 0x90, 0x90}, (void *)S4R_CManakopter_ReturnZero, "game::simulation::CManakopter::ReturnZero (slot 5)"},
     {0x0046EC40, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CManakopter_Slot16, "game::simulation::CManakopter::Slot16 (slot 16)"},
+    {0x0047A2F0, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_ObjectIdList_RemoveId, "game::simulation::ObjectIdList::RemoveId"},
+    {0x0047A140, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_ObjectIdList_RemoveIdAndNotify, "game::simulation::ObjectIdList::RemoveIdAndNotify"},
     {0x00461220, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CCart_TakeDamage, "game::simulation::CCart::TakeDamage (slot 8)"},
     {0x00460DF0, {0x56, 0x8B, 0xF1, 0xE8, 0x38}, (void *)S4R_CCart_Step, "game::simulation::CCart::Step (slot 36)"},
     {0x00460C30, {0xA0, 0x02, 0x4C, 0x79, 0x00}, (void *)S4R_CCart_StepAndDraw, "game::simulation::CCart::StepAndDraw (0x460C30)"},
