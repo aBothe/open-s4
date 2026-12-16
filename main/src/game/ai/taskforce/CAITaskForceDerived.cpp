@@ -3,6 +3,7 @@
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIRandomTable.hpp"
 #include "game/ai/taskforce/CAITaskForceDerived.hpp"
+#include "game/ai/taskforce/CAINearbyCounts.hpp"
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
 
 namespace game::ai::taskforce {
@@ -19,15 +20,15 @@ constexpr uint32_t kRecordParam = 0x28;
 constexpr uintptr_t kObjectTable = 0x00738A4C;
 constexpr uint32_t kObjectPosition = 0x18;
 
-/* the fill buffer size and its argument (0x14) that 0x51D380 is called with */
-constexpr uint32_t kFillSize = 0x14;
+/* the radius that 0x51D380 counts the objects in */
+constexpr uint32_t kCountRadius = 0x14;
 
 /* the clock delays: no candidate waits 0x1E ticks; a success waits 0x2D plus a random 0..31 */
 constexpr uint32_t kNoCandidateDelay = 0x1E;
 constexpr uint32_t kSuccessDelay = 0x2D;
 
 /* the helpers that stay unrebuilt, called at their original addresses (the same argument pushes as the original) */
-#define FUN_0051D380_Fill ((void (CC_CDECL *)(void *buf, uint32_t x, uint32_t y, uint32_t size, uint32_t owner))0x0051D380)
+#define FUN_0051D380_Fill ((void (CC_CDECL *)(CAINearbyCounts *out, uint32_t x, uint32_t y, uint32_t radius, uint32_t owner))0x0051D380)
 #define FUN_005081A0_Result ((void (CC_CDECL *)(uint32_t id, int32_t a, int32_t b))0x005081A0)
 
 } /* namespace */
@@ -58,7 +59,7 @@ void CAITaskForceDerived::TimedRetarget() {
     }
 
     /* the candidate loop over the child list: each member is an object id (a word at its start); its position goes to 0x51D380,
-       the member's kind test is slot 12 (the mask and the buffer), and slot 13 is asked with the answer, the position and 0 */
+       the member's kind test is slot 12 (the counts and the mask), and slot 13 is asked with the answer, the position and 0 */
     CAITaskForceMember *child = childHead;
     while (child != nullptr) {
         const uint32_t id = child->id;
@@ -68,10 +69,10 @@ void CAITaskForceDerived::TimedRetarget() {
         const uint32_t x = packed & 0xFFFF;
         const int32_t y = static_cast<int32_t>(packed) >> 16;
 
-        uint8_t fill[kFillSize];
-        FUN_0051D380_Fill(fill, x, static_cast<uint32_t>(y), kFillSize, nibble);
+        CAINearbyCounts counts;
+        FUN_0051D380_Fill(&counts, x, static_cast<uint32_t>(y), kCountRadius, nibble);
 
-        const int32_t first = ((int32_t(CC_THISCALL *)(void *, void *, int32_t))VFUNC(this, 12))(this, fill, mask);
+        const int32_t first = ((int32_t(CC_THISCALL *)(void *, const CAINearbyCounts *, int32_t))VFUNC(this, 12))(this, &counts, mask);
         if (first >= 0) {
             const int32_t second =
                 ((int32_t(CC_THISCALL *)(void *, int32_t, uint32_t, int32_t, int32_t))VFUNC(this, 13))(this, first, x, y, 0);
