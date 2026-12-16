@@ -2749,6 +2749,7 @@ static const hooks::Hook kHooks[] = {
     /* CAISectorAI: Load (slot 5) and Save (slot 6); the sub-objects and the items' own code stays original */
     {0x005101D0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAISectorAI_Load, "sectors::CAISectorAI::Load (slot 5)"},
     {0x00510270, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CAISectorAI_Save, "sectors::CAISectorAI::Save (slot 6)"},
+    {0x005104B0, {0x32, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CAISectorAI_Slot10, "sectors::CAISectorAI::Slot10 (0x5104B0)"},
     {0x005104C0, {0x8B, 0x44, 0x24, 0x14, 0xC7}, (void *)S4R_CAISectorAI_Slot2, "sectors::CAISectorAI::Slot2 (0x5104C0)"},
     {0x00510410, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_CAISectorAI_Slot0, "sectors::CAISectorAI::Slot0 (0x510410)"},
     {0x005101B0, {0x56, 0x8B, 0xF1, 0xE8, 0x38}, (void *)S4R_CAISectorAI_ScalarDtor, "sectors::CAISectorAI::ScalarDtor (0x5101B0)"},

@@ -161,6 +161,19 @@ void CC_STDCALL S4R_CAISectorAI_Save(CAISectorAI *self, io::stream::CMemStream *
     self->Save(*stream);
 }
 
+/* 0x5104B0 (slot 10): the stub returns false (xor al, al; ret 4); the argument is not read */
+bool CAISectorAI::Slot10(uint32_t a)
+{
+    (void)a;
+    return false;
+}
+
+/* 0x5104B0: thunk to CAISectorAI::Slot10 */
+bool CC_THISCALL S4R_CAISectorAI_Slot10(CAISectorAI *self, uint32_t a)
+{
+    return self->Slot10(a);
+}
+
 /* 0x5104C0: thunk to CAISectorAI::Slot2 */
 void CC_THISCALL S4R_CAISectorAI_Slot2(CAISectorAI *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t *out)
 {
