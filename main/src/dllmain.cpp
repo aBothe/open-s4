@@ -1943,6 +1943,8 @@ static const hooks::Hook kHooks[] = {
     {0x0046EC40, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CManakopter_Slot16, "game::simulation::CManakopter::Slot16 (slot 16)"},
     {0x00470570, {0x66, 0x8B, 0x41, 0x50, 0x8B}, (void *)S4R_CManakopter_Slot28, "game::simulation::CManakopter::Slot28 (slot 28, 0x470570)"},
     {0x0046EC60, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CManakopter_NotifyWalkers, "game::simulation::CManakopter::NotifyWalkers (slot 29, 0x46EC60)"},
+    {0x0046F840, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CManakopter_DeletingDestructor, "game::simulation::CManakopter::DeletingDestructor (slot 2, 0x46F840)"},
+    {0x0046E960, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CManakopter_Slot30, "game::simulation::CManakopter::Slot30 (slot 30, 0x46E960)"},
     {0x0047A2F0, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_ObjectIdList_RemoveId, "game::simulation::ObjectIdList::RemoveId"},
     {0x0047A140, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_ObjectIdList_RemoveIdAndNotify, "game::simulation::ObjectIdList::RemoveIdAndNotify"},
     {0x00461220, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CCart_TakeDamage, "game::simulation::CCart::TakeDamage (slot 8)"},

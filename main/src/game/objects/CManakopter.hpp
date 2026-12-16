@@ -28,9 +28,17 @@ public:
        then calls 0x46EC20 (thiscall, one argument, not rebuilt; it adds the object's id to the walker list at +0x54). */
     void Slot28(uint32_t arg);
 
+    /* 0x46F840 (thiscall, one argument, flags; ret 4): virtual slot 2 of CManakopter 0x5CBBE4, the scalar deleting destructor. It
+       runs the base destructor 0x46F860 (CManakopter's base part, with an EH frame; called by address, not rebuilt) on this, and when
+       bit 0 of flags is set it frees the object through 0x5AFEF6 (cdecl). It returns this. The same shape as CWheeler::DeletingDestructor. */
+    CManakopter *DeletingDestructor(unsigned flags);
+
     /* 0x46EC60 (thiscall, one argument; ret 4): virtual slot 29 of CManakopter. Passes the argument to 0x47A240 (thiscall, not
        rebuilt) on the walker list at +0x54, which calls virtual slot 20 of each walker with the argument. The name is a guess. */
     void NotifyWalkers(uint32_t arg);
+
+    /* 0x46E960 (thiscall, one argument; ret 4): virtual slot 30 of CManakopter. The body is empty; the argument is ignored. */
+    void Slot30(uint32_t arg);
 };
 
 }
@@ -40,7 +48,9 @@ CC_THISCALL uint32_t S4R_CManakopter_TypeId(game::simulation::CManakopter *self)
 CC_THISCALL int S4R_CManakopter_ReturnZero(game::simulation::CManakopter *self);
 void CC_THISCALL S4R_CManakopter_Slot16(game::simulation::CManakopter *self, uint32_t arg);
 void CC_THISCALL S4R_CManakopter_Slot28(game::simulation::CManakopter *self, uint32_t arg);
+game::simulation::CManakopter *CC_THISCALL S4R_CManakopter_DeletingDestructor(game::simulation::CManakopter *self, unsigned flags);
 void CC_THISCALL S4R_CManakopter_NotifyWalkers(game::simulation::CManakopter *self, uint32_t arg);
+void CC_THISCALL S4R_CManakopter_Slot30(game::simulation::CManakopter *self, uint32_t arg);
 void CC_THISCALL S4R_CManakopter_TakeDamage(game::simulation::CManakopter *self, int amount);
 
 #endif

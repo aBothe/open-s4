@@ -162,7 +162,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CLogicRingBuffer | 5DC3F0 | not declared |  | 0 |
 | CLookoutTowerRole | 5C4C20 | covered (declared, hooked) | game/roles/buildings/CLookoutTowerRole.hpp | 15 |
 | CMagicSpellSideBarInfo | 5D74B0 | covered (declared, hooked) | game/info/CMagicSpellSideBarInfo.hpp | 2 |
-| CManakopter | 5CBBE4 | covered (declared, hooked) | game/objects/CManakopter.hpp | 6 |
+| CManakopter | 5CBBE4 | covered (declared, hooked) | game/objects/CManakopter.hpp | 8 |
 | CManakopterHallRole | 5C5A6C | covered (declared, hooked) | game/roles/buildings/CManakopterHallRole.hpp | 9 |
 | CMapCheck | 5E894C | not declared |  | 0 |
 | CMapFile | 5C1B40 | covered (declared, hooked) | io/CMapFile.hpp | 6 |

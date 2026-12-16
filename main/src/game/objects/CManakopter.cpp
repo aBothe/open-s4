@@ -76,8 +76,37 @@ void CC_THISCALL S4R_CManakopter_Slot28(game::simulation::CManakopter *self, uin
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x46F840 (thiscall, one argument, flags; ret 4): virtual slot 2, the scalar deleting destructor. The base destructor 0x46F860
+   (not rebuilt, called by address) runs first; bit 0 of flags frees the object with operator delete (0x5AFEF6, cdecl). */
+game::simulation::CManakopter *game::simulation::CManakopter::DeletingDestructor(unsigned flags)
+{
+    ((void (CC_THISCALL *)(void *))0x0046F860u)(this);
+    if (flags & 1u)
+        ((void (CC_CDECL *)(void *))0x005AFEF6u)(this);
+    return this;
+}
+
+game::simulation::CManakopter *CC_THISCALL S4R_CManakopter_DeletingDestructor(game::simulation::CManakopter *self, unsigned flags)
+{
+    game::simulation::CManakopter *r = self->DeletingDestructor(flags);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 /* 0x46EC60 (thiscall, one argument; ret 4): virtual slot 29. The walker list at +0x54 gets the argument through 0x47A240 (not
    rebuilt). */
+/* 0x46E960 (thiscall, one argument; ret 4): virtual slot 30. The original body is only the return. */
+void game::simulation::CManakopter::Slot30(uint32_t arg)
+{
+    (void)arg;
+}
+
+void CC_THISCALL S4R_CManakopter_Slot30(game::simulation::CManakopter *self, uint32_t arg)
+{
+    self->Slot30(arg);
+    S4R_NO_TAIL_JUMP();
+}
+
 void game::simulation::CManakopter::NotifyWalkers(uint32_t arg)
 {
     using ListArgFn = void(CC_THISCALL *)(void *, uint32_t);
