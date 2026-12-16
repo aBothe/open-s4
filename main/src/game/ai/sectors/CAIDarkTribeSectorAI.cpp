@@ -83,8 +83,8 @@ void CAIDarkTribeSectorAI::Save(io::stream::CMemStream &stream)
     stream.WriteTag(kTagEnd);
 }
 
-/* 0x50A140: the RawVector release (thiscall, no argument, ret 0): frees the storage at begin, then zeroes begin, end and the storage end. */
-void CAIDarkTribeSectorAI::RawVector::Release()
+/* 0x50A140: the Entries16 release (thiscall, no argument, ret 0): frees the storage at begin, then zeroes begin, end and the storage end. */
+void CAIDarkTribeSectorAI::Entries16::Release()
 {
     ((void (CC_CDECL *)(void *))0x005AFEF6)(begin);
     begin = nullptr;
@@ -94,7 +94,7 @@ void CAIDarkTribeSectorAI::RawVector::Release()
 
 /* 0x511560: the destructor body (thiscall, no argument, ret 0). The original's SEH frame is not kept, as in CAIPlayerAI::DtorBody.
    The vptr is set first. The part at +0x414 is a pointer: its vtable slot 0 is called with the vtable in ecx and the part as the stack
-   argument, then the pointer is zeroed. The calls after it are the original's, in order: the RawVector at +0x404, 5 sub-objects by
+   argument, then the pointer is zeroed. The calls after it are the original's, in order: the Entries16 at +0x404, 5 sub-objects by
    0x514720 (0x3AC down to 0x26C), 8 by 0x5030F0 (0x240 down to 0x108), then the base body 0x5104F0 last. */
 void CAIDarkTribeSectorAI::DtorBody()
 {
@@ -106,7 +106,7 @@ void CAIDarkTribeSectorAI::DtorBody()
         ((void (CC_THISCALL *)(void *, void *))vtable[0])(vtable, part);
         *reinterpret_cast<uint32_t *>(base + kPart414) = 0;
     }
-    reinterpret_cast<RawVector *>(base + kPart404)->Release();
+    reinterpret_cast<Entries16 *>(base + kPart404)->Release();
     ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart3AC);
     ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart35C);
     ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart30C);
@@ -132,6 +132,41 @@ CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::ScalarDtor(uint32_t flags)
         ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
     }
     return this;
+}
+
+/* the inline push_back of Slot7 (MSVC6 _Insert_n with n = 1 at the end): in place when there is room for one more element, otherwise
+   the storage grows to size + max(size, 1) elements, the old elements are copied, the element is written after them, and the old
+   storage is freed (game_delete). */
+void CAIDarkTribeSectorAI::Entries16::PushBack(const Entry16 &e)
+{
+    if (reinterpret_cast<char *>(cap) - reinterpret_cast<char *>(end) >= 16) {
+        *end = e;
+        end += 1;
+        return;
+    }
+    const int32_t size = begin != nullptr ? static_cast<int32_t>(end - begin) : 0;
+    const int32_t grow = (begin != nullptr && size > 1) ? size : 1;
+    const int32_t newCount = size + grow;
+    Entry16 *buffer = reinterpret_cast<Entry16 *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(static_cast<uint32_t>(newCount) * 16u));
+    for (int32_t i = 0; i < size; ++i) {
+        buffer[i] = begin[i];
+    }
+    buffer[size] = e;
+    ((void (CC_CDECL *)(void *))0x005AFEF6)(begin);
+    cap = buffer + newCount;
+    begin = buffer;
+    end = buffer + (size + 1);
+}
+
+/* 0x511880 (slot 7): the record (four dwords) goes to the end of the vector at +0x10 (through 0x511D70, one element), then to the end
+   of the vector at +0x404 (PushBack). */
+void CAIDarkTribeSectorAI::Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+    const Entry16 record = {a, b, c, d};
+    char *base = reinterpret_cast<char *>(this);
+    Entries16 *own = reinterpret_cast<Entries16 *>(base + kEntries10);
+    ((void (CC_THISCALL *)(void *, Entry16 *, uint32_t, const Entry16 *))0x00511D70)(own, own->end, 1u, &record);
+    reinterpret_cast<Entries16 *>(base + kPart404)->PushBack(record);
 }
 
 } /* namespace game::ai::sectors */
@@ -215,6 +250,14 @@ void CC_STDCALL S4R_CAIDarkTribeSectorAI_Slot1(CAIDarkTribeSectorAI *self)
     __asm__ __volatile__("" ::: "memory");
 }
 
+/* 0x511880 (slot 7, ret 0x10): thunk to CAIDarkTribeSectorAI::Slot7 (thiscall, four stack arguments) */
+void CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot7(CAIDarkTribeSectorAI *self, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+    self->Slot7(a, b, c, d);
+    /* not a tail call: a jump at the end would hide this slot's ret 0x10 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+}
+
 /* 0x511540 (slot 4): thunk to CAIDarkTribeSectorAI::ScalarDtor (thiscall, one stack argument, ret 4) */
 CAIDarkTribeSectorAI *CC_THISCALL S4R_CAIDarkTribeSectorAI_ScalarDtor(CAIDarkTribeSectorAI *self, uint32_t flags)
 {
@@ -224,8 +267,8 @@ CAIDarkTribeSectorAI *CC_THISCALL S4R_CAIDarkTribeSectorAI_ScalarDtor(CAIDarkTri
     return r;
 }
 
-/* 0x50A140: thunk to CAIDarkTribeSectorAI::RawVector::Release (thiscall, no argument, ret 0) */
-void CC_THISCALL S4R_CAIDarkTribeSectorAI_RawVector_Release(CAIDarkTribeSectorAI::RawVector *self)
+/* 0x50A140: thunk to CAIDarkTribeSectorAI::Entries16::Release (thiscall, no argument, ret 0) */
+void CC_THISCALL S4R_CAIDarkTribeSectorAI_Entries16_Release(CAIDarkTribeSectorAI::Entries16 *self)
 {
     self->Release();
     /* not a tail call: a jump at the end would hide this thunk's ret 0 from tools/checkrets.py */
