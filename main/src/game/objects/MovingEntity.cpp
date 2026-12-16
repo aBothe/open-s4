@@ -44,3 +44,31 @@ MovingEntity *MovingEntity::Construct(int id)
 
 /* the hook entry */
 game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_Construct(game::simulation::MovingEntity *self, int id) { return self->Construct(id); }
+
+namespace game::simulation {
+
+/* the base record of the object, 0x470B10 (thiscall, one argument: the stream; not rebuilt) */
+#define MOVING_ENTITY_BASE_WRITE_ADDR 0x00470B10u
+
+/* 0x479EC0 (thiscall, one argument: the stream; ret 4): the base record, then ' ' 1 ' ', then ' ' value ' ' for the heading (the
+   signed byte +0x44), the byte +0x45, the action (byte +0x46), the dword +0x4C, and whether the walker +0x54 is set. When it is set,
+   the walker writes itself through its virtual slot 0 (CWalking::Dump, the vtable's first entry). */
+void MovingEntity::Write(msvc6::OStream &stream)
+{
+    ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)MOVING_ENTITY_BASE_WRITE_ADDR)(this, &stream);
+    stream << ' ' << 1u << ' ';
+    stream << ' ' << static_cast<int>(static_cast<int8_t>(heading)) << ' ';
+    stream << ' ' << static_cast<int>(stepRemaining) << ' ';
+    stream << ' ' << static_cast<int>(static_cast<uint8_t>(action)) << ' ';
+    stream << ' ' << dword4C << ' ';
+    stream << ' ' << (walker != nullptr) << ' ';
+    if (walker != nullptr) {
+        void **vtbl = *reinterpret_cast<void ***>(walker);
+        ((void (CC_THISCALL *)(void *, msvc6::OStream *))vtbl[0])(walker, &stream);
+    }
+}
+
+}
+
+/* the hook entry (thiscall, one argument; ret 4) */
+void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, msvc6::OStream *stream) { self->Write(*stream); S4R_NO_TAIL_JUMP(); }

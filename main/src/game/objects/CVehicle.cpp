@@ -180,7 +180,6 @@ static void VehiclePutField(msvc6::OStream &s, unsigned v) { s << ' ' << v << ' 
 static void VehiclePutField(msvc6::OStream &s, bool v) { s << ' ' << v << ' '; }
 static void VehiclePutField(msvc6::OStream &s, uint16_t v) { s << ' ' << v << ' '; }
 
-#define VEHICLE_BASE_WRITE_MOVING_ADDR 0x00479EC0u /* the MovingEntity record (thiscall, one argument; not rebuilt) */
 #define VEHICLE_LIST_WRITE_ADDR        0x0047A480u /* the list at +0x98 (thiscall, one argument; not rebuilt) */
 #define VEHICLE_GLOBAL_WRITE_BOOL      0x00731EF4u /* the global bool written after the dword at +0x70 */
 
@@ -188,7 +187,7 @@ static void VehiclePutField(msvc6::OStream &s, uint16_t v) { s << ' ' << v << ' 
 void game::simulation::CVehicle::Write(msvc6::OStream &stream)
 {
     uint8_t *self = (uint8_t *)this;
-    ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)VEHICLE_BASE_WRITE_MOVING_ADDR)(this, &stream);
+    MovingEntity::Write(stream);
     ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)VEHICLE_LIST_WRITE_ADDR)(self + VEHICLE_OFF_LIST, &stream);
 
     VehiclePutField(stream, 2u);

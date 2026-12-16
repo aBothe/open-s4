@@ -4,6 +4,7 @@
 #define S4R_MOVINGENTITY_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/map/Heading.hpp"
@@ -26,6 +27,11 @@ public:
     void NoOp4d(int unused);                            /* 0x40D740, slot 27 (HandleEvent: the default takes the event and does nothing) */
     /* 0x479FD0 (thiscall, two arguments: pos, flags; ret 8): the goal of the walker at +0x54, through its virtual slot 2 */
     void WalkTo(int pos, int flags);
+    /* 0x479EC0 (thiscall, one argument: the stream; ret 4; slot 1 of the vtable, the object's Save): the moving record.
+       The base record (0x470B10, not rebuilt) first, then ' ' 1 ' ', then the fields as ' ' value ' ': the heading (signed byte
+       +0x44), the byte +0x45, the action (byte +0x46), the dword +0x4C, and whether the walker +0x54 is set; the walker's
+       virtual slot 0 (CWalking::Dump) writes after the flag when it is set. */
+    void Write(msvc6::OStream &stream);
 
     uint8_t frame; /* +0x24: the animation frame of gfxJob (GetSettlerImage / GetAnimalImage) */
     uint8_t   byte25;     /* +0x25 */
@@ -40,7 +46,8 @@ public:
     game::map::Heading heading; /* +0x44: where the entity faces (the cart unloads by it) */
     uint8_t stepRemaining; /* +0x45: the part of the step from the previous cell still to go, 0xFF to 0 */
     game::EntityAction action; /* +0x46: what it is doing */
-    uint8_t   pad47[0x50 - 0x47];
+    uint8_t   pad47[0x4C - 0x47];
+    int32_t   dword4C;    /* +0x4C: written by Write as the fourth field */
     uint8_t   byte50;     /* +0x50 */
     uint8_t   pad51[0x54 - 0x51];
     game::movement::CWalking *walker; /* +0x54: the walker of the entity */
@@ -60,6 +67,7 @@ static_assert(offsetof(MovingEntity, action) == 0x46, "action");
 static_assert(offsetof(MovingEntity, previousSectorListId) == 0x28, "previousSectorListId: the sector list's previous id");
 static_assert(offsetof(MovingEntity, nextSectorListId) == 0x2A, "nextSectorListId: the sector list's next id");
 static_assert(offsetof(MovingEntity, heading) == 0x44, "heading");
+static_assert(offsetof(MovingEntity, dword4C) == 0x4C, "dword4C");
 static_assert(offsetof(MovingEntity, byte50) == 0x50, "byte50");
 static_assert(offsetof(MovingEntity, walker) == 0x54, "walker");
 static_assert(offsetof(MovingEntity, taskList) == 0x58, "taskList");
@@ -74,5 +82,6 @@ game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_ScalarDeleting(game
 void CC_THISCALL S4R_MovingEntity_SetTaskList(game::simulation::MovingEntity *self, game::simulation::EntityTaskList *list, int unused);
 void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, int unused);
 void CC_THISCALL S4R_MovingEntity_WalkTo(game::simulation::MovingEntity *self, int pos, int flags);
+void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, msvc6::OStream *stream);
 
 #endif
