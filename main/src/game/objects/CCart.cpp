@@ -73,8 +73,8 @@ namespace game::simulation {
 /* the helper 0x461BE0 of Step (thiscall, no arguments; not rebuilt yet; it has an SEH frame) */
 #define FUN_00461BE0_CartHelperA ((void (CC_THISCALL *)(void *))0x00461BE0)
 
-/* the helper 0x46AA40 of ReleaseGarrisonSlotAndNotify (thiscall, one argument; ret 4; not rebuilt yet) */
-#define FUN_0046AA40_Stub ((void (CC_THISCALL *)(void *, uint32_t))0x0046AA40)
+/* the helper 0x46AB40 of NotifyObjectReleased (thiscall, one argument; ret 4; not rebuilt yet) */
+#define FUN_0046AB40_Stub ((void (CC_THISCALL *)(void *, uint32_t))0x0046AB40)
 
 
 /* 0x461220 (thiscall, one argument: the amount; ret 4). Virtual slot 8. */
@@ -665,7 +665,14 @@ void CCart::ClearStateFlags()
 void CCart::ReleaseGarrisonSlotAndNotify(uint32_t id)
 {
     ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 31))(this, id);
-    FUN_0046AA40_Stub(this, id);
+    NotifyObjectReleased(id);
+}
+
+/* 0x46AA40 (thiscall, one argument: the object id; ret 4): see CCart.hpp. */
+void CCart::NotifyObjectReleased(uint32_t id)
+{
+    FUN_0046AB40_Stub(this, id);
+    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 48))(this, id);
 }
 
 /* 0x4615C0 (thiscall, no arguments; returns bool): see CCart.hpp. */
@@ -677,6 +684,32 @@ bool CCart::CountersWithinLimits()
     if (static_cast<int32_t>(counterD0) < limit)
         return false;
     return planByteD6 >= padD7[0];
+}
+
+/* 0x460A30 (thiscall, no arguments; ret 0): virtual slot 47 of CCart; see CCart.hpp. The record read for kind 7 has no null check,
+   as in the original: index 0 gives a null record there. */
+void CCart::ApplyCurrentRecord()
+{
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    const uint8_t index = self[0x6C];
+    const uint8_t *rec = nullptr;
+    if (index != 0)
+        rec = *reinterpret_cast<uint8_t *const *>(self + 0x8C) + 24u * index - 24u;
+    ApplyRecord(rec);
+    if (kindByte == 7) {
+        const uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(*reinterpret_cast<const int16_t *>(rec + 0xC)));
+        const uint32_t x = static_cast<uint32_t>(static_cast<int32_t>(*reinterpret_cast<const int16_t *>(rec + 0xA)));
+        const int32_t pos = static_cast<int32_t>((y << 16) + x);
+        if (!CountersWithinLimits()) {
+            kindByte = 0x11;
+        } else {
+            kindByte = static_cast<const uint8_t *>(typeData)[0x24];
+            ((void (CC_THISCALL *)(void *, int32_t, uint32_t))VFUNC(walker, 2))(walker, pos, 0u);
+        }
+    } else if (kindByte != 0x11) {
+        ApplyRecord(nullptr);
+    }
+    ((void (CC_THISCALL *)(void *))VFUNC(this, 36))(this);
 }
 
 /* 0x462B60 (thiscall, no arguments; ret 0): see CCart.hpp. */
@@ -1230,5 +1263,17 @@ CC_THISCALL bool S4R_CCart_CountersWithinLimits(game::simulation::CCart *self)
 CC_THISCALL void S4R_CCart_ReleaseGarrisonSlotAndNotify(game::simulation::CCart *self, uint32_t id)
 {
     self->ReleaseGarrisonSlotAndNotify(id);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_ApplyCurrentRecord(game::simulation::CCart *self)
+{
+    self->ApplyCurrentRecord();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_NotifyObjectReleased(game::simulation::CCart *self, uint32_t id)
+{
+    self->NotifyObjectReleased(id);
     S4R_NO_TAIL_JUMP();
 }

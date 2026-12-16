@@ -54,8 +54,19 @@ public:
     bool CountersWithinLimits();
 
     /* 0x461FF0 (thiscall, one argument: the object id; ret 4). Calls virtual slot 31 (ReleaseGarrisonSlot, rebuilt) with the id, then
-       0x46AA40 (not rebuilt, called by address) with the id. The name is a guess. */
+       NotifyObjectReleased (0x46AA40, rebuilt) with the id. The name is a guess. */
     void ReleaseGarrisonSlotAndNotify(uint32_t id);
+
+    /* 0x460A30 (thiscall, no arguments; ret 0): virtual slot 47 of CCart. Applies the current record (the entry before the index byte
+       +0x6C in the table at +0x8C, or null at index 0) through ApplyRecord. For kind 7 it checks the record's position (y at +0xC,
+       x at +0xA) with CountersWithinLimits: when that passes, the kind becomes the byte +0x24 of the type data and the walker's
+       slot 2 gets the position and 0; otherwise the kind becomes 0x11. Every kind except 0x11 and 7 applies a null record first.
+       Virtual slot 36 (the step) runs last. The name is a guess. */
+    void ApplyCurrentRecord();
+
+    /* 0x46AA40 (thiscall, one argument: the object id; ret 4). Calls the helper 0x46AB40 (not rebuilt, called by address: the id goes to
+       the list at +0x98 through 0x47A140) with the id, then virtual slot 48 (+0xC0) with the id. The name is a guess. */
+    void NotifyObjectReleased(uint32_t id);
 
     /* 0x461220 (thiscall, one argument: the amount; ret 4). Virtual slot 8 of CCart. */
     void TakeDamage(int amount);
@@ -292,5 +303,7 @@ void CC_THISCALL S4R_CCart_ClearStateFlags(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_UpdateStateFlags(game::simulation::CCart *self);
 bool CC_THISCALL S4R_CCart_CountersWithinLimits(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ReleaseGarrisonSlotAndNotify(game::simulation::CCart *self, uint32_t id);
+void CC_THISCALL S4R_CCart_ApplyCurrentRecord(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_NotifyObjectReleased(game::simulation::CCart *self, uint32_t id);
 
 #endif

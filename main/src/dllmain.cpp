@@ -1883,6 +1883,8 @@ static const hooks::Hook kHooks[] = {
     {0x00460DF0, {0x56, 0x8B, 0xF1, 0xE8, 0x38}, (void *)S4R_CCart_Step, "game::simulation::CCart::Step (slot 36)"},
     {0x00462C00, {0x8B, 0x41, 0x14, 0xF6, 0xC4}, (void *)S4R_CCart_ClearStateFlags, "game::simulation::CCart::ClearStateFlags (slot 44)"},
     {0x00462B60, {0x51, 0x53, 0x56, 0x8B, 0xF1}, (void *)S4R_CCart_UpdateStateFlags, "game::simulation::CCart::UpdateStateFlags (slot 43)"},
+    {0x0046AA40, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CCart_NotifyObjectReleased, "game::simulation::CCart::NotifyObjectReleased (0x46AA40)"},
+    {0x00460A30, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CCart_ApplyCurrentRecord, "game::simulation::CCart::ApplyCurrentRecord (slot 47)"},
     {0x004615C0, {0x8A, 0x81, 0xD4, 0x00, 0x00}, (void *)S4R_CCart_CountersWithinLimits, "game::simulation::CCart::CountersWithinLimits (0x4615C0)"},
     {0x00461FF0, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CCart_ReleaseGarrisonSlotAndNotify, "game::simulation::CCart::ReleaseGarrisonSlotAndNotify (0x461FF0)"},
     {0x00462140, {0x6A, 0xFF, 0x68, 0x88, 0x3D}, (void *)S4R_CCart_ReleaseGarrison, "game::simulation::CCart::ReleaseGarrison", true},
