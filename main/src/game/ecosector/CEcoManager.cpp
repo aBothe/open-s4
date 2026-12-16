@@ -100,6 +100,10 @@ const uint32_t kSlot7TableOffset = 0x10;
 const uint32_t kSlot7Search = 0x004FE4E0;
 const uint32_t kSlot7Insert = 0x004FC7E0;
 const int32_t kSlot7RecordSize = 76;
+/* slot 43: the object's vtable slots at +0xC4 (stdcall test of a cell) and +0xEC (thiscall with the vtable as this, and the object,
+   the kind and the block cell as stack arguments) */
+const uint32_t kObjectVtableSlotC4 = 0x000000C4;
+const uint32_t kObjectVtableSlotEC = 0x000000EC;
 const uint32_t kObjectField14FlagMask = 0x03000000;
 const uint32_t kObjectWordCOffset = 0x0C;
 const uint32_t kObjectField50Offset = 0x50;
@@ -565,6 +569,59 @@ uint32_t CEcoManager::Slot40(void *object, uint32_t arg2, void *vector)
             break;
     }
     return count;
+}
+
+/* 0x4F93F0 (slot 43, stdcall, six stack arguments: the object, the kind, the cell x and y, and two output pointers; ret 0x18). The
+   cell values are scaled by 16, and both scaled values must be below the map width (kMapWidth, unsigned); otherwise it returns 0.
+   Then a 16 x 16 block from there is walked. For each block cell, with d = 1 for kind 0x70, 2 for kind 0x60 and 0 otherwise, the
+   coordinates (x + d, y + d) are tested by the object's vtable slot at +0xC4 and then by its slot at +0xEC, and both must accept. The
+   block loop stops inside a row when the block x passes the map width, and altogether when the block y does. The accepted sums give
+   the outputs as means (sum / count) when count is not zero, and the result is true then, false otherwise */
+uint8_t CEcoManager::Slot43(void *object, uint32_t kind, uint32_t cellX, uint32_t cellY, int32_t *outX, int32_t *outY)
+{
+    const uint32_t widthBits = *reinterpret_cast<const uint32_t *>(kMapWidth);
+    const uint32_t baseX = cellX << 4;
+    const uint32_t baseY = cellY << 4;
+    if (!(baseY < widthBits && baseX < widthBits))
+        return 0;
+    const int32_t width = static_cast<int32_t>(widthBits);
+    const int32_t startX = static_cast<int32_t>(baseX);
+    const int32_t startY = static_cast<int32_t>(baseY);
+    const int32_t d = kind == 0x70 ? 1 : (kind == 0x60 ? 2 : 0);
+    void *const vtable = *reinterpret_cast<void *const *>(object);
+    void *const *const slots = reinterpret_cast<void *const *>(vtable);
+    typedef uint8_t(CC_STDCALL * Accept)(void *object, int32_t x, int32_t y);
+    typedef uint32_t(CC_THISCALL * Confirm)(void *self, void *object, uint32_t kind, int32_t x, int32_t y);
+    int32_t count = 0;
+    int32_t sumX = 0;
+    int32_t sumY = 0;
+    bool stop = false;
+    for (int32_t j = 0; j < 16 && !stop; ++j) {
+        for (int32_t i = 0; i < 16; ++i) {
+            const int32_t px = startX + i;
+            if (px > width)
+                break;
+            const int32_t py = startY + j;
+            if (py > width) {
+                stop = true;
+                break;
+            }
+            const int32_t x = px + d;
+            const int32_t y = py + d;
+            if (reinterpret_cast<Accept>(slots[kObjectVtableSlotC4 / 4])(object, x, y) == 0)
+                continue;
+            if (reinterpret_cast<Confirm>(slots[kObjectVtableSlotEC / 4])(vtable, object, kind, px, py) == 0)
+                continue;
+            ++count;
+            sumX += x;
+            sumY += y;
+        }
+    }
+    if (count == 0)
+        return 0;
+    *outX = sumX / count;
+    *outY = sumY / count;
+    return 1;
 }
 
 /* 0x4F7E00 (slot 7, stdcall, five arguments: the manager, the table index, the centre (x, y, a flag at +8 and a mode at +0xC), the
@@ -1242,6 +1299,11 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot36(CEcoManager *, const void *record, u
 uint32_t CC_THISCALL S4R_CEcoManager_Slot40(CEcoManager *self, void *object, uint32_t arg2, void *vector)
 {
     return self->Slot40(object, arg2, vector);
+}
+
+uint8_t CC_STDCALL S4R_CEcoManager_Slot43(void *object, uint32_t kind, uint32_t cellX, uint32_t cellY, int32_t *outX, int32_t *outY)
+{
+    return CEcoManager::Slot43(object, kind, cellX, cellY, outX, outY);
 }
 
 uint32_t CC_STDCALL S4R_CEcoManager_Slot7(void *manager, uint32_t index, const void *centre, void *vector, uint32_t radius)
