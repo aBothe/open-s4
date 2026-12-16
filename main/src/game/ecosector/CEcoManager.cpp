@@ -239,6 +239,24 @@ int32_t CEcoManager::Lookup48(const void *object)
     return *reinterpret_cast<const int32_t *>(kLookupTable48 + index * 48u);
 }
 
+/* 0x4F85F0 (slot 9, ret 0x10): when x and y are both below the map width (unsigned), the object's vtable slot 0x80 is called
+   as in slot 34 (the vtable pointer as this, the object as the one stack argument; slot 0x80 is Field8Of, 0x4FBB60, ret 4), and
+   the result goes with x, y and the player to the building-list helper 0x427610 (thiscall on the object at 0x6E4F80 with five
+   stack arguments, ret 0x14; called by address, not rebuilt). The arguments reach it in the order x, y, the result, the player
+   and a zero word, which the original pushes this way. The slot returns whether that helper's result is above zero (setg). */
+bool CEcoManager::Slot9(void *object, uint32_t player, uint32_t x, uint32_t y)
+{
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(kMapWidth);
+    if (x >= width || y >= width)
+        return false;
+    void *vptr = *reinterpret_cast<void *const *>(object);
+    void *const slot = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x80);
+    const int32_t value = reinterpret_cast<int32_t (CC_THISCALL *)(void *, void *)>(slot)(vptr, object);
+    const int32_t result = reinterpret_cast<int32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, int32_t, uint32_t, uint32_t)>(0x00427610)(
+        reinterpret_cast<void *>(0x006E4F80), x, y, value, player, 0);
+    return result > 0;
+}
+
 /* 0x4F8640 (slot 10, stdcall, ret 0x14): the object's vtable slot 0x88 is called as in slot 31 (the vtable pointer as this, the
    object as the stack argument) and its result t indexes two entries: B1 = Index(t, arg2) and B2 = Index(t, arg4), where Index
    is the thiscall 0x4F7130 on the singleton that 0x4F70D0 returns. The singleton is fetched before each lookup, as the original
@@ -488,6 +506,11 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot0(CEcoManager *, uint32_t)
 int32_t CC_THISCALL S4R_CEcoManager_Slot32(CEcoManager *, const game::ecosector::CEcoEntry *entry)
 {
     return CEcoManager::Field8Of(entry);
+}
+
+bool CC_THISCALL S4R_CEcoManager_Slot9(CEcoManager *, void *object, uint32_t player, uint32_t x, uint32_t y)
+{
+    return CEcoManager::Slot9(object, player, x, y);
 }
 
 bool CC_THISCALL S4R_CEcoManager_Slot10(CEcoManager *, void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2)
