@@ -20,9 +20,51 @@ const char *CStringEngineEx::Lookup(int32_t index)
     return entry;
 }
 
+/* 0x4F5030 (thiscall, no arguments; ret): the destructor body. The strings are freed with the CRT free at 0x5AFEF6 (cdecl, one
+   argument), the table last. The vtable ends as the CStringEngine base (0x5F4DAC) in both cases. */
+void CStringEngineEx::DtorBody()
+{
+    vtable = static_cast<uintptr_t>(0x005F4DA0u);
+    if (table != nullptr) {
+        for (int32_t i = 0; i < 0xEFC; ++i) {
+            if (table[i] != nullptr) {
+                ((void (CC_CDECL *)(void *))0x005AFEF6)(const_cast<char *>(table[i]));
+                table[i] = nullptr;
+            }
+        }
+        ((void (CC_CDECL *)(void *))0x005AFEF6)(table);
+        table = nullptr;
+    }
+    vtable = static_cast<uintptr_t>(0x005F4DACu);
+}
+
 const char *CC_THISCALL S4R_CStringEngineEx_Lookup(CStringEngineEx *self, int32_t index)
 {
     const char *result = self->Lookup(index);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+void CC_THISCALL S4R_CStringEngineEx_DtorBody(CStringEngineEx *self)
+{
+    self->DtorBody();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4F5010 (thiscall, one argument: the flags; ret 4): the body runs first; the object is freed when bit 0 of the flags is set. */
+CStringEngineEx *CStringEngineEx::DeletingDestructor(uint32_t flags)
+{
+    DtorBody();
+    if ((flags & 1u) != 0u) {
+        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+    }
+    return this;
+}
+
+CStringEngineEx *CC_THISCALL S4R_CStringEngineEx_DeletingDestructor(CStringEngineEx *self, uint32_t flags)
+{
+    CStringEngineEx *r = self->DeletingDestructor(flags);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
 }

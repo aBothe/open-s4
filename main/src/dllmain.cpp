@@ -1997,6 +1997,8 @@ static const hooks::Hook kHooks[] = {
     {0x0046E400, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CCart_ApplyDirection, "game::simulation::CCart::ApplyDirection (slot 54; 0x46E400)"},
     {0x0046E100, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CCart_HandleObjectReached, "game::simulation::CCart::HandleObjectReached (slot 56; 0x46E100)"},
     {0x004F5620, {0x8B, 0x41, 0x04, 0x85, 0xC0}, (void *)S4R_CStringEngineEx_Lookup, "CStringEngineEx::Lookup (slot 1; 0x4F5620)"},
+    {0x004F5030, {0x57, 0x8B, 0xF9, 0x8B, 0x47}, (void *)S4R_CStringEngineEx_DtorBody, "CStringEngineEx::DtorBody (0x4F5030)"},
+    {0x004F5010, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStringEngineEx_DeletingDestructor, "CStringEngineEx::DeletingDestructor (slot 0; 0x4F5010)"},
     {0x00468550, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CTransportShip_SumCountsForKey, "game::simulation::CTransportShip::SumCountsForKey"},
     {0x00468610, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CTransportShip_ConsumeCountForKey, "game::simulation::CTransportShip::ConsumeCountForKey"},
     {0x00468780, {0x32, 0xC0, 0x33, 0xD2, 0x81}, (void *)S4R_CTransportShip_HasAnyCount, "game::simulation::CTransportShip::HasAnyCount"},
