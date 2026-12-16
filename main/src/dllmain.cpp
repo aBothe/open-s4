@@ -2983,6 +2983,7 @@ static const hooks::Hook kHooks[] = {
     {0x005087D0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CAITaskForceShamans_IsShamanGoalStateAtMostZero_5087D0, "taskforce::CAITaskForceShamans::IsShamanGoalStateAtMostZero (0x5087D0)"},
     {0x00508360, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_KindNibbleFlagged, "AIObjectTable::KindNibbleFlagged (0x508360)"},
     {0x00508390, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_Field14, "AIObjectTable::Field14 (0x508390)"},
+    {0x005085C0, {0x33, 0xC0, 0xA3, 0x4C, 0x89}, (void *)S4R_CAIMain_StopPartGlobals_5085C0, "game::ai::CAIMain::StopPartGlobals (0x5085C0)"},
     {0x005085F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_AIObjectTable_PostPlaceEvent, "game::ai::PostPlaceEvent (0x5085F0)"},
     {0x00508400, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_AIObjectTable_AttachRecord, "game::ai::AttachRecord (0x508400)"},
     {0x00514C50, {0x8B, 0x41, 0x38, 0x8B, 0x54}, (void *)S4R_CAITaskForce_SetObjectFlags, "taskforce::CAITaskForce::SetObjectFlags (0x514C50)"},

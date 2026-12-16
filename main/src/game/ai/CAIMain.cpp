@@ -47,7 +47,6 @@ using game::ai::CAIMain;
 #define FUN_00515010_Start         ((void (CC_CDECL *)(void))0x00515010)                      /* ret 0 */
 #define FUN_00508FF0_Start         ((void (CC_CDECL *)(void))0x00508FF0)                      /* ret 0 (a machine id check) */
 #define FUN_00515030_Stop          ((void (CC_CDECL *)(void))0x00515030)                      /* ret 0 */
-#define FUN_005085C0_Stop          ((void (CC_CDECL *)(void))0x005085C0)                      /* ret 0 */
 #define FUN_0050C740_CreatePlayer  ((void *(CC_CDECL *)(int, void *))0x0050C740)              /* ret 0: (player, arg) */
 #define FUN_005085E0_SetTickValue ((void (CC_CDECL *)(void))0x005085E0)  /* ret 0: g_aiTickValue = [[0xA32A04] + 0x20] */
 #define FUN_0050E890_Step         ((void (CC_CDECL *)(void))0x0050E890)  /* ret 0 */
@@ -98,6 +97,15 @@ void CAIMain::Start()
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
 }
 
+/* 0x5085C0 (cdecl, ret 0): clears the globals of the part that 0x508590 starts, in the original's order: the random
+   generator pointer (0x7D894C), the game tick (0x7D8950), the map width (0x7D8948) */
+void CAIMain::StopPartGlobals()
+{
+    GAME_VAR(void *, 0x007D894C) = nullptr;
+    GAME_VAR(uint32_t, 0x007D8950) = 0;
+    GAME_VAR(int32_t, 0x007D8948) = 0;
+}
+
 /* 0x50AF40 (ret 0): slot 5, Stop. When the manager is active: all players are removed (slot 9), the parts stop,
    and the active flag is cleared. */
 void CAIMain::Stop()
@@ -107,7 +115,7 @@ void CAIMain::Stop()
     RemoveAllPlayers();
     FUN_00515030_Stop();
     CAIResourceMap::Stop();
-    FUN_005085C0_Stop();
+    StopPartGlobals();
     this->active = 0;
 }
 
@@ -372,6 +380,13 @@ void CC_THISCALL S4R_CAIMain_DtorBody(CAIMain *self)
 void CC_THISCALL S4R_CAIMain_Start(CAIMain *self)
 {
     self->Start();
+}
+
+/* 0x5085C0: thunk to CAIMain::StopPartGlobals (cdecl, ret 0) */
+void CC_CDECL S4R_CAIMain_StopPartGlobals_5085C0(void)
+{
+    game::ai::CAIMain::StopPartGlobals();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump) */
 }
 
 /* 0x50AF40: thunk to CAIMain::Stop */
