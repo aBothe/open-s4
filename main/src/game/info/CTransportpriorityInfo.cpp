@@ -17,8 +17,8 @@ namespace game::info {
 void CTransportpriorityInfo::Construct() {
     vtable = reinterpret_cast<const void *>(static_cast<uintptr_t>(kVTable));
     firstDword = 0;
-    byte08 = 0;
-    dword0C = 0;
+    valid = 0;
+    count = 0;
 }
 
 } /* namespace game::info */

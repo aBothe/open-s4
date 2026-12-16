@@ -4,6 +4,10 @@
 
 #include "msvc6.h"
 #include "msvc6_stream.h"
+#include "game/ecosector/CGoodTransportPriority.hpp"
+#include "game/ecosector/supply/CBuildingSupplyPriority.hpp"
+#include "game/info/CGoodDistributionInfo.hpp"
+#include "game/info/CTransportpriorityInfo.hpp"
 
 /* CEcoSector.cpp */
 
@@ -20,13 +24,25 @@ public:
     void Remove(unsigned id);            /* 0x49a7e0: unlink object id from its slot */
     void AddStock(int kind, int amount); /* 0x49da10 (ret 8): the stock word of the kind (1 to 0x2A) plus the amount, not below 0 */
 
+    /* the priorities of the sector's goods (CEcoSector_Priority.cpp); the Get functions do nothing for a null record */
+    void GetSupplyPriorities(info::CGoodDistributionInfo *record);      /* 0x49cc40 (ret 4): the buildings supplied with record->good */
+    void SetSupplyPriorities(const info::CGoodDistributionInfo *record); /* 0x49cc70 (ret 4): the way back. No caller found */
+    void ChangeSupplyPriority(game::simulation::GoodKind good, game::simulation::BuildingKind building, int8_t change); /* 0x49cc90 (ret 0xC) */
+    void GetTransportPriorities(info::CTransportpriorityInfo *record);  /* 0x49ccb0 (ret 4) */
+    void ChangeTransportPriority(game::simulation::GoodKind good, int change); /* 0x49cce0 (ret 8) */
+
     char     pad0[0x12];
     uint8_t  owner;                      /* +0x12: the player */
     char     pad13[0xAA - 0x13];
     uint16_t slotHead[1];                /* +0xAA: first id per slot (more than the slots 0 and 1 exist) */
-    char     padAC[0x2AC - 0xAC];
+    char     padAC[0x22C - 0xAC];
+    supply::CBuildingSupplyPriority supplyPriority;  /* +0x22C */
+    CGoodTransportPriority          transportPriority; /* +0x240 */
+    char     pad2A4[0x2AC - 0x2A4];
     uint16_t stock[0x2B];                /* +0x2AC: the stock word per pile kind (index 0 is never used by AddStock) */
 };
+static_assert(offsetof(CEcoSector, supplyPriority) == 0x22C, "CEcoSector::supplyPriority");
+static_assert(offsetof(CEcoSector, transportPriority) == 0x240, "CEcoSector::transportPriority");
 static_assert(offsetof(CEcoSector, stock) == 0x2AC, "CEcoSector::stock");
 }
 
@@ -35,5 +51,10 @@ int  CC_THISCALL S4R_CEcoSector_FirstId(game::ecosector::CEcoSector *self, int s
 void CC_THISCALL S4R_CEcoSector_Push(game::ecosector::CEcoSector *self, int slot, unsigned id);
 void CC_THISCALL S4R_CEcoSector_Remove(game::ecosector::CEcoSector *self, unsigned id);
 void CC_THISCALL S4R_CEcoSector_AddStock(game::ecosector::CEcoSector *self, int kind, int amount);
+void CC_THISCALL S4R_CEcoSector_GetSupplyPriorities(game::ecosector::CEcoSector *self, game::info::CGoodDistributionInfo *record);
+void CC_THISCALL S4R_CEcoSector_SetSupplyPriorities(game::ecosector::CEcoSector *self, const game::info::CGoodDistributionInfo *record);
+void CC_THISCALL S4R_CEcoSector_ChangeSupplyPriority(game::ecosector::CEcoSector *self, game::simulation::GoodKind good, game::simulation::BuildingKind building, int change);
+void CC_THISCALL S4R_CEcoSector_GetTransportPriorities(game::ecosector::CEcoSector *self, game::info::CTransportpriorityInfo *record);
+void CC_THISCALL S4R_CEcoSector_ChangeTransportPriority(game::ecosector::CEcoSector *self, game::simulation::GoodKind good, int change);
 void CC_THISCALL S4R_CEcoSector_Save(game::ecosector::CEcoSector *self, msvc6::OStream &stream);    /* 0x499C30 (CEcoSector_Save.cpp) */
 #endif

@@ -6,6 +6,8 @@
 
 #include "msvc6.h"
 #include "game/info/CInfoRecord.hpp"
+#include "game/GoodKind.hpp"
+#include "game/ecosector/supply/BuildingSupplyPriority.hpp"
 
 namespace game::info {
 
@@ -22,17 +24,21 @@ public:
     void Construct();
 
     uint32_t field04;  /* +0x4: cleared by the constructor; no reader of this dword was found */
-    uint8_t bytes08[0x30];  /* +0x8: not named, no reader of these bytes was found */
+    int32_t count;  /* +0x8: the number of entries used (written by 0x49CC40) */
+    uint32_t dword0C;  /* +0xc: written by 0x4A18C0; the meaning is not known */
+    game::ecosector::supply::BuildingSupplyPriority entries[5];  /* +0x10: the buildings that take `good`, with their priority */
     uint8_t flag38;  /* +0x38: cleared by the constructor; written by no other code that was found */
     uint8_t bytes39[0x3];  /* +0x39: not named, no reader of these bytes was found */
-    uint32_t value3C;  /* +0x3c: written by the function at 0x4AB5E0 from the caller's record (+8) */
+    game::simulation::GoodKind good;  /* +0x3c: the good the entries are for; written by the function at 0x4AB5E0 from the caller's record (+8) */
     uint32_t value40;  /* +0x40: set to -1 by the constructor; the meaning is not known */
 };
 
 static_assert(sizeof(CGoodDistributionInfo) == CGoodDistributionInfo::kSize, "CGoodDistributionInfo: size");
 static_assert(offsetof(CGoodDistributionInfo, field04) == 0x4, "CGoodDistributionInfo::field04");
 static_assert(offsetof(CGoodDistributionInfo, flag38) == 0x38, "CGoodDistributionInfo::flag38");
-static_assert(offsetof(CGoodDistributionInfo, value3C) == 0x3c, "CGoodDistributionInfo::value3C");
+static_assert(offsetof(CGoodDistributionInfo, count) == 0x8, "CGoodDistributionInfo::count");
+static_assert(offsetof(CGoodDistributionInfo, entries) == 0x10, "CGoodDistributionInfo::entries");
+static_assert(offsetof(CGoodDistributionInfo, good) == 0x3c, "CGoodDistributionInfo::good");
 static_assert(offsetof(CGoodDistributionInfo, value40) == 0x40, "CGoodDistributionInfo::value40");
 
 } /* namespace game::info */

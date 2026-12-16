@@ -97,8 +97,8 @@ struct S4R_EcoSectorCtorLayout {
     S4R_EcoCtorVector v1B8;            /* +0x1B8 */
     S4R_EcoCtorVector v1C8;            /* +0x1C8 */
     uint8_t           a1D8[0x22C - 0x1D8];  /* +0x1D8: zero fill, 0x15 dwords (0x4977C8) */
-    uint8_t           sub22C[0x240 - 0x22C];  /* +0x22C: CBuildingSupplyPriority (0x488090) */
-    uint8_t           sub240[0x2A4 - 0x240];  /* +0x240: CGoodTransportPriority (0x4A5A60); its size is not verified */
+    supply::CBuildingSupplyPriority supplyPriority;  /* +0x22C (constructor 0x488090) */
+    CGoodTransportPriority transportPriority; /* +0x240 (constructor 0x4A5A60) */
     uint32_t          f2A4;            /* +0x2A4 (0x4977DC) */
     uint8_t           f2A8;            /* +0x2A8 (0x4977EC) */
     uint8_t           f2A9[2];         /* +0x2A9: a word zero (0x4977EF) */
@@ -141,8 +141,8 @@ static_assert(offsetof(S4R_EcoSectorCtorLayout, v1A8) == 0x1A8, "CEcoSector layo
 static_assert(offsetof(S4R_EcoSectorCtorLayout, v1B8) == 0x1B8, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, v1C8) == 0x1C8, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, a1D8) == 0x1D8, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorCtorLayout, sub22C) == 0x22C, "CEcoSector layout");
-static_assert(offsetof(S4R_EcoSectorCtorLayout, sub240) == 0x240, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorCtorLayout, supplyPriority) == 0x22C, "CEcoSector layout");
+static_assert(offsetof(S4R_EcoSectorCtorLayout, transportPriority) == 0x240, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, f2A4) == 0x2A4, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, f2A8) == 0x2A8, "CEcoSector layout");
 static_assert(offsetof(S4R_EcoSectorCtorLayout, f2A9) == 0x2A9, "CEcoSector layout");
@@ -254,9 +254,9 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
      * table's kind. +0x230 is not a separate field: it is sub+4 of the +0x22C object (0x22C + 4), which the
      * destructor hands to 0x49E120 (CEcoSector_Dtor.cpp). */
     uint32_t kind = KindOf(kindByte);
-    S4R_CBuildingSupplyPriority_Construct(reinterpret_cast<game::ecosector::supply::CBuildingSupplyPriority *>(s->sub22C), static_cast<game::simulation::TribeKind>(kind));         /* 0x49767C: call 0x488090 */
+    S4R_CBuildingSupplyPriority_Construct(&s->supplyPriority, static_cast<game::simulation::TribeKind>(kind));         /* 0x49767C: call 0x488090 */
     kind = KindOf(kindByte);                                 /* 0x497681: mov edi,[edi], read again */
-    S4R_CGoodTransportPriority_Ctor(reinterpret_cast<game::ecosector::CGoodTransportPriority *>(s->sub240), static_cast<game::simulation::TribeKind>(kind));          /* 0x49768F: call 0x4A5A60 */
+    S4R_CGoodTransportPriority_Ctor(&s->transportPriority, static_cast<game::simulation::TribeKind>(kind));          /* 0x49768F: call 0x4A5A60 */
 
     s->v364.tag = kindByte;                                  /* 0x497698..0x4976A7 */
     s->v364.begin = s->v364.end = s->v364.capacity = zero;

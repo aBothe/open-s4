@@ -1,5 +1,6 @@
 # usage: python -I tools\test\priority_selftest.py [S4_Main.exe] [build\S4Rebuild.dll]
-# Differential selftest of the rebuilt CBuildingSupplyPriority code (with its std::map helpers) and of
+# Differential selftest of the rebuilt CBuildingSupplyPriority code (with its std::map helpers), of the priority
+# functions of CEcoSector and of
 # CGoodTransportPriority. Needs pefile and unicorn.
 #
 # The exe and the built DLL are mapped into a CPU emulator (no game is started). Every scenario runs twice: once on the
@@ -26,6 +27,15 @@ eimg, dimg = bytes(exe.get_memory_mapped_image()), bytes(dll.get_memory_mapped_i
 EBASE, DBASE = exe.OPTIONAL_HEADER.ImageBase, dll.OPTIONAL_HEADER.ImageBase
 
 FUNCS = {
+    0x4887F0: 'CBuildingSupplyPriority::BuildingsSuppliedWith',
+    0x4888D0: 'CBuildingSupplyPriority::CountBuildingsSuppliedWith',
+    0x488990: 'CBuildingSupplyPriority::SetPriorities',
+    0x488A60: 'CBuildingSupplyPriority::ChangePriority',
+    0x49CC40: 'CEcoSector::GetSupplyPriorities',
+    0x49CC70: 'CEcoSector::SetSupplyPriorities',
+    0x49CC90: 'CEcoSector::ChangeSupplyPriority',
+    0x49CCB0: 'CEcoSector::GetTransportPriorities',
+    0x49CCE0: 'CEcoSector::ChangeTransportPriority',
     0x488090: 'CBuildingSupplyPriority::Construct',
     0x488B30: 'CBuildingSupplyPriority::InitCommon',
     0x4892A0: 'CBuildingSupplyPriority::InitRomans',
@@ -89,6 +99,8 @@ class Machine:
             u.mem_map(base, size)
         self.next, self.live, self.error = HEAP, {}, None
         self.scratch = SCRATCH
+        self.refreshes = 0
+        u.hook_add(UC_HOOK_CODE, self.on_refresh, begin=0x56CBB0, end=0x56CBB0)
         for a in range(0x7793E0, 0x779880, 4):
             self.w32(a, a)
         for a in range(0x7937D0, 0x793F20, 4):  # the TransportPriority variables
@@ -131,6 +143,11 @@ class Machine:
         if p and self.live.pop(p, None) is None:
             self.error = 'free of %08X, which is not a live block' % p
             u.emu_stop()
+        self.ret(0)
+
+    def on_refresh(self, u, address, size, _):
+        """0x56CBB0 stays original and returns early here, so only the number of calls shows whether it was made"""
+        self.refreshes += 1
         self.ret(0)
 
     def call(self, addr, this, *args):
@@ -337,6 +354,60 @@ def transport_members(m, seed):
     return log
 
 
+def sector_members(m, tribe):
+    """the priority functions of CEcoSector and, through them, of its two sub-objects, on the tables of one tribe"""
+    rng = random.Random(100 + tribe)
+    m.scratch = SCRATCH
+    sector, record = m.buf(size=0x2B0), m.buf(size=0x400)
+    table = sector + 0x230
+    assert m.call(0x488090, sector + 0x22C, tribe) == sector + 0x22C
+    assert m.call(0x4A5A60, sector + 0x240, tribe) == sector + 0x240
+    m.u.mem_write(sector + 0x244, struct.pack('<43H', 0, *rng.sample(range(1, 43), 42)))
+    m.w32(sector + 0x29C, 30)
+    buildings = []
+
+    def keys(node):
+        if node:
+            keys(node[3]); buildings.append(node[1]); keys(node[4])
+
+    keys(m.table(table))
+    log = [('start', m.table(table), m.counters())]
+    for step in range(600):
+        op = rng.randrange(8)
+        good = rng.randrange(0, 44)
+        m.u.mem_write(record, b'\x5A' * 0x400)
+        m.w32(record + 0x3C, good)
+        arg = record if rng.randrange(8) else 0
+        if op == 0:
+            m.call(0x49CC40, sector, arg)
+            r = ('get supply', good, arg != 0)
+        elif op == 1:
+            for k in range(100):
+                if 0x10 + 8 * k + 4 != 0x3C:
+                    m.w32(record + 0x10 + 8 * k + 4, rng.randrange(-200, 300))
+            m.call(0x49CC70, sector, arg)
+            r = ('set supply', good, arg != 0)
+        elif op in (2, 3, 4):
+            building = rng.choice(buildings + [0, 999, -1]) if buildings else rng.randrange(80)
+            change = rng.choice((0, 1, -1, 5, -5, 99, 100, 101, -100, -101, 127, -128, 128, -129, 255, 300, 0x12345680,
+                                 rng.randrange(-120, 120)))
+            m.call(0x49CC90, sector, good, building & 0xFFFFFFFF, change & 0xFFFFFFFF)
+            r = ('change supply', good, building, change)
+        elif op == 5:
+            r = ('count supplied', good, m.call(0x4888D0, sector + 0x22C, good))
+        elif op == 6:
+            m.call(0x49CCB0, sector, arg)
+            r = ('get transport', arg != 0)
+        else:
+            change = rng.choice((0, 100, -1, 1, -3, 4))
+            m.call(0x49CCE0, sector, good, change & 0xFFFFFFFF)
+            r = ('change transport', good, change, m.refreshes)
+        log.append((step, r, bytes(m.u.mem_read(record, 0x400)), m.table(table),
+                    bytes(m.u.mem_read(sector + 0x240, 0x64)), m.counters(), m.refreshes))
+    assert m.refreshes > 0
+    return log
+
+
 def first_difference(a, b, path='result'):
     if type(a) == type(b) and isinstance(a, (tuple, list)) and len(a) == len(b):
         for i, (x, y) in enumerate(zip(a, b)):
@@ -374,4 +445,6 @@ for seed in range(8):
     ok &= compare('transport priority members, seed %d' % seed, lambda m, s=seed: transport_members(m, s))
 for seed in range(8):
     ok &= compare('map helpers, seed %d' % seed, lambda m, s=seed: helpers(m, s))
+for tribe in range(5):
+    ok &= compare('sector priority members, tribe %d' % tribe, lambda m, t=tribe: sector_members(m, t))
 sys.exit(0 if ok else 1)
