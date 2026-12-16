@@ -126,6 +126,54 @@ uint32_t CC_THISCALL S4R_CTransportShip_SumCountsForKey(game::simulation::CTrans
     return r;
 }
 
+/* 0x468610 (thiscall, two arguments; ret 8). See CTransportShip.hpp. The name is a guess. */
+uint32_t game::simulation::CTransportShip::ConsumeCountForKey(uint32_t key, uint32_t amount)
+{
+    uint8_t *bytes = reinterpret_cast<uint8_t *>(this);
+    int32_t remaining = static_cast<int32_t>(amount);
+    for (uintptr_t base = 0xC0; base < 0xC0 + 8 * 0xC; base += 0xC)
+    {
+        if (*reinterpret_cast<uint32_t *>(bytes + base) != key)
+            continue;
+        int32_t count = static_cast<int32_t>(*reinterpret_cast<uint32_t *>(bytes + base + 4));
+        const int32_t taken = count < remaining ? count : remaining;
+        count -= taken;
+        *reinterpret_cast<uint32_t *>(bytes + base + 4) = static_cast<uint32_t>(count);
+        if (count == 0)
+            *reinterpret_cast<uint32_t *>(bytes + base) = 0;
+        remaining -= taken;
+    }
+    if ((*reinterpret_cast<uint32_t *>(bytes + 0x14) & 0x400u) != 0)
+        ((void (CC_THISCALL *)(void *, int))VFUNC(this, 37))(this, 1);
+    return static_cast<uint32_t>(remaining);
+}
+
+/* 0x468780 (thiscall, no arguments; returns bool). See CTransportShip.hpp. The name is a guess. */
+bool game::simulation::CTransportShip::HasAnyCount()
+{
+    const uint8_t *bytes = reinterpret_cast<const uint8_t *>(this);
+    for (uintptr_t base = 0xC4; base < 0xC4 + 8 * 0xC; base += 0xC)
+    {
+        if (*reinterpret_cast<const uint32_t *>(bytes + base) != 0)
+            return true;
+    }
+    return false;
+}
+
+uint32_t CC_THISCALL S4R_CTransportShip_ConsumeCountForKey(game::simulation::CTransportShip *self, uint32_t key, uint32_t amount)
+{
+    const uint32_t r = self->ConsumeCountForKey(key, amount);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+bool CC_THISCALL S4R_CTransportShip_HasAnyCount(game::simulation::CTransportShip *self)
+{
+    const bool r = self->HasAnyCount();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 void CC_THISCALL S4R_CTransportShip_Write(game::simulation::CTransportShip *self, msvc6::OStream *stream)
 {
     self->Write(*stream);

@@ -38,6 +38,16 @@ public:
        keys 0 to 0x2A. The name is a guess. */
     uint32_t SumCountsForKey(uint32_t key);
 
+    /* 0x468610 (thiscall, two arguments: the key and the amount; ret 8): takes up to amount from each element whose key matches,
+       the count at +4 going down by the taken part; an element whose count reaches 0 gets key 0. The amount left over is returned.
+       When the state word at +0x14 has bit 0x400, virtual slot 37 runs with 1. Called by the flag helper 0x468A60 (not rebuilt).
+       The name is a guess. */
+    uint32_t ConsumeCountForKey(uint32_t key, uint32_t amount);
+
+    /* 0x468780 (thiscall, no arguments; returns bool; ret 0): true when any of the eight elements has a nonzero count.
+       The flag helper 0x468A40 runs its drain only when this is true. The name is a guess. */
+    bool HasAnyCount();
+
     /* 0x468D40 (thiscall, no arguments; ret 0; slot 47): the ship's record step. CShip::ApplyCurrentRecord (0x4677B0) runs
        first, then the kind byte at +0x67 is copied to the byte at +0xBC. The name is a guess from the two steps. */
     void ApplyCurrentRecordAndCopyKind();
@@ -75,6 +85,8 @@ uint32_t CC_THISCALL S4R_CTransportShip_ReadGlobal62C30C(game::simulation::CTran
 game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_DeletingDestructor(game::simulation::CTransportShip *self, unsigned flags);
 void CC_THISCALL S4R_CTransportShip_Write(game::simulation::CTransportShip *self, msvc6::OStream *stream);
 uint32_t CC_THISCALL S4R_CTransportShip_SumCountsForKey(game::simulation::CTransportShip *self, uint32_t key);
+uint32_t CC_THISCALL S4R_CTransportShip_ConsumeCountForKey(game::simulation::CTransportShip *self, uint32_t key, uint32_t amount);
+bool CC_THISCALL S4R_CTransportShip_HasAnyCount(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_ApplyCurrentRecordAndCopyKind(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip *self, const game::simulation::CEntityEvent *ev);
 void CC_THISCALL S4R_CTransportShip_StepTimerAndWalker(game::simulation::CTransportShip *self);
