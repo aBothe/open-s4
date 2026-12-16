@@ -2,9 +2,9 @@
    call the CAISectorAI Load and Save (0x5101D0 and 0x510270) on the same object, which lays out the object up to +0x108, and
    then load or save eight embedded sub-objects at +0x108, +0x14C, +0x174, +0x19C, +0x1C4, +0x214, +0x1EC and +0x240.
    Rebuilt: Load (slot 5, 0x5116B0) and Save (slot 6, 0x511780), both stdcall with the object and the stream (ret 8), and slot 1
-   (0x511A90, stdcall with the object, ret 4), which calls 0x510480 on the object and then slot 1 of the sub-object at +0x414. The other
-   slots stay original: 0 (0x510410), 2 (0x5104C0), 3 (0x5104E0), 4 (the deleting destructor 0x511540), 7 (0x511880),
-   8 (0x511520, a plain return), 9 (0x511530, returns false) and 10 (0x511AB0). The sub-objects' own code stays original.
+   (0x511A90, stdcall with the object, ret 4), which calls 0x510480 on the object and then slot 1 of the sub-object at +0x414;
+   slot 8 (0x511520, a plain return) and slot 9 (0x511530, returns false), both thiscall with no arguments. The other
+   slots stay original: 0 (0x510410), 2 (0x5104C0), 3 (0x5104E0), 4 (the deleting destructor 0x511540), 7 (0x511880), and 10 (0x511AB0). The sub-objects' own code stays original.
    The inheritance from CAISectorAI is inferred from the base calls and the layout; it is not settled. Namespace game::ai. */
 #ifndef S4R_CAIDARKTRIBESECTORAI_HPP
 #define S4R_CAIDARKTRIBESECTORAI_HPP
@@ -22,6 +22,8 @@ public:
     void Load(io::stream::CMemStream &stream);                                             /* 0x5116B0 (slot 5), ret 8 */
     void Save(io::stream::CMemStream &stream);                                             /* 0x511780 (slot 6), ret 8 */
     void Slot1();                                                                          /* 0x511A90 (slot 1), stdcall, ret 4 */
+    void Slot8();                                                                          /* 0x511520 (slot 8), ret 0: a plain return */
+    bool Slot9();                                                                          /* 0x511530 (slot 9), ret 0: returns false */
 
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer); Load uses vtable slot 3 and
        Save uses slot 4 for each of them */
@@ -41,5 +43,7 @@ static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, vptr) == 0x00, "
 void CC_STDCALL S4R_CAIDarkTribeSectorAI_Load(game::ai::sectors::CAIDarkTribeSectorAI *self, io::stream::CMemStream *stream); /* 0x5116B0 (slot 5) */
 void CC_STDCALL S4R_CAIDarkTribeSectorAI_Save(game::ai::sectors::CAIDarkTribeSectorAI *self, io::stream::CMemStream *stream); /* 0x511780 (slot 6) */
 void CC_STDCALL S4R_CAIDarkTribeSectorAI_Slot1(game::ai::sectors::CAIDarkTribeSectorAI *self);                              /* 0x511A90 (slot 1, ret 4) */
+void CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot8(game::ai::sectors::CAIDarkTribeSectorAI *self);                             /* 0x511520 (slot 8, ret 0) */
+bool CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot9(game::ai::sectors::CAIDarkTribeSectorAI *self);                             /* 0x511530 (slot 9, ret 0) */
 
 #endif
