@@ -80,6 +80,15 @@ void ObjectClearField14Bits(uint32_t id, uint32_t bits)
     CObjectList::Instance()[id]->field14 &= static_cast<int>(~bits);
 }
 
+/* 0x508330 (cdecl, two arguments): the object exists, field14 has bit 24 or 25, and the serial (+0x04) equals serial */
+bool ObjectFlag24Or25AndSerial(uint32_t id, uint32_t serial)
+{
+    auto object = CObjectList::Instance()[id];
+    if (object == nullptr)
+        return false;
+    return (static_cast<uint32_t>(object->field14) & 0x3000000u) != 0 && static_cast<uint32_t>(object->serial) == serial;
+}
+
 /* 0x5082E0 (cdecl) */
 game::map::MapPosition ObjectPackedPosition(uint32_t id)
 {
@@ -201,6 +210,11 @@ void CC_CDECL S4R_AIObjectTable_SetField14Bits(uint32_t id, uint32_t bits)
 void CC_CDECL S4R_AIObjectTable_ClearField14Bits(uint32_t id, uint32_t bits)
 {
     game::ai::ObjectClearField14Bits(id, bits);
+}
+
+bool CC_CDECL S4R_AIObjectTable_Flag24Or25AndSerial(uint32_t id, uint32_t serial)
+{
+    return game::ai::ObjectFlag24Or25AndSerial(id, serial);
 }
 
 uint32_t CC_CDECL S4R_AIObjectTable_PackedPosition(uint32_t id)

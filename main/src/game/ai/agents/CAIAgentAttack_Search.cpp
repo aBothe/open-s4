@@ -22,6 +22,7 @@
  */
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
+#include "game/ai/AIObjectTable.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "util/CTraceRing.hpp"
@@ -32,7 +33,6 @@ using game::ai::agents::CAIAgentAttack;
 #define FUN_00508230_Value       ((int32_t (CC_CDECL *)(int32_t id))0x00508230)
 #define FUN_00508AB0_Packed      ((uint32_t (CC_CDECL *)(int32_t id))0x00508AB0)
 #define FUN_005083A0_Kind        ((uint8_t (CC_CDECL *)(int32_t id))0x005083A0)
-#define FUN_00508330_Check       ((uint8_t (CC_CDECL *)(uint32_t id, uint32_t arg))0x00508330)
 
 /* the trace texts (the original's strings, in the order of their use) */
 #define AI_ATTACK_TRACE_START    ((const char *)0x0065E5E8)  /* 'CheckStrengthAndFindAnyTarget(): TargetPlayerId %u, Mode %u' */
@@ -231,7 +231,7 @@ namespace game::ai::agents {
    search FindTarget (the field44 as the target player, mode 0) gives the result. */
 uint8_t CAIAgentAttack::CheckTarget(uint8_t flag)
 {
-    if (FUN_00508330_Check(this->targetPlayer, this->targetB)) {
+    if (game::ai::ObjectFlag24Or25AndSerial(this->targetPlayer, this->targetB)) {
         uint32_t p = SearchOwnerPlayer(this->owner);
         uint8_t kind = FUN_005083A0_Kind(static_cast<int32_t>(this->targetPlayer));
         if (AI_PLAYER_TEAM_TABLE[p] != AI_PLAYER_TEAM_TABLE[kind])
