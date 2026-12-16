@@ -74,6 +74,9 @@ public:
     static uint32_t Slot46(void *object, uint32_t arg2, void *vector); /* 0x4F97F0 (slot 46, stdcall, ret 0xC): the flood fill that fills the vector */
     static uint32_t Slot45(void *object, uint32_t arg2, void *vector); /* 0x4F9670 (slot 45, stdcall, ret 0xC): the same flood fill, testing through slot 41 */
     static uint32_t Slot48(void *object, uint32_t arg2, void *vector); /* 0x4F9B10 (slot 48, stdcall, ret 0xC): the grid scan that fills the vector through slot 42 and CellRecord */
+    static uint32_t Slot63(void *object, uint32_t arg2, void *vector); /* 0x4FA4B0 (slot 63, stdcall, ret 0xC): the grid scan of slot 48 without the entry check, testing through slot 61 */
+    /* the grid scan of slots 48 and 63: testSlotOffset is the vtable offset of the test (0xA8 for slot 42, 0xF4 for slot 61) and insertAddress the vector insert */
+    static uint32_t ScanCellGrid(void *object, uint32_t arg2, void *vector, uint32_t testSlotOffset, uint32_t insertAddress);
     /* the shared body of slots 45 and 46: testSlotOffset is the vtable offset of the object's test (0xA4 for slot 41, 0xA8 for slot 42) */
     static uint32_t FillCellVector(void *object, uint32_t arg2, void *vector, uint32_t testSlotOffset);
     static uint32_t Slot42(const void *object, int32_t value, uint32_t x, uint32_t y);            /* 0x4F9390 (slot 42, ret 0x10) */
@@ -249,6 +252,7 @@ uint8_t CC_STDCALL S4R_CEcoManager_Slot43(void *object, uint32_t kind, uint32_t 
 uint32_t CC_STDCALL S4R_CEcoManager_Slot46(void *object, uint32_t arg2, void *vector); /* 0x4F97F0 (slot 46, stdcall, ret 0xC) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot45(void *object, uint32_t arg2, void *vector); /* 0x4F9670 (slot 45, stdcall, ret 0xC) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot48(void *object, uint32_t arg2, void *vector); /* 0x4F9B10 (slot 48, stdcall, ret 0xC) */
+uint32_t CC_STDCALL S4R_CEcoManager_Slot63(void *object, uint32_t arg2, void *vector); /* 0x4FA4B0 (slot 63, stdcall, ret 0xC) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot7(void *manager, uint32_t index, const void *centre, void *vector, uint32_t radius); /* 0x4F7E00 (slot 7, stdcall, ret 0x14) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot15(game::ecosector::CEcoManager *self, void *object, uint32_t arg2, uint32_t selector); /* 0x4F8890 (slot 15, ret 0xC) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot22(game::ecosector::CEcoManager *self, void *object, uint32_t arg2); /* 0x4F8A30 (slot 22, ret 8) */
