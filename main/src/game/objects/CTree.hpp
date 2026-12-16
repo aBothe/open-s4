@@ -21,6 +21,9 @@ public:
     /* 0x412C40 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with
        bit 0 of the flags the object goes back to the deco pool (CDecoObjects::FreeBlock). Returns the object. */
     CTree *ScalarDeleting(unsigned flags);
+
+    /* 0x413280 (thiscall, no arguments; ret 0; virtual slot 15): returns the constant 22 */
+    int32_t ReturnTwentyTwo();
     /* 0x412C60 (thiscall, no arguments; ret 0): sets the vtable to CTree's and runs the decorative interface's destructor */
     void Destruct();
 };
@@ -30,6 +33,7 @@ public:
 /* the hook entries (thiscall) */
 int CC_THISCALL S4R_CTree_ClassWord(game::simulation::CTree *self);
 game::simulation::CTree *CC_THISCALL S4R_CTree_ScalarDeleting(game::simulation::CTree *self, unsigned flags);
+int32_t CC_THISCALL S4R_CTree_ReturnTwentyTwo(game::simulation::CTree *self);
 void CC_THISCALL S4R_CTree_Destruct(game::simulation::CTree *self);
 
 #endif

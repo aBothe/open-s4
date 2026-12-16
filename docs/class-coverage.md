@@ -88,7 +88,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CBuildingSiteInfo | 5D739C | covered (declared, hooked) | game/info/CBuildingSiteInfo.hpp | 2 |
 | CBuildingSitePileRole | 5C3830 | covered (declared, hooked) | game/roles/piles/CBuildingSitePileRole.hpp | 6 |
 | CBuildingSiteRole | 5C50E0 | covered (declared, hooked) | game/roles/buildings/CBuildingSiteRole.hpp | 12 |
-| CBuildingSupplyPriority | 5D68D4 | covered (declared, hooked) | game/ecosector/supply/CBuildingSupplyPriority.hpp | 9 |
+| CBuildingSupplyPriority | 5D68D4 | covered (declared, hooked) | game/ecosector/supply/CBuildingSupplyPriority.hpp | 10 |
 | CCarrierRole | 5C6904 | covered (declared, hooked) | game/roles/settlers/CCarrierRole.hpp | 6 |
 | CCart | 5C9B78 | covered (declared, hooked) | game/objects/CCart.hpp | 53 |
 | CCastleRole | 5C4A94 | covered (declared, hooked) | game/roles/buildings/CCastleRole.hpp | 9 |
@@ -286,7 +286,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CTradingBuildingRole | 5C639C | covered (declared, hooked) | game/roles/buildings/CTradingBuildingRole.hpp | 5 |
 | CTransportpriorityInfo | 5D7480 | covered (declared, hooked) | game/info/CTransportpriorityInfo.hpp | 2 |
 | CTransportShip | 5CA698 | covered (declared, hooked) | game/objects/CTransportShip.hpp | 16 |
-| CTree | 5C2E44 | covered (declared, hooked) | game/objects/CTree.hpp | 2 |
+| CTree | 5C2E44 | covered (declared, hooked) | game/objects/CTree.hpp | 3 |
 | CTrojanCatapult | 5CA150 | not declared |  | 0 |
 | CTrojanWarShip | 5CB628 | not declared |  | 0 |
 | CTutorial | 5D7FBC | not declared |  | 0 |

@@ -47,3 +47,16 @@ CTree *CTree::ScalarDeleting(unsigned flags)
 int CC_THISCALL S4R_CTree_ClassWord(game::simulation::CTree *self) { return self->ClassWord(); }
 game::simulation::CTree *CC_THISCALL S4R_CTree_ScalarDeleting(game::simulation::CTree *self, unsigned flags) { return self->ScalarDeleting(flags); }
 void CC_THISCALL S4R_CTree_Destruct(game::simulation::CTree *self) { self->Destruct(); }
+
+/* 0x413280 (thiscall, no arguments; ret 0; virtual slot 15): the constant 22 */
+int32_t game::simulation::CTree::ReturnTwentyTwo()
+{
+    return 22;
+}
+
+int32_t CC_THISCALL S4R_CTree_ReturnTwentyTwo(game::simulation::CTree *self)
+{
+    const int32_t result = self->ReturnTwentyTwo();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

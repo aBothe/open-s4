@@ -976,6 +976,7 @@ static const hooks::Hook kHooks[] = {
     {0x004888D0, {0x83, 0xEC, 0x10, 0x8B, 0x41}, (void *)S4R_CBuildingSupplyPriority_CountBuildingsSuppliedWith, "CBuildingSupplyPriority::CountBuildingsSuppliedWith"},
     {0x00488990, {0x83, 0xEC, 0x10, 0x89, 0x4C}, (void *)S4R_CBuildingSupplyPriority_SetPriorities, "CBuildingSupplyPriority::SetPriorities"},
     {0x00488A60, {0x83, 0xEC, 0x10, 0x53, 0x8B}, (void *)S4R_CBuildingSupplyPriority_ChangePriority, "CBuildingSupplyPriority::ChangePriority"},
+    {0x004881C0, {0xA1, 0xB0, 0xED, 0x64, 0x00}, (void *)S4R_CBuildingSupplyPriority_ReturnGlobal64EDB0, "CBuildingSupplyPriority::ReturnGlobal64EDB0 (slot 0; 0x4881C0; reads the global 0x64EDB0)"},
     {0x0049CC40, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CEcoSector_GetSupplyPriorities, "CEcoSector::GetSupplyPriorities"},
     {0x0049CC70, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CEcoSector_SetSupplyPriorities, "CEcoSector::SetSupplyPriorities"},
     {0x0049CC90, {0x0F, 0xBE, 0x44, 0x24, 0x0C}, (void *)S4R_CEcoSector_ChangeSupplyPriority, "CEcoSector::ChangeSupplyPriority"},
@@ -3295,6 +3296,7 @@ static const hooks::Hook kHooks[] = {
     /* decorative entities (game/objects/CTree.cpp): the class word, the scalar deleting destructor and the destructor helper of CTree */
     {0x00412C30, {0xA1, 0xE0, 0x6C, 0x62, 0x00}, (void *)S4R_CTree_ClassWord, "CTree::ClassWord"},
     {0x00412C40, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CTree_ScalarDeleting, "CTree::ScalarDeleting"},
+    {0x00413280, {0xB8, 0x16, 0x00, 0x00, 0x00}, (void *)S4R_CTree_ReturnTwentyTwo, "CTree::ReturnTwentyTwo (slot 15; 0x413280; returns 22)"},
     {0x00412C60, {0xC7, 0x01, 0x44, 0x2E, 0x5C}, (void *)S4R_CTree_Destruct, "CTree::Destruct", true},
     /* decorative entities of the same shape (game/objects/CPlant.cpp, CMushroom.cpp, CShadowHerb.cpp, CHive.cpp, CStone.cpp): class word,
        scalar deleting destructor and destructor helper of each */

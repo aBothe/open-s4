@@ -21,6 +21,8 @@ namespace game::ecosector::supply {
 struct CBuildingSupplyPriority : game::simulation::CPersistence {
     /* 0x488090 (thiscall, one argument: the tribe; ret 4): the base part, the vtable 0x5D68D4, the tribe's initializer */
     void Construct(game::simulation::TribeKind tribe);
+    /* 0x4881C0 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x0064EDB0 (not named yet) */
+    int32_t ReturnGlobal64EDB0();
     /* 0x488B30 (thiscall, no arguments, ret 0): the rows of the table that every tribe has */
     void InitCommon();
     /* the tribe initializers (thiscall, no arguments, ret 0): InitCommon, then the rows of the tribe */
@@ -46,6 +48,8 @@ struct CBuildingSupplyPriority : game::simulation::CPersistence {
 };
 
 }
+
+int32_t CC_THISCALL S4R_CBuildingSupplyPriority_ReturnGlobal64EDB0(game::ecosector::supply::CBuildingSupplyPriority *self);
 
 /* 0x488090 hook entry: the constructor (thiscall, ret 4); returns this, as the original does in eax */
 game::ecosector::supply::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(game::ecosector::supply::CBuildingSupplyPriority *self,

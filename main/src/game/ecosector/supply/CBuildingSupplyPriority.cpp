@@ -390,3 +390,16 @@ void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(CBuildingSupplyPriority 
 void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(CBuildingSupplyPriority *self) { self->InitVikings(); }
 void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(CBuildingSupplyPriority *self)  { self->InitMayans(); }
 void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(CBuildingSupplyPriority *self) { self->InitTrojans(); }
+
+/* 0x4881C0 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x0064EDB0 */
+int32_t game::ecosector::supply::CBuildingSupplyPriority::ReturnGlobal64EDB0()
+{
+    return GAME_VAR(int32_t, 0x0064EDB0);
+}
+
+int32_t CC_THISCALL S4R_CBuildingSupplyPriority_ReturnGlobal64EDB0(game::ecosector::supply::CBuildingSupplyPriority *self)
+{
+    const int32_t result = self->ReturnGlobal64EDB0();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
