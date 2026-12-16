@@ -76,3 +76,23 @@ CC_THISCALL void S4R_NotifyObjectIdsAndClear(void *self)
     game::simulation::NotifyObjectIdsAndClear(self);
     S4R_NO_TAIL_JUMP();
 }
+
+namespace game::simulation {
+
+/* 0x47A480 (thiscall, one argument: the stream; ret 4) */
+void WriteObjectIds(void *list, msvc6::OStream &stream)
+{
+    IdList *l = AsList(list);
+    stream << ' ' << 1u << ' ';
+    stream << ' ' << l->size << ' ';
+    for (IdNode *n = l->head->next; n != l->head; n = n->next)
+        stream << ' ' << n->id << ' ';
+}
+
+}
+
+CC_THISCALL void S4R_WriteObjectIds(void *self, msvc6::OStream *stream)
+{
+    game::simulation::WriteObjectIds(self, *stream);
+    S4R_NO_TAIL_JUMP();
+}

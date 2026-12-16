@@ -3,6 +3,7 @@
 #pragma once
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 
 namespace game::simulation {
 
@@ -15,7 +16,12 @@ void NotifyObjectIdsSlot20(void *list, uint32_t arg);
    (game_delete) and the size is decremented per node. */
 void NotifyObjectIdsAndClear(void *list);
 
+/* 0x47A480 (thiscall, one argument: the stream; ret 4): ' ' 1 ' ', then ' ' size ' ' (the list's size, unsigned), then ' ' id ' ' for
+   each node in order (the id is the word +8 of the node). */
+void WriteObjectIds(void *list, msvc6::OStream &stream);
+
 }
 
 CC_THISCALL void S4R_NotifyObjectIdsSlot20(void *self, uint32_t arg);
 CC_THISCALL void S4R_NotifyObjectIdsAndClear(void *self);
+CC_THISCALL void S4R_WriteObjectIds(void *self, msvc6::OStream *stream);
