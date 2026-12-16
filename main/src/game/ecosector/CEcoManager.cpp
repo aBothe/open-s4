@@ -18,6 +18,7 @@
 #include "game/net/CNetGame.hpp"
 #include "util/CTraceRing.hpp"
 #include "game/ai/AIObjectTable.hpp"
+#include "game/CObjectList.hpp"
 #include "game/map/Landscape.hpp"
 #include "util/DwordVector.hpp"
 
@@ -38,6 +39,8 @@ const uint32_t kObjectMaxXOffset = 0x0003FE54;
 const uint32_t kObjectMaxYOffset = 0x0003FE55;
 /* slot 52: the object's vtable slot 61 (+0xF4); the original passes the neighbour's x in ecx, so the probe is a thiscall with that x as its first argument */
 const uint32_t kObjectProbeSlot = 61;
+/* slot 23: the object's sub-object at +0x58 (its type is not named yet), passed as ecx to the function at 0x437670 */
+const uint32_t kObjectSubObjectOffset = 0x00000058;
 
 }
 
@@ -394,6 +397,19 @@ uint32_t CEcoManager::Slot61(const void *, int32_t value, uint32_t x, uint32_t y
         return 0;
     const uint32_t cell = (y << 6) + x;
     return *reinterpret_cast<const uint8_t *>(0x007DB3C8 + 42 * cell + static_cast<uint32_t>(value));
+}
+
+/* 0x4F8A70 (slot 23, thiscall, two stack arguments, the first unused; ret 8): 0 when the kind word (ObjectBase::word0C) of
+   the object id is not 0x28, 0x29 or 0x2A; else the result of 0x437670 on the sub-object at +0x58. The original does not check
+   for a missing object, and neither does this port. 0x437670 is called by address: its object is not typed yet */
+uint32_t CEcoManager::Slot23(uint32_t, uint32_t id)
+{
+    const uint32_t kind = game::ai::ObjectWordC(id);
+    if (kind != 0x28 && kind != 0x29 && kind != 0x2A)
+        return 0;
+    const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
+    void *const subObject = *reinterpret_cast<void *const *>(object + kObjectSubObjectOffset);
+    return ((uint32_t(CC_THISCALL *)(void *))0x00437670)(subObject);
 }
 
 /* 0x4F9F20 (slot 52, thiscall, five stack arguments, ret 0x14): false when x or y is 0x40 or more. The flag of the cell at
@@ -853,6 +869,11 @@ bool CC_THISCALL S4R_CEcoManager_Slot58(CEcoManager *, const void *object, uint3
 uint32_t CC_THISCALL S4R_CEcoManager_Slot61(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y)
 {
     return CEcoManager::Slot61(object, value, x, y);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot23(CEcoManager *, uint32_t unused, uint32_t id)
+{
+    return CEcoManager::Slot23(unused, id);
 }
 
 bool CC_THISCALL S4R_CEcoManager_Slot52(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y, uint32_t radius)
