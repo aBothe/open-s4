@@ -8,8 +8,22 @@
  *   with no HasWork bump.
  */
 #include "s4.h"
+#include "msvc6_stream.h"
 #include "game/objects/CWheeler.hpp"
+#include "game/EntityLoad.hpp"
 #include "resources/CGfxManager.hpp"
+
+/* 0x46E030 (virtual slot 1): the save side. The base writer 0x469610 (CVehicle::Write, a CVehicle function kept at its original
+   address) runs first; then the fields as in the original: ' ' 1u ' ', then ' ' value ' ' for each int at +0xA4, +0xA8, +0xAC. */
+void game::simulation::CWheeler::Write(msvc6::OStream &stream)
+{
+    ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)0x00469610u)(this, &stream);
+    uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
+    stream << ' ' << 1u << ' '
+           << ' ' << *(int *)(self8 + 0xA4u) << ' '
+           << ' ' << *(int *)(self8 + 0xA8u) << ' '
+           << ' ' << *(int *)(self8 + 0xACu) << ' ';
+}
 
 void *game::simulation::CWheeler::StepAndDraw()
 {
@@ -62,8 +76,8 @@ void *game::simulation::CWheeler::StepAndDraw()
     return (void *)(uintptr_t)kOutAddr;
 }
 
-/* 0x46DF60 (virtual slot 2): the scalar deleting destructor. The base destructor 0x45FA80 runs on this, then bit 1 of flags frees
-   the object. */
+/* 0x46DF60 (virtual slot 2): the scalar deleting destructor. The base destructor 0x45FA80 runs on this (a bare jump to the hooked
+   CVehicle::DestroyBase 0x469250), then bit 1 of flags frees the object. */
 game::simulation::CWheeler *game::simulation::CWheeler::DeletingDestructor(unsigned flags)
 {
     ((void (CC_THISCALL *)(void *))0x0045FA80)(this);
@@ -82,6 +96,38 @@ void *CC_THISCALL S4R_CWheeler_StepAndDraw(game::simulation::CWheeler *self)
 game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_DeletingDestructor(game::simulation::CWheeler *self, unsigned flags)
 {
     game::simulation::CWheeler *r = self->DeletingDestructor(flags);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+void CC_THISCALL S4R_CWheeler_Write(game::simulation::CWheeler *self, msvc6::OStream *stream)
+{
+    self->Write(*stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x46DF80 (the load side): the base loader 0x469300 runs on this, then the vtable is set to 0x5CB800. The version must be 1;
+   otherwise the entity-version error throws. Then the three ints at +0xA4, +0xA8 and +0xAC. */
+game::simulation::CWheeler *game::simulation::CWheeler::ConstructForLoad(msvc6::IStream &stream)
+{
+    ((void (CC_THISCALL *)(void *, msvc6::IStream *))(uintptr_t)0x00469300u)(this, &stream);
+    *(void **)this = (void *)(uintptr_t)0x005CB800u;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::simulation::ThrowInvalidEntityVersion();
+
+    uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
+    stream >> ((int *)(self8 + 0xA4u));
+    stream >> ((int *)(self8 + 0xA8u));
+    stream >> ((int *)(self8 + 0xACu));
+    return this;
+}
+
+game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructForLoad(game::simulation::CWheeler *self, msvc6::IStream *stream)
+{
+    game::simulation::CWheeler *r = self->ConstructForLoad(*stream);
     S4R_NO_TAIL_JUMP();
     return r;
 }

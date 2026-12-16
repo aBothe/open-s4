@@ -21,8 +21,20 @@ public:
 
     /* 0x46DF60 (thiscall, one argument, flags; ret 4). Virtual slot 2 of CWheeler 0x5CB800: the scalar deleting destructor. It runs
        the base destructor 0x45FA80 (not rebuilt; called by address) on this, and when bit 1 of flags is set it frees the object
-       with operator delete (0x5AFEF6). It returns this. The same shape as CVehicle::DeletingDestructor (0x469230). */
+       with operator delete (0x5AFEF6). It returns this. The same shape as CVehicle::DeletingDestructor (0x469230). 0x45FA80 is a
+       bare jump to 0x469250 (CVehicle::DestroyBase, hooked). */
     CWheeler *DeletingDestructor(unsigned flags);
+
+    /* 0x46E030 (thiscall, one argument, the stream; ret 4). Virtual slot 1 of CWheeler 0x5CB800: the save side. The base writer
+       0x469610 (CVehicle::Write, called by address) runs first. Then the text ' ' 1u ' ' and, for each of the three dwords at
+       +0xA4, +0xA8 and +0xAC, ' ' value ' ' with the value as an int. The same field form as CShip::Write (0x4675A0). */
+    void Write(msvc6::OStream &stream);
+
+    /* 0x46DF80 (thiscall, one argument, the stream; ret 4). The load side, the partner of Write; the constructor of the object from a
+       save. The base loader 0x469300 (CVehicle, called by address) runs first, then the vtable is set to 0x5CB800. The version dword
+       must be 1, or ThrowInvalidEntityVersion throws; then the three ints at +0xA4, +0xA8 and +0xAC are read. Returns this. The same
+       form as CShip::ConstructForLoad. */
+    CWheeler *ConstructForLoad(msvc6::IStream &stream);
 };
 
 } // namespace game::simulation
@@ -30,5 +42,7 @@ public:
 /* the hook entries (thiscall) */
 void *CC_THISCALL S4R_CWheeler_StepAndDraw(game::simulation::CWheeler *self);
 game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_DeletingDestructor(game::simulation::CWheeler *self, unsigned flags);
+void CC_THISCALL S4R_CWheeler_Write(game::simulation::CWheeler *self, msvc6::OStream *stream);
+game::simulation::CWheeler *CC_THISCALL S4R_CWheeler_ConstructForLoad(game::simulation::CWheeler *self, msvc6::IStream *stream);
 
 #endif

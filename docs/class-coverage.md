@@ -308,7 +308,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CWarriorBehavior | 5CC704 | covered (declared, hooked) | game/roles/CWarriorBehavior.hpp | 2 |
 | CWarShip | 5CB238 | not declared |  | 0 |
 | CWeaponSideBarInfo | 5D74E0 | covered (declared, hooked) | game/info/CWeaponSideBarInfo.hpp | 2 |
-| CWheeler | 5CB800 | covered (declared, hooked) | game/objects/CWheeler.hpp | 2 |
+| CWheeler | 5CB800 | covered (declared, hooked) | game/objects/CWheeler.hpp | 4 |
 | CWorkshopBuildingRole | 5C64F4 | covered (declared, hooked) | game/roles/buildings/CWorkshopBuildingRole.hpp | 6 |
 | CWorkUpBuildingRole | 5C4E30 | covered (declared, hooked) | game/roles/buildings/CWorkUpBuildingRole.hpp | 12 |
 | CWorldManager | 5C1A54 | not declared |  | 0 |

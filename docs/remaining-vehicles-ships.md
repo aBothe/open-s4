@@ -34,7 +34,7 @@ are the instructions that store the vtable pointer (`tools\findptr.py`), not ver
 | CFerryShip | 0x5CA328 | - | left out | |
 | CTransportShip | 0x5CA698 | - | left out | 4 slots: 0 0x467ED0, 1 0x4682C0, 2 0x467EE0, 3 0x469980 |
 | CManakopter | 0x5CBBE4 | - | left out (see below) | 20 slots, 0x46F830 .. |
-| CWheeler | 0x5CB800 | - | left out (see below) | 12 slots: 1 0x46E030, 2 0x46DF60, 4 0x46E0D0, 5 0x46E5E0 |
+| CWheeler | 0x5CB800 | rebuilt: StepAndDraw (5), DeletingDestructor (2), Write (1), ConstructForLoad (0x46DF80) | slot 4 0x46E0D0 hooked; base loader 0x469300 and base writer 0x469610 by address | 12 slots: 1 0x46E030, 2 0x46DF60, 4 0x46E0D0, 5 0x46E5E0 |
 | CWarriorBehavior | 0x5CC704 | - | left out (see below) | slot 0 0x47B350 (shared stub), slots 1-4 0x5B037A, slot 5 constant 1 |
 | CTowerSoldier | 0x5C9A1C | - | left out (see below) | 12 slots: 0 0x45E870, 1 0x45E990, 2 0x45E880, 3 0x45EA60, 4 0x458F20 (settler-role base step), 5 0x45EA90 |
 
