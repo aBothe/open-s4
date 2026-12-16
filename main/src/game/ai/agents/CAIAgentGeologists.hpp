@@ -1,7 +1,8 @@
 /* game/ai/CAIAgentGeologists.hpp - CAIAgentGeologists (vtable 0x5F73CC; the RTTI names "Geologists" and "GeologistRole" are in the exe):
    the geologist agent of a player's AI, which sends its geologists to the mountain cells of the owner's territory.
-   Rebuilt: the tick (slot 1, 0x505810). Not rebuilt yet: the constructor, the deleting destructor (slot 0, 0x512C30) and the
-   owner-side helpers the tick calls (0x514910, 0x514870, 0x5055D0, 0x505620, 0x5085F0), which are kept as calls to the originals.
+   Rebuilt: the tick (slot 1, 0x505810) and the record fill FillRecord (0x5055D0). Not rebuilt yet: the constructor, the deleting
+   destructor (slot 0, 0x512C30) and the owner-side helpers the tick calls (0x514910, 0x514870, 0x505620, 0x5085F0), which are
+   kept as calls to the originals.
    Namespace game::ai. */
 #ifndef S4R_CAIAGENTGEOLOGISTS_HPP
 #define S4R_CAIAGENTGEOLOGISTS_HPP
@@ -14,11 +15,25 @@ class CAIAgentGeologists : public CAIAgent {
 public:
 
     /* the functions; the hook thunks S4R_CAIAgentGeologists_* below call these */
+    /* the record the cell search reads: x (the low word of a packed position), y (the high word, signed), and the two
+       table values that FillRecord looks up (the original's record at 0x5055D0's out pointer) */
+    struct GeoRecord {
+        uint32_t x;          /* +0 */
+        uint32_t y;          /* +4 */
+        uint32_t endIndex;   /* +8: table 0x66E5BE at the third argument, clamped to 0x4A */
+        uint32_t startIndex; /* +0xC: table 0x66E5BC at the second argument */
+    };
+    static_assert(sizeof(GeoRecord) == 0x10, "GeoRecord is 16 bytes");
+
+    /* 0x5055D0 (ret 0xC): the packed position and the two indexes fill the record; the out pointer is ecx in the original */
+    static void FillRecord(GeoRecord *rec, uint32_t position, uint32_t startIndex, uint32_t endIndex);
+
     uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x505810 (slot 1, ret 8) */
 };
 }
 
 /* hook entry point (the rebuilt code of CAIAgentGeologists.cpp; thiscall) */
 uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(game::ai::agents::CAIAgentGeologists *self, uint32_t arg1, uint32_t arg2); /* 0x505810 (slot 1, ret 8) */
+void CC_THISCALL S4R_CAIAgentGeologists_FillRecord(game::ai::agents::CAIAgentGeologists::GeoRecord *rec, uint32_t position, uint32_t startIndex, uint32_t endIndex); /* 0x5055D0 (ret 0xC) */
 
 #endif

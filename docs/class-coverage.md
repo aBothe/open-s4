@@ -29,7 +29,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAIAgentEvalOffence | 5F73E4 | covered (declared, hooked) | game/ai/agents/CAIAgentEvalOffence.hpp | 3 |
 | CAIAgentEvaluation | 5F5C54 | covered (declared, hooked) | game/ai/agents/CAIAgentEvaluation.hpp | 3 |
 | CAIAgentGardeners | 5F73B4 | covered (declared, hooked) | game/ai/agents/CAIAgentGardeners.hpp | 3 |
-| CAIAgentGeologists | 5F73CC | covered (declared, hooked) | game/ai/agents/CAIAgentGeologists.hpp | 1 |
+| CAIAgentGeologists | 5F73CC | covered (declared, hooked) | game/ai/agents/CAIAgentGeologists.hpp | 2 |
 | CAIAgentGlobalSuicideMission | 5F6940 | covered (declared, hooked) | game/ai/agents/CAIAgentGlobalSuicideMission.hpp | 5 |
 | CAIAgentIntruderCombat | 5F5D58 | covered (declared, hooked) | game/ai/agents/CAIAgentIntruderCombat.hpp | 4 |
 | CAIAgentMovingHome | 5F739C | covered (declared, hooked) | game/ai/agents/CAIAgentMovingHome.hpp | 3 |

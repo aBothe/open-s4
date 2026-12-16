@@ -2662,8 +2662,9 @@ static const hooks::Hook kHooks[] = {
     {0x005066C0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentRecruitment_DeletingDtor, "agents::CAIAgentRecruitment deleting destructor"},
     {0x005066E0, {0xE9, 0x0B, 0xCA, 0xFF, 0xFF}, (void *)S4R_CAIAgentRecruitment_DtorBody, "agents::CAIAgentRecruitment destructor body"},
     {0x005066F0, {0x83, 0xEC, 0x0C, 0x8B, 0x41}, (void *)S4R_CAIAgentRecruitment_Tick, "agents::CAIAgentRecruitment::Tick (slot 1)"},
-    /* CAIAgentGeologists: the tick (its helpers 0x514910, 0x514870, 0x5055D0, 0x505620, 0x5085F0 stay original) */
+    /* CAIAgentGeologists: the tick and the record fill 0x5055D0 (its helpers 0x514910, 0x514870, 0x505620, 0x5085F0 stay original) */
     {0x00505810, {0x83, 0xEC, 0x2C, 0x8B, 0x41}, (void *)S4R_CAIAgentGeologists_Tick, "agents::CAIAgentGeologists::Tick (slot 1)"},
+    {0x005055D0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_CAIAgentGeologists_FillRecord, "agents::CAIAgentGeologists::FillRecord (0x5055D0)"},
     /* CAIAgentPioneers: the deleting destructor, the body and the tick (its helpers 0x514910, 0x514870, 0x434140, 0x506010, 0x5085F0 stay original) */
     {0x00505F40, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgentPioneers_DeletingDtor, "agents::CAIAgentPioneers deleting destructor"},
     {0x00505F60, {0xE9, 0x8B, 0xD1, 0xFF, 0xFF}, (void *)S4R_CAIAgentPioneers_DtorBody, "agents::CAIAgentPioneers destructor body"},

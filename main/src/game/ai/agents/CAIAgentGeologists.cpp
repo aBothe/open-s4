@@ -17,7 +17,8 @@
  *      the player at 0x807724, and pass the nibble test). A found cell, or the owner's own position when no cell is found,
  *      gets the object created (0x5085F0), and the candidate counts as used.
  *
- * Boundary (kept as calls to the originals): 0x514910, 0x514870, 0x5055D0, 0x505620, 0x5085F0.
+ * Boundary (kept as calls to the originals): 0x514910, 0x514870, 0x505620, 0x5085F0. The record fill 0x5055D0 is rebuilt
+ * as CAIAgentGeologists::FillRecord.
  * Rebuilt leaves used: game::ai::ObjectWordC, ObjectListKindIs11, ObjectPackedPosition, MapCellRecordLow, MapCellRecordNibble,
  * MapCellIsRock.
  */
@@ -32,18 +33,18 @@ using game::ai::agents::CAIAgentGeologists;
 
 namespace {
 
-/* the record 0x5055D0 fills: x (low word of the packed position), y (high word), and the two table values */
-struct GeoRecord {
-    uint32_t x;
-    uint32_t y;
-    uint32_t endIndex;
-    uint32_t startIndex;
-};
+/* the record type lives in CAIAgentGeologists (GeoRecord, in the header) */
+using GeoRecord = CAIAgentGeologists::GeoRecord;
+
+/* the two 16-bit tables FillRecord reads (stride 4); the end index is clamped to kRecordEndClamp when it is kRecordEndLimit or more */
+constexpr uint32_t kRecordStartTable = 0x0066E5BC;
+constexpr uint32_t kRecordEndTable = 0x0066E5BE;
+constexpr uint32_t kRecordEndLimit = 0x4B;
+constexpr uint32_t kRecordEndClamp = 0x4A;
 
 /* boundary calls: the originals, with their conventions (thiscall with ecx = the object; the stack arguments as the listing) */
 #define FUN_00514910_Owner ((uint32_t (CC_THISCALL *)(void *owner, uint32_t id))0x00514910)
 #define FUN_00514870_Candidate ((uint32_t (CC_THISCALL *)(void *list, uint32_t id, uint32_t arg))0x00514870)
-#define FUN_005055D0_Record ((void (CC_THISCALL *)(GeoRecord *rec, uint32_t position, uint32_t a2, uint32_t a3))0x005055D0)
 #define FUN_00505620_Next ((bool (CC_THISCALL *)(GeoRecord *rec, uint32_t *x, uint32_t *y))0x00505620)
 #define FUN_005085F0_Create ((void (CC_CDECL *)(uint32_t id, uint32_t x, uint32_t y, uint32_t flag))0x005085F0)
 
@@ -61,6 +62,19 @@ uint32_t Dword(const uint8_t *base, uint32_t offset)
 } /* namespace */
 
 namespace game::ai::agents {
+/* 0x5055D0 (ret 0xC): FillRecord. The record is in ecx (the out pointer). The stack holds the packed position (x in the low
+   word, y in the high word, signed), then the start and the end index, which select table words at kRecordStartTable and
+   kRecordEndTable (stride 4). The end index is clamped first. Nothing here uses the object, so it is static. */
+void CAIAgentGeologists::FillRecord(GeoRecord *rec, uint32_t position, uint32_t startIndex, uint32_t endIndex)
+{
+    rec->x = position & 0xFFFF;
+    rec->y = static_cast<uint32_t>(static_cast<int32_t>(position) >> 16);
+    if (endIndex >= kRecordEndLimit)
+        endIndex = kRecordEndClamp;
+    rec->endIndex = *reinterpret_cast<const uint16_t *>(kRecordEndTable + endIndex * 4);
+    rec->startIndex = *reinterpret_cast<const uint16_t *>(kRecordStartTable + startIndex * 4);
+}
+
 /* 0x505810 (ret 8): slot 1, the tick. Returns 0x80 when the candidate list is empty, else 0. */
 uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
 {
@@ -106,7 +120,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
             *reinterpret_cast<uint32_t *>(node + 4) = time;
             const game::map::MapPosition position = game::ai::ObjectPackedPosition(id);
             GeoRecord rec = {};
-            FUN_005055D0_Record(&rec, static_cast<uint32_t>(static_cast<int>(position)), 0xC, 0x32);
+            FillRecord(&rec, static_cast<uint32_t>(static_cast<int>(position)), 0xC, 0x32);
 
             bool created = false;
             for (;;) {
@@ -164,3 +178,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
 
 /* hook entry points: thin thunks to the members */
 uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(CAIAgentGeologists *self, uint32_t arg1, uint32_t arg2) { return self->Tick(arg1, arg2); }
+void CC_THISCALL S4R_CAIAgentGeologists_FillRecord(CAIAgentGeologists::GeoRecord *rec, uint32_t position, uint32_t startIndex, uint32_t endIndex)
+{
+    CAIAgentGeologists::FillRecord(rec, position, startIndex, endIndex);
+}
