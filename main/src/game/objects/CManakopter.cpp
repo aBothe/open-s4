@@ -58,6 +58,39 @@ void CC_THISCALL S4R_CManakopter_Slot16(game::simulation::CManakopter *self, uin
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x470570 (thiscall, one argument; ret 4): virtual slot 28. The word at +0x50 loses bit 1 and gains bit 2 (the original's low-byte
+   and/or does the same to the word); then 0x46EC20 (not rebuilt) gets the object and the argument. */
+void game::simulation::CManakopter::Slot28(uint32_t arg)
+{
+    using ArgFn = void(CC_THISCALL *)(void *, uint32_t);
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    uint16_t flags = *reinterpret_cast<const uint16_t *>(base + 0x50);
+    flags = static_cast<uint16_t>((flags & ~0x0002u) | 0x0004u);
+    *reinterpret_cast<uint16_t *>(base + 0x50) = flags;
+    reinterpret_cast<ArgFn>(static_cast<uintptr_t>(0x0046EC20u))(this, arg);
+}
+
+void CC_THISCALL S4R_CManakopter_Slot28(game::simulation::CManakopter *self, uint32_t arg)
+{
+    self->Slot28(arg);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x46EC60 (thiscall, one argument; ret 4): virtual slot 29. The walker list at +0x54 gets the argument through 0x47A240 (not
+   rebuilt). */
+void game::simulation::CManakopter::NotifyWalkers(uint32_t arg)
+{
+    using ListArgFn = void(CC_THISCALL *)(void *, uint32_t);
+    uint8_t *const walkers = reinterpret_cast<uint8_t *>(this) + 0x54;
+    reinterpret_cast<ListArgFn>(static_cast<uintptr_t>(0x0047A240u))(walkers, arg);
+}
+
+void CC_THISCALL S4R_CManakopter_NotifyWalkers(game::simulation::CManakopter *self, uint32_t arg)
+{
+    self->NotifyWalkers(arg);
+    S4R_NO_TAIL_JUMP();
+}
+
 CC_THISCALL int S4R_CManakopter_ReturnZero(game::simulation::CManakopter *self)
 {
     auto result = self->ReturnZero();
