@@ -29,6 +29,10 @@ public:
 
     /* 0x44F9E0 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x629D44 (not named yet) */
     int32_t ReturnGlobal();
+
+    /* 0x44FA70 (thiscall, one argument: the walker object; ret 4; virtual slot 3): passes the argument to the cdecl
+       registration of CWalking (0x526010, Reregister) and returns nothing. The role's object is not read here. */
+    void ReregisterWalker(void *walker);
 };
 
 }
@@ -40,5 +44,6 @@ void CC_THISCALL S4R_CHunterRole_HandleEvent(game::roles::settlers::CHunterRole 
 void CC_THISCALL S4R_CHunterRole_Release(game::roles::settlers::CHunterRole *self, game::simulation::ObjectBase *settler, int value);
 int32_t CC_THISCALL S4R_CHunterRole_ReturnEight(game::roles::settlers::CHunterRole *self);
 int32_t CC_THISCALL S4R_CHunterRole_ReturnGlobal(game::roles::settlers::CHunterRole *self);
+void CC_THISCALL S4R_CHunterRole_ReregisterWalker(game::roles::settlers::CHunterRole *self, void *walker);
 
 #endif

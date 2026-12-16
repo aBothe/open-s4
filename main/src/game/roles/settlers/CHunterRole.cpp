@@ -133,6 +133,18 @@ int32_t game::roles::settlers::CHunterRole::ReturnGlobal()
     return GAME_VAR(int32_t, 0x00629D44);
 }
 
+/* 0x44FA70 (thiscall, one argument; ret 4; virtual slot 3): the cdecl registration 0x526010 with the argument */
+void game::roles::settlers::CHunterRole::ReregisterWalker(void *walker)
+{
+    ((void(CC_CDECL *)(void *))(uintptr_t)0x00526010)(walker);
+}
+
+void CC_THISCALL S4R_CHunterRole_ReregisterWalker(game::roles::settlers::CHunterRole *self, void *walker)
+{
+    self->ReregisterWalker(walker);
+    S4R_NO_TAIL_JUMP();
+}
+
 int32_t CC_THISCALL S4R_CHunterRole_ReturnEight(game::roles::settlers::CHunterRole *self)
 {
     const int32_t result = self->ReturnEight();

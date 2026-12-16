@@ -20,6 +20,9 @@ public:
     /* 0x4F1710 (thiscall, no arguments; ret 0; virtual slot 5): returns the int32 at +0x13C (the field is not named yet) */
     int32_t ReturnField13C();
 
+    /* 0x4F16F0 (thiscall, no arguments; ret 0; virtual slot 3): returns the int32 at +0xD0 (the field is not named yet) */
+    int32_t ReturnField0D0();
+
     /* 0x4F1720 (thiscall, no arguments; ret 0; virtual slot 8): returns false (the name is a guess from the value) */
     bool ReturnFalse();
 };
@@ -29,5 +32,6 @@ int32_t CC_THISCALL S4R_CMapGeneratorHost_Slot0(CMapGeneratorHost *self, int32_t
 bool CC_THISCALL S4R_CMapGeneratorHost_ReturnFalse(CMapGeneratorHost *self);
 int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField138(CMapGeneratorHost *self);
 int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField13C(CMapGeneratorHost *self);
+int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField0D0(CMapGeneratorHost *self);
 
 #endif
