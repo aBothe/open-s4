@@ -38,6 +38,7 @@
 #include "game/ai/AIObjectTable.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "game/ai/AIMapCells.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/agents/CAIAgentSquads.hpp"
@@ -464,7 +465,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
                 const game::map::MapPosition pi = game::ai::ObjectPackedPosition(e.id);
                 int32_t dHi = pi.Y() - posC.Y();
                 int32_t dLo = pi.X() - posC.X();
-                if (FUN_005080A0_Distance(dLo, dHi) >= 100)
+                if (S4R_AIMapCell_Distance_5080A0(dLo, dHi) >= 100)
                     continue;
                 const uint32_t draw = AIRandom().Next();
                 int32_t v = static_cast<int32_t>((draw + e.a + e.b) & 0xFF);

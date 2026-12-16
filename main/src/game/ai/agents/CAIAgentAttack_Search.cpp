@@ -31,7 +31,6 @@ using game::ai::agents::CAIAgentAttack;
 
 /* the original's functions called here (cdecl unless noted; the arguments are pushed in the order of the calls) */
 #define FUN_00508230_Value       ((int32_t (CC_CDECL *)(int32_t id))0x00508230)
-#define FUN_00508AB0_Packed      ((uint32_t (CC_CDECL *)(int32_t id))0x00508AB0)
 #define FUN_005083A0_Kind        ((uint8_t (CC_CDECL *)(int32_t id))0x005083A0)
 
 /* the trace texts (the original's strings, in the order of their use) */
@@ -126,7 +125,7 @@ namespace game::ai::agents {
 uint8_t CAIAgentAttack::SetTarget(uint32_t id)
 {
     int32_t value = FUN_00508230_Value(static_cast<int32_t>(id));
-    int32_t packed = static_cast<int32_t>(FUN_00508AB0_Packed(static_cast<int32_t>(id)));
+    int32_t packed = static_cast<int32_t>(S4R_AIObjectTable_Dword4C_508AB0(static_cast<int32_t>(id)));
     if (value < 1 || packed < 1) {
         Reset();
         return 0;

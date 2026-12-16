@@ -28,7 +28,6 @@ namespace {
 /* the search mask of each kind (a dword table, index = kind) */
 #define AI_SHAMAN_MASK_TABLE   ((const uint32_t *)0x00807724)
 /* the search (cdecl, five arguments: x, y, radius, mask, &result; returns the count, > 0 when it found something) */
-#define FUN_0051D1E0_Search    ((int32_t (CC_CDECL *)(int32_t, int32_t, uint32_t, uint32_t, int32_t *))0x0051D1E0)
 
 /* the cell word of each cell (a pointer at 0x681DFC, indexed by y * width + x), the cell records (20 bytes, the first object id
    of the cell at +2), the node table (id to node), the object table (id to object) and the link of a node for a kind (0x49A9A0) */
@@ -114,12 +113,12 @@ namespace game::ai::darktribe {
 /* 0x514360 */
 bool CAIShaman::SearchByMask(uint32_t kind, uint32_t radius, int32_t *x, int32_t *y)
 {
-    int32_t result = -1;
-    int32_t count = FUN_0051D1E0_Search(*x, *y, radius, AI_SHAMAN_MASK_TABLE[kind], &result);
+    uint32_t result = 0xFFFFFFFFu;
+    int32_t count = S4R_AIMapCell_CandidateSearch_51D1E0(*x, *y, radius, AI_SHAMAN_MASK_TABLE[kind], &result);
     if (count <= 0)
         return false;
-    *x = static_cast<int32_t>(static_cast<uint32_t>(result) & 0xFFFF);
-    *y = result >> 16;
+    *x = static_cast<int32_t>(result & 0xFFFF);
+    *y = static_cast<int32_t>(result >> 16);
     return true;
 }
 
@@ -193,7 +192,7 @@ int32_t CAIShaman::BlockScore(int32_t x, int32_t y)
     uint32_t block = static_cast<uint32_t>(((y >> 4) << 6) + (x >> 4));
     int32_t w1 = blockWords[team + block * 9];
     int32_t w2 = blockWords[block * 9];
-    int32_t count = FUN_0051D1E0_Search(x, y, 0x18, mask, nullptr);
+    int32_t count = S4R_AIMapCell_CandidateSearch_51D1E0(x, y, 0x18, mask, nullptr);
     int32_t bonus = (count > 0) ? 100 : 0;
     return bonus + count * 8 - (w1 - w2);
 }

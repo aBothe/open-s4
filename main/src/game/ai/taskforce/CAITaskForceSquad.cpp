@@ -15,6 +15,8 @@
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
 #include "game/ai/AIObjectTable.hpp"
+#include "game/ai/AIObjectTable.hpp"
+#include "game/ai/taskforce/CAITaskForceShamans.hpp"
 
 namespace game::ai::taskforce {
 
@@ -63,7 +65,6 @@ void CAITaskForceSquad::ClearMembers()
 }
 
 /* the original functions that the squad's state machine calls at their addresses (not rebuilt) */
-#define FUN_005086A0_Member        ((void (CC_CDECL *)(uint32_t memberId, uint32_t objectId))0x005086A0)
 #define FUN_00508960_MemberValue   ((uint32_t (CC_CDECL *)(uint32_t memberId))0x00508960)
 #define FUN_00515C40_PopTarget     ((void (CC_THISCALL *)(void *self))0x00515C40)
 #define FUN_00515DA0_PartnerTest   ((bool (CC_THISCALL *)(void *self))0x00515DA0)
@@ -272,7 +273,7 @@ void CAITaskForceSquad::StepState()
             return;
         uint8_t *member = childHead;
         while (member != nullptr) {
-            FUN_005086A0_Member(*reinterpret_cast<const uint16_t *>(member), objectId);
+            S4R_CAITaskForceShamans_SendEvent1C_5086A0(*reinterpret_cast<const uint16_t *>(member), objectId);
             member = *reinterpret_cast<uint8_t *const *>(member + AI_TF_CHILD_NEXT_OFF);
         }
         byte35 = AI_TF_SUB_6C;

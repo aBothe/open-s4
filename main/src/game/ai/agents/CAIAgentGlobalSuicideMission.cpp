@@ -46,7 +46,6 @@ using game::ai::agents::CAIAgentGlobalSuicideMission;
 #define FUN_005080A0_Dist        ((int32_t (CC_CDECL *)(int32_t dx, int32_t dy))0x005080A0)
 #define FUN_00508AB0_Pos         ((uint32_t (CC_CDECL *)(uint32_t id))0x00508AB0)   /* packed position: x low word, y high word */
 #define FUN_00508360_Check       ((uint8_t (CC_CDECL *)(uint32_t id, uint32_t arg))0x00508360)
-#define FUN_0051DA40_Search      ((uint8_t (CC_CDECL *)(int32_t *out, int32_t x, int32_t y, int32_t range, uint32_t mask))0x0051DA40)
 #define FUN_005149F0_Flag        ((uint8_t (CC_THISCALL *)(void *obj, uint32_t arg))0x005149F0)
 
 namespace game::ai::agents {
@@ -212,7 +211,7 @@ uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
     if (!skipSearch) {
         int32_t out[3] = {0, 0, 0};
         uint32_t mask = AI_SEARCH_MASK_TABLE[AIField<uint32_t>(owner, AI_OWNER_PLAYER_INDEX)];
-        if (FUN_0051DA40_Search(out, x, y, 0x20, mask) && out[1] < limit - 10)
+        if (S4R_AIMapCell_NearestSameCount_51DA40(out, x, y, 0x20, mask) && out[1] < limit - 10)
             found = static_cast<uint32_t>(out[0]);
     }
 

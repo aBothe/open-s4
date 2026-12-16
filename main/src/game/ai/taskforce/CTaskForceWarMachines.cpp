@@ -15,7 +15,6 @@ namespace game::ai::taskforce {
 /* the task force flag call (0x517720, thiscall, one stack argument, ret 4) */
 #define FUN_00517720_Flag ((void (CC_THISCALL *)(void *self, uint32_t flag))0x00517720)
 /* clears the target queue (0x515C30, thiscall, no arguments) */
-#define FUN_00515C30_ClearTargets ((void (CC_THISCALL *)(void *self))0x00515C30)
 /* pops the first target (0x515C40, thiscall, no arguments) */
 #define FUN_00515C40_PopTarget ((void (CC_THISCALL *)(void *self))0x00515C40)
 /* the sub-step of the wait state (0x5177D0, thiscall, no arguments) */
@@ -77,7 +76,7 @@ void CTaskForceWarMachines::RunStates() {
         case AI_TF_WM_SUB_WAIT:
             if (target[0] == position50) {
                 FUN_00517720_Flag(this, 1);
-                FUN_00515C30_ClearTargets(this);
+                S4R_CAITaskForceDerived_ClearTargets_515C30(this);
                 byte35 = byte36;
                 continue;
             }

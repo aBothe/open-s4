@@ -24,6 +24,7 @@
  */
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
+#include "game/ai/AIMapCells.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeDarkGardeners.hpp"
 #include "game/ai/SAIOwnerNode.hpp"
@@ -82,7 +83,7 @@ static void GardenersReset(SAIOwnerNode *node, void *owner, uint32_t time, const
         return;
     game::map::CellCoord target = game::map::CellCoord::FromPacked(value);
     FUN_005093F0_Unpack(&target.x, &target.y, AI_DT_GARDENERS_RANGE);
-    int32_t dist = FUN_005080A0_Distance(static_cast<int32_t>(target.x - at.x), static_cast<int32_t>(target.y - at.y));
+    int32_t dist = S4R_AIMapCell_Distance_5080A0(static_cast<int32_t>(target.x - at.x), static_cast<int32_t>(target.y - at.y));
     if (dist > AI_DT_GARDENERS_DIST_LIMIT)
         node->waitTime = time + AI_DT_GARDENERS_DIST_STEP * static_cast<uint32_t>(dist);
     AI_NODE_ORDER(node, AI_DT_GARDENERS_ORDER_KIND, value, 0);

@@ -20,6 +20,7 @@
  */
 #include "s4.h"
 #include "game/ai/AIConstants.hpp"
+#include "game/ai/AIMapCells.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/SAIOwnerIterator.hpp"
 #include "game/ai/SAIOwnerNode.hpp"
@@ -30,7 +31,6 @@ using game::ai::SAIOwnerNode;
 
 /* the original's functions called here (see the header comment) */
 #define FUN_00513E90_RemoveNode  ((void (CC_THISCALL *)(void *owner, void *node))0x00513E90)
-#define FUN_0051DA40_Search      ((uint8_t (CC_CDECL *)(int32_t *out, int32_t x, int32_t y, int32_t range, uint32_t mask))0x0051DA40)
 
 /* the node kinds and flags of the lists (the original's values) */
 #define AI_NODE_MODE_MASK        0xFF0    /* the mode bits of the flags (the mode is the value >> 4) */
@@ -151,7 +151,7 @@ uint8_t CC_STDCALL S4R_CAIAgentAttack_FindNodeNear(void *node, uint32_t range, i
         return 0;
     uint32_t mask = AI_SEARCH_MASK_TABLE[NodesField<uint32_t>(node, 0x38) & 0xF];
     int32_t found[2] = {0, 0};
-    if (FUN_0051DA40_Search(found, static_cast<int32_t>(at.x), static_cast<int32_t>(at.y), AI_FIND_RANGE, mask))
+    if (S4R_AIMapCell_NearestSameCount_51DA40(found, static_cast<int32_t>(at.x), static_cast<int32_t>(at.y), AI_FIND_RANGE, mask))
         *out = found[0];
     return *out > 0 ? 1 : 0;
 }

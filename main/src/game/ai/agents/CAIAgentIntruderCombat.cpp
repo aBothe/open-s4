@@ -18,6 +18,7 @@
  */
 #include "s4.h"
 #include "game/ai/AIObjectTable.hpp"
+#include "game/ai/AIMapCells.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentIntruderCombat.hpp"
@@ -47,7 +48,6 @@ using game::ai::agents::CAIAgentIntruderCombat;
 #define FUN_005084E0_Member      ((void (CC_CDECL *)(uint32_t id, uint32_t *type, int32_t *x, int32_t *y))0x005084E0)
 #define FUN_00509A40_IterInit    ((void (CC_THISCALL *)(void *iter, uint32_t playerId, uint32_t kind, uint32_t value))0x00509A40)
 #define FUN_00509A90_IterNext    ((uint8_t (CC_THISCALL *)(void *iter, uint32_t *id))0x00509A90)
-#define FUN_0051DA40_Search      ((void (CC_CDECL *)(int32_t *out, int32_t x, int32_t y, int32_t range, int32_t mask))0x0051DA40)
 #define FUN_00508AB0_Pos         ((uint32_t (CC_CDECL *)(int32_t count))0x00508AB0)
 #define FUN_005084C0_Value       ((uint32_t (CC_CDECL *)(uint32_t id))0x005084C0)
 #define FUN_00510460_Notify      ((void (CC_THISCALL *)(void *owner, uint32_t id, uint32_t value))0x00510460)
@@ -191,7 +191,7 @@ void CAIAgentIntruderCombat::SendToFreePlace(uint32_t id)
     const game::map::MapPosition pos = game::ai::ObjectPackedPosition(id);
     int32_t searchOut[2] = {0, 0};
     int32_t mask = (1 << (playerId & 0x1F)) >> 1;
-    FUN_0051DA40_Search(searchOut, pos.X(), pos.Y(), 0x20, mask);
+    S4R_AIMapCell_NearestSameCount_51DA40(searchOut, pos.X(), pos.Y(), 0x20, mask);
     if (searchOut[0] > 0) {
         uint32_t found = FUN_00508AB0_Pos(searchOut[0]);
         x = found & 0xFFFF;
