@@ -90,7 +90,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CBuildingSiteRole | 5C50E0 | covered (declared, hooked) | game/roles/buildings/CBuildingSiteRole.hpp | 12 |
 | CBuildingSupplyPriority | 5D68D4 | covered (declared, hooked) | game/ecosector/supply/CBuildingSupplyPriority.hpp | 9 |
 | CCarrierRole | 5C6904 | covered (declared, hooked) | game/roles/settlers/CCarrierRole.hpp | 4 |
-| CCart | 5C9B78 | covered (declared, hooked) | game/objects/CCart.hpp | 20 |
+| CCart | 5C9B78 | covered (declared, hooked) | game/objects/CCart.hpp | 22 |
 | CCastleRole | 5C4A94 | covered (declared, hooked) | game/roles/buildings/CCastleRole.hpp | 6 |
 | CCatapult | 5C9D40 | not declared |  | 0 |
 | CCDDrive | 5DA930 | not declared |  | 0 |

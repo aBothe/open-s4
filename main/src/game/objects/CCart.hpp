@@ -28,6 +28,21 @@ public:
     /* the byte of the cart that selects the damage path (+0xD4; not a named field yet) */
     static constexpr unsigned kDirectDamageByte = 0xD4;
 
+    /* the byte of the cart set by Step (+0xD5): 1 when the cell's eco sector has the owner that the high nibble of byte +0x20 gives */
+    static constexpr unsigned kSectorMatchByte = 0xD5;
+
+    /* 0x460DF0 (thiscall, no arguments; ret 0). Virtual slot 36 of CCart: the object step of the cart. It sets kSectorMatchByte, calls
+       slot 43 and, when field14 has 0x600, slot 37 with 1. The kind (kindByte) then selects the arm: 0x11 steps the walker (slot 4 with
+       the position and 0, then AdvanceWalkResult with 0) when kDirectDamageByte is 0, otherwise the helpers 0x461BE0 and 0x4623A0 run
+       and RegisterLogicUpdate(0x10); 0x1B runs the helpers only when kDirectDamageByte is set; any other kind calls StepWalk when field14
+       has 0x2000000, then NotifyBuildings when the kind leaves 6, and keeps the kind in lastKind. The arms 0x11 and 0x1B return without
+       updating lastKind. */
+    void Step();
+
+    /* 0x462C00 (thiscall, no arguments; ret 0). Virtual slot 44 of CCart. When field14 has 0x400, the bits 0x400 and 0x4000 are cleared;
+       otherwise the bit 0x2000 is cleared. The meaning of the bits is not known; the name is a guess. */
+    void ClearStateFlags();
+
     /* 0x461220 (thiscall, one argument: the amount; ret 4). Virtual slot 8 of CCart. */
     void TakeDamage(int amount);
 
@@ -149,7 +164,7 @@ public:
     int32_t  objectIdA;      /* +0x130: an object id (the table 0x738A4C); set by SetObjectIdA (0x461910), read by SetPending138 */
     int32_t  objectIdB;      /* +0x134: an object id (the table 0x738A4C); set by SetObjectIdB (0x461A00) */
     int32_t  pending138;     /* +0x138: a value set by SetPending138 (0x461B80) and read by GetPending138 (0x461BB0) */
-    uint8_t  pad13C[0x13D - 0x13C];
+    uint8_t  lastKind;       /* +0x13C: the kind kept by Step (0x460DF0) after a step; NotifyBuildings runs when it leaves 6 */
     uint8_t  flag13D;        /* +0x13D: a byte that AddGoods reads (its meaning is not known) */
     uint8_t  pad13E[0x140 - 0x13E];
 };
@@ -158,6 +173,7 @@ static_assert(offsetof(CCart, heading) == 0x44, "heading");
 static_assert(offsetof(CCart, garrisonSlots) == 0xB0, "garrisonSlots");
 static_assert(offsetof(CCart, garrisonPlans) == 0xC0, "garrisonPlans");
 static_assert(offsetof(CCart, goods) == 0xE0, "goods");
+static_assert(offsetof(CCart, lastKind) == 0x13C, "lastKind");
 static_assert(sizeof(CCart) == 0x140, "the cart object is 0x140 bytes");
 
 }
@@ -192,5 +208,7 @@ void CC_THISCALL S4R_CCart_NotifyBuildings(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ApplyObjectA(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_PostPositionEvent(game::simulation::CCart *self, int32_t x, int32_t y, int32_t flag);
 void CC_THISCALL S4R_CCart_Notify(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_Step(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_ClearStateFlags(game::simulation::CCart *self);
 
 #endif

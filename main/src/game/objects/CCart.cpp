@@ -23,6 +23,10 @@
  *   CCart::DepositGarrisonPlans (0x4625E0, thiscall, ret 0, returns true): each plan with word2 and a count places its goods
  *   around the cart (CPileManager::DepositNear, 0x41B6F0, rebuilt; chunks of up to eight), the count is zeroed, the plan list is
  *   emptied and the flag bits 0xFFFCFFFF of field14 are kept (the same mask as TakeDamage).
+ *   CCart::Step (0x460DF0, thiscall, ret 0; virtual slot 36): sets the byte +0xD5 from the cell's eco sector owner (byte +0x20 >> 4),
+ *   calls slot 43 and, with field14 bit 0x600, slot 37 with 1; then the kind arms (0x11, 0x1B, others) as CCart.hpp describes. Its
+ *   helpers 0x461BE0 and 0x4623A0 stay original (called by address). Checked by the disassembly; no CCart hit in the tests.
+ *   CCart::ClearStateFlags (0x462C00, virtual slot 44): clears field14 bits 0x4400 (when 0x400 is set) or 0x2000. The name is a guess.
  *   Checked: the disassembly and the stack check only. The garrison slots are filled by the original (0x462D50, the cart
  *   constructor's caller), so the path is not run by the test missions yet. Not reproduced: the EH frame (handler 0x5B3D88); its
  *   cleanups only store the task vtable (no destructor work), so the rebuilt function has no frame. A null entity (object id 0)
@@ -61,6 +65,10 @@ namespace game::simulation {
 /* the cell's record index (the eco sector's slot index table, 0x681DFC, one word per cell) and the tile records (their ecoSector) and the sector table (0x7798A4) */
 #define CELL_SLOT_INDEX     GAME_VAR(uint16_t *, 0x00681DFC)
 #define ECO_SECTOR_TABLE    GAME_VAR(game::ecosector::CEcoSector **, 0x007798A4)
+
+/* the two helpers of Step (0x461BE0 and 0x4623A0; thiscall, no arguments; not rebuilt yet) */
+#define FUN_00461BE0_CartHelperA ((void (CC_THISCALL *)(void *))0x00461BE0)
+#define FUN_004623A0_CartHelperB ((void (CC_THISCALL *)(void *))0x004623A0)
 
 /* 0x461220 (thiscall, one argument: the amount; ret 4). Virtual slot 8. */
 void CCart::TakeDamage(int amount)
@@ -320,6 +328,67 @@ void CCart::ReleaseIfWork()
 {
     if (HasWork())
         ReleaseCargo();
+}
+
+/* 0x460DF0 (thiscall, no arguments; ret 0): see CCart.hpp. The cell's slot gives the tile record; its eco sector (non-zero) gives the
+   sector record whose owner is compared with the high nibble of byte +0x20. */
+void CCart::Step()
+{
+    const uint16_t slot = CELL_SLOT_INDEX[CellIndex()];
+    const uint16_t sector = game::map::TileRecord::At(slot).EcoSector();
+    uint8_t match = 0;
+    if (sector != 0) {
+        const game::ecosector::CEcoSector *record = ECO_SECTOR_TABLE[sector];
+        if (record->owner == (byte20 >> 4))
+            match = 1;
+    }
+    reinterpret_cast<uint8_t *>(this)[kSectorMatchByte] = match;
+
+    ((void (CC_THISCALL *)(void *))VFUNC(this, 43))(this);
+    if ((static_cast<uint32_t>(field14) & 0x600u) != 0)
+        ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 37))(this, 1u);
+
+    const uint8_t kind = kindByte;
+    if (kind == 0x11) {
+        if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte] != 0) {
+            FUN_00461BE0_CartHelperA(this);
+            FUN_004623A0_CartHelperB(this);
+            RegisterLogicUpdate(0x10u);
+            return;
+        }
+        // the walker step of kind 0x11 (slot 4 with the position and 0), then the walk result with flag 0
+        game::movement::CWalking *w = walker;
+        const uint32_t pos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x18);
+        const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(w, 4))(w, pos, 0u);
+        AdvanceWalkResult(result, 0u);
+        return;
+    }
+    if (kind == 0x1B) {
+        if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte] != 0) {
+            FUN_00461BE0_CartHelperA(this);
+            FUN_004623A0_CartHelperB(this);
+            RegisterLogicUpdate(0x10u);
+        }
+        return;
+    }
+
+    if ((static_cast<uint32_t>(field14) & 0x2000000u) != 0)
+        StepWalk();
+    const uint8_t previous = lastKind;
+    if (kindByte != previous && previous == 6)
+        NotifyBuildings();
+    lastKind = kindByte;
+}
+
+/* 0x462C00 (thiscall, no arguments; ret 0): see CCart.hpp. Only the bits 0x400, 0x2000 and 0x4000 of field14 change. */
+void CCart::ClearStateFlags()
+{
+    uint32_t state = static_cast<uint32_t>(field14);
+    if ((state & 0x400u) != 0)
+        state &= ~0x4400u;
+    else
+        state &= ~0x2000u;
+    field14 = static_cast<int>(state);
 }
 
 /* 0x460B60 (ret 0): see CCart.hpp. The cell of (x, y) gives its slot index; the cart's own cell gives another; the sector records of
@@ -742,5 +811,17 @@ CC_THISCALL void S4R_CCart_PostPositionEvent(game::simulation::CCart *self, int3
 CC_THISCALL void S4R_CCart_Notify(game::simulation::CCart *self)
 {
     self->Notify();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_Step(game::simulation::CCart *self)
+{
+    self->Step();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_ClearStateFlags(game::simulation::CCart *self)
+{
+    self->ClearStateFlags();
     S4R_NO_TAIL_JUMP();
 }
