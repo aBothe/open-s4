@@ -90,7 +90,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CBuildingSiteRole | 5C50E0 | covered (declared, hooked) | game/roles/buildings/CBuildingSiteRole.hpp | 12 |
 | CBuildingSupplyPriority | 5D68D4 | covered (declared, hooked) | game/ecosector/supply/CBuildingSupplyPriority.hpp | 9 |
 | CCarrierRole | 5C6904 | covered (declared, hooked) | game/roles/settlers/CCarrierRole.hpp | 4 |
-| CCart | 5C9B78 | covered (declared, hooked) | game/objects/CCart.hpp | 52 |
+| CCart | 5C9B78 | covered (declared, hooked) | game/objects/CCart.hpp | 53 |
 | CCastleRole | 5C4A94 | covered (declared, hooked) | game/roles/buildings/CCastleRole.hpp | 6 |
 | CCatapult | 5C9D40 | not declared |  | 0 |
 | CCDDrive | 5DA930 | not declared |  | 0 |
@@ -274,7 +274,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CStoragePileRole | 5C3BCC | covered (declared, hooked) | game/roles/piles/CStoragePileRole.hpp | 4 |
 | CStorageSideBarInfo | 5D7510 | covered (declared, hooked) | game/info/CStorageSideBarInfo.hpp | 2 |
 | CStringEngine | 5F4DAC | not declared |  | 0 |
-| CStringEngineEx | 5F4DA0 | not declared |  | 0 |
+| CStringEngineEx | 5F4DA0 | covered (declared, hooked) | util/CStringEngineEx.hpp | 1 |
 | CTaskForceWarMachines | 5F7708 | covered (declared, hooked) | game/ai/taskforce/CTaskForceWarMachines.hpp | 3 |
 | CTaskForceWarShips | 5F76D4 | covered (declared, hooked) | game/ai/taskforce/CTaskForceWarShips.hpp | 1 |
 | CTextMsgHandler | 5F4F04 | covered (declared, hooked) | game/CTextMsgHandler.hpp | 11 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 253, declared only 12, not declared 73, of 338 distinct names.
+Totals: covered 254, declared only 12, not declared 72, of 338 distinct names.

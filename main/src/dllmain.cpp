@@ -389,6 +389,7 @@
 #include "resources/CSoundManager.hpp"
 #include "util/CTraceRing.hpp"
 #include "util/CTrace.hpp"
+#include "util/CStringEngineEx.hpp"
 #include "util/Adler32.hpp"
 #include "game/CPlayerGameData.hpp"
 #include "game/CStatisticArchive.hpp"
@@ -1994,6 +1995,8 @@ static const hooks::Hook kHooks[] = {
     {0x0046E590, {0x8B, 0x4C, 0x24, 0x04, 0x56}, (void *)S4R_CCart_ClearCellAndNeighbours, "game::simulation::CCart::ClearCellAndNeighbours (slot 50)"},
     {0x0045FBD0, {0x8B, 0x41, 0x14, 0x83, 0xEC}, (void *)S4R_CCart_SearchFreeCell, "game::simulation::CCart::SearchFreeCell (slot 35; 0x45FBD0)"},
     {0x0046E400, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CCart_ApplyDirection, "game::simulation::CCart::ApplyDirection (slot 54; 0x46E400)"},
+    {0x0046E100, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CCart_HandleObjectReached, "game::simulation::CCart::HandleObjectReached (slot 56; 0x46E100)"},
+    {0x004F5620, {0x8B, 0x41, 0x04, 0x85, 0xC0}, (void *)S4R_CStringEngineEx_Lookup, "CStringEngineEx::Lookup (slot 1; 0x4F5620)"},
     {0x00468550, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CTransportShip_SumCountsForKey, "game::simulation::CTransportShip::SumCountsForKey"},
     {0x00468610, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CTransportShip_ConsumeCountForKey, "game::simulation::CTransportShip::ConsumeCountForKey"},
     {0x00468780, {0x32, 0xC0, 0x33, 0xD2, 0x81}, (void *)S4R_CTransportShip_HasAnyCount, "game::simulation::CTransportShip::HasAnyCount"},

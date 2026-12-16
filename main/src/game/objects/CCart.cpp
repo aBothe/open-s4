@@ -504,6 +504,56 @@ uint32_t CCart::SearchFreeCell(uint32_t, uint32_t)
     return 0;
 }
 
+/* 0x46E100 (thiscall, one argument: the object id; ret 4; CCart vtable slot 56). When the object of the id has kind 2 or 4, its
+   vtable slot 0x8C (the kind byte of this, the id of this) gives a packed position, stored at +0xA4 (zero ends the call). The cell
+   of that position must pass the object at +0x54 (slots 0x14 and 0x18 with the cell index). Then 0x46A520 (x, y, 0) gives a flag that
+   is or-ed into the byte 0x731EF4, the object's slot 0xA4 is called with this id, the slot 0x1C of the object at 0x62C8DC too. When
+   this has 0x200 in its state word, 0x4AF230 is called on 0x794B98 with this id; the 0x200 and 0x2000 bits are then cleared, and
+   the slot 0x2C of the object at 0x65F01C is called with (0x12, byte at +0x20 >> 4, this id, the object's id). The name is a guess. */
+void CCart::HandleObjectReached(uint32_t objectId)
+{
+    using ByteWordFn = uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t);
+    using BoolFn = uint8_t(CC_THISCALL *)(void *, uint32_t);
+    using VoidArgFn = void(CC_THISCALL *)(void *, uint32_t);
+    using ThreeFn = uint8_t(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t);
+    using Four = void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t);
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[objectId]);
+    if (obj == nullptr || (obj[0xA] != 4 && obj[0xA] != 2)) {
+        return;
+    }
+    void *const *const objVtable = *reinterpret_cast<void *const *const *>(obj);
+    const uint32_t thisId = *reinterpret_cast<const uint16_t *>(base + 8);
+    const uint32_t packed = reinterpret_cast<ByteWordFn>(objVtable[0x8C / 4])(obj, base[0xA], thisId);
+    *reinterpret_cast<uint32_t *>(base + 0xA4) = packed;
+    if (packed == 0u) {
+        return;
+    }
+    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8);
+    const uint32_t cell = static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16) * static_cast<uint32_t>(width) + (packed & 0xFFFFu);
+    void *const picker = *reinterpret_cast<void *const *>(base + 0x54);
+    void *const *const pickerVtable = *reinterpret_cast<void *const *const *>(picker);
+    if (reinterpret_cast<BoolFn>(pickerVtable[0x14 / 4])(picker, cell) == 0) {
+        return;
+    }
+    if (reinterpret_cast<BoolFn>(pickerVtable[0x18 / 4])(picker, cell) == 0) {
+        return;
+    }
+    const uint8_t flag = reinterpret_cast<ThreeFn>(static_cast<uintptr_t>(0x0046A520u))(this, packed & 0xFFFFu, static_cast<uint32_t>(static_cast<int32_t>(packed) >> 16), 0u);
+    *reinterpret_cast<uint8_t *>(0x00731EF4) = static_cast<uint8_t>(*reinterpret_cast<const uint8_t *>(0x00731EF4) | flag);
+    reinterpret_cast<VoidArgFn>(objVtable[0xA4 / 4])(obj, thisId);
+    void *const hub = *reinterpret_cast<void *const *>(0x0062C8DC);
+    void *const *const hubVtable = *reinterpret_cast<void *const *const *>(hub);
+    reinterpret_cast<VoidArgFn>(hubVtable[0x1C / 4])(hub, thisId);
+    if ((*reinterpret_cast<const uint32_t *>(base + 0x14) & 0x200u) != 0u) {
+        reinterpret_cast<VoidArgFn>(static_cast<uintptr_t>(0x004AF230u))(reinterpret_cast<void *>(0x00794B98u), thisId);
+    }
+    *reinterpret_cast<uint32_t *>(base + 0x14) &= ~0x2200u;
+    void *const table = *reinterpret_cast<void *const *>(0x0065F01Cu);
+    void *const *const tableVtable = *reinterpret_cast<void *const *const *>(table);
+    reinterpret_cast<Four>(tableVtable[0x2C / 4])(table, 0x12u, static_cast<uint32_t>(base[0x20] >> 4), thisId, *reinterpret_cast<const uint16_t *>(obj + 8));
+}
+
 /* 0x46E400 (thiscall, one argument: the flags; ret 4; CCart vtable slot 54). The low nibble of the flags is a direction index.
    When it is below 6, the position moves by the packed delta of the table at 0x5F7FC8, the object's vtable slots 0xC8 (old position)
    and 0x14 and 0x18 (the cell index of the new position) are asked, and when both answer, slot 0xC4 is called with the new position,
@@ -1247,6 +1297,12 @@ CC_THISCALL uint32_t S4R_CCart_SearchFreeCell(game::simulation::CCart *self, uin
 CC_THISCALL void S4R_CCart_ApplyDirection(game::simulation::CCart *self, uint32_t flags)
 {
     self->ApplyDirection(flags);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_HandleObjectReached(game::simulation::CCart *self, uint32_t objectId)
+{
+    self->HandleObjectReached(objectId);
     S4R_NO_TAIL_JUMP();
 }
 

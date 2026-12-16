@@ -151,6 +151,9 @@ public:
     /* 0x46E400 (thiscall, one argument: the flags; ret 4; CCart vtable slot 54). Moves the cart by the direction given by the low nibble
        of the flags (see CCart.cpp) and updates the flags byte at +0x64. The name is a guess. */
     void ApplyDirection(uint32_t flags);
+    /* 0x46E100 (thiscall, one argument: the object id; ret 4; CCart vtable slot 56). Connects the cart with an object of kind 2 or 4
+       that it reaches (see CCart.cpp). The name is a guess. */
+    void HandleObjectReached(uint32_t objectId);
     /* 0x462C50 (thiscall, no arguments; returns bool). True when 0x46AA00 (CVehicle's kind and flag test, hooked) holds and kDirectDamageByte
        is zero. The name is a guess. */
     bool TestKindAndNoDirectDamage();
@@ -327,6 +330,7 @@ void CC_THISCALL S4R_CCart_MarkCellAndNeighbours(game::simulation::CCart *self, 
 void CC_THISCALL S4R_CCart_ClearCellAndNeighbours(game::simulation::CCart *self, uint32_t pos);
 uint32_t CC_THISCALL S4R_CCart_SearchFreeCell(game::simulation::CCart *self, uint32_t, uint32_t);
 void CC_THISCALL S4R_CCart_ApplyDirection(game::simulation::CCart *self, uint32_t flags);
+void CC_THISCALL S4R_CCart_HandleObjectReached(game::simulation::CCart *self, uint32_t objectId);
 bool CC_THISCALL S4R_CCart_TestKindAndNoDirectDamage(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_HandleEvent(game::simulation::CCart *self, game::simulation::CEntityEvent *event);
 bool CC_THISCALL S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self);
