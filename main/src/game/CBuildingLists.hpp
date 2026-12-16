@@ -40,6 +40,15 @@ struct CBuildingLists {
 
     int FirstObject(int player, int kind); /* 0x426020 (ret 8) */
 
+    /* 0x4261D0 (thiscall, three stack arguments: the player, the kind, the mode; ret 0xC): mode 0 gives the list index
+       player * kBuildingTypes + kind (no read), mode 1 the finished count of the entry, mode 2 the sum of its two counts;
+       any other mode gives 0. The counts are the BuildingCount entries of the object. */
+    int32_t CountOf(int player, int kind, int mode);
+
+    /* 0x508AD0 (cdecl, three arguments: the player, the kind, the mode; ret 0): the AI's view of CountOf on this object.
+       The original calls 0x4261D0 with the object as this. */
+    static uint32_t CountFor(uint32_t player, uint32_t kind, uint32_t mode);
+
     /* 0x428BE0 (thiscall, two stack arguments: the packed position and the player; ret 8): true when a manakopter hall of the
        player lies within HexDistance below 25 of the position (the hall records at +0x46FDC, their count at +0x472AC). */
     bool HasManakopterHallWithin(int packed, int player);
@@ -71,5 +80,7 @@ int CC_THISCALL S4R_CBuildingLists_FirstObject(game::simulation::CBuildingLists 
 bool CC_THISCALL S4R_CBuildingLists_HasManakopterHallWithin(game::simulation::CBuildingLists *self, int packed, int player); /* 0x428BE0 (ret 8) */
 void *CC_CDECL S4R_CBuildingLists_AllocBlock(int size);
 void CC_CDECL S4R_CBuildingLists_FreeBlock(void *block);
+int32_t CC_THISCALL S4R_CBuildingLists_CountOf(game::simulation::CBuildingLists *self, int player, int kind, int mode); /* 0x4261D0 (ret 0xC) */
+uint32_t CC_CDECL S4R_CBuildingLists_CountFor(uint32_t player, uint32_t kind, uint32_t mode); /* 0x508AD0 (ret 0) */
 
 #endif

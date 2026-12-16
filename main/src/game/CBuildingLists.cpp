@@ -18,6 +18,28 @@ int CBuildingLists::FirstObject(int player, int kind)
     return (int)first[player][kind];
 }
 
+/* 0x4261D0 (thiscall, three stack arguments; ret 0xC): the list index (mode 0), the finished count (mode 1) or the sum of both
+   counts (mode 2) of the player and kind; 0 for another mode. The player and kind are not checked, as in the original. */
+int32_t CBuildingLists::CountOf(int player, int kind, int mode)
+{
+    switch (mode) {
+    case 0:
+        return player * kBuildingTypes + kind;
+    case 1:
+        return counts[player][kind].finished;
+    case 2:
+        return counts[player][kind].underConstruction + counts[player][kind].finished;
+    default:
+        return 0;
+    }
+}
+
+/* 0x508AD0 (cdecl, three arguments; ret 0): the same as CountOf on the object at 0x6E4F80 */
+uint32_t CBuildingLists::CountFor(uint32_t player, uint32_t kind, uint32_t mode)
+{
+    return static_cast<uint32_t>(Instance().CountOf(static_cast<int>(player), static_cast<int>(kind), static_cast<int>(mode)));
+}
+
 /* 0x428BE0 (thiscall, two stack arguments; ret 8): the packed position is (y << 16) + x; each hall record is a MapPosition.
    The first hall within HexDistance below 25 of the position ends the scan with true. The player index is not checked, as in the original. */
 bool CBuildingLists::HasManakopterHallWithin(int packed, int player)
@@ -57,3 +79,9 @@ bool CC_THISCALL S4R_CBuildingLists_HasManakopterHallWithin(CBuildingLists *self
 void *CC_CDECL S4R_CBuildingLists_AllocBlock(int size) { return CBuildingLists::AllocBlock(size); }
 
 void CC_CDECL S4R_CBuildingLists_FreeBlock(void *block) { CBuildingLists::FreeBlock(block); }
+
+/* 0x4261D0 */
+int32_t CC_THISCALL S4R_CBuildingLists_CountOf(CBuildingLists *self, int player, int kind, int mode) { return self->CountOf(player, kind, mode); }
+
+/* 0x508AD0 */
+uint32_t CC_CDECL S4R_CBuildingLists_CountFor(uint32_t player, uint32_t kind, uint32_t mode) { return CBuildingLists::CountFor(player, kind, mode); }
