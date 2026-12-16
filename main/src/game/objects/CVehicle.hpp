@@ -69,6 +69,12 @@ public:
        0xA32A1C, with a = the low nibble of the byte +0x20. */
     void SetGfxJob(unsigned job);
 
+    /* 0x4637C0 (thiscall; ret 0; virtual slot 43 of CVehicle, shared by the ship and ferry vtables): sets bit 0x2000 of the
+       object's field14 (+0x14). The name is a guess. */
+    void SetField14Bit2000();
+    /* 0x4637D0 (thiscall; ret 0; virtual slot 44 of CVehicle): clears bit 0x2000 of field14 (+0x14). The name is a guess. */
+    void ClearField14Bit2000();
+
     /* 0x46A0E0 (thiscall; ret 4): turns the heading (+0x44) toward the argument. A zero difference clears the distance
        (+0x65) and returns 0. Otherwise the heading is set to the low byte of the argument, the turn direction (clockwise
        when the difference is 1..3, or below -3) moves the stepped value of the table at 0x5CA84C by one in the 16-step
@@ -138,6 +144,8 @@ void CC_THISCALL S4R_CVehicle_AdvanceMotion(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_DestroyBase(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_Write(game::simulation::CVehicle *self, msvc6::OStream *stream);
 unsigned CC_THISCALL S4R_CVehicle_GetFlags6E(game::simulation::CVehicle *self);
+void CC_THISCALL S4R_CVehicle_SetField14Bit2000(game::simulation::CVehicle *self);
+void CC_THISCALL S4R_CVehicle_ClearField14Bit2000(game::simulation::CVehicle *self);
 unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, unsigned bits);
 unsigned CC_THISCALL S4R_CVehicle_ClearFlags6E(game::simulation::CVehicle *self, unsigned bits);
 bool CC_THISCALL S4R_CVehicle_TestKindAndFlag2000000(game::simulation::CVehicle *self);
