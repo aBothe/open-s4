@@ -405,12 +405,13 @@ void CWalking::GoalCheck(game::map::MapPosition pos)
         int blocked = WALK_CELL_FLAGS[cell] & 1;
         int rec = WALK_CELL_RECORD[cell];
         int kind = (int)(RecordDword(rec, 0) & 0xF);
-        /* not coordinates, whatever the type: the trace text below prints the two words as "sector" and "eco-sector" */
-        const game::map::MapPosition word4(static_cast<int>(RecordDword(rec, 4)));
+        /* +4 of the cell record: two ids, named as the trace text below prints them */
+        uint32_t sectorIds = RecordDword(rec, 4);
+        int sector = (int)(sectorIds & 0xFFFF);
+        int ecoSector = (int)(sectorIds >> 16);
         int cost = blocked ? 0 : (int)::game::map::Landscape::Get().CellWords()[cell];
         int flag = VirtCellFlagClear(this, cell) & 0xFF;
-        /* both words unsigned, as the original splits them (Y() would be signed) */
-        S4R_Trace(WALK_GOALCHECK_TRACE, x, y, blocked, kind, (int)word4.x, (int)word4.y, cost, flag);
+        S4R_Trace(WALK_GOALCHECK_TRACE, x, y, blocked, kind, sector, ecoSector, cost, flag);
         SetState(1);
         return;
     }
