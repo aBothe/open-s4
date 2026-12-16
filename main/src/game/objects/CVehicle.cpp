@@ -15,6 +15,7 @@
 #include "game/CEntityTask.hpp"
 #include "game/ObjectIdList.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/map/HexDistance.hpp"
 
 namespace game::simulation {
 
@@ -196,6 +197,58 @@ unsigned game::simulation::CVehicle::ClearFlags6E(unsigned bits)
     return flags6E;
 }
 
+/* 0x46A0E0 (see CVehicle.hpp): the turn step toward a heading, on the 16-step ring of the table at 0x5CA84C */
+int game::simulation::CVehicle::TurnToHeading(int dir)
+{
+    uint8_t *self = (uint8_t *)this;
+    int prev = (int8_t)self[0x44];
+    int diff = dir - prev;
+    if (diff == 0) {
+        turnDistance = 0;
+        return 0;
+    }
+    self[0x44] = (uint8_t)dir;
+    bool clockwise = (diff > 0) ? (diff <= 3) : (diff < -3);
+    int32_t tPrev = GAME_VAR(int32_t, 0x005CA84C + prev * 4);
+    int32_t tDir = GAME_VAR(int32_t, 0x005CA84C + dir * 4);
+    int step = (tPrev + (clockwise ? 1 : -1)) & 0xf;
+    turnState = clockwise ? (uint8_t)(step | 0x80) : (uint8_t)step;
+    int d = step - tDir;
+    int sign = d >> 31;
+    int abs = (d ^ sign) - sign;
+    if (abs > 8)
+        abs = 16 - abs;
+    turnDistance = (uint8_t)abs;
+    return abs;
+}
+
+/* 0x46A280 (see CVehicle.hpp): turns toward the object of the id, then the speed step and the three calls */
+void game::simulation::CVehicle::TurnTowardObject(int id)
+{
+    uint8_t *self = (uint8_t *)this;
+    uint8_t *target = GAME_VAR(uint8_t *, 0x00738A4C + 4 * id);
+    uint32_t tpos = *(uint32_t *)(target + 0x18);
+    uint32_t opos = *(uint32_t *)(self + 0x18);
+    int dy = (int)((int32_t)tpos >> 16) - (int)((int32_t)opos >> 16);
+    int dx = (int)(tpos & 0xffffu) - (int)(opos & 0xffffu);
+    int dir = S4R_HexDirection(dx, dy);
+    int dist = TurnToHeading(dir);
+
+    uintptr_t gfx = (uintptr_t)GAME_VAR(void *, 0x00A32A28);
+    void *sub = *(void **)(gfx + 0x20);
+    uint16_t word = *(uint16_t *)(self + 0x8);
+    uint32_t value = *(uint32_t *)(*(uint8_t **)(self + 0x60) + 0x48) + (uint32_t)dist;
+    void **subVt = *(void ***)sub;
+    ((void (CC_THISCALL *)(void *, int, unsigned, unsigned, int, unsigned))subVt[3])(sub, 6, value, (unsigned)word, id, tpos);
+
+    uint8_t *arg = *(uint8_t **)0x00A32A04;
+    uint32_t field = *(uint32_t *)(arg + 0x20);
+    ((void (CC_THISCALL *)(void *, unsigned))0x00469E80)(this, field);
+
+    void **vt = *(void ***)this;
+    ((void (CC_THISCALL *)(void *))vt[53])(this);
+}
+
 /* 0x46A250 (see CVehicle.hpp): the job word, the frame and the byte +0x68 are set; the byte +0x69 is the frame count
    of the job from the graphics object (GfxFrames30 = 0x586100, with a = the low nibble of the byte +0x20) */
 void game::simulation::CVehicle::SetGfxJob(unsigned job)
@@ -214,6 +267,19 @@ bool game::simulation::CVehicle::TestKindAndFlag2000000()
     uint8_t kind = self[VEHICLE_OFF_KIND67];
     bool kindOk = (kind == 0x11) || (kind == 0);
     return kindOk && (*(uint32_t *)(self + VEHICLE_OFF_STATE) & 0x2000000u) != 0;
+}
+
+int CC_THISCALL S4R_CVehicle_TurnToHeading(game::simulation::CVehicle *self, int dir)
+{
+    int r = self->TurnToHeading(dir);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+void CC_THISCALL S4R_CVehicle_TurnTowardObject(game::simulation::CVehicle *self, int id)
+{
+    self->TurnTowardObject(id);
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CVehicle_SetGfxJob(game::simulation::CVehicle *self, unsigned job)

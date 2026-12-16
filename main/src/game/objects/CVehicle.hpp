@@ -69,8 +69,25 @@ public:
        0xA32A1C, with a = the low nibble of the byte +0x20. */
     void SetGfxJob(unsigned job);
 
+    /* 0x46A0E0 (thiscall; ret 4): turns the heading (+0x44) toward the argument. A zero difference clears the distance
+       (+0x65) and returns 0. Otherwise the heading is set to the low byte of the argument, the turn direction (clockwise
+       when the difference is 1..3, or below -3) moves the stepped value of the table at 0x5CA84C by one in the 16-step
+       ring, the byte +0x66 gets it (bit 0x80 when clockwise), and the ring distance of that step against the table value
+       of the argument is stored at +0x65 and returned. */
+    int TurnToHeading(int dir);
+
+    /* 0x46A280 (thiscall; ret 4): turns toward the object of the id (the table at 0x738A4C, its packed position at +0x18).
+       The direction from this vehicle's packed position to the target's is turned to (TurnToHeading), then the speed
+       value of the typeData (+0x48) plus the distance goes to the virtual slot 3 of the object at 0xA32A28 + 0x20 (the
+       arguments are 6, the value, this word +0x8, the id and the target position), the value at 0xA32A04 + 0x20 is
+       stored by SetField70 (0x469E80, not rebuilt: it writes +0x70 of the vehicle's derived class), and the virtual
+       slot 53 of this runs last. The meanings of those virtual slots are not decoded. */
+    void TurnTowardObject(int id);
+
     void *typeData;                 /* +0x60: the vehicle type's data; its int at +0x34 is the damage cap (the type struct is not named) */
-    uint8_t pad64[0x67 - 0x64];        /* +0x64..+0x66 */
+    uint8_t pad64[0x65 - 0x64];        /* +0x64 */
+    uint8_t turnDistance;              /* +0x65: the ring distance of the last TurnToHeading (0..8) */
+    uint8_t turnState;                 /* +0x66: the turn's new heading in the 16-step ring; bit 0x80 when it turns clockwise */
     uint8_t kindByte;                  /* +0x67: the vehicle's state byte (0x11 and 0 are read by 0x46AA00) */
     uint8_t byte68;                    /* +0x68: cleared by SetGfxJob */
     uint8_t byte69;                    /* +0x69: the frame count of the graphics job, set by SetGfxJob */
@@ -80,6 +97,8 @@ public:
 
 static_assert(offsetof(CVehicle, typeData) == 0x60, "typeData");
 static_assert(offsetof(CVehicle, kindByte) == 0x67, "kindByte");
+static_assert(offsetof(CVehicle, turnDistance) == 0x65, "turnDistance");
+static_assert(offsetof(CVehicle, turnState) == 0x66, "turnState");
 static_assert(offsetof(CVehicle, byte68) == 0x68, "byte68");
 static_assert(offsetof(CVehicle, byte69) == 0x69, "byte69");
 static_assert(offsetof(CVehicle, flags6E) == 0x6E, "flags6E");
@@ -97,5 +116,7 @@ unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, u
 unsigned CC_THISCALL S4R_CVehicle_ClearFlags6E(game::simulation::CVehicle *self, unsigned bits);
 bool CC_THISCALL S4R_CVehicle_TestKindAndFlag2000000(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_SetGfxJob(game::simulation::CVehicle *self, unsigned job);
+int CC_THISCALL S4R_CVehicle_TurnToHeading(game::simulation::CVehicle *self, int dir);
+void CC_THISCALL S4R_CVehicle_TurnTowardObject(game::simulation::CVehicle *self, int id);
 
 #endif
