@@ -627,6 +627,48 @@ void CC_THISCALL S4R_CAITaskForceDerived_PostFlagAtTarget_517720(void *self, uin
     S4R_AIObjectTable_PostPlaceEvent(id, x, y, flag);
 }
 
+/* 0x517750 (thiscall, one stack argument, ret 4; not rebuilt): the route to a target, its result is the value for slot 11 */
+#define FUN_00517750_Route ((int32_t (CC_THISCALL *)(void *self, int32_t target))0x00517750)
+
+/* 0x5177A0 (thiscall, no arguments, plain ret): the table-B value of the cell of the first child's position; 0 when the child list is
+ * empty. The cell is y * stride + x (the stride at 0x7D8948), with the packed position from the object table. */
+uint32_t CC_THISCALL S4R_CAITaskForceDerived_HeadCell_5177A0(void *self)
+{
+    uint8_t *head = *reinterpret_cast<uint8_t **>(reinterpret_cast<uint8_t *>(self) + 0x10);
+    if (head == nullptr)
+        return 0;
+    const uint32_t id = *reinterpret_cast<uint16_t *>(head);
+    const uint32_t packed = S4R_AIObjectTable_PackedPosition(id);
+    const uint32_t x = packed & 0xFFFFu;
+    const int32_t y = static_cast<int32_t>(packed) >> 16;
+    const uint32_t cell = static_cast<uint32_t>(y * GAME_VAR(int32_t, 0x007D8948) + static_cast<int32_t>(x));
+    return S4R_AIMapCell_RecordLowFromB(cell);
+}
+
+/* 0x5177D0 (thiscall, no arguments, plain ret): with a positive target count (+0x3C), when the first child's cell value (see 0x5177A0)
+ * differs from the cell value of the current position (+0x50, positive), the route to the target (0x517750) is passed to slot 11
+ * (SetCurrent). Otherwise nothing happens. */
+void CC_THISCALL S4R_CAITaskForceDerived_SubStep_5177D0(void *self)
+{
+    uint8_t *o = reinterpret_cast<uint8_t *>(self);
+    const int32_t count = *reinterpret_cast<int32_t *>(o + 0x3C);
+    if (count <= 0)
+        return;
+    const uint32_t headValue = S4R_CAITaskForceDerived_HeadCell_5177A0(self);
+    const int32_t current = *reinterpret_cast<int32_t *>(o + 0x50);
+    uint32_t currentValue = 0;
+    if (current > 0) {
+        const uint32_t cell = static_cast<uint32_t>((current >> 16) * GAME_VAR(int32_t, 0x007D8948) + (current & 0xFFFF));
+        currentValue = S4R_AIMapCell_RecordLowFromB(cell);
+    }
+    if (headValue == currentValue)
+        return;
+    const int32_t route = FUN_00517750_Route(self, count);
+    /* slot 11 (0x2C): SetCurrent (0x516130) */
+    void **vtable = *reinterpret_cast<void ***>(o);
+    reinterpret_cast<bool (CC_THISCALL *)(void *, int32_t)>(vtable[11])(self, route);
+}
+
 /* 0x516130 (slot 11, thiscall, one argument, ret 4; returns true): the current position (+0x50) is set to the argument, then the
  * targets are cleared (0x515C30). ScanPath calls slot 11 first with -1. */
 bool CC_THISCALL S4R_CAITaskForceDerived_SetCurrent_516130(void *self, int32_t value)

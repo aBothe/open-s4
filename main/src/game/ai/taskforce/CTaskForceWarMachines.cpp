@@ -15,8 +15,6 @@ namespace game::ai::taskforce {
 /* clears the target queue (0x515C30, thiscall, no arguments) */
 /* pops the first target (0x515C40, thiscall, no arguments) */
 #define FUN_00515C40_PopTarget ((void (CC_THISCALL *)(void *self))0x00515C40)
-/* the sub-step of the wait state (0x5177D0, thiscall, no arguments) */
-#define FUN_005177D0_SubStep ((void (CC_THISCALL *)(void *self))0x005177D0)
 /* the route (0x516080, thiscall, no arguments; returns a bool that RunStates does not use) */
 #define FUN_00516080_Route ((bool (CC_THISCALL *)(void *self))0x00516080)
 
@@ -83,7 +81,7 @@ void CTaskForceWarMachines::RunStates() {
                 S4R_CAITaskForceDerived_PostFlagAtTarget_517720(this, 0);
                 return;
             }
-            FUN_005177D0_SubStep(this);
+            S4R_CAITaskForceDerived_SubStep_5177D0(this);
             FUN_00516080_Route(this);
             if (target[0] >= 0) {
                 S4R_CAITaskForceDerived_PostFlagAtTarget_517720(this, 0);

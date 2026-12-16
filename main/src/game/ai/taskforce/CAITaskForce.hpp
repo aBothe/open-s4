@@ -176,6 +176,8 @@ void CC_STDCALL S4R_TaskForceFields_Save(void *self, io::stream::CMemStream &str
 
 void CC_THISCALL S4R_CAITaskForceDerived_ClearTargets_515C30(void *self); /* 0x515C30 (thiscall, no arguments, plain ret) */
 void CC_THISCALL S4R_CAITaskForceDerived_PostFlagAtTarget_517720(void *self, uint32_t flag); /* 0x517720 (thiscall, one stack argument, ret 4) */
+uint32_t CC_THISCALL S4R_CAITaskForceDerived_HeadCell_5177A0(void *self); /* 0x5177A0 (thiscall, no arguments, plain ret) */
+void CC_THISCALL S4R_CAITaskForceDerived_SubStep_5177D0(void *self); /* 0x5177D0 (thiscall, no arguments, plain ret) */
 bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(void *self); /* 0x515FD0 (thiscall, plain ret, bool) */
 bool CC_THISCALL S4R_CAITaskForceDerived_SetCurrent_516130(void *self, int32_t value); /* 0x516130 (slot 11, thiscall, ret 4, returns true) */
 bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(void *self);      /* 0x515C60 (thiscall, plain ret, bool) */
