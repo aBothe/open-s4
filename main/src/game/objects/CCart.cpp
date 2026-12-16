@@ -1,6 +1,6 @@
 /**
  * @file CCart.cpp
- * @brief CCart
+ * @brief CCart (garrison plan methods 0x4623A0, 0x462480, 0x4624E0, 0x462560 are rebuilt; the names of the last two are guesses)
  * @details
  *   `src/game/objects/CCart.cpp` (with `CCart.hpp`)
  *   CCart::TakeDamage (0x461220, virtual slot 8 of 0x5C9B78). The byte at +0xD4 set: ObjectBase::SubHealth (0x4728D0, rebuilt).
@@ -247,6 +247,55 @@ void CCart::CreditGarrisonPlan(uint32_t kind, uint32_t amount)
         game::garrison::CGarrisonPlan *plan = &garrisonPlans.first[i];
         if (plan->word1 == kind) {
             plan->word3 += amount;
+            return;
+        }
+    }
+}
+
+/* 0x462560 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 34 of 0x5C9B78). The walk is that of
+   CreditGarrisonPlan. For the first plan whose word1 is the kind, the amount is taken from word3 and from the byte +0xD6, then the
+   virtual slot 37 is called with 1. Nothing when no plan matches. The name is a guess. */
+void CCart::TakeGarrisonPlanAmount(uint32_t kind, uint32_t amount)
+{
+    game::garrison::CGarrisonPlan *entry = garrisonPlans.first;
+    if (entry == nullptr)
+        return;
+    for (uint32_t i = 0;; i++) {
+        const int32_t count = static_cast<int32_t>(reinterpret_cast<const uint8_t *>(garrisonPlans.last)
+                                                   - reinterpret_cast<const uint8_t *>(entry)) / 20;
+        if (i >= static_cast<uint32_t>(count))
+            return;
+        game::garrison::CGarrisonPlan *plan = &garrisonPlans.first[i];
+        if (plan->word1 == kind) {
+            plan->word3 -= amount;
+            planByteD6 = static_cast<uint8_t>(planByteD6 - amount);
+            ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 37))(this, 1u);
+            return;
+        }
+    }
+}
+
+/* 0x4624E0 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 33 of 0x5C9B78). The walk is that of
+   CreditGarrisonPlan. For the first plan whose word1 is the kind: when word2 is not above word0 (signed), the amount is added to
+   word2 and to the byte +0xD6; then the virtual slot 37 is called with 1, in either case. Nothing when no plan matches. The name
+   is a guess. */
+void CCart::AddGarrisonPlanRequest(uint32_t kind, uint32_t amount)
+{
+    game::garrison::CGarrisonPlan *entry = garrisonPlans.first;
+    if (entry == nullptr)
+        return;
+    for (uint32_t i = 0;; i++) {
+        const int32_t count = static_cast<int32_t>(reinterpret_cast<const uint8_t *>(garrisonPlans.last)
+                                                   - reinterpret_cast<const uint8_t *>(entry)) / 20;
+        if (i >= static_cast<uint32_t>(count))
+            return;
+        game::garrison::CGarrisonPlan *plan = &garrisonPlans.first[i];
+        if (plan->word1 == kind) {
+            if (static_cast<int32_t>(plan->word2) <= static_cast<int32_t>(plan->word0)) {
+                plan->word2 += amount;
+                planByteD6 = static_cast<uint8_t>(planByteD6 + amount);
+            }
+            ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 37))(this, 1u);
             return;
         }
     }
@@ -763,6 +812,18 @@ CC_THISCALL bool S4R_CCart_ServeGarrisonPlans(game::simulation::CCart *self)
 CC_THISCALL void S4R_CCart_CreditGarrisonPlan(game::simulation::CCart *self, uint32_t kind, uint32_t amount)
 {
     self->CreditGarrisonPlan(kind, amount);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_TakeGarrisonPlanAmount(game::simulation::CCart *self, uint32_t kind, uint32_t amount)
+{
+    self->TakeGarrisonPlanAmount(kind, amount);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_AddGarrisonPlanRequest(game::simulation::CCart *self, uint32_t kind, uint32_t amount)
+{
+    self->AddGarrisonPlanRequest(kind, amount);
     S4R_NO_TAIL_JUMP();
 }
 

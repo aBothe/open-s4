@@ -1896,6 +1896,8 @@ static const hooks::Hook kHooks[] = {
     {0x00461870, {0x53, 0x56, 0x32, 0xDB, 0x57}, (void *)S4R_CCart_HasWork, "game::simulation::CCart::HasWork"},
     {0x004623A0, {0x83, 0xEC, 0x08, 0x55, 0x57}, (void *)S4R_CCart_ServeGarrisonPlans, "game::simulation::CCart::ServeGarrisonPlans"},
     {0x00462480, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CCart_CreditGarrisonPlan, "game::simulation::CCart::CreditGarrisonPlan (slot 30)"},
+    {0x00462560, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CCart_TakeGarrisonPlanAmount, "game::simulation::CCart::TakeGarrisonPlanAmount (slot 34)"},
+    {0x004624E0, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CCart_AddGarrisonPlanRequest, "game::simulation::CCart::AddGarrisonPlanRequest (slot 33)"},
     {0x00461910, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CCart_SetObjectIdA, "game::simulation::CCart::SetObjectIdA"},
     {0x00461920, {0x8B, 0x81, 0x30, 0x01, 0x00}, (void *)S4R_CCart_GetObjectIdA, "game::simulation::CCart::GetObjectIdA", true},
     {0x00461A00, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CCart_SetObjectIdB, "game::simulation::CCart::SetObjectIdB", true},

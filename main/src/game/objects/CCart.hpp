@@ -65,6 +65,13 @@ public:
     /* 0x462480 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 30 of 0x5C9B78): adds the amount to word3
        of the first plan whose word1 is the kind. The name is a guess. */
     void CreditGarrisonPlan(uint32_t kind, uint32_t amount);
+    /* 0x462560 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 34 of 0x5C9B78): takes the amount from word3
+       of the first plan whose word1 is the kind and from the byte +0xD6, then calls slot 37 with 1. The name is a guess. */
+    void TakeGarrisonPlanAmount(uint32_t kind, uint32_t amount);
+    /* 0x4624E0 (thiscall, two arguments: the kind, then the amount; ret 8; virtual slot 33 of 0x5C9B78): for the first plan whose
+       word1 is the kind, adds the amount to word2 (when word2 is not above word0) and to the byte +0xD6, then calls slot 37 with 1.
+       The name is a guess. */
+    void AddGarrisonPlanRequest(uint32_t kind, uint32_t amount);
     bool ReleaseGarrisonAndPlans();
 
     /* 0x460AF0 (thiscall, no arguments; ret 0): the cargo is released. For each goods kind (0 to 42) the goods of the kind are
@@ -159,7 +166,9 @@ public:
     uint8_t  pad70[0xB0 - 0x70];
     game::garrison::CGarrisonSlotList garrisonSlots; /* +0xB0: the slots (alloc byte, first +0xB4, last +0xB8, end +0xBC) */
     game::garrison::CGarrisonPlanList garrisonPlans; /* +0xC0: the plans (first +0xC4, last +0xC8, end +0xCC) */
-    uint8_t  padD0[0xE0 - 0xD0];
+    uint8_t  padD0[0xD6 - 0xD0];
+    uint8_t  planByteD6;     /* +0xD6: a count that the plan amounts change (CreditGarrisonPlan adds, TakeGarrisonPlanAmount subtracts); the name is a guess */
+    uint8_t  padD7[0xE0 - 0xD7];
     CartGoodsSlot goods[kGoodsSlotCount]; /* +0xE0: the six goods slots (0x48 bytes, to +0x128) */
     uint8_t  flag128;        /* +0x128: a byte set by SetFlag128 (0x461BC0); read by the notify 0x461930 (not rebuilt yet) */
     uint8_t  pad129;
@@ -177,6 +186,7 @@ public:
 static_assert(offsetof(CCart, heading) == 0x44, "heading");
 static_assert(offsetof(CCart, garrisonSlots) == 0xB0, "garrisonSlots");
 static_assert(offsetof(CCart, garrisonPlans) == 0xC0, "garrisonPlans");
+static_assert(offsetof(CCart, planByteD6) == 0xD6, "planByteD6");
 static_assert(offsetof(CCart, goods) == 0xE0, "goods");
 static_assert(offsetof(CCart, lastKind) == 0x13C, "lastKind");
 static_assert(sizeof(CCart) == 0x140, "the cart object is 0x140 bytes");
@@ -189,6 +199,8 @@ void CC_THISCALL S4R_CCart_ReleaseGarrison(game::simulation::CCart *self);
 bool CC_THISCALL S4R_CCart_DepositGarrisonPlans(game::simulation::CCart *self);
 bool CC_THISCALL S4R_CCart_ServeGarrisonPlans(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_CreditGarrisonPlan(game::simulation::CCart *self, uint32_t kind, uint32_t amount);
+void CC_THISCALL S4R_CCart_TakeGarrisonPlanAmount(game::simulation::CCart *self, uint32_t kind, uint32_t amount);
+void CC_THISCALL S4R_CCart_AddGarrisonPlanRequest(game::simulation::CCart *self, uint32_t kind, uint32_t amount);
 bool CC_THISCALL S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ReleaseCargo(game::simulation::CCart *self);
 int CC_THISCALL S4R_CCart_CountGoods(game::simulation::CCart *self, int kind);
