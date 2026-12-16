@@ -30,7 +30,7 @@ Milestones, one commit each, all on main and pushed to origin/main:
 | d11a940 | AIMapCell cell search 0x51CAE0 | nearest candidate in the 5 x 5 block window | 400 trials, 0 mismatches (156 found, 244 -1); checkrets 2531 hooks, 0 mismatches; romans1 14/14 and dark-test 13/13 identical with the hook skipped; random map renders |
 
 Status of the CAIDarkTribe vtable (0x5F5790): slot 0 and its teardown 0x4FECF0 (hooked), slot 2 (ported), slot 6 (ported);
-slots 3 (0x4FF320) and 4 (0x4FF3B0) are hooked (in dllmain.cpp; their notes are in the (d) section of the first round); slot 1 (0x4FEEF0) is rebuilt as a thunk over the original 0x5014D0, 0x500700 (not ported) and 0x500F30 (ported and hooked as `S4R_CAIDarkTribe_RecordSweep_500F30`; romans1 and dark-test seed A/B identical; the dark-test run hits it 69 times); slot 5 (0x4FF3E0) needs the EventEngine layout.
+slots 3 (0x4FF320) and 4 (0x4FF3B0) are hooked (in dllmain.cpp; their notes are in the (d) section of the first round); slot 1 (0x4FEEF0) is rebuilt as a thunk over the original 0x5014D0, 0x500700 (not ported) and 0x500F30 (ported and hooked as `S4R_CAIDarkTribe_RecordSweep_500F30`; romans1 and dark-test seed A/B identical, with and without the hook; the 69 hits count calls, and the seed traces do not show the loop body (the value 4 and value 1 branches are not observed)); slot 5 (0x4FF3E0) needs the EventEngine layout.
 Slot 10 (0x516DD0) is blocked on 0x5081A0 (a message class with an unknown layout), 0x516260 (a state machine with a jump
 table, now rebuilt as CAITaskForceSquad::RunSubState and hooked at its address) and 0x51D380 (a per-cell search). The sibling functions 0x51CC30 and 0x51CDB0 are separate and not ported.
 
