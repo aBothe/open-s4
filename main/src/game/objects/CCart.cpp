@@ -1153,6 +1153,43 @@ CC_THISCALL void S4R_CCart_SetObjectIdA(game::simulation::CCart *self, int32_t i
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x46E7B0 (virtual slot 17): see CCart.hpp. The dword at +0xA8 is kept through a byte pointer, as the other raw offsets of the cart. */
+void game::simulation::CCart::SetValueA8(uint32_t gate, int32_t value)
+{
+    if (gate != 0)
+        return;
+    uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
+    *reinterpret_cast<int32_t *>(self8 + 0xA8u) = value;
+    uint32_t state = GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u);
+    if (value > 0)
+        state |= 0x20u;
+    else
+        state &= ~0x20u;
+    GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u) = state;
+}
+
+CC_THISCALL void S4R_CCart_SetValueA8(game::simulation::CCart *self, uint32_t gate, int32_t value)
+{
+    self->SetValueA8(gate, value);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x46E7E0 (virtual slot 18): the getter of SetValueA8; see CCart.hpp. */
+int32_t game::simulation::CCart::GetValueA8(uint32_t gate) const
+{
+    if (gate != 0)
+        return 0;
+    const uint8_t *self8 = reinterpret_cast<const uint8_t *>(this);
+    return *reinterpret_cast<const int32_t *>(self8 + 0xA8u);
+}
+
+CC_THISCALL int32_t S4R_CCart_GetValueA8(game::simulation::CCart *self, uint32_t gate)
+{
+    const int32_t result = self->GetValueA8(gate);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 CC_THISCALL int32_t S4R_CCart_GetObjectIdA(game::simulation::CCart *self)
 {
     const int32_t result = self->GetObjectIdA();

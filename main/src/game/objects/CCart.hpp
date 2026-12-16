@@ -189,6 +189,15 @@ public:
     void SetObjectIdA(int32_t id);
     /* 0x461920 (thiscall, no arguments; ret 0): the object id at +0x130 */
     int32_t GetObjectIdA() const;
+
+    /* 0x46E7B0 (thiscall, two arguments; ret 8). Virtual slot 17 of CCart. When the first argument is 0, the dword at +0xA8 gets the
+       second argument, and the bit 0x20 of the state dword at +0x14 is set when that value is above 0 and cleared otherwise. With a
+       nonzero first argument nothing changes. The name is a guess from the behaviour. */
+    void SetValueA8(uint32_t gate, int32_t value);
+
+    /* 0x46E7E0 (thiscall, one argument; ret 4). Virtual slot 18 of CCart, the getter of SetValueA8. When the argument is 0 it returns
+       the dword at +0xA8; otherwise 0. The name is a guess from the behaviour. */
+    int32_t GetValueA8(uint32_t gate) const;
     /* 0x461A00 (thiscall, one argument; ret 4): the object id at +0x134 */
     void SetObjectIdB(int32_t id);
     /* 0x461A10 (thiscall, no arguments; ret 0): the object id at +0x134 */
@@ -302,6 +311,8 @@ void CC_THISCALL S4R_CCart_SetFlag128(game::simulation::CCart *self, uint8_t val
 void CC_THISCALL S4R_CCart_SetFlag12A(game::simulation::CCart *self, uint8_t value);
 void CC_THISCALL S4R_CCart_SetObjectIdA(game::simulation::CCart *self, int32_t id);
 int32_t CC_THISCALL S4R_CCart_GetObjectIdA(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_SetValueA8(game::simulation::CCart *self, uint32_t gate, int32_t value);
+int32_t CC_THISCALL S4R_CCart_GetValueA8(game::simulation::CCart *self, uint32_t gate);
 void CC_THISCALL S4R_CCart_SetObjectIdB(game::simulation::CCart *self, int32_t id);
 int32_t CC_THISCALL S4R_CCart_GetObjectIdB(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_SetPending138(game::simulation::CCart *self, int32_t value);

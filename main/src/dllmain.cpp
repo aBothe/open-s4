@@ -1946,6 +1946,8 @@ static const hooks::Hook kHooks[] = {
     {0x00462C50, {0x56, 0x8B, 0xF1, 0xE8, 0xA8}, (void *)S4R_CCart_TestKindAndNoDirectDamage, "game::simulation::CCart::TestKindAndNoDirectDamage"},
     {0x004611C0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CCart_HandleEvent, "game::simulation::CCart::HandleEvent"},
     {0x00461910, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CCart_SetObjectIdA, "game::simulation::CCart::SetObjectIdA"},
+    {0x0046E7B0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CCart_SetValueA8, "game::simulation::CCart::SetValueA8 (slot 17)"},
+    {0x0046E7E0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CCart_GetValueA8, "game::simulation::CCart::GetValueA8 (slot 18)"},
     {0x00461920, {0x8B, 0x81, 0x30, 0x01, 0x00}, (void *)S4R_CCart_GetObjectIdA, "game::simulation::CCart::GetObjectIdA", true},
     {0x00461A00, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CCart_SetObjectIdB, "game::simulation::CCart::SetObjectIdB", true},
     {0x00461A10, {0x8B, 0x81, 0x34, 0x01, 0x00}, (void *)S4R_CCart_GetObjectIdB, "game::simulation::CCart::GetObjectIdB", true},
