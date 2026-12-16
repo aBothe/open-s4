@@ -307,6 +307,68 @@ void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, cons
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x46A420 (see CVehicle.hpp): the record ring step. The count is the signed (end - first) / 24, zero without a first entry. */
+void game::simulation::CVehicle::StepRecordRing()
+{
+    uint8_t *self = (uint8_t *)this;
+    uint8_t *first = *(uint8_t **)(self + 0x8C);
+    uint8_t *end = *(uint8_t **)(self + 0x90);
+    uint32_t count = 0;
+    if (first != nullptr) {
+        count = (uint32_t)((intptr_t)(end - first) / 24);
+    }
+    if ((uint32_t)self[0x6C] < count) {
+        self[0x6C] = (uint8_t)(self[0x6C] + 1);
+    } else {
+        self[0x6C] = self[0x6D];
+        if (self[0x6C] == 0) {
+            /* the clear: the end becomes the first entry */
+            *(uint8_t **)(self + 0x90) = first;
+        }
+    }
+    ((void (CC_THISCALL *)(void *))VFUNC(this, 47))(this);
+}
+
+void CC_THISCALL S4R_CVehicle_StepRecordRing(game::simulation::CVehicle *self)
+{
+    self->StepRecordRing();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x46A310 (see CVehicle.hpp): the walker result goes to virtual slot 54; its low byte is the flag of the ring step. */
+void game::simulation::CVehicle::AdvanceWalkResult(uint32_t walkResult)
+{
+    uint8_t *self = (uint8_t *)this;
+    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 54))(this, walkResult);
+
+    /* the flag is read after the call; bit 0 of the low byte, with the bits 0x70 of the byte +0x64 */
+    const uint8_t flag = (uint8_t)walkResult;
+    if ((self[0x64] & 0x70) != 0 && (flag & 1) != 0) {
+        StepRecordRing();
+        return;
+    }
+
+    /* the kind byte: 0x11 stays, any other kind becomes 6 */
+    self[0x67] = (self[0x67] == 0x11) ? (uint8_t)0x11 : (uint8_t)6;
+    const uint32_t job = *(const uint32_t *)((const uint8_t *)typeData + 0x18);
+    if ((self[0x64] & 0xf) < 6) {
+        /* the sum of the two bytes, not truncated */
+        RegisterLogicUpdate((unsigned)self[0x6A] + (unsigned)self[0x65]);
+    } else {
+        RegisterLogicUpdate(1u);
+    }
+    if ((uint32_t)gfxJob != job) {
+        SetGfxJob(job);
+    }
+}
+
+void CC_THISCALL S4R_CVehicle_AdvanceWalkResult(game::simulation::CVehicle *self, uint32_t walkResult, uint32_t unusedArg)
+{
+    (void)unusedArg;
+    self->AdvanceWalkResult(walkResult);
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_THISCALL S4R_CVehicle_TurnTowardObject(game::simulation::CVehicle *self, int id)
 {
     self->TurnTowardObject(id);

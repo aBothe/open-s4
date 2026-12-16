@@ -88,6 +88,18 @@ public:
        the graphics job (SetGfxJob) from the word +0xE. With null: the flag is set, the kind byte is 0x11, and the job is the
        dword at the type's +0x18. Then pad64 is 8, the turn distance and the step byte are 0. Called from ship and warship code. */
     void ApplyRecord(const uint8_t *rec);
+    /* 0x46A420 (thiscall, no arguments; ret 0): advances the record index byte +0x6C through the table (first entry at +0x8C,
+       end at +0x90, 24-byte entries). While the index is below the record count it goes up by one; otherwise it takes the
+       byte +0x6D, and with that 0 the table is cleared (its end is set to its first entry). Then virtual slot 47 runs
+       (CShip: ApplyCurrentRecord). The original's copy loop before the clear never runs (its compare is always equal). */
+    void StepRecordRing();
+    /* 0x46A310 (thiscall, two stack arguments; ret 8): the first argument is the walker's result. It goes to virtual slot 54
+       (on a CShip, 0x4678C0, one argument), and its low byte is then the flag. The second argument, the constant 0 or 1 that the
+       callers push, is popped but not read. With the flag and bits 0x70 of the byte +0x64 both set, StepRecordRing runs and
+       the function returns. Otherwise the kind byte becomes 0x11 (kept) or 6, the logic update is registered with the sum of
+       the bytes +0x6A and +0x65 (or with 1 when the low nibble of +0x64 is 6 or more), and the graphics job is set to the
+       type's default job when the job word differs. */
+    void AdvanceWalkResult(uint32_t walkResult);
 
     void *typeData;                 /* +0x60: the vehicle type's data; its int at +0x34 is the damage cap (the type struct is not named) */
     uint8_t pad64[0x65 - 0x64];        /* +0x64 */
@@ -124,5 +136,7 @@ void CC_THISCALL S4R_CVehicle_SetGfxJob(game::simulation::CVehicle *self, unsign
 int CC_THISCALL S4R_CVehicle_TurnToHeading(game::simulation::CVehicle *self, int dir);
 void CC_THISCALL S4R_CVehicle_TurnTowardObject(game::simulation::CVehicle *self, int id);
 void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, const uint8_t *rec);
+void CC_THISCALL S4R_CVehicle_StepRecordRing(game::simulation::CVehicle *self);
+void CC_THISCALL S4R_CVehicle_AdvanceWalkResult(game::simulation::CVehicle *self, uint32_t walkResult, uint32_t unusedArg);
 
 #endif
