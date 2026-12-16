@@ -18,6 +18,16 @@ public:
     void FillVikings();                /* 0x4A5C20 */
     void FillMayans();                 /* 0x4A5D70 */
     void FillTrojans();                /* 0x4A5ED0 */
+    uint32_t TypeId() const;           /* 0x4A5900, vtable slot 0 */
+    /* 0x4A5910: writes up to count goods to out, by ascending priority value, leaving out the goods with 0.
+       Returns count (the original's eax) */
+    int GoodsByPriority(game::simulation::GoodKind *out) const;
+    /* 0x4A5990: kToFront gives the good priority 1, kToBack the priority count, and the goods in between move by one.
+       Any other change swaps the good with the one whose priority is that much higher or lower, if there is one */
+    void ChangePriority(game::simulation::GoodKind good, int change);
+
+    static constexpr int kToFront = 0;
+    static constexpr int kToBack = 100;
 
     void    *vtable;                                        /* +0x00: 0x5D7298 (no C++ virtuals: the vtable is the original's) */
     uint16_t priority[game::simulation::kGoodKindCount];    /* +0x04: indexed by GoodKind */
@@ -47,5 +57,9 @@ void CC_THISCALL S4R_CGoodTransportPriority_Romans(game::ecosector::CGoodTranspo
 void CC_THISCALL S4R_CGoodTransportPriority_Vikings(game::ecosector::CGoodTransportPriority *self);
 void CC_THISCALL S4R_CGoodTransportPriority_Mayans(game::ecosector::CGoodTransportPriority *self);
 void CC_THISCALL S4R_CGoodTransportPriority_Trojans(game::ecosector::CGoodTransportPriority *self);
+/* 0x4A5900 (thiscall, ret 0), 0x4A5910 (thiscall, ret 4), 0x4A5990 (thiscall, ret 8) */
+uint32_t CC_THISCALL S4R_CGoodTransportPriority_TypeId(const game::ecosector::CGoodTransportPriority *self);
+int CC_THISCALL S4R_CGoodTransportPriority_GoodsByPriority(const game::ecosector::CGoodTransportPriority *self, game::simulation::GoodKind *out);
+void CC_THISCALL S4R_CGoodTransportPriority_ChangePriority(game::ecosector::CGoodTransportPriority *self, game::simulation::GoodKind good, int change);
 
 #endif

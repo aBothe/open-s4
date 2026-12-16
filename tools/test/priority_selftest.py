@@ -42,6 +42,9 @@ FUNCS = {
     0x48CC50: 'CSupplyKindMap::Construct',
     0x48CC80: 'CSupplyKindMap::Assign',
     0x48CEE0: 'SupplyKindEntry::Construct',
+    0x4A5900: 'CGoodTransportPriority::TypeId',
+    0x4A5910: 'CGoodTransportPriority::GoodsByPriority',
+    0x4A5990: 'CGoodTransportPriority::ChangePriority',
     0x4A5A60: 'CGoodTransportPriority::Construct',
     0x4A5AE0: 'CGoodTransportPriority::FillRomans',
     0x4A5C20: 'CGoodTransportPriority::FillVikings',
@@ -304,6 +307,36 @@ def transport(m):
     return out
 
 
+def transport_members(m, seed):
+    """the type id, the listing by priority and the priority changes, on random tables with ties, zeros and 0xFFFF"""
+    rng = random.Random(seed)
+    m.scratch = SCRATCH
+    obj, out = m.buf(size=0x80), m.buf(size=0x100)
+    m.w32(0x650224, 0x1234ABCD + seed)
+    log = [('type id', m.call(0x4A5900, obj))]
+    for step in range(400):
+        if step % 20 == 0:
+            values = rng.choice((
+                lambda: rng.randrange(0, 6),
+                lambda: rng.randrange(0, 45),
+                lambda: rng.choice((0, 1, 2, 0xFFFE, 0xFFFF, rng.randrange(0x10000))),
+            ))
+            data = bytearray(b'\xA5' * 0x80)
+            struct.pack_into('<43H', data, 4, *[values() for _ in range(43)])
+            struct.pack_into('<i', data, 0x5C, rng.choice((-1, 0, 1, 28, 30, 43, rng.randrange(44))))
+            m.u.mem_write(obj, bytes(data))
+        if rng.randrange(3) == 0:
+            m.u.mem_write(out, b'\x5A' * 0x100)
+            r = ('list', m.call(0x4A5910, obj, out), bytes(m.u.mem_read(out, 0x100)))
+        else:
+            good = rng.choice((-2, -1, 0, 43, 44, rng.randrange(1, 43), rng.randrange(1, 43), rng.randrange(1, 43)))
+            change = rng.choice((0, 100, -1, 1, -2, 2, rng.randrange(-50, 50), 0x10000, -0x10000))
+            m.call(0x4A5990, obj, good & 0xFFFFFFFF, change & 0xFFFFFFFF)
+            r = ('change', good, change)
+        log.append((step, r, bytes(m.u.mem_read(obj, 0x80))))
+    return log
+
+
 def first_difference(a, b, path='result'):
     if type(a) == type(b) and isinstance(a, (tuple, list)) and len(a) == len(b):
         for i, (x, y) in enumerate(zip(a, b)):
@@ -337,6 +370,8 @@ for a in sorted(set(FUNCS) - set(HOOKS)):
 ok = compare('constructor, all tribes', tribes)
 ok &= compare('last reference to the nil node', last_reference)
 ok &= compare('transport priority, constructor and fillers', transport)
+for seed in range(8):
+    ok &= compare('transport priority members, seed %d' % seed, lambda m, s=seed: transport_members(m, s))
 for seed in range(8):
     ok &= compare('map helpers, seed %d' % seed, lambda m, s=seed: helpers(m, s))
 sys.exit(0 if ok else 1)

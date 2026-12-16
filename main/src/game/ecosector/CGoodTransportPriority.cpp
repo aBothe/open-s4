@@ -2,7 +2,7 @@
  * @file CGoodTransportPriority.cpp
  * @brief CGoodTransportPriority
  * @details
- *   The constructor 0x4A5A60 and the four tribe tables 0x4A5AE0, 0x4A5C20, 0x4A5D70, 0x4A5ED0 (hooks). Still original: the vtable slots 0x4A5900 and 0x4A5700 (Save), the stream reader 0x4A57D0, the listing of the goods in priority order 0x4A5910 and the change of one good's priority 0x4A5990.
+ *   Hooks: the constructor 0x4A5A60, the four tribe tables 0x4A5AE0, 0x4A5C20, 0x4A5D70, 0x4A5ED0, the type id 0x4A5900, the listing of the goods in priority order 0x4A5910 and the change of one good's priority 0x4A5990. Still original: Save (vtable slot 1, 0x4A5700) and the stream reader 0x4A57D0.
  *   Selftest against the original code: `tools\test\priority_selftest.py`.
  */
 #include "msvc6.h"
@@ -197,6 +197,65 @@ CGoodTransportPriority *CGoodTransportPriority::Construct(Tribe tribe)
     return this;
 }
 
+/* 0x4A5900 */
+uint32_t CGoodTransportPriority::TypeId() const
+{
+    return GAME_VAR(const uint32_t, 0x00650224);
+}
+
+/* 0x4A5910: count times, the good with the lowest value above the one written last; of equal values the highest good id.
+   A round that finds none leaves its element of out alone */
+int CGoodTransportPriority::GoodsByPriority(Good *out) const
+{
+    int previous = 0;
+    for (int place = 0; place < count; place++) {
+        int found = -1;
+        int lowest = 0xFFFF;
+        for (int good = 0; good < game::simulation::kGoodKindCount; good++) {
+            if (priority[good] > previous && priority[good] <= lowest) {
+                lowest = priority[good];
+                found = good;
+            }
+        }
+        if (found >= 0) {
+            out[place] = static_cast<Good>(found);
+            previous = priority[found];
+        }
+    }
+    return count;
+}
+
+/* 0x4A5990 */
+void CGoodTransportPriority::ChangePriority(Good good, int change)
+{
+    int index = static_cast<int>(good);
+    if (index <= 0 || index >= game::simulation::kGoodKindCount)
+        return;
+    uint16_t &own = priority[index];
+
+    if (change == kToBack) {
+        for (uint16_t &value : priority)
+            if (value > own)
+                value--;
+        own = static_cast<uint16_t>(count);
+    } else if (change == kToFront) {
+        for (uint16_t &value : priority)
+            if (value > 0 && value < own)
+                value++;
+        own = 1;
+    } else {
+        int wanted = own + change;
+        int other = -1;
+        for (int i = 0; i < game::simulation::kGoodKindCount && other == -1; i++)
+            if (priority[i] == wanted)
+                other = i;
+        if (other <= 0)
+            return;
+        priority[other] = own;
+        own = static_cast<uint16_t>(own + change);
+    }
+}
+
 }
 
 using game::ecosector::CGoodTransportPriority;
@@ -211,3 +270,15 @@ void CC_THISCALL S4R_CGoodTransportPriority_Romans(CGoodTransportPriority *self)
 void CC_THISCALL S4R_CGoodTransportPriority_Vikings(CGoodTransportPriority *self) { self->FillVikings(); }
 void CC_THISCALL S4R_CGoodTransportPriority_Mayans(CGoodTransportPriority *self)  { self->FillMayans(); }
 void CC_THISCALL S4R_CGoodTransportPriority_Trojans(CGoodTransportPriority *self) { self->FillTrojans(); }
+
+uint32_t CC_THISCALL S4R_CGoodTransportPriority_TypeId(const CGoodTransportPriority *self) { return self->TypeId(); }
+
+int CC_THISCALL S4R_CGoodTransportPriority_GoodsByPriority(const CGoodTransportPriority *self, game::simulation::GoodKind *out)
+{
+    return self->GoodsByPriority(out);
+}
+
+void CC_THISCALL S4R_CGoodTransportPriority_ChangePriority(CGoodTransportPriority *self, game::simulation::GoodKind good, int change)
+{
+    self->ChangePriority(good, change);
+}
