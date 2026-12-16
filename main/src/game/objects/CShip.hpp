@@ -28,6 +28,12 @@ public:
        record (ApplyRecord(null)) and run slot 36. */
     void ApplyCurrentRecord();
 
+    /* 0x467730 (thiscall, no arguments; ret 0; CShip vtable slot 36): a timer at +0xA4 (an int) is stamped with the clock
+       (the dword at +0x20 of the object at 0xA32A04) every 20 units: then CVehicle::FindNearbyMarkedObject runs and a found id
+       goes to AddHealthStep. The kind byte (+0x67) then picks the walker work: 6 (slot 3 of the walker) and 0x11 (slot 4)
+       feed AdvanceWalkResult with 0; 0x1B runs StepRecordRing. See CShip.cpp. The name is a guess from the behaviour. */
+    void StepTimerAndWalker();
+
     /* 0x467500 (thiscall; ret 0): the destructor. The vtable is set to CShip 0x5CA4E4 by the compiler; the base destructor
        0x469250 (CVehicle, not rebuilt) finishes the object. */
     ~CShip();
@@ -48,6 +54,7 @@ public:
 /* the hook entries (thiscall) */
 void *CC_THISCALL S4R_CShip_Step(game::simulation::CShip *self);
 void CC_THISCALL S4R_CShip_ApplyCurrentRecord(game::simulation::CShip *self);
+void CC_THISCALL S4R_CShip_StepTimerAndWalker(game::simulation::CShip *self);
 game::simulation::CShip *CC_THISCALL S4R_CShip_ConstructForLoad(game::simulation::CShip *self, msvc6::IStream *stream);
 void CC_THISCALL S4R_CShip_Write(game::simulation::CShip *self, msvc6::OStream *stream);
 void CC_THISCALL S4R_CShip_Dtor(game::simulation::CShip *self);

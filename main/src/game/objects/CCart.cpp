@@ -44,6 +44,7 @@
 #include "game/CMapObjectMgr.hpp"
 #include "game/ecosector/CEcoSector.hpp"
 #include "game/CPileManager.hpp"
+#include "resources/CGfxManager.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/RecordListRelease.hpp"
 #include "game/objects/ObjectKind.hpp"
@@ -1302,4 +1303,65 @@ CC_THISCALL void S4R_CCart_DrawSprite(game::simulation::CCart *self)
 {
     self->DrawSprite();
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x460C30 (see CCart.hpp). The flag helpers 0x470E50 and 0x46A020 and the graphics object 0xA32A1C are the ship step's (CShip.cpp). */
+void *game::simulation::CCart::StepAndDraw()
+{
+    const uint32_t kOutAddr = 0x00732C98u;
+    uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
+
+    if (GAME_VAR(uint8_t, 0x00794C02u) != 0 || GAME_VAR(uint8_t, 0x00794BCCu) != 0) {
+        ((void(CC_THISCALL *)(void *))(uintptr_t)0x00470E50u)(this);
+    }
+    ((void(CC_THISCALL *)(void *))(uintptr_t)0x0046A020u)(this);
+
+    resources::CGfxManager *gfx = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1Cu));
+    uintptr_t *out = (uintptr_t *)(uintptr_t)kOutAddr;
+
+    if (GAME_VAR(uint8_t, (uintptr_t)self8 + 0x65u) != 0) {
+        ((void(CC_THISCALL *)(void *))VFUNC(this, 46))(this);
+    } else {
+        /* HasWork is read before the word +0x26: the job is the word plus 1 when HasWork is false */
+        const uint32_t jobAdd = HasWork() ? 0u : 1u;
+        const int a = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x20u) & 0x0Fu;
+        const uint32_t job = (uint32_t)GAME_VAR(uint16_t, (uintptr_t)self8 + 0x26u) + jobAdd;
+        const int dir = (int8_t)GAME_VAR(uint8_t, (uintptr_t)self8 + 0x44u);
+        const unsigned frame2 = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x24u);
+        S4R_GfxGetImage30(gfx, out, a, job, dir, frame2, 0u, 0);
+    }
+
+    /* the common tail: the record of the cell's table and the globals */
+    const uint8_t high = (uint8_t)(GAME_VAR(uint8_t, (uintptr_t)self8 + 0x20u) >> 4);
+    const uint8_t *record = (const uint8_t *)(uintptr_t)(0x007D19C4u + 48u * high);
+    GAME_VAR(uint8_t, 0x00732F63u) = record[0];
+    GAME_VAR(uint8_t, 0x00732F65u) = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x44u);
+    GAME_VAR(uint8_t, 0x00732F64u) = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x45u);
+    GAME_VAR(uint8_t, 0x00732F60u) = 4;
+    GAME_VAR(uint8_t, 0x00732F62u) = ((GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u) & 0x80100u) == 0x100u) ? 1 : 0;
+
+    if (GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u) & 0x1000000u) {
+        const int a = GAME_VAR(uint8_t, (uintptr_t)self8 + 0x20u) & 0x0Fu;
+        S4R_GfxGetImage30(gfx, out, a, 0x2Eu, 2, 0u, 0u, 0);
+        const uint32_t product = (uint32_t)GAME_VAR(uint16_t, (uintptr_t)self8 + 0x7Cu) *
+                                 (uint32_t)GAME_VAR(uint16_t, (uintptr_t)self8 + 0x78u);
+        GAME_VAR(uint32_t, 0x00732CF4u) = 0xFFFEu - product;
+    }
+
+    const uint32_t state = GAME_VAR(uint32_t, (uintptr_t)self8 + 0x14u);
+    if (state & 0x200u) {
+        GAME_VAR(uint8_t, 0x00732CAEu) = 0x49;
+        return (void *)(uintptr_t)kOutAddr;
+    }
+    if (state & 0x400u) {
+        GAME_VAR(uint8_t, 0x00732CAEu) = 0x5A;
+    }
+    return (void *)(uintptr_t)kOutAddr;
+}
+
+void *CC_THISCALL S4R_CCart_StepAndDraw(game::simulation::CCart *self)
+{
+    auto r = self->StepAndDraw();
+    S4R_NO_TAIL_JUMP();
+    return r;
 }

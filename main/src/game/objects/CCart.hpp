@@ -39,6 +39,14 @@ public:
        updating lastKind. */
     void Step();
 
+    /* 0x460C30 (thiscall, no arguments; ret 0; returns the result buffer 0x732C98). Not referenced by any known vtable; the cart's
+       twin of CShip::Step. The flags 0x794C02 / 0x794BCC run 0x470E50, and 0x46A020 always runs. The speed byte +0x65 selects the
+       virtual slot 46 call; otherwise the sprite is drawn with the frame of the low nibble of +0x20, the job of the word +0x26 plus 1
+       when HasWork is false, the direction of the byte +0x44 and the frame byte +0x24. Then the globals are set from the record of
+       the cell's table, and the state bits 0x1000000 (a second sprite and the word 0x732CF4), 0x200 (kind 0x49, return) and 0x400
+       (kind 0x5A) act. The name StepAndDraw is a guess from the behaviour. */
+    void *StepAndDraw();
+
     /* 0x462C00 (thiscall, no arguments; ret 0). Virtual slot 44 of CCart. When field14 has 0x400, the bits 0x400 and 0x4000 are cleared;
        otherwise the bit 0x2000 is cleared. The meaning of the bits is not known; the name is a guess. */
     void ClearStateFlags();
@@ -306,6 +314,7 @@ void CC_THISCALL S4R_CCart_ApplyObjectA(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_PostPositionEvent(game::simulation::CCart *self, int32_t x, int32_t y, int32_t flag);
 void CC_THISCALL S4R_CCart_Notify(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_Step(game::simulation::CCart *self);
+void *CC_THISCALL S4R_CCart_StepAndDraw(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ClearStateFlags(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_UpdateStateFlags(game::simulation::CCart *self);
 bool CC_THISCALL S4R_CCart_CountersWithinLimits(game::simulation::CCart *self);

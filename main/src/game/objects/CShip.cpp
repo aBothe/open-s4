@@ -242,3 +242,41 @@ game::simulation::CShip *CC_THISCALL S4R_CShip_DeletingDtor(game::simulation::CS
     }
     return self;
 }
+
+/* 0x467730 (thiscall, no arguments; ret 0; CShip vtable slot 36). The clock is the dword at +0x20 of the object at 0xA32A04.
+   When the timer (the int at +0xA4) plus 20 is below the clock (unsigned), the vehicle's FindNearbyMarkedObject runs, a found id
+   goes to AddHealthStep (the original pushes it to 0x467D00), and the timer becomes the clock. Then the kind byte (+0x67):
+   6 calls the walker's slot 3 with the position (+0x18) and AdvanceWalkResult(result, 0); 0x11 calls the walker's slot 4 with the
+   position and 0, then AdvanceWalkResult(result, 0); 0x1B runs StepRecordRing; other kinds do nothing. The walker is the
+   MovingEntity field at +0x54 and is used without a null check, as in the original. */
+void game::simulation::CShip::StepTimerAndWalker()
+{
+    uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
+    const uint8_t *clockObj = *reinterpret_cast<const uint8_t *const *>(0x00A32A04);
+    const uint32_t clock = *reinterpret_cast<const uint32_t *>(clockObj + 0x20);
+    const uint32_t timer = *reinterpret_cast<const uint32_t *>(self8 + 0xA4);
+    if (timer + 0x14u < clock) {
+        const uint32_t id = FindNearbyMarkedObject();
+        if (id != 0) {
+            AddHealthStep(id);
+        }
+        *reinterpret_cast<uint32_t *>(self8 + 0xA4) = clock;
+    }
+    const uint32_t pos = *reinterpret_cast<const uint32_t *>(self8 + 0x18);
+    const uint8_t kind = kindByte;
+    if (kind == 6) {
+        const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(walker, 3))(walker, pos);
+        AdvanceWalkResult(result, 0);
+    } else if (kind == 0x11) {
+        const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(walker, 4))(walker, pos, 0);
+        AdvanceWalkResult(result, 0);
+    } else if (kind == 0x1B) {
+        StepRecordRing();
+    }
+}
+
+void CC_THISCALL S4R_CShip_StepTimerAndWalker(game::simulation::CShip *self)
+{
+    self->StepTimerAndWalker();
+    S4R_NO_TAIL_JUMP();
+}
