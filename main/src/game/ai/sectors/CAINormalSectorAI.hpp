@@ -2,9 +2,9 @@
    CAISectorAI Load and Save (0x5101D0 and 0x510270) on the same object, which lays out the object up to +0x108, and then load
    or save twenty-five embedded sub-objects at offsets from +0x108 to +0xD28. Rebuilt: Load (slot 5, 0x512E80) and Save (slot 6,
    0x513070), both stdcall with the object and the stream (ret 8). The other slots stay original: 0 (0x510410), 1 (0x513BF0),
-   2 (0x5104C0), 3 (0x5104E0), 4 (the deleting destructor 0x512CD0), 7 (0x5134A0), 8 (0x513DE0) and
-   Slot 9 (0x512CC0, returns true) is rebuilt as a thiscall member with no arguments. Slot 10 (0x5136E0) is rebuilt as a
-   thiscall member with one record argument. The sub-objects' own code stays original. The inheritance is inferred from the base calls and from the object
+   2 (0x5104C0), 3 (0x5104E0), 4 (the deleting destructor 0x512CD0) and 7 (0x5134A0).
+   Slot 8 (0x513DE0, a debug dump) is rebuilt as a thiscall member with no arguments. Slot 9 (0x512CC0, returns true) is rebuilt
+   as a thiscall member with no arguments. Slot 10 (0x5136E0) is rebuilt as a thiscall member with one record argument. The sub-objects' own code stays original. The inheritance is inferred from the base calls and from the object
    layout continuing after the base's block at +0xE8; it is not settled. Namespace game::ai. */
 #ifndef S4R_CAINORMALSECTORAI_HPP
 #define S4R_CAINORMALSECTORAI_HPP
@@ -22,6 +22,7 @@ public:
     void Load(io::stream::CMemStream &stream);                                             /* 0x512E80 (slot 5), ret 8 */
     void Save(io::stream::CMemStream &stream);                                             /* 0x513070 (slot 6), ret 8 */
     bool Slot9();                                                                          /* 0x512CC0 (slot 9), ret 0: returns true */
+    void Slot8();                                                                          /* 0x513DE0 (slot 8), ret 0: a debug dump */
     bool Slot10(const uint32_t *record);                                                   /* 0x5136E0 (slot 10), ret 4: a record dispatch */
 
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer): group 1 (Load through vtable
@@ -45,6 +46,11 @@ public:
         kCB4 = 0xCB4,           /* a dword compared in the tail of record type 28 */
         kCB8 = 0xCB8,           /* a dword added to the global counter in the tail of record type 28 */
         kCB0Ptr = 0xCC4,       /* a pointer at +0x14 of the embedded object kPartCB0 */
+        kBaseX = 0x0F8,         /* a dword: the base x of the sector (slot 8) */
+        kBaseY = 0x0FC,         /* a dword: the base y of the sector (slot 8) */
+        kSectorNumber = 0x104,  /* a dword: the sector number (slot 8) */
+        kReservoirs = 0x020,    /* kReservoirCount pointers to reservoirs (4 bytes each), each with its count at +0x0C */
+        kReservoirCount = 15,
         kChildCount = 0xD98,    /* a dword: the count of the child pointers at kChildren */
         kChildren = 0xD9C       /* an array of child pointers (4 bytes each) */
     };
@@ -58,6 +64,7 @@ static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, vptr) == 0x00, "CAI
 /* hook entry points (the rebuilt code of CAINormalSectorAI.cpp; stdcall with the object and the stream, ret 8) */
 void CC_STDCALL S4R_CAINormalSectorAI_Load(game::ai::sectors::CAINormalSectorAI *self, io::stream::CMemStream *stream); /* 0x512E80 (slot 5) */
 void CC_STDCALL S4R_CAINormalSectorAI_Save(game::ai::sectors::CAINormalSectorAI *self, io::stream::CMemStream *stream); /* 0x513070 (slot 6) */
+void CC_THISCALL S4R_CAINormalSectorAI_Slot8(game::ai::sectors::CAINormalSectorAI *self);                                  /* 0x513DE0 (slot 8, ret 0) */
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot9(game::ai::sectors::CAINormalSectorAI *self);                                  /* 0x512CC0 (slot 9, ret 0) */
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(game::ai::sectors::CAINormalSectorAI *self, const uint32_t *record);         /* 0x5136E0 (slot 10, ret 4) */
 

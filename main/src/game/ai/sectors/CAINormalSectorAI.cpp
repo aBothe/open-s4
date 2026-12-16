@@ -106,6 +106,35 @@ bool CAINormalSectorAI::Slot9()
     return true;
 }
 
+/* 0x513DE0 (slot 8, ret 0): a debug dump. The sector line (the player from the sector object, the base x and y, and the
+   sector number), then the five goal sub-objects (their print function 0x50B500 is a stub that returns), then the fifteen
+   reservoir pointers, each with its entity count. The printf-like 0x508FA0 is cdecl and variadic. */
+void CAINormalSectorAI::Slot8()
+{
+    char *self = reinterpret_cast<char *>(this);
+    char *sector = *reinterpret_cast<char **>(self + kSectorRef);
+    ((void (CC_CDECL *)(const char *, uint32_t, uint32_t, uint32_t, uint32_t))0x00508FA0)(
+        "SectorAI player %i, base ( %4i, %4i ), sector %i",
+        *reinterpret_cast<uint32_t *>(sector + 0x0C),
+        *reinterpret_cast<uint32_t *>(self + kBaseX),
+        *reinterpret_cast<uint32_t *>(self + kBaseY),
+        *reinterpret_cast<uint32_t *>(self + kSectorNumber));
+
+    ((void (CC_THISCALL *)(void *, const char *))0x0050B500)(self + kPart108, "Defence goal 'Influ'");
+    ((void (CC_THISCALL *)(void *, const char *))0x0050B500)(self + kPart294, "Defence goal 'Owner'");
+    ((void (CC_THISCALL *)(void *, const char *))0x0050B500)(self + kPart420, "Offence goal 'Dist'");
+    ((void (CC_THISCALL *)(void *, const char *))0x0050B500)(self + kPart5AC, "Offence goal 'Influ'");
+    ((void (CC_THISCALL *)(void *, const char *))0x0050B500)(self + kPart738, "Offence goal 'Res'");
+
+    for (uint32_t i = 0; i < kReservoirCount; ++i) {
+        uint32_t *reservoir = *reinterpret_cast<uint32_t **>(self + kReservoirs + i * 4);
+        if (reservoir != nullptr) {
+            ((void (CC_CDECL *)(const char *, uint32_t, uint32_t))0x00508FA0)(
+                "Reservoir %i: %i entities.", i, reservoir[3]);
+        }
+    }
+}
+
 /* 0x5136E0 (slot 10): a record dispatch. The record's first dword is its type; the index map and the jump table of the
    original select one of the eight cases below (types 3, 13, 14, 16, 20, 27, 28, 31); the other types return false. The
    helpers are called by their addresses, with the calling conventions read from their code (thiscall callees clean the
@@ -221,6 +250,14 @@ void CC_STDCALL S4R_CAINormalSectorAI_Load(CAINormalSectorAI *self, io::stream::
 void CC_STDCALL S4R_CAINormalSectorAI_Save(CAINormalSectorAI *self, io::stream::CMemStream *stream)
 {
     self->Save(*stream);
+}
+
+/* 0x513DE0 (slot 8): thunk to CAINormalSectorAI::Slot8 (thiscall, ret 0) */
+void CC_THISCALL S4R_CAINormalSectorAI_Slot8(CAINormalSectorAI *self)
+{
+    self->Slot8();
+    /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
 }
 
 /* 0x512CC0 (slot 9): thunk to CAINormalSectorAI::Slot9 (thiscall, ret 0) */

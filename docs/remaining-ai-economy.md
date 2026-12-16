@@ -160,6 +160,7 @@ remaining-ai-economy (CAIAgentGardeners)".
 - CAIDarkTribeSectorAI slot 10 (Slot10, 0x511AB0) rebuilt: a record dispatch on record[0] (0x14, 0x1B, 0x1D); not reached on romans1 or dark-test, so runtime is unverified.
 - CAINormalSectorAI slot 9 (Slot9, 0x512CC0) rebuilt: returns true; not reached on romans1 or dark-test, so runtime is unverified.
 - CAINormalSectorAI slot 10 (Slot10, 0x5136E0) rebuilt: a record dispatch over eight types; five hits on romans1; identical A/B on romans1 and dark-test.
+- CAINormalSectorAI slot 8 (Slot8, 0x513DE0) rebuilt: a debug dump; not reached on romans1 or dark-test, so runtime is unverified.
 - CAISectorAI slot 10 (Slot10, 0x5104B0) rebuilt (`CAISectorAI.cpp`): the stub returns false; not reached on romans1 or dark-test, so runtime is unverified.
 - CAIDarkTribePlayerAI (vtable 0x5F6A90): Load and Save rebuilt on 2026-12-15 (`CAIDarkTribePlayerAI.cpp`; the base's code and the list object stay original; not run in game).
 - CAINormalPlayerAI (vtable 0x5F6B80): Load and Save rebuilt on 2026-12-15 (`CAINormalPlayerAI.cpp`; the base CAIPlayerAI's code and the list objects stay original; not run in game).
