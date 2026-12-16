@@ -16,11 +16,22 @@ public:
        then, when the state word at +0x14 has mask 0x400 set, stores the low byte of HealthFrame() at 0x732CAC. Returns 0x732C98
        (the address of a result the caller reads; its name is not known). */
     void *StepAndSetFrame();
+
+    /* 0x467ED0 (thiscall, no arguments; ret 0; CTransportShip vtable slot 0): returns the dword of the global 0x62C30C. The
+       global is unnamed; the name is a guess, as for CCart::ReadGlobal62C114. */
+    static uint32_t ReadGlobal62C30C();
+
+    /* 0x467EE0 (thiscall, one argument: the flags, bit 0 frees; ret 4; slot 2): the deleting destructor. The vtable is set to
+       CTransportShip 0x5CA698, the ship destructor 0x467500 (CShip::~CShip) runs, and bit 0 frees the object through the
+       allocator's free path 0x468510 (called at its address, as the original does). Returns this. */
+    CTransportShip *DeletingDestructor(unsigned flags);
 };
 
 }
 
-/* the hook entry (thiscall; ret 0) */
+/* the hook entries (thiscall) */
 void *CC_THISCALL S4R_CTransportShip_StepAndSetFrame(game::simulation::CTransportShip *self);
+uint32_t CC_THISCALL S4R_CTransportShip_ReadGlobal62C30C(game::simulation::CTransportShip *self);
+game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_DeletingDestructor(game::simulation::CTransportShip *self, unsigned flags);
 
 #endif

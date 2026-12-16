@@ -34,3 +34,36 @@ void *CC_THISCALL S4R_CTransportShip_StepAndSetFrame(game::simulation::CTranspor
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x467ED0 (slot 0): mov eax, [0x62C30C]; ret. The argument is not used. */
+uint32_t game::simulation::CTransportShip::ReadGlobal62C30C()
+{
+    return GAME_VAR(uint32_t, 0x0062C30Cu);
+}
+
+uint32_t CC_THISCALL S4R_CTransportShip_ReadGlobal62C30C(game::simulation::CTransportShip *self)
+{
+    (void)self;
+    auto r = game::simulation::CTransportShip::ReadGlobal62C30C();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x467EE0 (slot 2): the deleting destructor. Sets the vtable to 0x5CA698 (as 0x467F00 does), then the ship destructor,
+   then frees through 0x468510 when bit 0 is set. */
+game::simulation::CTransportShip *game::simulation::CTransportShip::DeletingDestructor(unsigned flags)
+{
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005CA698u));
+    this->CShip::~CShip();
+    if (flags & 1u) {
+        ((void(CC_CDECL *)(void *))(uintptr_t)0x00468510u)(this);
+    }
+    return this;
+}
+
+game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_DeletingDestructor(game::simulation::CTransportShip *self, unsigned flags)
+{
+    auto r = self->DeletingDestructor(flags);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
