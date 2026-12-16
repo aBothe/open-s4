@@ -81,6 +81,14 @@ public:
     /* 0x46AA60 (thiscall, one argument; ret 4): virtual slot 42 of CVehicle (CCart shares it). The list at +0x98 gets the
        argument through NotifyObjectIdsSlot20 (0x47A240, rebuilt). The name is a guess. */
     void NotifyListSlot20(uint32_t arg);
+    /* 0x469DC0 (thiscall, no arguments; ret 0): the vehicle base's draw routine, virtual slot 46 of CVehicle. Picks the entry
+       of the table at 0x5CA870 (20 bytes, by self[+0x66] & 0x7F), takes the job from the type data (+0x1C, or +0x20 + word0 - 1),
+       draws through 0x586600 (S4R_GfxGetImage30) and clears 0x732CA4. CCart::DrawSprite is the cart's own version (it also adds
+       the work offset). The name is a guess. */
+    void DrawSprite();
+    /* 0x469E30 (thiscall, no arguments; ret 0): virtual slot 52 of CVehicle. Returns the byte at +0x6B (in the pad +0x6A..+0x6D;
+       the field has no name yet). The name is a guess. */
+    uint32_t ReadByte6B();
 
     /* 0x46A0E0 (thiscall; ret 4): turns the heading (+0x44) toward the argument. A zero difference clears the distance
        (+0x65) and returns 0. Otherwise the heading is set to the low byte of the argument, the turn direction (clockwise
@@ -155,6 +163,8 @@ void CC_THISCALL S4R_CVehicle_SetField14Bit2000(game::simulation::CVehicle *self
 void CC_THISCALL S4R_CVehicle_ClearField14Bit2000(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_AppendOwnIdNode(game::simulation::CVehicle *self, uint32_t arg);
 void CC_THISCALL S4R_CVehicle_NotifyListSlot20(game::simulation::CVehicle *self, uint32_t arg);
+void CC_THISCALL S4R_CVehicle_DrawSprite(game::simulation::CVehicle *self);
+uint32_t CC_THISCALL S4R_CVehicle_ReadByte6B(game::simulation::CVehicle *self);
 unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, unsigned bits);
 unsigned CC_THISCALL S4R_CVehicle_ClearFlags6E(game::simulation::CVehicle *self, unsigned bits);
 bool CC_THISCALL S4R_CVehicle_TestKindAndFlag2000000(game::simulation::CVehicle *self);

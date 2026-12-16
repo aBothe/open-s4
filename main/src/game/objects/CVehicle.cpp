@@ -213,6 +213,30 @@ void game::simulation::CVehicle::NotifyListSlot20(uint32_t arg)
     NotifyObjectIdsSlot20(list, arg);
 }
 
+/* 0x469DC0 (see CVehicle.hpp): the base draw routine. The table entry, the job and the gfx call match CCart::DrawSprite, without
+   its work-state offset. */
+void game::simulation::CVehicle::DrawSprite()
+{
+    const uint8_t *self = reinterpret_cast<const uint8_t *>(this);
+    const uint8_t a = static_cast<uint8_t>(self[0x20] & 0x0Fu);
+    const uint8_t *type = static_cast<const uint8_t *>(typeData);
+    const uint8_t *entry = reinterpret_cast<const uint8_t *>(uintptr_t(0x005CA870)) + 20u * (self[0x66] & 0x7Fu);
+    const uint32_t word0 = *reinterpret_cast<const uint32_t *>(entry);
+    const uint32_t dir = *reinterpret_cast<const uint32_t *>(entry + 4);
+    const uint32_t frame = *reinterpret_cast<const uint32_t *>(entry + 8);
+    const uint32_t job = (word0 == 0) ? *reinterpret_cast<const uint32_t *>(type + 0x1C)
+                                      : *reinterpret_cast<const uint32_t *>(type + 0x20) + word0 - 1u;
+    resources::CGfxManager *gfx = static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C));
+    S4R_GfxGetImage30(gfx, reinterpret_cast<uintptr_t *>(uintptr_t(0x00732C98)), a, job, static_cast<int>(dir), frame, 0u, 0);
+    GAME_VAR(uint32_t, 0x00732CA4) = 0;
+}
+
+/* 0x469E30 (see CVehicle.hpp): the byte at +0x6B, zero-extended */
+uint32_t game::simulation::CVehicle::ReadByte6B()
+{
+    return reinterpret_cast<const uint8_t *>(this)[0x6B];
+}
+
 /* 0x46AA90 (see CVehicle.hpp): ORs the low word of the argument into the word at +0x6E; the result is that word */
 unsigned game::simulation::CVehicle::SetFlags6E(unsigned bits)
 {
@@ -492,6 +516,19 @@ void CC_THISCALL S4R_CVehicle_NotifyListSlot20(game::simulation::CVehicle *self,
 {
     self->NotifyListSlot20(arg);
     S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CVehicle_DrawSprite(game::simulation::CVehicle *self)
+{
+    self->DrawSprite();
+    S4R_NO_TAIL_JUMP();
+}
+
+uint32_t CC_THISCALL S4R_CVehicle_ReadByte6B(game::simulation::CVehicle *self)
+{
+    const uint32_t r = self->ReadByte6B();
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, unsigned bits)

@@ -1862,6 +1862,8 @@ static const hooks::Hook kHooks[] = {
     {0x004637D0, {0x8B, 0x41, 0x14, 0x80, 0xE4}, (void *)S4R_CVehicle_ClearField14Bit2000, "game::simulation::CVehicle::ClearField14Bit2000 (slot 44)"},
     {0x0046AA20, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CVehicle_AppendOwnIdNode, "game::simulation::CVehicle::AppendOwnIdNode (slot 41)"},
     {0x0046AA60, {0x8B, 0x44, 0x24, 0x04, 0x81}, (void *)S4R_CVehicle_NotifyListSlot20, "game::simulation::CVehicle::NotifyListSlot20 (slot 42)"},
+    {0x00469DC0, {0x8A, 0x41, 0x20, 0x56, 0x83}, (void *)S4R_CVehicle_DrawSprite, "game::simulation::CVehicle::DrawSprite (slot 46)"},
+    {0x00469E30, {0x33, 0xC0, 0x8A, 0x41, 0x6B}, (void *)S4R_CVehicle_ReadByte6B, "game::simulation::CVehicle::ReadByte6B (slot 52)"},
     {0x0046AA90, {0x66, 0x8B, 0x44, 0x24, 0x04}, (void *)S4R_CVehicle_SetFlags6E, "game::simulation::CVehicle::SetFlags6E"},
     {0x0046AAB0, {0x8B, 0x44, 0x24, 0x04, 0xF7}, (void *)S4R_CVehicle_ClearFlags6E, "game::simulation::CVehicle::ClearFlags6E"},
     {0x0046A250, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_CVehicle_SetGfxJob, "game::simulation::CVehicle::SetGfxJob"},
