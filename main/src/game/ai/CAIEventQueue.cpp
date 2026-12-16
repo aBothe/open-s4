@@ -77,8 +77,6 @@ void CAIEventQueue::Save(io::stream::CMemStream &stream)
  */
 namespace {
 
-#define FUN_005B0242_Alloc ((void *(CC_CDECL *)(uint32_t))0x005B0242)
-#define FUN_005AFEF6_Delete ((void (CC_CDECL *)(void *))0x005AFEF6)
 
 
 } /* namespace */
@@ -115,13 +113,13 @@ void CAIEventQueue::Load(io::stream::CMemStream &stream)
             grow = size;
         int32_t newCount = size + grow;
 
-        Item *block = static_cast<Item *>(FUN_005B0242_Alloc(static_cast<uint32_t>(newCount) * sizeof(Item)));
+        Item *block = static_cast<Item *>(game_new(static_cast<uint32_t>(newCount) * sizeof(Item)));
         Item *dst = block;
         for (Item *p = v.first; p != v.last; ++p, ++dst)
             *dst = *p;
         *dst = temp;
 
-        FUN_005AFEF6_Delete(v.first);
+        game_delete(v.first);
         v.first = block;
         v.end = block + newCount;
         v.last = block + size + 1;

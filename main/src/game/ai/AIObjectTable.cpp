@@ -156,7 +156,6 @@ void PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
 }
 
 /* the original's operator new import (0x5B0242, cdecl, one size argument) */
-#define FUN_005B0242_Alloc ((void *(CC_CDECL *)(uint32_t))0x005B0242)
 
 /* 0x508400 (cdecl, the id and the flag, ret 0): when the flag's bit 0 is set, the object has no aiMember yet and its field14
    has bit 24 or 25, a new 0x18-byte record is made (the word id at +0, the rest zero), ReplaceAiMember makes it aiMember, and it is
@@ -169,7 +168,7 @@ taskforce::CAITaskForceMember *AttachRecord(uint32_t id, uint32_t flag)
     if (object == nullptr)
         return nullptr;
     if ((flag & 1u) != 0 && object->aiMember == nullptr && (static_cast<uint32_t>(object->field14) & 0x3000000u) != 0) {
-        auto *record = static_cast<taskforce::CAITaskForceMember *>(FUN_005B0242_Alloc(sizeof(taskforce::CAITaskForceMember)));
+        auto *record = static_cast<taskforce::CAITaskForceMember *>(game_new(sizeof(taskforce::CAITaskForceMember)));
         if (record != nullptr) {
             for (uint32_t i = 0; i < sizeof(*record); ++i)
                 reinterpret_cast<uint8_t *>(record)[i] = 0;

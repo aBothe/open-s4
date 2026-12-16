@@ -24,7 +24,6 @@
 #define lua_tonumber        ((double (CC_CDECL *)(int))0x005A3A50)
 
 #define BBSupportTracePrintF   ((void (CC_CDECL *)(int, const char *, ...))IAT_PTR(0x005C1064))
-#define FUN_snprintf_MSVCRT    ((int (CC_CDECL *)(char *, size_t, const char *, ...))IAT_PTR(0x005C1770))
 
 namespace game::script {
 
@@ -124,7 +123,7 @@ void CC_CDECL S4R_LuaCheckFiles()
     }
     for (int i = from; i <= to; i++) {
         char name[0x200];
-        FUN_snprintf_MSVCRT(name, 0x1FF, format, i);
+        crt_snprintf(name, 0x1FF, format, i);
         bool ok = S4R_CheckFileCore(name, g_fileCheckMask | flags);
         g_fileCheckResult &= (uint8_t)ok;
         if (i == to)

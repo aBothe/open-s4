@@ -32,7 +32,6 @@ using util::SUShortVector;
 #define g_slotIndexTable   GAME_VAR(uint16_t *, 0x00681DFC)
 
 /* original helpers called through their addresses (boundary of the rebuilt manager code) */
-#define FUN_005AFEF6_Delete         ((void (CC_CDECL *)(void *))0x005AFEF6)     /* operator delete (game_delete) */
 #define FUN_0049DAE0_SlotEach       ((void (CC_THISCALL *)(void *))0x0049DAE0)  /* called on each slot sector, ret 0 */
 #define FUN_004A0C80_AddSector      ((int (CC_THISCALL *)(void *, int))0x004A0C80)  /* creates a sector, ret 4 */
 #define FUN_004B8B10_ListRemove     ((void (CC_THISCALL *)(void *, int))0x004B8B10) /* removes an index from an owner's list, ret 4 */
@@ -237,7 +236,7 @@ void CEcoSectorManager::ClearSlot(int index)
     CEcoSector *sec = slots[index];
     if (sec) {
         S4R_CEcoSector_Destruct(sec);
-        FUN_005AFEF6_Delete(sec);
+        game_delete(sec);
     }
     slots[index] = nullptr;
     if (index < minCleared)
@@ -288,7 +287,7 @@ void CEcoSectorManager::Reset()
         CEcoSector *sec = slots[i];
         if (sec) {
             S4R_CEcoSector_Destruct(sec);
-            FUN_005AFEF6_Delete(sec);
+            game_delete(sec);
             slots[i] = nullptr;
         }
     }

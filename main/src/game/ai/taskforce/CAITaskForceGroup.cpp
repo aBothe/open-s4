@@ -186,7 +186,6 @@ void CAITaskForceGroup::Save(io::stream::CMemStream &stream)
  */
 namespace {
 
-#define FUN_005B0242_Alloc ((void *(CC_CDECL *)(uint32_t))0x005B0242)
 
 typedef void (CC_STDCALL *GroupMemberLoadFn)(void *member, io::stream::CMemStream *stream);
 
@@ -212,7 +211,7 @@ void CAITaskForceGroup::Load(io::stream::CMemStream &stream)
 
     int32_t count = static_cast<int32_t>(stream.ReadDword());
     if (count > 0) {
-        game::ai::taskforce::CAITaskForce **members = static_cast<game::ai::taskforce::CAITaskForce **>(FUN_005B0242_Alloc(static_cast<uint32_t>(count) * 4));
+        game::ai::taskforce::CAITaskForce **members = static_cast<game::ai::taskforce::CAITaskForce **>(game_new(static_cast<uint32_t>(count) * 4));
         for (int32_t i = 0; i < count; ++i) {
             uint32_t type = stream.ReadIndex(0, 0xD); /* the original pushes 0xD then 0: stack arguments (0, 0xD) */
             stream.ReadDword(); /* read, not used */
