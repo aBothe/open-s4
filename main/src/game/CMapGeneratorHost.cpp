@@ -13,6 +13,32 @@ int32_t CMapGeneratorHost::Slot0(int32_t unused)
     return 2;
 }
 
+/* 0x4F1700 (thiscall, no arguments; ret 0; virtual slot 4): the int32 at +0x138 */
+int32_t CMapGeneratorHost::ReturnField138()
+{
+    return *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + 0x138);
+}
+
+/* 0x4F1710 (thiscall, no arguments; ret 0; virtual slot 5): the int32 at +0x13C */
+int32_t CMapGeneratorHost::ReturnField13C()
+{
+    return *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + 0x13C);
+}
+
+int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField138(CMapGeneratorHost *self)
+{
+    const int32_t result = self->ReturnField138();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField13C(CMapGeneratorHost *self)
+{
+    const int32_t result = self->ReturnField13C();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 int32_t CC_THISCALL S4R_CMapGeneratorHost_Slot0(CMapGeneratorHost *self, int32_t unused)
 {
     auto result = self->Slot0(unused);

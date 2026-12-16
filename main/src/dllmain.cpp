@@ -2700,6 +2700,8 @@ static const hooks::Hook kHooks[] = {
     {0x00425350, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CMilitaryBuildingRole_Slot14, "CMilitaryBuildingRole::Slot14 (slot 14; 0x425350; shared with CCastleRole)"},
     {0x00425360, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CMilitaryBuildingRole_Slot17, "CMilitaryBuildingRole::Slot17 (slot 17; 0x425360; shared with CCastleRole)"},
     {0x004F16E0, {0xB8, 0x02, 0x00, 0x00, 0x00}, (void *)S4R_CMapGeneratorHost_Slot0, "CMapGeneratorHost::Slot0 (slot 0; 0x4F16E0)"},
+    {0x004F1700, {0x8B, 0x81, 0x38, 0x01, 0x00}, (void *)S4R_CMapGeneratorHost_ReturnField138, "CMapGeneratorHost::ReturnField138 (slot 4; 0x4F1700)"},
+    {0x004F1710, {0x8B, 0x81, 0x3C, 0x01, 0x00}, (void *)S4R_CMapGeneratorHost_ReturnField13C, "CMapGeneratorHost::ReturnField13C (slot 5; 0x4F1710)"},
     {0x0044E4A0, {0xB0, 0x01, 0xC3, 0x90, 0x90}, (void *)S4R_CHJBRole_Slot39, "CHJBRole::Slot39 (slot 39; 0x44E4A0)"},
     {0x0044E490, {0xA1, 0x6C, 0x9C, 0x62, 0x00}, (void *)S4R_CHJBRole_Slot6, "CHJBRole::Slot6 (slot 6; 0x44E490; reads the global 0x629C6C)"},
     {0x00425380, {0xA1, 0xE4, 0x91, 0x62, 0x00}, (void *)S4R_CMilitaryBuildingRole_TypeId, "CMilitaryBuildingRole::TypeId"},

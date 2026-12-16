@@ -166,7 +166,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CManakopterHallRole | 5C5A6C | covered (declared, hooked) | game/roles/buildings/CManakopterHallRole.hpp | 9 |
 | CMapCheck | 5E894C | not declared |  | 0 |
 | CMapFile | 5C1B40 | covered (declared, hooked) | io/CMapFile.hpp | 6 |
-| CMapGeneratorHost | 5E8DF8 | covered (declared, hooked) | game/CMapGeneratorHost.hpp | 1 |
+| CMapGeneratorHost | 5E8DF8 | covered (declared, hooked) | game/CMapGeneratorHost.hpp | 3 |
 | CMayaCatapult | 5CA04C | not declared |  | 0 |
 | CMayaWarShip | 5CB52C | not declared |  | 0 |
 | CMilitaryBuildingInfo | 5D73C0 | covered (declared, hooked) | game/info/CMilitaryBuildingInfo.hpp | 2 |

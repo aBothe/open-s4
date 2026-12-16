@@ -13,9 +13,17 @@ public:
     /* 0x4F16E0 (thiscall, one argument, ret 4; virtual slot 0): returns the constant 2. The argument is not read. The name is a
        guess from the slot. */
     int32_t Slot0(int32_t unused);
+
+    /* 0x4F1700 (thiscall, no arguments; ret 0; virtual slot 4): returns the int32 at +0x138 (the field is not named yet) */
+    int32_t ReturnField138();
+
+    /* 0x4F1710 (thiscall, no arguments; ret 0; virtual slot 5): returns the int32 at +0x13C (the field is not named yet) */
+    int32_t ReturnField13C();
 };
 
-/* the hook entry (thiscall) */
+/* the hook entries (thiscall) */
 int32_t CC_THISCALL S4R_CMapGeneratorHost_Slot0(CMapGeneratorHost *self, int32_t unused);
+int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField138(CMapGeneratorHost *self);
+int32_t CC_THISCALL S4R_CMapGeneratorHost_ReturnField13C(CMapGeneratorHost *self);
 
 #endif
