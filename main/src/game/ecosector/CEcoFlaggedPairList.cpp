@@ -1,0 +1,48 @@
+/* game/ecosector/CEcoFlaggedPairList.cpp - CEcoFlaggedPairList: CopyFrom (0x4FBF50) and ClearItems (0x4FBFC0), with their thunks. */
+#include "game/ecosector/CEcoFlaggedPairList.hpp"
+
+namespace game::ecosector {
+
+/* 0x4FBF50 */
+CEcoFlaggedPairList *CEcoFlaggedPairList::CopyFrom(const CEcoFlaggedPairList *src)
+{
+    flag = src->flag;
+
+    /* the count of src items; 0 for a null begin. The allocation is never negative. */
+    const int32_t srcCount = src->items.begin != 0
+        ? static_cast<int32_t>(reinterpret_cast<uintptr_t>(src->items.end) - reinterpret_cast<uintptr_t>(src->items.begin)) >> 3
+        : 0;
+    const uint32_t bytes = srcCount < 0 ? 0u : static_cast<uint32_t>(srcCount) * 8u;
+    uint32_t *storage = reinterpret_cast<uint32_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(bytes));
+
+    items.begin = storage;
+    uint32_t *out = storage;
+    for (const uint32_t *from = src->items.begin; from != 0 && from != src->items.end; from += 2, out += 2) {
+        out[0] = from[0];
+        out[1] = from[1];
+    }
+    items.end = out;
+    items.storageEnd = out;
+    return this;
+}
+
+/* 0x4FBFC0 */
+void CEcoFlaggedPairList::ClearItems()
+{
+    ((void (CC_CDECL *)(void *))0x005AFEF6)(items.begin);
+    items.begin = 0;
+    items.end = 0;
+    items.storageEnd = 0;
+}
+
+} /* namespace game::ecosector */
+
+game::ecosector::CEcoFlaggedPairList *CC_THISCALL S4R_CEcoFlaggedPairList_CopyFrom(game::ecosector::CEcoFlaggedPairList *self, const game::ecosector::CEcoFlaggedPairList *src)
+{
+    return self->CopyFrom(src);
+}
+
+void CC_THISCALL S4R_CEcoFlaggedPairList_ClearItems(game::ecosector::CEcoFlaggedPairList *self)
+{
+    self->ClearItems();
+}

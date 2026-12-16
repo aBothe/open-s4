@@ -56,6 +56,7 @@
 #include "game/ecosector/CEcoRecord.hpp"
 #include "game/ecosector/CEcoRecordList.hpp"
 #include "game/ecosector/CEcoPairList.hpp"
+#include "game/ecosector/CEcoFlaggedPairList.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/script/CGameScriptManager.hpp"
@@ -2749,6 +2750,8 @@ static const hooks::Hook kHooks[] = {
     {0x004FCB30, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CEcoRecord_Assign, "game::ecosector::CEcoRecord::Assign (0x4FCB30)"},
     {0x004FC7E0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CEcoRecordList_Insert, "game::ecosector::CEcoRecordList::Insert (0x4FC7E0)"},
     {0x004FBFF0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CEcoPairList_Assign, "game::ecosector::CEcoPairList::Assign (0x4FBFF0)"},
+    {0x004FBF50, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CEcoFlaggedPairList_CopyFrom, "game::ecosector::CEcoFlaggedPairList::CopyFrom (0x4FBF50)"},
+    {0x004FBFC0, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_CEcoFlaggedPairList_ClearItems, "game::ecosector::CEcoFlaggedPairList::ClearItems (0x4FBFC0)"},
     {0x004FAE40, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_CEcoManager_Slot73, "game::ecosector::CEcoManager (slot 73)"},
     {0x004FAE50, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)S4R_CEcoManager_Slot74, "game::ecosector::CEcoManager (slot 74)"},
     {0x004FAE70, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoManager_Slot75, "game::ecosector::CEcoManager (slot 75)"},
