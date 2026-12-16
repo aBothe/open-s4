@@ -86,6 +86,7 @@ public:
     static void    ByteTablePair(uint32_t index, int32_t *first, int32_t *second); /* 0x4FAE70 (slot 75, ret 0xC) */
     static CEcoPointerList *PointerListOf(const CEcoManager *manager, uint32_t player); /* the list at kDwordTable10 + player * 4 (read by slot 8) */
     static int32_t Slot62(void *source, uint32_t player, game::ecosector::CEcoTripleList *out); /* 0x4FA350 (slot 62, ret 0xC): the flood fill into out; returns its element count */
+    static int32_t Slot67(void *source, uint32_t first, uint32_t second, uint32_t third); /* 0x4FA9A0 (slot 67, ret 0x10): trace entry, player probe, and the command event sent to the session; returns 0 */
     static int32_t CollectRecords(CEcoManager *manager, uint32_t mode, uint32_t player, CEcoRecordList *records); /* 0x4F7CB0 (slot 8, four stack arguments, ret 0x10; ecx is not read) */
 };
 }
@@ -115,6 +116,7 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot73(game::ecosector::CEcoManager *self, u
 int32_t CC_THISCALL S4R_CEcoManager_Slot74(game::ecosector::CEcoManager *self, uint32_t index);
 void CC_THISCALL S4R_CEcoManager_Slot75(game::ecosector::CEcoManager *self, uint32_t index, int32_t *first, int32_t *second);
 int32_t CC_THISCALL S4R_CEcoManager_Slot62(game::ecosector::CEcoManager *self, void *source, uint32_t player, game::ecosector::CEcoTripleList *out); /* 0x4FA350 (slot 62, ret 0xC) */
+int32_t CC_THISCALL S4R_CEcoManager_Slot67(game::ecosector::CEcoManager *self, void *source, uint32_t first, uint32_t second, uint32_t third); /* 0x4FA9A0 (slot 67, ret 0x10) */
 void CC_THISCALL S4R_CEcoManager_DtorBody(game::ecosector::CEcoManager *self); /* 0x4F76C0 (the destructor body, ret 0) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot8(game::ecosector::CEcoManager *self, game::ecosector::CEcoManager *manager, uint32_t mode, uint32_t player, game::ecosector::CEcoRecordList *records); /* 0x4F7CB0 (slot 8, ret 0x10) */
 
