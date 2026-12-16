@@ -25,6 +25,17 @@ public:
        CTransportShip 0x5CA698, the ship destructor 0x467500 (CShip::~CShip) runs, and bit 0 frees the object through the
        allocator's free path 0x468510 (called at its address, as the original does). Returns this. */
     CTransportShip *DeletingDestructor(unsigned flags);
+
+    /* 0x4682C0 (thiscall, one argument: the stream; ret 4; slot 1): the save side of the transport ship. CShip::Write runs first
+       (CShip::Write, 0x4675A0). Then each field is written as ' ' value ' ': the version 4 (unsigned), the ints at +0xA8, +0xAC,
+       +0xB0, the bool +0xB4, the bool +0xB5, the int +0xB8, the byte +0xBC as an int, eight elements of 12 bytes from +0xC0 (each
+       element writes its fields +4, +8, +0 as ints), the bool +0xBD, the int +0x120 and the bool +0x124. The field names are
+       guesses; the layout is taken from the disassembly. */
+    void Write(msvc6::OStream &stream);
+
+    /* 0x468D40 (thiscall, no arguments; ret 0; slot 47): the ship's record step. CShip::ApplyCurrentRecord (0x4677B0) runs
+       first, then the kind byte at +0x67 is copied to the byte at +0xBC. The name is a guess from the two steps. */
+    void ApplyCurrentRecordAndCopyKind();
 };
 
 }
@@ -33,5 +44,7 @@ public:
 void *CC_THISCALL S4R_CTransportShip_StepAndSetFrame(game::simulation::CTransportShip *self);
 uint32_t CC_THISCALL S4R_CTransportShip_ReadGlobal62C30C(game::simulation::CTransportShip *self);
 game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_DeletingDestructor(game::simulation::CTransportShip *self, unsigned flags);
+void CC_THISCALL S4R_CTransportShip_Write(game::simulation::CTransportShip *self, msvc6::OStream *stream);
+void CC_THISCALL S4R_CTransportShip_ApplyCurrentRecordAndCopyKind(game::simulation::CTransportShip *self);
 
 #endif

@@ -67,3 +67,58 @@ game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_DeletingDestruc
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* 0x4682C0 (slot 1): the save side. See CTransportShip.hpp for the field order. Each field is ' ' value ' '. */
+void game::simulation::CTransportShip::Write(msvc6::OStream &stream)
+{
+    CShip::Write(stream);
+
+    auto field = [this](uintptr_t off) { return *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(this) + off); };
+    auto byteField = [this](uintptr_t off) { return *(reinterpret_cast<uint8_t *>(this) + off); };
+
+    stream << ' ' << 4u << ' ';
+    stream << ' ' << field(0xA8) << ' ';
+    stream << ' ' << field(0xAC) << ' ';
+    stream << ' ' << field(0xB0) << ' ';
+    stream << ' ';
+    stream.OutBoolByte(byteField(0xB4));
+    stream << ' ';
+    stream << ' ';
+    stream.OutBoolByte(byteField(0xB5));
+    stream << ' ';
+    stream << ' ' << field(0xB8) << ' ';
+    stream << ' ' << static_cast<int>(byteField(0xBC)) << ' ';
+
+    for (uintptr_t base = 0xC0; base < 0xC0 + 8 * 0xC; base += 0xC) {
+        stream << ' ' << field(base + 4) << ' ';
+        stream << ' ' << field(base + 8) << ' ';
+        stream << ' ' << field(base + 0) << ' ';
+    }
+
+    stream << ' ';
+    stream.OutBoolByte(byteField(0xBD));
+    stream << ' ';
+    stream << ' ' << field(0x120) << ' ';
+    stream << ' ';
+    stream.OutBoolByte(byteField(0x124));
+    stream << ' ';
+}
+
+void CC_THISCALL S4R_CTransportShip_Write(game::simulation::CTransportShip *self, msvc6::OStream *stream)
+{
+    self->Write(*stream);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x468D40 (slot 47): CShip::ApplyCurrentRecord at its address (0x4677B0), then the kind byte +0x67 goes to +0xBC. */
+void game::simulation::CTransportShip::ApplyCurrentRecordAndCopyKind()
+{
+    CShip::ApplyCurrentRecord();
+    *(reinterpret_cast<uint8_t *>(this) + 0xBC) = *(reinterpret_cast<uint8_t *>(this) + 0x67);
+}
+
+void CC_THISCALL S4R_CTransportShip_ApplyCurrentRecordAndCopyKind(game::simulation::CTransportShip *self)
+{
+    self->ApplyCurrentRecordAndCopyKind();
+    S4R_NO_TAIL_JUMP();
+}
