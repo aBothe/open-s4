@@ -79,7 +79,8 @@ CShip *CShip::ConstructForLoad(msvc6::IStream &stream)
 void CShip::Write(msvc6::OStream &stream)
 {
     ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)SHIP_BASE_WRITE_ADDR)(this, &stream);
-    stream << ' ' << 1u << ' ' << *(int *)((uint8_t *)this + SHIP_OFF_LOAD_INT) << ' ';
+    /* each value is ' ' value ' ': two spaces between the 1 and the int, as the original writes them */
+    stream << ' ' << 1u << ' ' << ' ' << *(int *)((uint8_t *)this + SHIP_OFF_LOAD_INT) << ' ';
 }
 
 void *CShip::Step()

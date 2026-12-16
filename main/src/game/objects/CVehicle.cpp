@@ -12,6 +12,7 @@
  */
 #include "s4.h"
 #include "game/objects/CVehicle.hpp"
+#include "game/CEntityTask.hpp"
 
 namespace game::simulation {
 
@@ -173,6 +174,52 @@ void game::simulation::CVehicle::DestroyBase()
     ((void (CC_THISCALL *)(void *))(uintptr_t)VEHICLE_BASE_DESTRUCT_ADDR)(this);
 }
 
+/* one field of the save record: ' ' value ' ' (the original's esi(' ') around each operator<<) */
+static void VehiclePutField(msvc6::OStream &s, int v) { s << ' ' << v << ' '; }
+static void VehiclePutField(msvc6::OStream &s, unsigned v) { s << ' ' << v << ' '; }
+static void VehiclePutField(msvc6::OStream &s, bool v) { s << ' ' << v << ' '; }
+static void VehiclePutField(msvc6::OStream &s, uint16_t v) { s << ' ' << v << ' '; }
+
+#define VEHICLE_BASE_WRITE_MOVING_ADDR 0x00479EC0u /* the MovingEntity record (thiscall, one argument; not rebuilt) */
+#define VEHICLE_LIST_WRITE_ADDR        0x0047A480u /* the list at +0x98 (thiscall, one argument; not rebuilt) */
+#define VEHICLE_FLOAT_WRITE_ADDR       0x00460900u /* writes the float whose bits are the dword: cdecl (stream, bits); not rebuilt */
+#define VEHICLE_GLOBAL_WRITE_BOOL      0x00731EF4u /* the global bool written after the dword at +0x70 */
+
+/* 0x469610 (see CVehicle.hpp) */
+void game::simulation::CVehicle::Write(msvc6::OStream &stream)
+{
+    uint8_t *self = (uint8_t *)this;
+    ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)VEHICLE_BASE_WRITE_MOVING_ADDR)(this, &stream);
+    ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)VEHICLE_LIST_WRITE_ADDR)(self + VEHICLE_OFF_LIST, &stream);
+
+    VehiclePutField(stream, 2u);
+    for (int off = 0x64; off <= 0x6D; ++off)
+        VehiclePutField(stream, (int)self[off]);
+    VehiclePutField(stream, *(unsigned *)(self + 0x70));
+    VehiclePutField(stream, GAME_VAR(uint8_t, VEHICLE_GLOBAL_WRITE_BOOL) != 0);
+    for (int off = 0x74; off <= 0x77; ++off)
+        VehiclePutField(stream, (int)self[off]);
+    for (int off = 0x78; off <= 0x80; off += 2)
+        VehiclePutField(stream, *(uint16_t *)(self + off));
+
+    /* the float has no separators of its own: the space after the word at +0x80 and the one before the byte at +0x45 bracket it */
+    ((void (*)(void *, uint32_t))(uintptr_t)VEHICLE_FLOAT_WRITE_ADDR)(&stream, *(uint32_t *)(self + 0x84));
+    VehiclePutField(stream, (int)self[0x45]);
+
+    /* the CEntityTask list: the count (signed (end - begin) / 0x18, zero without a begin), then each element through its
+       virtual slot 1; the end is read again on every step, as the original does */
+    uint8_t *begin = *(uint8_t **)(self + VEHICLE_OFF_BUFFER);
+    int diff = (int)((intptr_t)*(uint8_t **)(self + 0x90) - (intptr_t)begin);
+    unsigned count = begin ? (unsigned)(diff / (int)sizeof(game::simulation::CEntityTask)) : 0u;
+    VehiclePutField(stream, count);
+    for (uint8_t *p = begin; p != *(uint8_t **)(self + 0x90); p += sizeof(game::simulation::CEntityTask)) {
+        void **vtbl = *(void ***)p;
+        ((void (CC_THISCALL *)(void *, msvc6::OStream *))vtbl[1])(p, &stream);
+    }
+
+    VehiclePutField(stream, *(uint16_t *)(self + 0x6E));
+}
+
 void CC_THISCALL S4R_CVehicle_DestroyBase(game::simulation::CVehicle *self)
 {
     self->DestroyBase();
@@ -195,5 +242,11 @@ int CC_THISCALL S4R_CVehicle_HealthFrame(game::simulation::CVehicle *self)
 void CC_THISCALL S4R_CVehicle_AdvanceMotion(game::simulation::CVehicle *self)
 {
     self->AdvanceMotion();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CVehicle_Write(game::simulation::CVehicle *self, msvc6::OStream *stream)
+{
+    self->Write(*stream);
     S4R_NO_TAIL_JUMP();
 }

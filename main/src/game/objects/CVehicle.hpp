@@ -6,6 +6,7 @@
 #define S4R_CVEHICLE_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 #include "game/objects/MovingEntity.hpp"
 
 namespace game::simulation {
@@ -39,7 +40,16 @@ public:
        the body throws. */
     void DestroyBase();
 
-    void *typeData;                  /* +0x60: the vehicle type's data; its int at +0x34 is the damage cap (the type struct is not named) */
+    /* 0x469610 (thiscall, one argument: the stream; ret 4): the save side of the vehicle base, the mirror of 0x469300. It
+       writes the MovingEntity part (0x479EC0, not rebuilt), the list at +0x98 (0x47A480, not rebuilt), then the version 2,
+       the bytes +0x64..+0x6D, the dword +0x70, the global bool 0x731EF4, the bytes +0x74..+0x77, the words +0x78..+0x80,
+       the float bits at +0x84 (0x460900, not rebuilt), the byte +0x45, the count of the CEntityTask list (+0x8C..+0x90,
+       0x18 bytes each, written through the element's virtual slot 1) and the word +0x6E. Every value is written as
+       ' ' value ' ' (the two spaces between values are the original's). The float is between the closing space of the
+       word at +0x80 and the opening space of the byte at +0x45. */
+    void Write(msvc6::OStream &stream);
+
+    void *typeData;                 /* +0x60: the vehicle type's data; its int at +0x34 is the damage cap (the type struct is not named) */
     uint8_t pad64[0x67 - 0x64];        /* +0x64..+0x66 */
     uint8_t kindByte;                  /* +0x67: the vehicle's state byte (0x11 and 0 are read by 0x46AA00) */
 };
@@ -54,5 +64,6 @@ void CC_THISCALL S4R_CVehicle_TakeDamage(game::simulation::CVehicle *self, int a
 int CC_THISCALL S4R_CVehicle_HealthFrame(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_AdvanceMotion(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_DestroyBase(game::simulation::CVehicle *self);
+void CC_THISCALL S4R_CVehicle_Write(game::simulation::CVehicle *self, msvc6::OStream *stream);
 
 #endif

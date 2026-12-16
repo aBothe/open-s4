@@ -292,7 +292,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CTutorial | 5D7FBC | not declared |  | 0 |
 | CUnique | 5C2218 | not declared |  | 0 |
 | CUserLogoChunk | 5D9914 | not declared |  | 0 |
-| CVehicle | 5CA9AC | covered (declared, hooked) | game/objects/CVehicle.hpp | 4 |
+| CVehicle | 5CA9AC | covered (declared, hooked) | game/objects/CVehicle.hpp | 5 |
 | CVehicleInfo | 5D7420 | covered (declared, hooked) | game/info/CVehicleInfo.hpp | 2 |
 | CVehicleInfoMgr | 5CB158 | not declared |  | 0 |
 | CVehicleLoadInfo | 5D742C | covered (declared, hooked) | game/info/CVehicleLoadInfo.hpp | 2 |
