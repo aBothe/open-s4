@@ -94,12 +94,21 @@ public:
        (CShip: ApplyCurrentRecord). The original's copy loop before the clear never runs (its compare is always equal). */
     void StepRecordRing();
     /* 0x46A310 (thiscall, two stack arguments; ret 8): the first argument is the walker's result. It goes to virtual slot 54
-       (on a CShip, 0x4678C0, one argument), and its low byte is then the flag. The second argument, the constant 0 or 1 that the
-       callers push, is popped but not read. With the flag and bits 0x70 of the byte +0x64 both set, StepRecordRing runs and
+       (on a CShip, 0x4678C0, one argument), and it is not the flag. The flag is the second argument (a2, the constant 0 or 1 that the
+       callers push): slot 54 has ret 4, so after the call [esp+0x10] is a2, its low byte.
+       (The 6240a10 commit had read the flag as the first argument; that was wrong.) With the flag and bits 0x70 of the byte +0x64 both set, StepRecordRing runs and
        the function returns. Otherwise the kind byte becomes 0x11 (kept) or 6, the logic update is registered with the sum of
        the bytes +0x6A and +0x65 (or with 1 when the low nibble of +0x64 is 6 or more), and the graphics job is set to the
        type's default job when the job word differs. */
-    void AdvanceWalkResult(uint32_t walkResult);
+    void AdvanceWalkResult(uint32_t walkResult, uint32_t flag);
+    /* 0x46A950 (thiscall, no arguments; ret 0): for kind 6 the walker's slot 3 gets the position (+0x18) and its result goes to
+       AdvanceWalkResult (the original's second argument there is 1). For kind 0x11 the walker's slot 4 gets the position and 0,
+       and its result goes to AdvanceWalkResult (second argument 0). Other kinds do nothing. */
+    void StepWalk();
+    /* 0x46A990 (thiscall, no stack arguments; plain ret): the progress of the walk in percent. It stores the sum of the words
+       +0x78 and +0x7A, times 0.01, as a float at +0x84 (1.0 when that is 0), and returns the truncated 100 - (b - a) / (+0x84),
+       clamped to 0..100. */
+    int UpdateProgress();
 
     void *typeData;                 /* +0x60: the vehicle type's data; its int at +0x34 is the damage cap (the type struct is not named) */
     uint8_t pad64[0x65 - 0x64];        /* +0x64 */
@@ -137,6 +146,9 @@ int CC_THISCALL S4R_CVehicle_TurnToHeading(game::simulation::CVehicle *self, int
 void CC_THISCALL S4R_CVehicle_TurnTowardObject(game::simulation::CVehicle *self, int id);
 void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, const uint8_t *rec);
 void CC_THISCALL S4R_CVehicle_StepRecordRing(game::simulation::CVehicle *self);
-void CC_THISCALL S4R_CVehicle_AdvanceWalkResult(game::simulation::CVehicle *self, uint32_t walkResult, uint32_t unusedArg);
+void CC_THISCALL S4R_CVehicle_AdvanceWalkResult(game::simulation::CVehicle *self, uint32_t walkResult, uint32_t flag);
+void CC_THISCALL S4R_CVehicle_StepWalk(game::simulation::CVehicle *self);
+int CC_THISCALL S4R_CVehicle_UpdateProgress(game::simulation::CVehicle *self);
+void CC_THISCALL S4R_CVehicle_StepWalk(game::simulation::CVehicle *self);
 
 #endif

@@ -335,14 +335,13 @@ void CC_THISCALL S4R_CVehicle_StepRecordRing(game::simulation::CVehicle *self)
     S4R_NO_TAIL_JUMP();
 }
 
-/* 0x46A310 (see CVehicle.hpp): the walker result goes to virtual slot 54; its low byte is the flag of the ring step. */
-void game::simulation::CVehicle::AdvanceWalkResult(uint32_t walkResult)
+/* 0x46A310 (see CVehicle.hpp): the walker result goes to virtual slot 54 (its ret 4 pops it); the flag is the second argument. */
+void game::simulation::CVehicle::AdvanceWalkResult(uint32_t walkResult, uint32_t flag)
 {
     uint8_t *self = (uint8_t *)this;
     ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 54))(this, walkResult);
 
-    /* the flag is read after the call; bit 0 of the low byte, with the bits 0x70 of the byte +0x64 */
-    const uint8_t flag = (uint8_t)walkResult;
+    /* the flag is read after the call: bit 0 of its low byte, with the bits 0x70 of the byte +0x64 */
     if ((self[0x64] & 0x70) != 0 && (flag & 1) != 0) {
         StepRecordRing();
         return;
@@ -362,11 +361,64 @@ void game::simulation::CVehicle::AdvanceWalkResult(uint32_t walkResult)
     }
 }
 
-void CC_THISCALL S4R_CVehicle_AdvanceWalkResult(game::simulation::CVehicle *self, uint32_t walkResult, uint32_t unusedArg)
+void CC_THISCALL S4R_CVehicle_AdvanceWalkResult(game::simulation::CVehicle *self, uint32_t walkResult, uint32_t flag)
 {
-    (void)unusedArg;
-    self->AdvanceWalkResult(walkResult);
+    self->AdvanceWalkResult(walkResult, flag);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x46A950 (see CVehicle.hpp): the walk of a kind 6 or 0x11 vehicle, its result goes to AdvanceWalkResult */
+void game::simulation::CVehicle::StepWalk()
+{
+    const uint8_t kind = ((const uint8_t *)this)[0x67];
+    const uint32_t pos = *(const uint32_t *)((const uint8_t *)this + 0x18);
+    game::movement::CWalking *w = walker;
+    if (kind == 6) {
+        const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t))VFUNC(w, 3))(w, pos);
+        AdvanceWalkResult(result, 1u);
+    } else if (kind == 0x11) {
+        const uint32_t result = ((uint32_t(CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(w, 4))(w, pos, 0u);
+        AdvanceWalkResult(result, 0u);
+    }
+}
+
+void CC_THISCALL S4R_CVehicle_StepWalk(game::simulation::CVehicle *self)
+{
+    self->StepWalk();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x46A990 (see CVehicle.hpp): the walk progress in percent; the float +0x84 is the scale of the walk (1.0 for a zero sum) */
+int game::simulation::CVehicle::UpdateProgress()
+{
+    uint8_t *self = (uint8_t *)this;
+    const int a = *(const uint16_t *)(self + 0x78);
+    const int b = *(const uint16_t *)(self + 0x7A);
+
+    /* the sum times 0.01, stored as a float; a zero sum stores 1.0 */
+    const float scale = static_cast<float>(a + b) * 0.01f;
+    *(float *)(self + 0x84) = scale;
+    if (scale == 0.0f) {
+        *(float *)(self + 0x84) = 1.0f;
+    }
+
+    /* 100 - (b - a) / scale, truncated, then clamped to 0..100 */
+    const double q = static_cast<double>(b - a) / static_cast<double>(*(float *)(self + 0x84));
+    int value = static_cast<int>(100.0 - q);
+    if (value > 100) {
+        value = 100;
+    }
+    if (value < 0) {
+        value = 0;
+    }
+    return value;
+}
+
+int CC_THISCALL S4R_CVehicle_UpdateProgress(game::simulation::CVehicle *self)
+{
+    const int value = self->UpdateProgress();
+    S4R_NO_TAIL_JUMP();
+    return value;
 }
 
 void CC_THISCALL S4R_CVehicle_TurnTowardObject(game::simulation::CVehicle *self, int id)

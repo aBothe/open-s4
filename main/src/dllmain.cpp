@@ -1866,6 +1866,8 @@ static const hooks::Hook kHooks[] = {
     {0x004677B0, {0x56, 0x8B, 0xF1, 0x57, 0x8A}, (void *)S4R_CShip_ApplyCurrentRecord, "game::simulation::CShip::ApplyCurrentRecord"},
     {0x0046A420, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_CVehicle_StepRecordRing, "game::simulation::CVehicle::StepRecordRing"},
     {0x0046A310, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_CVehicle_AdvanceWalkResult, "game::simulation::CVehicle::AdvanceWalkResult"},
+    {0x0046A950, {0x56, 0x8B, 0xF1, 0x8A, 0x46}, (void *)S4R_CVehicle_StepWalk, "game::simulation::CVehicle::StepWalk"},
+    {0x0046A990, {0x51, 0x56, 0x33, 0xD2, 0x66}, (void *)S4R_CVehicle_UpdateProgress, "game::simulation::CVehicle::UpdateProgress"},
     {0x00470C70, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_MovingEntity_RegisterLogicUpdate, "game::simulation::MovingEntity::RegisterLogicUpdate"},
     {0x00470CA0, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_MovingEntity_ReleaseLogicUpdate, "game::simulation::MovingEntity::ReleaseLogicUpdate"},
     {0x00468E20, {0x56, 0x8B, 0xF1, 0xE8, 0xD8}, (void *)S4R_CTransportShip_StepAndSetFrame, "game::simulation::CTransportShip::StepAndSetFrame (slot 5)"},
