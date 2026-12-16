@@ -27,6 +27,10 @@ public:
        derived object is left with the CTrace vtable. The deleting destructor 0x4F68E0 calls it first. */
     void BaseDestructor();
 
+    /* 0x4F68E0 (thiscall, one argument: the flags; ret 4; slot 0 of the vtable): the scalar deleting destructor. Runs BaseDestructor,
+       then frees the object (0x5AFEF6) when bit 0 of the flags is set. Returns this. */
+    CTrace *DeletingDestructor(uint32_t flags);
+
     /* 0x4F6900 (thiscall, one argument that is not read; ret 4): stores the CTrace vtable into the object and returns the object
        (eax). The argument is unused by the original; its meaning is not known. */
     CTrace *Init(uint32_t unused);
@@ -42,6 +46,7 @@ public:
 
 /* the hook entries (thiscall) */
 void CC_THISCALL S4R_CTrace_BaseDestructor(CTrace *self);
+CTrace *CC_THISCALL S4R_CTrace_DeletingDestructor(CTrace *self, uint32_t flags);
 CTrace *CC_THISCALL S4R_CTrace_Init(CTrace *self, uint32_t unused);
 void CC_THISCALL S4R_CTrace_Register(CTrace *self, uint32_t value);
 CTrace *CC_THISCALL S4R_CTrace_CopyValueFrom(CTrace *self, const CTrace *source);

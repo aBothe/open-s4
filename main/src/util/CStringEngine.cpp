@@ -1,0 +1,26 @@
+/**
+ * @file CStringEngine.cpp
+ * @brief CStringEngine (scalar deleting destructor 0x4F4FF0)
+ */
+
+#include "s4.h"
+#include "util/CStringEngine.hpp"
+
+/* 0x4F4FF0 (thiscall, one argument: the flags; ret 4): stores the CStringEngine vtable (0x5F4DAC), then frees the object when bit 0 of
+   the flags is set. Returns this. */
+CStringEngine *CStringEngine::DeletingDestructor(uint32_t flags)
+{
+    vtable = static_cast<uintptr_t>(0x005F4DACu);
+    if ((flags & 1u) != 0u) {
+        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+    }
+    return this;
+}
+
+CStringEngine *CC_THISCALL S4R_CStringEngine_DeletingDestructor(CStringEngine *self, uint32_t flags)
+{
+    CStringEngine *r = self->DeletingDestructor(flags);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
+}

@@ -390,6 +390,7 @@
 #include "util/CTraceRing.hpp"
 #include "util/CTrace.hpp"
 #include "util/CStringEngineEx.hpp"
+#include "util/CStringEngine.hpp"
 #include "util/Adler32.hpp"
 #include "game/CPlayerGameData.hpp"
 #include "game/CStatisticArchive.hpp"
@@ -1999,6 +2000,8 @@ static const hooks::Hook kHooks[] = {
     {0x004F5620, {0x8B, 0x41, 0x04, 0x85, 0xC0}, (void *)S4R_CStringEngineEx_Lookup, "CStringEngineEx::Lookup (slot 1; 0x4F5620)"},
     {0x004F5030, {0x57, 0x8B, 0xF9, 0x8B, 0x47}, (void *)S4R_CStringEngineEx_DtorBody, "CStringEngineEx::DtorBody (0x4F5030)"},
     {0x004F5010, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStringEngineEx_DeletingDestructor, "CStringEngineEx::DeletingDestructor (slot 0; 0x4F5010)"},
+    {0x004F4FF0, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStringEngine_DeletingDestructor, "CStringEngine::DeletingDestructor (slot 0; 0x4F4FF0)"},
+    {0x004F68E0, {0x56, 0x8B, 0xF1, 0xE8, 0x68}, (void *)S4R_CTrace_DeletingDestructor, "CTrace::DeletingDestructor (slot 0; 0x4F68E0)"},
     {0x00468550, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CTransportShip_SumCountsForKey, "game::simulation::CTransportShip::SumCountsForKey"},
     {0x00468610, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CTransportShip_ConsumeCountForKey, "game::simulation::CTransportShip::ConsumeCountForKey"},
     {0x00468780, {0x32, 0xC0, 0x33, 0xD2, 0x81}, (void *)S4R_CTransportShip_HasAnyCount, "game::simulation::CTransportShip::HasAnyCount"},

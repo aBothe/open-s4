@@ -12,6 +12,25 @@ void CTrace::BaseDestructor()
     vtable = static_cast<uintptr_t>(0x005F4FE0u);
 }
 
+/* 0x4F68E0 (thiscall, one argument: the flags; ret 4; slot 0): the base body runs first; the object is freed when bit 0 of the flags
+   is set. */
+CTrace *CTrace::DeletingDestructor(uint32_t flags)
+{
+    BaseDestructor();
+    if ((flags & 1u) != 0u) {
+        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+    }
+    return this;
+}
+
+CTrace *CC_THISCALL S4R_CTrace_DeletingDestructor(CTrace *self, uint32_t flags)
+{
+    CTrace *r = self->DeletingDestructor(flags);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
+}
+
 /* 0x4F6910 (thiscall, one argument: the value; ret 4): the serial is the last serial plus one, the count goes up, the value is
    stored and the object becomes the head of the list (the old head goes to +0xC). */
 void CTrace::Register(uint32_t value)
