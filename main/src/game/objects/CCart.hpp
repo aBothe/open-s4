@@ -126,6 +126,10 @@ public:
        building (a null building crashes there, as before). */
     void ApplyObjectA();
 
+    /* 0x46AB60 (thiscall, three arguments; ret 0xC; the third, a flag, is not read): posts the event 0x11 / type 0xD with the position
+       (x in the low word, y in the high word) to the cart through its vtable slot 20 (0x50). */
+    void PostPositionEvent(int32_t x, int32_t y);
+
     /* 0x461930 (thiscall, no arguments; ret 0): the notify after a cart's release (TakeDamage calls it). It sets objectIdA from the
        old objectIdB (the building of the old objectIdB gets 0x43CFC0 with (id, 3, flag13D) and ApplyObjectA), or, without a building,
        ReleaseIfWork; then SetPending138(0) and RefreshSectorLink. */
@@ -186,6 +190,7 @@ void CC_THISCALL S4R_CCart_RefreshSectorLink(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ReleaseObjectB(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_NotifyBuildings(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ApplyObjectA(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_PostPositionEvent(game::simulation::CCart *self, int32_t x, int32_t y, int32_t flag);
 void CC_THISCALL S4R_CCart_Notify(game::simulation::CCart *self);
 
 #endif

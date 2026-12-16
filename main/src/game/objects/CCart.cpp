@@ -4,9 +4,9 @@
  * @details
  *   `src/game/objects/CCart.cpp` (with `CCart.hpp`)
  *   CCart::TakeDamage (0x461220, virtual slot 8 of 0x5C9B78). The byte at +0xD4 set: ObjectBase::SubHealth (0x4728D0, rebuilt).
- *   Clear: the predicate HasWork (0x461870, rebuilt), then ReleaseCargo (0x460AF0, rebuilt) and the notify 0x461930 (still original:
+ *   Clear: the predicate HasWork (0x461870, rebuilt), then ReleaseCargo (0x460AF0, rebuilt) and the notify 0x461930 (Notify, rebuilt:
  *   it drives the cart's state with the objects of the ids at +0x130 and +0x134 and calls 0x43D230, 0x43C630, 0x461B30 and others,
- *   not rebuilt yet), and the flags at +0x14 lose the bits 0x30000 (`& 0xFFFCFFFF`) when the predicate is false.
+ *   all rebuilt), and the flags at +0x14 lose the bits 0x30000 (`& 0xFFFCFFFF`) when the predicate is false.
  *   The goods slots (six 0xC-byte records at +0xE0, kind / count / spare) and their helpers 0x461620 (CountGoods), 0x461650 (AddGoods),
  *   0x461730 (RemoveGoods), 0x4617A0 (CanAcceptGoods), 0x4617E0 (CountRoomFor), 0x461820 (EmptyGoodsCapacity), 0x461840
  *   (AllGoodsSlotsFull) and the wrapper 0x461600 (ReleaseGarrisonAndPlans, which calls ReleaseGarrison and DepositGarrisonPlans and
@@ -50,8 +50,7 @@ namespace game::simulation {
 
 /* the original functions outside the cart that the state helpers call (not rebuilt): the role of a building (its pointer at +0x58) gets
    a task with the cart's id and the value 3 (0x43D230, 0x43C630, 0x43C670; ret 8), or the same with a third argument (0x43CFC0, ret 0xC);
-   0x46AB60 gets the cart's (x, y) and 0 (ret 0xC) */
-#define FUN_0046AB60_Notify    ((void(CC_THISCALL *)(void *, int, int, int))0x0046AB60)
+   the cart's own PostPositionEvent (0x46AB60) is rebuilt in this file. */
 
 /* the map width in cells (a dword in the original; the cell index is width * y + x) */
 
@@ -342,13 +341,13 @@ void CCart::RefreshSectorLink()
     const uint16_t slotHere = CELL_SLOT_INDEX[cell];
     if (::game::map::TileRecord::At(slotHere).EcoSector() == ::game::map::TileRecord::At(slotAtXY).EcoSector()) {
         ReleaseIfWork();
-        FUN_0046AB60_Notify(this, x, y, 0);
+        PostPositionEvent(x, y);
         SetFlag128(0);
         SetFlag12A(0);
         SetObjectIdA(0);
         SetObjectIdB(0);
     } else {
-        FUN_0046AB60_Notify(this, x, y, 0);
+        PostPositionEvent(x, y);
         field12C = -1;
     }
 }
@@ -397,7 +396,7 @@ void CCart::ApplyObjectA()
     const uint32_t value = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(building) + 0x4C);
     SetFlag128(0);
     SetFlag12A(1);
-    FUN_0046AB60_Notify(this, static_cast<int32_t>(value & 0xFFFFu), static_cast<int32_t>(value) >> 16, 0);
+    PostPositionEvent(static_cast<int32_t>(value & 0xFFFFu), static_cast<int32_t>(value) >> 16);
 }
 
 /* 0x461930 (ret 0): see CCart.hpp. */
@@ -430,6 +429,20 @@ void CCart::Notify()
 static void PostTask(ObjectBase *entity, CEntityEvent *task)
 {
     ((void(CC_THISCALL *)(void *, void *))VFUNC(entity, 20))(entity, task);
+}
+
+/* 0x46AB60 (thiscall, three arguments; ret 0xC): the event 0x11 / type 0xD with the position (x in the low word, y in the high word),
+   posted to the cart through its slot 20. The third argument (a flag, 0 at the callers) is popped but not read. */
+void CCart::PostPositionEvent(int32_t x, int32_t y)
+{
+    CEntityEvent ev{};
+    ev.vtbl = ENTITY_EVENT_VTBL;
+    ev.event = 0x11;
+    ev.type = 0xD;
+    ev.data0 = 0;
+    ev.data1 = static_cast<int32_t>((static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x));
+    ev.data2 = 0;
+    PostTask(this, &ev);
 }
 
 /* the position one hex step from pos (as UnloadPassengers, IFlyingEntity.cpp): the low word gets dx, the high word gets dy, and the
@@ -716,6 +729,13 @@ CC_THISCALL void S4R_CCart_NotifyBuildings(game::simulation::CCart *self)
 CC_THISCALL void S4R_CCart_ApplyObjectA(game::simulation::CCart *self)
 {
     self->ApplyObjectA();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_PostPositionEvent(game::simulation::CCart *self, int32_t x, int32_t y, int32_t flag)
+{
+    (void)flag;
+    self->PostPositionEvent(x, y);
     S4R_NO_TAIL_JUMP();
 }
 
