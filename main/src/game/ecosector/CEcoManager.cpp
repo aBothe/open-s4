@@ -1,6 +1,6 @@
 /**
  * @file CEcoManager.cpp
- * @brief CEcoManager (namespace game::ecosector): the vtable slots 0, 1, 3, 5, 31 to 35 and 73 to 75 that do not use `this`.
+ * @brief CEcoManager (namespace game::ecosector): the vtable slots 0, 1, 3, 4, 5, 31 to 35 and 73 to 75 that do not use `this`.
  */
 
 /*
@@ -63,6 +63,43 @@ uint32_t CEcoManager::Slot3(void *object, uint32_t player)
     }
     callSlot4();
     return 1;
+}
+
+/* 0x4F7B30 (slot 4, ret 8): clears one player's state (the object and the player are stdcall arguments; ecx is not used).
+   Zeroes the player's 0x80-dword block, the flag bytes and the dwords of the per-player tables. The player's vector of
+   0x24-byte entries (header at +0x3462C + player * 0x10: begin at +4, end at +8) is cleared: each entry is destroyed by
+   the helper 0x4F7AF0 (thiscall, the entry as ecx), then end = begin. (The original's first loop over the entries compares a
+   register with itself, so it never runs and is not rebuilt.) The player's object at dword +0x10 is then destroyed with the
+   helper 0x4FE0F0 (thiscall) and freed with the game's cdecl delete, and the result is true; without an object, false. */
+bool CEcoManager::ClearPlayer(void *object, uint32_t player)
+{
+    uint8_t *const base = static_cast<uint8_t *>(object);
+    uint32_t *const block = reinterpret_cast<uint32_t *>(base + kPlayerBlock + player * kPlayerBlockStride);
+    for (uint32_t i = 0; i < 0x80; ++i)
+        block[i] = 0;
+    base[kActiveFlag + player] = 0;
+    base[kClearedByte1AF + player] = 0;
+    base[kClearedByte202 + player] = 0;
+    base[kClearedByte255 + player] = 0;
+    base[kClearedByte2A8 + player] = 0;
+    const uint32_t dwordTables[] = {kClearedDword3F68C, kDwordTable3F7D8, kDwordTable3F924, kDwordTable3FA70, kDwordTable3FBBC, kDwordTable3FD08};
+    for (uint32_t i = 0; i < sizeof(dwordTables) / sizeof(dwordTables[0]); ++i)
+        *reinterpret_cast<uint32_t *>(base + dwordTables[i] + player * 4u) = 0;
+
+    uint8_t *const header = base + kEntryVectorHeader + player * kEntryVectorHeaderStride;
+    const uint32_t begin = *reinterpret_cast<const uint32_t *>(header + 4);
+    const uint32_t end = *reinterpret_cast<const uint32_t *>(header + 8);
+    for (uint32_t entry = begin; entry != end; entry += kEntry24Size)
+        reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004F7AF0)(reinterpret_cast<void *>(static_cast<uintptr_t>(entry)));
+    *reinterpret_cast<uint32_t *>(header + 8) = begin;
+
+    uint32_t *const playerObject = reinterpret_cast<uint32_t *>(base + kDwordTable10 + player * 4u);
+    if (*playerObject == 0)
+        return false;
+    reinterpret_cast<void (CC_THISCALL *)(void *)>(0x004FE0F0)(reinterpret_cast<void *>(static_cast<uintptr_t>(*playerObject)));
+    reinterpret_cast<void (CC_CDECL *)(void *)>(0x005AFEF6)(reinterpret_cast<void *>(static_cast<uintptr_t>(*playerObject)));
+    *playerObject = 0;
+    return true;
 }
 
 /* 0x4F75D0 (slot 1, ret 4): the deleting destructor. The object's destructor body is called at its original address (0x4F76C0,
@@ -178,6 +215,13 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot31(CEcoManager *, const void *object, ui
 int32_t CC_THISCALL S4R_CEcoManager_Slot35(CEcoManager *, const void *object, uint32_t offset)
 {
     return CEcoManager::Lookup83(object, offset, kLookupTable848Slot35);
+}
+
+bool CC_THISCALL S4R_CEcoManager_ClearPlayer(CEcoManager *, void *object, uint32_t player)
+{
+    const bool r = CEcoManager::ClearPlayer(object, player);
+    __asm__ __volatile__("" ::: "memory");   /* keeps the ret 8 here (no tail jump to ClearPlayer) */
+    return r;
 }
 
 void *CC_THISCALL S4R_CEcoManager_DeletingDtor(CEcoManager *self, uint32_t flags)
