@@ -6,6 +6,7 @@
  * the step, as in the original. The frame byte goes to 0x732CAC; the returned address is 0x732C98.
  */
 #include "game/objects/CFerryShip.hpp"
+#include "game/CObjectList.hpp"
 
 namespace game::simulation {
 
@@ -127,6 +128,22 @@ uint32_t CFerryShip::MarkEntry(uint32_t key)
     }
     return result;
 }
+
+/* 0x465990 (thiscall, one argument: the id; ret 4): see the declaration. Both exits of the original return with ret 4. */
+void CFerryShip::NotifyUnflagged(uint32_t id)
+{
+    ObjectBase *const obj = CObjectList::Instance()[id];
+    if (obj == nullptr) {
+        return;
+    }
+    if (*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(obj) + 0x14) & 0x3000000u) {
+        return;
+    }
+    void *const *const vtable = *reinterpret_cast<void *const *const *>(this);
+    using IdFn = void(CC_THISCALL *)(void *, uint32_t);
+    reinterpret_cast<IdFn>(vtable[31])(this, id);
+}
+
 }
 
 uint32_t CC_THISCALL S4R_CFerryShip_MarkEntry(game::simulation::CFerryShip *self, uint32_t key)
@@ -134,4 +151,10 @@ uint32_t CC_THISCALL S4R_CFerryShip_MarkEntry(game::simulation::CFerryShip *self
     auto result = self->MarkEntry(key);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+void CC_THISCALL S4R_CFerryShip_NotifyUnflagged(game::simulation::CFerryShip *self, uint32_t id)
+{
+    self->NotifyUnflagged(id);
+    S4R_NO_TAIL_JUMP();
 }

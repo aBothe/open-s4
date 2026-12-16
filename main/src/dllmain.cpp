@@ -1947,6 +1947,8 @@ static const hooks::Hook kHooks[] = {
     {0x0046E960, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CManakopter_Slot30, "game::simulation::CManakopter::Slot30 (slot 30, 0x46E960)"},
     {0x0047A2F0, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_ObjectIdList_RemoveId, "game::simulation::ObjectIdList::RemoveId"},
     {0x0047A140, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_ObjectIdList_RemoveIdAndNotify, "game::simulation::ObjectIdList::RemoveIdAndNotify"},
+    {0x0047A240, {0x56, 0x57, 0x8B, 0x79, 0x04}, (void *)S4R_ObjectIdList_NotifyEach, "game::simulation::ObjectIdList::NotifyEach"},
+    {0x00465990, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_CFerryShip_NotifyUnflagged, "game::simulation::CFerryShip::NotifyUnflagged (slot 48; 0x465990)"},
     {0x00461220, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CCart_TakeDamage, "game::simulation::CCart::TakeDamage (slot 8)"},
     {0x00460DF0, {0x56, 0x8B, 0xF1, 0xE8, 0x38}, (void *)S4R_CCart_Step, "game::simulation::CCart::Step (slot 36)"},
     {0x00460C30, {0xA0, 0x02, 0x4C, 0x79, 0x00}, (void *)S4R_CCart_StepAndDraw, "game::simulation::CCart::StepAndDraw (0x460C30)"},

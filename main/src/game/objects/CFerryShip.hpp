@@ -32,6 +32,11 @@ public:
        With no entry the result is 0. The result is the leftover eax of the original; its users are not known. */
     uint32_t MarkEntry(uint32_t key);
 
+    /* 0x465990 (thiscall, one argument: the id; ret 4; CFerryShip vtable slot 48). The object of the id (CObjectList) is looked
+       up. Nothing happens when it is missing or its dword at +0x14 has the bit 0x3000000 set; otherwise this's virtual slot 31
+       (+0x7C) gets the id. The name is a guess from the flag test. */
+    void NotifyUnflagged(uint32_t id);
+
     /* 0x466E00 (thiscall, no arguments; ret 0): virtual slot 5 of CFerryShip 0x5CA328. Calls the ship step 0x467600 with this,
        then, when the state word at +0x14 has mask 0x200 set, stores the low byte of HealthFrame() at 0x732CAC. Returns 0x732C98
        (the address of a result the caller reads; its name is not known). */
@@ -46,5 +51,6 @@ uint32_t CC_THISCALL S4R_CFerryShip_TypeId(game::simulation::CFerryShip *self);
 void CC_THISCALL S4R_CFerryShip_BaseDestructor(game::simulation::CFerryShip *self);
 game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_DeletingDestructor(game::simulation::CFerryShip *self, uint32_t flags);
 uint32_t CC_THISCALL S4R_CFerryShip_MarkEntry(game::simulation::CFerryShip *self, uint32_t key);
+void CC_THISCALL S4R_CFerryShip_NotifyUnflagged(game::simulation::CFerryShip *self, uint32_t id);
 
 #endif

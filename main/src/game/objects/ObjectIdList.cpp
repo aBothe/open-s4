@@ -45,6 +45,21 @@ void ObjectIdList::RemoveIdAndNotify(uint32_t id)
     reinterpret_cast<NotifyFn>(vtable[17])(obj, 0u, 0u);
 }
 
+/* 0x47A240 (thiscall, one argument: the value; ret 4): every node's object gets virtual slot 20 with the value. The walk starts
+   at the first node and ends at the sentinel, as in RemoveId. */
+void ObjectIdList::NotifyEach(uint32_t arg)
+{
+    Node *const head = sentinel;
+    Node *node = head->next;
+    while (node != head) {
+        ObjectBase *const obj = CObjectList::Instance()[node->id];
+        void *const *const vtable = *reinterpret_cast<void *const *const *>(obj);
+        using NotifyFn = void(CC_THISCALL *)(void *, uint32_t);
+        reinterpret_cast<NotifyFn>(vtable[20])(obj, arg);
+        node = node->next;
+    }
+}
+
 }
 
 bool CC_THISCALL S4R_ObjectIdList_RemoveId(game::simulation::ObjectIdList *self, uint32_t id)
@@ -57,5 +72,11 @@ bool CC_THISCALL S4R_ObjectIdList_RemoveId(game::simulation::ObjectIdList *self,
 void CC_THISCALL S4R_ObjectIdList_RemoveIdAndNotify(game::simulation::ObjectIdList *self, uint32_t id)
 {
     self->RemoveIdAndNotify(id);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_ObjectIdList_NotifyEach(game::simulation::ObjectIdList *self, uint32_t arg)
+{
+    self->NotifyEach(arg);
     S4R_NO_TAIL_JUMP();
 }
