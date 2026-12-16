@@ -66,6 +66,11 @@ public:
     game::movement::CWalking *walker; /* +0x54: the walker of the entity */
     EntityTaskList *taskList; /* +0x58: the list of its tasks (a role's or, for an animal, its own) */
     EntityTaskNode *task;     /* +0x5C: the task it is on; the record the roles and SetRecord read is task->task */
+
+    /* 0x471340 (thiscall, no arguments; ret 0): virtual slot 26 of the vehicle vtables (CCart, CShip and the others share it). It
+       empties the events vector (+0x38 begin, +0x3C end): every element gets the CEntityEvent vtable 0x5C2524 at its first dword,
+       then the end is set to the begin. The name is a guess. */
+    void ClearEvents();
 };
 
 static_assert(offsetof(MovingEntity, frame) == 0x24, "frame");
@@ -93,6 +98,7 @@ game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_Construct(game::sim
 void CC_THISCALL S4R_MovingEntity_Destruct(game::simulation::MovingEntity *self);
 game::simulation::MovingEntity *CC_THISCALL S4R_MovingEntity_ScalarDeleting(game::simulation::MovingEntity *self, unsigned flags);
 void CC_THISCALL S4R_MovingEntity_SetTaskList(game::simulation::MovingEntity *self, game::simulation::EntityTaskList *list, int unused);
+void CC_THISCALL S4R_MovingEntity_ClearEvents(game::simulation::MovingEntity *self);
 void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, int unused);
 void CC_THISCALL S4R_MovingEntity_WalkTo(game::simulation::MovingEntity *self, int pos, int flags);
 void CC_THISCALL S4R_MovingEntity_WalkerSlot6(game::simulation::MovingEntity *self, int arg);

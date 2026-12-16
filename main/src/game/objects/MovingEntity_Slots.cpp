@@ -1,8 +1,8 @@
 /*
  * game/objects/MovingEntity_Slots.cpp - the destructor of MovingEntity (0x479CD0, body; 0x479CB0, scalar deleting, slot 2), the
  * walker chain setter (0x479FB0, slot 28) and a stub (0x40D740, slot 27) of the IMovingEntity vtable (0x5CC494).
- * Slot 1 (0x479EC0) is the object's Save and stays original; slot 20 (0x471130, the trace ring) and slot 26 (0x471340, the node
- * list) stay original for now. The walker's slot 14 (0x479CD0 calls it with 1 when byte +0x50 is set) and the element
+ * Slot 1 (0x479EC0) is the object's Save and stays original; slot 20 (0x471130, the trace ring) stays original for now. Slot 26
+ * (0x471340) is ClearEvents, which empties the events vector. The walker's slot 14 (0x479CD0 calls it with 1 when byte +0x50 is set) and the element
  * vtable of the array at +0x38 belong to other classes; their vtables are kept as the original sets them.
  */
 #include "s4.h"
@@ -109,3 +109,17 @@ void CC_THISCALL S4R_MovingEntity_SetTaskList(game::simulation::MovingEntity *se
 }
 
 void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, int unused) { self->NoOp4d(unused); }
+
+/* 0x471340 (virtual slot 26 of the vehicle vtables): empties the events vector; see MovingEntity.hpp. The vtable is CEntityEvent's. */
+void game::simulation::MovingEntity::ClearEvents()
+{
+    for (CEntityEvent *p = events.first; p != events.last; p++)
+        p->vtbl = reinterpret_cast<void *>(static_cast<uintptr_t>(0x005C2524u));
+    events.last = events.first;
+}
+
+void CC_THISCALL S4R_MovingEntity_ClearEvents(game::simulation::MovingEntity *self)
+{
+    self->ClearEvents();
+    S4R_NO_TAIL_JUMP();
+}

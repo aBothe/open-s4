@@ -1191,6 +1191,20 @@ CC_THISCALL game::simulation::CCart *S4R_CCart_DeletingDestructor(game::simulati
     return r;
 }
 
+/* 0x45FA50 (virtual slot 0): reads the global dword at 0x62C114; see CCart.hpp. */
+uint32_t game::simulation::CCart::ReadGlobal62C114()
+{
+    return GAME_VAR(uint32_t, 0x0062C114u);
+}
+
+CC_THISCALL uint32_t S4R_CCart_ReadGlobal62C114(game::simulation::CCart *self)
+{
+    (void)self;
+    auto r = game::simulation::CCart::ReadGlobal62C114();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 /* 0x45FA40, 0x45FA20 and 0x45FA30 (virtual slots 38, 45 and 48): plain no-ops; see CCart.hpp. */
 void game::simulation::CCart::NoOp38()
 {

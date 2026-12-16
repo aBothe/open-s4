@@ -204,6 +204,9 @@ public:
        0x4609F0 (cdecl, the pool free list). It returns this. */
     CCart *DeletingDestructor(unsigned flags);
 
+    /* 0x45FA50 (thiscall, no arguments; ret 0). Virtual slot 0 of CCart. It returns the dword at the global 0x62C114, which nothing else
+       in the rebuild names yet. It does not use this, so it is static. The name is a guess. */
+    static uint32_t ReadGlobal62C114();
     /* 0x45FA40 (thiscall, no arguments; ret 0). Virtual slot 38 of CCart. It does nothing. The name is a guess. */
     void NoOp38();
     /* 0x45FA20 (thiscall, one argument; ret 4). Virtual slot 45 of CCart. It does nothing. The name is a guess. */
@@ -325,6 +328,7 @@ void CC_THISCALL S4R_CCart_SetObjectIdA(game::simulation::CCart *self, int32_t i
 int32_t CC_THISCALL S4R_CCart_GetObjectIdA(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_SetValueA8(game::simulation::CCart *self, uint32_t gate, int32_t value);
 game::simulation::CCart *CC_THISCALL S4R_CCart_DeletingDestructor(game::simulation::CCart *self, unsigned flags);
+uint32_t CC_THISCALL S4R_CCart_ReadGlobal62C114(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_NoOp38(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_NoOp45(game::simulation::CCart *self, uint32_t arg);
 void CC_THISCALL S4R_CCart_NoOp48(game::simulation::CCart *self, uint32_t arg);
