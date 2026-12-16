@@ -18,6 +18,7 @@
 #include "game/net/CNetGame.hpp"
 #include "util/CTraceRing.hpp"
 #include "game/ai/AIObjectTable.hpp"
+#include "game/map/Landscape.hpp"
 #include "util/DwordVector.hpp"
 
 using game::ecosector::CEcoManager;
@@ -390,6 +391,19 @@ uint32_t CEcoManager::Slot61(const void *, int32_t value, uint32_t x, uint32_t y
     return *reinterpret_cast<const uint8_t *>(0x007DB3C8 + 42 * cell + static_cast<uint32_t>(value));
 }
 
+/* 0x4FA200 (slot 60, thiscall, four stack arguments, ret 0x10): compares the high nibble of the terrain kind (byte +1 of the
+   cell record) of the cell (x, y) with 0x10 * (value - 1) when value is 2 to 10, and with 0 for any other value. As in the
+   original there is no bound check on x and y. The object argument is not read */
+bool CEcoManager::Slot60(const void *, int32_t value, uint32_t x, uint32_t y)
+{
+    const game::map::Landscape land = game::map::Landscape::Get();
+    const uint32_t cell = y * static_cast<uint32_t>(land.Size()) + x;
+    const uint32_t kind = static_cast<uint32_t>(land.Cells()[cell].kind) & 0xFF;
+    const uint32_t k = static_cast<uint32_t>(value) - 2;
+    const uint32_t expected = (k <= 8) ? 0x10 * (k + 1) : 0;
+    return (kind & 0xF0) == expected;
+}
+
 /* 0x4F8640 (slot 10, stdcall, ret 0x14): the object's vtable slot 0x88 is called as in slot 31 (the vtable pointer as this, the
    object as the stack argument) and its result t indexes two entries: B1 = Index(t, arg2) and B2 = Index(t, arg4), where Index
    is the thiscall 0x4F7130 on the singleton that 0x4F70D0 returns. The singleton is fetched before each lookup, as the original
@@ -709,6 +723,11 @@ bool CC_THISCALL S4R_CEcoManager_Slot58(CEcoManager *, const void *object, uint3
 uint32_t CC_THISCALL S4R_CEcoManager_Slot61(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y)
 {
     return CEcoManager::Slot61(object, value, x, y);
+}
+
+bool CC_THISCALL S4R_CEcoManager_Slot60(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y)
+{
+    return CEcoManager::Slot60(object, value, x, y);
 }
 
 bool CC_THISCALL S4R_CEcoManager_Slot10(CEcoManager *, void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2)
