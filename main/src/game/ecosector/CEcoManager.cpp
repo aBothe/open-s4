@@ -327,6 +327,59 @@ uint32_t CEcoManager::CellRecordWord(uint32_t tableBase, int32_t value, uint32_t
     return *reinterpret_cast<const uint16_t *>(address);
 }
 
+/* the bit `bit` of the byte at fieldAddress + 42 * cell, cell = (y << 6) + x (the 42-byte cell record of the dark tribe map);
+   false when x or y is 0x40 or more */
+bool CEcoManager::CellRecordBit(uint32_t fieldAddress, uint32_t bit, uint32_t x, uint32_t y)
+{
+    if (x >= 0x40 || y >= 0x40)
+        return false;
+    const uint32_t cell = (y << 6) + x;
+    const uint8_t value = *reinterpret_cast<const uint8_t *>(fieldAddress + 42 * cell);
+    return ((value >> bit) & 1) != 0;
+}
+
+/* 0x4FA030 (slot 53, thiscall, three stack arguments, ret 0xC): bit 0 of the byte at 0x7DB3CF + 42 * cell, cell = (y << 6) + x;
+   the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
+bool CEcoManager::Slot53(const void *, uint32_t x, uint32_t y)
+{
+    return CellRecordBit(0x7DB3CF, 0, x, y);
+}
+
+/* 0x4FA070 (slot 54, thiscall, three stack arguments, ret 0xC): bit 0 of the byte at 0x7DB3CF + 42 * cell, cell = (y << 6) + x;
+   the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
+bool CEcoManager::Slot54(const void *, uint32_t x, uint32_t y)
+{
+    return CellRecordBit(0x7DB3CF, 0, x, y);
+}
+
+/* 0x4FA0B0 (slot 55, thiscall, three stack arguments, ret 0xC): bit 1 of the byte at 0x7DB3CF + 42 * cell, cell = (y << 6) + x;
+   the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
+bool CEcoManager::Slot55(const void *, uint32_t x, uint32_t y)
+{
+    return CellRecordBit(0x7DB3CF, 1, x, y);
+}
+
+/* 0x4FA0F0 (slot 56, thiscall, three stack arguments, ret 0xC): bit 1 of the byte at 0x7DB3D0 + 42 * cell, cell = (y << 6) + x;
+   the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
+bool CEcoManager::Slot56(const void *, uint32_t x, uint32_t y)
+{
+    return CellRecordBit(0x7DB3D0, 1, x, y);
+}
+
+/* 0x4FA130 (slot 57, thiscall, three stack arguments, ret 0xC): bit 2 of the byte at 0x7DB3CF + 42 * cell, cell = (y << 6) + x;
+   the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
+bool CEcoManager::Slot57(const void *, uint32_t x, uint32_t y)
+{
+    return CellRecordBit(0x7DB3CF, 2, x, y);
+}
+
+/* 0x4FA170 (slot 58, thiscall, three stack arguments, ret 0xC): bit 2 of the byte at 0x7DB3D0 + 42 * cell, cell = (y << 6) + x;
+   the object argument is not read, and x or y of 0x40 or more gives false, as in the original */
+bool CEcoManager::Slot58(const void *, uint32_t x, uint32_t y)
+{
+    return CellRecordBit(0x7DB3D0, 2, x, y);
+}
+
 /* 0x4F8640 (slot 10, stdcall, ret 0x14): the object's vtable slot 0x88 is called as in slot 31 (the vtable pointer as this, the
    object as the stack argument) and its result t indexes two entries: B1 = Index(t, arg2) and B2 = Index(t, arg4), where Index
    is the thiscall 0x4F7130 on the singleton that 0x4F70D0 returns. The singleton is fetched before each lookup, as the original
@@ -611,6 +664,36 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot41(CEcoManager *, const void *object, i
 uint32_t CC_THISCALL S4R_CEcoManager_Slot42(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y)
 {
     return CEcoManager::Slot42(object, value, x, y);
+}
+
+bool CC_THISCALL S4R_CEcoManager_Slot53(CEcoManager *, const void *object, uint32_t x, uint32_t y)
+{
+    return CEcoManager::Slot53(object, x, y);
+}
+
+bool CC_THISCALL S4R_CEcoManager_Slot54(CEcoManager *, const void *object, uint32_t x, uint32_t y)
+{
+    return CEcoManager::Slot54(object, x, y);
+}
+
+bool CC_THISCALL S4R_CEcoManager_Slot55(CEcoManager *, const void *object, uint32_t x, uint32_t y)
+{
+    return CEcoManager::Slot55(object, x, y);
+}
+
+bool CC_THISCALL S4R_CEcoManager_Slot56(CEcoManager *, const void *object, uint32_t x, uint32_t y)
+{
+    return CEcoManager::Slot56(object, x, y);
+}
+
+bool CC_THISCALL S4R_CEcoManager_Slot57(CEcoManager *, const void *object, uint32_t x, uint32_t y)
+{
+    return CEcoManager::Slot57(object, x, y);
+}
+
+bool CC_THISCALL S4R_CEcoManager_Slot58(CEcoManager *, const void *object, uint32_t x, uint32_t y)
+{
+    return CEcoManager::Slot58(object, x, y);
 }
 
 bool CC_THISCALL S4R_CEcoManager_Slot10(CEcoManager *, void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2)
