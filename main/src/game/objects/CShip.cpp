@@ -53,6 +53,8 @@ namespace game::simulation {
 /* the ship's vtable (CShip) and the one int of the save at +0xA4 */
 #define SHIP_VTBL                 ((void *)0x005CA4E4)
 #define SHIP_OFF_LOAD_INT         0xA4u
+/* the base writer (CVehicle, 0x469610; thiscall, one argument: the stream; not rebuilt) */
+#define SHIP_BASE_WRITE_ADDR      0x00469610u
 
 CShip::~CShip()
 {
@@ -71,6 +73,13 @@ CShip *CShip::ConstructForLoad(msvc6::IStream &stream)
         game::simulation::ThrowInvalidEntityVersion();
     stream >> ((int *)((uint8_t *)this + SHIP_OFF_LOAD_INT));
     return this;
+}
+
+/* 0x4675A0: the save side (see CShip.hpp). The base writer is called at its original address (a CVehicle function). */
+void CShip::Write(msvc6::OStream &stream)
+{
+    ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)SHIP_BASE_WRITE_ADDR)(this, &stream);
+    stream << ' ' << 1u << ' ' << *(int *)((uint8_t *)this + SHIP_OFF_LOAD_INT) << ' ';
 }
 
 void *CShip::Step()
@@ -140,6 +149,12 @@ game::simulation::CShip *CC_THISCALL S4R_CShip_ConstructForLoad(game::simulation
     self->ConstructForLoad(*stream);
     S4R_NO_TAIL_JUMP();
     return self;
+}
+
+void CC_THISCALL S4R_CShip_Write(game::simulation::CShip *self, msvc6::OStream *stream)
+{
+    self->Write(*stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CShip_Dtor(game::simulation::CShip *self)

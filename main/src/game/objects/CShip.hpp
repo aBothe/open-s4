@@ -27,6 +27,11 @@ public:
        (CVehicle, not rebuilt) runs first, then the vtable CShip 0x5CA4E4, the version (must be 1, else the invalid-map
        exception of the original is thrown) and one int at +0xA4. */
     CShip *ConstructForLoad(msvc6::IStream &stream);
+
+    /* 0x4675A0 (thiscall, one argument: the stream; ret 4): the save side of the ship. The base writer 0x469610 (CVehicle,
+       not rebuilt) runs first; then the fields as ' ' 1 ' ' (the int at +0xA4) ' ', the mirror of ConstructForLoad
+       (version 1, then the int). Its throw is not part of the write. */
+    void Write(msvc6::OStream &stream);
 };
 
 }
@@ -34,6 +39,7 @@ public:
 /* the hook entries (thiscall) */
 void *CC_THISCALL S4R_CShip_Step(game::simulation::CShip *self);
 game::simulation::CShip *CC_THISCALL S4R_CShip_ConstructForLoad(game::simulation::CShip *self, msvc6::IStream *stream);
+void CC_THISCALL S4R_CShip_Write(game::simulation::CShip *self, msvc6::OStream *stream);
 void CC_THISCALL S4R_CShip_Dtor(game::simulation::CShip *self);
 /* 0x4674E0 (thiscall, one argument: the flags, bit 0 frees the object; ret 4): the deleting destructor */
 game::simulation::CShip *CC_THISCALL S4R_CShip_DeletingDtor(game::simulation::CShip *self, int flags);
