@@ -2956,6 +2956,7 @@ static const hooks::Hook kHooks[] = {
     {0x00516260, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)S4R_CAITaskForceSquad_RunSubState, "taskforce::CAITaskForceSquad::RunSubState (0x516260)"},
     {0x005179A0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CTaskForceWarShips_IsAddEntityOk_5179A0, "taskforce::CTaskForceWarShips::IsAddEntityOk (0x5179A0)"},
     {0x005176D0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CTaskForceWarMachines_IsAddEntityOk_5176D0, "taskforce::CTaskForceWarMachines::IsAddEntityOk (0x5176D0)"},
+    {0x00515300, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CTaskForceWarMachines_ScalarDtor_515300, "taskforce::CTaskForceWarMachines::ScalarDtor (0x515300, vtable 0x5F7708)"},
     {0x00515330, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAITaskForceDarkGardeners_ScalarDtor, "taskforce::CAITaskForceDarkGardeners::ScalarDtor (0x515330)"},
     {0x005179D0, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_CAITaskForceSquad_Tick_5179D0, "taskforce::CAITaskForceSquad::Tick (0x5179D0)"},
     {0x00516DA0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAITaskForcePriests_IsAddEntityOk_516DA0, "taskforce::CAITaskForcePriests::IsAddEntityOk (0x516DA0)"},

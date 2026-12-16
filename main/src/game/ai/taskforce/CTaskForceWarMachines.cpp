@@ -2,6 +2,7 @@
 #include "s4.h"
 #include "game/ai/taskforce/CTaskForceWarMachines.hpp"
 #include "game/ai/AIObjectTable.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 namespace game::ai::taskforce {
 
@@ -22,10 +23,24 @@ bool CTaskForceWarMachines::IsAddEntityOk(uint32_t entity) {
     return false;
 }
 
+/* 0x515300 (thiscall, ret 4): the shared destructor body of the task-force scalar destructors (0x50CB70), on this object;
+   the original wrapper does the same: the body, then the free when flags & 1. */
+CTaskForceWarMachines *CTaskForceWarMachines::ScalarDtor(uint32_t flags) {
+    S4R_CAITaskForceEx_ScalarDtor(reinterpret_cast<CAITaskForce *>(this), flags);
+    return this;
+}
+
 } /* namespace game::ai::taskforce */
 
 bool CC_THISCALL S4R_CTaskForceWarMachines_IsAddEntityOk_5176D0(game::ai::taskforce::CTaskForceWarMachines *self, uint32_t entity) {
     bool r = self->IsAddEntityOk(entity);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
+}
+
+game::ai::taskforce::CTaskForceWarMachines *CC_THISCALL S4R_CTaskForceWarMachines_ScalarDtor_515300(game::ai::taskforce::CTaskForceWarMachines *self, uint32_t flags) {
+    game::ai::taskforce::CTaskForceWarMachines *r = self->ScalarDtor(flags);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
     return r;
