@@ -172,6 +172,10 @@ public:
     };
     static_assert(sizeof(SectorTarget) == 8, "a sector target is 8 bytes");
     static uint8_t Slot76(SectorTarget *target, uint32_t id); /* 0x4FBC70 (slot 76, thiscall, ret 4) */
+    /* the table of 20-byte entries (flags dword at +0, sector word at +4 high half, next id word at +0xE), indexed by id */
+    static const uint32_t kSectorChainTable = 0x009040F8;
+    static const uint32_t kChainFlagMask = 0x08000000;
+    uint8_t SectorChainMatches(uint32_t id); /* 0x4FBAD0 (thiscall on the object, whose dword at +4 is the sector; one stack argument; ret 4) */
     static uint32_t Slot70(SectorStatusRequest *request, uint32_t messageId, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6); /* 0x4FACA0 (slot 70, stdcall, ret 0x18) */
     static int32_t Field20OfGlobalObject();                                       /* 0x4FAE40 (slot 73, ret 4) */
     static int32_t WordTableMinusOne(uint32_t index);                             /* 0x4FAE50 (slot 74, ret 4) */
@@ -225,6 +229,7 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot24(game::ecosector::CEcoManager *self, 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot40(game::ecosector::CEcoManager *self, void *object, uint32_t arg2, void *vector); /* 0x4F9270 (slot 40, ret 0xC) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot39(game::ecosector::CEcoManager *self, void *object, uint32_t arg2); /* 0x4F9200 (slot 39, ret 8) */
 uint8_t CC_THISCALL S4R_CEcoManager_Slot76(void *target, uint32_t id); /* 0x4FBC70 (slot 76, thiscall, ret 4) */
+uint8_t CC_THISCALL S4R_CEcoManager_SectorChainMatches(void *self, uint32_t id); /* 0x4FBAD0 (thiscall, ret 4) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot70(void *request, uint32_t messageId, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6); /* 0x4FACA0 (slot 70, stdcall, ret 0x18) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot69(void *request, uint32_t buildingId); /* 0x4FABC0 (slot 69, stdcall, ret 8) */
 uint8_t CC_STDCALL S4R_CEcoManager_Slot43(void *object, uint32_t kind, uint32_t cellX, uint32_t cellY, int32_t *outX, int32_t *outY); /* 0x4F93F0 (slot 43, stdcall, ret 0x18) */
