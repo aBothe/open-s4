@@ -96,6 +96,35 @@ void game::ai::sectors::CAIDarkTribeSectorAI::Slot0(void *obj)
     ((void (CC_THISCALL *)(void *, uint32_t))vtable[4])(obj, 1);
 }
 
+/* 0x511AB0 (slot 10): the record's first dword picks the case: 0x14 calls 0x510440 on this with record[2]; 0x1B calls 0x5027A0 on the
+ * embedded object at +0x108 (the first argument is 1 << record[2] >> 1 when record[2] is above zero, else 0; then record[3] and 1);
+ * 0x1D calls vtable slot 6 of the object at +0x414 (ecx = the object, which is also its first stack argument; then record[1],
+ * record[2] and record[3] != 0). Any other type returns false. */
+bool game::ai::sectors::CAIDarkTribeSectorAI::Slot10(const uint32_t *record)
+{
+    const uint32_t type = record[0];
+    if (type == 0x14) {
+        ((void (CC_THISCALL *)(void *, uint32_t))0x00510440)(this, record[2]);
+        return true;
+    }
+    if (type == 0x1B) {
+        const int32_t a = static_cast<int32_t>(record[2]);
+        const uint32_t b = record[3];
+        /* the shift count is masked to 5 bits, as the x86 shl does */
+        const uint32_t first = a <= 0 ? 0u : static_cast<uint32_t>(static_cast<int32_t>(1u << (a & 31)) >> 1);
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x005027A0)(reinterpret_cast<char *>(this) + kPart108, first, b, 1u);
+        return true;
+    }
+    if (type == 0x1D) {
+        void *part = *reinterpret_cast<void **>(reinterpret_cast<char *>(this) + kPart414);
+        void **vtable = *reinterpret_cast<void ***>(part);
+        const uint32_t flag = record[3] != 0 ? 1u : 0u;
+        ((void (CC_THISCALL *)(void *, void *, uint32_t, uint32_t, uint32_t))vtable[6])(part, part, record[1], record[2], flag);
+        return true;
+    }
+    return false;
+}
+
 void game::ai::sectors::CAIDarkTribeSectorAI::Slot8()
 {
     /* 0x511520: a plain return */
@@ -153,4 +182,10 @@ void CC_STDCALL S4R_CAIDarkTribeSectorAI_Slot0(void *obj)
     CAIDarkTribeSectorAI::Slot0(obj);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
+}
+
+/* 0x511AB0 (slot 10): thunk to CAIDarkTribeSectorAI::Slot10 (thiscall, one stack argument, ret 4) */
+bool CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot10(CAIDarkTribeSectorAI *self, const uint32_t *record)
+{
+    return self->Slot10(record);
 }
