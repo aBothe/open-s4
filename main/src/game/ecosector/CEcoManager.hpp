@@ -1,5 +1,5 @@
 /* game/ecosector/CEcoManager.hpp - CEcoManager (vtable 0x5F5264; RTTI ".?AVCEcoManager@@"; the interface IAIEcoManager has the
-   vtable 0x5F53BC). Sixty-seven vtable slots are rebuilt so far (0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 18, 19, 20, 29, 41, 42, 49, 50, 53, 54, 55, 56, 57, 58, 59, 60, 61, 65, 52, 14, 16, 7, 15, 17, 22, 23, 24, 28, 36, 37, 38, 39, 40, 43, 31, 32, 33, 34, 35, 62, 64, 67, 68, 71, 72, 73, 74, 75, 77, 78, 79, 80, 82, 83, 84; slot 1 is the deleting destructor), and the destructor body (DtorBody, 0x4F76C0), and only slots 39 and 40 use `this` (their vtable call passes ecx): they are members, and the others are static
+   vtable 0x5F53BC). Sixty-eight vtable slots are rebuilt so far (0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 18, 19, 20, 29, 41, 42, 49, 50, 53, 54, 55, 56, 57, 58, 59, 60, 61, 65, 52, 14, 16, 7, 15, 17, 22, 23, 24, 28, 36, 37, 38, 39, 40, 43, 31, 32, 33, 34, 35, 62, 64, 67, 68, 71, 72, 73, 74, 75, 77, 78, 79, 80, 82, 83, 84; slot 1 is the deleting destructor), and the destructor body (DtorBody, 0x4F76C0), and only slots 39 and 40 use `this` (their vtable call passes ecx): they are members, and the others are static
    members, and the thiscall hook thunks call them. Slot 3 takes the object as its first stack argument and works on its per-player
    fields (the constants below; the layout of the object is not decoded beyond these). Slot 0 returns 2; slot 34 is a virtual call on its argument and a table lookup (the callee is not decoded); slots 32 and 33 read a field of their argument, a CEcoEntry (CEcoEntry.hpp: field8 at +0x08 and field4 at +0x04; the type's name and the rest of its layout are provisional). Slot 73 (0x4FAE40) returns a dword at +0x20 of the object that the global pointer 0xA32A04
    holds. Slot 74 (0x4FAE50) returns the word at 0x66E5C0 + index * 4, minus one. Slot 75 (0x4FAE70) stores two signed bytes of
@@ -126,6 +126,39 @@ public:
     static uint32_t FindObjectInSector(void *visitor, int32_t arg2, int32_t pos); /* 0x4F8720 (slot 11, ret 0xC, static: ecx is not read) */
     static uint8_t TryGetObjectPosition(uint32_t unusedArg, uint32_t id, uint32_t *x, int32_t *y); /* 0x4F87E0 (slot 13, ret 0x10, static; the first stack argument is not read) */
     static uint32_t ObjectAtCell(uint32_t unusedArg, int32_t x, int32_t y); /* 0x4F87A0 (slot 12, ret 0xC, static; the first stack argument is not read) */
+    static const uint32_t kDebugLogRingPointer = 0x0065D588;    /* a pointer to the debug log ring (DebugLogRing) */
+    static const uint32_t kSwitchBuildingStatusText = 0x0065E158; /* the message text "CEcoManager::SwitchBuildingStatus(): player %i, eco-sector %i, building id %i" */
+    static const uint32_t kEventSenderNode = 0x00A32A10;        /* a pointer to a node whose +0x18 links to the sender record, whose first dword is the value posted */
+    static const uint32_t kEventEngineObject = 0x00A32A38;      /* the global event engine object the event is posted to */
+    static const uint32_t kEventLogicVtableGlobal = 0x005C10AC; /* the vtable address of CEvn_Logic, stored as the event's first dword */
+    static const uint32_t kPostEvent = 0x0057C980;              /* thiscall (engine, event block): posts the event block (ret 4) */
+    static const uint32_t kSwitchBuildingEventId = 0x138B;      /* the event id slot 69 posts */
+    static const uint32_t kNodeLinkOffset = 0x18;               /* the offset of the sender link in the node */
+    static const uint32_t kRequestVtableSlot = 0x80;            /* the request's vtable slot slot 69 calls with the request as its only argument */
+
+    /* one message of the debug log ring: the text address and three dwords (the first is the player, the second the sector, the third the building id) */
+    struct DebugLogEntry {
+        uint32_t textAddress;
+        uint32_t first;
+        uint32_t second;
+        uint32_t third;
+        uint32_t unused[2];
+    };
+    static_assert(sizeof(DebugLogEntry) == 24, "a debug log entry is 24 bytes");
+    /* the debug log ring: the next index to write, a header dword, then the entries */
+    struct DebugLogRing {
+        int32_t next;
+        uint32_t header;
+        DebugLogEntry entries[0x800];
+    };
+    static_assert(sizeof(DebugLogRing) == 8 + 24 * 0x800, "the debug log ring is 8 bytes of header and 0x800 entries");
+    /* the request slot 69 takes: a vtable (slot 0x80 is called on it), the eco-sector id, and the player id */
+    struct SectorStatusRequest {
+        void *vtable;
+        uint32_t sector;
+        uint32_t player;
+    };
+    static uint32_t Slot69(SectorStatusRequest *request, uint32_t buildingId); /* 0x4FABC0 (slot 69, stdcall, ret 8) */
     static int32_t Field20OfGlobalObject();                                       /* 0x4FAE40 (slot 73, ret 4) */
     static int32_t WordTableMinusOne(uint32_t index);                             /* 0x4FAE50 (slot 74, ret 4) */
     static void    ByteTablePair(uint32_t index, int32_t *first, int32_t *second); /* 0x4FAE70 (slot 75, ret 0xC) */
@@ -177,6 +210,7 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot36(game::ecosector::CEcoManager *self, 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot24(game::ecosector::CEcoManager *self, uint32_t unused, uint32_t id); /* 0x4F8AA0 (slot 24, ret 8) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot40(game::ecosector::CEcoManager *self, void *object, uint32_t arg2, void *vector); /* 0x4F9270 (slot 40, ret 0xC) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot39(game::ecosector::CEcoManager *self, void *object, uint32_t arg2); /* 0x4F9200 (slot 39, ret 8) */
+uint32_t CC_STDCALL S4R_CEcoManager_Slot69(void *request, uint32_t buildingId); /* 0x4FABC0 (slot 69, stdcall, ret 8) */
 uint8_t CC_STDCALL S4R_CEcoManager_Slot43(void *object, uint32_t kind, uint32_t cellX, uint32_t cellY, int32_t *outX, int32_t *outY); /* 0x4F93F0 (slot 43, stdcall, ret 0x18) */
 uint32_t CC_STDCALL S4R_CEcoManager_Slot7(void *manager, uint32_t index, const void *centre, void *vector, uint32_t radius); /* 0x4F7E00 (slot 7, stdcall, ret 0x14) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot15(game::ecosector::CEcoManager *self, void *object, uint32_t arg2, uint32_t selector); /* 0x4F8890 (slot 15, ret 0xC) */

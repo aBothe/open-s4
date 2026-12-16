@@ -571,6 +571,42 @@ uint32_t CEcoManager::Slot40(void *object, uint32_t arg2, void *vector)
     return count;
 }
 
+/* 0x4FABC0 (slot 69, stdcall, two stack arguments: the request and the building id; ret 8). When the debug log ring's index is not
+   negative, one entry is written (the index advances by one, masked to 0x7FF). Then the request's vtable slot 0x80 is called with the
+   request, and an event block is posted to the event engine: the id 0x138B, the value through the node link, and the accepted flag in
+   the byte at +0x1E. Returns 0. The event block is 11 dwords, and the bytes the original leaves unset are zeroed here. */
+uint32_t CEcoManager::Slot69(SectorStatusRequest *request, uint32_t buildingId)
+{
+    DebugLogRing *const ring = *reinterpret_cast<DebugLogRing *const *>(kDebugLogRingPointer);
+    if (ring->next >= 0) {
+        const int32_t index = ring->next;
+        ring->next = (index + 1) & 0x7FF;
+        DebugLogEntry &entry = ring->entries[index];
+        entry.textAddress = kSwitchBuildingStatusText;
+        entry.first = request->player;
+        entry.second = request->sector;
+        entry.third = buildingId;
+    }
+    typedef uint8_t(CC_STDCALL * Accept)(SectorStatusRequest *request);
+    void *const *const slots = reinterpret_cast<void *const *>(request->vtable);
+    const uint8_t accepted = reinterpret_cast<Accept>(slots[kRequestVtableSlot / 4])(request);
+    uint32_t event[11] = {};
+    event[0] = *reinterpret_cast<const uint32_t *>(kEventLogicVtableGlobal);
+    event[2] = kSwitchBuildingEventId;
+    uint32_t value = 0;
+    const uint32_t sender = *reinterpret_cast<const uint32_t *>(kEventSenderNode);
+    if (sender != 0) {
+        const uint32_t link = *reinterpret_cast<const uint32_t *>(sender + kNodeLinkOffset);
+        if (link != 0)
+            value = *reinterpret_cast<const uint32_t *>(link);
+    }
+    event[4] = value;
+    event[7] = static_cast<uint32_t>(accepted) << 16; /* the word at +0x1C is 0 and the byte at +0x1E is the accepted flag */
+    void *const engine = reinterpret_cast<void *>(*reinterpret_cast<const uint32_t *>(kEventEngineObject));
+    reinterpret_cast<uint32_t(CC_THISCALL *)(void *, void *)>(kPostEvent)(engine, event);
+    return 0;
+}
+
 /* 0x4F93F0 (slot 43, stdcall, six stack arguments: the object, the kind, the cell x and y, and two output pointers; ret 0x18). The
    cell values are scaled by 16, and both scaled values must be below the map width (kMapWidth, unsigned); otherwise it returns 0.
    Then a 16 x 16 block from there is walked. For each block cell, with d = 1 for kind 0x70, 2 for kind 0x60 and 0 otherwise, the
@@ -1304,6 +1340,11 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot40(CEcoManager *self, void *object, uin
 uint8_t CC_STDCALL S4R_CEcoManager_Slot43(void *object, uint32_t kind, uint32_t cellX, uint32_t cellY, int32_t *outX, int32_t *outY)
 {
     return CEcoManager::Slot43(object, kind, cellX, cellY, outX, outY);
+}
+
+uint32_t CC_STDCALL S4R_CEcoManager_Slot69(void *request, uint32_t buildingId)
+{
+    return CEcoManager::Slot69(reinterpret_cast<CEcoManager::SectorStatusRequest *>(request), buildingId);
 }
 
 uint32_t CC_STDCALL S4R_CEcoManager_Slot7(void *manager, uint32_t index, const void *centre, void *vector, uint32_t radius)
