@@ -155,6 +155,33 @@ void PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
     reinterpret_cast<void(CC_THISCALL *)(void *, game::simulation::CEntityEvent *)>(VFUNC(entity, PLACE_ENTITY_EVENT_SLOT))(entity, &ev);
 }
 
+/* the original's operator new import (0x5B0242, cdecl, one size argument) */
+#define FUN_005B0242_Alloc ((void *(CC_CDECL *)(uint32_t))0x005B0242)
+
+/* 0x508400 (cdecl, the id and the flag, ret 0): when the flag's bit 0 is set, the object has no field10 yet and its field14
+   has bit 24 or 25, a new 0x18-byte record is made (the word id at +0, the rest zero), ReplaceField10 makes it field10, and it is
+   returned. Otherwise the object's field10 is returned (null for no object). The original loads field10 before its tests, so
+   the flag-0 callers (the CAITaskForce removal, the tower and dark-tribe lookups) get the existing record. The original's SEH
+   frame is not reproduced: C++ EH is off in this build. */
+void *AttachRecord(uint32_t id, uint32_t flag)
+{
+    game::simulation::ObjectBase *object = CObjectList::Instance()[id];
+    if (object == nullptr)
+        return nullptr;
+    if ((flag & 1u) != 0 && object->field10 == 0 && (static_cast<uint32_t>(object->field14) & 0x3000000u) != 0) {
+        uint8_t *record = static_cast<uint8_t *>(FUN_005B0242_Alloc(0x18));
+        if (record != nullptr) {
+            for (uint32_t i = 0; i < 0x18; ++i)
+                record[i] = 0;
+            *reinterpret_cast<uint16_t *>(record) = static_cast<uint16_t>(id);
+        }
+        /* the original calls ReplaceField10 even when no record was allocated */
+        object->ReplaceField10(record);
+        return record;
+    }
+    return reinterpret_cast<void *>(static_cast<uintptr_t>(static_cast<uint32_t>(object->field10)));
+}
+
 } /* namespace game::ai */
 
 uint32_t CC_CDECL S4R_AIObjectTable_KindNibble(uint32_t id)
@@ -231,6 +258,12 @@ uint32_t CC_CDECL S4R_AIObjectTable_Dword4(int32_t id)
 void CC_CDECL S4R_AIObjectTable_PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
 {
     game::ai::PostPlaceEvent(id, x, y, flag);
+}
+
+/* 0x508400 (cdecl, two arguments, returns the record or the field10 lookup; see game::ai::AttachRecord) */
+void *CC_CDECL S4R_AIObjectTable_AttachRecord(uint32_t id, uint32_t flag)
+{
+    return game::ai::AttachRecord(id, flag);
 }
 
 /* 0x508AB0 (cdecl, one argument, plain ret): the dword at +0x4C of object id when its type byte (+0xA) is 8, else -1 (also -1

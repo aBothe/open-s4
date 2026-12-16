@@ -2970,6 +2970,7 @@ static const hooks::Hook kHooks[] = {
     {0x00508360, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_KindNibbleFlagged, "AIObjectTable::KindNibbleFlagged (0x508360)"},
     {0x00508390, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_Field14, "AIObjectTable::Field14 (0x508390)"},
     {0x005085F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_AIObjectTable_PostPlaceEvent, "game::ai::PostPlaceEvent (0x5085F0)"},
+    {0x00508400, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_AIObjectTable_AttachRecord, "game::ai::AttachRecord (0x508400)"},
     {0x00514C50, {0x8B, 0x41, 0x38, 0x8B, 0x54}, (void *)S4R_CAITaskForce_SetObjectFlags, "taskforce::CAITaskForce::SetObjectFlags (0x514C50)"},
     {0x00517A20, {0x8B, 0x44, 0x24, 0x0C, 0x55}, (void *)S4R_CAITaskForce_AssignKind_517A20, "taskforce::CAITaskForce::AssignKind (0x517A20)"},
     {0x00517C10, {0x8B, 0x44, 0x24, 0x0C, 0x53}, (void *)S4R_CAITaskForce_AssignKindTable_517C10, "taskforce::CAITaskForce::AssignKindTable (0x517C10)"},
