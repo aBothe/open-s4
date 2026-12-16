@@ -3,7 +3,7 @@
  * @brief CAIMain
  * @details
  *   `src/game/ai/CAIMain.cpp` (with `CAIMain.hpp`)
- *   the AI manager, the static object at 0x7D8FE0 (`g_pAI` at 0x65F01C holds its address; `CAIMain::Current()`, `Instance()`, namespace game::ai). Rebuilt: the constructor (0x50AE30: the interface vtable 0x5F6668 first, then the scheduler and the sub-object at +0x5C, then the class vtable 0x5F6628), the destructor body (0x50ADE0, run at the game's exit), Start (slot 3, 0x50AED0), Stop (slot 5, 0x50AF40), IsActive (slot 4, 0x50AF30), the tick Update (slot 6, 0x50AFC0), PlayerAdded (slot 7, 0x50B020), PlayerRemoved (slot 8, 0x50B050: deletes the player's object through slot 0 and clears its bit), RemoveAllPlayers (slot 9, 0x50B0A0), HasPlayer (slot 10, 0x50B0C0) and CreatePlayer (0x50AF80: the player's object from 0x50C740; its second argument is the load stream, or 0). The logic is in the members of CAIMain; each `S4R_CAIMain_*` hook entry is a thin thunk to its member (the callers' named methods run the members directly). The event (slot 11, 0x50B0F0; used by the eco sector manager and the pioneer role) is rebuilt too: the trace entry, then the switch over the event types (the byte table 0x50B220 and the jump table 0x50B208 written as cases), the player route and the broadcast; its callees 0x50E9A0, 0x515490, 0x50EAC0 and the player's event 0x50C520 stay original (the boundary of the event). The load (slot 0, 0x50B240) and the save (slot 1, 0x50B320) are rebuilt in `CAIMain_Save.cpp` (the same stream calls in the same order; the load calls Start before it checks the version id, as the original does). The scheduler (`CAIScheduler.cpp`) and the agent base (`CAIAgent.cpp`) are rows of their own below; the evaluation sub-object (CAIAgentEvaluation, a member at +0x5C, rebuilt in `CAIAgentEvaluation.cpp`: its constructor 0x505440 is called by the rebuilt constructor directly) has its index at +0x80, which Start sets to 1 (the row of the earlier "started" flag, now withdrawn: BUGS.md 108), and the base body 0x5030F0 (`S4R_CAIAgent_DtorBody`) is called through the agent base. Still original, the boundary: the calls 0x50C740, 0x508590, 0x50E280, 0x515010, 0x508FF0, 0x515030, 0x50E880, 0x5085C0, 0x5085E0, 0x50E890, 0x5153F0 (the static objects 0x7D8978, 0x7D8C90 and 0x805F48 are `CAIEvaluationTable`, `CAIAreaTable` and `CAIPlayerSlotTable`, rebuilt with their reset, load and save; the evaluation of one player, 0x50A4E0, stays original), and the player objects' slots 0 and 1 (0x50C890, 0x50D4C0). Checked: checkrets (0 mismatches); the Romans 1 seed trace identical with the eight new hooks left out (7 of 7 lines); the mutation of CreatePlayer (no bit set in flags) changes all 7 lines; the mutation of IsActive (always false) changes no line; temporary logs in the game showed Start, Stop, CreatePlayer, RemoveAllPlayers, HasPlayer, IsActive and the destructor body running; the random map runs. Event (checked 2026-12-10): the Romans 1 seed trace identical with the event hook left out (7 of 7 lines); the mutation of the player route (no call) changed no seed line, so the seed trace does not see it; in game, Romans 1 ran the types 12 (no-op, about 12,800 calls in 5 s), 13 and 22 (the player route; player 2 has an AI object), with 1133 of 1133 installed and no exceptions; random-map.ps1 went through. Save and load (checked 2026-12-10): the Romans 1 seed trace identical with the two hooks left out (7 of 7 lines; the seed run does not save or load). Save format: the AI chunk (0x96, 9004 bytes, dumped with a temporary log in WriteObjectChunk, removed again) of the rebuilt save is byte-identical to the chunk of an original run with the save hook left out; two original runs differ in 58 of 282 dump lines (the noise floor: random numbers and time). Cross-loads: the rebuilt save loads in the original (`loadtest.ps1 -Save saveR -Original`, the in-game screen shows); the original's save loads in the rebuilt game (log: loading save, start screens GUI set loaded, no failure line; the screen shows the mission). Earlier load run: the first rebuilt load skipped the 0xA5901030 tag read and failed with "It was not possible to start the game"; fixed and checked with the loads above. Romans 1 menu run: 1135 of 1135 installed, the mission starts, no exception line; random-map.ps1 went through. Not run: a mutation of the save or load (the seed does not reach them), the error path of the load (a bad version id). Not run: the branches of types 2, 3, 19, 29 and the broadcast (with a == 9 or other types). Earlier checks: the creator ran once in the run (its caller, PlayerAdded or the load, was not separated); PlayerAdded was not logged on its own
+ *   the AI manager, the static object at 0x7D8FE0 (`g_pAI` at 0x65F01C holds its address; `CAIMain::Current()`, `Instance()`, namespace game::ai). Rebuilt: the constructor (0x50AE30: the interface vtable 0x5F6668 first, then the scheduler and the sub-object at +0x5C, then the class vtable 0x5F6628), the destructor body (0x50ADE0, run at the game's exit), Start (slot 3, 0x50AED0), Stop (slot 5, 0x50AF40), IsActive (slot 4, 0x50AF30), the tick Update (slot 6, 0x50AFC0), PlayerAdded (slot 7, 0x50B020), PlayerRemoved (slot 8, 0x50B050: deletes the player's object through slot 0 and clears its bit), RemoveAllPlayers (slot 9, 0x50B0A0), HasPlayer (slot 10, 0x50B0C0) and CreatePlayer (0x50AF80: the player's object from 0x50C740; its second argument is the load stream, or 0). The logic is in the members of CAIMain; each `S4R_CAIMain_*` hook entry is a thin thunk to its member (the callers' named methods run the members directly). The event (slot 11, 0x50B0F0; used by the eco sector manager and the pioneer role) is rebuilt too: the trace entry, then the switch over the event types (the byte table 0x50B220 and the jump table 0x50B208 written as cases), the player route and the broadcast; its callees 0x515490, 0x50EAC0 and the player's event 0x50C520 stay original (the boundary of the event). The load (slot 0, 0x50B240) and the save (slot 1, 0x50B320) are rebuilt in `CAIMain_Save.cpp` (the same stream calls in the same order; the load calls Start before it checks the version id, as the original does). The scheduler (`CAIScheduler.cpp`) and the agent base (`CAIAgent.cpp`) are rows of their own below; the evaluation sub-object (CAIAgentEvaluation, a member at +0x5C, rebuilt in `CAIAgentEvaluation.cpp`: its constructor 0x505440 is called by the rebuilt constructor directly) has its index at +0x80, which Start sets to 1 (the row of the earlier "started" flag, now withdrawn: BUGS.md 108), and the base body 0x5030F0 (`S4R_CAIAgent_DtorBody`) is called through the agent base. Still original, the boundary: the calls 0x50C740, 0x508590, 0x50E280, 0x515010, 0x508FF0, 0x515030, 0x50E880, 0x5085C0, 0x5085E0, 0x50E890, 0x5153F0 (the static objects 0x7D8978, 0x7D8C90 and 0x805F48 are `CAIEvaluationTable`, `CAIAreaTable` and `CAIPlayerSlotTable`, rebuilt with their reset, load and save; the evaluation of one player, 0x50A4E0, stays original), and the player objects' slots 0 and 1 (0x50C890, 0x50D4C0). Checked: checkrets (0 mismatches); the Romans 1 seed trace identical with the eight new hooks left out (7 of 7 lines); the mutation of CreatePlayer (no bit set in flags) changes all 7 lines; the mutation of IsActive (always false) changes no line; temporary logs in the game showed Start, Stop, CreatePlayer, RemoveAllPlayers, HasPlayer, IsActive and the destructor body running; the random map runs. Event (checked 2026-12-10): the Romans 1 seed trace identical with the event hook left out (7 of 7 lines); the mutation of the player route (no call) changed no seed line, so the seed trace does not see it; in game, Romans 1 ran the types 12 (no-op, about 12,800 calls in 5 s), 13 and 22 (the player route; player 2 has an AI object), with 1133 of 1133 installed and no exceptions; random-map.ps1 went through. Save and load (checked 2026-12-10): the Romans 1 seed trace identical with the two hooks left out (7 of 7 lines; the seed run does not save or load). Save format: the AI chunk (0x96, 9004 bytes, dumped with a temporary log in WriteObjectChunk, removed again) of the rebuilt save is byte-identical to the chunk of an original run with the save hook left out; two original runs differ in 58 of 282 dump lines (the noise floor: random numbers and time). Cross-loads: the rebuilt save loads in the original (`loadtest.ps1 -Save saveR -Original`, the in-game screen shows); the original's save loads in the rebuilt game (log: loading save, start screens GUI set loaded, no failure line; the screen shows the mission). Earlier load run: the first rebuilt load skipped the 0xA5901030 tag read and failed with "It was not possible to start the game"; fixed and checked with the loads above. Romans 1 menu run: 1135 of 1135 installed, the mission starts, no exception line; random-map.ps1 went through. Not run: a mutation of the save or load (the seed does not reach them), the error path of the load (a bad version id). Not run: the branches of types 2, 3, 19, 29 and the broadcast (with a == 9 or other types). Earlier checks: the creator ran once in the run (its caller, PlayerAdded or the load, was not separated); PlayerAdded was not logged on its own
  */
 
 /*
@@ -23,6 +23,7 @@
 #include "game/ai/agents/CAIAgentEvaluation.hpp"
 #include "util/CTraceRing.hpp"
 #include "game/ai/AIConstants.hpp"
+#include "game/map/MapSector.hpp"
 using game::ai::agents::CAIAgent;
 using game::ai::CAIMain;
 
@@ -202,7 +203,7 @@ bool CAIMain::HasPlayer(int player)
    next index is not negative). Then the type selects a group (the byte table at 0x50B220 and the jump table at 0x50B208 of
    the original; the groups are written here as cases):
      - types 0, 1, 12: nothing more;
-     - type 2: 0x50E9A0(a & 0xFFFF, a >> 16 (signed), b, c), nothing more;
+     - type 2: TransferCellWeight(a & 0xFFFF, a >> 16 (signed), b, c), nothing more;
      - types 3, 19: 0x515490(b), then the broadcast;
      - types 4, 5, 6, 17, 18, 22, 23, 24: 0x515490(b), then the broadcast when a == 9, else the player a;
      - types 7-11, 13-16, 20, 21, 25-28: the broadcast when a == 9, else the player a;
@@ -211,7 +212,7 @@ bool CAIMain::HasPlayer(int player)
    The player a (a call on players[a] when a is 1..8 and the object exists) and the broadcast (every player 1..count with
    count = 0x7D207C, its object's call) call the AI player's event 0x50C520 (thiscall, ret 0x10: type, a, b, c). Bug of the
    original kept: types 0, 1 and 12 are only traced, they never reach a player (see BUGS.md). */
-#define FUN_0050E9A0_Event  ((void (CC_CDECL *)(int, int, int, int))0x0050E9A0)  /* ret 0: (lo, hi of a, b, c) */
+#define FUN_0050E900_CellFallback ((void (CC_CDECL *)(int, int))0x0050E900)  /* ret 0: (cell x, cell y); not rebuilt yet */
 #define FUN_00515490_Event  ((void (CC_CDECL *)(int))0x00515490)                   /* ret 0: (b) */
 #define FUN_0050EAC0_Event  ((void (CC_CDECL *)(int, int, int))0x0050EAC0)        /* ret 0: (a, b, flag) */
 #define FUN_0050C520_PlayerEvent ((void (CC_THISCALL *)(void *, int, int, int, int))0x0050C520) /* ret 0x10: the player's object */
@@ -237,6 +238,55 @@ static void AIEventBroadcast(CAIMain *self, int type, int a, int b, int c)
 
 namespace game::ai {
 
+/* the word at byte offset byteOffset + 2 * layer of a cell record (the layer words of the 0x2A-byte cell records) */
+static uint16_t &CellLayerWord(game::map::MapSector *cell, int layer, int byteOffset)
+{
+    return *reinterpret_cast<uint16_t *>(reinterpret_cast<uint8_t *>(cell) + byteOffset + 2 * layer);
+}
+
+/* 0x50E9A0 (cdecl, four arguments, ret 0): the event 2 move of the cell weights. x and y give the position (16 units a cell);
+ * from and to are a layer (value >> 4) and an amount (value & 0xF) each. The own cell moves the amount from the word of the
+ * layer of from to the word of the layer of to, when its word has the amount; then each cell of the 3 x 3 block around it
+ * (rows y - 1, y, y + 1; columns x - 1 to x + 1, the own cell again; a column at or above the limit at 0x805E3C is skipped, the
+ * rows are not checked) does the same move on its +0x10 words, and a row stops at the first cell without the amount. The
+ * fallback 0x50E900 (cell x, cell y) is called when the own cell is short or any neighbour was. */
+void CAIMain::TransferCellWeight(int x, int y, int from, int to)
+{
+    const uint32_t cellX = static_cast<uint32_t>(x >> 4);
+    const uint32_t cellY = static_cast<uint32_t>(y >> 4);
+    const int fromLayer = from >> 4;
+    const uint32_t fromAmount = static_cast<uint32_t>(from & 0xF);
+    const int toLayer = to >> 4;
+    const uint32_t toAmount = static_cast<uint32_t>(to & 0xF);
+    const uint32_t limit = GAME_VAR(uint32_t, 0x00805E3C);
+
+    game::map::MapSector *own = game::map::MapSector::At(cellX, cellY);
+    if (CellLayerWord(own, fromLayer, 0) < fromAmount) {
+        FUN_0050E900_CellFallback(static_cast<int>(cellX), static_cast<int>(cellY));
+        return;
+    }
+    CellLayerWord(own, fromLayer, 0) = static_cast<uint16_t>(CellLayerWord(own, fromLayer, 0) - fromAmount);
+    CellLayerWord(own, toLayer, 0) = static_cast<uint16_t>(CellLayerWord(own, toLayer, 0) + toAmount);
+
+    bool allEnough = true;
+    for (int dy = -1; dy <= 1; ++dy) {
+        for (int dx = -1; dx <= 1; ++dx) {
+            const uint32_t column = cellX + static_cast<uint32_t>(dx);
+            if (column >= limit)
+                continue;
+            game::map::MapSector *cell = game::map::MapSector::At(column, cellY + static_cast<uint32_t>(dy));
+            if (CellLayerWord(cell, fromLayer, 0x10) < fromAmount) {
+                allEnough = false;
+                break;
+            }
+            CellLayerWord(cell, fromLayer, 0x10) = static_cast<uint16_t>(CellLayerWord(cell, fromLayer, 0x10) - fromAmount);
+            CellLayerWord(cell, toLayer, 0x10) = static_cast<uint16_t>(CellLayerWord(cell, toLayer, 0x10) + toAmount);
+        }
+    }
+    if (!allEnough)
+        FUN_0050E900_CellFallback(static_cast<int>(cellX), static_cast<int>(cellY));
+}
+
 void CAIMain::Event(int type, int a, int b, int c)
 {
     if (util::STraceEntry *e = util::CTraceRing::Instance().Next()) {
@@ -250,7 +300,7 @@ void CAIMain::Event(int type, int a, int b, int c)
     case 0: case 1: case 12:
         return;
     case 2:
-        FUN_0050E9A0_Event(a & 0xFFFF, a >> 16, b, c);
+        TransferCellWeight(a & 0xFFFF, a >> 16, b, c);
         return;
     case 3: case 19:
         FUN_00515490_Event(b);
@@ -379,6 +429,12 @@ void CAIMain::SubtractFromPlayerCounter(uint32_t player, uint32_t value)
 void CC_CDECL S4R_CAIMain_SubtractFromPlayerCounter(uint32_t player, uint32_t value)
 {
     CAIMain::SubtractFromPlayerCounter(player, value);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
+}
+
+void CC_CDECL S4R_CAIMain_TransferCellWeight(int x, int y, int from, int to)
+{
+    CAIMain::TransferCellWeight(x, y, from, to);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
 }
 
