@@ -212,7 +212,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CSettlerStatisticInfo | 5D7450 | covered (declared, hooked) | game/info/CSettlerStatisticInfo.hpp | 2 |
 | CShadowHerb | 5C2BA8 | covered (declared, hooked) | game/objects/CShadowHerb.hpp | 2 |
 | CShamanRole | 5C9390 | covered (declared, hooked) | game/roles/settlers/CShamanRole.hpp | 20 |
-| CShip | 5CA4E4 | covered (declared, hooked) | game/objects/CShip.hpp | 3 |
+| CShip | 5CA4E4 | covered (declared, hooked) | game/objects/CShip.hpp | 4 |
 | CSimpleBuildingRole | 5C4EB4 | covered (declared, hooked) | game/roles/buildings/CSimpleBuildingRole.hpp | 10 |
 | CSimpleNet | 6044AC | not declared |  | 0 |
 | CSlaveRole | 5C9504 | covered (declared, hooked) | game/roles/settlers/CSlaveRole.hpp | 19 |

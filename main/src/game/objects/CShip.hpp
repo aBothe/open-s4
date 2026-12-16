@@ -8,6 +8,7 @@
 #define S4R_CSHIP_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 #include "game/objects/CVehicle.hpp"
 
 namespace game::simulation {
@@ -21,12 +22,18 @@ public:
     /* 0x467500 (thiscall; ret 0): the destructor. The vtable is set to CShip 0x5CA4E4 by the compiler; the base destructor
        0x469250 (CVehicle, not rebuilt) finishes the object. */
     ~CShip();
+
+    /* 0x467510 (thiscall, one argument: the stream; ret 4): the load constructor of a ship from a save. The base load 0x469300
+       (CVehicle, not rebuilt) runs first, then the vtable CShip 0x5CA4E4, the version (must be 1, else the invalid-map
+       exception of the original is thrown) and one int at +0xA4. */
+    CShip *ConstructForLoad(msvc6::IStream &stream);
 };
 
 }
 
 /* the hook entries (thiscall) */
 void *CC_THISCALL S4R_CShip_Step(game::simulation::CShip *self);
+game::simulation::CShip *CC_THISCALL S4R_CShip_ConstructForLoad(game::simulation::CShip *self, msvc6::IStream *stream);
 void CC_THISCALL S4R_CShip_Dtor(game::simulation::CShip *self);
 /* 0x4674E0 (thiscall, one argument: the flags, bit 0 frees the object; ret 4): the deleting destructor */
 game::simulation::CShip *CC_THISCALL S4R_CShip_DeletingDtor(game::simulation::CShip *self, int flags);

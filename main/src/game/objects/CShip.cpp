@@ -9,6 +9,7 @@
  */
 #include "game/objects/CShip.hpp"
 #include "resources/CGfxManager.hpp"
+#include "game/EntityLoad.hpp"
 
 namespace game::simulation {
 
@@ -47,10 +48,29 @@ namespace game::simulation {
 
 /* the base destructor (CVehicle, 0x469250; thiscall, ret 0; not rebuilt) */
 #define SHIP_BASE_DTOR_ADDR       0x00469250u
+/* the base load (CVehicle, 0x469300; thiscall, one argument: the stream, ret 4; not rebuilt) */
+#define SHIP_BASE_LOAD_ADDR       0x00469300u
+/* the ship's vtable (CShip) and the one int of the save at +0xA4 */
+#define SHIP_VTBL                 ((void *)0x005CA4E4)
+#define SHIP_OFF_LOAD_INT         0xA4u
 
 CShip::~CShip()
 {
     ((void (CC_THISCALL *)(void *))(uintptr_t)SHIP_BASE_DTOR_ADDR)(this);
+}
+
+/* 0x467510: the load constructor (see CShip.hpp). The vtable is stored after the base load, as the original does. */
+CShip *CShip::ConstructForLoad(msvc6::IStream &stream)
+{
+    ((void (CC_THISCALL *)(void *, msvc6::IStream *))(uintptr_t)SHIP_BASE_LOAD_ADDR)(this, &stream);
+    *(void **)this = SHIP_VTBL;
+
+    unsigned version = 0;
+    stream >> (&version);
+    if (version != 1)
+        game::simulation::ThrowInvalidEntityVersion();
+    stream >> ((int *)((uint8_t *)this + SHIP_OFF_LOAD_INT));
+    return this;
 }
 
 void *CShip::Step()
@@ -113,6 +133,13 @@ void *CC_THISCALL S4R_CShip_Step(game::simulation::CShip *self)
     void *result = self->Step();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+game::simulation::CShip *CC_THISCALL S4R_CShip_ConstructForLoad(game::simulation::CShip *self, msvc6::IStream *stream)
+{
+    self->ConstructForLoad(*stream);
+    S4R_NO_TAIL_JUMP();
+    return self;
 }
 
 void CC_THISCALL S4R_CShip_Dtor(game::simulation::CShip *self)
