@@ -20,6 +20,7 @@
 #include "util/CRandom.hpp"
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "game/ai/CAIResourceMap.hpp"
 #include "game/ai/AILog.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
@@ -1039,6 +1040,7 @@ static const hooks::Hook kHooks[] = {
     {0x0050E9A0, {0x83, 0xEC, 0x08, 0x8B, 0x4C}, (void *)S4R_CAIMain_TransferCellWeight, "CAIMain::TransferCellWeight (0x50E9A0)"},
     {0x0050E900, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CAIMain_UpdateCellNeighbourhood, "CAIMain::UpdateCellNeighbourhood (0x50E900)"},
     {0x0050E980, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CAIMain_UpdateAroundPosition, "CAIMain::UpdateAroundPosition (0x50E980)"},
+    {0x0050E280, {0x53, 0x56, 0x57, 0xB9, 0x10}, (void *)S4R_CAIResourceMap_Init, "CAIResourceMap::Init (0x50E280)"},
     {0x00428BE0, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CBuildingLists_HasManakopterHallWithin, "CBuildingLists::HasManakopterHallWithin (0x428BE0)"},
     {0x004BA860, {0xA0, 0xC4, 0xF3, 0x79, 0x00}, (void *)S4R_CStatistic_CopyStartValues, "CStatistic::CopyStartValues"},
     {0x004C66F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateGame_FillOptions, "CStateGame::FillOptions"},
