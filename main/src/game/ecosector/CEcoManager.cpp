@@ -93,6 +93,13 @@ const uint32_t kSlot22Stride = 848;
    arguments, ret 8), selected by the third argument 0, 1 or 2; the singleton comes from the getter at 0x4F70D0 (cdecl, no arguments) */
 const uint32_t kSlot15Getter = 0x004F70D0;
 const uint32_t kSlot15Helper[3] = {0x004F7190, 0x004F71C0, 0x004F71F0};
+/* slot 7: the manager's table of entry pointers at +0x10 (indexed by the second argument), the search helper 0x4FE4E0 (thiscall on
+   the entry, with the mode and the x and y cell coordinates, ret 0xC; it returns a 76-byte record or 0) and the vector insert helper
+   0x4FC7E0 (thiscall on the vector, with the position, the count and the record address, which it copies; ret 0xC) */
+const uint32_t kSlot7TableOffset = 0x10;
+const uint32_t kSlot7Search = 0x004FE4E0;
+const uint32_t kSlot7Insert = 0x004FC7E0;
+const int32_t kSlot7RecordSize = 76;
 const uint32_t kObjectField14FlagMask = 0x03000000;
 const uint32_t kObjectWordCOffset = 0x0C;
 const uint32_t kObjectField50Offset = 0x50;
@@ -558,6 +565,54 @@ uint32_t CEcoManager::Slot40(void *object, uint32_t arg2, void *vector)
             break;
     }
     return count;
+}
+
+/* 0x4F7E00 (slot 7, stdcall, five arguments: the manager, the table index, the centre (x, y, a flag at +8 and a mode at +0xC), the
+   vector (begin at +4, end at +8) and the radius; ret 0x14). It returns 0 when the centre pointer or the index is 0 or the table entry
+   is null. Otherwise, for each cell (x + dx, y + dy) with dx and dy from -radius to radius, inside the map bounds (the bytes at +0x3FE54
+   and +0x3FE55), it asks the search helper for a record and inserts it at the vector's end. The centre cell is skipped when the flag
+   is set. The result is (end - begin) / 76 when begin is not null, and 0 otherwise */
+uint32_t CEcoManager::Slot7(void *manager, uint32_t index, const void *centre, void *vector, uint32_t radius)
+{
+    if (centre == nullptr || index == 0)
+        return 0;
+    const uint8_t *m = static_cast<const uint8_t *>(manager);
+    void *const entry = *reinterpret_cast<void *const *>(m + kSlot7TableOffset + index * 4);
+    if (entry == nullptr)
+        return 0;
+    const uint8_t *c = static_cast<const uint8_t *>(centre);
+    const int32_t centreX = *reinterpret_cast<const int32_t *>(c);
+    const int32_t centreY = *reinterpret_cast<const int32_t *>(c + 4);
+    const uint32_t skipCentre = *reinterpret_cast<const uint32_t *>(c + 8);
+    const uint32_t mode = *reinterpret_cast<const uint32_t *>(c + 0xC);
+    const int32_t maxX = m[kObjectMaxXOffset];
+    const int32_t maxY = m[kObjectMaxYOffset];
+    const int32_t r = static_cast<int32_t>(radius);
+    typedef void *(CC_THISCALL * Search)(void *self, uint32_t mode, int32_t x, int32_t y);
+    typedef void(CC_THISCALL * Insert)(void *self, void *position, uint32_t count, const void *value);
+    for (int32_t dx = -r; dx <= r; ++dx) {
+        for (int32_t dy = -r; dy <= r; ++dy) {
+            if (dx == 0 && dy == 0 && skipCentre != 0)
+                continue;
+            const int32_t x = centreX + dx;
+            if (x < 0 || x > maxX)
+                continue;
+            const int32_t y = centreY + dy;
+            if (y < 0 || y > maxY)
+                continue;
+            void *const record = reinterpret_cast<Search>(kSlot7Search)(entry, mode, x, y);
+            if (record == nullptr)
+                continue;
+            void *const end = *reinterpret_cast<void *const *>(static_cast<uint8_t *>(vector) + kVectorEndOffset);
+            reinterpret_cast<Insert>(kSlot7Insert)(vector, end, 1, record);
+        }
+    }
+    const uint8_t *v = static_cast<const uint8_t *>(vector);
+    const uint32_t begin = *reinterpret_cast<const uint32_t *>(v + kVectorBeginOffset);
+    if (begin == 0)
+        return 0;
+    const uint32_t end = *reinterpret_cast<const uint32_t *>(v + kVectorEndOffset);
+    return static_cast<uint32_t>(static_cast<int32_t>(end - begin) / kSlot7RecordSize);
 }
 
 /* 0x4F8890 (slot 15, ret 0xC: the object, arg2 and a selector 0..2). For a selector outside 0..2 it returns 0. Otherwise the object's
@@ -1187,6 +1242,11 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot36(CEcoManager *, const void *record, u
 uint32_t CC_THISCALL S4R_CEcoManager_Slot40(CEcoManager *self, void *object, uint32_t arg2, void *vector)
 {
     return self->Slot40(object, arg2, vector);
+}
+
+uint32_t CC_STDCALL S4R_CEcoManager_Slot7(void *manager, uint32_t index, const void *centre, void *vector, uint32_t radius)
+{
+    return CEcoManager::Slot7(manager, index, centre, vector, radius);
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot15(CEcoManager *, void *object, uint32_t arg2, uint32_t selector)
