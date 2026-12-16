@@ -2922,6 +2922,7 @@ static const hooks::Hook kHooks[] = {
     {0x005001D0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIDarkTribe_SetRecord_5001D0, "darktribe::CAIDarkTribe::SetRecord (0x5001D0)"},
     {0x00500360, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CAIDarkTribe_RemoveIndex_500360, "darktribe::CAIDarkTribe::RemoveIndex (0x500360)"},
     {0x00500460, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIDarkTribe_IndexOfValue, "darktribe::CAIDarkTribe::IndexOfValue (0x500460)"},
+    {0x00500F30, {0x83, 0xEC, 0x24, 0x53, 0x57}, (void *)S4R_CAIDarkTribe_RecordSweep_500F30, "darktribe::CAIDarkTribe::RecordSweep (0x500F30)"},
     {0x00501350, {0x8B, 0x44, 0x24, 0x08, 0xF6}, (void *)S4R_CAIDarkTribe_EntryFlagged, "darktribe::CAIDarkTribe::EntryFlagged (0x501350)"},
     {0x005005D0, {0x8B, 0x4C, 0x24, 0x08, 0x85}, (void *)S4R_CAIDarkTribe_ListIdAt, "darktribe::CAIDarkTribe::ListIdAt (0x5005D0)"},
     {0x0049A9A0, {0x8B, 0x54, 0x24, 0x04, 0x33}, (void *)S4R_AINode_KindLink, "AINode::KindLink (0x49A9A0)"},

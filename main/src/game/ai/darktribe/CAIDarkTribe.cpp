@@ -602,6 +602,13 @@ void CAIDarkTribe::VisitNeighbours(uint32_t packed, uint32_t x, int32_t y)
     if (downFlag)
         return;
     VisitSetRecord(index, key, 1);
+    RecordCellIfNew(key);
+}
+
+/* the cell tail of 0x4FFC90 and 0x500F30: when the cell of key has no slot, the key joins the cells vector and the slot takes
+ * the new count (the old size plus one) */
+void CAIDarkTribe::RecordCellIfNew(uint32_t key)
+{
     uint16_t *slot = &cellSlots[CellOf(key)];
     if (*slot != 0)
         return;
@@ -609,6 +616,48 @@ void CAIDarkTribe::VisitNeighbours(uint32_t packed, uint32_t x, int32_t y)
     const uint32_t newKey = key;
     S4R_DwordVector_InsertN_42F6E0(&cells, cells.last, 1, &newKey);
     *slot = static_cast<uint16_t>(oldSize + 1);
+}
+
+/* 0x500F30 (stdcall, ret 4): the teardown sweep. It does nothing unless cellChanged is set, which it then clears. For each record
+ * in order (the count is taken once, at the start): a record with value 0 is skipped when its position is in the block vector;
+ * otherwise a marked cell above it (value 1 or 2 in the neighbour's record) sets it to 4, and a marked cell below it leaves it
+ * alone, and when neither holds the record is set to 1 and its cell recorded. A record with value 1 only records its cell when
+ * the cell has no slot yet. The result is true when a record was set (1 or 4). */
+bool CAIDarkTribe::SweepRecords()
+{
+    if (cellChanged == 0)
+        return false;
+    cellChanged = 0;
+    bool result = false;
+    const int32_t count = static_cast<int32_t>(RecordCount(&records));
+    for (int32_t i = 0; i < count; ++i) {
+        const uint64_t entry = records.first[i];
+        const uint32_t pos = static_cast<uint32_t>(entry);
+        const uint16_t value = static_cast<uint16_t>(entry >> 32);
+        const game::map::MapPosition at(static_cast<int>(pos));
+        const int32_t x = at.X();
+        const int32_t y = at.Y();
+        if (value != 0) {
+            if (value == 1)
+                RecordCellIfNew(pos);
+            continue;
+        }
+        if (IndexOfValue(pos) != -1)
+            continue;
+        const bool upFlag = y > 0 && VisitNeighbourMarked(game::map::MapPosition::Pack(x, y - 1));
+        if (upFlag) {
+            VisitSetRecord(i, pos, 4);
+            result = true;
+            continue;
+        }
+        const bool downFlag = y < height && VisitNeighbourMarked(game::map::MapPosition::Pack(x, y + 1));
+        if (downFlag)
+            continue;
+        VisitSetRecord(i, pos, 1);
+        RecordCellIfNew(pos);
+        result = true;
+    }
+    return result;
 }
 
 /* 0x4FFC90 (stdcall, ret 8): visits the cell at the packed position (x in the low word, y in the high word) inside the area
@@ -866,6 +915,8 @@ uint32_t CC_STDCALL S4R_CAIDarkTribe_Slot3(void *self) { return Tribe(self)->Slo
 uint32_t CC_STDCALL S4R_CAIDarkTribe_ListIdAt(void *self, int32_t index) { return Tribe(self)->ListIdAt(index); }
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfValue(void *self, uint32_t value) { return Tribe(self)->IndexOfValue(value); }
 
+bool CC_STDCALL S4R_CAIDarkTribe_RecordSweep_500F30(void *self) { return Tribe(self)->SweepRecords(); }
+
 bool CC_STDCALL S4R_CAIDarkTribe_EntryFlagged(void *self, const void *entry)
 {
     (void)self;
@@ -945,8 +996,8 @@ typedef void (CC_STDCALL *ObjectStdcallFn)(void *self);
 }
 
 /* 0x4FEEF0 (slot 1, stdcall, ret 4): the teardown wrapper. It calls three helpers with the object, in this order: 0x5014D0
-   (an event post; its layout is not rebuilt), 0x500700 (a drain of the list and vectors; not rebuilt yet) and 0x500F30 (not
-   rebuilt). All three are stdcall with ret 4, so they are called at their original addresses. */
+   (an event post; its layout is not rebuilt), 0x500700 (a drain of the list and vectors; not rebuilt yet) and 0x500F30 (the
+   record sweep, rebuilt as SweepRecords and hooked). All three are stdcall with ret 4, so they are called at their original addresses. */
 void CC_STDCALL S4R_CAIDarkTribe_Slot1_4FEEF0(void *self)
 {
     ((ObjectStdcallFn)0x005014D0)(self);
