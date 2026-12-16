@@ -25,6 +25,12 @@ public:
      * is not zero one object from the factory 0x5103A0 is appended to the list. The list here uses count +0x48 and items from
      * +0x4C (kSlot5Count, kSlot5Items): this differs from the count +0x44 that Load and Save use, which is still open. */
     void Slot5();
+    /* slot 4 (0x50D8E0, stdcall, ret 4): when 0x5082F0 on +0x2AC holds and 0x5083A0 on +0x2AC equals +0x0C, the cell record
+     * (table 0x805F50, stride 0x17C) gives a cadence test and a call to 0x5096A0; the tail calls 0x510740 on the first list
+     * item, 0x50D0D0 and 0x50D470 on this, the scheduler at +0x1C (vtable +4, with the tick and 0x1FF) and the first item's
+     * slot 1. Otherwise 0x50DAA0 (thiscall on +0x74, with +0x78 and +0x7C) and +0x70 = 0. The list here uses count +0x48 and
+     * items from +0x4C, as slot 5 does; +0x70 to +0x7C lie in the declared items array, which is still open. */
+    void Slot4();
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F6A90 */
     uint8_t  base04[0x08];  /* +0x04: the base's fields as far as the rebuilt code does not use them */
@@ -51,5 +57,6 @@ static_assert(offsetof(game::ai::players::CAIDarkTribePlayerAI, value0C) == 0x0C
 void CC_STDCALL S4R_CAIDarkTribePlayerAI_Load(game::ai::players::CAIDarkTribePlayerAI *self, io::stream::CMemStream *stream); /* 0x50D790 (slot 0) */
 void CC_STDCALL S4R_CAIDarkTribePlayerAI_Save(game::ai::players::CAIDarkTribePlayerAI *self, io::stream::CMemStream *stream); /* 0x50D840 (slot 1) */
 void CC_THISCALL S4R_CAIDarkTribePlayerAI_Slot5(game::ai::players::CAIDarkTribePlayerAI *self);                              /* 0x50DA20 (slot 5, ret 0) */
+void CC_STDCALL S4R_CAIDarkTribePlayerAI_Slot4(game::ai::players::CAIDarkTribePlayerAI *self);                              /* 0x50D8E0 (slot 4, ret 4) */
 
 #endif

@@ -23,6 +23,8 @@
 #include "game/ai/players/CAIPlayerAI.hpp"
 #include "io/stream/CMemStream.hpp"
 
+#include "game/ai/AIConstants.hpp"
+
 using game::ai::players::CAIDarkTribePlayerAI;
 
 namespace {
@@ -116,8 +118,44 @@ void CAIDarkTribePlayerAI::Save(io::stream::CMemStream &stream)
 /* 0x50D790: thunk to CAIDarkTribePlayerAI::Load */
 /* 0x50DA20 (slot 5). The list offsets are those of the original code (see the header): count +0x48, items from +0x4C. */
 namespace {
-const uint32_t kSlot5Count = 0x48;
-const uint32_t kSlot5Items = 0x4C;
+const uint32_t kListCount = 0x48;
+const uint32_t kListItems = 0x4C;
+/* slot 4 fields not in the header (see CAIDarkTribePlayerAI.hpp): the state, the cell and the two arguments of 0x50DAA0 */
+const uint32_t kSlot4State = 0x70;
+const uint32_t kSlot4Cell = 0x74;
+const uint32_t kSlot4Arg0 = 0x78;
+const uint32_t kSlot4Arg1 = 0x7C;
+const uint32_t kSlot4Scheduler = 0x1C;
+/* the record of the player (AI_PLAYER_RECORD_TABLE + cell * AI_PLAYER_RECORD_STRIDE is a pointer to it): four fields */
+/* the integer square root that the original's fsqrt and _ftol give: the truncation of sqrt(n); a negative n gives the
+ * x87 indefinite integer 0x80000000 (the NaN case of _ftol) */
+int32_t TruncatedSqrt(int32_t n)
+{
+    if (n < 0) {
+        return static_cast<int32_t>(0x80000000u);
+    }
+    uint32_t value = static_cast<uint32_t>(n);
+    uint32_t root = 0;
+    uint32_t bit = 1u << 30;
+    while (bit > value) {
+        bit >>= 2;
+    }
+    while (bit != 0) {
+        if (value >= root + bit) {
+            value -= root + bit;
+            root = (root >> 1) + bit;
+        } else {
+            root >>= 1;
+        }
+        bit >>= 2;
+    }
+    return static_cast<int32_t>(root);
+}
+
+const uint32_t kRecordA = 0x38;
+const uint32_t kRecordB = 0x3C;
+const uint32_t kRecordC = 0x40;
+const uint32_t kRecordD = 0x44;
 }
 
 void game::ai::players::CAIDarkTribePlayerAI::Slot5()
@@ -139,9 +177,58 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot5()
     if (value2AC != 0) {
         void *obj = ((void *(CC_CDECL *)(void *, uint32_t))0x005103A0)(this, value2AC);
         char *base = reinterpret_cast<char *>(this);
-        const uint32_t index = *reinterpret_cast<uint32_t *>(base + kSlot5Count);
-        *reinterpret_cast<void **>(base + kSlot5Items + index * 4) = obj;
-        *reinterpret_cast<uint32_t *>(base + kSlot5Count) = index + 1;
+        const uint32_t index = *reinterpret_cast<uint32_t *>(base + kListCount);
+        *reinterpret_cast<void **>(base + kListItems + index * 4) = obj;
+        *reinterpret_cast<uint32_t *>(base + kListCount) = index + 1;
+    }
+}
+
+/* 0x50D8E0 (slot 4): the tick gate of the cell record, the call to 0x5096A0, then the tail (see the header). The
+ * original's EH frame is not reproduced. The float step is (int)sqrt((double)n), the truncation of the original's fsqrt
+ * and _ftol (TruncatedSqrt). */
+void game::ai::players::CAIDarkTribePlayerAI::Slot4()
+{
+    const uint32_t tick = AI_GAME_TICK;
+    char *base = reinterpret_cast<char *>(this);
+
+    const bool ready = ((uint8_t (CC_CDECL *)(uint32_t))0x005082F0)(value2AC) != 0;
+    if (!ready || ((uint32_t (CC_CDECL *)(uint32_t))0x005083A0)(value2AC) != value0C) {
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0050DAA0)(base + kSlot4Cell,
+            *reinterpret_cast<uint32_t *>(base + kSlot4Arg0), *reinterpret_cast<uint32_t *>(base + kSlot4Arg1));
+        *reinterpret_cast<uint32_t *>(base + kSlot4State) = 0;
+        return;
+    }
+
+    const char *record = *reinterpret_cast<const char *const *>(
+        static_cast<uintptr_t>(AI_PLAYER_RECORD_TABLE) + static_cast<uintptr_t>(value0C) * AI_PLAYER_RECORD_STRIDE);
+    const int32_t a = *reinterpret_cast<const int32_t *>(record + kRecordA);
+    const int32_t b = *reinterpret_cast<const int32_t *>(record + kRecordB);
+    const int32_t c = *reinterpret_cast<const int32_t *>(record + kRecordC);
+    const int32_t d = *reinterpret_cast<const int32_t *>(record + kRecordD);
+
+    /* the cadence: the tick is a multiple of 14 * c (unsigned div, the remainder must be zero) */
+    const bool cadence = (a > 0 || b > 0) && c > 0
+        && (tick % (static_cast<uint32_t>(c) * 14u)) == 0;
+    if (cadence && ((int32_t (CC_CDECL *)(uint32_t))0x00509690)(value0C) < d) {
+        const int32_t n = ((int32_t (CC_CDECL *)(uint32_t, uint32_t, uint32_t))0x00508AD0)(value0C, 0x31, 1);
+        const int32_t f = TruncatedSqrt(n);
+        const uint32_t amount = static_cast<uint32_t>(f) * static_cast<uint32_t>(b) + static_cast<uint32_t>(a);
+        ((void (CC_CDECL *)(uint32_t, uint32_t))0x005096A0)(value0C, amount);
+    }
+
+    /* the tail, also after the cadence test failed */
+    const int32_t count = *reinterpret_cast<int32_t *>(base + kListCount);
+    if (count > 0) {
+        ((void (CC_THISCALL *)(void *))0x00510740)(*reinterpret_cast<void **>(base + kListItems));
+    }
+    ((void (CC_THISCALL *)(void *))0x0050D0D0)(this);
+    ((void (CC_THISCALL *)(void *))0x0050D470)(this);
+
+    void *scheduler = base + kSlot4Scheduler;
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))VFUNC(scheduler, 1))(scheduler, tick, 0x1FF);
+    if (count > 0) {
+        void *item = *reinterpret_cast<void **>(base + kListItems);
+        ((void (CC_STDCALL *)(void *))VFUNC(item, 1))(item);
     }
 }
 
@@ -162,4 +249,12 @@ void CC_THISCALL S4R_CAIDarkTribePlayerAI_Slot5(CAIDarkTribePlayerAI *self)
 void CC_STDCALL S4R_CAIDarkTribePlayerAI_Save(CAIDarkTribePlayerAI *self, io::stream::CMemStream *stream)
 {
     self->Save(*stream);
+}
+
+/* 0x50D8E0 (slot 4): thunk to CAIDarkTribePlayerAI::Slot4 (stdcall, the object first, ret 4) */
+void CC_STDCALL S4R_CAIDarkTribePlayerAI_Slot4(CAIDarkTribePlayerAI *self)
+{
+    self->Slot4();
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
 }
