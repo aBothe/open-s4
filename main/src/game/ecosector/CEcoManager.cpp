@@ -198,6 +198,25 @@ int32_t CEcoManager::Field3FE5COf(const void *object)
     return *reinterpret_cast<const int32_t *>(static_cast<const uint8_t *>(object) + kField3FE5C);
 }
 
+/* Shared by slots 77 and 79: the entry at index [this + kIndexField] in the global pointer table kEntryPointerTable. */
+const uint8_t *CEcoManager::IndexedEntry() const
+{
+    const uint32_t index = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + kIndexField);
+    return reinterpret_cast<const uint8_t *const *>(kEntryPointerTable)[index];
+}
+
+/* 0x4FBCC0 (slot 77, ret 0): mov eax, [ecx + 4]; mov ecx, [table + eax*4]; xor eax, eax; mov ax, [ecx + 0x20]; ret (the word, zero-extended). */
+uint32_t CEcoManager::Word20OfIndexedEntry() const
+{
+    return *reinterpret_cast<const uint16_t *>(IndexedEntry() + kEntryWord20);
+}
+
+/* 0x4FBD10 (slot 79, ret 0): mov eax, [ecx + 4]; mov ecx, [table + eax*4]; xor eax, eax; mov al, [ecx + 0x1E]; ret (the byte, zero-extended). */
+uint32_t CEcoManager::Byte1EOfIndexedEntry() const
+{
+    return *(IndexedEntry() + kEntryByte1E);
+}
+
 int32_t CEcoManager::Field4Of(const CEcoEntry *entry)
 {
     return entry->field4;
@@ -302,6 +321,16 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot83(CEcoManager *, const void *object)
 int32_t CC_THISCALL S4R_CEcoManager_Slot84(CEcoManager *, const void *object)
 {
     return CEcoManager::Field3FE5COf(object);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot77(CEcoManager *self)
+{
+    return self->Word20OfIndexedEntry();
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot79(CEcoManager *self)
+{
+    return self->Byte1EOfIndexedEntry();
 }
 
 int32_t CC_THISCALL S4R_CEcoManager_Slot73(CEcoManager *, uint32_t)
