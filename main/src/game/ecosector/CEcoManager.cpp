@@ -616,27 +616,25 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot62(game::ecosector::CEcoManager *self, v
 
 namespace {
 
-/* slot 67: the source's +8 and +4 dwords go into the trace entry; its virtual slot 32 (+0x80) gives the player byte */
+/* the command posts (slots 67 and 68): the source's +8 and +4 dwords go into the trace entry, and its virtual slot 32 (+0x80)
+   gives the player byte */
 const uint32_t kSourceFieldA = 0x8;
 const uint32_t kSourceFieldB = 0x4;
 const uint32_t kSourceEventSlotIndex = 0x80 / 4;
-/* the command type of the event (0x13A9) and the format string of the trace entry (at 0x65E090 in the exe) */
-const unsigned kCommandEventType = 0x13A9;
-const char *const kTraceFormat = reinterpret_cast<const char *>(0x0065E090);
 
 } /* namespace */
 
-/* 0x4FA9A0 (slot 67, stdcall: source, first, second and third; ret 0x10; ecx is not read). Posts a game command:
+/* the body of slots 67 and 68 (stdcall: source, first, second and third; ret 0x10; ecx is not read). Posts a game command:
    1. the sync trace ring (CTraceRing, when it is on) gets an entry {format, source+8, source+4, first, second, third};
    2. the source's virtual slot 32 is called with the source as its only stdcall argument; its byte result is the player;
-   3. a CEvn_Logic of type 0x13A9 is built with wParam = (first & 0xFFFF) << 16 | (second & 0xFFFF), lParam = third and
+   3. a CEvn_Logic of the given type is built with wParam = (first & 0xFFFF) << 16 | (second & 0xFFFF), lParam = third and
       that player, and it goes to the session through CNetGame::Current()->Send.
    The result is always 0. The original's SEH frame guards this call and the send; its state is only -1 and there is no
    catch block, so the frame is not rebuilt. */
-int32_t CEcoManager::Slot67(void *source, uint32_t first, uint32_t second, uint32_t third)
+int32_t CEcoManager::PostCommand(void *source, uint32_t first, uint32_t second, uint32_t third, const char *format, unsigned eventType)
 {
     if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
-        entry->format = kTraceFormat;
+        entry->format = format;
         entry->a = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(source) + kSourceFieldA);
         entry->b = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(source) + kSourceFieldB);
         entry->c = first;
@@ -647,10 +645,22 @@ int32_t CEcoManager::Slot67(void *source, uint32_t first, uint32_t second, uint3
     void *const probe = static_cast<void *const *>(vtable)[kSourceEventSlotIndex];
     const uint8_t player = reinterpret_cast<uint8_t (CC_STDCALL *)(void *)>(probe)(source);
     const unsigned wParam = ((first & 0xFFFFu) << 16) | (second & 0xFFFFu);
-    engine::CEvn_Logic ev(kCommandEventType, wParam, player);
+    engine::CEvn_Logic ev(eventType, wParam, player);
     ev.lParam = third;
     game::net::CNetGame::Current()->Send(&ev);
     return 0;
+}
+
+/* 0x4FA9A0 (slot 67): PostCommand with the format at 0x65E090 and the event type 0x13A9 */
+int32_t CEcoManager::Slot67(void *source, uint32_t first, uint32_t second, uint32_t third)
+{
+    return PostCommand(source, first, second, third, reinterpret_cast<const char *>(0x0065E090), 0x13A9);
+}
+
+/* 0x4FAAB0 (slot 68): PostCommand with the format at 0x65E0F0 and the event type 0x13B7 */
+int32_t CEcoManager::Slot68(void *source, uint32_t first, uint32_t second, uint32_t third)
+{
+    return PostCommand(source, first, second, third, reinterpret_cast<const char *>(0x0065E0F0), 0x13B7);
 }
 
 int32_t CC_THISCALL S4R_CEcoManager_Slot67(game::ecosector::CEcoManager *self, void *source, uint32_t first, uint32_t second, uint32_t third)
@@ -658,6 +668,14 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot67(game::ecosector::CEcoManager *self, v
     (void)self;
     const int32_t result = game::ecosector::CEcoManager::Slot67(source, first, second, third);
     /* the function returns 0, so the thunk keeps its own return (see the checkrets note in SKILL.md) */
+    __asm__ __volatile__("" ::: "memory");
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CEcoManager_Slot68(game::ecosector::CEcoManager *self, void *source, uint32_t first, uint32_t second, uint32_t third)
+{
+    (void)self;
+    const int32_t result = game::ecosector::CEcoManager::Slot68(source, first, second, third);
     __asm__ __volatile__("" ::: "memory");
     return result;
 }
