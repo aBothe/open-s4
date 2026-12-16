@@ -147,6 +147,7 @@
 #include "game/objects/CFerryShip.hpp"
 #include "game/objects/CManakopter.hpp"
 #include "game/objects/CCart.hpp"
+#include "game/objects/CWheeler.hpp"
 #include "game/map/BlockList.hpp"
 #include "game/FlyingEntityBuckets.hpp"
 #include "game/AlertSlots.hpp"
@@ -1909,6 +1910,8 @@ static const hooks::Hook kHooks[] = {
     {0x00461220, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CCart_TakeDamage, "game::simulation::CCart::TakeDamage (slot 8)"},
     {0x00460DF0, {0x56, 0x8B, 0xF1, 0xE8, 0x38}, (void *)S4R_CCart_Step, "game::simulation::CCart::Step (slot 36)"},
     {0x00460C30, {0xA0, 0x02, 0x4C, 0x79, 0x00}, (void *)S4R_CCart_StepAndDraw, "game::simulation::CCart::StepAndDraw (0x460C30)"},
+    {0x0046E5E0, {0xA0, 0x02, 0x4C, 0x79, 0x00}, (void *)S4R_CWheeler_StepAndDraw, "game::simulation::CWheeler::StepAndDraw (slot 5)"},
+    {0x0046DF60, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CWheeler_DeletingDestructor, "game::simulation::CWheeler::DeletingDestructor (slot 2)"},
     {0x00462C00, {0x8B, 0x41, 0x14, 0xF6, 0xC4}, (void *)S4R_CCart_ClearStateFlags, "game::simulation::CCart::ClearStateFlags (slot 44)"},
     {0x00462B60, {0x51, 0x53, 0x56, 0x8B, 0xF1}, (void *)S4R_CCart_UpdateStateFlags, "game::simulation::CCart::UpdateStateFlags (slot 43)"},
     {0x00460D70, {0x51, 0x8A, 0x41, 0x20, 0x8B}, (void *)S4R_CCart_DrawSprite, "game::simulation::CCart::DrawSprite (slot 46)"},
