@@ -2319,6 +2319,8 @@ static const hooks::Hook kHooks[] = {
     {0x00517720, {0x8B, 0x51, 0x10, 0x85, 0xD2}, (void *)S4R_CAITaskForceDerived_PostFlagAtTarget_517720, "CAITaskForceDerived::PostFlagAtTarget (0x517720)"},
     {0x005177A0, {0x8B, 0x49, 0x10, 0x33, 0xC0}, (void *)S4R_CAITaskForceDerived_HeadCell_5177A0, "CAITaskForceDerived::HeadCell (0x5177A0)"},
     {0x005177D0, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CAITaskForceDerived_SubStep_5177D0, "CAITaskForceDerived::SubStep (0x5177D0)"},
+    {0x00517750, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CAITaskForceDerived_Route_517750, "CAITaskForceDerived::Route (0x517750)"},
+    {0x00508D50, {0x83, 0xEC, 0x10, 0x8B, 0x4C}, (void *)S4R_AIMapCell_NearestKind_508D50, "game::ai::AIMapCell::NearestKind (0x508D50)"},
     {0x00516130, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CAITaskForceDerived_SetCurrent_516130, "CAITaskForceDerived::SetCurrent (slot 11 at 0x516130)"},
     {0x00509370, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_AIMapCell_FindUnflaggedOffset_509370, "AIMapCell::FindUnflaggedOffset (0x509370)"},
     {0x0051D150, {0x8B, 0x44, 0x24, 0x10, 0x8B}, (void *)S4R_AIMapCell_SearchTable807724_51D150, "AIMapCell::SearchTable807724 (0x51D150)"},

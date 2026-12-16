@@ -627,8 +627,22 @@ void CC_THISCALL S4R_CAITaskForceDerived_PostFlagAtTarget_517720(void *self, uin
     S4R_AIObjectTable_PostPlaceEvent(id, x, y, flag);
 }
 
-/* 0x517750 (thiscall, one stack argument, ret 4; not rebuilt): the route to a target, its result is the value for slot 11 */
-#define FUN_00517750_Route ((int32_t (CC_THISCALL *)(void *self, int32_t target))0x00517750)
+/* 0x517750 (thiscall, one stack argument, ret 4): the route to a target object (id). -1 when the id is not positive, the first child's
+ * cell value is not positive (0x5177A0), or the target object has no packed position (0x508AB0). Otherwise the nearest cell of that kind
+ * from the target position (0x508D50, ring 15). */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_Route_517750(void *self, int32_t targetId)
+{
+    if (targetId <= 0)
+        return -1;
+    const int32_t kind = static_cast<int32_t>(S4R_CAITaskForceDerived_HeadCell_5177A0(self));
+    if (kind <= 0)
+        return -1;
+    const uint32_t packed = S4R_AIObjectTable_Dword4C_508AB0(static_cast<uint32_t>(targetId));
+    const int32_t result = S4R_AIMapCell_NearestKind_508D50(kind, static_cast<int32_t>(packed & 0xFFFFu), static_cast<int32_t>(packed) >> 16, 0xF);
+    /* not a tail call: a jump at the end would hide this thunk's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return result;
+}
 
 /* 0x5177A0 (thiscall, no arguments, plain ret): the table-B value of the cell of the first child's position; 0 when the child list is
  * empty. The cell is y * stride + x (the stride at 0x7D8948), with the packed position from the object table. */
@@ -663,7 +677,7 @@ void CC_THISCALL S4R_CAITaskForceDerived_SubStep_5177D0(void *self)
     }
     if (headValue == currentValue)
         return;
-    const int32_t route = FUN_00517750_Route(self, count);
+    const int32_t route = S4R_CAITaskForceDerived_Route_517750(self, count);
     /* slot 11 (0x2C): SetCurrent (0x516130) */
     void **vtable = *reinterpret_cast<void ***>(o);
     reinterpret_cast<bool (CC_THISCALL *)(void *, int32_t)>(vtable[11])(self, route);
