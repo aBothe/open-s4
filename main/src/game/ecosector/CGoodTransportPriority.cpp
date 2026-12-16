@@ -2,7 +2,7 @@
  * @file CGoodTransportPriority.cpp
  * @brief CGoodTransportPriority
  * @details
- *   Hooks: the constructor 0x4A5A60, the four tribe tables 0x4A5AE0, 0x4A5C20, 0x4A5D70, 0x4A5ED0, the type id 0x4A5900, the listing of the goods in priority order 0x4A5910 and the change of one good's priority 0x4A5990. Still original: Save (vtable slot 1, 0x4A5700) and the stream reader 0x4A57D0.
+ *   Hooks: the constructor 0x4A5A60, the four tribe tables 0x4A5AE0, 0x4A5C20, 0x4A5D70, 0x4A5ED0, StampValue 0x4A5900, the listing of the goods in priority order 0x4A5910 and the change of one good's priority 0x4A5990. Still original: Save (vtable slot 1, 0x4A5700) and the stream reader 0x4A57D0.
  *   Selftest against the original code: `tools\test\priority_selftest.py`.
  */
 #include "msvc6.h"
@@ -198,7 +198,7 @@ CGoodTransportPriority *CGoodTransportPriority::Construct(Tribe tribe)
 }
 
 /* 0x4A5900 */
-uint32_t CGoodTransportPriority::TypeId() const
+uint32_t CGoodTransportPriority::StampValue() const
 {
     return GAME_VAR(const uint32_t, 0x00650224);
 }
@@ -271,7 +271,7 @@ void CC_THISCALL S4R_CGoodTransportPriority_Vikings(CGoodTransportPriority *self
 void CC_THISCALL S4R_CGoodTransportPriority_Mayans(CGoodTransportPriority *self)  { self->FillMayans(); }
 void CC_THISCALL S4R_CGoodTransportPriority_Trojans(CGoodTransportPriority *self) { self->FillTrojans(); }
 
-uint32_t CC_THISCALL S4R_CGoodTransportPriority_TypeId(const CGoodTransportPriority *self) { return self->TypeId(); }
+uint32_t CC_THISCALL S4R_CGoodTransportPriority_StampValue(const CGoodTransportPriority *self) { return self->StampValue(); }
 
 int CC_THISCALL S4R_CGoodTransportPriority_GoodsByPriority(const CGoodTransportPriority *self, game::simulation::GoodKind *out)
 {

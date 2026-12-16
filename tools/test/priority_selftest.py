@@ -42,7 +42,7 @@ FUNCS = {
     0x48CC50: 'CSupplyKindMap::Construct',
     0x48CC80: 'CSupplyKindMap::Assign',
     0x48CEE0: 'SupplyKindEntry::Construct',
-    0x4A5900: 'CGoodTransportPriority::TypeId',
+    0x4A5900: 'CGoodTransportPriority::StampValue',
     0x4A5910: 'CGoodTransportPriority::GoodsByPriority',
     0x4A5990: 'CGoodTransportPriority::ChangePriority',
     0x4A5A60: 'CGoodTransportPriority::Construct',
@@ -308,12 +308,12 @@ def transport(m):
 
 
 def transport_members(m, seed):
-    """the type id, the listing by priority and the priority changes, on random tables with ties, zeros and 0xFFFF"""
+    """StampValue, the listing by priority and the priority changes, on random tables with ties, zeros and 0xFFFF"""
     rng = random.Random(seed)
     m.scratch = SCRATCH
     obj, out = m.buf(size=0x80), m.buf(size=0x100)
     m.w32(0x650224, 0x1234ABCD + seed)
-    log = [('type id', m.call(0x4A5900, obj))]
+    log = [('stamp value', m.call(0x4A5900, obj))]
     for step in range(400):
         if step % 20 == 0:
             values = rng.choice((

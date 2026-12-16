@@ -18,7 +18,7 @@ public:
     void FillVikings();                /* 0x4A5C20 */
     void FillMayans();                 /* 0x4A5D70 */
     void FillTrojans();                /* 0x4A5ED0 */
-    uint32_t TypeId() const;           /* 0x4A5900, vtable slot 0 */
+    uint32_t StampValue() const;           /* 0x4A5900, vtable slot 0 */
     /* 0x4A5910: writes up to count goods to out, by ascending priority value, leaving out the goods with 0.
        Returns count (the original's eax) */
     int GoodsByPriority(game::simulation::GoodKind *out) const;
@@ -58,7 +58,7 @@ void CC_THISCALL S4R_CGoodTransportPriority_Vikings(game::ecosector::CGoodTransp
 void CC_THISCALL S4R_CGoodTransportPriority_Mayans(game::ecosector::CGoodTransportPriority *self);
 void CC_THISCALL S4R_CGoodTransportPriority_Trojans(game::ecosector::CGoodTransportPriority *self);
 /* 0x4A5900 (thiscall, ret 0), 0x4A5910 (thiscall, ret 4), 0x4A5990 (thiscall, ret 8) */
-uint32_t CC_THISCALL S4R_CGoodTransportPriority_TypeId(const game::ecosector::CGoodTransportPriority *self);
+uint32_t CC_THISCALL S4R_CGoodTransportPriority_StampValue(const game::ecosector::CGoodTransportPriority *self);
 int CC_THISCALL S4R_CGoodTransportPriority_GoodsByPriority(const game::ecosector::CGoodTransportPriority *self, game::simulation::GoodKind *out);
 void CC_THISCALL S4R_CGoodTransportPriority_ChangePriority(game::ecosector::CGoodTransportPriority *self, game::simulation::GoodKind good, int change);
 

@@ -961,7 +961,7 @@ static const hooks::Hook kHooks[] = {
     {0x004A5C20, {0x8B, 0xD1, 0x57, 0xB9, 0x15}, (void *)S4R_CGoodTransportPriority_Vikings, "CGoodTransportPriority::FillVikings"},
     {0x004A5D70, {0x8B, 0xD1, 0x57, 0xB9, 0x15}, (void *)S4R_CGoodTransportPriority_Mayans, "CGoodTransportPriority::FillMayans"},
     {0x004A5ED0, {0x8B, 0xD1, 0x57, 0xB9, 0x15}, (void *)S4R_CGoodTransportPriority_Trojans, "CGoodTransportPriority::FillTrojans"},
-    {0x004A5900, {0xA1, 0x24, 0x02, 0x65, 0x00}, (void *)S4R_CGoodTransportPriority_TypeId, "CGoodTransportPriority::TypeId"},
+    {0x004A5900, {0xA1, 0x24, 0x02, 0x65, 0x00}, (void *)S4R_CGoodTransportPriority_StampValue, "CGoodTransportPriority::StampValue"},
     {0x004A5910, {0x83, 0xEC, 0x08, 0x8B, 0x41}, (void *)S4R_CGoodTransportPriority_GoodsByPriority, "CGoodTransportPriority::GoodsByPriority"},
     {0x004A5990, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CGoodTransportPriority_ChangePriority, "CGoodTransportPriority::ChangePriority"},
     {0x00499C30, {0x83, 0xEC, 0x2C, 0x53, 0x55}, (void *)S4R_CEcoSector_Save, "CEcoSector::Save"},
