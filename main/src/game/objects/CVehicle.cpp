@@ -175,6 +175,63 @@ void game::simulation::CVehicle::DestroyBase()
     ((void (CC_THISCALL *)(void *))(uintptr_t)VEHICLE_BASE_DESTRUCT_ADDR)(this);
 }
 
+/* 0x46AA80 (see CVehicle.hpp): the word at +0x6E, zero-extended */
+unsigned game::simulation::CVehicle::GetFlags6E()
+{
+    return flags6E;
+}
+
+/* 0x46AA90 (see CVehicle.hpp): ORs the low word of the argument into the word at +0x6E; the result is that word */
+unsigned game::simulation::CVehicle::SetFlags6E(unsigned bits)
+{
+    flags6E = (uint16_t)(flags6E | (uint16_t)bits);
+    return flags6E;
+}
+
+/* 0x46AAB0 (see CVehicle.hpp): clears the low word of the argument from the word at +0x6E; the result is that word */
+unsigned game::simulation::CVehicle::ClearFlags6E(unsigned bits)
+{
+    flags6E = (uint16_t)(flags6E & (uint16_t)~bits);
+    return flags6E;
+}
+
+/* 0x46AA00 (see CVehicle.hpp): the kind byte is 0x11 or 0, and the state dword has bit 0x2000000 */
+bool game::simulation::CVehicle::TestKindAndFlag2000000()
+{
+    uint8_t *self = (uint8_t *)this;
+    uint8_t kind = self[VEHICLE_OFF_KIND67];
+    bool kindOk = (kind == 0x11) || (kind == 0);
+    return kindOk && (*(uint32_t *)(self + VEHICLE_OFF_STATE) & 0x2000000u) != 0;
+}
+
+unsigned CC_THISCALL S4R_CVehicle_GetFlags6E(game::simulation::CVehicle *self)
+{
+    unsigned r = self->GetFlags6E();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, unsigned bits)
+{
+    unsigned r = self->SetFlags6E(bits);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+unsigned CC_THISCALL S4R_CVehicle_ClearFlags6E(game::simulation::CVehicle *self, unsigned bits)
+{
+    unsigned r = self->ClearFlags6E(bits);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+bool CC_THISCALL S4R_CVehicle_TestKindAndFlag2000000(game::simulation::CVehicle *self)
+{
+    bool r = self->TestKindAndFlag2000000();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 /* one field of the save record: ' ' value ' ' (the original's esi(' ') around each operator<<) */
 static void VehiclePutField(msvc6::OStream &s, int v) { s << ' ' << v << ' '; }
 static void VehiclePutField(msvc6::OStream &s, unsigned v) { s << ' ' << v << ' '; }

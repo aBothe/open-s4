@@ -135,8 +135,8 @@ public:
        ReleaseIfWork; then SetPending138(0) and RefreshSectorLink. */
     void Notify();
 
-    /* the fields, by the original's offsets; the CVehicle part is inherited (size 0x68, with heading at +0x44) */
-    uint8_t  pad68[0xB0 - 0x68];
+    /* the fields, by the original's offsets; the CVehicle part is inherited (size 0x70, with heading at +0x44 and the flags word at +0x6E) */
+    uint8_t  pad70[0xB0 - 0x70];
     game::garrison::CGarrisonSlotList garrisonSlots; /* +0xB0: the slots (alloc byte, first +0xB4, last +0xB8, end +0xBC) */
     game::garrison::CGarrisonPlanList garrisonPlans; /* +0xC0: the plans (first +0xC4, last +0xC8, end +0xCC) */
     uint8_t  padD0[0xE0 - 0xD0];

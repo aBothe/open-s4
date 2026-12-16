@@ -49,13 +49,31 @@ public:
        word at +0x80 and the opening space of the byte at +0x45. */
     void Write(msvc6::OStream &stream);
 
+    /* 0x46AA80 (thiscall, no arguments; ret 0): virtual slot 21 of the vehicle. The word at +0x6E (the flags Write writes last). */
+    unsigned GetFlags6E();
+
+    /* 0x46AA90 (thiscall, one argument; ret 4): virtual slot 23. ORs the low word of the argument into the word at +0x6E and
+       returns the new word. */
+    unsigned SetFlags6E(unsigned bits);
+
+    /* 0x46AAB0 (thiscall, one argument; ret 4): virtual slot 24. Clears the low word of the argument from the word at +0x6E
+       and returns the new word. */
+    unsigned ClearFlags6E(unsigned bits);
+
+    /* 0x46AA00 (thiscall, no arguments; ret 0): virtual slot 29. True when the kind byte (+0x67) is 0x11 or 0 and the bit
+       0x2000000 of the state dword (+0x14) is set; the name says only what it tests. */
+    bool TestKindAndFlag2000000();
+
     void *typeData;                 /* +0x60: the vehicle type's data; its int at +0x34 is the damage cap (the type struct is not named) */
     uint8_t pad64[0x67 - 0x64];        /* +0x64..+0x66 */
     uint8_t kindByte;                  /* +0x67: the vehicle's state byte (0x11 and 0 are read by 0x46AA00) */
+    uint8_t pad68[0x6E - 0x68];        /* +0x68..+0x6D */
+    uint16_t flags6E;                  /* +0x6E: the flags word, read by GetFlags6E and written by Write */
 };
 
 static_assert(offsetof(CVehicle, typeData) == 0x60, "typeData");
 static_assert(offsetof(CVehicle, kindByte) == 0x67, "kindByte");
+static_assert(offsetof(CVehicle, flags6E) == 0x6E, "flags6E");
 
 }
 
@@ -65,5 +83,9 @@ int CC_THISCALL S4R_CVehicle_HealthFrame(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_AdvanceMotion(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_DestroyBase(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_Write(game::simulation::CVehicle *self, msvc6::OStream *stream);
+unsigned CC_THISCALL S4R_CVehicle_GetFlags6E(game::simulation::CVehicle *self);
+unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, unsigned bits);
+unsigned CC_THISCALL S4R_CVehicle_ClearFlags6E(game::simulation::CVehicle *self, unsigned bits);
+bool CC_THISCALL S4R_CVehicle_TestKindAndFlag2000000(game::simulation::CVehicle *self);
 
 #endif
