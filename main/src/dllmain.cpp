@@ -2686,6 +2686,8 @@ static const hooks::Hook kHooks[] = {
     {0x004252A0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CProductionBuildingRole_ScalarDeleting, "CProductionBuildingRole::ScalarDeleting"},
     {0x004252C0, {0x51, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CProductionBuildingRole_Destruct, "CProductionBuildingRole::Destruct", true},
     {0x00425370, {0xB8, 0x0A, 0x00, 0x00, 0x00}, (void *)S4R_CMilitaryBuildingRole_Kind, "CMilitaryBuildingRole::Kind"},
+    {0x00425340, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CMilitaryBuildingRole_Slot13, "CMilitaryBuildingRole::Slot13 (slot 13; 0x425340; shared with CCastleRole)"},
+    {0x00425350, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CMilitaryBuildingRole_Slot14, "CMilitaryBuildingRole::Slot14 (slot 14; 0x425350; shared with CCastleRole)"},
     {0x00425380, {0xA1, 0xE4, 0x91, 0x62, 0x00}, (void *)S4R_CMilitaryBuildingRole_TypeId, "CMilitaryBuildingRole::TypeId"},
     {0x00425390, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CMilitaryBuildingRole_ScalarDeleting, "CMilitaryBuildingRole::ScalarDeleting"},
     {0x004253B0, {0x51, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CMilitaryBuildingRole_ReleaseBuffers, "CMilitaryBuildingRole::ReleaseBuffers", true},

@@ -37,6 +37,14 @@ public:
        (see TypeEntryOf in the .cpp) */
     void SetEntry(game::simulation::ObjectBase *obj);
 
+    /* 0x425340 (thiscall, one argument, ret 4): virtual slot 13, shared with CCastleRole. Returns 0; the argument is not read.
+       The name is a guess from the slot. */
+    int32_t Slot13(int32_t unused);
+
+    /* 0x425350 (thiscall, one argument, ret 4): virtual slot 14, shared with CCastleRole. Returns 0; the argument is not read.
+       The name is a guess from the slot. */
+    int32_t Slot14(int32_t unused);
+
     /* the fields after the IBuildingRole part (its size is 0x178) */
     void    *typeEntry;      /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
     uint8_t  count;          /* +0x17C: a counter of the building (its meaning is not known; the dump prints it) */
@@ -79,5 +87,7 @@ void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseBuffers(game::roles::buildings
 int CC_THISCALL S4R_CMilitaryBuildingRole_TypeId(game::roles::buildings::CMilitaryBuildingRole *self);
 int CC_THISCALL S4R_CMilitaryBuildingRole_Kind(game::roles::buildings::CMilitaryBuildingRole *self);
 void CC_THISCALL S4R_CMilitaryBuildingRole_SetEntry(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj);
+int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot13(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
+int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot14(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 
 #endif

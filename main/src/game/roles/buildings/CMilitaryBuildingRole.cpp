@@ -66,6 +66,20 @@ void CMilitaryBuildingRole::SetEntry(game::simulation::ObjectBase *obj)
     typeEntry = BuildingTypeEntryOf(obj);
 }
 
+/* 0x425340 (thiscall, one argument; ret 4; slot 13): returns 0. The argument is not read. */
+int32_t CMilitaryBuildingRole::Slot13(int32_t unused)
+{
+    (void)unused;
+    return 0;
+}
+
+/* 0x425350 (thiscall, one argument; ret 4; slot 14): returns 0. The argument is not read. */
+int32_t CMilitaryBuildingRole::Slot14(int32_t unused)
+{
+    (void)unused;
+    return 0;
+}
+
 }
 }
 }
@@ -103,4 +117,18 @@ CC_THISCALL void S4R_CMilitaryBuildingRole_SetEntry(game::roles::buildings::CMil
 {
     self->SetEntry(obj);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL int32_t S4R_CMilitaryBuildingRole_Slot13(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused)
+{
+    auto result = self->Slot13(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL int32_t S4R_CMilitaryBuildingRole_Slot14(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused)
+{
+    auto result = self->Slot14(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
