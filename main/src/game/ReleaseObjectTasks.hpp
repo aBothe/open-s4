@@ -11,9 +11,13 @@
 #include "msvc6.h"
 
 namespace game::simulation {
+class MovingEntity;
+}
 
-void ReleaseObjectTasks(void *self);
+namespace game::simulation {
+
+void ReleaseObjectTasks(MovingEntity *self);
 
 }
 
-CC_THISCALL void S4R_ReleaseObjectTasks(void *self);
+CC_THISCALL void S4R_ReleaseObjectTasks(game::simulation::MovingEntity *self);

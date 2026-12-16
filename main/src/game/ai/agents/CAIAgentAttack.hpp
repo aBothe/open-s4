@@ -9,6 +9,10 @@
 #define S4R_CAIAGENTATTACK_HPP
 
 #include "msvc6.h"
+
+namespace game::ai::taskforce {
+class CAITaskForce;
+}
 #include "game/ai/agents/CAIAgent.hpp"
 
 namespace io::stream {
@@ -89,7 +93,7 @@ uint8_t CC_THISCALL S4R_CAIAgentAttack_CheckTarget(game::ai::agents::CAIAgentAtt
 int32_t CC_THISCALL S4R_CAIAgentAttack_CountMode3Nodes(game::ai::agents::CAIAgentAttack *self);                           /* 0x503CF0 (ret 0) */
 void CC_THISCALL S4R_CAIAgentAttack_RemoveNodesOfMode(game::ai::agents::CAIAgentAttack *self, uint32_t mode);             /* 0x503D50 (ret 4) */
 int32_t CC_THISCALL S4R_CAIAgentAttack_NotifyMode3Nodes(game::ai::agents::CAIAgentAttack *self);                          /* 0x503DB0 (ret 0) */
-uint8_t CC_STDCALL S4R_CAIAgentAttack_FindNodeNear(void *node, uint32_t range, int32_t *out);                     /* 0x503E60 (stdcall, ret 0xC) */
+uint8_t CC_STDCALL S4R_CAIAgentAttack_FindNodeNear(game::ai::taskforce::CAITaskForce *node, uint32_t range, int32_t *out);                     /* 0x503E60 (stdcall, ret 0xC) */
 int32_t CC_THISCALL S4R_CAIAgentAttack_ProcessNodes(game::ai::agents::CAIAgentAttack *self);                              /* 0x503EE0 (ret 0) */
 
 #endif

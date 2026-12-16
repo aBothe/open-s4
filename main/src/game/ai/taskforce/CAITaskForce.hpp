@@ -62,7 +62,7 @@ public:
     uint32_t objectDword;            /* +0x40: the object dword read by 0x5149D0 */
     uint32_t flagsStamp;             /* +0x44: the AI clock (0x7D8950) at the last SetObjectFlags (0x514C50) */
     uint32_t stateStamp;             /* +0x48: the AI clock (0x7D8950) at the last change of state */
-    uint8_t unknown4C[4];            /* +0x4C: not known */
+    uint32_t waitTime;               /* +0x4C: the game tick the Dark Tribe's gardeners (0x504F40) wait for (the time, or the time + 12 * distance) */
     int32_t position50;              /* +0x50: the current position, packed (x << 16 | y); SetCurrent (0x516130) stores it; the derived, squad and manakopter families read it */
 
     /* 0x514720 (thiscall, ret 0): the destructor body: stores the vtable, unlinks the partner, removes the task force
@@ -140,10 +140,18 @@ static_assert(offsetof(CAITaskForce, flags) == 0x38, "CAITaskForce::flags");
 static_assert(offsetof(CAITaskForce, objectId) == 0x3C, "CAITaskForce::objectId");
 static_assert(offsetof(CAITaskForce, objectDword) == 0x40, "CAITaskForce::objectDword");
 static_assert(offsetof(CAITaskForce, stateStamp) == 0x48, "CAITaskForce::stateStamp");
-static_assert(offsetof(CAITaskForce, unknown4C) == 0x4C, "CAITaskForce::unknown4C");
+static_assert(offsetof(CAITaskForce, flagsStamp) == 0x44, "CAITaskForce::flagsStamp");
+static_assert(offsetof(CAITaskForce, waitTime) == 0x4C, "CAITaskForce::waitTime");
 static_assert(offsetof(CAITaskForce, position50) == 0x50, "CAITaskForce::position50");
 
 } /* namespace game::ai::taskforce */
+
+/* virtual calls on a task force by slot: slot 2 is the scalar destructor, slot 4 gives a key, slot 8 is the order */
+#define AI_NODE_KEY(node, arg)  ((uint32_t (CC_THISCALL *)(void *, uint32_t))VFUNC((node), 4))((node), (arg))
+#define AI_NODE_ORDER(node, a, b, c) \
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))VFUNC((node), 8))((node), (a), (b), (c))
+#define AI_NODE_SLOT2(node, arg) \
+    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC((node), 2))((node), (arg))
 
 /* hook entry points (CAITaskForce.cpp) */
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForce_ScalarDtor(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x514700 (slot 2, ret 4) */

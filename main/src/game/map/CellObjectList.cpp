@@ -44,43 +44,41 @@ void *ListForCell(uint32_t cell, uint32_t &count)
 }
 
 /* 0x41A690 (thiscall; ret 8) */
-void AddToCellList(void *self, uint32_t ignored, uint32_t cell)
+void AddToCellList(game::simulation::ObjectBase *self, uint32_t ignored, uint32_t cell)
 {
     (void)ignored;
-    uint8_t *obj = static_cast<uint8_t *>(self);
     if (cell == 0)
-        cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(self));
+        cell = self->CellIndex();
 
     uint32_t count = 0;
     void *table = ListForCell(cell, count);
     if (table == nullptr)
         return;
-    const uint32_t id = *reinterpret_cast<uint16_t *>(obj + 0x08);
+    const uint32_t id = self->id;
     const uint32_t index = CallSlot15(self, id);
     CellListInsertHead(table, index, id);
 }
 
 /* 0x41A6F0 (thiscall; ret 8) */
-void RemoveFromCellList(void *self, uint32_t ignored, uint32_t cell)
+void RemoveFromCellList(game::simulation::ObjectBase *self, uint32_t ignored, uint32_t cell)
 {
     (void)ignored;
-    uint8_t *obj = static_cast<uint8_t *>(self);
     if (cell == 0)
-        cell = S4R_ObjectBase_CellIndex(reinterpret_cast<game::simulation::ObjectBase *>(self));
+        cell = self->CellIndex();
 
     uint32_t count = 0;
     void *table = ListForCell(cell, count);
     if (table == nullptr)
         return;
-    const uint32_t id = *reinterpret_cast<uint16_t *>(obj + 0x08);
+    const uint32_t id = self->id;
     const uint32_t index = CallSlot15(self, id);
     CellListRemove(table, index, id);
 }
 
 /* 0x41AA50 (thiscall; ret 4) */
-void RemoveIfListed(void *self, uint32_t cell)
+void RemoveIfListed(game::simulation::ObjectBase *self, uint32_t cell)
 {
-    const uint32_t field14 = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(self) + 0x14);
+    const uint32_t field14 = static_cast<uint32_t>(self->field14);
     if ((field14 & 0x40u) != 0)
         RemoveFromCellList(self, 0xFFFFFFFFu, cell);
 }
@@ -129,19 +127,19 @@ void CellListRemove(void *table, uint32_t index, uint32_t id)
 
 }
 
-CC_THISCALL void S4R_AddToCellList(void *self, uint32_t ignored, uint32_t cell)
+CC_THISCALL void S4R_AddToCellList(game::simulation::ObjectBase *self, uint32_t ignored, uint32_t cell)
 {
     game::map::AddToCellList(self, ignored, cell);
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_RemoveFromCellList(void *self, uint32_t ignored, uint32_t cell)
+CC_THISCALL void S4R_RemoveFromCellList(game::simulation::ObjectBase *self, uint32_t ignored, uint32_t cell)
 {
     game::map::RemoveFromCellList(self, ignored, cell);
     S4R_NO_TAIL_JUMP();
 }
 
-CC_THISCALL void S4R_RemoveIfListed(void *self, uint32_t cell)
+CC_THISCALL void S4R_RemoveIfListed(game::simulation::ObjectBase *self, uint32_t cell)
 {
     game::map::RemoveIfListed(self, cell);
     S4R_NO_TAIL_JUMP();

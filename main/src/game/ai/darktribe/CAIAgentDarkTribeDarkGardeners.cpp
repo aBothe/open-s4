@@ -14,7 +14,7 @@
  * The tick (0x504F40, ret 8; arg1 is the game time T, arg2 is not read) walks the owner's list at +0xDC (the gardeners). A node
  * with no count gets slot 2 with 1. Otherwise its position is read (0x514A30; the result is not used). The node is eligible when
  * its flag 0x4000000 is clear, its waitTime (+0x4C) is not zero and waitTime + 1000 is above T, and the flags' 0xFF0 part is
- * 0x50. An eligible node waits when waitTime + 250 or lastTime + 250 is above T. The others go to the "reset" path: the flag
+ * 0x50. An eligible node waits when waitTime + 250 or flagsStamp + 250 is above T. The others go to the "reset" path: the flag
  * 0x4000000 is cleared, waitTime is set to T, and the owner's object at +0x414 is asked for a value (slot 3). Eligible nodes
  * use the node's id (0x3C): its position x (low word) and y (high word) go to 0x5093F0 (range 10); when that gives zero, the
  * object's slot 2 is asked for the id's value, and when that is not above zero the reset path runs. The order (slot 8) is
@@ -27,12 +27,12 @@
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeDarkGardeners.hpp"
-#include "game/ai/SAIOwnerNode.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::darktribe::CAIAgentDarkTribeDarkGardeners;
-using game::ai::SAIOwnerNode;
+using game::ai::taskforce::CAITaskForce;
 
 namespace game::ai::darktribe {
 
@@ -40,7 +40,7 @@ namespace game::ai::darktribe {
 #define AI_DT_GARDENERS_FLAG_WAIT   0x4000000   /* the node's flag 0x4000000 (cleared by the reset path) */
 #define AI_DT_GARDENERS_KIND        0x50        /* the flags' 0xFF0 part an eligible node has */
 #define AI_DT_GARDENERS_WAIT_BASE   1000        /* the wait of a node: waitTime + 1000 must not be above T */
-#define AI_DT_GARDENERS_WAIT_STEP   250         /* the eligible node: waitTime + 250 and lastTime + 250 must not be above T */
+#define AI_DT_GARDENERS_WAIT_STEP   250         /* the eligible node: waitTime + 250 and flagsStamp + 250 must not be above T */
 #define AI_DT_GARDENERS_DIST_LIMIT  5           /* a distance above 5 moves waitTime */
 #define AI_DT_GARDENERS_DIST_STEP   12         /* waitTime = T + 12 * distance */
 #define AI_DT_GARDENERS_RANGE       10          /* the range of 0x5093F0 */
@@ -74,7 +74,7 @@ static uint32_t GardenersValueOfObject(void *obj)
 /* the reset path (0x50507F): the flag 0x4000000 is cleared, waitTime is the time, and the object's value (slot 3) gives the
    order when it is above zero: the value's low word and high word go through 0x5093F0 and the distance to the node's position
    (the 0x514A30 pair pa, pb) moves waitTime. The order is (5, value, 0). */
-static void GardenersReset(SAIOwnerNode *node, void *owner, uint32_t time, const game::map::CellCoord &at)
+static void GardenersReset(CAITaskForce *node, void *owner, uint32_t time, const game::map::CellCoord &at)
 {
     node->flags = node->flags & ~AI_DT_GARDENERS_FLAG_WAIT;
     node->waitTime = time;
@@ -95,16 +95,16 @@ uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t arg2)
 {
     (void)arg2;
     void *owner = this->owner;
-    SAIOwnerNode *node = *reinterpret_cast<SAIOwnerNode **>(static_cast<uint8_t *>(owner) + AI_OWNER_LIST_GARDENERS);
+    CAITaskForce *node = *reinterpret_cast<CAITaskForce **>(static_cast<uint8_t *>(owner) + AI_OWNER_LIST_GARDENERS);
     while (node != nullptr) {
-        SAIOwnerNode *next = node->next;
-        if (node->active <= 0) {
+        CAITaskForce *next = node->listNext;
+        if (node->childCount <= 0) {
             AI_NODE_SLOT2(node, 1);
             node = next;
             continue;
         }
         game::map::CellCoord at = {0, 0};
-        S4R_CAITaskForce_FirstMemberPosition(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(node), &at.x, reinterpret_cast<int32_t *>(&at.y));   /* the result is not used by the original */
+        S4R_CAITaskForce_FirstMemberPosition(node, &at.x, reinterpret_cast<int32_t *>(&at.y));   /* the result is not used by the original */
 
         bool eligible = !(node->flags & AI_DT_GARDENERS_FLAG_WAIT) && node->waitTime != 0 &&
                         (node->waitTime + AI_DT_GARDENERS_WAIT_BASE) > time &&
@@ -114,12 +114,12 @@ uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t arg2)
             node = next;
             continue;
         }
-        if (node->waitTime + AI_DT_GARDENERS_WAIT_STEP > time || node->lastTime + AI_DT_GARDENERS_WAIT_STEP > time) {
+        if (node->waitTime + AI_DT_GARDENERS_WAIT_STEP > time || node->flagsStamp + AI_DT_GARDENERS_WAIT_STEP > time) {
             node = next;
             continue;
         }
 
-        uint32_t id = node->id;
+        uint32_t id = node->objectId;
         game::map::CellCoord idPos = game::map::CellCoord::FromPacked(id);
         if (FUN_005093F0_Unpack(&idPos.x, &idPos.y, AI_DT_GARDENERS_RANGE) != 0) {
             AI_NODE_ORDER(node, AI_DT_GARDENERS_ORDER_KIND, static_cast<uint32_t>(static_cast<int>(idPos.Packed())), 0);

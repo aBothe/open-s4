@@ -2,7 +2,7 @@
    mission agent of a player's AI. It is a sub-object of the owner (the player's AI object at +0x214 of the owner, built
    inline by the owner's constructor at 0x50CA5D, original, with the name "global suicide"), so its size is not asserted.
    Its owner (+0x24) is the player's AI object. Its tick (slot 1, 0x506A00, rebuilt) reads the owner's target record at
-   +0x23C (SAIGlobalSuicideTarget in CAIAgentGlobalSuicideMission.cpp) and calls its slot 8; the nested search FindTarget
+   +0x23C (a CAITaskForce) and calls its slot 8; the nested search FindTarget
    (0x506930) is rebuilt too. Its Load (slot 3) and Save (slot 4) write only the base's part and the tags (no fields of its
    own). Namespace game::ai. */
 #ifndef S4R_CAIAGENTGLOBALSUICIDEMISSION_HPP

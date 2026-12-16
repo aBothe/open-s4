@@ -6,17 +6,21 @@
 
 #include "msvc6.h"
 
+namespace game::simulation {
+class ObjectBase;
+}
+
 namespace game::map {
 
 /* 0x41A690 (thiscall, two stack arguments: an ignored value and the cell; ret 8). A cell of 0 is the object's own cell (CellIndex).
    When the cell's record has a nonzero high word, the object is put at the head of the list chosen by that count. */
-void AddToCellList(void *self, uint32_t ignored, uint32_t cell);
+void AddToCellList(game::simulation::ObjectBase *self, uint32_t ignored, uint32_t cell);
 
 /* 0x41A6F0 (thiscall, two stack arguments; ret 8): the same lookup as AddToCellList, but the object is removed from that list. */
-void RemoveFromCellList(void *self, uint32_t ignored, uint32_t cell);
+void RemoveFromCellList(game::simulation::ObjectBase *self, uint32_t ignored, uint32_t cell);
 
 /* 0x41AA50 (thiscall, one stack argument: the cell; ret 4): RemoveFromCellList(self, -1, cell) when field14 bit 0x40 is set. */
-void RemoveIfListed(void *self, uint32_t cell);
+void RemoveIfListed(game::simulation::ObjectBase *self, uint32_t cell);
 
 /* 0x49A9C0 (thiscall on the list table, two stack arguments: index, id; ret 8): puts the object at the head of table[index] and sets bit 0x40. */
 void CellListInsertHead(void *table, uint32_t index, uint32_t id);
@@ -27,8 +31,8 @@ void CellListRemove(void *table, uint32_t index, uint32_t id);
 
 }
 
-CC_THISCALL void S4R_AddToCellList(void *self, uint32_t ignored, uint32_t cell);
-CC_THISCALL void S4R_RemoveFromCellList(void *self, uint32_t ignored, uint32_t cell);
-CC_THISCALL void S4R_RemoveIfListed(void *self, uint32_t cell);
+CC_THISCALL void S4R_AddToCellList(game::simulation::ObjectBase *self, uint32_t ignored, uint32_t cell);
+CC_THISCALL void S4R_RemoveFromCellList(game::simulation::ObjectBase *self, uint32_t ignored, uint32_t cell);
+CC_THISCALL void S4R_RemoveIfListed(game::simulation::ObjectBase *self, uint32_t cell);
 CC_THISCALL void S4R_CellListInsertHead(void *table, uint32_t index, uint32_t id);
 CC_THISCALL void S4R_CellListRemove(void *table, uint32_t index, uint32_t id);

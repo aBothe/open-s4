@@ -3,22 +3,21 @@
 #include "s4.h"
 #include "game/map/MapCellRelease.hpp"
 #include "game/movement/CWalking.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game::map {
 
 /* 0x526040 (cdecl, one argument; ret 0) */
-void ReleaseMapCell(void *object)
+void ReleaseMapCell(simulation::ObjectBase *object)
 {
-    uint8_t *o = static_cast<uint8_t *>(object);
-    if (*reinterpret_cast<uint16_t *>(o + 0x1C) == 0xFFFF)
+    if (static_cast<uint16_t>(object->field1C) == 0xFFFF)
         return;
-    const uint32_t cell = *reinterpret_cast<uint32_t *>(o + 0x18);
-    S4R_CWalking_Unregister(reinterpret_cast<game::movement::CWalking *>(object), static_cast<int>(cell));
+    S4R_CWalking_Unregister(reinterpret_cast<game::movement::CWalking *>(object), static_cast<int>(object->pos));
 }
 
 }
 
-void CC_CDECL S4R_ReleaseMapCell(void *object)
+void CC_CDECL S4R_ReleaseMapCell(game::simulation::ObjectBase *object)
 {
     game::map::ReleaseMapCell(object);
 }

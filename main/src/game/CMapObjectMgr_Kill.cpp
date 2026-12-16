@@ -11,6 +11,7 @@
 #include "game/CMapObjectMgr.hpp"
 #include "game/CObjectList.hpp"
 #include "game/CSelection.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 
 namespace game::simulation {
@@ -20,9 +21,9 @@ using Record16 = msvc6::DequeRecord<uint16_t>;
 /* 0x476070 (thiscall, two stack arguments; ret 8) */
 void CMapObjectMgr::Kill(uint32_t id, int attacker)
 {
-    uint8_t *o = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
-    uint32_t kind = o[0xA];
-    uint32_t type = *(uint16_t *)(o + 0xC);
+    ObjectBase *o = CObjectList::Instance()[id];
+    uint32_t kind = static_cast<uint8_t>(o->kind);
+    uint32_t type = o->word0C;
 
     /* the trace entry (the sync trace ring): id, kind, type word, attacker */
     util::STraceEntry *e = util::CTraceRing::Instance().Next();
@@ -34,25 +35,24 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
         e->d = (unsigned)attacker;
     }
 
-    uint32_t *flags4 = (uint32_t *)(o + 4);
-    if (*flags4 & 0x20000000)
+    if (o->serial & 0x20000000)
         return;
-    *flags4 |= 0x20000000;
+    o->serial |= 0x20000000;
 
-    uint32_t v = *(uint32_t *)(o + 0x14);
+    uint32_t v = static_cast<uint32_t>(o->field14);
     if (v & 0x1000000)
         v |= 0x100000;
     else
         v &= 0xFFEFFFFF;
-    *(uint32_t *)(o + 0x14) = v;
+    o->field14 = static_cast<int>(v);
     v = (v & 0xFCFFFFFF) | 0x4000000;
-    *(uint32_t *)(o + 0x14) = v;
+    o->field14 = static_cast<int>(v);
 
-    if (*(uint32_t *)(o + 0x1C) != 0xFFFF)
+    if (o->field1C != 0xFFFF)
         map::ReleaseMapCell(o);
 
-    if (*(uint32_t *)(o + 0x14) & 0x600)
-        S4R_CSelection_RemoveId(reinterpret_cast<game::CSelection *>(0x00794B98), *(uint16_t *)(o + 8));
+    if (o->field14 & 0x600)
+        S4R_CSelection_RemoveId(reinterpret_cast<game::CSelection *>(0x00794B98), o->id);
 
     /* the object's virtual slot 21 ([edx+0x54]): when it reports true, the event manager's slot 7 ([eax+0x1c]) with id */
     if (((int (CC_THISCALL *)(void *))VFUNC(static_cast<void *>(o), 21))(o)) {
@@ -61,7 +61,7 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
     }
 
     if (attacker > 0) {
-        uint32_t ownerNibble = (uint32_t)(*(uint8_t *)(o + 0x20) >> 4);
+        uint32_t ownerNibble = (uint32_t)(o->byte20 >> 4);
         if (kind == 1) {
             CStatistic::Instance().CountKindTable1(attacker, (int)type);
             CStatistic::Instance().CountKindTable2((int)ownerNibble, (int)type);
@@ -71,11 +71,11 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
         }
     }
 
-    void *owned = *(void **)(o + 0x10);
+    void *owned = reinterpret_cast<void *>(o->field10);
     if (owned) {
         game::ReleaseOwnedMembers(owned);
         msvc6::DequeFree(owned);
-        *(void **)(o + 0x10) = nullptr;
+        o->field10 = 0;
     }
 
     /* the object's virtual slot 4 ([eax+0x10]) */

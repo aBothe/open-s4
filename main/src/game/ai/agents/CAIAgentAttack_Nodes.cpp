@@ -13,7 +13,7 @@
  * (BUGS.md 111); the callers use the original through FUN_00503B00_AssignAttackers (AIConstants.hpp).
  *
  * The owner's lists: the owner (agent+0x24) has its node lists at owner+0x5C (the base of the iterators: bucket 2, the
- * list head at owner+0xCC, chained by +0x24; SAIOwnerIterator.hpp). The nodes are SAIOwnerNode (SAIOwnerNode.hpp).
+ * list head at owner+0xCC, chained by +0x24; SAIOwnerIterator.hpp). The nodes are CAITaskForce.
  * The original functions that stay original: 0x514FC0 and 0x514FE0 (the iterator, in SAIOwnerIterator.hpp), 0x513E90
  * (remove a node from the owner's list: the owner is this, the node the argument), 0x514A30 (the packed position of a
  * node by its id word), 0x51DA40 (the search of objects near a position with a mask).
@@ -23,12 +23,12 @@
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/SAIOwnerIterator.hpp"
-#include "game/ai/SAIOwnerNode.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::agents::CAIAgentAttack;
 using game::ai::SAIOwnerIterator;
-using game::ai::SAIOwnerNode;
+using game::ai::taskforce::CAITaskForce;
 
 /* the original's functions called here (see the header comment) */
 #define FUN_00513E90_RemoveNode  ((void (CC_THISCALL *)(void *owner, void *node))0x00513E90)
@@ -46,11 +46,6 @@ using game::ai::SAIOwnerNode;
 #define AI_FIND_RANGE            0x20     /* the search range of FindNodeNear */
 
 /* a field of an object at a byte offset (the owner is not a rebuilt type) */
-template <typename T>
-static T &NodesField(void *base, uint32_t offset)
-{
-    return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
-}
 
 /* the owner's list iterator (the base is owner + 0x5C, the bucket is 2) */
 static void BeginOwnerList(SAIOwnerIterator *it, void *owner)
@@ -59,7 +54,7 @@ static void BeginOwnerList(SAIOwnerIterator *it, void *owner)
 }
 
 /* the node is taken out of the owner's list (0x513E90, this = the owner) */
-static void RemoveOwnerNode(void *owner, SAIOwnerNode *node)
+static void RemoveOwnerNode(void *owner, CAITaskForce *node)
 {
     FUN_00513E90_RemoveNode(owner, node);
 }
@@ -78,7 +73,7 @@ int32_t CAIAgentAttack::CountMode3Nodes()
                 return count;
         }
         ++count;
-        if (it.cur->kind37 == AI_NODE_KIND_DRAWN)
+        if (it.cur->state == AI_NODE_KIND_DRAWN)
             return -1;
     }
     return count;
@@ -143,14 +138,14 @@ int32_t CC_THISCALL S4R_CAIAgentAttack_NotifyMode3Nodes(CAIAgentAttack *self)
    the mask of the node's flags nibble (0x807724 + (flags & 0xF) * 4). When it finds one, the out value is its id. Returns
    whether the out value is above 0. The original never reads the range argument (the caller pushes 0x20): the search
    always runs with AI_FIND_RANGE, and the argument is ignored. */
-uint8_t CC_STDCALL S4R_CAIAgentAttack_FindNodeNear(void *node, uint32_t range, int32_t *out)
+uint8_t CC_STDCALL S4R_CAIAgentAttack_FindNodeNear(game::ai::taskforce::CAITaskForce *node, uint32_t range, int32_t *out)
 {
     (void)range;
     *out = 0;
     game::map::CellCoord at = {0, 0};
-    if (!S4R_CAITaskForce_FirstMemberPosition(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(node), &at.x, reinterpret_cast<int32_t *>(&at.y)))
+    if (!S4R_CAITaskForce_FirstMemberPosition(node, &at.x, reinterpret_cast<int32_t *>(&at.y)))
         return 0;
-    uint32_t mask = AI_SEARCH_MASK_TABLE[NodesField<uint32_t>(node, 0x38) & 0xF];
+    uint32_t mask = AI_SEARCH_MASK_TABLE[node->flags & 0xF];
     int32_t found[2] = {0, 0};
     if (S4R_AIMapCell_NearestSameCount_51DA40(found, static_cast<int32_t>(at.x), static_cast<int32_t>(at.y), AI_FIND_RANGE, mask))
         *out = found[0];
@@ -179,7 +174,7 @@ int32_t CAIAgentAttack::ProcessNodes()
         if (!more)
             return handled;
 
-        SAIOwnerNode *node = it.cur;
+        CAITaskForce *node = it.cur;
         int32_t key = static_cast<int32_t>(AI_NODE_KEY(node, AI_NODE_KEY_ARG));
         if (key <= 0) {
             RemoveOwnerNode(owner, node);
@@ -188,10 +183,10 @@ int32_t CAIAgentAttack::ProcessNodes()
 
         ++handled;
         game::map::CellCoord at = {0, 0};
-        S4R_CAITaskForce_FirstMemberPosition(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(node), &at.x, reinterpret_cast<int32_t *>(&at.y));
-        if (node->kind37 == AI_NODE_KIND_DRAWN) {
+        S4R_CAITaskForce_FirstMemberPosition(node, &at.x, reinterpret_cast<int32_t *>(&at.y));
+        if (node->state == AI_NODE_KIND_DRAWN) {
             uint32_t draw = AIRandom().Next() & 0x7F;
-            if (draw + node->lastTime + AI_NODE_DRAW_BASE >= now)
+            if (draw + node->flagsStamp + AI_NODE_DRAW_BASE >= now)
                 continue;
         }
 
@@ -204,9 +199,9 @@ int32_t CAIAgentAttack::ProcessNodes()
             continue;
         }
         bool notified = (node->flags & AI_NODE_MODE_MASK) == AI_NODE_MODE_MODE4 &&
-                        node->id == static_cast<uint32_t>(target) &&
+                        node->objectId == static_cast<uint32_t>(target) &&
                         (node->flags & AI_NODE_FLAG_NOTIFIED) == 0 &&
-                        now < node->lastTime + AI_NODE_NOTIFY_WAIT;
+                        now < node->flagsStamp + AI_NODE_NOTIFY_WAIT;
         if (!notified)
             AI_NODE_ORDER(node, AI_NODE_ORDER_NOTIFY, static_cast<uint32_t>(target), 0);
     }

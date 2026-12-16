@@ -22,7 +22,7 @@
  * + 1), a new node from the bucket 2 gets the two assignments (0x510D90); otherwise the type-2 node with the smallest count gets
  * them. Unless the player's flag bit 30 is set, the two link passes run (LinkNodes slots 6 and 7), then each node of the list
  * with no link (+0x2C clear) draws once (the generator's bits 16..24 are masked with 0x1FF; the draw is taken before the time test),
- * and when lastTime + 0x1F4 + draw is not above T, the node's position (0x514A30) is assigned (0x511B50 with 15 and 50) and the
+ * and when flagsStamp + 0x1F4 + draw is not above T, the node's position (0x514A30) is assigned (0x511B50 with 15 and 50) and the
  * node is ordered (slot 8) with (1, packed position, 0).
  * The owner-side calls are kept (see AIConstants.hpp). Namespace game::ai.
  */
@@ -32,12 +32,12 @@
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeSquadManager.hpp"
-#include "game/ai/SAIOwnerNode.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::darktribe::CAIAgentDarkTribeSquadManager;
-using game::ai::SAIOwnerNode;
+using game::ai::taskforce::CAITaskForce;
 
 namespace game::ai::darktribe {
 
@@ -54,7 +54,7 @@ namespace game::ai::darktribe {
 #define AI_DT_SQUAD_LINK_FLAG   0x20000000                      /* node flag +0x38: the node is not used by AttachMembers */
 #define AI_DT_SQUAD_RECORD_BIT  0x40000000                      /* the player's slot flag: the squad manager does nothing */
 #define AI_DT_SQUAD_DRAW_MASK   0x1FF                           /* the draw of a node: bits 16 to 24 of the seed */
-#define AI_DT_SQUAD_DRAW_BASE   0x1F4                           /* 500: added to the node's lastTime with the draw */
+#define AI_DT_SQUAD_DRAW_BASE   0x1F4                           /* 500: added to the node's flagsStamp with the draw */
 #define AI_DT_SQUAD_MINCOUNT    0x10000                         /* the start of the minimum search */
 
 /* the object iterator of MarkObjects (0x50BBC0 fills it: kind at +0, the current object at +4, the player at +8; the
@@ -101,34 +101,34 @@ void CAIAgentDarkTribeSquadManager::AttachMembers(uint32_t slot, uint32_t typeAr
     uint32_t index = AI_DT_SQUAD_TYPE_TABLE[typeArg];
     FUN_00510710_Set(owner, index);
     void *slotObj = SquadManagerField<void *>(owner, AI_DT_SQUAD_OWNER_SLOT + 4 * slot);
-    SAIOwnerNode *node = SquadManagerField<SAIOwnerNode *>(owner, AI_DT_SQUAD_OWNER_CHAIN + 4 * index);
+    CAITaskForce *node = SquadManagerField<CAITaskForce *>(owner, AI_DT_SQUAD_OWNER_CHAIN + 4 * index);
     uint8_t *entry = SquadManagerField<uint8_t *>(slotObj, 0x10);
 
     while (node != nullptr && entry != nullptr) {
         bool matched = false;
         while (node != nullptr) {
-            if (node->type == typeArg && node->active < static_cast<int32_t>(limit) && !(node->flags & AI_DT_SQUAD_LINK_FLAG)) {
+            if (static_cast<uint32_t>(node->subtype) == typeArg && node->childCount < static_cast<int32_t>(limit) && !(node->flags & AI_DT_SQUAD_LINK_FLAG)) {
                 matched = true;
                 break;
             }
-            node = node->next;
+            node = node->listNext;
         }
         if (!matched)
             break;
         uint8_t *nextEntry = SquadManagerField<uint8_t *>(entry, 0x10);
-        S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(node), SquadManagerField<uint16_t>(entry, 0), 0);
+        S4R_CAITaskForce_AddCandidate(node, SquadManagerField<uint16_t>(entry, 0), 0);
         entry = nextEntry;
     }
 
     /* the rest: the node is the one the search stopped at (null when the chain ran out) */
     if (entry == nullptr)
         return;
-    SAIOwnerNode *cur = node;
+    CAITaskForce *cur = node;
     do {
         uint8_t *nextEntry = SquadManagerField<uint8_t *>(entry, 0x10);
-        if (cur == nullptr || cur->active >= static_cast<int32_t>(limit))
-            cur = static_cast<SAIOwnerNode *>(FUN_00514CD0_Bucket(static_cast<uint8_t *>(owner) + AI_DT_SQUAD_OWNER_BUCKETS, typeArg));
-        S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(cur), SquadManagerField<uint16_t>(entry, 0), 0);
+        if (cur == nullptr || cur->childCount >= static_cast<int32_t>(limit))
+            cur = static_cast<CAITaskForce *>(FUN_00514CD0_Bucket(static_cast<uint8_t *>(owner) + AI_DT_SQUAD_OWNER_BUCKETS, typeArg));
+        S4R_CAITaskForce_AddCandidate(cur, SquadManagerField<uint16_t>(entry, 0), 0);
         entry = nextEntry;
     } while (entry != nullptr);
 }
@@ -140,13 +140,13 @@ void CAIAgentDarkTribeSquadManager::AttachMembers(uint32_t slot, uint32_t typeAr
 void CAIAgentDarkTribeSquadManager::LinkNodes(uint32_t slot)
 {
     void *owner = this->owner;
-    SAIOwnerNode *chain = SquadManagerField<SAIOwnerNode *>(owner, AI_DT_SQUAD_OWNER_CHAIN + 4 * slot);
-    SAIOwnerNode *list = SquadManagerField<SAIOwnerNode *>(owner, AI_DT_SQUAD_OWNER_LIST);
+    CAITaskForce *chain = SquadManagerField<CAITaskForce *>(owner, AI_DT_SQUAD_OWNER_CHAIN + 4 * slot);
+    CAITaskForce *list = SquadManagerField<CAITaskForce *>(owner, AI_DT_SQUAD_OWNER_LIST);
     for (;;) {
-        while (chain != nullptr && (chain->squadLink != nullptr || (chain->flags & AI_DT_SQUAD_LINK_FLAG)))
-            chain = chain->next;
-        while (list != nullptr && list->squadLink != nullptr)
-            list = list->next;
+        while (chain != nullptr && (chain->partner != nullptr || (chain->flags & AI_DT_SQUAD_LINK_FLAG)))
+            chain = chain->listNext;
+        while (list != nullptr && list->partner != nullptr)
+            list = list->listNext;
         if (list == nullptr || chain == nullptr)
             return;
         FUN_00514970_Link(list, chain);
@@ -209,19 +209,19 @@ uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
     AttachMembers(9, 0xD, 1);
     FUN_00510710_Set(owner, 2);
 
-    SAIOwnerNode *best = nullptr;
+    CAITaskForce *best = nullptr;
     int32_t c = SquadManagerField<int32_t>(SquadManagerField<void *>(owner, AI_DT_SQUAD_OWNER_COUNT_B), 0x0C) +
                 SquadManagerField<int32_t>(SquadManagerField<void *>(owner, AI_DT_SQUAD_OWNER_COUNT_A), 0x0C);
     if (c > 0) {
         /* the node list: n counts the nodes, and the minimum over the type-2 nodes gives the best one */
-        SAIOwnerNode *node = SquadManagerField<SAIOwnerNode *>(owner, AI_DT_SQUAD_OWNER_LIST);
+        CAITaskForce *node = SquadManagerField<CAITaskForce *>(owner, AI_DT_SQUAD_OWNER_LIST);
         uint32_t n = 0;
         int32_t minCount = AI_DT_SQUAD_MINCOUNT;
-        for (; node != nullptr; node = node->next) {
+        for (; node != nullptr; node = node->listNext) {
             n += 1;
-            if (node->type == 2) {
-                if (node->active < minCount) {
-                    minCount = node->active;
+            if (node->subtype == 2) {
+                if (node->childCount < minCount) {
+                    minCount = node->childCount;
                     best = node;
                 }
             }
@@ -251,14 +251,14 @@ uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
     LinkNodes(6);
     LinkNodes(7);
 
-    SAIOwnerNode *node = SquadManagerField<SAIOwnerNode *>(owner, AI_DT_SQUAD_OWNER_LIST);
+    CAITaskForce *node = SquadManagerField<CAITaskForce *>(owner, AI_DT_SQUAD_OWNER_LIST);
     while (node != nullptr) {
-        SAIOwnerNode *next = node->next;
-        if (node->squadLink == nullptr) {
+        CAITaskForce *next = node->listNext;
+        if (node->partner == nullptr) {
             uint32_t d = AIDrawBits(AI_DT_SQUAD_DRAW_MASK);
-            if (static_cast<uint32_t>(node->lastTime + AI_DT_SQUAD_DRAW_BASE + d) <= time) {
+            if (static_cast<uint32_t>(node->flagsStamp + AI_DT_SQUAD_DRAW_BASE + d) <= time) {
                 game::map::CellCoord at = {0, 0};
-                if (S4R_CAITaskForce_FirstMemberPosition(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(node), &at.x, reinterpret_cast<int32_t *>(&at.y))) {
+                if (S4R_CAITaskForce_FirstMemberPosition(node, &at.x, reinterpret_cast<int32_t *>(&at.y))) {
                     if (FUN_00511B50_Assign(owner, &at.x, &at.y, 15, 50)) {
                         uint32_t packed = static_cast<uint32_t>(static_cast<int>(at.Packed()));
                         AI_NODE_ORDER(node, 1, packed, 0);

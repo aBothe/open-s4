@@ -14,7 +14,7 @@
  * constructor (0x50CA5D, original).
  *
  * The owner-side calls stay original (the FUN_ macros below). The owner is the player's AI object, read by offset; the
- * sub-object at owner+0x23C (a target record, SAIGlobalSuicideTarget) has its own vtable, and its slot 8 is called.
+ * sub-object at owner+0x23C (a target record, CAITaskForce) has its own vtable, and its slot 8 is called.
  */
 #include "s4.h"
 #include "game/map/MapPosition.hpp"
@@ -41,32 +41,14 @@ using game::ai::agents::CAIAgentGlobalSuicideMission;
 /* AI_OWNER_PLAYER_INDEX (0x0C, the player index: the table index of AI_SEARCH_MASK_TABLE) and AI_SEARCH_MASK_TABLE
    (0x807724, a dword per player: the search's mask, the second argument of 0x51DA40) are in AIConstants.hpp */
 #define AI_OWNER_TARGET_COUNT    0x248   /* the count of the mission (the tick does nothing when it is not positive) */
-#define AI_OWNER_TARGET          0x23C   /* the target record (SAIGlobalSuicideTarget) */
+#define AI_OWNER_TARGET          0x23C   /* the target record (CAITaskForce) */
 
 
 /* the original's functions called by the rebuilt code (not rebuilt; the stack order of the call is the order here) */
 #define FUN_005149F0_Flag        ((uint8_t (CC_THISCALL *)(void *obj, uint32_t arg))0x005149F0)
 
-namespace game::ai::agents {
-/* the target record at the owner's +0x23C (not an agent): its vtable (slot 8 is called by the tick), the flags word at +0x38
-   (masked with 0xFF0 and tested for 0x40, bit 0x4000000 too), the target id at +0x3C and the time of the last change at +0x44.
-   The rest is not read by the rebuilt code. */
-struct SAIGlobalSuicideTarget {
-    const void     *vtable;          /* +0x00 */
-    uint8_t         reserved04[0x34];/* +0x04 to +0x37: not read here */
-    uint32_t        flags;           /* +0x38 */
-    uint32_t        id;              /* +0x3C */
-    uint32_t        reserved40;      /* +0x40: not read here */
-    uint32_t        lastTime;        /* +0x44: the time of the last change (the call waits 1000 ticks after it) */
-};
-}
-
-static_assert(offsetof(game::ai::agents::SAIGlobalSuicideTarget, vtable) == 0x00, "SAIGlobalSuicideTarget layout");
-static_assert(offsetof(game::ai::agents::SAIGlobalSuicideTarget, flags) == 0x38, "SAIGlobalSuicideTarget layout");
-static_assert(offsetof(game::ai::agents::SAIGlobalSuicideTarget, id) == 0x3C, "SAIGlobalSuicideTarget layout");
-static_assert(offsetof(game::ai::agents::SAIGlobalSuicideTarget, lastTime) == 0x44, "SAIGlobalSuicideTarget layout");
-
-using game::ai::agents::SAIGlobalSuicideTarget;
+/* the target record at the owner's +0x23C is a task force: slot 8 is the order, flagsStamp the time of the last change */
+using game::ai::taskforce::CAITaskForce;
 
 /* a field of an object at a byte offset (the owner is not a rebuilt type) */
 template <typename T>
@@ -154,11 +136,11 @@ uint32_t CC_CDECL S4R_CAIAgentGlobalSuicideMission_FindTarget(uint32_t flag, uin
 
 /* part of 0x506A00 (at 0x506B5A to 0x506B93): the found candidate's record is told (slot 8, arguments 4, the candidate, 0)
    unless the record already holds this candidate with the flag 0x40, no bit 0x4000000, and the time is less than its
-   lastTime + 1000 (then nothing is sent). */
-static void S4R_CAIAgentGlobalSuicideMission_NotifyTarget(SAIGlobalSuicideTarget *target, uint32_t now, uint32_t found)
+   flagsStamp + 1000 (then nothing is sent). */
+static void S4R_CAIAgentGlobalSuicideMission_NotifyTarget(CAITaskForce *target, uint32_t now, uint32_t found)
 {
-    bool skip = (target->flags & 0xFF0) == 0x40 && target->id == found && !(target->flags & 0x4000000) &&
-                now < target->lastTime + 0x3E8;
+    bool skip = (target->flags & 0xFF0) == 0x40 && target->objectId == found && !(target->flags & 0x4000000) &&
+                now < target->flagsStamp + 0x3E8;
     if (!skip)
         AI_CALL_SLOT8(target, 4, found, 0);
 }
@@ -172,7 +154,7 @@ namespace game::ai::agents {
    - otherwise the search 0x51DA40 (the mask is the player's dword in 0x807724) may replace the candidate when its
      distance is less than the limit minus 10 (the limit is 0x4000, or the distance of the candidate found above);
    - when the candidate is still not 0 (signed), the record's vtable slot 8 is called (4, id, 0) unless the record matches
-     the candidate with the flag 0x40, has no bit 0x4000000 and the time is less than its lastTime + 1000 (then no call);
+     the candidate with the flag 0x40, has no bit 0x4000000 and the time is less than its flagsStamp + 1000 (then no call);
    - with no candidate, the position's packed value is given to the vtable slot 8 (1, packed, 0) instead.
    The flag byte of the original (set to 0, then read when the candidate came from the first test) is 0 in every run, so the
    result is 0 on that path and (value | 0x200) otherwise. */
@@ -185,9 +167,9 @@ uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
     if (static_cast<int32_t>(AIField<uint32_t>(owner, AI_OWNER_TARGET_COUNT)) <= 0)
         return packedValue | 1;
 
-    SAIGlobalSuicideTarget *target = reinterpret_cast<SAIGlobalSuicideTarget *>(owner + AI_OWNER_TARGET);
+    CAITaskForce *target = reinterpret_cast<CAITaskForce *>(owner + AI_OWNER_TARGET);
     game::map::CellCoord at = {0, 0};
-    S4R_CAITaskForce_FirstMemberPosition(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(target), &at.x, reinterpret_cast<int32_t *>(&at.y));
+    S4R_CAITaskForce_FirstMemberPosition(target, &at.x, reinterpret_cast<int32_t *>(&at.y));
     const int32_t x = static_cast<int32_t>(at.x);
     const int32_t y = static_cast<int32_t>(at.y);
     const game::map::CellIndex cell = game::map::GridIndex(x, y);
@@ -197,7 +179,7 @@ uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
     int32_t limit = 0x4000;
     bool skipSearch = false;
     if ((target->flags & 0xFF0) == 0x40 && FUN_005149F0_Flag(target, 1)) {
-        found = target->id;
+        found = target->objectId;
         if (S4R_AIObjectTable_KindNibbleFlagged(found, 0xC)) {
             uint32_t packed = S4R_AIObjectTable_Dword4C_508AB0(found);
             int32_t dist = S4R_AIMapCell_Distance_5080A0(static_cast<int32_t>(packed & 0xFFFF) - x, (static_cast<int32_t>(packed) >> 16) - y);

@@ -31,11 +31,11 @@
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
 #include "game/ai/SAIOwnerIterator.hpp"
-#include "game/ai/SAIOwnerNode.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::darktribe::CAIAgentDarkTribeAttack;
 using game::ai::SAIOwnerIterator;
-using game::ai::SAIOwnerNode;
+using game::ai::taskforce::CAITaskForce;
 
 namespace game::ai::darktribe {
 
@@ -274,10 +274,10 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
     SAIOwnerIterator it;
     it.Begin(static_cast<uint8_t *>(owner) + AI_OWNER_LIST_BASE, AI_DT_ATTACK_ORDER_BUCKET);
     while (it.Next()) {
-        SAIOwnerNode *node = it.cur;
+        CAITaskForce *node = it.cur;
         if ((node->flags & 0xFF0) == AI_DT_ATTACK_ORDER_ALL_MODE_A) {
             AI_NODE_ORDER(node, AI_DT_ATTACK_ORDER_FINISHED, 0, 0);
-            SAIOwnerNode *link = static_cast<SAIOwnerNode *>(node->squadLink);
+            CAITaskForce *link = node->partner;
             if (link != nullptr) {
                 FUN_00514760_Set(link, 2);
                 AI_NODE_ORDER(link, AI_DT_ATTACK_ORDER_LINK_SIX, 0, 0);

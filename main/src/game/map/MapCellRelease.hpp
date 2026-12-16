@@ -5,11 +5,15 @@
 
 #include "msvc6.h"
 
+namespace game::simulation {
+class ObjectBase;
+}
+
 namespace game::map {
 
 /* 0x526040 */
-void ReleaseMapCell(void *object);
+void ReleaseMapCell(simulation::ObjectBase *object);
 
 }
 
-void CC_CDECL S4R_ReleaseMapCell(void *object);
+void CC_CDECL S4R_ReleaseMapCell(game::simulation::ObjectBase *object);

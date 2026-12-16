@@ -16,7 +16,7 @@
  * and p = player+0x0C. Its five SAISquadList objects are at owner+0x108 (list A), +0x294 (B), +0x420 (C), +0x5AC (D) and
  * +0x738 (E). The stack SAISquadTable (count at +0x00, 48 entries of 20 bytes) gets the id (word), the flags (bit 0 from
  * SetFlag, bit 1 when an order is given), a, b, c and d (the node or object the tick stores for the entry). The node chain
- * is owner+0xCC (SAIOwnerNode: type +0x08, active +0x0C, flags +0x38, id +0x3C, next +0x24). The sums are named after their
+ * is owner+0xCC (CAITaskForce: type +0x08, active +0x0C, flags +0x38, id +0x3C, next +0x24). The sums are named after their
  * use: sumK2..sumK5 (the keys 2 to 5 of the registered nodes, slot 4), nCand (registered nodes), nUnder (the nodes below
  * lim, and then the draw 1..4), deficit (the sum of lim - active), nZeroK5 (key 5 not above 0). lim = [0x7D2918] *
  * owner+0xA0 + [0x7D2908]. c28, c2C, c30, c34 are the +0xC counts of the objects at owner+0x28, +0x2C, +0x30 and +0x34;
@@ -42,7 +42,9 @@
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/agents/CAIAgentSquads.hpp"
-#include "game/ai/SAIOwnerNode.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
+
+using game::ai::taskforce::CAITaskForce;
 #include "game/ai/entities/CAIEntityInfoTower.hpp"
 #include "game/ai/agents/SAISquadList.hpp"
 #include "game/ai/agents/SAISquadTable.hpp"
@@ -169,38 +171,38 @@ void CAIAgentSquads::AttachMembers(uint32_t slot, uint32_t typeArg, uint32_t lim
     FUN_00510710_Set(owner, index);
     owner = this->owner;
     void *slotObj = SquadsField<void *>(owner, AI_SQUADS_OWNER_SLOTS + 4 * slot);
-    void *node = SquadsField<void *>(owner, AI_SQUADS_OWNER_CHAINS + 4 * index);
+    CAITaskForce *node = SquadsField<CAITaskForce *>(owner, AI_SQUADS_OWNER_CHAINS + 4 * index);
     void *entry = SquadsField<void *>(slotObj, 0x10);
 
     while (node != nullptr && entry != nullptr) {
         bool matched = false;
         while (node != nullptr) {
-            if (SquadsField<uint32_t>(node, 0x08) == typeArg &&
-                SquadsField<int32_t>(node, 0x0C) < static_cast<int32_t>(limit)) {
-                void *link = SquadsField<void *>(node, 0x2C);
-                if (link == nullptr || SquadsField<uint32_t>(link, 0x08) == 5) {
+            if (static_cast<uint32_t>(node->subtype) == typeArg &&
+                node->childCount < static_cast<int32_t>(limit)) {
+                CAITaskForce *link = node->partner;
+                if (link == nullptr || static_cast<uint32_t>(link->subtype) == 5) {
                     matched = true;
                     break;
                 }
             }
-            node = SquadsField<void *>(node, 0x24);
+            node = node->listNext;
         }
         if (!matched)
             break;
         void *nextEntry = SquadsField<void *>(entry, 0x10);
-        S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(node), SquadsField<uint16_t>(entry, 0), 0);
+        S4R_CAITaskForce_AddCandidate(node, SquadsField<uint16_t>(entry, 0), 0);
         entry = nextEntry;
     }
 
     /* the rest of the entries: node is null here (the chain ran out) */
     if (entry == nullptr)
         return;
-    void *cur = node;
+    CAITaskForce *cur = node;
     do {
         void *nextEntry = SquadsField<void *>(entry, 0x10);
-        if (cur == nullptr || SquadsField<int32_t>(cur, 0x0C) >= static_cast<int32_t>(limit))
-            cur = FUN_00514CD0_Bucket(static_cast<uint8_t *>(owner) + AI_SQUADS_OWNER_BUCKETS, typeArg);
-        S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(cur), SquadsField<uint16_t>(entry, 0), 0);
+        if (cur == nullptr || cur->childCount >= static_cast<int32_t>(limit))
+            cur = static_cast<CAITaskForce *>(FUN_00514CD0_Bucket(static_cast<uint8_t *>(owner) + AI_SQUADS_OWNER_BUCKETS, typeArg));
+        S4R_CAITaskForce_AddCandidate(cur, SquadsField<uint16_t>(entry, 0), 0);
         entry = nextEntry;
     } while (entry != nullptr);
 }
@@ -218,15 +220,15 @@ namespace game::ai::agents {
 void CAIAgentSquads::LinkNodes(uint32_t slot)
 {
     void *owner = this->owner;
-    void *node = SquadsField<void *>(owner, AI_SQUADS_OWNER_CHAINS + 4 * slot);
-    void *head = SquadsField<void *>(owner, AI_SQUADS_OWNER_NODES);
+    CAITaskForce *node = SquadsField<CAITaskForce *>(owner, AI_SQUADS_OWNER_CHAINS + 4 * slot);
+    CAITaskForce *head = SquadsField<CAITaskForce *>(owner, AI_SQUADS_OWNER_NODES);
     for (;;) {
-        while (node != nullptr && SquadsField<void *>(node, 0x2C) != nullptr)
-            node = SquadsField<void *>(node, 0x24);
+        while (node != nullptr && node->partner != nullptr)
+            node = node->listNext;
         if (head != nullptr) {
             while (head != nullptr &&
-                   !(SquadsField<uint32_t>(head, 0x08) == 5 && SquadsField<void *>(head, 0x2C) == nullptr))
-                head = SquadsField<void *>(head, 0x24);
+                   !(static_cast<uint32_t>(head->subtype) == 5 && head->partner == nullptr))
+                head = head->listNext;
         }
         if (node == nullptr || head == nullptr)
             return;
@@ -286,23 +288,23 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
                                        static_cast<uint32_t>(AI_SQUADS_LIMIT_ADD));
     int32_t nCand = 0;
     int32_t maxAct = 0;
-    void *maxNode = nullptr;
+    CAITaskForce *maxNode = nullptr;
     int32_t nUnder = 0;
     int32_t deficit = 0;
     int32_t sumK2 = 0, sumK3 = 0, sumK4 = 0, sumK5 = 0;
     int32_t nZeroK5 = 0;
 
-    void *node = SquadsField<void *>(owner, AI_SQUADS_OWNER_NODES);
+    CAITaskForce *node = SquadsField<CAITaskForce *>(owner, AI_SQUADS_OWNER_NODES);
     while (node != nullptr) {
-        void *next = SquadsField<void *>(node, 0x24);
-        if (SquadsField<uint32_t>(node, 0x08) == 5) {
-            int32_t act = SquadsField<int32_t>(node, 0x0C);
+        CAITaskForce *next = node->listNext;
+        if (static_cast<uint32_t>(node->subtype) == 5) {
+            int32_t act = node->childCount;
             if (act <= 0) {
                 AI_NODE_SLOT2(node, 1);
             } else {
                 int32_t idx = -1;
-                uint32_t flags = SquadsField<uint32_t>(node, 0x38);
-                uint32_t id = SquadsField<uint32_t>(node, 0x3C);
+                uint32_t flags = node->flags;
+                uint32_t id = node->objectId;
                 if ((flags & 0x1000) && static_cast<int32_t>(id) > 0)
                     idx = S4R_SAISquadTable_SetFlag(&table, id, 1);
                 if (idx < 0) {
@@ -374,7 +376,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
        order 2 from the bucket object, its flag bit 1, the deficit grows by lim, nUnder grows, and its d is the bucket */
     int32_t cap = (a0 == 0 && S > 0 && lim > S) ? S : lim;
     if (S - deficit >= cap && unflagCount > 0) {
-        void *bucket = FUN_00514CD0_Bucket(static_cast<uint8_t *>(owner) + AI_SQUADS_OWNER_BUCKETS, 5);
+        CAITaskForce *bucket = static_cast<CAITaskForce *>(FUN_00514CD0_Bucket(static_cast<uint8_t *>(owner) + AI_SQUADS_OWNER_BUCKETS, 5));
         int32_t idx = S4R_SAISquadTable_FirstUnflagged(&table, 0);
         uint32_t id = table.entry[idx].id;
         AI_NODE_ORDER(bucket, 2, id, 0);
@@ -398,12 +400,12 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
         if (q > 0) {
             if (q > AI_SQUADS_PICK_CAP)
                 q = AI_SQUADS_PICK_CAP;
-            void *n2 = SquadsField<void *>(owner, AI_SQUADS_OWNER_NODES);
+            CAITaskForce *n2 = SquadsField<CAITaskForce *>(owner, AI_SQUADS_OWNER_NODES);
             while (n2 != nullptr) {
-                void *nxt = SquadsField<void *>(n2, 0x24);
-                if (SquadsField<uint32_t>(n2, 0x08) == 5 && SquadsField<int32_t>(n2, 0x0C) < limit2) {
-                    uint32_t flags = SquadsField<uint32_t>(n2, 0x38);
-                    uint32_t id2 = (flags & 0x1000) ? SquadsField<uint32_t>(n2, 0x3C) : 0;
+                CAITaskForce *nxt = n2->listNext;
+                if (static_cast<uint32_t>(n2->subtype) == 5 && n2->childCount < limit2) {
+                    uint32_t flags = n2->flags;
+                    uint32_t id2 = (flags & 0x1000) ? n2->objectId : 0;
                     game::simulation::ObjectBase *obj2 = game::simulation::CObjectList::Instance()[id2];
                     uint32_t v = static_cast<uint32_t>(static_cast<int>(obj2->pos));
                     FUN_00510E90_Assign(owner, n2, v, static_cast<uint32_t>(q));
@@ -442,10 +444,10 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
             const SAISquadTableEntry &e = table.entry[i];
             if ((e.flags & 3) == 0 || e.d == nullptr)
                 continue;
-            void *nd = e.d;
-            if (SquadsField<uint8_t>(nd, 0x37) != 4)
+            CAITaskForce *nd = e.d;
+            if (nd->state != 4)
                 continue;
-            uint32_t t = SquadsField<uint32_t>(nd, 0x48) - AI_GAME_TICK;
+            uint32_t t = nd->stateStamp - AI_GAME_TICK;
             if (t <= 0x4B)
                 continue;
             const uint32_t draw = AIRandom().Next();
@@ -481,15 +483,15 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
     /* the order: both picks valid and different; pick1's node is not of kind 2, nor of kind 4 before its time (when
        there are no flagged entries with c above 0); pick2's c is at least twice pick1's */
     if (pick1 >= 0 && pick2 >= 0 && pick1 != pick2) {
-        void *pickNode = table.entry[pick1].d;
+        CAITaskForce *pickNode = table.entry[pick1].d;
         if (pickNode != nullptr) {
             bool allowed = true;
             if (bothCount <= 0) {
-                uint32_t kind = SquadsField<uint8_t>(pickNode, 0x37);
+                uint32_t kind = pickNode->state;
                 if (kind == 2) {
                     allowed = false;
                 } else if (kind == 4) {
-                    uint32_t t2 = SquadsField<uint32_t>(pickNode, 0x48) + 0x4B;
+                    uint32_t t2 = pickNode->stateStamp + 0x4B;
                     if (!(t2 < AI_GAME_TICK))
                         allowed = false;
                 }
