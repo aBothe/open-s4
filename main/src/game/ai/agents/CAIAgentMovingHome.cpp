@@ -88,18 +88,18 @@ uint32_t CAIAgentMovingHome::Tick(uint32_t arg1, uint32_t arg2)
                 /* the owner's position (+0xF8 and +0xFC) and the cell's high word */
                 const uint32_t ownerPacked = (owner.posY << 16) + owner.posX;
                 const uint32_t cellValue = game::ai::MapCellRecordHigh(PackedCell(game::map::MapPosition(static_cast<int>(ownerPacked))));
-                /* the chain at +0x14 of the entry: each node's id (a word at +0) and the next node (+0xC) */
-                uint8_t *node = entry->childTail;
-                uint8_t *mismatch = nullptr;
+                /* the members of the task force, from the tail */
+                game::ai::taskforce::CAITaskForceMember *node = entry->childTail;
+                game::ai::taskforce::CAITaskForceMember *mismatch = nullptr;
                 while (node != nullptr) {
-                    const uint32_t id = MHField<uint16_t>(node, 0);
+                    const uint32_t id = node->id;
                     const uint32_t nodeValue =
                         game::ai::MapCellRecordHigh(PackedCell(game::ai::ObjectPackedPosition(id)));
                     if (nodeValue != cellValue) {
                         mismatch = node;
                         break;
                     }
-                    node = MHField<uint8_t *>(node, 0xC);
+                    node = node->prev;
                 }
                 if (mismatch == nullptr) {
                     FUN_00514760_EntryState(entry, 5);

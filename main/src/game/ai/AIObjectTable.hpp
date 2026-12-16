@@ -6,6 +6,7 @@
 
 #include "msvc6.h"
 #include "game/map/MapPosition.hpp"
+#include "game/ai/taskforce/CAITaskForceMember.hpp"
 
 namespace game::ai {
 /* 0x5082C0: the word at +0xC of the object with the given id (its kind, as the callers read it) */
@@ -45,7 +46,8 @@ bool ObjectFlag24Or25AndSerial(uint32_t id, uint32_t serial);
 void PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag);
 /* 0x508400 (cdecl, the id and the flag, ret 0): with flag bit 0 and no field10 yet, and field14 bit 24 or 25, a new 0x18-byte
    record (the word id at +0) becomes field10 and is returned; otherwise field10 is returned (null for no object) */
-void *AttachRecord(uint32_t id, uint32_t flag);}
+taskforce::CAITaskForceMember *AttachRecord(uint32_t id, uint32_t flag);
+}
 
 /* hook entry point (cdecl; the rebuilt code of AIObjectTable.cpp) */
 uint32_t CC_CDECL S4R_AIObjectTable_WordC(uint32_t id);            /* 0x5082C0 */
@@ -63,7 +65,7 @@ void CC_CDECL S4R_AIObjectTable_SetField14Bits(uint32_t id, uint32_t bits);   /*
 void CC_CDECL S4R_AIObjectTable_ClearField14Bits(uint32_t id, uint32_t bits); /* 0x5083E0 */
 bool CC_CDECL S4R_AIObjectTable_Flag24Or25AndSerial(uint32_t id, uint32_t serial); /* 0x508330 */
 void CC_CDECL S4R_AIObjectTable_PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag); /* 0x5085F0 */
-void *CC_CDECL S4R_AIObjectTable_AttachRecord(uint32_t id, uint32_t flag); /* 0x508400 */
+game::ai::taskforce::CAITaskForceMember *CC_CDECL S4R_AIObjectTable_AttachRecord(uint32_t id, uint32_t flag); /* 0x508400 */
 
 uint32_t CC_CDECL S4R_AIObjectTable_Dword4C_508AB0(uint32_t id);  /* 0x508AB0 */
 #endif

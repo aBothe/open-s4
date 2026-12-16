@@ -59,9 +59,9 @@ void CAITaskForceDerived::TimedRetarget() {
 
     /* the candidate loop over the child list: each member is an object id (a word at its start); its position goes to 0x51D380,
        the member's kind test is slot 12 (the mask and the buffer), and slot 13 is asked with the answer, the position and 0 */
-    uint8_t *child = childHead;
+    CAITaskForceMember *child = childHead;
     while (child != nullptr) {
-        const uint32_t id = *reinterpret_cast<const uint16_t *>(child);
+        const uint32_t id = child->id;
         const uint32_t nibble = flags & 0xF;
         uint8_t *object = *reinterpret_cast<uint8_t *const *>(kObjectTable + 4 * id);
         const uint32_t packed = *reinterpret_cast<const uint32_t *>(object + kObjectPosition);
@@ -84,7 +84,7 @@ void CAITaskForceDerived::TimedRetarget() {
                 return;
             }
         }
-        child = *reinterpret_cast<uint8_t *const *>(child + AI_TF_CHILD_NEXT_OFF);
+        child = child->next;
     }
 
     /* no candidate */

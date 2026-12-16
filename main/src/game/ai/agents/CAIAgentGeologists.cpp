@@ -51,16 +51,6 @@ constexpr uint32_t kCellDyTable = 0x0066E6ED;
 /* boundary calls: the originals, with their conventions (thiscall with ecx = the object; the stack arguments as the listing) */
 
 /* the game's map stride (the cell index is y * stride + x) and the game time */
-uint8_t *Ptr(uint8_t *base, uint32_t offset)
-{
-    return *reinterpret_cast<uint8_t **>(base + offset);
-}
-
-uint32_t Dword(const uint8_t *base, uint32_t offset)
-{
-    return *reinterpret_cast<const uint32_t *>(base + offset);
-}
-
 } /* namespace */
 
 namespace game::ai::agents {
@@ -116,9 +106,9 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
     game::ai::taskforce::CAITaskForce &candidates = owner.geologists.TaskForce();
 
     /* pass 1: the list's nodes of kind 0x31 */
-    for (uint8_t *node = list->childHead; node != nullptr;) {
-        uint8_t *next = Ptr(node, 0x10);
-        uint32_t id = *reinterpret_cast<uint16_t *>(node);
+    for (game::ai::taskforce::CAITaskForceMember *node = list->childHead; node != nullptr;) {
+        game::ai::taskforce::CAITaskForceMember *next = node->next;
+        uint32_t id = node->id;
         if (game::ai::ObjectWordC(id) == 0x31) {
             S4R_CAITaskForce_RemoveCandidate(list, id);
             S4R_CAITaskForce_AddCandidate(&candidates, id, 0);
@@ -130,7 +120,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
         return 0x80;
 
     /* pass 2: the candidates */
-    uint8_t *node = candidates.childHead;
+    game::ai::taskforce::CAITaskForceMember *node = candidates.childHead;
     const uint32_t time = GAME_VAR(uint32_t, 0x007D8950);
     int32_t        used = 0;
     const uint32_t playerValue = owner.PlayerIndex();
@@ -138,8 +128,8 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
     const uint32_t stride = game::map::CellStride();
 
     while (node != nullptr && used < 10) {
-        uint32_t id = *reinterpret_cast<uint16_t *>(node);
-        uint32_t stamp = Dword(node, 4);
+        uint32_t id = node->id;
+        uint32_t stamp = node->stamp;
 
         bool skip = false;
         if (stamp + 0x1F4 > time) {
@@ -148,7 +138,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
         }
 
         if (!skip) {
-            *reinterpret_cast<uint32_t *>(node + 4) = time;
+            node->stamp = time;
             const game::map::MapPosition position = game::ai::ObjectPackedPosition(id);
             GeoRecord rec = {};
             FillRecord(&rec, static_cast<uint32_t>(static_cast<int>(position)), 0xC, 0x32);
@@ -201,7 +191,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
             if (created)
                 ++used;
         }
-        node = Ptr(node, 0x10);
+        node = node->next;
     }
     return 0;
 }

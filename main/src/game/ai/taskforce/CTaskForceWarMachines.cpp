@@ -56,7 +56,7 @@ void CTaskForceWarMachines::RunStates() {
             if (childHead == nullptr) {
                 return;
             }
-            const uint32_t value = FUN_00508960_MemberValue(*reinterpret_cast<const uint16_t *>(childHead));
+            const uint32_t value = FUN_00508960_MemberValue(childHead->id);
             if (static_cast<int32_t>(value) >= 0x40) {
                 return;
             }

@@ -1,7 +1,7 @@
 /* game/ai/CAIAgentIntruderCombat.hpp - CAIAgentIntruderCombat (RTTI name, vtable 0x5F5D58): the intruder combat agent of a
    player's AI. Its constructor (0x505A60, rebuilt) is called by the player's AI constructor (0x512650, original) with the
    name "intruder combat"; its owner (+0x24) is that player's AI object. Its tick (slot 1, 0x505AB0) walks the owner's
-   intruder entries (+0x978) and its slot list (+0x964); the helpers 0x505BE0, 0x505C70 and 0x505CA0 are rebuilt too
+   intruder task force (+0x964); the helpers 0x505BE0, 0x505C70 and 0x505CA0 are rebuilt too
    (CAIAgentIntruderCombat.cpp). Load and Save are the base's (slots 3 and 4). Namespace game::ai. */
 #ifndef S4R_CAIAGENTINTRUDERCOMBAT_HPP
 #define S4R_CAIAGENTINTRUDERCOMBAT_HPP

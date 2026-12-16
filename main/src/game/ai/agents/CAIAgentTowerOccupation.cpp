@@ -15,15 +15,14 @@
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/agents/CAIAgentTowerOccupation.hpp"
-#include "game/ai/agents/SAITowerEntry.hpp"
+#include "game/ai/taskforce/CAITaskForceMember.hpp"
 #include "game/ai/AIObjectTable.hpp"
 
 using game::ai::agents::CAIAgentTowerOccupation;
 
-using game::ai::agents::SAITowerEntry;
+using game::ai::taskforce::CAITaskForceMember;
 
 
-/* 0x508400 (ret 0, cdecl: the count and 0): the entry for a count from the global table at 0x738A4C; not rebuilt */
 /* 0x510440 (ret 4, thiscall: this = the owner, one argument: the id of the entry); not rebuilt */
 #define FUN_00510440_TowerNotify ((void (CC_THISCALL *)(void *owner, uint32_t id))0x00510440)
 
@@ -44,26 +43,25 @@ CAIAgentTowerOccupation *CAIAgentTowerOccupation::DeletingDtor(uint32_t flags)
 }
 
 /* 0x506460 (ret 8): slot 1, the tick. If the owner's tower list is empty, the result is 0x20; otherwise every entry is
-   visited: an entry with a count (the key) is looked up (0x508400), and the owner is told the entry's id (0x510440)
-   unless the found entry's word at +2 is equal to the id. The result is 0 when the list is not empty. The two stack
+   visited, and the owner is told the member's id (0x510440) unless the member is paired with an object whose own record
+   (0x508400) is paired back with it. The result is 0 when the list is not empty. The two stack
    arguments are not read by the original.
-   Suspicious comparison kept (BUGS.md 110): the test compares the found entry's word at +2 with the visited entry's word at +0
-   (the id); the intent was not checked. */
+   See BUGS.md 110 for the comparison. */
 uint32_t CAIAgentTowerOccupation::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
     game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
-    SAITowerEntry *node = reinterpret_cast<SAITowerEntry *>(owner.towers.TaskForce().childHead);
+    CAITaskForceMember *node = owner.towers.TaskForce().childHead;
     if (!node)
         return 0x20;
     while (node) {
-        SAITowerEntry *next = node->next;
+        CAITaskForceMember *next = node->next;
         uint32_t id = node->id;
         bool skip = false;
-        if (node->count != 0) {
-            SAITowerEntry *found = static_cast<SAITowerEntry *>(S4R_AIObjectTable_AttachRecord(node->count, 0));
-            skip = found && found->count == id;
+        if (node->pairedId != 0) {
+            CAITaskForceMember *found = S4R_AIObjectTable_AttachRecord(node->pairedId, 0);
+            skip = found && found->pairedId == id;
         }
         if (!skip)
             FUN_00510440_TowerNotify(&owner, id);

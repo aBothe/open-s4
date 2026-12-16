@@ -157,7 +157,7 @@ void CAIAgentSquads::AttachMembers(uint32_t slot, uint32_t typeArg, uint32_t lim
     owner = this->owner;
     CAITaskForce *slotObj = owner->items[slot];
     CAITaskForce *node = owner->group.lists[index];
-    void *entry = slotObj->childHead;
+    game::ai::taskforce::CAITaskForceMember *entry = slotObj->childHead;
 
     while (node != nullptr && entry != nullptr) {
         bool matched = false;
@@ -174,8 +174,8 @@ void CAIAgentSquads::AttachMembers(uint32_t slot, uint32_t typeArg, uint32_t lim
         }
         if (!matched)
             break;
-        void *nextEntry = SquadsField<void *>(entry, 0x10);
-        S4R_CAITaskForce_AddCandidate(node, SquadsField<uint16_t>(entry, 0), 0);
+        game::ai::taskforce::CAITaskForceMember *nextEntry = entry->next;
+        S4R_CAITaskForce_AddCandidate(node, entry->id, 0);
         entry = nextEntry;
     }
 
@@ -184,10 +184,10 @@ void CAIAgentSquads::AttachMembers(uint32_t slot, uint32_t typeArg, uint32_t lim
         return;
     CAITaskForce *cur = node;
     do {
-        void *nextEntry = SquadsField<void *>(entry, 0x10);
+        game::ai::taskforce::CAITaskForceMember *nextEntry = entry->next;
         if (cur == nullptr || cur->childCount >= static_cast<int32_t>(limit))
             cur = static_cast<CAITaskForce *>(FUN_00514CD0_Bucket(&owner->group, typeArg));
-        S4R_CAITaskForce_AddCandidate(cur, SquadsField<uint16_t>(entry, 0), 0);
+        S4R_CAITaskForce_AddCandidate(cur, entry->id, 0);
         entry = nextEntry;
     } while (entry != nullptr);
 }

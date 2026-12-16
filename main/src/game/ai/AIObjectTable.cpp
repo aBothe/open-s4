@@ -163,23 +163,23 @@ void PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
    returned. Otherwise the object's field10 is returned (null for no object). The original loads field10 before its tests, so
    the flag-0 callers (the CAITaskForce removal, the tower and dark-tribe lookups) get the existing record. The original's SEH
    frame is not reproduced: C++ EH is off in this build. */
-void *AttachRecord(uint32_t id, uint32_t flag)
+taskforce::CAITaskForceMember *AttachRecord(uint32_t id, uint32_t flag)
 {
     game::simulation::ObjectBase *object = CObjectList::Instance()[id];
     if (object == nullptr)
         return nullptr;
     if ((flag & 1u) != 0 && object->field10 == 0 && (static_cast<uint32_t>(object->field14) & 0x3000000u) != 0) {
-        uint8_t *record = static_cast<uint8_t *>(FUN_005B0242_Alloc(0x18));
+        auto *record = static_cast<taskforce::CAITaskForceMember *>(FUN_005B0242_Alloc(sizeof(taskforce::CAITaskForceMember)));
         if (record != nullptr) {
-            for (uint32_t i = 0; i < 0x18; ++i)
-                record[i] = 0;
-            *reinterpret_cast<uint16_t *>(record) = static_cast<uint16_t>(id);
+            for (uint32_t i = 0; i < sizeof(*record); ++i)
+                reinterpret_cast<uint8_t *>(record)[i] = 0;
+            record->id = static_cast<uint16_t>(id);
         }
         /* the original calls ReplaceField10 even when no record was allocated */
         object->ReplaceField10(record);
         return record;
     }
-    return reinterpret_cast<void *>(static_cast<uintptr_t>(static_cast<uint32_t>(object->field10)));
+    return reinterpret_cast<taskforce::CAITaskForceMember *>(static_cast<uintptr_t>(static_cast<uint32_t>(object->field10)));
 }
 
 } /* namespace game::ai */
@@ -261,7 +261,7 @@ void CC_CDECL S4R_AIObjectTable_PostPlaceEvent(uint32_t id, uint32_t x, uint32_t
 }
 
 /* 0x508400 (cdecl, two arguments, returns the record or the field10 lookup; see game::ai::AttachRecord) */
-void *CC_CDECL S4R_AIObjectTable_AttachRecord(uint32_t id, uint32_t flag)
+game::ai::taskforce::CAITaskForceMember *CC_CDECL S4R_AIObjectTable_AttachRecord(uint32_t id, uint32_t flag)
 {
     return game::ai::AttachRecord(id, flag);
 }

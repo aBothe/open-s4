@@ -3,7 +3,7 @@
  * @brief CAIAgentIntruderCombat
  * @details
  *   `src/game/ai/CAIAgentIntruderCombat.cpp` (with `CAIAgentIntruderCombat.hpp`)
- *   the intruder combat agent (vtable 0x5F5D58), built by 0x512650 with the name "intruder combat" (owner +0x24). Rebuilt: the constructor (0x505A60), the deleting destructor (0x505A80), the body (0x505AA0), the tick (slot 1, 0x505AB0: the owner's intruder entries at +0x978 and the slot list at +0x964; returns 0), SendToFreePlace (0x505BE0), NextScan (0x505C70: the kind index at +0x28 and the kind table 0x65E760) and ScanKind (0x505CA0: the iterator 0x509A40 and 0x509A90, the nearest slot and attack group search, the update of the target). Load and Save are the base's. Still original, the owner-side calls: 0x5082F0, 0x5082E0, 0x51DD10, 0x5085F0, 0x5080A0, 0x508400, 0x514870 (the slot list's add), 0x5084E0, 0x509A40 and 0x509A90 (the scan's iterator), 0x51DA40, 0x508AB0, 0x5084C0, 0x510460 (the owner's notify), and the owner's list calls; the iterator's own class is not rebuilt (its size is taken as 0x14 bytes, the room of the frame). Checked (2026-12-10): build, checkrets (1210 hooks, 0 mismatches); the Romans 1 seed trace identical with the four hooks left out (84 of 84 lines, 60 s of play, tick 840 reached); temporary hit logs (removed again): the tick ran 23 times, NextScan and ScanKind 69 times each, the counter was 0 every time, so the entry path, the scan's in-range branch, the target update and SendToFreePlace were not reached in Romans 1; Vikings 1 (60 s) gave the same counts. Mutation: not run, the paths that a change would show are not reached in these runs (the seed cannot see the scan: its iterator is empty). Menu run into Romans 1 (menu.ps1 -Mission romans1): 1210 of 1210 installed, roman01.map loaded, no exception line; random-map.ps1 went through.
+ *   the intruder combat agent (vtable 0x5F5D58), built by 0x512650 with the name "intruder combat" (owner +0x24). Rebuilt: the constructor (0x505A60), the deleting destructor (0x505A80), the body (0x505AA0), the tick (slot 1, 0x505AB0: the owner's intruder task force at +0x964; returns 0), SendToFreePlace (0x505BE0), NextScan (0x505C70: the kind index at +0x28 and the kind table 0x65E760) and ScanKind (0x505CA0: the iterator 0x509A40 and 0x509A90, the nearest slot and attack group search, the update of the target). Load and Save are the base's. Still original, the owner-side calls: 0x5082F0, 0x5082E0, 0x51DD10, 0x5085F0, 0x5080A0, 0x508400, 0x514870 (the slot list's add), 0x5084E0, 0x509A40 and 0x509A90 (the scan's iterator), 0x51DA40, 0x508AB0, 0x5084C0, 0x510460 (the owner's notify), and the owner's list calls; the iterator's own class is not rebuilt (its size is taken as 0x14 bytes, the room of the frame). Checked (2026-12-10): build, checkrets (1210 hooks, 0 mismatches); the Romans 1 seed trace identical with the four hooks left out (84 of 84 lines, 60 s of play, tick 840 reached); temporary hit logs (removed again): the tick ran 23 times, NextScan and ScanKind 69 times each, the counter was 0 every time, so the entry path, the scan's in-range branch, the target update and SendToFreePlace were not reached in Romans 1; Vikings 1 (60 s) gave the same counts. Mutation: not run, the paths that a change would show are not reached in these runs (the seed cannot see the scan: its iterator is empty). Menu run into Romans 1 (menu.ps1 -Mission romans1): 1210 of 1210 installed, roman01.map loaded, no exception line; random-map.ps1 went through.
  */
 
 /*
@@ -12,9 +12,8 @@
  * base body), the tick (slot 1, 0x505AB0), SendToFreePlace (0x505BE0), NextScan (0x505C70) and ScanKind (0x505CA0).
  * Load and Save are the base's (CAIAgent.cpp).
  *
- * The owner-side calls stay original (listed at their FUN_ macros below). The owner is the player's AI object, read by
- * offset (its layout is not rebuilt yet). Two lists of the owner are used: the intruder entries (+0x978) and the slot
- * list (+0x964, the sub-object that the scan calls 0x514870 on).
+ * The owner-side calls stay original (listed at their FUN_ macros below). The owner is the sector AI; the agent works on its task
+ * force `intruders` (+0x964), whose members are paired with intruding units through CAITaskForceMember::pairedId.
  */
 #include "s4.h"
 #include "game/ai/AIObjectTable.hpp"
@@ -42,29 +41,6 @@ using game::ai::agents::CAIAgentIntruderCombat;
 #define FUN_00510460_Notify      ((void (CC_THISCALL *)(void *owner, uint32_t id, uint32_t value))0x00510460)
 
 namespace game::ai::agents {
-/* an intruder entry (the owner's list at +0x978): the id word at +0, a count word at +2, the next entry at +0xC */
-struct SAIIntruderEntry {
-    uint16_t        id;              /* +0x00 */
-    uint16_t        count;           /* +0x02 */
-    uint8_t         reserved04[8];   /* +0x04 to +0x0B: not read here */
-    SAIIntruderEntry *next;          /* +0x0C */
-};
-
-/* a slot of the slot list (the sub-object at +0x964): the id word at +0, a flag word at +2, the next slot at +0x10 */
-struct SAIIntruderSlot {
-    uint16_t        id;              /* +0x00 */
-    uint16_t        flag;            /* +0x02 */
-    uint8_t         reserved04[0x0C];/* +0x04 to +0x0F: not read here */
-    SAIIntruderSlot *next;           /* +0x10 */
-};
-
-/* a member of an attack group: the id word at +0, the next member at +0x10 */
-struct SAIIntruderMember {
-    uint16_t        id;              /* +0x00 */
-    uint8_t         reserved02[0x0E];/* +0x02 to +0x0F: not read here */
-    SAIIntruderMember *next;         /* +0x10 */
-};
-
 /* the iterator of the scan (the class of 0x509A40 and 0x509A90). Its size is not known: the frame of the original has room for
    0x14 bytes at that place, so the rebuilt scan keeps 0x14 bytes. */
 struct SAIIntruderIterator {
@@ -72,19 +48,8 @@ struct SAIIntruderIterator {
 };
 }
 
-static_assert(offsetof(game::ai::agents::SAIIntruderEntry, id) == 0x00, "SAIIntruderEntry layout");
-static_assert(offsetof(game::ai::agents::SAIIntruderEntry, count) == 0x02, "SAIIntruderEntry layout");
-static_assert(offsetof(game::ai::agents::SAIIntruderEntry, next) == 0x0C, "SAIIntruderEntry layout");
-static_assert(offsetof(game::ai::agents::SAIIntruderSlot, id) == 0x00, "SAIIntruderSlot layout");
-static_assert(offsetof(game::ai::agents::SAIIntruderSlot, flag) == 0x02, "SAIIntruderSlot layout");
-static_assert(offsetof(game::ai::agents::SAIIntruderSlot, next) == 0x10, "SAIIntruderSlot layout");
-static_assert(offsetof(game::ai::agents::SAIIntruderMember, id) == 0x00, "SAIIntruderMember layout");
-static_assert(offsetof(game::ai::agents::SAIIntruderMember, next) == 0x10, "SAIIntruderMember layout");
-
-using game::ai::agents::SAIIntruderEntry;
 using game::ai::agents::SAIIntruderIterator;
-using game::ai::agents::SAIIntruderMember;
-using game::ai::agents::SAIIntruderSlot;
+using game::ai::taskforce::CAITaskForceMember;
 
 /* a field of an object at a byte offset (the owner and the player's data are not rebuilt types) */
 template <typename T>
@@ -192,8 +157,8 @@ uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_NextScan(CAIAgentIntruderCombat 
 namespace game::ai::agents {
 /* 0x505CA0 (ret 4): the scan of one kind. An iterator over the units of 'kind' of the player (0x509A40 and 0x509A90) gives
    each unit 'id' with its position (0x5082E0). When the position is valid for the player (0x51DD10 >= 0):
-   - the nearest slot without a flag is found (its distance 0x5080A0; the list is the slot list of the owner, +0x964);
-     if a slot has the unit's id as its flag, that slot's id is the target (the flag test breaks the loop);
+   - the nearest unpaired slot is found (its distance 0x5080A0; the list is the slot list of the owner, +0x964);
+     if a slot is paired with the unit, that slot's id is the target (that ends the loop);
    - if there is a target within 0x27 of the unit, the attack is counted and the target is updated (0x508400 gives the
      target object, whose word at +2 receives the unit's id; 0x5085F0 places the unit with flag 1);
    - otherwise, while the slot list has fewer than 10 entries, the attack groups of type 5 (with more than 5 members) are
@@ -218,20 +183,20 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
         int32_t x = pos.X();
         int32_t y = pos.Y();
         if (FUN_0051DD10_Check(playerId, x, y) >= 0) {
-            /* the nearest slot without a flag (best, bestDist); a slot whose flag is the unit's id ends the loop */
+            /* the nearest unpaired slot (best, bestDist); a slot paired with the unit ends the loop */
             uint32_t best = 0;
             int32_t bestDist = 0x4000;
             bool hit = false;
             uint32_t hitId = 0;
-            for (SAIIntruderSlot *slot = reinterpret_cast<SAIIntruderSlot *>(slots.childHead); slot; slot = slot->next) {
-                if (slot->flag == 0) {
+            for (CAITaskForceMember *slot = slots.childHead; slot; slot = slot->next) {
+                if (slot->pairedId == 0) {
                     const game::map::MapPosition slotPos = game::ai::ObjectPackedPosition(slot->id);
                     int32_t dist = S4R_AIMapCell_Distance_5080A0(x - slotPos.X(), y - slotPos.Y());
                     if (dist < bestDist) {
                         bestDist = dist;
                         best = slot->id;
                     }
-                } else if (slot->flag == unitId) {
+                } else if (slot->pairedId == unitId) {
                     if (slot->id != 0) {
                         hit = true;
                         hitId = slot->id;
@@ -252,7 +217,7 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
                     for (game::ai::taskforce::CAITaskForce *group = owner.group.lists[2]; group; group = group->listNext) {
                         if (group->subtype == 5 && group->childCount > 5) {
                             int32_t counted = 0;
-                            for (SAIIntruderMember *member = reinterpret_cast<SAIIntruderMember *>(group->childHead); member; member = member->next) {
+                            for (CAITaskForceMember *member = group->childHead; member; member = member->next) {
                                 uint32_t typeOfMember = 0;
                                 int32_t mx = 0;
                                 int32_t my = 0;
@@ -285,9 +250,9 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
             }
 
             if (update && updateId != 0) {
-                void *target = S4R_AIObjectTable_AttachRecord(updateId, 0);
+                CAITaskForceMember *target = S4R_AIObjectTable_AttachRecord(updateId, 0);
                 if (target) {
-                    AIField<uint16_t>(target, 2) = static_cast<uint16_t>(unitId);
+                    target->pairedId = static_cast<uint16_t>(unitId);
                     game::ai::PostPlaceEvent(updateId, x, y, 1);
                 }
             }
@@ -303,11 +268,11 @@ uint32_t CC_THISCALL S4R_CAIAgentIntruderCombat_ScanKind(CAIAgentIntruderCombat 
 }
 
 namespace game::ai::agents {
-/* 0x505AB0 (ret 8): slot 1, the tick. Pass 1: each intruder entry (the owner's list at +0x978) with a count that is still
+/* 0x505AB0 (ret 8): slot 1, the tick. Pass 1: each member of the slot list (the owner's task force at +0x964), from the tail, with a paired unit that is still
    valid for the player (0x5082F0) and placed (0x51DD10 >= 0) is placed by 0x5085F0 with flag 1 and skipped. Every other
-   entry clears its count (when it had one) and is added to the slot list (0x514870 with mode 2); the counter of these is
+   member clears its pairing (when it had one) and is added to the slot list (0x514870 with mode 2); the counter of these is
    taken. Then the counter is reduced by three scan results (NextScan, 0x505C70). Pass 2, when the counter is positive:
-   every slot of the slot list with a zero flag is sent to a free place (SendToFreePlace), and the owner is told its id and
+   every unpaired member of the slot list is sent to a free place (SendToFreePlace), and the owner is told its id and
    value (0x5084C0, then 0x510460). The result is always 0. */
 uint32_t CAIAgentIntruderCombat::Tick(uint32_t arg1, uint32_t arg2)
 {
@@ -318,9 +283,9 @@ uint32_t CAIAgentIntruderCombat::Tick(uint32_t arg1, uint32_t arg2)
     game::ai::taskforce::CAITaskForce &slots = owner.intruders.TaskForce();
 
     uint32_t counter = 0;
-    for (SAIIntruderEntry *entry = reinterpret_cast<SAIIntruderEntry *>(slots.childTail); entry;) {
-        SAIIntruderEntry *next = entry->next;
-        uint32_t count = entry->count;
+    for (CAITaskForceMember *entry = slots.childTail; entry;) {
+        CAITaskForceMember *prev = entry->prev;
+        uint32_t count = entry->pairedId;
         bool handled = false;
         if (count != 0 && game::ai::ObjectFlag24Or25(count)) {
             const game::map::MapPosition pos = game::ai::ObjectPackedPosition(count);
@@ -333,11 +298,11 @@ uint32_t CAIAgentIntruderCombat::Tick(uint32_t arg1, uint32_t arg2)
         }
         if (!handled) {
             if (count != 0)
-                entry->count = 0;
+                entry->pairedId = 0;
             S4R_CAITaskForce_AddCandidate(&slots, entry->id, 2);
             counter++;
         }
-        entry = next;
+        entry = prev;
     }
 
     counter -= NextScan();
@@ -345,9 +310,9 @@ uint32_t CAIAgentIntruderCombat::Tick(uint32_t arg1, uint32_t arg2)
     counter -= NextScan();
 
     if (static_cast<int32_t>(counter) > 0) {
-        for (SAIIntruderSlot *slot = reinterpret_cast<SAIIntruderSlot *>(slots.childHead); slot;) {
-            SAIIntruderSlot *next = slot->next;
-            if (slot->flag == 0) {
+        for (CAITaskForceMember *slot = slots.childHead; slot;) {
+            CAITaskForceMember *next = slot->next;
+            if (slot->pairedId == 0) {
                 SendToFreePlace(slot->id);
                 uint32_t value = S4R_AIObjectTable_KindNibble(slot->id);
                 FUN_00510460_Notify(&owner, slot->id, value);

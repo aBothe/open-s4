@@ -1,26 +1,25 @@
 /* game/OwnedMembersRelease.cpp - 0x507EE0 (see the header). */
 #include "msvc6.h"
 #include "game/OwnedMembersRelease.hpp"
+#include "game/ai/taskforce/CAITaskForceMember.hpp"
 
 namespace game {
 
 /* 0x507EE0 (thiscall, no arguments; ret 0) */
 void ReleaseOwnedMembers(void *self)
 {
-    void **members = static_cast<void **>(self);
+    ai::taskforce::CAITaskForceMember &member = *static_cast<ai::taskforce::CAITaskForceMember *>(self);
 
-    /* +0x08: the object's virtual slot 0x18 with self as argument; then the member is zeroed */
-    void *first = members[2];
-    if (first) {
-        ((void (CC_THISCALL *)(void *, void *))VFUNC(first, 6))(first, self); /* [eax+0x18] = slot 6 */
-        members[2] = nullptr;
+    /* the object leaves its task force (slot 6, RemoveChild) */
+    if (member.owner) {
+        ((void (CC_THISCALL *)(void *, void *))VFUNC(member.owner, 6))(member.owner, self);
+        member.owner = nullptr;
     }
 
-    /* +0x14: the object's virtual slot 0 with 1 as argument (scalar deleting destructor); then zeroed */
-    void *second = members[5];
-    if (second) {
-        ((void (CC_THISCALL *)(void *, int))VFUNC(second, 0))(second, 1);
-        members[5] = nullptr;
+    /* the entity info's slot 0 with 1 (the scalar deleting destructor) */
+    if (member.info) {
+        ((void (CC_THISCALL *)(void *, int))VFUNC(member.info, 0))(member.info, 1);
+        member.info = nullptr;
     }
 }
 

@@ -64,12 +64,6 @@ int32_t NeighbourEnd()
     return static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(0x0066E5DE));
 }
 
-/* the owner's fields (read by offset, as the other agents of the family do) */
-uint8_t *Ptr(uint8_t *base, uint32_t offset)
-{
-    return *reinterpret_cast<uint8_t **>(base + offset);
-}
-
 uint32_t Dword(const uint8_t *base, uint32_t offset)
 {
     return *reinterpret_cast<const uint32_t *>(base + offset);
@@ -131,9 +125,9 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
     /* step 2: pass 1 over the owner's list (kind 0x2F) */
     game::ai::taskforce::CAITaskForce *list = owner.items[7];
     game::ai::taskforce::CAITaskForce &candidates = owner.pioneers.TaskForce();
-    for (uint8_t *node = list->childHead; node != nullptr;) {
-        uint8_t *next = Ptr(node, 0x10); /* read before the calls, as the original does: a call may unlink the node */
-        uint32_t id = *reinterpret_cast<uint16_t *>(node);
+    for (game::ai::taskforce::CAITaskForceMember *node = list->childHead; node != nullptr;) {
+        game::ai::taskforce::CAITaskForceMember *next = node->next; /* read before the calls, as the original does: a call may unlink the node */
+        uint32_t id = node->id;
         if (game::ai::ObjectWordC(id) == 0x2F) {
             S4R_CAITaskForce_RemoveCandidate(list, id);
             S4R_CAITaskForce_AddCandidate(&candidates, id, 2);
@@ -195,9 +189,9 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
             this->cacheStamp = time;
         } else {
             /* the fallback: the first candidate's packed position, in locals */
-            uint8_t *head = candidates.childHead;
+            game::ai::taskforce::CAITaskForceMember *head = candidates.childHead;
             if (head != nullptr) {
-                const uint32_t id = *reinterpret_cast<uint16_t *>(head);
+                const uint32_t id = head->id;
                 const game::map::MapPosition packed = game::ai::ObjectPackedPosition(id);
                 int32_t x = packed.X();
                 int32_t y = packed.Y();
@@ -211,16 +205,16 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
     }
 
     /* step 5: pass 2 over the candidates */
-    for (uint8_t *node = candidates.childHead; node != nullptr;) {
-        const uint32_t id = *reinterpret_cast<uint16_t *>(node);
+    for (game::ai::taskforce::CAITaskForceMember *node = candidates.childHead; node != nullptr;) {
+        const uint32_t id = node->id;
         bool take = true;
         if (!refreshed && game::ai::ObjectListKindIs11(id) == 0)
             take = false;
         if (take) {
-            *reinterpret_cast<uint32_t *>(node + 4) = time;
+            node->stamp = time;
             S4R_AIObjectTable_PostPlaceEvent(id, this->cacheX, this->cacheY, 1);
         }
-        node = Ptr(node, 0x10);
+        node = node->next;
     }
     return 0;
 }

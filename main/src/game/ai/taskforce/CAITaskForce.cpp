@@ -23,15 +23,6 @@ namespace game::ai::taskforce {
 #define AI_TF_FLAG_1000  0x1000u
 #define AI_TF_FLAG_2000  0x2000u
 
-namespace {
-
-/* the member's links (class unknown, see the header) */
-uint8_t *&ChildOwner(uint8_t *m) { return *reinterpret_cast<uint8_t **>(m + AI_TF_CHILD_OWNER_OFF); }
-uint8_t *&ChildPrev(uint8_t *m) { return *reinterpret_cast<uint8_t **>(m + AI_TF_CHILD_PREV_OFF); }
-uint8_t *&ChildNext(uint8_t *m) { return *reinterpret_cast<uint8_t **>(m + AI_TF_CHILD_NEXT_OFF); }
-
-} /* namespace */
-
 /* 0x5149B0: mov eax,[ecx+2C]; if (eax) { [eax+2C]=0; [ecx+2C]=0 } */
 void CAITaskForce::UnlinkPartner() {
     CAITaskForce *p = partner;
@@ -43,12 +34,12 @@ void CAITaskForce::UnlinkPartner() {
 
 /* 0x514940: every member of the child list gets owner, prev and next cleared; then the list is cleared */
 void CAITaskForce::ClearChildren() {
-    uint8_t *m = childHead;
+    CAITaskForceMember *m = childHead;
     while (m) {
-        uint8_t *next = ChildNext(m);
-        ChildOwner(m) = nullptr;
-        ChildPrev(m) = nullptr;
-        ChildNext(m) = nullptr;
+        CAITaskForceMember *next = m->next;
+        m->owner = nullptr;
+        m->prev = nullptr;
+        m->next = nullptr;
         m = next;
     }
     childCount = 0;
@@ -57,24 +48,24 @@ void CAITaskForce::ClearChildren() {
 }
 
 /* 0x5148A0 (thiscall, one argument, ret 4): a member that belongs to another task force is not removed (returns 2) */
-uint32_t CAITaskForce::RemoveChild(uint8_t *member) {
+uint32_t CAITaskForce::RemoveChild(CAITaskForceMember *member) {
     if (!member)
         return AI_TF_REMOVE_NULL;
-    if (ChildOwner(member) != reinterpret_cast<uint8_t *>(this))
+    if (member->owner != this)
         return AI_TF_REMOVE_NOT_OWNED;
-    uint8_t *prev = ChildPrev(member);
-    uint8_t *next = ChildNext(member);
+    CAITaskForceMember *prev = member->prev;
+    CAITaskForceMember *next = member->next;
     if (prev)
-        ChildNext(prev) = next;
+        prev->next = next;
     else
         childHead = next;
     if (next)
-        ChildPrev(next) = prev;
+        next->prev = prev;
     else
         childTail = prev;
-    ChildOwner(member) = nullptr;
-    ChildPrev(member) = nullptr;
-    ChildNext(member) = nullptr;
+    member->owner = nullptr;
+    member->prev = nullptr;
+    member->next = nullptr;
     if (childCount > 0)
         --childCount;
     return AI_TF_REMOVE_DONE;
@@ -83,10 +74,10 @@ uint32_t CAITaskForce::RemoveChild(uint8_t *member) {
 /* 0x5147B0 (slot 5, thiscall, two stack arguments, ret 8): the member is linked in; mode 1 puts it at the front.
    A member already at the place of the mode is kept (returns 1). Else it leaves its old owner through the owner's
    slot 6 (the RemoveChild of the owner's class) and is linked at the place (returns 3). Null: returns 0. */
-uint32_t CAITaskForce::AddChild(uint8_t *member, uint32_t mode) {
+uint32_t CAITaskForce::AddChild(CAITaskForceMember *member, uint32_t mode) {
     if (!member)
         return 0;
-    if (ChildOwner(member) == reinterpret_cast<uint8_t *>(this)) {
+    if (member->owner == this) {
         if (mode == 1) {
             if (childHead == member)
                 return 1;
@@ -97,31 +88,31 @@ uint32_t CAITaskForce::AddChild(uint8_t *member, uint32_t mode) {
             return 1;
         }
     }
-    if (uint8_t *oldOwner = ChildOwner(member)) {
-        using ChildSlot6Fn = uint32_t (CC_THISCALL *)(CAITaskForce *, uint8_t *);
-        reinterpret_cast<ChildSlot6Fn>(VFUNC(oldOwner, 6))(reinterpret_cast<CAITaskForce *>(oldOwner), member);
+    if (CAITaskForce *oldOwner = member->owner) {
+        using ChildSlot6Fn = uint32_t (CC_THISCALL *)(CAITaskForce *, CAITaskForceMember *);
+        reinterpret_cast<ChildSlot6Fn>(VFUNC(oldOwner, 6))(oldOwner, member);
     }
-    ChildOwner(member) = reinterpret_cast<uint8_t *>(this);
+    member->owner = this;
     if (mode == 1) {
-        uint8_t *head = childHead;
-        ChildPrev(member) = nullptr;
-        ChildNext(member) = head;
+        CAITaskForceMember *head = childHead;
+        member->prev = nullptr;
+        member->next = head;
         if (head)
-            ChildPrev(head) = member;
+            head->prev = member;
         else
             childTail = member;
         childHead = member;
     } else {
-        uint8_t *tail = childTail;
-        ChildPrev(member) = tail;
-        ChildNext(member) = nullptr;
+        CAITaskForceMember *tail = childTail;
+        member->prev = tail;
+        member->next = nullptr;
         if (tail)
-            ChildNext(tail) = member;
+            tail->next = member;
         else
             childHead = member;
         childTail = member;
     }
-    *reinterpret_cast<uint32_t *>(member + 4) = 0;
+    member->stamp = 0;
     ++childCount;
     flags |= 0x0C000000u;
     return 3;
@@ -213,13 +204,13 @@ void CAITaskForce::SetObjectFlags(uint32_t kind, uint32_t id, uint32_t bits) {
    the first output and the y (high word, signed) to the second, returns true. With no member both outputs are -1 and the
    result is false. */
 uint8_t CAITaskForce::FirstMemberPosition(uint32_t *xOut, int32_t *yOut) {
-    uint8_t *member = childHead;
+    CAITaskForceMember *member = childHead;
     if (!member) {
         *xOut = 0xFFFFFFFFu;
         *yOut = -1;
         return 0;
     }
-    uint32_t id = *reinterpret_cast<uint16_t *>(member);
+    uint32_t id = member->id;
     const game::map::MapPosition packed = ObjectPackedPosition(id);
     *xOut = static_cast<uint32_t>(packed.X());
     *yOut = packed.Y();
@@ -315,20 +306,20 @@ uint8_t CAITaskForce::AssignKindTable(uint32_t kind, uint32_t id, uint32_t bits)
 /* 0x514870 (thiscall, two stack arguments (the id, the mode), ret 8): the object of the id (0x508400, cdecl, flag 1) is
    linked into this list through the vtable slot 5 (AddChild) with the mode; no object: returns 0. */
 uint32_t CAITaskForce::AddCandidate(uint32_t id, uint32_t mode) {
-    uint8_t *member = static_cast<uint8_t *>(S4R_AIObjectTable_AttachRecord(id, 1));
+    CAITaskForceMember *member = (S4R_AIObjectTable_AttachRecord(id, 1));
     if (!member)
         return 0;
-    using AddChildSlotFn = uint32_t (CC_THISCALL *)(CAITaskForce *, uint8_t *, uint32_t);
+    using AddChildSlotFn = uint32_t (CC_THISCALL *)(CAITaskForce *, CAITaskForceMember *, uint32_t);
     return reinterpret_cast<AddChildSlotFn>(VFUNC(this, 5))(this, member, mode);
 }
 
 /* 0x514910 (thiscall, one stack argument (the id), ret 4): the object of the id (0x508400, cdecl, flag 0) is removed
    through the vtable slot 6 (RemoveChild); no object: returns 2. */
 uint32_t CAITaskForce::RemoveCandidate(uint32_t id) {
-    uint8_t *member = static_cast<uint8_t *>(S4R_AIObjectTable_AttachRecord(id, 0));
+    CAITaskForceMember *member = (S4R_AIObjectTable_AttachRecord(id, 0));
     if (!member)
         return 2;
-    using RemoveChildSlotFn = uint32_t (CC_THISCALL *)(CAITaskForce *, uint8_t *);
+    using RemoveChildSlotFn = uint32_t (CC_THISCALL *)(CAITaskForce *, CAITaskForceMember *);
     return reinterpret_cast<RemoveChildSlotFn>(VFUNC(this, 6))(this, member);
 }
 
@@ -428,12 +419,12 @@ void CC_THISCALL S4R_CAITaskForce_Delete(CAITaskForce *self) {
 }
 
 /* 0x5148A0 (slot 6) */
-uint32_t CC_THISCALL S4R_CAITaskForce_RemoveChild(CAITaskForce *self, uint8_t *member) {
+uint32_t CC_THISCALL S4R_CAITaskForce_RemoveChild(CAITaskForce *self, game::ai::taskforce::CAITaskForceMember *member) {
     return self->RemoveChild(member);
 }
 
 /* 0x5147B0 (slot 5) */
-uint32_t CC_THISCALL S4R_CAITaskForce_AddChild(CAITaskForce *self, uint8_t *member, uint32_t mode) {
+uint32_t CC_THISCALL S4R_CAITaskForce_AddChild(CAITaskForce *self, game::ai::taskforce::CAITaskForceMember *member, uint32_t mode) {
     return self->AddChild(member, mode);
 }
 
@@ -578,10 +569,10 @@ void CC_STDCALL S4R_CAITaskForceBase_Save(void *self, io::stream::CMemStream &st
     stream << *reinterpret_cast<uint32_t *>(o + 0x4C);
     stream.WriteTag(kTagBaseMembers);
     stream << *reinterpret_cast<uint32_t *>(o + 0x0C);
-    uint8_t *member = *reinterpret_cast<uint8_t **>(o + 0x10);
+    game::ai::taskforce::CAITaskForceMember *member = reinterpret_cast<CAITaskForce *>(self)->childHead;
     while (member != 0) {
-        stream << *reinterpret_cast<uint16_t *>(member);
-        member = *reinterpret_cast<uint8_t **>(member + 0x10);
+        stream << member->id;
+        member = member->next;
     }
     stream.WriteTag(kTagBaseEnd);
 }

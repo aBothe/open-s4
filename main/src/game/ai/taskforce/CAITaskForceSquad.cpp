@@ -31,11 +31,11 @@ int32_t CAITaskForceSquad::KindCount(int32_t kind)
 
 /* 0x516530 (thiscall, two stack arguments, ret 8): the base add (0x5147B0); a member that was linked (3) raises
    the counter of its kind (the kind is 2..5; another kind is not counted) */
-uint32_t CAITaskForceSquad::AddMember(uint8_t *member, uint32_t mode)
+uint32_t CAITaskForceSquad::AddMember(game::ai::taskforce::CAITaskForceMember *member, uint32_t mode)
 {
     uint32_t result = CAITaskForce::AddChild(member, mode);
     if (result == 3) {
-        uint32_t kind = game::ai::ObjectKindNibble(*reinterpret_cast<const uint16_t *>(member));
+        uint32_t kind = game::ai::ObjectKindNibble(member->id);
         uint32_t k = kind - AI_TF_SQUAD_KIND_FIRST;
         if (k < AI_TF_SQUAD_KIND_COUNT)
             kindCount[k]++;
@@ -44,11 +44,11 @@ uint32_t CAITaskForceSquad::AddMember(uint8_t *member, uint32_t mode)
 }
 
 /* 0x5165B0 (thiscall, one argument, ret 4): the member leaves; its kind's counter goes down when it was removed */
-uint32_t CAITaskForceSquad::RemoveMember(uint8_t *member)
+uint32_t CAITaskForceSquad::RemoveMember(game::ai::taskforce::CAITaskForceMember *member)
 {
     uint32_t result = RemoveChild(member);
     if (result == AI_TF_REMOVE_DONE) {
-        uint32_t kind = game::ai::ObjectKindNibble(*reinterpret_cast<const uint16_t *>(member));
+        uint32_t kind = game::ai::ObjectKindNibble(member->id);
         uint32_t k = kind - AI_TF_SQUAD_KIND_FIRST;
         if (k < AI_TF_SQUAD_KIND_COUNT)
             kindCount[k]--;
@@ -165,9 +165,9 @@ void CAITaskForceSquad::RunSubState()
             threshold = AI_TF_TAIL_THRESHOLD_FLAG;
         }
         int32_t count = 0;
-        for (uint8_t *member = childHead; member != nullptr;
-             member = *reinterpret_cast<uint8_t *const *>(member + AI_TF_CHILD_NEXT_OFF)) {
-            int32_t value = static_cast<int32_t>(FUN_00508960_MemberValue(*reinterpret_cast<const uint16_t *>(member)));
+        for (CAITaskForceMember *member = childHead; member != nullptr;
+             member = member->next) {
+            int32_t value = static_cast<int32_t>(FUN_00508960_MemberValue(member->id));
             if (value < threshold)
                 continue;
             ++count;
@@ -271,10 +271,10 @@ void CAITaskForceSquad::StepState()
     case AI_TF_SUB_6B: { /* 0x516932 */
         if (childHead == nullptr || static_cast<int32_t>(objectId) <= 0)
             return;
-        uint8_t *member = childHead;
+        CAITaskForceMember *member = childHead;
         while (member != nullptr) {
-            S4R_CAITaskForceShamans_SendEvent1C_5086A0(*reinterpret_cast<const uint16_t *>(member), objectId);
-            member = *reinterpret_cast<uint8_t *const *>(member + AI_TF_CHILD_NEXT_OFF);
+            S4R_CAITaskForceShamans_SendEvent1C_5086A0(member->id, objectId);
+            member = member->next;
         }
         byte35 = AI_TF_SUB_6C;
         byte36 = 0;
@@ -285,11 +285,11 @@ void CAITaskForceSquad::StepState()
         if (childHead == nullptr || static_cast<int32_t>(objectId) <= 0)
             return;
         bool allSet = true;
-        uint8_t *member = childHead;
+        CAITaskForceMember *member = childHead;
         while (member != nullptr) {
-            if ((game::ai::ObjectField14(*reinterpret_cast<const uint16_t *>(member)) & 0x8000u) == 0)
+            if ((game::ai::ObjectField14(member->id) & 0x8000u) == 0)
                 allSet = false;
-            member = *reinterpret_cast<uint8_t *const *>(member + AI_TF_CHILD_NEXT_OFF);
+            member = member->next;
         }
         if (allSet)
             SetState(8);
@@ -332,12 +332,12 @@ int32_t CC_THISCALL S4R_CAITaskForceSquad_KindCount(game::ai::taskforce::CAITask
     return self->KindCount(kind);
 }
 
-uint32_t CC_THISCALL S4R_CAITaskForceSquad_AddMember(game::ai::taskforce::CAITaskForceSquad *self, uint8_t *member, uint32_t mode)
+uint32_t CC_THISCALL S4R_CAITaskForceSquad_AddMember(game::ai::taskforce::CAITaskForceSquad *self, game::ai::taskforce::CAITaskForceMember *member, uint32_t mode)
 {
     return self->AddMember(member, mode);
 }
 
-uint32_t CC_THISCALL S4R_CAITaskForceSquad_RemoveMember(game::ai::taskforce::CAITaskForceSquad *self, uint8_t *member)
+uint32_t CC_THISCALL S4R_CAITaskForceSquad_RemoveMember(game::ai::taskforce::CAITaskForceSquad *self, game::ai::taskforce::CAITaskForceMember *member)
 {
     return self->RemoveMember(member);
 }

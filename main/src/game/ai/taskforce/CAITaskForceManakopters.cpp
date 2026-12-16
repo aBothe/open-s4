@@ -53,11 +53,11 @@ void CAITaskForceManakopters::StepState() {
     byte34 = 8;
     const uint8_t mode = byte35;
     if (mode == 0x67) {
-        uint8_t *first = childHead;
+        CAITaskForceMember *first = childHead;
         if (first == nullptr) {
             return;
         }
-        if (IsReadyOf(*reinterpret_cast<uint16_t *>(first))) {
+        if (IsReadyOf(first->id)) {
             return;
         }
         byte35 = 0;
@@ -69,8 +69,8 @@ void CAITaskForceManakopters::StepState() {
         if (childHead == nullptr || static_cast<int32_t>(objectId) <= 0) {
             return;
         }
-        for (uint8_t *node = childHead; node != nullptr; node = *reinterpret_cast<uint8_t **>(node + AI_TF_CHILD_NEXT_OFF)) {
-            const uint32_t id = *reinterpret_cast<uint16_t *>(node);
+        for (CAITaskForceMember *node = childHead; node != nullptr; node = node->next) {
+            const uint32_t id = node->id;
             const int32_t x = position50 & 0xFFFF;
             const int32_t y = position50 >> 16;
             SetTargetOf(id, x, y);
@@ -82,8 +82,8 @@ void CAITaskForceManakopters::StepState() {
         if (childHead == nullptr) {
             return;
         }
-        for (uint8_t *node = childHead; node != nullptr; node = *reinterpret_cast<uint8_t **>(node + AI_TF_CHILD_NEXT_OFF)) {
-            UnloadPassengersOf(*reinterpret_cast<uint16_t *>(node));
+        for (CAITaskForceMember *node = childHead; node != nullptr; node = node->next) {
+            UnloadPassengersOf(node->id);
         }
         byte35 = 0;
     }

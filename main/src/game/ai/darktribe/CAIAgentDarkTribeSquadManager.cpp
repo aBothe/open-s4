@@ -59,13 +59,6 @@ struct SAIKindIterator {
 static_assert(sizeof(SAIKindIterator) == 12, "SAIKindIterator size");
 
 
-/* the owner's field at a byte offset (the owner is not a rebuilt type) */
-template <typename T>
-static T &SquadManagerField(void *base, uint32_t offset)
-{
-    return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
-}
-
 /* 0x5114E0 (ret 0): the body. The original jumps to the base body (0x5030F0); the same call here. */
 void CAIAgentDarkTribeSquadManager::DtorBody()
 {
@@ -94,7 +87,7 @@ void CAIAgentDarkTribeSquadManager::AttachMembers(uint32_t slot, uint32_t typeAr
     FUN_00510710_Set(owner, index);
     game::ai::taskforce::CAITaskForce *slotObj = owner->items[slot];
     CAITaskForce *node = owner->group.lists[index];
-    uint8_t *entry = SquadManagerField<uint8_t *>(slotObj, 0x10);
+    game::ai::taskforce::CAITaskForceMember *entry = reinterpret_cast<game::ai::taskforce::CAITaskForce *>(slotObj)->childHead;
 
     while (node != nullptr && entry != nullptr) {
         bool matched = false;
@@ -107,8 +100,8 @@ void CAIAgentDarkTribeSquadManager::AttachMembers(uint32_t slot, uint32_t typeAr
         }
         if (!matched)
             break;
-        uint8_t *nextEntry = SquadManagerField<uint8_t *>(entry, 0x10);
-        S4R_CAITaskForce_AddCandidate(node, SquadManagerField<uint16_t>(entry, 0), 0);
+        game::ai::taskforce::CAITaskForceMember *nextEntry = entry->next;
+        S4R_CAITaskForce_AddCandidate(node, entry->id, 0);
         entry = nextEntry;
     }
 
@@ -117,10 +110,10 @@ void CAIAgentDarkTribeSquadManager::AttachMembers(uint32_t slot, uint32_t typeAr
         return;
     CAITaskForce *cur = node;
     do {
-        uint8_t *nextEntry = SquadManagerField<uint8_t *>(entry, 0x10);
+        game::ai::taskforce::CAITaskForceMember *nextEntry = entry->next;
         if (cur == nullptr || cur->childCount >= static_cast<int32_t>(limit))
             cur = static_cast<CAITaskForce *>(FUN_00514CD0_Bucket(&owner->group, typeArg));
-        S4R_CAITaskForce_AddCandidate(cur, SquadManagerField<uint16_t>(entry, 0), 0);
+        S4R_CAITaskForce_AddCandidate(cur, entry->id, 0);
         entry = nextEntry;
     } while (entry != nullptr);
 }
@@ -147,7 +140,7 @@ void CAIAgentDarkTribeSquadManager::LinkNodes(uint32_t slot)
 }
 
 /* 0x504B00 (ret 8, thiscall; the kind and the slot index): the objects of the kind for this player (the iterator 0x50BBC0 with
-   the player p) each get a lookup (0x508400 with 0); an object whose lookup is empty or has a zero word at +8 is set into the
+   the player p) each get a lookup (0x508400 with 0); an object that has no record (0x508400) or is in no task force is set into the
    owner's slot (owner+0x20 + 4 * slot, 0x514870 with 0). At most 10000 objects. */
 void CAIAgentDarkTribeSquadManager::MarkObjects(uint32_t kind, uint32_t slot)
 {
@@ -164,8 +157,8 @@ void CAIAgentDarkTribeSquadManager::MarkObjects(uint32_t kind, uint32_t slot)
         count += 1;
         if (count >= 10000)
             break;
-        void *entry = S4R_AIObjectTable_AttachRecord(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj)), 0);
-        if (entry == nullptr || SquadManagerField<uint32_t>(entry, 8) == 0)
+        game::ai::taskforce::CAITaskForceMember *entry = S4R_AIObjectTable_AttachRecord(static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj)), 0);
+        if (entry == nullptr || entry->owner == nullptr)
             S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(slotObj), static_cast<uint32_t>(reinterpret_cast<uintptr_t>(obj)), 0);
         obj = FUN_0050BC00_IterNext(&it);
     }
@@ -230,7 +223,7 @@ uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
                      owner->posX;
             FUN_00510D90_Assign(owner, fresh, packed, 3, 5);
         } else if (best != nullptr) {
-            uint32_t id = SquadManagerField<uint16_t>(SquadManagerField<void *>(best, 0x10), 0);
+            uint32_t id = best->childHead->id;
             const uint32_t pos = static_cast<uint32_t>(static_cast<int>(game::ai::ObjectPackedPosition(id)));
             FUN_00510D90_Assign(owner, best, pos, 2, 10);
             FUN_00510D90_Assign(owner, best, pos, 3, 5);

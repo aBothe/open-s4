@@ -10,13 +10,13 @@
    (they call 0x508400, 0x508230, 0x5082E0, 0x508330 and 0x5082F0, which are not analysed yet).
    Fields: the layout comes from the code of the functions above; the derived classes add their fields after the
    base. The base is 0x54 bytes: position50 at +0x50 is its last field (the save function writes up to +0x4C).
-   Member nodes of the child list (+0x10 head, +0x14 tail) have no class of their own yet, so they are raw
-   pointers: a member node has owner at +0x08, the previous member at +0x0C and the next one at +0x10.
+   The members of the child list (+0x10 head, +0x14 tail) are CAITaskForceMember records.
    Namespace game::ai. */
 #ifndef S4R_CAITASKFORCE_HPP
 #define S4R_CAITASKFORCE_HPP
 
 #include "msvc6.h"
+#include "game/ai/taskforce/CAITaskForceMember.hpp"
 
 namespace io::stream {
 class CMemStream;
@@ -27,11 +27,6 @@ namespace game::ai::taskforce {
 class CAITaskForceGroup;
 
 #define VTBL_CAITaskForce  ((const void *)0x005F75FC)
-
-/* the child list of a task force holds members; their links are raw (see above) */
-#define AI_TF_CHILD_OWNER_OFF   0x08
-#define AI_TF_CHILD_PREV_OFF    0x0C
-#define AI_TF_CHILD_NEXT_OFF    0x10
 
 /* results of RemoveChild (0x5148A0): null member, member of another task force, removed */
 #define AI_TF_REMOVE_NULL       0
@@ -44,8 +39,8 @@ public:
     int32_t listIndex;               /* +0x04: index of the owner's per-type list (0..8), read by CAITaskForceGroup */
     int32_t subtype;                 /* +0x08: index of the owner's subtype counter, read by CAITaskForceGroup */
     int32_t childCount;              /* +0x0C: members in the child list */
-    uint8_t *childHead;              /* +0x10: first member of the child list (raw, see above) */
-    uint8_t *childTail;              /* +0x14: last member of the child list */
+    CAITaskForceMember *childHead;   /* +0x10: first member of the child list */
+    CAITaskForceMember *childTail;            /* +0x14: last member of the child list */
     CAITaskForce *globalPrev;        /* +0x18: previous task force in the global list (0x807078 head) */
     CAITaskForce *globalNext;        /* +0x1C: next task force in the global list (0x80707C tail) */
     CAITaskForce *listPrev;          /* +0x20: previous task force in the owner's per-type list */
@@ -73,11 +68,11 @@ public:
     /* 0x514940 (thiscall, ret 0): clears every member of the child list and the list itself. */
     void ClearChildren();
     /* 0x5148A0 (thiscall, one argument, ret 4): removes a member from the child list; returns one of the AI_TF_REMOVE_*. */
-    uint32_t RemoveChild(uint8_t *member);
+    uint32_t RemoveChild(CAITaskForceMember *member);
     /* 0x5147B0 (slot 5, thiscall, two stack arguments (the member, the mode), ret 8): links a member into the child list;
        mode 1 puts it at the front, any other mode at the back. A member already in place is kept (0x5147B0 returns 1).
        Otherwise it leaves its old owner through the owner's slot 6, then it is linked, and 3 is returned (0 for no member). */
-    uint32_t AddChild(uint8_t *member, uint32_t mode);
+    uint32_t AddChild(CAITaskForceMember *member, uint32_t mode);
     /* 0x514870 (thiscall, two stack arguments (the id, the mode), ret 8): the object of the id (0x508400, flag 1) is
        linked into this list through AddChild (vtable slot 5); no object: returns 0. */
     uint32_t AddCandidate(uint32_t id, uint32_t mode);
@@ -157,8 +152,8 @@ static_assert(offsetof(CAITaskForce, position50) == 0x50, "CAITaskForce::positio
 game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForce_ScalarDtor(game::ai::taskforce::CAITaskForce *self, uint32_t flags); /* 0x514700 (slot 2, ret 4) */
 void CC_THISCALL S4R_CAITaskForce_DtorBody(game::ai::taskforce::CAITaskForce *self);                                         /* 0x514720 (ret 0) */
 void CC_THISCALL S4R_CAITaskForce_Delete(game::ai::taskforce::CAITaskForce *self);                                           /* 0x514750 (slot 3, ret 0) */
-uint32_t CC_THISCALL S4R_CAITaskForce_RemoveChild(game::ai::taskforce::CAITaskForce *self, uint8_t *member);                 /* 0x5148A0 (slot 6, ret 4) */
-uint32_t CC_THISCALL S4R_CAITaskForce_AddChild(game::ai::taskforce::CAITaskForce *self, uint8_t *member, uint32_t mode); /* 0x5147B0 (slot 5, ret 8) */
+uint32_t CC_THISCALL S4R_CAITaskForce_RemoveChild(game::ai::taskforce::CAITaskForce *self, game::ai::taskforce::CAITaskForceMember *member);                 /* 0x5148A0 (slot 6, ret 4) */
+uint32_t CC_THISCALL S4R_CAITaskForce_AddChild(game::ai::taskforce::CAITaskForce *self, game::ai::taskforce::CAITaskForceMember *member, uint32_t mode); /* 0x5147B0 (slot 5, ret 8) */
 uint32_t CC_THISCALL S4R_CAITaskForce_AddCandidate(game::ai::taskforce::CAITaskForce *self, uint32_t id, uint32_t mode); /* 0x514870 (ret 8) */
 uint32_t CC_THISCALL S4R_CAITaskForce_RemoveCandidate(game::ai::taskforce::CAITaskForce *self, uint32_t id); /* 0x514910 (ret 4) */
 void CC_THISCALL S4R_CAITaskForce_ClearChildren(game::ai::taskforce::CAITaskForce *self);                                    /* 0x514940 (slot 7, ret 0) */

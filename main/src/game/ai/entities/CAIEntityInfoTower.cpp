@@ -49,7 +49,7 @@ CAIEntityInfoTower *CAIEntityInfoTower::Create(uint32_t infoKind) {
 /* 0x508560: the holder record of the id is attached (flag 1); with a record, the setter gives it kind 0 and its info is the
    result. NULL when there is no record (the object is missing, or already has one). */
 CAIEntityInfoTower *CAIEntityInfoTower::AttachToId(uint32_t id) {
-    void *record = S4R_AIObjectTable_AttachRecord(id, 1);
+    game::ai::taskforce::CAITaskForceMember *record = S4R_AIObjectTable_AttachRecord(id, 1);
     if (record == nullptr)
         return nullptr;
     return FUN_00507F10_SetInfo(record, 0);

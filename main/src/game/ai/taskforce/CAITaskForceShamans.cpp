@@ -105,8 +105,8 @@ void CAITaskForceShamans::StepState() {
         if (childHead == nullptr || static_cast<int32_t>(objectId) <= 0) {
             return;
         }
-        for (uint8_t *node = childHead; node != nullptr; node = *reinterpret_cast<uint8_t **>(node + AI_TF_CHILD_NEXT_OFF)) {
-            SendEvent1C(*reinterpret_cast<uint16_t *>(node), static_cast<int32_t>(objectId));
+        for (CAITaskForceMember *node = childHead; node != nullptr; node = node->next) {
+            SendEvent1C(node->id, static_cast<int32_t>(objectId));
         }
         byte35 = 0x6C;
         byte36 = 0;
@@ -118,8 +118,8 @@ void CAITaskForceShamans::StepState() {
         if (childHead == nullptr || static_cast<int32_t>(objectId) <= 0) {
             return;
         }
-        for (uint8_t *node = childHead; node != nullptr; node = *reinterpret_cast<uint8_t **>(node + AI_TF_CHILD_NEXT_OFF)) {
-            if ((game::ai::ObjectField14(*reinterpret_cast<uint16_t *>(node)) & 0x8000) == 0) {
+        for (CAITaskForceMember *node = childHead; node != nullptr; node = node->next) {
+            if ((game::ai::ObjectField14(node->id) & 0x8000) == 0) {
                 return;
             }
         }
@@ -132,8 +132,8 @@ void CAITaskForceShamans::StepState() {
             return;
         }
         bool all = true;
-        for (uint8_t *node = childHead; node != nullptr; node = *reinterpret_cast<uint8_t **>(node + AI_TF_CHILD_NEXT_OFF)) {
-            if (!IsShamanGoalStateAtMostZero(*reinterpret_cast<uint16_t *>(node))) {
+        for (CAITaskForceMember *node = childHead; node != nullptr; node = node->next) {
+            if (!IsShamanGoalStateAtMostZero(node->id)) {
                 all = false;
             }
         }
@@ -148,8 +148,8 @@ void CAITaskForceShamans::StepState() {
         if (childHead == nullptr) {
             return;
         }
-        for (uint8_t *node = childHead; node != nullptr; node = *reinterpret_cast<uint8_t **>(node + AI_TF_CHILD_NEXT_OFF)) {
-            if (!SendEvent3IfKind36(*reinterpret_cast<uint16_t *>(node), static_cast<int32_t>(objectId))) {
+        for (CAITaskForceMember *node = childHead; node != nullptr; node = node->next) {
+            if (!SendEvent3IfKind36(node->id, static_cast<int32_t>(objectId))) {
                 return;
             }
         }

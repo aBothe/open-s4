@@ -64,10 +64,10 @@ public:
     int32_t KindCount(int32_t kind);
     /* 0x516530 (thiscall, two stack arguments (the member, the mode), ret 8): the base add (CAITaskForce::AddChild,
        0x5147B0); when it returns 3 (the member was linked), the counter of the member's kind goes up; returns the result */
-    uint32_t AddMember(uint8_t *member, uint32_t mode);
+    uint32_t AddMember(game::ai::taskforce::CAITaskForceMember *member, uint32_t mode);
     /* 0x5165B0 (thiscall, one argument (the member), ret 4): removes the member (CAITaskForce::RemoveChild); when it is
        done, the counter of the member's kind goes down; returns the RemoveChild result */
-    uint32_t RemoveMember(uint8_t *member);
+    uint32_t RemoveMember(game::ai::taskforce::CAITaskForceMember *member);
     /* 0x516630 (thiscall, ret 0): clears the members (CAITaskForce::ClearChildren) and the four counters */
     void ClearMembers();
     /* 0x516650 (thiscall, three stack arguments (kind, id, bits), ret 0xC): SetObjectFlags (0x514C50); vtable slot 11 with -1;
@@ -107,8 +107,8 @@ static_assert(sizeof(CAITaskForceSquad) == 0x70, "CAITaskForceSquad size");
 
 /* hook entry points (CAITaskForceSquad.cpp) */
 int32_t CC_THISCALL S4R_CAITaskForceSquad_KindCount(game::ai::taskforce::CAITaskForceSquad *self, int32_t kind);   /* 0x5164E0 (ret 4) */
-uint32_t CC_THISCALL S4R_CAITaskForceSquad_AddMember(game::ai::taskforce::CAITaskForceSquad *self, uint8_t *member, uint32_t mode); /* 0x516530 (ret 8) */
-uint32_t CC_THISCALL S4R_CAITaskForceSquad_RemoveMember(game::ai::taskforce::CAITaskForceSquad *self, uint8_t *member); /* 0x5165B0 (ret 4) */
+uint32_t CC_THISCALL S4R_CAITaskForceSquad_AddMember(game::ai::taskforce::CAITaskForceSquad *self, game::ai::taskforce::CAITaskForceMember *member, uint32_t mode); /* 0x516530 (ret 8) */
+uint32_t CC_THISCALL S4R_CAITaskForceSquad_RemoveMember(game::ai::taskforce::CAITaskForceSquad *self, game::ai::taskforce::CAITaskForceMember *member); /* 0x5165B0 (ret 4) */
 void CC_THISCALL S4R_CAITaskForceSquad_ClearMembers(game::ai::taskforce::CAITaskForceSquad *self);                   /* 0x516630 (ret 0) */
 uint8_t CC_THISCALL S4R_CAITaskForceSquad_Assign(game::ai::taskforce::CAITaskForceSquad *self, uint32_t kind, uint32_t id, uint32_t bits); /* 0x516650 (ret 0xC) */
 void CC_THISCALL S4R_CAITaskForceSquad_StepState(game::ai::taskforce::CAITaskForceSquad *self);                         /* 0x5167F0 (ret 0) */
