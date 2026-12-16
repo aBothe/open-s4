@@ -5,6 +5,7 @@
  *   Hooks: `GetSupplyPriorities` (0x49CC40), `SetSupplyPriorities` (0x49CC70), `ChangeSupplyPriority` (0x49CC90), `GetTransportPriorities` (0x49CCB0),
  *   `ChangeTransportPriority` (0x49CCE0). The changes arrive as the commands 0x13A4 (supply) and 0x13A5 (transport).
  *   Boundary, original: 0x56CBB0, called after a transport change.
+ *   The originals leave a value in eax (a count, or what the last call left); the rebuilt members are void, as no reader of eax was found at their call sites.
  *   Selftest against the original code: `tools\test\priority_selftest.py`.
  */
 #include "s4.h"
