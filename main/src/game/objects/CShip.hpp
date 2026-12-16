@@ -19,6 +19,15 @@ public:
        ship's own slot 5). Returns 0x732C98. */
     void *Step();
 
+    /* 0x4677B0 (thiscall, no arguments; ret 0): virtual slot 47 of CShip 0x5CA4E4 and of CFerryShip 0x5CA328 (the base
+       CVehicle slot is pure). The record at the index byte +0x6C (1-based, in the 24-byte table whose first entry is at +0x8C)
+       goes to ApplyRecord. With no record, slot 36 runs. Otherwise the kind byte +0x67 (6..36) selects: kinds 6 and 7 walk
+       the walker (+0x54, slot 2) to the record's position (y << 16) + x, after the kind byte is set from the type's +0x24;
+       kind 8 first copies this's position into the record when one of its words is negative; kind 17 runs slot 36 only;
+       kind 36 clears the flag 0x100 of field14 and calls 0x46C350 with the id (no slot 36); other kinds apply the null
+       record (ApplyRecord(null)) and run slot 36. */
+    void ApplyCurrentRecord();
+
     /* 0x467500 (thiscall; ret 0): the destructor. The vtable is set to CShip 0x5CA4E4 by the compiler; the base destructor
        0x469250 (CVehicle, not rebuilt) finishes the object. */
     ~CShip();
@@ -38,6 +47,7 @@ public:
 
 /* the hook entries (thiscall) */
 void *CC_THISCALL S4R_CShip_Step(game::simulation::CShip *self);
+void CC_THISCALL S4R_CShip_ApplyCurrentRecord(game::simulation::CShip *self);
 game::simulation::CShip *CC_THISCALL S4R_CShip_ConstructForLoad(game::simulation::CShip *self, msvc6::IStream *stream);
 void CC_THISCALL S4R_CShip_Write(game::simulation::CShip *self, msvc6::OStream *stream);
 void CC_THISCALL S4R_CShip_Dtor(game::simulation::CShip *self);

@@ -138,6 +138,76 @@ void *CShip::Step()
 
 }
 
+/* 0x4677B0 (see CShip.hpp): the record at the index byte +0x6C (1-based, in the 24-byte table whose first entry is at +0x8C)
+   goes to ApplyRecord; then, by the kind byte +0x67 (6..36), the record is walked to its position or the flag is cleared. */
+void game::simulation::CShip::ApplyCurrentRecord()
+{
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    uint8_t *first = *reinterpret_cast<uint8_t **>(self + 0x8C);
+    uint8_t *rec = nullptr;
+    if (self[0x6C] != 0) {
+        rec = first + 24 * self[0x6C] - 24;
+    }
+    ApplyRecord(rec);
+    if (rec == nullptr) {
+        /* no record: only the virtual slot 36 of this runs (0x46787D) */
+        ((void (CC_THISCALL *)(void *))VFUNC(this, 36))(this);
+        return;
+    }
+
+    /* the switch on the kind byte minus 6 (0x467801..0x467889); kinds outside 6..36 take the default */
+    static const uint8_t kKindCase[31] = {0, 0, 1, 4, 4, 4, 4, 4, 4, 4, 4, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3};
+    const uint32_t index = static_cast<uint32_t>(self[0x67]) - 6u;
+    const uint8_t kase = index <= 0x1E ? kKindCase[index] : 4;
+    switch (kase) {
+    case 1: {
+        /* 0x467801 (kind 8): when a word of the record's position is negative, the position of this (low word x, high word
+           y) goes into the record, then the walk below */
+        int16_t &wx = *reinterpret_cast<int16_t *>(rec + 0xA);
+        int16_t &wy = *reinterpret_cast<int16_t *>(rec + 0xC);
+        if (wx < 0 || wy < 0) {
+            const int32_t p = *reinterpret_cast<int32_t *>(self + 0x18);
+            wx = static_cast<int16_t>(p & 0xFFFF);
+            wy = static_cast<int16_t>(p >> 16);
+        }
+        [[fallthrough]];
+    }
+    case 0: {
+        /* 0x467829 (kinds 6 and 7, and the fall-through of kind 8): the kind byte from the type's +0x24, the walker's slot 2
+           is given the packed position (y << 16) + x and flags 0, then slot 36 */
+        const int16_t wx = *reinterpret_cast<int16_t *>(rec + 0xA);
+        const int16_t wy = *reinterpret_cast<int16_t *>(rec + 0xC);
+        const int32_t pos = (static_cast<int32_t>(wy) << 16) + static_cast<int32_t>(wx);
+        self[0x67] = *(static_cast<uint8_t *>(typeData) + 0x24);
+        game::movement::CWalking *w = walker;
+        ((void (CC_THISCALL *)(void *, int, int))VFUNC(w, 2))(w, pos, 0);
+        ((void (CC_THISCALL *)(void *))VFUNC(this, 36))(this);
+        return;
+    }
+    case 2:
+        /* 0x46787D (kind 17): only slot 36 */
+        ((void (CC_THISCALL *)(void *))VFUNC(this, 36))(this);
+        return;
+    case 3: {
+        /* 0x467857 (kind 36): clears the flag 0x100 of field14, then 0x46C350 with the id, its object at 0x731EF8 (the address) */
+        field14 &= ~0x100;
+        ((void (CC_THISCALL *)(void *, unsigned))0x0046C350)(reinterpret_cast<void *>(0x00731EF8), static_cast<unsigned>(id));
+        return;
+    }
+    default:
+        /* 0x467874: the record is applied as none, then slot 36 */
+        ApplyRecord(nullptr);
+        ((void (CC_THISCALL *)(void *))VFUNC(this, 36))(this);
+        return;
+    }
+}
+
+void CC_THISCALL S4R_CShip_ApplyCurrentRecord(game::simulation::CShip *self)
+{
+    self->ApplyCurrentRecord();
+    S4R_NO_TAIL_JUMP();
+}
+
 void *CC_THISCALL S4R_CShip_Step(game::simulation::CShip *self)
 {
     void *result = self->Step();

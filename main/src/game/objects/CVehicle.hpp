@@ -83,6 +83,11 @@ public:
        stored by SetField70 (0x469E80, not rebuilt: it writes +0x70 of the vehicle's derived class), and the virtual
        slot 53 of this runs last. The meanings of those virtual slots are not decoded. */
     void TurnTowardObject(int id);
+    /* 0x46A3B0 (thiscall, one argument: the record, or null for the type's default; ret 4): sets the heading (when the
+       record's byte +6 is not negative), the flag 0x100 of field14 from the record's byte +0x14, the kind byte from +4 and
+       the graphics job (SetGfxJob) from the word +0xE. With null: the flag is set, the kind byte is 0x11, and the job is the
+       dword at the type's +0x18. Then pad64 is 8, the turn distance and the step byte are 0. Called from ship and warship code. */
+    void ApplyRecord(const uint8_t *rec);
 
     void *typeData;                 /* +0x60: the vehicle type's data; its int at +0x34 is the damage cap (the type struct is not named) */
     uint8_t pad64[0x65 - 0x64];        /* +0x64 */
@@ -118,5 +123,6 @@ bool CC_THISCALL S4R_CVehicle_TestKindAndFlag2000000(game::simulation::CVehicle 
 void CC_THISCALL S4R_CVehicle_SetGfxJob(game::simulation::CVehicle *self, unsigned job);
 int CC_THISCALL S4R_CVehicle_TurnToHeading(game::simulation::CVehicle *self, int dir);
 void CC_THISCALL S4R_CVehicle_TurnTowardObject(game::simulation::CVehicle *self, int id);
+void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, const uint8_t *rec);
 
 #endif

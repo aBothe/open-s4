@@ -276,6 +276,37 @@ int CC_THISCALL S4R_CVehicle_TurnToHeading(game::simulation::CVehicle *self, int
     return r;
 }
 
+/* 0x46A3B0 (see CVehicle.hpp): applies a record, or with null, the type's default. The record's offsets read here are
+   +4 the kind byte, +6 the heading (used when not negative), +0xE the graphics job, +0x14 the flag 0x100 of field14. */
+void game::simulation::CVehicle::ApplyRecord(const uint8_t *rec)
+{
+    if (rec != nullptr) {
+        if (static_cast<int8_t>(rec[6]) >= 0) {
+            heading = static_cast<game::map::Heading>(rec[6]);
+        }
+        if (rec[0x14] != 0) {
+            field14 |= 0x100;
+        } else {
+            field14 &= ~0x100;
+        }
+        kindByte = rec[4];
+        SetGfxJob(*reinterpret_cast<const uint16_t *>(rec + 0xE));
+    } else {
+        field14 |= 0x100;
+        kindByte = 0x11;
+        SetGfxJob(*reinterpret_cast<const uint32_t *>(static_cast<uint8_t *>(typeData) + 0x18));
+    }
+    pad64[0] = 8;
+    turnDistance = 0;
+    stepRemaining = 0;
+}
+
+void CC_THISCALL S4R_CVehicle_ApplyRecord(game::simulation::CVehicle *self, const uint8_t *rec)
+{
+    self->ApplyRecord(rec);
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_THISCALL S4R_CVehicle_TurnTowardObject(game::simulation::CVehicle *self, int id)
 {
     self->TurnTowardObject(id);
