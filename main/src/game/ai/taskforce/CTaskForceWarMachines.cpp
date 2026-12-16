@@ -12,8 +12,6 @@ namespace game::ai::taskforce {
 #define FUN_00508FA0_Log ((int (CC_CDECL *)(const char *fmt, ...))0x00508FA0)
 /* the member value of a member id (0x508960, cdecl, one argument) */
 #define FUN_00508960_MemberValue ((uint32_t (CC_CDECL *)(uint32_t memberId))0x00508960)
-/* the task force flag call (0x517720, thiscall, one stack argument, ret 4) */
-#define FUN_00517720_Flag ((void (CC_THISCALL *)(void *self, uint32_t flag))0x00517720)
 /* clears the target queue (0x515C30, thiscall, no arguments) */
 /* pops the first target (0x515C40, thiscall, no arguments) */
 #define FUN_00515C40_PopTarget ((void (CC_THISCALL *)(void *self))0x00515C40)
@@ -69,26 +67,26 @@ void CTaskForceWarMachines::RunStates() {
         }
         case AI_TF_WM_SUB_ROUTE:
             FUN_00516080_Route(this);
-            FUN_00517720_Flag(this, 0);
+            S4R_CAITaskForceDerived_PostFlagAtTarget_517720(this, 0);
             byte34 = 0x20;
             byte35 = AI_TF_WM_SUB_CHECK;
             return;
         case AI_TF_WM_SUB_WAIT:
             if (target[0] == position50) {
-                FUN_00517720_Flag(this, 1);
+                S4R_CAITaskForceDerived_PostFlagAtTarget_517720(this, 1);
                 S4R_CAITaskForceDerived_ClearTargets_515C30(this);
                 byte35 = byte36;
                 continue;
             }
             FUN_00515C40_PopTarget(this);
             if (target[0] >= 0) {
-                FUN_00517720_Flag(this, 0);
+                S4R_CAITaskForceDerived_PostFlagAtTarget_517720(this, 0);
                 return;
             }
             FUN_005177D0_SubStep(this);
             FUN_00516080_Route(this);
             if (target[0] >= 0) {
-                FUN_00517720_Flag(this, 0);
+                S4R_CAITaskForceDerived_PostFlagAtTarget_517720(this, 0);
                 return;
             }
             byte35 = byte36;

@@ -610,6 +610,23 @@ void CC_THISCALL S4R_CAITaskForceDerived_ClearTargets_515C30(void *self)
     *reinterpret_cast<int32_t *>(o + 0x5C) = -1;
 }
 
+/* 0x517720 (thiscall, one stack argument, ret 4): when the child list has a head and the target (+0x54, packed: x low word,
+ * y high word) is positive, the first child's id (the word at the head) is placed at the target with the flag (game::ai::PostPlaceEvent, 0x5085F0). */
+void CC_THISCALL S4R_CAITaskForceDerived_PostFlagAtTarget_517720(void *self, uint32_t flag)
+{
+    uint8_t *o = reinterpret_cast<uint8_t *>(self);
+    uint8_t *head = *reinterpret_cast<uint8_t **>(o + 0x10);
+    if (head == nullptr)
+        return;
+    const int32_t target = *reinterpret_cast<int32_t *>(o + 0x54);
+    if (target <= 0)
+        return;
+    const uint32_t id = *reinterpret_cast<uint16_t *>(head);
+    const uint32_t x = static_cast<uint32_t>(target) & 0xFFFFu;
+    const uint32_t y = static_cast<uint32_t>(target >> 16);
+    S4R_AIObjectTable_PostPlaceEvent(id, x, y, flag);
+}
+
 /* 0x516130 (slot 11, thiscall, one argument, ret 4; returns true): the current position (+0x50) is set to the argument, then the
  * targets are cleared (0x515C30). ScanPath calls slot 11 first with -1. */
 bool CC_THISCALL S4R_CAITaskForceDerived_SetCurrent_516130(void *self, int32_t value)
