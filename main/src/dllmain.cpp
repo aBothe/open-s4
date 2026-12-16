@@ -2769,6 +2769,8 @@ static const hooks::Hook kHooks[] = {
     {0x00510410, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_CAIDarkTribeSectorAI_Slot0, "sectors::CAIDarkTribeSectorAI::Slot0 (0x510410)"},
     {0x00511AB0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAIDarkTribeSectorAI_Slot10, "sectors::CAIDarkTribeSectorAI::Slot10 (0x511AB0)"},
     {0x00511520, {0xC3, 0x90, 0x90, 0x90, 0x90}, (void *)S4R_CAIDarkTribeSectorAI_Slot8, "sectors::CAIDarkTribeSectorAI::Slot8 (0x511520)"},
+    {0x00511540, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIDarkTribeSectorAI_ScalarDtor, "sectors::CAIDarkTribeSectorAI::ScalarDtor (0x511540)"},
+    {0x0050A140, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_CAIDarkTribeSectorAI_RawVector_Release, "sectors::CAIDarkTribeSectorAI::RawVector::Release (0x50A140)"},
     {0x00511530, {0x32, 0xC0, 0xC3, 0x90, 0x90}, (void *)S4R_CAIDarkTribeSectorAI_Slot9, "sectors::CAIDarkTribeSectorAI::Slot9 (0x511530)"},
     {0x005116B0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIDarkTribeSectorAI_Load, "sectors::CAIDarkTribeSectorAI::Load (slot 5)"},
     {0x00511780, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIDarkTribeSectorAI_Save, "sectors::CAIDarkTribeSectorAI::Save (slot 6)"},

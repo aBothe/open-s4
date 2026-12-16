@@ -83,6 +83,57 @@ void CAIDarkTribeSectorAI::Save(io::stream::CMemStream &stream)
     stream.WriteTag(kTagEnd);
 }
 
+/* 0x50A140: the RawVector release (thiscall, no argument, ret 0): frees the storage at begin, then zeroes begin, end and the storage end. */
+void CAIDarkTribeSectorAI::RawVector::Release()
+{
+    ((void (CC_CDECL *)(void *))0x005AFEF6)(begin);
+    begin = nullptr;
+    end = nullptr;
+    cap = nullptr;
+}
+
+/* 0x511560: the destructor body (thiscall, no argument, ret 0). The original's SEH frame is not kept, as in CAIPlayerAI::DtorBody.
+   The vptr is set first. The part at +0x414 is a pointer: its vtable slot 0 is called with the vtable in ecx and the part as the stack
+   argument, then the pointer is zeroed. The calls after it are the original's, in order: the RawVector at +0x404, 5 sub-objects by
+   0x514720 (0x3AC down to 0x26C), 8 by 0x5030F0 (0x240 down to 0x108), then the base body 0x5104F0 last. */
+void CAIDarkTribeSectorAI::DtorBody()
+{
+    char *base = reinterpret_cast<char *>(this);
+    *reinterpret_cast<uint32_t *>(base + 0x00) = 0x005F7178;
+    void *part = *reinterpret_cast<void **>(base + kPart414);
+    if (part != nullptr) {
+        void **vtable = *reinterpret_cast<void ***>(part);
+        ((void (CC_THISCALL *)(void *, void *))vtable[0])(vtable, part);
+        *reinterpret_cast<uint32_t *>(base + kPart414) = 0;
+    }
+    reinterpret_cast<RawVector *>(base + kPart404)->Release();
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart3AC);
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart35C);
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart30C);
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart2BC);
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart26C);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPart240);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPart214);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPart1EC);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPart1C4);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPart19C);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPart174);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPart14C);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPart108);
+    ((void (CC_THISCALL *)(void *))0x005104F0)(this);
+}
+
+/* 0x511540 (slot 4, ret 4): the scalar deleting destructor. Runs DtorBody, then frees the object (cdecl 0x5AFEF6) when bit 0 of flags
+   is set. Returns this. */
+CAIDarkTribeSectorAI *CAIDarkTribeSectorAI::ScalarDtor(uint32_t flags)
+{
+    DtorBody();
+    if ((flags & 1u) != 0) {
+        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+    }
+    return this;
+}
+
 } /* namespace game::ai::sectors */
 
 /* 0x5116B0: thunk to CAIDarkTribeSectorAI::Load */
@@ -164,7 +215,24 @@ void CC_STDCALL S4R_CAIDarkTribeSectorAI_Slot1(CAIDarkTribeSectorAI *self)
     __asm__ __volatile__("" ::: "memory");
 }
 
-/* 0x511520 (slot 8): thunk to CAIDarkTribeSectorAI::Slot8 (thiscall, ret 0) */
+/* 0x511540 (slot 4): thunk to CAIDarkTribeSectorAI::ScalarDtor (thiscall, one stack argument, ret 4) */
+CAIDarkTribeSectorAI *CC_THISCALL S4R_CAIDarkTribeSectorAI_ScalarDtor(CAIDarkTribeSectorAI *self, uint32_t flags)
+{
+    CAIDarkTribeSectorAI *r = self->ScalarDtor(flags);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
+}
+
+/* 0x50A140: thunk to CAIDarkTribeSectorAI::RawVector::Release (thiscall, no argument, ret 0) */
+void CC_THISCALL S4R_CAIDarkTribeSectorAI_RawVector_Release(CAIDarkTribeSectorAI::RawVector *self)
+{
+    self->Release();
+    /* not a tail call: a jump at the end would hide this thunk's ret 0 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+}
+
+/* 0x511520 to CAIDarkTribeSectorAI::Slot8 (thiscall, ret 0) */
 void CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot8(CAIDarkTribeSectorAI *self)
 {
     self->Slot8();
