@@ -18,6 +18,29 @@ int32_t CEffects::ReadTable401B0(int32_t index)
     return *reinterpret_cast<const int32_t *>(reinterpret_cast<const char *>(this) + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 4 + 0x401B0);
 }
 
+/* 0x4A3590 (thiscall, one argument, ret 4): see the header for the entry and grid layout */
+void CEffects::LinkEntry(int32_t index)
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 60;
+    if (entry[0] == 0) {
+        entry[0] = 1;
+        *reinterpret_cast<uint32_t *>(entry + 0x34) = GAME_VAR(uint32_t, 0x00650074);
+    }
+    const int32_t x = *reinterpret_cast<const int32_t *>(entry + 0x10);
+    const int32_t y = *reinterpret_cast<const int32_t *>(entry + 0x14);
+    const uintptr_t cell = static_cast<uintptr_t>(static_cast<uint32_t>(((y >> 4) << 6) + (x >> 4)));
+    uint16_t *const grid = reinterpret_cast<uint16_t *>(base + 0x20B0);
+    const uint16_t oldHead = grid[cell];
+    grid[cell] = static_cast<uint16_t>(index);
+    *reinterpret_cast<uint16_t *>(entry + 0x38) = 0;
+    *reinterpret_cast<uint16_t *>(entry + 0x3A) = oldHead;
+    if (oldHead != 0) {
+        uint8_t *const oldEntry = base + 0x41B0 + static_cast<uintptr_t>(oldHead) * 60;
+        *reinterpret_cast<uint16_t *>(oldEntry + 0x38) = static_cast<uint16_t>(index);
+    }
+}
+
 int32_t CC_THISCALL S4R_CEffects_ReadTable441B8(CEffects *self, int32_t index)
 {
     const int32_t result = self->ReadTable441B8(index);
@@ -30,4 +53,40 @@ int32_t CC_THISCALL S4R_CEffects_ReadTable401B0(CEffects *self, int32_t index)
     const int32_t result = self->ReadTable401B0(index);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+void CC_THISCALL S4R_CEffects_LinkEntry(CEffects *self, int32_t index)
+{
+    self->LinkEntry(index);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4A3600 (thiscall, one argument, ret 4): see the header for the entry and grid layout */
+void CEffects::UnlinkEntry(int32_t index)
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 60;
+    const uint16_t prev = *reinterpret_cast<const uint16_t *>(entry + 0x38);
+    const uint16_t next = *reinterpret_cast<const uint16_t *>(entry + 0x3A);
+    if (prev != 0) {
+        uint8_t *const prevEntry = base + 0x41B0 + static_cast<uintptr_t>(prev) * 60;
+        *reinterpret_cast<uint16_t *>(prevEntry + 0x3A) = next;
+    } else {
+        const int32_t x = *reinterpret_cast<const int32_t *>(entry + 0x10);
+        const int32_t y = *reinterpret_cast<const int32_t *>(entry + 0x14);
+        const uintptr_t cell = static_cast<uintptr_t>(static_cast<uint32_t>(((y >> 4) << 6) + (x >> 4)));
+        reinterpret_cast<uint16_t *>(base + 0x20B0)[cell] = next;
+    }
+    if (next != 0) {
+        uint8_t *const nextEntry = base + 0x41B0 + static_cast<uintptr_t>(next) * 60;
+        *reinterpret_cast<uint16_t *>(nextEntry + 0x38) = prev;
+    }
+    *reinterpret_cast<uint16_t *>(entry + 0x38) = 0;
+    *reinterpret_cast<uint16_t *>(entry + 0x3A) = 0;
+}
+
+void CC_THISCALL S4R_CEffects_UnlinkEntry(CEffects *self, int32_t index)
+{
+    self->UnlinkEntry(index);
+    S4R_NO_TAIL_JUMP();
 }
