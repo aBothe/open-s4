@@ -337,6 +337,50 @@ bool CCart::HasGarrisonSlotKind1(uint32_t id)
     }
 }
 
+/* 0x4620D0 (thiscall, one argument: the object id; ret 4). Finds the first garrison slot with the id at +8: true when its word0 is
+   not 0 and its flag byte at +4 is 0. False otherwise, and false when no slot has the id. The name is a guess. */
+bool CCart::HasRemovableGarrisonSlot(uint32_t id)
+{
+    const game::garrison::CGarrisonSlot *entry = garrisonSlots.first;
+    if (entry == nullptr)
+        return false;
+    for (uint32_t i = 0;; i++) {
+        const int32_t count = static_cast<int32_t>(reinterpret_cast<const uint8_t *>(garrisonSlots.last)
+                                                   - reinterpret_cast<const uint8_t *>(entry)) / 16;
+        if (i >= static_cast<uint32_t>(count))
+            return false;
+        const game::garrison::CGarrisonSlot &slot = garrisonSlots.first[i];
+        if (slot.word8 == id)
+            return slot.word0 != 0 && slot.flag4 == 0;
+    }
+}
+
+/* 0x462010 (thiscall, one argument: the object id; ret 4). The garrison slot release. When HasRemovableGarrisonSlot(id) holds:
+   counterD2 is incremented when HasGarrisonSlotKind2F(id), counterD3 when HasGarrisonSlotKind1(id); then the first slot with the id
+   is removed (the slots after it move down one, and last moves back one record). Then 0x469D90 is called in both cases (a ret 4
+   stub, called by address). The name is a guess. */
+#define FUN_00469D90_Stub ((void (CC_THISCALL *)(void *, uint32_t))0x00469D90)
+void CCart::ReleaseGarrisonSlot(uint32_t id)
+{
+    if (HasRemovableGarrisonSlot(id)) {
+        if (HasGarrisonSlotKind2F(id))
+            counterD2++;
+        if (HasGarrisonSlotKind1(id))
+            counterD3++;
+        game::garrison::CGarrisonSlot *end = garrisonSlots.last;
+        for (game::garrison::CGarrisonSlot *cur = garrisonSlots.first; cur < end; ++cur) {
+            if (cur->word8 == id) {
+                game::garrison::CGarrisonSlot *dst = cur;
+                for (game::garrison::CGarrisonSlot *src = cur + 1; src != end; ++src, ++dst)
+                    *dst = *src;
+                garrisonSlots.last = end - 1;
+                break;
+            }
+        }
+    }
+    FUN_00469D90_Stub(this, id);
+}
+
 /* 0x49C5D0 (thiscall on the sector record; arguments: the object id, then the plan's word1; ret 8, as the caller leaves nothing
    on the stack). Its meaning is not decoded. */
 #define FUN_0049C5D0_SectorDeliver ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C5D0)
@@ -875,6 +919,19 @@ CC_THISCALL bool S4R_CCart_HasGarrisonSlotKind1(game::simulation::CCart *self, u
     const bool result = self->HasGarrisonSlotKind1(id);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL bool S4R_CCart_HasRemovableGarrisonSlot(game::simulation::CCart *self, uint32_t id)
+{
+    const bool result = self->HasRemovableGarrisonSlot(id);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CCart_ReleaseGarrisonSlot(game::simulation::CCart *self, uint32_t id)
+{
+    self->ReleaseGarrisonSlot(id);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CCart_SetFlag128(game::simulation::CCart *self, uint8_t value)

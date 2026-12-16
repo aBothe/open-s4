@@ -1900,6 +1900,8 @@ static const hooks::Hook kHooks[] = {
     {0x004624E0, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CCart_AddGarrisonPlanRequest, "game::simulation::CCart::AddGarrisonPlanRequest (slot 33)"},
     {0x00461F50, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CCart_HasGarrisonSlotKind2F, "game::simulation::CCart::HasGarrisonSlotKind2F"},
     {0x00461FA0, {0x53, 0x8B, 0x99, 0xB4, 0x00}, (void *)S4R_CCart_HasGarrisonSlotKind1, "game::simulation::CCart::HasGarrisonSlotKind1"},
+    {0x004620D0, {0x53, 0x56, 0x8B, 0xB1, 0xB4}, (void *)S4R_CCart_HasRemovableGarrisonSlot, "game::simulation::CCart::HasRemovableGarrisonSlot"},
+    {0x00462010, {0x51, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CCart_ReleaseGarrisonSlot, "game::simulation::CCart::ReleaseGarrisonSlot"},
     {0x00461910, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CCart_SetObjectIdA, "game::simulation::CCart::SetObjectIdA"},
     {0x00461920, {0x8B, 0x81, 0x30, 0x01, 0x00}, (void *)S4R_CCart_GetObjectIdA, "game::simulation::CCart::GetObjectIdA", true},
     {0x00461A00, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CCart_SetObjectIdB, "game::simulation::CCart::SetObjectIdB", true},

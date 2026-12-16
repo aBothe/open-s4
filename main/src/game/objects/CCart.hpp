@@ -78,6 +78,14 @@ public:
     /* 0x461FA0 (thiscall, one argument: the object id; ret 4; no virtual slot): true when a garrison slot (garrisonSlots) has the
        id at +8 and the value 1 at +0xC; false otherwise. The name is a guess. */
     bool HasGarrisonSlotKind1(uint32_t id);
+    /* 0x4620D0 (thiscall, one argument: the object id; ret 4; no virtual slot): finds the first garrison slot (garrisonSlots) with
+       the id at +8; true when its word0 is not 0 and its flag byte at +4 is 0; false otherwise, and false when no slot has the id.
+       The name is a guess. */
+    bool HasRemovableGarrisonSlot(uint32_t id);
+    /* 0x462010 (thiscall, one argument: the object id; ret 4; no virtual slot): when HasRemovableGarrisonSlot(id) holds, counts the
+       kind 0x2F slot in counterD2 and the kind 1 slot in counterD3, removes the first garrison slot with the id, and then calls
+       0x469D90 (a ret 4 stub, not rebuilt). Otherwise only 0x469D90 is called. The name is a guess. */
+    void ReleaseGarrisonSlot(uint32_t id);
     bool ReleaseGarrisonAndPlans();
 
     /* 0x460AF0 (thiscall, no arguments; ret 0): the cargo is released. For each goods kind (0 to 42) the goods of the kind are
@@ -172,7 +180,11 @@ public:
     uint8_t  pad70[0xB0 - 0x70];
     game::garrison::CGarrisonSlotList garrisonSlots; /* +0xB0: the slots (alloc byte, first +0xB4, last +0xB8, end +0xBC) */
     game::garrison::CGarrisonPlanList garrisonPlans; /* +0xC0: the plans (first +0xC4, last +0xC8, end +0xCC) */
-    uint8_t  padD0[0xD6 - 0xD0];
+    uint8_t  counterD0;      /* +0xD0: incremented by 0x461DF0 when HasGarrisonSlotKind2F holds (a guess) */
+    uint8_t  counterD1;      /* +0xD1: incremented by 0x461DF0 when HasGarrisonSlotKind1 holds (a guess) */
+    uint8_t  counterD2;      /* +0xD2: incremented by ReleaseGarrisonSlot when HasGarrisonSlotKind2F holds (a guess) */
+    uint8_t  counterD3;      /* +0xD3: incremented by ReleaseGarrisonSlot when HasGarrisonSlotKind1 holds (a guess) */
+    uint8_t  padD4[2];       /* +0xD4 and +0xD5 (kDirectDamageByte, kSectorMatchByte above) */
     uint8_t  planByteD6;     /* +0xD6: a count that the plan amounts change (CreditGarrisonPlan adds, TakeGarrisonPlanAmount subtracts); the name is a guess */
     uint8_t  padD7[0xE0 - 0xD7];
     CartGoodsSlot goods[kGoodsSlotCount]; /* +0xE0: the six goods slots (0x48 bytes, to +0x128) */
@@ -192,6 +204,8 @@ public:
 static_assert(offsetof(CCart, heading) == 0x44, "heading");
 static_assert(offsetof(CCart, garrisonSlots) == 0xB0, "garrisonSlots");
 static_assert(offsetof(CCart, garrisonPlans) == 0xC0, "garrisonPlans");
+static_assert(offsetof(CCart, counterD2) == 0xD2, "counterD2");
+static_assert(offsetof(CCart, counterD3) == 0xD3, "counterD3");
 static_assert(offsetof(CCart, planByteD6) == 0xD6, "planByteD6");
 static_assert(offsetof(CCart, goods) == 0xE0, "goods");
 static_assert(offsetof(CCart, lastKind) == 0x13C, "lastKind");
@@ -209,6 +223,8 @@ void CC_THISCALL S4R_CCart_TakeGarrisonPlanAmount(game::simulation::CCart *self,
 void CC_THISCALL S4R_CCart_AddGarrisonPlanRequest(game::simulation::CCart *self, uint32_t kind, uint32_t amount);
 bool CC_THISCALL S4R_CCart_HasGarrisonSlotKind2F(game::simulation::CCart *self, uint32_t id);
 bool CC_THISCALL S4R_CCart_HasGarrisonSlotKind1(game::simulation::CCart *self, uint32_t id);
+bool CC_THISCALL S4R_CCart_HasRemovableGarrisonSlot(game::simulation::CCart *self, uint32_t id);
+void CC_THISCALL S4R_CCart_ReleaseGarrisonSlot(game::simulation::CCart *self, uint32_t id);
 bool CC_THISCALL S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ReleaseCargo(game::simulation::CCart *self);
 int CC_THISCALL S4R_CCart_CountGoods(game::simulation::CCart *self, int kind);
