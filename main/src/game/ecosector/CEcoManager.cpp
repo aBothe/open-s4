@@ -625,31 +625,6 @@ uint32_t CEcoManager::Slot69(SectorStatusRequest *request, uint32_t buildingId)
     return 0;
 }
 
-/* 0x4FBAD0 (thiscall on the object, one stack argument: the id; ret 4). An id of 0 returns 0. Otherwise the entry of the id in the
-   20-byte table is tested: an entry whose flags have bit 0x08000000 set returns 0; an entry whose sector word (its dword at +4, high
-   half) equals the object's dword at +4 returns 1. Otherwise the id follows the word at +0xE of the entry; 0 returns 0. */
-uint8_t CEcoManager::SectorChainMatches(uint32_t id)
-{
-    if (id == 0)
-        return 0;
-    const uint32_t sector = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 4);
-    for (;;) {
-        const uint8_t *entry = reinterpret_cast<const uint8_t *>(kSectorChainTable) + id * 20;
-        if ((*reinterpret_cast<const uint32_t *>(entry) & kChainFlagMask) != 0)
-            return 0;
-        if ((*reinterpret_cast<const uint32_t *>(entry + 4) >> 16) == sector)
-            return 1;
-        id = *reinterpret_cast<const uint16_t *>(entry + 0xE);
-        if (id == 0)
-            return 0;
-    }
-}
-
-uint8_t CC_THISCALL S4R_CEcoManager_SectorChainMatches(void *self, uint32_t id)
-{
-    return reinterpret_cast<CEcoManager *>(self)->SectorChainMatches(id);
-}
-
 /* 0x4FBC70 (slot 76, thiscall, one stack argument: the id; ret 4). An id of 0 or 0xFFFF and up returns 0. Otherwise the kind-8 object of
    the id is looked up (KindEightObject); it returns 0 when its dword at +0x14 has bit 0x04000000 set. The sector helper 0x4202D0 is
    called on the object (with the object as ecx), and the result is compared with the target's sector. Returns 1 when they are equal. */
