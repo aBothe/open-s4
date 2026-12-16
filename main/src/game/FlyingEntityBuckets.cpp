@@ -3,6 +3,7 @@
 #include "game/FlyingEntityBuckets.hpp"
 #include "game/CObjectList.hpp"
 #include "game/map/HexDistance.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game {
 namespace simulation {
@@ -17,7 +18,7 @@ int FlyingEntityBuckets::FindNearest(int owner, int sub, int x, int y, unsigned 
         return 0;
     do {
         ObjectBase *object = CObjectList::Instance()[id];
-        const uint32_t pos = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(object) + 0x18);
+        const uint32_t pos = static_cast<uint32_t>(static_cast<int>(object->pos));
         const int objX = static_cast<int>(pos & 0xFFFF);
         const int objY = static_cast<int>(static_cast<int16_t>(pos >> 16));
         const unsigned distance = static_cast<unsigned>(game::map::HexDistance(x - objX, y - objY));

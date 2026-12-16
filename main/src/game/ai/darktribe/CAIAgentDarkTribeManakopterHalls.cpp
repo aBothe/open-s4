@@ -19,6 +19,7 @@
  * and the tick returns 0). On success the stamp is q and the tick returns 7 * P+0x50 << 13.
  */
 #include "s4.h"
+#include "game/objects/ObjectBase.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "io/stream/CMemStream.hpp"
@@ -69,7 +70,7 @@ uint32_t CAIAgentDarkTribeManakopterHalls::Tick(uint32_t time, uint32_t arg2)
     void *building = FUN_00426040_Find(&game::simulation::CBuildingLists::Instance(), p, AI_DT_HALLS_KIND);
     if (building == nullptr)
         return 0;
-    if (!(*reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(building) + 0x14) & AI_DT_HALLS_FLAG))
+    if (!(static_cast<uint32_t>(static_cast<game::simulation::ObjectBase *>(building)->field14) & AI_DT_HALLS_FLAG))
         return 0;
     if (AI_DT_HALLS_PLAYER_TABLE[p * 2] != 0)
         return 0;

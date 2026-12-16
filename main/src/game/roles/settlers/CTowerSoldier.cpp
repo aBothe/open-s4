@@ -406,8 +406,8 @@ void CTowerSoldier::NotifyTargetRole(game::simulation::ObjectBase *settler)
 {
     word22 = 0;
     game::simulation::ObjectBase *object = CObjectList::Instance()[word20];
-    void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(object) + 0x58);
-    const uint16_t settlerWord8 = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(settler) + 8);
+    void *role = static_cast<game::simulation::MovingEntity *>(object)->taskList;
+    const uint16_t settlerWord8 = settler->id;
     ((void(CC_THISCALL *)(void *, void *, unsigned))VFUNC(role, 19))(role, object, settlerWord8);
 }
 
