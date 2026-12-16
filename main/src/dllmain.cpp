@@ -388,6 +388,7 @@
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
 #include "util/CTraceRing.hpp"
+#include "util/CTrace.hpp"
 #include "util/Adler32.hpp"
 #include "game/CPlayerGameData.hpp"
 #include "game/CStatisticArchive.hpp"
@@ -1055,6 +1056,8 @@ static const hooks::Hook kHooks[] = {
     {0x00507EE0, {0x56, 0x8B, 0xF1, 0x8B, 0x4E}, (void *)S4R_CAITaskForceMember_Release, "taskforce::CAITaskForceMember::Release (0x507EE0)", true},
     {0x004F0710, {0x8B, 0x01, 0x85, 0xC0, 0x7C}, (void *)S4R_CTraceRing_Stop, "CTraceRing::Stop"},
     {0x004F0720, {0x81, 0xEC, 0x14, 0x04, 0x00}, (void *)S4R_CTraceRing_Dump, "CTraceRing::Dump"},
+    {0x004F6950, {0xC7, 0x01, 0xE0, 0x4F, 0x5F}, (void *)S4R_CTrace_BaseDestructor, "CTrace::BaseDestructor (0x4F6950)"},
+    {0x004F6900, {0x8B, 0xC1, 0xC7, 0x00, 0xE0}, (void *)S4R_CTrace_Init, "CTrace::Init (0x4F6900)"},
     {0x004F0B70, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_ApplyClassMask, "ApplyClassMask", true},
     {0x00476CF0, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_Stub_00476CF0, "Stub 0x476CF0"},
     {0x00426020, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CBuildingLists_FirstObject, "CBuildingLists::FirstObject"},
