@@ -95,6 +95,12 @@ public:
     /* 0x469E40 (thiscall, no arguments; ret 0): virtual slot 53 of CVehicle. Decrements the byte at +0x6B when it is above zero.
        The name is a guess. */
     void DecrementByte6B();
+    /* 0x4674B0 (thiscall; ret 8): virtual slot 35 of CVehicle. Returns the packed map position (+0x18) as a dword.
+       The two stack arguments are not read by the body; ret 8 pops them. */
+    int GetPositionPacked(uint32_t unusedA, uint32_t unusedB);
+    /* 0x469D70 (thiscall, one stack argument; ret 4): virtual slot 30 of CVehicle. The body is empty: the argument is not read
+       and nothing changes. The name only says it is a no-op; the slot's purpose is not known. */
+    void NoOpSlot30(uint32_t unusedA);
 
     /* 0x46A0E0 (thiscall; ret 4): turns the heading (+0x44) toward the argument. A zero difference clears the distance
        (+0x65) and returns 0. Otherwise the heading is set to the low byte of the argument, the turn direction (clockwise
@@ -173,6 +179,8 @@ void CC_THISCALL S4R_CVehicle_DrawSprite(game::simulation::CVehicle *self);
 uint32_t CC_THISCALL S4R_CVehicle_ReadByte6B(game::simulation::CVehicle *self);
 uint32_t CC_THISCALL S4R_CVehicle_HasByte6B(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_DecrementByte6B(game::simulation::CVehicle *self);
+int CC_THISCALL S4R_CVehicle_GetPositionPacked(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
+void CC_THISCALL S4R_CVehicle_NoOpSlot30(game::simulation::CVehicle *self, uint32_t unusedA);
 unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, unsigned bits);
 unsigned CC_THISCALL S4R_CVehicle_ClearFlags6E(game::simulation::CVehicle *self, unsigned bits);
 bool CC_THISCALL S4R_CVehicle_TestKindAndFlag2000000(game::simulation::CVehicle *self);

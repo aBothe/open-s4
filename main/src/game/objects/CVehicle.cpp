@@ -251,6 +251,20 @@ void game::simulation::CVehicle::DecrementByte6B()
         --b[0x6B];
 }
 
+/* 0x469D70 (see CVehicle.hpp): an empty body; the argument is ignored */
+void game::simulation::CVehicle::NoOpSlot30(uint32_t unusedA)
+{
+    (void)unusedA;
+}
+
+/* 0x4674B0 (see CVehicle.hpp): the packed map position, the dword at +0x18 */
+int game::simulation::CVehicle::GetPositionPacked(uint32_t unusedA, uint32_t unusedB)
+{
+    (void)unusedA;
+    (void)unusedB;
+    return static_cast<int>(this->pos);
+}
+
 /* 0x46AA90 (see CVehicle.hpp): ORs the low word of the argument into the word at +0x6E; the result is that word */
 unsigned game::simulation::CVehicle::SetFlags6E(unsigned bits)
 {
@@ -555,6 +569,19 @@ uint32_t CC_THISCALL S4R_CVehicle_HasByte6B(game::simulation::CVehicle *self)
 void CC_THISCALL S4R_CVehicle_DecrementByte6B(game::simulation::CVehicle *self)
 {
     self->DecrementByte6B();
+    S4R_NO_TAIL_JUMP();
+}
+
+int CC_THISCALL S4R_CVehicle_GetPositionPacked(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB)
+{
+    const int r = self->GetPositionPacked(unusedA, unusedB);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+void CC_THISCALL S4R_CVehicle_NoOpSlot30(game::simulation::CVehicle *self, uint32_t unusedA)
+{
+    self->NoOpSlot30(unusedA);
     S4R_NO_TAIL_JUMP();
 }
 
