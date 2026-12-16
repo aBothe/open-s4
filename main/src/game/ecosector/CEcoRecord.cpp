@@ -16,16 +16,16 @@ void CEcoRecord::CopyFrom(CEcoRecord *dst, const CEcoRecord *src)
     dst->field3C = src->field3C;
 
     uint32_t bytes = 0;
-    if (src->itemsBegin != 0) {
-        const int32_t span = static_cast<int32_t>(reinterpret_cast<uintptr_t>(src->itemsEnd) - reinterpret_cast<uintptr_t>(src->itemsBegin));
-        const int32_t items = span >> 3;                 /* sar eax, 3 */
-        bytes = items < 0 ? 0 : static_cast<uint32_t>(items) << 3;   /* jge clamp, then shl eax, 3 */
+    if (src->items.begin != 0) {
+        const int32_t span = static_cast<int32_t>(reinterpret_cast<uintptr_t>(src->items.end) - reinterpret_cast<uintptr_t>(src->items.begin));
+        const int32_t count = span >> 3;                 /* sar eax, 3 */
+        bytes = count < 0 ? 0 : static_cast<uint32_t>(count) << 3;   /* jge clamp, then shl eax, 3 */
     }
     uint32_t *storage = reinterpret_cast<uint32_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(bytes));
-    dst->itemsBegin = storage;
+    dst->items.begin = storage;
 
-    const uint32_t *from = src->itemsBegin;
-    const uint32_t *to = src->itemsEnd;
+    const uint32_t *from = src->items.begin;
+    const uint32_t *to = src->items.end;
     uint32_t *out = storage;
     if (from != to && out != 0) {
         for (; from != to; from += 2, out += 2) {
@@ -33,17 +33,17 @@ void CEcoRecord::CopyFrom(CEcoRecord *dst, const CEcoRecord *src)
             out[1] = from[1];
         }
     }
-    dst->itemsEnd = out;
-    dst->itemsStorageEnd = out;
+    dst->items.end = out;
+    dst->items.storageEnd = out;
 }
 
 /* 0x4F8510 (thiscall, no args): deletes the inner items (even when null) and zeroes the three vector pointers. */
 void CEcoRecord::ClearItems()
 {
-    ((void (CC_CDECL *)(void *))0x005AFEF6)(itemsBegin);
-    itemsBegin = 0;
-    itemsEnd = 0;
-    itemsStorageEnd = 0;
+    ((void (CC_CDECL *)(void *))0x005AFEF6)(items.begin);
+    items.begin = 0;
+    items.end = 0;
+    items.storageEnd = 0;
 }
 
 } /* namespace game::ecosector */

@@ -52,6 +52,7 @@
 #include "game/ecosector/CEcoPointerList.hpp"
 #include "game/ecosector/CEcoTreeNode.hpp"
 #include "game/ecosector/CEcoRecord.hpp"
+#include "game/ecosector/CEcoPairList.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/script/CGameScriptManager.hpp"
@@ -2725,6 +2726,7 @@ static const hooks::Hook kHooks[] = {
     {0x004FDEE0, {0x56, 0x8B, 0xF1, 0xE8, 0x98}, (void *)S4R_CEcoTreeNode_Child, "game::ecosector::CEcoTreeNode::Child (0x4FDEE0)"},
     {0x004FD4B0, {0x6A, 0xFF, 0x68, 0xF1, 0xA1}, (void *)S4R_CEcoRecord_CopyFrom, "game::ecosector::CEcoRecord::CopyFrom (0x4FD4B0)"},
     {0x004F8510, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_CEcoRecord_ClearItems, "game::ecosector::CEcoRecord::ClearItems (0x4F8510)"},
+    {0x004FBFF0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CEcoPairList_Assign, "game::ecosector::CEcoPairList::Assign (0x4FBFF0)"},
     {0x004FAE40, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_CEcoManager_Slot73, "game::ecosector::CEcoManager (slot 73)"},
     {0x004FAE50, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)S4R_CEcoManager_Slot74, "game::ecosector::CEcoManager (slot 74)"},
     {0x004FAE70, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoManager_Slot75, "game::ecosector::CEcoManager (slot 75)"},

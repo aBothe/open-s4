@@ -6,6 +6,7 @@
 #define S4R_CECORECORD_HPP
 
 #include "msvc6.h"
+#include "game/ecosector/CEcoPairList.hpp"
 
 namespace game::ecosector {
 
@@ -17,16 +18,14 @@ struct CEcoRecord {
     uint32_t field10[7];                 /* +0x10: not known, copied as a block */
     uint32_t field2C[4];                 /* +0x2C: not known, copied as a block */
     uint8_t  field3C;                    /* +0x3C: not known */
-    uint32_t *itemsBegin;                /* +0x40: begin of the inner items (8 bytes each); 0 when empty */
-    uint32_t *itemsEnd;                  /* +0x44: one past the last item */
-    uint32_t *itemsStorageEnd;           /* +0x48: end of the allocated storage */
+    CEcoPairList items;                  /* +0x40: the inner vector of 8-byte items */
 };
 
 static_assert(sizeof(CEcoRecord) == 0x4C, "CEcoRecord size");
 static_assert(offsetof(CEcoRecord, field10) == 0x10, "CEcoRecord::field10");
 static_assert(offsetof(CEcoRecord, field2C) == 0x2C, "CEcoRecord::field2C");
 static_assert(offsetof(CEcoRecord, field3C) == 0x3C, "CEcoRecord::field3C");
-static_assert(offsetof(CEcoRecord, itemsBegin) == 0x40, "CEcoRecord::itemsBegin");
+static_assert(offsetof(CEcoRecord, items) == 0x40, "CEcoRecord::items");
 
 } /* namespace game::ecosector */
 
