@@ -25,6 +25,21 @@ public:
     /* 0x4A3600 (thiscall, one argument, ret 4): the inverse of LinkEntry: takes the entry at this + 0x41B0 + index * 60 out
        of its cell's list (the grid word at +0x20B0 when it is the head) and clears its +0x38 and +0x3A links. */
     void UnlinkEntry(int32_t index);
+
+    /* the 60-byte entry at this + 0x41B0 + index * 60 (the object passed in ecx); the fields are read by offset: +0 the
+       in-use byte, +1 and +2 two bytes, +4 the kind byte, +5 a byte, +6 the low byte of the frame count, +8 the tick plus
+       the last argument, +0xC the frame count, +0x10 x, +0x14 y, +0x18 and +0x1C the screen offsets, +0x34 a dword from
+       the global at 0x65008C */
+    struct Entry {
+        /* 0x4A2650 (thiscall, six arguments, ret 0x18): fills the entry for a frame count from the object at 0xA32A1C, the
+           tick of the time object at 0xA32A04 and the screen offsets from the graphics engine (0xA32A08) */
+        void Fill(int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6);
+    };
+
+    /* 0x4A38F0 (thiscall, six arguments, ret 0x18; no vtable name): if the count word at this + 0x4226 is 0, returns the
+       last argument. Otherwise the entry at that count is unlinked, filled with the arguments (Entry::Fill), linked again,
+       and the result is the entry's frame count (+0xC) plus the last argument. */
+    int32_t PlaceEntry(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6);
 };
 
 /* the hook entries (thiscall) */
@@ -32,5 +47,7 @@ int32_t CC_THISCALL S4R_CEffects_ReadTable441B8(CEffects *self, int32_t index);
 int32_t CC_THISCALL S4R_CEffects_ReadTable401B0(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_LinkEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_UnlinkEntry(CEffects *self, int32_t index);
+void CC_THISCALL S4R_CEffects_Entry_Fill(CEffects::Entry *self, int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6);
+int32_t CC_THISCALL S4R_CEffects_PlaceEntry(CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6);
 
 #endif

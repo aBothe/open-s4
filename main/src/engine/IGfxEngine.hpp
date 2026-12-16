@@ -40,6 +40,12 @@ class IGfxEngine {
 public:
     /* g_pGfxEngine (0xA32A08): the pointer variable of the graphics engine object (reference: the game assigns it) */
     static IGfxEngine *&Current() { return GAME_VAR(IGfxEngine *, 0x00A32A08); }
+    /* IGfxEngine::ConvertMapPositionToWorldScreenOffsets (0x005C11FC, stdcall member): the screen offsets of the map
+       position (x, y) */
+    void ConvertMapPositionToWorldScreenOffsets(int x, int y, float &offsetX, float &offsetY)
+    {
+        ((void (CC_STDCALL *)(IGfxEngine *, int, int, float *, float *))IAT_PTR(0x005C11FC))(this, x, y, &offsetX, &offsetY);
+    }
     bool InitEngine(SGfxRenderConfiguration cfg, bool mmx, int &swError, int &hwError, int &hwInfo)
     {
         return ((bool (CC_STDCALL *)(IGfxEngine *, SGfxRenderConfiguration, bool, int *, int *, int *))IAT_PTR(0x005C11D4))(

@@ -5,6 +5,8 @@
 
 #include "s4.h"
 #include "game/CEffects.hpp"
+#include "engine/IGfxEngine.hpp"
+#include "resources/CGfxManager.hpp"
 
 /* 0x4A3B40 (thiscall, one argument, ret 4): the int32 at this + index * 4 + 0x441B8 */
 int32_t CEffects::ReadTable441B8(int32_t index)
@@ -89,4 +91,53 @@ void CC_THISCALL S4R_CEffects_UnlinkEntry(CEffects *self, int32_t index)
 {
     self->UnlinkEntry(index);
     S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4A2650 (thiscall, six arguments, ret 0x18): see the header for the entry fields */
+void CEffects::Entry::Fill(int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6)
+{
+    uint8_t *const e = reinterpret_cast<uint8_t *>(this);
+    *reinterpret_cast<int32_t *>(e + 0x10) = x;
+    *reinterpret_cast<int32_t *>(e + 0x14) = y;
+    e[1] = static_cast<uint8_t>(a1);
+    e[2] = static_cast<uint8_t>(a2);
+    const uint32_t frames = S4R_GfxAnimalFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), static_cast<unsigned>(a1));
+    e[4] = 6;
+    e[5] = static_cast<uint8_t>(a5);
+    e[6] = static_cast<uint8_t>(frames);
+    e[7] = 0;
+    *reinterpret_cast<uint32_t *>(e + 0xC) = frames;
+    const int32_t tick = *reinterpret_cast<const int32_t *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x20);
+    *reinterpret_cast<int32_t *>(e + 8) = tick + a6;
+    engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(x, y, *reinterpret_cast<float *>(e + 0x18), *reinterpret_cast<float *>(e + 0x1C));
+    e[0] = 7;
+    *reinterpret_cast<uint32_t *>(e + 0x34) = GAME_VAR(uint32_t, 0x0065008C);
+}
+
+void CC_THISCALL S4R_CEffects_Entry_Fill(CEffects::Entry *self, int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6)
+{
+    self->Fill(a1, a2, x, y, a5, a6);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4A38F0 (thiscall, six arguments, ret 0x18): see the header for the behaviour */
+int32_t CEffects::PlaceEntry(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    const uint16_t count = *reinterpret_cast<const uint16_t *>(base + 0x4226);
+    if (count == 0) {
+        return a6;
+    }
+    UnlinkEntry(count);
+    CEffects::Entry *const entry = reinterpret_cast<CEffects::Entry *>(base + 0x41B0 + static_cast<uintptr_t>(count) * 60);
+    entry->Fill(a1, a2, a3, a4, a5, a6);
+    LinkEntry(count);
+    return static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(entry) + 0xC)) + a6;
+}
+
+int32_t CC_THISCALL S4R_CEffects_PlaceEntry(CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
+{
+    const int32_t result = self->PlaceEntry(a1, a2, a3, a4, a5, a6);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
