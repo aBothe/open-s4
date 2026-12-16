@@ -33,6 +33,11 @@ const uint32_t kLookupTable48 = 0x007D19B4;
 /* the dword tables of slots 31 and 35 (stride 848) */
 const uint32_t kLookupTable848Slot31 = 0x0068D19C;
 const uint32_t kLookupTable848Slot35 = 0x0068D194;
+/* slot 52: the object's map bounds, bytes at +0x3FE54 (largest x) and +0x3FE55 (largest y); the object type is not named yet */
+const uint32_t kObjectMaxXOffset = 0x0003FE54;
+const uint32_t kObjectMaxYOffset = 0x0003FE55;
+/* slot 52: the object's vtable slot 61 (+0xF4); the original passes the neighbour's x in ecx, so the probe is a thiscall with that x as its first argument */
+const uint32_t kObjectProbeSlot = 61;
 
 }
 
@@ -389,6 +394,46 @@ uint32_t CEcoManager::Slot61(const void *, int32_t value, uint32_t x, uint32_t y
         return 0;
     const uint32_t cell = (y << 6) + x;
     return *reinterpret_cast<const uint8_t *>(0x007DB3C8 + 42 * cell + static_cast<uint32_t>(value));
+}
+
+/* 0x4F9F20 (slot 52, thiscall, five stack arguments, ret 0x14): false when x or y is 0x40 or more. The flag of the cell at
+   (x, y) at +0x20 + value (Slot61) makes it true. Otherwise every cell (x + dx, y + dy) with dx * dx + dy * dy at most radius
+   squared, except the centre, that lies inside the object's bounds (0 to the bytes at +0x3FE54 and +0x3FE55) is probed with the
+   object's vtable slot 61 (+0xF4): true for the first probe that returns nonzero. The probe is called with the neighbour's x in
+   ecx and the stack arguments object, value, x, y, as the original does. The record byte is read from the table directly; the
+   original copies the record into the frame first, which gives the same value for value 0 to 9 */
+bool CEcoManager::Slot52(const void *object, int32_t value, uint32_t x, uint32_t y, uint32_t radius)
+{
+    if (x >= 0x40 || y >= 0x40)
+        return false;
+    if (Slot61(object, value, x, y) != 0)
+        return true;
+    const uint8_t *const bytes = static_cast<const uint8_t *>(object);
+    const int32_t maxX = bytes[kObjectMaxXOffset];
+    const int32_t maxY = bytes[kObjectMaxYOffset];
+    void *const *const vtable = *reinterpret_cast<void *const *const *>(object);
+    typedef uint32_t(CC_THISCALL * Probe)(uint32_t self, const void *object, int32_t value, uint32_t x, uint32_t y);
+    const Probe probe = reinterpret_cast<Probe>(vtable[kObjectProbeSlot]);
+    const int32_t r = static_cast<int32_t>(radius);
+    const int32_t cx = static_cast<int32_t>(x);
+    const int32_t cy = static_cast<int32_t>(y);
+    for (int32_t dx = -r; dx < r + 1; ++dx)
+    {
+        for (int32_t dy = -r; dy < r + 1; ++dy)
+        {
+            if (dx * dx + dy * dy > r * r)
+                continue;
+            if (dx == 0 && dy == 0)
+                continue;
+            const int32_t nx = cx + dx;
+            const int32_t ny = cy + dy;
+            if (nx < 0 || nx > maxX || ny < 0 || ny > maxY)
+                continue;
+            if (probe(static_cast<uint32_t>(nx), object, value, static_cast<uint32_t>(nx), static_cast<uint32_t>(ny)) != 0)
+                return true;
+        }
+    }
+    return false;
 }
 
 /* 0x4FBF20 (slot 82, thiscall, one stack argument, ret 4): calls GetConfig (0x5994E0, S4R_GetConfig) and returns its result,
@@ -808,6 +853,11 @@ bool CC_THISCALL S4R_CEcoManager_Slot58(CEcoManager *, const void *object, uint3
 uint32_t CC_THISCALL S4R_CEcoManager_Slot61(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y)
 {
     return CEcoManager::Slot61(object, value, x, y);
+}
+
+bool CC_THISCALL S4R_CEcoManager_Slot52(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y, uint32_t radius)
+{
+    return CEcoManager::Slot52(object, value, x, y, radius);
 }
 
 void *CC_THISCALL S4R_CEcoManager_Slot82(CEcoManager *, uint32_t argument)
