@@ -1,5 +1,9 @@
-﻿import re, subprocess, sys, pathlib
-root = pathlib.Path(sys.argv[1])
+﻿"""Write docs/class-coverage.md: which RTTI classes of S4_Main.exe the source tree defines and hooks.
+
+Usage: python -I tools/gen_class_coverage.py [repository root]   (default: the repository of this script)
+"""
+import datetime, re, subprocess, sys, pathlib
+root = (pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).parents[1]).resolve()
 out = subprocess.run([sys.executable, "-I", str(root / "tools/rtti.py"), str(root.parents[1] / "S4_Main.exe")], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
 classes = {}
 for line in out.splitlines():
@@ -18,11 +22,12 @@ for line in out.splitlines():
     classes.setdefault(key, m.group(2))
 src = root / "main" / "src"
 decl = {}
-for p in sorted(src.rglob("*")):
+# headers first: a class defined in a header and again locally in a .cpp is listed with its header
+for p in sorted(src.rglob("*"), key=lambda p: (p.suffix not in (".hpp", ".h"), p)):
     if p.suffix not in (".hpp", ".h", ".cpp", ".inc"):
         continue
     text = p.read_text(encoding="utf-8", errors="replace")
-    for m in re.finditer(r"^\s*(?:class|struct)\s+(\w+)\s*[:{;]", text, re.M):
+    for m in re.finditer(r"^\s*(?:class|struct)\s+(\w+)\s*(?:final\s*)?(?::(?!:)[^;{]*)?\{", text, re.M):
         decl.setdefault(m.group(1), str(p.relative_to(src)).replace("\\", "/"))
 hooks = re.findall(r'"([^"]*)"\},?\s*$', (root / "main/src/dllmain.cpp").read_text(encoding="utf-8", errors="replace"), re.M)
 rows = []
@@ -40,10 +45,12 @@ for name in sorted(classes, key=lambda s: s.lower()):
         status = "not declared"; nd += 1
     rows.append(f"| {name} | {vt} | {status} | {d} | {h} |")
 total = len(classes)
-head = ["# Class coverage (RTTI classes of S4_Main.exe, 2026-12-14)", "",
-        'Generated from `tools\\rtti.py` (the binary\'s RTTI names) and the source tree: "declared" = a `class` or `struct` declaration under `main\\src`; "hook entries" = the hook-table entries whose name mentions the class. Library and template classes (MSVC runtime, BaseLib, CRT) are listed too and show as not declared. Approximate, see REWRITE.md.', "",
+head = ["# Class coverage (RTTI classes of S4_Main.exe, %s)" % datetime.date.today(), "",
+        'Generated from `tools\\rtti.py` (the binary\'s RTTI names) and the source tree: "declared" = a `class` or `struct` definition (forward declarations do not count) under `main\\src`; "hook entries" = the hook-table entries whose name mentions the class. Library and template classes (MSVC runtime, BaseLib, CRT) are listed too and show as not declared. Approximate, see REWRITE.md.', "",
         "| class | vtable | status | declared in | hook entries |", "|---|---|---|---|---:|"]
-print("\n".join(head + rows))
-print("")
-print(f"Totals: covered {cov}, declared only {dec}, not declared {nd}, of {total} distinct names.")
+totals = f"Totals: covered {cov}, declared only {dec}, not declared {nd}, of {total} distinct names."
+if not classes:
+    sys.exit("no RTTI classes read from S4_Main.exe; docs/class-coverage.md left unchanged")
+(root / "docs/class-coverage.md").write_text("\n".join(head + rows + ["", totals, ""]), encoding="utf-8")
+print(totals)
 

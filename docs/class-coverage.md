@@ -1,6 +1,6 @@
-﻿# Class coverage (RTTI classes of S4_Main.exe, 2026-12-14)
+# Class coverage (RTTI classes of S4_Main.exe, 2026-12-16)
 
-Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "declared" = a `class` or `struct` declaration under `main\src`; "hook entries" = the hook-table entries whose name mentions the class. Library and template classes (MSVC runtime, BaseLib, CRT) are listed too and show as not declared. Approximate, see REWRITE.md.
+Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "declared" = a `class` or `struct` definition (forward declarations do not count) under `main\src`; "hook entries" = the hook-table entries whose name mentions the class. Library and template classes (MSVC runtime, BaseLib, CRT) are listed too and show as not declared. Approximate, see REWRITE.md.
 
 | class | vtable | status | declared in | hook entries |
 |---|---|---|---|---:|
@@ -49,27 +49,27 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAIEntityInfoTower | 5F61F4 | covered (declared, hooked) | game/ai/entities/CAIEntityInfoTower.hpp | 3 |
 | CAIEventQueue | 5F6470 | covered (declared, hooked) | game/ai/CAIEventQueue.hpp | 3 |
 | CAIGoalCache | 5F73FC | covered (declared, hooked) | game/ai/CAIGoalCache.hpp | 2 |
-| CAIMain | 5F6628 | covered (declared, hooked) | game/ai/CAIMain.hpp | 21 |
+| CAIMain | 5F6628 | covered (declared, hooked) | game/ai/CAIMain.hpp | 22 |
 | CAINormalPlayerAI | 5F6B80 | covered (declared, hooked) | game/ai/players/CAINormalPlayerAI.hpp | 3 |
 | CAINormalSectorAI | 5F7324 | covered (declared, hooked) | game/ai/sectors/CAINormalSectorAI.hpp | 9 |
 | CAIPlayerAI | 5F6924 | covered (declared, hooked) | game/ai/players/CAIPlayerAI.hpp | 5 |
-| CAIScheduler | 5F59A8 | covered (declared, hooked) | game/ai/agents/CAIAgent.hpp | 8 |
+| CAIScheduler | 5F59A8 | covered (declared, hooked) | game/ai/agents/CAIScheduler.hpp | 8 |
 | CAIScripting | 5F6F78 | covered (declared, hooked) | game/ai/CAIScripting.hpp | 4 |
 | CAISectorAI | 5F7060 | covered (declared, hooked) | game/ai/sectors/CAISectorAI.hpp | 7 |
 | CAIShaman | 5F74DC | covered (declared, hooked) | game/ai/darktribe/CAIShaman.hpp | 7 |
 | CAITaskForce | 5F75FC | covered (declared, hooked) | game/ai/taskforce/CAITaskForce.hpp | 20 |
-| CAITaskForceDarkGardeners | 5F76A0 | covered (declared, hooked) | game/ai/taskforce/CAITaskForceDarkGardeners.hpp | 1 |
-| CAITaskForceEx | 5F6988 | not declared |  | 10 |
-| CAITaskForceGroup | 5F762C | covered (declared, hooked) | game/ai/taskforce/CAITaskForce.hpp | 6 |
-| CAITaskForceManakopters | 5F7638 | covered (declared, hooked) | game/ai/taskforce/CAITaskForceManakopters.hpp | 5 |
-| CAITaskForcePriests | 5F7844 | covered (declared, hooked) | game/ai/taskforce/CAITaskForcePriests.hpp | 1 |
-| CAITaskForcePriestsMaya | 5F78BC | not declared |  | 0 |
-| CAITaskForcePriestsRoman | 5F7934 | not declared |  | 0 |
-| CAITaskForcePriestsTrojan | 5F7880 | not declared |  | 0 |
-| CAITaskForcePriestsViking | 5F78F8 | not declared |  | 0 |
+| CAITaskForceDarkGardeners | 5F76A0 | covered (declared, hooked) | game/ai/taskforce/CAITaskForceDarkGardeners.hpp | 2 |
+| CAITaskForceEx | 5F6988 | covered (declared, hooked) | game/ai/taskforce/CAITaskForceEx.hpp | 1 |
+| CAITaskForceGroup | 5F762C | covered (declared, hooked) | game/ai/taskforce/CAITaskForceGroup.hpp | 6 |
+| CAITaskForceManakopters | 5F7638 | covered (declared, hooked) | game/ai/taskforce/CAITaskForceManakopters.hpp | 6 |
+| CAITaskForcePriests | 5F7844 | covered (declared, hooked) | game/ai/taskforce/CAITaskForcePriests.hpp | 2 |
+| CAITaskForcePriestsMaya | 5F78BC | covered (declared, hooked) | game/ai/taskforce/CAITaskForcePriestsMaya.hpp | 1 |
+| CAITaskForcePriestsRoman | 5F7934 | covered (declared, hooked) | game/ai/taskforce/CAITaskForcePriestsRoman.hpp | 1 |
+| CAITaskForcePriestsTrojan | 5F7880 | covered (declared, hooked) | game/ai/taskforce/CAITaskForcePriestsTrojan.hpp | 1 |
+| CAITaskForcePriestsViking | 5F78F8 | covered (declared, hooked) | game/ai/taskforce/CAITaskForcePriestsViking.hpp | 1 |
 | CAITaskForceReservoir | 5F6958 | covered (declared, hooked) | game/ai/taskforce/CAITaskForceReservoir.hpp | 3 |
-| CAITaskForceShamans | 5F766C | covered (declared, hooked) | game/ai/taskforce/CAITaskForceShamans.hpp | 4 |
-| CAITaskForceSquad | 5F7810 | covered (declared, hooked) | game/ai/taskforce/CAITaskForceSquad.hpp | 8 |
+| CAITaskForceShamans | 5F766C | covered (declared, hooked) | game/ai/taskforce/CAITaskForceShamans.hpp | 5 |
+| CAITaskForceSquad | 5F7810 | covered (declared, hooked) | game/ai/taskforce/CAITaskForceSquad.hpp | 9 |
 | CAIWatchTowers | 5F7A48 | covered (declared, hooked) | game/ai/entities/CAIWatchTowers.hpp | 8 |
 | CAnimal | 5C2F90 | covered (declared, hooked) | game/animals/CAnimal.hpp | 7 |
 | CAnimalRanchRole | 5C41C0 | covered (declared, hooked) | game/roles/buildings/CAnimalRanchRole.hpp | 3 |
@@ -88,7 +88,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CBuildingSiteInfo | 5D739C | covered (declared, hooked) | game/info/CBuildingSiteInfo.hpp | 2 |
 | CBuildingSitePileRole | 5C3830 | covered (declared, hooked) | game/roles/piles/CBuildingSitePileRole.hpp | 6 |
 | CBuildingSiteRole | 5C50E0 | covered (declared, hooked) | game/roles/buildings/CBuildingSiteRole.hpp | 12 |
-| CBuildingSupplyPriority | 5D68D4 | covered (declared, hooked) | game/ecosector/supply/CBuildingSupplyPriority.hpp | 4 |
+| CBuildingSupplyPriority | 5D68D4 | covered (declared, hooked) | game/ecosector/supply/CBuildingSupplyPriority.hpp | 5 |
 | CCarrierRole | 5C6904 | covered (declared, hooked) | game/roles/settlers/CCarrierRole.hpp | 4 |
 | CCart | 5C9B78 | covered (declared, hooked) | game/objects/CCart.hpp | 19 |
 | CCastleRole | 5C4A94 | covered (declared, hooked) | game/roles/buildings/CCastleRole.hpp | 6 |
@@ -275,7 +275,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CStorageSideBarInfo | 5D7510 | covered (declared, hooked) | game/info/CStorageSideBarInfo.hpp | 2 |
 | CStringEngine | 5F4DAC | not declared |  | 0 |
 | CStringEngineEx | 5F4DA0 | not declared |  | 0 |
-| CTaskForceWarMachines | 5F7708 | not declared |  | 0 |
+| CTaskForceWarMachines | 5F7708 | covered (declared, hooked) | game/ai/taskforce/CTaskForceWarMachines.hpp | 3 |
 | CTaskForceWarShips | 5F76D4 | covered (declared, hooked) | game/ai/taskforce/CTaskForceWarShips.hpp | 1 |
 | CTextMsgHandler | 5F4F04 | covered (declared, hooked) | game/CTextMsgHandler.hpp | 11 |
 | CThiefRole | 5C98C0 | covered (declared, hooked) | game/roles/settlers/CThiefRole.hpp | 16 |
@@ -319,7 +319,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | IAISectorAI | 5F7090 | not declared |  | 0 |
 | IAIUnknown | 5F6114 | not declared |  | 0 |
 | IAnimatedEntity | 5C2530 | not declared |  | 0 |
-| IBuildingRole | 5C4244 | covered (declared, hooked) | game/objects/CBuilding.hpp | 14 |
+| IBuildingRole | 5C4244 | covered (declared, hooked) | game/roles/IBuildingRole.hpp | 14 |
 | IDecoObject | 5C24AC | not declared |  | 0 |
 | IEntity | 5CBEE0 | not declared |  | 0 |
 | IEventEngine | 604958 | declared only | engine/IEventEngine.hpp | 0 |
@@ -331,11 +331,11 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | IFSNode | 5C1B48 | not declared |  | 0 |
 | IMovingEntity | 5CC494 | not declared |  | 0 |
 | INetworkEngine | 604058 | not declared |  | 0 |
-| IPileRole | 5C3708 | covered (declared, hooked) | game/objects/CPile.hpp | 4 |
+| IPileRole | 5C3708 | covered (declared, hooked) | game/roles/IPileRole.hpp | 4 |
 | IS4ChunkObject | 5CC820 | not declared |  | 0 |
 | IScriptFile | 5D6634 | declared only | game/script/IScriptFile.hpp | 0 |
 | ISelectableSettlerRole | 5C80DC | covered (declared, hooked) | game/roles/ISelectableSettlerRole.hpp | 9 |
-| ISettlerRole | 5C67A8 | covered (declared, hooked) | game/objects/CSettler.hpp | 24 |
+| ISettlerRole | 5C67A8 | covered (declared, hooked) | game/roles/ISettlerRole.hpp | 24 |
 | ISimpleNet | 604518 | not declared |  | 0 |
 | ISoundEngine | 5E879C | declared only | engine/ISoundEngine.hpp | 0 |
 | istrstream | 5C91A0 | not declared |  | 0 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 241, declared only 12, not declared 85, of 338 distinct names.
+Totals: covered 247, declared only 12, not declared 79, of 338 distinct names.

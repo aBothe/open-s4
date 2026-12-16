@@ -43,21 +43,21 @@ Original bytes replaced, per file (measured 2026-12-06, not measured again; the 
 | `CSavegame.cpp` | 1 | 1.5 K | writing a save game |
 | `CExtraCD.cpp` | 18 | 1.2 K | add-on detection |
 
-## Class coverage (2026-12-14)
+## Class coverage (2026-12-16)
 
 Measured from the binary's RTTI (`tools\rtti.py ..\..\S4_Main.exe`, 338 distinct class names) and the source tree
-(`class` or `struct` declarations under `main\src`). Approximate: the RTTI also lists library and template classes
+(`class` or `struct` definitions under `main\src`). Approximate: the RTTI also lists library and template classes
 (MSVC runtime, BaseLib and the CRT helpers, for example `CRingBuffer`, `TSparseMap`, `BadClassID`), which are not game
-classes and are counted in the 114 below.
+classes and are counted in the 79 below.
 
 | | classes |
 |---|---:|
 | distinct class names in the binary (RTTI) | 338 |
-| declared in the source (rebuilt, or declared for a rebuilt function) | 224 |
-| named in a hook (`kHooks`) | 214 |
-| not declared in the source (the rest: library classes, and game classes not rebuilt yet) | 114 |
+| declared in the source (rebuilt, or declared for a rebuilt function) | 259 |
+| named in a hook (`kHooks`) | 248 |
+| not declared in the source (the rest: library classes, and game classes not rebuilt yet) | 79 |
 
-The per-class list, with each class's status, is in `docs/class-coverage.md` (213 declared and hooked, 11 declared only, 114 not declared, of 338 distinct names).
+The per-class list, with each class's status, is in `docs/class-coverage.md` (247 declared and hooked, 12 declared only, 79 not declared, of 338 distinct names).
 
 By family (the RTTI counts of game classes): menu states 41, of which 36 have hooks; AI classes 59, of which the
 manager, the base, the evaluation, attack, Squads and Dark Tribe families are declared (see the AI item above); entities
@@ -168,7 +168,7 @@ machine) before it is called done.
 are rebuilt, see the README CWalking rows; CAStar64*); network (CSimpleNet, CGameHost, CClient, about 20 KB, needs
 multiplayer tests); the in-game GUI dialog procedures (about 130 KB, 7.5 KB done).
 
-Coverage numbers above were measured on 2026-12-14: the class counts with `tools\gen_class_coverage.py` (the RTTI names, the source declarations and the kHooks names; it writes docs\class-coverage.md), the byte and function counts with `Funcs.java`. The earlier figures of 2026-12-10 and 2026-12-11 came from the same tools. The per-file table
+Coverage numbers above were measured on 2026-12-14 (class counts: 2026-12-16): the class counts with `tools\gen_class_coverage.py` (the RTTI names, the source declarations and the kHooks names; it writes docs\class-coverage.md), the byte and function counts with `Funcs.java`. The earlier figures of 2026-12-10 and 2026-12-11 came from the same tools. The per-file table
 is the 2026-12-06 measure.
 
 ## Open bugs
