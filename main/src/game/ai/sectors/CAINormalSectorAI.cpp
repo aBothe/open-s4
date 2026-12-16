@@ -296,6 +296,62 @@ void CAINormalSectorAI::PushBack(Entries16 &v, const Entry16 &e)
     v.end = buffer + (size + 1);
 }
 
+/* 0x513F40: the child array destructor (thiscall, no argument, ret 0). The count is read again on every pass, as the original does:
+   each child's vtable slot 0 is called with the vtable in ecx and the child as the one stack argument (a deleting destructor);
+   the slot is then zeroed. The count is zeroed last. */
+void CAINormalSectorAI::ChildArray::Destroy()
+{
+    for (int32_t i = 0; i < count; ++i) {
+        ChildRecord **slot = Items() + i;
+        ChildRecord *child = *slot;
+        void **vtable = *reinterpret_cast<void ***>(child);
+        ((void (CC_THISCALL *)(void *, void *))vtable[0])(vtable, child);
+        *slot = nullptr;
+    }
+    count = 0;
+}
+
+/* 0x512CF0: the destructor body (thiscall, no argument, ret 0). The original's SEH frame (fs:[0] and its state bytes) is not kept,
+   as in CAIPlayerAI::DtorBody. The calls are the original's, in its order: the child array (0x513F40), 13 sub-objects by 0x5030F0
+   (0xD28 down to 0xAF4), 7 sub-objects by 0x514720 (0xAA4 down to 0x8C4), then the base body 0x5104F0 last. */
+void CAINormalSectorAI::DtorBody()
+{
+    char *base = reinterpret_cast<char *>(this);
+    reinterpret_cast<ChildArray *>(base + kChildCount)->Destroy();
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartD28);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartD00);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartCD8);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartCB0);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartC84);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartC3C);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartC14);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartBE8);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartBC0);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartB98);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartB70);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartB44);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kPartAF4);
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPartAA4);
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPartA54);
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPartA04);
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart9B4);
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart964);
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart914);
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kPart8C4);
+    ((void (CC_THISCALL *)(void *))0x005104F0)(this);
+}
+
+/* 0x512CD0 (slot 4, ret 4): the scalar deleting destructor. Runs DtorBody, then frees the object (cdecl 0x5AFEF6) when bit 0 of
+   flags is set. Returns this. */
+CAINormalSectorAI *CAINormalSectorAI::ScalarDtor(uint32_t flags)
+{
+    DtorBody();
+    if ((flags & 1u) != 0) {
+        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+    }
+    return this;
+}
+
 /* 0x5134A0 (slot 7): the object's own vector at +0x10 gets the record (MSVC6 insert at the end, through 0x511D70), then each
    child's record vector at +0x18 gets it too, for each child in kChildren. */
 void CAINormalSectorAI::Slot7(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
@@ -336,6 +392,23 @@ void CC_THISCALL S4R_CAINormalSectorAI_Slot8(CAINormalSectorAI *self)
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot9(CAINormalSectorAI *self)
 {
     return self->Slot9();
+}
+
+/* 0x512CD0 (slot 4): thunk to CAINormalSectorAI::ScalarDtor (thiscall, one stack argument, ret 4) */
+CAINormalSectorAI *CC_THISCALL S4R_CAINormalSectorAI_ScalarDtor(CAINormalSectorAI *self, uint32_t flags)
+{
+    CAINormalSectorAI *r = self->ScalarDtor(flags);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
+    return r;
+}
+
+/* 0x513F40: thunk to CAINormalSectorAI::ChildArray::Destroy (thiscall, no argument, ret 0) */
+void CC_THISCALL S4R_CAINormalSectorAI_ChildArray_Destroy(CAINormalSectorAI::ChildArray *self)
+{
+    self->Destroy();
+    /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
 }
 
 /* 0x5134A0 (slot 7): thunk to CAINormalSectorAI::Slot7 (thiscall, four stack arguments, ret 0x10) */
