@@ -16,6 +16,9 @@
 #include "game/ObjectIdList.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/map/HexDistance.hpp"
+#include "game/BucketUnlink.hpp"
+#include "game/CTextMsgHandler.hpp"
+#include "game/roles/RoleConstants.hpp"
 
 namespace game::simulation {
 
@@ -289,6 +292,83 @@ void game::simulation::CVehicle::NoOpSlot34(uint32_t unusedA, uint32_t unusedB)
 void game::simulation::CVehicle::RegisterIfFlag25()
 {
     ObjectBase::RegisterIfFlag25();
+}
+
+/* 0x469230 (see CVehicle.hpp): slot 2, the deleting destructor */
+game::simulation::CVehicle *game::simulation::CVehicle::DeletingDestructor(unsigned flags)
+{
+    ((void (CC_THISCALL *)(void *))0x00469250)(this);
+    if (flags & 1u)
+        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+    return this;
+}
+
+/* 0x469AF0 (see CVehicle.hpp): virtual slot 40. The vehicle leaves its bucket of the table at 0x731EF8 and joins the bucket
+   again with the flags 0x2030100 and the type data's dword at +0x28; the bucket counters (6-byte records at 0x731F16: a
+   count that drops to zero and a count that rises) change with it. It is re-registered (0x526010), the virtual slot 47 is
+   called, and the owner's statistics count the event (0x4B9780). For the human player's vehicles, a role message is shown
+   for the kind (0x4F5D40), or the debug report for a kind outside 1..4 (0x4F69B0). */
+void game::simulation::CVehicle::RelinkRoleAndNotify()
+{
+    void *table = reinterpret_cast<void *>(0x00731EF8);
+    const uint32_t owner = static_cast<uint32_t>(this->byte20) >> 4;
+    const uint32_t word0C = this->word0C;
+    const uint32_t objId = this->id;
+
+    game::simulation::UnlinkFromBucket(table, owner, word0C, objId);
+
+    this->field14 = static_cast<int>(static_cast<uint32_t>(this->field14) & 0xFEFFFFFFu);
+
+    /* the 6-byte record of the bucket (arg2 + 6 * owner): counter A drops to zero, counter B rises */
+    uint16_t *counters = reinterpret_cast<uint16_t *>(0x00731F16);
+    uint16_t *countA = counters + 3 * (word0C + 6 * owner);
+    if (*countA != 0)
+        *countA = static_cast<uint16_t>(*countA - 1);
+    countA[1] = static_cast<uint16_t>(countA[1] + 1);
+
+    const uint32_t typeFlags = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(this->typeData) + 0x28);
+    this->field14 = static_cast<int>(static_cast<uint32_t>(this->field14) | (typeFlags | 0x02030100u));
+
+    game::simulation::InsertIntoBucket(table, owner, this->word0C, this->id);
+
+    ObjectBase::Reregister();
+
+    ((void (CC_THISCALL *)(void *))VFUNC(this, 47))(this);
+
+    ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))0x004B9780)(
+        reinterpret_cast<void *>(0x00795938), owner, this->word0C, 1u);
+
+    const uint32_t human = static_cast<uint32_t>(ROLE_PLAYER);
+    if (owner != human)
+        return;
+
+    const uint32_t kind = this->word0C;
+    const uint32_t nibble = static_cast<uint32_t>(this->byte20) & 0xFu;
+    if (kind - 1u > 3u) {
+        /* the debug report for a kind that has no message */
+        ((void (CC_CDECL *)(const char *, ...))0x004F69B0)(
+            reinterpret_cast<const char *>(0x0062C348), nibble, kind);
+        return;
+    }
+
+    uint32_t textId = 0;
+    switch (kind) {
+    case 1: textId = 0x7AB; break;
+    case 2: textId = 0x77C; break;
+    case 3: textId = 0x785; break;
+    default:
+        /* kind 4: the text depends on the low nibble of byte20 */
+        if (nibble == 0) textId = 0x777;
+        else if (nibble == 1) textId = 0x7AA;
+        else if (nibble == 2) textId = 0x784;
+        else textId = (nibble == 4) ? 0x122u : 0x777u;
+        break;
+    }
+
+    const uint32_t packed = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x18);
+    const int y = static_cast<int>(static_cast<int32_t>(packed) >> 16);
+    const int x = static_cast<int>(packed & 0xFFFFu);
+    game::CTextMsgHandler::ShowMessageAtFmt(static_cast<int>(textId), human, x, y, 0, 0);
 }
 
 /* 0x469DA0 (see CVehicle.hpp): an empty body; both arguments are ignored */
@@ -679,6 +759,19 @@ void CC_THISCALL S4R_CVehicle_RegisterIfFlag25(game::simulation::CVehicle *self)
 {
     self->RegisterIfFlag25();
     S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CVehicle_RelinkRoleAndNotify(game::simulation::CVehicle *self)
+{
+    self->RelinkRoleAndNotify();
+    S4R_NO_TAIL_JUMP();
+}
+
+game::simulation::CVehicle *CC_THISCALL S4R_CVehicle_DeletingDestructor(game::simulation::CVehicle *self, unsigned flags)
+{
+    game::simulation::CVehicle *r = self->DeletingDestructor(flags);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }
 
 unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, unsigned bits)

@@ -121,6 +121,13 @@ public:
     void NoOpSlot34(uint32_t unusedA, uint32_t unusedB);
     /* 0x4699D0, slot 19: with bit 25 of field14 the table registration (0x526010) follows; no arguments, ret 0 */
     void RegisterIfFlag25();
+    /* 0x469AF0, slot 40 (the name is a guess): moves the vehicle to the other bucket of the table at 0x731EF8 (see
+       CVehicle.cpp), re-registers it, calls the virtual slot 47 and counts it; for the human player's vehicles a role
+       message follows (0x4F5D40), or the debug report for a kind outside 1..4 (0x4F69B0). No arguments; ret 0. */
+    void RelinkRoleAndNotify();
+    /* 0x469230, slot 2 (the name is a guess): the deleting destructor. The base destructor (0x469250, not rebuilt) runs
+       on this; with bit 0 of the one argument the object is freed (0x5AFEF6). Returns this; ret 4. */
+    game::simulation::CVehicle *DeletingDestructor(unsigned flags);
 
     /* 0x46A0E0 (thiscall; ret 4): turns the heading (+0x44) toward the argument. A zero difference clears the distance
        (+0x65) and returns 0. Otherwise the heading is set to the low byte of the argument, the turn direction (clockwise
@@ -208,6 +215,8 @@ void CC_THISCALL S4R_CVehicle_NoOpSlot31(game::simulation::CVehicle *self, uint3
 void CC_THISCALL S4R_CVehicle_NoOpSlot33(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
 void CC_THISCALL S4R_CVehicle_NoOpSlot34(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
 void CC_THISCALL S4R_CVehicle_RegisterIfFlag25(game::simulation::CVehicle *self);
+void CC_THISCALL S4R_CVehicle_RelinkRoleAndNotify(game::simulation::CVehicle *self);
+game::simulation::CVehicle *CC_THISCALL S4R_CVehicle_DeletingDestructor(game::simulation::CVehicle *self, unsigned flags);
 unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, unsigned bits);
 unsigned CC_THISCALL S4R_CVehicle_ClearFlags6E(game::simulation::CVehicle *self, unsigned bits);
 bool CC_THISCALL S4R_CVehicle_TestKindAndFlag2000000(game::simulation::CVehicle *self);
