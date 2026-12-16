@@ -78,6 +78,13 @@ const uint32_t kSlot39Global = 0x006E4F80;
 const uint32_t kSlot39Test = 0x004FBBB0;
 const uint32_t kSlot39CompareOffset = 0x4;
 const uint32_t kObjectChainWordOffset = 0x2A;
+/* slot 40: the vector's begin and end (the vector's own pointers at +4 and +8), the insert helper of the vector at 0x42F6E0
+   (thiscall on the vector, three stack arguments: the position, the count and a pointer to the value), and the flag mask tested
+   in the entry's field at +0x14 */
+const uint32_t kVectorBeginOffset = 0x4;
+const uint32_t kVectorEndOffset = 0x8;
+const uint32_t kSlot40Insert = 0x0042F6E0;
+const uint32_t kObjectField14FlagMask = 0x03000000;
 const uint32_t kObjectWordCOffset = 0x0C;
 const uint32_t kObjectField50Offset = 0x50;
 const uint32_t kSlot28VtableOffset = 0x0000006C;
@@ -504,6 +511,42 @@ uint32_t CEcoManager::Slot39(void *object, uint32_t arg2)
         if (next == 0)
             break;
         entry = KindEightObject(next);
+    }
+    return count;
+}
+
+/* 0x4F9270 (slot 40, thiscall, three stack arguments: the object, arg2 and the vector; ret 0xC). The vector is emptied (end = begin),
+   then the vtable call at +0x80 on the object (with this, as the original leaves ecx) gives an index; the lookup at 0x426020 gives
+   an id, and 0 returns 0. Each kind-8 entry along the id chain whose +0x14 field has the mask bits set is tested by 0x4FBBB0 on the
+   object; when its result equals the object's dword at +0x4, the current id is inserted into the vector and counted. The chain
+   follows the word at +0x2A. The copy loop of the original runs zero times (begin equals end), so it is not ported */
+uint32_t CEcoManager::Slot40(void *object, uint32_t arg2, void *vector)
+{
+    uint8_t *const v = static_cast<uint8_t *>(vector);
+    void *const vtableAddress = *reinterpret_cast<void *const *>(object);
+    void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
+    typedef uint32_t(CC_THISCALL * Virtual)(void *self, void *argument);
+    const uint32_t index = reinterpret_cast<Virtual>(slots[kObjectVtableSlot80 / 4])(static_cast<void *>(this), object);
+    *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
+    typedef uint32_t(CC_THISCALL * Lookup)(void *self, uint32_t a, uint32_t b);
+    uint32_t current = reinterpret_cast<Lookup>(kSlot39Lookup)(reinterpret_cast<void *>(kSlot39Global), index, arg2);
+    if (current == 0)
+        return 0;
+    typedef uint32_t(CC_THISCALL * Test)(void *self, const void *entry);
+    typedef void(CC_THISCALL * Insert)(void *self, void *position, uint32_t count, const uint32_t *value);
+    uint32_t count = 0;
+    for (;;) {
+        const uint8_t *entry = KindEightObject(current);
+        if ((*reinterpret_cast<const uint32_t *>(entry + kObjectField14Offset) & kObjectField14FlagMask) != 0) {
+            const uint32_t result = reinterpret_cast<Test>(kSlot39Test)(object, entry);
+            if (result == *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kSlot39CompareOffset)) {
+                reinterpret_cast<Insert>(kSlot40Insert)(vector, *reinterpret_cast<void **>(v + kVectorEndOffset), 1, &current);
+                ++count;
+            }
+        }
+        current = *reinterpret_cast<const uint16_t *>(entry + kObjectChainWordOffset);
+        if (current == 0)
+            break;
     }
     return count;
 }
@@ -1102,6 +1145,11 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot38(CEcoManager *, const void *record, u
 uint32_t CC_THISCALL S4R_CEcoManager_Slot36(CEcoManager *, const void *record, uint32_t argument)
 {
     return CEcoManager::Slot36(record, argument);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot40(CEcoManager *self, void *object, uint32_t arg2, void *vector)
+{
+    return self->Slot40(object, arg2, vector);
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot39(CEcoManager *self, void *object, uint32_t arg2)
