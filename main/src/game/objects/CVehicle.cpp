@@ -284,6 +284,13 @@ void game::simulation::CVehicle::NoOpSlot34(uint32_t unusedA, uint32_t unusedB)
     (void)unusedB;
 }
 
+/* 0x4699D0 (see CVehicle.hpp): slot 19, the same test as ObjectBase::RegisterIfFlag25 (0x472A70): with bit 25 of field14
+   the table registration (0x526010) follows. No arguments; ret 0. */
+void game::simulation::CVehicle::RegisterIfFlag25()
+{
+    ObjectBase::RegisterIfFlag25();
+}
+
 /* 0x469DA0 (see CVehicle.hpp): an empty body; both arguments are ignored */
 void game::simulation::CVehicle::NoOpSlot33(uint32_t unusedA, uint32_t unusedB)
 {
@@ -665,6 +672,12 @@ void CC_THISCALL S4R_CVehicle_NoOpSlot33(game::simulation::CVehicle *self, uint3
 void CC_THISCALL S4R_CVehicle_NoOpSlot34(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB)
 {
     self->NoOpSlot34(unusedA, unusedB);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CVehicle_RegisterIfFlag25(game::simulation::CVehicle *self)
+{
+    self->RegisterIfFlag25();
     S4R_NO_TAIL_JUMP();
 }
 

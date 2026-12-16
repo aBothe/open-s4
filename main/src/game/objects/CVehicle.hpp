@@ -119,6 +119,8 @@ public:
     /* 0x469DB0 (thiscall, two stack arguments; ret 8): virtual slot 34 of CVehicle. The body is empty: the arguments are not read
        and nothing changes. The name only says it is a no-op; the slot's purpose is not known. */
     void NoOpSlot34(uint32_t unusedA, uint32_t unusedB);
+    /* 0x4699D0, slot 19: with bit 25 of field14 the table registration (0x526010) follows; no arguments, ret 0 */
+    void RegisterIfFlag25();
 
     /* 0x46A0E0 (thiscall; ret 4): turns the heading (+0x44) toward the argument. A zero difference clears the distance
        (+0x65) and returns 0. Otherwise the heading is set to the low byte of the argument, the turn direction (clockwise
@@ -205,6 +207,7 @@ void CC_THISCALL S4R_CVehicle_NoOpSlot30(game::simulation::CVehicle *self, uint3
 void CC_THISCALL S4R_CVehicle_NoOpSlot31(game::simulation::CVehicle *self, uint32_t unusedA);
 void CC_THISCALL S4R_CVehicle_NoOpSlot33(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
 void CC_THISCALL S4R_CVehicle_NoOpSlot34(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
+void CC_THISCALL S4R_CVehicle_RegisterIfFlag25(game::simulation::CVehicle *self);
 unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, unsigned bits);
 unsigned CC_THISCALL S4R_CVehicle_ClearFlags6E(game::simulation::CVehicle *self, unsigned bits);
 bool CC_THISCALL S4R_CVehicle_TestKindAndFlag2000000(game::simulation::CVehicle *self);
