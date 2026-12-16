@@ -571,21 +571,47 @@ uint32_t CEcoManager::Slot40(void *object, uint32_t arg2, void *vector)
     return count;
 }
 
+/* the next debug log entry, or null when the ring's index is negative (the index advances by one, masked to 0x7FF) */
+CEcoManager::DebugLogEntry *CEcoManager::NextDebugLogEntry()
+{
+    DebugLogRing *const ring = *reinterpret_cast<DebugLogRing *const *>(kDebugLogRingPointer);
+    if (ring->next < 0)
+        return 0;
+    const int32_t index = ring->next;
+    ring->next = (index + 1) & 0x7FF;
+    return &ring->entries[index];
+}
+
+/* the value of the sender record: the node at kEventSenderNode, its link at +0x18, and the dword the link points to; 0 when any is null */
+uint32_t CEcoManager::NodeLinkValue()
+{
+    const uint32_t sender = *reinterpret_cast<const uint32_t *>(kEventSenderNode);
+    if (sender == 0)
+        return 0;
+    const uint32_t link = *reinterpret_cast<const uint32_t *>(sender + kNodeLinkOffset);
+    if (link == 0)
+        return 0;
+    return *reinterpret_cast<const uint32_t *>(link);
+}
+
+/* posts an event block (eleven dwords, starting with the logic vtable) to the global event engine (thiscall, ret 4 in the original) */
+void CEcoManager::PostLogicEvent(uint32_t *block)
+{
+    void *const engine = reinterpret_cast<void *>(*reinterpret_cast<const uint32_t *>(kEventEngineObject));
+    reinterpret_cast<uint32_t(CC_THISCALL *)(void *, void *)>(kPostEvent)(engine, block);
+}
+
 /* 0x4FABC0 (slot 69, stdcall, two stack arguments: the request and the building id; ret 8). When the debug log ring's index is not
    negative, one entry is written (the index advances by one, masked to 0x7FF). Then the request's vtable slot 0x80 is called with the
    request, and an event block is posted to the event engine: the id 0x138B, the value through the node link, and the accepted flag in
    the byte at +0x1E. Returns 0. The event block is 11 dwords, and the bytes the original leaves unset are zeroed here. */
 uint32_t CEcoManager::Slot69(SectorStatusRequest *request, uint32_t buildingId)
 {
-    DebugLogRing *const ring = *reinterpret_cast<DebugLogRing *const *>(kDebugLogRingPointer);
-    if (ring->next >= 0) {
-        const int32_t index = ring->next;
-        ring->next = (index + 1) & 0x7FF;
-        DebugLogEntry &entry = ring->entries[index];
-        entry.textAddress = kSwitchBuildingStatusText;
-        entry.first = request->player;
-        entry.second = request->sector;
-        entry.third = buildingId;
+    if (DebugLogEntry *entry = NextDebugLogEntry()) {
+        entry->textAddress = kSwitchBuildingStatusText;
+        entry->first = request->player;
+        entry->second = request->sector;
+        entry->third = buildingId;
     }
     typedef uint8_t(CC_STDCALL * Accept)(SectorStatusRequest *request);
     void *const *const slots = reinterpret_cast<void *const *>(request->vtable);
@@ -593,17 +619,38 @@ uint32_t CEcoManager::Slot69(SectorStatusRequest *request, uint32_t buildingId)
     uint32_t event[11] = {};
     event[0] = *reinterpret_cast<const uint32_t *>(kEventLogicVtableGlobal);
     event[2] = kSwitchBuildingEventId;
-    uint32_t value = 0;
-    const uint32_t sender = *reinterpret_cast<const uint32_t *>(kEventSenderNode);
-    if (sender != 0) {
-        const uint32_t link = *reinterpret_cast<const uint32_t *>(sender + kNodeLinkOffset);
-        if (link != 0)
-            value = *reinterpret_cast<const uint32_t *>(link);
-    }
-    event[4] = value;
+    event[4] = NodeLinkValue();
     event[7] = static_cast<uint32_t>(accepted) << 16; /* the word at +0x1C is 0 and the byte at +0x1E is the accepted flag */
-    void *const engine = reinterpret_cast<void *>(*reinterpret_cast<const uint32_t *>(kEventEngineObject));
-    reinterpret_cast<uint32_t(CC_THISCALL *)(void *, void *)>(kPostEvent)(engine, event);
+    PostLogicEvent(event);
+    return 0;
+}
+
+/* 0x4FACA0 (slot 70, stdcall, six stack arguments; ret 0x18). The debug log ring gets a SendNetMessage entry: the first dword is the
+   request's player and the second its sector, the third is left as it is. The event block is then posted: its id is the message id, and
+   when the message id is 0x13A3 the third argument is packed with the fourth into one dword and the sixth is the last value (otherwise
+   the third and the fourth are stored as they are). The byte at +0x1E is the low byte of the fifth argument, and the last dword is 0 for
+   0x13A3 and 1 otherwise. Returns 0. */
+uint32_t CEcoManager::Slot70(SectorStatusRequest *request, uint32_t messageId, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+{
+    if (DebugLogEntry *entry = NextDebugLogEntry()) {
+        entry->textAddress = kSendNetMessageText;
+        entry->first = request->player;
+        entry->second = request->sector;
+    }
+    uint32_t event[11] = {};
+    event[0] = *reinterpret_cast<const uint32_t *>(kEventLogicVtableGlobal);
+    event[1] = messageId;
+    if (messageId == kNetMessageId) {
+        event[2] = ((arg3 & 0xFFFF) << 16) | (arg4 & 0xFFFF);
+        event[3] = arg6;
+    } else {
+        event[2] = arg3;
+        event[3] = arg4;
+    }
+    event[4] = NodeLinkValue();
+    event[7] = (arg5 & 0xFF) << 16; /* the word at +0x1C is 0 and the byte at +0x1E is the low byte of the fifth argument */
+    event[10] = messageId == kNetMessageId ? 0 : 1;
+    PostLogicEvent(event);
     return 0;
 }
 
@@ -1340,6 +1387,11 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot40(CEcoManager *self, void *object, uin
 uint8_t CC_STDCALL S4R_CEcoManager_Slot43(void *object, uint32_t kind, uint32_t cellX, uint32_t cellY, int32_t *outX, int32_t *outY)
 {
     return CEcoManager::Slot43(object, kind, cellX, cellY, outX, outY);
+}
+
+uint32_t CC_STDCALL S4R_CEcoManager_Slot70(void *request, uint32_t messageId, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+{
+    return CEcoManager::Slot70(reinterpret_cast<CEcoManager::SectorStatusRequest *>(request), messageId, arg3, arg4, arg5, arg6);
 }
 
 uint32_t CC_STDCALL S4R_CEcoManager_Slot69(void *request, uint32_t buildingId)
