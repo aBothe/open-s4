@@ -14,9 +14,9 @@ namespace game::ai::taskforce {
 struct CAINearbyCounts {
     int32_t ownNibble3;    /* +0x00: of the player that was asked for */
     int32_t own;           /* +0x04 */
-    int32_t alliedNibble3; /* +0x08: of the players in that player's mask (0x807700), which has the player itself */
+    int32_t alliedNibble3; /* +0x08: of the players on that player's team, the player itself included (the mask 0x807700) */
     int32_t allied;        /* +0x0C */
-    int32_t enemyNibble3;  /* +0x10: of all other players */
+    int32_t enemyNibble3;  /* +0x10: of the players whose bit is not in that mask */
     int32_t enemy;         /* +0x14 */
 };
 

@@ -36,11 +36,12 @@ static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x00
 #define AI_PLAYER_TIME_FACTOR    0x348  /* 840: the factor of P[1] */
 
 /* per-player tables, a dword per player index: the team (0x8076DC: players are allied when their teams are equal, see
-   CGameRun.cpp), the mask of the player's attack (0x807700; the bit of kind k is (1 << k) >> 1) */
+   CGameRun.cpp), and the mask of the players on that team, the player itself included (0x807700; the bit of player p is
+   (1 << p) >> 1). 0x5185A1 builds the masks from the teams. */
 #define AI_PLAYER_TEAM_TABLE     ((const uint32_t *)0x008076DC)
 #define AI_PLAYER_MASK_TABLE     ((uint32_t *)0x00807700)
 
-/* the search mask table (0x807724): a dword per node flag nibble (flags & 0xF), the mask of the search 0x51DA40 */
+/* the search mask table (0x807724): a dword per player index (a node's flags & 0xF), the mask of that player's enemies: the players with a team that are not in 0x807700 (built with it); the mask of the search 0x51DA40 */
 #define AI_SEARCH_MASK_TABLE     ((const uint32_t *)0x00807724)
 
 /* the strength record of each kind (0x7D89B0 + k * 0x58): its first dword is the strength a kind needs */
