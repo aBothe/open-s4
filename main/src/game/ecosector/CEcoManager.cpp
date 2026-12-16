@@ -647,8 +647,8 @@ uint32_t CC_STDCALL S4R_CEcoManager_Slot45(void *object, uint32_t arg2, void *ve
 uint32_t CEcoManager::Slot48(void *object, uint32_t arg2, void *vector)
 {
     uint8_t *const v = static_cast<uint8_t *>(vector);
-    typedef void(CC_THISCALL * Erase)(void *self, void *first, void *last);
-    reinterpret_cast<Erase>(kSlot48Erase)(vector, *reinterpret_cast<void **>(v + kVectorBeginOffset), *reinterpret_cast<void **>(v + kVectorEndOffset));
+    typedef void(CC_THISCALL * Erase)(void *self, void *last, void *first); /* the original pushes end, then begin */
+    reinterpret_cast<Erase>(kSlot48Erase)(vector, *reinterpret_cast<void **>(v + kVectorEndOffset), *reinterpret_cast<void **>(v + kVectorBeginOffset));
     *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
     const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kIndexField);
     if (*reinterpret_cast<const uint32_t *>(kEntryPointerTable + 4 * index) == 0)
@@ -657,13 +657,13 @@ uint32_t CEcoManager::Slot48(void *object, uint32_t arg2, void *vector)
 }
 
 /* 0x4FA4B0 (slot 63, stdcall, ret 0xC): the same grid scan as slot 48 without the entry pointer check. The vector is erased by
-   0x4FD390 (a bare ret 8) and end = begin; the tests go through vtable slot 61 (+0xF4) and the insert through 0x4FD060, which is the
+   0x4FD390 (a bare ret 8) after an empty copy loop (end to end, so it moves nothing), and end = begin; the tests go through vtable slot 61 (+0xF4) and the insert through 0x4FD060, which is the
    same vector insert as 0x4FCD20 (count of free slots against n, then the copy). */
 uint32_t CEcoManager::Slot63(void *object, uint32_t arg2, void *vector)
 {
     uint8_t *const v = static_cast<uint8_t *>(vector);
-    typedef void(CC_THISCALL * Erase)(void *self, void *first, void *last);
-    reinterpret_cast<Erase>(kSlot63Erase)(vector, *reinterpret_cast<void **>(v + kVectorBeginOffset), *reinterpret_cast<void **>(v + kVectorEndOffset));
+    typedef void(CC_THISCALL * Erase)(void *self, void *last, void *first); /* the original pushes end, then begin */
+    reinterpret_cast<Erase>(kSlot63Erase)(vector, *reinterpret_cast<void **>(v + kVectorEndOffset), *reinterpret_cast<void **>(v + kVectorBeginOffset));
     *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
     return ScanCellGrid(object, arg2, vector, kObjectVtableSlot244, kSlot63Insert);
 }
