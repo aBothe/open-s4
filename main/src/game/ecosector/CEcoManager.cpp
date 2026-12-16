@@ -17,6 +17,7 @@
 #include "engine/IEventEngine.hpp"
 #include "game/net/CNetGame.hpp"
 #include "util/CTraceRing.hpp"
+#include "util/DwordVector.hpp"
 
 using game::ecosector::CEcoManager;
 
@@ -678,4 +679,50 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot68(game::ecosector::CEcoManager *self, v
     const int32_t result = game::ecosector::CEcoManager::Slot68(source, first, second, third);
     __asm__ __volatile__("" ::: "memory");
     return result;
+}
+
+namespace {
+
+/* slot 64: the source's virtual slot 50 (+0xC8) decides for each cell (stdcall: source, x, y; the caller cleans) */
+const uint32_t kSourceCellProbeSlotIndex = 0xC8 / 4;
+
+/* the cell probe of slot 64 (its result is a byte: non-zero keeps the cell) */
+uint8_t ProbeCell(void *source, uint32_t x, uint32_t y)
+{
+    void *const vtable = *static_cast<void *const *>(source);
+    void *const probe = static_cast<void *const *>(vtable)[kSourceCellProbeSlotIndex];
+    return reinterpret_cast<uint8_t (CC_STDCALL *)(void *, uint32_t, uint32_t)>(probe)(source, x, y);
+}
+
+} /* namespace */
+
+/* 0x4FA650 (slot 64, stdcall: source and out; ret 8; ecx is not read). A flood fill like slot 62, over the cells of the source:
+   the queue (CEcoBlockQueue, a local) is reset and started from the source's owner (+4); out (a DwordVector) is emptied (the
+   original's copy loop of the old elements compares a register with itself and never runs, so only end = begin takes effect).
+   For each cell taken from the queue, ProbeCell asks the source; a non-zero answer inserts the dword (y << 16) | x at the end
+   of out (the fill insert of 0x42F6E0, which is util::DwordVector::InsertN). The result is the element count of out (0 without
+   storage). The original's SEH frame guards only the queue, whose destructor (0x4F6BF0) is a bare ret, and there is no catch
+   block: the frame is not rebuilt. */
+int32_t CEcoManager::Slot64(void *source, util::DwordVector *out)
+{
+    game::ecosector::CEcoBlockQueue queue;
+    queue.Reset();
+    out->last = out->first;
+    queue.Init(*reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(source) + kSourceOwnerOffset));
+    while (!queue.IsEmpty()) {
+        const uint32_t cell = static_cast<uint32_t>(queue.NextCell());
+        const uint32_t x = cell & 0xFFu;
+        const uint32_t y = (cell >> 8) & 0xFFu;
+        if (ProbeCell(source, x, y) != 0) {
+            const uint32_t packed = (y << 16) | x;
+            out->InsertN(out->last, 1, &packed);
+        }
+    }
+    return static_cast<int32_t>(out->Size());
+}
+
+int32_t CC_THISCALL S4R_CEcoManager_Slot64(game::ecosector::CEcoManager *self, void *source, util::DwordVector *out)
+{
+    (void)self;
+    return game::ecosector::CEcoManager::Slot64(source, out);
 }
