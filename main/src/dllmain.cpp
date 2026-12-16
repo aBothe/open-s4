@@ -1961,6 +1961,7 @@ static const hooks::Hook kHooks[] = {
     {0x00462010, {0x51, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CCart_ReleaseGarrisonSlot, "game::simulation::CCart::ReleaseGarrisonSlot"},
     {0x00461DF0, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CCart_LockGarrisonSlot, "game::simulation::CCart::LockGarrisonSlot"},
     {0x00462C20, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CCart_MoveTo, "game::simulation::CCart::MoveTo"},
+    {0x0046E530, {0x8B, 0x54, 0x24, 0x04, 0x66}, (void *)S4R_CCart_MarkCellAndNeighbours, "game::simulation::CCart::MarkCellAndNeighbours (slot 49)"},
     {0x00462C50, {0x56, 0x8B, 0xF1, 0xE8, 0xA8}, (void *)S4R_CCart_TestKindAndNoDirectDamage, "game::simulation::CCart::TestKindAndNoDirectDamage"},
     {0x004611C0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CCart_HandleEvent, "game::simulation::CCart::HandleEvent"},
     {0x00461910, {0x8B, 0x44, 0x24, 0x04, 0x89}, (void *)S4R_CCart_SetObjectIdA, "game::simulation::CCart::SetObjectIdA"},
