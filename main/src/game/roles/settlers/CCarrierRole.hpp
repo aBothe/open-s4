@@ -33,6 +33,11 @@ public:
        (states 10 to 39; the others return). Virtual slot 10. */
     void LogicUpdate(game::simulation::ObjectBase *settler);
 
+    /* 0x445140 (thiscall, no arguments; ret 0): virtual slot 18, returns 1 (the name is a guess from the value) */
+    int32_t ReturnOne();
+    /* 0x445150 (thiscall, no arguments; ret 0): virtual slot 0, returns the global at 0x6294BC (not named yet) */
+    int32_t ReturnGlobal();
+
     uint16_t word30;    /* +0x30: a target of the carrier (its id, tested against 0) */
     uint16_t word32;    /* +0x32: a second target of the carrier (tested against 0) */
     uint16_t word34;    /* +0x34: a third carrier word, cleared by the constructor (its use is not known yet) */
@@ -52,6 +57,8 @@ private:
 /* QueueStep and LogicUpdate: */
 void CC_THISCALL S4R_CCarrierRole_QueueStep(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CCarrierRole_LogicUpdate(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler);
+int32_t CC_THISCALL S4R_CCarrierRole_ReturnOne(game::roles::settlers::CCarrierRole *self);
+int32_t CC_THISCALL S4R_CCarrierRole_ReturnGlobal(game::roles::settlers::CCarrierRole *self);
 void CC_THISCALL S4R_CCarrierRole_Release16(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, int value);
 game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_Construct(game::roles::settlers::CCarrierRole *self);
 

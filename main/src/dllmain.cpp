@@ -1381,6 +1381,8 @@ static const hooks::Hook kHooks[] = {
     {0x0044F300, {0x56, 0x8B, 0xF1, 0x0F, 0xBE}, (void *)S4R_CHouseWorkerRole_WalkAdvance, "CHouseWorkerRole::WalkAdvance"},
     {0x004450E0, {0x56, 0x8B, 0xF1, 0xE8, 0xD8}, (void *)S4R_CCarrierRole_Construct, "CCarrierRole::Construct"},
     {0x00445DC0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CCarrierRole_QueueStep, "CCarrierRole::QueueStep"},
+    {0x00445140, {0xB8, 0x01, 0x00, 0x00, 0x00}, (void *)S4R_CCarrierRole_ReturnOne, "CCarrierRole::ReturnOne (slot 18; 0x445140)"},
+    {0x00445150, {0xA1, 0xBC, 0x94, 0x62, 0x00}, (void *)S4R_CCarrierRole_ReturnGlobal, "CCarrierRole::ReturnGlobal (slot 0; 0x445150)"},
     {0x00445880, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CCarrierRole_LogicUpdate, "CCarrierRole::LogicUpdate"},
     {0x00445E80, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CCarrierRole_Release16, "CCarrierRole::Release16"},
     {0x00418F90, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CLandAnimal_ScanPlayers, "CLandAnimal::ScanPlayers", true},

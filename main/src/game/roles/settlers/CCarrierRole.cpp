@@ -399,3 +399,29 @@ game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_Construct(game
 {
     return self->Construct();
 }
+
+/* 0x445140 (thiscall, no arguments; ret 0): virtual slot 18, returns 1 */
+int32_t game::roles::settlers::CCarrierRole::ReturnOne()
+{
+    return 1;
+}
+
+int32_t CC_THISCALL S4R_CCarrierRole_ReturnOne(game::roles::settlers::CCarrierRole *self)
+{
+    const int32_t result = self->ReturnOne();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x445150 (thiscall, no arguments; ret 0): virtual slot 0, returns the global at 0x6294BC */
+int32_t game::roles::settlers::CCarrierRole::ReturnGlobal()
+{
+    return GAME_VAR(int32_t, 0x006294BC);
+}
+
+int32_t CC_THISCALL S4R_CCarrierRole_ReturnGlobal(game::roles::settlers::CCarrierRole *self)
+{
+    const int32_t result = self->ReturnGlobal();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
