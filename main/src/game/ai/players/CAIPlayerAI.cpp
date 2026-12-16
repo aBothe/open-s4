@@ -124,6 +124,61 @@ void CAIPlayerAI::NoOpSlot5()
 {
 }
 
+/* 0x50CBA0: the destructor body. The vptr writes and the sub-object calls are those of the original. */
+void CAIPlayerAI::DtorBody()
+{
+    char *base = reinterpret_cast<char *>(this);
+    *reinterpret_cast<uint32_t *>(base + 0x00) = 0x005F6930;
+    *reinterpret_cast<uint32_t *>(base + 0x04) = 0x005F6924;
+
+    *reinterpret_cast<uint32_t *>(base + kDtorPart23C) = 0x005F6988;
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kDtorPart23C);
+    ((void (CC_THISCALL *)(void *))0x005030F0)(base + kDtorPart214);
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kDtorPart1C4);
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kDtorPart174);
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kDtorPart124);
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kDtorPartD4);
+    ((void (CC_THISCALL *)(void *))0x00514720)(base + kDtorPart84);
+
+    void *ptr78 = *reinterpret_cast<void **>(base + kDtorPtr78);
+    ((void (CC_CDECL *)(void *))0x005AFEF6)(ptr78);
+    *reinterpret_cast<uint32_t *>(base + 0x78) = 0;
+    *reinterpret_cast<uint32_t *>(base + 0x7C) = 0;
+    *reinterpret_cast<uint32_t *>(base + 0x80) = 0;
+
+    /* the list: the count is read again on every pass, as the original does */
+    for (int32_t i = 0; i < *reinterpret_cast<int32_t *>(base + 0x48); ++i) {
+        void **slot = reinterpret_cast<void **>(base + 0x4C + i * 4);
+        void *item = *slot;
+        ((void (CC_STDCALL *)(void *))VFUNC(item, 0))(item);
+        *slot = nullptr;
+    }
+    *reinterpret_cast<int32_t *>(base + 0x48) = 0;
+
+    ((void (CC_THISCALL *)(void *))0x005031F0)(base + kDtorScheduler);
+}
+
+/* 0x50C890 (slot 3): when the player is not null, DtorBody, then the index of the player in the table at 0x7D9074 (692 bytes
+   a node) is pushed onto the free list at 0x7D9070 (node field a = -1, field b = the old head, the old head's field a = the
+   new index). */
+void CAIPlayerAI::Release(CAIPlayerAI *player)
+{
+    if (player == nullptr) {
+        return;
+    }
+    player->DtorBody();
+
+    const int32_t index = static_cast<int32_t>(reinterpret_cast<uintptr_t>(player) - 0x007D9074u) / 692;
+    char *node = reinterpret_cast<char *>(0x007D9074u + static_cast<uintptr_t>(index) * 692u);
+    *reinterpret_cast<int32_t *>(node) = -1;
+    *reinterpret_cast<int32_t *>(node + 4) = AI_RELEASE_HEAD;
+    if (AI_RELEASE_HEAD >= 0) {
+        char *oldHead = reinterpret_cast<char *>(0x007D9074u + static_cast<uintptr_t>(AI_RELEASE_HEAD) * 692u);
+        *reinterpret_cast<int32_t *>(oldHead) = index;
+    }
+    AI_RELEASE_HEAD = index;
+}
+
 } /* namespace game::ai::players */
 
 /* 0x50D4C0 (slot 4): thunk to CAIPlayerAI::Tick. The object is the first stack argument (stdcall, ret 4). */
@@ -138,6 +193,14 @@ void CC_STDCALL S4R_CAIPlayerAI_Tick(CAIPlayerAI *self)
 void CC_THISCALL S4R_CAIPlayerAI_NoOpSlot5(CAIPlayerAI *self)
 {
     self->NoOpSlot5();
+}
+
+/* 0x50C890 (slot 3): thunk to CAIPlayerAI::Release (stdcall, ret 4) */
+void CC_STDCALL S4R_CAIPlayerAI_Release(CAIPlayerAI *player)
+{
+    CAIPlayerAI::Release(player);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
 }
 
 /* 0x50D520: thunk to CAIPlayerAI::Load */

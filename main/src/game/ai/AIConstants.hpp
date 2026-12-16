@@ -19,6 +19,8 @@
 static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x007D894C); }
 /* the game tick of the AI (0x7D8950; the tick value every agent compares its times with) */
 #define AI_GAME_TICK        GAME_VAR(uint32_t, 0x007D8950)
+/* head of the free list of CAIPlayerAI nodes (index into the 692-byte nodes at 0x007D9074), -1 when empty */
+#define AI_RELEASE_HEAD     GAME_VAR(int32_t, 0x007D9070)
 
 /* the per-player records of the AI: 0x805F50 + p * 0x17C is a dword pointer to a player record P (its fields are used
    by the attack family): P[0] the count of attack objects (the attack does nothing below 1), P[1] a time limit (the

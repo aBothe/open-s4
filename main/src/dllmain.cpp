@@ -2734,6 +2734,7 @@ static const hooks::Hook kHooks[] = {
     /* CAIPlayerAI: Load (slot 0) and Save (slot 1); the eight sub-objects' own code stays original */
     {0x0050D4C0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIPlayerAI_Tick, "players::CAIPlayerAI::Tick (slot 4)"},
     {0x0050D510, {0xC3, 0x90, 0x90, 0x90, 0x90}, (void *)S4R_CAIPlayerAI_NoOpSlot5, "players::CAIPlayerAI::NoOpSlot5 (slot 5)"},
+    {0x0050C890, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIPlayerAI_Release, "players::CAIPlayerAI::Release (slot 3)"},
     {0x0050D520, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIPlayerAI_Load, "players::CAIPlayerAI::Load (slot 0)"},
     {0x0050D5E0, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIPlayerAI_Save, "players::CAIPlayerAI::Save (slot 1)"},
     /* CAINormalPlayerAI: Load (slot 0) and Save (slot 1); the base's and the list objects' own code stays original */

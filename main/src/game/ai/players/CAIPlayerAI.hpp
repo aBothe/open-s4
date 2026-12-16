@@ -27,6 +27,27 @@ public:
     void Tick();
     /* slot 5 (0x50D510, thiscall, ret 0): a no-op. */
     void NoOpSlot5();
+    /* slot 3 (0x50C890, shared by the three player AI classes, stdcall with the object, ret 4). Runs DtorBody on the object,
+     * then pushes the object's index onto the free list headed at 0x7D9070 (nodes of 692 bytes from 0x7D9074: field a at +0
+     * (set to -1), the old head at +4). The head is set to the index. Static: the object is a stack argument. */
+    static void Release(CAIPlayerAI *player);
+    /* 0x50CBA0 (not hooked; the non-deleting destructor body of the class). Sets the vptrs 0x5F6930 (+0) and 0x5F6924 (+4),
+     * destroys the sub-objects at +0x23C, +0x214 (through 0x5030F0), +0x1C4, +0x174, +0x124, +0xD4 and +0x84 (through 0x514720),
+     * frees the pointer at +0x78 (game_delete), clears +0x78..+0x80, calls slot 0 of each list item (stdcall), clears the list,
+     * then the scheduler destructor body 0x5031F0 on +0x1C. The original's exception frame is not reproduced (as in CExtraCD). */
+    void DtorBody();
+    /* the sub-object and pointer offsets the destructor uses (checked against the disassembly of 0x50CBA0) */
+    enum : uint32_t {
+        kDtorPart23C = 0x23C,
+        kDtorPart214 = 0x214,
+        kDtorPart1C4 = 0x1C4,
+        kDtorPart174 = 0x174,
+        kDtorPart124 = 0x124,
+        kDtorPartD4 = 0xD4,
+        kDtorPart84 = 0x84,
+        kDtorPtr78 = 0x78,
+        kDtorScheduler = 0x1C
+    };
 
     /* the offsets of the tick: the embedded object whose slot 1 is the tick part, and the list of the base tick */
     enum : uint32_t {
@@ -58,5 +79,6 @@ void CC_STDCALL S4R_CAIPlayerAI_Load(game::ai::players::CAIPlayerAI *self, io::s
 void CC_STDCALL S4R_CAIPlayerAI_Save(game::ai::players::CAIPlayerAI *self, io::stream::CMemStream *stream); /* 0x50D5E0 (slot 1) */
 void CC_STDCALL S4R_CAIPlayerAI_Tick(game::ai::players::CAIPlayerAI *self);                                  /* 0x50D4C0 (slot 4, ret 4) */
 void CC_THISCALL S4R_CAIPlayerAI_NoOpSlot5(game::ai::players::CAIPlayerAI *self);                             /* 0x50D510 (slot 5, ret 0) */
+void CC_STDCALL S4R_CAIPlayerAI_Release(game::ai::players::CAIPlayerAI *player);                             /* 0x50C890 (slot 3, ret 4) */
 
 #endif

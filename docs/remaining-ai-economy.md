@@ -158,6 +158,7 @@ remaining-ai-economy (CAIAgentGardeners)".
 - CAINormalPlayerAI (vtable 0x5F6B80): Load and Save rebuilt on 2026-12-15 (`CAINormalPlayerAI.cpp`; the base CAIPlayerAI's code and the list objects stay original; not run in game).
 - CAIPlayerAI (vtable 0x5F6924): Load and Save rebuilt on 2026-12-15 (`CAIPlayerAI.cpp`; the eight sub-objects stay original; not run in game).
 - CAIPlayerAI slots 4 (Tick, 0x50D4C0) and 5 (NoOpSlot5, 0x50D510) rebuilt (`CAIPlayerAI.cpp`); slot 4 reached in romans1 (69 hits), slot 5 once; the helpers 0x50CF40, 0x50D0D0, 0x50D470 are still original.
+- CAIPlayerAI slot 3 (Release, 0x50C890) rebuilt with its destructor body DtorBody (0x50CBA0): the free-list push on 0x7D9070 and the sub-object destructors. Reached once in romans1 (counted run). The sub-object offsets used by the destructor conflict with the Load/Save layout in README (open). The random map showed a black frame in 2 of 12 runs, not tied to this hook (1 of 7 with the hook on, 1 of 5 with it skipped).
 - CAINormalPlayerAI slot 5 (Slot5, 0x50DCB0) rebuilt (CAINormalPlayerAI.cpp): base no-op, then helpers 0x50D380 and 0x50CCE0 by address; reached once in romans1.
 - CAIDarkTribePlayerAI slot 5 (Slot5, 0x50DA20) rebuilt (`CAIDarkTribePlayerAI.cpp`): reached once on dark-test; the list offsets (count +0x48) conflict with the declared count +0x44, still open.
 - CAIGoalCache (vtable 0x5F73FC): rebuilt on 2026-12-15 (both slots, Load and Save; not run in game, see README.md). Earlier note: its slots 0 and 1 are 0x50B720 and 0x50B770, which take
