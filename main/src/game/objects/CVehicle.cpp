@@ -24,6 +24,15 @@ namespace game::simulation {
 #define VEHICLE_ZERO_HEALTH_EVENT_ARG 0x3F
 /* the sender's slot for the event (0x10 / 4) */
 #define VEHICLE_EVENT_SEND_SLOT 4
+/* the CVehicle vtable, the list erase (ecx = list, two stack arguments: the out iterator and the node; ret 8), the
+   MovingEntity base destructor (0x479CD0) and the layout of the list and buffer fields of the destructor */
+#define VEHICLE_VTBL                ((void *)0x005CA9ACu)
+#define VEHICLE_LIST_ERASE_ADDR     0x00420500u
+#define VEHICLE_BASE_DESTRUCT_ADDR  0x00479CD0u
+#define VEHICLE_OFF_LIST            0x98u   /* the list object: its sentinel at +0x9C, its size at +0xA0 */
+#define VEHICLE_OFF_SENTINEL        0x9Cu
+#define VEHICLE_OFF_SIZE            0xA0u
+#define VEHICLE_OFF_BUFFER          0x8Cu   /* a buffer and its end and capacity words at +0x90 and +0x94 */
 /* the health getter's virtual slot (0x28 / 4) */
 #define VEHICLE_GET_HEALTH_SLOT 10
 /* the table of the eight health frames of a vehicle (dwords; 0x51 .. 0x58 in the game) */
@@ -134,6 +143,40 @@ void CVehicle::AdvanceMotion()
     ((void (CC_THISCALL *)(void *, uint32_t))(uintptr_t)VEHICLE_HELPER_479FF0)(this, distance);
 }
 
+}
+
+/* 0x469250 (thiscall, no arguments; ret 0): the body of the vehicle base destructor (see CVehicle.hpp). The list
+   erase is 0x420500 per node, from the head's successor on; the next node is read before the erase, as the original. */
+void game::simulation::CVehicle::DestroyBase()
+{
+    *(void **)this = VEHICLE_VTBL;
+
+    uint8_t *self = (uint8_t *)this;
+    void **sentinel = *(void ***)(self + VEHICLE_OFF_SENTINEL);
+    void **node = (void **)sentinel[0];
+    while (node != sentinel) {
+        void **next = (void **)node[0];
+        void *out = nullptr;
+        ((void (CC_THISCALL *)(void *, void **, void **))(uintptr_t)VEHICLE_LIST_ERASE_ADDR)(self + VEHICLE_OFF_LIST, (void **)&out, node);
+        node = next;
+    }
+
+    game_delete(sentinel);
+    *(void **)(self + VEHICLE_OFF_SENTINEL) = nullptr;
+    *(uint32_t *)(self + VEHICLE_OFF_SIZE) = 0;
+
+    game_delete(*(void **)(self + VEHICLE_OFF_BUFFER));
+    *(void **)(self + VEHICLE_OFF_BUFFER) = nullptr;
+    *(void **)(self + 0x90) = nullptr;
+    *(void **)(self + 0x94) = nullptr;
+
+    ((void (CC_THISCALL *)(void *))(uintptr_t)VEHICLE_BASE_DESTRUCT_ADDR)(this);
+}
+
+void CC_THISCALL S4R_CVehicle_DestroyBase(game::simulation::CVehicle *self)
+{
+    self->DestroyBase();
+    S4R_NO_TAIL_JUMP();
 }
 
 void CC_THISCALL S4R_CVehicle_TakeDamage(game::simulation::CVehicle *self, int amount)

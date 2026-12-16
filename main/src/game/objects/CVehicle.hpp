@@ -32,7 +32,14 @@ public:
        kinds 6 and 17 depends on the flag 0x40000 of the state dword at +0x14. */
     void AdvanceMotion();
 
-    void *typeData;                   /* +0x60: the vehicle type's data; its int at +0x34 is the damage cap (the type struct is not named) */
+    /* 0x469250 (thiscall, no arguments; ret 0): the base destructor body of the vehicles (CVehicle vtable 0x5CA9AC). It
+       sets the vtable, erases every node of the list at +0x98 (the erase 0x420500 per node, not rebuilt; the sentinel at
+       +0x9C, the size at +0xA0), frees the sentinel and the buffer at +0x8C (the free 0x5AFEF6), clears +0x8C..+0x96, and
+       then runs the MovingEntity base destructor (0x479CD0, not rebuilt). The original's SEH frame is left out: nothing in
+       the body throws. */
+    void DestroyBase();
+
+    void *typeData;                  /* +0x60: the vehicle type's data; its int at +0x34 is the damage cap (the type struct is not named) */
     uint8_t pad64[0x67 - 0x64];        /* +0x64..+0x66 */
     uint8_t kindByte;                  /* +0x67: the vehicle's state byte (0x11 and 0 are read by 0x46AA00) */
 };
@@ -46,5 +53,6 @@ static_assert(offsetof(CVehicle, kindByte) == 0x67, "kindByte");
 void CC_THISCALL S4R_CVehicle_TakeDamage(game::simulation::CVehicle *self, int amount);
 int CC_THISCALL S4R_CVehicle_HealthFrame(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_AdvanceMotion(game::simulation::CVehicle *self);
+void CC_THISCALL S4R_CVehicle_DestroyBase(game::simulation::CVehicle *self);
 
 #endif
