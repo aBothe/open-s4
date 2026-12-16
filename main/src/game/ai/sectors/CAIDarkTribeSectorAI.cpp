@@ -87,6 +87,15 @@ void CAIDarkTribeSectorAI::Save(io::stream::CMemStream &stream)
 
 /* 0x5116B0: thunk to CAIDarkTribeSectorAI::Load */
 /* 0x511A90 (slot 1): 0x510480 on the object (thiscall, no arguments), then vtable slot 1 of the pointer stored at +0x414 */
+void game::ai::sectors::CAIDarkTribeSectorAI::Slot0(void *obj)
+{
+    /* 0x510410: a non-null obj gets its vtable slot 4 called with the argument 1 (thiscall, ecx = obj, the callee pops it) */
+    if (obj == 0)
+        return;
+    void **vtable = *reinterpret_cast<void ***>(obj);
+    ((void (CC_THISCALL *)(void *, uint32_t))vtable[4])(obj, 1);
+}
+
 void game::ai::sectors::CAIDarkTribeSectorAI::Slot8()
 {
     /* 0x511520: a plain return */
@@ -136,4 +145,12 @@ void CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot8(CAIDarkTribeSectorAI *self)
 bool CC_THISCALL S4R_CAIDarkTribeSectorAI_Slot9(CAIDarkTribeSectorAI *self)
 {
     return self->Slot9();
+}
+
+/* 0x510410 (slot 0): thunk to CAIDarkTribeSectorAI::Slot0 (stdcall, the object first, ret 4) */
+void CC_STDCALL S4R_CAIDarkTribeSectorAI_Slot0(void *obj)
+{
+    CAIDarkTribeSectorAI::Slot0(obj);
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
 }

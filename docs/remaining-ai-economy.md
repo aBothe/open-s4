@@ -156,6 +156,7 @@ remaining-ai-economy (CAIAgentGardeners)".
 - CAISectorAI (vtable 0x5F7060): Load (slot 5) and Save (slot 6) rebuilt on 2026-12-15 (`CAISectorAI.cpp`; slots 0, 2, 3 and 4 stay original; not run in game).
 - CAIDarkTribeSectorAI slot 1 (Slot1, 0x511A90) rebuilt (`CAIDarkTribeSectorAI.cpp`): calls 0x510480, then vtable slot 1 of the pointer at +0x414; hit 69 times on dark-test; dark-test A/B 6 of 6 identical.
 - CAIDarkTribeSectorAI slots 8 and 9 (0x511520 plain return, 0x511530 returns false) rebuilt; not reached on romans1 or dark-test, so runtime is unverified.
+- CAIDarkTribeSectorAI slot 0 (Slot0, 0x510410) rebuilt as a static member: calls vtable slot 4 of a non-null object with 1; one hit on romans1.
 - CAISectorAI slot 10 (Slot10, 0x5104B0) rebuilt (`CAISectorAI.cpp`): the stub returns false; not reached on romans1 or dark-test, so runtime is unverified.
 - CAIDarkTribePlayerAI (vtable 0x5F6A90): Load and Save rebuilt on 2026-12-15 (`CAIDarkTribePlayerAI.cpp`; the base's code and the list object stay original; not run in game).
 - CAINormalPlayerAI (vtable 0x5F6B80): Load and Save rebuilt on 2026-12-15 (`CAINormalPlayerAI.cpp`; the base CAIPlayerAI's code and the list objects stay original; not run in game).
