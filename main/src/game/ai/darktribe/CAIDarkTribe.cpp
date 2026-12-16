@@ -27,6 +27,8 @@
 #include "game/map/HexDistance.hpp"
 #include "engine/IEventEngine.hpp"
 #include "game/net/CNetGame.hpp"
+#include "game/CBuildingLists.hpp"
+#include "game/CGameClock.hpp"
 
 /* 0x500C20 (stdcall, ret 4): the cell lookup of slot 5; the object is the only argument, the result a dword (0 when none) */
 #define FUN_00500C20_CellLookup ((uint32_t(CC_STDCALL *)(void *))0x00500C20)
@@ -903,6 +905,48 @@ uint64_t CAIDarkTribe::Slot6(int32_t x, int32_t y, uint32_t flagArg)
 
 } /* namespace game::ai::darktribe */
 
+/* 0x5014D0 (stdcall, ret 4): slot 1's first call. Orders a manakopter hall (building kind 0x50) when the player has none
+   (CBuildingLists::FirstObject returns 0), the player's hall timer is due, and 0x428AE0 finds a site for it. The order is
+   the event 0x13A1 with wParam 0x50 and lParam = the site, sent to the session (CNetGame::Send, 0x57C980).
+   The timer: the tick minus the table value of the player (0x72C250) divided by 14 (the original's multiply-shift
+   sequence) must exceed the record's word at +0x4C. The table at 0x72C22C must be above 0 for the player.
+   The player index is the dword at +4 (the original's load; the three padding bytes are zero in practice). The original's
+   SEH frame is not rebuilt: there are no C++ exceptions in this build. */
+void CAIDarkTribe::RequestManakopterHall()
+{
+    /* the unnamed per-player tables: a limit (0x72C22C) and the timer origin (0x72C250), dwords by player */
+    static const int32_t *const kHallLimit = reinterpret_cast<const int32_t *>(0x0072C22C);
+    static const uint32_t *const kHallOrigin = reinterpret_cast<const uint32_t *>(0x0072C250);
+    /* the player records: a pointer table indexed by 95 * player (AI_PLAYER_RECORD_TABLE, 0x805F50) */
+    static const uint8_t *const *const kPlayerRecords = reinterpret_cast<const uint8_t *const *>(0x00805F50);
+
+    const uint32_t p = *reinterpret_cast<const uint32_t *>(&player);
+    if (kHallLimit[p] <= 0)
+        return;
+    if (game::simulation::CBuildingLists::Instance().FirstObject(static_cast<int>(p), 0x50) != 0)
+        return;
+
+    const uint8_t *record = kPlayerRecords[p * 95];
+    const uint32_t tick = static_cast<uint32_t>(game::CGameClock::Tick());
+    const uint32_t delta = tick - kHallOrigin[p];
+    /* the unsigned division by 14 as the original computes it: a multiply by 1/7 and a shift */
+    const uint32_t hi = static_cast<uint32_t>((static_cast<uint64_t>(delta) * 0x24924925u) >> 32);
+    const uint32_t due = (((delta - hi) >> 1) + hi) >> 3;
+    if (static_cast<int32_t>(due) <= *reinterpret_cast<const int32_t *>(record + 0x4C))
+        return;
+
+    /* 0x428AE0 (thiscall on the building lists, one stack argument, ret 4): the hall site, 0 when there is none */
+    using HallSiteFn = uint32_t (CC_THISCALL *)(void *lists, uint32_t player);
+    void *lists = &game::simulation::CBuildingLists::Instance();
+    const uint32_t site = reinterpret_cast<HallSiteFn>(0x00428AE0)(lists, p);
+    if (site == 0)
+        return;
+
+    engine::CEvn_Logic ev(0x13A1, 0x50, player);
+    ev.lParam = site;
+    game::net::CNetGame::Current()->Send(&ev);
+}
+
 /* 0x500700 (stdcall, ret 4): the slot 1 teardown drain. It returns at once unless fewListEntries is set, which it clears.
    With 0x14 or more list nodes it stops there too. Otherwise it walks from the nearest search entry: when that entry's sector
    has no bytes, the entry is removed from the search vector; else the candidate cells of its block are gathered, and the first
@@ -973,6 +1017,7 @@ int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfValue(void *self, uint32_t value) { r
 
 bool CC_STDCALL S4R_CAIDarkTribe_RecordSweep_500F30(void *self) { return Tribe(self)->SweepRecords(); }
 void CC_STDCALL S4R_CAIDarkTribe_ExpandFrontier_500700(void *self) { Tribe(self)->ExpandFrontier(); }
+void CC_STDCALL S4R_CAIDarkTribe_RequestManakopterHall_5014D0(void *self) { Tribe(self)->RequestManakopterHall(); }
 
 bool CC_STDCALL S4R_CAIDarkTribe_EntryFlagged(void *self, const void *entry)
 {
@@ -1053,7 +1098,7 @@ typedef void (CC_STDCALL *ObjectStdcallFn)(void *self);
 }
 
 /* 0x4FEEF0 (slot 1, stdcall, ret 4): the teardown wrapper. It calls three helpers with the object, in this order: 0x5014D0
-   (an event post; its layout is not rebuilt), 0x500700 (ExpandFrontier, rebuilt and hooked) and 0x500F30 (the
+   (RequestManakopterHall, rebuilt and hooked), 0x500700 (ExpandFrontier, rebuilt and hooked) and 0x500F30 (the
    record sweep, rebuilt as SweepRecords and hooked). All three are stdcall with ret 4, so they are called at their original addresses. */
 void CC_STDCALL S4R_CAIDarkTribe_Slot1_4FEEF0(void *self)
 {

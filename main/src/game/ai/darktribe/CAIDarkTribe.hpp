@@ -92,6 +92,7 @@ public:
     bool SweepRecords();                                             /* 0x500F30: the teardown sweep of the records */
     void RecordCellIfNew(uint32_t key);                              /* the cell tail of 0x4FFC90 and 0x500F30 */
     void ExpandFrontier();                                           /* 0x500700: the slot 1 teardown drain (the fewListEntries gate) */
+    void RequestManakopterHall();                                    /* 0x5014D0: slot 1's first call; orders a manakopter hall when none stands and the timer is due */
 
     /* the id list */
     uint32_t ListIdAt(int32_t index) const;                          /* 0x5005D0 */
@@ -169,6 +170,7 @@ void CC_THISCALL S4R_CAIDarkTribe_Teardown_4FECF0(void *self); /* 0x4FECF0 (this
 void CC_STDCALL S4R_CAIDarkTribe_Slot0_4FEED0(void *self); /* 0x4FEED0 (slot 0, stdcall, ret 4) */
 void CC_STDCALL S4R_CAIDarkTribe_Slot1_4FEEF0(void *self); /* 0x4FEEF0 (slot 1, stdcall, ret 4): the teardown wrapper */
 void CC_STDCALL S4R_CAIDarkTribe_ExpandFrontier_500700(void *self); /* 0x500700 (stdcall, ret 4) */
+void CC_STDCALL S4R_CAIDarkTribe_RequestManakopterHall_5014D0(void *self); /* 0x5014D0 (stdcall, ret 4) */
 void CC_THISCALL S4R_CAIDarkTribe_CopyTail_5016E0(void *self, uint32_t *dest, uint32_t *begin); /* 0x5016E0 (thiscall, ret 8) */
 bool CC_STDCALL S4R_CAIDarkTribe_IsNeighbourOffset_501410(uint32_t unusedA, int32_t x, int32_t y, int32_t tx, int32_t ty); /* 0x501410 (stdcall, ret 0x14) */
 uint32_t CC_STDCALL S4R_CAIDarkTribe_EntryByteSum(void *unused, const uint8_t *entry); /* 0x501380 (stdcall, ret 8) */
