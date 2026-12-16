@@ -45,6 +45,8 @@ const uint32_t kObjectSubObjectOffset = 0x00000058;
 const uint32_t kObjectKindByteOffset = 0x0000000A;
 const uint32_t kObjectField14Offset = 0x00000014;
 const uint32_t kObjectField14FlagDisabled = 0x04000000;
+/* slot 36: the index (dword at +4) of the record that selects the entry in kEntryPointerTable */
+const uint32_t kRecordIndexOffset = 0x00000004;
 
 }
 
@@ -401,6 +403,16 @@ uint32_t CEcoManager::Slot61(const void *, int32_t value, uint32_t x, uint32_t y
         return 0;
     const uint32_t cell = (y << 6) + x;
     return *reinterpret_cast<const uint8_t *>(0x007DB3C8 + 42 * cell + static_cast<uint32_t>(value));
+}
+
+/* 0x4F91A0 (slot 36, thiscall, two stack arguments: a record whose dword at +4 is an index, and an argument; ret 8): the
+   callee 0x49A960 (thiscall, one stack argument, ret 4) on the entry at that index in kEntryPointerTable, with the argument
+   pushed; the callee's result is returned. Called by address: the entry's type is not named yet */
+uint32_t CEcoManager::Slot36(const void *record, uint32_t argument)
+{
+    const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(record) + kRecordIndexOffset);
+    void *const entry = reinterpret_cast<void *const *>(kEntryPointerTable)[index];
+    return ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x0049A960)(entry, argument);
 }
 
 /* 0x4F8AA0 (slot 24, thiscall, two stack arguments, the first unused; ret 8): 0 when the object id has no object, when its kind
@@ -888,6 +900,11 @@ bool CC_THISCALL S4R_CEcoManager_Slot58(CEcoManager *, const void *object, uint3
 uint32_t CC_THISCALL S4R_CEcoManager_Slot61(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y)
 {
     return CEcoManager::Slot61(object, value, x, y);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot36(CEcoManager *, const void *record, uint32_t argument)
+{
+    return CEcoManager::Slot36(record, argument);
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot24(CEcoManager *, uint32_t unused, uint32_t id)
