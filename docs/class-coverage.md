@@ -281,7 +281,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CThiefRole | 5C98C0 | covered (declared, hooked) | game/roles/settlers/CThiefRole.hpp | 16 |
 | CTiling | 5F9210 | declared only | game/map/CTiling.hpp | 0 |
 | CTowerSoldier | 5C9A1C | covered (declared, hooked) | game/roles/settlers/CTowerSoldier.hpp | 17 |
-| CTrace | 5F4FE0 | covered (declared, hooked) | util/CTrace.hpp | 2 |
+| CTrace | 5F4FE0 | covered (declared, hooked) | util/CTrace.hpp | 4 |
 | CTradePileRole | 5C4098 | covered (declared, hooked) | game/roles/piles/CTradePileRole.hpp | 16 |
 | CTradingBuildingRole | 5C639C | covered (declared, hooked) | game/roles/buildings/CTradingBuildingRole.hpp | 5 |
 | CTransportpriorityInfo | 5D7480 | covered (declared, hooked) | game/info/CTransportpriorityInfo.hpp | 2 |
