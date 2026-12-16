@@ -47,6 +47,9 @@ const uint32_t kObjectField14Offset = 0x00000014;
 const uint32_t kObjectField14FlagDisabled = 0x04000000;
 /* slot 36: the index (dword at +4) of the record that selects the entry in kEntryPointerTable */
 const uint32_t kRecordIndexOffset = 0x00000004;
+/* slot 17: the field14 flag (bit 24 of the dword at +0x14) that selects the sub-object call, and the result when it is clear */
+const uint32_t kField14HighFlagBit = 0x01000000;
+const uint32_t kSlot17ClearResult = 0x64;
 
 }
 
@@ -433,6 +436,19 @@ uint32_t CEcoManager::Slot36(const void *record, uint32_t argument)
     const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(record) + kRecordIndexOffset);
     void *const entry = reinterpret_cast<void *const *>(kEntryPointerTable)[index];
     return ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x0049A960)(entry, argument);
+}
+
+/* 0x4F8970 (slot 17, thiscall, two stack arguments, the first unused; ret 8): when bit 24 of field14 (+0x14) of the object id is
+   set, the result of 0x42D460 on the sub-object at +0x58 (called by address); else 100 (kSlot17ClearResult). The original does
+   not check for a missing object, and neither does this port */
+uint32_t CEcoManager::Slot17(uint32_t, uint32_t id)
+{
+    const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
+    const uint32_t field14 = *reinterpret_cast<const uint32_t *>(object + kObjectField14Offset);
+    if ((field14 & kField14HighFlagBit) == 0)
+        return kSlot17ClearResult;
+    void *const subObject = *reinterpret_cast<void *const *>(object + kObjectSubObjectOffset);
+    return ((uint32_t(CC_THISCALL *)(void *))0x0042D460)(subObject);
 }
 
 /* 0x4F8AA0 (slot 24, thiscall, two stack arguments, the first unused; ret 8): 0 when the object id has no object, when its kind
@@ -935,6 +951,11 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot38(CEcoManager *, const void *record, u
 uint32_t CC_THISCALL S4R_CEcoManager_Slot36(CEcoManager *, const void *record, uint32_t argument)
 {
     return CEcoManager::Slot36(record, argument);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot17(CEcoManager *, uint32_t unused, uint32_t id)
+{
+    return CEcoManager::Slot17(unused, id);
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot24(CEcoManager *, uint32_t unused, uint32_t id)
