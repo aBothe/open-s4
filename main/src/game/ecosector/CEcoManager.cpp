@@ -34,6 +34,66 @@ const uint32_t kLookupTable848Slot35 = 0x0068D194;
 
 }
 
+/* 0x4F7860 (slot 2, ret 0x10): the object is the first stack argument, the player the second (a byte), then x and y (ecx is
+   not used). The SEH frame is dropped. If x or y is 0x40 or more, nothing is done and the result is 2. Otherwise, if the
+   player's flag is clear, the state is set up as in Slot3 (the object's slot 4 is called, the flag, two bytes and a dword
+   are cleared), except that the byte at +0x1AF is set to 1. Then each cell (xx, yy) of the 3 by 3 block around (x, y) is
+   tried: xx and yy must not be negative, (xx >> 3) + yy * 8 must be below 0x200, and the cell's bit in the player's 64 by 64
+   bitmap (kPlayerBlock, 8 bytes per row) must be clear. The cell's record id is the word at kCellEntryWords + 4 * (yy * 64 + xx).
+   When RecordChainHasOwner(id) on the object is true and 0x4FB6A0 (thiscall on the object: the player, xx, yy and the player's
+   dword at +0x10) is non-zero, the word (yy << 8) + xx is passed to 0x4FC4A0 (thiscall on the player's entry header, with the
+   header's dword at +8, the count 1 and the word's address; its return value is not used) and the cell's bit is set. The
+   result is 2. Not rebuilt: the epilogue's second free. Its argument is a stack slot that the normal path never writes (the
+   port leaves that free out), and the frees of the empty locals on the early path are no-ops, so nothing is freed here. */
+uint32_t CEcoManager::Slot2(void *object, uint32_t player, uint32_t x, uint32_t y)
+{
+    if (x >= 0x40u || y >= 0x40u)
+        return 2;
+    uint8_t *const base = static_cast<uint8_t *>(object);
+    if (base[kActiveFlag + player] == 0) {
+        void *const vptr = *reinterpret_cast<void *const *>(object);
+        void *const slot4 = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x10);
+        reinterpret_cast<void (CC_STDCALL *)(void *, uint32_t)>(slot4)(object, player);
+        base[kActiveFlag + player] = 1;
+        base[kClearedByte2A8 + player] = 0;
+        base[kClearedByte202 + player] = 0;
+        base[kClearedByte1AF + player] = 1;
+        *reinterpret_cast<uint32_t *>(base + kClearedDword3F68C + player * 4u) = 0;
+    }
+    const int32_t px = static_cast<int32_t>(x);
+    const int32_t py = static_cast<int32_t>(y);
+    for (int32_t yy = py - 1; yy <= py + 1; ++yy) {
+        for (int32_t xx = px - 1; xx <= px + 1; ++xx) {
+            if (xx < 0 || yy < 0)
+                continue;
+            const uint32_t col = static_cast<uint32_t>(xx) >> 3;
+            const uint32_t rowIndex = col + static_cast<uint32_t>(yy) * 8u;
+            if (rowIndex >= 0x200u)
+                continue;
+            const uint32_t byteIndex = player * kPlayerBlockStride + static_cast<uint32_t>(yy) * 8u + col;
+            uint8_t *const plane = base + kPlayerBlock + byteIndex;
+            const uint32_t bit = static_cast<uint32_t>(xx) & 7u;
+            if ((*plane & (1u << bit)) != 0)
+                continue;
+            const uint32_t cell = static_cast<uint32_t>(yy) * 64u + static_cast<uint32_t>(xx);
+            const uint32_t record = *reinterpret_cast<const uint16_t *>(static_cast<uintptr_t>(kCellEntryWords + cell * 4u));
+            if (!reinterpret_cast<const CEcoManager *>(object)->RecordChainHasOwner(record))
+                continue;
+            const uint32_t value = *reinterpret_cast<const uint32_t *>(base + kDwordTable10 + player * 4u);
+            if (!reinterpret_cast<uint8_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t)>(0x004FB6A0)(
+                    object, player, static_cast<uint32_t>(xx), static_cast<uint32_t>(yy), value))
+                continue;
+            uint8_t *const header = base + kEntryVectorHeader + player * 0x10u;
+            uint16_t pos = static_cast<uint16_t>((static_cast<uint32_t>(yy) << 8) + static_cast<uint32_t>(xx));
+            const uint32_t entryBegin = *reinterpret_cast<const uint32_t *>(header + 8);
+            reinterpret_cast<int32_t (CC_THISCALL *)(void *, uint32_t, uint32_t, uint16_t *)>(0x004FC4A0)(
+                header, entryBegin, 1u, &pos);
+            *plane = static_cast<uint8_t>(*plane | (1u << bit));
+        }
+    }
+    return 2;
+}
+
 /* 0x4F77B0 (slot 3, ret 8): the object is the first stack argument, the player the second (ecx is not used). If the player's
    flag is clear, the object's slot 4 is called (stdcall: object, player) and the state is set up (the flag, two bytes and a
    dword cleared). Then the helper 0x4FAEF0 (thiscall on the object: the player and the address of the player's dword) returns
@@ -472,6 +532,13 @@ bool CC_THISCALL S4R_CEcoManager_Slot5(CEcoManager *, void *object, uint32_t pla
 {
     const bool r = CEcoManager::Slot5(object, player, arg);
     __asm__ __volatile__("" ::: "memory");   /* keeps the ret 0xC here (no tail jump to Slot5) */
+    return r;
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot2(CEcoManager *, void *object, uint32_t player, uint32_t x, uint32_t y)
+{
+    const uint32_t r = CEcoManager::Slot2(object, player, x, y);
+    __asm__ __volatile__("" ::: "memory");   /* keeps the ret 0x10 here (no tail jump to Slot2) */
     return r;
 }
 

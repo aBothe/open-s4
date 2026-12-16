@@ -1,5 +1,5 @@
 /* game/ecosector/CEcoManager.hpp - CEcoManager (vtable 0x5F5264; RTTI ".?AVCEcoManager@@"; the interface IAIEcoManager has the
-   vtable 0x5F53BC). Thirteen vtable slots are rebuilt so far (0, 1, 3, 4, 5, 31, 32, 33, 34, 35, 73, 74, 75), and the destructor body (DtorBody, 0x4F76C0), and none of them uses `this` (ecx): they are static
+   vtable 0x5F53BC). Fourteen vtable slots are rebuilt so far (0, 1, 2, 3, 4, 5, 31, 32, 33, 34, 35, 73, 74, 75), and the destructor body (DtorBody, 0x4F76C0), and none of them uses `this` (ecx): they are static
    members, and the thiscall hook thunks call them. Slot 3 takes the object as its first stack argument and works on its per-player
    fields (the constants below; the layout of the object is not decoded beyond these). Slot 0 returns 2; slot 34 is a virtual call on its argument and a table lookup (the callee is not decoded); slots 32 and 33 read a field of their argument, a CEcoEntry (CEcoEntry.hpp: field8 at +0x08 and field4 at +0x04; the type's name and the rest of its layout are provisional). Slot 73 (0x4FAE40) returns a dword at +0x20 of the object that the global pointer 0xA32A04
    holds. Slot 74 (0x4FAE50) returns the word at 0x66E5C0 + index * 4, minus one. Slot 75 (0x4FAE70) stores two signed bytes of
@@ -47,6 +47,7 @@ public:
     static const uint32_t kSubArrayC_Size = 0xA10;
 
     void DtorBody();                                                              /* 0x4F76C0 (the destructor body; uses this) */
+    static uint32_t Slot2(void *object, uint32_t player, uint32_t x, uint32_t y); /* 0x4F7860 (slot 2, ret 0x10; returns 2) */
     static uint32_t Slot3(void *object, uint32_t player);                         /* 0x4F77B0 (slot 3, ret 8) */
     static bool Slot5(void *object, uint32_t player, uint32_t arg);               /* 0x4F7C80 (slot 5, ret 0xC) */
     static void *DeletingDtor(void *object, uint32_t flags);                      /* 0x4F75D0 (slot 1, ret 4) */
@@ -78,6 +79,7 @@ public:
     static const uint32_t kVisitorSlot = 10;               /* the visitor's vtable slot called by slot 11 (+0x28) */
     static const uint32_t kMapWidth = 0x006829A8;          /* the map width in cells (the row stride of the cell grids) */
     static const uint32_t kCellIdGrid = 0x00681E08;       /* a pointer to the word grid of object ids per cell */
+    static const uint32_t kCellEntryWords = 0x0083DC2C;   /* a word per cell (4 bytes apart, index (y << 6) + x): the record id used by Slot2 */
     static const uint32_t kObjectOfId = 0x00402D90;       /* cdecl (id): the object of id when its byte +0x0A is 8, else 0 (not rebuilt) */
     static uint32_t FindObjectInSector(void *visitor, int32_t arg2, int32_t pos); /* 0x4F8720 (slot 11, ret 0xC, static: ecx is not read) */
     static uint8_t TryGetObjectPosition(uint32_t unusedArg, uint32_t id, uint32_t *x, int32_t *y); /* 0x4F87E0 (slot 13, ret 0x10, static; the first stack argument is not read) */
@@ -103,6 +105,7 @@ public:
 
 /* hook entry points (thiscall, with the stack arguments of each slot) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot0(game::ecosector::CEcoManager *self, uint32_t unused);
+uint32_t CC_THISCALL S4R_CEcoManager_Slot2(game::ecosector::CEcoManager *self, void *object, uint32_t player, uint32_t x, uint32_t y); /* 0x4F7860 (slot 2, ret 0x10) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot3(game::ecosector::CEcoManager *self, void *object, uint32_t player); /* 0x4F77B0 (slot 3, ret 8) */
 bool CC_THISCALL S4R_CEcoManager_Slot5(game::ecosector::CEcoManager *self, void *object, uint32_t player, uint32_t arg); /* 0x4F7C80 (slot 5, ret 0xC) */
 void *CC_THISCALL S4R_CEcoManager_DeletingDtor(game::ecosector::CEcoManager *self, uint32_t flags); /* 0x4F75D0 (slot 1, ret 4) */
