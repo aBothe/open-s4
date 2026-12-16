@@ -86,6 +86,17 @@ void CAIDarkTribeSectorAI::Save(io::stream::CMemStream &stream)
 } /* namespace game::ai::sectors */
 
 /* 0x5116B0: thunk to CAIDarkTribeSectorAI::Load */
+/* 0x511A90 (slot 1): 0x510480 on the object (thiscall, no arguments), then vtable slot 1 of the embedded part at +0x414
+ * (stdcall, the part as its argument). The part's own code stays original. */
+void game::ai::sectors::CAIDarkTribeSectorAI::Slot1()
+{
+    ((void (CC_THISCALL *)(void *))0x00510480)(this);
+    /* the original loads the part's vtable into ecx and calls [ecx+4] with the part as the one stack argument: the vtable is the ecx value */
+    void *part = *reinterpret_cast<void **>(reinterpret_cast<char *>(this) + kPart414); /* a pointer stored at +0x414 */
+    void **vtable = *reinterpret_cast<void ***>(part);
+    ((void (CC_THISCALL *)(void *, void *))vtable[1])(vtable, part);
+}
+
 void CC_STDCALL S4R_CAIDarkTribeSectorAI_Load(CAIDarkTribeSectorAI *self, io::stream::CMemStream *stream)
 {
     self->Load(*stream);
@@ -95,4 +106,12 @@ void CC_STDCALL S4R_CAIDarkTribeSectorAI_Load(CAIDarkTribeSectorAI *self, io::st
 void CC_STDCALL S4R_CAIDarkTribeSectorAI_Save(CAIDarkTribeSectorAI *self, io::stream::CMemStream *stream)
 {
     self->Save(*stream);
+}
+
+/* 0x511A90 (slot 1): thunk to CAIDarkTribeSectorAI::Slot1 (stdcall, the object first, ret 4) */
+void CC_STDCALL S4R_CAIDarkTribeSectorAI_Slot1(CAIDarkTribeSectorAI *self)
+{
+    self->Slot1();
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
 }
