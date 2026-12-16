@@ -391,6 +391,26 @@ uint32_t CEcoManager::Slot61(const void *, int32_t value, uint32_t x, uint32_t y
     return *reinterpret_cast<const uint8_t *>(0x007DB3C8 + 42 * cell + static_cast<uint32_t>(value));
 }
 
+/* 0x4FA770 (slot 65, thiscall, three stack arguments, ret 0xC): scans the 16 x 16 cells (16x + 1 to 16x + 16, 16y + 1 to 16y + 16)
+   for the first cell whose terrain kind has the high nibble 0x60, going from the last row and the last column backwards. Returns
+   (cell y << 16) + cell x of that cell, or 0 when no cell matches. The object is not read. As in the original there is no bound
+   check on the block */
+uint32_t CEcoManager::Slot65(const void *, uint32_t x, uint32_t y)
+{
+    const game::map::Landscape land = game::map::Landscape::Get();
+    const uint32_t width = static_cast<uint32_t>(land.Size());
+    for (uint32_t cellY = 16 * y + 16; cellY > 16 * y; --cellY)
+    {
+        for (uint32_t cellX = 16 * x + 16; cellX > 16 * x; --cellX)
+        {
+            const uint32_t kind = static_cast<uint32_t>(land.Cells()[cellY * width + cellX].kind) & 0xFF;
+            if ((kind & 0xF0) == 0x60)
+                return (cellY << 16) + cellX;
+        }
+    }
+    return 0;
+}
+
 /* 0x4FA1B0 (slot 59, thiscall, four stack arguments, ret 0x10): false (0) when x or y is not below the map width. Otherwise the
    terrain byte at y * width + x (the byte table is a pointer at 0x681E0C) gives 0 when its high nibble differs from value, and
    its low nibble otherwise. The object is not read */
@@ -781,6 +801,11 @@ bool CC_THISCALL S4R_CEcoManager_Slot58(CEcoManager *, const void *object, uint3
 uint32_t CC_THISCALL S4R_CEcoManager_Slot61(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y)
 {
     return CEcoManager::Slot61(object, value, x, y);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot65(CEcoManager *, const void *object, uint32_t x, uint32_t y)
+{
+    return CEcoManager::Slot65(object, x, y);
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot59(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y)
