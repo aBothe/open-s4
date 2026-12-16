@@ -20,6 +20,7 @@
 #include "util/CRandom.hpp"
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/ai/CAIMain.hpp"
+#include "game/ai/AILog.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/agents/CAIAgentEvaluation.hpp"
@@ -1033,6 +1034,7 @@ static const hooks::Hook kHooks[] = {
     {0x00508AD0, {0x8B, 0x44, 0x24, 0x0C, 0x8B}, (void *)S4R_CBuildingLists_CountFor, "CBuildingLists::CountFor (0x508AD0)"},
     {0x00508AF0, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CBuildingLists_FirstFor, "CBuildingLists::FirstFor (0x508AF0)"},
     {0x005096A0, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CAIMain_AddToPlayerCounter, "CAIMain::AddToPlayerCounter (0x5096A0)"},
+    {0x00508FA0, {0x8B, 0x4C, 0x24, 0x04, 0x81}, (void *)S4R_AILog, "AILog (0x508FA0)"},
     {0x00428BE0, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CBuildingLists_HasManakopterHallWithin, "CBuildingLists::HasManakopterHallWithin (0x428BE0)"},
     {0x004BA860, {0xA0, 0xC4, 0xF3, 0x79, 0x00}, (void *)S4R_CStatistic_CopyStartValues, "CStatistic::CopyStartValues"},
     {0x004C66F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateGame_FillOptions, "CStateGame::FillOptions"},
