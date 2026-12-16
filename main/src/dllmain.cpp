@@ -1379,6 +1379,7 @@ static const hooks::Hook kHooks[] = {
     {0x00459470, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_ISettlerRole_ReleaseBase, "ISettlerRole::ReleaseBase"},
     {0x00451650, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CPioneerRole_HandleEvent, "CPioneerRole::HandleEvent"},
     {0x004513E0, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CPioneerRole_LogicUpdate, "CPioneerRole::LogicUpdate"},
+    {0x00450E20, {0xB8, 0x0B, 0x00, 0x00, 0x00}, (void *)S4R_CPioneerRole_ReturnEleven, "CPioneerRole::ReturnEleven (slot 18; 0x450E20; returns 11)"},
     {0x0044F3D0, {0x83, 0xEC, 0x08, 0xA1, 0x04}, (void *)S4R_CHouseWorkerRole_LogicUpdate, "CHouseWorkerRole::LogicUpdate"},
     {0x0044F720, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CHouseWorkerRole_HandleEvent, "CHouseWorkerRole::HandleEvent"},
     {0x0044F6F0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CHouseWorkerRole_PopAndUpdate, "CHouseWorkerRole::PopAndUpdate"},
@@ -1825,6 +1826,7 @@ static const hooks::Hook kHooks[] = {
     {0x005027A0, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CAIAgentDarkTribeAttack_SetCandidate, "darktribe::CAIAgentDarkTribeAttack::SetCandidate"},
     /* CSettler (CSettler.cpp) */
     {0x00453490, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CSettler_ConstructForLoad, "game::simulation::CSettler::ConstructForLoad"},
+    {0x00453440, {0xA1, 0x44, 0xA0, 0x62, 0x00}, (void *)S4R_CSettler_ReturnGlobal62A044, "game::simulation::CSettler::ReturnGlobal62A044 (slot 0; 0x453440; reads the global 0x62A044)"},
     {0x004534D0, {0x6A, 0xFF, 0x68, 0xCB, 0x36}, (void *)S4R_CSettler_Create, "game::simulation::CSettler::Create"},
     {0x00453180, {0x6A, 0xFF, 0x68, 0xA3, 0x36}, (void *)S4R_CSettler_CreateAndPlace, "game::simulation::CSettler::CreateAndPlace"},
     {0x004535E0, {0x6A, 0xFF, 0x68, 0xE8, 0x36}, (void *)S4R_CSettler_Destruct, "game::simulation::CSettler::Destruct", true},

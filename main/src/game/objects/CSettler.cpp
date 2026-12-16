@@ -356,3 +356,16 @@ void CC_THISCALL S4R_CSettler_AssignFleeRole(game::simulation::CSettler *self, u
     self->AssignFleeRole(ownsArg, roleArg);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x453440 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x62A044 */
+int32_t game::simulation::CSettler::ReturnGlobal62A044()
+{
+    return GAME_VAR(int32_t, 0x0062A044);
+}
+
+int32_t CC_THISCALL S4R_CSettler_ReturnGlobal62A044(game::simulation::CSettler *self)
+{
+    const int32_t result = self->ReturnGlobal62A044();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

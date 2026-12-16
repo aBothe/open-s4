@@ -43,6 +43,9 @@ public:
     /* 0x454510 (thiscall, no arguments; ret 0): virtual slot 25, the settler's work of one tick. Unless flag bit 26 (0x4000000)
        is set: with flag bit 7 set (cleared first) the role's slot 15 gets the settler and its answer ends the tick; then, when
        no event was handled (ConvertEventIntoGoal), the role's slot 6 gets the settler. */
+    /* 0x453440 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x62A044 (not named yet) */
+    int32_t ReturnGlobal62A044();
+
     void LogicUpdate();
 
     /* 0x454790 (thiscall, one argument: the amount of the hit; ret 4): virtual slot 8, the settler's damage. The role's
@@ -82,6 +85,7 @@ game::simulation::CSettler *CC_THISCALL S4R_CSettler_Create(game::simulation::CS
 game::simulation::CSettler *CC_THISCALL S4R_CSettler_CreateAndPlace(game::simulation::CSettler *self, unsigned x, unsigned y, unsigned subType, unsigned player, unsigned owned, game::roles::ISettlerRole *role, int id);
 void CC_CDECL S4R_CSettler_FreeBlock(void *block);
 void CC_THISCALL S4R_CSettler_LogicUpdate(game::simulation::CSettler *self);
+int32_t CC_THISCALL S4R_CSettler_ReturnGlobal62A044(game::simulation::CSettler *self);
 void CC_THISCALL S4R_CSettler_TakeDamage(game::simulation::CSettler *self, int amount);
 void CC_THISCALL S4R_CSettler_AssignFleeRole(game::simulation::CSettler *self, unsigned ownsArg, game::roles::ISettlerRole *roleArg);
 void *CC_CDECL S4R_CSettler_AllocBlock(int size);

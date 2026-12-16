@@ -184,7 +184,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CNotifyExceptMushroomfarmer | 5C5318 | covered (declared, hooked) | game/CNotifyExceptMushroomfarmer.hpp | 1 |
 | CPersistence | 5C2224 | declared only | game/CPersistence.hpp | 0 |
 | CPile | 5C3A80 | covered (declared, hooked) | game/objects/CPile.hpp | 11 |
-| CPioneerRole | 5C7CB0 | covered (declared, hooked) | game/roles/settlers/CPioneerRole.hpp | 4 |
+| CPioneerRole | 5C7CB0 | covered (declared, hooked) | game/roles/settlers/CPioneerRole.hpp | 5 |
 | CPlant | 5C2A5C | covered (declared, hooked) | game/objects/CPlant.hpp | 2 |
 | CPlayerGameData | 5E8D18 | covered (declared, hooked) | game/CPlayerGameData.hpp | 2 |
 | CPlayerInfo | 5E8D0C | covered (declared, hooked) | game/info/CPlayerInfo.hpp | 2 |
@@ -207,7 +207,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CS4MemChunk | 5C1E90 | not declared |  | 0 |
 | CSaboteurRole | 5C7F68 | covered (declared, hooked) | game/roles/settlers/CSaboteurRole.hpp | 5 |
 | CScriptManager | 5D6724 | covered (declared, hooked) | game/script/CScriptManager.hpp | 3 |
-| CSettler | 5C8238 | covered (declared, hooked) | game/objects/CSettler.hpp | 9 |
+| CSettler | 5C8238 | covered (declared, hooked) | game/objects/CSettler.hpp | 10 |
 | CSettlerProductionInfo | 5D745C | covered (declared, hooked) | game/info/CSettlerProductionInfo.hpp | 2 |
 | CSettlerStatisticInfo | 5D7450 | covered (declared, hooked) | game/info/CSettlerStatisticInfo.hpp | 2 |
 | CShadowHerb | 5C2BA8 | covered (declared, hooked) | game/objects/CShadowHerb.hpp | 2 |

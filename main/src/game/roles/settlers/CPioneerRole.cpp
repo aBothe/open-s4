@@ -314,3 +314,16 @@ CC_THISCALL void S4R_CPioneerRole_HandleEvent(game::roles::settlers::CPioneerRol
 {
     self->HandleEvent(settler, ev);
 }
+
+/* 0x450E20 (thiscall, no arguments; ret 0; virtual slot 18): returns the constant 11 */
+int32_t game::roles::settlers::CPioneerRole::ReturnEleven()
+{
+    return 11;
+}
+
+int32_t CC_THISCALL S4R_CPioneerRole_ReturnEleven(game::roles::settlers::CPioneerRole *self)
+{
+    const int32_t result = self->ReturnEleven();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

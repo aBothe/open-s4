@@ -30,6 +30,9 @@ public:
        The EH cleanup frame of the original (0x5B35E3) is not rebuilt. */
     CPioneerRole &Load(msvc6::IStream &stream);
 
+    /* 0x450E20 (thiscall, no arguments; ret 0; virtual slot 18): returns the constant 11 */
+    int32_t ReturnEleven();
+
     /* 0x4513E0 (thiscall, one argument: the settler; ret 4): the logic step of the settler (the state switch on the
        role's state byte at +0x04). Virtual slot 10. */
     void LogicUpdate(game::simulation::ObjectBase *settler);
@@ -59,5 +62,6 @@ game::roles::settlers::CPioneerRole *CC_THISCALL S4R_CPioneerRole_Construct(game
 void *CC_THISCALL S4R_CPioneerRole_Load(game::roles::settlers::CPioneerRole *self, void *stream);
 void CC_THISCALL S4R_CPioneerRole_LogicUpdate(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler);
 void CC_THISCALL S4R_CPioneerRole_HandleEvent(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
+int32_t CC_THISCALL S4R_CPioneerRole_ReturnEleven(game::roles::settlers::CPioneerRole *self);
 
 #endif
