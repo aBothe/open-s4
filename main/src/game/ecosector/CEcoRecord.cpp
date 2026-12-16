@@ -62,6 +62,18 @@ void CEcoRecord::ClearItems()
     items.storageEnd = 0;
 }
 
+/* 0x4F84F0 (thiscall, no arguments, plain ret, returns this): the original pushes ecx and then reads the byte at esp+3, which
+   is the top byte of that pushed this, so field3C is this >> 24 (the quirk is kept). The three item pointers are zeroed; the
+   pushed slot is not needed, and the rebuilt body computes the same byte from this. */
+CEcoRecord &CEcoRecord::InitEmpty()
+{
+    field3C = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(this) >> 24);
+    items.begin = 0;
+    items.end = 0;
+    items.storageEnd = 0;
+    return *this;
+}
+
 /* 0x4FBD40 (stdcall, two arguments, ret 8): copies the fixed fields (field3C is not copied) and then assigns the items with
    CEcoPairList::Assign, which is the same three-case copy the original runs on the tail. Returns false when either pointer is
    null. The original's empty stub 0x4FC1F0 (a bare ret 8) is not called. */
@@ -121,6 +133,11 @@ CEcoRecord &CEcoRecord::CopyConstruct(const CEcoRecord &src)
 game::ecosector::CEcoRecord *CC_THISCALL S4R_CEcoRecord_CopyConstruct(game::ecosector::CEcoRecord *self, const game::ecosector::CEcoRecord *src)
 {
     return &self->CopyConstruct(*src);
+}
+
+game::ecosector::CEcoRecord *CC_THISCALL S4R_CEcoRecord_InitEmpty(game::ecosector::CEcoRecord *self)
+{
+    return &self->InitEmpty();
 }
 
 game::ecosector::CEcoRecord *CC_THISCALL S4R_CEcoRecord_Assign(game::ecosector::CEcoRecord *self, const game::ecosector::CEcoRecord *src)
