@@ -625,6 +625,20 @@ uint32_t CEcoManager::Slot69(SectorStatusRequest *request, uint32_t buildingId)
     return 0;
 }
 
+/* 0x4FBC70 (slot 76, thiscall, one stack argument: the id; ret 4). An id of 0 or 0xFFFF and up returns 0. Otherwise the kind-8 object of
+   the id is looked up (KindEightObject); it returns 0 when its dword at +0x14 has bit 0x04000000 set. The sector helper 0x4202D0 is
+   called on the object (with the object as ecx), and the result is compared with the target's sector. Returns 1 when they are equal. */
+uint8_t CEcoManager::Slot76(SectorTarget *target, uint32_t id)
+{
+    if (id == 0 || id >= 0xFFFF)
+        return 0;
+    const uint8_t *object = KindEightObject(id);
+    if (object == 0 || (*reinterpret_cast<const uint32_t *>(object + kObjectField14Offset) & 0x04000000) != 0)
+        return 0;
+    const uint32_t sector = reinterpret_cast<uint32_t(CC_THISCALL *)(const uint8_t *)>(kObjectSectorHelper)(object);
+    return sector == target->sector ? 1 : 0;
+}
+
 /* 0x4FACA0 (slot 70, stdcall, six stack arguments; ret 0x18). The debug log ring gets a SendNetMessage entry: the first dword is the
    request's player and the second its sector, the third is left as it is. The event block is then posted: its id is the message id, and
    when the message id is 0x13A3 the third argument is packed with the fourth into one dword and the sixth is the last value (otherwise
@@ -1387,6 +1401,11 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot40(CEcoManager *self, void *object, uin
 uint8_t CC_STDCALL S4R_CEcoManager_Slot43(void *object, uint32_t kind, uint32_t cellX, uint32_t cellY, int32_t *outX, int32_t *outY)
 {
     return CEcoManager::Slot43(object, kind, cellX, cellY, outX, outY);
+}
+
+uint8_t CC_THISCALL S4R_CEcoManager_Slot76(void *target, uint32_t id)
+{
+    return CEcoManager::Slot76(reinterpret_cast<CEcoManager::SectorTarget *>(target), id);
 }
 
 uint32_t CC_STDCALL S4R_CEcoManager_Slot70(void *request, uint32_t messageId, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
