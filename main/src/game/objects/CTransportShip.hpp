@@ -36,6 +36,12 @@ public:
     /* 0x468D40 (thiscall, no arguments; ret 0; slot 47): the ship's record step. CShip::ApplyCurrentRecord (0x4677B0) runs
        first, then the kind byte at +0x67 is copied to the byte at +0xBC. The name is a guess from the two steps. */
     void ApplyCurrentRecordAndCopyKind();
+
+    /* 0x468CF0 (thiscall, one argument: the event; ret 4; CTransportShip vtable slot 27). For an event of type 9 or 7, the event's
+       data0 is compared with the int at +0xA8, and when equal the helper 0x4687F0 runs; then it is compared with the int at +0xAC,
+       and when equal the helper 0x4688C0 runs. Then the ship's event handler (CShip::HandleEvent, 0x46A8F0) runs with the event. The
+       helpers are not rebuilt; they are called at their addresses. The name is a guess. */
+    void HandleEvent(const game::simulation::CEntityEvent *ev);
 };
 
 }
@@ -46,5 +52,6 @@ uint32_t CC_THISCALL S4R_CTransportShip_ReadGlobal62C30C(game::simulation::CTran
 game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_DeletingDestructor(game::simulation::CTransportShip *self, unsigned flags);
 void CC_THISCALL S4R_CTransportShip_Write(game::simulation::CTransportShip *self, msvc6::OStream *stream);
 void CC_THISCALL S4R_CTransportShip_ApplyCurrentRecordAndCopyKind(game::simulation::CTransportShip *self);
+void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip *self, const game::simulation::CEntityEvent *ev);
 
 #endif

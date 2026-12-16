@@ -67,6 +67,12 @@ public:
        the position with CShipSearch::RegisterAndMark, then stores the object's id (the word at +8) in the cell's id table (0x681E08)
        at the index y * width + x. The name is a guess. */
     void RegisterCellAndSetId(uint32_t pos);
+
+    /* 0x467C00 (thiscall, one argument: the packed position; ret 4; CShip vtable slot 50, shared with the transport ship): removes
+       the position with CShipSearch::RemoveAndRecompute, sets the cell's id word to 0, then, when the object's player (the high
+       nibble of the byte at +0x20) is the local player (0x7D2080), shows text message 0x9A7 at the object's own position (+0x18).
+       The name is a guess. */
+    void UnregisterCellAndClearId(uint32_t pos);
 };
 
 }
@@ -82,6 +88,7 @@ void CC_THISCALL S4R_CShip_NoOp37(game::simulation::CShip *self, uint32_t arg);
 void CC_THISCALL S4R_CShip_NoOp38(game::simulation::CShip *self);
 void CC_THISCALL S4R_CShip_HandleEvent(game::simulation::CShip *self, const game::simulation::CEntityEvent *ev);
 void CC_THISCALL S4R_CShip_RegisterCellAndSetId(game::simulation::CShip *self, uint32_t pos);
+void CC_THISCALL S4R_CShip_UnregisterCellAndClearId(game::simulation::CShip *self, uint32_t pos);
 /* 0x4674E0 (thiscall, one argument: the flags, bit 0 frees the object; ret 4): the deleting destructor */
 game::simulation::CShip *CC_THISCALL S4R_CShip_DeletingDtor(game::simulation::CShip *self, int flags);
 

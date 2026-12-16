@@ -122,3 +122,29 @@ void CC_THISCALL S4R_CTransportShip_ApplyCurrentRecordAndCopyKind(game::simulati
     self->ApplyCurrentRecordAndCopyKind();
     S4R_NO_TAIL_JUMP();
 }
+
+/* the two helpers of the event (not rebuilt): thiscall, no arguments, called at their addresses as the original does */
+#define TRANSPORT_EVENT_HELPER_A ((void(CC_THISCALL *)(void *))(uintptr_t)0x004687F0u)
+#define TRANSPORT_EVENT_HELPER_B ((void(CC_THISCALL *)(void *))(uintptr_t)0x004688C0u)
+
+/* 0x468CF0 (slot 27): see CTransportShip.hpp. The int at +0xAC is read after the first helper has run, as the original does. */
+void game::simulation::CTransportShip::HandleEvent(const CEntityEvent *ev)
+{
+    if (ev->event == 9 || ev->event == 7) {
+        const int32_t a = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(this) + 0xA8);
+        if (ev->data0 == a) {
+            TRANSPORT_EVENT_HELPER_A(this);
+        }
+        const int32_t b = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(this) + 0xAC);
+        if (ev->data0 == b) {
+            TRANSPORT_EVENT_HELPER_B(this);
+        }
+    }
+    CShip::HandleEvent(ev);
+}
+
+void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip *self, const game::simulation::CEntityEvent *ev)
+{
+    self->HandleEvent(ev);
+    S4R_NO_TAIL_JUMP();
+}
