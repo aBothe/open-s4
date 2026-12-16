@@ -89,6 +89,12 @@ public:
     /* 0x469E30 (thiscall, no arguments; ret 0): virtual slot 52 of CVehicle. Returns the byte at +0x6B (in the pad +0x6A..+0x6D;
        the field has no name yet). The name is a guess. */
     uint32_t ReadByte6B();
+    /* 0x469E20 (thiscall, no arguments; ret 0): virtual slot 51 of CVehicle. Returns 1 when the byte at +0x6B is nonzero, else 0.
+       The name is a guess. */
+    uint32_t HasByte6B();
+    /* 0x469E40 (thiscall, no arguments; ret 0): virtual slot 53 of CVehicle. Decrements the byte at +0x6B when it is above zero.
+       The name is a guess. */
+    void DecrementByte6B();
 
     /* 0x46A0E0 (thiscall; ret 4): turns the heading (+0x44) toward the argument. A zero difference clears the distance
        (+0x65) and returns 0. Otherwise the heading is set to the low byte of the argument, the turn direction (clockwise
@@ -165,6 +171,8 @@ void CC_THISCALL S4R_CVehicle_AppendOwnIdNode(game::simulation::CVehicle *self, 
 void CC_THISCALL S4R_CVehicle_NotifyListSlot20(game::simulation::CVehicle *self, uint32_t arg);
 void CC_THISCALL S4R_CVehicle_DrawSprite(game::simulation::CVehicle *self);
 uint32_t CC_THISCALL S4R_CVehicle_ReadByte6B(game::simulation::CVehicle *self);
+uint32_t CC_THISCALL S4R_CVehicle_HasByte6B(game::simulation::CVehicle *self);
+void CC_THISCALL S4R_CVehicle_DecrementByte6B(game::simulation::CVehicle *self);
 unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, unsigned bits);
 unsigned CC_THISCALL S4R_CVehicle_ClearFlags6E(game::simulation::CVehicle *self, unsigned bits);
 bool CC_THISCALL S4R_CVehicle_TestKindAndFlag2000000(game::simulation::CVehicle *self);

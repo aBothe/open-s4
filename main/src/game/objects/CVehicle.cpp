@@ -237,6 +237,20 @@ uint32_t game::simulation::CVehicle::ReadByte6B()
     return reinterpret_cast<const uint8_t *>(this)[0x6B];
 }
 
+/* 0x469E20 (see CVehicle.hpp): 1 when the byte at +0x6B is nonzero, else 0 */
+uint32_t game::simulation::CVehicle::HasByte6B()
+{
+    return reinterpret_cast<const uint8_t *>(this)[0x6B] != 0 ? 1u : 0u;
+}
+
+/* 0x469E40 (see CVehicle.hpp): the byte at +0x6B goes down by one when it is above zero */
+void game::simulation::CVehicle::DecrementByte6B()
+{
+    uint8_t *b = reinterpret_cast<uint8_t *>(this);
+    if (b[0x6B] > 0)
+        --b[0x6B];
+}
+
 /* 0x46AA90 (see CVehicle.hpp): ORs the low word of the argument into the word at +0x6E; the result is that word */
 unsigned game::simulation::CVehicle::SetFlags6E(unsigned bits)
 {
@@ -529,6 +543,19 @@ uint32_t CC_THISCALL S4R_CVehicle_ReadByte6B(game::simulation::CVehicle *self)
     const uint32_t r = self->ReadByte6B();
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+uint32_t CC_THISCALL S4R_CVehicle_HasByte6B(game::simulation::CVehicle *self)
+{
+    const uint32_t r = self->HasByte6B();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+void CC_THISCALL S4R_CVehicle_DecrementByte6B(game::simulation::CVehicle *self)
+{
+    self->DecrementByte6B();
+    S4R_NO_TAIL_JUMP();
 }
 
 unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, unsigned bits)
