@@ -1428,6 +1428,8 @@ static const hooks::Hook kHooks[] = {
     {0x00413B80, {0x56, 0x8B, 0xF1, 0x6A, 0x00}, (void *)S4R_CAnimal_SetPendingAndTask, "CAnimal::SetPendingAndTask", true},
     {0x0047A030, {0xC6, 0x41, 0x45, 0xFF, 0xC3}, (void *)S4R_MovingEntity_ClearByte45, "MovingEntity::ClearByte45"},
     {0x0047A040, {0x8B, 0x49, 0x54, 0x8B, 0x54}, (void *)S4R_MovingEntity_WalkerSlot6, "MovingEntity::WalkerSlot6 (0x47A040)"},
+    {0x00479FF0, {0x8A, 0x41, 0x45, 0x8B, 0x54}, (void *)S4R_MovingEntity_ReduceStepRemaining, "MovingEntity::ReduceStepRemaining (0x479FF0)"},
+    {0x004688C0, {0x56, 0x8B, 0xF1, 0x57, 0x6A}, (void *)S4R_CTransportShip_ClearSecondaryIdAndDispatch, "CTransportShip::ClearSecondaryIdAndDispatch (0x4688C0)"},
     {0x00479CB0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_MovingEntity_ScalarDeleting, "MovingEntity::ScalarDeleting"},
     {0x0040DB30, {0xA1, 0xD0, 0x6A, 0x62, 0x00}, (void *)S4R_CDecoObject_ClassWord, "CDecoObject::ClassWord"},
     {0x0040DB00, {0xB8, 0x01, 0x00, 0x00, 0x00}, (void *)S4R_CDecoObject_ReturnOneArg, "CDecoObject::ReturnOneArg"},

@@ -70,6 +70,11 @@ public:
        0x43CFC0 with (+0x58 pointer, the id word, 1, the byte +0xBD), and 0x4689F0; otherwise DrainIfAnyCount runs. In both
        cases the last steps are 0x468BC0 with 0 and 0x468AC0. The name is a guess. */
     void RunSecondaryDispatch();
+    /* 0x4688C0 (thiscall, no arguments; ret 0): the id at +0xAC is read and cleared (0x4688A0 with 0). When the byte at +0xB4 is
+       set, the object at the table entry of that id (kind 8, else null) gets 0x43D230 with the id word and 1, then 0x468BC0 with 0
+       and 0x468AC0 run. The table entry is read without the zero check of TransportObjectOfId, as the original does. The name is
+       a guess. */
+    void ClearSecondaryIdAndDispatch();
 
     /* 0x468D40 (thiscall, no arguments; ret 0; slot 47): the ship's record step. CShip::ApplyCurrentRecord (0x4677B0) runs
        first, then the kind byte at +0x67 is copied to the byte at +0xBC. The name is a guess from the two steps. */
@@ -114,6 +119,7 @@ void CC_THISCALL S4R_CTransportShip_DrainAllKeys(game::simulation::CTransportShi
 void CC_THISCALL S4R_CTransportShip_DrainIfAnyCount(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_SendCargoEvent(game::simulation::CTransportShip *self, bool alt);
 void CC_THISCALL S4R_CTransportShip_RunSecondaryDispatch(game::simulation::CTransportShip *self);
+void CC_THISCALL S4R_CTransportShip_ClearSecondaryIdAndDispatch(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_ApplyCurrentRecordAndCopyKind(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip *self, const game::simulation::CEntityEvent *ev);
 void CC_THISCALL S4R_CTransportShip_StepTimerAndWalker(game::simulation::CTransportShip *self);

@@ -30,6 +30,10 @@ public:
     /* 0x47A040 (thiscall, one argument; ret 4): the walker at +0x54 gets the argument through its virtual slot 6 (the walker's
        function is not documented; the name is a guess). Not checked for NULL, as in the original. */
     void WalkerSlot6(int arg);
+    /* 0x479FF0 (thiscall, one argument: the amount; ret 4): the step still to go (stepRemaining, +0x45) is reduced by the amount.
+       It becomes 0 when the amount is at least the value; otherwise value - amount, and for the value 0xFF one more than that.
+       The name is a guess. */
+    void ReduceStepRemaining(uint32_t amount);
     /* 0x479EC0 (thiscall, one argument: the stream; ret 4; slot 1 of the vtable, the object's Save): the moving record.
        The base record (0x470B10, not rebuilt) first, then ' ' 1 ' ', then the fields as ' ' value ' ': the heading (signed byte
        +0x44), the byte +0x45, the action (byte +0x46), the dword +0x4C, and whether the walker +0x54 is set; the walker's
@@ -102,6 +106,7 @@ void CC_THISCALL S4R_MovingEntity_ClearEvents(game::simulation::MovingEntity *se
 void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, int unused);
 void CC_THISCALL S4R_MovingEntity_WalkTo(game::simulation::MovingEntity *self, int pos, int flags);
 void CC_THISCALL S4R_MovingEntity_WalkerSlot6(game::simulation::MovingEntity *self, int arg);
+void CC_THISCALL S4R_MovingEntity_ReduceStepRemaining(game::simulation::MovingEntity *self, uint32_t amount);
 void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, msvc6::OStream *stream);
 void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, msvc6::OStream *stream);
 void CC_THISCALL S4R_MovingEntity_RegisterLogicUpdate(game::simulation::MovingEntity *self, unsigned arg);

@@ -88,6 +88,27 @@ void CC_THISCALL S4R_MovingEntity_WalkTo(game::simulation::MovingEntity *self, i
     self->WalkTo(pos, flags);
 }
 
+/* 0x479FF0 (thiscall, one argument: the amount; ret 4). See MovingEntity.hpp. The name is a guess. */
+void game::simulation::MovingEntity::ReduceStepRemaining(uint32_t amount)
+{
+    const uint32_t value = stepRemaining;
+    if (amount >= value) {
+        stepRemaining = 0;
+        return;
+    }
+    if (value == 0xFFu)
+        stepRemaining = static_cast<uint8_t>(value - amount + 1u);
+    else
+        stepRemaining = static_cast<uint8_t>(value - amount);
+}
+
+/* the hook entry of MovingEntity::ReduceStepRemaining (0x479FF0) */
+void CC_THISCALL S4R_MovingEntity_ReduceStepRemaining(game::simulation::MovingEntity *self, uint32_t amount)
+{
+    self->ReduceStepRemaining(amount);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* the hook entry of MovingEntity::WalkerSlot6 (0x47A040) */
 void CC_THISCALL S4R_MovingEntity_WalkerSlot6(game::simulation::MovingEntity *self, int arg)
 {

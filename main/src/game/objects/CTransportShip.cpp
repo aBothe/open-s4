@@ -279,6 +279,37 @@ void CC_THISCALL S4R_CTransportShip_RunSecondaryDispatch(game::simulation::CTran
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4688C0 (thiscall, no arguments; ret 0). See CTransportShip.hpp. The name is a guess. */
+void game::simulation::CTransportShip::ClearSecondaryIdAndDispatch()
+{
+    typedef void(CC_THISCALL *Fn0)(void *);
+    typedef void(CC_THISCALL *Fn1)(void *, uint32_t);
+    typedef void(CC_THISCALL *Fn2)(void *, uint32_t, uint32_t);
+
+    uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
+    const uint32_t id = *reinterpret_cast<uint32_t *>(self8 + 0xAC);
+    reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x004688A0u))(this, 0u);
+    if (self8[0xB4] == 0)
+        return;
+
+    /* the table entry is read without the zero check of TransportObjectOfId, as the original does */
+    const uint8_t *obj = *reinterpret_cast<const uint8_t *const *>(static_cast<uintptr_t>(0x00738A4Cu) + 4u * id);
+    if (obj != nullptr && obj[0x0A] != 8)
+        obj = nullptr;
+    /* with a null object this reads [0x58] as the original does (a fault on Windows) */
+    void *target = *reinterpret_cast<void *const *>(reinterpret_cast<uintptr_t>(obj) + 0x58);
+    const uint32_t idWord = *reinterpret_cast<uint16_t *>(self8 + 0x08);
+    reinterpret_cast<Fn2>(static_cast<uintptr_t>(0x0043D230u))(target, idWord, 1u);
+    reinterpret_cast<Fn1>(static_cast<uintptr_t>(0x00468BC0u))(this, 0u);
+    reinterpret_cast<Fn0>(static_cast<uintptr_t>(0x00468AC0u))(this);
+}
+
+void CC_THISCALL S4R_CTransportShip_ClearSecondaryIdAndDispatch(game::simulation::CTransportShip *self)
+{
+    self->ClearSecondaryIdAndDispatch();
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_THISCALL S4R_CTransportShip_Write(game::simulation::CTransportShip *self, msvc6::OStream *stream)
 {
     self->Write(*stream);

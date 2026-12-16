@@ -285,7 +285,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CTradePileRole | 5C4098 | covered (declared, hooked) | game/roles/piles/CTradePileRole.hpp | 16 |
 | CTradingBuildingRole | 5C639C | covered (declared, hooked) | game/roles/buildings/CTradingBuildingRole.hpp | 5 |
 | CTransportpriorityInfo | 5D7480 | covered (declared, hooked) | game/info/CTransportpriorityInfo.hpp | 2 |
-| CTransportShip | 5CA698 | covered (declared, hooked) | game/objects/CTransportShip.hpp | 15 |
+| CTransportShip | 5CA698 | covered (declared, hooked) | game/objects/CTransportShip.hpp | 16 |
 | CTree | 5C2E44 | covered (declared, hooked) | game/objects/CTree.hpp | 2 |
 | CTrojanCatapult | 5CA150 | not declared |  | 0 |
 | CTrojanWarShip | 5CB628 | not declared |  | 0 |
