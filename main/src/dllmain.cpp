@@ -50,6 +50,7 @@
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/ecosector/CEcoSector_Ctor.hpp"
 #include "game/ecosector/CEcoPointerList.hpp"
+#include "game/ecosector/CEcoBlockQueue.hpp"
 #include "game/ecosector/CEcoTreeNode.hpp"
 #include "game/ecosector/CEcoRecord.hpp"
 #include "game/ecosector/CEcoRecordList.hpp"
@@ -2728,6 +2729,8 @@ static const hooks::Hook kHooks[] = {
     {0x004FBD20, {0x8B, 0x41, 0x04, 0x33, 0xD2}, (void *)S4R_CEcoManager_Slot80, "game::ecosector::CEcoManager (slot 80)"},
     {0x004FE3E0, {0x8B, 0x51, 0x04, 0x85, 0xD2}, (void *)S4R_CEcoPointerList_Size, "game::ecosector::CEcoPointerList::Size (0x4FE3E0)"},
     {0x004FE400, {0x56, 0x8B, 0xF1, 0xE8, 0xD8}, (void *)S4R_CEcoPointerList_At, "game::ecosector::CEcoPointerList::At (0x4FE400)"},
+    {0x004F6BD0, {0x8B, 0xD1, 0x57, 0x33, 0xC0}, (void *)S4R_CEcoBlockQueue_Reset, "game::ecosector::CEcoBlockQueue::Reset (0x4F6BD0)"},
+    {0x004F6C70, {0x8B, 0x81, 0x08, 0x02, 0x00}, (void *)S4R_CEcoBlockQueue_IsEmpty, "game::ecosector::CEcoBlockQueue::IsEmpty (0x4F6C70)"},
     {0x004FDE80, {0xB8, 0x04, 0x00, 0x00, 0x00}, (void *)S4R_CEcoTreeNode_ChildCount, "game::ecosector::CEcoTreeNode::ChildCount (0x4FDE80)"},
     {0x004FDE90, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CEcoTreeNode_NonNullChildCount, "game::ecosector::CEcoTreeNode::NonNullChildCount (0x4FDE90)"},
     {0x004FDEE0, {0x56, 0x8B, 0xF1, 0xE8, 0x98}, (void *)S4R_CEcoTreeNode_Child, "game::ecosector::CEcoTreeNode::Child (0x4FDEE0)"},
