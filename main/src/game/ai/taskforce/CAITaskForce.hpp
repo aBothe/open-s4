@@ -6,7 +6,7 @@
    Rebuilt, load not verified at runtime: slots 0 and 1 (the load and save of the task force, 0x514A90 and 0x514B70).
    Slot 5 (0x5147B0, AddChild) is rebuilt too. Slot 4 (0x50CAF0) is the Reservoir's own Unused, a static member of
    CAITaskForceReservoir. Slot 10 (0x5B037A) is not rebuilt. Slots 8 (0x50CB00, returns false) and 9 (0x50CB10, returns true)
-   are rebuilt. The helpers 0x514870, 0x514910 and 0x514A30
+   are rebuilt. 0x514870 is AddCandidate (rebuilt). The helpers 0x514910 and 0x514A30
    (they call 0x508400, 0x508230, 0x5082E0, 0x508330 and 0x5082F0, which are not analysed yet).
    Fields: the layout comes from the code of the functions above; the derived classes add their fields after the
    base. The base is 0x54 bytes: position50 at +0x50 is its last field (the save function writes up to +0x4C).
@@ -78,6 +78,9 @@ public:
        mode 1 puts it at the front, any other mode at the back. A member already in place is kept (0x5147B0 returns 1).
        Otherwise it leaves its old owner through the owner's slot 6, then it is linked, and 3 is returned (0 for no member). */
     uint32_t AddChild(uint8_t *member, uint32_t mode);
+    /* 0x514870 (thiscall, two stack arguments (the id, the mode), ret 8): the object of the id (0x508400, flag 1) is
+       linked into this list through AddChild (vtable slot 5); no object: returns 0. */
+    uint32_t AddCandidate(uint32_t id, uint32_t mode);
 
     /* 0x514700 (slot 2, thiscall, ret 4): the destructor body, then the object is freed when bit 0 of flags is set; returns this. */
     CAITaskForce *ScalarDtor(uint32_t flags);
@@ -145,6 +148,7 @@ void CC_THISCALL S4R_CAITaskForce_DtorBody(game::ai::taskforce::CAITaskForce *se
 void CC_THISCALL S4R_CAITaskForce_Delete(game::ai::taskforce::CAITaskForce *self);                                           /* 0x514750 (slot 3, ret 0) */
 uint32_t CC_THISCALL S4R_CAITaskForce_RemoveChild(game::ai::taskforce::CAITaskForce *self, uint8_t *member);                 /* 0x5148A0 (slot 6, ret 4) */
 uint32_t CC_THISCALL S4R_CAITaskForce_AddChild(game::ai::taskforce::CAITaskForce *self, uint8_t *member, uint32_t mode); /* 0x5147B0 (slot 5, ret 8) */
+uint32_t CC_THISCALL S4R_CAITaskForce_AddCandidate(game::ai::taskforce::CAITaskForce *self, uint32_t id, uint32_t mode); /* 0x514870 (ret 8) */
 void CC_THISCALL S4R_CAITaskForce_ClearChildren(game::ai::taskforce::CAITaskForce *self);                                    /* 0x514940 (slot 7, ret 0) */
 uint32_t CC_THISCALL S4R_CAITaskForce_Slot8(game::ai::taskforce::CAITaskForce *self, uint32_t a, uint32_t b, uint32_t c); /* 0x50CB00 (slot 8, ret 0xC): returns false */
 uint32_t CC_THISCALL S4R_CAITaskForce_Slot9(game::ai::taskforce::CAITaskForce *self, uint32_t a);                                          /* 0x50CB10 (slot 9, ret 4): returns true */

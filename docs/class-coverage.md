@@ -57,7 +57,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAIScripting | 5F6F78 | covered (declared, hooked) | game/ai/CAIScripting.hpp | 4 |
 | CAISectorAI | 5F7060 | covered (declared, hooked) | game/ai/sectors/CAISectorAI.hpp | 7 |
 | CAIShaman | 5F74DC | covered (declared, hooked) | game/ai/darktribe/CAIShaman.hpp | 7 |
-| CAITaskForce | 5F75FC | covered (declared, hooked) | game/ai/taskforce/CAITaskForce.hpp | 18 |
+| CAITaskForce | 5F75FC | covered (declared, hooked) | game/ai/taskforce/CAITaskForce.hpp | 19 |
 | CAITaskForceDarkGardeners | 5F76A0 | covered (declared, hooked) | game/ai/taskforce/CAITaskForceDarkGardeners.hpp | 1 |
 | CAITaskForceEx | 5F6988 | not declared |  | 10 |
 | CAITaskForceGroup | 5F762C | covered (declared, hooked) | game/ai/taskforce/CAITaskForce.hpp | 6 |

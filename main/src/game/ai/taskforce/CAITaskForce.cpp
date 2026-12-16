@@ -311,6 +311,17 @@ uint8_t CAITaskForce::AssignKindTable(uint32_t kind, uint32_t id, uint32_t bits)
     }
 }
 
+/* 0x514870 (thiscall, two stack arguments (the id, the mode), ret 8): the object of the id (0x508400, cdecl, flag 1) is
+   linked into this list through the vtable slot 5 (AddChild) with the mode; no object: returns 0. */
+uint32_t CAITaskForce::AddCandidate(uint32_t id, uint32_t mode) {
+    using LookupFn = void *(CC_CDECL *)(uint32_t, uint32_t);
+    uint8_t *member = static_cast<uint8_t *>(reinterpret_cast<LookupFn>(0x00508400)(id, 1));
+    if (!member)
+        return 0;
+    using AddChildSlotFn = uint32_t (CC_THISCALL *)(CAITaskForce *, uint8_t *, uint32_t);
+    return reinterpret_cast<AddChildSlotFn>(VFUNC(this, 5))(this, member, mode);
+}
+
 } /* namespace game::ai::taskforce */
 
 using game::ai::taskforce::CAITaskForce;
@@ -434,6 +445,11 @@ uint32_t CC_THISCALL S4R_CAITaskForce_RemoveChild(CAITaskForce *self, uint8_t *m
 /* 0x5147B0 (slot 5) */
 uint32_t CC_THISCALL S4R_CAITaskForce_AddChild(CAITaskForce *self, uint8_t *member, uint32_t mode) {
     return self->AddChild(member, mode);
+}
+
+/* 0x514870 (thiscall, two stack arguments, ret 8) */
+uint32_t CC_THISCALL S4R_CAITaskForce_AddCandidate(CAITaskForce *self, uint32_t id, uint32_t mode) {
+    return self->AddCandidate(id, mode);
 }
 
 /* 0x514940 (slot 7) */
