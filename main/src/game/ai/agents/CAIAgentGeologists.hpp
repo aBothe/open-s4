@@ -1,8 +1,8 @@
 /* game/ai/CAIAgentGeologists.hpp - CAIAgentGeologists (vtable 0x5F73CC; the RTTI names "Geologists" and "GeologistRole" are in the exe):
    the geologist agent of a player's AI, which sends its geologists to the mountain cells of the owner's territory.
-   Rebuilt: the tick (slot 1, 0x505810) and the record fill FillRecord (0x5055D0). Not rebuilt yet: the constructor, the deleting
-   destructor (slot 0, 0x512C30) and the owner-side helpers the tick calls (0x514910, 0x514870, 0x505620, 0x5085F0), which are
-   kept as calls to the originals.
+   Rebuilt: the tick (slot 1, 0x505810), the record fill FillRecord (0x5055D0) and the cell step NextCell (0x505620). Not rebuilt
+   yet: the constructor, the deleting destructor (slot 0, 0x512C30) and the owner-side helpers the tick calls (0x514910,
+   0x514870, 0x5085F0), which are kept as calls to the originals.
    Namespace game::ai. */
 #ifndef S4R_CAIAGENTGEOLOGISTS_HPP
 #define S4R_CAIAGENTGEOLOGISTS_HPP
@@ -28,6 +28,9 @@ public:
     /* 0x5055D0 (ret 0xC): the packed position and the two indexes fill the record; the out pointer is ecx in the original */
     static void FillRecord(GeoRecord *rec, uint32_t position, uint32_t startIndex, uint32_t endIndex);
 
+    /* 0x505620 (ret 8): the next cell of the record's table walk; the cell goes to the two outputs (both 0 when none) */
+    static bool NextCell(GeoRecord *rec, uint32_t *x, uint32_t *y);
+
     uint32_t Tick(uint32_t arg1, uint32_t arg2);  /* 0x505810 (slot 1, ret 8) */
 };
 }
@@ -35,5 +38,6 @@ public:
 /* hook entry point (the rebuilt code of CAIAgentGeologists.cpp; thiscall) */
 uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(game::ai::agents::CAIAgentGeologists *self, uint32_t arg1, uint32_t arg2); /* 0x505810 (slot 1, ret 8) */
 void CC_THISCALL S4R_CAIAgentGeologists_FillRecord(game::ai::agents::CAIAgentGeologists::GeoRecord *rec, uint32_t position, uint32_t startIndex, uint32_t endIndex); /* 0x5055D0 (ret 0xC) */
+bool CC_THISCALL S4R_CAIAgentGeologists_NextCell(game::ai::agents::CAIAgentGeologists::GeoRecord *rec, uint32_t *x, uint32_t *y); /* 0x505620 (ret 8) */
 
 #endif
