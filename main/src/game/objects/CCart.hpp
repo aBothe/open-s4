@@ -43,6 +43,12 @@ public:
        otherwise the bit 0x2000 is cleared. The meaning of the bits is not known; the name is a guess. */
     void ClearStateFlags();
 
+    /* 0x462B60 (thiscall, no arguments; ret 0). Virtual slot 43 of CCart. Calls virtual slot 44 (ClearStateFlags) first. Then, unless
+       field14 has 0x1000000, the bit 0x4000 is set; the bit 0x2000 is set instead and the function returns when kDirectDamageByte is set,
+       0x4615C0 (not rebuilt) holds, the bytes 0x128, 0x129 and 0x12A are all zero and the dword at +0xA8 is zero. The bit 0x400 is set
+       again when field14 had it before the call. The name is a guess. */
+    void UpdateStateFlags();
+
     /* 0x461220 (thiscall, one argument: the amount; ret 4). Virtual slot 8 of CCart. */
     void TakeDamage(int amount);
 
@@ -100,6 +106,10 @@ public:
     /* 0x462C50 (thiscall, no arguments; returns bool). True when 0x46AA00 (CVehicle's kind and flag test, hooked) holds and kDirectDamageByte
        is zero. The name is a guess. */
     bool TestKindAndNoDirectDamage();
+    /* 0x4611C0 (thiscall, one argument: the event; ret 4). For the events 9 and 7 with the event's data0 equal to objectIdA, Notify
+       (0x461930) runs; with data0 equal to objectIdB, ReleaseObjectB (0x461A20) runs. For the event 0x11 with type 0xD, field12C
+       gets the position. Last, the base handler 0x46E230 runs with the event (by address). The name is a guess. */
+    void HandleEvent(game::simulation::CEntityEvent *event);
     bool ReleaseGarrisonAndPlans();
 
     /* 0x460AF0 (thiscall, no arguments; ret 0): the cargo is released. For each goods kind (0 to 42) the goods of the kind are
@@ -242,6 +252,7 @@ void CC_THISCALL S4R_CCart_ReleaseGarrisonSlot(game::simulation::CCart *self, ui
 void CC_THISCALL S4R_CCart_LockGarrisonSlot(game::simulation::CCart *self, uint32_t id);
 void CC_THISCALL S4R_CCart_MoveTo(game::simulation::CCart *self, uint32_t pos);
 bool CC_THISCALL S4R_CCart_TestKindAndNoDirectDamage(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_HandleEvent(game::simulation::CCart *self, game::simulation::CEntityEvent *event);
 bool CC_THISCALL S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ReleaseCargo(game::simulation::CCart *self);
 int CC_THISCALL S4R_CCart_CountGoods(game::simulation::CCart *self, int kind);
@@ -270,5 +281,6 @@ void CC_THISCALL S4R_CCart_PostPositionEvent(game::simulation::CCart *self, int3
 void CC_THISCALL S4R_CCart_Notify(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_Step(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ClearStateFlags(game::simulation::CCart *self);
+void CC_THISCALL S4R_CCart_UpdateStateFlags(game::simulation::CCart *self);
 
 #endif

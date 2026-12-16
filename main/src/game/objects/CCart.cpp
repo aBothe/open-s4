@@ -66,12 +66,15 @@ namespace game::simulation {
 
 /* the cell's record index (the eco sector's slot index table, 0x681DFC, one word per cell) and the tile records (their ecoSector) and the sector table (0x7798A4) */
 #define CELL_SLOT_INDEX     GAME_VAR(uint16_t *, 0x00681DFC)
-#define ECO_SECTOR_TABLE    GAME_VAR(game::ecosector::CEcoSector **, 0x007798A4)
+#define ECO_SECTOR_TABLE    ((game::ecosector::CEcoSector **)0x007798A4) /* an inline array of pointers: the original indexes it directly */
 #define CELL_OBJECT_WORDS   GAME_VAR(uint16_t *, 0x00681E08)
-#define OBJECT_TABLE        GAME_VAR(game::simulation::ObjectBase **, 0x00738A4C)
+#define OBJECT_TABLE        ((game::simulation::ObjectBase **)0x00738A4C) /* an inline array of pointers, indexed directly by the original */
 
 /* the helper 0x461BE0 of Step (thiscall, no arguments; not rebuilt yet; it has an SEH frame) */
 #define FUN_00461BE0_CartHelperA ((void (CC_THISCALL *)(void *))0x00461BE0)
+
+/* the helper 0x4615C0 of UpdateStateFlags (thiscall, no arguments; returns bool; not rebuilt yet) */
+#define FUN_004615C0_Stub ((bool (CC_THISCALL *)(void *))0x004615C0)
 
 /* 0x461220 (thiscall, one argument: the amount; ret 4). Virtual slot 8. */
 void CCart::TakeDamage(int amount)
@@ -443,6 +446,21 @@ bool CCart::TestKindAndNoDirectDamage()
     return kDirectDamageByte == 0;
 }
 
+/* 0x4611C0 (thiscall, one argument: the event; ret 4). See CCart.hpp. The name is a guess. */
+#define FUN_0046E230_BaseEvent ((void (CC_THISCALL *)(void *, void *))0x0046E230)
+void CCart::HandleEvent(game::simulation::CEntityEvent *event)
+{
+    if (event->event == 9 || event->event == 7) {
+        if (event->data0 == objectIdA)
+            Notify();
+        if (event->data0 == objectIdB)
+            ReleaseObjectB();
+    }
+    if (event->event == 0x11 && event->type == 0xD)
+        field12C = static_cast<int32_t>(static_cast<int>(pos));
+    FUN_0046E230_BaseEvent(this, event);
+}
+
 /* 0x49C5D0 (thiscall on the sector record; arguments: the object id, then the plan's word1; ret 8, as the caller leaves nothing
    on the stack). Its meaning is not decoded. */
 #define FUN_0049C5D0_SectorDeliver ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C5D0)
@@ -639,6 +657,29 @@ void CCart::ClearStateFlags()
         state &= ~0x4400u;
     else
         state &= ~0x2000u;
+    field14 = static_cast<int>(state);
+}
+
+/* 0x462B60 (thiscall, no arguments; ret 0): see CCart.hpp. */
+void CCart::UpdateStateFlags()
+{
+    const uint32_t before = static_cast<uint32_t>(field14);
+    const bool wasBit400 = (before & 0x400u) != 0;
+    const bool anyFlag = flag128 != 0 || pad129 != 0 || flag12A != 0;
+    if ((before & 0x1000000u) != 0)
+        return;
+    ((void (CC_THISCALL *)(void *))VFUNC(this, 44))(this);
+    if (reinterpret_cast<uint8_t *>(this)[kDirectDamageByte] != 0 && FUN_004615C0_Stub(this) && !anyFlag
+        && *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0xA8) == 0) {
+        field14 = static_cast<int>(static_cast<uint32_t>(field14) | 0x2000u);
+        return;
+    }
+    uint32_t state = static_cast<uint32_t>(field14);
+    if ((state & 0x1000000u) != 0)
+        return;
+    state |= 0x4000u;
+    if (wasBit400)
+        state |= 0x400u;
     field14 = static_cast<int>(state);
 }
 
@@ -995,6 +1036,12 @@ CC_THISCALL void S4R_CCart_MoveTo(game::simulation::CCart *self, uint32_t pos)
     S4R_NO_TAIL_JUMP();
 }
 
+CC_THISCALL void S4R_CCart_HandleEvent(game::simulation::CCart *self, game::simulation::CEntityEvent *event)
+{
+    self->HandleEvent(event);
+    S4R_NO_TAIL_JUMP();
+}
+
 CC_THISCALL bool S4R_CCart_TestKindAndNoDirectDamage(game::simulation::CCart *self)
 {
     const bool result = self->TestKindAndNoDirectDamage();
@@ -1145,5 +1192,11 @@ CC_THISCALL void S4R_CCart_Step(game::simulation::CCart *self)
 CC_THISCALL void S4R_CCart_ClearStateFlags(game::simulation::CCart *self)
 {
     self->ClearStateFlags();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_UpdateStateFlags(game::simulation::CCart *self)
+{
+    self->UpdateStateFlags();
     S4R_NO_TAIL_JUMP();
 }
