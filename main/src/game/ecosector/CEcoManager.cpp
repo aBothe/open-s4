@@ -727,13 +727,14 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot64(game::ecosector::CEcoManager *self, v
     return game::ecosector::CEcoManager::Slot64(source, out);
 }
 
-/* 0x4FBAD0 (thiscall: the entry is ecx, the record id is the stack argument, ret 4). Walks the chain of 20-byte records of
+/* 0x4FBAD0 (thiscall: this is ecx, the record id is the stack argument, ret 4). Walks the chain of 20-byte records of
    kRecordChainTable from the id: a record whose first dword has kRecordChainEndFlag set ends the walk with false; a record
-   whose dword at +4, shifted right by 16, equals the entry's field4 gives true; otherwise the walk continues with the word at
-   +0x0E, and an id of 0 ends it with false. A zero id is false at once. */
-bool CEcoManager::RecordChainHasOwner(const game::ecosector::CEcoEntry *entry, uint32_t recordId)
+   whose dword at +4, shifted right by 16, equals this object's kIndexField gives true; otherwise the walk continues with the
+   word at +0x0E, and an id of 0 ends it with false. A zero id is false at once. */
+bool CEcoManager::RecordChainHasOwner(uint32_t recordId) const
 {
     const uint8_t *table = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(kRecordChainTable));
+    const uint32_t indexField = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + kIndexField);
     uint32_t id = recordId;
     if (id == 0) {
         return false;
@@ -744,7 +745,7 @@ bool CEcoManager::RecordChainHasOwner(const game::ecosector::CEcoEntry *entry, u
             return false;
         }
         const uint32_t owner = *reinterpret_cast<const uint32_t *>(record + 4) >> 16;
-        if (owner == static_cast<uint32_t>(entry->field4)) {
+        if (owner == indexField) {
             return true;
         }
         id = *reinterpret_cast<const uint16_t *>(record + kRecordChainNextOffset);
@@ -754,24 +755,24 @@ bool CEcoManager::RecordChainHasOwner(const game::ecosector::CEcoEntry *entry, u
     }
 }
 
-bool CC_THISCALL S4R_CEcoManager_RecordChainHasOwner(const game::ecosector::CEcoEntry *entry, uint32_t recordId)
+bool CC_THISCALL S4R_CEcoManager_RecordChainHasOwner(game::ecosector::CEcoManager *self, uint32_t recordId)
 {
-    return game::ecosector::CEcoManager::RecordChainHasOwner(entry, recordId);
+    return self->RecordChainHasOwner(recordId);
 }
 
-/* 0x4FBB70 (thiscall, no stack arguments, ret 0). The object is ecx; its vtable slot 0x88 is called with the object pushed as
-   the one stack argument and ecx still the object (the callee is a method of the object). The result selects a value by a
-   jump table: 3 gives 0, and every other result (0, 1, 2, 4, or above 4) gives 1. */
-int32_t CEcoManager::ObjectKindIsNotThree(void *object)
+/* 0x4FBB70 (thiscall: this is ecx, no stack arguments, ret 0). The object's vtable slot 0x88 is called with this pushed as
+   the one stack argument and ecx still this (the callee is a method of the object). The result selects a value by a jump
+   table: 3 gives 0, and every other result (0, 1, 2, 4, or above 4) gives 1. */
+int32_t CEcoManager::ObjectKindIsNotThree() const
 {
-    void *vptr = *reinterpret_cast<void *const *>(object);
+    const void *vptr = *reinterpret_cast<void *const *>(this);
     void *const slot = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x88);
     const uint32_t kind = static_cast<uint32_t>(
-        reinterpret_cast<int32_t (CC_THISCALL *)(void *, void *)>(slot)(object, object));
+        reinterpret_cast<int32_t (CC_THISCALL *)(const void *, const void *)>(slot)(this, this));
     return kind == 3u ? 0 : 1;
 }
 
-int32_t CC_THISCALL S4R_CEcoManager_ObjectKindIsNotThree(void *object)
+int32_t CC_THISCALL S4R_CEcoManager_ObjectKindIsNotThree(game::ecosector::CEcoManager *self)
 {
-    return game::ecosector::CEcoManager::ObjectKindIsNotThree(object);
+    return self->ObjectKindIsNotThree();
 }
