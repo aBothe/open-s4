@@ -257,6 +257,26 @@ bool CEcoManager::Slot9(void *object, uint32_t player, uint32_t x, uint32_t y)
     return result > 0;
 }
 
+/* 0x4F8CF0 (slot 29, ret 0x10): the trace step of the command posts runs first with the format at 0x65E030 and the
+   arguments first, x and y. Then, when x and y are both below the map width (unsigned), the object's vtable slot 0x80 gives the
+   player byte as in PostCommand, and a CEvn_Logic of type 0x1389 goes to the session: wParam is first, lParam is (y << 16) + x
+   (unmasked, as the original adds them). The slot returns true after the send, false when a bound fails. The SEH frame of the
+   original is not rebuilt (it has no catch block). */
+bool CEcoManager::Slot29(void *object, uint32_t first, uint32_t x, uint32_t y)
+{
+    TraceCommand(reinterpret_cast<const char *>(0x0065E030), object, first, x, y);
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(kMapWidth);
+    if (x >= width || y >= width)
+        return false;
+    void *const vtable = *static_cast<void *const *>(object);
+    void *const probe = static_cast<void *const *>(vtable)[0x80 / 4]; /* slot 0x80, as the namespace constant below */
+    const uint8_t player = reinterpret_cast<uint8_t (CC_STDCALL *)(void *)>(probe)(object);
+    engine::CEvn_Logic ev(0x1389, first, player);
+    ev.lParam = (y << 16) + x;
+    game::net::CNetGame::Current()->Send(&ev);
+    return true;
+}
+
 /* 0x4F8640 (slot 10, stdcall, ret 0x14): the object's vtable slot 0x88 is called as in slot 31 (the vtable pointer as this, the
    object as the stack argument) and its result t indexes two entries: B1 = Index(t, arg2) and B2 = Index(t, arg4), where Index
    is the thiscall 0x4F7130 on the singleton that 0x4F70D0 returns. The singleton is fetched before each lookup, as the original
@@ -513,6 +533,11 @@ bool CC_THISCALL S4R_CEcoManager_Slot9(CEcoManager *, void *object, uint32_t pla
     return CEcoManager::Slot9(object, player, x, y);
 }
 
+bool CC_THISCALL S4R_CEcoManager_Slot29(CEcoManager *, void *object, uint32_t first, uint32_t x, uint32_t y)
+{
+    return CEcoManager::Slot29(object, first, x, y);
+}
+
 bool CC_THISCALL S4R_CEcoManager_Slot10(CEcoManager *, void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2)
 {
     return CEcoManager::PairBoundsTest(object, arg2, pos1, arg4, pos2);
@@ -715,14 +740,9 @@ const uint32_t kSourceEventSlotIndex = 0x80 / 4;
 
 } /* namespace */
 
-/* the body of slots 67 and 68 (stdcall: source, first, second and third; ret 0x10; ecx is not read). Posts a game command:
-   1. the sync trace ring (CTraceRing, when it is on) gets an entry {format, source+8, source+4, first, second, third};
-   2. the source's virtual slot 32 is called with the source as its only stdcall argument; its byte result is the player;
-   3. a CEvn_Logic of the given type is built with wParam = (first & 0xFFFF) << 16 | (second & 0xFFFF), lParam = third and
-      that player, and it goes to the session through CNetGame::Current()->Send.
-   The result is always 0. The original's SEH frame guards this call and the send; its state is only -1 and there is no
-   catch block, so the frame is not rebuilt. */
-int32_t CEcoManager::PostCommand(void *source, uint32_t first, uint32_t second, uint32_t third, const char *format, unsigned eventType)
+/* the trace step of the command posts (PostCommand and slot 29): when the sync trace ring is on, its next entry gets
+   {format, source+8, source+4, first, second, third}; Next() returns null when the ring is off. */
+void CEcoManager::TraceCommand(const char *format, void *source, uint32_t first, uint32_t second, uint32_t third)
 {
     if (util::STraceEntry *entry = util::CTraceRing::Instance().Next()) {
         entry->format = format;
@@ -732,6 +752,18 @@ int32_t CEcoManager::PostCommand(void *source, uint32_t first, uint32_t second, 
         entry->d = second;
         entry->e = third;
     }
+}
+
+/* the body of slots 67 and 68 (stdcall: source, first, second and third; ret 0x10; ecx is not read). Posts a game command:
+   1. the sync trace ring (CTraceRing, when it is on) gets an entry {format, source+8, source+4, first, second, third};
+   2. the source's virtual slot 32 is called with the source as its only stdcall argument; its byte result is the player;
+   3. a CEvn_Logic of the given type is built with wParam = (first & 0xFFFF) << 16 | (second & 0xFFFF), lParam = third and
+      that player, and it goes to the session through CNetGame::Current()->Send.
+   The result is always 0. The original's SEH frame guards this call and the send; its state is only -1 and there is no
+   catch block, so the frame is not rebuilt. */
+int32_t CEcoManager::PostCommand(void *source, uint32_t first, uint32_t second, uint32_t third, const char *format, unsigned eventType)
+{
+    TraceCommand(format, source, first, second, third);
     void *const vtable = *static_cast<void *const *>(source);
     void *const probe = static_cast<void *const *>(vtable)[kSourceEventSlotIndex];
     const uint8_t player = reinterpret_cast<uint8_t (CC_STDCALL *)(void *)>(probe)(source);

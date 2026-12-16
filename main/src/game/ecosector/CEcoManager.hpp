@@ -57,6 +57,7 @@ public:
     static int32_t Lookup83(const void *object, uint32_t offset, uint32_t table); /* 0x4F9100 (slot 31), 0x4F9160 (slot 35), ret 8 */
     static bool PairBoundsTest(void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2); /* 0x4F8640 (slot 10, ret 0x14) */
     static bool Slot9(void *object, uint32_t player, uint32_t x, uint32_t y);                     /* 0x4F85F0 (slot 9, ret 0x10) */
+    static bool Slot29(void *object, uint32_t first, uint32_t x, uint32_t y);                    /* 0x4F8CF0 (slot 29, ret 0x10): a command post, event 0x1389 */
     static int32_t Field4Of(const CEcoEntry *entry);                                /* 0x4F77A0 (slot 33, ret 4) */
     static int32_t Field8Of(const CEcoEntry *entry);                                /* 0x4FBB60 (slot 32, ret 4) */
     static const uint32_t kField3FE58 = 0x3FE58;   /* dword of the object passed to slot 83 (its type is not named yet) */
@@ -91,6 +92,7 @@ public:
     static CEcoPointerList *PointerListOf(const CEcoManager *manager, uint32_t player); /* the list at kDwordTable10 + player * 4 (read by slot 8) */
     static int32_t Slot62(void *source, uint32_t player, game::ecosector::CEcoTripleList *out); /* 0x4FA350 (slot 62, ret 0xC): the flood fill into out; returns its element count */
     static int32_t PostCommand(void *source, uint32_t first, uint32_t second, uint32_t third, const char *format, unsigned eventType); /* the body of slots 67 and 68 (ret 0x10): trace entry, player probe, the command event sent to the session; returns 0 */
+    static void TraceCommand(const char *format, void *source, uint32_t first, uint32_t second, uint32_t third); /* the trace entry of the command posts (PostCommand, slot 29) */
     static int32_t Slot67(void *source, uint32_t first, uint32_t second, uint32_t third); /* 0x4FA9A0 (slot 67, ret 0x10): PostCommand with format 0x65E090, event 0x13A9 */
     static int32_t Slot68(void *source, uint32_t first, uint32_t second, uint32_t third); /* 0x4FAAB0 (slot 68, ret 0x10): PostCommand with format 0x65E0F0, event 0x13B7 */
     static int32_t Slot64(void *source, util::DwordVector *out); /* 0x4FA650 (slot 64, ret 8): flood fill of the cells the source keeps into out (dwords); returns its element count */
@@ -113,6 +115,7 @@ void *CC_THISCALL S4R_CEcoManager_DeletingDtor(game::ecosector::CEcoManager *sel
 bool CC_THISCALL S4R_CEcoManager_ClearPlayer(game::ecosector::CEcoManager *self, void *object, uint32_t player); /* 0x4F7B30 (slot 4, ret 8) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot34(game::ecosector::CEcoManager *self, const void *object);
 bool CC_THISCALL S4R_CEcoManager_Slot9(game::ecosector::CEcoManager *self, void *object, uint32_t player, uint32_t x, uint32_t y); /* 0x4F85F0 (slot 9, ret 0x10) */
+bool CC_THISCALL S4R_CEcoManager_Slot29(game::ecosector::CEcoManager *self, void *object, uint32_t first, uint32_t x, uint32_t y); /* 0x4F8CF0 (slot 29, ret 0x10) */
 bool CC_THISCALL S4R_CEcoManager_Slot10(game::ecosector::CEcoManager *self, void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2); /* 0x4F8640 (slot 10, ret 0x14) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot31(game::ecosector::CEcoManager *self, const void *object, uint32_t offset);
 int32_t CC_THISCALL S4R_CEcoManager_Slot35(game::ecosector::CEcoManager *self, const void *object, uint32_t offset);
