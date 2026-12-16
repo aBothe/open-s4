@@ -92,6 +92,15 @@ public:
     static bool Slot60(const void *object, int32_t value, uint32_t x, uint32_t y);               /* 0x4FA200 (slot 60, ret 0x10) */
     static uint32_t Slot59(const void *object, int32_t value, uint32_t x, uint32_t y);            /* 0x4FA1B0 (slot 59, ret 0x10) */
     static uint32_t Slot65(const void *object, uint32_t x, uint32_t y);                           /* 0x4FA770 (slot 65, ret 0xC) */
+    /* the query slot 66 takes: the cell (x, y) and the level it is asked for (at +0x0C); the dword at +0x08 is not read */
+    struct LevelQuery {
+        int32_t x;
+        int32_t y;
+        uint32_t unused08;
+        uint32_t level;
+    };
+    static_assert(sizeof(LevelQuery) == 0x10, "a level query is 16 bytes");
+    static uint32_t Slot66(const void *object, uint32_t player, uint32_t targetLevel, const LevelQuery *query, game::ecosector::CEcoRecord *out); /* 0x4FA7F0 (slot 66, stdcall, five stack arguments, ret 0x14) */
     static uint32_t Slot37(const void *record, uint32_t argument);                                /* 0x4F91C0 (slot 37, ret 8) */
     static uint32_t Slot38(const void *record, uint32_t argument);                                /* 0x4F91E0 (slot 38, ret 8) */
     static uint32_t Slot36(const void *record, uint32_t argument);                                /* 0x4F91A0 (slot 36, ret 8) */
@@ -238,6 +247,7 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot61(game::ecosector::CEcoManager *self, 
 bool CC_THISCALL S4R_CEcoManager_Slot60(game::ecosector::CEcoManager *self, const void *object, int32_t value, uint32_t x, uint32_t y); /* 0x4FA200 (slot 60, ret 0x10) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot59(game::ecosector::CEcoManager *self, const void *object, int32_t value, uint32_t x, uint32_t y); /* 0x4FA1B0 (slot 59, ret 0x10) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot65(game::ecosector::CEcoManager *self, const void *object, uint32_t x, uint32_t y); /* 0x4FA770 (slot 65, ret 0xC) */
+uint32_t CC_THISCALL S4R_CEcoManager_Slot66(game::ecosector::CEcoManager *self, const void *object, uint32_t player, uint32_t targetLevel, const game::ecosector::CEcoManager::LevelQuery *query, game::ecosector::CEcoRecord *out); /* 0x4FA7F0 (slot 66, stdcall, ret 0x14) */
 void *CC_THISCALL S4R_CEcoManager_Slot82(game::ecosector::CEcoManager *self, uint32_t argument); /* 0x4FBF20 (slot 82, ret 4) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot37(game::ecosector::CEcoManager *self, const void *record, uint32_t argument); /* 0x4F91C0 (slot 37, ret 8) */
 uint32_t CC_THISCALL S4R_CEcoManager_Slot38(game::ecosector::CEcoManager *self, const void *record, uint32_t argument); /* 0x4F91E0 (slot 38, ret 8) */

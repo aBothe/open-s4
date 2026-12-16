@@ -1142,6 +1142,85 @@ uint32_t CEcoManager::Slot65(const void *, uint32_t x, uint32_t y)
     return 0;
 }
 
+/* 0x4FA7F0 (slot 66, stdcall, five stack arguments, ret 0x14). The list of the player (PointerListOf) is searched for the
+   query's cell at the query's level (Lookup). A target below that level copies the children of the found node into out, one
+   record each, and returns how many were copied; for a query level 0x40 and a target 0x10 it copies the grandchildren of the
+   children instead, skipping the empty ones. A target above the query level copies the node found at the target level (the
+   cell halved) into out[0] and returns 0, as the original does. A null query or out, an empty list, or a target equal to the
+   query level returns 0. Each record written gets the target as its level word (field00[3]) before the copy. */
+namespace {
+
+/* the node at an address taken from a pointer list (the elements are tree nodes) */
+const game::ecosector::CEcoTreeNode *NodeAt(uint32_t address)
+{
+    return reinterpret_cast<const game::ecosector::CEcoTreeNode *>(static_cast<uintptr_t>(address));
+}
+
+/* 0x4FBD40 (CopyReusingItems) with the node read as a record, as the original does: the node's first bytes are the record */
+void CopyNodeRecord(uint32_t address, game::ecosector::CEcoRecord *dst)
+{
+    game::ecosector::CEcoRecord::CopyReusingItems(
+        reinterpret_cast<const game::ecosector::CEcoRecord *>(static_cast<uintptr_t>(address)), dst);
+}
+
+} /* namespace */
+
+uint32_t CEcoManager::Slot66(const void *object, uint32_t player, uint32_t targetLevel, const LevelQuery *query, game::ecosector::CEcoRecord *out)
+{
+    if (query == nullptr || out == nullptr)
+        return 0;
+    game::ecosector::CEcoPointerList *list = PointerListOf(static_cast<const CEcoManager *>(object), player);
+    if (list == nullptr)
+        return 0;
+    const int32_t target = static_cast<int32_t>(targetLevel);
+    const int32_t level = static_cast<int32_t>(query->level);
+    if (target == level)
+        return 0;
+    if (target > level) {
+        const uint32_t node = list->Lookup(target, query->x >> 1, query->y >> 1);
+        if (node == 0)
+            return 0;
+        out->field00[3] = targetLevel;
+        CopyNodeRecord(node, out);
+        return 0;
+    }
+
+    const uint32_t top = list->Lookup(level, query->x, query->y);
+    if (top == 0)
+        return 0;
+    const game::ecosector::CEcoTreeNode *topNode = NodeAt(top);
+    uint32_t count = 0;
+    if (level == 0x40 && target == 0x10) {
+        for (uint32_t i = 0; i < game::ecosector::CEcoTreeNode::ChildCount(); ++i) {
+            const uint32_t mid = topNode->Child(static_cast<int32_t>(i));
+            if (mid == 0)
+                continue;
+            const game::ecosector::CEcoTreeNode *midNode = NodeAt(mid);
+            for (uint32_t j = 0; j < game::ecosector::CEcoTreeNode::ChildCount(); ++j) {
+                const uint32_t grandchild = midNode->Child(static_cast<int32_t>(j));
+                if (grandchild == 0)
+                    continue;
+                game::ecosector::CEcoRecord *dst = out + count;
+                dst->field00[3] = targetLevel;
+                CopyNodeRecord(grandchild, dst);
+                ++count;
+            }
+        }
+        return count;
+    }
+
+    for (uint32_t i = 0; i < game::ecosector::CEcoTreeNode::ChildCount(); ++i) {
+        const uint32_t child = topNode->Child(static_cast<int32_t>(i));
+        if (child == 0)
+            continue;
+        game::ecosector::CEcoRecord *dst = out + count;
+        dst->field00[3] = targetLevel;
+        CopyNodeRecord(child, dst);
+        ++count;
+    }
+    return count;
+}
+
 /* 0x4FA1B0 (slot 59, thiscall, four stack arguments, ret 0x10): false (0) when x or y is not below the map width. Otherwise the
    terrain byte at y * width + x (the byte table is a pointer at 0x681E0C) gives 0 when its high nibble differs from value, and
    its low nibble otherwise. The object is not read */
@@ -1647,6 +1726,11 @@ void *CC_THISCALL S4R_CEcoManager_Slot82(CEcoManager *, uint32_t argument)
 uint32_t CC_THISCALL S4R_CEcoManager_Slot65(CEcoManager *, const void *object, uint32_t x, uint32_t y)
 {
     return CEcoManager::Slot65(object, x, y);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot66(CEcoManager *, const void *object, uint32_t player, uint32_t targetLevel, const CEcoManager::LevelQuery *query, game::ecosector::CEcoRecord *out)
+{
+    return CEcoManager::Slot66(object, player, targetLevel, query, out);
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot59(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y)
