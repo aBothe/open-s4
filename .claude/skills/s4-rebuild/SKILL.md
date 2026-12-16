@@ -135,6 +135,19 @@ helper structs in a `.cpp` file.
 - Verify each conversion with the build (no new errors), `checkrets.py`, and a short seed-trace comparison of the
   hunt map with the affected hooks skipped and on.
 
+## References instead of pointers, where reasonable
+- Declare a parameter, local or return value as a reference (`T &`, `const T &` when it is only read) when it always
+  names an object: it is never null, it is not reseated, and nobody takes ownership of it. Examples: the object a
+  helper works on (`void ReleaseMapCell(ObjectBase &object)`), a list element inside a loop body, an accessor of an
+  object at a fixed address (`Instance()`).
+- Keep a pointer when null is a valid value or is checked, when the variable is reseated (list walks such as
+  `node = node->listNext`), when it is stored in a game structure or global, when it owns the object (`new` / delete,
+  scalar deleting destructors), for arrays and byte arithmetic, and for `void *` or untyped memory.
+- Check the original before converting: a `test reg, reg` on the argument, or a caller that passes 0, means pointer.
+- Hook entry points (`S4R_*` thunks) and function pointer types for original or virtual calls keep the signature of
+  the binary, with pointers. A thunk dereferences into the member or helper that takes the reference.
+- Apply it to new code and to the functions you touch; do not sweep other files only for this.
+
 ## Workflow for a new function
 **Nested functions:** always rewrite the nested functions too. When a function calls original helpers of its own
 subsystem (the functions it calls that are part of the same work: a file lookup's helpers, a Lua command's

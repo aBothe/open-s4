@@ -1,5 +1,5 @@
-/* game/MapCellRelease.cpp - 0x526040 (see the header). The cell release 0x525ED0 is an original function (cdecl, two arguments:
-   the object and its dword +0x18), called at its address. */
+/* game/MapCellRelease.cpp - 0x526040 (see the header). The cell release 0x525ED0 is CWalking::Unregister (the object and its
+   position). */
 #include "s4.h"
 #include "game/map/MapCellRelease.hpp"
 #include "game/movement/CWalking.hpp"
