@@ -1845,6 +1845,7 @@ static const hooks::Hook kHooks[] = {
     {0x00468BE0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectByteFields_SetByteB4, "game::simulation::SetByteB4 (0x468BE0)"},
     {0x00468BF0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectByteFields_SetByteB5, "game::simulation::SetByteB5 (0x468BF0)"},
     {0x0046AAD0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CVehicle_TakeDamage, "game::simulation::CVehicle::TakeDamage (slot 8)"},
+    {0x00467D30, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CVehicle_HealthFrame, "game::simulation::CVehicle::HealthFrame"},
     {0x0046FE90, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CManakopter_TakeDamage, "game::simulation::CManakopter::TakeDamage (slot 8)"},
     {0x00461220, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CCart_TakeDamage, "game::simulation::CCart::TakeDamage (slot 8)"},
     {0x00462140, {0x6A, 0xFF, 0x68, 0x88, 0x3D}, (void *)S4R_CCart_ReleaseGarrison, "game::simulation::CCart::ReleaseGarrison", true},

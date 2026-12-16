@@ -18,7 +18,14 @@ public:
        0xA32A28 (its +0x24 object, slot 4; the event's meaning is not named yet). */
     void TakeDamage(int amount);
 
-    void *typeData;                    /* +0x60: the vehicle type's data; its int at +0x34 is the damage cap (the type struct is not named) */
+    /* 0x467D30 (thiscall, no arguments; ret 0): the sprite frame of the vehicle's health. The health (virtual slot 10, the
+       health getter) times 7, divided by the dword at +0x30 of the type data (the name is a guess from its use: the maximum
+       health); the frame is the dword 7 - q of the table of eight frames at 0x62C2D4 (0x51 .. 0x58). A type without a
+       divisor (no type data or a zero dword) gives 0. Not checked: a health above the divisor gives q > 7, which the original
+       reads below the table (kept). Called by the ferry and transport step slots and by 0x467600 (the ship step). */
+    int HealthFrame();
+
+    void *typeData;                   /* +0x60: the vehicle type's data; its int at +0x34 is the damage cap (the type struct is not named) */
     uint8_t pad64[0x67 - 0x64];        /* +0x64..+0x66 */
     uint8_t kindByte;                  /* +0x67: the vehicle's state byte (0x11 and 0 are read by 0x46AA00) */
 };
@@ -30,5 +37,6 @@ static_assert(offsetof(CVehicle, kindByte) == 0x67, "kindByte");
 
 /* the hook entry (thiscall; ret 4) */
 void CC_THISCALL S4R_CVehicle_TakeDamage(game::simulation::CVehicle *self, int amount);
+int CC_THISCALL S4R_CVehicle_HealthFrame(game::simulation::CVehicle *self);
 
 #endif
