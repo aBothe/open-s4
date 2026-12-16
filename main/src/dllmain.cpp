@@ -2748,6 +2748,7 @@ static const hooks::Hook kHooks[] = {
     {0x004FD4B0, {0x6A, 0xFF, 0x68, 0xF1, 0xA1}, (void *)S4R_CEcoRecord_CopyFrom, "game::ecosector::CEcoRecord::CopyFrom (0x4FD4B0)"},
     {0x004F8510, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_CEcoRecord_ClearItems, "game::ecosector::CEcoRecord::ClearItems (0x4F8510)"},
     {0x004FCB30, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CEcoRecord_Assign, "game::ecosector::CEcoRecord::Assign (0x4FCB30)"},
+    {0x004FBD40, {0x8B, 0x4C, 0x24, 0x04, 0x56}, (void *)S4R_CEcoRecord_CopyReusingItems, "game::ecosector::CEcoRecord::CopyReusingItems (0x4FBD40)"},
     {0x004FC7E0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CEcoRecordList_Insert, "game::ecosector::CEcoRecordList::Insert (0x4FC7E0)"},
     {0x004FBFF0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CEcoPairList_Assign, "game::ecosector::CEcoPairList::Assign (0x4FBFF0)"},
     {0x004FBF50, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CEcoFlaggedPairList_CopyFrom, "game::ecosector::CEcoFlaggedPairList::CopyFrom (0x4FBF50)"},
