@@ -368,6 +368,20 @@ void CAIMain::AddToPlayerCounter(uint32_t player, uint32_t value)
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to 0x4B7760) */
 }
 
+/* 0x5096C0 (cdecl, two arguments; ret 0): the original 0x4B77A0 does the subtraction (see the header) */
+void CAIMain::SubtractFromPlayerCounter(uint32_t player, uint32_t value)
+{
+    reinterpret_cast<void (CC_CDECL *)(uint32_t, uint32_t)>(0x004B77A0)(player, value);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to 0x4B77A0) */
+}
+
+/* 0x5096C0 */
+void CC_CDECL S4R_CAIMain_SubtractFromPlayerCounter(uint32_t player, uint32_t value)
+{
+    CAIMain::SubtractFromPlayerCounter(player, value);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
+}
+
 /* 0x50B3C0 (slot 12): the record P of the player (a dword at 0x805F50 + player * 0x17C, AI_PLAYER_RECORD_TABLE); its word 11
  * (+0x2C) and the player go to 0x5096A0 (cdecl, two arguments: player, value). The field is not named yet. */
 void CAIMain::ForwardPlayerRecordField(int player)

@@ -46,6 +46,10 @@ public:
      * original 0x4B7760 (the counter table at 0x7D1B68, 144 bytes a player, obfuscated field at +4; the layout is not named yet).
      * Callers: ForwardPlayerRecordField and the dark tribe tick. Static: it does not use this. */
     static void AddToPlayerCounter(uint32_t player, uint32_t value);
+    /* 0x5096C0 (cdecl, two arguments: the player, the value; ret 0): subtracts the value from the counter of the player through
+     * the original 0x4B77A0 (the counter the original 0x4B7760 adds to; the counter is clamped at 0). No caller in the sources yet.
+     * Static: it does not use this. */
+    static void SubtractFromPlayerCounter(uint32_t player, uint32_t value);
     /* slot 13 (0x50B3F0, ret 4): the static object of a kind code: kind 0x1D gives 0x7D8FA8, 0x20 gives 0x7D8F98, 0x34 gives
      * 0x7D8968, 0x35 gives 0x7D8FC8, 0x36 gives 0x7D8FB8, every other kind gives null. Static. */
     static void *GlobalForKind(int kind);
@@ -99,6 +103,7 @@ void CC_THISCALL S4R_CAIMain_ForwardPlayerRecordField(game::ai::CAIMain *self, i
 void *CC_THISCALL S4R_CAIMain_GlobalForKind(game::ai::CAIMain *self, int kind);           /* 0x50B3F0 (slot 13) */
 void CC_THISCALL S4R_CAIMain_NoOpSlot14(game::ai::CAIMain *self, int arg);                /* 0x50B470 (slot 14) */
 void CC_CDECL S4R_CAIMain_AddToPlayerCounter(uint32_t player, uint32_t value);            /* 0x5096A0 (ret 0) */
+void CC_CDECL S4R_CAIMain_SubtractFromPlayerCounter(uint32_t player, uint32_t value);     /* 0x5096C0 (ret 0) */
 void CC_STDCALL S4R_CAIMain_Load(game::ai::CAIMain *self, io::stream::CMemStream *stream);                  /* 0x50B240 (slot 0, ret 8; CAIMain_Save.cpp) */
 void CC_STDCALL S4R_CAIMain_Save(game::ai::CAIMain *self, io::stream::CMemStream *stream);                  /* 0x50B320 (slot 1, ret 8; CAIMain_Save.cpp) */
 
