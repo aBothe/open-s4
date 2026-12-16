@@ -166,6 +166,7 @@ remaining-ai-economy (CAIAgentGardeners)".
 - CAINormalSectorAI slot 4 (ScalarDtor, 0x512CD0) rebuilt with its body (DtorBody, 0x512CF0) and the child array destructor (0x513F40): hit on romans1 (1) and dark-test (3).
 - CAIDarkTribeSectorAI slot 4 (ScalarDtor, 0x511540) rebuilt with its body (DtorBody, 0x511560) and RawVector::Release (0x50A140): hit on dark-test (1).
 - CAIDarkTribeSectorAI slot 7 (0x511880) rebuilt with a shared `Entries16::PushBack` (the same push_back as the Normal sector's slot 7). Not hit by romans1 or dark-test: verified by reading only.
+- The shared deleting destructor 0x512C30 (slot 0 of CAIAgentGeologists, slot 6 of CAIAgentGardeners, slot 12 of CAIAgentMovingHome, slot 18 of CAIAgentSuicideMissions) rebuilt as the same thunk as CAIAgent's own deleting destructor. Not hit in romans1 or dark-test: verified by reading only.
 - CAISectorAI slot 10 (Slot10, 0x5104B0) rebuilt (`CAISectorAI.cpp`): the stub returns false; not reached on romans1 or dark-test, so runtime is unverified.
 - CAIDarkTribePlayerAI (vtable 0x5F6A90): Load and Save rebuilt on 2026-12-15 (`CAIDarkTribePlayerAI.cpp`; the base's code and the list object stay original; not run in game).
 - CAINormalPlayerAI (vtable 0x5F6B80): Load and Save rebuilt on 2026-12-15 (`CAINormalPlayerAI.cpp`; the base CAIPlayerAI's code and the list objects stay original; not run in game).

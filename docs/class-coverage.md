@@ -15,7 +15,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAddSoldierSideBarInfo | 5D74C8 | covered (declared, hooked) | game/info/CAddSoldierSideBarInfo.hpp | 2 |
 | CAddToolSideBarInfo | 5D74D4 | covered (declared, hooked) | game/info/CAddToolSideBarInfo.hpp | 2 |
 | CAddVehicleBarInfo | 5D751C | covered (declared, hooked) | game/info/CAddVehicleBarInfo.hpp | 2 |
-| CAIAgent | 5F5990 | covered (declared, hooked) | game/ai/agents/CAIAgent.hpp | 6 |
+| CAIAgent | 5F5990 | covered (declared, hooked) | game/ai/agents/CAIAgent.hpp | 7 |
 | CAIAgentAttack | 5F5A94 | covered (declared, hooked) | game/ai/agents/CAIAgentAttack.hpp | 13 |
 | CAIAgentDarkTribeAttack | 5F58A4 | covered (declared, hooked) | game/ai/darktribe/CAIAgentDarkTribeAttack.hpp | 21 |
 | CAIAgentDarkTribeDarkGardeners | 5F7238 | covered (declared, hooked) | game/ai/darktribe/CAIAgentDarkTribeDarkGardeners.hpp | 3 |

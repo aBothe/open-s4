@@ -58,7 +58,9 @@ void CAIAgent::DtorBody()
 
 /* 0x5030D0 (ret 4): the deleting destructor (slot 0 of the base). The body runs, then the object is freed through
    the game's free (0x5AFEF6) when the flag's bit 0 is set. Every agent overrides slot 0, so this one is only reached
-   by an object of the exact class CAIAgent (none is traced). */
+   by an object of the exact class CAIAgent (none is traced). 0x512C30 is the same code (it reaches the body through a
+   jump at 0x512C50), and it is the slot 0 of CAIAgentGeologists, the slot 6 of CAIAgentGardeners, the slot 12 of
+   CAIAgentMovingHome and the slot 18 of CAIAgentSuicideMissions; the same thunk serves it. */
 CAIAgent *CAIAgent::DeletingDtor(uint32_t flags)
 {
     DtorBody();

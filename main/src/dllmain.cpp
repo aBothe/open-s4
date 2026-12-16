@@ -1579,6 +1579,7 @@ static const hooks::Hook kHooks[] = {
     {0x0050B320, {0x55, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CAIMain_Save, "CAIMain::Save"},
     {0x005030A0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)S4R_CAIAgent_Ctor, "agents::CAIAgent constructor"},
     {0x005030D0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgent_DeletingDtor, "agents::CAIAgent deleting destructor"},
+    {0x00512C30, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CAIAgent_DeletingDtor, "agents::CAIAgent::DeletingDtor (0x512C30)"},
     {0x005030F0, {0x8B, 0xC1, 0x8B, 0x48, 0x14}, (void *)S4R_CAIAgent_DtorBody, "agents::CAIAgent destructor body"},
     {0x00501B50, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CAIAgent_Virtual2, "agents::CAIAgent::Virtual2 (slot 2)"},
     {0x00503110, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAIAgent_Load, "agents::CAIAgent::Load"},
