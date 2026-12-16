@@ -1,9 +1,11 @@
-# usage: python -I tools\test\supply_priority_selftest.py [S4_Main.exe] [build\S4Rebuild.dll]
-# Differential selftest of the rebuilt CBuildingSupplyPriority code and its std::map helpers. Needs pefile and unicorn.
+# usage: python -I tools\test\priority_selftest.py [S4_Main.exe] [build\S4Rebuild.dll]
+# Differential selftest of the rebuilt CBuildingSupplyPriority code (with its std::map helpers) and of
+# CGoodTransportPriority. Needs pefile and unicorn.
 #
 # The exe and the built DLL are mapped into a CPU emulator (no game is started). Every scenario runs twice: once on the
 # untouched exe and once with the DLL's hooks for these functions patched in, as the launcher does. Compared:
 #   - the resulting maps: keys, values, tree shape and node colours
+#   - the bytes of a CGoodTransportPriority, including the ones the code must not touch
 #   - the return values of the helpers
 #   - the number of live heap blocks and the reference counts of the two shared nil nodes
 # Every call is also checked for a balanced stack and preserved ebx/esi/edi/ebp, and every free for a live block.
@@ -40,6 +42,11 @@ FUNCS = {
     0x48CC50: 'CSupplyKindMap::Construct',
     0x48CC80: 'CSupplyKindMap::Assign',
     0x48CEE0: 'SupplyKindEntry::Construct',
+    0x4A5A60: 'CGoodTransportPriority::Construct',
+    0x4A5AE0: 'CGoodTransportPriority::FillRomans',
+    0x4A5C20: 'CGoodTransportPriority::FillVikings',
+    0x4A5D70: 'CGoodTransportPriority::FillMayans',
+    0x4A5ED0: 'CGoodTransportPriority::FillTrojans',
 }
 
 
@@ -80,6 +87,8 @@ class Machine:
         self.next, self.live, self.error = HEAP, {}, None
         self.scratch = SCRATCH
         for a in range(0x7793E0, 0x779880, 4):
+            self.w32(a, a)
+        for a in range(0x7937D0, 0x793F20, 4):  # the TransportPriority variables
             self.w32(a, a)
         for a in (NIL_TABLE, REFS_TABLE, NIL_MAP, REFS_MAP):
             self.w32(a, 0)
@@ -274,6 +283,27 @@ def last_reference(m):
     return out
 
 
+def transport(m):
+    """the constructor with every tribe (only the low byte of the argument counts) and the four fillers on their own"""
+    out = []
+
+    def fresh():
+        m.scratch = SCRATCH
+        obj = m.buf(size=0x80)
+        m.u.mem_write(obj, b'\xA5' * 0x80)
+        return obj
+
+    for arg in (0, 1, 2, 3, 4, 5, 0xFF, 0xDEADBE00, 0xDEADBE01, 0xDEADBE02, 0xDEADBE04):
+        obj = fresh()
+        assert m.call(0x4A5A60, obj, arg) == obj
+        out.append((arg, bytes(m.u.mem_read(obj, 0x80))))
+    for fn in (0x4A5AE0, 0x4A5C20, 0x4A5D70, 0x4A5ED0):
+        obj = fresh()
+        m.call(fn, obj)
+        out.append((fn, bytes(m.u.mem_read(obj, 0x80))))
+    return out
+
+
 def first_difference(a, b, path='result'):
     if type(a) == type(b) and isinstance(a, (tuple, list)) and len(a) == len(b):
         for i, (x, y) in enumerate(zip(a, b)):
@@ -306,6 +336,7 @@ for a in sorted(set(FUNCS) - set(HOOKS)):
     print('      not hooked, runs original: %06X %s' % (a, FUNCS[a]))
 ok = compare('constructor, all tribes', tribes)
 ok &= compare('last reference to the nil node', last_reference)
+ok &= compare('transport priority, constructor and fillers', transport)
 for seed in range(8):
     ok &= compare('map helpers, seed %d' % seed, lambda m, s=seed: helpers(m, s))
 sys.exit(0 if ok else 1)
