@@ -87,6 +87,7 @@ const uint32_t kSlot40Insert = 0x0042F6E0;
 /* slot 46: the vector insert at 0x4FCD20 (thiscall on the vector, three stack arguments: the position, the count and a pointer to
    the value; ret 0xC) and the vtable slot at +0xA8 of the object (Slot42, stdcall, four stack arguments) */
 const uint32_t kSlot46Insert = 0x004FCD20;
+const uint32_t kObjectVtableSlot164 = 0x000000A4;
 const uint32_t kObjectVtableSlot168 = 0x000000A8;
 /* slot 22: the vtable slot at +0x88 of the object (called with the vtable address as this, the object as the stack argument), and the
    table of 848-byte records at 0x68D1A0, read at the dword of the record whose index is 83 * result + arg2 */
@@ -582,11 +583,22 @@ uint32_t CEcoManager::Slot40(void *object, uint32_t arg2, void *vector)
    when the vector's begin is null. The queue's destructor (0x4F6BF0) is a bare ret, so it is not called. */
 uint32_t CEcoManager::Slot46(void *object, uint32_t arg2, void *vector)
 {
+    return FillCellVector(object, arg2, vector, kObjectVtableSlot168);
+}
+
+/* 0x4F9670 (slot 45, stdcall, ret 0xC): the same flood fill as slot 46; the two tests go through the vtable slot at +0xA4 (slot 41) */
+uint32_t CEcoManager::Slot45(void *object, uint32_t arg2, void *vector)
+{
+    return FillCellVector(object, arg2, vector, kObjectVtableSlot164);
+}
+
+uint32_t CEcoManager::FillCellVector(void *object, uint32_t arg2, void *vector, uint32_t testSlotOffset)
+{
     uint8_t *const v = static_cast<uint8_t *>(vector);
     void *const *const slots = *reinterpret_cast<void *const *const *>(object);
     typedef uint32_t(CC_STDCALL * Virtual)(void *object, uint32_t value, uint32_t x, uint32_t y);
     typedef void(CC_THISCALL * Insert)(void *self, void *position, uint32_t count, const void *value);
-    const Virtual slot42 = reinterpret_cast<Virtual>(slots[kObjectVtableSlot168 / 4]);
+    const Virtual testSlot = reinterpret_cast<Virtual>(slots[testSlotOffset / 4]);
     *reinterpret_cast<void **>(v + kVectorEndOffset) = *reinterpret_cast<void **>(v + kVectorBeginOffset);
     CEcoBlockQueue queue;
     queue.Reset();
@@ -595,10 +607,10 @@ uint32_t CEcoManager::Slot46(void *object, uint32_t arg2, void *vector)
         const uint32_t cell = static_cast<uint32_t>(queue.NextCell());
         const uint32_t x = cell & 0xFF;
         const uint32_t y = (cell >> 8) & 0xFF;
-        if (slot42(object, arg2, x, y) != 0) {
+        if (testSlot(object, arg2, x, y) != 0) {
             CellRecord record = {};
             record.value = arg2;
-            record.result = static_cast<uint16_t>(slot42(object, arg2, x, y));
+            record.result = static_cast<uint16_t>(testSlot(object, arg2, x, y));
             record.x = static_cast<uint16_t>(x);
             record.y = static_cast<uint16_t>(y);
             record.flag = 1;
@@ -615,6 +627,11 @@ uint32_t CEcoManager::Slot46(void *object, uint32_t arg2, void *vector)
 uint32_t CC_STDCALL S4R_CEcoManager_Slot46(void *object, uint32_t arg2, void *vector)
 {
     return CEcoManager::Slot46(object, arg2, vector);
+}
+
+uint32_t CC_STDCALL S4R_CEcoManager_Slot45(void *object, uint32_t arg2, void *vector)
+{
+    return CEcoManager::Slot45(object, arg2, vector);
 }
 
 /* the next debug log entry, or null when the ring's index is negative (the index advances by one, masked to 0x7FF) */
