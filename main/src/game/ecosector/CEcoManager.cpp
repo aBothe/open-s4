@@ -186,6 +186,18 @@ int32_t CEcoManager::Lookup83(const void *object, uint32_t offset, uint32_t tabl
 }
 
 /* 0x4F77A0 (slot 33): mov eax, [esp + 4]; mov eax, [eax + 4]; ret 4 (the entry's dword at +4; romans1 logs show +4 = 2). The entry is a CEcoManager object, see slot 32. */
+/* 0x4FBF30 (slot 83): mov eax, [esp + 4]; mov eax, [eax + 0x3FE58]; ret 4 (the dword at kField3FE58 of the argument). */
+int32_t CEcoManager::Field3FE58Of(const void *object)
+{
+    return *reinterpret_cast<const int32_t *>(static_cast<const uint8_t *>(object) + kField3FE58);
+}
+
+/* 0x4FBF40 (slot 84): mov eax, [esp + 4]; mov eax, [eax + 0x3FE5C]; ret 4 (the dword at kField3FE5C of the argument). */
+int32_t CEcoManager::Field3FE5COf(const void *object)
+{
+    return *reinterpret_cast<const int32_t *>(static_cast<const uint8_t *>(object) + kField3FE5C);
+}
+
 int32_t CEcoManager::Field4Of(const CEcoEntry *entry)
 {
     return entry->field4;
@@ -280,6 +292,16 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot3(CEcoManager *, void *object, uint32_t
 int32_t CC_THISCALL S4R_CEcoManager_Slot33(CEcoManager *, const game::ecosector::CEcoEntry *entry)
 {
     return CEcoManager::Field4Of(entry);
+}
+
+int32_t CC_THISCALL S4R_CEcoManager_Slot83(CEcoManager *, const void *object)
+{
+    return CEcoManager::Field3FE58Of(object);
+}
+
+int32_t CC_THISCALL S4R_CEcoManager_Slot84(CEcoManager *, const void *object)
+{
+    return CEcoManager::Field3FE5COf(object);
 }
 
 int32_t CC_THISCALL S4R_CEcoManager_Slot73(CEcoManager *, uint32_t)

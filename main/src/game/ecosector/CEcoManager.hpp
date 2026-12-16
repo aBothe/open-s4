@@ -52,6 +52,10 @@ public:
     static int32_t Lookup83(const void *object, uint32_t offset, uint32_t table); /* 0x4F9100 (slot 31), 0x4F9160 (slot 35), ret 8 */
     static int32_t Field4Of(const CEcoEntry *entry);                                /* 0x4F77A0 (slot 33, ret 4) */
     static int32_t Field8Of(const CEcoEntry *entry);                                /* 0x4FBB60 (slot 32, ret 4) */
+    static const uint32_t kField3FE58 = 0x3FE58;   /* dword of the object passed to slot 83 (its type is not named yet) */
+    static const uint32_t kField3FE5C = 0x3FE5C;   /* dword of the object passed to slot 84 (its type is not named yet) */
+    static int32_t Field3FE58Of(const void *object);                                /* 0x4FBF30 (slot 83, ret 4) */
+    static int32_t Field3FE5COf(const void *object);                                /* 0x4FBF40 (slot 84, ret 4) */
     static int32_t Field20OfGlobalObject();                                       /* 0x4FAE40 (slot 73, ret 4) */
     static int32_t WordTableMinusOne(uint32_t index);                             /* 0x4FAE50 (slot 74, ret 4) */
     static void    ByteTablePair(uint32_t index, int32_t *first, int32_t *second); /* 0x4FAE70 (slot 75, ret 0xC) */
@@ -69,6 +73,8 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot31(game::ecosector::CEcoManager *self, c
 int32_t CC_THISCALL S4R_CEcoManager_Slot35(game::ecosector::CEcoManager *self, const void *object, uint32_t offset);
 int32_t CC_THISCALL S4R_CEcoManager_Slot32(game::ecosector::CEcoManager *self, const game::ecosector::CEcoEntry *entry);
 int32_t CC_THISCALL S4R_CEcoManager_Slot33(game::ecosector::CEcoManager *self, const game::ecosector::CEcoEntry *entry);
+int32_t CC_THISCALL S4R_CEcoManager_Slot83(game::ecosector::CEcoManager *self, const void *object);
+int32_t CC_THISCALL S4R_CEcoManager_Slot84(game::ecosector::CEcoManager *self, const void *object);
 int32_t CC_THISCALL S4R_CEcoManager_Slot73(game::ecosector::CEcoManager *self, uint32_t unused);
 int32_t CC_THISCALL S4R_CEcoManager_Slot74(game::ecosector::CEcoManager *self, uint32_t index);
 void CC_THISCALL S4R_CEcoManager_Slot75(game::ecosector::CEcoManager *self, uint32_t index, int32_t *first, int32_t *second);
