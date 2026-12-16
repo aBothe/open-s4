@@ -50,6 +50,12 @@ const uint32_t kRecordIndexOffset = 0x00000004;
 /* slot 17: the field14 flag (bit 24 of the dword at +0x14) that selects the sub-object call, and the result when it is clear */
 const uint32_t kField14HighFlagBit = 0x01000000;
 const uint32_t kSlot17ClearResult = 0x64;
+/* slot 14: the kind byte of the first object (8) and of the object at the id that the sub-object's call returns (0x10); the vtable
+   offsets of the sub-object's call (+0x38, one stack argument) and of the second object's call (+0x28, none) */
+const uint32_t kKindEight = 0x08;
+const uint32_t kKindSixteen = 0x10;
+const uint32_t kSubObjectVtableOffset = 0x00000038;
+const uint32_t kSecondVtableOffset = 0x00000028;
 
 }
 
@@ -436,6 +442,29 @@ uint32_t CEcoManager::Slot36(const void *record, uint32_t argument)
     const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(record) + kRecordIndexOffset);
     void *const entry = reinterpret_cast<void *const *>(kEntryPointerTable)[index];
     return ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x0049A960)(entry, argument);
+}
+
+/* 0x4F8840 (slot 14, thiscall, three stack arguments, the first unused; ret 0xC): 0 when the object id has no object or its
+   kind byte is not 8; else the sub-object's vtable call at +0x38 (on the sub-object at +0x58, with value) gives an id: 0 when that
+   id is 0, when its object is missing or not kind 0x10; else the result of that object's vtable call at +0x28. Both calls go
+   through the vtables, as the original does: the types are not named yet */
+uint32_t CEcoManager::Slot14(uint32_t, uint32_t id, uint32_t value)
+{
+    const uint8_t *object = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[id]);
+    if (object == 0 || object[kObjectKindByteOffset] != kKindEight)
+        return 0;
+    void *const subObject = *reinterpret_cast<void *const *>(object + kObjectSubObjectOffset);
+    void *const *const subVtable = *reinterpret_cast<void *const *const *>(subObject);
+    typedef uint32_t(CC_THISCALL * SubCall)(void *self, uint32_t value);
+    const uint32_t second = reinterpret_cast<SubCall>(subVtable[kSubObjectVtableOffset / 4])(subObject, value);
+    if (second == 0)
+        return 0;
+    const uint8_t *secondObject = reinterpret_cast<const uint8_t *>(game::simulation::CObjectList::Instance()[second]);
+    if (secondObject == 0 || secondObject[kObjectKindByteOffset] != kKindSixteen)
+        return 0;
+    void *const *const secondVtable = *reinterpret_cast<void *const *const *>(secondObject);
+    typedef uint32_t(CC_THISCALL * SecondCall)(void *self);
+    return reinterpret_cast<SecondCall>(secondVtable[kSecondVtableOffset / 4])(const_cast<uint8_t *>(secondObject));
 }
 
 /* 0x4F8970 (slot 17, thiscall, two stack arguments, the first unused; ret 8): when bit 24 of field14 (+0x14) of the object id is
@@ -951,6 +980,11 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot38(CEcoManager *, const void *record, u
 uint32_t CC_THISCALL S4R_CEcoManager_Slot36(CEcoManager *, const void *record, uint32_t argument)
 {
     return CEcoManager::Slot36(record, argument);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot14(CEcoManager *, uint32_t unused, uint32_t id, uint32_t value)
+{
+    return CEcoManager::Slot14(unused, id, value);
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot17(CEcoManager *, uint32_t unused, uint32_t id)
