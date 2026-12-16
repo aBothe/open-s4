@@ -29,6 +29,13 @@ uint32_t ObjectField14(uint32_t id);
 bool ObjectFlag24Or25(uint32_t id);
 /* 0x508310 (cdecl, one id, plain ret): bit 25 of field14 (+0x14) of the object; false for no object */
 bool ObjectFlag25(uint32_t id);
+/* 0x5083A0 (cdecl, one id, plain ret): the high nibble of the byte at +0x20 of the object (its kind as the callers read it);
+   no check of the object pointer, as the original */
+uint32_t ObjectByte20HighNibble(uint32_t id);
+/* 0x5083C0 (cdecl, two arguments: the id, the bits, plain ret): sets the bits in field14 (+0x14) of the object */
+void ObjectSetField14Bits(uint32_t id, uint32_t bits);
+/* 0x5083E0 (cdecl, two arguments: the id, the bits, plain ret): clears the bits in field14 (+0x14) of the object */
+void ObjectClearField14Bits(uint32_t id, uint32_t bits);
 /* 0x5085F0 (cdecl, four arguments: the id, x, y, flag): the object of the id, cast to IMovingEntity (nothing when the cast
    fails), gets a CEntityEvent {vtable 0x5C2524, event 0x11, type 0xD, data0 4 when the flag's low byte is 0 else 0, data1
    (y << 16) + x, data2 0} through its vtable slot 20. The meaning of the event (placing a unit) is a guess from the callers. */
@@ -46,6 +53,9 @@ bool CC_CDECL S4R_AIObjectTable_KindNibbleFlagged(uint32_t id, uint32_t kind); /
 uint32_t CC_CDECL S4R_AIObjectTable_Field14(uint32_t id);         /* 0x508390 */
 bool CC_CDECL S4R_AIObjectTable_Flag24Or25(uint32_t id);          /* 0x5082F0 */
 bool CC_CDECL S4R_AIObjectTable_Flag25(uint32_t id);              /* 0x508310 */
+uint32_t CC_CDECL S4R_AIObjectTable_ByteNibble20(uint32_t id);   /* 0x5083A0 */
+void CC_CDECL S4R_AIObjectTable_SetField14Bits(uint32_t id, uint32_t bits);   /* 0x5083C0 */
+void CC_CDECL S4R_AIObjectTable_ClearField14Bits(uint32_t id, uint32_t bits); /* 0x5083E0 */
 void CC_CDECL S4R_AIObjectTable_PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag); /* 0x5085F0 */
 
 uint32_t CC_CDECL S4R_AIObjectTable_Dword4C_508AB0(uint32_t id);  /* 0x508AB0 */

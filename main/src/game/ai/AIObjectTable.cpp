@@ -62,6 +62,24 @@ bool ObjectFlag25(uint32_t id)
     return ((static_cast<uint32_t>(object->field14) >> 25) & 1u) != 0;
 }
 
+/* 0x5083A0 (cdecl, one id): the high nibble of the byte at +0x20 */
+uint32_t ObjectByte20HighNibble(uint32_t id)
+{
+    return static_cast<uint32_t>(CObjectList::Instance()[id]->byte20) >> 4;
+}
+
+/* 0x5083C0 (cdecl, two arguments): field14 |= bits */
+void ObjectSetField14Bits(uint32_t id, uint32_t bits)
+{
+    CObjectList::Instance()[id]->field14 |= static_cast<int>(bits);
+}
+
+/* 0x5083E0 (cdecl, two arguments): field14 &= ~bits */
+void ObjectClearField14Bits(uint32_t id, uint32_t bits)
+{
+    CObjectList::Instance()[id]->field14 &= static_cast<int>(~bits);
+}
+
 /* 0x5082E0 (cdecl) */
 game::map::MapPosition ObjectPackedPosition(uint32_t id)
 {
@@ -168,6 +186,21 @@ bool CC_CDECL S4R_AIObjectTable_Flag24Or25(uint32_t id)
 bool CC_CDECL S4R_AIObjectTable_Flag25(uint32_t id)
 {
     return game::ai::ObjectFlag25(id);
+}
+
+uint32_t CC_CDECL S4R_AIObjectTable_ByteNibble20(uint32_t id)
+{
+    return game::ai::ObjectByte20HighNibble(id);
+}
+
+void CC_CDECL S4R_AIObjectTable_SetField14Bits(uint32_t id, uint32_t bits)
+{
+    game::ai::ObjectSetField14Bits(id, bits);
+}
+
+void CC_CDECL S4R_AIObjectTable_ClearField14Bits(uint32_t id, uint32_t bits)
+{
+    game::ai::ObjectClearField14Bits(id, bits);
 }
 
 uint32_t CC_CDECL S4R_AIObjectTable_PackedPosition(uint32_t id)

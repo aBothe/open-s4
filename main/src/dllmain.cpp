@@ -2894,6 +2894,9 @@ static const hooks::Hook kHooks[] = {
     {0x005082E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_PackedPosition, "game::ai::ObjectPackedPosition (0x5082E0)"},
     {0x005082F0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_Flag24Or25, "game::ai::ObjectFlag24Or25 (0x5082F0)"},
     {0x00508310, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_Flag25, "game::ai::ObjectFlag25 (0x508310)"},
+    {0x005083A0, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_AIObjectTable_ByteNibble20, "game::ai::ObjectByte20HighNibble (0x5083A0)"},
+    {0x005083C0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_SetField14Bits, "game::ai::ObjectSetField14Bits (0x5083C0)"},
+    {0x005083E0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_AIObjectTable_ClearField14Bits, "game::ai::ObjectClearField14Bits (0x5083E0)"},
 
     /* task forces, group A-C of the remaining classes: CAITaskForce base (game/ai/CAITaskForce.cpp) and the
        taskforce::CAITaskForceGroup lists (game/ai/taskforce::CAITaskForceGroup.cpp); the derived task forces are not hooked */
