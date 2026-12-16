@@ -726,3 +726,35 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot64(game::ecosector::CEcoManager *self, v
     (void)self;
     return game::ecosector::CEcoManager::Slot64(source, out);
 }
+
+/* 0x4FBAD0 (thiscall: the entry is ecx, the record id is the stack argument, ret 4). Walks the chain of 20-byte records of
+   kRecordChainTable from the id: a record whose first dword has kRecordChainEndFlag set ends the walk with false; a record
+   whose dword at +4, shifted right by 16, equals the entry's field4 gives true; otherwise the walk continues with the word at
+   +0x0E, and an id of 0 ends it with false. A zero id is false at once. */
+bool CEcoManager::RecordChainHasOwner(const game::ecosector::CEcoEntry *entry, uint32_t recordId)
+{
+    const uint8_t *table = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(kRecordChainTable));
+    uint32_t id = recordId;
+    if (id == 0) {
+        return false;
+    }
+    for (;;) {
+        const uint8_t *record = table + id * kRecordChainStride;
+        if ((*reinterpret_cast<const uint32_t *>(record) & kRecordChainEndFlag) != 0) {
+            return false;
+        }
+        const uint32_t owner = *reinterpret_cast<const uint32_t *>(record + 4) >> 16;
+        if (owner == static_cast<uint32_t>(entry->field4)) {
+            return true;
+        }
+        id = *reinterpret_cast<const uint16_t *>(record + kRecordChainNextOffset);
+        if (id == 0) {
+            return false;
+        }
+    }
+}
+
+bool CC_THISCALL S4R_CEcoManager_RecordChainHasOwner(const game::ecosector::CEcoEntry *entry, uint32_t recordId)
+{
+    return game::ecosector::CEcoManager::RecordChainHasOwner(entry, recordId);
+}

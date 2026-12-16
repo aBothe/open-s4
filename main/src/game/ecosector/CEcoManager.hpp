@@ -92,6 +92,11 @@ public:
     static int32_t Slot68(void *source, uint32_t first, uint32_t second, uint32_t third); /* 0x4FAAB0 (slot 68, ret 0x10): PostCommand with format 0x65E0F0, event 0x13B7 */
     static int32_t Slot64(void *source, util::DwordVector *out); /* 0x4FA650 (slot 64, ret 8): flood fill of the cells the source keeps into out (dwords); returns its element count */
     static int32_t CollectRecords(CEcoManager *manager, uint32_t mode, uint32_t player, CEcoRecordList *records); /* 0x4F7CB0 (slot 8, four stack arguments, ret 0x10; ecx is not read) */
+    static const uint32_t kRecordChainTable = 0x009040F8;  /* table of 20-byte records, indexed by a record id (id * 20 from the base) */
+    static const uint32_t kRecordChainStride = 20;         /* bytes per record of kRecordChainTable */
+    static const uint32_t kRecordChainEndFlag = 0x08000000; /* bit in the first dword of a record: the walk stops there with false */
+    static const uint32_t kRecordChainNextOffset = 0x0E;   /* word at +0x0E of a record: the id of the next record (0 ends the walk) */
+    static bool RecordChainHasOwner(const game::ecosector::CEcoEntry *entry, uint32_t recordId); /* 0x4FBAD0 (the entry is ecx and the id is the stack argument, ret 4; this is not used) */
 };
 }
 
@@ -125,5 +130,6 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot68(game::ecosector::CEcoManager *self, v
 int32_t CC_THISCALL S4R_CEcoManager_Slot64(game::ecosector::CEcoManager *self, void *source, util::DwordVector *out); /* 0x4FA650 (slot 64, ret 8) */
 void CC_THISCALL S4R_CEcoManager_DtorBody(game::ecosector::CEcoManager *self); /* 0x4F76C0 (the destructor body, ret 0) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot8(game::ecosector::CEcoManager *self, game::ecosector::CEcoManager *manager, uint32_t mode, uint32_t player, game::ecosector::CEcoRecordList *records); /* 0x4F7CB0 (slot 8, ret 0x10) */
+bool CC_THISCALL S4R_CEcoManager_RecordChainHasOwner(const game::ecosector::CEcoEntry *entry, uint32_t recordId); /* 0x4FBAD0 (thiscall: the entry is ecx, ret 4) */
 
 #endif
