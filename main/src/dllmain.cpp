@@ -1866,6 +1866,8 @@ static const hooks::Hook kHooks[] = {
     {0x00469E30, {0x33, 0xC0, 0x8A, 0x41, 0x6B}, (void *)S4R_CVehicle_ReadByte6B, "game::simulation::CVehicle::ReadByte6B (slot 52)"},
     {0x00469E20, {0x8A, 0x51, 0x6B, 0x32, 0xC0}, (void *)S4R_CVehicle_HasByte6B, "game::simulation::CVehicle::HasByte6B (slot 51)"},
     {0x00469E40, {0x33, 0xC0, 0x8A, 0x41, 0x6B}, (void *)S4R_CVehicle_DecrementByte6B, "game::simulation::CVehicle::DecrementByte6B (slot 53)"},
+    {0x00469E50, {0x8B, 0x54, 0x24, 0x04, 0x85}, (void *)S4R_CVehicle_AddByte6B, "game::simulation::CVehicle::AddByte6B (slot 39)"},
+    {0x00469220, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CVehicle_NoOpSlot37, "game::simulation::CVehicle::NoOpSlot37 (slot 37)"},
     {0x004674B0, {0x8B, 0x41, 0x18, 0xC2, 0x08}, (void *)S4R_CVehicle_GetPositionPacked, "game::simulation::CVehicle::GetPositionPacked (slot 35)"},
     {0x00469D70, {0xC2, 0x04, 0x00, 0x90, 0x90}, (void *)S4R_CVehicle_NoOpSlot32, "game::simulation::CVehicle::NoOpSlot32 (slot 32)"},
     {0x00469D80, {0xC2, 0x08, 0x00, 0x90, 0x90}, (void *)S4R_CVehicle_NoOpSlot30, "game::simulation::CVehicle::NoOpSlot30 (slot 30)"},

@@ -251,6 +251,26 @@ void game::simulation::CVehicle::DecrementByte6B()
         --b[0x6B];
 }
 
+/* 0x469220 (see CVehicle.hpp): an empty body; the argument is ignored */
+void game::simulation::CVehicle::NoOpSlot37(uint32_t unusedA)
+{
+    (void)unusedA;
+}
+
+void game::simulation::CVehicle::AddByte6B(uint32_t amount)
+{
+    // The original tests the argument as signed, then compares the sum against the cap as unsigned.
+    if (static_cast<int32_t>(amount) <= 0)
+        return;
+    uint8_t *b = reinterpret_cast<uint8_t *>(this);
+    uint32_t sum = static_cast<uint32_t>(b[0x6B]) + amount;
+    const uint8_t *type = static_cast<const uint8_t *>(this->typeData);
+    const uint32_t cap = *reinterpret_cast<const uint32_t *>(type + 0x54);
+    if (sum > cap)
+        sum = cap;
+    b[0x6B] = static_cast<uint8_t>(sum);
+}
+
 /* 0x469D70 (see CVehicle.hpp): an empty body; the argument is ignored */
 void game::simulation::CVehicle::NoOpSlot32(uint32_t unusedA)
 {
@@ -596,6 +616,18 @@ uint32_t CC_THISCALL S4R_CVehicle_HasByte6B(game::simulation::CVehicle *self)
 void CC_THISCALL S4R_CVehicle_DecrementByte6B(game::simulation::CVehicle *self)
 {
     self->DecrementByte6B();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CVehicle_AddByte6B(game::simulation::CVehicle *self, uint32_t amount)
+{
+    self->AddByte6B(amount);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CVehicle_NoOpSlot37(game::simulation::CVehicle *self, uint32_t unusedA)
+{
+    self->NoOpSlot37(unusedA);
     S4R_NO_TAIL_JUMP();
 }
 

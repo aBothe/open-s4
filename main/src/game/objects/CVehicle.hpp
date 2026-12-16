@@ -95,6 +95,12 @@ public:
     /* 0x469E40 (thiscall, no arguments; ret 0): virtual slot 53 of CVehicle. Decrements the byte at +0x6B when it is above zero.
        The name is a guess. */
     void DecrementByte6B();
+    /* 0x469E50 (thiscall, one stack argument; ret 4): virtual slot 39 of CVehicle. When the argument is positive, adds it to
+       the byte at +0x6B and caps the sum at the dword at +0x54 of the type data (typeData). The name is a guess. */
+    void AddByte6B(uint32_t amount);
+    /* 0x469220 (thiscall, one stack argument; ret 4): virtual slot 37 of CVehicle. The body is empty: the argument is not read
+       and nothing changes. The name only says it is a no-op; the slot's purpose is not known. */
+    void NoOpSlot37(uint32_t unusedA);
     /* 0x4674B0 (thiscall; ret 8): virtual slot 35 of CVehicle. Returns the packed map position (+0x18) as a dword.
        The two stack arguments are not read by the body; ret 8 pops them. */
     int GetPositionPacked(uint32_t unusedA, uint32_t unusedB);
@@ -191,6 +197,8 @@ void CC_THISCALL S4R_CVehicle_DrawSprite(game::simulation::CVehicle *self);
 uint32_t CC_THISCALL S4R_CVehicle_ReadByte6B(game::simulation::CVehicle *self);
 uint32_t CC_THISCALL S4R_CVehicle_HasByte6B(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_DecrementByte6B(game::simulation::CVehicle *self);
+void CC_THISCALL S4R_CVehicle_AddByte6B(game::simulation::CVehicle *self, uint32_t amount);
+void CC_THISCALL S4R_CVehicle_NoOpSlot37(game::simulation::CVehicle *self, uint32_t unusedA);
 int CC_THISCALL S4R_CVehicle_GetPositionPacked(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
 void CC_THISCALL S4R_CVehicle_NoOpSlot32(game::simulation::CVehicle *self, uint32_t unusedA);
 void CC_THISCALL S4R_CVehicle_NoOpSlot30(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
