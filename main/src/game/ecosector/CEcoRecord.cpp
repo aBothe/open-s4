@@ -79,7 +79,49 @@ bool CEcoRecord::CopyReusingItems(const CEcoRecord *src, CEcoRecord *dst)
     return true;
 }
 
+/* 0x4F8540 (thiscall, one argument, ret 4, returns this): the copy into a fresh record, used by slot 6 of CEcoManager. Copies
+   every field including field3C, then allocates the items as CopyFrom does. The item loop differs from CopyFrom in one way
+   that is kept on purpose: the source is walked item by item, each copied only when the storage is not null, and the end
+   pointers advance for every source item even when the storage is null (CopyFrom leaves the end at null then). */
+CEcoRecord &CEcoRecord::CopyConstruct(const CEcoRecord &src)
+{
+    for (int i = 0; i < 4; ++i)
+        field00[i] = src.field00[i];
+    for (int i = 0; i < 7; ++i)
+        field10[i] = src.field10[i];
+    for (int i = 0; i < 4; ++i)
+        field2C[i] = src.field2C[i];
+    field3C = src.field3C;
+
+    uint32_t bytes = 0;
+    if (src.items.begin != 0) {
+        const int32_t span = static_cast<int32_t>(reinterpret_cast<uintptr_t>(src.items.end) - reinterpret_cast<uintptr_t>(src.items.begin));
+        const int32_t count = span >> 3;
+        bytes = count < 0 ? 0 : static_cast<uint32_t>(count) << 3;
+    }
+    uint32_t *storage = reinterpret_cast<uint32_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(bytes));
+    items.begin = storage;
+
+    const uint32_t *from = src.items.begin;
+    const uint32_t *to = src.items.end;
+    uint32_t *out = storage;
+    for (; from != to; from += 2, out += 2) {
+        if (out != 0) {
+            out[0] = from[0];
+            out[1] = from[1];
+        }
+    }
+    items.end = out;
+    items.storageEnd = out;
+    return *this;
+}
+
 } /* namespace game::ecosector */
+
+game::ecosector::CEcoRecord *CC_THISCALL S4R_CEcoRecord_CopyConstruct(game::ecosector::CEcoRecord *self, const game::ecosector::CEcoRecord *src)
+{
+    return &self->CopyConstruct(*src);
+}
 
 game::ecosector::CEcoRecord *CC_THISCALL S4R_CEcoRecord_Assign(game::ecosector::CEcoRecord *self, const game::ecosector::CEcoRecord *src)
 {

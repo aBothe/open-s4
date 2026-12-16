@@ -15,6 +15,7 @@ struct CEcoRecord {
     void ClearItems();                                              /* 0x4F8510 (thiscall, ret 0): deletes the inner items and zeroes the vector pointers */
     CEcoRecord &Assign(const CEcoRecord &src);                      /* 0x4FCB30 (thiscall, one argument, ret 4, returns this): operator=; copies the fields and the inner items, not field3C */
     static bool CopyReusingItems(const CEcoRecord *src, CEcoRecord *dst);  /* 0x4FBD40 (stdcall, two arguments, ret 8, returns bool): copies src into dst, reusing dst's item storage when it is big enough and reallocating otherwise; false when a pointer is null; field3C is not copied */
+    CEcoRecord &CopyConstruct(const CEcoRecord &src);               /* 0x4F8540 (thiscall, one argument, ret 4, returns this): copy into a fresh record; copies every field including field3C, allocates new item storage and does not free anything first */
 
     uint32_t field00[4];                 /* +0x00: not known */
     uint32_t field10[7];                 /* +0x10: not known, copied as a block */
@@ -35,5 +36,6 @@ void CC_CDECL S4R_CEcoRecord_CopyFrom(game::ecosector::CEcoRecord *dst, const ga
 void CC_THISCALL S4R_CEcoRecord_ClearItems(game::ecosector::CEcoRecord *self);
 game::ecosector::CEcoRecord *CC_THISCALL S4R_CEcoRecord_Assign(game::ecosector::CEcoRecord *self, const game::ecosector::CEcoRecord *src);
 bool CC_STDCALL S4R_CEcoRecord_CopyReusingItems(const game::ecosector::CEcoRecord *src, game::ecosector::CEcoRecord *dst);
+game::ecosector::CEcoRecord *CC_THISCALL S4R_CEcoRecord_CopyConstruct(game::ecosector::CEcoRecord *self, const game::ecosector::CEcoRecord *src);
 
 #endif
