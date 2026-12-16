@@ -252,7 +252,7 @@ void game::simulation::CVehicle::DecrementByte6B()
 }
 
 /* 0x469D70 (see CVehicle.hpp): an empty body; the argument is ignored */
-void game::simulation::CVehicle::NoOpSlot30(uint32_t unusedA)
+void game::simulation::CVehicle::NoOpSlot32(uint32_t unusedA)
 {
     (void)unusedA;
 }
@@ -272,13 +272,13 @@ void game::simulation::CVehicle::NoOpSlot33(uint32_t unusedA, uint32_t unusedB)
 }
 
 /* 0x469D90 (see CVehicle.hpp): an empty body; the argument is ignored */
-void game::simulation::CVehicle::NoOpSlot32(uint32_t unusedA)
+void game::simulation::CVehicle::NoOpSlot31(uint32_t unusedA)
 {
     (void)unusedA;
 }
 
 /* 0x469D80 (see CVehicle.hpp): an empty body; both arguments are ignored */
-void game::simulation::CVehicle::NoOpSlot31(uint32_t unusedA, uint32_t unusedB)
+void game::simulation::CVehicle::NoOpSlot30(uint32_t unusedA, uint32_t unusedB)
 {
     (void)unusedA;
     (void)unusedB;
@@ -606,21 +606,21 @@ int CC_THISCALL S4R_CVehicle_GetPositionPacked(game::simulation::CVehicle *self,
     return r;
 }
 
-void CC_THISCALL S4R_CVehicle_NoOpSlot30(game::simulation::CVehicle *self, uint32_t unusedA)
-{
-    self->NoOpSlot30(unusedA);
-    S4R_NO_TAIL_JUMP();
-}
-
-void CC_THISCALL S4R_CVehicle_NoOpSlot31(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB)
-{
-    self->NoOpSlot31(unusedA, unusedB);
-    S4R_NO_TAIL_JUMP();
-}
-
 void CC_THISCALL S4R_CVehicle_NoOpSlot32(game::simulation::CVehicle *self, uint32_t unusedA)
 {
     self->NoOpSlot32(unusedA);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CVehicle_NoOpSlot30(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB)
+{
+    self->NoOpSlot30(unusedA, unusedB);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CVehicle_NoOpSlot31(game::simulation::CVehicle *self, uint32_t unusedA)
+{
+    self->NoOpSlot31(unusedA);
     S4R_NO_TAIL_JUMP();
 }
 

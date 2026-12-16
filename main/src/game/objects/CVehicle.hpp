@@ -98,15 +98,15 @@ public:
     /* 0x4674B0 (thiscall; ret 8): virtual slot 35 of CVehicle. Returns the packed map position (+0x18) as a dword.
        The two stack arguments are not read by the body; ret 8 pops them. */
     int GetPositionPacked(uint32_t unusedA, uint32_t unusedB);
-    /* 0x469D70 (thiscall, one stack argument; ret 4): virtual slot 30 of CVehicle. The body is empty: the argument is not read
-       and nothing changes. The name only says it is a no-op; the slot's purpose is not known. */
-    void NoOpSlot30(uint32_t unusedA);
-    /* 0x469D80 (thiscall, two stack arguments; ret 8): virtual slot 31 of CVehicle. The body is empty: the arguments are not read
-       and nothing changes. The name only says it is a no-op; the slot's purpose is not known. */
-    void NoOpSlot31(uint32_t unusedA, uint32_t unusedB);
-    /* 0x469D90 (thiscall, one stack argument; ret 4): virtual slot 32 of CVehicle. The body is empty: the argument is not read
+    /* 0x469D70 (thiscall, one stack argument; ret 4): virtual slot 32 of CVehicle. The body is empty: the argument is not read
        and nothing changes. The name only says it is a no-op; the slot's purpose is not known. */
     void NoOpSlot32(uint32_t unusedA);
+    /* 0x469D80 (thiscall, two stack arguments; ret 8): virtual slot 30 of CVehicle. The body is empty: the arguments are not read
+       and nothing changes. The name only says it is a no-op; the slot's purpose is not known. */
+    void NoOpSlot30(uint32_t unusedA, uint32_t unusedB);
+    /* 0x469D90 (thiscall, one stack argument; ret 4): virtual slot 31 of CVehicle. The body is empty: the argument is not read
+       and nothing changes. The name only says it is a no-op; the slot's purpose is not known. */
+    void NoOpSlot31(uint32_t unusedA);
     /* 0x469DA0 (thiscall, two stack arguments; ret 8): virtual slot 33 of CVehicle. The body is empty: the arguments are not read
        and nothing changes. The name only says it is a no-op; the slot's purpose is not known. */
     void NoOpSlot33(uint32_t unusedA, uint32_t unusedB);
@@ -192,9 +192,9 @@ uint32_t CC_THISCALL S4R_CVehicle_ReadByte6B(game::simulation::CVehicle *self);
 uint32_t CC_THISCALL S4R_CVehicle_HasByte6B(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_DecrementByte6B(game::simulation::CVehicle *self);
 int CC_THISCALL S4R_CVehicle_GetPositionPacked(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
-void CC_THISCALL S4R_CVehicle_NoOpSlot30(game::simulation::CVehicle *self, uint32_t unusedA);
-void CC_THISCALL S4R_CVehicle_NoOpSlot31(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
 void CC_THISCALL S4R_CVehicle_NoOpSlot32(game::simulation::CVehicle *self, uint32_t unusedA);
+void CC_THISCALL S4R_CVehicle_NoOpSlot30(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
+void CC_THISCALL S4R_CVehicle_NoOpSlot31(game::simulation::CVehicle *self, uint32_t unusedA);
 void CC_THISCALL S4R_CVehicle_NoOpSlot33(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
 void CC_THISCALL S4R_CVehicle_NoOpSlot34(game::simulation::CVehicle *self, uint32_t unusedA, uint32_t unusedB);
 unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, unsigned bits);
