@@ -39,8 +39,7 @@ public:
     /* 0x508560 (cdecl, one argument: the id, ret 0): attaches a holder record to the id (0x508400 with flag 1); when there is one,
        the holder setter 0x507F10 with kind 0 gives it the tower info and returns the info (the current one or the new one). NULL when
        the object already has a holder or the record cannot be made. The caller reads the +0x10 dword of the result: the original
-       code's comment called 0x508560 an object lookup, which is wrong. The record is not named here (see AttachRecord in
-       docs/remaining-ai-economy.md). */
+       code's comment called 0x508560 an object lookup, which is wrong. The record is a taskforce::CAITaskForceMember. */
     static CAIEntityInfoTower *AttachToId(uint32_t id);
 
     /* 0x507F50 (cdecl, one argument, ret 0): a new tower info for infoKind 0 (0x14 bytes from game_new, constructed), NULL

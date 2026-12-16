@@ -43,10 +43,11 @@ CAIAgentTowerOccupation *CAIAgentTowerOccupation::DeletingDtor(uint32_t flags)
 }
 
 /* 0x506460 (ret 8): slot 1, the tick. If the owner's tower list is empty, the result is 0x20; otherwise every entry is
-   visited, and the owner is told the member's id (0x510440) unless the member is paired with an object whose own record
-   (0x508400) is paired back with it. The result is 0 when the list is not empty. The two stack
+   visited, and the owner is told the member's id (0x510440) unless the record (0x508400) of the member's pairedId has the
+   member's id in its own pairedId. The result is 0 when the list is not empty. The two stack
    arguments are not read by the original.
-   See BUGS.md 110 for the comparison. */
+   bug of the original kept (suspected): the comparison needs a pairing in both directions, but the only writer of pairedId
+   found so far (the intruder scan) writes one direction. The intent is not decided (BUGS.md 110). */
 uint32_t CAIAgentTowerOccupation::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
