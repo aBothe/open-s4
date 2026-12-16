@@ -42,6 +42,17 @@ inline uint32_t TableBWord(game::map::CellIndex cell)
     return table[cell];
 }
 
+/* the ring tables of 0x508D50 and 0x509370: the offset count of ring r is a word at 0x66E5BE + 4 * r; the offsets are signed byte
+   pairs at 0x66E6EC + 4 * i (dx) and 0x66E6ED + 4 * i (dy) */
+constexpr uint32_t kRingCountTable = 0x0066E5BE;
+constexpr uint32_t kRingOffsetTable = 0x0066E6EC;
+
+/* the map width in cells, read at 0x6829A8 */
+inline uint32_t MapWidthCells()
+{
+    return static_cast<uint32_t>(*reinterpret_cast<const int32_t *>(0x006829A8));
+}
+
 } /* namespace */
 
 /* 0x5080F0 (cdecl): the low word of the record that table A gives for the cell */
@@ -358,27 +369,22 @@ int32_t CC_CDECL S4R_AIMapCell_SearchTable807724_Radius4_51D120(int32_t a1, int3
     return reinterpret_cast<CellSearchFn>(0x0051CAE0)(a1, a2, a3, 4, mask);
 }
 
-/* 0x508D50 (cdecl, four arguments: the kind, x0, y0 and the ring index; plain ret): the ring offsets 0..count of the ring (the count is
- * the word at 0x66E5BE + 4 * ring, the offsets are the signed bytes at 0x66E6EC + 4 * i (dx) and 0x66E6ED + 4 * i (dy)). The cell of
- * each in-range offset (stride: the width at 0x6829A8) has the kind of its table-B word (0 when 0x8000 or more, else the low word of the
- * record at 0x9040FC + 20 * word); the first cell with the kind returns its packed position (y << 16 | x), otherwise -1. */
+/* 0x508D50 (cdecl, four arguments: the kind, x0, y0 and the ring index; plain ret): the offsets 0..count of the ring (see
+ * kRingCountTable) are added to (x0, y0). Each offset that stays on the map (unsigned compare with the width) has the cell's
+ * record low word (MapCellRecordLowFromB, which reads table B) compared with the kind; the first match returns its packed
+ * position (y << 16 | x), otherwise -1. */
 int32_t CC_CDECL S4R_AIMapCell_NearestKind_508D50(int32_t kind, int32_t x0, int32_t y0, uint32_t ring)
 {
-    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(0x0066E5BE + ring * 4));
-    const int32_t width = GAME_VAR(int32_t, 0x006829A8);
-    const uint16_t *tableB = *reinterpret_cast<const uint16_t *const *>(0x009A4128);
-    const int8_t *offsets = reinterpret_cast<const int8_t *>(0x0066E6EC);
+    const int32_t count = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(game::ai::kRingCountTable + ring * 4));
+    const uint32_t width = game::ai::MapWidthCells();
+    const int8_t *offsets = reinterpret_cast<const int8_t *>(game::ai::kRingOffsetTable);
     for (int32_t i = 0; i <= count; ++i) {
         const int32_t x = static_cast<int32_t>(offsets[4 * i]) + x0;
         const int32_t y = static_cast<int32_t>(offsets[4 * i + 1]) + y0;
-        if (static_cast<uint32_t>(x) >= static_cast<uint32_t>(width) || static_cast<uint32_t>(y) >= static_cast<uint32_t>(width))
+        if (static_cast<uint32_t>(x) >= width || static_cast<uint32_t>(y) >= width)
             continue;
-        const uint32_t cell = static_cast<uint32_t>(y * width + x);
-        uint32_t word = tableB[cell];
-        if (word >= 0x8000u)
-            word = 0;
-        const uint32_t cellKind = *reinterpret_cast<const uint32_t *>(0x009040FC + 20 * word) & 0xFFFFu;
-        if (static_cast<int32_t>(cellKind) == kind)
+        const game::map::CellIndex cell(static_cast<uint32_t>(y) * width + static_cast<uint32_t>(x));
+        if (static_cast<int32_t>(game::ai::MapCellRecordLowFromB(cell)) == kind)
             return static_cast<int32_t>((static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x));
     }
     return -1;

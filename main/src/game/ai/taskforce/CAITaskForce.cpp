@@ -627,9 +627,9 @@ void CC_THISCALL S4R_CAITaskForceDerived_PostFlagAtTarget_517720(void *self, uin
     S4R_AIObjectTable_PostPlaceEvent(id, x, y, flag);
 }
 
-/* 0x517750 (thiscall, one stack argument, ret 4): the route to a target object (id). -1 when the id is not positive, the first child's
- * cell value is not positive (0x5177A0), or the target object has no packed position (0x508AB0). Otherwise the nearest cell of that kind
- * from the target position (0x508D50, ring 15). */
+/* 0x517750 (thiscall, one stack argument, ret 4): the route to a target object (id). -1 when the id is not positive or the head cell value is not
+ * positive (0x5177A0). Otherwise the nearest cell of that kind from the target position (0x508D50, ring 15). A target without a
+ * packed position gives -1 from 0x508AB0; the search then starts at x 0xFFFF, y -1, which is off the map, so it also returns -1. */
 int32_t CC_THISCALL S4R_CAITaskForceDerived_Route_517750(void *self, int32_t targetId)
 {
     if (targetId <= 0)
