@@ -49,6 +49,7 @@
 #include "msvc6/MsvcListNode.hpp"
 #include "game/ecosector/CEcoSector_Dtor.hpp"
 #include "game/ecosector/CEcoSector_Ctor.hpp"
+#include "game/ecosector/CEcoPointerList.hpp"
 #include "game/CGameStateHandler.hpp"
 #include "game/CTextMsgHandler.hpp"
 #include "game/script/CGameScriptManager.hpp"
@@ -2715,6 +2716,8 @@ static const hooks::Hook kHooks[] = {
     {0x004FBCC0, {0x8B, 0x41, 0x04, 0x8B, 0x0C}, (void *)S4R_CEcoManager_Slot77, "game::ecosector::CEcoManager (slot 77)"},
     {0x004FBD10, {0x8B, 0x41, 0x04, 0x8B, 0x0C}, (void *)S4R_CEcoManager_Slot79, "game::ecosector::CEcoManager (slot 79)"},
     {0x004FBD20, {0x8B, 0x41, 0x04, 0x33, 0xD2}, (void *)S4R_CEcoManager_Slot80, "game::ecosector::CEcoManager (slot 80)"},
+    {0x004FE3E0, {0x8B, 0x51, 0x04, 0x85, 0xD2}, (void *)S4R_CEcoPointerList_Size, "game::ecosector::CEcoPointerList::Size (0x4FE3E0)"},
+    {0x004FE400, {0x56, 0x8B, 0xF1, 0xE8, 0xD8}, (void *)S4R_CEcoPointerList_At, "game::ecosector::CEcoPointerList::At (0x4FE400)"},
     {0x004FAE40, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_CEcoManager_Slot73, "game::ecosector::CEcoManager (slot 73)"},
     {0x004FAE50, {0x8B, 0x4C, 0x24, 0x04, 0x33}, (void *)S4R_CEcoManager_Slot74, "game::ecosector::CEcoManager (slot 74)"},
     {0x004FAE70, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoManager_Slot75, "game::ecosector::CEcoManager (slot 75)"},
