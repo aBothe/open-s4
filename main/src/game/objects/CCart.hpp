@@ -72,6 +72,12 @@ public:
        word1 is the kind, adds the amount to word2 (when word2 is not above word0) and to the byte +0xD6, then calls slot 37 with 1.
        The name is a guess. */
     void AddGarrisonPlanRequest(uint32_t kind, uint32_t amount);
+    /* 0x461F50 (thiscall, one argument: the object id; ret 4; no virtual slot): true when a garrison slot (garrisonSlots, +0xB4..)
+       has the id at +8 and the value 0x2F at +0xC; false otherwise. The name is a guess. */
+    bool HasGarrisonSlotKind2F(uint32_t id);
+    /* 0x461FA0 (thiscall, one argument: the object id; ret 4; no virtual slot): true when a garrison slot (garrisonSlots) has the
+       id at +8 and the value 1 at +0xC; false otherwise. The name is a guess. */
+    bool HasGarrisonSlotKind1(uint32_t id);
     bool ReleaseGarrisonAndPlans();
 
     /* 0x460AF0 (thiscall, no arguments; ret 0): the cargo is released. For each goods kind (0 to 42) the goods of the kind are
@@ -201,6 +207,8 @@ bool CC_THISCALL S4R_CCart_ServeGarrisonPlans(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_CreditGarrisonPlan(game::simulation::CCart *self, uint32_t kind, uint32_t amount);
 void CC_THISCALL S4R_CCart_TakeGarrisonPlanAmount(game::simulation::CCart *self, uint32_t kind, uint32_t amount);
 void CC_THISCALL S4R_CCart_AddGarrisonPlanRequest(game::simulation::CCart *self, uint32_t kind, uint32_t amount);
+bool CC_THISCALL S4R_CCart_HasGarrisonSlotKind2F(game::simulation::CCart *self, uint32_t id);
+bool CC_THISCALL S4R_CCart_HasGarrisonSlotKind1(game::simulation::CCart *self, uint32_t id);
 bool CC_THISCALL S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ReleaseCargo(game::simulation::CCart *self);
 int CC_THISCALL S4R_CCart_CountGoods(game::simulation::CCart *self, int kind);

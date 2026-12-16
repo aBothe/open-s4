@@ -301,6 +301,42 @@ void CCart::AddGarrisonPlanRequest(uint32_t kind, uint32_t amount)
     }
 }
 
+/* 0x461F50 (thiscall, one argument: the object id; ret 4). Walks the garrison slots (garrisonSlots, the 0x10-byte records from
+   +0xB4): true when a record has the id at +8 and the value 0x2F at +0xC. The name is a guess. */
+bool CCart::HasGarrisonSlotKind2F(uint32_t id)
+{
+    const game::garrison::CGarrisonSlot *entry = garrisonSlots.first;
+    if (entry == nullptr)
+        return false;
+    for (uint32_t i = 0;; i++) {
+        const int32_t count = static_cast<int32_t>(reinterpret_cast<const uint8_t *>(garrisonSlots.last)
+                                                   - reinterpret_cast<const uint8_t *>(entry)) / 16;
+        if (i >= static_cast<uint32_t>(count))
+            return false;
+        const game::garrison::CGarrisonSlot &slot = garrisonSlots.first[i];
+        if (slot.word8 == id && slot.wordC == 0x2F)
+            return true;
+    }
+}
+
+/* 0x461FA0 (thiscall, one argument: the object id; ret 4). The same walk as HasGarrisonSlotKind2F: true when a garrison slot
+   has the id at +8 and the value 1 at +0xC. The name is a guess. */
+bool CCart::HasGarrisonSlotKind1(uint32_t id)
+{
+    const game::garrison::CGarrisonSlot *entry = garrisonSlots.first;
+    if (entry == nullptr)
+        return false;
+    for (uint32_t i = 0;; i++) {
+        const int32_t count = static_cast<int32_t>(reinterpret_cast<const uint8_t *>(garrisonSlots.last)
+                                                   - reinterpret_cast<const uint8_t *>(entry)) / 16;
+        if (i >= static_cast<uint32_t>(count))
+            return false;
+        const game::garrison::CGarrisonSlot &slot = garrisonSlots.first[i];
+        if (slot.word8 == id && slot.wordC == 1)
+            return true;
+    }
+}
+
 /* 0x49C5D0 (thiscall on the sector record; arguments: the object id, then the plan's word1; ret 8, as the caller leaves nothing
    on the stack). Its meaning is not decoded. */
 #define FUN_0049C5D0_SectorDeliver ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0049C5D0)
@@ -825,6 +861,20 @@ CC_THISCALL void S4R_CCart_AddGarrisonPlanRequest(game::simulation::CCart *self,
 {
     self->AddGarrisonPlanRequest(kind, amount);
     S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL bool S4R_CCart_HasGarrisonSlotKind2F(game::simulation::CCart *self, uint32_t id)
+{
+    const bool result = self->HasGarrisonSlotKind2F(id);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL bool S4R_CCart_HasGarrisonSlotKind1(game::simulation::CCart *self, uint32_t id)
+{
+    const bool result = self->HasGarrisonSlotKind1(id);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 CC_THISCALL void S4R_CCart_SetFlag128(game::simulation::CCart *self, uint8_t value)

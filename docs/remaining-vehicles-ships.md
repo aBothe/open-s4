@@ -19,7 +19,7 @@ are the instructions that store the vtable pointer (`tools\findptr.py`), not ver
 | IDecoObject | 0x5C24AC | - | left out (interface; CDecoObject side hooked) | slots 1 0x40D9A0, 2 0x40D750 |
 | CVehicle | 0x5CA9AC | - | left out (see below) | slots 1 0x469610, 2 0x469230, 3 0x469980, 4 0x469C70, 5 0x5B037A, 16 0x46AA40 |
 | CVehicleInfoMgr | 0x5CB158 | - | left out (see below) | slot 0 0x46C790 (the manager's init, clears 0x2B2 dwords at 0x7320C8); slots 1-7 are constants (1, 1, 1, 8, 16, 16, 16) |
-| CCart | 0x5C9B78 | - | partly rebuilt: slot 30 CreditGarrisonPlan (0x462480), slot 33 AddGarrisonPlanRequest (0x4624E0), slot 34 TakeGarrisonPlanAmount (0x462560), slot 36 Step (0x460DF0), slot 44 ClearStateFlags (0x462C00); ServeGarrisonPlans (0x4623A0) is called by Step | 58 slots (0 to 57), 0x40D6E0 .. 0x472A60; slot 37 (0x460EE0) has an SEH frame and is not rebuilt |
+| CCart | 0x5C9B78 | - | partly rebuilt: slot 30 CreditGarrisonPlan (0x462480), slot 33 AddGarrisonPlanRequest (0x4624E0), slot 34 TakeGarrisonPlanAmount (0x462560), HasGarrisonSlotKind2F (0x461F50) and HasGarrisonSlotKind1 (0x461FA0) (no slot), slot 36 Step (0x460DF0), slot 44 ClearStateFlags (0x462C00); ServeGarrisonPlans (0x4623A0) is called by Step | 58 slots (0 to 57), 0x40D6E0 .. 0x472A60; slot 37 (0x460EE0) has an SEH frame and is not rebuilt |
 | CCatapult | 0x5C9D58 | 0x5C9D40 (offset 176) | left out (see below) | base of the catapults |
 | CRomanCatapult | 0x5C9E5C | 0x5C9E44 (offset 176) | left out | |
 | CVikingCatapult | 0x5C9F60 | 0x5C9F48 (offset 176) | left out | |
