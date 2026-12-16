@@ -20,6 +20,7 @@
  */
 #include "s4.h"
 #include "game/CBuildingLists.hpp"
+#include "game/ai/CAIMain.hpp"
 #include "game/ai/players/CAIDarkTribePlayerAI.hpp"
 #include "game/ai/players/CAIPlayerAI.hpp"
 #include "io/stream/CMemStream.hpp"
@@ -214,7 +215,7 @@ void game::ai::players::CAIDarkTribePlayerAI::Slot4()
         const int32_t n = ((int32_t (CC_CDECL *)(uint32_t, uint32_t, uint32_t))0x00508AD0)(value0C, 0x31, 1);
         const int32_t f = TruncatedSqrt(n);
         const uint32_t amount = static_cast<uint32_t>(f) * static_cast<uint32_t>(b) + static_cast<uint32_t>(a);
-        ((void (CC_CDECL *)(uint32_t, uint32_t))0x005096A0)(value0C, amount);
+        game::ai::CAIMain::AddToPlayerCounter(value0C, amount);
     }
 
     /* the tail, also after the cadence test failed */

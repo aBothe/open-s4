@@ -354,6 +354,20 @@ void CC_THISCALL S4R_CAIMain_Event(CAIMain *self, int type, int a, int b, int c)
     self->Event(type, a, b, c);
 }
 
+/* 0x5096A0 */
+void CC_CDECL S4R_CAIMain_AddToPlayerCounter(uint32_t player, uint32_t value)
+{
+    CAIMain::AddToPlayerCounter(player, value);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
+}
+
+/* 0x5096A0 (cdecl, two arguments; ret 0): the original 0x4B7760 does the add (see the header) */
+void CAIMain::AddToPlayerCounter(uint32_t player, uint32_t value)
+{
+    reinterpret_cast<void (CC_CDECL *)(uint32_t, uint32_t)>(0x004B7760)(player, value);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to 0x4B7760) */
+}
+
 /* 0x50B3C0 (slot 12): the record P of the player (a dword at 0x805F50 + player * 0x17C, AI_PLAYER_RECORD_TABLE); its word 11
  * (+0x2C) and the player go to 0x5096A0 (cdecl, two arguments: player, value). The field is not named yet. */
 void CAIMain::ForwardPlayerRecordField(int player)
@@ -362,7 +376,7 @@ void CAIMain::ForwardPlayerRecordField(int player)
     const uint32_t *record = reinterpret_cast<const uint32_t *>(
         *reinterpret_cast<const uint32_t *>(AI_PLAYER_RECORD_TABLE + index * AI_PLAYER_RECORD_STRIDE));
     const uint32_t value = record[11];
-    reinterpret_cast<void (CC_CDECL *)(uint32_t, uint32_t)>(0x005096A0)(index, value);
+    AddToPlayerCounter(index, value);
 }
 
 /* 0x50B3F0 (slot 13): the kind code (kind - 0x1D, at most 0x19) selects one of five static objects through the byte table
