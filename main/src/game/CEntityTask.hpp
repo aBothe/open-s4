@@ -5,6 +5,7 @@
 #define S4R_CENTITYTASK_HPP
 
 #include "msvc6.h"
+#include "msvc6_stream.h"
 
 namespace game::simulation {
 
@@ -23,6 +24,10 @@ struct CEntityTask {
     uint16_t  word12;   /* +0x12: 0 from the loader */
     uint8_t   visible;  /* +0x14: "visible" (the settler's flag 0x100) */
     uint8_t   forward;  /* +0x15: "forward": the frames start at 0, else at the last one */
+
+    /* 0x472E00 (thiscall, ret 4): the element writer of a CEntityTask list (the vtable slot 1, called by CVehicle::Write):
+       the base record (0x408740), then the fields as ' ' value ' ' pairs in the order of the struct */
+    void Write(msvc6::OStream &stream);
 };
 
 static_assert(offsetof(CEntityTask, type) == 0x04, "type");
@@ -36,5 +41,8 @@ static_assert(sizeof(CEntityTask) == 0x18, "CEntityTask is 0x18 bytes");
 
 /* 0x413E30 (cdecl, the destination and the source of a CEntityTask): game/CEntityTask.cpp */
 void CC_CDECL S4R_CEntityTask_Copy(void *dst, const void *src);
+
+/* 0x472E00 (thiscall, ret 4): the hook thunk of CEntityTask::Write */
+void CC_THISCALL S4R_CEntityTask_Write(game::simulation::CEntityTask *self, msvc6::OStream *stream);
 
 #endif

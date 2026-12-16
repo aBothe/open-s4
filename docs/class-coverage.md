@@ -114,7 +114,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CEffects | 5D6F60 | not declared |  | 0 |
 | CEndStatistic | 5D70BC | covered (declared, hooked) | game/CEndStatistic.hpp | 11 |
 | CEntityEvent | 5C2524 | declared only | game/CEntityEvent.hpp | 0 |
-| CEntityTask | 5C3018 | covered (declared, hooked) | game/CEntityTask.hpp | 1 |
+| CEntityTask | 5C3018 | covered (declared, hooked) | game/CEntityTask.hpp | 2 |
 | CErrorMessages | 5DC0E8 | not declared |  | 0 |
 | CEvn_Logic | 5DC46C | declared only | engine/IEventEngine.hpp | 0 |
 | CExtendedMenuInfo | 5D74A4 | covered (declared, hooked) | game/info/CExtendedMenuInfo.hpp | 2 |

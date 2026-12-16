@@ -36,3 +36,38 @@ void CC_CDECL S4R_CEntityTask_Copy(void *dst, const void *src)
     d->forward = s->forward;
     d->vtbl = const_cast<void *>(VTBL_ENTITYTASK);
 }
+
+/* 0x408740 (thiscall, one stack argument: the stream): the base record of the task, written first; not rebuilt */
+#define CENTITYTASK_BASE_WRITE_ADDR 0x00408740u
+
+/* 0x472E00 (thiscall, ret 4): the base record (0x408740), then ' ' 1 ' ', then the fields, each as ' ' value ' ':
+   type, entity, dir, duration, frames, trigger (ints; dir, duration and frames are signed bytes), x and y (signed
+   shorts), gfxJob, word10, word12 (uint16), visible and forward (the bool overload, the low byte of the value). */
+void game::simulation::CEntityTask::Write(msvc6::OStream &stream)
+{
+    ((void (CC_THISCALL *)(void *, msvc6::OStream *))(uintptr_t)CENTITYTASK_BASE_WRITE_ADDR)(this, &stream);
+
+    stream << ' ' << 1u << ' ';
+    stream << ' ' << static_cast<int>(type) << ' ';
+    stream << ' ' << static_cast<int>(entity) << ' ';
+    stream << ' ' << static_cast<int>(static_cast<int8_t>(dir)) << ' ';
+    stream << ' ' << static_cast<int>(static_cast<int8_t>(duration)) << ' ';
+    stream << ' ' << static_cast<int>(static_cast<int8_t>(frames)) << ' ';
+    stream << ' ' << static_cast<int>(trigger) << ' ';
+    stream << ' ' << static_cast<short>(x) << ' ';
+    stream << ' ' << static_cast<short>(y) << ' ';
+    stream << ' ' << static_cast<uint16_t>(gfxJob) << ' ';
+    stream << ' ' << static_cast<uint16_t>(word10) << ' ';
+    stream << ' ' << static_cast<uint16_t>(word12) << ' ';
+    stream.OutBoolByte(visible);
+    stream << ' ';
+    stream.OutBoolByte(forward);
+    stream << ' ';
+}
+
+/* the hook thunk: the callee pops its stream argument (ret 4) */
+void CC_THISCALL S4R_CEntityTask_Write(game::simulation::CEntityTask *self, msvc6::OStream *stream)
+{
+    self->Write(*stream);
+    S4R_NO_TAIL_JUMP();
+}

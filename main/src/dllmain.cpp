@@ -1314,6 +1314,7 @@ static const hooks::Hook kHooks[] = {
     {0x0046C610, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CFerrySearch_Find, "CFerrySearch::Find"},
     {0x00452E80, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CEventHelper_Take, "CEventHelper::Take"},
     {0x00413E30, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CEntityTask_Copy, "CEntityTask::Copy"},
+    {0x00472E00, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CEntityTask_Write, "CEntityTask::Write"},
     {0x004095F0, {0x8B, 0x41, 0x04, 0x8B, 0x15}, (void *)S4R_PersistenceRegistry_LowerBound, "PersistenceRegistry::LowerBound", true},
     {0x004088D0, {0x83, 0xEC, 0x08, 0x8D, 0x44}, (void *)S4R_PersistenceRegistry_ReadObject, "PersistenceRegistry::ReadObject"},
     {0x00470C70, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_ObjectBase_RegisterForLogicUpdate, "ObjectBase::RegisterForLogicUpdate"},
