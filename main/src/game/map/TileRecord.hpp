@@ -3,16 +3,19 @@
    at 0x681DFC and 0x9A4124); the tiles of a 16x16 block form doubly linked chains (heads at 0x83DC2C). The names owner, sector
    and ecoSector are the ones of the game's trace text in CWalking::GoalCheck (0x523C90). Namespace game::map.
 
-   Only CTiles (TilesAndLinks.cpp of the original, not rebuilt) writes the records; the rebuild reads them:
+   The rebuild only reads the records. They are written by the original's tiling code at 0x51E500-0x522D30: the start of
+   that range is CTiles in TilesAndLinks.cpp (by its trace texts), the source file of the rest is not known. All stores found
+   by a scan of the exe for the table address are in that range (a store through a pointer handed to another function
+   would not show up). The main ones:
      0x51E710, 0x51E790, 0x51E920  the free list: rebuild it, take a record, free a record (a free record has all flags set and
                                    keeps the ids of its free-list neighbours at +4 and +8)
      0x51E880, 0x51E8D0            a new tile from flags and position; a new tile as a copy of another one
      0x51E5A0, 0x51E650            link a tile into the chain of its block, unlink it
      0x5200B0, 0x520E60            flags, cell count and position while tiles are built and split
      0x5227C0, 0x522B40            flags and cell count when a cell leaves its tile
-     0x522490, 0x522B40            the sector
-     0x5223B0                      the eco sector
-     0x51EDF0, 0x51F100            the pointer to the link list */
+     0x522490, 0x522B40, 0x521164  the sector
+     0x5223B0, 0x5216A9, 0x52176B  the eco sector
+     0x51EDF0, 0x51F100, 0x520CA2, 0x520D0B  the pointer to the link list */
 #ifndef S4R_GAME_MAP_TILERECORD_HPP
 #define S4R_GAME_MAP_TILERECORD_HPP
 
