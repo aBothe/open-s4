@@ -195,6 +195,24 @@ void game::simulation::CVehicle::ClearField14Bit2000()
     field14 &= ~0x2000;
 }
 
+/* 0x47A0E0 (thiscall, two stack arguments: the value first, then the id; ret 8): appends a node to the list it is called on
+   (the id is the word +8 of the node). Not rebuilt; called by address. */
+#define FUN_0047A0E0_AppendNode ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0047A0E0)
+
+/* 0x46AA20 (see CVehicle.hpp): the list at +0x98 gets a node with the object's id and the argument */
+void game::simulation::CVehicle::AppendOwnIdNode(uint32_t arg)
+{
+    void *list = reinterpret_cast<uint8_t *>(this) + VEHICLE_OFF_LIST;
+    FUN_0047A0E0_AppendNode(list, arg, static_cast<uint32_t>(id));
+}
+
+/* 0x46AA60 (see CVehicle.hpp): the list at +0x98 gets the argument through its slot-20 notification */
+void game::simulation::CVehicle::NotifyListSlot20(uint32_t arg)
+{
+    void *list = reinterpret_cast<uint8_t *>(this) + VEHICLE_OFF_LIST;
+    NotifyObjectIdsSlot20(list, arg);
+}
+
 /* 0x46AA90 (see CVehicle.hpp): ORs the low word of the argument into the word at +0x6E; the result is that word */
 unsigned game::simulation::CVehicle::SetFlags6E(unsigned bits)
 {
@@ -461,6 +479,18 @@ void CC_THISCALL S4R_CVehicle_SetField14Bit2000(game::simulation::CVehicle *self
 void CC_THISCALL S4R_CVehicle_ClearField14Bit2000(game::simulation::CVehicle *self)
 {
     self->ClearField14Bit2000();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CVehicle_AppendOwnIdNode(game::simulation::CVehicle *self, uint32_t arg)
+{
+    self->AppendOwnIdNode(arg);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CVehicle_NotifyListSlot20(game::simulation::CVehicle *self, uint32_t arg)
+{
+    self->NotifyListSlot20(arg);
     S4R_NO_TAIL_JUMP();
 }
 

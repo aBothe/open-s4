@@ -75,6 +75,13 @@ public:
     /* 0x4637D0 (thiscall; ret 0; virtual slot 44 of CVehicle): clears bit 0x2000 of field14 (+0x14). The name is a guess. */
     void ClearField14Bit2000();
 
+    /* 0x46AA20 (thiscall, one argument; ret 4): virtual slot 41 of CVehicle (CCart shares it). Appends a node to the list at +0x98
+       through 0x47A0E0 (not rebuilt, called by address) with the object's id (+0x08) and the argument. The name is a guess. */
+    void AppendOwnIdNode(uint32_t arg);
+    /* 0x46AA60 (thiscall, one argument; ret 4): virtual slot 42 of CVehicle (CCart shares it). The list at +0x98 gets the
+       argument through NotifyObjectIdsSlot20 (0x47A240, rebuilt). The name is a guess. */
+    void NotifyListSlot20(uint32_t arg);
+
     /* 0x46A0E0 (thiscall; ret 4): turns the heading (+0x44) toward the argument. A zero difference clears the distance
        (+0x65) and returns 0. Otherwise the heading is set to the low byte of the argument, the turn direction (clockwise
        when the difference is 1..3, or below -3) moves the stepped value of the table at 0x5CA84C by one in the 16-step
@@ -146,6 +153,8 @@ void CC_THISCALL S4R_CVehicle_Write(game::simulation::CVehicle *self, msvc6::OSt
 unsigned CC_THISCALL S4R_CVehicle_GetFlags6E(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_SetField14Bit2000(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_ClearField14Bit2000(game::simulation::CVehicle *self);
+void CC_THISCALL S4R_CVehicle_AppendOwnIdNode(game::simulation::CVehicle *self, uint32_t arg);
+void CC_THISCALL S4R_CVehicle_NotifyListSlot20(game::simulation::CVehicle *self, uint32_t arg);
 unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, unsigned bits);
 unsigned CC_THISCALL S4R_CVehicle_ClearFlags6E(game::simulation::CVehicle *self, unsigned bits);
 bool CC_THISCALL S4R_CVehicle_TestKindAndFlag2000000(game::simulation::CVehicle *self);
