@@ -1810,6 +1810,8 @@ static const hooks::Hook kHooks[] = {
     {0x004699D0, {0xF7, 0x41, 0x14, 0x00, 0x00}, (void *)S4R_CVehicle_RegisterIfFlag25, "game::simulation::CVehicle::RegisterIfFlag25 (slot 19)"},
     {0x00469AF0, {0x53, 0x56, 0x8B, 0xF1, 0x33}, (void *)S4R_CVehicle_RelinkRoleAndNotify, "game::simulation::CVehicle::RelinkRoleAndNotify (slot 40)"},
     {0x00469230, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CVehicle_DeletingDestructor, "game::simulation::CVehicle::DeletingDestructor (slot 2)"},
+    {0x00469980, {0x56, 0x8B, 0xF1, 0xE8, 0xB8}, (void *)S4R_CVehicle_SetTypeRecordAndRegister, "game::simulation::CVehicle::SetTypeRecordAndRegister (slot 3)"},
+    {0x0046A1C0, {0x56, 0x8B, 0xF1, 0xE8, 0x58}, (void *)S4R_CVehicle_LogicUpdate, "game::simulation::CVehicle::LogicUpdate (slot 25)"},
     {0x0041B4D0, {0x8B, 0x44, 0x24, 0x08, 0x83}, (void *)S4R_LoadObjectByKind, "game::persistence::LoadObjectByKind (0x41B4D0)", true},
     {0x0041A790, {0x6A, 0xFF, 0x68, 0xA8, 0x1F},(void *)S4R_ReleaseTaskLists, "game::simulation::ReleaseTaskLists (0x41A790)"},
     {0x0041BB60, {0x33, 0xC0, 0x8A, 0x41, 0x20}, (void *)S4R_VisitEntriesSlot20, "game::simulation::VisitEntriesSlot20 (0x41BB60)"},

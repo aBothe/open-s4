@@ -128,6 +128,16 @@ public:
     /* 0x469230, slot 2 (the name is a guess): the deleting destructor. The base destructor (0x469250, not rebuilt) runs
        on this; with bit 0 of the one argument the object is freed (0x5AFEF6). Returns this; ret 4. */
     game::simulation::CVehicle *DeletingDestructor(unsigned flags);
+    /* 0x469980, slot 3 (the name is a guess): clears the flag bits 9 and 10 (ObjectBase::ClearFlagBits9And10), sets typeData
+       to the 92-byte record at 0x7320C8 + 92 * (word0C + 6 * (byte20 & 0xF)), calls the virtual slot 19 (RegisterIfFlag25),
+       and for the kind 2 registers the packed position with CShipSearch::RegisterAndMark (0x526CF0). No arguments; ret 0. */
+    void SetTypeRecordAndRegister();
+    /* 0x46A1C0, slot 25 (the game's trace calls it LogicUpdate): the motion (AdvanceMotion) runs first. With bit 24 of field14,
+       the vehicle is either re-registered for the logic update (0x470C70, with 0x10) while its word +0x78 is below +0x7A, or
+       it is complete: the debug report "Vehicle %u is complete done" and the virtual slot 40 (RelinkRoleAndNotify) follow.
+       Without bit 24, the bytes +0x64 = 8, +0x65 = 0 and +0x45 = 0 are set, the event is converted (ConvertEventIntoGoal) and
+       the virtual slot 47 or slot 36 runs, by the global bool 0x731EF4. No arguments; ret 0. */
+    void LogicUpdate();
 
     /* 0x46A0E0 (thiscall; ret 4): turns the heading (+0x44) toward the argument. A zero difference clears the distance
        (+0x65) and returns 0. Otherwise the heading is set to the low byte of the argument, the turn direction (clockwise
@@ -217,6 +227,8 @@ void CC_THISCALL S4R_CVehicle_NoOpSlot34(game::simulation::CVehicle *self, uint3
 void CC_THISCALL S4R_CVehicle_RegisterIfFlag25(game::simulation::CVehicle *self);
 void CC_THISCALL S4R_CVehicle_RelinkRoleAndNotify(game::simulation::CVehicle *self);
 game::simulation::CVehicle *CC_THISCALL S4R_CVehicle_DeletingDestructor(game::simulation::CVehicle *self, unsigned flags);
+void CC_THISCALL S4R_CVehicle_SetTypeRecordAndRegister(game::simulation::CVehicle *self);
+void CC_THISCALL S4R_CVehicle_LogicUpdate(game::simulation::CVehicle *self);
 unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, unsigned bits);
 unsigned CC_THISCALL S4R_CVehicle_ClearFlags6E(game::simulation::CVehicle *self, unsigned bits);
 bool CC_THISCALL S4R_CVehicle_TestKindAndFlag2000000(game::simulation::CVehicle *self);

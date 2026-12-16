@@ -303,6 +303,56 @@ game::simulation::CVehicle *game::simulation::CVehicle::DeletingDestructor(unsig
     return this;
 }
 
+/* 0x469980 (see CVehicle.hpp): slot 3, the type record and the registration */
+void game::simulation::CVehicle::SetTypeRecordAndRegister()
+{
+    ObjectBase::ClearFlagBits9And10();
+
+    /* the record index: word0C + 6 * (byte20 & 0xF), 92 bytes per record in the table at 0x7320C8 */
+    const uint32_t index = static_cast<uint32_t>(this->word0C) + 6u * (static_cast<uint32_t>(this->byte20) & 0xFu);
+    this->typeData = reinterpret_cast<void *>(0x007320C8 + 92u * index);
+
+    ((void (CC_THISCALL *)(void *))VFUNC(this, 19))(this);
+
+    /* kind 2 (byte +0xA) is registered with the ship search at the packed position */
+    if (*(reinterpret_cast<const uint8_t *>(this) + 0xA) == 2) {
+        const uint32_t packed = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x18);
+        ((int (CC_CDECL *)(uint32_t))0x00526CF0)(packed);
+    }
+}
+
+/* 0x46A1C0 (see CVehicle.hpp): virtual slot 25, the logic update of the vehicle */
+void game::simulation::CVehicle::LogicUpdate()
+{
+    AdvanceMotion();
+
+    uint8_t *raw = reinterpret_cast<uint8_t *>(this);
+    if ((*reinterpret_cast<uint32_t *>(raw + 0x14) & 0x1000000u) == 0) {
+        raw[0x64] = 8;
+        raw[0x65] = 0;
+        raw[0x45] = 0;
+        *reinterpret_cast<uint8_t *>(0x00731EF4) = 0;
+        ConvertEventIntoGoal();
+        if (*reinterpret_cast<uint8_t *>(0x00731EF4) != 0)
+            ((void (CC_THISCALL *)(void *))VFUNC(this, 47))(this);
+        else
+            ((void (CC_THISCALL *)(void *))VFUNC(this, 36))(this);
+        return;
+    }
+
+    const uint16_t word78 = *reinterpret_cast<uint16_t *>(raw + 0x78);
+    const uint16_t word7A = *reinterpret_cast<uint16_t *>(raw + 0x7A);
+    if (word78 < word7A) {
+        RegisterForLogicUpdate(0x10);
+        return;
+    }
+
+    /* the vehicle is complete: the debug report, then the virtual slot 40 */
+    ((void (CC_CDECL *)(const char *, uint32_t))0x004F69B0)(
+        reinterpret_cast<const char *>(0x0062C3A0), static_cast<uint32_t>(this->id));
+    ((void (CC_THISCALL *)(void *))VFUNC(this, 40))(this);
+}
+
 /* 0x469AF0 (see CVehicle.hpp): virtual slot 40. The vehicle leaves its bucket of the table at 0x731EF8 and joins the bucket
    again with the flags 0x2030100 and the type data's dword at +0x28; the bucket counters (6-byte records at 0x731F16: a
    count that drops to zero and a count that rises) change with it. It is re-registered (0x526010), the virtual slot 47 is
@@ -772,6 +822,18 @@ game::simulation::CVehicle *CC_THISCALL S4R_CVehicle_DeletingDestructor(game::si
     game::simulation::CVehicle *r = self->DeletingDestructor(flags);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+void CC_THISCALL S4R_CVehicle_SetTypeRecordAndRegister(game::simulation::CVehicle *self)
+{
+    self->SetTypeRecordAndRegister();
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CVehicle_LogicUpdate(game::simulation::CVehicle *self)
+{
+    self->LogicUpdate();
+    S4R_NO_TAIL_JUMP();
 }
 
 unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, unsigned bits)
