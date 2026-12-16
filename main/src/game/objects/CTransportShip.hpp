@@ -6,11 +6,11 @@
 #define S4R_CTRANSPORTSHIP_HPP
 
 #include "msvc6.h"
-#include "game/objects/CVehicle.hpp"
+#include "game/objects/CShip.hpp"
 
 namespace game::simulation {
 
-class CTransportShip : public CVehicle {
+class CTransportShip : public CShip {
 public:
     /* 0x468E20 (thiscall, no arguments; ret 0): virtual slot 5 of CTransportShip 0x5CA698. Calls the ship step 0x467600 with this,
        then, when the state word at +0x14 has mask 0x400 set, stores the low byte of HealthFrame() at 0x732CAC. Returns 0x732C98
