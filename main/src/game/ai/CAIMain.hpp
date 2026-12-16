@@ -11,6 +11,7 @@
 #include "msvc6.h"
 #include "game/ai/agents/CAIScheduler.hpp"
 #include "game/ai/agents/CAIAgentEvaluation.hpp"
+#include "game/map/MapPosition.hpp"
 
 namespace io::stream {
 class CMemStream;
@@ -38,7 +39,7 @@ public:
     bool HasPlayer(int player);                      /* 0x50B0C0 (slot 10): active and the player has an AI object */
     bool IsActive();                                 /* 0x50AF30 (slot 4): the active flag at +4 */
     void CreatePlayer(int player, io::stream::CMemStream *arg);        /* 0x50AF80 (creator, not a slot): makes the object of a player (arg: the load stream or 0) */
-    void Event(int type, int a, int b, int c);       /* slot 11 (0x50B0F0, rebuilt): the event call of the GUI and the eco sectors */
+    void Event(int type, game::map::MapPosition a, int b, int c);       /* slot 11 (0x50B0F0, rebuilt): the event call of the GUI and the eco sectors */
     /* slot 12 (0x50B3C0, ret 4): forwards word 11 (+0x2C) of the record of player p to 0x5096A0 (cdecl, player and value).
      * The record is the dword at 0x805F50 + p * 0x17C (AIConstants.hpp). Static: it does not use this. */
     static void ForwardPlayerRecordField(int player);
@@ -53,6 +54,8 @@ public:
     /* 0x50E9A0 (cdecl, four arguments: x, y, from, to; ret 0): the event 2 move of the cell weights (the body is in CAIMain.cpp,
      * with TransferCellWeight's comment). Static: it does not use this. */
     static void TransferCellWeight(int x, int y, int from, int to);
+    /* 0x50E900 (cdecl, ret 0): the cell update of (cellX, cellY) and its 3 x 3 block; the fallback of TransferCellWeight. Static. */
+    static void UpdateCellNeighbourhood(int cellX, int cellY);
     /* slot 13 (0x50B3F0, ret 4): the static object of a kind code: kind 0x1D gives 0x7D8FA8, 0x20 gives 0x7D8F98, 0x34 gives
      * 0x7D8968, 0x35 gives 0x7D8FC8, 0x36 gives 0x7D8FB8, every other kind gives null. Static. */
     static void *GlobalForKind(int kind);
@@ -108,6 +111,7 @@ void CC_THISCALL S4R_CAIMain_NoOpSlot14(game::ai::CAIMain *self, int arg);      
 void CC_CDECL S4R_CAIMain_AddToPlayerCounter(uint32_t player, uint32_t value);            /* 0x5096A0 (ret 0) */
 void CC_CDECL S4R_CAIMain_SubtractFromPlayerCounter(uint32_t player, uint32_t value);     /* 0x5096C0 (ret 0) */
 void CC_CDECL S4R_CAIMain_TransferCellWeight(int x, int y, int from, int to);            /* 0x50E9A0 (ret 0) */
+void CC_CDECL S4R_CAIMain_UpdateCellNeighbourhood(int cellX, int cellY);                      /* 0x50E900 (ret 0) */
 void CC_STDCALL S4R_CAIMain_Load(game::ai::CAIMain *self, io::stream::CMemStream *stream);                  /* 0x50B240 (slot 0, ret 8; CAIMain_Save.cpp) */
 void CC_STDCALL S4R_CAIMain_Save(game::ai::CAIMain *self, io::stream::CMemStream *stream);                  /* 0x50B320 (slot 1, ret 8; CAIMain_Save.cpp) */
 

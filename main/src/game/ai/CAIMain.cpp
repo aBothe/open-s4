@@ -212,7 +212,8 @@ bool CAIMain::HasPlayer(int player)
    The player a (a call on players[a] when a is 1..8 and the object exists) and the broadcast (every player 1..count with
    count = 0x7D207C, its object's call) call the AI player's event 0x50C520 (thiscall, ret 0x10: type, a, b, c). Bug of the
    original kept: types 0, 1 and 12 are only traced, they never reach a player (see BUGS.md). */
-#define FUN_0050E900_CellFallback ((void (CC_CDECL *)(int, int))0x0050E900)  /* ret 0: (cell x, cell y); not rebuilt yet */
+#define FUN_0050E390_Cell ((void (CC_CDECL *)(int, int))0x0050E390)  /* ret 0: (cell x, cell y); not rebuilt yet */
+#define FUN_0050E430_Cell ((void (CC_CDECL *)(int, int))0x0050E430)  /* ret 0: (cell x, cell y); not rebuilt yet */
 #define FUN_00515490_Event  ((void (CC_CDECL *)(int))0x00515490)                   /* ret 0: (b) */
 #define FUN_0050EAC0_Event  ((void (CC_CDECL *)(int, int, int))0x0050EAC0)        /* ret 0: (a, b, flag) */
 #define FUN_0050C520_PlayerEvent ((void (CC_THISCALL *)(void *, int, int, int, int))0x0050C520) /* ret 0x10: the player's object */
@@ -262,7 +263,7 @@ void CAIMain::TransferCellWeight(int x, int y, int from, int to)
 
     game::map::MapSector *own = game::map::MapSector::At(cellX, cellY);
     if (CellLayerWord(own, fromLayer, 0) < fromAmount) {
-        FUN_0050E900_CellFallback(static_cast<int>(cellX), static_cast<int>(cellY));
+        UpdateCellNeighbourhood(static_cast<int>(cellX), static_cast<int>(cellY));
         return;
     }
     CellLayerWord(own, fromLayer, 0) = static_cast<uint16_t>(CellLayerWord(own, fromLayer, 0) - fromAmount);
@@ -284,10 +285,34 @@ void CAIMain::TransferCellWeight(int x, int y, int from, int to)
         }
     }
     if (!allEnough)
-        FUN_0050E900_CellFallback(static_cast<int>(cellX), static_cast<int>(cellY));
+        UpdateCellNeighbourhood(static_cast<int>(cellX), static_cast<int>(cellY));
 }
 
-void CAIMain::Event(int type, int a, int b, int c)
+/* 0x50E900 (cdecl, two arguments, ret 0): the update of the cell (x, y) and of its 3 x 3 block, the fallback of TransferCellWeight.
+ * The centre cell goes through 0x50E390 (once); then the column x with the rows y - 1, y, y + 1, the column x - 1 when x > 0, and the
+ * column x + 1 when x < 63. The columns are clipped to the 64-wide grid, the rows are not. 0x50E390 and 0x50E430 stay original: their
+ * role is not known yet. Static: it does not use this. */
+void CAIMain::UpdateCellNeighbourhood(int cellX, int cellY)
+{
+    const int lastColumn = 0x3F;   /* the last column of the 64-wide grid of the cells (the original compares with 0x3F) */
+
+    FUN_0050E390_Cell(cellX, cellY);
+    FUN_0050E430_Cell(cellX, cellY - 1);
+    FUN_0050E430_Cell(cellX, cellY);
+    FUN_0050E430_Cell(cellX, cellY + 1);
+    if (cellX > 0) {
+        FUN_0050E430_Cell(cellX - 1, cellY - 1);
+        FUN_0050E430_Cell(cellX - 1, cellY);
+        FUN_0050E430_Cell(cellX - 1, cellY + 1);
+    }
+    if (cellX < lastColumn) {
+        FUN_0050E430_Cell(cellX + 1, cellY - 1);
+        FUN_0050E430_Cell(cellX + 1, cellY);
+        FUN_0050E430_Cell(cellX + 1, cellY + 1);
+    }
+}
+
+void CAIMain::Event(int type, game::map::MapPosition a, int b, int c)
 {
     if (util::STraceEntry *e = util::CTraceRing::Instance().Next()) {
         e->format = (const char *)0x0065F050;   /* 'CAIMain::PostAIEvent(): type %i, data %i, %i, %i' */
@@ -300,7 +325,7 @@ void CAIMain::Event(int type, int a, int b, int c)
     case 0: case 1: case 12:
         return;
     case 2:
-        TransferCellWeight(a & 0xFFFF, a >> 16, b, c);
+        TransferCellWeight(a.X(), a.Y(), b, c);
         return;
     case 3: case 19:
         FUN_00515490_Event(b);
@@ -429,6 +454,12 @@ void CAIMain::SubtractFromPlayerCounter(uint32_t player, uint32_t value)
 void CC_CDECL S4R_CAIMain_SubtractFromPlayerCounter(uint32_t player, uint32_t value)
 {
     CAIMain::SubtractFromPlayerCounter(player, value);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
+}
+
+void CC_CDECL S4R_CAIMain_UpdateCellNeighbourhood(int cellX, int cellY)
+{
+    CAIMain::UpdateCellNeighbourhood(cellX, cellY);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0 here (no tail jump to the static body) */
 }
 
