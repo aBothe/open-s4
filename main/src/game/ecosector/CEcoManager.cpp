@@ -11,6 +11,7 @@
 #include "game/ecosector/CEcoManager.hpp"
 #include "game/ecosector/CEcoTreeNode.hpp"
 #include "game/CGameClock.hpp"
+#include "game/map/MapPosition.hpp"
 
 using game::ecosector::CEcoManager;
 
@@ -238,6 +239,31 @@ uint32_t CEcoManager::SetWord20OfIndexedEntry(int32_t value)
         const_cast<uint8_t *>(IndexedEntry()), 1, value - static_cast<int32_t>(current));
 }
 
+/* 0x4F8720 (slot 11, ret 0xC): push ebx; mov ebx, [esp + 0x10] (the packed position pos); the sector is BlockY * 64 + BlockX of pos,
+   the head id is the word at +8 of its 20-byte record; for each id the object is table[id]: a null object or a byte +0x0A other than 8
+   stops the walk (the original reads [object + 0x4C] there, a fault that no observed run reaches). The visitor's vtable slot 10 (+0x28)
+   is called with the vtable as this and (visitor, arg2, pos, word +0x0C, dword +0x4C); a nonzero result returns the id. The word at
+   +0x1E is the next id. Returns 0 when the chain ends. */
+uint32_t CEcoManager::FindObjectInSector(void *visitor, int32_t arg2, int32_t pos)
+{
+    const game::map::MapPosition position(pos);
+    const uint32_t sector = static_cast<uint32_t>(position.BlockY() * 64 + position.BlockX());
+    uint32_t id = *reinterpret_cast<const uint16_t *>(kSectorChainRecords + 20 * sector + kSectorChainHeadOffset);
+    while (id != 0) {
+        const uint8_t *obj = reinterpret_cast<const uint8_t *const *>(kObjectTable)[id];
+        if (obj == nullptr || obj[0xA] != 8)
+            return 0;
+        void *const vtable = *reinterpret_cast<void *const *>(visitor);
+        const uint8_t found = reinterpret_cast<uint8_t (CC_THISCALL *)(void *, void *, int32_t, int32_t, uint32_t, uint32_t)>(
+            reinterpret_cast<void *const *>(vtable)[kVisitorSlot])(
+            vtable, visitor, arg2, pos, *reinterpret_cast<const uint16_t *>(obj + 0x0C), *reinterpret_cast<const uint32_t *>(obj + 0x4C));
+        if (found != 0)
+            return id;
+        id = *reinterpret_cast<const uint16_t *>(obj + 0x1E);
+    }
+    return 0;
+}
+
 int32_t CEcoManager::Field4Of(const CEcoEntry *entry)
 {
     return entry->field4;
@@ -412,6 +438,12 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot80(CEcoManager *self, int32_t value)
 uint32_t CC_THISCALL S4R_CEcoManager_Slot78(CEcoManager *self, int32_t value)
 {
     return self->SetWord20OfIndexedEntry(value);
+}
+
+/* 0x4F8720 (slot 11) */
+uint32_t CC_THISCALL S4R_CEcoManager_Slot11(CEcoManager *self, void *visitor, int32_t arg2, int32_t pos)
+{
+    return CEcoManager::FindObjectInSector(visitor, arg2, pos);
 }
 
 int32_t CC_THISCALL S4R_CEcoManager_Slot73(CEcoManager *, uint32_t)
