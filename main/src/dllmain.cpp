@@ -214,6 +214,7 @@
 #include "game/info/CTransportpriorityInfo.hpp"
 #include "game/info/CVehicleInfo.hpp"
 #include "game/info/CVehicleLoadInfo.hpp"
+#include "game/info/CVehicleInfoMgr.hpp"
 #include "game/info/CVehicleProductionInfo.hpp"
 #include "game/info/CWeaponSideBarInfo.hpp"
 #include "game/info/CAddSoldierSideBarInfo.hpp"
@@ -1927,6 +1928,7 @@ static const hooks::Hook kHooks[] = {
     {0x00468930, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CTransportShip_DispatchPendingTasks, "game::simulation::CTransportShip::DispatchPendingTasks"},
     {0x00469610, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CVehicle_Write, "game::simulation::CVehicle::Write"},
     {0x0046FE90, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CManakopter_TakeDamage, "game::simulation::CManakopter::TakeDamage (slot 8)"},
+    {0x0046F830, {0xA1, 0x50, 0xC6, 0x62, 0x00}, (void *)S4R_CManakopter_TypeId, "game::simulation::CManakopter::TypeId (slot 0)"},
     {0x00461220, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CCart_TakeDamage, "game::simulation::CCart::TakeDamage (slot 8)"},
     {0x00460DF0, {0x56, 0x8B, 0xF1, 0xE8, 0x38}, (void *)S4R_CCart_Step, "game::simulation::CCart::Step (slot 36)"},
     {0x00460C30, {0xA0, 0x02, 0x4C, 0x79, 0x00}, (void *)S4R_CCart_StepAndDraw, "game::simulation::CCart::StepAndDraw (0x460C30)"},
@@ -2089,6 +2091,8 @@ static const hooks::Hook kHooks[] = {
     /* CVehicleLoadInfo (game/info/CVehicleLoadInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A9050) and the slot-1 size function */
     {0x004A9060, {0xC7, 0x05, 0x94, 0x42, 0x79}, (void *)S4R_CVehicleLoadInfo_Construct, "game::info::CVehicleLoadInfo::Construct"},
     {0x004A9080, {0xB8, 0x04, 0x01, 0x00, 0x00}, (void *)S4R_CVehicleLoadInfo_GetSize, "game::info::CVehicleLoadInfo::GetSize"},
+    /* CVehicleInfoMgr (game/info/CVehicleInfoMgr.cpp): the init, slot 0 of its vtable 0x5CB158 */
+    {0x0046C790, {0x8A, 0x44, 0x24, 0x04, 0x55}, (void *)S4R_CVehicleInfoMgr_Init, "game::info::CVehicleInfoMgr::Init"},
     /* CVehicleProductionInfo (game/info/CVehicleProductionInfo.cpp): the constructor (its CRT static initializer thunk is 0x004A8F50) and the slot-1 size function */
     {0x004A8F60, {0xC7, 0x05, 0x9C, 0x46, 0x79}, (void *)S4R_CVehicleProductionInfo_Construct, "game::info::CVehicleProductionInfo::Construct"},
     {0x004A8F80, {0xB8, 0x28, 0x00, 0x00, 0x00}, (void *)S4R_CVehicleProductionInfo_GetSize, "game::info::CVehicleProductionInfo::GetSize"},

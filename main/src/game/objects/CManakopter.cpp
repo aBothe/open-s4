@@ -27,6 +27,20 @@ void CManakopter::TakeDamage(int amount)
     }
 }
 
+/* 0x46F830 (no arguments; ret): virtual slot 0 of CManakopter. Returns the dword at 0x0062C650, which the game sets at start-up
+   (it reads 0xFFFFFFFF until then). The global is not named yet, so the method is named after the slot's result. */
+uint32_t CManakopter::TypeId()
+{
+    return *reinterpret_cast<const uint32_t *>(static_cast<uintptr_t>(0x0062C650u));
+}
+
+}
+
+CC_THISCALL uint32_t S4R_CManakopter_TypeId(game::simulation::CManakopter *self)
+{
+    auto result = self->TypeId();
+    S4R_NO_TAIL_JUMP();
+    return result;
 }
 
 void CC_THISCALL S4R_CManakopter_TakeDamage(game::simulation::CManakopter *self, int amount)

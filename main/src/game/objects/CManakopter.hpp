@@ -13,11 +13,15 @@ class CManakopter : public ObjectBase {
 public:
     /* 0x46FE90 (thiscall, one argument: the amount of the hit; ret 4): virtual slot 8 of CManakopter 0x5CBBE4. */
     void TakeDamage(int amount);
+
+    /* 0x46F830 (no arguments; ret): virtual slot 0 of CManakopter. Returns the dword at 0x0062C650 (set by the game at start-up). */
+    uint32_t TypeId();
 };
 
 }
 
-/* the hook entry (thiscall; ret 4) */
+/* the hook entries (thiscall; ret 0 and ret 4) */
+CC_THISCALL uint32_t S4R_CManakopter_TypeId(game::simulation::CManakopter *self);
 void CC_THISCALL S4R_CManakopter_TakeDamage(game::simulation::CManakopter *self, int amount);
 
 #endif

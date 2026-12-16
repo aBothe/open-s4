@@ -162,7 +162,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CLogicRingBuffer | 5DC3F0 | not declared |  | 0 |
 | CLookoutTowerRole | 5C4C20 | covered (declared, hooked) | game/roles/buildings/CLookoutTowerRole.hpp | 15 |
 | CMagicSpellSideBarInfo | 5D74B0 | covered (declared, hooked) | game/info/CMagicSpellSideBarInfo.hpp | 2 |
-| CManakopter | 5CBBE4 | covered (declared, hooked) | game/objects/CManakopter.hpp | 1 |
+| CManakopter | 5CBBE4 | covered (declared, hooked) | game/objects/CManakopter.hpp | 2 |
 | CManakopterHallRole | 5C5A6C | covered (declared, hooked) | game/roles/buildings/CManakopterHallRole.hpp | 9 |
 | CMapCheck | 5E894C | not declared |  | 0 |
 | CMapFile | 5C1B40 | covered (declared, hooked) | io/CMapFile.hpp | 6 |
@@ -294,7 +294,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CUserLogoChunk | 5D9914 | not declared |  | 0 |
 | CVehicle | 5CA9AC | covered (declared, hooked) | game/objects/CVehicle.hpp | 41 |
 | CVehicleInfo | 5D7420 | covered (declared, hooked) | game/info/CVehicleInfo.hpp | 2 |
-| CVehicleInfoMgr | 5CB158 | not declared |  | 0 |
+| CVehicleInfoMgr | 5CB158 | covered (declared, hooked) | game/info/CVehicleInfoMgr.hpp | 1 |
 | CVehicleLoadInfo | 5D742C | covered (declared, hooked) | game/info/CVehicleLoadInfo.hpp | 2 |
 | CVehicleProductionInfo | 5D73FC | covered (declared, hooked) | game/info/CVehicleProductionInfo.hpp | 2 |
 | CVikingCatapult | 5C9F48 | not declared |  | 0 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 251, declared only 12, not declared 75, of 338 distinct names.
+Totals: covered 252, declared only 12, not declared 74, of 338 distinct names.
