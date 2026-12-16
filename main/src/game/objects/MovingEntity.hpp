@@ -36,6 +36,12 @@ public:
        ObjectBase::Save, then the frame, the byte +0x25, the words +0x26, +0x28, +0x2A, the dword +0x2C, the update slot +0x30,
        and the count and the elements of the events list (+0x34) */
     void WriteBase(msvc6::OStream &stream);
+    /* 0x470C70 (thiscall, one argument; ret 4): stores in logicUpdateSlot the result of 0x4767E0 on the object manager at
+       0xA32A2C, with the argument and the id. The callee is not rebuilt. */
+    void RegisterLogicUpdate(unsigned arg);
+    /* 0x470CA0 (thiscall; ret 0): gives the logicUpdateSlot back to the object manager (0x476940, not rebuilt), then sets
+       logicUpdateSlot to -1. */
+    void ReleaseLogicUpdate();
 
     uint8_t frame; /* +0x24: the animation frame of gfxJob (GetSettlerImage / GetAnimalImage) */
     uint8_t   byte25;     /* +0x25 */
@@ -88,5 +94,7 @@ void CC_THISCALL S4R_MovingEntity_NoOp4d(game::simulation::MovingEntity *self, i
 void CC_THISCALL S4R_MovingEntity_WalkTo(game::simulation::MovingEntity *self, int pos, int flags);
 void CC_THISCALL S4R_MovingEntity_Write(game::simulation::MovingEntity *self, msvc6::OStream *stream);
 void CC_THISCALL S4R_MovingEntity_WriteBase(game::simulation::MovingEntity *self, msvc6::OStream *stream);
+void CC_THISCALL S4R_MovingEntity_RegisterLogicUpdate(game::simulation::MovingEntity *self, unsigned arg);
+void CC_THISCALL S4R_MovingEntity_ReleaseLogicUpdate(game::simulation::MovingEntity *self);
 
 #endif
