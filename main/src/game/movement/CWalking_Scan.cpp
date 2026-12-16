@@ -56,15 +56,16 @@ static int &ScanDirection(CWalking *w)
     return *(int *)((uint8_t *)w + 0x0C);
 }
 
-/* the virtual slots of the walker (the subclasses override them): 5 CellFlagClear, 6 CellClosed, 7 RecordValue */
+/* the virtual slots of the walker (the subclasses override them): 5 CellFlagClear, 6 CellClosed, 7 RecordValue. Slots 5 and 6 return
+   a bool in al; the originals leave other bits in the rest of eax */
 static int SlotFlagClear(CWalking *w, int cell)
 {
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 5))(w, cell);
+    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 5))(w, cell) & 0xFF;
 }
 
 static int SlotClosed(CWalking *w, int cell)
 {
-    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 6))(w, cell);
+    return ((int (CC_THISCALL *)(void *, int))VFUNC(w, 6))(w, cell) & 0xFF;
 }
 
 static int SlotRecord(CWalking *w, int cell)
