@@ -47,6 +47,14 @@ public:
        not rebuilt) runs first; then the fields as ' ' 1 ' ' (the int at +0xA4) ' ', the mirror of ConstructForLoad
        (version 1, then the int). Its throw is not part of the write. */
     void Write(msvc6::OStream &stream);
+
+    /* 0x4674C0 (thiscall, one argument: ignored; ret 4; CShip vtable slot 37): an empty slot of the ship (the transport ship
+       shares the same slot function pattern in its own table; the name is a guess). */
+    void NoOp37(uint32_t arg);
+
+    /* 0x4674D0 (thiscall, no arguments; ret; CShip vtable slot 38): an empty slot of the ship, the bare return that sits
+       just before the deleting destructor 0x4674E0. The name is a guess. */
+    void NoOp38();
 };
 
 }
@@ -58,6 +66,8 @@ void CC_THISCALL S4R_CShip_StepTimerAndWalker(game::simulation::CShip *self);
 game::simulation::CShip *CC_THISCALL S4R_CShip_ConstructForLoad(game::simulation::CShip *self, msvc6::IStream *stream);
 void CC_THISCALL S4R_CShip_Write(game::simulation::CShip *self, msvc6::OStream *stream);
 void CC_THISCALL S4R_CShip_Dtor(game::simulation::CShip *self);
+void CC_THISCALL S4R_CShip_NoOp37(game::simulation::CShip *self, uint32_t arg);
+void CC_THISCALL S4R_CShip_NoOp38(game::simulation::CShip *self);
 /* 0x4674E0 (thiscall, one argument: the flags, bit 0 frees the object; ret 4): the deleting destructor */
 game::simulation::CShip *CC_THISCALL S4R_CShip_DeletingDtor(game::simulation::CShip *self, int flags);
 

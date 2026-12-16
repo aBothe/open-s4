@@ -10,10 +10,19 @@
 
 namespace game::simulation {
 
+/* 0x408740 (thiscall, one argument: the stream; ret 4): the stamp of the object; see ObjectBase.hpp. Slot 0 is called first. */
+void ObjectBase::WriteStamp(msvc6::OStream &stream)
+{
+    int value = ((int (CC_THISCALL *)(void *))VFUNC(this, 0))(this);
+    stream.OutSpace();
+    stream << (unsigned)value;   /* the import at 0x5C14E4 is operator<<(unsigned int), not the int overload */
+    stream.OutSpace();
+}
+
 /* 0x472720 (thiscall, one argument: the stream; ret 4): virtual slot 1 */
 void ObjectBase::Save(msvc6::OStream &stream)
 {
-    ((void (CC_THISCALL *)(void *, void *))0x00408740)(this, &stream);   /* the stamp: a space, slot 0's value, a space */
+    WriteStamp(stream);
 
     stream.OutSpace(); stream << (unsigned)(2); stream.OutSpace();         /* the record's version (2) */
     stream.OutSpace(); stream << (uint16_t)(id); stream.OutSpace();      /* +0x08 */
@@ -30,3 +39,9 @@ void ObjectBase::Save(msvc6::OStream &stream)
 
 /* the hook entry (thiscall, one argument) */
 void CC_THISCALL S4R_ObjectBase_Save(game::simulation::ObjectBase *self, void *stream) { self->Save(*(msvc6::OStream *)stream); }
+
+void CC_THISCALL S4R_ObjectBase_WriteStamp(game::simulation::ObjectBase *self, void *stream)
+{
+    self->WriteStamp(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}

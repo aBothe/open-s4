@@ -60,6 +60,10 @@ public:
     void ReleaseIdInManager();
 
     /* the virtual slots (ObjectBase_Slots.cpp); slot 1 is the object's Save, kept original, slot 5 a CRT thunk */
+    /* 0x408740 (thiscall, one argument: the stream; ret 4): the stamp of an object in a save: slot 0 (StampValue, through the
+       vtable), then a space, that value as an unsigned int (the import 0x5C14E4), and a space. The saves of other classes (the ecosector, the roles, CEntityTask)
+       call it on objects that are not ObjectBase too; it only uses the vtable. */
+    void WriteStamp(msvc6::OStream &stream);
     int StampValue();                                   /* 0x40C510, slot 0 */
     ObjectBase *ScalarDeleting(unsigned flags);         /* 0x472550, slot 2 */
     void Destruct();                                    /* 0x472570, the destructor body */
@@ -152,6 +156,7 @@ game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_Load(game::simulation::
 void CC_THISCALL S4R_ObjectBase_ReplaceAiMember(game::simulation::ObjectBase *self, game::ai::taskforce::CAITaskForceMember *value);
 void CC_THISCALL S4R_ObjectBase_ReleaseIdInManager(game::simulation::ObjectBase *self);
 int CC_THISCALL S4R_ObjectBase_StampValue(game::simulation::ObjectBase *self);
+void CC_THISCALL S4R_ObjectBase_WriteStamp(game::simulation::ObjectBase *self, void *stream);
 game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_ScalarDeleting(game::simulation::ObjectBase *self, unsigned flags);
 void CC_THISCALL S4R_ObjectBase_Destruct(game::simulation::ObjectBase *self);
 void CC_THISCALL S4R_ObjectBase_ClearFlagBits9And10(game::simulation::ObjectBase *self);

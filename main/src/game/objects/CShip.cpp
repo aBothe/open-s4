@@ -280,3 +280,26 @@ void CC_THISCALL S4R_CShip_StepTimerAndWalker(game::simulation::CShip *self)
     self->StepTimerAndWalker();
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4674C0 (slot 37): ret 4, the argument is dropped */
+void game::simulation::CShip::NoOp37(uint32_t arg)
+{
+    (void)arg;
+}
+
+/* 0x4674D0 (slot 38): a bare ret */
+void game::simulation::CShip::NoOp38()
+{
+}
+
+void CC_THISCALL S4R_CShip_NoOp37(game::simulation::CShip *self, uint32_t arg)
+{
+    self->NoOp37(arg);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CShip_NoOp38(game::simulation::CShip *self)
+{
+    self->NoOp38();
+    S4R_NO_TAIL_JUMP();
+}
