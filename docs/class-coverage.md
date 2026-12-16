@@ -266,7 +266,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CStaticConfigVarInt | 5C6E78 | declared only | config/CConfigVar.hpp | 0 |
 | CStatistic | 5D7D1C | covered (declared, hooked) | game/CStatistic.hpp | 7 |
 | CStatisticArchive | 5D7E00 | covered (declared, hooked) | game/CStatisticArchive.hpp | 4 |
-| CStdCargoCounter | 5D6530 | not declared |  | 0 |
+| CStdCargoCounter | 5D6530 | covered (declared, hooked) | util/CStdCargoCounter.hpp | 1 |
 | CStdScriptFile | 5D6624 | covered (declared, hooked) | game/script/CStdScriptFile.hpp | 3 |
 | CStone | 5C2CF4 | covered (declared, hooked) | game/objects/CStone.hpp | 2 |
 | CStorageBuildingRole | 5C6244 | covered (declared, hooked) | game/roles/buildings/CStorageBuildingRole.hpp | 8 |
@@ -281,7 +281,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CThiefRole | 5C98C0 | covered (declared, hooked) | game/roles/settlers/CThiefRole.hpp | 16 |
 | CTiling | 5F9210 | declared only | game/map/CTiling.hpp | 0 |
 | CTowerSoldier | 5C9A1C | covered (declared, hooked) | game/roles/settlers/CTowerSoldier.hpp | 17 |
-| CTrace | 5F4FE0 | covered (declared, hooked) | util/CTrace.hpp | 5 |
+| CTrace | 5F4FE0 | covered (declared, hooked) | util/CTrace.hpp | 6 |
 | CTradePileRole | 5C4098 | covered (declared, hooked) | game/roles/piles/CTradePileRole.hpp | 16 |
 | CTradingBuildingRole | 5C639C | covered (declared, hooked) | game/roles/buildings/CTradingBuildingRole.hpp | 5 |
 | CTransportpriorityInfo | 5D7480 | covered (declared, hooked) | game/info/CTransportpriorityInfo.hpp | 2 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 255, declared only 12, not declared 71, of 338 distinct names.
+Totals: covered 256, declared only 12, not declared 70, of 338 distinct names.

@@ -42,6 +42,20 @@ void CTrace::Register(uint32_t value)
     ListHead() = this;
 }
 
+/* 0x4F6930 (thiscall, one argument that is not read; ret 4): the list link of Register. */
+void CTrace::LinkAtHead(uint32_t unused)
+{
+    (void)unused;
+    next = ListHead();
+    ListHead() = this;
+}
+
+void CC_THISCALL S4R_CTrace_LinkAtHead(CTrace *self, uint32_t unused)
+{
+    self->LinkAtHead(unused);
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_THISCALL S4R_CTrace_Register(CTrace *self, uint32_t value)
 {
     self->Register(value);

@@ -39,6 +39,10 @@ public:
        count goes up by one, the value is stored and the object is put at the head of the trace list. */
     void Register(uint32_t value);
 
+    /* 0x4F6930 (thiscall, one argument that is not read; ret 4): the list link of Register. The old head goes to +0xC, this object
+       becomes the head. Register falls through to the same code in the original. */
+    void LinkAtHead(uint32_t unused);
+
     /* 0x4F6960 (thiscall, one argument: the source trace; ret 4): copies the source's value (+8) into this object and returns this
        (eax). The serial, the count and the list link are not touched. */
     CTrace *CopyValueFrom(const CTrace *source);
@@ -49,6 +53,7 @@ void CC_THISCALL S4R_CTrace_BaseDestructor(CTrace *self);
 CTrace *CC_THISCALL S4R_CTrace_DeletingDestructor(CTrace *self, uint32_t flags);
 CTrace *CC_THISCALL S4R_CTrace_Init(CTrace *self, uint32_t unused);
 void CC_THISCALL S4R_CTrace_Register(CTrace *self, uint32_t value);
+void CC_THISCALL S4R_CTrace_LinkAtHead(CTrace *self, uint32_t unused);
 CTrace *CC_THISCALL S4R_CTrace_CopyValueFrom(CTrace *self, const CTrace *source);
 
 #endif
