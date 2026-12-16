@@ -1849,6 +1849,7 @@ static const hooks::Hook kHooks[] = {
     {0x00468BF0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_ObjectByteFields_SetByteB5, "game::simulation::SetByteB5 (0x468BF0)"},
     {0x0046AAD0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CVehicle_TakeDamage, "game::simulation::CVehicle::TakeDamage (slot 8)"},
     {0x00467D30, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CVehicle_HealthFrame, "game::simulation::CVehicle::HealthFrame"},
+    {0x0046A020, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_CVehicle_AdvanceMotion, "game::simulation::CVehicle::AdvanceMotion"},
     {0x00468E20, {0x56, 0x8B, 0xF1, 0xE8, 0xD8}, (void *)S4R_CTransportShip_StepAndSetFrame, "game::simulation::CTransportShip::StepAndSetFrame (slot 5)"},
     {0x00466E00, {0x56, 0x8B, 0xF1, 0xE8, 0xF8}, (void *)S4R_CFerryShip_StepAndSetFrame, "game::simulation::CFerryShip::StepAndSetFrame (slot 5)"},
     {0x00467600, {0xA0, 0x02, 0x4C, 0x79, 0x00}, (void *)S4R_CShip_Step, "game::simulation::CShip::Step"},

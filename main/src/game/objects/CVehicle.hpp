@@ -25,6 +25,13 @@ public:
        reads below the table (kept). Called by the ferry and transport step slots and by 0x467600 (the ship step). */
     int HealthFrame();
 
+    /* 0x46A020 (thiscall, no arguments; ret 0): advances the vehicle's motion by the time since the last call (the clock is
+       the dword at +0x20 of the object at 0xA32A04, kept at +0x2C of the vehicle). Only the kinds 6, 16 and 17 (the byte at
+       +0x67) move: kind 16 keeps the remainder of its step counter at +0x24; kinds 6 and 17 step the position through
+       0x479FF0, after the move 0x46A160 (both not rebuilt) has run for a vehicle whose byte at +0x65 is set. The move of
+       kinds 6 and 17 depends on the flag 0x40000 of the state dword at +0x14. */
+    void AdvanceMotion();
+
     void *typeData;                   /* +0x60: the vehicle type's data; its int at +0x34 is the damage cap (the type struct is not named) */
     uint8_t pad64[0x67 - 0x64];        /* +0x64..+0x66 */
     uint8_t kindByte;                  /* +0x67: the vehicle's state byte (0x11 and 0 are read by 0x46AA00) */
@@ -38,5 +45,6 @@ static_assert(offsetof(CVehicle, kindByte) == 0x67, "kindByte");
 /* the hook entry (thiscall; ret 4) */
 void CC_THISCALL S4R_CVehicle_TakeDamage(game::simulation::CVehicle *self, int amount);
 int CC_THISCALL S4R_CVehicle_HealthFrame(game::simulation::CVehicle *self);
+void CC_THISCALL S4R_CVehicle_AdvanceMotion(game::simulation::CVehicle *self);
 
 #endif

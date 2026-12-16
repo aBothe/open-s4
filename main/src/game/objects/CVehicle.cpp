@@ -72,6 +72,68 @@ int CVehicle::HealthFrame()
     return *(const int *)(uintptr_t)(VEHICLE_HEALTH_FRAME_TABLE + index * 4u);
 }
 
+/* 0x46A020: the motion of the vehicle by the clock. The raw offsets are those of the original (see CVehicle.hpp). */
+#define VEHICLE_CLOCK_GLOBAL ((uint32_t)0x00A32A04u)  /* holds the pointer to the clock object */
+#define VEHICLE_CLOCK_OFFSET 0x20
+#define VEHICLE_OFF_LAST_CLOCK 0x2C
+#define VEHICLE_OFF_STATE 0x14
+#define VEHICLE_OFF_STEP24 0x24
+#define VEHICLE_OFF_FLAG64 0x64
+#define VEHICLE_OFF_MOVING65 0x65
+#define VEHICLE_OFF_KIND67 0x67
+#define VEHICLE_OFF_COUNTER68 0x68
+#define VEHICLE_OFF_DIV69 0x69
+#define VEHICLE_OFF_DIV6A 0x6A
+#define VEHICLE_STATE_FLAG_40000 0x00040000u
+/* the helpers (thiscall; not rebuilt): 0x46A160 gets the time and returns the part of it that moves (eax); 0x479FF0
+   gets the distance of the step */
+#define VEHICLE_HELPER_46A160 0x0046A160u
+#define VEHICLE_HELPER_479FF0 0x00479FF0u
+
+void CVehicle::AdvanceMotion()
+{
+    const uint32_t clockObject = *(const uint32_t *)(uintptr_t)VEHICLE_CLOCK_GLOBAL;
+    const uint32_t clock = *(const uint32_t *)(uintptr_t)(clockObject + VEHICLE_CLOCK_OFFSET);
+    uint8_t *raw = (uint8_t *)this;
+    uint32_t delta = clock - *(uint32_t *)(raw + VEHICLE_OFF_LAST_CLOCK);
+    if (delta == 0) {
+        return;
+    }
+    *(uint32_t *)(raw + VEHICLE_OFF_LAST_CLOCK) = clock;
+    if (raw[VEHICLE_OFF_MOVING65] != 0) {
+        delta = ((unsigned(CC_THISCALL *)(void *, uint32_t))(uintptr_t)VEHICLE_HELPER_46A160)(this, delta);
+        if (delta == 0) {
+            return;
+        }
+    }
+    const uint8_t kind = raw[VEHICLE_OFF_KIND67];
+    if (kind == 16) {
+        /* kind 16: the counter at +0x24 keeps the remainder of its step (the step is the modulus at +0x69) */
+        raw[VEHICLE_OFF_STEP24] = (uint8_t)((raw[VEHICLE_OFF_STEP24] + delta) % raw[VEHICLE_OFF_DIV69]);
+        return;
+    }
+    if (kind != 6 && kind != 17) {
+        return;
+    }
+    /* kinds 6 and 17: nothing moves when bit 3 of the byte at +0x64 is set */
+    if (raw[VEHICLE_OFF_FLAG64] & 8) {
+        return;
+    }
+    uint32_t remainder;
+    if ((*(const uint32_t *)(raw + VEHICLE_OFF_STATE) & VEHICLE_STATE_FLAG_40000) == 0) {
+        remainder = (raw[VEHICLE_OFF_STEP24] + delta) % raw[VEHICLE_OFF_DIV69];
+    } else {
+        /* the second counter at +0x68 with the modulus of twice the one at +0x69; the step's half is kept at +0x24 */
+        const uint32_t modulus = (uint32_t)raw[VEHICLE_OFF_DIV69] << 1;
+        remainder = (raw[VEHICLE_OFF_COUNTER68] + delta) % modulus;
+        raw[VEHICLE_OFF_COUNTER68] = (uint8_t)remainder;
+        remainder >>= 1;
+    }
+    raw[VEHICLE_OFF_STEP24] = (uint8_t)remainder;
+    const uint32_t distance = (delta << 8) / raw[VEHICLE_OFF_DIV6A];
+    ((void (CC_THISCALL *)(void *, uint32_t))(uintptr_t)VEHICLE_HELPER_479FF0)(this, distance);
+}
+
 }
 
 void CC_THISCALL S4R_CVehicle_TakeDamage(game::simulation::CVehicle *self, int amount)
@@ -85,4 +147,10 @@ int CC_THISCALL S4R_CVehicle_HealthFrame(game::simulation::CVehicle *self)
     const int frame = self->HealthFrame();
     S4R_NO_TAIL_JUMP();
     return frame;
+}
+
+void CC_THISCALL S4R_CVehicle_AdvanceMotion(game::simulation::CVehicle *self)
+{
+    self->AdvanceMotion();
+    S4R_NO_TAIL_JUMP();
 }
