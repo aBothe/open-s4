@@ -16,6 +16,7 @@
  * Init call is not reproduced: Init cannot throw (the same as CAIAgentAttack's constructor).
  */
 #include "s4.h"
+#include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -36,20 +37,6 @@ namespace game::ai::darktribe {
 
 /* the record of the owner's player (0x805F50 + p * 0x17C): the dword at +0x58 is the factor of the Init time (times 840) */
 #define AI_DT_ATTACK_RECORD_FACTOR 0x58
-
-/* a field of an object at a byte offset (the owner and the player object are not rebuilt types here) */
-template <typename T>
-static T &DarkAttackField(void *base, uint32_t offset)
-{
-    return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
-}
-
-/* the player index of an agent: owner+4 is the player object, its +0xC the index */
-static uint32_t DarkAttackPlayerIndex(void *owner)
-{
-    void *player = DarkAttackField<void *>(owner, AI_OWNER_PLAYER);
-    return DarkAttackField<uint32_t>(player, AI_OWNER_PLAYER_INDEX);
-}
 
 /* 0x501B00 (ret 0): the constructor (thiscall, no arguments). The base constructor stores the base vtable first, so this
    one stores its own vtable next (the vptr rule), then zeroes the owner (the original zeroes it before the vtable; the
@@ -88,14 +75,14 @@ void CAIAgentDarkTribeAttack::Init()
     this->valueA = 0;
     this->valueB = 0xFFFFFFFFu;
     this->targets = 0;
-    void *owner = this->owner;
+    game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
     if (owner == nullptr) {
         this->nextTime = 0;
         return;
     }
-    uint32_t p = DarkAttackPlayerIndex(owner);
+    uint32_t p = owner->PlayerIndex();
     uint32_t *rec = *reinterpret_cast<uint32_t **>(static_cast<uintptr_t>(AI_PLAYER_RECORD_TABLE) + p * AI_PLAYER_RECORD_STRIDE);
-    uint32_t factor = DarkAttackField<uint32_t>(rec, AI_DT_ATTACK_RECORD_FACTOR);
+    uint32_t factor = *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(rec) + AI_DT_ATTACK_RECORD_FACTOR);
     uint32_t draw = AIRandom().Next() & 0xFF;
     this->nextTime = AI_GAME_TICK + factor * AI_PLAYER_TIME_FACTOR + draw;
 }

@@ -15,10 +15,14 @@ namespace io::stream {
 class CMemStream;
 }
 
+namespace game::ai::sectors {
+class CAINormalSectorAI;
+}
+
 namespace game::ai::agents {
 class CAIAgentGlobalSuicideMission : public CAIAgent {
 public:
-    void           *owner;           /* +0x24: the player's AI object (set by the owner's constructor to 0, then by the owner) */
+    sectors::CAINormalSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
 
     /* the functions; the hook thunks S4R_CAIAgentGlobalSuicideMission_* below call these */
     void DtorBody();  /* 0x50CAE0 (ret 0) */

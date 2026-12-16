@@ -11,6 +11,7 @@
  * the attack finder (the object at 0x65FE28, its slot 0) are kept as calls. The random generator is not used here.
  */
 #include "s4.h"
+#include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
@@ -40,10 +41,6 @@ namespace game::ai::darktribe {
 #define AI_DT_ATTACK_ORDER_B    0xB
 
 /* the owner's node list at a byte offset (the owner is not a rebuilt type) */
-static CAITaskForce *AttackListHead(void *owner, uint32_t offset)
-{
-    return *reinterpret_cast<CAITaskForce **>(static_cast<uint8_t *>(owner) + offset);
-}
 
 /* the packed position of the attack's order: y in the high word, x in the low word (the owner's position of the state) */
 static uint32_t AttackPacked(CAIAgentDarkTribeAttack *self)
@@ -54,7 +51,7 @@ static uint32_t AttackPacked(CAIAgentDarkTribeAttack *self)
 /* 0x501D50 (ret 0, thiscall): the shamans' list (owner+0xE0) has a node with a count above zero and a link (+0x2C). */
 uint8_t CAIAgentDarkTribeAttack::HasCountedNode()
 {
-    CAITaskForce *node = AttackListHead(this->owner, AI_OWNER_LIST_SHAMANS);
+    CAITaskForce *node = this->owner->group.lists[7];
     while (node != nullptr) {
         if (node->childCount > 0 && node->partner != nullptr)
             return 1;
@@ -67,7 +64,7 @@ uint8_t CAIAgentDarkTribeAttack::HasCountedNode()
    when the flag is zero, that is enough; otherwise the node's kind (+0x37) must be 0xA. */
 uint8_t CAIAgentDarkTribeAttack::HasKindNode(uint32_t wanted)
 {
-    CAITaskForce *node = AttackListHead(this->owner, AI_OWNER_LIST_ATTACK_KIND);
+    CAITaskForce *node = this->owner->group.lists[8];
     while (node != nullptr) {
         if (node->childCount > 0) {
             if (wanted == 0)
@@ -84,7 +81,7 @@ uint8_t CAIAgentDarkTribeAttack::HasKindNode(uint32_t wanted)
    value at +0x104 and the range 15). Returns al, which the callers test. */
 uint8_t CAIAgentDarkTribeAttack::Locate()
 {
-    uint32_t value = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(this->owner) + 0x104);
+    uint32_t value = this->owner->sectorNumber;
     return FUN_00508C90_Locate(&this->pos.x, &this->pos.y, value, AI_DT_ATTACK_KIND_RANGE);
 }
 
@@ -93,7 +90,7 @@ uint8_t CAIAgentDarkTribeAttack::Locate()
 uint8_t CAIAgentDarkTribeAttack::NodesReady()
 {
     SAIOwnerIterator it;
-    it.Begin(static_cast<uint8_t *>(this->owner) + AI_OWNER_LIST_BASE, AI_DT_ATTACK_BUCKET_8);
+    it.Begin(&this->owner->group, AI_DT_ATTACK_BUCKET_8);
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         if ((node->flags & AI_DT_ATTACK_FLAGS_MASK) == 0x10) {
@@ -108,9 +105,9 @@ uint8_t CAIAgentDarkTribeAttack::NodesReady()
    then the bucket 2 nodes with the flag must have kind 8. Returns 1 when all of them hold. */
 uint8_t CAIAgentDarkTribeAttack::BucketsReady()
 {
-    void *owner = this->owner;
+    game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
     SAIOwnerIterator it;
-    it.Begin(static_cast<uint8_t *>(owner) + AI_OWNER_LIST_BASE, AI_DT_ATTACK_BUCKET);
+    it.Begin(&owner->group, AI_DT_ATTACK_BUCKET);
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         if (node->flags & AI_DT_ATTACK_FLAG_SET) {
@@ -121,7 +118,7 @@ uint8_t CAIAgentDarkTribeAttack::BucketsReady()
                 return 0;
         }
     }
-    it.Begin(static_cast<uint8_t *>(owner) + AI_OWNER_LIST_BASE, AI_DT_ATTACK_BUCKET_B);
+    it.Begin(&owner->group, AI_DT_ATTACK_BUCKET_B);
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         if (node->flags & AI_DT_ATTACK_FLAG_SET) {
@@ -136,10 +133,10 @@ uint8_t CAIAgentDarkTribeAttack::BucketsReady()
    AttackPacked; the position words of the owner at +0xF8 and +0xFC, not the attack's own). */
 void CAIAgentDarkTribeAttack::OrderMode(uint32_t mode)
 {
-    uint8_t *owner = static_cast<uint8_t *>(this->owner);
-    uint32_t packed = (*reinterpret_cast<uint32_t *>(owner + 0xFC) << 16) + *reinterpret_cast<uint32_t *>(owner + 0xF8);
+    game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
+    uint32_t packed = (owner->posY << 16) + owner->posX;
     SAIOwnerIterator it;
-    it.Begin(owner + AI_OWNER_LIST_BASE, AI_DT_ATTACK_BUCKET);
+    it.Begin(&owner->group, AI_DT_ATTACK_BUCKET);
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         if (((node->flags >> 4) & 0xFF) == mode)
@@ -156,7 +153,7 @@ uint32_t CAIAgentDarkTribeAttack::OrderLinked()
     uint32_t packed = AttackPacked(this);
     uint32_t count = 0;
     SAIOwnerIterator it;
-    it.Begin(static_cast<uint8_t *>(this->owner) + AI_OWNER_LIST_BASE, AI_DT_ATTACK_BUCKET);
+    it.Begin(&this->owner->group, AI_DT_ATTACK_BUCKET);
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         if (node->partner != nullptr) {
@@ -180,7 +177,7 @@ uint32_t CAIAgentDarkTribeAttack::OrderNine()
     uint32_t packed = AttackPacked(this);
     uint32_t count = 0;
     SAIOwnerIterator it;
-    it.Begin(static_cast<uint8_t *>(this->owner) + AI_OWNER_LIST_BASE, AI_DT_ATTACK_BUCKET);
+    it.Begin(&this->owner->group, AI_DT_ATTACK_BUCKET);
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         if ((node->flags & AI_DT_ATTACK_FLAGS_MASK) == 0x30) {
@@ -198,7 +195,7 @@ uint32_t CAIAgentDarkTribeAttack::OrderFlagged()
     uint32_t packed = AttackPacked(this);
     uint32_t count = 0;
     SAIOwnerIterator it;
-    it.Begin(static_cast<uint8_t *>(this->owner) + AI_OWNER_LIST_BASE, AI_DT_ATTACK_BUCKET);
+    it.Begin(&this->owner->group, AI_DT_ATTACK_BUCKET);
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         if (node->flags & AI_DT_ATTACK_FLAG_SET) {
@@ -218,7 +215,7 @@ uint32_t CAIAgentDarkTribeAttack::CountMode8(uint32_t flag)
 {
     uint32_t count = 0;
     SAIOwnerIterator it;
-    it.Begin(static_cast<uint8_t *>(this->owner) + AI_OWNER_LIST_BASE, AI_DT_ATTACK_BUCKET_8);
+    it.Begin(&this->owner->group, AI_DT_ATTACK_BUCKET_8);
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         if ((node->flags & AI_DT_ATTACK_FLAGS_MASK) == 0x10) {
@@ -235,7 +232,7 @@ int32_t CAIAgentDarkTribeAttack::CountFlagged()
 {
     int32_t count = 0;
     SAIOwnerIterator it;
-    it.Begin(static_cast<uint8_t *>(this->owner) + AI_OWNER_LIST_BASE, AI_DT_ATTACK_BUCKET);
+    it.Begin(&this->owner->group, AI_DT_ATTACK_BUCKET);
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         if (node->flags & AI_DT_ATTACK_FLAG_SET) {
@@ -251,7 +248,7 @@ int32_t CAIAgentDarkTribeAttack::CountFlagged()
 uint8_t CAIAgentDarkTribeAttack::FlaggedAreTen()
 {
     SAIOwnerIterator it;
-    it.Begin(static_cast<uint8_t *>(this->owner) + AI_OWNER_LIST_BASE, AI_DT_ATTACK_BUCKET);
+    it.Begin(&this->owner->group, AI_DT_ATTACK_BUCKET);
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         if (node->flags & AI_DT_ATTACK_FLAG_SET) {
@@ -266,7 +263,7 @@ uint8_t CAIAgentDarkTribeAttack::FlaggedAreTen()
 void CAIAgentDarkTribeAttack::SetFlagByMode(uint32_t mode)
 {
     SAIOwnerIterator it;
-    it.Begin(static_cast<uint8_t *>(this->owner) + AI_OWNER_LIST_BASE, AI_DT_ATTACK_BUCKET);
+    it.Begin(&this->owner->group, AI_DT_ATTACK_BUCKET);
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         if (((node->flags >> 4) & 0xFF) == mode)
@@ -278,7 +275,7 @@ void CAIAgentDarkTribeAttack::SetFlagByMode(uint32_t mode)
 void CAIAgentDarkTribeAttack::ClearFlags()
 {
     SAIOwnerIterator it;
-    it.Begin(static_cast<uint8_t *>(this->owner) + AI_OWNER_LIST_BASE, AI_DT_ATTACK_BUCKET);
+    it.Begin(&this->owner->group, AI_DT_ATTACK_BUCKET);
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         node->flags &= ~AI_DT_ATTACK_FLAG_SET;

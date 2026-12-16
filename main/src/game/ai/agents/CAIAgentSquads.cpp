@@ -42,6 +42,7 @@
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/agents/CAIAgentSquads.hpp"
+#include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::taskforce::CAITaskForce;
@@ -64,22 +65,6 @@ using game::ai::agents::SAISquadTableEntry;
 #define AI_VTABLE_CAIAGENTSQUADS ((const void *)0x005F5F48)
 #define AI_SQUADS_NAME           ((const char *)0x0065EA50)   /* 'squad management' */
 
-/* the owner's fields (the player's AI object), by offset */
-#define AI_SQUADS_OWNER_PLAYER   0x04
-#define AI_SQUADS_OWNER_LIMIT    0xA0      /* the limit base a0 */
-#define AI_SQUADS_OWNER_SLOTS    0x20      /* the slot objects: owner + 0x20 + 4 * slot (their chain at +0x10) */
-#define AI_SQUADS_OWNER_CHAINS   0xC4      /* the node chains of the types: owner + 0xC4 + 4 * index */
-#define AI_SQUADS_OWNER_NODES    0xCC      /* the node chain (bucket 2 of the owner's lists) */
-#define AI_SQUADS_OWNER_BUCKETS  0x5C      /* the base of the owner's bucket lists (0x514CD0) */
-#define AI_SQUADS_OWNER_ATTACK   0xAF4     /* the embedded CAIAgentAttack (SetCounters) */
-#define AI_SQUADS_OWNER_B6C      0xB6C     /* an int of the owner: the pass B order needs 2 or more */
-#define AI_SQUADS_OWNER_CAC      0xCAC     /* the count of unmatched nodes (nUnder) stored by the tick */
-#define AI_SQUADS_LIST_A         0x108
-#define AI_SQUADS_LIST_B         0x294
-#define AI_SQUADS_LIST_C         0x420
-#define AI_SQUADS_LIST_D         0x5AC
-#define AI_SQUADS_LIST_E         0x738
-
 /* the game's globals of the squad tick and its tables */
 #define AI_SQUADS_LIMIT_MUL      GAME_VAR(int32_t, 0x007D2918)
 #define AI_SQUADS_LIMIT_ADD      GAME_VAR(int32_t, 0x007D2908)
@@ -98,7 +83,7 @@ using game::ai::agents::SAISquadTableEntry;
 #define FUN_00510E90_Assign      ((void (CC_THISCALL *)(void *owner, void *node, uint32_t value, uint32_t count))0x00510E90)
 #define FUN_00513290_Counts      ((void (CC_THISCALL *)(void *owner, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4))0x00513290)
 
-/* a field of an object at a byte offset (the owner and the other AI objects are not rebuilt types here) */
+/* a field of an object at a byte offset (for the objects that have no type here) */
 template <typename T>
 static T &SquadsField(void *base, uint32_t offset)
 {
@@ -166,13 +151,13 @@ namespace game::ai::agents {
    goes to the bucket of type a2 (0x514CD0 at owner+0x5C) unless the current bucket node is below a3. */
 void CAIAgentSquads::AttachMembers(uint32_t slot, uint32_t typeArg, uint32_t limit)
 {
-    void *owner = this->owner;
+    game::ai::sectors::CAINormalSectorAI *owner = this->owner;
     uint32_t index = AI_SQUADS_TYPE_TABLE[typeArg];
     FUN_00510710_Set(owner, index);
     owner = this->owner;
-    void *slotObj = SquadsField<void *>(owner, AI_SQUADS_OWNER_SLOTS + 4 * slot);
-    CAITaskForce *node = SquadsField<CAITaskForce *>(owner, AI_SQUADS_OWNER_CHAINS + 4 * index);
-    void *entry = SquadsField<void *>(slotObj, 0x10);
+    CAITaskForce *slotObj = owner->items[slot];
+    CAITaskForce *node = owner->group.lists[index];
+    void *entry = slotObj->childHead;
 
     while (node != nullptr && entry != nullptr) {
         bool matched = false;
@@ -201,7 +186,7 @@ void CAIAgentSquads::AttachMembers(uint32_t slot, uint32_t typeArg, uint32_t lim
     do {
         void *nextEntry = SquadsField<void *>(entry, 0x10);
         if (cur == nullptr || cur->childCount >= static_cast<int32_t>(limit))
-            cur = static_cast<CAITaskForce *>(FUN_00514CD0_Bucket(static_cast<uint8_t *>(owner) + AI_SQUADS_OWNER_BUCKETS, typeArg));
+            cur = static_cast<CAITaskForce *>(FUN_00514CD0_Bucket(&owner->group, typeArg));
         S4R_CAITaskForce_AddCandidate(cur, SquadsField<uint16_t>(entry, 0), 0);
         entry = nextEntry;
     } while (entry != nullptr);
@@ -219,9 +204,9 @@ namespace game::ai::agents {
    the chain's node gets order 6 with the value -1 (slot 8: 6, -1, 0). The two searches continue from the nodes reached. */
 void CAIAgentSquads::LinkNodes(uint32_t slot)
 {
-    void *owner = this->owner;
-    CAITaskForce *node = SquadsField<CAITaskForce *>(owner, AI_SQUADS_OWNER_CHAINS + 4 * slot);
-    CAITaskForce *head = SquadsField<CAITaskForce *>(owner, AI_SQUADS_OWNER_NODES);
+    game::ai::sectors::CAINormalSectorAI *owner = this->owner;
+    CAITaskForce *node = owner->group.lists[slot];
+    CAITaskForce *head = owner->group.lists[2];
     for (;;) {
         while (node != nullptr && node->partner != nullptr)
             node = node->listNext;
@@ -251,12 +236,12 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    void *owner = this->owner;
-    void *playerObj = SquadsField<void *>(owner, AI_SQUADS_OWNER_PLAYER);
-    uint32_t p = SquadsField<uint32_t>(playerObj, 0x0C);
+    game::ai::sectors::CAINormalSectorAI *owner = this->owner;
+    uint8_t *playerObj = owner->player;
+    uint32_t p = owner->PlayerIndex();
 
-    SAISquadList *listA = reinterpret_cast<SAISquadList *>(static_cast<uint8_t *>(owner) + AI_SQUADS_LIST_A);
-    SAISquadList *listB = reinterpret_cast<SAISquadList *>(static_cast<uint8_t *>(owner) + AI_SQUADS_LIST_B);
+    SAISquadList *listA = &owner->SquadList(0);
+    SAISquadList *listB = &owner->SquadList(1);
     S4R_SAISquadList_Refresh(listA);
     S4R_SAISquadList_Refresh(listB);
 
@@ -283,7 +268,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
 
     /* pass C: the node chain. lim is the limit of the active values; the sums and the extremes are kept as the original
        keeps them (min and max of the active values, the node with the max, the count below lim and its deficit). */
-    int32_t a0 = SquadsField<int32_t>(owner, AI_SQUADS_OWNER_LIMIT);
+    int32_t a0 = owner->group.subtypeCounts[5];
     int32_t lim = static_cast<int32_t>(static_cast<uint32_t>(AI_SQUADS_LIMIT_MUL) * static_cast<uint32_t>(a0) +
                                        static_cast<uint32_t>(AI_SQUADS_LIMIT_ADD));
     int32_t nCand = 0;
@@ -294,7 +279,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
     int32_t sumK2 = 0, sumK3 = 0, sumK4 = 0, sumK5 = 0;
     int32_t nZeroK5 = 0;
 
-    CAITaskForce *node = SquadsField<CAITaskForce *>(owner, AI_SQUADS_OWNER_NODES);
+    CAITaskForce *node = owner->group.lists[2];
     while (node != nullptr) {
         CAITaskForce *next = node->listNext;
         if (static_cast<uint32_t>(node->subtype) == 5) {
@@ -351,14 +336,14 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
     }
 
     /* the owner's four counts and the sums with them */
-    void *obj28 = SquadsField<void *>(owner, 0x28);
-    void *obj2C = SquadsField<void *>(owner, 0x2C);
-    void *obj30 = SquadsField<void *>(owner, 0x30);
-    void *obj34 = SquadsField<void *>(owner, 0x34);
-    int32_t c28 = SquadsField<int32_t>(obj28, 0x0C);
-    int32_t c2C = SquadsField<int32_t>(obj2C, 0x0C);
-    int32_t c30 = SquadsField<int32_t>(obj30, 0x0C);
-    int32_t c34 = SquadsField<int32_t>(obj34, 0x0C);
+    CAITaskForce *tf28 = owner->items[2];
+    CAITaskForce *tf2C = owner->items[3];
+    CAITaskForce *tf30 = owner->items[4];
+    CAITaskForce *tf34 = owner->items[5];
+    int32_t c28 = tf28->childCount;
+    int32_t c2C = tf2C->childCount;
+    int32_t c30 = tf30->childCount;
+    int32_t c34 = tf34->childCount;
     int32_t Y = sumK2 + c28;
     int32_t X = sumK3 + c2C;
     int32_t S = c28 + c2C;
@@ -376,7 +361,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
        order 2 from the bucket object, its flag bit 1, the deficit grows by lim, nUnder grows, and its d is the bucket */
     int32_t cap = (a0 == 0 && S > 0 && lim > S) ? S : lim;
     if (S - deficit >= cap && unflagCount > 0) {
-        CAITaskForce *bucket = static_cast<CAITaskForce *>(FUN_00514CD0_Bucket(static_cast<uint8_t *>(owner) + AI_SQUADS_OWNER_BUCKETS, 5));
+        CAITaskForce *bucket = static_cast<CAITaskForce *>(FUN_00514CD0_Bucket(&owner->group, 5));
         int32_t idx = S4R_SAISquadTable_FirstUnflagged(&table, 0);
         uint32_t id = table.entry[idx].id;
         AI_NODE_ORDER(bucket, 2, id, 0);
@@ -388,7 +373,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
 
     /* the second node pass: a divisor from the owner's counts (nCand or nUnder), the nodes of type 5 below a limit get
        their target (0x510E90) and order 2 (the id of the table object of the node, 0 when none) */
-    uint32_t b6c = SquadsField<uint32_t>(owner, AI_SQUADS_OWNER_B6C);
+    uint32_t b6c = static_cast<uint32_t>(owner->valueB6C);
     bool sPos = S > 0;
     bool cond = sPos && static_cast<int32_t>(b6c) >= 2 && deficit == 0;
     int32_t divisor = cond ? nCand : nUnder;
@@ -400,7 +385,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
         if (q > 0) {
             if (q > AI_SQUADS_PICK_CAP)
                 q = AI_SQUADS_PICK_CAP;
-            CAITaskForce *n2 = SquadsField<CAITaskForce *>(owner, AI_SQUADS_OWNER_NODES);
+            CAITaskForce *n2 = owner->group.lists[2];
             while (n2 != nullptr) {
                 CAITaskForce *nxt = n2->listNext;
                 if (static_cast<uint32_t>(n2->subtype) == 5 && n2->childCount < limit2) {
@@ -514,11 +499,11 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
         v = static_cast<int32_t>(static_cast<double>(PlayerRecordWord(p, 0x08)) *
                                  static_cast<double>(PlayerRecordWord(p, 0x04)) / static_cast<double>(T));
     }
-    S4R_CAIAgentAttack_SetCounters(reinterpret_cast<CAIAgentAttack *>(static_cast<uint8_t *>(owner) + AI_SQUADS_OWNER_ATTACK),
+    S4R_CAIAgentAttack_SetCounters(&owner->AttackAgent(),
                                    static_cast<uint32_t>(T), static_cast<uint32_t>(v));
-    S4R_SAISquadList_Refresh(reinterpret_cast<SAISquadList *>(static_cast<uint8_t *>(owner) + AI_SQUADS_LIST_D));
-    S4R_SAISquadList_Refresh(reinterpret_cast<SAISquadList *>(static_cast<uint8_t *>(owner) + AI_SQUADS_LIST_C));
-    S4R_SAISquadList_Refresh(reinterpret_cast<SAISquadList *>(static_cast<uint8_t *>(owner) + AI_SQUADS_LIST_E));
+    S4R_SAISquadList_Refresh(&owner->SquadList(3));
+    S4R_SAISquadList_Refresh(&owner->SquadList(2));
+    S4R_SAISquadList_Refresh(&owner->SquadList(4));
 
     /* the tuning of the deficit (it takes the value of the table below) and the value e1 for the owner's counts */
     int32_t D = Y - 2 * X;
@@ -612,7 +597,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
 
     /* the owner's count nUnder (when the player's flag is clear), and the deficit takes nUnder */
     if (SquadsField<int32_t>(playerObj, 0x10) == 0) {
-        SquadsField<int32_t>(owner, AI_SQUADS_OWNER_CAC) = nUnder;
+        owner->valueCAC = nUnder;
         if (nUnder > 0) {
             deficit += nUnder;
             nUnder = 0;
@@ -623,8 +608,7 @@ uint32_t CAIAgentSquads::Tick(uint32_t arg1, uint32_t arg2)
     uint32_t packed2 = (static_cast<uint32_t>(e1) << 16) | static_cast<uint32_t>(deficit);
     FUN_00513290_Counts(owner, 0x1E, packed2, packed1, 0);
 
-    int32_t Sf = SquadsField<int32_t>(SquadsField<void *>(owner, 0x28), 0x0C) +
-                 SquadsField<int32_t>(SquadsField<void *>(owner, 0x2C), 0x0C);
+    int32_t Sf = owner->items[2]->childCount + owner->items[3]->childCount;
     return (Sf <= 10) ? 0u : 0xA000u;
 }
 } /* namespace game::ai::agents */

@@ -27,6 +27,7 @@
  * The owner-side calls are kept (see AIConstants.hpp). Namespace game::ai.
  */
 #include "s4.h"
+#include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/map/MapPosition.hpp"
 #include "game/ai/AIConstants.hpp"
@@ -42,15 +43,6 @@ using game::ai::taskforce::CAITaskForce;
 namespace game::ai::darktribe {
 
 #define AI_DT_SQUAD_TYPE_TABLE  ((const uint32_t *)0x005F75C0)  /* the chain index of a type argument (the squad family's table) */
-#define AI_DT_SQUAD_OWNER_CHAIN 0xC4                            /* owner+0xC4 + 4 * index: the node chain of the type */
-#define AI_DT_SQUAD_OWNER_SLOT  0x20                            /* owner+0x20 + 4 * slot: the slot object (its entries at +0x10) */
-#define AI_DT_SQUAD_OWNER_LIST  0xCC                            /* owner+0xCC: the node list (bucket 2) */
-#define AI_DT_SQUAD_OWNER_BUCKETS 0x5C                          /* the base of the owner's bucket lists */
-#define AI_DT_SQUAD_OWNER_POS   0xF8                            /* owner+0xF8 (x) and +0xFC (y): the owner's position for the new nodes */
-#define AI_DT_SQUAD_OWNER_COUNT_A 0x28                          /* owner+0x28 and +0x2C: objects whose +0xC is added to the count */
-#define AI_DT_SQUAD_OWNER_COUNT_B 0x2C
-#define AI_DT_SQUAD_OWNER_LIMIT_A 0x80                          /* owner+0x80 and +0x84: the node limit (plus one) */
-#define AI_DT_SQUAD_OWNER_LIMIT_B 0x84
 #define AI_DT_SQUAD_LINK_FLAG   0x20000000                      /* node flag +0x38: the node is not used by AttachMembers */
 #define AI_DT_SQUAD_RECORD_BIT  0x40000000                      /* the player's slot flag: the squad manager does nothing */
 #define AI_DT_SQUAD_DRAW_MASK   0x1FF                           /* the draw of a node: bits 16 to 24 of the seed */
@@ -97,11 +89,11 @@ CAIAgentDarkTribeSquadManager *CAIAgentDarkTribeSquadManager::DeletingDtor(uint3
    unless the current node is below the limit. */
 void CAIAgentDarkTribeSquadManager::AttachMembers(uint32_t slot, uint32_t typeArg, uint32_t limit)
 {
-    void *owner = this->owner;
+    game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
     uint32_t index = AI_DT_SQUAD_TYPE_TABLE[typeArg];
     FUN_00510710_Set(owner, index);
-    void *slotObj = SquadManagerField<void *>(owner, AI_DT_SQUAD_OWNER_SLOT + 4 * slot);
-    CAITaskForce *node = SquadManagerField<CAITaskForce *>(owner, AI_DT_SQUAD_OWNER_CHAIN + 4 * index);
+    game::ai::taskforce::CAITaskForce *slotObj = owner->items[slot];
+    CAITaskForce *node = owner->group.lists[index];
     uint8_t *entry = SquadManagerField<uint8_t *>(slotObj, 0x10);
 
     while (node != nullptr && entry != nullptr) {
@@ -127,7 +119,7 @@ void CAIAgentDarkTribeSquadManager::AttachMembers(uint32_t slot, uint32_t typeAr
     do {
         uint8_t *nextEntry = SquadManagerField<uint8_t *>(entry, 0x10);
         if (cur == nullptr || cur->childCount >= static_cast<int32_t>(limit))
-            cur = static_cast<CAITaskForce *>(FUN_00514CD0_Bucket(static_cast<uint8_t *>(owner) + AI_DT_SQUAD_OWNER_BUCKETS, typeArg));
+            cur = static_cast<CAITaskForce *>(FUN_00514CD0_Bucket(&owner->group, typeArg));
         S4R_CAITaskForce_AddCandidate(cur, SquadManagerField<uint16_t>(entry, 0), 0);
         entry = nextEntry;
     } while (entry != nullptr);
@@ -139,9 +131,9 @@ void CAIAgentDarkTribeSquadManager::AttachMembers(uint32_t slot, uint32_t typeAr
    reached, and the pass repeats until one of them runs out. */
 void CAIAgentDarkTribeSquadManager::LinkNodes(uint32_t slot)
 {
-    void *owner = this->owner;
-    CAITaskForce *chain = SquadManagerField<CAITaskForce *>(owner, AI_DT_SQUAD_OWNER_CHAIN + 4 * slot);
-    CAITaskForce *list = SquadManagerField<CAITaskForce *>(owner, AI_DT_SQUAD_OWNER_LIST);
+    game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
+    CAITaskForce *chain = owner->group.lists[slot];
+    CAITaskForce *list = owner->group.lists[2];
     for (;;) {
         while (chain != nullptr && (chain->partner != nullptr || (chain->flags & AI_DT_SQUAD_LINK_FLAG)))
             chain = chain->listNext;
@@ -159,11 +151,11 @@ void CAIAgentDarkTribeSquadManager::LinkNodes(uint32_t slot)
    owner's slot (owner+0x20 + 4 * slot, 0x514870 with 0). At most 10000 objects. */
 void CAIAgentDarkTribeSquadManager::MarkObjects(uint32_t kind, uint32_t slot)
 {
-    void *owner = this->owner;
-    void *slotObj = SquadManagerField<void *>(owner, AI_DT_SQUAD_OWNER_SLOT + 4 * slot);
+    game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
+    game::ai::taskforce::CAITaskForce *slotObj = owner->items[slot];
     if (slotObj == nullptr)
         return;
-    uint32_t p = AIOwnerPlayerIndex(owner);
+    uint32_t p = owner->PlayerIndex();
     SAIKindIterator it;
     FUN_0050BBC0_IterInit(&it, p, kind);
     void *obj = FUN_0050BBE0_IterFirst(&it);
@@ -185,7 +177,7 @@ void CAIAgentDarkTribeSquadManager::MarkObjects(uint32_t kind, uint32_t slot)
 uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
 {
     (void)arg2;
-    void *owner = this->owner;
+    game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
     uint32_t phase = this->phase;
     switch (phase) {
     case 1:
@@ -210,11 +202,11 @@ uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
     FUN_00510710_Set(owner, 2);
 
     CAITaskForce *best = nullptr;
-    int32_t c = SquadManagerField<int32_t>(SquadManagerField<void *>(owner, AI_DT_SQUAD_OWNER_COUNT_B), 0x0C) +
-                SquadManagerField<int32_t>(SquadManagerField<void *>(owner, AI_DT_SQUAD_OWNER_COUNT_A), 0x0C);
+    int32_t c = owner->items[3]->childCount +
+                owner->items[2]->childCount;
     if (c > 0) {
         /* the node list: n counts the nodes, and the minimum over the type-2 nodes gives the best one */
-        CAITaskForce *node = SquadManagerField<CAITaskForce *>(owner, AI_DT_SQUAD_OWNER_LIST);
+        CAITaskForce *node = owner->group.lists[2];
         uint32_t n = 0;
         int32_t minCount = AI_DT_SQUAD_MINCOUNT;
         for (; node != nullptr; node = node->listNext) {
@@ -226,16 +218,16 @@ uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
                 }
             }
         }
-        int32_t limit = SquadManagerField<int32_t>(owner, AI_DT_SQUAD_OWNER_LIMIT_A) +
-                        SquadManagerField<int32_t>(owner, AI_DT_SQUAD_OWNER_LIMIT_B) + 1;
+        int32_t limit = owner->group.typeCounts[6] +
+                        owner->group.typeCounts[7] + 1;
         if (static_cast<int32_t>(n) < limit) {
             /* a new node of the bucket 2 gets the two assignments */
-            void *fresh = FUN_00514CD0_Bucket(static_cast<uint8_t *>(owner) + AI_DT_SQUAD_OWNER_BUCKETS, 2);
-            uint32_t packed = (SquadManagerField<uint32_t>(owner, AI_DT_SQUAD_OWNER_POS + 4) << 16) +
-                              SquadManagerField<uint32_t>(owner, AI_DT_SQUAD_OWNER_POS);
+            void *fresh = FUN_00514CD0_Bucket(&owner->group, 2);
+            uint32_t packed = (owner->posY << 16) +
+                              owner->posX;
             FUN_00510D90_Assign(owner, fresh, packed, 2, 10);
-            packed = (SquadManagerField<uint32_t>(owner, AI_DT_SQUAD_OWNER_POS + 4) << 16) +
-                     SquadManagerField<uint32_t>(owner, AI_DT_SQUAD_OWNER_POS);
+            packed = (owner->posY << 16) +
+                     owner->posX;
             FUN_00510D90_Assign(owner, fresh, packed, 3, 5);
         } else if (best != nullptr) {
             uint32_t id = SquadManagerField<uint16_t>(SquadManagerField<void *>(best, 0x10), 0);
@@ -245,13 +237,13 @@ uint32_t CAIAgentDarkTribeSquadManager::Tick(uint32_t time, uint32_t arg2)
         }
     }
 
-    uint32_t p = AIOwnerPlayerIndex(owner);
+    uint32_t p = owner->PlayerIndex();
     if (AIPlayerSlotFlags(p) & AI_DT_SQUAD_RECORD_BIT)
         return 0;
     LinkNodes(6);
     LinkNodes(7);
 
-    CAITaskForce *node = SquadManagerField<CAITaskForce *>(owner, AI_DT_SQUAD_OWNER_LIST);
+    CAITaskForce *node = owner->group.lists[2];
     while (node != nullptr) {
         CAITaskForce *next = node->listNext;
         if (node->partner == nullptr) {

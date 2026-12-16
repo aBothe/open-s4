@@ -18,6 +18,8 @@
 
 using game::ai::agents::CAIAgentRecruitment;
 
+#include "game/ai/sectors/CAINormalSectorAI.hpp"
+
 namespace game::ai::agents {
 /* 0x5066E0 (ret 0): the body. The original jumps to the base body (0x5030F0). */
 void CAIAgentRecruitment::DtorBody()
@@ -59,9 +61,8 @@ uint32_t CAIAgentRecruitment::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    uint8_t *owner = *reinterpret_cast<uint8_t **>(reinterpret_cast<uint8_t *>(this) + 0x24);
-    uint8_t *player = *reinterpret_cast<uint8_t **>(owner + 4);
-    uint32_t ownerField = *reinterpret_cast<uint32_t *>(owner + 0x104);
+    uint8_t *player = this->owner->player;
+    uint32_t ownerField = this->owner->sectorNumber;
     uint32_t playerValue = *reinterpret_cast<uint32_t *>(player + 0xC);
     uint32_t playerKind = *reinterpret_cast<uint32_t *>(player + 0x10);
     uint32_t mode = PlayerKindTable(playerValue);

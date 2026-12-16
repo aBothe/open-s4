@@ -9,10 +9,14 @@
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
 
+namespace game::ai::sectors {
+class CAINormalSectorAI;
+}
+
 namespace game::ai::agents {
 class CAIAgentEvalOffence : public CAIAgent {
 public:
-    void           *owner;           /* +0x24: the object the offence evaluation runs on (the player's AI object, CAIPlayerAI, not rebuilt); the tick passes it as the this of 0x512530 */
+    sectors::CAINormalSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
 
     /* the rebuilt members; the hook thunks S4R_CAIAgentEvalOffence_* below call these */
     void DtorBody();  /* 0x512C80 (ret 0) */

@@ -9,10 +9,14 @@
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
 
+namespace game::ai::sectors {
+class CAIDarkTribeSectorAI;
+}
+
 namespace game::ai::darktribe {
 class CAIAgentDarkTribeDarkGardeners : public agents::CAIAgent {
 public:
-    void           *owner;           /* +0x24: the player's AI object; set by 0x511040 */
+    sectors::CAIDarkTribeSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
 
     /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */
     void DtorBody();  /* 0x5113E0 (ret 0) */

@@ -13,6 +13,7 @@
  */
 #include "s4.h"
 #include "game/ai/agents/CAIAgent.hpp"
+#include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/agents/CAIAgentTowerOccupation.hpp"
 #include "game/ai/agents/SAITowerEntry.hpp"
 #include "game/ai/AIObjectTable.hpp"
@@ -21,7 +22,6 @@ using game::ai::agents::CAIAgentTowerOccupation;
 
 using game::ai::agents::SAITowerEntry;
 
-#define AI_TOWER_OWNER_LIST 0xA14   /* the owner's head of the tower list (offset in the AI player object) */
 
 /* 0x508400 (ret 0, cdecl: the count and 0): the entry for a count from the global table at 0x738A4C; not rebuilt */
 /* 0x510440 (ret 4, thiscall: this = the owner, one argument: the id of the entry); not rebuilt */
@@ -53,8 +53,8 @@ uint32_t CAIAgentTowerOccupation::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    uint8_t *owner = static_cast<uint8_t *>(this->owner);
-    SAITowerEntry *node = *reinterpret_cast<SAITowerEntry **>(owner + AI_TOWER_OWNER_LIST);
+    game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
+    SAITowerEntry *node = reinterpret_cast<SAITowerEntry *>(owner.towers.TaskForce().childHead);
     if (!node)
         return 0x20;
     while (node) {
@@ -66,7 +66,7 @@ uint32_t CAIAgentTowerOccupation::Tick(uint32_t arg1, uint32_t arg2)
             skip = found && found->count == id;
         }
         if (!skip)
-            FUN_00510440_TowerNotify(owner, id);
+            FUN_00510440_TowerNotify(&owner, id);
         node = next;
     }
     return 0;

@@ -32,6 +32,8 @@
 
 using game::ai::agents::CAIAgentGeologists;
 
+#include "game/ai/sectors/CAINormalSectorAI.hpp"
+
 namespace {
 
 /* the record type lives in CAIAgentGeologists (GeoRecord, in the header) */
@@ -109,29 +111,29 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    uint8_t *owner = Ptr(reinterpret_cast<uint8_t *>(this), 0x24);
-    uint8_t *list = Ptr(owner, 0x3C);
-    uint8_t *candidates = owner + 0x914;
+    game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
+    game::ai::taskforce::CAITaskForce *list = owner.items[7];
+    game::ai::taskforce::CAITaskForce &candidates = owner.geologists.TaskForce();
 
     /* pass 1: the list's nodes of kind 0x31 */
-    for (uint8_t *node = Ptr(list, 0x10); node != nullptr;) {
+    for (uint8_t *node = list->childHead; node != nullptr;) {
         uint8_t *next = Ptr(node, 0x10);
         uint32_t id = *reinterpret_cast<uint16_t *>(node);
         if (game::ai::ObjectWordC(id) == 0x31) {
-            S4R_CAITaskForce_RemoveCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(list), id);
-            S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(candidates), id, 0);
+            S4R_CAITaskForce_RemoveCandidate(list, id);
+            S4R_CAITaskForce_AddCandidate(&candidates, id, 0);
         }
         node = next;
     }
 
-    if (static_cast<int32_t>(Dword(candidates, 0xC)) <= 0)
+    if (candidates.childCount <= 0)
         return 0x80;
 
     /* pass 2: the candidates */
-    uint8_t *node = Ptr(candidates, 0x10);
+    uint8_t *node = candidates.childHead;
     const uint32_t time = GAME_VAR(uint32_t, 0x007D8950);
     int32_t        used = 0;
-    const uint32_t playerValue = Dword(Ptr(owner, 4), 0xC);
+    const uint32_t playerValue = owner.PlayerIndex();
     const uint32_t T = GAME_VAR(uint32_t, 0x00807724 + playerValue * 4);
     const uint32_t stride = game::map::CellStride();
 
@@ -157,7 +159,7 @@ uint32_t CAIAgentGeologists::Tick(uint32_t arg1, uint32_t arg2)
                 uint32_t y1 = 0;
                 if (!NextCell(&rec, &x1, &y1)) {
                     /* no cell found: the owner's own position, flag 0 */
-                    game::ai::PostPlaceEvent(id, Dword(owner, 0xF8), Dword(owner, 0xFC), 0);
+                    game::ai::PostPlaceEvent(id, owner.posX, owner.posY, 0);
                     created = true;
                     break;
                 }

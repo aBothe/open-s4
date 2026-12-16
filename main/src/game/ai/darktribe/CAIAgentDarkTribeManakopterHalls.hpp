@@ -13,10 +13,14 @@ namespace io::stream {
 class CMemStream;
 }
 
+namespace game::ai::sectors {
+class CAIDarkTribeSectorAI;
+}
+
 namespace game::ai::darktribe {
 class CAIAgentDarkTribeManakopterHalls : public agents::CAIAgent {
 public:
-    void           *owner;           /* +0x24: the player's AI object; set by 0x511040 */
+    sectors::CAIDarkTribeSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
     uint32_t        stamp;           /* +0x28: the game's time stamp of the last hall count (0x505250 writes it when it counts a hall; saved by Save) */
 
     /* the logic of the hook entry points below (the S4R_* thunks call these members); the comments hold the original address */

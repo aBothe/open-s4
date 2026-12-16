@@ -8,18 +8,19 @@
    slots stay original: 2 (0x5104C0), 3 (0x5104E0), and 10 (0x511AB0; the record dispatch is Slot10). The sub-objects' own code stays original.
    Slot 4 (0x511540) is rebuilt as ScalarDtor: DtorBody (0x511560) sets the vptr, releases the part pointed to at +0x414, the Entries16 at
    +0x404 (0x50A140), 5 and 8 sub-objects, then the base body 0x5104F0. The SEH frame of the original is not kept.
-   The inheritance from CAISectorAI is inferred from the base calls and the layout; it is not settled. Namespace game::ai. */
+   It derives from CAISectorAI (the constructor 0x511040 calls 0x510130 first). Namespace game::ai. */
 #ifndef S4R_CAIDARKTRIBESECTORAI_HPP
 #define S4R_CAIDARKTRIBESECTORAI_HPP
 
 #include "msvc6.h"
+#include "game/ai/sectors/CAISectorAI.hpp"
 
 namespace io::stream {
 class CMemStream;
 }
 
 namespace game::ai::sectors {
-class CAIDarkTribeSectorAI {
+class CAIDarkTribeSectorAI : public CAISectorAI {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
     void Load(io::stream::CMemStream &stream);                                             /* 0x5116B0 (slot 5), ret 8 */
@@ -61,11 +62,13 @@ public:
         kPart414 = 0x414   /* a POINTER to the part, not the part itself; slot 1 calls its vtable slot 1 with the vtable in ecx and the part as the stack argument */
     };
 
-    uint32_t vptr;          /* +0x00: the vtable 0x5F7178 */
+    /* the fields after the base (the vtable is 0x5F7178); only the one the agents use is named */
+    uint8_t  pad108[0x414 - 0x108];
+    void    *part414;       /* +0x414: see kPart414 */
 };
 }
 
-static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, vptr) == 0x00, "CAIDarkTribeSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI, part414) == 0x414, "CAIDarkTribeSectorAI layout");
 
 /* hook entry points (the rebuilt code of CAIDarkTribeSectorAI.cpp; stdcall with the object and the stream, ret 8) */
 static_assert(offsetof(game::ai::sectors::CAIDarkTribeSectorAI::Entries16, begin) == 0x04, "Entries16 layout");

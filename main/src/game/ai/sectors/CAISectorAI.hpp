@@ -4,11 +4,16 @@
    both stdcall with the object and the stream (ret 8). Slot 2 (0x5104C0, writes the pair 0, 0x20 to its last argument) and
    slot 3 (0x5104E0, returns 0) are rebuilt as thiscall functions. The object holds an embedded sub-object at +0x08, fifteen item pointers
    at +0x20, an embedded sub-object at +0x5C and a 0x20-byte block at +0xE8. The sub-objects' own code and the items' code stay
-   original. The field names are guesses from the code; the spans are only those the rebuilt code uses. Namespace game::ai. */
+   original. The field names are guesses from the code.
+   This is the object that the agents keep as their owner (+0x24): the constructors of the two derived classes (0x512650,
+   0x511040) set it on each agent through 0x513260 and 0x511850. The base constructor is 0x510130. Namespace game::ai. */
 #ifndef S4R_CAISECTORAI_HPP
 #define S4R_CAISECTORAI_HPP
 
 #include "msvc6.h"
+#include "game/ai/CAIEventQueue.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForceGroup.hpp"
 
 namespace io::stream {
 class CMemStream;
@@ -27,19 +32,35 @@ public:
     CAISectorAI *ScalarDtor(uint32_t flags);                            /* 0x5101B0 (slot 4, ret 4) */
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F7060 */
-    uint8_t  pad04[0x4];    /* +0x04: not used by the rebuilt code */
-    uint8_t  sub08[0x18];   /* +0x08: an embedded sub-object (its own vptr at +0x08; its vt slot 0 is Load's call, slot 1 Save's) */
-    void    *items[0xF];    /* +0x20: fifteen item pointers (each item's vt slot 0 loads it, slot 1 saves it; item +0xC is an int) */
-    uint8_t  sub5C[0x8C];   /* +0x5C: an embedded sub-object (vt slot 0 loads it with the stream, slot 1 saves it) */
-    uint8_t  block0E8[0x20];/* +0xE8: a 0x20-byte block, read and written as raw bytes */
+    uint8_t *player;        /* +0x04: the constructor's argument, an object with the player index at +0xC (no class yet) */
+    CAIEventQueue events;   /* +0x08: the sector's event queue, built by 0x509C10 */
+    taskforce::CAITaskForce *items[0xF];     /* +0x20: fifteen task forces, made by the factory 0x515060 (the reservoirs) */
+    taskforce::CAITaskForceGroup group;      /* +0x5C: the sector's task forces, built by 0x514C90 */
+    /* +0xE8..+0x107: Load and Save read and write these 0x20 bytes as one block */
+    uint32_t word0E8;       /* +0xE8: 0 from the normal constructor */
+    uint32_t startX;        /* +0xEC: the low word of the normal constructor's packed position */
+    uint32_t startY;        /* +0xF0: its high word */
+    uint32_t key0F4;        /* +0xF4: the key of the Dark Tribe's values (0x509730) */
+    uint32_t posX;          /* +0xF8: the sector's position x, from 0x509370 */
+    uint32_t posY;          /* +0xFC: the sector's position y */
+    uint32_t cell;          /* +0x100: posX + posY * the grid stride */
+    uint32_t sectorNumber;  /* +0x104: 0x5080F0 of the cell */
+
+    /* the index of the sector's player (player +0xC) */
+    uint32_t PlayerIndex() const { return *reinterpret_cast<const uint32_t *>(player + 0xC); }
 };
 }
 
 static_assert(offsetof(game::ai::sectors::CAISectorAI, vptr) == 0x00, "CAISectorAI layout");
-static_assert(offsetof(game::ai::sectors::CAISectorAI, sub08) == 0x08, "CAISectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAISectorAI, events) == 0x08, "CAISectorAI layout");
 static_assert(offsetof(game::ai::sectors::CAISectorAI, items) == 0x20, "CAISectorAI layout");
-static_assert(offsetof(game::ai::sectors::CAISectorAI, sub5C) == 0x5C, "CAISectorAI layout");
-static_assert(offsetof(game::ai::sectors::CAISectorAI, block0E8) == 0xE8, "CAISectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAISectorAI, player) == 0x04, "CAISectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAISectorAI, group) == 0x5C, "CAISectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAISectorAI, word0E8) == 0xE8, "CAISectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAISectorAI, key0F4) == 0xF4, "CAISectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAISectorAI, posX) == 0xF8, "CAISectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAISectorAI, sectorNumber) == 0x104, "CAISectorAI layout");
+static_assert(sizeof(game::ai::sectors::CAISectorAI) == 0x108, "CAISectorAI layout");
 
 /* hook entry points (the rebuilt code of CAISectorAI.cpp; stdcall with the object and the stream, ret 8) */
 void CC_STDCALL S4R_CAISectorAI_Load(game::ai::sectors::CAISectorAI *self, io::stream::CMemStream *stream); /* 0x5101D0 (slot 5) */

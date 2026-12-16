@@ -2,12 +2,12 @@
  * @file AIConstants.hpp
  * @brief (constants)
  * @details
- *   the game addresses and layouts that the attack family's files share: the random block 0x7D894C (pointer) and the tick 0x7D8950; the player records at 0x805F50 (stride 0x17C; P[0] count, P[1] time (times 840), P[2] chance, P[3] and P[4] strengths); the team table 0x8076DC, the player mask table 0x807700 and the search mask table 0x807724 (by flags & 0xF); the kind records at 0x7D89B0 (stride 0x58); the trace ring 0x65D588; the owner's offsets (player object +4, limit base +0xA0, list base +0x5C, entries +0x5B0 and +0x5C0, list head +0xCC).
+ *   the game addresses and layouts that the attack family's files share: the random block 0x7D894C (pointer) and the tick 0x7D8950; the player records at 0x805F50 (stride 0x17C; P[0] count, P[1] time (times 840), P[2] chance, P[3] and P[4] strengths); the team table 0x8076DC, the player mask table 0x807700 and the search mask table 0x807724 (by flags & 0xF); the kind records at 0x7D89B0 (stride 0x58); the trace ring 0x65D588.
  */
 
 /* game/ai/AIConstants.hpp - the game addresses and layouts that the files of game/ai share (the attack family and its
    helpers). Namespace game::ai (the addresses are macros, so the namespace only holds the layout constants).
-   The per-player records and tables are indexed by the player index p (owner+4 -> +0xC) of the player's AI object. */
+   The per-player records and tables are indexed by the player index p (CAISectorAI::PlayerIndex). */
 #ifndef S4R_AICONSTANTS_HPP
 #define S4R_AICONSTANTS_HPP
 
@@ -51,25 +51,16 @@ static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x00
    nibble of +0x20 (0x5083A0), the flags at +0x14 with 0x3000000 (0x508330), the packed position at +0x18 (0x5082E0) and
    at +0x4C (0x508AB0, whose type byte at +0xA is 8) */
 
-/* the owner's fields (the player's AI object; read by offset): its player object at +4 (its index at +0xC), the
-   limit base at +0xA0 (the candidate limit of 0x503B00), the list base at +0x5C (the iterator list 2 is at +0xCC, the
-   bucket table is at +0x68 of the base), the entries at +0x5B0 (the count) and +0x5C0 (12-byte entries: the id at +0,
-   the value at +4), the position of the target record at +0x23C (used by the global suicide only) */
-#define AI_OWNER_PLAYER          0x04
-#define AI_OWNER_LIMIT_BASE      0xA0
-#define AI_OWNER_LIST_BASE       0x5C
-#define AI_OWNER_LIST_INDEX      2        /* the list of the attack family: the bucket 2 at base + 0x68 + 2 * 4 = owner + 0xCC */
-#define AI_OWNER_ENTRY_COUNT     0x5B0
-#define AI_OWNER_ENTRIES         0x5C0
-#define AI_OWNER_ENTRY_SIZE      12
-#define AI_OWNER_PLAYER_INDEX    0x0C     /* the index in the player object */
+/* the owner of an agent is its sector AI (game/ai/sectors/CAISectorAI.hpp and the two derived classes) */
+#define AI_OWNER_LIST_INDEX      2        /* the list of the attack family in the owner's task force group */
+#define AI_OWNER_ENTRY_SIZE      12       /* an entry of CAINormalSectorAI::entries */
 
 /* AssignAttackers (0x503B00) stays original (BUGS.md 111: its heap insert has no bound in the original's 0x1A8-byte frame).
    The rebuilt callers call it through this address; thiscall, one stack argument (ret 4), returns 1 when a node was assigned. */
 #define FUN_00503B00_AssignAttackers ((uint8_t (CC_THISCALL *)(void *self, uint32_t arg))0x00503B00)
 
 /* the owner-side calls of the squad and the Dark Tribe agents (the original's functions, kept as calls; the arguments and
-   results are the original's). The owner is the player's AI object; p is the player index (owner+4 -> +0xC). */
+   results are the original's). The owner is the agent's sector AI; p is its player index. */
 #define FUN_00510710_Set        ((void (CC_THISCALL *)(void *owner, uint32_t arg))0x00510710)           /* ret 4 */
 #define FUN_00514970_Link       ((void (CC_THISCALL *)(void *node, void *head))0x00514970)               /* ret 4 */
 #define FUN_00514CD0_Bucket     ((void *(CC_THISCALL *)(void *base, uint32_t bucket))0x00514CD0)         /* ret 4 */
@@ -89,13 +80,6 @@ static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x00
 #define FUN_00514760_Set        ((void (CC_THISCALL *)(void *node, uint32_t arg))0x00514760)           /* ret 4 */
 #define FUN_005023F0_Original   ((uint32_t (CC_THISCALL *)(void *self, uint32_t a, uint32_t b))0x005023F0) /* ret 8: the attack's start (not rebuilt; (self, mode, flag)) */
 
-/* the owner's node lists (the owner is the player's AI object; each is a head pointer, chained by +0x24): the shamans'
-   list (0x504E10, and the attack's first check 0x501D50), the gardeners' list (0x504F40), and the list of the attack's kind
-   checks (0x501D80) */
-#define AI_OWNER_LIST_GARDENERS  0xDC
-#define AI_OWNER_LIST_SHAMANS    0xE0
-#define AI_OWNER_LIST_ATTACK_KIND 0xE4
-
 /* the player's slot record (0x805F48 + p * 0x17C): dword +0 the count (read by 0x509690 in the Dark Tribe code), +4 the flags
    (bit 26: a node's wait is cleared, bit 28 and 29: the recruitment's two counts are skipped, bit 30: the squad manager does
    nothing), +8 a pointer to the player record P (0x805F50 + p * 0x17C, read at P+0x14, P+0x30, P+0x34, P+0x50) */
@@ -109,14 +93,6 @@ static inline uint8_t *AIPlayerRecord(uint32_t p)
 {
     return *reinterpret_cast<uint8_t **>(static_cast<uintptr_t>(AI_PLAYER_SLOT_TABLE + 8 + p * AI_PLAYER_SLOT_STRIDE));
 }
-
-/* the player index of an owner (the player's AI object): owner+4 is the player object, its +0xC the index */
-static inline uint32_t AIOwnerPlayerIndex(void *owner)
-{
-    uint8_t *player = *reinterpret_cast<uint8_t **>(static_cast<uint8_t *>(owner) + AI_OWNER_PLAYER);
-    return *reinterpret_cast<uint32_t *>(player + AI_OWNER_PLAYER_INDEX);
-}
-
 
 /* the AI generator's draw of the Dark Tribe ticks: the upper half of the new seed under the mask */
 static inline uint32_t AIDrawBits(uint32_t mask)

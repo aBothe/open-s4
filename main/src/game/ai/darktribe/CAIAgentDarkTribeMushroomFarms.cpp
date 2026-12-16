@@ -20,6 +20,7 @@
  * count is not above zero.
  */
 #include "s4.h"
+#include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeMushroomFarms.hpp"
@@ -31,8 +32,6 @@ using game::ai::darktribe::CAIAgentDarkTribeMushroomFarms;
 
 namespace game::ai::darktribe {
 
-#define AI_DT_MUSHROOM_OWNER_VALUE  0xF4        /* owner+0xF4: the value the validity test reads (0x5082F0) */
-#define AI_DT_MUSHROOM_OBJECT       0x414       /* owner+0x414: the object with the kind tests (stdcall virtuals, slots 4 and 5) */
 #define AI_DT_MUSHROOM_KIND         0x31        /* the kind of the count and of the object tests */
 #define AI_DT_MUSHROOM_DIVISOR      50400u      /* the record's time quotient: (P+0x34 * T) / 50400 */
 #define AI_DT_MUSHROOM_EMPTY_RESULT 0x3E8000    /* the result when the count is not above zero (1000 << 12) */
@@ -70,11 +69,11 @@ uint32_t CAIAgentDarkTribeMushroomFarms::Tick(uint32_t time, uint32_t arg2)
     (void)arg2;
     if (time == 0)
         return 0;
-    void *owner = this->owner;
-    uint32_t value = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + AI_DT_MUSHROOM_OWNER_VALUE);
+    game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
+    uint32_t value = owner->key0F4;
     if (!S4R_AIObjectTable_Flag24Or25(value))
         return 0;
-    uint32_t p = AIOwnerPlayerIndex(owner);
+    uint32_t p = owner->PlayerIndex();
     uint32_t count = S4R_CBuildingLists_CountFor(p, AI_DT_MUSHROOM_KIND, 2);
     if (static_cast<int32_t>(count) <= 0)
         return AI_DT_MUSHROOM_EMPTY_RESULT;
@@ -89,7 +88,7 @@ uint32_t CAIAgentDarkTribeMushroomFarms::Tick(uint32_t time, uint32_t arg2)
             return 0;
     }
 
-    void *obj = *reinterpret_cast<void **>(static_cast<uint8_t *>(owner) + AI_DT_MUSHROOM_OBJECT);
+    void *obj = owner->part414;
     if (!MushroomTestSlot4(obj, AI_DT_MUSHROOM_KIND))
         return 0;
     if (!MushroomTestSlot5(obj, AI_DT_MUSHROOM_KIND))

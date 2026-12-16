@@ -28,6 +28,7 @@
 #include "game/CObjectList.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/sectors/CAINormalSectorAI.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentGlobalSuicideMission;
@@ -37,11 +38,6 @@ using game::ai::agents::CAIAgentGlobalSuicideMission;
 #define AI_GSUICIDE_TAG_MID    0xA59F8002u   /* after the base's part */
 #define AI_GSUICIDE_TAG_END    0xA59F8001u   /* the end of the part */
 
-/* the owner's fields (the player's AI object; read by offset here) */
-/* AI_OWNER_PLAYER_INDEX (0x0C, the player index: the table index of AI_SEARCH_MASK_TABLE) and AI_SEARCH_MASK_TABLE
-   (0x807724, a dword per player: the search's mask, the second argument of 0x51DA40) are in AIConstants.hpp */
-#define AI_OWNER_TARGET_COUNT    0x248   /* the count of the mission (the tick does nothing when it is not positive) */
-#define AI_OWNER_TARGET          0x23C   /* the target record (CAITaskForce) */
 
 
 /* the original's functions called by the rebuilt code (not rebuilt; the stack order of the call is the order here) */
@@ -50,7 +46,7 @@ using game::ai::agents::CAIAgentGlobalSuicideMission;
 /* the target record at the owner's +0x23C is a task force: slot 8 is the order, flagsStamp the time of the last change */
 using game::ai::taskforce::CAITaskForce;
 
-/* a field of an object at a byte offset (the owner is not a rebuilt type) */
+/* a field of an object at a byte offset (for the objects of the object list) */
 template <typename T>
 static T &AIField(void *base, uint32_t offset)
 {
@@ -161,13 +157,13 @@ namespace game::ai::agents {
 uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
 {
     (void)arg2;
-    uint8_t *owner = static_cast<uint8_t *>(this->owner);
+    game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
     uint32_t agentValue = this->reserved08[0];   /* +0x08 of the agent, read by the tick */
     uint32_t packedValue = (agentValue * 5) << 13;
-    if (static_cast<int32_t>(AIField<uint32_t>(owner, AI_OWNER_TARGET_COUNT)) <= 0)
+    if (static_cast<int32_t>(owner.suicideTarget.TaskForce().childCount) <= 0)
         return packedValue | 1;
 
-    CAITaskForce *target = reinterpret_cast<CAITaskForce *>(owner + AI_OWNER_TARGET);
+    CAITaskForce *target = &owner.suicideTarget.TaskForce();
     game::map::CellCoord at = {0, 0};
     S4R_CAITaskForce_FirstMemberPosition(target, &at.x, reinterpret_cast<int32_t *>(&at.y));
     const int32_t x = static_cast<int32_t>(at.x);
@@ -190,7 +186,9 @@ uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
     }
     if (!skipSearch) {
         int32_t out[3] = {0, 0, 0};
-        uint32_t mask = AI_SEARCH_MASK_TABLE[AIField<uint32_t>(owner, AI_OWNER_PLAYER_INDEX)];
+        /* bug of the original kept: the per-player table is indexed with owner +0x0C (0x506AC2), which is the read index of
+           the owner's event queue; the player index is owner->PlayerIndex() (BUGS.md 147) */
+        uint32_t mask = AI_SEARCH_MASK_TABLE[static_cast<uint32_t>(owner.events.head)];
         if (S4R_AIMapCell_NearestSameCount_51DA40(out, x, y, 0x20, mask) && out[1] < limit - 10)
             found = static_cast<uint32_t>(out[0]);
     }

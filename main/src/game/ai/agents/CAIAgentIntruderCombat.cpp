@@ -23,6 +23,7 @@
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentIntruderCombat.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/sectors/CAINormalSectorAI.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentIntruderCombat;
@@ -31,15 +32,7 @@ using game::ai::agents::CAIAgentIntruderCombat;
 #define AI_INTRUDER_NAME                 ((const char *)0x0065E978)   /* 'intruder combat' */
 #define AI_INTRUDER_KIND_TABLE           ((const uint32_t *)0x0065E760) /* six kinds (0x2E, 0x30, 0x31, 0x2F, 0x32, 0x2D), read by NextScan */
 
-/* the owner's fields (the player's AI object; its layout is read by offset here) */
-#define AI_OWNER_PLAYER_DATA   0x04    /* the player's data object: its player index is the dword at +0xC */
 #define AI_PLAYER_INDEX        0x0C    /* the player index, in the player's data object */
-#define AI_OWNER_SCAN_VALUE    0x104   /* the value the scan's iterator is started with (0x509A40, third argument) */
-#define AI_OWNER_SLOTS         0x964   /* the slot list (SAIIntruderSlotList) that 0x514870 adds to */
-#define AI_OWNER_ENTRIES       0x978   /* the head of the intruder entries (SAIIntruderEntry) */
-#define AI_OWNER_GROUPS        0xCC    /* the head of the attack groups (SAIIntruderGroup) */
-#define AI_OWNER_DEFAULT_X     0xF8    /* the default x of SendToFreePlace (a dword) */
-#define AI_OWNER_DEFAULT_Y     0xFC    /* the default y of SendToFreePlace (a dword) */
 
 /* the original's functions called by the rebuilt code (not rebuilt; the argument order is the stack order of the call) */
 #define FUN_0051DD10_Check       ((int32_t (CC_CDECL *)(uint32_t playerId, int32_t x, int32_t y))0x0051DD10)
@@ -65,28 +58,11 @@ struct SAIIntruderSlot {
     SAIIntruderSlot *next;           /* +0x10 */
 };
 
-/* the slot list (the sub-object at the owner's +0x964): a count at +0xC and the head at +0x10 */
-struct SAIIntruderSlotList {
-    uint8_t         reserved00[0x0C];/* +0x00 to +0x0B: not read here */
-    int32_t         count;           /* +0x0C: the number of slots (the scan adds more only below 10) */
-    SAIIntruderSlot *head;           /* +0x10 */
-};
-
 /* a member of an attack group: the id word at +0, the next member at +0x10 */
 struct SAIIntruderMember {
     uint16_t        id;              /* +0x00 */
     uint8_t         reserved02[0x0E];/* +0x02 to +0x0F: not read here */
     SAIIntruderMember *next;         /* +0x10 */
-};
-
-/* an attack group (the owner's list at +0xCC): the type at +8, the member count at +0xC, the members at +0x10, the next group at +0x24 */
-struct SAIIntruderGroup {
-    uint8_t         reserved00[8];   /* +0x00 to +0x07: not read here */
-    uint32_t        type;            /* +0x08 */
-    int32_t         count;           /* +0x0C */
-    SAIIntruderMember *members;      /* +0x10 */
-    uint8_t         reserved14[0x10];/* +0x14 to +0x23: not read here */
-    SAIIntruderGroup *next;          /* +0x24 */
 };
 
 /* the iterator of the scan (the class of 0x509A40 and 0x509A90). Its size is not known: the frame of the original has room for
@@ -102,21 +78,13 @@ static_assert(offsetof(game::ai::agents::SAIIntruderEntry, next) == 0x0C, "SAIIn
 static_assert(offsetof(game::ai::agents::SAIIntruderSlot, id) == 0x00, "SAIIntruderSlot layout");
 static_assert(offsetof(game::ai::agents::SAIIntruderSlot, flag) == 0x02, "SAIIntruderSlot layout");
 static_assert(offsetof(game::ai::agents::SAIIntruderSlot, next) == 0x10, "SAIIntruderSlot layout");
-static_assert(offsetof(game::ai::agents::SAIIntruderSlotList, count) == 0x0C, "SAIIntruderSlotList layout");
-static_assert(offsetof(game::ai::agents::SAIIntruderSlotList, head) == 0x10, "SAIIntruderSlotList layout");
 static_assert(offsetof(game::ai::agents::SAIIntruderMember, id) == 0x00, "SAIIntruderMember layout");
 static_assert(offsetof(game::ai::agents::SAIIntruderMember, next) == 0x10, "SAIIntruderMember layout");
-static_assert(offsetof(game::ai::agents::SAIIntruderGroup, type) == 0x08, "SAIIntruderGroup layout");
-static_assert(offsetof(game::ai::agents::SAIIntruderGroup, count) == 0x0C, "SAIIntruderGroup layout");
-static_assert(offsetof(game::ai::agents::SAIIntruderGroup, members) == 0x10, "SAIIntruderGroup layout");
-static_assert(offsetof(game::ai::agents::SAIIntruderGroup, next) == 0x24, "SAIIntruderGroup layout");
 
 using game::ai::agents::SAIIntruderEntry;
-using game::ai::agents::SAIIntruderGroup;
 using game::ai::agents::SAIIntruderIterator;
 using game::ai::agents::SAIIntruderMember;
 using game::ai::agents::SAIIntruderSlot;
-using game::ai::agents::SAIIntruderSlotList;
 
 /* a field of an object at a byte offset (the owner and the player's data are not rebuilt types) */
 template <typename T>
@@ -179,10 +147,10 @@ namespace game::ai::agents {
    placed by 0x5085F0 with the flag 0. Called by the tick for each slot without a flag. */
 void CAIAgentIntruderCombat::SendToFreePlace(uint32_t id)
 {
-    uint8_t *owner = static_cast<uint8_t *>(this->owner);
-    uint32_t playerId = AIField<uint32_t>(AIField<void *>(owner, AI_OWNER_PLAYER_DATA), AI_PLAYER_INDEX);
-    uint32_t x = AIField<uint32_t>(owner, AI_OWNER_DEFAULT_X);
-    int32_t y = AIField<int32_t>(owner, AI_OWNER_DEFAULT_Y);
+    game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
+    uint32_t playerId = owner.PlayerIndex();
+    uint32_t x = owner.posX;
+    int32_t y = static_cast<int32_t>(owner.posY);
 
     const game::map::MapPosition pos = game::ai::ObjectPackedPosition(id);
     int32_t searchOut[2] = {0, 0};
@@ -234,14 +202,14 @@ namespace game::ai::agents {
    The result is the number of counted attacks. */
 uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
 {
-    uint8_t *owner = static_cast<uint8_t *>(this->owner);
-    SAIIntruderSlotList *slots = reinterpret_cast<SAIIntruderSlotList *>(owner + AI_OWNER_SLOTS);
-    uint32_t playerId = AIField<uint32_t>(AIField<void *>(owner, AI_OWNER_PLAYER_DATA), AI_PLAYER_INDEX);
+    game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
+    game::ai::taskforce::CAITaskForce &slots = owner.intruders.TaskForce();
+    uint32_t playerId = owner.PlayerIndex();
 
     SAIIntruderIterator iter;
     uint32_t unitId = 0;
     uint32_t attacked = 0;
-    FUN_00509A40_IterInit(&iter, playerId, kind, AIField<uint32_t>(owner, AI_OWNER_SCAN_VALUE));
+    FUN_00509A40_IterInit(&iter, playerId, kind, owner.sectorNumber);
     if (!FUN_00509A90_IterNext(&iter, &unitId))
         return 0;
 
@@ -255,7 +223,7 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
             int32_t bestDist = 0x4000;
             bool hit = false;
             uint32_t hitId = 0;
-            for (SAIIntruderSlot *slot = slots->head; slot; slot = slot->next) {
+            for (SAIIntruderSlot *slot = reinterpret_cast<SAIIntruderSlot *>(slots.childHead); slot; slot = slot->next) {
                 if (slot->flag == 0) {
                     const game::map::MapPosition slotPos = game::ai::ObjectPackedPosition(slot->id);
                     int32_t dist = S4R_AIMapCell_Distance_5080A0(x - slotPos.X(), y - slotPos.Y());
@@ -278,14 +246,13 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
                 updateId = hitId;
                 update = true;
             } else if (best == 0 || bestDist > 0x27) {
-                if (slots->count < 10) {
+                if (slots.childCount < 10) {
                     uint32_t groupBest = 0;
                     int32_t groupDist = 0x4000;
-                    for (SAIIntruderGroup *group = reinterpret_cast<SAIIntruderGroup *>(AIField<void *>(owner, AI_OWNER_GROUPS));
-                         group; group = group->next) {
-                        if (group->type == 5 && group->count > 5) {
+                    for (game::ai::taskforce::CAITaskForce *group = owner.group.lists[2]; group; group = group->listNext) {
+                        if (group->subtype == 5 && group->childCount > 5) {
                             int32_t counted = 0;
-                            for (SAIIntruderMember *member = group->members; member; member = member->next) {
+                            for (SAIIntruderMember *member = reinterpret_cast<SAIIntruderMember *>(group->childHead); member; member = member->next) {
                                 uint32_t typeOfMember = 0;
                                 int32_t mx = 0;
                                 int32_t my = 0;
@@ -306,7 +273,7 @@ uint32_t CAIAgentIntruderCombat::ScanKind(uint32_t kind)
                             break;
                     }
                     if (static_cast<int32_t>(groupBest) > 0) {
-                        S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(slots), groupBest, 1);
+                        S4R_CAITaskForce_AddCandidate(&slots, groupBest, 1);
                         updateId = groupBest;
                         update = true;
                     }
@@ -346,12 +313,12 @@ uint32_t CAIAgentIntruderCombat::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    uint8_t *owner = static_cast<uint8_t *>(this->owner);
-    uint32_t playerId = AIField<uint32_t>(AIField<void *>(owner, AI_OWNER_PLAYER_DATA), AI_PLAYER_INDEX);
-    SAIIntruderSlotList *slots = reinterpret_cast<SAIIntruderSlotList *>(owner + AI_OWNER_SLOTS);
+    game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
+    uint32_t playerId = owner.PlayerIndex();
+    game::ai::taskforce::CAITaskForce &slots = owner.intruders.TaskForce();
 
     uint32_t counter = 0;
-    for (SAIIntruderEntry *entry = AIField<SAIIntruderEntry *>(owner, AI_OWNER_ENTRIES); entry;) {
+    for (SAIIntruderEntry *entry = reinterpret_cast<SAIIntruderEntry *>(slots.childTail); entry;) {
         SAIIntruderEntry *next = entry->next;
         uint32_t count = entry->count;
         bool handled = false;
@@ -367,7 +334,7 @@ uint32_t CAIAgentIntruderCombat::Tick(uint32_t arg1, uint32_t arg2)
         if (!handled) {
             if (count != 0)
                 entry->count = 0;
-            S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(slots), entry->id, 2);
+            S4R_CAITaskForce_AddCandidate(&slots, entry->id, 2);
             counter++;
         }
         entry = next;
@@ -378,12 +345,12 @@ uint32_t CAIAgentIntruderCombat::Tick(uint32_t arg1, uint32_t arg2)
     counter -= NextScan();
 
     if (static_cast<int32_t>(counter) > 0) {
-        for (SAIIntruderSlot *slot = slots->head; slot;) {
+        for (SAIIntruderSlot *slot = reinterpret_cast<SAIIntruderSlot *>(slots.childHead); slot;) {
             SAIIntruderSlot *next = slot->next;
             if (slot->flag == 0) {
                 SendToFreePlace(slot->id);
                 uint32_t value = S4R_AIObjectTable_KindNibble(slot->id);
-                FUN_00510460_Notify(owner, slot->id, value);
+                FUN_00510460_Notify(&owner, slot->id, value);
             }
             slot = next;
         }

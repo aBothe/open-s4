@@ -15,39 +15,13 @@
 #include "s4.h"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentSuicideMissions.hpp"
+#include "game/ai/sectors/CAINormalSectorAI.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 using game::ai::agents::CAIAgentSuicideMissions;
 
-namespace game::ai::agents {
-/* an entry of the owner's mission list (the owner at +0xCC holds its head, the owner's count at +0x9C). The fields are
-   the ones the tick reads (the entry's class is not rebuilt; the calls on it are virtual). */
-struct SAIMissionNode {
-    const void     *vtable;          /* +0x00: the entry's vtable (the virtual calls, slots 2 and 8, are not rebuilt) */
-    uint32_t        reserved04;      /* +0x04 */
-    uint32_t        type;            /* +0x08: the kind of the entry; the tick handles 4 only */
-    uint32_t        count;           /* +0x0C: a count (0: the entry gets the slot-2 call) */
-    uint8_t         reserved10[0x14];/* +0x10 to +0x23 */
-    SAIMissionNode *next;            /* +0x24: the next entry of the list */
-    uint8_t         reserved28[0x10];/* +0x28 to +0x37 */
-    uint32_t        flags;           /* +0x38: a flag word (mask 0xFF0 and bit 0x4000000 are read) */
-    uint32_t        target;          /* +0x3C: compared with the result of 0x513CC0 */
-    uint32_t        reserved40;      /* +0x40 */
-    uint32_t        time;            /* +0x44: the time of the entry (the tick waits 1000 after it) */
-};
-}
 
-static_assert(offsetof(game::ai::agents::SAIMissionNode, vtable) == 0x00, "SAIMissionNode layout");
-static_assert(offsetof(game::ai::agents::SAIMissionNode, type) == 0x08, "SAIMissionNode layout");
-static_assert(offsetof(game::ai::agents::SAIMissionNode, count) == 0x0C, "SAIMissionNode layout");
-static_assert(offsetof(game::ai::agents::SAIMissionNode, next) == 0x24, "SAIMissionNode layout");
-static_assert(offsetof(game::ai::agents::SAIMissionNode, flags) == 0x38, "SAIMissionNode layout");
-static_assert(offsetof(game::ai::agents::SAIMissionNode, target) == 0x3C, "SAIMissionNode layout");
-static_assert(offsetof(game::ai::agents::SAIMissionNode, time) == 0x44, "SAIMissionNode layout");
 
-using game::ai::agents::SAIMissionNode;
-
-#define AI_MISSION_OWNER_COUNT 0x9C   /* the owner's count of missions (the tick's early return when it is 0) */
-#define AI_MISSION_OWNER_LIST  0xCC   /* the owner's head of the mission list */
 
 /* 0x513CC0 (ret 4, thiscall: this = the owner, one argument: the entry; returns a signed value); not rebuilt */
 #define FUN_00513CC0_MissionCheck ((int (CC_THISCALL *)(void *owner, void *node))0x00513CC0)
@@ -79,22 +53,22 @@ CAIAgentSuicideMissions *CAIAgentSuicideMissions::DeletingDtor(uint32_t flags)
 uint32_t CAIAgentSuicideMissions::Tick(uint32_t now, uint32_t arg2)
 {
     (void)arg2;
-    uint8_t *owner = static_cast<uint8_t *>(this->owner);
-    if (*reinterpret_cast<uint32_t *>(owner + AI_MISSION_OWNER_COUNT) == 0)
+    game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
+    if (owner.group.subtypeCounts[4] == 0)
         return ((this->reserved08[0] * 5u) << 13) | 1u;
-    SAIMissionNode *node = *reinterpret_cast<SAIMissionNode **>(owner + AI_MISSION_OWNER_LIST);
+    game::ai::taskforce::CAITaskForce *node = owner.group.lists[2];
     while (node) {
-        SAIMissionNode *next = node->next;
-        if (node->type == 4) {
-            if (node->count != 0) {
-                int check = FUN_00513CC0_MissionCheck(owner, node);
+        game::ai::taskforce::CAITaskForce *next = node->listNext;
+        if (node->subtype == 4) {
+            if (node->childCount != 0) {
+                int check = FUN_00513CC0_MissionCheck(&owner, node);
                 if (check > 0) {
-                    bool skip = (node->flags & 0xFF0u) == 0x40u && node->target == static_cast<uint32_t>(check) &&
-                                !(node->flags & 0x4000000u) && now < node->time + 1000u;
+                    bool skip = (node->flags & 0xFF0u) == 0x40u && node->objectId == static_cast<uint32_t>(check) &&
+                                !(node->flags & 0x4000000u) && now < node->flagsStamp + 1000u;
                     if (!skip)
                         ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))VFUNC(node, 8))(node, 4, static_cast<uint32_t>(check), 0);
                 } else {
-                    FUN_00513E90_MissionDrop(owner, node);
+                    FUN_00513E90_MissionDrop(&owner, node);
                 }
             } else {
                 ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(node, 2))(node, 1);

@@ -39,6 +39,8 @@
 
 using game::ai::agents::CAIAgentPioneers;
 
+#include "game/ai/sectors/CAINormalSectorAI.hpp"
+
 namespace {
 
 /* boundary calls: the originals, with their conventions (thiscall with ecx = the object; cdecl for the create) */
@@ -95,11 +97,6 @@ uint32_t BlockOf(int32_t x, int32_t y)
 }
 
 /* the player index of the owner (owner+4 is the player object, its +0xC the index) */
-uint32_t PlayerOf(uint8_t *owner)
-{
-    return AIOwnerPlayerIndex(owner);
-}
-
 } /* namespace */
 
 namespace game::ai::agents {
@@ -123,8 +120,8 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    uint8_t *owner = reinterpret_cast<uint8_t *>(this->owner);
-    const uint32_t player = PlayerOf(owner);
+    game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
+    const uint32_t player = owner.PlayerIndex();
 
     /* step 1: the player record's count (P+0x48) */
     uint8_t *record = AIPlayerRecord(player);
@@ -132,20 +129,20 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
         return (this->reserved08[0] << 14) | 1;
 
     /* step 2: pass 1 over the owner's list (kind 0x2F) */
-    uint8_t *list = Ptr(owner, 0x3C);
-    uint8_t *candidates = owner + 0xA54;
-    for (uint8_t *node = Ptr(list, 0x10); node != nullptr;) {
+    game::ai::taskforce::CAITaskForce *list = owner.items[7];
+    game::ai::taskforce::CAITaskForce &candidates = owner.pioneers.TaskForce();
+    for (uint8_t *node = list->childHead; node != nullptr;) {
         uint8_t *next = Ptr(node, 0x10); /* read before the calls, as the original does: a call may unlink the node */
         uint32_t id = *reinterpret_cast<uint16_t *>(node);
         if (game::ai::ObjectWordC(id) == 0x2F) {
-            S4R_CAITaskForce_RemoveCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(list), id);
-            S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(candidates), id, 2);
+            S4R_CAITaskForce_RemoveCandidate(list, id);
+            S4R_CAITaskForce_AddCandidate(&candidates, id, 2);
         }
         node = next;
     }
 
     /* step 3: an empty candidate list zeroes the cache and returns 0x80 */
-    if (static_cast<int32_t>(Dword(candidates, 0xC)) <= 0) {
+    if (candidates.childCount <= 0) {
         this->cacheX = 0;
         this->cacheY = 0;
         this->cacheStamp = 0;
@@ -165,7 +162,7 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
         walk.baseX = this->cacheX;
         walk.baseY = this->cacheY;
         walk.end = NeighbourEnd();
-        walk.key = Dword(owner, 0x104);
+        walk.key = owner.sectorNumber;
 
         const uint32_t stride = static_cast<uint32_t>(game::map::Landscape::Get().Size());
         for (;;) {
@@ -192,13 +189,13 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
         /* the refresh: the owner's position, through 0x506010 */
         refreshed = true;
         this->cacheStamp = 0;
-        this->cacheX = static_cast<int32_t>(Dword(owner, 0xF8));
-        this->cacheY = static_cast<int32_t>(Dword(owner, 0xFC));
+        this->cacheX = static_cast<int32_t>(owner.posX);
+        this->cacheY = static_cast<int32_t>(owner.posY);
         if (FUN_00506010_Refresh(this, &this->cacheX, &this->cacheY)) {
             this->cacheStamp = time;
         } else {
             /* the fallback: the first candidate's packed position, in locals */
-            uint8_t *head = Ptr(candidates, 0x10);
+            uint8_t *head = candidates.childHead;
             if (head != nullptr) {
                 const uint32_t id = *reinterpret_cast<uint16_t *>(head);
                 const game::map::MapPosition packed = game::ai::ObjectPackedPosition(id);
@@ -214,7 +211,7 @@ uint32_t CAIAgentPioneers::Tick(uint32_t arg1, uint32_t arg2)
     }
 
     /* step 5: pass 2 over the candidates */
-    for (uint8_t *node = Ptr(candidates, 0x10); node != nullptr;) {
+    for (uint8_t *node = candidates.childHead; node != nullptr;) {
         const uint32_t id = *reinterpret_cast<uint16_t *>(node);
         bool take = true;
         if (!refreshed && game::ai::ObjectListKindIs11(id) == 0)

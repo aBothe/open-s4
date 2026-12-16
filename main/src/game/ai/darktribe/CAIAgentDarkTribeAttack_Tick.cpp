@@ -27,6 +27,7 @@
  * RETURN -> Finished) or 0.
  */
 #include "s4.h"
+#include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeAttack.hpp"
@@ -129,8 +130,8 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    void *owner = this->owner;
-    uint32_t p = AIOwnerPlayerIndex(owner);
+    game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
+    uint32_t p = owner->PlayerIndex();
     uint32_t state = this->state;
     if (state > AI_DT_ATTACK_STATE_FINISHED)
         return Reset();
@@ -168,8 +169,8 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
         uint32_t flag = HasKindNode(0) ? 1u : 0u;
         if (!HasCountedNode())
             return 0;
-        this->pos.x = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xF8);
-        this->pos.y = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xFC);
+        this->pos.x = owner->posX;
+        this->pos.y = owner->posY;
         if (!AI_DT_ATTACK_FINDER_CALL(AI_DT_ATTACK_FINDER, p, this->valueA, &this->pos.x, &this->pos.y, flag))
             return 0;
         if (flag != 0) {
@@ -237,8 +238,8 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
             return 0;
         if (!BucketsReady())
             return 0;
-        this->pos.x = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xF8);
-        this->pos.y = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + 0xFC);
+        this->pos.x = owner->posX;
+        this->pos.y = owner->posY;
         if (FUN_005020F0_Targets(this, 0) != 0) {
             S4R_Trace(AI_DT_ATTACK_TRACE_MK_WAIT_RETURN, p);
         } else {
@@ -272,7 +273,7 @@ uint32_t CAIAgentDarkTribeAttack::Tick(uint32_t arg1, uint32_t arg2)
     this->pos.x = 0;
     this->pos.y = 0;
     SAIOwnerIterator it;
-    it.Begin(static_cast<uint8_t *>(owner) + AI_OWNER_LIST_BASE, AI_DT_ATTACK_ORDER_BUCKET);
+    it.Begin(&owner->group, AI_DT_ATTACK_ORDER_BUCKET);
     while (it.Next()) {
         CAITaskForce *node = it.cur;
         if ((node->flags & 0xFF0) == AI_DT_ATTACK_ORDER_ALL_MODE_A) {

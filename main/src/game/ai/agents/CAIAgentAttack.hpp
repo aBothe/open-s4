@@ -19,10 +19,14 @@ namespace io::stream {
 class CMemStream;
 }
 
+namespace game::ai::sectors {
+class CAINormalSectorAI;
+}
+
 namespace game::ai::agents {
 class CAIAgentAttack : public CAIAgent {
 public:
-    void           *owner;           /* +0x24: the player's AI object (its player index at owner->+4->+0xC, its lists at owner+0x5C); zeroed by the constructor */
+    sectors::CAINormalSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
     uint32_t        state;           /* +0x28: the state of the tick's switch (0 to 3); the save and load write it as the index (0 to 3) */
     uint32_t        step;            /* +0x2C: a step counter of the strength check (compared with 15 in the check); saved */
     uint32_t        strengthNeeded;  /* +0x30: the strength the attack needs (scaled by the owner's table in the check); saved */

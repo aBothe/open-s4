@@ -10,10 +10,14 @@
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
 
+namespace game::ai::sectors {
+class CAINormalSectorAI;
+}
+
 namespace game::ai::agents {
 class CAIAgentSquads : public CAIAgent {
 public:
-    void           *owner;           /* +0x24: the player's AI object; zeroed by the constructor */
+    sectors::CAINormalSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
 
     /* 0x506E20 (ret 12): the owner's slot (owner+0x20 + 4 * slot) and the node chain of the table at owner+0xC4 + 4 * type-index
        get their members (type, limit: the nodes of that type below the limit, each linked with an entry of the slot's chain

@@ -12,10 +12,14 @@ namespace io::stream {
 class CMemStream;
 }
 
+namespace game::ai::sectors {
+class CAINormalSectorAI;
+}
+
 namespace game::ai::agents {
 class CAIAgentEvalDefence : public CAIAgent {
 public:
-    void           *owner;           /* +0x24: the object the defence evaluation runs on: the tick passes it as the this of 0x5123B0 (the player's AI object, CAIPlayerAI, not rebuilt). Zero when built; set by the original code (the setter 0x5057D0 is not traced) */
+    sectors::CAINormalSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
     uint32_t        value;           /* +0x28: a value of the evaluation, zero when built; Load reads it after the tag 0xA59F5002 and Save writes it. Its meaning is not known, named after its use */
 
     /* the rebuilt members; the hook thunks S4R_CAIAgentEvalDefence_* below call these */

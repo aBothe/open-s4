@@ -69,7 +69,7 @@ void CAISectorAI::Load(io::stream::CMemStream &stream)
     VtableSlot<PartStreamFn>(sub5C, 0)(sub5C, &stream);
 
     stream.ReadIndex(0x20, 0x20);
-    stream.Read(this->block0E8, 0x20);
+    stream.Read(&this->word0E8, 0x20);
     stream.ReadDwordExpect(kTagEnd);
 }
 
@@ -89,7 +89,7 @@ void CAISectorAI::Save(io::stream::CMemStream &stream)
     for (uint32_t i = 0; i < kItemCount; ++i) {
         void *item = this->items[i];
         if (item != nullptr) {
-            const int32_t field = *reinterpret_cast<int32_t *>(reinterpret_cast<char *>(item) + 0x0C);
+            const int32_t field = this->items[i]->childCount;
             stream << (field < 0 ? 0u : static_cast<uint32_t>(field));
             VtableSlot<PartStreamFn>(item, 4)(item, &stream);
         } else {
@@ -101,7 +101,7 @@ void CAISectorAI::Save(io::stream::CMemStream &stream)
     VtableSlot<PartStreamFn>(sub5C, 4)(sub5C, &stream);
 
     stream << 0x20;
-    stream.WriteBytes(this->block0E8, 0x20);
+    stream.WriteBytes(&this->word0E8, 0x20);
     stream.WriteTag(kTagEnd);
 }
 

@@ -10,9 +10,15 @@
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
 
+namespace game::ai::sectors {
+class CAINormalSectorAI;
+}
+
 namespace game::ai::agents {
 class CAIAgentGeologists : public CAIAgent {
 public:
+    sectors::CAINormalSectorAI *owner;  /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
+
 
     /* the functions; the hook thunks S4R_CAIAgentGeologists_* below call these */
     /* the record the cell search reads: x (the low word of a packed position), y (the high word, signed), and the two
@@ -39,5 +45,7 @@ public:
 uint32_t CC_THISCALL S4R_CAIAgentGeologists_Tick(game::ai::agents::CAIAgentGeologists *self, uint32_t arg1, uint32_t arg2); /* 0x505810 (slot 1, ret 8) */
 void CC_THISCALL S4R_CAIAgentGeologists_FillRecord(game::ai::agents::CAIAgentGeologists::GeoRecord *rec, uint32_t position, uint32_t startIndex, uint32_t endIndex); /* 0x5055D0 (ret 0xC) */
 bool CC_THISCALL S4R_CAIAgentGeologists_NextCell(game::ai::agents::CAIAgentGeologists::GeoRecord *rec, uint32_t *x, uint32_t *y); /* 0x505620 (ret 8) */
+
+static_assert(offsetof(game::ai::agents::CAIAgentGeologists, owner) == 0x24, "CAIAgentGeologists layout");
 
 #endif

@@ -14,10 +14,14 @@
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
 
+namespace game::ai::sectors {
+class CAINormalSectorAI;
+}
+
 namespace game::ai::agents {
 class CAIAgentPioneers : public CAIAgent {
 public:
-    void     *owner;        /* +0x24: the player's AI object (its player object at +4, the player index at +0xC of that) */
+    sectors::CAINormalSectorAI *owner;        /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
     int32_t   cacheX;       /* +0x28: the cached target cell x (kept while the stamp is recent) */
     int32_t   cacheY;       /* +0x2C: the cached target cell y */
     uint32_t  cacheStamp;   /* +0x30: the game time the cache was set; 0 when it is not set */

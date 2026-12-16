@@ -9,10 +9,14 @@
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
 
+namespace game::ai::sectors {
+class CAINormalSectorAI;
+}
+
 namespace game::ai::agents {
 class CAIAgentIntruderCombat : public CAIAgent {
 public:
-    void           *owner;           /* +0x24: the player's AI object; zeroed by the constructor */
+    sectors::CAINormalSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
     uint32_t        kindIndex;       /* +0x28: the index (0 to 5) of the kind the next scan uses (NextScan, 0x505C70); zeroed by the constructor */
 
     /* the rebuilt members; the hook thunks S4R_CAIAgentIntruderCombat_* below call these */

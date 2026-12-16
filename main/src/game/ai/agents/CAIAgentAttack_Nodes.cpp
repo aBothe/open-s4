@@ -23,6 +23,7 @@
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/SAIOwnerIterator.hpp"
+#include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 
@@ -45,18 +46,17 @@ using game::ai::taskforce::CAITaskForce;
 #define AI_NODE_KEY_ARG          2        /* the argument of the key (slot 4) */
 #define AI_FIND_RANGE            0x20     /* the search range of FindNodeNear */
 
-/* a field of an object at a byte offset (the owner is not a rebuilt type) */
 
 /* the owner's list iterator (the base is owner + 0x5C, the bucket is 2) */
-static void BeginOwnerList(SAIOwnerIterator *it, void *owner)
+static void BeginOwnerList(SAIOwnerIterator &it, game::ai::sectors::CAINormalSectorAI &owner)
 {
-    it->Begin(static_cast<uint8_t *>(owner) + AI_OWNER_LIST_BASE, AI_OWNER_LIST_INDEX);
+    it.Begin(&owner.group, AI_OWNER_LIST_INDEX);
 }
 
 /* the node is taken out of the owner's list (0x513E90, this = the owner) */
-static void RemoveOwnerNode(void *owner, CAITaskForce *node)
+static void RemoveOwnerNode(game::ai::sectors::CAINormalSectorAI &owner, CAITaskForce *node)
 {
-    FUN_00513E90_RemoveNode(owner, node);
+    FUN_00513E90_RemoveNode(&owner, node);
 }
 
 namespace game::ai::agents {
@@ -66,7 +66,7 @@ int32_t CAIAgentAttack::CountMode3Nodes()
 {
     int32_t count = 0;
     SAIOwnerIterator it;
-    BeginOwnerList(&it, this->owner);
+    BeginOwnerList(it, *this->owner);
     while (it.Next()) {
         while ((it.cur->flags & AI_NODE_MODE_MASK) != AI_NODE_MODE_MODE3) {
             if (!it.Next())
@@ -90,9 +90,9 @@ namespace game::ai::agents {
    ((flags >> 4) & 0xFF) is the argument is removed from the list (0x513E90, this = the owner). */
 void CAIAgentAttack::RemoveNodesOfMode(uint32_t mode)
 {
-    void *owner = this->owner;
+    game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
     SAIOwnerIterator it;
-    BeginOwnerList(&it, owner);
+    BeginOwnerList(it, owner);
     while (it.Next()) {
         while (((it.cur->flags >> 4) & 0xFF) != mode) {
             if (!it.Next())
@@ -115,7 +115,7 @@ int32_t CAIAgentAttack::NotifyMode3Nodes()
 {
     int32_t count = 0;
     SAIOwnerIterator it;
-    BeginOwnerList(&it, this->owner);
+    BeginOwnerList(it, *this->owner);
     while (it.Next()) {
         while ((it.cur->flags & AI_NODE_MODE_MASK) != AI_NODE_MODE_MODE3) {
             if (!it.Next())
@@ -163,9 +163,9 @@ namespace game::ai::agents {
 int32_t CAIAgentAttack::ProcessNodes()
 {
     uint32_t now = AI_GAME_TICK;
-    void *owner = this->owner;
+    game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
     SAIOwnerIterator it;
-    BeginOwnerList(&it, owner);
+    BeginOwnerList(it, owner);
     int32_t handled = 0;
     for (;;) {
         bool more = it.Next();

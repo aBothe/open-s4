@@ -25,6 +25,7 @@
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/agents/CAIScheduler.hpp"
+#include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "util/CTraceRing.hpp"
 
 using game::ai::agents::CAIAgentAttack;
@@ -39,19 +40,6 @@ using game::ai::agents::CAIAgentAttack;
 /* the step counter from which FindTarget searches with a mode above 0 (0x5038E0 compares the step with 15) */
 #define AI_ATTACK_STEP_MIN       15
 
-/* a field of an object at a byte offset (the owner and the player object are not rebuilt types) */
-template <typename T>
-static T &SearchField(void *base, uint32_t offset)
-{
-    return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
-}
-
-/* the player index of the agent's owner (owner+4 is the player object, its +0xC the index) */
-static uint32_t SearchOwnerPlayer(void *owner)
-{
-    void *player = SearchField<void *>(owner, AI_OWNER_PLAYER);
-    return SearchField<uint32_t>(player, AI_OWNER_PLAYER_INDEX);
-}
 
 /* the player record P of an index (see AIConstants.hpp) */
 static uint32_t *SearchPlayerRecord(uint32_t p)
@@ -95,7 +83,7 @@ uint8_t CAIAgentAttack::StartAttack(uint32_t kind, uint32_t arg)
     bool gate = (kind == 0);
     if (!gate && kind - 1 < 8) {
         int32_t kindTeam = static_cast<int32_t>(AI_PLAYER_TEAM_TABLE[kind]);
-        if (kindTeam > 0 && static_cast<uint32_t>(kindTeam) != AI_PLAYER_TEAM_TABLE[SearchOwnerPlayer(this->owner)])
+        if (kindTeam > 0 && static_cast<uint32_t>(kindTeam) != AI_PLAYER_TEAM_TABLE[this->owner->PlayerIndex()])
             gate = true;
     }
     if (gate && this->state == 0) {
@@ -163,10 +151,10 @@ uint8_t CAIAgentAttack::FindTarget(uint32_t targetPlayerId, uint32_t mode)
     Reset();
 
     bool search = (mode == 0) || static_cast<int32_t>(this->step) >= AI_ATTACK_STEP_MIN;
-    void *owner = this->owner;
-    int32_t count = SearchField<int32_t>(owner, AI_OWNER_ENTRY_COUNT);
+    game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
+    int32_t count = owner.entryCount;
     if (search && count > 0) {
-        uint32_t p = SearchOwnerPlayer(owner);
+        uint32_t p = owner.PlayerIndex();
         int32_t mask = static_cast<int32_t>(AI_PLAYER_MASK_TABLE[p]);
         if (static_cast<int32_t>(targetPlayerId) > 0)
             mask = ~SearchKindBit(targetPlayerId);
@@ -180,7 +168,7 @@ uint8_t CAIAgentAttack::FindTarget(uint32_t targetPlayerId, uint32_t mode)
         }
 
         for (int32_t i = 0; i < count; ++i) {
-            uint8_t *slot = static_cast<uint8_t *>(owner) + AI_OWNER_ENTRIES + i * AI_OWNER_ENTRY_SIZE;
+            uint8_t *slot = owner.entries + i * AI_OWNER_ENTRY_SIZE;
             uint32_t id = *reinterpret_cast<uint32_t *>(slot);
             uint32_t want = *reinterpret_cast<uint32_t *>(slot + 4);
             if (static_cast<uint32_t>(static_cast<int32_t>(S4R_AIObjectTable_Dword4(static_cast<int32_t>(id)))) != want)
@@ -229,7 +217,7 @@ namespace game::ai::agents {
 uint8_t CAIAgentAttack::CheckTarget(uint8_t flag)
 {
     if (game::ai::ObjectFlag24Or25AndSerial(this->targetPlayer, this->targetB)) {
-        uint32_t p = SearchOwnerPlayer(this->owner);
+        uint32_t p = this->owner->PlayerIndex();
         uint8_t kind = static_cast<uint8_t>(S4R_AIObjectTable_ByteNibble20(static_cast<int32_t>(this->targetPlayer)));
         if (AI_PLAYER_TEAM_TABLE[p] != AI_PLAYER_TEAM_TABLE[kind])
             return 1;

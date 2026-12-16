@@ -23,6 +23,7 @@
  * No random draw: the generator is not used.
  */
 #include "s4.h"
+#include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/AIMapCells.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
@@ -36,7 +37,6 @@ using game::ai::taskforce::CAITaskForce;
 
 namespace game::ai::darktribe {
 
-#define AI_DT_GARDENERS_OBJECT      0x414       /* owner+0x414: the object asked for the values (stdcall virtuals: slot 2 with the id, slot 3) */
 #define AI_DT_GARDENERS_FLAG_WAIT   0x4000000   /* the node's flag 0x4000000 (cleared by the reset path) */
 #define AI_DT_GARDENERS_KIND        0x50        /* the flags' 0xFF0 part an eligible node has */
 #define AI_DT_GARDENERS_WAIT_BASE   1000        /* the wait of a node: waitTime + 1000 must not be above T */
@@ -74,11 +74,11 @@ static uint32_t GardenersValueOfObject(void *obj)
 /* the reset path (0x50507F): the flag 0x4000000 is cleared, waitTime is the time, and the object's value (slot 3) gives the
    order when it is above zero: the value's low word and high word go through 0x5093F0 and the distance to the node's position
    (the 0x514A30 pair pa, pb) moves waitTime. The order is (5, value, 0). */
-static void GardenersReset(CAITaskForce *node, void *owner, uint32_t time, const game::map::CellCoord &at)
+static void GardenersReset(CAITaskForce *node, game::ai::sectors::CAIDarkTribeSectorAI *owner, uint32_t time, const game::map::CellCoord &at)
 {
     node->flags = node->flags & ~AI_DT_GARDENERS_FLAG_WAIT;
     node->waitTime = time;
-    void *obj = *reinterpret_cast<void **>(static_cast<uint8_t *>(owner) + AI_DT_GARDENERS_OBJECT);
+    void *obj = owner->part414;
     uint32_t value = GardenersValueOfObject(obj);
     if (static_cast<int32_t>(value) <= 0)
         return;
@@ -94,8 +94,8 @@ static void GardenersReset(CAITaskForce *node, void *owner, uint32_t time, const
 uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t arg2)
 {
     (void)arg2;
-    void *owner = this->owner;
-    CAITaskForce *node = *reinterpret_cast<CAITaskForce **>(static_cast<uint8_t *>(owner) + AI_OWNER_LIST_GARDENERS);
+    game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
+    CAITaskForce *node = owner->group.lists[6];
     while (node != nullptr) {
         CAITaskForce *next = node->listNext;
         if (node->childCount <= 0) {
@@ -124,7 +124,7 @@ uint32_t CAIAgentDarkTribeDarkGardeners::Tick(uint32_t time, uint32_t arg2)
         if (FUN_005093F0_Unpack(&idPos.x, &idPos.y, AI_DT_GARDENERS_RANGE) != 0) {
             AI_NODE_ORDER(node, AI_DT_GARDENERS_ORDER_KIND, static_cast<uint32_t>(static_cast<int>(idPos.Packed())), 0);
         } else {
-            void *obj = *reinterpret_cast<void **>(static_cast<uint8_t *>(owner) + AI_DT_GARDENERS_OBJECT);
+            void *obj = owner->part414;
             uint32_t value = GardenersValueOfId(obj, id);
             if (static_cast<int32_t>(value) <= 0) {
                 GardenersReset(node, owner, time, at);

@@ -9,9 +9,15 @@
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
 
+namespace game::ai::sectors {
+class CAINormalSectorAI;
+}
+
 namespace game::ai::agents {
 class CAIAgentRecruitment : public CAIAgent {
 public:
+    sectors::CAINormalSectorAI *owner;  /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
+
 
     /* the functions; the hook thunks S4R_CAIAgentRecruitment_* below call these */
     void DtorBody();  /* 0x5066E0 (ret 0) */
@@ -24,5 +30,7 @@ public:
 game::ai::agents::CAIAgentRecruitment *CC_THISCALL S4R_CAIAgentRecruitment_DeletingDtor(game::ai::agents::CAIAgentRecruitment *self, uint32_t flags); /* 0x5066C0 (slot 0, ret 4) */
 void CC_THISCALL S4R_CAIAgentRecruitment_DtorBody(game::ai::agents::CAIAgentRecruitment *self);                                              /* 0x5066E0 (ret 0) */
 uint32_t CC_THISCALL S4R_CAIAgentRecruitment_Tick(game::ai::agents::CAIAgentRecruitment *self, uint32_t arg1, uint32_t arg2);              /* 0x5066F0 (slot 1, ret 8) */
+
+static_assert(offsetof(game::ai::agents::CAIAgentRecruitment, owner) == 0x24, "CAIAgentRecruitment layout");
 
 #endif

@@ -6,19 +6,25 @@
    child array (ChildArray::Destroy, 0x513F40) and the sub-objects, then the base body 0x5104F0. The SEH frame of the original is not kept.
    Slot 1 (0x513BF0) is rebuilt as a stdcall member with the object as its one argument (ret 4).    Slot 7 (0x5134A0) is rebuilt as a thiscall member with four arguments (ret 0x10): it pushes a 16-byte record onto the object's own
    vector at +0x10 and onto each child's vector at +0x18. Slot 8 (0x513DE0, a debug dump) is rebuilt as a thiscall member with no arguments. Slot 9 (0x512CC0, returns true) is rebuilt
-   as a thiscall member with no arguments. Slot 10 (0x5136E0) is rebuilt as a thiscall member with one record argument. The sub-objects' own code stays original. The inheritance is inferred from the base calls and from the object
-   layout continuing after the base's block at +0xE8; it is not settled. Namespace game::ai. */
+   as a thiscall member with no arguments. Slot 10 (0x5136E0) is rebuilt as a thiscall member with one record argument. The sub-objects' own code stays original. It derives from CAISectorAI (the constructor 0x512650 calls
+   0x510130 first). Namespace game::ai. */
 #ifndef S4R_CAINORMALSECTORAI_HPP
 #define S4R_CAINORMALSECTORAI_HPP
 
 #include "msvc6.h"
+#include "game/ai/sectors/CAISectorAI.hpp"
 
 namespace io::stream {
 class CMemStream;
 }
 
+namespace game::ai::agents {
+class CAIAgentAttack;
+struct SAISquadList;
+}
+
 namespace game::ai::sectors {
-class CAINormalSectorAI {
+class CAINormalSectorAI : public CAISectorAI {
 public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
     void Load(io::stream::CMemStream &stream);                                             /* 0x512E80 (slot 5), ret 8 */
@@ -93,11 +99,50 @@ public:
     /* the MSVC6 vector insert at the end, for one Entry16 (static: the vector is a parameter) */
     static void PushBack(Entries16 &v, const Entry16 &e);
 
-    uint32_t vptr;          /* +0x00: the vtable 0x5F7324 */
+    /* an embedded task force without the base's last field: the sector keeps them 0x50 bytes apart, and CAITaskForce is 0x54 */
+    struct Part {
+        uint8_t bytes[0x50];
+        taskforce::CAITaskForce &TaskForce() { return *reinterpret_cast<taskforce::CAITaskForce *>(this); }
+    };
+
+    /* the fields after the base (the vtable is 0x5F7324); only those the agents use are named */
+    uint8_t  pad108[0x23C - 0x108];
+    Part     suicideTarget;          /* +0x23C: the target of the global suicide mission */
+    uint8_t  pad28C[0x5B0 - 0x28C];
+    int32_t  entryCount;             /* +0x5B0: the entries of the attack's target search */
+    uint8_t  pad5B4[0x5C0 - 0x5B4];
+    uint8_t  entries[0x914 - 0x5C0]; /* +0x5C0: 12-byte entries (the id at +0, the value at +4) */
+    Part     geologists;             /* +0x914: the geologist agent's settlers */
+    Part     intruders;              /* +0x964: the intruder combat agent's settlers */
+    Part     part9B4;                /* +0x9B4 */
+    Part     towers;                 /* +0xA04: the tower occupation agent's list */
+    Part     pioneers;               /* +0xA54: the pioneer agent's settlers */
+    Part     partAA4;                /* +0xAA4 */
+    uint8_t  attackAgent[0x50];      /* +0xAF4: the embedded attack agent (0x503540) */
+    uint8_t  padB44[0xB6C - 0xB44];
+    int32_t  valueB6C;               /* +0xB6C: +0x28 of the agent at +0xB44; the squads' second order needs 2 or more */
+    uint8_t  padB70[0xCAC - 0xB70];
+    int32_t  valueCAC;               /* +0xCAC: +0x28 of the recruitment agent at +0xC84, set by the squads agent */
+
+    /* the five squad lists from +0x108, 0x18C bytes each (the fields above from +0x23C to +0x8C4 lie inside them) */
+    agents::SAISquadList &SquadList(uint32_t index)
+    {
+        return *reinterpret_cast<agents::SAISquadList *>(reinterpret_cast<uint8_t *>(this) + 0x108 + 0x18C * index);
+    }
+    agents::CAIAgentAttack &AttackAgent() { return *reinterpret_cast<agents::CAIAgentAttack *>(attackAgent); }
 };
 }
 
-static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, vptr) == 0x00, "CAINormalSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, suicideTarget) == 0x23C, "CAINormalSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, entryCount) == 0x5B0, "CAINormalSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, entries) == 0x5C0, "CAINormalSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, geologists) == 0x914, "CAINormalSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, intruders) == 0x964, "CAINormalSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, towers) == 0xA04, "CAINormalSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, pioneers) == 0xA54, "CAINormalSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, attackAgent) == 0xAF4, "CAINormalSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, valueB6C) == 0xB6C, "CAINormalSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, valueCAC) == 0xCAC, "CAINormalSectorAI layout");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::ChildRecord, field14) == 0x14, "ChildRecord layout");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::ChildRecord, entries) == 0x18, "ChildRecord layout");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI::Entries16, end) == 0x08, "Entries16 layout");

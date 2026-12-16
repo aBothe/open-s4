@@ -16,6 +16,7 @@
  * 0x508AD0 (kind 0x31 with 2, the result discarded) and 0x509730 (the values of the kinds 0x34, 0x36, 0x1D and 0x20).
  */
 #include "s4.h"
+#include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeRecruitment.hpp"
@@ -80,7 +81,6 @@ int32_t CAIAgentDarkTribeRecruitment::Scale(int32_t a1, int32_t a2, int32_t a3, 
 #define AI_RECRUIT_B_CAP        GAME_VAR(int32_t, 0x007D28E0)   /* a6 */
 #define AI_RECRUIT_FLOOR        GAME_VAR(int32_t, 0x007D28F0)   /* the floor of the sum, clamped to 0..0x3E8 */
 #define AI_RECRUIT_TIME_FACTOR  GAME_VAR(int32_t, 0x007D28B0)   /* the factor W of the time term, clamped to 0..0x1000 */
-#define AI_RECRUIT_OWNER_KEY    0xF4                            /* owner+0xF4: the key of the values (0x509730) */
 #define AI_RECRUIT_PLAYER_MIN   0x14                            /* the tick needs 20 units (0x509690) */
 #define AI_RECRUIT_COUNT_MIN    0x32                            /* the tail adds to the values from 50 units */
 
@@ -94,8 +94,8 @@ uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    void *owner = this->owner;
-    uint32_t p = AIOwnerPlayerIndex(owner);
+    game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
+    uint32_t p = owner->PlayerIndex();
     uint32_t count = FUN_00509690_Count(p);
     if (count < AI_RECRUIT_PLAYER_MIN)
         return 1;
@@ -139,7 +139,7 @@ uint32_t CAIAgentDarkTribeRecruitment::Tick(uint32_t arg1, uint32_t arg2)
         u = t < 0 ? 0 : (t > 10 ? 10 : t);
     }
 
-    uint32_t X = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(owner) + AI_RECRUIT_OWNER_KEY);
+    uint32_t X = owner->key0F4;
     FUN_00509730_Set4(p, X, 0x34, static_cast<uint32_t>(Ra));
     FUN_00509730_Set4(p, X, 0x36, static_cast<uint32_t>(Rb));
 

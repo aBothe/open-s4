@@ -19,6 +19,7 @@
  * with (1, packed pair, 0).
  */
 #include "s4.h"
+#include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/AIConstants.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/darktribe/CAIAgentDarkTribeShamans.hpp"
@@ -58,8 +59,8 @@ CAIAgentDarkTribeShamans *CAIAgentDarkTribeShamans::DeletingDtor(uint32_t flags)
 uint32_t CAIAgentDarkTribeShamans::Tick(uint32_t time, uint32_t arg2)
 {
     (void)arg2;
-    void *owner = this->owner;
-    CAITaskForce *node = *reinterpret_cast<CAITaskForce **>(static_cast<uint8_t *>(owner) + AI_OWNER_LIST_SHAMANS);
+    game::ai::sectors::CAIDarkTribeSectorAI *owner = this->owner;
+    CAITaskForce *node = owner->group.lists[7];
     while (node != nullptr) {
         CAITaskForce *next = node->listNext;
         if (node->childCount <= 0) {

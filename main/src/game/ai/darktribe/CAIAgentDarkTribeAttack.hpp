@@ -19,10 +19,14 @@ namespace io::stream {
 class CMemStream;
 }
 
+namespace game::ai::sectors {
+class CAIDarkTribeSectorAI;
+}
+
 namespace game::ai::darktribe {
 class CAIAgentDarkTribeAttack : public agents::CAIAgent {
 public:
-    void           *owner;           /* +0x24: the player's AI object (its player index at owner->+4->+0xC); zeroed by the constructor */
+    sectors::CAIDarkTribeSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
     uint32_t        state;           /* +0x28: the state of the tick (0 to 7, see above); 0 at Init; Load and Save write it as an index from 0 to 7 */
     uint32_t        valueA;          /* +0x2C: the candidate's kind (0x17 set by 0x5027A0 when the state is IDLE; the target's id at the checks); saved */
     uint32_t        valueB;          /* +0x30: the candidate's rank (-1 at Init; 0x5027A0 keeps the smaller rank); saved */

@@ -15,6 +15,7 @@
 #include "s4.h"
 #include "io/stream/CMemStream.hpp"
 #include "game/ai/agents/CAIAgent.hpp"
+#include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/agents/CAIAgentEvalDefence.hpp"
 
 using game::ai::agents::CAIAgent;

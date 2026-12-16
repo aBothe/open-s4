@@ -8,10 +8,14 @@
 #include "msvc6.h"
 #include "game/ai/agents/CAIAgent.hpp"
 
+namespace game::ai::sectors {
+class CAINormalSectorAI;
+}
+
 namespace game::ai::agents {
 class CAIAgentSuicideMissions : public CAIAgent {
 public:
-    void           *owner;           /* +0x24: the player's AI object (set by the owner's constructor) */
+    sectors::CAINormalSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
 
     /* the functions; the hook thunks S4R_CAIAgentSuicideMissions_* below call these */
     void DtorBody();  /* 0x512BC0 (ret 0) */

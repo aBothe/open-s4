@@ -47,9 +47,12 @@ CAIAgentMovingHome *CAIAgentMovingHome::DeletingDtor(uint32_t flags)
 #define FUN_00514760_EntryState ((void (CC_THISCALL *)(void *entry, uint32_t value))0x00514760)
 #define FUN_00513E90_OwnerNotify ((void (CC_THISCALL *)(void *owner, void *entry))0x00513E90)
 
+#include "game/ai/sectors/CAINormalSectorAI.hpp"
+#include "game/ai/taskforce/CAITaskForce.hpp"
+
 namespace {
 
-/* the agent's fields (base CAIAgent): the owner at +0x24, the agent's own value at +8 */
+/* a field of the agent or of a member node at a byte offset */
 template <typename T>
 T &MHField(void *base, uint32_t offset)
 {
@@ -71,22 +74,22 @@ uint32_t CAIAgentMovingHome::Tick(uint32_t arg1, uint32_t arg2)
 {
     (void)arg1;
     (void)arg2;
-    uint8_t *owner = MHField<uint8_t *>(this, 0x24);
-    if (MHField<uint32_t>(owner, 0x98) == 0)
+    game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
+    if (owner.group.subtypeCounts[3] == 0)
         return ((MHField<uint32_t>(this, 8) * 5) << 13) | 1;
 
-    uint8_t *entry = MHField<uint8_t *>(owner, 0xCC);
+    game::ai::taskforce::CAITaskForce *entry = owner.group.lists[2];
     if (entry == nullptr)
         return 0;
     while (entry != nullptr) {
-        uint8_t *next = MHField<uint8_t *>(entry, 0x24);
-        if (MHField<uint32_t>(entry, 8) == 3) {
-            if (MHField<uint32_t>(entry, 0xC) > 0) {
+        game::ai::taskforce::CAITaskForce *next = entry->listNext;
+        if (entry->subtype == 3) {
+            if (static_cast<uint32_t>(entry->childCount) > 0) {
                 /* the owner's position (+0xF8 and +0xFC) and the cell's high word */
-                const uint32_t ownerPacked = (MHField<uint32_t>(owner, 0xFC) << 16) + MHField<uint32_t>(owner, 0xF8);
+                const uint32_t ownerPacked = (owner.posY << 16) + owner.posX;
                 const uint32_t cellValue = game::ai::MapCellRecordHigh(PackedCell(game::map::MapPosition(static_cast<int>(ownerPacked))));
                 /* the chain at +0x14 of the entry: each node's id (a word at +0) and the next node (+0xC) */
-                uint8_t *node = MHField<uint8_t *>(entry, 0x14);
+                uint8_t *node = entry->childTail;
                 uint8_t *mismatch = nullptr;
                 while (node != nullptr) {
                     const uint32_t id = MHField<uint16_t>(node, 0);
@@ -103,7 +106,7 @@ uint32_t CAIAgentMovingHome::Tick(uint32_t arg1, uint32_t arg2)
                     ((void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t))VFUNC(entry, 8))(entry, 0, 0, 0);
                 } else {
                     ((void (CC_THISCALL *)(void *, void *, uint32_t))VFUNC(entry, 5))(entry, mismatch, 2);
-                    FUN_00513E90_OwnerNotify(owner, entry);
+                    FUN_00513E90_OwnerNotify(&owner, entry);
                 }
             } else if (entry != nullptr) {
                 ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(entry, 2))(entry, 1);

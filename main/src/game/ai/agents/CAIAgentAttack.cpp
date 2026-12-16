@@ -20,6 +20,7 @@
 #include "game/ai/agents/CAIAgent.hpp"
 #include "game/ai/agents/CAIAgentAttack.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/sectors/CAINormalSectorAI.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentAttack;
@@ -177,19 +178,6 @@ void CC_STDCALL S4R_CAIAgentAttack_Save(CAIAgentAttack *self, io::stream::CMemSt
     self->Save(*stream);
 }
 
-/* a field of an object at a byte offset (the owner and the player object are not rebuilt types) */
-template <typename T>
-static T &AttackField(void *base, uint32_t offset)
-{
-    return *reinterpret_cast<T *>(static_cast<uint8_t *>(base) + offset);
-}
-
-/* the player index of an agent: owner+4 is the player object, its +0xC the index (the record table is indexed by it) */
-static uint32_t OwnerPlayerIndex(void *owner)
-{
-    void *player = AttackField<void *>(owner, AI_OWNER_PLAYER);
-    return AttackField<uint32_t>(player, AI_OWNER_PLAYER_INDEX);
-}
 
 /* the player record of an index (0x805F50 + p * 0x17C): a dword pointer to the record P (see AIConstants.hpp) */
 static uint32_t *PlayerRecordOf(uint32_t p)
@@ -213,7 +201,7 @@ uint32_t CAIAgentAttack::Tick(uint32_t now, uint32_t arg2)
 {
     (void)now;
     (void)arg2;
-    uint32_t p = OwnerPlayerIndex(this->owner);
+    uint32_t p = this->owner->PlayerIndex();
     uint32_t *rec = PlayerRecordOf(p);
     switch (this->state) {
     case 0: {

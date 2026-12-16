@@ -14,6 +14,7 @@
  */
 #include "s4.h"
 #include "game/ai/agents/CAIAgent.hpp"
+#include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/agents/CAIAgentEvalOffence.hpp"
 
 using game::ai::agents::CAIAgentEvalOffence;
