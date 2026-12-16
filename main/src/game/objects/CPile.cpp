@@ -300,3 +300,29 @@ void CC_THISCALL S4R_CPile_LogicUpdate(game::simulation::CPile *self)
 {
     self->LogicUpdate();
 }
+
+/* 0x419C20 (thiscall, no arguments; ret 0): virtual slot 15, returns the pile kind (+0x44) */
+uint32_t game::simulation::CPile::GetPileKind()
+{
+    return pileKind;
+}
+
+uint32_t CC_THISCALL S4R_CPile_GetPileKind(game::simulation::CPile *self)
+{
+    const uint32_t result = self->GetPileKind();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x419C30 (thiscall, no arguments; ret 0): virtual slot 10, returns the low byte of the amount (+0x45) */
+uint32_t game::simulation::CPile::GetAmountByte()
+{
+    return amountByte;
+}
+
+uint32_t CC_THISCALL S4R_CPile_GetAmountByte(game::simulation::CPile *self)
+{
+    const uint32_t result = self->GetAmountByte();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

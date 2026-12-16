@@ -65,6 +65,12 @@ public:
        of the flags the block goes back to the pile pool (FreeBlock). Returns the object. */
     CPile *ScalarDeleting(unsigned flags);
 
+    /* 0x419C20 (thiscall, no arguments; ret 0): virtual slot 15, returns the pile kind (the byte at +0x44) */
+    uint32_t GetPileKind();
+
+    /* 0x419C30 (thiscall, no arguments; ret 0): virtual slot 10, returns the low byte of the amount (the byte at +0x45) */
+    uint32_t GetAmountByte();
+
     /* 0x41A500 (thiscall, one argument: the count; ret 4): adds up to count items to the pile. The room is 8 - byte47 - amountByte;
        the count is cut to it (no add when the count is not positive or the room is none), amountByte grows, CountAmount(count, 0)
        runs, and the role's slot 2 gets (this, count). Returns the count added. The role is not checked for NULL (as the original). */
@@ -149,6 +155,8 @@ game::simulation::CPile *CC_THISCALL S4R_CPile_ConstructForLoad(game::simulation
 void CC_THISCALL S4R_CPile_LogicUpdate(game::simulation::CPile *self);
 void CC_THISCALL S4R_CPile_Destruct(game::simulation::CPile *self);
 game::simulation::CPile *CC_THISCALL S4R_CPile_ScalarDeleting(game::simulation::CPile *self, unsigned flags);
+uint32_t CC_THISCALL S4R_CPile_GetPileKind(game::simulation::CPile *self);
+uint32_t CC_THISCALL S4R_CPile_GetAmountByte(game::simulation::CPile *self);
 void CC_CDECL S4R_CPile_FreeBlock(void *block);
 void *CC_CDECL S4R_CPile_AllocBlock(int size);
 unsigned CC_CDECL S4R_CPile_IdIfPile(unsigned id);

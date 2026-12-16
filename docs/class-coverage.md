@@ -183,7 +183,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CNetInputProcessor | 5D7B6C | not declared |  | 0 |
 | CNotifyExceptMushroomfarmer | 5C5318 | covered (declared, hooked) | game/CNotifyExceptMushroomfarmer.hpp | 1 |
 | CPersistence | 5C2224 | declared only | game/CPersistence.hpp | 0 |
-| CPile | 5C3A80 | covered (declared, hooked) | game/objects/CPile.hpp | 8 |
+| CPile | 5C3A80 | covered (declared, hooked) | game/objects/CPile.hpp | 10 |
 | CPioneerRole | 5C7CB0 | covered (declared, hooked) | game/roles/settlers/CPioneerRole.hpp | 4 |
 | CPlant | 5C2A5C | covered (declared, hooked) | game/objects/CPlant.hpp | 2 |
 | CPlayerGameData | 5E8D18 | covered (declared, hooked) | game/CPlayerGameData.hpp | 2 |
