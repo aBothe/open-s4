@@ -1,4 +1,4 @@
-# Class coverage (RTTI classes of S4_Main.exe, 2026-12-14)
+﻿# Class coverage (RTTI classes of S4_Main.exe, 2026-12-14)
 
 Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "declared" = a `class` or `struct` declaration under `main\src`; "hook entries" = the hook-table entries whose name mentions the class. Library and template classes (MSVC runtime, BaseLib, CRT) are listed too and show as not declared. Approximate, see REWRITE.md.
 
@@ -41,7 +41,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CAIAgentTowerOccupation | 5F7354 | covered (declared, hooked) | game/ai/agents/CAIAgentTowerOccupation.hpp | 3 |
 | CAIConfigInt | 5C5A14 | covered (declared, hooked) | game/ai/config/CAIConfigInt.hpp | 5 |
 | CAIConfigIntEx | 5F6F4C | covered (declared, hooked) | game/ai/config/CAIConfigIntEx.hpp | 3 |
-| CAIDarkTribe | 5F5790 | covered (declared, hooked) | game/ai/darktribe/CAIDarkTribe.hpp | 36 |
+| CAIDarkTribe | 5F5790 | covered (declared, hooked) | game/ai/darktribe/CAIDarkTribe.hpp | 37 |
 | CAIDarkTribePlayerAI | 5F6A90 | covered (declared, hooked) | game/ai/players/CAIDarkTribePlayerAI.hpp | 4 |
 | CAIDarkTribeSectorAI | 5F7178 | covered (declared, hooked) | game/ai/sectors/CAIDarkTribeSectorAI.hpp | 10 |
 | CAIEcoSectorAIEx | 5F6108 | covered (declared, hooked) | game/ai/sectors/CAIEcoSectorAIEx.hpp | 2 |

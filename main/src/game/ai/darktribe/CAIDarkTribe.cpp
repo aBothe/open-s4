@@ -903,6 +903,62 @@ uint64_t CAIDarkTribe::Slot6(int32_t x, int32_t y, uint32_t flagArg)
 
 } /* namespace game::ai::darktribe */
 
+/* 0x500700 (stdcall, ret 4): the slot 1 teardown drain. It returns at once unless fewListEntries is set, which it clears.
+   With 0x14 or more list nodes it stops there too. Otherwise it walks from the nearest search entry: when that entry's sector
+   has no bytes, the entry is removed from the search vector; else the candidate cells of its block are gathered, and the first
+   candidate not yet in the list is appended to the list, and the walk goes on from the new nearest entry. The walk stops when
+   the flag is clear, the entry is -1, the list reaches 0x14 nodes, or no candidate is new. The candidates vector is freed on
+   exit. The original's SEH frame (the try state at esp-4) is not rebuilt: there are no C++ exceptions in this build. */
+void CAIDarkTribe::ExpandFrontier()
+{
+    if (fewListEntries == 0)
+        return;
+    fewListEntries = 0;
+    if (list.count >= 0x14)
+        return;
+
+    util::DwordVector vec{};
+    bool flag = true;
+    int32_t index = NearestEntry();
+    while (list.count < 0x14) {
+        if (index == -1 || !flag)
+            break;
+        flag = false;
+
+        const uint32_t key = (index >= 0 && static_cast<unsigned>(index) < search.Size()) ? search.first[index] : 0u;
+        const uint32_t x = key & 0xFFFFu;
+        const uint32_t y = static_cast<uint32_t>(static_cast<int32_t>(key) >> 16);
+        map::MapSector *entry = map::MapSector::At(x, y);
+
+        int32_t next = -1;
+        if (EntryByteSum(entry) == 0) {
+            VectorRemoveAt(index);
+        } else if (ScanBlockCells(x, y, &vec)) {
+            for (uint32_t *p = vec.first; p != nullptr && p != vec.last; ++p) {
+                const uint32_t value = *p;
+                if (IndexOfId(value) == -1) {
+                    /* the node is linked before the old tail: head->prev is the tail, the node's prev and next are set
+                       as the original does (a null tail links the node to itself) */
+                    ListNode *head = list.head;
+                    ListNode *tail = head->prev;
+                    ListNode *node = static_cast<ListNode *>(game_new(sizeof(ListNode)));
+                    node->next = head;
+                    node->prev = tail ? tail : node;
+                    head->prev = node;
+                    node->prev->next = node;
+                    node->id = value;
+                    flag = true;
+                    list.count++;
+                    next = NearestEntry();
+                    break;
+                }
+            }
+        }
+        index = next;
+    }
+    game_delete(vec.first);
+}
+
 /* ---- hook entry points: the originals' calling conventions, each forwards to the member ---- */
 
 namespace {
@@ -916,6 +972,7 @@ uint32_t CC_STDCALL S4R_CAIDarkTribe_ListIdAt(void *self, int32_t index) { retur
 int32_t CC_STDCALL S4R_CAIDarkTribe_IndexOfValue(void *self, uint32_t value) { return Tribe(self)->IndexOfValue(value); }
 
 bool CC_STDCALL S4R_CAIDarkTribe_RecordSweep_500F30(void *self) { return Tribe(self)->SweepRecords(); }
+void CC_STDCALL S4R_CAIDarkTribe_ExpandFrontier_500700(void *self) { Tribe(self)->ExpandFrontier(); }
 
 bool CC_STDCALL S4R_CAIDarkTribe_EntryFlagged(void *self, const void *entry)
 {
@@ -996,7 +1053,7 @@ typedef void (CC_STDCALL *ObjectStdcallFn)(void *self);
 }
 
 /* 0x4FEEF0 (slot 1, stdcall, ret 4): the teardown wrapper. It calls three helpers with the object, in this order: 0x5014D0
-   (an event post; its layout is not rebuilt), 0x500700 (a drain of the list and vectors; not rebuilt yet) and 0x500F30 (the
+   (an event post; its layout is not rebuilt), 0x500700 (ExpandFrontier, rebuilt and hooked) and 0x500F30 (the
    record sweep, rebuilt as SweepRecords and hooked). All three are stdcall with ret 4, so they are called at their original addresses. */
 void CC_STDCALL S4R_CAIDarkTribe_Slot1_4FEEF0(void *self)
 {
