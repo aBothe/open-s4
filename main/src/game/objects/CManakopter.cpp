@@ -36,6 +36,35 @@ uint32_t CManakopter::TypeId()
 
 }
 
+/* 0x470590 (thiscall, no arguments; ret): virtual slot 5 of CManakopter. Returns 0. */
+int game::simulation::CManakopter::ReturnZero()
+{
+    return 0;
+}
+
+/* 0x46EC40 (thiscall, one argument; ret 4): virtual slot 16 of CManakopter. The walker helper 0x46EC70 (not rebuilt) gets the argument
+   first; then virtual slot 30 of this gets it too. */
+void game::simulation::CManakopter::Slot16(uint32_t arg)
+{
+    using ArgFn = void(CC_THISCALL *)(void *, uint32_t);
+    reinterpret_cast<ArgFn>(static_cast<uintptr_t>(0x0046EC70u))(this, arg);
+    void *const *vtable = *reinterpret_cast<void *const *const *>(this);
+    reinterpret_cast<ArgFn>(vtable[30])(this, arg);
+}
+
+void CC_THISCALL S4R_CManakopter_Slot16(game::simulation::CManakopter *self, uint32_t arg)
+{
+    self->Slot16(arg);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL int S4R_CManakopter_ReturnZero(game::simulation::CManakopter *self)
+{
+    auto result = self->ReturnZero();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 CC_THISCALL uint32_t S4R_CManakopter_TypeId(game::simulation::CManakopter *self)
 {
     auto result = self->TypeId();
