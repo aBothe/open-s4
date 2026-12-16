@@ -7,6 +7,7 @@
  */
 
 /* CFerrySearch.cpp - CFerrySearch (CFerrySearch.hpp, a guess): 0x46C610 (Find) */
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/CFerrySearch.hpp"
 #include "game/roles/RoleConstants.hpp"
@@ -24,7 +25,6 @@ namespace {
 /* the number of steps after the first one (the scan is inclusive: 0..count) */
 #define FERRY_OFFSET_COUNT   GAME_VAR(uint16_t, 0x0066E5C6)
 /* a word per cell: the object id that occupies it */
-#define FERRY_CELL_OBJECTS   GAME_VAR(uint16_t *, 0x00681E08)
 /* the original's __RTDynamicCast import (a jump to the runtime) and its type descriptors */
 #define FERRY_RTDYNAMICCAST  ((void *(CC_CDECL *)(void *, int, const void *, const void *, int))0x005B03B0)
 #define FERRY_SRC_TYPE       ((const void *)0x00626AD8)
@@ -45,7 +45,7 @@ void *CFerrySearch::Find(int x, int y)
             continue;
         }
         const int cell = width * ny + nx;
-        const uint16_t id = FERRY_CELL_OBJECTS[cell];
+        const uint16_t id = ::game::map::Landscape::Get().CellWords()[cell];
         if (id == 0) {
             continue;
         }

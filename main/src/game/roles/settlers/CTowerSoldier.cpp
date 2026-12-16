@@ -129,7 +129,7 @@ int FindNeighbourBuilding(int player, uint32_t pos)
     const int y = static_cast<int>(static_cast<int16_t>(pos >> 16));
     const uint32_t playerTeam = AI_PLAYER_TEAM_TABLE[player];
     const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
-    const uint16_t *cellIds = GAME_VAR(uint16_t *, 0x00681E08);
+    const uint16_t *cellIds = ::game::map::Landscape::Get().CellWords();
     const uint16_t *cellTiles = GAME_VAR(uint16_t *, 0x009A4124);
     const int width = game::map::Landscape::Get().Size();
 
@@ -211,7 +211,7 @@ int FindRivalTarget(int group, map::MapPosition pos)
         return 0;
     const int width = game::map::Landscape::Get().Size();
     const uint8_t *flags = GAME_VAR(uint8_t *, 0x00681CF0);
-    const uint16_t *cellIds = GAME_VAR(uint16_t *, 0x00681E08);
+    const uint16_t *cellIds = ::game::map::Landscape::Get().CellWords();
     const uint16_t *cellTiles = GAME_VAR(uint16_t *, 0x009A4124);
     for (uint32_t n = first; n <= last; ++n) {
         const int dx = *reinterpret_cast<const int8_t *>(0x0066E6EC + 4 * n);
@@ -265,7 +265,7 @@ bool CTowerSoldier::FindWalkerTarget(game::simulation::ObjectBase *settler, game
     const game::map::MapPosition cell(found);
     const int cx = cell.X();
     const int cy = cell.Y();
-    const uint16_t id = GAME_VAR(uint16_t *, 0x00681E08)[cy * game::map::Landscape::Get().Size() + cx];
+    const uint16_t id = ::game::map::Landscape::Get().CellWords()[cy * game::map::Landscape::Get().Size() + cx];
     word22 = static_cast<uint16_t>(id > 0 ? IdWhenKindOne(id) : 0);
 
     const game::map::MapPosition from(static_cast<int>(MovingOf(settler).pos));

@@ -2,6 +2,7 @@
    0x41E7A0 (ScalarDeleting), 0x41E8C0 (RunState), 0x41E9E0 (Animate), 0x41E870 (Start), 0x41E830 (SetEntry),
    0x41E970 (StartPlacement), 0x41E770, 0x41E780, 0x41E720, 0x41E730, 0x41E740, 0x41E790 (the constant and empty slots).
    Not rebuilt: 0x41EA20 (slot 22, an SEH frame), the stream constructor 0x41E690, the factory 0x425075. */
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "msvc6_stream.h"
 #include "msvc6.h"
@@ -19,7 +20,6 @@
 #define BIGTEMPLE_KIND         0x11                         /* the big temple's kind number (slot 28) */
 #define BIGTEMPLE_GFX()        static_cast<::resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C))   /* the graphics manager */
 #define BIGTEMPLE_CELL_FLAGS   GAME_VAR(uint8_t *, 0x00681CF0)    /* the table of the cell flags (a pointer, bit 1 = blocked) */
-#define BIGTEMPLE_CELL_WORDS   GAME_VAR(uint16_t *, 0x00681E08)   /* the table of the cell words (nonzero = taken) */
 
 #define BIGTEMPLE_TICKS_IDLE    0x1F                        /* the task number of the idle path (RegisterForLogicUpdate) */
 #define BIGTEMPLE_TICKS_NEXT    0x0E                        /* the task number when an order is set */
@@ -151,7 +151,7 @@ void CBigTempleRole::StartPlacement(game::simulation::ObjectBase *obj)
     unsigned index = ORIG_MAP_INDEX(obj);
     if ((BIGTEMPLE_CELL_FLAGS[index] & 1) != 0)
         return;
-    if (BIGTEMPLE_CELL_WORDS[index] != 0)
+    if (::game::map::Landscape::Get().CellWords()[index] != 0)
         return;
 
     /* the target position at +0x48 of the object (not named in ObjectBase): low word x, high word y (signed) */

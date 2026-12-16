@@ -14,7 +14,6 @@ namespace animals {
 
 /* the six encoded direction deltas (dy << 16 | dx), the object id word of each cell, the map width */
 #define MOVE_DIR_DELTA   ((uint32_t *)0x005F7FC8)
-#define MOVE_CELL_OBJ    GAME_VAR(uint16_t *, 0x00681E08)
 
 /* the map's cell update of the object system (cdecl, two arguments: the animal, the old position; ret 0; not rebuilt) */
 #define MOVE_MAP_UPDATE(self, oldPos) (((void (CC_CDECL *)(void *, int))0x00526060)((self), (oldPos)))
@@ -50,8 +49,8 @@ void CAnimal::Move(unsigned arg)
         return;
     }
 
-    MOVE_CELL_OBJ[oldCell] = 0;
-    MOVE_CELL_OBJ[newCell] = id;
+    ::game::map::Landscape::Get().CellWords()[oldCell] = 0;
+    ::game::map::Landscape::Get().CellWords()[newCell] = id;
     pos = newPos;
     heading = static_cast<game::map::Heading>(dir);
     stepRemaining = 0xFF;                       /* 0x47A030 */

@@ -64,7 +64,7 @@ public:
 
     /* the map tables the callbacks read (the map's data; not owned by this class) */
     static uint8_t *BlockedBytes() { return *reinterpret_cast<uint8_t **>(0x00681CF0); }
-    static uint16_t *CostWords() { return *reinterpret_cast<uint16_t **>(0x00681E08); }
+    
     static uint8_t *LevelBytes() { return *reinterpret_cast<uint8_t **>(0x00681E04); }
     static int MapWidth() { return game::map::Landscape::Get().Size(); }
 

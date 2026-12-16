@@ -45,7 +45,7 @@ public:
 
     /* 0x472850 (thiscall, one argument; ret 4): aiMember gets the new owned object; the old one is released (0x507EE0) and freed
        (ObjectBase_Members.cpp) */
-    void ReplaceField10(ai::taskforce::CAITaskForceMember *value);
+    void ReplaceAiMember(ai::taskforce::CAITaskForceMember *value);
 
     /* the class's vtable in the binary */
     static void *Vtable() { return reinterpret_cast<void *>(0x005CBEE0); }
@@ -149,7 +149,7 @@ void CC_THISCALL S4R_ObjectBase_UnregisterUnlessHeld(game::simulation::ObjectBas
 unsigned CC_THISCALL S4R_ObjectBase_CellIndex(game::simulation::ObjectBase *self);
 void CC_THISCALL S4R_ObjectBase_Save(game::simulation::ObjectBase *self, void *stream);
 game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_Load(game::simulation::ObjectBase *self, void *stream);
-void CC_THISCALL S4R_ObjectBase_ReplaceField10(game::simulation::ObjectBase *self, game::ai::taskforce::CAITaskForceMember *value);
+void CC_THISCALL S4R_ObjectBase_ReplaceAiMember(game::simulation::ObjectBase *self, game::ai::taskforce::CAITaskForceMember *value);
 void CC_THISCALL S4R_ObjectBase_ReleaseIdInManager(game::simulation::ObjectBase *self);
 int CC_THISCALL S4R_ObjectBase_StampValue(game::simulation::ObjectBase *self);
 game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_ScalarDeleting(game::simulation::ObjectBase *self, unsigned flags);

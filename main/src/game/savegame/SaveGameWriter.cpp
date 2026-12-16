@@ -86,7 +86,7 @@ bool SaveGameWriter::SaveWorld()
         file_->WriteChunk(0xC8, 0, cells * 4, arr, 0);
     if ((arr = GAME_VAR(void *, 0x00681CF0)) != 0)
         file_->WriteChunk(0xCD, 0, cells, arr, 0);
-    if ((arr = GAME_VAR(void *, 0x00681E08)) != 0)
+    if ((arr = ::game::map::Landscape::Get().CellWords()) != 0)
         file_->WriteChunk(0xCA, 0, cells * 2, arr, 0);
     if ((arr = ::game::map::Landscape::Get().ObjectStore()) != 0)
         file_->WriteChunk(0xC9, 0, cells * 2, arr, 0);

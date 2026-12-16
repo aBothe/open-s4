@@ -3,6 +3,7 @@
  * slot 4 (0x413D90: calls 0x526040, a cdecl of the object system, not rebuilt, then returns the flags +0x14), slot 27
  * (0x413BB0: sets bit 31 of the flags) and slot 29 (0x4133C0: returns false).
  */
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/animals/CAnimal.hpp"
 #include "game/movement/CWalking.hpp"
@@ -12,7 +13,6 @@ namespace animals {
 
 /* the object system's cdecl (one argument: the animal; not rebuilt) */
 #define SLOT_OBJECT_UPDATE(self) S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(self)) /* 0x526040 */
-#define SLOT4_CELL_WORDS         GAME_VAR(uint16_t *, 0x00681E08)                       /* the cell's object id word */
 #define SLOT4_MANAGER            GAME_VAR(void *, 0x00A32A2C)                           /* the object manager */
 
 /* 0x413D90 (thiscall, no arguments; ret 0): virtual slot 4. The object system's update of the animal, then the flags (+0x14) */
@@ -24,7 +24,7 @@ uint32_t CAnimal::CallObjectUpdateAndGetFlags()
         eax |= 0x8000u;                                         /* or ah,0x80: the flag is set in the object */
         field14 = (int)eax;
         eax = CellIndex();                                      /* ObjectBase::CellIndex (0x472930, ret 0) */
-        SLOT4_CELL_WORDS[eax] = 0;                              /* the cell's object id word (0x681E08) is cleared */
+        ::game::map::Landscape::Get().CellWords()[eax] = 0;                              /* the cell's object id word (0x681E08) is cleared */
     }
     if (((uint32_t)field14 & 0x20000000u) != 0) {               /* test [esi+0x14],0x20000000 */
         void *mgr = SLOT4_MANAGER;                              /* 0xA32A2C */

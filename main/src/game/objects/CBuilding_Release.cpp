@@ -11,6 +11,7 @@
    selection (0x4AF230, kept original: the selection list is outside this group) and the settler pool (0x455550, rebuilt
    as CMapObjectMgr::ReleaseId); the building's flags are cleared and its update 0x469AF0 runs (kept original: the
    building role's update, outside this group). */
+#include "game/map/Landscape.hpp"
 #include "msvc6.h"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/CBuilding.hpp"
@@ -21,7 +22,6 @@
 
 namespace game::simulation {
 
-#define RELEASE_CELL_WORDS     (*(uint16_t **)0x00681E08)     /* one word per cell: the object id of the cell */
 #define RELEASE_SELECTION      ((void *)0x00794B98)           /* the selection object (CLogic.cpp g_selection) */
 
 /* 0x462AE0 (thiscall, one stack argument: the table index; ret 4) */
@@ -34,7 +34,7 @@ void CBuilding::ReleaseSettler(unsigned index)
 
     /* the settler's cell: its object word is cleared */
     unsigned cell = settler->CellIndex();
-    RELEASE_CELL_WORDS[cell] = 0;
+    ::game::map::Landscape::Get().CellWords()[cell] = 0;
 
     /* the settler is marked (bit 15 of its flags at +0x14); with bit 9 set it leaves the selection (0x4AF230, original) */
     settler->field14 = (int)((uint32_t)settler->field14 | 0x8000u);

@@ -23,7 +23,6 @@ namespace game {
 namespace movement {
 
 #define CAT_SEARCH_NEAR     ((const int *)0x00681E20)    /* the six neighbour offsets of a cell */
-#define CAT_SEARCH_COST     (*(uint16_t **)0x00681E08)   /* the cost word of each cell (0 = closed) */
 
 } /* namespace movement */
 } /* namespace game */
@@ -39,8 +38,8 @@ int CC_THISCALL S4R_CWalkingCatapult_Search(game::movement::CWalking *self, int 
     bool marked[6];
     for (int k = 0; k < 6; k++) {
         int n = CAT_SEARCH_NEAR[k] + cell0;
-        if (CAT_SEARCH_COST[n] == k + 1) {
-            CAT_SEARCH_COST[n] = 0;
+        if (::game::map::Landscape::Get().CellWords()[n] == k + 1) {
+            ::game::map::Landscape::Get().CellWords()[n] = 0;
             marked[k] = true;
         } else {
             marked[k] = false;
@@ -54,7 +53,7 @@ int CC_THISCALL S4R_CWalkingCatapult_Search(game::movement::CWalking *self, int 
     for (int k = 0; k < 6; k++) {
         if (marked[k]) {
             int n = CAT_SEARCH_NEAR[k] + cell0;
-            CAT_SEARCH_COST[n] = (uint16_t)(k + 1);
+            ::game::map::Landscape::Get().CellWords()[n] = (uint16_t)(k + 1);
         }
     }
     return result;

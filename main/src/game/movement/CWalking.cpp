@@ -38,7 +38,7 @@ namespace movement {
 #define WALK_TABLE_A   ((int *)0x009A4174)  /* by word at +0x0C, for flags with bit 2 or 6 */
 #define WALK_TABLE_B   ((int *)0x009B8B90)  /* by word at +0x0C, for flags with bit 0 */
 /* the record number of each cell (a pointer at 0x681DFC, a word per cell), used by SpreadJob and GoalCheck.
-   The other tables (WALK_CELL_FLAGS, WALK_CELL_COST, WALK_INDEX_RECORD, WALK_RECORDS, WALK_ROW_WIDTH) are in WalkTables.hpp. */
+   The other tables (WALK_CELL_FLAGS, WALK_INDEX_RECORD, WALK_RECORDS, WALK_ROW_WIDTH) are in WalkTables.hpp. */
 #define WALK_CELL_RECORD  (*(uint16_t **)0x00681DFC)
 /* the spiral of SpreadJob: entry k (1 to 0xFA0) is the step (dx, dy) as two signed bytes at 4k and 4k+1 */
 #define WALK_SPIRAL       ((int8_t *)0x0066E6EC)
@@ -405,12 +405,11 @@ void CWalking::GoalCheck(game::map::MapPosition pos)
         int blocked = WALK_CELL_FLAGS[cell] & 1;
         int rec = WALK_CELL_RECORD[cell];
         int kind = (int)(RecordDword(rec, 0) & 0xF);
-        uint32_t word4 = RecordDword(rec, 4);
-        int lo = (int)(word4 & 0xFFFF);
-        int hi = (int)(word4 >> 16);
-        int cost = blocked ? 0 : (int)WALK_CELL_COST[cell];
+        const game::map::MapPosition recordPos(static_cast<int>(RecordDword(rec, 4)));
+        int cost = blocked ? 0 : (int)::game::map::Landscape::Get().CellWords()[cell];
         int flag = VirtCellFlagClear(this, cell) & 0xFF;
-        S4R_Trace(WALK_GOALCHECK_TRACE, x, y, blocked, kind, lo, hi, cost, flag);
+        /* both words unsigned, as the original splits them (Y() would be signed) */
+        S4R_Trace(WALK_GOALCHECK_TRACE, x, y, blocked, kind, (int)recordPos.x, (int)recordPos.y, cost, flag);
         SetState(1);
         return;
     }
@@ -477,7 +476,7 @@ int CWalking::CellClosed(int cell)
 {
     if ((WALK_CELL_FLAGS[cell] & 1) != 0)
         return 1;
-    return WALK_CELL_COST[cell] == 0;
+    return ::game::map::Landscape::Get().CellWords()[cell] == 0;
 }
 
 /* 0x5239A0 (thiscall, one argument): the low word at +4 of the 20-byte record of the walker index (the record number

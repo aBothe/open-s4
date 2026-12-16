@@ -159,7 +159,7 @@ void PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
 #define FUN_005B0242_Alloc ((void *(CC_CDECL *)(uint32_t))0x005B0242)
 
 /* 0x508400 (cdecl, the id and the flag, ret 0): when the flag's bit 0 is set, the object has no aiMember yet and its field14
-   has bit 24 or 25, a new 0x18-byte record is made (the word id at +0, the rest zero), ReplaceField10 makes it aiMember, and it is
+   has bit 24 or 25, a new 0x18-byte record is made (the word id at +0, the rest zero), ReplaceAiMember makes it aiMember, and it is
    returned. Otherwise the object's aiMember is returned (null for no object). The original loads aiMember before its tests, so
    the flag-0 callers (the CAITaskForce removal, the tower and dark-tribe lookups) get the existing record. The original's SEH
    frame is not reproduced: C++ EH is off in this build. */
@@ -175,8 +175,8 @@ taskforce::CAITaskForceMember *AttachRecord(uint32_t id, uint32_t flag)
                 reinterpret_cast<uint8_t *>(record)[i] = 0;
             record->id = static_cast<uint16_t>(id);
         }
-        /* the original calls ReplaceField10 even when no record was allocated */
-        object->ReplaceField10(record);
+        /* the original calls ReplaceAiMember even when no record was allocated */
+        object->ReplaceAiMember(record);
         return record;
     }
     return object->aiMember;

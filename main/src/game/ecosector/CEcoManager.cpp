@@ -1402,7 +1402,7 @@ uint32_t CEcoManager::SetWord20OfIndexedEntry(int32_t value)
 uint32_t CEcoManager::ObjectAtCell(uint32_t unusedArg, int32_t x, int32_t y)
 {
     const uint32_t index = *reinterpret_cast<const uint32_t *>(kMapWidth) * static_cast<uint32_t>(y) + static_cast<uint32_t>(x);
-    const uint16_t *grid = *reinterpret_cast<const uint16_t *const *>(kCellIdGrid);
+    const uint16_t *grid = ::game::map::Landscape::Get().CellWords();
     const uint32_t id = grid[index];
     if (id == 0)
         return 0;

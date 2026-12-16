@@ -118,7 +118,7 @@ CSettler *CSettler::CreateAndPlace(unsigned x, unsigned y, unsigned subType, uns
     }
 
     int width = game::map::Landscape::Get().Size();
-    ((int16_t *)*(void **)0x00681E08)[width * (int)y + (int)x] = (int16_t)this->id;
+    ::game::map::Landscape::Get().CellWords()[width * (int)y + (int)x] = (uint16_t)this->id;
     action = game::EntityAction::None;
 
     void *newWalker = ((void *(CC_THISCALL *)(void *, CSettler *))VFUNC(role, 5))(role, this);
@@ -156,7 +156,7 @@ CSettler *CSettler::Create(unsigned x, unsigned y, unsigned typeIndex, uint8_t o
     stepRemaining = 0;
     pos = game::map::MapPosition::Pack(x, y);
     int width = game::map::Landscape::Get().Size();
-    ((int16_t *)*(void **)0x00681E08)[width * (int)y + (int)x] = (int16_t)id;
+    ::game::map::Landscape::Get().CellWords()[width * (int)y + (int)x] = (uint16_t)id;
 
     uint8_t al = (uint8_t)(typeIndex << 4) | (uint8_t)(byte20 & 0xF);
     kind = ObjectKind::Settler;

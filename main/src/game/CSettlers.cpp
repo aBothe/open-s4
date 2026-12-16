@@ -6,6 +6,7 @@
  *   Lookup (0x455720, thiscall, a, b; ret 8, hooked): the dword at this + 0x1C + (67 * a + b) * 4; inline in the header, the thunk is here.
  */
 
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/CSettlers.hpp"
 #include "game/roles/RoleConstants.hpp"
@@ -21,7 +22,6 @@ namespace {
 #define CELL_OFFSET_TABLE_BEGIN ((const int8_t *)0x0066E6ED)
 #define CELL_OFFSET_TABLE_END   ((const int8_t *)0x0066F68D)
 /* a word per cell: the object id that occupies it (0x681E08) */
-#define CELL_OBJECT_IDS         GAME_VAR(uint16_t *, 0x00681E08)
 /* a word per cell: the record index of the cell (0x681DFC) */
 #define CELL_RECORD_IDS         GAME_VAR(uint16_t *, 0x00681DFC)
 /* the record table: 20 bytes per record; its dword at +4 is the one the check reads (low 16 bits) */
@@ -42,7 +42,7 @@ bool CSettlers::Report(int id, int x, int y)
             continue;
         }
         const int cell = width * nx + ny;
-        if (CELL_OBJECT_IDS[cell] != 0) {
+        if (::game::map::Landscape::Get().CellWords()[cell] != 0) {
             continue;
         }
         const uint32_t record = CELL_RECORD_IDS[cell];
@@ -50,7 +50,7 @@ bool CSettlers::Report(int id, int x, int y)
             continue;
         }
         /* the first free cell: the id goes into the cell, the settler's position is set and it sends its goal */
-        CELL_OBJECT_IDS[cell] = static_cast<uint16_t>(id);
+        ::game::map::Landscape::Get().CellWords()[cell] = static_cast<uint16_t>(id);
         ObjectBase *settler = CObjectList::Instance()[id];
         settler->pos = (nx << 16) + ny; /* the original's packed value (x shifted up); see ObjectBase.hpp for the pos note */
         game::roles::GoalTable::SendOwnGoal(settler);

@@ -1,6 +1,7 @@
 /*
  * game/astar/CAStar64Catapult.cpp - the Catapult class of the window path search (see CAStar64Catapult.hpp).
  */
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/movement/CAStar64Catapult.hpp"
 
@@ -49,7 +50,7 @@ int CAStar64Catapult::CellCost(unsigned cell, unsigned dir)
     int count = 0;
     for (int i = 0; i < 7; i++) {
         unsigned neighbour = cell + static_cast<unsigned>(CatapultOffsets()[i]);
-        uint32_t value = static_cast<uint32_t>(CostWords()[neighbour]) - 1;
+        uint32_t value = static_cast<uint32_t>(::game::map::Landscape::Get().CellWords()[neighbour]) - 1;
         if (value <= 6)
             count++;
     }

@@ -11,6 +11,7 @@
  * The code follows the original's order of the tests and the same integer arithmetic, so that the path and the costs
  * are the same, cell by cell.
  */
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/map/MapPosition.hpp"
 #include "game/astar/CAStar64.hpp"
@@ -180,7 +181,7 @@ void CAStar64::BackStep(uint8_t *path)
 int CAStar64::StepCost(unsigned cell, unsigned dir, unsigned mask, unsigned orBits)
 {
     if (dir < 7) {
-        uint32_t w = CostWords()[cell];
+        uint32_t w = ::game::map::Landscape::Get().CellWords()[cell];
         if (w != 0) {
             unsigned id = SettlerIdOf(w);
             if (id != 0) {

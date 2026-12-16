@@ -131,7 +131,7 @@ uint32_t CellObjectIdOf(void *object)
 {
     const uint32_t position = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(object) + 0x4C);
     const int32_t width = game::map::Landscape::Get().Size();
-    const uint16_t *cells = GAME_VAR(const uint16_t *, 0x00681E08);
+    const uint16_t *cells = ::game::map::Landscape::Get().CellWords();
     const int32_t row = static_cast<int32_t>(position) >> 16;
     const int32_t column = static_cast<int32_t>(position & 0xFFFF);
     const uint32_t id = cells[width * row + column];
@@ -170,7 +170,7 @@ uint32_t PendingOrCellIdFour(void *self, void *object)
         return pending;
     const uint32_t position = *reinterpret_cast<uint32_t *>(static_cast<uint8_t *>(object) + 0x4C);
     const int32_t width = game::map::Landscape::Get().Size();
-    const uint16_t *cells = GAME_VAR(const uint16_t *, 0x00681E08);
+    const uint16_t *cells = ::game::map::Landscape::Get().CellWords();
     const int32_t row = static_cast<int32_t>(position) >> 16;
     const int32_t column = static_cast<int32_t>(position & 0xFFFF);
     const uint32_t id = cells[width * row + column];

@@ -41,7 +41,7 @@ int CWalkingCatapult::CellFlagClear(CWalking *self, int cell)
 
 /* 0x524FA0 (thiscall, one argument; slot 6 of the vtable 0x5F9460): the cell and its six neighbours of the 64-wide
    grid are tested in turn (the original's order: cell, +1, +W+1, +W, -1, -W-1, -W, where W is the row width). A cell
-   is open when its blocked bit (bit 0 of WALK_CELL_FLAGS) is clear and its cost word (WALK_CELL_COST) is not 0.
+   is open when its blocked bit (bit 0 of WALK_CELL_FLAGS) is clear and its cost word (Landscape::CellWords) is not 0.
    The first open cell gives 0 (the original's jump to 0x525034); when none is open the result is 1. The result does
    not depend on the order. Indexes wrap at 32 bits as the original's address arithmetic does. */
 int CWalkingCatapult::CellClosed(CWalking *self, int cell)
@@ -52,7 +52,7 @@ int CWalkingCatapult::CellClosed(CWalking *self, int cell)
     uint32_t cells[7] = { c, c + 1, c + w + 1, c + w, c - 1, c - w - 1, c - w };
     for (int i = 0; i < 7; i++) {
         uint32_t x = cells[i];
-        if (!(WALK_CELL_FLAGS[x] & 1) && WALK_CELL_COST[x] != 0)
+        if (!(WALK_CELL_FLAGS[x] & 1) && ::game::map::Landscape::Get().CellWords()[x] != 0)
             return 0;
     }
     return 1;

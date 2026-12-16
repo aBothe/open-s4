@@ -62,7 +62,6 @@ bool IsAnimalTypeId(int id)
    tests 1..4 compare the value with three thresholds (0x805E38, 0x805E48, 0x805E70), 9 is a map object at 0x9A4698,
    12 looks at the 16x16 block of the cell for an animal object (type 0xB8..0xBC). Cells outside 0..63 are false. */
 #define CELL_FLAG_BYTES (GAME_VAR(uint8_t *, 0x00681CF0))    /* pointer variables: the tables are where they point */
-#define CELL_SHORT_681E08 (GAME_VAR(int16_t *, 0x00681E08))
 
 #define THRESH_A       (*(int *)0x00805E38)
 #define THRESH_B       (*(int *)0x00805E48)
@@ -129,7 +128,7 @@ bool MatchesCell(int test, int x, int y)
    on it (the id table at 0x6829A4) and the short at 0x681E08 is zero */
 bool CellIsFree(int idx)
 {
-    return (CELL_FLAG_BYTES[idx] & 1) == 0 && ::game::map::Landscape::Get().ObjectStore()[idx] == 0 && CELL_SHORT_681E08[idx] == 0;
+    return (CELL_FLAG_BYTES[idx] & 1) == 0 && ::game::map::Landscape::Get().ObjectStore()[idx] == 0 && ::game::map::Landscape::Get().CellWords()[idx] == 0;
 }
 
 /* 0x417760 (stdcall, two arguments): the cell (x, y) and the two cells after it (the records of 0x14 bytes at

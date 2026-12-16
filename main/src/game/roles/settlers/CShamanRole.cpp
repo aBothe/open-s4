@@ -646,7 +646,7 @@ void game::roles::settlers::CShamanRole::TakeJob(game::simulation::ObjectBase *s
         S4R_CMapObjectMgr_UnregisterFromLogicUpdate(reinterpret_cast<game::simulation::CMapObjectMgr *>(GAME_VAR(void *, 0x00A32A2C)), MovingOf(settler).logicUpdateSlot, settler->id);
         S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(settler));
         const uint32_t cell = settler->CellIndex();
-        GAME_VAR(uint16_t *, 0x00681E08)[cell] = 0;
+        ::game::map::Landscape::Get().CellWords()[cell] = 0;
         settler->field14 |= 0x8000;
         game::simulation::ObjectBase *object = CObjectList::Instance()[static_cast<uint16_t>(word20)];
         if (object == nullptr) {

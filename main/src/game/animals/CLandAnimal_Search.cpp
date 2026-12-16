@@ -14,7 +14,6 @@ namespace game {
 namespace animals {
 
 #define SEARCH_DIR_ENCODED   ((uint32_t *)0x005F7FC8)     /* six encoded deltas (dy << 16 | dx) */
-#define SEARCH_CELL_OBJ      GAME_VAR(uint16_t *, 0x00681E08)   /* a word per cell (object id) */
 #define SEARCH_CELL_FLAGS    GAME_VAR(uint8_t *, 0x00681CF0)    /* flags per cell: bit 0, bit 2, bit 4 */
 #define SEARCH_RECORD_WORDS  ((uint16_t *)0x009A4698)           /* 20-byte entries, index = cell */
 
@@ -55,7 +54,7 @@ bool CLandAnimal::CellFree(unsigned cell)
         return false;
     if (::game::map::Landscape::Get().ObjectStore()[cell] != 0)
         return false;
-    if (SEARCH_CELL_OBJ[cell] != 0)
+    if (::game::map::Landscape::Get().CellWords()[cell] != 0)
         return false;
     return true;
 }
@@ -76,7 +75,7 @@ bool CLandAnimal::NeighbourHasObject(unsigned encPos)
         if (p == self)
             continue;
         unsigned cell = EncodedToCell(p);
-        if (SEARCH_CELL_OBJ[cell] > 0)
+        if (::game::map::Landscape::Get().CellWords()[cell] > 0)
             return true;
     }
     return false;
@@ -204,7 +203,7 @@ int CLandAnimal::TargetSearch()
         unsigned c = animalCell + (unsigned)((int *)0x00681E20)[k];
         if (SEARCH_CELL_FLAGS[c] & 1)
             states[k] = 3;
-        else if (SEARCH_CELL_OBJ[c] != 0)
+        else if (::game::map::Landscape::Get().CellWords()[c] != 0)
             states[k] = 2;
         else
             states[k] = ((((uint8_t *)0x00681E04)[c] & 7) >= 7) ? 1 : 0;

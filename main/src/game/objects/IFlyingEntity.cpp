@@ -13,6 +13,7 @@
 /* game/objects/IFlyingEntity.cpp - IFlyingEntity::AddPassenger (0x470230): the flying entity takes a settler on board.
    The original has an EH frame (fs:[0], handler 0x5B4538) with no try block; its only cleanup (state 0, while the list
    inserts) is 0x46FAE0, a bare ret, so the rebuilt function has no frame. An exception from the insert still propagates. */
+#include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "msvc6.h"
 #include "game/objects/IFlyingEntity.hpp"
@@ -66,7 +67,7 @@ bool IFlyingEntity::AddPassenger(uint32_t id)
     /* the settler leaves its walk, its cell word is cleared, and it is marked as taken (field14 bit 0x8000) */
     S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(settler)); /* 0x526040 */
     uint32_t cell = settler->CellIndex();                                                  /* 0x472930 */
-    GAME_VAR(uint16_t *, 0x00681E08)[cell] = 0;
+    ::game::map::Landscape::Get().CellWords()[cell] = 0;
     settler->field14 = (int)((uint32_t)settler->field14 | 0x8000u);
 
     /* the flags word: bit 0x02 cleared, bit 0x04 set, and bit 0x08 too when the three words are zero (the original stores both) */

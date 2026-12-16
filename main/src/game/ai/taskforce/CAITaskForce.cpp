@@ -905,8 +905,8 @@ int32_t CC_CDECL S4R_CAITaskForceDerived_PickFromFour_517000(int32_t idx0, int32
  * first stack argument, flags = the second. Three gates, each with one draw from the AI generator:
  *  - flags bit 0x80: a draw r16 = Step() >> 16 must reach the threshold ((0x8072C8 << 16) / 100, computed as the original
  *    does with a 64-bit multiply by 0x51EB851F), otherwise the result is 7;
- *  - counts.value[5] (count) must be positive; when it is below 5, a draw must be below count * 13107, otherwise -1;
- *  - counts.value[3], when below 10 (signed), takes a draw that clears flags bit 0x20 when the draw is at least c * 0x1999.
+ *  - counts.enemy (count) must be positive; when it is below 5, a draw must be below count * 13107, otherwise -1;
+ *  - counts.allied, when below 10 (signed), takes a draw that clears flags bit 0x20 when the draw is at least c * 0x1999.
  * Then flags & 0x70 must be set, or the result is -1. Otherwise the result is S4R_CAITaskForceDerived_PickFromFour_517000
  * with indices 4, 5 and 6, weights from 0x807298, 0x807378, 0x8072A8 and the fourth from 0x807288, and mask = flags. */
 int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(const game::ai::taskforce::CAINearbyCounts &counts, uint32_t flags)
@@ -920,7 +920,7 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(const game::ai::taskforce
         if ((seed >> 16) < (hi >> 5))
             return 7;
     }
-    const int32_t count = counts.value[5];
+    const int32_t count = counts.enemy;
     if (count <= 0)
         return -1;
     if (count < 5) {
@@ -928,7 +928,7 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(const game::ai::taskforce
         if ((seed >> 16) >= static_cast<uint32_t>(count) * 13107u)
             return -1;
     }
-    const int32_t c = counts.value[3];
+    const int32_t c = counts.allied;
     if (c < 10) {
         const uint32_t seed = rng.Step();
         if ((seed >> 16) >= static_cast<uint32_t>(c) * 0x1999u)
@@ -942,15 +942,15 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(const game::ai::taskforce
 }
 
 /* 0x516F40 (stdcall, ret 8; slot 12 of the Roman priests): the candidate roll without the 0x80 gate of 0x5171B0. counts =
- * the first stack argument, flags = the second. Gates: counts.value[5] (count) must be positive, and below 5 a draw must be under
- * count * 13107; counts.value[3], when below 10 (signed), takes a draw that clears flags bit 0x10 when the draw is at least c * 0x1999.
+ * the first stack argument, flags = the second. Gates: counts.enemy (count) must be positive, and below 5 a draw must be under
+ * count * 13107; counts.allied, when below 10 (signed), takes a draw that clears flags bit 0x10 when the draw is at least c * 0x1999.
  * Then flags & 0x70 must be set, or the result is -1. Otherwise the result is S4R_CAITaskForceDerived_PickFromFour_517000 with
  * indices 4, 5 and 6, weights from 0x8072E8, 0x8072D8, 0x807358 and the fourth from 0x8072F8, and mask = flags. */
 int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_516F40(const game::ai::taskforce::CAINearbyCounts &counts, uint32_t flags)
 {
     util::CRandom &rng = AIRandom();
     uint32_t mask = flags;
-    const int32_t count = counts.value[5];
+    const int32_t count = counts.enemy;
     if (count <= 0)
         return -1;
     if (count < 5) {
@@ -958,7 +958,7 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_516F40(const game::ai::taskforce
         if ((seed >> 16) >= static_cast<uint32_t>(count) * 13107u)
             return -1;
     }
-    const int32_t c = counts.value[3];
+    const int32_t c = counts.allied;
     if (c < 10) {
         const uint32_t seed = rng.Step();
         if ((seed >> 16) >= static_cast<uint32_t>(c) * 0x1999u)
@@ -972,8 +972,8 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_516F40(const game::ai::taskforce
 }
 
 /* 0x517380 (stdcall, ret 8; slot 12 of the Maya priests): a candidate roll with three
- * gates on counts. value[5] (count) must be positive; below 5 a draw must be under count * 13107. value[4], when below 10
- * (signed), takes a draw that clears flags bit 0x20 when the draw is at least v * 0x1999. value[3]: at 10 or more nothing;
+ * gates on counts.enemy (count) must be positive; below 5 a draw must be under count * 13107. enemyNibble3, when below 10
+ * (signed), takes a draw that clears flags bit 0x20 when the draw is at least v * 0x1999. allied: at 10 or more nothing;
  * below 5 flags bit 0x40 is cleared; from 5 to 9 a draw clears bit 0x40 when it is at least c * 13107 - 65535 (32-bit).
  * Then flags & 0x70 must be set, or the result is -1. Otherwise the result is S4R_CAITaskForceDerived_PickFromFour_517000
  * with indices 4, 5 and 6, weights from 0x807318, 0x807338, 0x807308 and the fourth from 0x807328, and mask = the flags. */
@@ -981,7 +981,7 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517380(const game::ai::taskforce
 {
     util::CRandom &rng = AIRandom();
     uint32_t mask = flags;
-    const int32_t count = counts.value[5];
+    const int32_t count = counts.enemy;
     if (count <= 0)
         return -1;
     if (count < 5) {
@@ -989,13 +989,13 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517380(const game::ai::taskforce
         if ((seed >> 16) >= static_cast<uint32_t>(count) * 13107u)
             return -1;
     }
-    const int32_t v = counts.value[4];
+    const int32_t v = counts.enemyNibble3;
     if (v < 10) {
         const uint32_t seed = rng.Step();
         if ((seed >> 16) >= static_cast<uint32_t>(v) * 0x1999u)
             mask &= ~0x20u;
     }
-    const int32_t c = counts.value[3];
+    const int32_t c = counts.allied;
     if (c < 10) {
         if (c < 5) {
             mask &= ~0x40u;
@@ -1012,8 +1012,8 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517380(const game::ai::taskforce
         *reinterpret_cast<const int32_t *>(0x00807308u), *reinterpret_cast<const int32_t *>(0x00807328u), mask);
 }
 
-/* 0x517580 (stdcall, ret 8; slot 12 of the Trojan priests): a candidate roll. counts.value[5]
- * (count) must be positive; below 5 a draw must be under count * 13107. When counts.value[4] equals count, flags bit 0x10 is
+/* 0x517580 (stdcall, ret 8; slot 12 of the Trojan priests): a candidate roll. counts.enemy
+ * (count) must be positive; below 5 a draw must be under count * 13107. When counts.enemyNibble3 equals count, flags bit 0x10 is
  * cleared. When count is below 10, a draw clears flags bit 0x40 when it is at least count * 13107 - 65535 (32-bit).
  * Then flags & 0x70 must be set, or the result is -1. Otherwise the result is S4R_CAITaskForceDerived_PickFromFour_517000
  * with indices 4, 6 and 5, weights from 0x807348, 0x807368, the constant 0 and the fourth from 0x8072B8, and mask = flags. */
@@ -1021,7 +1021,7 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517580(const game::ai::taskforce
 {
     util::CRandom &rng = AIRandom();
     uint32_t mask = flags;
-    const int32_t count = counts.value[5];
+    const int32_t count = counts.enemy;
     if (count <= 0)
         return -1;
     if (count < 5) {
@@ -1029,7 +1029,7 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517580(const game::ai::taskforce
         if ((seed >> 16) >= static_cast<uint32_t>(count) * 13107u)
             return -1;
     }
-    const int32_t v = counts.value[4];
+    const int32_t v = counts.enemyNibble3;
     if (count == v)
         mask &= ~0x10u;
     if (count < 10) {

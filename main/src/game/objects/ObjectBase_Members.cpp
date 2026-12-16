@@ -3,12 +3,12 @@
  * @brief ObjectBase (guess, see above)
  * @details
  *   `src/game/objects/ObjectBase_Members.cpp` (with `ObjectBase.hpp`)
- *   ReplaceField10 (0x472850, thiscall, one argument; ret 4, hooked): when aiMember holds an object it is released through 0x507EE0 (original, other subsystem) and freed with game_delete, then aiMember takes the argument. ReleaseIdInManager (0x472A30, thiscall, no arguments; ret 0, hooked): calls the object manager at 0x62C8DC, slot 7 (+0x1C), with this object's id as an unsigned word. The name follows the call only; the manager's slot 7 is not identified. Boundary (original): 0x507EE0 and the manager at 0x62C8DC. Not rebuilt here: 0x472B10 loads a different class (vtable 0x5C2524), so it is not an ObjectBase function. Checked: checkrets 2149 hooks, 0 mismatches; dark-test seed with the hooks skipped and on IDENTICAL (not known to reach these paths).
+ *   ReplaceAiMember (0x472850, thiscall, one argument; ret 4, hooked): when aiMember holds an object it is released through 0x507EE0 (original, other subsystem) and freed with game_delete, then aiMember takes the argument. ReleaseIdInManager (0x472A30, thiscall, no arguments; ret 0, hooked): calls the object manager at 0x62C8DC, slot 7 (+0x1C), with this object's id as an unsigned word. The name follows the call only; the manager's slot 7 is not identified. Boundary (original): 0x507EE0 and the manager at 0x62C8DC. Not rebuilt here: 0x472B10 loads a different class (vtable 0x5C2524), so it is not an ObjectBase function. Checked: checkrets 2149 hooks, 0 mismatches; dark-test seed with the hooks skipped and on IDENTICAL (not known to reach these paths).
  */
 
 /*
  * ObjectBase_Members.cpp - the two member functions of ObjectBase that are neither vtable slots nor the constructor:
- * ReplaceField10 (0x472850) and ReleaseIdInManager (0x472A30).
+ * ReplaceAiMember (0x472850) and ReleaseIdInManager (0x472A30).
  */
 #include "s4.h"
 #include "game/objects/ObjectBase.hpp"
@@ -23,7 +23,7 @@ namespace game::simulation {
 
 /* 0x472850 (thiscall, one argument; ret 4): when aiMember holds an object it is released (0x507EE0) and freed (game_delete),
    then aiMember takes the argument (also when it was empty) */
-void ObjectBase::ReplaceField10(game::ai::taskforce::CAITaskForceMember *value)
+void ObjectBase::ReplaceAiMember(game::ai::taskforce::CAITaskForceMember *value)
 {
     if (aiMember != nullptr) {
         game::ai::taskforce::CAITaskForceMember *old = aiMember;
@@ -43,9 +43,9 @@ void ObjectBase::ReleaseIdInManager()
 }
 
 /* the hook entries */
-void CC_THISCALL S4R_ObjectBase_ReplaceField10(game::simulation::ObjectBase *self, game::ai::taskforce::CAITaskForceMember *value)
+void CC_THISCALL S4R_ObjectBase_ReplaceAiMember(game::simulation::ObjectBase *self, game::ai::taskforce::CAITaskForceMember *value)
 {
-    self->ReplaceField10(value);
+    self->ReplaceAiMember(value);
     S4R_NO_TAIL_JUMP(); /* no tail jump: the thunk must end in its own ret N (checkrets) */
 }
 

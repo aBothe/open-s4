@@ -39,7 +39,6 @@ namespace movement {
 
 /* the tables of the cells and of the objects (the same addresses as in CWalking.cpp) */
 #define WALK_CELL_FLAGS_TABLE (*(uint8_t **)0x00681CF0)
-#define WALK_CELL_COST_TABLE  (*(uint16_t **)0x00681E08)
 #define WALK_CELL_RECORD_TABLE (*(uint16_t **)0x00681DFC)
 #define WALK_RECORD_BASE  ((uint8_t *)0x009040F8)
 #define WALK_RECORD_LISTS ((uint8_t *)0x00904108)   /* +0x10 of a record (20 bytes): a pointer to a list of words */
@@ -95,7 +94,7 @@ static bool WaypointNear(CWalking *w, game::map::MapPosition arg)
     const game::map::CellIndex cell = CWalking::CellOf(w->waypoint);
     if ((WALK_CELL_FLAGS_TABLE[cell] & 1) != 0)
         return false;
-    int cost = WALK_CELL_COST_TABLE[cell];
+    int cost = ::game::map::Landscape::Get().CellWords()[cell];
     if (cost == 0)
         return false;
     game::simulation::MovingEntity *entity = static_cast<game::simulation::MovingEntity *>(CObjectList::Instance()[cost]);

@@ -94,7 +94,7 @@ void CAnimal::SetKind(AnimalKind *kind)
     /* the cell entry: the animal's id at the position's cell (the id table at 0x681E08, MAP_WIDTH cells per row) */
     int W = game::map::Landscape::Get().Size();
     int cell = W * pos.Y() + pos.X();
-    GAME_VAR(int16_t *, 0x00681E08)[cell] = (int16_t)id;  /* a pointer variable: the table is at the address it holds */
+    ::game::map::Landscape::Get().CellWords()[cell] = (uint16_t)id;
 
     ((game::movement::CWalking *)this)->Reregister();
     posCopy = pos;
