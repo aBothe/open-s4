@@ -53,7 +53,6 @@ static inline util::CRandom &AIRandom() { return *GAME_VAR(util::CRandom *, 0x00
 
 /* the owner of an agent is its sector AI (game/ai/sectors/CAISectorAI.hpp and the two derived classes) */
 #define AI_OWNER_LIST_INDEX      2        /* the list of the attack family in the owner's task force group */
-#define AI_OWNER_ENTRY_SIZE      12       /* an entry of CAINormalSectorAI::entries */
 
 /* AssignAttackers (0x503B00) stays original (BUGS.md 111: its heap insert has no bound in the original's 0x1A8-byte frame).
    The rebuilt callers call it through this address; thiscall, one stack argument (ret 4), returns 1 when a node was assigned. */

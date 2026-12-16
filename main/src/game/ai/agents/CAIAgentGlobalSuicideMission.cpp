@@ -3,7 +3,7 @@
  * @brief CAIAgentGlobalSuicideMission
  * @details
  *   `src/game/ai/CAIAgentGlobalSuicideMission.cpp` (with `CAIAgentGlobalSuicideMission.hpp`)
- *   the global suicide mission agent (vtable 0x5F6940), a sub-object of the owner at +0x214, built inline by the owner's constructor 0x512650 (original, name "global suicide"). Rebuilt: the deleting destructor (0x50CAC0), the body (0x50CAE0), Load (slot 3, 0x506BE0: the tags and the base's part, no field of its own) and Save (slot 4, 0x506C20). The tick (slot 1, 0x506A00) and its nested search FindTarget (0x506930: the nearest target of a kind around a cell, the id chain at +0x2A) are rebuilt. The tick reads the owner's target record at +0x23C (its flags +0x38, id +0x3C, time +0x44; its vtable slot 8 is called). Original, the boundary: the owner-side calls 0x514A30 (the record's position), 0x5149F0, 0x508360, 0x508AB0, 0x51DA40 (the search with the mask 0x807724), 0x5080F0 (the cell value), 0x5080A0 (distance), 0x426020 (the id of the first object for the kind and x, a method of the object 0x6E4F80; its meaning is not checked), 0x508400's table (0x738A4C, read by the search), and the record's slot 8. Checked (2026-12-10): build; checkrets (1212 hooks, 0 mismatches); the Romans 1 seed trace identical with the two hooks left out (84 of 84 lines, 60 s of play, tick 840); a temporary hit log (removed) showed the tick running once in Romans 1 and once in Mayans 1 (60 s each), both times with the owner's count (+0x248) at 0. So the body (count above 0), FindTarget and the notify are NOT reached in these runs; the mutation check was not run, because the seed cannot see a path that does not run. Menu run into Romans 1: 1212 of 1212 installed, roman01.map loaded, no exception line; random-map.ps1 went through. The Save ran twice in the save test, the Load once in the load test of `saveatk` (rebuilt and original runs, see CAIAgentAttack).
+ *   the global suicide mission agent (vtable 0x5F6940), a sub-object of the owner at +0x214, built inline by the constructor of its owner, the CAIPlayerAI (0x50CA3F, original, name "global suicide"). Rebuilt: the deleting destructor (0x50CAC0), the body (0x50CAE0), Load (slot 3, 0x506BE0: the tags and the base's part, no field of its own) and Save (slot 4, 0x506C20). The tick (slot 1, 0x506A00) and its nested search FindTarget (0x506930: the nearest target of a kind around a cell, the id chain at +0x2A) are rebuilt. The tick reads the owner's target record at +0x23C (its flags +0x38, id +0x3C, time +0x44; its vtable slot 8 is called). Original, the boundary: the owner-side calls 0x514A30 (the record's position), 0x5149F0, 0x508360, 0x508AB0, 0x51DA40 (the search with the mask 0x807724), 0x5080F0 (the cell value), 0x5080A0 (distance), 0x426020 (the id of the first object for the kind and x, a method of the object 0x6E4F80; its meaning is not checked), 0x508400's table (0x738A4C, read by the search), and the record's slot 8. Checked (2026-12-10): build; checkrets (1212 hooks, 0 mismatches); the Romans 1 seed trace identical with the two hooks left out (84 of 84 lines, 60 s of play, tick 840); a temporary hit log (removed) showed the tick running once in Romans 1 and once in Mayans 1 (60 s each), both times with the owner's count (+0x248) at 0. So the body (count above 0), FindTarget and the notify are NOT reached in these runs; the mutation check was not run, because the seed cannot see a path that does not run. Menu run into Romans 1: 1212 of 1212 installed, roman01.map loaded, no exception line; random-map.ps1 went through. The Save ran twice in the save test, the Load once in the load test of `saveatk` (rebuilt and original runs, see CAIAgentAttack).
  */
 
 /*
@@ -13,7 +13,7 @@
  * FindTarget (0x506930, the nearest target of a kind around a cell). The constructor is inline in the owner's
  * constructor (0x50CA5D, original).
  *
- * The owner-side calls stay original (the FUN_ macros below). The owner is the player's AI object, read by offset; the
+ * The owner-side calls stay original (the FUN_ macros below). The owner is the player's CAIPlayerAI; the
  * sub-object at owner+0x23C (a target record, CAITaskForce) has its own vtable, and its slot 8 is called.
  */
 #include "s4.h"
@@ -28,7 +28,7 @@
 #include "game/CObjectList.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
-#include "game/ai/sectors/CAINormalSectorAI.hpp"
+#include "game/ai/players/CAIPlayerAI.hpp"
 
 using game::ai::agents::CAIAgent;
 using game::ai::agents::CAIAgentGlobalSuicideMission;
@@ -157,13 +157,13 @@ namespace game::ai::agents {
 uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
 {
     (void)arg2;
-    game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
+    game::ai::players::CAIPlayerAI &owner = *this->owner;
     uint32_t agentValue = this->reserved08[0];   /* +0x08 of the agent, read by the tick */
     uint32_t packedValue = (agentValue * 5) << 13;
-    if (static_cast<int32_t>(owner.suicideTarget.TaskForce().childCount) <= 0)
+    if (static_cast<int32_t>(owner.SuicideTarget().childCount) <= 0)
         return packedValue | 1;
 
-    CAITaskForce *target = &owner.suicideTarget.TaskForce();
+    CAITaskForce *target = &owner.SuicideTarget();
     game::map::CellCoord at = {0, 0};
     S4R_CAITaskForce_FirstMemberPosition(target, &at.x, reinterpret_cast<int32_t *>(&at.y));
     const int32_t x = static_cast<int32_t>(at.x);
@@ -186,9 +186,7 @@ uint32_t CAIAgentGlobalSuicideMission::Tick(uint32_t now, uint32_t arg2)
     }
     if (!skipSearch) {
         int32_t out[3] = {0, 0, 0};
-        /* bug of the original kept: the per-player table is indexed with owner +0x0C (0x506AC2), which is the read index of
-           the owner's event queue; the player index is owner->PlayerIndex() (BUGS.md 147) */
-        uint32_t mask = AI_SEARCH_MASK_TABLE[static_cast<uint32_t>(owner.events.head)];
+        uint32_t mask = AI_SEARCH_MASK_TABLE[owner.playerIndex];
         if (S4R_AIMapCell_NearestSameCount_51DA40(out, x, y, 0x20, mask) && out[1] < limit - 10)
             found = static_cast<uint32_t>(out[0]);
     }

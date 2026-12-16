@@ -13,6 +13,7 @@
 
 #include "msvc6.h"
 #include "game/ai/sectors/CAISectorAI.hpp"
+#include "game/ai/agents/SAISquadList.hpp"
 
 namespace io::stream {
 class CMemStream;
@@ -20,7 +21,6 @@ class CMemStream;
 
 namespace game::ai::agents {
 class CAIAgentAttack;
-struct SAISquadList;
 }
 
 namespace game::ai::sectors {
@@ -106,12 +106,8 @@ public:
     };
 
     /* the fields after the base (the vtable is 0x5F7324); only those the agents use are named */
-    uint8_t  pad108[0x23C - 0x108];
-    Part     suicideTarget;          /* +0x23C: the target of the global suicide mission */
-    uint8_t  pad28C[0x5B0 - 0x28C];
-    int32_t  entryCount;             /* +0x5B0: the entries of the attack's target search */
-    uint8_t  pad5B4[0x5C0 - 0x5B4];
-    uint8_t  entries[0x914 - 0x5C0]; /* +0x5C0: 12-byte entries (the id at +0, the value at +4) */
+    agents::SAISquadList squadLists[5];  /* +0x108: the squad tick's value lists, 0x18C bytes each */
+    uint8_t  pad8C4[0x914 - 0x8C4];
     Part     geologists;             /* +0x914: the geologist agent's settlers */
     Part     intruders;              /* +0x964: the intruder combat agent's settlers */
     Part     part9B4;                /* +0x9B4 */
@@ -124,18 +120,12 @@ public:
     uint8_t  padB70[0xCAC - 0xB70];
     int32_t  valueCAC;               /* +0xCAC: +0x28 of the recruitment agent at +0xC84, set by the squads agent */
 
-    /* the five squad lists from +0x108, 0x18C bytes each (the fields above from +0x23C to +0x8C4 lie inside them) */
-    agents::SAISquadList &SquadList(uint32_t index)
-    {
-        return *reinterpret_cast<agents::SAISquadList *>(reinterpret_cast<uint8_t *>(this) + 0x108 + 0x18C * index);
-    }
+    agents::SAISquadList &SquadList(uint32_t index) { return squadLists[index]; }
     agents::CAIAgentAttack &AttackAgent() { return *reinterpret_cast<agents::CAIAgentAttack *>(attackAgent); }
 };
 }
 
-static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, suicideTarget) == 0x23C, "CAINormalSectorAI layout");
-static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, entryCount) == 0x5B0, "CAINormalSectorAI layout");
-static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, entries) == 0x5C0, "CAINormalSectorAI layout");
+static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, squadLists) == 0x108, "CAINormalSectorAI layout");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, geologists) == 0x914, "CAINormalSectorAI layout");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, intruders) == 0x964, "CAINormalSectorAI layout");
 static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, towers) == 0xA04, "CAINormalSectorAI layout");

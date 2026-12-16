@@ -11,7 +11,7 @@
  * StartAttack (0x503750), SetTarget (0x503840), FindTarget (0x5038E0) and CheckTarget (0x503A90).
  *
  * The owner side (the player's AI object at agent+0x24) is read by offset: its player object at +4 (the index at +0xC),
- * its entry count at +0x5B0 and the 12-byte entries at +0x5C0 (the id at +0, the value at +4). The original functions
+ * the entries of its fourth squad list (count at +0x5B0, 12-byte entries from +0x5C0: (the id at +0, the value at +4). The original functions
  * that are not rebuilt here (the boundary of the target lookups): 0x508230 (the value of an id, 0 when none), 0x508AB0
  * (the packed position of an id: x in the low word, y in the high, -1 when none), 0x5083A0 (the nibble of the id's kind),
  * 0x508330 (the id's flag check), 0x51DA40 (the search for objects near a position, see AIAgentGlobalSuicideMission),
@@ -152,7 +152,7 @@ uint8_t CAIAgentAttack::FindTarget(uint32_t targetPlayerId, uint32_t mode)
 
     bool search = (mode == 0) || static_cast<int32_t>(this->step) >= AI_ATTACK_STEP_MIN;
     game::ai::sectors::CAINormalSectorAI &owner = *this->owner;
-    int32_t count = owner.entryCount;
+    int32_t count = static_cast<int32_t>(owner.squadLists[3].count);
     if (search && count > 0) {
         uint32_t p = owner.PlayerIndex();
         int32_t mask = static_cast<int32_t>(AI_PLAYER_MASK_TABLE[p]);
@@ -168,7 +168,7 @@ uint8_t CAIAgentAttack::FindTarget(uint32_t targetPlayerId, uint32_t mode)
         }
 
         for (int32_t i = 0; i < count; ++i) {
-            uint8_t *slot = owner.entries + i * AI_OWNER_ENTRY_SIZE;
+            uint8_t *slot = reinterpret_cast<uint8_t *>(&owner.squadLists[3].entry[1]) + i * sizeof(SAISquadListEntry);
             uint32_t id = *reinterpret_cast<uint32_t *>(slot);
             uint32_t want = *reinterpret_cast<uint32_t *>(slot + 4);
             if (static_cast<uint32_t>(static_cast<int32_t>(S4R_AIObjectTable_Dword4(static_cast<int32_t>(id)))) != want)

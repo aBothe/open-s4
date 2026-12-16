@@ -1,7 +1,7 @@
 /* game/ai/CAIAgentGlobalSuicideMission.hpp - CAIAgentGlobalSuicideMission (RTTI name, vtable 0x5F6940): the global suicide
-   mission agent of a player's AI. It is a sub-object of the owner (the player's AI object at +0x214 of the owner, built
+   mission agent of a player's AI. It is a sub-object of the owner (a players::CAIPlayerAI, at its +0x214, built
    inline by the owner's constructor at 0x50CA5D, original, with the name "global suicide"), so its size is not asserted.
-   Its owner (+0x24) is the player's AI object. Its tick (slot 1, 0x506A00, rebuilt) reads the owner's target record at
+   Its owner (+0x24) is that CAIPlayerAI, not a sector AI as for the other agents. Its tick (slot 1, 0x506A00, rebuilt) reads the owner's target record at
    +0x23C (a CAITaskForce) and calls its slot 8; the nested search FindTarget
    (0x506930) is rebuilt too. Its Load (slot 3) and Save (slot 4) write only the base's part and the tags (no fields of its
    own). Namespace game::ai. */
@@ -15,14 +15,14 @@ namespace io::stream {
 class CMemStream;
 }
 
-namespace game::ai::sectors {
-class CAINormalSectorAI;
+namespace game::ai::players {
+class CAIPlayerAI;
 }
 
 namespace game::ai::agents {
 class CAIAgentGlobalSuicideMission : public CAIAgent {
 public:
-    sectors::CAINormalSectorAI *owner;           /* +0x24: the sector AI the agent belongs to; 0 until 0x513260 or 0x511850 sets it */
+    players::CAIPlayerAI *owner;           /* +0x24: the player's AI, set by 0x506920 from the owner's constructor (0x50CA8D) */
 
     /* the functions; the hook thunks S4R_CAIAgentGlobalSuicideMission_* below call these */
     void DtorBody();  /* 0x50CAE0 (ret 0) */

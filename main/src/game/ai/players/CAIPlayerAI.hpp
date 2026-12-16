@@ -9,6 +9,7 @@
 #define S4R_CAIPLAYERAI_HPP
 
 #include "msvc6.h"
+#include "game/ai/taskforce/CAITaskForce.hpp"
 
 namespace io::stream {
 class CMemStream;
@@ -69,10 +70,18 @@ public:
     };
 
     uint32_t vptr;          /* +0x00: the vtable 0x5F6924 (set by the constructor; not read by the rebuilt slots) */
+    uint8_t  pad04[0x0C - 0x04];
+    uint32_t playerIndex;   /* +0x0C: the constructor's argument (0x50C949); indexes the per-player tables */
+    uint8_t  pad10[0x23C - 0x10];
+    uint8_t  suicideTarget[0x50]; /* +0x23C: the task force of the global suicide mission agent (built by 0x516480) */
+
+    taskforce::CAITaskForce &SuicideTarget() { return *reinterpret_cast<taskforce::CAITaskForce *>(suicideTarget); }
 };
 }
 
 static_assert(offsetof(game::ai::players::CAIPlayerAI, vptr) == 0x00, "CAIPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIPlayerAI, playerIndex) == 0x0C, "CAIPlayerAI layout");
+static_assert(offsetof(game::ai::players::CAIPlayerAI, suicideTarget) == 0x23C, "CAIPlayerAI layout");
 
 /* hook entry points (the rebuilt code of CAIPlayerAI.cpp; stdcall with the object and the stream, ret 8) */
 void CC_STDCALL S4R_CAIPlayerAI_Load(game::ai::players::CAIPlayerAI *self, io::stream::CMemStream *stream); /* 0x50D520 (slot 0) */
