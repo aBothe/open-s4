@@ -7,6 +7,8 @@
  */
 #include "game/objects/CFerryShip.hpp"
 #include "game/CObjectList.hpp"
+#include "game/map/HexDistance.hpp"
+#include "game/map/Landscape.hpp"
 
 namespace game::simulation {
 
@@ -171,6 +173,71 @@ void CFerryShip::ReportFlaggedEntries(void *target)
     }
 }
 
+/* 0x466030 (thiscall, two arguments: the out pointers; ret 8; see CFerryShip.hpp). The limit is the index + 1 and the
+   count is the word at 0x66E5BE + 4 * index, both read once. The offset pairs are 4 bytes apart from 0x66E6ED (x at -1,
+   y at 0). A candidate is in the map when both coordinates are below the width (unsigned compare). */
+int32_t CFerryShip::SearchNeighbourCells(int32_t *outX, int32_t *outY)
+{
+    const uint8_t *const base = reinterpret_cast<const uint8_t *>(this);
+    const uint32_t index = *reinterpret_cast<const uint32_t *>(base + 0xA8);
+    int32_t best = static_cast<int32_t>(index + 1u);
+    const uint16_t count = *reinterpret_cast<const uint16_t *>(0x0066E5BEu + 4u * index);
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    const uint8_t *const cells = game::map::Landscape::Get().Bytes();
+    const int32_t pos = *reinterpret_cast<const int32_t *>(base + 0x18);
+    const int32_t x0 = static_cast<int32_t>(static_cast<uint32_t>(pos) & 0xFFFFu);
+    const int32_t y0 = pos >> 16;
+    for (uint32_t k = 0; k <= count; ++k) {
+        const int8_t dx = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6ECu + 4u * k));
+        const int8_t dy = static_cast<int8_t>(*reinterpret_cast<const uint8_t *>(0x0066E6EDu + 4u * k));
+        const int32_t sx = x0 + dx;
+        const int32_t sy = y0 + dy;
+        if (static_cast<uint32_t>(sx) >= width || static_cast<uint32_t>(sy) >= width)
+            continue;
+        const uint32_t cell = static_cast<uint32_t>(sy) * width + static_cast<uint32_t>(sx);
+        if (cells[cell * 4u + 1u] <= 8)
+            continue;
+        const int32_t d = game::map::HexDistance(sx - x0, sy - y0);
+        if (d < best) {
+            best = d;
+            *outX = sx;
+            *outY = sy;
+        }
+    }
+    return best;
+}
+
+/* 0x466B70 (thiscall, two stack arguments; ret 8; see CFerryShip.hpp). The helper 0x465C90 takes the id and pointers to the
+   x and the y of the cell found by SearchNeighbourCells; it is called at its original address. */
+uint32_t CFerryShip::PickNearbyCell(uint32_t unused, uint32_t id)
+{
+    (void)unused;
+    using FindFn = uint8_t(CC_THISCALL *)(void *, uint32_t, int32_t *, int32_t *);
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    int32_t x = 0;
+    int32_t y = 0;
+    const int32_t best = SearchNeighbourCells(&x, &y);
+    if (best > *reinterpret_cast<const int32_t *>(base + 0xA8)) {
+        return 0;
+    }
+    uint8_t *const obj = reinterpret_cast<uint8_t *>(CObjectList::Instance()[id]);
+    if (obj == nullptr) {
+        return 0;
+    }
+    const uint32_t pos = *reinterpret_cast<const uint32_t *>(base + 0x18);
+    const uint32_t objPos = *reinterpret_cast<const uint32_t *>(obj + 0x18);
+    const int32_t dx = static_cast<int32_t>(objPos & 0xFFFFu) - static_cast<int32_t>(pos & 0xFFFFu);
+    const int32_t dy = (static_cast<int32_t>(objPos) >> 16) - (static_cast<int32_t>(pos) >> 16);
+    const int32_t distance = game::map::HexDistance(dx, dy);
+    if (distance >= *reinterpret_cast<const int32_t *>(base + 0xAC)) {
+        return 0;
+    }
+    if (reinterpret_cast<FindFn>(static_cast<uintptr_t>(0x00465C90u))(this, id, &x, &y) == 0) {
+        return 0;
+    }
+    return (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
+}
+
 }
 
 uint32_t CC_THISCALL S4R_CFerryShip_MarkEntry(game::simulation::CFerryShip *self, uint32_t key)
@@ -190,4 +257,18 @@ void CC_THISCALL S4R_CFerryShip_ReportFlaggedEntries(game::simulation::CFerryShi
 {
     self->ReportFlaggedEntries(target);
     S4R_NO_TAIL_JUMP();
+}
+
+int32_t CC_THISCALL S4R_CFerryShip_SearchNeighbourCells(game::simulation::CFerryShip *self, int32_t *outX, int32_t *outY)
+{
+    auto r = self->SearchNeighbourCells(outX, outY);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+uint32_t CC_THISCALL S4R_CFerryShip_PickNearbyCell(game::simulation::CFerryShip *self, uint32_t unused, uint32_t id)
+{
+    auto r = self->PickNearbyCell(unused, id);
+    S4R_NO_TAIL_JUMP();
+    return r;
 }

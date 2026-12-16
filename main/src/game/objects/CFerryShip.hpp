@@ -43,6 +43,20 @@ public:
        object's byte at +0xA and word at +0xC. The name is a guess. */
     void ReportFlaggedEntries(void *target);
 
+    /* 0x466030 (thiscall, two arguments: the out pointers for x and y; ret 8; called by address from the ferry's slot 35,
+       0x466B70). Searches the neighbour offsets of the ship's position (+0x18, packed) for a cell whose byte 1 is above 8.
+       The count of offsets is the word at 0x66E5BE + 4 * the index at +0xA8, inclusive. Each candidate in the map is
+       scored by game::map::HexDistance of its offset; a candidate closer than the limit (the index + 1) replaces the best
+       and stores its cell in the two out pointers. Returns the best distance (the index + 1 when none). The name is a guess. */
+    int32_t SearchNeighbourCells(int32_t *outX, int32_t *outY);
+
+    /* 0x466B70 (thiscall, two stack arguments: the first is not read, the second is an object id; ret 8; CFerryShip vtable
+       slot 35). Runs SearchNeighbourCells. When the best distance is within the index at +0xA8, the object of the id must
+       exist and lie within the limit at +0xAC (game::map::HexDistance from the ferry's position at +0x18). Then the helper
+       0x465C90 (thiscall, the id and the two cell coordinates; ret 0xC; not rebuilt) is called. On success returns the
+       packed cell (y << 16) + x; otherwise 0. The name is a guess. */
+    uint32_t PickNearbyCell(uint32_t unused, uint32_t id);
+
     /* 0x466E00 (thiscall, no arguments; ret 0): virtual slot 5 of CFerryShip 0x5CA328. Calls the ship step 0x467600 with this,
        then, when the state word at +0x14 has mask 0x200 set, stores the low byte of HealthFrame() at 0x732CAC. Returns 0x732C98
        (the address of a result the caller reads; its name is not known). */
@@ -59,5 +73,7 @@ game::simulation::CFerryShip *CC_THISCALL S4R_CFerryShip_DeletingDestructor(game
 uint32_t CC_THISCALL S4R_CFerryShip_MarkEntry(game::simulation::CFerryShip *self, uint32_t key);
 void CC_THISCALL S4R_CFerryShip_NotifyUnflagged(game::simulation::CFerryShip *self, uint32_t id);
 void CC_THISCALL S4R_CFerryShip_ReportFlaggedEntries(game::simulation::CFerryShip *self, void *target);
+int32_t CC_THISCALL S4R_CFerryShip_SearchNeighbourCells(game::simulation::CFerryShip *self, int32_t *outX, int32_t *outY);
+uint32_t CC_THISCALL S4R_CFerryShip_PickNearbyCell(game::simulation::CFerryShip *self, uint32_t unused, uint32_t id);
 
 #endif
