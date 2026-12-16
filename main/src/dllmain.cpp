@@ -176,6 +176,7 @@
 #include "game/ai/sectors/CAINormalSectorAI.hpp"
 #include "game/ai/sectors/CAIDarkTribeSectorAI.hpp"
 #include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForceEx.hpp"
 #include "game/ai/taskforce/CAITaskForceSquad.hpp"
 #include "game/ai/taskforce/CAITaskForcePriests.hpp"
 #include "game/ai/taskforce/CTaskForceWarShips.hpp"
