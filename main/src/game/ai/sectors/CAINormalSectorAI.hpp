@@ -3,7 +3,8 @@
    or save twenty-five embedded sub-objects at offsets from +0x108 to +0xD28. Rebuilt: Load (slot 5, 0x512E80) and Save (slot 6,
    0x513070), both stdcall with the object and the stream (ret 8). The other slots stay original: 0 (0x510410), 1 (0x513BF0),
    2 (0x5104C0), 3 (0x5104E0), 4 (the deleting destructor 0x512CD0), 7 (0x5134A0), 8 (0x513DE0) and
-   10 (0x5136E0). Slot 9 (0x512CC0, returns true) is rebuilt as a thiscall member with no arguments. The sub-objects' own code stays original. The inheritance is inferred from the base calls and from the object
+   Slot 9 (0x512CC0, returns true) is rebuilt as a thiscall member with no arguments. Slot 10 (0x5136E0) is rebuilt as a
+   thiscall member with one record argument. The sub-objects' own code stays original. The inheritance is inferred from the base calls and from the object
    layout continuing after the base's block at +0xE8; it is not settled. Namespace game::ai. */
 #ifndef S4R_CAINORMALSECTORAI_HPP
 #define S4R_CAINORMALSECTORAI_HPP
@@ -21,6 +22,7 @@ public:
     void Load(io::stream::CMemStream &stream);                                             /* 0x512E80 (slot 5), ret 8 */
     void Save(io::stream::CMemStream &stream);                                             /* 0x513070 (slot 6), ret 8 */
     bool Slot9();                                                                          /* 0x512CC0 (slot 9), ret 0: returns true */
+    bool Slot10(const uint32_t *record);                                                   /* 0x5136E0 (slot 10), ret 4: a record dispatch */
 
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer): group 1 (Load through vtable
        slot 0, Save through slot 1) and group 2 (Load through slot 3, Save through slot 4) */
@@ -34,6 +36,19 @@ public:
         kPartD28 = 0xD28
     };
 
+    /* the fields used by the rebuilt Slot10 (offsets; the rest of the layout is not settled) */
+    enum : uint32_t {
+        kSectorRef = 0x004,     /* a pointer to an object whose +0x0C is compared (record type 3) */
+        kPart5C = 0x05C,        /* an embedded object, called as this (0x514CD0, record type 28) */
+        kCount9C0 = 0x9C0,      /* a dword: the count that gates record type 28 */
+        kListHead9C4 = 0x9C4,   /* a pointer to a linked list of records, each with its code at +0 and next at +0x10 */
+        kCB4 = 0xCB4,           /* a dword compared in the tail of record type 28 */
+        kCB8 = 0xCB8,           /* a dword added to the global counter in the tail of record type 28 */
+        kCB0Ptr = 0xCC4,       /* a pointer at +0x14 of the embedded object kPartCB0 */
+        kChildCount = 0xD98,    /* a dword: the count of the child pointers at kChildren */
+        kChildren = 0xD9C       /* an array of child pointers (4 bytes each) */
+    };
+
     uint32_t vptr;          /* +0x00: the vtable 0x5F7324 */
 };
 }
@@ -44,5 +59,6 @@ static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, vptr) == 0x00, "CAI
 void CC_STDCALL S4R_CAINormalSectorAI_Load(game::ai::sectors::CAINormalSectorAI *self, io::stream::CMemStream *stream); /* 0x512E80 (slot 5) */
 void CC_STDCALL S4R_CAINormalSectorAI_Save(game::ai::sectors::CAINormalSectorAI *self, io::stream::CMemStream *stream); /* 0x513070 (slot 6) */
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot9(game::ai::sectors::CAINormalSectorAI *self);                                  /* 0x512CC0 (slot 9, ret 0) */
+bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(game::ai::sectors::CAINormalSectorAI *self, const uint32_t *record);         /* 0x5136E0 (slot 10, ret 4) */
 
 #endif

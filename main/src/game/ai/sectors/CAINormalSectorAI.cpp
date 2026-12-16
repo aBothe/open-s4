@@ -46,6 +46,12 @@ Fn VtableSlot(void *obj, uint32_t byteOffset)
     return reinterpret_cast<Fn>(*reinterpret_cast<void **>(reinterpret_cast<char *>(vtable) + byteOffset));
 }
 
+/* the global dword at 0x7D8950 (the counter used by record type 28) */
+uint32_t &GlobalCounter7D8950()
+{
+    return *reinterpret_cast<uint32_t *>(0x007D8950);
+}
+
 } /* namespace */
 
 namespace game::ai::sectors {
@@ -100,6 +106,109 @@ bool CAINormalSectorAI::Slot9()
     return true;
 }
 
+/* 0x5136E0 (slot 10): a record dispatch. The record's first dword is its type; the index map and the jump table of the
+   original select one of the eight cases below (types 3, 13, 14, 16, 20, 27, 28, 31); the other types return false. The
+   helpers are called by their addresses, with the calling conventions read from their code (thiscall callees clean the
+   stack, the cdecl ones are cleaned by the caller). */
+bool CAINormalSectorAI::Slot10(const uint32_t *record)
+{
+    char *self = reinterpret_cast<char *>(this);
+    switch (record[0]) {
+    case 3: { /* 0x5138F7 */
+        char *sector = *reinterpret_cast<char **>(self + kSectorRef);
+        if (record[3] == *reinterpret_cast<uint32_t *>(sector + 0x0C)) {
+            VtableSlot<void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t)>(this, 0x1C)(
+                this, 0x1F, *reinterpret_cast<uint32_t *>(sector + 0x0C), record[2], 0x0A);
+        }
+        return true;
+    }
+    case 13: /* 0x51384A */
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00513B00)(this, record[2], record[3]);
+        return true;
+    case 14: /* 0x513862 */
+        ((void (CC_THISCALL *)(void *))0x00513A80)(this);
+        return true;
+    case 16: { /* 0x513872 */
+        const int32_t high = static_cast<int32_t>(record[2]) >> 16;
+        const uint32_t low = record[2] & 0xFFFFu;
+        const bool ok = ((bool (CC_CDECL *)(uint32_t, uint32_t))0x00509790)(static_cast<uint32_t>(high), record[3]);
+        if (!ok) {
+            return true;
+        }
+        ((void (CC_THISCALL *)(void *))0x00513A80)(this);
+        const int32_t index = ((int32_t (CC_THISCALL *)(void *, uint32_t))0x005139F0)(this, low);
+        if (index < 0) {
+            return true;
+        }
+        char *child = *reinterpret_cast<char **>(self + kChildren + static_cast<uint32_t>(index) * 4);
+        if (*reinterpret_cast<uint32_t *>(child + 0x0C) >= GlobalCounter7D8950()) {
+            return true;
+        }
+        const uint32_t value = ((uint32_t (CC_CDECL *)(uint32_t))0x005097C0)(low);
+        ((void (CC_THISCALL *)(void *, uint32_t))0x00513A20)(this, low);
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00513B00)(this, low, value);
+        return true;
+    }
+    case 20: /* 0x5138DD */
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00514870)(self + kPart9B4, record[2], 0u);
+        return true;
+    case 27: /* 0x513734 */
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00503750)(self + kPartAF4, record[2], record[3]);
+        return true;
+    case 28: { /* 0x513750 */
+        if (static_cast<int32_t>(*reinterpret_cast<uint32_t *>(self + kCount9C0)) <= 0) {
+            return true;
+        }
+        const uint32_t ebp = record[2];
+        const uint32_t arg = (ebp == 9 ? 1u : 0u) + 3u;
+        void *obj = ((void *(CC_THISCALL *)(void *, uint32_t))0x00514CD0)(self + kPart5C, arg);
+        uint32_t *node = *reinterpret_cast<uint32_t **>(self + kListHead9C4);
+        while (node != nullptr) {
+            uint32_t *next = reinterpret_cast<uint32_t *>(node[4]);
+            const uint32_t code = *reinterpret_cast<uint16_t *>(node) & 0xFFFFu;
+            const uint32_t shift = ((uint32_t (CC_CDECL *)(uint32_t))0x005084C0)(code);
+            const uint32_t bit = 1u << (shift & 31u);
+            if ((bit & 0x1Cu) != 0) {
+                VtableSlot<void (CC_THISCALL *)(void *, void *, uint32_t)>(obj, 0x14)(obj, node, 0u);
+            }
+            node = next;
+        }
+        if (static_cast<int32_t>(*reinterpret_cast<uint32_t *>(static_cast<char *>(obj) + 0x0C)) > 0) {
+            ((void (CC_THISCALL *)(void *))0x00512530)(this);
+            if (ebp == 9) {
+                const int32_t idx = ((int32_t (CC_THISCALL *)(void *, void *))0x00513CC0)(this, obj);
+                if (idx > 0) {
+                    VtableSlot<void (CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t)>(obj, 0x20)(obj, 4u, static_cast<uint32_t>(idx), 0u);
+                    /* the tail: the embedded object at kPartCB0 is read through its pointer */
+                    const uint32_t sum = *reinterpret_cast<uint32_t *>(self + kCB8) + GlobalCounter7D8950();
+                    const uint32_t limit = *reinterpret_cast<uint32_t *>(self + kCB4);
+                    char *target = *reinterpret_cast<char **>(self + kCB0Ptr);
+                    if (sum < limit && target != nullptr) {
+                        ((void (CC_THISCALL *)(void *, void *, uint32_t))0x00503370)(target, self + kPartCB0, sum);
+                    }
+                    return true;
+                }
+            }
+            ((void (CC_THISCALL *)(void *, void *))0x00513E90)(this, obj);
+            return true;
+        }
+        if (obj != nullptr) {
+            VtableSlot<void (CC_THISCALL *)(void *, uint32_t)>(obj, 0x08)(obj, 1u);
+        }
+        return true;
+    }
+    case 31: { /* 0x513707 (falls into the record type 27 call) */
+        const uint32_t ebp = ((uint32_t (CC_CDECL *)(uint32_t))0x005083A0)(record[2]);
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0050B5D0)(self + kPart5AC, record[2], 0x7FFFFFFFu);
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00503750)(self + kPartAF4, ebp, 0x0Au);
+        ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x00503750)(self + kPartAF4, record[2], record[3]);
+        return true;
+    }
+    default:
+        return false;
+    }
+}
+
 } /* namespace game::ai::sectors */
 
 /* 0x512E80: thunk to CAINormalSectorAI::Load */
@@ -118,4 +227,10 @@ void CC_STDCALL S4R_CAINormalSectorAI_Save(CAINormalSectorAI *self, io::stream::
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot9(CAINormalSectorAI *self)
 {
     return self->Slot9();
+}
+
+/* 0x5136E0 (slot 10): thunk to CAINormalSectorAI::Slot10 (thiscall, one stack argument, ret 4) */
+bool CC_THISCALL S4R_CAINormalSectorAI_Slot10(CAINormalSectorAI *self, const uint32_t *record)
+{
+    return self->Slot10(record);
 }
