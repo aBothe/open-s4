@@ -14,6 +14,7 @@
 #include "game/objects/CVehicle.hpp"
 #include "game/CEntityTask.hpp"
 #include "game/ObjectIdList.hpp"
+#include "resources/CGfxManager.hpp"
 
 namespace game::simulation {
 
@@ -195,6 +196,17 @@ unsigned game::simulation::CVehicle::ClearFlags6E(unsigned bits)
     return flags6E;
 }
 
+/* 0x46A250 (see CVehicle.hpp): the job word, the frame and the byte +0x68 are set; the byte +0x69 is the frame count
+   of the job from the graphics object (GfxFrames30 = 0x586100, with a = the low nibble of the byte +0x20) */
+void game::simulation::CVehicle::SetGfxJob(unsigned job)
+{
+    gfxJob = (uint16_t)job;
+    frame = 0;
+    byte68 = 0;
+    uint8_t a = (uint8_t)(((uint8_t *)this)[0x20] & 0xf);
+    byte69 = (uint8_t)S4R_GfxFrames30(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), (int)a, job);
+}
+
 /* 0x46AA00 (see CVehicle.hpp): the kind byte is 0x11 or 0, and the state dword has bit 0x2000000 */
 bool game::simulation::CVehicle::TestKindAndFlag2000000()
 {
@@ -202,6 +214,12 @@ bool game::simulation::CVehicle::TestKindAndFlag2000000()
     uint8_t kind = self[VEHICLE_OFF_KIND67];
     bool kindOk = (kind == 0x11) || (kind == 0);
     return kindOk && (*(uint32_t *)(self + VEHICLE_OFF_STATE) & 0x2000000u) != 0;
+}
+
+void CC_THISCALL S4R_CVehicle_SetGfxJob(game::simulation::CVehicle *self, unsigned job)
+{
+    self->SetGfxJob(job);
+    S4R_NO_TAIL_JUMP();
 }
 
 unsigned CC_THISCALL S4R_CVehicle_GetFlags6E(game::simulation::CVehicle *self)

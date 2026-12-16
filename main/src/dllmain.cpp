@@ -1859,6 +1859,7 @@ static const hooks::Hook kHooks[] = {
     {0x0046AA80, {0x33, 0xC0, 0x66, 0x8B, 0x41}, (void *)S4R_CVehicle_GetFlags6E, "game::simulation::CVehicle::GetFlags6E"},
     {0x0046AA90, {0x66, 0x8B, 0x44, 0x24, 0x04}, (void *)S4R_CVehicle_SetFlags6E, "game::simulation::CVehicle::SetFlags6E"},
     {0x0046AAB0, {0x8B, 0x44, 0x24, 0x04, 0xF7}, (void *)S4R_CVehicle_ClearFlags6E, "game::simulation::CVehicle::ClearFlags6E"},
+    {0x0046A250, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_CVehicle_SetGfxJob, "game::simulation::CVehicle::SetGfxJob"},
     {0x00468E20, {0x56, 0x8B, 0xF1, 0xE8, 0xD8}, (void *)S4R_CTransportShip_StepAndSetFrame, "game::simulation::CTransportShip::StepAndSetFrame (slot 5)"},
     {0x00466E00, {0x56, 0x8B, 0xF1, 0xE8, 0xF8}, (void *)S4R_CFerryShip_StepAndSetFrame, "game::simulation::CFerryShip::StepAndSetFrame (slot 5)"},
     {0x00467600, {0xA0, 0x02, 0x4C, 0x79, 0x00}, (void *)S4R_CShip_Step, "game::simulation::CShip::Step"},

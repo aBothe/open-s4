@@ -64,15 +64,24 @@ public:
        0x2000000 of the state dword (+0x14) is set; the name says only what it tests. */
     bool TestKindAndFlag2000000();
 
+    /* 0x46A250 (thiscall; ret 4): sets the graphics job to the argument's low word (+0x26) and clears the frame (+0x24) and
+       the byte +0x68; the byte +0x69 becomes the frame count of the job from GfxFrames30 (0x586100) on the graphics object
+       0xA32A1C, with a = the low nibble of the byte +0x20. */
+    void SetGfxJob(unsigned job);
+
     void *typeData;                 /* +0x60: the vehicle type's data; its int at +0x34 is the damage cap (the type struct is not named) */
     uint8_t pad64[0x67 - 0x64];        /* +0x64..+0x66 */
     uint8_t kindByte;                  /* +0x67: the vehicle's state byte (0x11 and 0 are read by 0x46AA00) */
-    uint8_t pad68[0x6E - 0x68];        /* +0x68..+0x6D */
+    uint8_t byte68;                    /* +0x68: cleared by SetGfxJob */
+    uint8_t byte69;                    /* +0x69: the frame count of the graphics job, set by SetGfxJob */
+    uint8_t pad6A[0x6E - 0x6A];        /* +0x6A..+0x6D */
     uint16_t flags6E;                  /* +0x6E: the flags word, read by GetFlags6E and written by Write */
 };
 
 static_assert(offsetof(CVehicle, typeData) == 0x60, "typeData");
 static_assert(offsetof(CVehicle, kindByte) == 0x67, "kindByte");
+static_assert(offsetof(CVehicle, byte68) == 0x68, "byte68");
+static_assert(offsetof(CVehicle, byte69) == 0x69, "byte69");
 static_assert(offsetof(CVehicle, flags6E) == 0x6E, "flags6E");
 
 }
@@ -87,5 +96,6 @@ unsigned CC_THISCALL S4R_CVehicle_GetFlags6E(game::simulation::CVehicle *self);
 unsigned CC_THISCALL S4R_CVehicle_SetFlags6E(game::simulation::CVehicle *self, unsigned bits);
 unsigned CC_THISCALL S4R_CVehicle_ClearFlags6E(game::simulation::CVehicle *self, unsigned bits);
 bool CC_THISCALL S4R_CVehicle_TestKindAndFlag2000000(game::simulation::CVehicle *self);
+void CC_THISCALL S4R_CVehicle_SetGfxJob(game::simulation::CVehicle *self, unsigned job);
 
 #endif
