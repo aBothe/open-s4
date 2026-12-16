@@ -395,6 +395,7 @@
 #include "game/CEffects.hpp"
 #include "game/CMapGeneratorHost.hpp"
 #include "game/map/CTiling.hpp"
+#include "game/CEntityEvent.hpp"
 #include "game/roles/CHJBRole.hpp"
 #include "util/Adler32.hpp"
 #include "game/CPlayerGameData.hpp"
@@ -1317,6 +1318,7 @@ static const hooks::Hook kHooks[] = {
     {0x00524E00, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CWalkingWorker_Construct, "CWalkingWorker::ctor"},
     {0x004502B0, {0x53, 0x8B, 0x5C, 0x24, 0x0C}, (void *)S4R_CHunterRole_HandleEvent, "CHunterRole::HandleEvent"},
     {0x00450460, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CHunterRole_Release, "CHunterRole::Release"},
+    {0x0040D8A0, {0xA1, 0x24, 0xC7, 0x62, 0x00}, (void *)S4R_CEntityEvent_ReturnGlobal62C724, "CEntityEvent::ReturnGlobal62C724 (slot 0; 0x40D8A0; reads the global 0x62C724)"},
     {0x00522DA0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CTiling_ClampedTable849D34, "CTiling::ClampedTable849D34 (slot 9; 0x522DA0; reads the table at 0x849D34; not below 0)"},
     {0x00522DC0, {0x8B, 0x44, 0x24, 0x04, 0x3D}, (void *)S4R_CTiling_NegativeOrZeroTable8F3E0C, "CTiling::NegativeOrZeroTable8F3E0C (slot 10; 0x522DC0; reads the table at 0x8F3E0C)"},
     {0x0044FA70, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CHunterRole_ReregisterWalker, "CHunterRole::ReregisterWalker (slot 3; 0x44FA70; forwards to the registration 0x526010)"},
@@ -2177,6 +2179,7 @@ static const hooks::Hook kHooks[] = {
     {0x00419C50, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CPile_ScalarDeleting, "game::simulation::CPile::ScalarDeleting"},
     {0x00419C20, {0x33, 0xC0, 0x8A, 0x41, 0x44}, (void *)S4R_CPile_GetPileKind, "game::simulation::CPile::GetPileKind (slot 15; 0x419C20)"},
     {0x00419C30, {0x33, 0xC0, 0x8A, 0x41, 0x45}, (void *)S4R_CPile_GetAmountByte, "game::simulation::CPile::GetAmountByte (slot 10; 0x419C30)"},
+    {0x00419C40, {0xA1, 0x50, 0x77, 0x62, 0x00}, (void *)S4R_CPile_ReturnGlobal627750, "game::simulation::CPile::ReturnGlobal627750 (slot 0; 0x419C40; reads the global 0x627750)"},
     {0x0041A0F0, {0x8A, 0x0D, 0x74, 0xCF, 0x68}, (void *)S4R_CPile_FreeBlock, "game::simulation::CPile::FreeBlock"},
     {0x00402DB0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CPile_IdIfPile, "game::simulation::CPile::IdIfPile"},
     {0x0041B9D0, {0x8B, 0x4C, 0x24, 0x08, 0x53}, (void *)S4R_CellRecordMap_Find, "game::map::CellRecordMap::Find"},

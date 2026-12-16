@@ -301,6 +301,19 @@ void CC_THISCALL S4R_CPile_LogicUpdate(game::simulation::CPile *self)
     self->LogicUpdate();
 }
 
+/* 0x419C40 (thiscall, no arguments; ret 0; virtual slot 0): the global at 0x627750 */
+int32_t game::simulation::CPile::ReturnGlobal627750()
+{
+    return GAME_VAR(int32_t, 0x00627750);
+}
+
+int32_t CC_THISCALL S4R_CPile_ReturnGlobal627750(game::simulation::CPile *self)
+{
+    const int32_t result = self->ReturnGlobal627750();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x419C20 (thiscall, no arguments; ret 0): virtual slot 15, returns the pile kind (+0x44) */
 uint32_t game::simulation::CPile::GetPileKind()
 {

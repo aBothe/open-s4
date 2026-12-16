@@ -16,10 +16,16 @@ struct CEntityEvent {
     int data0;    /* +0x0C: the data words of the trace line; the arm and release events put a value here ... */
     int data1;    /* +0x10: ... and a position word here (x in the low word, y in the high word) */
     int data2;    /* +0x14 */
+
+    /* 0x40D8A0 (thiscall, no arguments; ret 0; vtable slot 0 of 0x5C2524): returns the global at 0x62C724 (not named yet) */
+    int32_t ReturnGlobal62C724();
 };
 
 static_assert(sizeof(CEntityEvent) == 0x18, "CEntityEvent is 0x18 bytes");
 
 }
+
+/* the hook entries (thiscall) */
+int32_t CC_THISCALL S4R_CEntityEvent_ReturnGlobal62C724(game::simulation::CEntityEvent *self);
 
 #endif

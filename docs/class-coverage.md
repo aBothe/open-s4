@@ -113,7 +113,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CEcoSector | 5D6BBC | covered (declared, hooked) | game/ecosector/CEcoSector.hpp | 11 |
 | CEffects | 5D6F60 | covered (declared, hooked) | game/CEffects.hpp | 6 |
 | CEndStatistic | 5D70BC | covered (declared, hooked) | game/CEndStatistic.hpp | 11 |
-| CEntityEvent | 5C2524 | declared only | game/CEntityEvent.hpp | 0 |
+| CEntityEvent | 5C2524 | covered (declared, hooked) | game/CEntityEvent.hpp | 1 |
 | CEntityTask | 5C3018 | covered (declared, hooked) | game/CEntityTask.hpp | 2 |
 | CErrorMessages | 5DC0E8 | not declared |  | 0 |
 | CEvn_Logic | 5DC46C | declared only | engine/IEventEngine.hpp | 0 |
@@ -183,7 +183,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CNetInputProcessor | 5D7B6C | not declared |  | 0 |
 | CNotifyExceptMushroomfarmer | 5C5318 | covered (declared, hooked) | game/CNotifyExceptMushroomfarmer.hpp | 1 |
 | CPersistence | 5C2224 | declared only | game/CPersistence.hpp | 0 |
-| CPile | 5C3A80 | covered (declared, hooked) | game/objects/CPile.hpp | 10 |
+| CPile | 5C3A80 | covered (declared, hooked) | game/objects/CPile.hpp | 11 |
 | CPioneerRole | 5C7CB0 | covered (declared, hooked) | game/roles/settlers/CPioneerRole.hpp | 4 |
 | CPlant | 5C2A5C | covered (declared, hooked) | game/objects/CPlant.hpp | 2 |
 | CPlayerGameData | 5E8D18 | covered (declared, hooked) | game/CPlayerGameData.hpp | 2 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 261, declared only 10, not declared 67, of 338 distinct names.
+Totals: covered 262, declared only 9, not declared 67, of 338 distinct names.

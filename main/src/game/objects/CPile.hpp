@@ -65,6 +65,9 @@ public:
        of the flags the block goes back to the pile pool (FreeBlock). Returns the object. */
     CPile *ScalarDeleting(unsigned flags);
 
+    /* 0x419C40 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x627750 (not named yet) */
+    int32_t ReturnGlobal627750();
+
     /* 0x419C20 (thiscall, no arguments; ret 0): virtual slot 15, returns the pile kind (the byte at +0x44) */
     uint32_t GetPileKind();
 
@@ -155,6 +158,7 @@ game::simulation::CPile *CC_THISCALL S4R_CPile_ConstructForLoad(game::simulation
 void CC_THISCALL S4R_CPile_LogicUpdate(game::simulation::CPile *self);
 void CC_THISCALL S4R_CPile_Destruct(game::simulation::CPile *self);
 game::simulation::CPile *CC_THISCALL S4R_CPile_ScalarDeleting(game::simulation::CPile *self, unsigned flags);
+int32_t CC_THISCALL S4R_CPile_ReturnGlobal627750(game::simulation::CPile *self);
 uint32_t CC_THISCALL S4R_CPile_GetPileKind(game::simulation::CPile *self);
 uint32_t CC_THISCALL S4R_CPile_GetAmountByte(game::simulation::CPile *self);
 void CC_CDECL S4R_CPile_FreeBlock(void *block);
