@@ -6,6 +6,8 @@
  * the step, as in the original. The frame byte goes to 0x732CAC; the returned address is 0x732C98.
  */
 #include "game/objects/CTransportShip.hpp"
+#include "game/ObjectByteFields.hpp"
+#include "game/ObjectTaskDispatch.hpp"
 
 namespace game::simulation {
 
@@ -146,5 +148,105 @@ void game::simulation::CTransportShip::HandleEvent(const CEntityEvent *ev)
 void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip *self, const game::simulation::CEntityEvent *ev)
 {
     self->HandleEvent(ev);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* the kind helper of the transport (not rebuilt): thiscall, no arguments, called at its address as the original does */
+#define TRANSPORT_KIND_HELPER_468930 ((void(CC_THISCALL *)(void *))(uintptr_t)0x00468930u)
+
+/* 0x468C00 (slot 36): see CTransportShip.hpp. The clock and the interval are read as the original reads them; the kind byte is
+   read again after the walk, because the walk can change it (AdvanceWalkResult). */
+void game::simulation::CTransportShip::StepTimerAndWalker()
+{
+    uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
+    const uint8_t *clockObj = *reinterpret_cast<const uint8_t *const *>(0x00A32A04);
+    const uint32_t clock = *reinterpret_cast<const uint32_t *>(clockObj + 0x20);
+    const uint32_t timer = *reinterpret_cast<const uint32_t *>(self8 + 0xA4);
+    const uint32_t interval = *reinterpret_cast<const uint32_t *>(0x005CA4DCu);
+    if (timer + interval < clock) {
+        const uint32_t id = FindNearbyMarkedObject();
+        if (id != 0) {
+            AddHealthStep(id);
+        }
+        *reinterpret_cast<uint32_t *>(self8 + 0xA4) = clock;
+    }
+
+    if (*reinterpret_cast<const uint32_t *>(self8 + 0x14) & 0x400u) {
+        ((void(CC_THISCALL *)(void *, uint32_t))VFUNC(this, 37))(this, 1u);
+    }
+
+    const uint8_t kind = kindByte;
+    if (kind == 6) {
+        self8[0xBC] = 6;
+        StepWalk();
+    } else if (kind == 0x11) {
+        const uint32_t acc = game::simulation::GetDwordB8(this);
+        if (acc != 3 && acc != 4) {
+            StepWalk();
+        }
+    } else if (kind == 0x1B) {
+        StepRecordRing();
+    }
+
+    const uint8_t bc = self8[0xBC];
+    if (kindByte != bc && bc == 6) {
+        TRANSPORT_KIND_HELPER_468930(this);
+    }
+    if (self8[0x64] & 0x40) {
+        TRANSPORT_EVENT_HELPER_A(this);
+    }
+    self8[0xBC] = kindByte;
+}
+
+void CC_THISCALL S4R_CTransportShip_StepTimerAndWalker(game::simulation::CTransportShip *self)
+{
+    self->StepTimerAndWalker();
+    S4R_NO_TAIL_JUMP();
+}
+
+/* the flag helper of the transport (not rebuilt): thiscall, no arguments, called at its address as the original does */
+#define TRANSPORT_FLAG_HELPER_468A40 ((void(CC_THISCALL *)(void *))(uintptr_t)0x00468A40u)
+
+/* the object of an id: the table at 0x738A4C has one pointer per id (4 bytes each); an id of 0 gives no object */
+static const uint8_t *TransportObjectOfId(uint32_t id)
+{
+    if (id == 0) {
+        return nullptr;
+    }
+    return *reinterpret_cast<const uint8_t *const *>(static_cast<uintptr_t>(0x00738A4Cu) + 4u * id);
+}
+
+/* 0x468930 (see CTransportShip.hpp): the three task dispatches and the flag helper. The objects are the table entries of the
+   three ids; the dispatch takes the object's pointer at +0x58 and the id word at +0x08. */
+void game::simulation::CTransportShip::DispatchPendingTasks()
+{
+    uint8_t *self8 = reinterpret_cast<uint8_t *>(this);
+    const uint32_t id = *reinterpret_cast<const uint16_t *>(self8 + 0x08);
+
+    if (self8[0xB4] != 0) {
+        const uint8_t *obj = TransportObjectOfId(*reinterpret_cast<const uint32_t *>(self8 + 0xAC));
+        if (obj != nullptr && obj[0x0A] == 8) {
+            DispatchTaskKindA(*reinterpret_cast<void *const *>(obj + 0x58), id, 1u);
+        }
+    }
+    if (self8[0xB5] != 0) {
+        const uint8_t *objA = TransportObjectOfId(*reinterpret_cast<const uint32_t *>(self8 + 0xA8));
+        if (objA != nullptr && objA[0x0A] == 8) {
+            DispatchTaskKindA(*reinterpret_cast<void *const *>(objA + 0x58), id, 1u);
+        }
+        const uint8_t *objB = TransportObjectOfId(*reinterpret_cast<const uint32_t *>(self8 + 0xAC));
+        if (objB != nullptr && objB[0x0A] == 8) {
+            DispatchTaskKindB(*reinterpret_cast<void *const *>(objB + 0x58), id, 1u);
+        }
+    }
+    if (self8[0x124] != 0) {
+        self8[0x124] = 0;
+        TRANSPORT_FLAG_HELPER_468A40(this);
+    }
+}
+
+void CC_THISCALL S4R_CTransportShip_DispatchPendingTasks(game::simulation::CTransportShip *self)
+{
+    self->DispatchPendingTasks();
     S4R_NO_TAIL_JUMP();
 }

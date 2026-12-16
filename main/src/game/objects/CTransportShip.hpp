@@ -42,6 +42,24 @@ public:
        and when equal the helper 0x4688C0 runs. Then the ship's event handler (CShip::HandleEvent, 0x46A8F0) runs with the event. The
        helpers are not rebuilt; they are called at their addresses. The name is a guess. */
     void HandleEvent(const game::simulation::CEntityEvent *ev);
+
+    /* 0x468C00 (thiscall, no arguments; ret 0; CTransportShip vtable slot 36, which overrides CShip::StepTimerAndWalker). The timer
+       at +0xA4 is compared with the clock (the dword at +0x20 of the object at 0xA32A04) plus the constant at 0x5CA4DC (0x14). When it
+       has run out, FindNearbyMarkedObject runs, its id goes to AddHealthStep when found, and the timer becomes the clock. Then virtual
+       slot 37 runs with 1 when the state word at +0x14 has mask 0x400. The kind byte (+0x67) picks the walk: kind 6 sets the byte
+       +0xBC to 6 and runs StepWalk; kind 0x11 runs StepWalk unless GetDwordB8 is 3 or 4; kind 0x1B runs StepRecordRing. Then, when
+       the kind byte differs from +0xBC and +0xBC is 6, the helper 0x468930 runs (not rebuilt; called at its address). When the byte +0x64
+       has mask 0x40, the event helper 0x4687F0 runs. +0xBC takes the kind byte. The name is the one of the CShip step; the body is
+       the transport's own. */
+    void StepTimerAndWalker();
+
+    /* 0x468930 (thiscall, no arguments; ret 0; called by StepTimerAndWalker, and by other transport code at its address). Three
+       guarded task dispatches for the ship's id word at +0x08: when the byte +0xB4 is set and the table entry of the id at +0xAC is
+       an object of kind 8, DispatchTaskKindA runs with that object's pointer (+0x58), the id and 1. When the byte +0xB5 is set, the
+       same kind-8 test for the id at +0xA8 runs DispatchTaskKindA, and the test for the id at +0xAC runs DispatchTaskKindB. The
+       ids are looked up in the table at 0x738A4C; an id of 0 is skipped. Then, when the byte +0x124 is set, it is cleared and the
+       helper 0x468A40 runs (not rebuilt; called at its address). The name is a guess. */
+    void DispatchPendingTasks();
 };
 
 }
@@ -53,5 +71,7 @@ game::simulation::CTransportShip *CC_THISCALL S4R_CTransportShip_DeletingDestruc
 void CC_THISCALL S4R_CTransportShip_Write(game::simulation::CTransportShip *self, msvc6::OStream *stream);
 void CC_THISCALL S4R_CTransportShip_ApplyCurrentRecordAndCopyKind(game::simulation::CTransportShip *self);
 void CC_THISCALL S4R_CTransportShip_HandleEvent(game::simulation::CTransportShip *self, const game::simulation::CEntityEvent *ev);
+void CC_THISCALL S4R_CTransportShip_StepTimerAndWalker(game::simulation::CTransportShip *self);
+void CC_THISCALL S4R_CTransportShip_DispatchPendingTasks(game::simulation::CTransportShip *self);
 
 #endif

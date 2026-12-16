@@ -1921,6 +1921,8 @@ static const hooks::Hook kHooks[] = {
     {0x004682C0, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CTransportShip_Write, "game::simulation::CTransportShip::Write (slot 1)"},
     {0x00468CF0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CTransportShip_HandleEvent, "game::simulation::CTransportShip::HandleEvent (slot 27)"},
     {0x00468D40, {0x56, 0x8B, 0xF1, 0xE8, 0x68},(void *)S4R_CTransportShip_ApplyCurrentRecordAndCopyKind, "game::simulation::CTransportShip::ApplyCurrentRecordAndCopyKind (slot 47)"},
+    {0x00468C00, {0xA1, 0x04, 0x2A, 0xA3, 0x00}, (void *)S4R_CTransportShip_StepTimerAndWalker, "game::simulation::CTransportShip::StepTimerAndWalker (slot 36)"},
+    {0x00468930, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CTransportShip_DispatchPendingTasks, "game::simulation::CTransportShip::DispatchPendingTasks"},
     {0x00469610, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CVehicle_Write, "game::simulation::CVehicle::Write"},
     {0x0046FE90, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CManakopter_TakeDamage, "game::simulation::CManakopter::TakeDamage (slot 8)"},
     {0x00461220, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CCart_TakeDamage, "game::simulation::CCart::TakeDamage (slot 8)"},
