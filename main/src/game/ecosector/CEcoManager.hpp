@@ -74,6 +74,7 @@ public:
     static const uint32_t kObjectTable = 0x00738A4C;       /* the object table by id (a pointer per id; id 0 is none) */
     static const uint32_t kVisitorSlot = 10;               /* the visitor's vtable slot called by slot 11 (+0x28) */
     static uint32_t FindObjectInSector(void *visitor, int32_t arg2, int32_t pos); /* 0x4F8720 (slot 11, ret 0xC, static: ecx is not read) */
+    static uint8_t TryGetObjectPosition(uint32_t unusedArg, uint32_t id, uint32_t *x, int32_t *y); /* 0x4F87E0 (slot 13, ret 0x10, static; the first stack argument is not read) */
     static int32_t Field20OfGlobalObject();                                       /* 0x4FAE40 (slot 73, ret 4) */
     static int32_t WordTableMinusOne(uint32_t index);                             /* 0x4FAE50 (slot 74, ret 4) */
     static void    ByteTablePair(uint32_t index, int32_t *first, int32_t *second); /* 0x4FAE70 (slot 75, ret 0xC) */
@@ -100,6 +101,7 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot79(game::ecosector::CEcoManager *self);
 uint32_t CC_THISCALL S4R_CEcoManager_Slot80(game::ecosector::CEcoManager *self, int32_t value);
 uint32_t CC_THISCALL S4R_CEcoManager_Slot78(game::ecosector::CEcoManager *self, int32_t value);
 uint32_t CC_THISCALL S4R_CEcoManager_Slot11(game::ecosector::CEcoManager *self, void *visitor, int32_t arg2, int32_t pos);
+uint8_t CC_THISCALL S4R_CEcoManager_Slot13(game::ecosector::CEcoManager *self, uint32_t unusedArg, uint32_t id, uint32_t *x, int32_t *y);
 int32_t CC_THISCALL S4R_CEcoManager_Slot73(game::ecosector::CEcoManager *self, uint32_t unused);
 int32_t CC_THISCALL S4R_CEcoManager_Slot74(game::ecosector::CEcoManager *self, uint32_t index);
 void CC_THISCALL S4R_CEcoManager_Slot75(game::ecosector::CEcoManager *self, uint32_t index, int32_t *first, int32_t *second);

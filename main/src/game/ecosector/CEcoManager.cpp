@@ -239,6 +239,23 @@ uint32_t CEcoManager::SetWord20OfIndexedEntry(int32_t value)
         const_cast<uint8_t *>(IndexedEntry()), 1, value - static_cast<int32_t>(current));
 }
 
+/* 0x4F87E0 (slot 13, ret 0x10): the object table entry for id; when the object exists, its byte +0x0A is 8 and dword +0x14 has
+   bit 0x4000000 clear, the low word of its packed position (dword +0x18) goes to *x and the high word, arithmetic-shifted, to *y and
+   the result is 1. Otherwise both outputs are 0 and the result is 0. */
+uint8_t CEcoManager::TryGetObjectPosition(uint32_t unusedArg, uint32_t id, uint32_t *x, int32_t *y)
+{
+    const uint8_t *obj = reinterpret_cast<const uint8_t *const *>(kObjectTable)[id];
+    if (obj != nullptr && obj[0xA] == 8 && (*reinterpret_cast<const uint32_t *>(obj + 0x14) & 0x4000000u) == 0) {
+        const int32_t packed = *reinterpret_cast<const int32_t *>(obj + 0x18);
+        *x = static_cast<uint32_t>(packed) & 0xFFFFu;
+        *y = packed >> 16;
+        return 1;
+    }
+    *x = 0;
+    *y = 0;
+    return 0;
+}
+
 /* 0x4F8720 (slot 11, ret 0xC): push ebx; mov ebx, [esp + 0x10] (the packed position pos); the sector is BlockY * 64 + BlockX of pos,
    the head id is the word at +8 of its 20-byte record; for each id the object is table[id]: a null object or a byte +0x0A other than 8
    stops the walk (the original reads [object + 0x4C] there, a fault that no observed run reaches). The visitor's vtable slot 10 (+0x28)
@@ -438,6 +455,12 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot80(CEcoManager *self, int32_t value)
 uint32_t CC_THISCALL S4R_CEcoManager_Slot78(CEcoManager *self, int32_t value)
 {
     return self->SetWord20OfIndexedEntry(value);
+}
+
+/* 0x4F87E0 (slot 13) */
+uint8_t CC_THISCALL S4R_CEcoManager_Slot13(CEcoManager *self, uint32_t unusedArg, uint32_t id, uint32_t *x, int32_t *y)
+{
+    return CEcoManager::TryGetObjectPosition(unusedArg, id, x, y);
 }
 
 /* 0x4F8720 (slot 11) */
