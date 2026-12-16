@@ -391,6 +391,21 @@ uint32_t CEcoManager::Slot61(const void *, int32_t value, uint32_t x, uint32_t y
     return *reinterpret_cast<const uint8_t *>(0x007DB3C8 + 42 * cell + static_cast<uint32_t>(value));
 }
 
+/* 0x4FA1B0 (slot 59, thiscall, four stack arguments, ret 0x10): false (0) when x or y is not below the map width. Otherwise the
+   terrain byte at y * width + x (the byte table is a pointer at 0x681E0C) gives 0 when its high nibble differs from value, and
+   its low nibble otherwise. The object is not read */
+uint32_t CEcoManager::Slot59(const void *, int32_t value, uint32_t x, uint32_t y)
+{
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    if (x >= width || y >= width)
+        return 0;
+    const uint8_t *terrain = *reinterpret_cast<const uint8_t *const *>(0x00681E0C);  /* the pointer to the terrain bytes */
+    const uint32_t byte = terrain[y * width + x];
+    if ((byte & 0xF0) != static_cast<uint32_t>(value))
+        return 0;
+    return byte & 0xF;
+}
+
 /* 0x4FA200 (slot 60, thiscall, four stack arguments, ret 0x10): compares the high nibble of the terrain kind (byte +1 of the
    cell record) of the cell (x, y) with 0x10 * (value - 1) when value is 2 to 10, and with 0 for any other value. As in the
    original there is no bound check on x and y. The object argument is not read */
@@ -766,6 +781,11 @@ bool CC_THISCALL S4R_CEcoManager_Slot58(CEcoManager *, const void *object, uint3
 uint32_t CC_THISCALL S4R_CEcoManager_Slot61(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y)
 {
     return CEcoManager::Slot61(object, value, x, y);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot59(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y)
+{
+    return CEcoManager::Slot59(object, value, x, y);
 }
 
 bool CC_THISCALL S4R_CEcoManager_Slot60(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y)
