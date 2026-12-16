@@ -228,6 +228,16 @@ uint32_t CEcoManager::SetByte1EOfIndexedEntry(int32_t value)
         const_cast<uint8_t *>(IndexedEntry()), value - static_cast<int32_t>(current));
 }
 
+/* 0x4FBCE0 (slot 78, ret 4): mov eax, [ecx + 4]; xor edx, edx; mov ecx, [table + eax*4]; mov eax, [esp + 4]; mov dx, [ecx + 0x20];
+   sub eax, edx; push eax; push 1; call 0x49C370 (thiscall with the entry as ecx; it cleans its two arguments); ret 4.
+   The slot returns what the setter leaves in eax: 1 when the word clamps to 5 or 0x3E7, else the word at +0x26 (the bound). */
+uint32_t CEcoManager::SetWord20OfIndexedEntry(int32_t value)
+{
+    const uint32_t current = Word20OfIndexedEntry();
+    return reinterpret_cast<uint32_t (CC_THISCALL *)(void *, int32_t, int32_t)>(kEntrySetWord20)(
+        const_cast<uint8_t *>(IndexedEntry()), 1, value - static_cast<int32_t>(current));
+}
+
 int32_t CEcoManager::Field4Of(const CEcoEntry *entry)
 {
     return entry->field4;
@@ -396,6 +406,12 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot79(CEcoManager *self)
 uint32_t CC_THISCALL S4R_CEcoManager_Slot80(CEcoManager *self, int32_t value)
 {
     return self->SetByte1EOfIndexedEntry(value);
+}
+
+/* 0x4FBCE0 (slot 78) */
+uint32_t CC_THISCALL S4R_CEcoManager_Slot78(CEcoManager *self, int32_t value)
+{
+    return self->SetWord20OfIndexedEntry(value);
 }
 
 int32_t CC_THISCALL S4R_CEcoManager_Slot73(CEcoManager *, uint32_t)

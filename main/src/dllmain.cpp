@@ -2711,6 +2711,7 @@ static const hooks::Hook kHooks[] = {
     {0x004F77B0, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CEcoManager_Slot3, "game::ecosector::CEcoManager (slot 3)"},
     {0x004F7C80, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoManager_Slot5, "game::ecosector::CEcoManager (slot 5)"},
     {0x004F7CB0, {0x8B, 0x44, 0x24, 0x0C, 0x83}, (void *)S4R_CEcoManager_Slot8, "game::ecosector::CEcoManager (slot 8)"},
+    {0x004FBCE0, {0x8B, 0x41, 0x04, 0x33, 0xD2}, (void *)S4R_CEcoManager_Slot78, "game::ecosector::CEcoManager (slot 78)"},
     {0x004F77A0, {0x8B, 0x44, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoManager_Slot33, "game::ecosector::CEcoManager (slot 33)"},
     {0x004F9140, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CEcoManager_Slot34, "game::ecosector::CEcoManager (slot 34)"},
     {0x004F9100, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CEcoManager_Slot31, "game::ecosector::CEcoManager (slot 31)"},

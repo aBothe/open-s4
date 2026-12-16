@@ -67,6 +67,8 @@ public:
     uint32_t Byte1EOfIndexedEntry() const;               /* 0x4FBD10 (slot 79, ret 0) */
     static const uint32_t kEntrySetByte1E = 0x0049DB70;  /* thiscall setter (entry as ecx): stores the value clamped to 0..99 at +0x1E, returns it in eax */
     uint32_t SetByte1EOfIndexedEntry(int32_t value);     /* 0x4FBD20 (slot 80, ret 4): the setter on (value - Byte1EOfIndexedEntry()) */
+    static const uint32_t kEntrySetWord20 = 0x0049C370;  /* thiscall (entry as ecx, mode, delta): mode 1 clamps the word at +0x20 to 5..0x3E7 and to the word at +0x26; returns 1 when it clamps to 5 or 0x3E7, else that bound */
+    uint32_t SetWord20OfIndexedEntry(int32_t value);     /* 0x4FBCE0 (slot 78, ret 4): kEntrySetWord20 on (value - Word20OfIndexedEntry()) with mode 1 */
     static int32_t Field20OfGlobalObject();                                       /* 0x4FAE40 (slot 73, ret 4) */
     static int32_t WordTableMinusOne(uint32_t index);                             /* 0x4FAE50 (slot 74, ret 4) */
     static void    ByteTablePair(uint32_t index, int32_t *first, int32_t *second); /* 0x4FAE70 (slot 75, ret 0xC) */
@@ -91,6 +93,7 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot84(game::ecosector::CEcoManager *self, c
 uint32_t CC_THISCALL S4R_CEcoManager_Slot77(game::ecosector::CEcoManager *self);
 uint32_t CC_THISCALL S4R_CEcoManager_Slot79(game::ecosector::CEcoManager *self);
 uint32_t CC_THISCALL S4R_CEcoManager_Slot80(game::ecosector::CEcoManager *self, int32_t value);
+uint32_t CC_THISCALL S4R_CEcoManager_Slot78(game::ecosector::CEcoManager *self, int32_t value);
 int32_t CC_THISCALL S4R_CEcoManager_Slot73(game::ecosector::CEcoManager *self, uint32_t unused);
 int32_t CC_THISCALL S4R_CEcoManager_Slot74(game::ecosector::CEcoManager *self, uint32_t index);
 void CC_THISCALL S4R_CEcoManager_Slot75(game::ecosector::CEcoManager *self, uint32_t index, int32_t *first, int32_t *second);
