@@ -22,6 +22,10 @@ using game::ai::sectors::CAINormalSectorAI;
 
 namespace {
 
+/* the per-sector flag bytes: 95 dwords per sector number, so 380 bytes per sector; bit 0 selects the flagged path of Slot1 */
+const uint32_t kSectorFlagTable = 0x00805F4C;
+const uint32_t kSectorFlagStride = 380;
+
 const uint32_t kTagBegin = 0xA5922000;
 const uint32_t kTagBase = 0xA5920002;
 const uint32_t kTagEnd = 0xA5922001;
@@ -238,6 +242,36 @@ bool CAINormalSectorAI::Slot10(const uint32_t *record)
     }
 }
 
+/* 0x513BF0 (slot 1): the base step (0x510480, thiscall, no argument), then for each child in kChildren: if the sector's
+   flag bit 0 is clear, the child's vtable slot 1 with the child as its one argument (stdcall, ret 4); if it is set, the child's
+   list at +0x10 is emptied: its count at +0x14 becomes 0 and its head at +0x20 becomes its tail at +0x1C. The original also copies
+   the list from its head to its head on that path, an empty range, so the copy is not written here. */
+void CAINormalSectorAI::Slot1()
+{
+    ((void (CC_THISCALL *)(void *))0x00510480)(this);
+    char *self = reinterpret_cast<char *>(this);
+    /* the sector reference at kSectorRef: its sector number at +0x0C (the same field Slot10 reads) */
+    const char *sector = *reinterpret_cast<const char *const *>(self + kSectorRef);
+    const uint32_t sectorNumber = *reinterpret_cast<const uint32_t *>(sector + 0x0C);
+    const int32_t count = *reinterpret_cast<const int32_t *>(self + kChildCount);
+    if (count <= 0) {
+        return;
+    }
+    const bool flagged = (*reinterpret_cast<const uint8_t *>(kSectorFlagTable + kSectorFlagStride * sectorNumber) & 1u) != 0;
+    ChildRecord **children = reinterpret_cast<ChildRecord **>(self + kChildren);
+    for (int32_t i = 0; i < count; ++i) {
+        ChildRecord *child = children[i];
+        if (flagged) {
+            child->listCount = 0;
+            child->listHead = child->listTail;
+        } else {
+            /* the original loads the child's vtable into ecx and calls [ecx+4] with the child as its one stack argument */
+            void **vtable = *reinterpret_cast<void ***>(child);
+            ((void (CC_THISCALL *)(void *, void *))vtable[1])(vtable, child);
+        }
+    }
+}
+
 } /* namespace game::ai::sectors */
 
 /* 0x512E80: thunk to CAINormalSectorAI::Load */
@@ -264,6 +298,14 @@ void CC_THISCALL S4R_CAINormalSectorAI_Slot8(CAINormalSectorAI *self)
 bool CC_THISCALL S4R_CAINormalSectorAI_Slot9(CAINormalSectorAI *self)
 {
     return self->Slot9();
+}
+
+/* 0x513BF0 (slot 1): thunk to CAINormalSectorAI::Slot1 (stdcall, the object first, ret 4) */
+void CC_STDCALL S4R_CAINormalSectorAI_Slot1(CAINormalSectorAI *self)
+{
+    self->Slot1();
+    /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
+    __asm__ __volatile__("" ::: "memory");
 }
 
 /* 0x5136E0 (slot 10): thunk to CAINormalSectorAI::Slot10 (thiscall, one stack argument, ret 4) */
