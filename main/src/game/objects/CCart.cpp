@@ -1,6 +1,6 @@
 /**
  * @file CCart.cpp
- * @brief CCart (garrison plan methods 0x4623A0, 0x462480, 0x4624E0, 0x462560 are rebuilt; the names of the last two are guesses)
+ * @brief CCart (garrison plan methods 0x4623A0, 0x462480, 0x4624E0, 0x462560 and the garrison slot methods 0x461DF0, 0x462010, 0x462C20, 0x462C50 are rebuilt; the names of the last ones are guesses)
  * @details
  *   `src/game/objects/CCart.cpp` (with `CCart.hpp`)
  *   CCart::TakeDamage (0x461220, virtual slot 8 of 0x5C9B78). The byte at +0xD4 set: ObjectBase::SubHealth (0x4728D0, rebuilt).
@@ -67,6 +67,8 @@ namespace game::simulation {
 /* the cell's record index (the eco sector's slot index table, 0x681DFC, one word per cell) and the tile records (their ecoSector) and the sector table (0x7798A4) */
 #define CELL_SLOT_INDEX     GAME_VAR(uint16_t *, 0x00681DFC)
 #define ECO_SECTOR_TABLE    GAME_VAR(game::ecosector::CEcoSector **, 0x007798A4)
+#define CELL_OBJECT_WORDS   GAME_VAR(uint16_t *, 0x00681E08)
+#define OBJECT_TABLE        GAME_VAR(game::simulation::ObjectBase **, 0x00738A4C)
 
 /* the helper 0x461BE0 of Step (thiscall, no arguments; not rebuilt yet; it has an SEH frame) */
 #define FUN_00461BE0_CartHelperA ((void (CC_THISCALL *)(void *))0x00461BE0)
@@ -379,6 +381,66 @@ void CCart::ReleaseGarrisonSlot(uint32_t id)
         }
     }
     FUN_00469D90_Stub(this, id);
+}
+
+/* 0x461DF0 (thiscall, one argument: the object id; ret 4). The garrison slot lock; see CCart.hpp. The name is a guess. */
+#define FUN_00526040_Stub  ((void (CC_CDECL *)(void *))0x00526040)
+#define FUN_0049A910_Stub  ((void (CC_THISCALL *)(void *, uint32_t, int32_t))0x0049A910)
+#define FUN_004AF230_Stub  ((void (CC_THISCALL *)(void *, uint32_t))0x004AF230)
+#define FUN_0047A140_Stub  ((void (CC_THISCALL *)(void *, uint32_t))0x0047A140)
+#define FUN_00469D70_Stub  ((void (CC_THISCALL *)(void *, uint32_t))0x00469D70)
+#define GLOBAL_OBJECT_794B98 ((void *)0x00794B98)
+void CCart::LockGarrisonSlot(uint32_t id)
+{
+    if (kDirectDamageByte != 0) {
+        for (unsigned i = 0; garrisonSlots.first != nullptr && i < garrisonSlots.Size(); ++i) {
+            game::garrison::CGarrisonSlot &slot = garrisonSlots.first[i];
+            if (slot.word8 == 0 || slot.word8 != id)
+                continue;
+            slot.flag4 = 1;
+            if (HasGarrisonSlotKind2F(id))
+                counterD0++;
+            if (HasGarrisonSlotKind1(id))
+                counterD1++;
+
+            game::simulation::ObjectBase *obj = OBJECT_TABLE[id];
+            FUN_00526040_Stub(obj);
+            CELL_OBJECT_WORDS[obj->CellIndex()] = 0;
+            obj->field14 |= 0x8000;
+            if (HasGarrisonSlotKind1(obj->id)) {
+                const uint16_t sector = ::game::map::TileRecord::At(CELL_SLOT_INDEX[CellIndex()]).EcoSector();
+                if (sector == 0)
+                    return; /* the original jumps past the stub here */
+                game::ecosector::CEcoSector *eco = ECO_SECTOR_TABLE[sector];
+                if (eco != nullptr)
+                    FUN_0049A910_Stub(eco, obj->word0C, static_cast<int32_t>(-1));
+            }
+            if ((obj->field14 & 0x200) != 0)
+                FUN_004AF230_Stub(GLOBAL_OBJECT_794B98, obj->id);
+            FUN_0047A140_Stub(reinterpret_cast<uint8_t *>(this) + 0x98, id);
+            ((void (CC_THISCALL *)(void *, int))VFUNC(this, 37))(this, 1);
+        }
+    }
+    FUN_00469D70_Stub(this, id);
+}
+
+/* 0x462C20 (thiscall, one argument: the packed position; ret 4). See CCart.hpp. The name is a guess. */
+#define FUN_00526010_Stub ((void (CC_CDECL *)(void *))0x00526010)
+void CCart::MoveTo(uint32_t packed)
+{
+    pos = game::map::MapPosition(static_cast<int>(packed));
+    ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 49))(this, packed);
+    FUN_00526010_Stub(this);
+    field14 = (field14 & ~0x8000) | 0x2100;
+}
+
+/* 0x462C50 (thiscall, no arguments; returns bool). See CCart.hpp. The name is a guess. */
+#define FUN_0046AA00_Stub ((bool (CC_THISCALL *)(void *))0x0046AA00)
+bool CCart::TestKindAndNoDirectDamage()
+{
+    if (!FUN_0046AA00_Stub(this))
+        return false;
+    return kDirectDamageByte == 0;
 }
 
 /* 0x49C5D0 (thiscall on the sector record; arguments: the object id, then the plan's word1; ret 8, as the caller leaves nothing
@@ -917,6 +979,25 @@ CC_THISCALL bool S4R_CCart_HasGarrisonSlotKind2F(game::simulation::CCart *self, 
 CC_THISCALL bool S4R_CCart_HasGarrisonSlotKind1(game::simulation::CCart *self, uint32_t id)
 {
     const bool result = self->HasGarrisonSlotKind1(id);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+CC_THISCALL void S4R_CCart_LockGarrisonSlot(game::simulation::CCart *self, uint32_t id)
+{
+    self->LockGarrisonSlot(id);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_MoveTo(game::simulation::CCart *self, uint32_t pos)
+{
+    self->MoveTo(pos);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL bool S4R_CCart_TestKindAndNoDirectDamage(game::simulation::CCart *self)
+{
+    const bool result = self->TestKindAndNoDirectDamage();
     S4R_NO_TAIL_JUMP();
     return result;
 }

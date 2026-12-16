@@ -86,6 +86,20 @@ public:
        kind 0x2F slot in counterD2 and the kind 1 slot in counterD3, removes the first garrison slot with the id, and then calls
        0x469D90 (a ret 4 stub, not rebuilt). Otherwise only 0x469D90 is called. The name is a guess. */
     void ReleaseGarrisonSlot(uint32_t id);
+    /* 0x461DF0 (thiscall, one argument: the object id; ret 4; no virtual slot). When kDirectDamageByte is set, each garrison slot
+       with the id gets flag4 = 1; counterD0 is incremented when HasGarrisonSlotKind2F(id), counterD1 when HasGarrisonSlotKind1(id).
+       The object of the id (table 0x738A4C) runs 0x526040, its cell word is cleared and its field14 gets 0x8000; for a kind 1 slot the
+       cart's sector record gets 0x49A910 (wordC, -1), and a zero sector of the cart's cell returns without the stub. field14 bit 0x200
+       calls 0x4AF230 on 0x794B98. Then 0x47A140 runs on this+0x98, slot 37 with 1. After the loop, 0x469D70 (a ret 4 stub) runs.
+       The name is a guess. */
+    void LockGarrisonSlot(uint32_t id);
+    /* 0x462C20 (thiscall, one argument: the packed position; ret 4; no virtual slot). Sets the position at +0x18, calls virtual slot 49
+       with the position, then 0x526010 (the cdecl re-register, hooked as CWalking::Reregister) on this. Last, field14 loses 0x8000 and
+       gains 0x2100. The name is a guess. */
+    void MoveTo(uint32_t pos);
+    /* 0x462C50 (thiscall, no arguments; returns bool). True when 0x46AA00 (CVehicle's kind and flag test, hooked) holds and kDirectDamageByte
+       is zero. The name is a guess. */
+    bool TestKindAndNoDirectDamage();
     bool ReleaseGarrisonAndPlans();
 
     /* 0x460AF0 (thiscall, no arguments; ret 0): the cargo is released. For each goods kind (0 to 42) the goods of the kind are
@@ -225,6 +239,9 @@ bool CC_THISCALL S4R_CCart_HasGarrisonSlotKind2F(game::simulation::CCart *self, 
 bool CC_THISCALL S4R_CCart_HasGarrisonSlotKind1(game::simulation::CCart *self, uint32_t id);
 bool CC_THISCALL S4R_CCart_HasRemovableGarrisonSlot(game::simulation::CCart *self, uint32_t id);
 void CC_THISCALL S4R_CCart_ReleaseGarrisonSlot(game::simulation::CCart *self, uint32_t id);
+void CC_THISCALL S4R_CCart_LockGarrisonSlot(game::simulation::CCart *self, uint32_t id);
+void CC_THISCALL S4R_CCart_MoveTo(game::simulation::CCart *self, uint32_t pos);
+bool CC_THISCALL S4R_CCart_TestKindAndNoDirectDamage(game::simulation::CCart *self);
 bool CC_THISCALL S4R_CCart_ReleaseGarrisonAndPlans(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ReleaseCargo(game::simulation::CCart *self);
 int CC_THISCALL S4R_CCart_CountGoods(game::simulation::CCart *self, int kind);
