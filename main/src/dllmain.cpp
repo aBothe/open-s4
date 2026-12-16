@@ -2743,6 +2743,8 @@ static const hooks::Hook kHooks[] = {
     {0x004F6C90, {0x83, 0xEC, 0x08, 0x53, 0x56}, (void *)S4R_CEcoBlockQueue_NextCell, "game::ecosector::CEcoBlockQueue::NextCell (0x4F6C90)"},
     {0x004FCD20, {0x83, 0xEC, 0x08, 0x53, 0x8B}, (void *)S4R_CEcoTripleList_Insert, "game::ecosector::CEcoTripleList::Insert (0x4FCD20)"},
     {0x004FDE80, {0xB8, 0x04, 0x00, 0x00, 0x00}, (void *)S4R_CEcoTreeNode_ChildCount, "game::ecosector::CEcoTreeNode::ChildCount (0x4FDE80)"},
+    {0x004FD9D0, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_CEcoTreeNode_ReadKey, "game::ecosector::CEcoTreeNode::ReadKey (0x4FD9D0)"},
+    {0x004FDF60, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CEcoTreeNode_FindChild, "game::ecosector::CEcoTreeNode::FindChild (0x4FDF60)"},
     {0x004FDE90, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CEcoTreeNode_NonNullChildCount, "game::ecosector::CEcoTreeNode::NonNullChildCount (0x4FDE90)"},
     {0x004FDEE0, {0x56, 0x8B, 0xF1, 0xE8, 0x98}, (void *)S4R_CEcoTreeNode_Child, "game::ecosector::CEcoTreeNode::Child (0x4FDEE0)"},
     {0x004FD4B0, {0x6A, 0xFF, 0x68, 0xF1, 0xA1}, (void *)S4R_CEcoRecord_CopyFrom, "game::ecosector::CEcoRecord::CopyFrom (0x4FD4B0)"},

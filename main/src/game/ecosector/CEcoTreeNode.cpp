@@ -29,6 +29,31 @@ uint32_t CEcoTreeNode::NonNullChildCount() const
     return count;
 }
 
+/* 0x4FD9D0 (thiscall, two arguments, ret 8): the original reads the first two dwords of the node. */
+void CEcoTreeNode::ReadKey(uint32_t *a, uint32_t *b) const
+{
+    *a = key0;
+    *b = key1;
+}
+
+/* 0x4FDF60 (thiscall, two arguments, ret 8): walks the children in index order. A non-null child whose key pair equals
+   (a, b) ends the walk with its index. The original calls ChildCount, Child and the key read (0x4FD9D0) per child. */
+int32_t CEcoTreeNode::FindChild(uint32_t a, uint32_t b) const
+{
+    const int32_t total = static_cast<int32_t>(ChildCount());
+    for (int32_t i = 0; i < total; ++i) {
+        const uint32_t childPtr = Child(i);
+        if (childPtr == 0)
+            continue;
+        uint32_t k0 = 0;
+        uint32_t k1 = 0;
+        reinterpret_cast<const CEcoTreeNode *>(static_cast<uintptr_t>(childPtr))->ReadKey(&k0, &k1);
+        if (k0 == a && k1 == b)
+            return i;
+    }
+    return -1;
+}
+
 } /* namespace game::ecosector */
 
 uint32_t CC_THISCALL S4R_CEcoTreeNode_ChildCount(const game::ecosector::CEcoTreeNode *)
@@ -44,4 +69,14 @@ uint32_t CC_THISCALL S4R_CEcoTreeNode_Child(const game::ecosector::CEcoTreeNode 
 uint32_t CC_THISCALL S4R_CEcoTreeNode_NonNullChildCount(const game::ecosector::CEcoTreeNode *self)
 {
     return self->NonNullChildCount();
+}
+
+void CC_THISCALL S4R_CEcoTreeNode_ReadKey(const game::ecosector::CEcoTreeNode *self, uint32_t *a, uint32_t *b)
+{
+    self->ReadKey(a, b);
+}
+
+int32_t CC_THISCALL S4R_CEcoTreeNode_FindChild(const game::ecosector::CEcoTreeNode *self, uint32_t a, uint32_t b)
+{
+    return self->FindChild(a, b);
 }
