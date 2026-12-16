@@ -89,6 +89,10 @@ const uint32_t kSlot40Insert = 0x0042F6E0;
 const uint32_t kObjectVtableSlot88 = 0x00000088;
 const uint32_t kSlot22Table = 0x0068D1A0;
 const uint32_t kSlot22Stride = 848;
+/* slot 15: the three helpers at 0x4F7190, 0x4F71C0 and 0x4F71F0 (thiscall on the singleton, with the value r and arg2 as stack
+   arguments, ret 8), selected by the third argument 0, 1 or 2; the singleton comes from the getter at 0x4F70D0 (cdecl, no arguments) */
+const uint32_t kSlot15Getter = 0x004F70D0;
+const uint32_t kSlot15Helper[3] = {0x004F7190, 0x004F71C0, 0x004F71F0};
 const uint32_t kObjectField14FlagMask = 0x03000000;
 const uint32_t kObjectWordCOffset = 0x0C;
 const uint32_t kObjectField50Offset = 0x50;
@@ -554,6 +558,22 @@ uint32_t CEcoManager::Slot40(void *object, uint32_t arg2, void *vector)
             break;
     }
     return count;
+}
+
+/* 0x4F8890 (slot 15, ret 0xC: the object, arg2 and a selector 0..2). For a selector outside 0..2 it returns 0. Otherwise the object's
+   vtable slot at +0x88 (called with the vtable address as this and the object as its one stack argument, ret 4) gives r; the singleton
+   from the getter 0x4F70D0 is the this of the helper for the selector, which gets r and arg2 as its stack arguments (ret 8) */
+uint32_t CEcoManager::Slot15(void *object, uint32_t arg2, uint32_t selector)
+{
+    if (selector > 2)
+        return 0;
+    void *const vtableAddress = *reinterpret_cast<void *const *>(object);
+    void *const *const slots = reinterpret_cast<void *const *>(vtableAddress);
+    typedef uint32_t(CC_THISCALL * Call)(void *self, void *argument);
+    const uint32_t r = reinterpret_cast<Call>(slots[kObjectVtableSlot88 / 4])(vtableAddress, object);
+    void *const singleton = reinterpret_cast<void *(*)()>(kSlot15Getter)();
+    typedef uint32_t(CC_THISCALL * Helper)(void *self, uint32_t value, uint32_t arg2);
+    return reinterpret_cast<Helper>(kSlot15Helper[selector])(singleton, r, arg2);
 }
 
 /* 0x4F8A30 (slot 22, thiscall, two stack arguments: the object and arg2; ret 8): the object's vtable slot at +0x88 gives r; the
@@ -1167,6 +1187,11 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot36(CEcoManager *, const void *record, u
 uint32_t CC_THISCALL S4R_CEcoManager_Slot40(CEcoManager *self, void *object, uint32_t arg2, void *vector)
 {
     return self->Slot40(object, arg2, vector);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot15(CEcoManager *, void *object, uint32_t arg2, uint32_t selector)
+{
+    return CEcoManager::Slot15(object, arg2, selector);
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot22(CEcoManager *, void *object, uint32_t arg2)
