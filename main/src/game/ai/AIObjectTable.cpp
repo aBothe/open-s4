@@ -158,9 +158,9 @@ void PostPlaceEvent(uint32_t id, uint32_t x, uint32_t y, uint32_t flag)
 /* the original's operator new import (0x5B0242, cdecl, one size argument) */
 #define FUN_005B0242_Alloc ((void *(CC_CDECL *)(uint32_t))0x005B0242)
 
-/* 0x508400 (cdecl, the id and the flag, ret 0): when the flag's bit 0 is set, the object has no field10 yet and its field14
-   has bit 24 or 25, a new 0x18-byte record is made (the word id at +0, the rest zero), ReplaceField10 makes it field10, and it is
-   returned. Otherwise the object's field10 is returned (null for no object). The original loads field10 before its tests, so
+/* 0x508400 (cdecl, the id and the flag, ret 0): when the flag's bit 0 is set, the object has no aiMember yet and its field14
+   has bit 24 or 25, a new 0x18-byte record is made (the word id at +0, the rest zero), ReplaceField10 makes it aiMember, and it is
+   returned. Otherwise the object's aiMember is returned (null for no object). The original loads aiMember before its tests, so
    the flag-0 callers (the CAITaskForce removal, the tower and dark-tribe lookups) get the existing record. The original's SEH
    frame is not reproduced: C++ EH is off in this build. */
 taskforce::CAITaskForceMember *AttachRecord(uint32_t id, uint32_t flag)
@@ -168,7 +168,7 @@ taskforce::CAITaskForceMember *AttachRecord(uint32_t id, uint32_t flag)
     game::simulation::ObjectBase *object = CObjectList::Instance()[id];
     if (object == nullptr)
         return nullptr;
-    if ((flag & 1u) != 0 && object->field10 == 0 && (static_cast<uint32_t>(object->field14) & 0x3000000u) != 0) {
+    if ((flag & 1u) != 0 && object->aiMember == nullptr && (static_cast<uint32_t>(object->field14) & 0x3000000u) != 0) {
         auto *record = static_cast<taskforce::CAITaskForceMember *>(FUN_005B0242_Alloc(sizeof(taskforce::CAITaskForceMember)));
         if (record != nullptr) {
             for (uint32_t i = 0; i < sizeof(*record); ++i)
@@ -179,7 +179,7 @@ taskforce::CAITaskForceMember *AttachRecord(uint32_t id, uint32_t flag)
         object->ReplaceField10(record);
         return record;
     }
-    return reinterpret_cast<taskforce::CAITaskForceMember *>(static_cast<uintptr_t>(static_cast<uint32_t>(object->field10)));
+    return object->aiMember;
 }
 
 } /* namespace game::ai */
@@ -260,7 +260,7 @@ void CC_CDECL S4R_AIObjectTable_PostPlaceEvent(uint32_t id, uint32_t x, uint32_t
     game::ai::PostPlaceEvent(id, x, y, flag);
 }
 
-/* 0x508400 (cdecl, two arguments, returns the record or the field10 lookup; see game::ai::AttachRecord) */
+/* 0x508400 (cdecl, two arguments, returns the record or the aiMember lookup; see game::ai::AttachRecord) */
 game::ai::taskforce::CAITaskForceMember *CC_CDECL S4R_AIObjectTable_AttachRecord(uint32_t id, uint32_t flag)
 {
     return game::ai::AttachRecord(id, flag);

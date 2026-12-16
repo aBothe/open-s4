@@ -9,7 +9,8 @@
    are rebuilt. 0x514870 and 0x514910 are AddCandidate and RemoveCandidate (rebuilt). The helper 0x514A30
    (they call 0x508400, 0x508230, 0x5082E0, 0x508330 and 0x5082F0, which are not analysed yet).
    Fields: the layout comes from the code of the functions above; the derived classes add their fields after the
-   base. The base is 0x54 bytes: position50 at +0x50 is its last field (the save function writes up to +0x4C).
+   base. The base is 0x50 bytes: its constructor (0x514690) writes up to +0x4C, its save (0x514B70) up to +0x4C, and the
+   player AI holds base objects at a 0x50 stride. The position and the targets from +0x50 belong to CAITaskForceEx.
    The members of the child list (+0x10 head, +0x14 tail) are CAITaskForceMember records.
    Namespace game::ai. */
 #ifndef S4R_CAITASKFORCE_HPP
@@ -25,6 +26,9 @@ class CMemStream;
 namespace game::ai::taskforce {
 
 class CAITaskForceGroup;
+class CAITaskForceEx;
+class CAITaskForceDerived;
+struct CAINearbyCounts;
 
 #define VTBL_CAITaskForce  ((const void *)0x005F75FC)
 
@@ -58,7 +62,6 @@ public:
     uint32_t flagsStamp;             /* +0x44: the AI clock (0x7D8950) at the last SetObjectFlags (0x514C50) */
     uint32_t stateStamp;             /* +0x48: the AI clock (0x7D8950) at the last change of state */
     uint32_t waitTime;               /* +0x4C: the game tick the Dark Tribe's gardeners (0x504F40) wait for (the time, or the time + 12 * distance) */
-    int32_t position50;              /* +0x50: the current position, packed (x << 16 | y); SetCurrent (0x516130) stores it; the derived, squad and manakopter families read it */
 
     /* 0x514720 (thiscall, ret 0): the destructor body: stores the vtable, unlinks the partner, removes the task force
        from its owner, clears the child list and unlinks it from the global list. The derived destructors call it. */
@@ -137,7 +140,7 @@ static_assert(offsetof(CAITaskForce, objectDword) == 0x40, "CAITaskForce::object
 static_assert(offsetof(CAITaskForce, stateStamp) == 0x48, "CAITaskForce::stateStamp");
 static_assert(offsetof(CAITaskForce, flagsStamp) == 0x44, "CAITaskForce::flagsStamp");
 static_assert(offsetof(CAITaskForce, waitTime) == 0x4C, "CAITaskForce::waitTime");
-static_assert(offsetof(CAITaskForce, position50) == 0x50, "CAITaskForce::position50");
+static_assert(sizeof(CAITaskForce) == 0x50, "CAITaskForce size");
 
 } /* namespace game::ai::taskforce */
 
@@ -168,31 +171,31 @@ uint8_t CC_THISCALL S4R_CAITaskForce_AssignKind_517A20(game::ai::taskforce::CAIT
 uint8_t CC_THISCALL S4R_CAITaskForce_AssignKindTable_517C10(game::ai::taskforce::CAITaskForce *self, uint32_t kind, uint32_t id, uint32_t bits); /* 0x517C10 (thiscall, ret 0xC) */
 uint8_t CC_THISCALL S4R_CAITaskForce_FirstMemberPosition(game::ai::taskforce::CAITaskForce *self, uint32_t *xOut, int32_t *yOut); /* 0x514A30 (thiscall, two stack arguments, ret 8) */
 void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(game::ai::taskforce::CAITaskForce *self);                                         /* 0x50CB20 (slot 10, ret 0) */
-uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(void *self, uint32_t kind, uint32_t b, uint32_t c); /* 0x516D20 (slot 8, ret 0xC) */
+uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(game::ai::taskforce::CAITaskForceDerived *self, uint32_t kind, uint32_t b, uint32_t c); /* 0x516D20 (slot 8, ret 0xC) */
 void CC_THISCALL S4R_CAITaskForce_UnlinkPartner(game::ai::taskforce::CAITaskForce *self);                                    /* 0x5149B0 (ret 0) */
 void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(game::ai::taskforce::CAITaskForce *tf);                                          /* 0x515530 (cdecl, ret 0) */
-/* the persistence shared by the eleven derived task force vtables (their class is not named yet; see CAITaskForce.cpp) */
-void CC_STDCALL S4R_TaskForceFields_Load(void *self, io::stream::CMemStream &stream);                                               /* 0x515B70 (slot 0, ret 8) */
-void CC_STDCALL S4R_CAITaskForceBase_Load(void *self, io::stream::CMemStream &stream);                                                            /* 0x514A90 (slot 0, ret 8) */
-void CC_STDCALL S4R_CAITaskForceBase_Save(void *self, io::stream::CMemStream &stream);                                                            /* 0x514B70 (slot 1, ret 8) */
-void CC_STDCALL S4R_TaskForceFields_Save(void *self, io::stream::CMemStream &stream);                                               /* 0x515BD0 (slot 1, ret 8) */
+/* the persistence of CAITaskForceEx, shared by the eleven derived task force vtables */
+void CC_STDCALL S4R_TaskForceFields_Load(game::ai::taskforce::CAITaskForceEx *self, io::stream::CMemStream &stream);                                               /* 0x515B70 (slot 0, ret 8) */
+void CC_STDCALL S4R_CAITaskForceBase_Load(game::ai::taskforce::CAITaskForce *self, io::stream::CMemStream &stream);                                                            /* 0x514A90 (slot 0, ret 8) */
+void CC_STDCALL S4R_CAITaskForceBase_Save(game::ai::taskforce::CAITaskForce *self, io::stream::CMemStream &stream);                                                            /* 0x514B70 (slot 1, ret 8) */
+void CC_STDCALL S4R_TaskForceFields_Save(game::ai::taskforce::CAITaskForceEx *self, io::stream::CMemStream &stream);                                               /* 0x515BD0 (slot 1, ret 8) */
 
-void CC_THISCALL S4R_CAITaskForceDerived_ClearTargets_515C30(void *self); /* 0x515C30 (thiscall, no arguments, plain ret) */
-void CC_THISCALL S4R_CAITaskForceDerived_PostFlagAtTarget_517720(void *self, uint32_t flag); /* 0x517720 (thiscall, one stack argument, ret 4) */
-uint32_t CC_THISCALL S4R_CAITaskForceDerived_HeadCell_5177A0(void *self); /* 0x5177A0 (thiscall, no arguments, plain ret) */
-void CC_THISCALL S4R_CAITaskForceDerived_SubStep_5177D0(void *self); /* 0x5177D0 (thiscall, no arguments, plain ret) */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_Route_517750(void *self, int32_t targetId); /* 0x517750 (thiscall, one stack argument, ret 4) */
-bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(void *self); /* 0x515FD0 (thiscall, plain ret, bool) */
-bool CC_THISCALL S4R_CAITaskForceDerived_SetCurrent_516130(void *self, int32_t value); /* 0x516130 (slot 11, thiscall, ret 4, returns true) */
-bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(void *self);      /* 0x515C60 (thiscall, plain ret, bool) */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_KindSearch_517120(void *self, int32_t type, int32_t a2, int32_t a3, int32_t unused); /* 0x517120 (thiscall, ret 0x10) */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_NearestObject_517650(void *self, int32_t type, int32_t a2, int32_t a3, int32_t unused); /* 0x517650 (thiscall, ret 0x10) */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_RandomSpot_517490(void *self, int32_t type, int32_t a2, int32_t a3, int32_t unused); /* 0x517490 (thiscall, ret 0x10) */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_TypeSearch_5172B0(void *self, int32_t type, int32_t a2, int32_t a3, int32_t unused); /* 0x5172B0 (thiscall, ret 0x10) */
+void CC_THISCALL S4R_CAITaskForceDerived_ClearTargets_515C30(game::ai::taskforce::CAITaskForceEx *self); /* 0x515C30 (thiscall, no arguments, plain ret) */
+void CC_THISCALL S4R_CAITaskForceDerived_PostFlagAtTarget_517720(game::ai::taskforce::CAITaskForceEx *self, uint32_t flag); /* 0x517720 (thiscall, one stack argument, ret 4) */
+uint32_t CC_THISCALL S4R_CAITaskForceDerived_HeadCell_5177A0(game::ai::taskforce::CAITaskForceEx *self); /* 0x5177A0 (thiscall, no arguments, plain ret) */
+void CC_THISCALL S4R_CAITaskForceDerived_SubStep_5177D0(game::ai::taskforce::CAITaskForceEx *self); /* 0x5177D0 (thiscall, no arguments, plain ret) */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_Route_517750(game::ai::taskforce::CAITaskForceEx *self, int32_t targetId); /* 0x517750 (thiscall, one stack argument, ret 4) */
+bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(game::ai::taskforce::CAITaskForceEx *self); /* 0x515FD0 (thiscall, plain ret, bool) */
+bool CC_THISCALL S4R_CAITaskForceDerived_SetCurrent_516130(game::ai::taskforce::CAITaskForceEx *self, int32_t value); /* 0x516130 (slot 11, thiscall, ret 4, returns true) */
+bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(game::ai::taskforce::CAITaskForceEx *self);      /* 0x515C60 (thiscall, plain ret, bool) */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_KindSearch_517120(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused); /* 0x517120 (thiscall, ret 0x10) */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_NearestObject_517650(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused); /* 0x517650 (thiscall, ret 0x10) */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_RandomSpot_517490(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused); /* 0x517490 (thiscall, ret 0x10) */
+int32_t CC_THISCALL S4R_CAITaskForceDerived_TypeSearch_5172B0(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused); /* 0x5172B0 (thiscall, ret 0x10) */
 int32_t CC_CDECL S4R_AIWeightedPick_5170A0(const int32_t *values, const int32_t *weights, int32_t count); /* 0x5170A0 (cdecl, plain ret) */
 int32_t CC_CDECL S4R_CAITaskForceDerived_PickFromFour_517000(int32_t idx0, int32_t w0, int32_t idx1, int32_t w1, int32_t idx2, int32_t w2, int32_t w3, uint32_t mask); /* 0x517000 (cdecl, plain ret) */
-int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(void *self, uint32_t flags); /* 0x5171B0 (stdcall, ret 8; vtable slot 0) */
-int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_516F40(void *self, uint32_t flags); /* 0x516F40 (stdcall, ret 8; vtable slot 15) */
-int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517380(void *self, uint32_t flags); /* 0x517380 (stdcall, ret 8) */
-int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517580(void *self, uint32_t flags); /* 0x517580 (stdcall, ret 8) */
+int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(const game::ai::taskforce::CAINearbyCounts &counts, uint32_t flags); /* 0x5171B0 (stdcall, ret 8; slot 12) */
+int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_516F40(const game::ai::taskforce::CAINearbyCounts &counts, uint32_t flags); /* 0x516F40 (stdcall, ret 8; slot 12) */
+int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517380(const game::ai::taskforce::CAINearbyCounts &counts, uint32_t flags); /* 0x517380 (stdcall, ret 8) */
+int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517580(const game::ai::taskforce::CAINearbyCounts &counts, uint32_t flags); /* 0x517580 (stdcall, ret 8) */
 #endif

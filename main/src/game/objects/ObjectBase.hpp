@@ -10,6 +10,10 @@
 #include "msvc6_vector.h"
 #include "game/CEntityEvent.hpp"
 
+namespace game::ai::taskforce {
+class CAITaskForceMember;
+}
+
 namespace game::simulation {
 
 class ObjectBase {
@@ -39,9 +43,17 @@ public:
        without a new serial (0x475FE0 with flag 0). Returns this. */
     ObjectBase *Load(void *stream);
 
-    /* 0x472850 (thiscall, one argument; ret 4): field10 gets the new owned object; the old one is released (0x507EE0) and freed
+    /* 0x472850 (thiscall, one argument; ret 4): aiMember gets the new owned object; the old one is released (0x507EE0) and freed
        (ObjectBase_Members.cpp) */
-    void ReplaceField10(void *value);
+    void ReplaceField10(ai::taskforce::CAITaskForceMember *value);
+
+    /* the class's vtable in the binary */
+    static void *Vtable() { return reinterpret_cast<void *>(0x005CBEE0); }
+    /* the global that slot 0 (StampValue) returns */
+    static int &Stamp() { return *reinterpret_cast<int *>(0x006829F0); }
+    /* the attacker of the damage that is being dealt: NotifyWithValue (slot 7) sets it around SubHealth (slot 8), which gives it
+       to CMapObjectMgr::Kill; 0 otherwise */
+    static int &Attacker() { return *reinterpret_cast<int *>(0x00732F68); }
 
     /* 0x472A30 (thiscall, no arguments; ret 0): the object manager at 0x62C8DC gets this object's id in its slot 7
        (ObjectBase_Members.cpp; the callers are the role release paths) */
@@ -81,6 +93,9 @@ public:
        0x419D10, CStone 0x412A00, CTree 0x412FB0. */
     void RunLogicUpdate() { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *)>(VFUNC(this, 25))(this); }
 
+    /* slot 8, SubHealth, or the class's override of it */
+    void RunSubHealth(int amount) { reinterpret_cast<void (CC_THISCALL *)(ObjectBase *, int)>(VFUNC(this, 8))(this, amount); }
+
     /* 0x470CD0 (thiscall, no arguments; ret 0; named after the game's trace line): the events of the event vector are taken off
        the front one by one, bit 31 of field14 is cleared, the trace line is written and slot 27 (HandleEvent) gets the event.
        True when the last handler left bit 31 clear; false when there was no event. The vector is at +0x34 in MovingEntity
@@ -99,7 +114,7 @@ public:
             uint16_t  id;         /* +0x08 */
             ObjectKind kind;      /* +0x0A: the object's kind (see ObjectKind) */
             uint16_t  word0C;     /* +0x0C */
-            int       field10;    /* +0x10 */
+            ai::taskforce::CAITaskForceMember *aiMember; /* +0x10: the object's AI record, owned (made by 0x508400); null when none */
             int       field14;    /* +0x14 */
             map::MapPosition pos;      /* +0x18: the position in whole cells (game/map/MapPosition.hpp) */
             uint32_t  field1C;    /* +0x1C: 0xFFFF when not listed */
@@ -134,7 +149,7 @@ void CC_THISCALL S4R_ObjectBase_UnregisterUnlessHeld(game::simulation::ObjectBas
 unsigned CC_THISCALL S4R_ObjectBase_CellIndex(game::simulation::ObjectBase *self);
 void CC_THISCALL S4R_ObjectBase_Save(game::simulation::ObjectBase *self, void *stream);
 game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_Load(game::simulation::ObjectBase *self, void *stream);
-void CC_THISCALL S4R_ObjectBase_ReplaceField10(game::simulation::ObjectBase *self, void *value);
+void CC_THISCALL S4R_ObjectBase_ReplaceField10(game::simulation::ObjectBase *self, game::ai::taskforce::CAITaskForceMember *value);
 void CC_THISCALL S4R_ObjectBase_ReleaseIdInManager(game::simulation::ObjectBase *self);
 int CC_THISCALL S4R_ObjectBase_StampValue(game::simulation::ObjectBase *self);
 game::simulation::ObjectBase *CC_THISCALL S4R_ObjectBase_ScalarDeleting(game::simulation::ObjectBase *self, unsigned flags);

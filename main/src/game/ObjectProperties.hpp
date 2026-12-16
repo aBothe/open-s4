@@ -11,7 +11,7 @@
      +0x04  ObjectBase: serial (int, written by CObjectList::Register)     CWalking: kind (int)
      +0x0A  ObjectBase: kind (ObjectKind: 0x01 settler, 0x02 vehicle, 0x0A building)
             CWalking: flag (third byte of the job state; list group, influence, registration gate)
-     +0x10  ObjectBase: field10                                      CWalking: goal (int, -1 for none)
+     +0x10  ObjectBase: aiMember                                     CWalking: goal (int, -1 for none)
      +0x14  ObjectBase: field14 (flag bits)                          CWalking: byte14 / goal14
      +0x1C  ObjectBase: field1C (one dword, 0xFFFF = not listed)     CWalking: prevId, nextId (two uint16, the cell list)
      +0x20  ObjectBase: byte20 (high nibble: player)                 CWalking: byte20 / cell20

@@ -13,7 +13,7 @@
 #define S4R_CAITASKFORCESQUAD_HPP
 
 #include "msvc6.h"
-#include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForceEx.hpp"
 
 namespace game::ai::taskforce {
 
@@ -54,10 +54,8 @@ namespace game::ai::taskforce {
 #define AI_TF_STATE_SIX         0x06
 #define AI_TF_TICK_BYTE34       0xFA
 
-class CAITaskForceSquad : public CAITaskForce {
+class CAITaskForceSquad : public CAITaskForceEx {
 public:
-    /* the base is 0x54 bytes long (position50 at +0x50 ends it); the counters start at +0x60 */
-    int32_t target[3];               /* +0x54..+0x5C: the queued targets, packed; -1 when empty (0x515C30 clears them, 0x515C40 pops) */
     int32_t kindCount[AI_TF_SQUAD_KIND_COUNT]; /* +0x60..+0x6C: the members by kind 2..5 */
 
     /* 0x5164E0 (thiscall, one argument (the kind), ret 4): the counter of the kind, -1 when the kind is outside 2..5 */

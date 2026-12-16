@@ -3,28 +3,17 @@
  * Slot 1 (0x472720) is the object's Save and stays original; slot 5 (0x5B037A) is a CRT thunk (_purecall / memmove), not ours.
  * Slots 0, 4, 9, 15, 16, 17, 20, 21 to 24 are stubs at 0x40C510, 0x40D6xx and 0x40D7xx; the stubs are shared with other
  * vtables, so the same function serves them too. Names of the slots are guesses from what they do.
- * Not rebuilt (other subsystems): 0x507EE0 (the destructor of the object at +0x10), 0x525CD0 (the destructor of the link at
- * +0x1C), 0x526010 and 0x526040 (the object table's register and unregister, cdecl), 0x476070 (the object manager's
+ * Not rebuilt (other subsystems): 0x507EE0 (the destructor of the object at +0x10), 0x526010 and 0x526040 (the object table's register and unregister, cdecl), 0x476070 (the object manager's
  * update, thiscall, two arguments), 0x5AFEF6 (the free, as game_delete).
  */
 #include "game/map/Landscape.hpp"
 #include "s4.h"
 #include "game/objects/ObjectBase.hpp"
-#include "game/movement/CWalking.hpp"
-#include "game/OwnedMembersRelease.hpp"
+#include "game/movement/WalkRegistry.hpp"
+#include "game/ai/taskforce/CAITaskForceMember.hpp"
 #include "game/CMapObjectMgr.hpp"
 
 namespace game::simulation {
-
-#define OBJ_VTBL          ((void *)0x005CBEE0)
-#define OBJ_NOTIFY_VALUE  GAME_VAR(int, 0x00732F68)          /* the value passed to slot 8 by NotifyWithValue */
-#define OBJ_STAMP         GAME_VAR(int, 0x006829F0)          /* the global returned by slot 0 */
-#define OBJ_CELL_WORDS    GAME_VAR(uint16_t *, 0x00681E08)   /* one word per cell (the object id of the cell) */
-
-#define OBJ_DESTROY_FIELD10(p) game::ReleaseOwnedMembers((p))
-#define OBJ_LINK_DTOR(p)       (((void (CC_THISCALL *)(void *))0x00525CD0)((p)))
-#define OBJ_TABLE_UNREGISTER(p) S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(p)) /* 0x526040 */
-#define OBJ_NOTIFY_SLOT(self, value) (((void (CC_THISCALL *)(void *, int))VFUNC((self), 8))((self), (value)))
 
 /* the cell of an encoded position (x in the low word, y in the high word) */
 static int ObjCellOf(int p)
@@ -41,7 +30,7 @@ unsigned ObjectBase::CellIndex()
 /* 0x40C510 (thiscall, no arguments; ret 0): virtual slot 0. The global dword at 0x6829F0 */
 int ObjectBase::StampValue()
 {
-    return OBJ_STAMP;
+    return Stamp();
 }
 
 /* 0x472550 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
@@ -56,22 +45,21 @@ ObjectBase *ObjectBase::ScalarDeleting(unsigned flags)
 
 /* 0x472570 (thiscall, no arguments; ret 0): the destructor body. The vtable is ObjectBase's; the table registration is
    released (cdecl 0x526040) when the entry at +0x1C is listed; the object at +0x10 is destroyed (0x507EE0) and freed;
-   bit 30 of +4 is set, +0x14 is 0, and the link at +0x1C is destroyed (0x525CD0). The original's EH frame is not reproduced. */
+   bit 30 of +4 is set and +0x14 is 0. The original ends with the destructor of the link at +0x1C (0x525CD0), which is a bare ret
+   in the binary and is not called here. The original's EH frame is not reproduced. */
 void ObjectBase::Destruct()
 {
-    vtbl = OBJ_VTBL;
+    vtbl = Vtable();
     if (field1C != 0xFFFF)
-        OBJ_TABLE_UNREGISTER(this);
-    if (field10 != 0) {
-        void *object = (void *)(uintptr_t)field10;
-        OBJ_DESTROY_FIELD10(object);
+        game::movement::WalkRegistry::UnregisterIfListed(hdr);
+    if (aiMember != nullptr) {
+        game::ai::taskforce::CAITaskForceMember *object = aiMember;
+        object->Release();
         game_delete(object);
-        field10 = 0;
+        aiMember = nullptr;
     }
     serial = (int)((uint32_t)serial | 0x40000000u);
     field14 = 0;
-    OBJ_LINK_DTOR((void *)&field1C);
-    S4R_NO_TAIL_JUMP();   /* keeps the link destructor's ret 0 in this function (no tail jump) */
 }
 
 /* 0x472840 (thiscall, no arguments; ret 0): virtual slot 3. Bits 9 and 10 of the flags (+0x14) are cleared */
@@ -103,9 +91,9 @@ unsigned ObjectBase::AddHealth(int amount)
    second argument while slot 8 runs with the first argument; then the global is 0 */
 void ObjectBase::NotifyWithValue(int first, int value)
 {
-    OBJ_NOTIFY_VALUE = value;
-    OBJ_NOTIFY_SLOT(this, first);
-    OBJ_NOTIFY_VALUE = 0;
+    Attacker() = value;
+    RunSubHealth(first);
+    Attacker() = 0;
 }
 
 /* 0x4728D0 (thiscall, one argument: the amount; ret 4): virtual slot 8. A positive amount is taken from the byte at +0x21:
@@ -121,7 +109,7 @@ void ObjectBase::SubHealth(int amount)
         return;
     }
     health = 0;
-    game::simulation::CMapObjectMgr::Current()->Kill((int)id, OBJ_NOTIFY_VALUE);
+    game::simulation::CMapObjectMgr::Current()->Kill((int)id, Attacker());
 }
 
 /* 0x40D6E0 (thiscall, one argument; ret 4): virtual slot 9. Nothing (a shared stub) */
@@ -157,7 +145,7 @@ void ObjectBase::SetPosAndRegister(int p)
     field14 = (int)((uint32_t)field14 & 0xFFFF7FFFu);
     if (p >= 0)
         pos = p;
-    OBJ_CELL_WORDS[ObjCellOf(pos)] = id;
+    game::map::Landscape::Get().CellWords()[ObjCellOf(pos)] = id;
     Reregister();
 }
 
@@ -166,8 +154,8 @@ void ObjectBase::SetPosAndRegister(int p)
 void ObjectBase::UnregisterAndHold()
 {
     field14 = (int)((uint32_t)field14 | 0x8000u);
-    OBJ_CELL_WORDS[ObjCellOf(pos)] = 0;
-    OBJ_TABLE_UNREGISTER(this);
+    game::map::Landscape::Get().CellWords()[ObjCellOf(pos)] = 0;
+    game::movement::WalkRegistry::UnregisterIfListed(hdr);
 }
 
 /* 0x40D6F0 (thiscall, no arguments; ret 0): virtual slot 15. Zero (a shared stub) */

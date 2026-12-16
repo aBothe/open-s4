@@ -7,7 +7,7 @@
 #include "util/CTraceRing.hpp"
 #include "game/CStatistic.hpp"
 #include "game/map/MapCellRelease.hpp"
-#include "game/OwnedMembersRelease.hpp"
+#include "game/ai/taskforce/CAITaskForceMember.hpp"
 #include "game/CMapObjectMgr.hpp"
 #include "game/CObjectList.hpp"
 #include "game/CSelection.hpp"
@@ -71,11 +71,11 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
         }
     }
 
-    void *owned = reinterpret_cast<void *>(o->field10);
+    game::ai::taskforce::CAITaskForceMember *owned = o->aiMember;
     if (owned) {
-        game::ReleaseOwnedMembers(owned);
+        owned->Release();
         msvc6::DequeFree(owned);
-        o->field10 = 0;
+        o->aiMember = nullptr;
     }
 
     /* the object's virtual slot 4 ([eax+0x10]) */

@@ -7,13 +7,13 @@
 #define S4R_CAITASKFORCEMANAKOPTERS_HPP
 
 #include "msvc6.h"
-#include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForceEx.hpp"
 
 namespace game::ai::taskforce {
 
 #define VTBL_CAITaskForceManakopters ((const void *)0x005F7638)
 
-class CAITaskForceManakopters : public CAITaskForce {
+class CAITaskForceManakopters : public CAITaskForceEx {
 public:
     /* 0x517E20 (vtable slot 8, thiscall, three stack arguments (kind, id, bits), ret 0xC; returns a bool): the same prologue as
        AssignKind (0x517A20): SetObjectFlags, slot 11 with -1, byte35 and byte36 cleared, SetState(1), byte34 cleared. Then the kind

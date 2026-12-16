@@ -1,5 +1,6 @@
-/* game/ai/taskforce/CAITaskForceEx.hpp - CAITaskForceEx (vtable 0x5F6988): the class the task-force destructors leave
-   behind. It derives from CAITaskForce (base 0x54 bytes) and adds no fields. Its scalar deleting destructor is slot 2
+/* game/ai/taskforce/CAITaskForceEx.hpp - CAITaskForceEx (RTTI, vtable 0x5F6988): the base of every task force but the reservoir.
+   Their destructors store this vtable before the base body, and their vtables share its slots 0 and 1 (0x515B70, 0x515BD0),
+   which persist what it adds to CAITaskForce (0x50 bytes): the position at +0x50 and three targets at +0x54. Its scalar deleting destructor is slot 2
    (0x50CB70): it writes this vtable, runs the base body (CAITaskForce::DtorBody, 0x514720) and frees the object when bit 0
    of the flags is set. Namespace game::ai::taskforce. */
 #ifndef S4R_CAITASKFORCEEX_HPP
@@ -14,11 +15,16 @@ namespace game::ai::taskforce {
 
 class CAITaskForceEx : public CAITaskForce {
 public:
+    int32_t position50;              /* +0x50: the current position, packed (x in the low word, y in the high word); SetCurrent (0x516130) stores it */
+    int32_t target[3];               /* +0x54..+0x5C: the queued targets, packed; -1 when empty (0x515C30 clears them, 0x515C40 pops) */
+
     /* 0x50CB70 (vtable slot 2, thiscall, one stack argument (the flags), ret 4): the scalar deleting destructor. */
     CAITaskForceEx *ScalarDtor(uint32_t flags);
 };
 
-static_assert(sizeof(CAITaskForceEx) == 0x54, "CAITaskForceEx size");
+static_assert(offsetof(CAITaskForceEx, position50) == 0x50, "CAITaskForceEx::position50");
+static_assert(offsetof(CAITaskForceEx, target) == 0x54, "CAITaskForceEx::target");
+static_assert(sizeof(CAITaskForceEx) == 0x60, "CAITaskForceEx size");
 
 } /* namespace game::ai::taskforce */
 

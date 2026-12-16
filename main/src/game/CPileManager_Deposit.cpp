@@ -28,7 +28,7 @@ const uintptr_t kSecondPartStart = 0x0066E6ED;
 /* the map width (cells per row; the map is square) and the per-cell tables (pointer variables, one word or byte per cell) */
 #define DEP_CELL_REC    GAME_VAR(uint16_t *, 0x00681DFC)  /* the record index of each cell (SETTLER_CELL_IDS) */
 #define DEP_CELL_FLAGS  GAME_VAR(uint8_t *, 0x00681CF0)   /* the flag byte of each cell; 0x39 is the blocking mask */
-#define DEP_CELL_WORDS  GAME_VAR(uint16_t *, 0x00681E08)  /* the object id word of each cell (OBJ_CELL_WORDS) */
+#define DEP_CELL_WORDS  GAME_VAR(uint16_t *, 0x00681E08)  /* the object id word of each cell (Landscape::CellWords) */
 /* 20-byte records by index: +0 the kind (low nibble), +4 the low word used as a test */
 #define DEP_RECORDS     0x009040F8
 /* 48-byte entries by kind: +0 the dword the kind maps to (CellRecordMap's index) */

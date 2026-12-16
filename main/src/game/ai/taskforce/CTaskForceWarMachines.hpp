@@ -1,13 +1,12 @@
 /* game/ai/taskforce/CTaskForceWarMachines.hpp - CTaskForceWarMachines (RTTI name; vtable 0x5F7708): the war machine task force.
-   It derives from CAITaskForce (base 0x54 bytes). Its own field is the queue of targets at +0x54, the same layout as the
-   squad's and CAITaskForceDerived's. Slot 9 (0x5176D0, IsAddEntityOk) reads the member count (childCount at +0x0C) and the
+   It derives from CAITaskForceEx and adds no fields. Slot 9 (0x5176D0, IsAddEntityOk) reads the member count (childCount at +0x0C) and the
    entity's kind. Slot 2 is the scalar deleting destructor (0x515300, ScalarDtor). Slot 10 (0x517830, RunStates) is the state
    machine by byte35. Namespace game::ai::taskforce. */
 #ifndef S4R_CTASKFORCEWARMACHINES_HPP
 #define S4R_CTASKFORCEWARMACHINES_HPP
 
 #include "msvc6.h"
-#include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForceEx.hpp"
 
 namespace game::ai::taskforce {
 
@@ -25,10 +24,8 @@ namespace game::ai::taskforce {
 #define AI_TF_WM_SUB_ROUTE         0x66  /* the route, then byte35 = 0x65 */
 #define AI_TF_WM_SUB_WAIT          0x67  /* the target queue against the position */
 
-class CTaskForceWarMachines : public CAITaskForce {
+class CTaskForceWarMachines : public CAITaskForceEx {
 public:
-    int32_t target[3];               /* +0x54..+0x5C: the queued targets, packed; -1 when empty (the squad's layout) */
-
     /* 0x5176D0 (vtable slot 9, thiscall, one stack argument (the entity id), ret 4). An entity whose kind is a war machine (8)
        is accepted while childCount is below the limit. A kind other than 8 logs "... is not a war machine!" (0x508FA0) and
        returns false. Kind 8 at the limit logs "... Entity limit reached!" and returns false. */
@@ -44,7 +41,7 @@ public:
     void RunStates();
 };
 
-static_assert(offsetof(CTaskForceWarMachines, target) == 0x54, "CTaskForceWarMachines::target");
+static_assert(offsetof(CAITaskForceEx, target) == 0x54, "CTaskForceWarMachines::target");
 static_assert(sizeof(CTaskForceWarMachines) == 0x60, "CTaskForceWarMachines size");
 
 } /* namespace game::ai::taskforce */

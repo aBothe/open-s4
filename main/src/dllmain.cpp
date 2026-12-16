@@ -345,7 +345,7 @@
 #include "game/KeyPairCount.hpp"
 #include "game/ObjectFlag13D.hpp"
 #include "game/map/MapCellRelease.hpp"
-#include "game/OwnedMembersRelease.hpp"
+#include "game/ai/taskforce/CAITaskForceMember.hpp"
 #include "game/RecordListRelease.hpp"
 #include "game/OwnerNotify.hpp"
 #include "game/NearestObject.hpp"
@@ -1031,7 +1031,7 @@ static const hooks::Hook kHooks[] = {
     {0x00583A10, {0x8A, 0x41, 0x67, 0xC3, 0x90}, (void *)S4R_CGameType_Flag67, "CGameType::Flag67"},
     {0x0041EDD0, {0x8B, 0x11, 0x33, 0xC0, 0x85}, (void *)S4R_CTraceRing_Next, "util::CTraceRing::Next (0x41EDD0)"},
     {0x00526040, {0x8B, 0x44, 0x24, 0x04, 0x81}, (void *)S4R_ReleaseMapCell, "game::map::ReleaseMapCell (0x526040)"},
-    {0x00507EE0, {0x56, 0x8B, 0xF1, 0x8B, 0x4E}, (void *)S4R_ReleaseOwnedMembers, "game::ReleaseOwnedMembers (0x507EE0)", true},
+    {0x00507EE0, {0x56, 0x8B, 0xF1, 0x8B, 0x4E}, (void *)S4R_CAITaskForceMember_Release, "taskforce::CAITaskForceMember::Release (0x507EE0)", true},
     {0x004F0710, {0x8B, 0x01, 0x85, 0xC0, 0x7C}, (void *)S4R_CTraceRing_Stop, "CTraceRing::Stop"},
     {0x004F0720, {0x81, 0xEC, 0x14, 0x04, 0x00}, (void *)S4R_CTraceRing_Dump, "CTraceRing::Dump"},
     {0x004F0B70, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_ApplyClassMask, "ApplyClassMask", true},

@@ -6,7 +6,7 @@
 #define S4R_CAITASKFORCEDARKGARDENERS_HPP
 
 #include "msvc6.h"
-#include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForceEx.hpp"
 
 namespace game::ai::taskforce {
 
@@ -15,7 +15,7 @@ namespace game::ai::taskforce {
 /* the vtable of the base the destructor leaves behind (CAITaskForceEx) */
 #define VTBL_CAITaskForceEx_Base ((uint32_t)0x005F6988)
 
-class CAITaskForceDarkGardeners : public CAITaskForce {
+class CAITaskForceDarkGardeners : public CAITaskForceEx {
 public:
     /* 0x515330 (vtable slot 15, thiscall, one argument (the flags), ret 4): sets the vtable to 0x5F6988, runs the base body
        (DtorBody), frees the object when bit 0 of flags is set (game_delete, 0x5AFEF6), and returns this. */

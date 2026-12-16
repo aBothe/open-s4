@@ -1,20 +1,18 @@
 /* game/ai/taskforce/CAITaskForceDerived.hpp - CAITaskForceDerived: the base of the derived task forces, the families whose
    vtables share slot 10 (0x516DD0, TimedRetarget) and slot 11 (0x516130, SetCurrent): 0x5F7844 (priests), 0x5F78BC, 0x5F7934,
-   0x5F7880, 0x5F78F8 and the others. It derives from CAITaskForce (base 0x54 bytes, which includes position50). Its own fields start at +0x54: three
-   targets (their names are guesses) and the time before which the
+   0x5F7880, 0x5F78F8 and the others. It derives from CAITaskForceEx (0x60 bytes). Its own field is the time before which the
    timed retarget only runs its sub-state (the AI clock). Slots 12 and 13 are virtual: each family's class overrides them, and
    the base's are _purecall (0x5B037A). Namespace game::ai::taskforce. */
 #ifndef S4R_CAITASKFORCEDERIVED_HPP
 #define S4R_CAITASKFORCEDERIVED_HPP
 
 #include "msvc6.h"
-#include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForceEx.hpp"
 
 namespace game::ai::taskforce {
 
-class CAITaskForceDerived : public CAITaskForce {
+class CAITaskForceDerived : public CAITaskForceEx {
 public:
-    int32_t target[3];               /* +0x54..+0x5C: the queued targets, packed; -1 when empty (the same layout as the squad's) */
     uint32_t nextTime60;             /* +0x60: the AI clock (0x7D8950) before which TimedRetarget only runs RunSubState */
 
     /* 0x516DD0 (vtable slot 10, thiscall, no arguments, ret 0): when the clock is before nextTime60, RunSubState. Otherwise
@@ -24,7 +22,6 @@ public:
     void TimedRetarget();
 };
 
-static_assert(offsetof(CAITaskForceDerived, target) == 0x54, "CAITaskForceDerived::target");
 static_assert(offsetof(CAITaskForceDerived, nextTime60) == 0x60, "CAITaskForceDerived::nextTime60");
 
 } /* namespace game::ai::taskforce */

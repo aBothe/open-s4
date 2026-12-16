@@ -9,6 +9,8 @@
 #include "s4.h"
 #include "game/ai/taskforce/CAITaskForce.hpp"
 #include "game/ai/taskforce/CAITaskForceEx.hpp"
+#include "game/ai/taskforce/CAITaskForceDerived.hpp"
+#include "game/ai/taskforce/CAINearbyCounts.hpp"
 #include "game/ai/AIObjectTable.hpp"
 #include "game/ai/taskforce/CAITaskForceGroup.hpp"
 #include "game/ai/AIMapCells.hpp"
@@ -280,7 +282,8 @@ uint8_t CAITaskForce::AssignKindTable(uint32_t kind, uint32_t id, uint32_t bits)
         return 1;
     case 2:
         SetFlag2000();
-        if (!S4R_CAITaskForceDerived_ScanPath_515C60(this)) {
+        /* AssignKindTable is in the vtables of CAITaskForceEx classes only */
+        if (!S4R_CAITaskForceDerived_ScanPath_515C60(static_cast<CAITaskForceEx *>(this))) {
             return 0;
         }
         byte35 = 0x66;
@@ -355,29 +358,28 @@ void CC_THISCALL S4R_CAITaskForceReservoir_Slot10(CAITaskForce *self) {
  * (0x5F7844, 0x5F78BC, 0x5F7934, 0x5F7880, 0x5F78F8): (re)start the task force for `kind`.
  * Returns true for kind 0 and 6, false for any other kind.
  */
-uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(void *self, uint32_t kind, uint32_t b, uint32_t c) {
-    uint8_t *o = static_cast<uint8_t *>(self);
+uint8_t CC_THISCALL S4R_CAITaskForceDerived_Slot8(game::ai::taskforce::CAITaskForceDerived *self, uint32_t kind, uint32_t b, uint32_t c) {
     uint32_t *now = reinterpret_cast<uint32_t *>(0x007D8950);
-    S4R_CAITaskForce_SetObjectFlags(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(self), kind, b, c);
+    S4R_CAITaskForce_SetObjectFlags(self, kind, b, c);
     using SlotFn = void(CC_THISCALL *)(void *, int32_t);
     reinterpret_cast<SlotFn>(VFUNC(self, 11))(self, -1);
-    o[0x35] = 0;
-    o[0x36] = 0;
-    if (o[0x37] != 1) {
-        o[0x37] = 1;
-        *reinterpret_cast<uint32_t *>(o + 0x48) = *now;
+    self->byte35 = 0;
+    self->byte36 = 0;
+    if (self->state != 1) {
+        self->state = 1;
+        self->stateStamp = *now;
     }
-    o[0x34] = 0;
-    *reinterpret_cast<uint32_t *>(o + 0x60) = 0;
+    self->byte34 = 0;
+    self->nextTime60 = 0;
     if (kind == 0)
         return 1;
     if (kind != 6)
         return 0;
-    o[0x36] = 0;
-    o[0x35] = 0x6A;
-    if (o[0x37] != 7) {
-        o[0x37] = 7;
-        *reinterpret_cast<uint32_t *>(o + 0x48) = *now;
+    self->byte36 = 0;
+    self->byte35 = 0x6A;
+    if (self->state != 7) {
+        self->state = 7;
+        self->stateStamp = *now;
     }
     return 1;
 }
@@ -454,8 +456,8 @@ void CC_CDECL S4R_CAITaskForce_UnlinkGlobal(CAITaskForce *tf) {
 }
 
 /*
- * 0x515B70 (slot 0) and 0x515BD0 (slot 1): the persistence of the task force classes that add a value at +0x50 and a 12-byte
- * block at +0x54. Their class is not named yet; the eleven derived task force vtables (0x5F6988, 0x5F6958, 0x5F766C, 0x5F76A0,
+ * 0x515B70 (slot 0) and 0x515BD0 (slot 1): the persistence of CAITaskForceEx, which adds position50 at +0x50 and the targets at
+ * +0x54. The eleven derived task force vtables (0x5F6988, 0x5F6958, 0x5F766C, 0x5F76A0,
  * 0x5F7638, 0x5F7810, 0x5F7844, 0x5F78BC, 0x5F7934, 0x5F7880, 0x5F78F8) all use these slots. The base's save and load
  * (0x514A90, 0x514B70, rebuilt as S4R_CAITaskForceBase_Load and _Save) are called first. Tags 0xA59E0200, 0xA59E0202 and 0xA59E0201.
  * The stream is called through its vtable: +0x00 read bytes, +0x04 check (stream, a, b), +0x08 read dword, +0x0C read tag,
@@ -476,27 +478,27 @@ Fn FieldsVtableSlot(void *obj, uint32_t byteOffset)
 
 } /* namespace */
 
-void CC_STDCALL S4R_TaskForceFields_Load(void *self, io::stream::CMemStream &stream)
+void CC_STDCALL S4R_TaskForceFields_Load(game::ai::taskforce::CAITaskForceEx *self, io::stream::CMemStream &stream)
 {
     stream.ReadDwordExpect(kTagFieldsBegin);
     stream.ReadIndex(1, 1);
     S4R_CAITaskForceBase_Load(self, stream);
     stream.ReadDwordExpect(kTagFieldsBase);
-    *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(self) + 0x50) = stream.ReadDword();
+    self->position50 = stream.ReadDword();
     stream.ReadIndex(0xC, 0xC);
-    stream.Read(reinterpret_cast<char *>(self) + 0x54, 0xC);
+    stream.Read(self->target, 0xC);
     stream.ReadDwordExpect(kTagFieldsEnd);
 }
 
-void CC_STDCALL S4R_TaskForceFields_Save(void *self, io::stream::CMemStream &stream)
+void CC_STDCALL S4R_TaskForceFields_Save(game::ai::taskforce::CAITaskForceEx *self, io::stream::CMemStream &stream)
 {
     stream.WriteTag(kTagFieldsBegin);
     stream << 1;
     S4R_CAITaskForceBase_Save(self, stream);
     stream.WriteTag(kTagFieldsBase);
-    stream << *reinterpret_cast<uint32_t *>(reinterpret_cast<char *>(self) + 0x50);
+    stream << static_cast<uint32_t>(self->position50);
     stream << 0xC;
-    stream.WriteBytes(reinterpret_cast<char *>(self) + 0x54, 0xC);
+    stream.WriteBytes(self->target, 0xC);
     stream.WriteTag(kTagFieldsEnd);
 }
 
@@ -521,55 +523,51 @@ typedef void (CC_THISCALL *BaseClearChildrenFn)(void *self);
 
 } /* namespace */
 
-void CC_STDCALL S4R_CAITaskForceBase_Load(void *self, io::stream::CMemStream &stream)
+void CC_STDCALL S4R_CAITaskForceBase_Load(game::ai::taskforce::CAITaskForce *self, io::stream::CMemStream &stream)
 {
-    uint8_t *o = reinterpret_cast<uint8_t *>(self);
-
     FieldsVtableSlot<BaseClearChildrenFn>(self, 0x1C)(self);
     stream.ReadDwordExpect(kTagBaseBegin);
     stream.ReadIndex(1, 1);
     stream.ReadDwordExpect(kTagBaseState);
-    o[0x34] = static_cast<uint8_t>(stream.ReadDword());
-    o[0x35] = static_cast<uint8_t>(stream.ReadDword());
-    o[0x36] = static_cast<uint8_t>(stream.ReadDword());
-    o[0x37] = static_cast<uint8_t>(stream.ReadDword());
-    *reinterpret_cast<uint32_t *>(o + 0x38) = stream.ReadDword();
-    *reinterpret_cast<uint32_t *>(o + 0x3C) = stream.ReadDword();
-    *reinterpret_cast<uint32_t *>(o + 0x40) = stream.ReadDword();
-    *reinterpret_cast<uint32_t *>(o + 0x44) = stream.ReadDword();
-    *reinterpret_cast<uint32_t *>(o + 0x48) = stream.ReadDword();
-    *reinterpret_cast<uint32_t *>(o + 0x4C) = stream.ReadDword();
+    self->byte34 = static_cast<uint8_t>(stream.ReadDword());
+    self->byte35 = static_cast<uint8_t>(stream.ReadDword());
+    self->byte36 = static_cast<uint8_t>(stream.ReadDword());
+    self->state = static_cast<uint8_t>(stream.ReadDword());
+    self->flags = stream.ReadDword();
+    self->objectId = stream.ReadDword();
+    self->objectDword = stream.ReadDword();
+    self->flagsStamp = stream.ReadDword();
+    self->stateStamp = stream.ReadDword();
+    self->waitTime = stream.ReadDword();
     stream.ReadDwordExpect(kTagBaseMembers);
     /* signed, as the original (test eax, eax; jle skips the loop for zero and negative counts) */
     int32_t count = static_cast<int32_t>(stream.ReadDword());
     for (int32_t i = 0; i < count; ++i) {
         uint32_t id = stream.ReadDword();
         if (S4R_AIObjectTable_Flag24Or25(id) != 0)
-            S4R_CAITaskForce_AddCandidate(reinterpret_cast<game::ai::taskforce::CAITaskForce *>(self), id, 2);
+            S4R_CAITaskForce_AddCandidate(self, id, 2);
     }
     stream.ReadDwordExpect(kTagBaseEnd);
 }
 
-void CC_STDCALL S4R_CAITaskForceBase_Save(void *self, io::stream::CMemStream &stream)
+void CC_STDCALL S4R_CAITaskForceBase_Save(game::ai::taskforce::CAITaskForce *self, io::stream::CMemStream &stream)
 {
-    uint8_t *o = reinterpret_cast<uint8_t *>(self);
-
     stream.WriteTag(kTagBaseBegin);
     stream << 1;
     stream.WriteTag(kTagBaseState);
-    stream << o[0x34];
-    stream << o[0x35];
-    stream << o[0x36];
-    stream << o[0x37];
-    stream << *reinterpret_cast<uint32_t *>(o + 0x38);
-    stream << *reinterpret_cast<uint32_t *>(o + 0x3C);
-    stream << *reinterpret_cast<uint32_t *>(o + 0x40);
-    stream << *reinterpret_cast<uint32_t *>(o + 0x44);
-    stream << *reinterpret_cast<uint32_t *>(o + 0x48);
-    stream << *reinterpret_cast<uint32_t *>(o + 0x4C);
+    stream << self->byte34;
+    stream << self->byte35;
+    stream << self->byte36;
+    stream << self->state;
+    stream << self->flags;
+    stream << self->objectId;
+    stream << self->objectDword;
+    stream << self->flagsStamp;
+    stream << self->stateStamp;
+    stream << self->waitTime;
     stream.WriteTag(kTagBaseMembers);
-    stream << *reinterpret_cast<uint32_t *>(o + 0x0C);
-    game::ai::taskforce::CAITaskForceMember *member = reinterpret_cast<CAITaskForce *>(self)->childHead;
+    stream << static_cast<uint32_t>(self->childCount);
+    game::ai::taskforce::CAITaskForceMember *member = self->childHead;
     while (member != 0) {
         stream << member->id;
         member = member->next;
@@ -585,27 +583,25 @@ uint32_t CC_THISCALL S4R_CAITaskForce_Slot9(game::ai::taskforce::CAITaskForce *s
 
 /* 0x515C30 (thiscall, no arguments, plain ret): the three target fields of a derived task force (+0x54, +0x58, +0x5C) are
  * set to -1 (no target). Used by the derived slot 8 path (0x516650). */
-void CC_THISCALL S4R_CAITaskForceDerived_ClearTargets_515C30(void *self)
+void CC_THISCALL S4R_CAITaskForceDerived_ClearTargets_515C30(game::ai::taskforce::CAITaskForceEx *self)
 {
-    uint8_t *o = reinterpret_cast<uint8_t *>(self);
     S4R_TestSwitchAI(); /* test builds only (TestSwitches.hpp): S4REBUILD_SELFTEST=aidiff or probe, once */
-    *reinterpret_cast<int32_t *>(o + 0x54) = -1;
-    *reinterpret_cast<int32_t *>(o + 0x58) = -1;
-    *reinterpret_cast<int32_t *>(o + 0x5C) = -1;
+    self->target[0] = -1;
+    self->target[1] = -1;
+    self->target[2] = -1;
 }
 
 /* 0x517720 (thiscall, one stack argument, ret 4): when the child list has a head and the target (+0x54, packed: x low word,
  * y high word) is positive, the first child's id (the word at the head) is placed at the target with the flag (game::ai::PostPlaceEvent, 0x5085F0). */
-void CC_THISCALL S4R_CAITaskForceDerived_PostFlagAtTarget_517720(void *self, uint32_t flag)
+void CC_THISCALL S4R_CAITaskForceDerived_PostFlagAtTarget_517720(game::ai::taskforce::CAITaskForceEx *self, uint32_t flag)
 {
-    uint8_t *o = reinterpret_cast<uint8_t *>(self);
-    uint8_t *head = *reinterpret_cast<uint8_t **>(o + 0x10);
+    game::ai::taskforce::CAITaskForceMember *head = self->childHead;
     if (head == nullptr)
         return;
-    const int32_t target = *reinterpret_cast<int32_t *>(o + 0x54);
+    const int32_t target = self->target[0];
     if (target <= 0)
         return;
-    const uint32_t id = *reinterpret_cast<uint16_t *>(head);
+    const uint32_t id = head->id;
     const uint32_t x = static_cast<uint32_t>(target) & 0xFFFFu;
     const uint32_t y = static_cast<uint32_t>(target >> 16);
     S4R_AIObjectTable_PostPlaceEvent(id, x, y, flag);
@@ -614,7 +610,7 @@ void CC_THISCALL S4R_CAITaskForceDerived_PostFlagAtTarget_517720(void *self, uin
 /* 0x517750 (thiscall, one stack argument, ret 4): the route to a target object (id). -1 when the id is not positive or the head cell value is not
  * positive (0x5177A0). Otherwise the nearest cell of that kind from the target position (0x508D50, ring 15). A target without a
  * packed position gives -1 from 0x508AB0; the search then starts at x 0xFFFF, y -1, which is off the map, so it also returns -1. */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_Route_517750(void *self, int32_t targetId)
+int32_t CC_THISCALL S4R_CAITaskForceDerived_Route_517750(game::ai::taskforce::CAITaskForceEx *self, int32_t targetId)
 {
     if (targetId <= 0)
         return -1;
@@ -630,12 +626,12 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_Route_517750(void *self, int32_t tar
 
 /* 0x5177A0 (thiscall, no arguments, plain ret): the table-B value of the cell of the first child's position; 0 when the child list is
  * empty. The cell is y * stride + x (the stride at 0x7D8948), with the packed position from the object table. */
-uint32_t CC_THISCALL S4R_CAITaskForceDerived_HeadCell_5177A0(void *self)
+uint32_t CC_THISCALL S4R_CAITaskForceDerived_HeadCell_5177A0(game::ai::taskforce::CAITaskForceEx *self)
 {
-    uint8_t *head = *reinterpret_cast<uint8_t **>(reinterpret_cast<uint8_t *>(self) + 0x10);
+    game::ai::taskforce::CAITaskForceMember *head = self->childHead;
     if (head == nullptr)
         return 0;
-    const uint32_t id = *reinterpret_cast<uint16_t *>(head);
+    const uint32_t id = head->id;
     const uint32_t packed = S4R_AIObjectTable_PackedPosition(id);
     const uint32_t x = packed & 0xFFFFu;
     const int32_t y = static_cast<int32_t>(packed) >> 16;
@@ -646,14 +642,13 @@ uint32_t CC_THISCALL S4R_CAITaskForceDerived_HeadCell_5177A0(void *self)
 /* 0x5177D0 (thiscall, no arguments, plain ret): with a positive target count (+0x3C), when the first child's cell value (see 0x5177A0)
  * differs from the cell value of the current position (+0x50, positive), the route to the target (0x517750) is passed to slot 11
  * (SetCurrent). Otherwise nothing happens. */
-void CC_THISCALL S4R_CAITaskForceDerived_SubStep_5177D0(void *self)
+void CC_THISCALL S4R_CAITaskForceDerived_SubStep_5177D0(game::ai::taskforce::CAITaskForceEx *self)
 {
-    uint8_t *o = reinterpret_cast<uint8_t *>(self);
-    const int32_t count = *reinterpret_cast<int32_t *>(o + 0x3C);
+    const int32_t count = static_cast<int32_t>(self->objectId);
     if (count <= 0)
         return;
     const uint32_t headValue = S4R_CAITaskForceDerived_HeadCell_5177A0(self);
-    const int32_t current = *reinterpret_cast<int32_t *>(o + 0x50);
+    const int32_t current = self->position50;
     uint32_t currentValue = 0;
     if (current > 0) {
         const uint32_t cell = static_cast<uint32_t>((current >> 16) * GAME_VAR(int32_t, 0x007D8948) + (current & 0xFFFF));
@@ -663,15 +658,15 @@ void CC_THISCALL S4R_CAITaskForceDerived_SubStep_5177D0(void *self)
         return;
     const int32_t route = S4R_CAITaskForceDerived_Route_517750(self, count);
     /* slot 11 (0x2C): SetCurrent (0x516130) */
-    void **vtable = *reinterpret_cast<void ***>(o);
+    void **vtable = *reinterpret_cast<void ***>(self);
     reinterpret_cast<bool (CC_THISCALL *)(void *, int32_t)>(vtable[11])(self, route);
 }
 
 /* 0x516130 (slot 11, thiscall, one argument, ret 4; returns true): the current position (+0x50) is set to the argument, then the
  * targets are cleared (0x515C30). ScanPath calls slot 11 first with -1. */
-bool CC_THISCALL S4R_CAITaskForceDerived_SetCurrent_516130(void *self, int32_t value)
+bool CC_THISCALL S4R_CAITaskForceDerived_SetCurrent_516130(game::ai::taskforce::CAITaskForceEx *self, int32_t value)
 {
-    *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(self) + 0x50) = value;
+    self->position50 = value;
     S4R_CAITaskForceDerived_ClearTargets_515C30(self);
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     __asm__ __volatile__("" ::: "memory");
@@ -683,15 +678,14 @@ bool CC_THISCALL S4R_CAITaskForceDerived_SetCurrent_516130(void *self, int32_t v
  * negative position returns false. The stride is 0x7D8948 and the cell's flag bit 0 (0x508160) decides: an unflagged cell
  * returns true; a flagged one searches the nearest unflagged cell (0x509370) and, when it lies within 16, stores it as the
  * current position (true); otherwise the current position becomes the target and the result is false. */
-bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(void *self)
+bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(game::ai::taskforce::CAITaskForceEx *self)
 {
-    uint8_t *o = reinterpret_cast<uint8_t *>(self);
-    if ((*reinterpret_cast<uint32_t *>(o + 0x38) & 0x2000) == 0)
+    if ((self->flags & 0x2000) == 0)
         return true;
-    int32_t current = *reinterpret_cast<int32_t *>(o + 0x50);
+    int32_t current = self->position50;
     if (current < 0) {
-        current = *reinterpret_cast<int32_t *>(o + 0x3C);
-        *reinterpret_cast<int32_t *>(o + 0x50) = current;
+        current = static_cast<int32_t>(self->objectId);
+        self->position50 = current;
     }
     if (current < 0)
         return false;
@@ -699,15 +693,15 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(void *self)
     const uint32_t cell = static_cast<uint32_t>(current >> 16) * static_cast<uint32_t>(stride) + (static_cast<uint32_t>(current) & 0xFFFF);
     if (S4R_AIMapCell_FlagBit0(cell) == 0)
         return true;
-    const int32_t target = *reinterpret_cast<int32_t *>(o + 0x3C);
+    const int32_t target = static_cast<int32_t>(self->objectId);
     int32_t y = target >> 16;
     int32_t x = target & 0xFFFF;
     const int32_t dist = S4R_AIMapCell_FindUnflaggedOffset_509370(&x, &y);
     if (dist >= 0 && dist < 16) {
-        *reinterpret_cast<int32_t *>(o + 0x50) = (y << 16) + x;
+        self->position50 = (y << 16) + x;
         return true;
     }
-    *reinterpret_cast<int32_t *>(o + 0x50) = target;
+    self->position50 = target;
     return false;
 }
 
@@ -719,17 +713,16 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ResolveTarget_515FD0(void *self)
  * against the mask word 0x807724[flags & 0xF]: a set bit continues; the first unmasked cell only raises a flag byte; a later
  * unmasked cell with the accumulator above 0x2D stops the walk. Slot 11 is then called with the stopping cell, and the result is
  * true, when the accumulator is positive; otherwise false. The mask word comes from the table, not from the result. */
-bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(void *self)
+bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(game::ai::taskforce::CAITaskForceEx *self)
 {
-    uint8_t *o = reinterpret_cast<uint8_t *>(self);
     using Slot11 = void(CC_THISCALL *)(void *, int32_t);
-    reinterpret_cast<Slot11>((*reinterpret_cast<void ***>(o))[11])(self, -1);
-    uint8_t *member = *reinterpret_cast<uint8_t **>(o + 0x10);
+    reinterpret_cast<Slot11>((*reinterpret_cast<void ***>(self))[11])(self, -1);
+    game::ai::taskforce::CAITaskForceMember *member = self->childHead;
     if (member == nullptr)
         return false;
-    const game::map::MapPosition goal = game::ai::ObjectPackedPosition(*reinterpret_cast<const uint16_t *>(member));
-    const uint32_t start = *reinterpret_cast<const uint32_t *>(o + 0x3C);
-    const uint32_t flags = (*reinterpret_cast<const uint32_t *>(o + 0x38) & 0xFu) | 0xA0u;
+    const game::map::MapPosition goal = game::ai::ObjectPackedPosition(member->id);
+    const uint32_t start = self->objectId;
+    const uint32_t flags = (self->flags & 0xFu) | 0xA0u;
     uint8_t result[0x58];
     if (S4R_AStarTiling_FindPath(start, goal, result, flags) == 0)
         return false;
@@ -768,7 +761,7 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(void *self)
     } while (count > 0);
     if (acc <= 0)
         return false;
-    reinterpret_cast<Slot11>((*reinterpret_cast<void ***>(o))[11])(self, static_cast<int32_t>(cur));
+    reinterpret_cast<Slot11>((*reinterpret_cast<void ***>(self))[11])(self, static_cast<int32_t>(cur));
     return true;
 }
 
@@ -776,11 +769,11 @@ bool CC_THISCALL S4R_CAITaskForceDerived_ScanPath_515C60(void *self)
  * search 0x51CAE0 (original; a2, a3, 15, radius 0x24, mask (1 << flags) >> 1, where flags = +0x38 & 0xF); when that result is
  * not positive it falls back to S4R_AIMapCell_SearchShiftedBit_51D180 (a2, a3, 0x14, flags). Types 5 and 6 use
  * S4R_AIMapCell_SearchTable807724_51D150 (a2, a3, 0x14, flags). Any other type returns -1. */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_KindSearch_517120(void *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
+int32_t CC_THISCALL S4R_CAITaskForceDerived_KindSearch_517120(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
 {
     (void)unused;
     using SearchFn = int32_t(CC_CDECL *)(int32_t, int32_t, int32_t, int32_t, int32_t);
-    const uint32_t flags = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(self) + 0x38) & 0xFu;
+    const uint32_t flags = self->flags & 0xFu;
     if (type == 4) {
         const int32_t mask = static_cast<int32_t>((1u << flags) >> 1);
         const int32_t found = S4R_AIMapCell_Search_51CAE0(a2, a3, 0xF, 0x24, mask);
@@ -797,10 +790,10 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_KindSearch_517120(void *self, int32_
  * S4R_AIMapCell_NearestSameCount_51DA40 (a2, a3, radius 0x14, mask (1 << flags) >> 1, flags = +0x38 & 0xF) into a local pair;
  * when its id is zero the result is -1, otherwise the object's packed position (+0x18). Type 6 uses
  * S4R_AIMapCell_SearchTable807724_51D150 (a2, a3, 0x14, flags). Types 5 and any other type return -1. */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_NearestObject_517650(void *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
+int32_t CC_THISCALL S4R_CAITaskForceDerived_NearestObject_517650(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
 {
     (void)unused;
-    const uint32_t flags = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(self) + 0x38) & 0xFu;
+    const uint32_t flags = self->flags & 0xFu;
     if (type == 4) {
         const int32_t mask = static_cast<int32_t>((1u << flags) >> 1);
         int32_t out[2] = {0, 0};
@@ -821,7 +814,7 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_NearestObject_517650(void *self, int
  * first found is returned packed as (y << 16) + x. None found, or span <= 0, returns -1. Type 5 uses
  * S4R_AIMapCell_SearchTable807724_Radius8_51D0F0 (a2, a3, 0x14, flags); type 6 uses S4R_AIMapCell_SearchShiftedBit_51D180;
  * other types return -1. */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_RandomSpot_517490(void *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
+int32_t CC_THISCALL S4R_CAITaskForceDerived_RandomSpot_517490(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
 {
     (void)unused;
     if (type == 4) {
@@ -838,7 +831,7 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_RandomSpot_517490(void *self, int32_
         }
         return -1;
     }
-    const uint32_t flags = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(self) + 0x38) & 0xFu;
+    const uint32_t flags = self->flags & 0xFu;
     if (type == 5)
         return S4R_AIMapCell_SearchTable807724_Radius8_51D0F0(a2, a3, 0x14, static_cast<int32_t>(flags));
     if (type == 6)
@@ -850,10 +843,10 @@ int32_t CC_THISCALL S4R_CAITaskForceDerived_RandomSpot_517490(void *self, int32_
  * S4R_AIMapCell_SearchTable807724_51D150 (a2, a3, 0x14, flags); type 5 uses S4R_AIMapCell_SearchShiftedBit_51D180. Type 7
  * runs the nearest same-count search 0x51DA40 with the mask at 0x807724 + 4*flags; when it finds nothing the result is -1,
  * otherwise the +0x4C dword of the found object (0x508AB0). Other types return -1. flags = +0x38 & 0xF. */
-int32_t CC_THISCALL S4R_CAITaskForceDerived_TypeSearch_5172B0(void *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
+int32_t CC_THISCALL S4R_CAITaskForceDerived_TypeSearch_5172B0(game::ai::taskforce::CAITaskForceDerived *self, int32_t type, int32_t a2, int32_t a3, int32_t unused)
 {
     (void)unused;
-    const uint32_t flags = *reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(self) + 0x38) & 0xFu;
+    const uint32_t flags = self->flags & 0xFu;
     if (type == 4 || type == 6)
         return S4R_AIMapCell_SearchTable807724_51D150(a2, a3, 0x14, static_cast<int32_t>(flags));
     if (type == 5)
@@ -908,18 +901,17 @@ int32_t CC_CDECL S4R_CAITaskForceDerived_PickFromFour_517000(int32_t idx0, int32
     return S4R_AIWeightedPick_5170A0(values, weights, 4);
 }
 
-/* 0x5171B0 (stdcall, ret 8; vtable slot 0 of the derived task forces): the candidate roll. self = the task force, flags =
- * the second argument. Three gates, each with one draw from the AI generator:
+/* 0x5171B0 (stdcall, ret 8; vtable slot 0 of the derived task forces): the candidate roll (slot 12 of the Viking priests; `this` is not read). counts = the
+ * first stack argument, flags = the second. Three gates, each with one draw from the AI generator:
  *  - flags bit 0x80: a draw r16 = Step() >> 16 must reach the threshold ((0x8072C8 << 16) / 100, computed as the original
  *    does with a 64-bit multiply by 0x51EB851F), otherwise the result is 7;
- *  - self+0x14 (count) must be positive; when it is below 5, a draw must be below count * 13107, otherwise -1;
- *  - self+0xC, when below 10 (signed), takes a draw that clears flags bit 0x20 when the draw is at least c * 0x1999.
+ *  - counts.value[5] (count) must be positive; when it is below 5, a draw must be below count * 13107, otherwise -1;
+ *  - counts.value[3], when below 10 (signed), takes a draw that clears flags bit 0x20 when the draw is at least c * 0x1999.
  * Then flags & 0x70 must be set, or the result is -1. Otherwise the result is S4R_CAITaskForceDerived_PickFromFour_517000
  * with indices 4, 5 and 6, weights from 0x807298, 0x807378, 0x8072A8 and the fourth from 0x807288, and mask = flags. */
-int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(void *self, uint32_t flags)
+int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(const game::ai::taskforce::CAINearbyCounts &counts, uint32_t flags)
 {
     util::CRandom &rng = AIRandom();
-    const uint8_t *tf = static_cast<const uint8_t *>(self);
     uint32_t ebx = flags;
     if (ebx & 0x80u) {
         const uint32_t seed = rng.Step();
@@ -928,7 +920,7 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(void *self, uint32_t flag
         if ((seed >> 16) < (hi >> 5))
             return 7;
     }
-    const int32_t count = *reinterpret_cast<const int32_t *>(tf + 0x14);
+    const int32_t count = counts.value[5];
     if (count <= 0)
         return -1;
     if (count < 5) {
@@ -936,7 +928,7 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(void *self, uint32_t flag
         if ((seed >> 16) >= static_cast<uint32_t>(count) * 13107u)
             return -1;
     }
-    const int32_t c = *reinterpret_cast<const int32_t *>(tf + 0xC);
+    const int32_t c = counts.value[3];
     if (c < 10) {
         const uint32_t seed = rng.Step();
         if ((seed >> 16) >= static_cast<uint32_t>(c) * 0x1999u)
@@ -949,17 +941,16 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_5171B0(void *self, uint32_t flag
         *reinterpret_cast<const int32_t *>(0x008072A8u), *reinterpret_cast<const int32_t *>(0x00807288u), ebx);
 }
 
-/* 0x516F40 (stdcall, ret 8; derived task force vtable slot 15): the candidate roll without the 0x80 gate of 0x5171B0. self =
- * the task force, flags = the second argument. Gates: self+0x14 (count) must be positive, and below 5 a draw must be under
- * count * 13107; self+0xC, when below 10 (signed), takes a draw that clears flags bit 0x10 when the draw is at least c * 0x1999.
+/* 0x516F40 (stdcall, ret 8; slot 12 of the Roman priests): the candidate roll without the 0x80 gate of 0x5171B0. counts =
+ * the first stack argument, flags = the second. Gates: counts.value[5] (count) must be positive, and below 5 a draw must be under
+ * count * 13107; counts.value[3], when below 10 (signed), takes a draw that clears flags bit 0x10 when the draw is at least c * 0x1999.
  * Then flags & 0x70 must be set, or the result is -1. Otherwise the result is S4R_CAITaskForceDerived_PickFromFour_517000 with
  * indices 4, 5 and 6, weights from 0x8072E8, 0x8072D8, 0x807358 and the fourth from 0x8072F8, and mask = flags. */
-int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_516F40(void *self, uint32_t flags)
+int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_516F40(const game::ai::taskforce::CAINearbyCounts &counts, uint32_t flags)
 {
     util::CRandom &rng = AIRandom();
-    const uint8_t *tf = static_cast<const uint8_t *>(self);
     uint32_t mask = flags;
-    const int32_t count = *reinterpret_cast<const int32_t *>(tf + 0x14);
+    const int32_t count = counts.value[5];
     if (count <= 0)
         return -1;
     if (count < 5) {
@@ -967,7 +958,7 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_516F40(void *self, uint32_t flag
         if ((seed >> 16) >= static_cast<uint32_t>(count) * 13107u)
             return -1;
     }
-    const int32_t c = *reinterpret_cast<const int32_t *>(tf + 0xC);
+    const int32_t c = counts.value[3];
     if (c < 10) {
         const uint32_t seed = rng.Step();
         if ((seed >> 16) >= static_cast<uint32_t>(c) * 0x1999u)
@@ -980,18 +971,17 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_516F40(void *self, uint32_t flag
         *reinterpret_cast<const int32_t *>(0x00807358u), *reinterpret_cast<const int32_t *>(0x008072F8u), mask);
 }
 
-/* 0x517380 (stdcall, ret 8; a derived task force virtual function, slot not yet identified): a candidate roll with three
- * gates on self. self+0x14 (count) must be positive; below 5 a draw must be under count * 13107. self+0x10, when below 10
- * (signed), takes a draw that clears flags bit 0x20 when the draw is at least v * 0x1999. self+0xC: at 10 or more nothing;
+/* 0x517380 (stdcall, ret 8; slot 12 of the Maya priests): a candidate roll with three
+ * gates on counts. value[5] (count) must be positive; below 5 a draw must be under count * 13107. value[4], when below 10
+ * (signed), takes a draw that clears flags bit 0x20 when the draw is at least v * 0x1999. value[3]: at 10 or more nothing;
  * below 5 flags bit 0x40 is cleared; from 5 to 9 a draw clears bit 0x40 when it is at least c * 13107 - 65535 (32-bit).
  * Then flags & 0x70 must be set, or the result is -1. Otherwise the result is S4R_CAITaskForceDerived_PickFromFour_517000
  * with indices 4, 5 and 6, weights from 0x807318, 0x807338, 0x807308 and the fourth from 0x807328, and mask = the flags. */
-int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517380(void *self, uint32_t flags)
+int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517380(const game::ai::taskforce::CAINearbyCounts &counts, uint32_t flags)
 {
     util::CRandom &rng = AIRandom();
-    const uint8_t *tf = static_cast<const uint8_t *>(self);
     uint32_t mask = flags;
-    const int32_t count = *reinterpret_cast<const int32_t *>(tf + 0x14);
+    const int32_t count = counts.value[5];
     if (count <= 0)
         return -1;
     if (count < 5) {
@@ -999,13 +989,13 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517380(void *self, uint32_t flag
         if ((seed >> 16) >= static_cast<uint32_t>(count) * 13107u)
             return -1;
     }
-    const int32_t v = *reinterpret_cast<const int32_t *>(tf + 0x10);
+    const int32_t v = counts.value[4];
     if (v < 10) {
         const uint32_t seed = rng.Step();
         if ((seed >> 16) >= static_cast<uint32_t>(v) * 0x1999u)
             mask &= ~0x20u;
     }
-    const int32_t c = *reinterpret_cast<const int32_t *>(tf + 0xC);
+    const int32_t c = counts.value[3];
     if (c < 10) {
         if (c < 5) {
             mask &= ~0x40u;
@@ -1022,17 +1012,16 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517380(void *self, uint32_t flag
         *reinterpret_cast<const int32_t *>(0x00807308u), *reinterpret_cast<const int32_t *>(0x00807328u), mask);
 }
 
-/* 0x517580 (stdcall, ret 8; a derived task force virtual function, slot not yet identified): a candidate roll. self+0x14
- * (count) must be positive; below 5 a draw must be under count * 13107. When self+0x10 equals count, flags bit 0x10 is
+/* 0x517580 (stdcall, ret 8; slot 12 of the Trojan priests): a candidate roll. counts.value[5]
+ * (count) must be positive; below 5 a draw must be under count * 13107. When counts.value[4] equals count, flags bit 0x10 is
  * cleared. When count is below 10, a draw clears flags bit 0x40 when it is at least count * 13107 - 65535 (32-bit).
  * Then flags & 0x70 must be set, or the result is -1. Otherwise the result is S4R_CAITaskForceDerived_PickFromFour_517000
  * with indices 4, 6 and 5, weights from 0x807348, 0x807368, the constant 0 and the fourth from 0x8072B8, and mask = flags. */
-int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517580(void *self, uint32_t flags)
+int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517580(const game::ai::taskforce::CAINearbyCounts &counts, uint32_t flags)
 {
     util::CRandom &rng = AIRandom();
-    const uint8_t *tf = static_cast<const uint8_t *>(self);
     uint32_t mask = flags;
-    const int32_t count = *reinterpret_cast<const int32_t *>(tf + 0x14);
+    const int32_t count = counts.value[5];
     if (count <= 0)
         return -1;
     if (count < 5) {
@@ -1040,7 +1029,7 @@ int32_t CC_STDCALL S4R_CAITaskForceDerived_Pick_517580(void *self, uint32_t flag
         if ((seed >> 16) >= static_cast<uint32_t>(count) * 13107u)
             return -1;
     }
-    const int32_t v = *reinterpret_cast<const int32_t *>(tf + 0x10);
+    const int32_t v = counts.value[4];
     if (count == v)
         mask &= ~0x10u;
     if (count < 10) {

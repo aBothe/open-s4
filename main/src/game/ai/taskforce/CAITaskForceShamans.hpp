@@ -8,13 +8,13 @@
 #define S4R_CAITASKFORCESHAMANS_HPP
 
 #include "msvc6.h"
-#include "game/ai/taskforce/CAITaskForce.hpp"
+#include "game/ai/taskforce/CAITaskForceEx.hpp"
 
 namespace game::ai::taskforce {
 
 #define VTBL_CAITaskForceShamans ((const void *)0x005F766C)
 
-class CAITaskForceShamans : public CAITaskForce {
+class CAITaskForceShamans : public CAITaskForceEx {
 public:
     /* 0x517AB0 (vtable slot 10, thiscall, no arguments, ret 0): byte34 = 8, then byte35 selects a step (see the .cpp). */
     void StepState();

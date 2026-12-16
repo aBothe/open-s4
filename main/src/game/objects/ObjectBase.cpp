@@ -19,7 +19,6 @@
 
 namespace game::simulation {
 
-#define OBJECT_BASE_VTBL ((void *)0x005CBEE0)
 
 /* 0x4724C0 (thiscall, one argument) */
 ObjectBase *ObjectBase::Construct(int id)
@@ -28,13 +27,13 @@ ObjectBase *ObjectBase::Construct(int id)
     this->id = (uint16_t)id;
     kind = ObjectKind::None;
     word0C = 0;
-    field10 = 0;
+    aiMember = nullptr;
     field14 = 0;
     pos = 0;
     field1C = 0xFFFF;
     byte20 = 0;
     health = 0;
-    vtbl = OBJECT_BASE_VTBL;
+    vtbl = Vtable();
     CObjectList::Instance().Register(id, this, true);
     return this;
 }
