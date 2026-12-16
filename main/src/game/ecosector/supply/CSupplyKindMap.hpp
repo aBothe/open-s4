@@ -1,4 +1,4 @@
-/* game/ecosector/CSupplyKindMap.hpp - CSupplyKindMap (name is a guess): the std::map<int, int> that the
+/* game/ecosector/supply/CSupplyKindMap.hpp - CSupplyKindMap (name is a guess): the std::map<int, int> that the
    CBuildingSupplyPriority initializers fill. The object is the map itself: a msvc6::Tree (0x10 bytes) at +0 with nodes of
    0x18 bytes (SupplyKindNode). One shared nil node for this element type (0x779864) with its reference count (0x779860)
    under std::_Lockit. */
@@ -7,10 +7,10 @@
 
 #include "msvc6.h"
 #include "msvc6_map.h"
-#include "game/ecosector/SupplyInsertResult.hpp"
-#include "game/ecosector/SupplyKindNode.hpp"
+#include "game/ecosector/supply/SupplyInsertResult.hpp"
+#include "game/ecosector/supply/SupplyKindNode.hpp"
 
-namespace game::ecosector {
+namespace game::ecosector::supply {
 
 struct CSupplyKindMap {
     msvc6::Tree<SupplyKindNode> map;   /* +0x00: the std::map; map.head (+4) is the header node: head->parent is the root,
@@ -45,15 +45,15 @@ static_assert(offsetof(CSupplyKindMap, map) + offsetof(msvc6::Tree<SupplyKindNod
 
 /* hook entries */
 void CC_FASTCALL S4R_CSupplyKindMap_Destroy(void *self);   /* 0x48C6F0: ret 0, the object in ECX is the only argument */
-game::ecosector::CSupplyKindMap *CC_THISCALL S4R_CSupplyKindMap_Construct(game::ecosector::CSupplyKindMap *self,
+game::ecosector::supply::CSupplyKindMap *CC_THISCALL S4R_CSupplyKindMap_Construct(game::ecosector::supply::CSupplyKindMap *self,
     const uint8_t *alloc, uint32_t multi, const uint8_t *compare);                        /* 0x48CC50 */
-game::ecosector::CSupplyKindMap *CC_THISCALL S4R_CSupplyKindMap_ConstructUnique(game::ecosector::CSupplyKindMap *self,
+game::ecosector::supply::CSupplyKindMap *CC_THISCALL S4R_CSupplyKindMap_ConstructUnique(game::ecosector::supply::CSupplyKindMap *self,
     const uint8_t *alloc, const uint8_t *compare);                                        /* 0x48C520 */
-game::ecosector::SupplyInsertResult<game::ecosector::SupplyKindNode> *CC_THISCALL S4R_CSupplyKindMap_Insert(
-    game::ecosector::CSupplyKindMap *self, game::ecosector::SupplyInsertResult<game::ecosector::SupplyKindNode> *result,
-    const game::ecosector::SupplyKindEntry *entry);                                       /* 0x48CB60 */
-int *CC_THISCALL S4R_CSupplyKindMap_At(game::ecosector::CSupplyKindMap *self, const int *kind);   /* 0x48C5D0 */
-game::ecosector::CSupplyKindMap *CC_THISCALL S4R_CSupplyKindMap_Assign(game::ecosector::CSupplyKindMap *self,
-    const game::ecosector::CSupplyKindMap *source);                                       /* 0x48CC80 */
+game::ecosector::supply::SupplyInsertResult<game::ecosector::supply::SupplyKindNode> *CC_THISCALL S4R_CSupplyKindMap_Insert(
+    game::ecosector::supply::CSupplyKindMap *self, game::ecosector::supply::SupplyInsertResult<game::ecosector::supply::SupplyKindNode> *result,
+    const game::ecosector::supply::SupplyKindEntry *entry);                                       /* 0x48CB60 */
+int *CC_THISCALL S4R_CSupplyKindMap_At(game::ecosector::supply::CSupplyKindMap *self, const int *kind);   /* 0x48C5D0 */
+game::ecosector::supply::CSupplyKindMap *CC_THISCALL S4R_CSupplyKindMap_Assign(game::ecosector::supply::CSupplyKindMap *self,
+    const game::ecosector::supply::CSupplyKindMap *source);                                       /* 0x48CC80 */
 
 #endif

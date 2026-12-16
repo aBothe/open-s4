@@ -91,8 +91,8 @@ helper structs in a `.cpp` file.
 - Batch trims apply this rule to the globals of the folder they work on.
 
 ## Using-directives and includes: include what you use
-- No `using namespace` in any header. Headers spell names with their namespace (`game::ecosector::CBuildingSupplyPriority`).
-  A `using` declaration (`using game::ecosector::CBuildingSupplyPriority;`) is allowed only inside a `.cpp`, at file scope or in
+- No `using namespace` in any header. Headers spell names with their namespace (`game::ecosector::supply::CBuildingSupplyPriority`).
+  A `using` declaration (`using game::ecosector::supply::CBuildingSupplyPriority;`) is allowed only inside a `.cpp`, at file scope or in
   a function.
 - `src\s4.h` is not an umbrella: no `using namespace` lines and no list of every class. It keeps only what almost every
   file needs (the MSVC ABI basics, the common game globals). Trimming it is planned; do not add to it.

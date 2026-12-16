@@ -5,9 +5,9 @@
  *   `Construct` (0x48C9C0, hook): the pair of a key and a copy of a CSupplyKindMap. Boundary: the tree internals of the copy (see `CSupplyKindMap.cpp`).
  */
 #include "s4.h"
-#include "game/ecosector/SupplyKindTableEntry.hpp"
+#include "game/ecosector/supply/SupplyKindTableEntry.hpp"
 
-namespace game::ecosector {
+namespace game::ecosector::supply {
 
 /* 0x48C9C0: the key, then the inlined copy constructor: compare, alloc and multi bytes, a new header, the elements */
 SupplyKindTableEntry *SupplyKindTableEntry::Construct(const int *kindIn, const CSupplyKindMap *source)
@@ -23,9 +23,9 @@ SupplyKindTableEntry *SupplyKindTableEntry::Construct(const int *kindIn, const C
 
 }
 
-game::ecosector::SupplyKindTableEntry *CC_THISCALL S4R_SupplyKindTableEntry_Construct(game::ecosector::SupplyKindTableEntry *self,
+game::ecosector::supply::SupplyKindTableEntry *CC_THISCALL S4R_SupplyKindTableEntry_Construct(game::ecosector::supply::SupplyKindTableEntry *self,
                                                                                       const int *kind,
-                                                                                      const game::ecosector::CSupplyKindMap *source)
+                                                                                      const game::ecosector::supply::CSupplyKindMap *source)
 {
     return self->Construct(kind, source);
 }

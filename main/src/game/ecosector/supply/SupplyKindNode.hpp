@@ -1,11 +1,11 @@
-/* game/ecosector/SupplyKindNode.hpp - SupplyKindNode: a tree node of CSupplyKindMap (0x18 bytes, VC6 _Tree) */
+/* game/ecosector/supply/SupplyKindNode.hpp - SupplyKindNode: a tree node of CSupplyKindMap (0x18 bytes, VC6 _Tree) */
 #ifndef S4R_GAME_ECOSECTOR_SUPPLYKINDNODE_HPP
 #define S4R_GAME_ECOSECTOR_SUPPLYKINDNODE_HPP
 
 #include "msvc6.h"
-#include "game/ecosector/SupplyKindEntry.hpp"
+#include "game/ecosector/supply/SupplyKindEntry.hpp"
 
-namespace game::ecosector {
+namespace game::ecosector::supply {
 
 struct SupplyKindNode {
     SupplyKindNode  *left;     /* +0x00 */

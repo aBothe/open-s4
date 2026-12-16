@@ -1,11 +1,11 @@
-/* game/ecosector/SupplyPriorityVars.hpp - SupplyPriorityVars: the 35 variables of the section BUILDINGSUPPLYPRIORITY, by their
+/* game/ecosector/supply/SupplyPriorityVars.hpp - SupplyPriorityVars: the 35 variables of the section BUILDINGSUPPLYPRIORITY, by their
    key <GOOD>_<BUILDING> (addresses and keys from their static initializers) */
 #ifndef S4R_SUPPLYPRIORITYVARS_HPP
 #define S4R_SUPPLYPRIORITYVARS_HPP
 
-#include "game/ecosector/CSupplyPriorityVar.hpp"
+#include "game/ecosector/supply/CSupplyPriorityVar.hpp"
 
-namespace game::ecosector {
+namespace game::ecosector::supply {
 
 struct SupplyPriorityVars {
     static const CSupplyPriorityVar &BreadCoalmine() { return GAME_VAR(CSupplyPriorityVar, 0x007795B0); }

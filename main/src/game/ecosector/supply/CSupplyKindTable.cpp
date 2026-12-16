@@ -5,10 +5,10 @@
  *   `Insert` (0x48C8C0, hook) and `At` (0x48C370, `operator[]`, hook). Boundary, original: the tree internals 0x48E2B0 (insert at a position), 0x48EB20 (iterator decrement), 0x48D080 (the second copy of insert, called by `At`), 0x48E130 (new header) and 0x48E000 (copy of a CSupplyKindMap).
  */
 #include "s4.h"
-#include "game/ecosector/CSupplyKindTable.hpp"
-#include "game/ecosector/SupplyKindTableNil.hpp"
+#include "game/ecosector/supply/CSupplyKindTable.hpp"
+#include "game/ecosector/supply/SupplyKindTableNil.hpp"
 
-namespace game::ecosector {
+namespace game::ecosector::supply {
 
 namespace {
 
@@ -84,14 +84,14 @@ CSupplyKindMap *CSupplyKindTable::At(const int *kind)
 
 }
 
-game::ecosector::SupplyInsertResult<game::ecosector::SupplyKindTableNode> *CC_THISCALL S4R_CSupplyKindTable_Insert(
-    game::ecosector::CSupplyKindTable *self, game::ecosector::SupplyInsertResult<game::ecosector::SupplyKindTableNode> *result,
-    const game::ecosector::SupplyKindTableEntry *entry)
+game::ecosector::supply::SupplyInsertResult<game::ecosector::supply::SupplyKindTableNode> *CC_THISCALL S4R_CSupplyKindTable_Insert(
+    game::ecosector::supply::CSupplyKindTable *self, game::ecosector::supply::SupplyInsertResult<game::ecosector::supply::SupplyKindTableNode> *result,
+    const game::ecosector::supply::SupplyKindTableEntry *entry)
 {
     return self->Insert(result, entry);
 }
 
-game::ecosector::CSupplyKindMap *CC_THISCALL S4R_CSupplyKindTable_At(game::ecosector::CSupplyKindTable *self, const int *kind)
+game::ecosector::supply::CSupplyKindMap *CC_THISCALL S4R_CSupplyKindTable_At(game::ecosector::supply::CSupplyKindTable *self, const int *kind)
 {
     return self->At(kind);
 }

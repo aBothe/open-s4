@@ -9,9 +9,9 @@
 #include "msvc6.h"
 #include "game/CPersistence.hpp"
 #include "game/TribeKind.hpp"
-#include "game/ecosector/CSupplyKindTable.hpp"
+#include "game/ecosector/supply/CSupplyKindTable.hpp"
 
-namespace game::ecosector {
+namespace game::ecosector::supply {
 
 #define VTBL_CBuildingSupplyPriority ((const void *)0x005D68D4)
 
@@ -33,16 +33,16 @@ struct CBuildingSupplyPriority : game::simulation::CPersistence {
 }
 
 /* 0x488090 hook entry: the constructor (thiscall, ret 4); returns this, as the original does in eax */
-game::ecosector::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(game::ecosector::CBuildingSupplyPriority *self,
+game::ecosector::supply::CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(game::ecosector::supply::CBuildingSupplyPriority *self,
                                                                                 game::simulation::TribeKind tribe);
 
 /* the tribe initializers (fastcall: the object in ECX, no other arguments; the original is thiscall with ret 0) */
-void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(game::ecosector::CBuildingSupplyPriority *self);  /* 0x4892A0 */
-void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(game::ecosector::CBuildingSupplyPriority *self);  /* 0x489970 */
-void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(game::ecosector::CBuildingSupplyPriority *self);  /* 0x48A290 */
-void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(game::ecosector::CBuildingSupplyPriority *self);  /* 0x48AAF0 */
+void CC_FASTCALL S4R_CBuildingSupplyPriority_InitRomans(game::ecosector::supply::CBuildingSupplyPriority *self);  /* 0x4892A0 */
+void CC_FASTCALL S4R_CBuildingSupplyPriority_InitVikings(game::ecosector::supply::CBuildingSupplyPriority *self);  /* 0x489970 */
+void CC_FASTCALL S4R_CBuildingSupplyPriority_InitMayans(game::ecosector::supply::CBuildingSupplyPriority *self);  /* 0x48A290 */
+void CC_FASTCALL S4R_CBuildingSupplyPriority_InitTrojans(game::ecosector::supply::CBuildingSupplyPriority *self);  /* 0x48AAF0 */
 
 /* 0x488B30 hook entry (ret 0: the object in ECX is the only argument) */
-void CC_FASTCALL S4R_CBuildingSupplyPriority_InitCommon(game::ecosector::CBuildingSupplyPriority *self);
+void CC_FASTCALL S4R_CBuildingSupplyPriority_InitCommon(game::ecosector::supply::CBuildingSupplyPriority *self);
 
 #endif

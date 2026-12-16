@@ -1,12 +1,12 @@
-/* game/ecosector/SupplyKindTableEntry.hpp - SupplyKindTableEntry: the element of CSupplyKindTable,
+/* game/ecosector/supply/SupplyKindTableEntry.hpp - SupplyKindTableEntry: the element of CSupplyKindTable,
    a pair<const int, map<int, int>> (name is a guess) */
 #ifndef S4R_GAME_ECOSECTOR_SUPPLYKINDTABLEENTRY_HPP
 #define S4R_GAME_ECOSECTOR_SUPPLYKINDTABLEENTRY_HPP
 
 #include "msvc6.h"
-#include "game/ecosector/CSupplyKindMap.hpp"
+#include "game/ecosector/supply/CSupplyKindMap.hpp"
 
-namespace game::ecosector {
+namespace game::ecosector::supply {
 
 struct SupplyKindTableEntry {
     int            kind;         /* +0x00: the key, compared signed */
@@ -22,8 +22,8 @@ static_assert(offsetof(SupplyKindTableEntry, priorities) == 0x04, "SupplyKindTab
 }
 
 /* 0x48C9C0 hook entry */
-game::ecosector::SupplyKindTableEntry *CC_THISCALL S4R_SupplyKindTableEntry_Construct(game::ecosector::SupplyKindTableEntry *self,
+game::ecosector::supply::SupplyKindTableEntry *CC_THISCALL S4R_SupplyKindTableEntry_Construct(game::ecosector::supply::SupplyKindTableEntry *self,
                                                                                       const int *kind,
-                                                                                      const game::ecosector::CSupplyKindMap *source);
+                                                                                      const game::ecosector::supply::CSupplyKindMap *source);
 
 #endif

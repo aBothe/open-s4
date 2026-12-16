@@ -23,7 +23,7 @@
 #include "s4.h"
 #include "game/ecosector/CEcoSector_Ctor.hpp"
 #include "game/ecosector/CEcoSectorManager.hpp"
-#include "game/ecosector/CBuildingSupplyPriority.hpp"
+#include "game/ecosector/supply/CBuildingSupplyPriority.hpp"
 #include "game/ecosector/CGoodTransportPriority.hpp"
 #include "game/TribeKind.hpp"
 #include "msvc6_deque.h"
@@ -254,7 +254,7 @@ void *CC_THISCALL S4R_CEcoSector_Ctor(void *self, uint8_t kindByte, uint32_t fla
      * table's kind. +0x230 is not a separate field: it is sub+4 of the +0x22C object (0x22C + 4), which the
      * destructor hands to 0x49E120 (CEcoSector_Dtor.cpp). */
     uint32_t kind = KindOf(kindByte);
-    S4R_CBuildingSupplyPriority_Construct(reinterpret_cast<game::ecosector::CBuildingSupplyPriority *>(s->sub22C), static_cast<game::simulation::TribeKind>(kind));         /* 0x49767C: call 0x488090 */
+    S4R_CBuildingSupplyPriority_Construct(reinterpret_cast<game::ecosector::supply::CBuildingSupplyPriority *>(s->sub22C), static_cast<game::simulation::TribeKind>(kind));         /* 0x49767C: call 0x488090 */
     kind = KindOf(kindByte);                                 /* 0x497681: mov edi,[edi], read again */
     S4R_CGoodTransportPriority_Ctor(reinterpret_cast<game::ecosector::CGoodTransportPriority *>(s->sub240), static_cast<game::simulation::TribeKind>(kind));          /* 0x49768F: call 0x4A5A60 */
 

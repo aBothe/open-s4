@@ -11,10 +11,10 @@
  */
 #include "s4.h"
 #include "util/GameHeap.hpp"
-#include "game/ecosector/CSupplyKindMap.hpp"
-#include "game/ecosector/SupplyKindMapNil.hpp"
+#include "game/ecosector/supply/CSupplyKindMap.hpp"
+#include "game/ecosector/supply/SupplyKindMapNil.hpp"
 
-namespace game::ecosector {
+namespace game::ecosector::supply {
 
 namespace {
 
@@ -216,10 +216,10 @@ void CSupplyKindMap::Destroy()
 
 }
 
-using game::ecosector::CSupplyKindMap;
-using game::ecosector::SupplyInsertResult;
-using game::ecosector::SupplyKindEntry;
-using game::ecosector::SupplyKindNode;
+using game::ecosector::supply::CSupplyKindMap;
+using game::ecosector::supply::SupplyInsertResult;
+using game::ecosector::supply::SupplyKindEntry;
+using game::ecosector::supply::SupplyKindNode;
 
 void CC_FASTCALL S4R_CSupplyKindMap_Destroy(void *self)
 {

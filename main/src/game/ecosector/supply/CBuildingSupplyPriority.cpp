@@ -13,13 +13,13 @@
  */
 #include "s4.h"
 #include "game/BuildingKind.hpp"
-#include "game/ecosector/CBuildingSupplyPriority.hpp"
-#include "game/ecosector/SupplyKindEntry.hpp"
-#include "game/ecosector/SupplyKindTableEntry.hpp"
-#include "game/ecosector/SupplyPriority.hpp"
-#include "game/ecosector/SupplyPriorityVars.hpp"
+#include "game/ecosector/supply/CBuildingSupplyPriority.hpp"
+#include "game/ecosector/supply/SupplyKindEntry.hpp"
+#include "game/ecosector/supply/SupplyKindTableEntry.hpp"
+#include "game/ecosector/supply/SupplyPriority.hpp"
+#include "game/ecosector/supply/SupplyPriorityVars.hpp"
 
-namespace game::ecosector {
+namespace game::ecosector::supply {
 
 namespace {
 
@@ -376,7 +376,7 @@ void CBuildingSupplyPriority::Construct(game::simulation::TribeKind tribe)
 
 }
 
-using game::ecosector::CBuildingSupplyPriority;
+using game::ecosector::supply::CBuildingSupplyPriority;
 
 /* hook entries */
 CBuildingSupplyPriority *CC_THISCALL S4R_CBuildingSupplyPriority_Construct(CBuildingSupplyPriority *self, game::simulation::TribeKind tribe)
