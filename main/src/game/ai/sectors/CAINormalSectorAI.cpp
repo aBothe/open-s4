@@ -94,6 +94,12 @@ void CAINormalSectorAI::Save(io::stream::CMemStream &stream)
     stream.WriteTag(kTagEnd);
 }
 
+/* 0x512CC0 (slot 9): mov al, 1; ret: returns true */
+bool CAINormalSectorAI::Slot9()
+{
+    return true;
+}
+
 } /* namespace game::ai::sectors */
 
 /* 0x512E80: thunk to CAINormalSectorAI::Load */
@@ -106,4 +112,10 @@ void CC_STDCALL S4R_CAINormalSectorAI_Load(CAINormalSectorAI *self, io::stream::
 void CC_STDCALL S4R_CAINormalSectorAI_Save(CAINormalSectorAI *self, io::stream::CMemStream *stream)
 {
     self->Save(*stream);
+}
+
+/* 0x512CC0 (slot 9): thunk to CAINormalSectorAI::Slot9 (thiscall, ret 0) */
+bool CC_THISCALL S4R_CAINormalSectorAI_Slot9(CAINormalSectorAI *self)
+{
+    return self->Slot9();
 }

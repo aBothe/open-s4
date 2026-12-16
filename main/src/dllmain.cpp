@@ -2757,6 +2757,7 @@ static const hooks::Hook kHooks[] = {
     /* CAINormalSectorAI: Load (slot 5) and Save (slot 6); the sub-objects' and the other slots' code stays original */
     {0x00512E80, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAINormalSectorAI_Load, "sectors::CAINormalSectorAI::Load (slot 5)"},
     {0x00513070, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CAINormalSectorAI_Save, "sectors::CAINormalSectorAI::Save (slot 6)"},
+    {0x00512CC0, {0xB0, 0x01, 0xC3, 0x90, 0x90}, (void *)S4R_CAINormalSectorAI_Slot9, "sectors::CAINormalSectorAI::Slot9 (0x512CC0)"},
     /* CAIDarkTribeSectorAI: Load (slot 5) and Save (slot 6); the sub-objects' and the other slots' code stays original */
     {0x00511A90, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CAIDarkTribeSectorAI_Slot1, "sectors::CAIDarkTribeSectorAI::Slot1 (slot 1)"},
     {0x00510410, {0x8B, 0x4C, 0x24, 0x04, 0x85}, (void *)S4R_CAIDarkTribeSectorAI_Slot0, "sectors::CAIDarkTribeSectorAI::Slot0 (0x510410)"},

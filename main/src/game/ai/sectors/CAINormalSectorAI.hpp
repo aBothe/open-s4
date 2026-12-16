@@ -2,8 +2,8 @@
    CAISectorAI Load and Save (0x5101D0 and 0x510270) on the same object, which lays out the object up to +0x108, and then load
    or save twenty-five embedded sub-objects at offsets from +0x108 to +0xD28. Rebuilt: Load (slot 5, 0x512E80) and Save (slot 6,
    0x513070), both stdcall with the object and the stream (ret 8). The other slots stay original: 0 (0x510410), 1 (0x513BF0),
-   2 (0x5104C0), 3 (0x5104E0), 4 (the deleting destructor 0x512CD0), 7 (0x5134A0), 8 (0x513DE0), 9 (0x512CC0, returns true) and
-   10 (0x5136E0). The sub-objects' own code stays original. The inheritance is inferred from the base calls and from the object
+   2 (0x5104C0), 3 (0x5104E0), 4 (the deleting destructor 0x512CD0), 7 (0x5134A0), 8 (0x513DE0) and
+   10 (0x5136E0). Slot 9 (0x512CC0, returns true) is rebuilt as a thiscall member with no arguments. The sub-objects' own code stays original. The inheritance is inferred from the base calls and from the object
    layout continuing after the base's block at +0xE8; it is not settled. Namespace game::ai. */
 #ifndef S4R_CAINORMALSECTORAI_HPP
 #define S4R_CAINORMALSECTORAI_HPP
@@ -20,6 +20,7 @@ public:
     /* the logic of the hook entries below (each S4R_ function is a thunk to its member) */
     void Load(io::stream::CMemStream &stream);                                             /* 0x512E80 (slot 5), ret 8 */
     void Save(io::stream::CMemStream &stream);                                             /* 0x513070 (slot 6), ret 8 */
+    bool Slot9();                                                                          /* 0x512CC0 (slot 9), ret 0: returns true */
 
     /* the offsets of the embedded sub-objects (each one's first dword is its vtable pointer): group 1 (Load through vtable
        slot 0, Save through slot 1) and group 2 (Load through slot 3, Save through slot 4) */
@@ -42,5 +43,6 @@ static_assert(offsetof(game::ai::sectors::CAINormalSectorAI, vptr) == 0x00, "CAI
 /* hook entry points (the rebuilt code of CAINormalSectorAI.cpp; stdcall with the object and the stream, ret 8) */
 void CC_STDCALL S4R_CAINormalSectorAI_Load(game::ai::sectors::CAINormalSectorAI *self, io::stream::CMemStream *stream); /* 0x512E80 (slot 5) */
 void CC_STDCALL S4R_CAINormalSectorAI_Save(game::ai::sectors::CAINormalSectorAI *self, io::stream::CMemStream *stream); /* 0x513070 (slot 6) */
+bool CC_THISCALL S4R_CAINormalSectorAI_Slot9(game::ai::sectors::CAINormalSectorAI *self);                                  /* 0x512CC0 (slot 9, ret 0) */
 
 #endif
