@@ -758,3 +758,20 @@ bool CC_THISCALL S4R_CEcoManager_RecordChainHasOwner(const game::ecosector::CEco
 {
     return game::ecosector::CEcoManager::RecordChainHasOwner(entry, recordId);
 }
+
+/* 0x4FBB70 (thiscall, no stack arguments, ret 0). The object is ecx; its vtable slot 0x88 is called with the object pushed as
+   the one stack argument and ecx still the object (the callee is a method of the object). The result selects a value by a
+   jump table: 3 gives 0, and every other result (0, 1, 2, 4, or above 4) gives 1. */
+int32_t CEcoManager::ObjectKindIsNotThree(void *object)
+{
+    void *vptr = *reinterpret_cast<void *const *>(object);
+    void *const slot = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x88);
+    const uint32_t kind = static_cast<uint32_t>(
+        reinterpret_cast<int32_t (CC_THISCALL *)(void *, void *)>(slot)(object, object));
+    return kind == 3u ? 0 : 1;
+}
+
+int32_t CC_THISCALL S4R_CEcoManager_ObjectKindIsNotThree(void *object)
+{
+    return game::ecosector::CEcoManager::ObjectKindIsNotThree(object);
+}

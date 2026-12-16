@@ -97,6 +97,7 @@ public:
     static const uint32_t kRecordChainEndFlag = 0x08000000; /* bit in the first dword of a record: the walk stops there with false */
     static const uint32_t kRecordChainNextOffset = 0x0E;   /* word at +0x0E of a record: the id of the next record (0 ends the walk) */
     static bool RecordChainHasOwner(const game::ecosector::CEcoEntry *entry, uint32_t recordId); /* 0x4FBAD0 (the entry is ecx and the id is the stack argument, ret 4; this is not used) */
+    static int32_t ObjectKindIsNotThree(void *object); /* 0x4FBB70 (thiscall: the object is ecx, no stack arguments, ret 0; returns 0 when the object's vtable slot 0x88 returns 3, else 1) */
 };
 }
 
@@ -131,5 +132,6 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot64(game::ecosector::CEcoManager *self, v
 void CC_THISCALL S4R_CEcoManager_DtorBody(game::ecosector::CEcoManager *self); /* 0x4F76C0 (the destructor body, ret 0) */
 int32_t CC_THISCALL S4R_CEcoManager_Slot8(game::ecosector::CEcoManager *self, game::ecosector::CEcoManager *manager, uint32_t mode, uint32_t player, game::ecosector::CEcoRecordList *records); /* 0x4F7CB0 (slot 8, ret 0x10) */
 bool CC_THISCALL S4R_CEcoManager_RecordChainHasOwner(const game::ecosector::CEcoEntry *entry, uint32_t recordId); /* 0x4FBAD0 (thiscall: the entry is ecx, ret 4) */
+int32_t CC_THISCALL S4R_CEcoManager_ObjectKindIsNotThree(void *object); /* 0x4FBB70 (thiscall: the object is ecx, ret 0) */
 
 #endif
