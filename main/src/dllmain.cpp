@@ -1041,6 +1041,8 @@ static const hooks::Hook kHooks[] = {
     {0x0050E900, {0x53, 0x55, 0x56, 0x8B, 0x74}, (void *)S4R_CAIMain_UpdateCellNeighbourhood, "CAIMain::UpdateCellNeighbourhood (0x50E900)"},
     {0x0050E980, {0x8B, 0x44, 0x24, 0x08, 0x8B}, (void *)S4R_CAIMain_UpdateAroundPosition, "CAIMain::UpdateAroundPosition (0x50E980)"},
     {0x0050E280, {0x53, 0x56, 0x57, 0xB9, 0x10}, (void *)S4R_CAIResourceMap_Init, "CAIResourceMap::Init (0x50E280)"},
+    {0x0050E880, {0xC7, 0x05, 0xC0, 0x5E, 0x80}, (void *)S4R_CAIResourceMap_Stop, "CAIResourceMap::Stop (0x50E880)"},
+    {0x0050DFD0, {0x57, 0xB9, 0x10, 0x00, 0x00}, (void *)S4R_CAIResourceMap_SetupConstants, "CAIResourceMap::SetupConstants (0x50DFD0)"},
     {0x00428BE0, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CBuildingLists_HasManakopterHallWithin, "CBuildingLists::HasManakopterHallWithin (0x428BE0)"},
     {0x004BA860, {0xA0, 0xC4, 0xF3, 0x79, 0x00}, (void *)S4R_CStatistic_CopyStartValues, "CStatistic::CopyStartValues"},
     {0x004C66F0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateGame_FillOptions, "CStateGame::FillOptions"},

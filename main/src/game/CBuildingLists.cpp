@@ -18,13 +18,13 @@ int CBuildingLists::FirstObject(int player, int kind)
     return (int)first[player][kind];
 }
 
-/* 0x4261D0 (thiscall, three stack arguments; ret 0xC): the list index (mode 0), the finished count (mode 1) or the sum of both
+/* 0x4261D0 (thiscall, three stack arguments; ret 0xC): the under-construction count (mode 0), the finished count (mode 1) or the sum of both
    counts (mode 2) of the player and kind; 0 for another mode. The player and kind are not checked, as in the original. */
 int32_t CBuildingLists::CountOf(int player, int kind, int mode)
 {
     switch (mode) {
     case 0:
-        return player * kBuildingTypes + kind;
+        return counts[player][kind].underConstruction;
     case 1:
         return counts[player][kind].finished;
     case 2:

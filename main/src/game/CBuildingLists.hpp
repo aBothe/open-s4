@@ -40,8 +40,8 @@ struct CBuildingLists {
 
     int FirstObject(int player, int kind); /* 0x426020 (ret 8) */
 
-    /* 0x4261D0 (thiscall, three stack arguments: the player, the kind, the mode; ret 0xC): mode 0 gives the list index
-       player * kBuildingTypes + kind (no read), mode 1 the finished count of the entry, mode 2 the sum of its two counts;
+    /* 0x4261D0 (thiscall, three stack arguments: the player, the kind, the mode; ret 0xC): mode 0 gives the under-construction
+       count of the entry, mode 1 the finished count, mode 2 the sum of its two counts;
        any other mode gives 0. The counts are the BuildingCount entries of the object. */
     int32_t CountOf(int player, int kind, int mode);
 
