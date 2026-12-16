@@ -142,6 +142,7 @@
 #include "game/objects/CSettler.hpp"
 #include "game/objects/CVehicle.hpp"
 #include "game/objects/CTransportShip.hpp"
+#include "game/objects/CFerryShip.hpp"
 #include "game/objects/CManakopter.hpp"
 #include "game/objects/CCart.hpp"
 #include "game/map/BlockList.hpp"
@@ -1848,6 +1849,7 @@ static const hooks::Hook kHooks[] = {
     {0x0046AAD0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CVehicle_TakeDamage, "game::simulation::CVehicle::TakeDamage (slot 8)"},
     {0x00467D30, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CVehicle_HealthFrame, "game::simulation::CVehicle::HealthFrame"},
     {0x00468E20, {0x56, 0x8B, 0xF1, 0xE8, 0xD8}, (void *)S4R_CTransportShip_StepAndSetFrame, "game::simulation::CTransportShip::StepAndSetFrame (slot 5)"},
+    {0x00466E00, {0x56, 0x8B, 0xF1, 0xE8, 0xF8}, (void *)S4R_CFerryShip_StepAndSetFrame, "game::simulation::CFerryShip::StepAndSetFrame (slot 5)"},
     {0x0046FE90, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CManakopter_TakeDamage, "game::simulation::CManakopter::TakeDamage (slot 8)"},
     {0x00461220, {0x56, 0x8B, 0xF1, 0x8A, 0x86}, (void *)S4R_CCart_TakeDamage, "game::simulation::CCart::TakeDamage (slot 8)"},
     {0x00462140, {0x6A, 0xFF, 0x68, 0x88, 0x3D}, (void *)S4R_CCart_ReleaseGarrison, "game::simulation::CCart::ReleaseGarrison", true},

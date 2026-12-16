@@ -123,7 +123,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CEyeCatcherRole | 5C498C | covered (declared, hooked) | game/roles/buildings/CEyeCatcherRole.hpp | 11 |
 | CFarmBuildingRole | 5C4CA4 | covered (declared, hooked) | game/roles/buildings/CFarmBuildingRole.hpp | 9 |
 | CFerryLoadInfo | 5D7438 | covered (declared, hooked) | game/info/CFerryLoadInfo.hpp | 2 |
-| CFerryShip | 5CA328 | not declared |  | 0 |
+| CFerryShip | 5CA328 | covered (declared, hooked) | game/objects/CFerryShip.hpp | 1 |
 | CFile | 5C1B68 | covered (declared, hooked) | io/CFile.hpp | 10 |
 | CFileEx | 5C1C68 | covered (declared, hooked) | io/CFileEx.hpp | 11 |
 | CFleeRole | 5C7000 | covered (declared, hooked) | game/roles/settlers/CFleeRole.hpp | 14 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 248, declared only 12, not declared 78, of 338 distinct names.
+Totals: covered 249, declared only 12, not declared 77, of 338 distinct names.
