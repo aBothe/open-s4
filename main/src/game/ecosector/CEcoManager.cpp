@@ -404,6 +404,21 @@ bool CEcoManager::Slot60(const void *, int32_t value, uint32_t x, uint32_t y)
     return (kind & 0xF0) == expected;
 }
 
+/* 0x4F9CD0 (slot 49, thiscall, three stack arguments, ret 0xC): false when x or y is not below the map width. Otherwise the cell
+   index y * width + x selects a word of the table at 0x681DFC, which selects the 20-byte record at kRecordChainTable; true when the
+   dword at +4 of the object equals the high word of the record's dword at +4. The object is read, not written */
+bool CEcoManager::Slot49(const void *object, uint32_t x, uint32_t y)
+{
+    const uint32_t width = static_cast<uint32_t>(game::map::Landscape::Get().Size());
+    if (x >= width || y >= width)
+        return false;
+    const uint16_t *words = *reinterpret_cast<const uint16_t *const *>(0x00681DFC);  /* the pointer to the cell words */
+    const uint16_t word = words[y * width + x];
+    const uint32_t record = kRecordChainTable + 20u * word;
+    const uint32_t high = *reinterpret_cast<const uint32_t *>(record + 4) >> 16;
+    return *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + 4) == high;
+}
+
 /* 0x4F8640 (slot 10, stdcall, ret 0x14): the object's vtable slot 0x88 is called as in slot 31 (the vtable pointer as this, the
    object as the stack argument) and its result t indexes two entries: B1 = Index(t, arg2) and B2 = Index(t, arg4), where Index
    is the thiscall 0x4F7130 on the singleton that 0x4F70D0 returns. The singleton is fetched before each lookup, as the original
@@ -728,6 +743,11 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot61(CEcoManager *, const void *object, i
 bool CC_THISCALL S4R_CEcoManager_Slot60(CEcoManager *, const void *object, int32_t value, uint32_t x, uint32_t y)
 {
     return CEcoManager::Slot60(object, value, x, y);
+}
+
+bool CC_THISCALL S4R_CEcoManager_Slot49(CEcoManager *, const void *object, uint32_t x, uint32_t y)
+{
+    return CEcoManager::Slot49(object, x, y);
 }
 
 bool CC_THISCALL S4R_CEcoManager_Slot10(CEcoManager *, void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2)
