@@ -1,6 +1,6 @@
 /**
  * @file CEcoManager.cpp
- * @brief CEcoManager (namespace game::ecosector): the vtable slots 0, 31 to 35 and 73 to 75 that do not use the object.
+ * @brief CEcoManager (namespace game::ecosector): the vtable slots 0, 3, 31 to 35 and 73 to 75 that do not use `this`.
  */
 
 /*
@@ -24,6 +24,45 @@ const uint32_t kLookupTable48 = 0x007D19B4;
 const uint32_t kLookupTable848Slot31 = 0x0068D19C;
 const uint32_t kLookupTable848Slot35 = 0x0068D194;
 
+}
+
+/* 0x4F77B0 (slot 3, ret 8): the object is the first stack argument, the player the second (ecx is not used). If the player's
+   flag is clear, the object's slot 4 is called (stdcall: object, player) and the state is set up (the flag, two bytes and a
+   dword cleared). Then the helper 0x4FAEF0 (thiscall on the object: the player and the address of the player's dword) returns
+   r: 2 is returned as it is; 1 calls the object's slot 4 and returns 1; otherwise the helper 0x4FE450 (thiscall on the
+   player's dword, argument 0x40) decides: non-zero clears the flag and returns 0, zero calls the slot 4 and returns 1. */
+uint32_t CEcoManager::Slot3(void *object, uint32_t player)
+{
+    uint8_t *const base = static_cast<uint8_t *>(object);
+    void *const vptr = *reinterpret_cast<void *const *>(object);
+    void *const slot4 = *reinterpret_cast<void *const *>(static_cast<const uint8_t *>(vptr) + 0x10);
+    const auto callSlot4 = [&]() {
+        reinterpret_cast<void (CC_STDCALL *)(void *, uint32_t)>(slot4)(object, player);
+    };
+    if (base[kActiveFlag + player] == 0) {
+        callSlot4();
+        base[kActiveFlag + player] = 1;
+        base[kClearedByte2A8 + player] = 0;
+        base[kClearedByte202 + player] = 0;
+        base[kClearedByte1AF + player] = 0;
+        *reinterpret_cast<uint32_t *>(base + kClearedDword3F68C + player * 4u) = 0;
+    }
+    uint32_t *const playerDword = reinterpret_cast<uint32_t *>(base + kDwordTable10 + player * 4u);
+    const uint32_t r = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t, uint32_t *)>(0x004FAEF0)(object, player, playerDword);
+    if (r == 2)
+        return 2;
+    if (r == 1) {
+        callSlot4();
+        return 1;
+    }
+    const uint32_t check = reinterpret_cast<uint32_t (CC_THISCALL *)(void *, uint32_t)>(0x004FE450)(
+        reinterpret_cast<void *>(static_cast<uintptr_t>(*playerDword)), 0x40u);
+    if (check != 0) {
+        base[kActiveFlag + player] = 0;
+        return 0;
+    }
+    callSlot4();
+    return 1;
 }
 
 /* 0x4F7790 (slot 0): mov eax, 2; ret 4 */
@@ -116,6 +155,13 @@ int32_t CC_THISCALL S4R_CEcoManager_Slot31(CEcoManager *, const void *object, ui
 int32_t CC_THISCALL S4R_CEcoManager_Slot35(CEcoManager *, const void *object, uint32_t offset)
 {
     return CEcoManager::Lookup83(object, offset, kLookupTable848Slot35);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot3(CEcoManager *, void *object, uint32_t player)
+{
+    const uint32_t r = CEcoManager::Slot3(object, player);
+    __asm__ __volatile__("" ::: "memory");   /* keeps the ret 8 here (no tail jump to Slot3) */
+    return r;
 }
 
 int32_t CC_THISCALL S4R_CEcoManager_Slot33(CEcoManager *, const game::ecosector::CEcoEntry *entry)
