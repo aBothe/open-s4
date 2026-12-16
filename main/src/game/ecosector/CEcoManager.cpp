@@ -415,6 +415,16 @@ uint32_t CEcoManager::Slot37(const void *record, uint32_t argument)
     return ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x0049C2C0)(entry, argument);
 }
 
+/* 0x4F91E0 (slot 38, thiscall, two stack arguments: a record whose dword at +4 is an index, and an argument; ret 8): the
+   same shape as slot 36, with the callee 0x49A900 (thiscall, one stack argument, ret 4). Called by address: the entry's type
+   is not named yet */
+uint32_t CEcoManager::Slot38(const void *record, uint32_t argument)
+{
+    const uint32_t index = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(record) + kRecordIndexOffset);
+    void *const entry = reinterpret_cast<void *const *>(kEntryPointerTable)[index];
+    return ((uint32_t(CC_THISCALL *)(void *, uint32_t))0x0049A900)(entry, argument);
+}
+
 /* 0x4F91A0 (slot 36, thiscall, two stack arguments: a record whose dword at +4 is an index, and an argument; ret 8): the
    callee 0x49A960 (thiscall, one stack argument, ret 4) on the entry at that index in kEntryPointerTable, with the argument
    pushed; the callee's result is returned. Called by address: the entry's type is not named yet */
@@ -915,6 +925,11 @@ uint32_t CC_THISCALL S4R_CEcoManager_Slot61(CEcoManager *, const void *object, i
 uint32_t CC_THISCALL S4R_CEcoManager_Slot37(CEcoManager *, const void *record, uint32_t argument)
 {
     return CEcoManager::Slot37(record, argument);
+}
+
+uint32_t CC_THISCALL S4R_CEcoManager_Slot38(CEcoManager *, const void *record, uint32_t argument)
+{
+    return CEcoManager::Slot38(record, argument);
 }
 
 uint32_t CC_THISCALL S4R_CEcoManager_Slot36(CEcoManager *, const void *record, uint32_t argument)

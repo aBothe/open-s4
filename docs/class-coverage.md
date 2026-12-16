@@ -108,7 +108,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CDiggerRole | 5C6BBC | covered (declared, hooked) | game/roles/settlers/CDiggerRole.hpp | 12 |
 | CDonkeyRole | 5C6D18 | covered (declared, hooked) | game/roles/settlers/CDonkeyRole.hpp | 8 |
 | CDoorRole | 5C6EA4 | covered (declared, hooked) | game/roles/settlers/CDoorRole.hpp | 14 |
-| CEcoManager | 5F5264 | covered (declared, hooked) | game/ecosector/CEcoManager.hpp | 57 |
+| CEcoManager | 5F5264 | covered (declared, hooked) | game/ecosector/CEcoManager.hpp | 58 |
 | CEconomyGameInfo | 5D7498 | covered (declared, hooked) | game/info/CEconomyGameInfo.hpp | 2 |
 | CEcoSector | 5D6BBC | covered (declared, hooked) | game/ecosector/CEcoSector.hpp | 6 |
 | CEffects | 5D6F60 | not declared |  | 0 |
