@@ -57,6 +57,29 @@ void CEcoListItem::CopyConstruct(CEcoListItem *dst, const CEcoListItem *src)
     dst->bytesStorageEnd = bout;
 }
 
+/* The two vector assignments take the vector header as this (the header's begin is 4 bytes in) and the source header as one
+   stack argument; both are still original, so they are called by address with the same convention. */
+CEcoListItem &CEcoListItem::Assign(const CEcoListItem &src)
+{
+    key = src.key;
+    ((void (CC_THISCALL *)(void *, const void *))0x004FD590)(reinterpret_cast<uint8_t *>(this) + 4, reinterpret_cast<const uint8_t *>(&src) + 4);
+    ((void (CC_THISCALL *)(void *, const void *))0x004FD720)(reinterpret_cast<uint8_t *>(this) + 0x14, reinterpret_cast<const uint8_t *>(&src) + 0x14);
+    return *this;
+}
+
+/* 0x4F7AF0: the byte vector is freed first, then the dword vector; both headers are zeroed. */
+void CEcoListItem::ReleaseVectors()
+{
+    ((void (CC_CDECL *)(void *))0x005AFEF6)(bytes);
+    bytes = 0;
+    bytesEnd = 0;
+    bytesStorageEnd = 0;
+    ((void (CC_CDECL *)(void *))0x005AFEF6)(ids);
+    ids = 0;
+    idsEnd = 0;
+    idsStorageEnd = 0;
+}
+
 } /* namespace game::ecosector */
 
 void CC_CDECL S4R_CEcoListItem_CopyConstruct(game::ecosector::CEcoListItem *dst, const game::ecosector::CEcoListItem *src)

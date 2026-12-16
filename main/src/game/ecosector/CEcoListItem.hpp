@@ -13,6 +13,11 @@ struct CEcoListItem {
     static void CopyConstruct(CEcoListItem *dst, const CEcoListItem *src); /* 0x4FD3C0 (cdecl, two arguments, ret 0): copies src into dst,
         which must be raw storage; both vectors get fresh allocations of their source size, and the copy is skipped when dst is null.
         The original is an element copy with an SEH frame, which is dropped here. */
+    CEcoListItem &Assign(const CEcoListItem &src); /* the assignment the insert uses on live elements (no address): copies the word key,
+        then assigns the dword vector (0x4FD590) and the byte vector (0x4FD720), both still original and called by address.
+        The flag and the tag byte are not copied, as in the original. */
+    void ReleaseVectors();                         /* the element destructor body of 0x4F7AF0 (not hooked, called only by the insert):
+        frees the byte vector and then the dword vector, and zeroes both headers. */
 
     uint16_t key;              /* +0x00: not known, copied as a word */
     uint8_t  pad02[2];         /* +0x02: padding, not copied by the original */

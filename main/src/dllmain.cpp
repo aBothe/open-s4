@@ -56,6 +56,7 @@
 #include "game/ecosector/CEcoRecord.hpp"
 #include "game/ecosector/CEcoRecordList.hpp"
 #include "game/ecosector/CEcoListItem.hpp"
+#include "game/ecosector/CEcoListItemList.hpp"
 #include "game/ecosector/CEcoPairList.hpp"
 #include "game/ecosector/CEcoFlaggedPairList.hpp"
 #include "game/CGameStateHandler.hpp"
@@ -2804,6 +2805,7 @@ static const hooks::Hook kHooks[] = {
     {0x004FDEE0, {0x56, 0x8B, 0xF1, 0xE8, 0x98}, (void *)S4R_CEcoTreeNode_Child, "game::ecosector::CEcoTreeNode::Child (0x4FDEE0)"},
     {0x004FD4B0, {0x6A, 0xFF, 0x68, 0xF1, 0xA1}, (void *)S4R_CEcoRecord_CopyFrom, "game::ecosector::CEcoRecord::CopyFrom (0x4FD4B0)"},
     {0x004FD3C0, {0x6A, 0xFF, 0x68, 0xCC, 0xA1}, (void *)S4R_CEcoListItem_CopyConstruct, "game::ecosector::CEcoListItem::CopyConstruct (0x4FD3C0)"},
+    {0x004FC4A0, {0x83, 0xEC, 0x0C, 0x8B, 0x51}, (void *)S4R_CEcoListItemList_Insert, "game::ecosector::CEcoListItemList::Insert (0x4FC4A0)"},
     {0x004F8510, {0x51, 0x56, 0x8B, 0xF1, 0x8B}, (void *)S4R_CEcoRecord_ClearItems, "game::ecosector::CEcoRecord::ClearItems (0x4F8510)"},
     {0x004FCB30, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CEcoRecord_Assign, "game::ecosector::CEcoRecord::Assign (0x4FCB30)"},
     {0x004FBD40, {0x8B, 0x4C, 0x24, 0x04, 0x56}, (void *)S4R_CEcoRecord_CopyReusingItems, "game::ecosector::CEcoRecord::CopyReusingItems (0x4FBD40)"},
