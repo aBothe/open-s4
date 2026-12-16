@@ -419,6 +419,34 @@ bool CEcoManager::Slot49(const void *object, uint32_t x, uint32_t y)
     return *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + 4) == high;
 }
 
+/* 0x4F9D30 (slot 50, thiscall, three stack arguments, ret 0xC): false when x or y is 0x40 or more. Otherwise the word of the cell
+   (kCellEntryWords, four bytes per cell at (y << 6) + x) is a record id: false when RecordChainHasOwner(id) on the object is
+   false. Else the chain is walked from that id: a record whose first dword has kRecordChainEndFlag set gives true; a record whose
+   dword at +4 (shifted right 16) differs from the object's dword at +4 gives true; otherwise the walk goes on with the word at
+   +0x0E, and an id of 0 gives false. The object is read, not written. Not the same walk as RecordChainHasOwner, which returns
+   the opposite results for these two tests. */
+bool CEcoManager::Slot50(const void *object, uint32_t x, uint32_t y)
+{
+    if (x >= 0x40u || y >= 0x40u)
+        return false;
+    const uint16_t first = *reinterpret_cast<const uint16_t *>(kCellEntryWords + 4u * ((y << 6) + x));
+    if (!reinterpret_cast<const CEcoManager *>(object)->RecordChainHasOwner(first))
+        return false;
+    const uint8_t *table = reinterpret_cast<const uint8_t *>(static_cast<uintptr_t>(kRecordChainTable));
+    const uint32_t ownerField = *reinterpret_cast<const uint32_t *>(static_cast<const uint8_t *>(object) + kIndexField);
+    uint32_t id = first;
+    for (;;) {
+        const uint8_t *record = table + id * kRecordChainStride;
+        if ((*reinterpret_cast<const uint32_t *>(record) & kRecordChainEndFlag) != 0)
+            return true;
+        if ((*reinterpret_cast<const uint32_t *>(record + 4) >> 16) != ownerField)
+            return true;
+        id = *reinterpret_cast<const uint16_t *>(record + kRecordChainNextOffset);
+        if (id == 0)
+            return false;
+    }
+}
+
 /* 0x4F8640 (slot 10, stdcall, ret 0x14): the object's vtable slot 0x88 is called as in slot 31 (the vtable pointer as this, the
    object as the stack argument) and its result t indexes two entries: B1 = Index(t, arg2) and B2 = Index(t, arg4), where Index
    is the thiscall 0x4F7130 on the singleton that 0x4F70D0 returns. The singleton is fetched before each lookup, as the original
@@ -748,6 +776,11 @@ bool CC_THISCALL S4R_CEcoManager_Slot60(CEcoManager *, const void *object, int32
 bool CC_THISCALL S4R_CEcoManager_Slot49(CEcoManager *, const void *object, uint32_t x, uint32_t y)
 {
     return CEcoManager::Slot49(object, x, y);
+}
+
+bool CC_THISCALL S4R_CEcoManager_Slot50(CEcoManager *, const void *object, uint32_t x, uint32_t y)
+{
+    return CEcoManager::Slot50(object, x, y);
 }
 
 bool CC_THISCALL S4R_CEcoManager_Slot10(CEcoManager *, void *object, uint32_t arg2, uint32_t pos1, uint32_t arg4, uint32_t pos2)
