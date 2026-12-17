@@ -317,3 +317,56 @@ bool CC_THISCALL S4R_CSimpleNet_PollNodes(game::net::CSimpleNet *self)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x57FB00 (vtable slot 6), see CSimpleNet.hpp */
+#define S4R_SIMPLENET_FD_COUNT (*reinterpret_cast<uint32_t *>(0x00A32480))  /* fd_set.fd_count */
+#define S4R_SIMPLENET_FD_ITEMS (reinterpret_cast<uint32_t *>(0x00A32484))   /* fd_set.fd_array */
+#define S4R_WINSOCK_select ((int (CC_STDCALL *)(int, void *, void *, void *, void *))IAT_PTR(0x00A3244C))
+#define S4R_SIMPLENET_WSAGetLastError ((int (CC_STDCALL *)(void))IAT_PTR(0x00A31C20))
+#define S4R_MSVCRT_sprintf ((int (CC_CDECL *)(char *, const char *, ...))IAT_PTR(0x005C1780))
+
+bool CSimpleNet::SelectSockets(int which)
+{
+    uint8_t *const self = reinterpret_cast<uint8_t *>(this);
+    S4R_WINMM_timeGetTime();   /* called by the original, result unused */
+
+    S4R_SIMPLENET_FD_COUNT = 0;
+    if (which == -1) {
+        const int n = *reinterpret_cast<int *>(self + 0xE0);
+        uint32_t *const list = reinterpret_cast<uint32_t *>(self + 0xE4);
+        for (int i = 0; i < n; ++i) {
+            const uint32_t socket = list[i];
+            uint32_t k = 0;
+            while (k < S4R_SIMPLENET_FD_COUNT && S4R_SIMPLENET_FD_ITEMS[k] != socket) {
+                ++k;
+            }
+            if (k == S4R_SIMPLENET_FD_COUNT && S4R_SIMPLENET_FD_COUNT < 0x40) {
+                S4R_SIMPLENET_FD_ITEMS[k] = socket;
+                S4R_SIMPLENET_FD_COUNT += 1;
+            }
+        }
+    } else {
+        S4R_SIMPLENET_FD_ITEMS[0] = reinterpret_cast<uint32_t *>(self + 0xE4)[which];
+        S4R_SIMPLENET_FD_COUNT = 1;
+    }
+
+    /* struct timeval { 0, 0 }: a zero timeout */
+    int timeout[2] = {0, 0};
+    const int result = S4R_WINSOCK_select(0, reinterpret_cast<void *>(0x00A32480), 0, 0, timeout);
+    if (result == -1) {
+        char *const buf = reinterpret_cast<char *>(self + 0x1A0);
+        const int error = S4R_SIMPLENET_WSAGetLastError();
+        S4R_MSVCRT_sprintf(buf, reinterpret_cast<const char *>(0x006651F0), error);
+        ((void (CC_THISCALL *)(void *, const char *, int))((*reinterpret_cast<void *const *const *>(self))[0x54 / 4]))(self, buf, 1);
+        return false;
+    }
+    S4R_WINMM_timeGetTime();
+    return result != 0;
+}
+
+bool CC_THISCALL S4R_CSimpleNet_SelectSockets(game::net::CSimpleNet *self, int which)
+{
+    const bool result = self->SelectSockets(which);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

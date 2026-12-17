@@ -70,6 +70,13 @@ public:
      * +0x10, the bits from +0x16 and the word at +0x1A through 0x4F69B0. Returns true when the walk is complete.
      * The name is a guess from the behaviour. */
     bool PollNodes();
+
+    /* Vtable slot 6 at 0x57FB00 (thiscall, one stack argument, ret 4; returns bool): with which equal to -1 it fills the
+     * select fd set (count at 0xA32480, sockets from 0xA32484) with the unique sockets listed at +0xE4 (count at +0xE0,
+     * at most 0x40); otherwise it sets the set to the single socket listed at index which. It then calls select with a
+     * zero timeout. On SOCKET_ERROR it formats WSAGetLastError into the buffer at +0x1A0 and passes it to slot 21 (trace),
+     * then returns false; otherwise it returns whether select found any socket. The name is a guess from the behaviour. */
+    bool SelectSockets(int which);
 };
 }
 
@@ -82,5 +89,6 @@ uint8_t CC_THISCALL S4R_CSimpleNet_ReturnByteCC(game::net::CSimpleNet *self); /*
 void *CC_THISCALL S4R_CSimpleNet_StoreAddressAndConvert(void *self, uint32_t address); /* 0x580590; self is unused */
 msvc6::MsvcString *CC_THISCALL S4R_CSimpleNet_CopyBufferTo(game::net::CSimpleNet *self, msvc6::MsvcString *out); /* 0x57EC20 */
 bool CC_THISCALL S4R_CSimpleNet_PollNodes(game::net::CSimpleNet *self); /* 0x580170 */
+bool CC_THISCALL S4R_CSimpleNet_SelectSockets(game::net::CSimpleNet *self, int which); /* 0x57FB00 */
 
 #endif
