@@ -66,6 +66,10 @@ public:
     /* 0x41EDB0 (thiscall, one argument: the value; ret 4; virtual slot 27): calls virtual slot 23 of the role at +0x58 with this and the value and returns its result */
     int32_t ForwardRoleSlot23(int32_t value);
 
+    /* 0x420340 (thiscall, one argument: the id; ret 4; virtual slot 29): appends the id to the list at +0x5C (AppendIdAndNotify); the
+       value is the word +8 of this building, and the object of the id gets virtual slot 17 with (0, that word) */
+    void AppendIdNode(int32_t id);
+
     void LogicUpdate();
 
     CBuilding *Construct(int x, int y, int type, int player, uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
@@ -142,6 +146,7 @@ void CC_THISCALL S4R_CBuilding_NotifyIds(game::simulation::CBuilding *self, int3
 void CC_THISCALL S4R_CBuilding_RemoveIdAndNotifyRole(game::simulation::CBuilding *self, int32_t value);
 int32_t CC_THISCALL S4R_CBuilding_ForwardRoleSlot4(game::simulation::CBuilding *self);
 int32_t CC_THISCALL S4R_CBuilding_ForwardRoleSlot23(game::simulation::CBuilding *self, int32_t value);
+void CC_THISCALL S4R_CBuilding_AppendIdNode(game::simulation::CBuilding *self, int32_t id);
 void CC_THISCALL S4R_CBuilding_Destruct(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_ReleaseSettler(game::simulation::CBuilding *self, unsigned index);
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ScalarDeleting(game::simulation::CBuilding *self, unsigned flags);

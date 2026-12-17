@@ -350,3 +350,16 @@ int32_t CC_THISCALL S4R_CBuilding_ForwardRoleSlot23(game::simulation::CBuilding 
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x420340 (thiscall, one argument: the id; ret 4; virtual slot 29): the list at +0x5C gets the id, and the value is the word +8 of this building */
+void game::simulation::CBuilding::AppendIdNode(int32_t id)
+{
+    const uint32_t value = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(this) + 0x08);
+    reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x5C)->AppendIdAndNotify(value, static_cast<uint32_t>(id));
+}
+
+void CC_THISCALL S4R_CBuilding_AppendIdNode(game::simulation::CBuilding *self, int32_t id)
+{
+    self->AppendIdNode(id);
+    S4R_NO_TAIL_JUMP();
+}

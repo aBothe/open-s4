@@ -60,6 +60,27 @@ void ObjectIdList::NotifyEach(uint32_t arg)
     }
 }
 
+/* 0x47A0E0 (thiscall, two stack arguments: the value, then the id; ret 8): the node is allocated (0x5B0242, cdecl, 12 bytes) and
+   linked at the tail; the id goes into its word +8; the count goes up. The object of the id then gets virtual slot 17 with
+   (0, value): the value is the last push, so it is the second argument. The original links the node with the sentinel and the old tail; a null link points at the node itself. */
+void ObjectIdList::AppendIdAndNotify(uint32_t value, uint32_t id)
+{
+    using AllocFn = void *(CC_CDECL *)(uint32_t);
+    Node *const head = sentinel;
+    Node *const tail = head->prev;
+    Node *const node = static_cast<Node *>(reinterpret_cast<AllocFn>(static_cast<uintptr_t>(0x005B0242u))(12u));
+    node->next = head;
+    node->prev = (tail != nullptr) ? tail : node;
+    head->prev = node;
+    node->prev->next = node;
+    node->id = static_cast<uint16_t>(id);
+    count = count + 1;
+    ObjectBase *const obj = CObjectList::Instance()[id];
+    void *const *const vtable = *reinterpret_cast<void *const *const *>(obj);
+    using NotifyFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t);
+    reinterpret_cast<NotifyFn>(vtable[17])(obj, 0u, value);
+}
+
 }
 
 bool CC_THISCALL S4R_ObjectIdList_RemoveId(game::simulation::ObjectIdList *self, uint32_t id)
@@ -78,5 +99,11 @@ void CC_THISCALL S4R_ObjectIdList_RemoveIdAndNotify(game::simulation::ObjectIdLi
 void CC_THISCALL S4R_ObjectIdList_NotifyEach(game::simulation::ObjectIdList *self, uint32_t arg)
 {
     self->NotifyEach(arg);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_ObjectIdList_AppendIdAndNotify(game::simulation::ObjectIdList *self, uint32_t value, uint32_t id)
+{
+    self->AppendIdAndNotify(value, id);
     S4R_NO_TAIL_JUMP();
 }

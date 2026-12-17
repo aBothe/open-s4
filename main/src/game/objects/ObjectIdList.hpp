@@ -32,6 +32,10 @@ public:
        object of its id (CObjectList) gets virtual slot 20 (+0x50) with the value as its one argument. Called by
        CManakopter::NotifyWalkers (the walker list at +0x54). The name is a guess from the walk. */
     void NotifyEach(uint32_t arg);
+
+    /* 0x47A0E0 (thiscall, two stack arguments: the value, then the id; ret 8): appends a node with the id (the word +8) at
+       the tail (the count goes up by one), then virtual slot 17 (+0x44) of the object at CObjectList[id] with (0, value). */
+    void AppendIdAndNotify(uint32_t value, uint32_t id);
 };
 
 }
@@ -40,5 +44,6 @@ public:
 bool CC_THISCALL S4R_ObjectIdList_RemoveId(game::simulation::ObjectIdList *self, uint32_t id);
 void CC_THISCALL S4R_ObjectIdList_RemoveIdAndNotify(game::simulation::ObjectIdList *self, uint32_t id);
 void CC_THISCALL S4R_ObjectIdList_NotifyEach(game::simulation::ObjectIdList *self, uint32_t arg);
+void CC_THISCALL S4R_ObjectIdList_AppendIdAndNotify(game::simulation::ObjectIdList *self, uint32_t value, uint32_t id);
 
 #endif
