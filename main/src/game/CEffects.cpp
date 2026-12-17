@@ -301,6 +301,34 @@ void CC_THISCALL S4R_CEffects_SetEntryPair20(CEffects *self, uint32_t index, int
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4A3E20 (thiscall, one stack argument, ret 4; no result): for an index in 1..0xFFF whose entry has kind 0xB and whose partner
+   (the dword at +0x30) is in 1..0xFFF with a kind other than 0 and 0xB, the entry is unlinked, filled from the partner's entry by
+   0x4A2DB0 (thiscall, one argument, ret 4; not rebuilt) and linked again. */
+void CEffects::RefillFromPartner(uint32_t index)
+{
+    if (index == 0 || index >= 0x1000)
+        return;
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(index) * 60;
+    if (entry[0] != 0xB)
+        return;
+    const uint32_t partner = *reinterpret_cast<const uint32_t *>(entry + 0x30);
+    if (partner == 0 || partner >= 0x1000)
+        return;
+    uint8_t *const partnerEntry = base + 0x41B0 + static_cast<uintptr_t>(partner) * 60;
+    if (partnerEntry[0] == 0 || partnerEntry[0] == 0xB)
+        return;
+    UnlinkEntry(static_cast<int32_t>(index));
+    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(0x004A2DB0u)(entry, partnerEntry);
+    LinkEntry(static_cast<int32_t>(index));
+}
+
+void CC_THISCALL S4R_CEffects_RefillFromPartner(CEffects *self, uint32_t index)
+{
+    self->RefillFromPartner(index);
+    S4R_NO_TAIL_JUMP();
+}
+
 int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(CEffects *self, uint32_t arg1, uint32_t index, uint32_t arg3)
 {
     const int32_t result = self->FillFromFreeHead(arg1, index, arg3);
