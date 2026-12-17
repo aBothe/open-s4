@@ -152,6 +152,7 @@
 #include "game/objects/CSettler.hpp"
 #include "game/objects/CVehicle.hpp"
 #include "game/objects/CCatapultMixin.hpp"
+#include "game/objects/CWarShipMixin.hpp"
 #include "game/objects/CTransportShip.hpp"
 #include "game/objects/CShip.hpp"
 #include "game/objects/CFerryShip.hpp"
@@ -2182,6 +2183,9 @@ static const hooks::Hook kHooks[] = {
     {0x004641E0, {0x56, 0x8B, 0xF1, 0x6A, 0x00}, (void *)S4R_CCatapultMixin_Slot1, "game::simulation::CCatapultMixin::Slot1 (0x4641E0; mixin slot 1; thiscall; ret 4)"},
     {0x00464190, {0x56, 0x8B, 0xF1, 0x8B, 0x0D}, (void *)S4R_CCatapultMixin_Slot2, "game::simulation::CCatapultMixin::Slot2 (0x464190; mixin slot 2; thiscall; ret 4)"},
     {0x00464210, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CCatapultMixin_Slot3, "game::simulation::CCatapultMixin::Slot3 (0x464210; mixin slot 3; thiscall; ret 0xC)"},
+    {0x0046D4F0, {0x56, 0x8B, 0xF1, 0x6A, 0x00}, (void *)S4R_CWarShipMixin_Slot1, "game::simulation::CWarShipMixin::Slot1 (0x46D4F0; mixin slot 1; thiscall; ret 4)"},
+    {0x0046D4C0, {0x56, 0x8B, 0xF1, 0x6A, 0x00}, (void *)S4R_CWarShipMixin_Slot2, "game::simulation::CWarShipMixin::Slot2 (0x46D4C0; mixin slot 2; thiscall; ret 4)"},
+    {0x0046D520, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CWarShipMixin_Slot3, "game::simulation::CWarShipMixin::Slot3 (0x46D520; mixin slot 3; thiscall; ret 0xC)"},
     {0x00470C70, {0x56, 0x8B, 0xF1, 0x8B, 0x4C}, (void *)S4R_MovingEntity_RegisterLogicUpdate, "game::simulation::MovingEntity::RegisterLogicUpdate"},
     {0x00470CA0, {0x56, 0x8B, 0xF1, 0x33, 0xC0}, (void *)S4R_MovingEntity_ReleaseLogicUpdate, "game::simulation::MovingEntity::ReleaseLogicUpdate"},
     {0x00468E20, {0x56, 0x8B, 0xF1, 0xE8, 0xD8}, (void *)S4R_CTransportShip_StepAndSetFrame, "game::simulation::CTransportShip::StepAndSetFrame (slot 5)"},

@@ -107,3 +107,10 @@ Status of the catapult mixin (2026-12-17): slots 1, 2 and 3 (0x4641E0, 0x464190,
 is a guess: the mixin is shared by all five catapult classes. The hooks install (3289 of 3289) and pass checkrets with 0
 mismatches. The romans1 batch test does not reach them (the S4REBUILD_COUNT log has no hits), so they are not exercised
 in play yet. Their owner helpers (0x46A310, 0x46A280, 0x46A250, 0x470C70) are already hooked and are called by these slots.
+
+Status of the warship mixin (2026-12-17): slots 1, 2 and 3 (0x46D4F0, 0x46D4C0, 0x46D520) are rebuilt as
+`game::simulation::CWarShipMixin` (`main/src/game/objects/CWarShipMixin.cpp`, owner at this-0xA8). Slot 4 (0x46D560) is not:
+it calls 0x46A420 on owner+0x50, not on the owner. The hooks install (3292 of 3292 with the catapult ones) and pass checkrets
+with 0 mismatches. In the romans1 batch test slot 2 is exercised (260 hits); slots 1 and 3 get no hits, so they are not
+exercised yet. The batch log also has about 100 `CRASH exception 0xE06D7363` lines (C++ throws, first-chance). The control
+run with the three warship hooks skipped has the same 100, so they do not come from these hooks.
