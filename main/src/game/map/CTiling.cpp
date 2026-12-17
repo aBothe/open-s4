@@ -6,6 +6,7 @@
 #include "s4.h"
 #include "game/map/CTiling.hpp"
 #include "game/map/CFogging.hpp"
+#include "game/map/CTilingBlock.hpp"
 #include "game/movement/ship/CShipRegistry.hpp"
 
 namespace game::map {
@@ -598,4 +599,121 @@ uint32_t CC_CDECL S4R_CTiling_FindNeighbour(uint32_t pos, int32_t value, uint32_
     const uint32_t r = game::map::CTiling::FindNeighbour(pos, value, index);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+void game::map::CTiling::BuildBlocks()
+{
+    reinterpret_cast<void (CC_CDECL *)()>(0x0051EDE0u)();
+    for (uint32_t i = 0; i < 9; ++i) {
+        GAME_VAR(int32_t, 0x009A4100u + 4u * i) = 0;
+    }
+    for (uint32_t i = 0; i < 0x420; ++i) {
+        GAME_VAR(int32_t, 0x0086AD7Cu + 4u * i) = 0;
+    }
+    GAME_VAR(int32_t, 0x009A40FCu) = 0;
+
+    const int32_t width = GAME_VAR(int32_t, 0x009A4134u);
+    if (width > 0) {
+        game::map::CTilingBlock *block = game::map::CTilingBlock::Instance();
+        for (int32_t y = 0; y < width; y += 16) {
+            const int32_t rowOffset = (y >> 4) << 6;
+            for (int32_t x = 0; x < width; x += 16) {
+                block->Build(x, y);
+                reinterpret_cast<void (CC_CDECL *)()>(0x0051FD80u)();
+                reinterpret_cast<void (CC_CDECL *)(int32_t)>(0x005200B0u)(0);
+                const int32_t n = GAME_VAR(int32_t, 0x008348C8u);
+                GAME_VAR(int32_t, 0x009A40FCu) += n;
+                GAME_VAR(uint8_t, 0x0086ADBCu + static_cast<uint32_t>(rowOffset + (x >> 4))) += static_cast<uint8_t>(n >> 1);
+                if (n != 0x100) {
+                    block->BuildFlagged(x, y);
+                    reinterpret_cast<void (CC_CDECL *)()>(0x0051FD80u)();
+                    reinterpret_cast<void (CC_CDECL *)(int32_t)>(0x005200B0u)(1);
+                }
+            }
+        }
+    }
+
+    FlushPendingRecord();
+
+    const int32_t cells = width * width;
+    const uint16_t *ids = GAME_VAR(const uint16_t *, 0x009A4124u);
+    for (int32_t i = 0; i < cells; ++i) {
+        const uint32_t flags = GAME_VAR(uint32_t, 0x009040F8u + 20u * ids[i]);
+        if (flags & 0x10000000u) {
+            GAME_VAR(int32_t, 0x009A4100u + 4u * (flags & 0xFu)) += 1;
+        }
+    }
+}
+
+void CC_CDECL S4R_CTiling_BuildBlocks()
+{
+    game::map::CTiling::BuildBlocks();
+    S4R_NO_TAIL_JUMP();
+}
+
+void game::map::CTiling::FlushPendingRecord()
+{
+    if (GAME_VAR(uint32_t, 0x008F3E08u) == 0) {
+        return;
+    }
+    const uint32_t count = GAME_VAR(uint32_t, 0x00869D3Cu);
+    if (count == GAME_VAR(uint32_t, 0x00904060u) + 9u) {
+        const uint32_t next = count + 1;
+        GAME_VAR(uint32_t, 0x009041B4u) = next;
+        GAME_VAR(int32_t, 0x009040FCu + 20u * next) = 9;
+        RelinkTiles();
+    } else {
+        RebuildFreeList();
+        RelinkTiles();
+    }
+    GAME_VAR(uint32_t, 0x008F3E08u) = 0;
+}
+
+void CC_CDECL S4R_CTiling_FlushPendingRecord()
+{
+    game::map::CTiling::FlushPendingRecord();
+    S4R_NO_TAIL_JUMP();
+}
+
+void game::map::CTiling::InitRecords(uint32_t tag)
+{
+    const auto word = [](uint32_t index, uint32_t offset) -> uint32_t & {
+        return GAME_VAR(uint32_t, 0x009040F8u + 20u * index + offset);
+    };
+    word(0, 0x00) = 0x10u;
+    word(0, 0x04) = 0;
+    word(0, 0x08) = 0;
+    word(0, 0x10) = tag;
+    for (uint32_t k = 1; k <= 8; ++k) {
+        word(k, 0x00) = (0x10u << k) | k;
+        word(k, 0x04) = 0;
+        word(k, 0x08) = 0;
+        word(k, 0x10) = tag;
+    }
+    word(9, 0x10) = tag;
+    GAME_VAR(uint32_t, 0x009A40F4u) = tag;
+    word(9, 0x00) = 0xFFFFFFFDu;
+    word(9, 0x04) = 0;
+    word(0x7FFF, 0x08) = 0;
+    word(0x7FFF, 0x00) = 0xFFFFFFFEu;
+    for (uint32_t n = 10; n <= 0x7FFE; ++n) {
+        word(n, 0x00) = 0xFFFFFFFFu;
+        word(n, 0x04) = n - 1;
+        word(n, 0x08) = n + 1;
+    }
+    GAME_VAR(uint32_t, 0x00904060u) = 0;
+    GAME_VAR(uint32_t, 0x008F3E04u) = 0;
+    GAME_VAR(uint32_t, 0x0083DB28u) = 0;
+    GAME_VAR(uint32_t, 0x009041B4u) = 10;
+    GAME_VAR(uint32_t, 0x009041C4u) = 9;
+    GAME_VAR(uint32_t, 0x009A40D8u) = 0x7FFFu;
+    GAME_VAR(uint32_t, 0x009A40E8u) = 0x7FFEu;
+    GAME_VAR(uint32_t, 0x00869D3Cu) = 9;
+    GAME_VAR(uint32_t, 0x008F3E08u) = 1;
+}
+
+void CC_CDECL S4R_CTiling_InitRecords(uint32_t tag)
+{
+    game::map::CTiling::InitRecords(tag);
+    S4R_NO_TAIL_JUMP();
 }

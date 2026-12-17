@@ -132,6 +132,22 @@ public:
        neighbours are read unchecked, as the original does; elsewhere only neighbours inside the grid are used. */
     static uint32_t FindNeighbour(uint32_t pos, int32_t value, uint32_t index);
 
+    /* 0x5202F0 (cdecl, no arguments, plain ret): clears the block counters and the per-block byte grid at 0x86ADBC, builds
+       every 16 x 16 block with Build (and BuildFlagged when the block's count is not 256), runs the label pass 0x51FD80 and
+       0x5200B0 for each, then 0x51E510 and the pass that counts the tiles flagged with bit 28 by their low nibble. */
+    static void BuildBlocks();
+
+    /* 0x51E510 (cdecl, no arguments, plain ret): when the flag at 0x8F3E08 is set, it either makes record count + 1 the
+       pending record (its field at 0x9040FC is set to 9 and 0x9041B4 receives the index) and relinks, or, when the count is
+       not 9 above 0x904060, rebuilds the free list and relinks; the flag is then cleared. */
+    static void FlushPendingRecord();
+
+    /* 0x51E410 (cdecl, one stack argument, plain ret): resets the 20-byte tile record table at 0x9040F8. Record 0 is the
+       fixed head, records 1 to 8 are the initial entries, record 9 is the pending slot, records 10 to 0x7FFE form the
+       free list through their +4 and +8 links, and 0x7FFF is the end sentinel. The argument is stored as the +0x10 tag of
+       the head, of records 1 to 9 and of 0x7FFF. 0x51EDE0 passes 0x873E04. */
+    static void InitRecords(uint32_t tag);
+
     /* 0x51F6E0 (fastcall: the block pointer in ecx; ret 0): resets the 0x28008-byte table at the block: the dword at +0 and
        at +0x8004 are 0, the dword at +0x28004 is 1, the dwords +4..+0x8000 are 0, the dwords +0x8008..+0x28000 are -1, and
        the byte at +4 is 1 */
@@ -174,6 +190,9 @@ void CC_CDECL S4R_CTiling_LinkTile(uint32_t tile);
 void CC_CDECL S4R_CTiling_RelinkTiles();
 uint32_t CC_CDECL S4R_CTiling_ReserveTiles(int32_t delta);
 uint32_t CC_CDECL S4R_CTiling_FindNeighbour(uint32_t pos, int32_t value, uint32_t index);
+void CC_CDECL S4R_CTiling_BuildBlocks();
+void CC_CDECL S4R_CTiling_FlushPendingRecord();
+void CC_CDECL S4R_CTiling_InitRecords(uint32_t tag);
 void CC_CDECL S4R_CTiling_UpdateEdgeFlag(int32_t x, int32_t y);
 void CC_CDECL S4R_CTiling_UpdateEdgeFlagsForBlocks();
 void CC_CDECL S4R_CTiling_Setup(int32_t width, void *cells, void *flags, void *extra);
