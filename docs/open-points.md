@@ -1,8 +1,15 @@
 # Open points of the rebuild
 
-Status as of 2026-12-17 (HEAD 8e5a582f, plus the batch-5 commit after it). Each point names what is known, what is not, and what would settle it. The per-area notes are in the `remaining-*.md` files; this file collects what is still unfinished or unverified across them.
+Status as of 2026-12-17 (HEAD 360f5076 on origin/main; 3285 hooks, checkrets 0 mismatches). Each point names what is known, what is not, and what would settle it. The per-area notes are in the `remaining-*.md` files; this file collects what is still unfinished or unverified across them. The class table is `docs/class-coverage.md` (regenerated with `tools/gen_class_coverage.py`: 284 covered, 54 not declared, of 338 RTTI names).
 
-## 1. Rebuild work still pending
+## 0. Current state (batches 17 to 32)
+
+- **Hooks.** Batches 17 to 31 are committed; the last ones are `2c57cd99` (CShadowHerb slot 8, CManakopterHallRole slot 22, CMineRole slot 23) and `360f5076` (CFile slot 2, 0x403AC0). The romans1 test ran after batch 31 (3284 of 3284 installed, normal exit, no C0000005). The stubs of batch 31 were not hit in that run. Batch 32 has one addition so far and is not yet tested (the test runs after three).
+- **Next candidates.** CSoldierRole slots at 0x47B760 and 0x47B770 (`xor al,al; ret 8`) are not rebuilt: their vtable at 0x5CC6CC has no owner by RTTI and no header, and the CSoldierRole header's vtables (0x5C967C and 0x5C9664) do not contain them. Identify the owner before adding them. Other unhooked no-op slots have no header (0x464790, 0x46D9B0, 0x50FE10) or no owner (0x4A2060, 0x4A3530). Every no-op slot that a header documents is already hooked (69 addresses checked).
+- **Unverified owners.** The header comments for CMineRole and CShadowHerb still say these slots are "not rebuilt" at the top of the file. The names `NoOp23`, `NoOp22`, `NoOpSlot8` and `NoOpSlot2` are guesses from the shape (no-op), not from the code's meaning.
+- **Stale per-area notes.** The `remaining-*.md` files and section 1 below were written during batches 5 to 16. Items there may already be done; do not rely on them without checking the hook table (`grep -ci "0x00<addr>\b" main/src/dllmain.cpp`).
+
+## 1. Rebuild work still pending (as of batch 5; not re-verified)
 
 - **CTilingBlock::Publish (0x5200B0)** is rebuilt and hooked, but not yet run in the game. Its output (the record table at 0x9040F8 and the per-cell grids) is unverified. The random-map test installed all 3178 functions and showed no new crash, but it does not show that the hook was called.
 - **Flood fill at 0x521270.** The walk-test reaches the eco sector routine 0x4A09E0 from return address 0x0052287F, inside this flood fill. Its own caller is not identified. Settle it with the caller trampoline (`S4REBUILD_CALLERS=1`, which logs the calls) or with `tools\test\cdb-walk.ps1` under cdb.
