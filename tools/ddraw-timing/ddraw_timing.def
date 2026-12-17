@@ -1,0 +1,24 @@
+LIBRARY ddraw
+EXPORTS
+AcquireDDThreadLock = ddraw_wrap.AcquireDDThreadLock @1
+CompleteCreateSysmemSurface = ddraw_wrap.CompleteCreateSysmemSurface @2
+D3DParseUnknownCommand = ddraw_wrap.D3DParseUnknownCommand @3
+DDGetAttachedSurfaceLcl = ddraw_wrap.DDGetAttachedSurfaceLcl @4
+DDInternalLock = ddraw_wrap.DDInternalLock @5
+DDInternalUnlock = ddraw_wrap.DDInternalUnlock @6
+DSoundHelp = ddraw_wrap.DSoundHelp @7
+DirectDrawCreate = S4T_DirectDrawCreate @8
+DirectDrawCreateClipper = ddraw_wrap.DirectDrawCreateClipper @9
+DirectDrawCreateEx = S4T_DirectDrawCreateEx @10
+DirectDrawEnumerateA = ddraw_wrap.DirectDrawEnumerateA @11
+DirectDrawEnumerateExA = ddraw_wrap.DirectDrawEnumerateExA @12
+DirectDrawEnumerateExW = ddraw_wrap.DirectDrawEnumerateExW @13
+DirectDrawEnumerateW = ddraw_wrap.DirectDrawEnumerateW @14
+DllCanUnloadNow = ddraw_wrap.DllCanUnloadNow @15
+DllGetClassObject = ddraw_wrap.DllGetClassObject @16
+GetDDSurfaceLocal = ddraw_wrap.GetDDSurfaceLocal @17
+GetOLEThunkData = ddraw_wrap.GetOLEThunkData @18
+GetSurfaceFromDC = ddraw_wrap.GetSurfaceFromDC @19
+RegisterSpecialCase = ddraw_wrap.RegisterSpecialCase @20
+ReleaseDDThreadLock = ddraw_wrap.ReleaseDDThreadLock @21
+SetAppCompatData = ddraw_wrap.SetAppCompatData @22
