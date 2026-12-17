@@ -382,6 +382,7 @@
 #include "CGame_InitNetwork.hpp"
 #include "CRingBuffer_CEvn_Logic.hpp"
 #include "CFutureEvents.hpp"
+#include "CWorldManager.hpp"
 #include "game/script/IScriptFile.hpp"
 #include "engine/ISoundEngine.hpp"
 #include "engine/IEventEngine.hpp"
@@ -542,6 +543,8 @@ static const hooks::Hook kHooks[] = {
     {0x0057C6F0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CNetGame_DeletingDestructor, "game::net::CNetGame deleting destructor (0x57C6F0)"},
     {0x004E73B0, {0x56, 0x8B, 0xF1, 0x8B, 0x4E}, (void *)S4R_CRingBuffer_CEvn_Logic_DeletingDestructor, "CRingBuffer<CEvn_Logic> deleting destructor (0x4E73B0)"},
     {0x004A48A0, {0x56, 0x8B, 0xF1, 0xE8, 0x28}, (void *)S4R_CFutureEvents_DeletingDestructor, "CFutureEvents deleting destructor (0x4A48A0)"},
+    {0x004015B0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CWorldManager_DeletingDestructor, "CWorldManager deleting destructor (0x4015B0)"},
+    {0x004018E0, {0xA1, 0xFC, 0x1D, 0x68, 0x00}, (void *)S4R_CWorldManager_ReleaseGlobals, "CWorldManager::ReleaseGlobals (0x4018E0)"},
     {0x00579620, {0x8B, 0x41, 0x14, 0x85, 0xC0}, (void *)S4R_CGameHost_SetStacksOnce, "CGameHost::SetStacksOnce", true},
     {0x004D56C0, {0x51, 0xA0, 0x10, 0x8E, 0x7B}, (void *)S4R_GetManualPath, "GetManualPath"},
     {0x004D5800, {0x51, 0xA0, 0x50, 0x8E, 0x7B}, (void *)S4R_GetTipsPath, "GetTipsPath", true},
