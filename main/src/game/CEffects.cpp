@@ -605,3 +605,32 @@ void CC_THISCALL S4R_CEffects_UpdateCells(CEffects *self, int32_t pos)
     /* not a tail call: a jump at the end would hide this slot's ret 4 from tools/checkrets.py */
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4A3AB0 (see the header) */
+void CEffects::SetEntryFrame(int32_t index, int32_t frame)
+{
+    if (index == 0 || static_cast<uint32_t>(frame) >= 0x56u) {
+        return;
+    }
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 60;
+    if (entry[0] != 8) {
+        return;
+    }
+    int32_t *const counters = reinterpret_cast<int32_t *>(base + 0x441B8);
+    const uint32_t oldFrame = entry[1];
+    if (oldFrame < 0x74) {
+        counters[oldFrame] -= (counters[oldFrame] > 0) ? 1 : 0;
+    }
+    counters[frame] += 1;
+    entry[1] = static_cast<uint8_t>(frame);
+    const uint32_t frames = S4R_GfxResourceFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), static_cast<unsigned>(frame)) & 0xFF;
+    entry[7] = 0;
+    entry[6] = static_cast<uint8_t>((frames == 0 ? 1u : 0u) + frames);
+}
+
+void CC_THISCALL S4R_CEffects_SetEntryFrame(CEffects *self, int32_t index, int32_t frame)
+{
+    self->SetEntryFrame(index, frame);
+    S4R_NO_TAIL_JUMP();
+}

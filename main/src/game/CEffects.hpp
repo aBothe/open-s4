@@ -121,6 +121,12 @@ public:
        queued on the ring of group (entry + 0x14 & 0xF) at + 0xB0 while the group count at + 0x30 is below 0x40, or else
        unlinked and freed. At the end + 0x24 takes pos, + 0x2C becomes 0 and the object's slot 2 (PopRing) runs. */
     void UpdateCells(int32_t pos);
+
+    /* 0x4A3AB0 (thiscall, two arguments, ret 8; vtable slot 11): when index is not 0 and frame is below 0x56, an entry of
+       type 8 moves its frame: the counter of its old frame (+ 0x441B8, below 0x74) drops by one when positive, the counter
+       of the new frame rises by one, the frame is stored at + 1, and the entry's + 6 and + 7 bytes are set from
+       GfxResourceFrames(0xA32A1C, frame) (+ 6 = (count == 0) + count, + 7 = 0). */
+    void SetEntryFrame(int32_t index, int32_t frame);
 };
 
 /* the hook entries (thiscall) */
@@ -143,5 +149,6 @@ void CC_THISCALL S4R_CEffects_SetLimits(CEffects *self, int32_t a1, int32_t a2, 
 uint32_t CC_THISCALL S4R_CEffects_PopRing(CEffects *self);
 void CC_THISCALL S4R_CEffects_SampleEntry(CEffects *self, int32_t index, uint32_t *a, uint32_t *b, uint32_t *c, uint32_t *d);
 void CC_THISCALL S4R_CEffects_UpdateCells(CEffects *self, int32_t pos);
+void CC_THISCALL S4R_CEffects_SetEntryFrame(CEffects *self, int32_t index, int32_t frame);
 
 #endif

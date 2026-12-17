@@ -297,3 +297,72 @@ uint32_t CC_THISCALL S4R_CTiling_AllocateSlot(void *block, uint8_t flag)
 {
     return game::map::CTiling::AllocateSlot(block, flag);
 }
+
+/* 0x5210F0 (see the header) */
+void game::map::CTiling::RelabelSector(int32_t tile, uint32_t sector)
+{
+    static_assert(sizeof(int32_t) == 4, "worklist entries");
+    int32_t work[0x8000];
+    const uint32_t mask = GAME_VAR(uint32_t, 0x009040F8 + 20u * static_cast<uint32_t>(tile)) & 0x3C000000u;
+    const uint16_t rootSector = GAME_VAR(uint16_t, 0x009040FC + 20u * static_cast<uint32_t>(tile));
+    work[0] = tile;
+    uint32_t head = 0;
+    uint32_t count = 1;
+    while (head != count) {
+        const uint32_t idx = static_cast<uint32_t>(work[head]);
+        head += 1;
+        if (GAME_VAR(uint16_t, 0x009040FC + 20u * idx) != rootSector) {
+            continue;
+        }
+        GAME_VAR(uint16_t, 0x009040FC + 20u * idx) = static_cast<uint16_t>(sector);
+        const uint8_t *const links = GAME_VAR(const uint8_t *, 0x009040F8 + 20u * idx + 0x10);
+        const uint32_t linkCount = links[0];
+        for (uint32_t k = 0; k < linkCount; ++k) {
+            const uint32_t linked = *reinterpret_cast<const uint16_t *>(links + 4 + 2 * k);
+            if (GAME_VAR(uint32_t, 0x009040F8 + 20u * linked) & mask) {
+                work[count] = static_cast<int32_t>(linked);
+                count += 1;
+            }
+        }
+    }
+}
+
+void CC_CDECL S4R_CTiling_RelabelSector(int32_t tile, uint32_t sector)
+{
+    game::map::CTiling::RelabelSector(tile, sector);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x521640 (see the header) */
+void game::map::CTiling::RelabelEcoSector(int32_t tile, uint32_t ecoSector)
+{
+    int32_t work[0x8000];
+    const uint32_t owner = GAME_VAR(uint32_t, 0x009040F8 + 20u * static_cast<uint32_t>(tile)) & 0xFu;
+    const uint16_t rootEcoSector = GAME_VAR(uint16_t, 0x009040FE + 20u * static_cast<uint32_t>(tile));
+    work[0] = tile;
+    uint32_t head = 0;
+    uint32_t count = 1;
+    while (head != count) {
+        const uint32_t idx = static_cast<uint32_t>(work[head]);
+        head += 1;
+        if (GAME_VAR(uint16_t, 0x009040FE + 20u * idx) != rootEcoSector) {
+            continue;
+        }
+        GAME_VAR(uint16_t, 0x009040FE + 20u * idx) = static_cast<uint16_t>(ecoSector);
+        const uint8_t *const links = GAME_VAR(const uint8_t *, 0x009040F8 + 20u * idx + 0x10);
+        const uint32_t linkCount = links[0];
+        for (uint32_t k = 0; k < linkCount; ++k) {
+            const uint32_t linked = *reinterpret_cast<const uint16_t *>(links + 4 + 2 * k);
+            if ((GAME_VAR(uint32_t, 0x009040F8 + 20u * linked) & 0xFu) == owner) {
+                work[count] = static_cast<int32_t>(linked);
+                count += 1;
+            }
+        }
+    }
+}
+
+void CC_CDECL S4R_CTiling_RelabelEcoSector(int32_t tile, uint32_t ecoSector)
+{
+    game::map::CTiling::RelabelEcoSector(tile, ecoSector);
+    S4R_NO_TAIL_JUMP();
+}

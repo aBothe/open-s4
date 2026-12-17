@@ -79,6 +79,16 @@ public:
        with the argument | 1, clears the dword at +0x8004 + 4 * slot and returns the slot */
     static uint32_t AllocateSlot(void *block, uint8_t flag);
 
+    /* 0x5210F0 (cdecl: the tile, then the new sector id; ret 0; the frame of the original is 0x20008 bytes): the tile and the tiles
+       linked to it, reached through tiles of the same sector that share a flag with the tile (mask 0x3C000000 of its flags),
+       take the new sector (the word at + 4 of the record). The worklist holds the tiles to visit, the tile itself first. */
+    static void RelabelSector(int32_t tile, uint32_t sector);
+
+    /* 0x521640 (cdecl: the tile, then the new eco sector id; ret 0; the frame of the original is 0x20008 bytes): the same walk as
+       RelabelSector, with the owner (low nibble of the flags) in place of the flag mask and the eco sector (the word at + 6 of the
+       record) in place of the sector. */
+    static void RelabelEcoSector(int32_t tile, uint32_t ecoSector);
+
     /* 0x51F6E0 (fastcall: the block pointer in ecx; ret 0): resets the 0x28008-byte table at the block: the dword at +0 and
        at +0x8004 are 0, the dword at +0x28004 is 1, the dwords +4..+0x8000 are 0, the dwords +0x8008..+0x28000 are -1, and
        the byte at +4 is 1 */
@@ -112,6 +122,8 @@ void CC_THISCALL S4R_CTiling_ResetTables(game::map::CTiling *self);
 void CC_THISCALL S4R_CTiling_Tick(game::map::CTiling *self);
 void CC_CDECL S4R_CTiling_ClearGlobalWords();
 void CC_CDECL S4R_CTiling_SetBorderFlags();
+void CC_CDECL S4R_CTiling_RelabelSector(int32_t tile, uint32_t sector);
+void CC_CDECL S4R_CTiling_RelabelEcoSector(int32_t tile, uint32_t ecoSector);
 void CC_CDECL S4R_CTiling_UpdateEdgeFlag(int32_t x, int32_t y);
 void CC_CDECL S4R_CTiling_UpdateEdgeFlagsForBlocks();
 void CC_CDECL S4R_CTiling_Setup(int32_t width, void *cells, void *flags, void *extra);
