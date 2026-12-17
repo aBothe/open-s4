@@ -336,6 +336,26 @@ int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(CEffects *self, uint32_t arg1,
     return result;
 }
 
+/* 0x4A2DB0 (thiscall, one argument, ret 4): see the header for the fields */
+void CEffects::Entry::CopyFrom(const Entry *src)
+{
+    uint8_t *const e = reinterpret_cast<uint8_t *>(this);
+    const uint8_t *const s = reinterpret_cast<const uint8_t *>(src);
+    if (e[4] > 1)
+        e[5] = static_cast<uint8_t>(s[5] % e[4]);
+    *reinterpret_cast<int32_t *>(e + 0x10) = *reinterpret_cast<const int32_t *>(s + 0x10);
+    int32_t y = *reinterpret_cast<const int32_t *>(s + 0x14);
+    if (y < 0x400)
+        ++y;
+    *reinterpret_cast<int32_t *>(e + 0x14) = y;
+}
+
+void CC_THISCALL S4R_CEffects_Entry_CopyFrom(CEffects::Entry *self, const CEffects::Entry *src)
+{
+    self->CopyFrom(src);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x4A2650 (thiscall, six arguments, ret 0x18): see the header for the entry fields */
 void CEffects::Entry::Fill(int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6)
 {

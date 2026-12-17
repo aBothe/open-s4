@@ -81,6 +81,11 @@ public:
            tick of the time object at 0xA32A04 and the screen offsets from the graphics engine (0xA32A08) */
         void Fill(int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6);
 
+        /* 0x4A2DB0 (thiscall, one argument, ret 4): copies from the source entry: when this kind byte (+4) is above 1, byte +5
+           becomes the source's +5 modulo it; the dword at +0x10 is copied; +0x14 takes the source's +0x14, plus 1 when that is
+           below 0x400 */
+        void CopyFrom(const Entry *src);
+
         /* 0x4A2160 (thiscall, seven arguments, ret 0x1C): fills the entry for a resource id: the frame count from
            GfxResourceFrames (0x586810, the graphics object at 0xA32A1C; at least 1), the tick plus the fifth argument, the
            frame override (the sixth argument if positive, else the count) and the screen offsets of (x, y). The seventh
@@ -193,6 +198,7 @@ void CC_THISCALL S4R_CEffects_ReleaseMember(CEffects *self);
 void CC_THISCALL S4R_CEffects_FreeEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_ReleaseEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_Entry_Fill(CEffects::Entry *self, int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6);
+void CC_THISCALL S4R_CEffects_Entry_CopyFrom(CEffects::Entry *self, const CEffects::Entry *src);
 void CC_THISCALL S4R_CEffects_Entry_FillResource(CEffects::Entry *self, int32_t resource, uint8_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, uint8_t flag);
 void CC_THISCALL S4R_CEffects_Entry_FillSettler(CEffects::Entry *self, int32_t job, uint8_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset);
 void CC_THISCALL S4R_CEffects_Entry_FillMove(CEffects::Entry *self, uint32_t from, uint32_t to, int32_t tickOffset);
