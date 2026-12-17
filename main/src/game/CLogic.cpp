@@ -303,6 +303,40 @@ void CLogic::Update()
         UpdateAmbientSound();
 }
 
+/* 0x4B2730: the destructor body of CLogic (thiscall, no argument; ret 0). The calls are the destructors of the static objects
+ * at the addresses below, in the original's order; the two owned objects are released through their vtables. */
+void CLogic::DtorBody()
+{
+    *reinterpret_cast<const void **>(this) = (const void *)0x005D77C8;
+    ((void (CC_THISCALL *)(void *))0x00415870)((void *)0x0068CDB8);
+    ((void (CC_THISCALL *)(void *))0x0040E100)((void *)0x00682A38);
+    ((void (CC_THISCALL *)(void *))0x0041B1C0)((void *)0x0068CF60);
+    ((void (CC_THISCALL *)(void *))0x00423EA0)((void *)0x006E4F80);
+    ((void (CC_THISCALL *)(void *))0x00454AF0)((void *)0x0072C450);
+    ((void (CC_THISCALL *)(void *))0x0046BCD0)((void *)0x00731EF8);
+    ((void (CC_THISCALL *)(void *))0x0049FE50)((void *)0x00779890);
+    ((void (CC_THISCALL *)(void *))0x004B8D20)((void *)0x00795938);
+    ((void (CC_THISCALL *)(void *))0x0046EDE0)((void *)0x00732BC0);
+    void *a = *(void **)((char *)this + 0x20);
+    if (a) {
+        ((void (CC_THISCALL *)(void *))VFUNC(a, 2))(a);
+        *(void **)((char *)this + 0x20) = NULL;
+    }
+    void *b = *(void **)((char *)this + 0x24);
+    if (b) {
+        ((void (CC_THISCALL *)(void *))VFUNC(b, 3))(b);
+        *(void **)((char *)this + 0x24) = NULL;
+    }
+    *reinterpret_cast<const void **>(this) = (const void *)0x005D6FE0;
+}
+
+void CC_THISCALL S4R_CLogic_DtorBody(CLogic *self)
+{
+    self->DtorBody();
+    /* not a tail call: a jump at the end would hide this slot's ret 0 from tools/checkrets.py */
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_THISCALL S4R_CLogic_Update(CLogic *self) { self->CLogic::Update(); }
 void CC_THISCALL S4R_CLogic_SpreadLevels(CLogic *self) { self->SpreadLevels(); }
 void CC_THISCALL S4R_CLogic_UpdateCursor(CLogic *self) { self->UpdateCursor(); }

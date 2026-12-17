@@ -158,7 +158,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CInstallationInfo | 5DBCA0 | covered (declared, hooked) | game/info/CInstallationInfo.hpp | 4 |
 | CInternationalTrader | 5D76E8 | not declared |  | 0 |
 | CLandAnimal | 5C3558 | covered (declared, hooked) | game/animals/CLandAnimal.hpp | 6 |
-| CLogic | 5D77C8 | declared only | game/CLogic.hpp | 0 |
+| CLogic | 5D77C8 | covered (declared, hooked) | game/CLogic.hpp | 1 |
 | CLogicRingBuffer | 5DC3F0 | not declared |  | 0 |
 | CLookoutTowerRole | 5C4C20 | covered (declared, hooked) | game/roles/buildings/CLookoutTowerRole.hpp | 15 |
 | CMagicSpellSideBarInfo | 5D74B0 | covered (declared, hooked) | game/info/CMagicSpellSideBarInfo.hpp | 2 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 267, declared only 4, not declared 67, of 338 distinct names.
+Totals: covered 268, declared only 3, not declared 67, of 338 distinct names.
