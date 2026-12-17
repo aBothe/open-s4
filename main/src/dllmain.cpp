@@ -1698,6 +1698,7 @@ static const hooks::Hook kHooks[] = {
     {0x0057EDA0, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CSimpleNet_ClearResendList, "CSimpleNet::ClearResendList (vtable slot 14; 0x57EDA0; name from its trace text)"},
     {0x005805B0, {0x8B, 0x41, 0x0C, 0x56, 0x8B}, (void *)S4R_CSimpleNet_IsListedOrCurrent, "CSimpleNet::IsListedOrCurrent (vtable slot 15; 0x5805B0; name guessed)"},
     {0x005804C0, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CSimpleNet_SendRecordTo, "CSimpleNet::SendRecordTo (vtable slot 19; 0x5804C0; name guessed)"},
+    {0x00580210, {0x83, 0xEC, 0x14, 0x8B, 0x44}, (void *)S4R_CSimpleNet_SendBroadcastOverNodes, "CSimpleNet::SendBroadcastOverNodes (vtable slot 18; 0x580210; name from its Broadcast trace texts)"},
     {0x0057FB00, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CSimpleNet_SelectSockets, "CSimpleNet::SelectSockets (vtable slot 6; 0x57FB00; builds a select fd set from the socket list and polls it with a zero timeout)"},
     {0x00580170, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CSimpleNet_PollNodes, "CSimpleNet::PollNodes (vtable slot 5; 0x580170; polls the timed node list and logs each expired node)"},
     {0x00580590, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CSimpleNet_StoreAddressAndConvert, "CSimpleNet::StoreAddressAndConvert (vtable slot 11; 0x580590; stores the argument at 0xA31C24 and returns the Winsock inet_ntoa result)"},

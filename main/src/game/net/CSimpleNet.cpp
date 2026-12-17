@@ -710,3 +710,92 @@ bool CC_THISCALL S4R_CSimpleNet_SendRecordTo(game::net::CSimpleNet *self, const 
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* the imports of the broadcast path (stdcall): bind (IAT 0xA31C10), getsockname (0xA32448), setsockopt (0xA32444), socket
+   (0xA32594), shutdown (0xA32478), closesocket (0xA32470) */
+#define S4R_WINSOCK_bind ((int (CC_STDCALL *)(uint32_t, const void *, int))IAT_PTR(0x00A31C10))
+#define S4R_WINSOCK_getsockname ((int (CC_STDCALL *)(uint32_t, void *, int *))IAT_PTR(0x00A32448))
+#define S4R_WINSOCK_setsockopt ((int (CC_STDCALL *)(uint32_t, int, int, const void *, int))IAT_PTR(0x00A32444))
+#define S4R_WINSOCK_socket ((uint32_t (CC_STDCALL *)(int, int, int))IAT_PTR(0x00A32594))
+#define S4R_WINSOCK_shutdown ((int (CC_STDCALL *)(uint32_t, int))IAT_PTR(0x00A32478))
+#define S4R_WINSOCK_closesocket ((int (CC_STDCALL *)(uint32_t))IAT_PTR(0x00A32470))
+/* the trace (fmt, text) and the slot calls used by the broadcast path */
+#define S4R_SN_SLOT19_CALL(self, rec) ((bool (CC_THISCALL *)(void *, const uint8_t *))((*reinterpret_cast<void *const *const *>(self))[0x4C / 4]))((self), (rec))
+#define S4R_SN_SLOT21_CALL(self, text) ((void (CC_THISCALL *)(void *, const char *, int))((*reinterpret_cast<void *const *const *>(self))[0x54 / 4]))((self), (text), 1)
+
+/* 0x580210 (thiscall, one stack argument; ret 4; virtual slot 18; returns bool; the name is from its "Broadcast" texts) */
+bool CSimpleNet::SendBroadcastOverNodes(const uint8_t *record)
+{
+    uint8_t *const self = reinterpret_cast<uint8_t *>(this);
+    *reinterpret_cast<uint16_t *>(self + 0x168) = 2;
+    *reinterpret_cast<uint16_t *>(self + 0x16A) = 0;
+    if (*reinterpret_cast<const uint32_t *>(record + 8) != 0xFFFFFFFFu)
+        return S4R_SN_SLOT19_CALL(self, record);
+
+    bool ok = true;
+    uint8_t *const sentinel = *reinterpret_cast<uint8_t *const *>(self + 0x8);
+    uint8_t *node = *reinterpret_cast<uint8_t *const *>(sentinel);
+    if (node == sentinel)
+        return ok;
+    char *const buf = reinterpret_cast<char *>(self + 0x1A0);
+    for (;;) {
+        const uint32_t nodeAddr = *reinterpret_cast<const uint32_t *>(node + 0x8);
+        const char *const nodeText = reinterpret_cast<const char *>(node + 0xC);
+        *reinterpret_cast<uint32_t *>(self + 0x16C) = nodeAddr;
+        if (S4R_WINSOCK_bind(*reinterpret_cast<const uint32_t *>(self + 0x164), self + 0x168, 0x10) == -1) {
+            S4R_MSVCRT_sprintf(buf, reinterpret_cast<const char *>(0x0066549C), nodeText, S4R_SIMPLENET_WSAGetLastError());
+            S4R_SN_SLOT21_CALL(self, buf);
+            ok = false;
+        }
+        int addrLen = 0x10;
+        if (S4R_WINSOCK_getsockname(*reinterpret_cast<const uint32_t *>(self + 0x164), self + 0x168, &addrLen) == -1) {
+            S4R_MSVCRT_sprintf(buf, reinterpret_cast<const char *>(0x00665460), nodeText, S4R_SIMPLENET_WSAGetLastError());
+            S4R_SN_SLOT21_CALL(self, buf);
+        }
+        const uint32_t boundAddr = *reinterpret_cast<const uint32_t *>(self + 0x16C);
+        S4R_SIMPLENET_TRACE_MSG_NONE(reinterpret_cast<const char *>(boundAddr != nodeAddr ? 0x006653DC : 0x00665424), nodeText);
+
+        if (!S4R_SN_SLOT19_CALL(self, record))
+            ok = false;
+        if (!ok)
+            S4R_SIMPLENET_TRACE_MSG_NONE(reinterpret_cast<const char *>(0x006653A0), nodeText);
+
+        if (S4R_WINSOCK_shutdown(*reinterpret_cast<const uint32_t *>(self + 0x164), 2) == -1) {
+            S4R_MSVCRT_sprintf(buf, reinterpret_cast<const char *>(0x00665368), nodeText, S4R_SIMPLENET_WSAGetLastError());
+            S4R_SN_SLOT21_CALL(self, buf);
+            ok = false;
+        }
+        S4R_WINSOCK_closesocket(*reinterpret_cast<const uint32_t *>(self + 0x164));
+        const uint32_t newSock = S4R_WINSOCK_socket(2, 2, 0);
+        *reinterpret_cast<uint32_t *>(self + 0x164) = newSock;
+        if (static_cast<int>(newSock) == -1) {
+            S4R_MSVCRT_sprintf(buf, reinterpret_cast<const char *>(0x00665338), nodeText, S4R_SIMPLENET_WSAGetLastError());
+            S4R_SN_SLOT21_CALL(self, buf);
+            ok = false;
+        }
+
+        int one = 1;
+        if (S4R_WINSOCK_setsockopt(*reinterpret_cast<const uint32_t *>(self + 0x164), 0xFFFF, 0x20, &one, 4) == -1) {
+            S4R_MSVCRT_sprintf(buf, reinterpret_cast<const char *>(0x0066530C), S4R_SIMPLENET_WSAGetLastError());
+            S4R_SN_SLOT21_CALL(self, buf);
+            return false;
+        }
+        int one2 = 1;
+        if (S4R_WINSOCK_setsockopt(*reinterpret_cast<const uint32_t *>(self + 0x164), 0xFFFF, 4, &one2, 4) == -1) {
+            S4R_MSVCRT_sprintf(buf, reinterpret_cast<const char *>(0x0066530C), S4R_SIMPLENET_WSAGetLastError());
+            S4R_SN_SLOT21_CALL(self, buf);
+            return false;
+        }
+
+        node = *reinterpret_cast<uint8_t *const *>(node);
+        if (node == sentinel)
+            return ok;
+    }
+}
+
+bool CC_THISCALL S4R_CSimpleNet_SendBroadcastOverNodes(game::net::CSimpleNet *self, const uint8_t *record)
+{
+    const bool result = self->SendBroadcastOverNodes(record);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

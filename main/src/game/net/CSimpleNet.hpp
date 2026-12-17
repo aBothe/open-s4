@@ -136,6 +136,13 @@ public:
      * dword >> 22) + 4 to the socket at +0x164, and grows the counters at +0x18C and +0x190 by that length. On failure it
      * formats WSAGetLastError, passes the text to OutputDebugStringA and to slot 21, and returns false. */
     bool SendRecordTo(const uint8_t *record);
+
+    /* Vtable slot 18 at 0x580210 (thiscall, one stack argument, ret 4; returns bool; the name comes from its "Broadcast" trace
+     * texts): when the record's address dword (+8) is not -1, sends it through slot 19. When it is -1 (broadcast), for each node
+     * of the list at +8 it binds the send socket to the node's address, checks the address with getsockname, then closes the
+     * socket, opens a new UDP socket with SO_BROADCAST and SO_REUSEADDR, and sends the record through slot 19. Each failure is
+     * formatted with WSAGetLastError and passed to slot 21. */
+    bool SendBroadcastOverNodes(const uint8_t *record);
 };
 }
 
@@ -158,6 +165,7 @@ void CC_THISCALL S4R_CSimpleNet_SetDwordB4(game::net::CSimpleNet *self, uint32_t
 void CC_THISCALL S4R_CSimpleNet_ClearResendList(game::net::CSimpleNet *self); /* 0x57EDA0 */
 bool CC_THISCALL S4R_CSimpleNet_IsListedOrCurrent(game::net::CSimpleNet *self, uint32_t key); /* 0x5805B0 */
 bool CC_THISCALL S4R_CSimpleNet_SendRecordTo(game::net::CSimpleNet *self, const uint8_t *record); /* 0x5804C0 */
+bool CC_THISCALL S4R_CSimpleNet_SendBroadcastOverNodes(game::net::CSimpleNet *self, const uint8_t *record); /* 0x580210 */
 
 static_assert(sizeof(game::net::CSimpleNet::SendBlock) == 0x812, "CSimpleNet::SendBlock is 0x812 bytes");
 
