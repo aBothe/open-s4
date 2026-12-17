@@ -16,6 +16,9 @@ public:
        from the last id down to the first; the result does not depend on the order. */
     bool Contains(uint32_t id);
 
+    /* Not a function of its own: the append that 0x51FB90 (the tile walk) does inline. Stores id after the others, count + 1. */
+    void Add(uint32_t id);
+
     /* The layout fields are public so the offset checks below can name them. */
     uint32_t count_;
     uint32_t value_;

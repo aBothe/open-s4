@@ -24,6 +24,13 @@ bool TileIdSet::Contains(uint32_t id)
     return false;
 }
 
+/* inline in 0x51FB90 (see the header) */
+void TileIdSet::Add(uint32_t id)
+{
+    Ids()[count_] = id;
+    ++count_;
+}
+
 uint32_t *TileIdSet::Ids()
 {
     return reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 8);

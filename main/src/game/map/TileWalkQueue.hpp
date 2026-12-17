@@ -5,6 +5,7 @@
 #define S4R_GAME_MAP_TILEWALKQUEUE_HPP
 
 #include "msvc6.h"
+#include "game/map/TileIdSet.hpp"
 
 namespace game::map {
 
@@ -28,6 +29,18 @@ public:
        is not settled; see the open points. */
     void Push(uint32_t a, uint32_t b);
 
+    /* 0x51FB90 (cdecl, three stack arguments: the id set (TileIdSet), the table id (the grid at 0x9A4124 + 4 * id), the packed
+       position (x low word, y high word); plain ret; name is a guess). A flood fill over the grid from the position: the seed
+       value is the grid word there; the set is reset to it. The walk keeps a ring of 256 local indexes (starting with the
+       local index of the seed, from Push). Its mark is the count byte (+0xC, read after Push): each mark byte at
+       +0xD + index is compared with it and set to it when the walk visits the index. A neighbour with the seed value is
+       counted and queued; another value in the range from 10 to 0x7FFE (the check is (value - 10) <= 0x7FF4) that is not yet in the set goes into the set.
+       Returns the count (1 for the seed itself). */
+    static uint32_t FloodFill(TileIdSet *set, uint32_t tid, uint32_t pos);
+
+    /* The mark bytes of the walk start at +0xD (the slots of Push start there too; the two share memory, see the open points). */
+    uint8_t *Marks() { return reinterpret_cast<uint8_t *>(this) + 0xD; }
+
     /* the layout fields are public so the offset checks below can name them */
     uint32_t key_;
     uint32_t cell_;
@@ -45,5 +58,6 @@ static_assert(offsetof(TileWalkQueue, count_) == 0xC, "TileWalkQueue::count_ mus
 CC_THISCALL game::map::TileWalkQueue *S4R_TileWalkQueue_Reset(void *self);
 CC_CDECL game::map::TileWalkQueue *S4R_TileWalkQueue_ResetInstance();
 CC_THISCALL void S4R_TileWalkQueue_Push(void *self, uint32_t a, uint32_t b);
+CC_CDECL uint32_t S4R_TileWalkQueue_FloodFill(void *set, uint32_t tid, uint32_t pos);
 
 #endif
