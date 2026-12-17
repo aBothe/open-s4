@@ -96,14 +96,7 @@ void game::map::CTiling::ResetTables()
     game::movement::ship::CShipRegistry::CleanUp();
     GAME_VAR(uint32_t, 0x009A4124) = 0;
     GAME_VAR(uint32_t, 0x009A4128) = 0;
-    /* the tail jump into 0x51F4F0: when 0x9A4130 is set, clears the five words 0x9A4130..0x9A4140 */
-    if (GAME_VAR(uint32_t, 0x009A4130) != 0) {
-        GAME_VAR(uint32_t, 0x009A4130) = 0;
-        GAME_VAR(uint32_t, 0x009A4134) = 0;
-        GAME_VAR(uint32_t, 0x009A4138) = 0;
-        GAME_VAR(uint32_t, 0x009A413C) = 0;
-        GAME_VAR(uint32_t, 0x009A4140) = 0;
-    }
+    ClearGlobalWords();  /* the tail jump into 0x51F4F0 */
 }
 
 void CC_THISCALL S4R_CTiling_ResetTables(game::map::CTiling *self)
@@ -127,4 +120,21 @@ void CC_THISCALL S4R_CTiling_Tick(game::map::CTiling *self)
 {
     (void)self;
     game::map::CTiling::Tick();
+}
+
+/* 0x51F4F0 (cdecl, no arguments, ret 0): when the word at 0x9A4130 is set, clears it and the four words 0x9A4134..0x9A4140 */
+void game::map::CTiling::ClearGlobalWords()
+{
+    if (GAME_VAR(uint32_t, 0x009A4130) == 0)
+        return;
+    GAME_VAR(uint32_t, 0x009A4130) = 0;
+    GAME_VAR(uint32_t, 0x009A4134) = 0;
+    GAME_VAR(uint32_t, 0x009A4138) = 0;
+    GAME_VAR(uint32_t, 0x009A413C) = 0;
+    GAME_VAR(uint32_t, 0x009A4140) = 0;
+}
+
+void CC_CDECL S4R_CTiling_ClearGlobalWords()
+{
+    game::map::CTiling::ClearGlobalWords();
 }
