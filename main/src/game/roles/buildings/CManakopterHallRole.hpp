@@ -54,6 +54,9 @@ public:
     /* 0x431500 (thiscall, two arguments, unused; ret 8): virtual slot 23, no-op */
     void NoOp23(int a, int b);
 
+    /* 0x431A90 (thiscall, two arguments, unused; ret 8; virtual slot 22): a no-op. The name is a guess. */
+    void NoOp22(int a, int b);
+
     /* 0x4317E0 (thiscall, two arguments, unused; ret 8): virtual slot 19, returns false (xor al, al) */
     bool ReturnFalse19(int a, int b);
 
@@ -82,6 +85,7 @@ uint8_t CC_THISCALL S4R_CManakopterHallRole_ReturnTrue11(game::roles::buildings:
 int CC_THISCALL S4R_CManakopterHallRole_ReturnZero13(game::roles::buildings::CManakopterHallRole *self, int unused);
 int CC_THISCALL S4R_CManakopterHallRole_ReturnZero14(game::roles::buildings::CManakopterHallRole *self, int unused);
 void CC_THISCALL S4R_CManakopterHallRole_NoOp23(game::roles::buildings::CManakopterHallRole *self, int a, int b);
+void CC_THISCALL S4R_CManakopterHallRole_NoOp22(game::roles::buildings::CManakopterHallRole *self, int a, int b); /* 0x431A90 */
 uint8_t CC_THISCALL S4R_CManakopterHallRole_ReturnFalse19(game::roles::buildings::CManakopterHallRole *self, int a, int b);
 
 #endif

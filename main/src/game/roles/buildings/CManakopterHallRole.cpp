@@ -82,6 +82,10 @@ void CManakopterHallRole::NoOp23(int a, int b)
 {
 }
 
+void CManakopterHallRole::NoOp22(int a, int b)
+{
+}
+
 }
 }
 }
@@ -151,6 +155,12 @@ CC_THISCALL int S4R_CManakopterHallRole_ReturnZero14(game::roles::buildings::CMa
 CC_THISCALL void S4R_CManakopterHallRole_NoOp23(game::roles::buildings::CManakopterHallRole *self, int a, int b)
 {
     self->NoOp23(a, b);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CManakopterHallRole_NoOp22(game::roles::buildings::CManakopterHallRole *self, int a, int b)
+{
+    self->NoOp22(a, b);
     S4R_NO_TAIL_JUMP();
 }
 

@@ -67,3 +67,14 @@ int32_t CC_THISCALL S4R_CShadowHerb_ReturnWord0C(game::simulation::CShadowHerb *
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+void game::simulation::CShadowHerb::NoOpSlot8(int32_t unused)
+{
+    (void)unused;
+}
+
+void CC_THISCALL S4R_CShadowHerb_NoOpSlot8(game::simulation::CShadowHerb *self, int32_t unused)
+{
+    self->NoOpSlot8(unused);
+    S4R_NO_TAIL_JUMP();
+}

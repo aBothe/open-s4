@@ -77,6 +77,10 @@ int CMineRole::ReturnZero(int unused)
     return 0;
 }
 
+void CMineRole::NoOp23(int a, int b)
+{
+}
+
 /* 0x435540 (thiscall, one argument, unused; ret 4) */
 void CMineRole::EnsureOwnerTask(int unused)
 {
@@ -141,5 +145,11 @@ CC_THISCALL int S4R_CMineRole_ReturnZero(game::roles::buildings::CMineRole *self
 CC_THISCALL void S4R_CMineRole_EnsureOwnerTask(game::roles::buildings::CMineRole *self, int unused)
 {
     self->EnsureOwnerTask(unused);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CMineRole_NoOp23(game::roles::buildings::CMineRole *self, int a, int b)
+{
+    self->NoOp23(a, b);
     S4R_NO_TAIL_JUMP();
 }

@@ -51,6 +51,9 @@ public:
        0x470C70) unless its flags (+0x14) have bit 0x20000000 */
     void EnsureOwnerTask(int unused);
 
+    /* 0x435880 (thiscall, two arguments, unused; ret 8; virtual slot 23): a no-op. The name is a guess. */
+    void NoOp23(int a, int b);
+
     /* the fields after IBuildingRole (0x178 bytes), offsets of the original */
     void    *tableEntry;      /* +0x178: the table entry of the object (set by SetTableEntry), a 0x350-byte record */
     uint8_t  byte17C;         /* +0x17C: not named by the rebuilt code */
@@ -85,5 +88,6 @@ uint8_t CC_THISCALL S4R_CMineRole_ReturnTrue(game::roles::buildings::CMineRole *
 uint8_t CC_THISCALL S4R_CMineRole_ReturnTrue11(game::roles::buildings::CMineRole *self);
 int CC_THISCALL S4R_CMineRole_ReturnZero(game::roles::buildings::CMineRole *self, int unused);
 void CC_THISCALL S4R_CMineRole_EnsureOwnerTask(game::roles::buildings::CMineRole *self, int unused);
+void CC_THISCALL S4R_CMineRole_NoOp23(game::roles::buildings::CMineRole *self, int a, int b); /* 0x435880 */
 
 #endif
