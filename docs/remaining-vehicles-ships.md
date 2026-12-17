@@ -130,7 +130,12 @@ Status after the next batch (2026-12-17, install 3295 of 3295, checkrets 0 misma
   is rebuilt: 0 when the low nibble of +0x20 is 1; else the first of 91 neighbour cells whose object (via the hooked
   0x402DB0) matches the owner reference at [+0x60]+0x50 and has a positive virtual slot 10. Built, checkrets 3303 hooks,
   0 mismatches. Not yet exercised in a test run.
-  Still open on the catapult slot 36 chain: 0x463B30 (needs 0x41A560 and the catapult slot 57), 0x46E6F0. Slot 47 (0x463FE0)
+  Batch test of 2026-12-18 (log b340, romans1): install 3304 of 3304, checkrets 0 mismatches, normal exit, the same 100 CRASH
+  lines, only warship slot 2 gets hits (259). The catapult destructor (0x463810), FindOwnedNeighbour (0x4640D0) and
+  CPile::TakeAmount (0x41A560, the house worker's take of one item, the reverse of AddAmount, rebuilt in CPile.cpp) are built
+  and checkrets-clean but not exercised on this map.
+  Still open on the catapult slot 36 chain: 0x463B30 (needs the catapult slot 57, CPile::TakeAmount and the owner's
+  CVehicle code), 0x46E6F0. Slot 47 (0x463FE0)
   and slot 35 (0x4643B0, a 0x66E6EC direction table) are also still open.
 - Donkey slots and helpers rebuilt in the batch of 2026-12-17 (install 3298 of 3298, checkrets 0 mismatches): the deleting
   destructor (slot 2, 0x4480E0; stores the ISettlerRole vtable 0x5C67A8, then frees when bit 0 is set) and the table check

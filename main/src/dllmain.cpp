@@ -1100,6 +1100,7 @@ static const hooks::Hook kHooks[] = {
     {0x004B8EA0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CStatistic_Subtract, "CStatistic::Subtract", true},
     {0x0049DA10, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CEcoSector_AddStock, "CEcoSector::AddStock", true},
     {0x0041A500, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CPile_AddAmount, "CPile::AddAmount"},
+    {0x0041A560, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CPile_TakeAmount, "CPile::TakeAmount (0x41A560; thiscall; ret 4; takes items out, the reverse of AddAmount)"},
     {0x0041AAE0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_CPile_CountAmount, "CPile::CountAmount"},
     {0x004A4110, {0x6A, 0xFF, 0x68, 0x99, 0x62}, (void *)S4R_CEndStatistic_Construct, "CEndStatistic::Construct"},
     {0x004A4080, {0x6A, 0xFF, 0x68, 0x5F, 0x62}, (void *)S4R_CEndStatistic_Destruct, "CEndStatistic::Destruct"},

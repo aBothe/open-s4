@@ -112,6 +112,25 @@ int CPile::AddAmount(int count)
     return count;
 }
 
+/* 0x41A560 (thiscall, one argument: the count; ret 4): takes up to count items out of the pile (see CPile.hpp). */
+void CPile::TakeAmount(int count)
+{
+    if (count <= 0)
+        return;
+    int available = (int)amountByte - (int)byte46;
+    if (available <= 0)
+        return;
+    if (count > available)
+        count = available;
+    amountByte = (uint8_t)(amountByte - count);
+    CountAmount(-count, 0);
+    ((void (CC_THISCALL *)(void *, CPile *, int))VFUNC(role, 3))(role, this, 1);
+    if (amountByte == 0) {
+        byte46 = 0;
+        ((void (CC_THISCALL *)(void *, CPile *))VFUNC(role, 4))(role, this);
+    }
+}
+
 /* 0x41AAE0 (thiscall, two arguments: the amount, the sector index; ret 8): the statistics of the amount (see CPile.hpp). The original
    takes the sector index as given when it is positive; otherwise the sector is the one of the pile's cell (the record's high word),
    and a cell without a sector ends the call. The sector's stock of the pile kind and the owner's statistics are then updated. */
@@ -276,6 +295,11 @@ void CC_CDECL S4R_CPile_FreeBlock(void *block) { game::simulation::CPile::FreeBl
 void *CC_CDECL S4R_CPile_AllocBlock(int size) { return game::simulation::CPile::AllocBlock(size); }
 
 int CC_THISCALL S4R_CPile_AddAmount(game::simulation::CPile *self, int count) { return self->AddAmount(count); }
+
+void CC_THISCALL S4R_CPile_TakeAmount(game::simulation::CPile *self, int count)
+{
+    self->TakeAmount(count);
+}
 
 void CC_THISCALL S4R_CPile_CountAmount(game::simulation::CPile *self, int amount, int sector)
 {

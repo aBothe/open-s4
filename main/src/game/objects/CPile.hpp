@@ -91,6 +91,13 @@ public:
        runs, and the role's slot 2 gets (this, count). Returns the count added. The role is not checked for NULL (as the original). */
     int AddAmount(int count);
 
+    /* 0x41A560 (thiscall, one argument: the count; ret 4): takes up to count items out of the pile, the reverse of AddAmount.
+       The available count is the amount byte at +0x45 less the byte at +0x46; no take when the count is not positive or nothing
+       is available. The amount byte drops, CountAmount(-count, 0) runs, the role's slot 3 gets (this, 1), and when the amount
+       byte is then zero, the byte at +0x46 is cleared and the role's slot 4 gets this. Used by the house worker (0x44F3D0)
+       for the take of one item. The role is not checked for NULL (as the original). */
+    void TakeAmount(int count);
+
     /* 0x41AAE0 (thiscall, two arguments: the amount, the sector index; ret 8): the pile's statistics of the amount. A zero amount
        does nothing. With a sector index not above 0 the sector is the one of the pile's cell: the cell's object id (the word at
        0x9A4124[cell]) gives the TileRecord whose ecoSector is the index into the sector table 0x7798A4; index 0 or
@@ -181,6 +188,7 @@ void CC_CDECL S4R_CPile_FreeBlock(void *block);
 void *CC_CDECL S4R_CPile_AllocBlock(int size);
 unsigned CC_CDECL S4R_CPile_IdIfPile(unsigned id);
 int CC_THISCALL S4R_CPile_AddAmount(game::simulation::CPile *self, int count);
+void CC_THISCALL S4R_CPile_TakeAmount(game::simulation::CPile *self, int count);
 void CC_THISCALL S4R_CPile_CountAmount(game::simulation::CPile *self, int amount, int sector);
 
 #endif
