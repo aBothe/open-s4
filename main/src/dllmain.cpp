@@ -420,6 +420,7 @@
 #include "game/map/CTilingBlock.hpp"
 #include "game/map/TileIdSet.hpp"
 #include "game/map/TileWalkQueue.hpp"
+#include "game/map/TileLinks.hpp"
 #include "game/CEntityEvent.hpp"
 #include "game/roles/CHJBRole.hpp"
 #include "util/Adler32.hpp"
@@ -1427,6 +1428,9 @@ static const hooks::Hook kHooks[] = {
     {0x0051FB50, {0xB8, 0xD8, 0x54, 0x83, 0x00}, (void *)S4R_CTilingBlock_ClearLists, "CTilingBlock::ClearLists (0x51FB50; cdecl; no stack arguments; plain ret)"},
     {0x0051FAC0, {0x8B, 0xD1, 0x57, 0xB9, 0x90}, (void *)S4R_TileWalkQueue_Reset, "game::map::TileWalkQueue::Reset (0x51FAC0; thiscall; no stack arguments; returns this)"},
     {0x0051FB80, {0xB9, 0x10, 0x3E, 0x90, 0x00}, (void *)S4R_TileWalkQueue_ResetInstance, "game::map::TileWalkQueue::ResetInstance (0x51FB80; cdecl; no arguments; returns the object at 0x903E10)"},
+    {0x0051FAE0, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_TileWalkQueue_Push, "game::map::TileWalkQueue::Push (0x51FAE0; thiscall; two stack arguments; ret 8)"},
+    {0x0051ED30, {0x53, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_TileLinks_ReplaceEntry, "game::map::TileLinks::ReplaceEntry (0x51ED30; cdecl; three stack arguments; plain ret; bool)"},
+    {0x0051F0B0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_TileLinks_Create, "game::map::TileLinks::Create (0x51F0B0; cdecl; one stack argument; plain ret)"},
     {0x0051F520, {0xA1, 0x34, 0x41, 0x9A, 0x00}, (void *)S4R_CTiling_UpdateEdgeFlag, "CTiling::UpdateEdgeFlag (0x51F520; the flag 0x80 of the cell at x, y)"},
     {0x0051F620, {0x83, 0xEC, 0x18, 0x8B, 0x15}, (void *)S4R_CTiling_UpdateEdgeFlagsForBlocks, "CTiling::UpdateEdgeFlagsForBlocks (0x51F620; UpdateEdgeFlag over the cells of the non-zero blocks at 0x832828)"},
     {0x0051F420, {0x56, 0x57, 0xE8, 0xC9, 0x00}, (void *)S4R_CTiling_Setup, "CTiling::Setup (0x51F420; width, cell and flag grids, neighbour offsets)"},
