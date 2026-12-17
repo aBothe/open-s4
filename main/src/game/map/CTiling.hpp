@@ -89,6 +89,26 @@ public:
        record) in place of the sector. */
     static void RelabelEcoSector(int32_t tile, uint32_t ecoSector);
 
+    /* 0x520B30 (cdecl, one byte argument (useManager), ret 0): resets the block at 0x841D30 (ResetBlockTable), sets the table
+       0x8F3E0C to -1 (0x4000 dwords), the counter at 0x8348B8 and the dword at 0x86BE00 to 0, and the table at 0x86BE04 to 0. For
+       the records 10 .. count (count at 0x869D3C): a record with a sector of 0 and no bit 26 in its flags takes a new slot from
+       AllocateSlot (flag 8 when bit 27 is set, else 2) and RelabelSector. Then each record with an eco sector of 0 and an owner
+       (low nibble) takes a new eco sector id: from the AddSector wrapper of the eco sector manager when useManager is set, else
+       from the counter 0x8348B8; the table entry at the id is cleared and RelabelEcoSector is run. */
+    static void RebuildSectors(uint8_t useManager);
+
+    /* 0x520AB0 (cdecl, one byte argument, ret 0): for every cell (width squared cells, the id table at 0x9A4124) with a sector, the
+       counter of that sector at 0x849D34 rises by one; a cell with an eco sector too raises the counter at 0x8F3E0C of that eco
+       sector, and when the argument is set the eco sector manager's routine 0x4A09E0 runs with the cell index, 0 and the eco sector. */
+    static void CountSectors(uint8_t withEcoSectors);
+
+    /* 0x51E710 (cdecl, no arguments, ret 0): rebuilds the free list of the tile records (see TileRecord.hpp). Record 9 is the head
+       sentinel. Records 10 .. 32740 (20 bytes each, at 0x9040F8) whose flags are below 0xFFFFFFFD are in use and count, the last
+       one used is the count at 0x869D3C; the others are linked: the dword at + 4 holds the previous free record, the dword at + 8
+       the next, and the list ends at 0x7FFF. The count of used records goes to 0x904060, the last free record to 0x9A40E8, and
+       0x9A40EC is 0. */
+    static void RebuildFreeList();
+
     /* 0x51F6E0 (fastcall: the block pointer in ecx; ret 0): resets the 0x28008-byte table at the block: the dword at +0 and
        at +0x8004 are 0, the dword at +0x28004 is 1, the dwords +4..+0x8000 are 0, the dwords +0x8008..+0x28000 are -1, and
        the byte at +4 is 1 */
@@ -124,6 +144,9 @@ void CC_CDECL S4R_CTiling_ClearGlobalWords();
 void CC_CDECL S4R_CTiling_SetBorderFlags();
 void CC_CDECL S4R_CTiling_RelabelSector(int32_t tile, uint32_t sector);
 void CC_CDECL S4R_CTiling_RelabelEcoSector(int32_t tile, uint32_t ecoSector);
+void CC_CDECL S4R_CTiling_RebuildSectors(uint32_t useManager);
+void CC_CDECL S4R_CTiling_CountSectors(uint32_t withEcoSectors);
+void CC_CDECL S4R_CTiling_RebuildFreeList();
 void CC_CDECL S4R_CTiling_UpdateEdgeFlag(int32_t x, int32_t y);
 void CC_CDECL S4R_CTiling_UpdateEdgeFlagsForBlocks();
 void CC_CDECL S4R_CTiling_Setup(int32_t width, void *cells, void *flags, void *extra);

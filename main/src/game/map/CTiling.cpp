@@ -366,3 +366,124 @@ void CC_CDECL S4R_CTiling_RelabelEcoSector(int32_t tile, uint32_t ecoSector)
     game::map::CTiling::RelabelEcoSector(tile, ecoSector);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x520B30 (see the header) */
+void game::map::CTiling::RebuildSectors(uint8_t useManager)
+{
+    ResetBlockTable(reinterpret_cast<void *>(0x00841D30));
+    const int32_t count = GAME_VAR(int32_t, 0x00869D3C);
+    for (uint32_t i = 0; i < 0x4000; ++i) {
+        GAME_VAR(int32_t, 0x008F3E0C + 4u * i) = -1;
+    }
+    GAME_VAR(uint32_t, 0x008348B8) = 0;
+    GAME_VAR(uint32_t, 0x0086BE00) = 0;
+    for (uint32_t i = 0; i < 0x2000; ++i) {
+        GAME_VAR(uint32_t, 0x0086BE04 + 4u * i) = 0;
+    }
+    if (count < 10) {
+        return;
+    }
+    for (int32_t i = 10; i <= count; ++i) {
+        const uint32_t flags = GAME_VAR(uint32_t, 0x009040F8 + 20u * static_cast<uint32_t>(i));
+        GAME_VAR(uint16_t, 0x009040FC + 20u * static_cast<uint32_t>(i)) = (flags >= 0xFFFFFFFDu) ? 0xFFFF : 0;
+        GAME_VAR(uint16_t, 0x009040FE + 20u * static_cast<uint32_t>(i)) = (flags >= 0xFFFFFFFDu) ? 0xFFFF : 0;
+    }
+    for (int32_t i = 10; i <= count; ++i) {
+        const uint32_t flags = GAME_VAR(uint32_t, 0x009040F8 + 20u * static_cast<uint32_t>(i));
+        const uint32_t sector = GAME_VAR(uint16_t, 0x009040FC + 20u * static_cast<uint32_t>(i));
+        if (sector == 0 && (flags & 0x04000000u) == 0) {
+            const uint8_t flag = (flags & 0x08000000u) ? 8 : 2;
+            const uint32_t slot = AllocateSlot(reinterpret_cast<void *>(0x00841D30), flag);
+            RelabelSector(i, slot);
+        }
+    }
+    for (int32_t i = 10; i <= count; ++i) {
+        const uint32_t flags = GAME_VAR(uint32_t, 0x009040F8 + 20u * static_cast<uint32_t>(i));
+        const uint32_t ecoSector = GAME_VAR(uint16_t, 0x009040FE + 20u * static_cast<uint32_t>(i));
+        const uint32_t owner = flags & 0xFu;
+        if (ecoSector == 0 && owner != 0) {
+            uint32_t id = 0;
+            if (useManager != 0) {
+                id = static_cast<uint32_t>(((int (CC_THISCALL *)(void *, int))0x004A09C0)(reinterpret_cast<void *>(0x00779890), static_cast<int>(owner)));
+            } else {
+                GAME_VAR(uint32_t, 0x008348B8) += 1;
+                id = GAME_VAR(uint32_t, 0x008348B8);
+            }
+            GAME_VAR(uint32_t, 0x008F3E0C + 4u * id) = 0;
+            RelabelEcoSector(i, id);
+        }
+    }
+}
+
+void CC_CDECL S4R_CTiling_RebuildSectors(uint32_t useManager)
+{
+    game::map::CTiling::RebuildSectors(static_cast<uint8_t>(useManager));
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x520AB0 (see the header) */
+void game::map::CTiling::CountSectors(uint8_t withEcoSectors)
+{
+    const uint32_t width = GAME_VAR(uint32_t, 0x009A4134);
+    const uint32_t cells = width * width;
+    const uint16_t *const ids = GAME_VAR(const uint16_t *, 0x009A4124);
+    for (uint32_t i = 0; i < cells; ++i) {
+        const uint32_t id = ids[i];
+        const uint32_t sector = GAME_VAR(uint16_t, 0x009040FC + 20u * id);
+        const uint32_t ecoSector = GAME_VAR(uint16_t, 0x009040FE + 20u * id);
+        if (sector == 0) {
+            continue;
+        }
+        GAME_VAR(int32_t, 0x00849D34 + 4u * sector) += 1;
+        if (ecoSector == 0) {
+            continue;
+        }
+        GAME_VAR(int32_t, 0x008F3E0C + 4u * ecoSector) += 1;
+        if (withEcoSectors != 0) {
+            ((void (CC_THISCALL *)(void *, int, int, int))0x004A09E0)(reinterpret_cast<void *>(0x00779890), static_cast<int>(i), 0, static_cast<int>(ecoSector));
+        }
+    }
+}
+
+void CC_CDECL S4R_CTiling_CountSectors(uint32_t withEcoSectors)
+{
+    game::map::CTiling::CountSectors(static_cast<uint8_t>(withEcoSectors));
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x51E710 (see the header) */
+void game::map::CTiling::RebuildFreeList()
+{
+    uint32_t used = 0;
+    uint32_t last = 9;
+    GAME_VAR(uint32_t, 0x009041B0) = 0;
+    uint32_t prevId = 9;
+    uint32_t prevOff = 0xB4;
+    uint32_t off = 0xC8;
+    uint32_t id = 10;
+    do {
+        const uint32_t flags = GAME_VAR(uint32_t, 0x009040F8 + off);
+        if (flags < 0xFFFFFFFDu) {
+            used += 1;
+            last = id;
+        } else {
+            GAME_VAR(uint32_t, 0x009040FC + off) = prevId;
+            GAME_VAR(uint32_t, 0x00904100 + prevOff) = id;
+            prevId = id;
+            prevOff = off;
+        }
+        off += 20;
+        id += 1;
+    } while (off <= 0x9FFD8u);
+    GAME_VAR(uint32_t, 0x00904100 + 20u * prevId) = 0x7FFF;
+    GAME_VAR(uint32_t, 0x00904060) = used;
+    GAME_VAR(uint32_t, 0x00869D3C) = last;
+    GAME_VAR(uint32_t, 0x009A40E8) = prevId;
+    GAME_VAR(uint32_t, 0x009A40EC) = 0;
+}
+
+void CC_CDECL S4R_CTiling_RebuildFreeList()
+{
+    game::map::CTiling::RebuildFreeList();
+    S4R_NO_TAIL_JUMP();
+}
