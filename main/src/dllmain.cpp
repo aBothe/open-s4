@@ -1825,6 +1825,7 @@ static const hooks::Hook kHooks[] = {
     {0x0041EDB0, {0x8B, 0xC1, 0x56, 0x8B, 0x74}, (void *)S4R_CBuilding_ForwardRoleSlot23, "CBuilding::ForwardRoleSlot23 (slot 27; 0x41EDB0; calls slot 23 of the role at +0x58 with this and the value and returns its result)"},
     {0x0047A0E0, {0x53, 0x8B, 0xD9, 0x56, 0x57}, (void *)S4R_ObjectIdList_AppendIdAndNotify, "ObjectIdList::AppendIdAndNotify (0x47A0E0; appends a node with the id at the tail and calls slot 17 of CObjectList[id] with 0 and the value)"},
     {0x00420340, {0x8B, 0x44, 0x24, 0x04, 0x33}, (void *)S4R_CBuilding_AppendIdNode, "CBuilding::AppendIdNode (slot 29; 0x420340; appends the id to the list at +0x5C with the building word +8 as the value)"},
+    {0x004202B0, {0x8B, 0x49, 0x48, 0x8B, 0xC1}, (void *)S4R_CBuilding_FootprintCellIndex, "CBuilding::FootprintCellIndex (0x4202B0; cell index of the footprint point +0x48)"},
     {0x00419D10, {0x56, 0x8B, 0xF1, 0xE8, 0xB8}, (void *)S4R_CPile_LogicUpdate, "CPile::LogicUpdate"},
     {0x00454510, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CSettler_LogicUpdate, "CSettler::LogicUpdate"},
     {0x00476470, {0x81, 0xEC, 0xA4, 0x08, 0x00}, (void *)S4R_CMapObjectMgr_LogicUpdate, "CMapObjectMgr::LogicUpdate"},

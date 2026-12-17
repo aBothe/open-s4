@@ -115,6 +115,10 @@ public:
        value is the word +8 of this building, and the object of the id gets virtual slot 17 with (0, that word) */
     void AppendIdNode(int32_t id);
 
+    /* 0x4202B0 (thiscall, no arguments; ret 0): the cell index of the footprint's first point (+0x48: x low word, y high word, signed),
+       that is y * the map width (the dword at 0x6829A8) + x. Called by address from CBigTempleRole and others. */
+    uint32_t FootprintCellIndex();
+
     void LogicUpdate();
 
     CBuilding *Construct(int x, int y, int type, int player, uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
@@ -185,6 +189,7 @@ game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_Construct(game::simulatio
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ConstructForLoad(game::simulation::CBuilding *self, void *stream);
 void CC_THISCALL S4R_CBuilding_LogicUpdate(game::simulation::CBuilding *self);
 int32_t CC_THISCALL S4R_CBuilding_ReturnGlobal628180(game::simulation::CBuilding *self);
+uint32_t CC_THISCALL S4R_CBuilding_FootprintCellIndex(game::simulation::CBuilding *self);
 int32_t CC_THISCALL S4R_CBuilding_ReturnWord46WhenZero(game::simulation::CBuilding *self, int32_t flag);
 int32_t CC_THISCALL S4R_CBuilding_CellOfPoint4C(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_NotifyListWhere(game::simulation::CBuilding *self, int32_t value, void *object);

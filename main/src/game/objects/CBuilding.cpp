@@ -705,3 +705,19 @@ void CC_THISCALL S4R_CBuilding_AppendIdNode(game::simulation::CBuilding *self, i
     self->AppendIdNode(id);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4202B0 (thiscall, no arguments; ret 0): the footprint point (+0x48) as a cell index: the signed high word times the map width
+   (the dword at 0x6829A8), plus the low word */
+uint32_t game::simulation::CBuilding::FootprintCellIndex()
+{
+    const int32_t point = point48;
+    const int32_t width = *reinterpret_cast<const int32_t *>(static_cast<uintptr_t>(0x006829A8u));
+    return static_cast<uint32_t>((point >> 16) * width + static_cast<int32_t>(point & 0xFFFF));
+}
+
+uint32_t CC_THISCALL S4R_CBuilding_FootprintCellIndex(game::simulation::CBuilding *self)
+{
+    const uint32_t r = self->FootprintCellIndex();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
