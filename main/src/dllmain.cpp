@@ -1403,6 +1403,8 @@ static const hooks::Hook kHooks[] = {
     {0x00445DC0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CCarrierRole_QueueStep, "CCarrierRole::QueueStep"},
     {0x00445140, {0xB8, 0x01, 0x00, 0x00, 0x00}, (void *)S4R_CCarrierRole_ReturnOne, "CCarrierRole::ReturnOne (slot 18; 0x445140)"},
     {0x00445150, {0xA1, 0xBC, 0x94, 0x62, 0x00}, (void *)S4R_CCarrierRole_ReturnGlobal, "CCarrierRole::ReturnGlobal (slot 0; 0x445150)"},
+    {0x004466B0, {0x33, 0xC0, 0x8A, 0x41, 0x2D}, (void *)S4R_CCarrierRole_ReturnByte2D, "CCarrierRole::ReturnByte2D (slot 28; 0x4466B0; returns the byte at +0x2D)"},
+    {0x004466A0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_CCarrierRole_SetByte2D, "CCarrierRole::SetByte2D (slot 29; 0x4466A0; stores the argument at +0x2D; returns true)"},
     {0x00445880, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CCarrierRole_LogicUpdate, "CCarrierRole::LogicUpdate"},
     {0x00445E80, {0x51, 0x53, 0x55, 0x56, 0x57}, (void *)S4R_CCarrierRole_Release16, "CCarrierRole::Release16"},
     {0x00418F90, {0x53, 0x56, 0x8B, 0xF1, 0x57}, (void *)S4R_CLandAnimal_ScanPlayers, "CLandAnimal::ScanPlayers", true},

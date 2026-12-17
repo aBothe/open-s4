@@ -38,6 +38,12 @@ public:
     /* 0x445150 (thiscall, no arguments; ret 0): virtual slot 0, returns the global at 0x6294BC (not named yet) */
     int32_t ReturnGlobal();
 
+    /* 0x4466B0 (thiscall, no arguments; ret 0; virtual slot 28): the byte at +0x2D (the role's flag, see CBuilderRole::Byte2D), zero-extended */
+    uint8_t ReturnByte2D();
+
+    /* 0x4466A0 (thiscall, one argument: the value; ret 4; virtual slot 29): stores the low byte of the argument at +0x2D and returns true */
+    uint8_t SetByte2D(uint8_t value);
+
     uint16_t word30;    /* +0x30: a target of the carrier (its id, tested against 0) */
     uint16_t word32;    /* +0x32: a second target of the carrier (tested against 0) */
     uint16_t word34;    /* +0x34: a third carrier word, cleared by the constructor (its use is not known yet) */
@@ -59,6 +65,8 @@ void CC_THISCALL S4R_CCarrierRole_QueueStep(game::roles::settlers::CCarrierRole 
 void CC_THISCALL S4R_CCarrierRole_LogicUpdate(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler);
 int32_t CC_THISCALL S4R_CCarrierRole_ReturnOne(game::roles::settlers::CCarrierRole *self);
 int32_t CC_THISCALL S4R_CCarrierRole_ReturnGlobal(game::roles::settlers::CCarrierRole *self);
+int32_t CC_THISCALL S4R_CCarrierRole_ReturnByte2D(game::roles::settlers::CCarrierRole *self);
+int32_t CC_THISCALL S4R_CCarrierRole_SetByte2D(game::roles::settlers::CCarrierRole *self, int32_t value);
 void CC_THISCALL S4R_CCarrierRole_Release16(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, int value);
 game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_Construct(game::roles::settlers::CCarrierRole *self);
 

@@ -425,3 +425,30 @@ int32_t CC_THISCALL S4R_CCarrierRole_ReturnGlobal(game::roles::settlers::CCarrie
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x4466B0 (thiscall, no arguments; ret 0; virtual slot 28): the byte at +0x2D, the role's flag */
+uint8_t game::roles::settlers::CCarrierRole::ReturnByte2D()
+{
+    return *reinterpret_cast<const uint8_t *>(reinterpret_cast<const uint8_t *>(this) + 0x2D);
+}
+
+int32_t CC_THISCALL S4R_CCarrierRole_ReturnByte2D(game::roles::settlers::CCarrierRole *self)
+{
+    const int32_t result = self->ReturnByte2D();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4466A0 (thiscall, one argument: the value; ret 4; virtual slot 29): stores the low byte at +0x2D, returns true */
+uint8_t game::roles::settlers::CCarrierRole::SetByte2D(uint8_t value)
+{
+    *reinterpret_cast<uint8_t *>(reinterpret_cast<uint8_t *>(this) + 0x2D) = value;
+    return 1;
+}
+
+int32_t CC_THISCALL S4R_CCarrierRole_SetByte2D(game::roles::settlers::CCarrierRole *self, int32_t value)
+{
+    const int32_t result = self->SetByte2D(static_cast<uint8_t>(value));
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
