@@ -26,6 +26,12 @@
 /* the global of slot 0 (the owner is not known) */
 #define DONKEY_GLOBAL_VALUE   GAME_VAR(int, 0x0062965C)
 
+/* operator delete (cdecl, one argument: the block) */
+#define OPERATOR_DELETE(block) ((void (CC_CDECL *)(void *))0x005AFEF6)((block))
+
+/* the ISettlerRole vtable that the base destructor body stores (0x448100 in the original) */
+#define DONKEY_BASE_VTABLE 0x005C67A8
+
 /* original functions still called */
 
 namespace game {
@@ -138,6 +144,30 @@ void CDonkeyRole::SetTargetPos(uint32_t pos)
     }
 }
 
+/* 0x448D00 (thiscall, no arguments; ret 0; returns a bool): true when the first dword of one of the two 12-byte entries of
+   the table at +0x54 is not zero. */
+bool CDonkeyRole::HasTableEntry()
+{
+    const char *s = reinterpret_cast<const char *>(this);
+    for (int i = 0; i < 2; ++i) {
+        if (*(const uint32_t *)(s + 0x54 + i * 0xC) != 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* 0x4480E0 (thiscall, one argument: the flags; ret 4; returns this): the deleting destructor. The base destructor body
+   (0x448100 in the original) stores the ISettlerRole vtable; then bit 0 of the flags frees the block. */
+CDonkeyRole *CDonkeyRole::DeletingDestructor(uint32_t flags)
+{
+    *(void **)this = (void *)DONKEY_BASE_VTABLE;
+    if ((flags & 1u) != 0) {
+        OPERATOR_DELETE(this);
+    }
+    return this;
+}
+
 }
 }
 }
@@ -186,4 +216,16 @@ CC_THISCALL void S4R_CDonkeyRole_SetTargetPos(game::roles::settlers::CDonkeyRole
 {
     self->SetTargetPos(pos);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+}
+
+game::roles::settlers::CDonkeyRole *CC_THISCALL S4R_CDonkeyRole_DeletingDestructor(game::roles::settlers::CDonkeyRole *self, uint32_t flags)
+{
+    game::roles::settlers::CDonkeyRole *result = self->DeletingDestructor(flags);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result;
+}
+
+bool CC_THISCALL S4R_CDonkeyRole_HasTableEntry(game::roles::settlers::CDonkeyRole *self)
+{
+    return self->HasTableEntry();
 }

@@ -119,6 +119,12 @@ Status after the next batch (2026-12-17, install 3295 of 3295, checkrets 0 misma
 - Catapult mixin slot 4 (0x464250) is rebuilt. It calls the donkey helper 0x449050 (not rebuilt, called by its address) for
   role id 0x14, and CCarrierRole::SetSettlerTarget (0x446730, rebuilt) for role id 1. Then it steps the owner's record ring.
   The helper 0x449050 belongs to CDonkeyRole (a call-site gate on role id 0x14); it is rebuilt below.
+- Donkey slots and helpers rebuilt in the batch of 2026-12-17 (install 3298 of 3298, checkrets 0 mismatches): the deleting
+  destructor (slot 2, 0x4480E0; stores the ISettlerRole vtable 0x5C67A8, then frees when bit 0 is set) and the table check
+  0x448D00 (CDonkeyRole::HasTableEntry, true when one of the two 12-byte entries at +0x54 is non-zero). romans1 gives no hits
+  for them, so they are not exercised. Still open: slot 17 (0x4485E0) needs 0x4742F0 and the object's slot 28; slot 33
+  (0x4493D0) has an SEH frame and copies a block to a global; the load constructor 0x448110 reads through an MSVCP istream;
+  slot 9 (0x448A90) needs 0x449370 and the job manager at +0x58.
 - Donkey helper 0x449050 is rebuilt as CDonkeyRole::SetTargetPos (a member, not in a vtable). The +0x4C word and the +0x2F
   byte are the fields Construct zeroes; the walk calls MovingEntity::WalkTo (0x479FD0, rebuilt) and the slot 4 call is
   BaseStepBody (0x458F20, rebuilt). The catapult slot 4 now calls the member instead of the raw address. Not exercised yet.
