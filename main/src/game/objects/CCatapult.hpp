@@ -46,6 +46,14 @@ public:
        (ecx = the mixin; arguments: this, the dword at +0xBC, the dword at +0xC0), then CVehicle::SetTypeRecordAndRegister
        (0x469980) on this. The name is a guess: the first call is the mixin's shared slot 0, the second the vehicle's slot 3. */
     void Slot3();
+
+    /* 0x463FE0 (thiscall, no arguments; ret 0). Virtual slot 47 of CCatapult 0x5C9D58. Calls ApplyRecord(null) (0x46A3B0). Then,
+       when the byte at +0x6C is not zero and the 24-byte entry before (+0x8C, index count-1) is not null, the entry's kind byte
+       (+4) picks: 6 -> the mixin's slot 0 with (this, position, 0x200000); 7 -> (this, position, 0x100000); 8 -> first the
+       entry's words +0xA and +0xC are set from the dword at +0x18 when either is negative, then the same call with 0x100000;
+       otherwise the mixin's slot 0 with (this, -1, 0). Position = (word +0xC << 16) + word +0xA (signed). Finally the virtual
+       slot 36 (0x46E6F0, not rebuilt) runs on this. */
+    void Slot47();
 };
 
 }
@@ -57,5 +65,6 @@ game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_DeletingDestructor(game::
 void CC_THISCALL S4R_CCatapult_LoadFromNeighbourPile(game::simulation::CCatapult *self);
 uint32_t CC_THISCALL S4R_CCatapult_FindNeighbourCell(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t unusedB);
 void CC_THISCALL S4R_CCatapult_Slot3(game::simulation::CCatapult *self);
+void CC_THISCALL S4R_CCatapult_Slot47(game::simulation::CCatapult *self);
 
 #endif

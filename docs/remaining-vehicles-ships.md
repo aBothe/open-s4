@@ -149,7 +149,11 @@ Status after the next batch (2026-12-17, install 3295 of 3295, checkrets 0 misma
   this, the dword at +0xBC and the dword at +0xC0; the callee pops them) and then CVehicle::SetTypeRecordAndRegister (0x469980).
   Checkrets 3306 hooks, 0 mismatches. Batch romans1 (install and random map with hit counts): no access violation, normal
   exit, 100 CRASH lines (the baseline first-chance exceptions). Slot3 gets hits in both catapult saves.
-  Still open on the catapult slot 36 chain: 0x46E6F0. Slot 47 (0x463FE0) is still open.
+  CCatapult::Slot47 (slot 47, 0x463FE0, thiscall, ret 0): rebuilt. It calls CVehicle::ApplyRecord(null) (0x46A3B0), then picks
+  the mixin's slot 0 call from the 24-byte entry before +0x8C (index count-1, byte +0x6C) by the entry's kind byte (6, 7, 8 or
+  other), and ends with the virtual slot 36 (0x46E6F0, not rebuilt). Checkrets 3307 hooks, 0 mismatches. Both catapult saves
+  load with a normal exit and no access violation; neither reaches it (no hits), so it is verified by reading only.
+  Still open on the catapult slot 36 chain: 0x46E6F0.
 - Donkey slots and helpers rebuilt in the batch of 2026-12-17 (install 3298 of 3298, checkrets 0 mismatches): the deleting
   destructor (slot 2, 0x4480E0; stores the ISettlerRole vtable 0x5C67A8, then frees when bit 0 is set) and the table check
   0x448D00 (CDonkeyRole::HasTableEntry, true when one of the two 12-byte entries at +0x54 is non-zero). romans1 gives no hits
