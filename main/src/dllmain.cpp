@@ -1442,6 +1442,7 @@ static const hooks::Hook kHooks[] = {
     {0x0051F1D0, {0x8B, 0x44, 0x24, 0x08, 0x50}, (void *)S4R_TileLinks_RemoveFromRecord, "game::map::TileLinks::RemoveFromRecord (0x51F1D0; cdecl; two stack arguments; plain ret)"},
     {0x0051F520, {0xA1, 0x34, 0x41, 0x9A, 0x00}, (void *)S4R_CTiling_UpdateEdgeFlag, "CTiling::UpdateEdgeFlag (0x51F520; the flag 0x80 of the cell at x, y)"},
     {0x0051F620, {0x83, 0xEC, 0x18, 0x8B, 0x15}, (void *)S4R_CTiling_UpdateEdgeFlagsForBlocks, "CTiling::UpdateEdgeFlagsForBlocks (0x51F620; UpdateEdgeFlag over the cells of the non-zero blocks at 0x832828)"},
+    {0x005225B0, {0x8B, 0x01, 0x53, 0x55, 0x56}, (void *)S4R_CTiling_Init, "CTiling::Init (vtable slot 0; 0x5225B0; thiscall; seven stack arguments; ret 0x1C)"},
     {0x0051F420, {0x56, 0x57, 0xE8, 0xC9, 0x00}, (void *)S4R_CTiling_Setup, "CTiling::Setup (0x51F420; width, cell and flag grids, neighbour offsets)"},
     {0x0051F6E0, {0x8B, 0xD1, 0x56, 0x57, 0xB9}, (void *)S4R_CTiling_ResetBlockTable, "CTiling::ResetBlockTable (0x51F6E0; fastcall; resets the 0x28008-byte table at the block in ecx)"},
     {0x00523220, {0x8B, 0x01, 0x40, 0x89, 0x01}, (void *)S4R_CTiling_AllocateSlot, "CTiling::AllocateSlot (0x523220; thiscall on the block in ecx; one byte argument; returns the slot)"},

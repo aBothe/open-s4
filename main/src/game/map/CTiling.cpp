@@ -109,6 +109,43 @@ void CC_THISCALL S4R_CTiling_ResetTables(game::map::CTiling *self)
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x5225B0 (thiscall, seven stack arguments, ret 0x1C; vtable slot 0): see the header. The fog object's slot 2 takes two
+   arguments (thiscall, ret 8); the original's argument order is (cells, extra). The table at 0x9A413C holds 4 bytes per cell,
+   the flag table at 0x9A4140 one byte per cell. */
+void game::map::CTiling::Init(int32_t width, void *cells, void *flags, void *table124, void *table128, void *extra, uint32_t sectorFlag)
+{
+    typedef void(CC_THISCALL * ResetFn)(game::map::CTiling *);
+    reinterpret_cast<ResetFn>(VFUNC(this, 1))(this);
+    Setup(width, cells, flags, extra);
+    GAME_VAR(void *, 0x009A4124) = table124;
+    GAME_VAR(void *, 0x009A4128) = table128;
+    const int32_t count = width * width;
+    const uint8_t *const cellTable = GAME_VAR(const uint8_t *, 0x009A413C);
+    uint8_t *const flagTable = GAME_VAR(uint8_t *, 0x009A4140);
+    for (int32_t i = 0; i < count; ++i) {
+        if (cellTable[4 * i + 1] <= 8)
+            flagTable[i] |= 1;
+    }
+    SetBorderFlags();
+    game::map::CFogging *const fog = game::map::CFogging::Current();
+    typedef void(CC_THISCALL * FogFn)(game::map::CFogging *, void *, void *);
+    reinterpret_cast<FogFn>(VFUNC(fog, 2))(fog, cells, extra);
+    game::movement::ship::CShipRegistry::Begin(static_cast<uint16_t *>(table128));
+    BuildBlocks();
+    reinterpret_cast<void(CC_CDECL *)()>(0x00520720)();  /* original: EH-framed, not rebuilt */
+    RebuildSectors(static_cast<uint8_t>(sectorFlag));
+    CountSectors(static_cast<uint8_t>(sectorFlag));
+    RebuildBlockTables();
+    UpdateEdgeFlagsForBlocks();
+    GAME_VAR(uint32_t, 0x009A40F8) = 1;
+}
+
+void CC_THISCALL S4R_CTiling_Init(game::map::CTiling *self, int32_t width, void *cells, void *flags, void *table124, void *table128,
+                                  void *extra, uint32_t sectorFlag)
+{
+    self->Init(width, cells, flags, table124, table128, extra, sectorFlag);
+}
+
 /* 0x5226A0 (thiscall, no arguments, ret 0; vtable slot 2): see the header. The fog object's slot 5 takes no arguments. */
 void game::map::CTiling::Tick()
 {

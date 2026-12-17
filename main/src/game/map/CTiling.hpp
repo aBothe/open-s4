@@ -215,6 +215,13 @@ public:
        five words at 0x9A4130..0x9A4140 (the tail jump into 0x51F4F0) */
     static void ResetTables();
 
+    /* 0x5225B0 (thiscall, seven stack arguments; ret 0x1C; vtable slot 0): calls slot 1 of this (ResetTables), Setup with the
+       width, cells, flags and extra; stores table124 at 0x9A4124 and table128 at 0x9A4128 and sets the flag byte of each cell of
+       the width x width grid that has the byte at 4*i+1 of 0x9A413C at most 8 (the flag bit 1 at 0x9A4140 + i); SetBorderFlags;
+       slot 2 of the fog object with (cells, extra); CShipRegistry::Begin(table128); BuildBlocks; the original 0x520720; the
+       sector helpers with sectorFlag; RebuildBlockTables; UpdateEdgeFlagsForBlocks; then sets the flag at 0x9A40F8 to 1 */
+    void Init(int32_t width, void *cells, void *flags, void *table124, void *table128, void *extra, uint32_t sectorFlag);
+
     /* 0x522F10 (virtual slot 13; no arguments): the global at 0x9A4138 minus the global at 0x9A40FC */
     int32_t ReturnGlobalDifference();
 };
@@ -228,6 +235,8 @@ int32_t CC_THISCALL S4R_CTiling_ReturnGlobal9A40FC(game::map::CTiling *self);
 int32_t CC_THISCALL S4R_CTiling_ReturnZero(game::map::CTiling *self, int32_t unused);
 int32_t CC_THISCALL S4R_CTiling_ReturnGlobalDifference(game::map::CTiling *self);
 void CC_THISCALL S4R_CTiling_ResetTables(game::map::CTiling *self);
+void CC_THISCALL S4R_CTiling_Init(game::map::CTiling *self, int32_t width, void *cells, void *flags, void *table124, void *table128,
+                                  void *extra, uint32_t sectorFlag);
 void CC_THISCALL S4R_CTiling_Tick(game::map::CTiling *self);
 void CC_CDECL S4R_CTiling_ClearGlobalWords();
 void CC_CDECL S4R_CTiling_SetBorderFlags();

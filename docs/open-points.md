@@ -6,7 +6,6 @@ Status as of 2026-12-17 (HEAD 8e5a582f, plus the batch-5 commit after it). Each 
 
 - **CTilingBlock::Publish (0x5200B0)** is rebuilt and hooked, but not yet run in the game. Its output (the record table at 0x9040F8 and the per-cell grids) is unverified. The random-map test installed all 3178 functions and showed no new crash, but it does not show that the hook was called.
 - **Flood fill at 0x521270.** The walk-test reaches the eco sector routine 0x4A09E0 from return address 0x0052287F, inside this flood fill. Its own caller is not identified. Settle it with the caller trampoline (`S4REBUILD_CALLERS=1`, which logs the calls) or with `tools\test\cdb-walk.ps1` under cdb.
-- **CTiling slot 0 (0x5225B0)** is not read.
 - **CEffects slot 6 / 0x4A22C0** is not read.
 - **0x4C1640** is the CStateBriefing OK handler (see BUGS.md rows 8 and 9). Earlier notes listed it as low priority. It is not rebuilt.
 - **0x51E9F0 and 0x51EA00** are rebuilt as `game::map::TileIdSet::Reset` and `Contains`. The class name is a guess after its job; the owner is not identified. The callers (0x51FBDD, 0x51FCCB and others) are still original.
