@@ -134,8 +134,13 @@ Status after the next batch (2026-12-17, install 3295 of 3295, checkrets 0 misma
   lines, only warship slot 2 gets hits (259). The catapult destructor (0x463810), FindOwnedNeighbour (0x4640D0) and
   CPile::TakeAmount (0x41A560, the house worker's take of one item, the reverse of AddAmount, rebuilt in CPile.cpp) are built
   and checkrets-clean but not exercised on this map.
-  Still open on the catapult slot 36 chain: 0x463B30 (needs the catapult slot 57, CPile::TakeAmount and the owner's
-  CVehicle code), 0x46E6F0. Slot 47 (0x463FE0)
+  CCatapult::LoadFromNeighbourPile (0x463B30, thiscall, ret 0; the catapult takes a load from the owner's pile): rebuilt.
+  It returns when the flag byte at +0xC8 is 0 or when the load at +0x6B is at capacity (the block's +0x54); else it finds
+  the neighbour pile with FindOwnedNeighbour, takes count = (constant * free) / constant, capped by the room left, calls
+  CPile::TakeAmount on it, and adds scale * count to +0x6B. Built, checkrets 3305 hooks, 0 mismatches. Run on
+  1-walk-catapult-test (loadsave.ps1, S4REBUILD_COUNT=1): 12 hits, no access violation, normal exit, 100 CRASH lines
+  as before.
+  Still open on the catapult slot 36 chain: 0x46E6F0. Slot 47 (0x463FE0)
   and slot 35 (0x4643B0, a 0x66E6EC direction table) are also still open.
 - Donkey slots and helpers rebuilt in the batch of 2026-12-17 (install 3298 of 3298, checkrets 0 mismatches): the deleting
   destructor (slot 2, 0x4480E0; stores the ISettlerRole vtable 0x5C67A8, then frees when bit 0 is set) and the table check

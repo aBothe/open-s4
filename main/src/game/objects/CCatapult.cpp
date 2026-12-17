@@ -10,6 +10,7 @@
 #include "msvc6.h"
 #include "s4.h"
 #include "game/objects/CCatapult.hpp"
+#include "game/objects/CPile.hpp"
 
 namespace game::simulation {
 
@@ -65,6 +66,45 @@ CC_THISCALL void S4R_CCatapult_ClearIndexWithArgs(game::simulation::CCatapult *s
 CC_THISCALL int S4R_CCatapult_ConstantFour(game::simulation::CCatapult *self)
 {
     return self->ConstantFour();
+}
+
+/* 0x463B30 (thiscall, no arguments; ret 0): see CCatapult.hpp. */
+void game::simulation::CCatapult::LoadFromNeighbourPile()
+{
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    if (self[0xC8] == 0) {
+        return;
+    }
+    uint8_t *block = *reinterpret_cast<uint8_t *const *>(self + 0x60);
+    const uint32_t capacity = *reinterpret_cast<const uint32_t *>(block + 0x54);
+    if (static_cast<uint32_t>(self[0x6B]) >= capacity) {
+        return;
+    }
+    const uint32_t id = FindOwnedNeighbour();
+    if (id == 0) {
+        return;
+    }
+    void *pileObj = *reinterpret_cast<void *const *>(0x00738A4C + 4 * id);
+    uint8_t *pile = reinterpret_cast<uint8_t *>(pileObj);
+    const int32_t freeCount = static_cast<int32_t>(pile[0x45]) - static_cast<int32_t>(pile[0x46]);
+    const int32_t constant = ((int32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
+    int32_t take = constant * freeCount;
+    const int32_t room = static_cast<int32_t>(capacity) - static_cast<int32_t>(self[0x6B]);
+    const int32_t divisor = ((int32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
+    int32_t count = take / divisor;
+    if (take > room) {
+        const int32_t divisor2 = ((int32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
+        count = room / divisor2;
+    }
+    reinterpret_cast<game::simulation::CPile *>(pileObj)->TakeAmount(count);
+    const int32_t scale = ((int32_t(CC_THISCALL *)(void *))VFUNC(this, 57))(this);
+    self[0x6B] = static_cast<uint8_t>(self[0x6B] + static_cast<uint8_t>(scale * count));
+}
+
+void CC_THISCALL S4R_CCatapult_LoadFromNeighbourPile(game::simulation::CCatapult *self)
+{
+    self->LoadFromNeighbourPile();
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL game::simulation::CCatapult *S4R_CCatapult_DeletingDestructor(game::simulation::CCatapult *self, uint32_t flags)

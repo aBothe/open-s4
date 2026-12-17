@@ -27,6 +27,14 @@ public:
        destructor. The base body (0x463830, called in the original) stores the catapult vtable 0x5C9D58 at +0x00 and the mixin
        vtable 0x5C9D40 at +0xB0, then jumps to CVehicle::DestroyBase (0x469250). Then bit 0 of the flags frees the object. */
     CCatapult *DeletingDestructor(uint32_t flags);
+
+    /* 0x463B30 (thiscall, no arguments; ret 0): takes a load from the neighbour pile found by FindOwnedNeighbour (0x4640D0).
+       Does nothing when the byte at +0xC8 is zero or the byte at +0x6B is not below the dword at [+0x60]+0x54. Otherwise the
+       pile's free count (its amount byte at +0x45 less the byte at +0x46) times the class constant (virtual slot 57) is divided by
+       that constant; when that exceeds the room (the dword at [+0x60]+0x54 less the byte at +0x6B), the room is divided instead.
+       The result is taken from the pile by CPile::TakeAmount (0x41A560), and the byte at +0x6B grows by the constant times the
+       result (its low byte). The name is a guess from the take. */
+    void LoadFromNeighbourPile();
 };
 
 }
@@ -35,5 +43,6 @@ void CC_THISCALL S4R_CCatapult_ClearIndex(game::simulation::CCatapult *self, uin
 void CC_THISCALL S4R_CCatapult_ClearIndexWithArgs(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t unusedB);
 int CC_THISCALL S4R_CCatapult_ConstantFour(game::simulation::CCatapult *self);
 game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_DeletingDestructor(game::simulation::CCatapult *self, uint32_t flags);
+void CC_THISCALL S4R_CCatapult_LoadFromNeighbourPile(game::simulation::CCatapult *self);
 
 #endif

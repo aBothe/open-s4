@@ -1585,6 +1585,7 @@ static const hooks::Hook kHooks[] = {
     {0x00463DD0, {0xC7, 0x81, 0xCC, 0x00, 0x00}, (void *)S4R_CCatapult_ClearIndex, "game::simulation::CCatapult::ClearIndex (slot 31; 0x463DD0; thiscall; ret 4; clears +0xCC)"},
     {0x00463DE0, {0xC7, 0x81, 0xCC, 0x00, 0x00}, (void *)S4R_CCatapult_ClearIndexWithArgs, "game::simulation::CCatapult::ClearIndexWithArgs (slot 34; 0x463DE0; thiscall; ret 8; clears +0xCC)"},
     {0x00463800, {0xB8, 0x04, 0x00, 0x00, 0x00}, (void *)S4R_CCatapult_ConstantFour, "game::simulation::CCatapult::ConstantFour (slot 57; 0x463800; thiscall; ret 0; returns 4)"},
+    {0x00463B30, {0x51, 0x56, 0x8B, 0xF1, 0x8A}, (void *)S4R_CCatapult_LoadFromNeighbourPile, "game::simulation::CCatapult::LoadFromNeighbourPile (0x463B30; thiscall; ret 0; takes a load from the owner's pile)"},
     {0x00463810, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CCatapult_DeletingDestructor, "game::simulation::CCatapult::DeletingDestructor (slot 2; 0x463810; thiscall; ret 4; returns this)"},
     {0x004466A0, {0x8A, 0x44, 0x24, 0x04, 0x88}, (void *)S4R_CCarrierRole_SetByte2D, "CCarrierRole::SetByte2D (slot 29; 0x4466A0; stores the argument at +0x2D; returns true)"},
     {0x00445440, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CCarrierRole_ReregisterWalker, "CCarrierRole::ReregisterWalker (slot 3; 0x445440; forwards to the registration 0x526010)"},
