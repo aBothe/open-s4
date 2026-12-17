@@ -318,3 +318,35 @@ void CC_THISCALL S4R_CBuilding_RemoveIdAndNotifyRole(game::simulation::CBuilding
     self->RemoveIdAndNotifyRole(value);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x41ED90 (thiscall, no arguments; ret 0; virtual slot 28): virtual slot 4 of the role at +0x58 with this; its result is returned */
+int32_t game::simulation::CBuilding::ForwardRoleSlot4()
+{
+    void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0x58);
+    void **vtbl = *reinterpret_cast<void ***>(role);
+    typedef int32_t (CC_THISCALL *Slot4Fn)(void *self, void *building);
+    return reinterpret_cast<Slot4Fn>(reinterpret_cast<uintptr_t>(vtbl[4]))(role, this);
+}
+
+int32_t CC_THISCALL S4R_CBuilding_ForwardRoleSlot4(game::simulation::CBuilding *self)
+{
+    const int32_t result = self->ForwardRoleSlot4();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x41EDB0 (thiscall, one argument: the value; ret 4; virtual slot 27): virtual slot 23 of the role at +0x58 with (this, value); its result is returned */
+int32_t game::simulation::CBuilding::ForwardRoleSlot23(int32_t value)
+{
+    void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0x58);
+    void **vtbl = *reinterpret_cast<void ***>(role);
+    typedef int32_t (CC_THISCALL *Slot23Fn)(void *self, void *building, int32_t value);
+    return reinterpret_cast<Slot23Fn>(reinterpret_cast<uintptr_t>(vtbl[23]))(role, this, value);
+}
+
+int32_t CC_THISCALL S4R_CBuilding_ForwardRoleSlot23(game::simulation::CBuilding *self, int32_t value)
+{
+    const int32_t result = self->ForwardRoleSlot23(value);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

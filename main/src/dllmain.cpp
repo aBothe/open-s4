@@ -1625,6 +1625,8 @@ static const hooks::Hook kHooks[] = {
     {0x004203D0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CBuilding_SetWord46WhenZero, "CBuilding::SetWord46WhenZero (slot 17; 0x4203D0; stores the low word of the value at +0x46 if the flag is zero; sets bit 0x20 of +0x14 if the value is above zero; else clears it)"},
     {0x00420380, {0x8B, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CBuilding_NotifyIds, "CBuilding::NotifyIds (slot 31; 0x420380; the object list at +0x5C gets NotifyEach with the value)"},
     {0x00420360, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CBuilding_RemoveIdAndNotifyRole, "CBuilding::RemoveIdAndNotifyRole (slot 16; 0x420360; removes the value from the list at +0x5C and calls slot 31 of the role at +0x58 with this and the value)"},
+    {0x0041ED90, {0x8B, 0xC1, 0x50, 0x8B, 0x48}, (void *)S4R_CBuilding_ForwardRoleSlot4, "CBuilding::ForwardRoleSlot4 (slot 28; 0x41ED90; calls slot 4 of the role at +0x58 with this and returns its result)"},
+    {0x0041EDB0, {0x8B, 0xC1, 0x56, 0x8B, 0x74}, (void *)S4R_CBuilding_ForwardRoleSlot23, "CBuilding::ForwardRoleSlot23 (slot 27; 0x41EDB0; calls slot 23 of the role at +0x58 with this and the value and returns its result)"},
     {0x00419D10, {0x56, 0x8B, 0xF1, 0xE8, 0xB8}, (void *)S4R_CPile_LogicUpdate, "CPile::LogicUpdate"},
     {0x00454510, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CSettler_LogicUpdate, "CSettler::LogicUpdate"},
     {0x00476470, {0x81, 0xEC, 0xA4, 0x08, 0x00}, (void *)S4R_CMapObjectMgr_LogicUpdate, "CMapObjectMgr::LogicUpdate"},
