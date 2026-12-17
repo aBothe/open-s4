@@ -1,0 +1,42 @@
+# Open points of the rebuild
+
+Status as of 2026-12-17 (HEAD 7e3ed551). Each point names what is known, what is not, and what would settle it. The per-area notes are in the `remaining-*.md` files; this file collects what is still unfinished or unverified across them.
+
+## 1. Rebuild work still pending
+
+- **CTiling::BuildBlocks calls 0x5200B0 by pointer.** It is still the original. Its dependency, LabelComponents (0x51FD80), is rebuilt now (7e3ed551), so 0x5200B0 can be read next.
+- **Flood fill at 0x521270.** The walk-test reaches the eco sector routine 0x4A09E0 from return address 0x0052287F, inside this flood fill. Its own caller is not identified. Settle it with the caller trampoline (`S4REBUILD_CALLERS=1`, which logs the calls) or with `tools\test\cdb-walk.ps1` under cdb.
+- **CTiling slot 0 (0x5225B0)** is not read.
+- **CEffects slot 6 / 0x4A22C0** is not read.
+- **0x4C1640** is the CStateBriefing OK handler (see BUGS.md rows 8 and 9). Earlier notes listed it as low priority. It is not rebuilt.
+- **0x51E9F0 and 0x51EA00** are thiscall container helpers whose class is unknown. They are left original.
+
+## 2. Rebuilt code the tests do not exercise
+
+Hit counts (`S4REBUILD_COUNT=1`) from the walk-test, the mayans roundtrip and the random map:
+
+| hook | walk | roundtrip | random map | note |
+|---|---|---|---|---|
+| CTiling::FlushPendingRecord (0x51E510) | 0 | not counted | 0 | the rebuilt code is never run by these tests |
+| CTiling::InitRecords (0x51E410) | 0 | not counted | 0 | called directly by InitRecordsDefault, so the address hook does not count it |
+| CTiling::UnlinkTile (0x51E650) | 0 | not counted | 44 | runs only in the random map here |
+| CTiling::AllocRecord (0x51E790) | 0 | not counted | 77 | runs only in the random map here |
+
+- **Callers of UnlinkTile and AllocRecord** are at 0x51E883, 0x51E8D3 and 0x51E946. They are in code that is not hooked. Their function has not been named.
+- **Roundtrip hit counts.** The roundtrip gate has no hit counts in the earlier runs. The last run (LabelComponents) did count, and only that hook was filtered.
+- Settle these by reading the callers of FlushPendingRecord, and by writing a save that reaches its path, then counting the hits.
+
+## 3. Gate results whose validity needs a check
+
+- **Skip names.** `-Skip` and `S4REBUILD_SKIP` match the full kHooks name only. Gates run with short names compared the rebuilt code with itself and are void. This affected the FindNeighbour gate in 4e05c4d0 and earlier skip-based gates. The corrected gates are in the commit messages from d7efd4da on.
+- **C++ exception counts.** The walk-test logs 25 lines with 0xE06D7363 (C++ exceptions, first chance). The random map logs 27. No baseline has been measured for these counts, so a change from 25 to 27 is not yet known to be harmless. The exceptions are not analysed.
+- **Random map screenshot.** The screenshot is checked by eye, not by a script.
+
+## 4. Known game bugs with open cause
+
+- **Sawmill invisible bug.** The sawmill vanishes after a while and only the grass-less site stays. It is not reproduced; the plan is to bisect object commits (see the project memory).
+
+## 5. Test and tooling gaps
+
+- **tools\ghidra.ps1 cannot run from this worktree.** The project path contains `.claude`, which the headless analyzer rejects. Function listings are made from the disassembly (capstone) only.
+- **Seed trace length.** The seed-trace runs play about 10 seconds. A longer run has not been tried, so behaviour after that is not compared.
