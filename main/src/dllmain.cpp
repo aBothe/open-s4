@@ -72,6 +72,7 @@
 #include "game/states/CStateBriefing.hpp"
 #include "game/CErrorMessages.hpp"
 #include "game/CMapCheck.hpp"
+#include "game/CCDDrive.hpp"
 #include "game/states/CStateCredits.hpp"
 #include "game/states/CStateEcoStatistic.hpp"
 #include "game/states/CStateEndStatistic.hpp"
@@ -687,6 +688,9 @@ static const hooks::Hook kHooks[] = {
     {0x004F0510, {0x8B, 0x4C, 0x24, 0x14, 0x8B}, (void *)CMapCheck::KeyHash, "CMapCheck::KeyHash (0x4F0510)"},
     {0x004F0570, {0xA1, 0x2C, 0xD5, 0x65, 0x00}, (void *)CMapCheck::Lookup, "CMapCheck::Lookup (vtable slot 1; 0x4F0570)"},
     {0x004F05D0, {0x8B, 0x44, 0x24, 0x04, 0x81}, (void *)CMapCheck::Match, "CMapCheck::Match (0x4F05D0)"},
+    {0x004DFE10, {0x83, 0xEC, 0x08, 0x56, 0x8B}, (void *)S4R_CCDDrive_DriveType, "CCDDrive::DriveType (0x4DFE10)"},
+    {0x004DFE50, {0x81, 0xEC, 0x00, 0x04, 0x00}, (void *)S4R_CCDDrive_ProbeDrive, "CCDDrive::ProbeDrive (vtable slot 0; 0x4DFE50)"},
+    {0x004DFDC0, {0x8B, 0x44, 0x24, 0x04, 0x81}, (void *)CCDDrive::FileExists, "CCDDrive::FileExists (0x4DFDC0)"},
     {0x004F04E0, {0x8B, 0x44, 0x24, 0x14, 0x8B}, (void *)CMapCheck::KeyHashSlot0, "CMapCheck::KeyHash slot 0 (0x4F04E0)"},
     {0x00534570, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_BriefingDialogProc, "BriefingDialogProc", true},
     {0x00534460, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_InitBriefingDialog, "InitBriefingDialog", true},

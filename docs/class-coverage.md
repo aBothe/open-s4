@@ -93,7 +93,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CCart | 5C9B78 | covered (declared, hooked) | game/objects/CCart.hpp | 53 |
 | CCastleRole | 5C4A94 | covered (declared, hooked) | game/roles/buildings/CCastleRole.hpp | 10 |
 | CCatapult | 5C9D40 | not declared |  | 0 |
-| CCDDrive | 5DA930 | not declared |  | 0 |
+| CCDDrive | 5DA930 | covered (declared, hooked) | game/CCDDrive.hpp | 3 |
 | CClient | 603B98 | covered (declared, hooked) | game/net/CClient.hpp | 1 |
 | CClientList | 603C74 | covered (declared, hooked) | game/net/CClientList.hpp | 1 |
 | CClipboard | 5DBF30 | not declared |  | 0 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 282, declared only 0, not declared 56, of 338 distinct names.
+Totals: covered 283, declared only 0, not declared 55, of 338 distinct names.
