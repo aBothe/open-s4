@@ -26,3 +26,31 @@ uint8_t *CC_THISCALL S4R_CGroupMgr_AddressAt6C(CGroupMgr *self, uint32_t a, uint
     S4R_NO_TAIL_JUMP();
     return address;
 }
+
+/* the flags are one byte each at +4 (99 of them); the entries follow from +0x68 */
+void CGroupMgr::ClearEntries()
+{
+    uint8_t *base = reinterpret_cast<uint8_t *>(this);
+    for (uint32_t k = 0; k < 0x63; ++k)
+        base[4 + k] = 0;
+    for (uint32_t k = 0; k < 99; ++k)
+        *reinterpret_cast<int32_t *>(base + 0x68 + k * 0xCC) = 0;
+}
+
+int32_t CGroupMgr::FlagBit0(uint32_t a, uint32_t b)
+{
+    return reinterpret_cast<uint8_t *>(this)[4 + EntryIndex(a, b)] & 1;
+}
+
+void CC_THISCALL S4R_CGroupMgr_ClearEntries(CGroupMgr *self)
+{
+    self->ClearEntries();
+    S4R_NO_TAIL_JUMP();
+}
+
+int32_t CC_THISCALL S4R_CGroupMgr_FlagBit0(CGroupMgr *self, uint32_t a, uint32_t b)
+{
+    int32_t bit = self->FlagBit0(a, b);
+    S4R_NO_TAIL_JUMP();
+    return bit;
+}

@@ -14,11 +14,20 @@ public:
     /* 0x474650 (vtable slot 3; thiscall, two stack arguments, ret 8): the dword at the entry's +0x68 */
     int32_t ValueAt68(uint32_t a, uint32_t b);
 
+    /* 0x474610 (vtable slot 2; thiscall, no arguments; ret 0): clears the 0x63 bytes of flags at +4 and the dword at +0x68 of the
+     * 99 entries (9 rows of 11, 204 bytes apart) */
+    void ClearEntries();
+
+    /* 0x4749D0 (vtable slot 9; thiscall, two stack arguments, ret 8): bit 0 of the flag byte at +4 + (11 * a + b) (0 or 1) */
+    int32_t FlagBit0(uint32_t a, uint32_t b);
+
     /* 0x474680 (vtable slot 4; thiscall, two stack arguments, ret 8): the address of the entry's +0x6C */
     uint8_t *AddressAt6C(uint32_t a, uint32_t b);
 };
 
 int32_t CC_THISCALL S4R_CGroupMgr_ValueAt68(CGroupMgr *self, uint32_t a, uint32_t b);
 uint8_t *CC_THISCALL S4R_CGroupMgr_AddressAt6C(CGroupMgr *self, uint32_t a, uint32_t b);
+void CC_THISCALL S4R_CGroupMgr_ClearEntries(CGroupMgr *self);
+int32_t CC_THISCALL S4R_CGroupMgr_FlagBit0(CGroupMgr *self, uint32_t a, uint32_t b);
 
 #endif

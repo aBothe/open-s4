@@ -144,7 +144,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CGoodDistributionInfo | 5D748C | covered (declared, hooked) | game/info/CGoodDistributionInfo.hpp | 2 |
 | CGoodsStatisticInfo | 5D7474 | covered (declared, hooked) | game/info/CGoodsStatisticInfo.hpp | 2 |
 | CGoodTransportPriority | 5D7298 | covered (declared, hooked) | game/ecosector/CGoodTransportPriority.hpp | 9 |
-| CGroupMgr | 5CC298 | covered (declared, hooked) | game/CGroupMgr.hpp | 2 |
+| CGroupMgr | 5CC298 | covered (declared, hooked) | game/CGroupMgr.hpp | 4 |
 | CGroupSideBarInfo | 5D74BC | covered (declared, hooked) | game/info/CGroupSideBarInfo.hpp | 2 |
 | CGuiEventHandler | 602040 | not declared |  | 0 |
 | CHive | 5C27C4 | covered (declared, hooked) | game/objects/CHive.hpp | 3 |
