@@ -62,3 +62,81 @@ void CC_THISCALL S4R_CFutureEvents_InsertAfter(CFutureEvents *self, uint32_t aft
     self->InsertAfter(after, node);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4A49A0 (thiscall, one stack argument, ret 4): the record address uses the full index, the link words are 16-bit. A zero
+ * prev or next word means no neighbour. */
+void CFutureEvents::UnlinkRecord(uint32_t index)
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    uint8_t *const rec = base + 0x10 + static_cast<uintptr_t>(index) * 24;
+    const uint16_t prev = *reinterpret_cast<const uint16_t *>(rec + 0x14);
+    const uint16_t next = *reinterpret_cast<const uint16_t *>(rec + 0x16);
+    if (prev != 0)
+        *reinterpret_cast<uint16_t *>(base + 0x10 + static_cast<uintptr_t>(prev) * 24 + 0x16) = next;
+    if (next != 0)
+        *reinterpret_cast<uint16_t *>(base + 0x10 + static_cast<uintptr_t>(next) * 24 + 0x14) = prev;
+    *reinterpret_cast<uint16_t *>(rec + 0x14) = 0;
+    *reinterpret_cast<uint16_t *>(rec + 0x16) = 0;
+}
+
+void CC_THISCALL S4R_CFutureEvents_UnlinkRecord(CFutureEvents *self, uint32_t index)
+{
+    self->UnlinkRecord(index);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* the clock object (its dword +0x20 is the tick) and the shared object table (a pointer per id, 0 = none) */
+#define FUTURE_CLOCK_OBJECT ((const uint8_t *)0x00A32A04)
+#define FUTURE_OBJECT_TABLE ((uint8_t *const *)0x00738A4C)
+/* the handler table of the expired kinds: ten thiscall functions, one per kind below 10 (the names are not known yet) */
+#define FUTURE_EXPIRE_HANDLERS ((void *const *)0x006501BC)
+
+/* 0x4A4A90 (thiscall, no stack argument, ret): see the header. The chain walk is the original's; the record fields are read as
+ * the words and dwords at the offsets given there. */
+void CFutureEvents::Sweep()
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    base[8] = 1;
+    *reinterpret_cast<int32_t *>(base + 0xC) = -1;
+    const uint32_t now = *reinterpret_cast<const uint32_t *>(FUTURE_CLOCK_OBJECT + 0x20);
+    const uint32_t slot = now & 0x1F;
+    uint16_t cur = *reinterpret_cast<const uint16_t *>(base + 0x56 + slot * 24);
+    if (cur == 0) {
+        base[8] = 0;
+        return;
+    }
+    for (;;) {
+        uint8_t *const rec = base + 0x10 + static_cast<uintptr_t>(cur) * 24;
+        const uint16_t objId = *reinterpret_cast<const uint16_t *>(rec + 2);
+        bool expire;
+        /* the object's dword +4 (0 when the id has no object) must equal the record's dword +4 when the id is set */
+        const uint8_t *obj = (objId != 0) ? FUTURE_OBJECT_TABLE[objId] : nullptr;
+        const uint32_t objWord = (obj != nullptr) ? *reinterpret_cast<const uint32_t *>(obj + 4) : 0u;
+        if (objId != 0 && objWord != *reinterpret_cast<const uint32_t *>(rec + 4)) {
+            expire = true;
+        } else if (*reinterpret_cast<const uint32_t *>(rec + 8) > now) {
+            expire = false;
+        } else {
+            const uint8_t kind = rec[0];
+            if (kind < 10)
+                reinterpret_cast<void(CC_THISCALL *)(void *)>(FUTURE_EXPIRE_HANDLERS[kind])(rec);
+            expire = true;
+        }
+        const uint16_t next = *reinterpret_cast<const uint16_t *>(rec + 0x16);
+        if (expire) {
+            rec[0] = 0;
+            UnlinkRecord(cur);
+            InsertAfter(1, cur);
+        }
+        cur = next;
+        if (cur == 0)
+            break;
+    }
+    base[8] = 0;
+}
+
+void CC_THISCALL S4R_CFutureEvents_Sweep(CFutureEvents *self)
+{
+    self->Sweep();
+    S4R_NO_TAIL_JUMP();
+}
