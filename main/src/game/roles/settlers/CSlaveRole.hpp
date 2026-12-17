@@ -13,6 +13,7 @@
 #include "game/movement/CWalking.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
+#include "game/roles/SettlerRoleId.hpp"
 
 /* CSlaveRole.cpp */
 
@@ -80,7 +81,7 @@ public:
     int TypeId();
 
     /* 0x45A2A0 (slot 18, thiscall; ret 0): the slave's kind number (0x11) */
-    int Kind();
+    game::roles::SettlerRoleId Kind();
 
     /* 0x45A420 (slot 3, thiscall, one argument: the settler; ret 4): the walk's cleanup (0x526010) on the settler */
     void CleanWalk(game::simulation::ObjectBase *settler);

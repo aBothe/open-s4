@@ -5,6 +5,7 @@
 #define S4R_CTOWERSOLDIER_HPP
 
 #include "msvc6.h"
+#include "game/roles/SettlerRoleId.hpp"
 #include "msvc6_stream.h"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/map/MapPosition.hpp"
@@ -39,7 +40,7 @@ public:
     void Slot7(game::simulation::ObjectBase *target);
 
     /* 0x45E860 (virtual slot 18, thiscall, no arguments; ret 0): the kind, the constant 0x16 */
-    int Kind();
+    game::roles::SettlerRoleId Kind();
 
     /* 0x45EA60 (virtual slot 3, thiscall, one argument: the settler; ret 4): empty in the original */
     /* 0x45E990 (virtual slot 1, thiscall, one argument: the stream; ret 4): the debug dump. The base dump (0x458920) runs

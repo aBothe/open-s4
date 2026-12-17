@@ -9,6 +9,7 @@
 #define S4R_CSHAMANROLE_HPP
 
 #include "msvc6.h"
+#include "game/roles/SettlerRoleId.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/roles/ISettlerRole.hpp"
@@ -74,7 +75,7 @@ public:
     int TypeId();
 
     /* 0x459B20 (slot 18, thiscall; ret 0): the shaman's kind number (0x10) */
-    int Kind();
+    game::roles::SettlerRoleId Kind();
 
     /* 0x45CFF0 (slot 5, thiscall, one argument: the settler; ret 4; returns the walk): a walk of type 0 for the settler's
        kind (byte +0x20 >> 4). Unlike the slave's CreateWalk, the walk is not started through its slot 2 */

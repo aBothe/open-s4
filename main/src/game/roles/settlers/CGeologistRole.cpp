@@ -19,7 +19,6 @@
 
 /* original functions still called (their stack cleanup as in the disassembly) */
 #define GEOLOGIST_TYPE_ID  GAME_VAR(int, 0x00629B9C)   /* the role's type id (slot 0) */
-#define GEOLOGIST_KIND     0xC                          /* the geologist's kind number (slot 18), the role id of GEOLOGIST */
 
 #define GEOLOGIST_WALK_FLAGS   0x32000   /* set on the settler by the start of a walk (BeginWalk) */
 #define GEOLOGIST_FIELD50_WALK 0xC1      /* +0x50 after BeginWalk; its meaning is not known */
@@ -83,9 +82,9 @@ int CGeologistRole::TypeId()
 }
 
 /* 0x44C940 (thiscall, no arguments; ret 0) */
-int CGeologistRole::Kind()
+game::roles::SettlerRoleId CGeologistRole::Kind()
 {
-    return GEOLOGIST_KIND;
+    return game::roles::SettlerRoleId::GEOLOGIST;
 }
 
 /* 0x44CDC0 (thiscall, one argument: the settler; ret 4) */
@@ -174,7 +173,7 @@ CC_THISCALL int S4R_CGeologistRole_TypeId(game::roles::settlers::CGeologistRole 
 
 CC_THISCALL int S4R_CGeologistRole_Kind(game::roles::settlers::CGeologistRole *self)
 {
-    auto result = self->Kind();
+    auto result = static_cast<int>(self->Kind());
     S4R_NO_TAIL_JUMP();
     return result;
 }

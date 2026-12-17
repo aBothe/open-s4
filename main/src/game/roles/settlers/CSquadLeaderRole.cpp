@@ -17,7 +17,6 @@
 /* the squad leader's type id (slot 0, 0x44E500 reads it) */
 #define SQUAD_LEADER_TYPE_ID  GAME_VAR(int, 0x0062C038)
 /* the squad leader's kind number (slot 18, 0x44E480): the SQUAD_LEADER role id (0x17) */
-#define SQUAD_LEADER_KIND     0x17
 
 namespace game {
 namespace roles {
@@ -67,9 +66,9 @@ int CSquadLeaderRole::TypeId()
 }
 
 /* 0x44E480 (thiscall, no arguments; ret 0) */
-int CSquadLeaderRole::Kind()
+game::roles::SettlerRoleId CSquadLeaderRole::Kind()
 {
-    return SQUAD_LEADER_KIND;
+    return game::roles::SettlerRoleId::SQUAD_LEADER;
 }
 
 /* 0x44E4F0 (thiscall, no arguments; ret 0): returns false */
@@ -98,7 +97,7 @@ CC_THISCALL int S4R_CSquadLeaderRole_TypeId(game::roles::settlers::CSquadLeaderR
 
 CC_THISCALL int S4R_CSquadLeaderRole_Kind(game::roles::settlers::CSquadLeaderRole *self)
 {
-    auto result = self->Kind();
+    auto result = static_cast<int>(self->Kind());
     S4R_NO_TAIL_JUMP();
     return result;
 }

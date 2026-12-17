@@ -10,6 +10,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/roles/SettlerRoleId.hpp"
 #include "game/roles/RoleEvent.hpp"
 
 /* CDiggerRole.cpp */
@@ -32,7 +33,7 @@ public:
     int TypeId();
 
     /* 0x4475E0 (thiscall, no arguments; ret 0): virtual slot 18, the digger's kind number (2) */
-    int Kind();
+    game::roles::SettlerRoleId Kind();
 
     /* 0x447740 (thiscall, one argument: the walk; ret 4): virtual slot 3, the walk's cleanup (CWalking::Reregister) */
     void ReleaseWalk(game::movement::CWalking *walk);

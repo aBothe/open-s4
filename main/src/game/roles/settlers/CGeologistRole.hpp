@@ -8,6 +8,7 @@
 #define S4R_CGEOLOGISTROLE_HPP
 
 #include "msvc6.h"
+#include "game/roles/SettlerRoleId.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
@@ -36,7 +37,7 @@ public:
     int TypeId();
 
     /* 0x44C940 (thiscall, no arguments; ret 0): virtual slot 18, the geologist's kind number (0xC) */
-    int Kind();
+    game::roles::SettlerRoleId Kind();
 
     /* 0x44CDC0 (thiscall, one argument: the settler; ret 4): virtual slot 11, the start of a walk: the settler's id goes to
        the word at +0x12, the position (+0x18) and the fields +0x3C to +0x4C are cleared, the settler's flags get 0x32000

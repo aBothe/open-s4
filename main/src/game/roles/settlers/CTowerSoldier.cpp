@@ -82,9 +82,9 @@ void CTowerSoldier::Slot7(game::simulation::ObjectBase *target)
 }
 
 /* 0x45E860 (virtual slot 18; thiscall; ret 0) */
-int CTowerSoldier::Kind()
+game::roles::SettlerRoleId CTowerSoldier::Kind()
 {
-    return 0x16;
+    return game::roles::SettlerRoleId::TOWER_SOLDIER;
 }
 
 /* 0x45EA60 (virtual slot 3; thiscall, one argument; ret 4): the original is a bare return */
@@ -714,7 +714,7 @@ CC_THISCALL game::movement::CWalking *S4R_CTowerSoldier_CreateWalk(game::roles::
 /* hook entry: 0x45E860 (see Kind) */
 CC_THISCALL int S4R_CTowerSoldier_Kind(game::roles::settlers::CTowerSoldier *self)
 {
-    const int result = self->Kind();
+    const int result = static_cast<int>(self->Kind());
     S4R_NO_TAIL_JUMP();
     return result;
 }

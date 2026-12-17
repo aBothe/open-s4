@@ -8,6 +8,7 @@
 #define S4R_CSOLDIERROLE_HPP
 
 #include "msvc6.h"
+#include "game/roles/SettlerRoleId.hpp"
 #include "game/roles/ISelectableSettlerRole.hpp"
 
 /* CSoldierRole.cpp */
@@ -29,7 +30,7 @@ public:
     int TypeId();
 
     /* 0x45B290 (thiscall, no arguments; ret 0): virtual slot 18 of the primary vtable, the soldier's kind number (7) */
-    int Kind();
+    game::roles::SettlerRoleId Kind();
 
     /* 0x45B350 (thiscall, one argument: the stream; ret 4; returns this): the stream loader constructor. Versions 1 and 2
        (a version of 0 or 3 or more throws, ThrowSettlerLoadError). The entity list at +0x58 (count +0x5C) is filled as in

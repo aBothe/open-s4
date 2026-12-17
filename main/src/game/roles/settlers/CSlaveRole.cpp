@@ -24,6 +24,7 @@
 #include "game/ObjectIds.hpp"
 #include "game/CObjectList.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/roles/SettlerRoleId.hpp"
 #include "game/CEntityTask.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
@@ -48,7 +49,6 @@ using game::simulation::CObjectList;
 
 #define SLAVE_VTABLE       0x005C9504   /* the vtable the constructor stores (the object's +0x00) */
 #define SLAVE_TYPE_ID      GAME_VAR(int, 0x0062BF14)  /* the role's type id (slot 0) */
-#define SLAVE_KIND         0x11                        /* the slave's kind number (slot 18) */
 #define SLAVE_TEXT_FREEING ((const char *)0x0062BF60)  /* "SlaveRole: Freeing %i from %i" */
 
 #define SLAVE_WALK_NOTHING 0xFFFFFFFF   /* the -1 of the constructor and Reset (+0x2C, +0x30) */
@@ -126,9 +126,9 @@ int CSlaveRole::TypeId()
 }
 
 /* 0x45A2A0 (thiscall; ret 0) */
-int CSlaveRole::Kind()
+game::roles::SettlerRoleId CSlaveRole::Kind()
 {
-    return SLAVE_KIND;
+    return game::roles::SettlerRoleId::SLAVE;
 }
 
 /* 0x45A420 (thiscall, one argument: the settler; ret 4): the walk's cleanup, the settler is passed as the walk */
@@ -221,7 +221,7 @@ CC_THISCALL int S4R_CSlaveRole_TypeId(game::roles::settlers::CSlaveRole *self)
 
 CC_THISCALL int S4R_CSlaveRole_Kind(game::roles::settlers::CSlaveRole *self)
 {
-    auto result = self->Kind();
+    auto result = static_cast<int>(self->Kind());
     S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -6,6 +6,7 @@
 #define S4R_CSQUADLEADERROLE_HPP
 
 #include "msvc6.h"
+#include "game/roles/SettlerRoleId.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
 
 /* CSquadLeaderRole.cpp */
@@ -26,7 +27,7 @@ public:
 
     /* 0x44E480 (thiscall, no arguments; ret 0): virtual slot 18 of the primary vtable, the squad leader's kind number
        (0x17, the SQUAD_LEADER role id of RoleCatalog.hpp); overrides CSoldierRole::Kind */
-    int Kind();
+    game::roles::SettlerRoleId Kind();
 
     /* 0x44E4F0 (thiscall, no arguments; ret 0): virtual slot 33 of the primary vtable; returns false (a flag the
        squad leader does not set; its meaning is not known, the name is after the result) */

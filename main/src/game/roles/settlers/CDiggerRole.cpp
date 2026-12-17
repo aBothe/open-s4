@@ -90,9 +90,9 @@ int CDiggerRole::TypeId()
 }
 
 /* 0x4475E0 (thiscall, no arguments; ret 0) */
-int CDiggerRole::Kind()
+game::roles::SettlerRoleId CDiggerRole::Kind()
 {
-    return 2;
+    return game::roles::SettlerRoleId::DIGGER;
 }
 
 /* 0x447740 (thiscall, one argument: the walk; ret 4) */
@@ -291,7 +291,7 @@ CC_THISCALL int S4R_CDiggerRole_TypeId(game::roles::settlers::CDiggerRole *self)
 
 CC_THISCALL int S4R_CDiggerRole_Kind(game::roles::settlers::CDiggerRole *self)
 {
-    auto result = self->Kind();
+    auto result = static_cast<int>(self->Kind());
     S4R_NO_TAIL_JUMP();
     return result;
 }

@@ -25,6 +25,7 @@
 #include "game/CObjectList.hpp"
 #include "game/roles/GoalTable.hpp"
 #include "game/roles/RoleConstants.hpp"
+#include "game/roles/SettlerRoleId.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/objects/MovingEntity.hpp"
 #include "game/movement/CWalking.hpp"
@@ -66,7 +67,6 @@ using game::simulation::CObjectList;
 #define SHAMAN_VTABLE          0x005C93A8   /* the primary vtable (+0x00) */
 #define SHAMAN_VTABLE_BASE2    0x005C9390   /* the second base's vtable (+0x30) */
 #define SHAMAN_TYPE_ID         GAME_VAR(int, 0x0062BEC4)  /* the role's type id (slot 0) */
-#define SHAMAN_KIND            0x10                       /* the shaman's kind number (slot 18) */
 #define SHAMAN_INIT_6C         GAME_VAR(int, 0x00731DD8)  /* copied to +0x6C by the constructor; meaning not known */
 #define SHAMAN_SETTLER_FLAGS   ((const uint8_t *)0x0072E0B4)  /* one byte per settler type, or'ed into the settler's flags */
 #define SHAMAN_WALK_FLAGS      0x32000   /* set on the settler by the start of a walk (BeginWalk), as the geologist's */
@@ -327,9 +327,9 @@ int CShamanRole::TypeId()
 }
 
 /* 0x459B20 (thiscall; ret 0) */
-int CShamanRole::Kind()
+game::roles::SettlerRoleId CShamanRole::Kind()
 {
-    return SHAMAN_KIND;
+    return game::roles::SettlerRoleId::SHAMAN;
 }
 
 /* 0x45CFF0 (thiscall, one argument: the settler; ret 4; returns the walk) */
@@ -760,7 +760,7 @@ CC_THISCALL int S4R_CShamanRole_TypeId(game::roles::settlers::CShamanRole *self)
 
 CC_THISCALL int S4R_CShamanRole_Kind(game::roles::settlers::CShamanRole *self)
 {
-    auto result = self->Kind();
+    auto result = static_cast<int>(self->Kind());
     S4R_NO_TAIL_JUMP();
     return result;
 }

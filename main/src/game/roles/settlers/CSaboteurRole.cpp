@@ -20,7 +20,6 @@
 #define SABOTEUR_VTABLE       0x005C7F80   /* the interface part at +0 */
 #define SABOTEUR_OWN_VTABLE   0x005C7F68   /* the saboteur's own vtable at +0x30 */
 #define SABOTEUR_TYPE_ID      GAME_VAR(int, 0x0062A004)  /* the role's type id (slot 0), the global read by 0x452970 */
-#define SABOTEUR_KIND         0xA                         /* the saboteur's kind number (slot 18) */
 #define SABOTEUR_WALK_TYPE    0                           /* the walk type passed to CWalking::Create (the first argument) */
 
 /* the destructor body that the saboteur's destructor tail-jumps to (ret 0, thiscall) */
@@ -72,9 +71,9 @@ int CSaboteurRole::TypeId()
 }
 
 /* 0x452960 (thiscall, no arguments; ret 0) */
-int CSaboteurRole::Kind()
+game::roles::SettlerRoleId CSaboteurRole::Kind()
 {
-    return SABOTEUR_KIND;
+    return game::roles::SettlerRoleId::SABOTEUR;
 }
 
 /* 0x45CFF0 (one argument: the settler; ret 4). The original takes the settler from the stack into ecx, so the role
@@ -126,7 +125,7 @@ CC_THISCALL int S4R_CSaboteurRole_TypeId(game::roles::settlers::CSaboteurRole *s
 
 CC_THISCALL int S4R_CSaboteurRole_Kind(game::roles::settlers::CSaboteurRole *self)
 {
-    int result = self->Kind();
+    int result = static_cast<int>(self->Kind());
     S4R_NO_TAIL_JUMP();
     return result;
 }

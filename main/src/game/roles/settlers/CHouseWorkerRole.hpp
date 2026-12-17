@@ -7,6 +7,7 @@
 #define S4R_CHOUSEWORKERROLE_HPP
 
 #include "msvc6.h"
+#include "game/roles/SettlerRoleId.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/roles/ISettlerRole.hpp"
 #include "game/roles/RoleEvent.hpp"
@@ -47,7 +48,7 @@ public:
     void *MakeWalker(game::simulation::ObjectBase *settler);
 
     /* 0x44EEB0 (thiscall, no arguments): the constant 4 (the role's kind size). Virtual slot 18. */
-    int Kind();
+    game::roles::SettlerRoleId Kind();
 
     /* 0x44F070 (thiscall, one argument: the settler; ret 4): the per-tick step of the settler's task: the base step
        (0x458CE0), then the state switch (states 0 to 6) on the role's bytes +6 and +7 (the work counters), the manager

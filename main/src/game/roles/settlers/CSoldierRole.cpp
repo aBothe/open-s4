@@ -21,7 +21,6 @@
 /* the soldier's type id (slot 0, 0x45B2A0 reads it) */
 #define SOLDIER_TYPE_ID  GAME_VAR(int, 0x0062BF80)
 /* the soldier's kind number (slot 18, 0x45B290) */
-#define SOLDIER_KIND     7
 /* the byte copied into +0x49 by the constructor (the owner is not known) */
 #define SOLDIER_FLAG_49  GAME_VAR(uint8_t, 0x00731E18)
 /* the vtables of the soldier: the primary one at +0, the ISettlerRole part at +0x30 (RTTI offset 48) */
@@ -117,9 +116,9 @@ int CSoldierRole::TypeId()
 }
 
 /* 0x45B290 (thiscall, no arguments; ret 0) */
-int CSoldierRole::Kind()
+game::roles::SettlerRoleId CSoldierRole::Kind()
 {
-    return SOLDIER_KIND;
+    return game::roles::SettlerRoleId::SOLDIER;
 }
 
 }
@@ -150,7 +149,7 @@ CC_THISCALL int S4R_CSoldierRole_TypeId(game::roles::settlers::CSoldierRole *sel
 
 CC_THISCALL int S4R_CSoldierRole_Kind(game::roles::settlers::CSoldierRole *self)
 {
-    auto result = self->Kind();
+    auto result = static_cast<int>(self->Kind());
     S4R_NO_TAIL_JUMP();
     return result;
 }

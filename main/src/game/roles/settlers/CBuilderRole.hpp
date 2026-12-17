@@ -9,6 +9,7 @@
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/roles/ISettlerRole.hpp"
+#include "game/roles/SettlerRoleId.hpp"
 #include "game/roles/RoleEvent.hpp"
 
 /* CBuilderRole.cpp */
@@ -31,7 +32,7 @@ public:
     int TypeId();
 
     /* 0x444B20 (thiscall, no arguments; ret 0): virtual slot 18, the builder's kind number (3) */
-    int Kind();
+    game::roles::SettlerRoleId Kind();
 
     /* 0x444CB0 (thiscall, one argument: the walk; ret 4): virtual slot 3, the walk's cleanup (CWalking::Reregister) */
     void ReleaseWalk(game::movement::CWalking *walk);

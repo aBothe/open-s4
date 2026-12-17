@@ -6,6 +6,7 @@
 #define S4R_CSABOTEURROLE_HPP
 
 #include "msvc6.h"
+#include "game/roles/SettlerRoleId.hpp"
 #include "game/objects/ObjectBase.hpp"
 #include "game/movement/CWalking.hpp"
 #include "game/roles/settlers/CSoldierRole.hpp"
@@ -28,7 +29,7 @@ public:
     int TypeId();
 
     /* 0x452960 (thiscall, no arguments; ret 0): virtual slot 18 of the 0x5C7F80 part, the saboteur's kind number (0xA) */
-    int Kind();
+    game::roles::SettlerRoleId Kind();
 
     /* 0x45CFF0 (one argument: the settler; ret 4; returns the walk): virtual slot 5 of the 0x5C7F80 part. The original does
        not use this: it takes the settler from the stack into ecx. Creates a walk of type 0 for the settler's kind

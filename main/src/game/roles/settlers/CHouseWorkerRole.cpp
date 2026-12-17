@@ -445,9 +445,9 @@ void CHouseWorkerRole::TickStep(game::simulation::ObjectBase *settler)
 }
 
 /* 0x44EEB0 (thiscall, no arguments): the constant 4 */
-int CHouseWorkerRole::Kind()
+game::roles::SettlerRoleId CHouseWorkerRole::Kind()
 {
-    return 4;
+    return game::roles::SettlerRoleId::HOUSE_WORKER;
 }
 
 /* 0x44EED0 (thiscall, one argument: the flags; ret 4): the base destructor 0x44ED70 sets the vtable back to the base interface;
@@ -480,7 +480,7 @@ CC_THISCALL void *S4R_CHouseWorkerRole_MakeWalker(game::roles::settlers::CHouseW
 
 CC_THISCALL int S4R_CHouseWorkerRole_Kind(game::roles::settlers::CHouseWorkerRole *self)
 {
-    return self->Kind();
+    return static_cast<int>(self->Kind());
 }
 
 CC_THISCALL void S4R_CHouseWorkerRole_TickStep(game::roles::settlers::CHouseWorkerRole *self, game::simulation::ObjectBase *settler)

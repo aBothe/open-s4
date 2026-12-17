@@ -97,9 +97,9 @@ int CBuilderRole::TypeId()
 }
 
 /* 0x444B20 (thiscall, no arguments; ret 0) */
-int CBuilderRole::Kind()
+game::roles::SettlerRoleId CBuilderRole::Kind()
 {
-    return 3;
+    return game::roles::SettlerRoleId::BUILDER;
 }
 
 /* 0x444CB0 (thiscall, one argument: the walk; ret 4) */
@@ -301,7 +301,7 @@ CC_THISCALL int S4R_CBuilderRole_TypeId(game::roles::settlers::CBuilderRole *sel
 }
 
 CC_THISCALL int S4R_CBuilderRole_Kind(game::roles::settlers::CBuilderRole *self){
-    auto result = self->Kind();
+    auto result = static_cast<int>(self->Kind());
     S4R_NO_TAIL_JUMP();
     return result;
 }
