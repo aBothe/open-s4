@@ -87,6 +87,57 @@ void CEffects::UnlinkEntry(int32_t index)
     *reinterpret_cast<uint16_t *>(entry + 0x3A) = 0;
 }
 
+/* 0x4A3540 (thiscall, one argument, ret 4): see the header for the free list */
+void CEffects::FreeEntry(int32_t index)
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(static_cast<uint32_t>(index)) * 60;
+    entry[0] = 0;
+    const uint16_t head = *reinterpret_cast<const uint16_t *>(base + 0x4226);
+    *reinterpret_cast<uint16_t *>(base + 0x4226) = static_cast<uint16_t>(index);
+    *reinterpret_cast<uint16_t *>(entry + 0x3A) = head;
+    *reinterpret_cast<uint16_t *>(entry + 0x38) = 1;
+    if (head != 0) {
+        uint8_t *const headEntry = base + 0x41B0 + static_cast<uintptr_t>(head) * 60;
+        *reinterpret_cast<uint16_t *>(headEntry + 0x38) = static_cast<uint16_t>(index);
+    }
+}
+
+/* vtable slot 9 (0x4A39E0, thiscall, one argument, ret 4): see the header */
+void CEffects::ReleaseEntry(int32_t index)
+{
+    const uint32_t idx = static_cast<uint32_t>(index);
+    if (idx == 0 || idx >= 0x1000)
+        return;
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(idx) * 60;
+    const uint8_t kind = entry[0];
+    if (kind == 0)
+        return;
+    if (kind == 8) {
+        const uint32_t id = entry[1];
+        if (id < 0x74) {
+            int32_t *const counter = reinterpret_cast<int32_t *>(base + 0x441B8 + static_cast<uintptr_t>(id) * 4);
+            if (*counter > 0)
+                *counter -= 1;
+        }
+    }
+    UnlinkEntry(index);
+    FreeEntry(index);
+}
+
+void CC_THISCALL S4R_CEffects_FreeEntry(CEffects *self, int32_t index)
+{
+    self->FreeEntry(index);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CEffects_ReleaseEntry(CEffects *self, int32_t index)
+{
+    self->ReleaseEntry(index);
+    S4R_NO_TAIL_JUMP();
+}
+
 void CC_THISCALL S4R_CEffects_UnlinkEntry(CEffects *self, int32_t index)
 {
     self->UnlinkEntry(index);

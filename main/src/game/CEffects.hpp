@@ -26,6 +26,16 @@ public:
        of its cell's list (the grid word at +0x20B0 when it is the head) and clears its +0x38 and +0x3A links. */
     void UnlinkEntry(int32_t index);
 
+    /* 0x4A3540 (thiscall, one argument, ret 4): puts the entry at this + 0x41B0 + index * 60 at the head of the free list headed
+       by the word at +0x4226: its in-use byte is cleared, its +0x3A takes the old head, its +0x38 becomes 1, the old head's +0x38
+       becomes index, and the head becomes index. */
+    void FreeEntry(int32_t index);
+
+    /* vtable slot 9 (0x4A39E0; thiscall, one argument, ret 4): ignores index 0 and indices of 0x1000 and above, and entries whose
+       in-use byte is 0. An entry of kind 8 whose id byte (+1) is below 0x74 decrements the counter at this + 0x441B8 + id * 4
+       (not below 0). Then the entry is unlinked (UnlinkEntry) and freed (FreeEntry). */
+    void ReleaseEntry(int32_t index);
+
     /* the 60-byte entry at this + 0x41B0 + index * 60 (the object passed in ecx); the fields are read by offset: +0 the
        in-use byte, +1 and +2 two bytes, +4 the kind byte, +5 a byte, +6 the low byte of the frame count, +8 the tick plus
        the last argument, +0xC the frame count, +0x10 x, +0x14 y, +0x18 and +0x1C the screen offsets, +0x34 a dword from
@@ -47,6 +57,8 @@ int32_t CC_THISCALL S4R_CEffects_ReadTable441B8(CEffects *self, int32_t index);
 int32_t CC_THISCALL S4R_CEffects_ReadTable401B0(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_LinkEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_UnlinkEntry(CEffects *self, int32_t index);
+void CC_THISCALL S4R_CEffects_FreeEntry(CEffects *self, int32_t index);
+void CC_THISCALL S4R_CEffects_ReleaseEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_Entry_Fill(CEffects::Entry *self, int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6);
 int32_t CC_THISCALL S4R_CEffects_PlaceEntry(CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6);
 
