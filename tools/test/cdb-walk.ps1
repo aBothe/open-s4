@@ -34,7 +34,7 @@ Set-Content -Path $cmdFile -Value $cdbLines -Encoding ascii
 $env:S4REBUILD_LOAD = $Save
 $bak = $null
 try {
-    & "$PSScriptRoot\run.ps1" -KeepRunning -WaitFor "S4REBUILD_LOAD" | Out-Null
+    & "$PSScriptRoot\run.ps1" -KeepRunning -WaitFor "S4REBUILD_LOAD" -TimeoutSec 5 | Out-Null
     $bak = Get-ChildItem "$Repo\build\test" -Directory -Filter "cfgbak_*" | Sort-Object LastWriteTime | Select-Object -Last 1
     $proc = Get-Process -Name "S4_Main" -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $proc) { Write-Output "S4_Main process not found"; exit 3 }

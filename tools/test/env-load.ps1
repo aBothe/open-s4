@@ -11,7 +11,7 @@ if (Test-GameRunning) { Write-Output "S4_Main is running - not starting a test";
 if (-not (Test-Path (Join-Path $Game "Save\$Save.exe"))) { Write-Output "Save\$Save.exe not found"; exit 2 }
 try {
     $env:S4REBUILD_LOAD = $Save
-    & "$PSScriptRoot\run.ps1" -KeepRunning -Original:$Original -WaitFor "loading the save" | Select-String "wait for"
+    & "$PSScriptRoot\run.ps1" -KeepRunning -Original:$Original -WaitFor "loading the save" -TimeoutSec 5 | Select-String "wait for"
     Remove-Item Env:S4REBUILD_LOAD -ErrorAction SilentlyContinue
     Start-Sleep -Seconds $PlaySec
     Save-Screenshot "$Name-game.png"

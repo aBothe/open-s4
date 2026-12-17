@@ -21,7 +21,7 @@ function Invoke-SeedRun([string]$SkipList, [string]$Out) {
     try {
         if ($Fast) {
             $env:S4REBUILD_MAP = $MissionMap[$Mission]
-            & "$PSScriptRoot\run.ps1" -KeepRunning -WaitFor "starting the game" | Out-Null
+            & "$PSScriptRoot\run.ps1" -KeepRunning -WaitFor "starting the game" -TimeoutSec 5 | Out-Null
         } else {
             & "$PSScriptRoot\run.ps1" -KeepRunning | Out-Null
             & "$PSScriptRoot\menu.ps1" -Mission $Mission

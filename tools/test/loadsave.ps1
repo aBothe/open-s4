@@ -12,7 +12,7 @@ $savePath = Join-Path $Game "Save\$Save.exe"   # not $save: PowerShell names ign
 if (-not (Test-Path $savePath)) { Write-Output "$savePath not found"; exit 2 }
 $env:S4REBUILD_LOAD = $Save
 try {
-    & "$PSScriptRoot\run.ps1" -KeepRunning -Original:$Original -WaitFor "S4REBUILD_LOAD" | Out-Null
+    & "$PSScriptRoot\run.ps1" -KeepRunning -Original:$Original -WaitFor "S4REBUILD_LOAD" -TimeoutSec 5 | Out-Null
     Start-Sleep -Seconds $PlaySec
     Save-Screenshot $Shot
 } finally {

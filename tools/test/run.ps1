@@ -7,7 +7,7 @@
 # Backs up Config\*.cfg first (build\test\cfgbak_HHmmss); restores it when it closes the game itself.
 param(
     [string]$WaitFor = "main menu state created",
-    [int]$TimeoutSec = 90,
+    [int]$TimeoutSec = 10,   # menu path (main menu); the direct env-var loads pass -TimeoutSec 5
     [string]$Shot = "",
     [switch]$Original,
     [switch]$KeepRunning
