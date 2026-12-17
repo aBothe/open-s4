@@ -148,3 +148,27 @@ uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword10(CSimpleNet *self)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+uint32_t CSimpleNet::ReturnDword17C()
+{
+    return *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x17C);
+}
+
+uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword17C(CSimpleNet *self)
+{
+    const uint32_t result = self->ReturnDword17C();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+uint32_t CSimpleNet::ReturnDword19C()
+{
+    return *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0x19C);
+}
+
+uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword19C(CSimpleNet *self)
+{
+    const uint32_t result = self->ReturnDword19C();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

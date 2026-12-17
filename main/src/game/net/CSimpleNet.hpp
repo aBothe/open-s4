@@ -23,6 +23,14 @@ public:
      * `mov eax, [ecx+0x10]; ret`. */
     uint32_t ReturnDword10();
 
+    /* Vtable slot 9 at 0x57ED70 (thiscall, no stack argument; ret): returns the dword at +0x17C. The whole function is
+     * `mov eax, [ecx+0x17C]; ret`. */
+    uint32_t ReturnDword17C();
+
+    /* Vtable slot 10 at 0x57ED80 (thiscall, no stack argument; ret): returns the dword at +0x19C. The whole function is
+     * `mov eax, [ecx+0x19C]; ret`. */
+    uint32_t ReturnDword19C();
+
     /* Unlinks node from the circular list whose count is at list+8, frees the node, and decrements the count. The two
      * helpers 0x580700 and 0x5806B0 do exactly this (the original also writes the next node through an out pointer, which
      * the body does not use). */
@@ -44,5 +52,8 @@ public:
 void CC_THISCALL S4R_CSimpleNet_DestructBody(game::net::CSimpleNet *self); /* 0x57F210 */
 void CC_THISCALL S4R_CSimpleNet_Delete(game::net::CSimpleNet *self);       /* 0x57EBF0 */
 uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword10(game::net::CSimpleNet *self); /* 0x57ED60 */
+uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword17C(game::net::CSimpleNet *self); /* 0x57ED70 */
+uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword19C(game::net::CSimpleNet *self); /* 0x57ED80 */
+uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword17C(game::net::CSimpleNet *self); /* 0x57ED70 */
 
 #endif
