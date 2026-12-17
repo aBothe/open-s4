@@ -1,0 +1,44 @@
+/* game/objects/CCatapultMixin.hpp - the mixin sub-object of the catapults (RTTI: CCatapult, the second base at offset 0xB0;
+   vtable 0x5C9D40; the primary vtable 0x5C9D58 belongs to CCatapult itself, and the four other catapult kinds have their own
+   pairs at 0x5C9E44 / 0x5C9F48 / 0x5CA04C / 0x5CA150, which share these slots). The class name is a guess from the RTTI
+   record: the mixin holds no fields of its own that are named yet, and every slot forwards to the owning vehicle, which sits
+   at this-0xB0 (the constructor 0x463700 stores the mixin vtable at owner+0xB0 and calls the base init 0x47B320 on it).
+   Slot 0 is the shared stub 0x47B350 and slot 5 is not code (the locator of the primary vtable), so only slots 1 to 4 are
+   rebuilt here. Slot 4 (0x464250) is not rebuilt yet: it calls the owner's helpers 0x449050 and 0x446730 of other classes. */
+#ifndef S4R_CCATAPULTMIXIN_HPP
+#define S4R_CCATAPULTMIXIN_HPP
+
+#include "msvc6.h"
+#include "game/objects/CVehicle.hpp"
+
+namespace game::simulation {
+
+class CCatapultMixin {
+public:
+    /* 0x4641E0 (thiscall, one stack argument, not read; ret 4): virtual slot 1 of the mixin. Asks the owner's walker
+       (CVehicle::walker, +0x54) for the state of its position (walker slot 3, one argument: the packed position of the
+       owner, +0x18). The result goes to AdvanceWalkResult with the flag 0. Returns the owner's byte +0x64 (pad64).
+       The name is a guess: the slot has no meaning yet beyond "walk the position and advance". */
+    uint32_t Slot1(uint32_t unusedA);
+
+    /* 0x464190 (thiscall, one stack argument, not read; ret 4): virtual slot 2 of the mixin. When the owner's position is inside
+       the map (both the x word and the signed y word below the map size, the global at 0x6829A8), the walker's slot 4 gets
+       the position and 0, and its result goes to AdvanceWalkResult with the flag 0. Returns the owner's byte +0x64 in both
+       cases. The name is a guess. */
+    uint32_t Slot2(uint32_t unusedA);
+
+    /* 0x464210 (thiscall, three stack arguments, the first and third not read; ret 0xC): virtual slot 3 of the mixin. The second
+       argument is an object id: the owner turns toward it (TurnTowardObject), its graphics job becomes 0x23 (SetGfxJob), its kind
+       byte becomes 0x10 and the logic update is registered with the sum of the turn distance (+0x65) and the byte +0x69, read
+       after the two calls above (they change both). The name is a guess. */
+    void Slot3(uint32_t unusedA, uint32_t id, uint32_t unusedC);
+};
+
+}
+
+/* the hook entries (thiscall; the stack arguments are callee-popped, see the ret sizes above) */
+uint32_t CC_THISCALL S4R_CCatapultMixin_Slot1(game::simulation::CCatapultMixin *self, uint32_t unusedA);
+uint32_t CC_THISCALL S4R_CCatapultMixin_Slot2(game::simulation::CCatapultMixin *self, uint32_t unusedA);
+void CC_THISCALL S4R_CCatapultMixin_Slot3(game::simulation::CCatapultMixin *self, uint32_t unusedA, uint32_t id, uint32_t unusedC);
+
+#endif

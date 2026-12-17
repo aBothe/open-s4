@@ -101,3 +101,9 @@ The owner-side helpers the catapult mixin calls (the owner is ObjectBase at offs
 
 Status: none of these four owner helpers is rebuilt. Each needs a test that reaches it (the catapult fight, see the map the
 user is building), so they are not started without one.
+
+Status of the catapult mixin (2026-12-17): slots 1, 2 and 3 (0x4641E0, 0x464190, 0x464210) are rebuilt as
+`game::simulation::CCatapultMixin` (`main/src/game/objects/CCatapultMixin.cpp`). Slot 4 (0x464250) is not. The class name
+is a guess: the mixin is shared by all five catapult classes. The hooks install (3289 of 3289) and pass checkrets with 0
+mismatches. The romans1 batch test does not reach them (the S4REBUILD_COUNT log has no hits), so they are not exercised
+in play yet. Their owner helpers (0x46A310, 0x46A280, 0x46A250, 0x470C70) are already hooked and are called by these slots.
