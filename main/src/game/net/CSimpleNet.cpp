@@ -646,3 +646,27 @@ void CC_THISCALL S4R_CSimpleNet_ClearResendList(game::net::CSimpleNet *self)
     self->ClearResendList();
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x5805B0 (thiscall, one stack argument; ret 4; virtual slot 15; the name is a guess) */
+bool CSimpleNet::IsListedOrCurrent(uint32_t key)
+{
+    uint8_t *const self = reinterpret_cast<uint8_t *>(this);
+    if (*reinterpret_cast<const uint32_t *>(self + 0xC) != 0) {
+        uint8_t *const sentinel = *reinterpret_cast<uint8_t *const *>(self + 0x8);
+        uint8_t *node = *reinterpret_cast<uint8_t *const *>(sentinel);
+        while (node != sentinel) {
+            if (*reinterpret_cast<const uint32_t *>(node + 0x8) == key)
+                return true;
+            node = *reinterpret_cast<uint8_t *const *>(node);
+        }
+    }
+    const uint32_t current = *reinterpret_cast<const uint32_t *>(self + 0xB4);
+    return current != 0 && key == current;
+}
+
+bool CC_THISCALL S4R_CSimpleNet_IsListedOrCurrent(game::net::CSimpleNet *self, uint32_t key)
+{
+    const bool result = self->IsListedOrCurrent(key);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

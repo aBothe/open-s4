@@ -125,6 +125,11 @@ public:
     /* Vtable slot 14 at 0x57EDA0 (thiscall, no arguments, plain ret; the name comes from its trace text): traces
      * "SimpleNet: Clearing resend list!" and, when the count at +0xC0 is not zero, drains the list at +0xB8. */
     void ClearResendList();
+
+    /* Vtable slot 15 at 0x5805B0 (thiscall, one stack argument, ret 4; returns bool; the name is a guess): true when a node of
+     * the list at +4 (count at +0xC) has the argument as its first dword, or else when the argument equals the dword at +0xB4
+     * (the value that SetDwordB4 stores) and that dword is not zero. */
+    bool IsListedOrCurrent(uint32_t key);
 };
 }
 
@@ -145,6 +150,7 @@ void CC_THISCALL S4R_CSimpleNet_RemoveMessagesForAddress(game::net::CSimpleNet *
 uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword198(game::net::CSimpleNet *self); /* 0x57ED90 */
 void CC_THISCALL S4R_CSimpleNet_SetDwordB4(game::net::CSimpleNet *self, uint32_t value); /* 0x57EE70 */
 void CC_THISCALL S4R_CSimpleNet_ClearResendList(game::net::CSimpleNet *self); /* 0x57EDA0 */
+bool CC_THISCALL S4R_CSimpleNet_IsListedOrCurrent(game::net::CSimpleNet *self, uint32_t key); /* 0x5805B0 */
 
 static_assert(sizeof(game::net::CSimpleNet::SendBlock) == 0x812, "CSimpleNet::SendBlock is 0x812 bytes");
 
