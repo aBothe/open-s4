@@ -81,6 +81,25 @@ void ObjectIdList::AppendIdAndNotify(uint32_t value, uint32_t id)
     reinterpret_cast<NotifyFn>(vtable[17])(obj, 0u, value);
 }
 
+/* 0x47A270 (thiscall, two stack arguments: the value, then the filter; ret 8): the filter's slot 0 gets (filter, object) and
+   returns a flag (al); when the flag is set, the object's slot 20 gets the value. The walk is the same as NotifyEach's. */
+void ObjectIdList::NotifyWhere(uint32_t value, void *filter)
+{
+    Node *const head = sentinel;
+    Node *node = head->next;
+    while (node != head) {
+        ObjectBase *const obj = CObjectList::Instance()[node->id];
+        void *const *const filterVtable = *reinterpret_cast<void *const *const *>(filter);
+        using TestFn = bool(CC_THISCALL *)(void *, void *);
+        if (reinterpret_cast<TestFn>(filterVtable[0])(filter, obj)) {
+            void *const *const vtable = *reinterpret_cast<void *const *const *>(obj);
+            using NotifyFn = void(CC_THISCALL *)(void *, uint32_t);
+            reinterpret_cast<NotifyFn>(vtable[20])(obj, value);
+        }
+        node = node->next;
+    }
+}
+
 }
 
 bool CC_THISCALL S4R_ObjectIdList_RemoveId(game::simulation::ObjectIdList *self, uint32_t id)
@@ -105,5 +124,11 @@ void CC_THISCALL S4R_ObjectIdList_NotifyEach(game::simulation::ObjectIdList *sel
 void CC_THISCALL S4R_ObjectIdList_AppendIdAndNotify(game::simulation::ObjectIdList *self, uint32_t value, uint32_t id)
 {
     self->AppendIdAndNotify(value, id);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_ObjectIdList_NotifyWhere(game::simulation::ObjectIdList *self, uint32_t value, void *filter)
+{
+    self->NotifyWhere(value, filter);
     S4R_NO_TAIL_JUMP();
 }

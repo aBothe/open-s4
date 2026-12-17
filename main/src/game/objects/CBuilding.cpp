@@ -406,11 +406,11 @@ void game::simulation::CBuilding::CountDownByRole(int32_t arg)
     reinterpret_cast<void(CC_THISCALL *)(void *, int32_t)>(0x0041FBA0)(this, 0);
 }
 
-/* 0x420390 (thiscall, two arguments: the value, the object; ret 8; virtual slot 30): the list walk 0x47A270 (not rebuilt) with the
-   object list at +0x5C as its this and the same two arguments. */
+/* 0x420390 (thiscall, two arguments: the value, the object; ret 8; virtual slot 30): the list walk ObjectIdList::NotifyWhere (0x47A270,
+   rebuilt) on the object list at +0x5C with the same two arguments. */
 void game::simulation::CBuilding::NotifyListWhere(int32_t value, void *object)
 {
-    reinterpret_cast<void(CC_THISCALL *)(void *, int32_t, void *)>(0x0047A270)(reinterpret_cast<uint8_t *>(this) + 0x5C, value, object);
+    reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x5C)->NotifyWhere(static_cast<uint32_t>(value), object);
 }
 
 /* 0x41F270 (thiscall, no arguments; ret 0; virtual slot 3): see the header. The name is a guess. */

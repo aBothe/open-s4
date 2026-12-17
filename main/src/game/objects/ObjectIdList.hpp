@@ -36,6 +36,11 @@ public:
     /* 0x47A0E0 (thiscall, two stack arguments: the value, then the id; ret 8): appends a node with the id (the word +8) at
        the tail (the count goes up by one), then virtual slot 17 (+0x44) of the object at CObjectList[id] with (0, value). */
     void AppendIdAndNotify(uint32_t value, uint32_t id);
+
+    /* 0x47A270 (thiscall, two stack arguments: the value, then the filter; ret 8): walks the list. For each node the object of
+       its id (CObjectList) is passed to the filter's virtual slot 0 (thiscall, the object as its argument). When that returns
+       true, the object's virtual slot 20 gets the value. The name is a guess from the walk. */
+    void NotifyWhere(uint32_t value, void *filter);
 };
 
 }
@@ -45,5 +50,6 @@ bool CC_THISCALL S4R_ObjectIdList_RemoveId(game::simulation::ObjectIdList *self,
 void CC_THISCALL S4R_ObjectIdList_RemoveIdAndNotify(game::simulation::ObjectIdList *self, uint32_t id);
 void CC_THISCALL S4R_ObjectIdList_NotifyEach(game::simulation::ObjectIdList *self, uint32_t arg);
 void CC_THISCALL S4R_ObjectIdList_AppendIdAndNotify(game::simulation::ObjectIdList *self, uint32_t value, uint32_t id);
+void CC_THISCALL S4R_ObjectIdList_NotifyWhere(game::simulation::ObjectIdList *self, uint32_t value, void *filter);
 
 #endif

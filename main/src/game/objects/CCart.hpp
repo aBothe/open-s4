@@ -77,6 +77,10 @@ public:
        the list at +0x98 through 0x47A140) with the id, then virtual slot 48 (+0xC0) with the id. The name is a guess. */
     void NotifyObjectReleased(uint32_t id);
 
+    /* 0x46AB40 (thiscall, one argument: the object id; ret 4): RemoveIdAndNotify (0x47A140) on the list at +0x98 with the id.
+       Called by address from the original NotifyObjectReleased; the rebuilt one uses the list directly. The name is a guess. */
+    void RemoveIdFromList(uint32_t id);
+
     /* 0x460D70 (thiscall, no arguments; ret 0): virtual slot 46 of CCart. Draws the cart's sprite. The table at 0x5CA870 (20-byte
        entries, indexed by the heading byte +0x66 & 0x7F) gives a word (zero: the job is the type's dword +0x1C, otherwise the type's
        dword +0x20 plus the word minus 1), a direction and a frame. When HasWork is false the job grows by 1 (by 8 for a set word).
@@ -374,6 +378,7 @@ bool CC_THISCALL S4R_CCart_CountersWithinLimits(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_ReleaseGarrisonSlotAndNotify(game::simulation::CCart *self, uint32_t id);
 void CC_THISCALL S4R_CCart_ApplyCurrentRecord(game::simulation::CCart *self);
 void CC_THISCALL S4R_CCart_NotifyObjectReleased(game::simulation::CCart *self, uint32_t id);
+void CC_THISCALL S4R_CCart_RemoveIdFromList(game::simulation::CCart *self, uint32_t id);
 void CC_THISCALL S4R_CCart_DrawSprite(game::simulation::CCart *self);
 
 #endif

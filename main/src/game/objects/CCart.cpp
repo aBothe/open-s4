@@ -78,10 +78,6 @@ namespace game::simulation {
 /* the helper 0x461BE0 of Step (thiscall, no arguments; not rebuilt yet; it has an SEH frame) */
 #define FUN_00461BE0_CartHelperA ((void (CC_THISCALL *)(void *))0x00461BE0)
 
-/* the helper 0x46AB40 of NotifyObjectReleased (thiscall, one argument; ret 4; not rebuilt yet) */
-#define FUN_0046AB40_Stub ((void (CC_THISCALL *)(void *, uint32_t))0x0046AB40)
-
-
 /* 0x461220 (thiscall, one argument: the amount; ret 4). Virtual slot 8. */
 void CCart::TakeDamage(int amount)
 {
@@ -858,10 +854,16 @@ void CCart::DrawSprite()
     GAME_VAR(uint32_t, 0x00732CA4) = 0;
 }
 
+/* 0x46AB40 (thiscall, one argument: the object id; ret 4): the id leaves the list at +0x98 with its notify (0x47A140). */
+void CCart::RemoveIdFromList(uint32_t id)
+{
+    reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x98)->RemoveIdAndNotify(id);
+}
+
 /* 0x46AA40 (thiscall, one argument: the object id; ret 4): see CCart.hpp. */
 void CCart::NotifyObjectReleased(uint32_t id)
 {
-    FUN_0046AB40_Stub(this, id);
+    RemoveIdFromList(id);
     ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 48))(this, id);
 }
 
@@ -1591,6 +1593,12 @@ CC_THISCALL void S4R_CCart_ReleaseGarrisonSlotAndNotify(game::simulation::CCart 
 CC_THISCALL void S4R_CCart_ApplyCurrentRecord(game::simulation::CCart *self)
 {
     self->ApplyCurrentRecord();
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CCart_RemoveIdFromList(game::simulation::CCart *self, uint32_t id)
+{
+    self->RemoveIdFromList(id);
     S4R_NO_TAIL_JUMP();
 }
 
