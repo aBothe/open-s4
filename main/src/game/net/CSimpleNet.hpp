@@ -98,6 +98,13 @@ public:
      * the record is appended to the list at +0xBC (its count at +0xC0). Then the record is passed to slot 18 (the send).
      * The bound 0x5891E0 is only a size computation with an unused result, so it is not called. */
     void SendPacket(uint32_t arg1, uint32_t arg2, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress);
+
+    /* Vtable slot 7 at 0x57FC00 (thiscall, two stack arguments, ret 8; returns bool; the name is a guess): receives from each
+     * socket listed at +0xE4 (count at +0xE0, re-read each time) that SelectSockets (slot 6) reports ready. The out pointers
+     * receive the data (the payload at +0x9A4, or the decoded buffer at +0x5A0 when the header is compressed) and its length.
+     * A header with bit 1 is an ack: slot 20 gets its sequence and the call returns true at once. A header with bit 0 asks
+     * for an ack, which is sent with sendto. A recvfrom or sendto failure formats WSAGetLastError and passes it to slot 21. */
+    bool ReceivePacket(uint32_t *data, uint32_t *length);
 };
 }
 
@@ -112,6 +119,7 @@ msvc6::MsvcString *CC_THISCALL S4R_CSimpleNet_CopyBufferTo(game::net::CSimpleNet
 bool CC_THISCALL S4R_CSimpleNet_PollNodes(game::net::CSimpleNet *self); /* 0x580170 */
 bool CC_THISCALL S4R_CSimpleNet_SelectSockets(game::net::CSimpleNet *self, int which); /* 0x57FB00 */
 void CC_THISCALL S4R_CSimpleNet_SendPacket(game::net::CSimpleNet *self, uint32_t arg1, uint32_t arg2, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress); /* 0x57FF80 */
+bool CC_THISCALL S4R_CSimpleNet_ReceivePacket(game::net::CSimpleNet *self, uint32_t *data, uint32_t *length); /* 0x57FC00 */
 
 static_assert(sizeof(game::net::CSimpleNet::SendBlock) == 0x812, "CSimpleNet::SendBlock is 0x812 bytes");
 

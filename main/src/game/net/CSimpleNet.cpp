@@ -446,3 +446,91 @@ void CC_THISCALL S4R_CSimpleNet_SendPacket(game::net::CSimpleNet *self, uint32_t
     self->SendPacket(arg1, arg2, src, len, queued, compress);
     S4R_NO_TAIL_JUMP();
 }
+
+/* the receive and the decoder: recvfrom (IAT 0xA32468, stdcall, six arguments) and sendto (IAT 0xA32590, stdcall, six arguments);
+   the decoder 0x589230 creates its context (no arguments), 0x589250 decodes (five cdecl arguments), 0x589270 deletes it */
+#define S4R_WINSOCK_recvfrom ((int (CC_STDCALL *)(uint32_t, void *, int, int, void *, int *))IAT_PTR(0x00A32468))
+#define S4R_WINSOCK_sendto   ((int (CC_STDCALL *)(uint32_t, const void *, int, int, const void *, int))IAT_PTR(0x00A32590))
+#define S4R_SIMPLENET_DECODER_NEW    ((void *(CC_CDECL *)(void))0x00589230)
+#define S4R_SIMPLENET_DECODE         ((void (CC_CDECL *)(void *, uint8_t *, uint32_t *, const uint8_t *, uint32_t *))0x00589250)
+#define S4R_SIMPLENET_DECODER_DELETE ((void (CC_CDECL *)(void *))0x00589270)
+
+/* 0x57FC00 (thiscall, two stack arguments: the out pointers; ret 8; virtual slot 7; returns bool): see the header. The name is a guess.
+   The ack word is 2 | (header & 0xFFC); the original's upper bits come from an uninitialized local and are not read by the receiver. */
+bool CSimpleNet::ReceivePacket(uint32_t *data, uint32_t *length)
+{
+    uint8_t *const self = reinterpret_cast<uint8_t *>(this);
+    *data = 0;
+    *length = 0;
+
+    for (int i = 0; i < *reinterpret_cast<const int *>(self + 0xE0); ++i) {
+        /* slot 6 (SelectSockets, 0x57FB00) with the index: the socket is ready when it returns true */
+        const bool ready = ((bool (CC_THISCALL *)(void *, int))((*reinterpret_cast<void *const *const *>(self))[0x18 / 4]))(self, i);
+        if (!ready)
+            continue;
+
+        const uint32_t sock = reinterpret_cast<const uint32_t *>(self + 0xE4)[i];
+        int fromLen = 0x10;
+        const int received = S4R_WINSOCK_recvfrom(sock, self + 0x9A0, 0x804, 0, self + 0x178, &fromLen);
+        if (received == 0 || received == -1) {
+            char *const buf = reinterpret_cast<char *>(self + 0x1A0);
+            S4R_MSVCRT_sprintf(buf, reinterpret_cast<const char *>(0x00665218), S4R_SIMPLENET_WSAGetLastError());
+            ((void (CC_THISCALL *)(void *, const char *, int))((*reinterpret_cast<void *const *const *>(self))[0x54 / 4]))(self, buf, 1);
+            return false;
+        }
+
+        const uint32_t header = *reinterpret_cast<const uint32_t *>(self + 0x9A0);
+        if ((header & 2u) != 0) {
+            /* an ack packet: slot 20 gets its sequence, and the receive is done */
+            ((void (CC_THISCALL *)(void *, uint32_t))((*reinterpret_cast<void *const *const *>(self))[0x50 / 4]))(self, (header >> 2) & 0x3FFu);
+            return true;
+        }
+
+        if ((header & 0x3FF000u) != 0) {
+            /* compressed: the length (bits 12-21) and the packed length (the receive minus the header) go to the decoder */
+            const uint32_t n = (header >> 12) & 0x3FFu;
+            uint32_t packedLen = static_cast<uint32_t>(received) - 4u;
+            *reinterpret_cast<uint32_t *>(self + 0x19C) = n;
+            void *const ctx = S4R_SIMPLENET_DECODER_NEW();
+            *reinterpret_cast<void **>(self + 0x11A8) = ctx;
+            uint32_t *const out = reinterpret_cast<uint32_t *>(self + 0x5A0);
+            for (int k = 0; k < 0x100; ++k)
+                out[k] = 0;
+            uint32_t nLocal = n;
+            S4R_SIMPLENET_DECODE(ctx, self + 0x5A0, &nLocal, self + 0x9A4, &packedLen);
+            S4R_SIMPLENET_DECODER_DELETE(ctx);
+            *data = reinterpret_cast<uint32_t>(self + 0x5A0);
+            *length = n;
+        } else {
+            /* raw: the payload at +0x9A4, the length is the receive minus the header */
+            *data = reinterpret_cast<uint32_t>(self + 0x9A4);
+            *length = static_cast<uint32_t>(received) - 4u;
+            *reinterpret_cast<uint32_t *>(self + 0x19C) = static_cast<uint32_t>(received) - 4u;
+        }
+
+        if ((header & 1u) != 0) {
+            /* the sender asked for an ack: a 2-byte word with the sequence bits, sent to the address at +0x168 */
+            uint32_t ackWord = 2u | (header & 0xFFCu);
+            *reinterpret_cast<uint16_t *>(self + 0x16A) = S4R_WINSOCK_htons(0xC21);
+            *reinterpret_cast<uint32_t *>(self + 0x16C) = ((uint32_t (CC_THISCALL *)(void *))((*reinterpret_cast<void *const *const *>(self))[0x24 / 4]))(self);
+            const int sent = S4R_WINSOCK_sendto(*reinterpret_cast<const uint32_t *>(self + 0x164), &ackWord, 2, 0, self + 0x168, 0x10);
+            if (sent == -1) {
+                char *const buf = reinterpret_cast<char *>(self + 0x1A0);
+                S4R_MSVCRT_sprintf(buf, reinterpret_cast<const char *>(0x00665240), S4R_SIMPLENET_WSAGetLastError());
+                ((void (CC_THISCALL *)(void *, const char *, int))((*reinterpret_cast<void *const *const *>(self))[0x54 / 4]))(self, buf, 1);
+                return false;
+            }
+            /* two counters at +0x18C and +0x190 (their names are not known) grow by the 2 bytes */
+            *reinterpret_cast<uint32_t *>(self + 0x18C) += 2;
+            *reinterpret_cast<uint32_t *>(self + 0x190) += 2;
+        }
+    }
+    return true;
+}
+
+bool CC_THISCALL S4R_CSimpleNet_ReceivePacket(game::net::CSimpleNet *self, uint32_t *data, uint32_t *length)
+{
+    const bool result = self->ReceivePacket(data, length);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
