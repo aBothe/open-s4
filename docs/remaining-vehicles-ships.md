@@ -121,7 +121,10 @@ Status after the next batch (2026-12-17, install 3295 of 3295, checkrets 0 misma
   The helper 0x449050 belongs to CDonkeyRole (a call-site gate on role id 0x14); it is rebuilt below.
 - CCatapult (the base, primary vtable 0x5C9D58, new header game/objects/CCatapult.hpp) has three rebuilt slots: 31 (0x463DD0)
   and 34 (0x463DE0), both store 0 at +0xCC (the target index the mixin reads), and 57 (0x463800), which returns the constant 4
-  (slot 33, not rebuilt, reads it). The rest of the class is not rebuilt. In the romans1 test (install 3301 of 3301, checkrets
+  (slot 33, not rebuilt, reads it). Slot 2 (0x463810, the deleting destructor) is rebuilt too: it stores the catapult vtable
+  0x5C9D58 and the mixin vtable 0x5C9D40 at +0xB0, calls CVehicle::DestroyBase (0x469250), then frees on bit 0 of the flags.
+  It is built and checkrets-clean (3302 hooks, 0 mismatches) but not yet run in a test; the next romans1 run covers it.
+  The rest of the class is not rebuilt. In the romans1 test (install 3301 of 3301, checkrets
   0 mismatches) they are not exercised: no hits.
 - Donkey slots and helpers rebuilt in the batch of 2026-12-17 (install 3298 of 3298, checkrets 0 mismatches): the deleting
   destructor (slot 2, 0x4480E0; stores the ISettlerRole vtable 0x5C67A8, then frees when bit 0 is set) and the table check

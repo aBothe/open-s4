@@ -34,6 +34,20 @@ int CCatapult::ConstantFour()
     return 4;
 }
 
+/* 0x463810 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2, the deleting destructor. The base body
+   0x463830 stores the catapult vtable 0x5C9D58 and the mixin vtable 0x5C9D40 at +0xB0, then jumps to CVehicle::DestroyBase
+   (0x469250); here the stores are written out and DestroyBase is called. Bit 0 of the flags frees the object. */
+CCatapult *CCatapult::DeletingDestructor(uint32_t flags)
+{
+    *reinterpret_cast<void **>(this) = reinterpret_cast<void *>(0x005C9D58);
+    *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0xB0) = reinterpret_cast<void *>(0x005C9D40);
+    DestroyBase();
+    if ((flags & 1u) != 0) {
+        ((void (CC_CDECL *)(void *))0x005AFEF6)(this);
+    }
+    return this;
+}
+
 }
 
 CC_THISCALL void S4R_CCatapult_ClearIndex(game::simulation::CCatapult *self, uint32_t unusedA)
@@ -51,4 +65,11 @@ CC_THISCALL void S4R_CCatapult_ClearIndexWithArgs(game::simulation::CCatapult *s
 CC_THISCALL int S4R_CCatapult_ConstantFour(game::simulation::CCatapult *self)
 {
     return self->ConstantFour();
+}
+
+CC_THISCALL game::simulation::CCatapult *S4R_CCatapult_DeletingDestructor(game::simulation::CCatapult *self, uint32_t flags)
+{
+    game::simulation::CCatapult *result = self->DeletingDestructor(flags);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+    return result;
 }

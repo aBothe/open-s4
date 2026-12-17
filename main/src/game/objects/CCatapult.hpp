@@ -22,6 +22,11 @@ public:
        (0x463DF0, not rebuilt) reads it through the vtable at +0xE4 and uses the value in its arithmetic. The meaning of the
        constant is not known. */
     int ConstantFour();
+
+    /* 0x463810 (thiscall, one argument: the flags; ret 4; returns this): virtual slot 2 of CCatapult 0x5C9D58, the deleting
+       destructor. The base body (0x463830, called in the original) stores the catapult vtable 0x5C9D58 at +0x00 and the mixin
+       vtable 0x5C9D40 at +0xB0, then jumps to CVehicle::DestroyBase (0x469250). Then bit 0 of the flags frees the object. */
+    CCatapult *DeletingDestructor(uint32_t flags);
 };
 
 }
@@ -29,5 +34,6 @@ public:
 void CC_THISCALL S4R_CCatapult_ClearIndex(game::simulation::CCatapult *self, uint32_t unusedA);
 void CC_THISCALL S4R_CCatapult_ClearIndexWithArgs(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t unusedB);
 int CC_THISCALL S4R_CCatapult_ConstantFour(game::simulation::CCatapult *self);
+game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_DeletingDestructor(game::simulation::CCatapult *self, uint32_t flags);
 
 #endif
