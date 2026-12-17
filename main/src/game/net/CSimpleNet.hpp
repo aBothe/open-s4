@@ -116,8 +116,11 @@ public:
      * "Removed %d msgs for IP %s!" or "No msgs could be removed for IP %s!", the text coming from slot 11 (+0x2C). */
     void RemoveMessagesForAddress(uint32_t address);
 
-    /* Vtable slot 12 at 0x57ED90 (thiscall, no arguments, ret 0; the name is a guess): returns the dword at +0x198. */
+    /* Vtable slot 12 at 0x57ED90 (thiscall, no arguments, plain ret; the name is a guess): returns the dword at +0x198. */
     uint32_t ReturnDword198();
+
+    /* Vtable slot 17 at 0x57EE70 (thiscall, one stack argument, ret 4; the name is a guess): stores the argument at +0xB4. */
+    void SetDwordB4(uint32_t value);
 };
 }
 
@@ -136,6 +139,7 @@ bool CC_THISCALL S4R_CSimpleNet_ReceivePacket(game::net::CSimpleNet *self, uint3
 bool CC_THISCALL S4R_CSimpleNet_RemoveAcknowledged(game::net::CSimpleNet *self, uint32_t seq); /* 0x57FE70 */
 void CC_THISCALL S4R_CSimpleNet_RemoveMessagesForAddress(game::net::CSimpleNet *self, uint32_t address); /* 0x57FEE0 */
 uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword198(game::net::CSimpleNet *self); /* 0x57ED90 */
+void CC_THISCALL S4R_CSimpleNet_SetDwordB4(game::net::CSimpleNet *self, uint32_t value); /* 0x57EE70 */
 
 static_assert(sizeof(game::net::CSimpleNet::SendBlock) == 0x812, "CSimpleNet::SendBlock is 0x812 bytes");
 

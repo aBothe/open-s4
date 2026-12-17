@@ -617,3 +617,15 @@ uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword198(game::net::CSimpleNet *self)
     S4R_NO_TAIL_JUMP();
     return r;
 }
+
+/* 0x57EE70 (thiscall, one stack argument; ret 4; virtual slot 17; the name is a guess): a setter of the dword at +0xB4 */
+void CSimpleNet::SetDwordB4(uint32_t value)
+{
+    *reinterpret_cast<uint32_t *>(reinterpret_cast<uint8_t *>(this) + 0xB4) = value;
+}
+
+void CC_THISCALL S4R_CSimpleNet_SetDwordB4(game::net::CSimpleNet *self, uint32_t value)
+{
+    self->SetDwordB4(value);
+    S4R_NO_TAIL_JUMP();
+}
