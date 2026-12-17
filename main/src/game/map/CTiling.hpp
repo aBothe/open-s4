@@ -116,6 +116,16 @@ public:
        after the tail, else it is put in front of the head. */
     static void LinkTile(int32_t tile);
 
+    /* 0x51E650 (cdecl, one stack argument, plain ret): removes the record from the list of its cell (the inverse of
+       LinkTile). The cell is the one that the packed key at record +8 selects; the links are the words at +0xC (prev)
+       and +0xE (next), and 0 ends a list. */
+    static void UnlinkTile(int32_t tile);
+
+    /* 0x51E790 (cdecl, no arguments): takes the pending index at 0x9041B4 as a new record (flags 0, count + 1, the next
+       free index becomes pending) and returns it. When the count or the free list is full it logs, rebuilds the free list
+       and asserts; it then returns 0. */
+    static uint32_t AllocRecord();
+
     /* 0x51E6D0 (cdecl, no arguments, plain ret): clears the 0x1080 dwords at 0x83DB2C (the cell words) and, when the tile
        count at 0x869D3C is 10 or more, links every tile from 10 up to the count whose flags (record + 0) are below
        0xFFFFFFFD with LinkTile. */
@@ -147,6 +157,9 @@ public:
        free list through their +4 and +8 links, and 0x7FFF is the end sentinel. The argument is stored as the +0x10 tag of
        the head, of records 1 to 9 and of 0x7FFF. 0x51EDE0 passes 0x873E04. */
     static void InitRecords(uint32_t tag);
+
+    /* 0x51EDE0 (cdecl, no arguments, plain ret): InitRecords with the tag 0x873E04. */
+    static void InitRecordsDefault();
 
     /* 0x51F6E0 (fastcall: the block pointer in ecx; ret 0): resets the 0x28008-byte table at the block: the dword at +0 and
        at +0x8004 are 0, the dword at +0x28004 is 1, the dwords +4..+0x8000 are 0, the dwords +0x8008..+0x28000 are -1, and
@@ -187,12 +200,15 @@ void CC_CDECL S4R_CTiling_RebuildSectors(uint32_t useManager);
 void CC_CDECL S4R_CTiling_CountSectors(uint32_t withEcoSectors);
 void CC_CDECL S4R_CTiling_RebuildFreeList();
 void CC_CDECL S4R_CTiling_LinkTile(uint32_t tile);
+void CC_CDECL S4R_CTiling_UnlinkTile(uint32_t tile);
+uint32_t CC_CDECL S4R_CTiling_AllocRecord();
 void CC_CDECL S4R_CTiling_RelinkTiles();
 uint32_t CC_CDECL S4R_CTiling_ReserveTiles(int32_t delta);
 uint32_t CC_CDECL S4R_CTiling_FindNeighbour(uint32_t pos, int32_t value, uint32_t index);
 void CC_CDECL S4R_CTiling_BuildBlocks();
 void CC_CDECL S4R_CTiling_FlushPendingRecord();
 void CC_CDECL S4R_CTiling_InitRecords(uint32_t tag);
+void CC_CDECL S4R_CTiling_InitRecordsDefault();
 void CC_CDECL S4R_CTiling_UpdateEdgeFlag(int32_t x, int32_t y);
 void CC_CDECL S4R_CTiling_UpdateEdgeFlagsForBlocks();
 void CC_CDECL S4R_CTiling_Setup(int32_t width, void *cells, void *flags, void *extra);

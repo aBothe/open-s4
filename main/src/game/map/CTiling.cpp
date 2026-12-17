@@ -528,6 +528,79 @@ void CC_CDECL S4R_CTiling_LinkTile(uint32_t tile)
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x51E650 (see the header) */
+void game::map::CTiling::UnlinkTile(int32_t tile)
+{
+    const uint32_t i = static_cast<uint32_t>(tile);
+    const uintptr_t rec = 0x009040F8u + 20u * i;
+    const int32_t key = static_cast<int32_t>(GAME_VAR(uint32_t, 0x00904100u + 20u * i));
+    const uint32_t cell = static_cast<uint32_t>((key >> 20) << 6) + (static_cast<uint32_t>(key >> 4) & 0xFFFu);
+    uint16_t *const cellWord = reinterpret_cast<uint16_t *>(0x0083DC2Cu + 4u * cell);
+    const uint16_t prev = *reinterpret_cast<uint16_t *>(rec + 0xC);
+    const uint16_t next = *reinterpret_cast<uint16_t *>(rec + 0xE);
+    if (prev == 0) {
+        cellWord[0] = next;
+    } else {
+        *reinterpret_cast<uint16_t *>(0x009040F8u + 20u * prev + 0xE) = next;
+    }
+    if (next == 0) {
+        cellWord[1] = prev;
+    } else {
+        *reinterpret_cast<uint16_t *>(0x009040F8u + 20u * next + 0xC) = prev;
+    }
+}
+
+void CC_CDECL S4R_CTiling_UnlinkTile(uint32_t tile)
+{
+    game::map::CTiling::UnlinkTile(static_cast<int32_t>(tile));
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x51E790 (see the header) */
+uint32_t game::map::CTiling::AllocRecord()
+{
+    if (GAME_VAR(int32_t, 0x00904060u) >= 0x7FF5) {
+        ((void (CC_CDECL *)(const char *))0x004F69B0)(reinterpret_cast<const char *>(0x00660740u));
+        RebuildFreeList();
+        if (GAME_VAR(int32_t, 0x00904060u) >= 0x7FF5) {
+            if (((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))(
+                    1, reinterpret_cast<const char *>(0x006606E0u), 0x167u, reinterpret_cast<const char *>(0x00660728u)) == 1) {
+                __asm__ __volatile__("int3");
+            }
+            return 0;
+        }
+    }
+    uint32_t idx = GAME_VAR(uint32_t, 0x009041B4u);
+    if (idx - 10u > 0x7FF4u) {
+        ((void (CC_CDECL *)(const char *))0x004F69B0)(reinterpret_cast<const char *>(0x00660690u));
+        RebuildFreeList();
+        idx = GAME_VAR(uint32_t, 0x009041B4u);
+        if (idx - 10u > 0x7FF4u) {
+            if (((int (CC_STDCALL *)(int, const char *, unsigned, const char *))IAT_PTR(0x005C1054))(
+                    1, reinterpret_cast<const char *>(0x006606E0u), 0x17Du, reinterpret_cast<const char *>(0x00660674u)) == 1) {
+                __asm__ __volatile__("int3");
+            }
+            return 0;
+        }
+    }
+    const uint32_t next = GAME_VAR(uint32_t, 0x00904100u + 20u * idx);
+    GAME_VAR(uint32_t, 0x009040FCu + 20u * next) = 9;
+    GAME_VAR(uint32_t, 0x009041B4u) = next;
+    GAME_VAR(uint32_t, 0x009040F8u + 20u * idx) = 0;
+    GAME_VAR(int32_t, 0x00904060u) = GAME_VAR(int32_t, 0x00904060u) + 1;
+    if (static_cast<int32_t>(idx) > GAME_VAR(int32_t, 0x00869D3Cu)) {
+        GAME_VAR(uint32_t, 0x00869D3Cu) = idx;
+    }
+    return idx;
+}
+
+uint32_t CC_CDECL S4R_CTiling_AllocRecord()
+{
+    const uint32_t r = game::map::CTiling::AllocRecord();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
 /* 0x51E6D0 (see the header) */
 void game::map::CTiling::RelinkTiles()
 {
@@ -715,5 +788,16 @@ void game::map::CTiling::InitRecords(uint32_t tag)
 void CC_CDECL S4R_CTiling_InitRecords(uint32_t tag)
 {
     game::map::CTiling::InitRecords(tag);
+    S4R_NO_TAIL_JUMP();
+}
+
+void game::map::CTiling::InitRecordsDefault()
+{
+    InitRecords(0x00873E04u);
+}
+
+void CC_CDECL S4R_CTiling_InitRecordsDefault()
+{
+    game::map::CTiling::InitRecordsDefault();
     S4R_NO_TAIL_JUMP();
 }
