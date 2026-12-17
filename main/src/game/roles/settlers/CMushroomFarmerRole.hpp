@@ -3,7 +3,7 @@
    and the settler's id and flags through the pointer).
    Rebuilt: the queue step (virtual slot 9, 0x450A90), the release (slot 16, 0x450CD0) and the type id (slot 18, 0x450570).
    Still the original code: the logic step (slot 10, 0x4508D0), the goal handler (slot 14, 0x450AC0), the slots 8 (0x450850),
-   5 (0x4506D0), 7 (0x450700), 11 (0x4506C0), 15 (0x450D10) and the slots 0 to 3 (0x450580, 0x450650, 0x450590, 0x4506B0),
+   5 (0x4506D0), 7 (0x450700), 11 (0x4506C0), 15 (0x450D10) and the slots 0 to 2 (0x450580, 0x450650, 0x450590) and 3 (0x4506B0, now rebuilt),
    the constructor and the destructor. */
 #ifndef S4R_CMUSHROOMFARMERROLE_HPP
 #define S4R_CMUSHROOMFARMERROLE_HPP
@@ -25,6 +25,10 @@ public:
 
     /* 0x450D10 (virtual slot 15; one argument; ret 4): xor al, al: returns false */
     bool ReturnFalse(int32_t unused);
+
+    /* 0x4506B0 (thiscall, one argument: the walker object; ret 4; virtual slot 3): passes the argument to the cdecl
+       registration of CWalking (0x526010, Reregister) and returns nothing. */
+    void ReregisterWalker(void *walker);
 
     /* 0x450550 (thiscall, no arguments; ret 0; returns this): the factory's constructor (type 0xF). The ISettlerRole
        constructor 0x4586C0, then the vtable 0x5C7B54 and the dword +0x2C cleared */
@@ -64,5 +68,6 @@ int CC_THISCALL S4R_CMushroomFarmerRole_TypeId(game::roles::settlers::CMushroomF
 void CC_THISCALL S4R_CMushroomFarmerRole_WorkStep(game::roles::settlers::CMushroomFarmerRole *self, game::simulation::ObjectBase *settler);
 int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnGlobal629F40(game::roles::settlers::CMushroomFarmerRole *self);
 int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnFalse(game::roles::settlers::CMushroomFarmerRole *self, int32_t unused);
+void CC_THISCALL S4R_CMushroomFarmerRole_ReregisterWalker(game::roles::settlers::CMushroomFarmerRole *self, void *walker); /* 0x4506B0 */
 
 #endif

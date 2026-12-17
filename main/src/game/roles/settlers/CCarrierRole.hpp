@@ -49,10 +49,15 @@ public:
     uint16_t word34;    /* +0x34: a third carrier word, cleared by the constructor (its use is not known yet) */
     uint16_t word36;    /* +0x36: a random word of 300 to 599 set by the constructor (its use is not known yet) */
 
+    /* 0x445440 (thiscall, one argument: the walker object; ret 4; virtual slot 3): passes the argument to the cdecl
+       registration of CWalking (0x526010, Reregister) and returns nothing. */
+    void ReregisterWalker(void *walker);
+
 private:
     void WalkStep(game::simulation::ObjectBase *settler);      /* states 10 and 37 */
     void PileSearch(game::simulation::ObjectBase *settler);    /* state 39 */
     void Release(game::simulation::ObjectBase *settler);       /* the release (slot 16 with -1) */
+
 };
 
 }
@@ -74,5 +79,7 @@ static_assert(offsetof(game::roles::settlers::CCarrierRole, word30) == 0x30, "wo
 static_assert(offsetof(game::roles::settlers::CCarrierRole, word32) == 0x32, "word32");
 static_assert(offsetof(game::roles::settlers::CCarrierRole, word34) == 0x34, "word34");
 static_assert(offsetof(game::roles::settlers::CCarrierRole, word36) == 0x36, "word36");
+
+void CC_THISCALL S4R_CCarrierRole_ReregisterWalker(game::roles::settlers::CCarrierRole *self, void *walker); /* 0x445440 */
 
 #endif

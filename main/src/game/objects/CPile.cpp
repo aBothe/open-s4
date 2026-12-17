@@ -307,6 +307,20 @@ int32_t game::simulation::CPile::ReturnGlobal627750()
     return GAME_VAR(int32_t, 0x00627750);
 }
 
+/* 0x41A5D0 (virtual slot 6; thiscall, one argument; ret 4): returns 0 */
+int32_t game::simulation::CPile::ReturnZero(int32_t unused)
+{
+    (void)unused;
+    return 0;
+}
+
+int32_t CC_THISCALL S4R_CPile_ReturnZero(game::simulation::CPile *self, int32_t unused)
+{
+    const int32_t result = self->ReturnZero(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 int32_t CC_THISCALL S4R_CPile_ReturnGlobal627750(game::simulation::CPile *self)
 {
     const int32_t result = self->ReturnGlobal627750();

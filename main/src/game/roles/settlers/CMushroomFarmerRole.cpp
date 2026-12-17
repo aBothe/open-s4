@@ -171,6 +171,18 @@ bool game::roles::settlers::CMushroomFarmerRole::ReturnFalse(int32_t unused)
     return false;
 }
 
+/* 0x4506B0 (virtual slot 3; thiscall, one argument; ret 4): the cdecl registration of CWalking (0x526010) */
+void game::roles::settlers::CMushroomFarmerRole::ReregisterWalker(void *walker)
+{
+    ((void(CC_CDECL *)(void *))(uintptr_t)0x00526010)(walker);
+}
+
+void CC_THISCALL S4R_CMushroomFarmerRole_ReregisterWalker(game::roles::settlers::CMushroomFarmerRole *self, void *walker)
+{
+    self->ReregisterWalker(walker);
+    S4R_NO_TAIL_JUMP();
+}
+
 int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnFalse(game::roles::settlers::CMushroomFarmerRole *self, int32_t unused)
 {
     const int32_t result = self->ReturnFalse(unused);

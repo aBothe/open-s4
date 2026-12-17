@@ -68,6 +68,9 @@ public:
     /* 0x419C40 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x627750 (not named yet) */
     int32_t ReturnGlobal627750();
 
+    /* 0x41A5D0 (thiscall, one argument; ret 4; virtual slot 6): returns 0 (xor eax,eax). The argument is not read. */
+    int32_t ReturnZero(int32_t unused);
+
     /* 0x419C20 (thiscall, no arguments; ret 0): virtual slot 15, returns the pile kind (the byte at +0x44) */
     uint32_t GetPileKind();
 
@@ -159,6 +162,7 @@ void CC_THISCALL S4R_CPile_LogicUpdate(game::simulation::CPile *self);
 void CC_THISCALL S4R_CPile_Destruct(game::simulation::CPile *self);
 game::simulation::CPile *CC_THISCALL S4R_CPile_ScalarDeleting(game::simulation::CPile *self, unsigned flags);
 int32_t CC_THISCALL S4R_CPile_ReturnGlobal627750(game::simulation::CPile *self);
+int32_t CC_THISCALL S4R_CPile_ReturnZero(game::simulation::CPile *self, int32_t unused); /* 0x41A5D0 */
 uint32_t CC_THISCALL S4R_CPile_GetPileKind(game::simulation::CPile *self);
 uint32_t CC_THISCALL S4R_CPile_GetAmountByte(game::simulation::CPile *self);
 void CC_CDECL S4R_CPile_FreeBlock(void *block);
