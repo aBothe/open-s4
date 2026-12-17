@@ -187,6 +187,69 @@ void CC_THISCALL S4R_CEffects_Entry_Fill(CEffects::Entry *self, int32_t a1, int3
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4A2160 (thiscall, seven arguments, ret 0x1C): see the header */
+void CEffects::Entry::FillResource(int32_t resource, uint8_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, uint8_t flag)
+{
+    uint8_t *const e = reinterpret_cast<uint8_t *>(this);
+    *reinterpret_cast<int32_t *>(e + 0x10) = x;
+    *reinterpret_cast<int32_t *>(e + 0x14) = y;
+    e[1] = static_cast<uint8_t>(resource);
+    e[2] = a2;
+    const uint32_t count = S4R_GfxResourceFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), static_cast<unsigned>(resource)) & 0xFF;
+    const uint32_t frames = count != 0 ? count : 1;
+    e[4] = 1;
+    e[5] = 0;
+    e[6] = static_cast<uint8_t>(frames);
+    e[7] = 0;
+    *reinterpret_cast<uint32_t *>(e + 0xC) = frameOverride > 0 ? static_cast<uint32_t>(frameOverride) : frames;
+    const int32_t tick = *reinterpret_cast<const int32_t *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x20);
+    *reinterpret_cast<int32_t *>(e + 8) = tick + tickOffset;
+    engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(x, y, *reinterpret_cast<float *>(e + 0x18), *reinterpret_cast<float *>(e + 0x1C));
+    if (flag != 0) {
+        e[0] = 9;
+        *reinterpret_cast<uint32_t *>(e + 0x34) = GAME_VAR(uint32_t, 0x00650094);
+    } else {
+        e[0] = 2;
+        *reinterpret_cast<uint32_t *>(e + 0x34) = GAME_VAR(uint32_t, 0x00650078);
+    }
+}
+
+void CC_THISCALL S4R_CEffects_Entry_FillResource(CEffects::Entry *self, int32_t resource, uint8_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, uint8_t flag)
+{
+    self->FillResource(resource, a2, x, y, tickOffset, frameOverride, flag);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x4A2210 (thiscall, six arguments, ret 0x18): see the header */
+void CEffects::Entry::FillSettler(int32_t job, uint8_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
+{
+    uint8_t *const e = reinterpret_cast<uint8_t *>(this);
+    const uint32_t row = static_cast<uint32_t>(record) * 48;
+    e[2] = a2;
+    *reinterpret_cast<int32_t *>(e + 0x10) = x;
+    *reinterpret_cast<int32_t *>(e + 0x14) = y;
+    e[1] = static_cast<uint8_t>(job);
+    const uint32_t race = GAME_VAR(uint32_t, 0x007D19B4 + row);
+    e[4] = static_cast<uint8_t>(race);
+    e[5] = static_cast<uint8_t>(GAME_VAR(uint32_t, 0x007D19C4 + row));
+    const uint32_t jobId = GAME_VAR(uint32_t, 0x005D6E04 + 4u * static_cast<uint32_t>(job));
+    const uint32_t raw = S4R_GfxSettlerFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), static_cast<int>(race), jobId, 2);
+    e[6] = static_cast<uint8_t>(raw != 0 ? raw : 1);
+    e[7] = 0;
+    *reinterpret_cast<uint32_t *>(e + 0xC) = raw;
+    const int32_t tick = *reinterpret_cast<const int32_t *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x20);
+    *reinterpret_cast<int32_t *>(e + 8) = tick + tickOffset;
+    engine::IGfxEngine::Current()->ConvertMapPositionToWorldScreenOffsets(x, y, *reinterpret_cast<float *>(e + 0x18), *reinterpret_cast<float *>(e + 0x1C));
+    e[0] = 3;
+    *reinterpret_cast<uint32_t *>(e + 0x34) = GAME_VAR(uint32_t, 0x0065007C);
+}
+
+void CC_THISCALL S4R_CEffects_Entry_FillSettler(CEffects::Entry *self, int32_t job, uint8_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
+{
+    self->FillSettler(job, a2, x, y, record, tickOffset);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x4A38F0 (thiscall, six arguments, ret 0x18): see the header for the behaviour */
 int32_t CEffects::PlaceEntry(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
 {

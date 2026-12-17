@@ -278,3 +278,22 @@ void CC_FASTCALL S4R_CTiling_ResetBlockTable(void *block)
 {
     game::map::CTiling::ResetBlockTable(block);
 }
+
+/* 0x523220 (thiscall, the block in ecx, one byte argument, ret 4): see the header. */
+uint32_t game::map::CTiling::AllocateSlot(void *block, uint8_t flag)
+{
+    uint8_t *const base = static_cast<uint8_t *>(block);
+    ++*reinterpret_cast<uint32_t *>(base);
+    uint32_t cursor = *reinterpret_cast<uint32_t *>(base + 0x28004);
+    while (base[4 + cursor] != 0)
+        cursor = (cursor + 1) & 0x7FFF;
+    *reinterpret_cast<uint32_t *>(base + 0x28004) = cursor;
+    base[4 + cursor] = static_cast<uint8_t>(flag | 1);
+    *reinterpret_cast<uint32_t *>(base + 0x8004 + 4 * cursor) = 0;
+    return cursor;
+}
+
+uint32_t CC_THISCALL S4R_CTiling_AllocateSlot(void *block, uint8_t flag)
+{
+    return game::map::CTiling::AllocateSlot(block, flag);
+}

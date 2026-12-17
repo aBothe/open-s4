@@ -48,6 +48,17 @@ public:
         /* 0x4A2650 (thiscall, six arguments, ret 0x18): fills the entry for a frame count from the object at 0xA32A1C, the
            tick of the time object at 0xA32A04 and the screen offsets from the graphics engine (0xA32A08) */
         void Fill(int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6);
+
+        /* 0x4A2160 (thiscall, seven arguments, ret 0x1C): fills the entry for a resource id: the frame count from
+           GfxResourceFrames (0x586810, the graphics object at 0xA32A1C; at least 1), the tick plus the fifth argument, the
+           frame override (the sixth argument if positive, else the count) and the screen offsets of (x, y). The seventh
+           argument selects kind 9 (handler 0x650094) when nonzero, else kind 2 (handler 0x650078) */
+        void FillResource(int32_t resource, uint8_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, uint8_t flag);
+
+        /* 0x4A2210 (thiscall, six arguments, ret 0x18): fills kind 3 (handler 0x65007C) for a settler job: the record at
+           0x7D19B4 + 48 * record gives the race (+4) and a flag (+5); the frame count is GfxSettlerFrames (0x585FA0) of
+           that race and the job id from 0x5D6E04 (at least 1); the fifth argument is the record index */
+        void FillSettler(int32_t job, uint8_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset);
     };
 
     /* 0x4A38F0 (thiscall, six arguments, ret 0x18; no vtable name): if the count word at this + 0x4226 is 0, returns the
@@ -65,6 +76,8 @@ void CC_THISCALL S4R_CEffects_ReleaseMember(CEffects *self);
 void CC_THISCALL S4R_CEffects_FreeEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_ReleaseEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_Entry_Fill(CEffects::Entry *self, int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6);
+void CC_THISCALL S4R_CEffects_Entry_FillResource(CEffects::Entry *self, int32_t resource, uint8_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, uint8_t flag);
+void CC_THISCALL S4R_CEffects_Entry_FillSettler(CEffects::Entry *self, int32_t job, uint8_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset);
 int32_t CC_THISCALL S4R_CEffects_PlaceEntry(CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6);
 
 #endif
