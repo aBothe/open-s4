@@ -20,7 +20,7 @@ enum { M_BLT, M_BLTFAST, M_FLIP, M_GETDC, M_RELEASEDC, M_LOCK, M_UNLOCK, M_COUNT
 static const char *kMethodName[M_COUNT] = {"Blt", "BltFast", "Flip", "GetDC", "ReleaseDC", "Lock", "Unlock"};
 
 /* surface vtable slots (the same up to slot 35 in IDirectDrawSurface .. IDirectDrawSurface7) */
-enum { S_QI = 0, S_BLT = 5, S_BLTFAST = 7, S_FLIP = 11, S_GETATTACHED = 12, S_GETDC = 17, S_LOCK = 25, S_RELEASEDC = 26, S_UNLOCK = 32, S_SLOTS = 36 };
+enum { S_QI = 0, S_BLT = 5, S_BLTFAST = 7, S_FLIP = 11, S_GETATTACHED = 12, S_GETDC = 17, S_LOCK = 25, S_RELEASEDC = 26, S_UNLOCK = 32, S_SETCOLORKEY = 29, S_SLOTS = 36 };
 /* IDirectDraw vtable slots */
 enum { D_QI = 0, D_CREATESURFACE = 6 };
 
@@ -30,6 +30,7 @@ static int gTagCount = 0;
 static int gTagPrimary[MAXTAG];
 static volatile LONG gCalls[M_COUNT][MAXTAG];
 static volatile long long gTicks[M_COUNT][MAXTAG];
+static volatile LONG gFails[M_COUNT][MAXTAG];
 
 static CRITICAL_SECTION gLock;
 static HANDLE gLog = INVALID_HANDLE_VALUE;
@@ -125,8 +126,11 @@ static void Dump()
             if (!c) continue;
             double ms = (double)gTicks[m][t] * 1000.0 / (double)gFreq.QuadPart;
             total += ms;
-            Log("  %-9s %-44s %7.2f calls/frame %8.3f ms/frame", kMethodName[m], gTagName[t], c / 30.0, ms / 30.0);
-            gCalls[m][t] = 0; gTicks[m][t] = 0;
+            LONG f = gFails[m][t];
+            Log("  %-9s %-44s %7.2f calls/frame %8.3f ms/frame%s", kMethodName[m], gTagName[t], c / 30.0, ms / 30.0,
+                f ? "  FAILED calls in window" : "");
+            if (f) Log("    -> %ld failing calls in this window (method %s, surface '%s')", (long)f, kMethodName[m], gTagName[t]);
+            gCalls[m][t] = 0; gTicks[m][t] = 0; gFails[m][t] = 0;
         }
     Log("  total in ddraw calls: %.3f ms per frame", total / 30.0);
     for (int i = 0; i < gPairCount; i++) {
@@ -151,7 +155,7 @@ static void Account(int m, void *surf, long long ticks)
 }
 
 #define TIMED_BEGIN LARGE_INTEGER a_, b_; QueryPerformanceCounter(&a_)
-#define TIMED_END(m, s) QueryPerformanceCounter(&b_); Account(m, s, b_.QuadPart - a_.QuadPart)
+#define TIMED_END(m, s, hr) QueryPerformanceCounter(&b_); Account(m, s, b_.QuadPart - a_.QuadPart); if (FAILED(hr)) InterlockedIncrement(&gFails[m][MapGet(s)])
 
 typedef HRESULT (WINAPI *PfnQI)(void *, REFIID, void **);
 static void PatchVtable(void *obj, bool surface);
@@ -161,7 +165,7 @@ static HRESULT WINAPI H_Blt(void *s, RECT *d, void *src, RECT *sr, DWORD f, void
     VtInfo *v = FindVt(s);
     TIMED_BEGIN;
     HRESULT hr = ((HRESULT (WINAPI *)(void *, RECT *, void *, RECT *, DWORD, void *))v->orig[S_BLT])(s, d, src, sr, f, fx);
-    TIMED_END(M_BLT, s);
+    TIMED_END(M_BLT, s, hr);
     long long px = sr ? (long long)(sr->right - sr->left) * (sr->bottom - sr->top) : 0;
     AccountPair(MapGet(s), src ? MapGet(src) : 0, f, b_.QuadPart - a_.QuadPart, px);
     return hr;
@@ -171,7 +175,7 @@ static HRESULT WINAPI H_BltFast(void *s, DWORD x, DWORD y, void *src, RECT *sr, 
     VtInfo *v = FindVt(s);
     TIMED_BEGIN;
     HRESULT hr = ((HRESULT (WINAPI *)(void *, DWORD, DWORD, void *, RECT *, DWORD))v->orig[S_BLTFAST])(s, x, y, src, sr, f);
-    TIMED_END(M_BLTFAST, s);
+    TIMED_END(M_BLTFAST, s, hr);
     return hr;
 }
 static HRESULT WINAPI H_Flip(void *s, void *target, DWORD f)
@@ -179,7 +183,7 @@ static HRESULT WINAPI H_Flip(void *s, void *target, DWORD f)
     VtInfo *v = FindVt(s);
     TIMED_BEGIN;
     HRESULT hr = ((HRESULT (WINAPI *)(void *, void *, DWORD))v->orig[S_FLIP])(s, target, f);
-    TIMED_END(M_FLIP, s);
+    TIMED_END(M_FLIP, s, hr);
     return hr;
 }
 static HRESULT WINAPI H_GetDC(void *s, HDC *dc)
@@ -187,7 +191,7 @@ static HRESULT WINAPI H_GetDC(void *s, HDC *dc)
     VtInfo *v = FindVt(s);
     TIMED_BEGIN;
     HRESULT hr = ((HRESULT (WINAPI *)(void *, HDC *))v->orig[S_GETDC])(s, dc);
-    TIMED_END(M_GETDC, s);
+    TIMED_END(M_GETDC, s, hr);
     return hr;
 }
 static HRESULT WINAPI H_ReleaseDC(void *s, HDC dc)
@@ -195,7 +199,7 @@ static HRESULT WINAPI H_ReleaseDC(void *s, HDC dc)
     VtInfo *v = FindVt(s);
     TIMED_BEGIN;
     HRESULT hr = ((HRESULT (WINAPI *)(void *, HDC))v->orig[S_RELEASEDC])(s, dc);
-    TIMED_END(M_RELEASEDC, s);
+    TIMED_END(M_RELEASEDC, s, hr);
     return hr;
 }
 static HRESULT WINAPI H_Lock(void *s, RECT *r, void *desc, DWORD f, HANDLE ev)
@@ -203,7 +207,7 @@ static HRESULT WINAPI H_Lock(void *s, RECT *r, void *desc, DWORD f, HANDLE ev)
     VtInfo *v = FindVt(s);
     TIMED_BEGIN;
     HRESULT hr = ((HRESULT (WINAPI *)(void *, RECT *, void *, DWORD, HANDLE))v->orig[S_LOCK])(s, r, desc, f, ev);
-    TIMED_END(M_LOCK, s);
+    TIMED_END(M_LOCK, s, hr);
     return hr;
 }
 static HRESULT WINAPI H_Unlock(void *s, void *r)
@@ -211,7 +215,19 @@ static HRESULT WINAPI H_Unlock(void *s, void *r)
     VtInfo *v = FindVt(s);
     TIMED_BEGIN;
     HRESULT hr = ((HRESULT (WINAPI *)(void *, void *))v->orig[S_UNLOCK])(s, r);
-    TIMED_END(M_UNLOCK, s);
+    TIMED_END(M_UNLOCK, s, hr);
+    return hr;
+}
+
+static int gKeyLogs = 0;
+static HRESULT WINAPI H_SetColorKey(void *s, DWORD f, void *key)
+{
+    VtInfo *v = FindVt(s);
+    HRESULT hr = ((HRESULT (WINAPI *)(void *, DWORD, void *))v->orig[S_SETCOLORKEY])(s, f, key);
+    if (gKeyLogs < 300) {
+        gKeyLogs++;
+        Log("SetColorKey on '%s' (%p) flags=0x%lX hr=0x%lX", gTagName[MapGet(s)], s, f, (unsigned long)hr);
+    }
     return hr;
 }
 
@@ -302,7 +318,7 @@ static void PatchVtable(void *obj, bool surface)
     if (surface) {
         vt[S_QI] = (void *)H_SurfQI; vt[S_BLT] = (void *)H_Blt; vt[S_BLTFAST] = (void *)H_BltFast; vt[S_FLIP] = (void *)H_Flip;
         vt[S_GETATTACHED] = (void *)H_GetAttached; vt[S_GETDC] = (void *)H_GetDC; vt[S_RELEASEDC] = (void *)H_ReleaseDC;
-        vt[S_LOCK] = (void *)H_Lock; vt[S_UNLOCK] = (void *)H_Unlock;
+        vt[S_LOCK] = (void *)H_Lock; vt[S_UNLOCK] = (void *)H_Unlock; vt[S_SETCOLORKEY] = (void *)H_SetColorKey;
     } else {
         vt[D_QI] = (void *)H_DdQI; vt[D_CREATESURFACE] = (void *)H_CreateSurface;
     }
