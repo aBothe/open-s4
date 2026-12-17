@@ -539,6 +539,8 @@ bool CC_THISCALL S4R_CSimpleNet_ReceivePacket(game::net::CSimpleNet *self, uint3
 #define S4R_SIMPLENET_TRACE_MSG ((void (CC_CDECL *)(const char *, int, const char *))0x004F69B0)
 /* the same trace with only the text (the original pushes two arguments on this branch) */
 #define S4R_SIMPLENET_TRACE_MSG_NONE ((void (CC_CDECL *)(const char *, const char *))0x004F69B0)
+/* the same trace with the format only */
+#define S4R_SIMPLENET_TRACE_PLAIN ((void (CC_CDECL *)(const char *))0x004F69B0)
 
 /* 0x57FE70 (thiscall, one stack argument; ret 4; virtual slot 20; returns bool; the name is a guess) */
 bool CSimpleNet::RemoveAcknowledged(uint32_t seq)
@@ -627,5 +629,20 @@ void CSimpleNet::SetDwordB4(uint32_t value)
 void CC_THISCALL S4R_CSimpleNet_SetDwordB4(game::net::CSimpleNet *self, uint32_t value)
 {
     self->SetDwordB4(value);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x57EDA0 (thiscall, no arguments; plain ret; virtual slot 14; the name comes from the trace text) */
+void CSimpleNet::ClearResendList()
+{
+    uint8_t *const self = reinterpret_cast<uint8_t *>(this);
+    S4R_SIMPLENET_TRACE_PLAIN(reinterpret_cast<const char *>(0x00664E2C));
+    if (*reinterpret_cast<const uint32_t *>(self + 0xC0) != 0)
+        DrainList(self + 0xB8);
+}
+
+void CC_THISCALL S4R_CSimpleNet_ClearResendList(game::net::CSimpleNet *self)
+{
+    self->ClearResendList();
     S4R_NO_TAIL_JUMP();
 }
