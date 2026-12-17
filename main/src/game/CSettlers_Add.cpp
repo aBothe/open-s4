@@ -28,8 +28,8 @@ namespace game::simulation {
 
 namespace {
 
-/* the cell word table (one uint16 per cell, row-major with the map width): the tile record index of the cell */
-constexpr uintptr_t CELL_WORD_TABLE = 0x00681DFC;
+/* the pointer at 0x681DFC to the cell word table (one uint16 per cell, row-major with the map width): the tile record index of the cell */
+constexpr uintptr_t CELL_WORD_TABLE_PTR = 0x00681DFC;
 /* the player records (48 bytes each, indexed by the player): their first dword is the first argument of CreateRole */
 constexpr uintptr_t PLAYER_RECORDS = 0x007D19B4;
 constexpr uintptr_t PLAYER_RECORD_SIZE = 48;
@@ -52,7 +52,7 @@ constexpr const char *TEXT_NO_MORE_SETTLERS = "No more settler allowed!";
 uint32_t CellOwner(unsigned x, unsigned y)
 {
     const uint32_t stride = static_cast<uint32_t>(game::map::Landscape::Get().Size());
-    const uint16_t *words = reinterpret_cast<const uint16_t *>(CELL_WORD_TABLE);
+    const uint16_t *words = *reinterpret_cast<const uint16_t *const *>(CELL_WORD_TABLE_PTR);
     const uint16_t record = words[y * stride + x];
     return game::map::TileRecord::At(record).OwningPlayer();
 }
