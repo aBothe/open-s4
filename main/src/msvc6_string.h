@@ -77,6 +77,21 @@ template <class C> struct BasicString {
     void Assign(const BasicString &other) { StringOps<C>::AssignStr(this, &other, 0, StringOps<C>::Npos()); }
     /* c_str(): "" when there is no buffer */
     const C *CStr() const { return ptr ? ptr : StringOps<C>::Nullstr(); }
+    /* The release inlined in S4_Main (0x4961E0 and 0x496040, thiscall, plain ret). The buffer's reference count is the byte
+     * before it: a count of 0 or 0xFF frees the buffer (operator delete at 0x5AFEF6, cdecl), anything else is decremented.
+     * Then ptr, len and res are cleared. */
+    void ReleaseShared() {
+        if (ptr) {
+            uint8_t *count = (uint8_t *)ptr - 1;
+            if (*count != 0 && *count != 0xFF)
+                --*count;
+            else
+                ((void (CC_CDECL *)(void *))0x005AFEF6)(count);
+        }
+        ptr = 0;
+        len = 0;
+        res = 0;
+    }
 };
 
 static_assert(sizeof(BasicString<char>) == 0x10, "std::string is 16 bytes");
@@ -103,5 +118,8 @@ template <> struct StringOps<wchar_t> {
 };
 
 }
+
+/* hook thunk for the two copies of BasicString<char>::ReleaseShared (0x4961E0, 0x496040); defined in msvc6_string.cpp */
+void CC_THISCALL S4R_MsvcString_ReleaseShared(msvc6::MsvcString *self);
 
 #endif
