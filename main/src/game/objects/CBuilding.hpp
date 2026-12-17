@@ -17,7 +17,7 @@
    its element is not known (the rebuilt code reads only the next pointers), so it stays as fields.
 
    Rebuilt here: the creation constructor 0x41EBB0, the load constructor 0x41EFF0, the destructor body 0x41EE60 and the scalar
-   deleting destructor 0x41EDF0 (slot 2). Kept original: the save (slot 1, 0x41F160), the slots 0, 3, 4 and 5 (0x41EDA0, 0x41F270,
+   deleting destructor 0x41EDF0 (slot 2). Kept original: the slots 0, 4 and 5 (0x41EDA0,
    0x41F2B0, 0x41F8E0), the after-load step 0x41F880, the sub-object helpers 0x4204B0, 0x420500, 0x4709C0, 0x47A340 and the
    role factory 0x425A40. The building pool alloc and free (0x41EF40 and 0x41EFB0) are CBuildingLists::AllocBlock / FreeBlock. */
 #ifndef S4R_CBUILDING_HPP
@@ -62,6 +62,17 @@ public:
        zero the byte at +0x21 is lowered by n, or, when n reaches it, the byte is zeroed and, unless bit 0x20000000 of the dword at
        +4 is set, the role's slot 29 gets this and 0x41FBA0 runs with 0 (that function is not rebuilt; the names are guesses) */
     void CountDownByRole(int32_t arg);
+
+    /* 0x41F160 (thiscall, one argument: the stream; ret 4; virtual slot 1): the save of the building. The base part goes first
+       (0x470B10, the shared base save), then the object list at +0x5C (WriteObjectIds), then the fields, each written as ' ' value ' ':
+       the version 1, the three ints (+0x48, +0x4C, +0x50), the ushort (+0x46), the type byte (+0x44), and the role's slot 28 byte;
+       the role's slot 1 (its dump to the stream) ends it. */
+    void Save(msvc6::OStream &stream);
+
+    /* 0x41F270 (thiscall, no arguments; ret 0; virtual slot 3): clears the flag bits 9 and 10 (0x472840), registers the building
+       (0x526010), the role's slot 7 gets this, and when the role's object at +0x178 is set, its byte +6 is nonzero and field14 has
+       bit 0x2000000, 0x42A690 runs on the role with this (not rebuilt). The name is a guess. */
+    void Refresh();
 
     /* 0x420390 (thiscall, two arguments: the value, the object; ret 8; virtual slot 30): forwards both to the list walk 0x47A270
        with the object list at +0x5C as its this (the walk's name is a guess; it calls the object's slot 0 and then slot 20) */
@@ -157,6 +168,8 @@ int32_t CC_THISCALL S4R_CBuilding_ReturnWord46WhenZero(game::simulation::CBuildi
 int32_t CC_THISCALL S4R_CBuilding_CellOfPoint4C(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_NotifyListWhere(game::simulation::CBuilding *self, int32_t value, void *object);
 void CC_THISCALL S4R_CBuilding_CountDownByRole(game::simulation::CBuilding *self, int32_t arg);
+void CC_THISCALL S4R_CBuilding_Save(game::simulation::CBuilding *self, void *stream);
+void CC_THISCALL S4R_CBuilding_Refresh(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_SetWord46WhenZero(game::simulation::CBuilding *self, int32_t flag, int32_t value);
 void CC_THISCALL S4R_CBuilding_NotifyIds(game::simulation::CBuilding *self, int32_t value);
 void CC_THISCALL S4R_CBuilding_RemoveIdAndNotifyRole(game::simulation::CBuilding *self, int32_t value);

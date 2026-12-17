@@ -8,12 +8,13 @@
 
 /*
  * CBuilding.cpp - CBuilding (CBuilding.hpp): the creation constructor 0x41EBB0, the load constructor 0x41EFF0, the destructor body
- * 0x41EE60 and the scalar deleting destructor 0x41EDF0 (slot 2). The save (slot 1, 0x41F160), the slots 0, 3, 4, 5 and the
+ * 0x41EE60 and the scalar deleting destructor 0x41EDF0 (slot 2). The slots 0, 4, 5 and the
  * after-load step 0x41F880 stay original, as do the helpers that the bodies call by address (see the macros below).
  */
 #include "s4.h"
 #include "game/objects/CBuilding.hpp"
 #include "game/objects/ObjectIdList.hpp"
+#include "game/ObjectIdList.hpp"
 #include "game/CBuildingLists.hpp"
 #include "msvc6_stream.h"
 #include "game/EntityConstants.hpp"
@@ -291,6 +292,20 @@ void CC_THISCALL S4R_CBuilding_CountDownByRole(game::simulation::CBuilding *self
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x41F160 (thiscall, one argument: the stream; ret 4; virtual slot 1): see CBuilding::Save. */
+void CC_THISCALL S4R_CBuilding_Save(game::simulation::CBuilding *self, void *stream)
+{
+    self->Save(*reinterpret_cast<msvc6::OStream *>(stream));
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x41F270 (thiscall, no arguments; ret 0; virtual slot 3): see CBuilding::Refresh. */
+void CC_THISCALL S4R_CBuilding_Refresh(game::simulation::CBuilding *self)
+{
+    self->Refresh();
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x420420 (thiscall, one argument: the value; ret 4; virtual slot 8): see the header. */
 void game::simulation::CBuilding::CountDownByRole(int32_t arg)
 {
@@ -316,6 +331,39 @@ void game::simulation::CBuilding::CountDownByRole(int32_t arg)
 void game::simulation::CBuilding::NotifyListWhere(int32_t value, void *object)
 {
     reinterpret_cast<void(CC_THISCALL *)(void *, int32_t, void *)>(0x0047A270)(reinterpret_cast<uint8_t *>(this) + 0x5C, value, object);
+}
+
+/* 0x41F270 (thiscall, no arguments; ret 0; virtual slot 3): see the header. The name is a guess. */
+void game::simulation::CBuilding::Refresh()
+{
+    reinterpret_cast<void(CC_THISCALL *)(void *)>(0x00472840)(this);
+    reinterpret_cast<void(CC_CDECL *)(void *)>(0x00526010)(this);
+    void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0x58);
+    void **roleVtbl = *reinterpret_cast<void ***>(role);
+    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(roleVtbl[7])(role, this);
+    role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0x58);
+    const uint8_t *object = *reinterpret_cast<const uint8_t **>(reinterpret_cast<uint8_t *>(role) + 0x178);
+    if (object == nullptr || object[6] == 0 || (field14 & 0x2000000) == 0)
+        return;
+    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(0x0042A690)(role, this);
+}
+
+/* 0x41F160 (thiscall, one argument: the stream; ret 4; virtual slot 1): see the header. */
+void game::simulation::CBuilding::Save(msvc6::OStream &stream)
+{
+    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(0x00470B10)(this, &stream);
+    WriteObjectIds(reinterpret_cast<uint8_t *>(this) + 0x5C, stream);
+    stream << ' ' << 1u << ' ';
+    stream << ' ' << point48 << ' ';
+    stream << ' ' << point4C << ' ';
+    stream << ' ' << point50 << ' ';
+    stream << ' ' << static_cast<uint16_t>(word46) << ' ';
+    stream << ' ' << static_cast<int32_t>(buildingType) << ' ';
+    void *role = *reinterpret_cast<void **>(reinterpret_cast<uint8_t *>(this) + 0x58);
+    void **roleVtbl = *reinterpret_cast<void ***>(role);
+    const uint8_t roleByte = reinterpret_cast<uint8_t(CC_THISCALL *)(void *)>(roleVtbl[28])(role);
+    stream << ' ' << static_cast<int32_t>(roleByte) << ' ';
+    reinterpret_cast<void(CC_THISCALL *)(void *, void *)>(roleVtbl[1])(role, &stream);
 }
 
 /* 0x420290 (thiscall, no arguments; ret 0): the cell index of point4C. The row is the high word read as signed (sar 16), the
