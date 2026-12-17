@@ -87,6 +87,22 @@ void CEffects::UnlinkEntry(int32_t index)
     *reinterpret_cast<uint16_t *>(entry + 0x3A) = 0;
 }
 
+/* vtable slot 3 (0x4A33A0, thiscall, no arguments, ret 0): see the header */
+void CEffects::ReleaseMember()
+{
+    if (this == nullptr)
+        return;
+    void *const member = reinterpret_cast<uint8_t *>(this) + 8;
+    typedef void(CC_THISCALL * DeleteFn)(void *, uint32_t);
+    reinterpret_cast<DeleteFn>(VFUNC(member, 0))(member, 1);
+}
+
+void CC_THISCALL S4R_CEffects_ReleaseMember(CEffects *self)
+{
+    self->ReleaseMember();
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x4A3540 (thiscall, one argument, ret 4): see the header for the free list */
 void CEffects::FreeEntry(int32_t index)
 {

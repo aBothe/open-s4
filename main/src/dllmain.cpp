@@ -2868,6 +2868,7 @@ static const hooks::Hook kHooks[] = {
     {0x004A3590, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CEffects_LinkEntry, "CEffects::LinkEntry (0x4A3590; entry table at +0x41B0; grid at +0x20B0)"},
     {0x004A3600, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEffects_UnlinkEntry, "CEffects::UnlinkEntry (0x4A3600; entry table at +0x41B0; grid at +0x20B0)"},
     {0x004A2650, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CEffects_Entry_Fill, "CEffects::Entry::Fill (0x4A2650; the entry at ecx; graphics offsets via IGfxEngine)"},
+    {0x004A33A0, {0x85, 0xC9, 0x74, 0x0A, 0x8B}, (void *)S4R_CEffects_ReleaseMember, "CEffects::ReleaseMember (vtable slot 3; 0x4A33A0)"},
     {0x004A3540, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CEffects_FreeEntry, "CEffects::FreeEntry (0x4A3540; free list at +0x4226)"},
     {0x004A39E0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CEffects_ReleaseEntry, "CEffects::ReleaseEntry (vtable slot 9; 0x4A39E0)"},
     {0x004A38F0, {0x56, 0x57, 0x8B, 0xF9, 0x33}, (void *)S4R_CEffects_PlaceEntry, "CEffects::PlaceEntry (0x4A38F0; slot 8 of the CEffects vtable 0x5D6F74 by the scan)"},

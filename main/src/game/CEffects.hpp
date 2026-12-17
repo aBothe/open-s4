@@ -26,6 +26,10 @@ public:
        of its cell's list (the grid word at +0x20B0 when it is the head) and clears its +0x38 and +0x3A links. */
     void UnlinkEntry(int32_t index);
 
+    /* vtable slot 3 (0x4A33A0; thiscall, no arguments, ret 0): if this is not null, calls slot 0 of the object at this + 8 with 1
+       (its scalar deleting destructor, the member's vtable pointer is the dword at +8). */
+    void ReleaseMember();
+
     /* 0x4A3540 (thiscall, one argument, ret 4): puts the entry at this + 0x41B0 + index * 60 at the head of the free list headed
        by the word at +0x4226: its in-use byte is cleared, its +0x3A takes the old head, its +0x38 becomes 1, the old head's +0x38
        becomes index, and the head becomes index. */
@@ -57,6 +61,7 @@ int32_t CC_THISCALL S4R_CEffects_ReadTable441B8(CEffects *self, int32_t index);
 int32_t CC_THISCALL S4R_CEffects_ReadTable401B0(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_LinkEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_UnlinkEntry(CEffects *self, int32_t index);
+void CC_THISCALL S4R_CEffects_ReleaseMember(CEffects *self);
 void CC_THISCALL S4R_CEffects_FreeEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_ReleaseEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_Entry_Fill(CEffects::Entry *self, int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6);
