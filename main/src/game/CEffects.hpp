@@ -50,6 +50,11 @@ public:
        a kind byte of 0 or 0xB; else the free-list head (+0x4226) is unlinked, filled by 0x4A2DF0 and linked again; returns the head */
     int32_t FillFromFreeHead(uint32_t arg1, uint32_t index, uint32_t arg3);
 
+    /* 0x4A3800 (thiscall, six stack arguments, ret 0x18; eax result; vtable slot 6; the name is a guess): with an empty free list
+       (+0x4226 is 0) returns arg4; else the head is unlinked, filled by 0x4A22C0 with (arg1..arg6), linked again, and the result
+       is the head's span (+0xC) plus arg4 */
+    int32_t FillFreeHeadSpan(uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6);
+
     /* 0x4A3DE0 (thiscall, three stack arguments, ret 0xC): for index 1..0xFFF whose entry has kind 0xB, stores a2 at the entry's
        +0x20 and a3 at +0x24; otherwise nothing happens */
     void SetEntryPair20(uint32_t index, int32_t a2, int32_t a3);
@@ -209,6 +214,7 @@ void CC_THISCALL S4R_CEffects_LinkEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_UnlinkEntry(CEffects *self, int32_t index);
 int32_t CC_THISCALL S4R_CEffects_RefillEntry(CEffects *self, int32_t index, int32_t a2, int32_t a3, int32_t a4);
 int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(CEffects *self, uint32_t arg1, uint32_t index, uint32_t arg3);
+int32_t CC_THISCALL S4R_CEffects_FillFreeHeadSpan(CEffects *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6);
 void CC_THISCALL S4R_CEffects_SetEntryPair20(CEffects *self, uint32_t index, int32_t a2, int32_t a3);
 void CC_THISCALL S4R_CEffects_RefillFromPartner(CEffects *self, uint32_t index);
 uint8_t CC_THISCALL S4R_CEffects_TakeEntryFlag18(CEffects *self, uint32_t index);

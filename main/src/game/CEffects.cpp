@@ -392,6 +392,32 @@ int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(CEffects *self, uint32_t arg1,
     return result;
 }
 
+/* 0x4A3800 (thiscall, six stack arguments, ret 0x18; eax result; vtable slot 6; the name is a guess). With an empty free list
+   (the word at +0x4226 is 0) the result is arg4. Else the head is taken out (UnlinkEntry), filled by the original 0x4A22C0
+   (thiscall, six stack arguments, ret 0x18; not rebuilt) with the head's entry as this and (arg1..arg6), and linked again
+   (LinkEntry). The result is the head's span (the dword at +0xC) plus arg4. */
+int32_t CEffects::FillFreeHeadSpan(uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    const uint32_t head = *reinterpret_cast<const uint16_t *>(base + 0x4226);
+    if (head == 0)
+        return static_cast<int32_t>(arg4);
+    UnlinkEntry(static_cast<int32_t>(head));
+    uint8_t *const headEntry = base + 0x41B0 + static_cast<uintptr_t>(head) * 60;
+    using FillFn = void(CC_THISCALL *)(void *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+    reinterpret_cast<FillFn>(0x004A22C0u)(headEntry, arg1, arg2, arg3, arg4, arg5, arg6);
+    LinkEntry(static_cast<int32_t>(head));
+    const int32_t span = *reinterpret_cast<const int32_t *>(headEntry + 0xC);
+    return static_cast<int32_t>(static_cast<uint32_t>(span) + arg4);
+}
+
+int32_t CC_THISCALL S4R_CEffects_FillFreeHeadSpan(CEffects *self, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+{
+    const int32_t result = self->FillFreeHeadSpan(arg1, arg2, arg3, arg4, arg5, arg6);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x4A2DB0 (thiscall, one argument, ret 4): see the header for the fields */
 void CEffects::Entry::CopyFrom(const Entry *src)
 {
