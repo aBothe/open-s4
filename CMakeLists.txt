@@ -64,3 +64,11 @@ target_compile_options(S4RebuildLauncher PRIVATE ${S4R_COMPILE_FLAGS} ${S4R_OPTI
 target_link_options(S4RebuildLauncher PRIVATE -target x86-windows-gnu -Wl,--subsystem,windows)
 target_link_libraries(S4RebuildLauncher PRIVATE user32 kernel32)
 set_target_properties(S4RebuildLauncher PROPERTIES OUTPUT_NAME S4Rebuild)
+
+# IDE only: lists every file under main/src and main/test (headers such as s4.h, and the tests) so that
+# CLion's project tree and IntelliSense see them. Not built; the sources above are still compiled as before.
+file(GLOB_RECURSE S4R_IDE_FILES CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/main/src/*
+    ${CMAKE_CURRENT_SOURCE_DIR}/main/test/*)
+add_custom_target(S4RebuildIde SOURCES ${S4R_IDE_FILES})
+set_target_properties(S4RebuildIde PROPERTIES EXCLUDE_FROM_ALL TRUE)
