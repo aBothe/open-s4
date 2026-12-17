@@ -185,7 +185,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CPersistence | 5C2224 | declared only | game/CPersistence.hpp | 0 |
 | CPile | 5C3A80 | covered (declared, hooked) | game/objects/CPile.hpp | 11 |
 | CPioneerRole | 5C7CB0 | covered (declared, hooked) | game/roles/settlers/CPioneerRole.hpp | 6 |
-| CPlant | 5C2A5C | covered (declared, hooked) | game/objects/CPlant.hpp | 3 |
+| CPlant | 5C2A5C | covered (declared, hooked) | game/objects/CPlant.hpp | 4 |
 | CPlayerGameData | 5E8D18 | covered (declared, hooked) | game/CPlayerGameData.hpp | 2 |
 | CPlayerInfo | 5E8D0C | covered (declared, hooked) | game/info/CPlayerInfo.hpp | 2 |
 | CPlayerManager | 5E8D00 | not declared |  | 0 |

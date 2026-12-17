@@ -61,3 +61,16 @@ int32_t CC_THISCALL S4R_CPlant_ReturnOne(game::simulation::CPlant *self, int32_t
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x411AE0 (thiscall, no arguments; ret 0; virtual slot 15): the byte at +0x4B of the decorative object */
+uint8_t game::simulation::CPlant::ReturnByte4B()
+{
+    return *reinterpret_cast<const uint8_t *>(reinterpret_cast<const uint8_t *>(this) + 0x4B);
+}
+
+int32_t CC_THISCALL S4R_CPlant_ReturnByte4B(game::simulation::CPlant *self)
+{
+    const int32_t result = self->ReturnByte4B();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

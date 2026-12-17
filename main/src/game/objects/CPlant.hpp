@@ -23,6 +23,9 @@ public:
 
     /* 0x412070 (thiscall, one argument; ret 4; virtual slot 6): returns the constant 1 */
     int32_t ReturnOne(int32_t unused);
+
+    /* 0x411AE0 (thiscall, no arguments; ret 0; virtual slot 15): xor eax, eax; mov al, [ecx+0x4B]: returns the byte at +0x4B of the decorative object (not named in CDecoObject) */
+    uint8_t ReturnByte4B();
     /* 0x411BC0 (thiscall, no arguments; ret 0): sets the vtable to CPlant's and runs the decorative interface's destructor */
     void Destruct();
 };
@@ -33,6 +36,7 @@ public:
 int CC_THISCALL S4R_CPlant_ClassWord(game::simulation::CPlant *self);
 game::simulation::CPlant *CC_THISCALL S4R_CPlant_ScalarDeleting(game::simulation::CPlant *self, unsigned flags);
 int32_t CC_THISCALL S4R_CPlant_ReturnOne(game::simulation::CPlant *self, int32_t unused);
+int32_t CC_THISCALL S4R_CPlant_ReturnByte4B(game::simulation::CPlant *self);
 void CC_THISCALL S4R_CPlant_Destruct(game::simulation::CPlant *self);
 
 #endif
