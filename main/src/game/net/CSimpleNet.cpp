@@ -670,3 +670,43 @@ bool CC_THISCALL S4R_CSimpleNet_IsListedOrCurrent(game::net::CSimpleNet *self, u
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* KERNEL32 OutputDebugStringA (IAT 0x5C138C, stdcall, one argument) */
+#define S4R_KERNEL32_OutputDebugStringA ((void (CC_STDCALL *)(const char *))IAT_PTR(0x005C138C))
+
+/* 0x5804C0 (thiscall, one stack argument; ret 4; virtual slot 19; returns bool; the name is a guess) */
+bool CSimpleNet::SendRecordTo(const uint8_t *record)
+{
+    uint8_t *const self = reinterpret_cast<uint8_t *>(this);
+    /* the sockaddr at 0xA32458: family 2, the port word of the record (stored as it is), the address dword of the record */
+    *reinterpret_cast<uint16_t *>(0x00A32458) = 2;
+    *reinterpret_cast<uint16_t *>(0x00A3245A) = *reinterpret_cast<const uint16_t *>(record + 0xC);
+    *reinterpret_cast<uint32_t *>(0x00A3245C) = *reinterpret_cast<const uint32_t *>(record + 8);
+
+    const uint32_t header = *reinterpret_cast<const uint32_t *>(record + 0xE);
+    const uint32_t len = (header >> 22) + 4u;
+    const int sent = S4R_WINSOCK_sendto(*reinterpret_cast<const uint32_t *>(self + 0x164), record + 0xE, static_cast<int>(len), 0,
+                                        reinterpret_cast<const void *>(0x00A32458), 0x10);
+    if (sent == -1) {
+        char *const buf = reinterpret_cast<char *>(self + 0x1A0);
+        S4R_MSVCRT_sprintf(buf, reinterpret_cast<const char *>(0x006654D0), S4R_SIMPLENET_WSAGetLastError());
+        S4R_KERNEL32_OutputDebugStringA(buf);
+        ((void (CC_THISCALL *)(void *, const char *, int))((*reinterpret_cast<void *const *const *>(self))[0x54 / 4]))(self, buf, 1);
+        return false;
+    }
+
+    /* the counter at +0x190 grows by the length; +0x18C grows by it too, and a compressed header adjusts it */
+    *reinterpret_cast<uint32_t *>(self + 0x190) += len;
+    uint32_t c18C = *reinterpret_cast<const uint32_t *>(self + 0x18C) + len;
+    if ((header & 0x3FF000u) != 0)
+        c18C = ((header >> 12) & 0x3FFu) - (header >> 22) + c18C;
+    *reinterpret_cast<uint32_t *>(self + 0x18C) = c18C;
+    return true;
+}
+
+bool CC_THISCALL S4R_CSimpleNet_SendRecordTo(game::net::CSimpleNet *self, const uint8_t *record)
+{
+    const bool result = self->SendRecordTo(record);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

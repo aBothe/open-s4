@@ -130,6 +130,12 @@ public:
      * the list at +4 (count at +0xC) has the argument as its first dword, or else when the argument equals the dword at +0xB4
      * (the value that SetDwordB4 stores) and that dword is not zero. */
     bool IsListedOrCurrent(uint32_t key);
+
+    /* Vtable slot 19 at 0x5804C0 (thiscall, one stack argument, ret 4; returns bool; the name is a guess): fills the sockaddr at
+     * 0xA32458 from the record (port word at +0xC, address dword at +8), sends the record at +0xE with the length (its header
+     * dword >> 22) + 4 to the socket at +0x164, and grows the counters at +0x18C and +0x190 by that length. On failure it
+     * formats WSAGetLastError, passes the text to OutputDebugStringA and to slot 21, and returns false. */
+    bool SendRecordTo(const uint8_t *record);
 };
 }
 
@@ -151,6 +157,7 @@ uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword198(game::net::CSimpleNet *self);
 void CC_THISCALL S4R_CSimpleNet_SetDwordB4(game::net::CSimpleNet *self, uint32_t value); /* 0x57EE70 */
 void CC_THISCALL S4R_CSimpleNet_ClearResendList(game::net::CSimpleNet *self); /* 0x57EDA0 */
 bool CC_THISCALL S4R_CSimpleNet_IsListedOrCurrent(game::net::CSimpleNet *self, uint32_t key); /* 0x5805B0 */
+bool CC_THISCALL S4R_CSimpleNet_SendRecordTo(game::net::CSimpleNet *self, const uint8_t *record); /* 0x5804C0 */
 
 static_assert(sizeof(game::net::CSimpleNet::SendBlock) == 0x812, "CSimpleNet::SendBlock is 0x812 bytes");
 
