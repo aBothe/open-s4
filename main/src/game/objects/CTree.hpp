@@ -22,6 +22,9 @@ public:
        bit 0 of the flags the object goes back to the deco pool (CDecoObjects::FreeBlock). Returns the object. */
     CTree *ScalarDeleting(unsigned flags);
 
+    /* 0x413230 (thiscall, one argument; ret 4; virtual slot 6): returns the constant 1 */
+    int32_t ReturnOne(int32_t unused);
+
     /* 0x413280 (thiscall, no arguments; ret 0; virtual slot 15): returns the constant 22 */
     int32_t ReturnTwentyTwo();
     /* 0x412C60 (thiscall, no arguments; ret 0): sets the vtable to CTree's and runs the decorative interface's destructor */
@@ -33,6 +36,7 @@ public:
 /* the hook entries (thiscall) */
 int CC_THISCALL S4R_CTree_ClassWord(game::simulation::CTree *self);
 game::simulation::CTree *CC_THISCALL S4R_CTree_ScalarDeleting(game::simulation::CTree *self, unsigned flags);
+int32_t CC_THISCALL S4R_CTree_ReturnOne(game::simulation::CTree *self, int32_t unused);
 int32_t CC_THISCALL S4R_CTree_ReturnTwentyTwo(game::simulation::CTree *self);
 void CC_THISCALL S4R_CTree_Destruct(game::simulation::CTree *self);
 

@@ -19,6 +19,9 @@ public:
     /* 0x4114B0 (thiscall, one argument: the flags; ret 4): virtual slot 2, the scalar deleting destructor. Destruct; with bit 0
        of the flags the object goes back to the deco pool. Returns the object. */
     CMushroom *ScalarDeleting(unsigned flags);
+
+    /* 0x411960 (thiscall, one argument; ret 4; virtual slot 6): returns the constant 1 */
+    int32_t ReturnOne(int32_t unused);
     /* 0x411560 (thiscall, no arguments; ret 0): sets the vtable to CMushroom's and runs the decorative interface's destructor */
     void Destruct();
 };
@@ -28,6 +31,7 @@ public:
 /* the hook entries (thiscall) */
 int CC_THISCALL S4R_CMushroom_ClassWord(game::simulation::CMushroom *self);
 game::simulation::CMushroom *CC_THISCALL S4R_CMushroom_ScalarDeleting(game::simulation::CMushroom *self, unsigned flags);
+int32_t CC_THISCALL S4R_CMushroom_ReturnOne(game::simulation::CMushroom *self, int32_t unused);
 void CC_THISCALL S4R_CMushroom_Destruct(game::simulation::CMushroom *self);
 
 #endif

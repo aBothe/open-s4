@@ -3298,11 +3298,13 @@ static const hooks::Hook kHooks[] = {
     {0x00412C30, {0xA1, 0xE0, 0x6C, 0x62, 0x00}, (void *)S4R_CTree_ClassWord, "CTree::ClassWord"},
     {0x00412C40, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CTree_ScalarDeleting, "CTree::ScalarDeleting"},
     {0x00413280, {0xB8, 0x16, 0x00, 0x00, 0x00}, (void *)S4R_CTree_ReturnTwentyTwo, "CTree::ReturnTwentyTwo (slot 15; 0x413280; returns 22)"},
+    {0x00413230, {0xB8, 0x01, 0x00, 0x00, 0x00}, (void *)S4R_CTree_ReturnOne, "CTree::ReturnOne (slot 6; 0x413230; returns 1)"},
     {0x00412C60, {0xC7, 0x01, 0x44, 0x2E, 0x5C}, (void *)S4R_CTree_Destruct, "CTree::Destruct", true},
     /* decorative entities of the same shape (game/objects/CPlant.cpp, CMushroom.cpp, CShadowHerb.cpp, CHive.cpp, CStone.cpp): class word,
        scalar deleting destructor and destructor helper of each */
     {0x00411AF0, {0xA1, 0x80, 0x6C, 0x62, 0x00}, (void *)S4R_CPlant_ClassWord, "CPlant::ClassWord"},
     {0x00411B00, {0x56, 0x8B, 0xF1, 0xE8, 0xB8}, (void *)S4R_CPlant_ScalarDeleting, "CPlant::ScalarDeleting"},
+    {0x00412070, {0xB8, 0x01, 0x00, 0x00, 0x00}, (void *)S4R_CPlant_ReturnOne, "CPlant::ReturnOne (slot 6; 0x412070; returns 1)"},
     {0x00411BC0, {0xC7, 0x01, 0x5C, 0x2A, 0x5C}, (void *)S4R_CPlant_Destruct, "CPlant::Destruct", true},
     {0x004114A0, {0xA1, 0x64, 0x6C, 0x62, 0x00}, (void *)S4R_CMushroom_ClassWord, "CMushroom::ClassWord"},
     {0x004114B0, {0x56, 0x8B, 0xF1, 0xE8, 0xA8}, (void *)S4R_CMushroom_ScalarDeleting, "CMushroom::ScalarDeleting"},
@@ -3316,6 +3318,8 @@ static const hooks::Hook kHooks[] = {
     {0x004127E0, {0x6A, 0xFF, 0x68, 0xB8, 0x1B}, (void *)S4R_CStone_Destruct, "CStone::Destruct", true},
     {0x00410C50, {0xA1, 0x48, 0x6C, 0x62, 0x00}, (void *)S4R_CHive_ClassWord, "CHive::ClassWord"},
     {0x00410C60, {0x56, 0x8B, 0xF1, 0xE8, 0x78}, (void *)S4R_CHive_ScalarDeleting, "CHive::ScalarDeleting"},
+    {0x00411260, {0xB8, 0x01, 0x00, 0x00, 0x00}, (void *)S4R_CHive_ReturnOne, "CHive::ReturnOne (slot 6; 0x411260; returns 1)"},
+    {0x00411960, {0xB8, 0x01, 0x00, 0x00, 0x00}, (void *)S4R_CMushroom_ReturnOne, "CMushroom::ReturnOne (slot 6; 0x411960; returns 1)"},
     {0x00410CE0, {0xC7, 0x01, 0xC4, 0x27, 0x5C}, (void *)S4R_CHive_Destruct, "CHive::Destruct", true},
     /* the open list of the path search (util/MinHeap.cpp): sift up and sift down of the min-heap at 0x8079E0 */
     {0x0051A0D0, {0x8B, 0x54, 0x24, 0x04, 0x53}, (void *)S4R_MinHeap_SiftUp, "util::MinHeap::SiftUp", true},

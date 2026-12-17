@@ -60,3 +60,17 @@ int32_t CC_THISCALL S4R_CTree_ReturnTwentyTwo(game::simulation::CTree *self)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x413230 (thiscall, one argument; ret 4; virtual slot 6): the constant 1 */
+int32_t game::simulation::CTree::ReturnOne(int32_t unused)
+{
+    (void)unused;
+    return 1;
+}
+
+int32_t CC_THISCALL S4R_CTree_ReturnOne(game::simulation::CTree *self, int32_t unused)
+{
+    const int32_t result = self->ReturnOne(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

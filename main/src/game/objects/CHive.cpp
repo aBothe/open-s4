@@ -39,3 +39,17 @@ CHive *CHive::ScalarDeleting(unsigned flags)
 int CC_THISCALL S4R_CHive_ClassWord(game::simulation::CHive *self) { return self->ClassWord(); }
 game::simulation::CHive *CC_THISCALL S4R_CHive_ScalarDeleting(game::simulation::CHive *self, unsigned flags) { return self->ScalarDeleting(flags); }
 void CC_THISCALL S4R_CHive_Destruct(game::simulation::CHive *self) { self->Destruct(); }
+
+/* 0x411260 (thiscall, one argument; ret 4; virtual slot 6): the constant 1 */
+int32_t game::simulation::CHive::ReturnOne(int32_t unused)
+{
+    (void)unused;
+    return 1;
+}
+
+int32_t CC_THISCALL S4R_CHive_ReturnOne(game::simulation::CHive *self, int32_t unused)
+{
+    const int32_t result = self->ReturnOne(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

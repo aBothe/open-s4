@@ -47,3 +47,17 @@ CPlant *CPlant::ScalarDeleting(unsigned flags)
 int CC_THISCALL S4R_CPlant_ClassWord(game::simulation::CPlant *self) { return self->ClassWord(); }
 game::simulation::CPlant *CC_THISCALL S4R_CPlant_ScalarDeleting(game::simulation::CPlant *self, unsigned flags) { return self->ScalarDeleting(flags); }
 void CC_THISCALL S4R_CPlant_Destruct(game::simulation::CPlant *self) { self->Destruct(); }
+
+/* 0x412070 (thiscall, one argument; ret 4; virtual slot 6): the constant 1 */
+int32_t game::simulation::CPlant::ReturnOne(int32_t unused)
+{
+    (void)unused;
+    return 1;
+}
+
+int32_t CC_THISCALL S4R_CPlant_ReturnOne(game::simulation::CPlant *self, int32_t unused)
+{
+    const int32_t result = self->ReturnOne(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

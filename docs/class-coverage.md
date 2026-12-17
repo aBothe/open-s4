@@ -147,7 +147,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CGroupMgr | 5CC298 | not declared |  | 0 |
 | CGroupSideBarInfo | 5D74BC | covered (declared, hooked) | game/info/CGroupSideBarInfo.hpp | 2 |
 | CGuiEventHandler | 602040 | not declared |  | 0 |
-| CHive | 5C27C4 | covered (declared, hooked) | game/objects/CHive.hpp | 2 |
+| CHive | 5C27C4 | covered (declared, hooked) | game/objects/CHive.hpp | 3 |
 | CHJBMgr | 5C7580 | covered (declared, hooked) | game/CHJBMgr.hpp | 8 |
 | CHJBRole | 5C7674 | covered (declared, hooked) | game/roles/CHJBRole.hpp | 2 |
 | CHouseWorkerRole | 5C7890 | covered (declared, hooked) | game/roles/settlers/CHouseWorkerRole.hpp | 10 |
@@ -177,7 +177,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CMissionCD3 | 5DC2C4 | covered (declared, hooked) | addons/CMissionCD3.hpp | 2 |
 | CMsgStack | 604214 | not declared |  | 0 |
 | CMsgStacks | 6042FC | not declared |  | 0 |
-| CMushroom | 5C2910 | covered (declared, hooked) | game/objects/CMushroom.hpp | 2 |
+| CMushroom | 5C2910 | covered (declared, hooked) | game/objects/CMushroom.hpp | 3 |
 | CMushroomFarmerRole | 5C7B54 | covered (declared, hooked) | game/roles/settlers/CMushroomFarmerRole.hpp | 6 |
 | CNet_Event | 603F70 | not declared |  | 0 |
 | CNetInputProcessor | 5D7B6C | not declared |  | 0 |
@@ -185,7 +185,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CPersistence | 5C2224 | declared only | game/CPersistence.hpp | 0 |
 | CPile | 5C3A80 | covered (declared, hooked) | game/objects/CPile.hpp | 11 |
 | CPioneerRole | 5C7CB0 | covered (declared, hooked) | game/roles/settlers/CPioneerRole.hpp | 6 |
-| CPlant | 5C2A5C | covered (declared, hooked) | game/objects/CPlant.hpp | 2 |
+| CPlant | 5C2A5C | covered (declared, hooked) | game/objects/CPlant.hpp | 3 |
 | CPlayerGameData | 5E8D18 | covered (declared, hooked) | game/CPlayerGameData.hpp | 2 |
 | CPlayerInfo | 5E8D0C | covered (declared, hooked) | game/info/CPlayerInfo.hpp | 2 |
 | CPlayerManager | 5E8D00 | not declared |  | 0 |
@@ -286,7 +286,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CTradingBuildingRole | 5C639C | covered (declared, hooked) | game/roles/buildings/CTradingBuildingRole.hpp | 5 |
 | CTransportpriorityInfo | 5D7480 | covered (declared, hooked) | game/info/CTransportpriorityInfo.hpp | 2 |
 | CTransportShip | 5CA698 | covered (declared, hooked) | game/objects/CTransportShip.hpp | 16 |
-| CTree | 5C2E44 | covered (declared, hooked) | game/objects/CTree.hpp | 3 |
+| CTree | 5C2E44 | covered (declared, hooked) | game/objects/CTree.hpp | 4 |
 | CTrojanCatapult | 5CA150 | not declared |  | 0 |
 | CTrojanWarShip | 5CB628 | not declared |  | 0 |
 | CTutorial | 5D7FBC | not declared |  | 0 |
