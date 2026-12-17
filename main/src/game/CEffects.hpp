@@ -67,6 +67,11 @@ public:
        returns 0 otherwise (and for index 0 or >= 0x1000) */
     uint8_t TakeEntryFlag18(uint32_t index);
 
+    /* 0x4A3EE0 (thiscall, no arguments, ret; the name is a guess): walks (s * s + 31) / 32 grid cells from the cursor at +0x441B0
+       (x low word, y high word; s = Landscape::Size). Entries in a visited cell's chain whose time (this +0x20 minus +8) is at or
+       past their span (+0xC) are unlinked and freed. The cursor is stored at the end as (y << 16) + x */
+    void SweepCellsFromCursor();
+
     /* 0x4A3690 (thiscall, no arguments, ret): resets the free-list head (+0x4226) and the two dwords at +0x441B0 and +0x441B4,
        then sweeps indices 2..0xFFF: expired entries (tick minus +8 reaches +0xC) are unlinked, and every free entry is cleared
        and chained after the previous one through +0x38 and +0x3A */
@@ -219,6 +224,7 @@ void CC_THISCALL S4R_CEffects_SetEntryPair20(CEffects *self, uint32_t index, int
 void CC_THISCALL S4R_CEffects_RefillFromPartner(CEffects *self, uint32_t index);
 uint8_t CC_THISCALL S4R_CEffects_TakeEntryFlag18(CEffects *self, uint32_t index);
 void CC_THISCALL S4R_CEffects_SweepEntries(CEffects *self);
+void CC_THISCALL S4R_CEffects_SweepCellsFromCursor(CEffects *self);
 void CC_THISCALL S4R_CEffects_ReleaseMember(CEffects *self);
 void CC_THISCALL S4R_CEffects_FreeEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_ReleaseEntry(CEffects *self, int32_t index);

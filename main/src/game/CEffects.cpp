@@ -5,6 +5,7 @@
 
 #include "s4.h"
 #include "game/CEffects.hpp"
+#include "game/map/Landscape.hpp"
 #include "engine/IGfxEngine.hpp"
 #include "resources/CGfxManager.hpp"
 #include "resources/CSoundManager.hpp"
@@ -416,6 +417,50 @@ int32_t CC_THISCALL S4R_CEffects_FillFreeHeadSpan(CEffects *self, uint32_t arg1,
     const int32_t result = self->FillFreeHeadSpan(arg1, arg2, arg3, arg4, arg5, arg6);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x4A3EE0 (thiscall, no arguments, ret; the name is a guess): walks the grid cells from the cursor (the dword at +0x441B0: x in
+   the low word, y in the high word). With s the map size (Landscape::Size) the walk takes (s * s + 31) / 32 steps. Each step
+   visits the cell (x, y) of the grid (word table +0x20B0, index y * 64 + x): x is advanced after the visit, and wraps to 0 when it
+   reaches s with y advancing (y wraps to 0 at s). Each entry in the cell's chain (through +0x3A) whose time (the dword at +0x20 of
+   this, minus the dword at entry + 8) is at or past its span (+0xC) is unlinked and freed (FreeEntry); the others stay. The cursor
+   is stored at the end as (y << 16) + x. */
+void CEffects::SweepCellsFromCursor()
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    const int32_t size = game::map::Landscape::Get().Size();
+    const uint32_t tick = *reinterpret_cast<const uint32_t *>(base + 0x20);
+    const uint32_t cursor = *reinterpret_cast<const uint32_t *>(base + 0x441B0);
+    int32_t x = static_cast<int32_t>(cursor & 0xFFFF);
+    int32_t y = static_cast<int32_t>(cursor) >> 16;
+    const int32_t steps = (size * size + 31) / 32;
+    for (int32_t step = 0; step < steps; ++step) {
+        if (x >= size) {
+            x = 0;
+            ++y;
+        }
+        if (y >= size)
+            y = 0;
+        uint32_t head = *reinterpret_cast<const uint16_t *>(base + 0x20B0 + (static_cast<uintptr_t>(y) * 64 + static_cast<uintptr_t>(x)) * 2);
+        while (head != 0) {
+            uint8_t *const entry = base + 0x41B0 + static_cast<uintptr_t>(head) * 60;
+            const uint32_t next = *reinterpret_cast<const uint16_t *>(entry + 0x3A);
+            const int32_t elapsed = static_cast<int32_t>(tick - *reinterpret_cast<const uint32_t *>(entry + 8));
+            if (elapsed >= *reinterpret_cast<const int32_t *>(entry + 0xC)) {
+                UnlinkEntry(static_cast<int32_t>(head));
+                FreeEntry(static_cast<int32_t>(head));
+            }
+            head = next;
+        }
+        ++x;
+    }
+    *reinterpret_cast<uint32_t *>(base + 0x441B0) = (static_cast<uint32_t>(y) << 16) + static_cast<uint32_t>(x);
+}
+
+void CC_THISCALL S4R_CEffects_SweepCellsFromCursor(CEffects *self)
+{
+    self->SweepCellsFromCursor();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x4A2DB0 (thiscall, one argument, ret 4): see the header for the fields */
