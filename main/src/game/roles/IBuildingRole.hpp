@@ -64,6 +64,10 @@ public:
        0x5C4244; with bit 0 of the flags the block is freed (0x5AFEF6, cdecl). Returns the object. */
     IBuildingRole *ScalarDeleting(unsigned flags);
 
+    /* 0x41E7C0 (thiscall, no arguments; ret 0): the constructor body of the interface. It stores the vptr 0x5C4244 at +0x00 and nothing
+       else; the building roles' constructors call it first (the caller at 0x41E7A3). */
+    void SetVtableOnly();
+
     /* 0x429070 (thiscall, one argument: the stream; ret 4): virtual slot 1, the debug dump of the role's fields to the stream */
     void Dump(msvc6::OStream &stream);
 
@@ -154,6 +158,7 @@ static_assert(sizeof(IBuildingRole::Job) == 0x08, "Job is 8 bytes");
 
 /* the hook entries (thiscall; the argument lists as the original's stack cleanup) */
 game::roles::IBuildingRole *CC_THISCALL S4R_IBuildingRole_ScalarDeleting(game::roles::IBuildingRole *self, unsigned flags);
+void CC_THISCALL S4R_IBuildingRole_SetVtableOnly(game::roles::IBuildingRole *self);
 void CC_THISCALL S4R_IBuildingRole_Dump(game::roles::IBuildingRole *self, void *stream);
 void CC_THISCALL S4R_IBuildingRole_BaseStep(game::roles::IBuildingRole *self, game::simulation::CBuilding *building);
 void CC_THISCALL S4R_IBuildingRole_Init(game::roles::IBuildingRole *self, int unused);

@@ -349,6 +349,18 @@ CC_THISCALL game::roles::IBuildingRole *S4R_IBuildingRole_ScalarDeleting(game::r
     return r;
 }
 
+/* 0x41E7C0 (thiscall, no arguments; ret 0): the constructor body of the interface, which stores the vptr only */
+void game::roles::IBuildingRole::SetVtableOnly()
+{
+    vtable = reinterpret_cast<void *>(game::roles::IBuildingRole::kVtable);
+}
+
+CC_THISCALL void S4R_IBuildingRole_SetVtableOnly(game::roles::IBuildingRole *self)
+{
+    self->SetVtableOnly();
+    S4R_NO_TAIL_JUMP();
+}
+
 CC_THISCALL void S4R_IBuildingRole_Dump(game::roles::IBuildingRole *self, void *stream)
 {
     self->Dump(*(msvc6::OStream *)stream);

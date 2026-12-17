@@ -2832,6 +2832,8 @@ static const hooks::Hook kHooks[] = {
     {0x0041CF80, {0xC2, 0x08, 0x00, 0x90, 0x90}, (void *)S4R_IBuildingRole_NoOpSlot18, "IBuildingRole::NoOpSlot18"},
     {0x0041CF90, {0x8B, 0x54, 0x24, 0x04, 0x8B}, (void *)S4R_IBuildingRole_ForwardSlot18, "IBuildingRole::ForwardSlot18"},
     {0x0041CFB0, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_IBuildingRole_ScalarDeleting, "IBuildingRole::ScalarDeleting"},
+    {0x0041E7C0, {0xC7, 0x01, 0x44, 0x42, 0x5C}, (void *)S4R_IBuildingRole_SetVtableOnly, "IBuildingRole::SetVtableOnly (0x41E7C0; stores the interface vptr)"},
+    {0x004723C0, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEntityEvent_DeletingDestructor, "CEntityEvent::DeletingDestructor (0x4723C0; scalar deleting destructor)"},
     {0x00429070, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_IBuildingRole_Dump, "IBuildingRole::Dump"},
     {0x004297D0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_IBuildingRole_ScaledCount, "IBuildingRole::ScaledCount"},
     {0x00429E00, {0xA1, 0xC0, 0x26, 0xA3, 0x00}, (void *)S4R_IBuildingRole_BaseStep, "IBuildingRole::BaseStep"},
