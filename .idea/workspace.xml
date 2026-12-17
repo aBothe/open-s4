@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="BackendCodeEditorMiscSettings">
+    <option name="/Default/Environment/Hierarchy/GeneratedFilesCacheKey/Timestamp/@EntryValue" value="4" type="long" />
+    <option name="/Default/Housekeeping/FeatureSuggestion/FeatureSuggestionManager/DisabledSuggesters/=SwitchToGoToActionSuggester/@EntryIndexedValue" value="true" type="bool" />
+  </component>
+  <component name="CMakeProjectFlavorService">
+    <option name="flavorId" value="CMakePlainProjectFlavor" />
+  </component>
+  <component name="CMakeSettings">
+    <configurations>
+      <configuration PROFILE_NAME="zig-debug" ENABLED="true" CONFIG_NAME="Debug" FROM_PRESET="zig-debug" />
+      <configuration PROFILE_NAME="Debug" ENABLED="true" CONFIG_NAME="Debug" />
+    </configurations>
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="e1aca0a1-6a84-4c71-a1fc-92a48813bab7" name="Changes" comment="add .idea" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ClangdSettings">
+    <option name="formatViaClangd" value="false" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="HighlightingSettingsPerFile">
+    <setting file="file://$PROJECT_DIR$/main/src/game/CEffects.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/main/src/game/map/CTiling.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://A:/gog-games/Settlers 4 Gold/Exe/decomp/rebuild/main/src/CInputProcessor.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://A:/gog-games/Settlers 4 Gold/Exe/decomp/rebuild/main/src/CInputProcessor.hpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://A:/gog-games/Settlers 4 Gold/Exe/decomp/rebuild/main/src/dllmain.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://A:/gog-games/Settlers 4 Gold/Exe/decomp/rebuild/main/src/game/CEffects.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://A:/gog-games/Settlers 4 Gold/Exe/decomp/rebuild/main/src/game/CEffects.hpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://A:/gog-games/Settlers 4 Gold/Exe/decomp/rebuild/main/src/game/CMapObjectMgr_Kill.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://A:/gog-games/Settlers 4 Gold/Exe/decomp/rebuild/main/src/game/map/CTiling.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://A:/gog-games/Settlers 4 Gold/Exe/decomp/rebuild/main/src/game/map/CTiling.hpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://A:/gog-games/Settlers 4 Gold/Exe/decomp/rebuild/main/src/game/map/CTilingBlock.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://A:/gog-games/Settlers 4 Gold/Exe/decomp/rebuild/main/src/game/map/CTilingBlock.hpp" root0="SKIP_HIGHLIGHTING" />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0002746724816134" />
+      <entry key="MS500" value="1.1939834252265227" />
+      <entry key="S2" value="1.7459014308511351" />
+      <entry key="S5" value="2.801230979969061" />
+      <entry key="S10" value="4.098122004772414" />
+      <entry key="S30" value="5.760513613670297" />
+      <entry key="S60" value="6.337838171563894" />
+      <entry key="M2" value="6.657556382171573" />
+      <entry key="M5" value="6.860192167993139" />
+      <entry key="M10" value="6.929615464631442" />
+      <entry key="M15" value="6.952969503554097" />
+      <entry key="M30" value="6.976430847213524" />
+      <entry key="H1" value="6.988201915848263" />
+      <entry key="H2" value="6.994097577024127" />
+      <entry key="H4" value="6.997047942791501" />
+      <entry key="D1" value="6.999507872961975" />
+      <entry key="W1" value="6.999929693259246" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.9595257827682664" />
+      <entry key="MS500" value="1.1838268298910204" />
+      <entry key="S2" value="1.7415323494273478" />
+      <entry key="S5" value="2.7956163168791166" />
+      <entry key="S10" value="4.092394669377599" />
+      <entry key="S30" value="5.757259663507342" />
+      <entry key="S60" value="6.33596990282594" />
+      <entry key="M2" value="6.65655476455424" />
+      <entry key="M5" value="6.859774322084922" />
+      <entry key="M10" value="6.929403587759489" />
+      <entry key="M15" value="6.952827589259947" />
+      <entry key="M30" value="6.9763595568743755" />
+      <entry key="H1" value="6.988166187066417" />
+      <entry key="H2" value="6.994079691690739" />
+      <entry key="H4" value="6.997038994884257" />
+      <entry key="D1" value="6.99950638091583" />
+      <entry key="W1" value="6.999929480091955" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 5,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3Naw6KDKAaj8XMFEYfc32txbBU0" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "CidrDebugProfileConversion": "true",
+    "CidrDebugProfileConversion262": "true",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.RadMigrateCodeStyle": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "cf.first.check.clang-format": "false",
+    "cidr.known.project.marker": "true",
+    "git-widget-placeholder": "main",
+    "ignore.virus.scanning.warn.message": "true",
+    "last_opened_file_path": "A:/gog-games/Settlers 4 Gold/Exe/decomp/rebuild",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
+    "settings.editor.selected.configurable": "preferences.lookFeel"
+  }
+}]]></component>
+  <component name="SelectedDebugProfileService">{
+  &quot;modificationCount&quot;: 1
+}</component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="e1aca0a1-6a84-4c71-a1fc-92a48813bab7" name="Changes" comment="" />
+      <created>1797498316413</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1797498316413</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="update default goal" />
+    <MESSAGE value="add .idea" />
+    <option name="LAST_COMMIT_MESSAGE" value="add .idea" />
+  </component>
+</project>
