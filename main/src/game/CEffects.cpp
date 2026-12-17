@@ -434,6 +434,46 @@ void CC_FASTCALL S4R_CEffects_Entry_FillImageFrame(CEffects::Entry *self, void *
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4A2DF0 (thiscall, four stack arguments, ret 0x10): fills the entry from the source entry for the resource id (the first
+   argument): +1 the id's low byte, +2 and +3 zero, +4 the source's byte +4 when the flag (the fourth argument's bit 0) is set,
+   else 1, +5 zero, +6 the frame count of GfxResourceFrames for the id (0 becomes 1), +7 zero, +8 and +0xC copied from the
+   source, +0x18 zero, +0x20 and +0x24 zero, +0x30 the second argument (the index); the kind byte (+0) becomes 0xB, +0x34 takes
+   the dword at 0x65009C (no symbol yet), and CopyFrom (0x4A2DB0) then copies the source's +0x10 and +0x14. */
+namespace {
+const uint32_t kEffectsFillStampAddr = 0x0065009Cu; /* dword stored at +0x34 by Entry::FillFromSource; no symbol yet */
+}
+
+void CEffects::Entry::FillFromSource(uint32_t id, uint32_t index, const Entry *src, uint32_t flag)
+{
+    uint8_t *const e = reinterpret_cast<uint8_t *>(this);
+    const uint8_t *const s = reinterpret_cast<const uint8_t *>(src);
+    e[1] = static_cast<uint8_t>(id);
+    e[2] = 0;
+    e[3] = 0;
+    e[4] = (flag & 1) != 0 ? s[4] : 1;
+    e[5] = 0;
+    uint32_t frames = S4R_GfxResourceFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), id) & 0xFF;
+    if (frames == 0)
+        frames = 1;
+    e[6] = static_cast<uint8_t>(frames);
+    e[7] = 0;
+    *reinterpret_cast<uint32_t *>(e + 8) = *reinterpret_cast<const uint32_t *>(s + 8);
+    *reinterpret_cast<uint32_t *>(e + 0xC) = *reinterpret_cast<const uint32_t *>(s + 0xC);
+    e[0x18] = 0;
+    *reinterpret_cast<uint32_t *>(e + 0x20) = 0;
+    *reinterpret_cast<uint32_t *>(e + 0x24) = 0;
+    *reinterpret_cast<uint32_t *>(e + 0x30) = index;
+    e[0] = 0xB;
+    *reinterpret_cast<uint32_t *>(e + 0x34) = *reinterpret_cast<const uint32_t *>(kEffectsFillStampAddr);
+    CopyFrom(src);
+}
+
+void CC_THISCALL S4R_CEffects_Entry_FillFromSource(CEffects::Entry *self, uint32_t id, uint32_t index, const CEffects::Entry *src, uint32_t flag)
+{
+    self->FillFromSource(id, index, src, flag);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x4A2650 (thiscall, six arguments, ret 0x18): see the header for the entry fields */
 void CEffects::Entry::Fill(int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6)
 {
