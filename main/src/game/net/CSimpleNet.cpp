@@ -184,3 +184,17 @@ uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword19C(CSimpleNet *self)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+void *CSimpleNet::StoreAddressAndConvert(uint32_t address)
+{
+    *reinterpret_cast<uint32_t *>(0x00A31C24) = address;
+    return reinterpret_cast<void *(CC_STDCALL *)(uint32_t)>(*reinterpret_cast<void *const *>(0x00A31C1C))(address);
+}
+
+/* self (ecx) is not used by the original; the stack argument is the address */
+void *CC_THISCALL S4R_CSimpleNet_StoreAddressAndConvert(void *self, uint32_t address)
+{
+    void *const result = CSimpleNet::StoreAddressAndConvert(address);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

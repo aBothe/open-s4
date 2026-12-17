@@ -50,6 +50,11 @@ public:
     /* The shared block at p: the byte before p counts the holders, 0 or 0xFF frees the block (at p-1), otherwise it is
      * decremented. */
     static void ReleaseShared(uint8_t *p);
+
+    /* Vtable slot 11 at 0x580590 (thiscall, one stack argument, ret 4; the object is not used): stores the argument
+     * at 0xA31C24, then returns the result of the Winsock conversion pointer at 0xA31C1C (inet_ntoa) called with the
+     * argument (stdcall, one argument; eax is passed out). The name is a guess from the Winsock call. */
+    static void *StoreAddressAndConvert(uint32_t address);
 };
 }
 
@@ -59,5 +64,6 @@ uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword10(game::net::CSimpleNet *self); 
 uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword17C(game::net::CSimpleNet *self); /* 0x57ED70 */
 uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword19C(game::net::CSimpleNet *self); /* 0x57ED80 */
 uint8_t CC_THISCALL S4R_CSimpleNet_ReturnByteCC(game::net::CSimpleNet *self); /* 0x57EC10 */
+void *CC_THISCALL S4R_CSimpleNet_StoreAddressAndConvert(void *self, uint32_t address); /* 0x580590; self is unused */
 
 #endif
