@@ -203,7 +203,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CRomanCatapult | 5C9E44 | not declared |  | 0 |
 | CRomanWarShip | 5CB334 | not declared |  | 0 |
 | CS4ErrorException | 5DC0F0 | not declared |  | 0 |
-| CS4InvalidMapException | 5C1B88 | not declared |  | 0 |
+| CS4InvalidMapException | 5C1B88 | covered (declared, hooked) | CS4InvalidMapException.hpp | 1 |
 | CS4MemChunk | 5C1E90 | not declared |  | 0 |
 | CSaboteurRole | 5C7F68 | covered (declared, hooked) | game/roles/settlers/CSaboteurRole.hpp | 5 |
 | CScriptManager | 5D6724 | covered (declared, hooked) | game/script/CScriptManager.hpp | 3 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 270, declared only 1, not declared 67, of 338 distinct names.
+Totals: covered 271, declared only 1, not declared 66, of 338 distinct names.
