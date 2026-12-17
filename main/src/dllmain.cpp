@@ -112,6 +112,7 @@
 #include "addons/CMissionCD3.hpp"
 #include "addons/CRegistry.hpp"
 #include "config/CConfigVar.hpp"
+#include "config/CConfigVarArray.hpp"
 #include "game/objects/CDecoObject.hpp"
 #include "game/objects/CTree.hpp"
 #include "game/objects/CPlant.hpp"
@@ -565,6 +566,10 @@ static const hooks::Hook kHooks[] = {
     {0x00589300, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_MsvcString_ReleaseShared, "BasicString<char>::ReleaseShared (0x589300; std::string release copy)"},
     {0x00594380, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_MsvcString_ReleaseShared, "BasicString<char>::ReleaseShared (0x594380; std::string release copy)"},
     {0x00599E60, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_MsvcString_ReleaseShared, "BasicString<char>::ReleaseShared (0x599E60; std::string release copy)"},
+    {0x00599300, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_CConfigVarArray_DestructBody, "config::CConfigVarArray::DestructBody (guess; 0x599300; vtable 0x604F34)"},
+    {0x005992E0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CConfigVarArray_DeletingDestructor, "config::CConfigVarArray::DeletingDestructor (guess; 0x5992E0; slot 9)"},
+    {0x00599BA0, {0x8B, 0x41, 0x08, 0xC3, 0x90}, (void *)S4R_CConfigVarArray_Buffer, "config::CConfigVarArray::Buffer (guess; slot 3; 0x599BA0)"},
+    {0x00599B90, {0x8B, 0x41, 0x08, 0xC3, 0x90}, (void *)S4R_CConfigVarArray_Buffer, "config::CConfigVarArray::Buffer (guess; slot 4; 0x599B90)"},
     {0x00579620, {0x8B, 0x41, 0x14, 0x85, 0xC0}, (void *)S4R_CGameHost_SetStacksOnce, "CGameHost::SetStacksOnce", true},
     {0x004D56C0, {0x51, 0xA0, 0x10, 0x8E, 0x7B}, (void *)S4R_GetManualPath, "GetManualPath"},
     {0x004D5800, {0x51, 0xA0, 0x50, 0x8E, 0x7B}, (void *)S4R_GetTipsPath, "GetTipsPath", true},
