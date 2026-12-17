@@ -54,6 +54,9 @@ public:
 
     /* 0x523170 (thiscall, one argument; ret 4; virtual slot 18): returns the constant 0 */
     int32_t ReturnZero(int32_t unused);
+
+    /* 0x522F10 (virtual slot 13; no arguments): the global at 0x9A4138 minus the global at 0x9A40FC */
+    int32_t ReturnGlobalDifference();
 };
 
 } /* namespace game::map */
@@ -63,5 +66,6 @@ int32_t CC_THISCALL S4R_CTiling_ClampedTable849D34(game::map::CTiling *self, int
 int32_t CC_THISCALL S4R_CTiling_NegativeOrZeroTable8F3E0C(game::map::CTiling *self, int32_t index);
 int32_t CC_THISCALL S4R_CTiling_ReturnGlobal9A40FC(game::map::CTiling *self);
 int32_t CC_THISCALL S4R_CTiling_ReturnZero(game::map::CTiling *self, int32_t unused);
+int32_t CC_THISCALL S4R_CTiling_ReturnGlobalDifference(game::map::CTiling *self);
 
 #endif

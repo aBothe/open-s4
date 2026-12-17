@@ -153,3 +153,18 @@ CC_THISCALL void S4R_CManakopterHallRole_NoOp23(game::roles::buildings::CManakop
     self->NoOp23(a, b);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x4317E0 (thiscall, two arguments, unused; ret 8): virtual slot 19, returns false (xor al, al) */
+bool game::roles::buildings::CManakopterHallRole::ReturnFalse19(int a, int b)
+{
+    (void)a;
+    (void)b;
+    return false;
+}
+
+uint8_t CC_THISCALL S4R_CManakopterHallRole_ReturnFalse19(game::roles::buildings::CManakopterHallRole *self, int a, int b)
+{
+    const uint8_t result = self->ReturnFalse19(a, b);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

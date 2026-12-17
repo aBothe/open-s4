@@ -68,3 +68,16 @@ int32_t CC_THISCALL S4R_CTiling_ReturnZero(game::map::CTiling *self, int32_t unu
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x522F10 (virtual slot 13; no arguments): the global at 0x9A4138 minus the global at 0x9A40FC */
+int32_t game::map::CTiling::ReturnGlobalDifference()
+{
+    return GAME_VAR(int32_t, 0x009A4138) - GAME_VAR(int32_t, 0x009A40FC);
+}
+
+int32_t CC_THISCALL S4R_CTiling_ReturnGlobalDifference(game::map::CTiling *self)
+{
+    const int32_t result = self->ReturnGlobalDifference();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
