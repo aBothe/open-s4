@@ -1,6 +1,7 @@
 /* game/CGroupMgr.cpp - the indexing slots 3 and 4 of CGroupMgr (0x474650, 0x474680), see game/CGroupMgr.hpp */
 #include "s4.h"
 #include "game/CGroupMgr.hpp"
+#include "io/stream/CMemStream.hpp"
 
 /* the entries are 204 bytes (0xCC) apart from +0x68 */
 int32_t CGroupMgr::ValueAt68(uint32_t a, uint32_t b)
@@ -42,6 +43,53 @@ void CGroupMgr::DrainEntry(uint32_t a, uint32_t b)
         if (*count <= 0)
             break;
     }
+}
+
+void CGroupMgr::Load(CGroupMgr *group, io::stream::CMemStream *ar)
+{
+    typedef void(CC_THISCALL * ClearFn)(void *);
+    reinterpret_cast<ClearFn>(VFUNC(group, 2))(group);
+    ar->ReadDwordExpect(0x3257F159);
+    ar->ReadIndex(1, 1);
+    ar->ReadIndex(10, 10);
+    ar->ReadIndex(100, 100);
+    uint8_t *base = reinterpret_cast<uint8_t *>(group);
+    for (uint32_t g = 0; g < 9; ++g) {
+        for (uint32_t i = 0; i < 11; ++i) {
+            uint32_t idx = EntryIndex(g, i);
+            base[4 + idx] = static_cast<uint8_t>(ar->ReadIndex(0, 0xFF));
+            uint8_t *entry = base + 0x68 + idx * 0xCC;
+            int32_t *count = reinterpret_cast<int32_t *>(entry);
+            uint32_t words = ar->ReadIndex(0, 0x64);
+            for (uint32_t k = 0; k < words; ++k) {
+                uint16_t word = static_cast<uint16_t>(ar->ReadIndex(0, 0xFFFF));
+                *reinterpret_cast<uint16_t *>(entry + 4 + 2 * *count) = word;
+                *count += 1;
+            }
+        }
+    }
+    ar->ReadDwordExpect(0x3257F151);
+}
+
+void CGroupMgr::Save(CGroupMgr *group, io::stream::CMemStream *ar)
+{
+    ar->WriteTag(0x3257F159);
+    ar->WriteDword(1);
+    ar->WriteDword(10);
+    ar->WriteDword(100);
+    uint8_t *base = reinterpret_cast<uint8_t *>(group);
+    for (uint32_t g = 0; g < 9; ++g) {
+        for (uint32_t i = 0; i < 11; ++i) {
+            uint32_t idx = EntryIndex(g, i);
+            ar->WriteDword(base[4 + idx]);
+            uint8_t *entry = base + 0x68 + idx * 0xCC;
+            int32_t count = *reinterpret_cast<int32_t *>(entry);
+            ar->WriteDword(static_cast<uint32_t>(count));
+            for (int32_t k = 0; k < count; ++k)
+                ar->WriteDword(*reinterpret_cast<uint16_t *>(entry + 4 + 2 * k));
+        }
+    }
+    ar->WriteTag(0x3257F151);
 }
 
 bool CGroupMgr::AddWord(uint32_t group, uint32_t index, uint32_t kind)
@@ -218,4 +266,16 @@ bool CC_THISCALL S4R_CGroupMgr_AddWord(CGroupMgr *self, uint32_t group, uint32_t
     bool added = self->AddWord(group, index, kind);
     S4R_NO_TAIL_JUMP();
     return added;
+}
+
+void CC_STDCALL S4R_CGroupMgr_Load(CGroupMgr *group, io::stream::CMemStream *ar)
+{
+    CGroupMgr::Load(group, ar);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_STDCALL S4R_CGroupMgr_Save(CGroupMgr *group, io::stream::CMemStream *ar)
+{
+    CGroupMgr::Save(group, ar);
+    S4R_NO_TAIL_JUMP();
 }

@@ -1400,6 +1400,8 @@ static const hooks::Hook kHooks[] = {
     {0x00450460, {0x56, 0x8B, 0xF1, 0x57, 0x8B}, (void *)S4R_CHunterRole_Release, "CHunterRole::Release"},
     {0x0040D8A0, {0xA1, 0x24, 0xC7, 0x62, 0x00}, (void *)S4R_CEntityEvent_ReturnGlobal62C724, "CEntityEvent::ReturnGlobal62C724 (slot 0; 0x40D8A0; reads the global 0x62C724)"},
     {0x00474610, {0x8B, 0xD1, 0x57, 0xB9, 0x18}, (void *)S4R_CGroupMgr_ClearEntries, "CGroupMgr::ClearEntries (vtable slot 2; 0x474610)"},
+    {0x00474E90, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CGroupMgr_Load, "CGroupMgr::Load (vtable slot 0; 0x474E90)"},
+    {0x00474F60, {0x51, 0x53, 0x55, 0x56, 0x8B}, (void *)S4R_CGroupMgr_Save, "CGroupMgr::Save (vtable slot 1; 0x474F60)"},
     {0x004746B0, {0x51, 0x8B, 0x44, 0x24, 0x10}, (void *)S4R_CGroupMgr_AddWord, "CGroupMgr::AddWord (vtable slot 5; 0x4746B0)"},
     {0x004747E0, {0x51, 0x53, 0x55, 0x8B, 0x6C}, (void *)S4R_CGroupMgr_RemoveWord, "CGroupMgr::RemoveWord (vtable slot 6; 0x4747E0)"},
     {0x00474900, {0x51, 0x8B, 0x44, 0x24, 0x08}, (void *)S4R_CGroupMgr_ProcessTable, "CGroupMgr::ProcessTable (vtable slot 7; 0x474900)"},
