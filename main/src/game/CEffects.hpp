@@ -90,6 +90,10 @@ public:
            below 0x400 */
         void CopyFrom(const Entry *src);
 
+        /* 0x4A2990 (fastcall: the entry in ecx, the output object in edx, one stack argument, ret 4): see the .cpp for the
+           GfxGetResourceImage call and the output fields */
+        void FillImageFrame(void *out, uint32_t arg) const;
+
         /* 0x4A2160 (thiscall, seven arguments, ret 0x1C): fills the entry for a resource id: the frame count from
            GfxResourceFrames (0x586810, the graphics object at 0xA32A1C; at least 1), the tick plus the fifth argument, the
            frame override (the sixth argument if positive, else the count) and the screen offsets of (x, y). The seventh
@@ -204,6 +208,7 @@ void CC_THISCALL S4R_CEffects_FreeEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_ReleaseEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_Entry_Fill(CEffects::Entry *self, int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6);
 void CC_THISCALL S4R_CEffects_Entry_CopyFrom(CEffects::Entry *self, const CEffects::Entry *src);
+void CC_FASTCALL S4R_CEffects_Entry_FillImageFrame(CEffects::Entry *self, void *out, uint32_t arg);
 void CC_THISCALL S4R_CEffects_Entry_FillResource(CEffects::Entry *self, int32_t resource, uint8_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, uint8_t flag);
 void CC_THISCALL S4R_CEffects_Entry_FillSettler(CEffects::Entry *self, int32_t job, uint8_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset);
 void CC_THISCALL S4R_CEffects_Entry_FillMove(CEffects::Entry *self, uint32_t from, uint32_t to, int32_t tickOffset);

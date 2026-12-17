@@ -377,6 +377,28 @@ void CC_THISCALL S4R_CEffects_Entry_CopyFrom(CEffects::Entry *self, const CEffec
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4A2990 (fastcall: the entry in ecx, the output object in edx, one stack argument, ret 4): the remainder of the argument
+   divided by the entry's byte +6 is the frame of GfxGetResourceImage (0x586770; the manager at 0xA32A1C; the entry's byte +1 is
+   the resource id; direction 0) into the output. Then the output's byte +0x2C8 is 0x80 and its dwords +0x2B8 and +0x2BC are the
+   entry's +0x18 and +0x1C. */
+void CEffects::Entry::FillImageFrame(void *out, uint32_t arg) const
+{
+    const uint8_t *const e = reinterpret_cast<const uint8_t *>(this);
+    uint8_t *const o = reinterpret_cast<uint8_t *>(out);
+    const uint32_t frame = arg % e[6];
+    S4R_GfxGetResourceImage(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)),
+        reinterpret_cast<uintptr_t *>(out), e[1], 0, frame);
+    o[0x2C8] = 0x80;
+    *reinterpret_cast<int32_t *>(o + 0x2B8) = *reinterpret_cast<const int32_t *>(e + 0x18);
+    *reinterpret_cast<int32_t *>(o + 0x2BC) = *reinterpret_cast<const int32_t *>(e + 0x1C);
+}
+
+void CC_FASTCALL S4R_CEffects_Entry_FillImageFrame(CEffects::Entry *self, void *out, uint32_t arg)
+{
+    self->FillImageFrame(out, arg);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x4A2650 (thiscall, six arguments, ret 0x18): see the header for the entry fields */
 void CEffects::Entry::Fill(int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6)
 {
