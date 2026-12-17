@@ -21,6 +21,9 @@
  *   wantsFlipChain      a9 with a10 (offscreen path): video memory flip chain with BACKBUFFERCOUNT (caps 0x4018, flags 0x1027)
  * Rebuild difference: when useVideoMemory is 0 the rebuild asks for video memory first and, if CreateSurface fails,
  * creates the surface in system memory as the original does (kVideoFirst is false, so this is off).
+ * Rebuild difference: the offscreen 2D surfaces of the sizes in IsKeyedSourceSize are created in system memory even when
+ * the engine asks for video memory (the frame drops from about 350 ms to 80 ms of blit time). The sizes come from the
+ * Romans 1 timing log of the ddraw shim; see README.md "Known issue: slow frames in a mission".
  */
 #include "s4.h"
 #include "engine/gfxengine/GfxEngineGlobals.hpp"
@@ -53,6 +56,18 @@ static const bool kVideoFirst = false; /* tested: video memory for the system-me
 static long CallCreateSurface(void *ddObj, void **out)
 {
     return ((long (CC_STDCALL *)(void *, void *, void **, void *))VFUNC(ddObj, 6))(ddObj, ddsd, out, NULL);
+}
+
+/* Rebuild difference: the 2D offscreen surfaces of these sizes are created in system memory although the engine asks for
+ * video memory. They are the sources of the color-keyed blits into the back buffer, which took about 350 ms per frame from
+ * video memory (Romans 1 timing log); from system memory the frame takes about 80 ms and the picture looks the same.
+ * The rule matches by size, not by surface. 800x600 and 32x32 were tested too and are not listed: the frame time did not change. */
+static bool IsKeyedSourceSize(unsigned w, unsigned h)
+{
+    static const unsigned kSizes[][2] = { {400, 400}, {210, 168}, {210, 256}, {210, 40}, {281, 210}, {1071, 98}, {240, 160} };
+    for (unsigned i = 0; i < sizeof(kSizes) / sizeof(kSizes[0]); i++)
+        if (kSizes[i][0] == w && kSizes[i][1] == h) return true;
+    return false;
 }
 
 /* 0x18C04450 (rebuilt): the surface creation; the entry of the engine's table at 0x18C331EC */
@@ -125,6 +140,9 @@ static long CC_THISCALL S4R_GfxCreateSurface(void *self, void *ddObj, unsigned w
         }
     }
 
+    /* rebuild difference (see IsKeyedSourceSize): these 2D offscreen surfaces go to system memory */
+    if (!isPrimary && !(ddsCaps & kDdscaps3DDevice) && !(ddsCaps & kDdscapsFlip) && IsKeyedSourceSize(width, height))
+        ddsCaps = (ddsCaps & ~(uint32_t)kDdscapsVideoMemory) | kDdscapsSystemMemory;
     void **out = (void **)((unsigned char *)self + 4); /* the engine stores the surface at this+4 */
     long hr = CallCreateSurface(ddObj, out);
     if (hr != 0 && kVideoFirst && useVideoMemory == 0 && (ddsCaps & kDdscapsVideoMemory)) {
