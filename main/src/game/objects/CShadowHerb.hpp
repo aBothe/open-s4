@@ -21,6 +21,9 @@ public:
 
     /* 0x4125F0 (thiscall, one argument; ret 4; virtual slot 6): returns the constant 1 */
     int32_t ReturnOne(int32_t unused);
+
+    /* 0x412600 (thiscall, one argument, unused; ret 4; virtual slot 28): returns the word at +0x0C (the decorative object's word, see CDecoObject::LookupWord0C), zero-extended */
+    uint16_t ReturnWord0C(int32_t unused);
     /* 0x4121E0 (thiscall, no arguments; ret 0): sets the vtable to CShadowHerb's and runs the decorative interface's destructor */
     void Destruct();
 };
@@ -31,6 +34,7 @@ public:
 int CC_THISCALL S4R_CShadowHerb_ClassWord(game::simulation::CShadowHerb *self);
 game::simulation::CShadowHerb *CC_THISCALL S4R_CShadowHerb_ScalarDeleting(game::simulation::CShadowHerb *self, unsigned flags);
 int32_t CC_THISCALL S4R_CShadowHerb_ReturnOne(game::simulation::CShadowHerb *self, int32_t unused);
+int32_t CC_THISCALL S4R_CShadowHerb_ReturnWord0C(game::simulation::CShadowHerb *self, int32_t unused);
 void CC_THISCALL S4R_CShadowHerb_Destruct(game::simulation::CShadowHerb *self);
 
 #endif

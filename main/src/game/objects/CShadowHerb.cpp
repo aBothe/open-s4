@@ -53,3 +53,17 @@ int32_t CC_THISCALL S4R_CShadowHerb_ReturnOne(game::simulation::CShadowHerb *sel
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x412600 (thiscall, one argument, unused; ret 4; virtual slot 28): the word at +0x0C, zero-extended */
+uint16_t game::simulation::CShadowHerb::ReturnWord0C(int32_t unused)
+{
+    (void)unused;
+    return *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(this) + 0x0C);
+}
+
+int32_t CC_THISCALL S4R_CShadowHerb_ReturnWord0C(game::simulation::CShadowHerb *self, int32_t unused)
+{
+    const int32_t result = self->ReturnWord0C(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
