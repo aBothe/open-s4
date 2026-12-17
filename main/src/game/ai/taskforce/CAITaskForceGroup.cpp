@@ -58,6 +58,15 @@ void CAITaskForceGroup::AddTaskForce(CAITaskForce *tf) {
     ++subtypeCounts[tf->subtype];
 }
 
+/* 0x514CD0 (one argument, ret 4): the factory 0x515060 is cdecl with (the group's arg, the type); the new task force is added */
+CAITaskForce *CAITaskForceGroup::CreateTaskForce(uint32_t type) {
+    using FactoryFn = CAITaskForce *(CC_CDECL *)(uint32_t, uint32_t);
+    CAITaskForce *tf = reinterpret_cast<FactoryFn>(0x00515060u)(arg, type);
+    if (tf)
+        AddTaskForce(tf);
+    return tf;
+}
+
 /* 0x514D80 (one argument, ret 4): the neighbours are linked to each other (the head when there is no previous one);
    the counts are decremented without a test (no check against zero, as in the original) */
 void CAITaskForceGroup::RemoveTaskForce(CAITaskForce *tf) {
@@ -101,6 +110,13 @@ void CC_THISCALL S4R_CAITaskForceGroup_ClearAll(CAITaskForceGroup *self) {
 /* 0x514D30 */
 void CC_THISCALL S4R_CAITaskForceGroup_AddTaskForce(CAITaskForceGroup *self, CAITaskForce *tf) {
     self->AddTaskForce(tf);
+}
+
+/* 0x514CD0 */
+CAITaskForce *CC_THISCALL S4R_CAITaskForceGroup_CreateTaskForce(CAITaskForceGroup *self, uint32_t type) {
+    CAITaskForce *tf = self->CreateTaskForce(type);
+    S4R_NO_TAIL_JUMP();
+    return tf;
 }
 
 /* 0x514D80 */

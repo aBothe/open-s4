@@ -3524,6 +3524,7 @@ static const hooks::Hook kHooks[] = {
     {0x005005D0, {0x8B, 0x4C, 0x24, 0x08, 0x85}, (void *)S4R_CAIDarkTribe_ListIdAt, "darktribe::CAIDarkTribe::ListIdAt (0x5005D0)"},
     {0x0049A9A0, {0x8B, 0x54, 0x24, 0x04, 0x33}, (void *)S4R_AINode_KindLink, "AINode::KindLink (0x49A9A0)"},
     {0x00431AF0, {0xA1, 0x68, 0xC3, 0x72, 0x00}, (void *)S4R_CAIShaman_SubKindScore, "darktribe::CAIShaman::SubKindScore (0x431AF0)"},
+    {0x00514CD0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CAITaskForceGroup_CreateTaskForce, "taskforce::CAITaskForceGroup::CreateTaskForce (0x514CD0; factory 0x515060; the bucket of a type)"},
     {0x00514DE0, {0x51, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CAITaskForceGroup_Load, "taskforce::CAITaskForceGroup::Load (slot 0)"},
     {0x00514ED0, {0x51, 0x53, 0x56, 0x8B, 0x74}, (void *)S4R_CAITaskForceGroup_Save, "taskforce::CAITaskForceGroup::Save (slot 1)"},
     /* decorative entities (game/objects/CTree.cpp): the class word, the scalar deleting destructor and the destructor helper of CTree */

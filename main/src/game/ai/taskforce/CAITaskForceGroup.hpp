@@ -48,6 +48,10 @@ public:
     void ClearAll();
     /* 0x514D30 (thiscall, one argument, ret 4): adds a task force at the head of its list and counts it */
     void AddTaskForce(CAITaskForce *tf);
+    /* 0x514CD0 (thiscall, one argument, ret 4; eax result; the name is a guess, the callers use it as the bucket of a type):
+       the factory 0x515060 (cdecl; called with the group's arg and the type) makes a task force; a non-null one is added to
+       the group. Returns the task force, or null. */
+    CAITaskForce *CreateTaskForce(uint32_t type);
     /* 0x514D80 (thiscall, one argument, ret 4): unlinks a task force from its list and counts it out */
     void RemoveTaskForce(CAITaskForce *tf);
 };
@@ -67,6 +71,7 @@ game::ai::taskforce::CAITaskForceGroup *CC_THISCALL S4R_CAITaskForceGroup_Constr
 void CC_THISCALL S4R_CAITaskForceGroup_DtorBody(game::ai::taskforce::CAITaskForceGroup *self);                                           /* 0x514CC0 (ret 0) */
 void CC_THISCALL S4R_CAITaskForceGroup_ClearAll(game::ai::taskforce::CAITaskForceGroup *self);                                           /* 0x514D00 (ret 0) */
 void CC_THISCALL S4R_CAITaskForceGroup_AddTaskForce(game::ai::taskforce::CAITaskForceGroup *self, game::ai::taskforce::CAITaskForce *tf);          /* 0x514D30 (ret 4) */
+game::ai::taskforce::CAITaskForce *CC_THISCALL S4R_CAITaskForceGroup_CreateTaskForce(game::ai::taskforce::CAITaskForceGroup *self, uint32_t type); /* 0x514CD0 (ret 4) */
 void CC_THISCALL S4R_CAITaskForceGroup_RemoveTaskForce(game::ai::taskforce::CAITaskForceGroup *self, game::ai::taskforce::CAITaskForce *tf);       /* 0x514D80 (ret 4) */
 void CC_STDCALL S4R_CAITaskForceGroup_Save(game::ai::taskforce::CAITaskForceGroup *self, io::stream::CMemStream *stream);                             /* 0x514ED0 (slot 1, ret 8) */
 void CC_STDCALL S4R_CAITaskForceGroup_Load(game::ai::taskforce::CAITaskForceGroup *self, io::stream::CMemStream *stream);                             /* 0x514DE0 (slot 0, ret 8) */

@@ -23,8 +23,9 @@ Added: CAITaskForceGroup slot 1, the save (0x514ED0), rebuilt. It walks the eigh
 Added: CAITaskForce slots 0 and 1, the base save and load (0x514B70 and 0x514A90), rebuilt; README row 189 has the
 checks, and the load is not verified at runtime (BUGS 145, 146).
 
-Left out of this pass (not finished with confidence): the task force creation (CAITaskForceGroup::CreateTaskForce 0x514CD0, which calls the factory 0x515060), and the
-slot-5 check 0x5147B0.
+Added: CAITaskForceGroup::CreateTaskForce (0x514CD0, the name is a guess; the other agents call it as the bucket of a type): the factory 0x515060 (cdecl, called with the group's arg and the type) makes the task force, and a non-null one is added. Hooked; checkrets 0 mismatches. Not yet run in a test. The factory 0x515060 itself is still original.
+
+The slot-5 check 0x5147B0 is hooked as CAITaskForce::AddChild (see the hook list).
 
 ## (b) BUGS rows
 
