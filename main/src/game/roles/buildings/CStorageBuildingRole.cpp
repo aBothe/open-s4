@@ -1,6 +1,6 @@
 /* CStorageBuildingRole.cpp - CStorageBuildingRole (CStorageBuildingRole.hpp): 0x439DE0 (slot 2, the scalar deleting destructor),
    0x439E00 (its body), 0x439D90 (slot 0), 0x43A3D0 (slot 3), 0x439DC0 (slot 10), 0x439DB0 (slot 13), 0x43A790 (slot 17),
-   0x439DD0 (slot 23), 0x439DA0 (slot 28). Not rebuilt: see the header. */
+   0x439DD0 (slot 23), 0x439DA0 (slot 28), 0x43A020 (slot 1, the dump). Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
 #include "game/EntityConstants.hpp"
@@ -78,6 +78,25 @@ void CStorageBuildingRole::NoOpSlot23(int a, int b)
     (void)b;
 }
 
+/* 0x43A020 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is IBuildingRole::Dump (0x429070);
+   then " 1 ", the int at +0x17C, " 1 ", the count 43 (unsigned), the 43 bytes at +0x180 (ints), and the id vector (begin +0x1B0,
+   end +0x1B4): its count (unsigned, (end - begin) / 2; 0 for a null begin) and its values. */
+void CStorageBuildingRole::Dump(msvc6::OStream &stream)
+{
+    IBuildingRole::Dump(stream);
+    msvc6::OStream &s = stream;
+    s << (char)(' ') << (unsigned)(1) << (char)(' ');
+    s << (char)(' ') << (int)field17C << (char)(' ');
+    s << (char)(' ') << (unsigned)(1) << (char)(' ');
+    s << (char)(' ') << (unsigned)(0x2B) << (char)(' ');
+    for (int i = 0; i < 0x2B; i++)
+        s << (char)(' ') << (int)field180[i] << (char)(' ');
+    int32_t n = ids ? (int32_t)(idsEnd - ids) : 0;
+    s << (char)(' ') << (unsigned)n << (char)(' ');
+    for (int32_t i = 0; i < n; i++)
+        s << (char)(' ') << (unsigned short)ids[i] << (char)(' ');
+}
+
 /* 0x439DA0 (thiscall, no arguments; ret 0): virtual slot 28 */
 int CStorageBuildingRole::KindSlot28()
 {
@@ -138,6 +157,12 @@ CC_THISCALL void S4R_CStorageBuildingRole_NoOpSlot17(game::roles::buildings::CSt
 CC_THISCALL void S4R_CStorageBuildingRole_NoOpSlot23(game::roles::buildings::CStorageBuildingRole *self, int a, int b)
 {
     self->NoOpSlot23(a, b);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CStorageBuildingRole_Dump(game::roles::buildings::CStorageBuildingRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

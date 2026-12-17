@@ -1,7 +1,8 @@
 /* CResidenceBuildingRole.cpp - CResidenceBuildingRole (CResidenceBuildingRole.hpp): 0x425520 (ScalarDeleting), 0x425540 (Release),
    0x4254F0 (TypeId), 0x4254E0 (Kind), 0x425500 (ReturnTrue), 0x4254B0 (Zero13), 0x4254C0 (Zero14), 0x4254D0 (NoOp17),
    0x425510 (NoOp23), 0x4378F0 (BaseStepThrough), 0x437630 (SetEntry).
-   Not rebuilt yet (original code): the dump 0x4374E0 (slot 1), 0x437690 (slot 3), 0x437540 (slot 6), 0x437930 (slot 11),
+   0x4374E0 (Dump, slot 1).
+   Not rebuilt yet (original code): 0x437690 (slot 3), 0x437540 (slot 6), 0x437930 (slot 11),
    0x437970 (slot 22), and the factory 0x424F76 (the object's allocation and the call of the constructor 0x428D10). */
 #include "s4.h"
 #include "msvc6.h"
@@ -97,6 +98,16 @@ void CResidenceBuildingRole::BaseStepThrough(game::simulation::CBuilding *buildi
     ORIG_GFX_JOBS(gfx, arg2, kind, (int)word, 1, sub);
 }
 
+/* 0x4374E0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is IBuildingRole::Dump (0x429070);
+   then " 1 " and the byte at +0x17C as an int. */
+void CResidenceBuildingRole::Dump(msvc6::OStream &stream)
+{
+    IBuildingRole::Dump(stream);
+    msvc6::OStream &s = stream;
+    s << (char)(' ') << (unsigned)(1) << (char)(' ');
+    s << (char)(' ') << (int)count << (char)(' ');
+}
+
 /* 0x437630 (thiscall, one argument: the object; ret 4) */
 void CResidenceBuildingRole::SetEntry(game::simulation::ObjectBase *obj)
 {
@@ -172,6 +183,12 @@ CC_THISCALL void S4R_CResidenceBuildingRole_NoOp23(game::roles::buildings::CResi
 CC_THISCALL void S4R_CResidenceBuildingRole_BaseStepThrough(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::CBuilding *building, int unused)
 {
     self->BaseStepThrough(building, unused);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CResidenceBuildingRole_Dump(game::roles::buildings::CResidenceBuildingRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }
 

@@ -2,7 +2,7 @@
    The object is 0x180 bytes (the factory at 0x424F76 pushes 0x180; the base constructor 0x428D10 is the one of IBuildingRole).
    The base part ends at 0x178, so the fields below start there.
    Only the small slots are rebuilt here: the destructor (slot 2), the type and kind (slots 0 and 28), the constant slots (10, 13,
-   14, 17, 23), the base step forward (slot 5) and the table entry setter (slot 7). Still original: the dump (slot 1, 0x4374E0),
+   14, 17, 23), the base step forward (slot 5), the table entry setter (slot 7) and the dump (slot 1, 0x4374E0). Still original:
    slots 3 (0x437690), 6 (0x437540), 11 (0x437930) and 22 (0x437970). */
 #ifndef S4R_CRESIDENCEBUILDINGROLE_HPP
 #define S4R_CRESIDENCEBUILDINGROLE_HPP
@@ -47,6 +47,10 @@ public:
     /* 0x425510 (thiscall, two arguments; ret 8): virtual slot 23, does nothing */
     void NoOp23(int a, int b);
 
+    /* 0x4374E0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump,
+       0x429070), then " 1 " and the byte at +0x17C as an int. */
+    void Dump(msvc6::OStream &stream);
+
     /* 0x4378F0 (thiscall, two arguments: the building, an unused word; ret 8): virtual slot 5, the base step of the building
        through the virtual slot 4 (the IBuildingRole base step) */
     void BaseStepThrough(game::simulation::CBuilding *building, int unused);
@@ -84,6 +88,7 @@ int CC_THISCALL S4R_CResidenceBuildingRole_Zero14(game::roles::buildings::CResid
 void CC_THISCALL S4R_CResidenceBuildingRole_NoOp17(game::roles::buildings::CResidenceBuildingRole *self, int unused);
 void CC_THISCALL S4R_CResidenceBuildingRole_NoOp23(game::roles::buildings::CResidenceBuildingRole *self, int a, int b);
 void CC_THISCALL S4R_CResidenceBuildingRole_BaseStepThrough(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::CBuilding *building, int unused);
+void CC_THISCALL S4R_CResidenceBuildingRole_Dump(game::roles::buildings::CResidenceBuildingRole *self, void *stream);
 void CC_THISCALL S4R_CResidenceBuildingRole_SetEntry(game::roles::buildings::CResidenceBuildingRole *self, game::simulation::ObjectBase *obj);
 
 #endif

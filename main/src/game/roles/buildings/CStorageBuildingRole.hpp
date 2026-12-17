@@ -3,7 +3,7 @@
    an EH-framed function and is not rebuilt); its size is not confirmed (the fields below reach +0x1BC).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x439DE0) and its body (0x439E00), slot 0 (type id), slot 3 (the object
    task), and the constant slots 10, 13, 17, 23 and 28.
-   Still original: the dump (slot 1, 0x43A020), slots 5, 6, 7, 8, 11, 14 and 22 (the EH-framed 0x43A480), and the shared slots of
+   Also rebuilt: the dump (slot 1, 0x43A020). Still original: slots 5, 6, 7, 8, 11, 14 and 22 (the EH-framed 0x43A480), and the shared slots of
    the interface.
 
    Fields after the interface's 0x178 bytes (the body 0x439E00, the slot 3 0x43A3D0, the slot 7 0x43A2C0):
@@ -35,6 +35,11 @@ public:
     /* 0x439D90 (thiscall, no arguments; ret 0): virtual slot 0, the role's type id (the global at 0x6293E0) */
     int TypeId();
 
+    /* 0x43A020 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),
+       then " 1 ", the int at +0x17C, " 1 ", the count 43 (unsigned), the 43 bytes at +0x180 (ints), and the id vector (begin +0x1B0,
+       end +0x1B4): its count (unsigned, (end - begin) / 2; 0 for a null begin) and its values. */
+    void Dump(msvc6::OStream &stream);
+
     /* 0x43A3D0 (thiscall, one argument: the object; ret 4): virtual slot 3. When the object's flag word at +0x14 has bit 0x200,
        the role's slot 22 runs with (object, 1); then the object gets the task 14 (RegisterForLogicUpdate). */
     void StartObjectTask(game::simulation::ObjectBase *object);
@@ -56,7 +61,9 @@ public:
 
     /* the fields after the interface's 0x178 bytes (see the header comment) */
     void     *footprint;    /* +0x178: the footprint record of the object (set by slot 7, not rebuilt) */
-    char      pad17C[0x1B0 - 0x17C]; /* +0x17C: not named here (read by the dump, slot 1, not rebuilt) */
+    int32_t   field17C;     /* +0x17C: printed by the dump (int) */
+    uint8_t   field180[0x2B]; /* +0x180: 43 bytes, printed by the dump (int each) */
+    char      pad1AB[0x1B0 - 0x1AB];
     uint16_t *ids;          /* +0x1B0: the vector of object ids, begin */
     uint16_t *idsEnd;       /* +0x1B4: the vector of object ids, end */
     uint16_t *idsCap;       /* +0x1B8: the vector of object ids, capacity */
@@ -66,6 +73,8 @@ public:
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CStorageBuildingRole, footprint) == 0x178, "footprint");
+static_assert(offsetof(CStorageBuildingRole, field17C) == 0x17C, "field17C");
+static_assert(offsetof(CStorageBuildingRole, field180) == 0x180, "field180");
 static_assert(offsetof(CStorageBuildingRole, ids) == 0x1B0, "ids");
 static_assert(offsetof(CStorageBuildingRole, idsEnd) == 0x1B4, "idsEnd");
 static_assert(offsetof(CStorageBuildingRole, idsCap) == 0x1B8, "idsCap");
@@ -79,6 +88,7 @@ static_assert(offsetof(CStorageBuildingRole, idsCap) == 0x1B8, "idsCap");
 game::roles::IBuildingRole *CC_THISCALL S4R_CStorageBuildingRole_ScalarDeleting(game::roles::buildings::CStorageBuildingRole *self, unsigned flags);
 void CC_THISCALL S4R_CStorageBuildingRole_DestructorBody(game::roles::buildings::CStorageBuildingRole *self);
 int CC_THISCALL S4R_CStorageBuildingRole_TypeId(game::roles::buildings::CStorageBuildingRole *self);
+void CC_THISCALL S4R_CStorageBuildingRole_Dump(game::roles::buildings::CStorageBuildingRole *self, void *stream);
 void CC_THISCALL S4R_CStorageBuildingRole_StartObjectTask(game::roles::buildings::CStorageBuildingRole *self, game::simulation::ObjectBase *object);
 uint8_t CC_THISCALL S4R_CStorageBuildingRole_ReturnTrueSlot10(game::roles::buildings::CStorageBuildingRole *self);
 int CC_THISCALL S4R_CStorageBuildingRole_ReturnZeroSlot13(game::roles::buildings::CStorageBuildingRole *self, int unused);
