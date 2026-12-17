@@ -64,6 +64,10 @@ public:
        byte +1 is above 8; cleared otherwise and for a cell of type 0 */
     static void UpdateEdgeFlag(int32_t x, int32_t y);
 
+    /* 0x51F620 (cdecl, no arguments; ret 0): for each 16x16 block (row, col) of the W x W map (N = W >> 4 blocks a side) whose
+       table byte at 0x832828 + 0x80 * row + 2 * col is not zero, UpdateEdgeFlag for every cell of the block */
+    static void UpdateEdgeFlagsForBlocks();
+
     /* 0x51F4F0 (cdecl, no arguments; ret 0): when the word at 0x9A4130 is set, clears it and the four words 0x9A4134..0x9A4140 */
     static void ClearGlobalWords();
 
@@ -93,5 +97,6 @@ void CC_THISCALL S4R_CTiling_Tick(game::map::CTiling *self);
 void CC_CDECL S4R_CTiling_ClearGlobalWords();
 void CC_CDECL S4R_CTiling_SetBorderFlags();
 void CC_CDECL S4R_CTiling_UpdateEdgeFlag(int32_t x, int32_t y);
+void CC_CDECL S4R_CTiling_UpdateEdgeFlagsForBlocks();
 
 #endif

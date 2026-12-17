@@ -193,3 +193,27 @@ void CC_CDECL S4R_CTiling_UpdateEdgeFlag(int32_t x, int32_t y)
 {
     game::map::CTiling::UpdateEdgeFlag(x, y);
 }
+
+/* 0x51F620 (cdecl, no arguments, ret 0): see the header. The block table at 0x832828 has one byte per block, 0x80 bytes per
+   row of blocks; a block is visited when its byte is not zero, and UpdateEdgeFlag runs for its 16x16 cells. */
+void game::map::CTiling::UpdateEdgeFlagsForBlocks()
+{
+    const int32_t blocks = GAME_VAR(int32_t, 0x009A4134) >> 4;
+    if (blocks <= 0)
+        return;
+    const uint8_t *const table = reinterpret_cast<const uint8_t *>(0x00832828);
+    for (int32_t row = 0; row < blocks; ++row) {
+        for (int32_t col = 0; col < blocks; ++col) {
+            if (table[0x80 * row + 2 * col] == 0)
+                continue;
+            for (int32_t k = 0; k < 16; ++k)
+                for (int32_t m = 0; m < 16; ++m)
+                    UpdateEdgeFlag(row * 16 + k, col * 16 + m);
+        }
+    }
+}
+
+void CC_CDECL S4R_CTiling_UpdateEdgeFlagsForBlocks()
+{
+    game::map::CTiling::UpdateEdgeFlagsForBlocks();
+}
