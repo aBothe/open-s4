@@ -142,10 +142,19 @@ public:
        of the source, its link list set to the word pool and its cell count (flags bits 13 to 21) cleared, then LinkTile. */
     static uint32_t CopyTile(uint32_t source);
 
-    /* 0x51C080 (cdecl, two stack arguments: y, then x; plain ret; name is a guess): the OR of the block byte at 0x832828
+    /* 0x51C080 (cdecl, two stack arguments: x, then y; plain ret; name is a guess): the OR of the block byte at 0x832828
        (2 bytes per block) with the bytes at 0x8328A8 (the row below) and 0x8327A8 (the row above), and for x > 0 and x < 0x3F
        the same three bytes of the left and right neighbour blocks. Reads only. */
-    static uint8_t BlockFlags(int32_t y, int32_t x);
+    static uint8_t BlockFlags(int32_t x, int32_t y);
+
+    /* 0x51C030 (cdecl, two stack arguments: x, then y; plain ret; name is a guess): the OR over the tiles of the block
+       (cell list at 0x83DC2C) of (1 << owner) >> 1, the owner bits of the block. Reads only. */
+    static uint32_t BlockOwners(int32_t x, int32_t y);
+
+    /* 0x51C100 (cdecl, no arguments, plain ret; name is a guess): rebuilds the block tables. Clears 0x2100 bytes at 0x8327A8,
+       then for the blocks x, y below (n = the map size at 0x6829A8 >> 4) writes BlockOwners to 0x832828 and BlockFlags to
+       0x832829 (2 bytes per block, 0x80 per row). */
+    static void RebuildBlockTables();
 
     /* 0x51C270 (cdecl, two stack arguments: the packed position, then the owner; plain ret; name is a guess): clears the
        owner's bit of the block (see MarkOwnerBits) unless a tile of the block has the owner's flag (0x10 << owner). */
@@ -233,7 +242,9 @@ uint32_t CC_CDECL S4R_CTiling_AllocRecord();
 void CC_CDECL S4R_CTiling_MarkOwnerBits(int32_t pos, uint32_t owner);
 uint32_t CC_CDECL S4R_CTiling_CreateTile(uint32_t flags, int32_t pos);
 uint32_t CC_CDECL S4R_CTiling_CopyTile(uint32_t source);
-uint32_t CC_CDECL S4R_CTiling_BlockFlags(int32_t y, int32_t x);
+uint32_t CC_CDECL S4R_CTiling_BlockFlags(int32_t x, int32_t y);
+uint32_t CC_CDECL S4R_CTiling_BlockOwners(int32_t x, int32_t y);
+void CC_CDECL S4R_CTiling_RebuildBlockTables();
 void CC_CDECL S4R_CTiling_ClearOwnerBits(int32_t pos, uint32_t owner);
 void CC_CDECL S4R_CTiling_FreeRecord(uint32_t index);
 void CC_CDECL S4R_CTiling_RelinkTiles();

@@ -685,7 +685,7 @@ uint32_t CC_CDECL S4R_CTiling_CopyTile(uint32_t source)
 
 /* 0x51C080 (see the header). Reads only. The block's byte, OR the bytes at the same block of the row above and below, and of
    the left and right neighbours when they exist (x > 0, x < 0x3F). */
-uint8_t game::map::CTiling::BlockFlags(int32_t y, int32_t x)
+uint8_t game::map::CTiling::BlockFlags(int32_t x, int32_t y)
 {
     const uint32_t offset = BlockIndex(x, y).Offset(2u);
     auto at = [offset](uint32_t base) -> uint8_t { return *reinterpret_cast<uint8_t *>(base + offset); };
@@ -699,11 +699,57 @@ uint8_t game::map::CTiling::BlockFlags(int32_t y, int32_t x)
     return value;
 }
 
-uint32_t CC_CDECL S4R_CTiling_BlockFlags(int32_t y, int32_t x)
+uint32_t CC_CDECL S4R_CTiling_BlockFlags(int32_t x, int32_t y)
 {
-    const uint32_t r = game::map::CTiling::BlockFlags(y, x);
+    const uint32_t r = game::map::CTiling::BlockFlags(x, y);
     S4R_NO_TAIL_JUMP();
     return r;
+}
+
+/* 0x51C030 (see the header). Reads only. The owner bit of each tile of the block, from its cell list (cell words at 0x83DC2C,
+   4 bytes per block; the link at +0xE of each record). The original reads the owner from the record's flags and shifts a 1 by it. */
+uint32_t game::map::CTiling::BlockOwners(int32_t x, int32_t y)
+{
+    uint32_t mask = 0;
+    for (uint16_t id = *reinterpret_cast<uint16_t *>(0x0083DC2Cu + 4u * BlockIndex(x, y).Index()); id != 0;
+         id = TileRecord::At(id).NextId()) {
+        const uint32_t owner = TileRecord::At(id).Flags() & 0xFu;
+        mask |= static_cast<uint32_t>(static_cast<int32_t>(1u << owner) >> 1);
+    }
+    return mask;
+}
+
+uint32_t CC_CDECL S4R_CTiling_BlockOwners(int32_t x, int32_t y)
+{
+    const uint32_t r = game::map::CTiling::BlockOwners(x, y);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x51C100 (see the header). Two passes over the blocks: the owner bytes first (the table at 0x832828), then the flag bytes
+   (0x832829), which read the owner bytes of the neighbours. The count of blocks per side is the map size shifted by 4. */
+void game::map::CTiling::RebuildBlockTables()
+{
+    const int32_t blocks = GAME_VAR(int32_t, 0x006829A8u) >> 4;
+    for (uint32_t i = 0; i < 0x840u; ++i) {
+        GAME_VAR(uint32_t, 0x008327A8u + 4u * i) = 0;
+    }
+    for (int32_t y = 0; y < blocks; ++y) {
+        for (int32_t x = 0; x < blocks; ++x) {
+            GAME_VAR(uint8_t, 0x00832828u + BlockIndex(x, y).Offset(2u)) = static_cast<uint8_t>(BlockOwners(x, y));
+        }
+    }
+    for (int32_t y = 0; y < blocks; ++y) {
+        for (int32_t x = 0; x < blocks; ++x) {
+            GAME_VAR(uint8_t, 0x00832829u + BlockIndex(x, y).Offset(2u)) = BlockFlags(x, y);
+        }
+    }
+}
+
+void CC_CDECL S4R_CTiling_RebuildBlockTables()
+{
+    game::map::CTiling::RebuildBlockTables();
+    S4R_NO_TAIL_JUMP();
 }
 
 /* 0x51C270 (see the header). Clears the owner's bit of the block when no tile of the block (its cell list at 0x83DC2C) still
