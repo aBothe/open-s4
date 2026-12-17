@@ -1,7 +1,8 @@
 /* CDarkTempleRole.cpp - CDarkTempleRole (CDarkTempleRole.hpp): 0x42E900 (TypeId), 0x42E8F0 (Kind), 0x42E940 (ScalarDeleting),
    0x42E960 (Destruct, the body of the scalar deleting destructor), 0x42EC30 (SetTypeEntry, slot 7), 0x42E910 and 0x42E920
    (slots 10 and 11), 0x42E8B0 and 0x42E8C0 (slots 13 and 14), 0x42E8D0 (slot 17), 0x42E8E0 and 0x42E930 (slots 22 and 23).
-   Not rebuilt (original code): 0x42EAF0 (slot 1, the dump), 0x42ED30 (slot 3), 0x42F540 (slot 5), 0x42EC90 (slot 6), 0x42F440
+   0x42EAF0 (Dump, slot 1).
+   Not rebuilt (original code): 0x42ED30 (slot 3), 0x42F540 (slot 5), 0x42EC90 (slot 6), 0x42F440
    (slot 19), the constructor 0x42E7F0 and the stream constructor 0x42E9A0 (the istream reads). */
 #include "s4.h"
 #include "msvc6.h"
@@ -48,6 +49,25 @@ CDarkTempleRole *CDarkTempleRole::ScalarDeleting(unsigned flags)
     if ((flags & 1) != 0)
         CALL_OPERATOR_DELETE(self);
     return self;
+}
+
+/* 0x42EAF0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is IBuildingRole::Dump (0x429070,
+   rebuilt); then " 1 ", the six counters (+0x180), the fields +0x198, +0x19C and +0x1A0, the count of the int vector at +0x1A8
+   (unsigned, (end - begin) / 4; 0 when the vector is null) and each of its ints. */
+void CDarkTempleRole::Dump(msvc6::OStream &stream)
+{
+    IBuildingRole::Dump(stream);
+    msvc6::OStream &s = stream;
+    s << (char)(' ') << (unsigned)(1) << (char)(' ');
+    for (int i = 0; i < 6; i++)
+        s << (char)(' ') << (int)counters[i] << (char)(' ');
+    s << (char)(' ') << (int)field198 << (char)(' ');
+    s << (char)(' ') << (int)field19C << (char)(' ');
+    s << (char)(' ') << (int)field1A0 << (char)(' ');
+    unsigned count = itemsBegin ? (unsigned)(itemsEnd - itemsBegin) : 0u;
+    s << (char)(' ') << count << (char)(' ');
+    for (unsigned i = 0; i < count; i++)
+        s << (char)(' ') << (int)itemsBegin[i] << (char)(' ');
 }
 
 /* 0x42EC30 (thiscall, one argument: the building; ret 4): virtual slot 7. The index t = 83 * (byte20 & 0xF) + word0C; the entry is
@@ -134,6 +154,12 @@ CC_THISCALL game::roles::buildings::CDarkTempleRole *S4R_CDarkTempleRole_ScalarD
     auto result = self->ScalarDeleting(flags);
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CDarkTempleRole_Dump(game::roles::buildings::CDarkTempleRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CDarkTempleRole_Destruct(game::roles::buildings::CDarkTempleRole *self)

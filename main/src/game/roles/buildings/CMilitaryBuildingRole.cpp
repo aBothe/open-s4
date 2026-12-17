@@ -1,6 +1,7 @@
 /* CMilitaryBuildingRole.cpp - CMilitaryBuildingRole (CMilitaryBuildingRole.hpp): 0x425390 (ScalarDeleting), 0x4253B0 (ReleaseBuffers),
    0x425380 (TypeId), 0x425370 (Kind), 0x432230 (SetEntry).
-   Not rebuilt yet (original code): the dump 0x431F90 (slot 1), 0x432CA0 (slot 5), 0x432270 (slot 6), 0x433120 (slot 27), the
+   0x431F90 (Dump, slot 1).
+   Not rebuilt yet (original code): 0x432CA0 (slot 5), 0x432270 (slot 6), 0x433120 (slot 27), the
    factory 0x424E52 (the allocation and the constructor's stores), and the slots shared with CCastleRole (3, 4, 10, 11, 13, 14, 17,
    19, 20, 22, 23, 25, 29, 31 at 0x432C00, 0x432F40, 0x432F80, 0x432FD0, 0x425340, 0x425350, 0x425360, 0x432790, 0x433340,
    0x434300, 0x4341C0, 0x433000, 0x433070, 0x434750). */
@@ -60,6 +61,41 @@ int CMilitaryBuildingRole::Kind()
     return MILITARY_KIND;
 }
 
+/* 0x431F90 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is IBuildingRole::Dump (0x429070);
+   then " 3 ", the bytes +0x17C to +0x181, the words +0x182 and +0x184, the dword +0x188 (unsigned), the bool byte +0x190, the
+   ints +0x194 and +0x18C, and the two 16-bit vectors (begin +0x19C with end +0x1A0; begin +0x1AC with end +0x1B0), each printed as
+   its count (unsigned, (end - begin) / 2, 0 for a null begin) and its values. */
+void CMilitaryBuildingRole::Dump(msvc6::OStream &stream)
+{
+    IBuildingRole::Dump(stream);
+    msvc6::OStream &s = stream;
+    s << (char)(' ') << (unsigned)(3) << (char)(' ');
+    s << (char)(' ') << (int)count << (char)(' ');
+    s << (char)(' ') << (int)field17D << (char)(' ');
+    s << (char)(' ') << (int)field17E << (char)(' ');
+    s << (char)(' ') << (int)field17F << (char)(' ');
+    s << (char)(' ') << (int)field180 << (char)(' ');
+    s << (char)(' ') << (int)field181 << (char)(' ');
+    s << (char)(' ') << (unsigned short)field182 << (char)(' ');
+    s << (char)(' ') << (unsigned short)field184 << (char)(' ');
+    s << (char)(' ') << (unsigned)field188 << (char)(' ');
+    s.OutBoolByte(field190) << (char)(' ');
+    s << (char)(' ') << (int)field194 << (char)(' ');
+    s << (char)(' ') << (int)field18C << (char)(' ');
+    {
+        int32_t n = buffer19C ? ((field1A0 - (int32_t)(uintptr_t)buffer19C) >> 1) : 0;
+        s << (char)(' ') << (unsigned)n << (char)(' ');
+        for (int32_t i = 0; i < n; i++)
+            s << (char)(' ') << (unsigned short)((uint16_t *)buffer19C)[i] << (char)(' ');
+    }
+    {
+        int32_t n = buffer1AC ? ((field1B0 - (int32_t)(uintptr_t)buffer1AC) >> 1) : 0;
+        s << (char)(' ') << (unsigned)n << (char)(' ');
+        for (int32_t i = 0; i < n; i++)
+            s << (char)(' ') << (unsigned short)((uint16_t *)buffer1AC)[i] << (char)(' ');
+    }
+}
+
 /* 0x432230 (thiscall, one argument: the object; ret 4) */
 void CMilitaryBuildingRole::SetEntry(game::simulation::ObjectBase *obj)
 {
@@ -117,6 +153,12 @@ CC_THISCALL int S4R_CMilitaryBuildingRole_Kind(game::roles::buildings::CMilitary
     auto result = self->Kind();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+CC_THISCALL void S4R_CMilitaryBuildingRole_Dump(game::roles::buildings::CMilitaryBuildingRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
 }
 
 CC_THISCALL void S4R_CMilitaryBuildingRole_SetEntry(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj)

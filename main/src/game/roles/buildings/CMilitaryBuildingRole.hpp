@@ -2,7 +2,7 @@
    The object is 0x1B8 bytes (the factory at 0x424E52 pushes 0x1B8; the base constructor 0x428D10 is the one of IBuildingRole, the
    fields from +0x198 are set by the constructor's argument, see the fields). The base part ends at 0x178.
    Only the small slots are rebuilt here: the destructor (slot 2) with its body (0x4253B0), the type and kind (slots 0 and 28) and
-   the table entry setter (slot 7). Still original: the dump (slot 1, 0x431F90), slots 5 (0x432CA0), 6 (0x432270) and 27 (0x433120).
+   the table entry setter (slot 7) and the dump (slot 1, 0x431F90). Still original: slots 5 (0x432CA0), 6 (0x432270) and 27 (0x433120).
    Slots 3, 4, 10, 11, 13, 14, 17, 19, 20, 22, 23, 25, 29 and 31 are shared with CCastleRole (not rebuilt). */
 #ifndef S4R_CMILITARYBUILDINGROLE_HPP
 #define S4R_CMILITARYBUILDINGROLE_HPP
@@ -33,6 +33,12 @@ public:
     /* 0x425370 (thiscall, no arguments; ret 0): virtual slot 28, the military building's kind number (0xA) */
     int Kind();
 
+    /* 0x431F90 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),
+       then " 3 ", the bytes +0x17C to +0x181, the words +0x182 and +0x184, the dword +0x188 (unsigned), the bool byte +0x190, the
+       ints +0x194 and +0x18C, and two vectors of 16-bit values: begin +0x19C with end +0x1A0, and begin +0x1AC with end +0x1B0.
+       Each vector prints its count (unsigned, (end - begin) / 2; 0 for a null begin) and then its values. */
+    void Dump(msvc6::OStream &stream);
+
     /* 0x432230 (thiscall, one argument: the object; ret 4): virtual slot 7, sets the table entry of the object's type
        (see TypeEntryOf in the .cpp) */
     void SetEntry(game::simulation::ObjectBase *obj);
@@ -52,7 +58,19 @@ public:
     /* the fields after the IBuildingRole part (its size is 0x178) */
     void    *typeEntry;      /* +0x178: the building type table entry of the object (set by SetEntry; 0x350 bytes each) */
     uint8_t  count;          /* +0x17C: a counter of the building (its meaning is not known; the dump prints it) */
-    char     pad17D[0x198 - 0x17D];
+    uint8_t   field17D;      /* +0x17D: a byte, printed by the dump */
+    uint8_t   field17E;      /* +0x17E: a byte, printed by the dump */
+    uint8_t   field17F;      /* +0x17F: a byte, printed by the dump */
+    uint8_t   field180;      /* +0x180: a byte, printed by the dump */
+    uint8_t   field181;      /* +0x181: a byte, printed by the dump */
+    uint16_t  field182;      /* +0x182: a word, printed by the dump */
+    uint16_t  field184;      /* +0x184: a word, printed by the dump */
+    char      pad186[2];
+    int32_t   field188;      /* +0x188: printed by the dump (unsigned) */
+    int32_t   field18C;      /* +0x18C: printed by the dump */
+    uint8_t   field190;      /* +0x190: a byte, printed by the dump as a bool */
+    char      pad191[3];
+    int32_t   field194;      /* +0x194: printed by the dump */
     uint8_t  ctorFlag;       /* +0x198: the constructor's argument (the flag byte at [ebp+0x13]); the meaning is not known */
     char     pad199[0x19C - 0x199];
     void    *buffer19C;      /* +0x19C: a buffer of the building, freed by ReleaseBuffers (the name is from its use) */
@@ -70,6 +88,14 @@ public:
 #pragma clang diagnostic ignored "-Winvalid-offsetof"
 static_assert(offsetof(CMilitaryBuildingRole, typeEntry) == 0x178, "typeEntry");
 static_assert(offsetof(CMilitaryBuildingRole, count) == 0x17C, "count");
+static_assert(offsetof(CMilitaryBuildingRole, field17D) == 0x17D, "field17D");
+static_assert(offsetof(CMilitaryBuildingRole, field181) == 0x181, "field181");
+static_assert(offsetof(CMilitaryBuildingRole, field182) == 0x182, "field182");
+static_assert(offsetof(CMilitaryBuildingRole, field184) == 0x184, "field184");
+static_assert(offsetof(CMilitaryBuildingRole, field188) == 0x188, "field188");
+static_assert(offsetof(CMilitaryBuildingRole, field18C) == 0x18C, "field18C");
+static_assert(offsetof(CMilitaryBuildingRole, field190) == 0x190, "field190");
+static_assert(offsetof(CMilitaryBuildingRole, field194) == 0x194, "field194");
 static_assert(offsetof(CMilitaryBuildingRole, ctorFlag) == 0x198, "ctorFlag");
 static_assert(offsetof(CMilitaryBuildingRole, buffer19C) == 0x19C, "buffer19C");
 static_assert(offsetof(CMilitaryBuildingRole, field1A0) == 0x1A0, "field1A0");
@@ -90,6 +116,7 @@ game::roles::buildings::CMilitaryBuildingRole *CC_THISCALL S4R_CMilitaryBuilding
 void CC_THISCALL S4R_CMilitaryBuildingRole_ReleaseBuffers(game::roles::buildings::CMilitaryBuildingRole *self);
 int CC_THISCALL S4R_CMilitaryBuildingRole_TypeId(game::roles::buildings::CMilitaryBuildingRole *self);
 int CC_THISCALL S4R_CMilitaryBuildingRole_Kind(game::roles::buildings::CMilitaryBuildingRole *self);
+void CC_THISCALL S4R_CMilitaryBuildingRole_Dump(game::roles::buildings::CMilitaryBuildingRole *self, void *stream);
 void CC_THISCALL S4R_CMilitaryBuildingRole_SetEntry(game::roles::buildings::CMilitaryBuildingRole *self, game::simulation::ObjectBase *obj);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot13(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);
 int32_t CC_THISCALL S4R_CMilitaryBuildingRole_Slot14(game::roles::buildings::CMilitaryBuildingRole *self, int32_t unused);

@@ -3,7 +3,7 @@
    factory is not found yet, so the size is not confirmed).
    Rebuilt here: the type id (slot 0), the scalar deleting destructor (slot 2) and its body 0x42E960, the footprint setter
    (slot 7, 0x42EC30), the constant slots 10, 11, 13, 14, 28, and the empty slots 17, 22, 23.
-   Still original (see the .cpp): the dump (slot 1, 0x42EAF0), the constructor (0x42E7F0) and the stream constructor (0x42E9A0),
+   Rebuilt: the dump (slot 1, 0x42EAF0). Still original (see the .cpp): the constructor (0x42E7F0) and the stream constructor (0x42E9A0),
    slot 3 (0x42ED30), slot 5 (0x42F540), slot 6 (0x42EC90), slot 19 (0x42F440).
    The base slots (4, 8, 9, 12, 15, 16, 18, 20, 21, 24 to 27, 29 to 31) are the IBuildingRole ones. */
 #ifndef S4R_CDARKTEMPLEROLE_HPP
@@ -40,6 +40,11 @@ public:
     /* 0x42E960 (thiscall, no arguments; ret 0): the destructor body. Frees the int list at +0x1A8, clears its three pointers and
        stores the vptr of IBuildingRole (0x5C4244). */
     void Destruct();
+
+    /* 0x42EAF0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (0x429070, IBuildingRole::Dump),
+       then " 1 ", the six counters (+0x180), the fields +0x198, +0x19C and +0x1A0 (ints), the count of the int vector at +0x1A8
+       (unsigned; 0 when the vector is null) and each of its ints. */
+    void Dump(msvc6::OStream &stream);
 
     /* 0x42EC30 (thiscall, one argument: the building; ret 4): virtual slot 7. Sets the building type entry at +0x178 (the table at
        0x68CFB0; the index is 83 times the low nibble of the building's byte at +0x20, plus its word at +0x0C; an entry is 848 bytes)
@@ -95,6 +100,7 @@ int CC_THISCALL S4R_CDarkTempleRole_TypeId(game::roles::buildings::CDarkTempleRo
 int CC_THISCALL S4R_CDarkTempleRole_Kind(game::roles::buildings::CDarkTempleRole *self);
 game::roles::buildings::CDarkTempleRole *CC_THISCALL S4R_CDarkTempleRole_ScalarDeleting(game::roles::buildings::CDarkTempleRole *self, unsigned flags);
 void CC_THISCALL S4R_CDarkTempleRole_Destruct(game::roles::buildings::CDarkTempleRole *self);
+void CC_THISCALL S4R_CDarkTempleRole_Dump(game::roles::buildings::CDarkTempleRole *self, void *stream);
 void CC_THISCALL S4R_CDarkTempleRole_SetTypeEntry(game::roles::buildings::CDarkTempleRole *self, game::simulation::CBuilding *building);
 uint8_t CC_THISCALL S4R_CDarkTempleRole_ReturnTrueSlot10(game::roles::buildings::CDarkTempleRole *self);
 uint8_t CC_THISCALL S4R_CDarkTempleRole_ReturnTrueSlot11(game::roles::buildings::CDarkTempleRole *self);
