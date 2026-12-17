@@ -1,0 +1,48 @@
+/* game/net/CSimpleNet.hpp - part of the address map of S4_Main.exe, see s4.h
+ *
+ * CSimpleNet (RTTI .?AVCSimpleNet@@, vtable 0x6044AC). Its destructor body (0x57F210) traces and closes each receiver
+ * socket (the slots 0xA32478 and 0xA32470, filled at runtime), releases the shared block at +0xD4, and drains and frees
+ * two intrusive lists (at +4 and at +0xB8). The deleter (0x57EBF0) runs the body and frees the object.
+ */
+#ifndef S4R_CSIMPLENET_HPP
+#define S4R_CSIMPLENET_HPP
+
+#include "msvc6.h"
+
+namespace game::net {
+class CSimpleNet {
+public:
+    /* 0x57F210 (thiscall, no stack argument; ret): stores the vtable, closes the receivers, releases the shared block at
+     * +0xD4, then drains and frees the lists at +4 and +0xB8. */
+    void DestructBody();
+
+    /* 0x57EBF0 (thiscall, no stack argument; ret): when this is set, runs DestructBody and frees the object. */
+    void Delete();
+
+    /* Vtable slot 4 at 0x57ED60 (thiscall, no stack argument; ret): returns the dword at +0x10. The whole function is
+     * `mov eax, [ecx+0x10]; ret`. */
+    uint32_t ReturnDword10();
+
+    /* Unlinks node from the circular list whose count is at list+8, frees the node, and decrements the count. The two
+     * helpers 0x580700 and 0x5806B0 do exactly this (the original also writes the next node through an out pointer, which
+     * the body does not use). */
+    static void EraseNode(void *list, void *node);
+
+    /* Erases every node of the circular list (sentinel at list+4) until it is empty. */
+    static void DrainList(void *list);
+
+    /* Drains the list, then frees its sentinel and zeroes the head and count (the tail of the body, for the lists at +4
+     * and +0xB8). */
+    static void FreeList(void *list);
+
+    /* The shared block at p: the byte before p counts the holders, 0 or 0xFF frees the block (at p-1), otherwise it is
+     * decremented. */
+    static void ReleaseShared(uint8_t *p);
+};
+}
+
+void CC_THISCALL S4R_CSimpleNet_DestructBody(game::net::CSimpleNet *self); /* 0x57F210 */
+void CC_THISCALL S4R_CSimpleNet_Delete(game::net::CSimpleNet *self);       /* 0x57EBF0 */
+uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword10(game::net::CSimpleNet *self); /* 0x57ED60 */
+
+#endif

@@ -385,6 +385,7 @@
 #include "CWorldManager.hpp"
 #include "CInputProcessor.hpp"
 #include "IEventHandler.hpp"
+#include "game/net/CSimpleNet.hpp"
 #include "game/script/IScriptFile.hpp"
 #include "engine/ISoundEngine.hpp"
 #include "engine/IEventEngine.hpp"
@@ -550,6 +551,9 @@ static const hooks::Hook kHooks[] = {
     {0x004A99D0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CInputProcessor_DeletingDestructor, "CInputProcessor deleting destructor (0x4A99D0)"},
     {0x004AA5F0, {0x6A, 0xFF, 0x68, 0x83, 0x63}, (void *)S4R_CInputProcessor_DtorBody, "CInputProcessor::DtorBody (0x4AA5F0)"},
     {0x004A99A0, {0x56, 0x8B, 0xF1, 0x8B, 0x46}, (void *)S4R_IEventHandler_DeletingDestructor, "IEventHandler deleting destructor (0x4A99A0)"},
+    {0x0057EBF0, {0x56, 0x8B, 0xF1, 0x85, 0xF6}, (void *)S4R_CSimpleNet_Delete, "CSimpleNet::Delete (0x57EBF0)"},
+    {0x0057F210, {0x6A, 0xFF, 0x68, 0xC8, 0xEA}, (void *)S4R_CSimpleNet_DestructBody, "CSimpleNet::DestructBody (0x57F210)"},
+    {0x0057ED60, {0x8B, 0x41, 0x10, 0xC3, 0x90}, (void *)S4R_CSimpleNet_ReturnDword10, "CSimpleNet::ReturnDword10 (slot 4; 0x57ED60; returns the dword at +0x10)"},
     {0x00579620, {0x8B, 0x41, 0x14, 0x85, 0xC0}, (void *)S4R_CGameHost_SetStacksOnce, "CGameHost::SetStacksOnce", true},
     {0x004D56C0, {0x51, 0xA0, 0x10, 0x8E, 0x7B}, (void *)S4R_GetManualPath, "GetManualPath"},
     {0x004D5800, {0x51, 0xA0, 0x50, 0x8E, 0x7B}, (void *)S4R_GetTipsPath, "GetTipsPath", true},
