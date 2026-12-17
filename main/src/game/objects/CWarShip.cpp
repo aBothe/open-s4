@@ -29,6 +29,19 @@ uint32_t CC_THISCALL S4R_CWarShip_GlobalWord62C50C(game::simulation::CWarShip *s
     return self->GlobalWord62C50C();
 }
 
+/* 0x46D850 (thiscall, no arguments; ret 0): see CWarShip.hpp. */
+uint32_t game::simulation::CWarShip::GlobalWord62C510()
+{
+    return *reinterpret_cast<const uint32_t *>(0x0062C510u);
+}
+
+uint32_t CC_THISCALL S4R_CWarShip_GlobalWord62C510(game::simulation::CWarShip *self)
+{
+    const uint32_t result = self->GlobalWord62C510();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* 0x46D290 (thiscall, no arguments; ret 0): see CWarShip.hpp. */
 uint32_t game::simulation::CWarShip::Slot5()
 {

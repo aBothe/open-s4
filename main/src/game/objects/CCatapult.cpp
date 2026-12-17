@@ -11,6 +11,7 @@
 #include "s4.h"
 #include "game/objects/CCatapult.hpp"
 #include "game/objects/CPile.hpp"
+#include "game/objects/ObjectBase.hpp"
 
 namespace game::simulation {
 
@@ -364,6 +365,101 @@ void CC_THISCALL S4R_CCatapult_Slot33(game::simulation::CCatapult *self, uint32_
 {
     self->Slot33(unusedA, factor);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 8 of this function */
+}
+
+/* 0x463E20 (thiscall, one argument: the entity event; ret 4): virtual slot 27, see CCatapult.hpp. The original's SEH frame is not
+   reproduced: its only unwind action (try state 0 around the slot-20 call) is 0x41A220, which stores the vtable 0x5C2524 into the
+   local event again, so nothing is left to undo. The eax at the return is not reproduced: the member returns nothing. */
+void game::simulation::CCatapult::ConvertEventIntoGoal(game::simulation::CEntityEvent *entityEvent)
+{
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    if (entityEvent != nullptr && entityEvent->event == 0x11 && entityEvent->type == 0xD) {
+        const uint32_t packed = static_cast<uint32_t>(entityEvent->data1);
+        const int32_t x = static_cast<int32_t>(packed & 0xFFFFu);
+        const int32_t y = static_cast<int32_t>(packed) >> 16;
+        if (((uint8_t(CC_THISCALL *)(void *, int32_t, int32_t))0x004642F0u)(this, x, y) != 0) {
+            return;
+        }
+        const int32_t index = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(self + 0xCC));
+        if (index > 0) {
+            game::simulation::ObjectBase *obj = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[index];
+            if (obj != nullptr && static_cast<uint8_t>(obj->kind) == 1) {
+                if (obj->word0C == 0x3C) {
+                    void *role = *reinterpret_cast<void *const *>(reinterpret_cast<uint8_t *>(obj) + 0x64);
+                    ((void(CC_THISCALL *)(void *, uint32_t))0x00449050u)(role, packed);
+                }
+                if (obj->word0C == 1) {
+                    /* the tile record of the cell at this object's position (+0x18 of this): the cell word table 0x681DFC */
+                    const uint16_t *cells = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
+                    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
+                    const uint32_t here = *reinterpret_cast<const uint32_t *>(self + 0x18);
+                    const int32_t hereY = static_cast<int32_t>(here) >> 16;
+                    const int32_t hereX = static_cast<int32_t>(here & 0xFFFFu);
+                    const uint32_t cell = cells[hereY * width + hereX];
+                    const int32_t value = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * cell) >> 16);
+                    game::simulation::CEntityEvent local{};
+                    local.vtbl = reinterpret_cast<void *>(0x005C2524u);
+                    local.event = 9;
+                    local.type = 0;
+                    local.data0 = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(self + 0x08));
+                    local.data1 = value;
+                    local.data2 = 0;
+                    ((void(CC_THISCALL *)(void *, game::simulation::CEntityEvent *))VFUNC(obj, 20))(obj, &local);
+                    *reinterpret_cast<uint32_t *>(self + 0xCC) = 0;
+                }
+            }
+        }
+    }
+    ((void(CC_THISCALL *)(void *, game::simulation::CEntityEvent *))0x0046E230u)(this, entityEvent);
+}
+
+CC_THISCALL void S4R_CCatapult_ConvertEventIntoGoal(game::simulation::CCatapult *self, game::simulation::CEntityEvent *entityEvent)
+{
+    self->ConvertEventIntoGoal(entityEvent);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
+}
+
+/* 0x464460 (thiscall, one argument: the object id; ret 4): virtual slot 56, see CCatapult.hpp. The SEH frame of the original
+   (handler 0x5B3E48, try state 0 around the slot-20 call) is not reproduced; its unwind map was not read. */
+void game::simulation::CCatapult::Slot56(uint32_t objectId)
+{
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    ((void(CC_THISCALL *)(void *, uint32_t))0x0046E100u)(this, objectId);   /* CCart::HandleObjectReached */
+    const int32_t a8 = *reinterpret_cast<const int32_t *>(self + 0xA8);
+    if (a8 <= 0) {
+        return;
+    }
+    const int32_t index = *reinterpret_cast<const int32_t *>(self + 0xCC);
+    if (index <= 0) {
+        return;
+    }
+    game::simulation::ObjectBase *obj = reinterpret_cast<game::simulation::ObjectBase *const *>(0x00738A4Cu)[index];
+    if (obj == nullptr || static_cast<uint8_t>(obj->kind) != 1) {
+        return;
+    }
+    /* the cell of the position at +0x18 (x low word, y high word) in the cell table 0x681DFC */
+    const uint16_t *cells = *reinterpret_cast<const uint16_t *const *>(0x00681DFCu);
+    const int32_t width = *reinterpret_cast<const int32_t *>(0x006829A8u);
+    const uint32_t here = *reinterpret_cast<const uint32_t *>(self + 0x18);
+    const int32_t hereY = static_cast<int32_t>(here) >> 16;
+    const int32_t hereX = static_cast<int32_t>(here & 0xFFFFu);
+    const uint32_t cell = cells[hereY * width + hereX];
+    const int32_t value = static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(0x009040FCu + 20u * cell) >> 16);
+    game::simulation::CEntityEvent local{};
+    local.vtbl = reinterpret_cast<void *>(0x005C2524u);
+    local.event = 9;
+    local.type = 0;
+    local.data0 = static_cast<int32_t>(*reinterpret_cast<const uint16_t *>(self + 0x08));
+    local.data1 = value;
+    local.data2 = 0;
+    ((void(CC_THISCALL *)(void *, game::simulation::CEntityEvent *))VFUNC(obj, 20))(obj, &local);
+    *reinterpret_cast<uint32_t *>(self + 0xCC) = 0;
+}
+
+CC_THISCALL void S4R_CCatapult_Slot56(game::simulation::CCatapult *self, uint32_t objectId)
+{
+    self->Slot56(objectId);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
 }
 
 CC_THISCALL game::simulation::CCatapult *S4R_CCatapult_DeletingDestructor(game::simulation::CCatapult *self, uint32_t flags)

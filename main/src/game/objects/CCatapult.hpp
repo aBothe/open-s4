@@ -5,6 +5,7 @@
 #define S4R_CCATAPULT_HPP
 
 #include "msvc6.h"
+#include "game/CEntityEvent.hpp"
 #include "game/objects/CVehicle.hpp"
 
 namespace game::simulation {
@@ -87,6 +88,25 @@ public:
        multiplies its low byte by the low byte of the second argument; the first argument is not read. It clears the dword at
        +0xCC and adds the product to the byte at +0x6B. The name is a guess. */
     void Slot33(uint32_t unusedA, uint32_t factor);
+
+    /* 0x463E20 (thiscall, one argument: the entity event; ret 4). Virtual slot 27 of CCatapult 0x5C9D58, the class's
+       ConvertEventIntoGoal (the name of slot 27 in game/CEntityEvent.hpp). Only an event 0x11 with type 0xD is handled: its
+       position (data1, x in the low word, y in the high word) goes to 0x4642F0 (thiscall, arguments x and y, returns bool; not
+       named, a position test). When that returns false and the target index at +0xCC is above zero, the object in the table
+       0x738A4C at that index with kind 1 gets: 0x449050 (CDonkeyRole::SetTargetPos, ecx = the pointer at its +0x64, the packed
+       position) when its word +0xC is 0x3C; and when its word +0xC is 1, the event {vtable 0x5C2524, event 9, type 0, data0 = the
+       word at +8 of this, data1 = the high word of the dword at 0x9040FC + 20 * cell, data2 = 0} through its virtual slot 20, then
+       the target index is cleared. Last, the base handler 0x46E230 (thiscall, one argument: the event; ret 4; the CVehicle part,
+       see CCart::HandleEvent) runs with the event, unless the position test returned true. The names are guesses from the uses. */
+    void ConvertEventIntoGoal(game::simulation::CEntityEvent *entityEvent);
+
+    /* 0x464460 (thiscall, one argument: the object id; ret 4). Virtual slot 56 of CCatapult 0x5C9D58. Calls CCart::HandleObjectReached
+       (0x46E100, the CCart vtable slot 56, called by address with the id). Then, when the dword at +0xA8 and the target index at
+       +0xCC are both above zero and the object at that index (table 0x738A4C) has kind 1: the cell of the position at +0x18 (cell
+       table 0x681DFC, width 0x6829A8) gives the entry at 0x9040FC + 20 * cell; its high word is data1 of the event {vtable 0x5C2524,
+       event 9, type 0, data0 = the word at +8 of this, data1, data2 = 0}, which goes to the object's virtual slot 20. Last, the
+       target index at +0xCC is cleared. The name is a guess. The meaning of the dword at +0xA8 is not known. */
+    void Slot56(uint32_t objectId);
 };
 
 }
@@ -105,5 +125,7 @@ uint32_t CC_THISCALL S4R_CCatapult_Slot5(game::simulation::CCatapult *self);
 void CC_THISCALL S4R_CCatapult_AccumulateStep(game::simulation::CCatapult *self, uint32_t unusedA);
 void CC_THISCALL S4R_CCatapult_Slot36(game::simulation::CCatapult *self);
 void CC_THISCALL S4R_CCatapult_Slot33(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t factor);
+void CC_THISCALL S4R_CCatapult_ConvertEventIntoGoal(game::simulation::CCatapult *self, game::simulation::CEntityEvent *entityEvent);
+void CC_THISCALL S4R_CCatapult_Slot56(game::simulation::CCatapult *self, uint32_t objectId);
 
 #endif
