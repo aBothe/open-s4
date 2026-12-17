@@ -672,7 +672,8 @@ static const hooks::Hook kHooks[] = {
     {0x004C1310, {0x6A, 0xFF, 0x68, 0x87, 0x71}, (void *)S4R_CStateBriefing_ctor, "CStateBriefing ctor", true},
     {0x004C15D0, {0x56, 0x8B, 0xF1, 0xE8, 0x18}, (void *)S4R_CStateBriefing_DeletingDtor, "CStateBriefing deleting dtor"},
     {0x004C15F0, {0x6A, 0xFF, 0x68, 0xA8, 0x71}, (void *)S4R_CStateBriefing_dtor, "CStateBriefing dtor", true},
-    {0x004C1640, {0x6A, 0xFF, 0x68, 0x0E, 0x72}, (void *)S4R_CStateBriefing_HandleEvent, "CStateBriefing::HandleEvent"},
+    /* CStateBriefing::HandleEvent (0x4C1640) is not hooked: its rebuilt OK case skips the original map check (0x4D0670)
+       and the setup at 0x583F40 before the map starts, so a mayans1 save is 43 KB short and does not load. */
     {0x004C1EE0, {0xA0, 0x2A, 0x44, 0x7B, 0x00}, (void *)S4R_CStateBriefing_Run, "CStateBriefing::Run"},
     {0x004C1F70, {0x8A, 0x44, 0x24, 0x04, 0x83}, (void *)S4R_CStateBriefing_ShowPreview, "CStateBriefing::ShowPreview", true},
     {0x004C2030, {0x6A, 0xFF, 0x68, 0x64, 0x72}, (void *)S4R_CStateBriefing_Open, "CStateBriefing::Open"},
@@ -2953,6 +2954,7 @@ static const hooks::Hook kHooks[] = {
     {0x00430790, {0x8B, 0x44, 0x24, 0x08, 0x56}, (void *)S4R_CGatherBuildingRole_Start, "CGatherBuildingRole::Start"},
     {0x00430A90, {0xB0, 0x01, 0xC3, 0x90, 0x90}, (void *)S4R_CGatherBuildingRole_ReturnTrueSlot11, "CGatherBuildingRole::ReturnTrueSlot11"},
     {0x00430D30, {0x53, 0x8B, 0x5C, 0x24, 0x08}, (void *)S4R_CLookoutTowerRole_Dump, "CLookoutTowerRole::Dump"},
+    {0x0042F9F0, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CEyeCatcherRole_Dump, "CEyeCatcherRole::Dump (vtable slot 1; 0x42F9F0)"},
     {0x00430D90, {0x8B, 0x54, 0x24, 0x04, 0x56}, (void *)S4R_CLookoutTowerRole_SetEntry, "CLookoutTowerRole::SetEntry"},
     {0x00430DD0, {0x56, 0x57, 0x8B, 0x7C, 0x24}, (void *)S4R_CLookoutTowerRole_Start, "CLookoutTowerRole::Start"},
     {0x00430E10, {0xC6, 0x41, 0x1D, 0x01, 0xC6}, (void *)S4R_CLookoutTowerRole_StartTask, "CLookoutTowerRole::StartTask"},

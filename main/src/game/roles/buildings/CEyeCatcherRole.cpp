@@ -1,7 +1,7 @@
 /* CEyeCatcherRole.cpp - CEyeCatcherRole (CEyeCatcherRole.hpp): 0x425930 (TypeId), 0x425920 (Kind), 0x425970 (ScalarDeleting),
    0x425990 (Destruct, the body of the scalar deleting destructor), 0x42FA20 (SetTypeEntry, slot 7), 0x42FA90 (slot 3),
    0x425940 and 0x425950 (slots 10 and 11), 0x4258F0 and 0x425900 (slots 13 and 14), 0x425910 (slot 17), 0x425960 (slot 23).
-   Not rebuilt (original code): 0x42F9F0 (slot 1, the dump), 0x42FAA0 (slot 5), 0x42FA60 (slot 6, calls 0x42A160 and the
+   Not rebuilt (original code): 0x42FAA0 (slot 5), 0x42FA60 (slot 6, calls 0x42A160 and the
    role's slot 22), 0x42FB40 (slot 22, the statistics writer). */
 #include "s4.h"
 #include "msvc6.h"
@@ -17,6 +17,15 @@
 namespace game {
 namespace roles {
 namespace buildings {
+
+/* 0x42F9F0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (0x429070, IBuildingRole::Dump),
+   then " 1 " (the constant 1 as an unsigned). */
+void CEyeCatcherRole::Dump(msvc6::OStream &stream)
+{
+    IBuildingRole::Dump(stream);
+    msvc6::OStream &s = stream;
+    s << (char)(' ') << (unsigned)(1) << (char)(' ');
+}
 
 /* 0x425930 (thiscall, no arguments; ret 0) */
 int CEyeCatcherRole::TypeId()
@@ -182,5 +191,11 @@ CC_THISCALL void S4R_CEyeCatcherRole_NoOpSlot17(game::roles::buildings::CEyeCatc
 CC_THISCALL void S4R_CEyeCatcherRole_NoOpSlot23(game::roles::buildings::CEyeCatcherRole *self, int a, int b)
 {
     self->NoOpSlot23(a, b);
+    S4R_NO_TAIL_JUMP();
+}
+
+CC_THISCALL void S4R_CEyeCatcherRole_Dump(game::roles::buildings::CEyeCatcherRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
     S4R_NO_TAIL_JUMP();
 }

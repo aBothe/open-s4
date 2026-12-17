@@ -120,7 +120,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CExtendedMenuInfo | 5D74A4 | covered (declared, hooked) | game/info/CExtendedMenuInfo.hpp | 2 |
 | CExtraCD | 5DC2E0 | covered (declared, hooked) | addons/CExtraCD.hpp | 2 |
 | CEyeCatcherBarInfo | 5D7504 | covered (declared, hooked) | game/info/CEyeCatcherBarInfo.hpp | 2 |
-| CEyeCatcherRole | 5C498C | covered (declared, hooked) | game/roles/buildings/CEyeCatcherRole.hpp | 11 |
+| CEyeCatcherRole | 5C498C | covered (declared, hooked) | game/roles/buildings/CEyeCatcherRole.hpp | 12 |
 | CFarmBuildingRole | 5C4CA4 | covered (declared, hooked) | game/roles/buildings/CFarmBuildingRole.hpp | 9 |
 | CFerryLoadInfo | 5D7438 | covered (declared, hooked) | game/info/CFerryLoadInfo.hpp | 2 |
 | CFerryShip | 5CA328 | covered (declared, hooked) | game/objects/CFerryShip.hpp | 9 |
@@ -231,7 +231,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CStateAOCampaignTrojan | 5D87A8 | covered (declared, hooked) | game/states/campaigns/CStateAOCampaignTrojan.hpp | 4 |
 | CStateAOCampaignViking | 5D888C | covered (declared, hooked) | game/states/campaigns/CStateAOCampaignViking.hpp | 4 |
 | CStateAOSplash | 5D8970 | covered (declared, hooked) | game/states/CStateAOSplash.hpp | 4 |
-| CStateBriefing | 5D8A54 | covered (declared, hooked) | game/states/CStateBriefing.hpp | 5 |
+| CStateBriefing | 5D8A54 | covered (declared, hooked) | game/states/CStateBriefing.hpp | 4 |
 | CStateCampaign3X3 | 5D8B38 | covered (declared, hooked) | game/states/campaigns/CStateCampaign3X3.hpp | 4 |
 | CStateCampaignDark | 5D8C1C | covered (declared, hooked) | game/states/campaigns/CStateCampaignDark.hpp | 4 |
 | CStateCredits | 5D8D00 | covered (declared, hooked) | game/states/CStateCredits.hpp | 4 |

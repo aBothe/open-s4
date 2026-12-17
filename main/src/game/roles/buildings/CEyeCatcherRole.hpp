@@ -3,7 +3,7 @@
    constructor is not found yet).
    Rebuilt here: the type id (slot 0), the kind (slot 28), the scalar deleting destructor (slot 2) and its body 0x425990, the
    type entry setter (slot 7, 0x42FA20), the empty slots 3, 17, 23, and the constant slots 10, 11, 13, 14.
-   Still original (see the .cpp): the dump (slot 1, 0x42F9F0), slot 5 (0x42FAA0), slot 6 (0x42FA60), slot 22 (0x42FB40).
+   The dump (slot 1, 0x42F9F0) is rebuilt too. Still original (see the .cpp): slot 5 (0x42FAA0), slot 6 (0x42FA60), slot 22 (0x42FB40).
    The base slots (4, 8, 9, 12, 15, 16, 18, 19, 20, 21, 24 to 27, 29 to 31) are the IBuildingRole ones. */
 #ifndef S4R_CEYECATCHERROLE_HPP
 #define S4R_CEYECATCHERROLE_HPP
@@ -58,6 +58,10 @@ public:
     /* 0x425910 (thiscall, one argument; ret 4): virtual slot 17, empty */
     void NoOpSlot17(int unused);
 
+    /* 0x42F9F0 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump), then
+       " 1 " (the constant 1 as an unsigned) */
+    void Dump(msvc6::OStream &stream);
+
     /* 0x425960 (thiscall, two arguments; ret 8): virtual slot 23, empty */
     void NoOpSlot23(int a, int b);
 
@@ -76,6 +80,7 @@ int CC_THISCALL S4R_CEyeCatcherRole_TypeId(game::roles::buildings::CEyeCatcherRo
 int CC_THISCALL S4R_CEyeCatcherRole_Kind(game::roles::buildings::CEyeCatcherRole *self);
 game::roles::buildings::CEyeCatcherRole *CC_THISCALL S4R_CEyeCatcherRole_ScalarDeleting(game::roles::buildings::CEyeCatcherRole *self, unsigned flags);
 void CC_THISCALL S4R_CEyeCatcherRole_Destruct(game::roles::buildings::CEyeCatcherRole *self);
+void CC_THISCALL S4R_CEyeCatcherRole_Dump(game::roles::buildings::CEyeCatcherRole *self, void *stream);
 void CC_THISCALL S4R_CEyeCatcherRole_SetTypeEntry(game::roles::buildings::CEyeCatcherRole *self, game::simulation::CBuilding *building);
 void CC_THISCALL S4R_CEyeCatcherRole_NoOpSlot3(game::roles::buildings::CEyeCatcherRole *self, int unused);
 uint8_t CC_THISCALL S4R_CEyeCatcherRole_ReturnTrueSlot10(game::roles::buildings::CEyeCatcherRole *self);
