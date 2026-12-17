@@ -329,6 +329,54 @@ msvc6::MsvcString *CC_THISCALL S4R_CSimpleNet_CopyEmbeddedTextTo(CSimpleNet *sel
     return result;
 }
 
+void CSimpleNet::SetMessage(const char *text, bool flag)
+{
+    /* the temporary string holds a copy of the text */
+    msvc6::MsvcString tmp;
+    tmp.allocator = 0;
+    tmp.ptr = nullptr;
+    tmp.len = 0;
+    tmp.res = 0;
+    uint32_t n = 0;
+    while (text[n] != 0) {
+        ++n;
+    }
+    if (MSVCP60_Grow(&tmp, n, true)) {
+        S4R_MSVCRT_memmove(tmp.ptr, text, n);
+        tmp.len = n;
+        static_cast<char *>(tmp.ptr)[n] = 0;
+    }
+
+    /* the message (+0xD0) takes the temporary: the first min(npos, length) bytes */
+    const uint32_t npos = MSVCP60_npos;
+    const uint32_t m = (npos < tmp.len) ? npos : tmp.len;
+    msvc6::MsvcString *const out = reinterpret_cast<msvc6::MsvcString *>(reinterpret_cast<uint8_t *>(this) + 0xD0);
+    const char *const buffer = tmp.ptr ? tmp.ptr : MsvcString_Nullstr;
+    if (m > 0 && m == tmp.len && static_cast<uint8_t>(buffer[-1]) < 0xFE) {
+        MSVCP60_Tidy(out, true);
+        const char *const shared = tmp.ptr ? tmp.ptr : MsvcString_Nullstr;
+        out->ptr = const_cast<char *>(shared);
+        out->len = tmp.len;
+        out->res = tmp.res;
+        ++*reinterpret_cast<uint8_t *>(const_cast<char *>(shared) - 1);
+    } else if (MSVCP60_Grow(out, m, true)) {
+        const char *const src = tmp.ptr ? tmp.ptr : MsvcString_Nullstr;
+        S4R_MSVCRT_memmove(out->ptr, src, m);
+        S4R_MSVCP60_Eos(out, m);
+    }
+
+    if (tmp.ptr) {
+        ReleaseShared(reinterpret_cast<uint8_t *>(tmp.ptr));
+    }
+    *reinterpret_cast<uint8_t *>(reinterpret_cast<uint8_t *>(this) + 0xCC) = flag ? 1 : 0;
+}
+
+void CC_THISCALL S4R_CSimpleNet_SetMessage(CSimpleNet *self, const char *text, bool flag)
+{
+    self->SetMessage(text, flag);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x580170 (vtable slot 5), see CSimpleNet.hpp */
 #define S4R_WINMM_timeGetTime ((uint32_t (CC_STDCALL *)(void))IAT_PTR(0x005C194C))  /* WINMM timeGetTime */
 #define S4R_SIMPLENET_TIMEOUT (*reinterpret_cast<const uint32_t *>(0x00A31B70))

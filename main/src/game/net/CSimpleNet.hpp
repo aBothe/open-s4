@@ -76,6 +76,13 @@ public:
      * otherwise out takes a buffer of that length (_Copy after _Tidy), the bytes and the terminator. */
     msvc6::MsvcString *CopyEmbeddedTextTo(msvc6::MsvcString *out);
 
+    /* Vtable slot 21 at 0x57EE80 (thiscall, two stack arguments, ret 8; the name is a guess): stores the text argument as
+     * the message at +0xD0 and the bool argument at +0xCC. It builds a temporary string from the text (_Grow, then the
+     * bytes and the terminator), then assigns that to the message: when the temporary has the whole length and its buffer
+     * count is below 0xFE it shares the buffer (refcount + 1), otherwise it grows the message and copies the bytes. The
+     * temporary's buffer is released (ReleaseShared). The original's SEH frame and its cleanup are not rebuilt. */
+    void SetMessage(const char *text, bool flag);
+
     /* Vtable slot 5 at 0x580170 (thiscall, no stack argument; returns al): walks the circular list whose sentinel is
      * pointed to by +0xBC, but only when +0xC0 is set. For each node whose stamp at +8 plus the timeout at 0xA31B70 is
      * older than timeGetTime, it increments the count at +0xC, stamps the time, calls the slot 18 predicate with the
@@ -169,6 +176,7 @@ uint32_t CC_THISCALL S4R_CSimpleNet_ConvertAddressString(void *self, uint32_t un
 void *CC_THISCALL S4R_CSimpleNet_StoreAddressAndConvert(void *self, uint32_t address); /* 0x580590; self is unused */
 msvc6::MsvcString *CC_THISCALL S4R_CSimpleNet_CopyBufferTo(game::net::CSimpleNet *self, msvc6::MsvcString *out); /* 0x57EC20 */
 msvc6::MsvcString *CC_THISCALL S4R_CSimpleNet_CopyEmbeddedTextTo(game::net::CSimpleNet *self, msvc6::MsvcString *out); /* 0x57FA30 */
+void CC_THISCALL S4R_CSimpleNet_SetMessage(game::net::CSimpleNet *self, const char *text, bool flag); /* 0x57EE80 */
 bool CC_THISCALL S4R_CSimpleNet_PollNodes(game::net::CSimpleNet *self); /* 0x580170 */
 bool CC_THISCALL S4R_CSimpleNet_SelectSockets(game::net::CSimpleNet *self, int which); /* 0x57FB00 */
 void CC_THISCALL S4R_CSimpleNet_SendPacket(game::net::CSimpleNet *self, uint32_t arg1, uint32_t arg2, const uint8_t *src, uint32_t len, uint32_t queued, uint32_t compress); /* 0x57FF80 */
