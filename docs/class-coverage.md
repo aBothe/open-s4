@@ -83,7 +83,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CBBObject | 5D6FE0 | covered (declared, hooked) | util/CBBObject.hpp | 1 |
 | CBigTempleRole | 5C44F4 | covered (declared, hooked) | game/roles/buildings/CBigTempleRole.hpp | 14 |
 | CBuilderRole | 5C6720 | covered (declared, hooked) | game/roles/settlers/CBuilderRole.hpp | 12 |
-| CBuilding | 5C464C | covered (declared, hooked) | game/objects/CBuilding.hpp | 13 |
+| CBuilding | 5C464C | covered (declared, hooked) | game/objects/CBuilding.hpp | 14 |
 | CBuildingInfoEx | 5D7390 | covered (declared, hooked) | game/info/CBuildingInfoEx.hpp | 2 |
 | CBuildingSiteInfo | 5D739C | covered (declared, hooked) | game/info/CBuildingSiteInfo.hpp | 2 |
 | CBuildingSitePileRole | 5C3830 | covered (declared, hooked) | game/roles/piles/CBuildingSitePileRole.hpp | 6 |
@@ -97,7 +97,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CClient | 603B98 | covered (declared, hooked) | game/net/CClient.hpp | 1 |
 | CClientList | 603C74 | covered (declared, hooked) | game/net/CClientList.hpp | 1 |
 | CClipboard | 5DBF30 | not declared |  | 0 |
-| CConfigVar | 5C5A40 | covered (declared, hooked) | config/CConfigVar.hpp | 10 |
+| CConfigVar | 5C5A40 | covered (declared, hooked) | config/CConfigVar.hpp | 11 |
 | CDarkGardenerRole | 5C6A60 | covered (declared, hooked) | game/roles/settlers/CDarkGardenerRole.hpp | 6 |
 | CDarkMushroomFarmRole | 5C4908 | covered (declared, hooked) | game/roles/buildings/CDarkMushroomFarmRole.hpp | 10 |
 | CDarkTempleRole | 5C540C | covered (declared, hooked) | game/roles/buildings/CDarkTempleRole.hpp | 11 |

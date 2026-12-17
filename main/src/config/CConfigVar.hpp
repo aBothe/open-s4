@@ -21,6 +21,10 @@ public:
     /* 0x431350 (slot 9 of 0x5C5A40, thiscall, ret 4): the scalar deleting destructor. Runs DtorBody, then deletes the object when
      * flags bit 0 is set (test byte [esp+4], 1; call 0x5AFEF6). Returns this. */
     CConfigVar *DeletingDestructor(uint32_t flags);
+    /* 0x431180 (slot 2 of 0x5C5A40, thiscall, one stack argument, ret 4): the default value as a std::string, written through
+     * the out argument. The original ignores this (ecx is overwritten by its strlen of the empty constant at 0x6829C4), so the
+     * result is "". Its first store writes the low byte of the out argument into the allocator byte; it is kept as written. */
+    msvc6::MsvcString *DefaultString(msvc6::MsvcString *out) const;
 };
 }
 namespace config {
@@ -48,6 +52,8 @@ void CC_THISCALL S4R_CConfigVar_NoOpSlot7(config::CConfigVar *self, uint32_t arg
 void CC_THISCALL S4R_CConfigVar_NoOpSlot8(config::CConfigVar *self, uint32_t arg); /* 0x431330 (slot 8, ret 4) */
 /* Hook thunks of the members above: the base destructor body (0x50ED20) and the deleting destructor (0x431350). */
 void CC_THISCALL S4R_CConfigVar_DtorBody(config::CConfigVar *self);
+/* hook thunk of CConfigVar::DefaultString (0x431180, slot 2) */
+msvc6::MsvcString *CC_THISCALL S4R_CConfigVar_DefaultString(config::CConfigVar *self, msvc6::MsvcString *out);
 config::CConfigVar *CC_THISCALL S4R_CConfigVar_DeletingDestructor(config::CConfigVar *self, uint32_t flags);
 #define VTBL_StaticConfigVarInt ((const void *)0x005C6E78) /* CStaticConfigVarInt (CConfigVar<int>) */
 #define VTBL_ConfigVarBase      ((const void *)0x00604F5C) /* base class during construction */

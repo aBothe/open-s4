@@ -51,6 +51,10 @@ public:
     /* 0x420400 (thiscall, one argument: the flag; ret 4; virtual slot 18): returns 0 when the flag is nonzero, else the word at +0x46 (word46), zero-extended */
     uint16_t ReturnWord46WhenZero(int32_t flag);
 
+    /* 0x420290 (thiscall, no arguments; ret 0): the cell index of the second point (+0x4C: x in the low word, y in the high word)
+       on the grid of the map width (the global at 0x6829A8): row * width + column, the row taken as a signed high word */
+    int32_t CellOfPoint4C() const;
+
     /* 0x4203D0 (thiscall, two arguments: the flag, the value; ret 8; virtual slot 17): when the flag is zero, stores the low word of the value at +0x46 and sets bit 0x20 of the word at +0x14 when the value is above zero, else clears it */
     void SetWord46WhenZero(int32_t flag, int32_t value);
 
@@ -141,6 +145,7 @@ game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ConstructForLoad(game::si
 void CC_THISCALL S4R_CBuilding_LogicUpdate(game::simulation::CBuilding *self);
 int32_t CC_THISCALL S4R_CBuilding_ReturnGlobal628180(game::simulation::CBuilding *self);
 int32_t CC_THISCALL S4R_CBuilding_ReturnWord46WhenZero(game::simulation::CBuilding *self, int32_t flag);
+int32_t CC_THISCALL S4R_CBuilding_CellOfPoint4C(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_SetWord46WhenZero(game::simulation::CBuilding *self, int32_t flag, int32_t value);
 void CC_THISCALL S4R_CBuilding_NotifyIds(game::simulation::CBuilding *self, int32_t value);
 void CC_THISCALL S4R_CBuilding_RemoveIdAndNotifyRole(game::simulation::CBuilding *self, int32_t value);

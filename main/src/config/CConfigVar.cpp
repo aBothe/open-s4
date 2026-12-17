@@ -122,6 +122,19 @@ void CConfigVar::DtorBody()
     m_vptr = VTBL_ConfigVar;
 }
 
+/* 0x431180 (slot 2): the default value of the variable is the empty string at 0x6829C4, so the original's copy of n bytes
+ * (n = 0) and its grow and throw paths are not reached. Here: the out string is cleared, then tidied with keep = true
+ * (MSVCP60 _Tidy, the import 0x5C153C), the same calls in the same order as the original. */
+msvc6::MsvcString *CConfigVar::DefaultString(msvc6::MsvcString *out) const
+{
+    out->allocator = (uint8_t)(uintptr_t)out; /* quirk of the original kept: the low byte of the out pointer */
+    out->ptr = 0;
+    out->len = 0;
+    out->res = 0;
+    MSVCP60_Tidy(out, true);
+    return out;
+}
+
 /* 0x431350 (slot 9): the scalar deleting destructor. The base body runs first; the object is deleted when bit 0 of flags is set. */
 CConfigVar *CConfigVar::DeletingDestructor(uint32_t flags)
 {
@@ -197,3 +210,11 @@ static void ConfigVarInit(const ConfigVarDef *d, void (CC_CDECL *destroy)())
 
 
 #undef CONFIG_VAR
+
+/* thiscall thunk of 0x431180 (slot 2); the original does not use this (it is overwritten by its own code) */
+msvc6::MsvcString *CC_THISCALL S4R_CConfigVar_DefaultString(CConfigVar *self, msvc6::MsvcString *out)
+{
+    msvc6::MsvcString *result = self->DefaultString(out);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

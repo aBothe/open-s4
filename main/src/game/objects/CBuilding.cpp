@@ -272,6 +272,24 @@ int32_t CC_THISCALL S4R_CBuilding_ReturnWord46WhenZero(game::simulation::CBuildi
     return result;
 }
 
+int32_t CC_THISCALL S4R_CBuilding_CellOfPoint4C(game::simulation::CBuilding *self)
+{
+    const int32_t result = self->CellOfPoint4C();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x420290 (thiscall, no arguments; ret 0): the cell index of point4C. The row is the high word read as signed (sar 16), the
+   column the low word (and 0xFFFF); the cell is row * width + column, with the width from the global at 0x6829A8. */
+int32_t game::simulation::CBuilding::CellOfPoint4C() const
+{
+    const uint32_t point = static_cast<uint32_t>(point4C);
+    const int32_t row = static_cast<int32_t>(point) >> 16;
+    const uint32_t column = point & 0xFFFFu;
+    const uint32_t width = *reinterpret_cast<const uint32_t *>(0x006829A8);
+    return static_cast<int32_t>(static_cast<uint32_t>(row) * width + column);
+}
+
 /* 0x4203D0 (thiscall, two arguments: the flag, the value; ret 8; virtual slot 17): when the flag is zero, the low word of the value goes to +0x46, and bit 0x20 of the word at +0x14 is set when the value is above zero, else cleared */
 void game::simulation::CBuilding::SetWord46WhenZero(int32_t flag, int32_t value)
 {
