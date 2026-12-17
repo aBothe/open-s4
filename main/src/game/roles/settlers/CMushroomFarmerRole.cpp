@@ -163,3 +163,17 @@ int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnGlobal629F40(game::roles::sett
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x450D10 (virtual slot 15; one argument; ret 4): xor al, al: returns false */
+bool game::roles::settlers::CMushroomFarmerRole::ReturnFalse(int32_t unused)
+{
+    (void)unused;
+    return false;
+}
+
+int32_t CC_THISCALL S4R_CMushroomFarmerRole_ReturnFalse(game::roles::settlers::CMushroomFarmerRole *self, int32_t unused)
+{
+    const int32_t result = self->ReturnFalse(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

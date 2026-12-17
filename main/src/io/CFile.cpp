@@ -189,3 +189,16 @@ int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot1(io::CFile *self, int32_t unused)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x403B00 (virtual slot 3): lea eax, [ecx+4]; ret: the address of the name member */
+msvc6::MsvcString *io::CFile::ReturnNameAddress()
+{
+    return &name;
+}
+
+msvc6::MsvcString *CC_THISCALL S4R_CFile_ReturnNameAddress(io::CFile *self)
+{
+    msvc6::MsvcString *const result = self->ReturnNameAddress();
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

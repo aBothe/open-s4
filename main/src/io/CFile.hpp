@@ -20,6 +20,9 @@ struct CFile {                  /* io::CFile : IFile, 0x30 bytes (RTTI ".?AVCFil
 
     /* 0x403AB0 (virtual slot 1; one argument; ret 4): returns the constant 0 */
     int32_t ReturnZeroSlot1(int32_t unused);
+
+    /* 0x403B00 (virtual slot 3): lea eax, [ecx+4]; ret: the address of the name member */
+    msvc6::MsvcString *ReturnNameAddress();
 };
 }
 #define VTBL_IFile_base     ((const void *)0x005C1B48)
@@ -39,6 +42,7 @@ io::CFile *CC_THISCALL S4R_CFile_ctor(io::CFile *self); /* 0x407280: the io::CFi
 void   CC_THISCALL S4R_CFile_dtor(io::CFile *self);
 int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot0(io::CFile *self, int32_t unused);
 int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot1(io::CFile *self, int32_t unused);
+msvc6::MsvcString *CC_THISCALL S4R_CFile_ReturnNameAddress(io::CFile *self);
 extern "C" void CC_CDECL S4R_FileTrace(const char *format, const char *file, int line, ...);
 #include "msvc6_exception.h"
 #define CBBFILEEXCEPTION_TYPE MSVC_TYPE_CBBFILEEXCEPTION /* what BaseLib's file functions throw */

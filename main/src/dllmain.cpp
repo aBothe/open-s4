@@ -1290,6 +1290,8 @@ static const hooks::Hook kHooks[] = {
     {0x00589040, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)S4R_CFile_Seek, "CFile::Seek"},
     {0x00403AA0, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CFile_ReturnZeroSlot0, "CFile::ReturnZeroSlot0 (slot 0; 0x403AA0; returns 0)"},
     {0x00403AB0, {0x33, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CFile_ReturnZeroSlot1, "CFile::ReturnZeroSlot1 (slot 1; 0x403AB0; returns 0)"},
+    {0x00403B00, {0x8D, 0x41, 0x04, 0xC3, 0x90}, (void *)S4R_CFile_ReturnNameAddress, "CFile::ReturnNameAddress (slot 3; 0x403B00; returns the address of name)"},
+    {0x00450D10, {0x32, 0xC0, 0xC2, 0x04, 0x00}, (void *)S4R_CMushroomFarmerRole_ReturnFalse, "CMushroomFarmerRole::ReturnFalse (slot 15; 0x450D10; returns false)"},
     {0x00589080, {0x8B, 0x41, 0x2C, 0x50, 0xFF}, (void *)S4R_CFile_Tell, "CFile::Tell", true},
     {0x00589090, {0x53, 0x55, 0x56, 0x8B, 0xF1}, (void *)S4R_CFile_GetSize, "CFile::GetSize"},
     {0x005890D0, {0x8B, 0x41, 0x2C, 0x8B, 0x40}, (void *)S4R_CFile_IsEof, "CFile::IsEof"},
