@@ -2950,6 +2950,7 @@ static const hooks::Hook kHooks[] = {
     {0x004A3CE0, {0x8B, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_CEffects_SetEntryByte5Modulo, "CEffects::SetEntryByte5Modulo (0x4A3CE0; vtable slot 17; thiscall; two stack arguments; ret 8; entry +5 = value % entry +4)"},
     {0x004A3C10, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CEffects_SetEntryField30, "CEffects::SetEntryField30 (0x4A3C10; vtable slot 14; thiscall; two stack arguments; ret 8; clamped to 10..500 at +0x30)"},
     {0x004A3590, {0x56, 0x8B, 0x74, 0x24, 0x08}, (void *)S4R_CEffects_LinkEntry, "CEffects::LinkEntry (0x4A3590; entry table at +0x41B0; grid at +0x20B0)"},
+    {0x004A3690, {0x83, 0xEC, 0x10, 0xA1, 0x04}, (void *)S4R_CEffects_SweepEntries, "CEffects::SweepEntries (0x4A3690; thiscall; no arguments; ret; expiry sweep and free-list rebuild)"},
     {0x004A3EA0, {0x8B, 0x54, 0x24, 0x04, 0x85}, (void *)S4R_CEffects_TakeEntryFlag18, "CEffects::TakeEntryFlag18 (0x4A3EA0; thiscall; one stack argument; ret 4; kind 0xB entries: byte +0x18 returned and cleared)"},
     {0x004A3E20, {0x53, 0x56, 0x57, 0x8B, 0x7C}, (void *)S4R_CEffects_RefillFromPartner, "CEffects::RefillFromPartner (0x4A3E20; thiscall; one stack argument; ret 4; kind 0xB entries refilled from their partner)"},
     {0x004A3DE0, {0x8B, 0x44, 0x24, 0x04, 0x85}, (void *)S4R_CEffects_SetEntryPair20, "CEffects::SetEntryPair20 (0x4A3DE0; thiscall; three stack arguments; ret 0xC; kind 0xB entries get +0x20 and +0x24)"},

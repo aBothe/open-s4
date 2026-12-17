@@ -322,6 +322,41 @@ uint8_t CC_THISCALL S4R_CEffects_TakeEntryFlag18(CEffects *self, uint32_t index)
     return result;
 }
 
+/* 0x4A3690 (thiscall, no arguments, ret): the sweep of the entry table. The dword at +0x441B0 is 0 and +0x441B4 the tick (the
+   dword at +0x20 of the object at 0xA32A04); the free-list head word at +0x4226 is 0. Then for each index from 2 to 0xFFF: an
+   entry whose kind byte (+0) is not 0 is kept while its tick (tick minus +8) is below its span (+0xC), otherwise it is unlinked
+   (UnlinkEntry). Every entry that is free (or was just unlinked) is cleared and chained after the previous free entry: +0x38
+   takes the previous index, the previous entry's +0x3A takes this index (index 1's +0x3A is the head word at +0x4226). */
+void CEffects::SweepEntries()
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    const int32_t tick = *reinterpret_cast<const int32_t *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x20);
+    *reinterpret_cast<int32_t *>(base + 0x441B0) = 0;
+    *reinterpret_cast<int32_t *>(base + 0x441B4) = tick;
+    *reinterpret_cast<uint16_t *>(base + 0x4226) = 0;
+    uint32_t prev = 1;
+    for (uint32_t index = 2; index < 0x1000; ++index) {
+        uint8_t *const entry = base + 0x41B0 + index * 60;
+        if (entry[0] != 0) {
+            const int32_t elapsed = tick - *reinterpret_cast<const int32_t *>(entry + 8);
+            if (elapsed < *reinterpret_cast<const int32_t *>(entry + 0xC))
+                continue;
+            UnlinkEntry(static_cast<int32_t>(index));
+        }
+        for (uint32_t k = 0; k < 60; ++k)
+            entry[k] = 0;
+        *reinterpret_cast<uint16_t *>(entry + 0x38) = static_cast<uint16_t>(prev);
+        *reinterpret_cast<uint16_t *>(base + 0x41B0 + prev * 60 + 0x3A) = static_cast<uint16_t>(index);
+        prev = index;
+    }
+}
+
+void CC_THISCALL S4R_CEffects_SweepEntries(CEffects *self)
+{
+    self->SweepEntries();
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x4A3E20 (thiscall, one stack argument, ret 4; no result): for an index in 1..0xFFF whose entry has kind 0xB and whose partner
    (the dword at +0x30) is in 1..0xFFF with a kind other than 0 and 0xB, the entry is unlinked, filled from the partner's entry by
    0x4A2DB0 (thiscall, one argument, ret 4; not rebuilt) and linked again. */

@@ -62,6 +62,11 @@ public:
        returns 0 otherwise (and for index 0 or >= 0x1000) */
     uint8_t TakeEntryFlag18(uint32_t index);
 
+    /* 0x4A3690 (thiscall, no arguments, ret): resets the free-list head (+0x4226) and the two dwords at +0x441B0 and +0x441B4,
+       then sweeps indices 2..0xFFF: expired entries (tick minus +8 reaches +0xC) are unlinked, and every free entry is cleared
+       and chained after the previous one through +0x38 and +0x3A */
+    void SweepEntries();
+
     /* vtable slot 3 (0x4A33A0; thiscall, no arguments, ret 0): if this is not null, calls slot 0 of the object at this + 8 with 1
        (its scalar deleting destructor, the member's vtable pointer is the dword at +8). */
     void ReleaseMember();
@@ -203,6 +208,7 @@ int32_t CC_THISCALL S4R_CEffects_FillFromFreeHead(CEffects *self, uint32_t arg1,
 void CC_THISCALL S4R_CEffects_SetEntryPair20(CEffects *self, uint32_t index, int32_t a2, int32_t a3);
 void CC_THISCALL S4R_CEffects_RefillFromPartner(CEffects *self, uint32_t index);
 uint8_t CC_THISCALL S4R_CEffects_TakeEntryFlag18(CEffects *self, uint32_t index);
+void CC_THISCALL S4R_CEffects_SweepEntries(CEffects *self);
 void CC_THISCALL S4R_CEffects_ReleaseMember(CEffects *self);
 void CC_THISCALL S4R_CEffects_FreeEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_ReleaseEntry(CEffects *self, int32_t index);
