@@ -216,7 +216,9 @@ void TileLinks::RemoveFromRecord(uint32_t index, uint32_t value)
 /* 0x51F100 (cdecl, two stack arguments: the record index, the value; plain ret). The list of the record is the count byte at +0,
    the head word at +2 and one word per entry from +4. When the value is among the entries nothing changes. Otherwise, when the
    slot after the last entry is free (its high byte is 0xFF), the value is appended. Else the list is copied to a block from
-   AllocateLinks (0x51F030) of the same count, the record takes the new block, the old list is released, and the value is
+   AllocateLinks (0x51F030) with count + 1 entries (one more than the list has, for the appended value; the first version of
+   this rebuild passed count, so the append wrote one entry past the block and corrupted the next block: random map crash),
+   the record takes the new block, the old list is released, and the value is
    appended to the new list. TouchLinks (0x51EDD0, a no-op) is called last in both cases. */
 void TileLinks::AddWord(uint32_t index, uint32_t value)
 {
@@ -236,7 +238,7 @@ void TileLinks::AddWord(uint32_t index, uint32_t value)
     }
     else
     {
-        uint8_t *fresh = AllocateLinks(count);
+        uint8_t *fresh = AllocateLinks(count + 1);
         record.SetWords(reinterpret_cast<uint16_t *>(fresh));
         /* the copy is (count + 3) / 2 dwords: the head and the words (the original copies the dwords with one loop) */
         const uint32_t dwords = (count + 3) >> 1;
