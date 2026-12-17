@@ -2,7 +2,7 @@
    IBuildingRole (game/roles/IBuildingRole.hpp). The factory (the caller of the constructor 0x428D10 at 0x424DCC) allocates
    0x180 bytes; the object is 0x180 bytes (the size is from that allocation, not otherwise confirmed).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x4256C0) and its body (0x4256E0), slot 0 (type id), slot 10, 11,
-   13, 14, 17, 23 and 28. Still original: the dump (slot 1), the step (slot 3), slots 5, 6, 7, 18, 19 and 22, the stream
+   13, 14, 17, 23 and 28. Also rebuilt: the dump (slot 1, 0x42FD70). Still original: the step (slot 3), slots 5, 6, 7, 18, 19 and 22, the stream
    loader (0x42FCF0, sets the vptr and reads the stream) and the shared slots of the interface.
 
    Fields of its own (after the interface's 0x178 bytes):
@@ -38,6 +38,10 @@ public:
     /* 0x4256A0 (thiscall, no arguments; ret 0): virtual slot 11, returns true */
     bool ReturnTrueSlot11();
 
+    /* 0x42FD70 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),
+       then " 1 " and the word objectId (+0x17C, unsigned). */
+    void Dump(msvc6::OStream &stream);
+
     /* 0x425640 (thiscall, one argument; ret 4): virtual slot 13, returns 0 */
     int ReturnZeroSlot13(int unused);
 
@@ -68,6 +72,7 @@ static_assert(offsetof(CFarmBuildingRole, objectId) == 0x17C, "objectId");
 }
 
 /* the hook entries (thiscall) */
+void CC_THISCALL S4R_CFarmBuildingRole_Dump(game::roles::buildings::CFarmBuildingRole *self, void *stream);
 game::roles::IBuildingRole *CC_THISCALL S4R_CFarmBuildingRole_ScalarDeleting(game::roles::buildings::CFarmBuildingRole *self, unsigned flags);
 void CC_THISCALL S4R_CFarmBuildingRole_DestructorBody(game::roles::buildings::CFarmBuildingRole *self);
 int CC_THISCALL S4R_CFarmBuildingRole_TypeId(game::roles::buildings::CFarmBuildingRole *self);

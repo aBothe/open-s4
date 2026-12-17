@@ -1,6 +1,6 @@
 /* CDarkMushroomFarmRole.cpp - CDarkMushroomFarmRole (CDarkMushroomFarmRole.hpp): 0x425A10 (slot 2, the scalar deleting
    destructor), 0x425A30 (its body), 0x4259E0 (slot 0), 0x4259F0 (slot 10), 0x4259A0 (slot 13), 0x4259B0 (slot 14),
-   0x4259C0 (slot 17), 0x42DDE0 (slot 19), 0x42E190 (slot 22), 0x425A00 (slot 23), 0x4259D0 (slot 28).
+   0x4259C0 (slot 17), 0x42DDE0 (slot 19), 0x42E190 (slot 22), 0x425A00 (slot 23), 0x4259D0 (slot 28), 0x42DC00 (slot 1, the dump).
    Not rebuilt: see the header. */
 #include "s4.h"
 #include "msvc6.h"
@@ -103,6 +103,23 @@ int CDarkMushroomFarmRole::ReturnConstSlot28()
 }
 
 /* the hook entries (thiscall; a forwarding call ends with its own ret, the barrier keeps the compiler from a jmp) */
+
+/* 0x42DC00 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump is IBuildingRole::Dump (0x429070);
+   then " 1 " and the seven dwords words180 (int each). */
+void game::roles::buildings::CDarkMushroomFarmRole::Dump(msvc6::OStream &stream)
+{
+    IBuildingRole::Dump(stream);
+    msvc6::OStream &s = stream;
+    s << (char)(' ') << (unsigned)(1) << (char)(' ');
+    for (int i = 0; i < 7; i++)
+        s << (char)(' ') << (int)words180[i] << (char)(' ');
+}
+
+CC_THISCALL void S4R_CDarkMushroomFarmRole_Dump(game::roles::buildings::CDarkMushroomFarmRole *self, void *stream)
+{
+    self->Dump(*(msvc6::OStream *)stream);
+    S4R_NO_TAIL_JUMP();
+}
 
 CC_THISCALL game::roles::IBuildingRole *S4R_CDarkMushroomFarmRole_ScalarDeleting(game::roles::buildings::CDarkMushroomFarmRole *self, unsigned flags)
 {

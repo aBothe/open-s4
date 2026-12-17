@@ -4,7 +4,7 @@
    The role has no fields of its own that the rebuilt code uses; it works on the interface's fields (targetId at +0x08,
    the flag byte at +0x1D).
    Rebuilt here: the scalar deleting destructor (slot 2, 0x425A10) and its body (0x425A30), slot 0 (type id), slot 10,
-   13, 14, 17, 19, 22, 23 and 28. Still original: the dump (slot 1), slots 3, 5, 6, 7 and 11 and the shared slots of the
+   13, 14, 17, 19, 22, 23 and 28. Also rebuilt: the dump (slot 1, 0x42DC00), which prints the seven dwords at +0x180 to +0x198 (words180). Still original: slots 3, 5, 6, 7 and 11 and the shared slots of the
    interface (4, 8, 9, 12, 15, 16, 18, 20, 21, 24 to 27, 29 to 31). */
 #ifndef S4R_CDARKMUSHROOMFARMROLE_HPP
 #define S4R_CDARKMUSHROOMFARMROLE_HPP
@@ -20,6 +20,10 @@ namespace buildings {
 
 class CDarkMushroomFarmRole : public IBuildingRole {
 public:
+    /* 0x42DC00 (thiscall, one argument: the stream; ret 4): virtual slot 1, the dump. The base dump (IBuildingRole::Dump, 0x429070),
+       then " 1 " and the seven dwords words180 (int each). */
+    void Dump(msvc6::OStream &stream);
+
     /* 0x425A10 (thiscall, one argument: the flags; ret 4; returns the object): virtual slot 2, the scalar deleting
        destructor. Runs DestructorBody, then frees the block when bit 0 of the flags is set. */
     game::roles::IBuildingRole *ScalarDeleting(unsigned flags);
@@ -55,13 +59,23 @@ public:
 
     /* 0x4259D0 (thiscall, no arguments; ret 0): virtual slot 28, returns 0x14 */
     int ReturnConstSlot28();
+
+    char    pad178[0x180 - 0x178];
+    int32_t words180[7];    /* +0x180 .. +0x198: seven dwords, printed by the dump (their meaning is not known) */
 };
+
+/* the class adds fields to IBuildingRole (which has fields), so it is not standard layout; the offsets are the original's */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Winvalid-offsetof"
+static_assert(offsetof(CDarkMushroomFarmRole, words180) == 0x180, "words180");
+#pragma clang diagnostic pop
 
 }
 }
 }
 
 /* the hook entries (thiscall) */
+void CC_THISCALL S4R_CDarkMushroomFarmRole_Dump(game::roles::buildings::CDarkMushroomFarmRole *self, void *stream);
 game::roles::IBuildingRole *CC_THISCALL S4R_CDarkMushroomFarmRole_ScalarDeleting(game::roles::buildings::CDarkMushroomFarmRole *self, unsigned flags);
 void CC_THISCALL S4R_CDarkMushroomFarmRole_DestructorBody(game::roles::buildings::CDarkMushroomFarmRole *self);
 int CC_THISCALL S4R_CDarkMushroomFarmRole_TypeId(game::roles::buildings::CDarkMushroomFarmRole *self);
