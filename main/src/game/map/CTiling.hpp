@@ -55,6 +55,11 @@ public:
     /* 0x523170 (thiscall, one argument; ret 4; virtual slot 18): returns the constant 0 */
     int32_t ReturnZero(int32_t unused);
 
+    /* 0x522660 (thiscall, no arguments; ret 0; vtable slot 1): when the flag at 0x9A40F8 is set, clears it, calls slot 3 of the
+       fog object (CFogging::Current), CShipRegistry::CleanUp, clears the table pointers at 0x9A4124 and 0x9A4128 and the
+       five words at 0x9A4130..0x9A4140 (the tail jump into 0x51F4F0) */
+    static void ResetTables();
+
     /* 0x522F10 (virtual slot 13; no arguments): the global at 0x9A4138 minus the global at 0x9A40FC */
     int32_t ReturnGlobalDifference();
 };
@@ -67,5 +72,6 @@ int32_t CC_THISCALL S4R_CTiling_NegativeOrZeroTable8F3E0C(game::map::CTiling *se
 int32_t CC_THISCALL S4R_CTiling_ReturnGlobal9A40FC(game::map::CTiling *self);
 int32_t CC_THISCALL S4R_CTiling_ReturnZero(game::map::CTiling *self, int32_t unused);
 int32_t CC_THISCALL S4R_CTiling_ReturnGlobalDifference(game::map::CTiling *self);
+void CC_THISCALL S4R_CTiling_ResetTables(game::map::CTiling *self);
 
 #endif

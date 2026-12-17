@@ -5,6 +5,8 @@
 
 #include "s4.h"
 #include "game/map/CTiling.hpp"
+#include "game/map/CFogging.hpp"
+#include "game/movement/ship/CShipRegistry.hpp"
 
 namespace game::map {
 
@@ -80,4 +82,33 @@ int32_t CC_THISCALL S4R_CTiling_ReturnGlobalDifference(game::map::CTiling *self)
     const int32_t result = self->ReturnGlobalDifference();
     S4R_NO_TAIL_JUMP();
     return result;
+}
+
+/* 0x522660 (thiscall, no arguments, ret 0; vtable slot 1): see the header. The fog object's slot 3 takes no arguments. */
+void game::map::CTiling::ResetTables()
+{
+    if (GAME_VAR(uint32_t, 0x009A40F8) == 0)
+        return;
+    GAME_VAR(uint32_t, 0x009A40F8) = 0;
+    game::map::CFogging *const fog = game::map::CFogging::Current();
+    typedef void(CC_THISCALL * Fn)(game::map::CFogging *);
+    reinterpret_cast<Fn>(VFUNC(fog, 3))(fog);
+    game::movement::ship::CShipRegistry::CleanUp();
+    GAME_VAR(uint32_t, 0x009A4124) = 0;
+    GAME_VAR(uint32_t, 0x009A4128) = 0;
+    /* the tail jump into 0x51F4F0: when 0x9A4130 is set, clears the five words 0x9A4130..0x9A4140 */
+    if (GAME_VAR(uint32_t, 0x009A4130) != 0) {
+        GAME_VAR(uint32_t, 0x009A4130) = 0;
+        GAME_VAR(uint32_t, 0x009A4134) = 0;
+        GAME_VAR(uint32_t, 0x009A4138) = 0;
+        GAME_VAR(uint32_t, 0x009A413C) = 0;
+        GAME_VAR(uint32_t, 0x009A4140) = 0;
+    }
+}
+
+void CC_THISCALL S4R_CTiling_ResetTables(game::map::CTiling *self)
+{
+    (void)self;
+    game::map::CTiling::ResetTables();
+    S4R_NO_TAIL_JUMP();
 }
