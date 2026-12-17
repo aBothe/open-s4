@@ -124,7 +124,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CFarmBuildingRole | 5C4CA4 | covered (declared, hooked) | game/roles/buildings/CFarmBuildingRole.hpp | 9 |
 | CFerryLoadInfo | 5D7438 | covered (declared, hooked) | game/info/CFerryLoadInfo.hpp | 2 |
 | CFerryShip | 5CA328 | covered (declared, hooked) | game/objects/CFerryShip.hpp | 9 |
-| CFile | 5C1B68 | covered (declared, hooked) | io/CFile.hpp | 10 |
+| CFile | 5C1B68 | covered (declared, hooked) | io/CFile.hpp | 12 |
 | CFileEx | 5C1C68 | covered (declared, hooked) | io/CFileEx.hpp | 11 |
 | CFleeRole | 5C7000 | covered (declared, hooked) | game/roles/settlers/CFleeRole.hpp | 14 |
 | CFogging | 5F7DEC | covered (declared, hooked) | game/map/CFogging.hpp | 22 |

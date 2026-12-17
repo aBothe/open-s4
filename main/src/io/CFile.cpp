@@ -161,3 +161,31 @@ void CC_THISCALL S4R_CFile_dtor(CFile *self)
 {
     CFile_Destroy(self);
 }
+
+/* 0x403AA0 (virtual slot 0; one argument; ret 4): the constant 0 */
+int32_t io::CFile::ReturnZeroSlot0(int32_t unused)
+{
+    (void)unused;
+    return 0;
+}
+
+int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot0(io::CFile *self, int32_t unused)
+{
+    const int32_t result = self->ReturnZeroSlot0(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x403AB0 (virtual slot 1; one argument; ret 4): the constant 0 */
+int32_t io::CFile::ReturnZeroSlot1(int32_t unused)
+{
+    (void)unused;
+    return 0;
+}
+
+int32_t CC_THISCALL S4R_CFile_ReturnZeroSlot1(io::CFile *self, int32_t unused)
+{
+    const int32_t result = self->ReturnZeroSlot1(unused);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
