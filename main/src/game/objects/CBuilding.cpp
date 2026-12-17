@@ -255,3 +255,37 @@ int32_t CC_THISCALL S4R_CBuilding_ReturnGlobal628180(game::simulation::CBuilding
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x420400 (thiscall, one argument: the flag; ret 4; virtual slot 18): 0 when the flag is nonzero, else the word at +0x46 */
+uint16_t game::simulation::CBuilding::ReturnWord46WhenZero(int32_t flag)
+{
+    if (flag != 0)
+        return 0;
+    return word46;
+}
+
+int32_t CC_THISCALL S4R_CBuilding_ReturnWord46WhenZero(game::simulation::CBuilding *self, int32_t flag)
+{
+    const int32_t result = self->ReturnWord46WhenZero(flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+/* 0x4203D0 (thiscall, two arguments: the flag, the value; ret 8; virtual slot 17): when the flag is zero, the low word of the value goes to +0x46, and bit 0x20 of the word at +0x14 is set when the value is above zero, else cleared */
+void game::simulation::CBuilding::SetWord46WhenZero(int32_t flag, int32_t value)
+{
+    if (flag != 0)
+        return;
+    word46 = static_cast<uint16_t>(value);
+    int32_t &flags = *reinterpret_cast<int32_t *>(reinterpret_cast<uint8_t *>(this) + 0x14);
+    if (value > 0)
+        flags |= 0x20;
+    else
+        flags &= ~0x20;
+}
+
+void CC_THISCALL S4R_CBuilding_SetWord46WhenZero(game::simulation::CBuilding *self, int32_t flag, int32_t value)
+{
+    self->SetWord46WhenZero(flag, value);
+    S4R_NO_TAIL_JUMP();
+}

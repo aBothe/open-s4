@@ -48,6 +48,12 @@ public:
     /* 0x41EDA0 (thiscall, no arguments; ret 0; virtual slot 0): returns the global at 0x628180 (not named yet) */
     int32_t ReturnGlobal628180();
 
+    /* 0x420400 (thiscall, one argument: the flag; ret 4; virtual slot 18): returns 0 when the flag is nonzero, else the word at +0x46 (word46), zero-extended */
+    uint16_t ReturnWord46WhenZero(int32_t flag);
+
+    /* 0x4203D0 (thiscall, two arguments: the flag, the value; ret 8; virtual slot 17): when the flag is zero, stores the low word of the value at +0x46 and sets bit 0x20 of the word at +0x14 when the value is above zero, else clears it */
+    void SetWord46WhenZero(int32_t flag, int32_t value);
+
     void LogicUpdate();
 
     CBuilding *Construct(int x, int y, int type, int player, uint8_t roleOwned, game::roles::IBuildingRole *role, int id);
@@ -118,6 +124,8 @@ game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_Construct(game::simulatio
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ConstructForLoad(game::simulation::CBuilding *self, void *stream);
 void CC_THISCALL S4R_CBuilding_LogicUpdate(game::simulation::CBuilding *self);
 int32_t CC_THISCALL S4R_CBuilding_ReturnGlobal628180(game::simulation::CBuilding *self);
+int32_t CC_THISCALL S4R_CBuilding_ReturnWord46WhenZero(game::simulation::CBuilding *self, int32_t flag);
+void CC_THISCALL S4R_CBuilding_SetWord46WhenZero(game::simulation::CBuilding *self, int32_t flag, int32_t value);
 void CC_THISCALL S4R_CBuilding_Destruct(game::simulation::CBuilding *self);
 void CC_THISCALL S4R_CBuilding_ReleaseSettler(game::simulation::CBuilding *self, unsigned index);
 game::simulation::CBuilding *CC_THISCALL S4R_CBuilding_ScalarDeleting(game::simulation::CBuilding *self, unsigned flags);
