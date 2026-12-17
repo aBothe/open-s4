@@ -507,7 +507,7 @@ struct Hook {
     const BYTE  expected[5]; /* first bytes of the original, to refuse patching a different build */
     void       *rebuilt;
     const char *name;
-    bool        assumedUnused; /* true: the static analysis found no caller left; the first call is logged (TrapHit) */
+    bool        assumedUnused = false; /* true: the static analysis found no caller left; the first call is logged (TrapHit) */
 };
 }
 
