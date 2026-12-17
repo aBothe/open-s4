@@ -947,6 +947,7 @@ static const hooks::Hook kHooks[] = {
     {0x004EC8E0, {0x56, 0x8B, 0xF1, 0xFF, 0x15}, (void *)S4R_ISoundEngine_DeletingDestructor, "engine::ISoundEngine::DeletingDestructor (0x4EC8E0)"},
     {0x00583230, {0x56, 0x8B, 0xF1, 0xFF, 0x15}, (void *)S4R_IEventEngine_DeletingDestructor, "engine::IEventEngine::DeletingDestructor (0x583230)"},
     {0x004B2730, {0x6A, 0xFF, 0x68, 0x18, 0x6B}, (void *)S4R_CLogic_DtorBody, "game::simulation::CLogic::DtorBody (0x4B2730)"},
+    {0x00402FE0, {0x53, 0x8A, 0x5C, 0x24, 0x08}, (void *)S4R_CEvn_Logic_VectorDeletingDestructor, "engine::CEvn_Logic::VectorDeletingDestructor (0x402FE0)"},
     {0x00407750, {0x51, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_GeneralEntry_Load, "game::savegame::GeneralEntry::Load (0x407750)"},
     {0x00407F80, {0x8B, 0x01, 0x56, 0x8B, 0x74}, (void *)S4R_CrcByte, "crc byte", true},
     {0x00407F30, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CrcBuffer, "crc buffer", true},

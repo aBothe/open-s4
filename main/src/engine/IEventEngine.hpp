@@ -67,8 +67,15 @@ struct CEvn_Logic : CEvn_Event {
         vtable = IAT_PTR(0x005C10AC);
     }
     static void FromImport(CEvn_Logic *ev, unsigned type_, unsigned wParam_, uint8_t player_);
+    /* 0x402FE0 (vtable slot 2 of 0x5DC46C; thiscall, one stack argument; ret 4): the scalar deleting destructor when flags bit 2
+     * is clear (element destructor through IAT 0x5C109C, then free when bit 0 is set; returns this). With bit 2 (array) the element
+     * count is the cookie at this-4; the CRT iterator 0x5B0286 destroys the elements, the block at this-4 is freed when bit 0 is
+     * set, and the result is this-4. */
+    void *VectorDeletingDestructor(uint8_t flags);
 };
 }
+
+void *CC_THISCALL S4R_CEvn_Logic_VectorDeletingDestructor(engine::CEvn_Logic *self, uint8_t flags); /* 0x402FE0 */
 /* ??0CEvn_Event@@QAE@IIIE@Z (EventEngine.dll): CEvn_Event(type, wParam, lParam, flag) */
 #define CEvn_Event_ctor ((engine::CEvn_Event * (CC_THISCALL *)(engine::CEvn_Event *, unsigned, unsigned, unsigned, uint8_t))IAT_PTR(0x005C10B0))
 inline void engine::CEvn_Logic::FromImport(CEvn_Logic *ev, unsigned type_, unsigned wParam_, uint8_t player_)
