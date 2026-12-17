@@ -6,7 +6,7 @@
 #include "msvc6_deque.h"
 #include "util/CTraceRing.hpp"
 #include "game/CStatistic.hpp"
-#include "game/map/MapCellRelease.hpp"
+#include "game/movement/CWalking.hpp"
 #include "game/ai/taskforce/CAITaskForceMember.hpp"
 #include "game/CMapObjectMgr.hpp"
 #include "game/CObjectList.hpp"
@@ -49,7 +49,7 @@ void CMapObjectMgr::Kill(uint32_t id, int attacker)
     o->field14 = static_cast<int>(v);
 
     if (o->field1C != 0xFFFF)
-        map::ReleaseMapCell(o);
+        S4R_CWalking_UnregisterIfListed(reinterpret_cast<game::movement::CWalking *>(o)); /* 0x526040 */
 
     if (o->field14 & 0x600)
         S4R_CSelection_RemoveId(reinterpret_cast<game::CSelection *>(0x00794B98), o->id);

@@ -52,6 +52,8 @@
 #include "game/KeyPairList.hpp"
 #include "game/ObjectTaskDispatch.hpp"
 #include "game/OwnerNotify.hpp"
+#include "game/CSelection.hpp"
+#include "game/objects/ObjectIdList.hpp"
 #include "resources/CGfxManager.hpp"
 
 namespace game::simulation {
@@ -366,8 +368,7 @@ bool CCart::HasRemovableGarrisonSlot(uint32_t id)
 /* 0x462010 (thiscall, one argument: the object id; ret 4). The garrison slot release. When HasRemovableGarrisonSlot(id) holds:
    counterD2 is incremented when HasGarrisonSlotKind2F(id), counterD3 when HasGarrisonSlotKind1(id); then the first slot with the id
    is removed (the slots after it move down one, and last moves back one record). Then 0x469D90 is called in both cases (a ret 4
-   stub, called by address). The name is a guess. */
-#define FUN_00469D90_Stub ((void (CC_THISCALL *)(void *, uint32_t))0x00469D90)
+   stub: S4R_CVehicle_NoOpSlot31). The name is a guess. */
 void CCart::ReleaseGarrisonSlot(uint32_t id)
 {
     if (HasRemovableGarrisonSlot(id)) {
@@ -386,16 +387,12 @@ void CCart::ReleaseGarrisonSlot(uint32_t id)
             }
         }
     }
-    FUN_00469D90_Stub(this, id);
+    S4R_CVehicle_NoOpSlot31(this, id);
 }
 
 /* 0x461DF0 (thiscall, one argument: the object id; ret 4). The garrison slot lock; see CCart.hpp. The name is a guess. */
 #define FUN_00526040_Stub  ((void (CC_CDECL *)(void *))0x00526040)
 #define FUN_0049A910_Stub  ((void (CC_THISCALL *)(void *, uint32_t, int32_t))0x0049A910)
-#define FUN_004AF230_Stub  ((void (CC_THISCALL *)(void *, uint32_t))0x004AF230)
-#define FUN_0047A140_Stub  ((void (CC_THISCALL *)(void *, uint32_t))0x0047A140)
-#define FUN_00469D70_Stub  ((void (CC_THISCALL *)(void *, uint32_t))0x00469D70)
-#define GLOBAL_OBJECT_794B98 ((void *)0x00794B98)
 void CCart::LockGarrisonSlot(uint32_t id)
 {
     if (kDirectDamageByte != 0) {
@@ -422,12 +419,12 @@ void CCart::LockGarrisonSlot(uint32_t id)
                     FUN_0049A910_Stub(eco, obj->word0C, static_cast<int32_t>(-1));
             }
             if ((obj->field14 & 0x200) != 0)
-                FUN_004AF230_Stub(GLOBAL_OBJECT_794B98, obj->id);
-            FUN_0047A140_Stub(reinterpret_cast<uint8_t *>(this) + 0x98, id);
+                S4R_CSelection_RemoveId(game::CSelection::Instance(), static_cast<int>(obj->id));
+            S4R_ObjectIdList_RemoveIdAndNotify(reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + 0x98), id);
             ((void (CC_THISCALL *)(void *, int))VFUNC(this, 37))(this, 1);
         }
     }
-    FUN_00469D70_Stub(this, id);
+    S4R_CVehicle_NoOpSlot32(this, id);
 }
 
 /* 0x462C20 (thiscall, one argument: the packed position; ret 4). See CCart.hpp. The name is a guess. */
@@ -436,7 +433,7 @@ void CCart::MoveTo(uint32_t packed)
 {
     pos = game::map::MapPosition(static_cast<int>(packed));
     ((void (CC_THISCALL *)(void *, uint32_t))VFUNC(this, 49))(this, packed);
-    FUN_00526010_Stub(this);
+    FUN_00526010_Stub(this); /* 0x526010 stays original: CWalking::Reregister, but this is a CCart, not a CWalking */
     field14 = (field14 & ~0x8000) | 0x2100;
 }
 
@@ -613,10 +610,9 @@ void CCart::ApplyDirection(uint32_t flags)
 }
 
 /* 0x462C50 (thiscall, no arguments; returns bool). See CCart.hpp. The name is a guess. */
-#define FUN_0046AA00_Stub ((bool (CC_THISCALL *)(void *))0x0046AA00)
 bool CCart::TestKindAndNoDirectDamage()
 {
-    if (!FUN_0046AA00_Stub(this))
+    if (!S4R_CVehicle_TestKindAndFlag2000000(this))
         return false;
     return kDirectDamageByte == 0;
 }

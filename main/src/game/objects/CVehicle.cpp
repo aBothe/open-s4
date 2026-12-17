@@ -14,6 +14,7 @@
 #include "game/objects/CVehicle.hpp"
 #include "game/CEntityTask.hpp"
 #include "game/ObjectIdList.hpp"
+#include "game/objects/ObjectIdList.hpp"
 #include "resources/CGfxManager.hpp"
 #include "game/map/HexDistance.hpp"
 #include "game/BucketUnlink.hpp"
@@ -198,15 +199,12 @@ void game::simulation::CVehicle::ClearField14Bit2000()
     field14 &= ~0x2000;
 }
 
-/* 0x47A0E0 (thiscall, two stack arguments: the value first, then the id; ret 8): appends a node to the list it is called on
-   (the id is the word +8 of the node). Not rebuilt; called by address. */
-#define FUN_0047A0E0_AppendNode ((void (CC_THISCALL *)(void *, uint32_t, uint32_t))0x0047A0E0)
-
-/* 0x46AA20 (see CVehicle.hpp): the list at +0x98 gets a node with the object's id and the argument */
+/* 0x46AA20 (see CVehicle.hpp): the list at +0x98 gets a node with the object's id and the argument.
+   The append is the rebuilt ObjectIdList::AppendIdAndNotify (0x47A0E0). */
 void game::simulation::CVehicle::AppendOwnIdNode(uint32_t arg)
 {
-    void *list = reinterpret_cast<uint8_t *>(this) + VEHICLE_OFF_LIST;
-    FUN_0047A0E0_AppendNode(list, arg, static_cast<uint32_t>(id));
+    game::simulation::ObjectIdList *list = reinterpret_cast<game::simulation::ObjectIdList *>(reinterpret_cast<uint8_t *>(this) + VEHICLE_OFF_LIST);
+    S4R_ObjectIdList_AppendIdAndNotify(list, arg, static_cast<uint32_t>(id));
 }
 
 /* 0x46AA60 (see CVehicle.hpp): the list at +0x98 gets the argument through its slot-20 notification */

@@ -324,7 +324,7 @@ void game::simulation::CBuilding::RemoveFromWorld()
 {
     uint8_t *const bytes = reinterpret_cast<uint8_t *>(this);
 
-    /* ReleaseMapCell (0x526040, cdecl, one argument: the object) */
+    /* CWalking::UnregisterIfListed (0x526040, cdecl, one argument: the object; still called by address here) */
     ((void (CC_CDECL *)(void *))0x00526040)(this);
 
     /* the cell's building word is cleared when bit 24 of the flags (+0x14) is set */
