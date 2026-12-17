@@ -26,6 +26,12 @@ jobs:
   nightly:
     runs-on: windows-latest   # build.cmd is a Windows batch file and uses PowerShell
     steps:
+      - name: Make new repositories SHA-256 (this repo uses SHA-256 object names)
+        # actions/checkout runs "git init" and fetches; the runner's git defaults to SHA-1,
+        # and the fetch fails with "mismatched algorithms: client sha1; server sha256".
+        shell: bash
+        run: git config --global init.defaultObjectFormat sha256
+
       - name: Check out (with tags, so the nightly tag can be compared)
         uses: actions/checkout@v4
         with:
