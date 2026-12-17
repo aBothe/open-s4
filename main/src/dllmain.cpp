@@ -70,6 +70,7 @@
 #include "game/script/CGameScriptManager.hpp"
 #include "game/states/CStateAOSplash.hpp"
 #include "game/states/CStateBriefing.hpp"
+#include "game/CErrorMessages.hpp"
 #include "game/states/CStateCredits.hpp"
 #include "game/states/CStateEcoStatistic.hpp"
 #include "game/states/CStateEndStatistic.hpp"
@@ -681,6 +682,7 @@ static const hooks::Hook kHooks[] = {
     {0x004C22D0, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CStateBriefing_CreateGui, "CStateBriefing::CreateGui", true},
     {0x004C2420, {0x8B, 0x44, 0x24, 0x04, 0x53}, (void *)game::states::campaigns::CStateBriefing::SetTexts, "CStateBriefing::SetTexts", true},
     {0x004D0670, {0x6A, 0xFF, 0x68, 0x54, 0x80}, (void *)game::states::campaigns::CStateBriefing::CopyGfx35To1, "CStateBriefing::CopyGfx35To1"},
+    {0x004E3AF0, {0x8B, 0x4C, 0x24, 0x04, 0xE8}, (void *)&CErrorMessages::Text, "CErrorMessages::Text (vtable slot 0; 0x4E3AF0)"},
     {0x00534570, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_BriefingDialogProc, "BriefingDialogProc", true},
     {0x00534460, {0xA1, 0x0C, 0x2A, 0xA3, 0x00}, (void *)S4R_InitBriefingDialog, "InitBriefingDialog", true},
     {0x004C3ED0, {0x6A, 0xFF, 0x68, 0x0B, 0x75}, (void *)game::states::menus::CStateEndStatistic::Create, "CStateEndStatistic factory", true},

@@ -115,7 +115,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CEndStatistic | 5D70BC | covered (declared, hooked) | game/CEndStatistic.hpp | 11 |
 | CEntityEvent | 5C2524 | covered (declared, hooked) | game/CEntityEvent.hpp | 1 |
 | CEntityTask | 5C3018 | covered (declared, hooked) | game/CEntityTask.hpp | 3 |
-| CErrorMessages | 5DC0E8 | not declared |  | 0 |
+| CErrorMessages | 5DC0E8 | covered (declared, hooked) | game/CErrorMessages.hpp | 1 |
 | CEvn_Logic | 5DC46C | covered (declared, hooked) | engine/IEventEngine.hpp | 2 |
 | CExtendedMenuInfo | 5D74A4 | covered (declared, hooked) | game/info/CExtendedMenuInfo.hpp | 2 |
 | CExtraCD | 5DC2E0 | covered (declared, hooked) | addons/CExtraCD.hpp | 2 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 280, declared only 0, not declared 58, of 338 distinct names.
+Totals: covered 281, declared only 0, not declared 57, of 338 distinct names.
