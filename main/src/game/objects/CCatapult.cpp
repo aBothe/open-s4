@@ -154,6 +154,24 @@ CC_THISCALL uint32_t S4R_CCatapult_FindNeighbourCell(game::simulation::CCatapult
     return result;
 }
 
+/* 0x463910 (thiscall, no arguments; ret 0): virtual slot 3, see CCatapult.hpp. The mixin's slot 0 gets the mixin as ecx and three
+   stack arguments (this, the dword at +0xBC, the dword at +0xC0); the callee pops them (ret 12). */
+void game::simulation::CCatapult::Slot3()
+{
+    uint8_t *self = reinterpret_cast<uint8_t *>(this);
+    void *mixin = self + 0xB0;
+    const uint32_t arg2 = *reinterpret_cast<uint32_t *>(self + 0xBC);
+    const uint32_t arg3 = *reinterpret_cast<uint32_t *>(self + 0xC0);
+    ((void(CC_THISCALL *)(void *, void *, uint32_t, uint32_t))VFUNC(mixin, 0))(mixin, this, arg2, arg3);
+    SetTypeRecordAndRegister();
+}
+
+void CC_THISCALL S4R_CCatapult_Slot3(game::simulation::CCatapult *self)
+{
+    self->Slot3();
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 0 of this function */
+}
+
 CC_THISCALL game::simulation::CCatapult *S4R_CCatapult_DeletingDestructor(game::simulation::CCatapult *self, uint32_t flags)
 {
     game::simulation::CCatapult *result = self->DeletingDestructor(flags);

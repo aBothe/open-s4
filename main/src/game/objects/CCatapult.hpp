@@ -41,6 +41,11 @@ public:
        the packed position (y << 16) + x of the first cell that is empty or holds an object whose kind byte is not zero; 0
        when the walk finds none. The grid is the one at 0x681E08, with the width at 0x6829A8. */
     uint32_t FindNeighbourCell(uint32_t unusedA, uint32_t unusedB);
+
+    /* 0x463910 (thiscall, no arguments; ret 0). Virtual slot 3 of CCatapult 0x5C9D58. Calls virtual slot 0 of the mixin at +0xB0
+       (ecx = the mixin; arguments: this, the dword at +0xBC, the dword at +0xC0), then CVehicle::SetTypeRecordAndRegister
+       (0x469980) on this. The name is a guess: the first call is the mixin's shared slot 0, the second the vehicle's slot 3. */
+    void Slot3();
 };
 
 }
@@ -51,5 +56,6 @@ int CC_THISCALL S4R_CCatapult_ConstantFour(game::simulation::CCatapult *self);
 game::simulation::CCatapult *CC_THISCALL S4R_CCatapult_DeletingDestructor(game::simulation::CCatapult *self, uint32_t flags);
 void CC_THISCALL S4R_CCatapult_LoadFromNeighbourPile(game::simulation::CCatapult *self);
 uint32_t CC_THISCALL S4R_CCatapult_FindNeighbourCell(game::simulation::CCatapult *self, uint32_t unusedA, uint32_t unusedB);
+void CC_THISCALL S4R_CCatapult_Slot3(game::simulation::CCatapult *self);
 
 #endif
