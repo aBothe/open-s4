@@ -84,7 +84,8 @@ public:
     void SetMessage(const char *text, bool flag);
 
     /* Vtable slot 22 at 0x57F050 (thiscall, no stack argument, plain ret; the name is a guess): SetMessage with the
-     * string at 0x6829C4 (an empty string in the binary) and the flag false. The original's SEH frame is not rebuilt. */
+     * string at 0x6829C4 (in the zero-filled tail of .data, beyond its raw data, so empty at load unless something
+     * writes it at run time) and the flag false. The original's SEH frame is not rebuilt. */
     void SetMessageLiteral();
 
     /* Vtable slot 23 at 0x57F3E0 (thiscall, no stack argument, plain ret; the name is a guess): calls WSAStartup(0x101,
