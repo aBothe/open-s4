@@ -85,3 +85,24 @@ void CC_THISCALL S4R_CStone_LogicUpdate(game::simulation::CStone *self)
     self->LogicUpdate();
     S4R_NO_TAIL_JUMP();
 }
+
+void game::simulation::CStone::NoOpSlot8(int32_t unused)
+{
+    (void)unused;
+}
+
+void CC_THISCALL S4R_CStone_NoOpSlot8(game::simulation::CStone *self, int32_t unused)
+{
+    self->NoOpSlot8(unused);
+    S4R_NO_TAIL_JUMP();
+}
+
+void game::simulation::CStone::NoOpSlot29()
+{
+}
+
+void CC_THISCALL S4R_CStone_NoOpSlot29(game::simulation::CStone *self)
+{
+    self->NoOpSlot29();
+    S4R_NO_TAIL_JUMP();
+}

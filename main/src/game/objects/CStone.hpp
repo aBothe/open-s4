@@ -29,6 +29,12 @@ public:
 
     /* 0x412A00 (thiscall, no arguments; ret 0; virtual slot 25, LogicUpdate): the stone has no tick work, the original is a bare ret */
     void LogicUpdate();
+
+    /* 0x412720 (thiscall, one argument, unused; ret 4; virtual slot 8): a no-op. The name is a guess. */
+    void NoOpSlot8(int32_t unused);
+
+    /* 0x412710 (thiscall, no arguments; ret 0; virtual slot 29): a bare ret. The name is a guess. */
+    void NoOpSlot29();
     /* 0x4127E0 (thiscall, no arguments; ret 0): sets the vtable to CStone's, clears the terrain byte of the cell when the stone
        cannot be built over (buildOver TooBig), and runs the decorative interface's destructor */
     void Destruct();
@@ -43,5 +49,7 @@ int32_t CC_THISCALL S4R_CStone_ReturnThirtyTwo(game::simulation::CStone *self);
 int32_t CC_THISCALL S4R_CStone_ReturnWord0C(game::simulation::CStone *self, int32_t unused);
 void CC_THISCALL S4R_CStone_Destruct(game::simulation::CStone *self);
 void CC_THISCALL S4R_CStone_LogicUpdate(game::simulation::CStone *self); /* 0x412A00 */
+void CC_THISCALL S4R_CStone_NoOpSlot8(game::simulation::CStone *self, int32_t unused); /* 0x412720 */
+void CC_THISCALL S4R_CStone_NoOpSlot29(game::simulation::CStone *self); /* 0x412710 */
 
 #endif

@@ -74,3 +74,14 @@ int32_t CC_THISCALL S4R_CPlant_ReturnByte4B(game::simulation::CPlant *self)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+void game::simulation::CPlant::NoOpSlot8(int32_t unused)
+{
+    (void)unused;
+}
+
+void CC_THISCALL S4R_CPlant_NoOpSlot8(game::simulation::CPlant *self, int32_t unused)
+{
+    self->NoOpSlot8(unused);
+    S4R_NO_TAIL_JUMP();
+}
