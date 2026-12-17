@@ -4,6 +4,7 @@
 #define S4R_GAME_CTILING_HPP
 
 #include "msvc6.h"
+#include "game/map/MapPosition.hpp"
 
 namespace game::map {
 
@@ -126,6 +127,21 @@ public:
        and asserts; it then returns 0. */
     static uint32_t AllocRecord();
 
+    /* 0x51C1A0 (cdecl, two stack arguments: the packed position, then the owner 1 to 8; plain ret; name is a guess): owner 0
+       does nothing. Otherwise the bit (1 << (owner - 1)) is set in the byte of the block at 0x832828 (two bytes per block, 0x80
+       per block row, index (y << 6) + x in blocks), and when that bit was not set yet, in the byte at 0x8327A9, 0x832829 and
+       0x8328A9 of the same block; blocks to the left (x > 0) and right (x < 0x3F) also get it in their neighbour bytes. */
+    static void MarkOwnerBits(MapPosition pos, uint32_t owner);
+
+    /* 0x51E880 (cdecl, two stack arguments: the flags, then the packed position; returns the index; name is a guess): a new
+       tile from AllocRecord: flags and position stored, the link list set to the word pool, the sectors 0, LinkTile, and for
+       an owner (the low nibble of the flags) that is not 0 MarkOwnerBits. */
+    static uint32_t CreateTile(uint32_t flags, MapPosition pos);
+
+    /* 0x51E8D0 (cdecl, one stack argument: the source index; returns the new index; name is a guess): a new record as a copy
+       of the source, its link list set to the word pool and its cell count (flags bits 13 to 21) cleared, then LinkTile. */
+    static uint32_t CopyTile(uint32_t source);
+
     /* 0x51E6D0 (cdecl, no arguments, plain ret): clears the 0x1080 dwords at 0x83DB2C (the cell words) and, when the tile
        count at 0x869D3C is 10 or more, links every tile from 10 up to the count whose flags (record + 0) are below
        0xFFFFFFFD with LinkTile. */
@@ -202,6 +218,9 @@ void CC_CDECL S4R_CTiling_RebuildFreeList();
 void CC_CDECL S4R_CTiling_LinkTile(uint32_t tile);
 void CC_CDECL S4R_CTiling_UnlinkTile(uint32_t tile);
 uint32_t CC_CDECL S4R_CTiling_AllocRecord();
+void CC_CDECL S4R_CTiling_MarkOwnerBits(int32_t pos, uint32_t owner);
+uint32_t CC_CDECL S4R_CTiling_CreateTile(uint32_t flags, int32_t pos);
+uint32_t CC_CDECL S4R_CTiling_CopyTile(uint32_t source);
 void CC_CDECL S4R_CTiling_RelinkTiles();
 uint32_t CC_CDECL S4R_CTiling_ReserveTiles(int32_t delta);
 uint32_t CC_CDECL S4R_CTiling_FindNeighbour(uint32_t pos, int32_t value, uint32_t index);

@@ -51,6 +51,12 @@ public:
     /* writers used by CTilingBlock::Publish: the flags (+0x00) and the position (+0x08) of the tile */
     void SetFlags(uint32_t flags) { flags_ = flags; }
     void SetPosition(MapPosition pos) { pos_ = pos; }
+    /* the sector and the eco sector (+0x04, +0x06) set to 0, as a new tile starts (0x51E880) */
+    void ClearSectors() { sector_ = 0; ecoSector_ = 0; }
+    /* the link list (+0x10) of the tile */
+    void SetWords(uint16_t *words) { words_ = words; }
+    /* the word pool the link lists are taken from (the original's address 0x873E04) */
+    static uint16_t *WordPool() { return reinterpret_cast<uint16_t *>(0x00873E04u); }
 
     /* 0x51F270 (cdecl, one stack argument: the index; plain ret; name is a guess): when the index is 10 to 0x7FFE (unsigned
        range check) and the record is in use (flags below 0xFFFFFFFD, unsigned), releases the record's link list with

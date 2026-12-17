@@ -5,6 +5,8 @@
 
 #include "s4.h"
 #include "game/map/CTiling.hpp"
+#include "game/map/TileRecord.hpp"
+#include "game/map/BlockIndex.hpp"
 #include "game/map/CFogging.hpp"
 #include "game/map/CTilingBlock.hpp"
 #include "game/movement/ship/CShipRegistry.hpp"
@@ -495,7 +497,7 @@ void game::map::CTiling::LinkTile(int32_t tile)
     const uint32_t i = static_cast<uint32_t>(tile);
     const uintptr_t rec = 0x009040F8u + 20u * i;
     const int32_t key = static_cast<int32_t>(GAME_VAR(uint32_t, 0x00904100u + 20u * i));
-    const uint32_t cell = static_cast<uint32_t>((key >> 20) << 6) + (static_cast<uint32_t>(key >> 4) & 0xFFFu);
+    const uint32_t cell = BlockIndex::Of(MapPosition(key)).Index();
     uint16_t *const cellWord = reinterpret_cast<uint16_t *>(0x0083DC2Cu + 4u * cell);
     const uint16_t head = cellWord[0];
     if (head == 0) {
@@ -534,7 +536,7 @@ void game::map::CTiling::UnlinkTile(int32_t tile)
     const uint32_t i = static_cast<uint32_t>(tile);
     const uintptr_t rec = 0x009040F8u + 20u * i;
     const int32_t key = static_cast<int32_t>(GAME_VAR(uint32_t, 0x00904100u + 20u * i));
-    const uint32_t cell = static_cast<uint32_t>((key >> 20) << 6) + (static_cast<uint32_t>(key >> 4) & 0xFFFu);
+    const uint32_t cell = BlockIndex::Of(MapPosition(key)).Index();
     uint16_t *const cellWord = reinterpret_cast<uint16_t *>(0x0083DC2Cu + 4u * cell);
     const uint16_t prev = *reinterpret_cast<uint16_t *>(rec + 0xC);
     const uint16_t next = *reinterpret_cast<uint16_t *>(rec + 0xE);
@@ -597,6 +599,86 @@ uint32_t game::map::CTiling::AllocRecord()
 uint32_t CC_CDECL S4R_CTiling_AllocRecord()
 {
     const uint32_t r = game::map::CTiling::AllocRecord();
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x51C1A0 (see the header). The block of the position is (x >> 4, y >> 4), BlockY signed like the original's pos >> 20; the
+   byte index is ((BlockY << 6) + BlockX) * 2. The bit is (1 << owner) >> 1 as the original's sar, so owner 1 gives bit 0. */
+void game::map::CTiling::MarkOwnerBits(MapPosition pos, uint32_t owner)
+{
+    if (owner == 0) {
+        return;
+    }
+    const uint8_t bit = static_cast<uint8_t>(static_cast<int32_t>(1u << (owner & 31u)) >> 1);
+    const BlockIndex block = BlockIndex::Of(pos);
+    const uint32_t offset = block.Offset(2u);
+    const int32_t blockX = block.X();
+    auto byteAt = [offset](uint32_t base) -> uint8_t & { return *reinterpret_cast<uint8_t *>(base + offset); };
+    if (byteAt(0x00832828u) & bit) {
+        return;
+    }
+    byteAt(0x00832828u) |= bit;
+    byteAt(0x008327A9u) |= bit;
+    byteAt(0x00832829u) |= bit;
+    byteAt(0x008328A9u) |= bit;
+    if (blockX > 0) {
+        byteAt(0x008327A7u) |= bit;
+        byteAt(0x00832827u) |= bit;
+        byteAt(0x008328A7u) |= bit;
+    }
+    if (blockX < 0x3F) {
+        byteAt(0x008327ABu) |= bit;
+        byteAt(0x0083282Bu) |= bit;
+        byteAt(0x008328ABu) |= bit;
+    }
+}
+
+void CC_CDECL S4R_CTiling_MarkOwnerBits(int32_t pos, uint32_t owner)
+{
+    game::map::CTiling::MarkOwnerBits(game::map::MapPosition(pos), owner);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x51E880 (see the header) */
+uint32_t game::map::CTiling::CreateTile(uint32_t flags, MapPosition pos)
+{
+    const uint32_t index = AllocRecord();
+    TileRecord &record = TileRecord::At(index);
+    record.SetFlags(flags);
+    record.SetPosition(pos);
+    record.SetWords(TileRecord::WordPool());
+    record.ClearSectors();
+    LinkTile(static_cast<int32_t>(index));
+    const uint32_t owner = flags & 0xFu;
+    if (owner != 0) {
+        MarkOwnerBits(pos, owner);
+    }
+    return index;
+}
+
+uint32_t CC_CDECL S4R_CTiling_CreateTile(uint32_t flags, int32_t pos)
+{
+    const uint32_t r = game::map::CTiling::CreateTile(flags, game::map::MapPosition(pos));
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x51E8D0 (see the header) */
+uint32_t game::map::CTiling::CopyTile(uint32_t source)
+{
+    const uint32_t index = AllocRecord();
+    TileRecord &record = TileRecord::At(index);
+    record = TileRecord::At(source);
+    record.SetWords(TileRecord::WordPool());
+    record.SetFlags(record.Flags() & 0xFFC01FFFu);
+    LinkTile(static_cast<int32_t>(index));
+    return index;
+}
+
+uint32_t CC_CDECL S4R_CTiling_CopyTile(uint32_t source)
+{
+    const uint32_t r = game::map::CTiling::CopyTile(source);
     S4R_NO_TAIL_JUMP();
     return r;
 }
