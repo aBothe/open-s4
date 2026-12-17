@@ -131,7 +131,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CFreeCarrierInfo | 5D7468 | covered (declared, hooked) | game/info/CFreeCarrierInfo.hpp | 2 |
 | CFreeWorkerRole | 5C715C | covered (declared, hooked) | game/roles/settlers/CFreeWorkerRole.hpp | 6 |
 | CFutureEvents | 5D71A0 | not declared |  | 0 |
-| CGame_InitNetwork | 603D50 | not declared |  | 0 |
+| CGame_InitNetwork | 603D50 | covered (declared, hooked) | CGame_InitNetwork.hpp | 1 |
 | CGameChunkGeneral | 5D91B0 | covered (declared, hooked) | game/savegame/CGameChunkGeneral.hpp | 1 |
 | CGameHost | 603F64 | covered (declared, hooked) | game/net/CGameHost.hpp | 5 |
 | CGameScriptManager | 5CC810 | covered (declared, hooked) | game/script/CGameScriptManager.hpp | 13 |
@@ -202,7 +202,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | CResourceUpgradeInfo | 5D73B4 | covered (declared, hooked) | game/info/CResourceUpgradeInfo.hpp | 2 |
 | CRomanCatapult | 5C9E44 | not declared |  | 0 |
 | CRomanWarShip | 5CB334 | not declared |  | 0 |
-| CS4ErrorException | 5DC0F0 | not declared |  | 0 |
+| CS4ErrorException | 5DC0F0 | covered (declared, hooked) | CS4ErrorException.hpp | 1 |
 | CS4InvalidMapException | 5C1B88 | covered (declared, hooked) | CS4InvalidMapException.hpp | 1 |
 | CS4MemChunk | 5C1E90 | not declared |  | 0 |
 | CSaboteurRole | 5C7F68 | covered (declared, hooked) | game/roles/settlers/CSaboteurRole.hpp | 5 |
@@ -343,4 +343,4 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 271, declared only 1, not declared 66, of 338 distinct names.
+Totals: covered 273, declared only 1, not declared 64, of 338 distinct names.
