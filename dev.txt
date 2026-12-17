@@ -1,2 +1,4 @@
-/goal go on with rebuilding classes and their member functions, use agents if necessary. Deepen crash investigations
-  if necessary. if decisions are needed, go on with helpers, otherwise with the first.
+/goal go on with rebuilding classes and their member functions, use
+  agents if necessary. Deepen crash investigations
+    if necessary. if decisions are needed, go on with helpers,
+  otherwise with the first. Only test every 3 additions.
