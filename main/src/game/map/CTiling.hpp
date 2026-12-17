@@ -142,6 +142,18 @@ public:
        of the source, its link list set to the word pool and its cell count (flags bits 13 to 21) cleared, then LinkTile. */
     static uint32_t CopyTile(uint32_t source);
 
+    /* 0x51C080 (cdecl, two stack arguments: y, then x; plain ret; name is a guess): the OR of the block byte at 0x832828
+       (2 bytes per block) with the bytes at 0x8328A8 (the row below) and 0x8327A8 (the row above), and for x > 0 and x < 0x3F
+       the same three bytes of the left and right neighbour blocks. Reads only. */
+    static uint8_t BlockFlags(int32_t y, int32_t x);
+
+    /* 0x51C270 (cdecl, two stack arguments: the packed position, then the owner; plain ret; name is a guess): clears the
+       owner's bit of the block (see MarkOwnerBits) unless a tile of the block has the owner's flag (0x10 << owner). */
+    static void ClearOwnerBits(MapPosition pos, uint32_t owner);
+
+    /* 0x51E920 (cdecl, one stack argument: the index; plain ret; name is a guess): frees a record (see the .cpp). */
+    static void FreeRecord(uint32_t index);
+
     /* 0x51E6D0 (cdecl, no arguments, plain ret): clears the 0x1080 dwords at 0x83DB2C (the cell words) and, when the tile
        count at 0x869D3C is 10 or more, links every tile from 10 up to the count whose flags (record + 0) are below
        0xFFFFFFFD with LinkTile. */
@@ -221,6 +233,9 @@ uint32_t CC_CDECL S4R_CTiling_AllocRecord();
 void CC_CDECL S4R_CTiling_MarkOwnerBits(int32_t pos, uint32_t owner);
 uint32_t CC_CDECL S4R_CTiling_CreateTile(uint32_t flags, int32_t pos);
 uint32_t CC_CDECL S4R_CTiling_CopyTile(uint32_t source);
+uint32_t CC_CDECL S4R_CTiling_BlockFlags(int32_t y, int32_t x);
+void CC_CDECL S4R_CTiling_ClearOwnerBits(int32_t pos, uint32_t owner);
+void CC_CDECL S4R_CTiling_FreeRecord(uint32_t index);
 void CC_CDECL S4R_CTiling_RelinkTiles();
 uint32_t CC_CDECL S4R_CTiling_ReserveTiles(int32_t delta);
 uint32_t CC_CDECL S4R_CTiling_FindNeighbour(uint32_t pos, int32_t value, uint32_t index);

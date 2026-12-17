@@ -683,6 +683,99 @@ uint32_t CC_CDECL S4R_CTiling_CopyTile(uint32_t source)
     return r;
 }
 
+/* 0x51C080 (see the header). Reads only. The block's byte, OR the bytes at the same block of the row above and below, and of
+   the left and right neighbours when they exist (x > 0, x < 0x3F). */
+uint8_t game::map::CTiling::BlockFlags(int32_t y, int32_t x)
+{
+    const uint32_t offset = BlockIndex(x, y).Offset(2u);
+    auto at = [offset](uint32_t base) -> uint8_t { return *reinterpret_cast<uint8_t *>(base + offset); };
+    uint8_t value = static_cast<uint8_t>(at(0x008328A8u) | at(0x00832828u) | at(0x008327A8u));
+    if (x > 0) {
+        value = static_cast<uint8_t>(value | at(0x008328A6u) | at(0x00832826u) | at(0x008327A6u));
+    }
+    if (x < 0x3F) {
+        value = static_cast<uint8_t>(value | at(0x008328AAu) | at(0x0083282Au) | at(0x008327AAu));
+    }
+    return value;
+}
+
+uint32_t CC_CDECL S4R_CTiling_BlockFlags(int32_t y, int32_t x)
+{
+    const uint32_t r = game::map::CTiling::BlockFlags(y, x);
+    S4R_NO_TAIL_JUMP();
+    return r;
+}
+
+/* 0x51C270 (see the header). Clears the owner's bit of the block when no tile of the block (its cell list at 0x83DC2C) still
+   has the owner's flag (0x10 << owner). The original then calls 0x51C080 six times for the neighbour blocks; those calls read
+   only and their results are unused, so they are not made here. */
+void game::map::CTiling::ClearOwnerBits(MapPosition pos, uint32_t owner)
+{
+    if (owner == 0) {
+        return;
+    }
+    const BlockIndex block = BlockIndex::Of(pos);
+    const uint32_t ownerFlag = 0x10u << (owner & 31u);
+    for (uint16_t id = *reinterpret_cast<uint16_t *>(0x0083DC2Cu + 4u * block.Index()); id != 0;
+         id = TileRecord::At(id).NextId()) {
+        if (TileRecord::At(id).Flags() & ownerFlag) {
+            return;
+        }
+    }
+    const uint32_t bit = static_cast<uint32_t>(static_cast<int32_t>(1u << (owner & 31u)) >> 1);
+    uint8_t *const entry = reinterpret_cast<uint8_t *>(0x00832828u + block.Offset(2u));
+    *entry = static_cast<uint8_t>(*entry & ~bit);
+}
+
+void CC_CDECL S4R_CTiling_ClearOwnerBits(int32_t pos, uint32_t owner)
+{
+    game::map::CTiling::ClearOwnerBits(game::map::MapPosition(pos), owner);
+    S4R_NO_TAIL_JUMP();
+}
+
+/* 0x51E920 (see the header). Frees a record: unlinks it, clears its owner's block bit, makes it the head of the free list (its
+   +4 is 9, its +8 the old head, which gets it as its +4), lowers the count, rebuilds the free list when the count goes negative,
+   and lowers the tile count at 0x869D3C past the free records when the record was the last one. */
+void game::map::CTiling::FreeRecord(uint32_t index)
+{
+    if (index - 10u > 0x7FF4u) {
+        return;
+    }
+    TileRecord &record = TileRecord::At(index);
+    if (record.Flags() >= 0xFFFFFFFDu) {
+        return;
+    }
+    UnlinkTile(static_cast<int32_t>(index));
+    const uint32_t owner = record.Flags() & 0xFu;
+    if (owner != 0) {
+        ClearOwnerBits(record.Position(), owner);
+    }
+    record.SetFlags(0xFFFFFFFFu);
+    const uint32_t oldHead = GAME_VAR(uint32_t, 0x009041B4u);
+    GAME_VAR(uint32_t, 0x009041B4u) = index;
+    GAME_VAR(uint32_t, 0x009040FCu + 20u * index) = 9;
+    GAME_VAR(uint32_t, 0x00904100u + 20u * index) = oldHead;
+    GAME_VAR(uint32_t, 0x009040FCu + 20u * oldHead) = index;
+    const int32_t count = GAME_VAR(int32_t, 0x00904060u) - 1;
+    GAME_VAR(int32_t, 0x00904060u) = count;
+    if (count < 0) {
+        RebuildFreeList();
+    }
+    if (GAME_VAR(uint32_t, 0x00869D3Cu) == index) {
+        uint32_t top = index - 1u;
+        while (TileRecord::At(top).Flags() == 0xFFFFFFFFu) {
+            --top;
+        }
+        GAME_VAR(uint32_t, 0x00869D3Cu) = top;
+    }
+}
+
+void CC_CDECL S4R_CTiling_FreeRecord(uint32_t index)
+{
+    game::map::CTiling::FreeRecord(index);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x51E6D0 (see the header) */
 void game::map::CTiling::RelinkTiles()
 {

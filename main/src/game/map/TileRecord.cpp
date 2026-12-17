@@ -2,18 +2,9 @@
 #include "s4.h"
 #include "game/map/TileRecord.hpp"
 #include "game/map/TileLinks.hpp"
+#include "game/map/CTiling.hpp"
 
 namespace game::map {
-
-namespace {
-
-/* 0x51E920 (cdecl, one stack argument: the record index; frees the record). Still original. */
-void FreeRecord(uint32_t index)
-{
-    reinterpret_cast<void(CC_CDECL *)(uint32_t)>(0x0051E920u)(index);
-}
-
-} // namespace
 
 /* 0x51F270 (cdecl, one stack argument; plain ret) */
 void TileRecord::Release(uint32_t index)
@@ -29,7 +20,7 @@ void TileRecord::Release(uint32_t index)
     }
     /* words_ is typed as words in TileRecord.hpp; the link list it points to starts with a byte count, so it is read as bytes */
     TileLinks::ReleaseEntries(reinterpret_cast<uint8_t *>(record.words_));
-    FreeRecord(index);
+    CTiling::FreeRecord(index);
 }
 
 } // namespace game::map
