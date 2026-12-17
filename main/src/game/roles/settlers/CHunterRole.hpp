@@ -33,6 +33,10 @@ public:
     /* 0x44FA70 (thiscall, one argument: the walker object; ret 4; virtual slot 3): passes the argument to the cdecl
        registration of CWalking (0x526010, Reregister) and returns nothing. The role's object is not read here. */
     void ReregisterWalker(void *walker);
+
+    /* 0x44FA80 (thiscall, one argument: the walker; ret 4; virtual slot 11): the cdecl registration of CWalking
+       (0x526010), then byte2C (the mark, +0x2C) is cleared. The name is a guess. */
+    void ReregisterWalkerClearMark(void *walker);
 };
 
 }
@@ -45,5 +49,6 @@ void CC_THISCALL S4R_CHunterRole_Release(game::roles::settlers::CHunterRole *sel
 int32_t CC_THISCALL S4R_CHunterRole_ReturnEight(game::roles::settlers::CHunterRole *self);
 int32_t CC_THISCALL S4R_CHunterRole_ReturnGlobal(game::roles::settlers::CHunterRole *self);
 void CC_THISCALL S4R_CHunterRole_ReregisterWalker(game::roles::settlers::CHunterRole *self, void *walker);
+void CC_THISCALL S4R_CHunterRole_ReregisterWalkerClearMark(game::roles::settlers::CHunterRole *self, void *walker); /* 0x44FA80 */
 
 #endif

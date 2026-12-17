@@ -340,3 +340,18 @@ int32_t CC_THISCALL S4R_CPioneerRole_ReturnGlobal629FC4(game::roles::settlers::C
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x4512B0 (virtual slot 11; thiscall, one argument; ret 4): the settler's id to word12, the flags 0x32000 into its field14, then the registration */
+void game::roles::settlers::CPioneerRole::PrepareWalk(game::simulation::ObjectBase *settler)
+{
+    uint8_t *raw = reinterpret_cast<uint8_t *>(settler);
+    word12 = *reinterpret_cast<uint16_t *>(raw + 8);
+    *reinterpret_cast<uint32_t *>(raw + 0x14) |= 0x32000u;
+    ((void(CC_CDECL *)(void *))(uintptr_t)0x00526010)(settler);
+}
+
+void CC_THISCALL S4R_CPioneerRole_PrepareWalk(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler)
+{
+    self->PrepareWalk(settler);
+    S4R_NO_TAIL_JUMP();
+}

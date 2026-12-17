@@ -353,3 +353,15 @@ uint32_t CC_THISCALL S4R_CPile_GetAmountByte(game::simulation::CPile *self)
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x41A900 (virtual slot 28; thiscall, one argument; ret 4): the sub-record list visited with the argument */
+void game::simulation::CPile::VisitSubRecordSlot20(uint32_t arg)
+{
+    VisitEntriesSlot20(subRecord, arg);
+}
+
+void CC_THISCALL S4R_CPile_VisitSubRecordSlot20(game::simulation::CPile *self, uint32_t arg)
+{
+    self->VisitSubRecordSlot20(arg);
+    S4R_NO_TAIL_JUMP();
+}

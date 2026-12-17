@@ -158,3 +158,16 @@ int32_t CC_THISCALL S4R_CHunterRole_ReturnGlobal(game::roles::settlers::CHunterR
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* 0x44FA80 (virtual slot 11; thiscall, one argument; ret 4): the cdecl registration of CWalking (0x526010), then byte2C = 0 */
+void game::roles::settlers::CHunterRole::ReregisterWalkerClearMark(void *walker)
+{
+    ((void(CC_CDECL *)(void *))(uintptr_t)0x00526010)(walker);
+    byte2C = 0;
+}
+
+void CC_THISCALL S4R_CHunterRole_ReregisterWalkerClearMark(game::roles::settlers::CHunterRole *self, void *walker)
+{
+    self->ReregisterWalkerClearMark(walker);
+    S4R_NO_TAIL_JUMP();
+}

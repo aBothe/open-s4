@@ -18,6 +18,9 @@ namespace settlers {
 
 class CPioneerRole : public ISelectableSettlerRole {
 public:
+    /* 0x4512B0 (thiscall, one argument: the settler; ret 4; virtual slot 11): word12 = the settler's id (+8); the settler's
+       field14 gets the flags 0x32000; then the cdecl registration of CWalking (0x526010). The name is a guess. */
+    void PrepareWalk(game::simulation::ObjectBase *settler);
     /* 0x450DA0 (thiscall, no arguments; ret 0; returns this): the constructor. ISelectableSettlerRole::Construct (0x452C70),
        the byte +0x40 from the frame (see BUGS.md row 138; stored as 0 here), a list sentinel of 0x20 bytes at +0x44, the
        dwords +0x30 and +0x34 = -1, +0x38, +0x3C, +0x48 and +0x18 = 0, the vtable 0x5C7CB0. */
@@ -67,5 +70,7 @@ void CC_THISCALL S4R_CPioneerRole_LogicUpdate(game::roles::settlers::CPioneerRol
 void CC_THISCALL S4R_CPioneerRole_HandleEvent(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler, game::roles::RoleEvent *ev);
 int32_t CC_THISCALL S4R_CPioneerRole_ReturnEleven(game::roles::settlers::CPioneerRole *self);
 int32_t CC_THISCALL S4R_CPioneerRole_ReturnGlobal629FC4(game::roles::settlers::CPioneerRole *self);
+
+void CC_THISCALL S4R_CPioneerRole_PrepareWalk(game::roles::settlers::CPioneerRole *self, game::simulation::ObjectBase *settler); /* 0x4512B0 */
 
 #endif
