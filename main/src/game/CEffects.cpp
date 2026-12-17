@@ -250,6 +250,64 @@ void CC_THISCALL S4R_CEffects_Entry_FillSettler(CEffects::Entry *self, int32_t j
     S4R_NO_TAIL_JUMP();
 }
 
+/* 0x4A24D0 (thiscall, three stack arguments, ret 0xC): see the header. The fields are written in the original's order. */
+void CEffects::Entry::FillMove(uint32_t from, uint32_t to, int32_t tickOffset)
+{
+    uint8_t *const e = reinterpret_cast<uint8_t *>(this);
+    const int32_t px = static_cast<int32_t>(from & 0xFFFF);
+    const int32_t py = static_cast<int32_t>(from) >> 16;
+    const int32_t qx = static_cast<int32_t>(to & 0xFFFF);
+    const int32_t qy = static_cast<int32_t>(to) >> 16;
+    e[1] = 0x15;
+    e[2] = 0;
+    *reinterpret_cast<int32_t *>(e + 0x10) = px;
+    *reinterpret_cast<int32_t *>(e + 0x14) = py;
+    engine::IGfxEngine *const engine = engine::IGfxEngine::Current();
+    float *const ox1 = reinterpret_cast<float *>(e + 0x18);
+    float *const oy1 = reinterpret_cast<float *>(e + 0x1C);
+    engine->ConvertMapPositionToWorldScreenOffsets(px, py, *ox1, *oy1);
+    *ox1 = *ox1 + 0.0f;
+    *oy1 = *oy1 - 18.0f;
+    float ox2 = 0.0f, oy2 = 0.0f;
+    engine->ConvertMapPositionToWorldScreenOffsets(qx, qy, ox2, oy2);
+    const float tx = ox2 - 48.0f;
+    const float ty = oy2 - 90.0f;
+    const float dx = tx - *ox1;
+    const float dy = ty - *oy1;
+    const float distance = __builtin_sqrtf(dx * dx + dy * dy);
+    const int32_t t = static_cast<int32_t>(distance * 0.2f);
+    uint32_t result = 1;
+    if (t > 0) {
+        const float inv = 1.0f / static_cast<float>(t);
+        *reinterpret_cast<float *>(e + 0x20) = inv * dx;
+        *reinterpret_cast<float *>(e + 0x24) = inv * dy;
+        *reinterpret_cast<float *>(e + 0x28) = static_cast<float>(qx - px) * inv;
+        *reinterpret_cast<float *>(e + 0x2C) = static_cast<float>(qy - py) * inv;
+        result = static_cast<uint32_t>(t);
+    } else {
+        *reinterpret_cast<int32_t *>(e + 0x20) = 0;
+        *reinterpret_cast<int32_t *>(e + 0x24) = 0;
+        *reinterpret_cast<int32_t *>(e + 0x28) = 0;
+        *reinterpret_cast<int32_t *>(e + 0x2C) = 0;
+    }
+    e[5] = 0;
+    e[7] = 0;
+    *reinterpret_cast<uint32_t *>(e + 0xC) = result;
+    e[4] = 1;
+    const uint32_t count = S4R_GfxResourceFrames(static_cast<resources::CGfxManager *>(GAME_VAR(void *, 0x00A32A1C)), 0x15) & 0xFF;
+    e[6] = static_cast<uint8_t>(count != 0 ? count : 1);
+    e[0] = 6;
+    const int32_t tick = *reinterpret_cast<const int32_t *>(GAME_VAR(uint8_t *, 0x00A32A04) + 0x20);
+    *reinterpret_cast<int32_t *>(e + 8) = tick + tickOffset;
+    *reinterpret_cast<uint32_t *>(e + 0x34) = GAME_VAR(uint32_t, 0x00650088);
+}
+
+void CC_THISCALL S4R_CEffects_Entry_FillMove(CEffects::Entry *self, uint32_t from, uint32_t to, int32_t tickOffset)
+{
+    self->FillMove(from, to, tickOffset);
+    S4R_NO_TAIL_JUMP();
+}
+
 /* 0x4A38F0 (thiscall, six arguments, ret 0x18): see the header for the behaviour */
 int32_t CEffects::PlaceEntry(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
 {
@@ -265,9 +323,56 @@ int32_t CEffects::PlaceEntry(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int
     return static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(entry) + 0xC)) + a6;
 }
 
+/* 0x4A3750 (see the header) */
+int32_t CEffects::PlaceResourceEntry(int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag)
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    const uint32_t bound = *reinterpret_cast<const uint32_t *>(0x6829A8);
+    if (static_cast<uint32_t>(x) < bound && static_cast<uint32_t>(y) < bound) {
+        const uint16_t count = *reinterpret_cast<const uint16_t *>(base + 0x4226);
+        if (count != 0) {
+            UnlinkEntry(count);
+            CEffects::Entry *const entry = reinterpret_cast<CEffects::Entry *>(base + 0x41B0 + static_cast<uintptr_t>(count) * 60);
+            entry->FillResource(resource, static_cast<uint8_t>(a2), x, y, tickOffset, frameOverride, static_cast<uint8_t>(flag));
+            LinkEntry(count);
+            return static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(entry) + 0xC)) + tickOffset;
+        }
+    }
+    return tickOffset != 0 ? tickOffset : 1;
+}
+
+/* 0x4A3960 (see the header) */
+int32_t CEffects::PlaceSettlerEntry(int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
+{
+    uint8_t *const base = reinterpret_cast<uint8_t *>(this);
+    const uint16_t count = *reinterpret_cast<const uint16_t *>(base + 0x4226);
+    if (job != 0 && count != 0) {
+        UnlinkEntry(count);
+        CEffects::Entry *const entry = reinterpret_cast<CEffects::Entry *>(base + 0x41B0 + static_cast<uintptr_t>(count) * 60);
+        entry->FillSettler(job, static_cast<uint8_t>(a2), x, y, record, tickOffset);
+        LinkEntry(count);
+        return static_cast<int32_t>(*reinterpret_cast<const uint32_t *>(reinterpret_cast<const uint8_t *>(entry) + 0xC)) + tickOffset;
+    }
+    return tickOffset;
+}
+
 int32_t CC_THISCALL S4R_CEffects_PlaceEntry(CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6)
 {
     const int32_t result = self->PlaceEntry(a1, a2, a3, a4, a5, a6);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CEffects_PlaceResourceEntry(CEffects *self, int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag)
+{
+    const int32_t result = self->PlaceResourceEntry(resource, a2, x, y, tickOffset, frameOverride, flag);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
+int32_t CC_THISCALL S4R_CEffects_PlaceSettlerEntry(CEffects *self, int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset)
+{
+    const int32_t result = self->PlaceSettlerEntry(job, a2, x, y, record, tickOffset);
     S4R_NO_TAIL_JUMP();
     return result;
 }

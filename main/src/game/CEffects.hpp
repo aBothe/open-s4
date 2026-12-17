@@ -59,12 +59,31 @@ public:
            0x7D19B4 + 48 * record gives the race (+4) and a flag (+5); the frame count is GfxSettlerFrames (0x585FA0) of
            that race and the job id from 0x5D6E04 (at least 1); the fifth argument is the record index */
         void FillSettler(int32_t job, uint8_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset);
+
+        /* 0x4A24D0 (thiscall, three stack arguments, ret 0xC): fills kind 6 (handler 0x650088) for a move from the packed
+           point P (first argument; x in the low word, y in the high word) to the packed point Q (second argument). The
+           screen offsets of P are stored at +0x18/+0x1C (the latter less 18), those of Q less (48, 90) give the target;
+           the direction (dx, dy) is divided by t = (int)(0.2 * distance), and the vector (+0x20..+0x2C) is the unit step
+           times the direction, or zero when t <= 0. The result (+0xC) is t, or 1 when t <= 0. The third argument is
+           added to the tick (+8). The frame count (+6) comes from GfxResourceFrames of resource 0x15 (at least 1) */
+        void FillMove(uint32_t from, uint32_t to, int32_t tickOffset);
     };
 
     /* 0x4A38F0 (thiscall, six arguments, ret 0x18; no vtable name): if the count word at this + 0x4226 is 0, returns the
        last argument. Otherwise the entry at that count is unlinked, filled with the arguments (Entry::Fill), linked again,
        and the result is the entry's frame count (+0xC) plus the last argument. */
     int32_t PlaceEntry(int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6);
+
+    /* 0x4A3750 (thiscall, seven arguments, ret 0x1C; vtable slot 4): when x and y (the third and fourth arguments) are both
+       below the global at 0x6829A8 and the count word at + 0x4226 is not 0, the entry at that count is unlinked, filled
+       with Entry::FillResource, linked again, and the result is its frame count (+0xC) plus tickOffset. Otherwise the
+       result is tickOffset when that is not 0, and 1 when it is 0. */
+    int32_t PlaceResourceEntry(int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag);
+
+    /* 0x4A3960 (thiscall, six arguments, ret 0x18; vtable slot 5): when job (the first argument) is not 0 and the count word
+       at + 0x4226 is not 0, the entry at that count is unlinked, filled with Entry::FillSettler, linked again, and the result
+       is its frame count (+0xC) plus tickOffset. Otherwise the result is tickOffset. */
+    int32_t PlaceSettlerEntry(int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset);
 };
 
 /* the hook entries (thiscall) */
@@ -78,6 +97,9 @@ void CC_THISCALL S4R_CEffects_ReleaseEntry(CEffects *self, int32_t index);
 void CC_THISCALL S4R_CEffects_Entry_Fill(CEffects::Entry *self, int32_t a1, int32_t a2, int32_t x, int32_t y, int32_t a5, int32_t a6);
 void CC_THISCALL S4R_CEffects_Entry_FillResource(CEffects::Entry *self, int32_t resource, uint8_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, uint8_t flag);
 void CC_THISCALL S4R_CEffects_Entry_FillSettler(CEffects::Entry *self, int32_t job, uint8_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset);
+void CC_THISCALL S4R_CEffects_Entry_FillMove(CEffects::Entry *self, uint32_t from, uint32_t to, int32_t tickOffset);
 int32_t CC_THISCALL S4R_CEffects_PlaceEntry(CEffects *self, int32_t a1, int32_t a2, int32_t a3, int32_t a4, int32_t a5, int32_t a6);
+int32_t CC_THISCALL S4R_CEffects_PlaceResourceEntry(CEffects *self, int32_t resource, int32_t a2, int32_t x, int32_t y, int32_t tickOffset, int32_t frameOverride, int32_t flag);
+int32_t CC_THISCALL S4R_CEffects_PlaceSettlerEntry(CEffects *self, int32_t job, int32_t a2, int32_t x, int32_t y, int32_t record, int32_t tickOffset);
 
 #endif
