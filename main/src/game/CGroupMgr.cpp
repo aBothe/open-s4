@@ -44,6 +44,24 @@ void CGroupMgr::DrainEntry(uint32_t a, uint32_t b)
     }
 }
 
+void CGroupMgr::ProcessTable(uint32_t kind)
+{
+    void *const *tables = reinterpret_cast<void *const *>(0x00738A4C);
+    uint8_t *table = reinterpret_cast<uint8_t *>(tables[kind]);
+    if (table == nullptr)
+        return;
+    uint32_t group = table[0x20] >> 4;
+    typedef uint32_t(CC_THISCALL * MaskFn)(void *);
+    uint32_t mask = reinterpret_cast<MaskFn>(VFUNC(table, 21))(table);
+    typedef void(CC_THISCALL * SlotFn)(CGroupMgr *, uint32_t, uint32_t, uint32_t);
+    for (uint32_t i = 1; i <= 10; ++i) {
+        if (mask & (1u << i))
+            reinterpret_cast<SlotFn>(VFUNC(this, 6))(this, group, i, kind);
+    }
+    typedef void(CC_THISCALL * EndFn)(void *, uint32_t);
+    reinterpret_cast<EndFn>(VFUNC(table, 22))(table, 0);
+}
+
 void CGroupMgr::ClearEntries()
 {
     uint8_t *base = reinterpret_cast<uint8_t *>(this);
@@ -74,5 +92,11 @@ int32_t CC_THISCALL S4R_CGroupMgr_FlagBit0(CGroupMgr *self, uint32_t a, uint32_t
 void CC_THISCALL S4R_CGroupMgr_DrainEntry(CGroupMgr *self, uint32_t a, uint32_t b)
 {
     self->DrainEntry(a, b);
+    S4R_NO_TAIL_JUMP();
+}
+
+void CC_THISCALL S4R_CGroupMgr_ProcessTable(CGroupMgr *self, uint32_t kind)
+{
+    self->ProcessTable(kind);
     S4R_NO_TAIL_JUMP();
 }

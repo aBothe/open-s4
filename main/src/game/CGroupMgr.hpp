@@ -18,6 +18,11 @@ public:
      * 99 entries (9 rows of 11, 204 bytes apart) */
     void ClearEntries();
 
+    /* 0x474900 (vtable slot 7; thiscall, one stack argument (kind), ret 4): the table object at 0x738A4C[kind] (none: nothing).
+     * group = its byte at +0x20 >> 4; mask = its virtual slot 21. For each bit i of the mask from 1 to 10, this object's slot 6 is called
+     * with (group, i, kind); then the table's slot 22 is called with 0 */
+    void ProcessTable(uint32_t kind);
+
     /* 0x474970 (vtable slot 8; thiscall, two stack arguments (a, b), ret 8): drains the entry (a, b). While its count at +0x68 is
      * positive, the virtual slot 6 is called with (a, b, the word at entry +0x6A + 2 * count); the count is then lowered by one unless
      * slot 6 already lowered it below the count it was called with */
@@ -35,5 +40,6 @@ uint8_t *CC_THISCALL S4R_CGroupMgr_AddressAt6C(CGroupMgr *self, uint32_t a, uint
 void CC_THISCALL S4R_CGroupMgr_ClearEntries(CGroupMgr *self);
 int32_t CC_THISCALL S4R_CGroupMgr_FlagBit0(CGroupMgr *self, uint32_t a, uint32_t b);
 void CC_THISCALL S4R_CGroupMgr_DrainEntry(CGroupMgr *self, uint32_t a, uint32_t b);
+void CC_THISCALL S4R_CGroupMgr_ProcessTable(CGroupMgr *self, uint32_t kind);
 
 #endif
