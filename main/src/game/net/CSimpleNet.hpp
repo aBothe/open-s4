@@ -57,6 +57,12 @@ public:
      * argument (stdcall, one argument; eax is passed out). The name is a guess from the Winsock call. */
     static void *StoreAddressAndConvert(uint32_t address);
 
+    /* Vtable slot 16 at 0x57EE00 (thiscall, four stack arguments, ret 0x10; returns the inet_addr result (the Winsock
+     * conversion pointer at 0xA32588) of the string text, or of the null string when text is null. Then the shared
+     * buffer of text is released (ReleaseShared). The first, third and fourth arguments are not read by the original.
+     * The original wraps the call in an SEH frame; the rebuild has none (inet_addr does not raise). */
+    static uint32_t ConvertAddressString(uint32_t unused1, const char *text, uint32_t unused2, uint32_t unused3);
+
     /* Vtable slot 2 at 0x57EC20 (thiscall, one stack argument, ret 4; returns out in eax): copies the string at +0xD0 into
      * out. It clears out and copies the allocator byte, then: when out is the same string, it splits out and erases the
      * first n bytes (n is 0 there); when the source is whole and its buffer is not at the count limit 0xFE, it shares the
@@ -152,6 +158,7 @@ uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword10(game::net::CSimpleNet *self); 
 uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword17C(game::net::CSimpleNet *self); /* 0x57ED70 */
 uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword19C(game::net::CSimpleNet *self); /* 0x57ED80 */
 uint8_t CC_THISCALL S4R_CSimpleNet_ReturnByteCC(game::net::CSimpleNet *self); /* 0x57EC10 */
+uint32_t CC_THISCALL S4R_CSimpleNet_ConvertAddressString(void *self, uint32_t unused1, const char *text, uint32_t unused2, uint32_t unused3); /* 0x57EE00; self is unused */
 void *CC_THISCALL S4R_CSimpleNet_StoreAddressAndConvert(void *self, uint32_t address); /* 0x580590; self is unused */
 msvc6::MsvcString *CC_THISCALL S4R_CSimpleNet_CopyBufferTo(game::net::CSimpleNet *self, msvc6::MsvcString *out); /* 0x57EC20 */
 bool CC_THISCALL S4R_CSimpleNet_PollNodes(game::net::CSimpleNet *self); /* 0x580170 */

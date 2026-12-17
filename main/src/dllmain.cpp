@@ -1705,6 +1705,7 @@ static const hooks::Hook kHooks[] = {
     {0x00580210, {0x83, 0xEC, 0x14, 0x8B, 0x44}, (void *)S4R_CSimpleNet_SendBroadcastOverNodes, "CSimpleNet::SendBroadcastOverNodes (vtable slot 18; 0x580210; name from its Broadcast trace texts)"},
     {0x0057FB00, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CSimpleNet_SelectSockets, "CSimpleNet::SelectSockets (vtable slot 6; 0x57FB00; builds a select fd set from the socket list and polls it with a zero timeout)"},
     {0x00580170, {0x53, 0x56, 0x57, 0x8B, 0xF9}, (void *)S4R_CSimpleNet_PollNodes, "CSimpleNet::PollNodes (vtable slot 5; 0x580170; polls the timed node list and logs each expired node)"},
+    {0x0057EE00, {0x64, 0xA1, 0x00, 0x00, 0x00}, (void *)S4R_CSimpleNet_ConvertAddressString, "CSimpleNet::ConvertAddressString (vtable slot 16; 0x57EE00; inet_addr of the string argument, then releases the string buffer)"},
     {0x00580590, {0x8B, 0x44, 0x24, 0x04, 0x50}, (void *)S4R_CSimpleNet_StoreAddressAndConvert, "CSimpleNet::StoreAddressAndConvert (vtable slot 11; 0x580590; stores the argument at 0xA31C24 and returns the Winsock inet_ntoa result)"},
     {0x0057EC20, {0x51, 0x8A, 0x81, 0xD0, 0x00}, (void *)S4R_CSimpleNet_CopyBufferTo, "CSimpleNet::CopyBufferTo (vtable slot 2; 0x57EC20; copies the string at +0xD0 into the output string)"},
     {0x004966A0, {0x8B, 0xC1, 0x8B, 0x4C, 0x24}, (void *)msvc6::S4R_MsvcPairIterBool_Init, "msvc6::MsvcPairIterBool::Init (guess: the pair constructor behind the map insert 0x496450; 0x4966A0; copies the dword and the byte; returns this)"},

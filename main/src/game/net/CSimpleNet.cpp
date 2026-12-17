@@ -201,6 +201,29 @@ void *CC_THISCALL S4R_CSimpleNet_StoreAddressAndConvert(void *self, uint32_t add
     return result;
 }
 
+/* the Winsock inet_addr pointer (resolved at runtime; stored at 0xA32588) */
+#define S4R_WINSOCK_inet_addr ((uint32_t (CC_STDCALL *)(const char *))IAT_PTR(0x00A32588))
+
+uint32_t CSimpleNet::ConvertAddressString(uint32_t unused1, const char *text, uint32_t unused2, uint32_t unused3)
+{
+    (void)unused1;
+    (void)unused2;
+    (void)unused3;
+    const char *const buffer = text ? text : MsvcString_Nullstr;
+    const uint32_t result = S4R_WINSOCK_inet_addr(buffer);
+    if (text)
+        ReleaseShared(reinterpret_cast<uint8_t *>(const_cast<char *>(text)));
+    return result;
+}
+
+/* self (ecx) is not used by the original; the stack arguments are the two ignored words, the string and the last word */
+uint32_t CC_THISCALL S4R_CSimpleNet_ConvertAddressString(void *self, uint32_t unused1, const char *text, uint32_t unused2, uint32_t unused3)
+{
+    const uint32_t result = CSimpleNet::ConvertAddressString(unused1, text, unused2, unused3);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}
+
 /* MSVCP60 imports used by CopyBufferTo that msvc6_string.h does not define (names as in the library) */
 #define S4R_MSVCP60_Split ((void (CC_THISCALL *)(msvc6::MsvcString *))IAT_PTR(0x005C1550))  /* _Split() */
 #define S4R_MSVCP60_Eos   ((void (CC_THISCALL *)(msvc6::MsvcString *, unsigned))IAT_PTR(0x005C1548))  /* _Eos(n) */
