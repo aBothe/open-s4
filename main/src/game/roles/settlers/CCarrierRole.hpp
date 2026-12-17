@@ -44,6 +44,10 @@ public:
     /* 0x4466A0 (thiscall, one argument: the value; ret 4; virtual slot 29): stores the low byte of the argument at +0x2D and returns true */
     uint8_t SetByte2D(uint8_t value);
 
+    /* 0x446730 (thiscall, one argument: the value; ret 4; not virtual): the settler whose id is the carrier's word +0x12 gets
+       the value as its target (ISettlerRole::SetTarget), when the id names an object of kind 1 (a settler). Nothing otherwise. */
+    void SetSettlerTarget(int value);
+
     uint16_t word30;    /* +0x30: a target of the carrier (its id, tested against 0) */
     uint16_t word32;    /* +0x32: a second target of the carrier (tested against 0) */
     uint16_t word34;    /* +0x34: a third carrier word, cleared by the constructor (its use is not known yet) */
@@ -72,6 +76,7 @@ int32_t CC_THISCALL S4R_CCarrierRole_ReturnOne(game::roles::settlers::CCarrierRo
 int32_t CC_THISCALL S4R_CCarrierRole_ReturnGlobal(game::roles::settlers::CCarrierRole *self);
 int32_t CC_THISCALL S4R_CCarrierRole_ReturnByte2D(game::roles::settlers::CCarrierRole *self);
 int32_t CC_THISCALL S4R_CCarrierRole_SetByte2D(game::roles::settlers::CCarrierRole *self, int32_t value);
+void CC_THISCALL S4R_CCarrierRole_SetSettlerTarget(game::roles::settlers::CCarrierRole *self, int value); /* 0x446730 */
 void CC_THISCALL S4R_CCarrierRole_Release16(game::roles::settlers::CCarrierRole *self, game::simulation::ObjectBase *settler, int value);
 game::roles::settlers::CCarrierRole *CC_THISCALL S4R_CCarrierRole_Construct(game::roles::settlers::CCarrierRole *self);
 

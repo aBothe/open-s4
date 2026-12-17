@@ -114,3 +114,13 @@ it calls 0x46A420 on owner+0x50, not on the owner. The hooks install (3292 of 32
 with 0 mismatches. In the romans1 batch test slot 2 is exercised (260 hits); slots 1 and 3 get no hits, so they are not
 exercised yet. The batch log also has about 100 `CRASH exception 0xE06D7363` lines (C++ throws, first-chance). The control
 run with the three warship hooks skipped has the same 100, so they do not come from these hooks.
+
+Status after the next batch (2026-12-17, install 3295 of 3295, checkrets 0 mismatches):
+- Catapult mixin slot 4 (0x464250) is rebuilt. It calls the donkey helper 0x449050 (not rebuilt, called by its address) for
+  role id 0x14, and CCarrierRole::SetSettlerTarget (0x446730, rebuilt) for role id 1. Then it steps the owner's record ring.
+  The helper 0x449050 belongs to CDonkeyRole by a medium-confidence trace (a call-site gate on role id 0x14); its field
+  reads are not confirmed yet.
+- Warship mixin slot 4 (0x46D560) is rebuilt as a thunk: it steps the record ring at this-0x58 (owner+0x50), as the original does.
+  The class at owner+0x50 is unknown.
+- romans1: only warship slot 2 is hit (260). The catapult slot 4, the carrier function and warship slots 1, 3 and 4 get no
+  hits, so they are not exercised in play.

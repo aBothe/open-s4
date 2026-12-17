@@ -30,6 +30,11 @@ public:
        byte becomes 0x10 and the logic update is registered with the sum of the turn distance (+0x65) and the byte +0x69, read
        after the two calls above. The name is a guess. */
     void Slot3(uint32_t unusedA, uint32_t id, uint32_t unusedC);
+
+    /* 0x46D560 (thiscall, one stack argument, not read; ret 4): virtual slot 4 of the mixin. The original is a thunk: it moves
+       this back by 0x58 (to owner+0x50, not to the owner at this-0xA8) and runs the record ring step CVehicle::StepRecordRing
+       (0x46A420) there. So the object it steps is the sub-object at owner+0x50; that object's class is not known. */
+    void Slot4(uint32_t unusedA);
 };
 
 }
@@ -38,5 +43,6 @@ public:
 uint32_t CC_THISCALL S4R_CWarShipMixin_Slot1(game::simulation::CWarShipMixin *self, uint32_t unusedA);
 uint32_t CC_THISCALL S4R_CWarShipMixin_Slot2(game::simulation::CWarShipMixin *self, uint32_t unusedA);
 void CC_THISCALL S4R_CWarShipMixin_Slot3(game::simulation::CWarShipMixin *self, uint32_t unusedA, uint32_t id, uint32_t unusedC);
+void CC_THISCALL S4R_CWarShipMixin_Slot4(game::simulation::CWarShipMixin *self, uint32_t unusedA);
 
 #endif

@@ -4,7 +4,8 @@
    record: the mixin holds no fields of its own that are named yet, and every slot forwards to the owning vehicle, which sits
    at this-0xB0 (the constructor 0x463700 stores the mixin vtable at owner+0xB0 and calls the base init 0x47B320 on it).
    Slot 0 is the shared stub 0x47B350 and slot 5 is not code (the locator of the primary vtable), so only slots 1 to 4 are
-   rebuilt here. Slot 4 (0x464250) is not rebuilt yet: it calls the owner's helpers 0x449050 and 0x446730 of other classes. */
+   rebuilt here. Slot 4 (0x464250) calls the donkey helper 0x449050 (not rebuilt, called through its address) and the carrier
+   function CCarrierRole::SetSettlerTarget (0x446730). */
 #ifndef S4R_CCATAPULTMIXIN_HPP
 #define S4R_CCATAPULTMIXIN_HPP
 
@@ -32,6 +33,13 @@ public:
        byte becomes 0x10 and the logic update is registered with the sum of the turn distance (+0x65) and the byte +0x69, read
        after the two calls above (they change both). The name is a guess. */
     void Slot3(uint32_t unusedA, uint32_t id, uint32_t unusedC);
+
+    /* 0x464250 (thiscall, one stack argument, not read; ret 4): virtual slot 4 of the mixin. The mixin's index word (the int at
+       its +0x1C) names an object of the shared list when it is positive. When that object is of kind 1, its role (+0x64) decides:
+       role id 0x14 (the donkey) runs the donkey helper 0x449050 (not rebuilt) with the owner's slot 35 result for (1, index); role
+       id 1 (the carrier) gets the owner's slot 35 result for (1, the owner's word +8) as its target (CCarrierRole::SetSettlerTarget).
+       Then the owner's record ring steps (CVehicle::StepRecordRing), on every path. The name is a guess. */
+    void Slot4(uint32_t unusedA);
 };
 
 }
@@ -40,5 +48,6 @@ public:
 uint32_t CC_THISCALL S4R_CCatapultMixin_Slot1(game::simulation::CCatapultMixin *self, uint32_t unusedA);
 uint32_t CC_THISCALL S4R_CCatapultMixin_Slot2(game::simulation::CCatapultMixin *self, uint32_t unusedA);
 void CC_THISCALL S4R_CCatapultMixin_Slot3(game::simulation::CCatapultMixin *self, uint32_t unusedA, uint32_t id, uint32_t unusedC);
+void CC_THISCALL S4R_CCatapultMixin_Slot4(game::simulation::CCatapultMixin *self, uint32_t unusedA);
 
 #endif

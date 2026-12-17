@@ -465,3 +465,21 @@ void CC_THISCALL S4R_CCarrierRole_ReregisterWalker(game::roles::settlers::CCarri
     self->ReregisterWalker(walker);
     S4R_NO_TAIL_JUMP();
 }
+
+/* 0x446730 (thiscall, one argument: the value; ret 4; not virtual): the carrier's settler id (word +0x12) names an object of the
+   shared list (0x738A4C); when that object is of kind 1 (its kind byte +0xA), ISettlerRole::SetTarget gets it with the value.
+   The original reads the table without an id check (the word is 16 bit, the table holds 0x10000 ids). */
+void game::roles::settlers::CCarrierRole::SetSettlerTarget(int value)
+{
+    game::simulation::ObjectBase *settler = game::simulation::CObjectList::Instance()[word12];
+    if (settler == nullptr || *(reinterpret_cast<const uint8_t *>(settler) + 0xA) != 1) {
+        return;
+    }
+    SetTarget(settler, value);
+}
+
+void CC_THISCALL S4R_CCarrierRole_SetSettlerTarget(game::roles::settlers::CCarrierRole *self, int value)
+{
+    self->SetSettlerTarget(value);
+    S4R_NO_TAIL_JUMP();
+}

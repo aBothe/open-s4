@@ -13,6 +13,9 @@
 #include "game/movement/CWalking.hpp"
 #include "game/map/Landscape.hpp"
 #include "game/map/MapPosition.hpp"
+#include "game/CObjectList.hpp"
+#include "game/roles/ISettlerRole.hpp"
+#include "game/roles/settlers/CCarrierRole.hpp"
 
 namespace game::simulation {
 
@@ -77,6 +80,50 @@ void CCatapultMixin::Slot3(uint32_t unusedA, uint32_t id, uint32_t unusedC)
     owner->RegisterLogicUpdate(sum);
 }
 
+namespace {
+
+/* the role of a settler object (the role pointer at +0x64) and its role id (the role's virtual slot 18, offset 0x48) */
+game::roles::ISettlerRole *RoleOf(const game::simulation::ObjectBase *settler)
+{
+    return *reinterpret_cast<game::roles::ISettlerRole *const *>(reinterpret_cast<const uint8_t *>(settler) + 0x64);
+}
+
+int RoleIdOf(game::roles::ISettlerRole *role)
+{
+    return ((int (CC_THISCALL *)(void *))VFUNC(role, 18))(role);
+}
+
+}
+
+/* 0x464250 (thiscall, one stack argument, not read; ret 4): virtual slot 4. The index word (+0x1C of the mixin, owner+0xCC) is
+   read signed; an index above zero takes the object of the shared list (0x738A4C). An object of kind 1 with the role id 0x14
+   runs the donkey helper 0x449050 (the original, not rebuilt) with the owner's slot 35 result for (1, index). An object of kind 1
+   with the role id 1 gets the owner's slot 35 result for (1, the owner's word +8) as its carrier target (the role is re-read
+   after the donkey step, as the original does). Then the owner's record ring steps (0x46A420), on every path. */
+void CCatapultMixin::Slot4(uint32_t unusedA)
+{
+    (void)unusedA;
+    CVehicle *owner = OwnerOf(this);
+    const int32_t index = *reinterpret_cast<const int32_t *>(reinterpret_cast<const uint8_t *>(this) + 0x1C);
+    if (index > 0) {
+        game::simulation::ObjectBase *obj = game::simulation::CObjectList::Instance()[static_cast<unsigned>(index)];
+        if (obj != nullptr && *(reinterpret_cast<const uint8_t *>(obj) + 0xA) == 1) {
+            game::roles::ISettlerRole *role = RoleOf(obj);
+            if (RoleIdOf(role) == 0x14) {
+                const uint32_t result = ((uint32_t (CC_THISCALL *)(void *, int, int))VFUNC(owner, 35))(owner, 1, index);
+                ((void (CC_THISCALL *)(void *, uint32_t))(uintptr_t)0x00449050)(role, result);
+            }
+            role = RoleOf(obj);
+            if (RoleIdOf(role) == 1) {
+                const uint16_t word8 = *reinterpret_cast<const uint16_t *>(reinterpret_cast<const uint8_t *>(owner) + 0x08);
+                const uint32_t result = ((uint32_t (CC_THISCALL *)(void *, int, int))VFUNC(owner, 35))(owner, 1, word8);
+                static_cast<game::roles::settlers::CCarrierRole *>(role)->SetSettlerTarget(static_cast<int>(result));
+            }
+        }
+    }
+    owner->StepRecordRing();
+}
+
 }
 
 /* the hook entries (the thunks keep the binary's stack cleanup, see CCatapultMixin.hpp) */
@@ -98,4 +145,10 @@ void CC_THISCALL S4R_CCatapultMixin_Slot3(game::simulation::CCatapultMixin *self
 {
     self->Slot3(unusedA, id, unusedC);
     S4R_NO_TAIL_JUMP();   /* keeps the ret 0xC of this function */
+}
+
+void CC_THISCALL S4R_CCatapultMixin_Slot4(game::simulation::CCatapultMixin *self, uint32_t unusedA)
+{
+    self->Slot4(unusedA);
+    S4R_NO_TAIL_JUMP();   /* keeps the ret 4 of this function */
 }
