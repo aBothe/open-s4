@@ -322,7 +322,7 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | IBuildingRole | 5C4244 | covered (declared, hooked) | game/roles/IBuildingRole.hpp | 14 |
 | IDecoObject | 5C24AC | not declared |  | 0 |
 | IEntity | 5CBEE0 | not declared |  | 0 |
-| IEventEngine | 604958 | declared only | engine/IEventEngine.hpp | 0 |
+| IEventEngine | 604958 | covered (declared, hooked) | engine/IEventEngine.hpp | 1 |
 | IEventHandler | 5D7608 | not declared |  | 0 |
 | IExtraCD | 5DC2FC | covered (declared, hooked) | addons/IExtraCD.hpp | 1 |
 | IFileEx | 5C1CB4 | not declared |  | 0 |
@@ -337,10 +337,10 @@ Generated from `tools\rtti.py` (the binary's RTTI names) and the source tree: "d
 | ISelectableSettlerRole | 5C80DC | covered (declared, hooked) | game/roles/ISelectableSettlerRole.hpp | 9 |
 | ISettlerRole | 5C67A8 | covered (declared, hooked) | game/roles/ISettlerRole.hpp | 24 |
 | ISimpleNet | 604518 | not declared |  | 0 |
-| ISoundEngine | 5E879C | declared only | engine/ISoundEngine.hpp | 0 |
+| ISoundEngine | 5E879C | covered (declared, hooked) | engine/ISoundEngine.hpp | 1 |
 | istrstream | 5C91A0 | not declared |  | 0 |
 | SerialError | 5C1F8C | not declared |  | 0 |
 | strstreambuf | 5C91B0 | not declared |  | 0 |
 | type_info | 604FCC | not declared |  | 0 |
 
-Totals: covered 265, declared only 6, not declared 67, of 338 distinct names.
+Totals: covered 267, declared only 4, not declared 67, of 338 distinct names.

@@ -36,8 +36,14 @@ public:
     char   &InputBlocked() { return *((char *)this + 0x1C); } /* also the quit flag at shutdown */
     /* g_pEventEngine (0xA32A10): the pointer variable of the event engine object (reference: the game assigns it) */
     static IEventEngine *&Current() { return GAME_VAR(IEventEngine *, 0x00A32A10); }
+
+    /* 0x583230 (vtable slot 0 of 0x604958; thiscall, one stack argument; ret 4): calls the base destructor of EventEngine.dll
+     * (IAT 0x5C108C, ecx = this), then frees the object when bit 0 of flags is set. Returns this. */
+    void *DeletingDestructor(uint8_t flags);
 };
 }
+
+void *CC_THISCALL S4R_IEventEngine_DeletingDestructor(engine::IEventEngine *self, uint8_t flags); /* 0x583230 */
 /* the inline constructor as the game expands it: the target handle is the event engine's current one */
 inline engine::CEvn_Event::CEvn_Event(unsigned type_, unsigned wParam_, unsigned lParam_)
     : vtable(IAT_PTR(0x005C10A8)), type(type_), wParam(wParam_), lParam(lParam_), extra(0), handled(0)

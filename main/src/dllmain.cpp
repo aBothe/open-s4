@@ -378,6 +378,8 @@
 #include "game/savegame/GeneralEntry.hpp"
 #include "addons/IExtraCD.hpp"
 #include "game/script/IScriptFile.hpp"
+#include "engine/ISoundEngine.hpp"
+#include "engine/IEventEngine.hpp"
 #include "game/script/CScriptManager.hpp"
 #include "game/script/CStdScriptFile.hpp"
 #include "game/script/ScriptHelpers.hpp"
@@ -942,6 +944,8 @@ static const hooks::Hook kHooks[] = {
     {0x004077C0, {0x83, 0xEC, 0x08, 0x53, 0x55}, (void *)S4R_CGameChunkGeneral_Load, "game::savegame::CGameChunkGeneral::Load (0x4077C0)"},
     {0x004E3F10, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_IExtraCD_DeletingDestructor, "addons::IExtraCD::DeletingDestructor (0x4E3F10)"},
     {0x00487B50, {0x8A, 0x44, 0x24, 0x04, 0x56}, (void *)S4R_IScriptFile_DeletingDestructor, "game::script::IScriptFile::DeletingDestructor (0x487B50)"},
+    {0x004EC8E0, {0x56, 0x8B, 0xF1, 0xFF, 0x15}, (void *)S4R_ISoundEngine_DeletingDestructor, "engine::ISoundEngine::DeletingDestructor (0x4EC8E0)"},
+    {0x00583230, {0x56, 0x8B, 0xF1, 0xFF, 0x15}, (void *)S4R_IEventEngine_DeletingDestructor, "engine::IEventEngine::DeletingDestructor (0x583230)"},
     {0x00407750, {0x51, 0x56, 0x8B, 0x74, 0x24}, (void *)S4R_GeneralEntry_Load, "game::savegame::GeneralEntry::Load (0x407750)"},
     {0x00407F80, {0x8B, 0x01, 0x56, 0x8B, 0x74}, (void *)S4R_CrcByte, "crc byte", true},
     {0x00407F30, {0x56, 0x8B, 0x74, 0x24, 0x0C}, (void *)S4R_CrcBuffer, "crc buffer", true},
