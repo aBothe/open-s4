@@ -8,6 +8,7 @@
 #define S4R_CFUTUREEVENTS_HPP
 
 #include "msvc6.h"
+#include "FutureEventKind.hpp"
 
 class CFutureEvents {
 public:
@@ -40,7 +41,7 @@ public:
      * next word of record 1, at this+0x3E) and fills it: kind = kind (the low byte), the time = clock tick + delay, the object id
      * (word +2) = objectId with the dword +4 = that object's dword +4 (0 when none), dword +0xC = arg4, dword +0x10 = arg5. It is
      * then inserted after record (time & 0x1F) + 2, the bucket that Sweep reads. False when kind is 0 or the free list is empty. */
-    bool Schedule(uint32_t kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5);
+    bool Schedule(FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5);
 
     /* 0x4A4B40 (thiscall, no stack argument, ret; returns int; the name is a guess): when the dword +0xC is not negative, it is
      * returned as it is. Otherwise it looks for the highest used record at index 0x22 or above (the records 0x22..0x3FFF, of which
@@ -66,6 +67,6 @@ void CC_THISCALL S4R_CFutureEvents_Sweep(CFutureEvents *self); /* 0x4A4A90 */
 int32_t CC_THISCALL S4R_CFutureEvents_Compact(CFutureEvents *self); /* 0x4A4B40 */
 void CC_THISCALL S4R_CFutureEvents_Init(CFutureEvents *self); /* 0x4A48F0 */
 int32_t CC_THISCALL S4R_CFutureEvents_ReturnZeroSlot7(CFutureEvents *self, int32_t unused); /* 0x4A4D70 */
-bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, uint32_t kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5); /* 0x4A4A00 */
+bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5); /* 0x4A4A00 */
 
 #endif

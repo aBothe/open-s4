@@ -143,11 +143,11 @@ void CC_THISCALL S4R_CFutureEvents_Sweep(CFutureEvents *self)
 }
 
 /* 0x4A4A00 (thiscall, five stack arguments, ret 0x14): see the header. The record's kind byte takes the low byte of kind. */
-bool CFutureEvents::Schedule(uint32_t kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5)
+bool CFutureEvents::Schedule(FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5)
 {
     uint8_t *const base = reinterpret_cast<uint8_t *>(this);
     *reinterpret_cast<int32_t *>(base + 0xC) = -1;
-    if (kind == 0)
+    if (kind == FutureEventKind::None)
         return false;
     const uint16_t head = *reinterpret_cast<const uint16_t *>(base + 0x3E);
     if (head == 0)
@@ -163,7 +163,7 @@ bool CFutureEvents::Schedule(uint32_t kind, uint32_t delay, uint32_t objectId, u
         if (obj != nullptr)
             objWord = *reinterpret_cast<const uint32_t *>(obj + 4);
     }
-    rec[0] = static_cast<uint8_t>(kind);
+    rec[0] = static_cast<uint8_t>(kind);  /* the low byte only, as in the original */
     *reinterpret_cast<uint16_t *>(rec + 2) = static_cast<uint16_t>(objectId);
     *reinterpret_cast<uint32_t *>(rec + 4) = objWord;
     *reinterpret_cast<uint32_t *>(rec + 8) = time;
@@ -172,7 +172,7 @@ bool CFutureEvents::Schedule(uint32_t kind, uint32_t delay, uint32_t objectId, u
     return true;
 }
 
-bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, uint32_t kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5)
+bool CC_THISCALL S4R_CFutureEvents_Schedule(CFutureEvents *self, FutureEventKind kind, uint32_t delay, uint32_t objectId, uint32_t arg4, uint32_t arg5)
 {
     const bool r = self->Schedule(kind, delay, objectId, arg4, arg5);
     S4R_NO_TAIL_JUMP();
