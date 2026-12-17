@@ -1048,6 +1048,7 @@ static const hooks::Hook kHooks[] = {
     {0x004A5910, {0x83, 0xEC, 0x08, 0x8B, 0x41}, (void *)S4R_CGoodTransportPriority_GoodsByPriority, "CGoodTransportPriority::GoodsByPriority"},
     {0x004A5990, {0x53, 0x55, 0x8B, 0x6C, 0x24}, (void *)S4R_CGoodTransportPriority_ChangePriority, "CGoodTransportPriority::ChangePriority"},
     {0x004A5700, {0x53, 0x55, 0x56, 0x57, 0x8B}, (void *)S4R_CGoodTransportPriority_Save, "CGoodTransportPriority::Save (vtable slot 1; 0x4A5700)"},
+    {0x004A57D0, {0x83, 0xEC, 0x18, 0x53, 0x56}, (void *)S4R_CGoodTransportPriority_Read, "CGoodTransportPriority::Read (the reader of Save; 0x4A57D0)"},
     {0x00499C30, {0x83, 0xEC, 0x2C, 0x53, 0x55}, (void *)S4R_CEcoSector_Save, "CEcoSector::Save"},
     {0x00472930, {0x8B, 0x49, 0x18, 0x8B, 0xC1}, (void *)S4R_ObjectBase_CellIndex, "ObjectBase::CellIndex"},
     {0x004A1190, {0x6A, 0xFF, 0x68, 0x20, 0x61}, (void *)S4R_CEcoSectorManager_Step, "CEcoSectorManager::Step"},

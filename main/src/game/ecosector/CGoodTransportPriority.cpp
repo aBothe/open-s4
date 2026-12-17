@@ -2,7 +2,7 @@
  * @file CGoodTransportPriority.cpp
  * @brief CGoodTransportPriority
  * @details
- *   Hooks: the constructor 0x4A5A60, the four tribe tables 0x4A5AE0, 0x4A5C20, 0x4A5D70, 0x4A5ED0, StampValue 0x4A5900, the listing of the goods in priority order 0x4A5910 and the change of one good's priority 0x4A5990. Still original: the stream reader 0x4A57D0.
+ *   Hooks: the constructor 0x4A5A60, the four tribe tables 0x4A5AE0, 0x4A5C20, 0x4A5D70, 0x4A5ED0, StampValue 0x4A5900, the listing of the goods in priority order 0x4A5910 and the change of one good's priority 0x4A5990. The save 0x4A5700 and its reader Read 0x4A57D0 too.
  *   Selftest against the original code: `tools\test\priority_selftest.py`.
  */
 #include "msvc6.h"
@@ -282,6 +282,53 @@ void CGoodTransportPriority::Save(msvc6::OStream &stream)
         stream << ' ' << value << ' ';
 }
 
+/* operator>>(unsigned long &) (0x5C1578): the stamp of the record, which the reader drops */
+static msvc6::IStream &InStamp(msvc6::IStream &s, uint32_t *p)
+{
+    return *(msvc6::IStream *)((void *(CC_THISCALL *)(void *, uint32_t *))IAT_PTR(0x005C1578))(&s, p);
+}
+
+/* the version error of the original: the exception object is built by 0x404200 and thrown with CBBException's throw
+   info (0x60C650), the same pattern as CAIMain_Save.cpp */
+static __attribute__((noinline)) void ThrowPriorityVersionError()
+{
+    unsigned char ex[0x100];
+    ((void (CC_THISCALL *)(void *))0x00404200)(ex);
+    ((void (CC_CDECL *)(void *, const void *))0x005B0280)(ex, reinterpret_cast<const void *>(0x0060C650));
+}
+
+/* 0x4A57D0 (thiscall, ret 4): the reader of Save. The stamp (dropped), the version (1, else the throw), ready (bool),
+   count (int), the marker (unsigned, not checked) and the number of goods (unsigned). Up to 43 goods are read into
+   priority; a larger number goes through a buffer of 2 bytes each, whose first 43 entries are copied. Returns this. */
+CGoodTransportPriority *CGoodTransportPriority::Read(msvc6::IStream &stream)
+{
+    vtable = kVtable;
+    uint32_t stamp = 0;
+    InStamp(stream, &stamp);
+    uint32_t version = 0;
+    stream >> &version;
+    if (version != 1)
+        ThrowPriorityVersionError();
+    stream >> reinterpret_cast<bool *>(&ready);
+    stream >> &count;
+    uint32_t marker = 0;
+    stream >> &marker;
+    uint32_t goods = 0;
+    stream >> &goods;
+    if (goods <= static_cast<uint32_t>(game::simulation::kGoodKindCount)) {
+        for (uint32_t i = 0; i < goods; ++i)
+            stream >> &priority[i];
+    } else {
+        uint16_t *buffer = static_cast<uint16_t *>(((void *(CC_CDECL *)(uint32_t))0x005B0242)(goods * 2u));
+        for (uint32_t i = 0; i < goods; ++i)
+            stream >> &buffer[i];
+        for (int i = 0; i < game::simulation::kGoodKindCount; ++i)
+            priority[i] = buffer[i];
+        ((void (CC_CDECL *)(void *))0x005AFEF6)(buffer);
+    }
+    return this;
+}
+
 /* hook entries */
 CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Ctor(CGoodTransportPriority *self, game::simulation::TribeKind tribe)
 {
@@ -309,4 +356,11 @@ void CC_THISCALL S4R_CGoodTransportPriority_Save(CGoodTransportPriority *self, m
 {
     self->Save(*stream);
     S4R_NO_TAIL_JUMP();
+}
+
+CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Read(CGoodTransportPriority *self, msvc6::IStream *stream)
+{
+    CGoodTransportPriority *result = self->Read(*stream);
+    S4R_NO_TAIL_JUMP();
+    return result;
 }

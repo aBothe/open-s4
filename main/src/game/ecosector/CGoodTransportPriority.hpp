@@ -28,6 +28,8 @@ public:
     void ChangePriority(game::simulation::GoodKind good, int change);
     /* 0x4A5700 (vtable slot 1): the stamp of the base record, then the priorities as the save writes them */
     void Save(msvc6::OStream &stream);
+    /* 0x4A57D0 (thiscall, ret 4): the reader of Save; returns this. Not a vtable slot (the vtable is StampValue, Save) */
+    CGoodTransportPriority *Read(msvc6::IStream &stream);
 
     static constexpr int kToFront = 0;
     static constexpr int kToBack = 100;
@@ -66,5 +68,7 @@ int CC_THISCALL S4R_CGoodTransportPriority_GoodsByPriority(const game::ecosector
 void CC_THISCALL S4R_CGoodTransportPriority_ChangePriority(game::ecosector::CGoodTransportPriority *self, game::simulation::GoodKind good, int change);
 /* 0x4A5700 (thiscall, ret 4; vtable slot 1): the save of the priorities */
 void CC_THISCALL S4R_CGoodTransportPriority_Save(game::ecosector::CGoodTransportPriority *self, msvc6::OStream *stream);
+/* 0x4A57D0 (thiscall, ret 4): the reader of Save */
+game::ecosector::CGoodTransportPriority *CC_THISCALL S4R_CGoodTransportPriority_Read(game::ecosector::CGoodTransportPriority *self, msvc6::IStream *stream);
 
 #endif
