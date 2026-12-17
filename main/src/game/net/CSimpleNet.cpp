@@ -198,3 +198,72 @@ void *CC_THISCALL S4R_CSimpleNet_StoreAddressAndConvert(void *self, uint32_t add
     S4R_NO_TAIL_JUMP();
     return result;
 }
+
+/* MSVCP60 imports used by CopyBufferTo that msvc6_string.h does not define (names as in the library) */
+#define S4R_MSVCP60_Split ((void (CC_THISCALL *)(msvc6::MsvcString *))IAT_PTR(0x005C1550))  /* _Split() */
+#define S4R_MSVCP60_Eos   ((void (CC_THISCALL *)(msvc6::MsvcString *, unsigned))IAT_PTR(0x005C1548))  /* _Eos(n) */
+#define S4R_MSVCP60_Xran  ((void (CC_CDECL *)(void))IAT_PTR(0x005C14A4))  /* std::_Xran() */
+#define S4R_MSVCRT_memmove ((void *(CC_CDECL *)(void *, const void *, size_t))IAT_PTR(0x005C1718))
+
+msvc6::MsvcString *CSimpleNet::CopyBufferTo(msvc6::MsvcString *out)
+{
+    msvc6::MsvcString *const src = reinterpret_cast<msvc6::MsvcString *>(reinterpret_cast<uint8_t *>(this) + 0xD0);
+
+    /* out takes the allocator byte of the source and is cleared (this happens before the source length is read) */
+    out->allocator = *reinterpret_cast<uint8_t *>(src);
+    out->ptr = nullptr;
+    out->len = 0;
+    out->res = 0;
+
+    const unsigned npos = MSVCP60_npos;
+    const unsigned n = (npos < src->len) ? npos : src->len;
+
+    if (out == src) {
+        /* the source is now empty, so n is 0 and the erase branch below cannot run in practice */
+        if (n > 0) {
+            S4R_MSVCP60_Xran();
+        }
+        S4R_MSVCP60_Split(out);
+        const unsigned rest = out->len - n;
+        const unsigned count = (rest < npos) ? rest : npos;
+        if (count > 0) {
+            S4R_MSVCRT_memmove(out->ptr + n, out->ptr + n + count, out->len - count);
+            const unsigned newLen = out->len - count;
+            if (MSVCP60_Grow(out, newLen, false)) {
+                S4R_MSVCP60_Eos(out, newLen);
+            }
+        }
+        S4R_MSVCP60_Split(out);
+        return out;
+    }
+
+    /* a whole, non-empty source whose buffer count is below 0xFE is shared (refcount + 1) */
+    if (n > 0 && n == src->len) {
+        const char *buffer = src->ptr ? src->ptr : MsvcString_Nullstr;
+        if (static_cast<uint8_t>(buffer[-1]) < 0xFE) {
+            MSVCP60_Tidy(out, true);
+            buffer = src->ptr ? src->ptr : MsvcString_Nullstr;
+            out->ptr = const_cast<char *>(buffer);
+            out->len = src->len;
+            out->res = src->res;
+            ++*reinterpret_cast<uint8_t *>(const_cast<char *>(buffer) - 1);
+            return out;
+        }
+    }
+
+    /* otherwise out grows to n bytes and gets a copy, then the terminator */
+    if (MSVCP60_Grow(out, n, true)) {
+        const char *buffer = src->ptr ? src->ptr : MsvcString_Nullstr;
+        S4R_MSVCRT_memmove(out->ptr, buffer, n);
+        out->len = n;
+        static_cast<char *>(out->ptr)[n] = 0;
+    }
+    return out;
+}
+
+msvc6::MsvcString *CC_THISCALL S4R_CSimpleNet_CopyBufferTo(CSimpleNet *self, msvc6::MsvcString *out)
+{
+    msvc6::MsvcString *const result = self->CopyBufferTo(out);
+    S4R_NO_TAIL_JUMP();
+    return result;
+}

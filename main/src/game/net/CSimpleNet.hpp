@@ -8,6 +8,7 @@
 #define S4R_CSIMPLENET_HPP
 
 #include "msvc6.h"
+#include "msvc6_string.h"
 
 namespace game::net {
 class CSimpleNet {
@@ -55,6 +56,12 @@ public:
      * at 0xA31C24, then returns the result of the Winsock conversion pointer at 0xA31C1C (inet_ntoa) called with the
      * argument (stdcall, one argument; eax is passed out). The name is a guess from the Winsock call. */
     static void *StoreAddressAndConvert(uint32_t address);
+
+    /* Vtable slot 2 at 0x57EC20 (thiscall, one stack argument, ret 4; returns out in eax): copies the string at +0xD0 into
+     * out. It clears out and copies the allocator byte, then: when out is the same string, it splits out and erases the
+     * first n bytes (n is 0 there); when the source is whole and its buffer is not at the count limit 0xFE, it shares the
+     * buffer (refcount + 1); otherwise it grows out and copies the bytes and writes the terminator. */
+    msvc6::MsvcString *CopyBufferTo(msvc6::MsvcString *out);
 };
 }
 
@@ -65,5 +72,6 @@ uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword17C(game::net::CSimpleNet *self);
 uint32_t CC_THISCALL S4R_CSimpleNet_ReturnDword19C(game::net::CSimpleNet *self); /* 0x57ED80 */
 uint8_t CC_THISCALL S4R_CSimpleNet_ReturnByteCC(game::net::CSimpleNet *self); /* 0x57EC10 */
 void *CC_THISCALL S4R_CSimpleNet_StoreAddressAndConvert(void *self, uint32_t address); /* 0x580590; self is unused */
+msvc6::MsvcString *CC_THISCALL S4R_CSimpleNet_CopyBufferTo(game::net::CSimpleNet *self, msvc6::MsvcString *out); /* 0x57EC20 */
 
 #endif
